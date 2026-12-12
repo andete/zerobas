@@ -114,7 +114,7 @@ dl_lnok:
                 ; fch_ctx_addr's IX contract is met by argument: store_line reaches the
                 ; tenant through le_call_op, which loads IX itself.
                 ; Guarded because the CLEARPOOL=0 build has no sh_chan_addr.
-                ; Evidence: scratchpad/prgend_overrun.py.
+                ; Evidence: evidence/prgend_overrun.py.
                 push    hl                  ; tokenise's source cursor
                 ld      hl,(STKTOP)         ; the variable ceiling that clear_vars
                                             ; (sh_ctl_reset) publishes
@@ -209,7 +209,7 @@ dl_ovf_report:
 ; Measured against the CF-3300: `RUN 20` runs from line 20; `RUN "f"` and `RUN A$` are File not found.
 ; (dl_bare's body is in basic/files.asm.)
 
-; Evidence: scratchpad/fnamedev_probe.py.
+; Evidence: evidence/fnamedev_probe.py.
 dl_run:
                 jr      run_prog
 
@@ -332,7 +332,7 @@ rp_lp:
                 ; SP is briefly CSP itself, which is safe: frames live above the
                 ; frontier, in [CSP, CTLTOP), so an interrupt landing in the two
                 ; instructions pushes into stack territory and pops back out.
-                ; Evidence: scratchpad/spmerge_gosubdrain.py.
+                ; Evidence: evidence/spmerge_gosubdrain.py.
                 pop     de                  ; run_prog's return address
                 ; z80flow: ld-sp -2
                 ld      sp,(CSP)            ; the frontier, re-read every line so the
@@ -420,13 +420,13 @@ rp_exec:
                 ; the key's level (BREAKX). INTFLG is an edge latch: 3 once per
                 ; CTRL-STOP press, 4 per STOP press. 4 pauses the program until the
                 ; next STOP; a CTRL-STOP there breaks. One press = one latch.
-                ; Evidence: scratchpad/brkconsume_run.out.
+                ; Evidence: evidence/brkconsume_run.out.
                 ld      a,(INTFLG)
                 or      a
                 call    nz,es_latch         ; the one consumer (below), also called by
                                             ; exec_stmt at every statement
                 jr      rp_trapchk
-                ; Evidence: scratchpad/stoptrap_wp_draft.out.
+                ; Evidence: evidence/stoptrap_wp_draft.out.
 rp_trapchk:                                 ; interrupt-trap dispatch point; also
                                             ; re-entered by rp_break after latching STOP.
                                             ; Gate is one RAM load in the no-trap case.
@@ -474,7 +474,7 @@ rp_goto:
 ; prints `[A]` then `Ok` with no listing. Hence it sets ENDFLAG; otherwise `exec` would walk a
 ; program that no longer exists. Sited immediately above `end_line_end` so the stop
 ; is a fall-through.
-; Evidence: scratchpad/kwdrain_newdefect.py.
+; Evidence: evidence/kwdrain_newdefect.py.
     IF BASICINT_PINS
                                             ; (ex_new and the end_line_end it falls
                                             ; into live in basic/files.asm in the
@@ -483,7 +483,7 @@ rp_goto:
 ex_new:
                 ; NEW takes no argument (as the VG-8020): `NEW 1` is `Syntax error` and the program
                 ; survives, so the check comes first, before anything is cleared.
-                ; Evidence: scratchpad/newarg_before.out.
+                ; Evidence: evidence/newarg_before.out.
                 call    stmt_bare_end       ; Z iff the statement ends here
                 jp      nz,stmt_error       ; anything else: ERR 2, nothing erased
                 call    clear_vars          ; NEW clears variables too
@@ -525,7 +525,7 @@ rp_break:
                 ; Consume the interrupt's CTRL-STOP latch: the VG-8020's interpreter
                 ; leaves INTFLG 0 once it has handled the key, so a later ISCNTC does
                 ; not break on a press BASIC already handled.
-                ; Evidence: scratchpad/intflg_left_run.out.
+                ; Evidence: evidence/intflg_left_run.out.
                 xor     a
                 ld      (INTFLG),a
                 ld      a,(DIRECTF)         ; direct mode: no trap machinery (see
@@ -540,8 +540,8 @@ rp_break:
                 ; A press under 11 cannot fire then, but the next STOP ON, or RETURN,
                 ; re-raises TRAPPEND, so it fires exactly once afterwards; it never breaks
                 ; out of the handler.
-                ; Evidence: scratchpad/AE_trapref3.out (the interrupt only sets INTFLG),
-                ; scratchpad/trapref_probe.py stop_stopped (STOP after ON latches).
+                ; Evidence: evidence/AE_trapref3.out (the interrupt only sets INTFLG),
+                ; evidence/trapref_probe.py stop_stopped (STOP after ON latches).
                 push    hl                  ; guard the resume stmt ptr across the entry test
                 ld      hl,ZTRAP+ZTI_STOP*ZTRAP_ENTSZ
                 bit     0,(hl)              ; ON or SERVICING -> sampled, never breaks
@@ -569,7 +569,7 @@ rp_brk_run:
                 pop     hl                  ; HL = resume stmt ptr, intact
                 ret                         ; back to es_latch's caller, whose trap
                                             ; dispatch fires it
-                                            ; Evidence: scratchpad/jr_mapper.py.
+                                            ; Evidence: evidence/jr_mapper.py.
 rp_real_break:
                 ; The break is edge-triggered on this path too: with `ON STOP GOSUB` +
                 ; `STOP ON`, the handler running, and then `STOP OFF` while the key is
@@ -577,7 +577,7 @@ rp_real_break:
                 ; not `Break in 50`. A press the trap took was consumed (INTFLG cleared
                 ; at rp_break) and does not latch again while held, so there is no
                 ; shadow to ask.
-                ; Evidence: scratchpad/ctrlstop_probe.py.
+                ; Evidence: evidence/ctrlstop_probe.py.
                 pop     hl                  ; HL = resume stmt ptr
 rp_do_break:
                 pop     de                  ; drop es_latch's return -- do_break's `ret`
@@ -848,7 +848,7 @@ ex_cont_no:
                 or      a                   ; nothing to continue is a real, trappable
                 ld      a,17                ; ERR 17 (`Can't CONTINUE in <line>` when
                 jp      z,raise_error       ; untrapped, which stops the run)
-                                            ; Evidence: scratchpad/contusr_run.out.
+                                            ; Evidence: evidence/contusr_run.out.
                 call    set_errflg          ; direct mode: ERR 17, can't continue
                 ld      a,$C9               ; "can't continue" landmark (distinct byte)
                 ld      (ERRMARK),a
@@ -1093,7 +1093,7 @@ gosub_stk_over:
                 ; statement's own stack -- is untouched, so the trap branch and the
                 ; abort still unwind to it, and the run loop re-bases SP on the new
                 ; frontier at the handler's first line (rp_lp).
-                ; Evidence: scratchpad/gosubedge_probe.py.
+                ; Evidence: evidence/gosubedge_probe.py.
                 call    ctl_reset
                 xor     a
                 ld      (TRAPSVC),a         ; no trap in service: its record went too
@@ -1242,7 +1242,7 @@ for_key:                                    ; (VARTYPE) = the resolved type (the
 ; With I new, the VG-8020's `FOR I=FRE(0) TO ...` reads 11 B less than if I were
 ; created after the start expression: it makes I's 11 B double before that
 ; expression runs. ex_for's header has the order.
-; Evidence: scratchpad/letnew_run.out.
+; Evidence: evidence/letnew_run.out.
 for_set_at:
                 ld      a,(FOR_CUR+2)
                 cp      2
@@ -1716,7 +1716,7 @@ nx_slow:
                 ; .25`, `FOR A=56700 TO 56702`, `FOR A=1 TO 32767 STEP 16384` (A
                 ; ends at 32769) and a body that makes the variable fractional all
                 ; work.
-                ; Evidence: scratchpad/forfloat_probe.py.
+                ; Evidence: evidence/forfloat_probe.py.
                 call    for_get             ; the variable, at its OWN type
                 call    push_lhs_frame      ; (DE = an int16 variable's value)
                 ld      hl,FOR_STEP
@@ -1775,7 +1775,7 @@ nx_again:
                 ; and this path enters it at the body's first statement.
                 ; DIRECTF is re-derived: a NEXT typed at the prompt continues a
                 ; program's loop, and the body is program text.
-                ; Evidence: scratchpad/pctloop_prof.out.
+                ; Evidence: evidence/pctloop_prof.out.
                 inc     c
                 dec     c
                 call    nz,derive_directf   ; DIRECTF + CURLIN for the FOR's line
@@ -1787,7 +1787,7 @@ nx_again:
                 ; exactly two words: the return into the run loop (exec's caller)
                 ; and, at SAVSTK, the loop's own anchor word -- checked, and
                 ; anything else takes the old road.
-                ; Evidence: scratchpad/nxdirect_gap_c3.out.
+                ; Evidence: evidence/nxdirect_gap_c3.out.
                 ld      hl,2
                 add     hl,sp
                 ld      de,(SAVSTK)
@@ -2377,7 +2377,7 @@ exr_nan:                                    ; the item is not a number
                 ld      (DATAPTR),hl        ; a second READ refuses it again
                 ; The tenant's seek for the next item has already moved DATALINE on, so restore
                 ; the item's own line, kept in RDV_LINE.
-                ; Evidence: scratchpad/readerl_trace.out.
+                ; Evidence: evidence/readerl_trace.out.
                 ld      hl,(RDV_LINE)
                 ld      (DATALINE),hl       ; HL stays the item's line for exr_syn
                 ld      a,1
@@ -2392,7 +2392,7 @@ exr_nan:                                    ; the item is not a number
 ; enters at rerr_msg, past it; the trap capture (CURLINE / SAVTXT, the resume point)
 ; is untouched. A pending numeric fault still outranks it, as in stmt_error;
 ; check_fperr_only returns only with FPERR already 0.
-; Evidence: scratchpad/readerl_run.out.
+; Evidence: evidence/readerl_run.out.
 exr_syn:
                 call    check_fperr_only    ; keeps HL: the DATA line's link field ...
                 inc     hl

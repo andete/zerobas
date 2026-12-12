@@ -76,8 +76,8 @@ Error 6
 ```
 
 Run on the VG-8020 and on zerobas on 2026-10-09; both print exactly this
-([`kwdoc_oct_s.out`](../../scratchpad/kwdoc_oct_s.out), from
-[`kwdoc_examples.py`](../../scratchpad/kwdoc_examples.py)).
+([`kwdoc_oct_s.out`](../../evidence/kwdoc_oct_s.out), from
+[`kwdoc_examples.py`](../../evidence/kwdoc_examples.py)).
 
 ## The specification
 
@@ -96,7 +96,7 @@ The tables are generated from the checks, so a sentence here cannot say more tha
 
 **Evidence.** One probe, [`probes/basic/spec/knum.py`](../../probes/basic/spec/knum.py) (the strings region's
 third, on the shared RAM-record harness [`ramrec.py`](../../probes/basic/spec/ramrec.py)), typed on both
-machines; run file [`scratchpad/KNM_run1.out`](../../scratchpad/KNM_run1.out) (2026-11-24; zerobas's side on that
+machines; run file [`evidence/KNM_run1.out`](../../evidence/KNM_run1.out) (2026-11-24; zerobas's side on that
 day's build). Before every case the string result variable `R$` holds `CHR$(250)` and the numeric one `R` holds
 -12345, so an error, which assigns nothing, cannot read as a result, and a result written to the wrong kind of
 variable is seen. A string result is read through `VARPTR` and `PEEK`, never through a string function: its length,
@@ -139,7 +139,7 @@ None known.
 
 The one rung not yet proven is **RAM usage**: `OCT$` changes free memory by
 the same amount on both machines, but the set of work-area cells written
-differs ([`kwram_full.out`](../../scratchpad/kwram_full.out)). Nothing a
+differs ([`kwram_full.out`](../../evidence/kwram_full.out)). Nothing a
 program can observe through `FRE` differs. No keyword has this rung yet.
 
 ## On later generations (MSX2, MSX2+)
@@ -150,7 +150,7 @@ program can observe through `FRE` differs. No keyword has this rung yet.
 
 - [A] Direct mode: every case ran inside a program.
 - [A] An argument's own error was measured with one kind (`1/0`, error 11); that any error of the argument wins is assumed.
-- [A] Which work-area cells the call writes (the RAM-usage rung, [`kwram_full.out`](../../scratchpad/kwram_full.out)).
+- [A] Which work-area cells the call writes (the RAM-usage rung, [`kwram_full.out`](../../evidence/kwram_full.out)).
 - [A] Error 16 (`String formula too complex`): one call does not reach it; a deep string expression around it is not measured.
 - [A] The "n - 65536, then truncated" rule above 32767 is measured at 32767.5, 32768.5, 65534.5, 65535.5 and 65535.9 (all but 32767.5 as a single too); a double just below 65536 with more digits (65535.99999999) is not.
 

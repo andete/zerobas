@@ -126,7 +126,7 @@ OPERATORS: frozenset[str] = frozenset(
 # `ATTR$`: `sysvars.inc` has `ATTR_TOKEN equ $E9 ; ATTR$ — tokenised, then ERR 5
 # (no function)`, and the row's note agrees: "bare ATTR$ raises Illegal function
 # call -- so the word IS a token here". Same shape as SET/IPL/CMD.
-# `CALL` (scratchpad/akcm_probe.py): `CALL FOO`, the `_FOO` shorthand and a bare
+# `CALL` (evidence/akcm_probe.py): `CALL FOO`, the `_FOO` shorthand and a bare
 # `CALL` are ERR 2 on both references and here. `CALL <name>` dispatches to an
 # extension ROM and a bare MSX1 has none, so the word has no happy path. Same
 # conclusion as SET/IPL/CMD by a different error: those are refused with ERR 5,
@@ -671,7 +671,7 @@ FORMS: dict[str, tuple[tuple[str, ...], str]] = {
         "two are a display behaviour and not a pair of flags. \u26a0\ufe0f They have NO ROW "
         "and the reason is measured: the key line's LAYOUT differs between the "
         "machines -- LINLEN reads 37 on the VG-8020 and 39 on zerobas "
-        "(scratchpad/keyline_probe.py) -- so a fixed VRAM offset reads the "
+        "(evidence/keyline_probe.py) -- so a fixed VRAM offset reads the "
         "reference's text and the other side's blank, and the first attempt scored "
         "SUPPORTED on a space from both.",
     ),

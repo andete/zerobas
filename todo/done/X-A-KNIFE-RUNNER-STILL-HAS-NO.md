@@ -1,7 +1,7 @@
 - [x] ⚠️ **A KNIFE RUNNER STILL HAS NO SHARED WAY TO SCOPE A CUT TO ONE
       ✅ **CLOSED 2026-09-05 — the helper exists, is SHARED, and the "where should
       it live" question is answered by the gate that already collects it.**
-      [`scratchpad/knife_guard.py`](../../scratchpad/knife_guard.py) `cut(text, anchor,
+      [`evidence/knife_guard.py`](../../evidence/knife_guard.py) `cut(text, anchor,
       repl, *, routine=None)`: `_region()` scopes to a routine's span, the
       occurrence count must be exactly 1, and `CutError` is raised otherwise —
       the mechanical remedy this entry specified, verbatim.

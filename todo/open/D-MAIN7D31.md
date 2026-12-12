@@ -7,11 +7,11 @@
         clear the screen (OUTDO, CHR$(12)), **CALBAS IX = $7D31** -- the host BASIC's version line (+ "Bytes free" on MSX1),
         which RETURNS -- print their own line, then **ENASLT + a jump to $4173** with BUF+10 holding `RUN"AUTOEXEC.BAS` / `RUN`,
         which BASIC crunches and runs. The $7D31 call is the same on the VG-8020 + NMS 1200, the National CF-2000 + NMS 1200
-        and the NMS 8250's own disk ROM (scratchpad/AE_banner_target2_ref.out, AE_banner_target_cf2000.out,
+        and the NMS 8250's own disk ROM (evidence/AE_banner_target2_ref.out, AE_banner_target_cf2000.out,
         AE_banner_target_nms8250.out); the $4173 hand-back the same on all three (AE_banner_handback_ref.out, AE_banner_handback_cf2000.out,
         AE_banner_handback_nms8250.out).
         Joost: unofficially $7D31 is known as the routine that prints the version line.
-      📏 **ON ZEROBAS (2026-12-03, scratchpad/AE_banner_nms1200_on_zb.out; C-BIOS_MSX1_EU_REPACK_NODISK + the NMS 1200):**
+      📏 **ON ZEROBAS (2026-12-03, evidence/AE_banner_nms1200_on_zb.out; C-BIOS_MSX1_EU_REPACK_NODISK + the NMS 1200):**
         H.RUNC at 3.44 s, the reference's "Disk BASIC" line on screen by 12.13 s, then 3600+ H.FINI calls and at 25 s a
         screen of `in 2523` and the function-key row -- no READY. In our main ROM $7D31 is inside other code
         (`call_sdfscr` = $7D39, `unk7D17_text` = $7D22 in build/cbios_main_msx1_eu-repacked.sym); $4173 not looked up yet.

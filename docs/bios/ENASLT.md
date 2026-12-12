@@ -32,9 +32,9 @@ References: the Philips VG-8020's main BIOS, alone (row `N`) and with an NMS 120
 Ours: the C-BIOS repack, diskless on row `N`, the disk build on `D` and `C`.
 
 **Evidence.** **[XE rN]**: case `N` of the XENASLT probe, run 4, on row `r`:
-[`scratchpad/XENASLT_run4.out`](../../scratchpad/XENASLT_run4.out) (`N`),
-[`scratchpad/XENASLT_run4d.out`](../../scratchpad/XENASLT_run4d.out) (`D`),
-[`scratchpad/XENASLT_run4c.out`](../../scratchpad/XENASLT_run4c.out) (`C`).
+[`evidence/XENASLT_run4.out`](../../evidence/XENASLT_run4.out) (`N`),
+[`evidence/XENASLT_run4d.out`](../../evidence/XENASLT_run4d.out) (`D`),
+[`evidence/XENASLT_run4c.out`](../../evidence/XENASLT_run4c.out) (`C`).
 `probes/bios/spec/xenaslt.asm` documents the header, the cases and the 16-byte record:
 - The probe runs from RAM in page 3. It works out the RAM's slot ID and the cartridge's (page 1's
   slot at boot, not expanded on any machine), and writes markers into the RAM slot by hand ($5A /
@@ -52,7 +52,7 @@ Ours: the C-BIOS repack, diskless on row `N`, the disk build on `D` and `C`.
   `N` and `D`: set-up, which each case overwrites with junk for the slots that are not expanded.
 
 **[XE2 n]**: case `n` of the XENASLT2 probe, run 5, on row `C` only,
-[`scratchpad/XENASLT2_run5c.out`](../../scratchpad/XENASLT2_run5c.out)
+[`evidence/XENASLT2_run5c.out`](../../evidence/XENASLT2_run5c.out)
 (`probes/bios/spec/xenaslt2.asm`). Under Joost's ruling of 2026-11-18 it reads 3-1 only at its
 header ($4000 / $4001, "AB"). It sets slot 3's secondary register and SLTTBL+3 by hand for pages 0-2
 (page 1 to 3-0, 3-1 or 3-2; pages 0 and 2 to other sub-slots in some cases; the two set to different
@@ -86,7 +86,7 @@ None measured: every rule holds on zerobas.
 
 ## On later generations (MSX2, MSX2+)
 
-Measured 2026-11-23 on the HB-F900 and NMS 8250 (MSX2) and the FS-A1WSX (MSX2+): this page's probes through `probes/bios/biosl_run.py --row msx2all` -- [scratchpad/AE_m1on2/xenaslt.out](../../scratchpad/AE_m1on2/xenaslt.out); triage: [scratchpad/m1on2-triage-slots.md](../../scratchpad/m1on2-triage-slots.md).
+Measured 2026-11-23 on the HB-F900 and NMS 8250 (MSX2) and the FS-A1WSX (MSX2+): this page's probes through `probes/bios/biosl_run.py --row msx2all` -- [evidence/AE_m1on2/xenaslt.out](../../evidence/AE_m1on2/xenaslt.out); triage: [evidence/m1on2-triage-slots.md](../../evidence/m1on2-triage-slots.md).
 
 | rule | MSX2 (HB-F900, NMS 8250) | MSX2+ (FS-A1WSX) |
 |---|---|---|
@@ -96,7 +96,7 @@ Measured 2026-11-23 on the HB-F900 and NMS 8250 (MSX2) and the FS-A1WSX (MSX2+):
 
 Machine differences, not the call's: RAM is the expanded slot 3-1 on the HB-F900 ($87), 3-2 on the NMS 8250 ($8B) and 3-0 on the FS-A1WSX ($83); the FS-A1WSX's slot 0 is expanded too (the main ROM is 0-0, ID $80).
 
-**On the turbo R** (FS-A1GT / FS-A1ST, measured 2026-11-23, D-TRSPEC): ENASLT's A, F, interrupt state, witnesses and moved bytes are the FS-A1WSX's, on both models, and xenaslt2 reads byte for byte as on the A1WSX; the one field that differs is SLTTBL's slot-0 entry, $00 (the A1WSX $F0): the machine's slot-0 secondary register, not the call [M] ([AE_trall/xenaslt.out](../../scratchpad/AE_trall/xenaslt.out), [AE_trall/xenaslt2.out](../../scratchpad/AE_trall/xenaslt2.out); overview: [turbor/remeasured.md](../turbor/remeasured.md)).
+**On the turbo R** (FS-A1GT / FS-A1ST, measured 2026-11-23, D-TRSPEC): ENASLT's A, F, interrupt state, witnesses and moved bytes are the FS-A1WSX's, on both models, and xenaslt2 reads byte for byte as on the A1WSX; the one field that differs is SLTTBL's slot-0 entry, $00 (the A1WSX $F0): the machine's slot-0 secondary register, not the call [M] ([AE_trall/xenaslt.out](../../evidence/AE_trall/xenaslt.out), [AE_trall/xenaslt2.out](../../evidence/AE_trall/xenaslt2.out); overview: [turbor/remeasured.md](../turbor/remeasured.md)).
 
 ## Open (not measured)
 

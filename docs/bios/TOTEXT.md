@@ -30,8 +30,8 @@ row (D-INITEDGES) and the font (ruled).
 Reference: the Philips VG-8020's main BIOS. Ours: the C-BIOS repack.
 
 **Evidence.** **[XT n]**: case `n` of the XTOT matrix, zerobas's side re-run on the 2026-11-18 build,
-[`scratchpad/XTOT_fix2.out`](../../scratchpad/XTOT_fix2.out) (XTOT2's: [`scratchpad/XTOT2_fix1.out`](../../scratchpad/XTOT2_fix1.out)) (the run the rules were written from:
-[`scratchpad/XTOT_run1.out`](../../scratchpad/XTOT_run1.out)). The case list, the setup and the record
+[`evidence/XTOT_fix2.out`](../../evidence/XTOT_fix2.out) (XTOT2's: [`evidence/XTOT2_fix1.out`](../../evidence/XTOT2_fix1.out)) (the run the rules were written from:
+[`evidence/XTOT_run1.out`](../../evidence/XTOT_run1.out)). The case list, the setup and the record
 are in `probes/bios/spec/xtot_cases.py`, which also generates `probes/bios/spec/xtot.asm` and decodes
 the run.
 - The matrix: SCREEN 0–3 on entry × OLDSCR 0 / 1 / $5A × CNSDFG 0 / 1.
@@ -39,7 +39,7 @@ the run.
   $5A garbage and the cursor is put at (7, 5).
 - Each record ends in a sentinel byte that the decoder requires.
 - **[XT2 n]**: case `n` of the XTOT2 supplement,
-  [`scratchpad/XTOT2_run1.out`](../../scratchpad/XTOT2_run1.out). The case list, the setup and the
+  [`evidence/XTOT2_run1.out`](../../evidence/XTOT2_run1.out). The case list, the setup and the
   record are in `probes/bios/spec/xtot2_cases.py`. It answers the first review:
   - OLDSCR 2, 3, $7F, $80, $81, $FF and $5A, ordered last so that a crash would cost only them;
   - SCRMOD disagreeing with the register copies, both ways round;
@@ -84,7 +84,7 @@ Declared NOT evidence (4 cases: XT 16, XT 17, XT 22, XT 23): linlen — garbage-
 
 ## On later generations (MSX2, MSX2+)
 
-Measured 2026-11-23 on the HB-F900 and NMS 8250 (MSX2) and the FS-A1WSX (MSX2+): this page's probes through `probes/bios/biosl_run.py --row msx2all` -- [scratchpad/AE_m1on2/xtot.out](../../scratchpad/AE_m1on2/xtot.out), [scratchpad/AE_m1on2/xtot2.out](../../scratchpad/AE_m1on2/xtot2.out); triage: [scratchpad/m1on2-triage-vdp.md](../../scratchpad/m1on2-triage-vdp.md).
+Measured 2026-11-23 on the HB-F900 and NMS 8250 (MSX2) and the FS-A1WSX (MSX2+): this page's probes through `probes/bios/biosl_run.py --row msx2all` -- [evidence/AE_m1on2/xtot.out](../../evidence/AE_m1on2/xtot.out), [evidence/AE_m1on2/xtot2.out](../../evidence/AE_m1on2/xtot2.out); triage: [evidence/m1on2-triage-vdp.md](../../evidence/m1on2-triage-vdp.md).
 
 | rule | MSX2 (HB-F900, NMS 8250) | MSX2+ (FS-A1WSX) |
 |---|---|---|
@@ -95,7 +95,7 @@ Measured 2026-11-23 on the HB-F900 and NMS 8250 (MSX2) and the FS-A1WSX (MSX2+):
 
 Machine differences, not the call's: the HB-F900 and FS-A1WSX carry the Japanese font; the HB-F900 and FS-A1WSX boot with BDRCLR 7 and LINL40 39 (the NMS 8250, like the VG-8020, 4 and 37) (R7 $07 through INIT32); the V9938 holds other register bits than the TMS9918 (R#1 has no bit 7, the 4 / 16 KB bit: the preset $C0 reads $40; R#0 keeps $7E, R#2 $7F, R#4 and R#6 $3F, R#5 all 8) and has 128 KB of VRAM.
 
-**On the turbo R** (FS-A1GT / FS-A1ST, measured 2026-11-23, D-TRSPEC): every case gives the same bytes as on the FS-A1WSX, on both models: the FS-A1WSX column above holds [M] ([AE_trall/xtot.out](../../scratchpad/AE_trall/xtot.out), [AE_trall/xtot2.out](../../scratchpad/AE_trall/xtot2.out); overview: [turbor/remeasured.md](../turbor/remeasured.md)).
+**On the turbo R** (FS-A1GT / FS-A1ST, measured 2026-11-23, D-TRSPEC): every case gives the same bytes as on the FS-A1WSX, on both models: the FS-A1WSX column above holds [M] ([AE_trall/xtot.out](../../evidence/AE_trall/xtot.out), [AE_trall/xtot2.out](../../evidence/AE_trall/xtot2.out); overview: [turbor/remeasured.md](../turbor/remeasured.md)).
 
 ## Open (not measured)
 

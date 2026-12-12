@@ -695,7 +695,7 @@ def _tcl(out_path: str, cases: list[tuple[str, list[str]]],
             # lead, not from the press, so with a lead the key is down for hold_secs -
             # hold_lead (lead 0.5 + hold 1.0 / 2.0 gave 24 / 75 frames; hold 0.5 pressed
             # nothing, and hold 0.2 released before it pressed;
-            # scratchpad/framelog_key.out). Gates are measured with this meaning
+            # evidence/framelog_key.out). Gates are measured with this meaning
             # (iscntc, kwsweep, outdlp, screditor), so it is kept; the degenerate case,
             # a press that ends at or before it starts, is refused instead of handed
             # back as a plausible reading.
@@ -1127,7 +1127,7 @@ def _run_batch(machine: str, cases: list[tuple[str, list[str]]], *,
         #
         # The burden is on the probe: one adopting this for a screen capture must show
         # its own readout is prompt-independent, with a differential taken after
-        # normalisation and a teeth control (scratchpad/sentinel_screen_diff.py).
+        # normalisation and a teeth control (evidence/sentinel_screen_diff.py).
         # Comparing raw screens will still differ by 2 characters, by construction, and
         # that is not a defect.
     binary = find_omsx(omsx)
@@ -1183,7 +1183,7 @@ def _run_batch(machine: str, cases: list[tuple[str, list[str]]], *,
             # mounted from a `prologue` with `cassetteplayer <file>` is read by
             # zerobas's repack machine and by neither reference: VG-8020 and CF-3300,
             # `CLOAD` and `LOAD"CAS:"`, on a clean-room `.cas` and on a WAV zerobas
-            # recorded itself, all silent (scratchpad/kwdrain_casoracle*.out). Every
+            # recorded itself, all silent (evidence/kwdrain_casoracle*.out). Every
             # cassette probe in this tree passes `-cassetteplayer` here instead; this is
             # the seam that lets a reference read the tape.
             cmd += ["-cassetteplayer", cassette_mount]
@@ -1554,7 +1554,7 @@ def _covered_by_live_cell(typed: str, txt: str, linlen: int, live) -> bool:
     `RUN` row: `RUN` decoded as ` UN`, a proper suffix with the screen having
     lost nothing -- all three of MANGLED's conditions, on a line that was
     delivered whole. At the capture the same row read `RUN` and the cursor ($FF)
-    stood at the top (scratchpad/upcase_cell_probe.py -> upcase_cell_new.out). A
+    stood at the top (evidence/upcase_cell_probe.py -> upcase_cell_new.out). A
     swallowed head leaves a blank where the text was; a cursor leaves a live
     cell, and only the raw byte tells them apart, so the parser keeps which cells
     were live."""
@@ -1733,7 +1733,7 @@ def run_cases(machine: str, cases: list[tuple[str, list[str]]], **kw):
     # running the suite both ways and diffing its rows. That works because `reset`
     # applies in both modes (see the `if not batch:` branch of `_run_cases_impl`);
     # otherwise forcing the other mode would produce a third behaviour. A test-harness
-    # switch, not a tunable: the runner never sets it, and `scratchpad/batchcheck.py` is
+    # switch, not a tunable: the runner never sets it, and `evidence/batchcheck.py` is
     # its only consumer.
     import inspect
     bound = inspect.signature(_run_cases_impl).bind(machine, cases, **kw)
@@ -1741,7 +1741,7 @@ def run_cases(machine: str, cases: list[tuple[str, list[str]]], **kw):
     # Record the matrix size, because forcing `batch=True` on a one-case list batches
     # nothing: probes that loop in Python and call this once per case compare two
     # identical runs and look convertible (the 1.0x "speedup" is the only tell).
-    # `scratchpad/batchcheck.py` reads this to refuse that verdict.
+    # `evidence/batchcheck.py` reads this to refuse that verdict.
     _stat = os.environ.get("ZB_BATCH_STAT")
     if _stat:
         try:

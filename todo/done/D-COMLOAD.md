@@ -2,10 +2,10 @@
       PER-RECORD BOOKKEEPING RUNS FOR EVERY BYTE (D-COMLOAD, found 2026-12-02 under D-DISKRUN's YOUMAKOR row).**
       🎚️ TIER 5 — on-par speed: inside T2's 10x. Every program COMMAND.COM starts is loaded this way.
       🤖 **AUTONOMOUS** — black box: emulated seconds from the typed name to the next prompt, the CF-3300 the reference.
-      MEASURED ([comload_probe.py](../../scratchpad/comload_probe.py), [AE_comload.out](../../scratchpad/AE_comload.out); a
+      MEASURED ([comload_probe.py](../../evidence/comload_probe.py), [AE_comload.out](../../evidence/AE_comload.out); a
       53376 B BIG.COM -- YOUMAKOR's M.COM's size -- whose first byte is RET, typed at A>): **CF-3300 7.75 s, zerobas
       19.26 s (2.5x)**; the FDC reads are the same in number (the CF-3300 107 across its two windows, zerobas 107).
-      WHERE (zerobas only, YOUMAKOR's own load, scratchpad/AE_fray_s3race.out's method): COMMAND.COM issues ONE random
+      WHERE (zerobas only, YOUMAKOR's own load, evidence/AE_fray_s3race.out's method): COMMAND.COM issues ONE random
       block read (BDOS $27, record size 1, count = the file's size, DTA $0100); each sector's read is quick (motor on,
       read, motor off within ~20 ms) and then ~130 ms pass with the drive idle before the next -- CPU time. k47b2_body
       (disk/kernel.asm) moves the file a byte at a time: k47b2_xfer_rec's record bookkeeping (a 16-bit compare, a
@@ -32,7 +32,7 @@
       the run and the byte path can differ. ➡️ NEXT: the witness -- comload_probe.py's BIG.COM time, and the
       gap between sector reads.
       ✅ **MEASURED AND CLOSED (2026-12-02):** the run copy (b79a4e813) on the machine -- the 53376 B BIG.COM loads in
-      **6.01 s** (was 19.26 s; the CF-3300 7.75 s), the same 107 sector reads ([AE_comload_fix1.out](../../scratchpad/AE_comload_fix1.out)). 🔮 "~8.4 s":
+      **6.01 s** (was 19.26 s; the CF-3300 7.75 s), the same 107 sector reads ([AE_comload_fix1.out](../../evidence/AE_comload_fix1.out)). 🔮 "~8.4 s":
       MISS, faster -- the per-sector work now fits between sectors. Suites green: bdos, bdos-cfhost, bdosf37d, copy,
       catcopy, dossession, p1dta, p1multi, wcache, wrblkalt, seqmix, diskbasic, programs, nobasic, bdosunop, fcb0,
       ctlout, dosdrvbx; 108 unit files (tests/test_comload_run.py: every result identical to the byte path, the runs

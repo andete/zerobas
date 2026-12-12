@@ -11,7 +11,7 @@ every one, fixed 2026-09-03.
 
 TWO HALVES, AND THE SECOND ONE EXISTS BECAUSE A KNIFE PROVED THE FIRST IS BLIND
 TO IT. `--rows` scores the 36 BASIC-visible rows against WANT. `--trace` scores
-the PSG amplitude. Knife K-GI4 (scratchpad/gicini_knives.py) deleted the
+the PSG amplitude. Knife K-GI4 (evidence/gicini_knives.py) deleted the
 amplitude loop while keeping `ld (MUSICF),a` and **moved zero of the 36 rows** —
 the machine sustains the note, which is the actual user-visible symptom, and
 every row stays green because every row reads MUSICF. The trace half is not
@@ -55,7 +55,7 @@ M = "PEEK(&HFB3F) AND 1"    # MUSICF's voice-A bit: a published work-area addres
 # drops its bit at the first service tick, when it reaches its end marker. Whether a tick
 # lands before the PEEK is the INTERPRETER'S SPEED, not GICINI: `CLS:A=PEEK(..)` read 1
 # here and `CLS:PRINT"[";PEEK(..)` 7 on the same build, both 1 on the slower VG-8020
-# (scratchpad/plycnt_run5.out .. _run7.out). The unnamed voices' bits are not this suite's
+# (evidence/plycnt_run5.out .. _run7.out). The unnamed voices' bits are not this suite's
 # subject, so they are masked out.
 M2 = "PEEK(&HFB3F) AND 3"   # rows naming voices A and B
 M3 = "PEEK(&HFB3F)"         # rows naming all three

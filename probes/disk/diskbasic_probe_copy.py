@@ -17,20 +17,20 @@ wrote nothing, or wrote the wrong clusters, cannot pass.
     c.nodest  COPY"PROG.BAS"                 -> ERR 5 (parses, refused -- not ERR 2)
   D-COPYWILD (2026-09-28): a '?'/'*' SOURCE with ONE match copies it, NO match is 53,
   and every '?' in the DESTINATION takes the source's character -- for a PLAIN
-  source too (scratchpad/copywild_run6.out, measured on the CF-3300 first):
+  source too (evidence/copywild_run6.out, measured on the CF-3300 first):
     c.wild1   COPY"HI.*"TO"H2.*"             H2.TXT == HI.TXT
     c.wmid    COPY"T?ST.BIN"TO"T3.BIN"       T3.BIN == TEST.BIN
     c.wnone   COPY"Z*.TXT"TO"C*.TXT"         -> ERR 53
     c.fill    COPY"TEST.BIN"TO"X???.BIN"     XEST.BIN == TEST.BIN
   D-COPYALL (2026-11-06, Joost: "copy every match like the reference"): TWO OR MORE
-  matches copy EVERY match, walking the directory live (scratchpad/copymulti_run1..4.out,
+  matches copy EVERY match, walking the directory live (evidence/copymulti_run1..4.out,
   30 cases on the CF-3300). c.wild's ERR 5 is the walk meeting its own Z.BAS -- a
   self-copy -- AFTER three copies, so it now also checks Z.BAS == PROG3.BAS (the last):
     c.wmany   COPY"*.BIN"TO"*.BAK"           TEST.BAK == TEST.BIN and PROG.BAK == PROG.BIN
     c.wplain  COPY"*.BAS"TO"Z.TXT"           Z.TXT == PROG3.BAS (rewritten per match, last wins)
     c.wslot   KILL"HI.TXT":COPY"*.BAS"TO"Z.BAS"  OK, no error: Z.BAS takes the freed slot
               BEFORE the walk's cursor and is never revisited; Z.BAS == PROG3.BAS
-Faces and contents were measured on the CF-3300 first (scratchpad/copyverb_probe.py
+Faces and contents were measured on the CF-3300 first (evidence/copyverb_probe.py
 and the 2026-09-11 rows in the spec); --survey shows that column.
 """
 from __future__ import annotations

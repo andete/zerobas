@@ -6,7 +6,7 @@
 ; zerobas-sub page 1 (index 30, behind edctrl_tenant; formerly basic/edctrl.asm); its only callees are
 ; main-LOW (rl_vpeek / rl_vpoke / rl_lastrow, the resident ABI the readline
 ; tenant uses) and work-area cells, which a page-1 tenant sees.
-; Behaviour is the VG-8020's, measured (scratchpad/edctrl_probe.py), not the manual's:
+; Behaviour is the VG-8020's, measured (evidence/edctrl_probe.py), not the manual's:
 ;   CTRL-E  blank from the cursor to the end of the LOGICAL line; each row of
 ;           that tail now ends a line (LINTTB); the cursor stays.
 ;   CTRL-U  the same from the line's start: column 1 of its first row, or the

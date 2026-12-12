@@ -5,7 +5,7 @@
 the VG-8020 against zerobas.
 
 biosregs / biosmode compare those entries through their RAM shadows (RG0SAV..RG7SAV) only;
-a shadow can be right while the chip is not (scratchpad/bios_contract_inventory.md). Each
+a shadow can be right while the chip is not (evidence/bios_contract_inventory.md). Each
 row calls one entry through biosregs' USR stub and then LOOPS (`GOTO`), so BASIC's prompt
 cannot reset the mode before the capture; the capture is the VDP's R0..R7 through openMSX's
 `vdpreg` (the emulated chip's state -- no ROM byte read).

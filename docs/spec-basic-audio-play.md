@@ -84,7 +84,7 @@ differential is load-bearing here.
 - Syntax: `SOUND register, value`. **`register` 0–13**, `value` 0–255.
 - **Register domain (empirically corrected 2026-07-21).** This draft originally
   said registers 14/15 are "silently masked". **The VG-8020 does NOT mask them —
-  it raises Illegal function call (ERR 5).** Black-box capture (scratchpad/
+  it raises Illegal function call (ERR 5).** Black-box capture (evidence/
   spike_sound_edges.py): `SOUND 14,0`→ERR5, `SOUND 15,0`→ERR5, `SOUND 16,0`→ERR5,
   `SOUND 255,0`→ERR5. So the writable register set is **0–13**; **14–255 →
   Illegal function call (ERR 5)**. (14/15 ARE the PSG I/O ports — joystick/
@@ -376,7 +376,7 @@ risk is staged behind a working core, consistent with the risk-staging norm.
 
 ⚠️ **PROVENANCE**: every behavioural statement below is this project's own
 black-box measurement of a Philips VG-8020 (13 rows,
-[`scratchpad/playx_probe.py`](../scratchpad/playx_probe.py)), each row carrying a
+[`evidence/playx_probe.py`](../evidence/playx_probe.py)), each row carrying a
 control written WITHOUT `X`. No disassembly; §0's boundary is unchanged.
 
 ### 7.1 What it does (measured, not assumed)
@@ -454,8 +454,8 @@ names is not free space. `QUEBAK $F971-$F974` is already fully spent
 
 ### 7.5 The three open questions — ANSWERED (D-PLAYX2, 2026-09-16)
 
-[`scratchpad/playx2_probe.py`](../scratchpad/playx2_probe.py) (12 rows) and
-[`scratchpad/playxdepth_probe.py`](../scratchpad/playxdepth_probe.py) (chains to
+[`evidence/playx2_probe.py`](../evidence/playx2_probe.py) (12 rows) and
+[`evidence/playxdepth_probe.py`](../evidence/playxdepth_probe.py) (chains to
 24). Controls `O7 C` = 53/0 and `O4 C` = 172/1 read identically on both machines,
 and they are DIFFERENT from each other — which is what lets the inheritance row
 below say anything at all.
@@ -663,7 +663,7 @@ left, so the feature is roughly **30 B short of shipping**.
   fits beside the rest of its own half.
 
 💰 **SO IT NEEDS A CARVE OF ~30 B IN MAIN PAGE 1** (or ~85 B in sub page 1, which
-is worse). `scratchpad/jr_mapper.py` offers 3 B today. That is a slice of its own.
+is worse). `evidence/jr_mapper.py` offers 3 B today. That is a slice of its own.
 ⚠️ **AND `X` MUST NOT SHIP HALF-BUILT**: with the tenant parking and main not yet
 scanning, `pl_xvar` resolves an uninitialised key and the parser then reads a
 body chosen at random — strictly worse than today's honest ERR 5.
@@ -706,7 +706,7 @@ that keeps the tenant's chain walk and `scv_find` in step.
 
 ### 7.8 Which MECHANISM the reference uses — partly answered (D-PLAYXREC)
 
-[`scratchpad/playxrec_probe.py`](../scratchpad/playxrec_probe.py), VG-8020,
+[`evidence/playxrec_probe.py`](../evidence/playxrec_probe.py), VG-8020,
 2026-09-16. ⚠️ **READ 7.8.1 BEFORE ANY ROW HERE**: this probe was wrong TWICE and
 one row is still not scoreable.
 
@@ -731,8 +731,8 @@ produced no reading, so the 80 `GOSUB`s themselves are not cleared of causing it
 **A subject that moves while its control is blind is not a measurement.**
 
 🟢 **THE SELF-REFERENCE ROW, RESOLVED 2026-09-24**
-([`scratchpad/playxrec_selfrec_probe.py`](../scratchpad/playxrec_selfrec_probe.py),
-[`scratchpad/playxstack_probe.py`](../scratchpad/playxstack_probe.py)): SP sampled on
+([`evidence/playxrec_selfrec_probe.py`](../evidence/playxrec_selfrec_probe.py),
+[`evidence/playxstack_probe.py`](../evidence/playxstack_probe.py)): SP sampled on
 every write drains at ~3.2 KB per emulated second from `$F09C` to near `$8BA0`,
 and the handler then reads **ERR 7 `Out of memory` at the PLAY's line**,
 trappable. The "no output in 25 s" above was the capture not waiting for it

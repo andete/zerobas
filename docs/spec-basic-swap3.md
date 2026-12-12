@@ -47,7 +47,7 @@ boundary.
 
 ## 3. The measurement — 0 DIFF on 21 rows, references unanimous
 
-`scratchpad/swap3_probe.py`, 21 rows × 3 machines, readout `[ERR R]` under
+`evidence/swap3_probe.py`, 21 rows × 3 machines, readout `[ERR R]` under
 `ON ERROR GOTO 900` (an `UNTRAPPED <msg> in <line>` face distinguishes an
 untrapped abort; `<A>` prints before the statement so "died AT the SWAP" is not
 "never ran"). `R` reads a variable back where the row needs the side effect.
@@ -89,7 +89,7 @@ The two witnesses that matter:
   `SWAP A%,B!,C` reports the mismatch and `A%` is unchanged (`s.mm3v 13 1`),
   matching both references. The carve did not disturb that ordering.
 
-## 4. Knives — `scratchpad/swap3_knives.py`, 3/3 EXACT
+## 4. Knives — `evidence/swap3_knives.py`, 3/3 EXACT
 
 The clean-HEAD before-run is the natural revert. The three knives falsify the
 three load-bearing claims independently:

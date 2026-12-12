@@ -154,7 +154,7 @@ str_eval_ok:
 ;   in:  HL -> the '('
 ;   out: CF set  -> STRPTR = the value, HL past the ')'
 ;        CF clear-> HL RESTORED to the '(', nothing else touched
-; Evidence: scratchpad/deepexpr_run.out.
+; Evidence: evidence/deepexpr_run.out.
 str_eval_paren:
                 push    hl                  ; the '(' -- restored if we decline
                 inc     hl
@@ -243,7 +243,7 @@ str_mkf:
                 ; reads (2, 20) there); str_eval_no would re-drive the whole thing
                 ; numerically and fail on the type instead. stmt_error keeps
                 ; first-error-wins, so a fault the argument already raised outranks it.
-                ; Evidence: scratchpad/t6enum_b3.out.
+                ; Evidence: evidence/t6enum_b3.out.
                 jp      nz,stmt_error
                 inc     hl                  ; HL past ')'
                 push    hl                  ; guard the cursor
@@ -355,7 +355,7 @@ sid_fnum:
                 ; (CAS_IN_MODE = 8), which the CF-3300 reads (`OPEN"CAS:D"FOR INPUT
                 ; AS#3 : A$=INPUT$(1,#3)` returns the tape's first byte). The `cp 1`
                 ; below is a whitelist of one; the CAS_IN_MODE arm follows it.
-                ; Evidence: scratchpad/casfch_probe.py.
+                ; Evidence: evidence/casfch_probe.py.
                 call    fch_mode_class      ; A = FCH_MODES[E]; ERR 59 if NOT OPEN
                 cp      1                   ; open FOR INPUT -> read it
                 jr      z,sid_ok
@@ -394,7 +394,7 @@ sid_read:
                 ; taken (as INKEY$ does, and the reference): with no room it raises 14
                 ; and leaves the typed keys queued (`CLEAR 10:A$=INPUT$(30)` on the
                 ; VG-8020 answers 14 without consuming them).
-                ; Evidence: scratchpad/inpoom_probe.out.
+                ; Evidence: evidence/inpoom_probe.out.
                 call    str_temp_alloc      ; A = n -> HL = the temp, DE = its body
                                             ; (0: the out-of-space code is pending)
                 ld      (STRPTR),hl

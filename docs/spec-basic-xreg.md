@@ -75,7 +75,7 @@ callers. A `jp`-only caller sails past the assembler and needs the closure gate.
 
 ---
 
-## 3. The pre-flight — [`scratchpad/crossreg_probe.py`](../scratchpad/crossreg_probe.py)
+## 3. The pre-flight — [`evidence/crossreg_probe.py`](../evidence/crossreg_probe.py)
 
 Not a second opinion competing with the gate: a way to know which aliases to
 WRITE before spending a build on each. It uses the gate's own graph builders.
@@ -133,7 +133,7 @@ future edit that an alias would silently apply to both sites).
 
 ## 5. And the dup-span family is now measured EMPTY at the cheap end
 
-[`scratchpad/nearspan_sweep.py`](../scratchpad/nearspan_sweep.py) asks the
+[`evidence/nearspan_sweep.py`](../evidence/nearspan_sweep.py) asks the
 question between `dupspan_indep` (byte-identical) and `clone_scout` (source-shape
 near-clones): **which spans are identical except at ONE byte?** That is the shape
 D-DUPSPAN's own carve had — fourteen `ld a,N / jp raise_error` tails differing
@@ -182,7 +182,7 @@ the run above is a single clean one from `rm -rf build`.
 ## 7. What the last 26 B is NOT
 
 `DEF FN` is **294 B against 268 B free** with this carve in
-(`scratchpad/deffn_measure_over.py` on `deffn-draft`: `__MEAS_PAGE1_END`
+(`evidence/deffn_measure_over.py` on `deffn-draft`: `__MEAS_PAGE1_END`
 `$8080`, 128 B past the ceiling, 102 B free low). **26 B**, from 350 B when the
 verb was written and 72 B when the eviction was built.
 

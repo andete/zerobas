@@ -26,7 +26,7 @@ References: the Philips VG-8020's main BIOS, alone (row `N`) and with an NMS 120
 (row `D`). Ours: the C-BIOS repack, diskless on row `N`, the disk build on `D`.
 
 **Evidence.** **[XS rNN]**: case `NN` of the XGFX4 probe, run 2, on row `r`, both rows in
-[`scratchpad/XGFX4_run2.out`](../../scratchpad/XGFX4_run2.out) (the two rows recorded the same bytes).
+[`evidence/XGFX4_run2.out`](../../evidence/XGFX4_run2.out) (the two rows recorded the same bytes).
 `probes/bios/spec/xgfx4.asm` documents the presets, the case table and the 28-byte record:
 - Before each case the probe sets, by hand: CLOC ($F92A) $5A5A, CMASK ($F92C) $A5, GRPCGP ($F3CB)
   $2000, MLTCGP ($F3D5) $1000 (cases 65-68: $A5A5, $5A, $DFFF, $EFFF), ATRBYT ($F3F2) $77, ASPCT1 / ASPCT2 ($F40B / $F40D) $1234 / $5678,
@@ -63,7 +63,7 @@ None measured: every rule holds on zerobas.
 
 ## On later generations (MSX2, MSX2+)
 
-Measured 2026-11-23 on the HB-F900 and NMS 8250 (MSX2) and the FS-A1WSX (MSX2+): this page's probe through `probes/bios/biosl_run.py --row msx2all` ([scratchpad/AE_m1on2/xgfx4.out](../../scratchpad/AE_m1on2/xgfx4.out)); every byte that differs from the VG-8020 is triaged in [scratchpad/m1on2-triage-gfx.md](../../scratchpad/m1on2-triage-gfx.md).
+Measured 2026-11-23 on the HB-F900 and NMS 8250 (MSX2) and the FS-A1WSX (MSX2+): this page's probe through `probes/bios/biosl_run.py --row msx2all` ([evidence/AE_m1on2/xgfx4.out](../../evidence/AE_m1on2/xgfx4.out)); every byte that differs from the VG-8020 is triaged in [evidence/m1on2-triage-gfx.md](../../evidence/m1on2-triage-gfx.md).
 
 | rule | MSX2 (HB-F900, NMS 8250) | MSX2+ (FS-A1WSX) |
 |---|---|---|
@@ -71,7 +71,7 @@ Measured 2026-11-23 on the HB-F900 and NMS 8250 (MSX2) and the FS-A1WSX (MSX2+):
 | R-SX-AF | The carry and A hold [M]. F := $81 when nothing was clipped, $80 when something was, in SCREEN 2, 0 and 1 (cases 0-13 28-31 59-66) [M]; SCREEN 3 as the rule says [M]. | as MSX2 [M] |
 | every other rule | holds [M] | holds [M] |
 
-**On the turbo R** (FS-A1GT / FS-A1ST, measured 2026-11-23, D-TRSPEC): every case gives the same bytes as on the FS-A1WSX, on both models: the FS-A1WSX column above holds [M] ([AE_trall/xgfx4.out](../../scratchpad/AE_trall/xgfx4.out); overview: [turbor/remeasured.md](../turbor/remeasured.md)).
+**On the turbo R** (FS-A1GT / FS-A1ST, measured 2026-11-23, D-TRSPEC): every case gives the same bytes as on the FS-A1WSX, on both models: the FS-A1WSX column above holds [M] ([AE_trall/xgfx4.out](../../evidence/AE_trall/xgfx4.out); overview: [turbor/remeasured.md](../turbor/remeasured.md)).
 
 ## Open (not measured)
 

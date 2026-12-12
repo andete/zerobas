@@ -240,7 +240,7 @@
         sub/basic-resident-abi.inc and disk/basic-resident-abi.inc are generated: out of the pass.
       ✅ Stale design text, cassette ASCII load: the comments described a double buffer (CAL_BUF / CAL_BUF2,
         CAL_CURHI, CAL_XORHI) that no code defines; the loader serves the channel's one buffer (CAS_BUFP), as the
-        VG-8020 (scratchpad/casbuf_probe.out), refilled on the draining byte. basic/cload.asm, basic/sysvars.inc,
+        VG-8020 (evidence/casbuf_probe.out), refilled on the draining byte. basic/cload.asm, basic/sysvars.inc,
         basic/casmatch-body.inc, sub/bload.asm, sub/casmatch.asm and sub/equates.inc now say so, and
         CAL_NEEDFILL's comment lists its real states (0, 2, 3+, bit 7). docs/ keeps the design history.
       ✅ ROM sources: every basic/, sub/, disk/ and tape/ .asm/.inc file has had its full pass (generated files

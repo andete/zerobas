@@ -1,7 +1,7 @@
 # D-RAWVAL — POKE, VPOKE and OUT gave their second argument the ADDRESS domain, so it wrapped
 
 *2026-09-08. `basic/poke.asm` (`do_poke`), `basic/vdpio.asm` (`do_vpoke`,
-`do_out`). Probe `scratchpad/rawval_probe.py`, 13 rows × 3 machines:
+`do_out`). Probe `evidence/rawval_probe.py`, 13 rows × 3 machines:
 **6 DIFF → 0**. **Byte-neutral** (page 1 2 B and low 1 B, before and after).
 The raw-I/O trio off [review-tier-worklist.md](review-tier-worklist.md), which
 named it first and said why: "the coercion SURFACE is gated, the port/address

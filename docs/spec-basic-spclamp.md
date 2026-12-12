@@ -1,6 +1,6 @@
 # D-SPCLAMP — `SPACE$`/`STRING$` do not clamp, and never did
 
-*2026-08-29. `scratchpad/spclamp_probe.py` (new), `basic/PROVENANCE.md`.
+*2026-08-29. `evidence/spclamp_probe.py` (new), `basic/PROVENANCE.md`.
 **No code change: zerobas already agrees with both references at every point.**
 14 rows, 0 DIFF.*
 

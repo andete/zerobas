@@ -15,8 +15,8 @@ and at A> type `TYPE BIG.TXT`; 8 s later -- while the lines print on both machin
 
 Each run's outcome is classed from its own screen (STOPPED / FULL-CLEAN / FULL-X / other); a row is SAME when the two
 machines' classes agree. (The keys go in at 8 s, not earlier: before the file is read, zerobas's disk read masks
-interrupts and loses keys -- D-FDCDI's class, scratchpad/AE_ctlout_fix1.out.) Measured and fixed 2026-12-02
-(scratchpad/ctlout_probe.py, AE_ctlout1/2.out, AE_ctlout_fix2.out; disk/kernel.asm co_ctl).
+interrupts and loses keys -- D-FDCDI's class, evidence/AE_ctlout_fix1.out.) Measured and fixed 2026-12-02
+(evidence/ctlout_probe.py, AE_ctlout1/2.out, AE_ctlout_fix2.out; disk/kernel.asm co_ctl).
 
 Clean room: typed keys in, the screen out; Microsoft's DOS files run as they are. Exit 0 all SAME; 1 a divergence;
 2 no reading.
@@ -41,7 +41,7 @@ ROWS = {
     "ctrlsx": (f"after time {AT} {{{CTRL % 's'}}}; after time {AT + 3} {{type x}}", "FULL-CLEAN"),
     "letter": (f"after time {AT} {{type x}}", "FULL-X"),
     # the STOP key (matrix row 7, bit 4): alone it does not pause MSX-DOS's output; with CTRL it stops it like ^C
-    # (scratchpad/AE_stopkey.out, 2026-12-10)
+    # (evidence/AE_stopkey.out, 2026-12-10)
     "stop": (f"after time {AT} {{{STOP}}}", "FULL-CLEAN"),
     "stopx": (f"after time {AT} {{{STOP}}}; after time {AT + 3} {{type x}}", "FULL-X"),
     "ctrlstop": (f"after time {AT} {{{CSTOP}}}", "STOPPED"),

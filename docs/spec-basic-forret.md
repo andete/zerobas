@@ -142,7 +142,7 @@ from the symbol too.
 
 ## 7. Knives — 3 cuts, 3 EXACT
 
-Runner: `scratchpad/forret_knives.py` (throwaway, per `dev-workflow.md`). The
+Runner: `evidence/forret_knives.py` (throwaway, per `dev-workflow.md`). The
 probe is invoked **directly**, restore is from a scratchpad snapshot in a
 `finally`, and every cut is **ROM-hash guarded** — a green row under a cut that
 never reached the ROM is a claim about the runner, not about the tree.

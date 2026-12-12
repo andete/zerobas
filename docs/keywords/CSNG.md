@@ -73,8 +73,8 @@ Error 13
 ```
 
 Run on the VG-8020 and on zerobas on 2026-10-09; both print exactly this
-([`kwdoc_csng.out`](../../scratchpad/kwdoc_csng.out), from
-[`kwdoc_examples.py`](../../scratchpad/kwdoc_examples.py)).
+([`kwdoc_csng.out`](../../evidence/kwdoc_csng.out), from
+[`kwdoc_examples.py`](../../evidence/kwdoc_examples.py)).
 
 ## The specification
 
@@ -94,7 +94,7 @@ The tables are generated from the checks, so a sentence here cannot say more tha
 **Evidence.** One probe, [`probes/basic/spec/kconv.py`](../../probes/basic/spec/kconv.py) (the conversion region's
 first, on kmath's frame and record, [`kmath.py`](../../probes/basic/spec/kmath.py), and the shared RAM-record
 harness [`ramrec.py`](../../probes/basic/spec/ramrec.py)), typed on both machines; run file
-[`scratchpad/KCV_run1.out`](../../scratchpad/KCV_run1.out) (2026-11-24; zerobas's side on that day's build). The
+[`evidence/KCV_run1.out`](../../evidence/KCV_run1.out) (2026-11-24; zerobas's side on that day's build). The
 argument is `READ` into a variable of the case's own type (`N%`, `N!` or `N#`) and that variable's own bytes are
 recorded before the call, so the rules work from the exact value given. Each case is evaluated twice: `R=CSNG(N)`,
 with `R` a double whose 8 bytes are recorded, and `Q=USR(CSNG(N))`, where `USR` is the probe's own 18-byte routine:
@@ -189,7 +189,7 @@ cells while doing it. Nothing a program can observe through `FRE` differs.
   ([spec-basic-malformed-call-syntax-error.md](../spec-basic-malformed-call-syntax-error.md)).
   For `CSNG` the extra-argument form `CSNG(1,1)` is measured; the bare `CSNG` and the unclosed `CSNG(5` are measured by the spec probe too (error 2 on both, R-CSNG-SYNTAX).
 - **The complete error set was measured** on 2026-09-27: {2, 13} on both machines -- it missed the Overflow of a double that rounds past the largest number (the spec probe found it, so the set is {2, 6, 13}) -- and `CSNG(1E38)` raises nothing on either
-  ([`t6enum_b2.out`](../../scratchpad/t6enum_b2.out)).
+  ([`t6enum_b2.out`](../../evidence/t6enum_b2.out)).
 
 See also [`CDBL`](CDBL.md) (to double precision) and [`CINT`](CINT.md) (to an
 integer).

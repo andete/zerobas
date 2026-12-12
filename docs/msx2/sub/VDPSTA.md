@@ -5,7 +5,7 @@ SPDX-License-Identifier: BSD-2-Clause
 
 # `VDPSTA` (sub-ROM $0131) — read a VDP status register
 
-> **Spec:** DRAFT 1 (2026-11-23): MEASURED on the HB-F900, NMS 8250 and FS-A1WSX ([xwv.asm](../../../probes/bios/spec/xwv.asm), [scratchpad/AE_xwv_msx2.out](../../../scratchpad/AE_xwv_msx2.out), decoded by [xwv_decode.py](../../../scratchpad/xwv_decode.py) into [scratchpad/AE_xwv_msx2_decoded.out](../../../scratchpad/AE_xwv_msx2_decoded.out)). The ten "VDPSTA" records (A 0-9) and the three "phase 4" records (added 2026-11-23: STATFL preset, port $99 logged, S#0's F flag left pending by a DI wait).
+> **Spec:** DRAFT 1 (2026-11-23): MEASURED on the HB-F900, NMS 8250 and FS-A1WSX ([xwv.asm](../../../probes/bios/spec/xwv.asm), [evidence/AE_xwv_msx2.out](../../../evidence/AE_xwv_msx2.out), decoded by [xwv_decode.py](../../../evidence/xwv_decode.py) into [evidence/AE_xwv_msx2_decoded.out](../../../evidence/AE_xwv_msx2_decoded.out)). The ten "VDPSTA" records (A 0-9) and the three "phase 4" records (added 2026-11-23: STATFL preset, port $99 logged, S#0's F flag left pending by a DI wait).
 >
 > Goldfish pass 1 (test writer) 2026-11-23: 1 finding, 1 measured, 0 moved to open.
 
@@ -50,11 +50,11 @@ first. IFF = 0 on return in all three.
 ## Differences from the reference
 
 C-BIOS's MSX2 / MSX2+ builds return the same status registers, with the same R#15 port sequence and STATFL left
-alone, but return with interrupts ON (IFF = 1; the references 0) ([scratchpad/AE_xwv_msx2.out](../../../scratchpad/AE_xwv_msx2.out)).
+alone, but return with interrupts ON (IFF = 1; the references 0) ([evidence/AE_xwv_msx2.out](../../../evidence/AE_xwv_msx2.out)).
 
 ## On the turbo R
 
-Measured 2026-11-23 (D-TRSPEC) on the FS-A1GT / FS-A1ST: VDPSTA's results are the FS-A1WSX's, on both models, except S#2, which is read at a random moment (timing); the probe's other differences are WRTVDP's machine cells ([WRTVDP](WRTVDP.md)) [M] ([AE_trall/xwv.out](../../../scratchpad/AE_trall/xwv.out); overview: [turbor/remeasured.md](../../turbor/remeasured.md)).
+Measured 2026-11-23 (D-TRSPEC) on the FS-A1GT / FS-A1ST: VDPSTA's results are the FS-A1WSX's, on both models, except S#2, which is read at a random moment (timing); the probe's other differences are WRTVDP's machine cells ([WRTVDP](WRTVDP.md)) [M] ([AE_trall/xwv.out](../../../evidence/AE_trall/xwv.out); overview: [turbor/remeasured.md](../../turbor/remeasured.md)).
 
 ## Open (not measured)
 

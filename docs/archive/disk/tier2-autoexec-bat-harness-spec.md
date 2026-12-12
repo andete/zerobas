@@ -6,7 +6,7 @@ SPDX-License-Identifier: BSD-2-Clause
 # BDOS harness: `AUTOEXEC.BAT` auto-run replacing typed launch — implementation spec
 
 **Status:** DRAFT, awaiting sign-off. No harness code changed yet (verify-first probe only,
-in `scratchpad/`, not committed).
+in `evidence/`, not committed).
 **Goal:** the `make bdos-acceptance` gate (primary 11/11 standing guard) currently launches
 every `BDOSX*` exerciser by **typing** into the emulator (`disk_probe_diff.py capture --keys
 '\rBDOSX\r' --keys-at 20`, across all 8 `build_bdosx*_disk.py` scripts). The leading `\r`

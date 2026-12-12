@@ -3,14 +3,14 @@
       🤖 **AUTONOMOUS** — the rule is in force; the splits go biggest first, one file per slice.
       🧭 **JOOST 2026-12-05:** "In general I think a source file with more then 1000 lines (comments included) is
         poor form." (Asked about disk/kernel.asm at 10,197 lines.)
-      On 2026-12-05, outside scratchpad/: 24 .asm/.inc files over 1,000 lines (59,272 lines together; top:
+      On 2026-12-05, outside evidence/: 24 .asm/.inc files over 1,000 lines (59,272 lines together; top:
       disk/kernel.asm, basic/sysvars.inc, sub/graphics.asm, basic/program.asm, sub/strheap.asm) and 25 .py files
       (44,745 lines; top: tests/test_graphics.py, probes/basic/basic_probe_sysvarsweep.py,
       tools/check_tenant_closure.py). Recount, never quote.
       ➡️ 1. A ratchet in the pre-commit bookkeeping: no new file over 1,000 lines; the list of existing ones
            may only shrink (a reviewed list file, like tools/redundant-load-reviewed.txt).
       ✅ 1. done 2026-12-07: tools/check_file_sizes.py (the pre-commit hook on the staged set, `make size-check`
-           on every tracked file) refuses a .asm / .inc / .py outside scratchpad/ over 1,000 lines unless
+           on every tracked file) refuses a .asm / .inc / .py outside evidence/ over 1,000 lines unless
            tools/long-files-allow.txt names it, a named file grown past its `max=`, and a stale entry. Knifed:
            a lowered max=, a dropped entry and an entry for a short file each refused.
       ➡️ 2. Per file, biggest first: run the D-COMMENTSTYLE pass first (comment cuts alone bring some under), then

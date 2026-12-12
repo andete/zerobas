@@ -6,7 +6,7 @@ SPDX-License-Identifier: BSD-2-Clause
 
 Status: **✅ SHIPPED.** 2026-08-26, on `054a17f`. **18 rows × 3 machines,
 references unanimous on all 18, 13 DIFF → 0, at −6 B.**
-`scratchpad/pusing_probe.py` (`pusing_base.out`, `pusing_r2.out`,
+`evidence/pusing_probe.py` (`pusing_base.out`, `pusing_r2.out`,
 `pusing_r3.out`, `pusing_after.out`). Predictions pinned in
 `pusing_predictions.md` before each of the three rounds.
 
@@ -128,7 +128,7 @@ suppresses the newline. The new check sits before `pu_main`'s first entry only.
 
 ## 6. 🔬 Knives — 4 of 5 EXACT, one cut per rule
 
-`scratchpad/pusing_knives.py` / `pusing_knives.out`. Five cuts, one per rule the
+`evidence/pusing_knives.py` / `pusing_knives.out`. Five cuts, one per rule the
 slice introduced. Restore byte-exact (`71f79f1e`), `sub.rom` unmoved throughout.
 
 | knife | re-merges | predicted | moved | |

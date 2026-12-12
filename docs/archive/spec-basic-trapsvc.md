@@ -45,7 +45,7 @@ is a scope statement and not a claim about them.
 
 ## 2. The instrument
 
-`scratchpad/trapsvc_probe.py`, the shape D-DEFERBLIND calibrated: whole
+`evidence/trapsvc_probe.py`, the shape D-DEFERBLIND calibrated: whole
 programs, **boot-per-case**, run on **both references and zerobas**, each
 printing one fenced value; a row that printed nothing reads `<NO OUTPUT>` and is
 scored **NOT MEASURED**, never as agreement. Frame windows are bounded by a
@@ -60,7 +60,7 @@ tell them apart. Every row below reads `B` = 1.
 
 ---
 
-## 3. The measurement — 7 rows × 3 machines, `scratchpad/trapsvc_probe.out`
+## 3. The measurement — 7 rows × 3 machines, `evidence/trapsvc_probe.out`
 
 | row | what it asks | VG-8020 | CF-3300 | zerobas |
 |---|---|---|---|---|
@@ -73,7 +73,7 @@ tell them apart. Every row below reads `B` = 1.
 | `gos.leak` | the GOSUB-depth separator, **no trap in it at all** | `12 0` | `12 0` | ~~`8 7`~~ → **`12 0`** ✅ |
 
 ✅ **THE TWO 🔴 ROWS CLOSED. Re-measured 2026-09-09, 7 of 7 agree on all three
-machines** (`scratchpad/trapsvc_pincheck.out`), and §20 below is what happened:
+machines** (`evidence/trapsvc_pincheck.out`), and §20 below is what happened:
 D-CTLPOOL retired the two fixed arrays these rows were reading, five days
 earlier, without anything aiming at them. The struck cells are the 2026-08-23
 reading and are kept because §4–§6 are written against them.
@@ -123,7 +123,7 @@ sits at `TRAPSTK_MAX`, and the seventh dispatch takes `ct_svc_full`:
 **and that arm leaves the entry `ON` + `PENDING` and `TRAPPEND` set** — only
 `ct_none` clears `TRAPPEND`. So the ERR 7 is raised again at the *very next*
 statement boundary, which falls inside the `ON ERROR` handler that is still
-active, where it is **untrapped**. The measured screen (`scratchpad/trapsvc_six_zb.out`):
+active, where it is **untrapped**. The measured screen (`evidence/trapsvc_six_zb.out`):
 
     Out of memory in 800
 
@@ -145,7 +145,7 @@ of the subject**, not by reasoning about which limit "should" have fired.
 
 ## 5. 🔴 …and none of that is worth anything until the shape can go red
 
-`scratchpad/trapsvc_calib.py`. The **same seven rows**, zerobas only, under two
+`evidence/trapsvc_calib.py`. The **same seven rows**, zerobas only, under two
 size-neutral cuts inside `trap_return_check` — the routine that owns both halves
 of the re-enable. Both cut a **VALUE, not a call** (a deleted call fails
 `make deadcode` and builds no ROM), and each build is preceded by `rm -rf build`
@@ -266,13 +266,13 @@ measure**; this row needed both fixes, and only the second one produced a number
 
 ## 9. What was run
 
-`scratchpad/trapsvc_probe.py` (7 rows × 3 machines, boot-per-case) →
-`scratchpad/trapsvc_probe.out`; `scratchpad/trapsvc_six.out` (the redesigned row,
-3 machines); `scratchpad/trapsvc_screen.py` → `scratchpad/trapsvc_six_zb.out`
+`evidence/trapsvc_probe.py` (7 rows × 3 machines, boot-per-case) →
+`evidence/trapsvc_probe.out`; `evidence/trapsvc_six.out` (the redesigned row,
+3 machines); `evidence/trapsvc_screen.py` → `evidence/trapsvc_six_zb.out`
 (the raw screen that read `Out of memory in 800`);
-`scratchpad/trapsvc_calib.py` → `scratchpad/trapsvc_calib.out` (2 knives × 7
+`evidence/trapsvc_calib.py` → `evidence/trapsvc_calib.out` (2 knives × 7
 rows, 3 clean builds). Predictions written before the matrix:
-`scratchpad/trapsvc_predictions.md`. Gates in §10.
+`evidence/trapsvc_predictions.md`. Gates in §10.
 
 ---
 
@@ -297,7 +297,7 @@ the 2.
 
 §6 declined the fix and ranked three options on a premise nobody had measured:
 that the reference **reclaims** the abandoned dispatch, so zerobas's cap is a
-leak the reference does not have. `scratchpad/trapdepth_probe.py` measures it.
+leak the reference does not have. `evidence/trapdepth_probe.py` measures it.
 
 ### The reference leaks at the same rate we do
 
@@ -351,7 +351,7 @@ number into a per-dispatch cost rather than a program-size artefact.
 
 Joost's read of §10: *"does that smell like they use the generic stack?"* — ~4000
 frames, nothing reclaimed, and the two references disagreeing with **each other**.
-`scratchpad/stackpool_probe.py` tests it with `CLEAR`, which resizes the string
+`evidence/stackpool_probe.py` tests it with `CLEAR`, which resizes the string
 space (`CLEAR n`) and sets HIMEM outright (`CLEAR n,addr`).
 
 | row | VG-8020 | CF-3300 | zerobas |
@@ -446,7 +446,7 @@ The frame layout follows from the rows rather than from taste:
 
 ### The same thing in a program a person would write
 
-[`scratchpad/ctlpool_demo.py`](../../scratchpad/ctlpool_demo.py) runs this on all
+[`evidence/ctlpool_demo.py`](../../evidence/ctlpool_demo.py) runs this on all
 three machines — a `NEXT` that belongs to a `FOR` opened before the `GOSUB` it
 now sits inside:
 
@@ -490,7 +490,7 @@ above is readable as a finding.
 
 ## 13. Gates — the three probes are COLLECTED now, and falsified by planting
 
-All three were `scratchpad/` probes with **no gate** until 2026-09-04 — an honest
+All three were `evidence/` probes with **no gate** until 2026-09-04 — an honest
 rc that no battery collects is not an oracle (D-CATGATE). Promoted, given `make`
 targets, and added to `tools/run_gates.py`'s `EMULATOR` list:
 
@@ -510,7 +510,7 @@ is not a shared quantity — the same rule `basic_probe_clearpool.py` states for
 *between the two references, where it means something* — that pinning HIMEM makes
 them agree exactly.
 
-### The knives, `scratchpad/ctlpool_knives.py` — 9 cells, 9 as predicted
+### The knives, `evidence/ctlpool_knives.py` — 9 cells, 9 as predicted
 
 | knife | `stackpool` | `trapdepth` | `ctlcross` |
 |---|---|---|---|
@@ -540,7 +540,7 @@ before it.
 ~4080 frames, 7.0 B/frame, linear in `CLEAR`, the two machines agreeing once
 HIMEM is pinned. That is an inference from a behaviour, and it never asked the
 machine where the stack **is**. MSX publishes the answer, so on 2026-09-04
-(`scratchpad/ctlstack_probe.py`) the inference was replaced by a reading.
+(`evidence/ctlstack_probe.py`) the inference was replaced by a reading.
 
 The system variables are documented (MSX2 Technical Handbook / MSX Assembly Page
 `map.grauw.nl`; already named in `basic/sysvars.inc TOKMAX_BODY` and `CAS_IN_MODE`) and BASIC
@@ -627,7 +627,7 @@ A third independent route to the same 7.0, and the one that answers *"are we
 working the same way as the oracles?"* directly. §14 put the reference's control
 frames in the `STKTOP..STREND` gap — which is the memory `FRE(0)` reports. So
 nesting a `GOSUB` must visibly shrink `FRE(0)`. Measured 2026-09-04,
-`scratchpad/ctlfre_probe.py`; each row reads `[FRE(0)@top − FRE(0)@depth N, ERR]`.
+`evidence/ctlfre_probe.py`; each row reads `[FRE(0)@top − FRE(0)@depth N, ERR]`.
 
 | row | VG-8020 | CF-3300 | zerobas |
 |---|---|---|---|
@@ -685,7 +685,7 @@ not.** zerobas computes the reference's stack top and then puts nothing there.
 asks the same of the interpreter's **own** recursion, because on the reference
 both live on one Z80 stack — so if evaluator nesting also comes out of that pool,
 `CLEAR` bounds **both** depths with one number. Measured 2026-09-04,
-`scratchpad/evaldepth_probe.py`. Each row reads `[FRE(0)@shallow − FRE(0)@deep,
+`evidence/evaldepth_probe.py`. Each row reads `[FRE(0)@shallow − FRE(0)@deep,
 ERR]`; the instrument is a chain of `DEF FN`s (`FNE`→`FND`→…→`FNA`, whose body is
 `FRE(0)`), the one evaluator recursion whose depth is countable from BASIC.
 
@@ -890,7 +890,7 @@ leave the scalar one untested — which knife K-CL1 proves.
 
 ### 🔴 The knives scored 0/3 first, and found two defects in the gate
 
-`scratchpad/ctllim_knives.py` removes a refresh — the real failure, not a proxy.
+`evidence/ctllim_knives.py` removes a refresh — the real failure, not a proxy.
 The first matrix reddened **nothing**:
 
 1. **The hooks cover for each other.** `CTLLIM` is recomputed from scratch by
@@ -1005,7 +1005,7 @@ up — a cheaper win may be hiding in the evaluator's own frame.
 ## 20. ✅ D-TRAPSVCGATE — the set CLOSED, by a fix that was not aiming at it, and now has a gate
 
 **2026-09-09.** All seven rows re-run from a clean tree
-([`scratchpad/trapsvc_pincheck.out`](../../scratchpad/trapsvc_pincheck.out)):
+([`evidence/trapsvc_pincheck.out`](../../evidence/trapsvc_pincheck.out)):
 
 | row | VG-8020 | CF-3300 | zerobas | was (2026-08-23) |
 |---|---|---|---|---|
@@ -1040,7 +1040,7 @@ least gets re-run when someone re-runs the probe.
 ### The gate: `make trapsvc-acceptance`
 
 [`probes/basic/basic_probe_trapsvc.py`](../../probes/basic/basic_probe_trapsvc.py),
-promoted out of `scratchpad/trapsvc_probe.py` and collected by `make gates`
+promoted out of `evidence/trapsvc_probe.py` and collected by `make gates`
 alongside the three control-frame-pool gates. Contract:
 
 * **One pin per row, serving both references** — they agree on all seven, and a
@@ -1057,8 +1057,8 @@ alongside the three control-frame-pool gates. Contract:
 
 ### 🔴 The second knife had been inert-by-anchor since the pool landed
 
-`scratchpad/trapsvc_calib.py` re-run on the post-pool build
-([`.out`](../../scratchpad/trapsvc_calib_2026-09-09.out)):
+`evidence/trapsvc_calib.py` re-run on the post-pool build
+([`.out`](../../evidence/trapsvc_calib_2026-09-09.out)):
 
 * **K-TR1 EXACT** — `or ZTS_ON` → `or ZTS_SERVICING` moves exactly
   `{int.ctl, int.one, int.resnext}` and leaves the other four, with the ROM
@@ -1073,7 +1073,7 @@ alongside the three control-frame-pool gates. Contract:
   *a knife can be inert because the build did not happen*.
 * **Re-anchored on the `ld hl,TRAPSVC` / `dec (hl)` PAIR, its prediction
   inverted, and the new prediction held**: it moves **nothing**
-  (`scratchpad/trapsvc_predictions.md`, written before the run). Pre-pool it bit
+  (`evidence/trapsvc_predictions.md`, written before the run). Pre-pool it bit
   because an un-decremented count reached `TRAPSTK_MAX = 6` and `ct_svc_full`
   raised ERR 7. What is left of `TRAPSVC` is one gate in `ex_return` — call
   `trap_return_check` only when non-zero — and a count stuck non-zero makes that

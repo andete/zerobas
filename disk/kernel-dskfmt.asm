@@ -143,7 +143,7 @@ fs_fat:
                 ld      b, FMT_SYS / 512    ; 14 sectors on every choice, as the CF-3300 zeroes logical 0..13
                                             ; (the largest system area) even where data starts at 9 or 12
                                             ; (measured, all four choices)
-                                            ; Evidence: scratchpad/fmtfill_ref.out.
+                                            ; Evidence: evidence/fmtfill_ref.out.
                 ld      c, (ix+5)           ; the media ID: DSKIO seats the sectors by it
                 xor     a
                 ld      d, a
@@ -300,7 +300,7 @@ fmt_t_done:     db      "Format complete",13,10,0
 ; the FCB's fields go there. Writing entry +25 whatever its name would zero another file's
 ; cluster and size. in DE = the FCB; out CF = no such entry (or an I/O error), close_read's
 ; $FF; else cr_dir's.
-; Evidence: scratchpad/bdosunop_run3.out.
+; Evidence: evidence/bdosunop_run3.out.
 cr_chkdir:
                 push    de
                 ld      hl, 25
@@ -357,7 +357,7 @@ cinl_ctl:
                 ; Under Disk BASIC the CF-3300's $F37D BUFIN takes the same keys; ^C leaves the
                 ; program to BASIC's prompt (`Ok`, no `^C` echo) through READYR, the main ROM's
                 ; published warm start at $409B: cc_basic. cc_break's warm boot ($0000) is MSX-DOS's.
-                ; Evidence: scratchpad/f37dbufin_probe.py.
+                ; Evidence: evidence/f37dbufin_probe.py.
 cc_dos:
                 cp      $10
                 jr      z, cc_prn
@@ -524,7 +524,7 @@ ldi2:
 ; each FAT copy k < NUMFATS, its SECPERFAT sectors written from the image to FATSTART +
 ; k * SECPERFAT, then read back -- read only, nothing compared or kept: the FDC's CRC / RNF is
 ; the check -- then bit 7 cleared. The CF-3300 issues `W2 W3 W4 R2 R3 R4 W5 W6 W7 R5 R6 R7`
-; after the directory sector (scratchpad/AE_fatdest.out, a 720 KB COPY). Clean: nothing at all, A / F only.
+; after the directory sector (evidence/AE_fatdest.out, a 720 KB COPY). Clean: nothing at all, A / F only.
 ; The read-back lands in SECTOR_BUF (read_sector_nh: no PUT-cache check), not FAT_MBUF: at every
 ; call site FAT_MBUF may still be live -- the directory sector close_read / hkc_fin patch again
 ; after fat_dir_update, a PUT's held data sector (RND_HSEC, written at CLOSE or the next read),
@@ -637,7 +637,7 @@ mi_mount:
 ; DBUF_DIRTY names it -- and written when a write leaves it, at FCLOSE, DSKRST (img_flush), WRRND
 ; (wr_sbuf), a WRBLK of that whole sector (wh_pre drops it), or when a read needs FAT_DBUF for
 ; another sector. WRBLK holds its part-written sectors the same way. As the CF-3300
-; (scratchpad/AE_wpfile_*.out): one data buffer for all files; directory work and RDABS leave it.
+; (evidence/AE_wpfile_*.out): one data buffer for all files; directory work and RDABS leave it.
 ; dbuf_chk -- read_sector_nh's first act. In DE = the sector, HL = the destination (kept). A read into FAT_DBUF
 ; (high byte $ED: no other destination has it -- LOAD's in-place reads end below $E595, FAT_MBUF is $EB95) of
 ; the held sector is served from the buffer (read_sector_nh returns at once, A = 0, Cy = 0); of another sector,
@@ -683,7 +683,7 @@ dck_go:
 ; FAT_MBUF ($EB95): the directory and mount sectors, the CF-3300's own directory buffer. On an
 ; emptied drive the CF-3300 re-asks SFIRST / FOPEN for ever, while RDABS (into the DTA; also past
 ; the last cylinder, code 2 too) and RDSEQ (into $ED95) take the Ignore. A = $FF ("ignored") either way.
-; Evidence: scratchpad/AE_edr_scen2.out.
+; Evidence: evidence/AE_edr_scen2.out.
 bdd_nr:
                 ld      a, c
                 cp      2

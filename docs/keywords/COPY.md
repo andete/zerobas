@@ -97,8 +97,8 @@ HI2     .TXT XI      .TXT
 ```
 
 Run on the CF-3300 and on zerobas on 2026-10-09; both print exactly this
-([`kwdoc_copy.out`](../../scratchpad/kwdoc_copy.out), from
-[`kwdoc_examples.py`](../../scratchpad/kwdoc_examples.py)).
+([`kwdoc_copy.out`](../../evidence/kwdoc_copy.out), from
+[`kwdoc_examples.py`](../../evidence/kwdoc_examples.py)).
 
 ## Differences from the reference
 
@@ -118,10 +118,10 @@ The one rung not yet proven is **RAM usage**.
   every match like the reference"*. zerobas now gives the same files and the
   same messages in 28 of the 29 cases; the 29th differs only in how the
   screen scrolled
-  ([`copymulti_probe.py`](../../scratchpad/copymulti_probe.py),
-  [`copymulti_run1.out`](../../scratchpad/copymulti_run1.out),
-  [`copyall_zb.out`](../../scratchpad/copyall_zb.out),
-  [`copyall_cmp.out`](../../scratchpad/copyall_cmp.out)).
+  ([`copymulti_probe.py`](../../evidence/copymulti_probe.py),
+  [`copymulti_run1.out`](../../evidence/copymulti_run1.out),
+  [`copyall_zb.out`](../../evidence/copyall_zb.out),
+  [`copyall_cmp.out`](../../evidence/copyall_cmp.out)).
 
 - **An open file was matched in any case** (fixed 2026-10-28; Joost ruled on
   2026-10-27 for an exact match that costs no more memory than the reference).
@@ -130,14 +130,14 @@ The one rung not yet proven is **RAM usage**.
   with `TS.DAT` open, `COPY "ts.dat" TO "VV.DAT"` copies it there and was refused
   here; it now copies it here too. `COPY "a.txt" TO "A.TXT"` is still a copy
   onto itself (error 5): that check ignores case. The disk itself is upper case on both machines
-  ([`fcbcase2_run.out`](../../scratchpad/fcbcase2_run.out),
-  [`fcbcase_run.out`](../../scratchpad/fcbcase_run.out)).
+  ([`fcbcase2_run.out`](../../evidence/fcbcase2_run.out),
+  [`fcbcase_run.out`](../../evidence/fcbcase_run.out)).
 - **The clock stopped while the disk worked** (fixed 2026-10-10, D-HOOKDI):
   `TIME` stopped during a `COPY` here; now it runs for 16 % of it, against
   37 % on the CF-3300. The disk ROM's code ran with interrupts off, so keys typed meanwhile
   were lost too. The CF-3300 switches them off only while it moves each
   sector, and since 2026-10-11 so does zerobas (D-FDCDI)
-  ([readings](../../scratchpad/verbclock_copy.out)).
+  ([readings](../../evidence/verbclock_copy.out)).
 
 - **`COPY` arrived on 2026-09-11** (D-COPY), after its behaviour on the
   CF-3300 was surveyed first (D-COPYVERB, 2026-09-07). Its test reads the

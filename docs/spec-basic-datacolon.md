@@ -2,7 +2,7 @@
 
 *2026-08-31. `basic/tokenise.inc` (`tk_data_rest`), `basic/interp.asm`
 (`ex_data`), `basic/program.asm` (`ex_restore`). Probe
-`scratchpad/datacolon_probe.py`, 7 rows × 3 machines: **6 DIFF → 0**.
+`evidence/datacolon_probe.py`, 7 rows × 3 machines: **6 DIFF → 0**.
 **−33 B main page 1** (391 → 358) + sub-ROM bytes. Second verb group off
 [review-tier-worklist.md](review-tier-worklist.md), and the reverse of the
 trio's no-finding: three real defects from one read.*

@@ -4,7 +4,7 @@
 ; XPCMTHR -- docs/turbor/main/PCMREC.md: PCMREC ($0189) with a threshold (A bits 6-3 = 0001) and NO key, in
 ; openMSX with nothing plugged into the PCM's input -- a case that may never return, so it has a run of its own (one
 ; such case per run: the harness has no way out of a call that does not return). The engine, record and decoder are
-; xpcmrec.asm's (scratchpad/xpcmrec_decode.py). Two references (--row turbor: FS-A1GT vs FS-A1ST).
+; xpcmrec.asm's (evidence/xpcmrec_decode.py). Two references (--row turbor: FS-A1GT vs FS-A1ST).
 ; Set-up at INIT (Z80): VRAM $04000-$0403F := $5A (OUT $99 with R#14).
 ; Per case (table `cases`: start, A, HL, BC, D, E, keys): CHGCPU(start), DI; the buffer $8000-$80FF := $5A; the VDP
 ; interrupt off (R#1 bit 5, from RG1SAV; back after the case -- no keyboard scan, no timer interrupt); the keyboard

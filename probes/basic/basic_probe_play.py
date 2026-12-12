@@ -77,7 +77,7 @@ LONG = 'L1CDEFGAB'
 # zerobas answers the settled value straight away. So a no-delay row does not
 # measure "which voices are sounding", it measures a reference STARTUP TRANSIENT
 # that zerobas does not reproduce; that divergence is filed separately in TODO.md.
-# scratchpad/playfn_fixture_probe.py varies ONLY the delay and shows both columns.
+# evidence/playfn_fixture_probe.py varies ONLY the delay and shows both columns.
 SETTLE = "FOR I=1 TO 200:NEXT"
 FN_CASES = [
     ("fn_idle",  "",                          VOICES,                "0 0 0 0"),
@@ -98,7 +98,7 @@ FN_CASES = [
 
 # --- INTEGRATION SELF-CHECK (zerobas only): (label, stmt, expected MUSICF) ------
 # D-BIOSRUNG / STRTMS (2026-11-12): a PLAY starts ALL THREE voices, whichever it
-# names -- the VG-8020 reads MUSICF 7 right after `PLAY "C"` (scratchpad/plycnt_run.out);
+# names -- the VG-8020 reads MUSICF 7 right after `PLAY "C"` (evidence/plycnt_run.out);
 # an unnamed voice queues its end marker and drops its bit at the next tick. These
 # rows read 1 and 3 under the old per-voice start.
 MUSICF_CASES = [

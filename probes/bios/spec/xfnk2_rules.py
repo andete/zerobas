@@ -2,7 +2,7 @@
 # Copyright (c) 2026 Joost Yervante Damad
 # SPDX-License-Identifier: BSD-2-Clause
 """docs/bios/INIFNK.md's EXECUTABLE RULES (docs/spec-method.md §3a): INIFNK ($003E) from garbage, from the XFNK2 probe --
-scratchpad/XFNK2_run1.out (probes/bios/spec/xfnk2.asm documents the setup and the capture)."""
+evidence/XFNK2_run1.out (probes/bios/spec/xfnk2.asm documents the setup and the capture)."""
 import os
 import re
 import sys
@@ -21,7 +21,7 @@ DEFAULTS = [b"color ", b"auto ", b"goto ", b"list ", b"run\r", b"color 15,4,4\r"
 
 
 def cases():
-    t = open(os.path.join(ROOT, "scratchpad", "XFNK2_run1.out")).read()
+    t = open(os.path.join(ROOT, "evidence", "XFNK2_run1.out")).read()
     out = {}
     for who, key in (("ref", "ref"), ("zb", "ours")):
         b = bytes.fromhex(re.search(rf"CAP {key}\s*:\s*([0-9a-fA-F]+)", t).group(1))
@@ -45,7 +45,7 @@ RULES = [
 ]
 
 
-# ---- round 2: XFNK3 (probes/bios/spec/xfnk3.asm; scratchpad/XFNK3_run2.out, both rows) and XFNK's boot-time FNKSTR
+# ---- round 2: XFNK3 (probes/bios/spec/xfnk3.asm; evidence/XFNK3_run2.out, both rows) and XFNK's boot-time FNKSTR
 OUTPUTS["XF3"] = ["fnk", "a", "f", "bc", "de", "hl", "ix", "iy", "iff", "row24", "nchg", "chg"]
 OUTPUTS["XB"] = ["boot"]
 ENTRY_AF = [(0xA5, 0x00), (0x00, 0xFF), (0x5A, 0xFF)]
@@ -58,7 +58,7 @@ _cases1 = cases
 
 def cases():                                     # noqa: F811
     out = _cases1()
-    t = open(os.path.join(ROOT, "scratchpad", "XFNK3_run2.out")).read()
+    t = open(os.path.join(ROOT, "evidence", "XFNK3_run2.out")).read()
     caps = re.findall(r"CAP (ref|ours)\s*:\s*([0-9a-fA-F]+)", t)
     if len(caps) != 4:
         sys.exit("FAIL: XFNK3 needs both rows (nodisk, disk)")
@@ -76,7 +76,7 @@ def cases():                                     # noqa: F811
                 bc=w(162), de=w(164), hl=w(166), ix=w(168), iy=w(170), iff=(r[172] >> 2) & 1, row24=list(r[173:213]),
                 nchg=cnt, chg=[r[215 + 2 * i] | (r[216 + 2 * i] << 8) for i in range(min(cnt, 10))]))
     # D-FNKBOOT (2026-11-18): the fixed build's run (run 1 was zerobas empty, the reference the same)
-    t = open(os.path.join(ROOT, "scratchpad", "XFNK_fix1.out")).read()
+    t = open(os.path.join(ROOT, "evidence", "XFNK_fix1.out")).read()
     for who, key in (("ref", "ref"), ("zb", "ours")):
         b = bytes.fromhex(re.search(rf"CAP {key}\s*:\s*([0-9a-fA-F]+)", t).group(1))
         out[who].append(NS(src="XB", id="XB 1", boot=list(b[1:161])))

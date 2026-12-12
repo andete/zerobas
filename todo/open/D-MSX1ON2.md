@@ -4,16 +4,16 @@
       separate reading (the FS-A1WSX), never inherited from the NMS 8250 / HB-F900 rows.
       🎚️ TIER 1 — Joost 2026-11-23: "we cannot assume that e.g. msx1 bios calls behave exactly the same on an msx2";
       part of D-MSX2SPEC.
-      🤖 **AUTONOMOUS** — scratchpad/m1on2_run.py runs every MSX1 spec probe and biosl rung with biosl_run.py
+      🤖 **AUTONOMOUS** — evidence/m1on2_run.py runs every MSX1 spec probe and biosl rung with biosl_run.py
       `--row msx2all` (NMS 8250 / HB-F900 / FS-A1WSX vs C-BIOS's MSX2 builds), one file per probe in
-      scratchpad/AE_m1on2/. Then: set each MSX2 `CAP ref` against the VG-8020's committed one; where they differ, the
+      evidence/AE_m1on2/. Then: set each MSX2 `CAP ref` against the VG-8020's committed one; where they differ, the
       MSX1 page grows a per-generation row (a rule that names its generation), and where C-BIOS MSX2 differs from its
       MSX2 reference, that is a C-BIOS finding. First reading (smoke): b2vdp's CAP E037 ref $FF / C-BIOS $00 on all
       three. The BDOS / disk-ROM probes (xb*, xd*, xchoice*) give no reading on C-BIOS's MSX2 builds
       -- expected: no C-BIOS build has a disk ROM yet (Joost 2026-11-23); for those only the reference-vs-VG-8020
       comparison applies.
       FIRST PASS DONE (2026-11-23): 137 probes run, triaged per byte into GEN / CONFIG / TIMING / APPARATUS /
-      UNKNOWN -- scratchpad/m1on2-triage-{vdp,gfx,slots,disk}.md (their summaries are the index). NEXT, in order:
+      UNKNOWN -- evidence/m1on2-triage-{vdp,gfx,slots,disk}.md (their summaries are the index). NEXT, in order:
       (a) APPARATUS, so every probe gives a reading on all three: ✅ xlin / xlin2a-c DONE 2026-11-23 (`@type-ready`, a
           KEYREADY handshake; VG-8020 captures byte-identical, now gen=0 on all three MSX2s); ✅ xinit3 / xinit4 DONE 2026-11-23 (an H.KEYI guard,
           installed only where EXBRSA != 0; VG-8020 byte-identical bar xinit4's 4 known run-to-run cells) -- and a GEN
@@ -40,8 +40,8 @@
           machines' (the CF-3300, a Japanese MSX1, converts as the HB-F900), not the MSX2's; WRTPSG's R7 bit 7 is the
           MSX2s' PSG (bits 7 / 6 read 1 / 0 through the ports too -- probes/bios/spec/xpsgr7.asm), R-WP-REG holds.
           ✅ 2026-12-02: the disk triage's "SDATE month 6 -> 4" -- new probes/bios/spec/xbsys4.asm (SDATE 2025-m-15 + GDATE,
-          every month) on the three MSX2s: GDATE returns each month as set, weekday right ([AE_xbsys4_run1.out](../../scratchpad/AE_xbsys4_run1.out),
-          [AE_xbsys4_run2.out](../../scratchpad/AE_xbsys4_run2.out)); 🔮 "SDATE is clean, the stamp is not": HIT. It is the FILE STAMP path
+          every month) on the three MSX2s: GDATE returns each month as set, weekday right ([AE_xbsys4_run1.out](../../evidence/AE_xbsys4_run1.out),
+          [AE_xbsys4_run2.out](../../evidence/AE_xbsys4_run2.out)); 🔮 "SDATE is clean, the stamp is not": HIT. It is the FILE STAMP path
           ✅ SAME DAY, probes/bios/spec/xbstamp.asm: FMAKE's stamp is two months LOW exactly when SDATE moved the month
           BACK (the first after start-up -- the clock at 2026-12 --, June after December), right for every rise, an $FF-
           prefilled FCB no different; the MSX1 references and zerobas stamp every month as set (docs/bdos/FILES.md, later
@@ -51,4 +51,4 @@
           every write lands. The F900, WSX, VG-8020 and zerobas keep it (docs/bdos/WRABS.md). 🔮 "first write lost": HIT
           on the second probe -- the first (a read before the writes) had predicted it and every write landed, which is
           what pointed at the first ACCESS. The same probe on the disk and cf3300 rows is round 4 of
-          docs/bdos/SYSTEM.md, R-BS-DATE4 -- holds on both MSX1 references and on zerobas ([XBSYS4_run1.out](../../scratchpad/XBSYS4_run1.out), [XBSYS4_run2.out](../../scratchpad/XBSYS4_run2.out)).
+          docs/bdos/SYSTEM.md, R-BS-DATE4 -- holds on both MSX1 references and on zerobas ([XBSYS4_run1.out](../../evidence/XBSYS4_run1.out), [XBSYS4_run2.out](../../evidence/XBSYS4_run2.out)).

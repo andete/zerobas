@@ -14,8 +14,8 @@ SPDX-License-Identifier: BSD-2-Clause
 > longer writes `EXBRSA` (`$FAF8`; both MSX1 references leave it 0). Every `CD`
 > / EXBRSA below is this spec's 2026-07 design, kept as written. Why, and the
 > options for more sub-ROM space (a second ROM in slot 3-3, ruled for later):
-> [`subrom_arch_report.md`](../scratchpad/subrom_arch_report.md),
-> [`subrom_demand_report.md`](../scratchpad/subrom_demand_report.md).
+> [`subrom_arch_report.md`](../evidence/subrom_arch_report.md),
+> [`subrom_demand_report.md`](../evidence/subrom_demand_report.md).
 
 Status: **SIGNED OFF 2026-07-11** — the §9 open questions are answered
 (name = `zerobas-sub`; size = **32 KB, both pages up front**; absence error
@@ -448,14 +448,14 @@ entry-table version byte for forward-compat, but S1 does not require one.)
 > the RAM trampoline -- with its own markers `"Z2"` / `"S2"`. The ROM is chosen
 > by the slot a caller CALSLTs, never by the address. ⚠️ Not `"ZB"`: the §3g
 > boot scan keeps the LAST subslot carrying `"ZB"`, so a second one would be
-> recorded as `SUBSLOT` (knife K-2B2, `scratchpad/sub2b_knife.out`). Gate:
+> recorded as `SUBSLOT` (knife K-2B2, `evidence/sub2b_knife.out`). Gate:
 > `make sub2-acceptance` pings all four islands on both repack machines and
 > checks `SUBSLOT` stays `$8B`. Walls: `tools/check_sub_walls.py --sub2`, a
 > step of `make basic-reloc`. **Stage 2c (2026-10-12):** main reaches it through
 > `subrom2_call` (basic/subromcall.asm; IX = entry, CF=1 when absent), and
 > `try_sub_slot` records the `"Z2"` slot in `SUBSLOT2` ($F14B, cleared by
 > `init_ext_roms` before the scan). The gate's fifth call goes through it;
-> knife K-2C (`scratchpad/sub2c_knife.out`) drops the store and turns it red.
+> knife K-2C (`evidence/sub2c_knife.out`) drops the store and turns it red.
 
 > 🏁 **Amended 2026-11-04 (D-SUB2RETIRE step 2f): zerobas-sub2 is RETIRED.**
 > Every tenant moved to main or this ROM (steps 1 and 2a-2e); `subrom2_call` went

@@ -27,7 +27,7 @@
 ; the first differing byte put back. A 32-byte record per case x call after the matrix's records: +0 the case, +1
 ; the call, +2 A, +3 F, +4 BC, +6 DE, +8 HL, +10 IX, +12 IY, +14 BC', +16 DE', +18 HL', +20 AF' (F, A), +22..+24
 ; the number of VRAM bytes that differ (24-bit), +25..+27 the first such address (17-bit, low first), +28 its
-; byte, +29 0, +30 $DA $DA. Decoder: scratchpad/xva2_decode.py.
+; byte, +29 0, +30 $DA $DA. Decoder: evidence/xva2_decode.py.
 ; Run: python3 -u probes/bios/biosl_run.py probes/bios/spec/xva2.asm --row msx2all
 ;
 ; CLEAN-ROOM: 100% own code; published BIOS entries and work-area cells, the VDP's published ports, the VDP's

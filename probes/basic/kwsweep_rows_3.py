@@ -88,7 +88,7 @@ ROWS: list[tuple[str, str, str | None, str, str]] = [
      "WEAK: absent => variable CSRLIN reads 0; real => the (non-zero) cursor "
      "row -- but the VALUE is ambient scroll state, so only the non-zero-ness "
      "is a reading. Scored WEAK for the reason the block above gives, and "
-     "measured 2026-09-07 (D-WAITGAP, scratchpad/csrlin_probe.py): on THIS row "
+     "measured 2026-09-07 (D-WAITGAP, evidence/csrlin_probe.py): on THIS row "
      "the two REFERENCES disagree with EACH OTHER -- vg8020 11, cf3300 8, zb 10 "
      "-- in one batch, so it cannot score anything by construction. Anchored "
      "with CLS all three agree everywhere (CLS 0/0/0, CLS:PRINT 1/1/1, "
@@ -195,7 +195,7 @@ ROWS: list[tuple[str, str, str | None, str, str]] = [
     # `RENUM` executes: `RENUM 100` on a one-line program answers
     # `Undefined line 100 in 10` on zerobas and the CF-3300 byte for byte, while an
     # absent `RENUM` parses `RENUM 100` as a name followed by a number and answers
-    # `Syntax error` (scratchpad/kwdrain_inputauto2.out).
+    # `Syntax error` (evidence/kwdrain_inputauto2.out).
     # The row does not prove the renumbering itself, only that the verb parsed its
     # argument and went looking for a line, which a do-nothing RENUM would not do. A
     # positive read-back needs a `LIST` after it, and RENUM stops the program.
@@ -296,7 +296,7 @@ ROWS: list[tuple[str, str, str | None, str, str]] = [
     # the verb's only output is the printer, and the program stops at it on both
     # machines so nothing reaches the screen (direct mode has no program to list: an
     # empty log, for the opposite reason). Measured on both: the log reads
-    # `10 LLIST:REM ZQ8\r\n`, byte for byte (scratchpad/kwdrain_llistchk.out).
+    # `10 LLIST:REM ZQ8\r\n`, byte for byte (evidence/kwdrain_llistchk.out).
     # The program being listed is the row's own, so the expected text is chosen, not
     # hoped for; `:REM ZQ8` is in it so that a listing that printed only the line
     # number, or mangled the token spacing, fails a row that asserted the verb's name
@@ -314,7 +314,7 @@ ROWS: list[tuple[str, str, str | None, str, str]] = [
     # `INP(&HAA)AND16` is 16 with the motor OFF and 0 with it ON. A constant
     # `MOTOR OFF:PRINT"[ok]"` would score absence only.
     # The mask is load-bearing: the whole port reads 90/74 on the VG-8020 and 87/71 on
-    # zerobas (scratchpad/mdr_probe.py, which also settled that DELETE and RENUM have
+    # zerobas (evidence/mdr_probe.py, which also settled that DELETE and RENUM have
     # no happy-path reading in a sweep row at all). The other bits differ between the
     # machines, so a raw `INP(&HAA)` row would report a divergence that is not one.
     # Masked to bit 4 both machines agree exactly, and the 16 -> 0 step is the motor
@@ -449,7 +449,7 @@ ROWS: list[tuple[str, str, str | None, str, str]] = [
      "pack puts first; a disagreement here is a real finding, not a blind row."),
 
     # Four words whose filed blocker was a constant or a mode, all stale
-    # (scratchpad/kwdrain_misc3.py, both machines).
+    # (evidence/kwdrain_misc3.py, both machines).
     # `SCREEN` was filed as "its only discriminating value is a MODE CHANGE, and
     # SCREEN 1 is 32 columns while this capture parses a 40-column screen". Nothing
     # makes the row stay in the mode: `SCRMOD` ($FCAF) is declared in
@@ -538,7 +538,7 @@ ROWS: list[tuple[str, str, str | None, str, str]] = [
     # key-matrix rig can press it (`NEEDS-HOLD:6,0x20` is F1, the same hold the
     # `onkey` rows use). `INKEY$` reads back what the macro typed.
     # Its control is the default macro: F1 defaults to `color `, so holding F1 with no
-    # assignment reads `co` on both machines (scratchpad/keyassign_probe.py). If that
+    # assignment reads `co` on both machines (evidence/keyassign_probe.py). If that
     # ever read `ZQ`, or nothing, the rig would not be reaching the key. The
     # difference between `co` and `ZQ` is the assignment, and neither is a constant.
     # `KEY 1,""` before the PRINT is load-bearing: the macro auto-repeats while the
@@ -558,7 +558,7 @@ ROWS: list[tuple[str, str, str | None, str, str]] = [
     # and the reference's assigned string lands at name-table offset 922 while a
     # fixed offset reads a space on the other side. A row on it scored SUPPORTED on
     # `32` from both machines, an agreement about a blank cell
-    # (scratchpad/keyline_probe.py found the real offset).
+    # (evidence/keyline_probe.py found the real offset).
     # The instrument used instead is the text window: `KEY ON` reserves the bottom
     # line for the function-key display, so the window is one row shorter, and a row
     # index is machine-independent where a name-table offset is not. `LOCATE 0,23`
@@ -568,7 +568,7 @@ ROWS: list[tuple[str, str, str | None, str, str]] = [
     # Before the fix, `KEY ON` did not reserve the line here, a tier 1 defect.
     # `CRTCNT` ($F3B1) is not the observable: it reads 24 on both machines in both
     # states, delta 0, so a row on it would agree on a constant
-    # (scratchpad/akcm_probe.py).
+    # (evidence/akcm_probe.py).
     # With the line painted and the row reserved (`key_on` decrements `CRTCNT`),
     # `KEY ON` takes row 23 and `LOCATE 0,23` clamps to 22, as the reference does.
     # Same `CLS`-then-print shape as `keykw_off` below, and the same NOECHO: anchor:
@@ -598,9 +598,9 @@ ROWS: list[tuple[str, str, str | None, str, str]] = [
      "because the two machines' name tables do not line up"),
     # `WAIT p,m` returns when `INP(p) AND m` is non-zero, so a mask of 0 never
     # returns; the mask has to be chosen from a measured port: INP(&HA8) reads 240 on
-    # zerobas and on the VG-8020 (scratchpad/kwdrain_misc3.out), and &HFF is satisfied
+    # zerobas and on the VG-8020 (evidence/kwdrain_misc3.out), and &HFF is satisfied
     # by any non-zero read. The row was shown to return before it was written
-    # (scratchpad/kwdrain_waitchk.py), with the mask-0 form as the control: it
+    # (evidence/kwdrain_waitchk.py), with the mask-0 form as the control: it
     # returns nothing, which says the machine really blocks and this WAIT is not a
     # no-op.
     # The row cannot see a WAIT that parsed and returned immediately. WAIT has no
@@ -623,7 +623,7 @@ ROWS: list[tuple[str, str, str | None, str, str]] = [
 
     # --- the printer pair. They need a plugged printer (NEEDS-PRINTER:): with nothing
     # on the port both rows produce no output at all on both machines, the LSTOUT hang
-    # (measured, scratchpad/kwdrain_lptchk.out).
+    # (measured, evidence/kwdrain_lptchk.out).
     ("lposkw",   "a=lpos(0)",
      'LPRINT"ABC";:PRINT"[P";LPOS(0);"]"',                      "stored",
      "NEEDS-PRINTER: " "FORM:column-read the head COLUMN, which reaches the screen "

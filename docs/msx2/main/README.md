@@ -166,8 +166,8 @@ by hand, R#14 set explicitly), and the bytes at the case's marked addresses.
 | VA-16 | $1234 | VA-1, interrupts ON, a VDP interrupt made to arrive during the call (below) | the address is still right; whether the call disables interrupts across its port $99 writes | $01234 at every step; no interrupt taken between the 1st and the 4th port $99 write -- one arriving there waits until after the 4th; IFF on at return [M] | $01234 at every step; no interrupt taken between the 1st and the 4th port $99 write -- one arriving there waits until after the 4th; IFF on at return [M] | $01234 at every step; no interrupt taken between the 1st and the 4th port $99 write -- one arriving there waits until after the 4th; IFF on at return [M] |
 
 **Measured (2026-11-23)** [M] -- the three references give the same address and the same port $99 writes in
-every case ([xva.asm](../../../probes/bios/spec/xva.asm); [scratchpad/AE_xva_msx2.out](../../../scratchpad/AE_xva_msx2.out),
-decoded by [xva_decode.py](../../../scratchpad/xva_decode.py)): the address read back from the VDP after the call (R#14 x $4000 + the
+every case ([xva.asm](../../../probes/bios/spec/xva.asm); [evidence/AE_xva_msx2.out](../../../evidence/AE_xva_msx2.out),
+decoded by [xva_decode.py](../../../evidence/xva_decode.py)): the address read back from the VDP after the call (R#14 x $4000 + the
 pointer's 14 bits), not from marked VRAM.
 - Every one of the four calls writes **R#14 := the bank, then the 14-bit address**: four port $99 writes, nothing
   else. **$FFED is never written** (it keeps each case's preset), and R#14 is **left** at the call's bank (VA-15).
@@ -178,8 +178,8 @@ pointer's 14 bits), not from marked VRAM.
   and VA-5 separate it from every rival above: ACPAGE 3 + $C123 gives **$14123**, where AR-PG+ wraps to $04123 and
   AR-PG\| / AR-PG& give $1C123. **DPPAGE is not used** (VA-6). **SCREEN 6** gives SCREEN 5's address in VA-1, VA-3,
   VA-5 and ACPAGE 1 + $C123 ($01234, $1C123, $14123, $04123), and SCREEN 5 ACPAGE 1 + $C123 is $04123 with 128 KB
-  too ([xva3.asm](../../../probes/bios/spec/xva3.asm), [scratchpad/AE_xva3_msx2.out](../../../scratchpad/AE_xva3_msx2.out),
-  decoded by [xva3_decode.py](../../../scratchpad/xva3_decode.py); the same on all three references). **ACPAGE above 3**
+  too ([xva3.asm](../../../probes/bios/spec/xva3.asm), [evidence/AE_xva3_msx2.out](../../../evidence/AE_xva3_msx2.out),
+  decoded by [xva3_decode.py](../../../evidence/xva3_decode.py); the same on all three references). **ACPAGE above 3**
   (xva3), HL $C123: ACPAGE 4 **$0C223**, 5 **$04223**, $40 **$0D123**, $FF **$18023**; ACPAGE 4 + $FF23 = **$00023**.
   ACPAGE is not masked to the four pages, its high bits are added (ACPAGE 4 / 5 / $FF part ADD from OR), and the carry
   out of the high byte is lost, not put in A16.
@@ -193,7 +193,7 @@ pointer's 14 bits), not from marked VRAM.
   AR-16K / AR-16K\* are out.
 - **SCREEN 0-4, ACPAGE not 0: HL is not used.** The address is **ACPAGE x $100 + E** -- VA-11 and its follow-ups
   (xva cases 18-24: ACPAGE 1 / 2 / 3, HL $C123 / $1234 / $0000, SCREEN 0 / 1 / 2 / 4) all land at $n5A with the
-  probe's E $5A, and at $n34 with E $34 (a diagnostic run, DE $1234: [scratchpad/AE_xva_de1234.out](../../../scratchpad/AE_xva_de1234.out)). The same on all three references.
+  probe's E $5A, and at $n34 with E $34 (a diagnostic run, DE $1234: [evidence/AE_xva_de1234.out](../../../evidence/AE_xva_de1234.out)). The same on all three references.
   ACPAGE above 3 (xva3, SCREEN 1): 4 **$0045A**, $40 **$0405A**, $80 **$0805A**, $FF **$0FF5A** -- the 16-bit ACPAGE
   x $100 + E with its A15-A14 in R#14 (:= 1 for $40, 2 for $80, 3 for $FF), so ACPAGE $40 does not set the write
   flag: NSETRD still writes a read setting. DPPAGE 2 with ACPAGE 1 changes nothing ($0015A).
@@ -209,7 +209,7 @@ pointer's 14 bits), not from marked VRAM.
   NSETRD $00000, NRDVRM $00001, NWRVRM $00000 (that mode's 14-bit counter, R#14 kept 0). The calls' own port writes
   are the usual four.
 - **SCREEN 10-12 (VA-14, the FS-A1WSX; [xva14.asm](../../../probes/bios/spec/xva14.asm),
-  [scratchpad/AE_xva14_msx2.out](../../../scratchpad/AE_xva14_msx2.out), decoded by [xva14_decode.py](../../../scratchpad/xva14_decode.py)).**
+  [evidence/AE_xva14_msx2.out](../../../evidence/AE_xva14_msx2.out), decoded by [xva14_decode.py](../../../evidence/xva14_decode.py)).**
   The rule follows **SCRMOD, not the VDP's mode**: R#25's YJK / YAE bits change nothing. SCRMOD 8, 11 and 12 take
   SCREEN 7 / 8's 64 KB page (ACPAGE 1 + $1234 = $11234; + $C123 = $1C123); **SCRMOD 10 takes SCREEN 5 / 6's whole
   32 KB-page rule** -- $09234, and ACPAGE 1 / 3 + $C123 = $04123 / $14123, ACPAGE 2 + $1234 = $11234 -- with R#25 $18,
@@ -217,8 +217,8 @@ pointer's 14 bits), not from marked VRAM.
   sub-ROM's [CHGMOD](../sub/CHGMOD.md): 10-12 change nothing), so the probe sets R#25 (and $FFFA) and SCRMOD by hand
   after CHGMOD 8. Which SCRMOD BASIC's SCREEN 10 / 11 / 12 leave is NOT measured here [A]: if SCREEN 10 leaves 10,
   these calls address it in 32 KB pages although its VDP layout is SCREEN 8's.
-- **64 KB of VRAM (VA-13; [xva13.asm](../../../probes/bios/spec/xva13.asm), run by [xva13_run.py](../../../scratchpad/xva13_run.py),
-  [scratchpad/AE_xva13_msx2.out](../../../scratchpad/AE_xva13_msx2.out)).** DIFFERENT MACHINES: each reference's
+- **64 KB of VRAM (VA-13; [xva13.asm](../../../probes/bios/spec/xva13.asm), run by [xva13_run.py](../../../evidence/xva13_run.py),
+  [evidence/AE_xva13_msx2.out](../../../evidence/AE_xva13_msx2.out)).** DIFFERENT MACHINES: each reference's
   openMSX config (and C-BIOS's) with the VDP's `<vram>` set to 64 -- none of the three was sold so; the variants
   answer what these BIOSes do on a VDP without A16. **Every case VA-1 - VA-15 gives the same address as with
   128 KB**, and VA-13's own: ACPAGE 1 / 2 / 3 + $C123 in SCREEN 5 = $04123 / $1C123 / $14123 (the 128 KB readings:
@@ -232,7 +232,7 @@ pointer's 14 bits), not from marked VRAM.
   boot value before every case. In xva13.asm / xva14.asm the record's call byte (+15) is 3 for BIGFIL and 4 for NWRVRM
   (the dispatch's order; their headers said the reverse until 2026-11-23, no address claim depended on it).
 - **An interrupt during the call (VA-16; [xva16.asm](../../../probes/bios/spec/xva16.asm),
-  [scratchpad/AE_xva16_msx2.out](../../../scratchpad/AE_xva16_msx2.out), decoded by [xva16_decode.py](../../../scratchpad/xva16_decode.py)).**
+  [evidence/AE_xva16_msx2.out](../../../evidence/AE_xva16_msx2.out), decoded by [xva16_decode.py](../../../evidence/xva16_decode.py)).**
   VA-1 with interrupts on, BIGFIL with BC 1 as a fifth call; per call 96 steps, the frame interrupt moved 5
   T-states a step from after the return, through the call, to before it (a delay calibrated on the VBLANK flag).
   An H.TIMI handler records whether the call had begun and how many port $99 writes it had made. On all three

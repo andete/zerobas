@@ -1,7 +1,7 @@
 # D-MKSD — `MKS$` / `MKD$` / `CVS` / `CVD`
 
-**Status:** shipped 2026-09-03. **Probe:** `scratchpad/mksd_probe.py`.
-**Knives:** `scratchpad/mksd_knives.py`. **Denominator:** `make kwsweep`.
+**Status:** shipped 2026-09-03. **Probe:** `evidence/mksd_probe.py`.
+**Knives:** `evidence/mksd_knives.py`. **Denominator:** `make kwsweep`.
 
 ## 0. What was actually wrong
 
@@ -108,7 +108,7 @@ artifact, unrelated.
 
 ## 5. Knives — aimed at the parameterisation, not the presence
 
-`scratchpad/mksd_knives.py`. Deleting a keyword-table entry only proves the verb
+`evidence/mksd_knives.py`. Deleting a keyword-table entry only proves the verb
 is wired up, which 32 green rows already say. Three of these four attack the
 claims the shared bodies actually rest on.
 
@@ -164,7 +164,7 @@ The four `moved` sets are identical across two independent runs after the fix.
 
 ## 6. Closing demo
 
-`scratchpad/session_demo.py` runs the four verbs as ordinary MSX BASIC on all
+`evidence/session_demo.py` runs the four verbs as ordinary MSX BASIC on all
 three machines, with the pre-fix zerobas reading quoted beside each row
 (`demo.mkslen`, `demo.mksbytes`, `demo.cvsround`, `demo.mkdround`,
 `demo.mkszero`).

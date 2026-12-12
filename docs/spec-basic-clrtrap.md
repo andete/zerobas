@@ -1,8 +1,8 @@
 # D-CLRTRAP — `CLEAR` did not touch the event traps, and that was two defects
 
 *2026-08-30. `basic/vars.asm` (`clear_vars`). Probes
-`scratchpad/clrarm_probe.py` (new) and `scratchpad/clrtrapstk_probe.py`
-(2026-08-26); knife `scratchpad/clrtrap_knives.py`. **3 bytes of main page 1.***
+`evidence/clrarm_probe.py` (new) and `evidence/clrtrapstk_probe.py`
+(2026-08-26); knife `evidence/clrtrap_knives.py`. **3 bytes of main page 1.***
 
 ## 1. Two rows, one missing reset
 
@@ -28,7 +28,7 @@ wipes the whole trap block on `CLEAR` as well, and **that is only correct if the
 reference also stops an armed trap there.** Nobody had asked: the measured
 defect was about a trap the program had *killed*.
 
-`scratchpad/clrarm_probe.py` asks it. On a VG-8020 an armed `ON INTERVAL` fires
+`evidence/clrarm_probe.py` asks it. On a VG-8020 an armed `ON INTERVAL` fires
 **16 times in the window before `CLEAR` and 0 in the window after**, against a
 no-CLEAR control that fires 16 and 16. So the broad hook is not broad — it is
 the reference's own behaviour, and it closes both rows at once.

@@ -133,7 +133,7 @@ The pages cite these sets by name.
   R#27 scroll, SCREEN 10-12), the page has a row whose answer is open per machine.
 
 - **The baseline the measured cases ran at** [M, [xsubgc2.asm](../../../probes/bios/spec/xsubgc2.asm) STATE,
-  [decoded](../../../scratchpad/AE_xsubgc2_msx2_decoded.out)]: CHGMOD leaves LOGOPR 0 (IMP), ACPAGE 0, DPPAGE 0,
+  [decoded](../../../evidence/AE_xsubgc2_msx2_decoded.out)]: CHGMOD leaves LOGOPR 0 (IMP), ACPAGE 0, DPPAGE 0,
   GRPCGP = MLTCGP = $0000, R#9 LN 1 in SCREEN 5-8 and LN 0 in 2-4 (bit 1, PAL, set on the NMS 8250 only), S#2 CE 0
   (no command running), R#45 / R#46 0, on all three references. A page's [M] line holds at that state unless it says
   otherwise; the [PG], [LG], [LN] sets below are what moves away from it.

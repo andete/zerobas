@@ -274,7 +274,7 @@ tksd_stop:
 ; skips a space in a number, in VAL, in READ of a DATA item and in the tokeniser.
 ; Other control characters are not blanks. The `cp ' '` stays last, so every caller
 ; classifies the returned character by its flags.
-; Evidence: scratchpad/readtab_probe.py.
+; Evidence: evidence/readtab_probe.py.
 tkf_fetch:
                 dec     hl                  ; pre-step: the loop's `inc` lands on (HL)
 tkf_f_lp:

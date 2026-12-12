@@ -4,7 +4,7 @@
 r"""CLOAD? mismatch is ERROR 20 (gate: cloadverr-acceptance; Joost 2026-10-27: "Measure
 first, then decide" -- the err_verify item). On the VG-8020 a CLOAD? that does not
 match the program in memory prints `Verify error` AND sets ERR: `PRINT ERR` reads 20
-(scratchpad/cloadverr_run.out). zerobas printed the text through print_msg and left ERR
+(evidence/cloadverr_run.out). zerobas printed the text through print_msg and left ERR
 at 0; sub/tapeprog.asm's ctp_verify_error now raises 20.
 
 Our own program (`10 POKE&HD0FF,&H98`) and our own tokenised tape of a one-byte-

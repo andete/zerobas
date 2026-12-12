@@ -1,8 +1,8 @@
 # D-NGRAM15 — one `str_eval_ix` for the seven "string at the IX cursor" sites
 
 *2026-08-31. `basic/strvar.asm` (body), `basic/expr.asm` (×4),
-`basic/str-engine.asm` (×3). Probe `scratchpad/ngram15_probe.py`, arms
-`scratchpad/ngram15_knives.py`.*
+`basic/str-engine.asm` (×3). Probe `evidence/ngram15_probe.py`, arms
+`evidence/ngram15_knives.py`.*
 
 **Cost: −15 B** — page-0 low 112 → **121**, main page 1 361 → **367**.
 **Rows: 14, 1 scored DIFF (pre-existing), 1 NO-ORACLE.**

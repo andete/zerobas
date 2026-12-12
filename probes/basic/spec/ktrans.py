@@ -83,7 +83,7 @@ TD2_ARGS = [".78539816339745", "-.78539816339745", ".78539816339744", "1.0471975
             "-1000", "1D10", "-1D10", "1D11", "1D12", "1D13", "7D13", "1D14", "1D38", "1.7320508075689",
             ".57735026918963", "-.57735026918963", "1D-5", "-1D-5", ".12345678901234", "-.12345678901234",
             "1234.5678901234", "31415.926535898", "100", "3.3333333333333", "1D30", "-1D30", "1D-30"]
-# goldfish pass 1 (2026-11-24, scratchpad/REVIEW-m2-gkwmath2.md): the cases that separate rival rules the first run
+# goldfish pass 1 (2026-11-24, evidence/REVIEW-m2-gkwmath2.md): the cases that separate rival rules the first run
 # could not tell apart -- p = x * C with 13 integer digits (6.3E12 .. 6.3E13), where every r14(1/4 - p) is a
 # rounding tie and half-up / half-even give different COS / TAN; ties in p itself with an EVEN digit before the 5
 # (1.75, 2.75, 7.5, 9.5, 13.5); p just below / above 1E-64 (SIN / TAN's flush to 0); EXP's huge-negative threshold
@@ -232,7 +232,7 @@ def _fits(group, cases):
 
 def load(group, run=RUN):
     """the cases of one group from the committed run file: {"ref": [...], "zb": [...]}"""
-    sec = ramrec.read_section(os.path.join(ROOT, "scratchpad", run), group)
+    sec = ramrec.read_section(os.path.join(ROOT, "evidence", run), group)
     _, cases = program(group)
     out = {}
     for who, h in sec.items():

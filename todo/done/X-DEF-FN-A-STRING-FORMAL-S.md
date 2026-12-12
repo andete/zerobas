@@ -30,8 +30,8 @@
       want frames that coexist in the shadow area, which needs page-3 RAM.
       🔭 **SCOUTED 2026-09-11 (D-FNGCNEST) — IT BITES ON TODAY'S TREE, AND THE
       SHAPE THAT NEEDS NO SHADOW AREA IS BELOW.** `n.outer` re-run
-      ([`scratchpad/deffn_gcnest_probe.py`](../../scratchpad/deffn_gcnest_probe.py),
-      [`.out`](../../scratchpad/gcnest_now.out)): zb **`qLMNO`** vs `qABCD` on BOTH
+      ([`evidence/deffn_gcnest_probe.py`](../../evidence/deffn_gcnest_probe.py),
+      [`.out`](../../evidence/gcnest_now.out)): zb **`qLMNO`** vs `qABCD` on BOTH
       references, `n.outer.ctl` (same nesting, no collection) `qABCD` on all
       three. So a string `FN` whose body calls another string `FN` that collects
       returns the wrong text — `S$` was read from a slot whose descriptor was

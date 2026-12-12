@@ -265,7 +265,7 @@ def fit_log():
 # in the poly domain) with the matching quadrant -- value stays correct.
 HALFPI = PI / 2
 # D-TANBIG (2026-11-04, Joost: adopt the reference's reduction): the split
-# above is SUPERSEDED. The VG-8020's reduction is black-box (scratchpad/
+# above is SUPERSEDED. The VG-8020's reduction is black-box (evidence/
 # tanbig_model.py, 19/19 measured rows): turns t = round14(|x| * round14(1/2pi)),
 # SIN = sin(2pi*frac t), COS = sin(2pi*frac round14(0.25 - t)). The tenant then
 # takes q = 4*frac, n = nearest-int(q), r = (q - n) * HALF_PI for the polys.

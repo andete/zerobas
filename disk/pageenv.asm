@@ -152,7 +152,7 @@ img_inval:
                 ret
 ; ram_p1bits -- A = the RAM's subslot in page-1 position (bits 3-2): page 3's, where the stack lives
 ; (set_ramad's rule), from the expander of page 3's primary.
-; Evidence: scratchpad/AE_dc_padwatch.out.
+; Evidence: evidence/AE_dc_padwatch.out.
 ram_p1bits:
                 ld      a, ($FFFF)
                 cpl

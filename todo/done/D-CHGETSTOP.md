@@ -8,11 +8,11 @@
         pause", in v0.32) is an ancestor of the repack's PINNED_TAG c0c0b31 (tools/build_repacked_cbios.py), whose
         src/main.asm has the INTFLG 4 -> 0 step; no cbios-repack/*.patch hunk touches chget. Not yet MEASURED: from
         BASIC (`DEFUSR=159:POKE -869,4:A=USR(0)`) both the CF-3300 and zerobas stay in BASIC's own STOP pause and the
-        typed keys never reach the CHGET ([`AE_chgetstop_scr.out`](../../scratchpad/AE_chgetstop_scr.out)) -- the route cannot show it.
+        typed keys never reach the CHGET ([`AE_chgetstop_scr.out`](../../evidence/AE_chgetstop_scr.out)) -- the route cannot show it.
         ➡️ Measure without BASIC: an INTFLG field in probes/bios/spec/xchg_cases.py (a case parameter and one record
         byte), INTFLG 4 with a code waiting, on the VG-8020 against zerobas; close on a match.
-      ✅ **MEASURED -- CLOSED (2026-12-03), already as the reference.** scratchpad/xchgstop.asm (xchg.asm with INTFLG set per
+      ✅ **MEASURED -- CLOSED (2026-12-03), already as the reference.** evidence/xchgstop.asm (xchg.asm with INTFLG set per
         case, read back where CNSDFG was), `--row nodisk`, the VG-8020 against zerobas: CHGET with a code waiting and
         INTFLG 4 -> A $41, INTFLG 0; INTFLG 3 -> kept 3; INTFLG 0 -> 0; CHSNS with INTFLG 4 -> kept 4 -- the same on
-        both, no divergence anywhere in the run ([`AE_xchgstop.out`](../../scratchpad/AE_xchgstop.out); predicted: hit). The fix came with the C-BIOS
+        both, no divergence anywhere in the run ([`AE_xchgstop.out`](../../evidence/AE_xchgstop.out); predicted: hit). The fix came with the C-BIOS
         pin (1e6292c in c0c0b31, above).

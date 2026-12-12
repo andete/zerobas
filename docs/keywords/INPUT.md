@@ -104,15 +104,15 @@ followed by Enter. `ABC` is not a number, so line 20 asks again; `5,9` is one
 value too many for line 40.
 
 Run on the VG-8020 and on zerobas on 2026-10-09; both print exactly this
-([`kwdoc_input.out`](../../scratchpad/kwdoc_input.out), from
-[`kwdoc_examples.py`](../../scratchpad/kwdoc_examples.py)).
+([`kwdoc_input.out`](../../evidence/kwdoc_input.out), from
+[`kwdoc_examples.py`](../../evidence/kwdoc_examples.py)).
 
 ## Differences from the reference
 
 **Blanks and then the end of a file.** When all that is left of a disk file is
 blanks, `INPUT #` into a number is `Input past end` on the CF-3300; zerobas
 reads 0 and no error. Blanks with a line end after them read 0 on both
-([readings](../../scratchpad/AE_disknum.out), row `bl_sp`; D-FOREIGNCHAN).
+([readings](../../evidence/AE_disknum.out), row `bl_sp`; D-FOREIGNCHAN).
 
 **Every error** is not yet proven: the full set of errors `INPUT` can raise
 has not been listed and compared yet. **RAM usage** is not proven either: the
@@ -128,7 +128,7 @@ keyboard form.
   CF-3300 has rules for it: inside a number read by `INPUT #` it is skipped
   (`5`, line feed, `6` reads 56; zerobas read 5), and `LINE INPUT #` keeps it
   as a character of the line (zerobas dropped it). Both now match on disk
-  ([readings](../../scratchpad/inplf_grid2.out)). The last case, a line feed
+  ([readings](../../evidence/inplf_grid2.out)). The last case, a line feed
   met before `INPUT #` reaches its next item (left, for example, when `INPUT$`
   took the carriage return in front of it): the CF-3300 skips it, but after
   it a blank or a comma ends an EMPTY item (a number reads 0), while a digit
@@ -136,7 +136,7 @@ keyboard form.
   first fix (2026-11-08) made every such line feed an empty item, which agreed
   only when a blank followed it; the rule above is the one that fits all the
   readings, and zerobas follows it since 2026-11-28
-  ([readings](../../scratchpad/AE_bfiles_inlf.out)).
+  ([readings](../../evidence/AE_bfiles_inlf.out)).
 
 - **A number read from tape ran on past a blank** (fixed 2026-12-03,
   D-FOREIGNCHAN; found by comparing the tape with the disk). On the VG-8020 a
@@ -144,8 +144,8 @@ keyboard form.
   file: ` 1  2 ` reads 1 and leaves `2 ` for the next read. zerobas read it as
   12. MS-BASIC has one reader for every device; zerobas had two, and now has
   one: the disk file's rules serve the tape too
-  ([readings](../../scratchpad/AE_casnum_fix.out), before:
-  [AE_casnum.out](../../scratchpad/AE_casnum.out)).
+  ([readings](../../evidence/AE_casnum_fix.out), before:
+  [AE_casnum.out](../../evidence/AE_casnum.out)).
 
 - **Ctrl-STOP while `INPUT` waited did nothing** (fixed 2026-11-06,
   D-STOPINPUT; found by a typed session). On the VG-8020 Ctrl-STOP or Ctrl-C
@@ -161,8 +161,8 @@ keyboard form.
   quote on the VG-8020 (`"AB"  ` and `"AB" ,CD` read `AB`); anything else --
   `"AB"CD`, `"AB" CD`, `"AB""` -- is `?Redo from start`, and the question is
   asked again. zerobas took `AB` and dropped the rest
-  ([`inpquote_console.out`](../../scratchpad/inpquote_console.out),
-  [`inpredo_gate.out`](../../scratchpad/inpredo_gate.out); each redo row is
+  ([`inpquote_console.out`](../../evidence/inpquote_console.out),
+  [`inpredo_gate.out`](../../evidence/inpredo_gate.out); each redo row is
   read by typing a second answer, so a machine that hung could not pass).
 
 - **`INPUT #` dropped what followed a closing quote** (fixed 2026-11-05,
@@ -172,10 +172,10 @@ keyboard form.
   to the end of the file, line ends included. zerobas threw away the rest of
   the field, and read an unclosed quote only to the line end. A disk file's
   field was then read inside the disk ROM, which can look at the next byte
-  without taking it ([`inpquote2_after.out`](../../scratchpad/inpquote2_after.out),
-  [`inpquote2_gate.out`](../../scratchpad/inpquote2_gate.out)). A cassette file
+  without taking it ([`inpquote2_after.out`](../../evidence/inpquote2_after.out),
+  [`inpquote2_gate.out`](../../evidence/inpquote2_gate.out)). A cassette file
   followed on 2026-11-07: the VG-8020's tape keeps the same rules
-  ([readings](../../scratchpad/AE_ni3_casquote-acceptance.out)), and since
+  ([readings](../../evidence/AE_ni3_casquote-acceptance.out)), and since
   2026-12-03 one reader in the BASIC ROM serves both.
 
 - **`PRINT INPUT$(1)` was a `Type mismatch`** (fixed 2026-10-30, D-PRSTRFN).
@@ -190,10 +190,10 @@ keyboard form.
   after a `?Redo` zerobas showed a bare `? ` where the reference shows the
   prompt again. Found by a survey program written for the program ladder,
   which types the answers people type
-  ([measured](../../scratchpad/inputcont_measure.out)).
+  ([measured](../../evidence/inputcont_measure.out)).
 - **A `,` after the prompt was accepted** (fixed 2026-10-30, D-INPUTCOMMA);
   both references say `Syntax error`
-  ([measured](../../scratchpad/inputcomma_measure.out)).
+  ([measured](../../evidence/inputcomma_measure.out)).
 - **An `INPUT$` inside another's channel number broke the outer one** (fixed
   2026-10-16, D-WSZERO S14g-c). `A$=INPUT$(3,#VAL(INPUT$(1)))` with `1` typed
   and a file open as #1: the VG-8020 reads 3 bytes from the file; zerobas
@@ -201,7 +201,7 @@ keyboard form.
   RAM byte, and the inner one left it at 0. Each `INPUT$` now keeps its own
   count on the stack, which is also what took that byte out of the memory a
   program owns (`ovinpd` in
-  [`wszero_s14gc_rows.out`](../../scratchpad/wszero_s14gc_rows.out)).
+  [`wszero_s14gc_rows.out`](../../evidence/wszero_s14gc_rows.out)).
 - **`INPUT$` with no room for its result took the keys anyway** (fixed
   2026-10-16, D-WSZERO S14d). `CLEAR 10:A$=INPUT$(30)` with 30 keys typed:
   the VG-8020 raises `Out of string space` before taking a key, so all 30
@@ -209,7 +209,7 @@ keyboard form.
   first and failed at the assignment. `INPUT$` now puts its result in string
   space before it reads, as `INKEY$` already did — which also stops it using
   the line buffer that `FOR`, `PRINT USING` and `DRAW` now keep their working
-  state in ([`inpoom_probe.out`](../../scratchpad/inpoom_probe.out)).
+  state in ([`inpoom_probe.out`](../../evidence/inpoom_probe.out)).
 - **`INPUT #` / `LINE INPUT #` from a tape channel broken with Ctrl-STOP said
   `Input past end`** (fixed 2026-10-11, D-CASRBRK). The VG-8020 raises
   `Device I/O error` (19) in the line; zerobas took the cut read for the end
@@ -218,7 +218,7 @@ keyboard form.
   was `?Redo from start`, and `40000` was silently stored as −25536 — a wrong
   answer with no error. `INPUT` now uses `VAL`'s number reader, with the
   edge rules measured on the reference first
-  ([`inpnum_run2.out`](../../scratchpad/inpnum_run2.out)).
+  ([`inpnum_run2.out`](../../evidence/inpnum_run2.out)).
 - **Leading blanks of a string were kept**, and **a quoted field was split at
   its comma** (fixed 2026-09-29, D-INPSTR, and 2026-09-30, D-INPQUOTE). Both
   were measured on file and keyboard input alike, which share one field

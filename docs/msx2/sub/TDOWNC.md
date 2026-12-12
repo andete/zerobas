@@ -5,9 +5,9 @@ SPDX-License-Identifier: BSD-2-Clause
 
 # `TDOWNC` (sub-ROM $00B1) — move the graphics position down, checking the edge
 
-> **Spec:** DRAFT 1 (2026-11-23): MEASURED on the HB-F900, NMS 8250 and FS-A1WSX ([xsubmv.asm](../../../probes/bios/spec/xsubmv.asm), [scratchpad/AE_xsubmv_msx2.out](../../../scratchpad/AE_xsubmv_msx2.out), decoded by `scratchpad/xsubmv_decode.py`).
+> **Spec:** DRAFT 1 (2026-11-23): MEASURED on the HB-F900, NMS 8250 and FS-A1WSX ([xsubmv.asm](../../../probes/bios/spec/xsubmv.asm), [evidence/AE_xsubmv_msx2.out](../../../evidence/AE_xsubmv_msx2.out), decoded by `evidence/xsubmv_decode.py`).
 >
-> Goldfish pass 1 (test writer) 2026-11-23: 18 findings, 11 measured, 2 moved to open (the separating cases in [xsubmv2.asm](../../../probes/bios/spec/xsubmv2.asm), [AE_xsubmv2_msx2.out](../../../scratchpad/AE_xsubmv2_msx2.out)).
+> Goldfish pass 1 (test writer) 2026-11-23: 18 findings, 11 measured, 2 moved to open (the separating cases in [xsubmv2.asm](../../../probes/bios/spec/xsubmv2.asm), [AE_xsubmv2_msx2.out](../../../evidence/AE_xsubmv2_msx2.out)).
 
 ## Summary
 
@@ -50,7 +50,7 @@ ACPAGE; in SCREEN 2 it is DOWNC's step with a stop where a row step would reach 
   are both REFUTED for this entry [M]: MAPXYC leaves CLOC = X and CMASK = Y's low byte in SCREEN 5-8 (the
   "before" column), and the step below is neither model's.
 
-**Measured** [M] -- the same on all three references except where a line names one. Records: `aN` = [xsubmv.asm](../../../probes/bios/spec/xsubmv.asm) record N, `bN` = [xsubmv2.asm](../../../probes/bios/spec/xsubmv2.asm) record N, both counted from 0 ([AE_xsubmv_msx2.out](../../../scratchpad/AE_xsubmv_msx2.out), [AE_xsubmv2_msx2.out](../../../scratchpad/AE_xsubmv2_msx2.out); decoded by `scratchpad/xsubmv_decode.py` and [xsubmv2_decode.py](../../../scratchpad/xsubmv2_decode.py)). The start is set by MAPXYC, or by hand where the row says "planted". SCREEN 6's X 511 rows were printed as (255, 20) in the first draft: the decoder keeps only X's low byte.
+**Measured** [M] -- the same on all three references except where a line names one. Records: `aN` = [xsubmv.asm](../../../probes/bios/spec/xsubmv.asm) record N, `bN` = [xsubmv2.asm](../../../probes/bios/spec/xsubmv2.asm) record N, both counted from 0 ([AE_xsubmv_msx2.out](../../../evidence/AE_xsubmv_msx2.out), [AE_xsubmv2_msx2.out](../../../evidence/AE_xsubmv2_msx2.out); decoded by `evidence/xsubmv_decode.py` and [xsubmv2_decode.py](../../../evidence/xsubmv2_decode.py)). The start is set by MAPXYC, or by hand where the row says "planted". SCREEN 6's X 511 rows were printed as (255, 20) in the first draft: the decoder keeps only X's low byte.
 
 | SCREEN | (X, Y) | CLOC / CMASK before | after | A | F | carry | record |
 |---|---|---|---|---|---|---|---|
@@ -105,11 +105,11 @@ C-BIOS's MSX2 / MSX2+ builds differ only at the SCREEN 2 stop: they move on ($07
 $052F -> $0628 ...) where the references stop with the carry set -- a31, b3, b4, b51-b53, b64. In [xsubmv.asm](../../../probes/bios/spec/xsubmv.asm) that is 1
 of the 15 cases captured (its 16th, SCREEN 8 (10, 211), lost its F byte to the capture length on both sides; b46
 re-measures it: equal). SCREEN 5-8, the >= 211 stop with its A included, are equal; at planted CMASK $FF C-BIOS
-gives F $29, which matches the NMS 8250 / HB-F900 but not the FS-A1WSX's $09 (b50) ([AE_xsubmv_msx2.out](../../../scratchpad/AE_xsubmv_msx2.out), [AE_xsubmv2_msx2.out](../../../scratchpad/AE_xsubmv2_msx2.out)).
+gives F $29, which matches the NMS 8250 / HB-F900 but not the FS-A1WSX's $09 (b50) ([AE_xsubmv_msx2.out](../../../evidence/AE_xsubmv_msx2.out), [AE_xsubmv2_msx2.out](../../../evidence/AE_xsubmv2_msx2.out)).
 
 ## On the turbo R
 
-Measured 2026-11-23 (D-TRSPEC) on the FS-A1GT / FS-A1ST: every case gives the same bytes as on the FS-A1WSX, on both models [M] ([AE_trall/xsubmv.out](../../../scratchpad/AE_trall/xsubmv.out), [AE_trall/xsubmv2.out](../../../scratchpad/AE_trall/xsubmv2.out); overview: [turbor/remeasured.md](../../turbor/remeasured.md)).
+Measured 2026-11-23 (D-TRSPEC) on the FS-A1GT / FS-A1ST: every case gives the same bytes as on the FS-A1WSX, on both models [M] ([AE_trall/xsubmv.out](../../../evidence/AE_trall/xsubmv.out), [AE_trall/xsubmv2.out](../../../evidence/AE_trall/xsubmv2.out); overview: [turbor/remeasured.md](../../turbor/remeasured.md)).
 
 ## Open (not measured)
 

@@ -5,7 +5,7 @@ SPDX-License-Identifier: BSD-2-Clause
 
 # `DSPFNK` (sub-ROM $011D) — show the function-key line
 
-> **Spec:** DRAFT 1 (2026-11-23): MEASURED on the HB-F900, NMS 8250 and FS-A1WSX ([xsubfnk.asm](../../../probes/bios/spec/xsubfnk.asm), [scratchpad/AE_xsubfnk_msx2.out](../../../scratchpad/AE_xsubfnk_msx2.out), decoded by [xsubfnk_decode.py](../../../scratchpad/xsubfnk_decode.py)). `[F n]` = that run's case n. Cases 4-11 and 13-19 fill ALL 128 KB of VRAM with an address-dependent pattern after CHGMOD and before the call, and count every byte that differs after it (a write of the byte the pattern already held is invisible). Every reading below is the same on all three references.
+> **Spec:** DRAFT 1 (2026-11-23): MEASURED on the HB-F900, NMS 8250 and FS-A1WSX ([xsubfnk.asm](../../../probes/bios/spec/xsubfnk.asm), [evidence/AE_xsubfnk_msx2.out](../../../evidence/AE_xsubfnk_msx2.out), decoded by [xsubfnk_decode.py](../../../evidence/xsubfnk_decode.py)). `[F n]` = that run's case n. Cases 4-11 and 13-19 fill ALL 128 KB of VRAM with an address-dependent pattern after CHGMOD and before the call, and count every byte that differs after it (a write of the byte the pattern already held is invisible). Every reading below is the same on all three references.
 >
 > Goldfish pass 1 (test writer) 2026-11-23: 5 findings, 5 measured, 0 moved to open.
 
@@ -46,12 +46,12 @@ mode is the open question. Shared facts: [the screen-modes page](../concepts/scr
 ## Differences from the reference
 
 C-BIOS's MSX2 / MSX2+ builds (the subject) do NOTHING here: no labels, no VRAM byte changed, CNSDFG left as it was
-(0, or $FF in F 11), interrupts left off when entered with DI ([scratchpad/AE_xsubfnk_msx2.out](../../../scratchpad/AE_xsubfnk_msx2.out), `--side ours`). Its F 12 row shows labels, but its CHGMOD drew them (CNSDFG was $FF from F 11
+(0, or $FF in F 11), interrupts left off when entered with DI ([evidence/AE_xsubfnk_msx2.out](../../../evidence/AE_xsubfnk_msx2.out), `--side ours`). Its F 12 row shows labels, but its CHGMOD drew them (CNSDFG was $FF from F 11
 when CHGMOD ran; the probe set CNSDFG := 0 after it): not the call.
 
 ## On the turbo R
 
-Measured 2026-11-23 (D-TRSPEC) on the FS-A1GT / FS-A1ST: every case gives the same bytes as on the FS-A1WSX, on both models [M] ([AE_trall/xsubfnk.out](../../../scratchpad/AE_trall/xsubfnk.out); overview: [turbor/remeasured.md](../../turbor/remeasured.md)).
+Measured 2026-11-23 (D-TRSPEC) on the FS-A1GT / FS-A1ST: every case gives the same bytes as on the FS-A1WSX, on both models [M] ([AE_trall/xsubfnk.out](../../../evidence/AE_trall/xsubfnk.out); overview: [turbor/remeasured.md](../../turbor/remeasured.md)).
 
 ## Open (not measured)
 

@@ -2,7 +2,7 @@
 # Copyright (c) 2026 Joost Yervante Damad
 # SPDX-License-Identifier: BSD-2-Clause
 """docs/bios/CLS.md's EXECUTABLE RULES (docs/spec-method.md §3a): CLS ($00C3) and POSIT ($00C6), from the XCLS matrix
--- scratchpad/XCLS_run2.out (run 1 is run 2's first 27 cases; run 2 adds the separating ones: CRTCNT 13 under POSIT,
+-- evidence/XCLS_run2.out (run 1 is run 2's first 27 cases; run 2 adds the separating ones: CRTCNT 13 under POSIT,
 values unlike the garbage cursor in SCREEN 2, a second colour set). The case list, the setup and the record are in
 xcls_cases.py."""
 import os
@@ -26,7 +26,7 @@ LABELS = [b"key%d" % k for k in range(5)]   # the first five of the setup's FNKS
 
 
 def cases():
-    t = open(os.path.join(ROOT, "scratchpad", "XCLS_fix4.out")).read()
+    t = open(os.path.join(ROOT, "evidence", "XCLS_fix4.out")).read()
     out = {}
     for who, key in (("ref", "ref"), ("zb", "ours")):
         cs = X.decode(bytes.fromhex(re.search(rf"CAP {key}\s*:\s*([0-9a-fA-F]+)", t).group(1)))

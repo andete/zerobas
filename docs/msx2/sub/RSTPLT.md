@@ -5,7 +5,7 @@ SPDX-License-Identifier: BSD-2-Clause
 
 # `RSTPLT` (sub-ROM $0145) — load the palette from VRAM
 
-> **Spec:** DRAFT 1 (2026-11-23): MEASURED on the HB-F900, NMS 8250 and FS-A1WSX ([xplt.asm](../../../probes/bios/spec/xplt.asm), [scratchpad/AE_xplt_msx2.out](../../../scratchpad/AE_xplt_msx2.out), decoded by [xplt_decode.py](../../../scratchpad/xplt_decode.py) into [scratchpad/AE_xplt_msx2_decoded.out](../../../scratchpad/AE_xplt_msx2_decoded.out)). `[XP n]` = that run's step n (0-59; 17-59 added 2026-11-23, with R#16 and the VDP's VRAM pointer recorded after every step). The three references agree on every step (the SCREEN 0 / 1 tables differ by font data only).
+> **Spec:** DRAFT 1 (2026-11-23): MEASURED on the HB-F900, NMS 8250 and FS-A1WSX ([xplt.asm](../../../probes/bios/spec/xplt.asm), [evidence/AE_xplt_msx2.out](../../../evidence/AE_xplt_msx2.out), decoded by [xplt_decode.py](../../../evidence/xplt_decode.py) into [evidence/AE_xplt_msx2_decoded.out](../../../evidence/AE_xplt_msx2_decoded.out)). `[XP n]` = that run's step n (0-59; 17-59 added 2026-11-23, with R#16 and the VDP's VRAM pointer recorded after every step). The three references agree on every step (the SCREEN 0 / 1 tables differ by font data only).
 >
 > Goldfish pass 1 (test writer) 2026-11-23: 4 findings, 3 measured, 0 moved to open, 1 corrected in wording (steps 17-38 added for it).
 
@@ -48,11 +48,11 @@ C-BIOS's MSX2 / MSX2+ builds (the subject) match the palette, the table and GETP
 5 and 8, but **in SCREEN 0 width 40 they use $0F00 (the width-80 place) instead of $0400**: INIPLT and SETPLT write
 $0F00 and leave $0400, RSTPLT and GETPLT read $0F00 [XP 11, 24-26] (the first DRAFT 1 text said "they differ only in
 the registers on return": step 11 already showed $0400 unwritten). Registers on return: F $A8 and D kept (the references F $44, D := 0).
-([scratchpad/AE_xplt_msx2.out](../../../scratchpad/AE_xplt_msx2.out)).
+([evidence/AE_xplt_msx2.out](../../../evidence/AE_xplt_msx2.out)).
 
 ## On the turbo R
 
-Measured 2026-11-23 (D-TRSPEC) on the FS-A1GT / FS-A1ST: every case gives the same bytes as on the FS-A1WSX, on both models [M] ([AE_trall/xplt.out](../../../scratchpad/AE_trall/xplt.out); overview: [turbor/remeasured.md](../../turbor/remeasured.md)).
+Measured 2026-11-23 (D-TRSPEC) on the FS-A1GT / FS-A1ST: every case gives the same bytes as on the FS-A1WSX, on both models [M] ([AE_trall/xplt.out](../../../evidence/AE_trall/xplt.out); overview: [turbor/remeasured.md](../../turbor/remeasured.md)).
 
 ## Open (not measured)
 

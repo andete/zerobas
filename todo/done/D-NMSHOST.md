@@ -1,6 +1,6 @@
 - [x] 🎯 **D-NMSHOST — ZEROBAS WITHOUT ITS DISK ROM HOSTS A DISK INTERFACE CARTRIDGE AND RUNS MSX-DOS (the host half of the disk contract)**
       🔁 **TARGET SWITCHED (Joost 2026-11-24: "lets just switch to the sony"): the cartridge is now the Sony HBD-F1
-      (`-ext Sony_HBD-F1`), the reference the VG-8020 with the same cartridge; probe scratchpad/dosref_probe.py.** The
+      (`-ext Sony_HBD-F1`), the reference the VG-8020 with the same cartridge; probe evidence/dosref_probe.py.** The
       NMS 1200 boots no MSX-DOS in openMSX on any host (step 16); the steps below that name it stand as history.
       🎚️ TIER 1 — Joost 2026-11-24: preparing zerobas for disk ROM support in C-BIOS; "plain C-BIOS won't work, no need
       to test that yet. We still need to port any kind of disk facilities to it." The host is zerobas's no-disk build
@@ -16,7 +16,7 @@
       the NODISK build boots MSX-DOS from the NMS 1200 as the VG-8020 does; (3) each fix recorded on a host-contract
       page (what a disk ROM needs from the main BIOS) -- the patches for C-BIOS later. Out of scope: the NMS 1200's
       Disk BASIC side (MS-BASIC internals), plain C-BIOS (until disk facilities are ported).
-      STEP 1 (2026-11-24, scratchpad/nmshost_probe.py; runs AE_nmshost_step1.out (ref, 30 s), AE_nmshost_step1_ref.out /
+      STEP 1 (2026-11-24, evidence/nmshost_probe.py; runs AE_nmshost_step1.out (ref, 30 s), AE_nmshost_step1_ref.out /
       AE_nmshost_step1_zb.out (8 s / 4 s, with the page@slot trace)): zerobas DOES call the cartridge's INIT -- not
       C-BIOS's scan but zerobas BASIC's own `init_ext_roms` (basic/initext.asm, islands.asm), late, from BASIC's
       start-up -- at 2.65 s (the VG-8020's BIOS scan: 4.95 s). The INIT starts the same on both: HIMEM low byte := $C1,
@@ -58,14 +58,14 @@
       committed) -> phase 1 runs exactly as on the reference (first claim $D941 = $DB00 - $1BF, the reference's
       $F380 - $1BF); then the INIT writes $FF to zerobas's SCAN_* cells $EF42-$EF47, which it never writes on the
       reference, and zerobas's scan ends up CALSLTing zerobas's OWN INIT ($4010) -> a restart loop. Joost: "a third
-      option: investigate why we still have RAM variables that diverge from reference". Measured (scratchpad/
+      option: investigate why we still have RAM variables that diverge from reference". Measured (evidence/
       nmsram_probe.py, AE_nmsram_ref.out): every RAM address the NMS 1200 writes on the VG-8020 from power-on to the DOS
       boot -- its HIMEM claim, buffers, stack, the boot sector at $C000, and published system cells incl. $F672-$F675
       (MEMSIZ / STKTOP) and $F6AB / $F6B1 it evidently also READS. 22 zerobas variables below $F380 overlap it (mostly
       DISK-ONLY). ⛔ NEXT, ASKED: diff the PUBLISHED DATA cells (by name; never $F380-$F399's RAM-resident code or the
       hooks -- a full $F380-$FFFF snapshot was refused by the permission check, §8.5) at the cartridge's INIT on both
       machines -> the system variables where zerobas diverges.
-      STEP 6 (Joost: yes; scratchpad/sysdata_diff.py, AE_nmshost_sysdata.out -- $F39A-$FD99 only, never the RAM code at
+      STEP 6 (Joost: yes; evidence/sysdata_diff.py, AE_nmshost_sysdata.out -- $F39A-$FD99 only, never the RAM code at
       $F380-$F399 or the hooks): at the INIT the VG-8020 has MS-BASIC's memory layout already in place -- MEMSIZ
       ($F672) $F168, STKTOP ($F674) $F0A0 (the boot stack: INIT's SP $F08E is just below), SAVSTK ($F6B1) $F09E, FILTAB
       ($F860) $F16A / $F177, FRETOP and the string-pool cells set -- all relative to HIMEM $F380. zerobas has $0000 /
@@ -91,7 +91,7 @@
       a disk ROM rebuilt (stack from STKTOP, strings from MEMSIZ / FRETOP, files from FILTAB); (d) move the private
       cells; (e) our own disk ROM claims its RAM through HIMEM the reference's way. Each step: the NMS 1200 trace + the
       full gates; the NODISK and DISK targets both.
-      ✅ ITEM 3 FIXED 2026-11-24: WHEN the VG-8020 calls H.RUNC (scratchpad/hrunc_when.py, AE_hrunc_when.out -- our own
+      ✅ ITEM 3 FIXED 2026-11-24: WHEN the VG-8020 calls H.RUNC (evidence/hrunc_when.py, AE_hrunc_when.out -- our own
       counting handler in the hook): NEW +1, a typed program line +1, RUN +1; CLEAR / CLEAR n / MAXFILES / a direct
       statement / a direct error 0 (unlike H.STKE: CLEAR and an error fire that one). zerobas: 0 everywhere. basic/
       files.asm `hrunc` (shares hstke's register-saving body, `hook_call`) called from new_prog, store_line, the RUN
@@ -139,7 +139,7 @@
       left open, tied to the Disk BASIC side.
       ⚠️ STEP 11's reading is CORRECTED by step 12: the "branch" is a CALSLT into zerobas's ROM at the word the
       cartridge reads from main ROM $7D2F -- not a missing screen call by MS-BASIC after H.RUNC.
-      STEP 12 (2026-11-24) -- A REFERENCE DOS BOOT, AND HOST CONTRACT ITEM 4 (scratchpad/dosref_probe.py, black box:
+      STEP 12 (2026-11-24) -- A REFERENCE DOS BOOT, AND HOST CONTRACT ITEM 4 (evidence/dosref_probe.py, black box:
       the screen, RAM $0100 as a breakpoint, hook-address entries, published cells, VDP registers; zerobas's OWN PC values
       only). The VG-8020 + Sony HBD-F1 boots MSX-DOS 1.03 (msxdos103-cmd111.dsk) to COMMAND.COM's "Enter new date:";
       with the NMS 1200 the same machine and disk never reach $0100 (AE_dosref_ifaces.out) -- the reference problem is
@@ -161,7 +161,7 @@
       STEP 13 (2026-11-24; Joost: "Find a way to investigate") -- WHAT THE $7D2F ROUTINE DOES, black box: snapshots of
       the published cells $F39A-$FD99, VRAM and VDP R#0-7 at H.RUNC's entry (S0) and at the disk ROM's first H.PHYD
       (S1), every VDP register change and the VRAM write count between, on the VG-8020, zerobas NODISK and the patched
-      copy ($006C at $7D2F), all + HBD-F1 (dosref_probe.py DOSREF_SNAP; scratchpad/snapdiff.py, AE_dosref_snapdiff.out).
+      copy ($006C at $7D2F), all + HBD-F1 (dosref_probe.py DOSREF_SNAP; evidence/snapdiff.py, AE_dosref_snapdiff.out).
       The reference and the patched copy: the SAME 30 published bytes change to the same values (screen mode, LINLEN,
       cursor, RG0SAV-RG7SAV, the disk ROM's rebuilt layout); beyond them only timer counters (JIFFY, INTCNT, SCNCNT)
       differ, and zerobas also sets LINTTB+0 (the reference's already held $18). Both: 3,008 VRAM writes (font 2,048 + a
@@ -170,7 +170,7 @@
       reprograms first, 26 ms. CONCLUSION: the routine's observable effect is INITXT's; $006C reproduces it.
       ⛔ STILL FOR JOOST: the pin itself (page-1 layout).
       STEP 14 (2026-11-24; Joost: "do 1 if we have the roms, and do 2 as well", "see how the CF3300 does it") -- THE
-      $7D2F ROUTINE IS THE MACHINE'S START-UP SCREEN, NOT INITXT (scratchpad/AE_dosref_msx1.out): the Goldstar FC-200
+      $7D2F ROUTINE IS THE MACHINE'S START-UP SCREEN, NOT INITXT (evidence/AE_dosref_msx1.out): the Goldstar FC-200
       + HBD-F1 matches the VG-8020 exactly (3,008 VRAM writes, TEXT1, LINLEN 37 at $0100); the National CF-2700 /
       CF-3000 + HBD-F1 and the CF-3300 with its own disk ROM do 2,944 writes and return to Graphic 1 (SCREEN 1,
       LINLEN 29 at $0100). (CX5MII-128: did not start; CF-2700: stopped at its own date prompt.) No admissible source
@@ -182,14 +182,14 @@
       esn_scan_lp (basic/program.asm; DE dead there): 3 B of page 1 (measured 2026-11-24 at 7ffc85c4e), no pad; tools/pin_plan.py checks it (9/9 pins).
       zerobas NODISK + HBD-F1: at $0100 every field equals the VG-8020's, the screen line for line (only the RAM slot
       label differs: 3-0 here, 3 unexpanded there -- machine wiring); NMS 1200 + a non-boot disk: the date prompt alone
-      on a cleared 40-column screen on both (scratchpad/AE_pin7d2f_after.out). HOST CONTRACT ITEM 4 MET. Left: the date
+      on a cleared 40-column screen on both (evidence/AE_pin7d2f_after.out). HOST CONTRACT ITEM 4 MET. Left: the date
       order (a locale setting, kept: Joost); the NMS 1200 boots no DOS on the reference itself; Disk BASIC after its
       prompt is out of scope. ⛔ ITEM'S REMAINING QUESTION FOR JOOST: close D-NMSHOST here (the NODISK host boots
       MSX-DOS from a cartridge, contract items 1-4 met), or go on (another interface, LOAD's H.RUNC)?
       STEP 16 (2026-11-24; Joost: "if the sony HBD-F1 works, there must be an issue with the NMS 1200", "I wonder if
       that XML is wrong"): the NMS 1200 boots no MSX-DOS on the VG-8020, the Goldstar FC-200 or the National CF-3000,
       nor in a plain PRIMARY slot (a private copy of the extension XML without <secondary>, slotmap checked) --
-      scratchpad/AE_nms_dosboot.out. The other dump in systemroms (Philips_NMS1200-27C128.ROM) is the same version 6;
+      evidence/AE_nms_dosboot.out. The other dump in systemroms (Philips_NMS1200-27C128.ROM) is the same version 6;
       the extension's version 4 is not available. So: not the host, not the secondary slot; the v6 ROM or openMSX's
       emulation of the cartridge. A report for openMSX, or a v4 dump / real hardware, would settle it.
       NEXT (the HBD-F1): past COMMAND.COM's date prompt on both machines -- answer date and time, then DIR, TYPE, VER and
@@ -198,7 +198,7 @@
       ✅ STEP 17 (2026-11-24): a COMMAND.COM session (date, time, VER, DIR, COPY COMMAND.COM X.COM, DIR) on the VG-8020
       + HBD-F1 and on zerobas NODISK + HBD-F1: the screens are identical line for line once the date tokens are
       normalised -- the only difference is the date ORDER (the locale's, kept: Joost) -- and the copy lands the same
-      (41 files, the same free bytes) (scratchpad/AE_dos_session.out). MSX-DOS from a cartridge runs on zerobas
+      (41 files, the same free bytes) (evidence/AE_dos_session.out). MSX-DOS from a cartridge runs on zerobas
       without its disk ROM as on the reference.
       STEP 18 (2026-11-24): this morning's memory question re-asked without a cartridge (memboot_probe.py, plain boot):
       the layout cells agree; the remaining differences (FRETOP, zerobas state in published cells, leftover buffers) are

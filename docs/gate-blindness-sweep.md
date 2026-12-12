@@ -67,7 +67,7 @@ Phase A carried one row for the whole off-screen-`PSET` question:
 The question a coverage row must answer is not *"is the cell I read blank"* but
 *"is the cell I read the cell a failure would write"*. Strip the clip out of
 `gfx_plot_cur` on paper and push each coordinate through `gfx_calc_addr`
-([`clipnoop_proof.py`](../scratchpad/clipnoop_proof.py)):
+([`clipnoop_proof.py`](../evidence/clipnoop_proof.py)):
 
 | statement | would write | in the row's band? |
 |---|---|---|
@@ -143,9 +143,9 @@ keyed by `(phase, label, occurrence)`. No emulator time was re-spent.
 
 | file | what it does |
 |---|---|
-| [`gate_blindness_sweep.py`](../scratchpad/gate_blindness_sweep.py) | the five mutations, build/install/gate/restore, ROM-hash guarded |
-| [`gate_blindness_report.py`](../scratchpad/gate_blindness_report.py) | the phase-aware aggregate that keeps all 355 rows |
-| [`clipnoop_proof.py`](../scratchpad/clipnoop_proof.py) | the arithmetic proof, and the bands that *can* see each failure |
+| [`gate_blindness_sweep.py`](../evidence/gate_blindness_sweep.py) | the five mutations, build/install/gate/restore, ROM-hash guarded |
+| [`gate_blindness_report.py`](../evidence/gate_blindness_report.py) | the phase-aware aggregate that keeps all 355 rows |
+| [`clipnoop_proof.py`](../evidence/clipnoop_proof.py) | the arithmetic proof, and the bands that *can* see each failure |
 
 ---
 

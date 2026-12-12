@@ -77,8 +77,8 @@ Error 5
 ```
 
 Run on the CF-3300 and on zerobas on 2026-10-09; both print exactly this
-([`kwdoc_cvs.out`](../../scratchpad/kwdoc_cvs.out), from
-[`kwdoc_examples.py`](../../scratchpad/kwdoc_examples.py)).
+([`kwdoc_cvs.out`](../../evidence/kwdoc_cvs.out), from
+[`kwdoc_examples.py`](../../evidence/kwdoc_examples.py)).
 
 ## The specification
 
@@ -100,7 +100,7 @@ The tables are generated from the checks, so a sentence here cannot say more tha
 **Evidence.** One probe, [`probes/basic/spec/kmkcv.py`](../../probes/basic/spec/kmkcv.py) (the conversion region's
 second, on the shared RAM-record harness [`ramrec.py`](../../probes/basic/spec/ramrec.py) and the USR type readout of
 [`kmath.py`](../../probes/basic/spec/kmath.py)), typed on both machines of each pair -- the disk pair each booted
-with a copy of `disk/test720.dsk` in drive A; run file [`scratchpad/KMC_run1.out`](../../scratchpad/KMC_run1.out)
+with a copy of `disk/test720.dsk` in drive A; run file [`evidence/KMC_run1.out`](../../evidence/KMC_run1.out)
 (2026-11-24; zerobas's side on that day's builds). Before every case `S$` is `""`, `R` -12345 and the USR type cell
 255, so an error, which assigns nothing, cannot read as a result; the record holds the error, R's 8 bytes, `S$`'s
 length and first 8 bytes, and (for the `USR` forms) the result's type and own bytes.
@@ -183,7 +183,7 @@ cells while doing it.
   corrected error order (see [`CVI`](CVI.md)) instead of re-deriving it. A
   deliberately weakened length check made `CVS("AB")` answer a plausible
   4.22229 out of whatever followed the string; the slice's probe
-  ([`mksd_probe.py`](../../scratchpad/mksd_probe.py)) has the rows that catch
+  ([`mksd_probe.py`](../../evidence/mksd_probe.py)) has the rows that catch
   it ([spec-basic-mksd.md](../spec-basic-mksd.md) §5).
 - **A diskless zerobas answered `CVS`** where a diskless MSX refuses (fixed
   2026-09-03, D-MKHOOK), and the conversion moved into the disk ROM on

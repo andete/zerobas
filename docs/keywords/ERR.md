@@ -69,8 +69,8 @@ done
 ```
 
 Run on the VG-8020 and on zerobas on 2026-10-09; both print exactly this
-([`kwdoc_err.out`](../../scratchpad/kwdoc_err.out), from
-[`kwdoc_examples.py`](../../scratchpad/kwdoc_examples.py)).
+([`kwdoc_err.out`](../../evidence/kwdoc_err.out), from
+[`kwdoc_examples.py`](../../evidence/kwdoc_examples.py)).
 
 Line 30 runs after the `RESUME NEXT`: `ERR` is back to 0, `ERL` still says 20.
 
@@ -95,7 +95,7 @@ catches every error with ON ERROR / RESUME NEXT -- the keywords under test -- so
 the commands it names, and keeps the normalised screen (the prompt -- "Ok" there, "ZB" here, a deliberate difference
 -- read as one token). The model is kstop's small BASIC ([`kstop_model.py`](../../probes/basic/spec/kstop_model.py)),
 ONE interpreter for every screen-reading keyword probe: it types each case and predicts the WHOLE screen, every prompt
-included. Run file [`scratchpad/KER_run1.out`](../../scratchpad/KER_run1.out) (JSON, 2026-11-25).
+included. Run file [`evidence/KER_run1.out`](../../evidence/KER_run1.out) (JSON, 2026-11-25).
 - **[KER FX *i*]** (ERR), the lines typed after NEW / CLS:
   12: `10 ON ERROR GOTO 100` / `20 X=1/0` / `30 END` / `100 PRINT "[";ERR;ERL;"]":RESUME NEXT` / `RUN`
   13: `10 X=1/0` / `RUN` / `PRINT ERR;ERL`

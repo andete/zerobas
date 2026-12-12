@@ -20,7 +20,7 @@ the table arithmetic and the merge resident measured 483 B.
 
 ## 2. Why it took more than one carve
 
-`scratchpad/g6_carve_scout.py` on the clean build finds **no single clean carve**
+`evidence/g6_carve_scout.py` on the clean build finds **no single clean carve**
 anywhere near 388 B. The largest single-entry, page-0-CLEAN carves are
 `read_one_value` 168 B, `fia_walked` 146 B, `ds_lp` 125 B, `do_kill` 124 B. The
 big ones that exist (`if_then` 157 B, `var_name_key` 138 B) are on hot paths — a

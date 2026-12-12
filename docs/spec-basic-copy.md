@@ -6,7 +6,7 @@
 > are refused with 64, and the body moved from sub.rom's `tnt_copy` into
 > `disk.rom` (D-COPYLOCAL).
 
-Characterised 2026-09-07 (D-COPYVERB, `scratchpad/copyverb_probe.py`: works;
+Characterised 2026-09-07 (D-COPYVERB, `evidence/copyverb_probe.py`: works;
 `ERR 53` missing source; `ERR 5` self-copy; `ERR 5` no `TO`) and completed
 2026-09-11 on the CF-3300:
 

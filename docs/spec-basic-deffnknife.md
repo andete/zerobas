@@ -17,15 +17,15 @@ shipping implementation. `make deffn-selftest` mutation-tests the *classifier*
 against planted face tables (18/18) — a claim about the instrument's
 arithmetic, not about whether the ROW SET would catch a defect in
 `basic/deffn.asm` or `sub/deffn.asm`. Exactly one knife existed: **K-DE1**
-(`scratchpad/deffn_de_knife.py`), 0 → 31 of 69 rows.
+(`evidence/deffn_de_knife.py`), 0 → 31 of 69 rows.
 
 That is this project's own most-repeated lesson
 ([[apparatus-is-part-of-the-measurement]]) pointed at its newest verb.
 
-**`scratchpad/deffn_knives.py`** is the answer: eight knives, every prediction
+**`evidence/deffn_knives.py`** is the answer: eight knives, every prediction
 written before the run, misses scored. Run 1:
-[`scratchpad/deffn_knives.out`](../scratchpad/deffn_knives.out). The two
-corrected knives: [`scratchpad/deffn_knives2.out`](../scratchpad/deffn_knives2.out).
+[`evidence/deffn_knives.out`](../evidence/deffn_knives.out). The two
+corrected knives: [`evidence/deffn_knives2.out`](../evidence/deffn_knives2.out).
 
 ---
 
@@ -47,7 +47,7 @@ corrected predictions and both are **EXACT**, and the other six were re-cut on
 the enlarged **71-row** set (all still EXACT, predictions unchanged) to capture
 the FACES — because a runner that records only LABELS can say a row moved and
 not what it said:
-[`scratchpad/deffn_knives3.out`](../scratchpad/deffn_knives3.out).
+[`evidence/deffn_knives3.out`](../evidence/deffn_knives3.out).
 
 | knife | row | reference | zerobas UNDER THE KNIFE |
 |---|---|---|---|
@@ -158,7 +158,7 @@ opened. The guard had **no witness at all**.
 The shape needed is a fault that reaches `jp raise_error` **while the frame is
 live**, where the trap path resets SP outright and `fn_leave` never runs. The
 tenant's own dispositions are exactly that. Both were read off **both**
-references ([`scratchpad/deffn_fend_probe.out`](../scratchpad/deffn_fend_probe.out)):
+references ([`evidence/deffn_fend_probe.out`](../evidence/deffn_fend_probe.out)):
 
 | row | program | VG-8020 | CF-3300 | zerobas |
 |---|---|---|---|---|
@@ -229,7 +229,7 @@ was cut for it, and that is a finding, not an omission.
 ## 7. 💰 Second job: the build-switch class, closed by a gate — `make switch-build-check`
 
 D-DEFFNLAND §3.3 found `G8_RESIDENT equ 0` unbuildable and fixed the instance;
-`scratchpad/alias_gate_sweep.py` said it was 1 of 107 label aliases. **The class
+`evidence/alias_gate_sweep.py` said it was 1 of 107 label aliases. **The class
 was open, and the sweep was a scratch script, not a gate.**
 
 `tools/check_switch_builds.py` assembles the main image with each of

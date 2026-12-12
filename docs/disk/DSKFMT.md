@@ -8,7 +8,7 @@ SPDX-License-Identifier: BSD-2-Clause
 > **Spec:** FINAL (2026-11-22), the core rule: review pass 2 found only combinations, places the probe
 > cannot read (now [A]) and two citations; round 3 settled its two rule pairs ($81 is refused; HL and E follow
 > the entry HL) (docs/spec-method.md §7, the small-call stop). Three measured rounds on the CF-3300 (zerobas's
-> disk target); scratchpad/DFMT_review1.md, DFMT_review2.md.
+> disk target); evidence/DFMT_review1.md, DFMT_review2.md.
 
 ## Summary
 
@@ -19,7 +19,7 @@ disk. The choices are the INTERFACE's -- the ones its CHOICE entry lists. On the
 tracks), each with its standard BPB and a FAT that starts the media byte, $FF, $FF, $00. Every other
 choice (0, 5-8, $80, $81, $FF measured) returns error 12 with the carry set, BC and HL as entered, and
 writes nothing. (The VG-8020's NMS 1200 offers other choices: its run with an earlier version of the
-probe -- choices 0, 3, 1, 2 in that order, [`XDFMT1_run1.out`](../../scratchpad/XDFMT1_run1.out) -- refused 0
+probe -- choices 0, 3, 1, 2 in that order, [`XDFMT1_run1.out`](../../evidence/XDFMT1_run1.out) -- refused 0
 and 3 and formatted $F8 for 1, $F9 for 2.)
 
 zerobas's disk ROM formats the same four disks and refuses the same choices, $81 included (D-DSKFMTHIGH's "$81 is a
@@ -31,14 +31,14 @@ References: the National CF-3300 (row `C`). Ours: zerobas's disk build, whose in
 CF-3300's.
 
 **Evidence.** **[XF n]**: case `n` of the XDFMT1 probe, run 2
-([`scratchpad/XDFMT1_run2.out`](../../scratchpad/XDFMT1_run2.out), `--row cf3300`); **[XF2 n]**: case `n` of
-XDFMT2, run 1 ([`scratchpad/XDFMT2_run1.out`](../../scratchpad/XDFMT2_run1.out), the same row): choice 1
+([`evidence/XDFMT1_run2.out`](../../evidence/XDFMT1_run2.out), `--row cf3300`); **[XF2 n]**: case `n` of
+XDFMT2, run 1 ([`evidence/XDFMT2_run1.out`](../../evidence/XDFMT2_run1.out), the same row): choice 1
 ($FC), then the refusals 0, 6, 7, 8, $80, $FF on that disk, 5 with BC $1234 / HL $8800, and 4 with BC
 $3000 / HL $8400 (`probes/bios/spec/xdfmt2.asm`); **[XF3 n]**: XDFMT3, run 2
-([`scratchpad/XDFMT3_run2.out`](../../scratchpad/XDFMT3_run2.out)): choice 1 with HL $8400 and with HL $8010, then
-choice $81, BC $2000 (`probes/bios/spec/xdfmt3.asm`). Run 1 ([`XDFMT3_run1.out`](../../scratchpad/XDFMT3_run1.out))
+([`evidence/XDFMT3_run2.out`](../../evidence/XDFMT3_run2.out)): choice 1 with HL $8400 and with HL $8010, then
+choice $81, BC $2000 (`probes/bios/spec/xdfmt3.asm`). Run 1 ([`XDFMT3_run1.out`](../../evidence/XDFMT3_run1.out))
 made $81 the FIRST call, and zerobas's record of it read all zeros -- no exit of DSKFMT gives that, and made second it
-answers as the CF-3300 ([`AE_xdfmt3_first.out`](../../scratchpad/AE_xdfmt3_first.out)); run 2 moves it last (D-DSKFMTHIGH, 2026-12-03).
+answers as the CF-3300 ([`AE_xdfmt3_first.out`](../../evidence/AE_xdfmt3_first.out)); run 2 moves it last (D-DSKFMTHIGH, 2026-12-03).
 `probes/bios/spec/xdfmt1.asm` documents the frame (XDENT1's H.STKE cartridge; drive A a fresh copy of
 the generated empty 720 KB $F9 disk, formatted in turn) and the 38-byte record. Each case calls DSKFMT
 with A = the choice (0, 5, 1, 2, 3, 4 in that order), D 0, E 0, HL $8000, BC $2000, interrupts off, then
@@ -71,7 +71,7 @@ first 4 bytes -- never the boot code, which comes from the disk ROM.
 
 ## On later generations (MSX2, MSX2+)
 
-Measured 2026-11-23 on the HB-F900 and NMS 8250 (MSX2) and the FS-A1WSX (MSX2+), each with its own built-in drive and disk ROM: the page's probes through `probes/bios/biosl_run.py --row msx2all` ([scratchpad/AE_m1on2/xdfmt1.out](../../scratchpad/AE_m1on2/xdfmt1.out), [scratchpad/AE_m1on2/xdfmt2.out](../../scratchpad/AE_m1on2/xdfmt2.out), [scratchpad/AE_m1on2/xdfmt3.out](../../scratchpad/AE_m1on2/xdfmt3.out)); triage [scratchpad/m1on2-triage-disk.md](../../scratchpad/m1on2-triage-disk.md); the VG-8020 + NMS 1200's own reading of xdfmt2 / xdfmt3: [scratchpad/AE_m1on2_vgdisk_xdfmt.out](../../scratchpad/AE_m1on2_vgdisk_xdfmt.out). Each rule's check was run on each machine's capture in the CF-3300's place.
+Measured 2026-11-23 on the HB-F900 and NMS 8250 (MSX2) and the FS-A1WSX (MSX2+), each with its own built-in drive and disk ROM: the page's probes through `probes/bios/biosl_run.py --row msx2all` ([evidence/AE_m1on2/xdfmt1.out](../../evidence/AE_m1on2/xdfmt1.out), [evidence/AE_m1on2/xdfmt2.out](../../evidence/AE_m1on2/xdfmt2.out), [evidence/AE_m1on2/xdfmt3.out](../../evidence/AE_m1on2/xdfmt3.out)); triage [evidence/m1on2-triage-disk.md](../../evidence/m1on2-triage-disk.md); the VG-8020 + NMS 1200's own reading of xdfmt2 / xdfmt3: [evidence/AE_m1on2_vgdisk_xdfmt.out](../../evidence/AE_m1on2_vgdisk_xdfmt.out). Each rule's check was run on each machine's capture in the CF-3300's place.
 
 | rule | HB-F900 | NMS 8250 | FS-A1WSX |
 |---|---|---|---|
@@ -81,7 +81,7 @@ Measured 2026-11-23 on the HB-F900 and NMS 8250 (MSX2) and the FS-A1WSX (MSX2+),
 | R-DF-BADF | F $09, $0D, $49, $89 [M] | F $BB, $01, $41, $29, $A9, $A1, $05 [M] | holds [M] |
 | every other rule | holds [M] | holds [M] | holds [M] |
 
-**On the turbo R** (FS-A1GT / FS-A1ST, measured 2026-11-23, D-TRSPEC): every case gives the same bytes as on the FS-A1WSX, on both models: the FS-A1WSX column above holds; xdfmt2 / xdfmt3 have readings on both models [M] ([AE_trall/xdfmt1.out](../../scratchpad/AE_trall/xdfmt1.out), [AE_trall/xdfmt2.out](../../scratchpad/AE_trall/xdfmt2.out), [AE_trall/xdfmt3.out](../../scratchpad/AE_trall/xdfmt3.out); overview: [turbor/remeasured.md](../turbor/remeasured.md)).
+**On the turbo R** (FS-A1GT / FS-A1ST, measured 2026-11-23, D-TRSPEC): every case gives the same bytes as on the FS-A1WSX, on both models: the FS-A1WSX column above holds; xdfmt2 / xdfmt3 have readings on both models [M] ([AE_trall/xdfmt1.out](../../evidence/AE_trall/xdfmt1.out), [AE_trall/xdfmt2.out](../../evidence/AE_trall/xdfmt2.out), [AE_trall/xdfmt3.out](../../evidence/AE_trall/xdfmt3.out); overview: [turbor/remeasured.md](../turbor/remeasured.md)).
 
 ## Open (not measured)
 

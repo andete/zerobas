@@ -84,8 +84,8 @@ The `PRINT` after each `FILES` ends the listing's last row, which `FILES`
 leaves open.
 
 Run on the CF-3300 and on zerobas on 2026-10-09; both print exactly this
-([`kwdoc_files.out`](../../scratchpad/kwdoc_files.out), from
-[`kwdoc_examples.py`](../../scratchpad/kwdoc_examples.py)).
+([`kwdoc_files.out`](../../evidence/kwdoc_files.out), from
+[`kwdoc_examples.py`](../../evidence/kwdoc_examples.py)).
 
 ## Differences from the reference
 
@@ -98,29 +98,29 @@ The one rung not yet proven is **RAM usage**.
 - **A name with no extension was listed with a dot** (fixed 2026-10-27,
   D-FILESNOEXT). After `SAVE"Q"` the CF-3300 lists `Q` with a space where the
   dot would be, keeping every name 12 columns wide; zerobas printed `Q       .`
-  ([`filesnoext_run.out`](../../scratchpad/filesnoext_run.out), from
-  [`filesnoext_probe.py`](../../scratchpad/filesnoext_probe.py); found while
-  measuring drive B, [`dskib_run.out`](../../scratchpad/dskib_run.out)).
+  ([`filesnoext_run.out`](../../evidence/filesnoext_run.out), from
+  [`filesnoext_probe.py`](../../evidence/filesnoext_probe.py); found while
+  measuring drive B, [`dskib_run.out`](../../evidence/dskib_run.out)).
 - **The clock stopped while the disk worked** (fixed 2026-10-10, D-HOOKDI):
   `FILES` kept `TIME` running for 30 % of its work here, against 71 % on the
   CF-3300; now 38 %. The disk ROM's code ran with interrupts off, so keys typed meanwhile
   were lost too. The CF-3300 switches them off only while it moves each
   sector, and since 2026-10-11 so does zerobas (D-FDCDI)
-  ([before](../../scratchpad/verbclock_run.out),
-  [after](../../scratchpad/verbclock_after.out)).
+  ([before](../../evidence/verbclock_run.out),
+  [after](../../evidence/verbclock_after.out)).
 
 - **A blank or drive-only pattern was `Bad file name`** (fixed 2026-10-09,
   D-FILESBARE). `FILES " "`, `FILES "A:"`, `"a:"` and `"A: "` list the whole
   disk on the CF-3300; `FILES ""` is `Bad file name` there too, and
   `FILES "Q:"` is `Bad drive name`. First seen on 2026-09-05 and set aside for
   lack of ROM space at the time
-  ([`filesbare_after.out`](../../scratchpad/filesbare_after.out)).
+  ([`filesbare_after.out`](../../evidence/filesbare_after.out)).
 - **The cursor after the listing was in the wrong place** (fixed 2026-10-09,
   D-FILESNL). The CF-3300 ends a full row of names at once and starts the
   listing on a fresh row, so `PRINT` after `FILES` begins on its own line;
   zerobas left the cursor at the end of a full last row, and put the first
   name beside text already on the line. Found by the `DSKO$` page's example
-  ([`filesnl_gate.out`](../../scratchpad/filesnl_gate.out)).
+  ([`filesnl_gate.out`](../../evidence/filesnl_gate.out)).
 - **A pattern that matched nothing printed nothing** (fixed 2026-08-06,
   D-LFILES). The CF-3300 says `File not found`. It was found by a test written
   for `LFILES`, which shares the directory walk with `FILES`.

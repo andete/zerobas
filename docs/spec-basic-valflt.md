@@ -1,8 +1,8 @@
 # D-VALFLT — `VAL` stops being its own number parser and calls the tokeniser's
 
 *2026-08-30. `sub/strheap.asm` (`sh_val_parse`), `basic/str-engine.asm`
-(`ev_ff_val`). Probe `scratchpad/val_probe.py`; knives
-`scratchpad/valflt_knives.py`. Builds on
+(`ev_ff_val`). Probe `evidence/val_probe.py`; knives
+`evidence/valflt_knives.py`. Builds on
 [`docs/spec-basic-valfloat.md`](docs/spec-basic-valfloat.md) (the plumbing) and
 [`docs/spec-basic-pcttrunc.md`](docs/spec-basic-pcttrunc.md) (the three crunch
 defects that had to be fixed first).*
@@ -78,7 +78,7 @@ answer 0 for free.
 
 ## 6. Verification
 
-`scratchpad/val_probe.py`, 97 rows over a VG-8020, a CF-3300 and zerobas:
+`evidence/val_probe.py`, 97 rows over a VG-8020, a CF-3300 and zerobas:
 **29 DIFF -> 4**, and all four survivors are `STR$` of a non-integer, a
 different routine (`str_fn_str`, which formats `DE` with `pu_fmt_int` and never
 looks at `FACTYP`). **Every `VAL` row is green**, base literals included.
@@ -90,7 +90,7 @@ well as differentially.
 Cost: **101 B of sub page 0**, **7 B of the low region**, main page 1 untouched.
 Run `make basic-reloc` for the current walls; never quote one from a document.
 
-### The four arms (`scratchpad/valflt_knives.py`), all exact
+### The four arms (`evidence/valflt_knives.py`), all exact
 
 | knife | cut | moved / predicted |
 |---|---|---|

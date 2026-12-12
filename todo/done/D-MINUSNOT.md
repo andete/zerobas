@@ -2,7 +2,7 @@
       by D-KWSPEC's operators unit).**
       🎚️ TIER 1 — a valid expression refused (happy path), though rare in programs: re-tier if Joost prefers.
       🤖 **AUTONOMOUS** — measured by [`kops.py`](../../probes/basic/spec/kops.py) group FX ->
-      [`KOP_run1.out`](../../scratchpad/KOP_run1.out); rule R-NOT-PREC on [NOT.md](../../docs/keywords/NOT.md): KOP FX
+      [`KOP_run1.out`](../../evidence/KOP_run1.out); rule R-NOT-PREC on [NOT.md](../../docs/keywords/NOT.md): KOP FX
       53 (`R=-NOT 0`: 1, an integer, on the reference; error 2 here, from `R=` and from `USR(...)`). NOT after other
       operators (`1+NOT 0` ...) is not measured yet.
       ➡️ When picked up: the unary-minus operand parser must accept NOT (and so a NOT-level expression) as its
@@ -15,4 +15,4 @@
       front of the $6CF3 pin's pad): `&` as before, and NOT now takes a comparison-level operand (the climber
       entered at CL_REL-1) and complements it with NOT's own int16 conversion. ROM: 0 B on the page-1 wall; the
       $4EF8 pad 3 -> 5 B, the $6CF3 pad 325 -> 289 B (pin pads are free space). KOP FX 53, FY 17-19 now agree
-      (spec-live, scratchpad/AE_minusnot_live.out; run file refreshed).
+      (spec-live, evidence/AE_minusnot_live.out; run file refreshed).

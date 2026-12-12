@@ -9,7 +9,7 @@
       LINLEN 37, colours 15/4/4, VDP R1 $70; after BASIC `SCREEN 1:WIDTH 20:COLOR 1,15,8:SET SCREEN`: SCRMOD 1, LINLEN
       20, colours 1/15/8. C-BIOS MSX2 EU _DISK, fresh RTC: SCRMOD 1, LINLEN 29, colours 15/4/4, VDP R1 $60 -- on all 8
       MSX2 / MSX2+ _DISK configs (MSX1 fine: $7D2F names INITXT / INIT32). zerobas's own MSX2 measurement saw the same
-      SCREEN 1 (scratchpad/AE_msx2host_boottrace.out: SCRMOD 1 from H.RUNC to A>); dossession passes because it types
+      SCREEN 1 (evidence/AE_msx2host_boottrace.out: SCRMOD 1 from H.RUNC to A>); dossession passes because it types
       MODE 40 first.
       ACCEPTANCE: an SDFSCR (+ SETSCR) for C-BIOS's sub ROM restoring mode / width / colours from RTC block 2, measured
       against the NMS 8250 incl. the never-written-RTC case; sent to C-BIOS as a patch item.

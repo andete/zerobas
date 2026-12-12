@@ -15,7 +15,7 @@ reference: yes". The level says how much of the answer is COMPARED with the VG-8
 
 An entry's level is the highest one whose lower levels all hold. Each claim names the gate
 that proves it and what still keeps it from the next level (the source:
-scratchpad/bios_contract_inventory.md, the D-BIOSCONTRACT2 gaps closed since). 🔴 A claim
+evidence/bios_contract_inventory.md, the D-BIOSCONTRACT2 gaps closed since). 🔴 A claim
 is CHECKED against entry_table's mechanical witnesses: its gate must be one of the gates
 that name the entry, or check() refuses -- a claim cannot outlive its gate. It cannot check
 that the gate COMPARES what the claim says; that is the claim's own prose.

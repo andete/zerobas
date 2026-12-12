@@ -5,7 +5,7 @@ SPDX-License-Identifier: BSD-2-Clause
 
 # `PROMPT` (sub-ROM $0181) — display the prompt
 
-> **Spec:** DRAFT 1 (2026-11-23): MEASURED on the HB-F900, NMS 8250 and FS-A1WSX ([xsubpmt.asm](../../../probes/bios/spec/xsubpmt.asm), [scratchpad/AE_xsubpmt_msx2.out](../../../scratchpad/AE_xsubpmt_msx2.out), decoded by `scratchpad/xsubpmt_decode.py`; run with `tools/agent_wt.py --fresh`).
+> **Spec:** DRAFT 1 (2026-11-23): MEASURED on the HB-F900, NMS 8250 and FS-A1WSX ([xsubpmt.asm](../../../probes/bios/spec/xsubpmt.asm), [evidence/AE_xsubpmt_msx2.out](../../../evidence/AE_xsubpmt_msx2.out), decoded by `evidence/xsubpmt_decode.py`; run with `tools/agent_wt.py --fresh`).
 >
 > Goldfish pass 1 (test writer) 2026-11-23: 4 findings, 3 measured (cases 16-19, the clock chip's MODE register),
 > 1 corrected, 0 moved to open; the prompt wrapping at the right edge was not measured (it is CHPUT's rule, see below).
@@ -62,11 +62,11 @@ Case numbers `[M xsubpmt n]` are the probe's case table. All three references ga
 C-BIOS's MSX2 / MSX2+ builds (the subject): **PROMPT is a no-op** — nothing printed (no CHPUT call, cursor not
 moved), registers returned as entered, the clock chip's MODE left as it was ($8 stays $8); their fresh clock-chip
 block 3 reads $F in every register
-([scratchpad/AE_xsubpmt_msx2.out](../../../scratchpad/AE_xsubpmt_msx2.out)).
+([evidence/AE_xsubpmt_msx2.out](../../../evidence/AE_xsubpmt_msx2.out)).
 
 ## On the turbo R
 
-Measured 2026-11-23 (D-TRSPEC) on the FS-A1GT / FS-A1ST: every byte a case writes is as on the FS-A1WSX, on both models; the only difference is the H.CHPU log's unused slots, which no case writes (power-on RAM) [M] ([AE_trall/xsubpmt.out](../../../scratchpad/AE_trall/xsubpmt.out); overview: [turbor/remeasured.md](../../turbor/remeasured.md)).
+Measured 2026-11-23 (D-TRSPEC) on the FS-A1GT / FS-A1ST: every byte a case writes is as on the FS-A1WSX, on both models; the only difference is the H.CHPU log's unused slots, which no case writes (power-on RAM) [M] ([AE_trall/xsubpmt.out](../../../evidence/AE_trall/xsubpmt.out); overview: [turbor/remeasured.md](../../turbor/remeasured.md)).
 
 ## Open (not measured)
 

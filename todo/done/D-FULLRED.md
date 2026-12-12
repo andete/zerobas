@@ -6,7 +6,7 @@
         1. callsystem dosfile: OPEN FOR OUTPUT, PRINT #1, CALL SYSTEM, then TYPE X.TXT shows nothing (the CF-3300
            shows HELLO): the open file is not flushed on the hand-over.
            ✅ FIXED (2026-12-11): MS-BASIC's $6C1C is close-all on both references (every open file written and
-           closed, PTRFIL := 0, HL kept; scratchpad/AE_clsall.out); main's $6C1C did only the PTRFIL half. It now
+           closed, PTRFIL := 0, HL kept; evidence/AE_clsall.out); main's $6C1C did only the PTRFIL half. It now
            jumps to ms_clsall (basic/pubent-ptrget.inc, the bin with room), and CALL SYSTEM calls it through CALBAS
            before the hand-over. callsystem 12/12; bdos 40/40, dossession 25/25, foreignbasic, fmtdos green;
            diskbasic 34/35 (only 6 below).

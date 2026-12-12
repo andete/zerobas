@@ -20,7 +20,7 @@
       would have been the wrong repair. Under the charter the reference wins.
       📏 **SCOUTED 2026-08-26 — D-KEYSTR,
       [`docs/spec-basic-keystr-scout.md`](../../docs/spec-basic-keystr-scout.md)**
-      (`scratchpad/keystr_probe.py`, 6 rows x 3 machines, measurement only).
+      (`evidence/keystr_probe.py`, 6 rows x 3 machines, measurement only).
       The storage is MEASURED, not assumed: a distinctive plant (`KEY n,"ZQX"`)
       reads back at **base `$F87F`, stride 16, NUL-terminated**, with two
       controls making it a reading rather than a coincidence — planting slot 1
@@ -38,7 +38,7 @@
       too"*.
       ✅ **MEASURED AND PRICED 2026-09-04 — D-KEYSCOUT2**
       ([`docs/spec-basic-keystr-scout.md`](../../docs/spec-basic-keystr-scout.md),
-      [`scratchpad/keylist_probe.py`](../../scratchpad/keylist_probe.py), 11 rows x 3
+      [`evidence/keylist_probe.py`](../../evidence/keylist_probe.py), 11 rows x 3
       machines). All three unmeasured things are now read off machines:
       • **the `n` domain is 1..10**, and `KEY 0,` / `KEY 11,` / `KEY -1,` are
         **ERR 5**; the empty string is legal. zerobas answers **ERR 2 to every
@@ -83,7 +83,7 @@
       ✅ **SHIPPED 2026-09-10 (D-KEYSTR) — BOTH FORMS WORK AND THE DEFAULTS ARE
       PRESENT AT COLD BOOT; 11 rows on all three machines agree
       (`make keystr-acceptance`, [`probes/basic/basic_probe_keystr.py`](../../probes/basic/basic_probe_keystr.py)).**
-      The ten defaults are a MEASUREMENT ([`scratchpad/keydef_probe.py`](../../scratchpad/keydef_probe.py),
+      The ten defaults are a MEASUREMENT ([`evidence/keydef_probe.py`](../../evidence/keydef_probe.py),
       all 160 bytes on both references; they differ only at F6, and the VG-8020
       value ships on both targets by the standing style ruling). Shape: a page-0
       tenant, `SUBROM_IDX_KEYSTR` = 18 ([`sub/keystr.asm`](../../sub/keystr.asm)) —

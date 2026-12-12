@@ -22,7 +22,7 @@ References: the Philips VG-8020's main BIOS, alone (row `N`) and with an NMS 120
 (row `D`). Ours: the C-BIOS repack, diskless on row `N`, the disk build on `D`.
 
 **Evidence.** **[XG rNN]**: case `NN` of the XGFX1 probe, run 5, on row `r`, both rows in
-[`scratchpad/XGFX1_run5.out`](../../scratchpad/XGFX1_run5.out) (the two rows recorded the same bytes).
+[`evidence/XGFX1_run5.out`](../../evidence/XGFX1_run5.out) (the two rows recorded the same bytes).
 `probes/bios/spec/xgfx1.asm` documents the presets, the case table and the 28-byte record:
 - Before each case the probe sets, by hand: CLOC ($F92A), CMASK ($F92C), GRPCGP ($F3CB) and MLTCGP
   ($F3D5) to the case's ($5A5A, $A5, $2000, $1000 in cases 00-42), ATRBYT ($F3F2) to $77, ASPCT1 /
@@ -65,13 +65,13 @@ None measured: every rule holds on zerobas.
 
 ## On later generations (MSX2, MSX2+)
 
-Measured 2026-11-23 on the HB-F900 and NMS 8250 (MSX2) and the FS-A1WSX (MSX2+): this page's probe through `probes/bios/biosl_run.py --row msx2all` ([scratchpad/AE_m1on2/xgfx1.out](../../scratchpad/AE_m1on2/xgfx1.out)); every byte that differs from the VG-8020 is triaged in [scratchpad/m1on2-triage-gfx.md](../../scratchpad/m1on2-triage-gfx.md).
+Measured 2026-11-23 on the HB-F900 and NMS 8250 (MSX2) and the FS-A1WSX (MSX2+): this page's probe through `probes/bios/biosl_run.py --row msx2all` ([evidence/AE_m1on2/xgfx1.out](../../evidence/AE_m1on2/xgfx1.out)); every byte that differs from the VG-8020 is triaged in [evidence/m1on2-triage-gfx.md](../../evidence/m1on2-triage-gfx.md).
 
 | rule | MSX2 (HB-F900, NMS 8250) | MSX2+ (FS-A1WSX) |
 |---|---|---|
 | every rule | holds [M] | holds [M] |
 
-**On the turbo R** (FS-A1GT / FS-A1ST, measured 2026-11-23, D-TRSPEC): every case gives the same bytes as on the FS-A1WSX, on both models: the FS-A1WSX column above holds [M] ([AE_trall/xgfx1.out](../../scratchpad/AE_trall/xgfx1.out); overview: [turbor/remeasured.md](../turbor/remeasured.md)).
+**On the turbo R** (FS-A1GT / FS-A1ST, measured 2026-11-23, D-TRSPEC): every case gives the same bytes as on the FS-A1WSX, on both models: the FS-A1WSX column above holds [M] ([AE_trall/xgfx1.out](../../evidence/AE_trall/xgfx1.out); overview: [turbor/remeasured.md](../turbor/remeasured.md)).
 
 ## Open (not measured)
 

@@ -73,8 +73,8 @@ TEST    .BIN PROG    .BIN
 ```
 
 Run on the CF-3300 and on zerobas on 2026-10-09; both print exactly this
-([`kwdoc_kill.out`](../../scratchpad/kwdoc_kill.out), from
-[`kwdoc_examples.py`](../../scratchpad/kwdoc_examples.py)).
+([`kwdoc_kill.out`](../../evidence/kwdoc_kill.out), from
+[`kwdoc_examples.py`](../../evidence/kwdoc_examples.py)).
 
 ## Differences from the reference
 
@@ -90,15 +90,15 @@ The one rung not yet proven is **RAM usage**.
   and lower case distinct, while its disk treats both spellings as one file:
   with `TS.DAT` open, `KILL "ts.dat"` deletes it there and was refused here; it
   now deletes it here too. The disk itself is upper case on both machines
-  ([`fcbcase2_run.out`](../../scratchpad/fcbcase2_run.out),
-  [`fcbcase_run.out`](../../scratchpad/fcbcase_run.out)).
+  ([`fcbcase2_run.out`](../../evidence/fcbcase2_run.out),
+  [`fcbcase_run.out`](../../evidence/fcbcase_run.out)).
 - **The clock stopped while the disk worked** (fixed 2026-10-10, D-HOOKDI):
   `KILL` of a long file kept `TIME` running for none of its work here,
   against 39 % on the CF-3300; now 15 %. The disk ROM's code ran with interrupts off, so keys typed meanwhile
   were lost too. The CF-3300 switches them off only while it moves each
   sector, and since 2026-10-11 so does zerobas (D-FDCDI)
-  ([before](../../scratchpad/verbclock_run2.out),
-  [after](../../scratchpad/verbclock_after.out)).
+  ([before](../../evidence/verbclock_run2.out),
+  [after](../../evidence/verbclock_after.out)).
   `make loaddi-acceptance` has a `kill` row.
 
 - **A missing file printed zerobas's own `load error`** (fixed 2026-08-07,

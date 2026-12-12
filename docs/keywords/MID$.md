@@ -123,8 +123,8 @@ Error 5
 ```
 
 Run on the VG-8020 and on zerobas on 2026-10-09; both print exactly this
-([`kwdoc_mid_s.out`](../../scratchpad/kwdoc_mid_s.out), from
-[`kwdoc_examples.py`](../../scratchpad/kwdoc_examples.py)).
+([`kwdoc_mid_s.out`](../../evidence/kwdoc_mid_s.out), from
+[`kwdoc_examples.py`](../../evidence/kwdoc_examples.py)).
 
 ## The specification
 
@@ -142,7 +142,7 @@ Reference: the Philips VG-8020's MSX BASIC. Ours: zerobas on the diskless machin
 The tables are generated from the checks, so a sentence here cannot say more than the data does.
 
 **Evidence.** One probe, [`probes/basic/spec/kslice.py`](../../probes/basic/spec/kslice.py), typed on both
-machines; run file [`scratchpad/KSL_run1.out`](../../scratchpad/KSL_run1.out) (2026-11-23; zerobas's side on that
+machines; run file [`evidence/KSL_run1.out`](../../evidence/KSL_run1.out) (2026-11-23; zerobas's side on that
 day's build). Each case's result is read through `VARPTR` and `PEEK`, never through a string function: its length,
 first and last byte, the sum of its bytes and the sum of (position x byte), plus the source string after the call.
 Before every case the result variable holds `CHR$(250)`, so an error, which assigns nothing, cannot read as a
@@ -200,7 +200,7 @@ sweep's, which has no row for that case; the gate row `me-extra` of
 
 The rung **RAM usage** is not yet proven either: `MID$` changes free memory by
 the same amount on both machines, but the set of work-area cells written
-differs ([`kwram_full.out`](../../scratchpad/kwram_full.out)).
+differs ([`kwram_full.out`](../../evidence/kwram_full.out)).
 
 ## On later generations (MSX2, MSX2+)
 
@@ -216,7 +216,7 @@ differs ([`kwram_full.out`](../../scratchpad/kwram_full.out)).
 - [A] Whether the result shares the source's bytes or is a copy (it is not visible to a program except through
   `FRE` and `VARPTR`'s address), and how much string space a slice needs: the details' "room only for the slice"
   sentence rests on an earlier, separate measurement
-  ([`sliceoom_run.out`](../../scratchpad/sliceoom_run.out)), not on a rule here.
+  ([`sliceoom_run.out`](../../evidence/sliceoom_run.out)), not on a rule here.
 - [A] A source string that points into the program text: one literal was measured (`MID$("ABCDEF",2,3)`, KS FY
   26); a `READ` string, and a literal with an error, were not.
 - [A] Errors 14 (Out of string space) and 15 (String too long) from the string argument or the result: not
@@ -224,7 +224,7 @@ differs ([`kwram_full.out`](../../scratchpad/kwram_full.out)).
 - [A] The source check (R-MID-SRC) reads the source's length and byte sum; the MID and FX groups record no more,
   so a source permuted in place would pass there (a later case's result would usually show it, but not the last
   case of each length). The MX and FY cases also record its position-weighted sum.
-- [A] Which work-area cells the call writes (the RAM-usage rung, [`kwram_full.out`](../../scratchpad/kwram_full.out)).
+- [A] Which work-area cells the call writes (the RAM-usage rung, [`kwram_full.out`](../../evidence/kwram_full.out)).
 - [A] **The statement** `MID$(A$,P[,M])=b$`: not measured by this probe. Its details above rest on the earlier
   measurements the "What we found" section cites; its rules come with the statement's own probe.
 
@@ -233,11 +233,11 @@ differs ([`kwram_full.out`](../../scratchpad/kwram_full.out)).
 - **An extra argument, or a statement target that is not a variable, was
   error 13 here and error 2 on the VG-8020** (fixed 2026-10-27, D-MIDEXTRA,
   found by the every-error sweep,
-  [`t6enum_b4.out`](../../scratchpad/t6enum_b4.out)). `PRINT MID$("AB",1,1,1)`
+  [`t6enum_b4.out`](../../evidence/t6enum_b4.out)). `PRINT MID$("AB",1,1,1)`
   and `MID$(5,1)="X"` are `Syntax error` there; a numeric variable as the
   target (`MID$(A,1)="X"`) stays `Type mismatch` on both
-  ([`midextra_run.out`](../../scratchpad/midextra_run.out), from
-  [`midextra_probe.py`](../../scratchpad/midextra_probe.py)).
+  ([`midextra_run.out`](../../evidence/midextra_run.out), from
+  [`midextra_probe.py`](../../evidence/midextra_probe.py)).
 - **The statement arrived on 2026-07-10**, as a handler of its own; the
   function is a different piece of code, so tests of one do not reach the
   other: [spec-basic-mid-statement.md](../spec-basic-mid-statement.md).
@@ -258,19 +258,19 @@ differs ([`kwram_full.out`](../../scratchpad/kwram_full.out)).
 - **Spaces** (fixed 2026-09-08, D-MIDSPACE, and 2026-09-09, D-FNSPACE):
   `MID$(A$,2) ="X"` raised error 2 and left `A$` unchanged, and
   `MID$ ("ABCDE",2,2)` was a syntax error
-  ([`midspace_after.out`](../../scratchpad/midspace_after.out),
-  [`fnspace_after2.out`](../../scratchpad/fnspace_after2.out)).
+  ([`midspace_after.out`](../../evidence/midspace_after.out),
+  [`fnspace_after2.out`](../../evidence/fnspace_after2.out)).
 - **A slice of a big string ran out of string space** where the reference had
   room (fixed 2026-09-26, D-SLICEOOM): zerobas copied the whole source first
-  ([`sliceoom_run.out`](../../scratchpad/sliceoom_run.out)).
+  ([`sliceoom_run.out`](../../evidence/sliceoom_run.out)).
 - **`READ` strings began pointing at the program text** (2026-10-07,
   D-READREF), as on the references. `MID$` now copies such a string out before
   writing into it; on the VG-8020 a re-`READ` and `LIST` show the original.
 - **A space in front of the string argument was a Type mismatch** (fixed
   2026-10-31, D-ARGSPACE). Both reference machines accept `MID$( "ABCDE",2,2)`; zerobas
   stepped past the delimiter without skipping the spaces after it
-  ([`argspace_run.out`](../../scratchpad/argspace_run.out),
-  [`argspace_after.out`](../../scratchpad/argspace_after.out)).
+  ([`argspace_run.out`](../../evidence/argspace_run.out),
+  [`argspace_after.out`](../../evidence/argspace_after.out)).
 
 ## Where it lives
 

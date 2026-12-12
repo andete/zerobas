@@ -42,7 +42,7 @@ tk_loop:
                 ; most 314 writes at most 3 + a 253-byte verbatim tail (tk_apos;
                 ; the inner copy loops run 1:1 to the source's 0, never past
                 ; LINEMAX), 570 + the terminator, inside TOKBUFSZ.
-                ; Evidence: scratchpad/tokovf_probe.out.
+                ; Evidence: evidence/tokovf_probe.out.
                 push    hl
                 ld      hl,-(TOKBUF+TOKMAX_BODY+1)
                 add     hl,de               ; CF <=> DE >= TOKBUF+315: body > 314
@@ -470,7 +470,7 @@ match_kw:
                 ; (tests/test_tokenise.py asserts it), so a source char outside
                 ; A..Z matches nothing and returns at once. The walk is in HL: an
                 ; entry skip is HL += klen, HL += tlen+1.
-                ; Evidence: scratchpad/asctape_pc.out, scratchpad/asctape_pc2.out.
+                ; Evidence: evidence/asctape_pc.out, evidence/asctape_pc2.out.
                 ld      a,(hl)
                 call    upcase
                 cp      'A'

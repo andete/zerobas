@@ -6,7 +6,7 @@ SPDX-License-Identifier: BSD-2-Clause
 
 Status: **✅ SWEPT. Measurement only — no source file changed, no ROM byte
 moved** (`fa720d6a` / `ae796ccb` / `cb06e156` throughout). 2026-08-26, on
-`82f4de9`. `scratchpad/missop3_probe.py`, **29 rows × 3 machines**
+`82f4de9`. `evidence/missop3_probe.py`, **29 rows × 3 machines**
 (`missop3_base.out`, `missop3_sep.out`). Predictions pinned in
 `missop3_predictions.md` before either round ran.
 

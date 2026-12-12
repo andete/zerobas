@@ -4,7 +4,7 @@
         cbios-repack patch written as the C-BIOS change itself (keyint's `TODO: Check sprite collision, Update
         INTCNT`), lifted into C-BIOS by Joost later, the way the KEY trap went (key-trap-bios.patch, D-KEYTRAPREF).
       📏 **MEASURED (2026-12-11)** on the VG-8020, work-area RAM only
-        ([`AE_trapref.out`](../../scratchpad/AE_trapref.out), scratchpad/trapref_probe.py):
+        ([`AE_trapref.out`](../../evidence/AE_trapref.out), evidence/trapref_probe.py):
         - H.KEYI and H.TIMI are `C9 C9 C9 C9 C9` after BASIC boots and in every case below: neither BIOS nor BASIC
           claims them.
         - INTCNT ($FCA2, 2 B) is counted down every frame, whatever INTERVAL's state (it runs from garbage when
@@ -18,7 +18,7 @@
         - The event rule is the KEY trap's, which C-BIOS has (put_key_fnk): entry bit 0 set -> bit 2 set; bit 1
           also clear -> ONGSBF := 1. BASIC then writes 01 (event taken), ONGSBF 00, 03 (handler running), 01 at
           RETURN.
-      📏 **ROUND 2 (2026-12-11, [`AE_trapref2.out`](../../scratchpad/AE_trapref2.out))**, what our entry-bit-6 shadow
+      📏 **ROUND 2 (2026-12-11, [`AE_trapref2.out`](../../evidence/AE_trapref2.out))**, what our entry-bit-6 shadow
         stands for on the reference:
         - CTRL+STOP held 2.5 s: an event at the press, the next ~39 frames later, then one every 3 frames: the
           keyboard's auto-repeat schedule (ours: STOPHOLD reproduces it).
@@ -31,7 +31,7 @@
         - A sprite collision that stays: an event every frame the entry is ON.
         So the states are bits: ON = bit 0, STOP (and handler running) = bit 1, event = bit 2. Ours writes STOP as
         a plain 02 (bit 0 dropped) and keeps a bit-6 shadow; the BASIC side moves to the reference's bits.
-      📏 **ROUND 3 (2026-12-11, [`AE_trapref3.out`](../../scratchpad/AE_trapref3.out))**, inside the interrupt or not
+      📏 **ROUND 3 (2026-12-11, [`AE_trapref3.out`](../../evidence/AE_trapref3.out))**, inside the interrupt or not
         (an INTCNT write within 1 ms of the event write puts it in the interrupt):
         - SPRITE: in the interrupt, before INTCNT. INTERVAL: in the interrupt, with INTCNT's reload. STRIG(0):
           in the interrupt after INTCNT and before the key scan queues the space (PUTPNT).
@@ -58,7 +58,7 @@
         wakes the dispatcher a statement on, for every family); ON INTERVAL writes INTVAL / INTCNT.
         - One more reference measurement on the way: STOP ON then STOP STOP, then CTRL+STOP: no break, the entry
           03 -> 07, and the next STOP ON runs the handler once (rp_break's bit-0 test, unchanged, now gives that).
-        - zerobas against the same probe ([`AE_trapref4.out`](../../scratchpad/AE_trapref4.out)): H.TIMI and H.KEYI
+        - zerobas against the same probe ([`AE_trapref4.out`](../../evidence/AE_trapref4.out)): H.TIMI and H.KEYI
           `C9` after boot; the events the same, in the interrupt.
         - The nine trap gates all agree with the VG-8020 (interval 149, sprite 123, error 126, key 54, strig 51,
           stop ALL PASS, trapstmt 6/6, trapdepth and trapsvc PASS); tests/test_traps.py ALL PASS.

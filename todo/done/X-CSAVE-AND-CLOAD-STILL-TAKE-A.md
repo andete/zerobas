@@ -9,7 +9,7 @@
       `basic/PROVENANCE.md` now says so explicitly instead of describing both
       halves with one sentence.
       ✅ **MEASURED 2026-09-04 — D-CSAVEEXPR
-      ([`scratchpad/csaveexpr_probe.py`](../../scratchpad/csaveexpr_probe.py)), on a
+      ([`evidence/csaveexpr_probe.py`](../../evidence/csaveexpr_probe.py)), on a
       fresh recording tape per row (the `basic_probe_cassave.py` fixture). Both
       references agree on every row; **SEVEN divergences, not one**:
 

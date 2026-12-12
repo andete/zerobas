@@ -7,10 +7,10 @@ SPDX-License-Identifier: BSD-2-Clause
 
 > **Spec:** DRAFT 1 (2026-11-23): observable effects MEASURED on the HB-F900, NMS 8250 and FS-A1WSX -- the three
 > DISAGREE, and on two of them the call does not come back as a subroutine
-> ([xchkslzd.asm](../../../probes/bios/spec/xchkslzd.asm), runs [scratchpad/AE_xchkslzd_msx2.out](../../../scratchpad/AE_xchkslzd_msx2.out)
-> and the repeat [scratchpad/AE_xchkslzd_msx2b.out](../../../scratchpad/AE_xchkslzd_msx2b.out), identical; EXBRSA
+> ([xchkslzd.asm](../../../probes/bios/spec/xchkslzd.asm), runs [evidence/AE_xchkslzd_msx2.out](../../../evidence/AE_xchkslzd_msx2.out)
+> and the repeat [evidence/AE_xchkslzd_msx2b.out](../../../evidence/AE_xchkslzd_msx2b.out), identical; EXBRSA
 > preset $00: [xchkslz0.asm](../../../probes/bios/spec/xchkslz0.asm),
-> [scratchpad/AE_xchkslz0_msx2.out](../../../scratchpad/AE_xchkslz0_msx2.out)).
+> [evidence/AE_xchkslz0_msx2.out](../../../evidence/AE_xchkslz0_msx2.out)).
 > Goldfish pass 1 (test writer) 2026-11-23: 3 findings, 1 measured (EXBRSA preset $00), 1 moved to open, 1 wording
 > corrected.
 
@@ -40,7 +40,7 @@ the same bytes):
   return [M].
 - EXBRSA reads $A5 (the probe's preset) after the call on the HB-F900 and NMS 8250: not written; on the FS-A1WSX there
   is no reading [M].
-- **EXBRSA preset $00** (the "no sub-ROM" value, [xchkslz0](../../../scratchpad/AE_xchkslz0_msx2.out)): the HB-F900
+- **EXBRSA preset $00** (the "no sub-ROM" value, [xchkslz0](../../../evidence/AE_xchkslz0_msx2.out)): the HB-F900
   returns as with $A5 (about 20.5 s, JIFFY $008A -> $0555; A $FA, the other registers as above) with EXBRSA **still
   $00** -- CHKSLZ does not fill in a missing sub-ROM slot either [M]. The NMS 8250 now never reaches the code after the
   CALL within the 30 s run (with $A5 it did, in the broken state above, in both runs): its outcome depends on EXBRSA
@@ -57,7 +57,7 @@ references provides through this entry.
 
 Measured 2026-11-23 (D-TRSPEC) on the FS-A1GT and FS-A1ST (`biosl_run.py --row turbor`); overview: [turbor/remeasured.md](../../turbor/remeasured.md).
 
-- **The two turbo R models disagree** [M] ([AE_trall/xchkslz0.out](../../../scratchpad/AE_trall/xchkslz0.out), [AE_trall/xchkslzd.out](../../../scratchpad/AE_trall/xchkslzd.out); reproduced in [rerun/xchkslz0.out](../../../scratchpad/AE_trall/rerun/xchkslz0.out) and [rerun/xchkslz0_tr4.out](../../../scratchpad/AE_trall/rerun/xchkslz0_tr4.out)):
+- **The two turbo R models disagree** [M] ([AE_trall/xchkslz0.out](../../../evidence/AE_trall/xchkslz0.out), [AE_trall/xchkslzd.out](../../../evidence/AE_trall/xchkslzd.out); reproduced in [rerun/xchkslz0.out](../../../evidence/AE_trall/rerun/xchkslz0.out) and [rerun/xchkslz0_tr4.out](../../../evidence/AE_trall/rerun/xchkslz0_tr4.out)):
   - **FS-A1GT:** never returns within the 30 s run and never re-enters our INIT: the VRAM log holds 'B' (before the call) only. With EXBRSA $00 the CPU at the dump is the R800 and the work area reads sane (JIFFY $007D; the S1990's register 6 reads $00 from 6.1 s); with $A5 the work area is overwritten at the dump (JIFFY $E5D5, NEWKEY, H.KEYI / H.TIMI garbage).
   - **FS-A1ST:** as the FS-A1WSX -- the VRAM log cleared and our INIT entered twice (the 'I' record, stack $F08E, port $A8 $F4, at $3F20); register 6 reads $00 from 17.9 s.
   - The only model-dependent call behaviour found when every earlier generation's probe was re-run on the turbo R.

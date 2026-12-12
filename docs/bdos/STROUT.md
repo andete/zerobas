@@ -16,9 +16,9 @@ SPDX-License-Identifier: BSD-2-Clause
 
 Read [CONOUT.md](CONOUT.md) first; its §4.2
 rule is final. The evidence tags and units are the same:
-- **[XM n]**: the matrix, [`scratchpad/XM_table.out`](../../scratchpad/XM_table.out); STROUT is
+- **[XM n]**: the matrix, [`evidence/XM_table.out`](../../evidence/XM_table.out); STROUT is
   mode 2, cases 512–767.
-- **[L n]**: [`scratchpad/XL_table.out`](../../scratchpad/XL_table.out).
+- **[L n]**: [`evidence/XL_table.out`](../../evidence/XL_table.out).
 - **[A]**: not measured.
 
 In: C = $09, DE = the string, ending at the first `$` ($24).

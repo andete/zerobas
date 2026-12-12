@@ -1,5 +1,5 @@
 - [ ] **D-NGRAM — Exact repeated instruction sequences: req_letter shipped (-50 B), three candidates left** [`docs/spec-ngram.md`](../../docs/spec-ngram.md),
-      `scratchpad/ngram_sweep.py --main`. Built because `clone_scout` masks two
+      `evidence/ngram_sweep.py --main`. Built because `clone_scout` masks two
       operands BY DESIGN and so cannot see EXACT repeats collapsible into a
       shared body — the shape that paid in D-BAREEND (+45 B) and D-POPRAISE.
       ✅ **SHIPPED: `req_letter`.** `call skip_spaces / call is_letter /
@@ -190,7 +190,7 @@
       read only the MESSAGE cannot move. Only the rows that read the resulting
       PROGRAM see it.
       ✅ **AND THE CLASS IS NOW COUNTED (2026-09-01, D-LOADSHAPE,
-      `scratchpad/loadshape_audit.py` — the audit's answer is in its header):
+      `evidence/loadshape_audit.py` — the audit's answer is in its header):
       denominator 9, fully blind 0, partial 1.** Four candidates are genuinely
       guarded (NEW / POKE witnesses); four of the finder's own flags were FALSE
       POSITIVES (token vectors, error-surface rows, a VPOKE-sentinel the regex
@@ -252,11 +252,11 @@
       rot — `make basic-reloc`.
       unmarked open item is unclassified, so the loop was skipping the one arc it
       has shipped nineteen slices of. Not a tie: what is left is a MEASUREMENT
-      (`scratchpad/ngram_sweep.py --main` — does any candidate still rank above
+      (`evidence/ngram_sweep.py --main` — does any candidate still rank above
       its call overhead in the scarce regions?), and D-NGRAM2..19 all shipped
       unattended. ⚠️ **THE TITLE'S "THREE CANDIDATES LEFT" IS A RANKING AND
       RANKINGS ROT** — re-run the sweep, do not spend that number.
-      📏 **RE-RUN 2026-09-02 (`scratchpad/ngram_sweep.py --main`, 20760
+      📏 **RE-RUN 2026-09-02 (`evidence/ngram_sweep.py --main`, 20760
       instructions, 524 positively-priced candidates before dedup). "THREE" WAS
       STALE: 14 ranked, 3 already ⛔ DECLINED with their reasons recorded, so
       ~11 open.** The ranking has NOT collapsed, but the HEAD has: the top three
@@ -281,7 +281,7 @@
       set, the carve pressure that justified D-NGRAM2..19 is not there today.
       Re-read this when a slice is actually blocked on bytes.
       ✂️ **2026-10-10 (loop): the top re-ranked candidate (9 B by the sweep,
-      [`carve_ngram.out`](../../scratchpad/carve_ngram.out)) WAS AN EXISTING ROUTINE,
+      [`carve_ngram.out`](../../evidence/carve_ngram.out)) WAS AN EXISTING ROUTINE,
       worth 30 B.** `ld (ARY_KEY),bc / ld a,1 / ld (ARY_TYPE),a / ld a,5 / ld
       (ARY_OP),a / call ary_engine_call` at `tgt_store_desc` and `str_set_key` is
       `var_alloc_or_find`'s body with A = 1, and both sites then reloaded
@@ -292,10 +292,10 @@
       `fn_st_x`). 🔴 **THE FAILURE BRANCH HAS NO BEHAVIOURAL WITNESS:** knife K-NG1
       (`jr nc,ssk_target_oom` cut) moved nothing in array-acceptance (its OOM
       rows assign LITERALS, stored by reference —
-      [`carve2_knife_arrays.out`](../../scratchpad/carve2_knife_arrays.out)) nor in a
-      new string-scalar OOM probe ([`sskoom_probe.py`](../../scratchpad/sskoom_probe.py),
-      [`sskoom_run.out`](../../scratchpad/sskoom_run.out): zerobas `ERR 7 N 0` uncut and
-      cut, [`carve2_knife.out`](../../scratchpad/carve2_knife.out)) — FPERR raises the
+      [`carve2_knife_arrays.out`](../../evidence/carve2_knife_arrays.out)) nor in a
+      new string-scalar OOM probe ([`sskoom_probe.py`](../../evidence/sskoom_probe.py),
+      [`sskoom_run.out`](../../evidence/sskoom_run.out): zerobas `ERR 7 N 0` uncut and
+      cut, [`carve2_knife.out`](../../evidence/carve2_knife.out)) — FPERR raises the
       error either way; the branch only keeps a descriptor from being written
       through the entry pointer. The deferred-error class
       ([[a-guard-witnessed-only-by-a-deferred-error]]). The probe's VG-8020 side

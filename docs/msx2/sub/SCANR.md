@@ -5,7 +5,7 @@ SPDX-License-Identifier: BSD-2-Clause
 
 # `SCANR` (sub-ROM $00C1) — scan right for the PAINT border
 
-> **Spec:** DRAFT 1 (2026-11-23): MEASURED on the HB-F900, NMS 8250 and FS-A1WSX ([xsubscan.asm](../../../probes/bios/spec/xsubscan.asm), [scratchpad/AE_xsubscan_msx2.out](../../../scratchpad/AE_xsubscan_msx2.out); [xsubscan2.asm](../../../probes/bios/spec/xsubscan2.asm), [scratchpad/AE_xsubscan2_msx2.out](../../../scratchpad/AE_xsubscan2_msx2.out), decoded by [xsubscan2_decode.py](../../../scratchpad/xsubscan2_decode.py) into [AE_xsubscan2_msx2_decoded.out](../../../scratchpad/AE_xsubscan2_msx2_decoded.out)).
+> **Spec:** DRAFT 1 (2026-11-23): MEASURED on the HB-F900, NMS 8250 and FS-A1WSX ([xsubscan.asm](../../../probes/bios/spec/xsubscan.asm), [evidence/AE_xsubscan_msx2.out](../../../evidence/AE_xsubscan_msx2.out); [xsubscan2.asm](../../../probes/bios/spec/xsubscan2.asm), [evidence/AE_xsubscan2_msx2.out](../../../evidence/AE_xsubscan2_msx2.out), decoded by [xsubscan2_decode.py](../../../evidence/xsubscan2_decode.py) into [AE_xsubscan2_msx2_decoded.out](../../../evidence/AE_xsubscan2_msx2_decoded.out)).
 > Goldfish pass 1 (test writer) 2026-11-23: 7 findings, 5 measured, 1 moved to open.
 
 ## Summary
@@ -52,11 +52,11 @@ every OUT to $99 / $9B logged in xsubscan2):
 ## Differences from the reference
 
 C-BIOS's MSX2 / MSX2+ builds (the subject) do nothing here: no VDP command, HL garbage ($D800), DE, CLOC and CSAVEA /
-CSAVEM unchanged, no paint [[scratchpad/AE_xsubscan_msx2.out](../../../scratchpad/AE_xsubscan_msx2.out); [scratchpad/AE_xsubscan2_msx2.out](../../../scratchpad/AE_xsubscan2_msx2.out) every case].
+CSAVEM unchanged, no paint [[evidence/AE_xsubscan_msx2.out](../../../evidence/AE_xsubscan_msx2.out); [evidence/AE_xsubscan2_msx2.out](../../../evidence/AE_xsubscan2_msx2.out) every case].
 
 ## On the turbo R
 
-Measured 2026-11-23 (D-TRSPEC) on the FS-A1GT / FS-A1ST: every case gives the same bytes as on the FS-A1WSX, on both models [M] ([AE_trall/xsubscan.out](../../../scratchpad/AE_trall/xsubscan.out), [AE_trall/xsubscan2.out](../../../scratchpad/AE_trall/xsubscan2.out); overview: [turbor/remeasured.md](../../turbor/remeasured.md)).
+Measured 2026-11-23 (D-TRSPEC) on the FS-A1GT / FS-A1ST: every case gives the same bytes as on the FS-A1WSX, on both models [M] ([AE_trall/xsubscan.out](../../../evidence/AE_trall/xsubscan.out), [AE_trall/xsubscan2.out](../../../evidence/AE_trall/xsubscan2.out); overview: [turbor/remeasured.md](../../turbor/remeasured.md)).
 
 ## Open (not measured)
 

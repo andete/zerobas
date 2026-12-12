@@ -61,7 +61,7 @@ WARM = ["repack-machine", "basic-reloc", "subrom-abi-check", "disk/test720.dsk"]
 STATIC = """basic-reloc kwidx-check deps-check subrom-abi-check diskrom-abi-check disk-standalone-check cbios-abi-check rom-parts-check subrom-closure-check unit-test deadcode
 wall-assertion-check ram-claim-check ram-map-check pin-check build-assert-check needle-case-check redundant-load-check stubinl-check rowshape-check injector-check
 dead-alias-check alias-order-check size-check hostkill-check session-path-check
-temp-root-check tracked-inputs-check line-citation-check inputs-unchanged-check todo-marker-check todo-items-check deferral-pin-check error-alphabet-check chokepoint-check wall-literal-check
+temp-root-check tracked-inputs-check line-citation-check inputs-unchanged-check todo-marker-check todo-items-check evidence-index-check deferral-pin-check error-alphabet-check chokepoint-check wall-literal-check
 filed-pin-check disk-mount-check bios-spec-index-check kw-spec-index-check tool-index-check disk-docs-links-check asm-warn-check spec-rules-check spec-live
 shared-body-check probe-reach-check battery-membership-check fixture-integrity-check
 hook-equate-check asm-strict-check
@@ -88,7 +88,7 @@ SWEEP_STAMP = "build/sweeps-rom.txt"
 # tier), alone, once a day; tools/pick_gates.py says when their pins are older than that.
 PER_ROM_SWEEPS = ("kwsweep",)
 SLOW_SWEEPS = ("kwtime", "kwram")
-# The long stable suites, run daily: they never went red in a logged gate run (scratchpad/suite_census.out)
+# The long stable suites, run daily: they never went red in a logged gate run (evidence/suite_census.out)
 # and average >= 60 s. Each did catch a knife in its own subject (suitesweep_knives.out: stable, not blind),
 # so they are not dropped. A scoped run still runs one the planner picks for what changed (`--keep`), and
 # `make gates-sweeps` runs them all, once a day.
@@ -174,10 +174,10 @@ LAST_GREEN = os.path.join(os.path.dirname(OUT), "gate_last_green.json")
 # skipping it is a proof, not a judgement about what a diff can affect (judgement about blast radius failed
 # repeatedly, each time caught by a gate nobody expected).
 FINGERPRINT_TREES = ("probes", "tests", "tools")
-# `scratchpad/paint_stopwatch.py` is the measurement `perf-pin-check` makes, and scratchpad/ is not a
+# `evidence/paint_stopwatch.py` is the measurement `perf-pin-check` makes, and evidence/ is not a
 # fingerprinted tree (it churns). Named here it is covered file-by-file, and `unfingerprinted_scripts` exempts
 # what is named here, so editing the stopwatch invalidates the skip.
-FINGERPRINT_FILES = ("Makefile", "scratchpad/paint_stopwatch.py")
+FINGERPRINT_FILES = ("Makefile", "evidence/paint_stopwatch.py")
 
 
 def source_fingerprint():
@@ -200,10 +200,10 @@ def source_fingerprint():
 
 # Unit-test is provably inert on a docs-only change and is skipped then. Measured: an audit hook on every
 # Python process of a unit-test run (spawned workers included) saw 1125 tracked files opened and none under
-# docs/, todo/ or TODO.md (scratchpad/AE_speed_ut_audit.out's run; the reads were probes/ tests/ tools/ the
-# ROM sources build/ the Makefile and two scratchpad/*.json fixtures; pasmo reads the rest of the ROM sources,
+# docs/, todo/ or TODO.md (evidence/AE_speed_ut_audit.out's run; the reads were probes/ tests/ tools/ the
+# ROM sources build/ the Makefile and two evidence/*.json fixtures; pasmo reads the rest of the ROM sources,
 # which the fingerprint covers whole). So its fingerprint is every tracked file but docs/**, todo/**, TODO.md,
-# any *.md, and scratchpad/ other than *.json. A green unit-test records it, and a static / scoped run (the
+# any *.md, and evidence/ other than *.json. A green unit-test records it, and a static / scoped run (the
 # planner passes --skip-proven) skips unit-test when it is unchanged; full always runs it. selftest-check does
 # not qualify: the same audit saw it open ~650 docs/ and todo/ files.
 UT_FP_FILE = os.path.join(SLOW_PIN_KEEP, "unit_test.fp")
@@ -212,7 +212,7 @@ UT_FP_FILE = os.path.join(SLOW_PIN_KEEP, "unit_test.fp")
 def ut_input(f):
     """is tracked file f an input of unit-test? (the audit's answer, see UT_FP_FILE)"""
     return not (f.startswith(("docs/", "todo/")) or f == "TODO.md" or f.endswith(".md")
-                or (f.startswith("scratchpad/") and not f.endswith(".json")))
+                or (f.startswith("evidence/") and not f.endswith(".json")))
 
 
 def unit_test_fingerprint():
@@ -253,8 +253,8 @@ def inert_against_last_green():
 
 
 # The skip is a proof only while every script an emulator unit runs lives in a fingerprinted tree
-# (probes/tests/tools + the Makefile). Wire a `scratchpad/` probe into an acceptance recipe and the tier could
-# move with the fingerprint unchanged, a silent false green. scratchpad/ is tracked on purpose (knives,
+# (probes/tests/tools + the Makefile). Wire a `evidence/` probe into an acceptance recipe and the tier could
+# move with the fingerprint unchanged, a silent false green. evidence/ is tracked on purpose (knives,
 # probes, characterisations), so the hazard is live; the premise is re-derived at every skip (~0.03 s per
 # target). Measured: 0 of the 23 emulator recipes referenced a script outside the fingerprint.
 SCRIPT_REF = re.compile(r"([\w./-]+\.(?:py|tcl|sh))")
@@ -379,7 +379,7 @@ def unfingerprinted_scripts(read_recipe=_make_n, exists=None, read_file=None):
             consider(ref)
 
     # One hop further: a recipe may name a tool inside the fingerprint while the work it does lives
-    # outside it (`check_perf_pins.py` is in tools/; the stopwatch it measures with is in scratchpad/).
+    # outside it (`check_perf_pins.py` is in tools/; the stopwatch it measures with is in evidence/).
     # Only one hop, and only for text that looks like a path: a bare `import foo` is invisible, so a tool
     # reaching out of tree must name the file (`check_perf_pins.py` does, next to its sys.path insert).
     for ref in hop1:
@@ -405,16 +405,16 @@ def selftest():
         ok = ok and bool(cond)
 
     inside = "python3 probes/basic/foo_probe.py --gate\n"
-    outside = "python3 scratchpad/foo_probe.py --gate\n"
+    outside = "python3 evidence/foo_probe.py --gate\n"
     seen = lambda _ref: True
 
     # unit-test's inputs, as the audit measured them: docs never, the ROM sources and tests always
     arm("S-UTSKIP a docs / todo / *.md / scratchpad run-file change is NOT a unit-test input",
         not any(ut_input(f) for f in ("docs/keywords/IF.md", "todo/open/D-X.md", "TODO.md", "disk/docs/x.md",
-                                       "scratchpad/AE_x.out")))
+                                       "evidence/AE_x.out")))
     arm("S-UTSKIP NEGATIVE: a ROM source, a test, a tool, a probe, the Makefile, a scratchpad fixture ARE",
         all(ut_input(f) for f in ("basic/interp.asm", "disk/kernel.asm", "tests/run.py", "tools/x.py",
-                                   "probes/lib/omsx_repl.py", "Makefile", "scratchpad/g4_pointsets.json")))
+                                   "probes/lib/omsx_repl.py", "Makefile", "evidence/g4_pointsets.json")))
     arm("S1 a recipe wholly inside the fingerprint is clean",
         unfingerprinted_scripts(lambda t: inside, seen) == set())
     arm("S-STATICEMU no emulator-booting sweep is a STATIC unit",
@@ -432,12 +432,12 @@ def selftest():
     arm("S2 a scratchpad script in ONE recipe is caught",
         unfingerprinted_scripts(
             lambda t, f=EMULATOR[0]: outside if t == f else inside, seen)
-        == {"scratchpad/foo_probe.py"})
+        == {"evidence/foo_probe.py"})
     arm("S3 an unreadable recipe REFUSES the skip rather than passing it",
         unfingerprinted_scripts(lambda t: None, seen) != set())
     # A matcher that finds nothing would make S1 pass for the wrong reason.
     arm("S4 positive control: the matcher does find the path it is given",
-        SCRIPT_REF.findall(outside) == ["scratchpad/foo_probe.py"])
+        SCRIPT_REF.findall(outside) == ["evidence/foo_probe.py"])
     # An untracked path is not a hazard -- it is not what the recipe runs.
     arm("S5 a reference to a NON-EXISTENT path is not reported",
         unfingerprinted_scripts(lambda t: outside, lambda _r: False) == set())
@@ -445,16 +445,16 @@ def selftest():
     # --- the one-hop arms ---
     # S7 covers a recipe naming only an in-tree tool, where the tool itself reaches into scratchpad.
     tool = "python3 tools/x_probe_check.py\n"
-    reach = "sys.path: scratchpad/foo_probe.py\n"
+    reach = "sys.path: evidence/foo_probe.py\n"
     arm("S7 a tool INSIDE the fingerprint reaching OUTSIDE it is caught",
         unfingerprinted_scripts(
             lambda t, f=EMULATOR[0]: tool if t == f else inside, seen,
             read_file=lambda r: reach if r == "tools/x_probe_check.py" else "")
-        == {"scratchpad/foo_probe.py"})
+        == {"evidence/foo_probe.py"})
     arm("S8 a file named in FINGERPRINT_FILES is covered, not stray",
         unfingerprinted_scripts(
             lambda t, f=EMULATOR[0]: tool if t == f else inside, seen,
-            read_file=lambda r: ("sys.path scratchpad/paint_stopwatch.py\n"
+            read_file=lambda r: ("sys.path evidence/paint_stopwatch.py\n"
                                  if r == "tools/x_probe_check.py" else ""))
         == set())
     # A tool naming itself (shebang, docstring) is not a hop out of anywhere.
@@ -469,7 +469,7 @@ def selftest():
     arm("S13 a scratchpad path merely CITED in a comment is not a dependency",
         unfingerprinted_scripts(
             lambda t, f=EMULATOR[0]: tool if t == f else inside, seen,
-            read_file=lambda r: "# see scratchpad/foo_probe.py for the method\n")
+            read_file=lambda r: "# see evidence/foo_probe.py for the method\n")
         == set())
 
     arm("S6 the LIVE premise holds: no emulator recipe leaves the fingerprint",
@@ -628,7 +628,7 @@ REGENERATED = ["zerobas-main-eu.ips", "zerobas-main-eu.bps",
                # carry every time the rigfw board answers (the verdicts, and their timestamps),
                # and kwsweep is its only reader, so no pool unit can read it torn. With the
                # board plugged in the battery went rc 2 on a 135/135 run for exactly this.
-               "scratchpad/kwsweep-rig-carry.json"]
+               "evidence/kwsweep-rig-carry.json"]
 
 
 def snapshot_tracked():

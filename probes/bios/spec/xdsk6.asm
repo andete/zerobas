@@ -2,7 +2,7 @@
 ; SPDX-License-Identifier: BSD-2-Clause
 ;
 ; XDSK6 -- the disk region's BIOS call PHYDIO ($0144) round 6: XDSK5's frame, five cases (69-73) for
-; review pass 4's rule pairs (scratchpad/PHYDIO_review4.md): $FF track 1 on image track 1 or 2 (sector 18 written
+; review pass 4's rule pairs (evidence/PHYDIO_review4.md): $FF track 1 on image track 1 or 2 (sector 18 written
 ; with its own content, then $FF sector 16 read); the wrap on one-sided media (track mod 128, or a side-and-track byte
 ; wrapping at 256: $F8 sector 1152); which error a refused-media WRITE past the end gives; and the sector after $FFFF
 ; in a 2-sector read (0, or the next physical sector). XDSK1's header follows.

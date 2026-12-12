@@ -1,7 +1,7 @@
 """Host test for D-DSKFMT's CHOICE: HL -> the CF-3300's four-choice menu, $00-ended.
 
 Measured first: the text a program is handed by the CF-3300's CHOICE
-(scratchpad/dskfmt_stock2.out, dskfmt_stock_c2..c4.out -- 82 bytes with the $00).
+(evidence/dskfmt_stock2.out, dskfmt_stock_c2..c4.out -- 82 bytes with the $00).
 """
 
 import os

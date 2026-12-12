@@ -1,7 +1,7 @@
 # D-STRTM — sweeping the string-argument type-mismatch surface on purpose
 
 *2026-08-29. `basic/str-engine.asm` (`ev_str_arg`'s decline). Probe
-`scratchpad/strtm_probe.py`, arms `scratchpad/strtm_knives.py`.*
+`evidence/strtm_probe.py`, arms `evidence/strtm_knives.py`.*
 
 **Cost: +5 B of the low region** (124 → 119 B free; page 1 unchanged at 349).
 **Rows: 22, DIFF 3 → 1** (plus 2 no-oracle). One filed, with its reason.

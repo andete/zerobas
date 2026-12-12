@@ -171,7 +171,7 @@ def analyse(path):
 # its reason, so the exemption can be argued with. A runner that builds no ROM
 # is detected automatically (below); this dict is only for ones that do build.
 EXEMPT = {
-    "scratchpad/xreg_knife.py":
+    "evidence/xreg_knife.py":
         "the subject IS the build's verdict -- K-XR1 requires `make basic-reloc` "
         "to go RED, so there is no post-cut ROM to hash",
 }
@@ -197,8 +197,8 @@ def builds_a_rom(src):
 
 
 def runners():
-    pats = ("scratchpad/*_knives.py", "scratchpad/*_knife.py",
-            "scratchpad/*_knife_run.py")
+    pats = ("evidence/*_knives.py", "evidence/*_knife.py",
+            "evidence/*_knife_run.py")
     out = set()
     for p in pats:
         out |= set(glob.glob(os.path.join(ROOT, p)))
@@ -330,7 +330,7 @@ def selftest():
     for real in ("missop_knives.py", "screen3_knives.py",
                  "circdom_knives.py", "forret_knives.py", "y192_knife.py",
                  "grpac_knife.py"):
-        rp = os.path.join(ROOT, "scratchpad", real)
+        rp = os.path.join(ROOT, "evidence", real)
         got = analyse(rp)[0] if os.path.exists(rp) else "<absent>"
         arm(f"S8 {real} (module-level ROMS + local hashes()) reads as acting",
             got == "acts", got)
@@ -338,7 +338,7 @@ def selftest():
     # banner_knife.py hashes its own source (anchor + restore) and also checks
     # that the cut reached the ROM; this arm pins that check. The synthetic
     # source-hash negative control is S5.
-    bp = os.path.join(ROOT, "scratchpad", "banner_knife.py")
+    bp = os.path.join(ROOT, "evidence", "banner_knife.py")
     got = analyse(bp)[0] if os.path.exists(bp) else "<absent>"
     arm("S9 banner_knife.py now acts on a ROM hash, not just its source",
         got == "acts", got)

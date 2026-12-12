@@ -115,8 +115,8 @@ The handler counts its calls for 100 frames; with a 10-frame period that is 9
 or 10 calls, depending on where the first frame falls, so the program prints
 the test rather than the count. Run on the VG-8020 and on zerobas on
 2026-10-09; both print exactly this
-([`kwdoc_on.out`](../../scratchpad/kwdoc_on.out), from
-[`kwdoc_examples.py`](../../scratchpad/kwdoc_examples.py)).
+([`kwdoc_on.out`](../../evidence/kwdoc_on.out), from
+[`kwdoc_examples.py`](../../evidence/kwdoc_examples.py)).
 
 ## Differences from the reference
 
@@ -125,7 +125,7 @@ the test rather than the count. Run on the VG-8020 and on zerobas on
   `INTERVAL ON` before it, or after `INTERVAL ON:INTERVAL OFF:INTERVAL STOP`,
   the VG-8020 holds no period back: two periods later `INTERVAL ON` calls
   nothing. zerobas holds one back and calls the handler
-  ([`trapneveron_run.out`](../../scratchpad/trapneveron_run.out)).
+  ([`trapneveron_run.out`](../../evidence/trapneveron_run.out)).
 
 The other `ON` statements' differences, if any, are on their pages.
 

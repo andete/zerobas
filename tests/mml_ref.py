@@ -80,7 +80,7 @@ def note_frames(tempo, length, dots=0, tie_frames=0):
             add //= 2                            # subsequent dots: floor of running addend
             fr += add
     # D-PLAYRATE (2026-11-05): a minimum of 5 frames after the dots, on the VG-8020
-    # and the CF-3300 alike (scratchpad/playrate_grid_3way.out); it was 1.
+    # and the CF-3300 alike (evidence/playrate_grid_3way.out); it was 1.
     return max(5, fr) + tie_frames
 
 

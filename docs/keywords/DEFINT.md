@@ -88,8 +88,8 @@ Error 2
 ```
 
 Run on the VG-8020 and on zerobas on 2026-10-09; both print exactly this
-([`kwdoc_defint.out`](../../scratchpad/kwdoc_defint.out), from
-[`kwdoc_examples.py`](../../scratchpad/kwdoc_examples.py)).
+([`kwdoc_defint.out`](../../evidence/kwdoc_defint.out), from
+[`kwdoc_examples.py`](../../evidence/kwdoc_examples.py)).
 
 `A` and `N` are integers, `D` is outside the declared letters and stays double,
 and `B#` keeps its own suffix.
@@ -118,7 +118,7 @@ the first and the last error, the type byte before each named variable (`PEEK(VA
 that does not exist, recorded as "none"), a number the case leaves in `WV#` -- which starts at -77, so a value the case
 never wrote shows -- and the case's own index, set at the end of its line, so a line the machine refused when it was
 typed (the first run lost one that way) cannot pass for its predecessor. Every probe variable carries a suffix, so a
-case's `DEFSTR A-Z` cannot retype the probe. Run file [`scratchpad/KDT_run1.out`](../../scratchpad/KDT_run1.out)
+case's `DEFSTR A-Z` cannot retype the probe. Run file [`evidence/KDT_run1.out`](../../evidence/KDT_run1.out)
 (2026-11-25).
 - **[KDT FX *i*]** (DEFINT), the case's statements:
   3: `DEFINT A:A=1.7:WV#=A`, reads A

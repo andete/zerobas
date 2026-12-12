@@ -8,8 +8,8 @@ fdc_write_phys tested the DSKIO code with `cp 0`, which clears the carry, so a
 write-protected disk answered OK where the CF-3300 raises 68. Two more layers sat
 behind it -- SAVE ,A reported through load_error, and a SAVE with a file open
 never even reached the drive (chan_gate's flush overwrote fopen_cross's verb
-selector) and answered OK. The investigation is scratchpad/errkeep2_probe.py
-(its runs 1-6) and scratchpad/wptrace_probe.py; this is its gate, self-contained
+selector) and answered OK. The investigation is evidence/errkeep2_probe.py
+(its runs 1-6) and evidence/wptrace_probe.py; this is its gate, self-contained
 in probes/ so the battery's fingerprint covers it.
 
 Each case boots once on the National CF-3300 and on zerobas's DISK build, each
@@ -28,7 +28,7 @@ by ON ERROR, and the two readings must agree:
 
 Exit 0 = all agree; 1 = any disagreement or a missing reading.
 Knife (2026-09-28): the old `cp 0` restored -> 5 of 8 FAIL
-(scratchpad/wprotect_knife.out).
+(evidence/wprotect_knife.out).
 
     python3 -u probes/basic/basic_probe_wprotect.py [case ...]
 """

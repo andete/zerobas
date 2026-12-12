@@ -409,7 +409,7 @@ CASES = [
     # (267 B, as on both references), and the reserve a new scalar and DIM keep
     # below the pool top is STK_EDGE_RESERVE (116). The DIM must still fit (with
     # >= 256 B spare) while the 26-scalar chain runs out
-    # (scratchpad/fcb0_full_arrays.out, scratchpad/edge_array.out). Re-measure
+    # (evidence/fcb0_full_arrays.out, evidence/edge_array.out). Re-measure
     # Z after any change to these reservations; the boundary moves with them.
     # Read the margin, not FRE: the reserve is taken at the array-growth check
     # (sub/arrays.asm), so FRE(0) reports the raw gap and reads higher than the
@@ -418,7 +418,7 @@ CASES = [
     # source of the text-store ceiling SL_CEIL, and taking it there refused every
     # program (txtceil's positive control read stored=0).
     # not CTL_STACK_MARGIN (256): 140 B more room, and at 1780 the 26-scalar chain
-    # no longer ran out (scratchpad/edge_array.out). +18 doubles = 144 B leaves
+    # no longer ran out (evidence/edge_array.out). +18 doubles = 144 B leaves
     # 4 B LESS room than before, so the OOM can only come earlier, and the DIM,
     # which fitted with >= 256 B spare, still fits.
     ("scalar.str.chain.oom",   "direct",

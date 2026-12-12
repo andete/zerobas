@@ -12,8 +12,8 @@ read with FRE(0), against the VG-8020 (TIER 4: RAM usage, VG-8020). BASIC only.
               on both references, single / double / string variable / literal alike
               (zerobas read 34 whatever N: its FRE model charged an FN call as a
               built-in function and the parked actuals nothing)
-Measured: scratchpad/fnram_run.out, scratchpad/fnram_peak.out (before),
-scratchpad/fnram_after2.out (after). Fixed by a 14-byte FN frame (sub/deffn.asm)
+Measured: evidence/fnram_run.out, evidence/fnram_peak.out (before),
+evidence/fnram_after2.out (after). Fixed by a 14-byte FN frame (sub/deffn.asm)
 and the FN classes of the FRE model (sub/frelive.asm).
 
 --gate: every row's differences (the cost) equal the VG-8020's.

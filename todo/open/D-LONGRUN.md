@@ -11,16 +11,16 @@
       after. [[an-instrument-can-fail-the-way-the-thing-it-replaced-failed]]
       Every route in [[carve-routes-measured-shut]] re-measured from a clean
       tree: `clone_scout --min 4 --extend` **0 groups** of 1278 spans;
-      `scratchpad/jr_mapper.py` **2 sites / 2 B on 2026-09-17** (both page 1,
+      `evidence/jr_mapper.py` **2 sites / 2 B on 2026-09-17** (both page 1,
       `jp kill_status` at `basic/files.asm fch_select` and `dl_bare`) — and Route D
       RENEWS on every insertion, so that figure was taken, not predicted; promotion still
       moves the page-1 ↔ low split 1:1 and **cannot raise their sum**;
-      `scratchpad/pair_carve_scout.py` best row **net 5 B**. 🔴 **THE ONE
+      `evidence/pair_carve_scout.py` best row **net 5 B**. 🔴 **THE ONE
       UNASKED QUESTION WAS ITS SITE FLOOR** — that tool discards every run seen
       at fewer than 8 sites, and `net = n*(cost-3) - (cost+1)` is linear in
       **cost** as well as in n, so a 12 B run at 4 sites beats a 4 B run at 10
       five times over, and long runs are RARER by construction. Removing the
-      floor (`scratchpad/longrun_scout.py`, `--selftest`, reuses the parent's
+      floor (`evidence/longrun_scout.py`, `--selftest`, reuses the parent's
       normaliser and sizer so the two agree on every shared judgement) gives
       478 rows at 3+ sites. **Live candidates, overlap NOT deduped:**
       ~~`ld ix,SUBROM_ENTRY_BASE_P0+3*SUBROM_IDX_DEFFN`+`call subrom_call`~~

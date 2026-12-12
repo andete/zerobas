@@ -4,7 +4,7 @@ Status: **MEASUREMENT ONLY. No code changed.** 2026-08-22, from `f80cc69`.
 Subject: `TODO.md`'s *"A `,B` WALL SHARING A COLOUR GROUP WITH THE FILL IS
 'EATEN' ON THE REFERENCES AND NOT HERE"*, filed by
 [`spec-basic-paintmc.md`](spec-basic-paintmc.md) §7.
-Probe: [`scratchpad/ntwall_probe.py`](../scratchpad/ntwall_probe.py), five rounds,
+Probe: [`evidence/ntwall_probe.py`](../evidence/ntwall_probe.py), five rounds,
 VG-8020 + CF-3300 + zerobas, boot-per-case. The references agree on **every row**.
 
 ---

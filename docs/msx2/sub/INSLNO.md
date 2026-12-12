@@ -5,7 +5,7 @@ SPDX-License-Identifier: BSD-2-Clause
 
 # `INSLNO` (sub-ROM $0125) — insert a blank screen row (interface unpublished)
 
-> **Spec:** DRAFT 1 (2026-11-23): MEASURED on the HB-F900, NMS 8250 and FS-A1WSX ([xsubdln.asm](../../../probes/bios/spec/xsubdln.asm), [xsubdln2.asm](../../../probes/bios/spec/xsubdln2.asm), [xsubdln3.asm](../../../probes/bios/spec/xsubdln3.asm); [scratchpad/AE_xsubdln_msx2.out](../../../scratchpad/AE_xsubdln_msx2.out), [scratchpad/AE_xsubdln2_msx2.out](../../../scratchpad/AE_xsubdln2_msx2.out), [scratchpad/AE_xsubdln3_msx2.out](../../../scratchpad/AE_xsubdln3_msx2.out); round 4 [xsubdln4.asm](../../../probes/bios/spec/xsubdln4.asm), [scratchpad/AE_xsubdln4_msx2.out](../../../scratchpad/AE_xsubdln4_msx2.out); decoded by [scratchpad/xsubdln_decode.py](../../../scratchpad/xsubdln_decode.py)).
+> **Spec:** DRAFT 1 (2026-11-23): MEASURED on the HB-F900, NMS 8250 and FS-A1WSX ([xsubdln.asm](../../../probes/bios/spec/xsubdln.asm), [xsubdln2.asm](../../../probes/bios/spec/xsubdln2.asm), [xsubdln3.asm](../../../probes/bios/spec/xsubdln3.asm); [evidence/AE_xsubdln_msx2.out](../../../evidence/AE_xsubdln_msx2.out), [evidence/AE_xsubdln2_msx2.out](../../../evidence/AE_xsubdln2_msx2.out), [evidence/AE_xsubdln3_msx2.out](../../../evidence/AE_xsubdln3_msx2.out); round 4 [xsubdln4.asm](../../../probes/bios/spec/xsubdln4.asm), [evidence/AE_xsubdln4_msx2.out](../../../evidence/AE_xsubdln4_msx2.out); decoded by [evidence/xsubdln_decode.py](../../../evidence/xsubdln_decode.py)).
 >
 > Goldfish pass 1 (test writer) 2026-11-23: 6 findings, 5 measured, 0 moved to open.
 
@@ -104,7 +104,7 @@ xsubdln2 10-19; xsubdln3 6-11; xsubdln4 16-31].
 
 ## On the turbo R
 
-Measured 2026-11-23 (D-TRSPEC) on the FS-A1GT / FS-A1ST: every byte a case writes is as on the FS-A1WSX, on both models; the only difference is the capture's last byte (xsubdln, xsubdln4) or the RAM past the last record (xsubdln2, xsubdln3), which no case writes (power-on RAM) [M] ([AE_trall/xsubdln.out](../../../scratchpad/AE_trall/xsubdln.out), [AE_trall/xsubdln2.out](../../../scratchpad/AE_trall/xsubdln2.out), [AE_trall/xsubdln3.out](../../../scratchpad/AE_trall/xsubdln3.out), [AE_trall/xsubdln4.out](../../../scratchpad/AE_trall/xsubdln4.out); overview: [turbor/remeasured.md](../../turbor/remeasured.md)).
+Measured 2026-11-23 (D-TRSPEC) on the FS-A1GT / FS-A1ST: every byte a case writes is as on the FS-A1WSX, on both models; the only difference is the capture's last byte (xsubdln, xsubdln4) or the RAM past the last record (xsubdln2, xsubdln3), which no case writes (power-on RAM) [M] ([AE_trall/xsubdln.out](../../../evidence/AE_trall/xsubdln.out), [AE_trall/xsubdln2.out](../../../evidence/AE_trall/xsubdln2.out), [AE_trall/xsubdln3.out](../../../evidence/AE_trall/xsubdln3.out), [AE_trall/xsubdln4.out](../../../evidence/AE_trall/xsubdln4.out); overview: [turbor/remeasured.md](../../turbor/remeasured.md)).
 
 ## Open (not measured)
 

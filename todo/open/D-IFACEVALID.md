@@ -8,17 +8,17 @@
         produces the disk ROM as an extension cartridge beside the main-ROM patch pair (zerobas-main-eu.ips / .bps),
         with an openMSX extension config for it; only the main ROM is shipped today.
       ❓ WHY: the foreignbasic rows compare screens. BSAVE agreed on all 39 rows while the reference's BSAVE fired
-        H.NULO / H.GETP / H.NTFL and ours fired none ([`AE_pardtarget_ref.out`](../../scratchpad/AE_pardtarget_ref.out)),
+        H.NULO / H.GETP / H.NTFL and ours fired none ([`AE_pardtarget_ref.out`](../../evidence/AE_pardtarget_ref.out)),
         and a sentence saying the reference returned through H.PARD's own cell was written without a run and was
         false. The screen cannot see either.
       ➡️ Each check run, its output committed as evidence. Phase A (the disk ROM alone): 1, 2, 3's disk half, 5,
         and 6. Phase B (zerobas BASIC): 3's main half and 4.
         1. **Claim census:** the hook cells this ROM claims after boot equal the reference's
-           ([`AE_hookclaim.out`](../../scratchpad/AE_hookclaim.out)), no more and no fewer.
+           ([`AE_hookclaim.out`](../../evidence/AE_hookclaim.out)), no more and no fewer.
         2. **Hook-trace diff:** every foreignbasic row run under `xchanload.py --exits --slots` on both machines; the
            sequence of hooks fired, and per hook the exit registers a caller can use and the changed slot INDEXES,
            diffed. A difference is a DIFF row, as on the screen.
-           📏 **PHASE B, FIRST LOOK (2026-12-09, [`AE_getpseq.out`](../../scratchpad/AE_getpseq.out)):** OPEN / PRINT # /
+           📏 **PHASE B, FIRST LOOK (2026-12-09, [`AE_getpseq.out`](../../evidence/AE_getpseq.out)):** OPEN / PRINT # /
            INPUT # / EOF / LOC / LOF / CLOSE give the same screen on the VG-8020 and on zerobas, but zerobas main
            enters no H.GETP, H.SETF or H.SAVD: the reference has GETP + SETF after OPEN's NULO, GETP before CLOSE's
            NTFL, and SAVD + GETP before EOF / LOC / LOF (none per byte in PRINT # / INPUT #). Zerobas's INPUT # reads
@@ -42,7 +42,7 @@
            🔴 **FIRST RUN (2026-12-09, Joost asked "Zerobas should also work with another disk ROM?"):** the machine
            is ZB_NMS_1200 (tools/install-foreign-machines.py: the diskless repack + the NMS 1200 in slot 1). zerobas
            does not reach the prompt: the screen fills with an empty error line "in 2523"
-           ([`AE_zbnms_boot.out`](../../scratchpad/AE_zbnms_boot.out), breakpoints on main's own addresses only).
+           ([`AE_zbnms_boot.out`](../../evidence/AE_zbnms_boot.out), breakpoints on main's own addresses only).
            The NMS 1200's INIT never returns to main's init (show_title, the banner CALSLT and autoexec_run never
            run); after its date prompt it enters main at $7D31 (MS-BASIC's version-line routine, here the middle of
            eon_seek_nth's loop), then reaches raise_error with the hand-over's BC = $00F3 / DE = $000C (the JP
@@ -53,13 +53,13 @@
            ✅ **BOOT FIXED (2026-12-09, Joost: "Yes"):** main implements $7D31 (init_ceil) and $4173 (boot_run); our
            disk ROM takes the same hand-over on zerobas. zerobas boots with the NMS 1200 to its prompt, the NMS
            1200's "Disk BASIC version 1.0" under zerobas's title, BUF+10 = RUN"AUTOEXEC.BAS (the quote zeroed with no
-           file) ([`AE_zbnms_boot.out`](../../scratchpad/AE_zbnms_boot.out)).
+           file) ([`AE_zbnms_boot.out`](../../evidence/AE_zbnms_boot.out)).
            🔴 **NEXT: a file statement resets the machine (2026-12-09).** SAVE and OPEN reach PARD, NODE, SAVE / NOFO
            and NULO with registers like the reference's; the NMS 1200's NULO handler returns through its cell with
            nothing opened, and H.RUNC fires again (a reset: the date prompt comes back). Likely the handler CALBASes a
            BASIC location zerobas does not have. Next: log OUR BIOS's CALSLT / CALBAS entries during the statement
            (IX = the target in zerobas's own main ROM; no disk-ROM byte or PC).
-           📏 **MEASURED (2026-12-09, [`AE_zbnms_nulo.out`](../../scratchpad/AE_zbnms_nulo.out)):** not a BASIC location.
+           📏 **MEASURED (2026-12-09, [`AE_zbnms_nulo.out`](../../evidence/AE_zbnms_nulo.out)):** not a BASIC location.
            The NMS 1200's NULO tests two things BASIC hands it. (1) The flags: the reference enters NULO with
            AF = $009B every time, zerobas with $0048; with ours the handler returns at once and main's frame then
            returns into RAM (the reset). With F = $9B it takes the call. (2) Stack slot 1, the word under the
@@ -68,19 +68,19 @@
            text and slot 1 equals none of 0000 / 0001 / 0002 / 0080 / 0100 / 0102 / 0280 / the text / the block:
            likely a BASIC ROM return word. Registers, MAXFIL / FILTAB / PTRFIL / FILNAM, $F300-$F37F (but RAMAD0-3,
            a machine difference, and $F30E, both tried) are the reference's.
-           ✅ **Ruled (Joost 2026-12-09, "yes") and measured ([`AE_nuloret_ref.out`](../../scratchpad/AE_nuloret_ref.out)):**
+           ✅ **Ruled (Joost 2026-12-09, "yes") and measured ([`AE_nuloret_ref.out`](../../evidence/AE_nuloret_ref.out)):**
            slot 1 is not an address but BASIC's pushed AF: A = the file number (0 for SAVE / LOAD / RUN / MERGE).
            The NMS 1200 takes NULO only with CF set. main's ms_nulo now pushes AF with A = the file number and
            calls the hook with CF set: NULO opens the file on the NMS 1200 (PTRFIL = the block, 4 bytes dropped);
            our own disk ROM unchanged (SAVE / LOAD / SAVE ,A / MERGE / OPEN / FILES rows as before).
-           ✅ **SAVE / LOAD WORK (2026-12-09, [`AE_nmscalbas_ref.out`](../../scratchpad/AE_nmscalbas_ref.out)):** the
+           ✅ **SAVE / LOAD WORK (2026-12-09, [`AE_nmscalbas_ref.out`](../../evidence/AE_nmscalbas_ref.out)):** the
            NMS 1200's BINS / BINL call four more MS-BASIC locations (CALBAS), measured on the reference as a black box:
            $6B24 close file A (HL kept), $6C1C PTRFIL := 0, $4253 relink (VARTAB as the disk ROM set it), and BINL
            ends at NEWSTT ($4601) on BUF+10 = `:CLEAR`. main now has $6B24, $6C1C, $4253 pinned and NEWSTT ends a
            direct line at the prompt. On ZB_NMS_1200: SAVE, LOAD, LIST, RUN, SAVE ,A, ASCII LOAD as the reference.
            $54F7 (walks the program before SAVE, writes nothing) is not pinned: ours happens to return harmlessly.
            ✅ **FILES WORKS (2026-12-09).** The NMS 1200's FILES calls four more locations (black box,
-           scratchpad/AE_nmscalbas_ref.out): $6A0E the file-name parse (a string expression; FILNAM, D = the drive),
+           evidence/AE_nmscalbas_ref.out): $6A0E the file-name parse (a string expression; FILNAM, D = the drive),
            $7323 / $7328 a newline (unless at column 0 / always), $4AFF `xor a / ret`. main pins all four. On
            ZB_NMS_1200 as the reference: FILES, FILES"*.TXT", FILES A$, FILES "a:t*.*", FILES "NONE", FILES "",
            FILES 3, each followed by a working statement.
@@ -98,11 +98,11 @@
            MAKINT ($2F99, slot 0) with HL = -1, which sat inside MID$. Main pins MAKINT (page 0: a CALLF maps only
            page 0). EOF after INPUT #, after INPUT$ and in a two-line file now match.
            ✅ **LOF / LOC WORK (2026-12-09).** The NMS 1200's LOF / LOC call five MS-BASIC locations (black box,
-           [`AE_nmscalbas_ref.out`](../../scratchpad/AE_nmscalbas_ref.out)): $521F CONINT, $6A6D (A = file -> HL =
+           [`AE_nmscalbas_ref.out`](../../evidence/AE_nmscalbas_ref.out)): $521F CONINT, $6A6D (A = file -> HL =
            its block, A = its mode), $46FF (unsigned HL -> single), and three it CALLs directly in page 0, the math
            pack: $325C (DAC single x BC:DE single -> the double product, ARG = BC:DE as a double), $3042 (DAC+4..7
            zeroed, VALTYP 8) and $269A (DADD: DAC += ARG). Their contracts are measured with
-           `scratchpad/mathpack_bb.py`; the bodies are basic/pubent-math.inc. Room (Joost, 2026-12-09: "okay, go",
+           `evidence/mathpack_bb.py`; the bodies are basic/pubent-math.inc. Room (Joost, 2026-12-09: "okay, go",
            then "yes" to the logo ROM): C-BIOS's boot banner moved to the logo ROM (cbios-repack/banner-in-logo.patch),
            so BASIC starts 98 B lower; $269A is a `ret` stub in C-BIOS's INLIN (cbios-repack/dadd-slot.patch) that
            main overlays with `jp ms_dadd`. LOF and LOC at the start and after INPUT$ match the reference
@@ -134,9 +134,9 @@
         reference; the reference's other three: $FEAD H.BAKU (claimed since, D-FOREIGNCHAN),
         $FEBC H.POSD (patched code, first byte $33; no MSX1 statement seen to call it), $FD9F H.TIMI (the timer
         interrupt, the motor-off count: filed as D-MOTORTIMI). H.SETS ($FDF9) is claimed by both
-        ([`AE_ifacecensus.out`](../../scratchpad/AE_ifacecensus.out)).
+        ([`AE_ifacecensus.out`](../../evidence/AE_ifacecensus.out)).
       📏 **PHASE A, CHECK 2 (2026-12-09):** 20 rows run the same hook sequence, 20 differ, every screen agrees
-        ([`AE_ifacetrace.out`](../../scratchpad/AE_ifacetrace.out), scratchpad/xifacetrace.py). The classes: (1) KILL /
+        ([`AE_ifacetrace.out`](../../evidence/AE_ifacetrace.out), evidence/xifacetrace.py). The classes: (1) KILL /
         NAME / COPY / FILES with a name: the reference runs BASIC's name parse (PARD, NODE, POSD for `*`), ours
         parses in its own handler; (2) LOAD, LOAD ,R, tokenised SAVE: the reference returns into BASIC, which closes
         file 0 (GETP, NTFL), ours closes in the ROM; (3) EOF / LOC / LOF / FIELD / an error on an open file: one GETP
@@ -148,8 +148,8 @@
       📏 **PHASE A, CHECKS 1 + 2 RE-RUN (2026-12-11)**, after H.BAKU, the BSAVE / BLOAD conversion and H.POSD:
         (1) ours claims 35 cells, the reference 36; every one of ours is the reference's too, and the first bytes
         agree (H.POSD `33` on both). The one left: $FD9F H.TIMI (D-MOTORTIMI)
-        ([`AE_ifacecensus3.out`](../../scratchpad/AE_ifacecensus3.out)). (2) 22 rows run the same hook sequence,
-        20 differ, every screen agrees (acceptance 48/48) ([`AE_ifacetrace2.out`](../../scratchpad/AE_ifacetrace2.out)).
+        ([`AE_ifacecensus3.out`](../../evidence/AE_ifacecensus3.out)). (2) 22 rows run the same hook sequence,
+        20 differ, every screen agrees (acceptance 48/48) ([`AE_ifacetrace2.out`](../../evidence/AE_ifacetrace2.out)).
         bakucr agrees now; the differences are the 12-09 classes and nothing new: (1) FILES with a name, KILL, NAME,
         COPY: BASIC's name parse (PARD, POSD, NODE) on the reference, ours in the handler; (2) LOAD, LOAD ,R,
         tokenised SAVE, prefix: the reference closes file 0 back in BASIC (GETP, NTFL), ours in the ROM; (3) eofloc,
@@ -162,17 +162,17 @@
       📏 **PHASE A, CHECK 3, THE DISK HALF (2026-12-09):** clean. The disk ROM reaches BASIC through CALBAS to
         ERROR, CHRGTR, FRMEVL, FRMQNT, PTRGET, FRESTR and GETBYT, READYR by CALSLT, FRCSNG, the BIOS and the BDOS;
         no instruction uses any of zerobas main's code entries in disk/basic-resident-abi.inc (comments still name
-        some) ([`AE_ifacecross.out`](../../scratchpad/AE_ifacecross.out)). $7F7C (main into the disk ROM) is
+        some) ([`AE_ifacecross.out`](../../evidence/AE_ifacecross.out)). $7F7C (main into the disk ROM) is
         phase B's half.
       📏 **PHASE A, CHECK 6 (2026-12-09):** green. `make bdos-nobasic-acceptance` 39/39 converged
-        ([`AE_cbios_bdos.out`](../../scratchpad/AE_cbios_bdos.out)); the new `make disk-ext` (part of `make release`:
+        ([`AE_cbios_bdos.out`](../../evidence/AE_cbios_bdos.out)); the new `make disk-ext` (part of `make release`:
         build/disk-ext/zerobas-disk.rom + .xml, an openMSX extension) boots MSX-DOS and lists the disk on the C-BIOS
-        checkout build with no disk of its own ([`AE_cbios_ext.out`](../../scratchpad/AE_cbios_ext.out)). The stock
+        checkout build with no disk of its own ([`AE_cbios_ext.out`](../../evidence/AE_cbios_ext.out)). The stock
         openMSX C-BIOS 0.29 refuses any non-cartridge ROM, so the release needs the current C-BIOS. Its disk-less
         machine, CBIOS2_CUR_MSX1_EU_NOBASIC, is installed beside the _DISK one by tools/install_cbios_msx2.py.
       📏 **PHASE A, CHECK 5 (2026-12-09):** a keyword scan finds ~624 lines stating a reference behaviour with no
         evidence path beside them, most `as the CF-3300` / `measured` comments in disk/*.asm
-        ([`AE_uncitedclaims.out`](../../scratchpad/AE_uncitedclaims.out), approximate). ➡️ Not a release blocker:
+        ([`AE_uncitedclaims.out`](../../evidence/AE_uncitedclaims.out), approximate). ➡️ Not a release blocker:
         work it per touched file (cite or re-run each claim), the five sharpest first (disk/driver.asm@a5a782cb3:47, disk/fat.asm@a5a782cb3:107,
         disk/kernel-filecmd.asm@a5a782cb3:158, disk/kernel-dskfmt.asm@a5a782cb3:541, disk/init.asm@a5a782cb3:348).
       🏁 DONE WHEN: phase A ran (then the C-BIOS release is Joost's call) and phase B ran, the differences are fixed or filed by name, and the evidence is committed.

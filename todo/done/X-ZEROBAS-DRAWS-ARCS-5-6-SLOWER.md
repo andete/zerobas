@@ -1,7 +1,7 @@
 - [x] ⚠️ **ZEROBAS DRAWS ARCS 5–6× SLOWER THAN THE REFERENCE, AND FULL CIRCLES
       1.5× FASTER.** Filed 2026-08-17 by D-ARCMASK (§6), measured in VDP frames
       via `TIME` with the empty `FOR` loop measured per machine and subtracted
-      (`scratchpad/arcmask_time.py`, `arcmask_time2.py`):
+      (`evidence/arcmask_time.py`, `arcmask_time2.py`):
 
           r=95  full  ref 445/448 ms  zb 289/292 ms   0.65x
           r=95  ARC   ref     224 ms  zb    1272 ms   5.68x

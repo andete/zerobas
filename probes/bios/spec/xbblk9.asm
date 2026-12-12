@@ -1,7 +1,7 @@
 ; Copyright (c) 2026 Joost Yervante Damad
 ; SPDX-License-Identifier: BSD-2-Clause
 ;
-; XBBLK9 -- the BDOS's block functions through $F37D, round 9, answering review pass 7 (scratchpad/
+; XBBLK9 -- the BDOS's block functions through $F37D, round 9, answering review pass 7 (evidence/
 ; BBLK_review7.md): +28 / +30 after WRZER below the end in a LATER cluster (the first cluster, or the one holding RR?);
 ; H after WRZER growing a file to RR 255 and RR 600 (the record count's high byte, or RR's?) and after FSIZE of 601
 ; records; FCLOSE's F / HL after FOPEN, WRBLK, FCLOSE (no RDBLK between). XBBLK8's frame

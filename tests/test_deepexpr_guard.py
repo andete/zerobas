@@ -4,7 +4,7 @@
 (docs/spec-basic-deepexpr-guard.md §8.3).
 
 Near the memory edge a deep expression overwrote the arrays or crashed where the
-VG-8020 refuses with Out of memory (scratchpad/deepexpr_run.out, rows lb1-lb4).
+VG-8020 refuses with Out of memory (evidence/deepexpr_run.out, rows lb1-lb4).
 The fix tests the stack at every place the string evaluator recurses, in front of
 every expression-time string-heap op, and caps an allocation's ceiling at the live
 SP. This file drives each of those pieces on the host Z80, placing the "arrays"
@@ -29,7 +29,7 @@ SP. This file drives each of those pieces on the host Z80, placing the "arrays"
       below the array's end.
 
 Oracle basis: the reference's verdicts on these shapes are the probe rows
-(scratchpad/deepexpr_probe.py); this file checks zerobas's own mechanism and its
+(evidence/deepexpr_probe.py); this file checks zerobas's own mechanism and its
 safety property (no stack write at or below CTLLIM / the array's end), which no
 reference reading can show directly.
 """

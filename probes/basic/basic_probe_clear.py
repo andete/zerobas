@@ -95,7 +95,7 @@ HIMEM        = 0xFC4A
 #
 # 🔴 FOUR OF THESE SIX POINTED AT THE WRONG CELL UNTIL 2026-08-27 (D-WALLIT), AND
 # CASE 3 REPORTED TWO DEAD CELLS AS `SAME`. Read on a VG-8020 with the ceiling
-# moved (CLEAR 200,&HD000 vs &HC000), scratchpad/sysvar_addr_probe.py:
+# moved (CLEAR 200,&HD000 vs &HC000), evidence/sysvar_addr_probe.py:
 #
 #     $F691  $0000 / $0000   DEAD -- was "FRETOP"     ->  FRETOP is $F69B
 #     $F693  $0000 / $0000   DEAD -- was "STREND"     ->  STREND is $F6C6

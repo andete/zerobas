@@ -254,7 +254,7 @@ def run():
     check(cpu.a == 0, f"HL=0 beyond-EOF: A={cpu.a} (want 0)")
     check((cpu.hl & 0xFFFF) == 0, f"  HL={cpu.hl & 0xFFFF} (want 0, preserved)")
     # D-WRBLKTRUNC (2026-11-10): the FCB carries the new size, the entry waits for FCLOSE
-    # (the CF-3300, scratchpad/dosl_d7_trunc_stock.out) -- as case (ii)'s record path.
+    # (the CF-3300, evidence/dosl_d7_trunc_stock.out) -- as case (ii)'s record path.
     fsize = struct.unpack("<I", bytes(m.peek(FCB + 16, 4)))[0]
     check(fsize == 512, f"  FCB size set to {fsize} (want 512 = RR*RS, no data written)")
     cluster, size = disk.dirent()

@@ -22,7 +22,7 @@ $C9 (`ret`), so the call returns at once and BASIC carries on with its own code.
 INIT by writing an inter-slot call there: `rst $30`, the slot byte, the 16-bit address in the disk ROM. The
 claimed cell reads $F7 in its first byte.
 
-The NMS 1200 claims these sixteen ([AE_hookclaim.out](../../../scratchpad/AE_hookclaim.out)): GETP, NOFO, NULO,
+The NMS 1200 claims these sixteen ([AE_hookclaim.out](../../../evidence/AE_hookclaim.out)): GETP, NOFO, NULO,
 NTFL, BINS, BINL, FILE, DGET, FILO, INDS, LOC, LOF, EOF, BAKU, PARD, NODE. It leaves SETF, MERG, SAVE, RSLF,
 SAVD, FPOS, DEVN and GEND alone, so on those BASIC's own code runs and a disk ROM has nothing to answer. The
 statement and function hooks (H.FILE, H.KILL, H.NAME, H.COPY, H.DSKF, H.DSKI, H.DSKO, H.MKI$, H.CVI ...) are
@@ -44,7 +44,7 @@ CALBAS ($0159), and before it leaves it must put page 1 back on BASIC.
 A hook whose handler returns plainly means "not mine": BASIC prints "Illegal function call" for a function hook
 and goes on for the others.
 
-Evidence: [AE_fbhook1.out](../../../scratchpad/AE_fbhook1.out).
+Evidence: [AE_fbhook1.out](../../../evidence/AE_fbhook1.out).
 
 ### The three exits
 
@@ -53,25 +53,25 @@ How it leaves decides what BASIC does next.
 
 | outcome | what the handler does | evidence |
 |---|---|---|
-| statement done | SP := (SAVSTK), HL := the text past the statement, page 1 back on BASIC, jump to NEWSTT $4601 | [AE_fbfin_all.out](../../../scratchpad/AE_fbfin_all.out) |
-| function done | result in DAC / VALTYP, drop the call frame (3 words, 7 if this ROM's slot is expanded) plus BASIC's 1, page 1 back on BASIC, `ret` | [AE_fbdskf_all.out](../../../scratchpad/AE_fbdskf_all.out) |
-| error | E := the error code, jump to ERROR $406F | [AE_fbkill_err.out](../../../scratchpad/AE_fbkill_err.out) |
+| statement done | SP := (SAVSTK), HL := the text past the statement, page 1 back on BASIC, jump to NEWSTT $4601 | [AE_fbfin_all.out](../../../evidence/AE_fbfin_all.out) |
+| function done | result in DAC / VALTYP, drop the call frame (3 words, 7 if this ROM's slot is expanded) plus BASIC's 1, page 1 back on BASIC, `ret` | [AE_fbdskf_all.out](../../../evidence/AE_fbdskf_all.out) |
+| error | E := the error code, jump to ERROR $406F | [AE_fbkill_err.out](../../../evidence/AE_fbkill_err.out) |
 
 Notes:
 
 - The statement exit counts nothing on the stack: SAVSTK holds the right SP at every hook, in direct mode and
   inside a program, so a statement in a FOR loop goes on to the next iteration. Any other SP leaves BASIC with a
   broken loop stack ("NEXT without FOR";
-  [AE_fbfin_loop.out](../../../scratchpad/AE_fbfin_loop.out)).
+  [AE_fbfin_loop.out](../../../evidence/AE_fbfin_loop.out)).
 - The function exit needs exactly that frame count. For a slot that is not expanded, other counts give "Illegal
   function call", a hang or a wrong answer.
 - Page 1 goes back on BASIC through RDPRIM at $F380 in page 3, entered with A and D holding the primary-slot byte
   that has BASIC in page 1 and the continuation on top of the stack. The same routine serves both exits, so the
   exits do not depend on which BIOS is underneath
-  ([AE_fbfin_all.out](../../../scratchpad/AE_fbfin_all.out), [AE_fbdskf_all.out](../../../scratchpad/AE_fbdskf_all.out)).
+  ([AE_fbfin_all.out](../../../evidence/AE_fbfin_all.out), [AE_fbdskf_all.out](../../../evidence/AE_fbdskf_all.out)).
 - The error exit may be taken from a statement or a function handler. ERROR resets the stack, so no frame drop is
   needed first. Under `ON ERROR GOTO` ERR and ERL are set and RESUME goes on
-  ([AE_fbkill_err.out](../../../scratchpad/AE_fbkill_err.out), [AE_dskf2_both.out](../../../scratchpad/AE_dskf2_both.out)).
+  ([AE_fbkill_err.out](../../../evidence/AE_fbkill_err.out), [AE_dskf2_both.out](../../../evidence/AE_dskf2_both.out)).
 
 ### A string result
 
@@ -89,18 +89,18 @@ A handler builds one through MS-BASIC's own entries, as the NMS 1200's MKI$ / MK
 Do not lower FRETOP by hand. Where FRETOP sits relative to the newest string differs between BASICs: the
 reference's sits one byte below the body, ours at the body. A body placed by one convention under the other
 gets its first byte overwritten by the next string BASIC allocates.
-Evidence: [AE_nmscalbas_ref.out](../../../scratchpad/AE_nmscalbas_ref.out) (the NMS 1200's calls),
-[AE_fbmki_fretop.out](../../../scratchpad/AE_fbmki_fretop.out) (the overwrite, and the fix on three machines).
+Evidence: [AE_nmscalbas_ref.out](../../../evidence/AE_nmscalbas_ref.out) (the NMS 1200's calls),
+[AE_fbmki_fretop.out](../../../evidence/AE_fbmki_fretop.out) (the overwrite, and the fix on three machines).
 
 A string argument is the handler's to free. Call FRESTR ($67D0) through CALBAS: it pops the temporary if it is the
 top of the temporary stack and returns HL at the descriptor. Without it a loop of `CVI(A$+"")` ends in "String
 formula too complex"
-([AE_fbcvi_frestr.out](../../../scratchpad/AE_fbcvi_frestr.out)).
+([AE_fbcvi_frestr.out](../../../evidence/AE_fbcvi_frestr.out)).
 
 ### Errors and H.ERRP
 
 Codes 60 to 71 are the disk ROM's; BASIC has no text for them and prints "Unprintable error" on a plain return
-([AE_errtexts_vg.out](../../../scratchpad/AE_errtexts_vg.out)). BASIC enters H.ERRP with E = the error code. A disk
+([AE_errtexts_vg.out](../../../evidence/AE_errtexts_vg.out)). BASIC enters H.ERRP with E = the error code. A disk
 ROM that owns the code:
 
 1. prints the text itself (through CHPUT),
@@ -108,8 +108,8 @@ ROM that owns the code:
    to print after the text.
 
 Setting E to 0 on return hangs the VG-8020 after the text: no "Ok", no input
-([AE_fberr2_bisect.out](../../../scratchpad/AE_fberr2_bisect.out),
-[AE_fberr2_variants.out](../../../scratchpad/AE_fberr2_variants.out)). For a code that is not the disk ROM's the
+([AE_fberr2_bisect.out](../../../evidence/AE_fberr2_bisect.out),
+[AE_fberr2_variants.out](../../../evidence/AE_fberr2_variants.out)). For a code that is not the disk ROM's the
 handler returns with E and HL untouched and BASIC prints from its own table. The text also appears with the line
 number ("Bad drive name in 10") when the error comes from a program.
 
@@ -134,8 +134,8 @@ of the file being used, or 0 when the screen is current. NULO receives the block
 | +6 | position: counts the bytes written or read, one per FILO / INDS |
 | +7 | $80 after NULO opened a tokenised file (the $FF marker read ahead), 0 otherwise: BASIC's LOAD then calls BINL instead of reading through INDS |
 
-Evidence: [AE_chanall_ref.out](../../../scratchpad/AE_chanall_ref.out),
-[AE_chanload_exits.out](../../../scratchpad/AE_chanload_exits.out).
+Evidence: [AE_chanall_ref.out](../../../evidence/AE_chanall_ref.out),
+[AE_chanload_exits.out](../../../evidence/AE_chanload_exits.out).
 
 ### Sequence per operation
 
@@ -173,8 +173,8 @@ Notes on the table:
   fired. Which statement (FIELD, LSET, PUT, GET) causes which GETP is not separated in the trace.
 - A SAVE ,A listing ends each line with CR LF, byte by byte through FILO.
 
-Evidence for the whole table: [AE_chanall_ref.out](../../../scratchpad/AE_chanall_ref.out) (OPEN output, input,
-random, append; SAVE both ways; tokenised LOAD) and [AE_chanload1.out](../../../scratchpad/AE_chanload1.out) (ASCII
+Evidence for the whole table: [AE_chanall_ref.out](../../../evidence/AE_chanall_ref.out) (OPEN output, input,
+random, append; SAVE both ways; tokenised LOAD) and [AE_chanload1.out](../../../evidence/AE_chanload1.out) (ASCII
 LOAD).
 
 ### Per hook: entry, return
@@ -197,9 +197,9 @@ back, or the trace does not show them to be set.
 | NTFL | A = the block's mode, HL = the block, PTRFIL = the block | PTRFIL = 0, A = 0 |
 | BINS | HL = the text after the name, DE = $0080, PTRFIL = the block | returns after its own GETP and NTFL; PTRFIL = 0 |
 | BINL | PTRFIL = the block; never returns | see below |
-| BAKU | INPUT # or LINE INPUT # read the byte after a CR and it was not an LF: C = that byte, HL = the block | the byte held at +3 for the next INDS; return to $6E41, 8 bytes past the hook's return address, past BASIC's own device code for the byte (none for a disk file: "Internal error" when BAKU is unclaimed). The NMS 1200 goes to $6E41 whatever the caller ([AE_bakuexit_ref.out](../../../scratchpad/AE_bakuexit_ref.out), [AE_nmscalbas_ref.out](../../../scratchpad/AE_nmscalbas_ref.out)) |
+| BAKU | INPUT # or LINE INPUT # read the byte after a CR and it was not an LF: C = that byte, HL = the block | the byte held at +3 for the next INDS; return to $6E41, 8 bytes past the hook's return address, past BASIC's own device code for the byte (none for a disk file: "Internal error" when BAKU is unclaimed). The NMS 1200 goes to $6E41 whatever the caller ([AE_bakuexit_ref.out](../../../evidence/AE_bakuexit_ref.out), [AE_nmscalbas_ref.out](../../../evidence/AE_nmscalbas_ref.out)) |
 
-Evidence for the EOF, LOC, LOF and DGET rows: [AE_chanret_ref.out](../../../scratchpad/AE_chanret_ref.out); DGET's C: [AE_dget_verb.out](../../../scratchpad/AE_dget_verb.out).
+Evidence for the EOF, LOC, LOF and DGET rows: [AE_chanret_ref.out](../../../evidence/AE_chanret_ref.out); DGET's C: [AE_dget_verb.out](../../../evidence/AE_dget_verb.out).
 
 Notes:
 
@@ -208,7 +208,7 @@ Notes:
 - NULO's handler writes the block: +0, +1/+2, +3, +4, +5, +6 as in the file block table. For an input file the read-ahead byte is already in +3 when
   NULO returns; for tokenised files it is $FF, the identifier byte. For append the reference sets +0 to 2 (output), +3 to $1A and +6
   to the file's last position ($28 for a 41-byte file, whose last byte, the Ctrl-Z, is at offset 40): the next byte
-  overwrites the Ctrl-Z ([AE_append_ref.out](../../../scratchpad/AE_append_ref.out)).
+  overwrites the Ctrl-Z ([AE_append_ref.out](../../../evidence/AE_append_ref.out)).
 - INDS and FILO: BASIC calls them once per byte (24 entries for the one LINE INPUT in the trace).
 - A hook that BASIC does not need to answer (SETF here) still fires; a claimed hook that returns plainly leaves
   BASIC to do what it would have done without a disk ROM.
@@ -218,8 +218,8 @@ Notes:
 Most channel handlers do not return to the instruction after BASIC's `call` to the hook: they drop part of BASIC's
 stack and return further out, past BASIC's own code for a device it does not know. Measured as the SP at the hook
 cell's `ret` minus the SP at the hook's entry, the same in every trace
-([AE_chanall_ref.out](../../../scratchpad/AE_chanall_ref.out),
-[AE_chanload_exits.out](../../../scratchpad/AE_chanload_exits.out)):
+([AE_chanall_ref.out](../../../evidence/AE_chanall_ref.out),
+[AE_chanload_exits.out](../../../evidence/AE_chanload_exits.out)):
 
 | hook | bytes dropped |
 |---|---|
@@ -252,24 +252,24 @@ the exit through RDPRIM that a function hook uses does not serve, because RDPRIM
 byte, and GETP and INDS answer in A.
 
 This ROM answers EOF, LOC, LOF and BINS by dropping BASIC's return word only, so the cell's `ret` takes s1
-([AE_bins_ref.out](../../../scratchpad/AE_bins_ref.out) for BINS); a plain return from BINS leaves BASIC to say
+([AE_bins_ref.out](../../../evidence/AE_bins_ref.out) for BINS); a plain return from BINS leaves BASIC to say
 Bad file name. The
 results agree with the reference's in PRINT lists, arithmetic, STR$ and IF
-([AE_outfam_acc.out](../../../scratchpad/AE_outfam_acc.out), row eofloc).
+([AE_outfam_acc.out](../../../evidence/AE_outfam_acc.out), row eofloc).
 
 LOC of an input file is the bytes read into its record so far: 256 after the first line of a 1,293-byte file,
 41 after one LINE INPUT of a 41-byte one. LOC and LOF of a file being written count whole records: 1,280 each
 after 1,293 bytes written, before CLOSE (row eofbig).
 
-Evidence: [AE_chanret_ref.out](../../../scratchpad/AE_chanret_ref.out) (scratchpad/xchanload.py `--slots`: slot
+Evidence: [AE_chanret_ref.out](../../../evidence/AE_chanret_ref.out) (evidence/xchanload.py `--slots`: slot
 indexes only, never the stack values).
 The FILO byte's slot: `--byteof`, which reports which slot holds a byte the probe's own line wrote
-([AE_filo_ref.out](../../../scratchpad/AE_filo_ref.out)).
+([AE_filo_ref.out](../../../evidence/AE_filo_ref.out)).
 
 ### Hooks that never return
 
 BINL loads a tokenised program, and how it leaves depends on `,R`
-([AE_binl_ref.out](../../../scratchpad/AE_binl_ref.out)):
+([AE_binl_ref.out](../../../evidence/AE_binl_ref.out)):
 
 - The name: at NULO, FILNAM ($F866, 11 bytes) holds the 8.3 name BASIC parsed (`T       BAS`). By BINL, BASIC has
   reused FILNAM+0 as the run flag: $00 for `LOAD`, $FF for `LOAD ,R`.
@@ -284,9 +284,9 @@ BINL loads a tokenised program, and how it leaves depends on `,R`
 - Files and variables: a plain `LOAD` closes every open file and clears the variables, as CLEAR does. `LOAD ,R`
   clears the variables and runs the program but keeps other open files open, where RUN closes them. After BINL
   returns for `,R`, BASIC closes file 0 (GETP, NTFL), then fires H.RUNC, then runs; RUN itself fires H.RUNC
-  before it closes the files ([AE_loadr_files_ref.out](../../../scratchpad/AE_loadr_files_ref.out),
-  [AE_loadplain_files_ref.out](../../../scratchpad/AE_loadplain_files_ref.out),
-  [AE_runc_order_ref.out](../../../scratchpad/AE_runc_order_ref.out)).
+  before it closes the files ([AE_loadr_files_ref.out](../../../evidence/AE_loadr_files_ref.out),
+  [AE_loadplain_files_ref.out](../../../evidence/AE_loadplain_files_ref.out),
+  [AE_runc_order_ref.out](../../../evidence/AE_runc_order_ref.out)).
 
 This ROM leaves BINL the same way for both forms: it closes the file and has BASIC run a tokenised direct-mode line,
 `:CLEAR` for `LOAD` and `:RUN` for `LOAD ,R`. The word the reference returns through for `,R` is not one BASIC
@@ -302,8 +302,8 @@ BINS is the opposite: it returns, after calling GETP and NTFL itself, so BASIC d
 With the disk ROM's INIT done, MS-BASIC finishes its cold start and then hands the screen to the disk ROM through
 H.RUNC ($FECB), called once in the cold start, after the cartridge scan. The disk ROM's handler prints its own
 banner and then gives control back to BASIC in a fixed state. Measured on the VG-8020, the CF-2000 and the NMS
-8250 ([AE_banner_target2_ref.out](../../../scratchpad/AE_banner_target2_ref.out),
-[AE_banner_handback_ref.out](../../../scratchpad/AE_banner_handback_ref.out)):
+8250 ([AE_banner_target2_ref.out](../../../evidence/AE_banner_target2_ref.out),
+[AE_banner_handback_ref.out](../../../evidence/AE_banner_handback_ref.out)):
 
 1. Write `RUN"AUTOEXEC.BAS` at BUF+10, so BASIC will run the file on its first line. If the file is missing the
    text is cut to `RUN`.
@@ -315,7 +315,7 @@ banner and then gives control back to BASIC in a fixed state. Measured on the VG
 
 The AUTOEXEC.BAS run itself needs the LOAD chain above: PARD, NODE, MERG, NULO, then BINL for a tokenised file
 or GETP, SETF and INDS for an ASCII one. A disk ROM that answers NULO but not the rest stops at "Internal error"
-([AE_chanload_zbf.out](../../../scratchpad/AE_chanload_zbf.out)).
+([AE_chanload_zbf.out](../../../evidence/AE_chanload_zbf.out)).
 
 ## Addresses BASIC publishes
 
@@ -341,10 +341,10 @@ the reference and on zerobas BASIC; the rest are the standard MSX system address
 | SAVSTK | $F6B1 | the stack pointer a statement leaves with |
 | PTRFIL | $F864 | the current file block, 0 for the screen |
 
-Evidence: [AE_newstt_both.out](../../../scratchpad/AE_newstt_both.out),
-[AE_frmevl_both.out](../../../scratchpad/AE_frmevl_both.out),
-[AE_frestr_both.out](../../../scratchpad/AE_frestr_both.out),
-[AE_chrgtr_both.out](../../../scratchpad/AE_chrgtr_both.out). The other hook cells' addresses are not stated here.
+Evidence: [AE_newstt_both.out](../../../evidence/AE_newstt_both.out),
+[AE_frmevl_both.out](../../../evidence/AE_frmevl_both.out),
+[AE_frestr_both.out](../../../evidence/AE_frestr_both.out),
+[AE_chrgtr_both.out](../../../evidence/AE_chrgtr_both.out). The other hook cells' addresses are not stated here.
 
 ## DSKI$, DSKO$ and FORMAT
 
@@ -356,14 +356,14 @@ Evidence: [AE_newstt_both.out](../../../scratchpad/AE_newstt_both.out),
 - FORMAT is a statement hook; the menu it prints belongs to the disk interface, not to BASIC: two choices on the
   NMS 1200, four on the CF-3300.
 
-Evidence: [AE_step2_basic.out](../../../scratchpad/AE_step2_basic.out),
-[AE_step2_format.out](../../../scratchpad/AE_step2_format.out).
+Evidence: [AE_step2_basic.out](../../../evidence/AE_step2_basic.out),
+[AE_step2_format.out](../../../evidence/AE_step2_format.out).
 
 ## BSAVE and BLOAD
 
 BASIC has no hook for the transfer; its own BSAVE / BLOAD code knows only the cassette. On the reference H.PARD
 changes BASIC's stack slot 3 (the word the name's parse returns through) for BSAVE and BLOAD only, and only for a
-disk name; OPEN, LOAD, SAVE, FILES and KILL leave it ([AE_pardslot_ref.out](../../../scratchpad/AE_pardslot_ref.out)).
+disk name; OPEN, LOAD, SAVE, FILES and KILL leave it ([AE_pardslot_ref.out](../../../evidence/AE_pardslot_ref.out)).
 The parse then returns into the disk ROM with HL on the text past the name, and the disk ROM reads the arguments
 itself (FRMQNT), opens file 0 and moves the bytes. Any single character before `:` other than A or B is Bad
 drive name, for every file statement. Under the inter-slot call the slot is 3 words above the
@@ -372,11 +372,11 @@ handler's entry SP plus the CALLF frame (6 B, or 14 B from an expanded slot).
 - BSAVE name, start, end [, exec] [, S]: the file is $FE, start, end, exec (low byte first), then the bytes
   start..end, from VRAM with `,S`. Fewer than two addresses: Syntax error. An end below the start, or a RAM
   save starting below $8000, is Illegal function call before the file is made; a `,S` save may start anywhere
-  ([AE_namescout.out](../../../scratchpad/AE_namescout.out)).
+  ([AE_namescout.out](../../../evidence/AE_namescout.out)).
 - BLOAD name [, R] [, S] [, offset]: the header's addresses plus the offset; SAVEND ($F87D) := the end, SAVENT
   ($FCBF) := the execution address. A file without the $FE marker: Bad file mode. `,R` runs it with BASIC in
   page 1, then the statement ends.
-- Evidence: [AE_binio_ref.out](../../../scratchpad/AE_binio_ref.out).
+- Evidence: [AE_binio_ref.out](../../../evidence/AE_binio_ref.out).
 
 ## What is not yet measured
 

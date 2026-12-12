@@ -25,7 +25,7 @@ References: the Philips VG-8020's main BIOS, alone (row `N`) and with an NMS 120
 (row `D`). Ours: the C-BIOS repack, diskless on row `N`, the disk build on `D`.
 
 **Evidence.** **[XM rNN]**: case `NN` of the XVRAM probe, run 4, on row `r`, both rows in
-[`scratchpad/XVRAM_run4.out`](../../scratchpad/XVRAM_run4.out) (the two rows recorded the same bytes).
+[`evidence/XVRAM_run4.out`](../../evidence/XVRAM_run4.out) (the two rows recorded the same bytes).
 `probes/bios/spec/xvram.asm` documents the case table and the 48-byte record:
 - Before each case the probe writes, by hand and slowly (a VRAM access at least 38 T-states from the
   next), 8 VRAM bytes at each VRAM window and at the call's own VRAM address (HL AND $3FFF; DE AND
@@ -71,13 +71,13 @@ None measured: every rule holds on zerobas.
 
 ## On later generations (MSX2, MSX2+)
 
-Measured 2026-11-23 on the HB-F900 and NMS 8250 (MSX2) and the FS-A1WSX (MSX2+): this page's probes through `probes/bios/biosl_run.py --row msx2all` -- [scratchpad/AE_m1on2/xvram.out](../../scratchpad/AE_m1on2/xvram.out), [scratchpad/AE_m1on2/xsetw.out](../../scratchpad/AE_m1on2/xsetw.out); triage: [scratchpad/m1on2-triage-vdp.md](../../scratchpad/m1on2-triage-vdp.md).
+Measured 2026-11-23 on the HB-F900 and NMS 8250 (MSX2) and the FS-A1WSX (MSX2+): this page's probes through `probes/bios/biosl_run.py --row msx2all` -- [evidence/AE_m1on2/xvram.out](../../evidence/AE_m1on2/xvram.out), [evidence/AE_m1on2/xsetw.out](../../evidence/AE_m1on2/xsetw.out); triage: [evidence/m1on2-triage-vdp.md](../../evidence/m1on2-triage-vdp.md).
 
 | rule | MSX2 (HB-F900, NMS 8250) | MSX2+ (FS-A1WSX) |
 |---|---|---|
 | every rule | holds [M] | holds [M] |
 
-**On the turbo R** (FS-A1GT / FS-A1ST, measured 2026-11-23, D-TRSPEC): every case gives the same bytes as on the FS-A1WSX, on both models: the FS-A1WSX column above holds; xsetw's one other byte (+00) is a cell the probe never writes (power-on RAM: $00 on the turbo R, $FF on the A1WSX) [M] ([AE_trall/xvram.out](../../scratchpad/AE_trall/xvram.out), [AE_trall/xsetw.out](../../scratchpad/AE_trall/xsetw.out); overview: [turbor/remeasured.md](../turbor/remeasured.md)).
+**On the turbo R** (FS-A1GT / FS-A1ST, measured 2026-11-23, D-TRSPEC): every case gives the same bytes as on the FS-A1WSX, on both models: the FS-A1WSX column above holds; xsetw's one other byte (+00) is a cell the probe never writes (power-on RAM: $00 on the turbo R, $FF on the A1WSX) [M] ([AE_trall/xvram.out](../../evidence/AE_trall/xvram.out), [AE_trall/xsetw.out](../../evidence/AE_trall/xsetw.out); overview: [turbor/remeasured.md](../turbor/remeasured.md)).
 
 ## Open (not measured)
 

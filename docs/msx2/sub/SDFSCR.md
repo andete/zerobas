@@ -5,8 +5,8 @@ SPDX-License-Identifier: BSD-2-Clause
 
 # `SDFSCR` (sub-ROM $0185) — restore the screen settings from the clock chip (interface unpublished)
 
-> **Spec:** DRAFT 1 (2026-11-23): MEASURED on the HB-F900, NMS 8250 and FS-A1WSX ([xsubscr.asm](../../../probes/bios/spec/xsubscr.asm), [scratchpad/AE_xsubscr_msx2.out](../../../scratchpad/AE_xsubscr_msx2.out), decoded by `scratchpad/xsubscr_decode.py`; run with `tools/agent_wt.py --fresh`). Goldfish pass 1 adds [xsubsc2.asm](../../../probes/bios/spec/xsubsc2.asm),
-> [scratchpad/AE_xsubsc2_msx2.out](../../../scratchpad/AE_xsubsc2_msx2.out) (`scratchpad/xsubscr_decode.py --cases
+> **Spec:** DRAFT 1 (2026-11-23): MEASURED on the HB-F900, NMS 8250 and FS-A1WSX ([xsubscr.asm](../../../probes/bios/spec/xsubscr.asm), [evidence/AE_xsubscr_msx2.out](../../../evidence/AE_xsubscr_msx2.out), decoded by `evidence/xsubscr_decode.py`; run with `tools/agent_wt.py --fresh`). Goldfish pass 1 adds [xsubsc2.asm](../../../probes/bios/spec/xsubsc2.asm),
+> [evidence/AE_xsubsc2_msx2.out](../../../evidence/AE_xsubsc2_msx2.out) (`evidence/xsubscr_decode.py --cases
 > xsubsc2`), cited `[M xsubsc2 n]`.
 >
 > Goldfish pass 1 (test writer) 2026-11-23: 8 findings, 7 measured (xsubsc2 cases 0-8), 1 corrected, 1 moved to open
@@ -108,11 +108,11 @@ which suggests the references' own start-up writes these values; that is [A].
 C-BIOS's MSX2 / MSX2+ builds (the subject): **SDFSCR is a no-op** — nothing applied (mode, width, colours, CLIKSW,
 CNSDFG, cursor, the printer and cassette cells all left as the probe set them), registers returned as entered,
 interrupts on in every case. Their start-up also leaves clock-chip block 2 unwritten ($F in every register, no ID)
-([scratchpad/AE_xsubscr_msx2.out](../../../scratchpad/AE_xsubscr_msx2.out)).
+([evidence/AE_xsubscr_msx2.out](../../../evidence/AE_xsubscr_msx2.out)).
 
 ## On the turbo R
 
-Measured 2026-11-23 (D-TRSPEC) on the FS-A1GT / FS-A1ST: every case gives the same bytes as on the FS-A1WSX, on both models except VDP S#2 (read at a random moment), R#36 = $80 before case 0 (the boot's last VDP command) and JIFFY / INTCNT one count apart in xsubsc2 case 1 (timing) [M] ([AE_trall/xsubscr.out](../../../scratchpad/AE_trall/xsubscr.out), [AE_trall/xsubsc2.out](../../../scratchpad/AE_trall/xsubsc2.out); overview: [turbor/remeasured.md](../../turbor/remeasured.md)).
+Measured 2026-11-23 (D-TRSPEC) on the FS-A1GT / FS-A1ST: every case gives the same bytes as on the FS-A1WSX, on both models except VDP S#2 (read at a random moment), R#36 = $80 before case 0 (the boot's last VDP command) and JIFFY / INTCNT one count apart in xsubsc2 case 1 (timing) [M] ([AE_trall/xsubscr.out](../../../evidence/AE_trall/xsubscr.out), [AE_trall/xsubsc2.out](../../../evidence/AE_trall/xsubsc2.out); overview: [turbor/remeasured.md](../../turbor/remeasured.md)).
 
 ## Open (not measured)
 

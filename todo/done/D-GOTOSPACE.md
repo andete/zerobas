@@ -3,7 +3,7 @@
       🎚️ TIER 1 — a valid program that runs on the reference stops on zerobas (programs ported from other BASICs write
       `GO TO`).
       🤖 **AUTONOMOUS** — measured by [`kgosub.py`](../../probes/basic/spec/kgosub.py) ->
-      [`KGS_run1.out`](../../scratchpad/KGS_run1.out): KGS FX 7 `GO TO <line>` and FX 28 `IF 1 THEN GO TO <line>` jump
+      [`KGS_run1.out`](../../evidence/KGS_run1.out): KGS FX 7 `GO TO <line>` and FX 28 `IF 1 THEN GO TO <line>` jump
       on the VG-8020, Syntax error (2) on zerobas. The form is NARROW on the reference: `GO  TO` (two spaces, FX 27),
       `GO SUB` (FX 26) and `GO` alone (FX 29) are Syntax error on both machines. So the reference's tokeniser knows
       the one spelled-out form `GO TO`, not spaces inside keywords in general.

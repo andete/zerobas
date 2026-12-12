@@ -73,13 +73,13 @@ CASES = {
               'F$="T1.TXT"', "GOSUB 800", 'PRINT"R<";N;C;">#"'],
 }
 # S10.B increment 2: APPEND on the same writer. LOF is the FCB's size, LOC its
-# random record -- they differ on APPEND (scratchpad/applof_run.out): after OPEN
+# random record -- they differ on APPEND (evidence/applof_run.out): after OPEN
 # FOR APPEND on a 6 B file LOF 6 / LOC 0; on a 256 B one (its Ctrl-Z the 256th
 # byte) 256 / 0, and the first appended byte overwrites that Ctrl-Z, completing
 # the record: 256 / 256. Then the size reopened and the content's checksum.
 # D-CHDIR (2026-10-06): PRINT# / INPUT# / LINE INPUT# on a channel open the
 # other way is 52, on a RANDOM one 61 -- both TRAPPABLE on the CF-3300
-# (scratchpad/chdir_run.out); ours printed `load error` past the trap.
+# (evidence/chdir_run.out); ours printed `load error` past the trap.
 for _tag, _body in (
         ("dir_print_in", ['OPEN"P1.TXT"FOR OUTPUT AS#1:CLOSE#1', 'OPEN"P1.TXT"FOR INPUT AS#1', 'PRINT#1,"A"']),
         ("dir_print_rnd", ['OPEN"P2.DAT"AS#1', 'PRINT#1,"A"']),

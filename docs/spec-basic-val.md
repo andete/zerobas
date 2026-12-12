@@ -1,6 +1,6 @@
 # D-VAL — VAL is a whole number parser, and it had one row of coverage
 
-*2026-08-29. Probe `scratchpad/val_probe.py`. **Measurement only — no code
+*2026-08-29. Probe `evidence/val_probe.py`. **Measurement only — no code
 change.** 40 rows, **20 DIFF**.*
 
 ## 1. Why look

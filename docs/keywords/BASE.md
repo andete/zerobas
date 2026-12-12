@@ -93,8 +93,8 @@ The program runs in SCREEN 0 and moves a SCREEN 1 table, so the display is not
 disturbed; line 40 puts the old value back.
 
 Run on the VG-8020 and on zerobas on 2026-10-09; both print exactly this
-([`kwdoc_base.out`](../../scratchpad/kwdoc_base.out), from
-[`kwdoc_examples.py`](../../scratchpad/kwdoc_examples.py)).
+([`kwdoc_base.out`](../../evidence/kwdoc_base.out), from
+[`kwdoc_examples.py`](../../evidence/kwdoc_examples.py)).
 
 ## Differences from the reference
 
@@ -113,7 +113,7 @@ cells on each side.
   reference machines: `SPRITE$` overwrote the cell where the assignment had
   noted its own operation. It is the same fault as `POINT` inside
   [`VDP(...)=`](VDP.md), and the same fix
-  ([`g8opclob_probe.out`](../../scratchpad/g8opclob_probe.out)).
+  ([`g8opclob_probe.out`](../../evidence/g8opclob_probe.out)).
 - **`BASE` used to answer 0 for everything** (fixed 2026-07-22, graphics slice
   G8). It was a placeholder from the time zerobas had no per-mode table.
   Measuring the VG-8020 showed its table and zerobas's were already identical
@@ -126,7 +126,7 @@ cells on each side.
   D-VDPDOM). The parser hands over a 16-bit number, which looked like the
   `POKE` fault; the check turned out to sit one layer down, and every
   out-of-range case tried agreed on all three machines
-  ([`vdpdom_run.out`](../../scratchpad/vdpdom_run.out)).
+  ([`vdpdom_run.out`](../../evidence/vdpdom_run.out)).
 
 ## Where it lives
 

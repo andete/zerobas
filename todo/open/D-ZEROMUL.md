@@ -2,7 +2,7 @@
       (Found 2026-11-24 by D-KWSPEC's goldfish pass 1 over the maths unit.)
       🎚️ TIER 6 — the value is 0 on both machines; only the result's bytes (USR / VARPTR) differ.
       🤖 **AUTONOMOUS** — measured by [`kmath.py`](../../probes/basic/spec/kmath.py) (group FY) ->
-      [`KMA_run1.out`](../../scratchpad/KMA_run1.out). Rules R-FIX-ZEROUSE / R-INT-ZEROUSE on
+      [`KMA_run1.out`](../../evidence/KMA_run1.out). Rules R-FIX-ZEROUSE / R-INT-ZEROUSE on
       [FIX.md](../../docs/keywords/FIX.md), [INT.md](../../docs/keywords/INT.md): `R=FIX(.5!)*3` and `R=INT(.5!)*3`
       (the zero 00 50 00 00 times the integer 3) give, through USR, the double 00 30 00 00 00 00 00 00 on the
       reference -- exponent 0, the digit bytes those of 3, the other operand -- and 00 00 00 00 00 00 00 00 here

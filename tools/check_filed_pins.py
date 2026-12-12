@@ -16,7 +16,7 @@ This gate is that caller. It imports the sweep and calls
 `filed_row_sweep.check_orphans()` rather than reimplementing it: "which probes
 are in the corpus" and "which probes are pinned" are questions the sweep already
 answers, and a second answer would be a second denominator free to drift from
-the first. The import direction (tools/ -> scratchpad/) is deliberate.
+the first. The import direction (tools/ -> evidence/) is deliberate.
 
 Not covered: it never boots a machine, so it cannot tell a pin whose rows
 stopped diverging from one whose rows still diverge (the sweep's own "no longer
@@ -36,7 +36,7 @@ import sys
 import tempfile
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-SWEEP = os.path.join(ROOT, "scratchpad", "filed_row_sweep.py")
+SWEEP = os.path.join(ROOT, "evidence", "filed_row_sweep.py")
 
 # Imported for its side effect: `probe_tmp` sets `tempfile.tempdir` at import, so
 # the selftest's bare `tempfile.TemporaryDirectory()` calls land under the
@@ -77,7 +77,7 @@ def reconcile(sweep, pins) -> int:
 
     The scan that finds orphans and the scan that reads pins must see the same
     set. `basic_probe_nodisk` does not end in `_probe`, so `check_orphans()`
-    cannot name it, and `CITE` only matches `scratchpad/<x>_probe.py`, so it is
+    cannot name it, and `CITE` only matches `evidence/<x>_probe.py`, so it is
     not in the corpus either: a permanent blind spot. It is harmless because its
     rows are also pinned inside `basic_probe_nodisk.PINNED`, so `nodisk-acceptance`
     reddens if either column moves. The exception stays, but must declare itself

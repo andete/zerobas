@@ -4,8 +4,8 @@
 ; XPCMWAVBU -- tr6: PCMREC with a known input, R800 DRAM mode -- 5 ms bursts of a 1 kHz square
 ; (+-16384) every 500 ms in silence: case 0 plain rate 3, 2048 bytes (the raw stream); 1 compression (A $07), 256
 ; bytes; 2 compression + threshold 1 (A $0F); 3 threshold 1 (A $0B).
-; Frame and record: probes/bios/spec/xpcmwav.inc; the WAV: scratchpad/xpcmwav_mk.py's burst.
-; Run: python3 tools/agent_wt.py tr6 -- python3 scratchpad/xpcmwav_mk.py, then
+; Frame and record: probes/bios/spec/xpcmwav.inc; the WAV: evidence/xpcmwav_mk.py's burst.
+; Run: python3 tools/agent_wt.py tr6 -- python3 evidence/xpcmwav_mk.py, then
 ;      python3 -u probes/bios/biosl_run.py probes/bios/spec/xpcmwavbu.asm --row turbor
 ;
 ; @wavin $ZEROBAS_TMP/xpcmwav_burst.wav

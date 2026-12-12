@@ -90,7 +90,7 @@ def main():
     if blind:
         print(f"\nINSTRUMENT FAULT: no reading on {blind}")
         return 2
-    # MEASURED 2026-11-26 (scratchpad/AE_endclose1.out): both references CLOSE, for a disk file and CRT: alike -- no
+    # MEASURED 2026-11-26 (evidence/AE_endclose1.out): both references CLOSE, for a disk file and CRT: alike -- no
     # split, so no ruling is needed. zerobas leaves both open: D-ENDCLOSE, pinned as KNOWN. A reference moving means
     # the instrument did; zerobas closing means the fix landed and the pin must go.
     bad = [f"{side} {dev}" for side in ("VG", "CF") for dev, _ in DEVICES if not got[(side, dev)].startswith("CLOSED")]

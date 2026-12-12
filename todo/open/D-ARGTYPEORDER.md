@@ -1,7 +1,7 @@
 - [ ] **D-ARGTYPEORDER — `ABS("A"` without `)` is Syntax error on the VG-8020, Type mismatch here**
       🎚️ TIER 6 — a malformed call that is also wrongly typed; only the error code differs.
       🤖 **AUTONOMOUS** — measured by [`kmath.py`](../../probes/basic/spec/kmath.py) (group FY) ->
-      [`KMA_run1.out`](../../scratchpad/KMA_run1.out). Rule R-*-ORDER on [ABS.md](../../docs/keywords/ABS.md),
+      [`KMA_run1.out`](../../evidence/KMA_run1.out). Rule R-*-ORDER on [ABS.md](../../docs/keywords/ABS.md),
       [SGN.md](../../docs/keywords/SGN.md), [INT.md](../../docs/keywords/INT.md), [FIX.md](../../docs/keywords/FIX.md),
       [SQR.md](../../docs/keywords/SQR.md): on the reference the argument is evaluated first (`F(1/0` and
       `F(1/0,2)` raise its own error 11, on both machines), then the `)` is required, then the type is checked:

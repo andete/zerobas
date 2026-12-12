@@ -99,8 +99,8 @@ Error 6
 ```
 
 Run on the VG-8020 and on zerobas on 2026-10-09; both print exactly this
-([`kwdoc_left_s.out`](../../scratchpad/kwdoc_left_s.out), from
-[`kwdoc_examples.py`](../../scratchpad/kwdoc_examples.py)).
+([`kwdoc_left_s.out`](../../evidence/kwdoc_left_s.out), from
+[`kwdoc_examples.py`](../../evidence/kwdoc_examples.py)).
 
 ## The specification
 
@@ -118,7 +118,7 @@ Reference: the Philips VG-8020's MSX BASIC. Ours: zerobas on the diskless machin
 The tables are generated from the checks, so a sentence here cannot say more than the data does.
 
 **Evidence.** One probe, [`probes/basic/spec/kslice.py`](../../probes/basic/spec/kslice.py), typed on both
-machines; run file [`scratchpad/KSL_run1.out`](../../scratchpad/KSL_run1.out) (2026-11-23; zerobas's side on that
+machines; run file [`evidence/KSL_run1.out`](../../evidence/KSL_run1.out) (2026-11-23; zerobas's side on that
 day's build). Each case's result is read through `VARPTR` and `PEEK`, never through a string function: its length,
 first and last byte, the sum of its bytes and the sum of (position x byte), plus the source string after the call.
 Before every case the result variable holds `CHR$(250)`, so an error, which assigns nothing, cannot read as a
@@ -167,7 +167,7 @@ None known.
 
 The one rung not yet proven is **RAM usage**: `LEFT$` changes free memory by
 the same amount on both machines, but the set of work-area cells written
-differs ([`kwram_full.out`](../../scratchpad/kwram_full.out)). Nothing a
+differs ([`kwram_full.out`](../../evidence/kwram_full.out)). Nothing a
 program can observe through `FRE` differs. No keyword has this rung yet.
 
 ## On later generations (MSX2, MSX2+)
@@ -184,7 +184,7 @@ program can observe through `FRE` differs. No keyword has this rung yet.
 - [A] Whether the result shares the source's bytes or is a copy (it is not visible to a program except through
   `FRE` and `VARPTR`'s address), and how much string space a slice needs: the details' "room only for the slice"
   sentence rests on an earlier, separate measurement
-  ([`sliceoom_run.out`](../../scratchpad/sliceoom_run.out)), not on a rule here.
+  ([`sliceoom_run.out`](../../evidence/sliceoom_run.out)), not on a rule here.
 - [A] A source string that points into the program text: one literal was measured (`LEFT$("ABC",9)`, KS FY 24);
   a `READ` string, and a literal with an error, were not.
 - [A] Errors 14 (Out of string space) and 15 (String too long) from the string argument or the result: not
@@ -192,7 +192,7 @@ program can observe through `FRE` differs. No keyword has this rung yet.
 - [A] The source check (R-LEFT-SRC) reads the source's length and byte sum; the LR and FX groups record no more,
   so a source permuted in place would pass there (a later case's result would usually show it, but not the last
   case of each length). The FY cases also record its position-weighted sum.
-- [A] Which work-area cells the call writes (the RAM-usage rung, [`kwram_full.out`](../../scratchpad/kwram_full.out)).
+- [A] Which work-area cells the call writes (the RAM-usage rung, [`kwram_full.out`](../../evidence/kwram_full.out)).
 
 ## What we found, and how
 
@@ -209,17 +209,17 @@ program can observe through `FRE` differs. No keyword has this rung yet.
 - **A space before the parenthesis or the comma was a syntax error** (fixed
   2026-09-09, D-FNSPACE). Both reference machines accept
   `LEFT$ ("ABCDE",2)` and `LEFT$("ABCDE" ,2)`
-  ([`fnspace_after2.out`](../../scratchpad/fnspace_after2.out)).
+  ([`fnspace_after2.out`](../../evidence/fnspace_after2.out)).
 - **A slice of a big string ran out of string space** where the reference
   had room (fixed 2026-09-26, D-SLICEOOM). zerobas copied the whole source
   before slicing it, needing 53 bytes where the reference needs 3. Now only
   the result is allocated, for a plain variable and for an array element
-  ([`sliceoom_run.out`](../../scratchpad/sliceoom_run.out)).
+  ([`sliceoom_run.out`](../../evidence/sliceoom_run.out)).
 - **A space in front of the string argument was a Type mismatch** (fixed
   2026-10-31, D-ARGSPACE). Both reference machines accept `LEFT$( "ABCDE",2)`; zerobas
   stepped past the delimiter without skipping the spaces after it
-  ([`argspace_run.out`](../../scratchpad/argspace_run.out),
-  [`argspace_after.out`](../../scratchpad/argspace_after.out)).
+  ([`argspace_run.out`](../../evidence/argspace_run.out),
+  [`argspace_after.out`](../../evidence/argspace_after.out)).
 
 ## Where it lives
 

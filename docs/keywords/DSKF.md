@@ -80,8 +80,8 @@ Error 5
 ```
 
 Run on the CF-3300 and on zerobas on 2026-10-09; both print exactly this
-([`kwdoc_dskf.out`](../../scratchpad/kwdoc_dskf.out), from
-[`kwdoc_examples.py`](../../scratchpad/kwdoc_examples.py)).
+([`kwdoc_dskf.out`](../../evidence/kwdoc_dskf.out), from
+[`kwdoc_examples.py`](../../evidence/kwdoc_examples.py)).
 
 ## Differences from the reference
 
@@ -100,18 +100,18 @@ The one rung not yet proven is **RAM usage**.
   line, `Insert diskette for drive B:` / `and strike a key when ready`, waits
   for one key and carries on with the same disk; naming the same drive again
   is silent, and no drive (or drive 0 or 1) means `A:`
-  ([`dskib_run.out`](../../scratchpad/dskib_run.out),
-  [`dskib_run2.out`](../../scratchpad/dskib_run2.out),
-  [`dskib_run3.out`](../../scratchpad/dskib_run3.out), from
-  [`dskib_probe.py`](../../scratchpad/dskib_probe.py)). zerobas now does the
+  ([`dskib_run.out`](../../evidence/dskib_run.out),
+  [`dskib_run2.out`](../../evidence/dskib_run2.out),
+  [`dskib_run3.out`](../../evidence/dskib_run3.out), from
+  [`dskib_probe.py`](../../evidence/dskib_probe.py)). zerobas now does the
   same for `DSKF`, `DSKI$`, `DSKO$`, `FILES` and every `"B:"` file name.
 - **The clock stopped while the disk worked** (fixed 2026-10-10, D-HOOKDI):
   `DSKF(0)` kept `TIME` running for 2 % of its count here, against 76 % on
   the CF-3300; now 25 %. The disk ROM's code ran with interrupts off, so keys typed meanwhile
   were lost too. The CF-3300 switches them off only while it moves each
   sector, and since 2026-10-11 so does zerobas (D-FDCDI)
-  ([before](../../scratchpad/verbclock_run.out),
-  [after](../../scratchpad/verbclock_after.out)).
+  ([before](../../evidence/verbclock_run.out),
+  [after](../../evidence/verbclock_after.out)).
   `make loaddi-acceptance` has a `dskf` row.
 
 - **An early test said `DSKF` was a stub, and it was the test** (2026-09-12,

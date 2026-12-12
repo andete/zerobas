@@ -2,7 +2,7 @@
 
 Status: **SCOUT ONLY — nothing implemented.** Baseline `98c0d14`, clean build,
 low **46 B** / main page 1 **8 B** / sub page 0 **3299 B** / sub page 1 **1624 B**.
-Instrument: `scratchpad/s3_scout_probe.py`, boot-per-case on **both** references.
+Instrument: `evidence/s3_scout_probe.py`, boot-per-case on **both** references.
 
 `TODO.md` has carried SCREEN 3 as *"unpriced and never scouted — the largest
 unknown on the list"* since the 2026-08-21 gap sweep. This prices it, and three of
@@ -115,7 +115,7 @@ path, but the *stop-the-bleeding* option is the gate).
 
 ## 6. ✅ The MC VRAM layout — DERIVED 2026-08-22, both references
 
-`scratchpad/mc_layout_probe.py`. Black-box throughout: the machine is asked with
+`evidence/mc_layout_probe.py`. Black-box throughout: the machine is asked with
 `BASE()` and `VPEEK`, and no reference ROM is decoded.
 
 ### 6.1 The tables, from `BASE()` — asked, not guessed

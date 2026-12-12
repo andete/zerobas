@@ -3,7 +3,7 @@
 # SPDX-License-Identifier: BSD-2-Clause
 """The shared model and rule builders for STR$ / VAL / HEX$ / OCT$ / BIN$'s EXECUTABLE RULES (docs/spec-method.md
 §3a, docs/keywords/spec-plan.md). The cases come from probes/basic/spec/knum.py's committed run
-(scratchpad/KNM_run1.out); each page's module takes its own keyword's cases from `load(fn)` and its rules from
+(evidence/KNM_run1.out); each page's module takes its own keyword's cases from `load(fn)` and its rules from
 `rules(fn)`.
 
 The models work from what the record holds: a numeric argument's own bytes (ramrec.number), a VAL source's own

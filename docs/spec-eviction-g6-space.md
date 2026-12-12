@@ -23,7 +23,7 @@ it — but `eval` itself calls the float pack at `$34xx`, which *is* page 0 and 
 the sub-ROM while the tenant runs. Judged on direct callees alone, half the
 interpreter looks page-0-carvable; judged transitively, almost none of it is.
 
-`scratchpad/g6_carve_scout.py` applies exactly this rule to every resident
+`evidence/g6_carve_scout.py` applies exactly this rule to every resident
 routine (closure, size, and how many labels outside the carve call into it), so
 the search is a shortlist to read rather than a file to eyeball.
 
@@ -110,5 +110,5 @@ started, which matters because G7 (sprites) is next.
 - Lean cart **byte-identical** to its frozen baseline; `check_reloc.py` clean.
 - Makefile `SUB_PARTS` updated — the stale-tenant trap that has bitten before.
 - The carve's own behaviour is covered by the smoke fixture in
-  `scratchpad/g6_smoke.py` (`DEFSTR`/`DEFINT` still take effect) and by every
+  `evidence/g6_smoke.py` (`DEFSTR`/`DEFINT` still take effect) and by every
   existing suite that declares typed variables.

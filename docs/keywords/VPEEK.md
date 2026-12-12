@@ -73,8 +73,8 @@ Address 16383 is the last byte of an MSX1's video memory; one past it is
 error 5, and a number too large for an integer is error 6.
 
 Run on the VG-8020 and on zerobas on 2026-10-09; both print exactly this
-([`kwdoc_vpeek.out`](../../scratchpad/kwdoc_vpeek.out), from
-[`kwdoc_examples.py`](../../scratchpad/kwdoc_examples.py)).
+([`kwdoc_vpeek.out`](../../evidence/kwdoc_vpeek.out), from
+[`kwdoc_examples.py`](../../evidence/kwdoc_examples.py)).
 
 ## Differences from the reference
 

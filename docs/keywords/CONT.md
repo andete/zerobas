@@ -82,8 +82,8 @@ The first `CONT` continues after the `STOP`; the second continues after the
 `END`, on the same line.
 
 Run on the VG-8020 and on zerobas on 2026-10-09; both print exactly this
-([`kwdoc_cont.out`](../../scratchpad/kwdoc_cont.out), from
-[`kwdoc_examples.py`](../../scratchpad/kwdoc_examples.py)).
+([`kwdoc_cont.out`](../../evidence/kwdoc_cont.out), from
+[`kwdoc_examples.py`](../../evidence/kwdoc_examples.py)).
 
 ## The specification
 
@@ -105,7 +105,7 @@ restart the program, so a program cannot record them -- the probe reads the SCRE
 `CLS`, types a short program and the commands it names (RUN, CONT, ...), and keeps the screen NORMALISED: lines
 stripped, the prompt -- "Ok" on the VG-8020, "ZB" on zerobas, a deliberate difference (basic/repl.asm) -- read as one
 token, the function-key line dropped. Two groups, FX (the first run's cases) and FY (goldfish pass 1's separating
-cases); run file [`scratchpad/KSP_run1.out`](../../scratchpad/KSP_run1.out) (JSON, 2026-11-25). The model,
+cases); run file [`evidence/KSP_run1.out`](../../evidence/KSP_run1.out) (JSON, 2026-11-25). The model,
 [`kstop_model.py`](../../probes/basic/spec/kstop_model.py), is an INTERPRETER: it types each case into a small BASIC
 and predicts the WHOLE screen -- every prompt (so a hang cannot pass as "does nothing"), the echo of every typed line
 (wrapped at 37), the output and the messages; it holds no per-case answer.
@@ -182,23 +182,23 @@ The rung not yet proven is **RAM usage**.
   `Can't CONTINUE`. zerobas continued into a program whose `FOR` loop `CLEAR`
   had just wiped, and stopped with `NEXT without FOR in 40`. Found by the typed
   session [`S12_progedit.ses`](../../probes/sessions/S12_progedit.ses)
-  ([`sessions_S12_progedit.out`](../../scratchpad/sessions_S12_progedit.out));
-  the CF-3300 run ([`clearcont_cf.ses`](../../scratchpad/clearcont_cf.ses),
-  [`clearcont_cf.out`](../../scratchpad/clearcont_cf.out)) also shows that an
+  ([`sessions_S12_progedit.out`](../../evidence/sessions_S12_progedit.out));
+  the CF-3300 run ([`clearcont_cf.ses`](../../evidence/clearcont_cf.ses),
+  [`clearcont_cf.out`](../../evidence/clearcont_cf.out)) also shows that an
   ordinary line such as `A=5` between two stops leaves `CONT` working.
 - **`CONT` inside a program said `Can't CONTINUE` and ran on** (fixed
   2026-10-24, D-CONTPROG). On the VG-8020 it is error 17 like any other: an
   `ON ERROR` handler catches it, and without one the program stops with
   `Can't CONTINUE in 20`. zerobas printed the message without a line and went
   on to the next statement, so a handler never saw it
-  ([`contusr_run.out`](../../scratchpad/contusr_run.out), from
-  [`contusr_probe.py`](../../scratchpad/contusr_probe.py); found 2026-09-12 and
+  ([`contusr_run.out`](../../evidence/contusr_run.out), from
+  [`contusr_probe.py`](../../evidence/contusr_probe.py); found 2026-09-12 and
   2026-09-28). The message used to be printed directly on purpose, so that
   `CONT` typed at the prompt cannot jump into a finished program; that path is
   kept for the prompt, and only a running program now raises an ordinary error,
   as Joost ruled on 2026-09-27 (*"add the line"*). After the fix all five
   cases read as on the VG-8020
-  ([`contusr_after.out`](../../scratchpad/contusr_after.out)). The same
+  ([`contusr_after.out`](../../evidence/contusr_after.out)). The same
   measurement showed that a `CONT` in a program is not always an error: after a
   `STOP` that was continued from the prompt, the program's own `CONT` continues
   from that `STOP` again, on both machines.

@@ -109,7 +109,7 @@ The protocol, per gate:
 
 1. run the probe BEFORE the change, save the output;
 2. convert, run again;
-3. **diff the report rows** — they must be identical. `scratchpad/sncap/rowdiff.py`
+3. **diff the report rows** — they must be identical. `evidence/sncap/rowdiff.py`
    does it through `probe_report.parse`, so a layout change cannot silently turn
    it into a line differ, and it is itself teeth-checked against a mutated log;
 4. confirm the tally shows the expected number on signal;

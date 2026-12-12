@@ -393,7 +393,7 @@ free again.
 
 ⚠️ **Folding two domains onto one comparison means one cut can break two
 features**, so the knives are about separability, not just liveness
-(`scratchpad/scrbaud_knives.py`, four arms, ROM-hashed, all restoring
+(`evidence/scrbaud_knives.py`, four arms, ROM-hashed, all restoring
 byte-identically):
 
 | knife | cut | `t.b0` | `t.b1` | `t.b2` | `t.b3` | `a.spr` | `a.sprslot1` |

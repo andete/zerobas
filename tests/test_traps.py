@@ -73,7 +73,7 @@ def set_entry(m, idx, state, handler=0, pending=False):
 # ---------------------------------------------------------------------------
 
 def t_set_state(fails):
-    """The statements' states in the reference's bits (scratchpad/AE_trapref2.out):
+    """The statements' states in the reference's bits (evidence/AE_trapref2.out):
     OFF -> 00 (the event forgotten); ON -> 01 with the event kept; STOP adds bit 1 and
     keeps bit 0 and the event, so STOP after ON is 03."""
     m = Machine(RES_ROM, RES_SYM, rom_base=RELOC_BASE)

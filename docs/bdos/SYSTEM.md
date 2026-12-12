@@ -8,7 +8,7 @@ SPDX-License-Identifier: BSD-2-Clause
 > **Spec:** FINAL (2026-11-22), the core rules: review pass 2's findings were answered by round 3 with no
 > new behaviour (the weekday, refusals writing no field, the month length, the accepted edges, DSKRST
 > whatever E) and the rest are combinations, now [A] (docs/spec-method.md §7, the small-call stop). Three
-> measured rounds on two references; scratchpad/BSYS_review1.md, BSYS_review2.md.
+> measured rounds on two references; evidence/BSYS_review1.md, BSYS_review2.md.
 > One page for eleven small functions sharing one probe: VERSION ($0C), DSKRST ($0D), SELDSK ($0E),
 > LOGIN ($18), CURDRV ($19), SETDTA ($1A), ALLOC ($1B), GDATE / SDATE ($2A / $2B), GTIME / STIME
 > ($2C / $2D).
@@ -45,14 +45,14 @@ References: the Philips VG-8020 with an NMS 1200 disk interface (row `D`) AND th
 (row `C`); every rule holds on both. Ours: zerobas's disk build.
 
 **Evidence.** **[XS rNN]**: case `NN` on row `r` of the XBSYS1 probe -- run 1 for row D
-([`scratchpad/XBSYS1_run1.out`](../../scratchpad/XBSYS1_run1.out), `--row disk`), run 2 for row C
-([`scratchpad/XBSYS1_run2.out`](../../scratchpad/XBSYS1_run2.out), `--row cf3300`).
+([`evidence/XBSYS1_run1.out`](../../evidence/XBSYS1_run1.out), `--row disk`), run 2 for row C
+([`evidence/XBSYS1_run2.out`](../../evidence/XBSYS1_run2.out), `--row cf3300`).
 **[XS2 rNN]**: XBSYS2 the same way, runs 1 (row D) and 2 (row C)
-([`XBSYS2_run1.out`](../../scratchpad/XBSYS2_run1.out), [`XBSYS2_run2.out`](../../scratchpad/XBSYS2_run2.out)):
+([`XBSYS2_run1.out`](../../evidence/XBSYS2_run1.out), [`XBSYS2_run2.out`](../../evidence/XBSYS2_run2.out)):
 SDATE / GDATE of a Monday, a refused SDATE then GDATE, the SDATE / STIME edges, ALLOC with E 0 and 1 (the
 record adds the 4 bytes at IX and at IY after ALLOC), SELDSK 1, CURDRV, DSKRST, CURDRV, LOGIN
 (`probes/bios/spec/xbsys2.asm`). **[XS3 rNN]**: XBSYS3, runs 1 (row D) and 2 (row C)
-([`XBSYS3_run1.out`](../../scratchpad/XBSYS3_run1.out), [`XBSYS3_run2.out`](../../scratchpad/XBSYS3_run2.out)):
+([`XBSYS3_run1.out`](../../evidence/XBSYS3_run1.out), [`XBSYS3_run2.out`](../../evidence/XBSYS3_run2.out)):
 a Tuesday, refused SDATEs each followed by GDATE (month 13 of 1999, January 32, November 31), the
 accepted edges, 23:59:59, and DSKRST with E 1 (`probes/bios/spec/xbsys3.asm`).
 `probes/bios/spec/xbsys1.asm` documents the frame (XDENT1's H.STKE cartridge, so the disk ROM is up but
@@ -98,7 +98,7 @@ state, IX, IY, the DTA cell. Every case enters with IX $1111, IY $2222, interrup
 
 ## On later generations (MSX2, MSX2+)
 
-Measured 2026-11-23 on the HB-F900 and NMS 8250 (MSX2) and the FS-A1WSX (MSX2+), each with its own built-in drive and disk ROM: the page's probes through `probes/bios/biosl_run.py --row msx2all` ([scratchpad/AE_m1on2/xbsys1.out](../../scratchpad/AE_m1on2/xbsys1.out), [scratchpad/AE_m1on2/xbsys2.out](../../scratchpad/AE_m1on2/xbsys2.out), [scratchpad/AE_m1on2/xbsys3.out](../../scratchpad/AE_m1on2/xbsys3.out)); triage [scratchpad/m1on2-triage-disk.md](../../scratchpad/m1on2-triage-disk.md). Each rule's check was run on each machine's capture in the reference's place.
+Measured 2026-11-23 on the HB-F900 and NMS 8250 (MSX2) and the FS-A1WSX (MSX2+), each with its own built-in drive and disk ROM: the page's probes through `probes/bios/biosl_run.py --row msx2all` ([evidence/AE_m1on2/xbsys1.out](../../evidence/AE_m1on2/xbsys1.out), [evidence/AE_m1on2/xbsys2.out](../../evidence/AE_m1on2/xbsys2.out), [evidence/AE_m1on2/xbsys3.out](../../evidence/AE_m1on2/xbsys3.out)); triage [evidence/m1on2-triage-disk.md](../../evidence/m1on2-triage-disk.md). Each rule's check was run on each machine's capture in the reference's place.
 
 | rule | HB-F900 | NMS 8250 | FS-A1WSX |
 |---|---|---|---|
@@ -106,17 +106,17 @@ Measured 2026-11-23 on the HB-F900 and NMS 8250 (MSX2) and the FS-A1WSX (MSX2+),
 | R-BS-SLOT | IY $0314 after every call [M] | IY $0314 [M] | IY $0314 [M] |
 | every other rule | holds [M] | holds [M] | holds [M] |
 
-R-BS-DATE4's months on the three MSX2s ([xbsys4.asm](../../probes/bios/spec/xbsys4.asm) `--row msx2all`, 2026-12-02: months 1..11 in [AE_xbsys4_run1.out](../../scratchpad/AE_xbsys4_run1.out), 2..12 in [AE_xbsys4_run2.out](../../scratchpad/AE_xbsys4_run2.out)): GDATE returns every month as SDATE set it, the weekday right, on all three [M] -- so the file stamp's June-as-April on those machines (scratchpad/m1on2-triage-disk.md, xbfile2) is not SDATE's.
+R-BS-DATE4's months on the three MSX2s ([xbsys4.asm](../../probes/bios/spec/xbsys4.asm) `--row msx2all`, 2026-12-02: months 1..11 in [AE_xbsys4_run1.out](../../evidence/AE_xbsys4_run1.out), 2..12 in [AE_xbsys4_run2.out](../../evidence/AE_xbsys4_run2.out)): GDATE returns every month as SDATE set it, the weekday right, on all three [M] -- so the file stamp's June-as-April on those machines (evidence/m1on2-triage-disk.md, xbfile2) is not SDATE's.
 
 With a clock chip: GDATE after start-up answers the clock's date and A its weekday (not 1984-01-01, A 0); GTIME answers the time of day, and after STIME 12:34:56 reads 12:34:56 back; GDATE leaves F $44 and BC the clock's hour and minute, STIME E 6 -- on all three [M]. The rules this breaks: R-BS-DATE, R-BS-TIME, R-BS-WORK (its GDATE / GTIME / STIME cases only).
 
 **[A]** R-BS-SLOT hard-codes IY per interface; it needs writing against DRVSLT: on all three IY's high byte $03 is DRVSLT's primary slot ($8B on the HB-F900 and FS-A1WSX, $8F on the NMS 8250); DE = IX after DSKRST holds.
 
 
-**On the turbo R** (FS-A1GT and FS-A1ST, which agree; measured 2026-11-23, D-TRSPEC: [AE_trall/xbsys1.out](../../scratchpad/AE_trall/xbsys1.out), [AE_trall/xbsys2.out](../../scratchpad/AE_trall/xbsys2.out), [AE_trall/xbsys3.out](../../scratchpad/AE_trall/xbsys3.out); this page's rules run on that capture by [trnew_recheck.py](../../scratchpad/trnew_recheck.py): [AE_trnew_recheck.out](../../scratchpad/AE_trnew_recheck.out); overview: [turbor/remeasured.md](../turbor/remeasured.md)):
+**On the turbo R** (FS-A1GT and FS-A1ST, which agree; measured 2026-11-23, D-TRSPEC: [AE_trall/xbsys1.out](../../evidence/AE_trall/xbsys1.out), [AE_trall/xbsys2.out](../../evidence/AE_trall/xbsys2.out), [AE_trall/xbsys3.out](../../evidence/AE_trall/xbsys3.out); this page's rules run on that capture by [trnew_recheck.py](../../evidence/trnew_recheck.py): [AE_trnew_recheck.out](../../evidence/AE_trnew_recheck.out); overview: [turbor/remeasured.md](../turbor/remeasured.md)):
 
-- Every rule as in the FS-A1WSX's column above, on both models (interrupts on after every call, IY $0314, GDATE / GTIME / STIME from the clock chip) [M], except one case: **DSKRST after SELDSK 1 (XS2 14) returns with interrupts OFF on the FS-A1GT**, ON on the FS-A1ST and the A1WSX; with drive A current (XS 12) all return with them on [M]. Reproduced in three runs ([AE_trall/xbsys2.out](../../scratchpad/AE_trall/xbsys2.out), [rerun/xbsys2.out](../../scratchpad/AE_trall/rerun/xbsys2.out), [rerun/xbsys2_tr4.out](../../scratchpad/AE_trall/rerun/xbsys2_tr4.out)); openMSX from an empty persistent state is deterministic, so the repeats confirm the reading, not a cause. **Narrowed down 2026-11-23 (tr6) to a timing coincidence of that one run, not a rule** (all decoded in [AE_xtrdsk_decoded.out](../../scratchpad/AE_xtrdsk_decoded.out) by [xtrdsk_decode.py](../../scratchpad/xtrdsk_decode.py)):
-  - The DI is real at the return [M]: [xtrdsk2e](../../probes/bios/spec/xtrdsk2e.asm) is xbsys2 byte for byte (same ROM) with the debugger reading the CPU's interrupt flip-flops at the instruction after CALL BDOS (biosl_run's `@iffsnap`; a breakpoint takes no emulated time, no LD A,I): case 14 IFF = 0 on the A1GT, $07 on the A1ST (`reg IFF`: interrupts on); every other case $07 on both ([AE_xtrdsk2e_tr.out](../../scratchpad/AE_xtrdsk2e_tr.out)).
+- Every rule as in the FS-A1WSX's column above, on both models (interrupts on after every call, IY $0314, GDATE / GTIME / STIME from the clock chip) [M], except one case: **DSKRST after SELDSK 1 (XS2 14) returns with interrupts OFF on the FS-A1GT**, ON on the FS-A1ST and the A1WSX; with drive A current (XS 12) all return with them on [M]. Reproduced in three runs ([AE_trall/xbsys2.out](../../evidence/AE_trall/xbsys2.out), [rerun/xbsys2.out](../../evidence/AE_trall/rerun/xbsys2.out), [rerun/xbsys2_tr4.out](../../evidence/AE_trall/rerun/xbsys2_tr4.out)); openMSX from an empty persistent state is deterministic, so the repeats confirm the reading, not a cause. **Narrowed down 2026-11-23 (tr6) to a timing coincidence of that one run, not a rule** (all decoded in [AE_xtrdsk_decoded.out](../../evidence/AE_xtrdsk_decoded.out) by [xtrdsk_decode.py](../../evidence/xtrdsk_decode.py)):
+  - The DI is real at the return [M]: [xtrdsk2e](../../probes/bios/spec/xtrdsk2e.asm) is xbsys2 byte for byte (same ROM) with the debugger reading the CPU's interrupt flip-flops at the instruction after CALL BDOS (biosl_run's `@iffsnap`; a breakpoint takes no emulated time, no LD A,I): case 14 IFF = 0 on the A1GT, $07 on the A1ST (`reg IFF`: interrupts on); every other case $07 on both ([AE_xtrdsk2e_tr.out](../../evidence/AE_xtrdsk2e_tr.out)).
   - Nothing that moves the code reproduces it [M]: the same 17 calls in another frame ([xtrdsk2a](../../probes/bios/spec/xtrdsk2a.asm), IX / IY as xbsys2; [xtrdsk2c](../../probes/bios/spec/xtrdsk2c.asm), IX = IY = 0; [xtrdsk2b](../../probes/bios/spec/xtrdsk2b.asm), without the SDATE / GDATE / STIME cases) and xbsys2 with one LD A,I added right after the call ([xtrdsk2d](../../probes/bios/spec/xtrdsk2d.asm)) all return EI on both models. [xtrdskrst](../../probes/bios/spec/xtrdskrst.asm)'s 16 groups -- DSKRST as the first call; after SELDSK 1, SELDSK 0, SELDSK 2 (no drive C), SELDSK 1 + 0; repeated; entered EI; 120 frames after SELDSK; CURDRV between; right after ALLOC E 0 / E 1; on the R800 in ROM and in DRAM mode -- all return EI on both, A $00, F $42 ($62 on the R800), BC $9F0D, HL $9F00, DE = IX = $F195 / $F19A (the work-area offset below), drive A current afterwards. A frame-phase sweep -- each trial EI / HALT / DI, then k x 26 T-states, SELDSK 1, DSKRST, k = 0..2399, a little over one frame -- never returns DI on either model, with or without an ALLOC E 1 just before each trial ([xtrdsk4a](../../probes/bios/spec/xtrdsk4a.asm), [xtrdsk4b](../../probes/bios/spec/xtrdsk4b.asm); 0 of 2400 each).
   - So it is neither drive B, the order of the calls, the entry IX / IY, the CPU mode nor the model as such [M]; [P] some phase in xbsys2's run on the A1GT that the sweeps did not lock -- the disk's rotation (never synchronised by any probe here) is the untested candidate. A program cannot rely on the interrupt state DSKRST leaves on the turbo R: EI after it if interrupts are needed [P].
   - Drive B "present" could not be varied: both openMSX turbo R machine configurations have ONE drive on the built-in FDC, so drive B is always the phantom drive; a second drive needs a modified machine configuration (not done).

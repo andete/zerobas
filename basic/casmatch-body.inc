@@ -174,7 +174,7 @@ csd_tok:
                 ; so the next TAPION must relock past them: its CAS_SKIP is long
                 ; enough that a lock cannot complete inside them. A CLOAD that
                 ; reads a file leaves the same seven.
-                ; Evidence: scratchpad/csavetail_probe.out.
+                ; Evidence: evidence/csavetail_probe.out.
                 call    TAPION              ; data block leader
                 ret     c
                 ld      hl,0                ; first line's address unknown ->
@@ -274,7 +274,7 @@ cm_say:
                 ; LOAD"CAS:", MERGE"CAS:", RUN"CAS:", OPEN"CAS:" FOR INPUT) print
                 ; no search row on the VG-8020 and the CF-3300 alike. CURLIN's
                 ; high byte is $FF only in direct mode.
-                ; Evidence: scratchpad/cassayprog_probe.out.
+                ; Evidence: evidence/cassayprog_probe.out.
                 ld      a,(CURLIN+1)
                 inc     a
                 ret     nz                  ; a program runs: no row

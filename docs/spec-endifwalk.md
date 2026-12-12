@@ -13,7 +13,7 @@ ending on `ENDIF` gets asked "is `endif` a terminator?", and `_is_terminator`
 correctly answers no, because it is not an instruction at all. The result is a
 **fallthrough edge that should not exist**.
 
-Measured over both builds ([`scratchpad/endif_walk_sweep.py`](../scratchpad/endif_walk_sweep.py)):
+Measured over both builds ([`evidence/endif_walk_sweep.py`](../evidence/endif_walk_sweep.py)):
 
 | build | span pairs with a last code line | ending on a DIRECTIVE |
 |---|---|---|
@@ -36,7 +36,7 @@ gets reported** — a gate going quiet, not one crying wolf. And `make deadcode`
 sweep also runs as a **hard gate inside `make basic-reloc`**, so anything it
 cannot see is invisible to the build too.
 
-Corrected verdicts ([`scratchpad/endif_walk_verdict.py`](../scratchpad/endif_walk_verdict.py)),
+Corrected verdicts ([`evidence/endif_walk_verdict.py`](../evidence/endif_walk_verdict.py)),
 resolving `include` recursively and requiring **every arm** of an `IF/ELSE/ENDIF`
 to terminate: **30 verdict changes, 18 agree, 20 undecidable**. All 30 are
 phantom edges. The 20 undecidable are conditionals whose opening `IF` lies in a
@@ -157,5 +157,5 @@ this file fixed.
 That half keeps its edges, and that is the safe direction: a guessed "terminates"
 deletes a real edge and invents a dead-code finding, while a guessed "does not"
 only keeps a phantom one and hides. Whatever it is still hiding is bounded by
-those 20 spans, and they are enumerable — `scratchpad/endif_walk_verdict.py`
+those 20 spans, and they are enumerable — `evidence/endif_walk_verdict.py`
 prints them by name.

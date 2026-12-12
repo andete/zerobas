@@ -2,7 +2,7 @@
 # Copyright (c) 2026 Joost Yervante Damad
 # SPDX-License-Identifier: BSD-2-Clause
 """The shared model and rule builders for CINT / CSNG / CDBL's EXECUTABLE RULES (docs/spec-method.md §3a,
-docs/keywords/spec-plan.md). The cases come from probes/basic/spec/kconv.py's committed run (scratchpad/KCV_run1.out);
+docs/keywords/spec-plan.md). The cases come from probes/basic/spec/kconv.py's committed run (evidence/KCV_run1.out);
 each page's module takes its own keyword's cases from `load(fn)` and its rules from `rules(fn)`.
 
 The models work from what the record holds -- the argument's own bytes (2 / 4 / 8) and its type -- and say the

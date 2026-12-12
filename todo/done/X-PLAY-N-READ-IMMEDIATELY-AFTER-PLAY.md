@@ -8,7 +8,7 @@
       🎯 So the reference marks something active during PLAY's own start-up window
       and zerobas settles instantly. **Unmeasured: what exactly, and for how long.**
       Reproducer varies ONLY the delay and prints both columns:
-      [`scratchpad/playfn_fixture_probe.py`](../../scratchpad/playfn_fixture_probe.py).
+      [`evidence/playfn_fixture_probe.py`](../../evidence/playfn_fixture_probe.py).
       ⚠️ Whether it is worth reproducing is a real question — a BASIC program cannot
       easily observe a window a `CLS` closes — but it is a measured difference and
       the gate rows are written AROUND it (`SETTLE`), which is the kind of
@@ -43,7 +43,7 @@
       🟢 `no PLAY at all` reads `0 0 0 0` on both — the resting state is shared,
       so every row above is read against a real zero.
       🔬 **THE RULE, NAMED AT LAST (D-PLAYBACK, 2026-09-24,
-      [`scratchpad/playmusicf_probe.py`](../../scratchpad/playmusicf_probe.py), two
+      [`evidence/playmusicf_probe.py`](../../evidence/playmusicf_probe.py), two
       byte-identical runs, refcache OFF).** Read MUSICF (`PEEK(&HFB3F)`, a
       documented work-area cell) on the statement right after `PLAY`:
       | program | vg8020 `MUSICF PLAY(0)` | zerobas |

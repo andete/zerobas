@@ -3,7 +3,7 @@
 
 The CF-3300's read commands land each full sector at its final address (HL steps $200
 a command); only the first (the $FF marker's) and the last partial sector pass through
-a buffer (scratchpad/fdccmd_cf1107.out). The program is copied, never walked: whatever
+a buffer (evidence/fdccmd_cf1107.out). The program is copied, never walked: whatever
 the bytes after the marker are is what lands at TXTTAB, and VARTAB is the end of them.
 Each row runs the open and ms_binl on the FAT12 model of test_hk_dpbload and checks the
 exit (fb_stmt_end on BUF, or hk_err_exit), the bytes at TXTTAB and VARTAB:

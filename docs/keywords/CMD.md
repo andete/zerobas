@@ -54,8 +54,8 @@ Error 5
 ```
 
 Run on the VG-8020 and on zerobas on 2026-10-09; both print exactly this
-([`kwdoc_cmd.out`](../../scratchpad/kwdoc_cmd.out), from
-[`kwdoc_examples.py`](../../scratchpad/kwdoc_examples.py)).
+([`kwdoc_cmd.out`](../../evidence/kwdoc_cmd.out), from
+[`kwdoc_examples.py`](../../evidence/kwdoc_examples.py)).
 
 ## Differences from the reference
 
@@ -70,7 +70,7 @@ The one rung not yet proven is **RAM usage**.
   The word had been filed as a Disk BASIC keyword; measuring the diskless
   VG-8020 showed it is reserved in plain MSX BASIC, so the diskless build
   answers it too
-  ([`donothing_run.out`](../../scratchpad/donothing_run.out)).
+  ([`donothing_run.out`](../../evidence/donothing_run.out)).
 - **Does a word with no job count?** Joost ruled on 2026-09-17 that a keyword
   *"works correctly in the happy path, unless there is no happy path in which
   case it works correctly in the normal failing path"*. For `CMD` the refusal

@@ -7,7 +7,7 @@ slot) as a Disk BASIC program reads them -- the CF-3300 against zerobas.
 D-DRVINT (2026-11-08) made our disk ROM's INIT copy the drive count / slot there, and was
 measured under MSX-DOS only. Under Disk BASIC main's slot scan then `inc`ed the same cell
 (it doubles as main's DISKSLOT_OK): 3 where the CF-3300 holds 2, and facdemo3.di2's drive
-loop ran on past the CF-3300's end (scratchpad/facusr_run8.out). This row reads both
+loop ran on past the CF-3300's end (evidence/facusr_run8.out). This row reads both
 bytes with PEEK at the prompt after a boot from the repo's blank data disk.
 
 Compared: $FB21 exactly, and $FB22 as "the disk ROM's slot" -- PEEK(&HFB22) must equal

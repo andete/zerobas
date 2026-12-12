@@ -261,7 +261,7 @@ mode branches, all of which cost **sub-ROM** bytes:
   arrangements are indistinguishable row by row and differ only where the cursor
   comes to REST: column 19 after `FILES"PROG.BIN"` and 31 after a bare five-entry
   listing, against 18 and 30 for the separator form and a whole row further for
-  the terminator ([readings](../scratchpad/kwdrain_dfend_after.out)). The printer
+  the terminator ([readings](../evidence/kwdrain_dfend_after.out)). The printer
   still skips the terminator — every entry has already ended its own line.
 
 `DISKOP_STATUS` carries three states back: **0** nothing matched (→ ERR 53),
@@ -282,8 +282,8 @@ mode branches, all of which cost **sub-ROM** bytes:
   here against **0** on the CF-3300, and R-LP16's flush then put two extra bytes
   on the printer (79 against 77) — so the choice was observable in both the
   returned value and the byte stream
-  ([`scratchpad/kwdrain_lfflush.py`](../scratchpad/kwdrain_lfflush.py),
-  [readings](../scratchpad/kwdrain_lfflush.out), with the head-at-rest and the
+  ([`evidence/kwdrain_lfflush.py`](../evidence/kwdrain_lfflush.py),
+  [readings](../evidence/kwdrain_lfflush.out), with the head-at-rest and the
   flush-alone arms agreeing on both machines).
   ⚠️ **"No row measures it" IS THE PART THAT MADE THIS SAFE TO WRITE, and it was
   true when written.** A choice whose only guard is the absence of a row is one

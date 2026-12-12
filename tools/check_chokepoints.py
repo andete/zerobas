@@ -30,7 +30,7 @@ RULE 2 -- ROOT.  `dirname(dirname(abspath(__file__)))`.  A tracked script that
   the wrong thing, which is worse than failing. Measured 2026-08-26: 24 files
   did this and **190 already derived it** -- the tree had voted 190 to 25.
   ⚠️ **ELEVEN OF THE 24 WERE KNIFE RUNNERS**, which cut source files.
-  DENOMINATOR: every tracked `.py`/`.sh` under `scratchpad/`, `probes/`,
+  DENOMINATOR: every tracked `.py`/`.sh` under `evidence/`, `probes/`,
   `tools/`. ⚠️ `.log`/`.out` captures are NOT swept: they hold 343 of the 372
   raw hits, and an absolute path inside a captured log is evidence of what ran.
 
@@ -39,7 +39,7 @@ RULE 3 -- READER.  the ECHO FENCE: `result_span_after_echo` / `screen_tail`.
   output"*. A scanner that reads the WHOLE SCREEN returns the echo's bracket
   fragment as its first element, and on an aborted case returns a NON-EMPTY
   result where the fenced reader returns `None` -- so "no output" reads as "a
-  value". Separated on 4/4 cases by `scratchpad/spanreader_diff.py`.
+  value". Separated on 4/4 cases by `evidence/spanreader_diff.py`.
   🔴 **THE RULE IS "REACHES A FENCE", NOT "DEFINES A FUNCTION NAMED bracket".**
   The first cut tested the name and reddened **24 gate probes that are
   correct** -- `basic_probe_arylv.bracket()` calls `screen_tail(raw, "RUN")`
@@ -72,7 +72,7 @@ import probe_tmp                                                  # noqa: E402
 ALLOW = os.path.join(ROOT, "tools", "chokepoint-allow.txt")
 
 R1_FILES = re.compile(r"^tools/(install-.*\.py|openmsx_paths\.py)$")
-R2_DIRS = ("scratchpad", "probes", "tools")
+R2_DIRS = ("evidence", "probes", "tools")
 R3_NAMES = ("spans", "_spans", "read_rows", "bracket")
 # reaching ANY of these means the reader is fenced against the command echo
 FENCE = re.compile(r"result_span_after_echo|screen_tail|result_span\\b")
@@ -228,7 +228,7 @@ def selftest():
         shutil.rmtree(tmp)
     files = tracked()
     need = sorted({x for x in files if R1_FILES.match(x)}
-                  | {"scratchpad/spanreader_diff.py", "tools/check_chokepoints.py"})
+                  | {"evidence/spanreader_diff.py", "tools/check_chokepoints.py"})
     for rel in need:
         d = os.path.join(tmp, os.path.dirname(rel))
         os.makedirs(d, exist_ok=True)
@@ -246,11 +246,11 @@ def selftest():
     # `result_span_after_echo`, so it reaches the fence and the rule is about
     # bypassing it. A plant that lands in a file already satisfying the rule
     # tests nothing; the arm has to be unfenced by construction.
-    NEW = "scratchpad/_chokepoint_plant.py"
+    NEW = "evidence/_chokepoint_plant.py"
     plants = [
         ("PUBLISH", next(x for x in need if x.startswith("tools/install-")),
          '\nopen(_planted, "w").write("x")\n', False),
-        ("ROOT", "scratchpad/spanreader_diff.py",
+        ("ROOT", "evidence/spanreader_diff.py",
          '\nROOT = "/Users/planted/projects/zerobas"\n', False),
         ("READER", NEW,
          'import omsx_repl\n\n\ndef spans(scr):\n    return []\n', True),

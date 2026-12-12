@@ -10,8 +10,8 @@ its items with its own copy of str_eval_one's classification, and the copy had
 drifted. `PRINT INPUT$(1)` and `PRINT SPRITE$(1)` were Type mismatch where the
 VG-8020 prints them, and `PRINT CHR$(65) AND 1` printed `A` and then gave Syntax
 error where the VG-8020 raises Type mismatch first. Two programs:
-scratchpad/prstrfn_measure.bas (INPUT$ in five shapes, SPRITE$ in five) and
-scratchpad/prstrfn_op2_measure.bas (four operators after string functions, the
+evidence/prstrfn_measure.bas (INPUT$ in five shapes, SPRITE$ in five) and
+evidence/prstrfn_op2_measure.bas (four operators after string functions, the
 error and the screen read back, plus three controls). Both zerobas targets
 against the VG-8020.
 
@@ -23,8 +23,8 @@ REPO = os.path.dirname(os.path.dirname(HERE))
 sys.path.insert(0, os.path.join(REPO, "probes", "programs"))
 import run_programs                                  # noqa: E402
 
-PROGS = [("scratchpad/prstrfn_measure.bas", 9),
-         ("scratchpad/prstrfn_op2_measure.bas", 7)]
+PROGS = [("evidence/prstrfn_measure.bas", 9),
+         ("evidence/prstrfn_op2_measure.bas", 7)]
 
 
 def main():

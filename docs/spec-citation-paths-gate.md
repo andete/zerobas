@@ -1,20 +1,20 @@
-# A committed doc may not cite a `scratchpad/` path the repo does not contain
+# A committed doc may not cite a `evidence/` path the repo does not contain
 
 **D-CITEPATH, 2026-08-26.** Gate: `tools/check_citation_paths.py`, a step of
 `make basic-reloc` (standalone alias `make citation-check`). Falsification:
-`scratchpad/citepaths_falsify.py`, 12 arms. Battery **39/39 green, wall 438 s**
+`evidence/citepaths_falsify.py`, 12 arms. Battery **39/39 green, wall 438 s**
 against a normal ~420 s (so uncontended — a contended battery calls a unit REAL
-on a non-semantic double failure): `scratchpad/citepath_gates.out`.
+on a non-semantic double failure): `evidence/citepath_gates.out`.
 
 Filed by D-KNIFEGUARD ([`TODO.md`](../TODO.md)), which hit the class while
-patching the knife runners and discovered that `scratchpad/` is **tracked on
+patching the knife runners and discovered that `evidence/` is **tracked on
 purpose** — knives, probes, characterisations and run summaries are the evidence
 a spec's findings rest on. A citation that dead-ends means that spec's evidence
 cannot be re-run by anybody.
 
 ## 1. The rule, and why it is anchored on the PATH
 
-> For every `scratchpad/…` path named by a **committed** doc,
+> For every `evidence/…` path named by a **committed** doc,
 > `git ls-files` must find it.
 
 Committed, twice over: the corpus is what `git ls-files` reports (an in-progress
@@ -37,7 +37,7 @@ citation.
 🎯 **AND THE SHAPE BIT TWICE MORE INSIDE THIS SLICE.** `fixpoint8000-msx1-sweep.md`
 cited a runner and said *"(throwaway, not committed)"* in the same sentence — the
 doc knew, and named a path anyway. And the first draft of the `p1scout.py`
-repoint below wrote *"promoted to `tools/` from `scratchpad/…`"* — a fix that
+repoint below wrote *"promoted to `tools/` from `evidence/…`"* — a fix that
 restated the broken path while explaining it. **Three instances, one shape.**
 
 ## 2. Three finding classes, because there are three remedies
@@ -71,7 +71,7 @@ The 27, remediated:
   can restore them; their docs now name the file in prose and say out loud that
   it is not in the repo. 1 — `p1scout.py` — *was* committed and moved to
   [`tools/p1scout.py`](../tools/p1scout.py) at `6f8ac0f`; repointed.
-* **4 `IGNORED`.** Per-slice battery wrappers under the `scratchpad/*.sh` ignore
+* **4 `IGNORED`.** Per-slice battery wrappers under the `evidence/*.sh` ignore
   rule, whose comment already reasons that ad-hoc gate drivers are per-session by
   design. Two are cited beside their `.out`, and `.out` **is** a tracked class —
   so the result already ships; only the scaffolding did not. One hardcodes an
@@ -79,13 +79,13 @@ The 27, remediated:
   committed. Decision (user, 2026-08-26): the citations give, the ignore rule
   stands.
 * **8 `UNTRACKED`.** 7 are evidence and are now committed. The eighth was
-  `scratchpad/gate_logs/…` — and committing it would have been **wrong**:
+  `evidence/gate_logs/…` — and committing it would have been **wrong**:
   `tools/run_gates.py` `rm -rf`s that directory at the start of every battery.
-  The `scratchpad/*.log` ignore rule is **shallow** and never covered the
+  The `evidence/*.log` ignore rule is **shallow** and never covered the
   subdirectory, so a per-run artifact looked trackable. `.gitignore` now covers
   it and the doc quotes the text instead of pointing at the file.
 
-## 4. Falsification — `scratchpad/citepaths_falsify.py`, 12/12
+## 4. Falsification — `evidence/citepaths_falsify.py`, 12/12
 
 Plants land in a real committed doc and are restored from an `atexit` hook
 registered **beside the read**, so an arm that dies mid-run cannot leave the tree
@@ -95,7 +95,7 @@ planted (D-KNIFEGUARD).
   checked for its class label, not merely for rc 1.
 * **GREEN (4), the load-bearing half:** a bare basename in prose (the shape that
   produced the false positive this rule exists to avoid), the `<name>` placeholder,
-  a bare `scratchpad/` directory reference, and a path under another directory.
+  a bare `evidence/` directory reference, and a path under another directory.
   Without these, a red arm proves only that *something* went red.
 * **INSTRUMENT (3):** the self-test table emptied to `[]` → exit 2, not a clean
   `0/0` (`audit_citations.py` shipped four tables in exactly that state for the

@@ -1,8 +1,8 @@
 # D-NGRAM17 — one `req_comma`, and four rows that could not see their own site
 
 *2026-08-31. `basic/interp.asm` (body), `field.asm` / `files.asm` /
-`missing.asm` / `sound.asm` (4 sites). Probe `scratchpad/reqcomma_probe.py`
-(12 rows), arms `scratchpad/reqcomma_knives.py`.*
+`missing.asm` / `sound.asm` (4 sites). Probe `evidence/reqcomma_probe.py`
+(12 rows), arms `evidence/reqcomma_knives.py`.*
 
 **Cost: −14 B** — page-0 low 121 → **127**, main page 1 349 → **357**.
 **Rows: 12, 1 DIFF (pre-existing, and newly diagnosed — §5).**

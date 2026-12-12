@@ -85,7 +85,7 @@ FX = [
     ("RESUME", [H, "20 END", '100 PRINT "[H]":END', "RUN", "RESUME"], "a typed RESUME with a handler armed"),
 ]
 
-# GROUP FY -- goldfish pass 1 (scratchpad/REVIEW-m2-gkwerr.md): the cases that separate the rules' rivals
+# GROUP FY -- goldfish pass 1 (evidence/REVIEW-m2-gkwerr.md): the cases that separate the rules' rivals
 FY = [
     ("RESUME", [H, "20 X=1/0", '100 PRINT "[H]"', '110 PRINT "[I]"', "RUN", "PRINT ERR;ERL"],
      "No RESUME names the last line that ran"),
@@ -163,7 +163,7 @@ def live_copy(run_file, td):
 
 
 def load(run=RUN):
-    data = json.load(open(os.path.join(ROOT, "scratchpad", run)))
+    data = json.load(open(os.path.join(ROOT, "evidence", run)))
     out = {"ref": [], "zb": []}
     for group, cases in GROUPS.items():
         for who in ("ref", "zb"):

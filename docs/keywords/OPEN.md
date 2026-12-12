@@ -157,8 +157,8 @@ Error 53
 Line 80 fails because `MAXFILES` is still 1.
 
 Run on the CF-3300 and on zerobas on 2026-10-09; both print exactly this
-([`kwdoc_open.out`](../../scratchpad/kwdoc_open.out), from
-[`kwdoc_examples.py`](../../scratchpad/kwdoc_examples.py)).
+([`kwdoc_open.out`](../../evidence/kwdoc_open.out), from
+[`kwdoc_examples.py`](../../evidence/kwdoc_examples.py)).
 
 ## Differences from the reference
 
@@ -181,7 +181,7 @@ Run on the CF-3300 and on zerobas on 2026-10-09; both print exactly this
   difference as on the text screen, since both use the font of the
   machine's BIOS (C-BIOS here). Where each dot goes and how it is coloured
   match. `TAB(` and `SPC(` in a `PRINT #` to `GRP:` agree too (measured
-  2026-11-05, [`grptab_run.out`](../../scratchpad/grptab_run.out)).
+  2026-11-05, [`grptab_run.out`](../../evidence/grptab_run.out)).
 
 **RAM usage** is not yet proven.
 
@@ -210,7 +210,7 @@ Run on the CF-3300 and on zerobas on 2026-10-09; both print exactly this
   taken as tape file names — `FOR OUTPUT` opened the cassette, and `FOR INPUT`
   waited about 4.5 seconds for a tape before reporting a device error. Found by
   an error-handling program written for the project's program ladder
-  ([`nodev_measure.out`](../../scratchpad/nodev_measure.out)).
+  ([`nodev_measure.out`](../../evidence/nodev_measure.out)).
 - **An open file was matched in any case** (fixed 2026-10-28; Joost ruled on
   2026-10-27 for an exact match that costs no more memory than the reference).
   The CF-3300 checks whether a file is open by the name as it was typed, upper
@@ -219,8 +219,8 @@ Run on the CF-3300 and on zerobas on 2026-10-09; both print exactly this
   `File already open` here. zerobas now keeps the typed name in each
   channel's block and compares it the same way, so one file can be opened
   twice under two spellings, as on the reference. The disk itself is upper case on both machines
-  ([`fcbcase2_run.out`](../../scratchpad/fcbcase2_run.out),
-  [`fcbcase_run.out`](../../scratchpad/fcbcase_run.out)).
+  ([`fcbcase2_run.out`](../../evidence/fcbcase2_run.out),
+  [`fcbcase_run.out`](../../evidence/fcbcase_run.out)).
 - **A dot in a tape name** (fixed 2026-10-17, D-CASDOT): `OPEN "CAS:X.T"`
   looks for `X`, as on the VG-8020, and `"CAS:.T"` is `Bad file name` on
   both (`casbin-acceptance` row `odot`). What `FOR OUTPUT` writes for a
@@ -231,14 +231,14 @@ Run on the CF-3300 and on zerobas on 2026-10-09; both print exactly this
   drew a character both ways -- `PRINT #` and `PSET` dot by dot -- over
   clashing colour cells and read every dot back: identical. So zerobas
   draws each lit dot with its own `PSET`, and the colour rule is `PSET`'s
-  by construction ([`opengrp4_probe.out`](../../scratchpad/opengrp4_probe.out)).
+  by construction ([`opengrp4_probe.out`](../../evidence/opengrp4_probe.out)).
   The code lives in a second sub-ROM, made for it ([ROM layout](../concepts/rom-layout.md)).
   Building the gate turned up an unrelated fault: `INSTR` finds nothing in a
   string of 128 characters or more (D-INSTR128, [`INSTR`](INSTR.md)).
 - **A tape `OPEN` broken while it read the file's first block said `load error`**
   (fixed 2026-10-11, D-CASPRIME) and the program ran on; the VG-8020 raises
   `Device I/O error` (19) in the line
-  ([`casprime_after.out`](../../scratchpad/casprime_after.out)).
+  ([`casprime_after.out`](../../evidence/casprime_after.out)).
 - **`PRINT #` to a tape channel could not be broken with Ctrl-STOP** (fixed
   2026-10-11, D-CASWBRK). The VG-8020 raises `Device I/O error` (19) in the
   line when the key lands in a block's data; zerobas wrote every block. See
@@ -249,7 +249,7 @@ Run on the CF-3300 and on zerobas on 2026-10-09; both print exactly this
   the failed read for the end of the file and raised 55. A `GET` did worse and
   answered a blank record (D-GETEJECT, [`GET`](GET.md)). Both now raise 70;
   `make geteject-acceptance` takes every disk command through a missing disk
-  ([readings](../../scratchpad/ejectsweep_run.out)).
+  ([readings](../../evidence/ejectsweep_run.out)).
 
 - **A program could not use two disk files at once.** A second disk `OPEN`
   raised a spurious `Syntax error` (fixed 2026-09-02, D-OPEN2FIX), and
@@ -259,7 +259,7 @@ Run on the CF-3300 and on zerobas on 2026-10-09; both print exactly this
 - **Reading a text file to its end read one line too many** (fixed
   2026-09-28, D-SEQEOF): the Ctrl-Z end marker came back as data, so the
   textbook `EOF` loop got an extra `CHR$(26)` line and no read ever said
-  `Input past end` ([`ipe_after_run.out`](../../scratchpad/ipe_after_run.out)).
+  `Input past end` ([`ipe_after_run.out`](../../evidence/ipe_after_run.out)).
 - **`INPUT #` could not read a number at all** (fixed 2026-09-29, D-INPNUM):
   every numeric target was `Type mismatch`. A string field kept its leading
   blanks (D-INPSTR, the same day).
@@ -271,7 +271,7 @@ Run on the CF-3300 and on zerobas on 2026-10-09; both print exactly this
   answers its address (D-VARPTRCH, the same day). Since
   2026-10-08 (D-FCBHDR) `OPEN` also fills the header's mode, device and
   position bytes, which read 255 here before
-  ([`fcbhdr_after.out`](../../scratchpad/fcbhdr_after.out)).
+  ([`fcbhdr_after.out`](../../evidence/fcbhdr_after.out)).
 - **Reading or writing in the wrong direction raised nothing a handler could
   see** (fixed 2026-10-06, D-CHDIR); the CF-3300 raises 52, or 61 on a random
   channel. On cassette, `PRINT #` to an input channel followed on 2026-10-08

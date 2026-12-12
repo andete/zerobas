@@ -1,7 +1,7 @@
 # D-KNIFEROM2 — do the knife runners act on their ROM hash, or only print it?
 
 *2026-08-29. `tools/check_knife_rom_guard.py` (new gate),
-`scratchpad/banner_knife.py` (the one real fix), `Makefile`, `tools/run_gates.py`.
+`evidence/banner_knife.py` (the one real fix), `Makefile`, `tools/run_gates.py`.
 No ROM change.*
 
 ## 1. The question, and why it needed an instrument

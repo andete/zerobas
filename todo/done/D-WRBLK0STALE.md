@@ -11,8 +11,8 @@
       READ THE LINES FIRST -- the numbers are from the analysis, and the fix may be one `xor a / ld (WRBLK_CURVALID),a`
       moved ahead of the zero-count branch.
       📏 **MEASURED (2026-12-02; new probes/bios/spec/xbblk12.asm on the `disk` and `cf3300` rows -- two files through one
-      FCB, WRBLK with HL 0 to grow / shrink, ALLOC's free count after each; [AE_xbblk12_disk.out](../../scratchpad/AE_xbblk12_disk.out),
-      [AE_xbblk12_cf3300.out](../../scratchpad/AE_xbblk12_cf3300.out); rounds 1-2 without ALLOC: [AE_xbblk12_r1_disk.out](../../scratchpad/AE_xbblk12_r1_disk.out), [AE_xbblk12_r1_cf3300.out](../../scratchpad/AE_xbblk12_r1_cf3300.out)) -- BIGGER
+      FCB, WRBLK with HL 0 to grow / shrink, ALLOC's free count after each; [AE_xbblk12_disk.out](../../evidence/AE_xbblk12_disk.out),
+      [AE_xbblk12_cf3300.out](../../evidence/AE_xbblk12_cf3300.out); rounds 1-2 without ALLOC: [AE_xbblk12_r1_disk.out](../../evidence/AE_xbblk12_r1_disk.out), [AE_xbblk12_r1_cf3300.out](../../evidence/AE_xbblk12_r1_cf3300.out)) -- BIGGER
       THAN FILED.** Free clusters (713 on the empty disk) and the FCB after each call:
         step (HL 0)               VG-8020 + NMS 1200 / CF-3300              zerobas
         B empty -> 100 B          a cluster allocated: +26 6, free 708      NO cluster: +26 0, free 709; then RDBLK
@@ -40,12 +40,12 @@
       disk full. wzp_seed (disk/pageenv.asm) writes +28..+31 and clears WRBLK_CURVALID; the CURVALID := 0 at the
       head of wrblk_body moved ABOVE the zero-count branch. tests/test_wrblk_zero_grow.py (11 checks fail on the old
       ROM). STILL OPEN: the black-box re-run of the probe on zerobas (bdos-acceptance style), then close.
-      ✅ **MEASURED ON THE MACHINE AFTER THE FIX (2026-12-02; xbblk12 on both rows, [AE_xbblk12_fix_disk.out](../../scratchpad/AE_xbblk12_fix_disk.out),
-      [AE_xbblk12_fix_cf3300.out](../../scratchpad/AE_xbblk12_fix_cf3300.out)):** zerobas's free counts, +26 and +28..+31 now equal the VG-8020's in
+      ✅ **MEASURED ON THE MACHINE AFTER THE FIX (2026-12-02; xbblk12 on both rows, [AE_xbblk12_fix_disk.out](../../evidence/AE_xbblk12_fix_disk.out),
+      [AE_xbblk12_fix_cf3300.out](../../evidence/AE_xbblk12_fix_cf3300.out)):** zerobas's free counts, +26 and +28..+31 now equal the VG-8020's in
       every case (708 / 706 / 704 / 708; B's +26 6 and the cache 6/0, A's 2/0) and RDBLK reads B's 100 bytes (A 0);
       against the CF-3300 only the shrink's count differs (the references' split). 🔮 "zerobas = the VG-8020 on every
       decoded field": HIT. Now round 12 of docs/bdos/BLOCKS.md (probes/bios/spec/xbblk_rules.py; runs
-      scratchpad/XBBLK12_run1.out / _run2.out): R-BK-ZEROGROW (A 0, the cache at the first cluster, the grows allocate
+      evidence/XBBLK12_run1.out / _run2.out): R-BK-ZEROGROW (A 0, the cache at the first cluster, the grows allocate
       708 / 706 / 704, the read) and R-BK-FCB12 (the FCB the same on both references) -- both hold on the references and
       on zerobas; the shrink's split declared UNSTABLE. spec-live re-runs them every gate.
       ✅ **CLOSED 2026-12-02 (evening):** the "STILL OPEN" above was met by the after-fix measurement just above (xbblk12

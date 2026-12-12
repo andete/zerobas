@@ -93,7 +93,7 @@ EXPECT = {
     # --- C5-LOW (2026-10-12): four from main's LOW region ------------------
     # Each was deleted from tests/test_msgenc.py's EXPECT in the edit that
     # deleted its string from main. Typed from the reference's text
-    # (scratchpad/c5low_probe.out, the VG-8020 column), not from sub/errmsg.asm.
+    # (evidence/c5low_probe.out, the VG-8020 column), not from sub/errmsg.asm.
     9:  "Subscript out of range",
     10: "Redimensioned array",
     14: "Out of string space",

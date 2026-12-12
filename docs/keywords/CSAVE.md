@@ -93,14 +93,14 @@ that long does not break it here. A short press gives the same screen on both.
   zerobas wrote on to the end. The first try at measuring it broke each save
   a second in, inside the long leader that opens a file, where the VG-8020
   does not look at the keyboard — both machines ran on, which looked like
-  agreement ([`caswbrk_diag4.out`](../../scratchpad/caswbrk_diag4.out)).
+  agreement ([`caswbrk_diag4.out`](../../evidence/caswbrk_diag4.out)).
 - **A tape zerobas wrote could not be loaded on a real MSX** (fixed
   2026-09-13, D-CASTAIL2). The VG-8020 hung searching it. Four slices went
   into the recording's timing before the bytes were compared: the program
   block ended without the seven zero bytes a real `CSAVE` writes, and the
   reference's `CLOAD` waited for them forever. Diffing our own recording
   against the VG-8020's showed it in one reading
-  ([`kwdrain_casbytes.out`](../../scratchpad/kwdrain_casbytes.out)); now every
+  ([`kwdrain_casbytes.out`](../../evidence/kwdrain_casbytes.out)); now every
   writer/reader pair of the two machines loads.
 - **A bad speed or tail printed `load error`** (fixed 2026-10-07,
   D-TAPETAIL); the VG-8020 raises 5 or 2, which a handler can trap.

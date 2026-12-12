@@ -55,12 +55,12 @@
       ([`docs/spec-probe-savestate.md`](../../docs/spec-probe-savestate.md)). The
       PATTERN it stands for survives; the target to copy does not.
       ✅ **THE GRAPHICS HALF WAS ALREADY DIFFERENTIALLED** —
-      [`scratchpad/sentinel_screen_diff.py`](../../scratchpad/sentinel_screen_diff.py),
+      [`evidence/sentinel_screen_diff.py`](../../evidence/sentinel_screen_diff.py),
       re-run today: 3 cases × 2 sides, raw **differs** (the prompt, so the
       sentinel demonstrably fired), answers **identical**, teeth fire. But every
       answer there is a VRAM point sample, and it never drove the second oracle.
       ✅ **THE TEXT HALF IS NOW MEASURED TOO —
-      [`scratchpad/sentinel_text_diff.py`](../../scratchpad/sentinel_text_diff.py),
+      [`evidence/sentinel_text_diff.py`](../../evidence/sentinel_text_diff.py),
       12/12 SPANS IDENTICAL ON ALL THREE MACHINES** (value / string / FOR-loop /
       error × vg8020, cf3300, zb), with `' 42 '` vs `'ZB'` as teeth.
       🎯 **AND `screen_tail` BREAKS EXACTLY WHERE THE CODE SAID IT WOULD — BUT
@@ -106,7 +106,7 @@
       >       ✅ **SHIPPED 2026-08-25 (D-SNCAP) — THE REFUSAL IS LIFTED AND THE PAINT
       >       PHASES CAPTURE ON SIGNAL.** `graphics-acceptance` 216.7 → 186 s solo
       >       (−14 %), battery **502 → 445 s**, 37/37 green, ROM hashes unchanged.
-      >       🟢 **THE DIFFERENTIAL THAT CARRIES IT** (`scratchpad/sentinel_screen_diff.py`,
+      >       🟢 **THE DIFFERENTIAL THAT CARRIES IT** (`evidence/sentinel_screen_diff.py`,
       >       6 rows × 2 machines): **RAW differs on every row** — the `Ok`/`ZB` prompt,
       >       exactly as the old measurement said, *and that is also the proof the
       >       sentinel FIRED* — while the **ANSWER after `_points` is identical on every
@@ -156,7 +156,7 @@
       >       where the mark goes is the only part that can be silently wrong — stays
       >       local. See `docs/spec-probe-mark.md`.
       >       🔬 **VERIFIED THE ONLY WAY THAT HAS TEETH: 557 report rows across 13
-      >       reports, byte-identical before vs after** (`scratchpad/sncap/rowdiff.py`,
+      >       reports, byte-identical before vs after** (`evidence/sncap/rowdiff.py`,
       >       itself teeth-checked against a mutated log).
       >       🎯 **THE DETECTOR EARNED ITS KEEP ON ITS FIRST RUN.** `deffn`'s
       >       `o.clearwipe3` never signalled — its `CLEAR` wipes the `ON ERROR` handler
@@ -167,7 +167,7 @@
       >       re-run to find out which row. `Tally.add(label=...)` now names them: an
       >       unnamed outcome reads as no outcome.
       >       📏 **THE DETERMINISTIC COST/BENEFIT, COMPUTED NOT TIMED**
-      >       (`scratchpad/sncap/emutotal.py` reads `_tcl`'s own generated timeline, no
+      >       (`evidence/sncap/emutotal.py` reads `_tcl`'s own generated timeline, no
       >       emulator): **71 104 → 63 927 emulated s, −10.1 %** over the six gates ≈
       >       **21 s of wall** at §5's measured 0.003 s/emulated s. 🔴 **NO WALL CLAIM IS
       >       MADE AND NONE CAN BE**: the emulator-free warm-up control moved **7 s →
@@ -218,5 +218,5 @@
       >       fixed-time answers are equal AFTER `_answer`, not before), then adopt
       >       per-phase behind that differential with a teeth control.~~ ✅ **ALL THREE
       >       DONE** — refusal lifted, `sentinel_screen_diff.py` for graphics and
-      >       `scratchpad/sncap/rowdiff.py` (557 rows) for the six error-shaped gates.
+      >       `evidence/sncap/rowdiff.py` (557 rows) for the six error-shaped gates.
       >       ⛔ BLOCKED — neither of us can start it now (needs an idle host).

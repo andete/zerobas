@@ -69,7 +69,7 @@ CASES = [
     # 2026-10-19 (BLOAD to disk.rom): the default drive STAYS 0 in the scratch FCB.
     # The sub-ROM loader rewrote 0 -> 1 while it loaded; disk.rom's hk_dpbload
     # resolves the default drive itself (its default-drive load and the missing
-    # file's 53 agree with the CF-3300: scratchpad/bloaderr_run.out,
+    # file's 53 agree with the CF-3300: evidence/bloaderr_run.out,
     # disk_probe_bload_disk.py). The byte is zerobas's own cell, not the reference's.
     ('bload"nosuch.bin"',   0, b"NOSUCH  BIN"),
     ('bload"b:no.txt"',     2, b"NO      TXT"),

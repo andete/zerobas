@@ -70,8 +70,8 @@ program would normally read `STICK` in a loop, for example
 `10 S=STICK(0):IF S=0 THEN 10`.
 
 Run on the VG-8020 and on zerobas on 2026-10-09; both print exactly this
-([`kwdoc_stick.out`](../../scratchpad/kwdoc_stick.out), from
-[`kwdoc_examples.py`](../../scratchpad/kwdoc_examples.py)).
+([`kwdoc_stick.out`](../../evidence/kwdoc_stick.out), from
+[`kwdoc_examples.py`](../../evidence/kwdoc_examples.py)).
 
 ## Differences from the reference
 
@@ -83,7 +83,7 @@ because its rows need a key held or a joystick pressed.
 ## What we found, and how
 
 - **`STICK` arrived on 2026-07-23**, with `STRIG`, after both machines were
-  measured first ([i1_input_notes.md](../../scratchpad/i1_input_notes.md)).
+  measured first ([i1_input_notes.md](../../evidence/i1_input_notes.md)).
   The C-BIOS routine it calls already matched the reference's direction table
   exactly, so `STICK` is a thin wrapper. The room for it was made by moving
   `BEEP`'s body into the sub-ROM.

@@ -2,14 +2,14 @@
       cartridge survey).**
       🎚️ TIER 1 — happy path (Joost 2026-12-02, was 4): a disk machine switched on with no disk -- its date prompt.
       🤖 **AUTONOMOUS** — measured; the guard gate covers the data-disk and DOS boots, not this one.
-      MEASURED (scratchpad/cartsurvey.py, [AE_cartsurvey2.out](../../scratchpad/AE_cartsurvey2.out), sampled at 25 and 40 s): with NO disk the CF-3300 reads
+      MEASURED (evidence/cartsurvey.py, [AE_cartsurvey2.out](../../evidence/AE_cartsurvey2.out), sampled at 25 and 40 s): with NO disk the CF-3300 reads
       HIMEM $DF93, MEMSIZ $DD7B, STKTOP $DCB3 at the prompt; zerobas $DE77 / $DC5F / $DB97 -- the CF-3300 does not take
       the last piece ($DF93 -> $DE77, which it takes when Disk BASIC starts with a disk -- D-DISKROMHOST step 4) when
       the drive is empty; zerobas always does. With a data disk both read $DE77 (diskguard-acceptance's rows).
       NEXT: measure the rule -- what decides it on the CF-3300 (a disk at boot? at the first disk access? does the
       claim come later, at the first FILES / LOAD?) -- by sampling HIMEM after each step; then make zerobas follow.
       📏 **MEASURED -- AND THE FILED DIFFERENCE WAS THE SAMPLE'S, NOT THE LAYOUT'S (2026-12-02;
-      [nodiskhimem_probe.py](../../scratchpad/nodiskhimem_probe.py), [AE_nodiskhimem1.out](../../scratchpad/AE_nodiskhimem1.out), [AE_nodiskhimem_fix1.out](../../scratchpad/AE_nodiskhimem_fix1.out)):** started with the drive EMPTY, the
+      [nodiskhimem_probe.py](../../evidence/nodiskhimem_probe.py), [AE_nodiskhimem1.out](../../evidence/AE_nodiskhimem1.out), [AE_nodiskhimem_fix1.out](../../evidence/AE_nodiskhimem_fix1.out)):** started with the drive EMPTY, the
       CF-3300 stops at its DATE PROMPT ("Enter date ( - - ):") -- every line the probe typed became "Invalid date" --
       and HIMEM is $DF93 only while it waits; after Enter it starts Disk BASIC with HIMEM $DE77, exactly zerobas's
       (a screen + HIMEM timeline at 10 / 20 / 26 s). The VG-8020 + NMS 1200 the same: "Enter date (M-D-Y):" at
@@ -44,7 +44,7 @@
         ZEROBAS_DATE_PROMPT=keep turns it off (nodiskhimem_probe.py sets it). Selftest arms 5-7. FIX: the two lines
         (init.asm boot_disk_go `jp c, bd_ask_date`; the `bd_ask_date` label after auto_find's `ret nc`, disk/fat.asm).
         🔮 "the three suites that went red go green": HIT -- nodisk-acceptance PASS, programs-acceptance 52 programs /
-        0 divergent, bootkey-acceptance PASS ([`AE_ndh_nodisk-acceptance.out`](../../scratchpad/AE_ndh_nodisk-acceptance.out), [`AE_ndh_programs-acceptance.out`](../../scratchpad/AE_ndh_programs-acceptance.out),
-        [`AE_ndh_bootkey-acceptance.out`](../../scratchpad/AE_ndh_bootkey-acceptance.out)). 🔮 "zerobas now reads as the CF-3300 with an empty drive": HIT --
-        [`AE_nodiskhimem_after.out`](../../scratchpad/AE_nodiskhimem_after.out): both at the date prompt with HIMEM $DF93 / MEMSIZ $DD7B / STKTOP $DCB3,
+        0 divergent, bootkey-acceptance PASS ([`AE_ndh_nodisk-acceptance.out`](../../evidence/AE_ndh_nodisk-acceptance.out), [`AE_ndh_programs-acceptance.out`](../../evidence/AE_ndh_programs-acceptance.out),
+        [`AE_ndh_bootkey-acceptance.out`](../../evidence/AE_ndh_bootkey-acceptance.out)). 🔮 "zerobas now reads as the CF-3300 with an empty drive": HIT --
+        [`AE_nodiskhimem_after.out`](../../evidence/AE_nodiskhimem_after.out): both at the date prompt with HIMEM $DF93 / MEMSIZ $DD7B / STKTOP $DCB3,
         every typed line "Invalid date". Gate: FULL (the ruling's last step).

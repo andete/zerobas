@@ -3,7 +3,7 @@
 """D-FCBSHAPE FCB #0 (gate: fcb0-acceptance): channel #0 has an FCB at every
 MAXFILES, and the channel blocks sit in the reference's order -- the FILTAB
 pointer table, then #0, #1 .. #MAXFILES -- as on the VG-8020. Measured
-2026-10-10 (scratchpad/fcb0_run.out): VARPTR(#0) is an address on both
+2026-10-10 (evidence/fcb0_run.out): VARPTR(#0) is an address on both
 references at MAXFILES 0..2, blocks are 265 apart, and the top block stays put
 as MAXFILES grows (so VARPTR(#1) moves 265 a step); zerobas answered ERR 59 for
 #0 and moved #1 by 267.

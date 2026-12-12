@@ -16,7 +16,7 @@
       `FLD_TAB`'s; `GFX_DFSTK`'s `4*GFX_DFCAP`; `STRTAB` from `$E240`).
       🔴 **THREE DEFECTS, ONE SHAPE:** a cell's WIDTH lives in a prose comment
       rather than in its declaration; the sweeper is a PARSER over that prose
-      and lives in `scratchpad/`; and **RAM has no gate at all** —
+      and lives in `evidence/`; and **RAM has no gate at all** —
       `wall-assertion-check` is ROM only.
       ➡️ **THE WORK:** promote the sweeper to `tools/`, make the width
       declaration mandatory and machine-readable, generate ONE map across
@@ -84,7 +84,7 @@
       THE INSTRUCTION THAT TOUCHES THE CELL**, not from its name or its
       neighbours. A Z80 absolute access states its own width — `ld (N),hl` is
       two bytes, `ld a,(N)` is one, `ld (N+3),a` proves at least four — so
-      `scratchpad/widthscout.py` reads the access set per cell and REFUSES
+      `evidence/widthscout.py` reads the access set per cell and REFUSES
       wherever the code does not speak with one voice.
       🔬 **95 `undeclared` pins → 74 UNAMBIGUOUS / 4 AMBIGUOUS / 17 UNSEEN.**
       Only the unambiguous set was written, and the built ROMs came out

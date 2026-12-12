@@ -4,7 +4,7 @@
   "pad_win_switch": {
    "code_digest": "822e3822a03e",
    "measured": "2026-09-27",
-   "source": "scratchpad/rigfw_window_touchpad_run.out (VG-8020: PAD(3) -1 while mouse button 2 held, 0 otherwise) vs scratchpad/rigfw_window_touchpad_zb_after_run.out (zerobas at 601a44c9, D-PADTRACE: the same)",
+   "source": "evidence/rigfw_window_touchpad_run.out (VG-8020: PAD(3) -1 while mouse button 2 held, 0 otherwise) vs evidence/rigfw_window_touchpad_zb_after_run.out (zerobas at 601a44c9, D-PADTRACE: the same)",
    "verdict": "SUPPORTED"
   }
  }

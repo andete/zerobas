@@ -592,7 +592,7 @@ ep_parse_b:
                 ; would pass a byte-only test. The domain is checked before the fill and
                 ; before any trailing 4th argument is looked at (`PAINT(10,10),9,16,` is
                 ; ERR 5 in SCREEN 3 but ERR 2 in SCREEN 2, where 16 is in the domain).
-                ; Evidence: scratchpad/paintmc_probe.py.
+                ; Evidence: evidence/paintmc_probe.py.
                 call    gfx_eval_int16      ; DE = value (silent int16); ERR 6 if > int16
                 ld      a,(SCRMOD)
                 cp      3                   ; MULTICOLOUR?
@@ -642,7 +642,7 @@ ep_overflow:
 ;
 ; Clean-room: own-design; the DRAW language is the public MSX-BASIC language
 ; reference and every behavioural rule is our own black-box measurement
-; (scratchpad/g6_draw_notes.md). No disassembly.
+; (evidence/g6_draw_notes.md). No disassembly.
 ; ===========================================================================
 ex_draw:
                 inc     hl                  ; past the DRAW token
@@ -702,7 +702,7 @@ gdw_finish:
 ; --- gdw_hand_string: the just-evaluated string (STRPTR) -> GFX_DVAL/GFX_DVLEN.
 ; The tenant reads the body in place: a later eval here only looks a variable
 ; up and allocates nothing, so the body cannot move.
-; Evidence: scratchpad/drawalloc_probe.out.
+; Evidence: evidence/drawalloc_probe.out.
 gdw_hand_string:
                 ld      hl,(STRPTR)         ; the [len][ptr] descriptor
                 ld      a,(hl)
@@ -720,7 +720,7 @@ gdw_hand_string:
 ; pattern scaling, the merge that keeps the byte already in the entry for an
 ; omitted argument -- is the page-0 tenant's (sub/graphics.asm, GFX_OP = 7/8/9).
 ;
-; Every rule is a black-box measurement (scratchpad/g7_sprite_notes.md), never a
+; Every rule is a black-box measurement (evidence/g7_sprite_notes.md), never a
 ; disassembly.
 ; ===========================================================================
 ; --- gfx_syntax: a trappable Syntax error (ERR 2) ---
@@ -1028,7 +1028,7 @@ g8_assign:
                                             ; GFX_OP while they evaluate (`VDP(7)=POINT(0,0)` would run
                                             ; POINT again). An error below exits through raise_error, which
                                             ; unwinds SP, so the push is never stranded.
-                                            ; Evidence: scratchpad/g8opclob_probe.out.
+                                            ; Evidence: evidence/g8opclob_probe.out.
                 inc     hl                  ; past the VDP / BASE token
                 call    g8_open_paren       ; DE = n, HL past ')'
                 ld      (GFX_G8N),de

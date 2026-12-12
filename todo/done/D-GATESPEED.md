@@ -6,7 +6,7 @@
       ✅ W1: the printed wall is measured from the battery's start (t_start); the mutator phase and the refresh time
       themselves with _t0. Every earlier wall figure was ~105 s low.
       ✅ B1: spec-live's own-live screen probes join its pool, longest first. Measured alone, REFS mode, 83 zerobas
-      readings both ways, ALL PAGES AGREE both ways: 280 s -> 161 s (scratchpad/AE_speed_spec_live_before.out,
+      readings both ways, ALL PAGES AGREE both ways: 280 s -> 161 s (evidence/AE_speed_spec_live_before.out,
       AE_speed_spec_live.out).
       ✅ W7: zerobas's reading of one .asm on one machine is measured once and shared by the disk / cf3300 / nms8250
       rows. SPEC_LIVE_DEDUPE_CHECK=1 proved it: 38 of 38 shared readings byte-equal (AE_speed_dedupecheck.out);
@@ -25,7 +25,7 @@
       run_sessions and the lof / badfnum launcher go through cached_run (+ `optional=` outputs: a session that prints
       nothing). Each suite run twice, REFS mode, output identical: lptverb 48 -> 11 s, intarg 36 -> 14, programs
       104 -> 74, sessions 33 -> 21, lof 17 -> 10, badfnum 29 -> 11, editverb 38 -> 12, outdlp 20 -> 9, abort 31 -> 19
-      (scratchpad/AE_speed_*.out). 🔴 THE CATCH THE REVIEW PREDICTED ("a key that is too coarse"): cassave and
+      (evidence/AE_speed_*.out). 🔴 THE CATCH THE REVIEW PREDICTED ("a key that is too coarse"): cassave and
       tapebios went RED on the replay run -- their reading includes a TAPE the machine records (`cassetteplayer
       new`), which a hit cannot recreate; they had missed by accident before (the fresh path was in the key).
       side_output() now runs any call that records a tape, writes a savestate or reads a printer log from the file
@@ -54,7 +54,7 @@
       ❌ B4, MEASURED AND REJECTED (2026-11-26): a host-wide emulator budget (probes/lib/emu_slot.py: flock + exec
       under ZEROBAS_EMU_SLOTS, from omsx_preflight.guarded()), A/B after a warm-up battery, 3 pairs: OFF (J 8, no
       slots) 847 / 855 / 837 s, ON (10 slots, J 12) 904 / 914 / 903 s -- ON is ~60 s SLOWER every time, and uses
-      more CPU (scratchpad/AE_speed_b4_ab.out). The wrapper stays, opt-in and off; nothing runs it by default.
+      more CPU (evidence/AE_speed_b4_ab.out). The wrapper stays, opt-in and off; nothing runs it by default.
       ✅ A6, NO CHANGE, by the rule: intarg is no longer >= 60 s (46 s wall, 16 s CPU since its references
       replay), and programs is no longer never-red (4 reds in 187 gate runs in the 2026-11-26 census). Neither
       qualifies, so both stay in the battery -- no catch traded.

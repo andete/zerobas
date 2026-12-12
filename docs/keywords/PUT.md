@@ -97,8 +97,8 @@ Error 5
 ```
 
 Run on the CF-3300 and on zerobas on 2026-10-09; both print exactly this
-([`kwdoc_put.out`](../../scratchpad/kwdoc_put.out), from
-[`kwdoc_examples.py`](../../scratchpad/kwdoc_examples.py)).
+([`kwdoc_put.out`](../../evidence/kwdoc_put.out), from
+[`kwdoc_examples.py`](../../evidence/kwdoc_examples.py)).
 
 ## Differences from the reference
 
@@ -106,7 +106,7 @@ Run on the CF-3300 and on zerobas on 2026-10-09; both print exactly this
   4294967295 bytes, which no disk holds: its check of the free space wraps
   at that one value. zerobas says `Disk full`, as the CF-3300 does for every
   other record past the end of the disk (`PUT #1,1E9`). Measured on
-  2026-11-04 ([`recwide_cf2.out`](../../scratchpad/recwide_cf2.out)).
+  2026-11-04 ([`recwide_cf2.out`](../../evidence/recwide_cf2.out)).
 
 ## What we found, and how
 
@@ -114,25 +114,25 @@ Run on the CF-3300 and on zerobas on 2026-10-09; both print exactly this
   D-PUTCACHE). Logging the floppy controller's commands showed the CF-3300
   keeping the sector a record goes into in memory and writing it only when a
   record needs another sector, or at `CLOSE`: 20 records of 32 bytes are two
-  sector writes there ([`fdcput_cf.out`](../../scratchpad/fdcput_cf.out)). zerobas
+  sector writes there ([`fdcput_cf.out`](../../evidence/fdcput_cf.out)). zerobas
   read and rewrote the sector for every record. It now keeps the sector the
   same way.
 - **A disk swapped between a `PUT` and its `CLOSE`** (found 2026-11-08, open).
   The CF-3300 writes the held record, its directory sector and its FAT onto
   the disk that is in the drive at `CLOSE`, so the NEW disk lists the file and
-  reads the record back ([`diskswap_cf.out`](../../scratchpad/diskswap_cf.out)). zerobas
+  reads the record back ([`diskswap_cf.out`](../../evidence/diskswap_cf.out)). zerobas
   now writes the held record there too, but it re-reads the new disk's
   directory instead of writing its own copy, so the new disk still says
-  `File not found` ([`diskswap_zb_cache.out`](../../scratchpad/diskswap_zb_cache.out)).
+  `File not found` ([`diskswap_zb_cache.out`](../../evidence/diskswap_zb_cache.out)).
 
 - **Record numbers stopped at 65535** (fixed 2026-11-04, D-RECBIG, Joost:
   "Widen"). The CF-3300's record number is 32 bits: `PUT #1,65536` writes
   that record, `PUT #1,1E9` is `Disk full`, and 4294967296 is the first
   `Overflow`. zerobas kept it in 16 bits and said `Overflow` from 65536; it
   now keeps it in the channel's file control block as the CF-3300 does
-  ([`recwide_cf.out`](../../scratchpad/recwide_cf.out),
-  [`recwide_cf2.out`](../../scratchpad/recwide_cf2.out),
-  [`recbig_gate_wide.out`](../../scratchpad/recbig_gate_wide.out)).
+  ([`recwide_cf.out`](../../evidence/recwide_cf.out),
+  [`recwide_cf2.out`](../../evidence/recwide_cf2.out),
+  [`recbig_gate_wide.out`](../../evidence/recbig_gate_wide.out)).
   Measuring it found that **a failed `GET` or `PUT` sets `LOC` to one below
   the record it asked for**: `PUT #1,1:PUT #1,1E9` leaves `LOC(1)` at
   999999999, and `PUT #1,5:GET #1,9` at 8. zerobas left `LOC` alone on a
@@ -140,7 +140,7 @@ Run on the CF-3300 and on zerobas on 2026-10-09; both print exactly this
 - **`PUT #1,32768` was `Overflow`, and `PUT #1,-1` was read as an ordinary
   number** (fixed 2026-11-04, D-RECBIG). The CF-3300 writes record 32768,
   and reads −1 as record 65535. Both machines had agreed on 32768 on
-  2026-09-10 ([`getput_run.out`](../../scratchpad/getput_run.out)); a change
+  2026-09-10 ([`getput_run.out`](../../evidence/getput_run.out)); a change
   on 2026-10-07 made the record number a checked integer (−32768 to 32767),
   and no test held the old rows, so nothing noticed. The rule was then
   measured case by case on the CF-3300: truncated, 1 and up as is, −32767 to
@@ -162,7 +162,7 @@ Run on the CF-3300 and on zerobas on 2026-10-09; both print exactly this
   2026-10-09, D-RECAUTO), so a program writing its records in order kept only
   the last; the CF-3300 writes the record after the last one read or written.
   Found while writing these pages
-  ([`getput_run.out`](../../scratchpad/getput_run.out)).
+  ([`getput_run.out`](../../evidence/getput_run.out)).
 - **`PUT` on a channel that was not open was a `Syntax error`** (fixed
   2026-07-31, D-NOTOPEN2); it is now 59, 61 or 58 as on the CF-3300.
 - **With two random files open, `PUT` wrote one channel's record into the

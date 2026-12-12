@@ -103,7 +103,7 @@ collects is not an oracle**. They needed collecting, not rewriting: promoted to
 
 ### The mutation sweep — 4/4, and the two gates are not one gate
 
-`scratchpad/catgate_blindness.py` undoes D-CATFIX three ways:
+`evidence/catgate_blindness.py` undoes D-CATFIX three ways:
 
 | mutant | plant | catterm | catusr |
 |---|---|---|---|

@@ -1,7 +1,7 @@
 - [ ] **D-DISKFNTYPE — Without Disk BASIC, MKI$ / CVI and kin give error 13 here and 5 on the VG-8020**
       🎚️ TIER 6 — an error code, on the diskless target only; both refuse the call.
       🤖 **AUTONOMOUS** — measured by [`kmkcv.py`](../../probes/basic/spec/kmkcv.py) group FX ->
-      [`KMC_run1.out`](../../scratchpad/KMC_run1.out); rules R-MKI-NODISK ... R-CVD-NODISK on the six pages: KMC FX 0,
+      [`KMC_run1.out`](../../evidence/KMC_run1.out); rules R-MKI-NODISK ... R-CVD-NODISK on the six pages: KMC FX 0,
       13, 26 (a string to MK*$) and 39, 46, 53 (a number to CV*). Without Disk BASIC the reference refuses the call
       with 5 after the argument is computed (its own error 11 still wins: `MKI$(1/0)` is 11 on both) and before its
       type is checked; zerobas checks the type first. On the DISK build both say 13, as the CF-3300 does.

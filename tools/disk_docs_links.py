@@ -4,7 +4,7 @@
 """disk_docs_links -- the links of the disk ROM's shipped documentation (disk/docs/).
 
 disk/docs/ ships with the disk ROM, without the rest of this repository, so a page may link by relative path
-only to files inside disk/. Anything else it cites -- evidence in scratchpad/, the keyword pages, the archived
+only to files inside disk/. Anything else it cites -- evidence in evidence/, the keyword pages, the archived
 notebooks -- is a commit permalink: https://github.com/andete/zerobas/blob/<commit>/<path>, pinned at the last
 commit that changed the file, so the link shows the file as it was when the page cited it.
 

@@ -7,7 +7,7 @@ SPDX-License-Identifier: BSD-2-Clause
 
 > **Spec:** DRAFT 1 (2026-11-23): MEASURED on the HB-F900, NMS 8250 and FS-A1WSX (the same on all three;
 > [xextrom.asm](../../../probes/bios/spec/xextrom.asm) cases 7-11 and 15,
-> [scratchpad/AE_xextrom_msx2.out](../../../scratchpad/AE_xextrom_msx2.out), decoded by `scratchpad/xextrom_decode.py`).
+> [evidence/AE_xextrom_msx2.out](../../../evidence/AE_xextrom_msx2.out), decoded by `evidence/xextrom_decode.py`).
 > Goldfish pass 1 (test writer) 2026-11-23: 1 finding (the stack contrast with EXTROM was a counting convention),
 > wording corrected; nothing new measured, the rest is EXTROM's.
 
@@ -48,7 +48,7 @@ deep (the references' 40) [M 7-11, 15].
 
 ## On the turbo R
 
-Measured 2026-11-23 (D-TRSPEC) on the FS-A1GT / FS-A1ST: every byte a case writes is as on the FS-A1WSX, on both models; the only difference is the capture's last byte, which no case writes (power-on RAM) [M] ([AE_trall/xextrom.out](../../../scratchpad/AE_trall/xextrom.out); overview: [turbor/remeasured.md](../../turbor/remeasured.md)).
+Measured 2026-11-23 (D-TRSPEC) on the FS-A1GT / FS-A1ST: every byte a case writes is as on the FS-A1WSX, on both models; the only difference is the capture's last byte, which no case writes (power-on RAM) [M] ([AE_trall/xextrom.out](../../../evidence/AE_trall/xextrom.out); overview: [turbor/remeasured.md](../../turbor/remeasured.md)).
 
 ## Open (not measured)
 

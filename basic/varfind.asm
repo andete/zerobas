@@ -11,7 +11,7 @@
 
 ; The walk runs here when no FN call is live: a scalar read through the sub ROM cost a ~370 T
 ; walk plus ~1500 T of crossing, three of them in `GOSUB 100` / `H(M)=H(M)+1:RETURN`
-; (scratchpad/trapcost_prof4.out). Read-only, so the copy cannot disagree with the tenant's:
+; (evidence/trapcost_prof4.out). Read-only, so the copy cannot disagree with the tenant's:
 ; same region [PRGEND+2, ARYTAB), same key (name0, name1, type), stride 3 + elsize_from_type
 ; (a string's is 3). While an FN call is live (FN_FEND past FN_PAREA's low byte,
 ; fn_shadow_find's own fast test) a formal may shadow the name, so that case takes the tenant.
@@ -78,7 +78,7 @@ vaof_miss:
 
 ; getypr -- RST 28h, the published MSX BIOS GETYPR: the type of the value in DAC (VALTYP,
 ; $F663 = FACTYP) in the FLAGS: integer M, string Z, single PO, double NC. Measured on the VG-8020 and CF-3300
-; alike through a USR routine (scratchpad/getypr_probe.py -> getypr_run.out): F = $AD / $01 / $04
+; alike through a USR routine (evidence/getypr_probe.py -> getypr_run.out): F = $AD / $01 / $04
 ; for an integer / single / double, which the classic `cp 8 / sub 3 / or a / scf` below gives;
 ; C-BIOS's $0028 gave $42 / $02 / $02.
 getypr:

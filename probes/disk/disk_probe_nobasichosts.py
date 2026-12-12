@@ -15,7 +15,7 @@ Exit: 0 every variant green; 2 if any is an INSTRUMENT FAULT (the install refuse
 subslot reported); else 1. Never green on a variant that did not run.
 
 Before D-DISKMSX2HOST the ROM assumed MSX1's layout (RAM in subslot 0, itself in 1): MSX2 restarted, MSX2+ never
-reached our BDOS (scratchpad/AE_msx2host1.out); after it, 12 of 12 (scratchpad/AE_msx2host2.out).
+reached our BDOS (evidence/AE_msx2host1.out); after it, 12 of 12 (evidence/AE_msx2host2.out).
 """
 import os
 import re

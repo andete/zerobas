@@ -7,10 +7,10 @@ SPDX-License-Identifier: BSD-2-Clause
 
 > **Spec:** DRAFT 1 (2026-11-23): MEASURED on the FS-A1WSX (the only reference with the entry), the port also on the
 > HB-F900 and NMS 8250 ([xrdres.asm](../../../probes/bios/spec/xrdres.asm) on the FS-A1WSX row only,
-> [scratchpad/AE_xrdres_msx2p.out](../../../scratchpad/AE_xrdres_msx2p.out); the port by hand on all three:
-> [xf4port.asm](../../../probes/bios/spec/xf4port.asm), [scratchpad/AE_xf4port_msx2.out](../../../scratchpad/AE_xf4port_msx2.out);
+> [evidence/AE_xrdres_msx2p.out](../../../evidence/AE_xrdres_msx2p.out); the port by hand on all three:
+> [xf4port.asm](../../../probes/bios/spec/xf4port.asm), [evidence/AE_xf4port_msx2.out](../../../evidence/AE_xf4port_msx2.out);
 > across a soft reset: [xf4reset.asm](../../../probes/bios/spec/xf4reset.asm),
-> [scratchpad/AE_xf4reset_msx2.out](../../../scratchpad/AE_xf4reset_msx2.out)).
+> [evidence/AE_xf4reset_msx2.out](../../../evidence/AE_xf4reset_msx2.out)).
 > Goldfish pass 1 (test writer) 2026-11-23: 5 findings, 2 measured (the port write, the round trip: xrdres cases
 > 15-20), 2 moved to open, 1 wording corrected.
 
@@ -39,7 +39,7 @@ and after the call):
   -- so "from the new A" is pinned, unlike RDRES's.)
 - BC, DE, HL, IX, IY and the alternate set kept; the interrupt state kept, off or on [M 5-11].
 
-**The port** [M] (by hand, no BIOS call; [AE_xf4port](../../../scratchpad/AE_xf4port_msx2.out)):
+**The port** [M] (by hand, no BIOS call; [AE_xf4port](../../../evidence/AE_xf4port_msx2.out)):
 - **HB-F900, NMS 8250:** port $F4 reads $FF always -- after OUT $00, $FF, $A5, $5A, $80, $7F, $01, $FE alike: no
   register there [M].
 - **FS-A1WSX:** port $F4 keeps **bit 7 only**: IN gives $FF after an OUT with bit 7 set ($FF, $A5, $80, $FE) and $7F
@@ -47,7 +47,7 @@ and after the call):
 - **Round trip:** WRRES then RDRES back to back, from the opposite port reading, gives A = the value written: WRRES $80
   over $FF -> RDRES $80 (port $7F), WRRES $00 over $7F -> RDRES $00 (port $FF) [M 19, 20]; in general bit 7 of the
   value, bits 6-0 0.
-- **Across a soft reset** (JP $0000, [AE_xf4reset](../../../scratchpad/AE_xf4reset_msx2.out)): on the FS-A1WSX the port
+- **Across a soft reset** (JP $0000, [AE_xf4reset](../../../evidence/AE_xf4reset_msx2.out)): on the FS-A1WSX the port
   reads $7F at INIT after a reset entered with $7F and also after one entered with $FF (OUT $80): the start-up sets
   bit 7 to 0 either way; the boot took 55, 52 and 57 JIFFY ticks to reach the cartridge in the three boots -- no
   difference that bit 7 made. The MSX2s read $FF at every boot [M].
@@ -64,8 +64,8 @@ slot readout, ($FFFF) -- the machines' slot layouts, not WRRES.) The soft-reset 
 
 Measured 2026-11-23 (D-TRSPEC) on the FS-A1GT and FS-A1ST (`biosl_run.py --row turbor`); overview: [turbor/remeasured.md](../../turbor/remeasured.md).
 
-- **WRRES** [M] ([AE_trall/xrdres.out](../../../scratchpad/AE_trall/xrdres.out) cases 5-11, 13, 15-18): port bit 7 := A's bit 7, NOT its complement -- A $00, $7F, $5A give $20, A $80, $FF, $A5 give $A0 (cases 5-11 and 13 start from the other reading, so they show the write; on the turbo R cases 15-18 start from the reading the call leaves and pin only the value). A and F come back as entered (the A1WSX: A := NOT A, a CPL's F); the other registers as on the A1WSX.
-- **The port and a soft reset** [M]: [RDRES](RDRES.md)'s turbo R section -- with bit 7 = 1 (WRRES A $80 .. $FF) a JP $0000 boots again into the cartridge in 51 frames, VRAM kept; with bit 7 = 0 (WRRES A $00 .. $7F) it never comes back (both machines stop with interrupts off) ([AE_xtrreset1_tr.out](../../../scratchpad/AE_xtrreset1_tr.out), [AE_xtrreset0_tr.out](../../../scratchpad/AE_xtrreset0_tr.out); the port written by hand, as WRRES writes it).
+- **WRRES** [M] ([AE_trall/xrdres.out](../../../evidence/AE_trall/xrdres.out) cases 5-11, 13, 15-18): port bit 7 := A's bit 7, NOT its complement -- A $00, $7F, $5A give $20, A $80, $FF, $A5 give $A0 (cases 5-11 and 13 start from the other reading, so they show the write; on the turbo R cases 15-18 start from the reading the call leaves and pin only the value). A and F come back as entered (the A1WSX: A := NOT A, a CPL's F); the other registers as on the A1WSX.
+- **The port and a soft reset** [M]: [RDRES](RDRES.md)'s turbo R section -- with bit 7 = 1 (WRRES A $80 .. $FF) a JP $0000 boots again into the cartridge in 51 frames, VRAM kept; with bit 7 = 0 (WRRES A $00 .. $7F) it never comes back (both machines stop with interrupts off) ([AE_xtrreset1_tr.out](../../../evidence/AE_xtrreset1_tr.out), [AE_xtrreset0_tr.out](../../../evidence/AE_xtrreset0_tr.out); the port written by hand, as WRRES writes it).
 
 ## Open (not measured)
 

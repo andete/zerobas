@@ -47,7 +47,7 @@ MSX2 restarted at MSX-DOS, MSX2+ never reached the BDOS.
 expanded (DRVTBL 02 01). Copies into page-1 RAM (a COPY's buffer past $4000) switched only page 3's expander, so
 page 1 stayed this ROM and the bytes were lost: a 32 KB COPY got its 16 KB in page 1 wrong. When the ROM's primary
 slot is not the RAM's, they now switch page 1's primary slot (port $A8) instead. Measured with
-`scratchpad/xp1nonexp.py`: C-BIOS MSX1 EU (the repack) and the Philips VG-8020, each with the extension, and the
+`evidence/xp1nonexp.py`: C-BIOS MSX1 EU (the repack) and the Philips VG-8020, each with the extension, and the
 3-1 layout above, all byte-identical. Under MSX-DOS the RAM's own subslot in page 1 is left as the host set it.
 
 **The interface in page 2 too** (since cbios-disk-rom-4): the WD2793's registers must also answer at $BFB8-$BFBF,
@@ -55,7 +55,7 @@ their mirror in page 2, as on both references. A sector read into or written fro
 to the disk's slot and page 1 to RAM, from code in page-3 RAM (the command / status and data registers at $BFB8 /
 $BFBB), as the CF-3300 and the NMS 1200 do it; MSX-DOS's own load at $0100 is one. In openMSX: `<mem base="0x4000"
 size="0x8000"/>` on the WD2793, as every C-BIOS _DISK config and its zerobas_Disk extension have it. With page 1
-only (`size="0x4000"`) MSX-DOS never loads; cbios-disk-rom-3 worked there (scratchpad/AE_mirror_page2.out).
+only (`size="0x4000"`) MSX-DOS never loads; cbios-disk-rom-3 worked there (evidence/AE_mirror_page2.out).
 
 Only one disk interface is supported. A second one initialised before this one is not handled (Joost, 2026-11-26:
 deferred, very low priority).
@@ -257,5 +257,5 @@ There are also BASIC-side differences, which a BASIC-less C-BIOS never meets:
   ([D-F37DTERMLINE](../../todo/open/D-F37DTERMLINE.md));
 - BOTTOM is ignored ([D-BOTTOMIGN](../../todo/open/D-BOTTOMIGN.md)).
 
-The real-disk corpus (`scratchpad/diskcorpus_run.py`) is the broader check: 143 images, most of which run on both
+The real-disk corpus (`evidence/diskcorpus_run.py`) is the broader check: 143 images, most of which run on both
 zerobas and the CF-3300.

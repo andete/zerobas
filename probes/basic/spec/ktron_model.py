@@ -2,7 +2,7 @@
 # Copyright (c) 2026 Joost Yervante Damad
 # SPDX-License-Identifier: BSD-2-Clause
 """The rule builders for TRON / TROFF / REM's EXECUTABLE RULES (docs/spec-method.md §3a, docs/keywords/spec-plan.md
-region 6). The cases come from probes/basic/spec/ktron.py's committed run (scratchpad/KTN_run1.out): each case's
+region 6). The cases come from probes/basic/spec/ktron.py's committed run (evidence/KTN_run1.out): each case's
 normalised SCREEN. The model is kstop_model.py's small BASIC, the one interpreter for every screen-reading keyword
 probe: it prints `[n]` -- no new line of its own -- each time a program line is entered from its top (never for a
 statement typed at the prompt), and reads a REM, or an apostrophe, as the rest of the line."""

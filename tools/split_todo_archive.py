@@ -56,7 +56,7 @@ import todo_inventory                                            # noqa: E402
 import todo_items                                                # noqa: E402
 SRC = os.path.join(ROOT, "TODO.md")
 DST = os.path.join(ROOT, "docs", "TODO-done.md")
-VERDICTS = os.path.join(ROOT, "scratchpad", "sweep_verdicts.json")
+VERDICTS = os.path.join(ROOT, "evidence", "sweep_verdicts.json")
 
 HEADER = """<!--
 Copyright (c) 2026 Joost Yervante Damad
@@ -76,7 +76,7 @@ blocks were live residuals written up inside a closed block**, which is why
 verdicted **not live** were moved; four closed blocks stayed behind because
 their verdict is LIVE. Record:
 [`docs/todo-sweep-2026-08-26.md`](todo-sweep-2026-08-26.md), verdicts
-`scratchpad/sweep_verdicts.json`.
+`evidence/sweep_verdicts.json`.
 
 ⚠️ **THIS FILE IS A RECORD, NOT A WORK LIST.** Nothing here is a task. If a
 block here turns out to still be live, it belongs back in `TODO.md` as an open

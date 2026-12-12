@@ -3,7 +3,7 @@
       🎚️ TIER 6 — one value at one edge: a `%`-marked string at exactly -32768 (or -32768.x), an error where the
       reference returns a number.
       🤖 **AUTONOMOUS** — measured by [`knum.py`](../../probes/basic/spec/knum.py) ->
-      [`KNM_run1.out`](../../scratchpad/KNM_run1.out), rule R-VAL-SUFFIX on [VAL.md](../../docs/keywords/VAL.md). On
+      [`KNM_run1.out`](../../evidence/KNM_run1.out), rule R-VAL-SUFFIX on [VAL.md](../../docs/keywords/VAL.md). On
       the reference `%` cuts the value toward zero and THEN tests -32768..32767: `"-32768%"` and `"-32768.5%"` are
       -32768, `"-32769%"` and `"32768%"` error 6, `"32767.9%"` 32767, `"-1.5%"` -1 (KNM VL 187-193). zerobas agrees on
       all of them except the two at -32768, which are error 6 here (KNM VL 189, 192): it overflows from a MAGNITUDE

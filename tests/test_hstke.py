@@ -4,11 +4,11 @@
 published hook H.STKE ($FEDA) where the CF-3300 does, with every register kept.
 
 Measured on the CF-3300 with our own handler counting calls
-(scratchpad/stke_when*.out): CLEAR, NEW, LOAD, RUN, a typed program line and an
+(evidence/stke_when*.out): CLEAR, NEW, LOAD, RUN, a typed program line and an
 untrapped error call it once each; the start of BASIC once, after the banner;
 a direct statement, GOTO, STOP, CONT and END never. zerobas never called it, and
 MemMan's `No free segment for MemMan` comes from it. The emulator rows on zerobas
-are scratchpad/stke_when_zb.out; this file pins the helper's contract and the
+are evidence/stke_when_zb.out; this file pins the helper's contract and the
 two NEW entries.
 """
 

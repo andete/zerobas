@@ -9,7 +9,7 @@ SPDX-License-Identifier: BSD-2-Clause
 > found no unpinned behaviour that rounds 6-7 left open -- a failed read does not restart DSKCHG's count, B $FF
 > means "differs" (C above or below) -- only combinations, now [A] below, and citations, fixed
 > (docs/spec-method.md §7, the small-call stop). Seven measured rounds; rounds 3-7 answer passes 1-3
-> (scratchpad/DENT_review1.md to DENT_review3.md). Measured on the VG-8020 with an
+> (evidence/DENT_review1.md to DENT_review3.md). Measured on the VG-8020 with an
 > NMS 1200 disk interface.
 
 ## Summary
@@ -27,7 +27,7 @@ zerobas's disk ROM fills the same block, but never answers B $FF (D-DSKCHGFF), k
 (B 1 at two seconds, D-DSKCHGTIME), returns other registers when it reads (D-DSKCHGREGS), and its
 GETDPB reads the disk, which restarts the count (D-GETDPBMEDIA).
 
-**A third interface.** The NMS 8250's built-in drive (MSX2; rows N, scratchpad/XDENT1_run3.out to XDENT7_run3.out) answers every
+**A third interface.** The NMS 8250's built-in drive (MSX2; rows N, evidence/XDENT1_run3.out to XDENT7_run3.out) answers every
 case's B the same -- the 48 / 96-interrupt windows, "changed" against C, the empty drive -- so the model is not
 the NMS 1200's alone. Its own: interrupts are ON after every call (off on the NMS 1200), and the HL a read
 leaves points into its own ROM.
@@ -38,13 +38,13 @@ References: the Philips VG-8020 with an NMS 1200 disk interface (row `D`). Ours:
 The VG-8020 alone (row `N`) has no disk ROM.
 
 **Evidence.** **[XE1 n]** / **[XE2 n]**: step `n` of the XDENT1 probe, run 1
-([`scratchpad/XDENT1_run1.out`](../../scratchpad/XDENT1_run1.out)), or of XDENT2, run 1
-([`scratchpad/XDENT2_run1.out`](../../scratchpad/XDENT2_run1.out)). `probes/bios/spec/xdent1.asm` and
+([`evidence/XDENT1_run1.out`](../../evidence/XDENT1_run1.out)), or of XDENT2, run 1
+([`evidence/XDENT2_run1.out`](../../evidence/XDENT2_run1.out)). `probes/bios/spec/xdent1.asm` and
 `xdent2.asm` document the frame and the 30-byte record (as on [GETDPB's page](GETDPB.md)); **[XE3 n]** to
 **[XE7 n]**: XDENT3 to XDENT7, run 1 each
-([`XDENT3_run1.out`](../../scratchpad/XDENT3_run1.out), [`XDENT4_run1.out`](../../scratchpad/XDENT4_run1.out),
-[`XDENT5_run1.out`](../../scratchpad/XDENT5_run1.out), [`XDENT6_run1.out`](../../scratchpad/XDENT6_run1.out),
-[`XDENT7_run1.out`](../../scratchpad/XDENT7_run1.out)): XDENT3 adds a busy wait with interrupts off;
+([`XDENT3_run1.out`](../../evidence/XDENT3_run1.out), [`XDENT4_run1.out`](../../evidence/XDENT4_run1.out),
+[`XDENT5_run1.out`](../../evidence/XDENT5_run1.out), [`XDENT6_run1.out`](../../evidence/XDENT6_run1.out),
+[`XDENT7_run1.out`](../../evidence/XDENT7_run1.out)): XDENT3 adds a busy wait with interrupts off;
 XDENT5 and XDENT6 run with drive A EMPTY; XDENT7 enters with C $FA. Every DSKCHG enters with A 0 (drive A), F 0, B 0, C $F9 (XE3 0, XE4 1, XE4 2: $F8), DE 0, HL $A400
 (filled with $E5), interrupts off. The rules' model counts the probes' waits in timer interrupts
 (`probes/bios/spec/xdent_common.py`, `timeline`).
@@ -79,7 +79,7 @@ five GETDPB calls.
 
 ## On later generations (MSX2, MSX2+)
 
-Measured 2026-11-23 on the HB-F900 and NMS 8250 (MSX2) and the FS-A1WSX (MSX2+), each with its own built-in drive and disk ROM: the page's probes through `probes/bios/biosl_run.py --row msx2all` ([scratchpad/AE_m1on2/xdent1.out](../../scratchpad/AE_m1on2/xdent1.out), [scratchpad/AE_m1on2/xdent2.out](../../scratchpad/AE_m1on2/xdent2.out), [scratchpad/AE_m1on2/xdent3.out](../../scratchpad/AE_m1on2/xdent3.out), [scratchpad/AE_m1on2/xdent4.out](../../scratchpad/AE_m1on2/xdent4.out), [scratchpad/AE_m1on2/xdent5.out](../../scratchpad/AE_m1on2/xdent5.out), [scratchpad/AE_m1on2/xdent6.out](../../scratchpad/AE_m1on2/xdent6.out), [scratchpad/AE_m1on2/xdent7.out](../../scratchpad/AE_m1on2/xdent7.out)); triage [scratchpad/m1on2-triage-disk.md](../../scratchpad/m1on2-triage-disk.md). Each rule's check was run on each machine's capture: the NMS 8250's in row N (its own interface's row, which it reproduces), the others' in the VG-8020 + NMS 1200's.
+Measured 2026-11-23 on the HB-F900 and NMS 8250 (MSX2) and the FS-A1WSX (MSX2+), each with its own built-in drive and disk ROM: the page's probes through `probes/bios/biosl_run.py --row msx2all` ([evidence/AE_m1on2/xdent1.out](../../evidence/AE_m1on2/xdent1.out), [evidence/AE_m1on2/xdent2.out](../../evidence/AE_m1on2/xdent2.out), [evidence/AE_m1on2/xdent3.out](../../evidence/AE_m1on2/xdent3.out), [evidence/AE_m1on2/xdent4.out](../../evidence/AE_m1on2/xdent4.out), [evidence/AE_m1on2/xdent5.out](../../evidence/AE_m1on2/xdent5.out), [evidence/AE_m1on2/xdent6.out](../../evidence/AE_m1on2/xdent6.out), [evidence/AE_m1on2/xdent7.out](../../evidence/AE_m1on2/xdent7.out)); triage [evidence/m1on2-triage-disk.md](../../evidence/m1on2-triage-disk.md). Each rule's check was run on each machine's capture: the NMS 8250's in row N (its own interface's row, which it reproduces), the others' in the VG-8020 + NMS 1200's.
 
 | rule | HB-F900 | NMS 8250 | FS-A1WSX |
 |---|---|---|---|
@@ -89,7 +89,7 @@ Measured 2026-11-23 on the HB-F900 and NMS 8250 (MSX2) and the FS-A1WSX (MSX2+),
 | R-DC-F | HL $74EE (GETDPB's $F9 block on this ROM) [M] | holds (row N) [M] | holds (HL $7429) [M] |
 | every other rule | holds [M] | holds [M] | holds [M] |
 
-**On the turbo R** (FS-A1GT / FS-A1ST, measured 2026-11-23, D-TRSPEC): every case gives the same bytes as on the FS-A1WSX, on both models: the FS-A1WSX column above holds except HL after DSKCHG on the empty drive (xdent5 / xdent6, R-DC-NRREGS): $EF80 on the FS-A1GT, $EF85 on the FS-A1ST as on the A1WSX -- a work-area pointer, and the A1GT's disk work area sits 5 bytes lower [M] ([AE_trall/xdent1.out](../../scratchpad/AE_trall/xdent1.out), [AE_trall/xdent2.out](../../scratchpad/AE_trall/xdent2.out), [AE_trall/xdent3.out](../../scratchpad/AE_trall/xdent3.out), [AE_trall/xdent4.out](../../scratchpad/AE_trall/xdent4.out), [AE_trall/xdent5.out](../../scratchpad/AE_trall/xdent5.out), [AE_trall/xdent6.out](../../scratchpad/AE_trall/xdent6.out), [AE_trall/xdent7.out](../../scratchpad/AE_trall/xdent7.out); overview: [turbor/remeasured.md](../turbor/remeasured.md)).
+**On the turbo R** (FS-A1GT / FS-A1ST, measured 2026-11-23, D-TRSPEC): every case gives the same bytes as on the FS-A1WSX, on both models: the FS-A1WSX column above holds except HL after DSKCHG on the empty drive (xdent5 / xdent6, R-DC-NRREGS): $EF80 on the FS-A1GT, $EF85 on the FS-A1ST as on the A1WSX -- a work-area pointer, and the A1GT's disk work area sits 5 bytes lower [M] ([AE_trall/xdent1.out](../../evidence/AE_trall/xdent1.out), [AE_trall/xdent2.out](../../evidence/AE_trall/xdent2.out), [AE_trall/xdent3.out](../../evidence/AE_trall/xdent3.out), [AE_trall/xdent4.out](../../evidence/AE_trall/xdent4.out), [AE_trall/xdent5.out](../../evidence/AE_trall/xdent5.out), [AE_trall/xdent6.out](../../evidence/AE_trall/xdent6.out), [AE_trall/xdent7.out](../../evidence/AE_trall/xdent7.out); overview: [turbor/remeasured.md](../turbor/remeasured.md)).
 
 ## Open (not measured)
 
@@ -111,8 +111,8 @@ Measured 2026-11-23 on the HB-F900 and NMS 8250 (MSX2) and the FS-A1WSX (MSX2+),
   at 64 / 72 / 80 / 88 interrupts after a read) and `xdent9.asm` (56 twice, 48): the NMS 1200 reads at 56 (its
   count is 49 .. 56), the CF-3300 answers B 1 at 56 and reads at 64 (57 .. 64) -- about one second at each
   machine's 50 / 60 Hz. XDENT3 run on the CF-3300 row agrees with the NMS 1200 case for case on B
-  ([`XDENT3_cf3300.out`](../../scratchpad/XDENT3_cf3300.out), [`XDENT8_cf3300.out`](../../scratchpad/XDENT8_cf3300.out), [`XDENT8_run1.out`](../../scratchpad/XDENT8_run1.out), [`XDENT9_cf3300.out`](../../scratchpad/XDENT9_cf3300.out),
-  [`XDENT9_run1.out`](../../scratchpad/XDENT9_run1.out)). zerobas takes the CF-3300's: 60 (it was 100). The row-D runs (`XDENT1_run1.out` .. `XDENT7_run1.out`) were
+  ([`XDENT3_cf3300.out`](../../evidence/XDENT3_cf3300.out), [`XDENT8_cf3300.out`](../../evidence/XDENT8_cf3300.out), [`XDENT8_run1.out`](../../evidence/XDENT8_run1.out), [`XDENT9_cf3300.out`](../../evidence/XDENT9_cf3300.out),
+  [`XDENT9_run1.out`](../../evidence/XDENT9_run1.out)). zerobas takes the CF-3300's: 60 (it was 100). The row-D runs (`XDENT1_run1.out` .. `XDENT7_run1.out`) were
   re-run on 2026-12-03 after it and D-DSKCHGFF: the reference's readings byte for byte the same, the tables
   re-rendered -- R-DC-RECENT and R-DC-READ hold on zerobas now.
 

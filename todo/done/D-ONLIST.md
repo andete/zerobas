@@ -5,7 +5,7 @@
       reported *"anchor appears 2 times"* and that is what a duplicate span
       looks like from the outside.
       🔴 **RUN, NOT ASSUMED: `tools/dupspan_indep.py` DOES NOT SEE IT** —
-      `scratchpad/onlist_dupspan.out`, zero mentions of `esn_p1` or
+      `evidence/onlist_dupspan.out`, zero mentions of `esn_p1` or
       `esn_notlineno` in a report that lists 169 nominal bytes. The reason is
       structural: the two spans end in DIFFERENT jumps (`jr z,esn_found` vs
       `jr nz,esn_nocf`), so the identical part is a 4-instruction **PREFIX**,
@@ -19,8 +19,8 @@
       shared entry with the exit selected somehow, which is likely to cost more
       than it saves. Filed for the SWEEP, not for the carve.
       🟢 **THE SWEEP IS BUILT, 2026-09-09 (D-NGRAMCARVE,
-      [](../../scratchpad/pair_carve_scout.py),
-      [](../../scratchpad/ngram_carve.out)) — AND THIS ITEM WAS RIGHT THAT THE
+      [](../../evidence/pair_carve_scout.py),
+      [](../../evidence/ngram_carve.out)) — AND THIS ITEM WAS RIGHT THAT THE
       TOOLING QUESTION WAS WORTH MORE THAN THE FOUR BYTES.** The pair scout was
       2-instruction-only, so a THREE-instruction shared run was invisible to it
       exactly as it was to , for a different reason. Widened to
@@ -52,4 +52,4 @@
       🎚️ BUDGET — 4 B dup-span
       🤖 AUTONOMOUS — the sweep is the deliverable and the 4 B this item filed
       stays not-worth-taking. The candidates it found are the follow-on.
-      ✅ **CLOSED 2026-12-07 (D-ITEMTRIAGE):** its deliverable, the widened pair-carve sweep, is built (scratchpad/pair_carve_scout.py); its own 4 B stays not worth taking, as the item says.
+      ✅ **CLOSED 2026-12-07 (D-ITEMTRIAGE):** its deliverable, the widened pair-carve sweep, is built (evidence/pair_carve_scout.py); its own 4 B stays not worth taking, as the item says.

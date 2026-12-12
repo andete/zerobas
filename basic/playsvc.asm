@@ -60,7 +60,7 @@
 ; abort reach here too and were not measured separately). A zero tempo is the
 ; parser's cold-boot sign: the next PLAY re-runs pt_init (sub/playparse.asm), which
 ; seeds the defaults and the rings. Clobbers A.
-; Evidence: scratchpad/playbeepstate_measure.out.
+; Evidence: evidence/playbeepstate_measure.out.
 psv_flush:
                 xor     a
                 ld      (VCBA+VCX_TEMPO),a

@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: BSD-2-Clause
 """Host test for D-COPYSLOW step 3 S3: the CF-3300's FAT write-back (img_flush) and the dirty image.
 
-The CF-3300 (scratchpad/AE_m1_fatwb.out, M1; AE_m2_dirty.out, M2): no FAT write per cluster; at the end of a
+The CF-3300 (evidence/AE_m1_fatwb.out, M1; AE_m2_dirty.out, M2): no FAT write per cluster; at the end of a
 WRBLK call / a CLOSE the directory sector is written, then FAT copy 1 (all its sectors), read back, then FAT copy 2,
 read back. A mount past the 2-second window with a dirty image reads the media sector only and KEEPS the image.
 Joost's rulings: the read-back is read only (nothing compared, nothing stored); drive A only (B writes through).
@@ -181,7 +181,7 @@ def run():
     check(not carry(cpu) and log == [] and img_st() == 0x81, f"... within 2 s: {log} (want [])")
 
     # 7. rrnd_finish (WRBLK / WRRND / WRZER's end): NO write-back since D-BLKIOPERCALL (2026-12-02) -- the CF-3300
-    # writes its FAT at FCLOSE, not after each call (scratchpad/AE_fdcseq_calls.out); A and HL kept, the image dirty
+    # writes its FAT at FCLOSE, not after each call (evidence/AE_fdcseq_calls.out); A and HL kept, the image dirty
     st0 = img_st()
     cpu = call("rrnd_finish", a=0, hl=0x1234)
     check(log == [] and cpu.a == 0 and cpu.hl == 0x1234 and img_st() == st0,

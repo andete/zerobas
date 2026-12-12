@@ -3,7 +3,7 @@
       D-KWSPEC's flow region).**
       🎚️ TIER 3 — common errors: a program with `ON ERROR ... RESUME NEXT` around a faulty FOR HANGS on zerobas.
       🤖 **AUTONOMOUS** — measured by [`kfor.py`](../../probes/basic/spec/kfor.py) ->
-      [`KFR_run1.out`](../../scratchpad/KFR_run1.out), KFR FX 26, 32, 42 (first error / last error / body runs / I):
+      [`KFR_run1.out`](../../evidence/KFR_run1.out), KFR FX 26, 32, 42 (first error / last error / body runs / I):
       `FOR I=1 TO "A":WN%=WN%+1:NEXT` -- VG-8020 13 / 1 / 1 / I=1, zerobas 13 / 13 / 1 / I=2 (its NEXT stepped I);
       `FOR I=1 TO 3 STEP:...:NEXT` -- 24 / 1 / 1 there, 24 / 24 / 21 here (the probe's guard ended a loop that does not
       stop: the step was 0); `FOR I=1 TO 2 STEP "A":...` -- 13 / 1 / 1 there, 13 / 13 / 21 here. Without the guard the

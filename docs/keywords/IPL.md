@@ -55,8 +55,8 @@ Error 5
 ```
 
 Run on the VG-8020 and on zerobas on 2026-10-09; both print exactly this
-([`kwdoc_ipl.out`](../../scratchpad/kwdoc_ipl.out), from
-[`kwdoc_examples.py`](../../scratchpad/kwdoc_examples.py)).
+([`kwdoc_ipl.out`](../../evidence/kwdoc_ipl.out), from
+[`kwdoc_examples.py`](../../evidence/kwdoc_examples.py)).
 
 ## Differences from the reference
 
@@ -72,7 +72,7 @@ The one rung not yet proven is **RAM usage**.
   old note feared that trying it on the disk machine would write to the disk.
   Measured instead: the CF-3300 refuses it on sight, like the diskless
   VG-8020, so it is a plain MSX BASIC reserved word
-  ([`donothing_run.out`](../../scratchpad/donothing_run.out)).
+  ([`donothing_run.out`](../../evidence/donothing_run.out)).
 - **Does a word with no job count?** Joost ruled on 2026-09-17 that a keyword
   *"works correctly in the happy path, unless there is no happy path in which
   case it works correctly in the normal failing path"*. For `IPL` the refusal

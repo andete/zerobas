@@ -1,7 +1,7 @@
 ; Copyright (c) 2026 Joost Yervante Damad
 ; SPDX-License-Identifier: BSD-2-Clause
 ;
-; XBCON3 -- the BDOS's console INPUT functions through $F37D, round 3, answering review pass 2 (scratchpad/
+; XBCON3 -- the BDOS's console INPUT functions through $F37D, round 3, answering review pass 2 (evidence/
 ; BCON_review2.md): CONST with a key held and none waiting; $08 and DIRIO with a key held AND one waiting; console
 ; output (CONOUT) with the hold FULL and a key waiting; BUFIN started at column 2 (does it end at column 1, or where it
 ; started?). XBCON1's frame and 24-byte record (probes/bios/spec/xbcon1.asm); the hold carries over between cases.

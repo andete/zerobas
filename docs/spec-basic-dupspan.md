@@ -41,7 +41,7 @@ into a tenant.
 
 ## 2. The supply, and why the sweep's table is not the answer
 
-[`scratchpad/dupspan_sweep.py`](../scratchpad/dupspan_sweep.py) walks the main
+[`evidence/dupspan_sweep.py`](../evidence/dupspan_sweep.py) walks the main
 image's 1467 non-empty label-to-label spans and groups the byte-identical ones.
 At `d4e3037` it reported **55 groups, 463 B "recoverable"**. That number is not a
 price and the tool says so: it cannot see **fallthrough entries** or **`jr`
@@ -163,7 +163,7 @@ made to it, and thirteen aliases are thirteen chances for a row set to have been
 blind all along. So the falsification here is not "does it still work" but
 **"can each collapsed site still be told apart from the others?"**
 
-[`scratchpad/dupspan_probe.py`](../scratchpad/dupspan_probe.py) is one row per
+[`evidence/dupspan_probe.py`](../evidence/dupspan_probe.py) is one row per
 site (18 rows, 13 named sites), read through `ON ERROR GOTO 900` +
 `PRINT ERR` — which is not decoration: `raise_error` is **trappable** and
 `stmt_error` is not, so a row that reached ERR 2 by the wrong mechanism would
@@ -198,7 +198,7 @@ static gate green, none of them moved by the carve:
 proves nothing. Every one of the thirteen `rc=` lines was read, and every log
 checked non-empty.
 
-[`scratchpad/dupspan_knives.py`](../scratchpad/dupspan_knives.py) — §5.
+[`evidence/dupspan_knives.py`](../evidence/dupspan_knives.py) — §5.
 
 
 ---

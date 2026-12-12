@@ -13,10 +13,10 @@
       "k:6030" in the plan) covers the normal layout only.
       Where it goes: D-COPYSLOW step 3 deletes four of the seven cells and gives FAT_DEFER / RND_HSEC / the allocation
       hint new homes; its S4 decides the CTRL layout from M3 (where the CF-3300 puts drive A's FAT image when booted with
-      CTRL -- unmeasured: the CF's own slots 1-6 at HIMEM $E48D would reach $E5A8 too). scratchpad/copyslow_fatimage_plan.md.
+      CTRL -- unmeasured: the CF's own slots 1-6 at HIMEM $E48D would reach $E5A8 too). evidence/copyslow_fatimage_plan.md.
       ➡️ FIRST: a run that shows it (CTRL boot, OPEN #6, PRINT# past a cluster, CLOSE, then the disk's FAT) on zerobas,
       and M3 on the CF-3300.
-      ✅ **SHOWN BY A RUN (2026-12-01, [AE_m3_ctrl.out](../../scratchpad/AE_m3_ctrl.out), bfiles_probe.py MFCTRL2):** CTRL boot, MAXFILES=6, six files opened -- zerobas
+      ✅ **SHOWN BY A RUN (2026-12-01, [AE_m3_ctrl.out](../../evidence/AE_m3_ctrl.out), bfiles_probe.py MFCTRL2):** CTRL boot, MAXFILES=6, six files opened -- zerobas
         writes $E4CB-$E5A8 (the six slots, the CF's own addresses) including $E595-$E5A0, the parked FAT cells; FILES
         then writes $E59B-$E59D (FAT_ALLOCHINT / FAT_DEFER) over slot 6's bytes. The CF-3300 keeps its FAT image at
         $E5A9 there, right above slot 6 (D-COPYSLOW M3). The fix is step 3's layout (S4); no corruption of the disk was
@@ -26,7 +26,7 @@
         run), the CF's media-buffer span, which zerobas does not use. Slots 1-5 keep the CF's addresses ($E4CB-$E583).
         dout_row's body (dout_row_b, disk/fat.asm) returns it for channel 6; dout_blk maps it back to channel 6; an
         assert keeps CTRL's slots 1-5 below the FAT image. The CF-3300 instead shifts its whole work area ~20 B up under
-        CTRL (scratchpad/AE_s4_ctrllayout.out) -- zerobas's buffers are fixed, so slot 6's address on a CTRL boot is
-        the one divergence. Witness: [AE_s4_ctrl_zb.out](../../scratchpad/AE_s4_ctrl_zb.out) (CTRL boot, six files open, FILES): the OPENs write
+        CTRL (evidence/AE_s4_ctrllayout.out) -- zerobas's buffers are fixed, so slot 6's address on a CTRL boot is
+        the one divergence. Witness: [AE_s4_ctrl_zb.out](../../evidence/AE_s4_ctrl_zb.out) (CTRL boot, six files open, FILES): the OPENs write
         $E4CB-$E583 and the image from $E594, nothing in $E584-$E593; 🔮 HIT. bootkeys, diskbasic, fcb0, closefail,
         nobasic, diskguard, dskib, copy, programs, diskfull, asavechan, bdos, dossession, tgtspc green; 103 unit tests.

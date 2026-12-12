@@ -14,7 +14,7 @@
 ;   +16 PUTPNT (2), +18 GETPNT (2), +20 CSRX, +21 CSRY, +22 CHSNS (1 = a character waits), +23 CHGET's character,
 ;   +24 PUTPNT, +26 GETPNT after CHGET, +28 KEYBUF (40), +68 $FC18..$FC1A, +79 $5E (sentinel).
 ; Run: python3 -u probes/bios/biosl_run.py probes/bios/spec/xsubpch2.asm --row msx2all
-; Decode: python3 scratchpad/xsubpch_decode.py --r2 scratchpad/AE_xsubpch2_msx2.out
+; Decode: python3 evidence/xsubpch_decode.py --r2 evidence/AE_xsubpch2_msx2.out
 ;
 ; CLEAN-ROOM: 100% own code; published BIOS entries and work-area cells. No ROM byte read.
 ;

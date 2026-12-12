@@ -92,6 +92,6 @@ sse_eol:                                    ; (or HL on the line's own $00)
                 ; does. Advancing past the
                 ; terminator would run the bytes after the last line as statements.
                 ; CURLINE is already the erroring line's.
-                ; Evidence: scratchpad/resnextlast_measure.out.
+                ; Evidence: evidence/resnextlast_measure.out.
                 ld      (SSE_OUT),hl
                 ret

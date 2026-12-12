@@ -91,8 +91,8 @@ Error 5
 ```
 
 Run on the VG-8020 and on zerobas on 2026-10-09; both print exactly this
-([`kwdoc_sqr.out`](../../scratchpad/kwdoc_sqr.out), from
-[`kwdoc_examples.py`](../../scratchpad/kwdoc_examples.py)).
+([`kwdoc_sqr.out`](../../evidence/kwdoc_sqr.out), from
+[`kwdoc_examples.py`](../../evidence/kwdoc_examples.py)).
 
 ## The specification
 
@@ -111,7 +111,7 @@ The tables are generated from the checks, so a sentence here cannot say more tha
 
 **Evidence.** One probe, [`probes/basic/spec/kmath.py`](../../probes/basic/spec/kmath.py) (the maths region's first,
 on the shared RAM-record harness [`ramrec.py`](../../probes/basic/spec/ramrec.py)), typed on both machines; run file
-[`scratchpad/KMA_run1.out`](../../scratchpad/KMA_run1.out) (2026-11-24; zerobas's side on that day's build). The
+[`evidence/KMA_run1.out`](../../evidence/KMA_run1.out) (2026-11-24; zerobas's side on that day's build). The
 argument is `READ` into a variable of the case's own type (`N%`, `N!` or `N#`) and that variable's own bytes are
 recorded before the call, so the rules work from the exact value given. Each case is evaluated twice: `R=SQR(N)`,
 with `R` a double whose 8 bytes are recorded, and `Q=USR(SQR(N))`, where `USR` is the probe's own 18-byte routine
@@ -213,7 +213,7 @@ scratch cells of its own for the calculation.
 - [A] Whether the reference's root is ever more than 3 units of the 14th digit away: 61 non-exact roots measured; the bound is the measured range rounded up.
 - [A] R-SQR-NEAR does not pin the reference's own digits: an implementation anywhere within 3 units of the exact root
   passes it, whether or not it matches the VG-8020 -- zerobas's correctly rounded root does. The reference's bytes are
-  recorded for all 61 roots ([`KMA_run1.out`](../../scratchpad/KMA_run1.out)) but no rule reads them byte for byte:
+  recorded for all 61 roots ([`KMA_run1.out`](../../evidence/KMA_run1.out)) but no rule reads them byte for byte:
   the 2026-07-13 ruling keeps zerobas correctly rounded (Differences). A rule holding zerobas to correct rounding
   (within 0.5 unit, `SQR(99.99998)` the declared exception) would pin OUR side; it is not written.
 
@@ -238,7 +238,7 @@ scratch cells of its own for the calculation.
   [spec-basic-malformed-call-syntax-error.md](../spec-basic-malformed-call-syntax-error.md).
 - **The whole error set was measured on the reference** (D-KWT6, 2026-09-27):
   wrong type, no argument, an extra argument, `SQR(-1)` and `SQR(0)`; zerobas
-  matched every case ([`t6enum_run.out`](../../scratchpad/t6enum_run.out)).
+  matched every case ([`t6enum_run.out`](../../evidence/t6enum_run.out)).
 
 ## Where it lives
 

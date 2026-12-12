@@ -16,7 +16,7 @@
 ; next BLTMV write garbage on the references, so the debugger reads it), and $D200-$D25F is preset $EE (was
 ; -$D22B). The case's last byte is now flags: bit 0 the destination is RAM, bit 1 the call goes through SUBROM
 ; ($015C) instead of EXTROM, bit 2 the window is NOT preset (it holds the source / the cleared screen), bit 3 the
-; RAM record is 96 bytes ($D200-$D25F) instead of 44. Decoder: scratchpad/xsubblt_decode.py.
+; RAM record is 96 bytes ($D200-$D25F) instead of 44. Decoder: evidence/xsubblt_decode.py.
 ; Run: python3 -u probes/bios/biosl_run.py probes/bios/spec/xsubblt.asm --row msx2all
 ;
 ; CLEAN-ROOM: 100% own code; published BIOS entries and work-area cells, the VDP's published ports.

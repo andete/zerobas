@@ -5,8 +5,8 @@ boot code's environment) answers $09 STROUT, $11 SFIRST and $12 SNEXT, and $1A
 SETDTA also writes the work-area DTA cell $F23D.
 
 Measured first: ROBOCOP's boot loader calls $09, $1A, $11, $0F, $27 and runs on the
-CF-3300 (scratchpad/bootpath_robocop_bdos.out); the CF-3300's SETDTA from BASIC
-leaves the DTA in $F23D (scratchpad/bdos_dtacell.out). The bodies are trapped
+CF-3300 (evidence/bootpath_robocop_bdos.out); the CF-3300's SETDTA from BASIC
+leaves the DTA in $F23D (evidence/bdos_dtacell.out). The bodies are trapped
 here -- the dispatch and the cell are what this slice adds; the root walk
 (sfirst_body / snext_body) and the '$'-string printer were already in use.
 """
@@ -122,7 +122,7 @@ def run():
         check(cpu.a == 0x00, f"BDOS ${fn:02X} (no row): A = ${cpu.a:02X} (want $00, the CF-3300's answer)")
 
     # --- D-COPYSLOW 2.1: the $F37D door (install_f37d) -- a 5-byte CALLF at $F331, the CF-3300's ----------
-    # (scratchpad/door_probe.py: the CF's door runs whatever page 0 holds at $0030 -- no page-0 test, so the
+    # (evidence/door_probe.py: the CF's door runs whatever page 0 holds at $0030 -- no page-0 test, so the
     # caller's CALLF does the slot work; the old 28 B stub's CALSLT / bridge rows went with it)
     m = Machine(ROM, SYM, rom_base=DISK_BASE)
     m.poke(m.addr("HOOK_SLOT"), b"\x87")
@@ -134,7 +134,7 @@ def run():
           f"$F37D door at ${door:04X} = {m.peek(door, 5).hex(' ')} (want $F331 = {want.hex(' ')})")
     # ... and the page-0 table lays the RST vectors ONLY -- no $0005 entry (D-BOOTP0, 2026-11-27: the CF-3300's
     # page 0 at the boot code's entry has vectors at $000C/$0014/$001C/$0024/$0030/$0038 and zeros elsewhere,
-    # scratchpad/AE_bootp0_page0.out; D-BOOTREGS's $0005 -> BR_BDOS, pinned here until then, came from a misread trace)
+    # evidence/AE_bootp0_page0.out; D-BOOTREGS's $0005 -> BR_BDOS, pinned here until then, came from a misread trace)
     m = Machine(ROM, SYM, rom_base=DISK_BASE)
     tab, rows = m.addr("p0_env_tab"), []
     while True:

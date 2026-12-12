@@ -69,7 +69,7 @@ still holds.
 * `probes/basic/basic_probe_editverb.py` — `probes/` is swept and `.py` is in
   `SWEEP_EXTS`. **+1: 701 → 702.**
 * Everything else is an edit to a swept file.
-* Nothing lands in `scratchpad/` (not swept) and nothing in `tools/` or `sub/`
+* Nothing lands in `evidence/` (not swept) and nothing in `tools/` or `sub/`
   **prose** that the dead-code sweep roots on — but `sub/lineedit.asm` gains
   ~170 lines of comment, and `check_dead_code.py` reads comments for its
   `external_names`. Predicted seeds unchanged at main **285** / sub **102**;

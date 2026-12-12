@@ -3,7 +3,7 @@
       🎚️ TIER 6 — the value is 0 on both machines (exponent byte 0); only the result's bytes (VARPTR / PEEK, a USR
       routine's DAC) differ, and only in the one state out of 10^14 that is 0.
       🤖 **AUTONOMOUS** — measured by [`krnd.py`](../../probes/basic/spec/krnd.py) (groups SQ2, FX) ->
-      [`KRN_run1.out`](../../scratchpad/KRN_run1.out); rules R-RND-VALUE, R-RND-SEED, R-RND-REPEAT, R-RND-TYPE on
+      [`KRN_run1.out`](../../evidence/KRN_run1.out); rules R-RND-VALUE, R-RND-SEED, R-RND-REPEAT, R-RND-TYPE on
       [RND.md](../../docs/keywords/RND.md). `RND(-.30494897914141#)` (the reseed whose next state is 0) is 00 00 00 00
       00 00 00 00 there and 00 30 49 48 97 91 41 41 here -- the ARGUMENT's digit bytes under exponent 0; `RND(0)` and
       `USR(RND(0))` in state 0 give 00 14 43 70 00 ... / 00 14 40 30 00 ... here (other scratch), and so does

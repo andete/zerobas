@@ -24,7 +24,7 @@ References: the Philips VG-8020's main BIOS, alone (row `N`) and with an NMS 120
 (row `D`). Ours: the C-BIOS repack, diskless on row `N`, the disk build on `D`.
 
 **Evidence.** **[XP rNN]**: case `NN` of the XSPR probe, run 3, on row `r`, both rows in
-[`scratchpad/XSPR_run3.out`](../../scratchpad/XSPR_run3.out) (the two rows recorded the same bytes).
+[`evidence/XSPR_run3.out`](../../evidence/XSPR_run3.out) (the two rows recorded the same bytes).
 `probes/bios/spec/xspr.asm` documents the case table and the 20-byte record:
 - Per case the probe sets RG1SAV ($F3E0), PATBAS ($F926) and ATRBAS ($F928) by hand, then BC $1357,
   DE $9BDF, HL $2468, IX $4321 and IY $8765 (all complemented in odd cases), the case's A, entry F
@@ -65,13 +65,13 @@ None measured: every rule holds on zerobas.
 
 ## On later generations (MSX2, MSX2+)
 
-Measured 2026-11-23 on the HB-F900 and NMS 8250 (MSX2) and the FS-A1WSX (MSX2+): this page's probes through `probes/bios/biosl_run.py --row msx2all` -- [scratchpad/AE_m1on2/xspr.out](../../scratchpad/AE_m1on2/xspr.out); triage: [scratchpad/m1on2-triage-slots.md](../../scratchpad/m1on2-triage-slots.md).
+Measured 2026-11-23 on the HB-F900 and NMS 8250 (MSX2) and the FS-A1WSX (MSX2+): this page's probes through `probes/bios/biosl_run.py --row msx2all` -- [evidence/AE_m1on2/xspr.out](../../evidence/AE_m1on2/xspr.out); triage: [evidence/m1on2-triage-slots.md](../../evidence/m1on2-triage-slots.md).
 
 | rule | MSX2 (HB-F900, NMS 8250) | MSX2+ (FS-A1WSX) |
 |---|---|---|
 | every rule | holds [M] | holds [M] |
 
-**On the turbo R** (FS-A1GT / FS-A1ST, measured 2026-11-23, D-TRSPEC): every case gives the same bytes as on the VG-8020 and the FS-A1WSX, on both models: every rule holds as above [M] ([AE_trall/xspr.out](../../scratchpad/AE_trall/xspr.out); overview: [turbor/remeasured.md](../turbor/remeasured.md)).
+**On the turbo R** (FS-A1GT / FS-A1ST, measured 2026-11-23, D-TRSPEC): every case gives the same bytes as on the VG-8020 and the FS-A1WSX, on both models: every rule holds as above [M] ([AE_trall/xspr.out](../../evidence/AE_trall/xspr.out); overview: [turbor/remeasured.md](../turbor/remeasured.md)).
 
 ## Open (not measured)
 

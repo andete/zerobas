@@ -26,7 +26,7 @@ zerobas's diskless build does all of it the same.
 Reference: the Philips VG-8020's main BIOS. Ours: the C-BIOS repack.
 
 **Evidence.** **[XD n]**: case `n` of the XDCOMPR probe, run 1,
-[`scratchpad/XDCOMPR_run1.out`](../../scratchpad/XDCOMPR_run1.out).
+[`evidence/XDCOMPR_run1.out`](../../evidence/XDCOMPR_run1.out).
 `probes/bios/spec/xdcompr.asm` documents the order and the 3-byte record:
 - H, D, L and E each take one of {00, 01, 5A, 7F, 80, FE, FF}: every combination, h outermost.
 - Entry A is $A7 and entry F $00. BC, IX and IY carry markers; BC, DE, HL, IX and IY are compared after
@@ -56,13 +56,13 @@ None measured: every rule holds on zerobas.
 
 ## On later generations (MSX2, MSX2+)
 
-Measured 2026-11-23 on the HB-F900 and NMS 8250 (MSX2) and the FS-A1WSX (MSX2+): this page's probes through `probes/bios/biosl_run.py --row msx2all` -- [scratchpad/AE_m1on2/xdcompr.out](../../scratchpad/AE_m1on2/xdcompr.out); triage: [scratchpad/m1on2-triage-slots.md](../../scratchpad/m1on2-triage-slots.md).
+Measured 2026-11-23 on the HB-F900 and NMS 8250 (MSX2) and the FS-A1WSX (MSX2+): this page's probes through `probes/bios/biosl_run.py --row msx2all` -- [evidence/AE_m1on2/xdcompr.out](../../evidence/AE_m1on2/xdcompr.out); triage: [evidence/m1on2-triage-slots.md](../../evidence/m1on2-triage-slots.md).
 
 | rule | MSX2 (HB-F900, NMS 8250) | MSX2+ (FS-A1WSX) |
 |---|---|---|
 | every rule | holds [M] | holds [M] |
 
-**On the turbo R** (FS-A1GT / FS-A1ST, measured 2026-11-23, D-TRSPEC): every case gives the same bytes as on the VG-8020 and the FS-A1WSX, on both models: every rule holds as above [M] ([AE_trall/xdcompr.out](../../scratchpad/AE_trall/xdcompr.out); overview: [turbor/remeasured.md](../turbor/remeasured.md)).
+**On the turbo R** (FS-A1GT / FS-A1ST, measured 2026-11-23, D-TRSPEC): every case gives the same bytes as on the VG-8020 and the FS-A1WSX, on both models: every rule holds as above [M] ([AE_trall/xdcompr.out](../../evidence/AE_trall/xdcompr.out); overview: [turbor/remeasured.md](../turbor/remeasured.md)).
 
 ## Open (not measured)
 

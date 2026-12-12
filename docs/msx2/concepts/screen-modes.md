@@ -5,7 +5,7 @@ SPDX-License-Identifier: BSD-2-Clause
 
 # Screen modes on the MSX2 / MSX2+ — the sub-ROM's mode and text entries
 
-> **Spec:** DRAFT 0 (2026-11-23), from the published interface; the mode calls' measurements (HB-F900, NMS 8250, FS-A1WSX: [xmode.asm](../../../probes/bios/spec/xmode.asm), [scratchpad/AE_xmode_msx2_decoded.out](../../../scratchpad/AE_xmode_msx2_decoded.out); [xmode2.asm](../../../probes/bios/spec/xmode2.asm), [scratchpad/AE_xmode2_msx2_decoded.out](../../../scratchpad/AE_xmode2_msx2_decoded.out)) are cited here where they settle a shared fact; the rules themselves are on the call pages.
+> **Spec:** DRAFT 0 (2026-11-23), from the published interface; the mode calls' measurements (HB-F900, NMS 8250, FS-A1WSX: [xmode.asm](../../../probes/bios/spec/xmode.asm), [evidence/AE_xmode_msx2_decoded.out](../../../evidence/AE_xmode_msx2_decoded.out); [xmode2.asm](../../../probes/bios/spec/xmode2.asm), [evidence/AE_xmode2_msx2_decoded.out](../../../evidence/AE_xmode2_msx2_decoded.out)) are cited here where they settle a shared fact; the rules themselves are on the call pages.
 >
 > Goldfish pass 1 (test writer) 2026-11-23: 2 findings, 2 measured, 0 moved to open.
 

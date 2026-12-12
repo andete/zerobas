@@ -9,7 +9,7 @@ divergence found while testing a path its own rows never reach.*
 sub page 0 −6 B (2335 → 2329).** The slice GIVES BACK low-region bytes: the
 error tail it rewrites is shorter than the one it replaces.
 
-**Rows: `scratchpad/strlong_probe.py`.** ⚠️ **THE DENOMINATOR GREW DURING THE
+**Rows: `evidence/strlong_probe.py`.** ⚠️ **THE DENOMINATOR GREW DURING THE
 SLICE AND THE TWO READINGS ARE NOT ON THE SAME ONE.** The first run had **17
 rows and 14 DIFF** (`/tmp/zerobas/sl_run1.out`); §6's diagnosis added four more,
 and the final run has **20 rows and 3 DIFF** (`sl_run4.out`). The like-for-like
@@ -17,7 +17,7 @@ comparison is knife **K-SL0**, which reverts BOTH sites and re-reads the 20-row
 set: it moves **13** rows, every one of them away from both references, so on
 one denominator the slice is **16 DIFF → 3 of 20**. ⚠️ **7 rows do not move
 under the full revert** and therefore prove nothing about the fix on their own —
-which is what K-SL4 and K-SL5 exist to cover. Knives: `scratchpad/strlong_knives.py`.
+which is what K-SL4 and K-SL5 exist to cover. Knives: `evidence/strlong_knives.py`.
 
 ---
 
@@ -129,7 +129,7 @@ comes from.
 
 ## 7. FALSIFICATION
 
-Five knives, `scratchpad/strlong_knives.py`, each restoring every file it
+Five knives, `evidence/strlong_knives.py`, each restoring every file it
 touched via `try/finally` AND `atexit` (D-KNIFEGUARD).
 
 | knife | cut | must move |

@@ -10,7 +10,7 @@ A copy of disk/test720.dsk gets A.DAT, B.DAT, C.DAT (one cluster each, consecuti
     CLOSE
 and the image's FAT is read on the host: C's chain. First-free -> C continues into B's freed cluster; from-last ->
 into the cluster after C's. Black box: our disk image, our program.
-PIN: the CF-3300's reading (scratchpad/AE_m5_alloc.out): C 11 -> 12 -> 13, B's freed 10 left behind. Exit 0 the chain
+PIN: the CF-3300's reading (evidence/AE_m5_alloc.out): C 11 -> 12 -> 13, B's freed 10 left behind. Exit 0 the chain
 is the CF's, 1 it differs, 2 no reading.
     python3 -u probes/disk/allocorder_acceptance.py [MACHINE ...]
 """

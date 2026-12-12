@@ -1,8 +1,8 @@
 # D-NGRAM18 — one `req_gosub`, and two knives that were invisible to their own rows
 
 *2026-08-31. `basic/interp.asm` (body), `basic/program.asm` (4 sites). Probe
-`scratchpad/reqgosub_probe.py` (12 rows, three machines), arms
-`scratchpad/reqgosub_knives.py`.*
+`evidence/reqgosub_probe.py` (12 rows, three machines), arms
+`evidence/reqgosub_knives.py`.*
 
 **Cost: −14 B** — main page 1 357 → **371**. **Rows: 12, DIFF 0 before and
 after.**
@@ -59,7 +59,7 @@ build". **True of this probe, and wrong about the tree**:
 `probes/basic/basic_probe_stop_trap.py` already presses Ctrl-STOP through
 openMSX's key matrix, and there are five trap probes beside it.
 
-Re-scored against it (`scratchpad/reqgosub_trapknives.py`):
+Re-scored against it (`evidence/reqgosub_trapknives.py`):
 
 | cut | rows moved |
 |---|---|

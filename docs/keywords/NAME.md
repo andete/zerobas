@@ -82,8 +82,8 @@ PROG    .BAS PROG2   .BAS PROG3   .BAS
 ```
 
 Run on the CF-3300 and on zerobas on 2026-10-09; both print exactly this
-([`kwdoc_name.out`](../../scratchpad/kwdoc_name.out), from
-[`kwdoc_examples.py`](../../scratchpad/kwdoc_examples.py)).
+([`kwdoc_name.out`](../../evidence/kwdoc_name.out), from
+[`kwdoc_examples.py`](../../evidence/kwdoc_examples.py)).
 
 ## Differences from the reference
 
@@ -99,15 +99,15 @@ The one rung not yet proven is **RAM usage**.
   and lower case distinct, while its disk treats both spellings as one file:
   with `TS.DAT` open, `NAME "ts.dat" AS "UU.DAT"` renames it there and was refused
   here; it now renames it here too. The disk itself is upper case on both machines
-  ([`fcbcase2_run.out`](../../scratchpad/fcbcase2_run.out),
-  [`fcbcase_run.out`](../../scratchpad/fcbcase_run.out)).
+  ([`fcbcase2_run.out`](../../evidence/fcbcase2_run.out),
+  [`fcbcase_run.out`](../../evidence/fcbcase_run.out)).
 - **The clock stopped while the disk worked** (fixed 2026-10-10, D-HOOKDI):
   `NAME` kept `TIME` running for 8 % of its work here, against 56 % on the
   CF-3300; now 14 %. The disk ROM's code ran with interrupts off, so keys typed meanwhile
   were lost too. The CF-3300 switches them off only while it moves each
   sector, and since 2026-10-11 so does zerobas (D-FDCDI)
-  ([before](../../scratchpad/verbclock_run.out),
-  [after](../../scratchpad/verbclock_after.out)).
+  ([before](../../evidence/verbclock_run.out),
+  [after](../../evidence/verbclock_after.out)).
 
 - **`NAME "HI.TXT" AS 5` was a `Syntax error`; the CF-3300 says `Type
   mismatch`** (fixed 2026-10-05, D-ASCIINUM), and the chase turned up a

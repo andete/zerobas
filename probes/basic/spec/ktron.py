@@ -52,7 +52,7 @@ FX = [
     ("REM", ['10 PRINT "A":\'B:PRINT "C"', "RUN"], "the apostrophe after a colon"),
 ]
 
-# GROUP FY -- goldfish pass 1 (scratchpad/REVIEW-m2-gkwtron.md): the cases that separate the rules' rivals
+# GROUP FY -- goldfish pass 1 (evidence/REVIEW-m2-gkwtron.md): the cases that separate the rules' rivals
 FY = [
     ("TRON", ["10 I=I+1:IF I=1 THEN GOTO 10", "TRON", "RUN"], "a line that jumps to itself"),
     ("TRON", ['10 FOR I=1 TO 2:PRINT "A";:NEXT', "TRON", "RUN"], "a loop inside one line"),
@@ -104,7 +104,7 @@ def live_copy(run_file, td):
 
 
 def load(run=RUN):
-    data = json.load(open(os.path.join(ROOT, "scratchpad", run)))
+    data = json.load(open(os.path.join(ROOT, "evidence", run)))
     out = {"ref": [], "zb": []}
     for group, cases in GROUPS.items():
         for who in ("ref", "zb"):

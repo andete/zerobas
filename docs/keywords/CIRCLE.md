@@ -98,8 +98,8 @@ right-hand point but not its left (7, 4); the flattened ellipse reaches out
 20 to the side but not 20 down (13, 4).
 
 Run on the VG-8020 and on zerobas on 2026-10-09; both print exactly this
-([`kwdoc_circle.out`](../../scratchpad/kwdoc_circle.out), from
-[`kwdoc_examples.py`](../../scratchpad/kwdoc_examples.py)).
+([`kwdoc_circle.out`](../../evidence/kwdoc_circle.out), from
+[`kwdoc_examples.py`](../../evidence/kwdoc_examples.py)).
 
 ## Differences from the reference
 
@@ -114,8 +114,8 @@ proven is **RAM usage**.
   ([spec-basic-graphics-g4.md](../spec-basic-graphics-g4.md) §9). Measured
   again, the VG-8020 finishes: it drops the radius's sign bit, so `-1` and
   `-5` take as long as 32767 and draw nothing on the screen, and `-32768` is
-  the centre dot ([`circneg_run.out`](../../scratchpad/circneg_run.out), from
-  [`circneg_probe.py`](../../scratchpad/circneg_probe.py)). Joost then ruled
+  the centre dot ([`circneg_run.out`](../../evidence/circneg_run.out), from
+  [`circneg_probe.py`](../../evidence/circneg_probe.py)). Joost then ruled
   *"match the vg-8020"*.
 - **`CIRCLE` arrived on 2026-07-21** (graphics slice G4), its pixel sets for
   circles of six sizes and four aspect ratios fitted against captures from the

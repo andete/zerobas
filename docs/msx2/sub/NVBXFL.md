@@ -5,7 +5,7 @@ SPDX-License-Identifier: BSD-2-Clause
 
 # `NVBXFL` (sub-ROM $00CD) — draw a filled box
 
-> **Spec:** DRAFT 1 (2026-11-23): MEASURED on the HB-F900, NMS 8250 and FS-A1WSX ([xsubbox.asm](../../../probes/bios/spec/xsubbox.asm), [scratchpad/AE_xsubbox_msx2.out](../../../scratchpad/AE_xsubbox_msx2.out), decoded by [xsubbox_decode.py](../../../scratchpad/xsubbox_decode.py); [xsubbox2.asm](../../../probes/bios/spec/xsubbox2.asm), [scratchpad/AE_xsubbox2_msx2.out](../../../scratchpad/AE_xsubbox2_msx2.out), decoded by [xsubbox2_decode.py](../../../scratchpad/xsubbox2_decode.py) into [AE_xsubbox2_msx2_decoded.out](../../../scratchpad/AE_xsubbox2_msx2_decoded.out)).
+> **Spec:** DRAFT 1 (2026-11-23): MEASURED on the HB-F900, NMS 8250 and FS-A1WSX ([xsubbox.asm](../../../probes/bios/spec/xsubbox.asm), [evidence/AE_xsubbox_msx2.out](../../../evidence/AE_xsubbox_msx2.out), decoded by [xsubbox_decode.py](../../../evidence/xsubbox_decode.py); [xsubbox2.asm](../../../probes/bios/spec/xsubbox2.asm), [evidence/AE_xsubbox2_msx2.out](../../../evidence/AE_xsubbox2_msx2.out), decoded by [xsubbox2_decode.py](../../../evidence/xsubbox2_decode.py) into [AE_xsubbox2_msx2_decoded.out](../../../evidence/AE_xsubbox2_msx2_decoded.out)).
 > Goldfish pass 1 (test writer) 2026-11-23: 7 findings, 4 measured, 0 moved to open.
 
 ## Summary
@@ -53,11 +53,11 @@ xsubbox2):
 C-BIOS's MSX2 / MSX2+ builds fill the same pixels, LOGOPR honoured, but sort the corners first: one LMMV from (min X,
 min Y) with ARG $00, so after the reversed case R#36 / R#38 hold (10, 16) where the references hold (20, 9) and R#45
 $00 where the FS-A1WSX holds $0C; no second (SRCH) command, so R#44 / R#45 differ from the MSX2s' $80 / $04 too; A
-out the command byte ($80 / $83), F $80 [[scratchpad/AE_xsubbox_msx2.out](../../../scratchpad/AE_xsubbox_msx2.out) cases 2, 3; [scratchpad/AE_xsubbox2_msx2.out](../../../scratchpad/AE_xsubbox2_msx2.out) cases 7, 8, 13].
+out the command byte ($80 / $83), F $80 [[evidence/AE_xsubbox_msx2.out](../../../evidence/AE_xsubbox_msx2.out) cases 2, 3; [evidence/AE_xsubbox2_msx2.out](../../../evidence/AE_xsubbox2_msx2.out) cases 7, 8, 13].
 
 ## On the turbo R
 
-Measured 2026-11-23 (D-TRSPEC) on the FS-A1GT / FS-A1ST: every case gives the same bytes as on the FS-A1WSX, on both models except A and F in xsubbox cases 3 and 6 and xsubbox2 cases 7-9: A is a VDP S#2 read there, as on the A1WSX, and its value depends on the moment (timing; the A1GT and A1ST differ the same way) [M] ([AE_trall/xsubbox.out](../../../scratchpad/AE_trall/xsubbox.out), [AE_trall/xsubbox2.out](../../../scratchpad/AE_trall/xsubbox2.out); overview: [turbor/remeasured.md](../../turbor/remeasured.md)).
+Measured 2026-11-23 (D-TRSPEC) on the FS-A1GT / FS-A1ST: every case gives the same bytes as on the FS-A1WSX, on both models except A and F in xsubbox cases 3 and 6 and xsubbox2 cases 7-9: A is a VDP S#2 read there, as on the A1WSX, and its value depends on the moment (timing; the A1GT and A1ST differ the same way) [M] ([AE_trall/xsubbox.out](../../../evidence/AE_trall/xsubbox.out), [AE_trall/xsubbox2.out](../../../evidence/AE_trall/xsubbox2.out); overview: [turbor/remeasured.md](../../turbor/remeasured.md)).
 
 ## Open (not measured)
 

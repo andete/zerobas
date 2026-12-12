@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # Copyright (c) 2026 Joost Yervante Damad
 # SPDX-License-Identifier: BSD-2-Clause
-"""The loader and drawing model for GRPPRT's EXECUTABLE RULES (docs/spec-method.md §3a): scratchpad/XGFX5_run3.out and
+"""The loader and drawing model for GRPPRT's EXECUTABLE RULES (docs/spec-method.md §3a): evidence/XGFX5_run3.out and
 XGFX5B_run1.out (rows N and D; probes/bios/spec/xgfx5.asm and xgfx5b.asm document the presets, the probe's RAM font,
 the case tables and the 128-byte record; xgfx5b's cases are numbered from 63)."""
 import os
@@ -47,7 +47,7 @@ def load():
 
 def load_one(asm, RUN, base, out):
     tab = table(asm)
-    text = open(os.path.join(ROOT, "scratchpad", RUN)).read()
+    text = open(os.path.join(ROOT, "evidence", RUN)).read()
     secs = re.findall(r"===== \S+ (nodisk|disk): .*?CAP ref : (\w+)\n  CAP ours: (\w+)", text, re.S)
     if [s[0] for s in secs] != ["nodisk", "disk"]:
         sys.exit(f"FAIL: {RUN} does not hold the nodisk and disk sections")

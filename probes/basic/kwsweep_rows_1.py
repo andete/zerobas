@@ -52,7 +52,7 @@ ROWS: list[tuple[str, str, str | None, str, str]] = [
     ("varptr",  "a=varptr(b)",        'B=1:PRINT"[";VARPTR(B)>0;"]"',    "direct", "control"),
     # `VARPTR(B)>0` is a half-plane. The absolute address is machine-dependent, but a
     # delta cancels the base: the element stride of a numeric array is 8 on all three
-    # machines (MSX defaults to DOUBLE). Measured in scratchpad/boolaxis_probe.py.
+    # machines (MSX defaults to DOUBLE). Measured in evidence/boolaxis_probe.py.
     # `A=0:B=0` first is load-bearing. MSX stores simple variables before arrays, so
     # creating B after taking VARPTR(Z(1)) moves the array between the two reads.
     # Declaring both variables up front pins the array;
@@ -63,7 +63,7 @@ ROWS: list[tuple[str, str, str | None, str, str]] = [
      "FORM:variable cancels; A and B are created BEFORE the DIM so the array cannot move."),
     # File-channel form. Its address is machine-specific like the variable form's, so
     # the row reads the delta: the FCB stride, 265 on both references and here
-    # (scratchpad/varptrch_run.out). MAXFILES=1 goes back after the PRINT because an
+    # (evidence/varptrch_run.out). MAXFILES=1 goes back after the PRINT because an
     # assignment to MAXFILES is an implicit CLEAR.
     ("varptr_ch", 'a=varptr(#1)',
      'MAXFILES=2:A=VARPTR(#1):B=VARPTR(#2):PRINT"[";B-A;"]":MAXFILES=1', "stored",
@@ -187,7 +187,7 @@ ROWS: list[tuple[str, str, str | None, str, str]] = [
     # `RND(1)<1` is a boolean a stub returning 0 satisfies. The sequence is measured:
     # `RND(negative)` reseeds deterministically (A=RND(-1):B=RND(-1) gives A=B on all
     # three) and the value after the reseed is the same on all three, INT(RND(-1)*10000)
-    # = 438 on the VG-8020, the CF-3300 and zerobas (scratchpad/boolaxis_probe.py).
+    # = 438 on the VG-8020, the CF-3300 and zerobas (evidence/boolaxis_probe.py).
     ("rnd_b",   'a=rnd(-1)',
      'A=RND(-1):PRINT"[";INT(A*10000);"]"',                                   "stored",
      "D-KWDRAIN: the SEQUENCE, not the range -- `RND(1)<1` is true on any "
@@ -290,7 +290,7 @@ ROWS: list[tuple[str, str, str | None, str, str]] = [
      "to 0; a CLEAR that did nothing leaves 6"),
     # CLEAR's third form, `CLEAR n,himem`, sets the top of memory BASIC may use
     # (`HIMEM`, $FC4A, declared in basic/sysvars.inc). Measured in
-    # scratchpad/clearhimem_probe.py on all three machines first, because it carries two
+    # evidence/clearhimem_probe.py on all three machines first, because it carries two
     # hazards:
     #   * it lowers a global ceiling, so every later row would run with less memory unless the
     #     original is put back;
@@ -347,7 +347,7 @@ ROWS: list[tuple[str, str, str | None, str, str]] = [
     ("beep",    'beep',               'BEEP:PRINT"[6]"',                      "direct",
      "FORM:no-argument D-KWDRAIN"),
     # `beep` prints a constant marker, but BEEP's effect is observable through the PSG
-    # (scratchpad/beepobs_probe.py, all three machines): the mixer at rest reads 184, a
+    # (evidence/beepobs_probe.py, all three machines): the mixer at rest reads 184, a
     # `SOUND 7,255` leaves 191 ($BF, the write masked), and a BEEP after it puts the
     # mixer back to 184. So 184 here vs 191 there is BEEP's own doing.
     # A control aimed at the wrong cell excludes nothing: the probe's first run read
@@ -384,7 +384,7 @@ ROWS: list[tuple[str, str, str | None, str, str]] = [
     # envelope and duration are invisible to it. These rows read the PSG back instead,
     # as `sound_b` above does (`OUT&HA0,<reg>` selects, `INP(&HA2)` reads), which works
     # live while the drain is sounding the note. Measured on the VG-8020 and the CF-3300
-    # (scratchpad/playpsg_probe.py, playmml_probe.py, playnote_probe.py):
+    # (evidence/playpsg_probe.py, playmml_probe.py, playnote_probe.py):
     #   * `N n`: the reference indexes its period table at n, with no decrement first. A host
     #     test generated from the same source as the tenant agrees with it even when wrong.
     #   * `>` and `<` are not MSX1 MML: both references answer Illegal function call to all
@@ -515,7 +515,7 @@ ROWS: list[tuple[str, str, str | None, str, str]] = [
     # TIME to advance doubled the run, and zerobas is 2.5-3.8x slower than the reference
     # (the open on-par-speed item), so the pair outran the capture window on zerobas
     # (nothing printed) and the row reported interpreter speed as a VDP divergence.
-    # Measured in scratchpad/vdpie_probe.py: the single-loop shape reads `[1 0 ]` on
+    # Measured in evidence/vdpie_probe.py: the single-loop shape reads `[1 0 ]` on
     # both machines.
     # The guard that the loop is long enough to tick comes from `timetick`, which runs
     # the same 400 iterations with the interrupt on and requires `TIME>T`.
@@ -530,7 +530,7 @@ ROWS: list[tuple[str, str, str | None, str, str]] = [
      "`timetick` is what proves 400 iterations DO tick when the interrupt is on."),
     # `>0`, not `>=0`: an absent INP passes `INP(&HA8)>=0`, because the word parses as
     # an undefined array, `INP(&HA8)` is element 0, and `0>=0` is true. Measured
-    # (scratchpad/kwdrain_boolcheck.py): INP(&HA8) reads 240, the stub shape ZZQ(0)>=0
+    # (evidence/kwdrain_boolcheck.py): INP(&HA8) reads 240, the stub shape ZZQ(0)>=0
     # reads -1, identical to the real answer; `>0` separates them because the stub gives
     # 0. The value itself cannot be asserted: &HA8 is the primary slot register, a
     # machine-layout fact, so zerobas and the VG-8020 may legitimately differ.
@@ -616,7 +616,7 @@ ROWS: list[tuple[str, str, str | None, str, str]] = [
      "`[4w 0  0 ]`."),
     # `KEY` has no row. A `keykw` row reading CRTCNT ($F3B1) after `KEY OFF` came back
     # SUPPORTED / match on both machines and was blind: measured directly
-    # (scratchpad/kwdrain_keyblind.py), CRTCNT reads 24 with KEY OFF and 24 without it,
+    # (evidence/kwdrain_keyblind.py), CRTCNT reads 24 with KEY OFF and 24 without it,
     # on zerobas and on the VG-8020, so a KEY that parsed and did nothing would pass
     # identically. A green verdict is not evidence that the readback moves.
     # The honest readback is the function-key buffer, but FNKSTR is not declared in
@@ -628,7 +628,7 @@ ROWS: list[tuple[str, str, str | None, str, str]] = [
     # echo), and the readback must happen before returning to text mode: a SCREEN 2
     # screen cannot be read as 40-column text, so the row draws, reads POINT into a
     # variable, goes back to SCREEN 0 and only then prints its marker.
-    # Each readback was measured first (scratchpad/kwdrain_gfxcheck.py, both machines
+    # Each readback was measured first (evidence/kwdrain_gfxcheck.py, both machines
     # agreeing): POINT reads 4 on a blank SCREEN 2, 15 after `PSET ,15`, and 4 again
     # after PRESET. So each row moves when its own verb stops working.
     # PSET and POINT are coupled and the rows say so: POINT can only read what something
@@ -636,14 +636,14 @@ ROWS: list[tuple[str, str, str | None, str, str]] = [
     # parses as an array reads 0, which is neither 4 nor 15.
     # --- batch 4d: graphics verbs, continued --------------------------------
     # Every readback was measured before the row was written
-    # (scratchpad/kwdrain_gfx2.py, both machines agreeing):
+    # (evidence/kwdrain_gfx2.py, both machines agreeing):
     #   CIRCLE  rim POINT(60,50) = 15 while the centre reads 4, so the row sees a real
     #           circle and not a filled blob.
     #   DRAW    POINT(14,10) = 15 after `C15R5` from (10,10); blank is 4.
     #   BASE    BASE(2) = 2048 and BASE(10) = 6144, but BASE(0) is 0, which is exactly what a
     #           stub returns, so the row uses BASE(2).
     # SPRITE: `SPRITE$(0)=...` raises Illegal function call in SCREEN 0, since sprites
-    # need a graphics screen (scratchpad/kwdrain_spritechk.py). In SCREEN 2 the
+    # need a graphics screen (evidence/kwdrain_spritechk.py). In SCREEN 2 the
     # round-trip works: ASC reads back 255 and LEN reads 8. The row writes the pattern
     # to VRAM and reads it back through SPRITE$, so it moves if either half stops
     # working.
@@ -746,13 +746,13 @@ ROWS: list[tuple[str, str, str | None, str, str]] = [
      "NOECHO:[3e FORM:angle the 90-degree rotation: `R` stops going RIGHT. Both "
      "points are read so the reading says WHICH way it turned rather than only "
      "that it did"),
-    # `X<var>;` and `=<var>;` work. The isolated probe (scratchpad/drawsubst_probe.py,
+    # `X<var>;` and `=<var>;` work. The isolated probe (evidence/drawsubst_probe.py,
     # eight cases with a control) shows `XA$;` draws, `XAB$;` draws with a two-letter
     # name, `R=L;` draws, `C=A;R5` reads 7 (the substitution supplying a colour), and
     # both spellings without the `;` raise ERR 5 as spec-basic-graphics-g6.md §147 says.
     # State leaks between batched cases, faithfully to MSX: DRAW's angle and scale
     # persist across programs. `drawkw_i` sets `A1`, and every later row in the batch
-    # then draws rotated (scratchpad/drawleak_probe.py: `A1R5`, then a plain `R5` reads
+    # then draws rotated (evidence/drawleak_probe.py: `A1R5`, then a plain `R5` reads
     # 4, then the same `R5` behind an `A0S4` reads 15). So every DRAW row opens with
     # `A0S4` (and `C15` unless it tests the colour).
     ("drawkw_j", 'draw"xa$;"',
@@ -836,7 +836,7 @@ ROWS: list[tuple[str, str, str | None, str, str]] = [
     # `as_stored` splits a `:`-joined line into numbered lines 10/20/..., packing
     # statements greedily into <=34-char bodies, so a "one-line" exec is already a
     # multi-line program; GOSUB/RETURN/READ/RESTORE only need the line numbers worked
-    # out. Verified in scratchpad/kwdrain_multiline.py, both machines: `A=0:GOSUB
+    # out. Verified in evidence/kwdrain_multiline.py, both machines: `A=0:GOSUB
     # 20:...:END:A=7:RETURN` packs to `10 A=0:GOSUB 20:PRINT...:END` / `20 A=7:RETURN`
     # and answers 7.
     # The control is what makes the RESTORE row mean anything: a single `READ Q` answers
@@ -849,7 +849,7 @@ ROWS: list[tuple[str, str, str | None, str, str]] = [
     # --- batch 4f: error handling -------------------------------------------
     # The error-handling cluster, four keywords off one program: line 10 arms the
     # handler and raises, line 20 reports. Measured on both machines
-    # (scratchpad/kwdrain_errhand.py): ERR reads 7 and ERL reads 10, so the row carries
+    # (evidence/kwdrain_errhand.py): ERR reads 7 and ERL reads 10, so the row carries
     # the code and the line, not just "something was trapped".
     # RESUME needs its own program, and the packer decides its shape: the greedy split
     # puts the handler alone on line 30 as `RESUME NEXT`, which resumes at the statement
@@ -860,7 +860,7 @@ ROWS: list[tuple[str, str, str | None, str, str]] = [
 
     # --- batch 4g: words that separate through an error ---------------------
     # Two words separate through an error, which is still a differential. Measured in
-    # scratchpad/kwdrain_misc1.py:
+    # evidence/kwdrain_misc1.py:
     #   MAX bare   -> Syntax error on a real machine, `0` on a stub (an unknown word is just a
     #                 variable), so the row proves MAX is tokenised rather than parsed as a name.
     #   STRIG(5)   -> Illegal function call (the valid range is 0..4), while an undefined array

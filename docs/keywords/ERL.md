@@ -68,8 +68,8 @@ Error 8 in 30
 ```
 
 Run on the VG-8020 and on zerobas on 2026-10-09; both print exactly this
-([`kwdoc_erl.out`](../../scratchpad/kwdoc_erl.out), from
-[`kwdoc_examples.py`](../../scratchpad/kwdoc_examples.py)).
+([`kwdoc_erl.out`](../../evidence/kwdoc_erl.out), from
+[`kwdoc_examples.py`](../../evidence/kwdoc_examples.py)).
 
 The handler lets the error on line 20 pass, but uses `ERL` to jump past
 line 40 after the bad `GOTO` on line 30.
@@ -95,7 +95,7 @@ catches every error with ON ERROR / RESUME NEXT -- the keywords under test -- so
 the commands it names, and keeps the normalised screen (the prompt -- "Ok" there, "ZB" here, a deliberate difference
 -- read as one token). The model is kstop's small BASIC ([`kstop_model.py`](../../probes/basic/spec/kstop_model.py)),
 ONE interpreter for every screen-reading keyword probe: it types each case and predicts the WHOLE screen, every prompt
-included. Run file [`scratchpad/KER_run1.out`](../../scratchpad/KER_run1.out) (JSON, 2026-11-25).
+included. Run file [`evidence/KER_run1.out`](../../evidence/KER_run1.out) (JSON, 2026-11-25).
 - **[KER FX *i*]** (ERL), the lines typed after NEW / CLS:
   16: `PRINT 1/0` / `PRINT ERR;ERL`
   17: `10 X=1/0` / `RUN` / `PRINT 1/0` / `PRINT ERR;ERL`

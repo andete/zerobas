@@ -2,7 +2,7 @@
 ; SPDX-License-Identifier: BSD-2-Clause
 ;
 ; XDSK5 -- the disk region's BIOS call PHYDIO ($0144) round 5: XDSK1's frame and record, XDSK4's
-; buffer-apart-from-HL, new cases (54-67) answering review pass 3 (scratchpad/PHYDIO_review3.md): three DIFFERENT
+; buffer-apart-from-HL, new cases (54-67) answering review pass 3 (evidence/PHYDIO_review3.md): three DIFFERENT
 ; contents written first -- sector 9 from $A400 (P0, +0 $77), 8 from $A500 (P1, +0 $F7), 18 from $A480 (P2, +0 $B7) --
 ; so every later read names the image sector it reached: a write takes its data from HL (57); $F8 / $FA reach image 18
 ; (58, 59); $FA is 1 x 8, not 1 x 9 (60); 2-sector reads across a side and a track change (61-63); a write with 2

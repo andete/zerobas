@@ -5,7 +5,7 @@ SPDX-License-Identifier: BSD-2-Clause
 
 # `SETSCR` (sub-ROM $0189) — start-up screen from the clock chip (interface unpublished)
 
-> **Spec:** DRAFT 1 (2026-11-23): MEASURED on the HB-F900, NMS 8250 and FS-A1WSX ([xsubset.asm](../../../probes/bios/spec/xsubset.asm), [scratchpad/AE_xsubset_msx2.out](../../../scratchpad/AE_xsubset_msx2.out), decoded by `scratchpad/xsubscr_decode.py --cases xsubset`; run with `tools/agent_wt.py --fresh`).
+> **Spec:** DRAFT 1 (2026-11-23): MEASURED on the HB-F900, NMS 8250 and FS-A1WSX ([xsubset.asm](../../../probes/bios/spec/xsubset.asm), [evidence/AE_xsubset_msx2.out](../../../evidence/AE_xsubset_msx2.out), decoded by `evidence/xsubscr_decode.py --cases xsubset`; run with `tools/agent_wt.py --fresh`).
 >
 > Goldfish pass 1 (test writer) 2026-11-23: 4 findings, 3 measured (cases 14, 15 and the log's key-label positions
 > added), 1 corrected, 0 moved to open.
@@ -67,11 +67,11 @@ Case numbers `[M xsubset n]` are the probe's case table.
 ## Differences from the reference
 
 C-BIOS's MSX2 / MSX2+ builds (the subject): **SETSCR is a no-op** — no settings applied, no banner, no key line;
-registers returned as entered, interrupts on ([scratchpad/AE_xsubset_msx2.out](../../../scratchpad/AE_xsubset_msx2.out)).
+registers returned as entered, interrupts on ([evidence/AE_xsubset_msx2.out](../../../evidence/AE_xsubset_msx2.out)).
 
 ## On the turbo R
 
-Measured 2026-11-23 (D-TRSPEC) on the FS-A1GT / FS-A1ST: SETSCR's results are the FS-A1WSX's, on both models, except the banner it prints: "MSX BASIC version 4.1" on the FS-A1GT, "4.0" on the FS-A1ST (the A1WSX "3.0"); also R#36 = $80 before case 0 (the boot's last VDP command), JIFFY / INTCNT in case 7's work-area list, and S#2 (timing) [M] ([AE_trall/xsubset.out](../../../scratchpad/AE_trall/xsubset.out); overview: [turbor/remeasured.md](../../turbor/remeasured.md)).
+Measured 2026-11-23 (D-TRSPEC) on the FS-A1GT / FS-A1ST: SETSCR's results are the FS-A1WSX's, on both models, except the banner it prints: "MSX BASIC version 4.1" on the FS-A1GT, "4.0" on the FS-A1ST (the A1WSX "3.0"); also R#36 = $80 before case 0 (the boot's last VDP command), JIFFY / INTCNT in case 7's work-area list, and S#2 (timing) [M] ([AE_trall/xsubset.out](../../../evidence/AE_trall/xsubset.out); overview: [turbor/remeasured.md](../../turbor/remeasured.md)).
 
 ## Open (not measured)
 

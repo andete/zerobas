@@ -98,8 +98,8 @@ exdf_run:
                 ; reference: `DEF FNA(C(1))=1` DIMs C, `C(11)` is Subscript out of
                 ; range, `C(1/0)` Division by zero, a later `DIM C(5)` is
                 ; Redimensioned array. The CALL still rejects it (ERR 2).
-                ; Evidence: scratchpad/deffnary_run.out, scratchpad/deffnparam_run.out,
-                ;   scratchpad/deffnvar_cases.out.
+                ; Evidence: evidence/deffnary_run.out, evidence/deffnparam_run.out,
+                ;   evidence/deffnvar_cases.out.
                 ld      a,(hl)
                 cp      '('
                 jr      nz,dfv_done         ; `DEF FNA=..`: no list
@@ -212,7 +212,7 @@ fn_call:
                 ; pending + the body's own is `String formula too complex`) and
                 ; give them back when the call ends. fn_sn / fn_ld pop this; an
                 ; error resets SP and the statement resets the temp stack.
-                ; Evidence: scratchpad/fnalias2_scout.out.
+                ; Evidence: evidence/fnalias2_scout.out.
                 ld      hl,(TEMPPT)
                 push    hl                  ; [TEMPPT at the call]
 
@@ -273,7 +273,7 @@ fn_lp:
                 ; what the BIOS's calslt does (subrom_call documents that it
                 ; clobbers all registers). An integer literal actual is FACTYP=2
                 ; as much as a DEFINT one.
-                ; Evidence: scratchpad/deffn_de_knife.py.
+                ; Evidence: evidence/deffn_de_knife.py.
                 push    de
                 call    deffn_subcall       ; A = the tenant's request
                 pop     de                  ; (a `pop` does not touch CF)
@@ -337,7 +337,7 @@ fn_ev_x:
 ; temporary are `String formula too complex` on the VG-8020), and the entry keeps
 ; that descriptor's (fixed) address. str_snapshot_arg keeps an actual that is
 ; already a temp as it is, so `"1"+""` costs one slot.
-; Evidence: scratchpad/fnalias2_time_pool.out.
+; Evidence: evidence/fnalias2_time_pool.out.
 fn_st:
                 ld      hl,-FN_SLOTSZ
                 add     hl,sp
@@ -383,7 +383,7 @@ fn_st_x:
 ; everything above it (the parked actuals, the body's intermediates) is released.
 ; A temp entry is only a descriptor (the GC keeps no back-pointer), so moving one
 ; is three bytes; the old copy lies above TEMPPT, which the GC no longer walks.
-; Evidence: scratchpad/fnstrtemp_run.out.
+; Evidence: evidence/fnstrtemp_run.out.
 fn_sn:
                 call    str_snapshot_arg    ; HL = STRPTR = a temp entry / STR_EMPTY
                 pop     de                  ; DE = TEMPPT at the call

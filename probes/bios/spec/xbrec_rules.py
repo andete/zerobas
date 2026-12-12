@@ -4,7 +4,7 @@
 """docs/bdos/RECORDS.md's EXECUTABLE RULES (docs/spec-method.md §3a): the BDOS's record functions through $F37D, from
 the XBREC1 probe (probes/bios/spec/xbrec1.asm documents the 16 cases and the 52-byte record; the DTA is filled with $40 +
 the case number before each case, so a record carries its writer's mark) on two reference rows: run 1
-(scratchpad/XBREC1_run1.out, the VG-8020 + NMS 1200) and run 2 (XBREC1_run2.out, the CF-3300)."""
+(evidence/XBREC1_run1.out, the VG-8020 + NMS 1200) and run 2 (XBREC1_run2.out, the CF-3300)."""
 import os
 import re
 import sys
@@ -43,7 +43,7 @@ def cases():
         return _cache["d"]
     d = {"ref": [], "zb": []}
     for run, row in RUNS:
-        t = open(os.path.join(ROOT, "scratchpad", run)).read()
+        t = open(os.path.join(ROOT, "evidence", run)).read()
         for who, key in (("ref", "ref"), ("zb", "ours")):
             b = bytes.fromhex(re.search(rf"CAP {key}\s*:\s*([0-9a-fA-F]+)", t).group(1))
             b += bytes(max(0, 52 * len(FN) - len(b)))
@@ -55,7 +55,7 @@ def cases():
                     c.fcb = list(r[2:39])
                 d[who].append(c)
     for run, row in RUNS2:
-        t = open(os.path.join(ROOT, "scratchpad", run)).read()
+        t = open(os.path.join(ROOT, "evidence", run)).read()
         for who, key in (("ref", "ref"), ("zb", "ours")):
             b = bytes.fromhex(re.search(rf"CAP {key}\s*:\s*([0-9a-fA-F]+)", t).group(1))
             b += bytes(max(0, 52 * len(FN2) - len(b)))
@@ -67,7 +67,7 @@ def cases():
                     c.fcb = list(r[2:39])
                 d[who].append(c)
     for run, row in RUNS3:
-        t = open(os.path.join(ROOT, "scratchpad", run)).read()
+        t = open(os.path.join(ROOT, "evidence", run)).read()
         for who, key in (("ref", "ref"), ("zb", "ours")):
             b = bytes.fromhex(re.search(rf"CAP {key}\s*:\s*([0-9a-fA-F]+)", t).group(1))
             b += bytes(max(0, 52 * len(FN3) - len(b)))

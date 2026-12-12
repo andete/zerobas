@@ -22,7 +22,7 @@ never reads the name: a non-binary file there is an untrappable `load error`.
   lbin   LOAD"CAS:X" on X1 + A, LIST     -> 20 STOP       (LOAD skips a binary)
   cbin   CLOAD"X" on X1 + T, LIST        -> 10 END        (CLOAD likewise)
 D-CASDOT (2026-10-17): a '.' ends the name of a `dev:name` spec, as on the VG-8020
-(scratchpad/casname_run5*.out; Harry Fox's loader asks for such a name):
+(evidence/casname_run5*.out; Harry Fox's loader asks for such a name):
   bdot   BLOAD"CAS:X.BIN" on Y + X2      -> PEEK 34       (the name is "X")
   odot   OPEN"CAS:X.T" FOR INPUT on A    -> Found:X
   blead  BLOAD"CAS:.X" on Y + X2         -> Bad file name (nothing before the '.')

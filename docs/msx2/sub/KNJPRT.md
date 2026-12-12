@@ -5,7 +5,7 @@ SPDX-License-Identifier: BSD-2-Clause
 
 # `KNJPRT` (sub-ROM $01BD) — draw a kanji on a bitmap screen
 
-> **Spec:** DRAFT 1 (2026-11-23): MEASURED in SCREEN 5 on the HB-F900, NMS 8250 and FS-A1WSX ([xsubknj.asm](../../../probes/bios/spec/xsubknj.asm), [scratchpad/AE_xsubknj_msx2.out](../../../scratchpad/AE_xsubknj_msx2.out), decoded by [xsubknj_decode.py](../../../scratchpad/xsubknj_decode.py)).
+> **Spec:** DRAFT 1 (2026-11-23): MEASURED in SCREEN 5 on the HB-F900, NMS 8250 and FS-A1WSX ([xsubknj.asm](../../../probes/bios/spec/xsubknj.asm), [evidence/AE_xsubknj_msx2.out](../../../evidence/AE_xsubknj_msx2.out), decoded by [xsubknj_decode.py](../../../evidence/xsubknj_decode.py)).
 >
 > Goldfish pass 1 (test writer) 2026-11-23: 9 findings, 9 measured (cases 8-16 added to the probe, run again; cases 0-7 reproduce), 0 moved to open.
 
@@ -85,7 +85,7 @@ comparison with no ROM on either side still differs.
 
 ## On the turbo R
 
-Measured 2026-11-23 (D-TRSPEC) on the FS-A1GT / FS-A1ST: every case gives the same bytes as on the FS-A1WSX, on both models except VDP S#2, which the probe reads at a random moment (timing) [M] ([AE_trall/xsubknj.out](../../../scratchpad/AE_trall/xsubknj.out); overview: [turbor/remeasured.md](../../turbor/remeasured.md)).
+Measured 2026-11-23 (D-TRSPEC) on the FS-A1GT / FS-A1ST: every case gives the same bytes as on the FS-A1WSX, on both models except VDP S#2, which the probe reads at a random moment (timing) [M] ([AE_trall/xsubknj.out](../../../evidence/AE_trall/xsubknj.out); overview: [turbor/remeasured.md](../../turbor/remeasured.md)).
 
 ## Open (not measured)
 

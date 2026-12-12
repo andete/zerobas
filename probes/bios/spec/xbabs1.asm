@@ -15,7 +15,7 @@
 ;   6: WRABS sector 1439, 1 sector (the last of a 720 KB disk) (C $30)
 ;   7: RDABS sector 1439, 1 sector (C $2F)
 ;   (WRABS of sector 1440 -- past the end -- was case 8 of a first run: neither reference came back from it in 60 s
-;   -- scratchpad/XBABS1_run0_past.out (row D); zerobas answered A $08 -- so it is not a case here.)
+;   -- evidence/XBABS1_run0_past.out (row D); zerobas answered A $08 -- so it is not a case here.)
 ;
 ; Run: python3 -u probes/bios/biosl_run.py probes/bios/spec/xbabs1.asm --row disk   (run 1; --row cf3300: run 2)
 ; CLEAN-ROOM: 100% own code; only published BIOS entries and work-area cells.

@@ -8,18 +8,18 @@ SPDX-License-Identifier: BSD-2-Clause
 > **Spec:** DRAFT 1 (2026-11-23): MEASURED on the Panasonic FS-A1GT and FS-A1ST (identical in every output but
 > timing jitter), in openMSX with NOTHING plugged into the PCM's input — every recorded byte below is what openMSX's
 > idle input gives. Probes and runs: [xpcmrec.asm](../../../probes/bios/spec/xpcmrec.asm),
-> [scratchpad/AE_xpcmrec_tr.out](../../../scratchpad/AE_xpcmrec_tr.out); a threshold with no key:
-> [xpcmthr.asm](../../../probes/bios/spec/xpcmthr.asm), [scratchpad/AE_xpcmthr_tr.out](../../../scratchpad/AE_xpcmthr_tr.out);
-> both decoded by [scratchpad/xpcmrec_decode.py](../../../scratchpad/xpcmrec_decode.py)
-> ([scratchpad/AE_xpcmrec_tr_decoded.out](../../../scratchpad/AE_xpcmrec_tr_decoded.out)); the goldfish pass's cases:
-> [xpcmrec2.asm](../../../probes/bios/spec/xpcmrec2.asm), [scratchpad/AE_xpcmrec2_tr.out](../../../scratchpad/AE_xpcmrec2_tr.out)
-> ([decoded](../../../scratchpad/AE_xpcmrec2_tr_decoded.out) with `--entryf`). All timing is openMSX's model.
+> [evidence/AE_xpcmrec_tr.out](../../../evidence/AE_xpcmrec_tr.out); a threshold with no key:
+> [xpcmthr.asm](../../../probes/bios/spec/xpcmthr.asm), [evidence/AE_xpcmthr_tr.out](../../../evidence/AE_xpcmthr_tr.out);
+> both decoded by [evidence/xpcmrec_decode.py](../../../evidence/xpcmrec_decode.py)
+> ([evidence/AE_xpcmrec_tr_decoded.out](../../../evidence/AE_xpcmrec_tr_decoded.out)); the goldfish pass's cases:
+> [xpcmrec2.asm](../../../probes/bios/spec/xpcmrec2.asm), [evidence/AE_xpcmrec2_tr.out](../../../evidence/AE_xpcmrec2_tr.out)
+> ([decoded](../../../evidence/AE_xpcmrec2_tr_decoded.out) with `--entryf`). All timing is openMSX's model.
 > Goldfish pass 1 (test writer) 2026-11-23: 8 findings, 3 measured, 2 moved to open.
 > **With a known input** (2026-11-23, tr6): WAV files fed into the PCM input through openMSX's `wavinput`
-> (biosl_run's `@wavin`; the files built by [scratchpad/xpcmwav_mk.py](../../../scratchpad/xpcmwav_mk.py), never
+> (biosl_run's `@wavin`; the files built by [evidence/xpcmwav_mk.py](../../../evidence/xpcmwav_mk.py), never
 > committed): probes [xpcmwav.inc](../../../probes/bios/spec/xpcmwav.inc) + xpcmwavsq / st / bu / ru / rd / gp / ll,
-> all decoded in [scratchpad/AE_xpcmwav_decoded.out](../../../scratchpad/AE_xpcmwav_decoded.out) by
-> [xpcmwav_decode.py](../../../scratchpad/xpcmwav_decode.py) — the section "With a known input" below.
+> all decoded in [evidence/AE_xpcmwav_decoded.out](../../../evidence/AE_xpcmwav_decoded.out) by
+> [xpcmwav_decode.py](../../../evidence/xpcmwav_decode.py) — the section "With a known input" below.
 
 Main-ROM entry, turbo R only. Listed by MAP's "MSX turbo R BIOS Entries" ([index](../index.md)); C-BIOS has no
 turbo R build.

@@ -505,7 +505,7 @@ ls_skipsp:
 ; cas_sel -- A = 0 (1200) / 1 (2400) -> the 5-byte cassette set (LOW, HIGH, HEADER) into
 ; the active slots at $F406, as both references do for SCREEN ,,,n and CSAVE ,n. The tables
 ; are seeded at boot. HL kept; A, F, BC, DE clobbered.
-; Evidence: scratchpad/cstables.out.
+; Evidence: evidence/cstables.out.
 cas_sel:
                 push    hl
                 ld      hl,CS240_LOW
@@ -612,7 +612,7 @@ ls_pcr_bload:
                 ; as BSAVE's is on tape; the `,S` VRAM flag is disk-only. So the device is asked
                 ; first: the tape (CAS:, or a bare name with no disk) parses `S` as the offset,
                 ; anything else keeps the flag.
-                ; Evidence: scratchpad/blds_diag.out.
+                ; Evidence: evidence/blds_diag.out.
                 push    hl
                 ld      hl,(BL_PTR)         ; the staged name
                 call    ls_fname_cas        ; Z = the tape (DE, A, IX clobbered)
@@ -695,10 +695,10 @@ ls_exec:                                    ; main's `jp exec_stmt`
 ; name is `Bad file name` (56) on the CF-3300 for RUN, LOAD, SAVE (and ,A) and BSAVE, before
 ; any disk work and even when a file matches. KILL, NAME, FILES and COPY take wildcards and
 ; call pdfcb_resume directly.
-; Evidence: scratchpad/wildload_snap_cf.out, scratchpad/wildsave_snap_cf.out.
+; Evidence: evidence/wildload_snap_cf.out, evidence/wildsave_snap_cf.out.
 ; ls_fcb_merg / ls_fcb_save -- ls_fcb, then the name's hooks as MS-BASIC calls them before the open: H.PARD,
 ; H.NODE and the verb's H.MERG (LOAD, RUN) or H.SAVE (main's ms_fname_merg / ms_fname_save). HL as ls_fcb's.
-; Evidence: scratchpad/AE_chanall_ref.out.
+; Evidence: evidence/AE_chanall_ref.out.
 ls_fcb_merg:
                 call    ls_fcb
                 ld      ix,p0_ms_fname_merg

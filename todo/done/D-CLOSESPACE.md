@@ -2,7 +2,7 @@
       (D-CLOSESPACE, found 2026-11-24 by D-KWSPEC's strings probe).**
       🎚️ TIER 1 — `INSTR(A$,B$ )` and `STRING$(2,A$ )` are ordinary typed BASIC; the VG-8020 accepts them.
       🤖 **AUTONOMOUS** — measured by [`kstr.py`](../../probes/basic/spec/kstr.py) ->
-      [`KST_run1.out`](../../scratchpad/KST_run1.out): on the VG-8020 `INSTR(S$,T$ )`, `INSTR( S$ , T$ )`,
+      [`KST_run1.out`](../../evidence/KST_run1.out): on the VG-8020 `INSTR(S$,T$ )`, `INSTR( S$ , T$ )`,
       `INSTR( 2 , S$ , T$ )`, `INSTR("ABCDE","CD" )` are all 3 and `STRING$(2,S$ )` is "AA"; zerobas raises
       error 2 for all five (cases KST FX 83, 84, 101, 113, 114; rules R-INSTR-FORMS, R-STRING-FORMS). Narrowed one
       space at a time (KST FX 98-108, 111-112): a space after `(`, before or after any comma, is accepted by both;

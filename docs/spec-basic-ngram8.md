@@ -1,7 +1,7 @@
 # D-NGRAM8 — `str_arg_snap` for LEFT$/RIGHT$/MID$, and the decline a `call` broke
 
-*2026-08-28. `basic/str-engine.asm`. Probe `scratchpad/ngram8_probe.py`, arms
-`scratchpad/ngram8_knives.py`.*
+*2026-08-28. `basic/str-engine.asm`. Probe `evidence/ngram8_probe.py`, arms
+`evidence/ngram8_knives.py`.*
 
 **Cost: −8 B net of the page-0 low region (106 → 114 B free)** — 12 B of carve
 minus 4 B the decline needs back. **Rows: 17, 5 DIFF, all pre-existing.**

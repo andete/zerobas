@@ -6,7 +6,7 @@ r"""Selftest gate: every script that advertises a `--selftest` must pass it.
 A script outside the battery can stay red unnoticed. A sweep of the scripts
 advertising `--selftest` found three red ones that no gate ran:
 
-  * `scratchpad/popraise_sweep.py`: its known-answer set named `elas_abort_fp`,
+  * `evidence/popraise_sweep.py`: its known-answer set named `elas_abort_fp`,
     which a later fix turned into an `equ` alias.
   * `tools/dupspan_indep.py`: it matched the literal bytes `c39a42`
     (`jp $429A`, raise_error's address when the arm was written), so after the
@@ -29,7 +29,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "probes", "lib"))
 import probe_tmp                       # noqa: E402,F401 -- sets tempfile.tempdir
 # keeps the selftest's fixture dir inside /tmp/zerobas
-TREES = ("scratchpad", "tools", "probes/lib", "probes/basic")
+TREES = ("evidence", "tools", "probes/lib", "probes/basic")
 ADVERTISES = re.compile(r'"--selftest"')
 
 # A `--selftest` that requires an argument is a different interface, not a

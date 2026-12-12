@@ -7,7 +7,7 @@ and it moved the numbers in both directions.
 ## 1. 🔴 The tracked script reproduced the CATASTROPHE, not the measurement
 
 `TODO.md` quotes *"main 43 edges → 1 finding, `ex_sep`, 4 B; sub 77 edges → 4
-findings, 97 B"*. Re-running [`scratchpad/dataspan_measure.py`](../scratchpad/dataspan_measure.py)
+findings, 97 B"*. Re-running [`evidence/dataspan_measure.py`](../evidence/dataspan_measure.py)
 as tracked gives:
 
 ```

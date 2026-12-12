@@ -6,8 +6,8 @@ SPDX-License-Identifier: BSD-2-Clause
 # `EOL` ($0168) — clear to the end of a line
 
 > **Spec:** DRAFT 1 (2026-11-23): MEASURED on the HB-F900, NMS 8250 and FS-A1WSX (identical on all three;
-> [xeol.asm](../../../probes/bios/spec/xeol.asm), [scratchpad/AE_xeol_msx2.out](../../../scratchpad/AE_xeol_msx2.out),
-> decoded by `scratchpad/xeol_decode.py`).
+> [xeol.asm](../../../probes/bios/spec/xeol.asm), [evidence/AE_xeol_msx2.out](../../../evidence/AE_xeol_msx2.out),
+> decoded by `evidence/xeol_decode.py`).
 > Goldfish pass 1 (test writer) 2026-11-23: 6 findings, 4 measured (cases 21-30 and the cells around LINTTB: the
 > graphic-mode count and offset, the odd centring margin, H 42 / 255, the L 0 write), 2 citations corrected.
 
@@ -73,7 +73,7 @@ C-BIOS's MSX2 / MSX2+ builds (the subject):
 
 ## On the turbo R
 
-Measured 2026-11-23 (D-TRSPEC) on the FS-A1GT / FS-A1ST: every byte a case writes is as on the FS-A1WSX, on both models; the only difference is the capture's last byte, which no case writes (power-on RAM) [M] ([AE_trall/xeol.out](../../../scratchpad/AE_trall/xeol.out); overview: [turbor/remeasured.md](../../turbor/remeasured.md)).
+Measured 2026-11-23 (D-TRSPEC) on the FS-A1GT / FS-A1ST: every byte a case writes is as on the FS-A1WSX, on both models; the only difference is the capture's last byte, which no case writes (power-on RAM) [M] ([AE_trall/xeol.out](../../../evidence/AE_trall/xeol.out); overview: [turbor/remeasured.md](../../turbor/remeasured.md)).
 
 ## Open (not measured)
 

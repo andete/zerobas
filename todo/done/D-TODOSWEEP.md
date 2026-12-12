@@ -3,9 +3,9 @@
       tranche 55, against itself. `probes/lib/omsx_repl.py` ships
       `result_span_after_echo` specifically so *"an aborted case's echoed
       `[` is not misread as printed output"* — and
-      `scratchpad/sweep_tranche{1,11,12,16,17}.py`,
-      `scratchpad/{citepaths,patchfresh}_falsify.py` and
-      `scratchpad/editscout_{layout,reentry,reentry2}.py` each carry their own
+      `evidence/sweep_tranche{1,11,12,16,17}.py`,
+      `evidence/{citepaths,patchfresh}_falsify.py` and
+      `evidence/editscout_{layout,reentry,reentry2}.py` each carry their own
       `spans()` instead — **ELEVEN, not nine: the filed count was written from
       memory and corrected by counting 2026-08-26 (tranche 58)**, and **0 of the
       eleven import the shared reader**. 🎯 **THE ITEM WAS READ AFTER THE NINE PROBES WERE
@@ -26,7 +26,7 @@
       * **MISSED:** `sweep_tranche2`, `sweep_tranche3` and `sweep_paintflood`
         each carry their own `spans()` and were not listed.
       🎯 **AND THE EXPOSURE IS VISIBLE, NOT SILENT — MEASURED, NOT ARGUED.**
-      [`scratchpad/spanreader_diff.py`](../../scratchpad/spanreader_diff.py) separates
+      [`evidence/spanreader_diff.py`](../../evidence/spanreader_diff.py) separates
       the two readers on **4 of 4** cases: the hand-rolled one returns a LIST
       whose **first element is always the echo's bracket fragment**
       (`'";1+1;"'`), where `result_span_after_echo` returns the value. But

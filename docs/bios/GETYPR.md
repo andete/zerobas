@@ -32,13 +32,13 @@ Reference: the Philips VG-8020's main BIOS. Ours: zerobas's own GETYPR (the jump
 zerobas's).
 
 **Evidence.** **[XG n]**: case `n` of the XGETYPR probe, run 3,
-[`scratchpad/XGETYPR_run3.out`](../../scratchpad/XGETYPR_run3.out). `probes/bios/spec/xgetypr.asm` documents
+[`evidence/XGETYPR_run3.out`](../../evidence/XGETYPR_run3.out). `probes/bios/spec/xgetypr.asm` documents
 the order and the 4-byte record:
 - VALTYP 0-255 in four passes: entry F $00 then $FF with entry A $A7; entry A $00 / F $00 and A $FF
   / F $FF with every register marker complemented. BC / DE / HL / IX / IY are compared after the call.
 - **The probe runs from RAM, with page 1 switched to the main ROM's slot.** On the VG-8020 GETYPR
   continues into the BASIC ROM in page 1, which a cartridge's own page 1 hides. In run 1
-  ([`XGETYPR_run1.out`](../../scratchpad/XGETYPR_run1.out)), called from the cartridge, the VG-8020 returned
+  ([`XGETYPR_run1.out`](../../evidence/XGETYPR_run1.out)), called from the cartridge, the VG-8020 returned
   21 times with a constant A $4E / F $0D (R-G-F's flags for A $4E: its type read from elsewhere), then
   hung at VALTYP $15. zerobas's GETYPR, in page 0, ran every case.
 - The block ends in a sentinel byte that the decoder requires.
@@ -65,13 +65,13 @@ None measured: every rule holds on zerobas.
 
 ## On later generations (MSX2, MSX2+)
 
-Measured 2026-11-23 on the HB-F900 and NMS 8250 (MSX2) and the FS-A1WSX (MSX2+): this page's probes through `probes/bios/biosl_run.py --row msx2all` -- [scratchpad/AE_m1on2/xgetypr.out](../../scratchpad/AE_m1on2/xgetypr.out); triage: [scratchpad/m1on2-triage-slots.md](../../scratchpad/m1on2-triage-slots.md).
+Measured 2026-11-23 on the HB-F900 and NMS 8250 (MSX2) and the FS-A1WSX (MSX2+): this page's probes through `probes/bios/biosl_run.py --row msx2all` -- [evidence/AE_m1on2/xgetypr.out](../../evidence/AE_m1on2/xgetypr.out); triage: [evidence/m1on2-triage-slots.md](../../evidence/m1on2-triage-slots.md).
 
 | rule | MSX2 (HB-F900, NMS 8250) | MSX2+ (FS-A1WSX) |
 |---|---|---|
 | every rule | holds [M] | holds [M] |
 
-**On the turbo R** (FS-A1GT / FS-A1ST, measured 2026-11-23, D-TRSPEC): every case gives the same bytes as on the VG-8020 and the FS-A1WSX, on both models: every rule holds as above [M] ([AE_trall/xgetypr.out](../../scratchpad/AE_trall/xgetypr.out); overview: [turbor/remeasured.md](../turbor/remeasured.md)).
+**On the turbo R** (FS-A1GT / FS-A1ST, measured 2026-11-23, D-TRSPEC): every case gives the same bytes as on the VG-8020 and the FS-A1WSX, on both models: every rule holds as above [M] ([AE_trall/xgetypr.out](../../evidence/AE_trall/xgetypr.out); overview: [turbor/remeasured.md](../turbor/remeasured.md)).
 
 ## Open (not measured)
 

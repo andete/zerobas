@@ -2,16 +2,16 @@
 # Copyright (c) 2026 Joost Yervante Damad
 # SPDX-License-Identifier: BSD-2-Clause
 """check_citation_paths.py — a committed doc or source comment may not cite a
-`scratchpad/` path the repo does not contain.
+`evidence/` path the repo does not contain.
 
 The corpus is every committed .md, plus the comments of committed source (.asm,
-.inc, .py, .tcl) outside scratchpad/ and tools/: a source comment citing evidence
+.inc, .py, .tcl) outside evidence/ and tools/: a source comment citing evidence
 is a citation like any other. tools/ is left out because its paths are mostly the
 state and output files a tool writes, not evidence. A range `name_run1..4.out`
 stands for name_run1.out .. name_run4.out.
 
-THE INVARIANT: every `scratchpad/<name>.<ext>` path named by a COMMITTED doc must
-resolve in a FRESH CLONE. `scratchpad/` is tracked on purpose (knives, probes,
+THE INVARIANT: every `evidence/<name>.<ext>` path named by a COMMITTED doc must
+resolve in a FRESH CLONE. `evidence/` is tracked on purpose (knives, probes,
 characterisations, run summaries — the evidence a spec's findings rest on), so a
 citation that dead-ends means that spec's evidence cannot be re-run by anybody.
 
@@ -26,7 +26,7 @@ THREE FINDING CLASSES, because they have three different remedies:
              and if it was never committed nobody can restore it either. The
              remedy is a JUDGEMENT (restore, repoint, or reword), never a
              `git add`.
-  IGNORED    on disk but excluded by .gitignore (`scratchpad/*.sh` / `*.txt` /
+  IGNORED    on disk but excluded by .gitignore (`evidence/*.sh` / `*.txt` /
              `*.log`). It exists for its author and for nobody else, and no
              `git add` fixes it: the ignore rule and the citation contradict each
              other, and one of them has to give.
@@ -36,9 +36,9 @@ THREE FINDING CLASSES, because they have three different remedies:
 detector run in D-KNIFEGUARD flagged `fastgates.py`, whose only "citation" was
 the TODO sentence listing it as NOT in the class — a checker whose corpus
 contains the note describing its exception will flag the exception. Requiring the
-`scratchpad/` prefix costs nothing and removes it: PROSE NAMES A FILE, A CITATION
+`evidence/` prefix costs nothing and removes it: PROSE NAMES A FILE, A CITATION
 NAMES A PATH. The same rule is what lets this file's own spec discuss the class
-in prose (and write `scratchpad/<name>.py`, which the pattern cannot match).
+in prose (and write `evidence/<name>.py`, which the pattern cannot match).
 
 ⚠️ THE SELF-TEST IS A CONTROL, NOT DECORATION. `audit_citations.py` shipped four
 self-test tables that had been emptied to `[]` for the tool's whole life, printing
@@ -62,17 +62,17 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 
-# A CITATION is a path: the `scratchpad/` prefix, then a name with an extension.
+# A CITATION is a path: the `evidence/` prefix, then a name with an extension.
 # `<` and `>` are deliberately outside the character class so the placeholder
-# form `scratchpad/<name>.py` — the one prose has to use to talk about this
-# check at all — is not itself a citation. A commit pin, `scratchpad/x.py@<sha>`,
+# form `evidence/<name>.py` — the one prose has to use to talk about this
+# check at all — is not itself a citation. A commit pin, `evidence/x.py@<sha>`,
 # is not one either: it names the file as it was in that commit, which a fresh
 # clone resolves through history (the pin rule of check_line_citations.py checks
 # that it exists there). The lookahead also stops a backtrack to a shorter
 # extension (`x.p` before `y@<sha>`).
-CITE = re.compile(r'\bscratchpad/([A-Za-z0-9_][A-Za-z0-9_./-]*\.[A-Za-z0-9]+)'
+CITE = re.compile(r'\bevidence/([A-Za-z0-9_][A-Za-z0-9_./-]*\.[A-Za-z0-9]+)'
                   r'(?![A-Za-z0-9]*@[0-9a-f]{7,40})')
-# A commit permalink, `.../blob/<sha>/scratchpad/x.py`, is a pin too: it shows the file at that commit, so it
+# A commit permalink, `.../blob/<sha>/evidence/x.py`, is a pin too: it shows the file at that commit, so it
 # keeps resolving after the file leaves the tree (tools/disk_docs_links.py checks that the commit holds it).
 PERMALINK = re.compile(r'/(?:blob|tree)/[0-9a-f]{7,40}/$')
 
@@ -105,8 +105,8 @@ def ignored(paths: list[str]) -> set[str]:
 
 
 SOURCE_EXT = (".asm", ".inc", ".py", ".tcl")
-SOURCE_SKIP = ("scratchpad/", "tools/")
-# Files whose scratchpad/ paths are test data, not citations.
+SOURCE_SKIP = ("evidence/", "tools/")
+# Files whose evidence/ paths are test data, not citations.
 EXEMPT = {"tests/test_docs_tier.py"}
 
 
@@ -125,7 +125,7 @@ RANGE = re.compile(r'^(.*?)(\d+)\.\.(\d+)(\.[A-Za-z0-9]+)$')
 
 
 def expand(path: str) -> list[str]:
-    """`scratchpad/x_run1..4.out` -> the four paths it names; others unchanged."""
+    """`evidence/x_run1..4.out` -> the four paths it names; others unchanged."""
     m = RANGE.match(path)
     if not m or int(m.group(3)) - int(m.group(2)) > 50:
         return [path]
@@ -143,7 +143,7 @@ def scan(files: list[str]) -> dict[str, set[str]]:
         for m in CITE.finditer(text):
             if PERMALINK.search(text, max(0, m.start() - 60), m.start()):
                 continue
-            for p in expand("scratchpad/" + m.group(1)):
+            for p in expand("evidence/" + m.group(1)):
                 cites.setdefault(p, set()).add(f)
     return cites
 
@@ -170,20 +170,20 @@ def classify(cites: dict[str, set[str]], tracked: set[str]) -> list[tuple]:
 # text, or None when the text must yield NO citation at all. FLOORED below.
 VECTORS = [
     # (label, text, want)
-    ("plain path",        "runner: `scratchpad/foo_knives.py`",   "scratchpad/foo_knives.py"),
-    ("markdown link",     "[x](../scratchpad/bar.py) says",       "scratchpad/bar.py"),
-    ("subdirectory",      "see scratchpad/sncap/rowdiff.py now",  "scratchpad/sncap/rowdiff.py"),
+    ("plain path",        "runner: `evidence/foo_knives.py`",   "evidence/foo_knives.py"),
+    ("markdown link",     "[x](../evidence/bar.py) says",       "evidence/bar.py"),
+    ("subdirectory",      "see evidence/sncap/rowdiff.py now",  "evidence/sncap/rowdiff.py"),
     ("commit pin",        "`scratchpad/gone_audit.py@d26eb3bc2` (removed)", None),
     ("commit permalink",  "[x](https://github.com/andete/zerobas/blob/5fe49d384cbd/scratchpad/gone.py)", None),
-    ("non-.py class",     "the log scratchpad/run_gap.out shows", "scratchpad/run_gap.out"),
-    ("hyphen in name",    "`scratchpad/a2-vpeek-impl.patch`",     "scratchpad/a2-vpeek-impl.patch"),
+    ("non-.py class",     "the log evidence/run_gap.out shows", "evidence/run_gap.out"),
+    ("hyphen in name",    "`evidence/a2-vpeek-impl.patch`",     "evidence/a2-vpeek-impl.patch"),
     # ...and the senses that must NOT fire. The first is the whole reason the
     # rule is path-anchored: D-KNIFEGUARD's basename detector flagged exactly it.
     ("bare basename",     "fastgates.py is NOT in the class",     None),
-    ("prose placeholder", "for every scratchpad/<name>.py named", None),
-    ("bare directory",    "`scratchpad/` has no sweep for this",  None),
+    ("prose placeholder", "for every evidence/<name>.py named", None),
+    ("bare directory",    "`evidence/` has no sweep for this",  None),
     ("other directory",   "tools/p1scout.py is the live one",     None),
-    ("asm comment",       "; as the VG-8020 (scratchpad/x_diag.out)", "scratchpad/x_diag.out"),
+    ("asm comment",       "; as the VG-8020 (evidence/x_diag.out)", "evidence/x_diag.out"),
 ]
 VECTOR_FLOOR = 9
 SENSE_FLOOR = 2          # at least this many of each sense (fires / does not)
@@ -201,18 +201,18 @@ def selftest() -> int:
         return 2
     bad = []
     for label, text, want in VECTORS:
-        got = ["scratchpad/" + m.group(1) for m in CITE.finditer(text)
+        got = ["evidence/" + m.group(1) for m in CITE.finditer(text)
                if not PERMALINK.search(text, max(0, m.start() - 60), m.start())]
         if want is None:
             if got:
                 bad.append(f"{label}: expected NO citation, got {got}")
         elif got != [want]:
             bad.append(f"{label}: expected [{want}], got {got}")
-    if expand("scratchpad/c_run1..3.out") != ["scratchpad/c_run1.out",
-                                               "scratchpad/c_run2.out",
-                                               "scratchpad/c_run3.out"]:
-        bad.append("range: scratchpad/c_run1..3.out did not expand to three paths")
-    if expand("scratchpad/a.b.out") != ["scratchpad/a.b.out"]:
+    if expand("evidence/c_run1..3.out") != ["evidence/c_run1.out",
+                                               "evidence/c_run2.out",
+                                               "evidence/c_run3.out"]:
+        bad.append("range: evidence/c_run1..3.out did not expand to three paths")
+    if expand("evidence/a.b.out") != ["evidence/a.b.out"]:
         bad.append("range: a plain path was expanded")
     if bad:
         print("SELF-TEST MISCLASSIFIED — the rule is broken, findings below are "
@@ -254,7 +254,7 @@ def main() -> int:
     tracked = tracked_set()
     findings = classify(cites, tracked)
 
-    print(f"citation-paths: {len(cites)} distinct scratchpad/ path(s) cited by "
+    print(f"citation-paths: {len(cites)} distinct evidence/ path(s) cited by "
           f"{len(docs)} committed doc(s) and source file(s)")
     if a.verbose:
         for p in sorted(cites):
@@ -273,7 +273,7 @@ def main() -> int:
             print(f"  {p}")
             for c in citers:
                 print(f"      cited by {c}")
-    print(f"\nFAIL: {len(findings)} of {len(cites)} cited scratchpad/ path(s) do "
+    print(f"\nFAIL: {len(findings)} of {len(cites)} cited evidence/ path(s) do "
           f"not resolve in a fresh clone.")
     return 1
 

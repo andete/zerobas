@@ -6,16 +6,16 @@
 ; or a black-box oracle probe; nothing is derived from disassembly. See zerobas's disk/PROVENANCE.md.
 
 ; --- layout_rebuild: HIMEM := HL, and MS-BASIC's layout under it ---
-; Cells: MSX2 TH work-area map. Own code; the values are measured (oracle: scratchpad/AE_diskhost2_ref.out;
+; Cells: MSX2 TH work-area map. Own code; the values are measured (oracle: evidence/AE_diskhost2_ref.out;
 ; disk/docs/overview/boot-and-init.md, "INIT"). The file area sits on top: FCB #1 at HIMEM - 265, FCB #0 at
 ; HIMEM - $212, the pointer table FILTAB = FCB #0 - 4 holding the two, NULBUF = FCB #0 + 9; then
 ; MEMSIZ = FILTAB - 2, STKTOP = MEMSIZ - 200, SAVSTK = STKTOP - 2. FRETOP is left alone (BASIC's next
 ; CLEAR sets it); MAXFILES is 1. The main ROM recomputes the same cells at its next clear_vars, so this
 ; only moves a foreign MS-BASIC host's layout.
 ; in:  HL = HIMEM - GETWRK_AREA. The HIMEM stored is HL + CLAIM_D (= GETWRK_AREA - N), so every claim
-;      step lands N below the constant, as both references do (scratchpad/AE_wasize.md).
+;      step lands N below the constant, as both references do (evidence/AE_wasize.md).
 ; out: DE = FCB #1. FCB #0's mode byte is 0: MS-BASIC's start-up closes a non-0 one
-;      (scratchpad/AE_bootgap_vg.out). Clobbers F, BC, DE, HL; A is kept.
+;      (evidence/AE_bootgap_vg.out). Clobbers F, BC, DE, HL; A is kept.
 ; CLEAN-ROOM: HIMEM and the MS-BASIC layout cells (MSX2 TH work area), measured as a black box.
 ; Evidence: disk/docs/overview/basic-hooks.md.
 layout_rebuild:
@@ -51,7 +51,7 @@ layout_rebuild:
 
 ; --- sltwrk_pub: our SLTWRK entry, then INIT ---
 ; CLEAN-ROOM: SLTWRK ($FD09, MSX2 TH work area: 2 B per primary x secondary slot x page) and the value
-; the references keep in their own page-1 entry, read as RAM cells only (scratchpad/AE_wasize_ref.out,
+; the references keep in their own page-1 entry, read as RAM cells only (evidence/AE_wasize_ref.out,
 ; AE_wasize_claimN.out): the CF-3300 $F1BF - N, written at its INIT (already there at its first H.RUNC).
 ; In: HL = CLAIM_D (GETWRK_AREA - N), the INIT's AF on the stack (A = our slot byte, F000SSPP).
 sltwrk_pub:
@@ -102,12 +102,12 @@ init:
 ; open, DSKI$ would read a raw sector over the channel's staged data and DSKO$ would write the channel's data over whatever
 ; sector it is given (DSKO$ 0,0 wrote the open file's records over sector 0). This is the reference's own geometry: the
 ; CF-3300 answers the same cell with $EB95, its directory/raw sector buffer, disjoint from its file-data buffer at $ED95
-; (scratchpad/refbuf_*.out); FWBUF is our directory/metadata buffer. Nothing pins the value: every probe and gate row
+; (evidence/refbuf_*.out); FWBUF is our directory/metadata buffer. Nothing pins the value: every probe and gate row
 ; reaches the buffer through `PEEK(&HF351)+256*PEEK(&HF352)`, the MSX idiom. The buffer stays volatile across a later disk
 ; operation (a re-stage may re-read the FAT through FWBUF), as the reference's raw buffer is across directory work.
 install_basic_hooks:
                 ; The claim is in two steps, as the stock disk ROMs make it, and each step rebuilds MS-BASIC's layout under the new HIMEM
-                ; (layout_rebuild). Measured black box (scratchpad/diskhost2_ref.py -> AE_diskhost2_ref.out): the CF-3300's INIT
+                ; (layout_rebuild). Measured black box (evidence/diskhost2_ref.py -> AE_diskhost2_ref.out): the CF-3300's INIT
                 ; lowers HIMEM $F380 -> $F195 (the VG-8020 + HBD-F1's $F196) and its H.RUNC handler to $DF93 (/ $DF94), and both rewrite
                 ; MEMSIZ / STKTOP / SAVSTK / FILTAB + its table / NULBUF by MS-BASIC's rule at each step. This INIT step reserves our
                 ; cells from INIT_HIMEM up (DRVA_DPB $F195 is the lowest); hrunc_h makes the second, to the CF-3300's $DE77 (CTRL held:
@@ -115,7 +115,7 @@ install_basic_hooks:
                 ; GETWRK_AREA; layout_rebuild adds CLAIM_D (= GETWRK_AREA - N).
                 ; set_ramad (the drive count, DRVINT $FB21, DSKIO's seating, the RAMAD / DRVTBL cells) runs here in phase 1 too: C-BIOS
                 ; calls H.STKE before H.RUNC, and a cartridge whose INIT points H.STKE at its own code found DRVINT 0 / 0 (no disk) where
-                ; the CF-3300's disk ROM under the same C-BIOS has 2 / $87 (scratchpad/stkedrv_before.out). init_p2 still calls it on
+                ; the CF-3300's disk ROM under the same C-BIOS has 2 / $87 (evidence/stkedrv_before.out). init_p2 still calls it on
                 ; the first H.RUNC.
                 call    set_ramad
                 ld      hl, INIT_HIMEM - GETWRK_AREA
@@ -159,7 +159,7 @@ ibh_lp:
 ; (fdc_prep); each interrupt counts it down, and the one that reaches 0 turns the motor off (mtoff), one write,
 ; as the CF-3300 does 2.0 s after its last command. Then whatever held H.TIMI before this ROM claimed it runs
 ; (TIMI_SAVE), with A and every register as the interrupt passed them.
-; Evidence: scratchpad/AE_motorram.out.
+; Evidence: evidence/AE_motorram.out.
 ms_timi:
                 push    af
                 push    hl
@@ -256,8 +256,8 @@ ms_binl:
                 jp      c, hd_end           ; nothing after it: an empty program
 ; hdl_direct -- the program in place, as the CF-3300 loads it: its read commands land each FULL sector
 ; straight at its final address, one command per sector, and only the first sector (the marker's) and
-; the last partial one pass through a buffer (scratchpad/fdccmd_cf1107.out). Reading every sector into
-; FAT_DBUF instead misses a revolution 11 times in 28 sector gaps (scratchpad/fdccmd_direct.out).
+; the last partial one pass through a buffer (evidence/fdccmd_cf1107.out). Reading every sector into
+; FAT_DBUF instead misses a revolution 11 times in 28 sector gaps (evidence/fdccmd_direct.out).
 ; Entered with the marker read: FAT_DBUF holds the first sector, FREAD_OFF = 1, FREAD_LEFT = the bytes
 ; after the marker. A file that does not end below STKTOP is Out of memory and nothing is read. A read
 ; that fails ends the program at that sector.
@@ -291,7 +291,7 @@ hd_rest:        ld      (FREAD_LEFT),hl
                 ldir
 ; One DSKIO a sector, on purpose. One multi-sector DSKIO per run of consecutive
 ; clusters measured slower (14 KB: 3.45 s against 3.07 s one call a sector,
-; scratchpad/loadclock_keyskip.out / loadclock_ab_persec.out): the driver's own
+; evidence/loadclock_keyskip.out / loadclock_ab_persec.out): the driver's own
 ; per-sector path is no shorter than this call's, so a run only moves the FAT walk.
 ; The CF-3300's LOAD DSKIO count is not visible (BC holds $7FBC there); its "B
 ; counts down from $1B" is its SAVE.

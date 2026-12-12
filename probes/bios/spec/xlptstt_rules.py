@@ -3,7 +3,7 @@
 # SPDX-License-Identifier: BSD-2-Clause
 """docs/bios/LPTSTT.md's EXECUTABLE RULES (docs/spec-method.md §3a): LPTSTT ($00A8) with the printer logger plugged
 -- the runs docs/bios/LPTOUT.md reads (probes/bios/spec/xlpt.asm; the loader is xlptout_rules.load); and with nothing
-plugged in -- scratchpad/XLPT2_run1.out (row N), XLPT2_run1d.out (row D) (probes/bios/spec/xlpt2.asm)."""
+plugged in -- evidence/XLPT2_run1.out (row N), XLPT2_run1d.out (row D) (probes/bios/spec/xlpt2.asm)."""
 import os
 import sys
 
@@ -23,7 +23,7 @@ OUTPUTS = dict(R.OUTPUTS, XN=["a", "f", "moved"])
 def cases():
     out = R.load("S")
     for name, row in (("XLPT2_run1.out", "N"), ("XLPT2_run1d.out", "D")):
-        t = open(os.path.join(ROOT, "scratchpad", name)).read()
+        t = open(os.path.join(ROOT, "evidence", name)).read()
         for who, key in (("ref", "ref"), ("zb", "ours")):
             b = bytes.fromhex(re.search(rf"CAP {key}[ \t]*:[ \t]*([0-9a-fA-F]+)", t).group(1))
             if b[0] != 0xA5 or b[7] != 0xC3:

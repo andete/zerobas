@@ -78,8 +78,8 @@ Error 2
 `DIM Z(9)` is ten 8-byte elements plus an 8-byte header: 88.
 
 Run on the VG-8020 and on zerobas on 2026-10-09; both print exactly this
-([`kwdoc_fre.out`](../../scratchpad/kwdoc_fre.out), from
-[`kwdoc_examples.py`](../../scratchpad/kwdoc_examples.py)).
+([`kwdoc_fre.out`](../../evidence/kwdoc_fre.out), from
+[`kwdoc_examples.py`](../../evidence/kwdoc_examples.py)).
 
 ## Differences from the reference
 
@@ -124,8 +124,8 @@ prints an absolute `FRE(0)`.
   reads less inside parentheses, under a pending operator or inside a
   function; zerobas's read the same everywhere, and 18 bytes more than the
   VG-8020's at the top of an assignment. Measured shape by shape on the
-  VG-8020 (44 shapes: [`freshape_run3.out`](../../scratchpad/freshape_run3.out),
-  from [`freshape_probe.py`](../../scratchpad/freshape_probe.py)), the costs
+  VG-8020 (44 shapes: [`freshape_run3.out`](../../evidence/freshape_run3.out),
+  from [`freshape_probe.py`](../../evidence/freshape_probe.py)), the costs
   add up over what is still open; a pending operator keeps its left operand
   at its own size (integer 2, single 4, double 8 bytes). Joost ruled that
   `FRE(0)` must match the reference in every shape, so zerobas now works out
@@ -135,11 +135,11 @@ prints an absolute `FRE(0)`.
   (fixed 2026-10-19, D-LETNEWFIRST). With D-FREPLUS14 in place, `X=FRE(0)`
   still read 11 bytes more than the VG-8020 when `X` did not exist yet, and
   exactly the same when it did
-  ([`freabs_run.out`](../../scratchpad/freabs_run.out)): the reference creates
+  ([`freabs_run.out`](../../evidence/freabs_run.out)): the reference creates
   the target of `LET` and `FOR` before it evaluates the right-hand side, and
   zerobas created it afterwards. Measured per type (double 11, `%` 5, `!` 7,
   `$` 6, a `FOR` variable 11; an array element 0:
-  [`letnew_run.out`](../../scratchpad/letnew_run.out)); zerobas now creates
+  [`letnew_run.out`](../../evidence/letnew_run.out)); zerobas now creates
   first, as [`LET`](LET.md) records.
 
 ## Where it lives

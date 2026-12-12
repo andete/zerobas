@@ -29,9 +29,9 @@ References: the Philips VG-8020's main BIOS, alone (row `N`) and with an NMS 120
 (row `D`). Ours: the C-BIOS repack, diskless on row `N`, the disk build on `D`.
 
 **Evidence.** **[XQ rNN]**: case `NN` of the XGFX6 probe, run 10, on row `r`, both rows in
-[`scratchpad/XGFX6_run10.out`](../../scratchpad/XGFX6_run10.out) (the two rows recorded the same bytes).
+[`evidence/XGFX6_run10.out`](../../evidence/XGFX6_run10.out) (the two rows recorded the same bytes).
 **[XK n]**: case `n` of the XSCANK probe (`probes/bios/spec/xscank.asm`), run 3,
-[`scratchpad/XSCANK_run3.out`](../../scratchpad/XSCANK_run3.out), row `N` only: SCREEN 2 set by CHGMOD, one border
+[`evidence/XSCANK_run3.out`](../../evidence/XSCANK_run3.out), row `N` only: SCREEN 2 set by CHGMOD, one border
 pixel in pixel row 0 at X 8 / 2 / 5, SCANR from X 0 with B 0 and DE 1, then the whole of $F380-$FFFF recorded.
 `probes/bios/spec/xgfx6.asm` documents the presets, the case table and the 128-byte record:
 - Before each case the probe sets, by hand: the screen-table cells to the published defaults; SCRMOD,
@@ -88,7 +88,7 @@ None measured: every rule holds on zerobas.
 
 ## On later generations (MSX2, MSX2+)
 
-Measured 2026-11-23 on the HB-F900 and NMS 8250 (MSX2) and the FS-A1WSX (MSX2+): this page's probes through `probes/bios/biosl_run.py --row msx2all` ([scratchpad/AE_m1on2/xgfx6.out](../../scratchpad/AE_m1on2/xgfx6.out), [scratchpad/AE_m1on2/xscank.out](../../scratchpad/AE_m1on2/xscank.out); xscank's bytes in [scratchpad/m1on2-triage-vdp.md](../../scratchpad/m1on2-triage-vdp.md)); every byte that differs from the VG-8020 is triaged in [scratchpad/m1on2-triage-gfx.md](../../scratchpad/m1on2-triage-gfx.md).
+Measured 2026-11-23 on the HB-F900 and NMS 8250 (MSX2) and the FS-A1WSX (MSX2+): this page's probes through `probes/bios/biosl_run.py --row msx2all` ([evidence/AE_m1on2/xgfx6.out](../../evidence/AE_m1on2/xgfx6.out), [evidence/AE_m1on2/xscank.out](../../evidence/AE_m1on2/xscank.out); xscank's bytes in [evidence/m1on2-triage-vdp.md](../../evidence/m1on2-triage-vdp.md)); every byte that differs from the VG-8020 is triaged in [evidence/m1on2-triage-gfx.md](../../evidence/m1on2-triage-gfx.md).
 
 | rule | MSX2 (HB-F900, NMS 8250) | MSX2+ (FS-A1WSX) |
 |---|---|---|
@@ -96,7 +96,7 @@ Measured 2026-11-23 on the HB-F900 and NMS 8250 (MSX2) and the FS-A1WSX (MSX2+):
 
 Machine differences, not the call's: the V9938 / V9958 has no R#1 bit 7, so the probe's R#1 preset $80 reads back $00 after every case [M]; the rule's "VDP registers kept" holds for the bits the VDP has.
 
-**On the turbo R** (FS-A1GT / FS-A1ST, measured 2026-11-23, D-TRSPEC): xgfx6 gives the same bytes as on the FS-A1WSX, on both models, and SCANR's HL in xscank is the A1WSX's in all 3 cases; xscank's work-area dump differs only in machine cells -- BUF's boot leftover ("512" on the A1GT, "256" on the A1ST), JIFFY / SCNCNT, $FCB1, SLTTBL's slot-0 entry, $FFF8 and CHGCPU's stack cell $FFFD-$FFFE [M] ([AE_trall/xgfx6.out](../../scratchpad/AE_trall/xgfx6.out), [AE_trall/xscank.out](../../scratchpad/AE_trall/xscank.out); overview: [turbor/remeasured.md](../turbor/remeasured.md)).
+**On the turbo R** (FS-A1GT / FS-A1ST, measured 2026-11-23, D-TRSPEC): xgfx6 gives the same bytes as on the FS-A1WSX, on both models, and SCANR's HL in xscank is the A1WSX's in all 3 cases; xscank's work-area dump differs only in machine cells -- BUF's boot leftover ("512" on the A1GT, "256" on the A1ST), JIFFY / SCNCNT, $FCB1, SLTTBL's slot-0 entry, $FFF8 and CHGCPU's stack cell $FFFD-$FFFE [M] ([AE_trall/xgfx6.out](../../evidence/AE_trall/xgfx6.out), [AE_trall/xscank.out](../../evidence/AE_trall/xscank.out); overview: [turbor/remeasured.md](../turbor/remeasured.md)).
 
 ## Open (not measured)
 

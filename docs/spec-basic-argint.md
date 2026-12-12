@@ -1,7 +1,7 @@
 # D-NGRAM19 — one `evmc_arg_int`, and why the sweep's 14 B was really 7
 
-*2026-08-31. `basic/expr.asm`. Probe `scratchpad/argint_probe.py` (16 rows,
-three machines), arms `scratchpad/argint_knives.py`.*
+*2026-08-31. `basic/expr.asm`. Probe `evidence/argint_probe.py` (16 rows,
+three machines), arms `evidence/argint_knives.py`.*
 
 **Cost: −7 B** — main page 1 371 → **378**. **Rows: 16, DIFF 0 before and after.**
 

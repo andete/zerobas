@@ -14,7 +14,7 @@
       — an ASCII `LOAD"CAS:`, the way `basic_probe_floatlit.py` reaches literals.
       Detail: [`docs/decblank-msx1-characterization.md`](../../docs/decblank-msx1-characterization.md) §5.
       ✅ **THE GROUND TRUTH IS MEASURED, 2026-09-05 (D-TRAILBLANK,
-      `scratchpad/trailblank_probe.py`) — the entry's own suggested path, built.**
+      `evidence/trailblank_probe.py`) — the entry's own suggested path, built.**
       An `$EA` ASCII program on tape, `LOAD"CAS:"`, and the readout is the
       TOKENISED PROGRAM at TXTBASE via `debug read_block` — **bytes, not a
       screen, so nothing rstrips anything.** Same payload path on all three

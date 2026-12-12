@@ -6,8 +6,8 @@ SPDX-License-Identifier: BSD-2-Clause
 # `CHKNEW` ($0165) — is the screen in one of the MSX2's new modes?
 
 > **Spec:** DRAFT 1 (2026-11-23): MEASURED on the HB-F900, NMS 8250 and FS-A1WSX (identical on all three;
-> [xchknew.asm](../../../probes/bios/spec/xchknew.asm), [scratchpad/AE_xchknew_msx2.out](../../../scratchpad/AE_xchknew_msx2.out),
-> decoded by `scratchpad/xchknew_decode.py`).
+> [xchknew.asm](../../../probes/bios/spec/xchknew.asm), [evidence/AE_xchknew_msx2.out](../../../evidence/AE_xchknew_msx2.out),
+> decoded by `evidence/xchknew_decode.py`).
 > Goldfish pass 1 (test writer) 2026-11-23: 3 findings, 2 measured (SCRMOD $FF, entry A varied: cases 33-36), 1
 > citation corrected.
 
@@ -45,7 +45,7 @@ references keep A [M 0-36] (with entry A $05 over SCREEN 5 the two coincide, cas
 
 ## On the turbo R
 
-Measured 2026-11-23 (D-TRSPEC) on the FS-A1GT / FS-A1ST: every byte a case writes is as on the FS-A1WSX, on both models; the only difference is the capture's last byte, which no case writes (power-on RAM) [M] ([AE_trall/xchknew.out](../../../scratchpad/AE_trall/xchknew.out); overview: [turbor/remeasured.md](../../turbor/remeasured.md)).
+Measured 2026-11-23 (D-TRSPEC) on the FS-A1GT / FS-A1ST: every byte a case writes is as on the FS-A1WSX, on both models; the only difference is the capture's last byte, which no case writes (power-on RAM) [M] ([AE_trall/xchknew.out](../../../evidence/AE_trall/xchknew.out); overview: [turbor/remeasured.md](../../turbor/remeasured.md)).
 
 ## Open (not measured)
 

@@ -34,10 +34,10 @@ item — do **one item per session** to keep context lean.
 <!-- TODO.md@12f23e9d:96-113 (reworded in docs/roadmap.md; original kept here) -->
 🔬 **RE-SWEEP DONE 2026-08-26 (D-TODOSWEEP), 65 TRANCHES** —
 [`docs/todo-sweep-2026-08-26.md`](../../docs/todo-sweep-2026-08-26.md), verdicts in
-`scratchpad/sweep_verdicts.json`, denominator `tools/todo_inventory.py`.
+`evidence/sweep_verdicts.json`, denominator `tools/todo_inventory.py`.
 **Rule: re-run everything, inherit no claim.** ✅ **COMPLETE 2026-08-26 —
 178 of 178 subject blocks carry a verdict** (`tools/todo_inventory.py --audit
-scratchpad/sweep_verdicts.json` reports `subject with NO verdict: 0`).
+evidence/sweep_verdicts.json` reports `subject with NO verdict: 0`).
 📏 **HOW THEY WERE SETTLED: 68 RAN** (emulator, probe or gate), **53 INSPECTED**
 (source, tree, git), **57 READ** from the block's own text. **32 carry an
 explicit `read-not-run` caveat** — a read is a verdict about the WRITING, not
@@ -48,7 +48,7 @@ item that had closed that question at six verbs. A sweep that files nothing has
 not thereby been thorough.
 ⚠️ **THE VERDICTS ROT LIKE ANY OTHER FIGURE.** The 2026-08-09 staleness sweep
 covered 17 items and nothing gated it; this one is 178 and nothing gates it
-either. Re-derive from `scratchpad/sweep_verdicts.json` and the audit, never
+either. Re-derive from `evidence/sweep_verdicts.json` and the audit, never
 from this paragraph.
 
 <!-- TODO.md@12f23e9d:115-134 -->
@@ -76,7 +76,7 @@ click, the **id** is what [`make todo-citation-check`](../../Makefile) trusts, w
 > obsolete: generated index recounts; rule self-enforcing
 
 ⚠️ **THE `n` COLUMN ROTS — RECOUNT IT, DO NOT QUOTE IT:**
-**`make todo-marker-check`** (D-MARKGATE, 2026-09-05; `scratchpad/classify_open.py --count` is now a
+**`make todo-marker-check`** (D-MARKGATE, 2026-09-05; `evidence/classify_open.py --count` is now a
 wrapper over the same rule, because it used to carry a DIFFERENT and wrong one).
 It reads the markers actually in this file and FAILS if an open item carries none,
 or carries two buckets, or if its block splitter and `todo_inventory.py` disagree. The figures below are **as
@@ -309,7 +309,7 @@ lesson: a row that mutates machine state is a row that can poison its neighbours
 🌾 **BREADTH BATCH 7 (D-KWBREADTH, 2026-09-14) — `BEEP` IS OBSERVABLE TOO, AND
 THE CONSTANT-MARKER SCREEN IS NOW COMPLETE.** `beep_b` reads `[ 184 ]`,
 **knife-proven LOAD-BEARING**; sweep `DIVERGENT=2 SUPPORTED=197`.
-| case (`scratchpad/beepobs_probe.py`, all three machines) | PSG reg 7 |
+| case (`evidence/beepobs_probe.py`, all three machines) | PSG reg 7 |
 |---|---|
 | at rest — no `SOUND`, no `BEEP` | **184** |
 | `SOUND 7,255`, no `BEEP` | **191** (`$BF`, the write masked) |
@@ -357,7 +357,7 @@ deterministically, and `INT(RND(-1)*10000)` is 438 on the VG-8020, the CF-3300 A
 zerobas** — the generator itself agrees, not merely its range.
 ⚠️ `VARPTR`, `FRE` and `RND`'s ABSOLUTE values are machine-dependent (RAM layouts
 differ; the CF-3300's disk ROM steals RAM the diskless VG-8020 keeps), so each row
-reads a **DELTA** and all four were measured in `scratchpad/boolaxis_probe.py`
+reads a **DELTA** and all four were measured in `evidence/boolaxis_probe.py`
 BEFORE any row was written. `VARPTR` and `FRE` are knife-proven LOAD-BEARING;
 **`RND` is among the 18 the knife refuses**, so its connectedness is unmeasurable.
 Sweep `DIVERGENT=2 SUPPORTED=201`.
@@ -470,7 +470,7 @@ SWEEP.** They appear only inside OTHER rows' setup lines — `OPEN` carries
 * **`kwcover` counts them EXERCISED**, because a collected suite types them;
 * **the tier table credits the row's SUBJECT**, which is the other keyword;
 * **the knife cannot reach them at all** — it re-runs a keyword's OWN row, and they
-  have none. Confirmed: none of the four is in `scratchpad/kwknife-connected.json`.
+  have none. Confirmed: none of the four is in `evidence/kwknife-connected.json`.
 🎯 **So they are exercised, load-bearing in practice, and unattributed by every
 instrument the tree has.** That is a denominator gap, not a coverage gap, and it is
 the sharpest thing axis (f) has turned up.
@@ -620,7 +620,7 @@ coordinate or mode dimension, so its whole surface is
 sweep `DIVERGENT=2 SUPPORTED=220`.
 
 <!-- TODO.md@12f23e9d:690-729 -->
-🔬 **`clear_c` WAS MEASURED IN ISOLATION FIRST** (`scratchpad/clearhimem_probe.py`),
+🔬 **`clear_c` WAS MEASURED IN ISOLATION FIRST** (`evidence/clearhimem_probe.py`),
 because it carries TWO hazards at once: it lowers a GLOBAL ceiling, so every later
 row would run with less memory unless the original is restored (the `AUTO` hazard),
 and **`CLEAR` WIPES VARIABLES, so the original cannot be held in one** (the
@@ -799,7 +799,7 @@ it would be a write nobody reads".~~
 sentence is a claim about THIS TREE, and the question a form has to answer is what
 the REFERENCE leaves readable. It writes **`CSRSW $FCA9`**. Measured on both
 references against a POKEd sentinel of 99
-([`scratchpad/csrsw_probe.py`](../../scratchpad/csrsw_probe.py)):
+([`evidence/csrsw_probe.py`](../../evidence/csrsw_probe.py)):
 `LOCATE ,,0` → 0, `,,1` → 1, `,,2` → **1**; zerobas left the sentinel standing on
 all three. "Nobody reads it" described a gap on OUR side — never a reason not to
 write what the reference writes. **10 B**, STATEMENT 148 → 149.
@@ -823,7 +823,7 @@ fact about the machine: **`CLIKSW $F3DB`** is a published MSX work-area cell and
 BOTH references move it. Against a POKEd sentinel of 99 — which is what makes a
 reading of 0 a WATCHED write rather than a cell that was always 0 —
 `SCREEN ,,0` → 0, `SCREEN ,,1` → 1, `SCREEN ,,2` → **2**
-([`scratchpad/clicksw_probe.py`](../../scratchpad/clicksw_probe.py)). zerobas left the
+([`evidence/clicksw_probe.py`](../../evidence/clicksw_probe.py)). zerobas left the
 sentinel standing on every one: `spr_extra_arg` dispatched slot 1 and slot 3 and
 let slot 2 fall through to `ret nz`. **9 B** fixes it.
 
@@ -910,7 +910,7 @@ it restored — as a guard against a loop too short to tick. That doubled the ru
 and zerobas is 2.5–3.8× slower (the open TIER 4 item), so the pair **outran the
 capture window**: the reference answered `[0l 0 -1 ]` and zerobas printed NOTHING
 AT ALL. 🎯 **THE APPARATUS WAS THE MEASUREMENT AGAIN.** Separated in
-`scratchpad/vdpie_probe.py` with five cases, each its own boot: the CONTROL shape
+`evidence/vdpie_probe.py` with five cases, each its own boot: the CONTROL shape
 answers on both, the MIRROR write lands on both (`[M 208 240 ]`), the machine
 SURVIVES the write and restores the register on both (`[S 240 ]`), and the
 SINGLE-loop shape reads `[1 0 ]` on both. ✅ **The guard now comes from another row
@@ -1078,7 +1078,7 @@ shape as `LOCATE` at 3/4: **the bar comes from the reference's syntax, not from
 what we chose to build.**
 🔴 **AND AS OF 2026-09-16 THE DEFERRAL HAS A MEASURED REASON, WHERE `TODO-done.md`
 GAVE NONE — 🙋 IT IS NOW A RULING QUESTION FOR JOOST, NOT A TODO ITEM.**
-[`scratchpad/varptrn_probe.py`](../../scratchpad/varptrn_probe.py), three sides:
+[`evidence/varptrn_probe.py`](../../evidence/varptrn_probe.py), three sides:
 | | `VARPTR(#1)` | `VARPTR(#2)`, default MAXFILES | stride after `MAXFILES=2` |
 |---|---|---|---|
 | VG-8020 | -3465 | ERR 52 | **265** |
@@ -1140,7 +1140,7 @@ a slice with a speed risk attached.
 
 <!-- TODO.md@12f23e9d:1211-1230 (rest of a block whose ruling went to todo/open/D-FCBSHAPE.md) -->
 🔬 **MEASURED 2026-09-17 (D-FCBSTRIDE,
-[`scratchpad/fcbstride_probe.py`](../../scratchpad/fcbstride_probe.py)) — 265 AND 267
+[`evidence/fcbstride_probe.py`](../../evidence/fcbstride_probe.py)) — 265 AND 267
 ARE BOTH RIGHT, AND THE LAYOUT I GUESSED IS WRONG.**
 | | VG-8020 | zerobas |
 |---|---|---|
@@ -1446,7 +1446,7 @@ on the load-bearing rule, with the docstring carrying the half nobody had
 implemented. The second: no floor, so a DESTROYED pin is indistinguishable from a
 thin one.
 ✅ **FIXED, AND THE FIX WAS VERIFIED BY RUNNING IT, NOT ASSUMED.** The pin moved
-to **TRACKED `scratchpad/kwknife-connected.json`** — `build/kwsweep-verdicts.json`
+to **TRACKED `evidence/kwknife-connected.json`** — `build/kwsweep-verdicts.json`
 may live in `build/` because EVERY battery regenerates it; **nothing regenerates
 the knife pin, and that asymmetry is what decides where a pin belongs.**
 `knife_connected()` now verifies the recorded fingerprint against the live ROMs
@@ -1655,7 +1655,7 @@ now checked against the dry run's total.
 
 <!-- TODO.md@12f23e9d:1801-1846 -->
 🔪 **THE NON-VACUITY HALF IS BUILT AND HAS ITS FIRST READING (D-KWKNIFE,
-2026-09-13, [`scratchpad/kwknife.py`](../../scratchpad/kwknife.py),
+2026-09-13, [`evidence/kwknife.py`](../../evidence/kwknife.py),
 [readings](https://github.com/andete/zerobas/blob/47447bb9b523/scratchpad/kwknife.out)).** Cut a statement's dispatch entry in the
 BUILT ROM, re-install, re-run only that keyword's kwsweep row: a row still
 `SUPPORTED` with the handler dead is **BLIND**.
@@ -1975,7 +1975,7 @@ architecture and write code. Each step is independently oracle-validatable.
             cargo-culted.~~ **`LFILES`** — printer-bound (LPT), no device in zerobas.
             Both observed + documented in PROVENANCE §LOC / LFILES.
             🟢 **THE SEMANTICS ARE NOT UNCLEAR — MEASURED 2026-09-07 (D-LOCSEM),
-            [`scratchpad/loc_probe.py`](../../scratchpad/loc_probe.py).** The filed
+            [`evidence/loc_probe.py`](../../evidence/loc_probe.py).** The filed
             observation was taken on a SEQUENTIAL file, which is the one case
             where MSX's `LOC` is least legible. On a RANDOM file — where it is
             defined — the CF-3300 is exact:
@@ -2386,10 +2386,10 @@ about the APPARATUS as easily as about SAVE: writing then reopening a file insid
 one sweep row is the shape `openkw_b` needed six sweeps to get right.
 
 <!-- TODO.md@12f23e9d:3366-3409 -->
-⚠️ **BOTH NEED AN ISOLATED `scratchpad/` PROBE WITH ITS OWN TIMING**, the way
+⚠️ **BOTH NEED AN ISOLATED `evidence/` PROBE WITH ITS OWN TIMING**, the way
 `clearhimem_probe.py` and `vdpie_probe.py` settled their questions. *Three
 guesses is where guessing stops.*
-🔴 **AND THE ISOLATED PROBE FAILED ITS OWN CONTROL — `scratchpad/paintarg_probe.py`
+🔴 **AND THE ISOLATED PROBE FAILED ITS OWN CONTROL — `evidence/paintarg_probe.py`
 MEASURES NOTHING YET, AND SAYS SO.** `bounded2`, the known-good TWO-argument shape
 the sweep scores successfully every run, reads EMPTY inside the probe. So the
 capture shape is wrong, not PAINT — **the fourth apparatus fault in a row about
@@ -2703,7 +2703,7 @@ layout is **not the same on the two machines**: `PEEK(&HF3B0)` (LINLEN) reads **
 on the VG-8020 and 39 on zerobas**, and the reference's assigned string lands at
 name-table offset 922 where a fixed offset reads a space on the other side. The
 first cut of those rows scored **SUPPORTED on `32` from BOTH machines — an
-agreement about a blank cell**. `scratchpad/keyline_probe.py` is the scan that said
+agreement about a blank cell**. `evidence/keyline_probe.py` is the scan that said
 why; the display forms stay UNCOVERED rather than measured wrongly, and `KEY` is
 1/4 with the gap NAMED.
 ⚡ **D-KWMOTOR — `MOTOR` AND `NAME` REACH TIER 1, AND THE SCOUT THAT GOT THEM
@@ -2714,7 +2714,7 @@ did nothing passed it. **Bit 4 of PPI port C IS the motor line**: `INP(&HAA)AND1
 is 16 with the motor off and 0 with it on, so all three forms are readable, the
 BARE one included — it TOGGLES, and started from OFF it reads 0.
 🔴 **THE MASK IS LOAD-BEARING, NOT TIDINESS.** The WHOLE port reads **90/74 on
-the VG-8020 and 87/71 on zerobas** (`scratchpad/mdr_probe.py`): the other bits
+the VG-8020 and 87/71 on zerobas** (`evidence/mdr_probe.py`): the other bits
 differ between the machines, and a raw `INP(&HAA)` row would report a DIVERGENCE
 THAT IS NOT ONE. Masked to bit 4 both machines agree exactly.
 🟢 **`NAME` 1/1**, which had no row at all. The reading is that the NEW name
@@ -2785,7 +2785,7 @@ SHAPE, not by a flag.
 
 <!-- TODO.md@12f23e9d:3746-3788 -->
 🔴 **AND THE DEFAULT TIMING BLANKS THE REFERENCE'S SCREEN — BOTH HALVES OF IT.**
-Measured one variable at a time (`scratchpad/ctrlstop_probe.py`): a **2 s**
+Measured one variable at a time (`evidence/ctrlstop_probe.py`): a **2 s**
 Ctrl-STOP reads a clean `Break in 20`, while **5 s and the 12 s default leave the
 VG-8020's screen COMPLETELY BLANK** — no program, no `RUN`, nothing; and pressing
 at the default RUN+0.3 blanks it too, where RUN+step+0.5 (the program already
@@ -2929,7 +2929,7 @@ that needs an isolated probe with a control, not a third row shape.
 ⚡ **D-KWDRAWX — AND THE ANSWER WAS THAT THEY WERE NEVER MISSING. `DRAW` CLOSES
 AT 10/10. 145 of 163.**
 🔴 **THE PARAGRAPH ABOVE IS REFUTED, AND IT IS KEPT RATHER THAN DELETED.** The
-isolated probe it asked for (`scratchpad/drawsubst_probe.py`, eight cases with a
+isolated probe it asked for (`evidence/drawsubst_probe.py`, eight cases with a
 control) says every one of those spellings WORKS on both machines: `XA$;` draws,
 `XAB$;` draws with a two-letter name, `R=L;` draws, `C=A;R5` reads **7** — the
 substitution supplying a COLOUR — and both spellings WITHOUT the `;` raise ERR 5
@@ -2938,7 +2938,7 @@ apparatus was sound.
 🎯 **THE CAUSE IS A STATE LEAK BETWEEN BATCHED CASES, AND IT IS FAITHFUL MSX:
 `DRAW`'s ANGLE AND SCALE PERSIST ACROSS PROGRAMS.** `drawkw_i` sets `A1`, and
 every later row in that batch then drew ROTATED — measured directly
-(`scratchpad/drawleak_probe.py`: `A1R5`, then a plain `R5` reads **4**, then the
+(`evidence/drawleak_probe.py`: `A1R5`, then a plain `R5` reads **4**, then the
 same `R5` behind an `A0S4` reads **15**). The two rows were correct; their
 NEIGHBOUR was the defect, and running them alone would have said so — which is
 exactly what the isolated probe did.
@@ -3089,12 +3089,12 @@ carries the reference listing at WIDTH 29 as a FROZEN CONSTANT, and its own
 comment records that the second such constant *"froze from the polluted fixture"*
 once already. Its `run()` does not answer the CF-3300's date prompt, so the
 constant cannot be refreshed through the probe itself —
-`scratchpad/cf3300_files_probe.py` does it with the reset the kwsweep already
+`evidence/cf3300_files_probe.py` does it with the reset the kwsweep already
 uses for that machine. The real machine now reads
 `PROG2   .BAS PROG3   .BAS` on the third line, byte-identical to what this tree
 produces.
 🔎 **D-REGIONSCOUT — THE CARVE'S FIRST MEASUREMENT, AND IT RUNS INTO A
-DOCUMENTED CHARTER PROPERTY.** `scratchpad/regionscout.py` maps every main-image
+DOCUMENTED CHARTER PROPERTY.** `evidence/regionscout.py` maps every main-image
 symbol back to its source file and splits the bytes by region. It cross-checks
 exactly against `basic-reloc` on 2026-09-15 (page 1: 12443 + 3936 = 16379,
 leaving the 5 B free it reported that day; low region 6126 B, its string-engine
@@ -3179,7 +3179,7 @@ lists the host-direction test as an acknowledged *"Gap (small)"*, so nothing wou
 go red if it broke — the property is documented and spike-proven, not asserted by
 any suite.
 💰 **OPTION 3 IS PRICED: 256 B, MEASURED 2026-09-15.**
-[`scratchpad/verbpartition.py`](../../scratchpad/verbpartition.py) sorts `files.asm`'s
+[`evidence/verbpartition.py`](../../evidence/verbpartition.py) sorts `files.asm`'s
 symbols by address, cuts at each VERB ENTRY and attributes each span to the verb
 that opens it — **and it sums to 1600 B, the same figure `regionscout.py` and
 `basic-reloc` give.**
@@ -3287,7 +3287,7 @@ expansion**. `docs/archive/disk/expansion-protocol.md` §1's own header table sa
 STATEMENT` is the **`CALL`-statement expansion handler** — the route for
 `CALL <name>` / `_<name>`, not for a tokenised keyword like `FILES`.
 🔬 **MEASURED, WITH CONTROLS FIRST**
-([`scratchpad/tokscout2.py`](../../scratchpad/tokscout2.py) — every word run as a bare
+([`evidence/tokscout2.py`](../../evidence/tokscout2.py) — every word run as a bare
 statement under `ON ERROR`, on three machines):
 | word | VG-8020 (diskless) | zerobas NODISK | zerobas DISK |
 |---|---|---|---|
@@ -3355,7 +3355,7 @@ which this tree already uses and already claims — so the move needs **no consu
 slot-walk and no new interpreter code at all**, which deletes the riskiest step
 the plan had.
 🔴 **BUT THE FIRST LOOK AT WHAT *STAYS* IS DISCOURAGING, AND IT HAS TO BE COUNTED
-BEFORE ANY BYTE MOVES.** `scratchpad/verbpartition.py` on the 2026-09-15 build
+BEFORE ANY BYTE MOVES.** `evidence/verbpartition.py` on the 2026-09-15 build
 puts the FAT-light group at **258 B** (`ex_copy` 24, `ex_files` 95, `ex_kill` 44,
 `ex_name` 95 — up 2 B from 256 because of D-NODISKGAP's `LFILES` gate). Reading
 `ex_kill`, the smallest of them, the 44 B breaks down as: the hook gate (8 B,
@@ -3378,7 +3378,7 @@ same way the seam measurement refuted the parent spec's ~3 KB.
 <!-- TODO.md@12f23e9d:4316-4348 (not carried into docs/roadmap.md) -->
 🔴 **D-VERBCLASS (2026-09-15) — THE CLASSIFICATION IS DONE AND IT REFUTES THE
 RUNG'S PRICE. 258 B OF SPAN IS 36 B OF DEPARTURE.**
-[`scratchpad/verbclass.py`](../../scratchpad/verbclass.py) splits every label inside the
+[`evidence/verbclass.py`](../../evidence/verbclass.py) splits every label inside the
 four verb spans by what its own source text DOES (comments stripped, so a label
 that merely NAMES a helper is not misfiled), with sizes from
 `build/basic-reloc.sym` exactly as `verbpartition.py` takes them — the buckets
@@ -3426,7 +3426,7 @@ LEFT THE FOURTH ENTRY POINT OF THE SAME FILE BEHIND.** Nobody decided against
 `ex_lfiles` sat AFTER that jump — it set its selector and fell into the shared
 tail having touched nothing. A diskless build RAN it.
 🔬 **MEASURED ON FOUR SIDES, CONTROLS FIRST**
-([`scratchpad/nodiskgap_probe.py`](../../scratchpad/nodiskgap_probe.py)) — and four is
+([`evidence/nodiskgap_probe.py`](../../evidence/nodiskgap_probe.py)) — and four is
 the point: without the CF-3300 there is no way to tell *"wrong on the diskless
 target"* from *"wrong everywhere"*.
 | case | VG-8020 | CF-3300 | zb NODISK | zb DISK |
@@ -3472,11 +3472,11 @@ all invisible to it, and that is why a keyword with a whole MML language behind 
 had **no kwsweep row at all**. **The PSG reads BACK**: `OUT&HA0,<reg>` selects and
 `INP(&HA2)` returns, LIVE, while the interrupt drain is sounding the note — the
 same trick `sound_b` already uses one row above. Control first
-([`scratchpad/playpsg_probe.py`](../../scratchpad/playpsg_probe.py)): `SOUND 0,200` then
+([`evidence/playpsg_probe.py`](../../evidence/playpsg_probe.py)): `SOUND 0,200` then
 read R0 → **200 on both machines**, so everything below is a verdict.
 🔴 **DEFECT 1 — `N n` WAS A SEMITONE FLAT, FOR EVERY n FROM 1 TO 96.** The
 reference indexes its period table AT n; `pt_cmd_n` did `dec a` first.
-[`scratchpad/playnote_probe.py`](../../scratchpad/playnote_probe.py) walked n = 0, 1, 2,
+[`evidence/playnote_probe.py`](../../evidence/playnote_probe.py) walked n = 0, 1, 2,
 38…42, 96, 97 on both references: **zerobas(N n) == reference(N n−1)** on every
 one, including both ends (ref `N1` = 3228 = `pt_period[1]`, ref `N96` = **13** =
 an entry the table did not have). Fixed by deleting the `dec a` and appending the

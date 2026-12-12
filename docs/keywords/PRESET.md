@@ -76,8 +76,8 @@ The erased pixel reads 4, the background; its neighbour keeps 15; the
 statements are refused.
 
 Run on the VG-8020 and on zerobas on 2026-10-09; both print exactly this
-([`kwdoc_preset.out`](../../scratchpad/kwdoc_preset.out), from
-[`kwdoc_examples.py`](../../scratchpad/kwdoc_examples.py)).
+([`kwdoc_preset.out`](../../evidence/kwdoc_preset.out), from
+[`kwdoc_examples.py`](../../evidence/kwdoc_examples.py)).
 
 ## Differences from the reference
 

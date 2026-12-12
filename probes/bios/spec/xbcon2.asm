@@ -1,7 +1,7 @@
 ; Copyright (c) 2026 Joost Yervante Damad
 ; SPDX-License-Identifier: BSD-2-Clause
 ;
-; XBCON2 -- the BDOS's console INPUT functions through $F37D, round 2, answering review pass 1 (scratchpad/
+; XBCON2 -- the BDOS's console INPUT functions through $F37D, round 2, answering review pass 1 (evidence/
 ; BCON_review1.md): DIRIO E $FF with no key AND no hold; the hold with CONST twice (one place, overwritten, or a
 ; queue?); the held key for $07 and BUFIN ($08 ran with the hold empty); CONIN with TWO keys waiting (does its echo take the second?); CONST
 ; with two keys waiting (GETPNT to PUTPNT, or by one?); CONIN with TAB, BS, CTRL+B and LF; CONOUT with a key waiting

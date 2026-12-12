@@ -1,8 +1,8 @@
 # D-ERLENTRY — a line rejected at ENTRY leaves `ERL` = 65535
 
 *2026-08-30. `basic/program.asm` (`dl_ovf_report`). Probe
-`scratchpad/val_probe.py` rows `c.erlovf` / `c.erlbadln` / `c.erlnone`; knife
-K-EL1 in `scratchpad/crunch_knives.py`.*
+`evidence/val_probe.py` rows `c.erlovf` / `c.erlbadln` / `c.erlnone`; knife
+K-EL1 in `evidence/crunch_knives.py`.*
 
 ## 1. What was wrong
 

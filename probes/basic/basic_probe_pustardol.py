@@ -5,7 +5,7 @@
 
 Found by the program ladder's ledger: `PRINT USING "**$##.##";5` is `***$5.00`
 on the VG-8020 and was `$***5.00` here. Twelve shapes, one program
-(scratchpad/pustardol_probe.bas): the `$` sits right before the digits after
+(evidence/pustardol_probe.bas): the `$` sits right before the digits after
 any sign (`**-$5.00`), `+**$` makes the `+` the sign (`***+$5.00`), `**$.##`
 floats too, a value too wide is `%$123456.00`, commas and a trailing `-` work
 as with `**`. Both zerobas targets against the VG-8020 -- the CF-3300 does not
@@ -20,7 +20,7 @@ REPO = os.path.dirname(os.path.dirname(HERE))
 sys.path.insert(0, os.path.join(REPO, "probes", "programs"))
 import run_programs                                  # noqa: E402
 
-PROG = "scratchpad/pustardol_probe.bas"
+PROG = "evidence/pustardol_probe.bas"
 
 
 def main():

@@ -72,7 +72,7 @@ CASES = [
     # then a scroll -- the old scroll's one-short LINTTB move left that row's
     # zero in place under moved content, gluing the wrap's quote row onto the
     # payload printed next (A stayed 0: a REM). Re-entering the payload alone:
-    # 1. Fixed by the same cbios-repack patch #7 (scratchpad/linttbstale_probe.py).
+    # 1. Fixed by the same cbios-repack patch #7 (evidence/linttbstale_probe.py).
     ("x.stale",   ['10 CLS:FOR I=1 TO 30:PRINT I:NEXT:LOCATE 0,CSRLIN-1:PRINT STRING$(41,"\'");:PRINT:PRINT"' + PAY + '";:END', 'RUN', UP * 2, 'PRINT"[x.stale";A;"]"']),
     ("i.wrap",    ['10 WIDTH 40:FOR I=1 TO 23:PRINT:NEXT:INPUT A$:PRINT"[i.wrap";LEN(A$);LEFT$(A$,2);RIGHT$(A$,2);"]"', 'RUN', ANS]),
     ("i.top",     ['10 WIDTH 40:CLS:INPUT A$:PRINT"[i.top";LEN(A$);LEFT$(A$,2);"]"', 'RUN', ANS]),

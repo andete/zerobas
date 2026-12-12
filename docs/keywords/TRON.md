@@ -71,8 +71,8 @@ B
 ```
 
 Run on the VG-8020 and on zerobas on 2026-10-09; both print exactly this
-([`kwdoc_tron.out`](../../scratchpad/kwdoc_tron.out), from
-[`kwdoc_examples.py`](../../scratchpad/kwdoc_examples.py)).
+([`kwdoc_tron.out`](../../evidence/kwdoc_tron.out), from
+[`kwdoc_examples.py`](../../evidence/kwdoc_examples.py)).
 
 Line 10 is not traced, line 30 is jumped over, line 40 runs once while 50 and
 60 run twice, and line 80 comes after `TROFF`.
@@ -98,7 +98,7 @@ screen, so the probe reads the SCREEN, as [`kstop.py`](../../probes/basic/spec/k
 there, "ZB" here, a deliberate difference -- read as one token). The model is kstop's small BASIC
 ([`kstop_model.py`](../../probes/basic/spec/kstop_model.py)), the one interpreter for every screen-reading keyword
 probe: it types each case and predicts the WHOLE screen. Run file
-[`scratchpad/KTN_run1.out`](../../scratchpad/KTN_run1.out) (JSON, 2026-11-25).
+[`evidence/KTN_run1.out`](../../evidence/KTN_run1.out) (JSON, 2026-11-25).
 - **[KTN FX *i*]** (TRON), the lines typed after NEW / CLS:
   0: `10 PRINT "A"` / `20 PRINT "B"` / `TRON` / `RUN`
   1: `10 PRINT "A":PRINT "B"` / `TRON` / `RUN`
@@ -169,7 +169,7 @@ the documented work area while doing it.
   VG-8020 keeps it in the published cell `TRCFLG` (`&HF7C4`): 175 under
   `TRON`, 0 under `TROFF`, in every context measured. zerobas kept its own
   copy elsewhere, so `PEEK(&HF7C4)` read 0. It uses `TRCFLG` now, with the
-  same values ([`officialcell_probe.out`](../../scratchpad/officialcell_probe.out)).
+  same values ([`officialcell_probe.out`](../../evidence/officialcell_probe.out)).
 - **`TRON` and `TROFF` arrived on 2026-07-27.** Until then they were an honest
   `Syntax error`. The VG-8020 was measured first, and the rules above — per
   line, not per statement; jump targets traced, returns into a line not;

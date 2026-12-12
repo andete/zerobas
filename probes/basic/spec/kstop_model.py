@@ -3,9 +3,9 @@
 # SPDX-License-Identifier: BSD-2-Clause
 """The model and rule builders for END / STOP / CONT / RUN's EXECUTABLE RULES (docs/spec-method.md §3a,
 docs/keywords/spec-plan.md region 5). The cases come from probes/basic/spec/kstop.py's committed run
-(scratchpad/KSP_run1.out, groups FX and FY): each case's normalised SCREEN.
+(evidence/KSP_run1.out, groups FX and FY): each case's normalised SCREEN.
 
-THE MODEL IS AN INTERPRETER (goldfish pass 1, 2026-11-25, scratchpad/REVIEW-m2-gkwstop.md: the first model was a table
+THE MODEL IS AN INTERPRETER (goldfish pass 1, 2026-11-25, evidence/REVIEW-m2-gkwstop.md: the first model was a table
 of expected responses, and it dropped the prompts and the echo, so a hang read as "does nothing"). It types the case
 into a small BASIC -- program lines stored, direct statements run -- and predicts the WHOLE screen: the prompt after
 every direct command, the echo of every typed line (wrapped at 37), the program's output and the messages. The laws:

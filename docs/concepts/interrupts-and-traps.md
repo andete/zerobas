@@ -104,10 +104,10 @@ nothing, F3 300. `INTERVAL` is not a keyword on MSX1 — it is typed as `INT`,
 On the reference the keyboard scan itself decides whether a function key is
 typed, by three published work-area cells. Measured on the VG-8020 by reading
 them while keys were pressed on the keyboard matrix
-([`keytrapref_vg2.out`](../../scratchpad/keytrapref_vg2.out),
-[`keytrapref_vg3.out`](../../scratchpad/keytrapref_vg3.out),
-[`keytrapref_vg4.out`](../../scratchpad/keytrapref_vg4.out),
-[`keytrapref_vg5.out`](../../scratchpad/keytrapref_vg5.out)):
+([`keytrapref_vg2.out`](../../evidence/keytrapref_vg2.out),
+[`keytrapref_vg3.out`](../../evidence/keytrapref_vg3.out),
+[`keytrapref_vg4.out`](../../evidence/keytrapref_vg4.out),
+[`keytrapref_vg5.out`](../../evidence/keytrapref_vg5.out)):
 
 - **`FNKFLG`** (`&HFBCE`, one byte per key, F1–F10): `KEY(n) ON` sets it to 1,
   `KEY(n) OFF` and `KEY(n) STOP` to 0.
@@ -128,7 +128,7 @@ with nothing recorded.
 
 zerobas does the same: the scan is C-BIOS's, which has this rule since its commit fff98e8 (zerobas's proposal),
 and BASIC writes `FNKFLG` and keeps its trap table in the reference's `TRPTBL`
-order ([`keytrapref_zb3.out`](../../scratchpad/keytrapref_zb3.out)).
+order ([`keytrapref_zb3.out`](../../evidence/keytrapref_zb3.out)).
 
 ### When traps are checked
 
@@ -192,8 +192,8 @@ it forgets; switching it on again fires nothing. The period is long enough
 that no new one ends between a switch and the `PRINT`.
 
 Run on the VG-8020 and on zerobas on 2026-10-09; both print exactly this
-([`kwdoc_interrupts-and-traps.out`](../../scratchpad/kwdoc_interrupts-and-traps.out), from
-[`kwdoc_examples.py`](../../scratchpad/kwdoc_examples.py)).
+([`kwdoc_interrupts-and-traps.out`](../../evidence/kwdoc_interrupts-and-traps.out), from
+[`kwdoc_examples.py`](../../evidence/kwdoc_examples.py)).
 
 ## Differences from the reference
 
@@ -202,12 +202,12 @@ Run on the VG-8020 and on zerobas on 2026-10-09; both print exactly this
   was on when `INTERVAL STOP` ran: after `ON INTERVAL=50 GOSUB 100:INTERVAL
   STOP`, or after `INTERVAL ON:INTERVAL OFF:INTERVAL STOP`, two periods later
   `INTERVAL ON` calls nothing. zerobas holds one back in both cases and calls
-  the handler ([`trapneveron_run.out`](../../scratchpad/trapneveron_run.out)).
+  the handler ([`trapneveron_run.out`](../../evidence/trapneveron_run.out)).
 - **Keys typed during long disk work** are nearly all kept here, and the
   CF-3300 loses some (D-FDCDI). Not every one: a key that lands while a
   sector's bytes move can still go, as on the reference -- one in 22 at one of
   three timings measured on 2026-10-12, when an unrelated change shifted the
-  timing ([what the interrupt waits for](../../scratchpad/irqlat_fdcdi.out)). Until 2026-10-11, zerobas's disk driver kept the interrupt off
+  timing ([what the interrupt waits for](../../evidence/irqlat_fdcdi.out)). Until 2026-10-11, zerobas's disk driver kept the interrupt off
   for each whole sector operation, and fewer keys arrived than on the
   CF-3300. Now it waits for each sector with the interrupt on, and turns it
   off only while the sector's bytes move.
@@ -238,7 +238,7 @@ Run on the VG-8020 and on zerobas on 2026-10-09; both print exactly this
   (fixed 2026-11-05, D-TRAPSTMT and D-TRAPLATCHWHEN). With a timer firing every
   frame and markers between a line's statements, the VG-8020's handler ran at
   every statement boundary and zerobas's only at the line's end
-  ([`trapstmt_run.out`](../../scratchpad/trapstmt_run.out)). A held-back period
+  ([`trapstmt_run.out`](../../evidence/trapstmt_run.out)). A held-back period
   released by `INTERVAL ON` fires after the statement that follows it on the
   reference; zerobas fired it at the next boundary, or with line-level serving
   at the line's end. The first fix had to be backed out: a handler as small as
@@ -253,8 +253,8 @@ Run on the VG-8020 and on zerobas on 2026-10-09; both print exactly this
   program quickly started losing and doubling keys when an unrelated change
   moved the timing slightly. The line store now runs with interrupts on, and
   no frame interrupt waits long while a program is typed
-  ([before](../../scratchpad/irqlat_probe.out),
-  [after](../../scratchpad/irqlat_after.out)).
+  ([before](../../evidence/irqlat_probe.out),
+  [after](../../evidence/irqlat_after.out)).
 - **An error handler ran with the interrupt off** (fixed 2026-10-29,
   D-LATEINT, found by a test program). Without a disk, `OPEN "NUL:"` is
   `Bad file name`, raised from inside a statement zerobas keeps in its second
@@ -276,13 +276,13 @@ Run on the VG-8020 and on zerobas on 2026-10-09; both print exactly this
   held key repeats (about 0.8 s on the 50 Hz VG-8020); C-BIOS waited 5, so a
   key held for a third of a second repeated, and holding one for 1.5 s typed
   22 characters where the VG-8020 types 14
-  ([`keyrep_run.out`](../../scratchpad/keyrep_run.out),
-  [`keyrep_run_cf.out`](../../scratchpad/keyrep_run_cf.out),
-  [after](../../scratchpad/keyrep_after.out)). And a key pressed at one
+  ([`keyrep_run.out`](../../evidence/keyrep_run.out),
+  [`keyrep_run_cf.out`](../../evidence/keyrep_run_cf.out),
+  [after](../../evidence/keyrep_after.out)). And a key pressed at one
   particular moment of the scan was taken as already repeating, so it came out
   twice (`PPUT` for `PUT`): rare when typing by hand, and reproducible with a
   test that types at fixed times
-  ([`step7c_keyrep.out`](../../scratchpad/step7c_keyrep.out)).
+  ([`step7c_keyrep.out`](../../evidence/step7c_keyrep.out)).
 - **`INTERVAL` was first written off as an MSX2 feature** (2026-07-24) because
   it is not in the keyword table; running it showed it works on the VG-8020,
   built from `INT` and `VAL`. It shipped on 2026-07-26 with a 149-case gate.
@@ -322,8 +322,8 @@ itself: the repacked C-BIOS checks `FNKFLG`, `CURLIN` and the key's `TRPTBL`
 entry before typing a function key (C-BIOS took zerobas's proposal as its
 commit fff98e8). The others are zerobas's repack patch `traps-bios.patch`
 ([cbios-repack/README.md](../../cbios-repack/README.md)), measured on the
-VG-8020 ([AE_trapref.out](../../scratchpad/AE_trapref.out) ..
-[AE_trapref3.out](../../scratchpad/AE_trapref3.out)) and written as a C-BIOS
+VG-8020 ([AE_trapref.out](../../evidence/AE_trapref.out) ..
+[AE_trapref3.out](../../evidence/AE_trapref3.out)) and written as a C-BIOS
 change. None of it touches page 1, so a sub-ROM routine holding that part of
 memory never costs a frame.
 Ctrl-STOP is read with the BIOS `BREAKX` by the run loop (`rp_exec` and

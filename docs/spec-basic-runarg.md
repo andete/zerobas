@@ -2,7 +2,7 @@
 
 *2026-08-31. `basic/save.asm` (helper), `basic/cload.asm` + `basic/save.asm`
 (4 sites), `basic/program.asm` (the REPL gate). Probe
-`scratchpad/fnamedev_probe.py` (20 rows), arms `scratchpad/fnamedev_knives.py`.*
+`evidence/fnamedev_probe.py` (20 rows), arms `evidence/fnamedev_knives.py`.*
 
 **Cost: −6 B net** — the carve gives +15, the fix spends 21. Page 1 355 → 349.
 **Rows: 20, DIFF 7 → 0.**

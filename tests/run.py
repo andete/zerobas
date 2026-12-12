@@ -19,7 +19,7 @@ import tempfile
 HERE = os.path.dirname(os.path.abspath(__file__))
 
 # ⏱ D-STATICSLOW (4) (2026-11-22): the files run on a worker pool -- 379 serial seconds,
-# the slowest file 82 (scratchpad/AE_unit_times.out). The base above is shared by every
+# the slowest file 82 (evidence/AE_unit_times.out). The base above is shared by every
 # child ON PURPOSE (a test reads another's ROM), so files that share an artifact name,
 # or take another test module's build (whose build() writes ITS artifacts: a whole-module
 # `import test_x`, or a `from test_x import` naming build*), are one GROUP -- importing a
@@ -87,7 +87,7 @@ def main():
         return 1
     # 🔴 ISOLATE THIS INVOCATION BY DEFAULT (2026-09-01, Joost's call). Eight
     # artifact names are shared by 2-4 test files, and three
-    # `scratchpad/paint*.py` probes share `zb_graphics_sub.*` with a unit test --
+    # `evidence/paint*.py` probes share `zb_graphics_sub.*` with a unit test --
     # so a scratch probe run alongside a bare `make unit-test` can read or
     # overwrite the other's ROM mid-build. `tools/run_gates.py` already sets this
     # for the battery; a bare run had nothing.

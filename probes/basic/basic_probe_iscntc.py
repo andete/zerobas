@@ -14,7 +14,7 @@ program). Black-box: registers, work-area RAM and the text screen only.
     python3 -u probes/basic/basic_probe_iscntc.py [--gate] [ROW ...]
 
 `make iscntc-acceptance` runs every row (D-BIOSRUNG, 2026-11-12); the development copy
-with its cuts' history is scratchpad/iscntc_probe.py. A `<NO OUTPUT>` reading is a
+with its cuts' history is evidence/iscntc_probe.py. A `<NO OUTPUT>` reading is a
 reading -- the VG-8020's STOP wait prints nothing -- and `iscntc_f4_stop` is the row
 that separates that wait from a hang (both machines return A = 4 after the press). An
 empty capture is an instrument fault (exit 2).
@@ -105,7 +105,7 @@ _flag["waitkey"] = 0
 
 # (3f) BASIC CONSUMES THE LATCH: `ON STOP GOSUB` + `STOP ON` takes a CTRL-STOP, then
 # the program prints INTFLG -- VG-8020 0; zerobas was 3 before rp_break cleared it
-# (scratchpad/intflg_left_run.out).
+# (evidence/intflg_left_run.out).
 ROWS["basic_left"] = ["NEW", "10 C=0:ON STOP GOSUB 70:STOP ON", "20 IF C=0 THEN 20",
                       "30 T=TIME:STOP OFF", "40 IF TIME-T<50 THEN 40",
                       '50 PRINT"[L";C>0;PEEK(&HFC9B);"]"', "60 END", "70 C=C+1:RETURN", "RUN"]

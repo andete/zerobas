@@ -6,10 +6,10 @@ SPDX-License-Identifier: BSD-2-Clause
 # `EXTROM` ($015F) — call a sub-ROM routine
 
 > **Spec:** DRAFT 1 (2026-11-23): MEASURED on the HB-F900, NMS 8250 and FS-A1WSX (the same on all three;
-> [xextrom.asm](../../../probes/bios/spec/xextrom.asm), [scratchpad/AE_xextrom_msx2.out](../../../scratchpad/AE_xextrom_msx2.out),
-> decoded by `scratchpad/xextrom_decode.py`; EXBRSA $00: [xextrom0.asm](../../../probes/bios/spec/xextrom0.asm),
-> [scratchpad/AE_xextrom0_msx2.out](../../../scratchpad/AE_xextrom0_msx2.out); a non-expanded EXBRSA slot:
-> [xextromnx.asm](../../../probes/bios/spec/xextromnx.asm), [scratchpad/AE_xextromnx_msx2.out](../../../scratchpad/AE_xextromnx_msx2.out)).
+> [xextrom.asm](../../../probes/bios/spec/xextrom.asm), [evidence/AE_xextrom_msx2.out](../../../evidence/AE_xextrom_msx2.out),
+> decoded by `evidence/xextrom_decode.py`; EXBRSA $00: [xextrom0.asm](../../../probes/bios/spec/xextrom0.asm),
+> [evidence/AE_xextrom0_msx2.out](../../../evidence/AE_xextrom0_msx2.out); a non-expanded EXBRSA slot:
+> [xextromnx.asm](../../../probes/bios/spec/xextromnx.asm), [evidence/AE_xextromnx_msx2.out](../../../evidence/AE_xextromnx_msx2.out)).
 > Goldfish pass 1 (test writer) 2026-11-23: 4 findings, 1 measured (EXBRSA a non-expanded slot), 1 rival pair shown
 > unobservable (EXBRSA $00), 1 wording corrected (the stack count), 1 open-list gap closed by the measurement.
 
@@ -50,7 +50,7 @@ they were, and interrupts on if they were on at the call. The sub-ROM and EXBRSA
   answering SETPLT / GETPLT (cases 12, 13) does [M 0-13]. After the return port $A8 and page 3's secondary register are
   exactly as before the call [M 0-14].
 - **A non-expanded EXBRSA slot** (bit 7 clear: our cartridge's slot 1, not expanded on any of the three, with the
-  routine at its page-0 mirror, [xextromnx](../../../scratchpad/AE_xextromnx_msx2.out)): port $A8's page-0 bits become 01
+  routine at its page-0 mirror, [xextromnx](../../../evidence/AE_xextromnx_msx2.out)): port $A8's page-0 bits become 01
   during the routine ($F4 -> $F5) and page 3's secondary register is left as it was ($50 / $A0 / $00); A, F, BC, DE,
   HL and IX (= the target) arrive as set, A $24 / HL $1357 come back from the routine, the slots and EXBRSA are as
   before, interrupts off as entered [M].
@@ -58,7 +58,7 @@ they were, and interrupts on if they were on at the call. The sub-ROM and EXBRSA
   stub again (case 14) [M 14]. EXTROM does not change EXBRSA [M 0-14].
 - **EXBRSA $00** (the "no sub-ROM" value) is not refused: with IX = RSLREG ($0138) the call runs the main ROM's RSLREG
   -- A comes back $F4, port $A8 with page 0 at slot 0 -- and BC, DE, HL, IY come back unchanged
-  ([xextrom0](../../../scratchpad/AE_xextrom0_msx2.out)) [M]. Whether EXTROM switched page 0 to slot 0 or left page 0
+  ([xextrom0](../../../evidence/AE_xextrom0_msx2.out)) [M]. Whether EXTROM switched page 0 to slot 0 or left page 0
   alone cannot be told, and no caller can tell it: EXTROM itself runs from page 0 of the main ROM, so page 0 is in the
   main ROM's slot at every call -- both rules give the same routine the same view [A].
 - **From any page:** called from code in page 2 RAM (case 6) it behaves as from page 1 [M 6].
@@ -81,7 +81,7 @@ alone [M 13] -- [GETPLT](../sub/GETPLT.md)'s page.)
 
 ## On the turbo R
 
-Measured 2026-11-23 (D-TRSPEC) on the FS-A1GT / FS-A1ST: every byte a case writes is as on the FS-A1WSX, on both models; the only difference is the capture's last byte, which no case writes (power-on RAM) [M] ([AE_trall/xextrom.out](../../../scratchpad/AE_trall/xextrom.out), [AE_trall/xextrom0.out](../../../scratchpad/AE_trall/xextrom0.out), [AE_trall/xextromnx.out](../../../scratchpad/AE_trall/xextromnx.out); overview: [turbor/remeasured.md](../../turbor/remeasured.md)).
+Measured 2026-11-23 (D-TRSPEC) on the FS-A1GT / FS-A1ST: every byte a case writes is as on the FS-A1WSX, on both models; the only difference is the capture's last byte, which no case writes (power-on RAM) [M] ([AE_trall/xextrom.out](../../../evidence/AE_trall/xextrom.out), [AE_trall/xextrom0.out](../../../evidence/AE_trall/xextrom0.out), [AE_trall/xextromnx.out](../../../evidence/AE_trall/xextromnx.out); overview: [turbor/remeasured.md](../../turbor/remeasured.md)).
 
 ## Open (not measured)
 

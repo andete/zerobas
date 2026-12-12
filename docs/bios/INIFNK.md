@@ -25,12 +25,12 @@ already holds the defaults on both machines (R-F-BOOT): that is the boot's job, 
 Reference: the Philips VG-8020's main BIOS. Ours: the C-BIOS repack. The strings are what the key
 line shows ([DSPFNK.md](DSPFNK.md)).
 
-**Evidence.** **[XF 1]**: the XFNK2 probe, [`scratchpad/XFNK2_run1.out`](../../scratchpad/XFNK2_run1.out):
+**Evidence.** **[XF 1]**: the XFNK2 probe, [`evidence/XFNK2_run1.out`](../../evidence/XFNK2_run1.out):
 - FNKSTR is filled with $5A garbage, and the bytes either side of it with $A5;
 - A / F are $5A / $FF on entry.
 
 **[XF3 row n]**: case `n` of XFNK3 on the diskless and the disk row,
-[`scratchpad/XFNK3_run2.out`](../../scratchpad/XFNK3_run2.out). `probes/bios/spec/xfnk3.asm`
+[`evidence/XFNK3_run2.out`](../../evidence/XFNK3_run2.out). `probes/bios/spec/xfnk3.asm`
 documents it. It answers the first review's findings:
 - three starting states: all $00; a per-key mix of $00, $5A, 16 letters with no 0, and the default
   "list " with $5A padding; all $5A;
@@ -40,7 +40,7 @@ documents it. It answers the first review's findings:
   run 1 compared after its own VRAM reads, which let an interrupt run on the reference (the
   confirming pass found this).
 
-**[XB 1]**: the earlier XFNK ([`XFNK_run1.out`](../../scratchpad/XFNK_run1.out)), FNKSTR as a
+**[XB 1]**: the earlier XFNK ([`XFNK_run1.out`](../../evidence/XFNK_run1.out)), FNKSTR as a
 cartridge's INIT finds it. It called INIFNK on that boot-time FNKSTR, which on the reference
 already held the defaults, so it is evidence only for the boot state.
 
@@ -83,7 +83,7 @@ already held the defaults, so it is evidence only for the boot state.
 
 ## On later generations (MSX2, MSX2+)
 
-Measured 2026-11-23 on the HB-F900 and NMS 8250 (MSX2) and the FS-A1WSX (MSX2+): this page's probes through `probes/bios/biosl_run.py --row msx2all` -- [scratchpad/AE_m1on2/xfnk.out](../../scratchpad/AE_m1on2/xfnk.out), [scratchpad/AE_m1on2/xfnk2.out](../../scratchpad/AE_m1on2/xfnk2.out), [scratchpad/AE_m1on2/xfnk3.out](../../scratchpad/AE_m1on2/xfnk3.out); triage: [scratchpad/m1on2-triage-vdp.md](../../scratchpad/m1on2-triage-vdp.md).
+Measured 2026-11-23 on the HB-F900 and NMS 8250 (MSX2) and the FS-A1WSX (MSX2+): this page's probes through `probes/bios/biosl_run.py --row msx2all` -- [evidence/AE_m1on2/xfnk.out](../../evidence/AE_m1on2/xfnk.out), [evidence/AE_m1on2/xfnk2.out](../../evidence/AE_m1on2/xfnk2.out), [evidence/AE_m1on2/xfnk3.out](../../evidence/AE_m1on2/xfnk3.out); triage: [evidence/m1on2-triage-vdp.md](../../evidence/m1on2-triage-vdp.md).
 
 | rule | MSX2 (HB-F900, NMS 8250) | MSX2+ (FS-A1WSX) |
 |---|---|---|
@@ -93,7 +93,7 @@ Measured 2026-11-23 on the HB-F900 and NMS 8250 (MSX2) and the FS-A1WSX (MSX2+):
 
 Machine differences, not the call's: key 6 is 'color 15,4,7' on the HB-F900 and FS-A1WSX (their BDRCLR 7); key 7 is 'load"' on the FS-A1WSX, the others 'cload"' -- MSX2+ or that machine, not separated (one MSX2+ reference).
 
-**On the turbo R** (FS-A1GT / FS-A1ST, measured 2026-11-23, D-TRSPEC): every case gives the same bytes as on the FS-A1WSX, on both models: the FS-A1WSX column above holds [M] ([AE_trall/xfnk.out](../../scratchpad/AE_trall/xfnk.out), [AE_trall/xfnk2.out](../../scratchpad/AE_trall/xfnk2.out), [AE_trall/xfnk3.out](../../scratchpad/AE_trall/xfnk3.out); overview: [turbor/remeasured.md](../turbor/remeasured.md)).
+**On the turbo R** (FS-A1GT / FS-A1ST, measured 2026-11-23, D-TRSPEC): every case gives the same bytes as on the FS-A1WSX, on both models: the FS-A1WSX column above holds [M] ([AE_trall/xfnk.out](../../evidence/AE_trall/xfnk.out), [AE_trall/xfnk2.out](../../evidence/AE_trall/xfnk2.out), [AE_trall/xfnk3.out](../../evidence/AE_trall/xfnk3.out); overview: [turbor/remeasured.md](../turbor/remeasured.md)).
 
 ## Open (not measured)
 

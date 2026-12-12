@@ -110,7 +110,7 @@ FX = [
     ("DEFINT", "DEFINT A-CD:B=1.7:WV#=B", {}, "B", "is a range before a glued letter applied"),
 ]
 
-# GROUP FY -- goldfish pass 1 (scratchpad/REVIEW-m2-gkwdeft.md): the cases that separate the rules' rivals
+# GROUP FY -- goldfish pass 1 (evidence/REVIEW-m2-gkwdeft.md): the cases that separate the rules' rivals
 FY = [
     ("DEFINT", "DEFINT A:A=32767.9:WV#=A", {}, "A", "the cut before the range test (32767.9)"),
     ("DEFINT", "DEFINT A:A=32768", {}, "A", "32768"),
@@ -194,7 +194,7 @@ def load(group=None, run=RUN):
     if group is None:
         parts = [load(g, run) for g in GROUPS]
         return {who: [c for p in parts for c in p[who]] for who in ("ref", "zb")}
-    sec = ramrec.read_section(os.path.join(ROOT, "scratchpad", run), group)
+    sec = ramrec.read_section(os.path.join(ROOT, "evidence", run), group)
     _, cases = program(group)
     out = {}
     for who, h in sec.items():

@@ -85,7 +85,7 @@ ex_print:
                 call    fch_select_e        ; make channel e live; A = its mode
                 ; A trappable raise, as the CF-3300: PRINT# to a channel open FOR
                 ; INPUT is 52, to a RANDOM one 61.
-                ; Evidence: scratchpad/chdir_run.out.
+                ; Evidence: evidence/chdir_run.out.
                 cp      4
                 jp      z,sid_badmode       ; RANDOM: 61 (Bad file mode)
                 sub     DOUT_MODE           ; must be open FOR OUTPUT / APPEND
@@ -145,7 +145,7 @@ exp_loop:
                 ; exp_num with the same cursor. `(A$)` vs `(A+1)`, `FNA$` vs `FNA`
                 ; and `+A$` vs `+1` are decided by trying, because a peek cannot
                 ; tell them apart.
-                ; Evidence: scratchpad/prstrfn_measure.out, scratchpad/prstrfn_op_measure.out.
+                ; Evidence: evidence/prstrfn_measure.out, evidence/prstrfn_op_measure.out.
                 jr      exp_strvar
 exp_num:
                 call    eval                ; numeric expression -> DE = value
@@ -169,7 +169,7 @@ exp_num_put:
 ; a second time (`LPRINT INKEY$="C"` reads one key). Stack: [the item's START].
 ; It sits behind an unconditional jump: placed where the numeric-variable test falls
 ; through to exp_num, every `PRINT T` would be Type mismatch.
-; Evidence: scratchpad/inkeycmp_measure.out.
+; Evidence: evidence/inkeycmp_measure.out.
 exp_num_slhs:
                 pop     de                  ; drop the item's START
                 call    eval_slhs           ; the comparison and anything after it
@@ -209,7 +209,7 @@ exps_notrel:
                 call    check_expr_errors   ; ... surfaced HERE; never returns
 ; An alias across the low <-> page-1 boundary: byte-identical to ems_print and
 ; position-independent. Entered by fallthrough, so it cannot become an `equ`.
-; Evidence: scratchpad/crossreg_probe.py, tools/dupspan_indep.py.
+; Evidence: evidence/crossreg_probe.py, tools/dupspan_indep.py.
 exps_print:
                 jp      ems_print
 ; An alias across the low <-> page-1 boundary, byte-identical to ems_fallback.
@@ -416,7 +416,7 @@ dgp_lp:
 ; is written), so a caller that reads STRPTR right after (LEN's length, ASC's first
 ; byte) still reads the right value as long as nothing allocates in between.
 ; Preserves HL, DE, BC, IX. Clobbers A, F.
-; Evidence: scratchpad/tempst_probe.py.
+; Evidence: evidence/tempst_probe.py.
 str_release_top:
                 push    hl
                 push    de
@@ -432,7 +432,7 @@ str_release_top:
                 ; A body at the heap's edge is given back at once, as the
                 ; reference's FRETOP does. A temp's body is uniquely owned
                 ; (sh_src_is_temp's invariant).
-                ; Evidence: scratchpad/strtemp_probe.py.
+                ; Evidence: evidence/strtemp_probe.py.
                 ex      de,hl               ; HL = the entry
                 ld      a,(hl)              ; A = len
                 inc     hl

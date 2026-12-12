@@ -56,7 +56,7 @@ What was actually wrong was the walk's **PITCH**, and nothing else: at pitch 1 t
 next coordinate is inside the cell just painted, so the walk tests its own work.
 At pitch 4 every step lands on a cell the fill has not touched.
 
-## 4. ✅ The measurement — `scratchpad/paintmc_probe.py`, both references
+## 4. ✅ The measurement — `evidence/paintmc_probe.py`, both references
 
 ### 4.1 The decisive fixture
 
@@ -190,7 +190,7 @@ cell, on the one-statement-at-a-time argument `DEFT_PTR` / `RDV_*` / `TGT_ADDR` 
 `GFX_DBUF` / `GFX_CS_M1` / `GFX_VBUF` all rest on in that window, so it costs
 **0 B of RAM** and the guard is untouched.
 
-## 6. 🔬 Falsification — `scratchpad/paintmc_knives.py`
+## 6. 🔬 Falsification — `evidence/paintmc_knives.py`
 
 Five knives, five distinct predicted row sets, each MC knife carrying the two
 SCREEN-2 rows as green controls and K-PM5 the reverse. The parser is calibrated

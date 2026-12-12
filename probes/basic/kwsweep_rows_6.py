@@ -10,7 +10,7 @@ ROWS: list[tuple[str, str, str | None, str, str]] = [
     # `INPUT` has its own row because `INPUT #n, var` reads a FILE and needs no
     # keystroke. The fixture's `HI.TXT` holds `Hello from zerobas-disk!` + CRLF, so the
     # length is 24 on both machines and the same row without the `INPUT#` reads 0
-    # (scratchpad/kwdrain_inputauto2.out). The keyboard form (`INPUT "prompt";A$`)
+    # (evidence/kwdrain_inputauto2.out). The keyboard form (`INPUT "prompt";A$`)
     # blocks and is scored by the response rows below.
     ("inputkw",  "input#1,a$",
      'OPEN"HI.TXT"FOR INPUT AS#1:INPUT#1,A$:CLOSE#1:PRINT"[I";LEN(A$);"]"',
@@ -51,7 +51,7 @@ ROWS: list[tuple[str, str, str | None, str, str]] = [
      "stored", "NEEDS-DISK: SUBJECT:INPUT_# FORM:string-read a number read back as a "
      "string sheds its leading blank (D-INPSTR)"),
     # A quoted field is taken verbatim, its comma and blanks included: `"A, B"` reads
-    # A, B (LEN 4) on the CF-3300 (scratchpad/inpquote_run.out).
+    # A, B (LEN 4) on the CF-3300 (evidence/inpquote_run.out).
     ("inputquote", "input#1,a$",
      'OPEN"S3.TXT"FOR OUTPUT AS#1:PRINT#1,CHR$(34)+"A, B"+CHR$(34):CLOSE#1:OPEN"S3.TXT"FOR INPUT AS#1:INPUT#1,A$:CLOSE#1:PRINT"[Q";LEN(A$);MID$(A$,3,2);"]"',
      "stored", "NEEDS-DISK: SUBJECT:INPUT_# FORM:string-read a quoted field keeps its "
@@ -129,7 +129,7 @@ ROWS: list[tuple[str, str, str | None, str, str]] = [
     # printed: 90 is the "Z" that overwrote it, 66 is the "B" the GET brought back off
     # the disk. A `GET` that parsed and did nothing reads `90 90`; measured, the same
     # row without the GET gives exactly that on both machines
-    # (scratchpad/kwdrain_getcall.out).
+    # (evidence/kwdrain_getcall.out).
     ("getkw",    "get#1,1",
      'OPEN"R.DAT"AS#1:FIELD#1,4 AS A$:LSET A$="B":PUT#1,1:LSET A$="Z":A=ASC(A$):GET#1,1:B=ASC(A$):CLOSE#1:PRINT"[G";A;B;"]"',
      "stored",
@@ -159,7 +159,7 @@ ROWS: list[tuple[str, str, str | None, str, str]] = [
     # error` on zerobas, the CF-3300 and the VG-8020, so an unknown extension cannot
     # separate a machine that has the verb from one that does not. A reserved word
     # cannot be a variable: `CALL=1` is a Syntax error on all three machines while the
-    # stub shape `ZZQQ=1` assigns and prints (scratchpad/kwdrain_callres.out). So the
+    # stub shape `ZZQQ=1` assigns and prints (evidence/kwdrain_callres.out). So the
     # row cannot see whether any extension works; the two that exist on this hardware,
     # `CALL SYSTEM` and `CALL FORMAT`, exit to DOS and format the disk, so neither is
     # invokable from a sweep.
@@ -177,7 +177,7 @@ ROWS: list[tuple[str, str, str | None, str, str]] = [
     # failing path". The refusal is the normal path and the error must match: ERR 2
     # here, not the ERR 5 the other four refuse-on-sight words give, so the bar cannot
     # be written as "raises 5". Measured on three spellings (`CALL FOO`, the `_FOO`
-    # shorthand, bare `CALL`), all ERR 2 on both machines (scratchpad/akcm_probe.py);
+    # shorthand, bare `CALL`), all ERR 2 on both machines (evidence/akcm_probe.py);
     # the shorthand is the same behaviour by another spelling, not a second form.
     ("callkw_b", "call foo",  'CALL FOO:PRINT"[C2]"',  "stored",
      "FORM:refuse `CALL FOO` is Syntax error on both references and here -- no "

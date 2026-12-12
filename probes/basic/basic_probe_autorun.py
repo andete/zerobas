@@ -11,7 +11,7 @@ Every tape's program prints AUTORAN; the row passes when that appears on the
 screen within the time limit. 🔴 openMSX types NOTHING at H.READ: its callback
 only arms a breakpoint on H.MAIN, and the command is typed there (CLOAD's RUN on
 the NEXT H.MAIN) -- so every type needs BOTH hooks (knife K-AR2,
-scratchpad/autorun_knives.out). The VG-8020 rows are the control.
+evidence/autorun_knives.out). The VG-8020 rows are the control.
 
 Driven directly (the basic_probe_bootkey.py shape) because the setting and the
 insertion must precede the first prompt. Clean room: our own tapes, the
@@ -44,7 +44,7 @@ set throttle off
 # 🔴 omsx_preflight.guarded() un-arms autorun on EVERY launch (a trace on
 # `cassetteplayer` + a direct un-arm that runs AFTER this script's top level),
 # so this probe, which WANTS autorun, removes the trace and inserts from an
-# `after` -- still long before the first prompt (scratchpad/noautorun_diag2.out J)
+# `after` -- still long before the first prompt (evidence/noautorun_diag2.out J)
 after time 0.3 {
   trace remove execution cassetteplayer leave ::__zb_unarm
   set autoruncassettes on

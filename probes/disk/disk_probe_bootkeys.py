@@ -1,7 +1,7 @@
 # Copyright (c) 2026 Joost Yervante Damad
 # SPDX-License-Identifier: BSD-2-Clause
 """D-BOOTKEYS (gate: bootkeys-acceptance): SHIFT held at power-on keeps Disk
-BASIC out, as on the CF-3300. Measured 2026-10-10 (scratchpad/bootkeys_run.out):
+BASIC out, as on the CF-3300. Measured 2026-10-10 (evidence/bootkeys_run.out):
 the CF-3300 with SHIFT has no Disk BASIC -- DSKF(0) is Illegal function call,
 HIMEM $F380; CTRL keeps it with ONE drive. zerobas ignored both keys.
 
@@ -14,7 +14,7 @@ emulated seconds later; a program then reports DSKF(0) under ON ERROR.
   ctrlb   CTRL held     -> ONE logical drive: DSKF(2) is 62, $F347 reads 1
   ctrlram CTRL held     -> the CF-3300's CTRL-boot RAM: FRE(0) and HIMEM $E48D,
                            then MAXFILES=3 and CLEAR (Joost 2026-10-27: "Ctrl
-                           boot should behave same as ref"; scratchpad/ctrlram_run.out)
+                           boot should behave same as ref"; evidence/ctrlram_run.out)
 
 Prints `ROW <name> CF=[...] ZB=[...] <SAME|DIVERGES>`; exit 0 all agree, 1 a
 divergence, 2 the CF-3300 gave no reading.

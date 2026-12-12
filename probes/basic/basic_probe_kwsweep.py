@@ -187,7 +187,7 @@ def _tape_fixture() -> str:
     # end-link; `basic_probe_cas_match.py:tok_file_nopad` has a helper to avoid
     # the pad). The unpadded form is not faithful either: decoded off the
     # recordings, CSAVE writes the end-link then seven $00 on the VG-8020, the
-    # CF-3300 and zerobas (scratchpad/csavetail_probe.out). On the unpadded
+    # CF-3300 and zerobas (evidence/csavetail_probe.out). On the unpadded
     # tape the VG-8020 never returned from `CLOAD"ZR"` (`Found:ZR` and no `Ok`,
     # even at 200 s) and these rows agreed anyway, both sides being read
     # mid-search; on the faithful tape zerobas read `load error`, which
@@ -256,7 +256,7 @@ _TAPE_TEMPS: list[str] = []
 
 
 # The printer is a rig too, and its absence is a hang, not a blank. Measured
-# (scratchpad/kwdrain_lptchk.py): with a printer plugged, `LPOS(0)` reads 0 at
+# (evidence/kwdrain_lptchk.py): with a printer plugged, `LPOS(0)` reads 0 at
 # rest, 3 after `LPRINT"ABC";` and 7 after seven bytes, identically on zerobas
 # and the VG-8020. With nothing on the port the same rows produce no output at
 # all (the LSTOUT hazard), which is why the plug is load-bearing.
@@ -285,7 +285,7 @@ def _printer_plug(path: str) -> tuple[str, ...]:
 # and then reads the log instead of merely keeping the port ready. `LLIST` is
 # why: measured, the program stops at it on both machines so nothing reaches
 # the screen, direct mode has no program to list, and its printed bytes are
-# identical on both (scratchpad/kwdrain_llistchk.out).
+# identical on both (evidence/kwdrain_llistchk.out).
 #
 # `NEEDS-TAPE:` mounts a prepared tape carrying a known program. A writing row
 # needs the opposite fixture, a blank tape openMSX creates
@@ -359,7 +359,7 @@ _PLUG_TAG = "NEEDS-PLUG:"
 # measured. Only a run that found the board writes it, so it holds only
 # readings a board really produced.
 RIG_CARRY = _os.path.join(_os.path.dirname(_os.path.dirname(_os.path.dirname(
-    _os.path.abspath(__file__)))), "scratchpad", "kwsweep-rig-carry.json")
+    _os.path.abspath(__file__)))), "evidence", "kwsweep-rig-carry.json")
 _RIG_TAG = "NEEDS-RIG:"
 # `NEEDS-WINDOW:<state>`: a row whose input reaches openMSX only through its
 # own focused window (the touchpad's pen and switch are host mouse events;
@@ -374,7 +374,7 @@ _RIG_TAG = "NEEDS-RIG:"
 # to re-measure windowed, without dropping the verdict.
 _WIN_TAG = "NEEDS-WINDOW:"
 WIN_CARRY = _os.path.join(_os.path.dirname(_os.path.dirname(_os.path.dirname(
-    _os.path.abspath(__file__)))), "scratchpad", "kwsweep-window-carry.json")
+    _os.path.abspath(__file__)))), "evidence", "kwsweep-window-carry.json")
 
 
 def _win_state(note: str) -> str | None:
@@ -446,7 +446,7 @@ def _holdtime_of(rigs: tuple[str, ...]) -> tuple[float, float] | None:
 
     Ctrl-STOP needs both, and the defaults blank the reference's screen.
     Measured on the VG-8020 with each combination separated
-    (`scratchpad/ctrlstop_probe.py`):
+    (`evidence/ctrlstop_probe.py`):
       * duration: a 2 s Ctrl-STOP reads a clean `Break in 20`; 5 s and the 12 s
         default leave the screen completely blank. CTRL alone and STOP alone at
         12 s both leave the program running to completion, so it is the combo
@@ -803,7 +803,7 @@ SKIP_EXEC = {k for k, _, ex, _, _ in SWEEP if ex is None}
 # one. SET ($D2), IPL ($D5) and CMD ($D7) are not Disk BASIC words: the
 # diskless VG-8020 answers ERR 5 to `SET`, `IPL`, `CMD` and `SET=1`, so all
 # three are reserved in plain MSX BASIC and the VG-8020 is a good oracle for
-# them (scratchpad/donothing_probe.py, four sides).
+# them (evidence/donothing_probe.py, four sides).
 #
 # SUPPORT_DIVERGENT_PINNED holds support rows that diverge on purpose, each
 # with its measured why. EXTRA rows (the reference errors, zerobas does not)
@@ -1006,7 +1006,7 @@ def classify(raw: str | None, cmdline: str,
     # The hand list above cannot name `NEXT without FOR`, `RETURN without
     # GOSUB`, `Out of DATA`, `Can't CONTINUE`..., so a row where zerobas raised
     # one read as a value, and with the reference erroring it scored EXTRA
-    # (scratchpad/errorarg_knife.out). The derived alphabet
+    # (evidence/errorarg_knife.out). The derived alphabet
     # (probes/lib/errmsg_alphabet.py) names every message either ROM prints; it
     # is consulted after the hand list and before the bare-"error" catch-all,
     # so every class string the hand list produced is unchanged.
@@ -1500,7 +1500,7 @@ def main() -> int:
             if cv.get("code_digest") != live:
                 print(f"  ⚠️  {k}: gtpad CHANGED since it was measured (then "
                       f"{cv.get('code_digest')}, now {live}) -- re-measure windowed "
-                      "(scratchpad/rigfw_window_probe.py); the verdict is kept")
+                      "(evidence/rigfw_window_probe.py); the verdict is kept")
     skipped = [(k, n) for k, _, ex, _, n in rows if ex is None]
     if skipped:
         print()
@@ -1685,8 +1685,8 @@ def main() -> int:
                 regress.append(key)
             # EXTRA (the reference errors and zerobas does not) is a divergence
             # too, twice measured hiding a real one
-            # (scratchpad/errorarg_knife.out,
-            # scratchpad/defusrrange_knife.out). zerobas's side is typically
+            # (evidence/errorarg_knife.out,
+            # evidence/defusrrange_knife.out). zerobas's side is typically
             # blank (no message), so only the reference's side has to be
             # readable.
             elif (sv and sv[0] == "EXTRA" and key not in SUPPORT_DIVERGENT_PINNED

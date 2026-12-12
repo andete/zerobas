@@ -3,7 +3,7 @@
       unmeasured, TIER 6"). The wording ("and strike a key when ready" vs the CF-3300's "Strike a key when ready") is
       Joost's ruling of 2026-11-10 (disk/kernel-dskfmt.asm fmt_dlg) and not part of this item.
       🤖 **AUTONOMOUS** — measured; fix in fmt_dlg (disk/kernel.asm), from BASIC and from MSX-DOS alike.
-      📏 **MEASURED (2026-12-04, scratchpad/AE_step2_format.out, rows format / fmtbad / fmt1; CF-3300, VG-8020 + NMS
+      📏 **MEASURED (2026-12-04, evidence/AE_step2_format.out, rows format / fmtbad / fmt1; CF-3300, VG-8020 + NMS
         1200, zerobas DISK):** (1) drive key `C`: both references print "Drive name? (A,B)" again; ours echoes C and
         shows the menu (and formats A). (2) choice `9`: both references echo it, print "Strike a key when ready", take a
         key, then "Bad parameter" and Ok (the disk untouched: DSKF 706 after); ours ignores 9 (and A) and waits for 1..4.

@@ -10,8 +10,8 @@ no breakpoint in ROM code. Each program marks its own moment with
 register), `STKTOP` ($F674, a published work-area cell) and every byte of
 `[SP, STKTOP)`. A fresh boot per case; the baseline case (no construct open)
 gives what the interpreter keeps below its frames. Probe:
-[`scratchpad/stackframe_probe.py`](../scratchpad/stackframe_probe.py), readings:
-[`scratchpad/stackframe_run.out`](../scratchpad/stackframe_run.out) (Philips
+[`evidence/stackframe_probe.py`](../evidence/stackframe_probe.py), readings:
+[`evidence/stackframe_run.out`](../evidence/stackframe_run.out) (Philips
 VG-8020).
 
 ## 1. Where the frames live

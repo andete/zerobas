@@ -7,7 +7,7 @@ from __future__ import annotations
 ROWS: list[tuple[str, str, str | None, str, str]] = [
 
     # More words that separate through an error, each measured on both machines first
-    # (scratchpad/kwdrain_misc2.py). Bare ATTR$ raises Illegal function call rather than a
+    # (evidence/kwdrain_misc2.py). Bare ATTR$ raises Illegal function call rather than a
     # Syntax error, so it is an MSX1 BASIC token.
     # `NEW` has no row: `10 NEW` + RUN is `Syntax error in 10` here and `Ok` on the VG-8020,
     # with `CLEAR` in the same position accepted on both. That is filed as a defect in
@@ -16,7 +16,7 @@ ROWS: list[tuple[str, str, str | None, str, str]] = [
     # there (subscript out of range), so the two separate only by error phrase. PDL uses the
     # value instead: `PDL(0)` is out of range and raises while a stub answers 0, but `PDL(1)`
     # reads 255 on both machines against a stub's 0, and a value differential says more than
-    # an error one (scratchpad/kwdrain_pdlchk.py).
+    # an error one (evidence/kwdrain_pdlchk.py).
     ("pdlkw",     'a=pdl(1)',    'PRINT"[";PDL(1);"]"',       "direct",
      "D-KWDRAIN: 255 on both; an absent PDL parses as an array and reads 0"),
     ("padkw",     'a=pad(0)',    'PRINT"[";PAD(9);"]"',     "direct",
@@ -39,11 +39,11 @@ ROWS: list[tuple[str, str, str | None, str, str]] = [
      "COORDINATE, a different quantity from index 0's sense bit"),
     # PAD's switch, whose only input is a host mouse button on a focused openMSX window, so
     # there is no exec here and the verdict is carried from
-    # scratchpad/kwsweep-window-carry.json (see _WIN_TAG). Measured windowed with the rp2040
+    # evidence/kwsweep-window-carry.json (see _WIN_TAG). Measured windowed with the rp2040
     # rig holding mouse button 2: the VG-8020 read PAD(3) = -1 while held and 0 otherwise
-    # (scratchpad/rigfw_window_touchpad_run.out); zerobas read 0 throughout before the PAD
+    # (evidence/rigfw_window_touchpad_run.out); zerobas read 0 throughout before the PAD
     # trace fix, and -1 while held after it
-    # (scratchpad/rigfw_window_touchpad_zb_after_run.out).
+    # (evidence/rigfw_window_touchpad_zb_after_run.out).
     ("pad_win_switch", 'a=pad(3)', None, "direct",
      "NEEDS-WINDOW:switch SUBJECT:PAD FORM:switch -1 while the pen switch is held, "
      "0 released -- both machines, windowed, 2026-09-27"),
@@ -263,7 +263,7 @@ ROWS: list[tuple[str, str, str | None, str, str]] = [
     # STOP row 7 bit $10, two keys on different matrix rows. `@0.5/2.0` is a 2-second press
     # starting after the program is already looping; the defaults blank the reference's screen
     # outright (see `_holdtime_of`, measured one variable at a time in
-    # scratchpad/ctrlstop_probe.py).
+    # evidence/ctrlstop_probe.py).
     # The arm row does not `STOP OFF` before it prints; that is the one shape that diverges.
     # With `STOP OFF` executed while the key is still down the reference finishes normally and
     # zerobas answers `Break in 50`: the reference's break is edge-triggered and consumed by
@@ -364,7 +364,7 @@ ROWS: list[tuple[str, str, str | None, str, str]] = [
 
     # ---------------------------------------------- step 4j
     # The program verbs, written from shapes already measured on both machines
-    # (scratchpad/kwdrain_progverbs.py) rather than guessed.
+    # (evidence/kwdrain_progverbs.py) rather than guessed.
     # Two of that sweep's verbs get no row, because agreeing with the reference is not the same
     # as being seen by a row:
     #   LLIST -- both machines print only [A] (printer output goes to the log, not the
@@ -584,7 +584,7 @@ ROWS: list[tuple[str, str, str | None, str, str]] = [
      "NOECHO:[U the FLOOD -- (15,15) is inside the box and is set by nothing but "
      "FORM:flood PAINT, so 15 filled against 4 blank."),
     # PAINT's other two forms, measured first by an isolated probe with its own timing
-    # (scratchpad/paintforms_probe.py: the program writes a completion mark and the capture
+    # (evidence/paintforms_probe.py: the program writes a completion mark and the capture
     # waits for it). The sweep's earlier `?nomarker` on both machines was two different
     # things.
     # In SCREEN 2 a border that differs from the fill is not a boundary at all: eight pixels

@@ -2,9 +2,9 @@
 # Copyright (c) 2026 Joost Yervante Damad
 # SPDX-License-Identifier: BSD-2-Clause
 """docs/bios/RDSLT.md's EXECUTABLE RULES (docs/spec-method.md §3a): RDSLT ($000C) on the machine's RAM slot and the
-probe's own cartridge slot -- scratchpad/XRDSLT_run5.out (the diskless row: $A8 = $F4 at boot),
-scratchpad/XRDSLT_run5d.out (the disk row: the VG-8020 with a disk interface, $A8 = $F8) and
-scratchpad/XRDSLT_run5c.out (the cf3300 row: the CF-3300, whose RAM is the expanded slot 3-0 as zerobas's is);
+probe's own cartridge slot -- evidence/XRDSLT_run5.out (the diskless row: $A8 = $F4 at boot),
+evidence/XRDSLT_run5d.out (the disk row: the VG-8020 with a disk interface, $A8 = $F8) and
+evidence/XRDSLT_run5c.out (the cf3300 row: the CF-3300, whose RAM is the expanded slot 3-0 as zerobas's is);
 probes/bios/spec/xrdslt.asm documents the header, the cases and the 12-byte record. docs/bios/WRSLT.md's rules (xwrslt_rules.py) read the same
 runs: `load()` serves both."""
 import os
@@ -79,7 +79,7 @@ CART = {0x4000: 0x41, 0x4001: 0x42, 0x4002: 0x10, 0x8002: 0x10}   # $8002: the 1
 def load(op):
     out = {"ref": [], "zb": []}
     for name, row in RUNS:
-        t = open(os.path.join(ROOT, "scratchpad", name)).read()
+        t = open(os.path.join(ROOT, "evidence", name)).read()
         blocks = {}
         for who, key in (("ref", "ref"), ("zb", "ours")):
             b = bytes.fromhex(re.search(rf"CAP {key}\s*:\s*([0-9a-fA-F]+)", t).group(1))
@@ -105,9 +105,9 @@ def load(op):
 
 
 def load2(op):
-    """Round 6: scratchpad/XRDSLT2_run1c.out (the cf3300 row); the header holds 3-1's two bytes at $4000 / $4001."""
+    """Round 6: evidence/XRDSLT2_run1c.out (the cf3300 row); the header holds 3-1's two bytes at $4000 / $4001."""
     out = {"ref": [], "zb": []}
-    t = open(os.path.join(ROOT, "scratchpad", "XRDSLT2_run1c.out")).read()
+    t = open(os.path.join(ROOT, "evidence", "XRDSLT2_run1c.out")).read()
     for who, key in (("ref", "ref"), ("zb", "ours")):
         b = bytes.fromhex(re.search(rf"CAP {key}\s*:\s*([0-9a-fA-F]+)", t).group(1))
         n = len(CASES2)

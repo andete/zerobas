@@ -147,7 +147,7 @@ wrblk_room:
                 pop     bc
                 bit     1, b
                 call    nz, dbuf_flush      ; a whole sector is written in the call, as the CF-3300
-                ; Evidence: scratchpad/AE_fdcseq_xgs1.out.
+                ; Evidence: evidence/AE_fdcseq_xgs1.out.
                 jr      c, wrblk_ioerr
                 ld      hl, (WRBLK_REC)
                 add     hl, bc
@@ -201,7 +201,7 @@ wzp_keep:
 wzp_dirupdate:
                 ; Update the FCB, not the directory entry: FCLOSE writes the entry from the FCB (cr_dir). The CF-3300 sets
                 ; the FCB's size here and leaves the entry to FCLOSE, as the record path does.
-                ; Evidence: scratchpad/dosl_d7_trunc_ours.out, scratchpad/dosl_d7_trunc_stock.out.
+                ; Evidence: evidence/dosl_d7_trunc_ours.out, evidence/dosl_d7_trunc_stock.out.
                 call    wrblk_fcb_keep
                 xor     a
                 jr      wrblk_fin_req       ; A = 0; HL reloaded at wrblk_fin_req
@@ -217,7 +217,7 @@ wrblk_finish:                              ; shared tail: dispatcher-flag rule, 
 ; by sector would leave claimed clusters in the FAT with no entry pointing at them.
 ; in: WRBLK_REC (the 24-bit offset), WRBLK_CNT (bytes, > 0), FAT_FIRSTCLUS, the image mounted (wrblk_fcbstate).
 ; out: CF = it does not fit. Clobbers AF, BC, DE, HL.
-; Evidence: scratchpad/AE_g8_twice.out, scratchpad/AE_g8_wrblk_img.out.
+; Evidence: evidence/AE_g8_twice.out, evidence/AE_g8_wrblk_img.out.
 wrblk_fits:
                 ld      hl, (WRBLK_REC)
                 ld      de, (WRBLK_CNT)
@@ -336,7 +336,7 @@ wroe_have_new:
 wroe_have_valid:
                 ; The sector is computed and read by the shared body (basic/fat-prim-body.inc frs_sector: firstData + (cluster-2) *
                 ; secPerClus + clussec; SECTOR_BUF and FAT_DBUF are one address in the disk build,
-                ; scratchpad/diskcarve_dupspan.out), entered at its top: the cluster is
+                ; evidence/diskcarve_dupspan.out), entered at its top: the cluster is
                 ; valid and FAT_CLUSSEC < FAT_SECPERCLUS here. wroe_read reads only when the pass leaves some of the
                 ; sector's bytes unwritten.
 ; wroe_read: the last step of wrblk_read_or_extend_sector. A whole-sector write skips its pre-read: when the pass
@@ -406,7 +406,7 @@ wmr_next:
 ; record RR back into the DTA, RR is put back and WRRND's success tail runs. R0 >= RR: plain wrrnd_body.
 ; A failure keeps WRBLK's A (1 full, 2 I/O); the DTA is restored either way.
 ;   in  DE = the kernel's FCB copy
-; Evidence: probes/disk/wrzer.asm, scratchpad/wrzer_stock3.out.
+; Evidence: probes/disk/wrzer.asm, evidence/wrzer_stock3.out.
 wrzer_body:
                 call    fcb_ix              ; IX = the FCB, its drive selected
                 ld      l, (ix+16)
@@ -476,7 +476,7 @@ wz_done:                                    ; A = 0, or WRBLK's failure
 ; labels and directories skipped; an I/O error answers 2. One pass by entry index (fr_entry), so a renamed entry that still matches is not
 ; visited again. The built name lives in a 12-byte stack frame (fat_find overwrites FAT_DBUF; FAT_MBUF holds the FAT
 ; cache): at SP+4 inside the loop. Neither the DTA nor SFIRST / SNEXT's BDOS_SRCHIDX is touched.
-; Evidence: probes/disk/dosl/d5rendel.asm, scratchpad/dosl_d5_1.out.
+; Evidence: probes/disk/dosl/d5rendel.asm, evidence/dosl_d5_1.out.
 fren_wild:
                 call    fcb_ix              ; IX = the FCB, its drive selected
                 call    fat_mount

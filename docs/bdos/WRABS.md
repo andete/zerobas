@@ -6,7 +6,7 @@ SPDX-License-Identifier: BSD-2-Clause
 # `WRABS` (BDOS $30) through `$F37D` — write absolute sectors
 
 > **Spec:** FINAL (2026-11-22), two measured rounds on two references, review pass 1 answered
-> ([`scratchpad/BABS_review1.md`](../../scratchpad/BABS_review1.md)): its new-behaviour candidates (a
+> ([`evidence/BABS_review1.md`](../../evidence/BABS_review1.md)): its new-behaviour candidates (a
 > cache, a shared mapping, neighbours written) measured as the rule already stated; the rest combinations,
 > [A] (docs/spec-method.md §7, the small-call stop).
 > Its reading side, RDABS ($2F), is on [the block functions' page](BLOCKS.md); here it reads WRABS's
@@ -30,8 +30,8 @@ References: the Philips VG-8020 with an NMS 1200 disk interface (row `D`) AND th
 (row `C`). Ours: zerobas's disk build.
 
 **Evidence.** **[XA rNN]**: case `NN` on row `r` of the XBABS1 probe -- run 1
-([`scratchpad/XBABS1_run1.out`](../../scratchpad/XBABS1_run1.out), `--row disk`), run 2
-([`scratchpad/XBABS1_run2.out`](../../scratchpad/XBABS1_run2.out), `--row cf3300`).
+([`evidence/XBABS1_run1.out`](../../evidence/XBABS1_run1.out), `--row disk`), run 2
+([`evidence/XBABS1_run2.out`](../../evidence/XBABS1_run2.out), `--row cf3300`).
 `probes/bios/spec/xbabs1.asm` documents the 8 cases (SETDTA, WRABS sector 20, RDABS 20, WRABS 21 .. 22,
 RDABS 22, RDABS 21 .. 22, WRABS 1439, RDABS 1439) and the 66-byte record: A, F, the FCB (not passed: start-up
 RAM, declared UNSTABLE: the references differ), the DTA's first 13 bytes, HL, and 12 sampled DTA bytes
@@ -39,12 +39,12 @@ RAM, declared UNSTABLE: the references differ), the DTA's first 13 bytes, HL, an
 `($40 + the case + (i AND $FF) + (i >> 8) x 16) AND $FF` before each case, so no two sectors are alike. The
 disk is the project's generated empty image. A first run with one more case -- WRABS of sector 1440, past
 the end -- never came back on the VG-8020 + NMS 1200 within 60 s
-([`scratchpad/XBABS1_run0_past.out`](../../scratchpad/XBABS1_run0_past.out), row D only; from the probe
+([`evidence/XBABS1_run0_past.out`](../../evidence/XBABS1_run0_past.out), row D only; from the probe
 before the case was dropped, so its line numbers differ by one); zerobas answered A $08, F $4D, HL $A800.
 
 **[XA2 rNN]**: case `NN` of the XBABS2 probe (round 2, answering review pass 1) -- run 1
-([`scratchpad/XBABS2_run1.out`](../../scratchpad/XBABS2_run1.out), `--row disk`), run 2
-([`scratchpad/XBABS2_run2.out`](../../scratchpad/XBABS2_run2.out), `--row cf3300`);
+([`evidence/XBABS2_run1.out`](../../evidence/XBABS2_run1.out), `--row disk`), run 2
+([`evidence/XBABS2_run2.out`](../../evidence/XBABS2_run2.out), `--row cf3300`);
 `probes/bios/spec/xbabs2.asm`: WRABS at 20, 21 .. 22 and 1439, each read back through PHYDIO ($0144 --
 the BIOS's sector call, to the medium, not through the BDOS), and the neighbouring sectors (19, 21, 23, 20,
 1438) read with RDABS; a 74-byte record: XBABS1's, then for each 512-byte half of the DTA its 16-bit sum
@@ -80,7 +80,7 @@ Declared UNSTABLE on the reference itself (40 cases: XA D00, XA D01, XA D02, XA 
 
 ## On later generations (MSX2, MSX2+)
 
-Measured 2026-11-23 on the HB-F900 and NMS 8250 (MSX2) and the FS-A1WSX (MSX2+), each with its own built-in drive and disk ROM: the page's probes through `probes/bios/biosl_run.py --row msx2all` ([scratchpad/AE_m1on2/xbabs1.out](../../scratchpad/AE_m1on2/xbabs1.out), [scratchpad/AE_m1on2/xbabs2.out](../../scratchpad/AE_m1on2/xbabs2.out)); triage [scratchpad/m1on2-triage-disk.md](../../scratchpad/m1on2-triage-disk.md). Each rule's check was run on each machine's capture in the reference's place.
+Measured 2026-11-23 on the HB-F900 and NMS 8250 (MSX2) and the FS-A1WSX (MSX2+), each with its own built-in drive and disk ROM: the page's probes through `probes/bios/biosl_run.py --row msx2all` ([evidence/AE_m1on2/xbabs1.out](../../evidence/AE_m1on2/xbabs1.out), [evidence/AE_m1on2/xbabs2.out](../../evidence/AE_m1on2/xbabs2.out)); triage [evidence/m1on2-triage-disk.md](../../evidence/m1on2-triage-disk.md). Each rule's check was run on each machine's capture in the reference's place.
 
 | rule | HB-F900 | NMS 8250 | FS-A1WSX |
 |---|---|---|---|
@@ -89,9 +89,9 @@ Measured 2026-11-23 on the HB-F900 and NMS 8250 (MSX2) and the FS-A1WSX (MSX2+),
 | R-BA-ONLY | holds [M] | sector 20 reads zeros again (XA2 08); sectors 21-22 and 1439 hold their writes [M] | holds [M] |
 | every other rule | holds [M] | holds [M] | holds [M] |
 
-**It is the FIRST DISK ACCESS, when it is a write [M]** (2026-12-02, [xbabs3.asm](../../probes/bios/spec/xbabs3.asm)): with WRABS 21 as the first access after start-up the NMS 8250 answers A 0 and sector 21 reads zeros; sector 20, written after that, holds its bytes -- twice ([AE_xbabs3_msx2all.out](../../scratchpad/AE_xbabs3_msx2all.out); a re-run of xbabs1: [AE_xbabs1_8250_rerun.out](../../scratchpad/AE_xbabs1_8250_rerun.out)). With an RDABS FIRST, every write lands on all three ([AE_xbabs3_readfirst.out](../../scratchpad/AE_xbabs3_readfirst.out)). The HB-F900, the FS-A1WSX, the VG-8020 + NMS 1200 and zerobas keep the first write ([AE_xbabs3_disk.out](../../scratchpad/AE_xbabs3_disk.out)). As PHYDIO.md's R-PD-FIRSTE (the NMS 8250's first call after start-up, a read of track 1, got track 0), the 8250's FIRST access after start-up goes wrong -- a write is lost.
+**It is the FIRST DISK ACCESS, when it is a write [M]** (2026-12-02, [xbabs3.asm](../../probes/bios/spec/xbabs3.asm)): with WRABS 21 as the first access after start-up the NMS 8250 answers A 0 and sector 21 reads zeros; sector 20, written after that, holds its bytes -- twice ([AE_xbabs3_msx2all.out](../../evidence/AE_xbabs3_msx2all.out); a re-run of xbabs1: [AE_xbabs1_8250_rerun.out](../../evidence/AE_xbabs1_8250_rerun.out)). With an RDABS FIRST, every write lands on all three ([AE_xbabs3_readfirst.out](../../evidence/AE_xbabs3_readfirst.out)). The HB-F900, the FS-A1WSX, the VG-8020 + NMS 1200 and zerobas keep the first write ([AE_xbabs3_disk.out](../../evidence/AE_xbabs3_disk.out)). As PHYDIO.md's R-PD-FIRSTE (the NMS 8250's first call after start-up, a read of track 1, got track 0), the 8250's FIRST access after start-up goes wrong -- a write is lost.
 
-**On the turbo R** (FS-A1GT / FS-A1ST, measured 2026-11-23, D-TRSPEC): every call result (A, F, HL, the FCB fields, the DTA bytes a call reads or writes) is the FS-A1WSX's, on both models: the FS-A1WSX column above holds; RDABS reads sector 20 back as written (the NMS 8250's lost first WRABS does not occur). The bytes that differ are the case FCBs' unused bytes, which no case writes (power-on RAM) [M] ([AE_trall/xbabs1.out](../../scratchpad/AE_trall/xbabs1.out), [AE_trall/xbabs2.out](../../scratchpad/AE_trall/xbabs2.out); overview: [turbor/remeasured.md](../turbor/remeasured.md)).
+**On the turbo R** (FS-A1GT / FS-A1ST, measured 2026-11-23, D-TRSPEC): every call result (A, F, HL, the FCB fields, the DTA bytes a call reads or writes) is the FS-A1WSX's, on both models: the FS-A1WSX column above holds; RDABS reads sector 20 back as written (the NMS 8250's lost first WRABS does not occur). The bytes that differ are the case FCBs' unused bytes, which no case writes (power-on RAM) [M] ([AE_trall/xbabs1.out](../../evidence/AE_trall/xbabs1.out), [AE_trall/xbabs2.out](../../evidence/AE_trall/xbabs2.out); overview: [turbor/remeasured.md](../turbor/remeasured.md)).
 
 ## Open (not measured)
 
@@ -100,7 +100,7 @@ Measured 2026-11-23 on the HB-F900 and NMS 8250 (MSX2) and the FS-A1WSX (MSX2+),
   CF-3300 not run; zerobas answers A $08, F $4D, HL $A800 at once. What the references wait for is not
   measured; a large H that crosses the end part way, and what was written before it.
 - **[A]** H 0 (RDABS with H 0 did not return on the VG-8020 + NMS 1200:
-  [`scratchpad/XBBLK3_run0_rdabsh0.out`](../../scratchpad/XBBLK3_run0_rdabsh0.out)); sector 0; DE of
+  [`evidence/XBBLK3_run0_rdabsh0.out`](../../evidence/XBBLK3_run0_rdabsh0.out)); sector 0; DE of
   $8000 and above; the DTA set by poking $F23D rather than SETDTA; a DTA in page 1 or over the disk work
   area; the DOS's buffers after WRABS hits a sector they hold (FAT, directory, an open file's); other
   drives (L 1 on a

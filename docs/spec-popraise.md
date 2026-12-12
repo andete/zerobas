@@ -13,10 +13,10 @@ MEASURED and priced below, not taken.
 
 > the same 2 B sit in `ems_err_pop2`/`ems_err_pop1` next door, **and in every
 > other hand-rolled pop-then-raise tail in the tree**. The class is worth more
-> than the bytes: `scratchpad/` has no sweep for "a pop that only exists to
+> than the bytes: `evidence/` has no sweep for "a pop that only exists to
 > satisfy a raise that unwinds anyway". **Unpriced.**
 
-[`scratchpad/popraise_sweep.py`](../scratchpad/popraise_sweep.py) is that sweep.
+[`evidence/popraise_sweep.py`](../evidence/popraise_sweep.py) is that sweep.
 
 ## 2. The denominator, and how it is derived rather than declared
 
@@ -90,8 +90,8 @@ already deleted *both* pops at `ems_typecheck` and moved **0 rows of 9**:
 "verified" by a pop-count knife is verified by an arm that never fires.
 
 So the four **entries** are witnessed instead, one knife each
-([`scratchpad/popmerge_knives.py`](../scratchpad/popmerge_knives.py) over
-[`scratchpad/popmerge_probe.py`](../scratchpad/popmerge_probe.py)), by
+([`evidence/popmerge_knives.py`](../evidence/popmerge_knives.py) over
+[`evidence/popmerge_probe.py`](../evidence/popmerge_probe.py)), by
 retargeting that tail's abort and watching the ERR code move:
 
 | knife | tail | rows moved |

@@ -1,7 +1,7 @@
 # D-NGRAM13 — one `dpl_get_store` for the disk loader's three byte copies
 
-*2026-08-30. `basic/cload.asm`. Probe `scratchpad/ngram13_probe.py`, arms
-`scratchpad/ngram13_knives.py`.*
+*2026-08-30. `basic/cload.asm`. Probe `evidence/ngram13_probe.py`, arms
+`evidence/ngram13_knives.py`.*
 
 **Cost: −11 B** — main page 1 344 → **355 B** free. **Rows: 9, 3 DIFF — all three
 pre-existing and measured on the tree BEFORE the carve**, byte-identical after.

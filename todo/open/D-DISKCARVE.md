@@ -1,22 +1,22 @@
 - [ ] **D-DISKCARVE — Two fixes wait on disk-ROM bytes that are not there**
       🎚️ BUDGET — disk-ROM carve: the space D-SDSBOOT's ENASLT bridge (TIER 1, ~14 B in the
       int_h_hiram template, disk/runtime.asm) and the D-FATRES re-do (TIER 5, LOAD 3x the
-      CF-3300; scratchpad/fatres_wip.patch, ~150 B in fragments, no longer applies) both need.
+      CF-3300; evidence/fatres_wip.patch, ~150 B in fragments, no longer applies) both need.
       🤖 **AUTONOMOUS** — a carve changes no behaviour; the battery and the disk collection settle it.
       📏 `make basic-reloc` (2026-11-07): disk.rom's only free run of 16 B or more is the FDC
       window ($7F7F-$7FD0), which code cannot use; the pads D-FATRES used were filled since
       (D-COPYALL, D-LOADRUN, D-LOADFAT). The main ROM's carve tools (jr_mapper, dupspan_indep,
       carve_scout) read only the main image.
-      ✅ **FIRST CUT (2026-11-07): 23 B for D-SDSBOOT's bridge.** [`jr_mapper_disk.py`](../../scratchpad/jr_mapper_disk.py) (the main
-      mapper pointed at disk.rom: [`diskcarve_jr.out`](../../scratchpad/diskcarve_jr.out), 9 sites, 1 in the region needed) and the
+      ✅ **FIRST CUT (2026-11-07): 23 B for D-SDSBOOT's bridge.** [`jr_mapper_disk.py`](../../evidence/jr_mapper_disk.py) (the main
+      mapper pointed at disk.rom: [`diskcarve_jr.out`](../../evidence/diskcarve_jr.out), 9 sites, 1 in the region needed) and the
       pad roster (57 pads, 478 B, the largest 15): cpmver / stime / gtime (15 B) into the
       $4ECF pad and verify (2 B) into the $55F4 pad, both empty and never entered
-      ([`padwatch_4ede.out`](../../scratchpad/padwatch_4ede.out), the ten DOS suites, positive control $4775 caught); the dirin /
+      ([`padwatch_4ede.out`](../../evidence/padwatch_4ede.out), the ten DOS suites, positive control $4775 caught); the dirin /
       dskrst `jp` veneers removed (their one caller each jumps to the target). The $782B..$7F7C
       region took the bridge fix with 1 B to spare (2026-11-07).
       ✅ **SECOND CUT (2026-11-07, after Joost: "if we still need more room in the disk rom, that
-      might be worth spending time on?"): 57 B from duplicate spans.** [`dupspan_disk.py`](../../scratchpad/dupspan_disk.py) (the main
-      tool pointed at disk.rom: [`diskcarve_dupspan.out`](../../scratchpad/diskcarve_dupspan.out), 30 byte-identical groups, a measured safe
+      might be worth spending time on?"): 57 B from duplicate spans.** [`dupspan_disk.py`](../../evidence/dupspan_disk.py) (the main
+      tool pointed at disk.rom: [`diskcarve_dupspan.out`](../../evidence/diskcarve_dupspan.out), 30 byte-identical groups, a measured safe
       net of 96 B on 2026-11-07, all page 1). (1) disk/kernel-wrblk.asm's wroe_have_valid was a 47-byte PARALLEL
       COPY of the shared body's sector computation (basic/fat-prim-body.inc, now labelled
       frs_sector; SECTOR_BUF = FAT_DBUF in the disk build) -- now `jp frs_sector`: the $75A5
@@ -24,7 +24,7 @@
       callers jump there (fdel's three `jr` became `jp`): $4E4B pad 5 -> 13, $7F7C pad 1 -> 6.
       The FAT / WRBLK unit tests are green (2026-11-07).
       ✅ **THIRD CUT (2026-11-07): 124 B more, from copies the label scan cannot see.** A plain
-      repeated-byte scan over disk.rom ([`diskcarve_ngram.out`](../../scratchpad/diskcarve_ngram.out), sequences of 12 B or more, label
+      repeated-byte scan over disk.rom ([`diskcarve_ngram.out`](../../evidence/diskcarve_ngram.out), sequences of 12 B or more, label
       boundaries ignored) found what dupspan_disk could not: (1) pg0_mainrom_in was a 66-byte
       copy of the bridge template's own page-0 switch (br_mainin_tmpl: EXPTBL into C, then
       br_p0in_tmpl -- the EXPTBL read before rather than after saving $A8, the same registers
@@ -40,14 +40,14 @@
       (the fdc_read_phys / fdc_write_phys prefix 34 B, the getalloc / fat_have_free_cluster
       scan bodies 60 B, rename / delete tails).
       📏 Verified on the FULL battery (250/250) + the excluded five; the disk collection
-      ([`diskcorpus_dc5.out`](../../scratchpad/diskcorpus_dc5.out)) moved two rows, both explained: ss-final (the known interrupt-
+      ([`diskcorpus_dc5.out`](../../evidence/diskcorpus_dc5.out)) moved two rows, both explained: ss-final (the known interrupt-
       timing row, D-DISKRUN) and GAUNT -- bisected to the pg0_mainrom_in change, where the
       screen is IDENTICAL on both builds and only the classifier's one PC sample differed
-      (scratchpad/gaunt_trans_good.out / _bad.out: the same transfers into disk.rom; a 10 T
+      (evidence/gaunt_trans_good.out / _bad.out: the same transfers into disk.rom; a 10 T
       `jp` in the old routine did not flip it, so not timing either). That found the
       classifier fault D-SDSBOOT's reopening records.
       ➡️ D-FATRES's room is there now; what blocks it is its own three reds (DI gaps, the
-      FAT_DEFER staleness, MSX-DOS's use of $DE8D..) -- re-apply scratchpad/fatres_wip.patch by
+      FAT_DEFER staleness, MSX-DOS's use of $DE8D..) -- re-apply evidence/fatres_wip.patch by
       hand onto today's tree first. The pads are FRAGMENTS (the largest 104 B).
       Next: the remaining safe groups (dirioin_done / const_notready +7, the `3effc9` tails,
       the `32aefc37c9` group), then a scan for a duplicate disk.rom routine already in the sub
@@ -56,15 +56,15 @@
       evictions of cold disk code into the sub ROM, as D-ROMSIZE did for main. The rule for every
       pad that takes code: `padwatch.py --also=` it first (D-PADSLIDE).
       ✅ **2026-12-02 (for D-WPFILE (b)): dskio_ext moved, 14 B into the $607B..$75A5 region.** dupspan_disk on
-        today's ROM ([`AE_dc_dupspan.out`](../../scratchpad/AE_dc_dupspan.out)): 17 B safe net, NONE of it in that region. jp -> jr there, measured
+        today's ROM ([`AE_dc_dupspan.out`](../../evidence/AE_dc_dupspan.out)): 17 B safe net, NONE of it in that region. jp -> jr there, measured
         with REAL rebuilds (delete the ROM before each: same-second make kept a stale ROM and "built"): 1 B. So a MOVE:
         dskio_ext (absolute jumps only, one absolute caller, a `jp` before it) into the $4FA7..$4FB7 pad, which
-        `padwatch.py` showed nothing enters ([`AE_dc_padwatch.out`](../../scratchpad/AE_dc_padwatch.out)). That pad is used now (3 B left); the disk ROM's
+        `padwatch.py` showed nothing enters ([`AE_dc_padwatch.out`](../../evidence/AE_dc_padwatch.out)). That pad is used now (3 B left); the disk ROM's
         usable holes: one, 16 B before $47D1 (`check_disk_walls.py`; re-read it, never quote).
       ✅ **THE SECOND RE-READ PASS (2026-12-02, Joost: "probably a few more fixes are going to need space ... I prefer
         both"):** four read-only reviewers re-read the ROM in slices -- ~300 B proposed, every row kept in
-        [`AE_rr2_candidates.md`](../../scratchpad/AE_rr2_candidates.md) with its status. Applied one at a time with a REAL rebuild (scratchpad/carve_apply.py,
-        [`AE_rr2_apply1.out`](../../scratchpad/AE_rr2_apply1.out)), each re-checked against the source first: wrblk_full's reserve 3 B, slice D #2 #3 #8 #9 #10
+        [`AE_rr2_candidates.md`](../../evidence/AE_rr2_candidates.md) with its status. Applied one at a time with a REAL rebuild (evidence/carve_apply.py,
+        [`AE_rr2_apply1.out`](../../evidence/AE_rr2_apply1.out)), each re-checked against the source first: wrblk_full's reserve 3 B, slice D #2 #3 #8 #9 #10
         #11 #13 #14, slice B #13, slice C #1 #9 #12 -- the $75A5 region's pad 7 -> 37 B. The D-DISKREREAD reserve's
         "three inline fat_locate copies" were already gone (D-COPYSLOW's RAM FAT image). Spent at once: D-CTLOUTPUT's
         ^C (cc_basic, 11 B). Open rows: the list; slice A #3 (br_mainin_tmpl) moves RAM addresses -- its own slice.

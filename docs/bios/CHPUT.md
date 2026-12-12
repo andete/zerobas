@@ -35,16 +35,16 @@ cells) are on [the screen editor page](../concepts/screen-editor.md).
 
 The tables are generated from the checks, so a sentence here cannot say more than the data does.
 
-**Re-runs (2026-11-18).** The rules read zerobas's side of each probe below re-run, unchanged, on the 2026-11-18 build: [`XCH_fix4.out`](../../scratchpad/XCH_fix4.out), [`XCH2_fix4.out`](../../scratchpad/XCH2_fix4.out), [`XCH3_fix4.out`](../../scratchpad/XCH3_fix4.out), [`XCH4_fix4.out`](../../scratchpad/XCH4_fix4.out), [`XCH5_fix4.out`](../../scratchpad/XCH5_fix4.out). The runs cited below are the ones the rules were written from; the reference's side is the same machine and setup.
+**Re-runs (2026-11-18).** The rules read zerobas's side of each probe below re-run, unchanged, on the 2026-11-18 build: [`XCH_fix4.out`](../../evidence/XCH_fix4.out), [`XCH2_fix4.out`](../../evidence/XCH2_fix4.out), [`XCH3_fix4.out`](../../evidence/XCH3_fix4.out), [`XCH4_fix4.out`](../../evidence/XCH4_fix4.out), [`XCH5_fix4.out`](../../evidence/XCH5_fix4.out). The runs cited below are the ones the rules were written from; the reference's side is the same machine and setup.
 
 **Evidence.**
-- **[XCH n]**: case `n` of the XCHPUT matrix, [`scratchpad/XCH_table.out`](../../scratchpad/XCH_table.out)
-  (program `probes/bios/spec/xchput.asm`; raw run [`scratchpad/XCH_run1.out`](../../scratchpad/XCH_run1.out)).
+- **[XCH n]**: case `n` of the XCHPUT matrix, [`evidence/XCH_table.out`](../../evidence/XCH_table.out)
+  (program `probes/bios/spec/xchput.asm`; raw run [`evidence/XCH_run1.out`](../../evidence/XCH_run1.out)).
   The byte is sent alone (cases 0–255), after ESC (256–511), or after the graphic prefix
   (512–767). Each case starts on a `Q` between `P` and `R`, at row 11, column 21.
 - **[X2 Gn.i]**: case `i` of group `n` of the round-2 rung XCHPUT2,
-  [`scratchpad/XCH2_table.out`](../../scratchpad/XCH2_table.out) (each group's setup is in
-  `probes/bios/spec/xchput2.asm`'s header; raw run [`scratchpad/XCH2_run1.out`](../../scratchpad/XCH2_run1.out)).
+  [`evidence/XCH2_table.out`](../../evidence/XCH2_table.out) (each group's setup is in
+  `probes/bios/spec/xchput2.asm`'s header; raw run [`evidence/XCH2_run1.out`](../../evidence/XCH2_run1.out)).
   The groups:
   - G1: TAB from every column;
   - G2: the screen's corners, key line off and on;
@@ -53,7 +53,7 @@ The tables are generated from the checks, so a sentence here cannot say more tha
   - G5: every byte as `ESC Y`'s parameters;
   - G6: every byte after `ESC x` / `ESC y`.
 - **[X3 Gn.i]**: case `i` of group `n` of round 3, XCHPUT3 (`probes/bios/spec/xchput3.asm`'s header;
-  raw run [`scratchpad/XCH3_run2.out`](../../scratchpad/XCH3_run2.out)). The groups:
+  raw run [`evidence/XCH3_run2.out`](../../evidence/XCH3_run2.out)). The groups:
   - G1: byte 1 inside `ESC Y`, the cursor after every byte;
   - G2: every `ESC x` / `ESC y` from both cursor cells set / clear;
   - G3: DEL / BS / 29 wrapping onto a row's end;
@@ -61,10 +61,10 @@ The tables are generated from the checks, so a sentence here cannot say more tha
   - G5: the line edits with the key line on;
   - G6: the A after an ESC / prefix call.
 
-  Run 1 ([`scratchpad/XCH3_run1.out`](../../scratchpad/XCH3_run1.out)) is NOT used: it left the cursor
+  Run 1 ([`evidence/XCH3_run1.out`](../../evidence/XCH3_run1.out)) is NOT used: it left the cursor
   display on, so the cell under the cursor read 255.
 - **[X4 Gn.i]**: case `i` of group `n` of round 4, XCHPUT4 (`probes/bios/spec/xchput4.asm`'s header;
-  raw run [`scratchpad/XCH4_run1.out`](../../scratchpad/XCH4_run1.out)). It has a NEUTRAL setup: the
+  raw run [`evidence/XCH4_run1.out`](../../evidence/XCH4_run1.out)). It has a NEUTRAL setup: the
   markers are written to VRAM directly, the cursor cells set directly, and no CHPUT or `ESC Y` is used
   to place anything. The groups:
   - G1: 14 sequences from 10 starts, key line off and on, including starts ON the key row;
@@ -77,7 +77,7 @@ The tables are generated from the checks, so a sentence here cannot say more tha
 - **[X5 Gn.i]**: round 5, XCHPUT5. Its case list is GENERATED from `probes/bios/spec/xchput5_cases.py`,
   which documents the setup flags, the record kinds and every group, and also decodes the run, so the
   probe's layout and the rules' reading of it cannot drift. Raw run:
-  [`scratchpad/XCH5_run1.out`](../../scratchpad/XCH5_run1.out). The groups:
+  [`evidence/XCH5_run1.out`](../../evidence/XCH5_run1.out). The groups:
   - G1: ESC then every byte, then `A`;
   - G2: every control code, then `A`;
   - G3: `ESC y` from both cursor cells set, `ESC x` from both clear;
@@ -85,7 +85,7 @@ The tables are generated from the checks, so a sentence here cannot say more tha
   - G5: the key row marked with the probe's own bytes;
   - G6: the edits from other positions and on continued rows;
   - G7: TAB from columns 33–39 on the last row.
-- **[XM n]**: the CF-3300 reading through its BDOS, [`scratchpad/XM_table.out`](../../scratchpad/XM_table.out).
+- **[XM n]**: the CF-3300 reading through its BDOS, [`evidence/XM_table.out`](../../evidence/XM_table.out).
 - **[A]**: assumed, NOT measured.
 
 Units: CSRX / CSRY are the BIOS's 1-based cursor cells. "The last text row" is row 24, or row 23
@@ -218,7 +218,7 @@ None measured: every rule holds on zerobas.
 
 ## On later generations (MSX2, MSX2+)
 
-Measured 2026-11-23 on the HB-F900 and NMS 8250 (MSX2) and the FS-A1WSX (MSX2+): this page's probes through `probes/bios/biosl_run.py --row msx2all` -- [scratchpad/AE_m1on2/xchput.out](../../scratchpad/AE_m1on2/xchput.out), [scratchpad/AE_m1on2/xchput2.out](../../scratchpad/AE_m1on2/xchput2.out), [scratchpad/AE_m1on2/xchput3.out](../../scratchpad/AE_m1on2/xchput3.out), [scratchpad/AE_m1on2/xchput4.out](../../scratchpad/AE_m1on2/xchput4.out), [scratchpad/AE_m1on2/xchput5.out](../../scratchpad/AE_m1on2/xchput5.out); triage: [scratchpad/m1on2-triage-slots.md](../../scratchpad/m1on2-triage-slots.md).
+Measured 2026-11-23 on the HB-F900 and NMS 8250 (MSX2) and the FS-A1WSX (MSX2+): this page's probes through `probes/bios/biosl_run.py --row msx2all` -- [evidence/AE_m1on2/xchput.out](../../evidence/AE_m1on2/xchput.out), [evidence/AE_m1on2/xchput2.out](../../evidence/AE_m1on2/xchput2.out), [evidence/AE_m1on2/xchput3.out](../../evidence/AE_m1on2/xchput3.out), [evidence/AE_m1on2/xchput4.out](../../evidence/AE_m1on2/xchput4.out), [evidence/AE_m1on2/xchput5.out](../../evidence/AE_m1on2/xchput5.out); triage: [evidence/m1on2-triage-slots.md](../../evidence/m1on2-triage-slots.md).
 
 | rule | MSX2 (HB-F900, NMS 8250) | MSX2+ (FS-A1WSX) |
 |---|---|---|
@@ -226,7 +226,7 @@ Measured 2026-11-23 on the HB-F900 and NMS 8250 (MSX2) and the FS-A1WSX (MSX2+):
 
 **[A]** The probes read name-table codes and cursor cells, not glyph patterns: the JP / EU character sets, which differ between these machines, are out of their view.
 
-**On the turbo R** (FS-A1GT / FS-A1ST, measured 2026-11-23, D-TRSPEC): every case gives the same bytes as on the VG-8020 and the FS-A1WSX, on both models: every rule holds as above [M] ([AE_trall/xchput.out](../../scratchpad/AE_trall/xchput.out), [AE_trall/xchput2.out](../../scratchpad/AE_trall/xchput2.out), [AE_trall/xchput3.out](../../scratchpad/AE_trall/xchput3.out), [AE_trall/xchput4.out](../../scratchpad/AE_trall/xchput4.out), [AE_trall/xchput5.out](../../scratchpad/AE_trall/xchput5.out); overview: [turbor/remeasured.md](../turbor/remeasured.md)).
+**On the turbo R** (FS-A1GT / FS-A1ST, measured 2026-11-23, D-TRSPEC): every case gives the same bytes as on the VG-8020 and the FS-A1WSX, on both models: every rule holds as above [M] ([AE_trall/xchput.out](../../evidence/AE_trall/xchput.out), [AE_trall/xchput2.out](../../evidence/AE_trall/xchput2.out), [AE_trall/xchput3.out](../../evidence/AE_trall/xchput3.out), [AE_trall/xchput4.out](../../evidence/AE_trall/xchput4.out), [AE_trall/xchput5.out](../../evidence/AE_trall/xchput5.out); overview: [turbor/remeasured.md](../turbor/remeasured.md)).
 
 ## Open (not measured)
 

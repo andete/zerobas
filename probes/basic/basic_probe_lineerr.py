@@ -513,7 +513,7 @@ CASES = [
     ("d.sub2",    "t", S2, 'V=40000:DRAW"BU=V;"'),
     # `d.lit2` diverged although written as a control. Both references move the
     # full 40000 (GRPACY 25540); zerobas moves 7232 (58308). 7232 is exactly
-    # `signed16(40000*4 mod 65536)/4`, the SCALE model scratchpad/g6_draw_notes.md
+    # `signed16(40000*4 mod 65536)/4`, the SCALE model evidence/g6_draw_notes.md
     # §3 fitted, and that notebook's row `40000 -> up 7232` was measured at an
     # explicit `S4`. Nothing asked the boot default.
     # `S4` and "the default" are distinguishable only through the wrap: the
@@ -901,7 +901,7 @@ def run_side(side: str, only: list[str]) -> dict:
     """Run every selected case on one side, each in its own boot.
 
     Boot-per-case is load-bearing: batching leaks across cases (measured: 30 of
-    220 rows move). `scratchpad/batchcheck.py`, batched vs boot-per-case:
+    220 rows move). `evidence/batchcheck.py`, batched vs boot-per-case:
         d.defd40k  ' 0 , 7 , 7236 '   vs  ' 0 , 7 , 40004 '
         d.a0.32k   ' 0 , 7 , 5 '      vs  ' 0 , 7 , 32773 '
         d.prev32k  ' 0 , 8 , 4 '      vs  ' 0 , 7 , 5 '

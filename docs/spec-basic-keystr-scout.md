@@ -6,7 +6,7 @@ SPDX-License-Identifier: BSD-2-Clause
 
 Status: **📏 SCOUT. Measurement only — no source file changed, no ROM byte
 moved** (`24d8e393` / `ae796ccb` / `5bf17dee`). 2026-08-26, on `53fe29e`.
-`scratchpad/keystr_probe.py`, `keystr_scout2.out`.
+`evidence/keystr_probe.py`, `keystr_scout2.out`.
 
 `TODO.md` files `KEY n,"str"` / `KEY LIST` as unimplemented, on an **error-code**
 reading: `KEY1,"X"` is 0 / 0 / 2. That says nothing about what the statement is
@@ -111,7 +111,7 @@ page 1 before it needs a design.
 The item is marked SCOUT-THEN-ASK and draws its own line: *"the decision is
 yours; the measuring and pricing in front of it are not"*. It then names what was
 missing — the `n` domain, the truncation length, and `KEY LIST` entirely.
-`scratchpad/keylist_probe.py`, 11 rows × 3 machines.
+`evidence/keylist_probe.py`, 11 rows × 3 machines.
 
 ### The `n` domain
 
@@ -193,8 +193,8 @@ different ROMs), or one value everywhere?
 ## D-KEYDEF (2026-09-10) — the exact 160 bytes, and the fix that ships them
 
 §"`KEY LIST` cannot show trailing spaces or a CR" asked for a PEEK read of the
-whole area. [`scratchpad/keydef_probe.py`](../scratchpad/keydef_probe.py)
-([`.out`](../scratchpad/keydef_probe.out)) reads all 160 bytes at `$F87F` on both
+whole area. [`evidence/keydef_probe.py`](../evidence/keydef_probe.py)
+([`.out`](../evidence/keydef_probe.out)) reads all 160 bytes at `$F87F` on both
 references after a cold boot. **They agree on every byte except F6.**
 
 | slot | VG-8020 bytes (stride 16, NUL-padded) | as text |

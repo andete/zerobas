@@ -67,7 +67,7 @@ the language**, which is why a stale one is a silent wrong answer.
 
 ## 3. The measurement — three constructs, 27 of 27 readings agree
 
-`scratchpad/deferblind_probe.py`. Each row is a whole program run boot-per-case
+`evidence/deferblind_probe.py`. Each row is a whole program run boot-per-case
 on **both references and zerobas**, printing one fenced value; the fall-through
 prints nothing, so a row that produced no value reads `<NO OUTPUT>` and is
 scored NOT MEASURED rather than as agreement. Each construct is run three ways:
@@ -97,10 +97,10 @@ what makes `fre.imm`'s `4` a zero rather than a small number.
 
 ## 4. 🔴 …and nine green rows are worth nothing until the shape can go red
 
-`scratchpad/deferblind_calib.py` re-runs the **same** probe, zerobas only, with
+`evidence/deferblind_calib.py` re-runs the **same** probe, zerobas only, with
 **K-FE1 applied** — `raise_error`'s `ld (FN_FEND),a` turned into
 `ld (FN_TYP),a`, the one cut known to leave a liveness cell standing. The cut is
-imported from `scratchpad/deffn_knives.py`, not retyped, so there is one source
+imported from `evidence/deffn_knives.py`, not retyped, so there is one source
 of truth for what K-FE1 is. Three `fn.*` rows were added for this: the same
 program with an immediate fault inside the FN body, its deferred twin, and a
 no-fault control.
@@ -156,8 +156,8 @@ shape can go red before believing a zero.
 
 ## 6. What was run
 
-`scratchpad/deferblind_probe.out` (9 rows × 3 machines),
-`scratchpad/deferblind_fn.out` (the 3 calibration rows × 3 machines),
-`scratchpad/deferblind_calib.out` (12 rows × 2 builds, zerobas only).
+`evidence/deferblind_probe.out` (9 rows × 3 machines),
+`evidence/deferblind_fn.out` (the 3 calibration rows × 3 machines),
+`evidence/deferblind_calib.out` (12 rows × 2 builds, zerobas only).
 36 boot-per-case runs in total. No gate was touched and no source file changed;
 the ROMs are byte-identical to `aafcaa8` throughout.

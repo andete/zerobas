@@ -1,8 +1,8 @@
 # Scout: where can the screen-editor REPL live?
 
 **D-EDITSCOUT, 2026-08-26.** A placement scout, not an implementation. Probes:
-`scratchpad/editscout_layout.py`, `scratchpad/editscout_reentry.py`,
-`scratchpad/editscout_reentry2.py`, `scratchpad/editscout_wrap.py`.
+`evidence/editscout_layout.py`, `evidence/editscout_reentry.py`,
+`evidence/editscout_reentry2.py`, `evidence/editscout_wrap.py`.
 Reference: `Philips_VG_8020`. ⚠️ `National_CF-3300` NOT run — one reference only.
 
 [`TODO.md`](../TODO.md) files the screen-editor REPL as open, and

@@ -313,7 +313,7 @@ that had been delivered whole. The suite went exit 2 on every run, and the
 build before passed.
 
 At the capture the same row read `RUN`, with the cursor (`$FF`) at the top left
-(`scratchpad/upcase_cell_probe.py` → `upcase_cell_new.out`). The loop still ran
+(`evidence/upcase_cell_probe.py` → `upcase_cell_new.out`). The loop still ran
 about 1.5 s on both builds (`stickloop_time_head.out` 81 ticks,
 `stickloop_time_new.out` 73), so the program had not ended early. Only the
 cursor's walk shifted.

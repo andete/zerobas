@@ -14,7 +14,7 @@ knife's output byte-for-byte (docs/spec-basic-ngram2.md §3).
 hashed the built images. This gate says so out loud and refuses the next runner
 that omits it -- which is the whole reason the five that lacked it went unnoticed.
 
-THE RULE: a file under scratchpad/ that CUTS A SOURCE FILE and rebuilds must
+THE RULE: a file under evidence/ that CUTS A SOURCE FILE and rebuilds must
 either
   * `import knife_guard`  (the shared implementation), or
   * hash the build images itself (`hashlib` / `getsize` over build/*.rom).
@@ -79,7 +79,7 @@ def audit(paths):
 def main(argv):
     if "--selftest" in argv:
         return selftest()
-    guarded, unguarded, other = audit(glob.glob(os.path.join(ROOT, "scratchpad", "*.py")))
+    guarded, unguarded, other = audit(glob.glob(os.path.join(ROOT, "evidence", "*.py")))
     shared = sum(1 for _, h in guarded if h == "shared")
     print(f"check_knife_guard — {len(guarded) + len(unguarded)} runner(s) invoke "
           f"repack-machine; {len(guarded)} can prove the cut landed "

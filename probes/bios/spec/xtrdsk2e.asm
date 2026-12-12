@@ -8,14 +8,14 @@
 ; first LD A,I (rdiff = $40CE, -> $A360 + 5n) and its second, which it runs only when the first read P/V = 0
 ; (rdiff2 = $40D3, -> $A3C0 + 5n). Each hit: IFF (openMSX `reg IFF`: 0 off, $07 on) and the emulated time (us,
 ; 32-bit LE). Only aftbd's list is clean: the boot runs other slots' code at $40CE / $40D3 too, which fills the other
-; two lists with hits before the cartridge's (read: aftbd only; scratchpad/xtrdsk_decode.py).
+; two lists with hits before the cartridge's (read: aftbd only; evidence/xtrdsk_decode.py).
 ; Run: python3 -u probes/bios/biosl_run.py probes/bios/spec/xtrdsk2e.asm --row turbor
 ; @iffsnap 40AC A300
 ; @iffsnap 40CE A360
 ; @iffsnap 40D3 A3C0
 ;
 ; (xbsys2's header follows.)
-; XBSYS2 -- the BDOS system functions through $F37D, round 2, answering review pass 1 (scratchpad/
+; XBSYS2 -- the BDOS system functions through $F37D, round 2, answering review pass 1 (evidence/
 ; BSYS_review1.md): SDATE / GDATE of a non-Sunday (is GDATE's A the day of the week; is SDATE's A 0 "accepted"); what a
 ; refused SDATE leaves; SDATE / STIME edges; what ALLOC's IX / IY point AT; ALLOC with E 1; what DSKRST resets (the
 ; current drive, after SELDSK 1). XBSYS1's frame (probes/bios/spec/xbsys1.asm); the record grows to 23 bytes: XBSYS1's

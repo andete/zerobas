@@ -2,7 +2,7 @@
 # Copyright (c) 2026 Joost Yervante Damad
 # SPDX-License-Identifier: BSD-2-Clause
 """docs/bios/PINLIN.md's EXECUTABLE RULES (docs/spec-method.md §3a): PINLIN ($00AE), QINLIN ($00B4) and INLIN ($00B1),
-from the keyed XLIN probe -- scratchpad/XLIN_run1.out (probes/bios/spec/xlin.asm documents the six calls, the typed
+from the keyed XLIN probe -- evidence/XLIN_run1.out (probes/bios/spec/xlin.asm documents the six calls, the typed
 burst and the 29-byte record)."""
 import os
 import re
@@ -23,7 +23,7 @@ CALLS = [("PINLIN", 1, 3, b"", b"AB"), ("QINLIN", 1, 5, b"", b"CD"), ("PINLIN", 
 
 
 def cases():
-    t = open(os.path.join(ROOT, "scratchpad", "XLIN_fix1.out")).read()
+    t = open(os.path.join(ROOT, "evidence", "XLIN_fix1.out")).read()
     out = {}
     for who, key in (("ref", "ref"), ("zb", "ours")):
         b = bytes.fromhex(re.search(rf"CAP {key}\s*:\s*([0-9a-fA-F]+)", t).group(1))
@@ -71,7 +71,7 @@ RULES = [
 ]
 
 
-# ---- round 2: XLIN2A / XLIN2B (probes/bios/spec/xlin2_gen.py; scratchpad/XLIN2A_run1.out, XLIN2B_run1.out)
+# ---- round 2: XLIN2A / XLIN2B (probes/bios/spec/xlin2_gen.py; evidence/XLIN2A_run1.out, XLIN2B_run1.out)
 sys.path.insert(0, HERE)
 import xlin2_gen as G  # noqa: E402
 
@@ -82,7 +82,7 @@ _cases1 = cases
 def cases():                                     # noqa: F811
     out = _cases1()
     for p in "ab":
-        t = open(os.path.join(ROOT, "scratchpad", {"a": "XLIN2A_fix2.out", "b": "XLIN2B_fix1.out"}[p])).read()
+        t = open(os.path.join(ROOT, "evidence", {"a": "XLIN2A_fix2.out", "b": "XLIN2B_fix1.out"}[p])).read()
         for who, key in (("ref", "ref"), ("zb", "ours")):
             for c in G.decode(p, bytes.fromhex(re.search(rf"CAP {key}\s*:\s*([0-9a-fA-F]+)", t).group(1))):
                 c.src, c.id, c.probe = "XL2", f"XL2{p.upper()} {c.idx}", p
@@ -141,14 +141,14 @@ RULES += [
 ]
 
 
-# ---- the confirming pass: XLIN2C (xlin2_gen.py probe c; scratchpad/XLIN2C_run1.out)
+# ---- the confirming pass: XLIN2C (xlin2_gen.py probe c; evidence/XLIN2C_run1.out)
 OUTPUTS["XL2C"] = ["stage", "hl", "f", "csrx", "csry", "buf", "row", "xrows"]
 _cases2 = cases
 
 
 def cases():                                     # noqa: F811
     out = _cases2()
-    t = open(os.path.join(ROOT, "scratchpad", "XLIN2C_fix1.out")).read()
+    t = open(os.path.join(ROOT, "evidence", "XLIN2C_fix1.out")).read()
     for who, key in (("ref", "ref"), ("zb", "ours")):
         for c in G.decode("c", bytes.fromhex(re.search(rf"CAP {key}\s*:\s*([0-9a-fA-F]+)", t).group(1))):
             c.src, c.id, c.probe = "XL2C", f"XL2C {c.idx}", "c"
@@ -178,7 +178,7 @@ RULES += [
 ]
 
 
-# ---- round 3: XLIN3 (probes/bios/spec/xlin3.asm; scratchpad/XLIN3_run4.out) -- CTRL+STOP / CTRL+C end the line
+# ---- round 3: XLIN3 (probes/bios/spec/xlin3.asm; evidence/XLIN3_run4.out) -- CTRL+STOP / CTRL+C end the line
 # (D-EDITSTOP), and a STOP pause pending (INTFLG 4). The 72-byte record: stage, F, H, L, CSRX, CSRY, INTFLG, INSFLG,
 # CSTYLE, GETPNT / PUTPNT low, BUF 8, LINTTB 24, rows A / B 12 cells each, SNSMAT rows 6 / 7 after the return.
 OUTPUTS["XL3"] = ["stage", "f", "hl", "csrx", "csry", "intflg", "insflg", "cstyle", "keys", "buf", "linttb", "rowa",
@@ -196,7 +196,7 @@ _cases3 = cases
 
 def cases():                                     # noqa: F811
     out = _cases3()
-    t = open(os.path.join(ROOT, "scratchpad", "XLIN3_run5.out")).read()
+    t = open(os.path.join(ROOT, "evidence", "XLIN3_run5.out")).read()
     for who, key in (("ref", "ref"), ("zb", "ours")):
         b = bytes.fromhex(re.search(rf"CAP {key}\s*:\s*([0-9a-fA-F]+)", t).group(1))[1:]
         b += bytes(max(0, 72 * len(X3) - len(b)))
@@ -274,7 +274,7 @@ RULES += [
 ]
 
 
-# ---- round 4: XLIN4 (probes/bios/spec/xlin4.asm; scratchpad/XLIN4_run2.out) -- DEL / BS, INLIN's start column and
+# ---- round 4: XLIN4 (probes/bios/spec/xlin4.asm; evidence/XLIN4_run2.out) -- DEL / BS, INLIN's start column and
 # QINLIN's prompt deleted, Enter on another line (D-EDITDELBS). XLIN3's record; no key held.
 OUTPUTS["XL4"] = OUTPUTS["XL3"]
 # the call; the line Enter reads (first, last rows), the row the call starts on, the cursor row after; rows A / B and
@@ -293,7 +293,7 @@ _cases4 = cases
 
 def cases():                                     # noqa: F811
     out = _cases4()
-    t = open(os.path.join(ROOT, "scratchpad", "XLIN4_run2.out")).read()
+    t = open(os.path.join(ROOT, "evidence", "XLIN4_run2.out")).read()
     for who, key in (("ref", "ref"), ("zb", "ours")):
         b = bytes.fromhex(re.search(rf"CAP {key}\s*:\s*([0-9a-fA-F]+)", t).group(1))[1:]
         b += bytes(max(0, 72 * len(X4) - len(b)))
@@ -348,7 +348,7 @@ RULES += [
 ]
 
 
-# ---- round 5: XLIN5 (probes/bios/spec/xlin5.asm; scratchpad/XLIN5_run3.out) -- insert mode (D-EDITINS). XLIN3's
+# ---- round 5: XLIN5 (probes/bios/spec/xlin5.asm; evidence/XLIN5_run3.out) -- insert mode (D-EDITINS). XLIN3's
 # record; all PINLIN; the keys queued, INS ($12) first.
 OUTPUTS["XL5"] = OUTPUTS["XL3"]
 # the line Enter reads (first, last rows), the cursor row after, the LINTTB rows marked $AF, rows A / B and their text
@@ -370,7 +370,7 @@ _cases5 = cases
 
 def cases():                                     # noqa: F811
     out = _cases5()
-    t = open(os.path.join(ROOT, "scratchpad", "XLIN5_run3.out")).read()
+    t = open(os.path.join(ROOT, "evidence", "XLIN5_run3.out")).read()
     for who, key in (("ref", "ref"), ("zb", "ours")):
         b = bytes.fromhex(re.search(rf"CAP {key}\s*:\s*([0-9a-fA-F]+)", t).group(1))[1:]
         b += bytes(max(0, 72 * len(X5) - len(b)))
@@ -434,7 +434,7 @@ RULES += [
 ]
 
 
-# ---- round 6: XLIN6 (probes/bios/spec/xlin6.asm; scratchpad/XLIN6_run2.out) -- CTRL+U / E / N / F / B (D-EDITKEYS).
+# ---- round 6: XLIN6 (probes/bios/spec/xlin6.asm; evidence/XLIN6_run2.out) -- CTRL+U / E / N / F / B (D-EDITKEYS).
 # XLIN3's record; where a key leaves the cursor shows in the 'X' (or 'W') typed after it.
 OUTPUTS["XL6"] = OUTPUTS["XL3"]
 # the call; the line Enter reads (its row), the cursor row after, the LINTTB rows marked $AF; rows A / B and their text
@@ -459,7 +459,7 @@ _cases6 = cases
 
 def cases():                                     # noqa: F811
     out = _cases6()
-    t = open(os.path.join(ROOT, "scratchpad", "XLIN6_run2.out")).read()
+    t = open(os.path.join(ROOT, "evidence", "XLIN6_run2.out")).read()
     for who, key in (("ref", "ref"), ("zb", "ours")):
         b = bytes.fromhex(re.search(rf"CAP {key}\s*:\s*([0-9a-fA-F]+)", t).group(1))[1:]
         b += bytes(max(0, 72 * len(X6) - len(b)))

@@ -231,7 +231,7 @@ def check_apparatus(cases, who):
 
 def load(group, run=RUN):
     """the cases of one group from the committed run file: {"ref": [...], "zb": [...]}"""
-    sec = ramrec.read_section(os.path.join(ROOT, "scratchpad", run), group)
+    sec = ramrec.read_section(os.path.join(ROOT, "evidence", run), group)
     _, cases = program(group)
     out = {}
     for who, h in sec.items():
@@ -273,7 +273,7 @@ def main(argv):
 
 
 
-# ===== FY / FZ: added by goldfish pass 1 (2026-11-24, scratchpad/REVIEW-m2-gkwmath1.md). Nothing above this line is
+# ===== FY / FZ: added by goldfish pass 1 (2026-11-24, evidence/REVIEW-m2-gkwmath1.md). Nothing above this line is
 # changed (ktrans.py reuses it). Both groups use the two-line frame with a shared prefix (880), as ktrans.py's FX: the
 # statement stays LAST on its line (RESUME NEXT after a syntax error goes to the next line).
 #   FY  per keyword: the order of the checks (the argument's own error or type against a missing `)` or an extra

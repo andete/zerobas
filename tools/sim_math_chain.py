@@ -651,7 +651,7 @@ def run(name, xs, chain, truth, bound, verbose, floor_pct=0):
 # recurrence is EXACT integer arithmetic mod 10^14, so reference-identity is
 # both ACHIEVABLE (no coefficients-in-ROM wall; A/C/S0 are constants recovered
 # purely black-box, admissible §4.2) and REQUIRED. Characterized on the
-# Philips VG-8020 2026-07-14 (scratchpad/char_rnd*.py, ~15 transitions + the
+# Philips VG-8020 2026-07-14 (evidence/char_rnd*.py, ~15 transitions + the
 # reseed battery, all exact):
 RND_A = 21132486540519      # multiplier
 RND_C = 14389820420821      # increment
@@ -718,7 +718,7 @@ def rnd_mant14(coef_digits):
     return int(coef_digits.ljust(14, "0"))
 
 
-# Reference anchors captured black-box (scratchpad/char_rnd*.py). Every value is
+# Reference anchors captured black-box (evidence/char_rnd*.py). Every value is
 # the EXACT 14-digit state; the model must reproduce each bit-for-bit.
 RND_COLD = [40649651372358, 59521943994623, 10658628050158,
             76597651772823, 57756392935958]                 # S0 then 4 advances

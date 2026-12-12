@@ -344,7 +344,7 @@ def test_tapoon_header(m, fails):
     """tapoon: turn the motor on, then emit a header carrier of HEADER x 256 cycles (A=0)
     or HEADER x 1024 (A!=0), HEADER the references' 15 at 1200 baud and 31 at 2400 --
     3840 / 15360 and 7936 / 31744 (D-TAPLEADN, 2026-11-13: counted on the VG-8020's own
-    recordings, scratchpad/leader_count_run1.out / leader_count_2400b.out; it was a fixed
+    recordings, evidence/leader_count_run1.out / leader_count_2400b.out; it was a fixed
     4000 / 16000 at both bauds)."""
     s = m.sym
     for sel, want_len, label, b1200 in [
@@ -512,7 +512,7 @@ def test_tapion_silence_and_dead(m, fails):
           f"CF={int(carry(cpu))}, LOWLIM={lowlim_t} (want 0, {7 * H} -- the leader's)")
 
     # Dead tape. 🔴 D-TAPENEXT (2026-11-06): the VG-8020 WAITS on a silent tape
-    # until Ctrl-STOP (scratchpad/tapenext_b.out); tapion's CAS_FLATMAX budget
+    # until Ctrl-STOP (evidence/tapenext_b.out); tapion's CAS_FLATMAX budget
     # used to fail it on its own after ~5 s. Now: with STOP never pressed it is
     # still waiting after 2M steps (a runaway here IS the wait) ...
     m2 = machine()

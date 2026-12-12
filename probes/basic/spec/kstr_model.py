@@ -3,7 +3,7 @@
 # SPDX-License-Identifier: BSD-2-Clause
 """The shared model and rule builders for LEN / ASC / CHR$ / SPACE$ / STRING$ / INSTR's EXECUTABLE RULES
 (docs/spec-method.md §3a, docs/keywords/spec-plan.md). The cases come from probes/basic/spec/kstr.py's committed run
-(scratchpad/KST_run1.out); each page's module takes its own keyword's cases from `load(fn)` and its rules from
+(evidence/KST_run1.out); each page's module takes its own keyword's cases from `load(fn)` and its rules from
 `rules(fn)`."""
 import math
 import os

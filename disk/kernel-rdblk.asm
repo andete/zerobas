@@ -64,7 +64,7 @@ k47b2_xfer_byteloop:
                 call    k47b2_nextbyte      ; A = next byte / Cy=1 EOF or chain end
                 jr      c, k47b2_xfer_eofcheck
                 call    dta_put_cnt
-                                            ; Evidence: scratchpad/p1dta_run.out.
+                                            ; Evidence: evidence/p1dta_run.out.
                 jr      k47b2_xfer_byteloop
 k47b2_xfer_eofcheck:
                 ; EOF or chain end, treated alike. A partial record (CNT < RECSIZE: a byte already copied) is zero-padded and counted
@@ -207,7 +207,7 @@ kr_copy:
 ; it passes. DSKIO routes each sector by its page. The buffer stays used up. A held WRSEQ sector is written first:
 ; it may be one of these. Out Cy = 0: n sectors went in (DONE += 512 n - 1 and CNT := 0, so xfer_recdone counts the
 ; last); Cy = 1: not taken, or the read failed -- the byte path's refill reads it again and reports.
-; Evidence: scratchpad/AE_copymotor.out.
+; Evidence: evidence/AE_copymotor.out.
 kr_whole:
                 ld      a, h
                 cp      2
@@ -323,7 +323,7 @@ wrrnd_extend:
 ; number: the main banner already carries one, and a second would have to be kept in step with it.
 ; CHPUT direct: during the boot scan page 0 is still the main ROM, so conout_emit_e's page-0 swap is not needed.
 ; Every register is preserved because `init` falls through into boot_disk.
-; Evidence: probes/disk/dosl/d6rand.asm, scratchpad/dosl_d6_3.out.
+; Evidence: probes/disk/dosl/d6rand.asm, evidence/dosl_d6_3.out.
 disk_show_banner:
                 push    af
                 push    bc
@@ -338,7 +338,7 @@ disk_crlf:      db      13,10,0             ; (also the hand-over's CR LF, hrunc
 
 ; u32_dbl -- DAC := DE:HL, unsigned, as a double (DE x 65536 + HL), through the NMS 1200's entries: $46FF (an unsigned
 ; word to a single, through CALBAS), $325C (DAC x the single BC:DE, a double), $3042 (to a double), $269A (DAC += ARG).
-; Evidence: scratchpad/AE_nmscalbas_ref.out (LOF and LOC on the NMS 1200).
+; Evidence: evidence/AE_nmscalbas_ref.out (LOF and LOC on the NMS 1200).
 u32_dbl:
                 push    hl                  ; [the low word]
                 ex      de,hl
@@ -361,7 +361,7 @@ udb_sng:
 ; ms_mks / ms_mkd -- H.MKS / H.MKD: the argument as a single through the Math-Pack's FRCSNG ($2FB2), then the
 ; string of its packed bytes. A double is the single with four zero mantissa bytes appended, exact in this BCD
 ; form, so MKD$ widens here instead of calling FRCDBL, whose published address does not hold on every MSX1.
-; Evidence: scratchpad/AE_fbmkd_acc.out (row mks).
+; Evidence: evidence/AE_fbmkd_acc.out (row mks).
 ms_mks:
                 call    $2FB2               ; FRCSNG
                 ld      c,4
@@ -503,8 +503,8 @@ bdd_retry:
 ; warm boot: the CF-3300 lands at COMMAND.COM's prompt), 0 Ignore: Cy = 0 with A = $FF (dskio's own success leaves
 ; A = 0), so FMAKE carries on and RDABS / WRABS tell the two apart. With no handler: dskio's result, every register
 ; as it left it (BASIC's route).
-; Evidence: scratchpad/AE_fbdrvtbl.out, scratchpad/AE_fberrp.out, scratchpad/XE2_ign_stock.out,
-;   scratchpad/XE3_stock.out, scratchpad/XE4_scr_stock.out.
+; Evidence: evidence/AE_fbdrvtbl.out, evidence/AE_fberrp.out, evidence/XE2_ign_stock.out,
+;   evidence/XE3_stock.out, evidence/XE4_scr_stock.out.
 bdos_dskio:
                 push    hl
                 push    de
@@ -538,7 +538,7 @@ bdd_drop:                                   ; drop the saved inputs, nothing els
 ; seldsk_set: BDOS $0E SELDSK: E = the drive (0 A:, 1 B:) -> A = the logical-drive count (DRVCNT, $F347). The drive is stored in
 ; $F247 (CURDRV_CELL) as on the CF-3300 (measured), so CURDRV answers it. An E past the count leaves $F247
 ; alone (not measured on the reference). Every register but A / F kept.
-; Evidence: scratchpad/XB_stock.out.
+; Evidence: evidence/XB_stock.out.
 seldsk_set:
                 ld      a, (DRVCNT)
                 cp      e
@@ -558,7 +558,7 @@ seldsk_set:
 ; through the BDOS console here, since CHPUT and drv_select's calbak into main's page 1 are
 ; not there. Drives past B: under MSX-DOS are left alone. Under MSX-DOS DK_FCB_DRV is the FCB's own drive (fcb_drv, at every
 ; BDOS FCB body's head).
-; Evidence: scratchpad/XB2_stock.out.
+; Evidence: evidence/XB2_stock.out.
 dsel_bdos:
                 or      a
                 jr      nz, dsb_named
@@ -606,7 +606,7 @@ hookrow         MACRO   cell, handler
                 ENDM
 ; posd_bytes -- H.POSD's cell as the NMS 1200 writes it: `inc sp / inc sp / jp $6F1D`, MS-BASIC's name parse
 ; going on past its own Bad file name for a name that starts with `*`. INIT copies it, and the copy leaves HL at
-; hook_tab. Evidence: scratchpad/AE_posd_cell.out.
+; hook_tab. Evidence: evidence/AE_posd_cell.out.
 posd_bytes:
                 db      $33, $33, $C3, $1D, $6F
 hook_tab:

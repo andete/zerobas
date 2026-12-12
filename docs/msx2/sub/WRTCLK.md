@@ -5,7 +5,7 @@ SPDX-License-Identifier: BSD-2-Clause
 
 # `WRTCLK` (sub-ROM $01F9) — write a clock-IC register
 
-> **Spec:** DRAFT 1 (2026-11-23): MEASURED on the HB-F900, NMS 8250 and FS-A1WSX ([xclk.asm](../../../probes/bios/spec/xclk.asm), [scratchpad/AE_xclk_msx2.out](../../../scratchpad/AE_xclk_msx2.out), decoded by [xclk_decode.py](../../../scratchpad/xclk_decode.py)). `[W1]` = that run's first WRTCLK set (block 2 registers 1 / 5, block 3 registers 1 / 12; A = 5, $A, 3, 9; MODE already on the block, TE = 1, AE = 0); `[W2]` = its second (the same registers, MODE on ANOTHER block with each TE / AE pair once -- $03, $04, $09, $0E --, A = $F5, $07, $3E, $C1: bits 7-4 set, odd and even parity). Each case's register and the preselected block's same register are read through the ports before and after; the probe restores them afterwards (the blocks are battery-backed). Every reading below is the same on all three references.
+> **Spec:** DRAFT 1 (2026-11-23): MEASURED on the HB-F900, NMS 8250 and FS-A1WSX ([xclk.asm](../../../probes/bios/spec/xclk.asm), [evidence/AE_xclk_msx2.out](../../../evidence/AE_xclk_msx2.out), decoded by [xclk_decode.py](../../../evidence/xclk_decode.py)). `[W1]` = that run's first WRTCLK set (block 2 registers 1 / 5, block 3 registers 1 / 12; A = 5, $A, 3, 9; MODE already on the block, TE = 1, AE = 0); `[W2]` = its second (the same registers, MODE on ANOTHER block with each TE / AE pair once -- $03, $04, $09, $0E --, A = $F5, $07, $3E, $C1: bits 7-4 set, odd and even parity). Each case's register and the preselected block's same register are read through the ports before and after; the probe restores them afterwards (the blocks are battery-backed). Every reading below is the same on all three references.
 >
 > Goldfish pass 1 (test writer) 2026-11-23: 7 findings, 7 measured, 0 moved to open.
 
@@ -47,11 +47,11 @@ Tags as on the [concept page](../concepts/clock-and-misc.md#references-subject-c
 C-BIOS's MSX2 / MSX2+ builds (the subject) OR MM into MODE's bank bits, as their REDCLK does: entered with MODE on
 block 3, C = $21 (block 2) wrote block 3's register 1 and left block 2's alone, MODE after 3 [W2]. W2's other three
 cases (banks 0, 1, 2 OR'd with MM = 2, 3, 3) and all of W1 land on the named block. A and F agree with the
-reference ([scratchpad/AE_xclk_msx2.out](../../../scratchpad/AE_xclk_msx2.out), `--side ours`).
+reference ([evidence/AE_xclk_msx2.out](../../../evidence/AE_xclk_msx2.out), `--side ours`).
 
 ## On the turbo R
 
-Measured 2026-11-23 (D-TRSPEC) on the FS-A1GT / FS-A1ST: the MODE register, every block 1-3 register and WRTCLK's results are the FS-A1WSX's, on both models; REDCLK's block-0 time registers (seconds, minutes, hours), with the A and F that carry them, read the time of day of the run (the clock chip follows the host clock; the A1GT and A1ST ran seconds apart) [M] ([AE_trall/xclk.out](../../../scratchpad/AE_trall/xclk.out); overview: [turbor/remeasured.md](../../turbor/remeasured.md)).
+Measured 2026-11-23 (D-TRSPEC) on the FS-A1GT / FS-A1ST: the MODE register, every block 1-3 register and WRTCLK's results are the FS-A1WSX's, on both models; REDCLK's block-0 time registers (seconds, minutes, hours), with the A and F that carry them, read the time of day of the run (the clock chip follows the host clock; the A1GT and A1ST ran seconds apart) [M] ([AE_trall/xclk.out](../../../evidence/AE_trall/xclk.out); overview: [turbor/remeasured.md](../../turbor/remeasured.md)).
 
 ## Open (not measured)
 

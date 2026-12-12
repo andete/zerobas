@@ -1,7 +1,7 @@
 # D-NGRAM4 — one `shx_tail` for four sub-ROM string-op result tails
 
-*2026-08-28. `basic/str-engine.asm`. Probe `scratchpad/ngram4_probe.py`, arms
-`scratchpad/ngram4_knives.py`.*
+*2026-08-28. `basic/str-engine.asm`. Probe `evidence/ngram4_probe.py`, arms
+`evidence/ngram4_knives.py`.*
 
 **Cost: −24 B of the page-0 low region (70 → 94 B free).** Page 1 unchanged.
 **Rows: 13, DIFF 0/13** against both references.

@@ -73,8 +73,8 @@ VG-8020's interrupt routine selects a different sound-chip register every
 tick; reading straight after a tick leaves no room for it to get in between.
 
 Run on the VG-8020 and on zerobas on 2026-10-09; both print exactly this
-([`kwdoc_beep.out`](../../scratchpad/kwdoc_beep.out), from
-[`kwdoc_examples.py`](../../scratchpad/kwdoc_examples.py)).
+([`kwdoc_beep.out`](../../evidence/kwdoc_beep.out), from
+[`kwdoc_examples.py`](../../evidence/kwdoc_examples.py)).
 
 ## Differences from the reference
 

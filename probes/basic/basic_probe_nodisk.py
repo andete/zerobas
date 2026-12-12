@@ -129,7 +129,7 @@ CASES = [
     # was green, so EVERY verb measured now earns a row — INCLUDING the ones that
     # agree. An agreeing row is what makes the next regression loud.
     # 🟢 ALL EIGHT AGREE WITH THE DISKLESS ORACLE (measured on three sides,
-    # scratchpad/nodiskden_probe.py). That is a real answer, not an absence: most
+    # evidence/nodiskden_probe.py). That is a real answer, not an absence: most
     # claimed hooks do NOT correspond to a divergence here, which is the same
     # lesson `GET`/`PUT` taught — a claimed hook marks a CANDIDATE, not a defect.
     # 🔴 THE `:PRINT""` TAIL IS NOT DECORATION. `run()` appends `;` to the
@@ -197,7 +197,7 @@ CONTROLS = {"c.print", "c.str", "v.eof", "v.lof"}
 # `ex_field` (basic/field.asm `ex_field`) has NO disk-presence gate at all -- it goes
 # straight to `fch_check`/`fch_mode_class` -- so a diskless build answers the
 # CHANNEL's error (59, `File not open`) where the oracle answers 5 because the
-# verb is not there. Measured on four sides (scratchpad/nodiskgap_probe.py); the
+# verb is not there. Measured on four sides (evidence/nodiskgap_probe.py); the
 # BARE form diverges the same way (24 against 5), which is what says this is the
 # GATE and not the parse.
 # 🔭 Unlike FILES/KILL/NAME/COPY there is NO `H_FIELD` equate to gate with --

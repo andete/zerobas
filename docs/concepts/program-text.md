@@ -174,8 +174,8 @@ string and the comment keep their lower case, `?` is `PRINT` and `3 0` is `30`.
 `PEEK(&H8003)` and `PEEK(&H8004)` read the first line's number out of the
 stored program: 10, low byte first. Run on the VG-8020 and on zerobas on
 2026-10-09; both print exactly this
-([`kwdoc_program-text.out`](../../scratchpad/kwdoc_program-text.out), from
-[`kwdoc_examples.py`](../../scratchpad/kwdoc_examples.py)).
+([`kwdoc_program-text.out`](../../evidence/kwdoc_program-text.out), from
+[`kwdoc_examples.py`](../../evidence/kwdoc_examples.py)).
 
 ## Differences from the reference
 
@@ -201,9 +201,9 @@ the `$0D` form above.
   zerobas reset `TXTTAB` to `&H8001` at every `NEW` and `LOAD`, so the check
   never passed and the loader ran for ever. With a program of our own the
   CF-3300 runs at `&HC001` (`TXTTAB` `C001`, `VARTAB` `C026`,
-  `FRE(0)` 7011, [`txttab_move.out`](../../scratchpad/txttab_move.out)), and
+  `FRE(0)` 7011, [`txttab_move.out`](../../evidence/txttab_move.out)), and
   zerobas now gives the same three values
-  ([`txttab_move_zb.out`](../../scratchpad/txttab_move_zb.out)). Loading took
+  ([`txttab_move_zb.out`](../../evidence/txttab_move_zb.out)). Loading took
   the first line's length from an assumed `&H8001`; it now reads that line to
   its end ([the LOAD page](../keywords/LOAD.md)).
 - **The keyword tokens were read off the reference, not copied from a table.**

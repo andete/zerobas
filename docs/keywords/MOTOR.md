@@ -69,8 +69,8 @@ Line 30's bare `MOTOR` finds the motor off and starts it; line 40 stops it
 again.
 
 Run on the VG-8020 and on zerobas on 2026-10-09; both print exactly this
-([`kwdoc_motor.out`](../../scratchpad/kwdoc_motor.out), from
-[`kwdoc_examples.py`](../../scratchpad/kwdoc_examples.py)).
+([`kwdoc_motor.out`](../../evidence/kwdoc_motor.out), from
+[`kwdoc_examples.py`](../../evidence/kwdoc_examples.py)).
 
 ## Differences from the reference
 

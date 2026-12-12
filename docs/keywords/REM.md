@@ -63,8 +63,8 @@ C
 ```
 
 Run on the VG-8020 and on zerobas on 2026-10-09; both print exactly this
-([`kwdoc_rem.out`](../../scratchpad/kwdoc_rem.out), from
-[`kwdoc_examples.py`](../../scratchpad/kwdoc_examples.py)).
+([`kwdoc_rem.out`](../../evidence/kwdoc_rem.out), from
+[`kwdoc_examples.py`](../../evidence/kwdoc_examples.py)).
 
 ## The specification
 
@@ -87,7 +87,7 @@ screen, so the probe reads the SCREEN, as [`kstop.py`](../../probes/basic/spec/k
 there, "ZB" here, a deliberate difference -- read as one token). The model is kstop's small BASIC
 ([`kstop_model.py`](../../probes/basic/spec/kstop_model.py)), the one interpreter for every screen-reading keyword
 probe: it types each case and predicts the WHOLE screen. Run file
-[`scratchpad/KTN_run1.out`](../../scratchpad/KTN_run1.out) (JSON, 2026-11-25).
+[`evidence/KTN_run1.out`](../../evidence/KTN_run1.out) (JSON, 2026-11-25).
 - **[KTN FX *i*]** (REM), the lines typed after NEW / CLS:
   17: `10 PRINT "A":REM PRINT "B"` / `RUN`
   18: `10 PRINT "C" 'X` / `RUN`

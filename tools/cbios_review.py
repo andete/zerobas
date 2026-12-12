@@ -47,7 +47,7 @@ import biosl_run  # noqa: E402
 
 MACHINES = os.path.expanduser("~/.openMSX/share/machines")
 SPEC_DIR = os.path.join(ROOT, "probes", "bios", "spec")
-SCR = os.path.join(ROOT, "scratchpad")
+SCR = os.path.join(ROOT, "evidence")
 NMS = "Philips_NMS_8250"
 CAPREF = re.compile(r"^  CAP ref : [0-9a-fA-F]+$")
 

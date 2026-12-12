@@ -5,7 +5,7 @@
 ; (SUBROM_IDX_READVAL). docs/spec-eviction-g7-space.md.
 ;
 ; A page-0 tenant may call page-1 residents but not the BIOS or the page-0 low
-; region (the float pack), judged transitively (G6 spec §8; scratchpad/g6_carve_scout.py).
+; region (the float pack), judged transitively (G6 spec §8; evidence/g6_carve_scout.py).
 ; This engine qualifies: it walks tokenised program RAM (DATAPTR/DATALINE/
 ; RESTORE_LINE/DATASTATE, all page-3 RAM) and parses ASCII digits, with no eval,
 ; no float work and no BIOS. One CALSLT per READ item.

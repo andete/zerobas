@@ -17,21 +17,21 @@ READER:probes/basic/basic_probe_time.py  # marker, with _last() documented again
 # --- READER: one-shot sweep instruments, DELIBERATELY not rewritten -----------
 # D-TODOSWEEP's probes. Their printed output IS the sweep's evidence, so editing
 # them changes what that record is reproducible from. Measured 2026-08-26
-# (scratchpad/spanreader_diff.py): the copies differ from the fenced reader on
+# (evidence/spanreader_diff.py): the copies differ from the fenced reader on
 # 4/4 cases, but ALL of them print the WHOLE span list and none picks an element
 # in code -- so the echo fragment was visible to a human and no verdict rests on
 # it. The residual hazard is real but bounded: on an ABORTED case they return a
 # non-empty list where the fenced reader returns None.
 # ⚠️ RETIRE THESE BY DELETING THE PROBES WHEN THE SWEEP RECORD IS SUPERSEDED,
 # not by rewriting them.
-READER:scratchpad/sweep_paintflood.py  one-shot sweep instrument; output is the record
-READER:scratchpad/sweep_tranche1.py  one-shot sweep instrument; output is the record
-READER:scratchpad/sweep_tranche2.py  one-shot sweep instrument; output is the record
-READER:scratchpad/sweep_tranche3.py  one-shot sweep instrument; output is the record
-READER:scratchpad/sweep_tranche11.py  one-shot sweep instrument; output is the record
-READER:scratchpad/sweep_tranche12.py  one-shot sweep instrument; output is the record
-READER:scratchpad/sweep_tranche16.py  one-shot sweep instrument; output is the record
-READER:scratchpad/sweep_tranche17.py  one-shot sweep instrument; output is the record
+READER:evidence/sweep_paintflood.py  one-shot sweep instrument; output is the record
+READER:evidence/sweep_tranche1.py  one-shot sweep instrument; output is the record
+READER:evidence/sweep_tranche2.py  one-shot sweep instrument; output is the record
+READER:evidence/sweep_tranche3.py  one-shot sweep instrument; output is the record
+READER:evidence/sweep_tranche11.py  one-shot sweep instrument; output is the record
+READER:evidence/sweep_tranche12.py  one-shot sweep instrument; output is the record
+READER:evidence/sweep_tranche16.py  one-shot sweep instrument; output is the record
+READER:evidence/sweep_tranche17.py  one-shot sweep instrument; output is the record
 #
 # --- ROOT: a FROZEN characterization RECORD -----------------------------------
 # 🔴 FOUND BY BREAKING IT. The 2026-08-26 portability sweep rewrote this file's
@@ -46,4 +46,4 @@ READER:scratchpad/sweep_tranche17.py  one-shot sweep instrument; output is the r
 # 🎯 A MECHANICAL FIX CAN BE CORRECT BY ITS OWN RULE AND STILL BREAK A DIFFERENT
 # INVARIANT -- no sweep of "hardcoded paths" could have known this, and only the
 # OTHER gate caught it.
-ROOT:scratchpad/i1_input_char2.py  frozen injector RECORD; contents are pinned by digest elsewhere
+ROOT:evidence/i1_input_char2.py  frozen injector RECORD; contents are pinned by digest elsewhere

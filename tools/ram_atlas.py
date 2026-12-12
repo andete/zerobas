@@ -7,7 +7,7 @@ D-RAMATLAS: a MEASURED atlas of high RAM ($D000-$FFFF) -- who writes each range,
 machine -- rendered to docs/ram-atlas.md, so the knowledge every RAM decision rests on is a generated page and not a
 reading that rots (Joost 2026-11-25: "eventually we'd have to build up even more knowledge about these ram areas").
 
-    python3 -u tools/ram_atlas.py --run [MACHINE_TAG ...]   boot each machine / scenario, write scratchpad/ramatlas.json
+    python3 -u tools/ram_atlas.py --run [MACHINE_TAG ...]   boot each machine / scenario, write evidence/ramatlas.json
     python3 tools/ram_atlas.py --render                     docs/ram-atlas.md from the JSON + tools/ram_map.py
     python3 -u tools/ram_atlas.py --check                   the gate (ramatlas-acceptance): zerobas's runs re-measured
                                                             on this build must equal the JSON's, and the page must be
@@ -27,7 +27,7 @@ the program counter itself is never recorded.
 CLEAN ROOM (docs/clean-room-audit.md): on a reference only the address written, the moment and the writer's
 page@slot are kept. NO VALUE IS READ -- this tool reads none on any machine, so the RAM-resident code a reference keeps
 in this range (the disk ROM's work area holds some) is never seen. Classes that need values (published cells'
-contents) come from the published-cell probes (scratchpad/memboot_probe.py, sysdata_diff.py), not from here.
+contents) come from the published-cell probes (evidence/memboot_probe.py, sysdata_diff.py), not from here.
 """
 import json
 import os
@@ -43,7 +43,7 @@ import openmsx_paths  # noqa: E402
 import probe_tmp  # noqa: E402
 
 LO, HI = 0xD000, 0xFFFF
-JSON = os.path.join(ROOT, "scratchpad", "ramatlas.json")
+JSON = os.path.join(ROOT, "evidence", "ramatlas.json")
 DOC = os.path.join(ROOT, "docs", "ram-atlas.md")
 DOSDISK = os.path.expanduser("~/Documents/msx/msx/disks/test.dsk")
 DATADISK = os.path.join(ROOT, "disk", "test720.dsk")

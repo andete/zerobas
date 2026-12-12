@@ -43,7 +43,7 @@ The line number is a constant; `GOSUB A` and `GOSUB "100"` are not allowed.
   run, and a `:` statement after it still runs when the subroutine returns.
 - **Nesting is limited by free memory**, not by a fixed count. A subroutine
   that keeps calling itself ends in `Out of memory` (error 7) -- an older
-  probe's measurement ([`gosubedge_7b.out`](../../scratchpad/gosubedge_7b.out)); the spec
+  probe's measurement ([`gosubedge_7b.out`](../../evidence/gosubedge_7b.out)); the spec
   probe's guard stops at 21 levels (Open).
 - **`ON n GOSUB 100,200,300`** calls the n-th line in the list. `n` is
   truncated, not rounded (`ON 1.7` takes the first). `ON 0` or an `n` past the
@@ -89,8 +89,8 @@ Error 8
 ```
 
 Run on the VG-8020 and on zerobas on 2026-10-09; both print exactly this
-([`kwdoc_gosub.out`](../../scratchpad/kwdoc_gosub.out), from
-[`kwdoc_examples.py`](../../scratchpad/kwdoc_examples.py)).
+([`kwdoc_gosub.out`](../../evidence/kwdoc_gosub.out), from
+[`kwdoc_examples.py`](../../evidence/kwdoc_examples.py)).
 
 ## The specification
 
@@ -110,7 +110,7 @@ The tables are generated from the checks, so a sentence here cannot say more tha
 **Evidence.** One probe, [`probes/basic/spec/kgosub.py`](../../probes/basic/spec/kgosub.py) (on the shared RAM-record
 harness [`ramrec.py`](../../probes/basic/spec/ramrec.py)), typed on both machines as two programs, groups FX (the first
 run's cases) and FY (goldfish pass 1's separating cases); run file
-[`scratchpad/KGS_run1.out`](../../scratchpad/KGS_run1.out) (2026-11-25). Each case is a block of 30 lines from its base
+[`evidence/KGS_run1.out`](../../evidence/KGS_run1.out) (2026-11-25). Each case is a block of 30 lines from its base
 n: line n starts from nothing (`CLEAR`, `ON ERROR` set again), runs the statement(s) under test and ends `GOTO n+25`;
 the case's own target lines sit at n+5 .. n+20 (an FY case may add an ABSOLUTE line, 6553 or 7000, far past every
 case); n+25 records the first and the last error (RESUME NEXT carries on after one), a counter WN% and WP%, the bits
@@ -167,7 +167,7 @@ per-case answer.
 The one rung not yet proven is **RAM usage**. Each open `GOSUB` now uses 7
 bytes of free memory, as on the VG-8020 (since 2026-10-17; it was 8). A
 runaway recursion still stops a little sooner here -- 4069 calls against 4084
-after `CLEAR 200` ([`gosubedge_7b.out`](../../scratchpad/gosubedge_7b.out)) --
+after `CLEAR 200` ([`gosubedge_7b.out`](../../evidence/gosubedge_7b.out)) --
 because zerobas keeps a slightly larger reserve for its own stack before it
 refuses a frame (256 bytes, the reference about 130).
 
@@ -203,9 +203,9 @@ refuses a frame (256 bytes, the reference about 130).
   and repeated the error for ever. zerobas now closes every open `GOSUB` and
   `FOR` on that error, as the reference does, and keeps 256 bytes clear. A
   trapped error that is not this overflow still keeps its calls on both
-  ([before](../../scratchpad/gosubedge_probe.out),
-  [after](../../scratchpad/gosubedge_after.out),
-  [`gosuboom_after.out`](../../scratchpad/gosuboom_after.out)).
+  ([before](../../evidence/gosubedge_probe.out),
+  [after](../../evidence/gosubedge_after.out),
+  [`gosuboom_after.out`](../../evidence/gosuboom_after.out)).
 - **A jump stored as a line POINTER was a Syntax error** (fixed 2026-10-12,
   D-BASICROM). After a jump runs, the reference rewrites its operand from a line
   number into the address of the line, in the program text itself; a program
@@ -214,7 +214,7 @@ refuses a frame (256 bytes, the reference about 130).
   cartridge stopped at its first GOSUB. zerobas now follows it (it never writes
   it). `RESTORE` is not one of them: the reference answers a pointer there
   with `Undefined line number`, and so does zerobas
-  ([`basicrom_gate.out`](../../scratchpad/basicrom_gate.out)).
+  ([`basicrom_gate.out`](../../evidence/basicrom_gate.out)).
 - **`GOSUB` could only nest 8 deep** (fixed 2026-09-04, D-CTLPOOL). zerobas
   kept subroutine calls in a fixed table of eight; the VG-8020 measured about
   4000 at power-on and the CF-3300 about 3300. Calls now live in one pool
@@ -226,8 +226,8 @@ refuses a frame (256 bytes, the reference about 130).
   the `ZZ` and raised `Syntax error`. One more row separated the two possible
   rules: `GOSUB 100 ZZ:A=A+10` adds 10 on both references, so the return point
   is the end of the *statement*, not the end of the line
-  ([before](../../scratchpad/flowtail_sep.out),
-  [after](../../scratchpad/flowtail_after.out)).
+  ([before](../../evidence/flowtail_sep.out),
+  [after](../../evidence/flowtail_after.out)).
 - **`RETURN` kept loops the subroutine had opened** (fixed 2026-08-19,
   D-FORRET); see [`RETURN`](RETURN.md).
 - **`ON n GOSUB`'s selector was checked on 2026-08-30** (D-ONDOM) and found

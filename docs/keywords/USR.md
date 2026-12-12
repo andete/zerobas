@@ -87,8 +87,8 @@ Error 2
 ```
 
 Run on the VG-8020 and on zerobas on 2026-10-09; both print exactly this
-([`kwdoc_usr.out`](../../scratchpad/kwdoc_usr.out), from
-[`kwdoc_examples.py`](../../scratchpad/kwdoc_examples.py)).
+([`kwdoc_usr.out`](../../evidence/kwdoc_usr.out), from
+[`kwdoc_examples.py`](../../evidence/kwdoc_examples.py)).
 
 ## Differences from the reference
 
@@ -103,16 +103,16 @@ The rung not yet proven is **RAM usage**: it has not been rated for `USR`.
   (with `PEEK`), and an unset `USR` is `Illegal function call`. zerobas
   started them at 0 and refused to jump through 0, so `USR(0)` printed 0 and
   `USR("A")` printed `A`. The slots now start at `&H475A`, where zerobas has
-  the same error entry ([`usrdef_run.out`](../../scratchpad/usrdef_run.out),
-  [`usrdef_gate.out`](../../scratchpad/usrdef_gate.out)).
+  the same error entry ([`usrdef_run.out`](../../evidence/usrdef_run.out),
+  [`usrdef_gate.out`](../../evidence/usrdef_gate.out)).
 
 - **`DEFUSR=0` then `USR` raised an error instead of resetting the machine**
   (fixed 2026-11-13, D-ROBOREG). A slot set to 0 is jumped to, like any other:
   `DEFUSR=0:A=USR(0)` restarts the MSX. The disk game ROBOCOP restarts itself
   this way to load its next stage, and the CF-3300 reaches address 0 from that
-  line ([`roboirq_fix15.out`](../../scratchpad/roboirq_fix15.out)). zerobas
+  line ([`roboirq_fix15.out`](../../evidence/roboirq_fix15.out)). zerobas
   refused, ran on to the next line, and stopped with `Out of memory`
-  ([`roboirq_fix16.out`](../../scratchpad/roboirq_fix16.out)).
+  ([`roboirq_fix16.out`](../../evidence/roboirq_fix16.out)).
 
 - **A routine could not hand back a string** (fixed 2026-11-01,
   D-USRSTRRES). On the VG-8020 a routine that leaves the type at 3 makes
@@ -130,7 +130,7 @@ The rung not yet proven is **RAM usage**: it has not been rated for `USR`.
 - **A string argument was `Type mismatch`** (fixed 2026-10-29, D-USRSTR),
   where the VG-8020 hands the routine the string's descriptor. Found by a
   machine-code program written for the program ladder
-  ([measured](../../scratchpad/usrstr_measure.out)).
+  ([measured](../../evidence/usrstr_measure.out)).
 - **An address past 65535 was accepted** (fixed 2026-10-27, D-DEFUSRRANGE).
   `DEF USR=70000` is `Overflow` on the VG-8020, for every slot; zerobas stored
   part of the number and ran on. It now reads the address the way `POKE` does
@@ -139,10 +139,10 @@ The rung not yet proven is **RAM usage**: it has not been rated for `USR`.
   `A=USR`, `A=USR1`, `A=USR+1` and `PRINT USR` are `Syntax error` on the
   VG-8020; zerobas marked the fault in a way nothing on that path read, so
   the statement ran on with 0
-  ([`contusr_run.out`](../../scratchpad/contusr_run.out), from
-  [`contusr_probe.py`](../../scratchpad/contusr_probe.py)). It now raises the
+  ([`contusr_run.out`](../../evidence/contusr_run.out), from
+  [`contusr_probe.py`](../../evidence/contusr_probe.py)). It now raises the
   same checked syntax error as `A=(1+2`; all six cases read as on the VG-8020
-  afterwards ([`contusr_after.out`](../../scratchpad/contusr_after.out)).
+  afterwards ([`contusr_after.out`](../../evidence/contusr_after.out)).
 - **`DEF USR` and `USR` came early** (by June 2026): the classic way a BASIC
   loader jumps into code it has just loaded is `DEFUSR=&Hxxxx : A=USR(0)`.
   The addresses went into the published `USRTAB` from the start, but the
@@ -152,7 +152,7 @@ The rung not yet proven is **RAM usage**: it has not been rated for `USR`.
   `DAC` and the result is read back from `DAC`; zerobas used HL both ways and
   left `DAC` alone. A routine that read `DAC+2` got 0 where the reference
   gives the argument — four of six test routines answered differently
-  ([`usrdac_after.out`](../../scratchpad/usrdac_after.out) is the 6/6 after
+  ([`usrdac_after.out`](../../evidence/usrdac_after.out) is the 6/6 after
   the fix). Joost ruled on 2026-09-24 that `DAC` be matched in full: *"USR
   then finds its argument in DAC"*.
 - **`USR` made a good counter.** A five-byte routine that increments a memory

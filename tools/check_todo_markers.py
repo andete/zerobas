@@ -10,7 +10,7 @@ back into the item file a finding is reported against (`todo/open/D-FOO.md:1`).
 Fixture runs (--selftest) read the fixture file and report `line N`.
 
 TODO.md's header states the invariant that every open item carries a pick-up marker
-saying who has to be in the room. The earlier readout, `scratchpad/classify_open.py
+saying who has to be in the room. The earlier readout, `evidence/classify_open.py
 --count`, counted a block as marked when any line starts with a marker emoji. Measured
 against the rule below it reported 4 unmarked where there were 8: prose that merely
 begins with the emoji counted as marked, and a `... / ...` pair splitting an item's two

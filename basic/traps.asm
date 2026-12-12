@@ -24,7 +24,7 @@
 ;
 ; CLEAN-ROOM: own-design dispatch (docs §3, quarantined in PROVENANCE.md). The
 ; entry bits and which side raises each event are measured on the VG-8020's
-; work-area RAM (scratchpad/AE_trapref.out .. AE_trapref3.out); the TRAPPEND /
+; work-area RAM (evidence/AE_trapref.out .. AE_trapref3.out); the TRAPPEND /
 ; service-stack mechanism is own-design. No ROM bytes lifted.
 
 
@@ -40,7 +40,7 @@ tpd_set:
 ; `INTERVAL ON`: `INTERVAL ON:C=C+1:C=C+1` -> the handler sees C=1;
 ; `INTERVAL ON:GOTO 50` / `:REM` -> 0, that statement being the one. es_trap
 ; counts it down.
-; Evidence: scratchpad/traplatchwhen_run.out.
+; Evidence: evidence/traplatchwhen_run.out.
 trap_pend_late:
                 ld      a,2
                 jr      tpd_set
@@ -163,8 +163,8 @@ ztrap_entry:
 ;           interrupt still records an event (07) and the next ON runs the handler.
 ;   IN: HL -> entry state byte;  A = ZTS_OFF / ZTS_ON / ZTS_STOP.
 ;   OUT: C = the new byte. Clobbers A, B. Preserves HL, DE.
-; Evidence: scratchpad/AE_trapref2.out (INTERVAL STOP / OFF then ON),
-; scratchpad/traplatchwhen_run.out (the statement of grace).
+; Evidence: evidence/AE_trapref2.out (INTERVAL STOP / OFF then ON),
+; evidence/traplatchwhen_run.out (the statement of grace).
 set_state:
                 ld      b,(hl)              ; B = the old byte
                 or      a
@@ -322,4 +322,4 @@ trap_return_check:
                 jp      trap_pend           ; yes -> fire again at the next boundary
                 ; No grace after RETURN, as on the VG-8020: a handler that outlasts
                 ; a frame under ON INTERVAL=1 livelocks both.
-                ; Evidence: scratchpad/trapstmt_slow.out.
+                ; Evidence: evidence/trapstmt_slow.out.

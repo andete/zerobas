@@ -14,7 +14,7 @@ member of the generic error-layer seam (after D-SWAP3, D-PAINT4, D-SPRITE5).
 ## 0. The headline: the filed characterization was wrong
 
 Every prior filing — D-CIRCMISS §6, D-DUPSPAN §6.1, and the one-pass classifier
-(`scratchpad/seam_classify.py`) that ended *"CIRCLE trailing comma → RESTRUCTURE,
+(`evidence/seam_classify.py`) that ended *"CIRCLE trailing comma → RESTRUCTURE,
 confirmed … a second flag, NOT a delete"* — said this case could not be a clean
 delete because the parse lives in a sub-ROM tenant that reports through `GFX_RES`,
 and the resident's `cp_done` tests that result **before** the `GFX_OP=4` draw, so
@@ -49,7 +49,7 @@ round-trip.
 
 ## 1. The divergence, re-measured on both references from a clean build
 
-`scratchpad/circmiss_probe.py` (reused verbatim — it already carries the row).
+`evidence/circmiss_probe.py` (reused verbatim — it already carries the row).
 Readout `[ERR R]`, `R = POINT(30,50)`, the left cardinal of a radius-20 circle at
 (50,50): SCREEN 2 `BAKCLR`=4, so **4 = nothing drawn**, **5 = drawn in the named
 colour 5**.
@@ -106,7 +106,7 @@ D-CIRCMISS.
 
 ## 4. Knives — 2 of 2 EXACT
 
-`scratchpad/circtc_knives.py`. Each cut is a size-neutral jp-retarget to a label
+`evidence/circtc_knives.py`. Each cut is a size-neutral jp-retarget to a label
 that keeps other incoming edges, preceded by `rm -rf build`, restored by writing
 the bytes, and asserts `sub.rom` moved while `basic-reloc.rom` + merged did not.
 
@@ -131,7 +131,7 @@ correctly left `cpt_at_aspect` in place.
 
 ## 5. Gates
 
-`scratchpad/circtc_gates.out` + `circtc_gates/*.log`, the 38-gate battery from
+`evidence/circtc_gates.out` + `circtc_gates/*.log`, the 38-gate battery from
 `rm -rf build`, `repack-machine` first. `graphics-acceptance` and the
 D-CIRCMISS / D-PAINTBORD rows inside `lineerr-acceptance` are the load-bearing
 ones — a fix inside a grammar walk is exactly the shape whose blast radius a

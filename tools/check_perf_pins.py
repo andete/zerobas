@@ -33,11 +33,11 @@ from __future__ import annotations
 import os, sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-# The measurement lives in `scratchpad/paint_stopwatch.py`, outside
+# The measurement lives in `evidence/paint_stopwatch.py`, outside
 # `run_gates.py`'s fingerprinted trees, so it is named in FINGERPRINT_FILES
 # and the path is spelled out here for the one-hop premise check. Keep the
 # literal path: a bare `import paint_stopwatch` is invisible to that check.
-sys.path.insert(0, os.path.dirname(os.path.join(ROOT, "scratchpad/paint_stopwatch.py")))
+sys.path.insert(0, os.path.dirname(os.path.join(ROOT, "evidence/paint_stopwatch.py")))
 import paint_stopwatch as sw                                       # noqa: E402
 
 MARGIN = 0.03

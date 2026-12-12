@@ -5,7 +5,7 @@
 ; a RAM diff shows who writes where after this INIT. It fills $A5 over its OWN claim [$F380 - N, $F380) and over
 ; [$D000, $EF80) -- far below the INIT stack (~$F08C on the CF-3300 and zerobas) and above BASIC's start-up use.
 ; Any byte there that is no longer $A5 later was written by the disk ROM or the BIOS after this cartridge's INIT
-; (scratchpad/claim473_probe.py reads those ranges as RAM addresses -- never a PC, never a ROM byte).
+; (evidence/claim473_probe.py reads those ranges as RAM addresses -- never a PC, never a ROM byte).
 ; N is the word at claim_n ($4010), patched per run.
 ; CLEAN-ROOM: 100% own code; only the published HIMEM cell.
 HIMEM           equ     $FC4A

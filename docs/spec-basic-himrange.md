@@ -9,7 +9,7 @@ D-JRSLICE/2's `jp`→`jr` seam). Closes the last open divergence of the
 D-CLRFIX → D-HIMDOM CLEAR arc: the three-band range check
 [D-HIMDOM](spec-basic-himdom.md) §5 filed but left for funding.
 
-Measured on the VG-8020 AND the CF-3300 (`scratchpad/himdom_probe.py`, extended;
+Measured on the VG-8020 AND the CF-3300 (`evidence/himdom_probe.py`, extended;
 both references agree on every scored row). **zerobas: 15 DIFF → 0.**
 
 ---
@@ -107,12 +107,12 @@ the centre. It applies to any program via that program's own PRGEND.
 exactly as `-1` does yet is ACCEPTED on all three machines (it is 36864, in the
 window). The domain is a RANGE, not a sign — the D-CLRFIX §5 STILL-OPEN warning.
 
-## 4. Knives — `scratchpad/himrange_knives.py`
+## 4. Knives — `evidence/himrange_knives.py`
 
 Four size-neutral value cuts, one per sub-rule, each moving a disjoint row set:
 
 * **K-HR1** bypasses the whole check (`jr nz`→`jr`), re-creating the PRE-FIX
-  build; its faces are **read off `scratchpad/himrange_probe.out`** (the real
+  build; its faces are **read off `evidence/himrange_probe.out`** (the real
   pre-fix run), so it is a standing regression detector for the slice.
 * **K-HR2** removes the upper edge (`$F380`→`$FFFF`): only the > `$F380` rows move.
 * **K-HR3** drops the floor (`PRGEND`→`0`): only the ERR-7 rows move.

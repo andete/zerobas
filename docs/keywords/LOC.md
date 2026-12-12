@@ -80,8 +80,8 @@ Error 59
 ```
 
 Run on the CF-3300 and on zerobas on 2026-10-09; both print exactly this
-([`kwdoc_loc.out`](../../scratchpad/kwdoc_loc.out), from
-[`kwdoc_examples.py`](../../scratchpad/kwdoc_examples.py)).
+([`kwdoc_loc.out`](../../evidence/kwdoc_loc.out), from
+[`kwdoc_examples.py`](../../evidence/kwdoc_examples.py)).
 
 ## Differences from the reference
 
@@ -97,7 +97,7 @@ The one rung not yet proven is **RAM usage**.
   error. It had been deferred because the one observation on file
   (`LOC(1)` on `HI.TXT` reads 26 before and after a read) looked unclear.
   Measuring a random file showed the rule is exact there (D-LOCSEM,
-  2026-09-07, [`loc_probe.py`](../../scratchpad/loc_probe.py)), and Joost had
+  2026-09-07, [`loc_probe.py`](../../evidence/loc_probe.py)), and Joost had
   ruled on 2026-09-10 *"missing keywords obviously need to be implemented"*.
 - **Per channel, not one global.** A cheaper build would have kept one
   record number for the whole machine, right for one open random file and
@@ -106,7 +106,7 @@ The one rung not yet proven is **RAM usage**.
 - **Output and append channels** (2026-10-06, S10.B): once files being
   written became the disk ROM's, `LOC` and `LOF` on them read as on the
   CF-3300; before, zerobas reported the size at `OPEN` for both
-  ([`applof_run.out`](../../scratchpad/applof_run.out)).
+  ([`applof_run.out`](../../evidence/applof_run.out)).
 - **Record 65535 read as −1** (fixed 2026-11-04, D-RECBIG): the record number
   was read as a signed integer, so after `PUT #1,-1` (record 65535) `LOC(1)`
   printed −1, and after `PUT #1,40000` −25536. The CF-3300 prints 65535 and

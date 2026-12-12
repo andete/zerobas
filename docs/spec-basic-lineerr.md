@@ -929,7 +929,7 @@ written as the green control for the new default rows, diverged. See §12.2.
 
 **`DRAW`'s boot-default scale state is not `S4`.** From boot both references move
 the full count; after an explicit `S4` they wrap exactly as
-`scratchpad/g6_draw_notes.md` §3 models, and zerobas matches them *there*.
+`evidence/g6_draw_notes.md` §3 models, and zerobas matches them *there*.
 
 | row | statement | both references | zerobas |
 |---|---|---|---|
@@ -1070,7 +1070,7 @@ the only way a fix written against them can be said to have been scored.
 > and explicit `Sn`.** From boot the multiply and the divide do not run at all —
 > both references move the FULL count. After any explicit `S`, including `S4`
 > and including `S0` (a real reset to 4), the count wraps as
-> `scratchpad/g6_draw_notes.md` §3 models. **Nothing else arms it:** an `A`, a
+> `evidence/g6_draw_notes.md` §3 models. **Nothing else arms it:** an `A`, a
 > `C`, or an `S` placed *after* the move all leave the never-set state intact,
 > and the arming survives into the next statement.
 
@@ -1273,7 +1273,7 @@ said they would:
   gdrw_arg_opt → gdrw_scale → gdrw_axis → gdrw_rotate → gdrw_move_rel`, with the
   `PSET(7,4)` seed and the `U` sign's negation carried through — and was
   **exact**;
-* the **reference** column was extrapolated from `scratchpad/g6_draw_notes.md`
+* the **reference** column was extrapolated from `evidence/g6_draw_notes.md`
   §3's fitted model, and was **wrong**.
 
 §11.8 generalised that as *"the blast radius of a MEASUREMENT and the blast
@@ -1337,7 +1337,7 @@ and the `deadcode` span counts are quoted in full rather than as "0/0" because
 the denominator is what says the sweep was not blind.
 
 ⚠️ **`audit-citations` swept 790 files before and after, and that is NOT because
-this slice added none.** It added `scratchpad/dscale_predictions.md` — and
+this slice added none.** It added `evidence/dscale_predictions.md` — and
 `scratchpad` is in the tool's `SWEEP_SKIP` set, so the count *could not* have
 moved. The unchanged figure is therefore a weaker statement than it looks, and
 saying so is the point: an unchanged counter is evidence only once you know what

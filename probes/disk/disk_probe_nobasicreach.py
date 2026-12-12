@@ -24,7 +24,7 @@ bdos_entry was reached (MSX-DOS ran through our BDOS). Also refused: fewer than 
 (a degenerate scan), an exerciser disk that does not build.
 
 Clean room: zerobas's own ROM and symbols only; the C-BIOS and Microsoft's DOS files run as they are. Promoted from
-scratchpad/abireach_probe.py (AE_abireach2.out: 111 sites, 2 + 29 install-only hits).
+evidence/abireach_probe.py (AE_abireach2.out: 111 sites, 2 + 29 install-only hits).
 """
 import os
 import re

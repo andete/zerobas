@@ -24,7 +24,7 @@ import argparse, os, re, subprocess, sys, time
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 TODO = os.path.join(ROOT, "TODO.md")
-CITE = re.compile(r"scratchpad/([a-z0-9_]+_probe)\.py")
+CITE = re.compile(r"evidence/([a-z0-9_]+_probe)\.py")
 # 🔴 THERE IS NO UNIFORM VERDICT CONTRACT ACROSS THESE PROBES, and the first
 # cut of this sweep assumed there was. Measured 2026-08-31 on the first six:
 #
@@ -51,7 +51,7 @@ MARKER = re.compile(r"(?:🔴\s*DIFF\b|\bDIFF\s*$|\bDIVERGENCE\b|"
                     r"^\s*DIFF\s|\bDIFFER\b|^\s*FAIL\s)", re.M)
 # 🔴 A PROBE WHOSE FILED READING NEEDS A FLAG WAS MEASURED IN THE WRONG MODE
 # BY CONSTRUCTION. This sweep ran every probe BARE, and `casfch_probe`'s entry
-# says in as many words that *"`scratchpad/casfch_probe.py --input-only` is the
+# says in as many words that *"`evidence/casfch_probe.py --input-only` is the
 # reading"*. Run bare, its CAS-OUT and LPT arms go first and the CF-3300 then
 # never completes the CAS-INPUT block, so the sweep scored an apparatus
 # interaction instead of the filed subject -- and reported it as UNFILED.
@@ -91,7 +91,7 @@ def open_items():
     return [(n, c) for n, c in items if c]
 
 
-# tools/, not scratchpad/: `scratchpad/*.txt` is gitignored, and a pinned
+# tools/, not evidence/: `evidence/*.txt` is gitignored, and a pinned
 # adjudication set must be COMMITTED -- it lives beside the other pinned sets
 # (probe-reach-allow.txt, citations-advisory-allow.txt).
 KNOWN_FILE = os.path.join(ROOT, "tools", "filed-row-known.txt")
@@ -252,7 +252,7 @@ def main():
     print(f"# {len(todo)} of {len(names)} cited probe(s), serial, refcache OFF, "
           f"{a.timeout:.0f}s each")
     for i, m in enumerate(todo, 1):
-        rel = f"scratchpad/{m}.py"
+        rel = f"evidence/{m}.py"
         args = ARGS.get(m, ())
         out = f"/tmp/zerobas/rot_{m}.out"
         # 🔌 NEVER UNATTENDED: A PROBE THAT DRIVES THE RIG OR OPENS A WINDOW.

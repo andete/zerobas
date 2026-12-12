@@ -7,13 +7,13 @@ SPDX-License-Identifier: BSD-2-Clause
 
 > **Spec:** DRAFT 1 (2026-11-23): MEASURED on the Panasonic FS-A1GT and FS-A1ST (identical in every output but
 > timing jitter; [xgetcpu.asm](../../../probes/bios/spec/xgetcpu.asm),
-> [scratchpad/AE_xgetcpu_tr.out](../../../scratchpad/AE_xgetcpu_tr.out), decoded by
-> [scratchpad/xgetcpu_decode.py](../../../scratchpad/xgetcpu_decode.py); GETCPU after every CHGCPU case:
-> [xchgcpu.asm](../../../probes/bios/spec/xchgcpu.asm), [scratchpad/AE_xchgcpu_tr.out](../../../scratchpad/AE_xchgcpu_tr.out);
-> at INIT: [xtrboot.asm](../../../probes/bios/spec/xtrboot.asm), [scratchpad/AE_xtrboot_tr.out](../../../scratchpad/AE_xtrboot_tr.out);
+> [evidence/AE_xgetcpu_tr.out](../../../evidence/AE_xgetcpu_tr.out), decoded by
+> [evidence/xgetcpu_decode.py](../../../evidence/xgetcpu_decode.py); GETCPU after every CHGCPU case:
+> [xchgcpu.asm](../../../probes/bios/spec/xchgcpu.asm), [evidence/AE_xchgcpu_tr.out](../../../evidence/AE_xchgcpu_tr.out);
+> at INIT: [xtrboot.asm](../../../probes/bios/spec/xtrboot.asm), [evidence/AE_xtrboot_tr.out](../../../evidence/AE_xtrboot_tr.out);
 > A and F entered apart: [xgetcpu2.asm](../../../probes/bios/spec/xgetcpu2.asm),
-> [scratchpad/AE_xgetcpu2_tr.out](../../../scratchpad/AE_xgetcpu2_tr.out)
-> ([decoded](../../../scratchpad/AE_xgetcpu2_tr_decoded.out), same decoder)).
+> [evidence/AE_xgetcpu2_tr.out](../../../evidence/AE_xgetcpu2_tr.out)
+> ([decoded](../../../evidence/AE_xgetcpu2_tr_decoded.out), same decoder)).
 > Goldfish pass 1 (test writer) 2026-11-23: 3 findings, 1 measured, 1 moved to open.
 
 Main-ROM entry, turbo R only. Listed by MAP's "MSX turbo R BIOS Entries" ([index](../index.md)); C-BIOS has no

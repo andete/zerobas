@@ -163,8 +163,8 @@ The header's mode byte reads 1 (input). Line 100 writes to a closed channel;
 line 105 asks for channel 2 while `MAXFILES` is 1.
 
 Run on the CF-3300 and on zerobas on 2026-10-09; both print exactly this
-([`kwdoc_files-and-devices.out`](../../scratchpad/kwdoc_files-and-devices.out), from
-[`kwdoc_examples.py`](../../scratchpad/kwdoc_examples.py)).
+([`kwdoc_files-and-devices.out`](../../evidence/kwdoc_files-and-devices.out), from
+[`kwdoc_examples.py`](../../evidence/kwdoc_examples.py)).
 
 ## Differences from the reference
 
@@ -195,20 +195,20 @@ Run on the CF-3300 and on zerobas on 2026-10-09; both print exactly this
   2026-10-09, D-RECAUTO): the CF-3300 takes the record after the last one
   read or written (`LOC` + 1), so three bare `PUT #1` at `LEN=8` make a
   24-byte file; zerobas made an 8-byte file holding only the last record
-  ([`getput_run.out`](../../scratchpad/getput_run.out)).
+  ([`getput_run.out`](../../evidence/getput_run.out)).
 - **Channel 0 had no block, and the blocks sat the other way round** (fixed
   2026-10-10, D-FCBSHAPE). Both references keep a block for channel 0 — the
   one `LOAD` and `SAVE` use — at every `MAXFILES`, `0` included, and put the
   2-byte pointer table *below* the blocks, so the top block stays put as
   `MAXFILES` grows and `VARPTR(#1)` moves by 265
-  ([`fcb0_run.out`](../../scratchpad/fcb0_run.out)). zerobas now does both:
+  ([`fcb0_run.out`](../../evidence/fcb0_run.out)). zerobas now does both:
   `VARPTR(#0)` is an address, and every program has 267 bytes less `FRE(0)`,
   as on the references.
 - **The channel block was 306 bytes, then 265** (D-FCBSHAPE, 2026-09-30).
   `PEEK`ing around `VARPTR(#n)` on both references showed the 9-byte header
   and the pointer table; zerobas's 50 bytes of disk bookkeeping moved out of
   the block ([spec-fcbshape.md](../spec-fcbshape.md)). Since 2026-10-08 `OPEN`
-  fills the header (D-FCBHDR, [`fcbhdr_after.out`](../../scratchpad/fcbhdr_after.out)).
+  fills the header (D-FCBHDR, [`fcbhdr_after.out`](../../evidence/fcbhdr_after.out)).
 - **Two disk files at once did not work** — a second `OPEN` raised a spurious
   `Syntax error` (fixed 2026-09-02, D-OPEN2FIX), two random files shared one
   record buffer (fixed 2026-09-07, D-FIELDFIX), and switching channels inside

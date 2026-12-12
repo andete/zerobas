@@ -1,7 +1,7 @@
 # D-RECLEN2 — the out-of-range `LEN=` face is `Illegal function call`; the DOMAIN widening was tried and REVERTED
 
-*2026-08-30. `basic/files.asm`. Probe `scratchpad/reclen2_probe.py` (12 rows),
-knife `scratchpad/reclen2_knives.py`. **Ships the face only.***
+*2026-08-30. `basic/files.asm`. Probe `evidence/reclen2_probe.py` (12 rows),
+knife `evidence/reclen2_knives.py`. **Ships the face only.***
 
 ## 1. What shipped
 

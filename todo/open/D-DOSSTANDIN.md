@@ -17,7 +17,7 @@
       ➡️ FIRST: reproduce here with our own tiny $0100 program (a probe that writes a marker, then calls RDSLT / $F37D /
       $0005 and writes the result) -- what page 0 holds at the entry (zerobas's boot page 0: p0_env_tab, BR_CALLF) and
       why a call from it lands in an empty slot. Related: D-F37DNODISK, D-SYSBOOTERR, X-2-TIER2-A-DOS-BOOT-STEPS.
-      📏 **FIRST MEASUREMENT (2026-12-03, scratchpad/dosstandin_probe.py -> scratchpad/AE_dosstandin.out; the build of
+      📏 **FIRST MEASUREMENT (2026-12-03, evidence/dosstandin_probe.py -> evidence/AE_dosstandin.out; the build of
         D-FOREIGNBASIC step 3b):** our own $0100 program as MSXDOS.SYS on a copy of an MSX-DOS 1 disk, one call per row,
         markers in RAM ($C000..: an entry count behind a signature -- RAM is not zeroed at power-on, a first cut read
         236 "entries" from garbage). **NOT REPRODUCED for `$F37D` and RDSLT:** zerobas enters it ONCE, and both calls
@@ -29,7 +29,7 @@
         so the markers read $FF; page 0 differs -- zerobas slot 0 (the BIOS ROM), the CF-3300 RAM 3-0. The report says
         $0005 returned on the CF-3300 with its program; with this one it does not, so the row needs a sampling probe
         (the slot state over time, a marker written by a page-3-independent path) before anything is concluded.
-        📏 **SAMPLED (2026-12-03, `--sample`, scratchpad/AE_dosstandin_bdos.out -- the markers read through slot 3-0's
+        📏 **SAMPLED (2026-12-03, `--sample`, evidence/AE_dosstandin_bdos.out -- the markers read through slot 3-0's
         'slotted memory', so a switched page 3 cannot hide them):** `CALL $0005` (C = $0C) NEVER RETURNS on EITHER
         machine within 30 s -- called, no done marker, page 3 = slot 1 (empty) from the call on, on both; page 0 slot 0
         (the BIOS ROM) on zerobas, RAM 3-0 on the CF-3300. So for this program zerobas has the CF-3300's OUTCOME on all
@@ -44,7 +44,7 @@
         "$0005 returns on the CF-3300 with HL = $0022" is RETRACTED: page 0's $0005..$0007 read 00 00 00 at entry on both
         machines (no BDOS entry is installed when MSXDOS.SYS is entered); the $0022 was the preceding $F37D's HL.
         🎯 **NOT A PUBLISHED CALL'S DEFECT (checked against this item's own readings, 2026-12-03):** after `$F37D` alone and
-        after RDSLT alone zerobas has page 0 = RAM 3-0, as the CF-3300 (scratchpad/AE_dosstandin.out, the done markers).
+        after RDSLT alone zerobas has page 0 = RAM 3-0, as the CF-3300 (evidence/AE_dosstandin.out, the done markers).
         Every row with page 0 left on the BIOS ROM includes a `CALL $0005`, and in the order RDSLT, $F37D, $0005 it is
         the LAST call, the one that never returns -- so it is the state AFTER jumping into page-0 RAM at $0005: zeros
         there, then zerobas's own page-0 vectors from $0008 (p0_env_tab), where the CF-3300's page 0 holds what it holds.

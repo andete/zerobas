@@ -107,8 +107,8 @@ Error 13
 ```
 
 Run on the VG-8020 and on zerobas on 2026-10-09; both print exactly this
-([`kwdoc_rnd.out`](../../scratchpad/kwdoc_rnd.out), from
-[`kwdoc_examples.py`](../../scratchpad/kwdoc_examples.py)).
+([`kwdoc_rnd.out`](../../evidence/kwdoc_rnd.out), from
+[`kwdoc_examples.py`](../../evidence/kwdoc_examples.py)).
 
 ## The specification
 
@@ -140,7 +140,7 @@ and changing the last digit of any one of them makes its rule false (controls, b
 **Evidence.** One probe, [`probes/basic/spec/krnd.py`](../../probes/basic/spec/krnd.py) (on the shared RAM-record
 harness [`ramrec.py`](../../probes/basic/spec/ramrec.py) and the USR readout of
 [`kmath.py`](../../probes/basic/spec/kmath.py)), typed on both machines, each group on a fresh boot; run file
-[`scratchpad/KRN_run1.out`](../../scratchpad/KRN_run1.out) (2026-11-24; zerobas's side on that day's build). A step
+[`evidence/KRN_run1.out`](../../evidence/KRN_run1.out) (2026-11-24; zerobas's side on that day's build). A step
 either assigns `R=RND(N)` -- R a double whose 8 bytes are recorded -- or evaluates `Q=USR(RND(N))`, where `USR` is
 the probe's own 18-byte routine that copies `VALTYP` and `DAC` (the result unconverted, by the convention
 [USR.md](USR.md) documents) into the probe's memory, so the result's TYPE is seen. Before every step R holds -12345
@@ -273,7 +273,7 @@ of its own.
 
 ## What we found, and how
 
-- **The goldfish review** (2026-11-24, [REVIEW-m2-gRND1.md](../../scratchpad/REVIEW-m2-gRND1.md)): four rules
+- **The goldfish review** (2026-11-24, [REVIEW-m2-gRND1.md](../../evidence/REVIEW-m2-gRND1.md)): four rules
   were asserted further than the cases reached. Group EDIT measured them, and the reference agreed with every
   prediction: a re-typed, replaced or deleted line, `RUN 20` and `MAXFILES=` each restart the sequence; RNDX IS the
   state (a POKE into it changes what `RND(0)` returns); a reseed from a number with a leading zero takes the
@@ -305,10 +305,10 @@ of its own.
   among them. In seven different states zerobas's bytes then matched the
   VG-8020's at that address every time
   ([spec-basic-addr29.md](../spec-basic-addr29.md),
-  [`rndx_after.out`](../../scratchpad/rndx_after.out)).
+  [`rndx_after.out`](../../evidence/rndx_after.out)).
 - **The whole error set was measured on the reference** (D-KWT6, 2026-09-27):
   wrong type, no argument and an extra argument; zerobas matched every case
-  ([`t6enum_b5.out`](../../scratchpad/t6enum_b5.out)).
+  ([`t6enum_b5.out`](../../evidence/t6enum_b5.out)).
 
 ## Where it lives
 

@@ -65,8 +65,8 @@ PRINT A
 `NEW` typed afterwards erases it, and `LIST` shows nothing.
 
 Run on the VG-8020 and on zerobas on 2026-10-09; both print exactly this
-([`kwdoc_new.out`](../../scratchpad/kwdoc_new.out), from
-[`kwdoc_examples.py`](../../scratchpad/kwdoc_examples.py)).
+([`kwdoc_new.out`](../../evidence/kwdoc_new.out), from
+[`kwdoc_examples.py`](../../evidence/kwdoc_examples.py)).
 
 ## The specification
 
@@ -90,7 +90,7 @@ on its own cases.
 and the commands it names, and keeps the normalised screen (the prompt -- "Ok" there, "ZB" here, a deliberate
 difference -- read as one token; a listed line longer than 37 characters wraps). The model is kstop's small BASIC
 ([`kstop_model.py`](../../probes/basic/spec/kstop_model.py)), the one interpreter for every screen-reading keyword
-probe. Run file [`scratchpad/KNL_run1.out`](../../scratchpad/KNL_run1.out) (JSON, 2026-11-25).
+probe. Run file [`evidence/KNL_run1.out`](../../evidence/KNL_run1.out) (JSON, 2026-11-25).
 - **[KNL FX *i*]** (NEW), the lines typed after NEW / CLS:
   0: `10 PRINT "A"` / `NEW` / `LIST`
   1: `10 A=5` / `RUN` / `NEW` / `PRINT A`
@@ -142,13 +142,13 @@ The one rung not yet proven is **RAM usage**.
   program that reached it failed. Before fixing it, the VG-8020 was asked what
   happens *after* a program's `NEW`: it erases the program and stops, so a fix
   that merely stopped raising the error would have kept running erased text
-  ([readings](../../scratchpad/kwdrain_newdefect.out)). The fix also removed
+  ([readings](../../evidence/kwdrain_newdefect.out)). The fix also removed
   the separate prompt-only path, so one implementation now serves both.
 - **`NEW 1` erased the program** (fixed 2026-09-28, D-NEWARG). The VG-8020
   says `Syntax error` and keeps the program; zerobas erased it — a typo after
   `NEW` lost your work. The check now comes before anything is cleared
-  ([before](../../scratchpad/newarg_before.out),
-  [after](../../scratchpad/newarg_after.out)).
+  ([before](../../evidence/newarg_before.out),
+  [after](../../evidence/newarg_after.out)).
 - **Which resets belong to `NEW` was measured, not assumed** (2026-07-29). The
   `ON ERROR` handler is switched off exactly when the variables are cleared —
   by `RUN`, `NEW`, `CLEAR`, `MAXFILES` and every program edit — and zerobas

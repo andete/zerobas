@@ -2,7 +2,7 @@
       (Found 2026-11-24 by D-KWSPEC's maths unit.)
       🎚️ TIER 6 — the values agree in every case; only the result's TYPE differs, which no PRINT tried shows.
       🤖 **AUTONOMOUS** — measured by [`kmath.py`](../../probes/basic/spec/kmath.py) ->
-      [`KMA_run1.out`](../../scratchpad/KMA_run1.out) (the result's type through the probe's own USR routine). Rule
+      [`KMA_run1.out`](../../evidence/KMA_run1.out) (the result's type through the probe's own USR routine). Rule
       R-INT-NEGFRAC on [INT.md](../../docs/keywords/INT.md): on the reference `INT(-.5!)`, `INT(-1E-64!)`,
       `INT(-.9#)` are the INTEGER -1 (FF FF); `INT(-1.5!)`, `INT(-32768.5!)`, `INT(-12345.6!)` are DOUBLES (-2,
       -32769, -12346: c1 20 00 ... 8 bytes); a single stays a single only when it is zero, positive or whole. zerobas

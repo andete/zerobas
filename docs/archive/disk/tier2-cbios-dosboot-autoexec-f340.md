@@ -13,7 +13,7 @@ SPDX-License-Identifier: BSD-2-Clause
 tests. MSXDOS.SYS / COMMAND.COM are never disassembled (their code bytes were not
 read/decoded; only call-targets, register/memory side-effects, and screen output were
 observed — [[no-reference-rom-disasm]]). The fix lands in **our own disk ROM**.
-Repro artifacts: `scratchpad/autobat/` (throwaway; not committed).
+Repro artifacts: `evidence/autobat/` (throwaway; not committed).
 
 ## 1. Symptom (the reported finding)
 

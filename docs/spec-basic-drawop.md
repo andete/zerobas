@@ -6,7 +6,7 @@ SPDX-License-Identifier: BSD-2-Clause
 
 Status: **✅ SHIPPED.** 2026-08-26, on `52f81fc`. **8 rows × 3 machines,
 references unanimous on all 8, 3 DIFF → 0, at ZERO BYTES.**
-`scratchpad/drawop_probe.py` (`drawop_base.out`, `drawop_after.out`).
+`evidence/drawop_probe.py` (`drawop_base.out`, `drawop_after.out`).
 Predictions pinned in `drawop_predictions.md` before the probe ran once —
 **8 of 8 exact.**
 
@@ -97,7 +97,7 @@ price is a property of each site's stack and neighbourhood.
 
 ## 5. 🔬 Knives
 
-`scratchpad/drawop_knives.py` / `drawop_knives.out`. K-DR1 reverts the
+`evidence/drawop_knives.py` / `drawop_knives.out`. K-DR1 reverts the
 delegation. **K-DR2 deletes the mode gate**, to show §3's ordering is
 LOAD-BEARING rather than incidental: with no gate the SCREEN-0 rows reach the
 operand check and stop being ERR 5.

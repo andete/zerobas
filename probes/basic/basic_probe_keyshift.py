@@ -4,7 +4,7 @@
 """keyshift-acceptance (D-KEYSHIFT, Joost's report 2026-10-11): while SHIFT is
 held, the function-key line shows F6..F10 -- whenever BASIC asks the keyboard.
 
-Measured on the VG-8020 (scratchpad/keyidle_probe.out, keyshift_wait.out):
+Measured on the VG-8020 (evidence/keyidle_probe.out, keyshift_wait.out):
 the prompt, INPUT, LINE INPUT, INPUT$ and an INKEY$ loop switch, and switch
 back on release; a loop that never asks the keyboard does not; with KEY OFF
 nothing is drawn and FNKSWI stays 1. zerobas never switched.

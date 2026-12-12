@@ -1,10 +1,10 @@
 ; Copyright (c) 2026 Joost Yervante Damad
 ; SPDX-License-Identifier: BSD-2-Clause
 ;
-; XBABS3 -- the disk triage's finding 8 (scratchpad/m1on2-triage-disk.md): on the NMS 8250
+; XBABS3 -- the disk triage's finding 8 (evidence/m1on2-triage-disk.md): on the NMS 8250
 ; xbabs1's FIRST WRABS (sector 20) answered A 0 but read back as zeros, while later writes landed. Is it the first
 ; write after start-up, or sector 20? (A first version read sector 20 FIRST and every write then landed on all three:
-; scratchpad/AE_xbabs3_readfirst.out.) XBABS1's frame and 66-byte record (probes/bios/spec/xbabs1.asm), its cases
+; evidence/AE_xbabs3_readfirst.out.) XBABS1's frame and 66-byte record (probes/bios/spec/xbabs1.asm), its cases
 ; replaced; the DTA fill is case-dependent, so each write's bytes are its own.
 ; Cases:
 ;   0: SETDTA $A800 (C $1A)

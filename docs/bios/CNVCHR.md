@@ -33,13 +33,13 @@ Reference: the Philips VG-8020's main BIOS. Ours: the C-BIOS repack. GRPHED is o
 ([DSPFNK.md](DSPFNK.md) R-K-LABELS2).
 
 **Evidence.** **[XV n]**: case `n` of the XCNV run,
-[`scratchpad/XCNV_run1.out`](../../scratchpad/XCNV_run1.out). `probes/bios/spec/xcnv.asm`
+[`evidence/XCNV_run1.out`](../../evidence/XCNV_run1.out). `probes/bios/spec/xcnv.asm`
 documents the order: the entry flags $00 / $FF, then GRPHED 0 / 1 / $5A, then A 0..255. A / F are
 loaded by `POP AF`. The record holds A, F and GRPHED after the call, and the block ends in a sentinel.
 The harness's DIFF listing shows only the first differing bytes; the rules decode the whole capture.
 
-**[XV2 n]**: case `n` of XCNV2, run 2, [`scratchpad/XCNV2_run2.out`](../../scratchpad/XCNV2_run2.out)
-(run 1, [`XCNV2_run1.out`](../../scratchpad/XCNV2_run1.out), is its first 49 cases; run 2 adds the
+**[XV2 n]**: case `n` of XCNV2, run 2, [`evidence/XCNV2_run2.out`](../../evidence/XCNV2_run2.out)
+(run 1, [`XCNV2_run1.out`](../../evidence/XCNV2_run1.out), is its first 49 cases; run 2 adds the
 plain-character path, GRPHED 0 with A $00 / $3F / $40 / $5F / $60 / $FF, which the confirming pass
 found unrecorded). The
 case list, the setup and the record are in `probes/bios/spec/xcnv2_cases.py`. It answers the first
@@ -83,13 +83,13 @@ records them all, and compares the whole work area.
 
 ## On later generations (MSX2, MSX2+)
 
-Measured 2026-11-23 on the HB-F900 and NMS 8250 (MSX2) and the FS-A1WSX (MSX2+): this page's probes through `probes/bios/biosl_run.py --row msx2all` -- [scratchpad/AE_m1on2/xcnv.out](../../scratchpad/AE_m1on2/xcnv.out), [scratchpad/AE_m1on2/xcnv2.out](../../scratchpad/AE_m1on2/xcnv2.out); triage: [scratchpad/m1on2-triage-slots.md](../../scratchpad/m1on2-triage-slots.md).
+Measured 2026-11-23 on the HB-F900 and NMS 8250 (MSX2) and the FS-A1WSX (MSX2+): this page's probes through `probes/bios/biosl_run.py --row msx2all` -- [evidence/AE_m1on2/xcnv.out](../../evidence/AE_m1on2/xcnv.out), [evidence/AE_m1on2/xcnv2.out](../../evidence/AE_m1on2/xcnv2.out); triage: [evidence/m1on2-triage-slots.md](../../evidence/m1on2-triage-slots.md).
 
 | rule | MSX2 (HB-F900, NMS 8250) | MSX2+ (FS-A1WSX) |
 |---|---|---|
 | every rule | holds [M] | holds [M] |
 
-**On the turbo R** (FS-A1GT / FS-A1ST, measured 2026-11-23, D-TRSPEC): every case gives the same bytes as on the VG-8020 and the FS-A1WSX, on both models: every rule holds as above [M] ([AE_trall/xcnv.out](../../scratchpad/AE_trall/xcnv.out), [AE_trall/xcnv2.out](../../scratchpad/AE_trall/xcnv2.out); overview: [turbor/remeasured.md](../turbor/remeasured.md)).
+**On the turbo R** (FS-A1GT / FS-A1ST, measured 2026-11-23, D-TRSPEC): every case gives the same bytes as on the VG-8020 and the FS-A1WSX, on both models: every rule holds as above [M] ([AE_trall/xcnv.out](../../evidence/AE_trall/xcnv.out), [AE_trall/xcnv2.out](../../evidence/AE_trall/xcnv2.out); overview: [turbor/remeasured.md](../turbor/remeasured.md)).
 
 ## Open (not measured)
 

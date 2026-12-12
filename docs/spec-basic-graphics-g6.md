@@ -8,7 +8,7 @@ through the **already-landed G3 line rasteriser**.
 
 Everything in §3–§6 is **measured** on the reference machine profile; the raw
 findings and the probes behind them are the characterization notebook
-[scratchpad/g6_draw_notes.md](../scratchpad/g6_draw_notes.md). Nothing here is
+[evidence/g6_draw_notes.md](../evidence/g6_draw_notes.md). Nothing here is
 derived from a disassembly.
 
 ---
@@ -267,7 +267,7 @@ than the arc had *before* G6 started:
 | `DEFtype` → page-0 sub tenant ([spec-eviction-g6-space.md](spec-eviction-g6-space.md)) | −115 |
 | **net vs the 239 B overrun** | **45 B free** |
 
-The carve was found by `scratchpad/g6_carve_scout.py`, which applies the tenancy
+The carve was found by `evidence/g6_carve_scout.py`, which applies the tenancy
 rule above to every resident routine transitively — the eviction spec records
 both the rule and why the previously-banked runway failed it.
 
@@ -356,7 +356,7 @@ writes.
   contracts: MSX2 Technical Handbook / MSX Assembly Page (called and cited, never
   disassembled).
 - Every numeric behaviour in §3–§6: this project's own black-box oracle
-  observations, [scratchpad/g6_draw_notes.md](../scratchpad/g6_draw_notes.md),
-  probes `scratchpad/g6_draw_char{1,2,3,4,5,6,7}.py`.
+  observations, [evidence/g6_draw_notes.md](../evidence/g6_draw_notes.md),
+  probes `evidence/g6_draw_char{1,2,3,4,5,6,7}.py`.
 - No MSX-BASIC / BIOS / reference-ROM disassembly was used
   ([PROVENANCE.md](../PROVENANCE.md)).

@@ -87,8 +87,8 @@ Inside the box is filled (11), outside is not (4), and an off-screen start
 point is refused.
 
 Run on the VG-8020 and on zerobas on 2026-10-09; both print exactly this
-([`kwdoc_paint.out`](../../scratchpad/kwdoc_paint.out), from
-[`kwdoc_examples.py`](../../scratchpad/kwdoc_examples.py)).
+([`kwdoc_paint.out`](../../evidence/kwdoc_paint.out), from
+[`kwdoc_examples.py`](../../evidence/kwdoc_examples.py)).
 
 ## Differences from the reference
 

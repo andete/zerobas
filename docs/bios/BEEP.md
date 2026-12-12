@@ -24,8 +24,8 @@ References: the Philips VG-8020's main BIOS, alone (row `N`) and with an NMS 120
 (row `D`). Ours: the C-BIOS repack, diskless on row `N`, the disk build on `D`.
 
 **Evidence.** **[XS rNN]**: case `NN` on row `r` -- cases 000-106 from the XSND1 probe, run 4
-([`scratchpad/XSND1_run4.out`](../../scratchpad/XSND1_run4.out)), cases 107-134 from XSND1B, run 1
-([`scratchpad/XSND1B_run1.out`](../../scratchpad/XSND1B_run1.out)), the same frame with a queue buffer
+([`evidence/XSND1_run4.out`](../../evidence/XSND1_run4.out)), cases 107-134 from XSND1B, run 1
+([`evidence/XSND1B_run1.out`](../../evidence/XSND1B_run1.out)), the same frame with a queue buffer
 at $C000 and its own SET bits (the two rows recorded the same bytes,
 apart from what the timer interrupt sets while interrupts are on: port C's keyboard row, and R15).
 `probes/bios/spec/xsnd1.asm` documents the presets, the case table and the 80-byte record:
@@ -88,7 +88,7 @@ apart from what the timer interrupt sets while interrupts are on: port C's keybo
 
 ## On later generations (MSX2, MSX2+)
 
-Measured 2026-11-23 on the HB-F900 and NMS 8250 (MSX2) and the FS-A1WSX (MSX2+): this page's probes through `probes/bios/biosl_run.py --row msx2all` ([scratchpad/AE_m1on2/xsnd1.out](../../scratchpad/AE_m1on2/xsnd1.out), [scratchpad/AE_m1on2/xsnd1b.out](../../scratchpad/AE_m1on2/xsnd1b.out)); every byte that differs from the VG-8020 is triaged in [scratchpad/m1on2-triage-gfx.md](../../scratchpad/m1on2-triage-gfx.md).
+Measured 2026-11-23 on the HB-F900 and NMS 8250 (MSX2) and the FS-A1WSX (MSX2+): this page's probes through `probes/bios/biosl_run.py --row msx2all` ([evidence/AE_m1on2/xsnd1.out](../../evidence/AE_m1on2/xsnd1.out), [evidence/AE_m1on2/xsnd1b.out](../../evidence/AE_m1on2/xsnd1b.out)); every byte that differs from the VG-8020 is triaged in [evidence/m1on2-triage-gfx.md](../../evidence/m1on2-triage-gfx.md).
 
 | rule | MSX2 (HB-F900, NMS 8250) | MSX2+ (FS-A1WSX) |
 |---|---|---|
@@ -97,7 +97,7 @@ Measured 2026-11-23 on the HB-F900 and NMS 8250 (MSX2) and the FS-A1WSX (MSX2+):
 | every other rule | holds [M] | holds [M] |
 
 
-**On the turbo R** (FS-A1GT and FS-A1ST, which agree; measured 2026-11-23, D-TRSPEC: [AE_trall/xsnd1.out](../../scratchpad/AE_trall/xsnd1.out), [AE_trall/xsnd1b.out](../../scratchpad/AE_trall/xsnd1b.out); this page's rules run on that capture by [trnew_recheck.py](../../scratchpad/trnew_recheck.py): [AE_trnew_recheck.out](../../scratchpad/AE_trnew_recheck.out); overview: [turbor/remeasured.md](../turbor/remeasured.md)):
+**On the turbo R** (FS-A1GT and FS-A1ST, which agree; measured 2026-11-23, D-TRSPEC: [AE_trall/xsnd1.out](../../evidence/AE_trall/xsnd1.out), [AE_trall/xsnd1b.out](../../evidence/AE_trall/xsnd1b.out); this page's rules run on that capture by [trnew_recheck.py](../../evidence/trnew_recheck.py): [AE_trnew_recheck.out](../../evidence/AE_trnew_recheck.out); overview: [turbor/remeasured.md](../turbor/remeasured.md)):
 
 - The same PSG writes, A $0B, F $18, B $0E, E $04, D / HL / IX / IY and the interrupt state as on the FS-A1WSX, but **C := $29** (the A1WSX and the VG-8020: $D0) (XS 73-74, 118-121) [M]: R-BP-REGS and R-BP-EI read as the A1WSX's column except C. PSG R14 reads $7F (bit 7, the cassette input: the machine) [M].
 

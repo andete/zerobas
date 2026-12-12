@@ -21,7 +21,7 @@ more rounds to pin, because **two rules fit every row the first round produced**
 
 A single `PLAY"…"` string plays voice 1, so both rules predict `PLAY(0)=PLAY(1)=-1`
 and cannot be told apart. The separating rows play **only the second** and **only
-the third** voice ([`scratchpad/playfn_voice_probe.py`](../scratchpad/playfn_voice_probe.py)):
+the third** voice ([`evidence/playfn_voice_probe.py`](../evidence/playfn_voice_probe.py)):
 
 | playing | `PLAY(0)` | `PLAY(1)` | `PLAY(2)` | `PLAY(3)` |
 |---|---|---|---|---|
@@ -36,7 +36,7 @@ oracle. Domain: `PLAY(4)` and `PLAY(-1)` are **ERR 5**.
 
 `PLAY(1.7) = -1` with voice 1 playing points at truncation — but `PLAY(0.9) = -1`
 fits truncation *and* rounding, so it separates nothing. The decisive pair plays
-voice 3 ([`scratchpad/playfn_coerce_probe.py`](../scratchpad/playfn_coerce_probe.py)):
+voice 3 ([`evidence/playfn_coerce_probe.py`](../evidence/playfn_coerce_probe.py)):
 
 | row | truncate predicts | round predicts | measured (both refs) |
 |---|---|---|---|
@@ -60,7 +60,7 @@ unimplementable, which is how a stale sentence prices a feature out of existence
 
 ## 4. The implementation, and its measured price
 
-[`scratchpad/playfn_impl.patch`](../scratchpad/playfn_impl.patch) — applies clean.
+[`evidence/playfn_impl.patch`](../evidence/playfn_impl.patch) — applies clean.
 A factor-dispatch arm in `basic/expr.asm` beside `POINT`/`VDP`, and `ev_f_play` in
 `basic/play.asm` reusing `g8_open_paren` (which already parses `(n)` and raises
 ERR 13 on a string). The voice mask is a **table**, not a shift loop, because
@@ -92,5 +92,5 @@ The tree is reverted and page 1 is back to **89 B**, verified by rebuild. Applyi
 is one command:
 
 ```bash
-git apply scratchpad/playfn_impl.patch && make repack-machine
+git apply evidence/playfn_impl.patch && make repack-machine
 ```

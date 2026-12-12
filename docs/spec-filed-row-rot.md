@@ -1,6 +1,6 @@
 # D-FILEDROT — re-run every filed row, and seven probes turn out to diverge at rc 0
 
-*2026-08-31. Instrument `scratchpad/filed_row_sweep.py`. Opened by picking up one
+*2026-08-31. Instrument `evidence/filed_row_sweep.py`. Opened by picking up one
 stale `TODO.md` item and finding it had been fixed the day it was filed.*
 
 **No ROM change.** The output is a denominator, one closed item, one corrected
@@ -23,7 +23,7 @@ have set up the fourth.
 ## 2. A stale entry and a mis-scored row kept each other alive
 
 The interesting part is not that the entry was stale. It is that
-`scratchpad/ngram15_probe.py` **went on printing `b.cvi … DIFF` after the fix
+`evidence/ngram15_probe.py` **went on printing `b.cvi … DIFF` after the fix
 landed**, for a completely different reason:
 
 | | VG-8020 | CF-3300 | zerobas |
@@ -43,7 +43,7 @@ this reason** and its own comment block spelled the reason out — then scored
 
 ## 3. So run them all
 
-`scratchpad/filed_row_sweep.py` re-runs the row set behind **every open TODO
+`evidence/filed_row_sweep.py` re-runs the row set behind **every open TODO
 item that cites one** — 18 probes across 16 items, serially, refcache off,
 because a contended battery produces false verdicts and a replayed row is not a
 measurement.
@@ -181,9 +181,9 @@ invisibly. `playfn_fixture_probe` is a near miss of the same kind — its marker
 are found but its row *names* are not (`6 marker(s) in 0 parsed line(s)`), which
 works only because adjudication does substring containment on the marker line.
 
-### ⚠️ And the sweep is structurally blind outside `scratchpad/`
+### ⚠️ And the sweep is structurally blind outside `evidence/`
 
-`CITE` matches `scratchpad/([a-z0-9_]+_probe)\.py`. A probe promoted into
+`CITE` matches `evidence/([a-z0-9_]+_probe)\.py`. A probe promoted into
 `probes/basic/` — as `catterm`, `catusr` and `pusing` were this session — cannot
 enter this corpus even if an open item cites it. That is *correct* for those
 three, because each is now collected by the battery as a gate, which is stronger.

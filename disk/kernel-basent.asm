@@ -17,7 +17,7 @@
 ; MSX-DOS, or 'B','D' from a boot loader's fallback). Both keep the date and skip the
 ; DOS boot; skipping stops a boot loader that falls back to $4022 from looping.
 ; Out: HL = the mark (H tells the two apart). Trashes A.
-; Evidence: scratchpad/d06e_trace.out, scratchpad/initstate.out.
+; Evidence: evidence/d06e_trace.out, evidence/initstate.out.
 basent_pending:
                 ld      hl, (BASENT_REQ)
                 ld      a, l
@@ -102,7 +102,7 @@ dos_clear_screen:
 ; (black-box probes on the CF-3300), so 60 is inside its 57 .. 64. (The VG-8020's NMS 1200 reads at 56
 ; already: 49 .. 56; one count cannot be both, and the disk ROM follows the CF-3300.) A 16-bit
 ; difference: it wraps after 65536 interrupts, where the window recurs. Keeps HL, DE; trashes F.
-; Evidence: probes/bios/spec/xdent9.asm, scratchpad/XDENT9_cf3300.out.
+; Evidence: probes/bios/spec/xdent9.asm, evidence/XDENT9_cf3300.out.
 dsk_aged:
                 push    hl
                 push    de
@@ -144,7 +144,7 @@ mb_5e10:
 ; BASIC and nothing else: no date question, and AUTOEXEC.BAS does not run again, as on the CF-3300
 ; (MemMan's installer does this on a machine with no mapper).
 ; 'B','B' asks for that plain restart; hk_auto clears it.
-; Evidence: scratchpad/basent_autoexec.out, scratchpad/bootdate_run.out.
+; Evidence: evidence/basent_autoexec.out, evidence/bootdate_run.out.
 basent_body:
                 di
                 ld      hl, (BASENT_REQ)
@@ -181,7 +181,7 @@ bb_zb:
                 jp      z, SECTOR_BUF + (bt_keep - basent_tramp) ; (the CF-3300 keeps four planted
                 jp      SECTOR_BUF          ; ones across $4022)
 ; basent_tramp -- position-independent: no absolute jumps or calls inside it.
-; Evidence: scratchpad/basent_hooks.out.
+; Evidence: evidence/basent_hooks.out.
 basent_tramp:
                 ld      hl, $FD9A           ; every hook back to RET, as at power-on:
                 ld      de, $FD9B           ; DOS's must not survive into BASIC; the
@@ -191,7 +191,7 @@ basent_tramp:
                 ; and the two $F368 entries DOS pointed at its page-1 bodies (install_dos_env) are BASIC's
                 ; RAM again. A USR routine calling $F368 or $F368+3 after A>BASIC: on the CF-3300 the slots
                 ; come back as they went in, before a DOS session and after one.
-                ; Evidence: scratchpad/f368use_run.out.
+                ; Evidence: evidence/f368use_run.out.
                 ld      a, (hl)             ; $C9: the ldir ended with HL = $FFC9, a cell it just filled with $C9
                 ld      (WA_JMPTAB), a
                 ld      (WA_JMPTAB + 3), a
@@ -203,7 +203,7 @@ bt_keep:
                 ; foreign one too, which claims again from what it is handed, so $F380 hands it the power-on
                 ; state and init_gate measures the same N (the CF-3300 reruns no INIT and keeps $DE77 - N: the
                 ; same HIMEM). $F380 - N would make a claimer that subtracts from HIMEM take 2N.
-                ; Evidence: scratchpad/AE_room_dosbasic.out, scratchpad/AE_schemeD.md.
+                ; Evidence: evidence/AE_room_dosbasic.out, evidence/AE_schemeD.md.
                 ld      hl, $F380
                 ld      (HIMEM), hl
                 ld      sp, $F2EC           ; the SP the BIOS enters INIT with
@@ -268,7 +268,7 @@ fbs_room:
 ; clears it, MSXDOS.SYS's $50A9 call sets it to 255, and a program may POKE it.
 ;   in   HL = the text after the name (sys_stmt, from stmt_hdl)
 ;   out  never returns: MSX-DOS, or an error raised in main (DISKOP_ERR, disk_error)
-; Evidence: scratchpad/callsystem_gate_noseed.out, scratchpad/callsystem_run.out.
+; Evidence: evidence/callsystem_gate_noseed.out, evidence/callsystem_run.out.
 hsy_end:
                 ld      a,(hl)              ; the name must END the statement
                 inc     hl
@@ -288,12 +288,12 @@ hsy_ok:
                 ld      a,5                 ; MSX-DOS never booted: Illegal function call
                 jr      z,hsy_err
                 ld      ix,$6C1C            ; MS-BASIC's close-all: the open files written and closed
-                call    CALBAS              ; (scratchpad/AE_clsall.out)
+                call    CALBAS              ; (evidence/AE_clsall.out)
                 di                          ; the DOS boot below runs masked
                 ; The function-key row goes before the disk is tried: at A> the CF-3300 has CRTCNT 24 /
                 ; CNSDFG 0, and after a refused disk BASIC is back without it. The 5 above keeps it, as
                 ; there. CRTCNT first: C-BIOS keeps 23 while the row shows, and ERAFNK blanks row CRTCNT.
-                ; Evidence: scratchpad/callsystem_cells.out, scratchpad/AE_callsystem_erafnk.out.
+                ; Evidence: evidence/callsystem_cells.out, evidence/AE_callsystem_erafnk.out.
                 ld      a,24
                 ld      ($F3B1),a           ; CRTCNT: the console gets all 24 rows
                 call    $00CC               ; ERAFNK: CNSDFG 0, the row blanked
@@ -349,7 +349,7 @@ ig_init:
                 ; and adding NMAX+1 carries iff 0 <= N <= NMAX.
                 ; CLEAN-ROOM: HIMEM ($FC4A, MSX2 TH work area) and the references' published cells,
                 ; read as a black box; own code. HL / DE are free: init reads A only.
-                ; Evidence: scratchpad/AE_claim473_1.out, scratchpad/AE_wasize.md.
+                ; Evidence: evidence/AE_claim473_1.out, evidence/AE_wasize.md.
                 ld      hl, (HIMEM)
                 ld      de, $F380
                 sbc     hl, de              ; HL = -N-1
@@ -373,7 +373,7 @@ ig_init:
 ; clusters, or answers 1 for extent 255 (disk/docs/bdos/WRSEQ.md, Differences), and
 ; this body extends a chain by one cluster only. The size's byte
 ; 3 is ignored (a 720 KB disk). In: IX = the FCB, FAT_FILESIZE its size. Clobbers A, DE.
-; Evidence: scratchpad/AE_s4wrmode.out.
+; Evidence: evidence/AE_s4wrmode.out.
 swr_r:
                 ld      hl, (FAT_FILESIZE + 1)
                 ld      a, (FAT_FILESIZE)
@@ -479,7 +479,7 @@ fdc_seek:
                 ; 380 seeks for 380 sector commands, the CF-3300 5, and took 86.5 s to its 21.8. A stale Track
                 ; register costs one failed attempt, which restores and seeks again (fdc_again).
                 ; CLEAN-ROOM: WD2793 datasheet; own code.
-                ; Evidence: scratchpad/AE_copyslow_fdc32.out.
+                ; Evidence: evidence/AE_copyslow_fdc32.out.
                 ld      a, (FDC_TRACK)
                 cp      d
                 ret     z               ; on track: nothing to do
@@ -535,7 +535,7 @@ frp_overlay:
                 ; sector once per 512 B the records fill and at CLOSE (docs/spec-diskwcache.md).
                 ; read_sector writes it before any other read, and serves a re-read
                 ; of it (the next PUT / GET in the same sector) from the buffer.
-                ; Evidence: scratchpad/fdcput_cf.out.
+                ; Evidence: evidence/fdcput_cf.out.
                 ld      hl, (GP_PHYS)
                 ld      (RND_HSEC), hl
                 call    rnd_step

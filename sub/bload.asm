@@ -107,7 +107,7 @@ dev_cas:
 ;   in : H = the channel's FCH_MODES value (not a disk file)
 ;   out: SEQ_EOF = 1 at the end, else 0 (subrom_call returns only A, so the flag
 ;        rides in RAM).
-; Evidence: scratchpad/ipe_probe.py.
+; Evidence: evidence/ipe_probe.py.
 seqio_tenant:
 ; --- sq_deveof: EOF() on a NON-DISK channel, H = its mode --------
 ; Measured on the CF-3300: a tape opened FOR INPUT answers 0 while data remains
@@ -116,7 +116,7 @@ seqio_tenant:
 ; none, so the end is that latch, or a Ctrl-Z next (the soft end cas_in_getbyte
 ; stops INPUT# on). A peek, nothing consumed. Any other device channel keeps
 ; ev_f_ifc's answer: main's deferred FPERR=3 (first error wins), EOF reading 0.
-; Evidence: scratchpad/eofcas_run.out.
+; Evidence: evidence/eofcas_run.out.
 sq_deveof:
                 ld      a,h
                 cp      CAS_IN_MODE

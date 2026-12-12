@@ -1,6 +1,6 @@
 # D-KNIFEROM — a knife that did not reach the ROM must say so
 
-*2026-08-28. `scratchpad/knife_guard.py`, `tools/check_knife_guard.py`, gate
+*2026-08-28. `evidence/knife_guard.py`, `tools/check_knife_guard.py`, gate
 `make knife-guard-check`.*
 
 ## 1. 🔴 THE FILING THIS SLICE STARTED FROM WAS WRONG
@@ -27,7 +27,7 @@ was no gate, so a new runner could omit it and nobody would see.**
 
 ## 2. What shipped
 
-- **`scratchpad/knife_guard.py`** — one implementation: `hashes()` over the four
+- **`evidence/knife_guard.py`** — one implementation: `hashes()` over the four
   built images, `build(log, before)` returning `(moved, after, rc)`, and
   `report()` whose inert wording names the risk. 9 falsification arms.
   ⚠️ `moved(None, x)` is **False**: a caller that forgets a baseline gets no free
@@ -81,7 +81,7 @@ rest on. [[readout-blind-to-its-own-subject]]
 
 §2 filed the sharper question — of the null verdicts already written into
 `docs/`, which rest on a knife that could not have detected an inert cut?
-`scratchpad/knife_verdict_audit.py` answers it, and the answer is **none**.
+`evidence/knife_verdict_audit.py` answers it, and the answer is **none**.
 
 | bucket | n | meaning |
 |---|---|---|

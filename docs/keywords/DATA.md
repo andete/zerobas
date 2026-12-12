@@ -74,8 +74,8 @@ Error 2
 ```
 
 Run on the VG-8020 and on zerobas on 2026-10-09; both print exactly this
-([`kwdoc_data.out`](../../scratchpad/kwdoc_data.out), from
-[`kwdoc_examples.py`](../../scratchpad/kwdoc_examples.py)).
+([`kwdoc_data.out`](../../evidence/kwdoc_data.out), from
+[`kwdoc_examples.py`](../../evidence/kwdoc_examples.py)).
 
 ## The specification
 
@@ -99,7 +99,7 @@ on its own cases.
 and the commands it names, and keeps the normalised screen (the prompt -- "Ok" there, "ZB" here, a deliberate
 difference -- read as one token). The model is kstop's small BASIC ([`kstop_model.py`](../../probes/basic/spec/kstop_model.py)),
 the one interpreter for every screen-reading keyword probe: it types each case and predicts the WHOLE screen. Run file
-[`scratchpad/KDA_run1.out`](../../scratchpad/KDA_run1.out) (JSON, 2026-11-25).
+[`evidence/KDA_run1.out`](../../evidence/KDA_run1.out) (JSON, 2026-11-25).
 - **[KDA FX *i*]** (DATA), the lines typed after NEW / CLS:
   0: `10 READ A,B:PRINT A;B` / `20 DATA 1,2` / `RUN`
   1: `10 READ A$:PRINT "[";A$;"]"` / `20 DATA PAD  ,X` / `RUN`
@@ -158,7 +158,7 @@ The rung not yet proven is **RAM usage**.
   For `20 DATA 12X` / `30 READ A` the VG-8020 says `Syntax error in 20`, the
   `DATA` line where the typo is: `ERL` is 20 and `LIST .` lists line 20, even
   when `READ A` is typed at the prompt; `RESUME NEXT` still goes on after the
-  `READ` ([`readerl_run.out`](../../scratchpad/readerl_run.out)). zerobas named
+  `READ` ([`readerl_run.out`](../../evidence/readerl_run.out)). zerobas named
   line 30. Fixing it showed a second fault: after a refused item zerobas's
   pointer to the current `DATA` line had already run on to the end of the
   program, so reading the item again as a string and then the next `DATA`

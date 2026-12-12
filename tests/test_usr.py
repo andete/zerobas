@@ -197,7 +197,7 @@ def run():
 
         # entry: HL = DAC, A = VALTYP = 2, the argument at DAC+2..3;
         # return: a routine that leaves DAC alone returns the argument (the
-        # reference's bare-RET answer, scratchpad/usrdac_probe.py)
+        # reference's bare-RET answer, evidence/usrdac_probe.py)
         want = (s["DAC"], 2, arg, 2)
         ok = len(captured) == 1 and captured[0] == want and cpu.de == arg
         fails += not ok
@@ -211,7 +211,7 @@ def run():
     # ev_usr with a ZERO vector: jumped to, like any other (D-ROBOREG 2026-11-13)
     # =========================================================================
     # `DEFUSR=0:A=USR(0)` is the MSX reset: the CF-3300 reaches $0000 from it
-    # (scratchpad/roboirq_fix15.out). usr_call used to refuse a 0 vector with
+    # (evidence/roboirq_fix15.out). usr_call used to refuse a 0 vector with
     # ERRMARK=$DD; an unset slot is &H475A since D-USRDEF, so 0 is only ever a
     # DEFUSR=0. The trap at $0000 returns like the other targets.
     m.poke(s["USRTAB"], bytes(20))   # all slots zero

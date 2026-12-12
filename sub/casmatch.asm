@@ -62,9 +62,9 @@ casget_tenant:
 ; --- cal_serve: cal_getbyte's body, verbatim from basic/cload.asm -----------
 cal_serve:
                 ; One buffer, the channel's own (CAS_BUFP), as on the VG-8020
-                ; (scratchpad/casbuf_probe.out). The motor stops after every block, so
+                ; (evidence/casbuf_probe.out). The motor stops after every block, so
                 ; the tape waits while a block's lines are crunched and the buffer is
-                ; refilled when it drains (scratchpad/casmotor_probe.out: the reference
+                ; refilled when it drains (evidence/casmotor_probe.out: the reference
                 ; does exactly that, motor off between blocks).
                 ld      hl,(CAS_BUFP)
                 ld      a,(CAL_CNT)

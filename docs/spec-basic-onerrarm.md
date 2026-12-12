@@ -1,6 +1,6 @@
 # D-ONERRARM — `ON ERROR GOTO <non-line>` is untrappable on both references
 
-*2026-08-29. Probe `scratchpad/onerrarm_probe.py`. **Measurement only — no code
+*2026-08-29. Probe `evidence/onerrarm_probe.py`. **Measurement only — no code
 change.** 12 rows, 4 DIFF, and **two hypotheses refuted**.*
 
 ## 1. What D-NGRAM10 found, and what it did not

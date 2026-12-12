@@ -19,7 +19,7 @@ the source rather than in a filing.
 ## 2. What the references actually do — characterised, not assumed
 
 A bare "they accept it" is the sort of claim nobody re-runs, so the behaviour was
-mapped before anything was written. `scratchpad/popmerge_probe.py`, VG-8020 +
+mapped before anything was written. `evidence/popmerge_probe.py`, VG-8020 +
 CF-3300 + zerobas, one boot per row:
 
 | row | statement | references | zerobas (before) |
@@ -82,7 +82,7 @@ which is why `DIM A(` keeps its `ERR 24`.
 
 ## 5. Falsification — three claims, three cuts, and one prediction that missed
 
-[`scratchpad/dimbare_knives.py`](../scratchpad/dimbare_knives.py). Guarded per
+[`evidence/dimbare_knives.py`](../evidence/dimbare_knives.py). Guarded per
 D-KNIFEGUARD (originals in memory, restored by `try/finally` **and** `atexit`).
 
 | knife | claim | moved |

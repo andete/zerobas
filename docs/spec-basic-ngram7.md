@@ -1,7 +1,7 @@
 # D-NGRAM7 — one `gfx_call` for the three graphics-tenant entries
 
-*2026-08-28. `basic/graphics.asm`. Probe `scratchpad/ngram7_probe.py`, arms
-`scratchpad/ngram7_knives.py`.*
+*2026-08-28. `basic/graphics.asm`. Probe `evidence/ngram7_probe.py`, arms
+`evidence/ngram7_knives.py`.*
 
 **Cost: −20 B of main page 1 (315 → 335 B free).** **Rows: 7, DIFF 0/7.**
 

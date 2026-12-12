@@ -314,7 +314,7 @@ CASES_T2 = [
     ("cas2-bare",  ['LOAD"CAS:"', W_LOAD, "LIST"],                     0,
      ((2, "listing", True),)),
     # The same search, run from a program. Both references print no search row for
-    # any of the five verbs (scratchpad/cassayprog_probe.out) -- the subject is
+    # any of the five verbs (evidence/cassayprog_probe.out) -- the subject is
     # RUN's tail, read unfiltered, so a `Skip :`/`Found:` row is the divergence
     # and `<nothing>` / the verb's own output is agreement.
     ("cas2p-load",  [f'10 LOAD"CAS:{CAS_NAME}"', "RUN", W_LOAD2, "LIST"],  1,
@@ -341,7 +341,7 @@ CASES_T2T = [
     # CLOAD run from a program. The load replaces the program, and the VG-8020
     # then stops at `Ok`; a machine that carries on at the stale cursor reads
     # `Syntax error in 3346` out of whatever sat under it
-    # (scratchpad/cload_ta_probe7.out). The subject is RUN's tail with the search
+    # (evidence/cload_ta_probe7.out). The subject is RUN's tail with the search
     # rows filtered as everywhere else, so it reads `<nothing>` on a machine that
     # stopped; the listing is the control that the load happened.
     ("cas2p-cload", [f'10 CLOAD"{CAS_NAME}"', "RUN", W_LOAD2, "LIST"],     1,
@@ -596,7 +596,7 @@ def tape_path(kind: str = "one") -> str:
         elif kind == "twot":
             # Both files are built exactly as CSAVE writes them: the end-link then
             # seven $00, on every machine measured
-            # (scratchpad/csavetail_probe.out). A skip that leaves those seven
+            # (evidence/csavetail_probe.out). A skip that leaves those seven
             # bytes unread leaves TAPION locked inside them (`load error`), so
             # the `cas2-cload` and `cas2-cload2` rows are about a real tape.
             blob = (build_cas_basic_csave(SKIP_NAME, make_multiline_program(
@@ -686,7 +686,7 @@ def run_rec_group(side, only, row, out):
         cfg["machine"], [("direct", list(cfg["reset"]) + list(lines))],
         batch=False, reset=(),
                 # Boot-per-case is load-bearing, measured:
-                # `scratchpad/batchcheck.py` ran it both ways and the two modes
+                # `evidence/batchcheck.py` ran it both ways and the two modes
                 # disagree on pass/fail (rc 2 batched vs 0 boot-per-case) -- the
                 # cassette tail state does not survive being shared.
                  boot=cfg["boot"], step=cfg["step"],

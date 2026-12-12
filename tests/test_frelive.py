@@ -11,14 +11,14 @@ statement (from SAVTXT, MS-BASIC's: the `:` before it, or the line before's end)
 base (18 B in a LET, 14 in a PRINT or an IF condition, 20 in a FOR) plus the
 reference's depth there. This test runs the tenant itself over statements
 CRUNCHED BY zerobas's own tokeniser and checks the result against the depths
-MEASURED on the VG-8020 (scratchpad/freshape_probe.py -> freshape_run3.out; the
-44 rows scratchpad/frelive_model.py reproduces), plus the statement bases and
+MEASURED on the VG-8020 (evidence/freshape_probe.py -> freshape_run3.out; the
+44 rows evidence/frelive_model.py reproduces), plus the statement bases and
 the degrade-to-the-base rows the tenant's header promises.
 
 What it does NOT cover: the main side (fre_go's subtraction and the CALSLT --
 the tenant is zerobas-sub's page 1 since D-SUB2RETIRE step 1; zerobas-sub2 and
 msxtest's bridge to it are retired, step 2f) and the VG-8020 itself -- that is
-scratchpad/freshape_probe.py on both machines.
+evidence/freshape_probe.py on both machines.
 """
 
 import os

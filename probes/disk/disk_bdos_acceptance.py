@@ -77,22 +77,22 @@ EXERCISERS = [
     # BDOSXE: a disk error through the BDOS -- FMAKE / WRABS on a write-protected disk,
     # RDABS past the last cylinder -- with the program's own DISKVE handler answering
     # Ignore: the handler's entry registers per call and each BDOS return. (Retry / Abort
-    # measured by hand: scratchpad/DVE_retry.out, DVE_abort_ours.out.)
+    # measured by hand: evidence/DVE_retry.out, DVE_abort_ours.out.)
     ("BDOSXE", "build_bdosxe_disk.py"),
     # BDOSXE-R: the same program with the handler answering Retry to its first call
-    # (FMAKE's directory write on the protected disk), then Ignore (scratchpad/DVE_retry.out).
+    # (FMAKE's directory write on the protected disk), then Ignore (evidence/DVE_retry.out).
     ("BDOSXE-R", "build_bdosxe_disk.py", ("--answers", "1,0,0,0,0,0")),
     # BDOSXE-A: the handler answers ABORT to the first disk error. MSX-DOS then warm-boots, so the
     # program never reaches its `done` anchor: the row is the SCREEN after it (SCREEN_ROWS), gated on the two
     # machines' text rows being equal -- the program line, then the warm boot's prompts
-    # (scratchpad/AE_g2_abort_scr.out, measured identical 2026-12-02).
+    # (evidence/AE_g2_abort_scr.out, measured identical 2026-12-02).
     ("BDOSXE-A", "build_bdosxe_disk.py", ("--answers", "2,0,0,0,0,0")),
     # BDOSXW: write-protect on file writes -- FOPEN a file the protected disk holds, WRSEQ,
     # WRBLK, FCLOSE -- with BDOSXE's handler answering Ignore.
     ("BDOSXW", "build_bdosxw_disk.py"),
     # BDOSXM: the console-output matrix -- every byte 0..255 through CONOUT / DIRIO / STROUT /
     # after ESC / after the graphic prefix, plus 7 extras; ($F237), CSRX, CSRY and A per case.
-    # 0 of 5151 bytes differ (scratchpad/AE_g7_xm.out); nothing excused.
+    # 0 of 5151 bytes differ (evidence/AE_g7_xm.out); nothing excused.
     ("BDOSXM", "build_bdosxm_disk.py"),
     # BDOSXG-TWICE: a WRBLK that fits, then one that cannot (2 clusters free) from record 0
     # with other bytes -- the CF-3300 refuses it whole (A 1, HL 0) and leaves the file as the
@@ -129,25 +129,25 @@ EXERCISERS = [
     ("BDOSX8", "build_bdosx8_disk.py"),
     # BDOSX9: the functions tools/entry_table.py found not measured -- CURDRV, SELDSK, ALLOC,
     # SFIRST/SNEXT (both DTAs), CONOUT, FMAKE/WRZER/FCLOSE (the written FCB), AUXOUT, and
-    # the seven numbers MSX-DOS 1 does not use (scratchpad/bdosx9_run6.out).
+    # the seven numbers MSX-DOS 1 does not use (evidence/bdosx9_run6.out).
     ("BDOSX9", "build_bdosx9_disk.py"),
     # BUFINX: BDOS $0A BUFIN with "AB" + Return typed by the harness -- the buffer (max,
-    # count, characters) is byte-identical to the CF-3300's (scratchpad/bufinx_both1.out).
+    # count, characters) is byte-identical to the CF-3300's (evidence/bufinx_both1.out).
     # The capture is the buffer only: the exit registers differ (the CF-3300 leaves A = the
     # CR) and are outside the contract.
     ("BUFINX", "build_bufinx_disk.py"),
     # The last entries tools/entry_table.py counted not measured, each probe recording its
     # contract only (the other registers differ outside it and are not captured): AUXINX --
-    # BDOS $03 AUXIN's A ($1A on both; scratchpad/auxinx_both2.out); DSKENT -- the disk
+    # BDOS $03 AUXIN's A ($1A on both; evidence/auxinx_both2.out); DSKENT -- the disk
     # ROM's MTOFF / DSKCHG / GETDPB through CALSLT (Cy, DSKCHG's B, GETDPB's DPB); DSKCHG --
     # DSKCHG's B / Cy after 0 / 1 / 3 / 10 s idle and the DPB it refreshes
-    # (scratchpad/dskchg_ours3.out).
+    # (evidence/dskchg_ours3.out).
     ("AUXINX", "build_auxinx_disk.py"),
     ("DSKENT", "build_dskent_disk.py"),
     ("DSKCHG", "build_dskchg_disk.py"),
     # WRZER: BDOS $28 against $22 WRRND at RR 20 of an empty file, over clusters WRABS
     # filled with $CC first -- WRZER's records 0..19 read zero, WRRND's the disk's $CC;
-    # records past the end answer A = 1 (scratchpad/wrzer_stock3.out / wrzer_stock4.out).
+    # records past the end answer A = 1 (evidence/wrzer_stock3.out / wrzer_stock4.out).
     ("WRZER", "build_wrzer_disk.py"),
     # MSX-DOS programs of rising complexity, our own .COMs (probes/disk/dosl/), each
     # comparing only its contract block. D2: TYPE -- COMMAND.COM read sequentially to the
@@ -160,7 +160,7 @@ EXERCISERS = [
     ("DOSL-D2", "build_dosl_disk.py", ["--prog", "d2type"]),
     # settle 220: ours writes through (no record left in the shared buffer between calls),
     # so this COPY takes 153.2 s on our side against the CF-3300's 93.0
-    # (scratchpad/SMX_d3_400b.out); a shorter settle ends it before its anchor.
+    # (evidence/SMX_d3_400b.out); a shorter settle ends it before its anchor.
     ("DOSL-D3", "build_dosl_disk.py", ["--prog", "d3copy", "--settle", "220"]),
     # D4: DIR -- "*.COM" through SFIRST / SNEXT (names, sizes, the first raw DTA),
     # counts of "*.SYS" / "*.*", ALLOC.
@@ -231,14 +231,14 @@ def _flag_val(argv: list[str], flag: str, default, cast):
 ALLOWLIST = {
     # The FCB date (+20/21), +24 and dirloc (+25) entries are matched, not excused: FMAKE/FOPEN
     # fill +20..25 and a write dates the FCB and clears +24's 40h, as the CF-3300 does. Keeping
-    # entries there would hide a regression at those bytes (scratchpad/fcbfill_bdos_excused2.out).
+    # entries there would hide a regression at those bytes (evidence/fcbfill_bdos_excused2.out).
     "BDOSX": {},
     # DOSL-D6 has no entry: SETRND answers as all three references do (RR = 1 + (RS >> 1) x
     # 65536), and an excuse would hide a regression to the CP/M rule.
     "DOSL-D6": {},
     # DOSL-D7: the CF-3300's own WRBLK-0 truncation leaves the file unclosable -- FCLOSE
     # answers $FF, writes the entry and never the FAT chain, so SORTED.TXT's clusters read free
-    # on its disk (scratchpad/dosl_d7_trunc_stock.out; the signed-off divergence in
+    # on its disk (evidence/dosl_d7_trunc_stock.out; the signed-off divergence in
     # docs/archive/disk/diskbasic-option-surface.md, "`$26` WRBLK shrink"). The bytes downstream are
     # stock's broken file; ours is pinned at each one (an (ours, reason) entry), so the excuse
     # cannot hide a regression of ours.
@@ -273,7 +273,7 @@ ALLOWLIST = {
         0x01E4: "regs rec0 FREN($17) L — ditto (undefined; A=FF is pinned)",
     },
     # BDOSXE, BDOSXT and BDOSXW have no entries: their handler and register calls match the
-    # CF-3300 (scratchpad/AE_dskiocyl2.out, scratchpad/AE_stime1.out, scratchpad/AE_wps4v_steps.out).
+    # CF-3300 (evidence/AE_dskiocyl2.out, evidence/AE_stime1.out, evidence/AE_wps4v_steps.out).
     "BDOSX8": {
         # The post-WRSEQ FCB position (+12 EX / +32 CR), running size (+16..19), first cluster
         # (+26/27), current cluster (+28/29), rec-in-cluster (+30) and the date/dirloc bytes

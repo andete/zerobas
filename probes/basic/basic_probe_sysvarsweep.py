@@ -200,7 +200,7 @@ REHOMED = [
     ("ONELIN", 0xF6B9,  2, 0xF6B9, "HONOURED"),
     ("ONEFLG", 0xF6BB,  1, 0xF6BB, "HONOURED"),
     # ARYTAB moved to $F6C4 and $E1C0 is vacated: the whole pointer chain is
-    # published (VARTAB/STREND rows below). scratchpad/ptrchain_probe.py --after: 0/9.
+    # published (VARTAB/STREND rows below). evidence/ptrchain_probe.py --after: 0/9.
     ("ARYTAB", 0xF6C4,  2, 0xF6C4, "HONOURED"),
     ("VARTAB", 0xF6C2,  2, 0xF6C2, "HONOURED"),
     ("STREND", 0xF6C6,  2, 0xF6C6, "HONOURED"),

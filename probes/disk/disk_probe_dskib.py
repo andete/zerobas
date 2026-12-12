@@ -6,7 +6,7 @@ One physical drive, two logical ones (Joost 2026-10-09: "yeah, we need to have t
 prompt mechanism"). On the CF-3300, addressing the other logical drive prints, from a
 fresh line, `Insert diskette for drive B:` / `and strike a key when ready`, waits for
 one key and carries on with the same disk; the same drive again is silent; a name or
-drive argument without B: is A: (scratchpad/dskib_run.out, _run2, _run3). Each case
+drive argument without B: is A: (evidence/dskib_run.out, _run2, _run3). Each case
 boots a fresh copy of disk/test720.dsk; an empty typed line is the Enter that strikes
 the key. NOT covered: COPY "A:X" TO "B:Y", which prompts per buffer there and once
 here (filed in D-DSKIB).

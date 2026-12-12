@@ -1,7 +1,7 @@
 # D-INSTRTM — `INSTR` with a non-string operand said Syntax error; both references say Type mismatch
 
 *2026-08-29. `basic/str-engine.asm` (`ev_f_instr`'s two decline tails). Probe
-`scratchpad/instrtm_probe.py`, arms `scratchpad/instrtm_knives.py`.*
+`evidence/instrtm_probe.py`, arms `evidence/instrtm_knives.py`.*
 
 **Cost: +10 B of the low region** (134 → 124 B free; page 1 unchanged at 349).
 **Rows: 18, DIFF 5 → 0.**

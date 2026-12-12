@@ -1,8 +1,8 @@
 # D-FORFLOAT — a FOR loop that is not int16 arithmetic
 
 Status: **SHIPPED** 2026-09-27 (AGREE 15/15). Item: `TODO.md` D-FORFLOAT (TIER 1); its speed price is D-FORFAST (TIER 5). §3.3 changed in the build: the FOR body could NOT move to a tenant (eval is main page 1), so D-CARVECAS funded it; and slots keep their own type (TODO has both corrections).
-Evidence: [`scratchpad/forfloat_probe.py`](../scratchpad/forfloat_probe.py) →
-[`scratchpad/forfloat_run.out`](../scratchpad/forfloat_run.out) (AGREE 4/15),
+Evidence: [`evidence/forfloat_probe.py`](../evidence/forfloat_probe.py) →
+[`evidence/forfloat_run.out`](../evidence/forfloat_run.out) (AGREE 4/15),
 the reference's frame layout in [`docs/reference-stack-frames.md`](reference-stack-frames.md) §2.
 
 ## 1. What is wrong
@@ -81,7 +81,7 @@ keeps `nx_miss`'s walk (`add hl,FOR_FRAME`) unchanged. The ruled frame economy
   bytes it frees fund NEXT.
 * **`FOR_CUR`** (the frame's working copy, `$E045`, 11 B, abutting `CSP` at
   `$E050`) must become 25 B. `tools/ram_map.py` lists unattributed runs
-  (`$E41E..$E4F2`, `$F195..$F200`) — candidates only; `scratchpad/ramfree_probe.py`
+  (`$E41E..$E4F2`, `$F195..$F200`) — candidates only; `evidence/ramfree_probe.py`
   must confirm one before it is claimed ([[deffn-ramhunt-slice]]).
 
 ### 3.4 The price, stated before it is paid

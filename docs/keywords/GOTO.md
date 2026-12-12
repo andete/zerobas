@@ -83,8 +83,8 @@ Error 8
 ```
 
 Run on the VG-8020 and on zerobas on 2026-10-09; both print exactly this
-([`kwdoc_goto.out`](../../scratchpad/kwdoc_goto.out), from
-[`kwdoc_examples.py`](../../scratchpad/kwdoc_examples.py)).
+([`kwdoc_goto.out`](../../evidence/kwdoc_goto.out), from
+[`kwdoc_examples.py`](../../evidence/kwdoc_examples.py)).
 
 ## The specification
 
@@ -104,7 +104,7 @@ The tables are generated from the checks, so a sentence here cannot say more tha
 **Evidence.** One probe, [`probes/basic/spec/kgosub.py`](../../probes/basic/spec/kgosub.py) (on the shared RAM-record
 harness [`ramrec.py`](../../probes/basic/spec/ramrec.py)), typed on both machines as two programs, groups FX (the first
 run's cases) and FY (goldfish pass 1's separating cases); run file
-[`scratchpad/KGS_run1.out`](../../scratchpad/KGS_run1.out) (2026-11-25). Each case is a block of 30 lines from its base
+[`evidence/KGS_run1.out`](../../evidence/KGS_run1.out) (2026-11-25). Each case is a block of 30 lines from its base
 n: line n starts from nothing (`CLEAR`, `ON ERROR` set again), runs the statement(s) under test and ends `GOTO n+25`;
 the case's own target lines sit at n+5 .. n+20 (an FY case may add an ABSOLUTE line, 6553 or 7000, far past every
 case); n+25 records the first and the last error (RESUME NEXT carries on after one), a counter WN% and WP%, the bits
@@ -186,7 +186,7 @@ not yet proven is **RAM usage**.
   inside `FOR I=GO TO 3` (error 2 on both).
 - **`IF 1 GOTO` with no line number was `Syntax error` here** (fixed
   2026-10-24, D-IFGOTOBARE): on the VG-8020 a `GOTO` after `IF`'s condition
-  without a line number works as `THEN` ([`ifgoto_run.out`](../../scratchpad/ifgoto_run.out), [after](../../scratchpad/ifgoto_after.out)).
+  without a line number works as `THEN` ([`ifgoto_run.out`](../../evidence/ifgoto_run.out), [after](../../evidence/ifgoto_after.out)).
 - **A jump stored as a line POINTER was a Syntax error** (fixed 2026-10-12,
   D-BASICROM). After a jump runs, the reference rewrites its operand from a line
   number into the address of the line, in the program text itself; a program
@@ -195,7 +195,7 @@ not yet proven is **RAM usage**.
   cartridge stopped at its first GOSUB. zerobas now follows it (it never writes
   it). `RESTORE` is not one of them: the reference answers a pointer there
   with `Undefined line number`, and so does zerobas
-  ([`basicrom_gate.out`](../../scratchpad/basicrom_gate.out)).
+  ([`basicrom_gate.out`](../../evidence/basicrom_gate.out)).
 - **Big line numbers wrapped** (fixed 2026-08-01, D-LNREF). `GOTO 99999` was
   stored as a jump to line 34463. The reference neither wraps nor refuses: it
   splits the digits at 65529, the same ceiling as a program line's own number

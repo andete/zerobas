@@ -120,7 +120,7 @@
         THIS ENTRY SPECIFIES IS THE THING THAT IS WRONG.** `$E058` (the head of
         the retired `GOSUB_STK` window `sysvars.inc` marks `; FREE-RAM`) was
         **measured** rather than trusted:
-        [`scratchpad/ramfree_e058.py`](../../scratchpad/ramfree_e058.py) fills
+        [`evidence/ramfree_e058.py`](../../evidence/ramfree_e058.py) fills
         `$E058..$E07F` with `$AA`, works a line store, `GOSUB`/`RETURN` (this IS
         the retired GOSUB stack), `FOR`/`NEXT`, string ops, `DEF FN` and `CLEAR`,
         and reads **0 of 40 bytes changed**. With that cell the 11 B build is
@@ -132,7 +132,7 @@
         whole fix moves the headroom by **four bytes**.
         🎯 **AND THE ~500 B IS NOW A FORMULA, NOT A GUESS — AND IT REFRAMES THE
         WHOLE ITEM** (D-HIMEMRES,
-        [`scratchpad/himem_reserve.py`](../../scratchpad/himem_reserve.py)). Sweeping
+        [`evidence/himem_reserve.py`](../../evidence/himem_reserve.py)). Sweeping
         `CLEAR <pool>,TXTTAB+<gap>` over three knobs and reading `FRE(0)`:
 
             reserve R = gap − pool − FRE(0)
@@ -164,7 +164,7 @@
         that do not exist here. That is a faithfulness call about a measured
         architectural difference, not a bug.
         🟢 **THE ROW EXISTS AND THE FIX SHIPPED (2026-09-05, D-TXTCEIL)**
-        ([`scratchpad/prgend_overrun.py`](../../scratchpad/prgend_overrun.py)). After
+        ([`evidence/prgend_overrun.py`](../../evidence/prgend_overrun.py)). After
         `CLEAR 300,TXTTAB+1000`, 25 typed `REM` lines cross a pool floor 700 B
         above the text base:
 
@@ -218,7 +218,7 @@
         `make ramfree-acceptance` already fills EVERY declared window and fills
         that one across 11 workload rows on every battery run, so the cell's
         freedom is **gated**, not measured once.
-        [`scratchpad/ramfree_e058.py`](../../scratchpad/ramfree_e058.py) is kept as the
+        [`evidence/ramfree_e058.py`](../../evidence/ramfree_e058.py) is kept as the
         pre-flight it was — it ran before the claim was shrunk — and is not the
         standing check.
         🙋 **Still his**: whether `FRE(0)` should AGREE with the references, which
@@ -263,14 +263,14 @@
         ✅ **DECIDED BY JOOST 2026-09-07: DO NOT RESERVE BUFFERS WE DO NOT USE
         — with the caveat that we must be SURE we do not need them if the
         references do.** That caveat is now measured
-        ([`scratchpad/twochan_probe.py`](../../scratchpad/twochan_probe.py)):
+        ([`evidence/twochan_probe.py`](../../evidence/twochan_probe.py)):
         | row | case | CF-3300 | zerobas |
         |---|---|---|---|
         | `t.solo` | one channel, three reads | `AAA,AAA,AAA` | `AAA,AAA,AAA` |
         | `t.two` | **two channels, interleaved** | `AAA,BBB,AAA` | `AAA,BBB,AAA` |
         🔴 **REFUTED THE NEXT HOUR (2026-09-07, D-FIELDALIAS) — THE HAZARD DOES
         FIRE, AND THE SEQUENTIAL ROW WAS THE WRONG SHAPE TO SEE IT.**
-        [`scratchpad/fieldalias_probe.py`](../../scratchpad/fieldalias_probe.py):
+        [`evidence/fieldalias_probe.py`](../../evidence/fieldalias_probe.py):
         | field | CF-3300 | zerobas | |
         |---|---|---|---|
         | `P$` = `F$` after its own `GET #1,1` | `AAAAAAAA` | `AAAAAAAA` | SAME |
@@ -297,7 +297,7 @@
         the fix shape is not obvious — per-channel record backing, or refreshing
         the field descriptors at `fch_select`.
         🔴 **AND THE WRITE HALF CORRUPTS THE DISK (2026-09-07, D-FIELDWRITE,
-        [`scratchpad/fieldwrite_probe.py`](../../scratchpad/fieldwrite_probe.py)).**
+        [`evidence/fieldwrite_probe.py`](../../evidence/fieldwrite_probe.py)).**
         | row | | CF-3300 | zerobas | |
         |---|---|---|---|---|
         | `w.two` | two channels open, both FIELDed, both written | `11111111/22222222` | **`22222222/22222222`** | 🔴 DIFF |
@@ -397,7 +397,7 @@
         the switch machinery itself uses. ⚠️ **Not established** — the arms were
         reverted rather than instrumented [[a-mechanism-inferred-from-one-observation]].
         ✅ **AND JOOST'S QUESTION IS ANSWERED (2026-09-07, D-RESERVE,
-        [`scratchpad/reserve_probe.py`](../../scratchpad/reserve_probe.py)): THE
+        [`evidence/reserve_probe.py`](../../evidence/reserve_probe.py)): THE
         REFERENCE RESERVES UP FRONT FOR `MAXFILES`, NOT AS CHANNELS ARE OPENED,
         AND THE BLOCK IS NOT SIZED BY `LEN=`.**
         | case | base | +open #1 | +open #2 | closed |
@@ -414,7 +414,7 @@
         the reference uses (267 × MAXFILES); it is not waste peculiar to us, and
         "allocate only what is opened" is not what the reference does either.
         ✅ **AND IT TRACKS `MAXFILES` EXACTLY (2026-09-07, D-MAXFRE,
-        [`scratchpad/maxfiles_probe.py`](../../scratchpad/maxfiles_probe.py))** — one
+        [`evidence/maxfiles_probe.py`](../../evidence/maxfiles_probe.py))** — one
         program, stepping `MAXFILES` 0→4 and printing `FRE(0)` after each change
         (it must be PRINTED, not held in a variable: `MAXFILES` clears them):
         | MAXFILES | VG-8020 | CF-3300 | zerobas |

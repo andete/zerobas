@@ -82,10 +82,10 @@ itself, so only 60 and up belong to the disk ROM.
 VG-8020 with no disk interface prints `Unprintable error` for every one of
 them, and with a disk interface (a Philips NMS 1200) all twelve print -- the
 ones above, plus 67 `Too many files` and 71 `Rename across disk`
-([readings](../../scratchpad/AE_errtexts_vg.out)). zerobas's disk ROM prints
+([readings](../../evidence/AE_errtexts_vg.out)). zerobas's disk ROM prints
 all twelve since 2026-12-03, under zerobas's BASIC and under a foreign one;
 the diskless zerobas build prints `Unprintable error` for them, as the
-diskless VG-8020 does ([readings](../../scratchpad/AE_errtexts_zb.out)).
+diskless VG-8020 does ([readings](../../evidence/AE_errtexts_zb.out)).
 Code 72 has no text on either.
 
 **The `Unprintable error` rule.** `ERROR n` accepts any code from 1 to 255
@@ -164,8 +164,8 @@ clearing `ERR` and keeping `ERL`; line 50 disarms the handler, so its error
 stops the program. The last two commands are typed at the prompt.
 
 Run on the VG-8020 and on zerobas on 2026-10-09; both print exactly this
-([`kwdoc_errors.out`](../../scratchpad/kwdoc_errors.out), from
-[`kwdoc_examples.py`](../../scratchpad/kwdoc_examples.py)).
+([`kwdoc_errors.out`](../../evidence/kwdoc_errors.out), from
+[`kwdoc_examples.py`](../../evidence/kwdoc_examples.py)).
 
 ## Differences from the reference
 
@@ -175,7 +175,7 @@ Run on the VG-8020 and on zerobas on 2026-10-09; both print exactly this
   row reaches them yet.
 - **`ERROR 60` to `ERROR 64` on the diskless build** print the CF-3300's disk
   messages; the VG-8020 prints `Unprintable error` (D-NODISKERRTXT, TIER 6,
-  [`errtext6064_run.out`](../../scratchpad/errtext6064_run.out)). Code 65 is
+  [`errtext6064_run.out`](../../evidence/errtext6064_run.out)). Code 65 is
   held in the same table.
 
 ## What we found, and how
@@ -186,37 +186,37 @@ Run on the VG-8020 and on zerobas on 2026-10-09; both print exactly this
   `SQR` and `LOG` of a bad value, `(-2)^.5` and `ASC("")` now stop the
   expression where they are found: in `A=1/0+USR(0)` the `USR` call no longer
   runs, as on the reference
-  ([`deferr_side_run.out`](../../scratchpad/deferr_side_run.out)). The error
+  ([`deferr_side_run.out`](../../evidence/deferr_side_run.out)). The error
   message was already the same; only what ran before it differed.
   Since 2026-10-28 every `Overflow` inside an expression stops at once too --
   `EXP`, `VAL`, a too-long `&B` number, `CINT`, the operands of `AND`, `OR`,
   `XOR`, `NOT` and `\`, a float multiply or divide, and a power that
   overflows (`10^1000`, `.5^-2000`,
-  [`deferr4_run.out`](../../scratchpad/deferr4_run.out))
-  ([`deferr2_run.out`](../../scratchpad/deferr2_run.out),
-  [`deferr2b_run.out`](../../scratchpad/deferr2b_run.out)); an overflow when
+  [`deferr4_run.out`](../../evidence/deferr4_run.out))
+  ([`deferr2_run.out`](../../evidence/deferr2_run.out),
+  [`deferr2b_run.out`](../../evidence/deferr2b_run.out)); an overflow when
   the value is stored (`A%=40000`) comes after the expression on both
   machines. So does a `Syntax error` inside an expression -- `SQR()`, a bare
   `USR`, `VAL("&")` -- since the same day
-  ([`deferr3_run.out`](../../scratchpad/deferr3_run.out)), and `EOF` on a
+  ([`deferr3_run.out`](../../evidence/deferr3_run.out)), and `EOF` on a
   screen or printer channel, `Illegal function call`
-  ([`deferr5_run.out`](../../scratchpad/deferr5_run.out)). Other faults are
+  ([`deferr5_run.out`](../../evidence/deferr5_run.out)). Other faults are
   still noted and reported a moment later
   ([spec](../spec-basic-deferr-study.md)).
 - **The value type an error hook sees differed for five faults** (fixed
   2026-10-27, D-ERRVALTYP, with the family above). At the moment of the error
   `VALTYP` (`&HF663`) holds the type of whatever the reference last evaluated:
   `SQR(-1)`, `LOG(0)`, `/` and `(-2)^.5` 8, `ASC("")` 3, `\` and `0^-1` 2
-  ([`herro_run2.out`](../../scratchpad/herro_run2.out); zerobas now
-  [`deferr1_herro.out`](../../scratchpad/deferr1_herro.out)). Machine code in
+  ([`herro_run2.out`](../../evidence/herro_run2.out); zerobas now
+  [`deferr1_herro.out`](../../evidence/deferr1_herro.out)). Machine code in
   `H.ERRO` can read it; nothing in BASIC itself can.
 - **The error hook `H.ERRO` was never called** (fixed 2026-10-27, D-HERRO).
   The VG-8020 calls the published hook at `&HFFB1` once for every error,
   trapped or not, before `ERR` is set, with the code in register E, and takes
   the code back from E afterwards: a hook that puts 5 there turns `ERROR 7`
   into `Illegal function call`
-  ([`herro2_run.out`](../../scratchpad/herro2_run.out), from
-  [`herro2_probe.py`](../../scratchpad/herro2_probe.py)). zerobas never called
+  ([`herro2_run.out`](../../evidence/herro2_run.out), from
+  [`herro2_probe.py`](../../evidence/herro2_probe.py)). zerobas never called
   it, so machine code that watches for errors saw nothing. Every error now goes
   through it.
 - **A malformed `ERROR` argument was always error 5** (fixed 2026-10-24,

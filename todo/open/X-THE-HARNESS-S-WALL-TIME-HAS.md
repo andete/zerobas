@@ -1,5 +1,5 @@
-- [ ] **Harness wall time has a ~5.7 s periodic stall costing ~50 % of an emulator gate; re-measure idle** Measured 2026-08-25, `scratchpad/harness_walltime.py`
-      (attribution over a real probe) and `scratchpad/harness_tail.py` (minimal
+- [ ] **Harness wall time has a ~5.7 s periodic stall costing ~50 % of an emulator gate; re-measure idle** Measured 2026-08-25, `evidence/harness_walltime.py`
+      (attribution over a real probe) and `evidence/harness_tail.py` (minimal
       reproducer, phase-split).
       🤖 **AUTONOMOUS** — re-measure on an idle host first; feeds D-TESTSTRATEGY (marked 2026-12-05: its old marker came from TODO.md prose that followed its stub, not from the item)
 
@@ -33,7 +33,7 @@
       with the GUI rendering the session that MEASURED it. On an idle host or in
       CI it may be absent or entirely different, and a harness redesign priced
       against it would repeat D-PAINTSCAN's mistake — optimising against an
-      unvalidated model. **RE-RUN `python3 scratchpad/harness_tail.py` ON AN IDLE
+      unvalidated model. **RE-RUN `python3 evidence/harness_tail.py` ON AN IDLE
       MACHINE FIRST** (~3 min, N=250); it prints the stall positions and the
       count/time period directly. If the stall survives an idle host, the lever is
       to spawn FEWER emulators (batching where a probe's hold allows it), since

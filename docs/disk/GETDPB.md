@@ -9,7 +9,7 @@ SPDX-License-Identifier: BSD-2-Clause
 > found no unpinned behaviour that rounds 6-7 left open -- a failed read does not restart DSKCHG's count, B $FF
 > means "differs" (C above or below) -- only combinations, now [A] below, and citations, fixed
 > (docs/spec-method.md §7, the small-call stop). Seven measured rounds; rounds 3-7 answer passes 1-3
-> (scratchpad/DENT_review1.md to DENT_review3.md). Measured on the VG-8020 with an
+> (evidence/DENT_review1.md to DENT_review3.md). Measured on the VG-8020 with an
 > NMS 1200 disk interface.
 
 ## Summary
@@ -25,7 +25,7 @@ zerobas's disk ROM reads the disk instead, and fills the block of the format on 
 says; with no disk it fails (A 2, carry set) (D-GETDPBMEDIA).
 
 **A third interface.** Which media bytes GETDPB takes is the interface's: the NMS 8250's built-in drive (rows
-N, scratchpad/XDENT1_run3.out to XDENT7_run3.out) writes the same 18 bytes for $F8, $F9 and $FA, and REFUSES $FC .. $FF with the
+N, evidence/XDENT1_run3.out to XDENT7_run3.out) writes the same 18 bytes for $F8, $F9 and $FA, and REFUSES $FC .. $FF with the
 carry set and nothing written (R-GD-REFUSE), where the NMS 1200 takes all eight; its A and HL index its own table.
 
 ## The specification
@@ -34,10 +34,10 @@ References: the Philips VG-8020 with an NMS 1200 disk interface (row `D`). Ours:
 The VG-8020 alone (row `N`) has no disk ROM, so nothing is called there.
 
 **Evidence.** **[XE1 n]** / **[XE2 n]** / **[XE3 n]** / **[XE5 n]**: step `n` of the XDENT1 probe, run 1
-([`scratchpad/XDENT1_run1.out`](../../scratchpad/XDENT1_run1.out)), or of XDENT2, run 1
-([`scratchpad/XDENT2_run1.out`](../../scratchpad/XDENT2_run1.out)), or of XDENT3, run 1
-([`scratchpad/XDENT3_run1.out`](../../scratchpad/XDENT3_run1.out)), or of XDENT5, run 1, with drive A
-EMPTY ([`scratchpad/XDENT5_run1.out`](../../scratchpad/XDENT5_run1.out)). `probes/bios/spec/xdent1.asm`
+([`evidence/XDENT1_run1.out`](../../evidence/XDENT1_run1.out)), or of XDENT2, run 1
+([`evidence/XDENT2_run1.out`](../../evidence/XDENT2_run1.out)), or of XDENT3, run 1
+([`evidence/XDENT3_run1.out`](../../evidence/XDENT3_run1.out)), or of XDENT5, run 1, with drive A
+EMPTY ([`evidence/XDENT5_run1.out`](../../evidence/XDENT5_run1.out)). `probes/bios/spec/xdent1.asm`
 to `xdent5.asm` document the frame (XDSK1's H.STKE cartridge, drive A holding the generated empty 720 KB
 disk) and the 30-byte record: A, F, B, C, D, E, H, L, the interrupt state after, and the 21 bytes from
 HL ($A400, filled with $E5 before each call). Every case enters with A 0 (drive A), F 0, DE 0, HL
@@ -66,7 +66,7 @@ $A400, interrupts off; B and C as the probe lists.
 
 ## On later generations (MSX2, MSX2+)
 
-Measured 2026-11-23 on the HB-F900 and NMS 8250 (MSX2) and the FS-A1WSX (MSX2+), each with its own built-in drive and disk ROM: the page's probes through `probes/bios/biosl_run.py --row msx2all` ([scratchpad/AE_m1on2/xdent1.out](../../scratchpad/AE_m1on2/xdent1.out), [scratchpad/AE_m1on2/xdent2.out](../../scratchpad/AE_m1on2/xdent2.out), [scratchpad/AE_m1on2/xdent3.out](../../scratchpad/AE_m1on2/xdent3.out), [scratchpad/AE_m1on2/xdent5.out](../../scratchpad/AE_m1on2/xdent5.out)); triage [scratchpad/m1on2-triage-disk.md](../../scratchpad/m1on2-triage-disk.md). Each rule's check was run on each machine's capture: the NMS 8250's in row N (its own interface's row, which it reproduces), the others' in the VG-8020 + NMS 1200's.
+Measured 2026-11-23 on the HB-F900 and NMS 8250 (MSX2) and the FS-A1WSX (MSX2+), each with its own built-in drive and disk ROM: the page's probes through `probes/bios/biosl_run.py --row msx2all` ([evidence/AE_m1on2/xdent1.out](../../evidence/AE_m1on2/xdent1.out), [evidence/AE_m1on2/xdent2.out](../../evidence/AE_m1on2/xdent2.out), [evidence/AE_m1on2/xdent3.out](../../evidence/AE_m1on2/xdent3.out), [evidence/AE_m1on2/xdent5.out](../../evidence/AE_m1on2/xdent5.out)); triage [evidence/m1on2-triage-disk.md](../../evidence/m1on2-triage-disk.md). Each rule's check was run on each machine's capture: the NMS 8250's in row N (its own interface's row, which it reproduces), the others' in the VG-8020 + NMS 1200's.
 
 | rule | HB-F900 | NMS 8250 | FS-A1WSX |
 |---|---|---|---|
@@ -74,7 +74,7 @@ Measured 2026-11-23 on the HB-F900 and NMS 8250 (MSX2) and the FS-A1WSX (MSX2+),
 | R-GD-REGS | A = B - $F8 (row N's index); HL $74CA + 18 x (B - $F7) [M] | holds (row N) [M] | A = B - $F8; interrupts ON; HL the NMS 1200's [M] |
 | every other rule | holds [M] | holds [M] | holds [M] |
 
-**On the turbo R** (FS-A1GT / FS-A1ST, measured 2026-11-23, D-TRSPEC): every case gives the same bytes as on the FS-A1WSX, on both models: the FS-A1WSX column above holds; xdent5's one other byte is DSKCHG's HL (a disk work-area pointer, [DSKCHG](DSKCHG.md)), not GETDPB's [M] ([AE_trall/xdent1.out](../../scratchpad/AE_trall/xdent1.out), [AE_trall/xdent2.out](../../scratchpad/AE_trall/xdent2.out), [AE_trall/xdent3.out](../../scratchpad/AE_trall/xdent3.out), [AE_trall/xdent5.out](../../scratchpad/AE_trall/xdent5.out); overview: [turbor/remeasured.md](../turbor/remeasured.md)).
+**On the turbo R** (FS-A1GT / FS-A1ST, measured 2026-11-23, D-TRSPEC): every case gives the same bytes as on the FS-A1WSX, on both models: the FS-A1WSX column above holds; xdent5's one other byte is DSKCHG's HL (a disk work-area pointer, [DSKCHG](DSKCHG.md)), not GETDPB's [M] ([AE_trall/xdent1.out](../../evidence/AE_trall/xdent1.out), [AE_trall/xdent2.out](../../evidence/AE_trall/xdent2.out), [AE_trall/xdent3.out](../../evidence/AE_trall/xdent3.out), [AE_trall/xdent5.out](../../evidence/AE_trall/xdent5.out); overview: [turbor/remeasured.md](../turbor/remeasured.md)).
 
 ## Open (not measured)
 

@@ -399,7 +399,7 @@ def side_output(params: dict) -> str | None:
     file the caller reads afterwards -- a tape recorded with `cassetteplayer
     new`, a printer log read straight from disk -- needs that file too, and a hit
     cannot recreate it (cassave / tapebios replayed screens with no tape behind
-    them: scratchpad/AE_speed_cassave2.out, AE_speed_tapebios2.out). So they run
+    them: evidence/AE_speed_cassave2.out, AE_speed_tapebios2.out). So they run
     live. A printer log returned inside the capture (`screen_printer`) is part
     of the reading and stays cacheable."""
     text = json.dumps(params.get("prologue") or (), default=str)

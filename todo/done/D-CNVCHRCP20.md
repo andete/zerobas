@@ -7,4 +7,4 @@
         ("F = $A3 (NZ and C)" for a converted code); zerobas's old cnvchr-flags.patch is gone from cbios-repack/.
         tools/spec_live.py on docs/bios/CNVCHR.md, zerobas measured live: 7 rules, 0 failing -- R-V-F (the whole F:
         $42 after the header, $A3 after a conversion, $41 OR (A AND $28) otherwise) holds in all 1536 cases
-        ([`AE_cnvchr_live.out`](../../scratchpad/AE_cnvchr_live.out); predicted: hit).
+        ([`AE_cnvchr_live.out`](../../evidence/AE_cnvchr_live.out); predicted: hit).

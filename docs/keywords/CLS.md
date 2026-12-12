@@ -59,8 +59,8 @@ Cursor at 0  0
 ```
 
 Run on the VG-8020 and on zerobas on 2026-10-09; both print exactly this
-([`kwdoc_cls.out`](../../scratchpad/kwdoc_cls.out), from
-[`kwdoc_examples.py`](../../scratchpad/kwdoc_examples.py)).
+([`kwdoc_cls.out`](../../evidence/kwdoc_cls.out), from
+[`kwdoc_examples.py`](../../evidence/kwdoc_examples.py)).
 
 ## Differences from the reference
 
@@ -74,7 +74,7 @@ one writes is not the same.
   D-BAREEXTRA, found 2026-09-27). Both machines answer `Syntax error`, but the
   VG-8020 checks for the stray argument first and leaves the screen intact;
   zerobas cleared it, then raised the error. A marker printed just before shows
-  it ([`stmteq_run.out`](../../scratchpad/stmteq_run.out), [after](../../scratchpad/stmteq_after.out)). `END 1` and `STOP 1` had the same shape.
+  it ([`stmteq_run.out`](../../evidence/stmteq_run.out), [after](../../evidence/stmteq_after.out)). `END 1` and `STOP 1` had the same shape.
 - **`CLS` erased the function-key line** (fixed 2026-09-26, D-KEYCLS). C-BIOS's
   own screen clear wipes all 24 rows, so the bottom row came back blank where
   the VG-8020 keeps the labels. `SCREEN 0` and a `WIDTH` change had the same

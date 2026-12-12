@@ -97,7 +97,7 @@
 ; cas_ascii_save (SAVE"CAS:") and oo_dev_cas (OPEN"CAS:" FOR OUTPUT). The loops are
 ; tight so the inter-byte gaps are uniform.
 ;   out: CF set = a TAPOON/TAPOUT error (caller aborts).
-; Evidence: scratchpad/errkeep2_probe.py.
+; Evidence: evidence/errkeep2_probe.py.
 cas_write_ea_header:
                 ld      a,$FF               ; non-zero -> long leader (new file)
                 call    TAPOON

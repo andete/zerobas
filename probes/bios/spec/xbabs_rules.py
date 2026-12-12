@@ -3,7 +3,7 @@
 # SPDX-License-Identifier: BSD-2-Clause
 """docs/bdos/WRABS.md's EXECUTABLE RULES (docs/spec-method.md §3a): WRABS ($30) through $F37D, read back with RDABS
 ($2F), from the XBABS1 probe (probes/bios/spec/xbabs1.asm documents the 8 cases and the 66-byte record: A, F, the FCB,
-the DTA's first 13, HL, the DTA at +383 .. +1024) on two reference rows: run 1 (scratchpad/XBABS1_run1.out, the
+the DTA's first 13, HL, the DTA at +383 .. +1024) on two reference rows: run 1 (evidence/XBABS1_run1.out, the
 VG-8020 + NMS 1200) and run 2 (XBABS1_run2.out, the CF-3300). The DTA's 1040 bytes hold
 ($40 + the case + (i AND $FF) + (i >> 8) x 16) AND $FF before each case."""
 import os
@@ -37,7 +37,7 @@ def cases():
         return _cache["d"]
     d = {"ref": [], "zb": []}
     for run, row in RUNS:
-        t = open(os.path.join(ROOT, "scratchpad", run)).read()
+        t = open(os.path.join(ROOT, "evidence", run)).read()
         for who, key in (("ref", "ref"), ("zb", "ours")):
             b = bytes.fromhex(re.search(rf"CAP {key}\s*:\s*([0-9a-fA-F]+)", t).group(1))
             b += bytes(max(0, 66 * len(FN) - len(b)))
@@ -47,7 +47,7 @@ def cases():
                                  fcb=list(r[2:39]), dta=list(r[39:52]), hl=(r[52] << 8) | r[53],
                                  spots=list(r[54:66])))
     for run, row in RUNS2:
-        t = open(os.path.join(ROOT, "scratchpad", run)).read()
+        t = open(os.path.join(ROOT, "evidence", run)).read()
         for who, key in (("ref", "ref"), ("zb", "ours")):
             b = bytes.fromhex(re.search(rf"CAP {key}\s*:\s*([0-9a-fA-F]+)", t).group(1))
             b += bytes(max(0, 74 * len(FN2) - len(b)))

@@ -99,20 +99,20 @@ A fix sited *there* is a decision about all of them, which is the trap
   Gated as `make nameord-acceptance`, because an honest `rc` no battery collects
   is not an oracle.
   🔴 **And the gate caught me wiring it wrong.** The probe was written into
-  `scratchpad/` and the recipe pointed there; `run_gates.py`'s own selftest **S6
+  `evidence/` and the recipe pointed there; `run_gates.py`'s own selftest **S6
   — "the LIVE premise holds: no emulator recipe leaves the fingerprint"** — went
   RED. The D-GATESKIP fingerprint covers ROMs and probe/test/tool sources, *not*
-  `scratchpad/`, so editing that probe would not have invalidated the skip: the
+  `evidence/`, so editing that probe would not have invalidated the skip: the
   battery could have skipped the entire emulator tier while the gate's own probe
   changed underneath it. I had checked that convention earlier in the session and
   then broke it an hour later. Promoted to `probes/basic/`; S6 green.
 * ⚠️ **The cf3300 side is still in no gate.** `name.as5` / `name.ex5` live only in
-  `scratchpad/sweep_tranche65.py`, a sweep instrument. The row this slice fixed is
+  `evidence/sweep_tranche65.py`, a sweep instrument. The row this slice fixed is
   therefore unguarded against regression on the disk build.
 
 ## D-NAMEGATE — the rows are gated now, and the pins are FACES
 
-The cf3300 rows lived only in `scratchpad/sweep_tranche65.py`, a sweep
+The cf3300 rows lived only in `evidence/sweep_tranche65.py`, a sweep
 instrument, so the row this slice fixed was unguarded against regression on the
 disk build. `make namegate-acceptance` runs all seven.
 

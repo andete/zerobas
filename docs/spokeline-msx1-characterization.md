@@ -14,7 +14,7 @@ The residual's evidence was one row: `arc_big_r400`'s spoke, ref bbox
 `(128,0,129,96)` vs ours `(128,0,128,96)`, sha1 `cd7e5368` vs `76352feb`. The
 banked sha was enough to invert: the reference's 97-pixel plane is uniquely the
 single-crossover column pair with the seam at **y=47**
-([`spokeline_char.py`](../scratchpad/spokeline_char.py) §preamble), and that
+([`spokeline_char.py`](../evidence/spokeline_char.py) §preamble), and that
 plane is reproduced byte for byte by
 
     clamp the endpoint to the screen:  (129,-304) -> (129,0)
@@ -35,7 +35,7 @@ all (its crossover is at y=−104).
   `err += DMIN; if err >= DMAJ: err -= DMAJ, step minor` with `err = DMAJ>>1`.
   Corrected, the model calibrates **16/16** on both machines' banked planes —
   and only then was it allowed to predict
-  ([`spokeline_char2.py`](../scratchpad/spokeline_char2.py)).
+  ([`spokeline_char2.py`](../evidence/spokeline_char2.py)).
 
 ## §3 The measurement: 23 rows, three rounds, every edge
 
@@ -117,6 +117,6 @@ nothing else moved. `sub.rom` `e4fbf667` → `d85a67dc`.
 
 | file | what it does |
 |---|---|
-| [`spokeline_char.py`](../scratchpad/spokeline_char.py) | round 1: endpoint hypotheses, 4 edges + LINE-vs-spoke |
-| [`spokeline_char2.py`](../scratchpad/spokeline_char2.py) | round 2: the calibrated `zline` + which-endpoint rows |
-| [`spokeline_char3.py`](../scratchpad/spokeline_char3.py) | round 3: box outlines |
+| [`spokeline_char.py`](../evidence/spokeline_char.py) | round 1: endpoint hypotheses, 4 edges + LINE-vs-spoke |
+| [`spokeline_char2.py`](../evidence/spokeline_char2.py) | round 2: the calibrated `zline` + which-endpoint rows |
+| [`spokeline_char3.py`](../evidence/spokeline_char3.py) | round 3: box outlines |

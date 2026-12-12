@@ -6,7 +6,7 @@ relational operator after it is evaluated ONCE.
 
 Found by the program ladder's L2_keys: `LPRINT ...;INKEY$="";...` read two keys
 on zerobas -- PRINT rewound to the item's start and ran it through `eval` again
-(scratchpad/inkeycmp_measure.out). The VG-8020 reads one. Rows: INKEY$ and
+(evidence/inkeycmp_measure.out). The VG-8020 reads one. Rows: INKEY$ and
 INPUT$(1) compared inline (the key left over is read back by the next item), a
 string variable / function / literal compared and combined with AND / OR, and a
 plain numeric variable (the first cut of the fix made `PRINT T` a Type mismatch:
@@ -20,7 +20,7 @@ REPO = os.path.dirname(os.path.dirname(HERE))
 sys.path.insert(0, os.path.join(REPO, "probes", "programs"))
 import run_programs                                  # noqa: E402
 
-PROG = "scratchpad/prstr2x_measure.bas"
+PROG = "evidence/prstr2x_measure.bas"
 ROWS = 7
 
 

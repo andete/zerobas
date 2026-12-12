@@ -48,7 +48,7 @@ index 076fb04..57e0937 100644
 -                call    print_debug_hexbyte
 -                ret
 +; zerobas cbios-repack (D-CBIOS032): print_debug_hexnibble / _hexbyte / _hexword are cut --
-+; only the disk ROM's debug paths call them, and the main ROM reaches none (scratchpad/cbios_reach.py).
++; only the disk ROM's debug paths call them, and the main ROM reaches none (evidence/cbios_reach.py).
 diff --git a/src/main.asm b/src/main.asm
 index 257d84d..86d9788 100644
 --- a/src/main.asm
@@ -171,7 +171,7 @@ index 257d84d..86d9788 100644
 -                ld      de,str_syntax_error
 -                jp      print_error
 +; zerobas cbios-repack (D-CBIOS032): SYNCHR / CHRGTR -- zerobas overlays the vector with its own body and
-+; nothing in the merged ROM reaches C-BIOS's (zerobas scratchpad/cbios_reach.py), so it is cut.
++; nothing in the merged ROM reaches C-BIOS's (zerobas evidence/cbios_reach.py), so it is cut.
  
  ;--------------------------------
  ; $0020 DCOMPR
@@ -192,7 +192,7 @@ index 257d84d..86d9788 100644
 -                or      a
 -                ret
 +; zerobas cbios-repack (D-CBIOS032): GETYPR -- zerobas overlays the vector with its own body and
-+; nothing in the merged ROM reaches C-BIOS's (zerobas scratchpad/cbios_reach.py), so it is cut.
++; nothing in the merged ROM reaches C-BIOS's (zerobas evidence/cbios_reach.py), so it is cut.
  
  ;--------------------------------
  ; $0030 CALLF
@@ -212,7 +212,7 @@ index 257d84d..86d9788 100644
 -                pop     af
 -                ; on to OUTDLP
 +; zerobas cbios-repack (D-CBIOS032): OUTDO -- zerobas overlays the vector with its own body and
-+; nothing in the merged ROM reaches C-BIOS's (zerobas scratchpad/cbios_reach.py), so it is cut.
++; nothing in the merged ROM reaches C-BIOS's (zerobas evidence/cbios_reach.py), so it is cut.
  
  ;--------------------------------
  ; $014D OUTDLP
@@ -225,7 +225,7 @@ index 257d84d..86d9788 100644
 -                ei
 -                ret
 +; zerobas cbios-repack (D-CBIOS032): ISCNTC / CKCNTC -- zerobas overlays the vector with its own body and
-+; nothing in the merged ROM reaches C-BIOS's (zerobas scratchpad/cbios_reach.py), so it is cut.
++; nothing in the merged ROM reaches C-BIOS's (zerobas evidence/cbios_reach.py), so it is cut.
  
  ;--------------------------------
  ; $00C6 POSIT
@@ -242,7 +242,7 @@ index 257d84d..86d9788 100644
 -                pop     hl
 -                ret
 +; zerobas cbios-repack (D-CBIOS032): ISFLIO -- zerobas overlays the vector with its own body and
-+; nothing in the merged ROM reaches C-BIOS's (zerobas scratchpad/cbios_reach.py), so it is cut.
++; nothing in the merged ROM reaches C-BIOS's (zerobas evidence/cbios_reach.py), so it is cut.
  
  ;--------------------------------
  ; $00D5 GTSTCK
@@ -254,7 +254,7 @@ index 257d84d..86d9788 100644
 -                ld      iy,(EXPTBL-1)   ; IYH: the main ROM's slot
 -                jp      calslt
 +; zerobas cbios-repack (D-CBIOS032): CALBAS -- zerobas overlays the vector with its own body and
-+; nothing in the merged ROM reaches C-BIOS's (zerobas scratchpad/cbios_reach.py), so it is cut.
++; nothing in the merged ROM reaches C-BIOS's (zerobas evidence/cbios_reach.py), so it is cut.
  
          IF MODEL_MSX != MODEL_MSX1
  ;--------------------------------
@@ -307,7 +307,7 @@ index 718e275..68fb8a5 100644
 -                db		$B2,$B4,$00,$A5,$00,$E3,$00,$00 ;04
 -                db		$00,$00,$90,$00,$00,$00,$00,$00 ;05
 +; zerobas cbios-repack (D-CBIOS032): scode_tbl_graph / _shift_graph / _code / _shift_code
-+; (192 B) are cut -- nothing in C-BIOS reads them (zerobas scratchpad/cbios_reach.py; GRAPH
++; (192 B) are cut -- nothing in C-BIOS reads them (zerobas evidence/cbios_reach.py; GRAPH
 +; and CODE characters are not decoded), so the US build carries them as dead data.
  
  ; vim:ts=8:expandtab:filetype=z8a:syntax=z8a:

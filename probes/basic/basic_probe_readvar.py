@@ -168,7 +168,7 @@ def run_side(side: str, only: list[str]) -> dict:
     if cfg["diska"]:
         kw["diska"] = TEST_DSK
     out = {}
-    # BATCHED (D-BATCH9); `scratchpad/batchcheck.py` found every row identical
+    # BATCHED (D-BATCH9); `evidence/batchcheck.py` found every row identical
     # both ways. Each case's own `cfg["reset"]` is prepended to its lines, and
     # the disk was already shared (TEST_DSK), so nothing about isolation changes
     # except the boot count.

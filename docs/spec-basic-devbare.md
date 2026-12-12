@@ -1,7 +1,7 @@
 # D-DEVBARE — the `FOR` clause is optional on a device channel
 
 *2026-08-30. `basic/files.asm` (the `LPT:`/`CRT:` open arm). Probe
-`scratchpad/devbare_probe.py`, knife `scratchpad/devbare_knives.py`.
+`evidence/devbare_probe.py`, knife `evidence/devbare_knives.py`.
 **Zero bytes.***
 
 ## 1. What was wrong

@@ -108,7 +108,7 @@ MOTOR_OFF:      equ     $09             ; PPI BSR command: Port C bit 4 := 1 (mo
 ; with a short leader is not decoded by the VG-8020, so shortening the leader far
 ; needs the waveform revisited. TAPOON's leader is the reference's HEADER x 1024
 ; cycles (15360 at 1200).
-; Evidence: scratchpad/kwdrain_castrace.py.
+; Evidence: evidence/kwdrain_castrace.py.
 CAS_HHALF:      equ     52              ; 1200 baud high tone ~2400 Hz half cycle
 CAS_LHALF:      equ     106             ; 1200 baud low  tone ~1200 Hz half cycle
 CAS_HHALF24:    equ     24              ; 2400 baud high tone ~4800 Hz half cycle
@@ -148,7 +148,7 @@ CAS_FLUSHLEN:   equ     32              ; trailing carrier cycles flushed at TAP
 ; relocks on the real leader (>= 8000 halves). A per-half steadiness test was
 ; refused by real leaders (a leader half is 2-4 counts and any compare between
 ; halves shifts the next edge); only the lean edge count works.
-; Evidence: scratchpad/csavetail_probe.out, scratchpad/tapion_trace.out.
+; Evidence: evidence/csavetail_probe.out, evidence/tapion_trace.out.
 CAS_SKIP:       equ     256
 CAS_RUNLEN:     equ     16
 CAS_VERIFY:     equ     128             ; short halves a lock must be followed by
@@ -365,7 +365,7 @@ cas_level:
 ; In:      D = current CAS-in level (bit 7: $00 or $80)
 ; Out:     D = new level; B = iteration count to the edge (starting at 1); CF set on timeout.
 ; Changes: AF, B, D   (R14 must already be latched)
-; Evidence: probes/tape/bios_probe_tapdiff.py, scratchpad/tapdiff_break3.out.
+; Evidence: probes/tape/bios_probe_tapdiff.py, evidence/tapdiff_break3.out.
 cas_half:
                 ld      b,1
                 bit     7,d
@@ -462,7 +462,7 @@ tapion_relock:
                 ; past the last file until Ctrl-STOP. Every flat timeout (~3 ms of
                 ; silence) tests Ctrl-STOP, so a short press is not missed; a real
                 ; edge leaves at once, so the test costs nothing on carrier.
-                ; Evidence: scratchpad/tapenext_b.out.
+                ; Evidence: evidence/tapenext_b.out.
 tapion_wait:
                 call    cas_half        ; CF set = flat (silence / spin-up)
                 jr      nc,tapion_skip0 ; a real edge -> carrier present
@@ -531,13 +531,13 @@ tapion_avg:
                 ; and cycle*4 >= LOWLIM (>= 0.875: a 1-bit cycle in a long-half
                 ; lock, 0.5, is data). The half in progress is discarded first
                 ; (the settle half), and the verify spans CAS_VERIFY / 2 cycles.
-                ; Evidence: scratchpad/taplead_bvals.out.
+                ; Evidence: evidence/taplead_bvals.out.
                 ld      hl,LOWLIM       ; (the sum is spent; HL is free)
                 call    cas_half        ; settle a whole cycle: the half the arithmetic
                 call    cas_half        ; ate, and the next (one settle half left the
                                         ; first verified cycle short); a flat here
                                         ; is caught by the verify's own first call
-                                        ; Evidence: scratchpad/taplead_cycles.out.
+                                        ; Evidence: evidence/taplead_cycles.out.
                 ld      c,CAS_VERIFY / 2
 tapion_verify:
                 call    cas_half
@@ -566,7 +566,7 @@ tapion_verify:
 tapin:
                 ; Ctrl-STOP between bytes breaks the read, as on the VG-8020. Tested before
                 ; the hunt, which only looks for a long half.
-                ; Evidence: scratchpad/casrbrk_diag2.out.
+                ; Evidence: evidence/casrbrk_diag2.out.
                 call    BREAKX          ; CF = Ctrl-STOP (returns at once, the key down)
                 ret     c
                 call    cas_level       ; D = current level
@@ -635,7 +635,7 @@ tapoon:
                 ; The motor runs silent for 0.567 s before the leader, as on the VG-8020.
                 ; 2 x 33827 x 30 T = 2.03 M T-states = 0.567 s at 3.58 MHz; 30 T, not 26,
                 ; because the MSX adds one wait state to every M1.
-                ; Evidence: scratchpad/savecas_len_after.out, scratchpad/tapoon_delay_run1.out.
+                ; Evidence: evidence/savecas_len_after.out, evidence/tapoon_delay_run1.out.
                 ld      e,2
 tpo_dly1:
                 ld      bc,33827
@@ -652,7 +652,7 @@ tpo_dly2:
                 ; the resolved baud, not the work-area cell: CSAVE ,n / SCREEN ,,,n set
                 ; only ACT_LOW.
                 ; cas_short left A = CASBAUD (0 = 1200, $FF = 2400): D = 15 + (A and 16)
-                ; Evidence: scratchpad/leader_count_run1.out.
+                ; Evidence: evidence/leader_count_run1.out.
                 and     16
                 add     a,15
                 ld      d,a
@@ -685,7 +685,7 @@ tpo_emit:
 ; Frames A as: start bit (0), 8 data bits LSB-first, 2 stop bits (1).
 ; Ctrl-STOP breaks a tape write, as on the VG-8020; STOP alone does not (that is
 ; BREAKX's own test). Tested once per byte, at the byte boundary (CAS_BYTECOMP).
-; Evidence: scratchpad/caswbrk_diag4.out.
+; Evidence: evidence/caswbrk_diag4.out.
 tapout:
                 di
                 push    af              ; save the data byte across cycle calls
@@ -775,7 +775,7 @@ tapoof_lo:
 ; Out:     CY reset = sent; CY set = CTRL-STOP while waiting (nothing sent)
 ; Changes: F only. A and every other register are preserved. The char is saved
 ;          in B (restored) because reading the status port clobbers A.
-; Evidence: scratchpad/outdlp_fail_probe.py.
+; Evidence: evidence/outdlp_fail_probe.py.
 lptout:
                 push    bc
                 ld      b,a             ; save char (A must be preserved on return)
@@ -821,7 +821,7 @@ lptout_stop:
 
 ;--------------------------------
 ; psg_r15: write A to PSG register 15 (the output port).  Changes: AF
-; Evidence: scratchpad/i2_input_notes.md.
+; Evidence: evidence/i2_input_notes.md.
 psg_r15:
                 push    af
                 ld      a,15
@@ -935,7 +935,7 @@ gtpdl_done:                             ; count = 255 - c (c=0 on the cap path)
 ;
 ; In:  A = 0..19    Out: A = $00/$FF (sense/button) or 0..255 (X/Y)
 ; Changes: AF, BC, DE, HL
-; Evidence: scratchpad/padtrace_probe.py.
+; Evidence: evidence/padtrace_probe.py.
 gtpad:
                 cp      8
                 jr      c,gtpad_tp      ; 0..7 -> touch panel

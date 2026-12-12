@@ -83,7 +83,7 @@ cpt_after_center:
 ; A negative radius is not an error: the VG-8020 drops the sign bit. -1 and -5
 ; draw as long as 32767 does (nothing on screen), -32768 is radius 0 (one
 ; dot), and 65535 / -32769 / 70000 are Overflow.
-; Evidence: scratchpad/circneg_run.out.
+; Evidence: evidence/circneg_run.out.
 cpt_after_r:
                 ld      hl,(GFX_DVAL)       ; r
                 res     7,h                 ; the sign bit dropped, as on the VG-8020

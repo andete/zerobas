@@ -75,7 +75,7 @@ xc_go:
                 ; recorded, so the record can be gated byte for byte: +1 = Cy (bit 0
                 ; of F), +2 = B where B is the answer (DSKCHG; `bmask` $FF), 0 for
                 ; MTOFF / GETDPB. A, the rest of F, C, D, E, H, L are outside the
-                ; published contracts and differ (scratchpad/dskent_both3.out); the
+                ; published contracts and differ (evidence/dskent_both3.out); the
                 ; other bytes keep their $EE fill on both machines.
                 ld      d, b                    ; D = the call's B
                 push    af

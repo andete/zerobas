@@ -273,7 +273,7 @@ argument binding, re-entrant evaluation, 200–400 B), not part of this slice.
   about OUR side; what decides whether a form is measurable is what the REFERENCE
   leaves behind. Both references write `CSRSW $FCA9` — `LOCATE ,,0` → 0, `,,1` →
   1, `,,2` → 1, against a POKEd sentinel that proves the cell holds what BASIC
-  writes ([`scratchpad/csrsw_probe.py`](../scratchpad/csrsw_probe.py)). It is
+  writes ([`evidence/csrsw_probe.py`](../evidence/csrsw_probe.py)). It is
   implemented, `LOCATE` is 4/4 and TIER 1, and it cost **10 B**.
   ⚠️ The "invisible to a name-table scrape" half was correct and is worth keeping:
   the form needed a WORK-AREA read, not a wider scrape. What went wrong was

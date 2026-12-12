@@ -16,7 +16,7 @@ Fixing one file and not the other would have been worse than the bug: our own
 build would refuse `DSKO$` outright.
 
 So this check does not verify the ADDRESSES (only the reference can say those --
-`scratchpad/hookid_probe.py` un-claims a cell and sees which verb notices). It
+`evidence/hookid_probe.py` un-claims a cell and sees which verb notices). It
 verifies that the two copies cannot DRIFT APART unnoticed.
 """
 import io, os, re, sys

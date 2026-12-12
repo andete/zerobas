@@ -2,7 +2,7 @@
 ; SPDX-License-Identifier: BSD-2-Clause
 ;
 ; XGETCPU2 -- goldfish pass 1, docs/turbor/main/GETCPU.md: xgetcpu.asm (same code, same record, same decoder:
-; scratchpad/xgetcpu_decode.py) with a new case table, on the two turbo R references (--row turbor: FS-A1GT vs
+; evidence/xgetcpu_decode.py) with a new case table, on the two turbo R references (--row turbor: FS-A1GT vs
 ; FS-A1ST): which entry register the R800 modes' undocumented flag bits 5 / 3 come from. xgetcpu changed A and F
 ; together ($A7 / $00, $FF / $FF); here A and F apart, in both R800 modes, and the Z80 as a control:
 ;   0-1  R800 ROM, A $00 F $FF / A $FF F $00;  2-3 R800 DRAM, the same;  4-5 R800 ROM, A $00 with F $28 / $08;

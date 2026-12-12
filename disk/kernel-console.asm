@@ -19,7 +19,7 @@
 ; sector, so without the `ei` every disk verb that called back would run masked to its end (TIME
 ; stands still, typed keys are lost). Every caller is a BASIC-facing hook handler; the one that hands
 ; over to MSX-DOS masks again itself (hsy_ok).
-; Evidence: scratchpad/verbclock_run.out, scratchpad/xslot_abi.py.
+; Evidence: evidence/verbclock_run.out, evidence/xslot_abi.py.
 calbak:
                 ld      iy,(EXPTBL-1)   ; IYh = main-ROM slot id (MSX2 TH idiom)
                 call    CALSLT
@@ -56,7 +56,7 @@ hk_dski:
 ; references) and BASIC's own `call` word (MS-BASIC's), then RDPRIM ($F380, page-3 RAM on every BIOS:
 ; `out ($A8),a / ld e,(hl) / ld a,d / out ($A8),a / ret`) puts page 1 back on BASIC (slot 0) and its
 ; `ret` lands in BASIC's evaluator.
-; Evidence: disk/docs/overview/basic-hooks.md, scratchpad/AE_xcallf.out.
+; Evidence: disk/docs/overview/basic-hooks.md, evidence/AE_xcallf.out.
 hk_fn_exit:                                 ; in: DE = the HL BASIC gets back (DSKI$: the text past `)`)
                 ld      hl, 8               ; 3 CALLF words + BASIC's
                 ld      a, (HOOK_SLOT)
@@ -82,7 +82,7 @@ hk_dsko:
                 pop     hl
 ; fb_stmt_end -- a STATEMENT hook's exit on any BASIC: HL = the text past the statement. SP := (SAVSTK),
 ; then NEWSTT ($4601) with page 1 := BASIC through RDPRIM (hfx_page), as measured on the VG-8020.
-; Evidence: scratchpad/AE_fb_gt2_newstt.out.
+; Evidence: evidence/AE_fb_gt2_newstt.out.
 fb_stmt_end:
                 ld      sp, (SAVSTK)
                 ld      de, $4601           ; NEWSTT
@@ -290,7 +290,7 @@ dsm_p1_post:
                 ; Into page 1 the CF-3300 writes the raw directory entry at DTA+1: +0 untouched, the
                 ; attribute at +12, +13..+22 zero, no record count. From the FCB form: the attribute
                 ; down one byte, +13 and +15 cleared, 32 bytes from +1.
-                ; Evidence: scratchpad/srchfcb_ref.out.
+                ; Evidence: evidence/srchfcb_ref.out.
                 push    hl
                 ld      c, 13               ; (B = 0 from the `ld bc, 33` above)
                 add     hl, bc
@@ -347,7 +347,7 @@ hkm_io:         ld      a,2
 ; msn_nowild -- HL = past the 11-byte name just copied: a `?` or `*` in it is 56, Bad file name, as the
 ; VG-8020 + NMS 1200 answers OPEN (every mode), SAVE, LOAD, BSAVE and BLOAD of such a name. MS-BASIC's own parse
 ; leaves both characters in FILNAM, and an open must not make or match a file by them.
-; Evidence: scratchpad/AE_fix3_before.out.
+; Evidence: evidence/AE_fix3_before.out.
 msn_nowild:
                 ld      b,11
 mnw_lp:
@@ -384,7 +384,7 @@ k_53A7:
 ; MSX-DOS (the k_ entries); the DOS kernel finishes their registers there, so where the measured
 ; BASIC-side answer needs more, a small bb_ body gives it: CONOUT leaves the character in A, VERSION
 ; HL = $0022, GTIME zeroes HL too, and DSKRST is not the DOS-side one (that marks MSX-DOS as booted).
-; Evidence: scratchpad/bdosset_run.out.
+; Evidence: evidence/bdosset_run.out.
 bdos_tab:
                 ; The rows bdos_entry (disk/driver.asm) scans: the block and sequential reads first
                 ; (BLOAD and the boot loaders call them most).
@@ -466,7 +466,7 @@ bdos_tab:
                 dw      rdabs_body          ; into the DTA before MSX-DOS exists, as the CF-3300
                 db      $30                 ; does)
                 dw      wrabs_body
-                                            ; Evidence: scratchpad/f1sp3d_slotcalls.out.
+                                            ; Evidence: evidence/f1sp3d_slotcalls.out.
 bdos_more2:                                 ; A = C = the function
 ; The scan counts the rows (djnz) instead of stopping on a `db 0` terminator. The handler sees what
 ; it did: B = the function, the flags of an equal compare (`cp (hl)` and `cp b` with the same value set
@@ -493,7 +493,7 @@ bm_none:
                 xor     a                   ; a function with no row answers A = 0
                 ret                         ; (Z / P set, F $44) as the CF-3300; $31, $40, $5F,
                                             ; $6F (DOS 2's _DOSVER), $7F, $FF all measured
-                                            ; Evidence: scratchpad/AE_f37d_high.out.
+                                            ; Evidence: evidence/AE_f37d_high.out.
 bm_hit:
                 ld      b, a                ; B = the function, as `ld b,(hl)` left it
                 ld      a, (hl)
@@ -502,7 +502,7 @@ bm_hit:
                 ld      l, a
                 ex      (sp), hl            ; restores HL, leaves the handler's address
                 ret                         ; -> the handler
-                                            ; Evidence: scratchpad/f1sp3d_rdabs.out.
+                                            ; Evidence: evidence/f1sp3d_rdabs.out.
 cinl_bs:        db      8, " ", 8, 0        ; BackSpace's un-echo (conin_line_body, disk/runtime.asm)
                 ds      $543C - $, $00  ; entry at $543C
 k_543C:
@@ -570,7 +570,7 @@ dfo_lpt:
                 ds      $546E - $, $00
 ; $546E is BDOS $03 AUXIN's canonical entry. No AUX device on either target; the CF-3300 answers
 ; A = $1A, CP/M's end of file (black-box probe).
-; Evidence: probes/disk/auxinx.asm, scratchpad/auxin_callwatch.out, scratchpad/auxinx_both1.out.
+; Evidence: probes/disk/auxinx.asm, evidence/auxin_callwatch.out, evidence/auxinx_both1.out.
 k_546E:
 auxin_body:
                 ld      a, $1A
@@ -578,7 +578,7 @@ auxin_body:
                 ds      $5474 - $, $00
 ; $5474 is BDOS $04 AUXOUT's canonical entry. No AUX device exists on either target; the CF-3300
 ; answers E = 'A' with A = $41 (black-box probe): the char comes back in A.
-; Evidence: scratchpad/auxout_callwatch.out, scratchpad/bdosx9_stock.out.
+; Evidence: evidence/auxout_callwatch.out, evidence/bdosx9_stock.out.
 k_5474:
 auxout_body:
                 ld      a, e

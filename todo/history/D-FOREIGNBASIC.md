@@ -52,26 +52,26 @@
         written by tools/make_test_dsk.py, no system files): the same lines -- `PRINT 1`, `PRINT FRE(0)`, `FILES`,
         `PRINT DSKF(0)` -- on the Philips VG-8020 with a STOCK disk interface (openMSX's Philips_NMS_1200 extension) and
         with zerobas's (`-ext zerobas-disk`, build/disk.rom in slot 1):
-          REFERENCE ([`AE_fb_vgref1.out`](../../scratchpad/AE_fb_vgref1.out)): the NMS 1200 asks "Enter date (M-D-Y):" at the BASIC boot (no clock; a
+          REFERENCE ([`AE_fb_vgref1.out`](../../evidence/AE_fb_vgref1.out)): the NMS 1200 asks "Enter date (M-D-Y):" at the BASIC boot (no clock; a
             bare RETURN passes -- the earlier "Invalid date" was BASIC lines typed AT that prompt, 2026-11-26's note
             likely too), then "23432 Bytes free" / "Disk BASIC version 1.0"; FILES lists the six files; DSKF(0) 706.
-          ZEROBAS ([`AE_fb_vg1.out`](../../scratchpad/AE_fb_vg1.out)): no date prompt (the CF-3300 has none either), "23430 Bytes free", NO "Disk BASIC
+          ZEROBAS ([`AE_fb_vg1.out`](../../evidence/AE_fb_vg1.out)): no date prompt (the CF-3300 has none either), "23430 Bytes free", NO "Disk BASIC
             version" line; FILES -> "Type mismatch"; DSKF(0) -> "Illegal function call". From the MSX-DOS disk with
-            MSXDOS.SYS deleted ([`AE_fb_vg1dos.out`](../../scratchpad/AE_fb_vg1dos.out)): "Type mismatch in 0" at the boot, FILES / DSKF "Illegal function call".
+            MSXDOS.SYS deleted ([`AE_fb_vg1dos.out`](../../evidence/AE_fb_vg1dos.out)): "Type mismatch in 0" at the boot, FILES / DSKF "Illegal function call".
           (Predicted "FILES Illegal function call": missed -- Type mismatch on the plain disk.) MSX-DOS itself works on
           this host: D-P1NONEXP's COPY ran there byte-identical.
         ➡️ NEXT: per Disk BASIC hook, its entry state on the reference (registers, the text pointer and the cells it
           names -- NO stack word that is a ROM address: that is a reference PC), against what our handler assumes.
-      📏 **HOOK ENTRY, MS-BASIC vs zerobas (2026-12-03)** -- scratchpad/xfbhook.py: a cartridge of OUR OWN claims the 26
+      📏 **HOOK ENTRY, MS-BASIC vs zerobas (2026-12-03)** -- evidence/xfbhook.py: a cartridge of OUR OWN claims the 26
         hooks hook_tab claims, each entry logs the registers, VALTYP, DAC and (HL..+7) when HL is RAM, then RETURNS
         (no stack word read, no ROM byte read). The same nine lines on both hosts:
-          VG-8020, no disk ([`AE_fbhook1.out`](../../scratchpad/AE_fbhook1.out)): STATEMENT hooks (FILE, KILL, NAME, COPY): HL = the text pointer past
+          VG-8020, no disk ([`AE_fbhook1.out`](../../evidence/AE_fbhook1.out)): STATEMENT hooks (FILE, KILL, NAME, COPY): HL = the text pointer past
             the keyword (KBUF, $F420 / $F421), A = its next character (CHRGTR's). FUNCTION hooks (DSKF, MKI, CVI):
             the argument EVALUATED -- VALTYP 2 with the integer in DAC+2, or 3 with the string descriptor's address
             there. A plain return -> "Illegal function call", which BASIC prints through H.ERRP (it fires each
             time). OPEN -> H.FOPEN, and the screen stops after it. H.RUNC fired ONCE, at the cold start -- not per
             typed line (predicted per line: missed).
-          zerobas, REPACK_NODISK ([`AE_fbhook1_zb.out`](../../scratchpad/AE_fbhook1_zb.out)): EVERY hook entered with HL = the hook's own cell and A = a
+          zerobas, REPACK_NODISK ([`AE_fbhook1_zb.out`](../../evidence/AE_fbhook1_zb.out)): EVERY hook entered with HL = the hook's own cell and A = a
             token / selector; DAC empty, VALTYP 2 throughout; no H.ERRP; OPEN reaches no hook. (The "ZB" prompt
             is zerobas's own, basic/repl.asm -- not RAM damage, as first suspected; the log moved to $9FE0..$A7FF
             anyway, below both hosts' strings and stack, and the records came out the same.)
@@ -82,19 +82,19 @@
         entered through the hook's CALLF, DROPS N stack words from its entry SP (never reading them), puts page 1 back
         on BASIC's slot (`in a,($A8) / and $F3 / out`), HL := its entry HL (the statement's end), EI, `jp $4601`
         (NEWSTT, MSX2 TH ch.2). Direct mode is blind to it -- every N from 0 to 8 shows a clean "Ok", the prompt
-        resets the stack ([`AE_fbfin_all.out`](../../scratchpad/AE_fbfin_all.out)) -- but only **N = 5** enters the second FILES with the first one's SP
+        resets the stack ([`AE_fbfin_all.out`](../../evidence/AE_fbfin_all.out)) -- but only **N = 5** enters the second FILES with the first one's SP
         (F094 both), and in a program `10 FOR I=1 TO 3:FILES:PRINT I;:NEXT:PRINT "END"` N = 5 prints 1 2 3 END
-        where N = 4 and N = 6 stop at "NEXT without FOR" ([`AE_fbfin_loop.out`](../../scratchpad/AE_fbfin_loop.out); predicted: hit). So a handled
+        where N = 4 and N = 6 stop at "NEXT without FOR" ([`AE_fbfin_loop.out`](../../evidence/AE_fbfin_loop.out); predicted: hit). So a handled
         statement leaves by: SP := entry SP + 10, page 1 := BASIC, HL := past the statement, EI, NEWSTT.
         (On a host whose BASIC slot is expanded, page 1 goes back by ENASLT / the slot tables, not one OUT.)
       📏 **A FUNCTION HOOK (2026-12-03)** -- H.DSKF's handler: VALTYP := 2, DAC+2 := 777, drop N words, page 1 :=
         BASIC, EI, a plain `ret`: only **N = 4** answers -- `PRINT DSKF(0)` 777, `PRINT DSKF(0)+1` 778, both DSKF
         entries at SP F08A, no H.ERRP; N 0..3 "Illegal function call", 5 hangs, 6 prints 777 then "Syntax error"
-        ([`AE_fbdskf_all.out`](../../scratchpad/AE_fbdskf_all.out); predicted "some N in 1..4": hit). The statement exit's 5th word is the one this
+        ([`AE_fbdskf_all.out`](../../evidence/AE_fbdskf_all.out); predicted "some N in 1..4": hit). The statement exit's 5th word is the one this
         `ret` consumes.
       📏 **AN ERROR FROM A HANDLER (2026-12-03)** -- H.KILL's handler: drop 5, page 1 := BASIC, E := 53, `jp $406F`
         (BASIC's error entry, MSX2 TH): "File not found" in direct mode; under `ON ERROR GOTO` ERR 53 ERL 10, and
-        RESUME goes on ([`AE_fbkill_err.out`](../../scratchpad/AE_fbkill_err.out); predicted: hit).
+        RESUME goes on ([`AE_fbkill_err.out`](../../evidence/AE_fbkill_err.out); predicted: hit).
       🧭 **THE THREE EXITS, MEASURED** -- a Disk BASIC handler under MS-BASIC, entered through its hook's CALLF, leaves
         by (a) a statement: SP := entry + 10, page 1 := BASIC, HL := past it, EI, NEWSTT $4601; (b) a function: the
         result in DAC / VALTYP, SP := entry + 8, page 1 := BASIC, EI, `ret`; (c) an error: page 1 := BASIC, E :=
@@ -102,62 +102,62 @@
       📏 **A STRING RESULT (2026-12-03)** -- H.MKI's handler allocates with the PUBLISHED cells only: FRETOP ($F69B) -= 2,
         the bytes there, a descriptor (len, address) at (TEMPPT) ($F678), TEMPPT += 3, DAC+2 := that descriptor,
         VALTYP := 3, then exit (b): `A$=MKI$(258)` -> LEN 2, ASC 2, 1; `FOR I=1 TO 2000:B$=MKI$(I)+"X":NEXT` runs,
-        FRE("") 197 of 200 ([`AE_fbmki_str.out`](../../scratchpad/AE_fbmki_str.out); predicted: hit). BUT with no concatenation to collect the garbage --
+        FRE("") 197 of 200 ([`AE_fbmki_str.out`](../../evidence/AE_fbmki_str.out); predicted: hit). BUT with no concatenation to collect the garbage --
         `B$=MKI$(I)` alone, 2000 times -- the allocations run off the bottom of the string space: "Syntax error in
-        10" ([`AE_fbmki_nogc.out`](../../scratchpad/AE_fbmki_nogc.out); predicted: hit). So a handler that makes a string must check FRETOP against
+        10" ([`AE_fbmki_nogc.out`](../../evidence/AE_fbmki_nogc.out); predicted: hit). So a handler that makes a string must check FRETOP against
         STKTOP and, when short, have BASIC COLLECT -- and no collector entry is published. Candidate (published
         interface only): CALBAS ($0159) into FRMEVL ($4C64) on a tokenised `FRE("")` in RAM -- FRE("") collects;
         then retry, and "Out of string space" (14) if still short.
         📏 MEASURED (2026-12-03, xfbhook.py `--gc`): FRE("")'s tokens read from a typed line in RAM ($8001: FF 8F 28 22
         22 29 00; STKTOP $F0A0, FRETOP $F168 there). The MKI$-only loop now finishes, `2 198`; after `CLEAR 4` two
-        2-byte strings fit and the third answers "Out of string space", A$ / B$ intact ([`AE_fbmki_gc.out`](../../scratchpad/AE_fbmki_gc.out);
+        2-byte strings fit and the third answers "Out of string space", A$ / B$ intact ([`AE_fbmki_gc.out`](../../evidence/AE_fbmki_gc.out);
         predicted: hit on all three). So a string-making handler needs only PUBLISHED entries: CALBAS, FRMEVL, ERROR
         and the string cells.
       📏 **A STRING ARGUMENT (2026-12-03)** -- H.CVI's handler reads its argument through DAC+2 (a descriptor: length,
         address) and answers the first two bytes as an integer, exit (b): `PRINT CVI("AB")` 16961 either way; but
         `A$="AB":FOR I=1 TO 500:X=CVI(A$+""):NEXT` dies "String formula too complex in 10" unless the handler first
         frees the temporary -- CALBAS into FRESTR ($67D0, MSX2 TH) -- and then runs to `16961 200`
-        ([`AE_fbcvi_plain.out`](../../scratchpad/AE_fbcvi_plain.out), [`AE_fbcvi_frestr.out`](../../scratchpad/AE_fbcvi_frestr.out); predicted: hit). A string argument is the HANDLER's to free.
+        ([`AE_fbcvi_plain.out`](../../evidence/AE_fbcvi_plain.out), [`AE_fbcvi_frestr.out`](../../evidence/AE_fbcvi_frestr.out); predicted: hit). A string argument is the HANDLER's to free.
       📏 **FILES: IT STARTS AT H.PARD (2026-12-03)** -- `OPEN "A" FOR OUTPUT AS 1` with no device went to the cassette
         (it answered Ok, and the line typed during it was lost -- not a hang); its H.NULO ($FE5D, our H_FOPEN) entry is
-        a file-buffer one ([`AE_fbopen1.out`](../../scratchpad/AE_fbopen1.out)). zerobas's disk ROM claims 26 hooks, the CF-3300 35: the other ten are
+        a file-buffer one ([`AE_fbopen1.out`](../../evidence/AE_fbopen1.out)). zerobas's disk ROM claims 26 hooks, the CF-3300 35: the other ten are
         H.TIMI, H.GETP, H.NOFO, H.BINS, H.BINL, H.LOC, H.LOF, H.EOF, H.BAKU, H.PARD, H.NODE (docs/archive/spec-basic-nodisk.md
-        5.2.2). With those claimed too ([`AE_fbopen2.out`](../../scratchpad/AE_fbopen2.out)): `OPEN "A:X" ...` and `BLOAD "A:X"` both enter **H.PARD**
+        5.2.2). With those claimed too ([`AE_fbopen2.out`](../../evidence/AE_fbopen2.out)): `OPEN "A:X" ...` and `BLOAD "A:X"` both enter **H.PARD**
         first -- HL = the name's text (`A:X"`), A = 3, its length -- and a plain return is "Bad file name" (56);
         LOF(1) / EOF(1) answer "File not OPEN" before any hook (predicted "PARD first, HL on the name": hit).
       📏 **H.PARD's ANSWER (2026-12-03)** -- xfbhook.py `--set A,HLADD,CY` on H.PARD, 12 runs of `OPEN "A:X" FOR OUTPUT
-        AS 1` ([`AE_fbpard_sweep.out`](../../scratchpad/AE_fbpard_sweep.out)): HL decides -- HL left on the name is "Bad file name" whatever A and the
+        AS 1` ([`AE_fbpard_sweep.out`](../../evidence/AE_fbpard_sweep.out)): HL decides -- HL left on the name is "Bad file name" whatever A and the
         carry; HL past "A:" goes on to H.NODE, H.NOFO, H.NULO and "Ok", for A 0 / 1 / 8 and either carry (predicted
         "HL past A:, carry clear": half -- the carry did not matter here). Whether that "Ok" opened a DISK channel or
         fell back to the default device is not shown yet: H.NODE / H.NOFO returned plainly.
         THE "Ok" WAS NOT A DISK CHANNEL: after a plain H.PARD return H.NODE is entered with A $FF and H.NULO with A
-        $FF (the default device); `PRINT #1` / CLOSE reach no disk hook ([`AE_fbpard_chan.out`](../../scratchpad/AE_fbpard_chan.out)). A plain return is
+        $FF (the default device); `PRINT #1` / CLOSE reach no disk hook ([`AE_fbpard_chan.out`](../../evidence/AE_fbpard_chan.out)). A plain return is
         "not mine"; A is ignored.
       📏 **H.PARD's EXIT (2026-12-03)** -- a function-style exit: drop N words, page 1 := BASIC, HL := past "A:", A :=
-        1, `ret` -- N 0..6 ([`AE_fbpard_fin.out`](../../scratchpad/AE_fbpard_fin.out)): only **N = 4** skips H.NODE and goes on to H.NOFO and H.NULO
+        1, `ret` -- N 0..6 ([`AE_fbpard_fin.out`](../../evidence/AE_fbpard_fin.out)): only **N = 4** skips H.NODE and goes on to H.NOFO and H.NULO
         entered with **A = 1**, our device (predicted "one N skips H.NODE": hit). The OPEN then answers "Internal
         error": H.NOFO / H.NULO returned plainly, so nothing opened device 1 -- the disk device's open / output /
         close is that next chain. So far every exit that HANDLES a hook is the same shape: drop 4 (+1 for NEWSTT),
         page 1 := BASIC, the answer in registers / DAC.
       📏 **THE FILE BLOCK AND H.GETP (2026-12-03)** -- H.NOFO enters with A = the device, BC = 2, DE = 1, HL past the
         statement; H.NULO with A = the device, D = it, E = the mode (2 OUTPUT), HL = the file block ($F277 for #1).
-        Opening BASIC's own devices and dumping the block ([`AE_fbblock.out`](../../scratchpad/AE_fbblock.out)): +0 = the mode (2), +4 = the device
+        Opening BASIC's own devices and dumping the block ([`AE_fbblock.out`](../../evidence/AE_fbblock.out)): +0 = the mode (2), +4 = the device
         (CRT: $FD, LPT: $FE); unopened it is 00 ff ff 00 00 ... (CRT: / LPT: go through H.PARD / H.NOFO / H.NULO
         too, returning plainly). For device 1 BASIC writes neither: H.NULO's handler must -- with +0 := E, +4 := D
         and an exit at N 0, 2 or 3 (not separated yet) the OPEN answers Ok and the block reads 02 ff ff 00 01; then
         PRINT #1 AND CLOSE both enter **H.GETP** (A = 1, HL = block+4, DE = 4) and a plain return is "Internal
-        error" ([`AE_fbnulo_fin.out`](../../scratchpad/AE_fbnulo_fin.out), [`AE_fbnulo_blk.out`](../../scratchpad/AE_fbnulo_blk.out); predicted "PRINT #1 reaches H.FILO": MISSED -- H.GETP
+        error" ([`AE_fbnulo_fin.out`](../../evidence/AE_fbnulo_fin.out), [`AE_fbnulo_blk.out`](../../evidence/AE_fbnulo_blk.out); predicted "PRINT #1 reaches H.FILO": MISSED -- H.GETP
         first). HYPOTHESIS, untested: H.GETP is "device 1's dispatch" -- BASIC wants back the routines it then
         calls for a disk channel (MS-BASIC's per-device table).
       📏 **H.GETP IS NOT A TABLE (2026-12-03)** -- answered with HL = a RAM table of 16 entries, each a stub that logs
         its index, by a plain return and by drop 4: BASIC called NONE of them -- "Internal error" / "Syntax error"
-        as before ([`AE_fbgetp.out`](../../scratchpad/AE_fbgetp.out); the table hypothesis: REFUTED). The MSX2 TH hook table names it "GETPTR (get file
+        as before ([`AE_fbgetp.out`](../../evidence/AE_fbgetp.out); the table hypothesis: REFUTED). The MSX2 TH hook table names it "GETPTR (get file
         pointer)", H.SETF "SETFIL (set file pointer)", H.FILO "file output", H.INDS "disk input" -- ⚠️ from a
         fetch that returned that part of th-ap.txt as a SUMMARY, not text: read the table itself before relying on a
         name. The TH gives no parameters for any hook; PTRFIL ($F864, "address of file data of currently accessing
         file") and FILTAB ($F860) are the published cells nearest to "file pointer".
         HL = the block ($F277) by a near-plain return or drop 4 does not do it either: PRINT #1 / CLOSE answer as
-        before ([`AE_fbgetp_ptr.out`](../../scratchpad/AE_fbgetp_ptr.out); predicted "one of the two reaches H.FILO": MISSED).
+        before ([`AE_fbgetp_ptr.out`](../../evidence/AE_fbgetp_ptr.out); predicted "one of the two reaches H.FILO": MISSED).
       🧭 **SPLIT (2026-12-03):** the hooks that are NOT file channels are mapped end to end -- statements (FILES,
         KILL, NAME, COPY, DSKO$ ...), functions (DSKF, MKI$ / MKS$ / MKD$, CVI / CVS / CVD, DSKI$), errors, string
         results and arguments -- and their design can start: one handler set on the measured exits, and zerobas BASIC
@@ -167,7 +167,7 @@
       🔴 **THE DROP COUNTS ARE THE BIOS'S, NOT BASIC'S (2026-12-03)** -- xfbhook.py `--frame`: H.FILE := `jp` a RAM stub
         that records SP and then does the hook's RST 30h (CALLF) itself; the handler's SP minus the stub's is the
         BIOS's CALLF frame. VG-8020 (Microsoft BIOS): $F09A -> $F094, **3 words**; C-BIOS (REPACK_NODISK): $F096 ->
-        $F08C, **5 words** ([`AE_fbframe_vg.out`](../../scratchpad/AE_fbframe_vg.out), [`AE_fbframe_zb.out`](../../scratchpad/AE_fbframe_zb.out)). So "drop 4 / drop 5" is 3 CALLF words + 1 / 2 of
+        $F08C, **5 words** ([`AE_fbframe_vg.out`](../../evidence/AE_fbframe_vg.out), [`AE_fbframe_zb.out`](../../evidence/AE_fbframe_zb.out)). So "drop 4 / drop 5" is 3 CALLF words + 1 / 2 of
         BASIC's: one handler set cannot hard-code it for both hosts. ➡️ A design question before any handler is
         written: (a) C-BIOS's CALLF frame made the references' 3 words (measurable black box, as here: a C-BIOS fix,
         staged in the repack), or (b) the handlers find BASIC's frame another way. 🧭 **JOOST 2026-12-03: (a) -- "Fix C-BIOS's
@@ -199,21 +199,21 @@
         target's IY is the BIOS's): at H.FILE, direct mode and inside a program, SAVSTK is $F09E / $F085 on the
         VG-8020 AND on zerobas -- the anchor already agrees (D-WSZERO S8's re-homing) -- but the handler's SP is
         $F094 / $F07B on the VG-8020 and $F090 / $F077 on zerobas: zerobas's hook call site is 2 words deeper
-        ([`AE_fbsavstk_both.out`](../../scratchpad/AE_fbsavstk_both.out)). The SAVSTK exit does not care; a FUNCTION hook's count does, so zerobas must
+        ([`AE_fbsavstk_both.out`](../../evidence/AE_fbsavstk_both.out)). The SAVSTK exit does not care; a FUNCTION hook's count does, so zerobas must
         call the function hooks at MS-BASIC's depth.
         ⚠️ FOR STEP (1): zerobas's exec_stmt ends a line by `ret z` to its line driver (basic/interp.asm es_disp);
         MS-BASIC's NEWSTT goes on to the next line itself. So $4601 cannot be `jp exec_stmt` with SP = SAVSTK: it
         needs the run loop's own continuation (next line in a program, the prompt in direct mode) without a return
         word -- read run_prog / dispatch_line first.
-      ✅ **STEP 1a DONE (2026-12-03): NEWSTT at $4601** (basic/vars.asm, pinned in front of var_name_key; scratchpad/
+      ✅ **STEP 1a DONE (2026-12-03): NEWSTT at $4601** (basic/vars.asm, pinned in front of var_name_key; evidence/
         newstt_edit.py): `call exec_stmt` -- a ':' goes on, the line's end `ret`s back here -- then `jp rp_ran`
         (basic/program.asm, just after rp_run's own `call exec`; direct and run mode both pass there with SP =
         SAVSTK). 14 B of the pad before $475A (174 -> 160). MEASURED (xfbhook.py `--newstt-text`: H.FILE's handler
         SP := (SAVSTK), HL := a tokenised `:PRINT "Q"` + a 0000 line link in RAM, `jp $4601`): Q and the prompt, and
-        the next line runs, on the VG-8020 AND zerobas ([`AE_newstt_both.out`](../../scratchpad/AE_newstt_both.out); predicted: hit). Learned: MS-BASIC's
+        the next line runs, on the VG-8020 AND zerobas ([`AE_newstt_both.out`](../../evidence/AE_newstt_both.out); predicted: hit). Learned: MS-BASIC's
         NEWSTT follows the line LINK after a line's end byte (random bytes there: "Syntax error in 0"); zerobas's
         uses CURLINE -- the same for any HL inside BASIC's own text, which is all a handler passes. The same test
-        through H.FILE's real entry HL is "Syntax error" on zerobas ([`AE_fbsavstk_zb.out`](../../scratchpad/AE_fbsavstk_zb.out)): zerobas still enters H.FILE
+        through H.FILE's real entry HL is "Syntax error" on zerobas ([`AE_fbsavstk_zb.out`](../../evidence/AE_fbsavstk_zb.out)): zerobas still enters H.FILE
         with HL = the hook cell -- step 3's call-site change. (The probe now reads SCREEN 0's name table from VRAM:
         openMSX's get_screen threw "can't read u" on zerobas's machine.)
       ✅ **STEP 1b DONE (2026-12-03): ERROR at $406F** (basic/interp.asm; [`error_edit.py`](https://github.com/andete/zerobas/blob/c3ea4ac7e403/scratchpad/error_edit.py)): init jumps over the pinned
@@ -221,7 +221,7 @@
         comes in E, raise_error takes A) and init's TXTCEIL choice (init_ceil, moved out for the room) sit in the $6CF3
         pin's pad (basic/files.asm; 283 -> 254 B). MEASURED on zerobas -- H.KILL's handler: page 1 := BASIC, E := 53,
         `jp $406F`: "File not found" in direct mode, ON ERROR `53 10`, RESUME to BACK, as the VG-8020
-        ([`AE_fbkill_err_zb.out`](../../scratchpad/AE_fbkill_err_zb.out), [`AE_fbkill_err.out`](../../scratchpad/AE_fbkill_err.out); predicted: hit).
+        ([`AE_fbkill_err_zb.out`](../../evidence/AE_fbkill_err_zb.out), [`AE_fbkill_err.out`](../../evidence/AE_fbkill_err.out); predicted: hit).
       🧭 **JOOST 2026-12-03 -- MATCH THE REFERENCE AT THE INTERFACE:** asked how zerobas's private value conventions meet
         the handlers ("We need to match the reference obviously?"), then, for floats, chose "BCD at the interface".
         So: VALTYP at $F663 with the reference's codes (2 integer / 3 string / 4 single / 8 double) -- reversing D-REHOME's
@@ -238,13 +238,13 @@
         whole DAC (zerobas's FAC is DAC and already BCD -- my "binary floats" in the question to Joost was WRONG).
         MEASURED (xfbhook.py `--frmevl-text`, a handler CALBAS-ing $4C64 on RAM text): `3*4` VALTYP 2, DAC 00 00 0C 00,
         HL at the end; `"AB"+"C"` VALTYP 3, DAC+2 = $F67A; `1.5` VALTYP 4, DAC 41 15 00 00 -- byte for byte the
-        VG-8020's ([`AE_frmevl_both.out`](../../scratchpad/AE_frmevl_both.out); predicted: hit, but the integer missed on the first build: ev_logic writes
+        VG-8020's ([`AE_frmevl_both.out`](../../evidence/AE_frmevl_both.out); predicted: hit, but the integer missed on the first build: ev_logic writes
         FACTYP only for a non-integer, so a stale 8 stood -- set_factyp2 first).
       ✅ **STEP 1d DONE (2026-12-03): FRESTR at $67D0** (basic/cload.asm: pinned `jp zb_frestr` in front of cas_ascii_setup,
         which started exactly there; zb_frestr in the $6CF3 pad, basic/files.asm, 179 -> 146 B; [`frestr_edit.py`](https://github.com/andete/zerobas/blob/9f161b336f44/scratchpad/frestr_edit.py)):
         VALTYP must be 3 (else Type mismatch); DAC+2's descriptor, if it is the top of the published TEMPST stack, is
         popped; HL := the descriptor. MEASURED (xfbhook.py `--frestr-after`: FRMEVL on `"AB"+"C"`, then CALBAS $67D0):
-        TEMPPT $F67D -> $F67A and HL $F67A on BOTH hosts ([`AE_frestr_both.out`](../../scratchpad/AE_frestr_both.out); predicted: hit).
+        TEMPPT $F67D -> $F67A and HL $F67A on BOTH hosts ([`AE_frestr_both.out`](../../evidence/AE_frestr_both.out); predicted: hit).
         ➡️ STEP 1 IS COMPLETE: NEWSTT, ERROR, FRMEVL, FRESTR are served at their published addresses. Next: step 2 --
           H.DSKF end to end (zerobas calls it with the argument in DAC / VALTYP; the disk ROM answers by the function
           exit), on both hosts.
@@ -269,7 +269,7 @@
         ev_dskf_body (basic/files.asm, the $6CF3 pad, 146 -> 101 B -- it no longer fitted in front of the $67D0 pin;
         two `jr`s across that pin became `jp`): FPERR -> 0 with no hook; else DAC / VALTYP, `call dskf_hook` (= `call
         H_DSKF / jp gb_illegal`), DE := DAC+2.
-        MEASURED, the same lines on both hosts ([`AE_dskf2_both.out`](../../scratchpad/AE_dskf2_both.out); [`xfbvg.py`](https://github.com/andete/zerobas/blob/58b6870acace/scratchpad/xfbvg.py) now reads the screen from VRAM too):
+        MEASURED, the same lines on both hosts ([`AE_dskf2_both.out`](../../evidence/AE_dskf2_both.out); [`xfbvg.py`](https://github.com/andete/zerobas/blob/58b6870acace/scratchpad/xfbvg.py) now reads the screen from VRAM too):
           VG-8020 + our disk ROM as a cartridge: `DSKF(0)+1` 707, `X=DSKF(0):PRINT X` 706 (the NMS 1200's 706; this
             morning "Illegal function call"), DSKF(-1) "Illegal function call", DSKF(9) **"Unprintable error"** -- the
             code is 62, but MS-BASIC has no text for it: a disk ROM prints it through H.ERRP (step 3);
@@ -279,12 +279,12 @@
       📏 **H.ERRP's ANSWER (2026-12-03)** -- MS-BASIC enters H.ERRP with E = the error code (and HL = $3D75); after a plain
         return it prints the E-th 0-terminated string counted FROM 0 at HL: our handler, HL := $9E00 = "X0",0,"X1",0,
         "X2",0 in RAM, E := 1 -> `ERROR 62` prints X1; E := 2 -> X2; HL := a one-string table with E left at 62 prints
-        nothing (it walks 62 strings into RAM) -- for ERROR 5 too, so HL is always the table ([`AE_fberrp.out`](../../scratchpad/AE_fberrp.out); predicted
+        nothing (it walks 62 strings into RAM) -- for ERROR 5 too, so HL is always the table ([`AE_fberrp.out`](../../evidence/AE_fberrp.out); predicted
         "HL = the text": MISSED, it is a TABLE + E). So a disk ROM answers a disk code by HL := its message, E := 0 --
         in RAM (page 1 is BASIC again when it prints). FBUFFR is NOT usable: the text put there prints as nothing,
         direct and `in 10` alike -- BASIC overwrites it first (predicted "intact": MISSED). What works: the handler
         PRINTS its own text (CHPUT $00A2 from the disk ROM) and returns E := 0, HL -> a 0 byte (an empty string):
-        `ERROR 62` -> "Bad drive name", `10 ERROR 62` + RUN -> "Bad drive name in 10" ([`AE_fberrp.out`](../../scratchpad/AE_fberrp.out); predicted:
+        `ERROR 62` -> "Bad drive name", `10 ERROR 62` + RUN -> "Bad drive name in 10" ([`AE_fberrp.out`](../../evidence/AE_fberrp.out); predicted:
         hit). No message buffer -- one zero byte in a RAM cell the disk ROM owns. zerobas then calls H.ERRP the same
         way (E = the code) and prints the E-th string at HL after it.
         ➡️ STEP 3a PLAN (the error route): disk ROM hk_errp (kernel.asm; prints 66 / 68..70 through CHPUT) takes the code
@@ -294,12 +294,12 @@
           sets E := the code too and reads "E came back 0" as printed (its page 1 was 25 B on 2026-12-03).
       ✅ **STEP 3a DONE (2026-12-03): H.ERRP, MS-BASIC's way, on both BASICs** ([`errp_edit.py`](https://github.com/andete/zerobas/blob/4a6bb090e40f/scratchpad/errp_edit.py)): hk_errp takes the
         code from E; a code it hosts (66, 68..70) is printed through CHPUT, then E := 0 and HL := $FB23 (the second
-        interface's drive count, 0 on both hosts with one interface: [`AE_fbdrvtbl.out`](../../scratchpad/AE_fbdrvtbl.out) -- Tcl wrote byte $87 as
+        interface's drive count, 0 on both hosts with one interface: [`AE_fbdrvtbl.out`](../../evidence/AE_fbdrvtbl.out) -- Tcl wrote byte $87 as
         UTF-8 `c2 87` there); others return untouched. Room: hk_dskf no longer zeroes DAC+0..1 (VALTYP 2 reads DAC+2
         only), the not-ours exits are `ret nc` / `ret z`, and hke_pr's `scf` went (no caller of drv_select /
         dsl_prompt / fcb_drv reads that carry -- checked); the $75A5 pad 2 -> 4. zerobas: sub/errmsg.asm em_offer passes
         E = the code and reads "E came back 0" (sub page 1 25 -> 23 B).
-        MEASURED ([`AE_errp_both.out`](../../scratchpad/AE_errp_both.out)): VG-8020 + our disk ROM -- `ERROR 69` "Disk I/O error", `10 ERROR 70` +
+        MEASURED ([`AE_errp_both.out`](../../evidence/AE_errp_both.out)): VG-8020 + our disk ROM -- `ERROR 69` "Disk I/O error", `10 ERROR 70` +
         RUN "Disk offline in 10", `ERROR 5` "Illegal function call"; zerobas the same. DSKF(9)'s 62 is still
         "Unprintable error" on the VG-8020: 60..65's texts are zerobas's (sub/errmsg.asm em_table), not the disk ROM's
         -- moving them was measured not to fit (90 B, D-NODISKERRTXT). ➡️ For a foreign BASIC the disk ROM must host
@@ -307,7 +307,7 @@
       ✅ **STEP 3b (part): CHRGTR at $4666** ([`chrgtr_edit.py`](https://github.com/andete/zerobas/blob/2e97dbe5da7d/scratchpad/chrgtr_edit.py): vst_suffix `jr`s over the pinned `jp zb_chrgtr`,
         5 B of the $475A pad; zb_chrgtr in the $6CF3 pad, 101 -> 83 B): HL past blanks to the next byte, A = it, Z on ':'
         or the end byte, C on '0'..'9'. MEASURED (xfbhook.py `--chrgtr-text`: a handler CALBAS-ing $4666 three times on
-        RAM text; [`AE_chrgtr_both.out`](../../scratchpad/AE_chrgtr_both.out)): ` A:` and `12 ` give the VG-8020's A, HL, Z and C on every step; F is
+        RAM text; [`AE_chrgtr_both.out`](../../evidence/AE_chrgtr_both.out)): ` A:` and `12 ` give the VG-8020's A, HL, Z and C on every step; F is
         the VG-8020's byte except a digit's N bit ($21 here, $23 there -- undocumented, and no handler reads it). One
         difference left on purpose: a NUMBER TOKEN ($11..) -- MS-BASIC's CHRGTR handles the constant itself (HL came
         back $46E6); a handler takes numbers through FRMEVL, never by walking a constant.
@@ -322,7 +322,7 @@
         routines between regions, as the 2026-12-03 reviews proposed: wh_pre / wrseq_flush / bdd_nr out of $75A5), then
         the parser (FRMEVL -> descriptor -> FRESTR -> 8.3 + drive, errors 56 / 62 through hk_err_exit) and KILL end to
         end; then NAME, FILES, COPY on the same parser.
-      🧭 **JOOST 2026-12-03 -- SCOPE ("Verbs now, channels later"), after the disk-ROM budget (scratchpad/disk-rom-budget.md:
+      🧭 **JOOST 2026-12-03 -- SCOPE ("Verbs now, channels later"), after the disk-ROM budget (evidence/disk-rom-budget.md:
         the 16 KB is about full of necessary code; D-FOREIGNBASIC needs ~900-2000 B, most of it the file-channel chain):
         on a foreign BASIC this item delivers the statement / function verbs (FILES, KILL, NAME, COPY, DSKF, DSKI$ /
         DSKO$, MKx$ / CVx, FORMAT), the error texts and MSX-DOS. The channel chain is D-FOREIGNCHAN (measure and price
@@ -334,7 +334,7 @@
         (SAVSTK, NEWSTT through hk_fn_exit's RDPRIM tail) 12 B = **252 B**; zerobas's ex_kill becomes `call zb_chrgtr /
         call H_KILL / jp gb_illegal` and hk_kill raises its own 53 / 64 / DISKOP_ERR. The disk ROM has **233 B** in runs
         (0x00 >= 8 B): $4BA5 132, $4692 40, $502E 32, $437E 20, $7598 13 (`toupper equ hkn_up`, the same 9 bytes --
-        scratchpad/diskngram.py), and fb_83 alone is bigger than the biggest run. ➡️ NEXT, as one slice: (1) defragment --
+        evidence/diskngram.py), and fb_83 alone is bigger than the biggest run. ➡️ NEXT, as one slice: (1) defragment --
         move dout_row_b + a0_ix -> $4692, dwr_secidx -> $502E, dout_slot0 -> $437E, fw_refuse -> $7598 (each checked for
         fall-through / jr reach first), which grows the $4C29 run to ~220 B; (2) fold fb_parse into fb_83's hole
         (fall-through, 56 raised once in fb_fname: ~8 B); (3) convert NAME, FILES and COPY to the same convention in the
@@ -364,7 +364,7 @@
         after `AS ` / `TO `), and an EMPTY expression was not Missing operand (`KILL` alone: 24 on the CF-3300, 13 here -- the
         gate's kwsweep row t8killdeletefile24; MS-BASIC's FRMEVL raises 24 at the statement's end, so does zb_frmevl now).
         tests/test_hk_auto_name.py: NAME rows trap fb_fname / fb_stmt_end / hk_err_exit.
-        MEASURED on the VG-8020 + this disk ROM as a cartridge (scratchpad/AE_fbverbs_vg.out; test720.dsk): `COPY ..
+        MEASURED on the VG-8020 + this disk ROM as a cartridge (evidence/AE_fbverbs_vg.out; test720.dsk): `COPY ..
         TO ..:PRINT "C"` C, `NAME .. AS ..:PRINT "N"` N, `KILL ..:PRINT "K"` K, KILL again File not found, NAME
         without AS Syntax error, `KILL "A+B"` Bad file name, `KILL 5` Type mismatch, ON ERROR -> `53 10` and RESUME
         NEXT; zerobas the same (AE_fbverbs_ref.out), with texts where MS-BASIC has none: 62 / 65 print "Unprintable
@@ -374,7 +374,7 @@
         (`--nodos`) boots the VG-8020 + this ROM to `Type mismatch in 0` with the hooks not installed -- with the
         09:01 ROM (9f161b33) too, so not this slice's; UNMEASURED on the CF-3300 -- to file if it reproduces there
         differently. ➡️ NEXT: FILES / LFILES (H.FILE), then DSKI$ / DSKO$, MKx$ / CVx, FORMAT.
-      📏 **WHOSE ARE THE DISK ERROR TEXTS? MEASURED (2026-12-03, [`xerrtexts.py`](https://github.com/andete/zerobas/blob/e1ad28dd6a43/scratchpad/xerrtexts.py) -> scratchpad/AE_errtexts_vg.out;
+      📏 **WHOSE ARE THE DISK ERROR TEXTS? MEASURED (2026-12-03, [`xerrtexts.py`](https://github.com/andete/zerobas/blob/e1ad28dd6a43/scratchpad/xerrtexts.py) -> evidence/AE_errtexts_vg.out;
         Joost: "And we're sure they belong there?"):** `ERROR n` for 50..71 on a VG-8020 with NO disk ROM prints its
         own texts for 50..59 (FIELD overflow .. File not OPEN) and "Unprintable error" for EVERY one of 60..71; with a
         reference disk interface (Philips NMS 1200) 60..71 print Bad FAT, Bad file mode, Bad drive name, Bad sector
@@ -388,12 +388,12 @@
         divergences for these codes when doing it. Room: the disk ROM's runs are single bytes after step 3b; FILES'
         conversion and NAME / COPY's leftovers are the next sources.
       ✅ **STEP 3b: FILES / LFILES (2026-12-03, [`fbfiles_edit.py`](https://github.com/andete/zerobas/blob/cf7944b0b44b/scratchpad/fbfiles_edit.py)).** H.FILE is entered with HL = the text past
-        the token, FILES with A = CHRGTR's byte and LFILES with A = 1 (scratchpad/AE_fbfiles_entry.out, the VG-8020);
+        the token, FILES with A = CHRGTR's byte and LFILES with A = 1 (evidence/AE_fbfiles_entry.out, the VG-8020);
         hk_files picks LFILES by A = 1 (it read the token back at FN_RESUME - 1), takes the pattern through fb_fstr
         (fb_fname's first half, split out) and hkf_pat on SECTOR_BUF (its name arm fb_parse, not a call-back), and ends
         through hkn_done. fname_ev went; f83_end moved to the $607B hole to pay for the split. Main: ex_files /
         ex_lfiles are CHRGTR + `call H_FILE`; verb_run, kill_status and ks_nz_diskerr went (no callers left).
-        MEASURED on the VG-8020 + this disk ROM (scratchpad/AE_fbfiles_vg.out): `FILES:PRINT "F"` lists then F,
+        MEASURED on the VG-8020 + this disk ROM (evidence/AE_fbfiles_vg.out): `FILES:PRINT "F"` lists then F,
         `FILES "*.BAS"` the three, `FILES "A:"` everything, `FILES "NOPE"` File not found, `FILES ""` Bad file name;
         `LFILES` waits on the absent printer there exactly as with the NMS 1200 (the reference disk ROM).
         ➡️ NEXT: the error texts 60..71 into the disk ROM (the note above), DSKI$ / DSKO$, MKx$ / CVx, FORMAT.
@@ -425,16 +425,16 @@
         $75A5 hosts all twelve (a prefix by range, the suffix by index; the old 66 / 68..70 hk_errp left its site in the
         same region, which is what made it fit -- 0 B left). The sub
         ROM's em_table lost 60..65, their texts and D-NODISKERRTXT's diskless gate: sub page 1 23 -> 145 B. MEASURED
-        (scratchpad/AE_errtexts_zb.out): zerobas DISK prints all twelve as the CF-3300 / NMS 1200 -- 67 "Too many
+        (evidence/AE_errtexts_zb.out): zerobas DISK prints all twelve as the CF-3300 / NMS 1200 -- 67 "Too many
         files" and 71 "Rename across disk" are NEW (it printed "Unprintable error"); zerobas NODISK prints "Unprintable
         error" for all twelve, as the diskless VG-8020 (through H.ERRP's bare `ret` alone).
         ✅ **A DIRECT-MODE disk-ROM text HUNG MS-BASIC (since step 3a) -- FOUND AND FIXED (2026-12-03):** `ERROR 61` typed at
         the VG-8020's prompt printed the text and then no "Ok", no input (in a program "... in 10" and Ok followed); step
         3a's own reading shows it for `ERROR 69`, missed then. Separated with the test cartridge, one register at a time
-        (scratchpad/AE_errphl.out): its exit hangs exactly when HL = $FB23 -- even with a 0 written there -- and not with
+        (evidence/AE_errphl.out): its exit hangs exactly when HL = $FB23 -- even with a 0 written there -- and not with
         HL at another RAM 0 ($F300, $9E00). WHY MS-BASIC cares about $FB23 is unknown (black box). hk_errp now returns
         HL = DISK_FCB_DRV (this ROM's claim) with a 0 written there; the `ei` added this morning went again to pay for it
-        (the cartridge's exit has none and BASIC's keyboard works after it). MEASURED (scratchpad/AE_errtexts_vgzb.out):
+        (the cartridge's exit has none and BASIC's keyboard works after it). MEASURED (evidence/AE_errtexts_vgzb.out):
         the VG-8020 + this disk ROM prints all twelve in direct mode, the next lines run.
       🧭 **JOOST 2026-12-03 -- MKI$ / MKS$ / MKD$ (and CVx) ON A FOREIGN BASIC: "leave for now, investigate further how
         the seam works on a real system later".** The question put: MS-BASIC publishes no string allocator (MSX2 TH ch. 2
@@ -442,20 +442,20 @@
         duplication" (Joost) rules out a second allocator in the disk ROM. Options weighed: BASIC builds the string
         through FRMEVL on a generated `CHR$(..)+..` (no second allocator, slower), or direct string-space writes through
         FRETOP / TEMPPT (a second allocator: refused). ➡️ PARKED: first measure, black box, how a reference disk ROM's
-        MKx$ meets MS-BASIC at that seam (H.MKI entered with VALTYP 2 / the value in DAC -- scratchpad/AE_fbhook1.out;
+        MKx$ meets MS-BASIC at that seam (H.MKI entered with VALTYP 2 / the value in DAC -- evidence/AE_fbhook1.out;
         what string state comes back, which work-area cells move). Next in this item meanwhile: DSKI$ / DSKO$, FORMAT.
       🔍 **THE DISK ROM'S BANNER LINE IS MISSING ON A FOREIGN BASIC (Joost 2026-12-03, after booting the VG-8020 + this disk
         ROM: "it doesn't tell that it is running disk basic like reference does").** A reference disk ROM prints its own
         line during BASIC's start, after "Bytes free": `Disk BASIC version 1.0` on the CF-3300 and the NMS 1200
-        (scratchpad/AE_bfiles.out's screens). Ours prints `zerobas Disk BASIC` only because zerobas's main CALSLTs the
+        (evidence/AE_bfiles.out's screens). Ours prints `zerobas Disk BASIC` only because zerobas's main CALSLTs the
         private entry $7F7C after its banner (basic/interp.asm); MS-BASIC never calls it. 🧭 **JOOST: "Don't invent a
         way please, measure and comply only."** ➡️ MEASURE (black box, the VG-8020 + NMS 1200 and the CF-3300): WHEN the
         reference's line appears relative to BASIC's banner and which hook cell BASIC enters around it (a breakpoint on
         the RAM hook cells, a VRAM sample per step -- never a reference PC); then do exactly that, with the reference's
         TEXT (`Disk BASIC version 1.0`, replacing zerobas's own `zerobas Disk BASIC` -- D-DOSBASIC's choice yields to
         this ruling).
-      📏 **MEASURED: HOW THE REFERENCE PRINTS ITS LINE (2026-12-03, scratchpad/xbanner.py; the VG-8020 + NMS 1200 --
-        scratchpad/AE_banner_nms_all.out, AE_banner_nms_ret12.37.out, AE_banner_nms_ret12.71.out):** a breakpoint on every
+      📏 **MEASURED: HOW THE REFERENCE PRINTS ITS LINE (2026-12-03, evidence/xbanner.py; the VG-8020 + NMS 1200 --
+        evidence/AE_banner_nms_all.out, AE_banner_nms_ret12.37.out, AE_banner_nms_ret12.71.out):** a breakpoint on every
         hook CELL logs each entry with A (H.CHPU's A is the character), in a window around the banner. BASIC prints its
         banner one character at a time through $FEE4 / $FEDF then H.CHPU; after "Bytes free" and its line break come
         H.KEYI ($FD9A) and H.TIMI ($FD9F) -- ONE interrupt -- and then `Disk BASIC version 1.0` + CR LF through H.CHPU
@@ -475,21 +475,21 @@
         interrupt: TTYPOS, the cursor (CSRX / CSRY), JIFFY (low byte +20, high byte +1). So the reference's condition is
         stateless and tied to WHERE BASIC was interrupted -- a reference PC, which the clean room forbids. (A dump that
         reached into the NMS 1200's own claimed RAM printed what looks like its RAM-resident code: deleted, unused, and the
-        dump mode removed from scratchpad/xbanner.py.)
+        dump mode removed from evidence/xbanner.py.)
         🧭 **JOOST: use H.STKE** -- the published "run once BASIC is up" hook (MSX2 TH: a disk ROM's INIT sets H.STKE; the
         msx.org cartridge guide) -- which on the VG-8020 + NMS 1200 fires right AFTER the reference's line and before
-        "Ok": the same screen order. 🔴 **BLOCKED ON A BOOT-ORDER DIVERGENCE (scratchpad/AE_banner_zbext.out):** with OUR
+        "Ok": the same screen order. 🔴 **BLOCKED ON A BOOT-ORDER DIVERGENCE (evidence/AE_banner_zbext.out):** with OUR
         disk ROM in the VG-8020 the hooks run RUNC (4.96 s), CLEA / LOPD (12.10 s), STKE (22.24 s) BEFORE BASIC's banner
         (and a ~10 s gap after the date RETURN); the reference runs RUNC / CLEA / LOPD / STKE AFTER the banner. An H.STKE
         banner would print before BASIC's own on a foreign BASIC. ➡️ FIRST measure and fix that order (our H.RUNC phase
         2 drives MS-BASIC's start-up differently -- docs/concepts/disk-rom-host.md), THEN the banner from H.STKE, once,
         the hook put back to RETs, text "ZB Disk BASIC 1.0"; zerobas's private $7F7C call from main goes.
-      📏 **THE BOOT ORDER, MEASURED (2026-12-03, Joost: "measure the boot order"; scratchpad/xbanner.py's hook sweep now
+      📏 **THE BOOT ORDER, MEASURED (2026-12-03, Joost: "measure the boot order"; evidence/xbanner.py's hook sweep now
         logs SP, FILTAB, both FCBs' first bytes and PPI port C -- a pointer below $8000 or one that wraps is NOT followed):**
         (1) 🟢 **THE 10 s GAP WAS OURS, AND IS FIXED.** After our last claim FCB #0 / #1 held $FF (the RAM's power-on fill)
         as their MODE byte; when H.RUNC returned, MS-BASIC's start-up closed both as open files -- H.GEND ($FEC6, A=2)
         twice, each ~5 s with interrupts off, the cassette motor on and its output toggling ($AA) -- before its banner
-        (scratchpad/AE_bootgap_vg.out). The NMS 1200 leaves both mode bytes 0 at each claim (AE_bootgap_ref.out). Now
+        (evidence/AE_bootgap_vg.out). The NMS 1200 leaves both mode bytes 0 at each claim (AE_bootgap_ref.out). Now
         layout_rebuild zeroes FCB #0's at every claim and hrunc_h's last claim FCB #1's -- NOT at INIT's claim, where
         FCB #1 lies on the boot-scan stack ($F08C; writing it hung the boot, the first attempt). After: RETURN at 12.10 s,
         CLEA / LOPD / STKE at once, "Bytes free" at 12.44 s (was 22.57 s), motor off (AE_bootfix_vg.out). Room: iw_fail
@@ -561,9 +561,9 @@
         (probes/disk/foreignbasic_acceptance.py, the machines from tools/install-foreign-machines.py: the VG-8020 + our
         disk ROM against the VG-8020 + NMS 1200, whole screens, on fresh copies of disk/test720.dsk). 12 rows SAME,
         4 OPEN -- DSKI$, DSKO$, FORMAT (the menu: ours 4 choices, the NMS 1200's 2), MKI$/CVI -- and an OPEN row that
-        starts to agree turns it red: "done" is OPEN empty. Its first run (scratchpad/AE_fbacc_first.out) found:
+        starts to agree turns it red: "done" is OPEN empty. Its first run (evidence/AE_fbacc_first.out) found:
         🔴 A REGRESSION OF STEP 1b, FIXED: after the hand-over, every disk error (60..71) hung the VG-8020 after its
-        text -- no Ok, direct and program mode (scratchpad/AE_fberr2_bisect.out: our ROM built at each commit since
+        text -- no Ok, direct and program mode (evidence/AE_fberr2_bisect.out: our ROM built at each commit since
         e1ad28dd6, only 58b6870ac's hangs). One byte at a time on our own image (AE_fberr2_variants.out): hk_errp's
         E := 0 is what hangs; E kept, it prints "Bad drive name in 10" and Ok. So H.ERRP is now MS-BASIC's convention
         only -- E the code, HL the text -- and zerobas's em_offer presets HL to "Unprintable error" and prints what HL
@@ -580,7 +580,7 @@
         written at 700 reads back on all three). Errors alike on all three: `DSKI$(0)` / `DSKO$ 0` / `DSKO$ 0,700,1`
         "Syntax error", `DSKO$` "Missing operand", a string drive "Type mismatch", drive 2 the "Insert diskette for drive
         B:" swap prompt, sector -1 silent. Ours under the VG-8020: DSKI$ "Syntax error", DSKO$ HANGS (no Ok -- the suite's
-        dsko row; scratchpad/AE_fbacc_open3.out). Two zerobas-wide findings filed: D-DSKISECT (sector 1440), D-SECBUF.
+        dsko row; evidence/AE_fbacc_open3.out). Two zerobas-wide findings filed: D-DSKISECT (sector 1440), D-SECBUF.
         FORMAT (slice C): the NMS 1200's menu has 2 choices ("Single / Double sided, 80 tracks"; DSKF 354 / 713), the
         CF-3300's 4 (DSKF 351 / 354 for 1 / 2) -- the menu is the DISK INTERFACE's, and ours is the CF-3300's under any
         BASIC. 🧭 RECOMMENDATION for slice C (not yet ruled): under a foreign BASIC our CALL FORMAT answers as under

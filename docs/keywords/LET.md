@@ -92,8 +92,8 @@ Error 2
 ```
 
 Run on the VG-8020 and on zerobas on 2026-10-09; both print exactly this
-([`kwdoc_let.out`](../../scratchpad/kwdoc_let.out), from
-[`kwdoc_examples.py`](../../scratchpad/kwdoc_examples.py)).
+([`kwdoc_let.out`](../../evidence/kwdoc_let.out), from
+[`kwdoc_examples.py`](../../evidence/kwdoc_examples.py)).
 
 ## The specification
 
@@ -112,7 +112,7 @@ The tables are generated from the checks, so a sentence here cannot say more tha
 
 **Evidence.** One probe, [`probes/basic/spec/klet.py`](../../probes/basic/spec/klet.py) (on the shared RAM-record
 harness [`ramrec.py`](../../probes/basic/spec/ramrec.py)), typed on both machines; run file
-[`scratchpad/KLT_run1.out`](../../scratchpad/KLT_run1.out) (2026-11-24; zerobas's side on that day's build). Every case
+[`evidence/KLT_run1.out`](../../evidence/KLT_run1.out) (2026-11-24; zerobas's side on that day's build). Every case
 starts from nothing -- its line begins with `CLEAR` -- runs its statement(s), the one under test last, and the next
 line records ERR and the variables it names, read through VARPTR: a number's own bytes, a string's length and first 7
 bytes. A variable the case did not create reads 0 or "" (reading it creates it). The probe's own variables (all
@@ -204,8 +204,8 @@ observe through `FRE` is known to.
   zerobas than on the VG-8020 — the size of the double the reference has
   already made — and 5, 7 and 6 for `X%`, `X!` and `X$`; with the variable
   already there, both read the same
-  ([`letnew_run.out`](../../scratchpad/letnew_run.out), from
-  [`letnew_probe.py`](../../scratchpad/letnew_probe.py)). An array element
+  ([`letnew_run.out`](../../evidence/letnew_run.out), from
+  [`letnew_probe.py`](../../evidence/letnew_probe.py)). An array element
   agreed already: the array is made when the element is reached, on both. Found
   while sizing a `DIM` to the edge of memory with `FRE(0)` (D-FREPLUS14).
   zerobas now looks the variable up — creating it if it is new — before it

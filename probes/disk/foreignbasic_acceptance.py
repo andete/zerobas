@@ -21,7 +21,7 @@ Normalised before comparing, each a KNOWN divergence with its own record:
     Joost's "ZB Disk BASIC 1.0" -- a chosen difference, not a defect);
   * "Bytes free": ours 2 B fewer. The disk ROM's RAM claim is the CF-3300's (HIMEM $DE77, as disk/equates.inc
     DISK_HIMEM); the NMS 1200 claims 2 B less ($DE79). The CF-3300 + its own BASIC gives the same 23408 as ours
-    (scratchpad/AE_fre2.out) -- the disk interface's own figure, as the FORMAT row's (REF_FOR).
+    (evidence/AE_fre2.out) -- the disk interface's own figure, as the FORMAT row's (REF_FOR).
 
 Vacuity: a row whose REFERENCE screen is empty, or lacks the row's own anchor text, is an instrument fault (exit 2).
 Clean-room: both machines are black boxes; screens only.
@@ -69,7 +69,7 @@ ROWS = [
     ("syntax", ['FOO'], "Syntax error"),
     # MSX-DOS booted, then A>BASIC: the disk verbs must still be there (before 2026-12-08 the restart went
     # through the main ROM's $4002, which is no cartridge INIT on another BASIC, and every one was
-    # Illegal function call: scratchpad/AE_fbdosverbs.out).
+    # Illegal function call: evidence/AE_fbdosverbs.out).
     ("dosbasic", TO_BASIC + ['FILES "*.SYS"', 'PRINT "[";DSKF(0);"]"', 'KILL "COMMAND.COM"', 'FILES "*.COM"'],
      "MSXDOS"),
     # --- OPEN: D-FOREIGNBASIC's remaining work (Joost 2026-12-04: boot finish, DSKI$ / DSKO$, FORMAT with
@@ -128,18 +128,18 @@ ROWS = [
     ("bsvvram", ['VPOKE 0,65:BSAVE "V.BIN",0,1,S', 'VPOKE 0,0:BLOAD "V.BIN",S:PRINT VPEEK(0)'], "65"),
     ("bsverr", ['BSAVE "X.BIN",&HC000', 'BSAVE "X.BIN"', 'BLOAD "NONE.BIN"', 'BLOAD "HI.TXT":PRINT "[T]"'],
      "File not found"),
-    # KILL / NAME / COPY of an open file: refused, the file kept (scratchpad/AE_openkill_ref.out).
+    # KILL / NAME / COPY of an open file: refused, the file kept (evidence/AE_openkill_ref.out).
     ("openkill", ['OPEN "HI.TXT" FOR INPUT AS 1', 'KILL "HI.TXT"', 'NAME "HI.TXT" AS "HX.TXT"',
                   'COPY "HI.TXT" TO "H3.TXT"', 'CLOSE', 'OPEN "O.TXT" FOR OUTPUT AS 1', 'KILL "O.TXT"',
                   'CLOSE:FILES'], "File still open"),
-    # PRINT #'s comma zones and TAB on a disk file: BASIC reads the block's +8 (scratchpad/AE_printcol_ref.out).
+    # PRINT #'s comma zones and TAB on a disk file: BASIC reads the block's +8 (evidence/AE_printcol_ref.out).
     ("printcol", ['OPEN "P" FOR OUTPUT AS 1:PRINT #1,"AB",,"C";TAB(20);"D";SPC(3);"E":PRINT #1,"F",:PRINT #1,"G":CLOSE',
                   'OPEN "P" FOR INPUT AS 1:LINE INPUT #1,A$:LINE INPUT #1,B$:PRINT "[";A$;"]":PRINT "[";B$;"]":CLOSE'],
      "[F"),
-    # MERGE of an ASCII file: the same hooks and the same program on both (scratchpad/AE_printcol_ref.out).
+    # MERGE of an ASCII file: the same hooks and the same program on both (evidence/AE_printcol_ref.out).
     ("mergea", ['10 PRINT "ONE"', '20 PRINT "TWO"', 'SAVE "M.BAS",A', 'NEW', '5 PRINT "FIVE"', '10 PRINT "TEN"',
                 'MERGE "M.BAS"', 'LIST'], "FIVE"),
-    # INPUT # over a CR not followed by LF: BASIC gives the byte back through H.BAKU (scratchpad/AE_baku_ref.out).
+    # INPUT # over a CR not followed by LF: BASIC gives the byte back through H.BAKU (evidence/AE_baku_ref.out).
     ("bakucr", ['OPEN "D" FOR OUTPUT AS 1:PRINT #1,"12,34 ";CHR$(13);"AB";CHR$(13);CHR$(10);CHR$(34);"Q";CHR$(34);",X":CLOSE',
                 'OPEN "D" FOR INPUT AS 1:INPUT #1,A,B:INPUT #1,C$:INPUT #1,D$,E$:PRINT A;B;C$;D$;E$:CLOSE'], "ABQX"),
     # CALL SYSTEM is part of the ABI (Joost 2026-12-05). A data disk: no MSX-DOS booted, so error 5.
@@ -154,11 +154,11 @@ ROWS = [
 ]
 OPEN = set()          # rows not yet expected to agree
 # A row whose subject is the DISK INTERFACE, not BASIC, compares against the interface ours implements: the FORMAT
-# dialogue is the disk ROM's (NMS 1200 2 choices, CF-3300 4; scratchpad/AE_step2_format.out), and ours is the
+# dialogue is the disk ROM's (NMS 1200 2 choices, CF-3300 4; evidence/AE_step2_format.out), and ours is the
 # CF-3300's -- so that row's reference is the CF-3300 (MSX BASIC 1.0 too). D-FOREIGNBASIC slice C, 2026-12-04.
 REF_FOR = {"format": "National_CF-3300", "dosbasic": "National_CF-3300"}
 # Rows booted from the MSX-DOS 1 system disk instead of disk/test720.dsk. The VG-8020 + NMS 1200 shows a blank
-# screen at A> on it (scratchpad/AE_fbbasent.out), so these compare against the CF-3300 too.
+# screen at A> on it (evidence/AE_fbbasent.out), so these compare against the CF-3300 too.
 DOS_ROWS = {"dosbasic"}
 
 
@@ -208,7 +208,7 @@ def run(machine: str, name: str, lines) -> str:
     else:
         cases, reset = [("direct", list(lines))], ("", "CLS")
         if name in REF_FOR:                             # the CF-3300 boots SCREEN 1: the scrape reads SCREEN 0
-            reset = ("", "SCREEN 0:WIDTH 40", "CLS")    # (both sides alike; scratchpad/AE_sliceC_fmtrow.out)
+            reset = ("", "SCREEN 0:WIDTH 40", "CLS")    # (both sides alike; evidence/AE_sliceC_fmtrow.out)
     r = omsx_repl.run_cases(machine, cases, batch=False, reset=reset, boot=14.0, step=5.0 if name in DOS_ROWS else 1.5,
                             run_gap=20.0, diska=dsk)[0]
     return r or ""

@@ -93,7 +93,7 @@ proc __scr {} {
 # D-LADSETTLE (2026-11-01): the run is over when CURLIN is back in direct mode,
 # but the machine may still be DRAWING: after a `SAVE "P.BAS",A` in a program the
 # CF-3300 had not yet printed `Ok` 0.5 s later, and the screen read as a
-# divergence a settled read does not show (scratchpad/progladder_house.out ->
+# divergence a settled read does not show (evidence/progladder_house.out ->
 # progladder_house3.out). "Two identical reads" is NOT settled: the screen is
 # just as still while the machine writes the disk. Idle is the PROMPT: capture
 # once the last non-blank row is `Ok` (or zerobas's `ZB`), at most 15 s later.
@@ -311,10 +311,10 @@ KNOWN_GAPS = {
     # error raised through sub2's p0cb skipped sr_slot's `ei`, and the ON ERROR
     # handler ran under DI.
     # L5_house's entry closed 2026-11-06 (D-ASAVEDI: the detokeniser tenant runs with
-    # interrupts live now; its SAVE ,A holes were all there, scratchpad/asavedi_pc.out).
+    # interrupts live now; its SAVE ,A holes were all there, evidence/asavedi_pc.out).
     # L5_chain's entry closed the same day: disk.rom's hk_aopen / hk_agetb take the
     # interrupts back at entry (D-HOOKDI's class) -- its RUN / MERGE holes were the
-    # ASCII open and refills run fully masked (scratchpad/asavedi_pc_chain3.out).
+    # ASCII open and refills run fully masked (evidence/asavedi_pc_chain3.out).
 }
 
 

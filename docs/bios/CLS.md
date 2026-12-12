@@ -35,10 +35,10 @@ Reference: the Philips VG-8020's main BIOS. Ours: the C-BIOS repack. The screen 
 [the screen editor page](../concepts/screen-editor.md); what the calls touch is on
 [the shared-state map](shared-state.md).
 
-**Re-runs (2026-11-18).** The rules read zerobas's side of each probe below re-run, unchanged, on the 2026-11-18 build: [`XCLS_fix4.out`](../../scratchpad/XCLS_fix4.out), [`XSCR_fix6.out`](../../scratchpad/XSCR_fix6.out), [`XSCR3_fix6.out`](../../scratchpad/XSCR3_fix6.out), [`XSCR4_fix6.out`](../../scratchpad/XSCR4_fix6.out), [`XSCR5_fix6.out`](../../scratchpad/XSCR5_fix6.out). The runs cited below are the ones the rules were written from; the reference's side is the same machine and setup.
+**Re-runs (2026-11-18).** The rules read zerobas's side of each probe below re-run, unchanged, on the 2026-11-18 build: [`XCLS_fix4.out`](../../evidence/XCLS_fix4.out), [`XSCR_fix6.out`](../../evidence/XSCR_fix6.out), [`XSCR3_fix6.out`](../../evidence/XSCR3_fix6.out), [`XSCR4_fix6.out`](../../evidence/XSCR4_fix6.out), [`XSCR5_fix6.out`](../../evidence/XSCR5_fix6.out). The runs cited below are the ones the rules were written from; the reference's side is the same machine and setup.
 
 **Evidence.** **[XC n]**: case `n` of the XCLS matrix, run 2,
-[`scratchpad/XCLS_run2.out`](../../scratchpad/XCLS_run2.out). The case list, the setup and the record
+[`evidence/XCLS_run2.out`](../../evidence/XCLS_run2.out). The case list, the setup and the record
 are in `probes/bios/spec/xcls_cases.py`, which also generates `probes/bios/spec/xcls.asm` and decodes
 the run.
 - The matrix: CLS with Z set and clear in SCREEN 0 (widths 40, 37, 39), 1 (32, 29) and 2. The key
@@ -51,12 +51,12 @@ the run.
   - ALL of VRAM is filled with $5A garbage, LINTTB with $55, and the cursor is put at (7, 5);
   - the call goes through a RAM `JP`, with H / L and the Z flag set just before.
 
-  Run 1 ([`XCLS_run1.out`](../../scratchpad/XCLS_run1.out)) is run 2's first 27 cases. In it,
+  Run 1 ([`XCLS_run1.out`](../../evidence/XCLS_run1.out)) is run 2's first 27 cases. In it,
   POSIT's row clamp to 24 could not be told from CRTCNT's 24, and the SCREEN 2 case's L equalled the
   garbage CSRY. Run 2 adds the cases that separate them.
 - Each record ends in a sentinel byte, and a whole-VRAM sum checks that nothing else was written.
 - **[XS n]**: case `n` of the XSCR supplement, run 2,
-  [`scratchpad/XSCR_run2.out`](../../scratchpad/XSCR_run2.out), shared with [DSPFNK's page](DSPFNK.md). The cases, the
+  [`evidence/XSCR_run2.out`](../../evidence/XSCR_run2.out), shared with [DSPFNK's page](DSPFNK.md). The cases, the
   setup and the record are in `probes/bios/spec/xscr_cases.py`. The expected outputs are computed per
   case by `probes/bios/spec/xscr_model.py`, from the case's inputs alone.
 
@@ -69,11 +69,11 @@ the run.
   - more label bytes, and A / F set independently on entry.
 
   It reads LINTTB's entries, and the SCREEN 2 / 3 tables byte for byte. Run 1
-  ([`XSCR_run1.out`](../../scratchpad/XSCR_run1.out), its first 50 cases) kept LINTTB only as a sum.
+  ([`XSCR_run1.out`](../../evidence/XSCR_run1.out), its first 50 cases) kept LINTTB only as a sum.
   A first try at run 2 with a longer record crashed the VG-8020 (the capture reached its stack).
 
 - **[XS3 n]**: case `n` of the XSCR3 supplement,
-  [`scratchpad/XSCR3_run1.out`](../../scratchpad/XSCR3_run1.out); the cases are in
+  [`evidence/XSCR3_run1.out`](../../evidence/XSCR3_run1.out); the cases are in
   `probes/bios/spec/xscr3_cases.py`, the model is the same. It answers the second reviews:
   - LINTTB's garbage address-dependent, so a scroll's shift shows;
   - FNKSB off, with the cursor on and off the key row;
@@ -129,7 +129,7 @@ Declared NOT evidence (5 cases: XS 36, XS 37, XS 43, XS 47 … (+1)): linlen —
 
 ## On later generations (MSX2, MSX2+)
 
-Measured 2026-11-23 on the HB-F900 and NMS 8250 (MSX2) and the FS-A1WSX (MSX2+): this page's probes through `probes/bios/biosl_run.py --row msx2all` -- [scratchpad/AE_m1on2/xcls.out](../../scratchpad/AE_m1on2/xcls.out), [scratchpad/AE_m1on2/xscr.out](../../scratchpad/AE_m1on2/xscr.out), [scratchpad/AE_m1on2/xscr3.out](../../scratchpad/AE_m1on2/xscr3.out), [scratchpad/AE_m1on2/xscr4.out](../../scratchpad/AE_m1on2/xscr4.out), [scratchpad/AE_m1on2/xscr5.out](../../scratchpad/AE_m1on2/xscr5.out); triage: [scratchpad/m1on2-triage-vdp.md](../../scratchpad/m1on2-triage-vdp.md).
+Measured 2026-11-23 on the HB-F900 and NMS 8250 (MSX2) and the FS-A1WSX (MSX2+): this page's probes through `probes/bios/biosl_run.py --row msx2all` -- [evidence/AE_m1on2/xcls.out](../../evidence/AE_m1on2/xcls.out), [evidence/AE_m1on2/xscr.out](../../evidence/AE_m1on2/xscr.out), [evidence/AE_m1on2/xscr3.out](../../evidence/AE_m1on2/xscr3.out), [evidence/AE_m1on2/xscr4.out](../../evidence/AE_m1on2/xscr4.out), [evidence/AE_m1on2/xscr5.out](../../evidence/AE_m1on2/xscr5.out); triage: [evidence/m1on2-triage-vdp.md](../../evidence/m1on2-triage-vdp.md).
 
 | rule | MSX2 (HB-F900, NMS 8250) | MSX2+ (FS-A1WSX) |
 |---|---|---|
@@ -137,7 +137,7 @@ Measured 2026-11-23 on the HB-F900 and NMS 8250 (MSX2) and the FS-A1WSX (MSX2+):
 | **R-CP-AF** | CLS that draws the key line returns A = the last label character drawn ($41, $43, $59 measured), not 00; F $42 in SCREEN 2 and 3 [M] | the same [M] |
 | every other rule | holds [M] | holds [M] |
 
-**On the turbo R** (FS-A1GT / FS-A1ST, measured 2026-11-23, D-TRSPEC): every case gives the same bytes as on the FS-A1WSX, on both models: the FS-A1WSX column above holds (xcls also as on the VG-8020) [M] ([AE_trall/xcls.out](../../scratchpad/AE_trall/xcls.out), [AE_trall/xscr.out](../../scratchpad/AE_trall/xscr.out), [AE_trall/xscr3.out](../../scratchpad/AE_trall/xscr3.out), [AE_trall/xscr4.out](../../scratchpad/AE_trall/xscr4.out), [AE_trall/xscr5.out](../../scratchpad/AE_trall/xscr5.out); overview: [turbor/remeasured.md](../turbor/remeasured.md)).
+**On the turbo R** (FS-A1GT / FS-A1ST, measured 2026-11-23, D-TRSPEC): every case gives the same bytes as on the FS-A1WSX, on both models: the FS-A1WSX column above holds (xcls also as on the VG-8020) [M] ([AE_trall/xcls.out](../../evidence/AE_trall/xcls.out), [AE_trall/xscr.out](../../evidence/AE_trall/xscr.out), [AE_trall/xscr3.out](../../evidence/AE_trall/xscr3.out), [AE_trall/xscr4.out](../../evidence/AE_trall/xscr4.out), [AE_trall/xscr5.out](../../evidence/AE_trall/xscr5.out); overview: [turbor/remeasured.md](../turbor/remeasured.md)).
 
 ## Open (not measured)
 

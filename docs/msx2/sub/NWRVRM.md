@@ -5,7 +5,7 @@ SPDX-License-Identifier: BSD-2-Clause
 
 # `NWRVRM` (sub-ROM $0109) — write a VRAM byte, 64 KB address
 
-> **Spec:** DRAFT 1 (2026-11-23): the VRAM address and the data MEASURED on the HB-F900, NMS 8250 and FS-A1WSX ([xva2.asm](../../../probes/bios/spec/xva2.asm), [scratchpad/AE_xva2_msx2.out](../../../scratchpad/AE_xva2_msx2.out), decoded by [xva_decode.py](../../../scratchpad/xva_decode.py) (the address matrix) and [xva2_decode.py](../../../scratchpad/xva2_decode.py) (the data cases)).
+> **Spec:** DRAFT 1 (2026-11-23): the VRAM address and the data MEASURED on the HB-F900, NMS 8250 and FS-A1WSX ([xva2.asm](../../../probes/bios/spec/xva2.asm), [evidence/AE_xva2_msx2.out](../../../evidence/AE_xva2_msx2.out), decoded by [xva_decode.py](../../../evidence/xva_decode.py) (the address matrix) and [xva2_decode.py](../../../evidence/xva2_decode.py) (the data cases)).
 >
 > Goldfish pass 1 (test writer) 2026-11-23: 6 findings, 4 measured, 2 moved to open (the other two corrected in wording: the baseline call, the subject's Differences).
 
@@ -71,11 +71,11 @@ HL AND $3FFF in bank 0 (R#14 := 0), in five port $99 writes [VA-11 - 11h, X 25-2
 happens to be the reference's address — $C123 with ACPAGE 1 in SCREEN 1-4 ($00123) — the write lands right by that
 coincidence [VA-11, 11g, 11h, X 25; VD 2]; elsewhere it misses: SCREEN 0 ACPAGE 1 $D123 writes $01123 instead of
 $0E123 [VD 3]. Every other measured case agrees with the reference, data included [VD 0, 1, 4]
-([scratchpad/AE_xva2_msx2.out](../../../scratchpad/AE_xva2_msx2.out), `--side ours`).
+([evidence/AE_xva2_msx2.out](../../../evidence/AE_xva2_msx2.out), `--side ours`).
 
 ## On the turbo R
 
-Measured 2026-11-23 (D-TRSPEC) on the FS-A1GT / FS-A1ST: every case gives the same bytes as on the FS-A1WSX, on both models (the A1GT and A1ST differ only in case 0's unused fifth port-$99 log slot: power-on RAM) [M] ([AE_trall/xva2.out](../../../scratchpad/AE_trall/xva2.out); overview: [turbor/remeasured.md](../../turbor/remeasured.md)).
+Measured 2026-11-23 (D-TRSPEC) on the FS-A1GT / FS-A1ST: every case gives the same bytes as on the FS-A1WSX, on both models (the A1GT and A1ST differ only in case 0's unused fifth port-$99 log slot: power-on RAM) [M] ([AE_trall/xva2.out](../../../evidence/AE_trall/xva2.out); overview: [turbor/remeasured.md](../../turbor/remeasured.md)).
 
 ## Open (not measured)
 

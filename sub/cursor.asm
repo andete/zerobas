@@ -3,7 +3,7 @@
 ;
 ; cursor_tenant -- the line editor's block cursor.
 ;
-; Measured on the VG-8020 (scratchpad/cursorblock_probe.py), VRAM and RAM only:
+; Measured on the VG-8020 (evidence/cursorblock_probe.py), VRAM and RAM only:
 ; while it waits for a key in its line editor (prompt, mid-line, INPUT,
 ; SCREEN 1) the name-table cell at CSRY/CSRX holds character 255, and character
 ; 255's pattern is the glyph under it with all 8 bytes inverted (`B` = F0 48 48

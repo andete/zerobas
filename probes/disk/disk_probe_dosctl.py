@@ -44,8 +44,8 @@ DS.SESSION = [
 NOPROMPT = {"partial", "ctrlp", "ctrlp2"}     # steps after which the screen need not show a fresh A>
 MACHINES = (("CF", "National_CF-3300"), ("ZB", os.environ.get("DOSSESSION_ZB_MACHINE")
                                          or "C-BIOS_MSX1_EU_REPACK_DISK"))
-# D-BUFINCTL (measured 2026-11-26, scratchpad/AE_dosctl2.out): zerobas's line input stored Ctrl-C and Ctrl-P as
-# characters; FIXED the same day (scratchpad/AE_bufctl_dosctl4.out) -- every row SAME, the four pins dropped.
+# D-BUFINCTL (measured 2026-11-26, evidence/AE_dosctl2.out): zerobas's line input stored Ctrl-C and Ctrl-P as
+# characters; FIXED the same day (evidence/AE_bufctl_dosctl4.out) -- every row SAME, the four pins dropped.
 # (A pin set here again would be a new KNOWN difference: its rows must DIVERGE.)
 KNOWN = set()
 TYPEKEYS = "\n".join([

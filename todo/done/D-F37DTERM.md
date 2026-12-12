@@ -16,4 +16,4 @@
       ONEFLG 0, ENDFLAG 1 (zerobas's cells, now exported to the disk ROM's resident ABI) -- and returns A = 0; under
       MSX-DOS nothing changes. New `make f37dterm-acceptance` (probes/disk/disk_probe_f37dterm.py): the next line no
       longer runs and FRE(0) is kept -- SAME; the rest of the CALLING line still runs (AFTER printed) -- pinned
-      ([AE_f37dterm1.out](../../scratchpad/AE_f37dterm1.out), [AE_f37dterm2.out](../../scratchpad/AE_f37dterm2.out)).
+      ([AE_f37dterm1.out](../../evidence/AE_f37dterm1.out), [AE_f37dterm2.out](../../evidence/AE_f37dterm2.out)).

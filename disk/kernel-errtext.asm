@@ -32,7 +32,7 @@ ms_pard:
                 dec     e
                 jp      ms_iy2
 
-; --- hk_errp: the disk error texts 60..71, on any BASIC (oracle: scratchpad/AE_errtexts_vg.out) ---
+; --- hk_errp: the disk error texts 60..71, on any BASIC (oracle: evidence/AE_errtexts_vg.out) ---
 ; Contract and texts: disk/docs/hooks/H.ERRP.md. Here a printed code returns E = 1 and HL at two 0 bytes
 ; (BASIC skips E strings first). E must not be zeroed: after the hand-over MS-BASIC hangs on it.
 ; The prefix is chosen by range, the suffix is the (code - 60)-th 0-terminated string of dke_txt. CHPUT keeps
@@ -74,7 +74,7 @@ hke_last:
                 ld      (hl), a             ; DISK_FCB_DRV := 0, the default drive
                 ld      e, 1                ; E = 1 as on the reference: one empty string skipped, the next
                                             ; printed (E = 0 hangs BASIC after the hand-over)
-                ; Evidence: scratchpad/AE_errphl.out, scratchpad/AE_errpe_ref.out, scratchpad/AE_openkill_ref.out.
+                ; Evidence: evidence/AE_errphl.out, evidence/AE_errpe_ref.out, evidence/AE_openkill_ref.out.
                 ret                         ; not $FB23 (MS-BASIC hangs on it)
 dke_bad:        db      "Bad ", 0
 dke_file:       db      "File ", 0
@@ -104,7 +104,7 @@ hrunc_h:
                 ; at $7D2F (disk/docs/overview/boot-and-init.md, "H.RUNC"): read the word with RDSLT from the main ROM's slot
                 ; (EXPTBL) and CALSLT it there, as the HBD-F1 / NMS 1200 do. It sets up the machine's start-up screen
                 ; (TEXT1 on the VG-8020, SCREEN 1 on the Japanese machines) before MSX-DOS starts. RDSLT keeps HL and IX.
-                ; Evidence: scratchpad/AE_dosref_zbcalls.out.
+                ; Evidence: evidence/AE_dosref_zbcalls.out.
                 ld      hl, STARTUP_WORD + 1
                 call    hr_rdmain           ; A = the high byte
                 ld      ixh, a
@@ -142,7 +142,7 @@ hrh_him:
 ; Then, on any BASIC zerobas's main included, what both reference disk ROMs do (measured on the VG-8020 + NMS
 ; 1200, the CF-2000 + NMS 1200 and the NMS 8250's own): never returns; BASIC's stack from its top, the screen
 ; cleared, BASIC's version line through CALBAS ($7D31), ours under it, then BASIC runs BUF+10 ($4173).
-; Evidence: scratchpad/AE_bootgap_vg.out.
+; Evidence: evidence/AE_bootgap_vg.out.
 hrunc_tail:
                 call    layout_rebuild      ; the last claim; DE = FCB #1
                 xor     a
@@ -151,7 +151,7 @@ hrunc_tail:
                 ; host, as the references' hand-over; the quote zeroed (plain RUN) when there is no AUTOEXEC.BAS, and
                 ; once after a running program's restart ('B','B' -- the only mark INIT leaves standing -- cleared
                 ; here: the CF-3300 does not run it again then).
-                ; Evidence: scratchpad/AE_autoexec_ref.out, scratchpad/basent_autoexec.out.
+                ; Evidence: evidence/AE_autoexec_ref.out, evidence/basent_autoexec.out.
                 ld      hl, ho_tpl
                 ld      de, LINEBUF + 9
                 ld      bc, ho_tpl_end - ho_tpl
@@ -242,12 +242,12 @@ hkd_raise:
 ; dskio_ext: the $4010 DSKIO entry (disk/init.asm). A WRITE through it (Cy = 1) comes from outside the engine
 ; (a disk tool's PHYDIO) and may hit the FAT span, so it invalidates the image first, without looking at which
 ; sectors the caller writes. A read leaves it. Registers as dskio takes them.
-; Evidence: scratchpad/AE_dc_padwatch.out.
+; Evidence: evidence/AE_dc_padwatch.out.
 dskio_ext:
                 push    af                  ; Cy = the direction
                 ld      a, c                ; a media byte below $F8 is refused: A 12, Cy 1, B as asked
                 cp      $F8                 ; as the CF-3300, with a disk or without
-                                            ; (scratchpad/AE_media_sweep.out)
+                                            ; (evidence/AE_media_sweep.out)
                 jp      c, dxe_bad          ; zerobas's own C 0 calls go to dskio
                 pop     af
                 push    af
@@ -256,7 +256,7 @@ dskio_ext:
                                             ; the last sector must fit 16 bits, then dskio
 ; dxe_wrap -- dskio_ext's tail: a transfer whose last sector DE + B - 1 (B 0: 256) does not fit 16 bits is
 ; refused before any sector: A 2 (not ready), Cy, B as asked, as the reference (disk/docs/bios/DSKIO.md, Errors).
-; Evidence: scratchpad/XDSK6_run1.out.
+; Evidence: evidence/XDSK6_run1.out.
 dxe_wrap:
                 push    af
                 push    hl
@@ -688,7 +688,7 @@ fill_rec:
 ; changed (Cy = 1); otherwise k47b2_at positions (BYTESLEFT, FAT_CURCLUS / CLUSSEC, +28 / +30 -- a walk from
 ; the FCB's own running cluster, FAT sectors only), RECIDX := R & 3, and srd_load fetches the sector unless
 ; DBUF_TAG names it. Out: Cy = 1 nothing to deliver; Cy = 0 ready for bsr_have.
-; Evidence: scratchpad/bdosfcb_run4.out.
+; Evidence: evidence/bdosfcb_run4.out.
 srd_pos:
                 call    dta_from_dos
                 call    fcb_rec             ; HL = R
@@ -747,7 +747,7 @@ hl_cmp_de:                                  ; also zb_host_cmp's tail
                 sbc     hl, de
                 ret
 mpd_no:                                     ; one character and `:` but not A: / B: (Q:, 1:, C:): Bad drive
-                ld      a,62                ; name, as the CF-3300 and the NMS 1200 answer (scratchpad/AE_namescout.out)
+                ld      a,62                ; name, as the CF-3300 and the NMS 1200 answer (evidence/AE_namescout.out)
                 jp      hk_err_exit
 ; ms_node -- H.NODE: the default drive, 0. Contract: disk/docs/hooks/H.NODE.md.
 ms_node:
@@ -807,7 +807,7 @@ frl_have:
                 ; image only and the FAT goes out at the channel's CLOSE (img_flush), as the CF-3300 issues no
                 ; FDC command before CLOSE. No chain read after the first new cluster: a fresh cluster's
                 ; successor is the end of the chain.
-                ; Evidence: scratchpad/recslow_fdc.out.
+                ; Evidence: evidence/recslow_fdc.out.
                 ld      a, (GP_FLAGS)
                 or      a
                 scf
@@ -873,7 +873,7 @@ k_782B:         ret
 ; BIOS-entry arrivals only); own code.
 ;   in:  HL = source, DE = destination, BC = the length
 ;   out: HL / DE past the copy, BC = 0, F as it came in; A not kept
-; Evidence: scratchpad/AE_pagecase_slotw2.out, scratchpad/AE_pagecase_bytes.out.
+; Evidence: evidence/AE_pagecase_slotw2.out, evidence/AE_pagecase_bytes.out.
 p1_blit_tmpl:
                 ld      a, i                ; P/V = IFF2: were interrupts on?
                 jp      pe, P1_BLIT + (pb_iff - p1_blit_tmpl) ; the RAM copy (absolute)
@@ -998,7 +998,7 @@ install_res_print:
                 ; on (black-box probe); with C-BIOS's 0 / 0 a program that finds the disk ROM through them would
                 ; call DSKIO / DSKCHG / GETDPB direct, CALSLT slot 0. DRVCNT ($F347) and DRVTBL+0 ($F348) lie in
                 ; that order already: one word (init's callers set both first).
-                ; Evidence: scratchpad/dskent_drvtbl.out.
+                ; Evidence: evidence/dskent_drvtbl.out.
                 ld      hl, (DRVCNT)        ; L = the drive count, H = DRVTBL+0 = our slot
                 ld      ($FB21), hl
                 ld      hl, res_print_tmpl

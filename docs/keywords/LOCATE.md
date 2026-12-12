@@ -89,8 +89,8 @@ Error 5
 Line 20 moves the row and keeps column 9, which is where line 30 then
 prints. Line 40 asks for column 99 and gets the last column, 39.
 Run on the VG-8020 and on zerobas on 2026-10-09; both print exactly this
-([`kwdoc_locate.out`](../../scratchpad/kwdoc_locate.out), from
-[`kwdoc_examples.py`](../../scratchpad/kwdoc_examples.py)).
+([`kwdoc_locate.out`](../../evidence/kwdoc_locate.out), from
+[`kwdoc_examples.py`](../../evidence/kwdoc_examples.py)).
 
 ## Differences from the reference
 

@@ -8,7 +8,7 @@ with ~671 B free; zerobas answered `Out of memory`, because it kept 768 B clear
 below every control frame (CTL_FRAME_MARGIN, D-STACKFLOOR). The VG-8020 refuses a
 frame only with ~130 B left. The 768 existed so a program could go on evaluating
 with every frame still standing after a TRAPPED overflow -- and the reference does
-not keep them standing: it EMPTIES its stack on that overflow (scratchpad/
+not keep them standing: it EMPTIES its stack on that overflow (evidence/
 gosubedge_probe.out). zerobas now does too, and the margin is 256.
 
 Each row is a program; the VG-8020's printed lines are the oracle, compared as text:
@@ -23,7 +23,7 @@ Each row is a program; the VG-8020's printed lines are the oracle, compared as t
          handler finds no FOR (`NEXT without FOR`). ⚠️ NOT a witness for the
          emptying: the overflow lands on a GOSUB push, so the newest frame is a
          GOSUB and NEXT answers the same whether the frames below stand or not
-         (knife K-GO2 left it SAME, scratchpad/gosuboom_knife.out); `ret` is.
+         (knife K-GO2 left it SAME, evidence/gosuboom_knife.out); `ret` is.
 
     python3 -u probes/basic/basic_probe_gosuboom.py [--gate] [--only ROW]
 """
@@ -56,7 +56,7 @@ def read(machine, prog):
                               reset=("", "SCREEN 0:WIDTH 40"), step=3.0, run_gap=60.0)[0]
     # 30 -> 60 s (2026-10-17): with the 7-byte GOSUB frame `ret` recurses to ~4070
     # frames before Out of memory, and zerobas had not printed by 30 s (an empty
-    # reading, not a divergence: scratchpad/gosubedge_7b.out reads it at 60 s).
+    # reading, not a divergence: evidence/gosubedge_7b.out reads it at 60 s).
     if not scr:
         return None
     lines = [scr[i:i + 40].strip() for i in range(0, len(scr), 40)]

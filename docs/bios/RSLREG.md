@@ -25,9 +25,9 @@ References: the Philips VG-8020's main BIOS, alone (row `N`) and with an NMS 120
 disk build on `D` and `C`.
 
 **Evidence.** **[XS rNN]**: case `NN` of the XRSLREG probe, run 2, on row `r`:
-[`scratchpad/XRSLREG_run2.out`](../../scratchpad/XRSLREG_run2.out) (`N`),
-[`scratchpad/XRSLREG_run2d.out`](../../scratchpad/XRSLREG_run2d.out) (`D`),
-[`scratchpad/XRSLREG_run2c.out`](../../scratchpad/XRSLREG_run2c.out) (`C`).
+[`evidence/XRSLREG_run2.out`](../../evidence/XRSLREG_run2.out) (`N`),
+[`evidence/XRSLREG_run2d.out`](../../evidence/XRSLREG_run2d.out) (`D`),
+[`evidence/XRSLREG_run2c.out`](../../evidence/XRSLREG_run2c.out) (`C`).
 `probes/bios/spec/xrslreg.asm` documents the passes and the 10-byte record:
 - The probe runs from RAM in page 3. Each case calls WSLREG with a value that keeps page 0 at slot 0
   (the BIOS) and page 3 at its boot slot, and sets pages 1 and 2 to one of the 16 slot pairs. It
@@ -60,13 +60,13 @@ None measured: every rule holds on zerobas.
 
 ## On later generations (MSX2, MSX2+)
 
-Measured 2026-11-23 on the HB-F900 and NMS 8250 (MSX2) and the FS-A1WSX (MSX2+): this page's probes through `probes/bios/biosl_run.py --row msx2all` -- [scratchpad/AE_m1on2/xrslreg.out](../../scratchpad/AE_m1on2/xrslreg.out); triage: [scratchpad/m1on2-triage-slots.md](../../scratchpad/m1on2-triage-slots.md).
+Measured 2026-11-23 on the HB-F900 and NMS 8250 (MSX2) and the FS-A1WSX (MSX2+): this page's probes through `probes/bios/biosl_run.py --row msx2all` -- [evidence/AE_m1on2/xrslreg.out](../../evidence/AE_m1on2/xrslreg.out); triage: [evidence/m1on2-triage-slots.md](../../evidence/m1on2-triage-slots.md).
 
 | rule | MSX2 (HB-F900, NMS 8250) | MSX2+ (FS-A1WSX) |
 |---|---|---|
 | every rule | holds [M] | holds [M] |
 
-**On the turbo R** (FS-A1GT / FS-A1ST, measured 2026-11-23, D-TRSPEC): every case gives the same bytes as on the VG-8020 and the FS-A1WSX, on both models: every rule holds as above [M] ([AE_trall/xrslreg.out](../../scratchpad/AE_trall/xrslreg.out); overview: [turbor/remeasured.md](../turbor/remeasured.md)).
+**On the turbo R** (FS-A1GT / FS-A1ST, measured 2026-11-23, D-TRSPEC): every case gives the same bytes as on the VG-8020 and the FS-A1WSX, on both models: every rule holds as above [M] ([AE_trall/xrslreg.out](../../evidence/AE_trall/xrslreg.out); overview: [turbor/remeasured.md](../turbor/remeasured.md)).
 
 ## Open (not measured)
 

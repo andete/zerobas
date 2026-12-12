@@ -7,7 +7,7 @@ points tape games jump to, at their FIXED addresses.
 Tape games call into the reference's BASIC ROM at addresses no published table
 names: $73AC (RUN without an argument: Loopy Laundry, Punch & Judy), $6CF3
 (BLOAD,R's continuation) and $3297 (`pop hl / ret`: Harry Fox). They were
-characterised black-box on the VG-8020 (scratchpad/basicint_probe.py) and are
+characterised black-box on the VG-8020 (evidence/basicint_probe.py) and are
 pinned in zerobas at those addresses (tools/pin_plan.py; `make pin-check` holds
 the pads). Before the pins every row here was `load error` or a wrong
 continuation on zerobas.

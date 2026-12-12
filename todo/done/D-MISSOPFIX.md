@@ -2,7 +2,7 @@
       The 5 B fix was funded by PROMOTING `basic/title.asm` from page 1 into the
       low region. Every probe program in this tree opens with `CLS`, which wipes
       the startup header, so **not one of the 34 gates would notice if
-      `show_title` stopped printing.** `scratchpad/missop_circle.py`'s `banner`
+      `show_title` stopped printing.** `evidence/missop_circle.py`'s `banner`
       row is a one-off check (run without `CLS`, assert the header text is on
       screen); it is NOT a gate. Making it one is cheap and unclaimed.
       ✅ **GATED 2026-08-26 — `make banner-acceptance`, a unit of `make gates`**
@@ -16,7 +16,7 @@
       absent is a machine that never booted, not a banner that stopped printing;
       that case is **rc 2, an instrument fault, never a verdict**
       [[a-case-that-agrees-can-agree-for-the-wrong-reason]].
-      🔬 **K-BANNER** ([`scratchpad/banner_knife.py`](../../scratchpad/banner_knife.py)):
+      🔬 **K-BANNER** ([`evidence/banner_knife.py`](../../evidence/banner_knife.py)):
       marker `' 7  0 '` printed, **both header lines GONE**, gate RED. Restored
       byte-identically, mtime deliberately NOT preserved (D-KNIFEGUARD).
       🔴 **THE FIRST KNIFE WAS THE WRONG CUT AND THE GATE'S OWN CONTROL CAUGHT

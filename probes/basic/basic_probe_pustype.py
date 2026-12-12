@@ -5,7 +5,7 @@ mismatch (13) on both references, which also evaluate the value first (`1/0` is
 11); and a numeric field given a string left its Type mismatch PENDING, so at a
 line's end it surfaced inside the next line -- ERL named the wrong line and RESUME
 NEXT skipped that line's first statement. Three programs, both zerobas targets
-against the VG-8020: the value kinds (scratchpad/pustype2_measure.bas), the field
+against the VG-8020: the value kinds (evidence/pustype2_measure.bas), the field
 kinds (pustype_measure.bas) and RESUME NEXT after end-of-line errors
 (resnexteol_measure.bas, PRINT USING among six other error kinds as controls).
 
@@ -17,8 +17,8 @@ REPO = os.path.dirname(os.path.dirname(HERE))
 sys.path.insert(0, os.path.join(REPO, "probes", "programs"))
 import run_programs                                  # noqa: E402
 
-PROGS = [("scratchpad/pustype2_measure.bas", 19), ("scratchpad/pustype_measure.bas", 7),
-         ("scratchpad/resnexteol_measure.bas", 25)]
+PROGS = [("evidence/pustype2_measure.bas", 19), ("evidence/pustype_measure.bas", 7),
+         ("evidence/resnexteol_measure.bas", 25)]
 
 
 def main():

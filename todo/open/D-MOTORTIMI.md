@@ -2,7 +2,7 @@
       🎚️ TIER 4 — speed and real hardware: invisible in the emulator, a spin-up per sector call on a real drive.
       🤖 **AUTONOMOUS** — measure first, then price; the ROM has ~160 B free in small holes.
       📏 WHAT IS KNOWN: the reference (VG-8020 + NMS 1200) claims H.TIMI ($FD9F) after boot; ours does not
-        ([`AE_ifacecensus.out`](../../scratchpad/AE_ifacecensus.out)). docs/archive/disk/expansion-protocol.md lists H.TIMI
+        ([`AE_ifacecensus.out`](../../evidence/AE_ifacecensus.out)). docs/archive/disk/expansion-protocol.md lists H.TIMI
         among the hooks a disk ROM claims, as motor-off housekeeping. Ours calls mtoff at the end of each DSKIO
         (disk/driver.asm), so a sequential read, one DSKIO per sector, starts the motor every sector.
       ➡️ Measure on the reference, black box: the drive's motor / LED state over time after one sector read (openMSX
@@ -10,7 +10,7 @@
         Then on ours, the same; price a count set by DSKIO and an H.TIMI handler that runs mtoff at zero. Check the
         CF-3300 too: it is the hardware this ROM is written for.
       📏 **MEASURED (2026-12-09)**, every write to the FDC window during one FILES
-        ([`AE_motortimi.out`](../../scratchpad/AE_motortimi.out)): the CF-3300 turns the motor on once ($49 to
+        ([`AE_motortimi.out`](../../evidence/AE_motortimi.out)): the CF-3300 turns the motor on once ($49 to
         $7FBC) and off 2.0 s after its last FDC command, with one write; the NMS 1200 writes $03 (off) to $7FFD on
         every interrupt and its motor goes off 3.0 s after the last command. Ours writes $09 / $00 around every
         DSKIO: three off-on cycles in one FILES, each off within 0.1 s. Also unlike the CF-3300: our motor-on value
@@ -32,7 +32,7 @@
         writing H.TIMI at all (D-TRAPSISR, the traps into the BIOS interrupt), and the disk ROM's claim then chains
         to the `C9` it saved. Before the disk side: measure the NMS 1200's count cell and where it keeps the H.TIMI
         copy (RAM only), for Joost's RAM placement call.
-      ✅ **Measured 2026-12-11** ([`AE_motorram.out`](../../scratchpad/AE_motorram.out), scratchpad/motorram_probe.py:
+      ✅ **Measured 2026-12-11** ([`AE_motorram.out`](../../evidence/AE_motorram.out), evidence/motorram_probe.py:
         RAM snapshots every 20 ms plus the drive latch writes; no ROM byte, no PC). D-TRAPSISR is in (a5b211e84), so
         H.TIMI is `C9` when the disk ROM initialises.
         - Count: one byte in the disk ROM's own work area, $FF while the drive works, loaded when the operation
@@ -52,7 +52,7 @@
         - INIT copies H.TIMI to TIMI_SAVE and claims it (hook_tab's first row; HOOK_LO := H_TIMI). ms_timi counts
           MOTOR_CNT down, calls mtoff at 0, then jumps to TIMI_SAVE. fdc_prep clears the count, DSKIO's end loads
           100 (2.0 s at 50 Hz) instead of calling mtoff. FORMAT's error exit still turns the motor off at once.
-        - Measured (scratchpad/motorram_probe.py): one motor-off write per FILES on the repack machine and on the
+        - Measured (evidence/motorram_probe.py): one motor-off write per FILES on the repack machine and on the
           foreign VG-8020, ~1.98 s after the count is loaded; the CF-3300's 2.00 s. Before: three off/on cycles.
         - The claim census now matches the NMS 1200's (36 cells, AE_ifacecensus3.out's one "reference only" cell).
         - Room, 48 B in a ROM with none: the five console bodies share `bios_in` (17 B); three reviews of the

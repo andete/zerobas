@@ -40,7 +40,7 @@ def main():
     r, z = block(t, "ref"), block(t, "ours")
     print("XCHPUT2 (probes/bios/spec/xchput2.asm): CHPUT round 2, the VG-8020 (ref) against zerobas (zb), called")
     print("directly, SCREEN 0 width 40. Read the rung's header for each group's setup. Positions 0-based (row, col);")
-    print("CSRX / CSRY 1-based. '_' = a space, $nn = a non-printable cell. Raw run: scratchpad/XCH2_run1.out.")
+    print("CSRX / CSRY 1-based. '_' = a space, $nn = a non-printable cell. Raw run: evidence/XCH2_run1.out.")
     print(f"INIT: LINLEN ref {r[0]} zb {z[0]}; CRTCNT ref {r[2]} zb {z[2]}; CNSDFG ref {r[3]} zb {z[3]}")
 
     def recs(off, size, n):

@@ -2750,11 +2750,11 @@ KNOWN_DIVERGE = {
     #     change, as predicted.
     #   * `crf-oomsay`, `crf-oomlst`, `crf-oomctl`, `crf-oom`: zerobas' line
     #     store keeps STK_STORE_RESERVE (141), the VG-8020's own store edge to
-    #     the byte (scratchpad/storeedge_s3.out), it reserves channel #0's FCB
-    #     block as the references do (scratchpad/fcb0_full_lnblank.out; with a
+    #     the byte (evidence/storeedge_s3.out), it reserves channel #0's FCB
+    #     block as the references do (evidence/fcb0_full_lnblank.out; with a
     #     store reserve of 116 it had listed both lines:
-    #     scratchpad/edge_lnblank-say.out), and STK_EVAL_RESERVE dropped 128
-    #     -> 84, measured (scratchpad/lnblanksay_r84.out), so all four agree.
+    #     evidence/edge_lnblank-say.out), and STK_EVAL_RESERVE dropped 128
+    #     -> 84, measured (evidence/lnblanksay_r84.out), so all four agree.
     #     The rule `crf-oom` is about is also gated by tests/test_program.py.
 
     #   * `dlt-dot`, `dlt-dotedit`, `lst-dot`, `lse-dotedit` were pinned at `

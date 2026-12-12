@@ -95,8 +95,8 @@ Syntax error
 ```
 
 Run on the VG-8020 and on zerobas on 2026-10-09; both print exactly this
-([`kwdoc_list.out`](../../scratchpad/kwdoc_list.out), from
-[`kwdoc_examples.py`](../../scratchpad/kwdoc_examples.py)).
+([`kwdoc_list.out`](../../evidence/kwdoc_list.out), from
+[`kwdoc_examples.py`](../../evidence/kwdoc_examples.py)).
 
 ## The specification
 
@@ -120,7 +120,7 @@ on its own cases.
 and the commands it names, and keeps the normalised screen (the prompt -- "Ok" there, "ZB" here, a deliberate
 difference -- read as one token; a listed line longer than 37 characters wraps). The model is kstop's small BASIC
 ([`kstop_model.py`](../../probes/basic/spec/kstop_model.py)), the one interpreter for every screen-reading keyword
-probe. Run file [`scratchpad/KNL_run1.out`](../../scratchpad/KNL_run1.out) (JSON, 2026-11-25).
+probe. Run file [`evidence/KNL_run1.out`](../../evidence/KNL_run1.out) (JSON, 2026-11-25).
 - **[KNL FX *i*]** (LIST), the lines typed after NEW / CLS:
   6: `10 PRINT "A"` / `20 PRINT "B"` / `30 PRINT "C"` / `40 PRINT "D"` / `LIST 20`
   7: `10 PRINT "A"` / `20 PRINT "B"` / `30 PRINT "C"` / `40 PRINT "D"` / `LIST 15-35`
@@ -188,14 +188,14 @@ The one rung not yet proven is **RAM usage**.
   BASIC cartridge, saved after it ran, carries pointers. zerobas printed the
   pointer as if it were the number: a game's `GOSUB 2000` listed as
   `GOSUB37271`. It now prints the number of the line pointed at, as the
-  VG-8020 does ([`listlptr_after.out`](../../scratchpad/listlptr_after.out)).
+  VG-8020 does ([`listlptr_after.out`](../../evidence/listlptr_after.out)).
 - **A number with a fraction or an exponent came out as garbage** (fixed
   2026-10-11, D-LISTFLT; reported by Vampier): `321 i=0.123456789` listed as
   `321 I=@14VxSTOP`, the stored value printed byte by byte, and an ASCII
   `SAVE` wrote the same garbage. The spelling above was measured on the
   VG-8020 first, 24 numbers in two rounds; three of the second round's
   predictions missed, which is why `1.5D20` and `.05` are in the list
-  ([`listflt_probe2.out`](../../scratchpad/listflt_probe2.out)).
+  ([`listflt_probe2.out`](../../evidence/listflt_probe2.out)).
 - **The line numbers used to be ignored** (fixed 2026-08-02, D-LSTRNG): every
   `LIST` printed the whole program. Twenty shapes were measured on both
   reference machines first, and the surprise was that `DELETE`'s range rules,

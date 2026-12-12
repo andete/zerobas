@@ -46,7 +46,7 @@ Then the overflowing part of the figure lands on the visible band.
 
 ## §2 The instrument, calibrated before it was trusted
 
-[`scratchpad/circovf_calib.py`](../scratchpad/circovf_calib.py) models the
+[`evidence/circovf_calib.py`](../evidence/circovf_calib.py) models the
 tenant's own octant loop (`gfx_circ_init` / `gfx_circ_next` / `gco_emit8`) and
 both scale arithmetics, and rebuilds the **whole 6144-byte pattern plane**, not a
 summary — D-CIRCDOM's K-CD3 missed precisely because a prediction was computed
@@ -72,8 +72,8 @@ figure is visible* — which is the whole question. §3 is that measurement.
 
 ## §3 The positive oracle: four hypotheses, one survivor
 
-[`scratchpad/circovf_char.py`](../scratchpad/circovf_char.py). Rows derived by
-[`circovf_search.py`](../scratchpad/circovf_search.py), never hand-typed.
+[`evidence/circovf_char.py`](../evidence/circovf_char.py). Rows derived by
+[`circovf_search.py`](../evidence/circovf_search.py), never hand-typed.
 Predictions written and printed **before any boot**, as whole-plane
 (popcount, bbox, sha1), for four hypotheses:
 
@@ -130,11 +130,11 @@ Three things make this worth writing down:
 * **Only the controls could catch it.** Four rows written to be byte-identical
   came back divergent. Without them the run reads as a spectacular confirmation.
 * **The known-answer row is what located it.**
-  [`circovf_rigcheck.py`](../scratchpad/circovf_rigcheck.py) re-asked
+  [`circovf_rigcheck.py`](../evidence/circovf_rigcheck.py) re-asked
   D-CIRCDOM's `CIRCLE(128,96),700,,,,.137` (421 px, `2f6257f6`) under four
   driving parameters. The reference failed **all four, including D-CIRCDOM's
   own** — which ruled out my `step=25.0` immediately and pointed at delivery.
-  [`circovf_refdiag.py`](../scratchpad/circovf_refdiag.py) then asked what a
+  [`circovf_refdiag.py`](../evidence/circovf_refdiag.py) then asked what a
   **dead subject** scores: a program with no `CIRCLE` at all read 5007 px.
 
 📏 **A blank subject that scores 5007 is the cheapest possible diagnosis, and it
@@ -157,7 +157,7 @@ Three sites, one new primitive.
 `gfx_mul16u32` is the full 32-bit product; `gfx_cmp32` a borrow-propagating
 4-byte compare. All three were simulated instruction-for-instruction over
 **600 000 cases** before a single build
-([`circovf_asmsim.py`](../scratchpad/circovf_asmsim.py)) — which is how the first
+([`circovf_asmsim.py`](../evidence/circovf_asmsim.py)) — which is how the first
 draft of `gfx_mul16u32` was caught: it used a shift direction that never brings
 the product into the low word, and it was wrong on 200 037 of 200 049 cases.
 
@@ -207,7 +207,7 @@ not and do not overlap.
 
 ## §6 After the fix
 
-`scratchpad/circovf_char.py`, re-run against `sub.rom` `bc7573df`:
+`evidence/circovf_char.py`, re-run against `sub.rom` `bc7573df`:
 
     divergences: 0 / 8
 
@@ -235,7 +235,7 @@ is 40000 — inside 16 bits on *both* arithmetics — and `ASPS=256` makes the s
 the identity on both, so nothing in this slice can reach it. It came back red.
 
 That is the row that scopes the finding: the divergence is **angular, not
-arithmetic**, and it is pre-existing. [`circovf_prefix.py`](../scratchpad/circovf_prefix.py)
+arithmetic**, and it is pre-existing. [`circovf_prefix.py`](../evidence/circovf_prefix.py)
 reverts the slice's source edits, rebuilds the pre-slice `sub.rom` **`8161c1a2`
 byte for byte**, and re-asks every row:
 
@@ -282,7 +282,7 @@ as predicted for a sub-tenant edit.
 
 ## §8 Knives
 
-[`scratchpad/circovf_knives.py`](../scratchpad/circovf_knives.py) — the
+[`evidence/circovf_knives.py`](../evidence/circovf_knives.py) — the
 D-CIRCDOM runner with both of its filed defects fixed (rows keyed on
 `(phase, index, label)` **with the key count asserted against the probe's own
 PASS/FAIL line count**, and a `kind` field carrying the scorer state). Every

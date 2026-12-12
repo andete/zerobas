@@ -6,7 +6,7 @@ FCB shape."* Filed as TIER 4 on 2026-09-26.
 
 ## 1. What is measured
 
-All readings are work-area RAM (PEEK), clean-room legal; probes in `scratchpad/`.
+All readings are work-area RAM (PEEK), clean-room legal; probes in `evidence/`.
 
 | fact | value | source |
 |---|---|---|
@@ -101,8 +101,8 @@ slice below starts before a carve has priced its bytes.
 
 ## 7. S1+S2 as one design — where the disk-engine table lives (2026-09-29)
 
-**Measured first** ([`scratchpad/clearmax_run.out`](../scratchpad/clearmax_run.out),
-`scratchpad/clearmax_probe.py`; `HIMEM` `$FC4A` and `FRE(0)` at boot, then
+**Measured first** ([`evidence/clearmax_run.out`](../evidence/clearmax_run.out),
+`evidence/clearmax_probe.py`; `HIMEM` `$FC4A` and `FRE(0)` at boot, then
 `CLEAR 200,<addr>` on a ladder up to `$F380`, one boot per case):
 
 | machine | boot `HIMEM` | boot `FRE(0)` | `CLEAR 200,&HF380` |

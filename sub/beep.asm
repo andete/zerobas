@@ -22,7 +22,7 @@
 ; resident in the stub: a tenant neither owns the token cursor nor performs the
 ; statement tail. Nothing rides back: BEEP has no result and cannot fail.
 
-; Evidence: scratchpad/g7_carve_scout.py.
+; Evidence: evidence/g7_carve_scout.py.
 BEEP_DELAY_ITERS equ    $1200               ; 4608 -> ~33 ms, ~2 VBLANK frames at 3.58 MHz;
                                             ; the psgtrace gate must see the beep span
                                             ; >= 1 sampled frame

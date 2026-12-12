@@ -1,12 +1,12 @@
 # DESIGN — `DEF FN` / `FN`: what the reference DOES, measured
 
 Status: **MEASUREMENT ONLY. No ROM byte changed.** 2026-08-22, from `84e080c`.
-Probe: [`scratchpad/deffn_scout.py`](../scratchpad/deffn_scout.py), rounds 5–10,
-logs `scratchpad/deffn_round5.out` … `deffn_round10.out`. Boot-per-case, Philips
+Probe: [`evidence/deffn_scout.py`](../evidence/deffn_scout.py), rounds 5–10,
+logs `evidence/deffn_round5.out` … `deffn_round10.out`. Boot-per-case, Philips
 VG-8020 + National CF-3300. **Both references agree on every scored row.**
 
 The gated row set is **82**: 71 measured here, plus the scout's own 11 round-3
-behaviour rows (`scratchpad/deffn_scout.out`), which this round re-uses
+behaviour rows (`evidence/deffn_scout.out`), which this round re-uses
 unchanged. 🔴 **The `WANT` column was GENERATED from those logs, not
 transcribed** — and the generator refused any row the two references did not
 agree on, so nothing unscored reached the table.
@@ -284,7 +284,7 @@ recorded here.
 
 ## 8. The funding survey — measured, and it is a real supply
 
-[`scratchpad/dupspan_sweep.py`](../scratchpad/dupspan_sweep.py) asks the whole
+[`evidence/dupspan_sweep.py`](../evidence/dupspan_sweep.py) asks the whole
 main image the question D-PAINTBORD answered by eye for one pair: **which spans
 between consecutive labels are byte-identical?** That carve — `gfx_absent` was
 identical to `gfx_err5` and became `equ` it, −5 B — is the precedent, and
@@ -436,7 +436,7 @@ that pins it. That case did not exist until the defect did.
 
 ## 8c. The predecessor knives, re-run as a regression on this work
 
-The only source this round changed outside `docs/`, `probes/` and `scratchpad/`
+The only source this round changed outside `docs/`, `probes/` and `evidence/`
 is **two comments** (`basic/sysvars.inc`, `basic/vars.asm`). Both ROM images are
 `sha256[:8]` **`815bb553`** / **`b91622a9`** before and after, i.e. byte-identical
 to `84e080c` — so nothing that reads ROM behaviour can have moved.

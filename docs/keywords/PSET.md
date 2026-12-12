@@ -94,8 +94,8 @@ RUN
 shares its 8-pixel group.
 
 Run on the VG-8020 and on zerobas on 2026-10-09; both print exactly this
-([`kwdoc_pset.out`](../../scratchpad/kwdoc_pset.out), from
-[`kwdoc_examples.py`](../../scratchpad/kwdoc_examples.py)).
+([`kwdoc_pset.out`](../../evidence/kwdoc_pset.out), from
+[`kwdoc_examples.py`](../../evidence/kwdoc_examples.py)).
 
 ## Differences from the reference
 
@@ -109,8 +109,8 @@ The one rung not yet proven is **RAM usage**.
   D-FULLCLASH). Two squares of different colours meeting at a corner showed
   the second colour along the first square's edge, where the VG-8020 keeps
   both. Found by a turtle-graphics program written for the program ladder
-  ([readings](../../scratchpad/drawclash_count.out),
-  [the video memory](../../scratchpad/drawclash_vram.out)).
+  ([readings](../../evidence/drawclash_count.out),
+  [the video memory](../../evidence/drawclash_vram.out)).
 - **`PSET` arrived on 2026-07-21** (graphics slice G2) after the VG-8020 was
   measured byte by byte: which bit, which colour byte, what happens when two
   colours meet in one group. The test reads back both the pixel and the colour

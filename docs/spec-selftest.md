@@ -9,7 +9,7 @@ none of them was in any gate, so nothing had ever collected their exit codes.
 
 | script | why it was red |
 |---|---|
-| `scratchpad/popraise_sweep.py` | its known-answer set named `elas_abort_fp`, which **D-POPRAISE's own fix** had turned into an `equ` alias, so the sweep can no longer find a body for it |
+| `evidence/popraise_sweep.py` | its known-answer set named `elas_abort_fp`, which **D-POPRAISE's own fix** had turned into an `equ` alias, so the sweep can no longer find a body for it |
 | `tools/dupspan_indep.py` | matched the literal bytes `c39a42` — `jp $429A`, `raise_error`'s address *when the arm was written*. Every carve since relaid the ROM out, so the group matched nothing: *"got 0, want 6"*. One of the six spans had also been legitimately carved. |
 | `probes/lib/omsx_repl.py` | **not red at all** — its `--selftest` takes a MACHINE argument, and running it bare is a usage error. A false positive of my first sweep. |
 

@@ -4,7 +4,7 @@
 """D-OPENGRP gate: `OPEN "GRP:"` -- text on the graphics screen -- against the
 VG-8020, on BOTH repack machines. `make opengrp-acceptance`.
 
-The rule (TODO.md D-OPENGRP, measured in five rounds, scratchpad/opengrp*_probe):
+The rule (TODO.md D-OPENGRP, measured in five rounds, evidence/opengrp*_probe):
 PRINT # draws each byte's font glyph at the graphic cursor, every 1 bit set
 exactly as PSET sets a pixel in FORCLR, 0 bits transparent; +8 per glyph
 (SCREEN 3: 4x4 blocks, +32); x reaching 256 -> next line, y reaching 192 -> top;

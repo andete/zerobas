@@ -11,7 +11,7 @@ change -- at each PUT, or at CLOSE? Read from the disk IMAGE the machine leaves.
 D-LOF §4c measured the reference's face: after `PUT #1,1` LOF reads the new
 size while the on-disk entry still holds 0. Ours stamped the directory at
 EVERY PUT (a directory read + write each time; 20 PUTs + CLOSE were 4.5x the
-CF-3300, scratchpad/putstopwatch20.out) until D-PUTDIR moved the stamp to
+CF-3300, evidence/putstopwatch20.out) until D-PUTDIR moved the stamp to
 CLOSE. Cluster NUMBERS are compared as "allocated or not", never by value.
 
 Exit 0 all agree; 1 a divergence; 2 the CF-3300 gave no reading.

@@ -54,13 +54,13 @@ def poke_fpnum(m, base, value):
 # --- G4 CIRCLE (docs/spec-basic-graphics-g4.md) --------------------------------
 # Both the tenant (sub/graphics.asm, rom_base=0) and the resident (ex_circle,
 # basic/graphics.asm, rom_base=$2812 via main-reloc.asm) are testable here.
-G4_DATA = json.load(open(os.path.join(ROOT, "scratchpad", "g4_pointsets.json")))
-G4_BND = json.load(open(os.path.join(ROOT, "scratchpad", "g4_arc_boundary_capture.json")))
+G4_DATA = json.load(open(os.path.join(ROOT, "evidence", "g4_pointsets.json")))
+G4_BND = json.load(open(os.path.join(ROOT, "evidence", "g4_arc_boundary_capture.json")))
 
 
 def midpoint_circle_octants(r):
     """Own-design integer midpoint circle (spec §4.1); the same function as
-    scratchpad/g4_circle_fit.py's host-fit oracle."""
+    evidence/g4_circle_fit.py's host-fit oracle."""
     pts = set()
     x, y = 0, r
     d = 1 - r
@@ -114,7 +114,7 @@ def _w16(v):
 # oct&7 with M = floor(r/sqrt(2)); a point is kept iff its normalized
 # (octant, pos) pair lies in the closed cyclic interval [S, E]. The Python
 # oracle below is the one the asm was simulated against
-# (scratchpad/arcmask_asmsim2.py: 53/54 whole reference planes, 4/4 r=15
+# (evidence/arcmask_asmsim2.py: 53/54 whole reference planes, 4/4 r=15
 # point sets, 7/7 near-cardinal sweep).
 import math  # noqa: E402
 from decimal import ROUND_DOWN, ROUND_HALF_UP  # noqa: E402
@@ -342,7 +342,7 @@ ADDR_CASES = [
 
 # --- gfx_color_rmw (G2): in A=c, B=cur, D=mask, E=pattern -> A=colour, E=pattern --
 # Oracle: spec-basic-graphics.md §11.3 and the VRAM readings in
-# scratchpad/drawclash_vram.out. cur = hi(fg)|lo(bg).
+# evidence/drawclash_vram.out. cur = hi(fg)|lo(bg).
 #   c == bg               -> clear the bit, colour unchanged
 #   (pattern|mask) == $FF and c != fg -> clear the bit, bg := c (fg kept)
 #   otherwise             -> set the bit, colour (c<<4)|bg
@@ -413,7 +413,7 @@ BRES_8000_CASES = [
 ]
 
 # --- gfx_bres_init/next (G3): the Bresenham point set -------------------------
-# Oracle: the VG-8020 captured bitmaps (scratchpad/g3_line_char.out). pybres()
+# Oracle: the VG-8020 captured bitmaps (evidence/g3_line_char.out). pybres()
 # replicates the fitted variant (err=dmaj>>1, step when err>=dmaj, major sorted
 # ascending) and is asserted == the captured ground truth below; the asm is then
 # asserted == pybres over a battery, so asm == reference.
@@ -649,7 +649,7 @@ def build_reloc():
 
 # --- G6 DRAW (docs/spec-basic-graphics-g6.md §3/§4) --------------------------
 # The two pure leaves of the DRAW tenant. Both are exactly measured rules, so
-# the fixtures below are the measurements (scratchpad/g6_draw_notes.md §3/§4),
+# the fixtures below are the measurements (evidence/g6_draw_notes.md §3/§4),
 # not a re-derivation of the implementation.
 #
 #   gdrw_scale   distance = signed16((n * S) mod 65536) / 4, truncating toward
@@ -777,7 +777,7 @@ def run():
               f"({len(got)} pts)" + ("" if got == want else f"  DIFF {sorted(got ^ want)[:6]}"))
 
     # asm octants + centre == the captured VG-8020 circles (the real oracle,
-    # scratchpad/g4_pointsets.json), emulator-free.
+    # evidence/g4_pointsets.json), emulator-free.
     for label in ("circ_r4", "circ_r7", "circ_r8", "circ_r12", "circ_r15", "circ_r20"):
         d = G4_DATA[label]
         r = int("".join(c for c in label if c.isdigit()))

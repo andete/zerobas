@@ -59,14 +59,14 @@ ROWS = {"read_ok": (False, 0, "rw"), "write_ok": (True, 13, "rw"), "write_wp": (
 # (record not found, the FDC's status mapped faithfully). $FFFF wraps back in range on both.
 # Both sides' readings are PINNED: a change on either side fails the row.
 # FIXED 2026-11-26 (disk/driver.asm dskio_head: a track >= 80 answers 2 at once) -- the pins dropped; a pin set
-# here again is a new KNOWN difference (scratchpad/AE_dskiocyl1.out).
+# here again is a new KNOWN difference (evidence/AE_dskiocyl1.out).
 KNOWN_ITEM = {}
 KNOWN = {
     # (D-DSKIOCYLW's write_far pin went when the fix landed, 2026-12-03: a write past the last cylinder goes on to the
     # FDC -- A 8, the CF-3300's -- and only a read answers 2 at once; the row is SAME now.)
     # (D-DSKIOMEDIA's read_badmedia pin went when the fix landed, 2026-12-02: the row is SAME now.)
 }
-# rows the CF-3300 takes longer than the default 25 s over (write_far: scratchpad/AE_g3_writefar_cf.out)
+# rows the CF-3300 takes longer than the default 25 s over (write_far: evidence/AE_g3_writefar_cf.out)
 RUN_GAP = {"write_far": 60.0}
 
 

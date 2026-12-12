@@ -39,7 +39,7 @@ An inventory of main's channel layer (2026-12-09, by reading) found most of MS-B
 
 Each is a pinned label at its published address that does the MSX2 Technical Handbook's contract (App. 2) on
 main's own routines. Measured on the VG-8020 before it is built: the registers in and out and the text pointer, as
-the six existing entries were (scratchpad/AE_fbsavstk_vg.out is the pattern).
+the six existing entries were (evidence/AE_fbsavstk_vg.out is the pattern).
 
 ### 2. Calling a hook with MS-BASIC's frame
 
@@ -74,7 +74,7 @@ Each family is one slice: built, its rows on both machines, one gate.
    ✅ Built 2026-12-09 (basic/files.asm ms_open, fdcc_disk): NOFO, the statement's end, NULO; NTFL for every disk
    CLOSE. PARD and NODE are called before NOFO (item 4). Not yet: GETP (main finds the block as (FILTAB) + 2*n
    itself), SETF after OPEN's GETP and SAVD before EOF / LOC / LOF, which the reference fires
-   ([AE_getpseq.out](../scratchpad/AE_getpseq.out)); they change the hook sequence D-IFACEVALID phase B diffs. Family 1's MKx$ / CVx also needed main's side of the
+   ([AE_getpseq.out](../evidence/AE_getpseq.out)); they change the hook sequence D-IFACEVALID phase B diffs. Family 1's MKx$ / CVx also needed main's side of the
    function exit (basic/strvar.asm mkf_hook, basic/expr.asm ev_cv_hook), not only the four entries.
 3. **PRINT # and INPUT #**: FILO per byte (pch_disk), INDS per byte (the disk arm of ARL_GETBYTE), H.BAKU behind
    INDS as on MS-BASIC; EOF / LOC / LOF.
@@ -91,12 +91,12 @@ Each family is one slice: built, its rows on both machines, one gate.
    through NEWSTT, so main's NEWSTT adopts the loaded program and CURLIN's direct mode (newstt_go).
    ✅ AUTOEXEC.BAS built 2026-12-09 (disk/kernel-errtext.asm hrunc_tail, basic/cload.asm autoexec_run): the disk
    ROM writes `RUN"AUTOEXEC.BAS` at BUF+10 on both hosts, `RUN` when there is no such file; main runs the line
-   through dispatch_line when the quote is there ([AE_autoexec_ref.out](../scratchpad/AE_autoexec_ref.out)).
+   through dispatch_line when the quote is there ([AE_autoexec_ref.out](../evidence/AE_autoexec_ref.out)).
    ✅ SAVE, SAVE ,A built 2026-12-09 (basic/files.asm ms_save_tok, sub/loadsave.asm): NULO E = $80 then BINS;
    NULO E = 2, the listing through FILO, NTFL.
    ✅ The name's hooks built 2026-12-09 (basic/files.asm ms_fname, ms_fname_merg, ms_fname_save): PARD, NODE
    (with no device in the name), then MERG for LOAD / RUN / MERGE, SAVE for SAVE, nothing more for OPEN, before
-   NOFO / NULO, with the reference's registers ([AE_namehooks.out](../scratchpad/AE_namehooks.out)).
+   NOFO / NULO, with the reference's registers ([AE_namehooks.out](../evidence/AE_namehooks.out)).
 5. **BSAVE, BLOAD**: the H.PARD path the disk ROM answers (D-FOREIGNCHAN).
    ✅ Built 2026-12-09 (basic/files.asm ms_fname, basic/pubent-getbyt.inc ms_bsave / ms_bload): H.PARD in
    MS-BASIC's frame (slot 1 a return address for a drive prefix, slot 3 the parse's own return word), FILNAM and
@@ -116,7 +116,7 @@ Each family is one slice: built, its rows on both machines, one gate.
    boot no disk ROM takes over runs the two itself (boot_main). The banner CALSLT to $7F7C, the $7F7C entry and
    hrunc_tail's zb_host_cmp branch are gone (the BASENT restart keeps its own). Pins: $4173 in front of
    exec_stmt (four helpers moved up to fill to it), $7D2F's word and $7D31's `jp` after eon_seek_nth's loop.
-   The NMS 1200 now boots zerobas ([AE_zbnms_boot.out](../scratchpad/AE_zbnms_boot.out)).
+   The NMS 1200 now boots zerobas ([AE_zbnms_boot.out](../evidence/AE_zbnms_boot.out)).
 
 ### 4. Done test
 

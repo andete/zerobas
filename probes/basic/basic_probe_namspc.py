@@ -338,7 +338,7 @@ CASES = [
     # uses and the row varies only whether a drive access happened during the
     # parse.
     # This row is not yet a pin. Under a faithful pre-fix knife
-    # (`scratchpad/filesinp_knife.py`: the selector written at the head again
+    # (`evidence/filesinp_knife.py`: the selector written at the head again
     # and re-read from the cell at the call, push/pop balance untouched so the
     # two properties are cut separately) it holds, as every plain FILES row
     # does, so the row is still blind to the clobber. The clobber itself is
@@ -388,7 +388,7 @@ CASES = [
     #
     # === The 8.3 character domain ===
     # A filespec of control bytes reads `Bad file name` on the CF-3300. The
-    # domain was swept at 45 byte values (`scratchpad/fspecchar_probe.py`);
+    # domain was swept at 45 byte values (`evidence/fspecchar_probe.py`);
     # these five are its corners.
     # The two accepted rows are load-bearing: `$80` accepted beside `$FF`
     # refused forbids rewriting the check as a high-bit test, and `>` accepted
@@ -781,7 +781,7 @@ DEFERRED: dict[str, "probe_report.Deferral"] = {
 # --- The bare forms agree ---
 # `SAVE` / `LOAD` / `BLOAD` with no argument were deferred with the reason
 # "`Missing operand` on the CF-3300, `Syntax error` here", and that reason went
-# stale without anything saying so. `scratchpad/missop_msg_probe.py` reads the
+# stale without anything saying so. `evidence/missop_msg_probe.py` reads the
 # printed text:
 #
 #     row      vg8020            cf3300            zb

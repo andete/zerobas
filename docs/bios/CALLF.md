@@ -28,9 +28,9 @@ References: the Philips VG-8020's main BIOS, alone (row `N`) and with an NMS 120
 Ours: the C-BIOS repack, diskless on row `N`, the disk build on `D` and `C`.
 
 **Evidence.** **[XC rNN]**: case `NN` of the XCALSLT probe, run 4, on row `r`:
-[`scratchpad/XCALSLT_run4.out`](../../scratchpad/XCALSLT_run4.out) (`N`),
-[`scratchpad/XCALSLT_run4d.out`](../../scratchpad/XCALSLT_run4d.out) (`D`),
-[`scratchpad/XCALSLT_run4c.out`](../../scratchpad/XCALSLT_run4c.out) (`C`).
+[`evidence/XCALSLT_run4.out`](../../evidence/XCALSLT_run4.out) (`N`),
+[`evidence/XCALSLT_run4d.out`](../../evidence/XCALSLT_run4d.out) (`D`),
+[`evidence/XCALSLT_run4c.out`](../../evidence/XCALSLT_run4c.out) (`C`).
 `probes/bios/spec/xcalslt.asm` documents the cases and the 40-byte record:
 - The probe runs from RAM in page 3. Its target is its own routine at $4010, run in the cartridge's
   slot (page 1, or page 2 where the 16 KB image is mirrored) or, copied there by hand, in the RAM
@@ -83,7 +83,7 @@ Declared NOT evidence (6 cases: XC N02, XC N03, XC N05, XC D02 … (+2)): secin,
 
 ## On later generations (MSX2, MSX2+)
 
-Measured 2026-11-23 on the HB-F900 and NMS 8250 (MSX2) and the FS-A1WSX (MSX2+): this page's probes through `probes/bios/biosl_run.py --row msx2all` -- [scratchpad/AE_m1on2/xcalslt.out](../../scratchpad/AE_m1on2/xcalslt.out); triage: [scratchpad/m1on2-triage-slots.md](../../scratchpad/m1on2-triage-slots.md).
+Measured 2026-11-23 on the HB-F900 and NMS 8250 (MSX2) and the FS-A1WSX (MSX2+): this page's probes through `probes/bios/biosl_run.py --row msx2all` -- [evidence/AE_m1on2/xcalslt.out](../../evidence/AE_m1on2/xcalslt.out); triage: [evidence/m1on2-triage-slots.md](../../evidence/m1on2-triage-slots.md).
 
 | rule | MSX2 (HB-F900, NMS 8250) | MSX2+ (FS-A1WSX) |
 |---|---|---|
@@ -91,7 +91,7 @@ Measured 2026-11-23 on the HB-F900 and NMS 8250 (MSX2) and the FS-A1WSX (MSX2+):
 
 Machine differences, not the call's: RAM is the expanded slot 3-1 on the HB-F900 ($87), 3-2 on the NMS 8250 ($8B) and 3-0 on the FS-A1WSX ($83); the FS-A1WSX's slot 0 is expanded too (the main ROM is 0-0, ID $80).
 
-**On the turbo R** (FS-A1GT / FS-A1ST, measured 2026-11-23, D-TRSPEC): every case gives the same bytes as on the FS-A1WSX, on both models: the FS-A1WSX column above holds [M] ([AE_trall/xcalslt.out](../../scratchpad/AE_trall/xcalslt.out); overview: [turbor/remeasured.md](../turbor/remeasured.md)).
+**On the turbo R** (FS-A1GT / FS-A1ST, measured 2026-11-23, D-TRSPEC): every case gives the same bytes as on the FS-A1WSX, on both models: the FS-A1WSX column above holds [M] ([AE_trall/xcalslt.out](../../evidence/AE_trall/xcalslt.out); overview: [turbor/remeasured.md](../turbor/remeasured.md)).
 
 ## Open (not measured)
 

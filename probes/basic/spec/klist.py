@@ -103,7 +103,7 @@ def live_copy(run_file, td):
 
 
 def load(run=RUN):
-    data = json.load(open(os.path.join(ROOT, "scratchpad", run)))
+    data = json.load(open(os.path.join(ROOT, "evidence", run)))
     out = {"ref": [], "zb": []}
     for group, cases in GROUPS.items():
         for who in ("ref", "zb"):

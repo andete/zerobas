@@ -278,7 +278,7 @@ CASES += [
     # They were written for a 96 B TOKBUF at $E160; it grew to 576 B, and 45
     # literals crunch to ~407 B -- inside it. Yet the crunch was STILL unbounded
     # (tk_end was its only test): 83 `0#` literals in a 253-character line crunch
-    # to ~829 B and wrote ~253 B past the buffer (scratchpad/tokovf_probe.out).
+    # to ~829 B and wrote ~253 B past the buffer (evidence/tokovf_probe.out).
     # 🧮 D-RAMKBUF (2026-10-12): TOKBUF is the reference's KBUF ($F41F) now, so an
     # unbounded crunch would run past BUF into the BASIC pointers -- TXTTAB at
     # $F676 is ~600 B in. The witness is therefore TXTTAB's high byte ($F677) and
@@ -287,7 +287,7 @@ CASES += [
     # inside the old overrun; that address is no longer in the crunch's path.)
     # ⚠️ THE ANCHOR MUST FIT ONE 40-COLUMN ROW: its first cut was 55 characters,
     # the echo wrapped, both sides read `<none>` -- and SCORED PASS, knife
-    # included (scratchpad/ramkbuf_knife.out). See reader(): a missing span is
+    # included (evidence/ramkbuf_knife.out). See reader(): a missing span is
     # now None, which never agrees.
     ("corrupt-ovf", "corrupt",
      ["CLS", "10 B=7", "20 A=" + "0#+" * 82 + "0#",

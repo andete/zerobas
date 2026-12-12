@@ -88,8 +88,8 @@ MY      .BAS MY      .TXT
 ```
 
 Run on the CF-3300 and on zerobas on 2026-10-09; both print exactly this
-([`kwdoc_save.out`](../../scratchpad/kwdoc_save.out), from
-[`kwdoc_examples.py`](../../scratchpad/kwdoc_examples.py)).
+([`kwdoc_save.out`](../../evidence/kwdoc_save.out), from
+[`kwdoc_examples.py`](../../evidence/kwdoc_examples.py)).
 
 ## Differences from the reference
 
@@ -98,7 +98,7 @@ None known.
 **Every error** is not yet ticked: re-measured on 2026-10-07 every case of
 `SAVE`'s enumerated error set ({2, 13, 24, 62} tokenised, {2} with `,A`)
 agrees with the CF-3300
-([`t6enum_b8_zb_1007.out`](../../scratchpad/t6enum_b8_zb_1007.out)), but the
+([`t6enum_b8_zb_1007.out`](../../evidence/t6enum_b8_zb_1007.out)), but the
 keyword sweep does not yet carry a row for every code of every form.
 **RAM usage** is not yet proven either.
 
@@ -117,9 +117,9 @@ sector with interrupts on (D-FDCDI).
   with a `*` or `?` in the name are `Bad file name`, even when a file matches;
   zerobas wrote a file literally named `P???????.BAS`, or loaded the first match.
   `KILL`, `NAME`, `FILES` and `COPY` take wildcards on both
-  ([`wildsave_snap_cf.out`](../../scratchpad/wildsave_snap_cf.out),
-  [`wildload_snap_cf.out`](../../scratchpad/wildload_snap_cf.out),
-  [after](../../scratchpad/wildsave_after.out)).
+  ([`wildsave_snap_cf.out`](../../evidence/wildsave_snap_cf.out),
+  [`wildload_snap_cf.out`](../../evidence/wildload_snap_cf.out),
+  [after](../../evidence/wildsave_after.out)).
 
 - **`SAVE "LPT:"`, `"CRT:"` and `"GRP:"` were `Bad file name`** (fixed
   2026-10-29, D-SAVEDEV). On both references the program stops first; then
@@ -128,7 +128,7 @@ sector with interrupts on (D-FDCDI).
   reported as happening outside the program (line 65535), yet still caught by
   `ON ERROR`. Found while measuring how a diskless machine treats device names
   for an error-handling program written for the project's program ladder
-  ([`savedev_gate.out`](../../scratchpad/savedev_gate.out)).
+  ([`savedev_gate.out`](../../evidence/savedev_gate.out)).
 - **A tape name of four or more letters was written corrupted** (fixed
   2026-10-17, D-TSVOVL; broken the day before): `SAVE "CAS:PDXY"` put
   `PDXYPD` on the tape. The bytes the name was built in overlapped the copy of
@@ -146,7 +146,7 @@ sector with interrupts on (D-FDCDI).
   zerobas wrote on to the end. The first try at measuring it broke each save
   a second in, inside the long leader that opens a file, where the VG-8020
   does not look at the keyboard — both machines ran on, which looked like
-  agreement ([`caswbrk_diag4.out`](../../scratchpad/caswbrk_diag4.out)).
+  agreement ([`caswbrk_diag4.out`](../../evidence/caswbrk_diag4.out)).
   A tape `SAVE` in a program reports it in line 65535 on the VG-8020, the
   direct-mode line, because the save leaves the run before it writes; its
   handler is still taken. zerobas does the same now.
@@ -156,8 +156,8 @@ sector with interrupts on (D-FDCDI).
   on the CF-3300; now 24 %. The disk ROM's code ran with interrupts off, so keys typed meanwhile
   were lost too. The CF-3300 switches them off only while it moves each
   sector, and since 2026-10-11 so does zerobas (D-FDCDI)
-  ([before](../../scratchpad/verbclock_run2.out),
-  [after](../../scratchpad/verbclock_after.out)).
+  ([before](../../evidence/verbclock_run2.out),
+  [after](../../evidence/verbclock_after.out)).
   `make loaddi-acceptance` has a `save` row.
 
 - **`SAVE ,A` beside an open output file emptied that file** (fixed

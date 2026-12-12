@@ -20,7 +20,7 @@ registers are kept (A is $20 for a code sent as a space).
 
 zerobas does the same (D-OUTDLPGRAPH / D-OUTDLPF, 2026-11-19). The held $01 for a printer that is
 not an MSX one is GRPHED ($FCA6) := 1 on both references and on zerobas (D-PAINTRAMCLASH,
-[`scratchpad/OUTDLPHOLD_run1.out`](../../scratchpad/OUTDLPHOLD_run1.out)): the published graphic-header
+[`evidence/OUTDLPHOLD_run1.out`](../../evidence/OUTDLPHOLD_run1.out)): the published graphic-header
 flag, which CNVCHR and a GRP: channel's pending CHR$(1) share.
 
 ## The specification
@@ -29,8 +29,8 @@ References: the Philips VG-8020's main BIOS, alone (row `N`) and with an NMS 120
 (row `D`). Ours: the C-BIOS repack, diskless on row `N`, the disk build on `D`.
 
 **Evidence.** The XOUTDLP probe, run 2:
-[`scratchpad/XOUTDLP_run2.out`](../../scratchpad/XOUTDLP_run2.out) (`N`),
-[`scratchpad/XOUTDLP_run2d.out`](../../scratchpad/XOUTDLP_run2d.out) (`D`).
+[`evidence/XOUTDLP_run2.out`](../../evidence/XOUTDLP_run2.out) (`N`),
+[`evidence/XOUTDLP_run2d.out`](../../evidence/XOUTDLP_run2d.out) (`D`).
 `probes/bios/spec/xoutdlp.asm` documents the sequences and the record. **[XO rP.NN]** is call `NN` of
 pass `P`; **[XP r]** what the printer received on row `r`.
 - The emulator's printer logger is plugged into the printer port and records every byte.
@@ -63,7 +63,7 @@ None measured: every rule holds on zerobas.
 
 ## On later generations (MSX2, MSX2+)
 
-Measured 2026-11-23 on the HB-F900 and NMS 8250 (MSX2) and the FS-A1WSX (MSX2+): this page's probe through `probes/bios/biosl_run.py --row msx2all` ([scratchpad/AE_m1on2/xoutdlp.out](../../scratchpad/AE_m1on2/xoutdlp.out)); every byte that differs from the VG-8020 is triaged in [scratchpad/m1on2-triage-gfx.md](../../scratchpad/m1on2-triage-gfx.md).
+Measured 2026-11-23 on the HB-F900 and NMS 8250 (MSX2) and the FS-A1WSX (MSX2+): this page's probe through `probes/bios/biosl_run.py --row msx2all` ([evidence/AE_m1on2/xoutdlp.out](../../evidence/AE_m1on2/xoutdlp.out)); every byte that differs from the VG-8020 is triaged in [evidence/m1on2-triage-gfx.md](../../evidence/m1on2-triage-gfx.md).
 
 | rule | MSX2 (HB-F900, NMS 8250) | MSX2+ (FS-A1WSX) |
 |---|---|---|
@@ -72,9 +72,9 @@ Measured 2026-11-23 on the HB-F900 and NMS 8250 (MSX2) and the FS-A1WSX (MSX2+):
 | R-OD-F | NMS 8250: holds [M]. HB-F900: F $30 after that $85, $98 after that $FF [M]. | as the HB-F900 [M] |
 | every other rule | holds [M] | holds [M] |
 
-Machine differences, not the call's: the conversion of $85 / $FF follows the machine's character set -- the two Japanese machines convert, the EU NMS 8250 does not [M]; and the Japanese MSX1 does the same: the CF-3300 gives exactly the HB-F900's four bytes ($85 -> $20 with A $20 / F $30, $FF -> $DF with A $DF / F $98) [M] ([scratchpad/AE_xoutdlp_cf3300.out](../../scratchpad/AE_xoutdlp_cf3300.out)). So the three rows above are the Japanese machines', not the MSX2's: on an EU MSX2 every rule holds.
+Machine differences, not the call's: the conversion of $85 / $FF follows the machine's character set -- the two Japanese machines convert, the EU NMS 8250 does not [M]; and the Japanese MSX1 does the same: the CF-3300 gives exactly the HB-F900's four bytes ($85 -> $20 with A $20 / F $30, $FF -> $DF with A $DF / F $98) [M] ([evidence/AE_xoutdlp_cf3300.out](../../evidence/AE_xoutdlp_cf3300.out)). So the three rows above are the Japanese machines', not the MSX2's: on an EU MSX2 every rule holds.
 
-**On the turbo R** (FS-A1GT / FS-A1ST, measured 2026-11-23, D-TRSPEC): every case gives the same bytes as on the FS-A1WSX, on both models: the FS-A1WSX column above holds [M] ([AE_trall/xoutdlp.out](../../scratchpad/AE_trall/xoutdlp.out); overview: [turbor/remeasured.md](../turbor/remeasured.md)).
+**On the turbo R** (FS-A1GT / FS-A1ST, measured 2026-11-23, D-TRSPEC): every case gives the same bytes as on the FS-A1WSX, on both models: the FS-A1WSX column above holds [M] ([AE_trall/xoutdlp.out](../../evidence/AE_trall/xoutdlp.out); overview: [turbor/remeasured.md](../turbor/remeasured.md)).
 
 ## Open (not measured)
 

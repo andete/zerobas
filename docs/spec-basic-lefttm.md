@@ -1,7 +1,7 @@
 # D-LEFTTM — `PRINT LEFT$(5,2)` answered Syntax error where both references say Type mismatch
 
 *2026-08-29. `basic/str-engine.asm` (`ev_ff_strnum`'s string-only-token arm).
-Probe `scratchpad/ngram8_probe.py`, arms `scratchpad/lefttm_knives.py`.*
+Probe `evidence/ngram8_probe.py`, arms `evidence/lefttm_knives.py`.*
 
 **Cost: +16 B of the low region** (page-0 low 134 → 118 B free; page 1 unchanged
 at 331). **Rows: 20, DIFF 5 → 0.**

@@ -2,7 +2,7 @@
       🎚️ TIER 6 — every error: a raw-sector number past a 720 KB disk's last (1439), on the CF-3300 and the VG-8020 +
       NMS 1200 a silent success.
       🤖 **AUTONOMOUS** — measure first.
-      📏 **SEEN (2026-12-04, D-FOREIGNBASIC step 2's run, scratchpad/AE_step2_basic2.out, rows dskierr / dskoerr /
+      📏 **SEEN (2026-12-04, D-FOREIGNBASIC step 2's run, evidence/AE_step2_basic2.out, rows dskierr / dskoerr /
         dskprog):** on disk/test720.dsk the CF-3300 and the NMS 1200 answer `PRINT DSKI$(0,1440)` with an empty line
         and Ok, `DSKO$ 0,1440` with Ok, and in a program under ON ERROR no error at all; zerobas DISK prints "Disk
         offline" (ERR 70 at line 20 in the program) and "Disk I/O error". Sector -1 (65535) is silent on all three.

@@ -183,7 +183,7 @@
       - **`DEF FN`/`FN`** — ⚠️ **THE FILED PRICE IS PART MEASURED AND PART
         REFUTED, 2026-08-22**, by
         [`docs/deffn-scout-2026-08-22.md`](../../docs/deffn-scout-2026-08-22.md)
-        (`scratchpad/deffn_scout.py` + `.out`, four rounds, both references
+        (`evidence/deffn_scout.py` + `.out`, four rounds, both references
         agreeing on every row). It read *"an arc, not a slice (200–400 B): a
         definition table, argument binding, re-entrant evaluation"*.
         ❌ **NO DEFINITION TABLE EXISTS IN THE CRUNCH.** `FN` is ONE token,
@@ -214,7 +214,7 @@
         at the time.**
         ⚠️ **AND THE SCOUT'S OWN HEADLINE IS NOW REFUTED, 2026-08-22**, by
         [`docs/deffn-design-2026-08-22.md`](../../docs/deffn-design-2026-08-22.md)
-        (rounds 5–10, `scratchpad/deffn_round5.out` … `deffn_round10.out`,
+        (rounds 5–10, `evidence/deffn_round5.out` … `deffn_round10.out`,
         **82 rows, both references agreeing on every scored one**).
         ❌ **THERE IS NO SAVE AND NO RESTORE.** The scout read *"the formal is
         SAVED AND RESTORED … that is the fact the design turns on"*; the
@@ -266,7 +266,7 @@
         filing `var_find`/`var_get_key`/`var_set_key` as an available carve —
         R1 took them three weeks ago.
         💰 **THE FUNDING SURVEY IS MEASURED**:
-        `scratchpad/dupspan_sweep.py` (calibrated with a planted pair, prints
+        `evidence/dupspan_sweep.py` (calibrated with a planted pair, prints
         its 1467-span denominator) finds ~150–190 B of byte-identical spans on
         the D-PAINTBORD `gfx_absent equ gfx_err5` precedent — the biggest being
         **8 copies of `ld a,5 / jp raise_error` (35 B)** and **6 of `ld a,2 /
@@ -358,7 +358,7 @@
       `GETPNT`/`PUTPNT` cursors, empty when equal — so the program stuffs one
       character, sets the cursors one apart, and `INKEY$` returns a REAL keystroke
       with no injector timing anywhere. Measured `[A 1 ]` on both machines
-      ([`scratchpad/kwdrain_inkeypoke.py`](../../scratchpad/kwdrain_inkeypoke.py)),
+      ([`evidence/kwdrain_inkeypoke.py`](../../evidence/kwdrain_inkeypoke.py)),
       against the `[ 0 ]` an unstuffed buffer and a stub both give.
       ⚠️ **STORED, AND THAT IS LOAD-BEARING**: in direct mode the harness delivers
       the next line through that very buffer and would overwrite the stuffed
@@ -487,8 +487,8 @@
       UNREADABLE — LOAD-BEARING. ⚪ UNPROVEN is now **empty**.
 
       📏 **RE-RUN 2026-11-13 (after the day's BIOS / disk ROM changes):** `make kwsweep` --
-      SUMMARY SUPPORTED 987, DIVERGENT 1, WEAK (excluded) 3 ([`kwsweep_1113.out`](../../scratchpad/kwsweep_1113.out)); the one
+      SUMMARY SUPPORTED 987, DIVERGENT 1, WEAK (excluded) 3 ([`kwsweep_1113.out`](../../evidence/kwsweep_1113.out)); the one
       DIVERGENT row, `chanfor`, had the REFERENCE's screen garbled (a column of `|`, the key
       row) where zerobas printed `1 2 3 10 20 30`, and alone reads SUPPORTED
-      ([`kwsweep_chanfor1.out`](../../scratchpad/kwsweep_chanfor1.out)) -- a capture fault of the long run, not a keyword gap. No MISSING.
+      ([`kwsweep_chanfor1.out`](../../evidence/kwsweep_chanfor1.out)) -- a capture fault of the long run, not a keyword gap. No MISSING.
       ✅ **CLOSED 2026-12-07 (D-ITEMTRIAGE):** its classes are empty: no SILENT-GAP, MISSING or DIVERGENT keyword, UNPROVEN empty, the 2026-11-13 kwsweep shows no MISSING; per-keyword proof continues in D-KWPROVEN-2.

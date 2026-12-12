@@ -4,7 +4,7 @@
 r"""D-LOC — `LOC(#n)`, gated: the record number on a RANDOM channel, the file
 size on a sequential one, per channel.
 
-The three rows are D-LOCSEM's (scratchpad/loc_probe.py), which measured the
+The three rows are D-LOCSEM's (evidence/loc_probe.py), which measured the
 CF-3300 before LOC existed here; the fourth is new and is the row the shape was
 chosen FOR: two random channels open at once, each LOC reading its OWN last
 record -- a single global (GP_RECNO) would answer the second channel's number

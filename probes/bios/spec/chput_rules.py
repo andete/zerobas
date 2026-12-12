@@ -7,10 +7,10 @@ case a rule selects, zerobas's failures are its differences. tools/spec_rules.py
 renders the page's rule tables.
 
 Evidence (both runs through probes/bios/biosl_run.py, NODISK row, SCREEN 0 width 40):
-  XCH  scratchpad/XCH_run1.out   probes/bios/spec/xchput.asm   768 cases: v alone / after ESC /
+  XCH  evidence/XCH_run1.out   probes/bios/spec/xchput.asm   768 cases: v alone / after ESC /
        after the graphic prefix, from (row 10, col 20) on a Q between P and R
-  X2   scratchpad/XCH2_run1.out  probes/bios/spec/xchput2.asm  groups G1..G6 (its header)
-  X3   scratchpad/XCH3_run2.out  probes/bios/spec/xchput3.asm  groups G1..G6 (its header); run 1
+  X2   evidence/XCH2_run1.out  probes/bios/spec/xchput2.asm  groups G1..G6 (its header)
+  X3   evidence/XCH3_run2.out  probes/bios/spec/xchput3.asm  groups G1..G6 (its header); run 1
        (XCH3_run1.out) is NOT used: it left the cursor display on, so a cell under the cursor read 255
 Positions in the code are 0-based; csrx / csry are the BIOS's 1-based cells.
 """
@@ -159,17 +159,17 @@ RETIRED = {"G2", "G4", "X3G4", "X3G5"}
 
 
 def cases():
-    t1 = open(os.path.join(ROOT, "scratchpad", "XCH_fix4.out")).read()
-    t2 = open(os.path.join(ROOT, "scratchpad", "XCH2_fix4.out")).read()
-    t3 = open(os.path.join(ROOT, "scratchpad", "XCH3_fix4.out")).read()
-    t4 = open(os.path.join(ROOT, "scratchpad", "XCH4_fix4.out")).read()
+    t1 = open(os.path.join(ROOT, "evidence", "XCH_fix4.out")).read()
+    t2 = open(os.path.join(ROOT, "evidence", "XCH2_fix4.out")).read()
+    t3 = open(os.path.join(ROOT, "evidence", "XCH3_fix4.out")).read()
+    t4 = open(os.path.join(ROOT, "evidence", "XCH4_fix4.out")).read()
     out = {}
     ref_alone = None
     for who, key in (("ref", "ref"), ("zb", "ours")):
         cs = (_machine(T1.block(t1, key), T2.block(t2, key)) + _round3(_block3(t3, key))
               + _round4(_block(t4, key, 8712)))
         import xchput5_cases as X5
-        t5 = open(os.path.join(ROOT, "scratchpad", "XCH5_fix4.out")).read()
+        t5 = open(os.path.join(ROOT, "evidence", "XCH5_fix4.out")).read()
         for d in X5.decode(_block(t5, key, X5.caplen())):
             d.src, d.id = "R5" + d.group, f"X5 {d.group}.{d.idx:03}"
             cs.append(d)

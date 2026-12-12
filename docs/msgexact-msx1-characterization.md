@@ -100,7 +100,7 @@ at 60. So the disk-ROM boundary is at **60**, not 50.
 ➕ **65 was added 2026-09-28 (D-NAMEEXIST)**, after this table's run: nothing in
 zerobas raised it until `NAME` onto an existing file did. The CF-3300's text is
 the kwsweep reading of row `t8namerename65` (`File already exists in 40`) and
-[`scratchpad/nameexist_run.out`](../scratchpad/nameexist_run.out) its code.
+[`evidence/nameexist_run.out`](../evidence/nameexist_run.out) its code.
 
 The 60..64 disagreement is **the reading that proves each machine is being read
 on its own terms** — a row where both refs agreed there would be the suspicious
@@ -148,7 +148,7 @@ Two rig facts the first two runs got wrong, kept because they are reusable:
   `-script` is **too late** — openMSX processes command-line options in sequence,
   so it has to be a `-command` ahead of the insertion.
   🔴 **Not so in today's openMSX (measured 2026-10-11, D-AUTORUN,
-  `scratchpad/noautorun_diag.out`):** with the setting off as a `-command` ahead
+  `evidence/noautorun_diag.out`):** with the setting off as a `-command` ahead
   of `-cassetteplayer`, autorun still fired; the `-command`s run after the
   insertion has armed openMSX's breakpoint. What stops it is removing that
   breakpoint (`::openmsx::auto_run_bp`), which every launch now gets from

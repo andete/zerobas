@@ -87,7 +87,7 @@ switched out, so it must touch nothing but RAM — which is all it touches.
 ## 4. Gates
 
 * `deffn-strict`'s existing four GC rows, plus `n.outer` / `n.outer.ctl` from
-  `scratchpad/deffn_gcnest_probe.py` promoted into it (the scout's rows become
+  `evidence/deffn_gcnest_probe.py` promoted into it (the scout's rows become
   the gate: `qABCD` on all three sides).
 * A depth row: nested `FN` beyond 3 (today's cap) now bounded by `CLEAR`, so the
   reachable depth must RESPOND to `CLEAR n` the way the GOSUB pool's does

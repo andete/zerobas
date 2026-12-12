@@ -12,7 +12,7 @@ Black box only. Each title's zip is unpacked into a fresh /tmp directory (the fi
 throttle is off; at each capture time the probe reads VRAM (16 KB), the VDP
 registers, the PC and the published CURLIN ($F41C). The software is RUN, never
 decoded. 🔒 The collection's location is never written into this repo: pass it as
-TAPECORPUS_DIR (or --dir). The pick is scratchpad/tapecorpus_pick.list.
+TAPECORPUS_DIR (or --dir). The pick is evidence/tapecorpus_pick.list.
 
   per title (the last capture):
     SAME      VRAM byte-identical            NEAR  < 128 VRAM bytes apart
@@ -26,7 +26,7 @@ TAPECORPUS_DIR (or --dir). The pick is scratchpad/tapecorpus_pick.list.
     REF-PROMPT the reference in direct mode, zerobas running
     BOTH-PROMPT both in direct mode     ERROR a machine did not run / no .cas
 
-    TAPECORPUS_DIR=... python3 -u scratchpad/tapecorpus_run.py [--only SUBSTR]
+    TAPECORPUS_DIR=... python3 -u evidence/tapecorpus_run.py [--only SUBSTR]
         [--times 60,180,300,420] [--out /tmp/tapecorpus.json] [--resume]
 """
 import argparse, hashlib, json, os, shutil, signal, subprocess, sys, tempfile, time, zipfile

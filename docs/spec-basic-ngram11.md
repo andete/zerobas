@@ -1,8 +1,8 @@
 # D-NGRAM11 — one `str_eval_next` for the six "past the delimiter, evaluate a string" sites
 
 *2026-08-29. `basic/interp.asm` (helper + 1 site), `arrays.asm`, `field.asm`,
-`str-engine.asm` (×3). Probe `scratchpad/ngram11_probe.py`, arms
-`scratchpad/ngram11_knives.py`.*
+`str-engine.asm` (×3). Probe `evidence/ngram11_probe.py`, arms
+`evidence/ngram11_knives.py`.*
 
 **Cost: −17 B** — page-0 low 118 → **134 B** free, page 1 348 → 349. Four of the
 six sites are in the low region, which is where D-LEFTTM had just spent 16 B.

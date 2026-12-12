@@ -45,7 +45,7 @@
 errmsg_tenant:
                 ld      a,(ERRFLG)
                 ; 60..71 are the disk ROM's (measured): they miss the table and reach H_ERRP below.
-                ; Evidence: scratchpad/AE_errtexts_vg.out.
+                ; Evidence: evidence/AE_errtexts_vg.out.
 em_scan0:
                 ld      hl,em_table
                 ld      b,EM_ROWS

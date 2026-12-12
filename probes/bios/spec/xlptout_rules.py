@@ -2,9 +2,9 @@
 # Copyright (c) 2026 Joost Yervante Damad
 # SPDX-License-Identifier: BSD-2-Clause
 """docs/bios/LPTOUT.md's EXECUTABLE RULES (docs/spec-method.md §3a): LPTOUT ($00A5) for every byte value, the printer
-logger plugged -- scratchpad/XLPT_run2.out (row N) and XLPT_run2d.out (row D); probes/bios/spec/xlpt.asm documents
+logger plugged -- evidence/XLPT_run2.out (row N) and XLPT_run2d.out (row D); probes/bios/spec/xlpt.asm documents
 the order and the record. docs/bios/LPTSTT.md's rules (xlptstt_rules.py) read the same runs: `load()` serves both.
-The abort: scratchpad/XLPT3_run1.out (row N), XLPT3_run1d.out (row D) (probes/bios/spec/xlpt3.asm: nothing plugged in,
+The abort: evidence/XLPT3_run1.out (row N), XLPT3_run1d.out (row D) (probes/bios/spec/xlpt3.asm: nothing plugged in,
 CTRL + STOP held)."""
 import os
 import re
@@ -24,7 +24,7 @@ OUTPUTS = {"XL": ["a", "f", "moved"], "XP": ["prn"], "XS": ["a", "f", "moved"], 
 def load(which):
     out = {"ref": [], "zb": []}
     for name, row in RUNS:
-        t = open(os.path.join(ROOT, "scratchpad", name)).read()
+        t = open(os.path.join(ROOT, "evidence", name)).read()
         for who, key in (("ref", "ref"), ("zb", "ours")):
             b = bytes.fromhex(re.search(rf"CAP {key}[ \t]*:[ \t]*([0-9a-fA-F]+)", t).group(1))
             if b[0] != 0xA5 or len(b) < 776 or b[775] != 0xC3:
@@ -46,7 +46,7 @@ def load(which):
 def cases():
     out = load("O")
     for name, row in (("XLPT3_run1.out", "N"), ("XLPT3_run1d.out", "D")):
-        t = open(os.path.join(ROOT, "scratchpad", name)).read()
+        t = open(os.path.join(ROOT, "evidence", name)).read()
         for who, key in (("ref", "ref"), ("zb", "ours")):
             b = bytes.fromhex(re.search(rf"CAP {key}[ \t]*:[ \t]*([0-9a-fA-F]+)", t).group(1))
             if b[0] != 0xA5 or b[4] != 0xC3:

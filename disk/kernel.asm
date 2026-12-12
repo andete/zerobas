@@ -15,8 +15,8 @@
 ; `sub a` yields exactly A=$00 / F=$42 (Z|N); the loads after it keep the flags. Inputs are ignored.
 ; frl_ext: extend frnd_locate's chain. Marks and links only dirty the FAT image in RAM; the FAT
 ; is written at the channel's CLOSE, as the CF-3300 writes none before CLOSE
-; (scratchpad/recslow_fdc.out). Claims nothing unless every cluster fits (frl_fits), as the
-; CF-3300 (scratchpad/AE_putfull.out). No chain read past the first new cluster: a fresh
+; (evidence/recslow_fdc.out). Claims nothing unless every cluster fits (frl_fits), as the
+; CF-3300 (evidence/AE_putfull.out). No chain read past the first new cluster: a fresh
 ; cluster's successor is the chain's end.
 ; in: GP_CLUS = the chain's last cluster, GP_CLIDX = clusters still to add - 1.
 frl_ext:
@@ -180,7 +180,7 @@ boot_rd:
 ; hkd_num -- FRMQNT ($542F, through CALBAS) at HL: the value as an integer in DE (-32768..65535, a fraction
 ; truncated; Overflow past it, Type mismatch for a string), HL past the expression. DSKI$ / DSKO$ convert both
 ; arguments this way on the CF-3300: 7.9 reads sector 7, 1E4 and 40000 are sectors, 70000 is Overflow.
-; Evidence: scratchpad/dskiarg/ref.out.
+; Evidence: evidence/dskiarg/ref.out.
 hkd_num:
                 ld      ix, $542F
                 jp      hkd_calbas
@@ -191,13 +191,13 @@ hkd_num:
 ; CP/M rule).
 ; Entry DE = the FCB (the kernel's copy). Exit A = L = $25, H = 0 (the CF-3300's, through MSX-DOS: the dispatcher's
 ; value passed through), $F306 cleared.
-; Evidence: scratchpad/setrnd_probe.py.
+; Evidence: evidence/setrnd_probe.py.
 setrnd_body:
                 push    de
                 pop     ix
                 ; r2 = RS's low byte / 2 and r3 = 0, not the 16-bit RS / 2: on the CF-3300 RS = $0181 / $0200 / $0400 / $1234 / $FFFF give
                 ; r2 = $40 / 0 / 0 / $1A / $7F and r3 = 0 every time.
-                ; Evidence: scratchpad/setrnd_rs_probe.py.
+                ; Evidence: evidence/setrnd_rs_probe.py.
                 ld      a, (ix+14)
                 srl     a                   ; A = RS's low byte / 2
                 ld      (ix+35), a          ; r2
@@ -215,15 +215,15 @@ setrnd_body:
 ;
 ; The count is a call-back: main's `fat_count_free` is a stub that dispatches DISKOP_SEL_FAT_COUNT_FREE to the SUB
 ; ROM's fatprim tenant, so the walk is neither here nor in main.
-; Evidence: scratchpad/kwt3_dskfchk.py.
+; Evidence: evidence/kwt3_dskfchk.py.
 hk_dskf:
                 ; MS-BASIC's convention on any BASIC: the drive comes evaluated in DAC+2 (VALTYP 2; measured on the VG-8020), the
                 ; count goes back there, errors through ERROR.
-                ; Evidence: scratchpad/AE_fbhook1.out.
+                ; Evidence: evidence/AE_fbhook1.out.
                 ei                          ; the hook arrives DI (CALSLT); the FAT walk below reads sectors
                 ld      de, (FAC + 2)       ; DAC+2: the drive
                 ; A byte first, then a drive: on the CF-3300 `DSKF(-1)` / `DSKF(256)` are 5 and `DSKF(9)` is 62 (measured).
-                ; Evidence: scratchpad/t6enum_b3.out.
+                ; Evidence: evidence/t6enum_b3.out.
                 call    hkd_drv             ; 5 not a byte, 62 no such drive; drv_select prompts for B: (2)
                 call    fat_count_free      ; DE = free clusters
                 ld      (FAC + 2), de       ; the answer: an integer in DAC+2
@@ -238,10 +238,10 @@ hkd_frestr:
                 jp      hkd_calbas
                 ds      $4E4B - $, $00  ; the $4E4B kernel veneer
                 ret                     ; $4E4B: a COMMAND.COM-load kernel entry, no body: returns at once
-; --- the $F37D door: a 5-byte CALLF at $F331, as on the CF-3300 (oracle: scratchpad/door_probe.py; MSX2 TH CALLF) ---
+; --- the $F37D door: a 5-byte CALLF at $F331, as on the CF-3300 (oracle: evidence/door_probe.py; MSX2 TH CALLF) ---
 ; $F37D jumps to F37D_DOOR = `RST 30h / HOOK_SLOT / bdos_entry / RET`. The CF-3300's door at $F331 reads
 ; page 0's $0030-$0032 and, with page 0 = RAM holding our own trap at $0030, runs that trap: a plain CALLF
-; through whatever page 0 offers, no page-0 test (scratchpad/door_probe.py). The caller provides the CALLF:
+; through whatever page 0 offers, no page-0 test (evidence/door_probe.py). The caller provides the CALLF:
 ; the BIOS from BASIC, MSX-DOS's page 0 (BR_CALLF, p0_env_tab) and a boot code's page 0 (the same table).
 ; IX / IY come back as the host's CALLF leaves them (the CF-3300's door returned IX = $F195 too).
 install_f37d:
@@ -265,7 +265,7 @@ install_f37d:
 ; the BDOS at $F37D (FOPEN, SETDTA, RDBLK of up to $3F01 bytes at a record size of 1) and jumps there,
 ; IX (the DPB pointer the disk ROM hands MSXDOS.SYS) kept; without MSXDOS.SYS it returns and the disk
 ; ROM goes on to BASIC. Written for this format; nothing of the CF-3300's boot code.
-; Evidence: scratchpad/padwatch_4ede.out.
+; Evidence: evidence/padwatch_4ede.out.
 fmt_boot:
                 db      $EB, $FE, $90, "MSX_01  "
                 dw      512
@@ -340,9 +340,9 @@ bsv_put:
                 ret                     ; $4EDE: a COMMAND.COM-load kernel entry, no body: returns at once
 ; --- more BDOS functions for $F37D (oracle; MSX2 TH BDOS table)
 ; A boot loader running in the boot code's environment (page 1 = this ROM) calls these too: ROBOCOP
-; calls $09, $1A, $11, $0F, $27 and runs on the CF-3300 (scratchpad/bootpath_robocop_bdos.out).
+; calls $09, $1A, $11, $0F, $27 and runs on the CF-3300 (evidence/bootpath_robocop_bdos.out).
 ; SFIRST / SNEXT are the kernel's own root walk, which fills the DTA through the work-area cell $F23D --
-; the cell the CF-3300's own SETDTA writes from BASIC (scratchpad/bdos_dtacell.out: $D100), so SETDTA
+; the cell the CF-3300's own SETDTA writes from BASIC (evidence/bdos_dtacell.out: $D100), so SETDTA
 ; sets it too. STROUT is the resident '$'-string printer. Anything else: A = $FF.
 bdos_setdta_body:
                 ld      (BDOS_DTA), de
@@ -350,7 +350,7 @@ bdos_setdta_body:
 ; --- a disk's geometry comes from its media ID, not its BPB (oracle) ---
 ; Both references (the CF-3300; the VG-8020 + NMS 1200) read a disk whose boot
 ; sector BPB is damaged or ALL ZERO, and lose one whose FAT starts with another
-; media ID than the layout's (scratchpad/bpbrule_probe.py). The geometry is the
+; media ID than the layout's (evidence/bpbrule_probe.py). The geometry is the
 ; standard format of the media ID in the FAT's first byte -- logical sector 1,
 ; the format's single reserved sector before it -- and the BPB is not read.
 ; fat_geom_read -- fat_mount's read: logical sector 1 into FAT_DBUF and, when its
@@ -460,7 +460,7 @@ fcb_rec:
                 rra
                 ld      l, a                ; HL = EX * 128 + CR
                 ret
-; co_ctl: Ctrl-C / Ctrl-S while OUTPUT runs, as the CF-3300 (scratchpad/ctlout_probe.py,
+; co_ctl: Ctrl-C / Ctrl-S while OUTPUT runs, as the CF-3300 (evidence/ctlout_probe.py,
 ; AE_ctlout1.out / AE_ctlout2.out). conout_not_dispatch calls it before each character. Under MSX-DOS
 ; (DISKVE's high byte non-zero) and for a caller outside this ROM (its return address >= $8000:
 ; MSXDOS.SYS's dispatcher $D88A and the kernel's own printing -- never the line input's echo, which
@@ -549,7 +549,7 @@ br5_end:
 ; bd_step7 / bd_nosig: a disk in the drive that did not start MSX-DOS: its boot code returned from
 ; step 7 (a data disk's `RET NC` / `RET` stub), or it carries no boot signature. Both references then
 ; ask the date before BASIC (the CF-3300 `Enter date ( - - ):`, the VG-8020 + NMS 1200
-; `Enter date (M-D-Y):`; scratchpad/stepret_plain_cf.out, scratchpad/stepret_plain_nms.out), and the
+; `Enter date (M-D-Y):`; evidence/stepret_plain_cf.out, evidence/stepret_plain_nms.out), and the
 ; CF-3300 for an all-zero image too. boot_date skips a disk with an AUTOEXEC.BAS, as both references
 ; do, and returns with interrupts masked.
 ; references do) and returns with interrupts masked.
@@ -558,7 +558,7 @@ bd_step7:
                 ei
                 ret                     ; -> the BIOS boot scan -> BASIC
 ; wrblk_mul_rr_rs: its contract is at wmr_core.
-; Evidence: scratchpad/seqmix_run3.out.
+; Evidence: evidence/seqmix_run3.out.
 wrblk_mul_rr_rs:
                 call    rh_flush            ; WRBLK_MUL* are WBUF+500..511: the put cache is flushed first
                 call    wmr_core
@@ -688,8 +688,8 @@ getalloc:
 ; disk work area. k_509F jumps to dskrst_fl, which writes a dirty FAT out and falls to w50a9_stub,
 ; whose register contract is DSKRST's. Real flush semantics are unverifiable here (no dirty buffers at
 ; these call sites); the register contract is the observable surface (§8.4).
-; drv_select: the single drive's A:/B: swap (black box: scratchpad/dskib_run.out). One physical drive,
-; two logical ones. On the CF-3300 (scratchpad/dskib_run.out, _run2, _run3) addressing the OTHER
+; drv_select: the single drive's A:/B: swap (black box: evidence/dskib_run.out). One physical drive,
+; two logical ones. On the CF-3300 (evidence/dskib_run.out, _run2, _run3) addressing the OTHER
 ; logical drive prints, from a fresh line,
 ;     Insert diskette for drive B:
 ;     and strike a key when ready
@@ -750,7 +750,7 @@ dta_80:
                 ds      $50A9 - $, $00  ; pinned: the kernel's $50A9 target
 w50a9_stub:
                 ld      a, $FF          ; MSX-DOS has been booted: the CF-3300
-                ld      (DOS_F346), a   ; reads 255 after it (scratchpad/f346_run.out)
+                ld      (DOS_F346), a   ; reads 255 after it (evidence/f346_run.out)
                 sub     a               ; A=$00, F=$42 (Z+N) -- the exact exit AF
                 ld      (W50A9_WRKB), a ; $F242 := $00  (the only persistent write)
                 ld      hl, DOS_SIG     ; MSXDOS.SYS is running: mark MSX-DOS as
@@ -821,7 +821,7 @@ conin:
 ; overwrite it from its start. A trailing Ctrl-Z is stepped back onto, so the next byte overwrites it
 ; ("first\r\n\x1a" + APPEND "second" -> "first\r\nsecond\r\n\x1a"). The size field keeps the file's
 ; size (LOF). IX = the row, the file found (FAT_FIRSTCLUS / FAT_FILESIZE). Raises on a read failure.
-; Evidence: scratchpad/AE_bfiles_u2.out, disk/docs/hooks/H.NULO.md (+6 = $28 for a 41 B file).
+; Evidence: evidence/AE_bfiles_u2.out, disk/docs/hooks/H.NULO.md (+6 = $28 for a 41 B file).
 msn_app:
                 call    set_first           ; the row's first cluster
                 ld      hl,(FAT_FILESIZE)

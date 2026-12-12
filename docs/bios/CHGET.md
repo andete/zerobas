@@ -33,10 +33,10 @@ zerobas does all of it the same.
 Reference: the Philips VG-8020's main BIOS. Ours: the C-BIOS repack. The key buffer's cells are on
 [the shared-state map](shared-state.md).
 
-**Re-runs (2026-11-18).** The rules read zerobas's side of each probe below re-run, unchanged, on the 2026-11-18 build: [`XCHG_fix1.out`](../../scratchpad/XCHG_fix1.out), [`XCHGW_fix1.out`](../../scratchpad/XCHGW_fix1.out), [`XCHG2_fix1.out`](../../scratchpad/XCHG2_fix1.out). The runs cited below are the ones the rules were written from; the reference's side is the same machine and setup.
+**Re-runs (2026-11-18).** The rules read zerobas's side of each probe below re-run, unchanged, on the 2026-11-18 build: [`XCHG_fix1.out`](../../evidence/XCHG_fix1.out), [`XCHGW_fix1.out`](../../evidence/XCHGW_fix1.out), [`XCHG2_fix1.out`](../../evidence/XCHG2_fix1.out). The runs cited below are the ones the rules were written from; the reference's side is the same machine and setup.
 
 **Evidence.** **[XG n]**: case `n` of the XCHG matrix, run 1,
-[`scratchpad/XCHG_run1.out`](../../scratchpad/XCHG_run1.out). The case list, the setup and the record
+[`evidence/XCHG_run1.out`](../../evidence/XCHG_run1.out). The case list, the setup and the record
 are in `probes/bios/spec/xchg_cases.py`, which also generates `probes/bios/spec/xchg.asm` and decodes
 the run.
 - **The key buffer is filled by the probe, not the keyboard.** With interrupts off, it writes KEYBUF
@@ -47,7 +47,7 @@ the run.
 - **Garbage:** all of VRAM is filled with $5A, the cursor is put at (7, 5), and A holds $5A on entry.
 - Each record ends in a sentinel byte that the decoder requires.
 - **[XG2 n]**: case `n` of the XCHG2 supplement,
-  [`scratchpad/XCHG2_run1.out`](../../scratchpad/XCHG2_run1.out). The case list, the setup and the
+  [`evidence/XCHG2_run1.out`](../../evidence/XCHG2_run1.out). The case list, the setup and the
   record are in `probes/bios/spec/xchg2_cases.py`. It answers the first review:
   - (offset, count) pairs on which "codes waiting" and "a compare of GETPNT's low byte with $18"
     disagree; both are refuted;
@@ -57,7 +57,7 @@ the run.
   The byte the probe wrote below KEYBUF ($FBEF) is NEWKEY's last row, a key-scan cell. That was the
   probe's own mistake, and the rules treat it as the scan's.
 - **[XW 1 / 2]:** the keyed probe `probes/bios/spec/xchgw.asm`,
-  [`scratchpad/XCHGW_run1.out`](../../scratchpad/XCHGW_run1.out). CHGET is called on an empty buffer
+  [`evidence/XCHGW_run1.out`](../../evidence/XCHGW_run1.out). CHGET is called on an empty buffer
   (KILBUF, CSRSW 1, the cursor on $5A garbage), entered with interrupts on and then off. 'Q' is typed
   when the probe is ready, and 'R' at 15 emulated seconds. A STAGE byte records how far each machine
   got, so a hang would show.
@@ -105,13 +105,13 @@ None measured: every rule holds on zerobas.
 
 ## On later generations (MSX2, MSX2+)
 
-Measured 2026-11-23 on the HB-F900 and NMS 8250 (MSX2) and the FS-A1WSX (MSX2+): this page's probes through `probes/bios/biosl_run.py --row msx2all` -- [scratchpad/AE_m1on2/xchg.out](../../scratchpad/AE_m1on2/xchg.out), [scratchpad/AE_m1on2/xchg2.out](../../scratchpad/AE_m1on2/xchg2.out), [scratchpad/AE_m1on2/xchgw.out](../../scratchpad/AE_m1on2/xchgw.out); triage: [scratchpad/m1on2-triage-slots.md](../../scratchpad/m1on2-triage-slots.md).
+Measured 2026-11-23 on the HB-F900 and NMS 8250 (MSX2) and the FS-A1WSX (MSX2+): this page's probes through `probes/bios/biosl_run.py --row msx2all` -- [evidence/AE_m1on2/xchg.out](../../evidence/AE_m1on2/xchg.out), [evidence/AE_m1on2/xchg2.out](../../evidence/AE_m1on2/xchg2.out), [evidence/AE_m1on2/xchgw.out](../../evidence/AE_m1on2/xchgw.out); triage: [evidence/m1on2-triage-slots.md](../../evidence/m1on2-triage-slots.md).
 
 | rule | MSX2 (HB-F900, NMS 8250) | MSX2+ (FS-A1WSX) |
 |---|---|---|
 | every rule | holds [M] | holds [M] |
 
-**On the turbo R** (FS-A1GT / FS-A1ST, measured 2026-11-23, D-TRSPEC): xchg and xchgw give the same bytes as on the VG-8020 and the FS-A1WSX, on both models; in xchg2 CHGET's and CHSNS's own outputs are the A1WSX's, and what differs is NEWKEY's row 10 ($FBEF) and the work-area change count that follows it -- whether a key scan ran inside the case (timing) [M] ([AE_trall/xchg.out](../../scratchpad/AE_trall/xchg.out), [AE_trall/xchgw.out](../../scratchpad/AE_trall/xchgw.out), [AE_trall/xchg2.out](../../scratchpad/AE_trall/xchg2.out); overview: [turbor/remeasured.md](../turbor/remeasured.md)).
+**On the turbo R** (FS-A1GT / FS-A1ST, measured 2026-11-23, D-TRSPEC): xchg and xchgw give the same bytes as on the VG-8020 and the FS-A1WSX, on both models; in xchg2 CHGET's and CHSNS's own outputs are the A1WSX's, and what differs is NEWKEY's row 10 ($FBEF) and the work-area change count that follows it -- whether a key scan ran inside the case (timing) [M] ([AE_trall/xchg.out](../../evidence/AE_trall/xchg.out), [AE_trall/xchgw.out](../../evidence/AE_trall/xchgw.out), [AE_trall/xchg2.out](../../evidence/AE_trall/xchg2.out); overview: [turbor/remeasured.md](../turbor/remeasured.md)).
 
 ## Open (not measured)
 

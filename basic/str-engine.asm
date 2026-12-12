@@ -275,7 +275,7 @@ pes_pending:
 ; whatever the reference last evaluated (8 after `/`, SQR / LOG and (-x)^frac; 3 after
 ; ASC(""); 2 after `\` and 0^-1). The entries above set it first: raise_now8
 ; (E = 8) and raise_now_t (E = the type).
-; Evidence: scratchpad/herro_run2.out.
+; Evidence: evidence/herro_run2.out.
 raise_now8:
                 ld      e,8                 ; the double the reference leaves
 raise_now_t:
@@ -368,7 +368,7 @@ strscr_desc:
 ; Entered with HL on the opening quote; advances HL past the closing quote.
 ; str_eval_one (strvar.asm) reaches it by jp; joins str_eval_ok on success.
 ; Clobbers A,B,DE,HL.
-; Evidence: scratchpad/deepexpr_run.out.
+; Evidence: evidence/deepexpr_run.out.
 str_eval_lit:
                 inc     hl                  ; past the opening quote; HL = literal[0]
                 push    hl                  ; save the literal start
@@ -515,7 +515,7 @@ str_snapshot_keep:
                 ; sub-ROM crossing: a range test against [TEMPPOOL, TEMPBASE) (as
                 ; sub/strheap.asm sh_hl_is_temp). Out as op 16's as-is arm: HL = the
                 ; source (= STRPTR, republished), A = 0, Z set.
-                ; Evidence: scratchpad/concatlit_trace.out.
+                ; Evidence: evidence/concatlit_trace.out.
                 ld      hl,(STRPTR)
                 ld      de,TEMPPOOL
                 or      a
@@ -621,7 +621,7 @@ sct_go:
                                             ; be a temp modified in place, never a var
                                             ; slot; an op1 that is already a temp is
                                             ; owned by this expression alone and is R.
-                                            ; Evidence: scratchpad/tempst_probe.py.
+                                            ; Evidence: evidence/tempst_probe.py.
                 ex      (sp),hl             ; [R]; HL = cursor (@ '+')
 sct_loop:
                 rst    $10                ; past the '+'
@@ -670,7 +670,7 @@ sct_err2:
                 ;     `PRINT "AB"+5` raises without leaking `AB`;
                 ;   * return CF=1 with R (the partial result) as the value, so the
                 ;     driver never re-drives.
-                ; Evidence: scratchpad/cattrail_probe.py.
+                ; Evidence: evidence/cattrail_probe.py.
                 ld      a,(hl)              ; decline left HL at the operand start
                 or      a
                 jr      z,se2_miss          ; `A$+` at end of line
@@ -839,7 +839,7 @@ asc_empty:
 ; that is not 0/1 (`PRINT &B12` prints 1 and 2), a bare `&B` is 0, and a
 ; seventeenth significant digit is Overflow. `&` + anything else takes the
 ; existing path.
-; Evidence: scratchpad/ampb_run2.out.
+; Evidence: evidence/ampb_run2.out.
 evnl_amp:
                 ld      a,(ix+1)
                 cp      'B'                 ; (the crunch uppercases `&b`)
@@ -925,7 +925,7 @@ sas_decline:
                 ; Correct only while str_arg_snap has exactly one caller
                 ; (str_arg_open). A decline is observable: the caller retries the
                 ; operand numerically (`LEFT$(5,2)` -> ERR 13).
-                ; Evidence: scratchpad/argopen_knives.py.
+                ; Evidence: evidence/argopen_knives.py.
                 pop     af                  ; discard str_arg_snap's return address
                 pop     af                  ; ...and str_arg_open's
                 or      a                   ; = str_eval_no inlined: declines out of
@@ -995,7 +995,7 @@ str_fn_str:
                 push    hl                  ; guard cursor                       [CURSOR]
                 ; An integer argument is formatted with pu_fmt_int; a float takes
                 ; the flt_fmt arm below.
-                ; Evidence: scratchpad/strflt_probe.py.
+                ; Evidence: evidence/strflt_probe.py.
                 call    factyp_is2         ; dispatch after eval, as print.asm's exp_num
                 jr      nz,sfs_float
                 ld      a,d                 ; C = leading-space count: CF = n's sign,
@@ -1068,7 +1068,7 @@ str_arg_err:                                ; A = the code: STRING$'s empty x$ (
 ; MS-BASIC's three moves by VALTYP, which a disk ROM calls directly in page 0 (the NMS 1200's CVI / CVS /
 ; CVD use $2F08, its MKI$ / MKS$ / MKD$ $2F10 and $2EF3). Each copies VALTYP bytes; "DAC" is DAC+2 for
 ; VALTYP 2 or 3 and DAC for 4 or 8. Measured on the reference: out HL and DE past the bytes, B = 0,
-; C kept, A the last byte (scratchpad/mathpack_bb.py, scratchpad/AE_nmscalbas_ref.out).
+; C kept, A the last byte (evidence/mathpack_bb.py, evidence/AE_nmscalbas_ref.out).
                 ds      $2EF3 - $, $00
 ms_vmove:                                   ; $2EF3: (DE) to (HL)
                 ld      a,(VALTYP_PUB)
@@ -1118,7 +1118,7 @@ ex_wait:
                                             ; matches the VG-8020, which raises 5 for
                                             ; `WAIT 1,256`; its sticky-FPERR check
                                             ; keeps `WAIT 256*256,1` at 6
-                                            ; Evidence: scratchpad/t6enum_b9.out.
+                                            ; Evidence: evidence/t6enum_b9.out.
                 ld      d,e                 ; D = mask
                 ld      e,0                 ; E = xor, defaulted
                 call    skip_comma
@@ -1146,7 +1146,7 @@ wt_lp:
 ; byte (CHRGTR's). The disk ROM does the rest (names, errors, exit through NEWSTT),
 ; so the same handler serves a foreign BASIC. A claimed cell never returns here; an
 ; unclaimed one is a bare `ret`.
-; Evidence: scratchpad/AE_fbhook1.out.
+; Evidence: evidence/AE_fbhook1.out.
 ex_copy:
                 call    zb_chrgtr
                 call    H_COPY
@@ -1156,7 +1156,7 @@ ex_copy:
 ; STRINI ($6627), MS-BASIC's string-result start (a disk ROM's MKI$ / MKS$ / MKD$ call it through CALBAS):
 ; A bytes of string space, with a descriptor for them at DSCTMP (our RVDESC). Measured on the reference:
 ; in A = the length; out DE = the body, HL = DSCTMP = [length, body], A = the length, FRETOP fallen by
-; the length (scratchpad/AE_nmscalbas_ref.out). Our FRETOP is the body itself, where the reference's
+; the length (evidence/AE_nmscalbas_ref.out). Our FRETOP is the body itself, where the reference's
 ; sits one byte below it, as for every zerobas string. No room after a collection: Out of string space.
 ms_strini:
                 ld      c,a                 ; C = the length (op 0 keeps it)
@@ -1197,7 +1197,7 @@ ms_uhl_sng:
     ENDIF
 ; MAKINT ($2F99), a published entry (MSX2 Technical Handbook): DAC := the integer HL. A disk ROM's EOF
 ; (the NMS 1200's, through CALLF) answers -1 through it. Measured on the reference: DAC+2 = HL,
-; VALTYP = 2, A = 2, flags and BC / DE / HL kept (scratchpad/AE_nmscalbas_ref.out); ours the same.
+; VALTYP = 2, A = 2, flags and BC / DE / HL kept (evidence/AE_nmscalbas_ref.out); ours the same.
 ; It must be here in page 0: a CALLF to it maps only page 0, page 1 stays the caller's.
 ms_makint:
                 ld      (DAC+2),hl
@@ -1260,7 +1260,7 @@ str_lr_count:
 ; A$ and B$ are [len:1][ptr:2] descriptors. The write target is A$'s current body
 ; (dereferenced from MIDS_DEST, +n-1 for the 1-based position); the overwrite is in
 ; place inside A$'s own heap body, so no realloc is needed.
-; Evidence: scratchpad/midextra_run.out.
+; Evidence: evidence/midextra_run.out.
 ex_mid_stmt:                                ; HL on the selector byte, from ex_ff_stmt
                 ld      a,(hl)
                 cp      MIDD_TOKEN          ; must be MID$ ($83); any other $FF here is
@@ -1355,7 +1355,7 @@ ems_range:
 ; The extra return address costs nothing on the failing path: stmt_error never
 ; returns and both its arms reset SP. On success the `inc hl` is inside the
 ; helper, so the comma is consumed exactly once.
-; Evidence: scratchpad/reqcomma_probe.py.
+; Evidence: evidence/reqcomma_probe.py.
 req_comma:
                 call    skip_comma
                 jp      nz,stmt_error       ; no comma: the statement aborts
@@ -1371,7 +1371,7 @@ req_comma:
 ; switched out while a tenant runs. Split across the low region's two holes: ftf_a, the
 ; loop and the exit are here, the entry is at the low region's end (main.asm).
 ; Keeps heap_cells' contract: clobbers A, B, C, H, L.
-; Evidence: scratchpad/AE_bfiles_tab.out.
+; Evidence: evidence/AE_bfiles_tab.out.
 ftf_a:                                      ; (filtab_fill's entry is at the low region's tail, main.asm)
                 ld      b,a                 ; B = MAXF + 1 entries (#0 included)
                 add     a,a
@@ -1653,7 +1653,7 @@ sfg_str2_empty:
                 ; error, but a missing `)` still wins: `STRING$(2,""` is 2 there,
                 ; `STRING$(2,"")` and `STRING$(2,"")X` are 5. So the `)` is tested
                 ; first, as sfg_close does, and FPERR 3 deferred.
-                ; Evidence: scratchpad/stringempty_run.out.
+                ; Evidence: evidence/stringempty_run.out.
                 pop     hl                  ; HL = cursor (restored)
                 call    skip_spaces         ; as sfg_close
                 cp      ')'
@@ -1944,7 +1944,7 @@ ers_mismatch:
 ; parses, writes and leaves through NEWSTT, as KILL (ex_kill). Unclaimed (no disk
 ; ROM): Illegal function call, before any argument is read.
 ex_dsko:
-                ; Evidence: scratchpad/AE_sliceB_hooks.out.
+                ; Evidence: evidence/AE_sliceB_hooks.out.
                 call    zb_chrgtr
                 call    H_DSKO
                 jp      gb_illegal

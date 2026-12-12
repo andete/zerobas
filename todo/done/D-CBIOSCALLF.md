@@ -3,11 +3,11 @@
       count that includes this frame, so one disk ROM cannot serve both an MS-BASIC host and zerobas on C-BIOS.
       🤖 **AUTONOMOUS** — Joost 2026-12-03 chose this route ("Fix C-BIOS's CALLF"): make C-BIOS's frame the references'
       3 words, staged as a patch in zerobas's C-BIOS repack, measured black box, then handed to the C-BIOS inbox.
-      📏 MEASURED (scratchpad/xfbhook.py `--frame`, D-FOREIGNBASIC): a hook cell := `jp` a RAM stub that records SP and
+      📏 MEASURED (evidence/xfbhook.py `--frame`, D-FOREIGNBASIC): a hook cell := `jp` a RAM stub that records SP and
         does RST 30h itself; the called routine's SP minus the stub's: Philips VG-8020 (Microsoft BIOS) 6 bytes, C-BIOS
-        (REPACK_NODISK, pin c0c0b31) 10 bytes (scratchpad/AE_fbframe_vg.out, AE_fbframe_zb.out).
-      📏 **CORRECTED THE SAME DAY: THE REFERENCES' FRAME DEPENDS ON THE TARGET SLOT** -- scratchpad/xcallf.py (a target of
-        ours called by CALSLT and by an inline RST 30h from a USR routine; [`AE_xcallf.out`](../../scratchpad/AE_xcallf.out)), the frame in bytes:
+        (REPACK_NODISK, pin c0c0b31) 10 bytes (evidence/AE_fbframe_vg.out, AE_fbframe_zb.out).
+      📏 **CORRECTED THE SAME DAY: THE REFERENCES' FRAME DEPENDS ON THE TARGET SLOT** -- evidence/xcallf.py (a target of
+        ours called by CALSLT and by an inline RST 30h from a USR routine; [`AE_xcallf.out`](../../evidence/AE_xcallf.out)), the frame in bytes:
           | host | target NOT expanded | target EXPANDED |
           |---|---|---|
           | Philips VG-8020 (Microsoft BIOS) | 6 (slot 3; our cartridge, slot 1) | -- (no expanded slot) |
@@ -17,7 +17,7 @@
         **3 words for a non-expanded slot, 7 for an expanded one** (predicted "CF-3300 expanded: 6": MISSED; the
         cartridge rows: hit). A disk ROM knows its own slot, so it can know which. And a STATEMENT handler need not
         count at all: SP := (SAVSTK) ($F6B1), page 1 := BASIC, NEWSTT works on the VG-8020 -- FOR loop intact, the
-        same SP at every FILES ([`AE_fbsavstk_vg.out`](../../scratchpad/AE_fbsavstk_vg.out); predicted: hit). The frame matters for FUNCTION hooks (they
+        same SP at every FILES ([`AE_fbsavstk_vg.out`](../../evidence/AE_fbsavstk_vg.out); predicted: hit). The frame matters for FUNCTION hooks (they
         return mid-expression) -- and for any other software that leaves a CALLF'd routine by counting.
       🔬 READ (C-BIOS source, grade B; src/main.asm callf, src/slot.asm calslt): the 5 words under the called routine are
         CALLF's own return (into the hook stub), `push de` (D = slot ID, E = the saved secondary register), `push hl`

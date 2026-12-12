@@ -13,10 +13,10 @@ pure in-RAM logic and fully testable here — the genuinely new code the slice a
   * (RETIRED 2026-09-29, D-INPNUM) input_num_field — a 16-bit INTEGER validator whose
     contract this file used as its oracle: `1 2`, `3.5`, empty, `+`, `-` and blanks
     all "invalid". The references MEASURED every one of those as accepted (12, 3.5,
-    0, 0, 0, 0 -- scratchpad/inpnum_run.out, inpnum_run2.out), and 40000 wrapped to
+    0, 0, 0, 0 -- evidence/inpnum_run.out, inpnum_run2.out), and 40000 wrapped to
     -25536. Its replacement `inp_num` parses through the sub-ROM (strheap op 19, a
     CALSLT this host sim does not run), so its oracle is the emulator differential:
-    scratchpad/inpnum_probe.py and kwsweep rows `input_flt` / `inputnum`.
+    evidence/inpnum_probe.py and kwsweep rows `input_flt` / `inputnum`.
   * (D-CHANSWITCH) a NUMERIC INPUT # item is read in the seqio tenant (sub-ROM,
     sq_numitem) because its rules need a PEEK -- `" 1  2 "` leaves "2 " for the next
     read. D-INPNUM's first cut, a numeric mode of read_into_strscr tested here for a

@@ -84,8 +84,8 @@ Illegal function call
 ```
 
 Run on the VG-8020 and on zerobas on 2026-10-09; both print exactly this
-([`kwdoc_delete.out`](../../scratchpad/kwdoc_delete.out), from
-[`kwdoc_examples.py`](../../scratchpad/kwdoc_examples.py)).
+([`kwdoc_delete.out`](../../evidence/kwdoc_delete.out), from
+[`kwdoc_examples.py`](../../evidence/kwdoc_examples.py)).
 
 ## The specification
 
@@ -109,7 +109,7 @@ on its own cases.
 and the commands it names, and keeps the normalised screen (the prompt -- "Ok" there, "ZB" here, a deliberate
 difference -- read as one token; a listed line longer than 37 characters wraps). The model is kstop's small BASIC
 ([`kstop_model.py`](../../probes/basic/spec/kstop_model.py)), the one interpreter for every screen-reading keyword
-probe. Run file [`scratchpad/KNL_run1.out`](../../scratchpad/KNL_run1.out) (JSON, 2026-11-25).
+probe. Run file [`evidence/KNL_run1.out`](../../evidence/KNL_run1.out) (JSON, 2026-11-25).
 - **[KNL FX *i*]** (DELETE), the lines typed after NEW / CLS:
   19: `10 PRINT "A"` / `20 PRINT "B"` / `30 PRINT "C"` / `40 PRINT "D"` / `DELETE 20` / `LIST`
   20: `10 PRINT "A"` / `20 PRINT "B"` / `30 PRINT "C"` / `40 PRINT "D"` / `DELETE 15-30` / `LIST`

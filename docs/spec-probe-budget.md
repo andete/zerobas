@@ -6,7 +6,7 @@ SPDX-License-Identifier: BSD-2-Clause
 
 **Date:** 2026-08-24. **Files:**
 [`probes/lib/omsx_repl.py`](../probes/lib/omsx_repl.py) (`settle_n` / `settle_out`,
-inert when off), [`scratchpad/budget_probe.py`](../scratchpad/budget_probe.py)
+inert when off), [`evidence/budget_probe.py`](../evidence/budget_probe.py)
 (the driver). **Parent item:** [`TODO.md`](../TODO.md) *"the real gate-suite lever
 is the emulated-time budgets"*, filed out of
 [`spec-probe-savestate.md`](spec-probe-savestate.md) §4b — which found the
@@ -35,7 +35,7 @@ silent abort, a dead screen, a slow `OPEN` — because a probe passed
 3.0 seconds its `step` was worth. The capture landed between two `PRINT`s and a
 half-drawn screen read as a defect. **Both places that carried the fact are
 places a CALLER never looks**, so it is now also on `_run_cases_impl`'s
-docstring, and [`scratchpad/gapscan.py`](../scratchpad/gapscan.py) ranks the
+docstring, and [`evidence/gapscan.py`](../evidence/gapscan.py) ranks the
 sites that tuned the wrong knob. ⚠️ Its hits are an **advisory**: a wide
 `cap_gap` is legitimate as inter-case spacing, and only `settle_n` below can
 say whether a case was still drawing when its capture fired.
@@ -191,7 +191,7 @@ only when the case never signalled is not a guess at all.
 
 * *"It reclaims ~0.3 s wall, under the noise floor"* — **STILL TRUE, AND STILL
   NOT THE POINT.** Recomputed deterministically over the six error-shaped gates
-  (`scratchpad/sncap/emutotal.py`, off `_tcl`'s own generated timeline):
+  (`evidence/sncap/emutotal.py`, off `_tcl`'s own generated timeline):
   **71 104 → 63 927 emulated s, −10.1 %**, ≈ 21 s of wall at §5's flat
   0.003 s/emulated s. No wall claim is made from it — in the environment that
   measured it, the emulator-free warm-up control moved 7 s → 14 s between the two

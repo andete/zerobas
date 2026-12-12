@@ -77,8 +77,8 @@ in video memory, which does (cell 4096 is outside everything `SCREEN 0`
 uses). `A` is set to 5 before the restart and is 0 again after it.
 
 Run on the VG-8020 and on zerobas on 2026-10-09; both print exactly this
-([`kwdoc_run.out`](../../scratchpad/kwdoc_run.out), from
-[`kwdoc_examples.py`](../../scratchpad/kwdoc_examples.py)).
+([`kwdoc_run.out`](../../evidence/kwdoc_run.out), from
+[`kwdoc_examples.py`](../../evidence/kwdoc_examples.py)).
 
 ## The specification
 
@@ -100,7 +100,7 @@ restart the program, so a program cannot record them -- the probe reads the SCRE
 `CLS`, types a short program and the commands it names (RUN, CONT, ...), and keeps the screen NORMALISED: lines
 stripped, the prompt -- "Ok" on the VG-8020, "ZB" on zerobas, a deliberate difference (basic/repl.asm) -- read as one
 token, the function-key line dropped. Two groups, FX (the first run's cases) and FY (goldfish pass 1's separating
-cases); run file [`scratchpad/KSP_run1.out`](../../scratchpad/KSP_run1.out) (JSON, 2026-11-25). The model,
+cases); run file [`evidence/KSP_run1.out`](../../evidence/KSP_run1.out) (JSON, 2026-11-25). The model,
 [`kstop_model.py`](../../probes/basic/spec/kstop_model.py), is an INTERPRETER: it types each case into a small BASIC
 and predicts the WHOLE screen -- every prompt (so a hang cannot pass as "does nothing"), the echo of every typed line
 (wrapped at 37), the output and the messages; it holds no per-case answer.
@@ -167,26 +167,26 @@ And **RAM usage**.
   with a `*` or `?` in the name are `Bad file name`, even when a file matches;
   zerobas wrote a file literally named `P???????.BAS`, or loaded the first match.
   `KILL`, `NAME`, `FILES` and `COPY` take wildcards on both
-  ([`wildsave_snap_cf.out`](../../scratchpad/wildsave_snap_cf.out),
-  [`wildload_snap_cf.out`](../../scratchpad/wildload_snap_cf.out),
-  [after](../../scratchpad/wildsave_after.out)).
+  ([`wildsave_snap_cf.out`](../../evidence/wildsave_snap_cf.out),
+  [`wildload_snap_cf.out`](../../evidence/wildload_snap_cf.out),
+  [after](../../evidence/wildsave_after.out)).
 
 - **A dot in a tape name** (fixed 2026-10-17, D-CASDOT): `RUN "CAS:AB.C"`
   looks for `AB`, as on the VG-8020
-  ([`casname_run6.out`](../../scratchpad/casname_run6.out), row `run`).
+  ([`casname_run6.out`](../../evidence/casname_run6.out), row `run`).
 - **`RUN` did not close open files** (fixed 2026-09-27, D-RUNCLOSE), so the
   next program could still write to a channel the last one left open. Found
   because the keyword sweep's own disk rows, each started with a `RUN`, were
   leaking channels into each other
-  ([runclose_run.out](../../scratchpad/runclose_run.out)).
+  ([runclose_run.out](../../evidence/runclose_run.out)).
 - **A bare `RUN` inside a program stopped with a bogus error** after a while
   (fixed 2026-09-09, D-BARERUN). The fix had been ready since August but had
   no test, because a correct `RUN` loops for ever and leaves nothing to read.
   The test that worked makes the correct behaviour visible instead: an
   endless `PRINT "X";` before the `RUN` fills the screen with X on the
   references, and showed 210 X's and an error here
-  ([before](../../scratchpad/barerun.out),
-  [after](../../scratchpad/barerun_after.out)).
+  ([before](../../evidence/barerun.out),
+  [after](../../evidence/barerun_after.out)).
 - **`RUN 20` and `RUN "name"` typed with a space ignored their argument**
   (fixed 2026-08-31, D-RUNARG). `RUN 20` ran from the top, and `RUN "name"`,
   `RUN A$` and `RUN (A)` ran whatever program was already in memory — a wrong
@@ -204,7 +204,7 @@ And **RAM usage**.
 - **A bad option after the name was ignored** (fixed 2026-10-07, D-LOADTAIL):
   `RUN "A",5` printed `load error` and carried on, where both references
   raise a `Syntax error` that `ON ERROR` can catch
-  ([after](../../scratchpad/loadtail_after.out)).
+  ([after](../../evidence/loadtail_after.out)).
 
 ## Where it lives
 

@@ -12,7 +12,7 @@ Our OWN boot code, written into a copy of the DOS test disk's boot sector at $1E
     LD A,7 / RST 30h $80 $0141 -> ($C800)   CALLF, an "expanded" id on slot 0
     LD A,7 / RST 30h $00 $0141 -> ($C801)   CALLF, slot 0
     LD A,$5A -> ($C802), then JR $
-Measured 2026-10-23 (scratchpad/bootcallf_run.out): the CF-3300 runs the RAM at
+Measured 2026-10-23 (evidence/bootcallf_run.out): the CF-3300 runs the RAM at
 $0141 for slot $80 (A = $A5: its primary is not expanded) and the BIOS's SNSMAT for
 slot $00 (row 7, no key: $FF); it enters the boot code with DE = $F368 and HL =
 $F323. frayd1.dsk's boot code relies on both (D-BOOTREGS). Read back from RAM at T14.

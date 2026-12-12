@@ -145,7 +145,7 @@ def expr_prog():
     formula nested far deeper than the gap holds. Since D-SPMERGE the machine
     stack descends toward the arrays, and before stk_guard nothing stopped an
     EXPRESSION there: 20 nested parentheses with 600 B free overwrote `A(X)`
-    (scratchpad/stackcorrupt_run.out). Every machine must refuse with ERR 7 and
+    (evidence/stackcorrupt_run.out). Every machine must refuse with ERR 7 and
     leave the marked elements intact; D is 0 here (no recursion of frames)."""
     # 🎯 ONLY THE TOP TEN ELEMENTS ARE MARKED, and that is the whole row, not a
     # shortcut: they are the bytes nearest the stack, and marking ~3500 elements
@@ -174,7 +174,7 @@ NEST_AFTER = 16  # nested parentheses evaluated with the pool EXHAUSTED
 def nest_prog():
     """D-STACKFLOOR: the pool driven to its floor, then a 16-deep expression WITH
     EVERY FRAME STILL STANDING (the handler RESUMEs, it does not RETURN). The
-    VG-8020 evaluates it (scratchpad/poolexh_run.out, 3962 frames standing);
+    VG-8020 evaluates it (evidence/poolexh_run.out, 3962 frames standing);
     with frames kept only 256 clear of the arrays zerobas managed 2 levels once
     the evaluator had a floor, and a refusal here RESUMEs into itself -- which
     this gate reads as NOTHING PRINTED. CTL_FRAME_MARGIN (768) is the fix."""

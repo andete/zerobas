@@ -79,8 +79,8 @@ Error 13
 ```
 
 Run on the VG-8020 and on zerobas on 2026-10-09; both print exactly this
-([`kwdoc_tan.out`](../../scratchpad/kwdoc_tan.out), from
-[`kwdoc_examples.py`](../../scratchpad/kwdoc_examples.py)).
+([`kwdoc_tan.out`](../../evidence/kwdoc_tan.out), from
+[`kwdoc_examples.py`](../../evidence/kwdoc_examples.py)).
 
 ## The specification
 
@@ -107,7 +107,7 @@ with the rule even where its digits differ.
 **Evidence.** One probe, [`probes/basic/spec/ktrans.py`](../../probes/basic/spec/ktrans.py) (the maths region's
 second, on the shared RAM-record harness [`ramrec.py`](../../probes/basic/spec/ramrec.py) and the frame of
 [`kmath.py`](../../probes/basic/spec/kmath.py)), typed on both machines; run file
-[`scratchpad/KTR_run1.out`](../../scratchpad/KTR_run1.out) (2026-11-24, all groups; zerobas's side on that day's build). The
+[`evidence/KTR_run1.out`](../../evidence/KTR_run1.out) (2026-11-24, all groups; zerobas's side on that day's build). The
 argument is `READ` into a variable of the case's own type (`N%`, `N!` or `N#`) and that variable's own bytes are
 recorded before the call. Each case is evaluated twice: `R=TAN(N)`, with `R` a double whose 8 bytes are recorded,
 and `Q=USR(TAN(N))`, where `USR` is the probe's own 18-byte routine (POKEd above `CLEAR`'s limit) that copies
@@ -227,14 +227,14 @@ The one rung not yet proven is **RAM usage**: `TAN` uses the same amount of free
   returns. A row reading `INT(TAN(1)*1000)` — 1557 — now does the work.
 - **Measuring the reference's error set found `TAN(1E38)`** (D-KWT6,
   2026-09-27). Wrong type, no argument and an extra argument agreed; the huge
-  angle did not ([`t6enum_b2.out`](../../scratchpad/t6enum_b2.out)).
+  angle did not ([`t6enum_b2.out`](../../evidence/t6enum_b2.out)).
 - **The error led to the reference's whole reduction** (D-TANBIG,
   2026-11-04). Bisecting the error found it between `5E13` and `7E13`, and
   the sine and cosine quantised in steps from `1E12`. One black-box rule fits
   all 19 measured rows, `SIN(1000)` and `COS(π/2)` included
-  ([`tanbig_model.py`](../../scratchpad/tanbig_model.py),
-  [`tanbig_signs.out`](../../scratchpad/tanbig_signs.out)); zerobas now uses it
-  ([`tanbig_after.out`](../../scratchpad/tanbig_after.out)).
+  ([`tanbig_model.py`](../../evidence/tanbig_model.py),
+  [`tanbig_signs.out`](../../evidence/tanbig_signs.out)); zerobas now uses it
+  ([`tanbig_after.out`](../../evidence/tanbig_after.out)).
 
 ## Where it lives
 

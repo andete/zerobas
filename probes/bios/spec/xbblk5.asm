@@ -1,7 +1,7 @@
 ; Copyright (c) 2026 Joost Yervante Damad
 ; SPDX-License-Identifier: BSD-2-Clause
 ;
-; XBBLK5 -- the BDOS's block functions through $F37D, round 5, answering review pass 3 (scratchpad/
+; XBBLK5 -- the BDOS's block functions through $F37D, round 5, answering review pass 3 (evidence/
 ; BBLK_review3.md): WRBLK at a nonzero RR with record size 128 and past the end (a gap); WRZER's zero fill over a
 ; sector that still holds OLDER data; RDBLK with record size $0180 (one word: 384, or +14 alone: 128?); a read past
 ; the end over older sector data; FOPEN with +14 / +15 nonzero going in; +15 $FF into FSIZE. XBBLK4's frame

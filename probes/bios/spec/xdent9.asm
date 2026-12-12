@@ -2,12 +2,12 @@
 ; SPDX-License-Identifier: BSD-2-Clause
 ;
 ; XDENT9 -- DSKCHG ($4013) round 9: WHERE between 48 and 96 timer interrupts after its last
-; read DSKCHG reads again. XDENT3 (both references: the VG-8020 + NMS 1200 and the CF-3300, scratchpad/
+; read DSKCHG reads again. XDENT3 (both references: the VG-8020 + NMS 1200 and the CF-3300, evidence/
 ; XDENT3_cf3300.out) answers B 1 at 48 and reads at 96. Here: a first DSKCHG (it reads), then a DSKCHG at 64, 72, 80
 ; and 88 interrupts, each followed 96 later by one that reads whatever the test answered (the count restarts there:
 ; a B 1 answer does not restart it, a read does). XDENT3's frame, WAIT step (entry $0001: B x 8 timer interrupts)
 ; and 30-byte record. 8 records.
-; XDENT8 (scratchpad/XDENT8_cf3300.out, XDENT8_run1.out): both references read at 64 already. Here 56, twice, and 48
+; XDENT8 (evidence/XDENT8_cf3300.out, XDENT8_run1.out): both references read at 64 already. Here 56, twice, and 48
 ; (the control: XDENT3 answered B 1 there), each 96 after a read.
 ; Steps (the entry, B, C):
 ;   0: DSKCHG first: reads

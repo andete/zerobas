@@ -361,7 +361,7 @@ inside a `- [x]`:
   fname_expr`; **five** divergent rows went to zero and the edit **recovered 9 B
   of main page 1** (each hand-rolled gate is longer than the call replacing it).
   🎯 **The apparatus was NOT the obstacle** — a fresh `cassetteplayer new` per
-  row, in `scratchpad/csaveexpr_probe.py`, was enough, and the prediction that
+  row, in `evidence/csaveexpr_probe.py`, was enough, and the prediction that
   the reading "belongs in `cassave`/`castail`" was wrong about where and right
   about what: those two batteries corroborate it by reading the DECODED WAV.
   ⚠️ One CLOAD row only (`CLOAD 5`, the parse face): `CLOAD A$` reaches the tape,
@@ -516,7 +516,7 @@ unmeasured verb.
 ⚠️ **Sited in the low region on purpose.** `parse_disk_fcb` is in main page 1,
 the scarcer of the two co-mapped walls (6 B free against 14 on 2026-09-04).
 
-### The knives — `scratchpad/fspec_knives.py`, 3/3 exact
+### The knives — `evidence/fspec_knives.py`, 3/3 exact
 
 | knife | rows reddened |
 |---|---|

@@ -4,7 +4,7 @@
 """closefail-acceptance -- a Disk BASIC channel's FAILURE and edge faces, against the CF-3300 (D-COPYSLOW step 1,
 2026-11-28): a CLOSE that fails, a full record whose write fails, APPEND to an exact multiple of 256 B.
 
-Measured on the National CF-3300 (scratchpad/AE_bfiles_u2.out): a failing CLOSE of an OUTPUT channel leaves it OPEN
+Measured on the National CF-3300 (evidence/AE_bfiles_u2.out): a failing CLOSE of an OUTPUT channel leaves it OPEN
 in RANDOM mode -- the channel block's +0 mode goes 02 -> 04 -- so the SECOND CLOSE is a random-mode close, the
 directory entry only. On a FULL disk that succeeds (the channel is freed: D-DISKFULL's face); on a WRITE-PROTECTED
 disk it fails again. zerobas's old DOUT_DEAD bit freed the channel silently on BOTH (the wp row was red before).

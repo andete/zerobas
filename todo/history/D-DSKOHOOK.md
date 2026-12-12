@@ -7,7 +7,7 @@ THAT IS EXACTLY WHY NOTHING WENT RED.**
 `H_DSKO equ $FDF4`; `docs/archive/disk/expansion-protocol.md` §2's own hook table says
 `$FDEF`. The CF-3300's claimed-cell census (D-NODISKDEN) showed `$FDEF` claimed
 and `$FDF4` **not** — the one equate we name that the reference does not claim.
-🔬 **SETTLED BY UN-CLAIMING, NOT BY READING** (`scratchpad/hookid_probe.py`'s
+🔬 **SETTLED BY UN-CLAIMING, NOT BY READING** (`evidence/hookid_probe.py`'s
 method: `POKE <cell>,201` is a bare `RET`, which is what an unclaimed hook IS):
 | poke | `DSKO$ 0,0` on the CF-3300 |
 |---|---|

@@ -9,7 +9,7 @@ $5678 as markers, or E = the byte for WRSLT), calls the entry and stores AF BC D
 BASIC prints them. Registers and RAM only -- the black-box contract, nothing read
 from a ROM. Slots are computed in BASIC from $A8, EXPTBL and $FFFF.
 
-On both references (scratchpad/slotregs_run2.out, scratchpad/slotregs_wr.out -- the
+On both references (evidence/slotregs_run2.out, evidence/slotregs_wr.out -- the
 VG-8020 agrees wherever it has the case; it has no expanded slot) RDSLT and WRSLT
 leave D = the primary slot register at entry, E = the byte, and for a primary slot
 B = the slot shifted to the page, C = the page's mask; for an expanded slot B = the
@@ -66,7 +66,7 @@ def prog(tag, entry, hl, slot, restore, de):
 # register unchanged. Printed RELATIVE to the value -- A XOR value, $A8-after XOR value
 # -- since the two machines' slot layouts differ; F / BC / DE / HL as they are. F enters
 # as $A5 (a first cut left it as BASIC's USR handed it in, and compared THAT: $44 on the
-# CF-3300, $42 here -- the entry state, not WSLREG's; scratchpad/wslreg_run3.out).
+# CF-3300, $42 here -- the entry state, not WSLREG's; evidence/wslreg_run3.out).
 WSLREG = 0x013B
 
 

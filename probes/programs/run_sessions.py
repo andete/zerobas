@@ -100,7 +100,7 @@ set ::__waitto 0
 # 🔴 AND THE PROMPT MUST HAVE BEEN STILL FOR 0.3 s: a read DURING a scroll (the
 # copy moves the rows one at a time) shows a row twice -- S5's `MERGE "SUBS"`
 # appeared doubled on zerobas while a CHPUT trace had it printed ONCE
-# (scratchpad/mergeecho_trace.py): the `Ok` was already the last row, the scroll
+# (evidence/mergeecho_trace.py): the `Ok` was already the last row, the scroll
 # after its CR LF was half done.
 set ::__ls ""
 set ::__lst 0

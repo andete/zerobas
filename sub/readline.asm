@@ -61,7 +61,7 @@ rl_key:
                 ; the one to its left, both pulling the rest in. Enter, the cursor keys,
                 ; HOME and CLS end insert mode; BS does not. $7F is DEL, not erase-left
                 ; (the Mac Backspace key arrives as the MSX DEL key).
-                ; Evidence: scratchpad/insmode_probe.py.
+                ; Evidence: evidence/insmode_probe.py.
                 cp      13                  ; Enter -> read the logical line back
                 jp      z,rl_enter
                 cp      8                   ; Backspace -> erase left, pull the line in
@@ -89,7 +89,7 @@ rl_key:
 ; continuation row (LINTTB marks the row continued); in insert mode it inserts
 ; the spaces and insert mode stays on. So: a space through the ordinary character
 ; path until (CSRX-1) is a multiple of 8.
-; Evidence: scratchpad/edctrl_probe.py.
+; Evidence: evidence/edctrl_probe.py.
 rl_tab:
                 ld      a,' '
                 call    rl_char1
@@ -152,7 +152,7 @@ rl_put:
 ; first row it stays and still deletes ('XYZ' -> 'YZ'); on a row the one above
 ; runs on into, it goes to that row's last column and deletes there. Elsewhere:
 ; one cell left, then DEL.
-; Evidence: scratchpad/XLIN4_run1.out.
+; Evidence: evidence/XLIN4_run1.out.
 rl_bs:
                 call    ek_getcsr           ; B = row, C = column, A = column
                 dec     a
@@ -331,7 +331,7 @@ rl_shift_right:
                 ; ... and their LINTTB entries, the bottom row's $FB (C-BIOS's
                 ; chput_esc_ll shifts the table itself, so it is not shifted again here;
                 ; docs/bios/PINLIN.md R-L-INSROW).
-                ; Evidence: scratchpad/XLIN5_run1.out.
+                ; Evidence: evidence/XLIN5_run1.out.
 rsr_marks:
                 ld      hl,LINTTB-1
                 ld      e,b
@@ -348,7 +348,7 @@ rsr_scroll:
                 ; The VG-8020 scrolls the screen up one row and the line's spill lands on
                 ; the freed bottom row, which continues the line. A LF on the bottom row
                 ; scrolls; rl_scrolled then does what a wrap that scrolled does in rl_echo.
-                ; Evidence: scratchpad/insbottom_probe.py.
+                ; Evidence: evidence/insbottom_probe.py.
                 ld      a,b
                 ld      (CSRY),a
                 ld      a,10

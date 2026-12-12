@@ -77,8 +77,8 @@ Register 1 reads 240 in SCREEN 0. Register 7 holds colours (the backdrop
 among them), so the program saves it, writes 5, reads 5 back and restores it.
 
 Run on the VG-8020 and on zerobas on 2026-10-09; both print exactly this
-([`kwdoc_vdp.out`](../../scratchpad/kwdoc_vdp.out), from
-[`kwdoc_examples.py`](../../scratchpad/kwdoc_examples.py)).
+([`kwdoc_vdp.out`](../../evidence/kwdoc_vdp.out), from
+[`kwdoc_examples.py`](../../evidence/kwdoc_examples.py)).
 
 ## Differences from the reference
 
@@ -94,7 +94,7 @@ The one rung not yet proven is **RAM usage**.
   reference machines. The statement noted which operation it was before
   reading its index and value, in a cell that `POINT` itself writes while it
   is evaluated. The operation is now carried on the stack until both are
-  read ([`g8opclob_probe.out`](../../scratchpad/g8opclob_probe.out)). Found
+  read ([`g8opclob_probe.out`](../../evidence/g8opclob_probe.out)). Found
   by a code review, not by a program.
 - **An array element in `VDP(...)=` ran a different graphics operation**
   (fixed 2026-10-13, D-ARYCUR). `VDP(B(1))=5` left register 7 unchanged:

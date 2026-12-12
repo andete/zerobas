@@ -39,8 +39,8 @@ Error 2
 ```
 
 Run on the VG-8020 and on zerobas on 2026-10-09; both print exactly this
-([`kwdoc_def.out`](../../scratchpad/kwdoc_def.out), from
-[`kwdoc_examples.py`](../../scratchpad/kwdoc_examples.py)). More on each
+([`kwdoc_def.out`](../../evidence/kwdoc_def.out), from
+[`kwdoc_examples.py`](../../evidence/kwdoc_examples.py)). More on each
 statement: [`FN`](FN.md), [`USR`](USR.md).
 
 ## Differences from the reference

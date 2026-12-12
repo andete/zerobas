@@ -1,7 +1,7 @@
 # D-TRUNCLOAD — a truncated tokenised BASIC file: the rule is mapped, the repair is not
 
 *2026-08-30. `basic/cload.asm` (the EOF policy) + `sub/lineedit.asm` (the
-bounded relink). Probe `scratchpad/truncload_probe.py`, 24 rows, two references.*
+bounded relink). Probe `evidence/truncload_probe.py`, 24 rows, two references.*
 
 **Rows: 18 scored, 18 agree, 0 diverge, 6 NO-ORACLE.** All five message
 divergences closed. **Cost: main page 1 −4 B (355 → 351), sub page 1 +1 B.**

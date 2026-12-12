@@ -2,7 +2,7 @@
 # Copyright (c) 2026 Joost Yervante Damad
 # SPDX-License-Identifier: BSD-2-Clause
 """docs/bios/PHYDIO.md's EXECUTABLE RULES (docs/spec-method.md §3a): PHYDIO ($0144) -- probes/bios/spec/xdsk1.asm
-(round 1, cases 00-10, scratchpad/XDSK1_run2.out) and xdsk2.asm (round 2, cases 11-19, scratchpad/XDSK2_run1.out),
+(round 1, cases 00-10, evidence/XDSK1_run2.out) and xdsk2.asm (round 2, cases 11-19, evidence/XDSK2_run1.out),
 both rows: N (no disk interface: H.PHYD a bare RET) and D (the VG-8020 + NMS 1200 against zerobas's disk build).
 Each probe's header lists its cases (read here); the 14-byte record is A, F, B, C, D, E, H, L, the interrupt state
 after, the 16-bit sum of the 1 KB buffer, the buffer's bytes +0 and +512, a pad.
@@ -65,7 +65,7 @@ def _cases():
             # E: the NMS 8250's built-in drive (D-DISKFORCBIOS (b), 2026-11-22), a reference-only row -- does the
             # rule hold on another interface? (XDSK3's run there needed `@timeout 600`: case 31, sector $F000,
             # outlasts 60 emulated seconds on that drive; the run's header names xdsk3.asm.)
-            t = open(os.path.join(ROOT, "scratchpad", rf)).read()
+            t = open(os.path.join(ROOT, "evidence", rf)).read()
             sec = t[t.index(f" {row}: "):]
             sec = sec[:sec.index("\n=====")] if "\n=====" in sec else sec     # to the next row's header
             for who, key in (("ref", "ref"), ("zb", "ours")):
@@ -251,7 +251,7 @@ RULES = [
          and got(c) == summ(fill(c.kind))),
     Rule("R-PD-FIRSTE", S1, "On the NMS 8250, round 3's FIRST call after start-up -- sector 9 with C $F8, which that "
          "media byte puts on TRACK 1 -- returns A 0, F $42, B 0 as a good read, but the bytes are the disk's BOOT "
-         "sector (track 0), measured twice (scratchpad/XDSK3_nms8250.out, and XDSK3_nms8250_b.out byte for byte the same); the "
+         "sector (track 0), measured twice (evidence/XDSK3_nms8250.out, and XDSK3_nms8250_b.out byte for byte the same); the "
          "same read later (cases 40, 58) gets track 1's sector, as on the NMS 1200. Whether every first call that "
          "needs a seek reads the wrong track is not separated (round 1 starts on track 0).", first_e,
          lambda c: (c.a, c.f, c.b, (c.c, c.de), c.hl) == (0, 0x42, 0, regs(c, True), c.hlin)

@@ -22,7 +22,7 @@
 ;   +56 27 x (spaces, first, last, matches), +164 row length, +165 name base (2), +191 $5E (sentinel).
 ; Record additions: +49 $FBCB, +168 row 4 (40), +208 row 5 (40), +248 row 23 (40); RECLEN 320, sentinel +319.
 ; Run: python3 -u probes/bios/biosl_run.py probes/bios/spec/xsubdln3.asm --row msx2all
-; Decode: python3 scratchpad/xsubdln_decode.py --r3 scratchpad/AE_xsubdln3_msx2.out
+; Decode: python3 evidence/xsubdln_decode.py --r3 evidence/AE_xsubdln3_msx2.out
 ;
 ; CLEAN-ROOM: 100% own code; published BIOS entries and work-area cells, the VDP's published ports.
 ;

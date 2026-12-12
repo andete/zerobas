@@ -5,9 +5,9 @@ SPDX-License-Identifier: BSD-2-Clause
 
 # `DOWNC` (sub-ROM $00B5) — move the graphics position one pixel down
 
-> **Spec:** DRAFT 1 (2026-11-23): MEASURED on the HB-F900, NMS 8250 and FS-A1WSX ([xsubmv.asm](../../../probes/bios/spec/xsubmv.asm), [scratchpad/AE_xsubmv_msx2.out](../../../scratchpad/AE_xsubmv_msx2.out), decoded by `scratchpad/xsubmv_decode.py`).
+> **Spec:** DRAFT 1 (2026-11-23): MEASURED on the HB-F900, NMS 8250 and FS-A1WSX ([xsubmv.asm](../../../probes/bios/spec/xsubmv.asm), [evidence/AE_xsubmv_msx2.out](../../../evidence/AE_xsubmv_msx2.out), decoded by `evidence/xsubmv_decode.py`).
 >
-> Goldfish pass 1 (test writer) 2026-11-23: 9 findings, 4 measured, 1 moved to open (the separating cases in [xsubmv2.asm](../../../probes/bios/spec/xsubmv2.asm), [AE_xsubmv2_msx2.out](../../../scratchpad/AE_xsubmv2_msx2.out)).
+> Goldfish pass 1 (test writer) 2026-11-23: 9 findings, 4 measured, 1 moved to open (the separating cases in [xsubmv2.asm](../../../probes/bios/spec/xsubmv2.asm), [AE_xsubmv2_msx2.out](../../../evidence/AE_xsubmv2_msx2.out)).
 
 ## Summary
 
@@ -41,7 +41,7 @@ in every mode measured (SCREEN 2, 5, 6, 8; SCRMOD not read), the mirror of [UPC]
   are both REFUTED for this entry [M]: MAPXYC leaves CLOC = X and CMASK = Y's low byte in SCREEN 5-8 (the
   "before" column), and the step below is neither model's.
 
-**Measured** [M] -- the same on all three references except where a line names one. Records: `aN` = [xsubmv.asm](../../../probes/bios/spec/xsubmv.asm) record N, `bN` = [xsubmv2.asm](../../../probes/bios/spec/xsubmv2.asm) record N, both counted from 0 ([AE_xsubmv_msx2.out](../../../scratchpad/AE_xsubmv_msx2.out), [AE_xsubmv2_msx2.out](../../../scratchpad/AE_xsubmv2_msx2.out); decoded by `scratchpad/xsubmv_decode.py` and [xsubmv2_decode.py](../../../scratchpad/xsubmv2_decode.py)). The start is set by MAPXYC, or by hand where the row says "planted". SCREEN 6's X 511 rows were printed as (255, 20) in the first draft: the decoder keeps only X's low byte.
+**Measured** [M] -- the same on all three references except where a line names one. Records: `aN` = [xsubmv.asm](../../../probes/bios/spec/xsubmv.asm) record N, `bN` = [xsubmv2.asm](../../../probes/bios/spec/xsubmv2.asm) record N, both counted from 0 ([AE_xsubmv_msx2.out](../../../evidence/AE_xsubmv_msx2.out), [AE_xsubmv2_msx2.out](../../../evidence/AE_xsubmv2_msx2.out); decoded by `evidence/xsubmv_decode.py` and [xsubmv2_decode.py](../../../evidence/xsubmv2_decode.py)). The start is set by MAPXYC, or by hand where the row says "planted". SCREEN 6's X 511 rows were printed as (255, 20) in the first draft: the decoder keeps only X's low byte.
 
 | SCREEN | (X, Y) | CLOC / CMASK before | after | A | F | carry | record |
 |---|---|---|---|---|---|---|---|
@@ -64,11 +64,11 @@ in every mode measured (SCREEN 2, 5, 6, 8; SCRMOD not read), the mirror of [UPC]
 
 ## Differences from the reference
 
-C-BIOS's MSX2 / MSX2+ builds give the same CLOC / CMASK / A / F in every case ([AE_xsubmv_msx2.out](../../../scratchpad/AE_xsubmv_msx2.out)).
+C-BIOS's MSX2 / MSX2+ builds give the same CLOC / CMASK / A / F in every case ([AE_xsubmv_msx2.out](../../../evidence/AE_xsubmv_msx2.out)).
 
 ## On the turbo R
 
-Measured 2026-11-23 (D-TRSPEC) on the FS-A1GT / FS-A1ST: every case gives the same bytes as on the FS-A1WSX, on both models [M] ([AE_trall/xsubmv.out](../../../scratchpad/AE_trall/xsubmv.out), [AE_trall/xsubmv2.out](../../../scratchpad/AE_trall/xsubmv2.out); overview: [turbor/remeasured.md](../../turbor/remeasured.md)).
+Measured 2026-11-23 (D-TRSPEC) on the FS-A1GT / FS-A1ST: every case gives the same bytes as on the FS-A1WSX, on both models [M] ([AE_trall/xsubmv.out](../../../evidence/AE_trall/xsubmv.out), [AE_trall/xsubmv2.out](../../../evidence/AE_trall/xsubmv2.out); overview: [turbor/remeasured.md](../../turbor/remeasured.md)).
 
 ## Open (not measured)
 

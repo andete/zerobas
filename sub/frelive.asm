@@ -50,7 +50,7 @@
 ; CLEAN-ROOM: own design over own measurements; no reference code read.
 ; ===========================================================================
 
-; Evidence: scratchpad/frelive_model.py, scratchpad/freshape_probe.py.
+; Evidence: evidence/frelive_model.py, evidence/freshape_probe.py.
 FL_STK_MARGIN   equ     48          ; bytes kept clear above CTLLIM (DI here: no
                                     ; interrupt frame; our own calls nest 3 deep)
 
@@ -545,7 +545,7 @@ fl_cost:
 ; reads 27 + 12 per actual before it, below the free memory before the call,
 ; on the VG-8020 and the CF-3300 alike, for single,
 ; double and string actuals.
-; Evidence: scratchpad/fnram_peak.out.
+; Evidence: evidence/fnram_peak.out.
 fl_costtab:
                 db      0, $80+8, $80+10, 8, 6, 6, 10, 18, 10, $80+8, 2, 2, 12
 

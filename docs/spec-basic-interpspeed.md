@@ -7,7 +7,7 @@
 > written so the correction is visible rather than absorbed.
 
 *Measured 2026-09-02. Probe:
-[`scratchpad/interpspeed_probe.py`](../scratchpad/interpspeed_probe.py).
+[`evidence/interpspeed_probe.py`](../evidence/interpspeed_probe.py).
 **Measurement only — no code change.***
 
 ## 1. How this was found, which matters

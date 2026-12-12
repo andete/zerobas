@@ -9,7 +9,7 @@
       *(Item (3), `run-missing`'s second message, is CLOSED — see D-RUNTAIL
       below.)*
       ✅ **GAP (1) CLOSED and GAP (2) DEMONSTRATED, 2026-09-05 (D-FATVERB,
-      `scratchpad/fatverb_knives.py`) — knives 4/4 exact.**
+      `evidence/fatverb_knives.py`) — knives 4/4 exact.**
       • **K-FE2 / K-FE3 / K-FE4 each cut code only ONE verb executes** — BLOAD's
       own `cp BSAVE_DISK_ID` marker compare, `oo_input`'s own `mode = INPUT`
       store, and `fat_io_append`'s own re-use of the existing chain — and each

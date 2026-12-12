@@ -4,7 +4,7 @@
       ⏫ D-TIGHTEN rank 1.
       🤖 **AUTONOMOUS** — filed on Joost's go-ahead, 2026-12-05. Do this before the other tightening items: it is
       read every session, so every line cut pays back at once.
-      On 2026-12-05 (recount, don't quote): scratchpad/LOOP-RESTART.md is 3,430 lines and the loop prompt says to
+      On 2026-12-05 (recount, don't quote): evidence/LOOP-RESTART.md is 3,430 lines and the loop prompt says to
       read it first; docs/TODO-done.md is 41,383 lines; the agent's memory notes (outside the repo) are 647
       files, the index at its load limit plus an overflow index of about 65 KB.
       Plan: (1) LOOP-RESTART.md becomes a short restart page -- current state and the rulings still in force,
@@ -13,7 +13,7 @@
       restart page does not send anyone there; (3) the memory notes are consolidated the same way: durable
       rules and how to apply them, no dated narrative, merged duplicates. Check after each step: a fresh session
       can restart from the page alone.
-      ✅ **Steps 1 and 2 done 2026-12-05.** scratchpad/LOOP-RESTART.md is 40 lines (was 3,430): where things live,
+      ✅ **Steps 1 and 2 done 2026-12-05.** evidence/LOOP-RESTART.md is 40 lines (was 3,430): where things live,
         what to pick, how a slice runs, the loop command. Its 222 rulings and lessons were inventoried first: 96
         already covered elsewhere, 29 already in their items, 47 stale, 24 superseded; the ones with no other home
         (T2/T5 measuring, only Joost reverses a ruling, the ROM-space rulings, C-BIOS rebases keep our patches,

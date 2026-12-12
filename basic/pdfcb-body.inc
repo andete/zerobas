@@ -72,7 +72,7 @@ build_name:
                 ; Measured uniform across KILL/LOAD/SAVE/OPEN/FILES on the
                 ; reference, so one site serves all eleven callers. The drive-letter
                 ; reject above raises 62 through pdf_baddrive, as the reference
-                ; (scratchpad/drvname_run.out).
+                ; (evidence/drvname_run.out).
                 ; `pdf_badname` binds per build: the resident copy raises ERR 56;
                 ; the tenant copy (reached only by do_bload in sub/bload.asm) files
                 ; 56 in BL_STAT and returns, and main raises it. BLOAD's own

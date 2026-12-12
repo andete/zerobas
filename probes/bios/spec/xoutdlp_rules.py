@@ -2,7 +2,7 @@
 # Copyright (c) 2026 Joost Yervante Damad
 # SPDX-License-Identifier: BSD-2-Clause
 """docs/bios/OUTDLP.md's EXECUTABLE RULES (docs/spec-method.md §3a): OUTDLP ($014D) with the printer logger plugged --
-scratchpad/XOUTDLP_run2.out (row N) and XOUTDLP_run2d.out (row D); probes/bios/spec/xoutdlp.asm documents the
+evidence/XOUTDLP_run2.out (row N) and XOUTDLP_run2d.out (row D); probes/bios/spec/xoutdlp.asm documents the
 sequences, the four passes (NTMSXP 0 / $FF / $01 / 0) and the 4-byte record."""
 import os
 import re
@@ -60,7 +60,7 @@ def model(ntmsx, ef, seq):
 def cases():
     out = {"ref": [], "zb": []}
     for name, row in RUNS:
-        t = open(os.path.join(ROOT, "scratchpad", name)).read()
+        t = open(os.path.join(ROOT, "evidence", name)).read()
         for who, key in (("ref", "ref"), ("zb", "ours")):
             b = bytes.fromhex(re.search(rf"CAP {key}[ \t]*:[ \t]*([0-9a-fA-F]+)", t).group(1))
             n = sum(len(q) for _, _, q in PASSES)

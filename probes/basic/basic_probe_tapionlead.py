@@ -75,7 +75,7 @@ CASES = {"mid": 8, "k190": 190, "k200": 200, "k204": 204, "end": 206}
 # ⚠️ RESIDUAL, PINNED (2026-10-14): `mid` -- a TAPION started DEEP in data can
 # measure a run of LONG halves (zero bits) as its "short", and then every half
 # classifies short and the verify passes on data (LOWLIM read 41 against a
-# leader's 21: scratchpad/taplead_lowlim.out). A lower bound would catch it, but
+# leader's 21: evidence/taplead_lowlim.out). A lower bound would catch it, but
 # at these counts (~3 per half at 1200 baud, ~1.5 at 2400) one would also reject
 # real 2400-baud leaders. The rows near the END of a block are the reported
 # loaders' case and are fixed. A pinned row that starts agreeing is a ROTTED pin.

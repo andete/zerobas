@@ -29,7 +29,7 @@ flags at the end of the line, and treats the tokens as plain characters.
 Reference: the Philips VG-8020's main BIOS. Ours: the C-BIOS repack.
 
 **Evidence.** **[XC p.n]**: pass `p`, byte value `n` (in hex), of the XCHRGTR probe, run 4,
-[`scratchpad/XCHRGTR_run4.out`](../../scratchpad/XCHRGTR_run4.out).
+[`evidence/XCHRGTR_run4.out`](../../evidence/XCHRGTR_run4.out).
 `probes/bios/spec/xchrgtr.asm` documents the set-up and the 20-byte record:
 - The text at $E900 is `X`, the byte `n`, `1`-`9`, then 00. HL points at the `X` on entry.
 - Pass 0: entry A $A7, F $00; CONTXT ($F666) holds $E920, where the text is a space, `A`, 00; CONSAV
@@ -41,7 +41,7 @@ Reference: the Philips VG-8020's main BIOS. Ours: the C-BIOS repack.
   continue into the BASIC ROM there.
 
 **[XC2 p.t]**: token `t` of the XCHRGTR2 probe, run 1,
-[`scratchpad/XCHRGTR2_run1.out`](../../scratchpad/XCHRGTR2_run1.out)
+[`evidence/XCHRGTR2_run1.out`](../../evidence/XCHRGTR2_run1.out)
 (`probes/bios/spec/xchrgtr2.asm`): the text `X`, `t`, `1`-`9`, `:`, 00, the cells as pass 0, then
 CHRGTR three times, each from the HL the one before returned; pass 1 with entry F $FF on every call.
 
@@ -85,13 +85,13 @@ Run 1 is discarded: it left CONTXT at $5A5A, inside the ROM, so token $10 read f
 
 ## On later generations (MSX2, MSX2+)
 
-Measured 2026-11-23 on the HB-F900 and NMS 8250 (MSX2) and the FS-A1WSX (MSX2+): this page's probes through `probes/bios/biosl_run.py --row msx2all` -- [scratchpad/AE_m1on2/xchrgtr.out](../../scratchpad/AE_m1on2/xchrgtr.out), [scratchpad/AE_m1on2/xchrgtr2.out](../../scratchpad/AE_m1on2/xchrgtr2.out); triage: [scratchpad/m1on2-triage-slots.md](../../scratchpad/m1on2-triage-slots.md).
+Measured 2026-11-23 on the HB-F900 and NMS 8250 (MSX2) and the FS-A1WSX (MSX2+): this page's probes through `probes/bios/biosl_run.py --row msx2all` -- [evidence/AE_m1on2/xchrgtr.out](../../evidence/AE_m1on2/xchrgtr.out), [evidence/AE_m1on2/xchrgtr2.out](../../evidence/AE_m1on2/xchrgtr2.out); triage: [evidence/m1on2-triage-slots.md](../../evidence/m1on2-triage-slots.md).
 
 | rule | MSX2 (HB-F900, NMS 8250) | MSX2+ (FS-A1WSX) |
 |---|---|---|
 | every rule | holds [M] | holds [M] |
 
-**On the turbo R** (FS-A1GT / FS-A1ST, measured 2026-11-23, D-TRSPEC): every case gives the same bytes as on the VG-8020 and the FS-A1WSX, on both models: every rule holds as above [M] ([AE_trall/xchrgtr.out](../../scratchpad/AE_trall/xchrgtr.out), [AE_trall/xchrgtr2.out](../../scratchpad/AE_trall/xchrgtr2.out); overview: [turbor/remeasured.md](../turbor/remeasured.md)).
+**On the turbo R** (FS-A1GT / FS-A1ST, measured 2026-11-23, D-TRSPEC): every case gives the same bytes as on the VG-8020 and the FS-A1WSX, on both models: every rule holds as above [M] ([AE_trall/xchrgtr.out](../../evidence/AE_trall/xchrgtr.out), [AE_trall/xchrgtr2.out](../../evidence/AE_trall/xchrgtr2.out); overview: [turbor/remeasured.md](../turbor/remeasured.md)).
 
 ## Open (not measured)
 

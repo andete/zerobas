@@ -60,7 +60,7 @@ str_arg_open:
                 jr      nz,sao_empty
                 rst     $10                 ; past '(' and any spaces (both references); A = the byte.
                                             ; Empty first arg -> deferred syntax error
-                                            ; Evidence: scratchpad/argspace_run.out.
+                                            ; Evidence: evidence/argspace_run.out.
                 cp      ')'
                 ret     z                   ; Z from an equal cp => CF clear: malformed
                 cp      ','
@@ -124,7 +124,7 @@ str_fn_right:
 ; to the evaluator, so a helper's return address (or a selector flag parked on the
 ; stack) would be left under it. This span starts after both sites' own `push hl`
 ; and has no exit, so a call is exact.
-; Evidence: scratchpad/ngram_sweep.py.
+; Evidence: evidence/ngram_sweep.py.
 ; (str_lr_count itself is in basic/str-engine.asm, in the main low region.)
 
 ; MID$(a$,p[,n]): count bytes from 1-based position p (or to end if n omitted).
@@ -307,7 +307,7 @@ brk_msg:        db      "Break",0
 ; byte and it continues as CHRGTR (spaces skipped after the compare, not before).
 ; Measured on the VG-8020 and the CF-3300, both alike: ",5" -> HL+1, A = '5',
 ; F = $23; ";" expected -> ERR 2; " ," -> ERR 2; ", 5" -> HL+2. Falls into chrgtr.
-; Evidence: scratchpad/synchr_probe.py.
+; Evidence: evidence/synchr_probe.py.
 synchr:
                 ld      a,(hl)
                 ex      (sp),hl             ; HL = the RST's return address
@@ -428,7 +428,7 @@ rn_undefined:   db      "Undefined line ",0
 ; keystr tenant's, which picks the set from FNKSWI; its register saves run in
 ; zks_paint (here) and zks_p2 (basic/subromcall.asm) -- CALSLT clobbers all but
 ; IY, which sr_slot keeps.
-; Evidence: scratchpad/keyidle_probe.out.
+; Evidence: evidence/keyidle_probe.out.
 zb_chget:
                 call    zb_chsns
                 jp      nz,CHGET            ; a key is waiting: CHGET takes it
@@ -493,7 +493,7 @@ bios_setc:
                 ld      d,a
                 ld      a,(SCRMOD)
                 cp      2                   ; blocks in every mode but SCREEN 2 -- SCREEN 0 / 1
-                ; Evidence: scratchpad/AE_gcsc01_b.out.
+                ; Evidence: evidence/AE_gcsc01_b.out.
                 jr      nz,bsc_s3           ; as SCREEN 3 on the VG-8020
                 ld      a,c
                 and     $0F
@@ -609,7 +609,7 @@ sub_isr_main:
 ; BASIC; SETC keeps the VG-8020's F. C-BIOS's bodies for all but SETC are cut
 ; (cbios-repack/dead-bodies-main.patch, the slot a `ret`); PATCH_RANGES refuses
 ; unless the base still holds exactly that. Every other entry is C-BIOS's own.
-; Evidence: scratchpad/AE_cbiosd23_vs_zerobas.out.
+; Evidence: evidence/AE_cbiosd23_vs_zerobas.out.
                 org     $0008
                 jp      synchr
 

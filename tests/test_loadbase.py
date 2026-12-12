@@ -7,9 +7,9 @@ A tokenised file's link words are absolute addresses on the SAVING machine. The
 loaders take each line's length from the difference of two links, which needs
 nothing else -- except for the first line, whose length was taken against an
 assumed base of $8001. The CF-3300 LOADs a program SAVEd with TXTTAB at $C001
-and lists it; zerobas loaded garbage (scratchpad/txttab_saveload.out). The first
+and lists it; zerobas loaded garbage (evidence/txttab_saveload.out). The first
 line is now scanned for its $00, passing over each constant's bytes, which may
-themselves be $00 (`256` is $1C $00 $01; scratchpad/txttab_saveload2.out).
+themselves be $00 (`256` is $1C $00 $01; evidence/txttab_saveload2.out).
 
 The disk LOAD no longer walks the lines: it copies the file, so what a base changes is
 only where the saved links point, and the bytes must arrive unchanged.

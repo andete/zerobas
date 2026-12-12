@@ -470,7 +470,7 @@ def run_side(side: str, rows) -> dict:
     out = {}
     # BATCHED (D-BATCH8). `WIDTH` is exactly the kind of state that does not
     # survive sharing a boot, so this only lands because
-    # `scratchpad/batchcheck.py` found every row identical both ways: each
+    # `evidence/batchcheck.py` found every row identical both ways: each
     # case's own `cfg["reset"]` is prepended to its lines and re-establishes the
     # screen before it runs.
     # ⚠️ The disk is now one per SIDE rather than one per case -- a real

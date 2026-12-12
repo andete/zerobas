@@ -38,7 +38,7 @@
         basic/sysvars.inc, the GFX_POVF block) and costs nothing while PAINT is not running; `GFX_PSTK`
         holds only the three cursors.
       🔬 **THE METHOD EXISTS — IT IS D-DISKWRITES's, POINTED SOMEWHERE ELSE.**
-      `scratchpad/diskwrites_probe.py` already arms a `write_mem` watchpoint over
+      `evidence/diskwrites_probe.py` already arms a `write_mem` watchpoint over
       a band, brackets it between two breakpoints and reports every address
       written, with a positive control that must fire. Point it at
       `$F380..$FFFF` (and at each machine's own workspace) on the CF-3300 and on
@@ -56,7 +56,7 @@
       context, the temp-descriptor pool). The output is a priced comparison for
       Joost, not a list of things to change.
       🔬 **D-RAMFOOT, THE FIRST MEASUREMENT (2026-09-24,
-      `scratchpad/ramfoot_probe.py`, `scratchpad/ramfoot_run.out`).** 16
+      `evidence/ramfoot_probe.py`, `evidence/ramfoot_run.out`).** 16
       one-line operations, VG-8020 vs zerobas, every address in `$E001..$FFFF`
       written inside a window the program opens and closes itself
       (`POKE&HE000,201/202`, keyed by a per-case TAG so a lost window cannot
@@ -94,7 +94,7 @@
       ➕ **zerobas also writes `SLTTBL3` (`$FCC8`) and the secondary-slot
       register `$FFFF` on most ops** — its sub-ROM tenant calls; the reference
       writes neither for any of the 16.
-      🏷 **NAMED (`scratchpad/ramfoot_names.py` → `scratchpad/ramfoot_names.out`,
+      🏷 **NAMED (`evidence/ramfoot_names.py` → `evidence/ramfoot_names.out`,
       offline, names from C-BIOS's `systemvars.asm` — sysvarsweep's own
       generator):** **186 reference-only documented bytes in 29 published
       variables.** Three kinds, by what a program can SEE:
@@ -139,7 +139,7 @@
       ~~🤖 **AUTONOMOUS — next slice: S1 `FBUFFR`** (spec §5), then the pointer
       chain.~~ ⚠️ Every ROM-growing slice needs a carve first (13 B).
       🟢 **S1 `FBUFFR` SHIPPED (2026-09-24), 0 ROM bytes — and the premise was
-      measured first and was HALF wrong.** `scratchpad/fbuffr_probe.py`
+      measured first and was HALF wrong.** `evidence/fbuffr_probe.py`
       (`fbuffr_run.out` before, `fbuffr_after.out` after): the VG-8020 keeps
       `00` at `FBUFFR+0` and the text from `+1`, so the equate is `FOUTBUF =
       FBUFFR+1`, not `= FBUFFR`. After it, `PRINT 3.25` leaves the reference's
@@ -151,7 +151,7 @@
       text); `FBUFFR+0` is never written.
       ~~➡️ **NEXT: S2, the pointer chain** (spec §2/§5).~~
       🟢 **S2 THE POINTER CHAIN SHIPPED (2026-09-25) — main 3 B, sub 3 B, and
-      the premise measured first** (`scratchpad/ptrchain_probe.py`, 9 states
+      the premise measured first** (`evidence/ptrchain_probe.py`, 9 states
       on the VG-8020 vs zerobas: `ptrchain_run.out` before, `ptrchain_after.out`
       after). zerobas already KEPT all three: `VARTAB` = `(PRGEND)+2`, `ARYTAB`
       byte-identical, `STREND` = `CTLLIM`−2 (its ARYEND) in EVERY state.
@@ -168,14 +168,14 @@
       C-PRIV control was PINNED ON `$E1C0` "because it is a REJECT verdict"
       and is re-aimed at `CTLLIM` `$E056` (private by design — the reference
       has no control-pool floor). D-RAMFOOT re-run: reference-only documented
-      bytes **186 in 29 variables → 182 in 27** (`scratchpad/s2_ramfoot_names.out`).
+      bytes **186 in 29 variables → 182 in 27** (`evidence/s2_ramfoot_names.out`).
       📋 **SPLIT OUT, S2b `FRETOP`/`MEMSIZ`:** zerobas's heap reads a constant
       **12 B more "used"** than the reference in every state (`ptrchain_str.out`:
       4 vs 16 at boot, +5 for `A$="HELLO"` on both); the ceiling is exactly
       `$DB00`, so the 12 B is inside the heap (likely per-record overhead on the
       typed loop's temporaries) — measure what they are before any move.
-      📏 **S2b's 12 B, EXPLAINED (2026-09-25, `scratchpad/strtemp_probe.py` →
-      `scratchpad/strtemp_run.out`, a readout that builds no string): DIFF
+      📏 **S2b's 12 B, EXPLAINED (2026-09-25, `evidence/strtemp_probe.py` →
+      `evidence/strtemp_run.out`, a readout that builds no string): DIFF
       4/8, and every DIFF is zerobas holding MORE heap, never less.** Kept
       strings match (`A$="HELLO"` 5/5, `"AB"+"CD"` 4/4, a copy 6/6). Two
       policies differ: (a) a LITERAL argument of a string function is copied
@@ -197,7 +197,7 @@
       ~~➡️ **NEXT: S3 `CNSDFG`/`ATRBYT` writes** (spec §5); S2b is the temporary
       policy above.~~
       🟢 **S3 SHIPPED FOR `ATRBYT` (2026-09-25), 6 B page 1 — and the premise
-      halved it** (`scratchpad/s3cells_probe.py`: `s3cells_run.out` before,
+      halved it** (`evidence/s3cells_probe.py`: `s3cells_run.out` before,
       `s3cells_after.out` after). RAMFOOT counts WRITES, so the question was
       what a PEEK reads: the reference's `COLOR` sets `ATRBYT` to the
       foreground (`COLOR 5` → 5, `COLOR 9` in SCREEN 2 → 9, `COLOR ,1` leaves
@@ -212,7 +212,7 @@
       ~~➡️ **NEXT: the N set, observable first** (spec §4.1: `TTYPOS` `PTRFIL`
       `ESCCNT` `GRPHED` `LINWRK` `FNKSWI`), or `DAC`/`TEMPST`/`RNDX` as ruled.~~
       🟢 **THE OBSERVABLE N SET, 2026-09-25 — 5 of 6 now read as the
-      reference's, for 8 B main + one C-BIOS patch** (`scratchpad/nset_probe.py`:
+      reference's, for 8 B main + one C-BIOS patch** (`evidence/nset_probe.py`:
       `nset_run.out` before, `nset_after.out` after; each cell captured into a
       variable on the operation's own line, so the readout cannot move it):
       | cell | before | what it was | now |
@@ -233,8 +233,8 @@
       F6..F10 while SHIFT is held (its interrupt flips `FNKSWI`); zerobas does
       not; 🎚️ TIER 3 — found by reasoning from the cell, NOT yet observed on
       screen: measure before building.~~ 📏 **(b) MEASURED 2026-09-26 —
-      REFUTED where it can be measured** (`scratchpad/keyshift_probe.py` →
-      `scratchpad/keyshift_run.out`): with SHIFT held while a program runs,
+      REFUTED where it can be measured** (`evidence/keyshift_probe.py` →
+      `evidence/keyshift_run.out`): with SHIFT held while a program runs,
       the VG-8020's row 23 still reads `color auto goto list run` and `FNKSWI`
       stays 1 — the same as with CTRL held (the control). The prompt-idle case
       cannot be read here: the harness releases the key before the capture.
@@ -244,7 +244,7 @@
       ~~➡️ **NEXT (ruled order):** `RNDX` (7 vs 8 B, spec §4), `TEMPST` → 10,
       `DAC` full; S2b's temporary policy.~~
       🟢 **`RNDX` SHIPPED (2026-09-25), 0 ROM bytes — the "7 vs 8 B" was one
-      leading zero** (`scratchpad/rndx_probe.py`: `rndx_run.out` before,
+      leading zero** (`evidence/rndx_probe.py`: `rndx_run.out` before,
       `rndx_after.out` after). In 7 states (boot, `RND(1)` once and twice,
       `RND(0)`, `RND(-1)`, `RND(-5)`, `RND(-5)` then `RND(1)`) zerobas's 7
       packed-BCD bytes equalled the VG-8020's `RNDX`+1..+7 EVERY time, and its
@@ -262,7 +262,7 @@
       measure where the reference raises first), `DAC` full; S2b's temporary
       policy.~~
       📏 **`TEMPST` → 10: MEASURED, BUILT, AND REVERTED (2026-09-25) — the pool
-      is not the limiting quantity** (`scratchpad/tempst_probe.py`:
+      is not the limiting quantity** (`evidence/tempst_probe.py`:
       `tempst_run.out` at HEAD, `tempst_after.out` with the pool moved). Nested
       `MID$(A$,1)+( … )`: the VG-8020 takes depth **10** and raises `String
       formula too complex` at **11** — 10 descriptors, one per pending level.
@@ -293,13 +293,13 @@
       harmless temp" was the second descriptor per level); (b) `sh_append`
       pops the appended operand when it is the NEWEST temp (`sap_release`) —
       its bytes are in R.
-      📏 **WITH THE POOL AT 10 THEY MATCH EXACTLY:** `scratchpad/tempst_probe.py`
-      → `scratchpad/tempst_after.out` (⚠️ taken on a build with `TEMPST` = 10 at
+      📏 **WITH THE POOL AT 10 THEY MATCH EXACTLY:** `evidence/tempst_probe.py`
+      → `evidence/tempst_after.out` (⚠️ taken on a build with `TEMPST` = 10 at
       `$F67A` plus both fixes): nested concat, nested arguments and a FLAT
       chain of 14 function operands, **DIFF 0/25**. At the shipped 32 they
       change nothing a program sees, and use less heap:
       `X=LEN(MID$(...)+"Q")` holds 7 B where it held 10 (reference 3;
-      `scratchpad/strtemp_pol.out`).
+      `evidence/strtemp_pol.out`).
       🔴 **WHY THE POOL IS STILL 32 — MORE CONSUMERS KEEP THEIR TEMPORARY TO
       THE END OF THE STATEMENT** (measured on the 10-pool build, both machines):
       | shape | reference | zerobas @ 10 |
@@ -316,7 +316,7 @@
       three shapes at 10 and ship `TEMPST` → 10 as the equate move above.~~
       🟢 **D-TEMPPOL PART 2 + `TEMPST` → 10 SHIPPED (2026-09-25) — the pool IS
       the published `TEMPST` (`$F67A`, 10 × 3 B) and matches the VG-8020 at
-      every depth: `scratchpad/tempst_probe.py` → `tempst_after.out`, six
+      every depth: `evidence/tempst_probe.py` → `tempst_after.out`, six
       shapes × depths 6..14 (nested concat, nested arguments, flat chain,
       `LEN` sums, `PRINT` items, comparisons), DIFF 0/51.** 96 B of zerobas
       workspace (`$E381..$E3E0`) freed; page 1 −35 B, sub page 0 −11 B.
@@ -333,7 +333,7 @@
         `ev_rel_str` KEEPS a left operand that is already a temp instead of
         copying it (`str_snapshot_arg`) — that copy was the last leak: the
         comparison shape still failed at depth 9 with only the pops in.
-      ⚠️ Heap usage is UNCHANGED by part 2 (`scratchpad/strtemp_p2.out`,
+      ⚠️ Heap usage is UNCHANGED by part 2 (`evidence/strtemp_p2.out`,
       4/8 as before): releasing a DESCRIPTOR does not give its body back —
       the bytes wait for a collection, where the reference returns a body at
       the heap's edge at once. That is S2b's remaining half.
@@ -345,7 +345,7 @@
       convention, 67 B page 1.** Measured first: the ENTRY side by
       `probes/basic/basic_probe_usr.py` (the VG-8020 enters with the integer at
       `DAC+2..3`, `DAC+0..1` = 0, `VALTYP` = 2, HL = `$F7F6`, A = 2), the
-      RETURN side by `scratchpad/usrdac_probe.py` (the result is DAC per
+      RETURN side by `evidence/usrdac_probe.py` (the result is DAC per
       `VALTYP`; HL means nothing; a float in DAC with `VALTYP` 4 returns 1.5;
       `USR(1.5)` passes and returns the float). zerobas's own HL convention
       differed on **4/6** stubs — including one I predicted would agree by
@@ -353,7 +353,7 @@
       `usr_call` now publishes the argument (a float as FAC's BCD bytes, an int
       at `DAC+2`), enters with HL = DAC and A = `VALTYP`, and reads the result
       back per `VALTYP` (a float through `flt_to_int16`, FAC/FACTYP standing).
-      **After: 6/6 SAME** (`scratchpad/usrdac_after.out`), and
+      **After: 6/6 SAME** (`evidence/usrdac_after.out`), and
       `basic_probe_usr.py` asserts the published convention on BOTH machines
       now (its zerobas rows used to assert the opposite). `tests/test_usr.py`
       checks entry state and the returned argument.
@@ -363,8 +363,8 @@
       (`push_lhs_frame`, `widen_fac_to`), so nothing depended on `FAC` sitting
       after `FACTYP`/`TKOVF`. USR's two 8-byte copies became copies of DAC onto
       itself and are gone. `$F01C..$F023` freed. `usrdac_probe.py` still 6/6
-      (`scratchpad/usrdac_fac.out`).
-      ⚠️ `scratchpad/g4_hang_probe.py` still names `0xF01C` — it is a FROZEN
+      (`evidence/usrdac_fac.out`).
+      ⚠️ `evidence/g4_hang_probe.py` still names `0xF01C` — it is a FROZEN
       injector RECORD (`tools/injector-record-allow.txt`) describing its own
       date's layout; editing it turned `injector-check` red, so it stays.
       📏 **WHY THE INTEGER HALF WAITS:** a BASIC program cannot read DAC without
@@ -374,7 +374,7 @@
       at every integer site for a value nothing can see; revisit only with a
       measurement that can.
       📏 **THE N SET'S EVALUATOR SCRATCH, MEASURED (2026-09-25,
-      `scratchpad/nset2_probe.py` → `scratchpad/nset2_run.out`): 12 operations,
+      `evidence/nset2_probe.py` → `evidence/nset2_run.out`): 12 operations,
       16 bytes, each captured into an array on the operation's own line.**
       `DIMFLG` `SUBFLG` `PRMFLG` `PRTFLG` and `DECCNT`+0 already read the same
       after every operation. The other 11 bytes differ in EVERY case — the
@@ -410,15 +410,15 @@
       `[TEMPPOOL, TEMPPT)`; the statement-boundary resets load `TEMPPOOL`.
       `TEMPTOP` (`$E238`) is gone — renamed everywhere, so no stale use could
       survive with the old meaning; five unit tests re-seed an empty pool as
-      `TEMPPT = TEMPPOOL`. `scratchpad/tempst_probe.py` gained a `temppt`
-      shape: **DIFF 0/60** (`scratchpad/tempst_pt.out`), depth behaviour
+      `TEMPPT = TEMPPOOL`. `evidence/tempst_probe.py` gained a `temppt`
+      shape: **DIFF 0/60** (`evidence/tempst_pt.out`), depth behaviour
       unchanged. It cost sub page 0 two bytes and page 1 nothing (clean
       build 2026-09-25). sysvarsweep boot BASE-DIFF
       **150 → 148 B** (the two `TEMPPT` bytes).
       ~~➡️ **NEXT (autonomous):** S2b's heap half (return a released body at
       FRETOP) — the last D-ADDR29 item not waiting on Joost.~~
       🟢 **D-S2BHEAP SHIPPED (2026-09-27, loop): THE HEAP'S EDGE IS GIVEN
-      BACK — `strtemp_probe` DIFF 4/8 → 1/8** (`scratchpad/strtemp_s2b.out`).
+      BACK — `strtemp_probe` DIFF 4/8 → 1/8** (`evidence/strtemp_s2b.out`).
       Two changes, both at the edge (FRETOP) only:
       * `str_release_top` (main page 1, the PRINT-item and `LEN`/`ASC`/`VAL`
         release) moves FRETOP past a popped temp whose body starts AT FRETOP —
@@ -448,7 +448,7 @@
       consumed concat operand) still only pop — sub page 0 has 16 B left after
       this slice (clean build 2026-09-27; main page 1 5 B). No probe row
       separates them yet.
-      🔪 **FOUND ON THE WAY — D-KNIFENOREAD, FIXED:** `scratchpad/kwknife.py`
+      🔪 **FOUND ON THE WAY — D-KNIFENOREAD, FIXED:** `evidence/kwknife.py`
       scored a cut whose sweep printed NO verdict as LOAD-BEARING
       (`v != "SUPPORTED"`). The knife run of the D-BUFMERGE chain read
       NO-VERDICT on EVERY cut and pinned the whole set "knife-proven"; the next
@@ -461,7 +461,7 @@
       `CSAVE` re-cut → MISSING, LOAD-BEARING.
       ~~➡️ **STILL TO MEASURE:** widen the op list (control flow, graphics, file
       I/O).~~ 📏 **CONTROL FLOW MEASURED 2026-09-26 (loop,
-      `scratchpad/fremops_probe.py` → `scratchpad/fremops_run.out`)** — each row
+      `evidence/fremops_probe.py` → `evidence/fremops_run.out`)** — each row
       reads `FRE(0)` INSIDE one running program before and after entering the
       op, variables pre-created, so text and variables cancel:
       | op | VG-8020 | zerobas |
@@ -485,7 +485,7 @@
       smaller here and stay. ⚠️ The question as asked wrongly listed FN as
       bigger too; the ruling's rule ("never worse") decides it, and FN is
       already inside it. ~~🤖 **AUTONOMOUS now**: GOSUB's frame 8 → 7 B,
-      re-measured with `scratchpad/fremops_probe.py`.~~
+      re-measured with `evidence/fremops_probe.py`.~~
       🔴 **PRICED 2026-09-27 (loop): 8 → 7 IS A REDESIGN, NOT A SHRINK — BACK TO
       JOOST ON THE COST.** The frame is `[CURLINE:2][resume:2][prevGSP:2]
       [prevFSP:2]` (`basic/sysvars.inc` `GOSUB_FRAME`), and its own comment
@@ -513,13 +513,13 @@
       record (a trap pushes it right under its own GOSUB frame and moves FSP to
       it), so gdelta is 0 or 3 -- "neither is derivable from the other" was true
       of the words, not of their distance. basic/program.asm gosub_push (+5 B) /
-      ret_frame; fremops: GOSUB 7 / 14 on both (scratchpad/gosub7_fremops.out);
+      ret_frame; fremops: GOSUB 7 / 14 on both (evidence/gosub7_fremops.out);
       recursion depth 3561 -> 4069 against the VG-8020's 4084, the rest is the
-      frame margin (scratchpad/gosubedge_7b.out). 🔴 Knives K-GS1 / K-GS2 (gdelta
+      frame margin (evidence/gosubedge_7b.out). 🔴 Knives K-GS1 / K-GS2 (gdelta
       stored 0 / ignored) were MISSED by the whole trap battery
-      (scratchpad/gosub7_knife_run1.out); new trapsvc row `int.nest` (a GOSUB
+      (evidence/gosub7_knife_run1.out); new trapsvc row `int.nest` (a GOSUB
       inside the handler, then the handler's RETURN) reads 1 1 on all three, and
-      both knives redden it alone: 2/2 HIT (scratchpad/gosub7_knife.out).
+      both knives redden it alone: 2/2 HIT (evidence/gosub7_knife.out).
       ✅ **RULED: match the reference, the 7 B frame** -- 2026-09-24 ("shrink ours
       only -> GOSUB 8 -> 7 B", scratchpad/LOOP-RESTART.md@3e58af1f3, the 09-24 table) and re-confirmed
       2026-10-16 (*"we have to match reference"*; re-asked by mistake, this 🙋 had
@@ -532,7 +532,7 @@
       NEEDS-JOOST: a fixed 120-span cap against the reference's STKTOP-bound
       stack, both directions) — so it is not an open measurement here.
       📏 **GOAL (a), SAME FREE MEMORY — MEASURED 2026-09-25**
-      (`scratchpad/fremem_probe.py` → `scratchpad/fremem_run.out`; VG-8020 vs
+      (`evidence/fremem_probe.py` → `evidence/fremem_run.out`; VG-8020 vs
       zerobas's DISKLESS machine, a fresh boot per state):
       | state | VG-8020 `FRE(0)` | zerobas | gap | Δ from boot (both) |
       |---|---|---|---|---|
@@ -558,8 +558,8 @@
       divergence?~~
       🏗️ **RULED BY JOOST, 2026-09-25: *"Scout where it goes"*** — account for
       the gap before choosing.
-      📏 **SCOUTED 2026-09-25 (`scratchpad/ramlayout_probe.py` →
-      `scratchpad/ramlayout_run.out`): the boot layout of all FOUR machines,
+      📏 **SCOUTED 2026-09-25 (`evidence/ramlayout_probe.py` →
+      `evidence/ramlayout_run.out`): the boot layout of all FOUR machines,
       read from their pointers.** The top of each free area is where the
       stack/control pool starts — the reference's `STKTOP`, zerobas's `CTLTOP`
       (the same expression, `strheap_varceil`):
@@ -613,7 +613,7 @@
       tenants are not re-runnable and are asserted to fit one window.
       Page 1 −23 B, sub page 0 −24 B (clean build 2026-09-25). Smoke: 15/15
       `KEY`/`LIST`/`LLIST`/`SAVE`/`USING` rows SUPPORTED
-      (`scratchpad/dt_smoke.out`).
+      (`evidence/dt_smoke.out`).
       🔴 **AND THE SECOND CUT WAS TOO SLOW — the battery caught it:** re-running
       the whole line per window made `LIST` of a 250 × `?` line take **>8 s of
       emulated time against the VG-8020's <1 s** (`linemax` `list-max` read
@@ -638,14 +638,14 @@
       toward the arrays); base from the LIVE array walk, not the stored
       `CTLLIM`. No room → `gc_slow` as before. The old N ≤ 256 cap was
       `DETOKBUF`'s 512 B, not the sort's (16-bit throughout), so it is gone:
-      `scratchpad/gcspeed_probe.py` → `scratchpad/gcspeed_run.out`, a
+      `evidence/gcspeed_probe.py` → `evidence/gcspeed_run.out`, a
       collection-heavy loop on both machines — 150 roots zerobas **1.48×** the
       VG-8020's ticks, 300 roots **0.42×** (it used to fall to O(n²) there),
       final strings identical. Sub page 0 292 B free after (clean build
       2026-09-26).
       🟢 **S3 SHIPPED (2026-09-26): `DETOKBUF` IS GONE, `TXTMAX` = `$E000` —
       +1280 B OF BASIC RAM ON BOTH BUILDS, MEASURED.**
-      `scratchpad/fremem_probe.py` → `scratchpad/fremem_s3.out`: the gap to
+      `evidence/fremem_probe.py` → `evidence/fremem_s3.out`: the gap to
       the VG-8020 is **−4750 in all eight states** (was −6030), and every
       economy delta still matches the reference to the byte. `HIMEM` follows
       through the boot store (now `$E000`).
@@ -680,13 +680,13 @@
       each with its ceiling proved.
       📏 **LEVER (3) MEASURED AGAINST THE REFERENCE, 2026-10-12 (Joost: *"our own
       buffers, test what buffers the reference uses, and see if we can meet the
-      same"*).** [`refwork_probe.py`](../../scratchpad/refwork_probe.py) ->
-      [`refwork_probe.out`](../../scratchpad/refwork_probe.out): a write watchpoint over
+      same"*).** [`refwork_probe.py`](../../evidence/refwork_probe.py) ->
+      [`refwork_probe.out`](../../evidence/refwork_probe.out): a write watchpoint over
       the work area's DATA span ($F39A..$FD99 -- the RAM-resident code below and
       the hooks above are excluded, and only ADDRESSES are recorded), armed
       after boot, each case minus a control. Its first run armed at power-on and
       saw the BIOS clear all 2560 addresses in every case
-      ([`refwork_probe_firstrun.out`](../../scratchpad/refwork_probe_firstrun.out)); it
+      ([`refwork_probe_firstrun.out`](../../evidence/refwork_probe_firstrun.out)); it
       now refuses such a control.
       | job | VG-8020 (measured) | zerobas | its size |
       |---|---|---|---|
@@ -709,8 +709,8 @@
       what sits below the hole moves up into it.
       ➡️ Next: confirm DEF FN's footprint; price (i)-(iii); then the moves, one
       buffer per commit, each with `fremem_probe.py` and ram-map-check.
-      📏 **TRPTBL'S LAYOUT, MEASURED 2026-10-12** ([`trptbl_probe.py`](../../scratchpad/trptbl_probe.py)
-      -> [`trptbl_probe.out`](../../scratchpad/trptbl_probe.out), VG-8020, the 78
+      📏 **TRPTBL'S LAYOUT, MEASURED 2026-10-12** ([`trptbl_probe.py`](../../evidence/trptbl_probe.py)
+      -> [`trptbl_probe.out`](../../evidence/trptbl_probe.out), VG-8020, the 78
       data bytes PEEKed): 3-byte entries **KEY 1-10, STOP, SPRITE, STRIG 0-4,
       INTERVAL** ($FC7F), 24 B reserved, all zeroed by RUN; byte 0 = `01` ON /
       `02` STOP / `00` OFF (OFF KEEPS the pointer); bytes 1-2 = the handler
@@ -727,7 +727,7 @@
       And its 54 B raise FRE(0) only after the workspace is packed (iii).
       ➡️ The move that pays is LINEBUF + TOKBUF (832 B, contiguous at $EB00)
       into BUF + KBUF, then the packing; price those first.
-      📏 **THE GAP, RE-MEASURED 2026-10-12** ([`fremem_1012.out`](../../scratchpad/fremem_1012.out),
+      📏 **THE GAP, RE-MEASURED 2026-10-12** ([`fremem_1012.out`](../../evidence/fremem_1012.out),
       NODISK vs the VG-8020): **−4978 B in all eight states** (28815 vs 23837
       at boot); every economy delta still matches to the byte. 🔮 Predicted
       the 09-26 figure, −4750: **MISS by 228 B -- zerobas's fixed RAM GREW
@@ -736,8 +736,8 @@
       reference has one too -- in which case the reference's FRE already pays
       for it and it should not widen the gap. ➡️ Attribute it first (`git log`
       of TXTMAX / the pool / HIMEM-side claims since 09-26, `ramlayout_probe.py`).
-      ✅ **ATTRIBUTED THE SAME DAY** ([`ramlayout_1012.out`](../../scratchpad/ramlayout_1012.out)
-      against 09-26's [`ramlayout_run.out`](../../scratchpad/ramlayout_run.out)): NODISK
+      ✅ **ATTRIBUTED THE SAME DAY** ([`ramlayout_1012.out`](../../evidence/ramlayout_1012.out)
+      against 09-26's [`ramlayout_run.out`](../../evidence/ramlayout_run.out)): NODISK
       CTLTOP $D906 -> $DD22, FRE(0) 22763 -> 23815 (+1052, where DETOKBUF's drop
       gave +1280). The 228 B are the CHANNEL BLOCKS: on 09-26 zerobas's table
       was 306 B, 230 B SMALLER than the reference's 536; D-FCBSHAPE (09-30 /
@@ -780,7 +780,7 @@
       DEF FN's parameter area ran "up to LINEBUF" (FN_AREA), so it would have
       grown into the freed page -- pinned to FN_PAREA_CEIL = $EB00, FN_MAXP stays
       9. Suites: input / linemax / inputdn / inputary / screditor / diskascii /
-      cas-ascii all green. Knives ([`rambuf_knife.out`](../../scratchpad/rambuf_knife.out)):
+      cas-ascii all green. Knives ([`rambuf_knife.out`](../../evidence/rambuf_knife.out)):
       K-R1 (the cap back to `jr nc`) -> exactly diskascii + cas-ascii RED; K-R2
       (a cursor that never advances) -> exactly input RED; restored green. 🔮 Both
       HIT. No FRE change, by design: $EB00..$EBFF is a hole mid-workspace.
@@ -798,15 +798,15 @@
       SCORED PASS, knife included: the `corrupt` reader turned a missing span
       into the STRING "<none>", which agrees with itself. It is None now (refused
       by compare()); the whole linemax gate is still 62/62
-      ([`ramkbuf_linemax.out`](../../scratchpad/ramkbuf_linemax.out)). (b) With a real
+      ([`ramkbuf_linemax.out`](../../evidence/ramkbuf_linemax.out)). (b) With a real
       readout the knife K-T1 (bound cut) STILL read green
-      ([`ramkbuf_knife.out`](../../scratchpad/ramkbuf_knife.out)): in this layout the
+      ([`ramkbuf_knife.out`](../../evidence/ramkbuf_knife.out)): in this layout the
       unbounded crunch overruns into BUF -- its own source -- AHEAD of the read
       cursor, and the `0#` literals' $00 bytes end the line early, so nothing
       past BUF is touched. The bound's absence is invisible on the machine for
       this input; its witness moved to the HOST: tests/test_tokenise.py crunches
       into TOKBUF from a source elsewhere over a sentinel and reads the reach --
-      321 live, 831 with the bound cut ([`ramkbuf_hostknife.out`](../../scratchpad/ramkbuf_hostknife.out)).
+      321 live, 831 with the bound cut ([`ramkbuf_hostknife.out`](../../evidence/ramkbuf_hostknife.out)).
       🔮 Predicted the rows `32769 10` (MISS: the wrapped anchor), the knife red
       (MISS twice), the host reach ~829 cut (HIT, 831).
       ✅ **(3) DONE 2026-10-13 (D-RAMSHIFT): THE FIRST FRE GAIN, +618 B ON BOTH
@@ -819,10 +819,10 @@
       [`tools/ws_shift.py`](../../tools/ws_shift.py) rewrote 195 literal equates and
       VERIFIED from the resolved maps of both components (no .sym) that 229
       names moved exactly as claimed and nothing else did, the 70 disk mirrors
-      through their basic originals ([`ramshift_apply.out`](../../scratchpad/ramshift_apply.out)).
-      📏 [`fremem_shift.out`](../../scratchpad/fremem_shift.out): diskless **-4360 in
+      through their basic originals ([`ramshift_apply.out`](../../evidence/ramshift_apply.out)).
+      📏 [`fremem_shift.out`](../../evidence/fremem_shift.out): diskless **-4360 in
       all eight states** (was -4978), every economy delta still equal;
-      [`ramshift_disk.out`](../../scratchpad/ramshift_disk.out): the disk build 23705
+      [`ramshift_disk.out`](../../evidence/ramshift_disk.out): the disk build 23705
       against the CF-3300's 23430 -- **275 AHEAD** (was 343 short). 🔮 Both
       predicted exactly: HIT, HIT.
       ⚠️ $E000 IS PROGRAM RAM NOW: kwram / kwtime / castail / probe_signal POKE
@@ -843,8 +843,8 @@
       name only, so all three passed it. ✅ The four claims shifted (each keeps
       its old span in a note); ramfree / txtceil / prgend_init read the moving
       cells from build/basic-reloc.sym. Green after:
-      [`ramshift_ramfree.out`](../../scratchpad/ramshift_ramfree.out),
-      [`ramshift_txtceil.out`](../../scratchpad/ramshift_txtceil.out).
+      [`ramshift_ramfree.out`](../../evidence/ramshift_ramfree.out),
+      [`ramshift_txtceil.out`](../../evidence/ramshift_txtceil.out).
       ➡️ FOR THE NEXT SHIFTS: ws_shift.py should rewrite the FREE-RAM claims
       too, and the checker's blind forms (tuples, renamed copies) want a sweep
       -- grep the probes for the shifted range's literals before the battery.
@@ -886,8 +886,8 @@
       before clear_vars, which is byte-for-byte what that reset always computed.
       Walls: page 1 111 -> 90 B, low 49 -> 48, sub page 0 71 -> 70 (clean build).
       Unchanged on all four machines, as predicted
-      ([`ramceil_fremem.out`](../../scratchpad/ramceil_fremem.out),
-      [`ramceil_disk.out`](../../scratchpad/ramceil_disk.out)). ⚠️ NO KNIFE YET: with
+      ([`ramceil_fremem.out`](../../evidence/ramceil_fremem.out),
+      [`ramceil_disk.out`](../../evidence/ramceil_disk.out)). ⚠️ NO KNIFE YET: with
       the two ceilings equal, the boot DECISION cannot be witnessed -- step (b)
       owes the knife (cut the branch: the diskless FRE must fall back).
       ⚠️ For (b): a SHIFT boot leaves a disk ROM RECORDED (DISKSLOT_OK) but
@@ -900,17 +900,17 @@
       disk ROM lowers HIMEM exactly when it installs). (b) should ASSERT the
       two agree, or test DISKSLOT_OK directly.
       📏 **(b) MEASURED FIRST, 2026-10-13: WHAT DOES THE DISKLESS BUILD WRITE?**
-      [`nodiskuse_probe.py`](../../scratchpad/nodiskuse_probe.py) -- a write watch over
+      [`nodiskuse_probe.py`](../../evidence/nodiskuse_probe.py) -- a write watch over
       $E26A..$F37F on NODISK, armed after boot, 20 cases (line entry, INPUT,
       DEF FN, traps, USING, strings, arrays, FOR/GOSUB, ON ERROR, math, SCREEN 2
       graphics, PLAY, RENUM/DELETE, KEY, CLEAR/MAXFILES ...). 🔮 Predicted
       ~1.4 KB never written: MISS, 3528 B
-      ([`nodiskuse_firstrun.out`](../../scratchpad/nodiskuse_firstrun.out)) -- "never
+      ([`nodiskuse_firstrun.out`](../../evidence/nodiskuse_firstrun.out)) -- "never
       written by these cases" is a LOWER BOUND ON USE, not free space: a
       buffer's tail stays unwritten unless a case fills it (STRSCR 13 of 256),
       and boot-only cells (the trampoline copy, the slot scan) are written
       before the watch arms and only read after. Its use is COUNTER-EVIDENCE
-      ([`nodiskuse_probe.out`](../../scratchpad/nodiskuse_probe.out)): 6 statically
+      ([`nodiskuse_probe.out`](../../evidence/nodiskuse_probe.out)): 6 statically
       disk-only cells the diskless build DID write. Four are cross-ROM overlays
       (a disk cell parked in a basic cell's bytes -- WA_SEG = FN_PAREA, the BDOS
       pair at $E542, RES_STUBS_END in the stack's reach): they move WITH their
@@ -926,8 +926,8 @@
       order checked (a write after init_filechan builds the channel blocks is
       as bad); (b3) a permanent stress row: strings and channel blocks pushed
       up to the diskless ceiling, against the VG-8020; then (b4) the move.
-      📏 **(b1) THE WRITER CENSUS, 2026-10-13** ([`dowrite_probe.py`](../../scratchpad/dowrite_probe.py)
-      -> [`dowrite_probe.out`](../../scratchpad/dowrite_probe.out)): the disk-only
+      📏 **(b1) THE WRITER CENSUS, 2026-10-13** ([`dowrite_probe.py`](../../evidence/dowrite_probe.py)
+      -> [`dowrite_probe.out`](../../evidence/dowrite_probe.out)): the disk-only
       set (1085 B) watched on NODISK from POWER-ON, with the writer's PC, over
       the same 20 cases. Main / sub code: ONLY `fldi_lp` (fld_init) -- 🔮
       predicted fld_init + fld_clear_chan (CLOSE: no case closes a channel) +
@@ -954,21 +954,21 @@
       drops the widths of cells that overlap (disputed / overrun), so two cells
       moved onto each other vanished from the check as they collided. Widths now
       come from the BEFORE map, applied at the after addresses; the control
-      refuses with six NEW OVERLAPs ([`ramfld_apply.out`](../../scratchpad/ramfld_apply.out)
+      refuses with six NEW OVERLAPs ([`ramfld_apply.out`](../../evidence/ramfld_apply.out)
       is the real run: 9 names). And a boot-order sequel: clear_vars'
       heap_reset ran against the seed (the disk ceiling), leaving the heap's
       top 256 B below the diskless ceiling -- boot now re-runs heap_reset once
       the ceiling is chosen (the disk build had the mild form all along).
-      📏 [`ramfld_fremem.out`](../../scratchpad/ramfld_fremem.out): diskless **-4104
+      📏 [`ramfld_fremem.out`](../../evidence/ramfld_fremem.out): diskless **-4104
       in all eight states** (was -4360), deltas equal;
-      [`ramfld_disk.out`](../../scratchpad/ramfld_disk.out): disk build unchanged,
+      [`ramfld_disk.out`](../../evidence/ramfld_disk.out): disk build unchanged,
       23705. 🔮 Both exact: HIT.
       🔒 **New gate `make ceiling-acceptance`** ([`basic_probe_ceiling.py`](../../probes/basic/basic_probe_ceiling.py)):
       the boot's choice read back (TXTCEIL / HIMEM against the sym) -- the
       knife D-RAMCEIL owed: K-C1 (the diskless branch cut) -> exactly the
-      nodisk row red, restored green ([`ramfld_knife.out`](../../scratchpad/ramfld_knife.out)).
+      nodisk row red, restored green ([`ramfld_knife.out`](../../evidence/ramfld_knife.out)).
       Its first two runs read INSTRUMENT FAULT on every row
-      ([`ramfld_knife_firstrun.out`](../../scratchpad/ramfld_knife_firstrun.out)):
+      ([`ramfld_knife_firstrun.out`](../../evidence/ramfld_knife_firstrun.out)):
       the readout line wrapped -- at 41 characters, then at 37: the boot width
       is 37 (D-BOOTWIDTH), not 40.
       ⚠️ (b3) NOT ADDED, and why: FLD_DESC's new bytes are, on the diskless
@@ -980,8 +980,8 @@
       ➡️ NEXT in (b): the FAT buffers need the cassette pair out of them first
       (step c); the remaining disk-only cells are small and mostly overlays.
       📏 **THE WORKSPACE'S UNATTRIBUTED RUNS, CHECKED ON BOTH BUILDS, 2026-10-13**
-      ([`holecheck_probe.py`](../../scratchpad/holecheck_probe.py) ->
-      [`holecheck_probe.out`](../../scratchpad/holecheck_probe.out)): 14 runs of >= 16 B
+      ([`holecheck_probe.py`](../../evidence/holecheck_probe.py) ->
+      [`holecheck_probe.out`](../../evidence/holecheck_probe.out)): 14 runs of >= 16 B
       that neither map covers (747 B, the disk interrupt stack and $F200..$F37F
       excluded), watched from power-on with the writer's PC over the 20 cases.
       446 B never written, identical on both builds. 🔮 "most never written"
@@ -1009,8 +1009,8 @@
       comment ranges stale by a shift delta found only ZTRAP (the rest are
       historical notes). ⚠️ tools/ws_shift.py rewrites equates, not comment
       ranges: the next shift must update them too (FOR_CUR and ZTRAP).
-      📏 Re-run against the corrected map ([`holecheck_probe.out`](../../scratchpad/holecheck_probe.out);
-      the first: [`holecheck_firstrun.out`](../../scratchpad/holecheck_firstrun.out)):
+      📏 Re-run against the corrected map ([`holecheck_probe.out`](../../evidence/holecheck_probe.out);
+      the first: [`holecheck_firstrun.out`](../../evidence/holecheck_firstrun.out)):
       9 candidates, 477 B, written by NOTHING of ours on either build (only
       C-BIOS's power-on page probe at $EE00). 🔮 Predicted ~477 B and only
       that writer: HIT.
@@ -1028,8 +1028,8 @@
       keep, the reason in its own comment; (c) a zerobas mechanism (the
       sub-ROM bridge) -> keep, minimise; (4) one table, one TODO item per (a)
       group.
-      📏 **(1) DONE, 2026-10-13** ([`officialram_inventory.py`](../../scratchpad/officialram_inventory.py)
-      -> [`officialram_inventory.out`](../../scratchpad/officialram_inventory.out)):
+      📏 **(1) DONE, 2026-10-13** ([`officialram_inventory.py`](../../evidence/officialram_inventory.py)
+      -> [`officialram_inventory.out`](../../evidence/officialram_inventory.out)):
       3283 B of declared cells in $E26A..$F37F -- files / channels / disk
       1857, cassette 542, graphics 472, string engine 300, sub-ROM bridge /
       boot 209, PRINT USING 154, traps 70, math 64, control pool 54,
@@ -1041,8 +1041,8 @@
       different number FORMAT, so priced, not assumed). Small in bytes; each
       also makes a PEEK of the official cell answer as on the reference.
       ✅ **(2), FIRST GROUP, 2026-10-13 (D-OFFICIAL): TRCFLG AND MAXFIL.**
-      [`officialcell_probe.py`](../../scratchpad/officialcell_probe.py) ->
-      [`officialcell_before.out`](../../scratchpad/officialcell_before.out): the
+      [`officialcell_probe.py`](../../evidence/officialcell_probe.py) ->
+      [`officialcell_before.out`](../../evidence/officialcell_before.out): the
       VG-8020 keeps TRON in TRCFLG $F7C4 (175 under TRON in every context
       measured -- direct, program, TRON twice -- 0 under TROFF), MAXFILES in
       MAXFIL $F85F (1 at boot, 3 after MAXFILES=3), the READ position in
@@ -1050,21 +1050,21 @@
       every row. 🔮 Predicted exactly that: HIT. TRACEFLAG and MAXF now ARE
       those cells (equates; TRON stores 175 -- same size as `ld a,1`; the
       trace test only asks nonzero), both rows SAME after
-      ([`officialcell_probe.out`](../../scratchpad/officialcell_probe.out)). The
+      ([`officialcell_probe.out`](../../evidence/officialcell_probe.out)). The
       CF-3300's own disk ROM READS MAXFIL during LOAD / SAVE
       (docs/archive/spec-diskcode-eviction.md) -- the official cell is where a
       disk ROM looks. 🔒 New gate `make officialcell-acceptance`
       ([`basic_probe_officialcell.py`](../../probes/basic/basic_probe_officialcell.py)):
       the four rows gated, DATPTR reported; knives K-O1 (TRACEFLAG back) ->
       exactly trcflg red, K-O2 (MAXF back) -> exactly maxfil + maxfil-ctl
-      red, restored green ([`official_knife.out`](../../scratchpad/official_knife.out)).
+      red, restored green ([`official_knife.out`](../../evidence/official_knife.out)).
       ➡️ NEXT: DATPTR -- zerobas's DATAPTR + DATASTATE (0 = unpositioned)
       against the reference's single pointer ($8000 = TXTTAB-1 when
       unpositioned): measure where the reference's pointer points after a
       READ, a RESTORE n and an exhausted DATA list first. Then LPTPOS /
       PRTFLG (LPRINT needs a printer plugged in the probe).
-      📏 DATPTR MEASURED, 2026-10-13 ([`datptr_probe.py`](../../scratchpad/datptr_probe.py)
-      -> [`datptr_probe.out`](../../scratchpad/datptr_probe.out)): ONE pointer on the
+      📏 DATPTR MEASURED, 2026-10-13 ([`datptr_probe.py`](../../evidence/datptr_probe.py)
+      -> [`datptr_probe.out`](../../evidence/datptr_probe.out)): ONE pointer on the
       VG-8020, no state byte -- TXTTAB-1 when unpositioned (RUN, RESTORE), the
       `,` after an item with more to come, the line's 0 after its last item,
       `RESTORE n` -> the byte before line n (the $0D convention), and after
@@ -1076,14 +1076,14 @@
       DATA` + RESUME NEXT the VG-8020's next READ starts over (C = 5, the
       handler runs ONCE; after RESTORE 60 it rereads line 60's 7); zerobas
       stayed exhausted (C = 0, the handler ran twice)
-      ([`datareset_probe.py`](../../scratchpad/datareset_probe.py), before values in
-      its docstring; after: [`datareset_probe.out`](../../scratchpad/datareset_probe.out)).
+      ([`datareset_probe.py`](../../evidence/datareset_probe.py), before values in
+      its docstring; after: [`datareset_probe.out`](../../evidence/datareset_probe.out)).
       ✅ readdata-body.inc rov_none sets DATASTATE 0 ("unpositioned, from
       RESTORE_LINE") as it reports out-of-data -- the error is still raised
       on that READ; +3 B sub page 0 (70 -> 67). 🔒 Three rows in
       `make readerl-acceptance` (oodrewind / oodcount / oodrestore), 10/10;
       knife K-D1 (the store cut) -> exactly those three red, restored green
-      ([`datareset_knife.out`](../../scratchpad/datareset_knife.out)). 🔮 HIT.
+      ([`datareset_knife.out`](../../evidence/datareset_knife.out)). 🔮 HIT.
       🏗️ **ORDER CONFIRMED BY JOOST, 2026-10-13:** asked *"we should probably fix
       the bigest own invented ram regions first?"*, he confirmed the proposed
       order: *"go ahead with that order"*. BIGGEST FIRST, each step MEASURED
@@ -1099,16 +1099,16 @@
       (4) FLD_DESC (256 B), then PRINT USING's scratch -> FBUFFR.
       The small official-cell moves (DATPTR, LPTPOS / PRTFLG, the D-REHOME
       re-judgements) come after: they buy correctness more than bytes.
-      📏 **(1) MEASURED, 2026-10-13.** [`casbuf_probe.py`](../../scratchpad/casbuf_probe.py)
-      -> [`casbuf_probe.out`](../../scratchpad/casbuf_probe.out): the VG-8020 does
+      📏 **(1) MEASURED, 2026-10-13.** [`casbuf_probe.py`](../../evidence/casbuf_probe.py)
+      -> [`casbuf_probe.out`](../../evidence/casbuf_probe.out): the VG-8020 does
       ALL cassette I/O through the CHANNEL's own 256 B buffer (block + 9):
       SAVE / LOAD "CAS:" through #0's ($F177..$F276, VARPTR(#0) $F16E),
       OPEN ... AS #1 for output or input through #1's ($F280..$F37F) --
       no other buffer of size. zerobas wrote CAL_BUF ($E600..$E6FF) in every
       case, its own channel blocks ($E090 / $E199, the same 265 B shape)
       untouched. 🔮 HIT.
-      [`casmotor_probe.py`](../../scratchpad/casmotor_probe.py) ->
-      [`casmotor_probe.out`](../../scratchpad/casmotor_probe.out): an 8-block
+      [`casmotor_probe.py`](../../evidence/casmotor_probe.py) ->
+      [`casmotor_probe.out`](../../evidence/casmotor_probe.out): an 8-block
       ASCII LOAD with the motor line (PPI port C bit 4) sampled -- the
       VG-8020 stops the motor between blocks (~0.1 s gaps), and so does
       zerobas (~0.2-0.3 s; D-CAS4BLK). 🔮 "zerobas keeps it running": MISS.
@@ -1133,7 +1133,7 @@
       run read 13/14: casbin bty / bbare (PEEK 0) -- BLOAD's tenant calls the
       SUB-side cas_open_match, never main's stub, so its skip read through an
       unset pointer; BLOAD's resident stub sets it now (+4 B). All 14 green
-      after. Knives ([`casfcb_knife.out`](../../scratchpad/casfcb_knife.out)): K-F1
+      after. Knives ([`casfcb_knife.out`](../../evidence/casfcb_knife.out)): K-F1
       (BLOAD's set) -> exactly casbin bty + bbare red; K-F2 (the search stub's
       set) -> casbin lbin + cas-ascii red; restored green. 🔮 Both HIT.
       tools/ram_map.py's selftest arms A13 / A14 used the cassette buffers as
@@ -1145,14 +1145,14 @@
       tools/ws_shift.py: FSECTOR_BUF / FWBUF (and disk.rom's SECTOR_BUF / WBUF,
       the same bytes) to $E36A / $E56A, everything that sat above them +$400;
       TXTMAX_NODISK $E36A -> $E76A, TXTMAX unchanged. 158 names moved, each
-      verified ([`fatfloor_wsshift_apply.out`](../../scratchpad/fatfloor_wsshift_apply.out)).
-      📏 [`fatfloor_fremem.out`](../../scratchpad/fatfloor_fremem.out): diskless boot
+      verified ([`fatfloor_wsshift_apply.out`](../../evidence/fatfloor_wsshift_apply.out)).
+      📏 [`fatfloor_fremem.out`](../../evidence/fatfloor_fremem.out): diskless boot
       FRE(0) 24711 -> **25735**, the gap to the VG-8020 -4104 -> **-3080**, every
       state's delta identical to the reference's; the disk build unchanged at
-      23705, 275 ahead of the CF-3300 ([`fatfloor_disk.out`](../../scratchpad/fatfloor_disk.out)).
+      23705, 275 ahead of the CF-3300 ([`fatfloor_disk.out`](../../evidence/fatfloor_disk.out)).
       🔮 Predicted 25735 / 23705: HIT, both. `CLEAR 25000` now fits on both
       machines; 26000 is the first size refused here and the VG-8020 still takes
-      28000 ([`fatfloor_clear_probe.out`](../../scratchpad/fatfloor_clear_probe.out),
+      28000 ([`fatfloor_clear_probe.out`](../../evidence/fatfloor_clear_probe.out),
       🔮 HIT 6/6) -- the memory-map page's example was stale and is rewritten.
       🔴 **WHAT THE MOVE BROKE, AND WHAT THAT FIXED IN THE INSTRUMENTS:**
       (a) three asserts tested the literal `$E560` disk-cell wall -> they test
@@ -1169,8 +1169,8 @@
       REFUSED on CALSLT_HL carrying FWBUF's 512 B. Fixed (built before the
       rewrite, without the ABI); negative control (STRSCR onto FLD_DESC) still
       REFUSED; a reverse-apply + forward-apply round trip reproduced the
-      committed diff file for file ([`fatfloor_wsshift_reverse.out`](../../scratchpad/fatfloor_wsshift_reverse.out),
-      [`fatfloor_wsshift_negctl.out`](../../scratchpad/fatfloor_wsshift_negctl.out));
+      committed diff file for file ([`fatfloor_wsshift_reverse.out`](../../evidence/fatfloor_wsshift_reverse.out),
+      [`fatfloor_wsshift_negctl.out`](../../evidence/fatfloor_wsshift_negctl.out));
       (d) ram_map selftest arms A4 / A6 and wall-literal's rule-B plant pinned
       addresses the move changed -> they read the declarations now.
       🆕 **A STANDING GATE FOR THE DISKLESS FLOOR.** Nothing checked, after a
@@ -1182,11 +1182,11 @@
       `DISK-ONLY` (bare aliases of a tagged name pass); FLD_DESC, FSECTOR_BUF and
       FWBUF carry it, and ws_shift takes the tag as --disk-only. Selftest A17
       (real tree green, a planted untagged cell RED, the alias shape accepted).
-      Knife K-FF1 ([`fatfloor_knife.out`](../../scratchpad/fatfloor_knife.out)):
+      Knife K-FF1 ([`fatfloor_knife.out`](../../evidence/fatfloor_knife.out)):
       TXTMAX_NODISK +$100, into live cells -> ram-map-check RED naming 31 of
       them, ceiling-acceptance green; restored green. 🔮 HIT (run 1 NOT SCORED:
       its restore went red on a drifted docs/ram-map.md).
-      The census ([`dowrite_probe.out`](../../scratchpad/dowrite_probe.out)) now leaves
+      The census ([`dowrite_probe.out`](../../evidence/dowrite_probe.out)) now leaves
       the floor out -- it is program RAM, where the string heap's writes are
       correct; the buffers are reached by symbol, so the pre-move census (written
       by nothing but C-BIOS's power-on RAM probe) still answers who writes them.
@@ -1200,8 +1200,8 @@
       can reuse the temp pool a DRAW argument lives in), the X-frame stack
       GFX_DFSTK (32 B) and ~60 B of parse state; sprites (GFX_VBUF, 32 B) and
       CIRCLE (8 B) are the smaller tenants.
-      [`drawbuf_probe.py`](../../scratchpad/drawbuf_probe.py) ->
-      [`drawbuf_probe.out`](../../scratchpad/drawbuf_probe.out), write watch, each
+      [`drawbuf_probe.py`](../../evidence/drawbuf_probe.py) ->
+      [`drawbuf_probe.out`](../../evidence/drawbuf_probe.out), write watch, each
       case minus a control that assigns the same strings: the **VG-8020 has no
       DRAW buffer** -- a 3-level `X` nest writes 18 B and a 200-character string
       12 B, all just under STKTOP (the Z80 stack), plus documented work-area
@@ -1228,8 +1228,8 @@
       is gone and GFX_DBUF can go entirely instead of moving below SP: measure
       that first, then do D-DRAWSUBVAR and this together.
       ✅ **(2a) DONE 2026-10-13 (D-DRAWINPLACE): DRAW reads its strings IN PLACE.**
-      📏 First the claim: [`drawalloc_probe.py`](../../scratchpad/drawalloc_probe.py) ->
-      [`drawalloc_probe.out`](../../scratchpad/drawalloc_probe.out) -- a write watch
+      📏 First the claim: [`drawalloc_probe.py`](../../evidence/drawalloc_probe.py) ->
+      [`drawalloc_probe.out`](../../evidence/drawalloc_probe.out) -- a write watch
       bracketed by marks, `DRAW"XA$;R=A;XB$;"` against the same figure with no
       substitution, writers named by PC (our ROM): the substitution-only writers
       touch the ARY parameter block, str_eval's cursor and vlf_found -- NOTHING
@@ -1239,10 +1239,10 @@
       own ERR 5 are gone; the nesting cap (8) stays. **Sub page 0 43 -> 76 B**
       (the copy was code too). 📏 The buffer's limit was a real divergence:
       two 132-character splices (272 B) drew on the VG-8020 and raised ERR 5 here
-      ([`drawinplace_before.out`](../../scratchpad/drawinplace_before.out)), and now
-      draw ([`drawinplace_after.out`](../../scratchpad/drawinplace_after.out)). 🔮 Both
+      ([`drawinplace_before.out`](../../evidence/drawinplace_before.out)), and now
+      draw ([`drawinplace_after.out`](../../evidence/drawinplace_after.out)). 🔮 Both
       HIT. Row `draw_long_splice` in graphics-acceptance phase B; knife K-DI1
-      ([`drawinplace_knife.out`](../../scratchpad/drawinplace_knife.out)): the copying
+      ([`drawinplace_knife.out`](../../evidence/drawinplace_knife.out)): the copying
       tenant put back -> exactly that row fails; restored 13/13. HIT. The whole
       graphics-acceptance green (403 rows).
       ✅ **(2b) DONE 2026-10-13: the layout -- diskless FRE(0) +288.** 🔴 The plan
@@ -1263,21 +1263,21 @@
       under main's TXTMAX_NODISK (exported by gen_resident_abi.py now). GFX_DANGLE
       declared its width mid-comment (the ARY_CUR trap) and was pinned as an
       "overruns"; declared, unpinned.
-      📏 [`drawcompact_fremem.out`](../../scratchpad/drawcompact_fremem.out): diskless
+      📏 [`drawcompact_fremem.out`](../../evidence/drawcompact_fremem.out): diskless
       boot FRE(0) 25735 -> **26023**, gap to the VG-8020 **-2792**; disk build
-      23705 unchanged ([`drawcompact_disk.out`](../../scratchpad/drawcompact_disk.out)).
+      23705 unchanged ([`drawcompact_disk.out`](../../evidence/drawcompact_disk.out)).
       🔮 Both HIT. `CLEAR 26000` now fits here, 27000 is refused
-      ([`drawcompact_clear_probe.out`](../../scratchpad/drawcompact_clear_probe.out);
+      ([`drawcompact_clear_probe.out`](../../evidence/drawcompact_clear_probe.out);
       predicted 26000 refused: MISS).
       📏 **(3) MEASURED 2026-10-14 -- STRSCR IS MOSTLY ALREADY RETIRED.**
-      [`strscr_probe.py`](../../scratchpad/strscr_probe.py) ->
-      [`strscr_probe.out`](../../scratchpad/strscr_probe.out) (write watch, case minus
+      [`strscr_probe.py`](../../evidence/strscr_probe.py) ->
+      [`strscr_probe.out`](../../evidence/strscr_probe.out) (write watch, case minus
       a numeric control): concatenation, STR$, MID$ and STRING$ build their
       results straight in the string space on BOTH machines (the VG-8020 also
       writes FBUFFR for STR$) -- zerobas writes NOTHING in STRSCR for them.
       🔮 "zerobas stages them in STRSCR": MISS (arrays slice-4a moved the engine
-      to the heap). [`strscr_census.py`](../../scratchpad/strscr_census.py) ->
-      [`strscr_census.out`](../../scratchpad/strscr_census.out), writers by PC: only
+      to the heap). [`strscr_census.py`](../../evidence/strscr_census.py) ->
+      [`strscr_census.out`](../../evidence/strscr_census.out), writers by PC: only
       READ of string DATA (`rovs_put`), INPUT / LINE INPUT / INPUT$
       (`read_into_strscr`, `sidr_lp`), and KEY (`fname_expr`, the shared
       file-name evaluator, and `key_store`); string functions and PRINT USING
@@ -1305,16 +1305,16 @@
       so an item staged at BUF+0.. never overwrites the text still to be read.
       Then the one-page shift `ws_shift.py --move E26A EF00 100` freed
       STRSCR's old page (TXTMAX $E36A, diskless ceiling $E98A).
-      📏 [`strscrbuf_fremem.out`](../../scratchpad/strscrbuf_fremem.out): diskless
+      📏 [`strscrbuf_fremem.out`](../../evidence/strscrbuf_fremem.out): diskless
       boot FRE(0) 26279, VG-8020 28815, gap -2536 (was -2792); 🔮 -2536 HIT.
-      [`strscrbuf_disk.out`](../../scratchpad/strscrbuf_disk.out): disk build 23961,
+      [`strscrbuf_disk.out`](../../evidence/strscrbuf_disk.out): disk build 23961,
       CF-3300 23430 (531 ahead); 🔮 23961 HIT.
-      🔪 K-SB1 ([`strscrbuf_knife.py`](../../scratchpad/strscrbuf_knife.py) ->
-      [`strscrbuf_knife.out`](../../scratchpad/strscrbuf_knife.out)): the one-byte
+      🔪 K-SB1 ([`strscrbuf_knife.py`](../../evidence/strscrbuf_knife.py) ->
+      [`strscrbuf_knife.out`](../../evidence/strscrbuf_knife.out)): the one-byte
       shift undone -> `input-acceptance` RED on the console INPUT rows only,
       restored green; 🔮 HIT. `tests/test_input.py` gained the same negative
       control (a line at LINEBUF+0 must misread).
-      📏 **RE-MEASURED 2026-11-03 ([`fremem_20261103.out`](../../scratchpad/fremem_20261103.out)):
+      📏 **RE-MEASURED 2026-11-03 ([`fremem_20261103.out`](../../evidence/fremem_20261103.out)):
       the diskless gap is 0 in all eight states** -- boot 28815 on both, every delta and
       every `FRE("")` identical (D-WSZERO moved the diskless ceiling to `$F380`). Goal (a)
       holds on the diskless build; (b) / (c) moves stay Joost's, per the rung.

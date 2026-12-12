@@ -4,7 +4,7 @@
 """One row per entry point in the tier sheet, BDOS functions first.
 
 The keyword rows count BASIC; these rows count the surface a machine-code program
-calls (ruling in scratchpad/LOOP-RESTART.md: the bios and such outrank BASIC).
+calls (ruling in evidence/LOOP-RESTART.md: the bios and such outrank BASIC).
 This module counts the MSX-DOS 1 BDOS ($00-$30), the disk-ROM entries and the
 main BIOS calls.
 

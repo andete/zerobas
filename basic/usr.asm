@@ -33,7 +33,7 @@
 ; basic/vars.asm), as the VG-8020 holds them at power-on: an unset USR is ERR 5.
 ; A vector set to 0 by `DEFUSR=0` is still jumped to (a $0000 jump resets the MSX).
 ; Called from init.
-; Evidence: probes/basic/basic_probe_usr.py, scratchpad/usrdac_probe.py, scratchpad/usrdef_run.out.
+; Evidence: probes/basic/basic_probe_usr.py, evidence/usrdac_probe.py, evidence/usrdef_run.out.
 clear_usrtab:
                 ; The 0 before the first line and the `:` before the direct-mode buffer: the bytes
                 ; SAVTXT names at a line's start, as MS-BASIC keeps it (basic/field.asm savtxt_of).
@@ -86,7 +86,7 @@ ex_def:
                 jp      pop_exec            ; continue the line
 ; Alias of ee_synerr_pop (byte-identical, position-independent), shared across the
 ; low <-> page-1 boundary.
-; Evidence: scratchpad/crossreg_probe.py, tools/dupspan_indep.py.
+; Evidence: evidence/crossreg_probe.py, tools/dupspan_indep.py.
 ex_def_err      equ     ee_synerr_pop
 
 ; --- usr_index: read an optional USR number 0..9 from (HL) ------------------
@@ -220,7 +220,7 @@ evu_run:
                 ; string that is the whole argument; anything else (`USR("A"="B")`, a
                 ; number) goes the numeric way from the same start, IX restored, since
                 ; str_eval may decline with IX moved.
-                ; Evidence: scratchpad/usrstr_measure.out.
+                ; Evidence: evidence/usrstr_measure.out.
                 push    ix                  ; the argument's start
                 call    str_eval_ix         ; CF = a string, HL past it
                 jr      nc,evu_num
@@ -259,7 +259,7 @@ ev_usr_err:
 ; that tail touches no index register (this routine walks IX, usr_index walks HL):
 ; if usi_dflt ever grows past `xor a` / `ret`, it must stay index-register-free or
 ; the two must split.
-; Evidence: scratchpad/contusr_run.out.
+; Evidence: evidence/contusr_run.out.
 ev_usr_index:
                 call    ev_sp
                 cp      INT_DIGIT_BASE      ; $11
@@ -274,7 +274,7 @@ ev_usr_index:
 ; in:  A = index, DE = argument. out: DE = result. IX (the cursor) preserved.
 ; A vector of 0 is jumped to: `DEFUSR=0:A=USR(0)` is the MSX reset, as on the CF-3300
 ; (loaders re-boot that way). An unset slot is &H475A, the error entry.
-; Evidence: scratchpad/roboirq_fix15.out.
+; Evidence: evidence/roboirq_fix15.out.
 usr_call:
                 push    ix                  ; the cursor must survive the routine
                 add     a,a                 ; index * 2 (0..18)

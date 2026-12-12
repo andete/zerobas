@@ -5,7 +5,7 @@ SPDX-License-Identifier: BSD-2-Clause
 
 # `CLRTXT` (sub-ROM $0119) — clear the text screen (interface unpublished)
 
-> **Spec:** DRAFT 1 (2026-11-23): MEASURED on the HB-F900, NMS 8250 and FS-A1WSX ([xsubctx.asm](../../../probes/bios/spec/xsubctx.asm), [scratchpad/AE_xsubctx_msx2.out](../../../scratchpad/AE_xsubctx_msx2.out), decoded by `scratchpad/xsubctx_decode.py`).
+> **Spec:** DRAFT 1 (2026-11-23): MEASURED on the HB-F900, NMS 8250 and FS-A1WSX ([xsubctx.asm](../../../probes/bios/spec/xsubctx.asm), [evidence/AE_xsubctx_msx2.out](../../../evidence/AE_xsubctx_msx2.out), decoded by `evidence/xsubctx_decode.py`).
 >
 > Goldfish pass 1 (test writer) 2026-11-23: 6 findings, 3 measured (cases 12-15 and the register copies before the
 > call added), 3 corrected, 0 moved to open.
@@ -61,7 +61,7 @@ Case numbers `[M xsubctx n]` are the probe's case table.
 
 ## Differences from the reference
 
-C-BIOS's MSX2 / MSX2+ builds (the subject), [scratchpad/AE_xsubctx_msx2.out](../../../scratchpad/AE_xsubctx_msx2.out):
+C-BIOS's MSX2 / MSX2+ builds (the subject), [evidence/AE_xsubctx_msx2.out](../../../evidence/AE_xsubctx_msx2.out):
 - text modes: the same clear, cursor home and LINTTB, but the key line is NOT redrawn (row 24 left as spaces with
   CNSDFG $FF), CNSDFG $01 is left $01 (the references set $FF), and interrupts are on on return also with the key line
   off; other registers (A $20, F $43, HL / IX kept) [M xsubctx 0-9, 13, 14];
@@ -71,7 +71,7 @@ C-BIOS's MSX2 / MSX2+ builds (the subject), [scratchpad/AE_xsubctx_msx2.out](../
 
 ## On the turbo R
 
-Measured 2026-11-23 (D-TRSPEC) on the FS-A1GT / FS-A1ST: every byte a case writes is as on the FS-A1WSX, on both models; the only difference is the RAM past the last record, which no case writes (power-on RAM) [M] ([AE_trall/xsubctx.out](../../../scratchpad/AE_trall/xsubctx.out); overview: [turbor/remeasured.md](../../turbor/remeasured.md)).
+Measured 2026-11-23 (D-TRSPEC) on the FS-A1GT / FS-A1ST: every byte a case writes is as on the FS-A1WSX, on both models; the only difference is the RAM past the last record, which no case writes (power-on RAM) [M] ([AE_trall/xsubctx.out](../../../evidence/AE_trall/xsubctx.out); overview: [turbor/remeasured.md](../../turbor/remeasured.md)).
 
 ## Open (not measured)
 

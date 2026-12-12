@@ -25,7 +25,7 @@ comes from the *elephant and goldfish* model ([egm.dev](https://egm.dev/)):
   `tools/bios_spec_index.py`. Typical shared facts: the screen state and cursor cells, the slot
   conventions, the PSG registers, work-area cells several calls read. A fact in two places
   drifts, so a call page LINKS to the concept page, never restates it.
-- **Evidence** — probe programs, captures and tables — lives in `probes/` and `scratchpad/`; pages
+- **Evidence** — probe programs, captures and tables — lives in `probes/` and `evidence/`; pages
   cite it.
 - **What a call touches** (cells, VDP registers, ports, interrupt state) is ONE table:
   [docs/bios/shared-state.md](bios/shared-state.md), compiled from the published interface. A call's
@@ -196,8 +196,8 @@ that was measured (the wraps, the scroll, the edges).
   machines -- Sony HB-F900 (MSX2, JP), Philips NMS 8250 (MSX2, EU), Panasonic FS-A1WSX (MSX2+, JP);
   the turbo R's is the Panasonic FS-A1GT. Every generation's calls are re-measured on EVERY later
   one, each machine its own reading: an MSX1 page's cases run there through
-  `probes/bios/biosl_run.py --row msx2all` (scratchpad/m1on2_run.py runs them all,
-  scratchpad/m1on2_cmp.py sets them against the VG-8020). zerobas is an MSX1; these readings shape
+  `probes/bios/biosl_run.py --row msx2all` (evidence/m1on2_run.py runs them all,
+  evidence/m1on2_cmp.py sets them against the VG-8020). zerobas is an MSX1; these readings shape
   the page and C-BIOS's MSX2 builds, not zerobas's Differences.
 
 ## 5. The loop for one call
@@ -295,7 +295,7 @@ The audit, once the call's core rule is FINAL:
    with no separating case in a gate is a TODO item, not a page footnote.
 3. **Prove the cut.** "This row is redundant" is a claim like any other, and is answered by
    measuring. Break the rule in OUR ROM and confirm that the REMAINING gate rows still go red
-   without the row to be retired (`scratchpad/gate_blindness_sweep.py`; the battery is the
+   without the row to be retired (`evidence/gate_blindness_sweep.py`; the battery is the
    denominator). Each retirement names its mutation and the row that caught it.
 4. **Retire** only proven-redundant rows, in a commit of their own: what went, which rule each
    pinned, and which row now catches it.

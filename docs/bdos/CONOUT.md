@@ -32,22 +32,22 @@ VRAM — is the BIOS's CHPUT contract, specified in
 adds: TAB expansion, the logical column, and the registers.
 
 Reference: the Panasonic CF-3300 under MSX-DOS 1. Ours: zerobas's disk ROM on the C-BIOS repack.
-TODO item **D-CONCOL** (§4): ✅ fixed 2026-11-26 -- BDOSXL is a 0-byte diff against the CF-3300 (scratchpad/AE_concol4.out).
+TODO item **D-CONCOL** (§4): ✅ fixed 2026-11-26 -- BDOSXL is a 0-byte diff against the CF-3300 (evidence/AE_concol4.out).
 
 **Evidence tags.**
-- **[XM n]**: case `n` of the BDOSXM matrix, [`scratchpad/XM_table.out`](../../scratchpad/XM_table.out)
+- **[XM n]**: case `n` of the BDOSXM matrix, [`evidence/XM_table.out`](../../evidence/XM_table.out)
   (case = mode × 256 + v; extras X0–X6 are cases 1280–1286; read its header for the setup and
   the two skipped cases). Its program is `probes/disk/bdosxm.asm`; the raw captures are
-  [`scratchpad/XM_stock.out`](../../scratchpad/XM_stock.out) and
-  [`scratchpad/XM_ours.out`](../../scratchpad/XM_ours.out). Each case records the count, CSRX,
+  [`evidence/XM_stock.out`](../../evidence/XM_stock.out) and
+  [`evidence/XM_ours.out`](../../evidence/XM_ours.out). Each case records the count, CSRX,
   CSRY and A, read at the END of the case's last call.
-- **[L n]**: row `n` of the BDOSXL table, [`scratchpad/XL_table.out`](../../scratchpad/XL_table.out).
+- **[L n]**: row `n` of the BDOSXL table, [`evidence/XL_table.out`](../../evidence/XL_table.out).
   Its header lists the rows whose CSRX is contaminated by an unfinished escape.
 - **[X9]**: BDOSX9 record 6, CONOUT `'*'`. On the CF-3300 alone:
-  [`scratchpad/XL_bx9_stock.out`](../../scratchpad/XL_bx9_stock.out). The record is the 8 bytes from
+  [`evidence/XL_bx9_stock.out`](../../evidence/XL_bx9_stock.out). The record is the 8 bytes from
   memory offset +48: the function number, then A, B, C, D, E, H, L **after** the call (not F; the
   register dump at that file's top is the program's state at its end). Compared on BOTH machines
-  in [`scratchpad/bdosx9_run6.out`](../../scratchpad/bdosx9_run6.out): 0 of the 280 captured bytes
+  in [`evidence/bdosx9_run6.out`](../../evidence/bdosx9_run6.out): 0 of the 280 captured bytes
   differ.
 - **[A]**: assumed, NOT measured.
 
@@ -84,7 +84,7 @@ zerobas: A matches on all 256 [XM 0–255], and the [X9] record matches on both 
 
 **[M]** (D-CTLOUTPUT, 2026-12-02: `TYPE` of a 200-line file at A>, a key typed while the lines print --
 [`probes/disk/disk_probe_ctlout.py`](../../probes/disk/disk_probe_ctlout.py), `make ctlout-acceptance`;
-[`scratchpad/AE_ctlout_fix2.out`](../../scratchpad/AE_ctlout_fix2.out)). The output side looks at the keyboard, as CP/M's
+[`evidence/AE_ctlout_fix2.out`](../../evidence/AE_ctlout_fix2.out)). The output side looks at the keyboard, as CP/M's
 console output: a PENDING key is examined before a character goes out.
 - **Ctrl-C** stops the command: `^C` at the cursor, then the warm boot -- A> on the next line.
 - **Ctrl-S** pauses: the output waits for the next key, and that key is EATEN (a SPACE or an `x` resumes and is not
@@ -99,7 +99,7 @@ mask interrupts (D-FDCDI), where the CF-3300 keeps it.
 
 **[A]** The STOP key / Ctrl-STOP during output; whether STROUT ($09) checks per character (STROUT.md); a Ctrl-S
 pause measured once on the CF-3300 as shorter than the 3 s between the keys when the keys came during the file's
-READ (scratchpad/AE_ctlout1.out) -- not relied on.
+READ (evidence/AE_ctlout1.out) -- not relied on.
 
 ## 4. The logical column ($F237)
 
@@ -161,8 +161,8 @@ bytes only: `#`, `*`, TAB and `5` [L 41–44, 40, 123, 124]. **[A]** beyond thos
 
 **Now:** zerobas's `ce_col` (`disk/runtime.asm`) applies §4.2's rule -- printable +1; CR, FF and HOME
 0; BS, cursor-left and DEL −1; every other control code unchanged -- and DIRIO-out leaves the count
-(DIRIO.md). Every BDOSXL row is SAME (scratchpad/AE_concol_cap2.out, AE_concol4.out), and the whole BDOSXM
-matrix too -- 0 of its 5151 bytes differ (scratchpad/AE_g7_xm.out, 2026-12-02); `make bdos-acceptance` runs it as
+(DIRIO.md). Every BDOSXL row is SAME (evidence/AE_concol_cap2.out, AE_concol4.out), and the whole BDOSXM
+matrix too -- 0 of its 5151 bytes differ (evidence/AE_g7_xm.out, 2026-12-02); `make bdos-acceptance` runs it as
 row BDOSXM. The "Before the fix" text below and the old XM_ours.out are the record of what the fix changed. What follows
 is the difference as it was, kept as the record of what the fix changed.
 

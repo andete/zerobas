@@ -13,7 +13,7 @@ accumulates). Black-box: registers, work-area RAM, the printer port's byte strea
 
     python3 -u probes/basic/basic_probe_outdlp.py [--gate]
 
-`make outdlp-acceptance` runs it (D-BIOSRUNG, 2026-11-12); scratchpad/outdlp_probe.py is
+`make outdlp-acceptance` runs it (D-BIOSRUNG, 2026-11-12); evidence/outdlp_probe.py is
 the development copy. A side with no `[P` row or no capture is an instrument fault (2).
 """
 import os
@@ -79,7 +79,7 @@ def lines(table):
 
 # D-LPTSTOP (2026-11-12): NO PRINTER plugged, CTRL-STOP held -- the VG-8020 says `Device
 # I/O error` for LPRINT and for OUTDLP; zerobas's LPTOUT spun forever
-# (scratchpad/outdlp_fail_run5.out / _run6.out). Stored programs and the hold
+# (evidence/outdlp_fail_run5.out / _run6.out). Stored programs and the hold
 # ctrlstop_probe.py proved (lead 0.5 s, 2 s): a `direct` case's hold, or a 3 s one,
 # broke not even `10 GOTO 10` (outdlp_fail_run3.out / _run4.out).
 CTRL_STOP = ((6, 0x02), (7, 0x10))
@@ -99,7 +99,7 @@ NOPRN = {
     "stop_pause": ['T=TIME', 'IF TIME-T<225 THEN 20', 'PRINT "[C DONE]"'],
     # BREAKX's consumption, witnessed: after LPTOUT's CTRL-STOP abort INTFLG is 0, and 0
     # ten frames later with the key still down (without the OLDKEY marking: `0 3` and a
-    # break -- knife K9, scratchpad/BL3_k9_intflg.out).
+    # break -- knife K9, evidence/BL3_k9_intflg.out).
     "lptout_intflg": ["CLEAR 200,&HCFFF:FOR I=0 TO 23:READ X:POKE &HD000+I,X:NEXT",
                       'DEFUSR=&HD000:Q=USR(0):PRINT "[C";PEEK(&HD100);PEEK(&HD101);"]"',
                       "DATA 251,62,65,205,165,0,58,155,252,50,0,209,6,10,118,16,253,58,155,252,50,1,209,201"],
@@ -107,7 +107,7 @@ NOPRN = {
     # loops on BREAKX, then waits (interrupts on) through the hold and the release, so
     # the latch is set when it returns: the VG-8020 breaks at the USR's own statement,
     # `Break in 20`; a line-start-only check broke one statement later
-    # (scratchpad/brkconsume_run.out).
+    # (evidence/brkconsume_run.out).
     "brk_midline": ["CLEAR 200,&HCFFF:FOR I=0 TO 42:READ X:POKE &HD000+I,X:NEXT",
                     'DEFUSR=&HD000:Q=USR(0):PRINT "[C";PEEK(&HD100);"]"', 'PRINT "[C END]"',
                     "DATA 251,205,183,0,48,251,58,155,252,50,0,209,6,5,118,16,253,58,155,252,50,1,209,118,58,236,251,230,16,40,248,6,5,118,16,253,58,155,252,50,2,209,201"],

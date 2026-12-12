@@ -560,7 +560,7 @@ perf-pin-check: repack-machine
 # deliberately instead of hiding behind a tighter regex.
 # 🔴 NAME-LEVEL ONLY, AND IT SAYS SO: an address is where a cell STARTS, never
 # how long it is, so a cell can extend up into a claim from below (TOKBUF's
-# 612 B delta is 36 B free). Extent needs the machine -- scratchpad/ramfree_probe.py.
+# 612 B delta is 36 B free). Extent needs the machine -- evidence/ramfree_probe.py.
 ram-claim-check:
 	python3 tools/check_ram_claims.py --selftest
 	python3 tools/check_ram_claims.py
@@ -665,7 +665,7 @@ needle-case-check:
 # `ram-claim-check` above is the NAME half and refuses to claim more. This is the
 # EXTENT half, and the only thing that can settle it: fill every declared span
 # with a pattern, run one subsystem hard, read every byte back, report changes
-# PER SPAN. Generalised 2026-09-04 from scratchpad/ramfree_probe.py, which
+# PER SPAN. Generalised 2026-09-04 from evidence/ramfree_probe.py, which
 # watched one hardcoded window.
 # 🎯 THE SPANS COME FROM sysvars.inc VIA check_ram_claims.py'S OWN REGEX, so a
 # span that is declared and name-checked but never extent-checked cannot exist.
@@ -926,7 +926,7 @@ probe: $(DISK_ROM) $(DISK_TEST_DSK) repack-machine
 # D-DISKCONTRACT gap 1 (2026-11-17): "ours" is the SHIPPED machine ($(REPACK_MACHINE)): the
 # probes' default host is our disk.rom under the CF-3300's own BIOS (omsx_session.py's
 # OURS_MACHINE), so the C-BIOS seams were never compared. Measured first: 25 / 25 converge
-# there (scratchpad/DKC_bdos_cbios.out). The CF-3300-host run stays as bdos-cfhost-acceptance
+# there (evidence/DKC_bdos_cbios.out). The CF-3300-host run stays as bdos-cfhost-acceptance
 # (the disk ROM as a cartridge under a real MSX's BIOS).
 bdos-acceptance: $(DISK_ROM) repack-machine
 	ZEROBAS_OURS_MACHINE=$(REPACK_MACHINE) python3 probes/disk/disk_bdos_acceptance.py $(if $(ONLY),--only '$(ONLY)',)
@@ -3129,7 +3129,7 @@ strout-acceptance: repack-machine
 # logger plugged in, runs LSTOUTX.COM from AUTOEXEC.BAT (5 x BDOS $05) and asserts the
 # printer received exactly 'LP!\r\n'. It sat in the reach allowlist as "archived"; the
 # entry table (tools/entry_table.py) therefore counted LSTOUT NOT MEASURED. Re-run green
-# on 2026-11-08 (scratchpad/lstout_1108.out), now a gate.
+# on 2026-11-08 (evidence/lstout_1108.out), now a gate.
 lstout-acceptance: repack-machine
 	python3 probes/disk/disk_probe_lstout_cbios.py --machine $(REPACK_MACHINE)
 
@@ -3154,7 +3154,7 @@ p1multi-acceptance: repack-machine $(DISK_TEST_DSK)
 # --- fdcmasked-acceptance: no FDC operation of a disk program starts masked (D-FDCMASKED) --
 # A breakpoint at our fdc_di_save reads the CPU's IFF over every `# @DISK` program of
 # probes/programs; any IFF 0 fails (hk_ochk / hk_srcfind lost their `ei` until D-FWDWIN:
-# 9 masked in L5_files -- the knife, scratchpad/FM_knife.out). Zerobas only: the count
+# 9 masked in L5_files -- the knife, evidence/FM_knife.out). Zerobas only: the count
 # is of OUR driver's entries.
 fdcmasked-acceptance: repack-machine
 	ZEROBAS_BASIC_MACHINE=$(REPACK_MACHINE) python3 -u probes/disk/disk_probe_fdcmasked.py
@@ -3163,19 +3163,19 @@ fdcmasked-acceptance: repack-machine
 # Through BASIC's $F37D BDOS: FMAKE A, SEQWRITE, an RDBLK / SEQREAD of B, SEQWRITE,
 # FCLOSE both, read back. Pinned to the CF-3300's readings (2026-11-14); the bug left
 # B's sector in A (RDBLK) or A empty with B's entry overwritten (SEQREAD) -- the knife,
-# scratchpad/SMX_knife.out.
+# evidence/SMX_knife.out.
 seqmix-acceptance: repack-machine
 	ZEROBAS_BASIC_MACHINE=$(REPACK_MACHINE) python3 -u probes/disk/disk_probe_seqmix.py
 
 # --- allocorder-acceptance: a file's next cluster on a FRAGMENTED disk (D-COPYSLOW step 3 S5 / Q4) ---
 # The CF-3300 extends a file past its OWN last cluster (KILL B, APPEND C: C 11 -> 12 -> 13, B's freed 10 left
-# behind); a first-free-from-2 order gives 11 -> 10. Pinned to the CF's chain (scratchpad/AE_m5_alloc.out).
+# behind); a first-free-from-2 order gives 11 -> 10. Pinned to the CF's chain (evidence/AE_m5_alloc.out).
 allocorder-acceptance: repack-machine $(DISK_TEST_DSK)
 	ZEROBAS_BASIC_MACHINE=$(REPACK_MACHINE) python3 -u probes/disk/allocorder_acceptance.py
 
 # --- seqwmode-acceptance: SEQWRITE on an FOPEN'd FCB, at the FCB's record (D-COPYSLOW 2.4b-2 S4) ---
 # Through BASIC's $F37D BDOS: the CF-3300 writes with no FMAKE, at EX * 128 + CR, keeping the size for a
-# record inside the file. Pinned to its lines (scratchpad/AE_s4wrmode.out, 2026-11-30).
+# record inside the file. Pinned to its lines (evidence/AE_s4wrmode.out, 2026-11-30).
 seqwmode-acceptance: repack-machine $(DISK_TEST_DSK)
 	ZEROBAS_BASIC_MACHINE=$(REPACK_MACHINE) python3 -u probes/disk/seqwmode_acceptance.py
 
@@ -3209,7 +3209,7 @@ grphed-acceptance: repack-machine
 
 # --- casbaud-acceptance: the active cassette set after SCREEN ,,,n / CSAVE ,n (D-CASBAUD) ---
 # The VG-8020 copies the whole 5-byte CS120 / CS240 set into $F406; zerobas ignored SCREEN's
-# fourth argument and set CSAVE's LOW word alone (the knife: scratchpad/CB_knife.out).
+# fourth argument and set CSAVE's LOW word alone (the knife: evidence/CB_knife.out).
 casbaud-acceptance: repack-machine
 	python3 -u probes/basic/basic_probe_casbaud.py
 
@@ -4594,8 +4594,8 @@ bdos-cbios-selfcheck: $(DISK_ROM)
 audit-citations:
 	python3 tools/audit_citations.py $(TARGET)
 
-# A committed doc may not cite a `scratchpad/` path the repo does not contain --
-# `scratchpad/` is tracked on purpose (knives, probes, characterisations), so a
+# A committed doc may not cite a `evidence/` path the repo does not contain --
+# `evidence/` is tracked on purpose (knives, probes, characterisations), so a
 # citation that dead-ends means that spec's evidence cannot be re-run by anybody.
 # Same family as audit_citations.py check 4 (a citation dead-ending in the
 # private workbench); where it dead-ends only changes the remedy, which is why
@@ -4610,7 +4610,7 @@ citation-check:
 
 # D-NOLINECITE (Joost 2026-12-05: "any line citation is a recipe for breakage"): no tracked file cites another
 # file by `<file>.<ext>:<n>`. A citation names the file and a LABEL / def / heading, or is commit-pinned
-# (`path@<sha>:<n>`). scratchpad/, todo/history/ and docs/TODO-done.md are records and exempt. <1 s, read-only,
+# (`path@<sha>:<n>`). evidence/, todo/history/ and docs/TODO-done.md are records and exempt. <1 s, read-only,
 # no emulator. Spec: the header of tools/check_line_citations.py.
 line-citation-check:
 	python3 tools/check_line_citations.py --selftest
@@ -4796,6 +4796,11 @@ todo-marker-check:
 todo-items-check:
 	python3 tools/todo_items.py --check
 
+# evidence/INDEX.tsv has a row for every tracked file in evidence/ and none for a file git does not track.
+# Regenerate with `python3 tools/evidence_index.py --write`.
+evidence-index-check:
+	python3 tools/evidence_index.py --check
+
 # D-DEFERPIN. A DEFERRED row is measured, printed and never scored -- so its
 # stated REASON is the only thing saying why, and a reason is prose that nothing
 # checks. 🔴 Five times now a filed FACE rotted while the row went on diverging,
@@ -4880,7 +4885,7 @@ chokepoint-check:
 # plausibly break was the one thing nothing read. Runs no CLS and asserts the
 # header is above the prompt, with the program's own marker as the control that
 # separates "header gone" (RED) from "never booted" (rc 2).
-# Knife: scratchpad/banner_knife.py. One boot, ~15 s.
+# Knife: evidence/banner_knife.py. One boot, ~15 s.
 banner-acceptance: repack-machine
 	python3 probes/basic/basic_probe_banner.py --gate
 
@@ -4943,7 +4948,7 @@ clean:
         badfnum-characterize badfnum-acceptance \
         deffn-acceptance deffn-selftest probe-sides-selftest deffn-strict switch-build-check \
         msgexact-gate msgexact-relock preflight-check latch-check injector-check \
-        omsx-diag-teeth temp-root-check tracked-inputs-check shared-body-check probe-reach-check citation-check line-citation-check inputs-unchanged-check todo-marker-check todo-items-check deferral-pin-check error-alphabet-check filed-pin-check disk-mount-check \
+        omsx-diag-teeth temp-root-check tracked-inputs-check shared-body-check probe-reach-check citation-check line-citation-check inputs-unchanged-check todo-marker-check todo-items-check evidence-index-check deferral-pin-check error-alphabet-check filed-pin-check disk-mount-check \
         tool-index tool-index-check disk-docs-links-check asm-warn-check \
         chokepoint-check banner-acceptance wall-literal-check hook-equate-check asm-strict-check \
         patch-freshness-check tiers-md tiers-md-check gates clean

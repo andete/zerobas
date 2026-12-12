@@ -5,7 +5,7 @@ r"""D-SUBSIG: zerobas's sub ROM carries its own "ZB" marker (Joost, 2026-10-11),
 not the MSX2 SUB-ROM's "CD", and boot no longer writes EXBRSA ($FAF8).
 
   faf8   PEEK(&HFAF8) after boot -- both MSX1 references leave it 0
-         (scratchpad/subsig_probe.out); ours wrote the sub-ROM slot, 139.
+         (evidence/subsig_probe.out); ours wrote the sub-ROM slot, 139.
          $FAF9 is no longer read (D-BOOTCELLS step 3, Joost 2026-11-25): zerobas
          now keeps POOLSIZE in $FAF9-$FAFA, bytes MSX1 leaves undefined (MSX2's
          CHRCNT / ROMA; the head of the RS-232C queue on an MSX1), so it reads 200

@@ -6,7 +6,7 @@ SPDX-License-Identifier: BSD-2-Clause
 
 Status: **✅ SHIPPED.** 2026-08-26, on `2258c6b`. **11 rows × 3 machines,
 references unanimous on all 11, 4 DIFF → 0, +2 B.**
-`scratchpad/playop_probe.py` (`playop_base.out`, `playop_after.out`).
+`evidence/playop_probe.py` (`playop_base.out`, `playop_after.out`).
 Predictions pinned in `playop_predictions.md` before the probe ran once.
 
 Closes `TODO.md@8bc614e:1711`, filed 2026-08-22 by D-DUPSPAN §6.3 — the last open member
@@ -97,7 +97,7 @@ slice to reach for it will have its own count.
 
 ## 5. 🔬 Knives
 
-`scratchpad/playop_knives.py` / `playop_knives.out`. Four cuts, two kinds:
+`evidence/playop_knives.py` / `playop_knives.out`. Four cuts, two kinds:
 
 * **K-PL1 / K-PL2** revert the two sites that moved. Each is predicted to move
   **two** rows, not one — the loop claim from §2, measured.

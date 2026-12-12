@@ -219,7 +219,7 @@ area on both machines.
   literally (unmeasured on the references); and
   three it answers come out differently there — closing a file that was never
   opened, a sequential read from one, and the block read's counts
-  ([`bdosset_run.out`](../../scratchpad/bdosset_run.out)). It also uses the sector buffers BASIC's open
+  ([`bdosset_run.out`](../../evidence/bdosset_run.out)). It also uses the sector buffers BASIC's open
   files use, without saving them: the buffer audit of 2026-09-24 (TODO.md)
   names it as the one crossing that cannot be guarded, because the caller is
   the user's machine code.
@@ -242,8 +242,8 @@ area on both machines.
   disk and 255 after DOS, `POKE &HF346,1` then `CALL SYSTEM` reached `A>`, and
   `POKE &HF346,0` after DOS gave `Illegal function call`. zerobas kept its own
   record of whether DOS had booted, so both POKEs did nothing
-  ([before and the CF-3300](../../scratchpad/f346_run.out),
-  [after](../../scratchpad/f346_after.out)). The VG-8020 with an NMS 1200 agrees
+  ([before and the CF-3300](../../evidence/f346_run.out),
+  [after](../../evidence/f346_after.out)). The VG-8020 with an NMS 1200 agrees
   where it could be read (0 after a data disk, `Illegal function call` without
   the POKE); its rows after a DOS boot came back blank to the text capture.
 - **The two page-1 switches stayed live after `A>BASIC`** (fixed 2026-10-23,
@@ -252,19 +252,19 @@ area on both machines.
   CF-3300 nothing changed, before a DOS session and after one. zerobas, after
   `A>BASIC`, rewrote slot 3's subslot register, because both entries still
   pointed at their DOS bodies
-  ([before](../../scratchpad/f368use_run.out),
-  [after](../../scratchpad/f368use_after.out)). Starting BASIC from DOS now
+  ([before](../../evidence/f368use_run.out),
+  [after](../../evidence/f368use_after.out)). Starting BASIC from DOS now
   turns them back into plain returns, as they are before any DOS session.
   Typing the routine in line by line had not worked: the lines landed in the
-  CF-3300's date question ([`f368bas_nodos.out`](../../scratchpad/f368bas_nodos.out)).
+  CF-3300's date question ([`f368bas_nodos.out`](../../evidence/f368bas_nodos.out)).
 - **A disk's boot code took another road after D-TPAP1** (fixed 2026-10-23,
   D-BOOTREGS). Re-running the disk collection after the page-1 fix showed four
   `fray` disks stuck where they used to reach their menu. Breakpoints on our own
   observed addresses, reading only registers and RAM data, found four
   differences from the CF-3300 in what the boot code finds
-  ([`fray_c01e.out`](../../scratchpad/fray_c01e.out),
-  [`wboot_run.out`](../../scratchpad/wboot_run.out),
-  [`bootcallf_run.out`](../../scratchpad/bootcallf_run.out)): the two
+  ([`fray_c01e.out`](../../evidence/fray_c01e.out),
+  [`wboot_run.out`](../../evidence/wboot_run.out),
+  [`bootcallf_run.out`](../../evidence/bootcallf_run.out)): the two
   registers, the jump at `&H0000`, the BDOS with RAM in page 1, and the
   inter-slot call to a mis-marked slot. The boot code's `RST &H30` to "slot
   `&H80`" is answered from RAM on the CF-3300; zerobas had started handing it to
@@ -274,17 +274,17 @@ area on both machines.
   the disk system to search for its program, open it and read it; on zerobas
   the search was not answered and the machine fell back to BASIC. A breakpoint
   on `&HF37D`, reading only registers, showed the CF-3300 answering all five
-  calls ([`bootpath_robocop_bdos.out`](../../scratchpad/bootpath_robocop_bdos.out));
+  calls ([`bootpath_robocop_bdos.out`](../../evidence/bootpath_robocop_bdos.out));
   zerobas now answers them with the same results
-  ([`bdosb_robocop_ret.out`](../../scratchpad/bdosb_robocop_ret.out)). The game
+  ([`bdosb_robocop_ret.out`](../../evidence/bdosb_robocop_ret.out)). The game
   itself then still behaves differently on the two machines.
 - **From a BASIC program the BDOS door led into BASIC** (fixed 2026-10-21,
   D-BDOSBASIC slice 2). A `USR` routine asking for a file search got a
   meaningless answer on zerobas and `A=0` with the file's entry on the CF-3300
-  ([`bdos_sfirst.out`](../../scratchpad/bdos_sfirst.out)): the jump at
+  ([`bdos_sfirst.out`](../../evidence/bdos_sfirst.out)): the jump at
   `&HF37D` pointed into the disk system, which is not switched in while BASIC
   runs. It now goes through a routine that switches it in
-  ([`bdosb2_sfirst_zb.out`](../../scratchpad/bdosb2_sfirst_zb.out)).
+  ([`bdosb2_sfirst_zb.out`](../../evidence/bdosb2_sfirst_zb.out)).
 
 - **The character to print is in register E, not A** (2026-06-30). Reading A
   worked for the first lines of the boot and printed garbage for everything

@@ -1,7 +1,7 @@
 # D-NGRAM12 — one `load_commit_prog` for the tape and disk program loaders
 
 *2026-08-30. `basic/cload.asm` (body + alias + one widened jump). Arms
-`scratchpad/ngram12_knives.py`, scored on the STANDING batteries
+`evidence/ngram12_knives.py`, scored on the STANDING batteries
 `runtail-acceptance` (disk) and `castail-acceptance` (tape).*
 
 **Cost: −21 B** — main page 1 323 → **344 B** free. Low region, sub p0 and sub
@@ -143,7 +143,7 @@ runner refuses on any. **An unread row is not a moved row.**
 
 ## 8. What the ranking said, and what it was worth
 
-`scratchpad/ngram_sweep.py --main` ranked this shape **first among live
+`evidence/ngram_sweep.py --main` ranked this shape **first among live
 candidates at 19 B**, priced as a shared tail — one site keeping the body, the
 other paying a 3 B jump. It is worth **22 gross** instead, because `dpl_done`'s
 *whole body* is the run and an alias costs nothing.

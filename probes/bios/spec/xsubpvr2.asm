@@ -20,7 +20,7 @@
 ;   +32..+175 the first 48 changed VRAM bytes (address hi, lo, value read), +176..+303 the first 32 changed work-area
 ;   bytes (address lo, hi, before, after), +304..+417 the VDP state before, +418..+531 after (@vdpfull's 114 bytes).
 ; Run: python3 -u probes/bios/biosl_run.py probes/bios/spec/xsubpvr2.asm --row msx2all
-; Decode: python3 scratchpad/xsubpvr_decode.py scratchpad/AE_xsubpvr2_msx2.out
+; Decode: python3 evidence/xsubpvr_decode.py evidence/AE_xsubpvr2_msx2.out
 ;
 ; CLEAN-ROOM: 100% own code; published BIOS entries and work-area cells, the VDP's published ports, the VDP's
 ; registers read by the debugger.

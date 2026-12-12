@@ -64,9 +64,9 @@
       lines** (0 before, 0 after). So the decidable half hides no bytes today;
       the file-level walk is worth building only for the 24 undecidable spans,
       with an expected yield measured at zero for their decidable siblings.
-      Scouts: [`scratchpad/endif_walk_sweep.py`](../../scratchpad/endif_walk_sweep.py),
-      [`scratchpad/endif_walk_verdict.py`](../../scratchpad/endif_walk_verdict.py),
-      [`scratchpad/endif_walk_impact.py`](../../scratchpad/endif_walk_impact.py).
+      Scouts: [`evidence/endif_walk_sweep.py`](../../evidence/endif_walk_sweep.py),
+      [`evidence/endif_walk_verdict.py`](../../evidence/endif_walk_verdict.py),
+      [`evidence/endif_walk_impact.py`](../../evidence/endif_walk_impact.py).
       🎚️ APPARATUS — predecessor walk
       🤖 AUTONOMOUS — the reference or a gate settles it; finishable unattended
       (include half SHIPPED 2026-08-28 with 16 B recovered; what remains is the

@@ -11,7 +11,7 @@ unchanged tree gave two different answers, and the wrong run was byte-identical
 to the previous knife's (docs/spec-basic-ngram2.md §3). Build non-determinism was
 excluded first: three consecutive builds are byte-identical and converge in one pass.
 
-Most knife runners in `scratchpad/` already hash the built images, and the
+Most knife runners in `evidence/` already hash the built images, and the
 established shape (`circmiss_knives.py`) also does `rm -rf build` first so the
 rebuild cannot be skipped. This module is the one shared implementation, with a
 gate so a runner cannot quietly omit it. Specs distinguish "the cut reached the
@@ -47,7 +47,7 @@ IMAGES = ("build/zerobas-main-eu.rom", "build/sub.rom", "build/disk.rom",
 # a property of the row and of the cut, not of the rest of the ROM. So it goes stale when the rows, the cut rules,
 # the keyword set or the dispatch shape the cuts patch change -- not on any ROM change (a disk-ROM or a handler
 # change leaves it standing; the row's own verdict is the sweep pin's, rebuilt every run).
-SCOPE_FILES = ("probes/basic/basic_probe_kwsweep.py", "scratchpad/kwknife.py", "basic/kwtable.inc")
+SCOPE_FILES = ("probes/basic/basic_probe_kwsweep.py", "evidence/kwknife.py", "basic/kwtable.inc")
 SCOPE_BLOCKS = (("basic/field.asm", "stmt_table:", "STMT_TABLE_ROWS"),
                 ("basic/islands.asm", "ev_ff_argtab:", "ev_ff_argtab_len"))
 

@@ -283,7 +283,7 @@ dfn_delim:
 ; descriptor moves into the slot and the temp's length goes to 0, so the body
 ; has exactly one owner (strheap_gc requires distinct roots). The emptied temp
 ; entry is released with the call (fn_sn / fn_ld).
-; Evidence: scratchpad/fnalias2_scout.out.
+; Evidence: evidence/fnalias2_scout.out.
 dfn_body:
                 ld      a,low FN_PAREA
                 ld      (FN_FEND),a         ; the callee's frame starts empty
@@ -515,7 +515,7 @@ fnf_save:
                                             ; last byte is a pad nothing reads
                                             ; (14 B at top level, as on both
                                             ; references)
-                                            ; Evidence: scratchpad/fnram_run.out.
+                                            ; Evidence: evidence/fnram_run.out.
                 ld      hl,(CSP)
                 or      a
                 sbc     hl,bc               ; HL = base = CSP - (size + 4)

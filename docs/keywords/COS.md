@@ -74,8 +74,8 @@ Error 13
 ```
 
 Run on the VG-8020 and on zerobas on 2026-10-09; both print exactly this
-([`kwdoc_cos.out`](../../scratchpad/kwdoc_cos.out), from
-[`kwdoc_examples.py`](../../scratchpad/kwdoc_examples.py)).
+([`kwdoc_cos.out`](../../evidence/kwdoc_cos.out), from
+[`kwdoc_examples.py`](../../evidence/kwdoc_examples.py)).
 
 ## The specification
 
@@ -102,7 +102,7 @@ with the rule even where its digits differ.
 **Evidence.** One probe, [`probes/basic/spec/ktrans.py`](../../probes/basic/spec/ktrans.py) (the maths region's
 second, on the shared RAM-record harness [`ramrec.py`](../../probes/basic/spec/ramrec.py) and the frame of
 [`kmath.py`](../../probes/basic/spec/kmath.py)), typed on both machines; run file
-[`scratchpad/KTR_run1.out`](../../scratchpad/KTR_run1.out) (2026-11-24, all groups; zerobas's side on that day's build). The
+[`evidence/KTR_run1.out`](../../evidence/KTR_run1.out) (2026-11-24, all groups; zerobas's side on that day's build). The
 argument is `READ` into a variable of the case's own type (`N%`, `N!` or `N#`) and that variable's own bytes are
 recorded before the call. Each case is evaluated twice: `R=COS(N)`, with `R` a double whose 8 bytes are recorded,
 and `Q=USR(COS(N))`, where `USR` is the probe's own 18-byte routine (POKEd above `CLEAR`'s limit) that copies
@@ -204,7 +204,7 @@ The one rung not yet proven is **RAM usage**: `COS` uses the same amount of free
   `-6.2831853071796E-14` on the VG-8020 and `-3.3808E-15` here. The angle in
   14 digits is 3.4E-15 past π/2, so the true cosine is -3.38076868E-15; the
   VG-8020's answers near the zeros of `SIN`, `COS` and `TAN` come in whole
-  steps of 2π·1E-14 instead ([readings](../../scratchpad/coshalfpi_measure.out)).
+  steps of 2π·1E-14 instead ([readings](../../evidence/coshalfpi_measure.out)).
   Found by a table-printing program written for the program ladder.
 - **`COS` arrived with `SIN` and `TAN` on 2026-07-14**, built on one shared
   calculation; a review the same day added the rows that pin the huge-angle
@@ -220,7 +220,7 @@ The one rung not yet proven is **RAM usage**: `COS` uses the same amount of free
   tangent did (2026-09-14).
 - **The whole error set was measured on the reference** (D-KWT6, 2026-09-27):
   wrong type, no argument, an extra argument and `COS(1E38)`; zerobas matched
-  every case ([`t6enum_b2.out`](../../scratchpad/t6enum_b2.out)).
+  every case ([`t6enum_b2.out`](../../evidence/t6enum_b2.out)).
 
 ## Where it lives
 

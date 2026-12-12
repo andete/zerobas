@@ -17,7 +17,7 @@ types a line during the churn:
   * `gaps` -- frame-to-frame intervals over 30 ms while the program ran, and
     the longest. PASS: no more such gaps than the VG-8020 (none) and none over
     50 ms. The COUNT is the binding half: the arrays knife lost a key with its
-    longest gap at 35 ms -- 51 of them (scratchpad/gcdi_knife.out).
+    longest gap at 35 ms -- 51 of them (evidence/gcdi_knife.out).
   * the typed line must arrive whole, as on the VG-8020 (the control).
 
 Clean-room: typed keys and a tape in; the printer port and work-area RAM

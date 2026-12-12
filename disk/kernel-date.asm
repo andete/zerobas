@@ -15,7 +15,7 @@
 ; boot_call0 -- step 5: calls the boot sector's code at $C01E with Cy = 0 ("custom boot") under the DOS_TRY
 ; mark, so a boot loader that falls back to $4022 from this call asks the date as the references do.
 ; As in dos_handoff, the mark as it was comes back if the code returns.
-; Evidence: scratchpad/diskcorpus_rerun2.out.
+; Evidence: evidence/diskcorpus_rerun2.out.
 boot_call0:
                 ld      hl, (BASENT_REQ)
                 push    hl
@@ -146,10 +146,10 @@ bsr_borrow:
 ; FAT_FIRSTCLUS / FAT_FILESIZE) into BDOS_WRFIRST / BDOS_WRBYTES before fat_dir_update, which writes
 ; FWR_FIRST / FWR_BYTES: at a close those still hold the last-written file's values. Entered only by
 ; `call` (cr_dir).
-; Evidence: scratchpad/mb_5e10.out, scratchpad/mbtime_run.out.
+; Evidence: evidence/mb_5e10.out, evidence/mbtime_run.out.
 cr_copy1:
                 call    wrblk_set_wrfirst   ; BDOS_WRFIRST := FAT_FIRSTCLUS
-; Evidence: scratchpad/AE_bfiles_u1.out, scratchpad/padwatch_4ede.out.
+; Evidence: evidence/AE_bfiles_u1.out, evidence/padwatch_4ede.out.
 cr_copy2:                                   ; (cr_copy1's second half, disk/kernel.asm)
                 ld      hl, FAT_FILESIZE
                 call    to_wrbytes
@@ -161,7 +161,7 @@ bb_setrnd:
                 rrca
                 and     $80
                 ld      h, a                ; H = RS's low bit, at bit 7 (RS 1: HL = $8012)
-                ; Evidence: scratchpad/setrnd_run2.out.
+                ; Evidence: evidence/setrnd_run2.out.
                 ld      a, $12              ; A = L = $12
                 ld      l, a
                 ret
@@ -182,7 +182,7 @@ gdate_handler:
 ; install_f365 -- copies f365_iord_tmpl to $F365. build_resident (init.asm) reaches it by a single 3-byte
 ; `call`: an inline copy there overflows that region's canonical-address budget and 3-pass assembly
 ; silently emits an empty object file (tier2-m15-spec.md §7.1/§7.2).
-; Evidence: scratchpad/sdatemem.out.
+; Evidence: evidence/sdatemem.out.
 install_f365:
                 ld      hl, f365_iord_tmpl
                 ld      de, F365_STUB
@@ -245,7 +245,7 @@ rnd_tab:
 
 ; choice_txt -- CHOICE's menu (disk/driver.asm `choice`): the CF-3300's text, with the $00. The CR LF in
 ; front is fmt_dlg's, after the drive echo (choice_txt - 2): the CF-3300 leaves a blank line there.
-; there (scratchpad/AE_sliceC_fmtrow.out).
+; there (evidence/AE_sliceC_fmtrow.out).
                 db      13, 10
 choice_txt:
                 db      13, 10, "1 - 1 side"
@@ -297,7 +297,7 @@ stime_body:
                 jr      c, st_res
                 ld      a, 99               ; hundredths > 99 -> Cy: the CF-3300 answers $FF to 100
                 cp      e                   ; under MSX-DOS too (BDOSXT row 11)
-; Evidence: scratchpad/XT_stock.out.
+; Evidence: evidence/XT_stock.out.
 st_res:
                 sbc     a, a                ; A = $FF refused / 0 taken
                 ld      b, h
@@ -311,7 +311,7 @@ dxw_bad:
                 ds      $55FF - $, $00  ; pad to the $55FF VERIFY entry
 k_55FF:                                     ; BDOS $2E VERIFY entry
 ; verify_body -- BDOS $2E VERIFY ($55FF's and bdos_tab's): VERIFY_F := E; A = E, E kept (published contract).
-; Evidence: scratchpad/AE_dc_padwatch.out, scratchpad/AE_verify1.out.
+; Evidence: evidence/AE_dc_padwatch.out, evidence/AE_verify1.out.
 verify_body:
                 ld      a, e                ; E kept for DSKIO's write
                 ld      (VERIFY_F), a
@@ -425,7 +425,7 @@ hkc_body:
                 jp      c,hkc_io            ; A = 2
                 ; a '?' source goes to hkc_resolve: one match copies (`A1.*` / `A1.T?T`), no match is 53, two or more copy
                 ; every match
-                ; Evidence: scratchpad/copywild_run6.out.
+                ; Evidence: evidence/copywild_run6.out.
                 ld      hl,COPY_SRC
                 ld      b,11
 hkc_wild:       ld      a,(hl)

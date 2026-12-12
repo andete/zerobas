@@ -4,11 +4,11 @@
       own FORMAT goes through the disk ROM's $4025 and works).
       🤖 **AUTONOMOUS** — measure first.
       C-BIOS's $0147 is `call H_FORM`; zerobas's H_FORM handler needed zerobas BASIC (main's key source through
-      calbak, BASIC's STREND) and CRASHED there ([AE_biosformat_knife.out](../../scratchpad/AE_biosformat_knife.out)). Since 2026-11-27 hk_format_gate refuses
-      (Cy = 1) unless zerobas BASIC's marker ZB_HOST is set ([AE_biosformat1.out](../../scratchpad/AE_biosformat1.out)). fmt_dos is no target: its work area is
+      calbak, BASIC's STREND) and CRASHED there ([AE_biosformat_knife.out](../../evidence/AE_biosformat_knife.out)). Since 2026-11-27 hk_format_gate refuses
+      (Cy = 1) unless zerobas BASIC's marker ZB_HOST is set ([AE_biosformat1.out](../../evidence/AE_biosformat1.out)). fmt_dos is no target: its work area is
       the TPA from $0100, which is the CALLER when a program calls $0147.
-      📏 **MEASURED FROM AN MSX-DOS PROGRAM (2026-12-04, D-FOREIGNBASIC step 2; scratchpad/xbiosfmt.py + biosfmt.asm,
-        scratchpad/AE_biosfmt_cf.out, AE_biosfmt_nobasic.out):** FMTB.COM, run from AUTOEXEC.BAT, CALSLTs $0147 in the main
+      📏 **MEASURED FROM AN MSX-DOS PROGRAM (2026-12-04, D-FOREIGNBASIC step 2; evidence/xbiosfmt.py + biosfmt.asm,
+        evidence/AE_biosfmt_cf.out, AE_biosfmt_nobasic.out):** FMTB.COM, run from AUTOEXEC.BAT, CALSLTs $0147 in the main
         ROM's slot. The CF-3300: the SAME dialogue as CALL FORMAT -- "Drive name? (A,B)", its four-line menu, "?", "Strike
         a key when ready", "Format complete" -- in MSX-DOS's SCREEN 1; it returns A = 0, carry clear, SP balanced
         ($D529), 67 s after the call (choice 2). The CPU's writes during the call, per 256-byte page (addresses only):
@@ -24,6 +24,6 @@
       ✅ **CLOSED 2026-12-04 (D-FOREIGNBASIC slice C):** hk_format_gate (disk/kernel.asm, beside fmt_dos) runs the
         dialogue on any host that is not zerobas BASIC -- keys through our own CHGET body, the work area from $8000.
         FMTB.COM on the BASIC-less C-BIOS: the dialogue, "Format complete", back with A = 0, carry clear, SP $D529
-        balanced; writes $8000-$9Cxx ([AE_sliceC_biosfmt_nobasic.out](../../scratchpad/AE_sliceC_biosfmt_nobasic.out)). Still unmeasured: a ROM / boot program.
+        balanced; writes $8000-$9Cxx ([AE_sliceC_biosfmt_nobasic.out](../../evidence/AE_sliceC_biosfmt_nobasic.out)). Still unmeasured: a ROM / boot program.
       NEXT (was): on the CF-3300, call $0147 from an MSX-DOS program and from a ROM / boot program (RAM reads only): which
       dialogue, which keys, and which RAM it uses as the track buffer; then give the BASIC-less path that.

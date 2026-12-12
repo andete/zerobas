@@ -559,7 +559,7 @@ d.s4.40k   DRAW"S4BU40000"    ALL THREE  0 , 7 , 58308
 ```
 
 **`S4` and the boot default are different states on both references.** §3 of
-`scratchpad/g6_draw_notes.md` fitted `distance = signed16((n×S) mod 65536) ÷ 4`
+`evidence/g6_draw_notes.md` fitted `distance = signed16((n×S) mod 65536) ÷ 4`
 on five points and falsified it on seven more, and every one of those twelve set
 `S` first. The model is right; the class it was fitted on never contained the
 default, and the multiply is the identity everywhere except the wrap — so a
@@ -585,7 +585,7 @@ question?*
 ### 11.1 Round 1 — 10 of 11 exact, and the miss is the finding
 
 Every value below was written down before the run
-(`scratchpad/dscale_predictions.md`), traced through `sub/graphics.asm`'s
+(`evidence/dscale_predictions.md`), traced through `sub/graphics.asm`'s
 `gdo_dir → gdrw_arg_opt → gdrw_scale → gdrw_axis → gdrw_rotate → gdrw_move_rel`
 chain over the probe's `PSET(7,4)` seed.
 
@@ -663,7 +663,7 @@ cuts', which is the only way the tree can state that.
 price and the walls. The single miss is `d.s4.8k`, and its two halves split the
 way §10.8 predicted they would: **the zb column, traced through the source, was
 exact; the reference column, extrapolated from a fitted model, was wrong.** The
-model in question (`scratchpad/g6_draw_notes.md` §3) was fitted on five points
+model in question (`evidence/g6_draw_notes.md` §3) was fitted on five points
 and falsified on seven fresh pairs — nineteen readings, not one of them at
 `$8000`, because a fit-then-falsify method finds a single-value exception only
 by landing on it exactly.

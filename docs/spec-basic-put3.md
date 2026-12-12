@@ -1,6 +1,6 @@
 # D-PUT3 — the third `PUT` of a session hangs, untrappably — and D-RECLEN's straddle premise is refuted
 
-*2026-08-30. Probe `scratchpad/reclen_probe.py`, 15 rows, National CF-3300 vs the
+*2026-08-30. Probe `evidence/reclen_probe.py`, 15 rows, National CF-3300 vs the
 repack. **Measurement only — no code change.** Two findings, one of which was not
 the question being asked.*
 

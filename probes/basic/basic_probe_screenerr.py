@@ -394,7 +394,7 @@ def program(kind: str, stmt: str) -> list[str]:
 # `]`. Neither prompt is a bracket, so the reading is prompt-independent BY
 # CONSTRUCTION. That argument is not what this rests on: the whole report was
 # diffed row-by-row against a run taken BEFORE the conversion, and every row was
-# identical (scratchpad/sncap/rowdiff.py).
+# identical (evidence/sncap/rowdiff.py).
 SIG = probe_signal.Tally()
 
 
@@ -419,7 +419,7 @@ def run_side(side: str, only: list[str]) -> dict:
     silently.
     ⚠️ THE ROW STILL SAYS `ok` IN BOTH MODES, because all three sides agree on
     the polluted value too. Cross-side agreement cannot see this; only
-    `scratchpad/batchcheck.py`'s both-ways diff can.
+    `evidence/batchcheck.py`'s both-ways diff can.
     🟢 Its sibling `penderr` -- a byte-identical run_side -- IS convertible: the
     difference there is only the signal tally. Same shape, different verdict,
     which is why each one gets the control rather than an argument by analogy."""

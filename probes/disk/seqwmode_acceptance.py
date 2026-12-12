@@ -13,7 +13,7 @@ records of 128 B, record k all 'A'+k):
   W4 FMAKE Z, FOPEN A (a reader), SEQWRITE Z, FCLOSE the reader, SEQWRITE Z, FCLOSE Z -> "zw", 256 B
 Each W row prints the four calls' A, then the FCB's CR and size; the F rows are Disk BASIC's reading of
 the files afterwards (LOF and each record's first byte). PIN = the CF-3300's lines
-(scratchpad/AE_s4wrmode.out, 2026-11-30); the pre-S4 ROM gave W1 0 255 255 0 / A.DAT ABCD, W2 / W4 the
+(evidence/AE_s4wrmode.out, 2026-11-30); the pre-S4 ROM gave W1 0 255 255 0 / A.DAT ABCD, W2 / W4 the
 same $FF class (the knife, same file). Black box: our program, the published BDOS contract.
 Exit 0 every line as the CF-3300; 1 a difference; 2 no reading.
     python3 -u probes/disk/seqwmode_acceptance.py [--cf]

@@ -115,8 +115,8 @@ Error 13
 Line 20 shows the zone rule: `B` goes to column 14, but the next zone would
 not fit in 40 columns, so `C` starts a new line.
 Run on the VG-8020 and on zerobas on 2026-10-09; both print exactly this
-([`kwdoc_print.out`](../../scratchpad/kwdoc_print.out), from
-[`kwdoc_examples.py`](../../scratchpad/kwdoc_examples.py)).
+([`kwdoc_print.out`](../../evidence/kwdoc_print.out), from
+[`kwdoc_examples.py`](../../evidence/kwdoc_examples.py)).
 
 ## Differences from the reference
 
@@ -147,8 +147,8 @@ the set of documented work-area cells each machine writes is not the same.
   next statement: at the end of a line that was already the next line, so `ERL`
   named the wrong line and `RESUME NEXT` skipped that line's first statement.
   Both now raise at once, as on the VG-8020
-  ([readings](../../scratchpad/pustype2_measure.out),
-  [`RESUME NEXT`](../../scratchpad/resnexteol_measure.out)); gate
+  ([readings](../../evidence/pustype2_measure.out),
+  [`RESUME NEXT`](../../evidence/resnexteol_measure.out)); gate
   `pustype-acceptance`.
 
 - **`PRINT` kept its own list of which items are strings, and it had drifted**
@@ -176,8 +176,8 @@ the set of documented work-area cells each machine writes is not the same.
   Measuring it found two more: `+.##` and `$$.##` were not taken as fields,
   and a sign after the field (`+#.##-`) replaced the one in front instead of
   printing as itself (`+0.25-`)
-  ([measured](../../scratchpad/puneglead_measure.out),
-  [both signs](../../scratchpad/puneglead_both.out)).
+  ([measured](../../evidence/puneglead_measure.out),
+  [both signs](../../evidence/puneglead_both.out)).
 - **A number too small or too large for `PRINT`'s plain form printed its
   digits as if it were neither** (fixed 2026-10-29, D-PUTINY). `PRINT` writes
   such a value in E form (` 3.38081E-15 `), and `PRINT USING`'s fixed fields
@@ -187,15 +187,15 @@ the set of documented work-area cells each machine writes is not the same.
   into the places like any other; a large one prints `%`, a space and the E
   form, whatever the field (`% 1E+15`, and its minus sign is dropped). Found by
   a table-printing program written for the program ladder
-  ([measured](../../scratchpad/putiny_measure.out),
-  [large values](../../scratchpad/putiny_big.out)).
+  ([measured](../../evidence/putiny_measure.out),
+  [large values](../../evidence/putiny_big.out)).
 - **`PRINT USING "**$##.##"` put the `$` at the left edge** (fixed
   2026-10-29, D-PUSTARDOL): `$***5.00` here, `***$5.00` on the VG-8020,
   which floats the `$` right before the digits and after any sign
   (`**-$5.00`; `+**$##.##` gives `***+$5.00`). Twelve shapes, all the same
   way. Found by a household-ledger program written for the project's program
-  ladder ([before](../../scratchpad/pustardol_measure.out),
-  [after](../../scratchpad/pustardol_after.out)).
+  ladder ([before](../../evidence/pustardol_measure.out),
+  [after](../../evidence/pustardol_after.out)).
 - **`TAB(`, `SPC(`, `POS` and `CSRLIN` arrived together on 2026-07-27**
   ([spec-basic-cursor-cluster.md](../spec-basic-cursor-cluster.md)). Before
   that `TAB(5)` was read as element 5 of an array — and `PRINT TAB(99999)`

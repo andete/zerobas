@@ -2,7 +2,7 @@
 ; SPDX-License-Identifier: BSD-2-Clause
 ;
 ; XPCMPLY2 -- goldfish pass 1, docs/turbor/main/PCMPLY.md: xpcmply.asm (same code, same record, same decoder:
-; scratchpad/xpcmply_decode.py) with a new case table, on the two turbo R references (--row turbor: FS-A1GT vs
+; evidence/xpcmply_decode.py) with a new case table, on the two turbo R references (--row turbor: FS-A1GT vs
 ; FS-A1ST). Added data: P4 = `10 00 05 20` (xpcmcmp.asm's case 0) at RAM $8300 (page 2) and at VRAM $08000.
 ; Added per-case field (the table's 12th byte, unused in xpcmply): non-zero = $FCB1 := it after the start CHGCPU.
 ;   0-4   the $00 code outside R800 DRAM / RAM / rate code 0: P4 from VRAM (R800 DRAM), from the Z80, from R800 ROM,

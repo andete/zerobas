@@ -90,8 +90,8 @@ Error 13
 ```
 
 Run on the VG-8020 and on zerobas on 2026-10-09; both print exactly this
-([`kwdoc_fix.out`](../../scratchpad/kwdoc_fix.out), from
-[`kwdoc_examples.py`](../../scratchpad/kwdoc_examples.py)).
+([`kwdoc_fix.out`](../../evidence/kwdoc_fix.out), from
+[`kwdoc_examples.py`](../../evidence/kwdoc_examples.py)).
 
 ## The specification
 
@@ -110,7 +110,7 @@ The tables are generated from the checks, so a sentence here cannot say more tha
 
 **Evidence.** One probe, [`probes/basic/spec/kmath.py`](../../probes/basic/spec/kmath.py) (the maths region's first,
 on the shared RAM-record harness [`ramrec.py`](../../probes/basic/spec/ramrec.py)), typed on both machines; run file
-[`scratchpad/KMA_run1.out`](../../scratchpad/KMA_run1.out) (2026-11-24; zerobas's side on that day's build). The
+[`evidence/KMA_run1.out`](../../evidence/KMA_run1.out) (2026-11-24; zerobas's side on that day's build). The
 argument is `READ` into a variable of the case's own type (`N%`, `N!` or `N#`) and that variable's own bytes are
 recorded before the call, so the rules work from the exact value given. Each case is evaluated twice: `R=FIX(N)`,
 with `R` a double whose 8 bytes are recorded, and `Q=USR(FIX(N))`, where `USR` is the probe's own 18-byte routine
@@ -218,7 +218,7 @@ variables differs.
   sides, which is exactly where the two keywords part ways.
 - **The whole error set was measured on the reference** (D-KWT6, 2026-09-27):
   wrong type, no argument, an extra argument and `FIX(-1E38)`; zerobas matched
-  every case ([`t6enum_b2.out`](../../scratchpad/t6enum_b2.out)).
+  every case ([`t6enum_b2.out`](../../evidence/t6enum_b2.out)).
 
 ## Where it lives
 

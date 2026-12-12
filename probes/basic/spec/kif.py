@@ -65,7 +65,7 @@ FX = [
     ("IF", "WP%=1:IF 1 THEN:" + O + "2", {}, "THEN followed by a colon"),
 ]
 
-# GROUP FY -- goldfish pass 1 (scratchpad/REVIEW-m2-gkwif.md): the cases that separate the rules' rivals. A subs key
+# GROUP FY -- goldfish pass 1 (evidence/REVIEW-m2-gkwif.md): the cases that separate the rules' rivals. A subs key
 # "noend" leaves line n WITHOUT the appended `:GOTO n+25` (it falls through to n+1, which records): the only way a
 # line can END at THEN or ELSE.
 FY = [
@@ -148,7 +148,7 @@ def load(group=None, run=RUN):
     if group is None:
         parts = [load(g, run) for g in GROUPS]
         return {who: [c for p in parts for c in p[who]] for who in ("ref", "zb")}
-    sec = ramrec.read_section(os.path.join(ROOT, "scratchpad", run), group)
+    sec = ramrec.read_section(os.path.join(ROOT, "evidence", run), group)
     _, cases = program(group)
     out = {}
     for who, h in sec.items():

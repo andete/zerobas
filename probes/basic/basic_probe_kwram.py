@@ -22,7 +22,7 @@ ruled 2026-09-30, all three recommendations taken:
 T4 ticks (tools/tier_table.py) when every authored FORM of the keyword has a row
 whose (a) and (b) both pass.
 
-🎯 THE INSTRUMENT IS D-RAMFOOT's (scratchpad/ramfoot_probe.py), unchanged in
+🎯 THE INSTRUMENT IS D-RAMFOOT's (evidence/ramfoot_probe.py), unchanged in
 method: a `write_mem` watchpoint over $E001..$FFFF counts only while a window
 the program opens and closes itself is open (`POKE&HE000,201/202`), each window
 tagged by the case's own index (`POKE&HE002,n`) so a lost window cannot shift

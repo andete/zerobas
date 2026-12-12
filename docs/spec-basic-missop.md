@@ -56,7 +56,7 @@ A SCOPE CLAIM AND NOT A COVERAGE ONE** ([[a-hand-listed-denominator-is-a-scope-c
 
 ## 3. The instrument
 
-`scratchpad/missop_probe.py` — D-TRAPSVC's shape: whole programs,
+`evidence/missop_probe.py` — D-TRAPSVC's shape: whole programs,
 **boot-per-case**, on **both references and zerobas**, one fenced value per row,
 a non-numeric fence rejected as the source echo ([[trapsvc-echo-fence]]).
 
@@ -76,7 +76,7 @@ scrape reads a zeroed pattern table as 960 blanks.
 
 ---
 
-## 4. The measurement — 26 rows × 3 machines, `scratchpad/missop_probe.out`
+## 4. The measurement — 26 rows × 3 machines, `evidence/missop_probe.out`
 
 `[ERR R]`. **The two references agree with each other on all 26 rows**, so every
 row is a want or a green.
@@ -258,14 +258,14 @@ here the cited row was not even green for the wrong reason, it was green for a
 
 ## 9. What was run
 
-`scratchpad/missop_probe.py` (26 rows × 3 machines, boot-per-case, 78 runs) →
-`scratchpad/missop_probe.out`; the four design discriminators first run alone →
-`scratchpad/missop_disc.out`; `scratchpad/missop_blast.py` (11 rows × 3) against
-both the wide and the narrowed build → `scratchpad/missop_blast_wide.out` and
-`scratchpad/missop_blast.out`; the narrowed build's verb matrix →
-`scratchpad/missop_after2_zb.out`. Predictions were written before each round:
-`scratchpad/missop_fix_predictions.md`. Knives: `scratchpad/missop_knives.py` →
-`scratchpad/missop_knives.out`. Gates in §15.
+`evidence/missop_probe.py` (26 rows × 3 machines, boot-per-case, 78 runs) →
+`evidence/missop_probe.out`; the four design discriminators first run alone →
+`evidence/missop_disc.out`; `evidence/missop_blast.py` (11 rows × 3) against
+both the wide and the narrowed build → `evidence/missop_blast_wide.out` and
+`evidence/missop_blast.out`; the narrowed build's verb matrix →
+`evidence/missop_after2_zb.out`. Predictions were written before each round:
+`evidence/missop_fix_predictions.md`. Knives: `evidence/missop_knives.py` →
+`evidence/missop_knives.out`. Gates in §15.
 
 ## 10. ✅ AS BUILT — 5 B at its own label, funded by a 7 B promotion
 
@@ -315,12 +315,12 @@ restored immediately.
 ## 11. ✅ AS MEASURED — 16 DIFF → 3, and one prediction MISSED
 
 ⚠️ The table below was taken on the 6 B draft and **re-taken byte-for-byte on
-the narrowed 5 B build** (`scratchpad/missop_after2_zb.out`): all 26 verb-matrix
+the narrowed 5 B build** (`evidence/missop_after2_zb.out`): all 26 verb-matrix
 readings are identical on both, which is the point of §13.2's claim that the
 narrowing changes only the seven sites that were never this slice's subject.
 
 Row predictions were written before the edit
-(`scratchpad/missop_fix_predictions.md`): **14 of 16 close, `key.val` and
+(`evidence/missop_fix_predictions.md`): **14 of 16 close, `key.val` and
 `midd.val` stay**. Measured: **13 close**, and the extra miss is a finding.
 
 | | predicted | measured | |
@@ -383,7 +383,7 @@ jumps *over* `ev_f_empty` to `ev_f_defer`, so the two codes never meet.
 
 ## 12. 🔬 Knives — 3 of 3 EXACT, and one of them re-creates the bug
 
-`scratchpad/missop_knives.py`. Each knife is size-neutral, is preceded by
+`evidence/missop_knives.py`. Each knife is size-neutral, is preceded by
 `rm -rf build`, restores by WRITING THE BYTES, and asserts that
 `basic-reloc.rom` + the merged image moved and **`sub.rom` did not**. All three
 score the **union of both probes — 37 rows** (26 verb matrix + 11 blast
@@ -493,11 +493,11 @@ was required and what is here cannot start one*.
 ---
 
 
-## 14. The blast radius, measured — `scratchpad/missop_blast.py`
+## 14. The blast radius, measured — `evidence/missop_blast.py`
 
 11 rows × 3 machines, run against the **wide** build
-(`scratchpad/missop_blast_wide.out`) and again against the **narrowed** one
-(`scratchpad/missop_blast.out`).
+(`evidence/missop_blast_wide.out`) and again against the **narrowed** one
+(`evidence/missop_blast.out`).
 
 | row | statement | refs | wide | narrowed | |
 |---|---|---|---|---|---|
@@ -552,7 +552,7 @@ are independent of this slice — §12 reports what the knives actually said.
 
 ## 15. Gates — 34 of 34 green, on the shipping tree
 
-`scratchpad/missop_final.out`, from a clean build, ROMs `abfefa7f` /
+`evidence/missop_final.out`, from a clean build, ROMs `abfefa7f` /
 `34bb8554` / `a8173c25` throughout (**`sub.rom` unmoved**):
 
 `basic-reloc`, `unit-test`, `deadcode`, `wall-assertion-check`,
@@ -580,7 +580,7 @@ own `scope_holds()`. Filed.
 The 5 B was funded by promoting `basic/title.asm` out of page 1. **Every probe
 program in this tree opens with `CLS`**, which wipes the startup header — so not
 one of the 34 gates above would notice if `show_title` stopped printing.
-`scratchpad/missop_circle.py`'s `banner` row runs a program with no `CLS` and
+`evidence/missop_circle.py`'s `banner` row runs a program with no `CLS` and
 asserts the header text is on screen: **PRESENT.** ⚠️ It is a one-off, not a
 gate. Filed.
 
@@ -588,7 +588,7 @@ gate. Filed.
 
 ## 16. 🔴 CIRCLE has FOUR of these slots, not one — measured
 
-`scratchpad/missop_circle.out`, 5 rows × 3 machines. `circle.val`'s survival
+`evidence/missop_circle.out`, 5 rows × 3 machines. `circle.val`'s survival
 (§11.1) was not a one-slot exception:
 
 | row | statement | VG-8020 | CF-3300 | zerobas |

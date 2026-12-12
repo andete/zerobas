@@ -3,7 +3,7 @@
 # SPDX-License-Identifier: BSD-2-Clause
 """The shared model and rule builders for EXP / LOG / SIN / COS / TAN / ATN's EXECUTABLE RULES (docs/spec-method.md
 §3a, docs/keywords/spec-plan.md §6 "The maths region's second unit"). The cases come from
-probes/basic/spec/ktrans.py's committed run (scratchpad/KTR_run1.out); each page's module takes its own keyword's
+probes/basic/spec/ktrans.py's committed run (evidence/KTR_run1.out); each page's module takes its own keyword's
 cases from `load(fn)` and its rules from `rules(fn)`.
 
 A transcendental's last digits are the reference's own approximation, so most of its rules are BOUNDS: the result

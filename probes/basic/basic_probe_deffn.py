@@ -11,7 +11,7 @@ is red by design until the verb ships.
   docs/deffn-design-2026-08-22.md   what the reference does (this row set)
 
 The `WANT` column was read off both references (Philips VG-8020 and National
-CF-3300), boot-per-case, in six rounds recorded in `scratchpad/deffn_round5.out`
+CF-3300), boot-per-case, in six rounds recorded in `evidence/deffn_round5.out`
 .. `deffn_round10.out` plus the scout's own round 3. The table was generated
 from those logs, not transcribed (retyping rows by hand lets a prediction into
 the result column), and the generator refused any row the two references did
@@ -82,7 +82,7 @@ CASES = {
     'b.nested'          : (['DEF FNA(X)=X+1', 'DEF FNB(X)=FNA(X)*2'], 'FNB(3)'),
     # Nesting depth 10 is the deepest chain zerobas answers; 11 is `ERR
     # 7 AT 60` while both references answer 1 at 11, 12 and 30
-    # (scratchpad/fnnest4_probe.py). The divergent depths cannot go in
+    # (evidence/fnnest4_probe.py). The divergent depths cannot go in
     # this row set (`deffn-strict` requires every subject row to match),
     # so this row is a ratchet: 10 must keep working, so the ceiling can
     # only move up.
@@ -143,7 +143,7 @@ CASES = {
     # The two rows below score it: an immediate `jp raise_error` from
     # inside a live frame (the tenant's ERR 18 and its ERR 13), where
     # the trap path resets SP and fn_leave never runs. Both are measured
-    # on both references (scratchpad/deffn_fend_probe.out) and redden
+    # on both references (evidence/deffn_fend_probe.out) and redden
     # when the reset is disabled, which o.errrestore does not.
     'o.errfend13'       : (['X=5:DEF FNA(X)=A$', 'ON ERROR GOTO 800', 'Y=FNA(2)'], 'X;E', ['800 E=ERR:RESUME 60']),
     'o.errfend18'       : (['X=5:DEF FNA(X)=FNZ(0)', 'ON ERROR GOTO 800', 'Y=FNA(2)'], 'X;E', ['800 E=ERR:RESUME 60']),
@@ -151,7 +151,7 @@ CASES = {
     # The DEF creates each plain-name formal in the variable table,
     # zero-valued, if missing: the distance from a variable made before
     # the DEF to one made after it counts the FN entry and the formals
-    # (scratchpad/deffnvar_cases.out); an existing formal is not made
+    # (evidence/deffnvar_cases.out); an existing formal is not made
     # again.
     'o.defvar'          : (['DEFINT A-Z', 'Q=1:DEF FNA(X)=X:B=5'], 'VARPTR(B)-VARPTR(Q)'),
     'o.defvar2'         : (['DEFINT A-Z', 'Q=1:DEF FNA$(X$,Y!)=X$:B=5'], 'VARPTR(B)-VARPTR(Q)'),
@@ -203,7 +203,7 @@ CASES = {
     'z.addr2i'          : (['DEFINT A-Z', 'DEF FNA(X)=VARPTR(X)', 'DEF FNB(X)=FNA(0)'], 'FNB(2)'),
     'z.p10def'          : (['DEF FNA(A,B,C,D,E,F,G,H,I,J)=A'], '"OK"'),
     # An array formal is resolved at the DEF, as an ordinary element
-    # reference (scratchpad/deffnary_run.out, VG-8020): it DIMs the
+    # reference (evidence/deffnary_run.out, VG-8020): it DIMs the
     # array, evaluates the subscripts, and raises what a reference
     # would.
     'o.aryform.ok'      : (['DEF FNA(C(1))=1'], '"OK"'),
@@ -212,9 +212,9 @@ CASES = {
     'o.aryform.dz'      : (['DEF FNA(C(1/0))=1'], '"OK"'),
     # docs/spec-deffn-alias.md §6/§7: every actual is evaluated in the
     # caller's scope before any formal binds. The first four rows are
-    # the ones §6 held back (scratchpad/deffn_alias_probe.py); the rest
+    # the ones §6 held back (evidence/deffn_alias_probe.py); the rest
     # cover what the two-pass build had to decide, asked of the
-    # references first (scratchpad/fnalias2_scout.py).
+    # references first (evidence/fnalias2_scout.py).
     'o.alias'           : (['DEF FNA(P,Q)=P*100+Q', 'P=3'], 'FNA(5,P)'),
     'o.alias.ctl'       : (['DEF FNA(P,Q)=P*100+Q'], 'FNA(5,7)'),
     'o.aliasnest'       : (['DEF FNA(X,Q)=X*100+Q', 'DEF FNB(X)=FNA(9,X)'], 'FNB(3)'),
@@ -226,7 +226,7 @@ CASES = {
     'o.dupstr'          : (['DEF FNA$(X$,X$)=X$'], 'FNA$("a","b")'),
     # nine string actuals are parked on the 10-deep temp stack while the
     # body runs: they fit with the body's own temp, and one more pending
-    # temporary is ERR 16 (scratchpad/fnstrtemp_probe.py)
+    # temporary is ERR 16 (evidence/fnstrtemp_probe.py)
     'o.str9'            : (['DEF FNA$(A$,B$,C$,D$,E$,F$,G$,H$,I$)=A$+I$'],
                            'FNA$(' + ','.join(f'"{i}"+""' for i in range(1, 10)) + ')'),
     'o.str9k1'          : (['DEF FNA$(A$,B$,C$,D$,E$,F$,G$,H$,I$)=A$+I$'],

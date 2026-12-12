@@ -4,7 +4,7 @@
       🎚️ TIER 1 — happy path: a cartridge that waits for the disk system the published way (its INIT points H.STKE,
       $FEDA, at its own code) finds no disk on the machine the disk ROM is being ported to.
       🤖 **AUTONOMOUS** — reference-faithful: the stock disk ROM's black-box behaviour on the same host is the target.
-      📏 [`stkedrv_before.out`](../../scratchpad/stkedrv_before.out) ([`stkedrv_probe.py`](../../scratchpad/stkedrv_probe.py): the XDSKIO1 rung as the cartridge -- its
+      📏 [`stkedrv_before.out`](../../evidence/stkedrv_before.out) ([`stkedrv_probe.py`](../../evidence/stkedrv_probe.py): the XDSKIO1 rung as the cartridge -- its
       H.STKE body CALSLTs DSKIO in the slot $FB22 names, or skips the call when it is 0; DRVINF / H.STKE / the first
       record read at 5, 15, 30 s; work-area cells and VRAM only):
         nb-ours   (CBIOS2_CUR_MSX1_EU_NOBASIC_DISK)          DRVINF $0000 at every reading; the body ran at once and
@@ -28,10 +28,10 @@
       after the HIMEM claim, 3 B -- and init_p2 still calls it on the first H.RUNC; the 3rd byte from `hkk_done`'s tail
       `jp hk_claim_status` -> `jr`. Every cell set_ramad writes is in the claim INIT has just made (RES_PRINT $F1C9 and
       the drive cells sit above INIT_HIMEM $F195). 🔮 "nb-ours reads as nb-stock": HIT --
-      [`stkedrv_after.out`](../../scratchpad/stkedrv_after.out): DRVINF $0287 at 5 s, the body RAN (B = 0, a real read; F = $44 where the
+      [`stkedrv_after.out`](../../evidence/stkedrv_after.out): DRVINF $0287 at 5 s, the body RAN (B = 0, a real read; F = $44 where the
       stock gives $42 -- the same split our ROM shows on the BASIC host's `cf3300` row, gap 4's, not this item's).
       xdskio1 on the new `biosl_run.py --row cf3300nb` now reads OUR side byte-identical to the BASIC host's `--row
-      cf3300` (54 differences against the CF-3300 on each: [`AE_g1r_xdskio1_cf.out`](../../scratchpad/AE_g1r_xdskio1_cf.out),
-      [`AE_g1r_xdskio1_nb2.out`](../../scratchpad/AE_g1r_xdskio1_nb2.out); before: every record "call skipped",
-      [`AE_g1r_xdskio1_nb.out`](../../scratchpad/AE_g1r_xdskio1_nb.out)). cf-ours unchanged (still at our date prompt at 30 s -- see above;
+      cf3300` (54 differences against the CF-3300 on each: [`AE_g1r_xdskio1_cf.out`](../../evidence/AE_g1r_xdskio1_cf.out),
+      [`AE_g1r_xdskio1_nb2.out`](../../evidence/AE_g1r_xdskio1_nb2.out); before: every record "call skipped",
+      [`AE_g1r_xdskio1_nb.out`](../../evidence/AE_g1r_xdskio1_nb.out)). cf-ours unchanged (still at our date prompt at 30 s -- see above;
       not measured further). Gate: FULL (INIT writes cells earlier on every host).

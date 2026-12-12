@@ -8,7 +8,7 @@ graphics item in [`../TODO.md`](../TODO.md).
 
 Every `[PIN]` below is a measured black-box fact from the Philips VG-8020, with
 the raw record and the probe scripts in
-[`../scratchpad/g8_vdp_notes.md`](../scratchpad/g8_vdp_notes.md)
+[`../evidence/g8_vdp_notes.md`](../evidence/g8_vdp_notes.md)
 (`g8_vdp_char1.py` … `g8_vdp_char8.py`). No ROM disassembly.
 
 ---

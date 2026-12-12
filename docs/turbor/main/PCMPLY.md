@@ -7,20 +7,20 @@ SPDX-License-Identifier: BSD-2-Clause
 
 > **Spec:** DRAFT 1 (2026-11-23): MEASURED on the Panasonic FS-A1GT and FS-A1ST (identical in every output but
 > timing jitter). Probes and runs: [xpcmply.asm](../../../probes/bios/spec/xpcmply.asm),
-> [scratchpad/AE_xpcmply_tr.out](../../../scratchpad/AE_xpcmply_tr.out) (decoded by
-> [scratchpad/xpcmply_decode.py](../../../scratchpad/xpcmply_decode.py):
-> [scratchpad/AE_xpcmply_tr_decoded.out](../../../scratchpad/AE_xpcmply_tr_decoded.out)); the `$00` code:
-> [xpcmcmp.asm](../../../probes/bios/spec/xpcmcmp.asm), [scratchpad/AE_xpcmcmp_tr.out](../../../scratchpad/AE_xpcmcmp_tr.out)
-> (decoded by [scratchpad/xpcmcmp_decode.py](../../../scratchpad/xpcmcmp_decode.py)); STOP held and the inputs that
+> [evidence/AE_xpcmply_tr.out](../../../evidence/AE_xpcmply_tr.out) (decoded by
+> [evidence/xpcmply_decode.py](../../../evidence/xpcmply_decode.py):
+> [evidence/AE_xpcmply_tr_decoded.out](../../../evidence/AE_xpcmply_tr_decoded.out)); the `$00` code:
+> [xpcmcmp.asm](../../../probes/bios/spec/xpcmcmp.asm), [evidence/AE_xpcmcmp_tr.out](../../../evidence/AE_xpcmcmp_tr.out)
+> (decoded by [evidence/xpcmcmp_decode.py](../../../evidence/xpcmcmp_decode.py)); STOP held and the inputs that
 > do not return: [xpcmstop.asm](../../../probes/bios/spec/xpcmstop.asm),
-> [scratchpad/AE_xpcmstop_tr.out](../../../scratchpad/AE_xpcmstop_tr.out) (decoded by
-> [scratchpad/xpcmrec_decode.py](../../../scratchpad/xpcmrec_decode.py):
-> [scratchpad/AE_xpcmstop_tr_decoded.out](../../../scratchpad/AE_xpcmstop_tr_decoded.out)); CTRL+STOP pressed during the
-> sound: [xpcmmid.asm](../../../probes/bios/spec/xpcmmid.asm), [scratchpad/AE_xpcmmid_tr.out](../../../scratchpad/AE_xpcmmid_tr.out);
+> [evidence/AE_xpcmstop_tr.out](../../../evidence/AE_xpcmstop_tr.out) (decoded by
+> [evidence/xpcmrec_decode.py](../../../evidence/xpcmrec_decode.py):
+> [evidence/AE_xpcmstop_tr_decoded.out](../../../evidence/AE_xpcmstop_tr_decoded.out)); CTRL+STOP pressed during the
+> sound: [xpcmmid.asm](../../../probes/bios/spec/xpcmmid.asm), [evidence/AE_xpcmmid_tr.out](../../../evidence/AE_xpcmmid_tr.out);
 > the goldfish pass's cases: [xpcmply2.asm](../../../probes/bios/spec/xpcmply2.asm),
-> [scratchpad/AE_xpcmply2_tr.out](../../../scratchpad/AE_xpcmply2_tr.out)
-> ([decoded](../../../scratchpad/AE_xpcmply2_tr_decoded.out), xpcmply's decoder), and STOP alone during a `$00` run:
-> [xpcmmid2.asm](../../../probes/bios/spec/xpcmmid2.asm), [scratchpad/AE_xpcmmid2_tr.out](../../../scratchpad/AE_xpcmmid2_tr.out).
+> [evidence/AE_xpcmply2_tr.out](../../../evidence/AE_xpcmply2_tr.out)
+> ([decoded](../../../evidence/AE_xpcmply2_tr_decoded.out), xpcmply's decoder), and STOP alone during a `$00` run:
+> [xpcmmid2.asm](../../../probes/bios/spec/xpcmmid2.asm), [evidence/AE_xpcmmid2_tr.out](../../../evidence/AE_xpcmmid2_tr.out).
 > All timing is openMSX's model.
 > Goldfish pass 1 (test writer) 2026-11-23: 9 findings, 6 measured, 1 moved to open.
 

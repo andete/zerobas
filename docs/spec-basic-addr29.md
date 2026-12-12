@@ -9,10 +9,10 @@ SPDX-License-Identifier: BSD-2-Clause
 
 ## 0. The ruling
 
-D-RAMFOOT (`scratchpad/ramfoot_probe.py`, `scratchpad/ramfoot_run.out`) ran 16
+D-RAMFOOT (`evidence/ramfoot_probe.py`, `evidence/ramfoot_run.out`) ran 16
 one-line operations on the VG-8020 and on zerobas and recorded every address
-each one writes. The naming pass (`scratchpad/ramfoot_names.py`,
-`scratchpad/ramfoot_names.out`) found **29 published work-area variables (186
+each one writes. The naming pass (`evidence/ramfoot_names.py`,
+`evidence/ramfoot_names.out`) found **29 published work-area variables (186
 bytes)** that the VG-8020 writes for those operations and zerobas never
 touches. Asked which of them zerobas should maintain at the published address,
 Joost ruled ***"All 29"***, 2026-09-24. He was offered "pointers only"
@@ -123,7 +123,7 @@ declared at the published address.
 | choice | ruling |
 |---|---|
 | `DAC` | **full**: `FAC` moves to `$F7F6` AND integers move to `DAC+2` on every integer path; `USR` then finds its argument in `DAC` as MSX machine code expects (the `HL`-only convention of `basic/usr.asm` is superseded) |
-| `TEMPST` | **shrink the pool to 10** at `$F67A` — a too-deep string expression now errors where the reference errors; 96 B of zerobas workspace freed. ✅ **SHIPPED 2026-09-25**, after D-TEMPPOL made zerobas release consumed temporaries (0/51 vs the VG-8020, `scratchpad/tempst_probe.py`); `TEMPPT`'s value and direction are not matched yet |
+| `TEMPST` | **shrink the pool to 10** at `$F67A` — a too-deep string expression now errors where the reference errors; 96 B of zerobas workspace freed. ✅ **SHIPPED 2026-09-25**, after D-TEMPPOL made zerobas release consumed temporaries (0/51 vs the VG-8020, `evidence/tempst_probe.py`); `TEMPPT`'s value and direction are not matched yet |
 | `ARG` / `RNDX` | **`RNDX` now, `ARG` later** with the N set |
 | the N set | **observable first**: `TTYPOS` `PTRFIL` `ESCCNT` `GRPHED` `LINWRK` `FNKSWI`, then evaluator scratch |
 
@@ -133,7 +133,7 @@ declared at the published address.
    CONTENT after `PRINT`/`STR$` matches (a row that PEEKs `$F7C5..`). 0 ROM
    bytes if it does.
 2. ✅ **S2 the pointer chain — SHIPPED 2026-09-25** for `VARTAB`/`ARYTAB`/`STREND`
-   (`scratchpad/ptrchain_probe.py --after`: 0/9; `ARYTAB` by equate, `STREND`
+   (`evidence/ptrchain_probe.py --after`: 0/9; `ARYTAB` by equate, `STREND`
    in `strheap_ctllim`, `VARTAB` in `vars_reset`; main 3 B, sub 3 B).
    `FRETOP`/`MEMSIZ` split out as S2b (a 12 B heap offset to explain first).
    The original plan: `VARTAB`/`ARYTAB`/`STREND` (+`FRETOP`/`MEMSIZ`),
@@ -141,7 +141,7 @@ declared at the published address.
    differences on both machines. Mostly equates; `VARTAB` and `STREND` may need
    writes.
 3. ✅ **S3 — `ATRBYT` SHIPPED 2026-09-25** (`COLOR` copies the foreground, 6 B;
-   `scratchpad/s3cells_probe.py`). `CNSDFG` needed no write: zerobas boots with
+   `evidence/s3cells_probe.py`). `CNSDFG` needed no write: zerobas boots with
    the key line HIDDEN, so its 0 is true — the divergence is the boot state,
    filed as D-KEYBOOT (TODO). The original plan: `CNSDFG`/`ATRBYT` writes on
    `CLS`/`COLOR` — a few bytes each.

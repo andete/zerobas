@@ -4,7 +4,7 @@
 """docs/bdos/CONIN.md's EXECUTABLE RULES (docs/spec-method.md §3a): the BDOS's console INPUT functions through $F37D,
 from the XBCON1 probe (probes/bios/spec/xbcon1.asm documents the 11 cases and the 24-byte record: A, F, H, L, CSRY,
 CSRX, PUTPNT's and GETPNT's low bytes, BUFIN's 12-byte buffer, the screen's first row at name-table columns 2 .. 5) on
-two reference rows: run 1 (scratchpad/XBCON1_run1.out, the VG-8020 + NMS 1200) and run 2 (XBCON1_run2.out, the
+two reference rows: run 1 (evidence/XBCON1_run1.out, the VG-8020 + NMS 1200) and run 2 (XBCON1_run2.out, the
 CF-3300). Before each case the BIOS key buffer is emptied (GETPNT = PUTPNT = KEYBUF, $FBF0) and the case's keys put
 in it, so PUTPNT's low byte is $F0 + the keys given and GETPNT's tells how many the call took."""
 import os
@@ -37,7 +37,7 @@ def cases():
         return _cache["d"]
     d = {"ref": [], "zb": []}
     for run, row in RUNS:
-        t = open(os.path.join(ROOT, "scratchpad", run)).read()
+        t = open(os.path.join(ROOT, "evidence", run)).read()
         for who, key in (("ref", "ref"), ("zb", "ours")):
             b = bytes.fromhex(re.search(rf"CAP {key}\s*:\s*([0-9a-fA-F]+)", t).group(1))
             b += bytes(max(0, 24 * len(FN) - len(b)))
@@ -47,7 +47,7 @@ def cases():
                                  hl=(r[2] << 8) | r[3], csr=(r[4], r[5]), put=r[6], get=r[7], buf=list(r[8:20]),
                                  scr=list(r[20:24])))
     for run, row in RUNS2:
-        t = open(os.path.join(ROOT, "scratchpad", run)).read()
+        t = open(os.path.join(ROOT, "evidence", run)).read()
         for who, key in (("ref", "ref"), ("zb", "ours")):
             b = bytes.fromhex(re.search(rf"CAP {key}\s*:\s*([0-9a-fA-F]+)", t).group(1))
             b += bytes(max(0, 24 * len(FN2) - len(b)))
@@ -57,7 +57,7 @@ def cases():
                                  hl=(r[2] << 8) | r[3], csr=(r[4], r[5]), put=r[6], get=r[7], buf=list(r[8:20]),
                                  scr=list(r[20:24])))
     for run, row in RUNS3:
-        t = open(os.path.join(ROOT, "scratchpad", run)).read()
+        t = open(os.path.join(ROOT, "evidence", run)).read()
         for who, key in (("ref", "ref"), ("zb", "ours")):
             b = bytes.fromhex(re.search(rf"CAP {key}\s*:\s*([0-9a-fA-F]+)", t).group(1))
             b += bytes(max(0, 24 * len(FN3) - len(b)))

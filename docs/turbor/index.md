@@ -59,7 +59,7 @@ GTPDL do nothing, the cassette entries -- TAPION / TAPIN / TAPOUT included -- ar
 the key line at out-of-range widths, BEEP's C, a soft reset that never returns), 4 not comparable (xva13, needing a
 64 KB-VRAM machine, and the 3 turbo R probes). The 3 `@tape` probes run since `biosl_run.py`'s `@tape` records "no
 cassette port" instead of hanging on a machine without one. Every NEW finding was re-checked against its run file (the
-MSX1 ones with the page's own rules, scratchpad/trnew_recheck.py) and is on its call's page as an "On the turbo R"
+MSX1 ones with the page's own rules, evidence/trnew_recheck.py) and is on its call's page as an "On the turbo R"
 bullet or section; the SAME / AS-MSX2+ pages do not carry a turbo R column yet (remeasured.md, "Where each finding is
 on its call's page").
 

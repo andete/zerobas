@@ -182,7 +182,7 @@ def read_mem(machine, c, segs):
 
 def code(body):
     # the result words zeroed first: putqfull stores ONE byte at $D100, and $D101's power-on
-    # garbage ($00 on the VG-8020, $FF here) read as a divergence (scratchpad/BQ_run1.out)
+    # garbage ($00 on the VG-8020, $FF here) read as a divergence (evidence/BQ_run1.out)
     clr = [0x21, 0, 0, 0x22, OUT & 255, OUT >> 8, 0x22, (OUT + 2) & 255, (OUT + 2) >> 8]
     return clr + call(GICINI) + body + [0xC9]
 

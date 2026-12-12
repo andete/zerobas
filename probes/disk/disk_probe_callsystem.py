@@ -1,7 +1,7 @@
 # Copyright (c) 2026 Joost Yervante Damad
 # SPDX-License-Identifier: BSD-2-Clause
 """D-CALLSYSTEM (gate: callsystem-acceptance): CALL SYSTEM, back to MSX-DOS.
-Measured 2026-10-09 (scratchpad/callsystem_probe.py, callsystem_swap.py): on the
+Measured 2026-10-09 (evidence/callsystem_probe.py, callsystem_swap.py): on the
 CF-3300 it returns WARM to A> after a DOS boot, closing the open files first,
 and is Illegal function call after a data-disk boot; zerobas said Syntax error.
 
@@ -46,7 +46,7 @@ ROWS = {
     "dosfile":  ("dos", TO_BASIC + ['OPEN "X.TXT" FOR OUTPUT AS 1', 'PRINT #1,"HELLO"',
                                     "CALL SYSTEM", "TYPE X.TXT"]),
     "doscom":   ("dos", TO_BASIC + ['KILL "COMMAND.COM"', "CALL SYSTEM"]),
-    # D-F346: CALL SYSTEM goes by the work-area cell $F346 (scratchpad/f346_run.out:
+    # D-F346: CALL SYSTEM goes by the work-area cell $F346 (evidence/f346_run.out:
     # with the DOS disk swapped in, POKE 1 reaches A> -- that row needs a disk swap,
     # so here the gate is seen passing by the Syntax error of a disk that does not boot).
     "f346data": ("data", ["PRINT PEEK(&HF346)"]),

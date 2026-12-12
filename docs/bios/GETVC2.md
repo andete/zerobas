@@ -22,8 +22,8 @@ References: the Philips VG-8020's main BIOS, alone (row `N`) and with an NMS 120
 (row `D`). Ours: the C-BIOS repack, diskless on row `N`, the disk build on `D`.
 
 **Evidence.** **[XS rNN]**: case `NN` on row `r` -- cases 000-106 from the XSND1 probe, run 4
-([`scratchpad/XSND1_run4.out`](../../scratchpad/XSND1_run4.out)), cases 107-134 from XSND1B, run 1
-([`scratchpad/XSND1B_run1.out`](../../scratchpad/XSND1B_run1.out)), the same frame with a queue buffer
+([`evidence/XSND1_run4.out`](../../evidence/XSND1_run4.out)), cases 107-134 from XSND1B, run 1
+([`evidence/XSND1B_run1.out`](../../evidence/XSND1B_run1.out)), the same frame with a queue buffer
 at $C000 and its own SET bits (the two rows recorded the same bytes,
 apart from what the timer interrupt sets while interrupts are on: port C's keyboard row, and R15).
 `probes/bios/spec/xsnd1.asm` documents the presets, the case table and the 80-byte record:
@@ -83,13 +83,13 @@ None measured: every rule holds on zerobas.
 
 ## On later generations (MSX2, MSX2+)
 
-Measured 2026-11-23 on the HB-F900 and NMS 8250 (MSX2) and the FS-A1WSX (MSX2+): this page's probe through `probes/bios/biosl_run.py --row msx2all` ([scratchpad/AE_m1on2/xsnd1.out](../../scratchpad/AE_m1on2/xsnd1.out)); every byte that differs from the VG-8020 is triaged in [scratchpad/m1on2-triage-gfx.md](../../scratchpad/m1on2-triage-gfx.md).
+Measured 2026-11-23 on the HB-F900 and NMS 8250 (MSX2) and the FS-A1WSX (MSX2+): this page's probe through `probes/bios/biosl_run.py --row msx2all` ([evidence/AE_m1on2/xsnd1.out](../../evidence/AE_m1on2/xsnd1.out)); every byte that differs from the VG-8020 is triaged in [evidence/m1on2-triage-gfx.md](../../evidence/m1on2-triage-gfx.md).
 
 | rule | MSX2 (HB-F900, NMS 8250) | MSX2+ (FS-A1WSX) |
 |---|---|---|
 | every rule | holds [M] | holds [M] |
 
-**On the turbo R** (FS-A1GT / FS-A1ST, measured 2026-11-23, D-TRSPEC): this call's cases give the same results as on the FS-A1WSX, on both models; what differs is PSG R14 bit 7 (0: no cassette input), port $AA's key-row nibble (where the last key scan left it). The probe's one new turbo R finding is [BEEP](BEEP.md)'s C [M] ([AE_trall/xsnd1.out](../../scratchpad/AE_trall/xsnd1.out); overview: [turbor/remeasured.md](../turbor/remeasured.md)).
+**On the turbo R** (FS-A1GT / FS-A1ST, measured 2026-11-23, D-TRSPEC): this call's cases give the same results as on the FS-A1WSX, on both models; what differs is PSG R14 bit 7 (0: no cassette input), port $AA's key-row nibble (where the last key scan left it). The probe's one new turbo R finding is [BEEP](BEEP.md)'s C [M] ([AE_trall/xsnd1.out](../../evidence/AE_trall/xsnd1.out); overview: [turbor/remeasured.md](../turbor/remeasured.md)).
 
 ## Open (not measured)
 

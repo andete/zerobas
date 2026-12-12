@@ -3,7 +3,7 @@
 # SPDX-License-Identifier: BSD-2-Clause
 """docs/bdos/SYSTEM.md's EXECUTABLE RULES (docs/spec-method.md §3a): the BDOS system functions through $F37D, from the
 XBSYS1 probe (probes/bios/spec/xbsys1.asm documents the 15 cases and the 15-byte record) on TWO reference rows: run 1
-(scratchpad/XBSYS1_run1.out, `--row disk`: the VG-8020 + NMS 1200) and run 2 (XBSYS1_run2.out, `--row cf3300`: the
+(evidence/XBSYS1_run1.out, `--row disk`: the VG-8020 + NMS 1200) and run 2 (XBSYS1_run2.out, `--row cf3300`: the
 CF-3300). Each rule holds on both; where the published contract is silent, the WORKING values are those both
 references agree on (R-BS-WORK) -- the other reference is the expectation, never zerobas."""
 import os
@@ -48,7 +48,7 @@ def cases():
     for run, row, src, names, n in RUNS:
         xs = X4 if src == "XS4" else X3
         names = names or [x[0] for x in xs]
-        t = open(os.path.join(ROOT, "scratchpad", run)).read()
+        t = open(os.path.join(ROOT, "evidence", run)).read()
         for who, key in (("ref", "ref"), ("zb", "ours")):
             b = bytes.fromhex(re.search(rf"CAP {key}\s*:\s*([0-9a-fA-F]+)", t).group(1))
             b += bytes(max(0, n * len(names) - len(b)))

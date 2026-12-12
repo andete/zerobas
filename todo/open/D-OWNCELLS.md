@@ -10,7 +10,7 @@
       POOLSIZE / TXTCEIL, PRGEND / DATASTATE) out of the published MS-BASIC cells (PARM1, PARM2, CONLO, SUBFLG,
       SLTWRK) into the trap table's unused tail ($FC88, $FC8A-$FC98) and $FAF5-$FB02 (basic/sysvars.inc, the build
       guards there). The published cells now hold the VG-8020's values; the moved values show in those undefined
-      bytes instead (scratchpad/AE_bootcells3_diff_after.out). subsig-acceptance read $FAF9 and went red (200 against
+      bytes instead (evidence/AE_bootcells3_diff_after.out). subsig-acceptance read $FAF9 and went red (200 against
       0); it now reads only its subject, EXBRSA at $FAF8, and names this item.
       ROUTES (for Joost): (a) need fewer cells -- derive what can be derived (TXTCEIL / POOLSIZE from the layout cells
       MEMSIZ / STKTOP, which since D-BOOTCELLS follow MS-BASIC's rule; PRGEND from VARTAB), keep transient state on

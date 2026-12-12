@@ -5,7 +5,7 @@
       all publish with `open(out, "w").write(...)` into
       `~/.openMSX/share/{machines,extensions}` — the same truncate-then-write
       window, **measured at 34.3 % of concurrent reads torn**
-      (`scratchpad/machxml_repro.py`).
+      (`evidence/machxml_repro.py`).
       🟢 **THEY ARE OFF THE HOT PATH, AND THAT IS MEASURED NOT ASSUMED**: they
       are reached only from `machines` / `machines-oracle`, and the Makefile's
       own comment says *"`machines` is the RELEASE-INSTALL path, not a gate

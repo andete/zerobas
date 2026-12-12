@@ -198,7 +198,7 @@ def run():
     #    tested BEFORE any allocation.
     #    🔁 D-CATALIAS (2026-11-13): with a VARIABLE left operand R is no longer a
     #    copy of it but the expression's own slot, made "" before the op (the
-    #    design's neutral value: scratchpad/catalias_design.md) -- so the partial
+    #    design's neutral value: evidence/catalias_design.md) -- so the partial
     #    value is "" here, not A$. Never observable: a pending error refuses every
     #    store (ssk_go / fperr_test). A$ itself must be untouched.
     reset_strtab()

@@ -47,7 +47,7 @@
       🧭 JOOST 2026-11-25 on CHKSLZ: (a) -- it is NOT a callable service (the references disagree and two never
       return); the acceptance test checks nothing beyond C-BIOS not crashing, and C-BIOS's immediate "find the sub-ROM"
       return stays as a harmless extra.
-      GOLDFISH PASS 1 over the 61 OLDER pages (9 fresh reviewers, scratchpad/REVIEW-m2-g*.md; 8 isolated fixers) done
+      GOLDFISH PASS 1 over the 61 OLDER pages (9 fresh reviewers, evidence/REVIEW-m2-g*.md; 8 isolated fixers) done
       11-23 the same evening: every page now carries a "Goldfish pass 1" status line; no finding rejected outright;
       most separating cases MEASURED (new probes xspr3, xsubgc2, xsubmv2, xsubbox2, xsubgpp2, xsubscan2, xva3, xmode2,
       extended xwv / xsubcls / xplt / xclk / xsubfnk / xsubblt / xva2), the rest open rows. Corrections of note: the

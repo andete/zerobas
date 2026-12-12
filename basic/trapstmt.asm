@@ -148,7 +148,7 @@ ex_key_stmt:
                 call    set_state           ; C = the new byte; HL, DE kept
                 ; FNKFLG(n) := 1 for ON, 0 for OFF and STOP, as the VG-8020. The BIOS scan diverts the
                 ; key on this cell alone, so a key pressed under STOP is typed as an ordinary key, as on the reference.
-                ; Evidence: scratchpad/keytrapref_vg2.out.
+                ; Evidence: evidence/keytrapref_vg2.out.
                 ld      hl,FNKFLG
                 ld      a,l
                 add     a,e

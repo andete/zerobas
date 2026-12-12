@@ -88,8 +88,8 @@ Error 10
 ```
 
 Run on the VG-8020 and on zerobas on 2026-10-09; both print exactly this
-([`kwdoc_dim.out`](../../scratchpad/kwdoc_dim.out), from
-[`kwdoc_examples.py`](../../scratchpad/kwdoc_examples.py)).
+([`kwdoc_dim.out`](../../evidence/kwdoc_dim.out), from
+[`kwdoc_examples.py`](../../evidence/kwdoc_examples.py)).
 
 ## The specification
 
@@ -116,7 +116,7 @@ any free memory a 32 K VG-8020 has -- `CLEAR 30000` by a few hundred bytes only)
 one memory figure (29000 bytes, which the string space and the arrays share) sits between the reference's
 accepted CLEAR 28000 and refused CLEAR 30000. The model is kstop's small
 BASIC ([`kstop_model.py`](../../probes/basic/spec/kstop_model.py)), the one interpreter for every screen-reading keyword
-probe. Run file [`scratchpad/KDM_run1.out`](../../scratchpad/KDM_run1.out) (JSON, 2026-11-25).
+probe. Run file [`evidence/KDM_run1.out`](../../evidence/KDM_run1.out) (JSON, 2026-11-25).
 - **[KDM FX *i*]** (DIM), the lines typed after NEW / CLS:
   0: `10 DIM A(3):A(3)=7:PRINT A(3);A(0)` / `RUN`
   1: `10 DIM A(3):A(4)=1` / `RUN`
@@ -187,23 +187,23 @@ probe. Run file [`scratchpad/KDM_run1.out`](../../scratchpad/KDM_run1.out) (JSON
 `X=INT((FRE(0)-K)/8):DIM A(X)`: the VG-8020 accepts the `DIM` down to `K` = 110,
 and zerobas down to `K` = 140 ([gate](../../probes/basic/basic_probe_dimedge.py)).
 Until 2026-10-10 zerobas refused below `K` = 280, because it kept a fixed
-256-byte reserve for its own stack ([readings](../../scratchpad/dimedge_run.out)).
+256-byte reserve for its own stack ([readings](../../evidence/dimedge_run.out)).
 Joost ruled on 2026-10-09: *"yes, we need to match reference there"*. Three
 steps on 2026-10-10 did most of it. The expression evaluator was reworked, so a
 simple statement needs 101 bytes of stack instead of 147 (the VG-8020: 79,
-[after](../../scratchpad/stackhwref_after_s2.out)). Then the reserve was cut to
+[after](../../evidence/stackhwref_after_s2.out)). Then the reserve was cut to
 116 bytes, the deepest stack zerobas reaches without its expression check (92
 bytes, in the line editor), plus room to spare
-([statements](../../scratchpad/lowpoint_disk2.out),
-[editor](../../scratchpad/lowpoint_dm.out)). The last 30 bytes are that
+([statements](../../evidence/lowpoint_disk2.out),
+[editor](../../evidence/lowpoint_dm.out)). The last 30 bytes are that
 deeper stack.
 
 Both machines behave alike just past the edge: the `DIM` fits, and the next
 statement may itself be `Out of memory`, because a formula needs a little stack
 too. The VG-8020 runs a simple `PRINT` again from about `K` = 126, zerobas from
 about 192: zerobas's formula check keeps more in hand
-([VG-8020](../../scratchpad/dimedge_ref_fine.out),
-[zerobas](../../scratchpad/edgesafe_run.out)). That check was also tested at
+([VG-8020](../../evidence/dimedge_ref_fine.out),
+[zerobas](../../evidence/edgesafe_run.out)). That check was also tested at
 this edge: no statement wrote into the array.
 
 More generally, zerobas has less free memory than the VG-8020, so an array that
@@ -243,10 +243,10 @@ usage** rung, which is not yet proven.
 - **The reserve at the end of memory was cut from 256 bytes to 116**
   (2026-10-10, D-DIMRESERVE). Two probes on zerobas's own stack measured how deep
   each kind of statement goes and how close it gets to the arrays
-  ([`lowpoint_probe.py`](../../scratchpad/lowpoint_probe.py),
-  [`edgesafe_probe.py`](../../scratchpad/edgesafe_probe.py)). With the reserve cut
+  ([`lowpoint_probe.py`](../../evidence/lowpoint_probe.py),
+  [`edgesafe_probe.py`](../../evidence/edgesafe_probe.py)). With the reserve cut
   to 16 bytes, the second probe saw the stack write into the array, so it can
-  tell ([knife](../../scratchpad/edgesafe_knife.out)).
+  tell ([knife](../../evidence/edgesafe_knife.out)).
 - **A large `DIM` held the frame interrupt off** (fixed 2026-10-29,
   D-LATEINT). Clearing a new array, and moving the arrays up when a new
   variable appears after them, ran with the interrupt off: over 10 ms

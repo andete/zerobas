@@ -3,7 +3,7 @@
 # SPDX-License-Identifier: BSD-2-Clause
 """placer -- improve the disk ROM's layout one paying move at a time, and write the moves into the source.
 
-Built from the D-SPACETOOL measurements (scratchpad/space_pack.py, space_place.py). pasmo has no linker, so the
+Built from the D-SPACETOOL measurements (evidence/space_pack.py, space_place.py). pasmo has no linker, so the
 layout IS the source order; this tool edits the source and leaves plain pasmo source behind.
 
 Model (pasmo's `-d` trace of the disk ROM, refused unless it rebuilds build/disk.rom byte for byte):

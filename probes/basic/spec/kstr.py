@@ -420,7 +420,7 @@ SRC_OF = {"STRN2": "STRN"}      # a group split for room only: its cases are the
 
 def load(group, run=RUN):
     """the cases of one group from the committed run file: {"ref": [...], "zb": [...]}"""
-    sec = ramrec.read_section(os.path.join(ROOT, "scratchpad", run), group)
+    sec = ramrec.read_section(os.path.join(ROOT, "evidence", run), group)
     _, cases = program(group)
     out = {}
     for who, h in sec.items():

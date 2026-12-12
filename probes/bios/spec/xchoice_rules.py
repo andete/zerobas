@@ -3,7 +3,7 @@
 # SPDX-License-Identifier: BSD-2-Clause
 """docs/disk/CHOICE.md's EXECUTABLE RULES (docs/spec-method.md §3a): the disk ROM's CHOICE ($4019) and MTOFF ($401F),
 from the XCHOICE1 probe (probes/bios/spec/xchoice1.asm documents the 6 cases and the 30-byte record: A, F, B, C, D, E,
-H, L, the interrupt state after, the buffer's first 21 bytes) on the disk row (scratchpad/XCHOICE1_run1.out, the
+H, L, the interrupt state after, the buffer's first 21 bytes) on the disk row (evidence/XCHOICE1_run1.out, the
 VG-8020 + NMS 1200) and the CF-3300 row (XCHOICE1_run2.out). The NODISK row has no interface and no rule reads it."""
 import os
 import re
@@ -50,7 +50,7 @@ def cases():
         return _cache["d"]
     d = {"ref": [], "zb": []}
     for tag, run, row in ROWS:
-        t = open(os.path.join(ROOT, "scratchpad", run)).read()
+        t = open(os.path.join(ROOT, "evidence", run)).read()
         sec = t[t.index(f" {row}: "):]
         sec = sec[:sec.index("\n=====")] if "\n=====" in sec else sec
         for who, key in (("ref", "ref"), ("zb", "ours")):
@@ -62,7 +62,7 @@ def cases():
                                  f=r[1], b=r[2], c=r[3], de=(r[4] << 8) | r[5], hl=(r[6] << 8) | r[7], iff=r[8],
                                  buf=list(r[9:30])))
     for tag, run, row in ROWS2:
-        t = open(os.path.join(ROOT, "scratchpad", run)).read()
+        t = open(os.path.join(ROOT, "evidence", run)).read()
         sec = t[t.index(f" {row}: "):]
         sec = sec[:sec.index("\n=====")] if "\n=====" in sec else sec
         for who, key in (("ref", "ref"), ("zb", "ours")):

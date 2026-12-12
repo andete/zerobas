@@ -7,7 +7,7 @@ SPDX-License-Identifier: BSD-2-Clause
 
 Status: **built 2026-10-17 (draft, build-only evidence: `make basic-reloc`, the
 unit test [`tests/test_frelive.py`](../tests/test_frelive.py)); not yet confirmed
-on the machines** — the witness is [`freshape_probe.py`](../scratchpad/freshape_probe.py)
+on the machines** — the witness is [`freshape_probe.py`](../evidence/freshape_probe.py)
 on both, which should now read SAME on every measured row.
 
 ## The ruling
@@ -21,8 +21,8 @@ shape.
 
 ## What the reference spends (measured)
 
-[`freshape_probe.py`](../scratchpad/freshape_probe.py) →
-[`freshape_run3.out`](../scratchpad/freshape_run3.out), each reading against a
+[`freshape_probe.py`](../evidence/freshape_probe.py) →
+[`freshape_run3.out`](../evidence/freshape_run3.out), each reading against a
 plain `A=FRE(0)` in the same program, variables created first. The cost is
 **additive over what is pending** when `FRE` runs; anything already reduced
 costs nothing (`FRE(0)+0` and `0+0+FRE(0)` read like one `+`).
@@ -78,7 +78,7 @@ reference's depth **at the call**:
    unmeasured). For an assignment and `FOR` it skips the target to the first
    `=` outside a subscript.
 4. It runs a shunting-yard over the **tokens**, exactly the one
-   [`frelive_model.py`](../scratchpad/frelive_model.py) validated: each pending
+   [`frelive_model.py`](../evidence/frelive_model.py) validated: each pending
    entry is two bytes on the Z80 stack (class and precedence, the left
    operand's type), and a running sum of their costs is kept as they are
    pushed and reduced. Operand types: a name's suffix, else `DEFTBL` (its codes

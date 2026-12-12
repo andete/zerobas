@@ -1,7 +1,7 @@
 - [x] **Seven filed probes print divergences and exit 0** Measured
       2026-08-31 by D-FILEDROT,
       [`docs/spec-filed-row-rot.md`](../../docs/spec-filed-row-rot.md), instrument
-      `scratchpad/filed_row_sweep.py` — every open TODO item's cited row set,
+      `evidence/filed_row_sweep.py` — every open TODO item's cited row set,
       re-run serially with the refcache OFF. **THE DENOMINATOR: 18 probes — 14
       diverge, 7 of those INVISIBLE to any rc-only collector, 2 clean, 2 with no
       verdict channel at all.**
@@ -126,7 +126,7 @@
       look at `ntwall_probe` showed 4 rows, none of them the six pinned, and I
       was one step from *"the pin names rows the probe no longer emits"*. The
       file I was reading was **my own `tail -22`**, not the run: the probe's
-      output had gone to `scratchpad/ntwall_rerun.out`, 115 lines, where all six
+      output had gone to `evidence/ntwall_rerun.out`, 115 lines, where all six
       are present and agreeing [[a-readout-blind-to-its-own-subject]].
       ✅ **THE 11 STANDING MARKERS ARE ALL RESOLVED — RE-VERIFIED 2026-09-09,
       AND SIX OF THEM WERE ALREADY STALE WHEN I READ THEM.**
@@ -135,7 +135,7 @@
         longer diverge"*. The probe has since left the corpus with its citing
         item, so a re-run would not have found them either.
       • `ramfree_probe`'s 1 — **measured today**
-        ([`scratchpad/filedrow_ramfree.out`](../../scratchpad/filedrow_ramfree.out)):
+        ([`evidence/filedrow_ramfree.out`](../../evidence/filedrow_ramfree.out)):
         `clean: 14 parsed line(s), no divergence marker`. Gone.
       ⚠️ **The corpus has grown 20 → 53 probes since that list was written**, so
       "the next thing to read" had rotted the way a ranked candidate does
@@ -154,7 +154,7 @@
       INSTRUMENT.** `check_orphans()` names pins with `([a-z0-9_]+_probe):` and
       `known_rows()` with `": " in line` — **24 vs 25**. The odd one is
       `basic_probe_nodisk`: it does not end in `_probe`, and `CITE` only matches
-      `scratchpad/<x>_probe.py` while it lives in `probes/basic/`. So it is in
+      `evidence/<x>_probe.py` while it lives in `probes/basic/`. So it is in
       **neither the corpus nor the orphan report** — a pin that could never be
       called stale, inside the instrument built to make exactly that loud.
       🎯 **It is harmless TODAY and that is not the point**: its rows are also
@@ -170,8 +170,8 @@
       committed file is judged by the same code that judges the plants.
       ✅ **RUN IN FULL 2026-09-10 (D-FILEDSLICE) — ALL 53 PROBES, SERIAL,
       REFCACHE OFF, IN FOUR SLICES**
-      ([1](../../scratchpad/filedrow_slice1.out), [2](../../scratchpad/filedrow_slice2.out),
-      [3](../../scratchpad/filedrow_slice3.out), [4](../../scratchpad/filedrow_slice4.out)).
+      ([1](../../evidence/filedrow_slice1.out), [2](../../evidence/filedrow_slice2.out),
+      [3](../../evidence/filedrow_slice3.out), [4](../../evidence/filedrow_slice4.out)).
       ⏱️ **AND THE ESTIMATE ABOVE WAS WRONG BY AN ORDER OF MAGNITUDE — it is
       ~20 MINUTES, not hours.** The 900 s per-probe timeout is a ceiling nothing
       reaches; the slowest probe in the corpus is 94 s and the median is under
@@ -183,7 +183,7 @@
       rule. ⚠️ **Confirmed TWICE before removal** — these are PLAY *timing* rows
       and pulling a pin on a flake is worse than leaving it; two independent runs
       give an identical divergence set
-      ([`.out`](../../scratchpad/playfn_recheck.out), [2](../../scratchpad/playfn_recheck2.out)).
+      ([`.out`](../../evidence/playfn_recheck.out), [2](../../evidence/playfn_recheck2.out)).
       🔴 **NO CAUSE IS CLAIMED**; the other three transient rows still differ, so
       the class is not closed, only this member
       [[a-mechanism-inferred-from-one-observation]].
@@ -191,7 +191,7 @@
       SLICES**, which is this entry's standing shape, *"the debt a new probe
       leaves"*, recurring inside a single night. All adjudicated from the RUN:
       `asciidigit_probe` (2), `putdomain_probe` (8), `dskibytes_probe` (3) and
-      [`bareform_probe`](../../scratchpad/bareform_probe.py) (1, apparatus-bounded: both references read `<none>`
+      [`bareform_probe`](../../evidence/bareform_probe.py) (1, apparatus-bounded: both references read `<none>`
       because `CLOAD` waits for tape). Two more had no verdict channel and are
       now declared NO-VERDICT with their kind established from the probe rather
       than the family name: `deffn_nestdepth_probe`, `dskilow_probe`.
@@ -331,28 +331,28 @@
       `DIFF <label>` per row where zerobas and the VG-8020 differ, then the
       sweep's own `DIFF: n/m` summary — printed BEFORE the CF-3300 column,
       whose boot-per-case delivery is a known apparatus failure that exits
-      hard. `scratchpad/playx_after.out` reads **`DIFF: 0/13`** (D-PLAYX12
+      hard. `evidence/playx_after.out` reads **`DIFF: 0/13`** (D-PLAYX12
       shipped `X` the same night), and `filed_row_sweep.score()` reads it
       clean; a planted `DIFF` row reads DIVERGES, unfiled — both directions
-      checked. **`playnote_probe` likewise** (`scratchpad/playnote_run.out`,
+      checked. **`playnote_probe` likewise** (`evidence/playnote_run.out`,
       `DIFF: 0/10`; `n00` unscored — its own header says a rest's register
       reading is not a pitch verdict). **`playmml_probe` and `playpsg_probe`
-      ([`scratchpad/playmml_probe.py`](../../scratchpad/playmml_probe.py),
-      [`scratchpad/playpsg_probe.py`](../../scratchpad/playpsg_probe.py)) are
+      ([`evidence/playmml_probe.py`](../../evidence/playmml_probe.py),
+      [`evidence/playpsg_probe.py`](../../evidence/playpsg_probe.py)) are
       DECLARED NO-VERDICT** (`tools/filed-row-known.txt`): both are
       D-KWPLAY scouts whose questions are answered, and the verdicts they
       scouted for are kwsweep's TIME-synced `playkw_*` rows — `playpsg`'s own
       reads are unsynced (D-PSGLATCH's race), so a channel there would score a
       racy instrument. **Then four more DECLARED** (2026-09-25):
-      [`scratchpad/cf3300_files_probe.py`](../../scratchpad/cf3300_files_probe.py)
+      [`evidence/cf3300_files_probe.py`](../../evidence/cf3300_files_probe.py)
       (a refresh tool for a frozen constant),
-      [`scratchpad/loadrun_probe.py`](../../scratchpad/loadrun_probe.py) (a timing
+      [`evidence/loadrun_probe.py`](../../evidence/loadrun_probe.py) (a timing
       instrument),
-      [`scratchpad/mergeshape_probe.py`](../../scratchpad/mergeshape_probe.py)
+      [`evidence/mergeshape_probe.py`](../../evidence/mergeshape_probe.py)
       (characterises the reference's MERGE), and
-      [`scratchpad/mergewin_probe.py`](../../scratchpad/mergewin_probe.py) (its
+      [`evidence/mergewin_probe.py`](../../evidence/mergewin_probe.py) (its
       window question was retired by D-BUFMERGE). **1 left:**
-      [`scratchpad/clrtrapstk_stop_probe.py`](../../scratchpad/clrtrapstk_stop_probe.py)
+      [`evidence/clrtrapstk_stop_probe.py`](../../evidence/clrtrapstk_stop_probe.py)
       already HAS a channel, but it refused its own run: its two-tap positive
       control read VG-8020 **2**, zerobas **11**, which it took for a tap that
       did not land. It was not the instrument — it was D-STOPTAP. **After

@@ -62,7 +62,7 @@ mst_back:
 
 ; ms_clsall: MS-BASIC's close-all ($6C1C jumps here): every open file written and closed, then PTRFIL := 0,
 ; HL kept. A disk ROM calls it through CALBAS: the NMS 1200's BINL, our CALL SYSTEM before MSX-DOS takes over.
-; Evidence: scratchpad/AE_clsall.out (both references: the file closed, its data on the disk).
+; Evidence: evidence/AE_clsall.out (both references: the file closed, its data on the disk).
 ms_clsall:
                 push    hl
                 call    fch_close_all

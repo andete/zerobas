@@ -6,7 +6,7 @@ VG-8020 against zerobas.
 
 Both references hold CS120 ($F3FC: LOW, HIGH, HEADER = 53 5C 26 2D 0F) and CS240 ($F401:
 25 2D 0E 16 1F) from power-on and copy the WHOLE selected 5-byte set into the active slots
-at $F406: `SCREEN ,,,2` copies CS240, `,,,1` CS120 (scratchpad/cstables.out). zerobas's
+at $F406: `SCREEN ,,,2` copies CS240, `,,,1` CS120 (evidence/cstables.out). zerobas's
 SCREEN ignored its fourth argument and CSAVE ,n set the LOW word alone. One program reads
 the active five bytes after boot, after SCREEN ,,,2 / ,,,1 and after CSAVE "X",2 (written
 to the empty cassette slot -- only the cells matter here). Black box: work-area RAM only.

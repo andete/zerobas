@@ -514,7 +514,7 @@ fs_merge:
                 push    hl                  ; guard the cursor across the merge
                 ld      hl,DISK_FCB_NAME    ; a wildcard name is 56 on the CF-3300,
                 ld      bc,11               ; as for OPEN and LOAD
-                ; Evidence: scratchpad/wildload_snap_cf.out.
+                ; Evidence: evidence/wildload_snap_cf.out.
                 ld      a,'?'
                 cpir
                 jp      z,fs_badname

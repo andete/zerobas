@@ -702,7 +702,7 @@ ARY_AUTODIM_BOUNDS:
 ; skips eight at once, then single bits until the first 1, which loads the
 ; accumulator with the multiplicand outright. HL = 1 returns DE unchanged.
 ; Clobbers A,B,C,H,L (+DE, the output).
-; Evidence: scratchpad/trapcost_prof.out.
+; Evidence: evidence/trapcost_prof.out.
 ary_mul16_checked:
                 ld      a,h
                 or      a
@@ -1096,7 +1096,7 @@ aal_unframe:
 ; which follows the live stack.
 ;   in:  HL = the static ceiling.  out: HL = the lower of the two.
 ;   Clobbers DE and F; both callers reload DE (CEND) next.
-; Evidence: scratchpad/deepexpr_run.out.
+; Evidence: evidence/deepexpr_run.out.
 sp_ceil:
                 ex      de,hl               ; DE = the static ceiling
                 ld      hl,2-STK_ALLOC_RESERVE  ; +2: our own return address

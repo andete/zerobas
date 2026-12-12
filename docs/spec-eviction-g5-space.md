@@ -7,7 +7,7 @@ fits under `$8000`. The G5 tenant + resident + host tests are already written
 over). Follows the landed G4-eviction pattern
 ([spec-eviction-g4-space.md](spec-eviction-g4-space.md): `fat_rand_*`,
 line-editor). Scout report + verification: this session's transcript;
-`scratchpad/g5_paint_notes.md`.
+`evidence/g5_paint_notes.md`.
 
 ## Target (verified)
 Move the **Tier-3 cassette name-match / data-skip engine** — the contiguous block

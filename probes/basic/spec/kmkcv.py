@@ -119,7 +119,7 @@ FX += [("CVI", "R=CVI(MKI$(-12345))", "a round trip", "Q=USR(CVI(MKI$(-12345)))"
        ("CVD", "R=CVD(MKD$(1.2345678901234#))", "a round trip", "Q=USR(CVD(MKD$(1.2345678901234#)))"),
        ("CVI", 'S$="ABCDEFGH":R=CVI(MID$(S$,3))', "a string from MID$", 'Q=USR(CVI(MID$(S$,3)))')]
 
-# FY (goldfish pass 1, 2026-11-24, scratchpad/REVIEW-m2-gMKCV1.md): negative Overflow for MKI$; MKS$'s exact ties and
+# FY (goldfish pass 1, 2026-11-24, evidence/REVIEW-m2-gMKCV1.md): negative Overflow for MKI$; MKS$'s exact ties and
 # the near side of its Overflow; MID$ for CVS / CVD; a CV argument's own error; S$ set to "XY" before an error (is it
 # left alone, or emptied?); a round trip whose value is not R's sentinel; non-canonical doubles through CVD
 FY = [("MKI$", "S$=MKI$(-32769)", "-32769", None), ("MKI$", "S$=MKI$(-1E10)", "-1E10", None),
@@ -245,7 +245,7 @@ def decode(hexs, n):
 
 def load(group, run=RUN):
     """the cases of one group from the committed run file: {"ref": [...], "zb": [...]}"""
-    sec = ramrec.read_section(os.path.join(ROOT, "scratchpad", run), group)
+    sec = ramrec.read_section(os.path.join(ROOT, "evidence", run), group)
     _, cases = program(group)
     out = {}
     for who, h in sec.items():

@@ -219,7 +219,7 @@ def main() -> int:
     # EXCUSED, filed D-SLACK (TIER 6): NEWFILE.TMP's records nobody wrote. FDEL freed cluster 5
     # (sector 20), FMAKE + WRRND rec 2 took it; the CF-3300 writes its STALE sector buffer
     # (SECOND.DAT's bytes) around the record, ours reads-modifies-writes the old sector
-    # (THIRD.DAT's text): bytes 0..255 and 384..511 of sector 20 (scratchpad/IM_run1.out).
+    # (THIRD.DAT's text): bytes 0..255 and 384..511 of sector 20 (evidence/IM_run1.out).
     rootb = img["cf"][g["root"] * 512:(g["root"] + g["rsec"]) * 512]
     nf = next((rootb[i:i + 32] for i in range(0, len(rootb), 32) if rootb[i:i + 11] == b"NEWFILE TMP"),
               None)

@@ -4,8 +4,8 @@
 ; pubent-math.inc -- the bodies of MS-BASIC's math-pack entries a disk ROM calls directly
 ; A disk ROM runs in page 1 and calls these in page 0 with a plain `call`, so every body is page 0.
 ; CLEAN-ROOM: own code over basic/float-arith.asm's engine; each contract is measured black box on the
-; reference (inputs in DAC / ARG / VALTYP / BC:DE, outputs read back; scratchpad/mathpack_bb.py,
-; scratchpad/AE_nmscalbas_ref.out).
+; reference (inputs in DAC / ARG / VALTYP / BC:DE, outputs read back; evidence/mathpack_bb.py,
+; evidence/AE_nmscalbas_ref.out).
 
     IF BASICINT_PINS
 ; DADD ($269A; the jump there is in basic/islands.asm): DAC := DAC + ARG, both doubles; VALTYP 8.

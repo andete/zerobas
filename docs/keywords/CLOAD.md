@@ -91,7 +91,7 @@ None known.
 - **A `CLOAD?` mismatch printed `Verify error` but was not an error** (fixed
   2026-10-28). On the VG-8020 `PRINT ERR` reads 20 afterwards; here it read 0,
   because the text was printed without the error being raised
-  ([`cloadverr_run.out`](../../scratchpad/cloadverr_run.out)). It is now raised
+  ([`cloadverr_run.out`](../../evidence/cloadverr_run.out)). It is now raised
   as error 20, the same text.
 - **A program saved from another start address loaded as garbage** (fixed
   2026-10-22, D-LOADBASE). A saved program records where each line sat on
@@ -100,20 +100,20 @@ None known.
   saved with the start moved to `&HC001` (a 16 KB machine's, or after
   `POKE &HF676`) listed as junk. The CF-3300 loads it, also when that line
   holds numbers like `256` whose stored form contains a zero byte
-  ([`txttab_saveload.out`](../../scratchpad/txttab_saveload.out),
-  [`txttab_saveload2.out`](../../scratchpad/txttab_saveload2.out)). zerobas
+  ([`txttab_saveload.out`](../../evidence/txttab_saveload.out),
+  [`txttab_saveload2.out`](../../evidence/txttab_saveload2.out)). zerobas
   now reads the first line to its end instead, on tape and on disk
-  ([`loadbase_zb.out`](../../scratchpad/loadbase_zb.out)).
+  ([`loadbase_zb.out`](../../evidence/loadbase_zb.out)).
 - **Ctrl-STOP could not break a tape read once the file was found** (fixed
   2026-10-11, D-CASRBRK). The VG-8020 stops the read and says `Device I/O
   error` (19); zerobas read on to the end, because its cassette routines
   never looked at the keyboard after the search
-  ([`casrbrk_diag.out`](../../scratchpad/casrbrk_diag.out)).
+  ([`casrbrk_diag.out`](../../evidence/casrbrk_diag.out)).
 - **The tape search did not filter by file type** (fixed 2026-10-08,
   D-CASTYPE). On a tape holding an ASCII `X` and then a tokenised `X`,
   `CLOAD "X"` read the ASCII one here and the tokenised one on the VG-8020,
   which steps over the other type as it steps over a wrong name
-  ([`castype_after.out`](../../scratchpad/castype_after.out)). A binary file
+  ([`castype_after.out`](../../evidence/castype_after.out)). A binary file
   ahead of the program stopped the search with an error (D-CASBIN, the same
   day).
 - **Ctrl-STOP during the search printed `load error` and the program ran on**

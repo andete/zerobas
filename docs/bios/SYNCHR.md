@@ -28,7 +28,7 @@ LF after the matched byte, D-CHRGTRSKIP), SYNCHR inherits it.
 Reference: the Philips VG-8020's main BIOS. Ours: the C-BIOS repack.
 
 **Evidence.** **[XS p.n]**: pass `p`, byte value `n` (in hex), of the XSYNCHR probe, run 1,
-[`scratchpad/XSYNCHR_run1.out`](../../scratchpad/XSYNCHR_run1.out)
+[`evidence/XSYNCHR_run1.out`](../../evidence/XSYNCHR_run1.out)
 (`probes/bios/spec/xsynchr.asm` documents the set-up and the record):
 - The text at $E900 is the byte `n` and then `1`, `2`, 00 (pass 0) or a space, `A`, 00 (pass 1). HL
   points at `n`, and the byte after the `RST 08h` is `n` too.
@@ -36,7 +36,7 @@ Reference: the Philips VG-8020's main BIOS. Ours: the C-BIOS repack.
 - BC, DE, IX and IY carry markers and are compared after the call.
 
 **[XS2 i]**: case `i` of the XSYNCHR2 probe, run 1,
-[`scratchpad/XSYNCHR2_run1.out`](../../scratchpad/XSYNCHR2_run1.out)
+[`evidence/XSYNCHR2_run1.out`](../../evidence/XSYNCHR2_run1.out)
 (`probes/bios/spec/xsynchr2.asm`). The probe points the error hook H.ERRO ($FFB1) at its own code,
 which records E and goes back to the probe; BASIC's error handler never runs past the hook.
 - Cases 0-255: the byte `i` at HL against `i` XOR 1.
@@ -72,13 +72,13 @@ None measured: every rule holds on zerobas.
 
 ## On later generations (MSX2, MSX2+)
 
-Measured 2026-11-23 on the HB-F900 and NMS 8250 (MSX2) and the FS-A1WSX (MSX2+): this page's probes through `probes/bios/biosl_run.py --row msx2all` -- [scratchpad/AE_m1on2/xsynchr.out](../../scratchpad/AE_m1on2/xsynchr.out), [scratchpad/AE_m1on2/xsynchr2.out](../../scratchpad/AE_m1on2/xsynchr2.out); triage: [scratchpad/m1on2-triage-slots.md](../../scratchpad/m1on2-triage-slots.md).
+Measured 2026-11-23 on the HB-F900 and NMS 8250 (MSX2) and the FS-A1WSX (MSX2+): this page's probes through `probes/bios/biosl_run.py --row msx2all` -- [evidence/AE_m1on2/xsynchr.out](../../evidence/AE_m1on2/xsynchr.out), [evidence/AE_m1on2/xsynchr2.out](../../evidence/AE_m1on2/xsynchr2.out); triage: [evidence/m1on2-triage-slots.md](../../evidence/m1on2-triage-slots.md).
 
 | rule | MSX2 (HB-F900, NMS 8250) | MSX2+ (FS-A1WSX) |
 |---|---|---|
 | every rule | holds [M] | holds [M] |
 
-**On the turbo R** (FS-A1GT / FS-A1ST, measured 2026-11-23, D-TRSPEC): every case gives the same bytes as on the VG-8020 and the FS-A1WSX, on both models: every rule holds as above [M] ([AE_trall/xsynchr.out](../../scratchpad/AE_trall/xsynchr.out), [AE_trall/xsynchr2.out](../../scratchpad/AE_trall/xsynchr2.out); overview: [turbor/remeasured.md](../turbor/remeasured.md)).
+**On the turbo R** (FS-A1GT / FS-A1ST, measured 2026-11-23, D-TRSPEC): every case gives the same bytes as on the VG-8020 and the FS-A1WSX, on both models: every rule holds as above [M] ([AE_trall/xsynchr.out](../../evidence/AE_trall/xsynchr.out), [AE_trall/xsynchr2.out](../../evidence/AE_trall/xsynchr2.out); overview: [turbor/remeasured.md](../turbor/remeasured.md)).
 
 ## Open (not measured)
 

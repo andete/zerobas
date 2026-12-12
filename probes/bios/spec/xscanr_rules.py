@@ -2,7 +2,7 @@
 # Copyright (c) 2026 Joost Yervante Damad
 # SPDX-License-Identifier: BSD-2-Clause
 """docs/bios/SCANR.md's EXECUTABLE RULES (docs/spec-method.md §3a): SCANR ($012C) -- probes/bios/spec/xgfx6.asm, op 1
-(the loader and the pixel model are xgfx6_model), and probes/bios/spec/xscank.asm (scratchpad/XSCANK_run3.out, the
+(the loader and the pixel model are xgfx6_model), and probes/bios/spec/xscank.asm (evidence/XSCANK_run3.out, the
 group XK: where SCREEN 2 keeps the run for SCANL)."""
 import os
 import re
@@ -25,7 +25,7 @@ XK_REC = 3203
 
 def cases():
     out = G.load(1)
-    t = open(os.path.join(ROOT, "scratchpad", "XSCANK_run3.out")).read()
+    t = open(os.path.join(ROOT, "evidence", "XSCANK_run3.out")).read()
     for who, key in (("ref", "ref"), ("zb", "ours")):
         b = bytes.fromhex(re.search(rf"CAP {key}\s*:\s*([0-9a-fA-F]+)", t).group(1))
         b += bytes(max(0, XK_REC * len(XK_RUNS) - len(b)))

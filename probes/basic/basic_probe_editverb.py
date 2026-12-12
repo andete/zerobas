@@ -342,7 +342,7 @@ def run_side(side, only, repeat):
                 # 🔴 BOOT-PER-CASE IS LOAD-BEARING, AND THIS FILE'S OWN HEADER
                 # SAYS WHY (the printer log ACCUMULATES; a case's capture is a
                 # DELTA). Confirmed by measurement 2026-09-01 (D-BATCH2):
-                # `scratchpad/batchcheck.py` gets rc 2 batched vs 0
+                # `evidence/batchcheck.py` gets rc 2 batched vs 0
                 # boot-per-case. The header's warning is now a measured fact.
                 
             boot=cfg["boot"], step=cfg["step"], prologue=plug)

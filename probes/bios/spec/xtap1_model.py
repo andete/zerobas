@@ -2,7 +2,7 @@
 # Copyright (c) 2026 Joost Yervante Damad
 # SPDX-License-Identifier: BSD-2-Clause
 """The shared loader for the tape region's EXECUTABLE RULES (STMOTR, TAPIOF, TAPOOF, TAPOON, TAPOUT, TAPION, TAPIN;
-docs/spec-method.md §3a): scratchpad/XTAP1_run2.out, XTAP2_run1.out, XTAP3_run1.out, XTAP4_run1.out and XTAP5_run1.out (rows N and D;
+docs/spec-method.md §3a): evidence/XTAP1_run2.out, XTAP2_run1.out, XTAP3_run1.out, XTAP4_run1.out and XTAP5_run1.out (rows N and D;
 probes/bios/spec/xtap1.asm ... xtap5.asm document the steps:
 10-byte records -- A F B C D E H L, the interrupt state, port C -- and, for the TAPOUT / TAPIN loops, A and F, then port C once)."""
 import os
@@ -54,7 +54,7 @@ SOURCES = (("XT", "XTAP1_run2.out", STEPS1), ("XU", "XTAP2_run1.out", STEPS2), (
 def load(call, group="XT"):
     out = {"ref": [], "zb": []}
     for tag, run, steps in SOURCES:
-        text = open(os.path.join(ROOT, "scratchpad", run)).read()
+        text = open(os.path.join(ROOT, "evidence", run)).read()
         secs = re.findall(r"===== \S+ (nodisk|disk): .*?CAP ref : (\w+)\n  CAP ours: (\w+)", text, re.S)
         if [s[0] for s in secs] != ["nodisk", "disk"]:
             sys.exit(f"FAIL: {run} does not hold the nodisk and disk sections")

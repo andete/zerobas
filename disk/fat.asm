@@ -20,7 +20,7 @@
 
 ; dsl_bcheck -- drv_select's B: arm (disk/kernel.asm): A := 1 when there are two logical
 ; drives, else `Bad drive name`; one drive after a CTRL boot, as on the CF-3300.
-; Evidence: scratchpad/bootctrl_run.out.
+; Evidence: evidence/bootctrl_run.out.
 dsl_bcheck:
                 ld      a, (DRVCNT)
                 cp      2
@@ -45,7 +45,7 @@ wrseq_body:                                 ; $477D: BDOS $15 SEQWRITE
                 ret
 ; bb_dskrst -- $F37D's DSKRST ($0D): drive A, nothing else. Writes a dirty FAT image back
 ; first (a failure is not answered: the image stays dirty). Clean: A / F only.
-; Evidence: scratchpad/AE_dc_padwatch.out.
+; Evidence: evidence/AE_dc_padwatch.out.
 bb_dskrst:
                 call    img_flush
                 call    dta_80              ; the DTA cells := $0080, as the CF-3300's DSKRST
@@ -110,7 +110,7 @@ k_46BA:                                     ; $46BA: BDOS $2F RDABS canonical en
 rdabs_body:
                 ; RDABS and WRABS share abs_go, which goes through bdos_dskio (DISKVE's
                 ; handler on an error).
-                ; Evidence: scratchpad/bdosregs_probe.py.
+                ; Evidence: evidence/bdosregs_probe.py.
                 xor     a                   ; drive ignored (single-drive); Cy=0 = read
                 jp      abs_go
 ; dsm_bump -- BDOS_SRCHIDX += 1 (advance the persistent scan cursor). Preserves all
@@ -223,7 +223,7 @@ rnp_flt:
 ; dsm_rc -- the found entry's +15 = its record count, ceil(size / 128) (the CF-3300: 512 bytes
 ; -> 4, 300 -> 3), capped at 128, one extent's worth (own reading of the CP/M field, unmeasured).
 ;   in: HL = the 33-byte FCB form (size at +29..+32)   keeps HL, DE
-; Evidence: scratchpad/srchfcb_ref.out.
+; Evidence: evidence/srchfcb_ref.out.
 dsm_rc:
                 push    de
                 push    hl
@@ -261,7 +261,7 @@ drc_set:
                 ret
 ; pg0_mainrom_out - restore page 0 from PG_SV_A8 (the RAM slot's own secondary is never
 ; touched, so its page-0 subslot is intact). Clobbers A.
-; Evidence: scratchpad/hole477_probe.py.
+; Evidence: evidence/hole477_probe.py.
 pg0_mainrom_out:
                 ld      a, (PG_SV_A8)
                 out     ($A8), a
@@ -344,7 +344,7 @@ k_47BE:         jp      wrblk_body          ; $47BE: BDOS $26 WRBLK canonical en
 ; does to the run -- ONEFLG 0, ENDFLAG 1 -- and back with A = 0. Under MSX-DOS (DISKVE's
 ; high byte set) nothing: A = 0.
 ; CLEAN-ROOM: the published BDOS function list and black-box readings of the screen.
-; Evidence: scratchpad/wrzer_callwatch.out.
+; Evidence: evidence/wrzer_callwatch.out.
 bb_term:
                 ld      a, (DISKVE + 1)
                 or      a
@@ -361,7 +361,7 @@ k_47D1:                                      ; $47D1: BDOS $28 WRZER canonical e
 ; (+14 ends 0), as the CF-3300 (disk/docs/bdos/WRZER.md, Evidence). wrzer_body's zero fill writes through
 ; wrblk_body, whose record size is +14 / +15, so +15 := 0 for the call (wrrnd_body clears
 ; +14; size 0 is 128), restored after; A, F, HL kept.
-; Evidence: scratchpad/AE_wzhl_v1.out.
+; Evidence: evidence/AE_wzhl_v1.out.
 wrz_ent:
                 call    fcb_ix
                 ld      a, (ix+15)
@@ -549,7 +549,7 @@ frg_pass:
 ; INPUT channels: the same FCB row as OUTPUT / RANDOM, read here
 ; (disk/docs/overview/file-channels.md; the cell use is the CF-3300's)
 ; An INPUT channel's state lives in its FCB row, so the reader needs no main-ROM
-; engine globals (cf. scratchpad/s10c_hook_run.out for the reference's cell use).
+; engine globals (cf. evidence/s10c_hook_run.out for the reference's cell use).
 ;   row: +1..11 the name (hkk_open_check), +14 RS = 1, +16..19 the size (LOF,
 ;        the end), +26 the first cluster, +28..31 RDBLK's running cluster and its
 ;        index, +33..35 the random record = the file offset just past the bytes
@@ -601,7 +601,7 @@ dpk_have:
 ; on the CF: "A" 00 "B" read with INPUT$(1) / EOF() / INPUT$(1) gives 65 0 66),
 ; +6 = the index of the last byte fetched from the record. OPEN fills and reads
 ; one ahead; a fetch at the record's last index loads the next one
-; (scratchpad/AE_bfiles_in2.out, AE_bfiles_in7.out).
+; (evidence/AE_bfiles_in2.out, AE_bfiles_in7.out).
 
                 ; (falls into din_take)
 ; din_take -- consume the byte din_peek saw: +3 := 0. A and the flags are kept;
@@ -677,7 +677,7 @@ dfl_set:
                 ret
 
 ; --- the boot-time date question ---
-; Measured black box on both disk references (scratchpad/bootdate_probe.py,
+; Measured black box on both disk references (evidence/bootdate_probe.py,
 ; bootdate_run.out): booting a disk whose boot code cannot open MSXDOS.SYS (it
 ; then jumps to $4022) asks the date before BASIC starts; MSX-DOS's own `BASIC`
 ; (also $4022) does not. The VG-8020 + NMS 1200's form is followed: a cleared
@@ -723,7 +723,7 @@ brs_mark:
 boot_date:
                 ; Not when the disk has an AUTOEXEC.BAS, of any size (a 0-byte one too):
                 ; both references then start BASIC without asking (and run it).
-                ; Evidence: scratchpad/disklook.py.
+                ; Evidence: evidence/disklook.py.
                 call    auto_find           ; CF = 0: found
                 ret     nc
 bd_ask_date:                                ; an empty drive enters here (no AUTOEXEC.BAS to look for)
@@ -731,12 +731,12 @@ bd_ask_date:                                ; an empty drive enters here (no AUT
                 ; left, cleared), with no mode or width of our own. The VG-8020 + NMS 1200
                 ; asks at WIDTH 37; the National CF-2000 + NMS 1200 asks in SCREEN 1 and never
                 ; writes SCRMOD, so switching to SCREEN 0 here would change what Disk BASIC
-                ; comes up in (scratchpad/AE_1b_cf2000_cellw_*.out).
+                ; comes up in (evidence/AE_1b_cf2000_cellw_*.out).
                 ; The keyboard must answer the prompt at once: C-BIOS leaves the key-scan
                 ; countdown SCNCNT at its power-on $FF, so the interrupt would take no key for
                 ; ~5 s after power-on; main INIT's store of it comes after this
                 ; question. The VG-8020's start-up clears the cell within 1 s
-                ; (scratchpad/keycells_vg.out, step7b_scncnt.out).
+                ; (evidence/keycells_vg.out, step7b_scncnt.out).
                 ld      a, 1                ; 1 = scan at the next interrupt
                 ld      (BD_SCNCNT), a
                 ld      a, 12
@@ -747,7 +747,7 @@ bd_ask:
                 ei                          ; the keyboard interrupt feeds INLIN
                 ; The line is read with the BIOS's screen editor, from the cursor on: on the VG-8020 cursor-left
                 ; then a key overwrites, CTRL-U erases the line and CTRL-E its end, as INLIN does.
-                ; Evidence: scratchpad/AE_bootdate_edit.out.
+                ; Evidence: evidence/AE_bootdate_edit.out.
                 call    BD_INLIN            ; CTRL-STOP: an empty line
                 ld      a, (BD_LINE)
                 or      a
@@ -865,7 +865,7 @@ bf_end:
 
 ; INLIN leaves the cursor on the row after the line, so "Invalid date" stands right under it; the prompt opens
 ; with CR LF, below the cleared screen's top row as below "Invalid date" (the VG-8020's rows).
-; Evidence: scratchpad/AE_bootdate_edit.out.
+; Evidence: evidence/AE_bootdate_edit.out.
 bd_invalid:     db      "Invalid date"          ; runs on into bd_prompt
 bd_prompt:      db      13, 10, "Enter date (M-D-Y):", 0
 
@@ -889,7 +889,7 @@ br_callf_tmpl:
                 inc     hl                  ; the caller's return: past the operand
                 ; An "expanded" slot id whose primary is NOT expanded ($80 for slot 0
                 ; here) is called where it is, no slot switch, as the CF-3300 does
-                ; before MSXDOS.SYS (scratchpad/bootcallf_run.out); a boot code
+                ; before MSXDOS.SYS (evidence/bootcallf_run.out); a boot code
                 ; may ask for $80:$0141 and expect its own program's RAM there.
                 push    hl
                 ld      hl, (BR_CFOP)       ; L = the slot id
@@ -954,7 +954,7 @@ wzg_nb:
                 call    hl_shr1             ; HL = (size - 1) >> 9
                 push    hl                  ; every cluster the new size needs is
                 call    wf_sec              ; checked BEFORE the walk extends -- the CF-3300 claims none when they
-                pop     bc                  ; do not all fit (scratchpad/AE_fw_grow_img.out); Cy -> wrblk_full
+                pop     bc                  ; do not all fit (evidence/AE_fw_grow_img.out); Cy -> wrblk_full
                 ret     c
 ; wzg_pos -- wzp_grow's tail. In BC = the sector-in-file of the new
 ; size's last byte. The walk to it is the record path's own (wrblk_position_sec -> wrblk_seek /
@@ -1288,7 +1288,7 @@ lc_one:
 ; fields (media, sector size, root-entry count) from FAT_MBUF.
 ; GETDPB is the disk driver's $4016 entry (disk/init.asm), reached by MSX-DOS and by
 ; our own init, never by BASIC (whose loader drives DSKIO $4010).
-; Evidence: probes/disk/dskchg.asm, scratchpad/dskchg_stock.out.
+; Evidence: probes/disk/dskchg.asm, evidence/dskchg_stock.out.
 getdpb:
                 ; HL = DPB base - 1 (Nextor §4.5.3). GETDPB fills from base+1 (media)
                 ; onward; base+0 (drive number) is the caller's, not ours. So the
@@ -1571,7 +1571,7 @@ abs_go:
 abs_ign:
                 ; After Ignore the CF-3300 returns A = $FF, B = 1, C = the code the handler
                 ; was given (bdos_dskio's B / C), DE = the sector, H = 1, L = $FF.
-                ; Evidence: scratchpad/XE2_ign_stock.out.
+                ; Evidence: evidence/XE2_ign_stock.out.
                 pop     hl                  ; (the count)
                 pop     de                  ; the sector
                 ld      hl, $01FF

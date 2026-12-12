@@ -20,8 +20,8 @@ Filed by [D-CLRTRAP](spec-basic-clrtrap.md) §3: `CLEAR 200,` raises the right
 error but loses the `ON ERROR` trap and writes `HIMEM = 0`; `CLEAR ,200`
 completes silently where both references answer `Syntax error`.
 
-The baseline sweep (`scratchpad/clrfix_before.out`,
-`scratchpad/clrfix_char_before.out`, `scratchpad/clrfix_himem_before2.out`)
+The baseline sweep (`evidence/clrfix_before.out`,
+`evidence/clrfix_char_before.out`, `evidence/clrfix_himem_before2.out`)
 found **the memory-ceiling slot has no guard of any kind**:
 
 | row | statement | refs | zerobas BEFORE | |
@@ -99,8 +99,8 @@ line above the defect, as reassurance rather than as a lead.
 
 ## 3. The measurement — 26 rows × 3 machines, boot-per-case
 
-`scratchpad/clrfix_probe.py` (16 rows, `[ERR 0]` from an `ON ERROR` handler with
-a `<A>` pre-marker) and `scratchpad/clrfix_himem.py` (10 rows, HIMEM read in
+`evidence/clrfix_probe.py` (16 rows, `[ERR 0]` from an `ON ERROR` handler with
+a `<A>` pre-marker) and `evidence/clrfix_himem.py` (10 rows, HIMEM read in
 **direct mode** either side of the `RUN`).
 
 **ERR: 11 DIFF → 1. HIMEM: 7 DIFF → 1.** Both survivors are `z.neg` / `h.neg`,
@@ -170,8 +170,8 @@ that does not keep `h.set` at `->36864` is not a fix.**
 
 ## 6. 🔬 Knives — 4 of 4 EXACT, and the two that missed in round 1 missed together
 
-`scratchpad/clrfix_knives.py`, `scratchpad/clrfix_knives.out`; round 1 kept at
-`scratchpad/clrfix_knives_round1.out`. Each knife runs BOTH probes, 26 rows.
+`evidence/clrfix_knives.py`, `evidence/clrfix_knives.out`; round 1 kept at
+`evidence/clrfix_knives_round1.out`. Each knife runs BOTH probes, 26 rows.
 
 | knife | cut | moved |
 |---|---|---|
@@ -200,7 +200,7 @@ written off stops being carried in the bookkeeping while continuing to move.
 
 ## 7. 🔴 Gates — two RED, and neither was mine
 
-a per-slice clrfix_gates.sh battery wrapper (`scratchpad/*.sh` is gitignored —
+a per-slice clrfix_gates.sh battery wrapper (`evidence/*.sh` is gitignored —
 the drivers are per-session by design, so it is not in the repo). The 26-row
 sweep in §3 went green and **two gates
 written for other slices went red**: `unit-test` and `array-acceptance`. This is

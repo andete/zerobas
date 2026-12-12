@@ -41,7 +41,7 @@
       `$38DC` `$3417` `$33BD` — the rest are RAM cells, and `make
       diskrom-abi-check` regenerates them per build). So the per-verb question
       is only whether the helpers a body needs sit in the low region or in page
-      1; a page-1 helper is a **promotion** (`scratchpad/promote_scout.py`,
+      1; a page-1 helper is a **promotion** (`evidence/promote_scout.py`,
       1:1, free), not a blocker. `str_eval $49EE` / `var_find_typed $4853`
       become the gate ONLY if we decide the disk side should parse its own
       arguments the way the reference does — and we do not need that for
@@ -123,7 +123,7 @@
       change. 🔬 **BUT THE FIRST MEASUREMENT IS HIS OWN QUESTION** — *"unless
       bdos actually uses the same buf as disk basic, on the reference"* — which
       is BLACK-BOX observable through the debugger.
-      🟢 **MEASURED 2026-09-18 (D-FATBUF, `scratchpad/fatbuf_probe.py`): THE
+      🟢 **MEASURED 2026-09-18 (D-FATBUF, `evidence/fatbuf_probe.py`): THE
       REFERENCE KEEPS THEM SEPARATE.** After a chain walk on the CF-3300 FOUR
       regions are resident at once — file data at `$DD77` (256 B) and `$ED95`
       (512 B), FAT sector at `$E595` and `$EF95` (512 B each) — and the second
@@ -142,7 +142,7 @@
       five typing defects — `$` substitution, the boot date prompt, SCREEN 1
       geometry, dropped characters, a lost CR. **A probe that types its own keys
       is re-deriving a solved problem.**
-      🟢 **STEP 7 ALSO MEASURED 2026-09-18 (D-SEQIO, `scratchpad/seqio_stopwatch.py`)
+      🟢 **STEP 7 ALSO MEASURED 2026-09-18 (D-SEQIO, `evidence/seqio_stopwatch.py`)
       AND IT INVERTS THE ASSUMPTION §6.3 WAS BUILT ON.** Per byte of sequential
       file input, normalised against each machine's own calibration loop so the
       50/60 Hz tick difference cancels: the **CF-3300 spends 2.66 empty-loop

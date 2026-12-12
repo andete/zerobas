@@ -19,7 +19,7 @@ OTHER keyword shares, which is why the table entry is cut and not the handler.
 import io, os, re, subprocess, sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-sys.path.insert(0, os.path.join(ROOT, "scratchpad"))
+sys.path.insert(0, os.path.join(ROOT, "evidence"))
 import knife_guard  # D-KNIFEROM: prove the cut reached the INSTALLED images
 ROM = os.path.join(ROOT, "build", "zerobas-main-eu.rom")
 SYM = os.path.join(ROOT, "build", "basic-reloc.sym")
@@ -282,14 +282,14 @@ NO_READING = ("NO-VERDICT",)
 _no_reading = []
 
 WEAK = {}
-# 🔴 THE PIN LIVES IN `scratchpad/`, TRACKED, AND NOT IN `build/` — MEASURED
+# 🔴 THE PIN LIVES IN `evidence/`, TRACKED, AND NOT IN `build/` — MEASURED
 # 2026-09-13 (D-KWPINLOSS). It sat in gitignored `build/` until a `make kwcover`
 # run (which forces gates-full, and cleans) DESTROYED it. The reading it held —
 # 94 keywords knifed, 91 connected — cost real machine time and was gone without
 # a word; the pin came back holding ONE row. `build/kwsweep-verdicts.json` may
 # live in `build/` because EVERY battery regenerates it. Nothing regenerates
 # this one, and that asymmetry is what decides where a pin belongs.
-PIN = os.path.join(ROOT, "scratchpad", "kwknife-connected.json")
+PIN = os.path.join(ROOT, "evidence", "kwknife-connected.json")
 
 
 def _row_subject(row):
@@ -312,7 +312,7 @@ def _row_subject(row):
 
 
 def record(kw, row, verdict, mode):
-    """MERGE this keyword's reading into scratchpad/kwknife-connected.json.
+    """MERGE this keyword's reading into evidence/kwknife-connected.json.
 
     🔴 A PIN, NOT A PARSE OF MY OWN CONSOLE OUTPUT. `tier_table` reads
     build/kwsweep-verdicts.json the same way, and a reader that scrapes a report's

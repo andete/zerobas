@@ -9,4 +9,4 @@
       could reach it.
       ✅ **FIXED 2026-11-26:** floor(data / SPC) + 2, as the FAT specification counts clusters (`or a`, then `sbc hl,bc
       / jr c / inc de`), 3 B shorter. New tests/test_fat_oddgeo.py: SPC 2 / 4 / 8 with remainders 0..3 -- all PASS;
-      on the old loop the five remainder rows never return ([AE_oddgeo_utknife.out](../../scratchpad/AE_oddgeo_utknife.out)).
+      on the old loop the five remainder rows never return ([AE_oddgeo_utknife.out](../../evidence/AE_oddgeo_utknife.out)).

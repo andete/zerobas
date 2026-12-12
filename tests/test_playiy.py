@@ -7,8 +7,8 @@ caller's IY back.
 as that slot id ($8B00 for slot 3-2). PLAY's pl_voice holds its voice-block
 pointer in IY across `str_eval`, whose string VARIABLE lookup is a tenant call,
 so `PLAY "C",A$,B$` wrote B$'s descriptor to $8B02 -- into the program text of
-any program past ~2.8 KB (the tape run's Blocker; scratchpad/blocker_watch.out,
-scratchpad/iyclobber.out).
+any program past ~2.8 KB (the tape run's Blocker; evidence/blocker_watch.out,
+evidence/iyclobber.out).
 
 🔴 WHY NO OTHER TEST SAW IT: Machine's subrom bridge (tests/msxtest.py) traps
 `subrom_call` itself and never touches IY, so on the host IY always survived.

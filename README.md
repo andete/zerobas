@@ -345,7 +345,7 @@ with the reference **for the right reason**, and a **knife** — the fix deliber
 cut out again, showing that exactly those rows go red. The reference ROMs
 themselves are never read: the oracle is used strictly as a black box.
 
-Real programs are part of the check too: [`scratchpad/vleermuis/`](scratchpad/vleermuis/)
+Real programs are part of the check too: [`evidence/vleermuis/`](evidence/vleermuis/)
 loads a 1989 type-in game (MIT-licensed) from a generated cassette image on both
 machines and compares them — it found a string-space defect no keyword row had.
 
@@ -373,5 +373,5 @@ zerobas/
 ├── docs/                   # specs, characterisations, tier-status.md
 │   ├── keywords/           # one readable page per BASIC keyword — start here
 │   └── concepts/           # the editor, numbers, memory, files, tape, disk, MSX-DOS
-└── scratchpad/             # working evidence: probe outputs, knives, experiments
+└── evidence/             # working evidence: probe outputs, knives, experiments
 ```

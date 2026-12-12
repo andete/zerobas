@@ -86,8 +86,8 @@ Error 5
 `CLEAR` has set it, which is why the example can print it.
 
 Run on the VG-8020 and on zerobas on 2026-10-09; both print exactly this
-([`kwdoc_clear.out`](../../scratchpad/kwdoc_clear.out), from
-[`kwdoc_examples.py`](../../scratchpad/kwdoc_examples.py)).
+([`kwdoc_clear.out`](../../evidence/kwdoc_clear.out), from
+[`kwdoc_examples.py`](../../evidence/kwdoc_examples.py)).
 
 ## The specification
 
@@ -114,7 +114,7 @@ any free memory a 32 K VG-8020 has -- `CLEAR 30000` by a few hundred bytes only)
 one memory figure (29000 bytes, which the string space and the arrays share) sits between the reference's
 accepted CLEAR 28000 and refused CLEAR 30000. The model is kstop's small
 BASIC ([`kstop_model.py`](../../probes/basic/spec/kstop_model.py)), the one interpreter for every screen-reading keyword
-probe. Run file [`scratchpad/KDM_run1.out`](../../scratchpad/KDM_run1.out) (JSON, 2026-11-25).
+probe. Run file [`evidence/KDM_run1.out`](../../evidence/KDM_run1.out) (JSON, 2026-11-25).
 - **[KDM FX *i*]** (CLEAR), the lines typed after NEW / CLS:
   26: `10 A=5:CLEAR:PRINT A` / `RUN`
   27: `10 ON ERROR GOTO 90:CLEAR` / `20 X=1/0` / `90 PRINT "[H]":END` / `RUN`
@@ -178,9 +178,9 @@ accepted on the VG-8020 and refused here. Since 2026-10-13 it fits on both
 first refused size is between 27000 and 27500 here since 2026-10-14 (26000 to
 27000 before, 25000 to 26000 before a second step on 2026-10-13), while the
 VG-8020 still accepts 28000
-([`fatfloor_clear_probe.out`](../../scratchpad/fatfloor_clear_probe.out),
-[`drawcompact_clear_probe.out`](../../scratchpad/drawcompact_clear_probe.out),
-[`wszero_s6_clear2.out`](../../scratchpad/wszero_s6_clear2.out)).
+([`fatfloor_clear_probe.out`](../../evidence/fatfloor_clear_probe.out),
+[`drawcompact_clear_probe.out`](../../evidence/drawcompact_clear_probe.out),
+[`wszero_s6_clear2.out`](../../evidence/wszero_s6_clear2.out)).
 That belongs to the **RAM usage** rung, which is not yet proven.
 
 ## On later generations (MSX2, MSX2+)
@@ -207,10 +207,10 @@ That belongs to the **RAM usage** rung, which is not yet proven.
   (`CLEAR 200,&HF000,3`, `CLEAR 200 X`) it carried out the `CLEAR`, which also
   removes an `ON ERROR` handler, so the `Syntax error` that followed could not
   be caught. Thirteen cases on both machines pinned the order
-  ([`clear3_run.out`](../../scratchpad/clear3_run.out),
-  [`clear3_run2.out`](../../scratchpad/clear3_run2.out), from
-  [`clear3_probe.py`](../../scratchpad/clear3_probe.py)); all agree since
-  ([`clear3_after.out`](../../scratchpad/clear3_after.out)).
+  ([`clear3_run.out`](../../evidence/clear3_run.out),
+  [`clear3_run2.out`](../../evidence/clear3_run2.out), from
+  [`clear3_probe.py`](../../evidence/clear3_probe.py)); all agree since
+  ([`clear3_after.out`](../../evidence/clear3_after.out)).
 - **The string-space size used to be ignored** (fixed 2026-07-29, D-CLP).
   zerobas kept one free area for variables and strings, and `CLEAR n` evaluated
   `n` and threw it away. Measuring the reference showed a separate string
@@ -237,8 +237,8 @@ That belongs to the **RAM usage** rung, which is not yet proven.
   space and a margin, and for `CLEAR 32100` to `CLEAR 32767` that sum passed
   65535 and wrapped round to a small number, so the request looked as if it
   fit. Both references answer `Out of memory`; zerobas now does too
-  ([`clearwrap_run.out`](../../scratchpad/clearwrap_run.out) before,
-  [`clearwrap_after.out`](../../scratchpad/clearwrap_after.out) after).
+  ([`clearwrap_run.out`](../../evidence/clearwrap_run.out) before,
+  [`clearwrap_after.out`](../../evidence/clearwrap_after.out) after).
 - **Files stayed open after `CLEAR`** on the disk build (fixed 2026-10-06,
   D-CLEARCLOSE): the CF-3300 closes them, so the next `PRINT #` is
   error 59, `File not OPEN`; zerobas kept writing.

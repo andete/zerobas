@@ -57,8 +57,8 @@ Error 5
 ```
 
 Run on the VG-8020 and on zerobas on 2026-10-09; both print exactly this
-([`kwdoc_set.out`](../../scratchpad/kwdoc_set.out), from
-[`kwdoc_examples.py`](../../scratchpad/kwdoc_examples.py)).
+([`kwdoc_set.out`](../../evidence/kwdoc_set.out), from
+[`kwdoc_examples.py`](../../evidence/kwdoc_examples.py)).
 
 ## Differences from the reference
 
@@ -73,7 +73,7 @@ The one rung not yet proven is **RAM usage**.
   junk, a `Syntax error`, where the references say `Illegal function call`.
   The word had been filed as a Disk BASIC keyword; measuring the diskless
   VG-8020 showed it is reserved in plain MSX BASIC, so the diskless build owes
-  it too ([`donothing_run.out`](../../scratchpad/donothing_run.out)). The
+  it too ([`donothing_run.out`](../../evidence/donothing_run.out)). The
   word's code in a stored program was read off the reference, so a program
   containing `SET` is stored byte for byte as there.
 - **Does a word with no job count?** On 2026-09-14 these words were dropped

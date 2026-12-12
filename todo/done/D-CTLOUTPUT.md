@@ -9,8 +9,8 @@
       there (cinl_ctl tests DISKVE's high byte, 0 under BASIC); the CF-3300 under BASIC points BREAKV ($F325) into its
       own ROM, so it may treat Ctrl-C differently. Harnesses: probes/disk/disk_probe_bufinctl.py (BUFINX.COM's
       buffer) and disk_probe_dosctl.py (the session's screens and printer).
-      📏 **(1) MEASURED (2026-12-02; [ctlout_probe.py](../../scratchpad/ctlout_probe.py) -- a 200-line BIG.TXT, `TYPE BIG.TXT` at
-      A>, keys injected 1 s into it; [AE_ctlout1.out](../../scratchpad/AE_ctlout1.out), [AE_ctlout2.out](../../scratchpad/AE_ctlout2.out)):** the CF-3300 checks the keyboard
+      📏 **(1) MEASURED (2026-12-02; [ctlout_probe.py](../../evidence/ctlout_probe.py) -- a 200-line BIG.TXT, `TYPE BIG.TXT` at
+      A>, keys injected 1 s into it; [AE_ctlout1.out](../../evidence/AE_ctlout1.out), [AE_ctlout2.out](../../evidence/AE_ctlout2.out)):** the CF-3300 checks the keyboard
       on the OUTPUT side; zerobas does not.
         key(s) during TYPE        CF-3300                                   zerobas
         none                      the whole file, A> at 30.5 s              the whole file, A> at 18.25 s
@@ -35,16 +35,16 @@
       boot -- the line input's ^C); a pending ^S is taken, the next key waited for and eaten (a ^C there aborts); any
       other key stays queued (it reads the key at GETPNT, KEY_GETPNT in disk/equates.inc, without taking it). 54 B in
       the $4F8A / $5072 holes; main / sub ROMs unchanged. MEASURED with the keys at 8 s, while the lines print
-      ([AE_ctlout_fix2.out](../../scratchpad/AE_ctlout_fix2.out)): Ctrl-C both stop at 9.50 s; Ctrl-S + SPACE pause ~3 s on
+      ([AE_ctlout_fix2.out](../../evidence/AE_ctlout_fix2.out)): Ctrl-C both stop at 9.50 s; Ctrl-S + SPACE pause ~3 s on
       both (CF 33.5 / 30.5 s, zerobas 22.25 / 19.5 s); the resuming `x` eaten on both; a typed `x` kept (`A>x`) on both.
       🔮 all four HIT. With the keys at 1 s (during the file READ) zerobas still loses them -- its disk reads mask
-      interrupts, D-FDCDI's class ([AE_ctlout_fix1.out](../../scratchpad/AE_ctlout_fix1.out)); not this item. New gate `make ctlout-acceptance`
+      interrupts, D-FDCDI's class ([AE_ctlout_fix1.out](../../evidence/AE_ctlout_fix1.out)); not this item. New gate `make ctlout-acceptance`
       ([disk_probe_ctlout.py](../../probes/disk/disk_probe_ctlout.py): ctrlc / ctrlsx / letter, each machine's outcome classed, the
-      classes compared): every row SAME ([AE_ctlout_gate1.out](../../scratchpad/AE_ctlout_gate1.out)); 🔪 KNIFED -- the `call co_ctl` removed (disk ROM
-      hash moved): ctrlc and ctrlsx DIVERGE, letter (the control) SAME ([AE_ctlout_knife.out](../../scratchpad/AE_ctlout_knife.out)).
+      classes compared): every row SAME ([AE_ctlout_gate1.out](../../evidence/AE_ctlout_gate1.out)); 🔪 KNIFED -- the `call co_ctl` removed (disk ROM
+      hash moved): ctrlc and ctrlsx DIVERGE, letter (the control) SAME ([AE_ctlout_knife.out](../../evidence/AE_ctlout_knife.out)).
       docs/bdos/CONOUT.md §3 written. LEFT: (2) BASIC's $F37D path, the STOP key, STROUT per character.
-      📏 **(2) MEASURED (2026-12-02; [f37dbufin_probe.py](../../scratchpad/f37dbufin_probe.py) -- an AUTOEXEC.BAS calls $F37D's BUFIN ($0A) through USR with a
-      10-character buffer; at 30 s `AB`, the key, `CD`, Enter; [AE_f37dbufin1.out](../../scratchpad/AE_f37dbufin1.out), [AE_f37dbufin2.out](../../scratchpad/AE_f37dbufin2.out)):** under Disk BASIC the
+      📏 **(2) MEASURED (2026-12-02; [f37dbufin_probe.py](../../evidence/f37dbufin_probe.py) -- an AUTOEXEC.BAS calls $F37D's BUFIN ($0A) through USR with a
+      10-character buffer; at 30 s `AB`, the key, `CD`, Enter; [AE_f37dbufin1.out](../../evidence/AE_f37dbufin1.out), [AE_f37dbufin2.out](../../evidence/AE_f37dbufin2.out)):** under Disk BASIC the
       CF-3300 applies the SAME line-editing keys as under MSX-DOS (D-BUFINCTL's table); zerobas stores every one as a
       character (cinl_ctl's "BASIC: stored, as before") and echoes none of them:
         key     CF-3300                                              zerobas
@@ -62,7 +62,7 @@
       wrong under BASIC, and zerobas has NO READYR / warm-start entry ($409B on an MSX) -- a main-ROM design question.
       ESC / ^R / ^N / ^H not measured here.
       🔨 **(2) FIXED BUT ^C (2026-12-02):** cinl_ctl under Disk BASIC takes the MSX-DOS rules for every key but ^C, and
-      cinl_echo shows a stored control key as caret + letter there too (disk/kernel.asm). [AE_f37dbufin_fix1.out](../../scratchpad/AE_f37dbufin_fix1.out):
+      cinl_echo shows a stored control key as caret + letter there too (disk/kernel.asm). [AE_f37dbufin_fix1.out](../../evidence/AE_f37dbufin_fix1.out):
       ^X, ^E, ^S, ^U now SAME as the CF-3300 (the buffers and the `^E` / `^S` echo); ^P LEFT on both (the printer echo,
       no printer) -- the CF-3300 shows `ABC` before it waits, zerobas `AB` (conout_not_dispatch prints to the printer
       BEFORE the screen; not changed); 🔮 all five HIT. ^C still DIVERGES (stored) by design:
@@ -72,18 +72,18 @@
       (a) pin READYR at $409B in the main ROM (a `jp repl`; carve 3 B there) and have the disk ROM go through it -- the
       published route, portable to any MSX BASIC; (b) the disk ROM calls zerobas's own `repl` directly -- not portable;
       (c) leave ^C stored under BASIC (today's), the rest fixed.
-      📏 Disk corpus after (2)'s fix (e339fa243, [AE_f37d2_diskcorpus.out](../../scratchpad/AE_f37d2_diskcorpus.out)): every row as after D-DOSDRVBX (AE_dbx) -- 🔮 HIT.
+      📏 Disk corpus after (2)'s fix (e339fa243, [AE_f37d2_diskcorpus.out](../../evidence/AE_f37d2_diskcorpus.out)): every row as after D-DOSDRVBX (AE_dbx) -- 🔮 HIT.
       🏗️ **RULED (Joost 2026-12-02): "Pin READYR at $409B"** -- the main ROM gets READYR at its published $409B (a jump
         to zerobas's prompt routine, room carved there), and the disk ROM's ^C under Disk BASIC goes through it to `Ok`,
         as the CF-3300. The published route (MSX2 TH ch. 2), so the disk ROM stays portable.
       🔨 **READYR PINNED (2026-12-02):** basic/interp.asm -- `jr bh_himem` over it, `ds $409B - $`, `readyr: jp repl` at $409B
         (7 B of main page 1: pin pads 640 -> 633). repl is the right target: entered by `jp` only, it rebuilds the
         stack, returns to direct mode and prints the prompt. Green: unit-test, nodisk, programs, diskbasic 35/35
-        (scratchpad/AE_rr_*.out). The CF-3300's screen for ^C there: the typed `AB`, then `Ok` on a new line -- NO `^C`
-        echo (scratchpad/AE_f37dbufin_fix1.out). ➡️ The disk side: cinl_ctl's BASIC ^C -> a CALSLT to the main ROM's
+        (evidence/AE_rr_*.out). The CF-3300's screen for ^C there: the typed `AB`, then `Ok` on a new line -- NO `^C`
+        echo (evidence/AE_f37dbufin_fix1.out). ➡️ The disk side: cinl_ctl's BASIC ^C -> a CALSLT to the main ROM's
         $409B (`ld iy,(EXPTBL-1) / ld ix,$409B / jp CALSLT`, 11 B -- the slot from EXPTBL, portable to an expanded slot
         0); no pad of 11 B is free today -- after the compaction pass (Joost 2026-12-02: "I prefer both").
       ✅ **(2)'s ^C FIXED -- D-CTLOUTPUT CLOSED (2026-12-02).** cinl_ctl's BASIC branch: ^C -> cc_basic (disk/kernel.asm, 11 B in
         the room the second compaction pass made): `ld iy,(EXPTBL-1) / ld ix,$409B / jp CALSLT` -- READYR in the main
-        ROM's slot. 🔮 "both LEFT, the typed CD at the prompt on both": HIT ([`AE_rr3_ctlc.out`](../../scratchpad/AE_rr3_ctlc.out)): the CF-3300 `AB` /
+        ROM's slot. 🔮 "both LEFT, the typed CD at the prompt on both": HIT ([`AE_rr3_ctlc.out`](../../evidence/AE_rr3_ctlc.out)): the CF-3300 `AB` /
         `Ok` / `CD` / `Syntax error` / `Ok`, zerobas the same lines with its `ZB` prompt (the documented prompt choice).

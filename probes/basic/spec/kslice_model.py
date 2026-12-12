@@ -3,7 +3,7 @@
 # SPDX-License-Identifier: BSD-2-Clause
 """The shared model and rule builders for LEFT$ / RIGHT$ / MID$ (the function)'s EXECUTABLE RULES
 (docs/spec-method.md §3a, docs/keywords/spec-plan.md). The cases come from probes/basic/spec/kslice.py's committed run
-(scratchpad/KSL_run1.out); each page's module takes its own keyword's cases from `load(fn)`. The rivals each rule is
+(evidence/KSL_run1.out); each page's module takes its own keyword's cases from `load(fn)`. The rivals each rule is
 built to separate are run by kslice_controls.py."""
 import math
 import os

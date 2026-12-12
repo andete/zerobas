@@ -16,7 +16,7 @@ useful answer is negative**: two of the three standing routes are measured shut.
 
 ## 1. Route A — the dup-span collapse: **EXHAUSTED, 4 B**
 
-`scratchpad/dupspan_sweep.py` then `tools/dupspan_indep.py`, whole main image,
+`evidence/dupspan_sweep.py` then `tools/dupspan_indep.py`, whole main image,
 denominator printed: **1440 non-empty spans, 27 byte-identical groups, 190 B
 nominal.**
 
@@ -113,7 +113,7 @@ wins are independent.
 
 ### The `SLA A` class the note named is ALREADY EXHAUSTED
 
-`scratchpad/peephole_scan.py`, main-image source, calibrated (a planted `sla a`
+`evidence/peephole_scan.py`, main-image source, calibrated (a planted `sla a`
 is matched; the empty classes are empty in code, present only in comments):
 
     sla a / rlc a / rrc a / rl a / rr a / cp 0   ->   0 candidates
@@ -127,7 +127,7 @@ needs flag-liveness, which is the differential's job, for at most 9 B.
 
 ### But the FAMILY has a large, unexploited, and uniquely SAFE member: `jp -> jr`
 
-`scratchpad/peephole_jr.py` walks the assembled image and counts `jp`/`jp cc`
+`evidence/peephole_jr.py` walks the assembled image and counts `jp`/`jp cc`
 whose target is already within `jr` range (`jr` has no pe/po/p/m form, so those
 16 are excluded):
 

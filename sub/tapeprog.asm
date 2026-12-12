@@ -54,7 +54,7 @@ ctp_begin:                                  ; (tests/test_loadbase.py enters her
                 ld      (CLPTR),hl
                 ld      hl,0                ; the saving machine's text base is not
                 ld      (CLINK),hl          ; known (a program saved with TXTTAB at
-                                            ; $C001 differs; scratchpad/txttab_saveload.out):
+                                            ; $C001 differs; evidence/txttab_saveload.out):
                                             ; 0 marks the first line, which is scanned
 
                 ; --- the program image, up to the $0000 end link ---
@@ -204,7 +204,7 @@ ctp_verify_done:
                 ret     z                   ; no difference -> Ok (memory intact)
                 ; falls through: a byte differed -> Verify error
 ; ctp_verify_error -- a CLOAD? mismatch raises error 20, `Verify error`, setting ERR
-; and ERL, as the VG-8020 (scratchpad/cloadverr_run.out). The motor is already off;
+; and ERL, as the VG-8020 (evidence/cloadverr_run.out). The motor is already off;
 ; the raise's SP reset discards this frame.
 ctp_verify_error:
                 ld      a,20

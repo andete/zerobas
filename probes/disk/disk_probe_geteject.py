@@ -53,7 +53,7 @@ CASES = {
 }
 
 # printc: the CF-3300 WAITS -- no output, no prompt, no FDC command for over a
-# minute after its write saw NOT READY (scratchpad/ejectsweep_run.out). A hang is
+# minute after its write saw NOT READY (evidence/ejectsweep_run.out). A hang is
 # not a face to copy; zerobas's trappable 70 is pinned, zerobas only.
 ZB_ONLY = {"printc": "ERR 70 60"}
 

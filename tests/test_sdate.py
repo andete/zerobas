@@ -6,7 +6,7 @@ and the FAT date word every file stamp uses (date_fat_word), disk/kernel.asm.
 
 The DOS date is a day count since 1980-01-01 in DATE_DAYS ($F33B), where the
 CF-3300 keeps it. The SDATE rows are the CF-3300's own answers
-(scratchpad/sdatebad.out): A and the stored count after each call. The GDATE
+(evidence/sdatebad.out): A and the stored count after each call. The GDATE
 rows check the reverse conversion and the day of week against Python's own
 calendar, and the FAT word against the format (year - 1980) << 9 | month << 5
 | day (the CF-3300 stamped 0821h for 1984-01-01 and 279Fh for 1999-12-31).

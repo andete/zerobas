@@ -2,7 +2,7 @@
 # Copyright (c) 2026 Joost Yervante Damad
 # SPDX-License-Identifier: BSD-2-Clause
 """docs/bios/DSPFNK.md's EXECUTABLE RULES (docs/spec-method.md §3a): DSPFNK ($00CF), ERAFNK ($00CC) and FNKSB ($00C9),
-from the XKEY matrix -- scratchpad/XKEY_run1.out. The case list, the separating setup and the record are in
+from the XKEY matrix -- evidence/XKEY_run1.out. The case list, the separating setup and the record are in
 xkey_cases.py."""
 import os
 import re
@@ -31,7 +31,7 @@ LABELS = ([b"key%d" % k for k in range(10)],
 
 
 def cases():
-    t = open(os.path.join(ROOT, "scratchpad", "XKEY_fix2.out")).read()
+    t = open(os.path.join(ROOT, "evidence", "XKEY_fix2.out")).read()
     out = {}
     for who, key in (("ref", "ref"), ("zb", "ours")):
         cs = X.decode(bytes.fromhex(re.search(rf"CAP {key}\s*:\s*([0-9a-fA-F]+)", t).group(1)))
@@ -202,7 +202,7 @@ UNREAD.update({c.id: (["linlen"], "SCREEN 2 cases: the setup does not set LINLEN
                for c in M.load("ref", KEYCALLS) if c.mode >= 2})
 
 
-# ---- D-KEYLINESHIFT's question (2026-11-18): XFSW (probes/bios/spec/xfsw.asm; scratchpad/XFSW_run1.out) -- does DSPFNK
+# ---- D-KEYLINESHIFT's question (2026-11-18): XFSW (probes/bios/spec/xfsw.asm; evidence/XFSW_run1.out) -- does DSPFNK
 # take the label set from FNKSWI ($FBCD)?
 OUTPUTS["XF"] = ["fnkswi_out", "row24"]
 _cases_xf = cases
@@ -210,7 +210,7 @@ _cases_xf = cases
 
 def cases():                                     # noqa: F811
     out = _cases_xf()
-    t = open(os.path.join(ROOT, "scratchpad", "XFSW_run2.out")).read()
+    t = open(os.path.join(ROOT, "evidence", "XFSW_run2.out")).read()
     for who, key in (("ref", "ref"), ("zb", "ours")):
         b = bytes.fromhex(re.search(rf"CAP {key}\s*:\s*([0-9a-fA-F]+)", t).group(1))
         if b[1] != 0xA5 or b[2 + 41 * 4] != 0xC3:

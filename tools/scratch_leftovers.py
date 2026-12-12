@@ -1,17 +1,16 @@
 #!/usr/bin/env python3
 # Copyright (c) 2026 Joost Yervante Damad
 # SPDX-License-Identifier: BSD-2-Clause
-"""scratch_leftovers.py -- list run output in scratchpad/ that nobody decided about.
+"""scratch_leftovers.py -- list untracked files in evidence/ that nobody decided about.
 
-A run writes its output into scratchpad/. At the end of a slice each output either
-becomes evidence (cited and committed) or is deleted. This lists the untracked,
-non-ignored files under scratchpad/ older than --days, so the decision is visible
-instead of piling up (about 12,000 files had, by 2026-12-05).
+evidence/ holds only files that something cites. New run output goes to the
+gitignored scratch/; a file belongs in evidence/ only once it is cited and
+committed. An untracked, non-ignored file under evidence/ older than --days is
+uncited output: commit it and cite it, or move it to scratch/ (or delete it).
 
-It does not hide anything: there is no ignore rule for run output, on purpose.
-Not listed: scratchpad/gate_wt/ (gate_wt.py prunes its own run output) and a file
-that tracked code in tools/, probes/ or tests/ names by path (tool state such as
-gate_last_green.json).
+It does not hide anything: there is no ignore rule for stray output, on purpose.
+Not listed: a file that tracked code in tools/, probes/ or tests/ names by path
+(tool state such as gate_last_green.json).
 A cited file that is not committed is check_citation_paths.py's finding, not this one.
 
 Exit status: 0, or 1 with --strict when there is a leftover. Without --strict it is
@@ -29,19 +28,19 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 
 def tool_state() -> set[str]:
-    p = subprocess.run(["git", "-C", ROOT, "grep", "-ohE", r"scratchpad/[A-Za-z0-9_./-]+",
+    p = subprocess.run(["git", "-C", ROOT, "grep", "-ohE", r"evidence/[A-Za-z0-9_./-]+",
                         "--", "tools", "probes", "tests", "Makefile"], capture_output=True, text=True)
     return {x.rstrip(".") for x in p.stdout.split()}
 
 
 def leftovers(days: float) -> list[tuple[float, str]]:
     p = subprocess.run(["git", "-C", ROOT, "ls-files", "--others", "--exclude-standard",
-                        "--", "scratchpad"], capture_output=True, text=True, check=True)
+                        "--", "evidence"], capture_output=True, text=True, check=True)
     state = tool_state()
     cutoff = time.time() - days * 86400
     out = []
     for f in p.stdout.splitlines():
-        if f.startswith("scratchpad/gate_wt/") or f in state:
+        if f in state:
             continue
         try:
             m = os.path.getmtime(os.path.join(ROOT, f))
@@ -62,8 +61,8 @@ def main() -> int:
     if not rows:
         print(f"scratch-leftovers: none older than {a.days:g} days")
         return 0
-    print(f"scratch-leftovers: {len(rows)} untracked file(s) in scratchpad/ older than {a.days:g} days "
-          f"-- commit as evidence (and cite) or delete")
+    print(f"scratch-leftovers: {len(rows)} untracked file(s) in evidence/ older than {a.days:g} days "
+          f"-- uncited output: commit and cite it, or move it to scratch/")
     for m, f in rows if a.list else rows[:5]:
         print(f"  {time.strftime('%Y-%m-%d', time.localtime(m))}  {f}")
     if not a.list and len(rows) > 5:

@@ -65,7 +65,7 @@ PRODUCE — AND WHEN THAT IS UNMEASURED, IT IS SCOUTED, NOT PARKED** (Joost,
 like 'THE Z80 STACK IS IN THE WRONG PLACE'"*). The `DEF FN` cap is that item's
 only MEASURED symptom, but the same stack carries every expression's recursion;
 whether an ordinary nested formula hits the floor is one ramp probe away
-(`scratchpad/parennest_probe.py`), and the answer is the tag.
+(`evidence/parennest_probe.py`), and the answer is the tag.
 
 **What this supersedes:** the 2026-09-02 sequencing ruling
 ([X-STANDING-SEQUENCING-JOOST-2026-09-02](../todo/open/X-STANDING-SEQUENCING-JOOST-2026-09-02.md)), in part — see
@@ -81,7 +81,7 @@ when TIERS 1–4 are clean or blocked on Joost.
 
 🤖🙋 **EVERY OPEN ITEM CARRIES A PICK-UP MARKER, AND THE MARKER SAYS WHO HAS TO
 BE IN THE ROOM** — not what the item touches. Derived 2026-08-26 by
-[`scratchpad/classify_open.py`](../scratchpad/classify_open.py), which prints the
+[`evidence/classify_open.py`](../evidence/classify_open.py), which prints the
 signal that decided each one so it can be argued with.
 
 *(from TODO.md@12f23e9d:152-154)* / *(from TODO.md@12f23e9d:165-182)* Marker legend (the dated `n` column is dropped: recount with `make todo-marker-check`, never quote):
@@ -251,7 +251,7 @@ want two FAT12 engines; if needed we need to parametrize where it has its buf"*.
 
 ### Filed divergent rows are pinned ([X-SEVEN-FILED-PROBES-PRINT-DIVERGENCES-AND](../todo/done/X-SEVEN-FILED-PROBES-PRINT-DIVERGENCES-AND.md), [X-THE-CORRECTNESS-SCOREBOARD-WHAT-FULL-CORRECTNESS](../todo/open/X-THE-CORRECTNESS-SCOREBOARD-WHAT-FULL-CORRECTNESS.md))
 
-`tools/filed-row-known.txt` pins, per probe, the divergent rows a filed item owns; `scratchpad/filed_row_sweep.py`
+`tools/filed-row-known.txt` pins, per probe, the divergent rows a filed item owns; `evidence/filed_row_sweep.py`
 calls each row known, UNFILED or NO-LONGER-DIVERGING, and `make filed-pin-check` holds it in the battery. A pin is
 not filed until the sweep agrees; re-run the sweep after a session that adds probes, and `--check-orphans` whenever
 an item closes. Never speed the triage up with a classifier (two were tried; both failed). A probe that only
@@ -277,8 +277,8 @@ believing it.
   [X-PLAY-N-READ-IMMEDIATELY-AFTER-PLAY](../todo/done/X-PLAY-N-READ-IMMEDIATELY-AFTER-PLAY.md)): the reference marks
   all three voices at every PLAY and clears idle ones in later ticks; zerobas does not copy that start-up transient,
   and the gate rows keep their `SETTLE`. Its rows stay pinned through
-  [`playfn_fixture_probe`](../scratchpad/playfn_fixture_probe.py) and
-  [`playmusicf_probe`](../scratchpad/playmusicf_probe.py).
+  [`playfn_fixture_probe`](../evidence/playfn_fixture_probe.py) and
+  [`playmusicf_probe`](../evidence/playmusicf_probe.py).
 - **`s.fldarymix` is structural** ([X-S-FLDARYMIX-IS-A-GATE-ROW](../todo/done/X-S-FLDARYMIX-IS-A-GATE-ROW.md)): no
   knife can redden it; its falsifier is the assembly-time assert K-FA7 in `basic/field.asm`. Do not "fix" the row.
 - **Temp paths** ([X-122-HARDCODED-TMP-LITERALS-ARE-OUTSIDE](../todo/done/X-122-HARDCODED-TMP-LITERALS-ARE-OUTSIDE.md)):

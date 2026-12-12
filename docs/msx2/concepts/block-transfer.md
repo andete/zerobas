@@ -139,7 +139,7 @@ on all three references and C-BIOS's three MSX2 builds:
   S#0-S#15 and the palette by debugger snapshot;
 - a 16 x 6 VRAM window (preset for BLTVD, read only over BLTDV's source) or 96 bytes of RAM (preset $EE round
   BLTMD's SPTR; BLTDM's source; BLTDM's block at HL);
-- the files on drive A after the run, read back from the image by `scratchpad/xsubbltd.py decode`.
+- the files on drive A after the run, read back from the image by `evidence/xsubbltd.py decode`.
 
 It does **not** record: the whole VRAM, ACPAGE / DPPAGE (never preset), R#46 (it reads $00 once a command has
 ended, so the command the call issued is not seen), the emulated time of the call, a control call through the

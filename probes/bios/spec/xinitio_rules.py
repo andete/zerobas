@@ -2,7 +2,7 @@
 # Copyright (c) 2026 Joost Yervante Damad
 # SPDX-License-Identifier: BSD-2-Clause
 """docs/bios/INITIO.md's EXECUTABLE RULES (docs/spec-method.md §3a): INITIO ($003B) from five desynced states --
-scratchpad/XINITIO_run4.out (probes/bios/spec/xinitio.asm documents the cases and the 105-byte record)."""
+evidence/XINITIO_run4.out (probes/bios/spec/xinitio.asm documents the cases and the 105-byte record)."""
 import os
 import re
 import sys
@@ -23,7 +23,7 @@ REC = 105
 
 
 def cases():
-    t = open(os.path.join(ROOT, "scratchpad", "XINITIO_run4.out")).read()
+    t = open(os.path.join(ROOT, "evidence", "XINITIO_run4.out")).read()
     out = {}
     for who, key in (("ref", "ref"), ("zb", "ours")):
         b = bytes.fromhex(re.search(rf"CAP {key}\s*:\s*([0-9a-fA-F]+)", t).group(1))
@@ -102,7 +102,7 @@ UNREAD = {f"XI {i + 1}": (["r14"], "R14 is the PSG's INPUT port A: it reads the 
           for i in range(len(CASES))}
 
 
-# ---- round 2: XINITIO2 (probes/bios/spec/xinitio2.asm; scratchpad/XINITIO2_run3.out), after the first review ----
+# ---- round 2: XINITIO2 (probes/bios/spec/xinitio2.asm; evidence/XINITIO2_run3.out), after the first review ----
 OUTPUTS["XI2"] = ["af", "bc", "de", "hl", "ix", "iy", "afx", "bcx", "dex", "hlx", "iff", "psg", "r14", "aa", "nchg",
                   "cells", "vcb"]
 # interrupts on, PSG base, step, port $AA's high nibble, entry F, the register set, the seed mode
@@ -117,7 +117,7 @@ _cases1 = cases
 
 def cases():                                     # noqa: F811
     out = _cases1()
-    t = open(os.path.join(ROOT, "scratchpad", "XINITIO2_run3.out")).read()
+    t = open(os.path.join(ROOT, "evidence", "XINITIO2_run3.out")).read()
     for who, key in (("ref", "ref"), ("zb", "ours")):
         b = bytes.fromhex(re.search(rf"CAP {key}\s*:\s*([0-9a-fA-F]+)", t).group(1))
         b += bytes(1 + REC2 * len(CASES2) - len(b))
@@ -196,7 +196,7 @@ UNREAD.update({f"XI2 {i + 1}": (["r14"], "R14 is the PSG's INPUT port A: it read
                                          "anything INITIO writes") for i in range(len(CASES2))})
 
 
-# ---- round 3: XINITIO3 (probes/bios/spec/xinitio3.asm; scratchpad/XINITIO3_run2.out), after the confirming review ----
+# ---- round 3: XINITIO3 (probes/bios/spec/xinitio3.asm; evidence/XINITIO3_run2.out), after the confirming review ----
 OUTPUTS["XI3"] = OUTPUTS["XI2"]
 # ei, PSG base, step, port $AA (whole byte), F, register set, desc seed, VCB seed, MUSICF/PLYCNT written, MUSICF, PLYCNT
 CASES3 = [(0, 0x40, 0x01, 0x35, 0x00, 0, 0, 0, 0, 0x00, 0x00), (0, 0xA0, 0x07, 0x35, 0xFF, 0, 1, 1, 1, 0x00, 0x5A),
@@ -207,7 +207,7 @@ _cases2 = cases
 
 def cases():                                     # noqa: F811
     out = _cases2()
-    t = open(os.path.join(ROOT, "scratchpad", "XINITIO3_run2.out")).read()
+    t = open(os.path.join(ROOT, "evidence", "XINITIO3_run2.out")).read()
     for who, key in (("ref", "ref"), ("zb", "ours")):
         b = bytes.fromhex(re.search(rf"CAP {key}\s*:\s*([0-9a-fA-F]+)", t).group(1))
         b += bytes(1 + REC2 * len(CASES3) - len(b))
@@ -274,7 +274,7 @@ UNREAD.update({f"XI3 {i + 1}": (["r14"], "R14 is the PSG's INPUT port A: it read
                                          "anything INITIO writes") for i in range(len(CASES3))})
 
 
-# ---- round 4: XINITIO4 (probes/bios/spec/xinitio4.asm; scratchpad/XINITIO4_run1.out), after the third review ----
+# ---- round 4: XINITIO4 (probes/bios/spec/xinitio4.asm; evidence/XINITIO4_run1.out), after the third review ----
 OUTPUTS["XI4"] = OUTPUTS["XI2"] + ["ireg"]
 # XINITIO3's fields, then the parse-cell seed and the I register's value
 CASES4 = [(0, 0x40, 0x01, 0x35, 0x00, 0, 0, 0, 0, 0x00, 0x00, 1, 0x5A),
@@ -286,7 +286,7 @@ _cases3 = cases
 
 def cases():                                     # noqa: F811
     out = _cases3()
-    t = open(os.path.join(ROOT, "scratchpad", "XINITIO4_run1.out")).read()
+    t = open(os.path.join(ROOT, "evidence", "XINITIO4_run1.out")).read()
     for who, key in (("ref", "ref"), ("zb", "ours")):
         b = bytes.fromhex(re.search(rf"CAP {key}\s*:\s*([0-9a-fA-F]+)", t).group(1))
         b += bytes(1 + REC4 * len(CASES4) - len(b))
@@ -345,7 +345,7 @@ UNREAD.update({f"XI4 {i + 1}": (["r14", "iff"], "R14 is the PSG's input port; IF
                for i in range(len(CASES4))})
 
 
-# ---- round 5: XINITIO5 (probes/bios/spec/xinitio5.asm; scratchpad/XINITIO5_run4.out), after the fourth / fifth reviews
+# ---- round 5: XINITIO5 (probes/bios/spec/xinitio5.asm; evidence/XINITIO5_run4.out), after the fourth / fifth reviews
 OUTPUTS["XI5"] = OUTPUTS["XI4"] + ["jifb", "jifa", "quetab1", "q9eb7"]
 # XINITIO4's fields, then the QUEUES seed ($9EB7)
 CASES5 = [(0, 0x00, 0x00, 0x35, 0x00, 0, 1, 0, 1, 0xFF, 0x00, 0, 0x5A, 1),
@@ -358,7 +358,7 @@ _cases4 = cases
 
 def cases():                                     # noqa: F811
     out = _cases4()
-    t = open(os.path.join(ROOT, "scratchpad", "XINITIO5_run4.out")).read()
+    t = open(os.path.join(ROOT, "evidence", "XINITIO5_run4.out")).read()
     for who, key in (("ref", "ref"), ("zb", "ours")):
         b = bytes.fromhex(re.search(rf"CAP {key}\s*:\s*([0-9a-fA-F]+)", t).group(1))
         b += bytes(1 + REC5 * len(CASES5) - len(b))
@@ -419,12 +419,12 @@ RULES += [
 UNREAD.update({f"XI5 {i + 1}": (["r14", "iff"], "R14 is the PSG's input port; IFF2 reads the probe's own `di` "
                                                 "(round 5's read window)") for i in range(len(CASES5))})
 UNSTABLE = {f"XI5 {i + 1}": (["jifb", "jifa"], "the read window's witness, each machine's own time -- the same case "
-                                               "took no interrupt in scratchpad/XINITIO5_run2.out and one in "
-                                               "scratchpad/XINITIO5_run4.out (XI5 1); the evidence note states the "
+                                               "took no interrupt in evidence/XINITIO5_run2.out and one in "
+                                               "evidence/XINITIO5_run4.out (XI5 1); the evidence note states the "
                                                "witnessed values") for i in range(len(CASES5))}
 
 
-# ---- round 6: XINITIO6 (probes/bios/spec/xinitio6.asm; scratchpad/XINITIO6_run1.out), after the sixth review ----
+# ---- round 6: XINITIO6 (probes/bios/spec/xinitio6.asm; evidence/XINITIO6_run1.out), after the sixth review ----
 OUTPUTS["XI6"] = ["jifb", "jifa", "qb", "qa", "tb", "ta", "fb", "fa", "musicf", "r7", "r11", "r15"]
 CASES6 = [(0x0000, 0x00, 0x00, 0), (0x9EB7, 0x40, 0x90, 0), (0xA123, 0xC0, 0x10, 0),   # QUEUES (0 = as found),
           (0xF959, 0x60, 0x60, 0), (0xF959, 0x20, 0x20, 0xFF)]                       # seeds, MUSICF
@@ -433,7 +433,7 @@ _cases5 = cases
 
 def cases():                                     # noqa: F811
     out = _cases5()
-    t = open(os.path.join(ROOT, "scratchpad", "XINITIO6_run4.out")).read()
+    t = open(os.path.join(ROOT, "evidence", "XINITIO6_run4.out")).read()
     for who, key in (("ref", "ref"), ("zb", "ours")):
         b = bytes.fromhex(re.search(rf"CAP {key}\s*:\s*([0-9a-fA-F]+)", t).group(1))
         b += bytes(1 + 125 * len(CASES6) - len(b))
@@ -482,12 +482,12 @@ RULES += [
 ]
 
 UNSTABLE.update({f"XI6 {i + 1}": (["jifb", "jifa"], "the read window's witness, each machine's own time -- XI6 4 took "
-                                                   "no interrupt in scratchpad/XINITIO6_run2.out and one in "
-                                                   "scratchpad/XINITIO6_run3.out; run 4's are all unchanged (the "
+                                                   "no interrupt in evidence/XINITIO6_run2.out and one in "
+                                                   "evidence/XINITIO6_run3.out; run 4's are all unchanged (the "
                                                    "evidence note)") for i in range(len(CASES6))})
 
 
-# ---- round 7: XINITIO7 (probes/bios/spec/xinitio7.asm; scratchpad/XINITIO7_run1.out), after the ninth review ----
+# ---- round 7: XINITIO7 (probes/bios/spec/xinitio7.asm; evidence/XINITIO7_run1.out), after the ninth review ----
 OUTPUTS["XI7"] = ["jifb", "jifa", "tries", "qb", "qa", "tb", "ta", "fb", "fa", "musicf", "r7", "r11", "r15", "vcb"]
 # ei, QUEUES, table seed, $F959 seed, MUSICF, PSG value, VCB mode (1 all $FF, 2 $CC - k)
 CASES7 = [(1, 0xF959, 0x60, 0x60, 0xFF, 0xFF, 2), (1, 0x9EB7, 0x40, 0x90, 0x5A, 0x00, 1),
@@ -498,7 +498,7 @@ _cases6b = cases
 
 def cases():                                     # noqa: F811
     out = _cases6b()
-    t = open(os.path.join(ROOT, "scratchpad", "XINITIO7_run1.out")).read()
+    t = open(os.path.join(ROOT, "evidence", "XINITIO7_run1.out")).read()
     for who, key in (("ref", "ref"), ("zb", "ours")):
         b = bytes.fromhex(re.search(rf"CAP {key}\s*:\s*([0-9a-fA-F]+)", t).group(1))
         b += bytes(1 + REC7 * len(CASES7) - len(b))

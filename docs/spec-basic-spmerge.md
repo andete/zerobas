@@ -208,7 +208,7 @@ around it were tried on paper and all fail on the same wall:
 
 ### 8.2 The site list is MEASURED, not guessed
 
-[`scratchpad/execexit_scout.py`](../scratchpad/execexit_scout.py) walks the source
+[`evidence/execexit_scout.py`](../evidence/execexit_scout.py) walks the source
 from all 90 `stmt_table` handlers, following jumps, not descending into calls, and
 reports every `ret` reachable at the handler's own depth.
 
@@ -285,7 +285,7 @@ the ruling changed.**
 ### 9.1 What the jump loop actually cost, and what §8 missed
 
 39 B bought the 19 confirmed `ret` exits (applied, builds, saved as
-[`scratchpad/d-jumploop-stageA-v2.patch`](../scratchpad/d-jumploop-stageA-v2.patch)).
+[`evidence/d-jumploop-stageA-v2.patch`](../evidence/d-jumploop-stageA-v2.patch)).
 The remaining ~54 B is nine wrappers, because **41 statement paths leave `exec` by
 TAIL-JUMPING into a shared helper** rather than by `ret`:
 
@@ -384,8 +384,8 @@ back. The gap `CSP - SP` grows monotonically for the life of the program, and
 the FRONTIER, which returns to the same address every time.
 
 🎯 **MEASURED, and it is not a trap corner — it is `FOR`/`GOSUB`/`RETURN`/`NEXT`**
-([`scratchpad/spmerge_gosubdrain.py`](scratchpad/spmerge_gosubdrain.py),
-[readings](scratchpad/spmerge_gosubdrain.out)). No traps, no errors, no `FN`:
+([`evidence/spmerge_gosubdrain.py`](evidence/spmerge_gosubdrain.py),
+[readings](evidence/spmerge_gosubdrain.out)). No traps, no errors, no `FN`:
 
 | iterations | zb + step3k patch | VG-8020 |
 |---|---|---|
@@ -428,8 +428,8 @@ and the ISR pushes logged there are the crash, not its cause.
 
 The reason §10.2 survived five ticks undetected is that its own gate cannot see
 it. Same target, same `rc=0`, same headline
-([clean](scratchpad/spmerge_deffn_clean.out) vs
-[patched](scratchpad/spmerge_deffn_patched.out)):
+([clean](evidence/spmerge_deffn_clean.out) vs
+[patched](evidence/spmerge_deffn_patched.out)):
 
 | | rows SCORED | `NOT MEASURED` | verdict printed |
 |---|---|---|---|
@@ -478,8 +478,8 @@ is back at 1 and the real build OVERRUNS by exactly those 10 B — the assembler
 refuses with `BASIC_IMAGE_OVERRAN_8000_CEILING`, so nothing ran on a stale machine.
 
 📏 **THE DRAIN IS GONE, on the same program and the same wide window**
-([before](scratchpad/spmerge_drain_before.out) vs
-[after](scratchpad/spmerge_drain_after.out)):
+([before](evidence/spmerge_drain_before.out) vs
+[after](evidence/spmerge_drain_after.out)):
 
 | iterations | before | after | VG-8020 |
 |---|---|---|---|
@@ -488,7 +488,7 @@ refuses with `BASIC_IMAGE_OVERRAN_8000_CEILING`, so nothing ran on a stale machi
 
 🎯 **AND THE MECHANISM IS WITNESSED DIRECTLY, not inferred from the output.** A
 breakpoint at `rp_lp` logging every 25th pass
-([`scratchpad/spmerge_rplp_trace.out`](scratchpad/spmerge_rplp_trace.out)) reads
+([`evidence/spmerge_rplp_trace.out`](evidence/spmerge_rplp_trace.out)) reads
 `SP=D8F9 CSP=D8FB SAVSTK=D8F9 gap=2` at hit 25 and the IDENTICAL triple at hit 4000
 — the gap never moves across the whole run, where before it fell by the frame size
 on every cycle.
@@ -523,7 +523,7 @@ was needed:
 
 12 B carved against 10 B spent: **page-1 2 B free, low 0 B, sub page 0 527 B** with
 the `fnf_save` arm in. Whole slice:
-[`scratchpad/d-spmerge-step5.patch`](scratchpad/d-spmerge-step5.patch).
+[`evidence/d-spmerge-step5.patch`](evidence/d-spmerge-step5.patch).
 
 ⚠️ **ROUTE D UN-RENEWS EXACTLY AS IT RENEWS.** `jr_mapper.py` proposed
 `basic/expr.asm ev_ff_ckdone` and the ASSEMBLER REFUSED IT — *relative jump out of range* —
@@ -551,7 +551,7 @@ had already named the gap: the pool's `ctl_alloc` check "is only one side of it"
 
 📏 **CLEAN AND MERGED, SAME INPUTS** (`MAXFILES=0` / `CLEAR 200,47872` / `DIM Z(N)`
 then 26 scalar assignments,
-[readings](scratchpad/spmerge_squeeze_bisect.out)):
+[readings](evidence/spmerge_squeeze_bisect.out)):
 
 | N | clean | merged, before the fix |
 |---|---|---|
@@ -603,7 +603,7 @@ the merge the same geometry leaves **123 B** and the chain completes with no OOM
 all, so at first reading this is only the row's own
 [[a-coverage-row-whose-geometry-cannot-reach-the-case]] class, needing a re-size.
 **It is not.** Walking N toward the new boundary
-([`scratchpad/spmerge_squeeze_bisect.out`](scratchpad/spmerge_squeeze_bisect.out)):
+([`evidence/spmerge_squeeze_bisect.out`](evidence/spmerge_squeeze_bisect.out)):
 
 | `DIM Z(N)` | `FRE(0)` after it | the 26-assignment chain |
 |---|---|---|
@@ -624,14 +624,14 @@ NOT the same experiment, and until the clean boundary is walked the same way, "t
 merge introduced this" is unproven.
 
 The whole slice is preserved at
-[`scratchpad/d-spmerge-step4.patch`](scratchpad/d-spmerge-step4.patch) — the merge
+[`evidence/d-spmerge-step4.patch`](evidence/d-spmerge-step4.patch) — the merge
 plus the re-base, which SUPERSEDES `d-spmerge-step3k.patch` as the baseline.
 🔴 **AND `fnf_save` STILL NEEDS §10.2's HALF** regardless: it allocates from a
 page-0 tenant that never reaches `ctl_reloc`. The subagent implemented and verified
 that arm — `trapsvc-acceptance` PASS on all seven rows, `deffn-acceptance` 0/73
 with the denominator restored — at **63 B of sub page 0** (590 → 527 free), 0 B of
 main. It is **preserved as a patch, not applied** —
-[`scratchpad/d-spmerge-fnfsave.patch`](scratchpad/d-spmerge-fnfsave.patch), which
+[`evidence/d-spmerge-fnfsave.patch`](evidence/d-spmerge-fnfsave.patch), which
 `git apply --check`s clean against the tree at `55450e28` — because it is only
 correct WITH the merge: without `SP` in the region it would relocate an unrelated
 block. It also tests the reserve where **SP would land**, not at the frontier,

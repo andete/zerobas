@@ -1,7 +1,7 @@
 # D-DEFCORNER — a DEFtype item's tail ran as a statement, hidden by a row that agreed for the wrong reason
 
 *2026-08-31. `sub/deftype.asm` (item-end check). Probe
-`scratchpad/defcorner_probe.py`, 9 rows × 3 machines: **1 DIFF → 0**.
+`evidence/defcorner_probe.py`, 9 rows × 3 machines: **1 DIFF → 0**.
 Sub-ROM only. Fourth verb group off
 [review-tier-worklist.md](review-tier-worklist.md).*
 

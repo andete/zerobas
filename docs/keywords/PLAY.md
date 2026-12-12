@@ -140,8 +140,8 @@ Two voices are given, so `PLAY(0)`, `PLAY(1)` and `PLAY(2)` read −1 and
 `PLAY(3)` reads 0. Line 60 waits until the music has finished.
 
 Run on the VG-8020 and on zerobas on 2026-10-09; both print exactly this
-([`kwdoc_play.out`](../../scratchpad/kwdoc_play.out), from
-[`kwdoc_examples.py`](../../scratchpad/kwdoc_examples.py)).
+([`kwdoc_play.out`](../../evidence/kwdoc_play.out), from
+[`kwdoc_examples.py`](../../evidence/kwdoc_examples.py)).
 
 ## Differences from the reference
 
@@ -168,7 +168,7 @@ the ten test programs also showed a different amount of free string space.
   the CF-3300 and zerobas, shows the same rule on all three: the music starts
   when the statement has finished reading its strings, or as soon as the queue
   is full, and from there it lasts exactly as long
-  ([readings](../../scratchpad/playstart_grid.out)). What differs is how long
+  ([readings](../../evidence/playstart_grid.out)). What differs is how long
   the statement takes to read its strings, and that is speed, not behaviour.
 
 - **A `PLAY` while a voice was playing replaced its music** (fixed
@@ -186,22 +186,22 @@ the ten test programs also showed a different amount of free string space.
   guess, that `PLAY` cannot fill its queue fast enough: short notes queued
   behind long ones were just as slow. Every note and rest simply lasts at least
   5 ticks, on the VG-8020 and the CF-3300 alike
-  ([readings](../../scratchpad/playrate_grid_3way.out)). The same programs showed
+  ([readings](../../evidence/playrate_grid_3way.out)). The same programs showed
   that a bare `R` is a quarter whatever `L` says, and that `R.` is error 5 on
-  both references ([readings](../../scratchpad/playrate_rdot.out)). All three
-  now match ([after](../../scratchpad/playrate_rest_after.out)).
+  both references ([readings](../../evidence/playrate_rdot.out)). All three
+  now match ([after](../../evidence/playrate_rest_after.out)).
 - **A `PLAY` waiting for room returned a jiffy late every few bars**
   (fixed 2026-11-05, D-PLAYPHASE; found when an interpreter speed-up turned
   the queue test red). Twelve bars `PLAY`ed in a loop return 98 jiffies apart
   on the VG-8020; here the gaps ran 97, 98, 99 in turn, and which of them a
   program saw depended on how its other statements happened to line up with
-  the 50 Hz tick ([readings](../../scratchpad/playphase_k.out)). The waiting
+  the 50 Hz tick ([readings](../../evidence/playphase_k.out)). The waiting
   `PLAY` re-reads its string each time it tries for room, and that try took
   about a whole tick, so it noticed the room either in the tick it appeared or
   the next. The note-length calculation inside that try is now much shorter,
   and a try that straddles a tick is repeated at once instead of waiting
   another; the gaps are 98 every time, whatever the program does around the
-  `PLAY` ([readings](../../scratchpad/playphase_k_after.out)).
+  `PLAY` ([readings](../../evidence/playphase_k_after.out)).
 - **`BEEP` kept the tempo and the other `PLAY` settings** (fixed 2026-10-31,
   found with D-PLAYQUEUE). After `PLAY "T255L16"` and `BEEP`, a `C` lasted 3
   jiffies here and 27 on the VG-8020, which goes back to its defaults; a
@@ -209,11 +209,11 @@ the ten test programs also showed a different amount of free string space.
 
 - **An array element after `=` was error 5** (fixed 2026-10-30,
   D-PLAYEQARR); twenty forms measured
-  ([readings](../../scratchpad/playarr_measure.out)).
+  ([readings](../../evidence/playarr_measure.out)).
 - **`=name;` was error 5 in every form** (fixed 2026-10-30, D-PLAYEQ), where
   the VG-8020 takes it for eight commands. Found by a turtle-graphics program
   written for the program ladder; thirty forms measured
-  ([readings](../../scratchpad/playeq_measure.out)).
+  ([readings](../../evidence/playeq_measure.out)).
 - **A voice given as a string variable played nothing** (fixed 2026-10-22,
   D-PLAYIY). `A$="L1CDEFGAB":PLAY "",A$` sounded no voice at all; both
   references sound voice 2. Looking up a variable's value is a call into

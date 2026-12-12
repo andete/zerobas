@@ -2,7 +2,7 @@
 ; SPDX-License-Identifier: BSD-2-Clause
 ;
 ; XPCMREC2 -- goldfish pass 1, docs/turbor/main/PCMREC.md: xpcmrec.asm (same code and record; decoded by
-; scratchpad/xpcmrec_decode.py --entryf) with one more per-case field, the entry F (the table's 10th byte; the record
+; evidence/xpcmrec_decode.py --entryf) with one more per-case field, the entry F (the table's 10th byte; the record
 ; keeps it at +210), and a new case table, on the two turbo R references (--row turbor: FS-A1GT vs FS-A1ST), with
 ; nothing plugged into the PCM's input:
 ;   0-3   STOP held from the Z80 and from R800 ROM mode, rate code 1: CTRL+STOP, then STOP alone, each;

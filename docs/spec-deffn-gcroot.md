@@ -35,7 +35,7 @@ variable table, and does not move during a collection at all. It reported the
 same number everywhere and separated nothing.
 
 Round 2 replaced it with the descriptor's **ptr field**, read either side of the
-collection in one run — [`scratchpad/deffn_gcmove_probe.py`](../scratchpad/deffn_gcmove_probe.py):
+collection in one run — [`evidence/deffn_gcmove_probe.py`](../evidence/deffn_gcmove_probe.py):
 
 | row | vg8020 | cf3300 | zb |
 |---|---|---|---|
@@ -98,7 +98,7 @@ controls failed).
 `sg_walk_fnframe` walks the **live** frame. `fn_enter` saves the caller's live
 prefix to the **Z80 stack**, which no walk can address, so during a nested call an
 outer string formal has the same hazard. Claimed in the code comment and then
-measured — [`scratchpad/deffn_gcnest_probe.py`](../scratchpad/deffn_gcnest_probe.py):
+measured — [`evidence/deffn_gcnest_probe.py`](../evidence/deffn_gcnest_probe.py):
 
 ```basic
 DEF FNI$(T$)=LEFT$(STR$(FRE(""))+X$+X$,0)+T$    inner: collect, then allocate

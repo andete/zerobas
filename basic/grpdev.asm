@@ -9,7 +9,7 @@
 ; The drawing itself is grpprt_tenant, a zerobas-sub page-1 tenant whose source is
 ; sub/grpprt.asm.
 ; Clean-room: own design; every behaviour here is a black-box measurement of
-; the VG-8020 (scratchpad/opengrp*_probe.out). No disassembly,
+; the VG-8020 (evidence/opengrp*_probe.out). No disassembly,
 ; no reference ROM bytes read. See basic/PROVENANCE.md.
 
 ; oo_dev_grp -- OPEN "GRP:"'s arm: lives in sub/filestmt.asm (fo_dev_grp). Its

@@ -117,8 +117,8 @@ Every slice ran the FULL battery green before its commit.
 | A1 C3 | 173 → 173 | 175 | |
 | A2 DT-3 | 124 → 124 | 299 | |
 | A3 DT-2 + C2-GAP1 | 63 + 53 → 63 | 362 | DT-3 + DT-2 did NOT both fit islands 1/2 (a miscount here); A3 became C2-GAP1's islands 3/4 holding DT-2's tables, so A4 folded into A3. |
-| B-1 GA-CROSS-ROMSCAN | 41 → 41 | 403 | K-PL4 (`scratchpad/playop_knives.py`) re-aimed: its anchor was a rewritten line. |
-| B-2 GA-LHSTYP2 | 19 → 19 | 422 | `scratchpad/ngram_sweep.py`'s declined key for the removed run retired (selftest D6 went red on it). |
+| B-1 GA-CROSS-ROMSCAN | 41 → 41 | 403 | K-PL4 (`evidence/playop_knives.py`) re-aimed: its anchor was a rewritten line. |
+| B-2 GA-LHSTYP2 | 19 → 19 | 422 | `evidence/ngram_sweep.py`'s declined key for the removed run retired (selftest D6 went red on it). |
 | B-3 C4 | 68 → 68 | 490 | Two knives re-anchored (K-N4A, K-DS1). |
 | B-4 B4 | 32 → 23 | 513 | B-1/B-3 had already made three of its hunks; SPRITE ON/OFF sits in an unassembled IF arm; +2 from two `jr`s it opened. |
 | B-5 GA-VERBRUN | 30 → 30 | 543 | |
@@ -151,12 +151,12 @@ After phase A: about **413 B** free (page 1 + low combined).
 
 | # | slice | main B | conditions |
 |---|---|---|---|
-| B-1 | **GA-CROSS-ROMSCAN** | 41 | Battery; the PRINT/CRLF hot path rows; `scratchpad/playop_knife` re-check. |
+| B-1 | **GA-CROSS-ROMSCAN** | 41 | Battery; the PRINT/CRLF hot path rows; `evidence/playop_knife` re-check. |
 | B-2 | **GA-LHSTYP2** | 19 | The FOR/NEXT rows plus the five excluded suites (shared evaluator). |
 | B-3 | **C4** tails | 68 | Fix the `inm_ok` comment (it is FRE, not the VAL family) and `sc_call`'s docstring count. |
 | B-4 | **B4** graphics/screen merges | 32 | `test_traps.py`, `test_screen.py`; re-run `jr_mapper` (it opens 2 sites). |
 | B-5 | **GA-VERBRUN** | 30 | diskbasic + nodisk (KILL/NAME/COPY/FILES/LFILES); document A = DISKOP_STATUS on chan_gate's claimed exit as a contract in its header. |
-| B-6 | **DT-1** dense dispatch | 82 | **In the same commit**, fix `scratchpad/kwknife.py` `plant()` (offset `stmt_table + 2*(tok-$81)`) and `enumerate_targets()` (88 rows, skip `stmt_error`). A build-time row count assert. kwtime on the dispatch path. |
+| B-6 | **DT-1** dense dispatch | 82 | **In the same commit**, fix `evidence/kwknife.py` `plant()` (offset `stmt_table + 2*(tok-$81)`) and `enumerate_targets()` (88 rows, skip `stmt_error`). A build-time row count assert. kwtime on the dispatch path. |
 | B-7 | **C6-FORMAT** to disk.rom | 48 | `ram-map-doc`; the FORMAT probes on both geometries; nodisk (FORMAT must still be refused there); `hook-equate-check`. |
 | B-8 | **SBH-3** fat_io_create twin | 52 | diskbasic OPEN/PRINT#/CLOSE, ASCII SAVE, D-DISKFULL faces, bdos, fat-error. Costs 24 B of sub p1. |
 | B-9 | **DT-6** escape decoder | 5 | Fix `probes/lib/errmsg_alphabet.py`'s `MSGESC_SUB` parse; `test_msgenc.py`. |

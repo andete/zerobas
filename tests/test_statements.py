@@ -232,8 +232,8 @@ def run():
           (b"100 \r\n", 1, 0, bytes([100, 0]), bytes([5, 0]), 0))
 
     # --- LET / FOR create their scalar target before the right side ----------
-    # Measured on the VG-8020 (scratchpad/letnew_probe.py ->
-    # scratchpad/letnew_run.out): FRE(0) inside `X=...FRE(0)...` with X new
+    # Measured on the VG-8020 (evidence/letnew_probe.py ->
+    # evidence/letnew_run.out): FRE(0) inside `X=...FRE(0)...` with X new
     # reads the new entry already spent -- 11 B for a double, 5 int, 7 single,
     # 6 for a string's entry, 11 for `FOR I=FRE(0)`, 0 on every `.pre` twin.
     # FRE(0)'s live-stack tenant does not run on these test machines, so the

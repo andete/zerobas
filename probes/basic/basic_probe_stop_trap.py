@@ -380,7 +380,7 @@ ASSERTED = [
 # was to mirror that in ex_stop, and it was written that way first. The reference says
 # otherwise -- 122 fires against the seeded build's 1 -- so ex_stop carries no seed and
 # says why. Without this case nothing would ever catch a well-meaning "harmonisation".
-# 🔴 CORRECTION 2026-09-20 (D-REARMSENS, scratchpad/rearmsens_probe.py;
+# 🔴 CORRECTION 2026-09-20 (D-REARMSENS, evidence/rearmsens_probe.py;
 # docs/spec-traps-t1-stop-reslice.md and docs/archive/spec-diskcode-eviction.md §6.6af).
 # THIS CASE IS A PHASE METRIC AND IT IS GREEN BY LUCK. Every arm below ran the SHIPPED
 # ROM with nothing rebuilt. Shifting the key-down instant, or the emulator's boot delay,

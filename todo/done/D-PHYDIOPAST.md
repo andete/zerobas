@@ -9,6 +9,6 @@
       (R-PD-WPAST).
       ✅ **ALREADY FIXED -- CLOSED (2026-12-03):** D-DSKIOCYL (2026-11-26) made a read on a track past the drive's 80
         answer 2 at once; nobody re-ran this spec after it. The six PHYDIO spec rounds re-run on 2026-12-03
-        (`scratchpad/XDSK1_run1203.out` .. `XDSK6_run1203.out`, docs/bios/PHYDIO.md re-rendered from them): cases D03, D10,
+        (`evidence/XDSK1_run1203.out` .. `XDSK6_run1203.out`, docs/bios/PHYDIO.md re-rendered from them): cases D03, D10,
         D14, D15 read A 2, F $41, B 1 on zerobas, the reference's. R-PD-PAST still lists them as differing -- on C,
         DE and HL only, which is D-PHYDIOREGS; D04 (B 0) is D-PHYDIOB0.

@@ -1,21 +1,21 @@
-- [ ] **D-PUBLICTREE — Prune scratchpad/, rename what stays, tidy the top level: the product first**
-      🎚️ OTHER — the public face: 9,375 of 12,166 tracked files are scratchpad/ (measured 2026-12-05; the product
+- [ ] **D-PUBLICTREE — Prune evidence/, rename what stays, tidy the top level: the product first**
+      🎚️ OTHER — the public face: 9,375 of 12,166 tracked files are evidence/ (measured 2026-12-05; the product
       code is 243 files in basic/ disk/ sub/ tape/).
       🤖 **AUTONOMOUS** — the direction is ruled; every move keeps the evidence links resolving (a resolver refuses
       a dangling link) and is gated by the citation / link checks.
-      🧭 **JOOST 2026-12-05:** "3 yes c+a" -- (c) PRUNE scratchpad/ to what something CITES (items, todo/history/,
+      🧭 **JOOST 2026-12-05:** "3 yes c+a" -- (c) PRUNE evidence/ to what something CITES (items, todo/history/,
       docs/, tools, tests; every other file archived out of the tree), then (a) RENAME what stays to an honest name
       (e.g. `evidence/`) and mark it generated in `.gitattributes`; and tidy the top level.
-      📏 FOUND 2026-12-05: the top level tracks `zerobas-main-eu.ips` / `.bps` (66 references outside scratchpad/,
+      📏 FOUND 2026-12-05: the top level tracks `zerobas-main-eu.ips` / `.bps` (66 references outside evidence/,
       Makefile and CI among them -> e.g. `dist/`); five untracked `scrbaud_*` build logs at the root came from
-      `scratchpad/scrbaud_knives.py` -> `knife_guard.build(tag)` writing into the current directory -- a temp-root
+      `evidence/scrbaud_knives.py` -> `knife_guard.build(tag)` writing into the current directory -- a temp-root
       leak `make temp-root-check` did not see (fix the writer, then extend the check).
-      ➡️ STEPS: (1) the citation graph: which scratchpad/ files are referenced from anywhere tracked outside
-        scratchpad/ (and transitively by those); (2) archive the rest (a tag or branch first, so history keeps them;
+      ➡️ STEPS: (1) the citation graph: which evidence/ files are referenced from anywhere tracked outside
+        evidence/ (and transitively by those); (2) archive the rest (a tag or branch first, so history keeps them;
         Joost confirms the deletion list before it happens); (3) rename + rewrite every link + `.gitattributes`;
         (4) the top level: patches to dist/, the knife_guard leak.
         🧭 **STEP (3) ALSO NORMALIZES THE EVIDENCE (Joost 2026-12-11: "yes, file it in D-PUBLICTREE step 3"):**
-        (a) a generated index beside the renamed directory (e.g. `evidence/INDEX.tsv`), one row per tracked evidence
+        (a) a generated index beside the renamed directory (e.g. an `INDEX.tsv` inside it), one row per tracked evidence
         file: the commit that added it (`git log --diff-filter=A`), the producer (script or make target), the
         arguments, the machine, and a confidence of stated (the file says so) / inferred (its name or the citing
         line) / unknown. The files themselves are not edited: a header would move their last commit and stale the
@@ -25,23 +25,23 @@
         --dirty`, the machine names, the ROM hashes. (c) A commit check refuses a newly cited output without that
         header. Measured for scale (2026-12-11, 4658 .out / .log): the producer is named in the file for ~9%,
         matched by the file's name for ~8%, by the citing line for ~34%; ~47% name it nowhere (unknown rows).
-      ⚠️ **THE SHIPPED DISK DOCS (2026-12-10):** disk/docs/ cites ~300 scratchpad/ logs as commit permalinks
-        (`blob/<sha>/scratchpad/...`, tools/disk_docs_links.py). (a) Step (1)'s citation graph must count those
+      ⚠️ **THE SHIPPED DISK DOCS (2026-12-10):** disk/docs/ cites ~300 evidence/ logs as commit permalinks
+        (`blob/<sha>/evidence/...`, tools/disk_docs_links.py). (a) Step (1)'s citation graph must count those
         URLs as citations, or the prune archives the logs the shipped pages rest on. (b) A permalink keeps
         resolving after the rename and the prune (its commit still holds the file), but disk_docs_links calls it
         stale once its path changes after the pinned commit, and `--refresh` then fails on the missing path: the
         check must accept a permalink whose file was later moved or archived (follow the rename, or treat it as
         frozen) before step (3) runs, or the gate goes red on all of them at once. The ~175 `Evidence:
-        scratchpad/...` lines in disk/*.asm are rewritten by step (3) with the rest.
+        evidence/...` lines in disk/*.asm are rewritten by step (3) with the rest.
       📏 **STEP 1 (2026-12-11):** tools/scratch_citations.py. Counting every citation, 17 of 6283 tracked files are
-        cited by nothing ([`AE_scratch_citations.out`](../../scratchpad/AE_scratch_citations.out)). About 47% of the output
+        cited by nothing ([`AE_scratch_citations.out`](../../evidence/AE_scratch_citations.out)). About 47% of the output
         files name no producer anywhere (not in the file, its name or the citing line): a record, not a recipe.
       🧭 **JOOST 2026-12-11: "having the permalinks in history is good enough".** The done list (docs/TODO-done.md)
         and todo/history/ keep no file in the tree: their citations become commit permalinks, as disk/docs/ has.
         `--history-pins` gives the archive list: 1495 files, 11.8 MB (1209 .out, 251 .py, ...); 1460 of them are
         named by the history and get a permalink first, 35 are named by nothing
-        ([`AE_scratch_archive.out`](../../scratchpad/AE_scratch_archive.out),
-        [`scratch_archive.txt`](../../scratchpad/scratch_archive.txt)). ➡️ Joost confirms the list; then pin the
+        ([`AE_scratch_archive.out`](../../evidence/AE_scratch_archive.out),
+        [`scratch_archive.txt`](../../evidence/scratch_archive.txt)). ➡️ Joost confirms the list; then pin the
         history's citations of those files, tag, and remove them.
       ✅ **STEP 2 DONE (2026-12-11, Joost: "yes, go ahead"):** the history's 1497 path citations of those files are
         permalinks (`scratch_citations.py --pin-history`); tag `scratchpad-archive-2026-12-11` holds the tree before
@@ -49,8 +49,8 @@
         copymulti_run2..4.out, cited by a probe as a range the first count did not expand (the tool does now).
         check_citation_paths.py now reads a commit permalink as a pin, as it reads `x.py@<sha>`.
         Next: step 3 (rename + the evidence index).
-      ⚠️ scratchpad/ is where every probe and tool writes today -- the rename must move the WRITERS too, or the next
-        probe recreates scratchpad/.
+      ⚠️ evidence/ is where every probe and tool writes today -- the rename must move the WRITERS too, or the next
+        probe recreates evidence/.
       🧭 **JOOST 2026-12-12: "yes, evidence/ and scratch/, use sonnet".** The cited files move to `evidence/`;
         every writer puts new output in a gitignored `scratch/`, and a file enters `evidence/` only when it is cited
         (moved there and committed). The mechanical parts run as Sonnet subagents, each diff reviewed before push.

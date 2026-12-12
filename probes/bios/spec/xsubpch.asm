@@ -14,7 +14,7 @@
 ; +29 CNSDFG, +30..+53 LINTTB, +54/55 changed bytes, +56 runs, +57.. 20 x (start lo, hi, length lo, hi, first value),
 ; +160 GRPACX (2), +162 GRPACY (2), +164 ESCCNT, +175 $5A.
 ; Run: python3 -u probes/bios/biosl_run.py probes/bios/spec/xsubpch.asm --row msx2all
-; Decode: python3 scratchpad/xsubpch_decode.py
+; Decode: python3 evidence/xsubpch_decode.py
 ;
 ; CLEAN-ROOM: 100% own code; published BIOS entries and work-area cells, the VDP's published ports. No ROM byte read.
 ;

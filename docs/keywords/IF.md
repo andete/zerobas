@@ -89,8 +89,8 @@ Error 13
 ```
 
 Run on the VG-8020 and on zerobas on 2026-10-09; both print exactly this
-([`kwdoc_if.out`](../../scratchpad/kwdoc_if.out), from
-[`kwdoc_examples.py`](../../scratchpad/kwdoc_examples.py)).
+([`kwdoc_if.out`](../../evidence/kwdoc_if.out), from
+[`kwdoc_examples.py`](../../evidence/kwdoc_examples.py)).
 
 ## The specification
 
@@ -110,7 +110,7 @@ The tables are generated from the checks, so a sentence here cannot say more tha
 **Evidence.** One probe, [`probes/basic/spec/kif.py`](../../probes/basic/spec/kif.py) (kgosub.py's frame on the shared
 RAM-record harness [`ramrec.py`](../../probes/basic/spec/ramrec.py)), typed on both machines as two programs, groups FX
 (the first run's cases) and FY (goldfish pass 1's separating cases); run file
-[`scratchpad/KIF_run1.out`](../../scratchpad/KIF_run1.out) (2026-11-25). Each case is a block of 30 lines: line n sets
+[`evidence/KIF_run1.out`](../../evidence/KIF_run1.out) (2026-11-25). Each case is a block of 30 lines: line n sets
 WP% to 1 and runs the IF under test, each part a case wants to see marks a bit (`(mark) k` below is `WP%=WP% OR k`),
 and line n+1 -- reached only by FALLING THROUGH line n -- goes straight to the record, so a false IF that skipped the
 rest of its line cannot run the case's target lines (n+5 ..). Line n ends `:GOTO n+25` except in the few cases that
@@ -230,10 +230,10 @@ None known in behaviour. The one rung not yet proven is **RAM usage**.
 
 - **`GOTO` after the condition is `THEN` when no line number follows** (fixed
   2026-10-24, D-IFGOTOBARE, found 2026-09-27 by the every-error enumeration,
-  [t6enum_b6.out](../../scratchpad/t6enum_b6.out)). On the VG-8020
+  [t6enum_b6.out](../../evidence/t6enum_b6.out)). On the VG-8020
   `IF 1 GOTO PRINT "X"` prints `X`, `IF 1 GOTO :PRINT "R"` prints `R`, and
   `IF 1 GOTO` alone carries on; zerobas raised `Syntax error` for all three.
-  A plain `GOTO` with no line number is `Syntax error` on both ([`ifgoto_run.out`](../../scratchpad/ifgoto_run.out), [after](../../scratchpad/ifgoto_after.out)).
+  A plain `GOTO` with no line number is `Syntax error` on both ([`ifgoto_run.out`](../../evidence/ifgoto_run.out), [after](../../evidence/ifgoto_after.out)).
 - **A false `IF` ran a nested `IF`'s `ELSE`** (fixed 2026-09-02, D-IFSEM).
   zerobas looked for the first `ELSE` on the line, so
   `B=9:IF 0 THEN IF 1 THEN B=1 ELSE B=2` left `B` at 2 where both references

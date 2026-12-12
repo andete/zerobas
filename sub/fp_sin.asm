@@ -64,7 +64,7 @@
 ; bytes); if q&2 set -> flip target's sign byte in place (exact negate, the
 ; record stays canonical). q survives in A: fat_copy18 never touches A.
 ; Clobbers A, B, C, D, E, H, L.
-; Evidence: scratchpad/tanbig_model.py.
+; Evidence: evidence/tanbig_model.py.
 sc_select:
                 ex      de,hl               ; DE := target address (was HL)
                 bit     0,a

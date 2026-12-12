@@ -214,7 +214,7 @@ h_tab:
                 ; value before, then $F325 -> our landing cell (abcell holds abland; abcell's
                 ; own bytes, run as code, are `nop / dec b` into abland -- direct or indirect).
                 ; MEASURED: the CF-3300 never lands there -- Abort is a warm boot to
-                ; COMMAND.COM's prompt (scratchpad/XE4_stock.out, XE4_scr_stock.out).
+                ; COMMAND.COM's prompt (evidence/XE4_stock.out, XE4_scr_stock.out).
                 ld      hl, ($F325)
                 ld      (bv0), hl
                 ld      hl, abcell

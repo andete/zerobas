@@ -192,7 +192,7 @@ fre_abort_low:
                 ; printed first (print_msg_stopcr is the body alone, without the
                 ; CRLF print_msg would add), so ERRLIN is read afterwards.
                 ; (docs/spec-basic-msgenc-carve.md §4.2/§4.3)
-                ; Evidence: scratchpad/readerl_run.out.
+                ; Evidence: evidence/readerl_run.out.
                 call    print_msg_stopcr
                 ld      hl,(ERRLIN)
                 ld      a,h
@@ -251,7 +251,7 @@ vars_reset:
                 ; it on CLEAR and on a program edit). State 3 means "unpositioned,
                 ; from the program top"; `read_one_value` (sub ROM) resolves it,
                 ; so RESTORE's own 0 + RESTORE_LINE contract is untouched.
-                ; Evidence: scratchpad/kwt3_datareset.py.
+                ; Evidence: evidence/kwt3_datareset.py.
                 ld      a,3
                 ld      (DATASTATE),a
                 call    heap_reset

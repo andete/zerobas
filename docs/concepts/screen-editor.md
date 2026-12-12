@@ -183,8 +183,8 @@ b
 prints the comparison rather than the values, because the non-zero value
 differs (below). Run on the VG-8020 and on zerobas on 2026-10-09; both print
 exactly this
-([`kwdoc_screen-editor.out`](../../scratchpad/kwdoc_screen-editor.out), from
-[`kwdoc_examples.py`](../../scratchpad/kwdoc_examples.py)).
+([`kwdoc_screen-editor.out`](../../evidence/kwdoc_screen-editor.out), from
+[`kwdoc_examples.py`](../../evidence/kwdoc_examples.py)).
 
 The editing keys cannot be typed by that checker; the gates below cover them.
 
@@ -323,7 +323,7 @@ disagree with this page, this page is current.
   after a `POKE`d `TXTNAM` / `T32NAM`, in `SCREEN 0` and `SCREEN 1`, on the
   VG-8020, the CF-3300 and both zerobas builds.
 - Insert mode, DEL, BS, HOME and the cursor have no `make` target; the probes
-  that measured them are [`insmode_probe.py`](../../scratchpad/insmode_probe.py),
-  [`insbottom_probe.py`](../../scratchpad/insbottom_probe.py),
-  [`homekey_probe.py`](../../scratchpad/homekey_probe.py) and
-  [`cursorblock_probe.py`](../../scratchpad/cursorblock_probe.py).
+  that measured them are [`insmode_probe.py`](../../evidence/insmode_probe.py),
+  [`insbottom_probe.py`](../../evidence/insbottom_probe.py),
+  [`homekey_probe.py`](../../evidence/homekey_probe.py) and
+  [`cursorblock_probe.py`](../../evidence/cursorblock_probe.py).

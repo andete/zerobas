@@ -5,7 +5,7 @@
 `0`, and a leading sign makes a trailing one a literal.
 
 Found measuring D-PUTINY: `PRINT USING "#.##";-.5` is `-.50` on the VG-8020 and
-was `%-0.50` here. Measured (scratchpad/puneglead_measure.out,
+was `%-0.50` here. Measured (evidence/puneglead_measure.out,
 puneglead_both.out):
   * a lone `0.` loses its `0` when the finished field would not fit: `-.50`,
     `-.00`, `#.#`;-.04 `-.0`, `+.##`;.5 `+.50`; with room it stays (`-0.50`), and
@@ -14,7 +14,7 @@ puneglead_both.out):
     `-$.50`, and `$$.##`;.5 keeps its `0` (`$0.50`) -- `$$` has the column;
   * after a leading `+`, a trailing `+` / `-` is a literal: `+.##+`;-.25 is
     `-.25+`, `+#.##-`;.25 is `+0.25-`. It used to replace the leading sign.
-One program, scratchpad/puneglead_probe.bas; both zerobas targets against the
+One program, evidence/puneglead_probe.bas; both zerobas targets against the
 VG-8020.
 
 Clean-room: typed keys and a tape in; the printer port out.
@@ -25,7 +25,7 @@ REPO = os.path.dirname(os.path.dirname(HERE))
 sys.path.insert(0, os.path.join(REPO, "probes", "programs"))
 import run_programs                                  # noqa: E402
 
-PROG = "scratchpad/puneglead_probe.bas"
+PROG = "evidence/puneglead_probe.bas"
 ROWS = 11
 
 

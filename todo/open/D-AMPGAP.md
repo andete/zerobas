@@ -2,7 +2,7 @@
       (Split from D-VALWS 2026-11-25.)
       🎚️ TIER 6 — every edge: a blank between `&` and its letter is rare in typed BASIC and in data; the everyday
       half of D-VALWS (a TAB inside a decimal number) is fixed.
-      🤖 **AUTONOMOUS** — measured (scratchpad/readtab_probe.py --load --prefix, AE_readtab_prefix.out): the CF-3300
+      🤖 **AUTONOMOUS** — measured (evidence/readtab_probe.py --load --prefix, AE_readtab_prefix.out): the CF-3300
       crunches a LOADed `A=& H10` and `A=&<TAB>H10` to `&H10` (LIST shows it closed up) and READs `DATA & H10` as 16;
       zerobas: Syntax error in 10. VAL (rule R-VAL-PREFIX on docs/keywords/VAL.md, KNM VL 84, 164-168, 196, 197):
       `VAL("& H10")` 16 / error 2, `VAL(CHR$(9)+"&HFF")` 255 / 0. `"& "` and `"&"+CHR$(9)` (a gap, then the end) are

@@ -2,7 +2,7 @@
 # Copyright (c) 2026 Joost Yervante Damad
 # SPDX-License-Identifier: BSD-2-Clause
 """The shared model and rule builders for LET / SWAP's EXECUTABLE RULES (docs/spec-method.md §3a,
-docs/keywords/spec-plan.md). The cases come from probes/basic/spec/klet.py's committed run (scratchpad/KLT_run1.out).
+docs/keywords/spec-plan.md). The cases come from probes/basic/spec/klet.py's committed run (evidence/KLT_run1.out).
 
 Each case's record -- ERR and the variables it names -- is PREDICTED from the rules and the statement: a number
 stored into an integer by CINT's rule, into a single by CSNG's (kconv_model's models, measured on their pages), into a

@@ -75,8 +75,8 @@ A program would normally wait for a press with
 `10 IF STRIG(0)=0 THEN 10`.
 
 Run on the VG-8020 and on zerobas on 2026-10-09; both print exactly this
-([`kwdoc_strig.out`](../../scratchpad/kwdoc_strig.out), from
-[`kwdoc_examples.py`](../../scratchpad/kwdoc_examples.py)).
+([`kwdoc_strig.out`](../../evidence/kwdoc_strig.out), from
+[`kwdoc_examples.py`](../../evidence/kwdoc_examples.py)).
 
 ## Differences from the reference
 
@@ -88,7 +88,7 @@ because its rows need a key held or a button pressed.
 ## What we found, and how
 
 - **`STRIG` arrived on 2026-07-23**, with `STICK`, after both machines were
-  measured first ([i1_input_notes.md](../../scratchpad/i1_input_notes.md)).
+  measured first ([i1_input_notes.md](../../evidence/i1_input_notes.md)).
   The BIOS returns `&HFF` for pressed; zerobas widens that to −1, as the
   reference does.
 - **The statement form followed two days later** (2026-07-25, with the

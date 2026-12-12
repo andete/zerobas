@@ -8,7 +8,7 @@ SPDX-License-Identifier: BSD-2-Clause
 > **Spec:** FINAL (2026-11-22) for the directory functions: review pass 3's findings on THEM were answered
 > by round 4 with no new behaviour (FOPEN's extents and clusters, FCLOSE's flags, FMAKE's first free entry);
 > its WRSEQ findings belong to the record functions' page (§7: another call's findings move), now [A]
-> here. Four measured rounds on two references (scratchpad/BFILE_review1.md to BFILE_review3.md).
+> here. Four measured rounds on two references (evidence/BFILE_review1.md to BFILE_review3.md).
 > One page for the directory side of the FCB functions sharing one probe: FMAKE ($16), FCLOSE ($10),
 > FOPEN ($0F), SFIRST ($11), SNEXT ($12), FSIZE ($23), FREN ($17), FDEL ($13). The record functions
 > (sequential, random, block reads and writes) are not on it.
@@ -49,23 +49,23 @@ References: the Philips VG-8020 with an NMS 1200 disk interface (row `D`) AND th
 (row `C`); every rule holds on both. Ours: zerobas's disk build.
 
 **Evidence.** **[XB rNN]**: case `NN` on row `r` of the XBFILE1 probe -- run 1 for row D
-([`scratchpad/XBFILE1_run1.out`](../../scratchpad/XBFILE1_run1.out), `--row disk`), run 2 for row C
-([`scratchpad/XBFILE1_run2.out`](../../scratchpad/XBFILE1_run2.out), `--row cf3300`).
+([`evidence/XBFILE1_run1.out`](../../evidence/XBFILE1_run1.out), `--row disk`), run 2 for row C
+([`evidence/XBFILE1_run2.out`](../../evidence/XBFILE1_run2.out), `--row cf3300`).
 **[XB2 rNN]**: XBFILE2 the same way, runs 1 (row D) and 2 (row C)
-([`XBFILE2_run1.out`](../../scratchpad/XBFILE2_run1.out), [`XBFILE2_run2.out`](../../scratchpad/XBFILE2_run2.out),
+([`XBFILE2_run1.out`](../../evidence/XBFILE2_run1.out), [`XBFILE2_run2.out`](../../evidence/XBFILE2_run2.out),
 `probes/bios/spec/xbfile2.asm`): SETDTA $9300 / $A800, SDATE 2025-06-15, FMAKE TEST.TXT over an FCB
 pre-filled with $FF at +12 .. +36, WRSEQ, FCLOSE, SDATE 2026-11-22, FMAKE SECOND.TXT pre-filled, FOPEN
 TEST.TXT pre-filled, FSIZE TEST.TXT, SFIRST ???????????, SNEXT twice, FREN SECOND.TXT onto TEST.TXT, FMAKE
-TEST.TXT again. **[XB3 rNN]**: XBFILE3 the same way ([`XBFILE3_run1.out`](../../scratchpad/XBFILE3_run1.out),
-[`XBFILE3_run2.out`](../../scratchpad/XBFILE3_run2.out), `probes/bios/spec/xbfile3.asm`): WRSEQ with only the
+TEST.TXT again. **[XB3 rNN]**: XBFILE3 the same way ([`XBFILE3_run1.out`](../../evidence/XBFILE3_run1.out),
+[`XBFILE3_run2.out`](../../evidence/XBFILE3_run2.out), `probes/bios/spec/xbfile3.asm`): WRSEQ with only the
 extent $FF, with only the current record $FF, with +24 $41 / +32 $85 (each on a fresh FMAKE, then
 FCLOSE); FOPEN with +12 $FF and with +12 1; FOPEN and FSIZE (over $FF) of the 6-record file; FDEL, FREN
 and FSIZE of a missing file (no SETDTA in that probe: its DTA checks read $A800, which is NOT the DTA
 there, so they are vacuous for XB3). **[XB4 rNN]**: XBFILE4 the same way
-([`XBFILE4_run1.out`](../../scratchpad/XBFILE4_run1.out), [`XBFILE4_run2.out`](../../scratchpad/XBFILE4_run2.out),
+([`XBFILE4_run1.out`](../../evidence/XBFILE4_run1.out), [`XBFILE4_run2.out`](../../evidence/XBFILE4_run2.out),
 `probes/bios/spec/xbfile4.asm`): SETDTA, a 16384-byte file opened at extents 0 and 1, FCLOSE with +12 $FF
 and no write, FMAKE after an entry is freed. **[XB5 rNN]**: XBFILE5 the same way
-([`XBFILE5_run1.out`](../../scratchpad/XBFILE5_run1.out), [`XBFILE5_run2.out`](../../scratchpad/XBFILE5_run2.out),
+([`XBFILE5_run1.out`](../../evidence/XBFILE5_run1.out), [`XBFILE5_run2.out`](../../evidence/XBFILE5_run2.out),
 `probes/bios/spec/xbfile5.asm`; D-COPYDATE, 2026-11-25): WHICH date FCLOSE writes -- a date and time poked into
 the FCB after a write, one poked before it, and one poked before an FCLOSE with nothing written, each read back
 by FOPEN. `probes/bios/spec/xbfile1.asm` documents the frame (XBSYS1's H.STKE cartridge; drive A
@@ -119,7 +119,7 @@ Measured but read by no rule's check: XB5 D00, XB5 C00 (2): dta[0], dta[10], dta
 
 ## On later generations (MSX2, MSX2+)
 
-Measured 2026-11-23 on the HB-F900 and NMS 8250 (MSX2) and the FS-A1WSX (MSX2+), each with its own built-in drive and disk ROM: the page's probes through `probes/bios/biosl_run.py --row msx2all` ([scratchpad/AE_m1on2/xbfile1.out](../../scratchpad/AE_m1on2/xbfile1.out), [scratchpad/AE_m1on2/xbfile2.out](../../scratchpad/AE_m1on2/xbfile2.out), [scratchpad/AE_m1on2/xbfile3.out](../../scratchpad/AE_m1on2/xbfile3.out), [scratchpad/AE_m1on2/xbfile4.out](../../scratchpad/AE_m1on2/xbfile4.out)); triage [scratchpad/m1on2-triage-disk.md](../../scratchpad/m1on2-triage-disk.md). Each rule's check was run on each machine's capture in the reference's place.
+Measured 2026-11-23 on the HB-F900 and NMS 8250 (MSX2) and the FS-A1WSX (MSX2+), each with its own built-in drive and disk ROM: the page's probes through `probes/bios/biosl_run.py --row msx2all` ([evidence/AE_m1on2/xbfile1.out](../../evidence/AE_m1on2/xbfile1.out), [evidence/AE_m1on2/xbfile2.out](../../evidence/AE_m1on2/xbfile2.out), [evidence/AE_m1on2/xbfile3.out](../../evidence/AE_m1on2/xbfile3.out), [evidence/AE_m1on2/xbfile4.out](../../evidence/AE_m1on2/xbfile4.out)); triage [evidence/m1on2-triage-disk.md](../../evidence/m1on2-triage-disk.md). Each rule's check was run on each machine's capture in the reference's place.
 
 | rule | HB-F900 | NMS 8250 | FS-A1WSX |
 |---|---|---|---|
@@ -128,9 +128,9 @@ Measured 2026-11-23 on the HB-F900 and NMS 8250 (MSX2) and the FS-A1WSX (MSX2+),
 
 With a clock chip: every FCB's date and time words are the clock's (that day, $5D77, and the time of day; after SDATE the set date, with the clock's time), not $0821 (1984-01-01) and 0, on all three [M]; with the stamps set aside these rules hold, and as written they do not: R-BF-MAKE, R-BF-MAKE2 (its time words), R-BF-SEQ3, R-BF-OPEN3, R-BF-OPEN4, R-BF-INDEX, R-BF-CLOSE4.
 
-**The month is lost by the STAMP, and only after the date went BACK [M]** (2026-12-02). SDATE / GDATE keep every month 1 .. 12 on all three (SYSTEM.md R-BS-DATE4's MSX2 note). [xbstamp.asm](../../probes/bios/spec/xbstamp.asm) -- SDATE 2025-m-15 then FMAKE of a new file, month after month -- on all three MSX2s: with the months in ORDER 1 .. 10 every stamp is right ([AE_xbstamp_run1.out](../../scratchpad/AE_xbstamp_run1.out)); in the order 4, 5, 7 .. 12, 6 the stamp is TWO MONTHS LOW exactly where the month went down -- April as the first SDATE after start-up (the clock read 2026-12) stamps 2025-**02**-15, June after December 2025-**04**-15 -- and right for every rise; an FCB prefilled with $FF (xbfile2's case) changes nothing ([AE_xbstamp_run2.out](../../scratchpad/AE_xbstamp_run2.out)). xbfile2's April is that: its SDATE 2025-06-15 came after start-up's 2026-11. The VG-8020 + NMS 1200, the CF-3300 and zerobas stamp every month as set, in both orders ([AE_xbstamp_disk.out](../../scratchpad/AE_xbstamp_disk.out), [AE_xbstamp_cf3300.out](../../scratchpad/AE_xbstamp_cf3300.out)). **[A]** what the MSX2 kernels keep that lags (a month field read before the clock's write settles?) -- not measured; nothing on an MSX1 depends on it.
+**The month is lost by the STAMP, and only after the date went BACK [M]** (2026-12-02). SDATE / GDATE keep every month 1 .. 12 on all three (SYSTEM.md R-BS-DATE4's MSX2 note). [xbstamp.asm](../../probes/bios/spec/xbstamp.asm) -- SDATE 2025-m-15 then FMAKE of a new file, month after month -- on all three MSX2s: with the months in ORDER 1 .. 10 every stamp is right ([AE_xbstamp_run1.out](../../evidence/AE_xbstamp_run1.out)); in the order 4, 5, 7 .. 12, 6 the stamp is TWO MONTHS LOW exactly where the month went down -- April as the first SDATE after start-up (the clock read 2026-12) stamps 2025-**02**-15, June after December 2025-**04**-15 -- and right for every rise; an FCB prefilled with $FF (xbfile2's case) changes nothing ([AE_xbstamp_run2.out](../../evidence/AE_xbstamp_run2.out)). xbfile2's April is that: its SDATE 2025-06-15 came after start-up's 2026-11. The VG-8020 + NMS 1200, the CF-3300 and zerobas stamp every month as set, in both orders ([AE_xbstamp_disk.out](../../evidence/AE_xbstamp_disk.out), [AE_xbstamp_cf3300.out](../../evidence/AE_xbstamp_cf3300.out)). **[A]** what the MSX2 kernels keep that lags (a month field read before the clock's write settles?) -- not measured; nothing on an MSX1 depends on it.
 
-**On the turbo R** (FS-A1GT / FS-A1ST, measured 2026-11-23, D-TRSPEC): every call result (A, F, HL, the FCB fields, the DTA bytes a call reads or writes) is the FS-A1WSX's, on both models: the FS-A1WSX column above holds, FMAKE's $5A8F after SDATE 2025-06-15 included. The bytes that differ are not the calls': each FCB's time word (the clock chip's time of day, which follows the host clock) and power-on RAM in fields no case writes [M] ([AE_trall/xbfile1.out](../../scratchpad/AE_trall/xbfile1.out), [AE_trall/xbfile2.out](../../scratchpad/AE_trall/xbfile2.out), [AE_trall/xbfile3.out](../../scratchpad/AE_trall/xbfile3.out), [AE_trall/xbfile4.out](../../scratchpad/AE_trall/xbfile4.out); overview: [turbor/remeasured.md](../turbor/remeasured.md)).
+**On the turbo R** (FS-A1GT / FS-A1ST, measured 2026-11-23, D-TRSPEC): every call result (A, F, HL, the FCB fields, the DTA bytes a call reads or writes) is the FS-A1WSX's, on both models: the FS-A1WSX column above holds, FMAKE's $5A8F after SDATE 2025-06-15 included. The bytes that differ are not the calls': each FCB's time word (the clock chip's time of day, which follows the host clock) and power-on RAM in fields no case writes [M] ([AE_trall/xbfile1.out](../../evidence/AE_trall/xbfile1.out), [AE_trall/xbfile2.out](../../evidence/AE_trall/xbfile2.out), [AE_trall/xbfile3.out](../../evidence/AE_trall/xbfile3.out), [AE_trall/xbfile4.out](../../evidence/AE_trall/xbfile4.out); overview: [turbor/remeasured.md](../turbor/remeasured.md)).
 
 ## Open (not measured)
 

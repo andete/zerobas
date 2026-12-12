@@ -5,13 +5,13 @@
 
 Found by the program ladder's L2_survey: `INPUT "NAME, AGE";N$,G` answered
 `JONES` was `?Redo from start` here, and every later answer then landed in the
-wrong question. Measured (scratchpad/inputcont_measure.out): when the variable
+wrong question. Measured (evidence/inputcont_measure.out): when the variable
 list wants more than the line held, the VG-8020 asks `?? ` for the rest and goes
 on with the next variable, once per missing value; a bad field on a `??` line is
 a ?Redo of the whole statement; and a ?Redo shows the statement's own prompt
 again (`P1? `), where zerobas showed a bare `? `. And a COMMA after the prompt
 literal (`INPUT "P7",X`, `LINE INPUT "P8",Q$`) is Syntax error on both
-references, where zerobas took it (D-INPUTCOMMA, scratchpad/inputcomma_measure.out). The program reads the screen
+references, where zerobas took it (D-INPUTCOMMA, evidence/inputcomma_measure.out). The program reads the screen
 back with VPEEK at the end, so the prompts are compared too. Both zerobas
 targets against the VG-8020.
 
@@ -23,7 +23,7 @@ REPO = os.path.dirname(os.path.dirname(HERE))
 sys.path.insert(0, os.path.join(REPO, "probes", "programs"))
 import run_programs                                  # noqa: E402
 
-PROG = "scratchpad/inputcont_measure.bas"
+PROG = "evidence/inputcont_measure.bas"
 ROWS = 31
 
 

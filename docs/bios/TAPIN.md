@@ -23,8 +23,8 @@ References: the Philips VG-8020's main BIOS, alone (row `N`) and with an NMS 120
 (row `D`). Ours: the C-BIOS repack, diskless on row `N`, the disk build on `D`.
 
 **Evidence.** **[XT rNN]** / **[XU rNN]**: step `NN` of the XTAP1 probe, run 2, or of the XTAP2 probe, run 1,
-on row `r`, both rows in [`scratchpad/XTAP1_run2.out`](../../scratchpad/XTAP1_run2.out) and
-[`scratchpad/XTAP2_run1.out`](../../scratchpad/XTAP2_run1.out). The two rows recorded the same bytes but for
+on row `r`, both rows in [`evidence/XTAP1_run2.out`](../../evidence/XTAP1_run2.out) and
+[`evidence/XTAP2_run1.out`](../../evidence/XTAP2_run1.out). The two rows recorded the same bytes but for
 port C's low nibble after a call that turns interrupts on (the timer interrupt's key row, never compared).
 `probes/bios/spec/xtap1.asm` to `xtap5.asm` document the steps and the records:
 - Before each step the probe sets the PPI's port C ($AA; bit 4 is the motor relay, 0 = running) as the
@@ -44,14 +44,14 @@ port C's low nibble after a call that turns interrupts on (the timer interrupt's
   $50); A $00 and $FF from a running motor and $FF from a stopped one, with F $FF and interrupts on.
   XU 11-18: TAPIOF, then TAPOOF, with A $3C and port C $E0 / $A0 (running; bits 5-7 / 5 and 7 set), A $A7
   and port C $50 / $70 (already stopped).
-- XV 00-08 ([`scratchpad/XTAP3_run1.out`](../../scratchpad/XTAP3_run1.out), the XTAP3 probe, run 1): STMOTR with A
+- XV 00-08 ([`evidence/XTAP3_run1.out`](../../evidence/XTAP3_run1.out), the XTAP3 probe, run 1): STMOTR with A
   $80, $FE, $81 from a running motor (port C $40); A $02, $03, $28 from a stopped one ($50); A $01 / $00 /
   $FF with port C $5A / $4A / $45. XV 09-12: TAPOON with interrupts off -- A $00, port C $40, DE $1234;
   A $FF, port C $45, DE $5678 -- each followed by TAPOOF (port C $40).
-- XW 00-08 ([`scratchpad/XTAP4_run1.out`](../../scratchpad/XTAP4_run1.out), the XTAP4 probe, run 1): STMOTR with A
+- XW 00-08 ([`evidence/XTAP4_run1.out`](../../evidence/XTAP4_run1.out), the XTAP4 probe, run 1): STMOTR with A
   $03, $28, $7F, $40 from a running motor and $40 from a stopped one; TAPOON with interrupts off and A
   $00 at port C $E0 (DE $1234) and $A5 (DE $5678), each followed by TAPOOF.
-- XX 00-14 ([`scratchpad/XTAP5_run1.out`](../../scratchpad/XTAP5_run1.out), the XTAP5 probe, run 1): TAPOON, TAPOUT,
+- XX 00-14 ([`evidence/XTAP5_run1.out`](../../evidence/XTAP5_run1.out), the XTAP5 probe, run 1): TAPOON, TAPOUT,
   TAPION and TAPIN entered with the CARRY SET (STMOTR, TAPOOF and TAPIOF with F $00). STMOTR A $FF /
   $01 / $00 at port C $B0 / $F0 / $48; then a second round
   trip with interrupts off: TAPOON (A $FF, F $FF, port C $4A, DE $1234), TAPOUT of $00, $55, $AA, $FF
@@ -77,14 +77,14 @@ None measured: every rule holds on zerobas.
 
 ## On later generations (MSX2, MSX2+)
 
-Measured 2026-11-23 on the HB-F900 and NMS 8250 (MSX2) and the FS-A1WSX (MSX2+): this page's probes through `probes/bios/biosl_run.py --row msx2all` ([scratchpad/AE_m1on2/xtap1.out](../../scratchpad/AE_m1on2/xtap1.out), [scratchpad/AE_m1on2/xtap2.out](../../scratchpad/AE_m1on2/xtap2.out), [scratchpad/AE_m1on2/xtap3.out](../../scratchpad/AE_m1on2/xtap3.out), [scratchpad/AE_m1on2/xtap4.out](../../scratchpad/AE_m1on2/xtap4.out), [scratchpad/AE_m1on2/xtap5.out](../../scratchpad/AE_m1on2/xtap5.out)); every byte that differs from the VG-8020 is triaged in [scratchpad/m1on2-triage-gfx.md](../../scratchpad/m1on2-triage-gfx.md).
+Measured 2026-11-23 on the HB-F900 and NMS 8250 (MSX2) and the FS-A1WSX (MSX2+): this page's probes through `probes/bios/biosl_run.py --row msx2all` ([evidence/AE_m1on2/xtap1.out](../../evidence/AE_m1on2/xtap1.out), [evidence/AE_m1on2/xtap2.out](../../evidence/AE_m1on2/xtap2.out), [evidence/AE_m1on2/xtap3.out](../../evidence/AE_m1on2/xtap3.out), [evidence/AE_m1on2/xtap4.out](../../evidence/AE_m1on2/xtap4.out), [evidence/AE_m1on2/xtap5.out](../../evidence/AE_m1on2/xtap5.out)); every byte that differs from the VG-8020 is triaged in [evidence/m1on2-triage-gfx.md](../../evidence/m1on2-triage-gfx.md).
 
 | rule | MSX2 (HB-F900, NMS 8250) | MSX2+ (FS-A1WSX) |
 |---|---|---|
 | every rule | holds [M] | holds [M] |
 
 
-**On the turbo R** (FS-A1GT and FS-A1ST, which agree; measured 2026-11-23, D-TRSPEC: [AE_trall/xtap1.out](../../scratchpad/AE_trall/xtap1.out), [AE_trall/xtap5.out](../../scratchpad/AE_trall/xtap5.out), [AE_trall/b7tape.out](../../scratchpad/AE_trall/b7tape.out); this page's rules run on that capture by [trnew_recheck.py](../../scratchpad/trnew_recheck.py): [AE_trnew_recheck.out](../../scratchpad/AE_trnew_recheck.out); overview: [turbor/remeasured.md](../turbor/remeasured.md)):
+**On the turbo R** (FS-A1GT and FS-A1ST, which agree; measured 2026-11-23, D-TRSPEC: [AE_trall/xtap1.out](../../evidence/AE_trall/xtap1.out), [AE_trall/xtap5.out](../../evidence/AE_trall/xtap5.out), [AE_trall/b7tape.out](../../evidence/AE_trall/b7tape.out); this page's rules run on that capture by [trnew_recheck.py](../../evidence/trnew_recheck.py): [AE_trnew_recheck.out](../../evidence/AE_trnew_recheck.out); overview: [turbor/remeasured.md](../turbor/remeasured.md)):
 
 - Every TAPIN returns with the carry SET and A as entered (the $A7 the TAPION before it left), F as entered with the carry set ($01; $ED from $FF): no byte is read (XT 24-31, XX 10-13) [M]. R-TP-A fails [M]. The b7tape round trip (TAPOON, 16 x TAPOUT, TAPOOF, TAPION, 16 x TAPIN, TAPIOF) gets the carry on every call and no byte back [M]. The turbo R has no cassette port: openMSX's turbo R machines have no cassette player (`@tape` reports "There is no cassetteplayer available." and acknowledges with 2), so what would reach a tape cannot be measured.
 

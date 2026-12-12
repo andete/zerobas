@@ -76,8 +76,8 @@ ten blanks. In line 40 the dummy arguments make no difference: the first
 `POS` is read at column 0, the second after the first number (` 0 `) has been
 printed, at column 3.
 Run on the VG-8020 and on zerobas on 2026-10-09; both print exactly this
-([`kwdoc_pos.out`](../../scratchpad/kwdoc_pos.out), from
-[`kwdoc_examples.py`](../../scratchpad/kwdoc_examples.py)).
+([`kwdoc_pos.out`](../../evidence/kwdoc_pos.out), from
+[`kwdoc_examples.py`](../../evidence/kwdoc_examples.py)).
 
 ## Differences from the reference
 
@@ -101,7 +101,7 @@ writes is not the same.
   they leave alone; so after a game drew in `SCREEN 1` and switched back to
   `SCREEN 0`, its `Ok` came one row lower than zerobas's. Found by a
   game-contest-style program written for the program ladder
-  ([measured](../../scratchpad/screencsr_measure.out)).
+  ([measured](../../evidence/screencsr_measure.out)).
 - **`POS` used to be silently wrong** (fixed 2026-07-27, the cursor slice
   [spec-basic-cursor-cluster.md](../spec-basic-cursor-cluster.md)). Without its
   own keyword, `POS(0)` was read as element 0 of an array called `POS`, which

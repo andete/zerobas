@@ -5,8 +5,8 @@
 ; The published MSX cartridge header is `AB` at the ROM's start, then the INIT,
 ; STATEMENT, DEVICE and TEXT words; a non-zero TEXT is a tokenised BASIC program
 ; that BASIC runs at boot. Measured on the VG-8020 with our own
-; synthetic cartridge (scratchpad/basicrom_synth.out) and with Vampier's report,
-; 3D Golf Simulation (scratchpad/basicrom_golf.out, run, never decoded):
+; synthetic cartridge (evidence/basicrom_synth.out) and with Vampier's report,
+; 3D Golf Simulation (evidence/basicrom_golf.out, run, never decoded):
 ;   * the cartridge stays mapped in PAGE 2 for good;
 ;   * TXTTAB = TEXT + 1 (the program's first line; TEXT holds its 0 byte);
 ;   * the variables start at $C000 (VARTAB), the first byte past the ROM;

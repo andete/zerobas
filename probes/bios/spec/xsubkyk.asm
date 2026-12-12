@@ -19,7 +19,7 @@
 ;   after), +160..+191 the bytes OUT to $AA (first 32), +192..+223 to $AB (first 32), +256..+383 the PSG log (5 bytes
 ;   each: register, byte, time in us, 24-bit).
 ; Run: python3 -u probes/bios/biosl_run.py probes/bios/spec/xsubkyk.asm --row msx2all
-; Decode: python3 scratchpad/xsubkyk_decode.py scratchpad/AE_xsubkyk_msx2.out
+; Decode: python3 evidence/xsubkyk_decode.py evidence/AE_xsubkyk_msx2.out
 ;
 ; CLEAN-ROOM: 100% own code; published BIOS entries and work-area cells, the PPI's and PSG's published ports; the key
 ; matrix set by the debugger.

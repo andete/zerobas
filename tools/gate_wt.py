@@ -44,7 +44,7 @@ is the verdict, `GATEWT <sha> GREEN` or `GATEWT <sha> RED: ...`):
      change -- a SCOPED run never turns into a FULL one; `static` is run_gates --static; `docs` is
      run_gates --docs -- only the units that read prose -- and is REFUSED, before any
      worktree work, unless every path of base..REV passes tools/docs_tier.py's allowlist (docs/**/*.md
-     outside the spec-page trees, todo/{open,done,history}/*.md, TODO.md, scratchpad/*.md); the refusal names
+     outside the spec-page trees, todo/{open,done,history}/*.md, TODO.md, evidence/*.md); the refusal names
      each offending path and exits 1, so a code change can never be gated by it;
   7. on green, the gate state copied back (the full-green record is what later
      skips are proven against).
@@ -88,7 +88,7 @@ KNIFE_STAMP = os.path.join(OUTDIR, "knife_inputs.json")
 # What may differ between a red FULL and the commit its reds are re-run on: nothing a battery unit reads as code
 # (the ROM trees and run_gates' fingerprinted sources).
 RERUN_FROZEN = ("basic/", "sub/", "disk/", "tape/", "cbios-repack/", "probes/", "tests/", "tools/", "Makefile",
-                "scratchpad/paint_stopwatch.py")
+                "evidence/paint_stopwatch.py")
 
 
 def rerun_targets(log_text: str, changed: list[str], excluded5=None) -> tuple[list[str], str]:
@@ -146,8 +146,8 @@ def _selftest() -> int:
     arms = rr + kh
     print(f"{len(arms) - bad}/{len(arms)} selftest arms pass")
     return 1 if bad else 0
-KNIFE_HARNESS = ("scratchpad/kwknife.py", "probes/lib/knife_guard.py", "scratchpad/knife_guard.py", "tools/tier_table.py",
-                 "probes/basic/basic_probe_kwsweep.py", "scratchpad/tapecorpus_run.py")
+KNIFE_HARNESS = ("evidence/kwknife.py", "probes/lib/knife_guard.py", "evidence/knife_guard.py", "tools/tier_table.py",
+                 "probes/basic/basic_probe_kwsweep.py", "evidence/tapecorpus_run.py")
 
 
 def knife_harness_changed(changed: list[str]) -> bool:
@@ -214,7 +214,7 @@ ROM_TREES = ("basic/", "sub/", "disk/", "tape/", "cbios-repack/")   # = pick_gat
 MAIN_ROM_TREES = ("basic/", "sub/", "tape/", "cbios-repack/")
 # Files under basic/ that only the disk ROM assembles: a change to them is not a main-ROM change. Checked at each
 # run: a file listed here that something outside disk/ includes makes the gate refuse (disk_only_check). Every
-# basic/ file that only disk/ includes belongs here (scratchpad/AE_ch_gatewt.out).
+# basic/ file that only disk/ includes belongs here (evidence/AE_ch_gatewt.out).
 DISK_ONLY_BASIC = ("basic/fat-prim-body.inc", "basic/fat-delete-body.inc", "basic/fatio-body.inc")
 
 
@@ -478,15 +478,15 @@ def run(a) -> int:
                     f"{prev}/* before the push): {' '.join(sorted(moved))}")
     ran_knives = bool(key)
     if key:
-        for argv, what in ((["python3", "-u", "scratchpad/kwknife.py", "--all"], "knives"),
-                           (["python3", "-u", "scratchpad/kwknife.py", "--allfn"], "fn knives")):
+        for argv, what in ((["python3", "-u", "evidence/kwknife.py", "--all"], "knives"),
+                           (["python3", "-u", "evidence/kwknife.py", "--allfn"], "fn knives")):
             if sh(argv, env, what):
                 fails.append(what)
         if not main_rom:
             say("tape corpus SKIPPED: no main-ROM tree changed (Joost 2026-11-27: the tape corpus only then)")
         elif not env.get("TAPECORPUS_DIR"):
             fails.append("tape corpus (TAPECORPUS_DIR unset)")
-        elif sh(["python3", "-u", "scratchpad/tapecorpus_run.py"], env, "tape corpus"):
+        elif sh(["python3", "-u", "evidence/tapecorpus_run.py"], env, "tape corpus"):
             fails.append("tape corpus")
         # the tier sheet is generated from the knife pin: regenerate it here, against the pin the knives just wrote,
         # so the battery's tiers-md-check sees a consistent pair and the sheet travels back in .changed/ with the pin

@@ -85,11 +85,11 @@ EXCLUDED5 = ("input-devices-acceptance",
 GENERATED = tuple(run_gates.REGENERATED) + ("disk/basic-resident-abi.inc",)
 DISK_CANARY = ("diskbasic-acceptance", "bdos-acceptance", "fat-error-acceptance")
 MODULE_DIRS = ("probes/lib", "probes/basic", "probes/disk", "probes/programs", "tools",
-               "scratchpad")
+               "evidence")
 # A BASIC program a suite runs is an input too, and no `import` names it. Two shapes:
 #   * the ladder: run_programs.py globs probes/programs/L*.bas -- a changed program
 #     there plans every suite whose own script is run_programs.py;
-#   * a literal path: basic_probe_catcopy.py names "scratchpad/catcopy_temp.bas" --
+#   * a literal path: basic_probe_catcopy.py names "evidence/catcopy_temp.bas" --
 #     a changed .bas named that way in a suite's closure plans that suite.
 # `.bas` only: a broader "a probe reads this file" rule would catch
 # kwsweep-rig-carry.json, which changes in nearly every commit, and drag the
@@ -132,7 +132,7 @@ SPEC_LIVE_DIRS = ("docs/bios/", "docs/bdos/", "docs/disk/", "probes/bios/", "too
 def spec_live_inputs(changed):
     """the changed files spec-live reads"""
     return [f for f in changed if f.startswith(SPEC_LIVE_DIRS)
-            or (f.startswith("scratchpad/") and f.endswith(".out"))]
+            or (f.startswith("evidence/") and f.endswith(".out"))]
 
 
 SPEC_DIRS = ("probes/bios/spec", "probes/basic/spec")
@@ -168,7 +168,7 @@ def spec_live_scope(changed):
     """The rules modules spec-live must re-run for `changed`, or None = all.
 
     A page's live result depends on the ROMs, the spec tools, its rules module and what that imports, the run files
-    it READS (spec_live.evaluate records every scratchpad/*.out it opens -- exact, not a guess from a regex) and the
+    it READS (spec_live.evaluate records every evidence/*.out it opens -- exact, not a guess from a regex) and the
     page itself. So: a module is selected when its footprint meets the changed spec-live inputs. Every changed input
     must be claimed by SOME footprint, else None: an input nobody claims could be read by anybody (tools/spec_*.py
     are never claimed, so a spec tool change runs every page). A ROM change is None too -- every zerobas reading moves.
@@ -566,7 +566,7 @@ def selftest():
         spec_live_inputs(["TODO.md", "docs/concepts/disk.md", "docs/tier-status.md"]) == [])
     arm("P-SPECLIVE NEGATIVE: a spec page, a rules module, a run file or its tool does",
         all(spec_live_inputs([f]) for f in ("docs/disk/DSKIO.md", "docs/bdos/CONIN.md", "docs/bios/CHPUT.md",
-                                             "probes/bios/spec/xbcon_rules.py", "scratchpad/XBCON1_run1.out",
+                                             "probes/bios/spec/xbcon_rules.py", "evidence/XBCON1_run1.out",
                                              "tools/spec_rules.py", "tools/spec_live.py",
                                              "docs/keywords/RND.md", "probes/basic/spec/krnd.py")))
     # spec-live's scope. The negatives are the safety: an input nobody claims, and a ROM change, run all.
@@ -576,7 +576,7 @@ def selftest():
     sc = spec_live_scope(["probes/basic/spec/kdim.py"])
     arm("P-SLSCOPE a keyword probe change re-runs the module(s) importing it, and only those",
         bool(sc) and all("spec/" in m for m in sc) and any("dim" in m for m in sc) and len(sc) < 20)
-    sc = spec_live_scope(["scratchpad/KDM_run1.out"])
+    sc = spec_live_scope(["evidence/KDM_run1.out"])
     arm("P-SLSCOPE a run file re-runs every page that READS it (evaluate's record, not a regex)",
         bool(sc) and "probes/basic/spec/dim_rules.py" in sc)
     arm("P-SLSCOPE NEGATIVE: a spec tool change runs every page (nobody claims it)",
@@ -651,7 +651,7 @@ def selftest():
                                                "probes/programs/run_programs.py"}})
     ow = dict(files, **{"programs-acceptance": {"probes/programs/run_programs.py"},
                         "catcopy-acceptance": {"probes/basic/basic_probe_catcopy.py"}})
-    tx = dict(text, **{"probes/basic/basic_probe_catcopy.py": '"scratchpad/catcopy_temp.bas"'})
+    tx = dict(text, **{"probes/basic/basic_probe_catcopy.py": '"evidence/catcopy_temp.bas"'})
     rdx = lambda p: tx.get(p, "")
     m, r, e, x = plan(["probes/programs/L9_new.bas"], fl, h_width, read=rdx, own=ow)
     arm("P16 a new ladder program -> SCOPED with programs-acceptance only (the "
@@ -673,10 +673,10 @@ def selftest():
     arm("P16d a new typed session -> SCOPED with sessions-acceptance only (it IMPORTS "
         "the ladder runner but is not the ladder)",
         m == "SCOPED" and e == ["sessions-acceptance"])
-    m, r, e, x = plan(["scratchpad/catcopy_temp.bas"], fl, h_width, read=rdx, own=ow)
+    m, r, e, x = plan(["evidence/catcopy_temp.bas"], fl, h_width, read=rdx, own=ow)
     arm("P16b a .bas a probe names by path -> that suite",
         m == "SCOPED" and e == ["catcopy-acceptance"])
-    m, r, e, x = plan(["scratchpad/kwsweep-rig-carry.json"], fl, h_width, read=rdx, own=ow)
+    m, r, e, x = plan(["evidence/kwsweep-rig-carry.json"], fl, h_width, read=rdx, own=ow)
     arm("P16c NEGATIVE: a non-.bas data file plans nothing (STATIC)", m == "STATIC")
     sw = dict(files, kwsweep={"probes/basic/basic_probe_kwsweep.py"},
               kwtime={"probes/basic/basic_probe_kwtime.py"},

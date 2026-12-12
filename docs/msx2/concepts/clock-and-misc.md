@@ -5,7 +5,7 @@ SPDX-License-Identifier: BSD-2-Clause
 
 # The clock, the settings memory and the other sub-ROM calls — shared facts
 
-> **Spec:** DRAFT 0 (2026-11-23), from the published interface; the clock facts the call pages measured ([REDCLK](../sub/REDCLK.md), [WRTCLK](../sub/WRTCLK.md): [xclk.asm](../../../probes/bios/spec/xclk.asm), [scratchpad/AE_xclk_msx2.out](../../../scratchpad/AE_xclk_msx2.out)) are cited here where they bear on a shared fact, as [M xclk]. References: HB-F900, NMS 8250, FS-A1WSX.
+> **Spec:** DRAFT 0 (2026-11-23), from the published interface; the clock facts the call pages measured ([REDCLK](../sub/REDCLK.md), [WRTCLK](../sub/WRTCLK.md): [xclk.asm](../../../probes/bios/spec/xclk.asm), [evidence/AE_xclk_msx2.out](../../../evidence/AE_xclk_msx2.out)) are cited here where they bear on a shared fact, as [M xclk]. References: HB-F900, NMS 8250, FS-A1WSX.
 >
 > Goldfish pass 1 (test writer) 2026-11-23: 2 findings, 1 measured, 0 moved to open.
 

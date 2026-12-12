@@ -107,7 +107,7 @@ dr_lineno:
 ; SP = $0000, the next `ret` would take $FFFF and the machine would reboot. The
 ; CF-3300 runs the program. With no anchor the caller's stack stays and the program's
 ; `ret` goes to the prompt.
-; Evidence: scratchpad/roboirq_fix9.out.
+; Evidence: evidence/roboirq_fix9.out.
 run_prog_top:
                 ld      hl,(SAVSTK)
                 ld      a,h
@@ -148,7 +148,7 @@ cas_open_match:
 ; block + FCH_HDRSZ, so no buffer of our own is needed. Channel blocks only move on
 ; MAXFILES / CLEAR, which close every file first.
 ;   in: A = channel 0..MAXF. Clobbers A, BC, DE, HL, IX (fch_ctx_addr).
-; Evidence: scratchpad/casbuf_probe.out.
+; Evidence: evidence/casbuf_probe.out.
 cas_bufp_set:
                 call    fch_ctx_addr        ; HL = the channel's block
                 ld      de,FCH_HDRSZ
@@ -280,7 +280,7 @@ cas_ascii_drive:
                 ; The source ran dry before the Ctrl-Z. A tape ASCII file always ends in $1A, so
                 ; cal_getbyte's mark 3 means a read cut by Ctrl-STOP: raise Device I/O error, as the
                 ; VG-8020. Raised here, never from inside the reader.
-                ; Evidence: scratchpad/casrbrk_diag.out.
+                ; Evidence: evidence/casrbrk_diag.out.
                 ld      a,(CAL_NEEDFILL)
                 cp      3                   ; CF <=> not marked
                 ccf                         ; CF <=> marked
@@ -380,7 +380,7 @@ dpl_err:
 ; MERGE from tape and disk, and for a BSAVE binary LOADed as a program. The verb has
 ; already left the run when its reader fails, so a plain raise is direct-mode and
 ; untrapped.
-; Evidence: scratchpad/casdirect_diag.out, scratchpad/casdirect_knives_run1.out.
+; Evidence: evidence/casdirect_diag.out, evidence/casdirect_knives_run1.out.
 dpl_direct:
                 ld      a,57                ; Direct statement in file
                 jp      raise_error
@@ -423,7 +423,7 @@ ascii_load:
 ; BUF+10 as every disk ROM does: RUN"AUTOEXEC.BAS when the file is there, RUN with the quote zeroed when not
 ; (docs/concepts/disk-rom-host.md, step 1); without one, boot_main zeroed the quote. Main runs the line as a typed
 ; line, only when the quote is there, so a cartridge's BASIC program does not run twice.
-; Evidence: scratchpad/AE_autoexec_ref.out.
+; Evidence: evidence/AE_autoexec_ref.out.
 autoexec_run:
                 ld      a,(LINEBUF + 13)
                 cp      '"'

@@ -1,7 +1,7 @@
 # D-CLAMPPITCH — an edge accidental wraps the semitone inside the octave, and two rules coincided on every edge row
 
 *2026-08-31. `sub/playparse.asm` (`pt_note_letter`). Probe
-`scratchpad/clamppitch_probe.py` (PSG-trace method, 8 rows × 2 machines);
+`evidence/clamppitch_probe.py` (PSG-trace method, 8 rows × 2 machines);
 fast-layer vectors in `tests/test_play_parse.py`. Closes the residual
 [spec-basic-playcorner.md](spec-basic-playcorner.md) §1 left open.*
 

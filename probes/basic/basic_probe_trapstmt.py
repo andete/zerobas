@@ -45,7 +45,7 @@ CASES = {
     "eol": "30 A=0:INTERVAL ON\n35 A=1:A=2:B=A",
     # D-TRAPNEVERON (2026-11-07): a row that starts with line 10 brings its OWN head.
     # INTERVAL STOP holds an event back only when the timer was ON: never ON, or ON then
-    # OFF then STOP, holds nothing -- H stays -1 on the VG-8020 (scratchpad/trapneveron_run.out)
+    # OFF then STOP, holds nothing -- H stays -1 on the VG-8020 (evidence/trapneveron_run.out)
     "neveron": "10 ON INTERVAL=50 GOSUB 100:INTERVAL STOP:T=TIME:H=-1\n20 IF TIME-T<120 THEN 20\n"
                "30 A=0:INTERVAL ON:A=1:A=2:B=A",
     "onoffstop": "10 ON INTERVAL=50 GOSUB 100:INTERVAL ON:INTERVAL OFF:INTERVAL STOP:T=TIME:H=-1\n"

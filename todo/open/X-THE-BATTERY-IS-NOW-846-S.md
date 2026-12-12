@@ -46,7 +46,7 @@
       one-command control for all 30 candidates. Until then each conversion needs
       its own hand-built comparison, which is what this one got.
       ✅ **PREREQUISITE DONE 2026-09-01 (D-BATCH2), AND THE CONTROL EXISTS:
-      `python3 scratchpad/batchcheck.py <make-target>`.** `_run_cases_impl`'s
+      `python3 evidence/batchcheck.py <make-target>`.** `_run_cases_impl`'s
       boot-per-case branch passed `reset=()`; it now passes the caller's `reset`,
       so a mode forced from outside is FAITHFUL instead of a third behaviour.
       🔴 **THAT ONE-LINE CHANGE HAD A 69-SITE BLAST RADIUS, AND A PROBE CAUGHT
@@ -175,7 +175,7 @@
       would attack first, and at least one of them is less than half that size in
       isolation. Time a candidate ALONE before pricing a conversion for it.
       🔴 **AND `ctllim` IS CONVERTIBLE BUT NOT WORTH CONVERTING** —
-      `scratchpad/batchcheck.py ctllim-acceptance` reads **batched 153.0 s vs
+      `evidence/batchcheck.py ctllim-acceptance` reads **batched 153.0 s vs
       boot-per-case 155.4 s, every row identical, 1.0x**. Its cost is CASE
       RUNTIME (`step=180.0`; the cases exhaust the control-frame pool on purpose),
       not boots, so the whole boot-sharing idea cannot touch it. A CONVERTIBLE

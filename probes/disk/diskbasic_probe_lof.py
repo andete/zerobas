@@ -596,7 +596,7 @@ def build_tcl(out_path: str, lines, date_prompt: bool, boot_t: float,
     else:
         # zerobas's date question, answered at 4 s so the typed lines keep their
         # times (moving them later realigned them with the repeat countdown and
-        # doubled first characters: scratchpad/step7c_lof_v.out).
+        # doubled first characters: evidence/step7c_lof_v.out).
         L.append('after time 4 { type "\\r" }')
     for ln in lines:
         # openMSX drops a CR that shares a burst with text under `throttle off`,

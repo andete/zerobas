@@ -1,7 +1,7 @@
 ; Copyright (c) 2026 Joost Yervante Damad
 ; SPDX-License-Identifier: BSD-2-Clause
 ;
-; XCHOICE2 -- CHOICE ($4019) and MTOFF ($401F), round 2, answering review pass 1 (scratchpad/
+; XCHOICE2 -- CHOICE ($4019) and MTOFF ($401F), round 2, answering review pass 1 (evidence/
 ; BCHO_review1.md): every entry register from the table (AF, BC with B not C, DE, HL), so "kept" and "set" separate;
 ; the whole 32-byte buffer recorded; MTOFF and CHOICE right after a DSKIO read (the motor running). XCHOICE1's slot
 ; set-up and skip (H.PHYD a bare RET, then DRVTBL); each case: the 32 bytes at the case's HL filled with $E5, CALSLT

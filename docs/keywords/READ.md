@@ -80,8 +80,8 @@ Error 4
 ```
 
 Run on the VG-8020 and on zerobas on 2026-10-09; both print exactly this
-([`kwdoc_read.out`](../../scratchpad/kwdoc_read.out), from
-[`kwdoc_examples.py`](../../scratchpad/kwdoc_examples.py)).
+([`kwdoc_read.out`](../../evidence/kwdoc_read.out), from
+[`kwdoc_examples.py`](../../evidence/kwdoc_examples.py)).
 
 ## The specification
 
@@ -105,7 +105,7 @@ on its own cases.
 and the commands it names, and keeps the normalised screen (the prompt -- "Ok" there, "ZB" here, a deliberate
 difference -- read as one token). The model is kstop's small BASIC ([`kstop_model.py`](../../probes/basic/spec/kstop_model.py)),
 the one interpreter for every screen-reading keyword probe: it types each case and predicts the WHOLE screen. Run file
-[`scratchpad/KDA_run1.out`](../../scratchpad/KDA_run1.out) (JSON, 2026-11-25).
+[`evidence/KDA_run1.out`](../../evidence/KDA_run1.out) (JSON, 2026-11-25).
 - **[KDA FX *i*]** (READ), the lines typed after NEW / CLS:
   13: `10 READ A` / `RUN`
   14: `10 READ A,B` / `20 DATA 1` / `RUN`
@@ -161,12 +161,12 @@ The rung not yet proven is **RAM usage**.
   line), so after `RESUME NEXT` the next `READ` reads the first item again.
   zerobas stayed at the end, so that `READ` failed a second time. Found while
   comparing where each machine keeps the `READ` position
-  ([`datareset_probe.py`](../../scratchpad/datareset_probe.py)).
+  ([`datareset_probe.py`](../../evidence/datareset_probe.py)).
 - **A bad item's error named the `READ` line** (fixed 2026-10-10, D-READERL).
   For `20 DATA 12X` / `30 READ A` the VG-8020 says `Syntax error in 20`, the
   `DATA` line where the typo is: `ERL` is 20 and `LIST .` lists line 20, even
   when `READ A` is typed at the prompt; `RESUME NEXT` still goes on after the
-  `READ` ([`readerl_run.out`](../../scratchpad/readerl_run.out)). zerobas named
+  `READ` ([`readerl_run.out`](../../evidence/readerl_run.out)). zerobas named
   line 30. Fixing it showed a second fault: after a refused item zerobas's
   pointer to the current `DATA` line had already run on to the end of the
   program, so reading the item again as a string and then the next `DATA`
@@ -190,7 +190,7 @@ The rung not yet proven is **RAM usage**.
   it because they all `RUN` first. Asking the reference *when* the reading
   position resets found two more differences: `CLEAR` and a program edit reset
   it there and did not here
-  ([readings](../../scratchpad/readfix_datareset.out)).
+  ([readings](../../evidence/readfix_datareset.out)).
 - **`DATA 42:READ A` was a `Syntax error`** (fixed 2026-09-15, D-KWBARS) — see
   [`DATA`](DATA.md).
 - **Reading long strings ran out of string space** (fixed 2026-10-07,

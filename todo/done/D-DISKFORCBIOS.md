@@ -5,7 +5,7 @@
       (e) blocked on 2-Tier2-a.
       ✅ (b) DONE 2026-11-22: a reference-only NMS 8250 row (`biosl_run.py --row nms8250`; spec_rules' c.ref_only,
       spec_live does not re-run it) on PHYDIO, DSKIO, DSKCHG, GETDPB and CHOICE / MTOFF -- every rule there now
-      holds on all three interfaces, the interface's own values per row (scratchpad/AE_speclive_nms8250.out). Found:
+      holds on all three interfaces, the interface's own values per row (evidence/AE_speclive_nms8250.out). Found:
       interrupts ON after every call on the NMS 8250 (off on the other two); it refuses media $FF in PHYDIO and
       $FC .. $FF in GETDPB (R-GD-REFUSE); MTOFF A 3 with F / BC / HL kept; DSKCHG's 48 / 96 model the same case for
       case; its first call after start-up, a track-1 read, got track 0 (R-PD-FIRSTE, measured twice). DSKFMT not

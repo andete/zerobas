@@ -11,7 +11,7 @@ screen is read: `zq 42`, the line's own output, says it arrived whole and ran.
 The FDC driver used to keep interrupts masked for each whole sector command,
 rotational wait included, so keys typed meanwhile were lost: 7-12 of 22
 characters arrived here, 15-18 on the National CF-3300
-(scratchpad/fdcdi_typeahead*.out). Since 2026-10-11 the wait for a sector's
+(evidence/fdcdi_typeahead*.out). Since 2026-10-11 the wait for a sector's
 FIRST byte opens interrupt windows when the caller had interrupts on (disk/fat.asm
 fdc_fdrq, the inline poll in disk/kernel-dirsearch.asm's fdc_read_data_body), and a first
 byte lost to an interrupt is simply read again; every delay ARRIVED whole.
@@ -22,7 +22,7 @@ is never held off a whole frame here any more: during this workload zerobas's
 longest wait is 16 ms, in the sector loops (fwd_wait / fdc_rd_wait: one 512-byte
 sector at 32 us a byte, which cannot be interrupted without losing data), with
 NO frame lost, where the CF-3300 waits up to 212 ms and loses 25 frames
-(scratchpad/irqlat_fdcdi.out). So a key event can still fall inside a sector
+(evidence/irqlat_fdcdi.out). So a key event can still fall inside a sector
 transfer on both machines, and WHOLE at every phase is not attainable. The
 bound is therefore the reference's own BEST: each row must keep at least
 REF_BEST of the 22 characters (the CF-3300 kept 15-18); before the windows

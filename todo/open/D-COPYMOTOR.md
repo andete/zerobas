@@ -13,9 +13,9 @@
         wanted sector comes up quickly; kept spinning, each call waits for the sector to come round (about 0.2 s a
         revolution: ~130 calls x ~0.18 s fits the 23 s). Then rom-2's speed was an emulator effect (a real drive
         would spin up each call), and the cost is the per-sector calls, which is what D-COPYSLOW's step 2 is about.
-      ➡️ Measure first: (1) the same COPY on the CF-3300 and on both tags (scratchpad/copytime_probe.py); (2) the FDC
+      ➡️ Measure first: (1) the same COPY on the CF-3300 and on both tags (evidence/copytime_probe.py); (2) the FDC
         command times against the index pulse on rom-3, which would show the rotational wait per sector.
-      📏 **MEASURED (2026-12-11)** ([`AE_copymotor.out`](../../scratchpad/AE_copymotor.out); copytime_probe.py on the C-BIOS
+      📏 **MEASURED (2026-12-11)** ([`AE_copymotor.out`](../../evidence/AE_copymotor.out); copytime_probe.py on the C-BIOS
         host with only the disk ROM swapped; the FDC commands and the drive latch, with machine time): COPY of 32 KB
         CF-3300 21.8 s, cbios-disk-rom-2 10.0 s, cbios-disk-rom-3 33.5 s. Both tags issue the SAME commands
         (83 reads, 72 writes, 11 seeks); only the time between them differs:
@@ -34,14 +34,14 @@
         byte-identical. Outside page 1 each next sector is caught (20-21 ms); about 1 in 7 still misses when the frame
         interrupt lands in the gap (with DI held, none miss -- not a fix: the clock and keys stop). A page-1 DTA misses
         every sector: dskio's bounce copy (512 B into place, ~3 ms) overruns the gap. The writes are untouched (64 x 220 ms).
-      📏 **HOW THE CF-3300 MOVES A TPA SECTOR (2026-12-11)** ([`AE_copyslots.out`](../../scratchpad/AE_copyslots.out): the slot
+      📏 **HOW THE CF-3300 MOVES A TPA SECTOR (2026-12-11)** ([`AE_copyslots.out`](../../evidence/AE_copyslots.out): the slot
         in each page and PC / HL at every FDC command write; register values and slot state only): every data-sector
         read, write and step for COPY's buffer (HL in page 0 or 1: 126 reads, 63 writes, 11 steps) is issued at the
         FDC's page-2 window $BF80-$BFBF, with page 1 = RAM (3-0), page 2 = its own slot (3-1), and PC in page-3 RAM
         ($EFE0 reads, $F095 writes, $F142 steps). Its own buffers ($E595-$EF95) go through $7F80-$7FBF from page 1.
         So it runs its transfer loop from page-3 RAM with the interface in page 2 and the TPA whole in pages 0-1: no
         bounce copy for a page-1 buffer. Ours issues all 166 at $7F80-$7FBF with the ROM in page 1.
-      📏 **THE NMS 1200 DOES THE SAME (2026-12-11)** ([`AE_copyslots_nms.out`](../../scratchpad/AE_copyslots_nms.out); a stock
+      📏 **THE NMS 1200 DOES THE SAME (2026-12-11)** ([`AE_copyslots_nms.out`](../../evidence/AE_copyslots_nms.out); a stock
         VG-8020 with the NMS 1200 as an extension, keys typed at fixed times): with openMSX's own NMS 1200 extension (the
         interface in page 1 only) MSX-DOS never reaches A> -- after the boot's last command it loops in page-3 RAM with
         slot 1 in page 2. With the interface mapped in pages 1-2 (a diagnostic copy), MSX-DOS boots and the COPY takes 9.5 s
@@ -50,8 +50,8 @@
         So both references move TPA sectors from page-3 RAM through the interface's page-2 window, and the NMS 1200's
         own ROM needs that window to boot MSX-DOS. Our REF_VG_8020_NMS_1200 copies the stock extension's page-1-only
         mapping: that, not the screen, is the "blank screen at A>" noted in probes/disk/foreignbasic_acceptance.py.
-      📏 **BY THE DTA'S PAGE, BOTH REFERENCES ALIKE (2026-12-11)** ([`AE_pagecase.out`](../../scratchpad/AE_pagecase.out);
-        scratchpad/pagecase/pagecase.com: RDBLK / WRBLK of 1024 bytes at $1000, $3F00, $5000, $7F00, $9000):
+      📏 **BY THE DTA'S PAGE, BOTH REFERENCES ALIKE (2026-12-11)** ([`AE_pagecase.out`](../../evidence/AE_pagecase.out);
+        evidence/pagecase/pagecase.com: RDBLK / WRBLK of 1024 bytes at $1000, $3F00, $5000, $7F00, $9000):
         - a sector wholly in pages 0-1 (across $4000 too): the page-2 window from page-3 RAM (CF-3300 read $EFE0 / write
           $F095, NMS 1200 $F015 / $F013), page 1 = RAM;
         - a sector wholly in page 2: from the ROM through the page-1 registers, straight into place (HL in page 2);
@@ -61,7 +61,7 @@
         $F079-$F0C5, $F0F2-$F148, $F15C-$F175; NMS 1200 $EF97-$F040, $F045-$F05B, $F07E-$F0C0, $F0CF, $F0D2, $F10B-$F114.
         Both write all of $EF95..$F194 during a COPY. Ours there: RND_HSEC / DBUF_DIRTY / BSV_* $EFEC-$EFF5, P1_BLIT
         $EFFE-$F018, the stack $F038-$F067, SLOT6_CTRL $F0A0, INIT_HIMEM $F195. The placement is Joost's call.
-      📏 **THE REFERENCES' TRANSFER CODE IS COPIED IN PER CALL (2026-12-11)** ([`AE_pagecase_ram.out`](../../scratchpad/AE_pagecase_ram.out),
+      📏 **THE REFERENCES' TRANSFER CODE IS COPIED IN PER CALL (2026-12-11)** ([`AE_pagecase_ram.out`](../../evidence/AE_pagecase_ram.out),
         per page-case marker, addresses only): in every RDBLK / WRBLK whose sectors go through the page-2 window, the
         CF-3300 writes $EF95-$F17C and the NMS 1200 $EF97-$F137 afresh and then runs code inside that span; a call with
         the DTA in page 2 writes and runs nothing there. A call with a sector across $8000 writes the whole 512 bytes
@@ -70,21 +70,21 @@
         lives there. Ours keeps persistent cells in that span (RND_HSEC, DBUF_DIRTY, FCH_RECLENS, P1_BLIT, SLOT6_CTRL)
         beside boot-only and Disk-BASIC-statement scratch. The C-BIOS boot stack ($F0A0 down, the VG-8020's INIT SP
         $F08E) also passes through it, at boot only.
-      📏 **A PARTIAL SECTOR: A RESIDENT MOVER IN THE FIXED AREA (2026-12-11)** ([`AE_pagecase_bytes.out`](../../scratchpad/AE_pagecase_bytes.out);
+      📏 **A PARTIAL SECTOR: A RESIDENT MOVER IN THE FIXED AREA (2026-12-11)** ([`AE_pagecase_bytes.out`](../../evidence/AE_pagecase_bytes.out);
         RDBLK / WRBLK of 100 bytes at $1000 / $5000 / $9000): on both references every byte into or out of the DTA is
         moved by code at PC $F1DD with all four pages RAM -- for page 0, 1 and 2 alike -- and nothing is written or run
         in $EF95-$F1C8 for these calls. The mover is resident in the published fixed area (the fetches at $F1D9-$F1E1 in
         docs/archive/disk/expansion-protocol.md), installed at INIT: ram-atlas $F1D6-$F22B is written by both references'
         disk ROM at INIT / H.RUNC and by none of ours. Ours: P1_BLIT (27 B, installed at INIT at $EFFE, in the per-call
         scratch) for page 1 only, a plain LDIR for the other pages.
-      📏 **BOTH REFERENCES OPEN THE WINDOW ONCE PER CALL, WITH ENASLT (2026-12-12)** ([`AE_pagecase_slotw.out`](../../scratchpad/AE_pagecase_slotw.out);
+      📏 **BOTH REFERENCES OPEN THE WINDOW ONCE PER CALL, WITH ENASLT (2026-12-12)** ([`AE_pagecase_slotw.out`](../../evidence/AE_pagecase_slotw.out);
         RDBLK / WRBLK of 1024 bytes at $1000, slot writes and BIOS-entry arrivals): the seek goes to the page-1
         registers from the ROM; then two ENASLT calls ($0024, the slot writes made from page-3 RAM: CF-3300 $DEA5,
         NMS 1200 $DEA0) put page 2 on the interface and page 1 on the RAM; both sectors' commands go to the page-2
         registers ($BFB8 / $BFF8) from page-3 code (CF-3300 $EFE0 read / $F095 write, NMS 1200 $F015 / $F013); two more
         ENASLT calls close it. One switch pair per BDOS call, around all its sectors: about 0.1 ms per ENASLT on the
         NMS 1200, 0.35 ms on the CF-3300 (expanded slot). Ours to time: our `$0024` under MSX-DOS is BR_ENASLT.
-      📏 **A PARTIAL SECTOR: PAGE 1 SWITCHED WITH ENASLT A FEW TIMES PER CALL (2026-12-12)** ([`AE_pagecase_slotw2.out`](../../scratchpad/AE_pagecase_slotw2.out);
+      📏 **A PARTIAL SECTOR: PAGE 1 SWITCHED WITH ENASLT A FEW TIMES PER CALL (2026-12-12)** ([`AE_pagecase_slotw2.out`](../../evidence/AE_pagecase_slotw2.out);
         RDBLK / WRBLK of 100 bytes at $1000 / $5000 / $9000): both references call ENASLT ($0024) 6-8 times per call
         whatever the DTA's page -- page 1 flipped between their ROM and the RAM (CF-3300 $FFFF 04 / 00, NMS 1200 $A8
         F7 / FF), never per byte. Ours since 45313e9d3: P1_BLIT is RAMAD1 in / LDIR / our slot back through $0024,
@@ -94,9 +94,9 @@
         each next sector as it passes. Estimate: the 64 + 64 data sectors at ~22 ms instead of ~221 ms, the COPY
         about 7-9 s -- below the CF-3300's 21.8 s and near rom-2's. The FAT engine is shared with zerobas BASIC.
         Not the fix: dropping the motor at each DSKIO's end again (fast only in openMSX; the spin-up D-MOTORTIMI removed).
-      📏 **STEP 3: THE TRANSFER WINDOW ON ENASLT, RUN READS (2026-12-12)** ([`AE_copy_step3.out`](../../scratchpad/copyruns/AE_copy_step3.out),
-        [`AE_copy_step3_gaps.out`](../../scratchpad/copyruns/AE_copy_step3_gaps.out), [`AE_copy_dta.out`](../../scratchpad/copyruns/AE_copy_dta.out),
-        [`AE_copy_persector.out`](../../scratchpad/copyruns/AE_copy_persector.out), [`AE_step3_acceptances.out`](../../scratchpad/copyruns/AE_step3_acceptances.out)):
+      📏 **STEP 3: THE TRANSFER WINDOW ON ENASLT, RUN READS (2026-12-12)** ([`AE_copy_step3.out`](../../evidence/copyruns/AE_copy_step3.out),
+        [`AE_copy_step3_gaps.out`](../../evidence/copyruns/AE_copy_step3_gaps.out), [`AE_copy_dta.out`](../../evidence/copyruns/AE_copy_dta.out),
+        [`AE_copy_persector.out`](../../evidence/copyruns/AE_copy_persector.out), [`AE_step3_acceptances.out`](../../evidence/copyruns/AE_step3_acceptances.out)):
         COPY reads its 32 KB with ONE RDBLK into $0100-$80FF (half the sectors in page 1, one across $8000) and writes
         it with one WRBLK from $012D. The transfer block (the byte loops, at XFER $EF95 when the sector is in pages 0-1)
         runs with page 2 on this ROM and page 1 on the RAM, opened per sector through $0024; alone it changed nothing
@@ -106,12 +106,12 @@
         Left: the page-1 half still loses one revolution every third sector (the per-sector window is slower than the
         gap -- the once-per-call window would close it), and the 64 writes, one revolution each (~13 s): the same run
         treatment in WRBLK.
-      🔴 **STEP 3 WROTE A GARBAGE SECTOR UNDER MSX-DOS (found 2026-12-12, fixed the same day)** ([`AE_xfer_rndhsec.out`](../../scratchpad/copyruns/AE_xfer_rndhsec.out)):
+      🔴 **STEP 3 WROTE A GARBAGE SECTOR UNDER MSX-DOS (found 2026-12-12, fixed the same day)** ([`AE_xfer_rndhsec.out`](../../evidence/copyruns/AE_xfer_rndhsec.out)):
         the transfer block's copy at $EF95 ran over RND_HSEC ($EFEC), which every read_sector reads, under MSX-DOS too;
         the next read then wrote FAT_MBUF to the garbage "held" sector ($7EFD, the driver's 14:2). ram-map-check had
         flagged the overlap and it was cleared on a wrong argument (only BASIC's cells considered). XFER is now
         $F0C5..$F154, past every kept cell, and disk.asm refuses a block over RND_HSEC. cbios-disk-rom-3 predates the copy.
-      ⏸️ **RUN WRITES PARKED (2026-12-12)** ([`wrrun_parked.patch`](../../scratchpad/copyruns/wrrun_parked.patch)): wr_run writes whole
+      ⏸️ **RUN WRITES PARKED (2026-12-12)** ([`wrrun_parked.patch`](../../evidence/copyruns/wrrun_parked.patch)): wr_run writes whole
         sectors straight from the DTA with one DSKIO per run (extending the chain as it goes). On a scratch build with FORMAT
         stubbed for room, COPY took 17.0 s with the copy byte-identical; it needs ~79 B more than the $75A5 region has, and no
         code that does not belong in the disk ROM covers that (the C-BIOS-gap candidates, ERAFNK in CALL SYSTEM and HOKVLD,

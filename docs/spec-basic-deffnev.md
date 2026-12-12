@@ -17,7 +17,7 @@ This file is that build.
 
 `__MEAS_PAGE1_END`, from a build with `G6/G7/G8_RESIDENT = 1` — i.e. **the
 shipping feature set**, not the scaffold — read by neutralising ONLY the `$8000`
-ceiling assert (`scratchpad/deffn_measure_over.py`; the wrap assert stays armed, the
+ceiling assert (`evidence/deffn_measure_over.py`; the wrap assert stays armed, the
 source is restored byte-for-byte, and `git diff` is empty afterwards). Without
 that, pasmo writes no `.sym` at all and an image that does not fit cannot be
 measured.

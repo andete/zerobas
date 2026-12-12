@@ -1,8 +1,8 @@
 # D-STRFLT — `STR$` of a non-integer, and the space no row could see
 
 *2026-08-30. `basic/str-engine.asm` (`str_fn_str`), `basic/float.asm`
-(`flt_out` split). Probe `scratchpad/strflt_probe.py`, knives
-`scratchpad/strflt_knives.py`. Closes the four rows
+(`flt_out` split). Probe `evidence/strflt_probe.py`, knives
+`evidence/strflt_knives.py`. Closes the four rows
 [`docs/spec-basic-valflt.md`](docs/spec-basic-valflt.md) left standing.*
 
 ## 1. What was wrong
@@ -81,8 +81,8 @@ descriptor in a single byte so both survive `str_temp_alloc`.
 
 ## 4. Verification
 
-`scratchpad/strflt_probe.py`: **0 DIFF of 27**, fences and lengths included.
-`scratchpad/val_probe.py`: **0 DIFF of 97** — with this, the whole VAL/STR$
+`evidence/strflt_probe.py`: **0 DIFF of 27**, fences and lengths included.
+`evidence/val_probe.py`: **0 DIFF of 97** — with this, the whole VAL/STR$
 sweep closes.
 `make unit-test`: ALL 59 TEST FILE(S) PASSED.
 

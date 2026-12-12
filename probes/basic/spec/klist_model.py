@@ -3,7 +3,7 @@
 # SPDX-License-Identifier: BSD-2-Clause
 """The rule builders for NEW / LIST / DELETE / RENUM's EXECUTABLE RULES (docs/spec-method.md §3a,
 docs/keywords/spec-plan.md region 7). The cases come from probes/basic/spec/klist.py's committed run
-(scratchpad/KNL_run1.out): each case's normalised SCREEN. The model is kstop_model.py's small BASIC, the one interpreter
+(evidence/KNL_run1.out): each case's normalised SCREEN. The model is kstop_model.py's small BASIC, the one interpreter
 for every screen-reading keyword probe (range() / spell() / renum() hold the laws the rules state; its output wraps at
 the line width, 37, as a listed line does)."""
 import os

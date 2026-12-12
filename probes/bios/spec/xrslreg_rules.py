@@ -2,7 +2,7 @@
 # Copyright (c) 2026 Joost Yervante Damad
 # SPDX-License-Identifier: BSD-2-Clause
 """docs/bios/RSLREG.md's EXECUTABLE RULES (docs/spec-method.md §3a): RSLREG ($0138) right after WSLREG ($013B) wrote
-the primary slot register -- scratchpad/XRSLREG_run2.out (row N), XRSLREG_run2d.out (row D), XRSLREG_run2c.out (row
+the primary slot register -- evidence/XRSLREG_run2.out (row N), XRSLREG_run2d.out (row D), XRSLREG_run2c.out (row
 C); probes/bios/spec/xrslreg.asm documents the passes and the 10-byte record. docs/bios/WSLREG.md's rules
 (xwslreg_rules.py) read the same runs: `load()` serves both."""
 import os
@@ -24,7 +24,7 @@ OUTPUTS = {"XS": ["a", "f", "moved", "iff"], "XW": ["a", "f", "moved", "iff", "a
 def load(which):
     out = {"ref": [], "zb": []}
     for name, row in RUNS:
-        t = open(os.path.join(ROOT, "scratchpad", name)).read()
+        t = open(os.path.join(ROOT, "evidence", name)).read()
         for who, key in (("ref", "ref"), ("zb", "ours")):
             b = bytes.fromhex(re.search(rf"CAP {key}\s*:\s*([0-9a-fA-F]+)", t).group(1))
             if b[0] != 0xA5 or len(b) < 3 + 10 * 32 or b[2 + 10 * 32] != 0xC3:

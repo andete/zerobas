@@ -4,13 +4,13 @@
 """playeq-acceptance (D-PLAYEQ): PLAY takes `=name;` for a command's number.
 
 Found by the program ladder's L3_turtle: `PLAY "T=T;O4XM$;"` was ERR 5 here.
-Measured (scratchpad/playeq_measure.out): T V N O L S M R take `=name;`, a note
+Measured (evidence/playeq_measure.out): T V N O L S M R take `=name;`, a note
 does not; the value is cut as CINT cuts and past an int16 is 6; an undefined
 name is 0, a string 13, a missing `;` 5, spaces are skipped, a literal or `(` is
 5. Thirty rows, each PLAY's error code; `O=X9;` / `O=X8;` and `T=Y1;` / `T=Y2;`
 prove the VALUE is read (9 and 31 are out of range). An array element
 (`V=I%(1);`) is not a row: D-PLAYEQARR.
-One program, scratchpad/playeq_probe.bas; both zerobas targets against the
+One program, evidence/playeq_probe.bas; both zerobas targets against the
 VG-8020.
 
 Clean-room: typed keys and a tape in; the printer port out.
@@ -21,7 +21,7 @@ REPO = os.path.dirname(os.path.dirname(HERE))
 sys.path.insert(0, os.path.join(REPO, "probes", "programs"))
 import run_programs                                  # noqa: E402
 
-PROG = "scratchpad/playeq_probe.bas"
+PROG = "evidence/playeq_probe.bas"
 ROWS = 31
 
 

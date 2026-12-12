@@ -3,7 +3,7 @@
 """Host test for D-RAMAD (disk/init.asm set_ramad): the disk ROM's INIT fills
 RAMAD0-3 ($F341-$F344) with the RAM slot id and sets HOKVLD ($FB20) bit 0 on
 EVERY host -- both references read them so from the Disk BASIC prompt on
-(scratchpad/memman_cells*.out, scratchpad/memman_hokvld*.out: the CF-3300
+(evidence/memman_cells*.out, evidence/memman_hokvld*.out: the CF-3300
 83 83 83 83 and 1, the VG-8020 + NMS 1200 03 03 03 03 and 1). Before, RAMAD was
 filled only when the host left RAMAD0 at $FF, and C-BIOS leaves $C9.
 

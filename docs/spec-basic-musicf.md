@@ -1,7 +1,7 @@
 # D-MUSICF — a PLAY naming fewer voices silenced nothing and stopped everything
 
 *2026-08-31. `sub/playparse.asm` (`pt_commit`). Probe
-`scratchpad/musicf_probe.py`, 5 rows × 3 machines. **+2 B sub page 1.**
+`evidence/musicf_probe.py`, 5 rows × 3 machines. **+2 B sub page 1.**
 Found by a code-review pass over the PLAY implementation, then measured —
 the row came second, but it came before the fix.*
 
@@ -73,7 +73,7 @@ The row now runs on its own ~1 s timescale, inside every side's pacing.
 
 ## 5. Gates
 
-`scratchpad/musicf_probe.py` 5/5 SAME · `make play-acceptance` and
+`evidence/musicf_probe.py` 5/5 SAME · `make play-acceptance` and
 `make play-trace-acceptance` (the heavy VG-8020 differentials over the same
 subject) · full battery. The review that found this also filed three
 unmeasured corners (16-bit `pt_number` wrap-around aliasing into range,

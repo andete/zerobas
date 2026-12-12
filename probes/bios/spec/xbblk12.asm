@@ -26,7 +26,7 @@
 ;   16: ALLOC (C $1B)
 ;   17: FCLOSE (C $10)
 ;   18: FOPEN B.TXT, the FCB cleared (C $0F)
-; (Round 1 had cases 0-7 and FCLOSE / FOPEN B: scratchpad/AE_xbblk12_r1_disk.out, _r1_cf3300.out; round 2 had no ALLOC.)
+; (Round 1 had cases 0-7 and FCLOSE / FOPEN B: evidence/AE_xbblk12_r1_disk.out, _r1_cf3300.out; round 2 had no ALLOC.)
 ;
 ; Run: python3 -u probes/bios/biosl_run.py probes/bios/spec/xbblk12.asm --row disk   (run 1; --row cf3300: run 2)
 ; CLEAN-ROOM: 100% own code; only published BIOS entries and work-area cells.

@@ -33,7 +33,7 @@ line (or the end of the range) must not be past the end of the file there; RED o
 `arrays.asm@sha:n` is ambiguous (basic/ and sub/ both hold one) and a pin whose line is past the end was
 bound to the wrong file.
 
-EXEMPT: `scratchpad/` and `todo/history/` (records: what was true when written),
+EXEMPT: `evidence/` and `todo/history/` (records: what was true when written),
 `docs/TODO-done.md` (the frozen archive), any line carrying `NOT-A-CITATION` (a test vector or
 format example), and a file name that is not a file of this repo (a citation of the
 C-BIOS source is not ours to anchor). An f-string `f"{a}:{n}"` is not a citation: the
@@ -55,7 +55,7 @@ sys.path.insert(0, os.path.join(ROOT, "probes", "lib"))
 import probe_tmp                                                 # noqa: E402
 
 NOCITE = "NOT-A-CITATION"
-EXEMPT_PREFIX = ("scratchpad/", "todo/history/")
+EXEMPT_PREFIX = ("evidence/", "todo/history/")
 EXEMPT_FILES = ("docs/TODO-done.md",)
 EXT = r"(?:asm|inc|py|md|txt|tcl|sh)"
 # `x.asm@abc1234:5` never matches  NOT-A-CITATION: after the extension the next char must be `:` or `#L`.
@@ -225,7 +225,7 @@ def selftest():
     d = probe_tmp.tmp("linecite-selftest")
     shutil.rmtree(d, ignore_errors=True)
     os.makedirs(os.path.join(d, "docs"))
-    os.makedirs(os.path.join(d, "scratchpad"))
+    os.makedirs(os.path.join(d, "evidence"))
     os.makedirs(os.path.join(d, "basic"))
 
     def put(rel, body):
@@ -235,7 +235,7 @@ def selftest():
     put("basic/x.asm", "label:\n        ret\n")
     put("docs/red.md", "see basic/x.asm:2 for the return\n")                        # NOT-A-CITATION
     put("docs/range.md", "see basic/x.asm:1-2 and [x](../basic/x.asm#L2)\n")        # NOT-A-CITATION
-    put("scratchpad/rec.md", "the record says basic/x.asm:2\n")                      # NOT-A-CITATION
+    put("evidence/rec.md", "the record says basic/x.asm:2\n")                      # NOT-A-CITATION
     put("docs/pinned.md", "see basic/x.asm@abc1234:2 (pinned)\n")                    # NOT-A-CITATION
     put("docs/vector.md", "format is `basic/x.asm:2` " + NOCITE + "\n")              # NOT-A-CITATION
     put("docs/fstring.py", 'msg = f"{a}:{n}"\nrel = f"{rel}:{n}"\n')
@@ -243,7 +243,7 @@ def selftest():
     put("docs/external.md", "the C-BIOS util.asm:56 and src/main.asm:631 are not ours\n")   # NOT-A-CITATION
     put("docs/url.md", "https://example.org/x/basic/x.asm:2 is a URL\n")                    # NOT-A-CITATION
     put("docs/TODO-done.md", "archive basic/x.asm:2\n")                                      # NOT-A-CITATION
-    files = ["basic/x.asm", "docs/red.md", "docs/range.md", "scratchpad/rec.md", "docs/pinned.md",
+    files = ["basic/x.asm", "docs/red.md", "docs/range.md", "evidence/rec.md", "docs/pinned.md",
              "docs/vector.md", "docs/fstring.py", "docs/anchor.md", "docs/external.md", "docs/url.md",
              "docs/TODO-done.md"]
     got = scan(files, root=d)
@@ -256,7 +256,7 @@ def selftest():
         ("A1 a planted `x.asm:2` in docs/ is RED", ("docs/red.md", "basic/x.asm:2") in hit),
         ("A2 a range `x.asm:1-2` is RED", ("docs/range.md", "basic/x.asm:1-2") in hit),
         ("A3 an `.asm#L2` link fragment is RED", ("docs/range.md", "x.asm#L2") in hit),
-        ("A4 the same citation in scratchpad/ is skipped", not any(f.startswith("scratchpad/") for f, _ in hit)),
+        ("A4 the same citation in evidence/ is skipped", not any(f.startswith("evidence/") for f, _ in hit)),
         ("A5 a commit-pinned `x.asm@abc1234:2` passes", not any(f == "docs/pinned.md" for f, _ in hit)),  # NOT-A-CITATION
         ("A6 a NOT-A-CITATION line passes", not any(f == "docs/vector.md" for f, _ in hit)),
         ("A7 an f-string `f\"{a}:{n}\"` passes", not any(f == "docs/fstring.py" for f, _ in hit)),
@@ -281,10 +281,10 @@ def selftest():
     put("docs/f_md.md", "at 12:34 the slice `a[:12]` and `{k:12}` and ERR 5:20 and `x.asm@abc1234:120`\n"  # NOT-A-CITATION
                         "a lone colon : and `:name` and `:<n>` and a one-digit :5\n")
     put("docs/f_marked.md", "the site `:470` here " + NOCITE + "\n")
-    put("scratchpad/b_rec.md", "the record says `:470` and `x.asm`:2\n")                    # NOT-A-CITATION
+    put("evidence/b_rec.md", "the record says `:470` and `x.asm`:2\n")                    # NOT-A-CITATION
     shapes = ["docs/w_tick.md", "docs/w_quote.md", "docs/w_link.md", "docs/w_range.md", "docs/b_md.md",
               "docs/b_asm.asm", "docs/b_py.py", "docs/b_doc.py", "docs/b_mk.sh", "docs/f_slice.py",
-              "docs/f_comment.py", "docs/f_md.md", "docs/f_marked.md", "scratchpad/b_rec.md", "basic/x.asm"]
+              "docs/f_comment.py", "docs/f_md.md", "docs/f_marked.md", "evidence/b_rec.md", "basic/x.asm"]
     got2 = {f for f, _, _ in scan(shapes, root=d)}
     arms += [
         ("B1 a backticked file then `:n` is RED", "docs/w_tick.md" in got2),
@@ -300,7 +300,7 @@ def selftest():
         ("B11 a comment holding a slice / dict / time / ERR n:m is green", "docs/f_comment.py" not in got2),
         ("B12 markdown time, slice, dict, ERR n:m, pinned @sha:n, lone colon is green", "docs/f_md.md" not in got2),
         ("B13 a NOT-A-CITATION bare line is green", "docs/f_marked.md" not in got2),
-        ("B14 a bare fragment in scratchpad/ is exempt", "scratchpad/b_rec.md" not in got2),
+        ("B14 a bare fragment in evidence/ is exempt", "evidence/b_rec.md" not in got2),
     ]
     # the pin rule, against a fake object store
     put("docs/p_good.md", "see `basic/x.asm@abc1234:2` and `basic/x.asm@abc1234:1-2`\n")           # NOT-A-CITATION
@@ -353,7 +353,7 @@ def main():
         print(f"🔴 {len(found)} line citation(s): cite the file + a label / def / heading, or a "
               f"commit-pinned <path>@<sha>:<n> (docs: tools/check_line_citations.py header)")
         return 1
-    print("🟢 no line citations (scratchpad/, todo/history/, docs/TODO-done.md exempt)")
+    print("🟢 no line citations (evidence/, todo/history/, docs/TODO-done.md exempt)")
     return 0
 
 

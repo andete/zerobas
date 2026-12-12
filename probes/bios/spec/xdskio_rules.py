@@ -3,7 +3,7 @@
 # SPDX-License-Identifier: BSD-2-Clause
 """docs/disk/DSKIO.md's EXECUTABLE RULES (docs/spec-method.md §3a): the disk ROM's DSKIO ($4010) called DIRECTLY
 (CALSLT into the interface's slot), from the XDSKIO1 probe -- XDSK1's eleven PHYDIO cases (probes/bios/spec/xdsk1.asm)
-with the call replaced -- on the disk row (scratchpad/XDSKIO1_run1.out, the VG-8020 + NMS 1200) and the CF-3300 row
+with the call replaced -- on the disk row (evidence/XDSKIO1_run1.out, the VG-8020 + NMS 1200) and the CF-3300 row
 (XDSKIO1_run2.out). The expected values are the SAME reference's answers to the same inputs through PHYDIO ($0144):
 XDSK1_run2.out (the VG-8020 + NMS 1200, docs/bios/PHYDIO.md's round 1) and XDSK1_cf3300.out (the CF-3300)."""
 import os
@@ -34,7 +34,7 @@ ROUNDS = [("xdskio1.asm", "XI", [("D", "XDSKIO1_run1.out", "disk", "XDSK1_run2.o
 
 
 def _section(run, row):
-    t = open(os.path.join(ROOT, "scratchpad", run)).read()
+    t = open(os.path.join(ROOT, "evidence", run)).read()
     sec = t[t.index(f" {row}: "):]
     return sec[:sec.index("\n=====")] if "\n=====" in sec else sec
 
@@ -71,7 +71,7 @@ def cases():
 
 def drvtbl_cases():
     """XDRVTBL: DRVTBL ($FB21 .. $FB2C) and H.PHYD ($FFA7 .. $FFAB) from H.STKE, on the NODISK and disk rows"""
-    t = open(os.path.join(ROOT, "scratchpad", "XDRVTBL_run1.out")).read()
+    t = open(os.path.join(ROOT, "evidence", "XDRVTBL_run1.out")).read()
     d = {"ref": [], "zb": []}
     for tag, row in (("N", "nodisk"), ("D", "disk")):
         sec = _section("XDRVTBL_run1.out", row)

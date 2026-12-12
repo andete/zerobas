@@ -86,8 +86,8 @@ File not found
 ```
 
 Run on the CF-3300 and on zerobas on 2026-10-09; both print exactly this
-([`kwdoc_load.out`](../../scratchpad/kwdoc_load.out), from
-[`kwdoc_examples.py`](../../scratchpad/kwdoc_examples.py)).
+([`kwdoc_load.out`](../../evidence/kwdoc_load.out), from
+[`kwdoc_examples.py`](../../evidence/kwdoc_examples.py)).
 
 ## Differences from the reference
 
@@ -97,7 +97,7 @@ On disk, one user-visible difference is known:
   2026-12-01). On the CF-3300 a successful `LOAD`, tokenised or ASCII, closes
   every open file, so a later `PRINT #1` says `File not OPEN`. zerobas keeps
   them open. A `LOAD` that fails (for example `Disk offline`) leaves them open
-  on both ([readings](../../scratchpad/AE_closeall.out)).
+  on both ([readings](../../evidence/AE_closeall.out)).
 
 Two items concern `LOAD`:
 
@@ -105,7 +105,7 @@ Two items concern `LOAD`:
   of `OPEN` into the disk ROM, as `LOAD` itself already was (2026-09-20). Joost
   ruled on 2026-10-09: *"defer to later"*. It was tagged TIER 2 (reasonable
   time); `LOAD` was measured inside that bar on 2026-10-10, so it is TIER 5 now
-  ([readings](../../scratchpad/loadclock_after.out)).
+  ([readings](../../evidence/loadclock_after.out)).
 - **A tokenised program on tape.** On 2026-09-27 Joost ruled to *"keep the
   feature"* that let `LOAD "CAS:"` read a tokenised tape program, where the
   VG-8020 skips it and searches on. Since D-CASTYPE (2026-10-08) zerobas's
@@ -134,11 +134,11 @@ Two items concern `LOAD`:
   carries the file's type byte) goes to a buffer, then **every full sector goes
   straight to its final place in the program area**, one read command each, and
   only the last part-sector passes through the buffer again
-  ([`fdccmd_cf1107.out`](../../scratchpad/fdccmd_cf1107.out)). zerobas read
+  ([`fdccmd_cf1107.out`](../../evidence/fdccmd_cf1107.out)). zerobas read
   every sector into a buffer and sorted out the lines from there, and that
   work made it miss the next sector as the disk turned, so the drive had to
   come round again. It now reads the way the CF-3300 does
-  ([after](../../scratchpad/fdccmd_direct.out)), then checks the lines in place
+  ([after](../../evidence/fdccmd_direct.out)), then checks the lines in place
   by the same rules as before.
 
 - **A wildcard in a file name loaded the first match, or saved a file named
@@ -147,9 +147,9 @@ Two items concern `LOAD`:
   with a `*` or `?` in the name are `Bad file name`, even when a file matches;
   zerobas wrote a file literally named `P???????.BAS`, or loaded the first match.
   `KILL`, `NAME`, `FILES` and `COPY` take wildcards on both
-  ([`wildsave_snap_cf.out`](../../scratchpad/wildsave_snap_cf.out),
-  [`wildload_snap_cf.out`](../../scratchpad/wildload_snap_cf.out),
-  [after](../../scratchpad/wildsave_after.out)).
+  ([`wildsave_snap_cf.out`](../../evidence/wildsave_snap_cf.out),
+  [`wildload_snap_cf.out`](../../evidence/wildload_snap_cf.out),
+  [after](../../evidence/wildsave_after.out)).
 
 - **A program saved from another start address loaded as garbage** (fixed
   2026-10-22, D-LOADBASE). A saved program records where each line sat on
@@ -158,24 +158,24 @@ Two items concern `LOAD`:
   saved with the start moved to `&HC001` (a 16 KB machine's, or after
   `POKE &HF676`) listed as junk. The CF-3300 loads it, also when that line
   holds numbers like `256` whose stored form contains a zero byte
-  ([`txttab_saveload.out`](../../scratchpad/txttab_saveload.out),
-  [`txttab_saveload2.out`](../../scratchpad/txttab_saveload2.out)). zerobas
+  ([`txttab_saveload.out`](../../evidence/txttab_saveload.out),
+  [`txttab_saveload2.out`](../../evidence/txttab_saveload2.out)). zerobas
   now reads the first line to its end instead, on disk and on tape
-  ([`loadbase_zb.out`](../../scratchpad/loadbase_zb.out)).
+  ([`loadbase_zb.out`](../../evidence/loadbase_zb.out)).
 - **A dot in a tape name** (fixed 2026-10-17, D-CASDOT): `LOAD "CAS:AB.C"`
   looks for `AB`, as on the VG-8020
-  ([`casname_run7.out`](../../scratchpad/casname_run7.out)).
+  ([`casname_run7.out`](../../evidence/casname_run7.out)).
 - **A line with no line number in an ASCII program printed `load error`, and a
   program went on running** (fixed 2026-10-11, D-CASDIRECT). Both references
   print `Direct statement in file` (57) with no line number, from tape and
   from disk, and no `ON ERROR` handler sees it: the program is already gone.
   A BSAVE binary loaded as a program gets the same message on the CF-3300
-  ([`casdirect_after.out`](../../scratchpad/casdirect_after.out)).
+  ([`casdirect_after.out`](../../evidence/casdirect_after.out)).
 - **Ctrl-STOP could not break a tape read once the file was found** (fixed
   2026-10-11, D-CASRBRK). The VG-8020 stops the read and says `Device I/O
   error` (19); zerobas read on to the end, because its cassette routines
   never looked at the keyboard after the search
-  ([`casrbrk_diag.out`](../../scratchpad/casrbrk_diag.out)).
+  ([`casrbrk_diag.out`](../../evidence/casrbrk_diag.out)).
   A `LOAD "CAS:"` broken that way also kept the lines read so far,
   silently. The program is gone from `Found:` on, as on the VG-8020, so the
   error has no handler left and no line number.
@@ -186,18 +186,18 @@ Two items concern `LOAD`:
   `LOAD` code ran with interrupts off from start to end; the CF-3300 turns them
   off only while it moves each sector. Now `TIME` runs for about 43 % of a
   load here and 50 % there
-  ([before](../../scratchpad/loadclock_run.out),
-  [after](../../scratchpad/loadclock_after.out)).
+  ([before](../../evidence/loadclock_run.out),
+  [after](../../evidence/loadclock_after.out)).
 - **The tape search did not filter by file type** (fixed 2026-10-08,
   D-CASTYPE, and D-CASBIN for binary files): on a tape holding a tokenised
   `X` and then an ASCII `X`, the VG-8020 loads the ASCII one and zerobas
-  loaded the first ([`castype_after.out`](../../scratchpad/castype_after.out)).
+  loaded the first ([`castype_after.out`](../../evidence/castype_after.out)).
 - **Ctrl-STOP during a tape search printed `load error` and ran on to the
   next line** (fixed 2026-10-08, D-CASBRK); the VG-8020 raises 19.
 - **A wrong option printed `load error`** (fixed 2026-10-07, D-LOADTAIL): the
   references raise a trappable `Syntax error` for `LOAD "X.BAS",Q`, and — found
   while building the test — for `,S` too
-  ([`loadtail_after.out`](../../scratchpad/loadtail_after.out)).
+  ([`loadtail_after.out`](../../evidence/loadtail_after.out)).
 - **`LOAD` in a running program did not stop it** (fixed 2026-09-12,
   D-MERGERET). It went on executing at a stale position in the new program and
   printed `Syntax error in 49924`; the CF-3300 returns to a clean `Ok`.

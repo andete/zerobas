@@ -99,8 +99,8 @@ Error 13
 ```
 
 Run on the VG-8020 and on zerobas on 2026-10-09; both print exactly this
-([`kwdoc_int.out`](../../scratchpad/kwdoc_int.out), from
-[`kwdoc_examples.py`](../../scratchpad/kwdoc_examples.py)).
+([`kwdoc_int.out`](../../evidence/kwdoc_int.out), from
+[`kwdoc_examples.py`](../../evidence/kwdoc_examples.py)).
 
 ## The specification
 
@@ -119,7 +119,7 @@ The tables are generated from the checks, so a sentence here cannot say more tha
 
 **Evidence.** One probe, [`probes/basic/spec/kmath.py`](../../probes/basic/spec/kmath.py) (the maths region's first,
 on the shared RAM-record harness [`ramrec.py`](../../probes/basic/spec/ramrec.py)), typed on both machines; run file
-[`scratchpad/KMA_run1.out`](../../scratchpad/KMA_run1.out) (2026-11-24; zerobas's side on that day's build). The
+[`evidence/KMA_run1.out`](../../evidence/KMA_run1.out) (2026-11-24; zerobas's side on that day's build). The
 argument is `READ` into a variable of the case's own type (`N%`, `N!` or `N#`) and that variable's own bytes are
 recorded before the call, so the rules work from the exact value given. Each case is evaluated twice: `R=INT(N)`,
 with `R` a double whose 8 bytes are recorded, and `Q=USR(INT(N))`, where `USR` is the probe's own 18-byte routine
@@ -232,10 +232,10 @@ variables differs.
   [spec-basic-malformed-call-syntax-error.md](../spec-basic-malformed-call-syntax-error.md).
 - **The space before the parenthesis was checked** (D-NUMSPACE, 2026-09-09):
   `INT (7.9)` was already accepted, as on both references
-  ([`numspace_run.out`](../../scratchpad/numspace_run.out)).
+  ([`numspace_run.out`](../../evidence/numspace_run.out)).
 - **The whole error set was measured on the reference** (D-KWT6, 2026-09-27):
   wrong type, no argument, an extra argument and `INT(-1E38)`; zerobas matched
-  every case ([`t6enum_run.out`](../../scratchpad/t6enum_run.out)).
+  every case ([`t6enum_run.out`](../../evidence/t6enum_run.out)).
 
 ## Where it lives
 

@@ -8,7 +8,7 @@ SPDX-License-Identifier: BSD-2-Clause
 > **Spec:** FINAL (2026-11-22), the core rules: review pass 2's rule pairs were answered by round 3 with no new
 > reference behaviour (SETRND's 1 on an empty and a 6-record file, RR and CR kept, FSIZE's fields); the rest are
 > combinations, now [A] (docs/spec-method.md §7, the small-call stop). Three measured rounds on two references
-> (scratchpad/BREC_review1.md, BREC_review2.md).
+> (evidence/BREC_review1.md, BREC_review2.md).
 > One page for the record functions sharing one probe: WRSEQ ($15), RDSEQ ($14), SETRND ($24), RDRND ($21),
 > WRRND ($22). RDBLK / WRBLK / WRZER are not on it.
 
@@ -28,12 +28,12 @@ Through the disk ROM's BDOS entry at $F37D, on a file made on the empty disk:
   FCB (+36 left). WRSEQ and WRRND leave +15.
 - WRSEQ after FMAKE clears bit 6 of +24 and sets the cluster words (+26 / +28).
 - **WRSEQ holds its sector** (D-WPFILE, measured on the CF-3300 2026-12-02 with BDOSXW on a write-protected disk:
-  [AE_wpfile_wrseqn.out](../../scratchpad/AE_wpfile_wrseqn.out), [AE_wpfile_flushpts.out](../../scratchpad/AE_wpfile_flushpts.out), [AE_wpfile_twofiles.out](../../scratchpad/AE_wpfile_twofiles.out)). The 128 bytes go into the
+  [AE_wpfile_wrseqn.out](../../evidence/AE_wpfile_wrseqn.out), [AE_wpfile_flushpts.out](../../evidence/AE_wpfile_flushpts.out), [AE_wpfile_twofiles.out](../../evidence/AE_wpfile_twofiles.out)). The 128 bytes go into the
   data buffer ($ED95); the sector reaches the disk only when a WRSEQ moves on to another sector (of any file), or
   at FCLOSE, DSKRST or a WRBLK of it. FOPEN, SFIRST and RDSEQ leave it held; RDABS reads the disk, not the
   buffer. There is one data buffer for all files. A program that never closes its file loses the last sector.
   zerobas does the same since 2026-12-02 (its directory work moved to $EB95, as the CF-3300's):
-  every handler call matches in all 13 variants ([AE_wps4v_steps.out](../../scratchpad/AE_wps4v_steps.out)).
+  every handler call matches in all 13 variants ([AE_wps4v_steps.out](../../evidence/AE_wps4v_steps.out)).
 
 zerobas reads and writes the same records and fills the FCB the same -- SETRND leaves +36 as the
 references do since D-SETRNDR36 (2026-12-02) -- and its flags and SETDTA's A differ (D-F37DREGS).
@@ -46,18 +46,18 @@ References: the Philips VG-8020 with an NMS 1200 disk interface (row `D`) AND th
 (row `C`). Ours: zerobas's disk build.
 
 **Evidence.** **[XR rNN]**: case `NN` on row `r` of the XBREC1 probe -- run 1 for row D
-([`scratchpad/XBREC1_run1.out`](../../scratchpad/XBREC1_run1.out), `--row disk`), run 2 for row C
-([`scratchpad/XBREC1_run2.out`](../../scratchpad/XBREC1_run2.out), `--row cf3300`).
+([`evidence/XBREC1_run1.out`](../../evidence/XBREC1_run1.out), `--row disk`), run 2 for row C
+([`evidence/XBREC1_run2.out`](../../evidence/XBREC1_run2.out), `--row cf3300`).
 `probes/bios/spec/xbrec1.asm` documents the cases (SETDTA, FMAKE R.TXT, WRSEQ twice, FCLOSE, FOPEN, RDSEQ
 three times, SETRND, RDRND 0, WRRND 5, RDRND 5, RDRND 3, FCLOSE, FSIZE) and the record (XBFILE4's: A, F,
 the FCB, the DTA's first 13 bytes); the DTA's 128 bytes hold $40 + the case number before each case.
-**[XR2 rNN]**: XBREC2 the same way ([`XBREC2_run1.out`](../../scratchpad/XBREC2_run1.out),
-[`XBREC2_run2.out`](../../scratchpad/XBREC2_run2.out), `probes/bios/spec/xbrec2.asm`): SETRND after a write,
+**[XR2 rNN]**: XBREC2 the same way ([`XBREC2_run1.out`](../../evidence/XBREC2_run1.out),
+[`XBREC2_run2.out`](../../evidence/XBREC2_run2.out), `probes/bios/spec/xbrec2.asm`): SETRND after a write,
 FOPEN and a good read; RDSEQ at CR 3 inside the size; RDRND 6 and 20; WRRND 1 inside the file and its
 read-back; FOPEN of the 6-record file; FSIZE over $FF -- its DTA byte i holds $40 + the case + i. Case 0
 of each probe runs on the FCB as start-up left it: its FCB is left out of the record set (not read, not
-declared). **[XR3 rNN]**: XBREC3 ([`XBREC3_run1.out`](../../scratchpad/XBREC3_run1.out),
-[`XBREC3_run2.out`](../../scratchpad/XBREC3_run2.out), `probes/bios/spec/xbrec3.asm`): SETRND on the empty and
+declared). **[XR3 rNN]**: XBREC3 ([`XBREC3_run1.out`](../../evidence/XBREC3_run1.out),
+[`XBREC3_run2.out`](../../evidence/XBREC3_run2.out), `probes/bios/spec/xbrec3.asm`): SETRND on the empty and
 the 6-record file over $FF at +34 .. +36, WRSEQ after SETRND, RDSEQ at CR 10, FSIZE on FOPEN's FCB.
 
 <!-- RULES BEGIN -->
@@ -95,7 +95,7 @@ Declared UNSTABLE on the reference itself (2 cases: XR2 D11, XR2 C11): dta — R
 
 ## On later generations (MSX2, MSX2+)
 
-Measured 2026-11-23 on the HB-F900 and NMS 8250 (MSX2) and the FS-A1WSX (MSX2+), each with its own built-in drive and disk ROM: the page's probes through `probes/bios/biosl_run.py --row msx2all` ([scratchpad/AE_m1on2/xbrec1.out](../../scratchpad/AE_m1on2/xbrec1.out), [scratchpad/AE_m1on2/xbrec2.out](../../scratchpad/AE_m1on2/xbrec2.out), [scratchpad/AE_m1on2/xbrec3.out](../../scratchpad/AE_m1on2/xbrec3.out)); triage [scratchpad/m1on2-triage-disk.md](../../scratchpad/m1on2-triage-disk.md). Each rule's check was run on each machine's capture in the reference's place.
+Measured 2026-11-23 on the HB-F900 and NMS 8250 (MSX2) and the FS-A1WSX (MSX2+), each with its own built-in drive and disk ROM: the page's probes through `probes/bios/biosl_run.py --row msx2all` ([evidence/AE_m1on2/xbrec1.out](../../evidence/AE_m1on2/xbrec1.out), [evidence/AE_m1on2/xbrec2.out](../../evidence/AE_m1on2/xbrec2.out), [evidence/AE_m1on2/xbrec3.out](../../evidence/AE_m1on2/xbrec3.out)); triage [evidence/m1on2-triage-disk.md](../../evidence/m1on2-triage-disk.md). Each rule's check was run on each machine's capture in the reference's place.
 
 | rule | HB-F900 | NMS 8250 | FS-A1WSX |
 |---|---|---|---|
@@ -103,7 +103,7 @@ Measured 2026-11-23 on the HB-F900 and NMS 8250 (MSX2) and the FS-A1WSX (MSX2+),
 
 With a clock chip: every FCB's date and time words are the clock's (that day, $5D77, and the time of day), not $0821 (1984-01-01) and 0, on all three [M]; with the stamps set aside these rules hold, and as written they do not: R-BR-WSEQ, R-BR-RSEQ, R-BR-SETRND, R-BR-RND, R-BR-SETRND2, R-BR-SEQ2, R-BR-RND2, R-BR-SETRND3.
 
-**On the turbo R** (FS-A1GT / FS-A1ST, measured 2026-11-23, D-TRSPEC): every call result (A, F, HL, the FCB fields, the DTA bytes a call reads or writes) is the FS-A1WSX's, on both models: the FS-A1WSX column above holds. The bytes that differ are not the calls': each FCB's time word (the clock chip's time of day, which follows the host clock), power-on RAM in fields no case writes, and the never-written record's bytes already declared UNSTABLE above (XR 13, XR2 11) [M] ([AE_trall/xbrec1.out](../../scratchpad/AE_trall/xbrec1.out), [AE_trall/xbrec2.out](../../scratchpad/AE_trall/xbrec2.out), [AE_trall/xbrec3.out](../../scratchpad/AE_trall/xbrec3.out); overview: [turbor/remeasured.md](../turbor/remeasured.md)).
+**On the turbo R** (FS-A1GT / FS-A1ST, measured 2026-11-23, D-TRSPEC): every call result (A, F, HL, the FCB fields, the DTA bytes a call reads or writes) is the FS-A1WSX's, on both models: the FS-A1WSX column above holds. The bytes that differ are not the calls': each FCB's time word (the clock chip's time of day, which follows the host clock), power-on RAM in fields no case writes, and the never-written record's bytes already declared UNSTABLE above (XR 13, XR2 11) [M] ([AE_trall/xbrec1.out](../../evidence/AE_trall/xbrec1.out), [AE_trall/xbrec2.out](../../evidence/AE_trall/xbrec2.out), [AE_trall/xbrec3.out](../../evidence/AE_trall/xbrec3.out); overview: [turbor/remeasured.md](../turbor/remeasured.md)).
 
 ## Open (not measured)
 

@@ -9,7 +9,7 @@ Repack build only; must stay lean byte-identical.
 **Provenance:** every behaviour below is a black-box observation of stock
 `Philips_VG_8020` (MSX-BASIC 1.0) captured 2026-07-15 via the KEYBUF REPL driver
 (`probes/lib/omsx_repl.py`, no ROM disassembly). Char scripts:
-`scratchpad/erase_char{,2,3}.py`. Fold the value/error cases into
+`evidence/erase_char{,2,3}.py`. Fold the value/error cases into
 `make array-acceptance` when this lands.
 
 ---

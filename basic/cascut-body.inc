@@ -6,7 +6,7 @@
 ; two copies, like cascap-body.inc.
 ;
 ; A '.' ends the name of a `dev:name` file spec. Measured on the VG-8020 with our
-; own tapes (scratchpad/casname_probe.py -> casname_run5*.out, and
+; own tapes (evidence/casname_probe.py -> casname_run5*.out, and
 ; probes/basic/basic_probe_cassave.py rows sav-cas-dot / bsv-cas-dot / csave-dot):
 ;   BLOAD "CAS:ABCD.EF"  finds a header "ABCD", and SKIPS a header "ABCD.E";
 ;   BLOAD "AB.C" (bare, diskless), OPEN "CAS:AB.C", RUN "CAS:AB.C"  find "AB";

@@ -115,7 +115,7 @@ load_loop:
 
 ; bl_apply_ofs -- add BL_OFS (set by main's pcr_bload) to the header's start,
 ; end and exec, wrapping at 16 bits, as the CF-3300 does to all three.
-; Evidence: scratchpad/casofs_probe.py.
+; Evidence: evidence/casofs_probe.py.
 bl_apply_ofs:
                 ld      de,(BL_OFS)
                 ld      hl,(CURPTR)

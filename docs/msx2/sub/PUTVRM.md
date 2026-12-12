@@ -5,7 +5,7 @@ SPDX-License-Identifier: BSD-2-Clause
 
 # `PUTVRM` (sub-ROM $0129) — put a byte at a text position (column H, row L) in the name table
 
-> **Spec:** DRAFT 1 (2026-11-23): MEASURED on the HB-F900, NMS 8250 and FS-A1WSX ([xsubpvr.asm](../../../probes/bios/spec/xsubpvr.asm), [scratchpad/AE_xsubpvr_msx2.out](../../../scratchpad/AE_xsubpvr_msx2.out); round 2 [xsubpvr2.asm](../../../probes/bios/spec/xsubpvr2.asm), [scratchpad/AE_xsubpvr2_msx2.out](../../../scratchpad/AE_xsubpvr2_msx2.out); round 3 [xsubpvr3.asm](../../../probes/bios/spec/xsubpvr3.asm), [scratchpad/AE_xsubpvr3_msx2.out](../../../scratchpad/AE_xsubpvr3_msx2.out); decoded by [scratchpad/xsubpvr_decode.py](../../../scratchpad/xsubpvr_decode.py)).
+> **Spec:** DRAFT 1 (2026-11-23): MEASURED on the HB-F900, NMS 8250 and FS-A1WSX ([xsubpvr.asm](../../../probes/bios/spec/xsubpvr.asm), [evidence/AE_xsubpvr_msx2.out](../../../evidence/AE_xsubpvr_msx2.out); round 2 [xsubpvr2.asm](../../../probes/bios/spec/xsubpvr2.asm), [evidence/AE_xsubpvr2_msx2.out](../../../evidence/AE_xsubpvr2_msx2.out); round 3 [xsubpvr3.asm](../../../probes/bios/spec/xsubpvr3.asm), [evidence/AE_xsubpvr3_msx2.out](../../../evidence/AE_xsubpvr3_msx2.out); decoded by [evidence/xsubpvr_decode.py](../../../evidence/xsubpvr_decode.py)).
 >
 > Goldfish pass 1 (test writer) 2026-11-23: 5 findings, 4 measured, 0 moved to open.
 
@@ -95,13 +95,13 @@ different moments, and the interrupt-counter cells differ) [PV1 0-11] [PV2 0-7] 
 
 C-BIOS's MSX2 / MSX2+ builds (the subject) have no PUTVRM: the sub-ROM's $0129 holds `RET` ($C9), so
 calling it returns at once — nothing written to VRAM, A / DE unchanged (A = $41 and DE = $090B where
-the references give C and the offset), interrupts left off ([scratchpad/AE_xsubpvr_msx2.out](../../../scratchpad/AE_xsubpvr_msx2.out),
-[scratchpad/AE_xsubpvr2_msx2.out](../../../scratchpad/AE_xsubpvr2_msx2.out),
-[scratchpad/AE_xsubpvr3_msx2.out](../../../scratchpad/AE_xsubpvr3_msx2.out), every case on all three rows).
+the references give C and the offset), interrupts left off ([evidence/AE_xsubpvr_msx2.out](../../../evidence/AE_xsubpvr_msx2.out),
+[evidence/AE_xsubpvr2_msx2.out](../../../evidence/AE_xsubpvr2_msx2.out),
+[evidence/AE_xsubpvr3_msx2.out](../../../evidence/AE_xsubpvr3_msx2.out), every case on all three rows).
 
 ## On the turbo R
 
-Measured 2026-11-23 (D-TRSPEC) on the FS-A1GT / FS-A1ST: every case gives the same bytes as on the FS-A1WSX, on both models except the VRAM-sum / counter pairs that move with JIFFY (one count apart), R#36 = $80 (the boot's last VDP command) and VDP S#2 (read at a random moment) -- timing [M] ([AE_trall/xsubpvr.out](../../../scratchpad/AE_trall/xsubpvr.out), [AE_trall/xsubpvr2.out](../../../scratchpad/AE_trall/xsubpvr2.out), [AE_trall/xsubpvr3.out](../../../scratchpad/AE_trall/xsubpvr3.out); overview: [turbor/remeasured.md](../../turbor/remeasured.md)).
+Measured 2026-11-23 (D-TRSPEC) on the FS-A1GT / FS-A1ST: every case gives the same bytes as on the FS-A1WSX, on both models except the VRAM-sum / counter pairs that move with JIFFY (one count apart), R#36 = $80 (the boot's last VDP command) and VDP S#2 (read at a random moment) -- timing [M] ([AE_trall/xsubpvr.out](../../../evidence/AE_trall/xsubpvr.out), [AE_trall/xsubpvr2.out](../../../evidence/AE_trall/xsubpvr2.out), [AE_trall/xsubpvr3.out](../../../evidence/AE_trall/xsubpvr3.out); overview: [turbor/remeasured.md](../../turbor/remeasured.md)).
 
 ## Open (not measured)
 

@@ -8,11 +8,11 @@
             on-par speed. Each record re-reads and writes its sector (the CF-3300 writes a
             sector once). The lever: hold the partial sector as DIRTY with an owner tag and
             flush it when anyone else reads into the shared buffer (dskio / read_sector) --
-            the W4 audit's tag ([`dbuf_audit2.md`](../../scratchpad/dbuf_audit2.md)) with a dirty bit; the reads that bypass
+            the W4 audit's tag ([`dbuf_audit2.md`](../../evidence/dbuf_audit2.md)) with a dirty bit; the reads that bypass
             read_sector are why it must sit in dskio.
             🏗️ RULED (Joost 2026-11-14): *"leave at tier 5"*.
             ✅ **GONE, found 2026-12-02 re-reading it:** bdos-acceptance's DOSL-D3 (this COPY) reads **50.9 s
-            against the CF-3300's 93.0** ([`AE_rr_bdos-acceptance.out`](../../scratchpad/AE_rr_bdos-acceptance.out)) -- D-COPYSLOW (the RAM FAT image, the
+            against the CF-3300's 93.0** ([`AE_rr_bdos-acceptance.out`](../../evidence/AE_rr_bdos-acceptance.out)) -- D-COPYSLOW (the RAM FAT image, the
             per-call state) and D-WPFILE (a) S1-S4 (WRSEQ's sector HELD dirty with a tag, DBUF_DIRTY, flushed when
             another read needs the buffer -- this sub-item's own lever) took it below the reference. Nobody closed it.
 
@@ -27,16 +27,16 @@
       so on a full machine that reached over the live stack (it worked with ~28 KB free
       only). Now STREND .. SP - 256 (fmt_basic, both paths). With 4214 B free the format
       refuses (DSKFMT's 14 -> main's load error) and BASIC is untouched -- FRE(0) the same
-      after ([`callfmt_lowmem.out`](../../scratchpad/callfmt_lowmem.out)). The CF-3300's own answer there is unmeasured (TIER 6).
+      after ([`callfmt_lowmem.out`](../../evidence/callfmt_lowmem.out)). The CF-3300's own answer there is unmeasured (TIER 6).
       ✂️ **DEFRAG STEP 1 (2026-11-09):** the build needs ~350-400 B in ONE place (the menu text,
       a geometry table, the Write Track loop, our boot sector, FATs, root). Ten small
       routines (calbak, hkn_up, fill_rec, wrblk_full, wrblk_set_wrfirst, rnd_rec, rh_init,
       pg0_mainrom_out, hkds_run, hdl_oom; 4-9 B each, `call` / `jp`-entered,
-      scratchpad/movescout.py) moved OUT of the region in front of $75A5 into the 8-14 B pin
-      holes (scratchpad/move_routine.py: the routine and its comment, before the pin's
+      evidence/movescout.py) moved OUT of the region in front of $75A5 into the 8-14 B pin
+      holes (evidence/move_routine.py: the routine and its comment, before the pin's
       `ds`); two tail `jr`s became `jp` (out of reach after the move), and k47b2_nextbyte
       went back -- it falls into k47b2_nextbyte_get by a `jr nz`. **That region: 2 -> 72 B.**
-      Next steps: the duplicated spans inside it (scratchpad/diskngram.py), then more moves.
+      Next steps: the duplicated spans inside it (evidence/diskngram.py), then more moves.
       ✂️ **DEFRAG STEP 2 (2026-11-09):** clus_sec (disk/kernel.asm: HL = cluster, A = the sector in
       it -> DE = the absolute sector) stood a second and third time, inline, in frs_head and
       ffds_haveclus (basic/fat-prim-body.inc); both call it now. Their exit A / HL differ
@@ -95,5 +95,5 @@
       32-bit BDOS_BYTESLEFT decrement written out (19 B) became a carry-chained loop counted
       in E (11 B; every caller saves or reloads DE) -- 429 B. Unit tests 94/94,
       bdos-acceptance 25/25; NAME's three gates and the BASIC-side BDOS probe
-      (scratchpad/bdosset_probe.py zb: RENAME of a missing name $FF, a real one 0 and the
+      (evidence/bdosset_probe.py zb: RENAME of a missing name $FF, a real one 0 and the
       file then deletable) green.

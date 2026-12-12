@@ -8,8 +8,8 @@
 ; A loader scans the FIRST line of a file for its $00 terminator, because the
 ; first line's length cannot come from the link words without the SAVING
 ; machine's text base (the CF-3300 LOADs a program SAVEd with TXTTAB at $C001
-; and lists it; scratchpad/txttab_saveload.out). A constant may hold $00 bytes
-; (`256` is $1C $00 $01, `&H100` $0C $00 $01; scratchpad/txttab_saveload2.out:
+; and lists it; evidence/txttab_saveload.out). A constant may hold $00 bytes
+; (`256` is $1C $00 $01, `&H100` $0C $00 $01; evidence/txttab_saveload2.out:
 ; the CF-3300 loads both), so its bytes are passed over by count:
 ;   $0B octal, $0C hex, $0D line pointer, $0E line number, $1C integer: 2
 ;   $0F a byte constant: 1      $1D single: 4      $1F double: 8

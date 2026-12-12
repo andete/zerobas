@@ -1,17 +1,17 @@
 #!/usr/bin/env python3
 # Copyright (c) 2026 Joost Yervante Damad
 # SPDX-License-Identifier: BSD-2-Clause
-"""scratch_citations -- which tracked scratchpad/ files does something cite, and which does nothing.
+"""scratch_citations -- which tracked evidence/ files does something cite, and which does nothing.
 
-A citation is a reference to a scratchpad/ path from a tracked file outside scratchpad/: a relative path
-(../../scratchpad/X), a bare scratchpad/X, scratchpad/X@sha:line, a GitHub permalink .../blob/<sha>/scratchpad/X
-(the form the shipped disk pages use), or a path built as join("scratchpad", "X"). A glob, a directory or a
+A citation is a reference to an evidence/ path from a tracked file outside evidence/: a relative path
+(../../evidence/X), a bare evidence/X, evidence/X@sha:line, a GitHub permalink .../blob/<sha>/evidence/X
+(the form the shipped disk pages use), or a path built as join("evidence", "X"). A glob, a directory or a
 %-format that stops at a prefix cites every file under that prefix.
 
-The graph is followed to a fixed point: a cited scratchpad file that names another scratchpad file (a path, a
-bare file name, a Python import of a scratchpad module) cites it too. A bare file name (g8_vdp_char8.py) in
-any tracked file counts too, and so does a Python import of a scratchpad module from code that mentions
-scratchpad at all (tools, tests, probes, Makefile, CI), because such code often holds the directory in a
+The graph is followed to a fixed point: a cited evidence file that names another evidence file (a path, a
+bare file name, a Python import of an evidence module) cites it too. A bare file name (g8_vdp_char8.py) in
+any tracked file counts too, and so does a Python import of an evidence module from code that mentions
+evidence at all (tools, tests, probes, Makefile, CI), because such code often holds the directory in a
 variable.
 
 The scan is deliberately generous: a mention that might be a citation counts as one, so an uncited file is one
@@ -19,8 +19,8 @@ that nothing names under any spelling the scan knows.
 
   scratch_citations.py [--report PATH] [--uncited PATH]
 
-Writes the full report (default scratchpad/AE_scratch_citations.out) and the uncited paths, one per line
-(default scratchpad/scratch_uncited.txt); prints the totals. Exit 0."""
+Writes the full report (default scratch/AE_scratch_citations.out) and the uncited paths, one per line
+(default scratch/scratch_uncited.txt); prints the totals. Exit 0."""
 import argparse
 import fnmatch
 import os
@@ -30,11 +30,11 @@ import sys
 from collections import defaultdict
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-SP = "scratchpad/"
+SP = "evidence/"
 MAX_READ = 64 * 1024 * 1024
 
-PATHRE = re.compile(r"scratchpad/([A-Za-z0-9_.+@:,=%{}*?\[\]$~-]*(?:/[A-Za-z0-9_.+@:,=%{}*?\[\]$~-]*)*)")
-JOINRE = re.compile(r"""["']scratchpad["']\s*,\s*["']([^"']+)["']""")
+PATHRE = re.compile(r"evidence/([A-Za-z0-9_.+@:,=%{}*?\[\]$~-]*(?:/[A-Za-z0-9_.+@:,=%{}*?\[\]$~-]*)*)")
+JOINRE = re.compile(r"""["']evidence["']\s*,\s*["']([^"']+)["']""")
 TOKEN = re.compile(r"[A-Za-z0-9_][A-Za-z0-9_.+-]*")
 IMPORT = re.compile(r"^\s*(?:import\s+([A-Za-z0-9_, \t]+)|from\s+([A-Za-z0-9_]+)\s+import)", re.M)
 CODE_OUTSIDE = re.compile(r"(^|/)(Makefile[^/]*|[^/]*\.(py|sh|mk|yml|yaml|cfg|toml|lua|tcl))$|^\.github/|^tools/|^tests/|^probes/")
@@ -46,15 +46,15 @@ HISTORY = re.compile(r"^(docs/TODO-done\.md|todo/history/)")
 
 
 def pin_history(listfile):
-    """A Markdown link to one of the listed files, or a bare `scratchpad/X` path, becomes a link to the file at
+    """A Markdown link to one of the listed files, or a bare `evidence/X` path, becomes a link to the file at
     its last commit (disk_docs_links' permalink), so it keeps resolving once the file leaves the tree. A bare
     file name is prose and is left as written."""
     sys.path.insert(0, os.path.join(ROOT, "tools"))
     from disk_docs_links import permalink
     listed = {ln.strip() for ln in open(os.path.join(ROOT, listfile)) if ln.strip()}
     pages = [p for p in git_files() if HISTORY.match(p)]
-    link = re.compile(r"\[([^\]\n]*)\]\(((?:\.\./)*)(scratchpad/[A-Za-z0-9_.\-/]+)([#)][^)\s]*\)?)")
-    bare = re.compile(r"(`?)(?<![/\w.\-])(?:\.\./)*(scratchpad/[A-Za-z0-9_.\-/]+)(`?)")
+    link = re.compile(r"\[([^\]\n]*)\]\(((?:\.\./)*)(evidence/[A-Za-z0-9_.\-/]+)([#)][^)\s]*\)?)")
+    bare = re.compile(r"(`?)(?<![/\w.\-])(?:\.\./)*(evidence/[A-Za-z0-9_.\-/]+)(`?)")
     total = 0
     for page in pages:
         with open(os.path.join(ROOT, page), encoding="utf-8") as f:
@@ -126,7 +126,7 @@ class Index:
         return [p for p in self.scratch if p.startswith(pre)]
 
     def resolve(self, cand, nxt):
-        """Files a scratchpad/ path candidate names; cand is the text after 'scratchpad/'."""
+        """Files an evidence/ path candidate names; cand is the text after 'evidence/'."""
         hits = set()
         if not cand.strip(".,:;-"):
             return hits  # the bare directory name is not a file
@@ -147,7 +147,7 @@ class Index:
                 pat = pat + ("*" if nxt in GLOB and not any(c in pat for c in "*?[") else "")
                 literal = re.sub(r"[*?\[\]]", "", pat)
                 if cut == 0 and len(literal) < 6:
-                    # a pattern such as scratchpad/*.out describes a class of files, not a citation of any
+                    # a pattern such as evidence/*.out describes a class of files, not a citation of any
                     self.unscoped.add(SP + v + (nxt if nxt in GLOB else ""))
                     continue
                 hits.update(p for p in self.prefix(SP + v[:cut]) if fnmatch.fnmatchcase(p, SP + pat))
@@ -178,7 +178,7 @@ def path_refs(text, idx):
 
 
 def loose_refs(text, idx, imports=True):
-    """Bare file names, and Python imports when asked, that name a scratchpad file."""
+    """Bare file names, and Python imports when asked, that name an evidence file."""
     hits = set()
     for tok in set(TOKEN.findall(text)):
         for t in {tok, tok.rstrip(".-+")}:
@@ -198,8 +198,8 @@ def sizes(paths):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--report", default="scratchpad/AE_scratch_citations.out")
-    ap.add_argument("--uncited", default="scratchpad/scratch_uncited.txt")
+    ap.add_argument("--report", default="scratch/AE_scratch_citations.out")
+    ap.add_argument("--uncited", default="scratch/scratch_uncited.txt")
     ap.add_argument("--history-pins", action="store_true",
                     help="the done list and todo/history/ keep no file: they cite by permalink instead")
     ap.add_argument("--pin-history", metavar="LIST",
@@ -211,7 +211,7 @@ def main():
     files = git_files()
     # this tool's own outputs list files; they cite nothing
     own = {a.report, a.uncited, ap.get_default("report"), ap.get_default("uncited"),
-           "scratchpad/AE_scratch_archive.out", "scratchpad/scratch_archive.txt"}
+           "evidence/AE_scratch_archive.out", "evidence/scratch_archive.txt"}
     scratch = [p for p in files if p.startswith(SP) and p not in own]
     outside = [p for p in files if not p.startswith(SP)]
     history = [p for p in outside if HISTORY.match(p)]
@@ -222,8 +222,8 @@ def main():
     direct = {}
     for p in outside:
         text = read(p)
-        found = path_refs(text, idx) if "scratchpad" in text else set()
-        found |= loose_refs(text, idx, CODE_OUTSIDE.search(p) is not None and "scratchpad" in text)
+        found = path_refs(text, idx) if "evidence" in text else set()
+        found |= loose_refs(text, idx, CODE_OUTSIDE.search(p) is not None and "evidence" in text)
         for s in found:
             direct.setdefault(s, set()).add(p)
 
@@ -245,7 +245,7 @@ def main():
     trans = cited - set(direct)
     uncited = sorted(set(scratch) - cited)
     rows = [
-        ("tracked scratchpad files", scratch),
+        ("tracked evidence files", scratch),
         ("cited directly", sorted(direct)),
         ("cited transitively", sorted(trans)),
         ("uncited", uncited),
@@ -256,7 +256,7 @@ def main():
     summary = "\n".join(lines)
 
     with open(os.path.join(ROOT, a.report), "w", encoding="utf-8") as f:
-        f.write("scratch_citations: the citation graph of tracked scratchpad/ files\n\n")
+        f.write("scratch_citations: the citation graph of tracked evidence/ files\n\n")
         f.write(summary + "\n\n")
         f.write(f"outside files tracked: {len(outside)}\n")
         f.write(f"patterns with no literal start, not counted as citations: {', '.join(sorted(idx.unscoped)) or 'none'}\n\n")

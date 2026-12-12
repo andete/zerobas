@@ -4,11 +4,11 @@
 """usrstr-acceptance (D-USRSTR): USR takes a string argument.
 
 Found by the program ladder's L4_machine: `USR1("X")` was Type mismatch here
-and works on the VG-8020. Measured (scratchpad/usrstr_measure.out): the
+and works on the VG-8020. Measured (evidence/usrstr_measure.out): the
 routine gets DAC+2 = the string's [len][ptr] descriptor -- for a variable its
 OWN one, `USR(S$)=VARPTR(S$)` -- with VALTYP 3; temporaries are live during the
 call (`PEEK(USR(MID$(S$,2)))` is 4); a routine that leaves VALTYP 3 in a
-numeric place is 13. One program, scratchpad/usrstr_probe.bas; both zerobas
+numeric place is 13. One program, evidence/usrstr_probe.bas; both zerobas
 targets against the VG-8020. D-USRSTRRES (2026-11-01) added the STRING RESULT
 (rows C / D / M: `PRINT USR1("ABC")` prints ABC) and USR2, a routine that counts
 its own calls: each USR runs exactly as often as on the reference even when a
@@ -27,7 +27,7 @@ REPO = os.path.dirname(os.path.dirname(HERE))
 sys.path.insert(0, os.path.join(REPO, "probes", "programs"))
 import run_programs                                  # noqa: E402
 
-PROG = "scratchpad/usrstr_probe.bas"
+PROG = "evidence/usrstr_probe.bas"
 ROWS = 17
 
 

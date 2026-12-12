@@ -166,8 +166,8 @@ Error 9
 `B(10)` creates an array beside the simple variable `B`, with bound 10, so
 `B(11)` is error 9. Line 70 creates `Y`, which moves the array `C` up 11 bytes.
 Run on the VG-8020 and on zerobas on 2026-10-09; both print exactly this
-([`kwdoc_variables.out`](../../scratchpad/kwdoc_variables.out), from
-[`kwdoc_examples.py`](../../scratchpad/kwdoc_examples.py)).
+([`kwdoc_variables.out`](../../evidence/kwdoc_variables.out), from
+[`kwdoc_examples.py`](../../evidence/kwdoc_examples.py)).
 
 ## Differences from the reference
 
@@ -209,7 +209,7 @@ Run on the VG-8020 and on zerobas on 2026-10-09; both print exactly this
   ([arrdim-vg8020-characterization.md](../arrdim-vg8020-characterization.md)).
 - **The pointer chain was published on 2026-09-25** (D-ADDR29): `VARTAB`,
   `ARYTAB` and `STREND` read the same on both machines in all nine measured
-  states ([readings](../../scratchpad/ptrchain_after.out)). `ARYTAB` alone had
+  states ([readings](../../evidence/ptrchain_after.out)). `ARYTAB` alone had
   been refused on 2026-08-01: a program computes array space as
   `STREND-ARYTAB`, and half a chain gives a confident wrong answer
   ([spec-basic-addr29.md](../spec-basic-addr29.md)).

@@ -69,8 +69,8 @@ Error 5
 No paddle is plugged in, so every paddle reads 255.
 
 Run on the VG-8020 and on zerobas on 2026-10-09; both print exactly this
-([`kwdoc_pdl.out`](../../scratchpad/kwdoc_pdl.out), from
-[`kwdoc_examples.py`](../../scratchpad/kwdoc_examples.py)).
+([`kwdoc_pdl.out`](../../evidence/kwdoc_pdl.out), from
+[`kwdoc_examples.py`](../../evidence/kwdoc_examples.py)).
 
 ## Differences from the reference
 

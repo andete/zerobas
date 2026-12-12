@@ -122,7 +122,7 @@ def run():
     check(log["r"] == [sec_of(5)], f"(2) the sector read once first (got {log['r']})")
     check(log["w"] == [] and log["wc"] == [sec_of(5)],
           f"(2) HELD by the call (writes {log['w']}, want []) and written once at FCLOSE (got {log['wc']}) -- "
-          f"the CF-3300's part-written sector (D-BLKIOPERCALL, scratchpad/AE_fdcseq_partial.out)")
+          f"the CF-3300's part-written sector (D-BLKIOPERCALL, evidence/AE_fdcseq_partial.out)")
     sec = bytes(disk.data[base:base + SECSIZE])
     check(sec[200:300] == pat[:100], "(2) the record's 100 bytes landed")
     check(sec[:200] == bytes([0xAA] * 200) and sec[300:] == bytes([0xAA] * 212),

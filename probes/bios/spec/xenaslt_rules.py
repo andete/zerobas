@@ -2,9 +2,9 @@
 # Copyright (c) 2026 Joost Yervante Damad
 # SPDX-License-Identifier: BSD-2-Clause
 """docs/bios/ENASLT.md's EXECUTABLE RULES (docs/spec-method.md §3a): ENASLT ($0024) switching pages 1 and 2 to the
-RAM slot and the probe's own cartridge -- scratchpad/XENASLT_run4.out (row N), XENASLT_run4d.out (row D),
+RAM slot and the probe's own cartridge -- evidence/XENASLT_run4.out (row N), XENASLT_run4d.out (row D),
 XENASLT_run4c.out (row C); probes/bios/spec/xenaslt.asm documents the header, the cases and the 16-byte record. Round 2,
-the secondary slot on the cf3300 row: scratchpad/XENASLT2_run5c.out (probes/bios/spec/xenaslt2.asm, reading 3-1 only
+the secondary slot on the cf3300 row: evidence/XENASLT2_run5c.out (probes/bios/spec/xenaslt2.asm, reading 3-1 only
 at its "AB" header, Joost's ruling of 2026-11-18)."""
 import os
 import re
@@ -34,7 +34,7 @@ CARTSHOW = {1: (0x41, 0x42), 2: (0x10, 0x40)}      # the cartridge: "AB"; page 2
 def cases():
     out = {"ref": [], "zb": []}
     for name, row in RUNS:
-        t = open(os.path.join(ROOT, "scratchpad", name)).read()
+        t = open(os.path.join(ROOT, "evidence", name)).read()
         for who, key in (("ref", "ref"), ("zb", "ours")):
             b = bytes.fromhex(re.search(rf"CAP {key}\s*:\s*([0-9a-fA-F]+)", t).group(1))
             n = len(CASES)
@@ -50,7 +50,7 @@ def cases():
                                    sid=sid, a8b=a8b, sltb=sltpre, secb=secb, pr=pr, a=r[0], f=r[1], iff=r[2], a8=r[3], sec=r[4],
                                    slt=bytes(r[5:9]), moved=r[9], wit=(r[10], r[11]), b=r[12], c=r[13], d=r[14],
                                    e=r[15]))
-    t = open(os.path.join(ROOT, "scratchpad", "XENASLT2_run5c.out")).read()
+    t = open(os.path.join(ROOT, "evidence", "XENASLT2_run5c.out")).read()
     for who, key in (("ref", "ref"), ("zb", "ours")):
         b = bytes.fromhex(re.search(rf"CAP {key}\s*:\s*([0-9a-fA-F]+)", t).group(1))
         n = len(CASES2)

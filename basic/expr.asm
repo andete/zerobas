@@ -93,8 +93,8 @@ eval_tail:
 ; Stack cost per pending construct: `(` 6 B; AND OR XOR EQV IMP MOD \ 4 (entry + lhs);
 ; NOT 2; + - * / ^ and a relational the entry plus the typed frame push_lhs_frame sizes
 ; by the lhs type (6 B int16, 8 single, 12 double).
-; Evidence: probes/basic/basic_probe_logicops.py, scratchpad/evalslope_after.out,
-;   scratchpad/evalslope_typed.out, scratchpad/stackcorrupt_r84.out.
+; Evidence: probes/basic/basic_probe_logicops.py, evidence/evalslope_after.out,
+;   evidence/evalslope_typed.out, evidence/stackcorrupt_r84.out.
 CL_IMP          equ     2                   ; the codes, 2 x the level (loosest 1)
 CL_EQV          equ     4
 CL_XOR          equ     6
@@ -194,7 +194,7 @@ clo_strkey:
                 call    seo_keyed
                 jr      clo_cat
 ; MS-BASIC's $4AFF, which a disk ROM's FILES calls (CALBAS) after its listing: A = 0, Z, NC, nothing else
-; changed (measured: scratchpad/AE_nmscalbas_ref.out).
+; changed (measured: evidence/AE_nmscalbas_ref.out).
     IF BASICINT_PINS
                 ds      $4AFF - $, $00
     ENDIF
@@ -620,7 +620,7 @@ ev_f_ifc:
 ; run is a decimal integer factor: digits only, wrapping at 16 bits; an ASCII `1.5` or
 ; `1E3` reads its leading digits and stops. Only an untokenised word leaves a factor
 ; starting there (OPEN's `AS`).
-; Evidence: scratchpad/asnum_crunch.py.
+; Evidence: evidence/asnum_crunch.py.
 ev_f_nonlet:
                 jp      ev_f_nonlet_far     ; handles `&` and NOT (basic/files.asm)
 evnl_digits:
@@ -677,7 +677,7 @@ ev_f_missop:
 ; (the VG-8020 stops at a syntax fault inside an expression, so a later USR does not
 ; run). DE = 0.
 ev_f_empty:
-                ; Evidence: scratchpad/deferr3_run.out.
+                ; Evidence: evidence/deferr3_run.out.
                 ld      a,4
                 jp      raise_now
 ; --- stk_guard: the evaluator's stack floor -----------------------------------
@@ -704,7 +704,7 @@ ev_f_empty:
 ; The reserve (STK_EVAL_RESERVE, basic/sysvars.inc) is not ctl_alloc's 256: it need hold
 ; only what runs below a factor that passed, the deepest leaf (a transcendental, a
 ; sub-ROM tenant's CALSLT frames) plus an interrupt.
-; Evidence: scratchpad/stackcorrupt_run.out, scratchpad/stackhw_run.out.
+; Evidence: evidence/stackcorrupt_run.out, evidence/stackhw_run.out.
 stk_guard:
                 ld      hl,(CTLLIM)
                 push    bc
@@ -826,7 +826,7 @@ eff_cp:
 ; falls to the numeric path and reports Type mismatch (ERR 13).
 ; Evidence: unary plus measured on both references, all ten rows agree.
 
-; Evidence: scratchpad/uplus_probe.py.
+; Evidence: evidence/uplus_probe.py.
 ev_f_neg:
                 inc     ix
                 call    ev_pw               ; DE = operand (`^` binds tighter
@@ -1060,7 +1060,7 @@ ev_ff_pos:                                 ; POS(n): the cursor COLUMN, 0-based.
                 ; The source is BASIC's print column TTYPOS, not the screen
                 ; cursor: CLS and SCREEN home the cursor and leave TTYPOS alone;
                 ; WIDTH resets it (measured on the VG-8020).
-                ; Evidence: scratchpad/screencsr_measure.out.
+                ; Evidence: evidence/screencsr_measure.out.
                 ld      a,(TTYPOS)          ; 0-based already
                 jr      ev_ret_e            ; DE = A (0..255)
 ev_ff_lpos:                                 ; LPOS(n): the PRINTER column, 0-based.
@@ -1126,7 +1126,7 @@ ev_ret_e:                                   ; the shared `DE = A` return
 ; reference's BIOS area and rely on its behaviour: one stack word taken, DE and HL
 ; swapped, A = NOT(A - C) with SUB-then-CPL flags, BC / IX / IY kept, no work-area
 ; cell written (measured black-box on the VG-8020).
-; Evidence: scratchpad/biosint2_probe.py.
+; Evidence: evidence/biosint2_probe.py.
                 ds      $4EF8 - $, $00
 basicint_4ef8:
                 ex      de,hl
@@ -1156,13 +1156,13 @@ ev_ff_eof:                                  ; EOF(n): -1 at end of the input fil
                 ; deferred FPERR=3, first error wins, and EOF reads 0). Never
                 ; fch_select one: a cassette channel owns no FCB row for disk.rom
                 ; to read.
-                ; Evidence: scratchpad/eofcas_run.out.
+                ; Evidence: evidence/eofcas_run.out.
                 jr      nc,eof_dev
                 ; A disk channel answers EOF only when it is open FOR INPUT:
                 ; OUTPUT, APPEND and RANDOM are Bad file mode (61), trappable (CF-3300).
                 ; A = FCH_MODES[E] (fch_mode_class), INPUT = 1. INPUT$'s own 61
                 ; raise is the tail.
-                ; Evidence: scratchpad/eofmode_run.out.
+                ; Evidence: evidence/eofmode_run.out.
                 dec     a
                 jp      nz,sid_badmode
                 call    fch_select_e
@@ -1185,7 +1185,7 @@ ev_ff_lof:                                  ; LOF(n): length of open input file 
                 ; 16 bits: a 65280-byte file must read 65280 rather than -256, and
                 ; LOF(1)/7 prints 14 significant digits. The handler leaves it in DAC;
                 ; DE is refreshed from it, as every ev_f_* factor does.
-                ; Evidence: scratchpad/loftype_probe.py.
+                ; Evidence: evidence/loftype_probe.py.
                 call    fch_check           ; 5 / 59 / 52 -- see ev_ff_eof above,
                                             ; including why channel 0 never
                                             ; reaches the class test
@@ -1212,7 +1212,7 @@ ev_ff_loc:                                  ; LOC(n)
                 ; bytes read into the record for an input file (256 after the first line
                 ; of a 1,293 B one) and the bytes written in whole records for an output
                 ; one. A double at every value, as LOF.
-                ; Evidence: scratchpad/AE_outfam_acc.out (row eofloc).
+                ; Evidence: evidence/AE_outfam_acc.out (row eofloc).
                 call    fch_check           ; 5 / 59 / 52, as LOF
                 ld      c,8                 ; din_call op 8: LOC
                 jr      ev_ff_field
@@ -1249,7 +1249,7 @@ eof_dev:                                    ; A = FCH_MODES[E], not disk.
                 ; The tenant defers ERR 5 for a non-tape device (FPERR 3), but the
                 ; VG-8020 raises it at once (`A=EOF(1)+USR(0)` on CRT: / LPT:
                 ; never runs the USR), so it is raised here after the tenant.
-                ; Evidence: scratchpad/deferr5_run.out.
+                ; Evidence: evidence/deferr5_run.out.
                 ld      a,(FPERR)
                 cp      3
                 jp      z,raise_now
@@ -1860,7 +1860,7 @@ evmc_exp:
                 ; docs/mathpack.md §4; math-acceptance asserts
                 ; exp(-1000) is 0.
                 ; (docs/spec-basic-ngram14.md §7 confirms §12.9 at five more arguments.)
-                ; Evidence: scratchpad/ngram14_probe.py.
+                ; Evidence: evidence/ngram14_probe.py.
 evmc_exp_huge:
                 ld      a,(ARGA+FPNUM_SIGN)
                 or      a
@@ -1881,7 +1881,7 @@ evmc_exp_huge:
 ; Same for `10^1000`, `.5^-2000` and `10^500.5`: the overflow is found inside the
 ; tenant (fp_pow / fp_exp) with page 1 switched out, so it stays deferred there and
 ; is raised here once the tenant has returned. Code 1 only, as fp_mul_raise.
-; Evidence: scratchpad/deferr2_run.out, scratchpad/deferr4_run.out.
+; Evidence: evidence/deferr2_run.out, evidence/deferr4_run.out.
 mt_back:
                 push    af
                 ld      a,(FPERR)
@@ -2106,7 +2106,7 @@ udiv_next:
 ; NZ (penderr_set preserves them on purpose) and DE=0 is the only value ev_f_err
 ; sets, so `pop af` would give callers garbage flags and `pop hl` would clobber HL.
 ; Two `inc sp` touch no register and no flag.
-; Evidence: scratchpad/pair_carve_scout.py.
+; Evidence: evidence/pair_carve_scout.py.
 evsp_close:
                 call    ev_sp
                 cp      ')'

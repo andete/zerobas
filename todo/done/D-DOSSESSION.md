@@ -11,7 +11,7 @@
       battery since 2026-11-25): DIR, DIR /W, TYPE, COPY, COPY a+b, REN, DEL (and of a missing file), TYPE of a missing
       file, VERIFY ON, DATE (and setting it), REM, an unknown command -- the screen after each and the disk's directory
       and file bytes after the session, the CF-3300 against zerobas's disk machine: 20 / 20 SAME
-      (scratchpad/AE_dossession_run4.out). It found D-COPYDATE (fixed 2026-11-25). The session sets MODE 40 first:
+      (evidence/AE_dossession_run4.out). It found D-COPYDATE (fixed 2026-11-25). The session sets MODE 40 first:
       the start-up screen is the host's ($7D2F; JP SCREEN 1 on the CF-3300, EU TEXT1 here), scored against the
       VG-8020 + HBD-F1 by dosmode-acceptance, so `boot` / `date` are printed here and scored there.
       ➡️ LEFT: (a) the commands that reach zerobas's OWN code -- BASIC typed at A> (the hand-over to Disk BASIC) and
@@ -20,9 +20,9 @@
       and D-COPYDATE showed the DIR screen was the only witness of a date, so the disk row should compare them too.
       ✅ (b) DONE 2026-11-25: the disk row compares each entry's date and time words too (both machines are
       deterministic), and prints the listing it compared on agreement, so the agreement can be read
-      (scratchpad/AE_dossession_dates.out: HELLO.TXT $14A5 = 1990-05-05, CAT.TXT -- COPY a+b -- the current $0821 on
+      (evidence/AE_dossession_dates.out: HELLO.TXT $14A5 = 1990-05-05, CAT.TXT -- COPY a+b -- the current $0821 on
       both, MSXDOS.SYS its own); 20 / 20. LEFT: (a) BASIC and FORMAT typed at A>.
-      ✅ (a) DONE 2026-11-25 (scratchpad/AE_dossession_basic.out, 21 / 21): BASIC typed at A> -- its screen differs by
+      ✅ (a) DONE 2026-11-25 (evidence/AE_dossession_basic.out, 21 / 21): BASIC typed at A> -- its screen differs by
       design (zerobas's banner, "ZB"), so the row after it is scored by its values, HIMEM / FRE(0) / FRE(""): DE77 23430
       200 on both. FORMAT at A> is fmtdos-acceptance's (D-DOSFORMAT). 🔴 AND A ROW SET THAT AGREED FOR THE WRONG REASON:
       `dateset` typed "11-23-87", which both machines answer "Invalid date" (their order is Y-M-D), so REM and the

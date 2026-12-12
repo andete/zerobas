@@ -9,7 +9,7 @@ SPDX-License-Identifier: BSD-2-Clause
 > (identical on all three) -- the address rule, the R#14 / $FFED writes and the SCREEN 0-4 ACPAGE quirk are in
 > [README.md](README.md#the-shared-vram-address-matrix) "Measured" (all sixteen VA cases, an interrupt during the call
 > included); goldfish pass 1 measured this page's AF, registers, interrupt state, port and save-cell rows
-> ([xva3.asm](../../../probes/bios/spec/xva3.asm), [scratchpad/AE_xva3_msx2.out](../../../scratchpad/AE_xva3_msx2.out), decoded by [xva3_decode.py](../../../scratchpad/xva3_decode.py));
+> ([xva3.asm](../../../probes/bios/spec/xva3.asm), [evidence/AE_xva3_msx2.out](../../../evidence/AE_xva3_msx2.out), decoded by [xva3_decode.py](../../../evidence/xva3_decode.py));
 > stack depth and time are open.
 > Goldfish pass 1 (test writer) 2026-11-23: 10 findings, 8 measured, 0 moved to open.
 
@@ -28,14 +28,14 @@ lies in, and whether the screen mode matters, the published interface does not s
 - Where A16 comes from, whether R#14 and its save cell are written or put back, and whether SCREEN
   0-4 mask the address to 16 KB: one of the rival rules of the
   [shared VRAM address matrix](README.md#the-shared-vram-address-matrix) [A].
-- **Measured** [M] ([xva3.asm](../../../probes/bios/spec/xva3.asm), [scratchpad/AE_xva3_msx2.out](../../../scratchpad/AE_xva3_msx2.out); the same on all three references, entered with interrupts off
+- **Measured** [M] ([xva3.asm](../../../probes/bios/spec/xva3.asm), [evidence/AE_xva3_msx2.out](../../../evidence/AE_xva3_msx2.out); the same on all three references, entered with interrupts off
   and S-REGS): **A = the high address byte written to port $99** (A13-A8, bits 7-6 clear: the read flag) and **F =
   the flags of an AND giving it** (H 1, N 0, C 0, P/V parity, S / Z, bits 5 and 3 of A) -- A $12 F $14 for HL $1234,
   $3F / $3C for $FFFF, $00 / $54 for SCREEN 1 ACPAGE $40, whatever the entry A ($C7, $00, $FF) and F ($00, $FF);
   BC, DE, HL, IX, IY, BC', DE', HL', AF' kept; **interrupts ON on return, entered off**; no port $98 / $9A / $9B
   write, no save cell $FFE7-$FFF6 changed, VRAM unchanged (128 KB sums), no byte left in the port $99 latch. The
   pointer is left at the address + 1 (the VDP's pre-fetch).
-- **Measured** [M] (VA-16, the same on all three references; [xva16.asm](../../../probes/bios/spec/xva16.asm), [scratchpad/AE_xva16_msx2.out](../../../scratchpad/AE_xva16_msx2.out)): entered with interrupts on, it
+- **Measured** [M] (VA-16, the same on all three references; [xva16.asm](../../../probes/bios/spec/xva16.asm), [evidence/AE_xva16_msx2.out](../../../evidence/AE_xva16_msx2.out)): entered with interrupts on, it
   returns with them on, and a VDP interrupt is never taken between its first and fourth port $99 write -- one
   arriving there waits until after the fourth, so the address is right however the interrupt falls. The call
   re-enables interrupts itself after the fourth write, inside the call (the rerun's stack depth), not by an EI just
@@ -50,12 +50,12 @@ in five port $99 writes -- R#14, the low byte, the high byte OR $40, the high by
 ACPAGE above 3 in SCREEN 5 / 6 or above 1 in SCREEN 7 / 8 they mask ACPAGE where the references add its high bits
 (ACPAGE 4 + $C123: $0C123 against $0C223; SCREEN 8 ACPAGE 2 + $1234: $01234 against $01334; xva3); and with SCRMOD 10
 (VA-14, the MSX2+ build) they take SCREEN 8's 64 KB page ($11234 for ACPAGE 1 + $1234) where the FS-A1WSX takes
-SCREEN 5's 32 KB page ($09234; [xva14.asm](../../../probes/bios/spec/xva14.asm), [scratchpad/AE_xva14_msx2.out](../../../scratchpad/AE_xva14_msx2.out)). VA-16 (an interrupt during the
+SCREEN 5's 32 KB page ($09234; [xva14.asm](../../../probes/bios/spec/xva14.asm), [evidence/AE_xva14_msx2.out](../../../evidence/AE_xva14_msx2.out)). VA-16 (an interrupt during the
 call): the same as the references.
 
 ## On the turbo R
 
-Measured 2026-11-23 (D-TRSPEC) on the FS-A1GT / FS-A1ST: xva14 gives the same bytes as on the FS-A1WSX, on both models, and xva3 differs only in case 0's port-log slots that the call does not use (power-on RAM). xva16 is timing: the FS-A1GT's calibration counts one more loop per frame than the A1ST and the A1WSX ($2A, not $29), so each step's interrupt lands one NOP elsewhere and the marks, logged writes and SP depths move -- the same SP depths ($1C-$26) as on the MSX2s, no new outcome [M] ([AE_trall/xva14.out](../../../scratchpad/AE_trall/xva14.out), [AE_trall/xva3.out](../../../scratchpad/AE_trall/xva3.out), [AE_trall/xva16.out](../../../scratchpad/AE_trall/xva16.out); overview: [turbor/remeasured.md](../../turbor/remeasured.md)).
+Measured 2026-11-23 (D-TRSPEC) on the FS-A1GT / FS-A1ST: xva14 gives the same bytes as on the FS-A1WSX, on both models, and xva3 differs only in case 0's port-log slots that the call does not use (power-on RAM). xva16 is timing: the FS-A1GT's calibration counts one more loop per frame than the A1ST and the A1WSX ($2A, not $29), so each step's interrupt lands one NOP elsewhere and the marks, logged writes and SP depths move -- the same SP depths ($1C-$26) as on the MSX2s, no new outcome [M] ([AE_trall/xva14.out](../../../evidence/AE_trall/xva14.out), [AE_trall/xva3.out](../../../evidence/AE_trall/xva3.out), [AE_trall/xva16.out](../../../evidence/AE_trall/xva16.out); overview: [turbor/remeasured.md](../../turbor/remeasured.md)).
 
 ## Open (not measured)
 

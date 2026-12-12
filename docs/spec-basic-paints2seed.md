@@ -142,7 +142,7 @@ touched something the old row depended on. The differential caught it the first
 time it ran, and the eight green rows are the reminder that a passing row is
 evidence about a reading, not about a mechanism.
 
-## 6. 🔬 Falsification — `scratchpad/paints2seed_knives.py`
+## 6. 🔬 Falsification — `evidence/paints2seed_knives.py`
 
 | knife | claim | predicted to redden |
 |---|---|---|

@@ -9,7 +9,7 @@ SPDX-License-Identifier: BSD-2-Clause
 > *"we want to try and match reference as much as possible concerning RAM Locations"*). Every row was **measured on
 > the National CF-3300** as addresses written and, where noted, work-area values read — never a byte of its ROM or
 > of its RAM-resident code. The measurements and every step's commit are in
-> [todo/done/D-COPYSLOW.md](../../todo/done/D-COPYSLOW.md); the probes are `scratchpad/fatdest_probe.py`,
+> [todo/done/D-COPYSLOW.md](../../todo/done/D-COPYSLOW.md); the probes are `evidence/fatdest_probe.py`,
 > `cfcells_probe.py`, `bfiles_probe.py` (its `MF*` variants) and `probes/disk/disk_probe_closefail.py` (the gate,
 > `make closefail-acceptance`). This page is updated with each step.
 
@@ -40,7 +40,7 @@ laid out **relative to that claim**:
 
 With CTRL held the slots are at **$E4CB**, **$E4F0**, … (the claim + 62 again); drive B's image is not there (one
 drive). The CF-3300 then shifts its whole area ~20 B up (FAT image $E5A9, directory buffer $EBA9, …: measured,
-`scratchpad/AE_s4_ctrllayout.out`). zerobas keeps its image and buffers where they are and puts only **disk file #6's
+`evidence/AE_s4_ctrllayout.out`). zerobas keeps its image and buffers where they are and puts only **disk file #6's
 FCB at `$F0A0`** on a CTRL boot (Joost 2026-12-01, D-CTRLSLOT6) -- the one address that differs there.
 
 ## The FAT (step 3)

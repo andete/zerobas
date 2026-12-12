@@ -8,7 +8,7 @@ HIMEM up to $F37F; BASIC keeps its state in the published work area ($F380 up)
 and below HIMEM. Tape loaders do exactly that and then BLOAD up to $F000 / $F37F
 (D-TAPELOAD's triage: 22 of ~43 failing titles). zerobas keeps ~2.5 KB of its own
 state at $E98A-$F37F; a load over it crashes BASIC (Joost, 2026-10-14: shrink it
-to zero, TIER 1 -- scratchpad/wszero_inventory.md).
+to zero, TIER 1 -- evidence/wszero_inventory.md).
 
 Each row: OUR OWN synthetic tape (cas_encode) holding one binary that covers one
 slice of the window -- a `ret` at its start, the rest $A5 -- loaded by a program
@@ -45,12 +45,12 @@ def sym(name):
 # meaning anything: packed cells now sit in most of them. Their history, kept:
 #   slice 0: ctl, w1-w5 (the window in five slices); first run w2 `Device I/O
 #     error`, w3 nothing printed, w4 `Unprintable error in 10`, w5 stops after
-#     [A][G] (scratchpad/wszero_gate_first.out).
+#     [A][G] (evidence/wszero_gate_first.out).
 #   slice 1: bl $EC20-$EC25, cas $F000-$F01F (BLOAD's loop cells, the tape
 #     search's names); slice 2: trap $EDD1-$EE1F (the trap block, read by the
 #     interrupt service every frame); slice 3: loop $EC26-$EC59 (PRGEND..SL_CEIL,
-#     bisected: scratchpad/wszero_s3_bisect.out); slice 4: fperr $F03C-$F0A9 and
-#     slot $F100-$F109 (scratchpad/wszero_w45_bisect.out), and `all` -- after
+#     bisected: evidence/wszero_s3_bisect.out); slice 4: fperr $F03C-$F0A9 and
+#     slot $F100-$F109 (evidence/wszero_w45_bisect.out), and `all` -- after
 #     which no pin was left.
 # The rows now come from the build: what is left of the window, in quarters and
 # whole, and the RAM slice 5 handed back to programs.
@@ -138,7 +138,7 @@ for _r in ("lset", "valtyp"):
     RANGES[_r] = RANGES["all"]
 # `inpeof` loads nothing: its tape holds one ASCII file, and the row pokes the
 # disk error cell between two LINE INPUT # -- the OPEN clears it, so a value
-# written AFTER the OPEN is what a tape EOF reads (scratchpad/inpeof_probe.out).
+# written AFTER the OPEN is what a tape EOF reads (evidence/inpeof_probe.out).
 RANGES["inpeof"] = (0, 0)
 TAPES = {"inpeof": lambda: build_cas_ascii("D", "HELLO\r\n")}
 VALTYP_OLD = 0xEF35     # S9 deleted the write-only VALTYP that lived here
@@ -208,7 +208,7 @@ _S14C_SUM = ['900 SCREEN 0:S=0:RESTORE 950:FOR K=1 TO 7:READ P,Q:FOR J=P TO Q:S=
              "950 DATA 60669,60670,61051,61052,61242,61242,61277,61278,61281,61281,61407,61408,61804,61804"]
 # D-WSZERO S14d (2026-10-16): INPUT$ allocates its result in string space (as
 # INKEY$ does, and the reference: it raises 14 BEFORE taking a key --
-# scratchpad/inpoom_probe.out), so no expression writes BUF past STRSCR+8; BUFTX
+# evidence/inpoom_probe.out), so no expression writes BUF past STRSCR+8; BUFTX
 # ($F567-$F59F) then holds the cells FOR, PRINT USING and DRAW keep across their
 # own evaluation. `s14buf` sums the 88 vacated bytes (VG-8020 14520); `ovbuftx`
 # is the lever's witness: FOR's limit and step come from INPUT$(40) / INPUT$(2)
@@ -220,7 +220,7 @@ RUN_GAP["s14buf"] = 60.0
 # `inpoom`: the INPUT$ change is also a BEHAVIOUR fix. With no string space the
 # VG-8020 raises 14 BEFORE taking a key (the typed keys stay queued: 30 + Enter);
 # zerobas read the keys into BUF first and left only the Enter
-# (scratchpad/inpoom_probe.out). No load: the tape is never read.
+# (evidence/inpoom_probe.out). No load: the tape is never read.
 RANGES["inpoom"] = (0, 0)
 # D-WSZERO S14e (2026-10-16): the math block (SQRT_* / MATH_* / HORNER_G /
 # RND_*, 39 B) lives in the DEF FN slots, SAVED on the Z80 stack and restored
@@ -284,8 +284,8 @@ for _r in ("s14gd", "ovpt"):
 # (SH_OP..SH_ERR, $EFCA..$EFDB) goes on the Z80 stack for the length of one op.
 # `s16sh` runs every op once and sums the vacated bytes (VG-8020 2970); the ov*
 # rows below guard each op's behaviour over a window load (the plan's set,
-# scratchpad/shblk_plan.md §4). Three first cuts diverged on HEAD's ROM too and
-# were narrowed to what S16 changes (scratchpad/wszero_s16_rows_head.out): A$ after
+# evidence/shblk_plan.md §4). Three first cuts diverged on HEAD's ROM too and
+# were narrowed to what S16 changes (evidence/wszero_s16_rows_head.out): A$ after
 # MID$()= then FRE("") (VG-8020 DDDD, zerobas AQCD), the ERL of a READ error after
 # RESTORE (VG-8020 30, zerobas 20) and FRE(0)=FRE(2) in ONE expression (VG-8020 0) --
 # filed in TODO, not S16's.
@@ -308,7 +308,7 @@ _S14D_SUM = ['900 SCREEN 0:S=0:RESTORE 950:FOR K=1 TO 5:READ P,Q:FOR J=P TO Q:S=
 # VG-8020's (SP $F072-$F074 during the load against $F08C-$F08E there), INSIDE the
 # noclear3 window ($E000..$F07F): the load overwrites live return addresses, and
 # whether that crashes depends on which slot the last bytes hit -- it passed by luck
-# until D-DEFFNVAR's +52 B layout shift in main page 1 (scratchpad/bloadstk_*.out).
+# until D-DEFFNVAR's +52 B layout shift in main page 1 (evidence/bloadstk_*.out).
 # FIXED the same day: the load now runs in main (bload_cont), SP $F084-$F088 during
 # it, and the pin came off.
 KNOWN_DIVERGE = set()

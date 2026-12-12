@@ -74,7 +74,7 @@ SUB_BUILD       equ     0
 ; page 0 is mapped, which is always except inside a page-0 CALSLT (where no main
 ; code runs). The opposite direction (leaving something in page 1 that a page-1
 ; tenant needs) is the hazard.
-; Evidence: scratchpad/deffn_measure_over.py.
+; Evidence: evidence/deffn_measure_over.py.
                 include "basic/sound.asm"
 ; `show_title` is a two-instruction stub (`ld ix,<tenant slot>` + `jp subrom_call`)
 ; whose only callee is already in the low region and whose only caller is `init`.
@@ -88,7 +88,7 @@ SUB_BUILD       equ     0
 ; `stmt_bare_end` (interp.asm) does its own `inc hl`, so the `dec hl` cancels it and
 ; leaves HL where eval_byte_arg left it. On the Z path HL has been walked past any
 ; spaces onto the ':' or the $00, which is what exec_stmt wants.
-; Evidence: scratchpad/bsave_hook_run.out.
+; Evidence: evidence/bsave_hook_run.out.
 mxf_require_end:
                 dec     hl
                 call    stmt_bare_end       ; Z iff the statement ends here
@@ -134,7 +134,7 @@ flt_neg:
 ; restored) through its own exit. The -2 in the constant: stk_guard's `sbc` sees the
 ; site's SP-2, here it sees SP-4 (the return plus our pushed HL), so loading R-2
 ; makes both tests mean "site SP - 2 > CTLLIM + R".
-; Evidence: scratchpad/deepexpr_probe.py.
+; Evidence: evidence/deepexpr_probe.py.
 stk_room:
                 push    hl
                 push    bc
@@ -197,7 +197,7 @@ seu_lp:
                 ; A `:` anywhere in the name is ERR 56, not just a drive's second-character
                 ; one, as the VG-8020 with no disk (a known device such as CAS:, LPT:, CRT:,
                 ; GRP: is matched before this). Only a colon-free name is the tape.
-                ; Evidence: scratchpad/nodev_measure.out.
+                ; Evidence: evidence/nodev_measure.out.
 ndd_scan:
                 push    hl
 ndd_lp:
@@ -219,8 +219,8 @@ ndd_tape:
 ; scan_isbd: the paint tenant's border test (sub/paintbios.asm). Z iff the pixel at
 ; the cursor is the border colour (GFX_B); HL / DE / BC kept. In the low region
 ; because it must be mapped while a page-1 tenant runs.
-; Evidence: scratchpad/CL_run3.out, scratchpad/GI_run1.out, scratchpad/GI_run2.out, scratchpad/OD_run1.out,
-;   scratchpad/initio_run4.out.
+; Evidence: evidence/CL_run3.out, evidence/GI_run1.out, evidence/GI_run2.out, evidence/OD_run1.out,
+;   evidence/initio_run4.out.
 scan_isbd:
                 call    $011D               ; READC
                 push    hl
@@ -234,7 +234,7 @@ scan_isbd:
 ; VG-8020 (TAB columns tracked in LPTPOS). PRTFLG 0 keeps pchar (the screen, or the
 ; channel BASIC's PRDEST / PRDEV name; LPRINT never sets PRTFLG). AF is restored
 ; before either arm.
-; Evidence: scratchpad/XSCANK_run2.out.
+; Evidence: evidence/XSCANK_run2.out.
 outdo_dest:
                 push    af
                 ld      a,(PRTFLG)
@@ -257,7 +257,7 @@ odd_chan:
                 jp      pchar
 
 ; sc_cell: B := the byte at CLOC, C := the byte at CLOC XOR $2000, HL := CLOC XOR $2000.
-; Evidence: scratchpad/XLIN3_run3.out.
+; Evidence: evidence/XLIN3_run3.out.
 sc_cell:
                 ld      hl,(CLOC)
 sc_cellhl:                                  ; HL = the pattern byte's address
@@ -511,7 +511,7 @@ __MEAS_LOW_END:
 ; STR_EMPTY's address, a plausible FRE, with ERR 7 pending behind it); FRE(n) then
 ; skips the tenant CALSLT too, which would otherwise run with less than the
 ; reserve free.
-; Evidence: scratchpad/freshape_run3.out.
+; Evidence: evidence/freshape_run3.out.
     IF CLEARPOOL
 fre_go:
                 cp      17
@@ -598,7 +598,7 @@ ssk_go:
 ; ROM reads `(d,s)`, the sector, and returns past this routine's `call` with HL
 ; past `)` (hk_dski). IX / IY are guarded: the evaluator needs both, the CALLF
 ; clobbers them.
-; Evidence: scratchpad/AE_sliceB_hooks2.out.
+; Evidence: evidence/AE_sliceB_hooks2.out.
 str_dski:
                 push    ix
                 push    iy

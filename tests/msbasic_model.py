@@ -5,7 +5,7 @@
 The disk ROM calls MS-BASIC's own entries where a real MS-compatible disk ROM does (the NMS 1200;
 todo/open/D-DISKMSENT.md). The disk tests run the disk ROM alone, with nothing in page 0 and nothing
 behind CALBAS, so each entry is modelled here by the contract measured on the reference
-(scratchpad/AE_nmscalbas_ref.out):
+(evidence/AE_nmscalbas_ref.out):
 
   direct:  $2F99 MAKINT, $2F08 / $2F10 / $2EF3 the moves by VALTYP, $325C single x BC:DE to a double,
            $3042 to a double, $269A DAC += ARG

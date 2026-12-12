@@ -2,7 +2,7 @@
 # Copyright (c) 2026 Joost Yervante Damad
 # SPDX-License-Identifier: BSD-2-Clause
 """D-INSTR128 gate (`make instr128-acceptance`): INSTR over long strings, the
-VG-8020 against both builds. Promoted from scratchpad/instr128_probe.py, whose
+VG-8020 against both builds. Promoted from evidence/instr128_probe.py, whose
 before/after outputs are the fix's evidence.
 
 sh_instr_search (sub/strheap.asm) computed max_start = len_a - len_b + 1 in a
@@ -20,7 +20,7 @@ Clean room: typed BASIC and the screen.
   short    "F" in a 3-long string                               (control)
 
 Before the fix zerobas read 0 on every row whose len_a - len_b + 1 is 128 or
-more (7 of 11, scratchpad/instr128_before.out); after, 11/11.
+more (7 of 11, evidence/instr128_before.out); after, 11/11.
 """
 import os, re, sys
 REPO = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))

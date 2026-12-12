@@ -1,7 +1,7 @@
 # D-FLDCLOSE — the reference's post-CLOSE FIELD variable is a LIVE pointer, not a stale value
 
 *2026-08-31. No code change — this is the measurement Joost asked for before
-deciding. Probe `scratchpad/fldclose_probe.py`, 9 rows, CF-3300 + zerobas.*
+deciding. Probe `evidence/fldclose_probe.py`, 9 rows, CF-3300 + zerobas.*
 
 ## 1. The question
 

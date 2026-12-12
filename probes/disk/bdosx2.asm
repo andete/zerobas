@@ -126,7 +126,7 @@ const_poll:
                 ;     program. Polled until non-zero: DIRIO input does not wait, and a single
                 ;     call agreed on both machines with A = 0 because 'w' (typed after 'z')
                 ;     was not there yet. ---
-                ; Evidence: scratchpad/DK_ours.out.
+                ; Evidence: evidence/DK_ours.out.
 dirio_poll:
                 ld      e, $FF
                 ld      c, $06
@@ -171,7 +171,7 @@ dirio_poll:
 ; snap -- store A, B, C, D, E, H, L into (ix+1)..(ix+7). (ix+0) is pre-filled by the
 ; caller with the literal BDOS function number. Clobbers nothing live.
 ; ---------------------------------------------------------------------------
-; Evidence: scratchpad/DK_stock.out.
+; Evidence: evidence/DK_stock.out.
 snap:
                 ld      (ix+1), a
                 ld      (ix+2), b

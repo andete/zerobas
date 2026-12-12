@@ -2,7 +2,7 @@
 # Copyright (c) 2026 Joost Yervante Damad
 # SPDX-License-Identifier: BSD-2-Clause
 """docs/bios/OUTDO.md's EXECUTABLE RULES (docs/spec-method.md §3a): OUTDO ($0018) to the screen and to the printer --
-scratchpad/XOUTDO_run2.out (row N) and XOUTDO_run2d.out (row D); probes/bios/spec/xoutdo.asm documents the sections
+evidence/XOUTDO_run2.out (row N) and XOUTDO_run2d.out (row D); probes/bios/spec/xoutdo.asm documents the sections
 and the record. docs/bios/ISFLIO.md's rules (xisflio_rules.py) read the same runs: `load()` serves both."""
 import os
 import re
@@ -33,7 +33,7 @@ def _hex(t, label, key):
 def load(which):
     out = {"ref": [], "zb": []}
     for name, row in RUNS:
-        t = open(os.path.join(ROOT, "scratchpad", name)).read()
+        t = open(os.path.join(ROOT, "evidence", name)).read()
         for who, key in (("ref", "ref"), ("zb", "ours")):
             b = _hex(t, "CAP", key)
             if b[0] != 0xA5 or len(b) < 70 or b[69] != 0xC3:

@@ -21,7 +21,7 @@ Related pages, not repeated here: the hook convention this ROM answers (entry re
 * Raising an error: `E` := the code, `ERROR` (`hk_err_exit`), which resets the stack and discards the disk ROM's frame.
 * The channel layer every device shares: `OPEN`'s clauses, `PRINT #`'s formatting, `INPUT #`'s item parse, `CLOSE`, the line loop of `MERGE` and ASCII `LOAD`, and the device and cassette channels.
 
-**Why the byte loop is in `disk.rom` and not in BASIC:** a crossing per byte costs far more than the work it carries. Measured on the tokenised `LOAD` (`scratchpad/loadrun_probe.py`), leaving the cursor behind and crossing per byte costs 1.72 times the whole load. So a loop moves to its cursor and the cursor never moves to the loop: `BINL`, `BINS`, `BSAVE` and `BLOAD` move a whole file in one crossing. The per-byte crossings that remain (`FILO`, `INDS`) are BASIC's own, as on the reference.
+**Why the byte loop is in `disk.rom` and not in BASIC:** a crossing per byte costs far more than the work it carries. Measured on the tokenised `LOAD` (`evidence/loadrun_probe.py`), leaving the cursor behind and crossing per byte costs 1.72 times the whole load. So a loop moves to its cursor and the cursor never moves to the loop: `BINL`, `BINS`, `BSAVE` and `BLOAD` move a whole file in one crossing. The per-byte crossings that remain (`FILO`, `INDS`) are BASIC's own, as on the reference.
 
 **Why a diskless machine needs no second build:** the diskless machine is the same `main.rom` and `sub.rom` with slot 3-1 empty. Every disk hook cell is then a bare `RET`, and BASIC's own code gives the reference's answer for an unclaimed cell.
 

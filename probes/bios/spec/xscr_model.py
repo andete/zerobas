@@ -5,7 +5,7 @@
 docs/bios/DSPFNK.md's rules (xkey_rules.py, the key-line calls) and docs/bios/CLS.md's (xcls_rules.py, CLS / POSIT).
 Each case's expected outputs are computed from its inputs alone -- the name table as an image built from the probe's
 address-dependent garbage, then changed as the rules' sentences say -- never from the other machine or from another
-case. Run: scratchpad/XSCR_run2.out (run 1, scratchpad/XSCR_run1.out, recorded LINTTB only as a sum; its 50 cases
+case. Run: evidence/XSCR_run2.out (run 1, evidence/XSCR_run1.out, recorded LINTTB only as a sum; its 50 cases
 are run 2's first 50)."""
 import os
 import re
@@ -51,7 +51,7 @@ def load(who, calls):
     out = []
     for mod, run, src in ((X, "XSCR_fix6.out", "XS"), (X3, "XSCR3_fix6.out", "XS3"), (X4, "XSCR4_fix6.out", "XS4"),
                              (X5, "XSCR5_fix6.out", "XS5")):
-        t = open(os.path.join(ROOT, "scratchpad", run)).read()
+        t = open(os.path.join(ROOT, "evidence", run)).read()
         key = "ref" if who == "ref" else "ours"
         for c in mod.decode(bytes.fromhex(re.search(rf"CAP {key}\s*:\s*([0-9a-fA-F]+)", t).group(1))):
             if c.name in calls:

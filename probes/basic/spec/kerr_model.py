@@ -3,7 +3,7 @@
 # SPDX-License-Identifier: BSD-2-Clause
 """The rule builders for ERROR / ERR / ERL / RESUME's EXECUTABLE RULES (docs/spec-method.md §3a,
 docs/keywords/spec-plan.md region 6). The cases come from probes/basic/spec/kerr.py's committed run
-(scratchpad/KER_run1.out): each case's normalised SCREEN.
+(evidence/KER_run1.out): each case's normalised SCREEN.
 
 The model is kstop_model.py's small BASIC -- ONE interpreter for every screen-reading keyword probe -- which types the
 case and predicts the whole screen. Its error laws, which these rules state: ERROR n raises n (a code with no message

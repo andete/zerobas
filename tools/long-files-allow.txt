@@ -1,4 +1,4 @@
-# tools/long-files-allow.txt -- .asm / .inc / .py files outside scratchpad/ allowed over the 1,000-line limit
+# tools/long-files-allow.txt -- .asm / .inc / .py files outside evidence/ allowed over the 1,000-line limit
 # that tools/check_file_sizes.py enforces (the pre-commit hook and `make size-check`). One per line:
 # `path  max=LINES`. A file may not grow past its max=; when it shrinks, lower the max=, and when it is
 # at 1,000 lines or fewer, drop the line (the check refuses a stale entry). Never add a line.

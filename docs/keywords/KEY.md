@@ -105,8 +105,8 @@ The last `run` is F10's, whose first character is a form feed that
 `KEY LIST` shows as a blank. Line 10 also changes the F1 label on the
 function-key line, which is not part of the output shown here.
 Run on the VG-8020 and on zerobas on 2026-10-09; both print exactly this
-([`kwdoc_key.out`](../../scratchpad/kwdoc_key.out), from
-[`kwdoc_examples.py`](../../scratchpad/kwdoc_examples.py)).
+([`kwdoc_key.out`](../../evidence/kwdoc_key.out), from
+[`kwdoc_examples.py`](../../evidence/kwdoc_examples.py)).
 
 ## Differences from the reference
 
@@ -136,7 +136,7 @@ of documented work-area cells each machine writes is not the same.
   while the key was down. Reading it with the key held showed the switch at
   the prompt, and in every wait for a key -- including an `INKEY$` loop,
   which was predicted not to switch
-  ([`keyshift_wait.out`](../../scratchpad/keyshift_wait.out)).
+  ([`keyshift_wait.out`](../../evidence/keyshift_wait.out)).
 - **`KEY n,text` and `KEY LIST` were missing** (shipped 2026-09-10, D-KEYSTR).
   Measuring them showed a bigger gap than the statement: zerobas had no
   function-key texts at all, where the references hold ten defaults at power-on.

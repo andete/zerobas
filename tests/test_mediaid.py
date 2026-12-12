@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: BSD-2-Clause
 """Host test for D-MEDIAID: fat_mount takes a disk's geometry from the MEDIA ID in
 the FAT's first byte (logical sector 1), not from the boot sector's BPB -- what
-both references do (scratchpad/bpbrule_probe.py, scratchpad/bpbrule_run.out).
+both references do (evidence/bpbrule_probe.py, evidence/bpbrule_run.out).
 
 read_sector is trapped and served from an in-memory image built here (DE = the
 logical sector, HL = the buffer), so fat_mount's own read, fat_media's BPB fields
@@ -103,7 +103,7 @@ def run():
               f"{got['FAT_TOTCLUS']} (want {want['FAT_FIRSTROOT']} / "
               f"{want['FAT_FIRSTDATA']} / {want['FAT_TOTCLUS']}, sector 1, then the image {img})")
 
-    # --- the reference's separating rows (scratchpad/bpbrule_run.out) ------------
+    # --- the reference's separating rows (evidence/bpbrule_run.out) ------------
     want720 = expect(*FORMATS[0xF9])
     cpu = mount(image(0xF9, b"\x37\x20\x20" + BPB_720[3:]))
     check(not carry(cpu) and geometry() == want720,

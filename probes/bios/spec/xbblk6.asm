@@ -1,7 +1,7 @@
 ; Copyright (c) 2026 Joost Yervante Damad
 ; SPDX-License-Identifier: BSD-2-Clause
 ;
-; XBBLK6 -- the BDOS's block functions through $F37D, round 6, answering review pass 4 (scratchpad/
+; XBBLK6 -- the BDOS's block functions through $F37D, round 6, answering review pass 4 (evidence/
 ; BBLK_review4.md): WRBLK and WRBLK HL 0 with record size $0180 (one word, or +14 alone?); WRBLK past the end into
 ; an ALREADY ALLOCATED sector, and then into a new cluster whose free sectors hold a deleted file's bytes (the disk's,
 ; or zeros?); which sector the DOS's buffer holds (the last one transferred, or always the file's first?); the byte

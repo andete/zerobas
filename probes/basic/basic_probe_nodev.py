@@ -9,7 +9,7 @@ VG-8020 (no disk) raises 56 at once. The diskless rule recognised only a
 drive's second-character colon, so `"NUL:"`, `"AB:"`, `":X"`, `"FOO:BAR"`
 went to the cassette (FOR OUTPUT even opened it).
 
-One program, scratchpad/nodev_open.bas: eleven names OPENed FOR OUTPUT (no
+One program, evidence/nodev_open.bas: eleven names OPENed FOR OUTPUT (no
 tape wait on either machine), each ERR printed. The printer log must equal
 the VG-8020's on the DISKLESS target. The DISK target is not run: it is a disk
 machine (`X:` is 62 Bad drive name there, `FOO` 70 Disk offline with no disk
@@ -23,7 +23,7 @@ REPO = os.path.dirname(os.path.dirname(HERE))
 sys.path.insert(0, os.path.join(REPO, "probes", "programs"))
 import run_programs                                  # noqa: E402
 
-PROG = "scratchpad/nodev_open.bas"
+PROG = "evidence/nodev_open.bas"
 
 
 def main():

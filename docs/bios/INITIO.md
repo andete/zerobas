@@ -50,14 +50,14 @@ Reference: the Philips VG-8020's main BIOS. Ours: the C-BIOS repack, whose INITI
 then runs GICINI's teardown (cbios-repack/initio.patch, initio-gicini.patch).
 
 **Evidence.** **[XI7 n]**: case `n` of round 7's XINITIO7 probe, run 1,
-[`scratchpad/XINITIO7_run1.out`](../../scratchpad/XINITIO7_run1.out). `probes/bios/spec/xinitio7.asm` makes
+[`evidence/XINITIO7_run1.out`](../../evidence/XINITIO7_run1.out). `probes/bios/spec/xinitio7.asm` makes
 every recorded call clean on BOTH machines. It re-seeds and retries a case, up to 8 tries, until
 JIFFY is unchanged across the call, and records the tries (one was enough everywhere). It enters
 INITIO with interrupts on (XI7 1 / 2) and off (XI7 3 / 4). It sets the PSG all $00 or all $FF, and
 seeds the voice control blocks all $FF or with $CC - k, the complement of rounds 2-3's pattern.
 
 **[XI6 n]**: case `n` of round 6's XINITIO6 probe, run 4,
-[`scratchpad/XINITIO6_run4.out`](../../scratchpad/XINITIO6_run4.out). `probes/bios/spec/xinitio6.asm` sets the
+[`evidence/XINITIO6_run4.out`](../../evidence/XINITIO6_run4.out). `probes/bios/spec/xinitio6.asm` sets the
 PSG all $00 before every call, reads R7 / R11 / R15 after it, and runs five cases in round 5's window:
 - the first call after boot;
 - QUEUES := $9EB7, and QUEUES := $A123;
@@ -76,7 +76,7 @@ In the moved cases both QUEUES' 28-byte table and $F959.. are seeded with garbag
 before the call and again after it, before any `ei`; JIFFY is the witness.
 
 **[XI5 n]**: case `n` of round 5's XINITIO5 probe, run 4,
-[`scratchpad/XINITIO5_run4.out`](../../scratchpad/XINITIO5_run4.out). `probes/bios/spec/xinitio5.asm` runs
+[`evidence/XINITIO5_run4.out`](../../evidence/XINITIO5_run4.out). `probes/bios/spec/xinitio5.asm` runs
 every case with interrupts off and round 4's window. JIFFY ($FC9E) is read just before the call and
 again after the reads, as the window's witness. It seeds QUEUES ($F3F3) := $9EB7 in XI5 1 / 2, where
 XI5 3 inherits it, and reads $9EB7.. and QUETAB again after one more interrupt.
@@ -99,20 +99,20 @@ interrupt can still be taken after INITIO's EI. No round-4 rule depends on the w
 witnesses itself through $AA's low nibble, and XI4 2 is checked on the high nibble only.
 
 **[XI4 n]**: case `n` of round 4's XINITIO4 probe, run 1,
-[`scratchpad/XINITIO4_run1.out`](../../scratchpad/XINITIO4_run1.out). `probes/bios/spec/xinitio4.asm` adds
+[`evidence/XINITIO4_run1.out`](../../evidence/XINITIO4_run1.out). `probes/bios/spec/xinitio4.asm` adds
 PLAY's parse cells ($FB35-$FB3E) to the seeds and sets the I register. It reads the VDP status just
 before the call, so no interrupt is pending, and makes `di` the first instruction after it, so no
 interrupt runs before the reads; its IFF2 bit therefore reads that `di`, not INITIO.
 
 **[XI3 n]**: case `n` of round 3's XINITIO3 probe, run 1,
-[`scratchpad/XINITIO3_run2.out`](../../scratchpad/XINITIO3_run2.out). `probes/bios/spec/xinitio3.asm` keeps
+[`evidence/XINITIO3_run2.out`](../../evidence/XINITIO3_run2.out). `probes/bios/spec/xinitio3.asm` keeps
 XINITIO2's record and sets each seed independently: the queue descriptors / QUEBAK, the voice control
 blocks, and MUSICF / PLYCNT written with chosen values. That includes MUSICF 0 with garbage elsewhere,
 so the blocks' rewrite is seen with interrupts on. Port $AA's whole byte is written, and case 1 is the
 first call after boot.
 
 **[XI2 n]**: case `n` of round 2's XINITIO2 probe, run 2,
-[`scratchpad/XINITIO2_run3.out`](../../scratchpad/XINITIO2_run3.out). `probes/bios/spec/xinitio2.asm` adds a
+[`evidence/XINITIO2_run3.out`](../../evidence/XINITIO2_run3.out). `probes/bios/spec/xinitio2.asm` adds a
 second register set (entry A $00) and the shadow registers, and seeds PLAY in three modes:
 - none;
 - all of it with interrupts off, the voice control blocks ($FB41-$FBAF) included;
@@ -122,7 +122,7 @@ It records the voice control blocks whole after the call, and skips STATFL / TRG
 interrupt writes them.
 
 **[XI n]**: case `n` of the XINITIO probe, run 3,
-[`scratchpad/XINITIO_run4.out`](../../scratchpad/XINITIO_run4.out). `probes/bios/spec/xinitio.asm` lists the
+[`evidence/XINITIO_run4.out`](../../evidence/XINITIO_run4.out). `probes/bios/spec/xinitio.asm` lists the
 five cases and the 105-byte record:
 - The PSG's 16 registers are set to a pattern (register k := base + k × step), R7's top two bits
   included, and read back through the PSG's own ports, not through RDPSG.
@@ -213,9 +213,9 @@ Declared NOT evidence (3 cases: XI4 1, XI4 2, XI4 3): r14, iff — R14 is the PS
 
 Declared NOT evidence (3 cases: XI5 1, XI5 2, XI5 3): r14, iff — R14 is the PSG's input port; IFF2 reads the probe's own `di` (round 5's read window)
 
-Declared UNSTABLE on the reference itself (3 cases: XI5 1, XI5 2, XI5 3): jifb, jifa — the read window's witness, each machine's own time -- the same case took no interrupt in scratchpad/XINITIO5_run2.out and one in scratchpad/XINITIO5_run4.out (XI5 1); the evidence note states the witnessed values
+Declared UNSTABLE on the reference itself (3 cases: XI5 1, XI5 2, XI5 3): jifb, jifa — the read window's witness, each machine's own time -- the same case took no interrupt in evidence/XINITIO5_run2.out and one in evidence/XINITIO5_run4.out (XI5 1); the evidence note states the witnessed values
 
-Declared UNSTABLE on the reference itself (5 cases: XI6 1, XI6 2, XI6 3, XI6 4 … (+1)): jifb, jifa — the read window's witness, each machine's own time -- XI6 4 took no interrupt in scratchpad/XINITIO6_run2.out and one in scratchpad/XINITIO6_run3.out; run 4's are all unchanged (the evidence note)
+Declared UNSTABLE on the reference itself (5 cases: XI6 1, XI6 2, XI6 3, XI6 4 … (+1)): jifb, jifa — the read window's witness, each machine's own time -- XI6 4 took no interrupt in evidence/XINITIO6_run2.out and one in evidence/XINITIO6_run3.out; run 4's are all unchanged (the evidence note)
 
 Declared UNSTABLE on the reference itself (4 cases: XI7 1, XI7 2, XI7 3, XI7 4): jifb, jifa, tries — the read window's witness, each machine's own time: the probe retries until JIFFY is unchanged (XINITIO7_run1.out: one try everywhere, on both machines). No rule reads it: a correct but slower INITIO would need more tries -- the evidence note states the witnessed values
 
@@ -228,7 +228,7 @@ Declared UNSTABLE on the reference itself (4 cases: XI7 1, XI7 2, XI7 3, XI7 4):
 
 ## On later generations (MSX2, MSX2+)
 
-Measured 2026-11-23 on the HB-F900 and NMS 8250 (MSX2) and the FS-A1WSX (MSX2+): this page's probes through `probes/bios/biosl_run.py --row msx2all` -- [scratchpad/AE_m1on2/xinitio.out](../../scratchpad/AE_m1on2/xinitio.out), [scratchpad/AE_m1on2/xinitio2.out](../../scratchpad/AE_m1on2/xinitio2.out), [scratchpad/AE_m1on2/xinitio3.out](../../scratchpad/AE_m1on2/xinitio3.out), [scratchpad/AE_m1on2/xinitio4.out](../../scratchpad/AE_m1on2/xinitio4.out), [scratchpad/AE_m1on2/xinitio5.out](../../scratchpad/AE_m1on2/xinitio5.out), [scratchpad/AE_m1on2/xinitio6.out](../../scratchpad/AE_m1on2/xinitio6.out), [scratchpad/AE_m1on2/xinitio7.out](../../scratchpad/AE_m1on2/xinitio7.out); triage: [scratchpad/m1on2-triage-vdp.md](../../scratchpad/m1on2-triage-vdp.md).
+Measured 2026-11-23 on the HB-F900 and NMS 8250 (MSX2) and the FS-A1WSX (MSX2+): this page's probes through `probes/bios/biosl_run.py --row msx2all` -- [evidence/AE_m1on2/xinitio.out](../../evidence/AE_m1on2/xinitio.out), [evidence/AE_m1on2/xinitio2.out](../../evidence/AE_m1on2/xinitio2.out), [evidence/AE_m1on2/xinitio3.out](../../evidence/AE_m1on2/xinitio3.out), [evidence/AE_m1on2/xinitio4.out](../../evidence/AE_m1on2/xinitio4.out), [evidence/AE_m1on2/xinitio5.out](../../evidence/AE_m1on2/xinitio5.out), [evidence/AE_m1on2/xinitio6.out](../../evidence/AE_m1on2/xinitio6.out), [evidence/AE_m1on2/xinitio7.out](../../evidence/AE_m1on2/xinitio7.out); triage: [evidence/m1on2-triage-vdp.md](../../evidence/m1on2-triage-vdp.md).
 
 | rule | MSX2 (HB-F900, NMS 8250) | MSX2+ (FS-A1WSX) |
 |---|---|---|
@@ -237,7 +237,7 @@ Measured 2026-11-23 on the HB-F900 and NMS 8250 (MSX2) and the FS-A1WSX (MSX2+):
 
 Machine differences, not the call's: the HB-F900's and FS-A1WSX's PSG reads R1, R3, R5 and R13 back in 4 bits and R6 in 5 (the registers left as found read masked); the FS-A1WSX's port A (R14) reads $FF, not $BF.
 
-**On the turbo R** (FS-A1GT / FS-A1ST, measured 2026-11-23, D-TRSPEC): INITIO's PSG R0-R13 and R15, port $AA and queue cells are the FS-A1WSX's, on both models. What differs is the machine and the timing, not the call: PSG R14 bit 7 reads 0 (no cassette input; R14 $7F, the A1WSX $FF), JIFFY's value at the witnesses, port $AA's key-row nibble (where the last key scan left it), one more work-area cell in xinitio case 0 (STATFL, written by an interrupt), and in xinitio7 cases 0 and 3 one try where the A1WSX needed two [M] ([AE_trall/xinitio.out](../../scratchpad/AE_trall/xinitio.out), [AE_trall/xinitio2.out](../../scratchpad/AE_trall/xinitio2.out), [AE_trall/xinitio3.out](../../scratchpad/AE_trall/xinitio3.out), [AE_trall/xinitio4.out](../../scratchpad/AE_trall/xinitio4.out), [AE_trall/xinitio5.out](../../scratchpad/AE_trall/xinitio5.out), [AE_trall/xinitio6.out](../../scratchpad/AE_trall/xinitio6.out), [AE_trall/xinitio7.out](../../scratchpad/AE_trall/xinitio7.out); overview: [turbor/remeasured.md](../turbor/remeasured.md)).
+**On the turbo R** (FS-A1GT / FS-A1ST, measured 2026-11-23, D-TRSPEC): INITIO's PSG R0-R13 and R15, port $AA and queue cells are the FS-A1WSX's, on both models. What differs is the machine and the timing, not the call: PSG R14 bit 7 reads 0 (no cassette input; R14 $7F, the A1WSX $FF), JIFFY's value at the witnesses, port $AA's key-row nibble (where the last key scan left it), one more work-area cell in xinitio case 0 (STATFL, written by an interrupt), and in xinitio7 cases 0 and 3 one try where the A1WSX needed two [M] ([AE_trall/xinitio.out](../../evidence/AE_trall/xinitio.out), [AE_trall/xinitio2.out](../../evidence/AE_trall/xinitio2.out), [AE_trall/xinitio3.out](../../evidence/AE_trall/xinitio3.out), [AE_trall/xinitio4.out](../../evidence/AE_trall/xinitio4.out), [AE_trall/xinitio5.out](../../evidence/AE_trall/xinitio5.out), [AE_trall/xinitio6.out](../../evidence/AE_trall/xinitio6.out), [AE_trall/xinitio7.out](../../evidence/AE_trall/xinitio7.out); overview: [turbor/remeasured.md](../turbor/remeasured.md)).
 
 ## Open (not measured)
 
@@ -300,7 +300,7 @@ Machine differences, not the call's: the HB-F900's and FS-A1WSX's PSG reads R1, 
 - **[A]** Whether INITIO calls a hook (none was planted), and which PSG register it leaves latched on
   $A0.
 - **[A]** The CF-3300 (the second reference): an earlier probe through BASIC
-  ([`initio_cf.out`](../../scratchpad/initio_cf.out)) read R7 $B8, R8-R10 0, R11 $0B, R15 $CF, A $FF,
+  ([`initio_cf.out`](../../evidence/initio_cf.out)) read R7 $B8, R8-R10 0, R11 $0B, R15 $CF, A $FF,
   F $54 and E $0B after the call, plus BC $1234, D $56 and HL $9ABC, and an unlabelled 'A' $5A. The
   file does not hold the entry values or a "before" pattern for the PSG, so it shows the values after
   the call, not what INITIO wrote or kept.

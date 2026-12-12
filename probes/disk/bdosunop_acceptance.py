@@ -12,7 +12,7 @@ on a disk that also holds SECOND.DAT (root entry 1):
 The CF-3300 closes only an FCB whose root index (+25; 0 when fresh) holds an entry with
 the FCB's NAME -- else $FF and nothing written -- and a SEQREAD of a size-0 FCB is end of
 file. Ours wrote entry +25 whatever its name: closing a never-opened SECOND.DAT zeroed
-AUTOEXEC.BAS's first cluster and size (scratchpad/bdosunop_run3.out).
+AUTOEXEC.BAS's first cluster and size (evidence/bdosunop_run3.out).
 PASS = every row's A, every FCB's 37 bytes afterwards and root entries 0..1 of the disk
 afterwards are the SAME on both machines. Values are printed, not only their agreement.
 """

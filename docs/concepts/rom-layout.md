@@ -62,10 +62,10 @@ page 1, which had the room. Between 2026-11-03 and 2026-11-04 the rest of its
 code moved too, into the main ROM and the first sub-ROM, after that code had been
 made smaller there; then the second sub-ROM was removed, with its slot in the
 machine definitions. Each page used to answer a test ping
-([`sub2c_ping.out`](../../scratchpad/sub2c_ping.out)).
+([`sub2c_ping.out`](../../evidence/sub2c_ping.out)).
 Its marker could not be the first one's `"ZB"`: the boot scan keeps the last
 subslot that carries `"ZB"`, so a second one would have been taken for the first
-([`sub2b_knife.out`](../../scratchpad/sub2b_knife.out)). The boot scan no longer
+([`sub2b_knife.out`](../../evidence/sub2b_knife.out)). The boot scan no longer
 looks for `"Z2"`.
 
 ### C-BIOS, and zerobas as a patch next to it
@@ -226,14 +226,14 @@ never for the code it points at. The allowed sources are listed in the
   was retired on 2026-11-04). A program could tell by
   reading `EXBRSA` (`&HFAF8`) until 2026-10-11: both references leave it 0 and
   zerobas wrote its sub-ROM's slot, 139. It no longer writes it
-  ([`subsig_probe.out`](../../scratchpad/subsig_probe.out)).
+  ([`subsig_probe.out`](../../evidence/subsig_probe.out)).
 - **`RST 8` (SYNCHR) is C-BIOS's stub**, which prints `SYNCHR` and returns.
   It matters to machine code and extension ROMs that use it; filed as
   D-SYNCHR, TIER 6, not yet measured on either reference.
 - **In `SCREEN 0`, `ATRBAS` and `PATBAS` read 0** (`&HF928`, `&HF926`), where
   the VG-8020 keeps `&H1B00` and `&H3800`, so `CALATR` and `CALPAT` called in
   text mode answer differently
-  ([`calatr_probe.out`](../../scratchpad/calatr_probe.out), rows `atr`, `pat8`).
+  ([`calatr_probe.out`](../../evidence/calatr_probe.out), rows `atr`, `pat8`).
   Filed as D-SPRBASE0; Demonia sets its own screen mode first and is not
   affected.
 - **Scratch registers after some BIOS calls differ.** `SNSMAT` returns `C` =
@@ -254,7 +254,7 @@ never for the code it points at. The allowed sources are listed in the
   address no document lists; on zerobas it was the first byte of C-BIOS's
   reset. Our own test program called it on the VG-8020 with chosen registers
   and buffer contents, with and without a key held
-  ([`biosint_probe.out`](../../scratchpad/biosint_probe.out)), and zerobas now
+  ([`biosint_probe.out`](../../evidence/biosint_probe.out)), and zerobas now
   answers the same. Both games play the VG-8020's attract demo.
 - **Demonia played a different game, then reset** (fixed 2026-10-16,
   D-BIOSREGS). Once its tape entries worked (D-BASICINT2,
@@ -265,14 +265,14 @@ never for the code it points at. The allowed sources are listed in the
   two parted: `CALATR` changed `A`, which the game uses as its next sprite
   number; `LDIRMV` left `DE` where the next chunk could not follow; `DCOMPR`
   left a different `A`. With the five contracts matched it plays the
-  VG-8020's demo ([`calatr_probe.out`](../../scratchpad/calatr_probe.out)).
+  VG-8020's demo ([`calatr_probe.out`](../../evidence/calatr_probe.out)).
 - **A BASIC-program cartridge did not run** (fixed 2026-10-12, D-BASICROM,
   reported by Vampier). A cartridge whose header's TEXT field points at a BASIC
   program in its page 2 is run at boot by the reference: the cartridge stays
   mapped at `&H8000`, `TXTTAB` is TEXT + 1, the variables start at `&HC000`,
   and it runs in `SCREEN 1` at width 29, with no header first; after `END` it
   can be LISTed. zerobas booted to its prompt. It now does the same
-  ([`basicrom_gate.out`](../../scratchpad/basicrom_gate.out), our own test
+  ([`basicrom_gate.out`](../../evidence/basicrom_gate.out), our own test
   cartridges). Vampier's game now starts, and then stops: its machine code
   keeps data in RAM that is free on the reference and is zerobas's own
   workspace here -- the RAM-usage gap, which is being closed.
@@ -283,12 +283,12 @@ never for the code it points at. The allowed sources are listed in the
   scan. A guard written for the random contents of RAM at power-on did not
   cover a true leftover value. The VG-8020 comes back to `Ok` with the
   program gone; zerobas now does the same
-  ([`resetboot_trace.out`](../../scratchpad/resetboot_trace.out)).
+  ([`resetboot_trace.out`](../../evidence/resetboot_trace.out)).
 - **The sub-ROM wore the MSX2 SUB-ROM's identity** (changed 2026-10-11,
   D-SUBSIG, Joost's ruling). It carried `"CD"` and wrote `EXBRSA`; on an
   MSX2, C-BIOS takes the first `"CD"` ROM it finds as the SUB-ROM, so ours
   would have captured `EXTROM`. Found while weighing more sub-ROM space
-  ([`subrom_arch_report.md`](../../scratchpad/subrom_arch_report.md)).
+  ([`subrom_arch_report.md`](../../evidence/subrom_arch_report.md)).
 - **On the CF-3300, Disk BASIC lives behind hooks** (D-CFARCH, 2026-09-15): 35
   claimed cells, all slot 3-1, and the disk ROM calls back into main BASIC to
   evaluate its arguments. Joost the same day: *"now update our disk basic to

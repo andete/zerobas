@@ -12,7 +12,7 @@ ROWS: list[tuple[str, str, str | None, str, str]] = [
     # reads"; with the image mounted it reads 707, and the coincidence that hid
     # the verb is gone.
     # 🎯 EVERY READBACK WAS MEASURED BEFORE THE ROW WAS WRITTEN, on BOTH machines
-    # (scratchpad/kwdrain_diskfinal.py, scratchpad/kwdrain_diskslow.py), and two
+    # (evidence/kwdrain_diskfinal.py, evidence/kwdrain_diskslow.py), and two
     # candidate rows were thrown away for being blind: a `CLOSE` row that reopened
     # channel 1 passed WITHOUT the close (zerobas lets #1 be reopened), and a
     # `FILES` row reading CSRLIN read 1 on zerobas and 0 on the CF-3300 because
@@ -126,7 +126,7 @@ ROWS: list[tuple[str, str, str | None, str, str]] = [
      "fixed. `[Z9]` on the screen half additionally says the program ran at all."),
     # 🏗️ D-KWT6 BATCH 1 (2026-09-27) — the T6 rung (Joost's ruling): ONE row per
     # error the REFERENCE raises for a form, in `stored` mode so ` in <line>` is
-    # compared. The set and each row's line come from scratchpad/t6enum_probe.py
+    # compared. The set and each row's line come from evidence/t6enum_probe.py
     # (-> t6enum_run.out, t6enum_exp.out); tools/kwerrset.py holds the set.
     ("t6abs2", 'a=abs()', 'PRINT ABS()', "stored",
      "PROVES-T6:2 FORM:magnitude"),
@@ -183,7 +183,7 @@ ROWS: list[tuple[str, str, str | None, str, str]] = [
     ("t6peek13", 'a=peek("A")', 'PRINT PEEK("A")', "stored",
      "PROVES-T6:13 FORM:address-read"),
     # 🏗️ D-KWT6 BATCH 2 (2026-09-27) — multi-argument functions and statements;
-    # each ARGUMENT got its own faults (scratchpad/t6enum_probe.py --batch=2 ->
+    # each ARGUMENT got its own faults (evidence/t6enum_probe.py --batch=2 ->
     # t6enum_b2.out). MKI$/CVI are EXCLUDED (Disk BASIC functions: the diskless
     # VG-8020 is the wrong oracle), and TAN's code 6 has NO row: its only case,
     # TAN(1E38), DIVERGES (ref Overflow, zb OK) and is filed.
@@ -317,7 +317,7 @@ ROWS: list[tuple[str, str, str | None, str, str]] = [
     ("t6mki2", 'a=mki$()', 'PRINT MKI$()', "stored",
      "NEEDS-DISK: PROVES-T6:2 FORM:int-to-string"),
     # D-MKEXTRA (2026-09-29): an EXTRA argument is Syntax error on the CF-3300 and
-    # read Type mismatch here (scratchpad/t6enum_b3.out). Guards, one per verb.
+    # read Type mismatch here (evidence/t6enum_b3.out). Guards, one per verb.
     ("t6mkix", 'a=mki$(1,1)', 'PRINT MKI$(1,1)', "stored",
      "NEEDS-DISK: FORM:int-to-string"),
     ("t6mksx", 'a=mks$(1,1)', 'PRINT MKS$(1,1)', "stored",
@@ -327,7 +327,7 @@ ROWS: list[tuple[str, str, str | None, str, str]] = [
     ("t6mki13", 'a=mki$("A")', 'PRINT MKI$("A")', "stored",
      "NEEDS-DISK: PROVES-T6:13 FORM:int-to-string"),
     # D-MKIRANGE (2026-09-29): a FLOAT argument is truncated, then overflows
-    # outside -32768..32767 (scratchpad/mkirange_run.out). The -32768.4 row is
+    # outside -32768..32767 (evidence/mkirange_run.out). The -32768.4 row is
     # the in-range edge, which read 32767 here -- a wrong value, not an error.
     ("t6mki6", 'a=mki$(32768)', 'PRINT MKI$(32768)', "stored",
      "NEEDS-DISK: PROVES-T6:6 FORM:int-to-string"),
@@ -366,7 +366,7 @@ ROWS: list[tuple[str, str, str | None, str, str]] = [
     ("t6dskf62", 'a=dskf(9)', 'PRINT DSKF(9)', "stored",
      "NEEDS-DISK: PROVES-T6:62 FORM:free-space"),
     # D-DSKFRANGE (2026-09-29): a BYTE first, then a drive -- 5 for a value that
-    # is not a byte, where this read 62 (scratchpad/t6enum_b3.out). 256 guards
+    # is not a byte, where this read 62 (evidence/t6enum_b3.out). 256 guards
     # the other side of the byte.
     ("t6dskf5", 'a=dskf(-1)', 'PRINT DSKF(-1)', "stored",
      "NEEDS-DISK: PROVES-T6:5 FORM:free-space"),
@@ -532,7 +532,7 @@ ROWS: list[tuple[str, str, str | None, str, str]] = [
     ("t6errorr5", 'error 0', 'ERROR 0', "stored",
      "PROVES-T6:5 FORM:raise"),
     # D-ERRORARG (2026-10-24): the expression's own faults, then the byte range,
-    # then the statement end (scratchpad/errorarg_run.out). zerobas read 5 for
+    # then the statement end (evidence/errorarg_run.out). zerobas read 5 for
     # the first three and RAISED 1 for `ERROR 1,1`.
     ("t6errorr13", 'error "A"', 'ERROR "A"', "stored",
      "PROVES-T6:13 FORM:raise"),
@@ -630,7 +630,7 @@ ROWS: list[tuple[str, str, str | None, str, str]] = [
     ("t6clearss7", 'clear 30000', 'CLEAR 30000', "stored",
      "PROVES-T6:7 FORM:string-space"),
     # D-CLEARWRAP (2026-11-01): the fit sum wrapped past 65535 and `CLEAR 32767`
-    # was ACCEPTED and hung zerobas (scratchpad/clearwrap_run.out).
+    # was ACCEPTED and hung zerobas (evidence/clearwrap_run.out).
     ("t6clearss7w", 'clear 32767', 'CLEAR 32767', "stored",
      "PROVES-T6:7 FORM:string-space"),
     ("t6clearss13", 'clear "A"', 'CLEAR "A"', "stored",
@@ -707,7 +707,7 @@ ROWS: list[tuple[str, str, str | None, str, str]] = [
      "PROVES-T6:2 FORM:letter-range"),
     # 🎚️ D-KWT6 BATCH 7 (2026-09-27): graphics statements, device functions,
     # ON/KEY/FN, PLAY and SET -- each the FIRST case per (form, code) that the
-    # reference answered in scratchpad/t6enum_b7.out. Every row DECLARES its
+    # reference answered in evidence/t6enum_b7.out. Every row DECLARES its
     # SUBJECT: the graphics ones open with `SCREEN 2:` and the FN ones with a
     # DEF FN, so the first keyword is not what the row is about.
     ('t7psetcolourexplicit2', 'screen 2:pset(10)', 'SCREEN 2:PSET(10)', "stored",

@@ -55,7 +55,7 @@ have (`subprocess.run(..., check=True)` at module or `run()` level). A test that
 
 ## 3. 🔬 Falsified — four arms, and the first RED arm was WRONG
 
-`scratchpad/pasmosay_falsify.py`. A hook that prints is only half the claim; one
+`evidence/pasmosay_falsify.py`. A hook that prints is only half the claim; one
 that prints on *everything* is noise, and noise is what gets `except: pass`
 written.
 

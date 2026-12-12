@@ -83,8 +83,8 @@ Error 6
 ```
 
 Run on the VG-8020 and on zerobas on 2026-10-09; both print exactly this
-([`kwdoc_space_s.out`](../../scratchpad/kwdoc_space_s.out), from
-[`kwdoc_examples.py`](../../scratchpad/kwdoc_examples.py)).
+([`kwdoc_space_s.out`](../../evidence/kwdoc_space_s.out), from
+[`kwdoc_examples.py`](../../evidence/kwdoc_examples.py)).
 
 ## The specification
 
@@ -103,7 +103,7 @@ The tables are generated from the checks, so a sentence here cannot say more tha
 
 **Evidence.** One probe, [`probes/basic/spec/kstr.py`](../../probes/basic/spec/kstr.py) (the strings region's
 second, on the shared RAM-record harness [`ramrec.py`](../../probes/basic/spec/ramrec.py)), typed on both
-machines; run file [`scratchpad/KST_run1.out`](../../scratchpad/KST_run1.out) (2026-11-24; zerobas's side on that
+machines; run file [`evidence/KST_run1.out`](../../evidence/KST_run1.out) (2026-11-24; zerobas's side on that
 day's build). Before every case the string result variable `R$` holds `CHR$(250)` and the numeric one `R` holds
 -12345, so an error, which assigns nothing, cannot read as a result, and a result written to the wrong kind of
 variable is seen. A string result is read through `VARPTR` and `PEEK`, never through a string function: its length,
@@ -147,7 +147,7 @@ None known.
 
 The one rung not yet proven is **RAM usage**: `SPACE$` changes free memory by
 the same amount on both machines, but the set of work-area cells written
-differs ([`kwram_full.out`](../../scratchpad/kwram_full.out)). Nothing a
+differs ([`kwram_full.out`](../../evidence/kwram_full.out)). Nothing a
 program can observe through `FRE` differs. No keyword has this rung yet.
 
 ## On later generations (MSX2, MSX2+)
@@ -158,7 +158,7 @@ program can observe through `FRE` differs. No keyword has this rung yet.
 
 - [A] Direct mode: every case ran inside a program.
 - [A] An argument's own error was measured with one kind (`1/0`, error 11); that any error of the argument wins is assumed.
-- [A] Which work-area cells the call writes (the RAM-usage rung, [`kwram_full.out`](../../scratchpad/kwram_full.out)).
+- [A] Which work-area cells the call writes (the RAM-usage rung, [`kwram_full.out`](../../evidence/kwram_full.out)).
 - [A] String space at other `CLEAR` sizes than 200 (and the default, which is 200): the room rule is measured there,
   and at 0 and 5 bytes free beside other strings (FR).
 - [A] "After `CLEAR 600`, `LEN(SPACE$(255))` is 255" (the details) rests on D-SPCLAMP's measurement

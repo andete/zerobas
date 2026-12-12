@@ -73,8 +73,8 @@ Error 13
 ```
 
 Run on the VG-8020 and on zerobas on 2026-10-09; both print exactly this
-([`kwdoc_len.out`](../../scratchpad/kwdoc_len.out), from
-[`kwdoc_examples.py`](../../scratchpad/kwdoc_examples.py)).
+([`kwdoc_len.out`](../../evidence/kwdoc_len.out), from
+[`kwdoc_examples.py`](../../evidence/kwdoc_examples.py)).
 
 ## The specification
 
@@ -93,7 +93,7 @@ The tables are generated from the checks, so a sentence here cannot say more tha
 
 **Evidence.** One probe, [`probes/basic/spec/kstr.py`](../../probes/basic/spec/kstr.py) (the strings region's
 second, on the shared RAM-record harness [`ramrec.py`](../../probes/basic/spec/ramrec.py)), typed on both
-machines; run file [`scratchpad/KST_run1.out`](../../scratchpad/KST_run1.out) (2026-11-24; zerobas's side on that
+machines; run file [`evidence/KST_run1.out`](../../evidence/KST_run1.out) (2026-11-24; zerobas's side on that
 day's build). Before every case the string result variable `R$` holds `CHR$(250)` and the numeric one `R` holds
 -12345, so an error, which assigns nothing, cannot read as a result, and a result written to the wrong kind of
 variable is seen. A string result is read through `VARPTR` and `PEEK`, never through a string function: its length,
@@ -132,7 +132,7 @@ None known.
 The one rung not yet proven is **RAM usage**: `LEN` changes free memory by
 the same amount on both machines, but the VG-8020 writes a few work-area cells
 that zerobas does not
-([`kwram_full.out`](../../scratchpad/kwram_full.out)). Nothing a program can
+([`kwram_full.out`](../../evidence/kwram_full.out)). Nothing a program can
 observe through `FRE` differs. No keyword has this rung yet.
 
 ## On later generations (MSX2, MSX2+)
@@ -143,7 +143,7 @@ observe through `FRE` differs. No keyword has this rung yet.
 
 - [A] Direct mode: every case ran inside a program.
 - [A] An argument's own error was measured with one kind (`1/0`, error 11); that any error of the argument wins is assumed.
-- [A] Which work-area cells the call writes (the RAM-usage rung, [`kwram_full.out`](../../scratchpad/kwram_full.out)).
+- [A] Which work-area cells the call writes (the RAM-usage rung, [`kwram_full.out`](../../evidence/kwram_full.out)).
 - [A] The result's numeric TYPE: it is assigned to a double variable, so whether the function returns an integer is not seen; only its value is.
 - [A] The sources kept (R-LEN-KEEP) are compared by their digest -- length, first and last byte, the sum and the sum of position x byte -- not byte for byte, and not by where they lie: a string's address is not kept by BASIC itself (garbage collection moves strings), so it is not a rule.
 - [A] `LEN(STR$(12))` is 3 (the details) rests on the example, not on a rule here.
@@ -165,7 +165,7 @@ observe through `FRE` differs. No keyword has this rung yet.
 - **A space before the parenthesis** was checked when other string functions
   were found to reject it (D-NUMSPACE, 2026-09-09): `LEN ("ABCDEFG")` already
   worked on all three machines
-  ([`numspace_run.out`](../../scratchpad/numspace_run.out)).
+  ([`numspace_run.out`](../../evidence/numspace_run.out)).
 
 ## Where it lives
 

@@ -84,8 +84,8 @@ Error 13
 The width is already 40, so line 20 does nothing and the listing stays on the
 screen. A `WIDTH` to any other value would have cleared it.
 Run on the VG-8020 and on zerobas on 2026-10-09; both print exactly this
-([`kwdoc_width.out`](../../scratchpad/kwdoc_width.out), from
-[`kwdoc_examples.py`](../../scratchpad/kwdoc_examples.py)).
+([`kwdoc_width.out`](../../evidence/kwdoc_width.out), from
+[`kwdoc_examples.py`](../../evidence/kwdoc_examples.py)).
 
 ## Differences from the reference
 
@@ -103,8 +103,8 @@ not the same.
   VG-8020 and the CF-3300, `WIDTH` and `SCREEN` set the work-area cell
   `CLMLST` (`&HF3B2`, where `PRINT`'s last comma zone starts) from the new
   width: 14 at `WIDTH 28` to `40`, 0 below. It is 14 at power-on. zerobas left
-  it at 0 ([`clmlst_probe1.out`](../../scratchpad/clmlst_probe1.out),
-  [`clmlst_probe3.out`](../../scratchpad/clmlst_probe3.out)). Only a program
+  it at 0 ([`clmlst_probe1.out`](../../evidence/clmlst_probe1.out),
+  [`clmlst_probe3.out`](../../evidence/clmlst_probe3.out)). Only a program
   that reads the cell with `PEEK` could see it.
 - **`WIDTH` resets `POS(0)` to 0** (fixed 2026-10-30, D-POSTTY); `CLS` and
   `SCREEN` do not. See [`POS`](POS.md).

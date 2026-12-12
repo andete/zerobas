@@ -100,8 +100,8 @@ Error 53
 ```
 
 Run on the CF-3300 and on zerobas on 2026-10-09; both print exactly this
-([`kwdoc_bload.out`](../../scratchpad/kwdoc_bload.out), from
-[`kwdoc_examples.py`](../../scratchpad/kwdoc_examples.py)).
+([`kwdoc_bload.out`](../../evidence/kwdoc_bload.out), from
+[`kwdoc_examples.py`](../../evidence/kwdoc_examples.py)).
 
 ## Differences from the reference
 
@@ -120,9 +120,9 @@ saved binary to try it on).
   with a `*` or `?` in the name are `Bad file name`, even when a file matches;
   zerobas wrote a file literally named `P???????.BAS`, or loaded the first match.
   `KILL`, `NAME`, `FILES` and `COPY` take wildcards on both
-  ([`wildsave_snap_cf.out`](../../scratchpad/wildsave_snap_cf.out),
-  [`wildload_snap_cf.out`](../../scratchpad/wildload_snap_cf.out),
-  [after](../../scratchpad/wildsave_after.out)).
+  ([`wildsave_snap_cf.out`](../../evidence/wildsave_snap_cf.out),
+  [`wildload_snap_cf.out`](../../evidence/wildload_snap_cf.out),
+  [after](../../evidence/wildsave_after.out)).
 
 - **A tape load used more stack than the reference, low enough for the file to
   land on it** (fixed 2026-10-23, D-BLOADSTK). A program that does not `CLEAR`
@@ -134,9 +134,9 @@ saved binary to try it on).
   another ROM; the load now runs without it, and the stack stays above that
   area (`&HF084`). It surfaced when an unrelated change moved code by 52 bytes:
   which return address the file hit had been luck
-  ([VG-8020](../../scratchpad/bloadstk_vg.out),
-  [before](../../scratchpad/bloadstk_zb_after_deffnvar.out),
-  [after](../../scratchpad/bloadstk_zb_after_fix.out)).
+  ([VG-8020](../../evidence/bloadstk_vg.out),
+  [before](../../evidence/bloadstk_zb_after_deffnvar.out),
+  [after](../../evidence/bloadstk_zb_after_fix.out)).
 - **A tape `BLOAD"CAS:…",R,offset` jumped to the wrong address** (fixed
   2026-10-19, D-CASOFS2X). The bytes landed at start + offset, as on the
   reference, but the tape path added the offset a second time after the data,
@@ -174,13 +174,13 @@ saved binary to try it on).
   back garbage when the loaded bytes happened to look like a `FIELD` entry, and
   `LSET` / `ERASE` touching the disk's field table. The test loads over the
   whole range and then runs each of these
-  ([`wszero_s10_rows.out`](../../scratchpad/wszero_s10_rows.out)). Since
+  ([`wszero_s10_rows.out`](../../evidence/wszero_s10_rows.out)). Since
   2026-10-16 none of zerobas's state is left there and the ceiling is
   `&HF380`, so a loader that does *not* `CLEAR` first finds the stack where the
   VG-8020 has it: a load at `&HE000`–`&HF07F` without `CLEAR` stopped the
   program on zerobas and now runs as on the VG-8020
-  ([`wszero_s15_before.out`](../../scratchpad/wszero_s15_before.out),
-  [`wszero_s15_rows.out`](../../scratchpad/wszero_s15_rows.out), `noclear3`).
+  ([`wszero_s15_before.out`](../../evidence/wszero_s15_before.out),
+  [`wszero_s15_rows.out`](../../evidence/wszero_s15_rows.out), `noclear3`).
 - **A `,R` program that loads a BASIC program lost it to its own variables**
   (fixed 2026-10-15, D-VARTABADOPT). Some loaders' machine code loads the next
   BASIC program and sets the end-of-program pointer (`VARTAB`, `&HF6C2`)
@@ -207,7 +207,7 @@ saved binary to try it on).
   2026-10-11, D-CASRBRK). The VG-8020 stops the read and says `Device I/O
   error` (19); zerobas read on to the end, because its cassette routines
   never looked at the keyboard after the search
-  ([`casrbrk_diag.out`](../../scratchpad/casrbrk_diag.out)).
+  ([`casrbrk_diag.out`](../../evidence/casrbrk_diag.out)).
   Broken in the six bytes that give the load addresses, `BLOAD` read
   garbage for them and loaded the tape over the wrong memory — the screen
   came back as noise. Under `ON ERROR` the VG-8020 raises 19 in the line.
@@ -215,8 +215,8 @@ saved binary to try it on).
   a long `BLOAD` from disk kept `TIME` running for none of its work here,
   against 48 % on the CF-3300; now 45 %. After the first sector every disk transfer came back with
   interrupts off, so keys typed meanwhile were lost too; now each one gives
-  back the state it found ([before](../../scratchpad/verbclock_run.out),
-  [after](../../scratchpad/verbclock_bldi.out)). `make loaddi-acceptance`
+  back the state it found ([before](../../evidence/verbclock_run.out),
+  [after](../../evidence/verbclock_bldi.out)). `make loaddi-acceptance`
   has a `bload` row.
 
 - **A named tape `BLOAD` loaded the wrong file, silently** (fixed 2026-10-08,
@@ -224,12 +224,12 @@ saved binary to try it on).
   `BLOAD "CAS:X"` loaded whichever came first. It now searches like every
   other tape verb, prints the same `Found:` and `Skip :` rows as the VG-8020,
   and the other tape loaders step over binary files instead of stopping on
-  them ([`casbin_before.out`](../../scratchpad/casbin_before.out)).
+  them ([`casbin_before.out`](../../evidence/casbin_before.out)).
 - **The offset was not implemented** (fixed 2026-10-07, D-BLOADOFS). The
   CF-3300 took `BLOAD "X.BIN",Q` as "load at offset Q"; zerobas refused it.
   Measuring the offset showed it moves the exec address too, wraps round
   64 KB, and is parsed before the disk is touched
-  ([`bloadofs_after.out`](../../scratchpad/bloadofs_after.out)).
+  ([`bloadofs_after.out`](../../evidence/bloadofs_after.out)).
 - **`BLOAD` ended the line** (fixed 2026-09-28, D-SAVECOLON), so
   `BLOAD "X.BIN":DEFUSR=&HC000` never set the `USR` address.
 - **A file that is not a BSAVE file printed `load error` and carried on**

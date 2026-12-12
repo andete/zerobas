@@ -5,7 +5,7 @@ SPDX-License-Identifier: BSD-2-Clause
 
 # `BEEP` (sub-ROM $017D) — sound the beep set by SET BEEP
 
-> **Spec:** DRAFT 1 (2026-11-23): MEASURED on the HB-F900, NMS 8250 and FS-A1WSX ([xsubbeep.asm](../../../probes/bios/spec/xsubbeep.asm), [scratchpad/AE_xsubbeep_msx2.out](../../../scratchpad/AE_xsubbeep_msx2.out), decoded by [xsubbeep_decode.py](../../../scratchpad/xsubbeep_decode.py)).
+> **Spec:** DRAFT 1 (2026-11-23): MEASURED on the HB-F900, NMS 8250 and FS-A1WSX ([xsubbeep.asm](../../../probes/bios/spec/xsubbeep.asm), [evidence/AE_xsubbeep_msx2.out](../../../evidence/AE_xsubbeep_msx2.out), decoded by [xsubbeep_decode.py](../../../evidence/xsubbeep_decode.py)).
 >
 > Goldfish pass 1 (test writer) 2026-11-23: 8 findings, 6 measured (cases 18-26 added to the probe, run again), 1 moved to open (another CPU speed, BP-14); 1 figure corrected (the summary's 36 ms).
 
@@ -25,7 +25,7 @@ PSG sequence for each of the 16 settings. C-BIOS's MSX2 / MSX2+ sub-ROM BEEP wri
 
 Tags as on the [concept page](../concepts/clock-and-misc.md#references-subject-citation-tags).
 **[M XB n]**: case n of [xsubbeep.asm](../../../probes/bios/spec/xsubbeep.asm), run 2026-11-23 on all three
-references with `--fresh` (empty clock-chip state), [scratchpad/AE_xsubbeep_msx2.out](../../../scratchpad/AE_xsubbeep_msx2.out).
+references with `--fresh` (empty clock-chip state), [evidence/AE_xsubbeep_msx2.out](../../../evidence/AE_xsubbeep_msx2.out).
 Before each case: PSG R0-R13 := $A1 $02 $B3 $04 $C5 $06 $17 $B8 $09 $0A $0B $5C $1D $0E, block 2 register 10 := V
 through the clock IC's ports (no reset in between), BC $1357, DE $2468, HL $369C, IY $8765, A $C3. Cases 0-15:
 V = 0-15 through EXTROM, entered with DI; 16: V = $F through the main ROM's $00C0; 17: V = 6, entered with EI,
@@ -105,7 +105,7 @@ C-BIOS's MSX2 / MSX2+ builds (the subject), all three rows [M XB]:
 
 ## On the turbo R
 
-Measured 2026-11-23 (D-TRSPEC) on the FS-A1GT / FS-A1ST: every case writes the same PSG sequence as on the FS-A1WSX, with the same lengths, on both models; what differs is the microsecond timestamps (the turbo R reaches each case earlier), PSG R14 bit 7 (0: no cassette input), unwritten record bytes (power-on RAM), and C after the call: $29, not $D0 (an unpublished register, as the main ROM's [BEEP](../../bios/BEEP.md) leaves it) [M] ([AE_trall/xsubbeep.out](../../../scratchpad/AE_trall/xsubbeep.out); overview: [turbor/remeasured.md](../../turbor/remeasured.md)).
+Measured 2026-11-23 (D-TRSPEC) on the FS-A1GT / FS-A1ST: every case writes the same PSG sequence as on the FS-A1WSX, with the same lengths, on both models; what differs is the microsecond timestamps (the turbo R reaches each case earlier), PSG R14 bit 7 (0: no cassette input), unwritten record bytes (power-on RAM), and C after the call: $29, not $D0 (an unpublished register, as the main ROM's [BEEP](../../bios/BEEP.md) leaves it) [M] ([AE_trall/xsubbeep.out](../../../evidence/AE_trall/xsubbeep.out); overview: [turbor/remeasured.md](../../turbor/remeasured.md)).
 
 ## Open (not measured)
 

@@ -21,7 +21,7 @@
 ; The clusters live in the FCB, as the CF-3300 keeps them while writing (measured): +26 the first
 ; cluster, +28 the last (the one being filled), +30 its index in the chain; the sector in it is
 ; derived from the random record (dwr_secidx).
-; Evidence: scratchpad/AE_bfiles_fcb.out, scratchpad/s10b_wip_measure.out.
+; Evidence: evidence/AE_bfiles_fcb.out, evidence/s10b_wip_measure.out.
 DOUT_FIRST      equ     26              ; the file's first cluster (0 = none yet)
 DOUT_CLUS       equ     28              ; the cluster being filled; +30 = its index in the chain
 ; Interrupts are on at entry (`ei`). The driver restores the caller's state around each sector op,
@@ -235,7 +235,7 @@ dk_clus:
                 call    get_rr
                 add     hl,bc
                 call    set_rr              ; the random record, 24 bits: a file may pass 64 KB, as on
-                ld      a,(ix+35)           ; the reference (scratchpad/AE_seq64k.out)
+                ld      a,(ix+35)           ; the reference (evidence/AE_seq64k.out)
                 adc     a,0
                 ld      (ix+35),a
 dwr_szcmp:                                  ; (wrrnd_extend's compare too: A:HL = the new size, A = 0)
@@ -298,7 +298,7 @@ wrblk_fcbstate:
 ; dwr_fail -- a record write failed. SAVE ,A's file (FCB #0) on a full disk keeps what is already on it:
 ; the CF-3300 stamps the file with the records that fit (measured), from FCB #0, whose size is the records
 ; written. Any other failure raises with the chain kept: the file is still open.
-; Evidence: scratchpad/savefull_run.out.
+; Evidence: evidence/savefull_run.out.
 dwr_fail:
                 ld      a,(DISKOP_ERR)
                 cp      66
@@ -364,7 +364,7 @@ root_pos:
 ; The copy goes through P1_BLIT (page 1 = RAM): a plain LDIR would read a DTA in $4000-$7FFF from
 ; this ROM in page 1, not the caller's bytes.
 ; CLEAN-ROOM: our own code and the typed COPY's disk image against the CF-3300's.
-; Evidence: scratchpad/AE_bigcopy32_new.out.
+; Evidence: evidence/AE_bigcopy32_new.out.
 dta_rec:
                 ld      bc, RECSIZE
 dta_chunk:
@@ -503,7 +503,7 @@ msn_txt:
 ms_filo:
                 ld      a,(hl)
                 cp      2                   ; output (APPEND's too); a random file is Bad file mode, as on the
-                jp      nz,filo_mode        ; VG-8020 + NMS 1200 (scratchpad/AE_fix3_close_after.out)
+                jp      nz,filo_mode        ; VG-8020 + NMS 1200 (evidence/AE_fix3_close_after.out)
                 ei                          ; a full record is sector I/O
                 ld      iy,10
                 call    chd_top             ; IX = past slot 4
@@ -560,7 +560,7 @@ ms_ntfl:
                 cp      2
                 jr      nz,mnt_rnd
                 ld      (hl),4              ; random first: a flush that fails leaves a random file, whose next CLOSE
-                call    msc_out             ; writes the entry only (the CF-3300; scratchpad/AE_fix3_before.out)
+                call    msc_out             ; writes the entry only (the CF-3300; evidence/AE_fix3_before.out)
                 jr      mnt_cls
 mnt_rnd:
                 cp      4

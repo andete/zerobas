@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Decide position-independence for byte-identical spans.
 
-`scratchpad/dupspan_sweep.py` finds byte-identical label-to-label spans in the
+`evidence/dupspan_sweep.py` finds byte-identical label-to-label spans in the
 main image but cannot decide whether collapsing one onto another is safe.  This
 tool asks the ROM bytes instead of a proxy.
 

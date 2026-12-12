@@ -1,7 +1,7 @@
 # D-PUSTAR — `PRINT USING`'s `**` asterisk fill
 
 **Status:** shipped 2026-09-03. **Probe:** `probes/basic/basic_probe_pusing.py`.
-**Knives:** `scratchpad/pustar_knives.py`.
+**Knives:** `evidence/pustar_knives.py`.
 
 The first of `PRINT USING`'s six missing format specifiers. D-PUSING found them
 (header deferred to *"Phase-3 floats"*, which had arrived) and filed the item
@@ -835,7 +835,7 @@ because the probe's boot and step budgets are **emulated** seconds and openMSX
 runs well above real time. That is an explanation, not a measurement, and a gate
 that is suspiciously cheap is exactly the kind that turns out not to measure.
 
-`scratchpad/pugate_blindness.py` breaks the ROM four ways and requires the gate to
+`evidence/pugate_blindness.py` breaks the ROM four ways and requires the gate to
 notice each:
 
 | mutant | plant | gate |

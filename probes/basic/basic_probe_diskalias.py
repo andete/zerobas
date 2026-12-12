@@ -14,7 +14,7 @@ DRAW's S and A are PERSISTENT (spec G6 §4: only a power-on resets them).
          (x 10..30), a scale overwritten with the FAT count 2 is 5 px.
   hook   VDP(7)=4 (writes G8N), then DSKF(0) -- does the disk still answer?
 
-MEASURED before the fix (scratchpad/diskalias_probe.out): the CF-3300 kept S8,
+MEASURED before the fix (evidence/diskalias_probe.out): the CF-3300 kept S8,
 zerobas drew 5 px -- the mount wrote the FAT count over the scale. Fixed by RAM
 order step 2b (disk.rom's cell block moved to the diskless floor, under every
 basic cell). `scale0` is the control (no disk access), `hook` writes G8N, which

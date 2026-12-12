@@ -4,7 +4,7 @@
 ; XPCMWAVSQ -- tr6: PCMREC with a 1 kHz square wave (+-16384 of 32768, xpcmwav_mk.py's sq1k) in
 ; the PCM input, R800 DRAM mode. Frame: probes/bios/spec/xpcmwav.inc. Cases: 0-3 rate codes 3, 2, 1, 0 (256 bytes
 ; each); 4 threshold 1 (A $0B); 5 compression (A $07); 6 threshold 15 (A $7B) -- last, it may never return.
-; Run: python3 tools/agent_wt.py tr6 -- python3 scratchpad/xpcmwav_mk.py, then
+; Run: python3 tools/agent_wt.py tr6 -- python3 evidence/xpcmwav_mk.py, then
 ;      python3 -u probes/bios/biosl_run.py probes/bios/spec/xpcmwavsq.asm --row turbor
 ;
 ; @wavin $ZEROBAS_TMP/xpcmwav_sq1k.wav

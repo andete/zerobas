@@ -9,7 +9,7 @@
 ; Run: python3 -u probes/bios/biosl_run.py probes/bios/spec/xtrdsk2d.asm --row turbor
 ;
 ; (xbsys2's header follows.)
-; XBSYS2 -- the BDOS system functions through $F37D, round 2, answering review pass 1 (scratchpad/
+; XBSYS2 -- the BDOS system functions through $F37D, round 2, answering review pass 1 (evidence/
 ; BSYS_review1.md): SDATE / GDATE of a non-Sunday (is GDATE's A the day of the week; is SDATE's A 0 "accepted"); what a
 ; refused SDATE leaves; SDATE / STIME edges; what ALLOC's IX / IY point AT; ALLOC with E 1; what DSKRST resets (the
 ; current drive, after SELDSK 1). XBSYS1's frame (probes/bios/spec/xbsys1.asm); the record grows to 23 bytes: XBSYS1's

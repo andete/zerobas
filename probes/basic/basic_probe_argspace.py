@@ -5,7 +5,7 @@
 in front of a string function's STRING argument is ignored, as on the VG-8020.
 
 Found 2026-10-31 by a D-REREAD batch 7 reviewer and measured the same day
-(scratchpad/argspace_run.out, scratchpad/argspace_sprite_probe.py): zerobas raised
+(evidence/argspace_run.out, evidence/argspace_sprite_probe.py): zerobas raised
 Type mismatch for `STRING$(2, "AB")`, `LEFT$( "ABCDE",2)` and relatives, because
 three sites stepped past the delimiter with `inc hl`, which skips nothing. The
 program prints each answer and ends; both zerobas targets against the VG-8020,
@@ -19,7 +19,7 @@ REPO = os.path.dirname(os.path.dirname(HERE))
 sys.path.insert(0, os.path.join(REPO, "probes", "programs"))
 import run_programs                                  # noqa: E402
 
-PROG, ROWS = "scratchpad/argspace_measure.bas", 8
+PROG, ROWS = "evidence/argspace_measure.bas", 8
 
 
 def main():

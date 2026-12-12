@@ -106,7 +106,7 @@ repl_read:
 ; --- repl_abort: a typed line abandoned with Ctrl-C / Ctrl-STOP ------------
 ; No prompt: the VG-8020 opens a fresh line and prints nothing. The newline is
 ; unconditional -- on an empty prompt line it still moves down one row.
-; Evidence: scratchpad/stopinput_a.out.
+; Evidence: evidence/stopinput_a.out.
 repl_abort:
                 call    print_crlf
                 jr      repl_read
@@ -175,7 +175,7 @@ rl_col0:
                 ; The bottom row's two LINTTB entries are left as they are, as the
                 ; VG-8020 does (docs/bios/PINLIN.md R-L-INSLT); the repack's scroll
                 ; moves the whole table and marks its new row $AF.
-                ; Evidence: scratchpad/XLIN5_run3.out.
+                ; Evidence: evidence/XLIN5_run3.out.
 rl_wait:
                 ; The block cursor is up while the editor waits for a key and down
                 ; while the tenant edits (sub/cursor.asm).
@@ -242,7 +242,7 @@ rl_break:                                   ; Ctrl-STOP while a line is read:
 ; after a break. Not held: return at once, keeping any typeahead. (Our break is
 ; seen in the matrix before the keyboard scan queues the ^C, so the break itself
 ; cannot empty it.)
-; Evidence: scratchpad/stopempty_a.out, scratchpad/stopkey_run.out.
+; Evidence: evidence/stopempty_a.out, evidence/stopkey_run.out.
 rl_release_kil:
                 xor     a                   ; a press at the prompt is the prompt's
                 ld      (INTFLG),a          ; -- it must not break the next RUN
@@ -275,7 +275,7 @@ rl_cursor:
 ; The mode switch clears the screen, and the VG-8020 comes back with its
 ; function-key line, so the switch is followed by key_repaint -- only when there
 ; was a switch: in SCREEN 0/1 nothing is touched.
-; Evidence: scratchpad/scr1prompt_probe.py.
+; Evidence: evidence/scr1prompt_probe.py.
 txt_mode:
                 ld      a,(SCRMOD)
                 cp      2

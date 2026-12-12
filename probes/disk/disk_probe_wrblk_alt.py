@@ -86,13 +86,13 @@ def run_once(machine: str, dsk: str, boot_s: int, end_s: int, timeout: float,
     not (RT.run's own note), so stock gets AUTOEXEC only and ours one typed
     command.
     🔴 THAT PREMISE NO LONGER HOLDS (2026-10-22): zerobas's DOS boot runs
-    AUTOEXEC.BAT now (scratchpad/dosbasic_autoexec.out), so with a typed command
+    AUTOEXEC.BAT now (evidence/dosbasic_autoexec.out), so with a typed command
     ours ran it TWICE -- the very re-run this docstring warns about. Every
     caller passes type_cmd=False; the typing arm stays for a disk without one."""
     import signal, subprocess as sp, time
     # type_cmd=False (D-P1RDBLK, 2026-10-22): zerobas's DOS boot DOES run
     # AUTOEXEC.BAT now (basent_body reached from AUTOEXEC's own `BASIC` at T14.4,
-    # scratchpad/dosbasic_autoexec.out), so a probe whose AUTOEXEC.BAT already
+    # evidence/dosbasic_autoexec.out), so a probe whose AUTOEXEC.BAT already
     # runs the command must not type it on top -- the keys then land during the
     # BASENT restart, and typed capitals hold SHIFT, the boot's "no disk ROM".
     typed = "" if (machine == RT.REF_MACHINE or not type_cmd) else \

@@ -32,7 +32,7 @@ References: the Philips VG-8020's main BIOS, alone (row `N`) and with an NMS 120
 (row `D`). Ours: the C-BIOS repack, diskless on row `N`, the disk build on `D`.
 
 **Evidence.** **[XS rNN]**: case `NN` of the XSET probe, run 4, on row `r`, both rows in
-[`scratchpad/XSET_run4.out`](../../scratchpad/XSET_run4.out) (the two rows recorded the same bytes).
+[`evidence/XSET_run4.out`](../../evidence/XSET_run4.out) (the two rows recorded the same bytes).
 `probes/bios/spec/xset.asm` documents the presets, the table sets, the case table and the 112-byte
 record:
 - Before each case the probe sets, by hand: the 20 screen-table cells TXTNAM ($F3B3) .. MLTPAT
@@ -86,7 +86,7 @@ record:
 
 ## On later generations (MSX2, MSX2+)
 
-Measured 2026-11-23 on the HB-F900 and NMS 8250 (MSX2) and the FS-A1WSX (MSX2+): this page's probes through `probes/bios/biosl_run.py --row msx2all` -- [scratchpad/AE_m1on2/xset.out](../../scratchpad/AE_m1on2/xset.out); triage: [scratchpad/m1on2-triage-slots.md](../../scratchpad/m1on2-triage-slots.md).
+Measured 2026-11-23 on the HB-F900 and NMS 8250 (MSX2) and the FS-A1WSX (MSX2+): this page's probes through `probes/bios/biosl_run.py --row msx2all` -- [evidence/AE_m1on2/xset.out](../../evidence/AE_m1on2/xset.out); triage: [evidence/m1on2-triage-slots.md](../../evidence/m1on2-triage-slots.md).
 
 | rule | MSX2 (HB-F900, NMS 8250) | MSX2+ (FS-A1WSX) |
 |---|---|---|
@@ -97,7 +97,7 @@ Measured 2026-11-23 on the HB-F900 and NMS 8250 (MSX2) and the FS-A1WSX (MSX2+):
 
 Machine differences, not the call's: the V9938 / V9958 holds more bits of R#2-R#6 than the MSX1's VDP (read back: R#2 $3F, R#4 $1F, R#5 $A5 / $FF whole, R#6 $25 from $A5), and drops R#0's bits 7 and 0 and R#1's bit 7.
 
-**On the turbo R** (FS-A1GT / FS-A1ST, measured 2026-11-23, D-TRSPEC): every case gives the same bytes as on the FS-A1WSX, on both models: the FS-A1WSX column above holds [M] ([AE_trall/xset.out](../../scratchpad/AE_trall/xset.out); overview: [turbor/remeasured.md](../turbor/remeasured.md)).
+**On the turbo R** (FS-A1GT / FS-A1ST, measured 2026-11-23, D-TRSPEC): every case gives the same bytes as on the FS-A1WSX, on both models: the FS-A1WSX column above holds [M] ([AE_trall/xset.out](../../evidence/AE_trall/xset.out); overview: [turbor/remeasured.md](../turbor/remeasured.md)).
 
 ## Open (not measured)
 

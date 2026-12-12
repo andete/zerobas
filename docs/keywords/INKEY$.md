@@ -63,8 +63,8 @@ Error 13
 Nothing is typed while it runs, so `INKEY$` returns the empty string.
 
 Run on the VG-8020 and on zerobas on 2026-10-09; both print exactly this
-([`kwdoc_inkey_s.out`](../../scratchpad/kwdoc_inkey_s.out), from
-[`kwdoc_examples.py`](../../scratchpad/kwdoc_examples.py)).
+([`kwdoc_inkey_s.out`](../../evidence/kwdoc_inkey_s.out), from
+[`kwdoc_examples.py`](../../evidence/kwdoc_examples.py)).
 
 ## Differences from the reference
 
@@ -82,8 +82,8 @@ the other does not. Nothing a program can observe through `FRE` differs.
   `A$=INKEY$` and its test can read `CHR$(3)` after `CONT`; STOP without CTRL
   queues nothing, and a break or an `ON STOP GOSUB` trap empties the buffer.
   zerobas queued nothing. It now does the same
-  ([before](../../scratchpad/stopkey_run2.out),
-  [after](../../scratchpad/stopkey_after_plain.out)). One difference is left,
+  ([before](../../evidence/stopkey_run2.out),
+  [after](../../evidence/stopkey_after_plain.out)). One difference is left,
   visible only in memory: zerobas empties the buffer when the key is let go,
   the VG-8020 at the break.
 

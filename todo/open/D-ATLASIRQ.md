@@ -2,14 +2,14 @@
       🎚️ TIER 2 — a gate that goes red on unchanged code costs a re-run each time and hides a real move behind "the
       atlas again".
       🤖 **AUTONOMOUS** — apparatus; no ruling needed.
-      📏 **MEASURED (2026-12-04):** `52b007d2e`'s committed scratchpad/ramatlas.json, generated in the gate worktree this
-        morning, was green against a re-run in the checkout (scratchpad/AE_1a_recheck.out), then RED against a re-run
-        of the same rev in the gate worktree (`--tier rerun-red`: scratchpad/AE_rerunred_1a.out; the battery's
+      📏 **MEASURED (2026-12-04):** `52b007d2e`'s committed evidence/ramatlas.json, generated in the gate worktree this
+        morning, was green against a re-run in the checkout (evidence/AE_1a_recheck.out), then RED against a re-run
+        of the same rev in the gate worktree (`--tier rerun-red`: evidence/AE_rerunred_1a.out; the battery's
         own lines in the gate log, not tracked) -- "4 written at other moments, e.g. $DB4D". A fresh `--run` in the worktree
         differs from the committed file ONLY in ZBD/basic and ZBD/dos, $DB49-$DB50 (56137-56144), and in OPPOSITE
         directions: the committed file had BASIC:1 writing $DB49-$DB4E on ZBD/basic and $DB49-$DB4C + $DB4F-$DB50 on
         ZBD/dos; the fresh run had it the other way round. Same disk image (cmp), same ROMs. Two runs of the check in
-        the checkout at 7eb9ecbda's tree: green both times (scratchpad/AE_atlas_flake_1.out, _2.out).
+        the checkout at 7eb9ecbda's tree: green both times (evidence/AE_atlas_flake_1.out, _2.out).
       🧭 **SUSPECT (not measured):** an interrupt landing at a different instruction pushes onto BASIC's stack at a
         different depth during the "BASIC:1" step -- the cells are 70-80 B under STKTOP ($DB99). Which input timing the
         step depends on is the first thing to measure.

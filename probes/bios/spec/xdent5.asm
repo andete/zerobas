@@ -2,7 +2,7 @@
 ; SPDX-License-Identifier: BSD-2-Clause
 ;
 ; XDENT5 -- GETDPB ($4016) and DSKCHG ($4013) with drive A EMPTY (no @disk), round 5 (review pass 2,
-; scratchpad/DENT_review2.md): does GETDPB touch the drive at all (its block is B's either way), and does DSKCHG's first
+; evidence/DENT_review2.md): does GETDPB touch the drive at all (its block is B's either way), and does DSKCHG's first
 ; call READ the disk or answer from a byte it keeps. XDENT1's frame and 30-byte record (probes/bios/spec/xdent1.asm).
 ; Steps (the entry, B, C):
 ;   0: GETDPB, drive A EMPTY: B $F9, C $F9

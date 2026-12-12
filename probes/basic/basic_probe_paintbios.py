@@ -17,7 +17,7 @@ does not use). Black-box: registers, work-area RAM, VRAM.
 
     python3 -u probes/basic/basic_probe_paintbios.py [--gate] [ROW ...]
 
-`make paintbios-acceptance` runs it; scratchpad/paintbios_probe.py is the development copy
+`make paintbios-acceptance` runs it; evidence/paintbios_probe.py is the development copy
 (paintbios_run.out .. paintbios_run11.out). A side with no reading is an instrument fault (2).
 """
 import os

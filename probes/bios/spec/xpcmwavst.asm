@@ -3,8 +3,8 @@
 ;
 ; XPCMWAVST -- tr6: PCMREC with a known input, R800 DRAM mode -- the staircase (32 levels, 8
 ; units apart, 10 ms each): one plain rate-code-3 recording of 3584 bytes (the transfer function).
-; Frame and record: probes/bios/spec/xpcmwav.inc; the WAV: scratchpad/xpcmwav_mk.py's stairs.
-; Run: python3 tools/agent_wt.py tr6 -- python3 scratchpad/xpcmwav_mk.py, then
+; Frame and record: probes/bios/spec/xpcmwav.inc; the WAV: evidence/xpcmwav_mk.py's stairs.
+; Run: python3 tools/agent_wt.py tr6 -- python3 evidence/xpcmwav_mk.py, then
 ;      python3 -u probes/bios/biosl_run.py probes/bios/spec/xpcmwavst.asm --row turbor
 ;
 ; @wavin $ZEROBAS_TMP/xpcmwav_stairs.wav

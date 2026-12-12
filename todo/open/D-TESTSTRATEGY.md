@@ -12,7 +12,7 @@
         a Makefile change that only edits DISK_PARTS / SUB_PARTS membership is a ROM change (those files), not
         "the gate harness" (FULL). (c) disk-mount-check: a script that starts no machine is not a hit -- 20 ALLOW
         entries, all edit scripts, went with it.
-      📏 **STARTING DATA:** the red tally over scratchpad/gate_wt/*.log (2026-12-05): tiers-md 28, ramatlas 19, todo-marker
+      📏 **STARTING DATA:** the red tally over evidence/gate_wt/*.log (2026-12-05): tiers-md 28, ramatlas 19, todo-marker
         13, todo-citation 12, ram-map 10, disk-mount 10, selftest-check 9, wall-assertion 7, unit-test 6, temp-root 6,
         switch-build 6, redundant-load 4, then a long tail of emulator suites at 1-3 each.
       ➡️ **WHEN PICKED UP:** write the strategy down (what each layer proves: unit, static bookkeeping, emulator

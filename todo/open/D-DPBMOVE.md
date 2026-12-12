@@ -2,7 +2,7 @@
       (Split off 2026-11-27 from D-CLAIM473's option 2.)
       🎚️ TIER 6 — only a cartridge that both breaks the MSX convention (a top claim) and sits before the disk ROM sees it.
       🤖 **AUTONOMOUS** — black box: $F355 / IX at the boot, the $50A9 pointers, the CF-3300 the reference.
-      MEASURED (scratchpad/claim_ix_probe.py, [AE_claim_dpb.out](../../scratchpad/AE_claim_dpb.out)): the CF-3300's $F355 = $F195 - N (N = 0, 300, 473) -- it
+      MEASURED (evidence/claim_ix_probe.py, [AE_claim_dpb.out](../../evidence/AE_claim_dpb.out)): the CF-3300's $F355 = $F195 - N (N = 0, 300, 473) -- it
       keeps NOTHING fixed below $F1C9. zerobas (1847a8949, option 1): DPB at $F195 ($F194 at exactly N = 473), $F355
       always names it, so a program following $F355 works; only the ADDRESS differs at N > 0. The $50A9 pointers
       (W50A9_RET_DE $F1AA) likely follow N on the CF-3300 too -- unmeasured.

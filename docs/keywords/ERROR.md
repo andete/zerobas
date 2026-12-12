@@ -92,8 +92,8 @@ Division by zero in 60
 ```
 
 Run on the VG-8020 and on zerobas on 2026-10-09; both print exactly this
-([`kwdoc_error.out`](../../scratchpad/kwdoc_error.out), from
-[`kwdoc_examples.py`](../../scratchpad/kwdoc_examples.py)).
+([`kwdoc_error.out`](../../evidence/kwdoc_error.out), from
+[`kwdoc_examples.py`](../../evidence/kwdoc_examples.py)).
 
 ## The specification
 
@@ -116,7 +116,7 @@ catches every error with ON ERROR / RESUME NEXT -- the keywords under test -- so
 the commands it names, and keeps the normalised screen (the prompt -- "Ok" there, "ZB" here, a deliberate difference
 -- read as one token). The model is kstop's small BASIC ([`kstop_model.py`](../../probes/basic/spec/kstop_model.py)),
 ONE interpreter for every screen-reading keyword probe: it types each case and predicts the WHOLE screen, every prompt
-included. Run file [`scratchpad/KER_run1.out`](../../scratchpad/KER_run1.out) (JSON, 2026-11-25).
+included. Run file [`evidence/KER_run1.out`](../../evidence/KER_run1.out) (JSON, 2026-11-25).
 - **[KER FX *i*]** (ERROR), the lines typed after NEW / CLS:
   0: `10 ERROR 11` / `RUN`
   1: `ERROR 11`
@@ -177,11 +177,11 @@ been able to rate `ERROR`'s test programs.
 - **Disk codes 67 and 71 had no text, and 60 to 65 were not the disk ROM's**
   (fixed 2026-12-03). A VG-8020 with no disk interface prints `Unprintable
   error` for every code from 60 to 71; with one, all twelve print
-  ([readings](../../scratchpad/AE_errtexts_vg.out)) -- so the texts are the
+  ([readings](../../evidence/AE_errtexts_vg.out)) -- so the texts are the
   disk interface's, not BASIC's. zerobas's disk ROM printed only 66 and 68
   to 70, its sub-ROM held 60 to 65, and 67 / 71 printed `Unprintable error`.
   All twelve are the disk ROM's now, so they also print under a foreign BASIC
-  ([readings](../../scratchpad/AE_errtexts_zb.out)).
+  ([readings](../../evidence/AE_errtexts_zb.out)).
 - **The diskless build printed disk texts** (fixed 2026-11-04, D-NODISKERRTXT).
   `ERROR 60` to `65` printed `Bad FAT` .. `File already exists` on the diskless
   build, because the sub-ROM keeps those six texts for both builds. The VG-8020
@@ -202,9 +202,9 @@ been able to rate `ERROR`'s test programs.
   reported 5 for every faulty expression, and raised `ERROR 1` before it saw
   the `,1`. It now uses the same argument reader and end-of-statement check as
   other statements, which give exactly that order; 15 cases agree
-  ([`errorarg_run.out`](../../scratchpad/errorarg_run.out),
-  [`errorarg_after.out`](../../scratchpad/errorarg_after.out), from
-  [`errorarg_probe.py`](../../scratchpad/errorarg_probe.py)).
+  ([`errorarg_run.out`](../../evidence/errorarg_run.out),
+  [`errorarg_after.out`](../../evidence/errorarg_after.out), from
+  [`errorarg_probe.py`](../../evidence/errorarg_probe.py)).
 - **An error did not stop a running program** (fixed 2026-07-18, the first
   slice of the error-handling work). zerobas printed the message and carried on
   with the next line; the VG-8020 stops. The same slice added the

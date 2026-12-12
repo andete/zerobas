@@ -1,6 +1,6 @@
 - [ ] **D-TAPEPHASE — Our tape cycles start high; the VG-8020's start low (the signal is inverted)**
       🎚️ TIER 6 — every edge (filed 2026-11-21).
-      🤖 **AUTONOMOUS** — Found by scratchpad/castrace_lead.py run 4 (scratchpad/CASTRACE_LEAD_run4.out, a CSAVE on
+      🤖 **AUTONOMOUS** — Found by evidence/castrace_lead.py run 4 (evidence/CASTRACE_LEAD_run4.out, a CSAVE on
       each machine, a watchpoint on the PPI's cassette-out bit): the VG-8020's start bit is LO 1487-1568 T then HI
       1492, its leader ends on a HI half; zerobas's start bit is HI 1504 then LO 1493-1498, its leader ends on a LO half
       -- every cycle the other way up. The VG-8020 reads our recordings anyway (cassave-acceptance's reference-load leg)

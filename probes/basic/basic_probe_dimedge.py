@@ -7,10 +7,10 @@ DIM and a line store may reach, VG-8020 vs zerobas.
             memory in 10`) or FITTED (anything after line 10: the next statement
             may itself run out, as on the reference, which is why no row reads a
             value at the edge). The VG-8020 fits from K=109 and refuses at 108
-            (scratchpad/dimedge_scan_pre.out, K one by one). X EXISTS FIRST since
+            (evidence/dimedge_scan_pre.out, K one by one). X EXISTS FIRST since
             2026-10-17: a LET whose target is new reads FRE(0) 11 B lower on the
             VG-8020, which creates the target before the right side
-            (scratchpad/freabs_run.out) -- a separate difference, not the edge,
+            (evidence/freabs_run.out) -- a separate difference, not the edge,
             and closed by D-LETNEWFIRST (2026-10-19: zerobas creates first too);
             X=0 stays first so the rows read the edge alone.
             ("fits from 110" stood here until then; it was stale.)
@@ -22,7 +22,7 @@ DIM and a line store may reach, VG-8020 vs zerobas.
 
 The reserves are basic/sysvars.inc's STK_EDGE_RESERVE (DIM, a new scalar: 129 since D-BOOTCELLS, 131 before --
 116 was the floor zerobas's own unguarded stack sets, measured by
-scratchpad/lowpoint_probe.py and scratchpad/edgesafe_probe.py) and
+evidence/lowpoint_probe.py and evidence/edgesafe_probe.py) and
 STK_STORE_RESERVE (the line store: 135 since D-BOOTCELLS, 141 before -- the reference's edge
 to the byte; D-BOOTCELLS moved the pool top 2 B down and every reserve with it, same absolute edges, and
 STK_ALLOC_RESERVE 88 -> 86, which is what binds the dim-K rows). The
@@ -30,7 +30,7 @@ DIM edge differed by ~30 B until D-FREPLUS14 (2026-10-17): that gap was FRE(0)'s
 (zerobas read it against the pool top, the reference against the live SP). With
 FRE(0) on the reference's depth the edge sat 15 B past the reference's, and
 STK_EDGE_RESERVE 131 (was 116) puts it on the reference's to the byte
-(scratchpad/dimedge_scan_131e.out / _131o.out: both FRE(0) parities, 2-B elements).
+(evidence/dimedge_scan_131e.out / _131o.out: both FRE(0) parities, 2-B elements).
 
 Prints `ROW <name> VG=[...] ZB=[...] <verdict>`; exit 0 all agree (or match
 their pin), 1 a divergence, 2 the VG-8020 gave no reading.
@@ -51,7 +51,7 @@ def dim_case(k):
 
 def eval_case(k, pad):
     """D-EVALSLOPE (2026-10-20): deepexpr-acceptance's own flat statement after an edge
-    DIM, `B=1` then `PRINT"[";E;A(X);"]"`, trapped -- scratchpad/deepctl_edge_probe.py's
+    DIM, `B=1` then `PRINT"[";E;A(X);"]"`, trapped -- evidence/deepctl_edge_probe.py's
     program, byte for byte. The room left is K + (0..7) by FRE(0)'s phase; `pad` extra `:`
     pick the phase. A 1-byte change of STK_EVAL_RESERVE moves the edge in ONE phase only:
     pad 5 (the VG-8020 fits from 134) is where a smaller R would fit at 133, pad 4 (fits
@@ -106,7 +106,7 @@ def eval_reading(raw):
     # D-KEYSKIP (2026-11-07): the refusal's OWN output is a reading too. The handler
     # loop prints `[ 7` (ERR 7, Out of memory) on every pass; once the interrupt got
     # shorter, zerobas looped fast enough to scroll `RUN` off before the snapshot and
-    # the row read as no reading (scratchpad/dimedge_keyskip_screen.out). Two passes
+    # the row read as no reading (evidence/dimedge_keyskip_screen.out). Two passes
     # of the loop on screen and no `[OK]` is the refusal, whether or not RUN shows.
     if flat.count("[7") >= 2:
         return "REFUSED"

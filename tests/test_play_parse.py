@@ -236,7 +236,7 @@ def run():
     # 🔴 `N n` IS ONE-BASED: N40 is pt_period[40], not [39]. This line said
     # `note(39)` and AGREED WITH A TENANT THAT WAS A SEMITONE FLAT -- the host model
     # and the asm were generated from each other, so neither could catch it; only
-    # the differential could (D-KWPLAY, scratchpad/playnote_probe.py, both refs).
+    # the differential could (D-KWPLAY, evidence/playnote_probe.py, both refs).
     m, st = parse([b"N40N0"])
     check("N40 then N0(rest)", decode_queue(m, 0),
           [note(40), ("NOTE", 0, 0, 5), ("END",)])     # N0: 5 ticks (the VG-8020)
@@ -253,7 +253,7 @@ def run():
     # --- S/M ride on the next note (the reference queues S at 0 B, M at 2 B, and M
     # only when its value changed); the vol byte is $80 | $40 (M) | $10 | the SHAPE,
     # written whole to the amplitude register and R13 (the VG-8020: R8 = $93 for S3,
-    # scratchpad/psgenv_run2.out) -- the PSG keeps 5 bits, $13 ------------------
+    # evidence/psgenv_run2.out) -- the PSG keeps 5 bits, $13 ------------------
     m, st = parse([b"S3M1000C"])
     check("S3 M1000 C -> the note carries shape and period", decode_queue(m, 0),
           [("ENV", 3, 1000), ("NOTE", mml_ref.note_period(C4), 0x13,
@@ -276,7 +276,7 @@ def run():
     check("MUSICF = all three", m.mem[MUSICF] & 7, 7)
 
     # --- an unnamed voice (,E,): the VG-8020's PLAY starts ALL THREE (MUSICF 7 right
-    # after `PLAY "C"`, scratchpad/plycnt_run.out) and the unnamed ones queue only their
+    # after `PLAY "C"`, evidence/plycnt_run.out) and the unnamed ones queue only their
     # end marker, where the voices sync (plycnt_run2.out: voices B / C PUT 1) ----------
     m, st = parse([None, b"E", None])
     check("PLAY ,E, : all three started", m.mem[MUSICF] & 7, 7)
@@ -325,12 +325,12 @@ def run():
     check("state persists: 2nd PLAY C uses O6 L8",
           q, [note(6 * 12 + 0 - 12, length=8), ("END",)])
     check("PLYCNT: the first PLAY started at once (0), the second waits behind it (1) "
-          "-- the VG-8020's PLAY T32L1C:PLAY D reads 1 (scratchpad/plycnt_run.out)",
+          "-- the VG-8020's PLAY T32L1C:PLAY D reads 1 (evidence/plycnt_run.out)",
           m.mem[PLYCNT], 1)
 
     # D-PLAYBARER / D-PLAYRDOT (2026-11-05): a bare R is a QUARTER whatever L says, R.
     # is ERR 5; an explicit length takes L's place and its dots; N0 is 5 ticks.
-    # Both references (scratchpad/playrate_dots2.out, playrate_rdot.out).
+    # Both references (evidence/playrate_dots2.out, playrate_rdot.out).
     q4 = mml_ref.note_frames(120, 4)
     rest = lambda fr: ("NOTE", 0, 0, fr)
     m, st = parse([b"L8RR"])
@@ -344,7 +344,7 @@ def run():
     m, st = parse([b"L8R."])
     check("R. is ERR 5", st, 5)
     m, st = parse([b"L8N0"])
-    check("N0 is 5 ticks whatever L says (the VG-8020, scratchpad/playq_run6.out)",
+    check("N0 is 5 ticks whatever L says (the VG-8020, evidence/playq_run6.out)",
           decode_queue(m, 0), [rest(5), ("END",)])
     m, st = parse([b"T255L64CR64"])
     check("the 5-frame floor: T255 L64 note and R64", decode_queue(m, 0)[1:],

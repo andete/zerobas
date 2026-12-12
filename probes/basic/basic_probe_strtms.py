@@ -13,8 +13,8 @@ call. PLYCNT rows: right after a PLAY, behind a long note, two behind, a ring-fi
 PLAY, voices B / C's end markers, and after the music ended.
 
 Not a row: STRTMS with MUSICF POKEd non-zero (the VG-8020's servicer does not run a
-voice it did not start; ours does -- scratchpad/strtms_run5.out abc_busy).
-Development copies: scratchpad/strtms_probe.py, scratchpad/plycnt_probe.py.
+voice it did not start; ours does -- evidence/strtms_run5.out abc_busy).
+Development copies: evidence/strtms_probe.py, evidence/plycnt_probe.py.
 Black-box: registers, work-area RAM, PSG registers through the published RDPSG.
 
     python3 -u probes/basic/basic_probe_strtms.py [--gate] [ROW ...]

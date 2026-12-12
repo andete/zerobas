@@ -44,8 +44,8 @@ already happened.
 ## 2. Findings — tranche 1
 
 Every row ran on `Philips_VG_8020`, `National_CF-3300` and the repack machine,
-with a control on the same apparatus. Verdicts: `scratchpad/sweep_verdicts.json`.
-Probes: `scratchpad/sweep_tranche1.py`, `scratchpad/sweep_paintflood.py`.
+with a control on the same apparatus. Verdicts: `evidence/sweep_verdicts.json`.
+Probes: `evidence/sweep_tranche1.py`, `evidence/sweep_paintflood.py`.
 
 | id | item | verdict | reading |
 |---|---|---|---|
@@ -73,7 +73,7 @@ Reading would have merged them. **Running separated them**: D-PLAYOP fixed the
 ## 2a. Findings — tranche 2
 
 Three items that filed an EXACT program. Each was re-run as its own fixture.
-Probe: `scratchpad/sweep_tranche2.py`.
+Probe: `evidence/sweep_tranche2.py`.
 
 | item | verdict | reading |
 |---|---|---|
@@ -99,7 +99,7 @@ Running total across both tranches: **8 LIVE, 6 stale or partly stale.**
 ⚠️ **A STOCK VG-8020 HAS NO DRIVE.** It errors on every disk statement — the
 `FIELD` control row raises `Bad file name` *and* `Illegal function call` on it —
 so a disk row scores on the CF-3300 and zerobas only. That is a denominator
-fact, stated rather than averaged away. Probe: `scratchpad/sweep_tranche3.py`.
+fact, stated rather than averaged away. Probe: `evidence/sweep_tranche3.py`.
 
 | item | verdict | reading |
 |---|---|---|
@@ -124,8 +124,8 @@ reframed-unresolvable.**
 
 ## 2c. Findings — tranche 4: the rows that could not share a batch
 
-Probe: `scratchpad/sweep_tranche4.py`, plus the item's **own** probe re-run
-(`scratchpad/trapsvc_probe.py --only int.six,gos.leak`).
+Probe: `evidence/sweep_tranche4.py`, plus the item's **own** probe re-run
+(`evidence/trapsvc_probe.py --only int.six,gos.leak`).
 
 ### The `TRAPSVC` six-event cap — LIVE, exact
 
@@ -186,7 +186,7 @@ reframed-unresolvable, 1 split (half live, half false).**
 These assert facts about the tree and the battery, so the instrument is a
 targeted static check plus today's walls and the 39/39 battery. Every check
 prints its evidence — *0 hits* and *I looked in the wrong place* read identically
-otherwise. Probe: `scratchpad/sweep_tranche5.py`.
+otherwise. Probe: `evidence/sweep_tranche5.py`.
 
 | item | verdict | reading |
 |---|---|---|
@@ -216,7 +216,7 @@ Running total across five tranches: **16 LIVE (3 with a stale figure inside),
 
 ## 2e. Findings — tranche 6
 
-Probe: `scratchpad/sweep_tranche6.py`.
+Probe: `evidence/sweep_tranche6.py`.
 
 | item | verdict | reading |
 |---|---|---|
@@ -347,8 +347,8 @@ Four items settled:
 
 🔴 **AND ONE OF THEM IS THE MORNING'S CITATION CLASS IN A PLACE THE GATE CANNOT
 SEE.** The Tier2 item names a probe that was never committed. `check_citation_paths.py`
-polices `scratchpad/` paths in committed docs — and `TODO.md` *is* in its corpus,
-so a dangling `scratchpad/` path there would be caught. A dangling **`probes/`**
+polices `evidence/` paths in committed docs — and `TODO.md` *is* in its corpus,
+so a dangling `evidence/` path there would be caught. A dangling **`probes/`**
 path is policed by nothing.
 
 🎯 **TWO OF THE FOUR ARE NOT FALSIFIABLE AT ALL** — a recorded coverage trade and
@@ -390,7 +390,7 @@ cited paths became 238; the done-block screen read 67 then 37; and now 146 becom
 ## 2i. Tranche 11 — the hidden divergences, re-run: all three had HEALED
 
 The first three of the 30 blocks §1.2 surfaced, each a BASIC-surface divergence
-filed inside a `- [x]`. Probe: `scratchpad/sweep_tranche11.py`.
+filed inside a `- [x]`. Probe: `evidence/sweep_tranche11.py`.
 
 | item (as filed) | today, all three machines |
 |---|---|
@@ -809,7 +809,7 @@ to a file.
 Tranche 25 refused to score the *"unnamed outcome"* item because `face()` exists
 in two probes and `UNTRAPPED` naming in two others, and the item named none of
 them. Reading `docs/spec-basic-clrtrap.md@193ed1d:150-156` identifies the subject in one
-line: **`scratchpad/circmiss_sib2.py`**.
+line: **`evidence/circmiss_sib2.py`**.
 
 **Verdict: LIVE structurally.** The `UNTRAPPED` branch shipped — and the probe's
 own comment narrates the item verbatim:
@@ -845,7 +845,7 @@ quoted name"*, then `tape_parse_name`, and calls `str_eval` **zero** times — s
 expression is accepted, exactly the divergence filed while every other filename
 verb moved to the expression path.
 
-Nothing in `probes/` or `scratchpad/` executes `FILES INPUT$(n,#ch)`, so the
+Nothing in `probes/` or `evidence/` executes `FILES INPUT$(n,#ch)`, so the
 clobber guard is unwitnessed exactly as filed. (Its push/pop **balance** is still
 pinned by every `FILES` row; only the clobber protection is blind — the item was
 precise about which half.)
@@ -893,7 +893,7 @@ genuinely absent files.
 🎯 **THREE TRANCHES HAVE NOW FOUND THE SAME CLASS ON THREE SURFACES.** This
 project cites many kinds of thing and gates exactly one:
 
-* `scratchpad/` paths in committed docs — **gated** (`check_citation_paths.py`, shipped this morning)
+* `evidence/` paths in committed docs — **gated** (`check_citation_paths.py`, shipped this morning)
 * `probes/` paths — **ungated** (tranche 9 found a dangling one)
 * `file:LINE` anchors — **ungated**, 90 provably broken
 
@@ -1662,7 +1662,7 @@ has been running emulator batteries on this host all evening**.
 Re-measuring now would produce a number contaminated in exactly the way it warns
 about — and that number would then sit on the list *looking like a measurement*.
 **This item is better written than most on this list precisely because it makes
-its own falsification refusable.** `scratchpad/harness_walltime.py` is present and
+its own falsification refusable.** `evidence/harness_walltime.py` is present and
 ready; it needs a quiet host, not new code.
 
 ## 2bc. Tranche 58 — every OPEN item now carries a verdict
@@ -1819,7 +1819,7 @@ subject with NO verdict: 0  []
 verdicts for NON-subject: 0  []
 ```
 
-Re-run with `python3 tools/todo_inventory.py --audit scratchpad/sweep_verdicts.json`.
+Re-run with `python3 tools/todo_inventory.py --audit evidence/sweep_verdicts.json`.
 
 ## 5. What 178 verdicts cost, and what they are worth
 
@@ -1844,7 +1844,7 @@ grows has probably only re-read its own index.
 `T-B42E11` closed *"the face for a non-string filename"* on 2026-08-21 with six
 verbs measured. **Its own plan named three — `OPEN`, `KILL` and `NAME` — and
 `NAME` is not among the six.** Measured now
-([`scratchpad/sweep_tranche65.py`](../scratchpad/sweep_tranche65.py)):
+([`evidence/sweep_tranche65.py`](../evidence/sweep_tranche65.py)):
 
 | row | cf3300 | zb | |
 |---|---|---|---|

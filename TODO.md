@@ -85,7 +85,7 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [ ] **D-FOREIGNCHAN — Disk file channels under a foreign BASIC (OPEN, PRINT #): measure and price first** -> [D-FOREIGNCHAN](todo/open/D-FOREIGNCHAN.md) <!-- item:open/D-FOREIGNCHAN -->
 - [ ] **D-INITEDGES — INITXT / INIT32 / DSPFNK / ERAFNK / FNKSB: key line row, margins, R0 bits, odd widths** -> [D-INITEDGES](todo/open/D-INITEDGES.md) <!-- item:open/D-INITEDGES -->
 - [ ] **D-CBIOSMSX2FIX — Fix C-BIOS's MSX2 / MSX2+ sub-ROM where D-MSX2SPEC measured it wrong (postponed)** -> [D-CBIOSMSX2FIX](todo/open/D-CBIOSMSX2FIX.md) <!-- item:open/D-CBIOSMSX2FIX -->
-- [ ] **D-DOCLINKS — About 3,400 relative links in docs/ and 900 in scratchpad/ markdown do not resolve** -> [D-DOCLINKS](todo/open/D-DOCLINKS.md) <!-- item:open/D-DOCLINKS -->
+- [ ] **D-DOCLINKS — About 3,400 relative links in docs/ and 900 in evidence/ markdown do not resolve** -> [D-DOCLINKS](todo/open/D-DOCLINKS.md) <!-- item:open/D-DOCLINKS -->
 - [ ] **D-RNDZERO — RND state 0 gives 8 zero bytes on the VG-8020, a zero with leftover digit bytes here** -> [D-RNDZERO](todo/open/D-RNDZERO.md) <!-- item:open/D-RNDZERO -->
 - [ ] **D-RNDNEGZERO — RND of a sign-bit zero (80 00 00 00) reseeds from m = 0 on VG-8020; zerobas repeats** -> [D-RNDNEGZERO](todo/open/D-RNDNEGZERO.md) <!-- item:open/D-RNDNEGZERO -->
 - [ ] **D-CSNGOVERUSR — `USR(CSNG(9.999995D62))` runs USR before error 6 here; the VG-8020 never reaches it** -> [D-CSNGOVERUSR](todo/open/D-CSNGOVERUSR.md) <!-- item:open/D-CSNGOVERUSR -->
@@ -234,7 +234,7 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [ ] **D-TIGHTEN — The tightening items, in order of how many tokens each saves** -> [D-TIGHTEN](todo/open/D-TIGHTEN.md) <!-- item:open/D-TIGHTEN -->
 - [ ] **D-DOCSREF — Split docs into reference (current behaviour) and history; reference pages stay terse** -> [D-DOCSREF](todo/open/D-DOCSREF.md) <!-- item:open/D-DOCSREF -->
 - [ ] **D-MAKESLIM — The Makefile is about 5,000 lines and 430 targets; keep the ones something reaches** -> [D-MAKESLIM](todo/open/D-MAKESLIM.md) <!-- item:open/D-MAKESLIM -->
-- [ ] **D-PUBLICTREE — Prune scratchpad/, rename what stays, tidy the top level: the product first** -> [D-PUBLICTREE](todo/open/D-PUBLICTREE.md) <!-- item:open/D-PUBLICTREE -->
+- [ ] **D-PUBLICTREE — Prune evidence/, rename what stays, tidy the top level: the product first** -> [D-PUBLICTREE](todo/open/D-PUBLICTREE.md) <!-- item:open/D-PUBLICTREE -->
 - [ ] **D-VG8020-20 — Also run the differentials against the VG 8020/20** -> [D-VG8020-20](todo/open/D-VG8020-20.md) <!-- item:open/D-VG8020-20 -->
 - [ ] **DOS Tier-2 organic GETDPB: trap $4016 during a real DOS command to show DOS uses our GETDPB** -> [X-2-TIER2-B-ORGANIC-GETDPB](todo/open/X-2-TIER2-B-ORGANIC-GETDPB.md) <!-- item:open/X-2-TIER2-B-ORGANIC-GETDPB -->
 - [ ] **D-PAGEDEBT — Stale comments and docs the keyword-page agents found** -> [D-PAGEDEBT](todo/open/D-PAGEDEBT.md) <!-- item:open/D-PAGEDEBT -->
@@ -313,7 +313,7 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [x] **FIVE MORE NON-ATOMIC PUBLISHES INTO THE SHARED openMSX TREE, AND NO GATE WOULD SEE A SIXTH.** -> [X-FIVE-MORE-NON-ATOMIC-PUBLISHES-INTO](todo/done/X-FIVE-MORE-NON-ATOMIC-PUBLISHES-INTO.md) <!-- item:done/X-FIVE-MORE-NON-ATOMIC-PUBLISHES-INTO -->
 - [x] **`KEY n,"str"` AND `KEY LIST` ARE UNIMPLEMENTED — A WELL-FORMED STATEMENT IS `Syntax error` HERE AND SILENT...** -> [X-KEY-N-STR-AND-KEY-LIST](todo/done/X-KEY-N-STR-AND-KEY-LIST.md) <!-- item:done/X-KEY-N-STR-AND-KEY-LIST -->
 - [x] **D-TODOSWEEP'S OWN ELEVEN PROBES RE-IMPLEMENT THE `[...]` READER, WHICH IS THE TRAP THE ITEM BELOW DESCRIBES.** -> [D-TODOSWEEP](todo/done/D-TODOSWEEP.md) <!-- item:done/D-TODOSWEEP -->
-- [x] **A TRACKED `scratchpad/` SCRIPT CAN HARDCODE THE AUTHOR'S ABSOLUTE PATH, AND NOTHING CHECKS IT.** -> [X-A-TRACKED-SCRATCHPAD-SCRIPT-CAN-HARDCODE](todo/done/X-A-TRACKED-SCRATCHPAD-SCRIPT-CAN-HARDCODE.md) <!-- item:done/X-A-TRACKED-SCRATCHPAD-SCRIPT-CAN-HARDCODE -->
+- [x] **A TRACKED `evidence/` SCRIPT CAN HARDCODE THE AUTHOR'S ABSOLUTE PATH, AND NOTHING CHECKS IT.** -> [X-A-TRACKED-SCRATCHPAD-SCRIPT-CAN-HARDCODE](todo/done/X-A-TRACKED-SCRATCHPAD-SCRIPT-CAN-HARDCODE.md) <!-- item:done/X-A-TRACKED-SCRATCHPAD-SCRIPT-CAN-HARDCODE -->
 - [x] **ARC: CONTROL FRAMES BELONG IN ONE HIMEM-BOUNDED POOL, NOT THREE FIXED ARRAYS.** -> [X-ARC-CONTROL-FRAMES-BELONG-IN-ONE](todo/done/X-ARC-CONTROL-FRAMES-BELONG-IN-ONE.md) <!-- item:done/X-ARC-CONTROL-FRAMES-BELONG-IN-ONE -->
 - [x] **`CLEARPOOL=0` IS UNTESTED AND CANNOT BE ADDED TO `switch-build-check`.** -> [X-CLEARPOOL-0-IS-UNTESTED-AND-CANNOT](todo/done/X-CLEARPOOL-0-IS-UNTESTED-AND-CANNOT.md) <!-- item:done/X-CLEARPOOL-0-IS-UNTESTED-AND-CANNOT -->
 - [x] **NO GATE READS THE BOOT BANNER, AND D-MISSOPFIX MOVED IT.** -> [D-MISSOPFIX](todo/done/D-MISSOPFIX.md) <!-- item:done/D-MISSOPFIX -->

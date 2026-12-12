@@ -18,7 +18,7 @@
       `make dskio-acceptance`, 5 rows, both machines).** The three counts above
       were all wrong in the same way — they read a black box that was never
       opened. Measured on the CF-3300 with a Tcl write-watchpoint RAM dump
-      ([`scratchpad/dskio_scout.py`](../../scratchpad/dskio_scout.py)): `DSKI$(d,s)`
+      ([`evidence/dskio_scout.py`](../../evidence/dskio_scout.py)): `DSKI$(d,s)`
       evaluates to the EMPTY string (its descriptor points at a ROM constant,
       $6B4F) and puts the sector in the disk ROM's buffer at **$EB95**, whose
       address is the word at **$F351** — the MSX idiom `PEEK(&HF351)+256*PEEK(&HF352)`,

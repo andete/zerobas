@@ -134,7 +134,7 @@ def run(machine: str, out: str, width=None, timeout: float = 90.0):
 # `\r` lets the prompt swallow both typed lines, which reads as a listing of
 # nothing), WIDTH 29, FILES -- two entries per 29-column line, directory order.
 # 🟢 RE-MEASURED 2026-09-15 (D-KWRUNFILE) when `PROG3.BAS` joined the image:
-# `scratchpad/cf3300_files_probe.py` runs the procedure above -- the `run()`
+# `evidence/cf3300_files_probe.py` runs the procedure above -- the `run()`
 # below does NOT answer the date prompt, which is why the refresh needs its own
 # entry point. The third line gained `PROG3   .BAS`; the wrap was MEASURED on the
 # real machine, not predicted from the width.

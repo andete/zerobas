@@ -19,7 +19,7 @@ Nothing could see it. `tools/dupspan_indep.py` decides POSITION-independence and
 ROM REGION and has no notion of conditional assembly; `check_dead_code`,
 `check_tenant_closure` and the eleven emulator batteries all measure the ENABLED
 build. It was found by the one thing in this tree that ever flips a switch — a
-scaffold (`scratchpad/deffn_scaffold.py`) — mid-slice, where a broken switch is
+scaffold (`evidence/deffn_scaffold.py`) — mid-slice, where a broken switch is
 indistinguishable from a broken edit. That cost is paid by whoever needs the
 switch NEXT, which is why this is a standing control and not a one-off sweep.
 

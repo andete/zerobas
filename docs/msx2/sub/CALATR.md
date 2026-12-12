@@ -5,8 +5,8 @@ SPDX-License-Identifier: BSD-2-Clause
 
 # `CALATR` (sub-ROM $00FD) — the address of a sprite's attributes
 
-> **Spec:** DRAFT 1 (2026-11-23): MEASURED on the HB-F900, NMS 8250 and FS-A1WSX ([xspr2.asm](../../../probes/bios/spec/xspr2.asm), [scratchpad/AE_xspr2_msx2.out](../../../scratchpad/AE_xspr2_msx2.out), decoded by [xspr2_decode.py](../../../scratchpad/xspr2_decode.py)).
-> Goldfish pass 1 (test writer) 2026-11-23: 5 findings, 4 measured, 0 moved to open ([xspr3.asm](../../../probes/bios/spec/xspr3.asm), [scratchpad/AE_xspr3_msx2.out](../../../scratchpad/AE_xspr3_msx2.out), decoded by [xspr3_decode.py](../../../scratchpad/xspr3_decode.py)).
+> **Spec:** DRAFT 1 (2026-11-23): MEASURED on the HB-F900, NMS 8250 and FS-A1WSX ([xspr2.asm](../../../probes/bios/spec/xspr2.asm), [evidence/AE_xspr2_msx2.out](../../../evidence/AE_xspr2_msx2.out), decoded by [xspr2_decode.py](../../../evidence/xspr2_decode.py)).
+> Goldfish pass 1 (test writer) 2026-11-23: 5 findings, 4 measured, 0 moved to open ([xspr3.asm](../../../probes/bios/spec/xspr3.asm), [evidence/AE_xspr3_msx2.out](../../../evidence/AE_xspr3_msx2.out), decoded by [xspr3_decode.py](../../../evidence/xspr3_decode.py)).
 
 ## Summary
 
@@ -33,8 +33,8 @@ Shared facts: [vdp-and-palette.md](../concepts/vdp-and-palette.md).
 **Measured** [M] (the same on all three references; SCREEN 1, 5 and 8):
 
 - HL = ATRBAS + A x 4, a plain 16-bit sum with no mask on A: SCREEN 1 $1B00, $1B04, $1B7C, $1EFC for A 0, 1, 31,
-  255; SCREEN 5 $7600 ... $79FC ([AE_xspr2](../../../scratchpad/AE_xspr2_msx2.out)); SCREEN 8 (ATRBAS $FA00) A $FF
-  gives $FDFC -- not the 8-bit $FAFC nor the 5-bit-masked $FA7C ([AE_xspr3](../../../scratchpad/AE_xspr3_msx2.out)).
+  255; SCREEN 5 $7600 ... $79FC ([AE_xspr2](../../../evidence/AE_xspr2_msx2.out)); SCREEN 8 (ATRBAS $FA00) A $FF
+  gives $FDFC -- not the 8-bit $FAFC nor the 5-bit-masked $FA7C ([AE_xspr3](../../../evidence/AE_xspr3_msx2.out)).
 - The base is the ATRBAS cell: ATRBAS := $6E00 in SCREEN 5 gives $6E14 for A 5 (AE_xspr3).
 - The sprite size plays no part: A 5 gives $1B14 with RG1SAV bit 1 clear and set (AE_xspr3).
 - Out: A kept; DE = 4 x A ($0014, $03FC); BC, IX (the entry address) and IY kept (AE_xspr3).
@@ -44,11 +44,11 @@ Shared facts: [vdp-and-palette.md](../concepts/vdp-and-palette.md).
 
 ## Differences from the reference
 
-C-BIOS's MSX2 / MSX2+ builds give the same HL, A, F, BC, DE, IX and IY in every case ([AE_xspr2](../../../scratchpad/AE_xspr2_msx2.out), [AE_xspr3](../../../scratchpad/AE_xspr3_msx2.out)).
+C-BIOS's MSX2 / MSX2+ builds give the same HL, A, F, BC, DE, IX and IY in every case ([AE_xspr2](../../../evidence/AE_xspr2_msx2.out), [AE_xspr3](../../../evidence/AE_xspr3_msx2.out)).
 
 ## On the turbo R
 
-Measured 2026-11-23 (D-TRSPEC) on the FS-A1GT / FS-A1ST: every case gives the same bytes as on the FS-A1WSX, on both models [M] ([AE_trall/xspr2.out](../../../scratchpad/AE_trall/xspr2.out), [AE_trall/xspr3.out](../../../scratchpad/AE_trall/xspr3.out); overview: [turbor/remeasured.md](../../turbor/remeasured.md)).
+Measured 2026-11-23 (D-TRSPEC) on the FS-A1GT / FS-A1ST: every case gives the same bytes as on the FS-A1WSX, on both models [M] ([AE_trall/xspr2.out](../../../evidence/AE_trall/xspr2.out), [AE_trall/xspr3.out](../../../evidence/AE_trall/xspr3.out); overview: [turbor/remeasured.md](../../turbor/remeasured.md)).
 
 ## Open (not measured)
 

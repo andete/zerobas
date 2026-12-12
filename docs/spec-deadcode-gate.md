@@ -519,7 +519,7 @@ still not. `_selftest_code_column()` still runs on every invocation.
 
 ### 11.4 Falsification — 7 rows, all EXACT, run twice
 
-`scratchpad/seedhole2_knives.py`, every `want` written before the run. No ROM is
+`evidence/seedhole2_knives.py`, every `want` written before the run. No ROM is
 built (the sweep decides from sources).
 
 | row | knife | want | got |
@@ -613,7 +613,7 @@ the edge stays, so `sprtrap-body.inc` keeps working. K-P4 pins it.
 ### 12.2 What it reports — and why the flat model was checked first
 
 Before changing anything, the include tree was **flattened** the way the assembler
-sees it (`scratchpad/prologue_flatten.py`) to ask whether any of those first
+sees it (`evidence/prologue_flatten.py`) to ask whether any of those first
 labels is *genuinely* entered by fallthrough from the code physically before its
 `include`:
 
@@ -647,7 +647,7 @@ gate's **second vacuity canary**.
 
 ### 12.4 Falsification — 5 rows, all EXACT, run twice
 
-`scratchpad/prologue_knives.py`. ⚠️ **The failure direction here is UNDER-seeding —
+`evidence/prologue_knives.py`. ⚠️ **The failure direction here is UNDER-seeding —
 reporting LIVE code as dead — so three of the five rows are safety rows, not
 discriminators.**
 

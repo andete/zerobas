@@ -92,8 +92,8 @@ Error 5
 ```
 
 Run on the VG-8020 and on zerobas on 2026-10-09; both print exactly this
-([`kwdoc_swap.out`](../../scratchpad/kwdoc_swap.out), from
-[`kwdoc_examples.py`](../../scratchpad/kwdoc_examples.py)).
+([`kwdoc_swap.out`](../../evidence/kwdoc_swap.out), from
+[`kwdoc_examples.py`](../../evidence/kwdoc_examples.py)).
 
 ## The specification
 
@@ -112,7 +112,7 @@ The tables are generated from the checks, so a sentence here cannot say more tha
 
 **Evidence.** One probe, [`probes/basic/spec/klet.py`](../../probes/basic/spec/klet.py) (on the shared RAM-record
 harness [`ramrec.py`](../../probes/basic/spec/ramrec.py)), typed on both machines; run file
-[`scratchpad/KLT_run1.out`](../../scratchpad/KLT_run1.out) (2026-11-24; zerobas's side on that day's build). Every case
+[`evidence/KLT_run1.out`](../../evidence/KLT_run1.out) (2026-11-24; zerobas's side on that day's build). Every case
 starts from nothing -- its line begins with `CLEAR` -- runs its statement(s), the one under test last, and the next
 line records ERR and the variables it names, read through VARPTR: a number's own bytes, a string's length and first 7
 bytes. A variable the case did not create reads 0 or "" (reading it creates it). The probe's own variables (all
@@ -214,7 +214,7 @@ the VG-8020 does not.
 - **Two undefined variables of different types gave the wrong error** (fixed
   2026-09-16, D-SWAPTYPE). `SWAP A,B$` with neither defined was
   `Illegal function call`; both references say `Type mismatch`
-  ([kwt3_swapchk.out](../../scratchpad/kwt3_swapchk.out)). zerobas now checks
+  ([kwt3_swapchk.out](../../evidence/kwt3_swapchk.out)). zerobas now checks
   the types, which it knows from the names, before complaining about the
   missing variable. The fix was ready on 2026-09-13 but had to wait three days
   for the ten bytes of ROM it needed.

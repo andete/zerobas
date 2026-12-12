@@ -3,10 +3,10 @@
 # SPDX-License-Identifier: BSD-2-Clause
 """The model and rule builders for GOTO / GOSUB / RETURN's EXECUTABLE RULES (docs/spec-method.md §3a,
 docs/keywords/spec-plan.md region 5). The cases come from probes/basic/spec/kgosub.py's committed run
-(scratchpad/KGS_run1.out, groups FX and FY). Each case's record -- the first and last error, WN% and WP% (the bits of
+(evidence/KGS_run1.out, groups FX and FY). Each case's record -- the first and last error, WN% and WP% (the bits of
 the lines it reached) -- is PREDICTED by running the case.
 
-THE MODEL IS AN INTERPRETER (goldfish pass 1, 2026-11-25, scratchpad/REVIEW-m2-gkwgosub.md: the first model was a
+THE MODEL IS AN INTERPRETER (goldfish pass 1, 2026-11-25, evidence/REVIEW-m2-gkwgosub.md: the first model was a
 per-case table). It runs the case's own lines -- statement by statement, RESUME NEXT going on after an error, an IF
 whose test fails skipping the rest of its line -- with the laws the rules state:
 

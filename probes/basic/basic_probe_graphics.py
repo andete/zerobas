@@ -67,12 +67,12 @@ DRAW_CASES = [
     ("pset_default",  "PSET(0,0)",                           (0, 0), "80", "f4"),  # c=FORCLR=15
     # clip_noop is one row per off-screen PSET, each reading the cell its own failure would
     # write. With every clip in gfx_plot_cur deleted, the three coordinates land at $0C2C, $1800
-    # and $00F8 via gfx_calc_addr (scratchpad/clipnoop_proof.py), none of them in a cell a
+    # and $00F8 via gfx_calc_addr (evidence/clipnoop_proof.py), none of them in a cell a
     # shared row reading (0,0) would see.
     ("clip_noop_x300", "PSET(300,100)", (44, 100), "00", "04"),   # -> $0C2C
     ("clip_noop_xneg", "PSET(-1,0)",    (248, 0),  "00", "04"),   # -> $00F8
     # clip_noop_y192: paddr(0,192) is 6144 = $1800 exactly, and the two explicit one-byte
-    # segments at paddr(x,y) and paddr(x,y)+$2000 reach it (scratchpad/y192_proof.py).
+    # segments at paddr(x,y) and paddr(x,y)+$2000 reach it (evidence/y192_proof.py).
     #
     # $1800 is the name table and its colour-half cell $3800 is the sprite pattern generator,
     # whose byte 0 is whatever the BIOS left. gfx_color_rmw clears the pixel and writes no
@@ -137,7 +137,7 @@ BEHAV_CASES = [
     # VDP(n)= / BASE(n)= park their op in GFX_OP before parsing the index and the value, and
     # POINT / SPRITE$ write GFX_OP while they evaluate, so the assignment ran their op: VDP read
     # ERR 4 and BASE stored 6144 where both references store the value
-    # (scratchpad/g8opclob_probe.out). Each row reads the cell back before SCREEN0 (which
+    # (evidence/g8opclob_probe.out). Each row reads the cell back before SCREEN0 (which
     # reprograms register 7 and clears the echoed program).
     ("vdp_point_val", ["SCREEN2:PSET(0,0),5:VDP(7)=POINT(0,0):R=VDP(7)",
                        'SCREEN0:PRINT"G";R'], "G"),
@@ -148,7 +148,7 @@ BEHAV_CASES = [
     ("base_spr_idx",  ['SCREEN2:SPRITE$(0)=CHR$(0):BASE(5+ASC(SPRITE$(0)))=2048:R=BASE(5)',
                        'SCREEN0:PRINT"K";R'], "K"),
     # After `=` / `X` the reference takes a variable reference only; a number, a string literal,
-    # an empty substitution and a sign are ERR 5 there (scratchpad/drawsub_probe.py). The OK
+    # an empty substitution and a sign are ERR 5 there (evidence/drawsub_probe.py). The OK
     # path prints no "E".
     ("draw_sub_const", ["ON ERROR GOTO 40", 'SCREEN2:DRAW"BM50,50R=5;"',
                         'SCREEN0:PRINT"OK":END', 'SCREEN0:PRINT"E";ERR:END'], "E"),
@@ -160,7 +160,7 @@ BEHAV_CASES = [
                         'SCREEN0:PRINT"OK":END', 'SCREEN0:PRINT"E";ERR:END'], "E"),
     # DRAW reads its strings in place, as the VG-8020 does, with no 256 B copy buffer. Two
     # splices of a 132-character string (272 B) draw on the VG-8020 and must not raise ERR 5
-    # (scratchpad/drawinplace_before.out). CLEAR first: the string is built by concatenation and
+    # (evidence/drawinplace_before.out). CLEAR first: the string is built by concatenation and
     # the default space refuses it (ERR 14).
     ("draw_long_splice", ["CLEAR 1000:ON ERROR GOTO 40",
                           'A$="":FOR I=1 TO 66:A$=A$+"R0":NEXT:SCREEN2:DRAW"BM50,50XA$;XA$;"',
@@ -313,7 +313,7 @@ LINE_CASES = [
 # G6's `clip_left` (phase K, `DRAW"A0S4L100"` off the left edge) cannot see this: it is
 # horizontal, and for an axis-aligned segment clamping the endpoint and clipping the ideal line
 # produce the same pixels. `ctlD_clipleft` keeps that geometry as an explicit control. Every
-# band below was scored against the banked pre/post planes by scratchpad/drawclamp_bands.py.
+# band below was scored against the banked pre/post planes by evidence/drawclamp_bands.py.
 DRAW_CLAMP_CASES = [
     ("clampD_diag",   'PSET(0,0),15:DRAW"A0S4BM-50,-50;M305,241"',
      (0, 255), (0, 191), False),
@@ -501,7 +501,7 @@ CIRCLE_CASES = [
     # --- the step-index arc wedge, at radii that can see it
     # (docs/arcmask-msx1-characterization.md). A cross-product mask diverges from the reference
     # by up to 0.037 rad: 0.5 px at r=15, 6 px at r=200. Rows are byte-identical to the
-    # reference (scratchpad/arcmask_verify.py, 18/18).
+    # reference (evidence/arcmask_verify.py, 18/18).
     #
     #   arcmask_r200    -- the docs/circovf-msx1-oracle.md §6.1 row
     #   arcmask_sw*     -- both rays of the r=95 wedge at non-cardinal angles
@@ -613,7 +613,7 @@ def phase_g_rneg() -> int:
 
     The reference does not hang on a negative radius: it drops the sign bit, so -1 draws for
     ~3787 jiffies as 32767 does, and -32768 is radius 0, the centre dot (measured,
-    scratchpad/circneg_run.out); zerobas matches it. The row is the fast case, two-sided:
+    evidence/circneg_run.out); zerobas matches it. The row is the fast case, two-sided:
     -32768 must set the centre pixel, no error."""
     fails = 0
     print("=== PHASE G: CIRCLE negative radius (-32768 is the centre dot) ===")
@@ -635,7 +635,7 @@ def phase_g_rneg() -> int:
 # Harness budget: PAINT is slow in emulated time. A small `step` (the 2.5 s default omsx_repl
 # uses between the RUN line and the capture) fires the capture mid-fill and looks like a hang or
 # a partial result. Every fill-differential case therefore uses a big `step` (>=55 s;
-# scratchpad/g5_confirm.py uses step=35 for a similar arena) so the whole-screen C!=B flood
+# evidence/g5_confirm.py uses step=35 for a similar arena) so the whole-screen C!=B flood
 # completes before capture. It also needs a big `timeout` (the wall-clock kill switch): the
 # scheduled emulated timeline is boot + (#lines+1)*step, and an insufficient timeout can kill
 # the openMSX process mid-write, truncating the capture into what looks like a clean empty read.
@@ -691,7 +691,7 @@ BOX = "LINE(20,20)-(60,60),15,B"       # a realistic (non-byte-aligned) 1px box
 #
 # This is allowed for a screen capture: a raw screen taken at the signal lacks the `Ok`/`ZB`
 # prompt (2 characters, on all three machines), but `_answer()` strips exactly that text and
-# `_points` is built on `_answer`. scratchpad/sentinel_screen_diff.py shows it over 6 rows x 2
+# `_points` is built on `_answer`. evidence/sentinel_screen_diff.py shows it over 6 rows x 2
 # machines: RAW differs on every one (which also proves the sentinel fired) while the answer is
 # identical on every one, with a teeth control showing the readout can tell the cases apart.
 #
@@ -779,8 +779,8 @@ PAINT_TIMEOUT = 900.0  # wall-clock kill switch; generous (see above)
 
 def paint_points_prog(setup: list[str], pts: list[tuple[int, int]]) -> list[str]:
     """SCREEN-2 setup + `pts`' POINT()s stashed to vars A,B,C.. then PRINTed (tagged "R")
-    after SCREEN0 -- the scratchpad/g5_confirm.py methodology, the reliable pixel oracle
-    (scratchpad/g5_paint_notes.md: POINT queried in SCREEN 2, stashed, PRINTed after
+    after SCREEN0 -- the evidence/g5_confirm.py methodology, the reliable pixel oracle
+    (evidence/g5_paint_notes.md: POINT queried in SCREEN 2, stashed, PRINTed after
     SCREEN0; a raw-VRAM renderer has its own addressing bug)."""
     q = ":".join(f"{chr(65 + i)}=POINT({x},{y})" for i, (x, y) in enumerate(pts))
     pr = 'SCREEN0:PRINT"R";' + ";".join(chr(65 + i) for i in range(len(pts))) + ":END"
@@ -932,7 +932,7 @@ def phase_h() -> int:
 # and both colour nibbles into one number, so two engines can agree on every visible pixel while
 # storing the screen differently. After `PAINT(128,96),15` on a blank SCREEN 2 both references
 # leave pattern $00 / colour $0F, where a fill that stores the cell as foreground leaves pattern
-# $FF / colour $F4; `POINT` reads 15 and `ERR` reads 0 either way (scratchpad/vram_fidelity.py).
+# $FF / colour $F4; `POINT` reads 15 and `ERR` reads 0 either way (evidence/vram_fidelity.py).
 # Under the faithful-MSX1 charter the bytes are the contract: `VPEEK` is a BASIC statement, so a
 # program can read them, and SCREEN 2's colour clash makes the next write to a cell depend on
 # which nibble currently holds what (see `paint_then_pset` in PHASE H above, which is that
@@ -1199,7 +1199,7 @@ PAINT_BEHAV = [
                         'SCREEN0:PRINT"K":END', 'SCREEN0:PRINT"E";ERR:END'], "E"),
     ("tile_str_err",   ["ON ERROR GOTO 40", 'SCREEN2:PAINT(5,5),"A",15',
                         'SCREEN0:PRINT"K":END', 'SCREEN0:PRINT"E";ERR:END'], "E"),
-    # C=4,B=15 (not C=B) is the combo the characterization pinned (scratchpad/g5_paint_char2.py
+    # C=4,B=15 (not C=B) is the combo the characterization pinned (evidence/g5_paint_char2.py
     # S8). Measured: a C=B combo does not reject fast on the reference (it runs long enough to
     # miss the default small step and looks like "no error" within budget, an artifact of the
     # reference's own internal check ordering, not a zerobas difference). zerobas's own 4th-arg
@@ -1550,7 +1550,7 @@ def phase_n() -> int:
     """Sprite table differential. Boot-per-case: the sprite tables live in VRAM and survive
     NEW, so a batched case would inherit the previous case's bytes (the confound that made
     an early characterization round misread the omitted-argument rule;
-    scratchpad/g7_sprite_notes.md)."""
+    evidence/g7_sprite_notes.md)."""
     fails = 0
     print("=== PHASE N: sprite tables (attribute + pattern) differential ===")
     for label, head, base, n, extra in SPRITE_CASES:
@@ -1638,7 +1638,7 @@ SPRITE_STATE = [
     # restore is only observable where x was non-zero before the mode set, and the only other
     # row that set one was init_planes, on plane 0. So the loop's 32-entry count was pinned by
     # no other row: the cell the row reads holds 0 whether the code works or not. Measured with
-    # knife K-XR1 (`ld b,32` -> `ld b,1`, scratchpad/xrest_knife.py): 358 rows, exactly one red,
+    # knife K-XR1 (`ld b,32` -> `ld b,1`, evidence/xrest_knife.py): 358 rows, exactly one red,
     # this one; init_p31 and init_planes stayed green under a cut that removed 31 of the 32
     # restores.
     ("init_p31_x",   "COLOR15,1,1:SCREEN2:PUT SPRITE 31,(77,20),4,1:SCREEN2",

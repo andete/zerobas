@@ -46,7 +46,7 @@
 ; address `call subrom_call` would, so subrom_call's `ret` lands back at the site
 ; with CF (absent vs completed) intact. Other subrom_call callers load their own
 ; index and call the label below directly.
-; Evidence: scratchpad/longrun_scout.py, scratchpad/pair_carve_scout.py.
+; Evidence: evidence/longrun_scout.py, evidence/pair_carve_scout.py.
 deffn_subcall:
                 ld      ix,SUBROM_ENTRY_BASE_P0 + 3*SUBROM_IDX_DEFFN
 
@@ -62,7 +62,7 @@ subrom_call:
 ; callers such as PLAY's pl_voice hold a pointer in IY across string-variable
 ; lookups that are tenant calls. Saved here because this is the one door every
 ; tenant call goes through.
-; Evidence: scratchpad/blocker_watch.out, scratchpad/iyclobber.out.
+; Evidence: evidence/blocker_watch.out, evidence/iyclobber.out.
 sr_slot:                                    ; A = the slot id
                 push    iy                  ; the caller's IY, back after
                 push    de                  ; a tenant may take DE as an arg (crunch: dest)
@@ -214,7 +214,7 @@ stp_lp:
 ; the sub-ROM's ffds_full stamps a disk-full BSAVE only when no channel is live. The
 ; next statement that names a channel makes it live again (fch_select).
 ; Low because its three callers are page 1, which had no room.
-; Evidence: scratchpad/asavechan_probe.py.
+; Evidence: evidence/asavechan_probe.py.
 fch_park:
                 xor     a
                 jp      fch_select          ; FCH_ACTIVE := 0 (A := FCH_MODES[0],

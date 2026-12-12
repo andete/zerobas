@@ -5,7 +5,7 @@ in the RAM under the disk ROM, and P1_BLIT is there to do it on every host.
 
 starsh2's boot loader maps RAM into page 1, sets the DTA to $4000 and reads its
 game with BDOS $27. The CF-3300 has the bytes at $4000 afterwards; zerobas had
-$FF there (scratchpad/starsh2_p1.out): the block read stored each byte with a
+$FF there (evidence/starsh2_p1.out): the block read stored each byte with a
 plain `ld (hl),a`, which went to the disk ROM itself while it was mapped. Every
 block read stores through dta_put now (D-BDOSFCB, 2026-11-10: the $F37D RDBLK is the
 kernel's k47b2_body, whose transfer loop calls it; the old rdb_recloop_body is gone),

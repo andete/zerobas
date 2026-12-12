@@ -81,8 +81,8 @@ Error 5
 Line 20 changes only the background. Line 50 is rejected as a whole: the
 foreground does not become 1.
 Run on the VG-8020 and on zerobas on 2026-10-09; both print exactly this
-([`kwdoc_color.out`](../../scratchpad/kwdoc_color.out), from
-[`kwdoc_examples.py`](../../scratchpad/kwdoc_examples.py)).
+([`kwdoc_color.out`](../../evidence/kwdoc_color.out), from
+[`kwdoc_examples.py`](../../evidence/kwdoc_examples.py)).
 
 ## Differences from the reference
 
@@ -105,7 +105,7 @@ the tree.
   — a program that tests `ERR` to tell an MSX1 from an MSX2 would have taken
   the wrong branch. The evaluator had the syntax error pending and the colour
   range check spoke first
-  ([`coloreq_after.out`](../../scratchpad/coloreq_after.out)).
+  ([`coloreq_after.out`](../../evidence/coloreq_after.out)).
 - **A bare `COLOR` re-applied the current colours** where both references say
   `Missing operand` (fixed 2026-09-07, D-BAREFIX).
 - **A trailing comma was accepted** — `COLOR 15,4,` and `COLOR ,,` did nothing

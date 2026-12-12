@@ -2,9 +2,9 @@
 # Copyright (c) 2026 Joost Yervante Damad
 # SPDX-License-Identifier: BSD-2-Clause
 """docs/bios/CHGET.md's EXECUTABLE RULES (docs/spec-method.md §3a): CHGET ($009F) and CHSNS ($009C) with the key buffer
-filled by the probe, from the XCHG matrix -- scratchpad/XCHG_run1.out (the case list, the setup and the record are in
+filled by the probe, from the XCHG matrix -- evidence/XCHG_run1.out (the case list, the setup and the record are in
 xchg_cases.py); and CHGET WAITING on an empty buffer for a typed key, from the keyed probe xchgw.asm --
-scratchpad/XCHGW_run1.out (its header documents the two cases and the record)."""
+evidence/XCHGW_run1.out (its header documents the two cases and the record)."""
 from types import SimpleNamespace as NS
 import os
 import re
@@ -26,7 +26,7 @@ OUTPUTS = {"XG": ["a", "f", "getpnt", "putpnt", "iff", "csrx", "csry", "csrsw_ou
 
 
 def cases():
-    t = open(os.path.join(ROOT, "scratchpad", "XCHG_fix1.out")).read()
+    t = open(os.path.join(ROOT, "evidence", "XCHG_fix1.out")).read()
     out = {}
     for who, key in (("ref", "ref"), ("zb", "ours")):
         cs = X.decode(bytes.fromhex(re.search(rf"CAP {key}\s*:\s*([0-9a-fA-F]+)", t).group(1)))
@@ -38,7 +38,7 @@ def cases():
 
 def waited(who):
     """XCHGW's two cases: CHGET on an empty buffer, entered with interrupts on (1, 'Q' typed) / off (2, 'R')."""
-    t = open(os.path.join(ROOT, "scratchpad", "XCHGW_fix1.out")).read()
+    t = open(os.path.join(ROOT, "evidence", "XCHGW_fix1.out")).read()
     b = bytes.fromhex(re.search(rf"CAP {'ref' if who == 'ref' else 'ours'}\s*:\s*([0-9a-fA-F]+)", t).group(1))
     out = []
     for i, (ei, key) in enumerate(((1, ord("Q")), (0, ord("R")))):
@@ -128,7 +128,7 @@ RULES = [
 ]
 
 
-# ---- round 2: XCHG2 (probes/bios/spec/xchg2_cases.py; scratchpad/XCHG2_run1.out), after the first review
+# ---- round 2: XCHG2 (probes/bios/spec/xchg2_cases.py; evidence/XCHG2_run1.out), after the first review
 import xchg2_cases as X2  # noqa: E402
 
 OUTPUTS["XG2"] = ["a", "f_out", "bc", "de", "hl", "ix", "iy", "iff", "getlo", "putlo", "csrx", "csry", "csrsw",
@@ -142,7 +142,7 @@ _cases1 = cases
 
 def cases():                                     # noqa: F811
     out = _cases1()
-    t = open(os.path.join(ROOT, "scratchpad", "XCHG2_fix1.out")).read()
+    t = open(os.path.join(ROOT, "evidence", "XCHG2_fix1.out")).read()
     for who, key in (("ref", "ref"), ("zb", "ours")):
         for c in X2.decode(bytes.fromhex(re.search(rf"CAP {key}\s*:\s*([0-9a-fA-F]+)", t).group(1))):
             c.src, c.id = "XG2", f"XG2 {c.idx:02}"

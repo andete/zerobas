@@ -104,8 +104,8 @@ The rungs not yet proven are **RAM usage**, which has not been compared for
   `LPRINT` or in a later statement, and whether `ON ERROR` traps it or not.
   zerobas ended the line only on the way back to the prompt, so a handler's
   `LPRINT "E";ERR` was glued on: `A[E 11` instead of `A[`, then `E 11`
-  ([`lpterrnl_run.out`](../../scratchpad/lpterrnl_run.out),
-  [`lpterrnl_gate.out`](../../scratchpad/lpterrnl_gate.out)).
+  ([`lpterrnl_run.out`](../../evidence/lpterrnl_run.out),
+  [`lpterrnl_gate.out`](../../evidence/lpterrnl_gate.out)).
 
 - **`TAB` in an `LPRINT` counted from the screen cursor** (fixed 2026-11-01,
   D-LPRTAB). `LPRINT "CP 2 ADA";TAB(12);T` sent 12 spaces where both
@@ -113,7 +113,7 @@ The rungs not yet proven are **RAM usage**, which has not been compared for
   column 0. D-LPTVERB had fixed the same mistake for `,` and left `TAB`
   behind; they now share one routine. Found by a whole program, the class
   marks rung of the program ladder
-  ([`progladder_marks.out`](../../scratchpad/progladder_marks.out)). The
+  ([`progladder_marks.out`](../../evidence/progladder_marks.out)). The
   existing `TAB` row could not see it: the printer and the screen both
   started at column 0.
 - **`LPRINT` arrived on 2026-08-06** (D-LPTVERB), after 38 rows were measured

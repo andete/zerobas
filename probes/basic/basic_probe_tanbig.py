@@ -5,7 +5,7 @@
 
 Until 2026-11-04 zerobas reduced angles with a more accurate Cody-Waite split of
 pi/2; Joost then ruled to adopt the reference's own reduction, which is
-black-box (scratchpad/tanbig_model.py, 19/19 measured rows): turns
+black-box (evidence/tanbig_model.py, 19/19 measured rows): turns
 t = round14(|x| * round14(1/2pi)); SIN = sin(2pi*frac t); COS =
 sin(2pi*frac round14(0.25 - t)); TAN = SIN/COS, a COS of exactly 0 Overflow.
 

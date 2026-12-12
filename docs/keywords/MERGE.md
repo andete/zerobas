@@ -82,15 +82,15 @@ File not found
 ```
 
 Run on the CF-3300 and on zerobas on 2026-10-09; both print exactly this
-([`kwdoc_merge.out`](../../scratchpad/kwdoc_merge.out), from
-[`kwdoc_examples.py`](../../scratchpad/kwdoc_examples.py)).
+([`kwdoc_merge.out`](../../evidence/kwdoc_merge.out), from
+[`kwdoc_examples.py`](../../evidence/kwdoc_examples.py)).
 
 ## Differences from the reference
 
 - **`MERGE` leaves open files open** (D-LOADCLOSE, measured 2026-12-01). On
   the CF-3300 a successful `MERGE` closes every open file, as `LOAD` does, so a
   later `PRINT #1` says `File not OPEN`. zerobas keeps them open
-  ([readings](../../scratchpad/AE_closeall.out)).
+  ([readings](../../evidence/AE_closeall.out)).
 
 The one rung not yet proven is **RAM usage**.
 
@@ -102,9 +102,9 @@ The one rung not yet proven is **RAM usage**.
   with a `*` or `?` in the name are `Bad file name`, even when a file matches;
   zerobas wrote a file literally named `P???????.BAS`, or loaded the first match.
   `KILL`, `NAME`, `FILES` and `COPY` take wildcards on both
-  ([`wildsave_snap_cf.out`](../../scratchpad/wildsave_snap_cf.out),
-  [`wildload_snap_cf.out`](../../scratchpad/wildload_snap_cf.out),
-  [after](../../scratchpad/wildsave_after.out)).
+  ([`wildsave_snap_cf.out`](../../evidence/wildsave_snap_cf.out),
+  [`wildload_snap_cf.out`](../../evidence/wildload_snap_cf.out),
+  [after](../../evidence/wildsave_after.out)).
 
 - **`MERGE` of a tokenised file gave the wrong error** (fixed 2026-11-06,
   D-MERGETOK; found by a typed session). The CF-3300 refuses it with
@@ -115,22 +115,22 @@ The one rung not yet proven is **RAM usage**.
 
 - **A dot in a tape name** (fixed 2026-10-17, D-CASDOT): `MERGE "CAS:AB.C"`
   looks for `AB`, as on the VG-8020
-  ([`casname_run7.out`](../../scratchpad/casname_run7.out)).
+  ([`casname_run7.out`](../../evidence/casname_run7.out)).
 - **A tape `MERGE` broken while it read the file's first block raised error 255**
   (fixed 2026-10-11, D-CASPRIME) -- a stale disk code, on a machine with no
   disk. The VG-8020 raises `Device I/O error` (19) with no line number, and an
   `ON ERROR` handler still sees it
-  ([`casprime_after.out`](../../scratchpad/casprime_after.out)).
+  ([`casprime_after.out`](../../evidence/casprime_after.out)).
 - **A line with no line number in the merged file raised `Syntax error`**
   (fixed 2026-10-11, D-CASDIRECT), inside a program with a garbage line
   number. Both references print `Direct statement in file` (57) with no line
   number, from tape and from disk, and no handler sees it; the lines before
-  it stay merged ([`casdirect_after.out`](../../scratchpad/casdirect_after.out)).
+  it stay merged ([`casdirect_after.out`](../../evidence/casdirect_after.out)).
 - **Ctrl-STOP could not break a tape read once the file was found** (fixed
   2026-10-11, D-CASRBRK). The VG-8020 stops the read and says `Device I/O
   error` (19); zerobas read on to the end, because its cassette routines
   never looked at the keyboard after the search
-  ([`casrbrk_diag.out`](../../scratchpad/casrbrk_diag.out)).
+  ([`casrbrk_diag.out`](../../evidence/casrbrk_diag.out)).
   The lines read before the break were merged and nothing was said.
 - **On cassette, MERGE stopped at a tokenised file of the right name** (fixed
   2026-10-08, D-CASTYPE): the VG-8020 steps over it and searches on.

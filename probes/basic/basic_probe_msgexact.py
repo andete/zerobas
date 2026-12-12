@@ -489,7 +489,7 @@ def measure_extra(side: str, *, omsx: str | None = None
     try:
         cases = [(mode, list(reset) + lines) for _, mode, lines, _ in EXTRA]
         raws = omsx_repl.run_cases(machine, cases, batch=True, reset=(),
-                # Batched: scratchpad/batchcheck.py ran the suite both ways and
+                # Batched: evidence/batchcheck.py ran the suite both ways and
                 # every row was identical, the only evidence that makes batching
                 # safe (a wrongly batched suite silently corrupts later rows).
                 # `reset=()` stays as that control tested it: the cases are
@@ -533,7 +533,7 @@ def measure_subx(side: str, *, omsx: str | None = None
     try:
         cases = [("direct", list(reset) + lines) for _, lines, _, _ in rows]
         raws = omsx_repl.run_cases(machine, cases, batch=True, reset=(),
-                # Batched: scratchpad/batchcheck.py ran the suite both ways and
+                # Batched: evidence/batchcheck.py ran the suite both ways and
                 # every row was identical, the only evidence that makes batching
                 # safe (a wrongly batched suite silently corrupts later rows).
                 # `reset=()` stays as that control tested it: the cases are
@@ -591,7 +591,7 @@ def measure_verify(*, machine: str = VERIFY_MACHINE, omsx: str | None = None,
              (18.0, "CLOAD?"), (20.0, "\r")]
     # The `-command` below no longer stops autorun in current openMSX;
     # omsx_preflight.guarded() removes the armed breakpoint for every tape launch
-    # instead (scratchpad/noautorun_diag.out). Kept: harmless.
+    # instead (evidence/noautorun_diag.out). Kept: harmless.
     # `autoruncassettes` must be off: openMSX types CLOAD+RUN by itself when a
     # cassette is mounted, which consumes the tape before the probe's own CLOAD?
     # runs, so the readout would measure a tape at its end, not a verify mismatch.

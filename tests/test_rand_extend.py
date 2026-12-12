@@ -5,7 +5,7 @@ the FAT sector across every mark and link, and writes it once.
 🔨 D-COPYSLOW step 3 S3 (2026-12-01): it writes NO FAT sector at all now -- every mark
 and link dirties the RAM image (IMG_ST bit 7), and the channel's CLOSE writes it back
 (img_flush, called here after the PUTs: copy 1 written and read back, then copy 2),
-the CF-3300's "none before CLOSE" (scratchpad/recslow_fdc.out).
+the CF-3300's "none before CLOSE" (evidence/recslow_fdc.out).
 
 fat_rand_put on the host Z80 with NOTHING trapped but the sector I/O (and the
 directory stamp): a fresh 720 KB FAT, an empty LEN=1 file, one PUT at record N.
@@ -18,12 +18,12 @@ never the ROM's. Cases:
   cross   clusters 2..335 already used: the new chain crosses FAT sectors 1/2 and
           the entry that straddles them (341).
   full    12 clusters on the volume, 32 needed: Disk full (66) and NOTHING claimed -- the CF-3300's PUT checks
-          first (D-FULLWRITE (3), scratchpad/AE_putfull.out); until 2026-12-02 the chain took all 12 and kept them
+          first (D-FULLWRITE (3), evidence/AE_putfull.out); until 2026-12-02 the chain took all 12 and kept them
           pending, everything claimed on both copies.
 
 The first build of this slice linked to a garbage cluster and wrote the "FAT
 sector" over data sectors; an emulator command count only looked odd. This rig
-saw a 1-cluster chain at once (scratchpad/recslow_host.py, its origin).
+saw a 1-cluster chain at once (evidence/recslow_host.py, its origin).
 Clean-room: our own routines (disk/kernel.asm, disk/fat.asm, basic/fat-prim-body.inc),
 public FAT12 layout.
 """

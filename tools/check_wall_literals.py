@@ -35,7 +35,7 @@ value the assembler actually resolved, read from the sym files the build writes.
                   comment annotates THIS row's resolved address.     64 rows
 
 ⚠️ THOSE TWO NUMBERS ARE THIS TOOL'S, NOT THE SCOUT'S. The D-WALLIT scout
-(scratchpad/wall_literal_sweep.py) reports `960 anchored of 1464` for a WIDER
+(evidence/wall_literal_sweep.py) reports `960 anchored of 1464` for a WIDER
 rule -- asm `equ` rows as well as Python, and an anchor allowed to be a symbol
 NAMED IN THE COMMENT rather than the assigned name. That wider anchor is what
 produced the noise this tool declines to inherit; quoting its denominator here
@@ -61,7 +61,7 @@ values are BOTH correct, and each is decided mechanically, not by name:
               hazard filed separately in the roadmap; it is listed by name in
               tools/wall-literal-allow.txt with the reason, because no mechanical
               test separates it -- and D-WALLIT MEASURED both entries on a
-              VG-8020 rather than accepting them (scratchpad/sysvar_addr_probe.py).
+              VG-8020 rather than accepting them (evidence/sysvar_addr_probe.py).
 """
 import os, re, sys
 

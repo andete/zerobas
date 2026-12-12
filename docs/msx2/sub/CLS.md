@@ -5,7 +5,7 @@ SPDX-License-Identifier: BSD-2-Clause
 
 # `CLS` (sub-ROM $0115) — clear the screen
 
-> **Spec:** DRAFT 1 (2026-11-23): MEASURED on the HB-F900, NMS 8250 and FS-A1WSX ([xsubcls.asm](../../../probes/bios/spec/xsubcls.asm), [scratchpad/AE_xsubcls_msx2.out](../../../scratchpad/AE_xsubcls_msx2.out), decoded by [xsubcls_decode.py](../../../scratchpad/xsubcls_decode.py) into [scratchpad/AE_xsubcls_msx2_decoded.out](../../../scratchpad/AE_xsubcls_msx2_decoded.out)). `[XC n]` = that run's case n (0-36; 21-36 added 2026-11-23).
+> **Spec:** DRAFT 1 (2026-11-23): MEASURED on the HB-F900, NMS 8250 and FS-A1WSX ([xsubcls.asm](../../../probes/bios/spec/xsubcls.asm), [evidence/AE_xsubcls_msx2.out](../../../evidence/AE_xsubcls_msx2.out), decoded by [xsubcls_decode.py](../../../evidence/xsubcls_decode.py) into [evidence/AE_xsubcls_msx2_decoded.out](../../../evidence/AE_xsubcls_msx2_decoded.out)). `[XC n]` = that run's case n (0-36; 21-36 added 2026-11-23).
 >
 > Goldfish pass 1 (test writer) 2026-11-23: 7 findings, 5 measured, 0 moved to open, 2 corrected in wording (cases XC 21-26, 33, 36 added for it).
 
@@ -56,11 +56,11 @@ windows preset $5A -- the ones read are named below):
 C-BIOS's MSX2 / MSX2+ builds (the subject) clear the same areas and take the mode from SCRMOD too, but: SCREEN 5 / 7
 with BAKCLR $C5 fill $55 (the references $DD), SCREEN 6 fills $A2 / $51 for $06 / $C5 and $51 / $A2 / $F3 for $01 /
 $02 / $03 (the references $FF / $FF and $55 / $AA / $FF); in SCREEN 0 / 1 they return with interrupts ON; other
-A / F ([scratchpad/AE_xsubcls_msx2.out](../../../scratchpad/AE_xsubcls_msx2.out)).
+A / F ([evidence/AE_xsubcls_msx2.out](../../../evidence/AE_xsubcls_msx2.out)).
 
 ## On the turbo R
 
-Measured 2026-11-23 (D-TRSPEC) on the FS-A1GT / FS-A1ST: every case gives the same bytes as on the FS-A1WSX, on both models [M] ([AE_trall/xsubcls.out](../../../scratchpad/AE_trall/xsubcls.out); overview: [turbor/remeasured.md](../../turbor/remeasured.md)).
+Measured 2026-11-23 (D-TRSPEC) on the FS-A1GT / FS-A1ST: every case gives the same bytes as on the FS-A1WSX, on both models [M] ([AE_trall/xsubcls.out](../../../evidence/AE_trall/xsubcls.out); overview: [turbor/remeasured.md](../../turbor/remeasured.md)).
 
 ## Open (not measured)
 

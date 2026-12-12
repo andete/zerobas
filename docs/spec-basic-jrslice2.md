@@ -24,7 +24,7 @@ listing to bridge ROM address ↔ source line.
 
 ## 2. The mapper — region + ordinal, and safety on the assembler
 
-`scratchpad/jr_mapper.py`. Both sides are keyed by **(region, mnemonic, target,
+`evidence/jr_mapper.py`. Both sides are keyed by **(region, mnemonic, target,
 ordinal)**:
 
 * region = the nearest preceding label that exists as a `^name:` in source (so

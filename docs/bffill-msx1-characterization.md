@@ -15,7 +15,7 @@ Shipped: `sub.rom` `aeed6276`, **355/0**, sub p0 3416 → 3263 (**153 B**).
 
 `TIME` is the VDP frame counter; an empty `FOR` loop of the same iteration
 count is measured on the same machine and subtracted, at **every** distinct
-iteration count used ([`bfperf_time.py`](../scratchpad/bfperf_time.py)).
+iteration count used ([`bfperf_time.py`](../evidence/bfperf_time.py)).
 
 | row | px | reference | zerobas | ratio |
 |---|---|---|---|---|
@@ -46,7 +46,7 @@ have done strictly more work.
 ## §2 🔴 The fast path is not an optimisation — it writes different bytes
 
 Captured through the debugger with SCREEN 2 still up
-([`bfperf_colour.py`](../scratchpad/bfperf_colour.py)):
+([`bfperf_colour.py`](../evidence/bfperf_colour.py)):
 
 | row | ref pattern / colour | zerobas pattern / colour |
 |---|---|---|
@@ -136,7 +136,7 @@ destroyed.** That row is in the gate as `bfbyte_x255` and in the host tests as
 * `unit-test` — 19 new host cases over `gbf_split` and `gbf_shr3`, covering
   both 8-bit traps directly.
 * Simulated before a line of Z80 was written
-  ([`bfbyte_sim.py`](../scratchpad/bfbyte_sim.py)): the model reproduced **all
+  ([`bfbyte_sim.py`](../evidence/bfbyte_sim.py)): the model reproduced **all
   11 measured reference readings** first, and the first build was green.
 
 ### 6.1 ⏱️ And the speed, which was the consequence
@@ -156,7 +156,7 @@ narrowest case, accepted against 35.8× on the common one.
 
 ## §7 Knives — 3 predicted, 3 exact
 
-Predictions in [`bfbyte_knives.md`](../scratchpad/bfbyte_knives.md), written
+Predictions in [`bfbyte_knives.md`](../evidence/bfbyte_knives.md), written
 first. 🔴 **Every cut corrupts a value in place rather than deleting a call** —
 K-DC3 one commit earlier taught that lesson the hard way: removing the only
 call to a routine leaves it unreachable, `check_dead_code.py` fails the build,
@@ -174,8 +174,8 @@ and the knife scores nothing because no ROM exists.
 
 | file | what it does |
 |---|---|
-| [`bfperf_time.py`](../scratchpad/bfperf_time.py) | the timing table, empty-loop control at every N |
-| [`bfperf_colour.py`](../scratchpad/bfperf_colour.py) | the plane rule, the encoding, the boundary, the teeth |
+| [`bfperf_time.py`](../evidence/bfperf_time.py) | the timing table, empty-loop control at every N |
+| [`bfperf_colour.py`](../evidence/bfperf_colour.py) | the plane rule, the encoding, the boundary, the teeth |
 
 🔴 **Round 1 of the colour probe was invalid and its DEAD SUBJECT said so.** It
 read the cells with `SCREEN0:PRINT"C";VPEEK(0);…` — which switches to SCREEN 0,

@@ -1,7 +1,7 @@
 - [ ] **D-SQRZERO — SQR(0%) returns a zero with leftover digit bytes here; the VG-8020 returns 8 zero bytes**
       🎚️ TIER 6 — the value is 0 on both machines; only the result's bytes (VARPTR / PEEK) differ.
       🤖 **AUTONOMOUS** — measured by [`kmath.py`](../../probes/basic/spec/kmath.py) ->
-      [`KMA_run1.out`](../../scratchpad/KMA_run1.out), rule R-SQR-ASSIGN on
+      [`KMA_run1.out`](../../evidence/KMA_run1.out), rule R-SQR-ASSIGN on
       [SQR.md](../../docs/keywords/SQR.md) (what `R=SQR(x)` stores).
       After `R=-12345`, `R=SQR(N%)` with N% = 0 stores 00 12 34 50 00 00 00 00 here (KMA MI SQR 0) and `R=SQR(-0)`
       00 13 40 50 ... (KMA FX 110): exponent byte 0, the digit bytes whatever the number accumulator held before.

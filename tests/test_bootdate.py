@@ -7,7 +7,7 @@ disk/kernel-basent.asm basent_body / basent_pending / w50a9_stub).
 A boot code that cannot open MSXDOS.SYS jumps to $4022; both disk references
 then ask `Enter date (M-D-Y):` before BASIC starts (the EU VG-8020 + NMS 1200's
 form is followed). The PARSE rows are the measured answers (TODO.md D-BOOTDATE,
-scratchpad/bootdate_run.out): what each typed line set, or `Invalid date`.
+evidence/bootdate_run.out): what each typed line set, or `Invalid date`.
 Rows marked OWN are own choices the references were not asked about.
 
 The question itself runs with INLIN / CHPUT / INITXT trapped (INITXT must NOT be called since 2026-12-04: the

@@ -9,7 +9,7 @@ SDATE 1999-12-31 in a COM, then `BASIC`, then `10 REM` + SAVE"DDB.BAS", on both
 machines; the disk image's DDB.BAS entry (time, date, size) must be identical
 and present. Before the fix ours never left DOS: zerobas had put its own banner
 at $4022, the standard disk-ROM BASENT entry the BASIC command calls
-(scratchpad/sdatebasic_after.out is that red). Exit 0 on a match; 1 otherwise.
+(evidence/sdatebasic_after.out is that red). Exit 0 on a match; 1 otherwise.
 """
 import os, shutil, struct, subprocess, sys
 REPO = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))

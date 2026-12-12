@@ -171,7 +171,7 @@ shipped a hole its own rule predicts.
 ## 5. 🔴 The trailing-blank cell is NOT MEASURABLE with this instrument
 
 > ✅ **…AND IT IS MEASURABLE WITH A DIFFERENT ONE — 2026-09-05 (D-TRAILBLANK,
-> `scratchpad/trailblank_probe.py`), built from this section's own suggestion.**
+> `evidence/trailblank_probe.py`), built from this section's own suggestion.**
 > An `$EA` ASCII program on tape, `LOAD"CAS:"`, and the readout is the tokenised
 > program at TXTBASE via `debug read_block` — **bytes, not a screen, so nothing
 > `rstrip`s anything.** Same payload path on all three machines; only the command

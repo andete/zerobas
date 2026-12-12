@@ -276,7 +276,7 @@ def too_long(rows):
 # line waits in the type-ahead buffer and runs only when the prompt asks for input
 # again, right after the command finished, on both machines through the same BIOS
 # buffer. Symmetric by construction; RAM marks only; no ROM address observed.
-# Measured (scratchpad/kwt2_typeahead_run.out): LIST of 30 lines 1304/1329 ms vs of
+# Measured (evidence/kwt2_typeahead_run.out): LIST of 30 lines 1304/1329 ms vs of
 # 3 lines 188/337 ms, so the reading is the command's work (LIST does not eat the
 # waiting line); the fixed prompt round-trip is ~30 ms VG-8020 / ~79 ms here,
 # included on both sides.

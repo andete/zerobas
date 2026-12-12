@@ -64,8 +64,8 @@ Error 8
 ```
 
 Run on the VG-8020 and on zerobas on 2026-10-09; both print exactly this
-([`kwdoc_restore.out`](../../scratchpad/kwdoc_restore.out), from
-[`kwdoc_examples.py`](../../scratchpad/kwdoc_examples.py)).
+([`kwdoc_restore.out`](../../evidence/kwdoc_restore.out), from
+[`kwdoc_examples.py`](../../evidence/kwdoc_examples.py)).
 
 ## The specification
 
@@ -89,7 +89,7 @@ on its own cases.
 and the commands it names, and keeps the normalised screen (the prompt -- "Ok" there, "ZB" here, a deliberate
 difference -- read as one token). The model is kstop's small BASIC ([`kstop_model.py`](../../probes/basic/spec/kstop_model.py)),
 the one interpreter for every screen-reading keyword probe: it types each case and predicts the WHOLE screen. Run file
-[`scratchpad/KDA_run1.out`](../../scratchpad/KDA_run1.out) (JSON, 2026-11-25).
+[`evidence/KDA_run1.out`](../../evidence/KDA_run1.out) (JSON, 2026-11-25).
 - **[KDA FX *i*]** (RESTORE), the lines typed after NEW / CLS:
   22: `10 READ A:RESTORE:READ B:PRINT A;B` / `20 DATA 5,6` / `RUN`
   23: `10 RESTORE 30:READ A:PRINT A` / `20 DATA 1` / `30 DATA 2` / `RUN`

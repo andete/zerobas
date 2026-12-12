@@ -6,8 +6,8 @@ SPDX-License-Identifier: BSD-2-Clause
 # `CHOICE` ($4019) and `MTOFF` ($401F), disk ROM
 
 > **Spec:** FINAL (2026-11-22), two measured rounds on two references, review passes 1 and 2 answered
-> ([`scratchpad/BCHO_review1.md`](../../scratchpad/BCHO_review1.md),
-> [`scratchpad/BCHO_review2.md`](../../scratchpad/BCHO_review2.md)): pass 2 found no measurable new
+> ([`evidence/BCHO_review1.md`](../../evidence/BCHO_review1.md),
+> [`evidence/BCHO_review2.md`](../../evidence/BCHO_review2.md)): pass 2 found no measurable new
 > behaviour (the registers not recorded and the pointer's target are [A]; the target is ROM bytes the
 > clean room does not read), the rest combinations (docs/spec-method.md §7, the small-call stop).
 > Two small driver entries on one page, sharing one probe.
@@ -26,7 +26,7 @@ Called with CALSLT into the disk interface's slot:
 zerobas's CHOICE answers a page-1 pointer and keeps the rest; its MTOFF answers as the CF-3300's (its
 disk ROM is a CF-3300-style interface). Only the set-up read's working registers differ (D-PHYDIOREGS).
 
-**A third interface.** On the NMS 8250's built-in drive (rows N, scratchpad/XCHOICE1_run3.out,
+**A third interface.** On the NMS 8250's built-in drive (rows N, evidence/XCHOICE1_run3.out,
 XCHOICE2_run3.out) CHOICE answers as on the others (HL a pointer into the disk ROM, AF / BC / DE kept), MTOFF
 answers A 3 and keeps F, BC and HL -- a third set of MTOFF registers -- and the set-up DSKIO read leaves
 interrupts ON.
@@ -37,20 +37,20 @@ References: the Philips VG-8020 with an NMS 1200 disk interface (row `D`) AND th
 (row `C`). Ours: zerobas's disk build.
 
 **Evidence.** **[XH rNN]**: case `NN` on row `r` of the XCHOICE1 probe -- run 1
-([`scratchpad/XCHOICE1_run1.out`](../../scratchpad/XCHOICE1_run1.out), `--row both`: the disk section),
-run 2 ([`scratchpad/XCHOICE1_run2.out`](../../scratchpad/XCHOICE1_run2.out), `--row cf3300`).
+([`evidence/XCHOICE1_run1.out`](../../evidence/XCHOICE1_run1.out), `--row both`: the disk section),
+run 2 ([`evidence/XCHOICE1_run2.out`](../../evidence/XCHOICE1_run2.out), `--row cf3300`).
 `probes/bios/spec/xchoice1.asm` documents the 6 cases (CHOICE with B / C $00, $F9, $FF; MTOFF with
 $00, $FF, $12 / $34) and the 30-byte record: A, F, B, C, D, E, H, L, the interrupt state after, and the
 first 21 bytes of a 32-byte buffer of $E5 at HL's entry value ($A400). XDENT1's frame (CALSLT, A 0, F 0, DE
 0). On a first run's NODISK row (not kept: overwritten by the run cited) zerobas never finished: its diskless DRVTBL names a disk interface in slot 1
 (D-DRVTBLNODISK, measured by `probes/bios/spec/xdrvtbl.asm`,
-[`scratchpad/XDRVTBL_run1.out`](../../scratchpad/XDRVTBL_run1.out)), so the probe called "CHOICE" in its
+[`evidence/XDRVTBL_run1.out`](../../evidence/XDRVTBL_run1.out)), so the probe called "CHOICE" in its
 own cartridge. The probe now checks H.PHYD (a bare RET: no interface) before DRVTBL, as a ROM does; no
 rule reads the NODISK row.
 
 **[XH2 rNN]**: case `NN` of the XCHOICE2 probe (round 2, answering review pass 1) -- run 1
-([`scratchpad/XCHOICE2_run1.out`](../../scratchpad/XCHOICE2_run1.out), the disk section), run 2
-([`scratchpad/XCHOICE2_run2.out`](../../scratchpad/XCHOICE2_run2.out), `--row cf3300`);
+([`evidence/XCHOICE2_run1.out`](../../evidence/XCHOICE2_run1.out), the disk section), run 2
+([`evidence/XCHOICE2_run2.out`](../../evidence/XCHOICE2_run2.out), `--row cf3300`);
 `probes/bios/spec/xchoice2.asm`: every entry register from the table (AF $5AD7, B not C, DE $1234 /
 $5678, HL $C000), a DSKIO read of sector 0 and then MTOFF (the motor running) and CHOICE (after that
 MTOFF); a 41-byte
@@ -86,7 +86,7 @@ Declared UNSTABLE on the reference itself (1 cases: XH2 N03): b, c, de, hl, iff 
 
 ## On later generations (MSX2, MSX2+)
 
-Measured 2026-11-23 on the HB-F900 and NMS 8250 (MSX2) and the FS-A1WSX (MSX2+), each with its own built-in drive and disk ROM: the page's probes through `probes/bios/biosl_run.py --row msx2all` ([scratchpad/AE_m1on2/xchoice1.out](../../scratchpad/AE_m1on2/xchoice1.out), [scratchpad/AE_m1on2/xchoice2.out](../../scratchpad/AE_m1on2/xchoice2.out)); triage [scratchpad/m1on2-triage-disk.md](../../scratchpad/m1on2-triage-disk.md). Each rule's check was run on each machine's capture: the NMS 8250's in row N (its own interface's row, which it reproduces), the others' in the VG-8020 + NMS 1200's.
+Measured 2026-11-23 on the HB-F900 and NMS 8250 (MSX2) and the FS-A1WSX (MSX2+), each with its own built-in drive and disk ROM: the page's probes through `probes/bios/biosl_run.py --row msx2all` ([evidence/AE_m1on2/xchoice1.out](../../evidence/AE_m1on2/xchoice1.out), [evidence/AE_m1on2/xchoice2.out](../../evidence/AE_m1on2/xchoice2.out)); triage [evidence/m1on2-triage-disk.md](../../evidence/m1on2-triage-disk.md). Each rule's check was run on each machine's capture: the NMS 8250's in row N (its own interface's row, which it reproduces), the others' in the VG-8020 + NMS 1200's.
 
 | rule | HB-F900 | NMS 8250 | FS-A1WSX |
 |---|---|---|---|
@@ -94,7 +94,7 @@ Measured 2026-11-23 on the HB-F900 and NMS 8250 (MSX2) and the FS-A1WSX (MSX2+),
 | R-CH-READ | interrupts ON after the set-up read, as row N's; C $01 [M] | holds (row N) [M] | interrupts ON, as row N's; C $3C [M] |
 | every other rule | holds [M] | holds [M] | holds [M] |
 
-**On the turbo R** (FS-A1GT / FS-A1ST, measured 2026-11-23, D-TRSPEC): every case gives the same bytes as on the FS-A1WSX, on both models, except CHOICE's HL: $782A (the A1WSX $7852), a pointer into the turbo R's own disk ROM; A / F kept, MTOFF's A = 4 and DSKIO's C / interrupt state as on the A1WSX [M] ([AE_trall/xchoice1.out](../../scratchpad/AE_trall/xchoice1.out), [AE_trall/xchoice2.out](../../scratchpad/AE_trall/xchoice2.out), [AE_trall/xdrvtbl.out](../../scratchpad/AE_trall/xdrvtbl.out); overview: [turbor/remeasured.md](../turbor/remeasured.md)).
+**On the turbo R** (FS-A1GT / FS-A1ST, measured 2026-11-23, D-TRSPEC): every case gives the same bytes as on the FS-A1WSX, on both models, except CHOICE's HL: $782A (the A1WSX $7852), a pointer into the turbo R's own disk ROM; A / F kept, MTOFF's A = 4 and DSKIO's C / interrupt state as on the A1WSX [M] ([AE_trall/xchoice1.out](../../evidence/AE_trall/xchoice1.out), [AE_trall/xchoice2.out](../../evidence/AE_trall/xchoice2.out), [AE_trall/xdrvtbl.out](../../evidence/AE_trall/xdrvtbl.out); overview: [turbor/remeasured.md](../turbor/remeasured.md)).
 
 ## Open (not measured)
 

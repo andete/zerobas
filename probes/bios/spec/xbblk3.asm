@@ -22,7 +22,7 @@
 ;   10: RDBLK HL 1 right after FOPEN, RR 0 (C $27)
 ;   11: FSIZE MISSING.TXT (C $23)
 ;   (RDABS with H 0 was case 12 of a first run: the VG-8020 + NMS 1200 never came back from it -- DONE never set,
-;   scratchpad/XBBLK3_run0_rdabsh0.out -- so it is not a case here.)
+;   evidence/XBBLK3_run0_rdabsh0.out -- so it is not a case here.)
 ;
 ; Run: python3 -u probes/bios/biosl_run.py probes/bios/spec/xbblk3.asm --row disk   (run 1; --row cf3300: run 2)
 ; CLEAN-ROOM: 100% own code; only published BIOS entries and work-area cells.

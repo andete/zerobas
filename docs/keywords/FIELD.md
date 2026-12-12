@@ -90,8 +90,8 @@ Record 2 overwrote the buffer with `WXYZ`; reading record 1 back brings
 `AB  ` and `  CD` into view again.
 
 Run on the CF-3300 and on zerobas on 2026-10-09; both print exactly this
-([`kwdoc_field.out`](../../scratchpad/kwdoc_field.out), from
-[`kwdoc_examples.py`](../../scratchpad/kwdoc_examples.py)).
+([`kwdoc_field.out`](../../evidence/kwdoc_field.out), from
+[`kwdoc_examples.py`](../../evidence/kwdoc_examples.py)).
 
 ## Differences from the reference
 

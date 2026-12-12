@@ -60,8 +60,8 @@ Error 2
 ```
 
 Run on the VG-8020 and on zerobas on 2026-10-09; both print exactly this
-([`kwdoc_troff.out`](../../scratchpad/kwdoc_troff.out), from
-[`kwdoc_examples.py`](../../scratchpad/kwdoc_examples.py)).
+([`kwdoc_troff.out`](../../evidence/kwdoc_troff.out), from
+[`kwdoc_examples.py`](../../evidence/kwdoc_examples.py)).
 
 Line 30 is traced although it switches the trace off; line 40 is not.
 
@@ -86,7 +86,7 @@ screen, so the probe reads the SCREEN, as [`kstop.py`](../../probes/basic/spec/k
 there, "ZB" here, a deliberate difference -- read as one token). The model is kstop's small BASIC
 ([`kstop_model.py`](../../probes/basic/spec/kstop_model.py)), the one interpreter for every screen-reading keyword
 probe: it types each case and predicts the WHOLE screen. Run file
-[`scratchpad/KTN_run1.out`](../../scratchpad/KTN_run1.out) (JSON, 2026-11-25).
+[`evidence/KTN_run1.out`](../../evidence/KTN_run1.out) (JSON, 2026-11-25).
 - **[KTN FX *i*]** (TROFF), the lines typed after NEW / CLS:
   13: `10 PRINT "A"` / `20 TROFF:PRINT "B"` / `30 PRINT "C"` / `TRON` / `RUN`
   14: `TROFF` / `10 PRINT "A"` / `RUN`

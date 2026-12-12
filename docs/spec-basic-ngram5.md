@@ -1,7 +1,7 @@
 # D-NGRAM5 — one `goto_take_bc` for GOSUB / ON..GOTO / ON..GOSUB
 
-*2026-08-28. `basic/program.asm`. Probe `scratchpad/ngram5_probe.py`, arms
-`scratchpad/ngram5_knives.py`.*
+*2026-08-28. `basic/program.asm`. Probe `evidence/ngram5_probe.py`, arms
+`evidence/ngram5_knives.py`.*
 
 **Cost: −24 B of main page 1 (275 → 299 B free).** Low region unchanged.
 **Rows: 9, DIFF 0/9** against both references.

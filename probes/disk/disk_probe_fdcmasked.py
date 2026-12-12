@@ -6,7 +6,7 @@
 WHY: a hook reaches the disk ROM through an inter-slot call with interrupts OFF. One
 that forgot its `ei` (hk_ochk / hk_srcfind until D-FWDWIN, 2026-11-12) ran every FDC
 read it made fully masked: 9 of 66 sector operations in L5_files, frame-interrupt gaps
-up to 0.139 s (scratchpad/FW5_stack.out -> FW7_stack_ei.out). programs-acceptance's
+up to 0.139 s (evidence/FW5_stack.out -> FW7_stack_ei.out). programs-acceptance's
 gap rule sees that only when a gap grows past the reference's; this counts it at the
 source. fdc_di_save records the caller's state, so a masked caller here is a masked
 transfer.

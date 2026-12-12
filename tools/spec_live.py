@@ -7,7 +7,7 @@
        pages' and the keyword pages' -- probes/basic/spec/)
 
 For each page's rules module:
-  1. run its cases() once, recording which committed run files (scratchpad/*.out) it reads;
+  1. run its cases() once, recording which committed run files (evidence/*.out) it reads;
   2. re-run ZEROBAS ONLY for each of them on the current build -- the probe and the row are named in the
      run file's own header line -- and write a live copy: the committed file with its `CAP ours` line
      replaced. The reference's side stays the page's MEASURED values (the committed `CAP ref` line); the
@@ -45,7 +45,7 @@ import probe_tmp  # noqa: E402,F401  -- tempfile under the project's temp root (
 import spec_rules  # noqa: E402
 import biosl_run  # noqa: E402
 
-SCRATCH = os.path.join(ROOT, "scratchpad")
+SCRATCH = os.path.join(ROOT, "evidence")
 HEADER = re.compile(r"^===== (\S+\.asm) (nodisk|disk|cf3300|nms8250): ")
 # rows that are REFERENCE-ONLY (a further reference machine; tools/spec_rules.py's c.ref_only): no rule reads their
 # `CAP ours`, so they are NOT re-run -- the committed line stays (D-DISKFORCBIOS (b): the NMS 8250's drive)
@@ -58,7 +58,7 @@ RULE_ID = re.compile(r"\bR\d?-[A-Z0-9][A-Z0-9-]*[A-Z0-9]\b")
 
 
 def _with_open(redirect, record):
-    """builtins.open, recording every scratchpad/*.out read and redirecting the live ones"""
+    """builtins.open, recording every evidence/*.out read and redirecting the live ones"""
     real = builtins.open
 
     def op(path, *a, **k):

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # Copyright (c) 2026 Joost Yervante Damad
 # SPDX-License-Identifier: BSD-2-Clause
-"""docs/bios/WRTVDP.md's EXECUTABLE RULES (docs/spec-method.md §3a): WRTVDP ($0047) -- scratchpad/XVDPREG_run4.out
+"""docs/bios/WRTVDP.md's EXECUTABLE RULES (docs/spec-method.md §3a): WRTVDP ($0047) -- evidence/XVDPREG_run4.out
 (rows N and D; probes/bios/spec/xvdpreg.asm documents the presets, the case table and the 32-byte record).
 DISSCR.md, ENASCR.md and RDVDP.md read the same run: `load(op)` serves all four (op 0 WRTVDP, 1 DISSCR, 2 ENASCR,
 3 RDVDP)."""
@@ -41,7 +41,7 @@ def table():
 def load(op):
     tab = table()
     out = {"ref": [], "zb": []}
-    text = open(os.path.join(ROOT, "scratchpad", RUN)).read()
+    text = open(os.path.join(ROOT, "evidence", RUN)).read()
     secs = re.findall(r"===== \S+ (nodisk|disk): .*?CAP ref : (\w+)\n  CAP ours: (\w+)", text, re.S)
     if [s[0] for s in secs] != ["nodisk", "disk"]:
         sys.exit(f"FAIL: {RUN} does not hold the nodisk and disk sections")

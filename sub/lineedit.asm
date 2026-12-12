@@ -68,7 +68,7 @@
 ; page 0. Returns under DI like every tenant
 ; (the CALSLT restore after it must stay atomic); nothing here touches SP.
 lineedit_tenant:
-                ; Evidence: scratchpad/irqlat_probe.out.
+                ; Evidence: evidence/irqlat_probe.out.
                 ei
                 call    le_dispatch
                 di
@@ -191,7 +191,7 @@ le_ok:
                 ; every earlier link is valid. A whole-program relink per stored
                 ; line made loading a program quadratic. prog_find_del sets
                 ; SL_SLOT on every path here.
-                ; Evidence: scratchpad/asctape_pc.out.
+                ; Evidence: evidence/asctape_pc.out.
                 ld      hl,(SL_SLOT)
                 jp      rlb_lp                  ; tail: vars_reset; ret
 le_oom:

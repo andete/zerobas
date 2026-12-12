@@ -1,12 +1,12 @@
 - [x] 💰 **D-PEEPHOLE: THE CLASSIC Z80 SIZE IDIOMS, COUNTED — SAFE CLASS TAKEN,
       FLAG-CHANGING CLASS STILL OPEN (20 B).** Pattern list from the WikiTI
       "Z80 Optimization" page (Joost, 2026-08-28);
-      `scratchpad/peephole_sweep.py --sites` counts each against basic/ + sub/
+      `evidence/peephole_sweep.py --sites` counts each against basic/ + sub/
       (76 files, 20579 instructions). Two entries were ALREADY CLOSED and are
       reported rather than re-counted: ~~`jp`→`jr` (D-JRSLICE/2, banked
       2026-08-24)~~ and `call X`/`ld a,(hl)` (D-RETLN/D-EVSPDUP, gated).
       🔴 **`jp`→`jr` IS NOT CLOSED, MEASURED 2026-09-05.** D-UPSTR ran
-      `scratchpad/jr_mapper.py` because it was 1 B short and found **19
+      `evidence/jr_mapper.py` because it was 1 B short and found **19
       convertible sites, 14 in main page 1** — a class this entry had been
       reporting as banked since 2026-08-24. Code moves, and every insertion since
       (D-CTLPOOL moved a great deal) pulls fresh targets into `jr` range, so this
@@ -74,10 +74,10 @@
       🎚️ BUDGET — ROM carve
       🤖 AUTONOMOUS — the reference or a gate settles it; finishable unattended.
       ✂️ **`jp`→`jr` RENEWED AGAIN, 2026-10-10 (loop, after D-READERL / D-DOSMODE40
-      brought main page 1 to 8 B):** `scratchpad/jr_mapper.py` found 6 convertible
+      brought main page 1 to 8 B):** `evidence/jr_mapper.py` found 6 convertible
       sites, all page 1 (`save.asm` sv_tenant; `files.asm` oo_hdr_tail, oo_fail_e,
       oo_fail_syn, oo_fail_bfname ×2) — converted, page 1 **8 → 14 B** (predicted
       +6: hit); a re-run finds 0, so the route is spent until code moves again
-      ([`carve_jrmap.out`](../../scratchpad/carve_jrmap.out) →
-      [`carve_jrmap2.out`](../../scratchpad/carve_jrmap2.out)).
+      ([`carve_jrmap.out`](../../evidence/carve_jrmap.out) →
+      [`carve_jrmap2.out`](../../evidence/carve_jrmap2.out)).
       ✅ **CLOSED 2026-12-07 (D-ITEMTRIAGE):** the safe class shipped, the flag-changing class measured negative, the inc pair took 3 B and the jp -> jr route is spent; re-file if code moves enough to reopen it.

@@ -25,7 +25,7 @@ model measured on the CF-3300 on 2026-09-11 and the design that fits it.
    elsewhere"* is now measured rather than suspected:
 2. **The sector lands in the disk ROM's sector buffer, whose address is the
    word at `$F351`.** Measured by a Tcl write-watchpoint RAM dump around the
-   calls (`scratchpad/dskio_scout.py`): after `DSKI$(0,0)` the boot sector
+   calls (`evidence/dskio_scout.py`): after `DSKI$(0,0)` the boot sector
    (`EB FE 90 "ZEROBAS "`) sits at **$EB95**, after `DSKI$(0,7)` the root
    directory (`TEST    BIN`) does; and `$F351` holds `95 EB`. That is the MSX
    idiom `A=PEEK(&HF351)+256*PEEK(&HF352)`, measured here rather than

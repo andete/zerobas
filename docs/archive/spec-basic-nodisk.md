@@ -5,7 +5,7 @@
 **Status:** target and gate shipped 2026-09-03; **8 divergences pinned, not
 fixed.** **Gate:** `make nodisk-acceptance`
 (`probes/basic/basic_probe_nodisk.py`). **Probe that found it:**
-`scratchpad/nodisk_probe.py`.
+`evidence/nodisk_probe.py`.
 
 ## 0. The decision
 
@@ -136,7 +136,7 @@ the documentation is worth more than either alone.
 
 ### 5.2.1 ✅ The hook set, MEASURED — 35 slots
 
-`scratchpad/hookdiff_probe.py` reads the published system-hook region
+`evidence/hookdiff_probe.py` reads the published system-hook region
 `$FD9A..$FFE7` on both references and diffs it. 42 five-byte slots differ, and
 they fall into two clearly distinct shapes:
 
@@ -383,7 +383,7 @@ rows, so the gate enforces that they stay fixed. `k.cvi` moved because its
 *argument* is `MKI$` — **`CVI` itself is not hooked yet**, and `v.cvistr`
 (`CVI("AB")`) is the row that still measures `CVI` alone. It is still pinned.
 
-**No regression on the disk side:** `scratchpad/mksd_probe.py` is 0 DIFF / 32.
+**No regression on the disk side:** `evidence/mksd_probe.py` is 0 DIFF / 32.
 
 **Cost: main page 1 164 → 146 B** (−18 B) to gate one verb, which is §8's
 arithmetic playing out exactly as predicted — gating costs main-side bytes and

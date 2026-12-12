@@ -50,7 +50,7 @@ HELLO = b"HELLO FROM THE SESSION\r\nSECOND LINE\r\n\x1a"
 # the disk ROM's BDOS entry $F37D (an MSX-DOS program calling it, page 0 = RAM: the br_bdos bridge) and says
 # whether it is still there. Before 742324436 br_bdos put RAM back in page 1 only when its subslot was 0 -- on C-BIOS
 # MSX2 it is 2. ($0005 under MSX-DOS is MSXDOS.SYS's own road, not br_bdos: measured, a $0005 version of this
-# program read KEPT on the knifed ROM too -- scratchpad/AE_p1ram_knife_msx2.out.) The large COPY below cannot see it
+# program read KEPT on the knifed ROM too -- evidence/AE_p1ram_knife_msx2.out.) The large COPY below cannot see it
 # either (its data crosses page 1 only through the disk ROM's page-1 bounce). Assembled by hand (org $0100):
 #   ld hl,$4000 / ld (hl),$A5 / ld c,$0C / call $F37D / ld a,($4000) / cp $A5 / ld de,ok / jr z,+3 / ld de,bad /
 #   ld c,9 / call 5 / ret / ok: "P1 RAM KEPT$" / bad: "P1 RAM LOST$"

@@ -72,7 +72,7 @@ and `_sources()` walks those three directories for `*.py`. At `6270177`:
 | `tests/`  | 63  | ✅ |
 | `tools/`  | 26  | ✅ |
 | **in scope** | **258** | |
-| `scratchpad/` | 62 | ❌ |
+| `evidence/` | 62 | ❌ |
 | `tape/` | 5 | ❌ |
 | **out of scope** | **67** | |
 | **tracked `.py` in the tree** | **325** | **79.4 %** |
@@ -83,7 +83,7 @@ without asking what is outside them. D-CITEJUDGE asked exactly that question of
 `audit_citations.py` and moved its floor from 49 files to 116; nobody has asked it
 here.
 
-⚠️ `audit_citations.py` **does** exclude `scratchpad/` (`SWEEP_SKIP`), so
+⚠️ `audit_citations.py` **does** exclude `evidence/` (`SWEEP_SKIP`), so
 "scratchpad is out of scope" is a house convention with a precedent — but it is a
 precedent from a **citation** gate, whose subject is provenance prose. This gate's
 subject is an executable body. [[a-borrowed-window-inherits-its-corpus]]: the same
@@ -127,7 +127,7 @@ __pycache__, .vscode}`.
 |---|---|---|---|---|
 | `docs/spec-probe-injjudge.md` | `.md` | ✅ | no | **+1** |
 | `tools/injector-record-allow.txt` | `.txt` | ✅ | no | **+1** |
-| the knife runner | `.py` | ✅ | **`scratchpad/`** | 0 |
+| the knife runner | `.py` | ✅ | **`evidence/`** | 0 |
 | edits to `tools/check_probe_injectors.py`, `TODO.md` | — | already counted | | 0 |
 
 ⇒ swept files **697 → 699**. (D-DOCJUDGE and D-BYTEJUDGE both mispredicted this
@@ -187,9 +187,9 @@ injector:
 
 | file | landed | verdict from the **shipped, unmodified** classifier | commits present |
 |---|---|---|---:|
-| `scratchpad/g4_hang_probe.py` | `907d5b6`, 2026-07-22 | `COMPOSES` — emits `debug write memory` and names `GETPNT`, `PUTPNT` | **252** |
-| `scratchpad/i1_input_char2.py` | `8409408`, 2026-07-23 | `COMPOSES` | **237** |
-| `scratchpad/i2_frame.py` | `559e15d`, 2026-07-23 | `COMPOSES` | **229** |
+| `evidence/g4_hang_probe.py` | `907d5b6`, 2026-07-22 | `COMPOSES` — emits `debug write memory` and names `GETPNT`, `PUTPNT` | **252** |
+| `evidence/i1_input_char2.py` | `8409408`, 2026-07-23 | `COMPOSES` | **237** |
+| `evidence/i2_frame.py` | `559e15d`, 2026-07-23 | `COMPOSES` | **229** |
 
 `i2_frame.py`'s `__key` is the pre-D-LATCH body **character-for-character** modulo
 whitespace and symbolic-versus-decimal addresses — the same body
@@ -388,7 +388,7 @@ to `6270177`.
 
 ⚠️ **One movement not predicted, and it is a consequence of the widening:** the
 generated frozen-body registry went **5 symbols / 2 modules → 6 / 3**. The new
-entry is `i2_frame.HEADER` — `scratchpad/i2_frame.py` binds its injector to a
+entry is `i2_frame.HEADER` — `evidence/i2_frame.py` binds its injector to a
 module-level name, so the derived denominator makes it a frozen body for rule (b)
 too. This is the eager direction and it is correct, but it was not foreseen. It
 also means the RECORD reachability check of §3.3 is **not** redundant with rule
@@ -426,7 +426,7 @@ so `REPO` still resolves), the real numbers are below.
 |---|---|---|---|
 | K1 | revert the denominator to three named dirs | rc 2 (stale entries) | **rc 2 — but via `MIN_FILES`**: 258 < 300, `APPARATUS FAILURE`. Right code, **wrong mechanism**, because the floor is checked before the list |
 | K2 | delete the RECORD list | rc **1** | **rc 2** — a missing control is `CANNOT JUDGE`, not a tree fault. **Mispredicted.** Same correction D-REVJUDGE's K1c made |
-| K3 | remove one RECORD entry | rc 1 | ✅ rc 1, `scratchpad/i2_frame.py` reported unacknowledged |
+| K3 | remove one RECORD entry | rc 1 | ✅ rc 1, `evidence/i2_frame.py` reported unacknowledged |
 | K4 | acknowledge a non-composer | rc 2 | ✅ rc 2, stale entry |
 | K5 | empty the self-test table | rc 2 | ✅ rc 2 — **rc 0 on the pre-slice tool**, printing `self-test PASS (rows A-D: …)` |
 | K6 | drop the `HANDLES` sense | rc 2 | ✅ rc 2, polarity bar |

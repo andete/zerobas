@@ -101,7 +101,7 @@ FX = [
     ("FOR", 'FOR I=1 TO 2 STEP "A":WN%=WN%+1:{g}:NEXT', "a string step", "I"),
 ]
 
-# GROUP FY -- goldfish pass 1 (scratchpad/REVIEW-m2-gkwfor.md): the cases that separate the rules' rivals. A group of
+# GROUP FY -- goldfish pass 1 (evidence/REVIEW-m2-gkwfor.md): the cases that separate the rules' rivals. A group of
 # its own: with them, ONE typed program outgrew the RAM below HIMEM (both machines stopped while it was typed).
 FY = [
     ("FOR", "FOR I=1:WN%=WN%+1:{g}:NEXT", "no TO, a body after it", "I"),
@@ -194,7 +194,7 @@ def load(group=None, run=RUN):
     if group is None:
         parts = [load(g, run) for g in GROUPS]
         return {who: [c for p in parts for c in p[who]] for who in ("ref", "zb")}
-    sec = ramrec.read_section(os.path.join(ROOT, "scratchpad", run), group)
+    sec = ramrec.read_section(os.path.join(ROOT, "evidence", run), group)
     _, cases = program(group)
     out = {}
     for who, h in sec.items():

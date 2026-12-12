@@ -257,10 +257,10 @@ a load-bearing fact for the public-release gate.
 
 ### 2026-11-24 — disk host (D-NMSHOST step 13), NEAR MISS — a VRAM snapshot held the reference's font — CONTAINED, nothing committed
 
-`scratchpad/dosref_probe.py` (DOSREF_SNAP) dumps all of VRAM to compare the screen a disk cartridge's H.RUNC call
+`evidence/dosref_probe.py` (DOSREF_SNAP) dumps all of VRAM to compare the screen a disk cartridge's H.RUNC call
 leaves. After the call VRAM holds the machine's font, which the VG-8020 copies from its ROM: ROM bytes by proxy. They
 were used only to say "the glyphs differ" (one glyph's bytes were printed to the session, never to a file in the
-repo). The committed run files have the SNAPVRAM lines removed; `scratchpad/snapdiff.py` says so in its header; the
+repo). The committed run files have the SNAPVRAM lines removed; `evidence/snapdiff.py` says so in its header; the
 diff it commits reports VRAM as differing address ranges only. Rule: a VRAM capture of a reference machine stays out
 of the repo, and its pattern-generator area is compared, never printed.
 
@@ -280,7 +280,7 @@ it: `VARPTR` returned bytes that were not a string descriptor, and the record's 
 address -- the VG-8020's ROM -- on both machines. The agent reports it never looked at the bytes; the run file was
 overwritten by a complete fresh run before committing.
 
-- **Containment:** the committed `scratchpad/KNM_run1.out` is the fresh run, from the fixed frame (`15 S$=""`,
+- **Containment:** the committed `evidence/KNM_run1.out` is the fresh run, from the fixed frame (`15 S$=""`,
   knum.py). The run went through `omsx_repl.run_cases`, which the reference cache (`~/.cache/zerobas/refcache`, outside
   the repo) wraps, so the faulty reading was stored there under a hashed key that cannot be told apart: every VG-8020
   cache entry written during that agent's run (08:20-09:25, 101 entries) was deleted -- a cache, re-measured on demand.

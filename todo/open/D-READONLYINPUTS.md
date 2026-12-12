@@ -18,4 +18,4 @@
       ✅ STATE: step 1 is in `probes/lib/omsx_repl.py` (`_own_copy`, `private_image`; an image already under scratch space
         is mounted as it is) and `probes/disk/omsx_session.py`; step 2 is `tools/check_inputs_unchanged.py`
         (`make inputs-unchanged-check`; wrap a run with `--run -- <command>`). Measurement and what remains (own command
-        lines, Tcl-prologue mounts, the `omsx_run.py` CLI): `scratchpad/readonlyinputs_inventory.md`.
+        lines, Tcl-prologue mounts, the `omsx_run.py` CLI): `evidence/readonlyinputs_inventory.md`.

@@ -1,7 +1,7 @@
 - [ ] **D-CARTCLAIM — A cartridge's HIMEM claim is lost at boot: zerobas BASIC puts HIMEM back to $F380**
       🎚️ TIER 1 — happy path: any cartridge with a work area of its own under HIMEM (one claim, a few bytes) has that RAM
       handed back to BASIC, and the string space sits directly under HIMEM.
-      MEASURED (probes/disk/disk_probe_guard.py, scratchpad/AE_room_guard.out): a test cartridge (probes/disk/claimer.asm)
+      MEASURED (probes/disk/disk_probe_guard.py, evidence/AE_room_guard.out): a test cartridge (probes/disk/claimer.asm)
       whose INIT lowers HIMEM by 16, scanned before the disk ROM. The CF-3300 keeps the claim (its final HIMEM $DE57, 32 B
       under the plain $DE77). zerobas: the disk ROM's guard sees the lowered HIMEM and declines (as designed), and then
       the prompt reads HIMEM **$F380** -- the cartridge's 16 B given back.

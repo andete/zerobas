@@ -368,12 +368,12 @@ kwtable:
                 ; --- PAINT ----------------------------------------------------
                 ; docs/archive/spec-basic-graphics-g5.md §7. PAINT is a new single-byte statement token
                 ; (sysvars.inc PAINT_TOKEN=$BF), black-box crunch-pinned. No prefix collision.
-                ; Evidence: scratchpad/g5_paint_notes.md.
+                ; Evidence: evidence/g5_paint_notes.md.
                 db      5,"PAINT",1,PAINT_TOKEN                  ; $BF
                 ; --- DRAW -----------------------------------------------------
                 ; docs/spec-basic-graphics-g6.md §3. DRAW is a new single-byte statement token
                 ; (sysvars.inc DRAW_TOKEN=$BE), black-box crunch-pinned. No prefix collision.
-                ; Evidence: scratchpad/g6_draw_notes.md.
+                ; Evidence: evidence/g6_draw_notes.md.
     IF G6_RESIDENT
                 db      4,"DRAW",1,DRAW_TOKEN                    ; $BE
     ENDIF

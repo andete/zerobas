@@ -32,7 +32,7 @@ ex_play:
 ; pl_args -- PLAY's body, HL at the first argument. Also entered from the pinned
 ; $73E5 (basicint_play, basic/missing.asm): games call $73E5 with HL at their own
 ; arguments and expect it to return.
-; Evidence: scratchpad/basicint_73e5_probe.py.
+; Evidence: evidence/basicint_73e5_probe.py.
 pl_args:
                 xor     a
                 ld      (AUDIO_VMASK),a     ; no voices present yet
@@ -118,7 +118,7 @@ pld_go:
                 ; call, after its room test, and a `halt` would then wait a whole frame
                 ; more. A frame that passed during the window means: try again now.
                 ; (Measured block points: 98 98 98 on the VG-8020, 99 97 98 here.)
-                ; Evidence: scratchpad/playqueue_measure.out, scratchpad/trapcost3_playqueue.out.
+                ; Evidence: evidence/playqueue_measure.out, evidence/trapcost3_playqueue.out.
                 ld      a,(JIFFY)
                 cp      b
                 jr      nz,pld_brk

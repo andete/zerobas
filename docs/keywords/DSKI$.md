@@ -80,15 +80,15 @@ Error 62
 ```
 
 Run on the CF-3300 and on zerobas on 2026-10-09; both print exactly this
-([`kwdoc_dski_s.out`](../../scratchpad/kwdoc_dski_s.out), from
-[`kwdoc_examples.py`](../../scratchpad/kwdoc_examples.py)).
+([`kwdoc_dski_s.out`](../../evidence/kwdoc_dski_s.out), from
+[`kwdoc_examples.py`](../../evidence/kwdoc_examples.py)).
 
 ## Differences from the reference
 
 **A sector far past the end of the disk.** On a crafted copy of the test disk,
 `A$=DSKI$(0,4000)` raised no error on the CF-3300 and `Disk I/O error`
 (error 69) on zerobas
-([`errkeep3_run2.out`](../../scratchpad/errkeep3_run2.out)). Filed as a
+([`errkeep3_run2.out`](../../evidence/errkeep3_run2.out)). Filed as a
 TIER 6 item (D-BADCLUSTER, 2026-09-29), together with a `LOAD` case on the
 same crafted disk: neither shape arises on an intact disk.
 `DSKI$(0,9999)` agrees (no error on either machine), so the rule behind the
@@ -103,10 +103,10 @@ The one rung not yet proven is **RAM usage**.
   line, `Insert diskette for drive B:` / `and strike a key when ready`, waits
   for one key and carries on with the same disk; naming the same drive again
   is silent, and no drive (or drive 0 or 1) means `A:`
-  ([`dskib_run.out`](../../scratchpad/dskib_run.out),
-  [`dskib_run2.out`](../../scratchpad/dskib_run2.out),
-  [`dskib_run3.out`](../../scratchpad/dskib_run3.out), from
-  [`dskib_probe.py`](../../scratchpad/dskib_probe.py)). zerobas now does the
+  ([`dskib_run.out`](../../evidence/dskib_run.out),
+  [`dskib_run2.out`](../../evidence/dskib_run2.out),
+  [`dskib_run3.out`](../../evidence/dskib_run3.out), from
+  [`dskib_probe.py`](../../evidence/dskib_probe.py)). zerobas now does the
   same for `DSKF`, `DSKI$`, `DSKO$`, `FILES` and every `"B:"` file name.
 - **"It returns the sector as a string" was wrong** (2026-09-07, D-DSKI). The
   first measurement found the value is always `""`, which left the question

@@ -59,7 +59,7 @@ rows are byte-identical after this change.
 
 ## 3. The domain, characterized — 15 rows × 3 machines
 
-`scratchpad/himdom_probe.py`. Face `<ERR> SAME` / `<ERR> -><himem>` — the error
+`evidence/himdom_probe.py`. Face `<ERR> SAME` / `<ERR> -><himem>` — the error
 code **and** whether the ceiling actually moved, read in direct mode either side
 of the `RUN`. **Both references agree on every row.**
 
@@ -89,10 +89,10 @@ about the language where the accidental rejection was not.
 
 ## 4. 🔬 Knives — 2 of 2, and one of them has MEASURED predictions
 
-`scratchpad/himdom_knives.py`, `scratchpad/himdom_knives.out`.
+`evidence/himdom_knives.py`, `evidence/himdom_knives.out`.
 
 * **K-HD1** restores `eval_int16_checked` — **the exact build D-CLRFIX shipped**
-  — so its predicted faces are read off `scratchpad/himdom_before.out`, a real
+  — so its predicted faces are read off `evidence/himdom_before.out`, a real
   run of that ROM, instead of being reasoned out. It is therefore also a
   standing detector for this precise regression. Predicted: **4** rows
   (`d.50000` `d.40000` `d.32768` `d.65535`) → `6 SAME`.
@@ -143,7 +143,7 @@ window instead.
 ## 6. Gates — 36 of 36 green
 
 a himdom_gates.sh battery wrapper (gitignored, not in the repo — its RESULT is,
-at `scratchpad/himdom_gates.out`), from `rm -rf build`.
+at `evidence/himdom_gates.out`), from `rm -rf build`.
 
     GATES: 36 green, 0 red -- 36 run
     build/basic-reloc.rom 0d04f8b7 / build/sub.rom 490ffc49
@@ -155,7 +155,7 @@ the battery only because D-CLRFIX added it** — the list inherited from
 D-CIRCMISS had no gate owning CLEAR, and this slice touches the same routine.
 
 **And D-CLRFIX's own 26 rows were re-run on this build and are byte-identical**
-(`scratchpad/himdom_clrfix_recheck.out`, `scratchpad/himdom_clrhimem_recheck.out`):
+(`evidence/himdom_clrfix_recheck.out`, `evidence/himdom_clrhimem_recheck.out`):
 `q.ovf` still `6 0`, `q.trail` still `24 0`, `h.set` still `->36864`,
 `h.trail`/`h.div`/`h.str`/`h.ovf` still `SAME`. **Widening the coercion did not
 cost the guard.**

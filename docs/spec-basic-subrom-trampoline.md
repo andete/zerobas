@@ -176,8 +176,8 @@ trampoline correctly). No window executes a stray `$0038`.
 > back verbatim. It also pushes HL (it uses `or (hl)` to merge
 > `INT_MAIN_PRIM`). 47 B -> 36 B; the two cells are free and
 > `sub_int_install` no longer derives them (§2.1 step 3 is gone). Gate:
-> `make subrom-inttest`; knife [`sub2a_knife.py`](../scratchpad/sub2a_knife.py)
-> → [`.out`](../scratchpad/sub2a_knife.out) forces the restored page-0 subslot
+> `make subrom-inttest`; knife [`sub2a_knife.py`](../evidence/sub2a_knife.py)
+> → [`.out`](../evidence/sub2a_knife.out) forces the restored page-0 subslot
 > to 3 (the empty 3-3) and the gate goes red, so the restore is load-bearing.
 > The real two-ROM case is gated when the second ROM exists (stage 2b/2d).
 

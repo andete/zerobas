@@ -426,7 +426,7 @@ COS_CR_FLOOR = 30                 # |val|>=.1 inputs -- drift tripwire
 # polynomial: "within 1-2 units of the 14th digit" (TODO.md D-TANBIG). The truth
 # bounds above stay as REPORTS; these are what a row must meet. 🔴 This gate is a
 # daily sweep (not in FULL), so it went red a day after D-TANBIG shipped and was
-# rebased on 2026-11-05 (scratchpad/math_red.out: 50 rows, each within one unit of
+# rebased on 2026-11-05 (evidence/math_red.out: 50 rows, each within one unit of
 # the reference's 14th digit, 28 of them equal).
 TRIG_REF_ABS = D("4E-14")         # SIN / COS: |zb - ref| (bounded in [-1,1])
 TRIG_REF_ULP = 2                  # TAN: ulps of the reference's 14 digits
@@ -547,7 +547,7 @@ def check_pow_token(machine: str) -> bool:
 # bit-for-bit REFERENCE-IDENTITY on a whole multi-line, STATEFUL sequence —
 # never a truth bound, never a single-expression span compare. Each spec below
 # is a "direct" mode line list producing one or more `[...]`-bracketed prints
-# (the char_rnd*.py characterization scripts' own idiom, scratchpad/
+# (the char_rnd*.py characterization scripts' own idiom, evidence/
 # char_rnd3.py/char_rnd4.py/char_rnd5.py); the whole ORDERED LIST of bracketed
 # values extracted from the captured screen must match, element for element,
 # between the reference and zerobas. No Python-side LCG prediction is needed
@@ -621,7 +621,7 @@ RND_SPECS: list[tuple[str, list[str]]] = [
     ("CLEAR resets the seed to S0",
      ["DEFDBL A", 'A=RND(-1):PRINT"[";A;"]"', "CLEAR", "DEFDBL A",
       'A=RND(1):PRINT"[";A;"]"']),
-    # (i) RUN resets the seed to S0 too -- exact idiom from scratchpad/
+    # (i) RUN resets the seed to S0 too -- exact idiom from evidence/
     # char_rnd5.py's RUN-persistence test (a stored line reads RND(1), then
     # RUN re-executes it from a fresh S0, then a direct-mode read follows).
     ("RUN resets the seed to S0",

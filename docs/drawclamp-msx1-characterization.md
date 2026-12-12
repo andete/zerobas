@@ -73,7 +73,7 @@ green under both rules for four months. It is kept in the gate as
 `ctlD_clipleft`, relabelled as the three-way control it always was.
 
 Every new band was scored against the banked pre/post planes
-([`drawclamp_bands.py`](../scratchpad/drawclamp_bands.py)) before it was allowed
+([`drawclamp_bands.py`](../evidence/drawclamp_bands.py)) before it was allowed
 into the gate: seven must *see* the fix, the control must *not*.
 
 ## §4 The measurement
@@ -139,7 +139,7 @@ Sub p0 3454 → 3416. `sub.rom` `d85a67dc` → `81b952f6`; no other ROM moved.
 ### 6.1 Knives — 3 EXACT, 1 UNDELIVERABLE
 
 Predictions written first, in
-[`drawclamp_knives.md`](../scratchpad/drawclamp_knives.md); the runner asserts
+[`drawclamp_knives.md`](../evidence/drawclamp_knives.md); the runner asserts
 the ROM hash **moves** on the cut and **returns** on the restore, so a patch
 that silently failed to apply cannot score green.
 
@@ -178,10 +178,10 @@ that silently failed to apply cannot score green.
 
 | file | what it does |
 |---|---|
-| [`drawclamp_wa.py`](../scratchpad/drawclamp_wa.py) | round 1: the work-area readout, 14 rows, two instruments |
-| [`drawclamp_char.py`](../scratchpad/drawclamp_char.py) | the 16 whole-plane DRAW rows + the calibration |
-| [`drawclamp_wa2.py`](../scratchpad/drawclamp_wa2.py) | round 2: pinning the GXPOS residue, 4 + 3 hypotheses |
-| [`drawclamp_bands.py`](../scratchpad/drawclamp_bands.py) | proves each proposed gate band can see the fix |
+| [`drawclamp_wa.py`](../evidence/drawclamp_wa.py) | round 1: the work-area readout, 14 rows, two instruments |
+| [`drawclamp_char.py`](../evidence/drawclamp_char.py) | the 16 whole-plane DRAW rows + the calibration |
+| [`drawclamp_wa2.py`](../evidence/drawclamp_wa2.py) | round 2: pinning the GXPOS residue, 4 + 3 hypotheses |
+| [`drawclamp_bands.py`](../evidence/drawclamp_bands.py) | proves each proposed gate band can see the fix |
 
 The plane banks are **versioned** (`drawclamp_char.pre.json` /
 `.post.json`) and the probe refuses to overwrite an existing bank without

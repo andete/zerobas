@@ -2,7 +2,7 @@
 ; SPDX-License-Identifier: BSD-2-Clause
 ;
 ; XBFILE4 -- the BDOS's FCB directory functions through $F37D, round 4, answering review pass 3
-; (scratchpad/BFILE_review3.md) on the page's OWN functions: FOPEN of a file of exactly one extent (16384 bytes, the
+; (evidence/BFILE_review3.md) on the page's OWN functions: FOPEN of a file of exactly one extent (16384 bytes, the
 ; clusters 2 .. 17: +15, +26 / +28 / +30 at extent 0) and with +12 1; FCLOSE with +12 $FF and no write before it;
 ; FMAKE's directory index after an entry is freed (a new name; an existing name, entry 1). SETDTA $A800 first, so the
 ; DTA checks are real. XBFILE3's frame, record and modes (probes/bios/spec/xbfile3.asm).

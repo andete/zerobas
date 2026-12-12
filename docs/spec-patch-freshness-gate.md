@@ -2,9 +2,9 @@
 
 **D-PATCHFRESH, 2026-08-26.** Gate: `tools/check_patch_freshness.py`, unit
 `patch-freshness-check` in `make gates`. Falsification:
-`scratchpad/patchfresh_falsify.py`, 7 arms. Battery **39/39 green, wall 438 s**
+`evidence/patchfresh_falsify.py`, 7 arms. Battery **39/39 green, wall 438 s**
 (the new unit costs 6 s, in parallel with the rest):
-`scratchpad/citepath_gates.out`.
+`evidence/citepath_gates.out`.
 
 `zerobas-main-eu.ips` / `.bps` **are** the shipped BASIC (Makefile header): the
 merged repack main ROM diffed against the pristine stock C-BIOS from the pinned
@@ -83,7 +83,7 @@ GATES: 38/39 green, 1 SKIPPED
 shape and is worse than nothing.** The skip channel is new and general: any unit
 may now declare that it measured nothing.
 
-## 4. Falsification — `scratchpad/patchfresh_falsify.py`, 7/7
+## 4. Falsification — `evidence/patchfresh_falsify.py`, 7/7
 
 Every arm runs in a throwaway `git clone --local` under `/tmp/zerobas`, because
 two of them must **commit**: the filed defect is a property of what was

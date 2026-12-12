@@ -7,15 +7,15 @@ SPDX-License-Identifier: BSD-2-Clause
 
 > **Spec:** DRAFT 1 (2026-11-23): MEASURED on the Panasonic FS-A1GT and FS-A1ST (identical in every output but
 > timing jitter; [xchgcpu.asm](../../../probes/bios/spec/xchgcpu.asm),
-> [scratchpad/AE_xchgcpu_tr.out](../../../scratchpad/AE_xchgcpu_tr.out), decoded by
-> [scratchpad/xchgcpu_decode.py](../../../scratchpad/xchgcpu_decode.py); the boot:
-> [xtrboot.asm](../../../probes/bios/spec/xtrboot.asm), [scratchpad/AE_xtrboot_tr.out](../../../scratchpad/AE_xtrboot_tr.out);
+> [evidence/AE_xchgcpu_tr.out](../../../evidence/AE_xchgcpu_tr.out), decoded by
+> [evidence/xchgcpu_decode.py](../../../evidence/xchgcpu_decode.py); the boot:
+> [xtrboot.asm](../../../probes/bios/spec/xtrboot.asm), [evidence/AE_xtrboot_tr.out](../../../evidence/AE_xtrboot_tr.out);
 > the memory side of DRAM mode: [xtrdram.asm](../../../probes/bios/spec/xtrdram.asm),
-> [scratchpad/AE_xtrdram_tr.out](../../../scratchpad/AE_xtrdram_tr.out), decoded by
-> [scratchpad/xtrdram_decode.py](../../../scratchpad/xtrdram_decode.py); the goldfish pass's cases:
+> [evidence/AE_xtrdram_tr.out](../../../evidence/AE_xtrdram_tr.out), decoded by
+> [evidence/xtrdram_decode.py](../../../evidence/xtrdram_decode.py); the goldfish pass's cases:
 > [xchgcpu2.asm](../../../probes/bios/spec/xchgcpu2.asm),
-> [scratchpad/AE_xchgcpu2_tr.out](../../../scratchpad/AE_xchgcpu2_tr.out)
-> ([decoded](../../../scratchpad/AE_xchgcpu2_tr_decoded.out), same decoder)).
+> [evidence/AE_xchgcpu2_tr.out](../../../evidence/AE_xchgcpu2_tr.out)
+> ([decoded](../../../evidence/AE_xchgcpu2_tr_decoded.out), same decoder)).
 > Goldfish pass 1 (test writer) 2026-11-23: 11 findings, 5 measured, 2 moved to open.
 
 Main-ROM entry, turbo R only. Listed by MAP's "MSX turbo R BIOS Entries" ([index](../index.md)); C-BIOS has no

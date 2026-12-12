@@ -197,8 +197,8 @@ PDL_CONFIGS = [   # cfg label, plug prologue, documented flattened line (char §
 # D-PADTRACE (2026-09-27) replaced D-I-7's guessed protocol (X and Y read the same
 # unaddressed frame, clocked on /CS) with the traced one: an undriven panel
 # converts to the same bytes however it is clocked. What moved is only visible
-# with a pen ON the pad -- scratchpad/rigfw_window_probe.py, windowed, with the
-# rig (scratchpad/rigfw_window_touchpad_zb_after_run.out).
+# with a pen ON the pad -- evidence/rigfw_window_probe.py, windowed, with the
+# rig (evidence/rigfw_window_touchpad_zb_after_run.out).
 PAD_BODY = 'PRINT"Q":FORI=0TO7:PRINTPAD(I):NEXT'
 PAD_CONFIGS = [   # cfg label, plug prologue, measured VG-8020 flattened line
     ("arkanoidA", ("plug joyporta arkanoidpad",), "Q -1 255 255 0 0 255 255 0"),

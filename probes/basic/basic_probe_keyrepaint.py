@@ -19,7 +19,7 @@ REPO = os.path.dirname(os.path.dirname(HERE))
 sys.path.insert(0, os.path.join(REPO, "probes", "programs"))
 import run_programs                                  # noqa: E402
 
-PROG = "scratchpad/keyrepaint_measure.bas"
+PROG = "evidence/keyrepaint_measure.bas"
 ROWS = 5
 
 

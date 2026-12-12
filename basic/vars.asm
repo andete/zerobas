@@ -78,7 +78,7 @@ iic_no:
 ; and go on at rp_ran as rp_run does. The address and contract are the MSX2 Technical
 ; Handbook's (ch.2); the code is our own.
 ; Code outside BASIC may have changed the program first: newstt_adopt takes it over.
-; Evidence: scratchpad/AE_fbsavstk_vg.out.
+; Evidence: evidence/AE_fbsavstk_vg.out.
                 ds      $4601 - $, $00
 newstt:
                 jp      newstt_go           ; basic/cload.asm
@@ -306,7 +306,7 @@ tsn_ary:
 ; read (put back).
 ; out: CF set only when the end came before any byte (STRSCR empty).
 ;      Byte source: ni_take / ni_peek (basic/files.asm).
-; Evidence: scratchpad/AE_casnum.out.
+; Evidence: evidence/AE_casnum.out.
 ni_numitem:
                 xor     a
                 ld      (STRSCR),a
@@ -346,7 +346,7 @@ nnm_skip:
                 jr      nnm_lead
 ; MS-BASIC's "unsigned HL to single precision" location ($46FF): DAC := HL (0..65535) as a single,
 ; VALTYP 4. A disk ROM's LOF / LOC (the NMS 1200's) builds a file's size through it (CALBAS).
-; Measured on the reference: scratchpad/AE_nmscalbas_ref.out. Body: ms_uhl_sng (basic/print.asm).
+; Measured on the reference: evidence/AE_nmscalbas_ref.out. Body: ms_uhl_sng (basic/print.asm).
     IF BASICINT_PINS
                 ds      $46FF - $, $00
 ms_uhl_ent:                                 ; $46FF
@@ -560,7 +560,7 @@ vft_notfound:
 ; Out: as var_alloc_or_find on success (CF set, HL = the entry). On failure
 ; FPERR is already set, so it raises through fp_runtime_error (raise_error
 ; resets SP, so raising one call deeper is the same raise).
-; Evidence: scratchpad/edges_rank.py.
+; Evidence: evidence/edges_rank.py.
 vaof_oom:
                 call    var_alloc_or_find
                 ret     c
@@ -652,7 +652,7 @@ vsf_wb_copy:
                 ret
 ; The int write-back is an alias of asw_wb_int (byte-identical,
 ; position-independent), checked by check_tenant_closure.py.
-; Evidence: scratchpad/crossreg_probe.py, tools/dupspan_indep.py.
+; Evidence: evidence/crossreg_probe.py, tools/dupspan_indep.py.
 vsf_wb_int      equ     asw_wb_int
 
 ; --- deftbl_lookup: resolve a name's DEFtbl default type ---------------------
@@ -756,7 +756,7 @@ ary_apply_offset_hl_sub:
 ; stmt_error opens with `xor a`, so the register difference does not matter.
 ; ex_let_arr's RHS fault jumps to ela_rterr, since raise_error re-bases SP.
 ; Cross-region (page 1 -> low), gated by check_tenant_closure.py.
-; Evidence: scratchpad/elaerr_knife.py.
+; Evidence: evidence/elaerr_knife.py.
 ela_err         equ     ems_err_pop2
 ; elas_err discards the one-word [OFFSET] frame; it is an alias of ems_err_pop1
 ; (byte-identical, position-independent), checked by check_tenant_closure.py.
@@ -939,7 +939,7 @@ clear_vars:
                 ; gsp and re-enable a killed trap (docs/control-stack.md §4).
                 ; trap_init already runs on cold boot and RUN, so this adds NEW
                 ; and CLEAR and is idempotent on the others.
-                ; Evidence: scratchpad/clrarm_probe.py.
+                ; Evidence: evidence/clrarm_probe.py.
                 call    trap_init
                 ; CLEAR in direct mode, then CONT, is `Can't CONTINUE` on the
                 ; VG-8020 and the CF-3300. Every caller ends the CONT resume

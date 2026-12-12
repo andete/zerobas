@@ -2,7 +2,7 @@
       🎚️ TIER 5 — the last printed digit of SIN / TAN differs, and zerobas's is the further from the true value
       too; Joost's 2026-07-13 ruling accepted last-digit differences on the ground that zerobas is the more accurate.
       🤖 **AUTONOMOUS** — measured by [`ktrans.py`](../../probes/basic/spec/ktrans.py) ->
-      [`KTR_run1.out`](../../scratchpad/KTR_run1.out), rules R-SIN-NEAR (bound 2; 2.5 before goldfish pass 1) and
+      [`KTR_run1.out`](../../evidence/KTR_run1.out), rules R-SIN-NEAR (bound 2; 2.5 before goldfish pass 1) and
       R-TAN-NEAR (bound 6) on
       [SIN.md](../../docs/keywords/SIN.md) / [TAN.md](../../docs/keywords/TAN.md).
       SIN(.01!) 2.6 units, SIN(3.33333!) 3.9, SIN(2.718281828459#) 5.6 (.41078129050281 here, .41078129050287 there,

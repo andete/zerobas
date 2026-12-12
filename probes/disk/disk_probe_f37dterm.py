@@ -26,7 +26,7 @@ import omsx_repl  # noqa: E402
 import probe_tmp  # noqa: E402
 
 MACHINES = (("CF", "National_CF-3300"), ("ZB", os.environ.get("F37DTERM_ZB_MACHINE") or "C-BIOS_MSX1_EU_REPACK_DISK"))
-# 🔴 THE KNOWN DIFFERENCE, PINNED (D-F37DTERMLINE, 2026-11-26, scratchpad/AE_f37dterm1.out): the disk ROM ends the run
+# 🔴 THE KNOWN DIFFERENCE, PINNED (D-F37DTERMLINE, 2026-11-26, evidence/AE_f37dterm1.out): the disk ROM ends the run
 # (ENDFLAG, as END), so line 40 no longer runs -- but the REST OF LINE 30 still does: the assignment's handler goes
 # on to the next statement, and stopping it from inside the call needs BASIC's own seam. The row must still diverge
 # exactly so (CF False, ZB True); SAME means the fix landed and the pin must go.

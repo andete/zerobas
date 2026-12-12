@@ -44,7 +44,7 @@
 ; The run ends at DONE; the long bound is for the slower drives on the error cases.
 ; @timeout 300
 
-; Evidence: scratchpad/PHYDIO_review1.md.
+; Evidence: evidence/PHYDIO_review1.md.
 PHYDIO  equ     $0144
 EXPTBL  equ     $FCC1
 H_STKE  equ     $FEDA

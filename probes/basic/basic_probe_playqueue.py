@@ -8,7 +8,7 @@ PLAY's end -- with the reference's queue byte counts and BEEP's reset.
 Found by the program ladder's L4_music: a song played bar by bar from DATA kept
 only its last bar (396 jiffies on the VG-8020, 104 here). Four programs, both
 zerobas targets against the VG-8020: the queue bytes each MML element costs, read
-from QUETAB's put pointer (scratchpad/playqbytes_measure.bas, playqbytes2_measure.bas),
+from QUETAB's put pointer (evidence/playqbytes_measure.bas, playqbytes2_measure.bas),
 an M with no note after it across a PLAY and a BEEP (plaympend_measure.bas), and
 the timing behaviour (playqueue_gate.bas: the block points' spacing exact, totals
 within a few jiffies -- the reference's PLAY starts a little later, D-PLAYRATE).
@@ -21,13 +21,13 @@ REPO = os.path.dirname(os.path.dirname(HERE))
 sys.path.insert(0, os.path.join(REPO, "probes", "programs"))
 import run_programs                                  # noqa: E402
 
-PROGS = [("scratchpad/playqbytes_measure.bas", 16),
-         ("scratchpad/playqbytes2_measure.bas", 11),
-         ("scratchpad/plaympend_measure.bas", 3),
-         ("scratchpad/playqueue_gate.bas", 5),
+PROGS = [("evidence/playqbytes_measure.bas", 16),
+         ("evidence/playqbytes2_measure.bas", 11),
+         ("evidence/plaympend_measure.bas", 3),
+         ("evidence/playqueue_gate.bas", 5),
          # D-BIOSRUNG / STRTMS (2026-11-12): the bytes themselves -- the VG-8020's
          # packet format, which our PLAY and its servicer switched to
-         ("scratchpad/playpkt_gate.bas", 14)]
+         ("evidence/playpkt_gate.bas", 14)]
 
 
 def main():

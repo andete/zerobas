@@ -11,4 +11,4 @@
       (+0 := 0) the way msn_nf does, then raises the pending code; 3 B. A failed OPEN on a write-protected disk,
       then KILL / a second OPEN / OPEN FOR INPUT of the name: 64 / 54 before, now 53 / 68 / opened as on the CF-3300
       and the NMS 1200, under both BASICs. NAME there is a separate bug, D-NAMEWP.
-      Evidence: scratchpad/AE_openfailclose.out (scratchpad/openfail_probe.py).
+      Evidence: evidence/AE_openfailclose.out (evidence/openfail_probe.py).

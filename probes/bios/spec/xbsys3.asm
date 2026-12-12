@@ -1,7 +1,7 @@
 ; Copyright (c) 2026 Joost Yervante Damad
 ; SPDX-License-Identifier: BSD-2-Clause
 ;
-; XBSYS3 -- the BDOS system functions through $F37D, round 3, answering review pass 2 (scratchpad/
+; XBSYS3 -- the BDOS system functions through $F37D, round 3, answering review pass 2 (evidence/
 ; BSYS_review2.md): GDATE's A for a Tuesday (the weekday, or (day - 1) mod 7); does a refused SDATE write any field (month
 ; 13 with another year; day 32; day 31 of November -- each followed by GDATE); the acceptance edges (12-31, 01-01,
 ; 23:59:59); DSKRST with E 1 after SELDSK 1 (drive A, or drive E). XBSYS1's frame and 15-byte record

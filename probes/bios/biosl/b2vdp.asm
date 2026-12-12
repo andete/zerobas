@@ -16,7 +16,7 @@
 ;   6. CHGMOD 1 again: the shadows (CAP+69); VRAM compared: the name table, the
 ;      sprite attribute table and the first colour bytes. NOT the pattern table:
 ;      the font is C-BIOS's own glyphs, not the reference's (never copied -- clean
-;      room), so every glyph differs by design (scratchpad/biosl_b2_run1.out).
+;      room), so every glyph differs by design (evidence/biosl_b2_run1.out).
 ; CLEAN-ROOM: 100% own code; only published BIOS entries and work-area cells.
 ;
 ; @vram 1800:300

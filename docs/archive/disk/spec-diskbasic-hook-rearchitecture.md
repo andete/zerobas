@@ -44,20 +44,20 @@ addresses are the reference's internal detail, noted and never called.
 
 * **35 claimed hook cells**, every one slot `$87` (expanded 3-1, the disk ROM),
   every entry in PAGE 1, every tail `C9`. No page-0 handlers, no RAM stubs, no
-  exceptions ([`scratchpad/cf3300_arch_probe.py`](../../../scratchpad/cf3300_arch_probe.py)).
+  exceptions ([`evidence/cf3300_arch_probe.py`](../../../evidence/cf3300_arch_probe.py)).
 * **The hook is CALLED, not inspected.** A cell keeping its `F7` signature but
   redirected to a `RET` we control behaves exactly like an unclaimed cell, so the
   outcome tracks what the TARGET DOES rather than what the cell LOOKS LIKE
-  ([`whoevals3.py`](../../../scratchpad/whoevals3.py), read-back control in
-  [`whoevals4.py`](../../../scratchpad/whoevals4.py)).
+  ([`whoevals3.py`](../../../evidence/whoevals3.py), read-back control in
+  [`whoevals4.py`](../../../evidence/whoevals4.py)).
 * **The argument is evaluated AFTER the handler is entered, by main BASIC.** The
   RAM stub switches page 1 in at `SP=DB85` and back out at `SP=DB79` — twelve
   bytes DEEPER, so a CALL and not a return — and inside that call-back, slot-0
   code reads `KBUF` and the variable entry **at the same PCs the control
   `PRINT A$+".BAS"` uses**. `FILES 5` raises its Type mismatch inside the
   call-back; bare `FILES` skips the call-back entirely
-  ([`cf_trace.py`](../../../scratchpad/cf_trace.py),
-  [`cf_whoreads.py`](../../../scratchpad/cf_whoreads.py)).
+  ([`cf_trace.py`](../../../evidence/cf_trace.py),
+  [`cf_whoreads.py`](../../../evidence/cf_whoreads.py)).
 * **Not carry.** Neither `SCF;RET` nor `XOR A;RET` signals "handled"; the
   reference's convention is something else and is **left unclaimed**.
 
@@ -150,12 +150,12 @@ unmeasured one. §4's phase 0b measures it.
   on every `SQR`, `PLAY` parse and `LIST`.
 
   **It runs.** Measured on the merged machine with a scaffolded probe
-  ([`xslot_plant.py`](../../../scratchpad/xslot_plant.py), reverted after): a 2-byte
+  ([`xslot_plant.py`](../../../evidence/xslot_plant.py), reverted after): a 2-byte
   main-page-1 callee `ld a,(hl) / ret` reached from a disk-ROM loop behind the
   `CVI` hook. **The witness is two-sided** — the callee returns the byte at
   `$4002`, which is `$10` in the main ROM and `$34` in the disk ROM, so the value
   says WHICH ROM was mapped rather than merely that something returned
-  ([`xslot_stage.py`](../../../scratchpad/xslot_stage.py)):
+  ([`xslot_stage.py`](../../../evidence/xslot_stage.py)):
 
   | case | reads |
   |---|---|
@@ -164,7 +164,7 @@ unmeasured one. §4's phase 0b measures it.
   | armed 1 call | **`16`** = `$10`, main's byte — the switch happened |
   | armed 64 calls | `16` |
 
-  **Bytes, assembled not counted** ([`xslot_bytes.asm`](../../../scratchpad/xslot_bytes.asm)):
+  **Bytes, assembled not counted** ([`xslot_bytes.asm`](../../../evidence/xslot_bytes.asm)):
   **7 B per call site** with a 7 B shared helper, or 11 B fully inline.
   🎯 **7 B is exactly what `subrom_call` costs per site today** (`ld ix,<entry>`
   + `call`), so a call-back site is the same size as the sub-ROM calls this
@@ -172,7 +172,7 @@ unmeasured one. §4's phase 0b measures it.
   refutes, `disk/kernel.asm`'s filed *"~36 B of call overhead"* for the
   conversions: that verb names five main-page-1 callees, and 5 × 7 = 35 B.
 
-  **Frames** ([`xslot_price.py`](../../../scratchpad/xslot_price.py)). Six cases,
+  **Frames** ([`xslot_price.py`](../../../evidence/xslot_price.py)). Six cases,
   **one build, one POKE apart** — `$E771` carries the number of inter-slot calls
   the handler makes per hook entry, so the slope cannot be a different machine:
 
@@ -192,7 +192,7 @@ unmeasured one. §4's phase 0b measures it.
   ⚠️ **A CAP ON THE CASE LENGTH IS PART OF THIS MEASUREMENT.** Programs past
   ~140 frames come back with an empty capture. That boundary is the HARNESS, not
   the subject: a plain `FOR I=1 TO 2000:NEXT` that touches no hook at all goes
-  equally quiet ([`xslot_window.py`](../../../scratchpad/xslot_window.py)). Every
+  equally quiet ([`xslot_window.py`](../../../evidence/xslot_window.py)). Every
   case above is kept short enough to answer, and no silent case is reported as a
   reading.
 * **0c — interrupt safety across the disk-ROM window. ✅ DONE 2026-09-15
@@ -207,8 +207,8 @@ unmeasured one. §4's phase 0b measures it.
   reached in.
 
   Four arms, one build, three POKEd cells
-  ([`xslot_intwin.py`](../../../scratchpad/xslot_intwin.py), planted by
-  [`xslot_plant0c.py`](../../../scratchpad/xslot_plant0c.py)). `ON INTERVAL=1`
+  ([`xslot_intwin.py`](../../../evidence/xslot_intwin.py), planted by
+  [`xslot_plant0c.py`](../../../evidence/xslot_plant0c.py)). `ON INTERVAL=1`
   ticks once per frame in which `event_poll` runs, and `event_poll` is exactly
   what the guard gates (`basic/traps.asm`), so **fires ÷ frames is the fraction
   of frames main page 1 was mapped**. `TIME` is the BIOS ISR, which the guard
@@ -257,7 +257,7 @@ merely looks big beside our own interpreter speed proves nothing either way.
 
 ✅ **ANSWERED, AND IT DOES NOT KILL IT.** Measured on the same machine, in the
 same loop shape, 100 iterations each
-([`xslot_compare.py`](../../../scratchpad/xslot_compare.py)):
+([`xslot_compare.py`](../../../evidence/xslot_compare.py)):
 
 | | per iteration |
 |---|---|
@@ -280,8 +280,8 @@ than call-back-against-statement, which would flatter us.
 crosses in RAM"* (`hk_mkfloat`), reasoning from *"CALSLT is documented to affect
 most of them"*. That is a document talking, not this machine, and every staged
 byte is work a call-back would pay on every argument. So it was measured
-([`xslot_abi.py`](../../../scratchpad/xslot_abi.py), planted by
-[`xslot_plant_abi.py`](../../../scratchpad/xslot_plant_abi.py)) —
+([`xslot_abi.py`](../../../evidence/xslot_abi.py), planted by
+[`xslot_plant_abi.py`](../../../evidence/xslot_plant_abi.py)) —
 🎯 **with zero new main-ROM bytes**, which is the only reason it could be done at
 all with 3 B free: both callees already exist in main page 1 (`$686A` is a bare
 `ret`, `$40A3` is `inc hl / ret`).
@@ -398,13 +398,13 @@ point, it does not apply, and the remaining 975 B cannot start.
 **This is a KNOWN open item arriving from the other side**: the CF-3300's census
 is **35 claimed cells** (D-CFARCH) against our fourteen. Some of the other
 twenty-one are very likely these verbs. Identifying them is an ORACLE
-measurement — `scratchpad/hookid_probe.py`'s POKE method, with its two controls
+measurement — `evidence/hookid_probe.py`'s POKE method, with its two controls
 (poke nothing must not move; poke a NAMED cell must flip its verb) — not a code
 move, and it is the prerequisite for the rest of phase 3.
 
 ##### ✅ ONE CELL RECOVERED: `$FE5D` (D-CHANHOOKID, 2026-09-15)
 
-[`hookid_chan.py`](../../../scratchpad/hookid_chan.py) sweeps the twenty
+[`hookid_chan.py`](../../../evidence/hookid_chan.py) sweeps the twenty
 unidentified cells from the LIVE 35-cell census — not the superseded 27-cell
 scan the older probe used. Un-claiming a cell is `POKE <cell>,201`: a claimed
 cell holds `F7 <slot> <lo> <hi> C9`, an unclaimed one is a bare `RET`.
@@ -451,7 +451,7 @@ ANSWER** — the reason `ctrl.named` is built to fail:
 
 #### AND THE COUPLING IS A DIFFERENT SHAPE TOO, MEASURED
 
-[`xslot_chanprice.py`](../../../scratchpad/xslot_chanprice.py) counts every call
+[`xslot_chanprice.py`](../../../evidence/xslot_chanprice.py) counts every call
 site in each channel verb's span and resolves it against the symbol file. A
 page-1 site costs 7 B and 0.156 ms **each time it runs**, so a site inside a loop
 multiplies by the iteration count:

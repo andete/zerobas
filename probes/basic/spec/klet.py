@@ -161,7 +161,7 @@ def decode(hexs, n):
 
 
 def load(group="FX", run=RUN):
-    sec = ramrec.read_section(os.path.join(ROOT, "scratchpad", run), group)
+    sec = ramrec.read_section(os.path.join(ROOT, "evidence", run), group)
     _, cases = program(group)
     out = {}
     for who, h in sec.items():

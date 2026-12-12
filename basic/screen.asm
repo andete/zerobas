@@ -37,7 +37,7 @@
 ex_cls:
                 ; The statement must end here BEFORE the screen goes: `CLS 1` /
                 ; `CLS=1` raise Syntax error with the screen intact on the VG-8020.
-                ; Evidence: scratchpad/stmteq_run.out.
+                ; Evidence: evidence/stmteq_run.out.
                 call    stmt_bare_end       ; past the CLS token; Z iff 0 or ':'
                 jp      nz,stmt_error
                 push    hl
@@ -54,7 +54,7 @@ cls_keyline:                                ; CLS's tail
 ; back onto the key row. When the line is ON and the mode is a text mode, this
 ; repaints it through the keystr tenant (the KEY ON path) and re-reserves the
 ; row. Preserves HL (every caller holds the parse cursor).
-; Evidence: scratchpad/keycls_probe.py.
+; Evidence: evidence/keycls_probe.py.
 key_repaint:
                 ld      a,(CNSDFG)
                 or      a

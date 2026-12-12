@@ -6,7 +6,7 @@ comma-zone column) and CLIKSW ($F3DB, the key click switch) -- the VG-8020 again
 
 At power-on both references hold CLMLST 14 and CLIKSW 1; SCREEN / WIDTH recompute CLMLST
 from LINLEN (WIDTH 32 -> 14, 20 -> 0, 37 / 40 -> 14; SCREEN 1 from LINL32), COLOR does not
-(a POKEd 99 stays), and INITXT itself does not either (scratchpad/clmlst_probe2.out).
+(a POKEd 99 stays), and INITXT itself does not either (evidence/clmlst_probe2.out).
 zerobas held 0 and 0 and never moved them (clmlst_probe1.out). One program reads them all.
 Black box: work-area RAM only.
 

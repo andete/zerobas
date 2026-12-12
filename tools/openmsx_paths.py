@@ -152,7 +152,7 @@ def find_cbios_rom(names, explicit: str | None = None) -> str | None:
 # reads its machine config at start, so an emulator launching inside the window
 # dies before executing one instruction. D-MACHXML measured it at
 # **412 / 1200 (34.3 %) of concurrent reads torn** against 0 / 1200 atomic
-# (`scratchpad/machxml_repro.py`), and `repack-machine` is a prerequisite of 112
+# (`evidence/machxml_repro.py`), and `repack-machine` is a prerequisite of 112
 # Makefile targets that `make gates` runs in parallel.
 #
 # The cure lives HERE, beside `find_user()`, because the module that knows where

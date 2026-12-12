@@ -78,8 +78,8 @@ VG-8020's interrupt routine selects a different register every tick.
 Line 50 puts the mixer back to its usual value, 184.
 
 Run on the VG-8020 and on zerobas on 2026-10-09; both print exactly this
-([`kwdoc_sound.out`](../../scratchpad/kwdoc_sound.out), from
-[`kwdoc_examples.py`](../../scratchpad/kwdoc_examples.py)).
+([`kwdoc_sound.out`](../../evidence/kwdoc_sound.out), from
+[`kwdoc_examples.py`](../../evidence/kwdoc_examples.py)).
 
 ## Differences from the reference
 

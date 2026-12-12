@@ -5,7 +5,7 @@
 MSX-DOS's COMMAND.COM loads a .COM with ONE random block read ($27, record size 1,
 count = the size, DTA $0100). k47b2_body's transfer loop moved it a byte at a time,
 ~110 ms of CPU a sector, so each next sector's slot was missed (19.26 s for a 53376 B
-.COM against the CF-3300's 7.75, scratchpad/AE_comload.out). k47b2_run copies a run of
+.COM against the CF-3300's 7.75, evidence/AE_comload.out). k47b2_run copies a run of
 buffered bytes with one LDIR (P1_BLIT for a page-1 DTA) and moves every counter the
 byte path moves. It is a SPEED change only, so every row here runs the same read
 TWICE on fresh machines: once as built, once with k47b2_run trapped to answer

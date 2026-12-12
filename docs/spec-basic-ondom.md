@@ -1,11 +1,11 @@
 # D-ONDOM — `ON n GOTO/GOSUB`'s value domain: measured, and empty
 
-*2026-08-30. Probe `scratchpad/ondom_probe.py`. **Measurement only — no code
+*2026-08-30. Probe `evidence/ondom_probe.py`. **Measurement only — no code
 change.** 15 rows, **0 DIFF**.*
 
 ## 1. Why look
 
-`scratchpad/missop3_probe.py` covers `ON 1 GOTO` with the target list **missing**.
+`evidence/missop3_probe.py` covers `ON 1 GOTO` with the target list **missing**.
 Nothing covered the **selector's** domain: what `n` may be, what happens when it
 selects past the end of the list, and what a non-integer or out-of-range `n` does.
 

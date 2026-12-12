@@ -4,8 +4,8 @@
 ; XPCMWAVRU -- tr6: PCMREC with a known input, R800 DRAM mode -- silence, then once a second a
 ; ramp up from $80 by one unit per 2 ms: thresholds 1, 2, 3, 4, 8, 15 (A $0B $13 $1B $23 $43 $7B), rate 3, 64 bytes
 ; each; the first stored byte = the level that started the recording.
-; Frame and record: probes/bios/spec/xpcmwav.inc; the WAV: scratchpad/xpcmwav_mk.py's rampup.
-; Run: python3 tools/agent_wt.py tr6 -- python3 scratchpad/xpcmwav_mk.py, then
+; Frame and record: probes/bios/spec/xpcmwav.inc; the WAV: evidence/xpcmwav_mk.py's rampup.
+; Run: python3 tools/agent_wt.py tr6 -- python3 evidence/xpcmwav_mk.py, then
 ;      python3 -u probes/bios/biosl_run.py probes/bios/spec/xpcmwavru.asm --row turbor
 ;
 ; @wavin $ZEROBAS_TMP/xpcmwav_rampup.wav

@@ -87,8 +87,8 @@ Error 55
 ```
 
 Run on the CF-3300 and on zerobas on 2026-10-09; both print exactly this
-([`kwdoc_get.out`](../../scratchpad/kwdoc_get.out), from
-[`kwdoc_examples.py`](../../scratchpad/kwdoc_examples.py)).
+([`kwdoc_get.out`](../../evidence/kwdoc_get.out), from
+[`kwdoc_examples.py`](../../evidence/kwdoc_examples.py)).
 
 ## Differences from the reference
 
@@ -102,9 +102,9 @@ started to work (*What we found*).
   that record, `PUT #1,1E9` is `Disk full`, and 4294967296 is the first
   `Overflow`. zerobas kept it in 16 bits and said `Overflow` from 65536; it
   now keeps it in the channel's file control block as the CF-3300 does
-  ([`recwide_cf.out`](../../scratchpad/recwide_cf.out),
-  [`recwide_cf2.out`](../../scratchpad/recwide_cf2.out),
-  [`recbig_gate_wide.out`](../../scratchpad/recbig_gate_wide.out)).
+  ([`recwide_cf.out`](../../evidence/recwide_cf.out),
+  [`recwide_cf2.out`](../../evidence/recwide_cf2.out),
+  [`recbig_gate_wide.out`](../../evidence/recbig_gate_wide.out)).
   Measuring it found that **a failed `GET` or `PUT` sets `LOC` to one below
   the record it asked for**: `PUT #1,1:PUT #1,1E9` leaves `LOC(1)` at
   999999999, and `PUT #1,5:GET #1,9` at 8. zerobas left `LOC` alone on a
@@ -121,7 +121,7 @@ started to work (*What we found*).
   raises `Disk offline` (70) in the `GET` line, so `ON ERROR` sees it. zerobas
   raised nothing and filled the record with spaces: the failed read was taken
   for the end of the file
-  ([`geteject_run.out`](../../scratchpad/geteject_run.out)). Now it raises 70
+  ([`geteject_run.out`](../../evidence/geteject_run.out)). Now it raises 70
   too. `make geteject-acceptance` covers it.
 
 - **Records 128 KB or more into a file came from the wrong place** (fixed
@@ -132,7 +132,7 @@ started to work (*What we found*).
 - **A `GET` without a record number always read record 1** (fixed
   2026-10-09, D-RECAUTO): the CF-3300 reads the record after the last one read
   or written. Found while writing these pages
-  ([`getput_run.out`](../../scratchpad/getput_run.out)).
+  ([`getput_run.out`](../../evidence/getput_run.out)).
 - **`GET` on a channel that was not open was a `Syntax error`** (fixed
   2026-07-31, D-NOTOPEN2); it is now 59, 61 or 58 as on the CF-3300.
 - **Record 0 only printed a message** (fixed 2026-09-09, D-GETREC); it is now

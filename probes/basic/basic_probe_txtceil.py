@@ -71,7 +71,7 @@ LABEL_W = 9
 # below the pool now holds FCB #0 as well (as both references do, at every
 # MAXFILES), so at gap 1000 the 700 B under the floor no longer held the channel
 # area + the 256 B stack margin + any program -- every row read stored=0
-# (scratchpad/fcb0_diag_txtceil-acceptance.out). +267 keeps each row's geometry
+# (evidence/fcb0_diag_txtceil-acceptance.out). +267 keeps each row's geometry
 # identical RELATIVE TO THE CHANNEL AREA, which is what the rows are about.
 CASES = [
     ("c.fits",  3, 300, 1267, "fits"),

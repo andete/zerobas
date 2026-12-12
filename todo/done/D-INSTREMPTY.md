@@ -2,7 +2,7 @@
       (D-INSTREMPTY, found 2026-11-24 by D-KWSPEC's strings probe).**
       🎚️ TIER 1 — `INSTR(P,A$,"")` is ordinary typed BASIC and answers a different number, no error anywhere.
       🤖 **AUTONOMOUS** — measured by [`kstr.py`](../../probes/basic/spec/kstr.py) ->
-      [`KST_run1.out`](../../scratchpad/KST_run1.out), rule R-INSTR-EMPTY on [INSTR.md](../../docs/keywords/INSTR.md):
+      [`KST_run1.out`](../../evidence/KST_run1.out), rule R-INSTR-EMPTY on [INSTR.md](../../docs/keywords/INSTR.md):
       the VG-8020 returns the start when it is within a$ (start <= LEN(a$)) and 0 otherwise; zerobas returns
       min(start, LEN(a$)+1). 34 of the 75 empty-needle cases differ: `INSTR(7,"ABCABC","")` is 0 there and 7 here,
       `INSTR(200,"ABCABC","")` 0 there and 7 here, and `INSTR("","")` -- no start at all -- 0 there and 1 here

@@ -97,7 +97,7 @@ injection, delivery verified, one boot per probe group), so a case is exactly wh
 | harness | reads | how | used by |
 |---|---|---|---|
 | **RAM record** | per case: ERR, the result, the source / bystander variables | the typed program evaluates every case of a matrix in a loop and POKEs a fixed-size record per case above `CLEAR`'s limit; values come from `VARPTR` + `PEEK` (a string's descriptor and bytes; a number's own 2 / 4 / 8 bytes); `capture=("mem_abs", ...)`, `sentinel_capture` on the done flag | strings, maths, conversion, operators, memory; flow and errors for their values |
-| **screen** | the text screen's rows | the SCREEN 0 name table (omsx_repl's default capture), as [kwdoc_examples.py](../../scratchpad/kwdoc_examples.py) reads an example | what a keyword PRINTS: LIST, PRINT, error messages, `INPUT`'s prompt |
+| **screen** | the text screen's rows | the SCREEN 0 name table (omsx_repl's default capture), as [kwdoc_examples.py](../../evidence/kwdoc_examples.py) reads an example | what a keyword PRINTS: LIST, PRINT, error messages, `INPUT`'s prompt |
 | **work area** | cursor and screen cells, the program text | `mem_abs` of the published cells (CSRX / CSRY, TXTTAB ...) | text, program |
 | **VRAM / VDP** | the pattern, colour and sprite tables; R0-R7 | `vram_segs`, `vdpregs` | graphics |
 | **PSG / devices** | PSG registers, held keys, the rig | `probes/lib/psgtrace.py`; `holds`, `@BREAK`; `rigfw.py` | sound-input |
@@ -152,7 +152,7 @@ is open on MID$'s page). One probe, three rules modules, three pages at DRAFT 1:
 - [probes/basic/spec/kslice.py](../../probes/basic/spec/kslice.py): 1,224 cases on each machine. LEFT$ / RIGHT$:
   5 source lengths x 28 counts; MID$: 4 lengths x 15 positions x 15 counts (one of them "no count"); 44 fixed
   expressions (types, missing and extra arguments, spaces, nesting, the order of the checks). Run file
-  [scratchpad/KSL_run1.out](../../scratchpad/KSL_run1.out).
+  [evidence/KSL_run1.out](../../evidence/KSL_run1.out).
 - [kslice_model.py](../../probes/basic/spec/kslice_model.py) holds the model the rules check against;
   `left_s_rules.py`, `right_s_rules.py`, `mid_s_rules.py` are the pages' modules.
 - Result: every rule holds on the VG-8020, every recorded output is read by a rule, and **zerobas agrees in every
@@ -173,7 +173,7 @@ One probe, six rules modules, six pages at DRAFT 1:
   LEN / ASC over 41 sources; NUM: CHR$ / SPACE$ over the 28 numbers; STRN: STRING$ over 28 counts x 17 codes;
   STRS: STRING$ over 28 counts x 5 fill strings; INS1-INS4: INSTR over 5 haystacks x 13 (8) needles x 21 starts;
   OS: SPACE$ / STRING$ where `CLEAR 200`'s string space runs out; FX: 115 fixed statements). Run file
-  [scratchpad/KST_run1.out](../../scratchpad/KST_run1.out). Its record holds BOTH result kinds -- `R$`'s digest and
+  [evidence/KST_run1.out](../../evidence/KST_run1.out). Its record holds BOTH result kinds -- `R$`'s digest and
   `R`'s own 8 bytes, each with its sentinel -- so a numeric function that wrote a string, or the reverse, is seen.
 - [kstr_model.py](../../probes/basic/spec/kstr_model.py) holds the model and the rule builders; `len_rules.py`,
   `asc_rules.py`, `chr_s_rules.py`, `space_s_rules.py`, `string_s_rules.py`, `instr_rules.py` are the pages' modules.
@@ -197,7 +197,7 @@ One probe, five rules modules, five pages at DRAFT 1:
 - [probes/basic/spec/knum.py](../../probes/basic/spec/knum.py): 571 cases on each machine in four groups (SN: STR$
   over 13 integers, 76 singles and 32 doubles; RX: HEX$ / OCT$ / BIN$ over 8 integers, 8 singles and 43 doubles;
   VL: VAL over 183 byte strings; FX: 90 fixed statements). Run file
-  [scratchpad/KNM_run1.out](../../scratchpad/KNM_run1.out). A numeric argument is READ into a variable of the
+  [evidence/KNM_run1.out](../../evidence/KNM_run1.out). A numeric argument is READ into a variable of the
   case's own type and that variable's bytes are recorded BEFORE the call, so the rules work from the exact value
   given (`ramrec.number`), not from the DATA text; a string result is recorded byte for byte (24 bytes, the length,
   the sum); VAL's result as R's 8 bytes. VAL's record also holds the byte that follows its string in memory (the
@@ -221,7 +221,7 @@ One probe, five rules modules, five pages at DRAFT 1:
 
 ### Goldfish pass 1 over the strings region (2026-11-24)
 
-One fresh test-writer reviewer per probe family (scratchpad/REVIEW-m2-gkwslice.md, -gkwstr.md, -gkwnum.md; 74
+One fresh test-writer reviewer per probe family (evidence/REVIEW-m2-gkwslice.md, -gkwstr.md, -gkwnum.md; 74
 findings), each acted on by an isolated agent; the counts above are the units' FIRST runs, these are the current ones.
 **kslice.py:** +133 cases (MX: MID$'s position and count at the 16-bit edges, 88; FY: 45 statements with the source
 rebuilt and checked by content); its rival rules now live in kslice_controls.py (21, each false somewhere); no new
@@ -241,7 +241,7 @@ second unit (below); RND the third, on a sequence harness of its own (below).
 - [probes/basic/spec/kmath.py](../../probes/basic/spec/kmath.py): 160 cases a keyword on each machine (19 integers,
   66 singles, 52 doubles, 23 fixed statements; 4 more fixed statements are LET evidence no page loads) in four groups
   (MI / MS / MD: one per argument type, so no group's records reach $F380, asserted; FX). Run file
-  [scratchpad/KMA_run1.out](../../scratchpad/KMA_run1.out). **The result's TYPE is seen** (§7 item 3): every case
+  [evidence/KMA_run1.out](../../evidence/KMA_run1.out). **The result's TYPE is seen** (§7 item 3): every case
   runs twice, `R=F(N)` (R's 8 bytes) and `Q=USR(F(N))`, where USR is the probe's own 18-byte routine above `CLEAR`'s
   limit that copies `VALTYP` and `DAC` -- the result unconverted, by the MSX convention [USR.md](USR.md) documents --
   into the probe's memory. An apparatus row per argument (no function) must give back the argument's own type and
@@ -272,7 +272,7 @@ One probe, six rules modules, six pages at DRAFT 1:
   groups (TI: 33 integers; TS1 / TS2: 56 + 53 singles; TD1 / TD2: 51 + 39 doubles; FX: 23 fixed statements a
   keyword), on kmath's frame unchanged -- the argument's own bytes, `R=F(N)`'s 8 bytes, and the result's TYPE and
   bytes through the probe's USR routine, checked per argument by the `ID` apparatus row. Run file
-  [scratchpad/KTR_run1.out](../../scratchpad/KTR_run1.out). The arguments sit at the special points, at +-x for the
+  [evidence/KTR_run1.out](../../evidence/KTR_run1.out). The arguments sit at the special points, at +-x for the
   symmetry rules, across the whole range of each type, at EXP's overflow and underflow edges, at LOG's domain edge,
   and at the angle reduction's landmarks (multiples of pi/4 in 14 digits, 1E10 ... 9.99999E62).
 - [ktrans_model.py](../../probes/basic/spec/ktrans_model.py) holds the exact mathematics (Decimal, 60+ digits), the
@@ -302,7 +302,7 @@ One probe, six rules modules, six pages at DRAFT 1:
 
 ### Goldfish pass 1 over the maths region (2026-11-24)
 
-Two fresh test-writer reviewers (scratchpad/REVIEW-m2-gkwmath1.md, -gkwmath2.md; 46 findings), each acted on by an
+Two fresh test-writer reviewers (evidence/REVIEW-m2-gkwmath1.md, -gkwmath2.md; 46 findings), each acted on by an
 isolated agent; the figures in the two unit sections above are the units' FIRST runs, these supersede them.
 **kmath.py:** +103 cases (FY 93, FZ 10); each literal's type and each argument's bytes against its DATA text are checked
 before any rule; measured order-of-checks rules on all five pages; two new items (D-ARGTYPEORDER: `F("A"` is 2 on the
@@ -320,7 +320,7 @@ One probe, one rules module, RND.md at DRAFT 1; with it all twelve maths keyword
 - [probes/basic/spec/krnd.py](../../probes/basic/spec/krnd.py): 556 STEPS on each machine in eight groups (BOOT:
   direct mode from power-on, before any program line; RUNR / GOTO / GOTO2: the state at a program's first line after
   RUN, after GOTO, after a typed line; SQ1: positive and zero arguments of every type; SQ2: 46 reseeds; SQ3: 200
-  steps; FX: 61 fixed statements). Run file [scratchpad/KRN_run1.out](../../scratchpad/KRN_run1.out). **A record is
+  steps; FX: 61 fixed statements). Run file [evidence/KRN_run1.out](../../evidence/KRN_run1.out). **A record is
   a step, not a case**: it holds the result (R's 8 bytes, or VALTYP and DAC through kmath's USR routine) AND the
   generator's state after the step -- RNDX, `$F857..$F85E`, the published work-area cell (named by C-BIOS's source;
   shown black-box to be the state: it steps on RND(1), stays on RND(0), is set by RND(-x) whatever came before).
@@ -348,7 +348,7 @@ One probe, one rules module, RND.md at DRAFT 1; with it all twelve maths keyword
 
 One probe, [kconv.py](../../probes/basic/spec/kconv.py) -- kmath's frame, record and USR type readout, ktrans's
 program builder -- over 13 integers, 49 singles and 44 doubles chosen where rival conversions disagree, and 80 fixed
-statements; run file [scratchpad/KCV_run1.out](../../scratchpad/KCV_run1.out); model
+statements; run file [evidence/KCV_run1.out](../../evidence/KCV_run1.out); model
 [kconv_model.py](../../probes/basic/spec/kconv_model.py), controls
 [kconv_controls.py](../../probes/basic/spec/kconv_controls.py) (11 rivals, each FALSE on some case). All three pages
 at DRAFT 1; every rule holds on the VG-8020 and every recorded output is read. Measured: CINT truncates toward zero
@@ -365,7 +365,7 @@ One probe, [kmkcv.py](../../probes/basic/spec/kmkcv.py) -- a 37-byte record (the
 string's, R, S$'s length and bytes, the USR type readout) -- run on TWO pairs: the National CF-3300 (Disk BASIC, the
 pages' reference) against zerobas DISK (groups DMK / DCV / DFX; [ramrec.py](../../probes/basic/spec/ramrec.py)'s
 `measure(..., disk=True)` boots each with a copy of `disk/test720.dsk`, its records below $DE00), and the VG-8020
-against zerobas NODISK (MK / CV / FX). Run file [scratchpad/KMC_run1.out](../../scratchpad/KMC_run1.out); model
+against zerobas NODISK (MK / CV / FX). Run file [evidence/KMC_run1.out](../../evidence/KMC_run1.out); model
 [kmkcv_model.py](../../probes/basic/spec/kmkcv_model.py), controls
 [kmkcv_controls.py](../../probes/basic/spec/kmkcv_controls.py) (17 rivals, each FALSE on some case). All six pages at
 DRAFT 1. Measured: MKI$ / MKS$ / MKD$ ARE CINT / CSNG / CDBL followed by the result's own bytes (so `MKS$(9.999995D62)`
@@ -381,7 +381,7 @@ The conversion region is complete at DRAFT 1.
 
 ### Goldfish pass 1 over the operators' first unit (2026-11-24)
 
-One reviewer ([REVIEW-m2-gOPS1.md](../../scratchpad/REVIEW-m2-gOPS1.md)), 17 items: real 15, minor 2 (worked values
+One reviewer ([REVIEW-m2-gOPS1.md](../../evidence/REVIEW-m2-gOPS1.md)), 17 items: real 15, minor 2 (worked values
 in the Details tables backed only by the example runs; the FX chains that do not separate, now said so). A new
 group, KOP FY (41), measured what the rules asserted beyond their cases: precedence rows that SEPARATE (`1<2 AND 1`,
 `1 EQV 2+3`, `1=1 IMP 1=0`, `6 OR 1 IMP 0` ...), MOD's own grouping and its place against `/` and `^`, Overflow
@@ -395,7 +395,7 @@ lists name DAC's other bytes as non-evidence and the error set's closure (nestin
 
 One probe, [klet.py](../../probes/basic/spec/klet.py): each case its own line starting from `CLEAR`, the statement
 under test last, the next line reading ERR and up to two variables (a number's bytes, a string's length and first 7
-bytes); 57 cases; run file [scratchpad/KLT_run1.out](../../scratchpad/KLT_run1.out); model
+bytes); 57 cases; run file [evidence/KLT_run1.out](../../evidence/KLT_run1.out); model
 [klet_model.py](../../probes/basic/spec/klet_model.py) (stores by CINT's / CSNG's rules), controls
 [klet_controls.py](../../probes/basic/spec/klet_controls.py) (9 rivals, each FALSE on some case). Both pages at
 DRAFT 1; every rule holds on the VG-8020. New on SWAP's page: an operator after the second variable (`SWAP A,B+0`)
@@ -409,8 +409,8 @@ The operators region is complete at DRAFT 1.
 
 ### Goldfish pass 1 over the conversion region (2026-11-24)
 
-Two reviewers, one per unit ([REVIEW-m2-gCONV1.md](../../scratchpad/REVIEW-m2-gCONV1.md),
-[REVIEW-m2-gMKCV1.md](../../scratchpad/REVIEW-m2-gMKCV1.md)): 20 + 23 items; scored real 34, known 4, wrong 0, minor
+Two reviewers, one per unit ([REVIEW-m2-gCONV1.md](../../evidence/REVIEW-m2-gCONV1.md),
+[REVIEW-m2-gMKCV1.md](../../evidence/REVIEW-m2-gMKCV1.md)): 20 + 23 items; scored real 34, known 4, wrong 0, minor
 5. Two new fixed-statement groups measured what the rules asserted beyond their cases -- KCV FY (31) and KMC FY /
 DFY (18 a pair) -- and the reference held every prediction: a POKEd double through CINT / CSNG / CDBL; `F(1/0` is 11
 but `CINT(32768` and `CSNG(9.999995D62` with no `)` are 2 (the `)` before the conversion); a double stored in a
@@ -431,7 +431,7 @@ space) and DAC's bytes beyond the result are in the open lists.
 One probe, [kops.py](../../probes/basic/spec/kops.py) -- two operands READ into X / Y of each type, both recorded, a
 35-byte record -- over 20 integer, 20 single and 14 double pairs and 87 fixed expressions (precedence: every ordered
 pair of the two-operand logical operators, NOT against comparisons and arithmetic, MOD among `*` `+` `\`; literal
-types; each operator's error forms); run file [scratchpad/KOP_run1.out](../../scratchpad/KOP_run1.out); model
+types; each operator's error forms); run file [evidence/KOP_run1.out](../../evidence/KOP_run1.out); model
 [kops_model.py](../../probes/basic/spec/kops_model.py) (CINT's conversion, then 16-bit logic, and a small precedence
 parser for the fixed expressions), controls [kops_controls.py](../../probes/basic/spec/kops_controls.py) (31 rivals,
 each FALSE on some case). All seven pages at DRAFT 1; every rule holds on the VG-8020. Measured, and now stated:
@@ -442,7 +442,7 @@ second unit.
 
 ### Goldfish pass 1 over RND (2026-11-24)
 
-One reviewer ([REVIEW-m2-gRND1.md](../../scratchpad/REVIEW-m2-gRND1.md)), 19 items, scored: **real 15**, known 1,
+One reviewer ([REVIEW-m2-gRND1.md](../../evidence/REVIEW-m2-gRND1.md)), 19 items, scored: **real 15**, known 1,
 wrong 0, minor 3. Four rules asserted more than their cases reached; a new direct-mode group, **EDIT** (17 steps),
 measured them and the reference held every prediction (a line re-typed / replaced / deleted, `RUN 20` and
 `MAXFILES=` reset; RNDX is the state; a reseed from a leading-zero number takes the normalised digits; a sign-bit
@@ -465,7 +465,7 @@ Missing:
    on zerobas only (the probe whose `RUN = "..."` names the file; `ramrec.measure` with zerobas alone), replaces
    its `CAP zb  :` line, and evaluates the page's rules on that live copy; `make spec-live` runs the BIOS and the
    keyword pages together (`--keywords` for these alone; ~140 s of boots, 4 at a time). The first run
-   ([AE_kwlive1.out](../../scratchpad/AE_kwlive1.out)): every group's capture as committed; 11 of 26 pages'
+   ([AE_kwlive1.out](../../evidence/AE_kwlive1.out)): every group's capture as committed; 11 of 26 pages'
    Differences lists did not match their failing rules -- rules cited as context counted, failing rules not cited.
    **The convention since:** in "Differences from the reference" a rule zerobas FAILS is cited as `rule R-X-Y` /
    `rules R-X-Y, R-X-Z` (shortened after the first, `rules R-RND-VALUE, -SEED`), or anywhere inside a parenthesis
@@ -488,7 +488,7 @@ Missing:
 
 One probe, [kfor.py](../../probes/basic/spec/kfor.py): each case its own line from `CLEAR`, the body counting its runs
 in WN%, the next line recording the FIRST error, the LAST error, the runs and the loop variable; 43 cases; run file
-[scratchpad/KFR_run1.out](../../scratchpad/KFR_run1.out); model [kfor_model.py](../../probes/basic/spec/kfor_model.py),
+[evidence/KFR_run1.out](../../evidence/KFR_run1.out); model [kfor_model.py](../../probes/basic/spec/kfor_model.py),
 controls [kfor_controls.py](../../probes/basic/spec/kfor_controls.py) (8 rivals, each FALSE on some case). Both pages at
 DRAFT 1; every rule holds on the VG-8020 and every recorded output is read. Measured: the body runs AT LEAST ONCE (`FOR
 I=3 TO 1` once, I 4 -- predicted 0 runs: a miss); an integer variable TRUNCATES start, limit and STEP (STEP .5 never
@@ -507,7 +507,7 @@ exist, which is error 5 on both machines and stopped zerobas's run.
 One probe, [kgosub.py](../../probes/basic/spec/kgosub.py): each case a block of 30 lines -- line n the statement(s)
 under test, n+5 .. n+20 its own target lines, n+25 the record -- so a case can jump, call and come back; the record
 holds the first and last error, a counter and WP%, the bits of the lines reached (WHICH lines ran, not only how many);
-30 cases; run file [scratchpad/KGS_run1.out](../../scratchpad/KGS_run1.out); model
+30 cases; run file [evidence/KGS_run1.out](../../evidence/KGS_run1.out); model
 [kgosub_model.py](../../probes/basic/spec/kgosub_model.py), controls
 [kgosub_controls.py](../../probes/basic/spec/kgosub_controls.py) (6 rivals, each FALSE on some case). Three pages at
 DRAFT 1; every rule holds on the VG-8020 and every recorded output is read. Measured: RETURN drops every FOR frame
@@ -521,7 +521,7 @@ reference (also after THEN), a Syntax error on zerobas; two spaces, `GO SUB` and
 
 One probe, [kif.py](../../probes/basic/spec/kif.py), on kgosub.py's 30-line blocks, plus a line n+1 reached only by
 FALLING THROUGH line n (a false IF skips the rest of its line, the GOTO to the record included -- without it a false IF
-ran the case's target lines); 32 cases; run file [scratchpad/KIF_run1.out](../../scratchpad/KIF_run1.out); model
+ran the case's target lines); 32 cases; run file [evidence/KIF_run1.out](../../evidence/KIF_run1.out); model
 [kif_model.py](../../probes/basic/spec/kif_model.py), controls [kif_controls.py](../../probes/basic/spec/kif_controls.py)
 (5 rivals, each FALSE on some case). IF.md at DRAFT 1; every rule holds on the VG-8020 and on zerobas (0 of 32 cases
 differ). Measured: any non-zero number is true (.5, 1E-30); a false IF skips the WHOLE rest of the line, a NEXT
@@ -536,7 +536,7 @@ These stop or restart the program, so a program cannot record them: [kstop.py](.
 the first keyword probe that reads the SCREEN (omsx_repl's capture), normalised -- lines stripped, the prompt ("Ok" /
 "ZB", a deliberate difference) one token, the key line dropped -- and a rule reads a case's RESPONSE: the screen
 without the prompts and without the echo of what was typed, cut at the line width (37, not 40: the first model missed
-the two wrapped echoes). 19 cases; run file [scratchpad/KSP_run1.out](../../scratchpad/KSP_run1.out) (JSON); model
+the two wrapped echoes). 19 cases; run file [evidence/KSP_run1.out](../../evidence/KSP_run1.out) (JSON); model
 [kstop_model.py](../../probes/basic/spec/kstop_model.py), controls
 [kstop_controls.py](../../probes/basic/spec/kstop_controls.py) (7 rivals, each FALSE on some case). tools/spec_live.py
 gained a hook for such probes: a probe module with `live_copy(run_file, td)` re-measures its own run file. Four pages at
@@ -550,7 +550,7 @@ RUN) is complete at DRAFT 1.**
 
 ### Goldfish pass 1 over the flow region (2026-11-25): the models were tables
 
-One fresh test-writer reviewer per probe family (scratchpad/REVIEW-m2-gkwfor.md, -gkwgosub.md, -gkwif.md,
+One fresh test-writer reviewer per probe family (evidence/REVIEW-m2-gkwfor.md, -gkwgosub.md, -gkwif.md,
 -gkwstop.md; about 150 findings). **The finding that matters is shared by all four: each flow model (kfor_model,
 kgosub_model, kif_model, kstop_model) is a per-case TABLE of whole records, and each control is a hand edit of one row.**
 A wrong law with right table entries passes, so "every rule is executable" held in form only. The rework, unit by
@@ -602,7 +602,7 @@ differences, D-ENDCLOSE, D-DELNOLINE, D-RUNCONT (TIER 6).
 ### The errors region's first unit (2026-11-25): DEFINT, DEFSNG, DEFDBL, DEFSTR -- the first interpreter model
 
 [kdeftype.py](../../probes/basic/spec/kdeftype.py), 58 cases on the RAM-record harness (run file
-[scratchpad/KDT_run1.out](../../scratchpad/KDT_run1.out)); the record keeps the first and last error, the type byte
+[evidence/KDT_run1.out](../../evidence/KDT_run1.out)); the record keeps the first and last error, the type byte
 before each named variable (`PEEK(VARPTR(v)-3)`) and a number the case leaves in `WV#`. Every probe variable carries
 a suffix, so a case's `DEFSTR A-Z` cannot retype the probe. **The model, [kdeftype_model.py](../../probes/basic/spec/kdeftype_model.py),
 is an interpreter** -- the answer to the flow region's goldfish pass: it runs each case's statements (the DEF list's
@@ -617,7 +617,7 @@ TYPED, so that case's line was never stored and its record repeated the previous
 
 ### The errors region's second unit (2026-11-25): ERROR, ERR, ERL, RESUME (and ON ERROR GOTO's handler)
 
-[kerr.py](../../probes/basic/spec/kerr.py), 40 SCREEN cases (run file [scratchpad/KER_run1.out](../../scratchpad/KER_run1.out)):
+[kerr.py](../../probes/basic/spec/kerr.py), 40 SCREEN cases (run file [evidence/KER_run1.out](../../evidence/KER_run1.out)):
 a probe that records into RAM catches errors with ON ERROR / RESUME NEXT, the keywords under test, so this one reads
 the screen. The model is kstop's small BASIC, extended into ONE interpreter for every screen-reading keyword probe --
 ERR / ERL on every error, a handler entered from the prompt too, No RESUME, ON ERROR GOTO 0 re-raising, RESUME's forms;
@@ -629,7 +629,7 @@ zerobas: two differences -- D-RESUMEMISS (TIER 3: `RESUME 99` to a missing line 
 
 ### The errors region's last unit (2026-11-25): TRON, TROFF, REM -- region 6 complete
 
-[ktron.py](../../probes/basic/spec/ktron.py), 25 SCREEN cases (run file [scratchpad/KTN_run1.out](../../scratchpad/KTN_run1.out);
+[ktron.py](../../probes/basic/spec/ktron.py), 25 SCREEN cases (run file [evidence/KTN_run1.out](../../evidence/KTN_run1.out);
 `KTR_run1.out` was taken). The shared small BASIC gained the trace (`[n]`, no new line of its own, when a line is
 entered from its top), REM / the apostrophe as the rest of the line, IF ... ELSE and GOTO; kstop's 53 and kerr's 40
 screens are still predicted. [ktron_controls.py](../../probes/basic/spec/ktron_controls.py): 11 one-law rivals.
@@ -638,7 +638,7 @@ DRAFT 1**: DEFINT / DEFSNG / DEFDBL / DEFSTR, ERROR / ERR / ERL / RESUME, TRON /
 
 ### Goldfish pass 1 over the errors region (2026-11-25), and a working rule it forced
 
-Three reviewers (scratchpad/REVIEW-m2-gkwdeft.md, -gkwerr.md, -gkwtron.md; about 140 findings). The structural finding,
+Three reviewers (evidence/REVIEW-m2-gkwdeft.md, -gkwerr.md, -gkwtron.md; about 140 findings). The structural finding,
 in all three: with an INTERPRETER model every rule's check is the whole model, so a rule's ✓ says only that the model
 agrees on the cases the rule selects -- not that its own SENTENCE was tested. **Rule from here on (Joost RULED 2026-11-25; now in
 docs/spec-method.md §3a): every rule must have at least one one-law control that is FALSE on its own selection**; that
@@ -675,7 +675,7 @@ copied across all three).
 
 ### The program region's first unit (2026-11-25): DATA, READ, RESTORE
 
-[kdata.py](../../probes/basic/spec/kdata.py), 29 SCREEN cases (run file [scratchpad/KDA_run1.out](../../scratchpad/KDA_run1.out)),
+[kdata.py](../../probes/basic/spec/kdata.py), 29 SCREEN cases (run file [evidence/KDA_run1.out](../../evidence/KDA_run1.out)),
 taken from the three pages' own claims: DATA's item cutting (spaces, quotes protecting `,` and `:`, an unterminated
 quote, empty items), a bad item's Syntax error in the DATA line, Out of DATA mid-READ, the position across RUN / CLEAR /
 an edit / a direct READ, RESTORE n to a line with and without DATA, `RESTORE X` and `RESTORE,` (8). Every page claim
@@ -686,7 +686,7 @@ built under the working rule from the start. Two stale page sentences corrected 
 
 ### The program region's second unit (2026-11-25): DIM, ERASE, CLEAR
 
-[kdim.py](../../probes/basic/spec/kdim.py), 42 SCREEN cases (run file [scratchpad/KDM_run1.out](../../scratchpad/KDM_run1.out)),
+[kdim.py](../../probes/basic/spec/kdim.py), 42 SCREEN cases (run file [evidence/KDM_run1.out](../../evidence/KDM_run1.out)),
 taken from the three pages' claims: bounds from 0, the default bound 10, two dimensions, the 65535-byte check before
 free memory, DIM's errors and its one-by-one making, ERASE's suffix-as-name and one-by-one removal, CLEAR's resets,
 CLEAR n / FRE of an empty string, a bare CLEAR keeping the size (CLEAR n,top sets n), CLEAR's errors, a refused CLEAR
@@ -697,7 +697,7 @@ elements). 10 controls, every rule pinned.
 
 ### The program region's third unit (2026-11-25): NEW, LIST, DELETE, RENUM
 
-[klist.py](../../probes/basic/spec/klist.py), 39 SCREEN cases (run file [scratchpad/KNL_run1.out](../../scratchpad/KNL_run1.out)),
+[klist.py](../../probes/basic/spec/klist.py), 39 SCREEN cases (run file [evidence/KNL_run1.out](../../evidence/KNL_run1.out)),
 taken from the four pages' claims: NEW's erasing (the string space stays; inside a program it stops; `NEW 1` erases
 nothing), LIST's ranges with no range errors, `.`, LIST ending its line without being an edit, numbers relisted in the
 machine's spelling, DELETE's checks before deleting (the high end must exist, the low need not) and its being an edit,
@@ -709,7 +709,7 @@ harness; their pages' Open lists say so. Region 7 is complete at DRAFT 1 but for
 
 ### Goldfish pass 1 over the program region (2026-11-25)
 
-Three reviewers (scratchpad/REVIEW-m2-gkwdata.md, -gkwdim.md, -gkwlist.md; ~130 findings). **DIM / ERASE / CLEAR
+Three reviewers (evidence/REVIEW-m2-gkwdata.md, -gkwdim.md, -gkwlist.md; ~130 findings). **DIM / ERASE / CLEAR
 reworked first** -- its rules stated two wrong things: R-CLEAR-ERRORS said Overflow "past 65535" (it is past 32767:
 CLEAR 32768 is 6 -- kerr's ERROR-bound mistake made again) and R-CLEAR-SIZE said "moving the top keeps the size" (its
 own FX 33 sets n). kdim.py gained group FY (27 cases: CLEAR's bound and argument order, a top that leaves no room, the

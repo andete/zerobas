@@ -16,7 +16,7 @@ Layout:
 
 full_text() rebuilds the old single-file TODO.md exactly -- each stub line replaced by its item file -- so a tool
 that parsed the single file reads full_text() instead and sees the same text (that equality is the migration's
-proof: scratchpad/todo_split.py). locate(n) maps a line number of that text to (file, line) for messages.
+proof: evidence/todo_split.py). locate(n) maps a line number of that text to (file, line) for messages.
 
     python3 tools/todo_items.py --index     # rewrite TODO.md's stub lines from the item files (titles, open / done)
     python3 tools/todo_items.py --check     # exit 1 if a stub names a missing file or a file has no stub
@@ -25,7 +25,7 @@ proof: scratchpad/todo_split.py). locate(n) maps a line number of that text to (
     python3 tools/todo_items.py --close D-X # [x], todo/open/D-X.md -> todo/done/, its stub updated
     python3 tools/todo_items.py --fix-links # links written from the repo root -> relative to the item file
 
-LINKS in an item file are relative to THE FILE (`../../scratchpad/x.out`), like every docs page; --check refuses one
+LINKS in an item file are relative to THE FILE (`../../evidence/x.out`), like every docs page; --check refuses one
 written from the repo root (the form it had in the single-file TODO.md), --new and --fix-links rewrite them.
 
 EDITING: an item is edited in its file (todo/open/<id>.md). TODO.md is rewritten whole by --index (the pre-commit hook

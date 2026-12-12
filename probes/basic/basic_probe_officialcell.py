@@ -17,8 +17,8 @@ addresses only.
   REPORTED (not moved yet; printed, never scored):
     datptr / -ctl   READ -> DATPTR $F6C8
 
-Measurement history: scratchpad/officialcell_probe.py (before:
-scratchpad/officialcell_before.out -- zerobas 0 in every row).
+Measurement history: evidence/officialcell_probe.py (before:
+evidence/officialcell_before.out -- zerobas 0 in every row).
 """
 import os, sys
 os.environ.setdefault("ZEROBAS_REFCACHE", "0")

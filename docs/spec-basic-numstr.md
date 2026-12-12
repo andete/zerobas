@@ -1,8 +1,8 @@
 # D-NUMSTR — a string where a numeric factor is required, and the guard the refcache had switched off
 
 *2026-08-29. `basic/expr.asm` (`ev_f_missop`), `probes/lib/omsx_repl.py`
-(preflight ordering). Probe `scratchpad/numstr_probe.py`, arms
-`scratchpad/numstr_knives.py`.*
+(preflight ordering). Probe `evidence/numstr_probe.py`, arms
+`evidence/numstr_knives.py`.*
 
 **Cost: +6 B of main page 1.** **Rows: 26, DIFF 8 → 2** (2 filed, with the
 blocker measured).

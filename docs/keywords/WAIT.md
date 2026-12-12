@@ -84,8 +84,8 @@ Error 13
 ```
 
 Run on the VG-8020 and on zerobas on 2026-10-09; both print exactly this
-([`kwdoc_wait.out`](../../scratchpad/kwdoc_wait.out), from
-[`kwdoc_examples.py`](../../scratchpad/kwdoc_examples.py)).
+([`kwdoc_wait.out`](../../evidence/kwdoc_wait.out), from
+[`kwdoc_examples.py`](../../evidence/kwdoc_examples.py)).
 
 ## Differences from the reference
 
@@ -102,7 +102,7 @@ along the way that zerobas does not.
   named `WAIT`. The test rows were built to finish, including the frame wait
   above, which is the one that proves `WAIT` really loops rather than falling
   straight through
-  ([`wait_probe.py`](../../scratchpad/wait_probe.py)).
+  ([`wait_probe.py`](../../evidence/wait_probe.py)).
 - **A mask over 255 hung the machine** (fixed 2026-09-28, D-WAITMASK). The
   mask was read with the address rule and cut to its low byte, so
   `WAIT 1,256` waited on a mask of 0 — for ever — where the VG-8020 stops with

@@ -7,7 +7,7 @@ SPDX-License-Identifier: BSD-2-Clause
 
 > **Spec:** FINAL (2026-11-22), the core rule: review pass 5 found no new behaviour and no unpinned core
 > rule, only combinations of measured rules (now [A] below) and three citations, fixed (docs/spec-method.md
-> §7, the small-call stop). Six measured rounds; rounds 3-6 answer passes 1-4 (scratchpad/PHYDIO_review1.md
+> §7, the small-call stop). Six measured rounds; rounds 3-6 answer passes 1-4 (evidence/PHYDIO_review1.md
 > to review5.md: the geometry model, the 8-bit side-and-track count, the 16-bit refusal). Measured on the VG-8020, alone and with an NMS 1200 disk interface.
 
 ## Summary
@@ -36,7 +36,7 @@ zerobas's diskless build does the same. Its disk build places sectors by the sam
 same 8-bit count, but gives $FF disks 80 tracks, wraps a transfer past sector $FFFF to sector 0, answers every register differently, gives other
 error codes, takes every media byte, and transfers nothing for B 0 (below).
 
-**A third interface.** The NMS 8250's built-in drive (MSX2; rows E, scratchpad/XDSK1_nms8250.out to XDSK6_nms8250.out) moves the
+**A third interface.** The NMS 8250's built-in drive (MSX2; rows E, evidence/XDSK1_nms8250.out to XDSK6_nms8250.out) moves the
 same bytes and answers the same A, F and B in every case but two kinds: it refuses media byte $FF (A 12, as an
 unknown byte), and the first call after start-up, a track-1 read, got track 0's sector (R-PD-FIRSTE). Its C,
 DE and interrupt state after the call (ON) are its own.
@@ -47,15 +47,15 @@ References: the Philips VG-8020's main BIOS, alone (row `N`) and with an NMS 120
 (row `D`). Ours: the C-BIOS repack, diskless on row `N`, the disk build on `D`.
 
 **Evidence.** **[XP rNN]**: case `NN` on row `r` -- cases 00-10 from the XDSK1 probe, run 2
-([`scratchpad/XDSK1_run2.out`](../../scratchpad/XDSK1_run2.out)), cases 11-19 from XDSK2, run 1
-([`scratchpad/XDSK2_run1.out`](../../scratchpad/XDSK2_run1.out)), cases 20-36 from XDSK3, run 2
-([`scratchpad/XDSK3_run2.out`](../../scratchpad/XDSK3_run2.out)), cases 38-53 from XDSK4, run 1
-([`scratchpad/XDSK4_run1.out`](../../scratchpad/XDSK4_run1.out)), cases 54-68 from XDSK5, run 2
-([`scratchpad/XDSK5_run2.out`](../../scratchpad/XDSK5_run2.out); run 1,
-[`XDSK5_run1.out`](../../scratchpad/XDSK5_run1.out), lacked case 68), cases 69-73 from XDSK6, run 1
-([`scratchpad/XDSK6_run1.out`](../../scratchpad/XDSK6_run1.out)). `probes/bios/spec/xdsk1.asm` to
+([`evidence/XDSK1_run2.out`](../../evidence/XDSK1_run2.out)), cases 11-19 from XDSK2, run 1
+([`evidence/XDSK2_run1.out`](../../evidence/XDSK2_run1.out)), cases 20-36 from XDSK3, run 2
+([`evidence/XDSK3_run2.out`](../../evidence/XDSK3_run2.out)), cases 38-53 from XDSK4, run 1
+([`evidence/XDSK4_run1.out`](../../evidence/XDSK4_run1.out)), cases 54-68 from XDSK5, run 2
+([`evidence/XDSK5_run2.out`](../../evidence/XDSK5_run2.out); run 1,
+[`XDSK5_run1.out`](../../evidence/XDSK5_run1.out), lacked case 68), cases 69-73 from XDSK6, run 1
+([`evidence/XDSK6_run1.out`](../../evidence/XDSK6_run1.out)). `probes/bios/spec/xdsk1.asm` to
 `xdsk6.asm` document the frame, the case tables and the 14-byte record. **Re-run 2026-12-03** on the then current
-build, both rows (`XDSK1_run1203.out` .. `XDSK6_run1203.out` in `scratchpad/`): the tables below are rendered from
+build, both rows (`XDSK1_run1203.out` .. `XDSK6_run1203.out` in `evidence/`): the tables below are rendered from
 those (round 6 from `XDSK6_wrap.out`, re-run after D-PHYDIOWRAP16's fix); the reference's readings are the same as the
 runs above, zerobas's moved (D-PHYDIOPAST, D-PHYDIOWRAP16 fixed):
 - The probe is a 16 KB "AB" cartridge whose INIT only hooks H.STKE: a disk interface in a later slot is
@@ -69,7 +69,7 @@ runs above, zerobas's moved (D-PHYDIOPAST, D-PHYDIOWRAP16 fixed):
   back from there (08 and 09 read sector 0). Round 2 (11-19) starts from a fresh copy. Case 04 (B 0) started at sector 0 in run 1, and the
   VG-8020 + NMS 1200 never returned (256 sectors read over the probe); run 2 starts it at 1439.
 - Round 3 (20-36) starts from a fresh copy; case 23 (2 sectors from 1439) writes 1439 and stops at 1440,
-  so 24-36 find the pattern there. Its run 1 ([`XDSK3_run1.out`](../../scratchpad/XDSK3_run1.out)) had a
+  so 24-36 find the pattern there. Its run 1 ([`XDSK3_run1.out`](../../evidence/XDSK3_run1.out)) had a
   case 37, a WRITE of B 0 (256 sectors) from 1184: the VG-8020 + NMS 1200 had not returned when the 60 s
   limit ended the run (never returning and still writing look the same), so it is out.
 - Round 4 (38-53) starts from a fresh copy: case 38 writes sector 9 from $A400 (the pattern) and case 39
@@ -100,7 +100,7 @@ runs above, zerobas's moved (D-PHYDIOPAST, D-PHYDIOWRAP16 fixed):
 | **R-PD-WPAST** A write that runs past the last sector writes the sectors before it (case 23: 2 from 1439 writes 1439 -- case 24 reads it back -- and stops at 1440; case 64, 3 from 1439, leaves B 2), then stops: A 8, F $11, B = the sectors not written, C 0, D / E the entry A / F (E $FF in case 29), HL as entered; the buffer is not changed. | 12 | ✓ | ✗ 6: XP D17, XP D23, XP D26, XP D29, XP D53, XP D64 |
 | **R-PD-FFFF** A sector number past the disk whose side-and-track count WRAPS (8 bits) back onto it is NOT refused: it returns as a good read (A 0, F $42, B 0, C $32, D / E the entry A / F, HL as entered). $F9 sector $1200 (count 512 = 0) and $0900 (256 = 0) read the BOOT sector; $FFFE / $FFFF (7281 = 113: track 56, side 1) read a zero sector (which one is not separated). | 8 | ✓ | ✗ 4: XP D16, XP D30, XP D50, XP D65 |
 | **R-PD-MEDIA** A media byte the interface does not take ($00, $32, $80, $F0, $F7 measured; on the NMS 8250 $FF too) refuses the call before any transfer -- before the sector check too (case 36 reading, 72 writing: $00 and sector 1440 give 12), entered with interrupts on (case 25), and for a WRITE (case 44: nothing written, case 45 reads the sector unchanged): A 12, F $89, B as entered (1, 2, 0), C 0, D / E the entry A / F (E $A4 in case 28), HL as entered; the buffer is not touched. | 32 | ✓ | ✗ 13: XP D11, XP D19, XP D25, XP D28, XP D32, XP D33 … (+7) |
-| **R-PD-FIRSTE** On the NMS 8250, round 3's FIRST call after start-up -- sector 9 with C $F8, which that media byte puts on TRACK 1 -- returns A 0, F $42, B 0 as a good read, but the bytes are the disk's BOOT sector (track 0), measured twice (scratchpad/XDSK3_nms8250.out, and XDSK3_nms8250_b.out byte for byte the same); the same read later (cases 40, 58) gets track 1's sector, as on the NMS 1200. Whether every first call that needs a seek reads the wrong track is not separated (round 1 starts on track 0). | 1 | ✓ | ✓ |
+| **R-PD-FIRSTE** On the NMS 8250, round 3's FIRST call after start-up -- sector 9 with C $F8, which that media byte puts on TRACK 1 -- returns A 0, F $42, B 0 as a good read, but the bytes are the disk's BOOT sector (track 0), measured twice (evidence/XDSK3_nms8250.out, and XDSK3_nms8250_b.out byte for byte the same); the same read later (cases 40, 58) gets track 1's sector, as on the NMS 1200. Whether every first call that needs a seek reads the wrong track is not separated (round 1 starts on track 0). | 1 | ✓ | ✓ |
 | **R-PD-DI** With a disk interface, the interrupt state after the call is the INTERFACE's, whether they were on or off before it: OFF on the VG-8020's NMS 1200, ON on the NMS 8250 (row E) -- a caller cannot count on either. | 146 | ✓ | ✓ |
 
 <!-- RULES END -->
@@ -115,7 +115,7 @@ runs above, zerobas's moved (D-PHYDIOPAST, D-PHYDIOWRAP16 fixed):
 
 ## On later generations (MSX2, MSX2+)
 
-Measured 2026-11-23 on the HB-F900 and NMS 8250 (MSX2) and the FS-A1WSX (MSX2+), each with its own built-in drive and disk ROM: the page's probes through `probes/bios/biosl_run.py --row msx2all` ([scratchpad/AE_m1on2/xdsk1.out](../../scratchpad/AE_m1on2/xdsk1.out), [scratchpad/AE_m1on2/xdsk2.out](../../scratchpad/AE_m1on2/xdsk2.out), [scratchpad/AE_m1on2/xdsk3.out](../../scratchpad/AE_m1on2/xdsk3.out), [scratchpad/AE_m1on2/xdsk4.out](../../scratchpad/AE_m1on2/xdsk4.out), [scratchpad/AE_m1on2/xdsk5.out](../../scratchpad/AE_m1on2/xdsk5.out), [scratchpad/AE_m1on2/xdsk6.out](../../scratchpad/AE_m1on2/xdsk6.out)); triage [scratchpad/m1on2-triage-disk.md](../../scratchpad/m1on2-triage-disk.md). Each rule's check was run on each machine's capture: the NMS 8250's in row E (its own interface's row, which it reproduces), the others' in the VG-8020 + NMS 1200's.
+Measured 2026-11-23 on the HB-F900 and NMS 8250 (MSX2) and the FS-A1WSX (MSX2+), each with its own built-in drive and disk ROM: the page's probes through `probes/bios/biosl_run.py --row msx2all` ([evidence/AE_m1on2/xdsk1.out](../../evidence/AE_m1on2/xdsk1.out), [evidence/AE_m1on2/xdsk2.out](../../evidence/AE_m1on2/xdsk2.out), [evidence/AE_m1on2/xdsk3.out](../../evidence/AE_m1on2/xdsk3.out), [evidence/AE_m1on2/xdsk4.out](../../evidence/AE_m1on2/xdsk4.out), [evidence/AE_m1on2/xdsk5.out](../../evidence/AE_m1on2/xdsk5.out), [evidence/AE_m1on2/xdsk6.out](../../evidence/AE_m1on2/xdsk6.out)); triage [evidence/m1on2-triage-disk.md](../../evidence/m1on2-triage-disk.md). Each rule's check was run on each machine's capture: the NMS 8250's in row E (its own interface's row, which it reproduces), the others' in the VG-8020 + NMS 1200's.
 
 | rule | HB-F900 | NMS 8250 | FS-A1WSX |
 |---|---|---|---|
@@ -127,7 +127,7 @@ Measured 2026-11-23 on the HB-F900 and NMS 8250 (MSX2) and the FS-A1WSX (MSX2+),
 
 R-PD-FIRSTE reproduces on the NMS 8250 (xdsk3 case 20 reads the boot sector again; its 17 records are byte for byte XDSK3_nms8250.out's); the HB-F900 and FS-A1WSX read track 1 there [M].
 
-**On the turbo R** (FS-A1GT / FS-A1ST, measured 2026-11-23, D-TRSPEC): every case gives the same bytes as on the FS-A1WSX, on both models: the FS-A1WSX column above holds -- interrupts on after every case, C $3C after a read, $0C / F $55 past the end of the disk; xdsk3 completes on both (it hung on the HB-F900 / NMS 8250) [M] ([AE_trall/xdsk1.out](../../scratchpad/AE_trall/xdsk1.out), [AE_trall/xdsk2.out](../../scratchpad/AE_trall/xdsk2.out), [AE_trall/xdsk3.out](../../scratchpad/AE_trall/xdsk3.out), [AE_trall/xdsk4.out](../../scratchpad/AE_trall/xdsk4.out), [AE_trall/xdsk5.out](../../scratchpad/AE_trall/xdsk5.out), [AE_trall/xdsk6.out](../../scratchpad/AE_trall/xdsk6.out); overview: [turbor/remeasured.md](../turbor/remeasured.md)).
+**On the turbo R** (FS-A1GT / FS-A1ST, measured 2026-11-23, D-TRSPEC): every case gives the same bytes as on the FS-A1WSX, on both models: the FS-A1WSX column above holds -- interrupts on after every case, C $3C after a read, $0C / F $55 past the end of the disk; xdsk3 completes on both (it hung on the HB-F900 / NMS 8250) [M] ([AE_trall/xdsk1.out](../../evidence/AE_trall/xdsk1.out), [AE_trall/xdsk2.out](../../evidence/AE_trall/xdsk2.out), [AE_trall/xdsk3.out](../../evidence/AE_trall/xdsk3.out), [AE_trall/xdsk4.out](../../evidence/AE_trall/xdsk4.out), [AE_trall/xdsk5.out](../../evidence/AE_trall/xdsk5.out), [AE_trall/xdsk6.out](../../evidence/AE_trall/xdsk6.out); overview: [turbor/remeasured.md](../turbor/remeasured.md)).
 
 ## Open (not measured)
 

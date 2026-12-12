@@ -69,8 +69,8 @@ Break in 30
 ```
 
 Run on the VG-8020 and on zerobas on 2026-10-09; both print exactly this
-([`kwdoc_stop.out`](../../scratchpad/kwdoc_stop.out), from
-[`kwdoc_examples.py`](../../scratchpad/kwdoc_examples.py)). The
+([`kwdoc_stop.out`](../../evidence/kwdoc_stop.out), from
+[`kwdoc_examples.py`](../../evidence/kwdoc_examples.py)). The
 [`CONT`](CONT.md) page shows the same pause followed by `CONT`.
 
 ## The specification
@@ -93,7 +93,7 @@ restart the program, so a program cannot record them -- the probe reads the SCRE
 `CLS`, types a short program and the commands it names (RUN, CONT, ...), and keeps the screen NORMALISED: lines
 stripped, the prompt -- "Ok" on the VG-8020, "ZB" on zerobas, a deliberate difference (basic/repl.asm) -- read as one
 token, the function-key line dropped. Two groups, FX (the first run's cases) and FY (goldfish pass 1's separating
-cases); run file [`scratchpad/KSP_run1.out`](../../scratchpad/KSP_run1.out) (JSON, 2026-11-25). The model,
+cases); run file [`evidence/KSP_run1.out`](../../evidence/KSP_run1.out) (JSON, 2026-11-25). The model,
 [`kstop_model.py`](../../probes/basic/spec/kstop_model.py), is an INTERPRETER: it types each case into a small BASIC
 and predicts the WHOLE screen -- every prompt (so a hang cannot pass as "does nothing"), the echo of every typed line
 (wrapped at 37), the output and the messages; it holds no per-case answer.
@@ -152,14 +152,14 @@ The rungs not yet proven are **RAM usage** and **every error**.
   show `AB` and then `Break in 10` on the next row, as they do for an error
   message; zerobas printed `ABBreak in 10`. Found by a whole program -- the
   class marks rung of the program ladder stops after a `TRON` trace
-  ([`progladder_marks.out`](../../scratchpad/progladder_marks.out)) -- and
+  ([`progladder_marks.out`](../../evidence/progladder_marks.out)) -- and
   pinned by a row of its own
-  ([`brkfresh_refs.out`](../../scratchpad/brkfresh_refs.out)).
+  ([`brkfresh_refs.out`](../../evidence/brkfresh_refs.out)).
 - **`STOP 1` broke the program where it should be an error** (fixed
   2026-10-24, D-BAREEXTRA, found 2026-09-27 by the every-error enumeration,
-  [t6enum_b7.out](../../scratchpad/t6enum_b7.out)). The VG-8020 raises
+  [t6enum_b7.out](../../evidence/t6enum_b7.out)). The VG-8020 raises
   `Syntax error in 10`; zerobas printed `Break in 10`, as if the `1` were not
-  there ([`stmteq_run.out`](../../scratchpad/stmteq_run.out), [after](../../scratchpad/stmteq_after.out)).
+  there ([`stmteq_run.out`](../../evidence/stmteq_run.out), [after](../../evidence/stmteq_after.out)).
 - **`Break in 10` was invisible in graphics mode** (fixed 2026-09-27,
   D-GFXERRMSG). zerobas printed the message into the `SCREEN 2` picture and
   went back to text only for the prompt, so the user saw nothing but the

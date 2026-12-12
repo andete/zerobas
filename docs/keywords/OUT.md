@@ -77,8 +77,8 @@ Error 2
 ```
 
 Run on the VG-8020 and on zerobas on 2026-10-09; both print exactly this
-([`kwdoc_out.out`](../../scratchpad/kwdoc_out.out), from
-[`kwdoc_examples.py`](../../scratchpad/kwdoc_examples.py)).
+([`kwdoc_out.out`](../../evidence/kwdoc_out.out), from
+[`kwdoc_examples.py`](../../evidence/kwdoc_examples.py)).
 
 Lines 10–20 wait for a clock tick, so that selecting and reading the register
 cannot be split by the VG-8020's interrupt; [`INP`](INP.md) explains why.

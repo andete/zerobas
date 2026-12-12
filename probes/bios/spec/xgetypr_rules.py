@@ -2,7 +2,7 @@
 # Copyright (c) 2026 Joost Yervante Damad
 # SPDX-License-Identifier: BSD-2-Clause
 """docs/bios/GETYPR.md's EXECUTABLE RULES (docs/spec-method.md §3a): GETYPR ($0028) for every VALTYP value, with entry
-F $00 / $FF and entry A $A7 / $00 / $FF -- scratchpad/XGETYPR_run3.out (probes/bios/spec/xgetypr.asm documents the order and the 4-byte record)."""
+F $00 / $FF and entry A $A7 / $00 / $FF -- evidence/XGETYPR_run3.out (probes/bios/spec/xgetypr.asm documents the order and the 4-byte record)."""
 import os
 import re
 import sys
@@ -20,7 +20,7 @@ PASSES = [(0x00, 0xA7, 0x00), (0xFF, 0xA7, 0x00), (0x00, 0x00, 0xFF), (0xFF, 0xF
 
 
 def cases():
-    t = open(os.path.join(ROOT, "scratchpad", "XGETYPR_run3.out")).read()
+    t = open(os.path.join(ROOT, "evidence", "XGETYPR_run3.out")).read()
     out = {}
     for who, key in (("ref", "ref"), ("zb", "ours")):
         b = bytes.fromhex(re.search(rf"CAP {key}\s*:\s*([0-9a-fA-F]+)", t).group(1))

@@ -5,8 +5,8 @@
 ; ($F0 1 ms, then $82 $86 $87 $88 $8F $90 $7A $79 $78 $71 $70, 2 ms each): does the threshold widen what compression
 ; counts as silence? Case 0 plain + threshold 1 (A $0B), 512 bytes; case 1 compression + threshold 1 (A $0F); 2
 ; compression + threshold 2 (A $17); 3 compression alone (A $07); 256 bytes each.
-; Frame and record: probes/bios/spec/xpcmwav.inc; the WAV: scratchpad/xpcmwav_mk.py's lowlev.
-; Run: python3 tools/agent_wt.py tr6 -- python3 scratchpad/xpcmwav_mk.py, then
+; Frame and record: probes/bios/spec/xpcmwav.inc; the WAV: evidence/xpcmwav_mk.py's lowlev.
+; Run: python3 tools/agent_wt.py tr6 -- python3 evidence/xpcmwav_mk.py, then
 ;      python3 -u probes/bios/biosl_run.py probes/bios/spec/xpcmwavll.asm --row turbor
 ;
 ; @wavin $ZEROBAS_TMP/xpcmwav_lowlev.wav

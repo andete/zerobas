@@ -22,7 +22,7 @@ deltas alone (`tools/ram_map.py`) would encode exactly that error.
 
 So this is the cheap half and does not imply coverage it lacks. The extent
 check is empirical: fill the window, work the machine, read it back
-(`scratchpad/ramfree_probe.py`). A claim listed in
+(`evidence/ramfree_probe.py`). A claim listed in
 `tools/ram-claims-unverified.txt` is acknowledged as name-checked but not
 extent-checked.
 
@@ -212,7 +212,7 @@ def main(argv):
     print("⚠️ NAME-LEVEL ONLY. An address says where a cell STARTS, never how long "
           "it is, so this cannot see a cell extending up into a claim from below "
           "(TOKBUF: 612 B delta, 36 B free). Extent needs the machine -- "
-          "scratchpad/ramfree_probe.py.")
+          "evidence/ramfree_probe.py.")
     return 1 if total_bad else 0
 
 

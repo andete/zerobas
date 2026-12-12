@@ -195,7 +195,7 @@ Measured differences that are open:
   on into the next block (a `&HFF`, then that block's bytes); zerobas raises
   `Device I/O error`. With no tape in the deck, the VG-8020's `&H72E9` waits
   and zerobas's raises the error at once
-  ([`basicint_tape_probe.out`](../../scratchpad/basicint_tape_probe.out), rows
+  ([`basicint_tape_probe.out`](../../evidence/basicint_tape_probe.out), rows
   `stop` and `notape`). Demonia reads each block after its own `&H72E9`, so it
   is not affected. Filed as D-TAPINBLK.
 
@@ -231,9 +231,9 @@ Not compared, or not measured:
   half they lengthen, as the data bits already did: 795 T (861 after the
   second block's leader, which carries more of `CSAVE`'s own work) and
   1493-1498 T. Measured with a watchpoint on the cassette-out bit
-  ([`CASTRACE_LEAD_run1.out`](../../scratchpad/CASTRACE_LEAD_run1.out),
-  [`run3`](../../scratchpad/CASTRACE_LEAD_run3.out), both machines in
-  [`run4`](../../scratchpad/CASTRACE_LEAD_run4.out)). The same trace shows
+  ([`CASTRACE_LEAD_run1.out`](../../evidence/CASTRACE_LEAD_run1.out),
+  [`run3`](../../evidence/CASTRACE_LEAD_run3.out), both machines in
+  [`run4`](../../evidence/CASTRACE_LEAD_run4.out)). The same trace shows
   our cycles start high where the VG-8020's start low (D-TAPEPHASE, open);
   the VG-8020 reads ours regardless.
 
@@ -252,7 +252,7 @@ Not compared, or not measured:
   `BLOAD`; a witness that says only WHICH of the six name bytes agree (never
   the bytes) showed the last two differing. Our own tapes then gave the rule
   above: the VG-8020 cuts the name at the dot, zerobas kept the dot as a
-  character ([`casname_run5b.out`](../../scratchpad/casname_run5b.out)).
+  character ([`casname_run5b.out`](../../evidence/casname_run5b.out)).
   With that, and the variable chain following a moved program end
   ([BLOAD](../keywords/BLOAD.md), D-HFOXOOM), Harry Fox reaches its title
   screen as on the VG-8020.
@@ -269,7 +269,7 @@ Not compared, or not measured:
   our own code and tape on the VG-8020: `&H72E9` starts a read as `TAPION`
   does, `&H72D4` returns the next byte in `A`, both keep `BC`, `DE` and `HL`,
   and Ctrl-STOP or a failed read raises 19
-  ([`basicint_tape_probe.out`](../../scratchpad/basicint_tape_probe.out)).
+  ([`basicint_tape_probe.out`](../../evidence/basicint_tape_probe.out)).
   Demonia now reads the same seven blocks through them as on the VG-8020,
   then its last file through `BLOAD`; what it did next was a BIOS matter
   ([rom-layout.md](rom-layout.md), D-BIOSREGS).
@@ -277,10 +277,10 @@ Not compared, or not measured:
   write watch on the VG-8020 showed every tape transfer going through the
   channel's own buffer — channel 0's for `SAVE` and `LOAD`, the opened
   channel's for `OPEN`
-  ([`casbuf_probe.out`](../../scratchpad/casbuf_probe.out)). zerobas used a
+  ([`casbuf_probe.out`](../../evidence/casbuf_probe.out)). zerobas used a
   separate 512-byte double buffer; the second half was a read-ahead that
   stopping the motor between blocks had already made unnecessary (both
-  machines stop it: [`casmotor_probe.out`](../../scratchpad/casmotor_probe.out)).
+  machines stop it: [`casmotor_probe.out`](../../evidence/casmotor_probe.out)).
   It now uses the channel's buffer, which frees memory for a machine
   without a disk.
 - **zerobas printed no `Found:` / `Skip :` rows, and `OPEN "CAS:name"`
@@ -294,13 +294,13 @@ Not compared, or not measured:
 - **A tape zerobas wrote hung the VG-8020** (fixed 2026-09-13, D-CASTAIL2):
   the program block lacked the seven zero bytes a real `CSAVE` writes.
   Diffing the two recordings found it in one reading
-  ([`kwdrain_casbytes.out`](../../scratchpad/kwdrain_casbytes.out)).
+  ([`kwdrain_casbytes.out`](../../evidence/kwdrain_casbytes.out)).
 - **A second program on a real tape could not be loaded** (fixed 2026-09-28,
   D-CASRELOCK). An earlier report had been withdrawn because of a test tape
   with a 16-byte pad that no machine writes.
 - **The search did not filter by type, and a named `BLOAD` loaded the first
   binary file** (fixed 2026-10-08, D-CASTYPE, D-CASBIN;
-  [`castype_after.out`](../../scratchpad/castype_after.out)). The prediction
+  [`castype_after.out`](../../evidence/castype_after.out)). The prediction
   of a `Skip :` row for a wrong-type file missed: there is none.
 - **Ctrl-STOP printed `load error` and the program ran on** (fixed
   2026-10-08, D-CASBRK); the VG-8020 raises 19.
@@ -308,20 +308,20 @@ Not compared, or not measured:
   2026-10-11, D-CASRBRK). Every read verb ran to the end of the data; a
   `LOAD` or `MERGE` kept the lines read so far without a word, and a `BLOAD`
   broken in its address bytes loaded the tape over the wrong memory
-  ([`casrbrk_gate.out`](../../scratchpad/casrbrk_gate.out)).
+  ([`casrbrk_gate.out`](../../evidence/casrbrk_gate.out)).
 - **Ctrl-STOP could not break a tape write either** (fixed 2026-10-11, D-CASWBRK).
   On the VG-8020 a `CSAVE`, `BSAVE`, `SAVE` or `PRINT #` to tape broken in its
   data raises `Device I/O error` (19) in the line, which `ON ERROR` traps;
   zerobas wrote on to the end. The first try at measuring it broke each save
   a second in, inside the long leader that opens a file, where the VG-8020
   does not look at the keyboard — both machines ran on, which looked like
-  agreement ([`caswbrk_diag4.out`](../../scratchpad/caswbrk_diag4.out)).
+  agreement ([`caswbrk_diag4.out`](../../evidence/caswbrk_diag4.out)).
 - **openMSX's tape autorun did nothing** (fixed 2026-10-11, D-AUTORUN). With
   `autoruncassettes` on, openMSX waits for the BASIC prompt hooks H.READ and
   H.MAIN and types the load command there; zerobas called neither, so a
   tape inserted at start-up just sat in the player. The VG-8020 calls H.READ
   then H.MAIN at every prompt and H.MAIN alone after a stored line
-  ([`autorun_seq_probe.out`](../../scratchpad/autorun_seq_probe.out)).
+  ([`autorun_seq_probe.out`](../../evidence/autorun_seq_probe.out)).
 - **The reader lost the second block of real recordings**: restarting the
   motor between blocks makes a burst of noise that the leader lock averaged
   in. Real game-tape captures, not synthetic ones, showed it.

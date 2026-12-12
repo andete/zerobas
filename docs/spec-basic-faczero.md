@@ -1,7 +1,7 @@
 # D-FACZERO — zero kept the previous value's mantissa
 
-**Status:** measured, fixed 2026-09-03. **Probe:** `scratchpad/mkfloat_scout.py`.
-**Knives:** `scratchpad/faczero_knives.py`.
+**Status:** measured, fixed 2026-09-03. **Probe:** `evidence/mkfloat_scout.py`.
+**Knives:** `evidence/faczero_knives.py`.
 
 ## 0. Found while asking a different question
 
@@ -11,7 +11,7 @@ zerobas's stored float byte-identical to the reference's?** If yes, `MKS$` is
 `MKI$` with a different length. If no, it needs a format conversion — and a
 string written to disk by one machine would not read back on the other.
 
-`scratchpad/mkfloat_scout.py` asks that with `VARPTR` + `PEEK`, deliberately
+`evidence/mkfloat_scout.py` asks that with `VARPTR` + `PEEK`, deliberately
 **without using `MKS$`**: the verb does not exist here, so a probe built on it
 could only report its own absence.
 
@@ -93,7 +93,7 @@ but any new zero producer needs the same call.
 
 ## 6. Knives — and the arm that failed
 
-`scratchpad/faczero_knives.py`, one arm per call site, each hashing the ROM so an
+`evidence/faczero_knives.py`, one arm per call site, each hashing the ROM so an
 arm that did not build is reported INERT rather than believed.
 
 ```
@@ -124,5 +124,5 @@ that fails without it.
 
 ## Closing demo
 
-`scratchpad/session_demo.py` runs this as ordinary MSX BASIC on all three
+`evidence/session_demo.py` runs this as ordinary MSX BASIC on all three
 machines, with the pre-fix zerobas reading quoted beside it (`demo.faczero`).

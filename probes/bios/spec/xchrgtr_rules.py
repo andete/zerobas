@@ -3,8 +3,8 @@
 # SPDX-License-Identifier: BSD-2-Clause
 """docs/bios/CHRGTR.md's EXECUTABLE RULES (docs/spec-method.md §3a): CHRGTR ($0010) for every byte value after the
 text pointer, in two passes (entry A / F, register markers, the cells' seeds and the CONTXT text all differ) --
-scratchpad/XCHRGTR_run4.out (probes/bios/spec/xchrgtr.asm documents the text, the passes and the 20-byte record); and
-three calls in a row from a numeric token -- scratchpad/XCHRGTR2_run1.out (probes/bios/spec/xchrgtr2.asm)."""
+evidence/XCHRGTR_run4.out (probes/bios/spec/xchrgtr.asm documents the text, the passes and the 20-byte record); and
+three calls in a row from a numeric token -- evidence/XCHRGTR2_run1.out (probes/bios/spec/xchrgtr2.asm)."""
 import os
 import re
 import sys
@@ -29,7 +29,7 @@ NUM = {0x0B: (2, 2), 0x0C: (2, 2), 0x0D: (2, 2), 0x0E: (2, 2), 0x0F: (1, 2), 0x1
 
 
 def cases():
-    t = open(os.path.join(ROOT, "scratchpad", "XCHRGTR_run4.out")).read()
+    t = open(os.path.join(ROOT, "evidence", "XCHRGTR_run4.out")).read()
     out = {}
     for who, key in (("ref", "ref"), ("zb", "ours")):
         b = bytes.fromhex(re.search(rf"CAP {key}\s*:\s*([0-9a-fA-F]+)", t).group(1))
@@ -38,7 +38,7 @@ def cases():
         out[who] = [NS(src="XC", id=f"XC {i >> 8}.{i & 0xFF:02X}", c=i & 0xFF, seed=SEEDS[i >> 8], a=b[1 + 20 * i],
                        f=b[2 + 20 * i], hl=(BUF + (b[3 + 20 * i] | b[4 + 20 * i] << 8)) & 0xFFFF, kept=b[5 + 20 * i],
                        cells=bytes(b[6 + 20 * i:18 + 20 * i])) for i in range(512)]
-    t = open(os.path.join(ROOT, "scratchpad", "XCHRGTR2_run1.out")).read()
+    t = open(os.path.join(ROOT, "evidence", "XCHRGTR2_run1.out")).read()
     for who, key in (("ref", "ref"), ("zb", "ours")):
         b = bytes.fromhex(re.search(rf"CAP {key}\s*:\s*([0-9a-fA-F]+)", t).group(1))
         if b[0] != 0xA5 or len(b) < 2 + 24 * 38 or b[1 + 24 * 38] != 0xC3:

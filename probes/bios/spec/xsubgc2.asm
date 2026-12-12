@@ -24,7 +24,7 @@
 ;   POINT  16 bytes: SCRMOD, CLOC (2), CMASK, F after MAPXYC, READC #1 (planted pixel), the byte after SETC, READC #2,
 ;          ATRBYT at the end, the address used (2), the byte after READC #1 (before SETC), LOGOPR at the end, 0 x 3.
 ;   SCALXY 8 bytes: SCRMOD (bit 7 = LN forced 0), BC (2), DE (2), F, A, F in.
-; Decoder: scratchpad/xsubgc2_decode.py RUNFILE [--side ref|ours].
+; Decoder: evidence/xsubgc2_decode.py RUNFILE [--side ref|ours].
 ; Run: python3 -u probes/bios/biosl_run.py probes/bios/spec/xsubgc2.asm --row msx2all
 ;
 ; CLEAN-ROOM: 100% own code; published BIOS entries and work-area cells, the VDP's published ports, the VDP's

@@ -1,8 +1,8 @@
 - [ ] **D-SECBUF — SECBUF ($F34D) is 0 on zerobas DISK; the CF-3300 sets $EF95, the NMS 1200 $EF97**
       🎚️ TIER 6 — no program known to read it yet; one that does writes a sector to $0000 here.
       🤖 **AUTONOMOUS** — measure first.
-      📏 **SEEN (2026-12-04, D-FOREIGNBASIC step 2's run, scratchpad/AE_step2_basic2.out row bufptr -- first run
-        scratchpad/AE_step2_basic.out):** `PEEK(&HF34D)+256*PEEK(&HF34E)` after boot: CF-3300 EF95, VG-8020 + NMS 1200
+      📏 **SEEN (2026-12-04, D-FOREIGNBASIC step 2's run, evidence/AE_step2_basic2.out row bufptr -- first run
+        evidence/AE_step2_basic.out):** `PEEK(&HF34D)+256*PEEK(&HF34E)` after boot: CF-3300 EF95, VG-8020 + NMS 1200
         EF97, zerobas DISK 0. The DSKI$ / DSKO$ pointer beside it ($F351, DSKBUF_PTR) agrees: EB95 / EB97 / EB95. Nothing
         in zerobas declares $F34D (basic/sysvars.inc names $F351 only).
       ➡️ **STEPS:** (1) what the CF-3300 keeps at $EF95.. -- which writes land there during FILES / LOAD / a BDOS call

@@ -1,9 +1,9 @@
 # D-GICINI — the abort seam does not stop the music
 
 **Status:** measured, defect confirmed on six rows; fix pending.
-**Probes:** `scratchpad/gicini_probe.py` (BASIC-visible), `scratchpad/gicini_psg.py`
+**Probes:** `evidence/gicini_probe.py` (BASIC-visible), `evidence/gicini_psg.py`
 (PSG register trace).
-**Found by:** `scratchpad/deferral_sweep.py` — the instrument built by D-DEFERSWEEP
+**Found by:** `evidence/deferral_sweep.py` — the instrument built by D-DEFERSWEEP
 for exactly this class.
 
 ## 0. How this was found, and why that matters
@@ -70,7 +70,7 @@ last amplitude would **sustain** — a note that never ends. That is physically
 absurd, which is exactly why it was measured rather than argued: an obvious
 inference is the shape of the justification parenthesis that produced this slice.
 
-`scratchpad/gicini_psg.py` samples the 14 PSG registers every VBLANK
+`evidence/gicini_psg.py` samples the 14 PSG registers every VBLANK
 (`probes/lib/psgtrace.py`, the Slice-3 drain instrument). Two stimuli per side:
 a control that never aborts, and the `e.stop` program.
 
@@ -103,7 +103,7 @@ outlives its own queue. The rows were not measuring `NEW` at all.
 ⚠️ **THIS IS A PROPERTY OF `DIRECT` ROWS ONLY, AND THE DISTINCTION MATTERS.** A
 `CASES` row is a single stored program — its setup lines and its `PRINT` run
 back-to-back inside one `RUN`, microseconds apart — so no `m.*` row here was ever
-exposed to it, and neither is the pre-existing `scratchpad/musicf_probe.py`,
+exposed to it, and neither is the pre-existing `evidence/musicf_probe.py`,
 whose `r.drop` is program-form. Only the `e.*` rows, which exist precisely to
 reach the `Ok` prompt, pay the typing latency.
 
@@ -177,8 +177,8 @@ closed by construction rather than measured away.
 
 ## 7. Result
 
-`scratchpad/gicini_probe.py`: **0 DIFF / 36 rows**, three machines.
-`scratchpad/gicini_psg.py`: zb `stop` now reads amplitude **0 sustained**,
+`evidence/gicini_probe.py`: **0 DIFF / 36 rows**, three machines.
+`evidence/gicini_psg.py`: zb `stop` now reads amplitude **0 sustained**,
 matching both references, while its control still reads 8 sustained.
 
 🎯 **`e.replay` / `e.replayfn` are the rows that say the fix did not merely paper
@@ -206,7 +206,7 @@ nameable.
 
 ## 9. Knives — predictions, recorded before the run
 
-`scratchpad/gicini_knives.py`. Four arms, each a source edit + rebuild +
+`evidence/gicini_knives.py`. Four arms, each a source edit + rebuild +
 re-measure, every one hashing the ROM so an arm that did not build is reported
 INERT rather than believed green.
 
@@ -257,11 +257,11 @@ halves:
 
 ## 11. An apparatus near-miss worth recording
 
-This slice's row probe was first written to `scratchpad/musicf_probe.py` with a
+This slice's row probe was first written to `evidence/musicf_probe.py` with a
 `cat >` heredoc. **That file already existed** — commit `3764e23`, a different
 investigation ("does a `PLAY` naming fewer voices stop a still-playing voice?")
 — and was destroyed without being read. It was restored byte-identical from git
-(`2b22f7b4…`), and this slice's probe now lives in `scratchpad/gicini_probe.py`.
+(`2b22f7b4…`), and this slice's probe now lives in `evidence/gicini_probe.py`.
 
 Two things made it survivable and one made it visible: the file was **tracked**,
 so `git status` showed `M` where a new file shows `A`, and the staged copy of the
@@ -275,5 +275,5 @@ collision was checked before writing.
 
 ## Closing demo
 
-`scratchpad/session_demo.py` runs this as ordinary MSX BASIC on all three
+`evidence/session_demo.py` runs this as ordinary MSX BASIC on all three
 machines, with the pre-fix zerobas reading quoted beside it (`demo.gicini`).

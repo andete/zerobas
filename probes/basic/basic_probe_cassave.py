@@ -108,7 +108,7 @@ CASES = [
     ("csave",        'CSAVE"PC"'),
     ("sav-cas-bare", 'SAVE"CAS:"'),
     # D-CASDOT (2026-10-17): a '.' in a cassette name ends the name part -- the
-    # reference reads "CAS:AB.C" as the 6-byte name "AB" (scratchpad/casname_run5b.out)
+    # reference reads "CAS:AB.C" as the 6-byte name "AB" (evidence/casname_run5b.out)
     ("sav-cas-dot",  'SAVE"CAS:PD.X"'),
     ("csave-dot",    'CSAVE"PE.XY"'),
     ("sav-cas-4",    'SAVE"CAS:PDXY"'),         # the control for sav-cas-dot: four chars, no dot

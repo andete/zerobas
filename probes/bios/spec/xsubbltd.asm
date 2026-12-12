@@ -7,7 +7,7 @@
 ; Runs from H.STKE (after every ROM, the disk ROM included, has initialised; xbblk1's frame) on its own stack ($8FF0), with H.ERRO
 ; hooked (RST 30h into this cartridge): an error reaching BASIC's error handler is recorded (E) and the case is
 ; abandoned by restoring SP -- the handbook's way for a caller outside BASIC.
-; Drive A = scratchpad/xsubbltd.py's image (host-made RAWDATA.BIN, BSAVED.BIN, ARR.PIC, LONG.BIN); the files the calls
+; Drive A = evidence/xsubbltd.py's image (host-made RAWDATA.BIN, BSAVED.BIN, ARR.PIC, LONG.BIN); the files the calls
 ; write are read back from the image after the run (BIOSL_KEEP_DSK; `xsubbltd.py decode`).
 ; Per case (the generated table `cases`: entry, HL, SCRMOD, the 15-byte block, the window's preset, wx, wy, ram
 ; (0 a VRAM window, 1 RAM, 2 a VRAM window read only, 3 RAM read only), raddr): R#45 := 0; CHGMOD, interrupts off;
@@ -22,7 +22,7 @@
 ;   +32..+127 the window after, +128..+241 the VDP state right after the call (@vdpfull: R#0-R#63 as last written,
 ;   S#0-S#15, the VRAM pointer, the palette), then R#45 := 0 before the window is read; +242..+247 $F55E-$F561 and
 ;   $F571-$F572 (the block's neighbours, preset $A0-$A5 before the call), +248 LOGOPR ($FB02, preset $0E: a no-op code).
-; Run (python3 scratchpad/xsubbltd.py mkdsk $ZEROBAS_TMP/xsubbltd.dsk first):
+; Run (python3 evidence/xsubbltd.py mkdsk $ZEROBAS_TMP/xsubbltd.dsk first):
 ;   BIOSL_KEEP_DSK=$ZEROBAS_TMP/xsubbltd-out python3 -u probes/bios/biosl_run.py probes/bios/spec/xsubbltd.asm --row msx2all
 ;
 ; CLEAN-ROOM: 100% own code; published BIOS / sub-ROM entries, hooks and work-area cells, the VDP's published ports.
@@ -477,7 +477,7 @@ w_nx:
                 djnz    w_line
                 ret
 
-; ---- CASES BEGIN (generated: python3 scratchpad/xsubbltd.py table) ----
+; ---- CASES BEGIN (generated: python3 evidence/xsubbltd.py table) ----
 names_rom:
                 db      $22, $44, $4D, $31, $2E, $42, $49, $4E, $22, 0   ; dm1 "DM1.BIN"
                 db      $22, $44, $4D, $32, $2E, $42, $49, $4E, $22, 0   ; dm2 "DM2.BIN"

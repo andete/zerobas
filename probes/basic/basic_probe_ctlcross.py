@@ -36,8 +36,8 @@ and the probe refuses rather than reporting one.
 
 ⚠️ EVERY ROW `CLS`ES BEFORE ITS FENCE and the reader is digits-only. A run that
 never reaches its `PRINT` leaves the ECHO of that line on screen, and `[";R;E;"]`
-is not a reading -- the fault `scratchpad/trapsvc_probe.py` documents and
-`scratchpad/stackpool_probe.py` was bitten by.
+is not a reading -- the fault `evidence/trapsvc_probe.py` documents and
+`evidence/stackpool_probe.py` was bitten by.
 """
 from __future__ import annotations
 

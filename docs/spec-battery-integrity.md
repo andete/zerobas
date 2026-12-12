@@ -60,7 +60,7 @@ The 2026-08-26 item this closes
 (`TODO.md`, filed by D-PASMOSAY) demanded *"do not close this on the next green
 battery; close it on a captured message"*, and had already **driven its own repro
 384 times without reproducing**. Its two arms were the wrong hypotheses. A fourth
-arm was added to [`scratchpad/pasmoflake_repro.py`](../scratchpad/pasmoflake_repro.py)
+arm was added to [`evidence/pasmoflake_repro.py`](../evidence/pasmoflake_repro.py)
 that plants exactly the mechanism above — a background thread rewriting
 `basic/sysvars.inc` while workers assemble `basic/main.asm`:
 

@@ -94,8 +94,8 @@ Error 5
 ```
 
 Run on the VG-8020 and on zerobas on 2026-10-09; both print exactly this
-([`kwdoc_instr.out`](../../scratchpad/kwdoc_instr.out), from
-[`kwdoc_examples.py`](../../scratchpad/kwdoc_examples.py)).
+([`kwdoc_instr.out`](../../evidence/kwdoc_instr.out), from
+[`kwdoc_examples.py`](../../evidence/kwdoc_examples.py)).
 
 ## The specification
 
@@ -114,7 +114,7 @@ The tables are generated from the checks, so a sentence here cannot say more tha
 
 **Evidence.** One probe, [`probes/basic/spec/kstr.py`](../../probes/basic/spec/kstr.py) (the strings region's
 second, on the shared RAM-record harness [`ramrec.py`](../../probes/basic/spec/ramrec.py)), typed on both
-machines; run file [`scratchpad/KST_run1.out`](../../scratchpad/KST_run1.out) (2026-11-24; zerobas's side on that
+machines; run file [`evidence/KST_run1.out`](../../evidence/KST_run1.out) (2026-11-24; zerobas's side on that
 day's build). Before every case the string result variable `R$` holds `CHR$(250)` and the numeric one `R` holds
 -12345, so an error, which assigns nothing, cannot read as a result, and a result written to the wrong kind of
 variable is seen. A string result is read through `VARPTR` and `PEEK`, never through a string function: its length,
@@ -161,7 +161,7 @@ None measured: every case agrees with the VG-8020 (D-CLOSESPACE and D-INSTREMPTY
 
 - [A] Direct mode: every case ran inside a program.
 - [A] An argument's own error was measured with one kind (`1/0`, error 11); that any error of the argument wins is assumed.
-- [A] Which work-area cells the call writes (the RAM-usage rung, [`kwram_full.out`](../../scratchpad/kwram_full.out)).
+- [A] Which work-area cells the call writes (the RAM-usage rung, [`kwram_full.out`](../../evidence/kwram_full.out)).
 - [A] The result's numeric TYPE: it is assigned to a double variable, so whether the function returns an integer is not seen; only its value is.
 - [A] The sources kept (R-INSTR-KEEP) are compared by their digest -- length, first and last byte, the sum and the sum of position x byte -- not byte for byte, and not by where they lie: a string's address is not kept by BASIC itself (garbage collection moves strings), so it is not a rule.
 - [A] Bytes other than `A`, `B`, `C`, `Z`: no haystack or needle holds a byte above 127 or a control character; a comparison that ignored bit 7 would not be seen.
@@ -177,15 +177,15 @@ None measured: every case agrees with the VG-8020 (D-CLOSESPACE and D-INSTREMPTY
   `Out of string space` here and fine on the VG-8020, which copies neither.
   Found by a calendar program written for the project's program ladder, which
   word-wraps a note and ran out a month early
-  ([`catcopy_measure.out`](../../scratchpad/catcopy_measure.out),
-  [`catcopy_gate.out`](../../scratchpad/catcopy_gate.out)).
+  ([`catcopy_measure.out`](../../evidence/catcopy_measure.out),
+  [`catcopy_gate.out`](../../evidence/catcopy_gate.out)).
 - **`INSTR` found nothing in a string of 128 characters or more** (fixed
   2026-10-12, D-INSTR128): `INSTR(S$,"F")` with an `F` at position 3 of a
   128-character `S$` read 0, where the VG-8020 reads 3. The search compared the
   last place a match could start with a sign test, and every value from 128
   up looked negative. Found by the `OPEN "GRP:"` gate, whose check of 128
-  screen dots used `INSTR` ([before](../../scratchpad/instr128_before.out),
-  [after](../../scratchpad/instr128_after.out): 7 of 11 rows wrong, then none).
+  screen dots used `INSTR` ([before](../../evidence/instr128_before.out),
+  [after](../../evidence/instr128_after.out): 7 of 11 rows wrong, then none).
 - **`INSTR` arrived on 2026-07-10**, with its edge cases (not found, empty
   string to find, a start in the middle and past the end) captured on the
   VG-8020: [spec-basic-string-functions.md](../spec-basic-string-functions.md).

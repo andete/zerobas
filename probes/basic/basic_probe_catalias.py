@@ -8,12 +8,12 @@ CAPACITY rows: a loop grows V$ until `Out of string space`, then reads ERR, LEN(
 FRE("") -- 100 / 94 / 80 on the VG-8020 for 0 / 12 / 40 bytes held elsewhere (zerobas
 read 66 / 62 before). DESIGN rows: CLEAR 201 (the right-hand temporary stays live), V$'s
 CONTENT after the error, an array-element left operand, W$=V$+op. SAFETY rows
-(scratchpad/catalias_design.md section 5): a GC during the op, aliasing, V$+V$, a new
+(evidence/catalias_design.md section 5): a GC during the op, aliasing, V$+V$, a new
 scalar shifting the arrays mid-expression, DEF FN with V$ as its parameter, an error
 inside the expression leaving the variable table intact. Stored programs, the readout
 taken after the RUN echo (the fence is also in the echoed source). VG-8020 against zerobas.
 
-Development copies: scratchpad/strspace_probe.py (--limit, --design), scratchpad/
+Development copies: evidence/strspace_probe.py (--limit, --design), evidence/
 catalias_probe.py. Black-box: BASIC output only.
 
     python3 -u probes/basic/basic_probe_catalias.py [--gate] [ROW ...]
@@ -31,7 +31,7 @@ GROW = lambda pre: pre + ['ON ERROR GOTO 50', 'V$="":FOR I=1 TO 99:V$=V$+"AB":NE
 GROWX = lambda pre, op: pre + ['ON ERROR GOTO 50', f'V$="":FOR I=1 TO 99:V$=V$+{op}:NEXT',
                                 'PRINT "[M none";LEN(V$);"]":END',
                                 'PRINT "[M";ERR;LEN(V$);FRE("");"]":END']
-# D-CATALIAS, before building (scratchpad/catalias_design.md §6): the rows the design
+# D-CATALIAS, before building (evidence/catalias_design.md §6): the rows the design
 # says to measure on the VG-8020 first.
 def _grow_custom(pre, body, after):
     return pre + ['ON ERROR GOTO 50', body, 'PRINT "[M none]":END', 'PRINT "[M";ERR;' + after + ';"]":END']

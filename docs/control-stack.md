@@ -34,7 +34,7 @@ The cells, all in [basic/sysvars.inc](../basic/sysvars.inc):
 
 At rest `CSP`, `GSP`, `FSP`, `TSP` and `CTLTOP` are equal.
 
-`CTLTOP` is the file-block table's base less the string space: `min(HIMEM, text ceiling) - (MAXFILES+1) * 267 - 2 - string space`. This is the arithmetic the references publish as `STKTOP`, measured on the VG-8020 and the CF-3300 ([scratchpad/ctlstack_probe.py](../scratchpad/ctlstack_probe.py)): `CLEAR n` lowers it by exactly the change in `n`, `CLEAR n,addr` puts it at `addr - 269 - MAXFILES * 267 - n`, and each `MAXFILES` channel moves it by 267. The references take their frames from the memory `FRE(0)` reports, 7 bytes per `GOSUB` level and 25 per `FOR`.
+`CTLTOP` is the file-block table's base less the string space: `min(HIMEM, text ceiling) - (MAXFILES+1) * 267 - 2 - string space`. This is the arithmetic the references publish as `STKTOP`, measured on the VG-8020 and the CF-3300 ([evidence/ctlstack_probe.py](../evidence/ctlstack_probe.py)): `CLEAR n` lowers it by exactly the change in `n`, `CLEAR n,addr` puts it at `addr - 269 - MAXFILES * 267 - n`, and each `MAXFILES` channel moves it by 267. The references take their frames from the memory `FRE(0)` reports, 7 bytes per `GOSUB` level and 25 per `FOR`.
 
 `strheap_varceil` answers the lower of `CTLTOP` and `CSP`, so a new variable or array cannot grow into live frames, and `FRE(0)` is that ceiling less `ARYEND`: every live frame lowers it by the frame's size.
 
@@ -124,7 +124,7 @@ How deep it can go. Nothing counts abandoned dispatches; the leak ends when the 
 
 What clears it:
 
-- `RUN`, `NEW`, `CLEAR` and `MAXFILES = n`: `clear_vars` calls `ctl_reset` and then `trap_init`, which disarms every trap and zeroes `TRAPSVC`. A killed trap cannot come back through a stale record ([scratchpad/clrarm_probe.py](../scratchpad/clrarm_probe.py), measured on the VG-8020: an armed `ON INTERVAL` fires 0 times after `CLEAR`).
+- `RUN`, `NEW`, `CLEAR` and `MAXFILES = n`: `clear_vars` calls `ctl_reset` and then `trap_init`, which disarms every trap and zeroes `TRAPSVC`. A killed trap cannot come back through a stale record ([evidence/clrarm_probe.py](../evidence/clrarm_probe.py), measured on the VG-8020: an armed `ON INTERVAL` fires 0 times after `CLEAR`).
 - Storing or deleting a program line empties the pool but not the trap table.
 - A control-stack overflow empties the pool and zeroes `TRAPSVC`, and leaves entries in service.
 
@@ -140,7 +140,7 @@ Errors:
 - **`NEXT without FOR` (ERR 1)** and **`RETURN without GOSUB` (ERR 3)**: section 3.
 - No separate "stack overflow" error exists.
 
-`FRE(0)` counts the frames as they stand. On the references 10 nested `GOSUB`s lower it by 70 bytes (7 per level, 25 per `FOR`), measured with [scratchpad/ctlfre_probe.py](../scratchpad/ctlfre_probe.py). Here `FRE(0)` is `min(CTLTOP, CSP) - ARYEND`, so each live frame lowers it by its size, and [sub/frelive.asm](../sub/frelive.asm) subtracts the evaluator's live depth on top.
+`FRE(0)` counts the frames as they stand. On the references 10 nested `GOSUB`s lower it by 70 bytes (7 per level, 25 per `FOR`), measured with [evidence/ctlfre_probe.py](../evidence/ctlfre_probe.py). Here `FRE(0)` is `min(CTLTOP, CSP) - ARYEND`, so each live frame lowers it by its size, and [sub/frelive.asm](../sub/frelive.asm) subtracts the evaluator's live depth on top.
 
 Evaluator and `DEF FN` depth share the pool only at its lower edge. Expression recursion runs on the machine stack below `CSP` and is refused against `CTLLIM + STK_EVAL_RESERVE` by `stk_guard`, as [spec-basic-deepexpr-guard.md](spec-basic-deepexpr-guard.md) describes. A nested `DEF FN` call saves its live parameter prefix as a pool frame (`fnf_save` in [sub/deffn.asm](../sub/deffn.asm)) and refuses with ERR 7 when the frame would fall below `CTLLIM`, or when fewer than 256 bytes would remain between where `SP` would land and `CTLLIM`. No separate nesting cap exists; unbounded `DEF FNA(X)=FNA(X)` ends in Out of memory.
 
@@ -171,4 +171,4 @@ The failure to guard against is a stale value that is too low: a path that grows
 | `make dimedge-acceptance`, `make parennest-acceptance`, `make deffn-strict` | the stack-room edges and `DEF FN` depth against the VG-8020 |
 | `make unit-test` | [tests/test_ctl_reloc.py](../tests/test_ctl_reloc.py): `ctl_alloc`'s live-stack move, with no emulator |
 
-The `ctllim` and `trapsvc` gates are checked by cutting the code they guard ([scratchpad/ctllim_knives.py](../scratchpad/ctllim_knives.py), [scratchpad/trapsvc_calib.py](../scratchpad/trapsvc_calib.py)): removing a `strheap_ctllim` call reddens the rows whose last growth went through that call, and cutting the in-service-to-ON value in `trap_return_check` reddens the rows that depend on the re-enable. The `ctllim` rows prove the two known call sites; a third growth path without a refresh would be caught only if a row exercises it.
+The `ctllim` and `trapsvc` gates are checked by cutting the code they guard ([evidence/ctllim_knives.py](../evidence/ctllim_knives.py), [evidence/trapsvc_calib.py](../evidence/trapsvc_calib.py)): removing a `strheap_ctllim` call reddens the rows whose last growth went through that call, and cutting the in-service-to-ON value in `trap_return_check` reddens the rows that depend on the re-enable. The `ctllim` rows prove the two known call sites; a third growth path without a refresh would be caught only if a row exercises it.

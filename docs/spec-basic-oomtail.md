@@ -1,7 +1,7 @@
 # D-OOMTAIL — the two store-overflow exits share one body, and the probe was wrong four ways before the carve was provable
 
 *2026-08-31. `basic/cload.asm` (`ctp_oom` → `jp dpl_oom`). Probe
-`scratchpad/oomtail_probe.py`. **+13 B main page 1** (378 → 391 B free).
+`evidence/oomtail_probe.py`. **+13 B main page 1** (378 → 391 B free).
 ROM hashes change; the `.ips`/`.bps` pair rides this commit.*
 
 ## 1. The carve

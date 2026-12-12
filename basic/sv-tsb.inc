@@ -45,7 +45,7 @@ tsb_data:
 tsb_fin:
                 ; A BASIC data block ends with seven $00 bytes. Measured: the reference
                 ; machine's own CSAVE of the same program has 7 trailing zeros past the
-                ; image (scratchpad/kwdrain_casbytes.out). The reference's CLOAD reads past
+                ; image (evidence/kwdrain_casbytes.out). The reference's CLOAD reads past
                 ; the image for that terminator; without it the load hangs, which looks
                 ; like a timing failure.
                 ld      a,7

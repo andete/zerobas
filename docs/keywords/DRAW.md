@@ -103,8 +103,8 @@ The pen draws right and down from (10,10); `BM` jumps to (100,100) without
 leaving a trace at (60,60); `XM$;` runs the commands held in `M$`.
 
 Run on the VG-8020 and on zerobas on 2026-10-09; both print exactly this
-([`kwdoc_draw.out`](../../scratchpad/kwdoc_draw.out), from
-[`kwdoc_examples.py`](../../scratchpad/kwdoc_examples.py)).
+([`kwdoc_draw.out`](../../evidence/kwdoc_draw.out), from
+[`kwdoc_examples.py`](../../evidence/kwdoc_examples.py)).
 
 ## Differences from the reference
 
@@ -124,21 +124,21 @@ The one rung not yet proven is **RAM usage**.
   `DRAW` drew with whatever the load had put in zerobas's own copy of the
   two settings. They now live in the reference's own cells, `DRWSCL` and
   `DRWANG`, with the blank-move flag in `DRWFLG`
-  ([`wszero_s8_rows.out`](../../scratchpad/wszero_s8_rows.out), row
+  ([`wszero_s8_rows.out`](../../evidence/wszero_s8_rows.out), row
   `persist`).
 - **With a disk drive, any disk access forgot the scale set by `S`** (fixed
   2026-10-13, D-DSCALEDISK). `DRAW"S8"`, then reading the disk, then
   `DRAW"R10"` drew 5 dots where the CF-3300 draws 20: the disk system kept
   its count of FAT copies in the same bytes as `DRAW`'s remembered scale
-  ([`diskalias_probe.out`](../../scratchpad/diskalias_probe.out),
-  [`diskalias_after.out`](../../scratchpad/diskalias_after.out)).
+  ([`diskalias_probe.out`](../../evidence/diskalias_probe.out),
+  [`diskalias_after.out`](../../evidence/diskalias_after.out)).
 - **Long sub-strings ran out of room** (fixed 2026-10-13, D-DRAWINPLACE).
   zerobas copied every `DRAW` string, and each `X` sub-string, into a 256-byte
   buffer, so two 132-character sub-strings were `Illegal function call`
   where the VG-8020 draws them. The VG-8020 keeps no such buffer: it reads the
   strings where they are. zerobas now does the same, which also gives that
-  memory back ([`drawinplace_before.out`](../../scratchpad/drawinplace_before.out),
-  [`drawinplace_after.out`](../../scratchpad/drawinplace_after.out)).
+  memory back ([`drawinplace_before.out`](../../evidence/drawinplace_before.out),
+  [`drawinplace_after.out`](../../evidence/drawinplace_after.out)).
 - **After `=` and `X`, a number, a parenthesis or a string literal was
   accepted** (fixed 2026-10-13, D-DRAWSUBVAR). Both machines take a variable
   name there, with subscripts for an array element — `DRAW"R=A+1;"` draws
@@ -147,17 +147,17 @@ The one rung not yet proven is **RAM usage**.
   and zerobas drew the first three and gave other error numbers for the
   rest. A first reading said zerobas evaluated whole expressions; reading
   the pixels showed it did not
-  ([`drawrest_probe.out`](../../scratchpad/drawrest_probe.out),
-  [`drawsub_probe_fixed.out`](../../scratchpad/drawsub_probe_fixed.out)).
+  ([`drawrest_probe.out`](../../evidence/drawrest_probe.out),
+  [`drawsub_probe_fixed.out`](../../evidence/drawsub_probe_fixed.out)).
 - **An array element after `=` or `X` hung the machine** (fixed 2026-10-13,
   D-ARYCUR). `DRAW"R=B(1);"` and `DRAW"XC$(1);"` never returned; the
   VG-8020 draws them in 10 ms. Looking up an array element parks a 2-byte
   pointer in RAM, and its second byte was the cell telling the graphics code
   which statement it is running, so `DRAW` restarted as a self-test, over
-  and over ([`drawarr_mark.out`](../../scratchpad/drawarr_mark.out),
-  [`drawarr_mark_after.out`](../../scratchpad/drawarr_mark_after.out)). Found
+  and over ([`drawarr_mark.out`](../../evidence/drawarr_mark.out),
+  [`drawarr_mark_after.out`](../../evidence/drawarr_mark_after.out)). Found
   while measuring where the reference keeps a `DRAW` string — on the stack,
-  read in place ([`drawbuf_probe.out`](../../scratchpad/drawbuf_probe.out)).
+  read in place ([`drawbuf_probe.out`](../../evidence/drawbuf_probe.out)).
 - **`DRAW` arrived on 2026-07-22** (graphics slice G6), after its language
   was measured on the reference: the scale rule, the persistence of `S` and
   `A`, and the shared colour, which took three rounds to pin down

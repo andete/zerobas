@@ -7,7 +7,7 @@ SPDX-License-Identifier: BSD-2-Clause
 
 **Status:** SPEC, 2026-09-25. **Tier:** 4 (RAM usage, goal (a) free memory).
 **Ruled by Joost, 2026-09-25:** *"Drop DETOKBUF"* — the recommended lever of the
-6030 B scout (TODO §"COMPARE RAM *USAGE*", `scratchpad/ramlayout_probe.py`).
+6030 B scout (TODO §"COMPARE RAM *USAGE*", `evidence/ramlayout_probe.py`).
 
 ## 0. What it buys
 
@@ -99,13 +99,13 @@ With no user left, `DETOKBUF` goes and `TXTMAX` becomes `$E000`. Every reader of
 2. ✅ **S2 — the collector. SHIPPED 2026-09-26, and NOT as designed above:** the
    sort array went to the VARIABLE free area under the live SP (usually KBs),
    not the string pool's gap (smallest exactly when a collection runs). The
-   N ≤ 256 cap went with DETOKBUF; `scratchpad/gcspeed_probe.py`: 1.48× / 0.42×
+   N ≤ 256 cap went with DETOKBUF; `evidence/gcspeed_probe.py`: 1.48× / 0.42×
    the reference's time at 150 / 300 roots. The original plan: Sort array in `[floor, FRETOP)`, `gc_slow` otherwise.
    Rows: the GC-stress rows already in the battery, plus a tight-`CLEAR`
    many-strings row timed on both machines.
 3. ✅ **S3 — the ceiling. SHIPPED 2026-09-26:** `FRE(0)` +1280 in all eight
-   states (`scratchpad/fremem_s3.out`, gap −6030 → −4750). Two more users
+   states (`evidence/fremem_s3.out`, gap −6030 → −4750). Two more users
    surfaced at assembly — `PU_NUM`/`PU_DIG`, derived equates inside the buffer
    — and moved to declared FREE-RAM runs. The plan was: Delete `DETOKBUF`, `TXTMAX` = `$E000`. Re-run
-   `scratchpad/fremem_probe.py` and `scratchpad/ramlayout_probe.py`: every
+   `evidence/fremem_probe.py` and `evidence/ramlayout_probe.py`: every
    `FRE(0)` +1280, economy still identical.

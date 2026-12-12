@@ -4,7 +4,7 @@
 r"""D-DISKRUN mb.dsk (gate: boot5e10-acceptance): a boot code that CALLs the disk
 ROM's fixed $5E10 starts BASIC and runs AUTOEXEC.BAS, with no date question, as on
 the VG-8020 + Philips NMS 1200 (Joost ruled 2026-10-27: "Start BASIC (NMS 1200)";
-mb.dsk does this, scratchpad/mbtime_run.out). zerobas pins $5E10 to basent_body.
+mb.dsk does this, evidence/mbtime_run.out). zerobas pins $5E10 to basent_body.
 
 Our OWN disk: a copy of disk/test720.dsk whose boot code at $1E is `CALL $5E10 /
 RET`, plus an ASCII AUTOEXEC.BAS `10 PRINT "AX";5`. It boots on both machines and
@@ -17,7 +17,7 @@ import os, shutil, subprocess, sys, tempfile
 REPO = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 sys.path.insert(0, os.path.join(REPO, "probes", "disk"))
 sys.path.insert(0, os.path.join(REPO, "probes", "lib"))
-sys.path.insert(0, os.path.join(REPO, "scratchpad"))
+sys.path.insert(0, os.path.join(REPO, "evidence"))
 import omsx_preflight                               # noqa: E402
 from disk_probe_bdos import fat12_add               # noqa: E402  (reuse)
 import diskcorpus_run as D                          # noqa: E402  (screen_text)

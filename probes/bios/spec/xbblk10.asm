@@ -1,7 +1,7 @@
 ; Copyright (c) 2026 Joost Yervante Damad
 ; SPDX-License-Identifier: BSD-2-Clause
 ;
-; XBBLK10 -- the BDOS's block functions through $F37D, round 10, answering review pass 8 (scratchpad/
+; XBBLK10 -- the BDOS's block functions through $F37D, round 10, answering review pass 8 (evidence/
 ; BBLK_review8.md): WRZER's zero fill into NEWLY allocated clusters whose disk bytes are not zero (a deleted file's:
 ; zeros, or the disk's?); +28 / +30 after a growing WRZER at a cluster boundary below 64 KB, with and without a gap
 ; (the cluster holding RR, or the one before?). XBBLK9's frame (probes/bios/spec/xbblk9.asm) and 66-byte record

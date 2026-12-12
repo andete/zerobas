@@ -83,8 +83,8 @@ The loop reads two lines, and `EOF` is already −1 after the second. Line 90
 asks a closed channel, line 110 one open for output.
 
 Run on the CF-3300 and on zerobas on 2026-10-09; both print exactly this
-([`kwdoc_eof.out`](../../scratchpad/kwdoc_eof.out), from
-[`kwdoc_examples.py`](../../scratchpad/kwdoc_examples.py)).
+([`kwdoc_eof.out`](../../evidence/kwdoc_eof.out), from
+[`kwdoc_examples.py`](../../evidence/kwdoc_examples.py)).
 
 ## Differences from the reference
 
@@ -99,16 +99,16 @@ one with an input tape in the recorder.
 - **`EOF` on an output channel answered 0 and the program ran on** (fixed
   2026-09-30, D-EOFMODE); the CF-3300 raises `Bad file mode` (61) for output,
   append and random channels alike
-  ([`eofmode_run.out`](../../scratchpad/eofmode_run.out)).
+  ([`eofmode_run.out`](../../evidence/eofmode_run.out)).
 - **`EOF` on a cassette channel was `Illegal function call`** (fixed
   2026-09-30, D-EOFCAS), so the ordinary tape read loop died at its first
-  test ([`eofcas_run.out`](../../scratchpad/eofcas_run.out)). The `5` had been
+  test ([`eofcas_run.out`](../../evidence/eofcas_run.out)). The `5` had been
   measured for `CRT:` only and applied to every device.
 - **The textbook loop read one line too many** (fixed 2026-09-28,
   D-SEQEOF). zerobas read the Ctrl-Z end mark as data and left the line feed
   after the last line unread, so `EOF` stayed 0 one line too long and the
   extra line came back as `CHR$(26)`
-  ([`ipe_after_run.out`](../../scratchpad/ipe_after_run.out)).
+  ([`ipe_after_run.out`](../../evidence/ipe_after_run.out)).
 - **`EOF` of a channel that does not exist answered a number** (fixed
   2026-07-31, D-BADFNUM): `PRINT EOF(0)` printed ` 0` and no handler ran. The
   CF-3300 raises 59.

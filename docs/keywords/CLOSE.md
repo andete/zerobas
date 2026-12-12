@@ -80,8 +80,8 @@ Error 5
 `MAXFILES` of 1.
 
 Run on the CF-3300 and on zerobas on 2026-10-09; both print exactly this
-([`kwdoc_close.out`](../../scratchpad/kwdoc_close.out), from
-[`kwdoc_examples.py`](../../scratchpad/kwdoc_examples.py)).
+([`kwdoc_close.out`](../../evidence/kwdoc_close.out), from
+[`kwdoc_examples.py`](../../evidence/kwdoc_examples.py)).
 
 ## Differences from the reference
 
@@ -104,7 +104,7 @@ sector with interrupts on (D-FDCDI).
 - **An accepted `CLEAR` did not close the files** (fixed 2026-10-06,
   D-CLEARCLOSE): `PRINT #1` after it went on writing, where the CF-3300 says
   59 and the file ends at the `CLEAR`
-  ([`clearopen_run.out`](../../scratchpad/clearopen_run.out)).
+  ([`clearopen_run.out`](../../evidence/clearopen_run.out)).
 - **`CLOSE` of a bad channel did nothing** (fixed 2026-07-31, D-BADFNUM).
   `CLOSE #2`, `#16`, `#256` and `#-1` were silent no-ops; the CF-3300 raises 52
   or 5 and is lenient only about channel 0. A test had recorded the old

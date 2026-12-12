@@ -107,8 +107,8 @@ the sprite attribute table at 6912 (`&H1B00`, as `BASE(13)` reports for
 SCREEN 2). Sprite 1 overlaps it, so the handler at line 140 runs.
 
 Run on the VG-8020 and on zerobas on 2026-10-09; both print exactly this
-([`kwdoc_sprite.out`](../../scratchpad/kwdoc_sprite.out), from
-[`kwdoc_examples.py`](../../scratchpad/kwdoc_examples.py)).
+([`kwdoc_sprite.out`](../../evidence/kwdoc_sprite.out), from
+[`kwdoc_examples.py`](../../evidence/kwdoc_examples.py)).
 
 ## Differences from the reference
 
@@ -140,8 +140,8 @@ The one rung not yet proven is **RAM usage**.
 - **A space in front of the string argument was a Type mismatch** (fixed
   2026-10-31, D-ARGSPACE). Both reference machines accept `SPRITE$(0)= "AB"`; zerobas
   stepped past the delimiter without skipping the spaces after it
-  ([`argspace_run.out`](../../scratchpad/argspace_run.out),
-  [`argspace_after.out`](../../scratchpad/argspace_after.out)).
+  ([`argspace_run.out`](../../evidence/argspace_run.out),
+  [`argspace_after.out`](../../evidence/argspace_after.out)).
 
 ## Where it lives
 

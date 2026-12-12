@@ -94,7 +94,7 @@ mot_go:
 ; The third argument is domain-checked over 0..255 (not restricted to 0/1) and
 ; stores a normalised value in CSRSW, as the references do (measured against a
 ; POKEd sentinel):  LOCATE ,,0 -> CSRSW 0   ,,1 -> 1   ,,2 -> 1
-; Evidence: scratchpad/csrsw_probe.py.
+; Evidence: evidence/csrsw_probe.py.
 ex_locate:
                 inc     hl                  ; past the LOCATE token
                 ; Seed from the current position: an omitted axis then keeps its
@@ -206,7 +206,7 @@ loc_omit:
 ; this site is always assembled, so a bare `equ` would make G8_RESIDENT 0 fail with
 ; an undefined symbol; the ELSE arm is the standalone copy and costs the shipping
 ; build nothing.
-; Evidence: scratchpad/alias_gate_sweep.py, scratchpad/deffn_scaffold.py.
+; Evidence: evidence/alias_gate_sweep.py, evidence/deffn_scaffold.py.
     IF G8_RESIDENT
 loc_missing     equ     g8_missing
     ELSE
@@ -358,7 +358,7 @@ sw_absent:
                 ; name before looking the variable up), and only operand 2 reaches
                 ; here, so SW_TYPE1 is always set. A matching pair still raises
                 ; ERR 5.
-                ; Evidence: scratchpad/kwt3_swapchk.py.
+                ; Evidence: evidence/kwt3_swapchk.py.
                 ld      hl,SW_TYPE1
                 ld      a,(SW_TYPE)
                 cp      (hl)

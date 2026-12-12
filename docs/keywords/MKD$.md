@@ -78,8 +78,8 @@ Error 2
 ```
 
 Run on the CF-3300 and on zerobas on 2026-10-09; both print exactly this
-([`kwdoc_mkd_s.out`](../../scratchpad/kwdoc_mkd_s.out), from
-[`kwdoc_examples.py`](../../scratchpad/kwdoc_examples.py)).
+([`kwdoc_mkd_s.out`](../../evidence/kwdoc_mkd_s.out), from
+[`kwdoc_examples.py`](../../evidence/kwdoc_examples.py)).
 
 ## The specification
 
@@ -101,7 +101,7 @@ The tables are generated from the checks, so a sentence here cannot say more tha
 **Evidence.** One probe, [`probes/basic/spec/kmkcv.py`](../../probes/basic/spec/kmkcv.py) (the conversion region's
 second, on the shared RAM-record harness [`ramrec.py`](../../probes/basic/spec/ramrec.py) and the USR type readout of
 [`kmath.py`](../../probes/basic/spec/kmath.py)), typed on both machines of each pair -- the disk pair each booted
-with a copy of `disk/test720.dsk` in drive A; run file [`scratchpad/KMC_run1.out`](../../scratchpad/KMC_run1.out)
+with a copy of `disk/test720.dsk` in drive A; run file [`evidence/KMC_run1.out`](../../evidence/KMC_run1.out)
 (2026-11-24; zerobas's side on that day's builds). Before every case `S$` is `""`, `R` -12345 and the USR type cell
 255, so an error, which assigns nothing, cannot read as a result; the record holds the error, R's 8 bytes, `S$`'s
 length and first 8 bytes, and (for the `USR` forms) the result's type and own bytes.
@@ -182,14 +182,14 @@ cells while doing it.
   array and gave the empty string
   ([spec-basic-mksd.md](../spec-basic-mksd.md)). Values such as 1.5 fit in
   six digits and survive almost any packing mistake, so the slice's probe
-  ([`mksd_probe.py`](../../scratchpad/mksd_probe.py)) also carries
+  ([`mksd_probe.py`](../../evidence/mksd_probe.py)) also carries
   `CVD(MKD$(1/3))`, which needs all fourteen.
 - **A diskless zerobas answered `MKD$`** where a diskless MSX refuses (fixed
   2026-09-03, D-MKHOOK); the packing now runs in the disk ROM
   ([disk-code-home.md](../disk/disk-code-home.md) §3).
 - **`MKD$(1,1)` was `Type mismatch`** (fixed 2026-09-29, D-MKEXTRA); the
   CF-3300 says `Syntax error`
-  ([`t6enum_b3.out`](../../scratchpad/t6enum_b3.out)).
+  ([`t6enum_b3.out`](../../evidence/t6enum_b3.out)).
 
 ## Where it lives
 

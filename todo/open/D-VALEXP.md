@@ -2,7 +2,7 @@
       (Found 2026-11-24 by D-KWSPEC's strings probe.)
       🎚️ TIER 6 — every edge: 200-digit strings, and bytes only `VARPTR` / `PEEK` / `MKD$` can see.
       🤖 **AUTONOMOUS** — measured by [`knum.py`](../../probes/basic/spec/knum.py) ->
-      [`KNM_run1.out`](../../scratchpad/KNM_run1.out), rule R-VAL-RANGE on [VAL.md](../../docs/keywords/VAL.md). On
+      [`KNM_run1.out`](../../evidence/KNM_run1.out), rule R-VAL-RANGE on [VAL.md](../../docs/keywords/VAL.md). On
       the reference the exponent byte is 64 + E (the value .d1d2... x 10^E); the part of E the digits and the point
       make is counted mod 256 (64 to 191 digits give 128 to 255, error 6; a point and 70 zeros wraps below 0), and an
       `E` exponent is added to that WITHOUT wrapping (`"1E63"`, `"1E-66"`, `"1E-194"`, `"1E-200"`, `"1E300"` are all

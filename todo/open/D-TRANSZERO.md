@@ -3,7 +3,7 @@
       One case is VISIBLE (goldfish pass 1, below): ATN of a POKEd signed zero PRINTs "-." here -- reachable only
       through POKEd bytes, so the tier is left for the lead to judge.
       🤖 **AUTONOMOUS** — measured by [`ktrans.py`](../../probes/basic/spec/ktrans.py) ->
-      [`KTR_run1.out`](../../scratchpad/KTR_run1.out); rules on [SIN.md](../../docs/keywords/SIN.md),
+      [`KTR_run1.out`](../../evidence/KTR_run1.out); rules on [SIN.md](../../docs/keywords/SIN.md),
       [COS.md](../../docs/keywords/COS.md), [TAN.md](../../docs/keywords/TAN.md), [EXP.md](../../docs/keywords/EXP.md),
       [ATN.md](../../docs/keywords/ATN.md).
       * SIN / TAN whose reduced angle is a whole or half turn (0, 1E-64, 3.1415926535897#, 1E13 up), and COS from 7E13

@@ -14,7 +14,7 @@
 ;
 ; No `ei`: measured on a real disk, KILL advances TIME the same with and without one; the verb
 ; takes ~33 ms and subrom_call re-enables interrupts itself.
-; Evidence: scratchpad/xslot_kill_ei.py.
+; Evidence: evidence/xslot_kill_ei.py.
 hk_kill:
                 ; MS-BASIC's statement hook on any BASIC: HL = the text past KILL. fb_fname parses the
                 ; name (may raise 13 / 56 / 62); hkn_done ends the statement.
@@ -85,7 +85,7 @@ hkn_a:
                 ; A new name that already exists is 65 `File already exists` (CF-3300). new_taken's fat_find
 ; records its hit in FWR_DIRSEC/DIROFF, where hkn_stamp writes, so the old file's location is kept
 ; across it.
-; Evidence: scratchpad/t6enum_b8_zb.out.
+; Evidence: evidence/t6enum_b8_zb.out.
                 call    new_taken           ; CF clear = the new name is taken
                 jr      nc,hkn_exists
                 call    hkn_stamp
@@ -108,7 +108,7 @@ hkn_nf:
 hkn_noas:
                 ; With no `AS` the CF-3300 looks the old name up first: missing is 53, present is 2.
 ; hk_srcfind is that lookup, shared with COPY's no-TO path.
-; Evidence: scratchpad/noasto_run.out.
+; Evidence: evidence/noasto_run.out.
                 ld      hl,DISK_FCB_NAME
                 call    hk_srcfind
                 jr      c,hkn_done          ; A = 2 (I/O) or 0 (missing -> 53)
@@ -137,13 +137,13 @@ hkn_done:
 hnd_raise:
 ; hk_err_exit: an error from a hook handler under any BASIC, A = the code: E := it, then CALBAS into
 ; ERROR ($406F, MS-BASIC's published entry), measured. ERROR resets the stack, so the frames above are let go.
-; scratchpad/AE_fbkill_err.out, AE_fbkill_err_zb.out.
+; evidence/AE_fbkill_err.out, AE_fbkill_err_zb.out.
 hk_err_exit:
                 ld      e, a
                 ld      ix, $406F
                 jp      $0159               ; CALBAS
 
-; --- hk_claim_status: the claimed-hook tail (own design; behaviour measured, scratchpad/killopen_probe.py n_open and k_* rows) ---
+; --- hk_claim_status: the claimed-hook tail (own design; behaviour measured, evidence/killopen_probe.py n_open and k_* rows) ---
 ; A = the verb's DISKOP_STATUS; stored, returns CF=1 (claimed). A pending code does not mark
 ; "no channel live": chan_gate's claimed path reads DISKOP_STATUS and returns, so the code survives
 ; with the channel left live, as on the CF-3300 (traps 64 / 65).
@@ -155,7 +155,7 @@ hk_err_exit:
 ;   out  DISKOP_STATUS, decoded by hkn_done; CF = 1 (claimed)
 ;
 ; Dispositions are KILL's 0/1/2 plus 3 = ERR 5 and 4 = ERR 2. A missing `TO` folds into 3: the CF-3300
-; parses the one-argument form and refuses it with ERR 5, not ERR 2 (scratchpad/AE_copynoto.out).
+; parses the one-argument form and refuses it with ERR 5, not ERR 2 (evidence/AE_copynoto.out).
 ;
 ; The one 8.3 buffer is reused, so the source is stashed first: DISK_FCB_NAME moves into
 ; COPY_SRC so the destination can overwrite it. The other order copies a file onto itself.
@@ -190,7 +190,7 @@ hkc_noto:
                 ; With no `TO` and the statement ended (`:`, the line's end, a `'` comment) the CF-3300 refuses
                 ; with 5, but only if the source exists: a missing one is 53. Anything else after the source is
                 ; Syntax error, the source not looked up (the CF-3300 and the NMS 1200,
-                ; scratchpad/AE_copynoto.out).
+                ; evidence/AE_copynoto.out).
                 cp      ':'
                 jr      z,hkc_end
                 or      a
@@ -259,7 +259,7 @@ hk_srcfind:
 ; a FAT-primitive selector. An abort inside the evaluator cannot leak the pushed word:
 ; raise_error resets SP from SAVSTK.
 hk_files:
-                ; Evidence: scratchpad/AE_fbfiles_entry.out.
+                ; Evidence: evidence/AE_fbfiles_entry.out.
                 ei                          ; the hook arrives DI (CALSLT)
                 dec     a                   ; Z: LFILES
                 ld      a,DISKOP_SEL_FILES
@@ -303,7 +303,7 @@ hkf_run:
 ; a plain local `call dskio`.
 ; Clean-room: own code; the FILES / LFILES measurements on the CF-3300 (oracle): disk/docs/hooks/H.FILE.md,
 ; Evidence.
-; Evidence: scratchpad/filesei_probe.py.
+; Evidence: evidence/filesei_probe.py.
 hkf_body:
                 ; Seed the matched-any flag at "nothing matched": df_do_emit sets it to 1 at the first emit, so a
 ; listing that emits nothing raises ERR 53 with or without a filespec (the CF-3300 answers
@@ -397,7 +397,7 @@ de_name:
                 ld      a,(hl)              ; space when the extension is blank: the CF-3300 lists
                 inc     hl                  ; `Q` with no dot, the 12-column field kept
                 or      (hl)                ; Directory
-                ; Evidence: scratchpad/filesnoext_run.out.
+                ; Evidence: evidence/filesnoext_run.out.
                 inc     hl                  ; bytes are printable, so the OR of the three is
                 or      (hl)                ; exactly ' ' only when all three are spaces
                 cp      ' '
@@ -421,7 +421,7 @@ de_ext:
                 ; The screen form ends a full row at once: after a row with no room for another field (3 at WIDTH
 ; 40, 2 at WIDTH 37) the CF-3300 starts a new line, so a PRINT after FILES begins on its own row; a
 ; partly filled row leaves the cursor on it. Same `cp 13` as the pre-check.
-; Evidence: scratchpad/filesnl_run.out.
+; Evidence: evidence/filesnl_run.out.
                 ld      a,(CSRX)
                 dec     a                   ; 0-based column
 df_room:                                    ; df_emit's pre-check calls here
@@ -470,7 +470,7 @@ hd_last:        ld      hl,(FREAD_LEFT)
 hd_end:         ld      (VARTAB),de         ; the program's end
                 ld      de,(TXTTAB)         ; MS-BASIC's relink ($4253, through CALBAS) from TXTTAB, as the NMS
                 ld      ix,$4253            ; 1200's LOAD: a file saved with other line links (another TXTTAB)
-                call    hkd_calbas          ; lists right (scratchpad/AE_diskmsent_r5.out)
+                call    hkd_calbas          ; lists right (evidence/AE_diskmsent_r5.out)
                 ld      a,(FILNAM)          ; BASIC's run flag: $FF for LOAD ,R
                 inc     a
                 ld      b,$8A               ; LOAD ,R: RUN
@@ -501,7 +501,7 @@ hd_line:
 ; BR_ENASLT leaves them off, as the CF-3300's CALSLT returns. LDIR'd to BR6_RAM by install_dos_env;
 ; runs from page-3 RAM, so `jr` within and the BR_* / BC_* equates for every absolute reference to itself.
 ;   in: IYH = the slot, IX = the address, AF / BC / DE / HL for the target
-; Evidence: scratchpad/getdpb_entry.out.
+; Evidence: evidence/getdpb_entry.out.
 br6_tmpl:
 br_cals_tmpl:
                 push    af
@@ -577,10 +577,10 @@ bc_jpix_tmpl:
                 jp      (ix)
 bc_tmp_tmpl:    dw      0
 br6_end:
-; Evidence: probes/disk/dskchg.asm, probes/disk/rndfcb.asm, scratchpad/bisect_A_inpquote.out,
-;   scratchpad/diskngram.py, scratchpad/dskchg_stock2.out, scratchpad/rndfcb_stock.out.
+; Evidence: probes/disk/dskchg.asm, probes/disk/rndfcb.asm, evidence/bisect_A_inpquote.out,
+;   evidence/diskngram.py, evidence/dskchg_stock2.out, evidence/rndfcb_stock.out.
 
-; --- hkk_open_check: does an open disk file match DISK_FCB_NAME? (oracle: scratchpad/killopen_probe.py) ---
+; --- hkk_open_check: does an open disk file match DISK_FCB_NAME? (oracle: evidence/killopen_probe.py) ---
 ; Walks BASIC's file blocks 1..MAXFIL (FILTAB); for each open one on a disk device (+0 the mode, +4 the
 ; device, a negative one being BASIC's own CAS / CRT / GRP / LPT) it matches the FCB's name against the
 ; pattern with fat_find's name_cmp, so `KILL "K*.TXT"` sees an open K1.TXT as the reference does.

@@ -5,8 +5,8 @@ SPDX-License-Identifier: BSD-2-Clause
 
 # `GETPAT` (sub-ROM $0105) — fetch a character's pattern
 
-> **Spec:** DRAFT 1 (2026-11-23): MEASURED on the HB-F900, NMS 8250 and FS-A1WSX ([xspr2.asm](../../../probes/bios/spec/xspr2.asm), [scratchpad/AE_xspr2_msx2.out](../../../scratchpad/AE_xspr2_msx2.out), decoded by [xspr2_decode.py](../../../scratchpad/xspr2_decode.py)).
-> Goldfish pass 1 (test writer) 2026-11-23: 6 findings, 3 measured, 1 moved to open ([xspr3.asm](../../../probes/bios/spec/xspr3.asm), [scratchpad/AE_xspr3_msx2.out](../../../scratchpad/AE_xspr3_msx2.out), decoded by [xspr3_decode.py](../../../scratchpad/xspr3_decode.py)).
+> **Spec:** DRAFT 1 (2026-11-23): MEASURED on the HB-F900, NMS 8250 and FS-A1WSX ([xspr2.asm](../../../probes/bios/spec/xspr2.asm), [evidence/AE_xspr2_msx2.out](../../../evidence/AE_xspr2_msx2.out), decoded by [xspr2_decode.py](../../../evidence/xspr2_decode.py)).
+> Goldfish pass 1 (test writer) 2026-11-23: 6 findings, 3 measured, 1 moved to open ([xspr3.asm](../../../probes/bios/spec/xspr3.asm), [evidence/AE_xspr3_msx2.out](../../../evidence/AE_xspr3_msx2.out), decoded by [xspr3_decode.py](../../../evidence/xspr3_decode.py)).
 
 ## Summary
 
@@ -30,10 +30,10 @@ Shared facts: [vdp-and-palette.md](../concepts/vdp-and-palette.md).
 
 - PATWRK ($FC40-$FC47) := the 8 bytes at CGPNT's address + 8 x A, read from CGPNT's slot: with CGPNT pointed at
   a RAM copy in the page-3 RAM slot ($E000, holding $11 $22 ... $88 for $41), PATWRK = $11 $22 ... $88 and
-  HL = $E210 ([AE_xspr3](../../../scratchpad/AE_xspr3_msx2.out)).
+  HL = $E210 ([AE_xspr3](../../../evidence/AE_xspr3_msx2.out)).
 - VRAM is not read: with the VRAM pattern of $41 (CGPBAS + $208) := $C3 in SCREEN 1, PATWRK is still the ROM
   font's 'A' $20 50 88 88 F8 88 88 00 (AE_xspr3). SCREEN 5 gives the same bytes (AE_xspr3).
-- Codes $00 and $FF give all-zero patterns (the ROM font's) ([AE_xspr2](../../../scratchpad/AE_xspr2_msx2.out)).
+- Codes $00 and $FF give all-zero patterns (the ROM font's) ([AE_xspr2](../../../evidence/AE_xspr2_msx2.out)).
 - Out: HL = CGPNT's address + 8 x (A + 1), one past the last byte read: $1DCF / $1BC7 / $23BF for A $41 / $00 /
   $FF with the default CGPNT, so the default font base is $1BBF (AE_xspr2); $E210 when moved (AE_xspr3).
   DE = $FC48 (one past PATWRK); BC = $0057; IX = $000C (CHANGED -- the other four sprite calls return IX = the
@@ -46,7 +46,7 @@ Shared facts: [vdp-and-palette.md](../concepts/vdp-and-palette.md).
 
 C-BIOS's MSX2 / MSX2+ builds read the font CGPNT names (they copy $11 ... $88 when it is moved, and ignore VRAM),
 with the same HL and DE; their default font is C-BIOS's own (ruled -- D-BIOSINT), so PATWRK differs for $41
-([AE_xspr2](../../../scratchpad/AE_xspr2_msx2.out), [AE_xspr3](../../../scratchpad/AE_xspr3_msx2.out)). Besides:
+([AE_xspr2](../../../evidence/AE_xspr2_msx2.out), [AE_xspr3](../../../evidence/AE_xspr3_msx2.out)). Besides:
 
 - A $FF on the EU build returns A $55 and PATWRK $AA $55 $AA $55 ... (the references: A $00, all zero) -- C-BIOS's
   font has a pattern at $FF (AE_xspr2);
@@ -55,7 +55,7 @@ with the same HL and DE; their default font is C-BIOS's own (ruled -- D-BIOSINT)
 
 ## On the turbo R
 
-Measured 2026-11-23 (D-TRSPEC) on the FS-A1GT / FS-A1ST: every case gives the same bytes as on the FS-A1WSX, on both models [M] ([AE_trall/xspr2.out](../../../scratchpad/AE_trall/xspr2.out), [AE_trall/xspr3.out](../../../scratchpad/AE_trall/xspr3.out); overview: [turbor/remeasured.md](../../turbor/remeasured.md)).
+Measured 2026-11-23 (D-TRSPEC) on the FS-A1GT / FS-A1ST: every case gives the same bytes as on the FS-A1WSX, on both models [M] ([AE_trall/xspr2.out](../../../evidence/AE_trall/xspr2.out), [AE_trall/xspr3.out](../../../evidence/AE_trall/xspr3.out); overview: [turbor/remeasured.md](../../turbor/remeasured.md)).
 
 ## Open (not measured)
 

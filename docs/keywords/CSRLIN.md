@@ -64,8 +64,8 @@ Error 2
 Line 30 ends its first `PRINT` with `;`, so the cursor stays on row 2 for the
 second.
 Run on the VG-8020 and on zerobas on 2026-10-09; both print exactly this
-([`kwdoc_csrlin.out`](../../scratchpad/kwdoc_csrlin.out), from
-[`kwdoc_examples.py`](../../scratchpad/kwdoc_examples.py)).
+([`kwdoc_csrlin.out`](../../evidence/kwdoc_csrlin.out), from
+[`kwdoc_examples.py`](../../evidence/kwdoc_examples.py)).
 
 ## Differences from the reference
 

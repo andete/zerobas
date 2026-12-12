@@ -6,7 +6,7 @@ SCREEN leave alone.
 
 Found by the program ladder's G2_runner: after a `PRINT ...;` in SCREEN 1 then
 SCREEN 0 and END, the VG-8020's `Ok` came on row 2 (row 1 blank) and zerobas's
-on row 1. Measured (scratchpad/screencsr_measure.out): after CLS or SCREEN the
+on row 1. Measured (evidence/screencsr_measure.out): after CLS or SCREEN the
 VG-8020 reads CSRLIN 0 but POS(0) still the column the last PRINT left (12
 after `PRINT "AB";` at column 10); WIDTH resets it to 0. zerobas read the screen
 cursor (0 everywhere). One program, six rows; both zerobas targets against the
@@ -20,7 +20,7 @@ REPO = os.path.dirname(os.path.dirname(HERE))
 sys.path.insert(0, os.path.join(REPO, "probes", "programs"))
 import run_programs                                  # noqa: E402
 
-PROG = "scratchpad/screencsr_measure.bas"
+PROG = "evidence/screencsr_measure.bas"
 ROWS = 1
 
 

@@ -2,7 +2,7 @@
 # Copyright (c) 2026 Joost Yervante Damad
 # SPDX-License-Identifier: BSD-2-Clause
 """The shared loader and VRAM model for READC / SETC / NSETCX's EXECUTABLE RULES (docs/spec-method.md §3a):
-scratchpad/XGFX3_run6.out (rows N and D; probes/bios/spec/xgfx3.asm documents the presets, the case table and the
+evidence/XGFX3_run6.out (rows N and D; probes/bios/spec/xgfx3.asm documents the presets, the case table and the
 128-byte record). Each page's module takes its op's cases from `load(op)`."""
 import os
 import re
@@ -44,7 +44,7 @@ def tsets():
 def load(op):
     tab, ts = table(), tsets()
     out = {"ref": [], "zb": []}
-    text = open(os.path.join(ROOT, "scratchpad", RUN)).read()
+    text = open(os.path.join(ROOT, "evidence", RUN)).read()
     secs = re.findall(r"===== \S+ (nodisk|disk): .*?CAP ref : (\w+)\n  CAP ours: (\w+)", text, re.S)
     if [s[0] for s in secs] != ["nodisk", "disk"]:
         sys.exit(f"FAIL: {RUN} does not hold the nodisk and disk sections")

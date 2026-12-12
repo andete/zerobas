@@ -2,7 +2,7 @@
 # Copyright (c) 2026 Joost Yervante Damad
 # SPDX-License-Identifier: BSD-2-Clause
 """docs/disk/DSKFMT.md's EXECUTABLE RULES (docs/spec-method.md §3a): DSKFMT ($401C in the disk ROM) from the XDFMT1
-probe, run 2 (scratchpad/XDFMT1_run2.out, the CF-3300 row: the National CF-3300 against zerobas's disk build --
+probe, run 2 (evidence/XDFMT1_run2.out, the CF-3300 row: the National CF-3300 against zerobas's disk build --
 zerobas's disk target is the CF-3300's interface). probes/bios/spec/xdfmt1.asm documents the cases and the 38-byte
 record: A, F, B, C, D, E, H, L after DSKFMT, the interrupt state, PHYDIO's A and F reading sectors 0-1 back, the boot
 sector's bytes 11-29 (the BPB), sector 1's first 4 bytes (the FAT), 4 x $00."""
@@ -43,7 +43,7 @@ def bpb_of(media):
 def cases():
     d = {"ref": [], "zb": []}
     for run, (src, cs) in RUNS.items():
-        t = open(os.path.join(ROOT, "scratchpad", run)).read()
+        t = open(os.path.join(ROOT, "evidence", run)).read()
         for who, key in (("ref", "ref"), ("zb", "ours")):
             b = bytes.fromhex(re.search(rf"CAP {key}\s*:\s*([0-9a-fA-F]+)", t).group(1))
             b += bytes(max(0, 38 * len(cs) - len(b)))

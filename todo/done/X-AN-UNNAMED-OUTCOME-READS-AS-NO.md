@@ -7,10 +7,10 @@
       buckets an unmodelled result as *"nothing"* has this shape. The standing
       question: **what might the machine legitimately DO that this readout has
       no name for — and when you add one name, what is the next one?** No gate
-      covers it; `scratchpad/circmiss_sib2.py` carries the widened list.
+      covers it; `evidence/circmiss_sib2.py` carries the widened list.
       📏 **THE STANDING QUESTION NOW HAS A NUMBER — SWEPT 2026-08-26**
-      ([`scratchpad/unnamed_outcome_sweep.py`](../../scratchpad/unnamed_outcome_sweep.py),
-      [`scratchpad/unnamed_outcome_sweep.out`](../../scratchpad/unnamed_outcome_sweep.out)).
+      ([`evidence/unnamed_outcome_sweep.py`](../../evidence/unnamed_outcome_sweep.py),
+      [`evidence/unnamed_outcome_sweep.out`](../../evidence/unnamed_outcome_sweep.out)).
       Denominator is the ROM's OWN table — every `db "…",0 ; ERR n` in
       [`sub/errmsg.asm`](../../sub/errmsg.asm), **30 messages** — so it cannot drift
       from what the machine can print.
@@ -86,7 +86,7 @@
       16 such classifiers in the tree now read **0 without the arm**. The
       remaining 84 are sentinels of OTHER shapes, which that gate does not
       claim. The file this item names as carrying the
-      widened list, `scratchpad/circmiss_sib2.py`, reaches **11/30**: genuinely
+      widened list, `evidence/circmiss_sib2.py`, reaches **11/30**: genuinely
       widened, still less than half.
       ➡️ **THE DURABLE FIX IS THE SELF-DESCRIBING SENTINEL, NOT A LONGER
       ALTERNATION** — emit the unrecognised screen text INSIDE the sentinel, so

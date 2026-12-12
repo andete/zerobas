@@ -111,7 +111,7 @@ PINS = [
     Pin(0x72E9, 6, bytes.fromhex("C5D5E5CDE100"), None, "D-BASICINT2 tape start: TAPION, ERR 19"),
     Pin(0x73AC, 3, bytes.fromhex("CD5342"), None,
         "D-BASICINT RUN entry: call $4253 (PRGEND := VARTAB - 2, relink), then run_prog_top"),
-    # The MS-BASIC locations a disk ROM's FILES / BINS / BINL call (D-IFACEVALID, scratchpad/AE_nmscalbas_ref.out).
+    # The MS-BASIC locations a disk ROM's FILES / BINS / BINL call (D-IFACEVALID, evidence/AE_nmscalbas_ref.out).
     # $4253 / $6C1C / $7323 are bodies, checked by their address-free heads (VARTAB $F6C2, PRGEND $FC96,
     # PTRFIL $F864, TTYPOS $F661 are fixed cells).
     Pin(0x4253, 8, bytes.fromhex("2AC2F62B2B2296FC"), None, "D-IFACEVALID relink: PRGEND := VARTAB - 2, then relink"),

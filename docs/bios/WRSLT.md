@@ -30,9 +30,9 @@ References: the Philips VG-8020's main BIOS, alone (row `N`) and with an NMS 120
 the same kind as zerobas's. Ours: the C-BIOS repack, diskless on row `N`, the disk build on `D` and `C`.
 
 **Evidence.** **[XR rNN]**: case `NN` of the XRDSLT probe, run 5, on row `r`:
-[`scratchpad/XRDSLT_run5.out`](../../scratchpad/XRDSLT_run5.out) (`N`),
-[`scratchpad/XRDSLT_run5d.out`](../../scratchpad/XRDSLT_run5d.out) (`D`),
-[`scratchpad/XRDSLT_run5c.out`](../../scratchpad/XRDSLT_run5c.out) (`C`).
+[`evidence/XRDSLT_run5.out`](../../evidence/XRDSLT_run5.out) (`N`),
+[`evidence/XRDSLT_run5d.out`](../../evidence/XRDSLT_run5d.out) (`D`),
+[`evidence/XRDSLT_run5c.out`](../../evidence/XRDSLT_run5c.out) (`C`).
 `probes/bios/spec/xrdslt.asm` documents the header, the cases and the 12-byte record:
 - The probe runs from RAM in page 3. It works out two slot IDs from the slot register, EXPTBL and
   SLTTBL: the RAM's (page 3's slot) and the cartridge's (page 1's slot at boot). The RAM is slot 3
@@ -63,7 +63,7 @@ the same kind as zerobas's. Ours: the C-BIOS repack, diskless on row `N`, the di
   machines the probe's cartridge starts before the disk ROM does.
 
 **[XR2 n]**: case `n` of the XRDSLT2 probe, run 1, on row `C` only,
-[`scratchpad/XRDSLT2_run1c.out`](../../scratchpad/XRDSLT2_run1c.out)
+[`evidence/XRDSLT2_run1c.out`](../../evidence/XRDSLT2_run1c.out)
 (`probes/bios/spec/xrdslt2.asm`). Under Joost's ruling of 2026-11-18 it reads 3-1's two header bytes
 at $4000 / $4001 ("AB", the ID the BIOS's slot scan reads), by hand and through RDSLT, and no other
 byte of a ROM. It writes $18 into 3-0 at $4000, then reads $4000 / $4001 naming 3-1 and 3-0, plain
@@ -100,7 +100,7 @@ None measured: every rule holds on zerobas.
 
 ## On later generations (MSX2, MSX2+)
 
-Measured 2026-11-23 on the HB-F900 and NMS 8250 (MSX2) and the FS-A1WSX (MSX2+): this page's probes through `probes/bios/biosl_run.py --row msx2all` -- [scratchpad/AE_m1on2/xrdslt.out](../../scratchpad/AE_m1on2/xrdslt.out); triage: [scratchpad/m1on2-triage-slots.md](../../scratchpad/m1on2-triage-slots.md).
+Measured 2026-11-23 on the HB-F900 and NMS 8250 (MSX2) and the FS-A1WSX (MSX2+): this page's probes through `probes/bios/biosl_run.py --row msx2all` -- [evidence/AE_m1on2/xrdslt.out](../../evidence/AE_m1on2/xrdslt.out); triage: [evidence/m1on2-triage-slots.md](../../evidence/m1on2-triage-slots.md).
 
 | rule | MSX2 (HB-F900, NMS 8250) | MSX2+ (FS-A1WSX) |
 |---|---|---|
@@ -111,7 +111,7 @@ Measured 2026-11-23 on the HB-F900 and NMS 8250 (MSX2) and the FS-A1WSX (MSX2+):
 
 Machine differences, not the call's: RAM is the expanded slot 3-1 on the HB-F900 ($87), 3-2 on the NMS 8250 ($8B) and 3-0 on the FS-A1WSX ($83); the FS-A1WSX's slot 0 is expanded too (the main ROM is 0-0, ID $80).
 
-**On the turbo R** (FS-A1GT / FS-A1ST, measured 2026-11-23, D-TRSPEC): RDSLT's and WRSLT's results are the FS-A1WSX's, on both models, and xrdslt2 reads byte for byte as on the A1WSX; what differs is SLTTBL's slot-0 entry ($00, the A1WSX $F0: the machine's slot-0 secondary register) and the RAM byte read before WRSLT writes it (power-on RAM) [M] ([AE_trall/xrdslt.out](../../scratchpad/AE_trall/xrdslt.out), [AE_trall/xrdslt2.out](../../scratchpad/AE_trall/xrdslt2.out); overview: [turbor/remeasured.md](../turbor/remeasured.md)).
+**On the turbo R** (FS-A1GT / FS-A1ST, measured 2026-11-23, D-TRSPEC): RDSLT's and WRSLT's results are the FS-A1WSX's, on both models, and xrdslt2 reads byte for byte as on the A1WSX; what differs is SLTTBL's slot-0 entry ($00, the A1WSX $F0: the machine's slot-0 secondary register) and the RAM byte read before WRSLT writes it (power-on RAM) [M] ([AE_trall/xrdslt.out](../../evidence/AE_trall/xrdslt.out), [AE_trall/xrdslt2.out](../../evidence/AE_trall/xrdslt2.out); overview: [turbor/remeasured.md](../turbor/remeasured.md)).
 
 ## Open (not measured)
 

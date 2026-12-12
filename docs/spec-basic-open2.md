@@ -10,7 +10,7 @@ The finding is narrower and sharper: **two DISK channels.**
 🎯 The rows below stand exactly as measured; only the CONCLUSION drawn from them
 was wrong. [[a-case-that-agrees-can-agree-for-the-wrong-reason]]
 
-*2026-08-30. Probe `scratchpad/open2_probe.py`, 13 rows, National CF-3300 vs the
+*2026-08-30. Probe `evidence/open2_probe.py`, 13 rows, National CF-3300 vs the
 repack: **9 DIFF**. **Measurement only — no code change.***
 
 ## 1. The finding

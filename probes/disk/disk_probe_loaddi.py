@@ -3,23 +3,23 @@
 """D-LOADDI + D-HOOKDI (gate: loaddi-acceptance): the clock keeps running while
 a disk command works, as on the National CF-3300.
 
-Measured 2026-10-10 (scratchpad/loadclock_probe.py -> loadclock_run.out, an
+Measured 2026-10-10 (evidence/loadclock_probe.py -> loadclock_run.out, an
 emulated-time stamp outside the guest): a 14 KB `LOAD"x",R` took 6.9 s here and
 `TIME` advanced 3 jiffies, against 2.7 s and 83 jiffies on the CF-3300. disk.rom's
 LOAD hook arrives through CALSLT, which returns DI, and the FDC driver keeps the
 caller's state per sector, so the whole load ran masked: TIME stood still, and
 the keyboard was not scanned. One `ei` on the load path (disk/kernel.asm,
 hk_dpload) -- after it TIME ran for 43 % of the load, the CF-3300's 50 %
-(scratchpad/loadclock_after.out).
+(evidence/loadclock_after.out).
 
-D-HOOKDI (2026-10-10, scratchpad/verbclock_probe.py): every disk.rom hook is
+D-HOOKDI (2026-10-10, evidence/verbclock_probe.py): every disk.rom hook is
 entered through CALSLT, and every `calbak` back into main returned through it,
 so SAVE / KILL / COPY / NAME / DSKF / FILES ran masked too -- TIME kept 0-8 %
 of a SAVE, KILL or DSKF here, 29-76 % on the CF-3300. `calbak` now returns
 with interrupts on, and SAVE / DSKF / FILES re-enable at entry
-(scratchpad/verbclock_after.out). D-BLDI: BLOAD / BSAVE run the sub-ROM's FAT
+(evidence/verbclock_after.out). D-BLDI: BLOAD / BSAVE run the sub-ROM's FAT
 engine, whose cross-slot DSKIO call returned DI after the first sector; it gives
-the caller its interrupt state back now (scratchpad/verbclock_bldi.out).
+the caller its interrupt state back now (evidence/verbclock_bldi.out).
 
 The rows, each `RUNS` when TIME advanced >= 8 jiffies across the command (the
 masked builds read 0-2), else `STOPPED`:

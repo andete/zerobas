@@ -21,7 +21,7 @@
         - `scratchpad/prnflag_find.py@5ef2571bc` -- find an unknown RAM cell by snapshot diff minus idle noise (also verifycell_probe.py) -- extends tools/ram_atlas.py.
         - `scratchpad/ramfree_e5ac.py@5ef2571bc` -- "is this RAM range free?": write watchpoint, scripted workload, control POKE -- extends ram_atlas / ram_map.
         - `scratchpad/cb_aligncheck.py@5ef2571bc` -- label-aligned diff of two builds: every changed byte must be an operand pointing at a moved label.
-        - `scratchpad/layout_prize.py@5ef2571bc` -- histogram of jp target distances (which jp could become jr) -- extends carve_scout; uses scratchpad/ngram_sweep.py.
+        - `scratchpad/layout_prize.py@5ef2571bc` -- histogram of jp target distances (which jp could become jr) -- extends carve_scout; uses evidence/ngram_sweep.py.
         - `scratchpad/carve_legality_sweep.py@5ef2571bc` -- per-label / per-file evictability sweep -- extends carve_scout.
         - `scratchpad/kwdrain_wavsplice.py@5ef2571bc` -- record a tape WAV, splice silence in, replay it on the reference (also kwdrain_wavlead2.py).
         - `scratchpad/repoint_deadlinks.py@5ef2571bc` -- repoint markdown links whose target file no longer exists.
@@ -33,7 +33,7 @@
         - tape images and WAVs: cas_encode, cas_decode (exists; the WAV splice method is pinned above);
         - knife a ROM site and prove the build changed: knife_guard (hashes, build, moved, report, an anchored
           cut) -- the line above first said "no library entry", which was wrong: 139 files import it. It lived in
-          scratchpad/, outside the index; moved to probes/lib 2026-12-08, with a re-export left at the old path
+          evidence/, outside the index; moved to probes/lib 2026-12-08, with a re-export left at the old path
           for the knives that import it from their own directory;
         - timing a program: omsx_repl's sentinel= stopwatch, the program-written mark in emulated time
           (docs/spec-probe-mark.md), with probe_signal -- kwtime is built on it. "No library entry" was wrong

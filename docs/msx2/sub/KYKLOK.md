@@ -5,7 +5,7 @@ SPDX-License-Identifier: BSD-2-Clause
 
 # `KYKLOK` (sub-ROM $0135) — toggle the kana lock (KANAST and the kana lamp); nothing on the NMS 8250
 
-> **Spec:** DRAFT 1 (2026-11-23): MEASURED on the HB-F900, NMS 8250 and FS-A1WSX ([xsubkyk.asm](../../../probes/bios/spec/xsubkyk.asm), [scratchpad/AE_xsubkyk_msx2.out](../../../scratchpad/AE_xsubkyk_msx2.out); round 2 [xsubkyk2.asm](../../../probes/bios/spec/xsubkyk2.asm), [scratchpad/AE_xsubkyk2_msx2.out](../../../scratchpad/AE_xsubkyk2_msx2.out); round 3 [xsubkyk3.asm](../../../probes/bios/spec/xsubkyk3.asm), [scratchpad/AE_xsubkyk3_msx2.out](../../../scratchpad/AE_xsubkyk3_msx2.out); round 4 [xsubkyk4.asm](../../../probes/bios/spec/xsubkyk4.asm), [scratchpad/AE_xsubkyk4_msx2.out](../../../scratchpad/AE_xsubkyk4_msx2.out); decoded by [scratchpad/xsubkyk_decode.py](../../../scratchpad/xsubkyk_decode.py)).
+> **Spec:** DRAFT 1 (2026-11-23): MEASURED on the HB-F900, NMS 8250 and FS-A1WSX ([xsubkyk.asm](../../../probes/bios/spec/xsubkyk.asm), [evidence/AE_xsubkyk_msx2.out](../../../evidence/AE_xsubkyk_msx2.out); round 2 [xsubkyk2.asm](../../../probes/bios/spec/xsubkyk2.asm), [evidence/AE_xsubkyk2_msx2.out](../../../evidence/AE_xsubkyk2_msx2.out); round 3 [xsubkyk3.asm](../../../probes/bios/spec/xsubkyk3.asm), [evidence/AE_xsubkyk3_msx2.out](../../../evidence/AE_xsubkyk3_msx2.out); round 4 [xsubkyk4.asm](../../../probes/bios/spec/xsubkyk4.asm), [evidence/AE_xsubkyk4_msx2.out](../../../evidence/AE_xsubkyk4_msx2.out); decoded by [evidence/xsubkyk_decode.py](../../../evidence/xsubkyk_decode.py)).
 >
 > Goldfish pass 1 (test writer) 2026-11-23: 4 findings, 2 measured, 0 moved to open.
 
@@ -82,10 +82,10 @@ MODE differs as booted, $04 / $44; the result does not depend on bit 6).
 ## Differences from the reference
 
 C-BIOS's MSX2 / MSX2+ builds (the subject) hold `RET` at $0135: nothing is written, every register is
-kept, interrupts stay off ([scratchpad/AE_xsubkyk_msx2.out](../../../scratchpad/AE_xsubkyk_msx2.out),
-[scratchpad/AE_xsubkyk2_msx2.out](../../../scratchpad/AE_xsubkyk2_msx2.out),
-[scratchpad/AE_xsubkyk3_msx2.out](../../../scratchpad/AE_xsubkyk3_msx2.out),
-[scratchpad/AE_xsubkyk4_msx2.out](../../../scratchpad/AE_xsubkyk4_msx2.out)).
+kept, interrupts stay off ([evidence/AE_xsubkyk_msx2.out](../../../evidence/AE_xsubkyk_msx2.out),
+[evidence/AE_xsubkyk2_msx2.out](../../../evidence/AE_xsubkyk2_msx2.out),
+[evidence/AE_xsubkyk3_msx2.out](../../../evidence/AE_xsubkyk3_msx2.out),
+[evidence/AE_xsubkyk4_msx2.out](../../../evidence/AE_xsubkyk4_msx2.out)).
 
 - **MSX2 JP and MSX2+ JP builds** (against the HB-F900 / FS-A1WSX): no kana toggle — KANAST, MODE bit 0
   and PSG R15 bit 7 are left as they were; A, F, B and HL are not set; interrupts are not turned on.
@@ -93,7 +93,7 @@ kept, interrupts stay off ([scratchpad/AE_xsubkyk_msx2.out](../../../scratchpad/
 
 ## On the turbo R
 
-Measured 2026-11-23 (D-TRSPEC) on the FS-A1GT / FS-A1ST: KANAST, CAPST, port $AA and the PSG writes are the FS-A1WSX's, on both models; what differs is timing and one ROM-internal value: JIFFY / INTCNT in the work-area change list, STATFL changed by an interrupt in case 0, the PSG log's timestamps, and IY's low byte after case 1 ($37, the A1WSX $33) [M] ([AE_trall/xsubkyk.out](../../../scratchpad/AE_trall/xsubkyk.out), [AE_trall/xsubkyk2.out](../../../scratchpad/AE_trall/xsubkyk2.out), [AE_trall/xsubkyk3.out](../../../scratchpad/AE_trall/xsubkyk3.out), [AE_trall/xsubkyk4.out](../../../scratchpad/AE_trall/xsubkyk4.out); overview: [turbor/remeasured.md](../../turbor/remeasured.md)).
+Measured 2026-11-23 (D-TRSPEC) on the FS-A1GT / FS-A1ST: KANAST, CAPST, port $AA and the PSG writes are the FS-A1WSX's, on both models; what differs is timing and one ROM-internal value: JIFFY / INTCNT in the work-area change list, STATFL changed by an interrupt in case 0, the PSG log's timestamps, and IY's low byte after case 1 ($37, the A1WSX $33) [M] ([AE_trall/xsubkyk.out](../../../evidence/AE_trall/xsubkyk.out), [AE_trall/xsubkyk2.out](../../../evidence/AE_trall/xsubkyk2.out), [AE_trall/xsubkyk3.out](../../../evidence/AE_trall/xsubkyk3.out), [AE_trall/xsubkyk4.out](../../../evidence/AE_trall/xsubkyk4.out); overview: [turbor/remeasured.md](../../turbor/remeasured.md)).
 
 ## Open (not measured)
 

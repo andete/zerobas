@@ -22,8 +22,8 @@ References: the Philips VG-8020's main BIOS, alone (row `N`) and with an NMS 120
 (row `D`). Ours: the C-BIOS repack, diskless on row `N`, the disk build on `D`.
 
 **Evidence.** The XOUTDO probe, run 2:
-[`scratchpad/XOUTDO_run2.out`](../../scratchpad/XOUTDO_run2.out) (`N`),
-[`scratchpad/XOUTDO_run2d.out`](../../scratchpad/XOUTDO_run2d.out) (`D`).
+[`evidence/XOUTDO_run2.out`](../../evidence/XOUTDO_run2.out) (`N`),
+[`evidence/XOUTDO_run2d.out`](../../evidence/XOUTDO_run2d.out) (`D`).
 `probes/bios/spec/xoutdo.asm` documents its five sections and the record; it runs at cartridge time,
 before BASIC, with the emulator's printer logger plugged into the printer port.
 - **[XI rN]**: ISFLIO with PTRFIL ($F864) := $0000, $0001, $0100, $8000, $FFFF (put back to 0
@@ -57,13 +57,13 @@ None measured: every rule holds on zerobas.
 
 ## On later generations (MSX2, MSX2+)
 
-Measured 2026-11-23 on the HB-F900 and NMS 8250 (MSX2) and the FS-A1WSX (MSX2+): this page's probes through `probes/bios/biosl_run.py --row msx2all` -- [scratchpad/AE_m1on2/xoutdo.out](../../scratchpad/AE_m1on2/xoutdo.out); triage: [scratchpad/m1on2-triage-slots.md](../../scratchpad/m1on2-triage-slots.md).
+Measured 2026-11-23 on the HB-F900 and NMS 8250 (MSX2) and the FS-A1WSX (MSX2+): this page's probes through `probes/bios/biosl_run.py --row msx2all` -- [evidence/AE_m1on2/xoutdo.out](../../evidence/AE_m1on2/xoutdo.out); triage: [evidence/m1on2-triage-slots.md](../../evidence/m1on2-triage-slots.md).
 
 | rule | MSX2 (HB-F900, NMS 8250) | MSX2+ (FS-A1WSX) |
 |---|---|---|
 | every rule | holds [M] | holds [M] |
 
-**On the turbo R** (FS-A1GT / FS-A1ST, measured 2026-11-23, D-TRSPEC): every case gives the same bytes as on the VG-8020 and the FS-A1WSX, on both models: every rule holds as above [M] ([AE_trall/xoutdo.out](../../scratchpad/AE_trall/xoutdo.out); overview: [turbor/remeasured.md](../turbor/remeasured.md)).
+**On the turbo R** (FS-A1GT / FS-A1ST, measured 2026-11-23, D-TRSPEC): every case gives the same bytes as on the VG-8020 and the FS-A1WSX, on both models: every rule holds as above [M] ([AE_trall/xoutdo.out](../../evidence/AE_trall/xoutdo.out); overview: [turbor/remeasured.md](../turbor/remeasured.md)).
 
 ## Open (not measured)
 

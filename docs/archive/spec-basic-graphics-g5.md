@@ -7,8 +7,8 @@ Status: **SIGNED OFF (2026-07-21) — ready for impl (Sonnet-5).** D1/D2/D4/D5 a
 written; D3 overflow = ERR 7 (measured). Part of the graphics arc
 ([docs/spec-basic-graphics.md](../spec-basic-graphics.md), slice G5). All pins are
 MEASURED black-box on the Philips VG-8020 (no ROM disassembly); the raw
-characterization + probes are in `scratchpad/g5_paint_*` and
-`scratchpad/g5_paint_notes.md`. Clean-room: the flood algorithm, the parser and
+characterization + probes are in `evidence/g5_paint_*` and
+`evidence/g5_paint_notes.md`. Clean-room: the flood algorithm, the parser and
 the marshalling are zerobas's own; only the *observable language behaviour* is
 pinned from the reference.
 
@@ -276,7 +276,7 @@ declaring an eviction need (recurring lesson).
 
 ## 11. Pinned VG-8020 characterization (black-box, 2026-07-21)
 
-See `scratchpad/g5_paint_notes.md` for the full log. Summary: grammar/tokens
+See `evidence/g5_paint_notes.md` for the full log. Summary: grammar/tokens
 (C1), work-area = seed (C5), errors (C6: off-screen seed → ERR5, C-range → ERR5,
 coord ovf → ERR6, tile$ → ERR13, 4th-arg → ERR2, *"border unchecked"* —
 ⚠️ **that last one is RETRACTED**, see §3/§5 and

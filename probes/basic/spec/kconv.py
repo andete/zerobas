@@ -104,7 +104,7 @@ FX += [("CINT", "R=CINT(32767.5)", "32767.5 as a literal", "Q=USR(CINT(32767.5))
        ("CDBL", "Z!=.1:R=CDBL(Z!)", ".1 stored in a single, widened", "Q=USR(CDBL(Z!))")]
 FX_S = "12"
 
-# FY (goldfish pass 1, 2026-11-24, scratchpad/REVIEW-m2-gCONV1.md): a POKEd DOUBLE; the top negative double; a double
+# FY (goldfish pass 1, 2026-11-24, evidence/REVIEW-m2-gCONV1.md): a POKEd DOUBLE; the top negative double; a double
 # stored in a single beside CSNG; results stored in an integer / a single; the forms the pages quote; the order of an
 # argument's own error and of an overflow against a missing `)`; CDBL of a single holding 1/3; CSNG(1/3) alone and
 # times a single. Z!, Z%, N# are assigned in the statement itself.
@@ -178,7 +178,7 @@ def _fits(group, cases):
 
 def load(group, run=RUN):
     """the cases of one group from the committed run file: {"ref": [...], "zb": [...]}"""
-    sec = ramrec.read_section(os.path.join(ROOT, "scratchpad", run), group)
+    sec = ramrec.read_section(os.path.join(ROOT, "evidence", run), group)
     _, cases = program(group)
     out = {}
     for who, h in sec.items():

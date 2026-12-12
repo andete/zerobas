@@ -10,7 +10,7 @@ Tape: binary X, 4 KB at &HC000, bytes 0..255 repeated.
   s16   S=16 : BLOAD"CAS:X",S  -> the same two cells (shifted by 16?)
   ctl   BLOAD"CAS:X"           -> the same two cells
 --gate: zerobas's `[P a b ]` reading must equal the VG-8020's on every row, which must
-answer (scratchpad/blds_diag.out is the pre-fix reading: `load error` on s0 / s16).
+answer (evidence/blds_diag.out is the pre-fix reading: `load error` on s0 / s16).
 """
 import os, re, sys
 REPO = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))

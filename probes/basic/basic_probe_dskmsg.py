@@ -319,7 +319,7 @@ def run_side(side, only):
         cases = [("direct", list(cfg["reset"]) + list(lines)) for _, lines in sel]
         caps = omsx_repl.run_cases(cfg["machine"], cases, batch=True, reset=(),
                 # 🟢 BATCHED 2026-09-01 (D-BATCH4). Was boot-per-case with no
-                # recorded reason. `scratchpad/batchcheck.py` ran the suite BOTH
+                # recorded reason. `evidence/batchcheck.py` ran the suite BOTH
                 # ways and every row is identical, which is the only evidence
                 # that makes this safe -- D-EDITVERB records what a wrongly
                 # batched suite does (one case's capture becomes a running total

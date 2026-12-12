@@ -2,7 +2,7 @@
 ; SPDX-License-Identifier: BSD-2-Clause
 ;
 ; XPCMWAV -- tr6: the frame of the xpcmwav* probes (included; the including file carries the
-; harness directives -- @wavin names the WAV fed into the PCM input, built by scratchpad/xpcmwav_mk.py -- and the
+; harness directives -- @wavin names the WAV fed into the PCM input, built by evidence/xpcmwav_mk.py -- and the
 ; table `cases`: A, HL (word), BC (word) per case, $FF ends). PCMREC ($0189) with a KNOWN input.
 ; At INIT (DI, SP $E800): $8100-$8FFF := $5A; a RET at $E000 (the @cpusnap point, in page 3 RAM); CHGCPU $82 (R800
 ; DRAM mode: every rate code records there). Per case: DI, A / HL / BC from the table, DE = 0, F = $00, CALL $0189.

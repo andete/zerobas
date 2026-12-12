@@ -132,7 +132,7 @@ ERRSETS: dict[str, dict[str, frozenset[int]]] = {
     "DEFSTR": {"single-letter": frozenset({2}), "letter-range": frozenset({2})},
     # Batch 7: graphics statements, device functions, ON/KEY/FN, PLAY, SET.
     # CIRCLE and PAINT have three cases the batch window could not read; they were
-    # read alone (scratchpad/t6enum_b7_rerun.out): `PAINT(1,1),1,1,1` is 2 and
+    # read alone (evidence/t6enum_b7_rerun.out): `PAINT(1,1),1,1,1` is 2 and
     # `PAINT(1,1),1,16` completes (a slow fill, 60 s); `CIRCLE(99,99),-5` completes
     # too, after minutes (a huge circle). Neither is an error, and PAINT's border
     # form gains the 2. zerobas raises 5 on the negative radius, which is not part
@@ -168,7 +168,7 @@ ERRSETS: dict[str, dict[str, frozenset[int]]] = {
     "KILL": {"delete-file": frozenset({13, 24, 53, 62, 64})},
     # NAME and COPY have 64 because batch 8 never opened a file first. An open old
     # name (NAME) or an open source or destination (COPY) is `File still open` on
-    # the CF-3300 (scratchpad/killopen_probe.py -> scratchpad/copynameopen_run.out),
+    # the CF-3300 (evidence/killopen_probe.py -> evidence/copynameopen_run.out),
     # and for NAME it outranks 65.
     "NAME": {"rename": frozenset({13, 53, 64, 65})},
     "FILES": {"bare": frozenset({2, 13}), "pattern": frozenset({53, 62})},
@@ -182,13 +182,13 @@ ERRSETS: dict[str, dict[str, frozenset[int]]] = {
     "LOAD": {"plain": frozenset({13, 24, 53}), "run": frozenset({2, 53})},
     # SAVE tokenised has 2 because batch 8 never asked a junk tail, and
     # `SAVE "J.BAS" 5` is Syntax error on the CF-3300, raised before any write
-    # (scratchpad/colon_probe.py junk5 -> scratchpad/colon_after_run.out).
-    # Batch 9, on the VG-8020 (scratchpad/t6enum_probe.py --batch=9 ->
-    # scratchpad/t6enum_b9.out): the not-yet-enumerated keywords that fit the
+    # (evidence/colon_probe.py junk5 -> evidence/colon_after_run.out).
+    # Batch 9, on the VG-8020 (evidence/t6enum_probe.py --batch=9 ->
+    # evidence/t6enum_b9.out): the not-yet-enumerated keywords that fit the
     # in-program shape. RESUME read nothing on either machine (a shape problem, not
     # a set) and WIDTH's same-width / PRINT's separator forms were not asked, so
     # those three keywords are not entered.
-    # Batch 10, on the VG-8020 (--batch=10 -> scratchpad/t6enum_b10.out): editor,
+    # Batch 10, on the VG-8020 (--batch=10 -> evidence/t6enum_b10.out): editor,
     # program and device commands, error cases only. AUTO, CLOAD, LLIST and LFILES
     # are left out (they wait for input, tape or a printer); `RENUM 100,5` and
     # `CSAVE "A",2` read nothing on either machine.
@@ -239,43 +239,43 @@ _B5 = {"AND", "OR", "XOR", "EQV", "IMP", "NOT", "MOD", "BEEP", "CLS", "TRON", "T
        "END", "CSRLIN", "ERL", "ERR", "ERROR", "GOSUB", "INKEY$", "INP", "LET", "OUT",
        "POINT", "POS", "LPOS", "RND"}
 PROVENANCE: dict[str, str] = {
-    k: ("scratchpad/t6enum_probe.py -> scratchpad/t6enum_run.out (EXP: t6enum_exp.out), VG-8020"
+    k: ("evidence/t6enum_probe.py -> evidence/t6enum_run.out (EXP: t6enum_exp.out), VG-8020"
         if k in _B1 else
-        "scratchpad/t6enum_probe.py --batch=3 -> scratchpad/t6enum_b3.out, CF-3300"
+        "evidence/t6enum_probe.py --batch=3 -> evidence/t6enum_b3.out, CF-3300"
         if k in _B3 else
-        "scratchpad/t6enum_probe.py --batch=8 -> scratchpad/t6enum_b8.out, CF-3300"
+        "evidence/t6enum_probe.py --batch=8 -> evidence/t6enum_b8.out, CF-3300"
         if k in _B8 else
-        "scratchpad/t6enum_probe.py --batch=4 -> scratchpad/t6enum_b4.out, VG-8020"
+        "evidence/t6enum_probe.py --batch=4 -> evidence/t6enum_b4.out, VG-8020"
         if k in _B4 else
-        "scratchpad/t6enum_probe.py --batch=5 -> scratchpad/t6enum_b5.out, VG-8020"
+        "evidence/t6enum_probe.py --batch=5 -> evidence/t6enum_b5.out, VG-8020"
         if k in _B5 else
-        "scratchpad/t6enum_probe.py --batch=6 -> scratchpad/t6enum_b6.out, VG-8020"
+        "evidence/t6enum_probe.py --batch=6 -> evidence/t6enum_b6.out, VG-8020"
         if k in _B6 else
-        "scratchpad/t6enum_probe.py --batch=7 -> scratchpad/t6enum_b7.out, VG-8020"
+        "evidence/t6enum_probe.py --batch=7 -> evidence/t6enum_b7.out, VG-8020"
         if k in _B7 else
-        "scratchpad/t6enum_probe.py --batch=2 -> scratchpad/t6enum_b2.out, VG-8020")
+        "evidence/t6enum_probe.py --batch=2 -> evidence/t6enum_b2.out, VG-8020")
        + ", 2026-09-27"
     for k in ERRSETS}
 for _k in ("NAME", "COPY"):
-    PROVENANCE[_k] += ("; code 64 from scratchpad/killopen_probe.py -> "
-                       "scratchpad/copynameopen_run.out, CF-3300, 2026-09-28")
+    PROVENANCE[_k] += ("; code 64 from evidence/killopen_probe.py -> "
+                       "evidence/copynameopen_run.out, CF-3300, 2026-09-28")
 for _k in ("MOTOR", "CMD", "IPL", "CONT", "RENUM", "DELETE", "LIST", "NEW", "CSAVE"):
-    PROVENANCE[_k] = ("scratchpad/t6enum_probe.py --batch=10 -> scratchpad/t6enum_b10.out, "
+    PROVENANCE[_k] = ("evidence/t6enum_probe.py --batch=10 -> evidence/t6enum_b10.out, "
                       "VG-8020, 2026-09-28")
 for _k in ("FRE", "VAL", "USR", "VARPTR", "WAIT", "DATA"):
-    PROVENANCE[_k] = ("scratchpad/t6enum_probe.py --batch=9 -> scratchpad/t6enum_b9.out, "
+    PROVENANCE[_k] = ("evidence/t6enum_probe.py --batch=9 -> evidence/t6enum_b9.out, "
                       "VG-8020, 2026-09-28")
 PROVENANCE["VARPTR"] += ("; file-channel codes 2 (`#` alone) and 5 (#-1, #256) from "
-                         "scratchpad/varptrch_probe.py -> scratchpad/varptrch_run.out, "
+                         "evidence/varptrch_probe.py -> evidence/varptrch_run.out, "
                          "VG-8020 AND CF-3300, 2026-09-30 -- batch 9 never faulted them")
 # Codes the batches never faulted (an argument past 32767, an unset or
 # out-of-range operand), named by the keyword pages and verified on the VG-8020.
 for _k in ("STRING$", "SPACE$", "MID$", "SWAP", "INP", "OUT", "VARPTR"):
     PROVENANCE[_k] += ("; D-KWERRSETGAP codes (6 past the int16 range; SWAP / VARPTR 5 "
-                       "unset, 9 past the DIM) from scratchpad/errsetgap_probe.py -> "
-                       "scratchpad/errsetgap_probe.out, VG-8020, 2026-10-14")
-PROVENANCE["SAVE"] += ("; tokenised code 2 from scratchpad/colon_probe.py -> "
-                       "scratchpad/colon_after_run.out, CF-3300, 2026-09-28")
+                       "unset, 9 past the DIM) from evidence/errsetgap_probe.py -> "
+                       "evidence/errsetgap_probe.out, VG-8020, 2026-10-14")
+PROVENANCE["SAVE"] += ("; tokenised code 2 from evidence/colon_probe.py -> "
+                       "evidence/colon_after_run.out, CF-3300, 2026-09-28")
 
 
 def errset_for(kw: str):

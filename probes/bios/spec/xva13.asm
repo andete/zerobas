@@ -3,7 +3,7 @@
 ;
 ; XVA13 -- docs/msx2/main/README.md "The shared VRAM address matrix", case VA-13: xva.asm's cases (VA-1 ..
 ; VA-15) and VA-13's own on machines CONFIGURED with 64 KB of VRAM -- DIFFERENT machines: the three references' and
-; C-BIOS's configs with the VDP's <vram> set to 64 (scratchpad/xva13_run.py writes them into the instance's share).
+; C-BIOS's configs with the VDP's <vram> set to 64 (evidence/xva13_run.py writes them into the instance's share).
 ; NSETRD / NSETWR / NRDVRM / NWRVRM and BIGFIL (BC 1). What MODE says at boot, and what bank the calls compute where
 ; the VRAM has no A16. xva14.asm's code and 32-byte record (R#25 and SCRMOD-by-hand columns unused: $FF).
 ; Per case (the table `cases`: HL, SCRMOD, LINL40, ACPAGE, DPPAGE, R#14, $FFED, MODE's bits 2-1 or $FF, R#25 or $FF,
@@ -19,7 +19,7 @@
 ;   (0 NSETRD, 1 NSETWR, 2 NRDVRM, 3 BIGFIL with BC 1, 4 NWRVRM -- the dispatch's order; this line said "3 NWRVRM,
 ;   4 BIGFIL" until goldfish pass 1), +16 SCRMOD ($FCAF) right after CHGMOD, +17 R#25, +18 R#0, +19 R#1, +20 MODE after,
 ;   +21 ACPAGE after, +22 SCRMOD after the call, +23..+31 0.
-; Run (in an isolated instance): python3 tools/agent_wt.py NAME --fresh -- python3 -u scratchpad/xva13_run.py
+; Run (in an isolated instance): python3 tools/agent_wt.py NAME --fresh -- python3 -u evidence/xva13_run.py
 ;   probes/bios/spec/xva13.asm
 ;
 ; CLEAN-ROOM: 100% own code; published BIOS entries and work-area cells, the VDP's published ports, the VDP's

@@ -2,9 +2,9 @@
 # Copyright (c) 2026 Joost Yervante Damad
 # SPDX-License-Identifier: BSD-2-Clause
 """The model and rule builders for IF's EXECUTABLE RULES (docs/spec-method.md §3a, docs/keywords/spec-plan.md region 5).
-The cases come from probes/basic/spec/kif.py's committed run (scratchpad/KIF_run1.out, groups FX and FY).
+The cases come from probes/basic/spec/kif.py's committed run (evidence/KIF_run1.out, groups FX and FY).
 
-THE MODEL IS AN INTERPRETER (goldfish pass 1, 2026-11-25, scratchpad/REVIEW-m2-gkwif.md: the first model was a
+THE MODEL IS AN INTERPRETER (goldfish pass 1, 2026-11-25, evidence/REVIEW-m2-gkwif.md: the first model was a
 per-case table). It runs each case's line character by character -- statements end at `:` or at ELSE -- with the laws
 the rules state:
 

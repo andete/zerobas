@@ -69,8 +69,8 @@ Error 5
 ```
 
 Run on the VG-8020 and on zerobas on 2026-10-09; both print exactly this
-([`kwdoc_erase.out`](../../scratchpad/kwdoc_erase.out), from
-[`kwdoc_examples.py`](../../scratchpad/kwdoc_examples.py)).
+([`kwdoc_erase.out`](../../evidence/kwdoc_erase.out), from
+[`kwdoc_examples.py`](../../evidence/kwdoc_examples.py)).
 
 ## The specification
 
@@ -97,7 +97,7 @@ any free memory a 32 K VG-8020 has -- `CLEAR 30000` by a few hundred bytes only)
 one memory figure (29000 bytes, which the string space and the arrays share) sits between the reference's
 accepted CLEAR 28000 and refused CLEAR 30000. The model is kstop's small
 BASIC ([`kstop_model.py`](../../probes/basic/spec/kstop_model.py)), the one interpreter for every screen-reading keyword
-probe. Run file [`scratchpad/KDM_run1.out`](../../scratchpad/KDM_run1.out) (JSON, 2026-11-25).
+probe. Run file [`evidence/KDM_run1.out`](../../evidence/KDM_run1.out) (JSON, 2026-11-25).
 - **[KDM FX *i*]** (ERASE), the lines typed after NEW / CLS:
   18: `10 DIM A(2):A(1)=5:ERASE A:PRINT A(1)` / `RUN`
   19: `10 ERASE A` / `RUN`
@@ -153,7 +153,7 @@ The one rung not yet proven is **RAM usage**.
 - **Erasing stops where it fails, and that was checked against the reference**
   (2026-09-09, D-PARTSTATE). Some statements are all-or-nothing on the
   reference; `ERASE P,Q` is not — `P` is gone after the error on both
-  references ([readings](../../scratchpad/partialstate_run.out)).
+  references ([readings](../../evidence/partialstate_run.out)).
 - **The keyword sweep's first `ERASE` row proved nothing** (2026-09-14,
   D-KWBATCH5): it printed a fixed marker, which an `ERASE` that did nothing
   prints just as well. The row that counts now reads the effect — after

@@ -13,7 +13,7 @@ root directory (the value an FCB's +25 carries).
 
 Exit 0 when every file exists on both machines with the same directory index,
 +22..25 and size; 1 otherwise. Before the fix ours stamped 00 00 00 00 where
-the CF-3300 stamps 00 00 21 08 (scratchpad/savedate_run.out).
+the CF-3300 stamps 00 00 21 08 (evidence/savedate_run.out).
 
 Clean room: reads the DISK IMAGE we wrote and the emulator produced -- data.
 """

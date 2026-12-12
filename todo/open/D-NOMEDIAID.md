@@ -1,7 +1,7 @@
 - [ ] **D-NOMEDIAID — A FAT without an MSX media ID: zerobas reads it through the BPB, the CF-3300 does not**
       (Found 2026-12-01 by D-COPYSLOW step 3's M4.)
       🎚️ TIER 6 — every edge: only a non-standard disk reaches it.
-      MEASURED ([bpbrule_probe.py](../../scratchpad/bpbrule_probe.py) B3F / B4F, [AE_m4_bigfat.out](../../scratchpad/AE_m4_bigfat.out); a 720 KB disk, FAT starting with $F0, a valid BPB):
+      MEASURED ([bpbrule_probe.py](../../evidence/bpbrule_probe.py) B3F / B4F, [AE_m4_bigfat.out](../../evidence/AE_m4_bigfat.out); a 720 KB disk, FAT starting with $F0, a valid BPB):
         3 sectors per FAT -- the CF-3300 boots it and runs its AUTOEXEC.BAS (the standard layout's place), then FILES
         says "Disk I/O error"; zerobas reads it fully. 4 sectors per FAT -- the CF-3300 does not find the program (the
         date question): unreadable; zerobas reads it fully.

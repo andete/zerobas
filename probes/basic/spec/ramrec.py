@@ -69,7 +69,7 @@ DISK_TOP = 0xDE00          # a disk machine's records end below the disk ROM's c
 def measure(lines, n, rec, gap, machines=(("ref", REF), ("zb", ZB)), disk=False):
     """type `lines` (a numbered program ending in RUN) on each machine; {who: hex of the record area, or None}.
     disk=True: Disk BASIC machines, each booted with its own copy of disk/test720.dsk in drive A (as
-    scratchpad/kwdoc_examples.py boots them)"""
+    evidence/kwdoc_examples.py boots them)"""
     import omsx_repl
     import shutil
     import probe_tmp

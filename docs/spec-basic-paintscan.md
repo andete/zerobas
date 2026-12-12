@@ -8,9 +8,9 @@ SPDX-License-Identifier: BSD-2-Clause
 residual. **No ROM change shipped.** `sub.rom` is `ae796ccb` before and after,
 sub page 0 free 2464 B both sides.
 
-Instruments (all committed): `scratchpad/paintscan_scout.py` (hit-rate pricing),
-`scratchpad/paintscan_ramclaim.py` (the aliasing verification),
-`scratchpad/paint_stopwatch.py` (the emulated-time stopwatch).
+Instruments (all committed): `evidence/paintscan_scout.py` (hit-rate pricing),
+`evidence/paintscan_ramclaim.py` (the aliasing verification),
+`evidence/paint_stopwatch.py` (the emulated-time stopwatch).
 
 ## 1. What was built
 

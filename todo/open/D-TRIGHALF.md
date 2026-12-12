@@ -1,7 +1,7 @@
 - [ ] **D-TRIGHALF — Near a half or whole turn, SIN / COS / TAN keep more of the angle than the VG-8020**
       🎚️ TIER 1 — a printed number differs in a plain calculation, in its leading digits (as D-COSHALFPI).
       🤖 **AUTONOMOUS** — measured by [`ktrans.py`](../../probes/basic/spec/ktrans.py) ->
-      [`KTR_run1.out`](../../scratchpad/KTR_run1.out), rules R-SIN-NEAR / R-COS-NEAR / R-TAN-NEAR on
+      [`KTR_run1.out`](../../evidence/KTR_run1.out), rules R-SIN-NEAR / R-COS-NEAR / R-TAN-NEAR on
       [SIN.md](../../docs/keywords/SIN.md), [COS.md](../../docs/keywords/COS.md), [TAN.md](../../docs/keywords/TAN.md).
       The reference turns x into p = x * 0.15915494309190 rounded to 14 digits and works on its fraction f (SIN) or on
       the fraction of r14(1/4 - p) (COS) -- one black-box rule that fits all 431 measured nonzero SIN / COS results within 2.1

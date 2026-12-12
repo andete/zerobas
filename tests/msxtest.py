@@ -169,7 +169,7 @@ class Machine:
         Opt-in: a test that runs a whole program needs the raise to reach the real
         error path (ON ERROR, the message); installing it everywhere broke
         test_forint, test_deepexpr_guard and test_statements
-        (scratchpad/deferr1_unit.out)."""
+        (evidence/deferr1_unit.out)."""
         if "raise_now" in self.sym and "FPERR" in self.sym:
             self.trap("raise_now", Machine._raise_now_trap)
 

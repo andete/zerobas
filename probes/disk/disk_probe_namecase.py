@@ -5,7 +5,7 @@ r"""OPEN twice, the exact rule (gate: namecase-acceptance; Joost 2026-10-27: "co
 with an exact match without costing more RAM then reference"). A disk name keeps the
 TYPED case in the channel's FCB; the open check -- OPEN, KILL, NAME, COPY -- compares
 it case-sensitively, and what reaches the disk is upper case. Measured on the CF-3300
-(scratchpad/fcbcase_run.out, fcbcase2_run.out, fcbcase2_bdos.out):
+(evidence/fcbcase_run.out, fcbcase2_run.out, fcbcase2_bdos.out):
 
   s.case        `TS.DAT` open, OPEN "ts.dat" on a second channel   -> opens
   kill_open     `TS.DAT` open, KILL "ts.dat"                        -> deleted

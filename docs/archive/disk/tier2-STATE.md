@@ -5,7 +5,7 @@ SPDX-License-Identifier: BSD-2-Clause
 
 # Tier-2 STATE — resume here first
 
-> **History (2026-12-09).** This was the resume board of the DOS-boot hunt (2026-07). It is no longer updated; the gate counts and labels below are from then. Disk BASIC: The current design is [disk-basic-hooks.md](disk-basic-hooks.md) (the hooks this ROM answers, measured on the reference) and [disk-code-home.md](../../disk/disk-code-home.md) (where each statement's work runs). Restart notes for the project are in `scratchpad/LOOP-RESTART.md`.
+> **History (2026-12-09).** This was the resume board of the DOS-boot hunt (2026-07). It is no longer updated; the gate counts and labels below are from then. Disk BASIC: The current design is [disk-basic-hooks.md](disk-basic-hooks.md) (the hooks this ROM answers, measured on the reference) and [disk-code-home.md](../../disk/disk-code-home.md) (where each statement's work runs). Restart notes for the project are in `evidence/LOOP-RESTART.md`.
 
 **This file is OVERWRITTEN, not appended.** It is the O(1) "where are we" board so a
 new session doesn't have to re-read the 580-line audit log + do git archaeology.

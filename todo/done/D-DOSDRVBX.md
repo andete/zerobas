@@ -2,7 +2,7 @@
       -- D-DOSDRVB's first residual, now shown).**
       🎚️ TIER 3 — common errors (a one-drive user typing a B: name at A>: DIR B:, COPY X B:, the same class as D-DOSDRVB).
       🤖 **AUTONOMOUS** — black box, the CF-3300 the reference; screen and FDC registers only.
-      MEASURED 2026-11-28 (D-COPYSLOW Q6, [sessops_probe.py](../../scratchpad/sessops_probe.py) SESS=driveb, [AE_sessops.out](../../scratchpad/AE_sessops.out)): at A>, `DIR MSX*.*` then
+      MEASURED 2026-11-28 (D-COPYSLOW Q6, [sessops_probe.py](../../evidence/sessops_probe.py) SESS=driveb, [AE_sessops.out](../../evidence/AE_sessops.out)): at A>, `DIR MSX*.*` then
       `DIR B:MSX*.*` then `DIR A:MSX*.*`. CF-3300: "Insert diskette for drive B: / and strike a key when ready", the key,
       the listing; then "Insert diskette for drive A:" the same way. zerobas: both listings at once, NO prompt either
       time. D-DOSDRVB (closed 2026-11-17) made SELDSK 1 and the DEFAULT drive prompt; its close note named this residual
@@ -13,8 +13,8 @@
       D-COPYSLOW.
       📏 2026-11-29 (D-COPYSLOW 2.4b-1b): the same cause shows in the per-drive DPBs -- under MSX-DOS a B: operation mounts
       with DSK_CURDRV unchanged (the FCB's drive byte is not followed), so drive B's DPB at $F1AA fills only from Disk
-      BASIC's FILES "B:" (scratchpad/dpbb_probe.py). Fixing the drive selection here fixes both.
-      📏 **MEASURED (2026-12-02, zerobas only -- [drvb_probe.py](../../scratchpad/drvb_probe.py): DIR MSX*.* / DIR B:MSX*.* / DIR A:MSX*.* at A>, and at
+      BASIC's FILES "B:" (evidence/dpbb_probe.py). Fixing the drive selection here fixes both.
+      📏 **MEASURED (2026-12-02, zerobas only -- [drvb_probe.py](../../evidence/drvb_probe.py): DIR MSX*.* / DIR B:MSX*.* / DIR A:MSX*.* at A>, and at
       each entry to the disk ROM's SFIRST ($4FB8) DE, the FCB copy's first bytes, DK_FCB_DRV):** the FCB copy (DE $DA40)
       arrives with its drive byte = $80 + the NAMED drive -- $80 the default, $82 for B:, $81 for A: -- and DK_FCB_DRV
       stays $00 for all three (BASIC's parser is its only writer, init.asm's power-on 0 under MSX-DOS), so mnt_keep's
@@ -31,13 +31,13 @@
       drive -- the swap is only at a mount (B's own image / DPB: D-COPYSLOW S4); (4) $F37D from BASIC with an FCB
       naming B: still follows BASIC's DK_FCB_DRV (CF-3300 behaviour unmeasured). Gate: the bdos-acceptance row.
       ✅ **FIXED AND GATED (2026-12-02).** The agent's fix (fcb_ix / fcb_drv, above) on the machine: the session that showed
-      the bug (scratchpad/sessops_probe.py SESS=driveb, [AE_dosdrvbx_fix.out](../../scratchpad/AE_dosdrvbx_fix.out)) now prompts for B: and back for A: exactly
+      the bug (evidence/sessops_probe.py SESS=driveb, [AE_dosdrvbx_fix.out](../../evidence/AE_dosdrvbx_fix.out)) now prompts for B: and back for A: exactly
       where the CF-3300 does, the final screens the same (🔮 HIT). One known difference stays: drive B's FAT is read 5x
       during its listing (22 FAT reads against the CF-3300's 6) and lands in drive A's image span ($E595) where the
       CF-3300 keeps a separate image for B ($DF94) -- D-COPYSLOW's "drive B's image (not cached yet)", speed only.
       New gate `make dosdrvbx-acceptance` ([disk_probe_dosdrvbx.py](../../probes/disk/disk_probe_dosdrvbx.py): dira / dirb / keyb / dira2 / keya, each
-      screen classed): every row SAME ([AE_dosdrvbx_gate1.out](../../scratchpad/AE_dosdrvbx_gate1.out)); 🔪 KNIFED -- fcb_drv's store removed (the disk ROM's
-      hash moved): dirb and dira2 DIVERGE, the three listings SAME ([AE_dosdrvbx_knife.out](../../scratchpad/AE_dosdrvbx_knife.out)). Suites green: bdos,
+      screen classed): every row SAME ([AE_dosdrvbx_gate1.out](../../evidence/AE_dosdrvbx_gate1.out)); 🔪 KNIFED -- fcb_drv's store removed (the disk ROM's
+      hash moved): dirb and dira2 DIVERGE, the three listings SAME ([AE_dosdrvbx_knife.out](../../evidence/AE_dosdrvbx_knife.out)). Suites green: bdos,
       bdos-cfhost, bdosf37d, dossession, dosctl, dosmode, ctlout, copy, catcopy, diskbasic, programs, nobasic, fcb0,
       seqmix, wrblkalt, diskfull, allocorder, seqwmode, p1dta, p1multi, wcache, bootkeys, dskib, bdosunop, strout.
       The fix's unmeasured edges are filed as [D-DOSDRVBX2](../open/D-DOSDRVBX2.md).

@@ -1,8 +1,8 @@
 # D-NGRAM9 — one `str_target_parse`, and ERR 2 where both references say ERR 13
 
 *2026-08-28. `basic/interp.asm` (helper), `files.asm`, `input.asm`,
-`str-engine.asm`. Probe `scratchpad/ngram9_probe.py`, arms
-`scratchpad/ngram9_knives.py`.*
+`str-engine.asm`. Probe `evidence/ngram9_probe.py`, arms
+`evidence/ngram9_knives.py`.*
 
 **Cost: +16 B net** — low 114 → 134 B free, page 1 335 → 331 (the helper is
 page-1, one site was low). **Rows: 8, DIFF 2 → 0.** The divergence fix is **0 B**.

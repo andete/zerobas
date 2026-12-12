@@ -24,7 +24,7 @@ Sizes come from git's own objects (`git cat-file`), not the working tree: the co
 carries what is staged, whatever the file on disk says now.
 
 LINES (Joost 2026-12-05: "a source file with more then 1000 lines (comments included) is
-poor form"): no .asm / .inc / .py file outside scratchpad/ over 1,000 lines unless
+poor form"): no .asm / .inc / .py file outside evidence/ over 1,000 lines unless
 tools/long-files-allow.txt names it, and a named file may not grow past its own `max=`.
 An entry whose file is back under the limit, or gone, is reported too. ADVISORY since Joost
 2026-12-09: reported, never refused -- a line count is a proxy; ROM bytes and pinned
@@ -97,7 +97,7 @@ def offenders(path_sizes, allow):
 
 
 def is_source(p):
-    return p.endswith(SOURCE_EXT) and not p.startswith("scratchpad/")
+    return p.endswith(SOURCE_EXT) and not p.startswith("evidence/")
 
 
 def line_counts(entries):
@@ -137,7 +137,7 @@ def selftest():
     fails = []
     if long_offenders({"basic/x.asm": 1001}, {}) != ["basic/x.asm: 1001 lines, over 1000"]:
         fails.append("a new source file over 1,000 lines is not refused")
-    if long_offenders({"basic/x.asm": 1000, "scratchpad/y.py": 1}, {}):
+    if long_offenders({"basic/x.asm": 1000, "evidence/y.py": 1}, {}):
         fails.append("a source file at exactly 1,000 lines is refused")
     if long_offenders({"basic/x.asm": 1500}, {"basic/x.asm": 1500}):
         fails.append("a named file at its own cap is refused")
@@ -146,16 +146,16 @@ def selftest():
         fails.append("a named file that grew past its cap is not refused")
     if not long_offenders({"basic/x.asm": 900}, {"basic/x.asm": 1500}, tracked={"basic/x.asm"}):
         fails.append("a stale entry (file back under the limit) is not refused")
-    if is_source("scratchpad/big.py") or not is_source("disk/kernel.asm"):
+    if is_source("evidence/big.py") or not is_source("disk/kernel.asm"):
         fails.append("the source filter is wrong")
     tracked_long = set(git("ls-files", "-z").split("\0"))
     gone_long = [p for p in allowlist(LONG_ALLOW) if p not in tracked_long]
     if gone_long:
         fails.append(f"the line list names untracked files: {gone_long}")
     big, small = LIMIT + 1, LIMIT
-    if offenders({"scratchpad/x.out": big}, {}) != [(big, "scratchpad/x.out")]:
+    if offenders({"evidence/x.out": big}, {}) != [(big, "evidence/x.out")]:
         fails.append("a planted file one byte over the limit is not refused")
-    if offenders({"scratchpad/x.out": small}, {}):
+    if offenders({"evidence/x.out": small}, {}):
         fails.append("a file exactly at the limit is refused")
     if offenders({"docs/x.md": big}, {"docs/x.md": None}):
         fails.append("an allowlisted, uncapped file is refused")

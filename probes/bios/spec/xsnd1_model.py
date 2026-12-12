@@ -2,7 +2,7 @@
 # Copyright (c) 2026 Joost Yervante Damad
 # SPDX-License-Identifier: BSD-2-Clause
 """The shared loader for WRTPSG / RDPSG / CHGSND / LFTQ / PUTQ / GETVCP / GETVC2's EXECUTABLE RULES
-(and GICINI / STRTMS / BEEP's) (docs/spec-method.md §3a): scratchpad/XSND1_run4.out and XSND1B_run1.out (rows N and D;
+(and GICINI / STRTMS / BEEP's) (docs/spec-method.md §3a): evidence/XSND1_run4.out and XSND1B_run1.out (rows N and D;
 probes/bios/spec/xsnd1.asm and xsnd1b.asm document the presets, the case tables and the 80-byte record; xsnd1b's cases
 are numbered from 107 and read SET with its own bits). Each page's module takes its op's cases from `load(op)`."""
 import os
@@ -56,7 +56,7 @@ def load(op):
 def load_one(op, asm, RUN, base, out):
     tab, qs = table(asm), qsets(asm)
     second = base > 0
-    text = open(os.path.join(ROOT, "scratchpad", RUN)).read()
+    text = open(os.path.join(ROOT, "evidence", RUN)).read()
     secs = re.findall(r"===== \S+ (nodisk|disk): .*?CAP ref : (\w+)\n  CAP ours: (\w+)", text, re.S)
     if [s[0] for s in secs] != ["nodisk", "disk"]:
         sys.exit(f"FAIL: {RUN} does not hold the nodisk and disk sections")

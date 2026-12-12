@@ -2,8 +2,8 @@
 # Copyright (c) 2026 Joost Yervante Damad
 # SPDX-License-Identifier: BSD-2-Clause
 """docs/bios/SYNCHR.md's EXECUTABLE RULES (docs/spec-method.md §3a): SYNCHR ($0008) on its match path for every byte
-value in two passes -- scratchpad/XSYNCHR_run1.out (probes/bios/spec/xsynchr.asm) -- and on its mismatch path, caught
-at the error hook H.ERRO -- scratchpad/XSYNCHR2_run1.out (probes/bios/spec/xsynchr2.asm)."""
+value in two passes -- evidence/XSYNCHR_run1.out (probes/bios/spec/xsynchr.asm) -- and on its mismatch path, caught
+at the error hook H.ERRO -- evidence/XSYNCHR2_run1.out (probes/bios/spec/xsynchr2.asm)."""
 import os
 import re
 import sys
@@ -23,7 +23,7 @@ AFTER = [(0x31, 1), (0x41, 2)]
 
 
 def block(name, key, n, size):
-    t = open(os.path.join(ROOT, "scratchpad", name)).read()
+    t = open(os.path.join(ROOT, "evidence", name)).read()
     b = bytes.fromhex(re.search(rf"CAP {key}\s*:\s*([0-9a-fA-F]+)", t).group(1))
     if b[0] != 0xA5 or len(b) < 2 + size * n or b[1 + size * n] != 0xC3:
         sys.exit(f"FAIL: the {name} block is not complete (no sentinel)")

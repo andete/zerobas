@@ -80,7 +80,7 @@
 ; The body is the disk ROM's H.FIEL handler, which finds the statement from SAVTXT and leaves through NEWSTT,
 ; as KILL's does. Unclaimed, the cell's `ret` comes back here: Illegal function call, which the diskless
 ; VG-8020 answers to `FIELD` and to `FIELD#1,2 AS A$` alike (measured), before any parse.
-; Evidence: scratchpad/fieldram_run.out.
+; Evidence: evidence/fieldram_run.out.
 ex_field:
                 call    zb_chrgtr           ; HL -> the argument, A = its first byte, as MS-BASIC calls the hook
                 call    H_FIELD
@@ -108,7 +108,7 @@ ex_field:
 ; 59 comes from fch_mode_class, before the cell.
 ;   H.DGET, as BASIC calls it: HL = PTRFIL = the block, the text at `,r` pushed twice over the address it
 ;   comes back to, with HL past the record number; BC = $0091 GET, $0006 PUT, the values the VG-8020 enters
-;   it with (scratchpad/AE_dget_verb.out).
+;   it with (evidence/AE_dget_verb.out).
 GP_VERB_GET     equ     $91
 GP_VERB_PUT     equ     $06
 ex_put:
@@ -318,7 +318,7 @@ stmt_table:
 ; pointer). Black-box on the VG-8020: A = the next byte off the tape, across block
 ; boundaries; HL and B come back intact; a read failure raises ERR 19 (Device I/O
 ; error). BC/DE/HL are kept here because TAPIN clobbers C.
-; Evidence: scratchpad/basicint_tape_probe.py.
+; Evidence: evidence/basicint_tape_probe.py.
                 ds      $72D4 - $, $00
 basicint_taprd:
                 push    bc
@@ -344,7 +344,7 @@ se_pending:
 ; Pin $72E9: the reference's tape start -- motor on, lock onto the next block's
 ; leader, as TAPION. Demonia calls it with HL=$A000 and DE=$A600 and then steps HL
 ; itself, so they are kept. Ctrl-STOP while it waits raises ERR 19 on the VG-8020.
-; Evidence: scratchpad/basicint_tape_probe.out.
+; Evidence: evidence/basicint_tape_probe.out.
                 ds      $72E9 - $, $00
 basicint_tapst:
                 push    bc
@@ -443,7 +443,7 @@ newstt_line:
 ; resets SP, dropping BLOAD,R's frames). The program is RELINKED first, like every
 ; load (cload.asm load_commit_prog): the VG-8020 runs a program whose first line
 ; link was garbled.
-; Evidence: scratchpad/basicint_pins.out, scratchpad/basicint_probe.out.
+; Evidence: evidence/basicint_pins.out, evidence/basicint_probe.out.
 
 ; zb_ptrget -- PTRGET ($5EA4) for code outside BASIC: HL = a variable's name (an array element with its
 ; subscripts); out: DE = the address of its value (a string's [len][address] descriptor), VALTYP ($F663) its
@@ -525,7 +525,7 @@ inc_skip_paren:
     IF BASICINT_PINS
 ; Pin $73E5: the reference's PLAY body, which A View to a Kill CALLs with HL at
 ; its own "..." arguments.
-; Evidence: scratchpad/basicint_73e5_probe.py.
+; Evidence: evidence/basicint_73e5_probe.py.
                 ds      $73E5 - $, $00
 basicint_73e5:
                 jp      basicint_play       ; basic/missing.asm: call PLAY's body, return

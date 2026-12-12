@@ -51,7 +51,7 @@ file already documents as retired and free: `$E220` (was `STOPGRACE`, retired
 
 A rising `FRE(0)` proves an arithmetic change. It does not prove the memory
 *works* — a ceiling can be raised over a region that faults, is shadowed, or is
-overwritten by something unmapped. So `scratchpad/reclaim_probe.py` **allocates
+overwritten by something unmapped. So `evidence/reclaim_probe.py` **allocates
 across the old ceiling and reads the data back**.
 
 | row | | CF-3300 | zerobas |

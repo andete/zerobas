@@ -130,7 +130,7 @@ VDP effect (GSPSIZ), made through the same EXTROM path — tells the path's effe
   | 7, 8 | $FA80-$FAAF |
 
   **Measured** [M] on all three references ([xplt.asm](../../../probes/bios/spec/xplt.asm),
-  [scratchpad/AE_xplt_msx2.out](../../../scratchpad/AE_xplt_msx2.out)): the places above hold for SCREEN 0 (40 and
+  [evidence/AE_xplt_msx2.out](../../../evidence/AE_xplt_msx2.out)): the places above hold for SCREEN 0 (40 and
   80), 1, 5 and 8 (SCREEN 2, 3, 4, 6, 7 not run); the entry layout is the VDP's own, 16 entries x 2 bytes (red x 16
   + blue, green) in the FIRST 32 bytes. INIPLT and SETPLT write only bytes 0-31 of the mode's table (bytes 32-47 and
   the other five places, preset to a pattern, left); RSTPLT reads exactly 32 bytes and GETPLT 2 -- the VDP's VRAM

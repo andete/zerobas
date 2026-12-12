@@ -136,7 +136,7 @@ pu_endlist:
 ; variable's body); the GC keeps a temp's ptr current and the next statement pops it.
 ; PU_FMTD names whichever; every reader re-reads the ptr through it.
 ; in: STRPTR -> the format's descriptor. Clobbers AF, BC, DE, HL.
-; Evidence: scratchpad/pulong_probe.out, tools/dupspan_indep.py.
+; Evidence: evidence/pulong_probe.out, tools/dupspan_indep.py.
 pu_hold_fmt:
                 ld      hl,(STRPTR)
                 ld      a,(hl)
@@ -219,7 +219,7 @@ pu_do_number:
                 ; raise the value's deferred fault here: a string in a numeric field
                 ; (`PRINT USING "##";"AB"`) would otherwise surface at the next
                 ; statement boundary, naming the wrong line in ERL
-                ; Evidence: scratchpad/resnexteol_measure.out.
+                ; Evidence: evidence/resnexteol_measure.out.
                 call    check_expr_errors
                 push    hl                  ; guard the token cursor
                 ; --- route by type ---------------------------------------------
@@ -317,7 +317,7 @@ pu_do_string:
                 ; evaluated first so its own fault wins: `PRINT USING "!";1/0` is
                 ; Division by zero (11). str_eval declined with HL at the operand
                 ; (an absent one never reaches here: ERR 24 already).
-                ; Evidence: scratchpad/pustype2_measure.out.
+                ; Evidence: evidence/pustype2_measure.out.
                 call    eval                ; the one evaluation; a raise stops here
                 call    check_expr_errors   ; a deferred fault of the value first
                 jp      type_mismatch_error

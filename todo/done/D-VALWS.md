@@ -3,7 +3,7 @@
       🎚️ TIER 1 — `VAL("1"+CHR$(9)+"2")` is ordinary typed BASIC (a TAB-separated line read from a file is the
       everyday shape) and answers a different number, no error anywhere.
       🤖 **AUTONOMOUS** — measured by [`knum.py`](../../probes/basic/spec/knum.py) ->
-      [`KNM_run1.out`](../../scratchpad/KNM_run1.out), rules R-VAL-SPACE and R-VAL-PREFIX on
+      [`KNM_run1.out`](../../evidence/KNM_run1.out), rules R-VAL-SPACE and R-VAL-PREFIX on
       [VAL.md](../../docs/keywords/VAL.md). The VG-8020 skips space, TAB (`CHR$(9)`) and LF (`CHR$(10)`) wherever it
       skips a space in a decimal number -- before it, after the sign, between digits, around the point, inside the
       exponent -- and also between `&` and its letter (H / O / B), never after the letter. zerobas skips spaces only,
@@ -19,7 +19,7 @@
       before changing the skip set. The acceptance is the two rules and their controls in
       [`knum_controls.py`](../../probes/basic/spec/knum_controls.py) (zerobas's rules, FALSE on 11 and 6 of the
       reference's cases).
-      📏 SCOPE MEASURED BEFORE THE FIX (2026-11-25, scratchpad/readtab_probe.py; AE_readtab.out, AE_readtab_load.out,
+      📏 SCOPE MEASURED BEFORE THE FIX (2026-11-25, evidence/readtab_probe.py; AE_readtab.out, AE_readtab_load.out,
       AE_readtab_prefix.out): IT IS ONE SCANNER RULE ON THE REFERENCE, NOT VAL'S. (1) READ of a DATA item `1<TAB>2` /
       `1<LF>2` (the space POKEd to 9 / 10 in the stored line; a control POKEs 'X' -- Syntax error on both, so the POKE
       lands): 12 on the VG-8020, **Syntax error in 10 on zerobas**; `1E<TAB>2` 100 there, the error here. (2) A typed
@@ -37,6 +37,6 @@
       in basic/tokenise.inc, sub/arrays.asm, sub/strheap.asm, sub/deffn.asm, sub/filestmt.asm; tools/check_tenant_closure.py
       learned that `jr p0cb` is the same IX-target transfer as `jp p0cb`, selftest arms B1j / B1n). Now SAME as the
       reference: READ of `1<TAB>2` / `1<LF>2` 12, `1E<TAB>2` 100, `VAL("1"+CHR$(9)+"2")` 12, and a LOADed
-      `A=1<TAB>2` stored as `A=12` (scratchpad/AE_readtab_after.out, AE_readtab_load_after.out); VAL.md's R-VAL-SPACE
+      `A=1<TAB>2` stored as `A=12` (evidence/AE_readtab_after.out, AE_readtab_load_after.out); VAL.md's R-VAL-SPACE
       holds on zerobas (spec-live). The `&` half -- a gap after `&`, a TAB before it -- needs ~8 B per site and is
       D-AMPGAP (TIER 6).

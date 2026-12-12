@@ -187,7 +187,7 @@ zerobas also holds the texts of 51, 57, 60 and 63 (`Internal error`, `Direct
 statement in file`, `Bad FAT`, `Bad sector number`); no keyword page records
 a case that raises them. 67 prints `Too many files` and 71 `Rename across
 disk` since 2026-12-03, the texts a reference disk interface prints
-([readings](../../scratchpad/AE_errtexts_vg.out)); 72 has no text. All of 60
+([readings](../../evidence/AE_errtexts_vg.out)); 72 has no text. All of 60
 to 71 come from the disk ROM. See
 [errors](errors.md) for trapping.
 
@@ -199,11 +199,11 @@ it boots with `HIMEM` `&HDE77` and 23430 bytes free, the diskless VG-8020 with
 for 15 channels); the rest of its cells sit in zerobas's own reserved RAM
 ([memory map](memory-map.md)). On 2026-09-30 zerobas's disk machine booted
 with 23354 bytes free, 76 fewer than the CF-3300
-([`engrow0_run.out`](../../scratchpad/engrow0_run.out)). Each extra `MAXFILES`
+([`engrow0_run.out`](../../evidence/engrow0_run.out)). Each extra `MAXFILES`
 channel costs 267 bytes on both.
 
 Two keys held at power-on give memory back on the CF-3300
-([`bootkeys_run.out`](../../scratchpad/bootkeys_run.out)): **SHIFT** leaves the
+([`bootkeys_run.out`](../../evidence/bootkeys_run.out)): **SHIFT** leaves the
 disk system out altogether — no Disk BASIC (`DSKF` is `Illegal function
 call`), `HIMEM` `&HF380`, 5385 bytes more free — and **CTRL** keeps Disk BASIC
 with one drive instead of two, 1558 bytes more free. zerobas honours SHIFT
@@ -282,8 +282,8 @@ the new file — name, size (5, as [`LOF`](../keywords/LOF.md) says), date
 `&H0821` = 1984-01-01 — and the free count, one cluster below 706.
 
 Run on the CF-3300 and on zerobas on 2026-10-09; both print exactly this
-([`kwdoc_disk.out`](../../scratchpad/kwdoc_disk.out), from
-[`kwdoc_examples.py`](../../scratchpad/kwdoc_examples.py)).
+([`kwdoc_disk.out`](../../evidence/kwdoc_disk.out), from
+[`kwdoc_examples.py`](../../evidence/kwdoc_examples.py)).
 
 ## Differences from the reference
 
@@ -315,30 +315,30 @@ Run on the CF-3300 and on zerobas on 2026-10-09; both print exactly this
   upper-case one there. The name now keeps its typed case in each channel's
   block, the open check compares it byte for byte, and every write to the
   directory upper-cases it — no extra memory. The disk itself is upper case on both machines
-  ([`fcbcase2_run.out`](../../scratchpad/fcbcase2_run.out),
-  [`fcbcase_run.out`](../../scratchpad/fcbcase_run.out)).
+  ([`fcbcase2_run.out`](../../evidence/fcbcase2_run.out),
+  [`fcbcase_run.out`](../../evidence/fcbcase_run.out)).
 - **A disk whose boot code calls `&H5E10` restarted the machine for ever**
   (fixed 2026-10-27, D-DISKRUN). The collection's `mb.dsk` does that from its
   boot code; in zerobas the address was the middle of a routine, which
   restarted the machine, which booted the disk again. The two references
   disagree there: the VG-8020 with an NMS 1200 starts BASIC and runs the
   disk's `AUTOEXEC.BAS` with no date question, and the CF-3300 shows a blank
-  screen ([`mbtime_run.out`](../../scratchpad/mbtime_run.out), from
-  [`mbtime_probe.py`](../../scratchpad/mbtime_probe.py)). Joost chose the
+  screen ([`mbtime_run.out`](../../evidence/mbtime_run.out), from
+  [`mbtime_probe.py`](../../evidence/mbtime_probe.py)). Joost chose the
   NMS 1200; `&H5E10` now jumps to zerobas's own "start BASIC" entry
-  ([`mbtime_after.out`](../../scratchpad/mbtime_after.out)).
+  ([`mbtime_after.out`](../../evidence/mbtime_after.out)).
 - **CTRL held at power-on did nothing** (drive half fixed 2026-10-27,
   D-BOOTKEYS). On the CF-3300 it turns the logical drive B: off: `DSKF(2)` and
   `FILES"B:"` are `Bad drive name`, and the drive count at `&HF347` reads 1
-  ([`bootctrl_run.out`](../../scratchpad/bootctrl_run.out), from
-  [`bootctrl_probe.py`](../../scratchpad/bootctrl_probe.py)). zerobas now does
+  ([`bootctrl_run.out`](../../evidence/bootctrl_run.out), from
+  [`bootctrl_probe.py`](../../evidence/bootctrl_probe.py)). zerobas now does
   the same.
 - **CTRL held at power-on left the RAM as it was** (fixed 2026-10-27,
   D-BOOTKEYS; Joost: *"Ctrl boot should behave same as ref"*). On the CF-3300
   a CTRL boot puts `HIMEM` at `&HE48D` instead of `&HDE77`: 1558 bytes more
   for programs, and the same after `MAXFILES` and `CLEAR`
-  ([`ctrlram_run.out`](../../scratchpad/ctrlram_run.out), from
-  [`ctrlram_probe.py`](../../scratchpad/ctrlram_probe.py)). zerobas kept its
+  ([`ctrlram_run.out`](../../evidence/ctrlram_run.out), from
+  [`ctrlram_probe.py`](../../evidence/ctrlram_probe.py)). zerobas kept its
   disk buffers in that RAM; they now sit above it, and a CTRL boot gives the
   same numbers.
 - **Drive B: was missing** (fixed 2026-10-27, D-DSKIB). The CF-3300 has one
@@ -346,40 +346,40 @@ Run on the CF-3300 and on zerobas on 2026-10-09; both print exactly this
   line, `Insert diskette for drive B:` / `and strike a key when ready`, waits
   for one key and carries on with the same disk; naming the same drive again
   is silent, and no drive (or drive 0 or 1) means `A:`
-  ([`dskib_run.out`](../../scratchpad/dskib_run.out),
-  [`dskib_run2.out`](../../scratchpad/dskib_run2.out),
-  [`dskib_run3.out`](../../scratchpad/dskib_run3.out), from
-  [`dskib_probe.py`](../../scratchpad/dskib_probe.py)). zerobas now does the
+  ([`dskib_run.out`](../../evidence/dskib_run.out),
+  [`dskib_run2.out`](../../evidence/dskib_run2.out),
+  [`dskib_run3.out`](../../evidence/dskib_run3.out), from
+  [`dskib_probe.py`](../../evidence/dskib_probe.py)). zerobas now does the
   same for `DSKF`, `DSKI$`, `DSKO$`, `FILES` and every `"B:"` file name.
 - **A program that restarted BASIC booted the disk round and round** (fixed
   2026-10-22, D-MASTERS and D-BASENTRUN). The three MemMan disks call the disk
   ROM's "start BASIC" entry when the machine has no memory mapper. Logging the
   published slot calls on both machines showed the call going to the slot
   held at `&HF348`: the CF-3300's disk ROM there, the unset `&HC9` here
-  ([`slotcalls_nowaste.out`](../../scratchpad/slotcalls_nowaste.out)). With
+  ([`slotcalls_nowaste.out`](../../evidence/slotcalls_nowaste.out)). With
   that cell filled, zerobas's restart then ran `AUTOEXEC.BAS` again each time.
   A test disk of our own counts its runs: 1 on the CF-3300, 4 here
-  ([`basent_autoexec.out`](../../scratchpad/basent_autoexec.out)). The
+  ([`basent_autoexec.out`](../../evidence/basent_autoexec.out)). The
   restart also cleared every hook; the CF-3300 keeps them
-  ([`basent_hooks.out`](../../scratchpad/basent_hooks.out)). The loop is gone.
+  ([`basent_hooks.out`](../../evidence/basent_hooks.out)). The loop is gone.
   The CF-3300 then prints `No free segment for MemMan` from a hook BASIC
   calls whenever it resets its stack (`H.STKE`, `&HFEDA`), which zerobas
   never called; it does since the same day (D-HSTKE, see
   [the memory map](memory-map.md)), and the message appears
-  ([`stke_when_zb.out`](../../scratchpad/stke_when_zb.out)).
+  ([`stke_when_zb.out`](../../evidence/stke_when_zb.out)).
 - **A single-sided disk was read wrongly past its first 9 KB** (fixed
   2026-10-21, D-SIDES). The drive code placed every sector as on a two-sided
   disk; on a single-sided one the two agree only for the first 18 sectors. A
   test disk with its program at sector 18 ran on both references and not here
-  ([`bpbrule_p8f.out`](../../scratchpad/bpbrule_p8f.out)). Found while chasing a
+  ([`bpbrule_p8f.out`](../../evidence/bpbrule_p8f.out)). Found while chasing a
   game whose loader gave up at once — which turned out to be a different cause.
 - **The RAM-slot cells and the extended-BIOS flag were left unset** (fixed
   2026-10-21, D-RAMAD). Three disks of the collection install the MemMan
   memory manager; the references stop at `No free segment for MemMan`, zerobas
   went on. Reading documented cells on both machines found zerobas holding the
   start-up fill (`&HC9`) in `RAMAD0`–`RAMAD3` and 0 in `HOKVLD`
-  ([`memman_cells.out`](../../scratchpad/memman_cells.out),
-  [`memman_hokvld.out`](../../scratchpad/memman_hokvld.out)); its disk ROM
+  ([`memman_cells.out`](../../evidence/memman_cells.out),
+  [`memman_hokvld.out`](../../evidence/memman_hokvld.out)); its disk ROM
   filled `RAMAD` only on a host that left it at `&HFF`, which C-BIOS does not.
   (The three disks still parted ways; the cells were one cause, not the last
   -- see the restart above.)
@@ -388,33 +388,33 @@ Run on the CF-3300 and on zerobas on 2026-10-09; both print exactly this
   sector size; the CF-3300 ran its `AUTOEXEC.BAS`, zerobas listed no file.
   Disks built for the test — the BPB damaged, zeroed, or contradicting the
   FAT — showed both references going by the FAT's media ID alone
-  ([`bpbrule_run.out`](../../scratchpad/bpbrule_run.out)). The table's sectors
+  ([`bpbrule_run.out`](../../evidence/bpbrule_run.out)). The table's sectors
   a FAT were measured for all eight IDs (each root directory was found); the
   data start for `&HF8`, `&HF9`, `&HFD` and `&HFE` — the emulator could not
   seat the other four formats' tracks
-  ([`bpbrule_media.out`](../../scratchpad/bpbrule_media.out)).
+  ([`bpbrule_media.out`](../../evidence/bpbrule_media.out)).
 - **A boot disk without MSX-DOS skipped the date question** (fixed 2026-10-21,
   D-BOOTDATE). Found by booting a disk collection on both machines (D-DISKRUN):
   18 of 143 disks reached a date question on the CF-3300 and BASIC on zerobas. A
   second reference, the VG-8020 with an NMS 1200, asks too — so it is how a disk
   ROM behaves, not one machine's habit — and the answers were measured there
-  ([`bootdate_run.out`](../../scratchpad/bootdate_run.out)). The first fix asked
+  ([`bootdate_run.out`](../../evidence/bootdate_run.out)). The first fix asked
   on every such disk; one of the collection (UR-1) then got a question the
   references never ask, because it carries an `AUTOEXEC.BAS`. Saving one onto
   a disk that asked, and booting it again, removed the question on both
   references, and an empty one did too
-  ([`bootpath_autoexec00.out`](../../scratchpad/bootpath_autoexec00.out)).
+  ([`bootpath_autoexec00.out`](../../evidence/bootpath_autoexec00.out)).
 - **A data disk in the drive at power-on skipped the date question** (fixed
   2026-10-23, D-STEP7DATE). A disk made for the test with a boot sector whose
   code only returns, and no system files, got `Enter date` on the CF-3300 and
   on the VG-8020 + NMS 1200, and BASIC at once on zerobas
-  ([`stepret_plain_cf.out`](../../scratchpad/stepret_plain_cf.out),
-  [`stepret_plain_nms.out`](../../scratchpad/stepret_plain_nms.out)); the
+  ([`stepret_plain_cf.out`](../../evidence/stepret_plain_cf.out),
+  [`stepret_plain_nms.out`](../../evidence/stepret_plain_nms.out)); the
   CF-3300 asked for an all-zero image as well. On the way, the question turned
   out to ignore keys for its first two seconds or so: the keyboard was not
   scanned until a countdown left over from power-on ran out, which BASIC resets
   only after the question. The question now resets it first
-  ([`step7b_scncnt.out`](../../scratchpad/step7b_scncnt.out)).
+  ([`step7b_scncnt.out`](../../evidence/step7b_scncnt.out)).
 - **A disk taken out during file work** (2026-10-11, D-GETEJECT, D-LINEJECT):
   `GET`, `PUT`, `LINE INPUT #`, `LOAD`, `BLOAD`, `FILES` and `OPEN` all raise
   `Disk offline` (70) in their own line on both machines, so `ON ERROR` sees
@@ -423,7 +423,7 @@ Run on the CF-3300 and on zerobas on 2026-10-09; both print exactly this
   with no message, on a `PRINT #` whose disk has gone, where zerobas raises 70.
   And when a handler ends with `END` after a failed `PUT`, the CF-3300's `END`
   tries to close the file, fails again inside the handler and loops; zerobas's
-  `END` closes it ([readings](../../scratchpad/ejectsweep_run.out),
+  `END` closes it ([readings](../../evidence/ejectsweep_run.out),
   [gate](../../probes/disk/disk_probe_geteject.py)).
 
 - **The clock stood still while disk commands worked** (fixed 2026-10-10,
@@ -433,13 +433,13 @@ Run on the CF-3300 and on zerobas on 2026-10-09; both print exactly this
   switches them off only while it moves each sector. Each disk-ROM entry arrived
   with interrupts off, every call back into the BASIC ROM switched them off
   again, and so did every sector `BLOAD` / `BSAVE` moved
-  ([readings](../../scratchpad/verbclock_after.out),
-  [`BLOAD`/`BSAVE`](../../scratchpad/verbclock_bldi.out)).
+  ([readings](../../evidence/verbclock_after.out),
+  [`BLOAD`/`BSAVE`](../../evidence/verbclock_bldi.out)).
   Text programs followed on 2026-11-06 (D-ASAVEDI): `SAVE "F",A` turned each line
   back into text with interrupts off, and `RUN "F"` / `MERGE "F"` of a text
   program opened and read the file with them off, so the clock lost up to 450 ms
   at a time where the CF-3300 loses at most 223. Now under 180 ms in every
-  disk test program ([readings](../../scratchpad/asavedi_gate2.out)).
+  disk test program ([readings](../../evidence/asavedi_gate2.out)).
 - **`SAVE` rewrote the FAT for every cluster it wrote** (fixed 2026-11-06,
   D-SAVEFAT). Both copies of the FAT sector went to the disk again after each
   cluster, and a sector written just after it was read waits a whole turn of
@@ -447,7 +447,7 @@ Run on the CF-3300 and on zerobas on 2026-10-09; both print exactly this
   file and writes it once, before the directory entry is finished, as the
   CF-3300 commits its FAT at the end. A `SAVE` that fails part-way (disk full)
   leaves no half-linked clusters behind
-  ([before / after](../../scratchpad/fdccmd_after.out)).
+  ([before / after](../../evidence/fdccmd_after.out)).
 - **SHIFT at power-on did nothing here** (fixed 2026-10-10, D-BOOTKEYS, raised by
   Joost). Measured first on the CF-3300 — SHIFT: no Disk BASIC, `HIMEM`
   `&HF380`; CTRL: one drive. zerobas's disk ROM now reads the key before

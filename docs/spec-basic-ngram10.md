@@ -1,7 +1,7 @@
 # D-NGRAM10 — one `req_lineno` for RESUME / GOTO / GOSUB / ON ERROR GOTO
 
 *2026-08-29. `basic/interp.asm` (helper + 2 sites), `basic/program.asm` (2 sites).
-Probe `scratchpad/ngram10_probe.py`, arms `scratchpad/ngram10_knives.py`.*
+Probe `evidence/ngram10_probe.py`, arms `evidence/ngram10_knives.py`.*
 
 **Cost: −17 B of main page 1** (331 → 348 B free; low unchanged at 118).
 **Rows: 13, 1 DIFF — pre-existing and filed, not caused here.**

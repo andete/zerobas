@@ -1,7 +1,7 @@
 # D-CVISTRTM — the fix I shipped an hour earlier had a hole, documented in the file I was editing
 
-*2026-08-31. `basic/expr.asm` (`ev_ff_cvi`). Probe `scratchpad/cvitm_probe.py`
-(16 rows), arms `scratchpad/cvitm_knives.py`.*
+*2026-08-31. `basic/expr.asm` (`ev_ff_cvi`). Probe `evidence/cvitm_probe.py`
+(16 rows), arms `evidence/cvitm_knives.py`.*
 
 **Cost: +1 B** — page 1 356 → 355 B free. **Rows: DIFF 1 → 0.**
 

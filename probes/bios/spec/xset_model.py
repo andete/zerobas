@@ -2,7 +2,7 @@
 # Copyright (c) 2026 Joost Yervante Damad
 # SPDX-License-Identifier: BSD-2-Clause
 """The shared loader and model for SETTXT / SETT32 / SETGRP / SETMLT's EXECUTABLE RULES (docs/spec-method.md §3a):
-scratchpad/XSET_run4.out (rows N and D; probes/bios/spec/xset.asm documents the presets, the four table sets, the
+evidence/XSET_run4.out (rows N and D; probes/bios/spec/xset.asm documents the presets, the four table sets, the
 case table and the 112-byte record). Each page's module takes its op's cases from `load(op)` and its rules from
 `rules(op, ...)`."""
 import os
@@ -44,7 +44,7 @@ def tsets():
 def load(op):
     tab, ts = table(), tsets()
     out = {"ref": [], "zb": []}
-    text = open(os.path.join(ROOT, "scratchpad", RUN)).read()
+    text = open(os.path.join(ROOT, "evidence", RUN)).read()
     secs = re.findall(r"===== \S+ (nodisk|disk): .*?CAP ref : (\w+)\n  CAP ours: (\w+)", text, re.S)
     if [s[0] for s in secs] != ["nodisk", "disk"]:
         sys.exit(f"FAIL: {RUN} does not hold the nodisk and disk sections")

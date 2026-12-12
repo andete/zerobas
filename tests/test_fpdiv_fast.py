@@ -288,7 +288,7 @@ class Pair:
                      if self.new.mem[a] != self._junk[a - JUNK[0]]]
         if so.get("FPERR") and so.get("FPERR") == sn.get("FPERR"):
             # The same fault on both sides, but the new image raises it at once:
-            # it leaves VALTYP as the VG-8020 does (scratchpad/herro_run2.out) and
+            # it leaves VALTYP as the VG-8020 does (evidence/herro_run2.out) and
             # returns no DE. Those two are the change itself; FAC and FPERR must
             # still agree.
             so = {k: v for k, v in so.items() if k not in ("FACTYP", "DE")}

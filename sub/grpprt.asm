@@ -9,7 +9,7 @@
 ;   out: nothing; GRPACX/GRPACY moved. Clobbers everything (it is a CALSLT).
 ;
 ; The rule, all of it measured on the VG-8020 (TODO.md, OPEN "GRP:" rounds 1-5;
-; scratchpad/opengrp*_probe.out):
+; evidence/opengrp*_probe.out):
 ;   * CHR$(32..255): the font glyph at the graphic cursor (GRPACX, GRPACY).
 ;     Each 1 bit is set as PSET sets a pixel in FORCLR (round 4 drew a glyph
 ;     both ways over clashing 8x1 colour cells and read every pixel back

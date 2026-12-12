@@ -2,7 +2,7 @@
 # Copyright (c) 2026 Joost Yervante Damad
 # SPDX-License-Identifier: BSD-2-Clause
 """The rule builders for DATA / READ / RESTORE's EXECUTABLE RULES (docs/spec-method.md §3a, docs/keywords/spec-plan.md
-region 7). The cases come from probes/basic/spec/kdata.py's committed run (scratchpad/KDA_run1.out): each case's
+region 7). The cases come from probes/basic/spec/kdata.py's committed run (evidence/KDA_run1.out): each case's
 normalised SCREEN. The model is kstop_model.py's small BASIC, the one interpreter for every screen-reading keyword
 probe (its data_items() cuts DATA the way the rules state; READ / RESTORE keep one pointer into that list)."""
 import os

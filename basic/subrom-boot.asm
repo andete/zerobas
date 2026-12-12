@@ -29,7 +29,7 @@
 
 ; try_sub_slot: if the slot just scanned by try_init_slot (SCAN_SLOT) carries
 ; zerobas's sub-ROM marker "ZB" at $0000 (page 0), record it. Both MSX1 references
-; leave EXBRSA $FAF8 at 0 (scratchpad/subsig_probe.out), so it is not written.
+; leave EXBRSA $FAF8 at 0 (evidence/subsig_probe.out), so it is not written.
 ; Called right after try_init_slot in ier_sloop, so SCAN_SLOT already holds this
 ; subslot's id and RDSLT can reuse it via rdslt_scan. There is no INIT CALSLT: the
 ; sub-ROM is a passive callee (docs/spec-basic-subrom.md D-7), so recording the slot is the whole job.

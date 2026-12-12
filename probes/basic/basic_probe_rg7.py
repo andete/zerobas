@@ -8,7 +8,7 @@ FORCLR*16 + BAKCLR there, and BDRCLR alone in SCREEN 1..3. C-BIOS wrote
 FORCLR*16 + BDRCLR in every mode, so `SCREEN 0:COLOR 15,4,7` showed a cyan
 background where the VG-8020 shows blue (found by the 3D Golf screen comparison,
 2026-10-14; fixed by cbios-repack/vdp-reg7.patch). The rows read RG7SAV ($F3E6,
-the published copy wrtvdp keeps); scratchpad/rg7_vdp_probe.py read the VDP's own
+the published copy wrtvdp keeps); evidence/rg7_vdp_probe.py read the VDP's own
 register and agreed. `s1tab` reads SCREEN 1's colour table, which the patch now
 fills from the same computed byte.
 

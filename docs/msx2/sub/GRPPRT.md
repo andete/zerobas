@@ -5,7 +5,7 @@ SPDX-License-Identifier: BSD-2-Clause
 
 # `GRPPRT` (sub-ROM $0089) — draw a character on a bitmap screen
 
-> **Spec:** DRAFT 1 (2026-11-23): MEASURED on the HB-F900, NMS 8250 and FS-A1WSX ([xsubgpp.asm](../../../probes/bios/spec/xsubgpp.asm), [scratchpad/AE_xsubgpp_msx2.out](../../../scratchpad/AE_xsubgpp_msx2.out), decoded by [xsubgpp_decode.py](../../../scratchpad/xsubgpp_decode.py); [xsubgpp2.asm](../../../probes/bios/spec/xsubgpp2.asm), [scratchpad/AE_xsubgpp2_msx2.out](../../../scratchpad/AE_xsubgpp2_msx2.out), decoded by [xsubgpp2_decode.py](../../../scratchpad/xsubgpp2_decode.py) into [AE_xsubgpp2_msx2_decoded.out](../../../scratchpad/AE_xsubgpp2_msx2_decoded.out)).
+> **Spec:** DRAFT 1 (2026-11-23): MEASURED on the HB-F900, NMS 8250 and FS-A1WSX ([xsubgpp.asm](../../../probes/bios/spec/xsubgpp.asm), [evidence/AE_xsubgpp_msx2.out](../../../evidence/AE_xsubgpp_msx2.out), decoded by [xsubgpp_decode.py](../../../evidence/xsubgpp_decode.py); [xsubgpp2.asm](../../../probes/bios/spec/xsubgpp2.asm), [evidence/AE_xsubgpp2_msx2.out](../../../evidence/AE_xsubgpp2_msx2.out), decoded by [xsubgpp2_decode.py](../../../evidence/xsubgpp2_decode.py) into [AE_xsubgpp2_msx2_decoded.out](../../../evidence/AE_xsubgpp2_msx2_decoded.out)).
 > Goldfish pass 1 (test writer) 2026-11-23: 12 findings, 7 measured, 0 moved to open.
 
 ## Summary
@@ -69,14 +69,14 @@ the windows preset $0F):
 
 C-BIOS's MSX2 / MSX2+ builds (the subject) draw the cell with their own font (ruled, D-BIOSINT) the same way --
 FORCLR / BAKCLR, LOGOPR honoured, per pixel in SCREEN 5, nothing in SCREEN 2, ATRBYT := FORCLR -- but:
-- CR is drawn as a character (GRPACX advances, no line feed) [[scratchpad/AE_xsubgpp_msx2.out](../../../scratchpad/AE_xsubgpp_msx2.out) case 3; [scratchpad/AE_xsubgpp2_msx2.out](../../../scratchpad/AE_xsubgpp2_msx2.out) cases 2-4];
-- nothing wraps at the right edge (GRPACX 258, GRPACY kept) [[scratchpad/AE_xsubgpp_msx2.out](../../../scratchpad/AE_xsubgpp_msx2.out) case 4; [scratchpad/AE_xsubgpp2_msx2.out](../../../scratchpad/AE_xsubgpp2_msx2.out) cases 0, 1];
-- a character at Y 207 is drawn into rows 212-214 instead of being clipped at 211 [[scratchpad/AE_xsubgpp2_msx2.out](../../../scratchpad/AE_xsubgpp2_msx2.out) case 1];
-- A out $03 ($00 under TIMP with BAKCLR 0) instead of A kept; IX kept ($0089) [[scratchpad/AE_xsubgpp_msx2.out](../../../scratchpad/AE_xsubgpp_msx2.out); [scratchpad/AE_xsubgpp2_msx2.out](../../../scratchpad/AE_xsubgpp2_msx2.out)].
+- CR is drawn as a character (GRPACX advances, no line feed) [[evidence/AE_xsubgpp_msx2.out](../../../evidence/AE_xsubgpp_msx2.out) case 3; [evidence/AE_xsubgpp2_msx2.out](../../../evidence/AE_xsubgpp2_msx2.out) cases 2-4];
+- nothing wraps at the right edge (GRPACX 258, GRPACY kept) [[evidence/AE_xsubgpp_msx2.out](../../../evidence/AE_xsubgpp_msx2.out) case 4; [evidence/AE_xsubgpp2_msx2.out](../../../evidence/AE_xsubgpp2_msx2.out) cases 0, 1];
+- a character at Y 207 is drawn into rows 212-214 instead of being clipped at 211 [[evidence/AE_xsubgpp2_msx2.out](../../../evidence/AE_xsubgpp2_msx2.out) case 1];
+- A out $03 ($00 under TIMP with BAKCLR 0) instead of A kept; IX kept ($0089) [[evidence/AE_xsubgpp_msx2.out](../../../evidence/AE_xsubgpp_msx2.out); [evidence/AE_xsubgpp2_msx2.out](../../../evidence/AE_xsubgpp2_msx2.out)].
 
 ## On the turbo R
 
-Measured 2026-11-23 (D-TRSPEC) on the FS-A1GT / FS-A1ST: every case gives the same bytes as on the FS-A1WSX, on both models [M] ([AE_trall/xsubgpp.out](../../../scratchpad/AE_trall/xsubgpp.out), [AE_trall/xsubgpp2.out](../../../scratchpad/AE_trall/xsubgpp2.out); overview: [turbor/remeasured.md](../../turbor/remeasured.md)).
+Measured 2026-11-23 (D-TRSPEC) on the FS-A1GT / FS-A1ST: every case gives the same bytes as on the FS-A1WSX, on both models [M] ([AE_trall/xsubgpp.out](../../../evidence/AE_trall/xsubgpp.out), [AE_trall/xsubgpp2.out](../../../evidence/AE_trall/xsubgpp2.out); overview: [turbor/remeasured.md](../../turbor/remeasured.md)).
 
 ## Open (not measured)
 

@@ -1,6 +1,6 @@
 # D-LSETREF — the `LSET`/`RSET` no-oracle split is the DISK ROM, not a firmware revision
 
-*Measured 2026-09-02. Probe: [`scratchpad/lsetref_probe.py`](../scratchpad/lsetref_probe.py).*
+*Measured 2026-09-02. Probe: [`evidence/lsetref_probe.py`](../evidence/lsetref_probe.py).*
 
 ## 1. The question this closes
 

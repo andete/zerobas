@@ -204,7 +204,7 @@ ptf_num_sign:
 ptf_num_tsgn:
                 ; A leading sign already claimed the field, so this one is a literal after it:
                 ; `+.##+`;-.25 is `-.25+` and `+#.##-`;.25 is `+0.25-` on the VG-8020.
-                ; Evidence: scratchpad/puneglead_both.out.
+                ; Evidence: evidence/puneglead_both.out.
                 ld      a,(PU_FLAGS)
                 bit     3,a
                 jr      nz,ptf_num_fill
@@ -305,7 +305,7 @@ ptf_star:
                 ; before the digits, after any sign: `**$##.##`;5 is `***$5.00`, -5 is
                 ; `**-$5.00`. So a `$` right after the pair, followed by `#` or `.`, is the
                 ; floating dollar (PU_TYPE bit2) of one column (bit3), consumed with the pair.
-                ; Evidence: scratchpad/pustardol_measure.out.
+                ; Evidence: evidence/pustardol_measure.out.
                 ld      a,(PU_FMTLEN)
                 sub     c
                 cp      2

@@ -86,8 +86,8 @@ Error 6
 ```
 
 Run on the VG-8020 and on zerobas on 2026-10-09; both print exactly this
-([`kwdoc_imp.out`](../../scratchpad/kwdoc_imp.out), from
-[`kwdoc_examples.py`](../../scratchpad/kwdoc_examples.py)).
+([`kwdoc_imp.out`](../../evidence/kwdoc_imp.out), from
+[`kwdoc_examples.py`](../../evidence/kwdoc_examples.py)).
 
 ## The specification
 
@@ -107,7 +107,7 @@ The tables are generated from the checks, so a sentence here cannot say more tha
 **Evidence.** One probe, [`probes/basic/spec/kops.py`](../../probes/basic/spec/kops.py) (the operators region's first,
 on the shared RAM-record harness [`ramrec.py`](../../probes/basic/spec/ramrec.py) and the USR type readout of
 [`kmath.py`](../../probes/basic/spec/kmath.py)), typed on both machines; run file
-[`scratchpad/KOP_run1.out`](../../scratchpad/KOP_run1.out) (2026-11-24; zerobas's side on that day's build). Both
+[`evidence/KOP_run1.out`](../../evidence/KOP_run1.out) (2026-11-24; zerobas's side on that day's build). Both
 operands are `READ` into variables of the group's type and their own bytes recorded first; each case is evaluated as
 `R=x IMP y` (R a double, its 8 bytes) and as `Q=USR(x IMP y)`, whose routine copies the result's TYPE and own bytes;
 before every case R holds -12345 and the type cell 255.

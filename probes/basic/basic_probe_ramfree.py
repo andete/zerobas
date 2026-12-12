@@ -31,7 +31,7 @@ window and must report 1 for every one of them -- it proves the fill, the
 read-back and each per-window counter independently.
 
 🔴 AND A SECOND CONTROL, BECAUSE THE FIRST ONE'S ANCESTOR WENT STALE. The probe
-this generalises (`scratchpad/ramfree_probe.py`) had `ctl.forstk`: fill
+this generalises (`evidence/ramfree_probe.py`) had `ctl.forstk`: fill
 `$EA3A` and require a `FOR` workout to change it. D-CTLPOOL moved control frames
 out of that array into the pool, and the control now reads 0 -- correctly RED,
 its subject having moved out from under it. `ctl.pool` replaces it against the

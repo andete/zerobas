@@ -33,7 +33,7 @@ realisation points sit in the statement handlers. The per-site classification
 
 ### 1b. The per-site classification (draft, 2026-10-24)
 
-[`deferr_sites_table.md`](../scratchpad/deferr_sites_table.md): 67 writer sites (the grep
+[`deferr_sites_table.md`](../evidence/deferr_sites_table.md): 67 writer sites (the grep
 of section 1 plus 7 it missed: `basic/arrays.asm@d861114:497`, `expr.asm cl_not_oom` / `ev_f_missop` / `cvi_tmm`,
 `str-engine.asm esa_tmm`, `basic/deffn.asm ev_fn`, and one store in disk.rom, `kernel-date.asm hkmi_ovf`).
 Read from the source; nothing was run. Verdict if the site raised at once: SAME 36,
@@ -65,8 +65,8 @@ would fire in tenant context.
 
 A pending error and an immediate one differ observably only when something with a
 visible effect happens between the fault and its realisation. Two such effects were
-counted on both machines ([`deferr_side_probe.py`](../scratchpad/deferr_side_probe.py),
-[`deferr_side_run.out`](../scratchpad/deferr_side_run.out)): a USR routine that counts
+counted on both machines ([`deferr_side_probe.py`](../evidence/deferr_side_probe.py),
+[`deferr_side_run.out`](../evidence/deferr_side_run.out)): a USR routine that counts
 its calls (D-CATUSR's rig), placed after the faulting operand, and PRINT text after a
 faulting item.
 
@@ -102,8 +102,8 @@ missed `tm` and `fnarg`.
 ## 2b. Where does a type mismatch raise? (step 1b, black-box)
 
 Step 1a found the reference evaluating `USR(0)` after `1+"X"`. Ten variations
-([`tmorder_probe.py`](../scratchpad/tmorder_probe.py),
-[`tmorder_run.out`](../scratchpad/tmorder_run.out)):
+([`tmorder_probe.py`](../evidence/tmorder_probe.py),
+[`tmorder_run.out`](../evidence/tmorder_run.out)):
 
 | case | VG-8020 count | zerobas count |
 |---|---|---|
@@ -137,13 +137,13 @@ already pending still wins). CLEAR's pool-size store moved after the memory-top
 argument (the blocker, §1b). And each site leaves VALTYP as the VG-8020 does,
 which the prototype did not: `raise_now8` (E = 8: `/`, SQR, LOG, `(-x)^frac`)
 and `raise_now_t` (E = the type: `ASC("")` 3); `\` and `0^-1` already left 2
-([`herro_run2.out`](../scratchpad/herro_run2.out) vs
-[`deferr1_herro.out`](../scratchpad/deferr1_herro.out), 10/10). Side effects:
-[`deferr1_side.out`](../scratchpad/deferr1_side.out) agrees with
-[`deferr_side_run.out`](../scratchpad/deferr_side_run.out) on 11 of 12 -- the
+([`herro_run2.out`](../evidence/herro_run2.out) vs
+[`deferr1_herro.out`](../evidence/deferr1_herro.out), 10/10). Side effects:
+[`deferr1_side.out`](../evidence/deferr1_side.out) agrees with
+[`deferr_side_run.out`](../evidence/deferr_side_run.out) on 11 of 12 -- the
 twelfth, `1+"X"+USR(0)`, is a type mismatch, D-TMORDER's family, not this one.
 Cost 13 B of the low region. Gate: missing-acceptance row `dz-side`; knife K-DF1
-([`deferr1_knife.out`](../scratchpad/deferr1_knife.out)). The host tests that
+([`deferr1_knife.out`](../evidence/deferr1_knife.out)). The host tests that
 called these routines as returning subroutines now see the raise through
 msxtest's OPT-IN `raise_now` trap (`trap_raise_now()`), which keeps the code and
 abandons the call -- opt-in because a test that runs a whole program must reach
@@ -153,14 +153,14 @@ that asserted the deferred tail's "result 0" are gone, with a note where they st
 
 ## 2d. Family 2, measured (2026-10-28): OVERFLOW
 
-[`deferr2_probe.py`](../scratchpad/deferr2_probe.py) ->
-[`deferr2_run.out`](../scratchpad/deferr2_run.out) (a USR counter after the fault):
+[`deferr2_probe.py`](../evidence/deferr2_probe.py) ->
+[`deferr2_run.out`](../evidence/deferr2_run.out) (a USR counter after the fault):
 the VG-8020 raises an overflow INSIDE an expression at once -- `EXP(1000)`,
 `VAL("&H1FFFF")`, `&B` with 17 digits, `1E38*1E38`, `CINT(40000)` all leave the
 counter 0 -- while an overflow at the STORE (`A%=40000+USR(0)`) runs the USR
 first (1), on both machines. zerobas defers four of the five (1); `&B` already
 raises at once. VALTYP at the error
-([`herro3_run.out`](../scratchpad/herro3_run.out)): EXP 2, VAL 2, `1E38*1E38` 8,
+([`herro3_run.out`](../evidence/herro3_run.out)): EXP 2, VAL 2, `1E38*1E38` 8,
 `X!*X!` 8, CINT 4, `&B` 8 on the VG-8020; zerobas agrees except CINT (2) and `&B`
 (2). Prediction scored 1/6 on VALTYP and 7/7 on the reference's counter.
 
@@ -176,7 +176,7 @@ at the error) -- `1 AND 40000`, `NOT 40000`, `40000\1`, `1E38+1E38`, `1E38/1E-38
 
 ### 2d (cont.) Family 2, partly shipped (2026-10-28)
 
-The other callers, measured ([`deferr2b_run.out`](../scratchpad/deferr2b_run.out)):
+The other callers, measured ([`deferr2b_run.out`](../evidence/deferr2b_run.out)):
 `1 AND 40000`, `NOT 40000`, `40000\1` and `1E38/1E-38` raise at once on the
 VG-8020 (counter 0); `POKE 70000+USR(0),1` runs the USR first on both (the
 address is converted after its expression). (`1E38+1E38` and `10^40` do not
@@ -186,9 +186,9 @@ Converted: `EXP` (evmc_exp_overflow), `VAL` (evv_refuse's overflow arm; its
 syntax arm stays deferred) and `&B` (evnl_bovf, now leaving VALTYP 8 as there).
 `penderr_de0` lost its last caller and went (-6 B). After: 7/7 counter rows and
 the VALTYP rows for EXP / VAL / `&B` as on the VG-8020
-([`deferr2_after.out`](../scratchpad/deferr2_after.out),
-[`herro3_after.out`](../scratchpad/herro3_after.out)). Gate: missing-acceptance
-`ov-side`; knife K-DF2 ([`deferr2_knife.out`](../scratchpad/deferr2_knife.out)).
+([`deferr2_after.out`](../evidence/deferr2_after.out),
+[`herro3_after.out`](../evidence/herro3_after.out)). Gate: missing-acceptance
+`ov-side`; knife K-DF2 ([`deferr2_knife.out`](../evidence/deferr2_knife.out)).
 
 🔴 NOT converted, and why -- the build REFUSED it: `fac_to_int_go` (CINT, `\`,
 AND/OR/XOR/NOT operands) and `check_preexp_bounds` (float `*` / `/` overflow)
@@ -210,16 +210,16 @@ deferring for the tenants, and main's two callers (combine_mul, combine_div_floa
 go through new page-1 wrappers `fp_mul_raise` / `fp_div_raise` (basic/expr.asm,
 17 B of page 1, 0 of the low region) that raise right after it returns -- only
 code 1, so a pending type mismatch keeps its own timing (D-TMORDER). After: all 22
-rows of [`deferr2c_after.out`](../scratchpad/deferr2c_after.out),
-[`deferr2bc_after.out`](../scratchpad/deferr2bc_after.out) and
-[`herro3c_after.out`](../scratchpad/herro3c_after.out) as on the VG-8020. Gate:
+rows of [`deferr2c_after.out`](../evidence/deferr2c_after.out),
+[`deferr2bc_after.out`](../evidence/deferr2bc_after.out) and
+[`herro3c_after.out`](../evidence/herro3c_after.out) as on the VG-8020. Gate:
 missing-acceptance `ov-side2`; knife K-DF2C
-([`deferr2c_knife.out`](../scratchpad/deferr2c_knife.out)).
+([`deferr2c_knife.out`](../evidence/deferr2c_knife.out)).
 
 ## 2e. Family 3, syntax (2026-10-28)
 
-[`deferr3_probe.py`](../scratchpad/deferr3_probe.py) ->
-[`deferr3_run.out`](../scratchpad/deferr3_run.out): the VG-8020 raises a syntax
+[`deferr3_probe.py`](../evidence/deferr3_probe.py) ->
+[`deferr3_run.out`](../evidence/deferr3_run.out): the VG-8020 raises a syntax
 fault inside an expression at once -- nine forms (`SQR()`, `LEN()`, `VARPTR(5)`,
 `INSTR("AB")`, a bare `USR`, `(1,2)`, `Q(1;2)`, `VAL("&")`, and `PRINT`'s
 `SQR()` item) leave the USR counter 0. zerobas already did on six; `SQR()`,
@@ -228,37 +228,37 @@ deferral tail, 16 callers, all syntax -- now raises at once (+3 B page 1), and
 VAL's syntax arm goes there instead of deferring (-2 B low). NOT `ev_f_defer`
 itself: its callers include `cl_not_oom`, the stack-floor family §1b keeps
 deferred. After: 10/10 counter rows and the 10 original VALTYP rows unchanged
-([`deferr3_after.out`](../scratchpad/deferr3_after.out),
-[`deferr3_herro.out`](../scratchpad/deferr3_herro.out)). Gate:
+([`deferr3_after.out`](../evidence/deferr3_after.out),
+[`deferr3_herro.out`](../evidence/deferr3_herro.out)). Gate:
 missing-acceptance `sx-side`; knife K-DF3
-([`deferr3_knife.out`](../scratchpad/deferr3_knife.out)).
+([`deferr3_knife.out`](../evidence/deferr3_knife.out)).
 
 ## 2f. Family 4, overflow inside a math tenant (2026-10-28)
 
-[`deferr4_probe.py`](../scratchpad/deferr4_probe.py) ->
-[`deferr4_run.out`](../scratchpad/deferr4_run.out): the VG-8020 raises `10^1000`,
+[`deferr4_probe.py`](../evidence/deferr4_probe.py) ->
+[`deferr4_run.out`](../evidence/deferr4_run.out): the VG-8020 raises `10^1000`,
 `.5^-2000` and `10^500.5` at once (counter 0); zerobas ran on. (`SIN(1E38)*...`
 does not overflow at all there -- SIN(1E38) is 0, D-TANBIG.) The overflow is found
 inside the sub-ROM power / exp tenant -- §1b UNSAFE (a) -- so it stays deferred
 there, and every math tenant's way back, `cpow_tail`, now ends in a page-1
 `mt_back` (basic/expr.asm, 15 B of page 1 on 2026-10-28, 0 of the low region)
 that raises code 1 at once in main. After: 5/5, and families 2's rows unchanged
-([`deferr4_after.out`](../scratchpad/deferr4_after.out),
-[`deferr4_f2.out`](../scratchpad/deferr4_f2.out),
-[`deferr4_h3.out`](../scratchpad/deferr4_h3.out)). Gate: missing-acceptance
-`pw-side`; knife K-DF4 ([`deferr4_knife.out`](../scratchpad/deferr4_knife.out)).
+([`deferr4_after.out`](../evidence/deferr4_after.out),
+[`deferr4_f2.out`](../evidence/deferr4_f2.out),
+[`deferr4_h3.out`](../evidence/deferr4_h3.out)). Gate: missing-acceptance
+`pw-side`; knife K-DF4 ([`deferr4_knife.out`](../evidence/deferr4_knife.out)).
 
 ## 2g. Family 5, EOF on a device channel (2026-10-28)
 
-[`deferr5_probe.py`](../scratchpad/deferr5_probe.py) ->
-[`deferr5_run.out`](../scratchpad/deferr5_run.out): `EOF(1)` on a `CRT:` or
+[`deferr5_probe.py`](../evidence/deferr5_probe.py) ->
+[`deferr5_run.out`](../evidence/deferr5_run.out): `EOF(1)` on a `CRT:` or
 `LPT:` channel is ERR 5 raised at once on the VG-8020 (counter 0); zerobas ran
 on. The seqio tenant defers it (FPERR 3, §1b UNSAFE (a)); `eof_dev` (expr.asm)
 now raises it in main once the tenant has returned -- 8 B of page 1 on
 2026-10-28. A tape INPUT channel still answers EOF as before (D-EOFCAS).
-After: 3/3 ([`deferr5_after.out`](../scratchpad/deferr5_after.out)). Gate:
+After: 3/3 ([`deferr5_after.out`](../evidence/deferr5_after.out)). Gate:
 missing-acceptance `ef-side`; knife K-DF5
-([`deferr5_knife.out`](../scratchpad/deferr5_knife.out)).
+([`deferr5_knife.out`](../evidence/deferr5_knife.out)).
 
 ## 3. Next
 

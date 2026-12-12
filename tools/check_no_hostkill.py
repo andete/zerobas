@@ -29,7 +29,7 @@ import probe_tmp                       # noqa: E402,F401 -- sets tempfile.tempdi
 from check_battery_membership import battery      # noqa: E402
 
 KILL = re.compile(r"""["'](pkill|killall)["']|os\.system\(\s*["'](pkill|killall)\b|\bpgrep\b.*\bkill\b""")
-SEARCH = ("probes/lib", "probes/basic", "probes/disk", "probes", "tools", "scratchpad")
+SEARCH = ("probes/lib", "probes/basic", "probes/disk", "probes", "tools", "evidence")
 MIN_UNITS = 40          # a smaller battery means the parse broke
 
 

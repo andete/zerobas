@@ -26,7 +26,7 @@
 ; Round 2 (appended, cases 30-33): CHGMOD 2 from SCREEN 0 with OLDSCR 6 (OLDSCR untouched vs := SCRMOD when <= 1);
 ; SETPAG with A / F $00 (F kept vs a constant); SETTXT and INITXT with LINL40 37 and LINLEN 80 (TEXT 2 chosen by LINLEN?).
 ; Run: python3 -u probes/bios/biosl_run.py probes/bios/spec/xmode2.asm --row msx2all
-; Decode: python3 scratchpad/xmode2_decode.py scratchpad/AE_xmode2_msx2.out [--side ours]
+; Decode: python3 evidence/xmode2_decode.py evidence/AE_xmode2_msx2.out [--side ours]
 ;
 ; CLEAN-ROOM: 100% own code; published BIOS entries and work-area cells, the VDP's published ports, the VDP state read
 ; by the debugger.

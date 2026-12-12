@@ -14,13 +14,13 @@
 ; parsed by a nested call right. The reference's word is not a hook cell (H.PARD, NULO,
 ; GETP and $FEB7 measured unequal), so where it returns to is its own; then it fires NULO, GETP and NTFL.
 ; Evidence: disk/docs/hooks/H.PARD.md (only BSAVE and BLOAD have slot 3 changed by H.PARD),
-; scratchpad/AE_bsload_ref.out, scratchpad/AE_pardtarget_ref.out, scratchpad/AE_nulodepth_ref.out.
+; evidence/AE_bsload_ref.out, evidence/AE_pardtarget_ref.out, evidence/AE_nulodepth_ref.out.
 
 ; mpd_div -- A = the drive. When BASIC's slot 3 is the word BSAVE's or BLOAD's name parse returns to (the call,
 ; not the statement: a THEN clause or a nested call is told apart as on the reference), it := BSV_STUB, a CALLF
 ; to bsv_go. Called from ms_pard with one word pushed (so the handler's entry SP is 8 above this routine's
 ; after its two pushes). HL, DE kept.
-; Evidence: scratchpad/AE_pardret_ref.out, scratchpad/AE_pardcaller_ref.out.
+; Evidence: evidence/AE_pardret_ref.out, evidence/AE_pardcaller_ref.out.
 mpd_div:
                 push    hl
                 push    de

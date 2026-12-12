@@ -26,7 +26,7 @@ import os
 import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-DIRS = ("probes/basic", "probes/disk", "probes/lib", "tools", "scratchpad")
+DIRS = ("probes/basic", "probes/disk", "probes/lib", "tools", "evidence")
 MIN_TABLES = 2      # fewer than this means the discovery pass broke
 
 

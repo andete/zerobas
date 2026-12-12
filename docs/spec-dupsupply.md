@@ -6,7 +6,7 @@ nominal, 5 B same-region net** — and all 5 of it is one alias, now taken.
 
 ## 1. The figure had rotted, exactly as the item said it would
 
-The item's own instruction is *"re-run `python3 scratchpad/dupspan_sweep.py` —
+The item's own instruction is *"re-run `python3 evidence/dupspan_sweep.py` —
 never quote this figure, it rots exactly like a wall."* It does:
 
 | | filed 2026-08-22 | measured 2026-08-28 |
@@ -87,7 +87,7 @@ byte.
 mode this repo has hit before when a body lost its last real definition.
 
 🔴 **NOTHING IN `make gates` NAMES PRINT USING**, so the collapsed arm needed its
-own reading ([`scratchpad/puifc_probe.py`](../scratchpad/puifc_probe.py)). The
+own reading ([`evidence/puifc_probe.py`](../evidence/puifc_probe.py)). The
 D-PUSING measurements it implements, re-run on all three machines:
 
 | row | vg8020 | cf3300 | zb |

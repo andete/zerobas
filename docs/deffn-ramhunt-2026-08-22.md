@@ -90,7 +90,7 @@ faults rather than writing past the wall.
 
 ---
 
-## 4. `scratchpad/ramfree_probe.py` — the window, measured
+## 4. `evidence/ramfree_probe.py` — the window, measured
 
 **A map is still a reading.** So: fill the window from BASIC with a known
 pattern, work one subsystem hard, read every byte back, print how many changed.

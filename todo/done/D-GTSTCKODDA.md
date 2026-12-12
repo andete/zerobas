@@ -9,10 +9,10 @@
       does DI right after the call: then the VG-8020 and the NMS 8250 agree for EVERY A. FIRST re-measure
       docs/bios/GTSTCK.md / GTTRIG.md's R15 cases that way (their probes read R15 later; check whether they race),
       then fix the patch to the race-free rule.
-      ✅ **MEASURED RACE-FREE -- CLOSED (2026-12-03), already as the references.** scratchpad/xinpodd.asm (XINP1 with only
+      ✅ **MEASURED RACE-FREE -- CLOSED (2026-12-03), already as the references.** evidence/xinpodd.asm (XINP1 with only
         GTSTCK, A 1..7; XINP1 turns the VDP frame interrupt off for the whole run, so no trigger scan rewrites R15),
         `--row both`: R15 after the call is $8F for A 1 and A 3..7 and $CF for A 2 -- on the VG-8020, the VG-8020 + NMS
-        1200, and zerobas's NODISK and DISK builds alike ([`AE_gtstckodd.out`](../../scratchpad/AE_gtstckodd.out); predicted "port 2 for A 2 only, zerobas the same":
+        1200, and zerobas's NODISK and DISK builds alike ([`AE_gtstckodd.out`](../../evidence/AE_gtstckodd.out); predicted "port 2 for A 2 only, zerobas the same":
         hit). The pinned C-BIOS (c0c0b31) already selects port 1 for every A but 2; the old odd-A patch is gone.
         docs/bios/GTSTCK.md's rule said "1 for an even A" -- true only on its A 0..3 cases: R-GS-PORT and the summary now
         say "A 2 only", and xinp1_model.r15_port is per call (GTTRIG keeps odd / even: its A 2 / 4 ARE port 2).

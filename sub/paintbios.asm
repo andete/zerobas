@@ -5,7 +5,7 @@
 ; PNTINI ($0129) is main's own (also basic/biosfnk.asm). C-BIOS's three were bare `ret`s.
 ;
 ; Behaviour measured on the Philips VG-8020 (MSX1), called directly with the cursor
-; placed by MAPXYC (scratchpad/paintbios_probe.py, paintbios_run.out ..
+; placed by MAPXYC (evidence/paintbios_probe.py, paintbios_run.out ..
 ; paintbios_run10.out; TODO.md). Black-box: registers, work-area RAM, VRAM.
 ;   SCANR    B = the fill switch (SCREEN 2; SCREEN 3 always fills), DE = the skip
 ;            count. While the pixel at the cursor is border-coloured: DE -= 1, stop

@@ -2,7 +2,7 @@
 # Copyright (c) 2026 Joost Yervante Damad
 # SPDX-License-Identifier: BSD-2-Clause
 """The shared model and rule builders for AND / OR / XOR / EQV / IMP / NOT / MOD's EXECUTABLE RULES (docs/spec-method.md
-§3a, docs/keywords/spec-plan.md). The cases come from probes/basic/spec/kops.py's committed run (scratchpad/KOP_run1.out);
+§3a, docs/keywords/spec-plan.md). The cases come from probes/basic/spec/kops.py's committed run (evidence/KOP_run1.out);
 each page's module takes its own operator's cases from `load(op)` and its rules from `rules(op)`.
 
 The model: each operand is made an INTEGER first by CINT's rule (toward zero; Overflow, error 6, outside

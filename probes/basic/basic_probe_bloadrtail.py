@@ -17,7 +17,7 @@ line, the multi-part loader shape).
 `ofs` (D-CASOFS2X, 2026-10-19): `,R,&H100` -- the routine (start = exec = &HD000)
 stores 42 in &HD3F0 and lands at &HD100; a DECOY POKEd at &HD200 stores 99, so exec +
 2 x offset (zerobas until then) reads 99 and the VG-8020's exec + offset reads 42
-(scratchpad/casofs_probe.py).
+(evidence/casofs_probe.py).
 
 Each row prints `ROW <name> VG=[...] ZB=[...] <verdict>`.
 Exit 0 all agree; 1 a divergence; 2 the VG-8020 gave no reading.

@@ -110,7 +110,7 @@ def run():
     # one over-long pass may run into BUFMIN/BUF and no further (TOKBUFSZ, and
     # the asserts beside TOKBUF in sysvars.inc). On the machine that is invisible
     # -- the overshoot lands in the source line itself, and with the bound cut a
-    # `0#` line's own $00 bytes end the crunch early (scratchpad/ramkbuf_knife.out)
+    # `0#` line's own $00 bytes end the crunch early (evidence/ramkbuf_knife.out)
     # -- so the witness is here: crunch INTO TOKBUF from a source elsewhere, over a
     # sentinel, and read the highest byte written. 83 `0#` literals (~829 B
     # unbounded) must reach at most TOKBUFSZ - 1 past TOKBUF, and refuse (25).

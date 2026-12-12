@@ -88,8 +88,8 @@ Error 2
 ```
 
 Run on the CF-3300 and on zerobas on 2026-10-09; both print exactly this
-([`kwdoc_bsave.out`](../../scratchpad/kwdoc_bsave.out), from
-[`kwdoc_examples.py`](../../scratchpad/kwdoc_examples.py)).
+([`kwdoc_bsave.out`](../../evidence/kwdoc_bsave.out), from
+[`kwdoc_examples.py`](../../evidence/kwdoc_examples.py)).
 
 ## Differences from the reference
 
@@ -97,7 +97,7 @@ None known.
 
 **Every error** is not yet ticked: re-measured on 2026-10-07 every case of
 `BSAVE`'s error set agrees with the CF-3300
-([`t6enum_b8_zb_1007.out`](../../scratchpad/t6enum_b8_zb_1007.out)), but the
+([`t6enum_b8_zb_1007.out`](../../evidence/t6enum_b8_zb_1007.out)), but the
 keyword sweep does not yet carry a row for each code of each form, which the
 rung requires. **RAM usage** is not yet proven either.
 
@@ -109,15 +109,15 @@ rung requires. **RAM usage** is not yet proven either.
   with a `*` or `?` in the name are `Bad file name`, even when a file matches;
   zerobas wrote a file literally named `P???????.BAS`, or loaded the first match.
   `KILL`, `NAME`, `FILES` and `COPY` take wildcards on both
-  ([`wildsave_snap_cf.out`](../../scratchpad/wildsave_snap_cf.out),
-  [`wildload_snap_cf.out`](../../scratchpad/wildload_snap_cf.out),
-  [after](../../scratchpad/wildsave_after.out)).
+  ([`wildsave_snap_cf.out`](../../evidence/wildsave_snap_cf.out),
+  [`wildload_snap_cf.out`](../../evidence/wildload_snap_cf.out),
+  [after](../../evidence/wildsave_after.out)).
 
 - **Junk after the arguments wrote the file first** (changed 2026-10-19,
   D-ROMSIZE step 1): `BSAVE "X.BIN",&HD000,&HD0FF 5` saved X.BIN and only then
   raised `Syntax error`; on the CF-3300 the same line is `Syntax error` with no
-  file written ([`bsave_hook_run.out`](../../scratchpad/bsave_hook_run.out),
-  from [`bsave_hook_probe.py`](../../scratchpad/bsave_hook_probe.py)). The end
+  file written ([`bsave_hook_run.out`](../../evidence/bsave_hook_run.out),
+  from [`bsave_hook_probe.py`](../../evidence/bsave_hook_probe.py)). The end
   of the statement is now required before the open, as `SAVE` already did.
 - **A tape name of four or more letters was written corrupted** (fixed
   2026-10-17, D-TSVOVL; broken the day before), as with `SAVE`. And a `.` now
@@ -129,24 +129,24 @@ rung requires. **RAM usage** is not yet proven either.
   zerobas wrote on to the end. The first try at measuring it broke each save
   a second in, inside the long leader that opens a file, where the VG-8020
   does not look at the keyboard — both machines ran on, which looked like
-  agreement ([`caswbrk_diag4.out`](../../scratchpad/caswbrk_diag4.out)).
+  agreement ([`caswbrk_diag4.out`](../../evidence/caswbrk_diag4.out)).
 
 - **The clock stopped while the disk worked** (fixed 2026-10-10, D-BLDI):
   a long `BSAVE` to disk kept `TIME` running for none of its work here,
   against 30 % on the CF-3300; now 27 %. After the first sector every disk transfer came back with
   interrupts off, so keys typed meanwhile were lost too; now each one gives
-  back the state it found ([before](../../scratchpad/verbclock_run.out),
-  [after](../../scratchpad/verbclock_bldi.out)). `make loaddi-acceptance`
+  back the state it found ([before](../../evidence/verbclock_run.out),
+  [after](../../evidence/verbclock_bldi.out)). `make loaddi-acceptance`
   has a `bsave` row.
 
 - **A variable exec address was refused** (fixed 2026-10-07, D-BSAVEVAR).
   `BSAVE "F",&HC000,&HC00F,Q` printed `load error` and saved nothing; both
   references save with exec = Q
-  ([`bsavevar_before.out`](../../scratchpad/bsavevar_before.out)).
+  ([`bsavevar_before.out`](../../evidence/bsavevar_before.out)).
 - **Bad tails on cassette printed `load error`** (fixed 2026-10-07,
   D-TAPETAIL), and measuring them showed that a tape `BSAVE` has no `,S` flag
   on either reference — `S=70000` first makes it `Overflow`, which only a
-  variable can do ([`tapetail_after.out`](../../scratchpad/tapetail_after.out)).
+  variable can do ([`tapetail_after.out`](../../evidence/tapetail_after.out)).
 - **A disk `BSAVE` beside an open output file emptied that file** (fixed
   2026-10-03, D-ASAVECHAN): the save streamed through the same buffers as the
   open channel, and the CF-3300's file came back whole where ours was 0 bytes.

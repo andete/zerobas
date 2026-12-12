@@ -132,7 +132,7 @@ def build_cas_basic_nopad(name: str, program: bytes) -> bytes:
     2026-09-28). "Real CSAVE tapes have no such pad" was sourced from OUR OWN
     save.asm, never from a reference. Decoded off the recording, CSAVE writes
     the end-link and then SEVEN $00 on the VG-8020, the CF-3300 and zerobas alike
-    (scratchpad/csavetail_probe.out) -- so NEITHER builder is faithful: this one
+    (evidence/csavetail_probe.out) -- so NEITHER builder is faithful: this one
     is 7 short, `build_cas_basic` 9 long. On the faithful tape zerobas's
     `CLOAD"ZR"` DID fail where both references load (TAPION locked inside the
     seven bytes; fixed in tape/tape.asm). Both references HANG loading a file
@@ -146,7 +146,7 @@ def build_cas_basic_nopad(name: str, program: bytes) -> bytes:
 
 
 # What CSAVE writes after the program's $0000 end-link: SEVEN $00, identical on
-# the VG-8020, the CF-3300 and zerobas (scratchpad/csavetail_probe.out, decoded
+# the VG-8020, the CF-3300 and zerobas (evidence/csavetail_probe.out, decoded
 # off each machine's own recording -- outputs only).
 CSAVE_TAIL = 7
 
@@ -176,7 +176,7 @@ def build_cas_ascii(name: str, text: str) -> bytes:
     last block is padded out with $1A. Lines end in CR LF.
     ⚠️ VALIDATED against the reference's own writer, not only the handbook: the
     Vleermuis side experiment SAVEs a listing to tape on the VG-8020 and diffs
-    that .cas against this builder's output (scratchpad/vleermuis/).
+    that .cas against this builder's output (evidence/vleermuis/).
 
     Parameters
     ----------

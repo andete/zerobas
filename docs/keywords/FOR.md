@@ -103,8 +103,8 @@ Error 13
 ```
 
 Run on the VG-8020 and on zerobas on 2026-10-09; both print exactly this
-([`kwdoc_for.out`](../../scratchpad/kwdoc_for.out), from
-[`kwdoc_examples.py`](../../scratchpad/kwdoc_examples.py)).
+([`kwdoc_for.out`](../../evidence/kwdoc_for.out), from
+[`kwdoc_examples.py`](../../evidence/kwdoc_examples.py)).
 
 ## The specification
 
@@ -124,7 +124,7 @@ The tables are generated from the checks, so a sentence here cannot say more tha
 **Evidence.** One probe, [`probes/basic/spec/kfor.py`](../../probes/basic/spec/kfor.py) (on the shared RAM-record
 harness [`ramrec.py`](../../probes/basic/spec/ramrec.py)), typed on both machines as two programs, groups FX (the first
 run's cases) and FY (goldfish pass 1's separating cases); run file
-[`scratchpad/KFR_run1.out`](../../scratchpad/KFR_run1.out) (2026-11-25). Every case is its own line and starts from
+[`evidence/KFR_run1.out`](../../evidence/KFR_run1.out) (2026-11-25). Every case is its own line and starts from
 nothing (`CLEAR`, `ON ERROR` set again); the body counts its runs in WN%; the next line records the FIRST error, the
 LAST error and how many there were (RESUME NEXT carries on along the line, so after a failed FOR its body and NEXT
 still run), the runs and the loop variable's bytes (VARPTR; a variable that does not exist reads "none" -- VARPTR
@@ -262,15 +262,15 @@ bytes, in September 2026; the cell-by-cell RAM comparison has not yet proven the
 - **A new loop variable was created after its start value** (fixed
   2026-10-19, D-LETNEWFIRST, with `LET`'s identical case). `FOR I=FRE(0) TO
   ...` with no `I` yet read 11 bytes more than on the VG-8020
-  ([`letnew_run.out`](../../scratchpad/letnew_run.out)). `FOR` now creates the
+  ([`letnew_run.out`](../../evidence/letnew_run.out)). `FOR` now creates the
   variable first and stores the start value straight into it.
 - **Every loop was integer arithmetic** (fixed 2026-09-27, D-FORFLOAT).
   `FOR A=0 TO 1 STEP .25` printed 0 for ever, `FOR A=.5 TO 3` counted 0, 1, 2,
   3, and `FOR A=56700 TO 56702` printed negative numbers: 4 of 15 measured
   loops agreed with the VG-8020. The reference keeps the step and limit as
   decimal numbers unless the variable is `%`; zerobas now does the same, and
-  all 15 agree ([before](../../scratchpad/forfloat_run.out),
-  [after](../../scratchpad/forfloat_after_run.out),
+  all 15 agree ([before](../../evidence/forfloat_run.out),
+  [after](../../evidence/forfloat_after_run.out),
   [spec-basic-forfloat.md](../spec-basic-forfloat.md)). It was found by
   accident, by a memory probe that walked addresses above 32767 in a loop.
 - **The loop variable could only be a single letter** (fixed 2026-08-08,

@@ -14,8 +14,8 @@ Every case is set up NEUTRALLY (docs/spec-method.md §3a: no CHPUT, no call unde
     cells TXTNAM .. T32PAT := the published defaults or, `tbl`, moved ones (tables2 in xinit.asm);
   - `vdp`: the VDP entered with R0 := $02 and R1 := $A0 (display off) through WRTVDP;
   - FNKSTR (the 10 function-key strings) := "key0" .. "key9": an INPUT of the key line, which zerobas
-    leaves empty at cartridge INIT (scratchpad/XFNK_run1.out) -- without it the key row's difference
-    was the setup's (run 1, scratchpad/XINIT_run1.out, kept but not used);
+    leaves empty at cartridge INIT (evidence/XFNK_run1.out) -- without it the key row's difference
+    was the setup's (run 1, evidence/XINIT_run1.out, kept but not used);
   - garbage in what the call should set: CSRX := 10, CSRY := 5, LINTTB := $55 x 24, LINLEN := 99,
     CRTCNT := 13, RG0SAV..RG7SAV := $A5, and VRAM $0000-$3FFF filled with $5A (FILVRM, a VDP call
     not under test);

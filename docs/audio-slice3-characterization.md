@@ -2,7 +2,7 @@
 
 > **Superseded in part (2026-11-21).** The player was rebuilt from a black-box trace of
 > PUTQ'd packets + STRTMS on the VG-8020 and NMS 8250 (`probes/bios/play_trace.py`,
-> [`playtrace_run1.out`](../scratchpad/playtrace_run1.out)); the model is in
+> [`playtrace_run1.out`](../evidence/playtrace_run1.out)); the model is in
 > [`basic/playsvc.asm`](../basic/playsvc.asm)'s header. Where this page differs, that
 > header wins: the counter is the voice block's FIRST word (not an own-design byte); a
 > voice whose queue is empty at 0 is NOT retried next frame (its word wraps to $FFFF);

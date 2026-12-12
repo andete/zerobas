@@ -1,7 +1,7 @@
 - [ ] **D-CONVZERO — CSNG / CDBL of a single with exponent byte 0 or &H80 keep its bytes on the VG-8020**
       🎚️ TIER 6 — only a POKEd single reaches it; the value is 0 on both.
       🤖 **AUTONOMOUS** — measured by [`kconv.py`](../../probes/basic/spec/kconv.py) group FX ->
-      [`KCV_run1.out`](../../scratchpad/KCV_run1.out); rules R-CSNG-ODD, R-CDBL-ODD on
+      [`KCV_run1.out`](../../evidence/KCV_run1.out); rules R-CSNG-ODD, R-CDBL-ODD on
       [CSNG.md](../../docs/keywords/CSNG.md) / [CDBL.md](../../docs/keywords/CDBL.md): `CSNG` of 00 10 00 00 / 80 10
       00 00 is that single unchanged there, 4 zero bytes here -- and for 80 10 00 00 zerobas's result is of TYPE 8 (a
       double, 8 zero bytes); `CDBL` of them is 00 10 00 00 00 00 00 00 / 80 10 00 00 00 00 00 00 there, 8 zero bytes

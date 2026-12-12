@@ -305,7 +305,7 @@ def guarded(cmd):
     longer uses. tools/check_probe_preflight.py looks for the wrapping.
 
     It also keeps openMSX from acting on its own (`isolate`), in two ways, both
-    measured (scratchpad/noautorun_diag.out):
+    measured (evidence/noautorun_diag.out):
       * every launch gets `set save_settings_on_exit false`. openMSX saves its
         settings on exit, so any `set` a probe made would land in the user's own
         ~/.openMSX/share/settings.xml. A test run must not reconfigure the
@@ -320,7 +320,7 @@ def guarded(cmd):
         sites insert a tape from TCL after startup, so the hook is an execution
         trace on `cassetteplayer` plus one direct un-arm: `-script` runs before
         the `-command`s, so an early scripted insertion is cleared by the direct
-        call and a later one by the trace (scratchpad/noautorun_diag2.out). A
+        call and a later one by the trace (evidence/noautorun_diag2.out). A
         launch that wants autorun (the autorun gate) removes the trace and
         inserts from an `after`."""
     cmd = isolate(cmd)
@@ -362,7 +362,7 @@ AUTORUN_FIX = (
 # only to our disk-ROM machines (a reference's prompt is the runner's business),
 # only with no `-diska` (a runner that mounts a disk already answers the prompt a
 # disk brings), and not when ZEROBAS_DATE_PROMPT=keep (a probe that wants to see
-# the prompt, e.g. scratchpad/nodiskhimem_probe.py). A `reset` re-arms it (an
+# the prompt, e.g. evidence/nodiskhimem_probe.py). A `reset` re-arms it (an
 # execution trace, as UNARM_HOOK's): the machine boots again with the drive still
 # empty and asks again (resetboot-acceptance).
 DATE_ANSWER_MACHINES = ("C-BIOS_MSX1_EU_REPACK_DISK", "National_CF-3300_ZEROBASDISK")

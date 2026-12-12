@@ -46,7 +46,7 @@ ex_clear:
                 ; The new pool size rides the stack ([new], pushed below) and
                 ; clr_floor reads it from there; POOLSIZE is not written until CLEAR
                 ; is accepted, so a rejected CLEAR leaves it untouched.
-                ; Evidence: scratchpad/t6enum_b6.out.
+                ; Evidence: evidence/t6enum_b6.out.
     IF CLEARPOOL
                 ; The argument is recorded and checked first: Overflow beyond int16
                 ; (raised by get_int16_checked), Illegal function call inside it, plus
@@ -94,7 +94,7 @@ clr_himem:
                 ; differs between the machines, yet raising it back up works).
                 ; The low edge is a range, not a sign test: &H9000 has bit 15 set like
                 ; -1 yet is accepted.
-                ; Evidence: scratchpad/himdom_probe.py.
+                ; Evidence: evidence/himdom_probe.py.
                 call    eval_addr           ; DE = -32768..65535, FPERR=1 past it
                 call    fperr_test
                 jr      nz,clr_h_raise      ; >=65536: overflow pending -> ERR 6;
@@ -107,7 +107,7 @@ clr_chk:                                    ; both arms: [new] stacked, HL = cur
                 call    stmt_bare_end       ; ERR 2 (not 5), `CLEAR 200,&H8100,3` is 2 (not 7),
                 ld      a,4                 ; but an overflow still wins (`CLEAR 200,70000,3` = 6).
                 jr      nz,clr_h_set        ; FPERR 4 through clr_h_set leaves POOLSIZE alone.
-                                            ; Evidence: scratchpad/clear3_run.out.
+                                            ; Evidence: evidence/clear3_run.out.
                 ld      hl,CLR_HIMEM_TOP    ; value > $F380 -> ERR 5. No `or a`: both
                 sbc     hl,de               ; of stmt_bare_end's Z exits leave CF = 0
                 jr      c,clr_h_ill
@@ -124,7 +124,7 @@ clr_floor:
                 ld      bc,CLR_HIMEM_MARGIN ; references: ERR 7); else the sum wraps
                 add     hl,bc               ; to a small floor
                 jr      c,clr_oom
-                                            ; Evidence: scratchpad/clearwrap_run.out.
+                                            ; Evidence: evidence/clearwrap_run.out.
                 scf
                 sbc     hl,de               ; floor - value - 1: CF iff value >= floor
                 jr      c,clr_h_ok          ; value >= floor -> accepted
@@ -145,7 +145,7 @@ clr_h_raise:                                ; [new] still stacked -- a raise re-
                 ; pool size and ceiling, since each channel's block is located from
                 ; both (sub/strheap.asm sh_chan_addr) and nothing has stored the new
                 ; ones yet.
-                ; Evidence: scratchpad/clearopen_probe.py.
+                ; Evidence: evidence/clearopen_probe.py.
                 push    de                  ; [new][ceiling]
                 call    clr_files
                 pop     de

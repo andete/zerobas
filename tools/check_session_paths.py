@@ -54,7 +54,7 @@ def findings(name: str, data: bytes) -> list[tuple[str, int, str]]:
 def selftest() -> int:
     vectors = (
         ("a session temp path is refused",
-         b"x = open('/private" + TMP + b"claude-501/-Users-x/abc/scratchpad/r.json')\n", 1),
+         b"x = open('/private" + TMP + b"claude-501/-Users-x/abc/evidence/r.json')\n", 1),
         ("a link into the notes dir is refused",
          b"([`m`](../../.claude/" + b"projects/-Users-x/memory/m.md))\n", 1),
         ("a worktree mention in prose passes",

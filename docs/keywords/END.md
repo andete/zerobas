@@ -72,8 +72,8 @@ Back
 ```
 
 Run on the VG-8020 and on zerobas on 2026-10-09; both print exactly this
-([`kwdoc_end.out`](../../scratchpad/kwdoc_end.out), from
-[`kwdoc_examples.py`](../../scratchpad/kwdoc_examples.py)).
+([`kwdoc_end.out`](../../evidence/kwdoc_end.out), from
+[`kwdoc_examples.py`](../../evidence/kwdoc_examples.py)).
 
 ## The specification
 
@@ -95,7 +95,7 @@ restart the program, so a program cannot record them -- the probe reads the SCRE
 `CLS`, types a short program and the commands it names (RUN, CONT, ...), and keeps the screen NORMALISED: lines
 stripped, the prompt -- "Ok" on the VG-8020, "ZB" on zerobas, a deliberate difference (basic/repl.asm) -- read as one
 token, the function-key line dropped. Two groups, FX (the first run's cases) and FY (goldfish pass 1's separating
-cases); run file [`scratchpad/KSP_run1.out`](../../scratchpad/KSP_run1.out) (JSON, 2026-11-25). The model,
+cases); run file [`evidence/KSP_run1.out`](../../evidence/KSP_run1.out) (JSON, 2026-11-25). The model,
 [`kstop_model.py`](../../probes/basic/spec/kstop_model.py), is an INTERPRETER: it types each case into a small BASIC
 and predicts the WHOLE screen -- every prompt (so a hang cannot pass as "does nothing"), the echo of every typed line
 (wrapped at 37), the output and the messages; it holds no per-case answer.
@@ -146,10 +146,10 @@ The rung not yet proven is **RAM usage**.
 ## What we found, and how
 
 - **`END 1` ended the program silently** (fixed 2026-10-24, D-BAREEXTRA, found
-  2026-09-27, [t6enum_b5.out](../../scratchpad/t6enum_b5.out)). The VG-8020
+  2026-09-27, [t6enum_b5.out](../../evidence/t6enum_b5.out)). The VG-8020
   raises `Syntax error in 10` without ending; zerobas never checked that the
   statement stops after `END`. It does now, before it records the `CONT` point
-  ([`stmteq_run.out`](../../scratchpad/stmteq_run.out), [after](../../scratchpad/stmteq_after.out)).
+  ([`stmteq_run.out`](../../evidence/stmteq_run.out), [after](../../evidence/stmteq_after.out)).
 - **`CONT` after `END` said `Can't CONTINUE`** (fixed 2026-07-30, D-CONTR).
   The source carried a comment stating, as fact, that `END` leaves nothing to
   continue; it had never been measured, and it was wrong. Measuring also

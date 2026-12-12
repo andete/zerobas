@@ -257,4 +257,4 @@ flt_to_int16:
 ; basic/aliases-early.inc): byte-identical and position-independent
 ; (tools/dupspan_indep.py); check_tenant_closure.py gates reaching it from a tenant whose
 ; mapping switches the target page out.
-; Evidence: scratchpad/crossreg_probe.py.
+; Evidence: evidence/crossreg_probe.py.

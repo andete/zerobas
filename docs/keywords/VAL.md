@@ -121,8 +121,8 @@ Error 2
 ```
 
 Run on the VG-8020 and on zerobas on 2026-10-09; both print exactly this
-([`kwdoc_val.out`](../../scratchpad/kwdoc_val.out), from
-[`kwdoc_examples.py`](../../scratchpad/kwdoc_examples.py)).
+([`kwdoc_val.out`](../../evidence/kwdoc_val.out), from
+[`kwdoc_examples.py`](../../evidence/kwdoc_examples.py)).
 
 ## The specification
 
@@ -141,7 +141,7 @@ The tables are generated from the checks, so a sentence here cannot say more tha
 
 **Evidence.** One probe, [`probes/basic/spec/knum.py`](../../probes/basic/spec/knum.py) (the strings region's
 third, on the shared RAM-record harness [`ramrec.py`](../../probes/basic/spec/ramrec.py)), typed on both
-machines; run file [`scratchpad/KNM_run1.out`](../../scratchpad/KNM_run1.out) (2026-11-24; zerobas's side on that
+machines; run file [`evidence/KNM_run1.out`](../../evidence/KNM_run1.out) (2026-11-24; zerobas's side on that
 day's build). Before every case the string result variable `R$` holds `CHR$(250)` and the numeric one `R` holds
 -12345, so an error, which assigns nothing, cannot read as a result, and a result written to the wrong kind of
 variable is seen. A string result is read through `VARPTR` and `PEEK`, never through a string function: its length,
@@ -208,7 +208,7 @@ from the `DATA` text.
 
 The one rung not yet proven is **RAM usage**: `VAL` changes free memory by
 the same amount on both machines, but the set of work-area cells written
-differs ([`kwram_full.out`](../../scratchpad/kwram_full.out)). Nothing a
+differs ([`kwram_full.out`](../../evidence/kwram_full.out)). Nothing a
 program can observe through `FRE` differs. No keyword has this rung yet.
 
 ## On later generations (MSX2, MSX2+)
@@ -219,7 +219,7 @@ program can observe through `FRE` differs. No keyword has this rung yet.
 
 - [A] Direct mode: every case ran inside a program.
 - [A] An argument's own error was measured with two kinds (`1/0`, error 11; `MID$(S$,0)`, error 5); that any error of the argument wins is assumed.
-- [A] Which work-area cells the call writes (the RAM-usage rung, [`kwram_full.out`](../../scratchpad/kwram_full.out)).
+- [A] Which work-area cells the call writes (the RAM-usage rung, [`kwram_full.out`](../../evidence/kwram_full.out)).
 - [A] A type mark after a space (`VAL("1 %")`).
 - [A] An `E` exponent with a digit count past 63 (`"1"` x 100 + `"E-99"`): whether the `E` part is added to the
   wrapped 8-bit digit exponent (1.1111111111111E+0 under the page's model) or the digit count overflows first.
@@ -269,5 +269,5 @@ handles the `&` prefixes itself and hands everything else to `tk_float` in
 - `make string-acceptance` — `VAL("34")+1` among the core string verbs.
 - `make kwram` — the RAM-usage comparison.
 - The full 97-row comparison is
-  [`scratchpad/val_probe.py`](../../scratchpad/val_probe.py), which no `make`
+  [`evidence/val_probe.py`](../../evidence/val_probe.py), which no `make`
   target runs.

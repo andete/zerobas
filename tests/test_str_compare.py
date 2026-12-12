@@ -225,7 +225,7 @@ def run():
     ck_num('"B">="A" (true)', num_expr('"B">="A"'), -1)
 
     print("# --- D-RELSPACE: spaces after a compound relop, before a string RHS ---")
-    # The VG-8020's answers (scratchpad/relspace_run.out): a space after `<=` /
+    # The VG-8020's answers (evidence/relspace_run.out): a space after `<=` /
     # `>=` / `<>`, or between its two halves, is ignored. zerobas raised Type
     # mismatch for all of these until 2026-10-31; the one-character form was fine.
     for text, want in (('"A"<= "B"', -1), ('"A">= "B"', 0), ('"A"<>  "B"', -1),

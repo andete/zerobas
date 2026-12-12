@@ -2,9 +2,9 @@
 # Copyright (c) 2026 Joost Yervante Damad
 # SPDX-License-Identifier: BSD-2-Clause
 """The model and rule builders for FOR / NEXT's EXECUTABLE RULES (docs/spec-method.md §3a, docs/keywords/spec-plan.md
-region 5). The cases come from probes/basic/spec/kfor.py's committed run (scratchpad/KFR_run1.out, groups FX and FY).
+region 5). The cases come from probes/basic/spec/kfor.py's committed run (evidence/KFR_run1.out, groups FX and FY).
 
-THE MODEL IS AN INTERPRETER (goldfish pass 1, 2026-11-25, scratchpad/REVIEW-m2-gkwfor.md: the first model was a
+THE MODEL IS AN INTERPRETER (goldfish pass 1, 2026-11-25, evidence/REVIEW-m2-gkwfor.md: the first model was a
 per-case table, so no rule's law was ever computed). It runs each case's own line -- statement by statement, RESUME
 NEXT going on after an error, the probe's guard ending a loop at 21 runs -- with the FOR / NEXT laws the rules state:
 

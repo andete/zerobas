@@ -3,7 +3,7 @@
 # SPDX-License-Identifier: BSD-2-Clause
 """docs/bdos/BLOCKS.md's EXECUTABLE RULES (docs/spec-method.md §3a): the BDOS's block functions through $F37D, from the
 XBBLK1 probe (probes/bios/spec/xbblk1.asm documents the 13 cases and the 54-byte record: A, F, the FCB, the DTA's first
-13 bytes, HL after the call) on two reference rows: run 1 (scratchpad/XBBLK1_run1.out, the VG-8020 + NMS 1200) and
+13 bytes, HL after the call) on two reference rows: run 1 (evidence/XBBLK1_run1.out, the VG-8020 + NMS 1200) and
 run 2 (XBBLK1_run2.out, the CF-3300). The DTA's 128 bytes hold $40 + the case number + the offset before each case."""
 import os
 import re
@@ -111,7 +111,7 @@ def cases():
         return _cache["d"]
     d = {"ref": [], "zb": []}
     for run, row in RUNS:
-        t = open(os.path.join(ROOT, "scratchpad", run)).read()
+        t = open(os.path.join(ROOT, "evidence", run)).read()
         for who, key in (("ref", "ref"), ("zb", "ours")):
             b = bytes.fromhex(re.search(rf"CAP {key}\s*:\s*([0-9a-fA-F]+)", t).group(1))
             b += bytes(max(0, 54 * len(FN) - len(b)))
@@ -123,7 +123,7 @@ def cases():
                     c.fcb = list(r[2:39])
                 d[who].append(c)
     for run, row in RUNS2:
-        t = open(os.path.join(ROOT, "scratchpad", run)).read()
+        t = open(os.path.join(ROOT, "evidence", run)).read()
         for who, key in (("ref", "ref"), ("zb", "ours")):
             b = bytes.fromhex(re.search(rf"CAP {key}\s*:\s*([0-9a-fA-F]+)", t).group(1))
             b += bytes(max(0, 58 * len(FN2) - len(b)))
@@ -136,7 +136,7 @@ def cases():
                     c.fcb = list(r[2:39])
                 d[who].append(c)
     for run, row in RUNS3:
-        t = open(os.path.join(ROOT, "scratchpad", run)).read()
+        t = open(os.path.join(ROOT, "evidence", run)).read()
         for who, key in (("ref", "ref"), ("zb", "ours")):
             b = bytes.fromhex(re.search(rf"CAP {key}\s*:\s*([0-9a-fA-F]+)", t).group(1))
             b += bytes(max(0, 62 * len(FN3) - len(b)))
@@ -148,7 +148,7 @@ def cases():
                     c.fcb = list(r[2:39])
                 d[who].append(c)
     for run, row in RUNS4:
-        t = open(os.path.join(ROOT, "scratchpad", run)).read()
+        t = open(os.path.join(ROOT, "evidence", run)).read()
         for who, key in (("ref", "ref"), ("zb", "ours")):
             b = bytes.fromhex(re.search(rf"CAP {key}\s*:\s*([0-9a-fA-F]+)", t).group(1))
             b += bytes(max(0, 64 * len(FN4) - len(b)))
@@ -160,7 +160,7 @@ def cases():
                     c.fcb = list(r[2:39])
                 d[who].append(c)
     for run, row in RUNS5:
-        t = open(os.path.join(ROOT, "scratchpad", run)).read()
+        t = open(os.path.join(ROOT, "evidence", run)).read()
         for who, key in (("ref", "ref"), ("zb", "ours")):
             b = bytes.fromhex(re.search(rf"CAP {key}\s*:\s*([0-9a-fA-F]+)", t).group(1))
             b += bytes(max(0, 66 * len(FN5) - len(b)))
@@ -172,7 +172,7 @@ def cases():
                     c.fcb = list(r[2:39])
                 d[who].append(c)
     for run, row in RUNS6:
-        t = open(os.path.join(ROOT, "scratchpad", run)).read()
+        t = open(os.path.join(ROOT, "evidence", run)).read()
         for who, key in (("ref", "ref"), ("zb", "ours")):
             b = bytes.fromhex(re.search(rf"CAP {key}\s*:\s*([0-9a-fA-F]+)", t).group(1))
             b += bytes(max(0, 66 * len(FN6) - len(b)))
@@ -184,7 +184,7 @@ def cases():
                     c.fcb = list(r[2:39])
                 d[who].append(c)
     for run, row in RUNS7:
-        t = open(os.path.join(ROOT, "scratchpad", run)).read()
+        t = open(os.path.join(ROOT, "evidence", run)).read()
         for who, key in (("ref", "ref"), ("zb", "ours")):
             b = bytes.fromhex(re.search(rf"CAP {key}\s*:\s*([0-9a-fA-F]+)", t).group(1))
             b += bytes(max(0, 66 * len(FN7) - len(b)))
@@ -196,7 +196,7 @@ def cases():
                     c.fcb = list(r[2:39])
                 d[who].append(c)
     for run, row in RUNS8:
-        t = open(os.path.join(ROOT, "scratchpad", run)).read()
+        t = open(os.path.join(ROOT, "evidence", run)).read()
         for who, key in (("ref", "ref"), ("zb", "ours")):
             b = bytes.fromhex(re.search(rf"CAP {key}\s*:\s*([0-9a-fA-F]+)", t).group(1))
             b += bytes(max(0, 66 * len(FN8) - len(b)))
@@ -208,7 +208,7 @@ def cases():
                     c.fcb = list(r[2:39])
                 d[who].append(c)
     for run, row in RUNS9:
-        t = open(os.path.join(ROOT, "scratchpad", run)).read()
+        t = open(os.path.join(ROOT, "evidence", run)).read()
         for who, key in (("ref", "ref"), ("zb", "ours")):
             b = bytes.fromhex(re.search(rf"CAP {key}\s*:\s*([0-9a-fA-F]+)", t).group(1))
             b += bytes(max(0, 66 * len(FN9) - len(b)))
@@ -220,7 +220,7 @@ def cases():
                     c.fcb = list(r[2:39])
                 d[who].append(c)
     for run, row in RUNS10:
-        t = open(os.path.join(ROOT, "scratchpad", run)).read()
+        t = open(os.path.join(ROOT, "evidence", run)).read()
         for who, key in (("ref", "ref"), ("zb", "ours")):
             b = bytes.fromhex(re.search(rf"CAP {key}\s*:\s*([0-9a-fA-F]+)", t).group(1))
             b += bytes(max(0, 66 * len(FN10) - len(b)))
@@ -232,7 +232,7 @@ def cases():
                     c.fcb = list(r[2:39])
                 d[who].append(c)
     for run, row in RUNS11:
-        t = open(os.path.join(ROOT, "scratchpad", run)).read()
+        t = open(os.path.join(ROOT, "evidence", run)).read()
         for who, key in (("ref", "ref"), ("zb", "ours")):
             b = bytes.fromhex(re.search(rf"CAP {key}\s*:\s*([0-9a-fA-F]+)", t).group(1))
             b += bytes(max(0, 66 * len(FN11) - len(b)))
@@ -244,7 +244,7 @@ def cases():
                     c.fcb = list(r[2:39])
                 d[who].append(c)
     for run, row in RUNS12:
-        t = open(os.path.join(ROOT, "scratchpad", run)).read()
+        t = open(os.path.join(ROOT, "evidence", run)).read()
         for who, key in (("ref", "ref"), ("zb", "ours")):
             b = bytes.fromhex(re.search(rf"CAP {key}\s*:\s*([0-9a-fA-F]+)", t).group(1))
             b += bytes(max(0, 66 * len(FN12) - len(b)))
@@ -256,7 +256,7 @@ def cases():
                     c.fcb = list(r[2:39])
                 d[who].append(c)
     for run, row in RUNSR:
-        t = open(os.path.join(ROOT, "scratchpad", run)).read()
+        t = open(os.path.join(ROOT, "evidence", run)).read()
         for who, key in (("ref", "ref"), ("zb", "ours")):
             b = bytes.fromhex(re.search(rf"CAP {key}\s*:\s*([0-9a-fA-F]+)", t).group(1))
             b += bytes(max(0, 66 * len(FNR) - len(b)))

@@ -5,7 +5,7 @@ SPDX-License-Identifier: BSD-2-Clause
 
 # `WRTVDP` (sub-ROM $012D) — write a VDP register
 
-> **Spec:** DRAFT 1 (2026-11-23): MEASURED on the HB-F900, NMS 8250 and FS-A1WSX ([xwv.asm](../../../probes/bios/spec/xwv.asm), [scratchpad/AE_xwv_msx2.out](../../../scratchpad/AE_xwv_msx2.out), decoded by [xwv_decode.py](../../../scratchpad/xwv_decode.py) into [scratchpad/AE_xwv_msx2_decoded.out](../../../scratchpad/AE_xwv_msx2_decoded.out)). "Phase 1" = the first 43 records (two RAM windows); "phase 3" = the 53 records added 2026-11-23 (every C 0-46 plus six C 0 variants, each with a diff of the whole work area $F380-$FFFE and the first eight port $99 bytes).
+> **Spec:** DRAFT 1 (2026-11-23): MEASURED on the HB-F900, NMS 8250 and FS-A1WSX ([xwv.asm](../../../probes/bios/spec/xwv.asm), [evidence/AE_xwv_msx2.out](../../../evidence/AE_xwv_msx2.out), decoded by [xwv_decode.py](../../../evidence/xwv_decode.py) into [evidence/AE_xwv_msx2_decoded.out](../../../evidence/AE_xwv_msx2_decoded.out)). "Phase 1" = the first 43 records (two RAM windows); "phase 3" = the 53 records added 2026-11-23 (every C 0-46 plus six C 0 variants, each with a diff of the whole work area $F380-$FFFE and the first eight port $99 bytes).
 >
 > Goldfish pass 1 (test writer) 2026-11-23: 6 findings, 4 measured, 1 moved to open, 1 corrected in wording (phase 3 added for it).
 
@@ -62,11 +62,11 @@ Shared facts — the register set, the copies, the ports, the recording:
 C-BIOS's MSX2 / MSX2+ builds (the subject) write every register directly with its copy, but: C 0 never writes R#9
 (B bit 0 set or not, phase 3);
 the MSX2+ build keeps no copy for R#25-R#27; out A = B, F $A0 / $A8, B $00 (the references: A $00, F $44, B kept)
-([scratchpad/AE_xwv_msx2.out](../../../scratchpad/AE_xwv_msx2.out)).
+([evidence/AE_xwv_msx2.out](../../../evidence/AE_xwv_msx2.out)).
 
 ## On the turbo R
 
-Measured 2026-11-23 (D-TRSPEC) on the FS-A1GT / FS-A1ST: WRTVDP's results are the FS-A1WSX's, on both models. What differs is the machine and the timing: $FFF8 = $FF, $FFFD-$FFFE = $F054 (CHGCPU's stack cell), VDP R#16 = $0F as the boot leaves it (so phase 3's case C $10 computes B = $00 and changes $FFEF), JIFFY / INTCNT / SCNCNT and power-on cells [M] ([AE_trall/xwv.out](../../../scratchpad/AE_trall/xwv.out); overview: [turbor/remeasured.md](../../turbor/remeasured.md)).
+Measured 2026-11-23 (D-TRSPEC) on the FS-A1GT / FS-A1ST: WRTVDP's results are the FS-A1WSX's, on both models. What differs is the machine and the timing: $FFF8 = $FF, $FFFD-$FFFE = $F054 (CHGCPU's stack cell), VDP R#16 = $0F as the boot leaves it (so phase 3's case C $10 computes B = $00 and changes $FFEF), JIFFY / INTCNT / SCNCNT and power-on cells [M] ([AE_trall/xwv.out](../../../evidence/AE_trall/xwv.out); overview: [turbor/remeasured.md](../../turbor/remeasured.md)).
 
 ## Open (not measured)
 

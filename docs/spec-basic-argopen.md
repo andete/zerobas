@@ -1,7 +1,7 @@
 # D-ARGOPEN — one prologue for LEFT$ / RIGHT$ / MID$, and the knife that changed the design
 
-*2026-08-30. `basic/str-engine.asm`. Probe `scratchpad/ngram8_probe.py` (24
-rows), knives `scratchpad/argopen_knives.py`. Low region **66 -> 107 B free**
+*2026-08-30. `basic/str-engine.asm`. Probe `evidence/ngram8_probe.py` (24
+rows), knives `evidence/argopen_knives.py`. Low region **66 -> 107 B free**
 (a reading; run `make basic-reloc`).*
 
 ## 1. The duplicate
@@ -83,7 +83,7 @@ trade.
 
 ## 5. Verification
 
-`scratchpad/ngram8_probe.py` **0 DIFF of 24** (four malformed-call rows added
+`evidence/ngram8_probe.py` **0 DIFF of 24** (four malformed-call rows added
 here). `make penderr-acceptance` 61/61, `o.pt.left` — the row that caught the
 original frame bug — reading 11 on all three. `make unit-test` ALL 59 PASSED.
 Full battery green.

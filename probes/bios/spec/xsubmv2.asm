@@ -12,7 +12,7 @@
 ;   +8 CMASK after, +9 A, +10 F after the move, +11/+12 X, +13/+14 Y, +15 RG9SAV ($FFE8) and +16 ACPAGE at the call,
 ;   +17/+18 BC, +19/+20 DE, +21/+22 HL after, +23 the F of `ld a, i` right after the return (bit 2 = IFF2).
 ; Run: python3 -u probes/bios/biosl_run.py probes/bios/spec/xsubmv2.asm --row msx2all
-; Decode: python3 scratchpad/xsubmv2_decode.py scratchpad/AE_xsubmv2_msx2.out
+; Decode: python3 evidence/xsubmv2_decode.py evidence/AE_xsubmv2_msx2.out
 ;
 ; CLEAN-ROOM: 100% own code; published BIOS entries and work-area cells.
 ;

@@ -79,7 +79,7 @@ chg:
                 call    CALSLT
                 ; the CONTRACT only -- +1 = Cy, +2 =
                 ; B (1 unchanged / 0 unknown / $FF changed); A and HL differ in the
-                ; "unknown" rows (scratchpad/dskchg_ours3.out), outside it. The DPB
+                ; "unknown" rows (evidence/dskchg_ours3.out), outside it. The DPB
                 ; refreshed on "unknown" is captured after the records.
                 ld      d, b
                 push    af

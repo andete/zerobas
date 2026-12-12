@@ -9,7 +9,7 @@ BASIC prints the stored value; every row runs with the key line ON and again wit
 (`<row>/off`). On the VG-8020 DRAWING THE KEY LINE ends a pending header: DSPFNK -> 0 either
 way; INITXT, INIT32, CHGMOD 0 / 1 and a text CLS -> 0 with the line on (they redraw it) and
 1 with KEY OFF; INIGRP, INIMLT, TOTEXT, SETTXT, SETT32, ERAFNK, KILBUF -> 1
-(scratchpad/CV_grphed2.out, CV_grphed_keyoff.out, CV_grphed_dspfnk.out; D-GRPHEDCLS2 -- the
+(evidence/CV_grphed2.out, CV_grphed_keyoff.out, CV_grphed_dspfnk.out; D-GRPHEDCLS2 -- the
 first rule, "the text clear does it", had only the key-on rows). Black box: one work-area cell.
 
     python3 -u probes/basic/basic_probe_grphed.py [ROW ...]      (`make grphed-acceptance`)

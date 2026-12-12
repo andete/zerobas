@@ -378,7 +378,7 @@ def program(kind: str, stmt: str) -> list[str]:
 # `]`. Neither prompt is a bracket, so the reading is prompt-independent BY
 # CONSTRUCTION. That argument is not what this rests on: the whole report was
 # diffed row-by-row against a run taken BEFORE the conversion, and every row was
-# identical (scratchpad/sncap/rowdiff.py).
+# identical (evidence/sncap/rowdiff.py).
 SIG = probe_signal.Tally()
 
 
@@ -417,7 +417,7 @@ def run_side(side: str, only: list[str]) -> dict:
 
     ⚠️ AND THE DISK IS NOW ONE PER GROUP, NOT ONE PER CASE. That is a real
     reduction in isolation, and it is why this conversion is only allowed to
-    land with `scratchpad/batchcheck.py` green: if any case writes the image,
+    land with `evidence/batchcheck.py` green: if any case writes the image,
     a later case in the same group would see it and the rows would move."""
     cfg = SIDES[side]
     picked = [(lbl, kind, stmt) for lbl, kind, stmt in CASES

@@ -244,7 +244,7 @@ not have~~, and it is a robustness question rather than a parity one.
 > IS the power cut**, and the `.dsk` left behind is the artifact. The cut lands at
 > a chosen instant rather than a guessed one because the guest says when: the
 > program POKEs a sentinel after `PUT` and spins, and the script polls that byte
-> and exits the moment it appears. `scratchpad/putcut_probe.py`.
+> and exits the moment it appears. `evidence/putcut_probe.py`.
 >
 > | | clean `CLOSE` | CUT after `PUT` |
 > |---|---|---|

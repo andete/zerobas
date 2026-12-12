@@ -1,7 +1,7 @@
 # Copyright (c) 2026 Joost Yervante Damad
 # SPDX-License-Identifier: BSD-2-Clause
 """Unit test: the sub-ROM bridge lets a tenant write into the CALLER's stack frame
-(D-WSZERO S16.0, scratchpad/shblk_plan.md §4).
+(D-WSZERO S16.0, evidence/shblk_plan.md §4).
 
 On the machine a CALSLT tenant runs on the caller's own Z80 stack, so anything the
 caller keeps above its SP -- the string-heap parameter block that S16 moves onto the

@@ -75,8 +75,8 @@ normally wait for a touch with `10 IF PAD(0)=0 THEN 10` and then read
 `PAD(1)` and `PAD(2)`.
 
 Run on the VG-8020 and on zerobas on 2026-10-09; both print exactly this
-([`kwdoc_pad.out`](../../scratchpad/kwdoc_pad.out), from
-[`kwdoc_examples.py`](../../scratchpad/kwdoc_examples.py)).
+([`kwdoc_pad.out`](../../evidence/kwdoc_pad.out), from
+[`kwdoc_examples.py`](../../evidence/kwdoc_examples.py)).
 
 ## Differences from the reference
 
@@ -101,9 +101,9 @@ because its telling rows need a device plugged in.
   zerobas read 0 for both. Tracing the sound chip's port lines on the
   VG-8020 while the board touched the pad showed how the channel is selected
   and which line carries the button
-  ([padtrace_decode.out](../../scratchpad/padtrace_decode.out)); after the
+  ([padtrace_decode.out](../../evidence/padtrace_decode.out)); after the
   fix zerobas follows the pen the same way
-  ([rigfw_window_touchpad_zb_after_run.out](../../scratchpad/rigfw_window_touchpad_zb_after_run.out)).
+  ([rigfw_window_touchpad_zb_after_run.out](../../evidence/rigfw_window_touchpad_zb_after_run.out)).
 - **The button's result is kept, not re-measured on every change** (2026-09-28,
   D-PADWIN). Because the button test needs a visible emulator window, the
   sweep stores its verdict and warns when the touch-pad routine changes.

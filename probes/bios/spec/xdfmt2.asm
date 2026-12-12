@@ -1,7 +1,7 @@
 ; Copyright (c) 2026 Joost Yervante Damad
 ; SPDX-License-Identifier: BSD-2-Clause
 ;
-; XDFMT2 -- DSKFMT ($401C) round 2, answering review pass 1 (scratchpad/DFMT_review1.md): refusals on a
+; XDFMT2 -- DSKFMT ($401C) round 2, answering review pass 1 (evidence/DFMT_review1.md): refusals on a
 ; disk that is NOT the $F9 format (does a refusal write anything, or the $F9 format?); more invalid choices (6, 7, 8,
 ; $80, $FF: a masked or table-indexed check); a refusal with BC $1234 and HL $8800 (kept or constant?); a format with
 ; BC $3000 and HL $8400 (do HL / B follow the work area?). XDFMT1's frame and 38-byte record (probes/bios/spec/

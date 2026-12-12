@@ -2,7 +2,7 @@
 ; SPDX-License-Identifier: BSD-2-Clause
 ;
 ; XCHGCPU2 -- goldfish pass 1, docs/turbor/main/CHGCPU.md: xchgcpu.asm (same code, same record, same
-; decoder: scratchpad/xchgcpu_decode.py) with a new case table for what the first run left unpinned, on the two turbo
+; decoder: evidence/xchgcpu_decode.py) with a new case table for what the first run left unpinned, on the two turbo
 ; R references (--row turbor: FS-A1GT vs FS-A1ST):
 ;   0-3   A = $08, $10, $20, $88 from the Z80 (bits 3 / 4 / 5 alone, and bit 3 with the LED bit): the accept rule
 ;         "A AND $7F in 0-2" against "reject on bit 2 / bit 6 / mode 3 only";

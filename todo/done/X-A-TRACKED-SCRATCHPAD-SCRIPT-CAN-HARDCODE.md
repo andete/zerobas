@@ -1,13 +1,13 @@
-- [x] 🧹 **A TRACKED `scratchpad/` SCRIPT CAN HARDCODE THE AUTHOR'S ABSOLUTE
+- [x] 🧹 **A TRACKED `evidence/` SCRIPT CAN HARDCODE THE AUTHOR'S ABSOLUTE
       PATH, AND NOTHING CHECKS IT.** Filed 2026-08-26 by D-CITEPATH, which found
       `cd /Users/joost/projects/zerobas` inside one of the four `.sh` battery
       wrappers it was triaging. That one is gitignored, so it does not matter —
-      **but the class is not about `.sh`**: `scratchpad/*.py` IS tracked and
+      **but the class is not about `.sh`**: `evidence/*.py` IS tracked and
       shipped, and a tracked script with an absolute home directory in it
       resolves in a fresh clone and then does the wrong thing, which is worse
       than dangling. 🎯 The new citation gate proves the PATH exists; nothing
       asks whether the file it points at can RUN anywhere else. Unmeasured: the
-      denominator over `scratchpad/**` + `probes/**` + `tools/**` has not been
+      denominator over `evidence/**` + `probes/**` + `tools/**` has not been
       taken, and some hits will be legitimate (a C-BIOS checkout default). Cheap
       to sweep, a judgement to remediate.
       📏 **SWEPT AND FIXED 2026-08-26. THE DENOMINATOR IS 511 EXECUTABLE TRACKED
@@ -35,7 +35,7 @@
       ([`docs/spec-chokepoint-gate.md`](../../docs/spec-chokepoint-gate.md)).
       Denominator **495 files**.
       🔴 **AND IT IMMEDIATELY FOUND ONE THE FIX HAD MISSED.** The sweep above
-      reported *zero remaining*; `scratchpad/runline_knives.py` still hardcoded
+      reported *zero remaining*; `evidence/runline_knives.py` still hardcoded
       it. The sweep's regex required exactly one space before `=` and the file
       says `ROOT  = pathlib.Path(...)`. **The AST does not care about
       whitespace, and that is the whole argument for it.** Now 0, checked.

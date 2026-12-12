@@ -57,7 +57,7 @@ getalloc_body:
                 in      a, ($A8)
                 and     3
                 jr      z, ga_mnt
-                ; Evidence: scratchpad/AE_getalloc_b_scr.out.
+                ; Evidence: evidence/AE_getalloc_b_scr.out.
                 ld      a, e
                 ld      (DK_FCB_DRV), a
 ga_mnt:
@@ -90,7 +90,7 @@ ga_bc:
 ; ds_none: no (more) matching entry: A $FF, carry set, HL $00FF. Both references set the carry on every $FF
 ; answer (disk/docs/bdos/SFIRST.md, Errors); HL $00FF is the CF-3300's after an SFIRST that finds nothing.
 ; fren_miss is FOPEN's miss exit (clr_f306, scf, A $FF).
-; Evidence: scratchpad/AE_carry_sfirst.out.
+; Evidence: evidence/AE_carry_sfirst.out.
 ds_none:
                 ld      hl, $00FF
 fren_miss:
@@ -219,7 +219,7 @@ dsm_found:
                 ; DTA[14] stays 0; DTA[16..32] = entry[15..31]: the CF-3300 copies entry[15..21] raw too
                 ; (a PC-made disk's creation / access dates; DIR never reads them). Both pointers walk on
                 ; from where ldir_11 left them.
-                ; Evidence: probes/disk/dosl/d4dir.asm, scratchpad/dosl_d4_3.out.
+                ; Evidence: probes/disk/dosl/d4dir.asm, evidence/dosl_d4_3.out.
                 inc     hl
                 inc     hl
                 inc     hl                  ; HL = entry+15
@@ -240,7 +240,7 @@ dsm_found:
 ; made at XFER, where nothing else runs them. The same bytes move a sector from this ROM (xb_go, IY = FDC_STATUS)
 ; and, copied to XFER ($EF95, xb_inst) for a buffer in pages 0-1, through the page-2 window (IY = FDC_STATUS +
 ; $4000). Both references move such a sector with code in that page-3 area, page 1 RAM and the interface in page
-; 2, and switch both pages with ENASLT. Evidence: scratchpad/AE_pagecase_ram.out, scratchpad/AE_pagecase_slotw.out.
+; 2, and switch both pages with ENASLT. Evidence: evidence/AE_pagecase_ram.out, evidence/AE_pagecase_slotw.out.
 xb_blk:
 ; xb_ram -- (at XFER only) page 2 := this ROM (its registers at $BFxx), page 1 := the RAM, both with ENASLT ($0024:
 ; the BIOS's under BASIC, BR_ENASLT's page-3 switch under MSX-DOS); xb_go with C = 0 (no windows: an interrupt's
@@ -268,7 +268,7 @@ xb_blk:
 ; Ends at the 512th byte or when the command ends first (the status then says why). IY = the registers (+0 status,
 ; +3 data). C <> 0: the wait for the FIRST byte opens interrupt windows, two status reads per window -- a 2DD byte
 ; must be taken within 32 us of its DRQ. Clobbers A, B, E.
-; Evidence: scratchpad/fdcseq_win_diag.out, scratchpad/fdcdi_full.out.
+; Evidence: evidence/fdcseq_win_diag.out, evidence/fdcdi_full.out.
 xb_go:
                 ld      e, 2                ; two 256-byte halves
                 bit     5, b
@@ -374,7 +374,7 @@ drt_bnc:
 ; bdos_seqwrite_body: bdos_seqwrite (tier2-m26-spec.md); disk/fat.asm's bdos_seqwrite is a 3-byte `jp` thunk
 ; to here, so the body stays clear of the canonical $30 WRABS dispatch address $4720. No external code jumps
 ; into bsw_ok/bsw_full/bsw_err/wrbytes_add_recsize's middle.
-; Evidence: scratchpad/diskngram.py.
+; Evidence: evidence/diskngram.py.
 bdos_seqwrite_body:
                 ; The writer's state comes from this FCB, per call, as WRBLK's (wrblk_fcbstate + wrblk_seek): a
                 ; mount if never mounted, the entry from +25; then swr_pos
@@ -417,7 +417,7 @@ bsw_full:                                   ; disk full before any buffering: A 
                 ; The FIRST cluster is claimed at record 0, not at the first sector flush: the CF-3300's FCB has
                 ; +26 / +28 from its first SEQWRITE. The flush then finds BDOS_WRCLUS set and BDOS_WRSECIDX 0
                 ; (FMAKE's) and writes into it. No free cluster: A = 1 before any buffering.
-                ; Evidence: scratchpad/bdosfcb_run5.out.
+                ; Evidence: evidence/bdosfcb_run5.out.
 bsw_first:
                 ld      hl, 0               ; a new file: from cluster 2
                 call    fat_alloc_cluster   ; HL = the cluster, marked end-of-chain
@@ -429,7 +429,7 @@ bsw_first:
                 ; overwritten by another file's RDBLK (SECTOR_BUF is everyone's). Every record is written
                 ; through; a mid-sector record re-reads the sector as far as it is written (dout_write's
                 ; pattern); BDOS_WRBUFLEN is "bytes of this sector on disk".
-                ; Evidence: scratchpad/seqmix_run1.out.
+                ; Evidence: evidence/seqmix_run1.out.
 bsw_mid:
                 call    dout_secread        ; (FWR_CLUS, FWR_SECIDX) -> FAT_DBUF
                 jr      c, bsw_full
@@ -478,7 +478,7 @@ bsw_ok:
 ; the second fat_find is just IX+1 again.
 ; A deleted entry is $E5 and no longer matches, so the repeat ends. $FF only when the first pass finds
 ; nothing; an I/O error (2) is passed through.
-; Evidence: probes/disk/dosl/d5rendel.asm, scratchpad/dosl_d5_2.out.
+; Evidence: probes/disk/dosl/d5rendel.asm, evidence/dosl_d5_2.out.
 fdel_body:
                 push    de
                 call    fdel_one
@@ -547,7 +547,7 @@ rrnd_position:
 rrnd_pos_hl:                                ; srd_pos: HL = the record
                 ; The whole record (r0 / r1) positions it: r0 alone sent records past 255 to RR mod 256.
                 ; Held on the stack across mount / find / open (all clobber the registers).
-                ; Evidence: probes/bios/spec/xrrnd1.asm, scratchpad/XRRND1_run1.out.
+                ; Evidence: probes/bios/spec/xrrnd1.asm, evidence/XRRND1_run1.out.
                 push    hl                  ; [rec]
                 call    dta_from_dos
                                             ; BDOS_DTA := DOS_DTAPTR (the kernel's real SETDTA only touches DOS_DTAPTR)
@@ -563,7 +563,7 @@ rrnd_pos_hl:                                ; srd_pos: HL = the record
                 ; size and RDRND of a record just written would answer "past the end" (A = 1), where the
                 ; CF-3300 reads it. The FCB's +26 and +16..19 are kept current by every write
                 ; (wrblk_fcb_keep, wrrnd_extend) and filled by FOPEN.
-                ; Evidence: probes/disk/dosl/d6rand.asm, scratchpad/dosl_d6_2.out.
+                ; Evidence: probes/disk/dosl/d6rand.asm, evidence/dosl_d6_2.out.
                 call    fcb_fatst
                 call    fat_open            ; reset iterator to file start (FAT_FIRSTCLUS)
                 pop     hl                  ; HL = rec
@@ -629,7 +629,7 @@ rrnd_eof:
 wrrnd_body:
                 call    fcb_ix              ; IX = kernel FCB-copy pointer, its drive
                 ld      (ix+14), 0          ; +14 := 0, as RDRND's rdrnd_ex does: the CF-3300 clears it on an in-file WRRND too
-                                            ; Evidence: scratchpad/bdosfcb_run2.out.
+                                            ; Evidence: evidence/bdosfcb_run2.out.
                 call    rrnd_position
                 jr      c, wrrnd_ext        ; past EOF: wrrnd_ext grows the file (WRBLK's machinery)
                 ; SECTOR_BUF now holds the target sector (loaded by rrnd_position's seek
@@ -661,7 +661,7 @@ rrnd_finish:                                ; shared tail: dispatcher-flag rule,
                 ; No FAT write-back here: the CF-3300 writes no FAT sector during WRBLK / WRRND / WRZER calls,
                 ; only at FCLOSE. zerobas's FAT is a whole RAM image, so its write-back is FCLOSE's
                 ; (close_read -> fdu_write -> img_flush). clr_f306 touches A / F only.
-                ; Evidence: scratchpad/AE_fdcseq_calls.out.
+                ; Evidence: evidence/AE_fdcseq_calls.out.
                 push    af
                 call     clr_f306
                 pop     af
@@ -672,7 +672,7 @@ rrnd_finish:                                ; shared tail: dispatcher-flag rule,
 ; of 128 bytes by wrblk_body -- FCB +14..15 := 0 (WRBLK's 128 default; the CF-3300 leaves 0 there) -- with
 ; RR put back after (WRBLK advances it, WRRND does not), then WRRND's own success tail; a failure keeps
 ; WRBLK's A (1 full, 2 I/O). IX = the FCB copy (wrrnd_body set it).
-; Evidence: probes/disk/wrzer.asm, scratchpad/bdosx9_stock.out, scratchpad/wrzer_stock3.out.
+; Evidence: probes/disk/wrzer.asm, evidence/bdosx9_stock.out, evidence/wrzer_stock3.out.
 wrrnd_ext:                                  ; (a record past 1 MB: wrblk_huge answers
                 push    ix                  ; disk full, A = 1, passed on below)
                 pop     de                  ; DE = the FCB copy (wrblk_body's input)

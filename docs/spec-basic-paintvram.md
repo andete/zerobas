@@ -6,8 +6,8 @@ SPDX-License-Identifier: BSD-2-Clause
 
 **2026-08-25.** Subject: `sub/graphics.asm` `gfx_paint_row` / `gfx_span_bytes`.
 Gate: `probes/basic/basic_probe_graphics.py` **PHASE H-V** (new) and PHASE H's
-new `paint_then_pset`. Scope instrument: `scratchpad/vram_fidelity.py`.
-Stopwatch: `scratchpad/paint_stopwatch.py`, method in
+new `paint_then_pset`. Scope instrument: `evidence/vram_fidelity.py`.
+Stopwatch: `evidence/paint_stopwatch.py`, method in
 [`spec-probe-budget.md`](spec-probe-budget.md) §6.
 
 ## 1. The finding
@@ -45,7 +45,7 @@ which nibble currently holds what.
 
 ## 3. Scope was MEASURED, and it is PAINT-only
 
-`scratchpad/vram_fidelity.py`, eight primitives × three machines, **both** tables
+`evidence/vram_fidelity.py`, eight primitives × three machines, **both** tables
 captured live (12288 bytes per side):
 
 | primitive | pre-fix |
@@ -178,7 +178,7 @@ counts it instead of arguing it.
 
 ### 7.1 Counted, not argued
 
-`scratchpad/paint_callcount.py` drives the REAL `gfx_paint_op` in the host Z80
+`evidence/paint_callcount.py` drives the REAL `gfx_paint_op` in the host Z80
 sim (tests/msxtest) with the three VDP-touching leaves trapped and counted, over
 three box sizes so the SCALING is measured rather than assumed. `gfx_paint_read`
 = 2 VDP reads (pattern + colour, each with the fetch-window settle);

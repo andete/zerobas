@@ -67,7 +67,7 @@
 ; its code in DISKOP_ERR, so a pending code is raised; else nothing read is ERR 55;
 ; else the item's bytes stand.
 ; raise_error resets SP, so the callers' pushes need no unwinding.
-; Evidence: scratchpad/ejectsweep_run.out.
+; Evidence: evidence/ejectsweep_run.out.
 seq_end:
                 call    se_pending          ; 0 without a disk ROM
                 or      a
@@ -83,7 +83,7 @@ seq_end:
 ; FILES with A = CHRGTR's byte, LFILES with A = 1 and CHRGTR's flags. The disk ROM
 ; decodes, raises its own errors and leaves through NEWSTT. There is one entry, so
 ; the presence gate cannot be skipped by a second head.
-; Evidence: scratchpad/AE_fbfiles_entry.out, scratchpad/nodiskgap_probe.py.
+; Evidence: evidence/AE_fbfiles_entry.out, evidence/nodiskgap_probe.py.
 ex_lfiles:
                 call    zb_chrgtr
                 ld      a,1                 ; LFILES (`ld` keeps CHRGTR's flags)
@@ -166,7 +166,7 @@ new_prog_quiet:
 ; (MEMSIZ / FRETOP / FILTAB / NULBUF) keep the cells by the general rule, through
 ; CLEAR and MAXFILES.
 ; Out: HL = STKTOP. Clobbers AF, DE.
-; Evidence: scratchpad/AE_hrunc_when.out, scratchpad/AE_nmshost_sysdata.out, scratchpad/stke_memman.out.
+; Evidence: evidence/AE_hrunc_when.out, evidence/AE_nmshost_sysdata.out, evidence/stke_memman.out.
 layout_from_himem:
                 ld      hl,(HIMEM)
                 ld      de,-$218
@@ -264,7 +264,7 @@ dev_cas:
 ; has already evaluated: STRPTR = it, HL = the relop after it. Joins ev_logic exactly
 ; where its own string probe would: the sentinel, a [guard] for cl_str to drop, then
 ; the relational level and looser (`INKEY$="A" AND X` too).
-; Evidence: scratchpad/catcopy_measure.out.
+; Evidence: evidence/catcopy_measure.out.
 eval_slhs:
                 push    ix
                 call    set_factyp2
@@ -279,7 +279,7 @@ evl_slhs:
 
 ; MS-BASIC's file-name parse ($6A0E), which a disk ROM's FILES calls (CALBAS): the name is a string
 ; expression at HL; out as ms_fname (FILNAM, HL past the expression, A = D = the drive).
-; Measured: scratchpad/AE_nmscalbas_ref.out.
+; Measured: evidence/AE_nmscalbas_ref.out.
     IF BASICINT_PINS
                 ds      $6A0E - $, $00
     ENDIF
@@ -343,7 +343,7 @@ var_load_fac:
 ; Evidence: tools/dupspan_indep.py.
 ; MS-BASIC's "the block of file A" location ($6A6D): in A = the file number; out HL = its block, A = the
 ; mode byte at it, flags `and a`'s (Z: not open), BC kept. A disk ROM's LOF / LOC (the NMS 1200's) calls it
-; (CALBAS). Measured on the reference: scratchpad/AE_nmscalbas_ref.out (DE comes back 4 there, kept here).
+; (CALBAS). Measured on the reference: evidence/AE_nmscalbas_ref.out (DE comes back 4 there, kept here).
 ; Body: ms_blk (basic/nisrc.inc). The blocks around it are ordered to put a boundary here.
     IF BASICINT_PINS
                 ds      $6A6D - $, $00
@@ -373,7 +373,7 @@ vlf_value:
 ; VG-8020, it asks for the REST with `?? ` and goes on with the NEXT variable
 ; (`INPUT "P4";D,E,F` typed `1`, `2`, `3` on three lines is 1 2 3).
 ; HL = the program text at that variable.
-; Evidence: scratchpad/inputcont_measure.out.
+; Evidence: evidence/inputcont_measure.out.
 inpc_cont:
                 ld      a,'?'
                 call    CHPUT
@@ -519,7 +519,7 @@ ex_on_interval:
 ; row above the cursor Enter left at column 1 of the next row; row 23 after the bottom row's scroll)
 ; gets $AF. The carry (CTRL+STOP / CTRL+C) and F ride through. BASIC's own reads (the prompt, INPUT,
 ; AUTO) call read_line directly.
-; Evidence: scratchpad/XLIN3_run4.out.
+; Evidence: evidence/XLIN3_run4.out.
 rl_inl_bios:
                 ld      a,(CSRY)
                 dec     a
@@ -546,7 +546,7 @@ rlb_mark:                                   ; A = row (1-24): LINTTB[A] := $AF
 ; --- ev_f_nonlet_far: a factor that is no letter, no literal token ---------------
 ; ev_f_nonlet's head: `&` goes to evnl_amp; NOT is handled here; anything else returns to
 ; ev_f_nonlet's digit / missing-operand tail.
-; Evidence: scratchpad/basicint_probe.out.
+; Evidence: evidence/basicint_probe.out.
 ev_f_nonlet_far:
                 cp      '&'                 ; `&B` stays TEXT in the line
                 jp      z,evnl_amp
@@ -556,7 +556,7 @@ ev_f_nonlet_far:
 ; takes NOT there as at an expression's start (over a whole comparison-level expression) and its
 ; result is the operand: -2, 2, 1. At an expression's start basic/expr.asm's cl_opnd_lo takes NOT
 ; and never gets here.
-; Evidence: scratchpad/KOP_run1.out.
+; Evidence: evidence/KOP_run1.out.
                 inc     ix                  ; past NOT
                 call    evnf_rel            ; DE / FAC = the comparison-level operand
                 ld      a,(FACTYP)
@@ -755,8 +755,8 @@ zb_error:
 ; BLOAD a disk ROM points this routine's return word at its own code.
 ; ms_fname_merg / ms_fname_save (LOAD, RUN and MERGE; SAVE) push their hook cell under the frame, so the final
 ; `ret` enters H.MERG / H.SAVE with those registers and the cell's own return comes back to the caller.
-; Evidence: scratchpad/AE_pardslot_ref.out (only BSAVE's and BLOAD's slot 3 changes at H.PARD),
-; scratchpad/AE_chanall_ref.out (NODE, MERG and SAVE's registers).
+; Evidence: evidence/AE_pardslot_ref.out (only BSAVE's and BLOAD's slot 3 changes at H.PARD),
+; evidence/AE_chanall_ref.out (NODE, MERG and SAVE's registers).
 ms_fname_merg:
                 ld      c,low H_MERG
                 db      $11                 ; ld de,nn: steps over the next 2-byte load
@@ -885,7 +885,7 @@ pdfcb_resume:
 ; drive, which waits for a disk) are not errors. Bound per build as pdf_badname is: sub/bload.asm
 ; keeps bl_load_error for BLOAD.
 
-; Evidence: scratchpad/drvname_run.out.
+; Evidence: evidence/drvname_run.out.
 fname_expr:
                 call    skip_spaces         ; leading spaces are this routine's job
                 call    str_eval            ; STRPTR -> [len][ptr]; HL past the expr
@@ -957,7 +957,7 @@ input_common:
                 ; As PRINT#'s: 61 on a RANDOM channel, 52 on one open FOR OUTPUT / APPEND, both
                 ; trappable. The cursor STAYS PUSHED across both raises: raise_error resets SP from
                 ; SAVSTK and reads no HL.
-                ; Evidence: scratchpad/chdir_run.out.
+                ; Evidence: evidence/chdir_run.out.
                 cp      4
                 jp      z,sid_badmode
                 dec     a                   ; a channel must be open for INPUT (1);
@@ -971,7 +971,7 @@ inp_readvar:
                 ; A NUMERIC target goes to input.asm's inp_numitem; LINE INPUT # comes straight
                 ; back to inp_str from there.
                 ; (rl_vst above: CF = the name is a string ('$'/DEFSTR))
-                ; Evidence: scratchpad/inpnum_run.out.
+                ; Evidence: evidence/inpnum_run.out.
                 jp      nc,inp_numitem
 inp_str:
                 call    str_target_parse    ; string-var target: type-check, parse,
@@ -1048,7 +1048,7 @@ ris_notlf:
                 ; A field's LEADING blanks are not data: `INPUT #1,A$` of " 5 " (what PRINT #1,5
                 ; writes) is "5 " on the CF-3300 and `INPUT A$` typed "  AB" is "AB" on the VG-8020;
                 ; trailing and embedded blanks stay. Console and file share this field reader.
-                ; Evidence: scratchpad/inpstr_run.out.
+                ; Evidence: evidence/inpstr_run.out.
                 cp      ' '
                 jr      nz,ris_nb
                 ld      a,(IN_RDLEN)
@@ -1096,7 +1096,7 @@ ris_quoted:
                 ; Past the closing quote, and not the comma: typed at the console, anything but a
                 ; blank is `?Redo from start` on the VG-8020 (`"AB"CD`, `"AB" CD`, `"AB""`), while
                 ; `"AB"  ` and `"AB" ,CD` read AB.
-                ; Evidence: scratchpad/inpquote_console.out.
+                ; Evidence: evidence/inpquote_console.out.
                 ld      a,c
                 cp      ' '
                 jr      z,ris_lp
@@ -1115,7 +1115,7 @@ ris_setq:
 ; FIELD drops it on both. Tape ignores it: its byte source has no CR LF pairing, and keeping the
 ; LF there would start every line with one.
 ; Sited after an unconditional jump: the quote arm's `jr z,ris_setq` must not fall into it.
-; Evidence: scratchpad/inplf_grid2.out.
+; Evidence: evidence/inplf_grid2.out.
 ris_lf:
                 ld      c,a                 ; C = $0A
                 ld      a,(FCH_RDMODE)
@@ -1169,7 +1169,7 @@ chget_getbyte:
 
 ; ms_bsave_ret -- $6E95, where MS-BASIC's BSAVE has its file-name parse return (H.PARD's stack word 3). A disk
 ; ROM takes BSAVE over by replacing that word; when none does, the parse returns here: Bad file name.
-; Measured on MSX BASIC 1.0 and 2.x (scratchpad/AE_pardret_ref.out).
+; Measured on MSX BASIC 1.0 and 2.x (evidence/AE_pardret_ref.out).
                 ds      $6E95 - $, $00
 ms_bsave_ret:
                 ld      a,56
@@ -1223,7 +1223,7 @@ ms_bload_ret:
 ; (`"AB"CD`) belongs to the NEXT read and stays (ni_numitem's tail, basic/vars.asm).
 ; out: CF set when the file ended (seq_end makes that error 55 only when nothing was read).
 ; Byte source: ni_take / ni_peek.
-; Evidence: scratchpad/inpquote_cas_run.out, scratchpad/inpquote_run.out.
+; Evidence: evidence/inpquote_cas_run.out, evidence/inpquote_run.out.
 ni_stritem:
                 xor     a
                 ld      (STRSCR),a
@@ -1518,7 +1518,7 @@ fdcc_clear:
                 ; variable's descriptor is the channel block's own bytes, so after
                 ; CLOSE `LEN(A$)` still reads the record, but a later OPEN + FIELD on
                 ; a channel that reuses the block silently rebinds it.
-                ; Evidence: scratchpad/flddesc_run.out.
+                ; Evidence: evidence/flddesc_run.out.
                 ld      a,(FCH_ACTIVE)      ; = the channel (fch_select made it active)
                 call    fch_modes_ptr
                 xor     a
@@ -1564,7 +1564,7 @@ ex_kill:
 ; hook protocol as KILL. The disk ROM looks the OLD file up first, then evaluates
 ; the NEW name (`NAME"X.DAT"AS 5` is ERR 53 with the old file absent, ERR 13 with it
 ; present; docs/spec-basic-dkname.md). See basic/PROVENANCE.md §NAME.
-; Evidence: scratchpad/nameexist_probe.py, scratchpad/sweep_tranche65.py.
+; Evidence: evidence/nameexist_probe.py, evidence/sweep_tranche65.py.
 ex_name:
                 call    zb_chrgtr
                 call    H_NAME
@@ -1651,7 +1651,7 @@ dsk_ascii_drive:
 ex_new:
                 ; NEW takes no argument: `20 NEW 1` is `Syntax error in 20` and the
                 ; program survives. The check comes FIRST, before anything is cleared.
-                ; Evidence: scratchpad/newarg_before.out.
+                ; Evidence: evidence/newarg_before.out.
                 call    stmt_bare_end       ; Z iff the statement ends here
                 jp      nz,stmt_error       ; anything else: ERR 2, nothing erased
                 call    clear_vars          ; NEW clears variables too

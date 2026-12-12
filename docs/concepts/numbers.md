@@ -78,7 +78,7 @@ excluded, trailing zeros included):
   `&B1111111111111111` is −1, a bare `&B` is 0, the number stops at the first
   character that is not 0 or 1 (`PRINT &B12` prints 1 and 2), and a
   seventeenth significant digit is `Overflow`
-  ([`ampb_after.out`](../../scratchpad/ampb_after.out)). `VAL("&B101")` is 5 on
+  ([`ampb_after.out`](../../evidence/ampb_after.out)). `VAL("&B101")` is 5 on
   both, and so is `&B101` read from `DATA`.
 - **Out of range**: `1E63` and `65535%` are `Overflow` (error 6) before
   anything on the typed line runs; `1E-65` silently becomes 0. A suffix after
@@ -177,8 +177,8 @@ Error 6
 Line 60 reads the four bytes of the single 1.5; line 90 is `Overflow` because
 the exponents of 1E62 and 9 add up to more than 63.
 Run on the VG-8020 and on zerobas on 2026-10-09; both print exactly this
-([`kwdoc_numbers.out`](../../scratchpad/kwdoc_numbers.out), from
-[`kwdoc_examples.py`](../../scratchpad/kwdoc_examples.py)).
+([`kwdoc_numbers.out`](../../evidence/kwdoc_numbers.out), from
+[`kwdoc_examples.py`](../../evidence/kwdoc_examples.py)).
 
 ## Differences from the reference
 
@@ -190,7 +190,7 @@ Run on the VG-8020 and on zerobas on 2026-10-09; both print exactly this
   a negative power as `1/(x^n)`, so negative powers inherit it: `.5^-23` is
   8388608.0000001 here and 8388608 there, because the 14-digit `.5^23` both
   machines compute has the reciprocal 8388608.000000088
-  ([`powneg_measure.out`](../../scratchpad/powneg_measure.out): of 191 differing
+  ([`powneg_measure.out`](../../evidence/powneg_measure.out): of 191 differing
   powers, zerobas is the closer in 182).
   Copying it was tried on 2026-07-13 and stopped at about 80 %: the deciding
   digit lies below the 14 the machine prints. Joost decided the same day to
@@ -209,7 +209,7 @@ Run on the VG-8020 and on zerobas on 2026-10-09; both print exactly this
   `-.25` were `Syntax error` here and `DATA 40000` read back as −25536, because
   `READ` parsed integers only. It now uses the same number reader as
   [`INPUT`](../keywords/INPUT.md) and `VAL`
-  ([`readflt_after.out`](../../scratchpad/readflt_after.out)).
+  ([`readflt_after.out`](../../evidence/readflt_after.out)).
 - **`TAN(1E38)`** (fixed 2026-11-04, D-TANBIG): `Overflow` on both machines.
 - **RAM usage** is not proven: same free memory used, different work-area
   cells written.
@@ -224,8 +224,8 @@ Run on the VG-8020 and on zerobas on 2026-10-09; both print exactly this
   twelve places down and stored with leading zero digits. A 14-digit number
   such as `1.2345678901234E-5` lost its last five digits the same way. Adding or
   subtracting zero now returns the other number unchanged, as on the VG-8020
-  ([readings](../../scratchpad/dblnorm3_measure.out),
-  [after](../../scratchpad/dblnorm3_after.out)).
+  ([readings](../../evidence/dblnorm3_measure.out),
+  [after](../../evidence/dblnorm3_after.out)).
 
 - **An exponent whose digits run past 9999 wrapped** (fixed 2026-11-04,
   D-EXPWRAP). The tokeniser builds an exponent digit by digit, times ten each
@@ -240,7 +240,7 @@ Run on the VG-8020 and on zerobas on 2026-10-09; both print exactly this
   the statement after a failing one read them as text, so a 0 byte ended the
   line and `&H3A` (the code of `:`) ended the statement: after a trapped
   `Overflow` in `PRINT 1E62*9:PRINT "A"` zerobas skipped `PRINT "A"`
-  ([`resnext_run.out`](../../scratchpad/resnext_run.out)). It now steps over
+  ([`resnext_run.out`](../../evidence/resnext_run.out)). It now steps over
   each number whole; `make resnext-acceptance` holds it.
 - **`&B` binary numbers were `Syntax error`** (fixed 2026-10-09, D-AMPB).
   Both machines keep `&B101` as the typed characters in a program line; the

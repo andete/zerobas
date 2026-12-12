@@ -5,7 +5,7 @@ r"""D-FCBHDR (D-FCBSHAPE's left-over, TIER 4): the FCB header bytes a program
 can PEEK through VARPTR(#n) -- the MODE at +0, the DEVICE at +4, the buffer
 POSITION at +6 -- against the reference that owns the device.
 
-scratchpad/fcbfields_probe.py measured the layout on the references only
+evidence/fcbfields_probe.py measured the layout on the references only
 (VG-8020 CRT: `02 .. .. .. FD .. 00`, CF-3300 disk OUTPUT `02 .. .. .. 01 ..
 00 -> 02 -> 03`); ours read 255 at +0 (varptrch_run.out `hdr`). The other
 header bytes are a pointer into the disk work area (+1/+2) or whatever RAM

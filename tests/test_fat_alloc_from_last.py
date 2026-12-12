@@ -4,7 +4,7 @@
 
 D-COPYSLOW step 3 S5 / Q4 (2026-12-01; Joost "From the caller's last cluster"): fat_alloc_cluster takes HL = the
 file's LAST cluster (0 or 1 = a new file) and scans from HL + 1, wrapping to 2. MEASURED on the CF-3300
-(scratchpad/m5alloc_probe.py, AE_m5_alloc.out): with A, B, C in clusters 9, 10, 11, KILL B, then APPEND to C ->
+(evidence/m5alloc_probe.py, AE_m5_alloc.out): with A, B, C in clusters 9, 10, 11, KILL B, then APPEND to C ->
 C's chain 11 -> 12 -> 13 -- B's freed 10 is left behind. zerobas's old M30 hint (= first free from 2) gave 11 -> 10.
 This replaces tests/test_fat_alloc_hint.py (the hint and its "same sequence as a from-2 scan" contract are gone).
 

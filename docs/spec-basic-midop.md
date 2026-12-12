@@ -6,7 +6,7 @@ SPDX-License-Identifier: BSD-2-Clause
 
 Status: **✅ SHIPPED.** 2026-08-26, on `f595a8d`. **9 rows × 3 machines,
 references unanimous on all 9, 4 DIFF → 0, +6 B of the page-0 LOW region**
-(main page 1 untouched). `scratchpad/midop_probe.py`
+(main page 1 untouched). `evidence/midop_probe.py`
 (`midop_base.out`, `midop_after.out`). Predictions pinned in
 `midop_predictions.md` before the probe ran once.
 
@@ -117,7 +117,7 @@ row set is 9 rows that all reach the tail.**
 
 ## 5. 🔬 Knives — and TWO instrument faults found while writing them
 
-`scratchpad/midop_knives.py` / `midop_knives.out`.
+`evidence/midop_knives.py` / `midop_knives.out`.
 
 | knife | cut | claim |
 |---|---|---|
@@ -153,7 +153,7 @@ sat at the *end* of the loop body. So the run exited leaving
 nothing about **when**. An `atexit` handler registered beside the read now covers
 the assert, the exception and the clean return alike. **A knife runner that can
 exit between the write and the restore is one that can silently corrupt whatever
-is measured next** — and every knife runner in `scratchpad/` shares this shape.
+is measured next** — and every knife runner in `evidence/` shares this shape.
 Filed.
 
 ---

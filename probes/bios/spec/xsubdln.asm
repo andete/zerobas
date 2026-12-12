@@ -17,7 +17,7 @@
 ;   +16 CSRY CSRX CNSDFG SCRMOD LINLEN CRTCNT LINL40 LINL32, +24 LINTTB (24) + $FBCA,
 ;   +56 27 x (spaces, first, last, matches), +164 row length, +165 name base (2), +191 $5E (sentinel).
 ; Run: python3 -u probes/bios/biosl_run.py probes/bios/spec/xsubdln.asm --row msx2all
-; Decode: python3 scratchpad/xsubdln_decode.py
+; Decode: python3 evidence/xsubdln_decode.py
 ;
 ; CLEAN-ROOM: 100% own code; published BIOS entries and work-area cells, the VDP's published ports.
 ;

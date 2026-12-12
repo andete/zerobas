@@ -1,6 +1,6 @@
 - [x] 🔴 **zerobas does NOT implement the `PLAY(n)` FUNCTION (background-queue
       status).** Found 2026-08-24 by the seam classifier
-      (`scratchpad/seam_classify.py`). `P=PLAY(0)` returns **-1** (voice 0
+      (`evidence/seam_classify.py`). `P=PLAY(0)` returns **-1** (voice 0
       playing) / **0** (idle) on both the VG-8020 and the CF-3300; on zerobas
       every `PLAY(0)` read raised **`Missing operand`** — the function form is
       unparsed. Separate from the `PLAY` STATEMENT surface. Unpriced; needs its
@@ -26,7 +26,7 @@
       low/sub walls unchanged. Includes **+1 B nothing predicted** — the 5 B
       dispatch arm pushed `jr z,ev_f_erlfn` out of relative range and it had to
       become a `jp`. Patch banked and VERIFIED: with it applied all **18 rows ×
-      3 machines** agree. `git apply scratchpad/playfn_impl.patch`.
+      3 machines** agree. `git apply evidence/playfn_impl.patch`.
       ✅ **LANDED 2026-08-28 — Joost spent the bytes.** Main page 1 was **110 B →
       61 B free on 2026-08-28**, the 49 B priced. Now GATED: 7 differential rows in
       `make play-acceptance` (`fn_dom_hi`/`fn_dom_neg` in `ERR_CASES`, and a new

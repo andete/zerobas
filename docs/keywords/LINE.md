@@ -100,8 +100,8 @@ the filled box reads 13 inside. Line 70 starts where the filled box ended,
 at (60,60).
 
 Run on the VG-8020 and on zerobas on 2026-10-09; both print exactly this
-([`kwdoc_line.out`](../../scratchpad/kwdoc_line.out), from
-[`kwdoc_examples.py`](../../scratchpad/kwdoc_examples.py)).
+([`kwdoc_line.out`](../../evidence/kwdoc_line.out), from
+[`kwdoc_examples.py`](../../evidence/kwdoc_examples.py)).
 
 ## Differences from the reference
 

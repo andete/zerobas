@@ -6,7 +6,7 @@
       📏 New exerciser BDOSXW (probes/disk/bdosxw.asm, build_bdosxw_disk.py; `bdos-acceptance` row BDOSXW): on a
       write-protected disk, FOPEN a file the disk holds (WPFILE.DAT, 1024 B), WRSEQ 128 B, WRBLK 512 B (record size 1),
       FCLOSE; the program's own DISKVE handler records its entry registers and the BDOS function in progress, and
-      answers Ignore ([`AE_g2_xw_bytes2.out`](../../scratchpad/AE_g2_xw_bytes2.out)):
+      answers Ignore ([`AE_g2_xw_bytes2.out`](../../evidence/AE_g2_xw_bytes2.out)):
         the CF-3300   handler calls: WRBLK, FCLOSE                 (2)
         zerobas       handler calls: WRSEQ, WRBLK, FCLOSE, FCLOSE  (4)
       Every call's registers agree (A = 0 drive A:, B = 1, C = $01 write / write-protect, the same DE / HL); every
@@ -18,15 +18,15 @@
       writes FCLOSE makes; measure first what the CF-3300 does with Retry at each (BDOSXW --answers) before changing
       the flush rule -- the buffered sector must still reach the disk on a writable one (bdos-acceptance's other rows).
       📏 **WHICH CALL MAKES WHICH WRITE (2026-12-02).** BDOSXW gained `--steps` (build_bdosxw_disk.py: drop records);
-      [`wpfile_steps.py`](../../scratchpad/wpfile_steps.py) -> [`AE_wpfile_steps.out`](../../scratchpad/AE_wpfile_steps.out), handler calls by the BDOS function in progress:
+      [`wpfile_steps.py`](../../evidence/wpfile_steps.py) -> [`AE_wpfile_steps.out`](../../evidence/AE_wpfile_steps.out), handler calls by the BDOS function in progress:
         FCLOSE alone (nothing written)   CF-3300 none                 zerobas none
         WRSEQ + FCLOSE                   CF-3300 FCLOSE x2            zerobas WRSEQ, FCLOSE x2
         WRBLK + FCLOSE                   CF-3300 WRBLK, FCLOSE        zerobas WRBLK, FCLOSE x2
       So TWO differences: (a) the CF-3300's WRSEQ only dirties its sector buffer -- FCLOSE writes it (the data,
       then the entry: 2) -- where ours writes through at WRSEQ; (b) after a WRBLK (written through on both, nothing
-      left dirty) the CF-3300's FCLOSE writes ONE sector, ours TWO. [`wpfile_fdc.py`](../../scratchpad/wpfile_fdc.py) (a write watchpoint on
-      the WD2793 command register, each command with the program's `curfn`; [`AE_wpfile_fdc.out`](../../scratchpad/AE_wpfile_fdc.out),
-      [`AE_wpfile_fdc_rw.out`](../../scratchpad/AE_wpfile_fdc_rw.out)): ours' FCLOSE writes the SAME sector twice, on a WRITABLE disk too -- it is not an
+      left dirty) the CF-3300's FCLOSE writes ONE sector, ours TWO. [`wpfile_fdc.py`](../../evidence/wpfile_fdc.py) (a write watchpoint on
+      the WD2793 command register, each command with the program's `curfn`; [`AE_wpfile_fdc.out`](../../evidence/AE_wpfile_fdc.out),
+      [`AE_wpfile_fdc_rw.out`](../../evidence/AE_wpfile_fdc_rw.out)): ours' FCLOSE writes the SAME sector twice, on a WRITABLE disk too -- it is not an
       error-path retry. ⚠️ The CF-3300's own data writes do not show at $7FB8 (WRBLK's data reached its image with no
       command logged there): its counts in that log are incomplete; only ours' are whole.
       🔍 (b)'s CAUSE, read in our source: close_read (disk/kernel.asm) calls cr_chkdir -> cr_dir -> cr_copy1/2 ->
@@ -52,18 +52,18 @@
       ✅ **(b) FIXED 2026-12-02 -- FCLOSE writes the entry ONCE.** The room: D-DISKCARVE moved dskio_ext (14 B, the
         $4010 entry's wrapper, entered only by init.asm's absolute `jp`) from in front of the $75A5 pin into the empty
         pad before $4FB8 (`padwatch.py` first: nothing enters $4FA7..$4FB7, the $4775 control fires 185x --
-        [`AE_dc_padwatch.out`](../../scratchpad/AE_dc_padwatch.out)). Then the split as priced: fat_dir_update = `call fat_dir_patch` / fdu_write;
+        [`AE_dc_padwatch.out`](../../evidence/AE_dc_padwatch.out)). Then the split as priced: fat_dir_update = `call fat_dir_patch` / fdu_write;
         cr_copy2 -> `jp fat_dir_patch`; close_read -> `call fdu_write`. 🔮 per variant: WRBLK + FCLOSE matches,
-        WRSEQ + FCLOSE and the four-call run still one over: HIT, all three ([`AE_wpfile_steps_after.out`](../../scratchpad/AE_wpfile_steps_after.out)).
+        WRSEQ + FCLOSE and the four-call run still one over: HIT, all three ([`AE_wpfile_steps_after.out`](../../evidence/AE_wpfile_steps_after.out)).
         Green: bdos-acceptance 34/34, dosdate, dossession 25/25, diskbasic 35/35, unit-test
-        (scratchpad/AE_wpfb_*.out). BDOSXW's pins 17 -> 10 ([`AE_wpfb_xw_bytes.out`](../../scratchpad/AE_wpfb_xw_bytes.out)): what is left is (a), WRSEQ's write-through.
+        (evidence/AE_wpfb_*.out). BDOSXW's pins 17 -> 10 ([`AE_wpfb_xw_bytes.out`](../../evidence/AE_wpfb_xw_bytes.out)): what is left is (a), WRSEQ's write-through.
         ➡️ (a) next: what the CF-3300 does on a sector CHANGE between WRSEQs (and with Retry) before designing a
         write-back buffer.
       📏 **(a) THE CF-3300's RULE, MEASURED (2026-12-02).** BDOSXW gained `--wrseq-n` (record 1 is N WRSEQs;
         wpfile_steps.py takes STEPS:N): WRSEQ x N, then FCLOSE, write-protected, Ignore --
-        N = 2 and 4: the CF-3300's handler calls FCLOSE, FCLOSE (2) ([`AE_wpfile_wrseqn.out`](../../scratchpad/AE_wpfile_wrseqn.out));
+        N = 2 and 4: the CF-3300's handler calls FCLOSE, FCLOSE (2) ([`AE_wpfile_wrseqn.out`](../../evidence/AE_wpfile_wrseqn.out));
         N = 5 (the 5th record crosses into the file's 2nd sector): WRSEQ, FCLOSE, FCLOSE (3)
-        ([`AE_wpfile_wrseq5_stock.out`](../../scratchpad/AE_wpfile_wrseq5_stock.out), the stock alone -- ours, writing through, makes 6 calls and trips the program's
+        ([`AE_wpfile_wrseq5_stock.out`](../../evidence/AE_wpfile_wrseq5_stock.out), the stock alone -- ours, writing through, makes 6 calls and trips the program's
         hang guard, as predicted). 🔮 "the dirty sector goes out when the writes LEAVE it": HIT. So the CF-3300: WRSEQ
         fills a buffered sector; moving to another sector writes the dirty one (its error surfaces at THAT WRSEQ);
         FCLOSE writes a dirty one, then the entry. Ours writes every record through.
@@ -75,7 +75,7 @@
         swap, DSKIO direct, MSX-DOS's warm boot) that each need measuring.
       📏 **(a)'s FLUSH POINTS, MEASURED (2026-12-02)** -- BDOSXW's record 2 is now any BDOS call (`--op2 FN[:DE[:HL]]`;
         wpfile_steps.py STEPS:N:OP2). WRSEQ x 1, then X, then FCLOSE, protected, Ignore -- does the CF-3300 write its
-        dirty sector AT X? ([`AE_wpfile_flushpts.out`](../../scratchpad/AE_wpfile_flushpts.out)):
+        dirty sector AT X? ([`AE_wpfile_flushpts.out`](../../evidence/AE_wpfile_flushpts.out)):
           RDSEQ, the same file                  no  (FCLOSE, FCLOSE)          🔮 no: HIT
           FOPEN another file (COMMAND.COM)      no                            🔮 yes: MISS
           SFIRST                                no                            🔮 yes: MISS
@@ -90,10 +90,10 @@
         regs ($02AC).
       📏 **THE LAST TWO, MEASURED (2026-12-02).** (1) RDABS of the DIRTY sector itself (WPFILE.DAT's sector 686): the
         CF-3300 returns the DISK's bytes (05 0C 13 ..), not the buffered WRSEQ record -- RDABS bypasses the buffer
-        ([`AE_wpfile_rdabsdirty.out`](../../scratchpad/AE_wpfile_rdabsdirty.out)). (2) Two files in turn (BDOSXW `--op2pre 1`: FOPEN COMMAND.COM, then
+        ([`AE_wpfile_rdabsdirty.out`](../../evidence/AE_wpfile_rdabsdirty.out)). (2) Two files in turn (BDOSXW `--op2pre 1`: FOPEN COMMAND.COM, then
         WRSEQ to it as record 2): the CF-3300's handler calls WRSEQ, FCLOSE, FCLOSE -- the 2nd file's WRSEQ writes the
         1st file's dirty sector (ONE data buffer for all files), and FCLOSE of the 1st file writes whatever is dirty
-        (the 2nd file's sector), then its entry ([`AE_wpfile_twofiles.out`](../../scratchpad/AE_wpfile_twofiles.out)). 🔮 one shared buffer: HIT; FCLOSE 1 call:
+        (the 2nd file's sector), then its entry ([`AE_wpfile_twofiles.out`](../../evidence/AE_wpfile_twofiles.out)). 🔮 one shared buffer: HIT; FCLOSE 1 call:
         MISS (it is 2).
         **THE CF-3300's RULE, WHOLE:** one data-sector buffer for all files; WRSEQ dirties it; it is written when a
         WRSEQ moves to another sector (any file's), at any FCLOSE, at DSKRST, and by WRBLK (which then leaves it
@@ -122,7 +122,7 @@
         🏗️ **Joost 2026-12-02: "Investigate what reference does"** -- measure the CF-3300's own buffer use first
         (black box: its buffers $EB95 / $ED95 / $EF95 are work-area RAM, readable): which buffer holds the dirty WRSEQ
         sector, and where FOPEN / SFIRST / RDABS / the mount put their sectors.
-      📏 **WHAT THE REFERENCE DOES (2026-12-02, as Joost asked):** [`wpfile_bufs.py`](../../scratchpad/wpfile_bufs.py) -> [`AE_wpfile_bufs.out`](../../scratchpad/AE_wpfile_bufs.out) --
+      📏 **WHAT THE REFERENCE DOES (2026-12-02, as Joost asked):** [`wpfile_bufs.py`](../../evidence/wpfile_bufs.py) -> [`AE_wpfile_bufs.out`](../../evidence/AE_wpfile_bufs.out) --
         BDOSXW on a writable disk, no FCLOSE, the span $EB95..$F194 read at the anchor and each 512 B buffer
         classified (work-area RAM; CLEAN-ROOM: a buffer that is not a recognisable sector is reported as "other", no
         bytes -- a span may hold the reference's RAM-resident code):
@@ -155,22 +155,22 @@
         dsm_p1_pre's scratch halves (SFIRST / SNEXT), cr_chkdir -- byte-neutral swaps (16 B usable still). The BASIC-side
         readers that do their OWN directory reads (NAME's hkn_stamp, COPY's hkm_sec, FILES, LOAD's hd_*) stay on
         FAT_DBUF for now. 🔮 ours' buffers read as the CF-3300's in all 7 wpfile_bufs scenarios: HIT
-        ([`AE_wpfile_bufs_s1.out`](../../scratchpad/AE_wpfile_bufs_s1.out)). Green: unit-test (108; tests/test_loadrun.py counted a read not into FAT_DBUF as a
+        ([`AE_wpfile_bufs_s1.out`](../../evidence/AE_wpfile_bufs_s1.out)). Green: unit-test (108; tests/test_loadrun.py counted a read not into FAT_DBUF as a
         data sector "in place" -- the directory read is now one: it excludes FAT_MBUF), bdos / bdos-cfhost /
-        bdos-nobasic 34/34, dossession 25/25, dosmode 6/6, diskbasic 35/35, fat-error (scratchpad/AE_s1_*.out).
+        bdos-nobasic 34/34, dossession 25/25, dosmode 6/6, diskbasic 35/35, fat-error (evidence/AE_s1_*.out).
         ➡️ S2 next: the mount's sectors.
       ✅ **S2 DONE (2026-12-02): the mount's sectors go to FAT_MBUF.** fat_geom_read reads through `rd_mbuf` (the old
         rd_dbuf tail, retargeted; its data-buffer callers -- dout_secread, NAME's hkn_stamp, COPY's hkm_sec, FILES --
         call rs_dbuf directly, the same 3 B), fat_media / the BPB synthesis, fat_mount's 8 BPB reads and dpb_fill's 4
         all read FAT_MBUF. Byte-neutral (16 B usable). tests/test_getdpb.py staged its boot sector in SECTOR_BUF: now
-        FAT_MBUF. 🔮 ours' buffers unchanged from S1 in the 7 scenarios: HIT ([`AE_wpfile_bufs_s2.out`](../../scratchpad/AE_wpfile_bufs_s2.out)). Green:
+        FAT_MBUF. 🔮 ours' buffers unchanged from S1 in the 7 scenarios: HIT ([`AE_wpfile_bufs_s2.out`](../../evidence/AE_wpfile_bufs_s2.out)). Green:
         unit-test 108, bdos x3 hosts, dossession, dosmode, diskbasic, fat-error, bootkeys, diskguard (12 SAME + the 2
-        KNOWN D-CARTCLAIM rows) -- scratchpad/AE_s2_*.out. ➡️ S3: RDABS's page-1 bounce.
+        KNOWN D-CARTCLAIM rows) -- evidence/AE_s2_*.out. ➡️ S3: RDABS's page-1 bounce.
       ✅ **S3 DONE (2026-12-02): DSKIO's page-1 bounce reads through FAT_MBUF.** dskio_next (driver.asm): a read
         whose destination is in $4000-$7FFF lands in $EB95, then P1_BLIT copies it -- not in $ED95, where a WRSEQ's
         dirty sector will wait. Byte-neutral. (Where the CF-3300 bounces a page-1 RDABS is not measured; DSKI$ already
         reads to $EB95 = WBUF.) 🔮 green: HIT -- unit-test, p1dta / p1multi / p1vec, bdos 34/34, dossession 25/25
-        (scratchpad/AE_wps3_*.out). ➡️ S4: the write-back itself (ROM room and RAM cells first).
+        (evidence/AE_wps3_*.out). ➡️ S4: the write-back itself (ROM room and RAM cells first).
       🧩 **S4 DESIGN (2026-12-02, read from the code; not built):**
         STATE: DBUF_DIRTY, a word = the dirty data sector, 0 = clean (a data sector is never sector 0) -- at $EFEE
           ($EFEE-$EFEF free since FAT_DEFER / FAT_WSEC were deleted, disk/equates.inc); zeroed at INIT.
@@ -196,10 +196,10 @@
         change BASIC PUT / GET, which is measured and relied on); WRSEQ's deferral + the flush before a record that
         starts a new sector ~20; the flush / clear points ~33. Against 16 B usable: a carve of ~85 B. Not from the
         main ROM's pads (the disk ROM runs on C-BIOS without zerobas's main ROM), not the sub ROM (full). Disk-ROM
-        candidates ([`AE_wps4_ngram.out`](../../scratchpad/AE_wps4_ngram.out), today's ROM): the largest repeated span saves ~12 B; several are FDC byte
+        candidates ([`AE_wps4_ngram.out`](../../evidence/AE_wps4_ngram.out), today's ROM): the largest repeated span saves ~12 B; several are FDC byte
         loops (fwd_byte / fdc_rd_byte, fwd_blk / fdc_rd_blk) -- a shared jump must stay OUTSIDE the timed loop.
         Disk corpus after S1-S3: tally as before but frayeng2 (the known flip) back to BOTH-RUN
-        ([`AE_wps123_diskcorpus.out`](../../scratchpad/AE_wps123_diskcorpus.out)).
+        ([`AE_wps123_diskcorpus.out`](../../evidence/AE_wps123_diskcorpus.out)).
         🏗️ **RULED (Joost 2026-12-02): "Carve and build S4 now"** -- asked with the ~100 B / ~85 B-carve figure and
         that the same room serves later tier-1 disk-ROM fixes; go ahead: carve, then build the write-back.
       🔨 **S4 piece 1 (2026-12-02): DBUF_DIRTY ($EFEE, word) declared and zeroed at INIT** (rh_init, +3 B in the
@@ -211,11 +211,11 @@
         pad: they need either a contiguous block freed by relocating an existing routine across pads, or chunks
         chained with `jp` (3 B a link). ➡️ NEXT: pick that, then dbuf_flush + the read_sector hook (through
         rh_check's `call` -- the $44F4 region has 9 B), WRSEQ's deferral, the flush / clear points.
-      🔨 **S4 CARVE, IN THE WORKING TREE (2026-12-02, not yet tested -- the emulator was busy):** scratchpad/wps4_mover.py
+      🔨 **S4 CARVE, IN THE WORKING TREE (2026-12-02, not yet tested -- the emulator was busy):** evidence/wps4_mover.py
         (one move at a time, a REAL rebuild after each, undo on failure; refuses any block with a jr / djnz) moved
         fcb_setrec -> $4462, p1_patch -> $77B8, dta_put_cnt -> $43A4, dpb_mnt -> $50D5, bb_term -> $47D1, op_lfiles ->
         $461D, hr_rdmain -> $46E6, verify_body -> $553C: the pad before $75A5 is **88 B contiguous** (was 7)
-        ([`AE_wps4_moves.out`](../../scratchpad/AE_wps4_moves.out)). Undone (did not fit): sltwrk_pub, seldsk_set, hk_format_gate, sv_load_error.
+        ([`AE_wps4_moves.out`](../../evidence/AE_wps4_moves.out)). Undone (did not fit): sltwrk_pub, seldsk_set, hk_format_gate, sv_load_error.
         movescout.py accepts a block ENDING in `jr` (auto_find's `jr hk_srcfind` went out of reach) -- the mover refuses.
         🧮 **S4's code, written out with its byte budget (read from the sites):**
           dbuf_chk (32 B) -- `call` at rh_check's head (+3 in the $44F4 pad's 9 B): HL = FAT_DBUF only; DBUF_DIRTY = DE
@@ -250,9 +250,9 @@
         p1*, fat-error green; the disk corpus unchanged.
       ✅ **(a) FIXED 2026-12-02 -- WRSEQ holds its sector, as the CF-3300. D-WPFILE CLOSED.** 🔮 "every handler call
         the CF-3300's": HIT in all 13 variants -- the four step variants, WRSEQ x 2 / 4 / 5, the five flush points,
-        two files in turn ([`AE_wps4v_steps.out`](../../scratchpad/AE_wps4v_steps.out); the N = 5 run reads on ours now: no longer 6 calls). BDOSXW's last
+        two files in turn ([`AE_wps4v_steps.out`](../../evidence/AE_wps4v_steps.out); the N = 5 run reads on ours now: no longer 6 calls). BDOSXW's last
         10 pins REMOVED: 0-byte-diff unexcused on all three hosts. Writable-disk regression green: bdos / bdos-cfhost /
         bdos-nobasic 34/34, dossession, dosdate, diskbasic, p1dta / p1multi / p1vec, fat-error, nobasic, unit-test 108
-        (scratchpad/AE_wps4v_*.out, AE_wps4b_unit-test.out). Docs: docs/bdos/RECORDS.md's summary states the rule; the
+        (evidence/AE_wps4v_*.out, AE_wps4b_unit-test.out). Docs: docs/bdos/RECORDS.md's summary states the rule; the
         D-WPFILE rows left FILES.md and RECORDS.md. Not covered (noted above): a BDOS WRSEQ from a BASIC program
         followed by PRINT# (dout_write fills FAT_DBUF without a read).

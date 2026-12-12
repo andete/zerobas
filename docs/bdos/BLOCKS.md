@@ -8,15 +8,15 @@ SPDX-License-Identifier: BSD-2-Clause
 > **Spec:** FINAL (2026-11-22), eleven measured rounds on two references, review passes 1 .. 9 answered;
 > pass 9's one new-behaviour item measured as a split between the references (UNSTABLE), so the review
 > stops under the small-call rule (docs/spec-method.md §7)
-> ([`scratchpad/BBLK_review1.md`](../../scratchpad/BBLK_review1.md),
-> [`scratchpad/BBLK_review2.md`](../../scratchpad/BBLK_review2.md),
-> [`scratchpad/BBLK_review3.md`](../../scratchpad/BBLK_review3.md),
-> [`scratchpad/BBLK_review4.md`](../../scratchpad/BBLK_review4.md),
-> [`scratchpad/BBLK_review5.md`](../../scratchpad/BBLK_review5.md),
-> [`scratchpad/BBLK_review6.md`](../../scratchpad/BBLK_review6.md),
-> [`scratchpad/BBLK_review7.md`](../../scratchpad/BBLK_review7.md),
-> [`scratchpad/BBLK_review8.md`](../../scratchpad/BBLK_review8.md),
-> [`scratchpad/BBLK_review9.md`](../../scratchpad/BBLK_review9.md)).
+> ([`evidence/BBLK_review1.md`](../../evidence/BBLK_review1.md),
+> [`evidence/BBLK_review2.md`](../../evidence/BBLK_review2.md),
+> [`evidence/BBLK_review3.md`](../../evidence/BBLK_review3.md),
+> [`evidence/BBLK_review4.md`](../../evidence/BBLK_review4.md),
+> [`evidence/BBLK_review5.md`](../../evidence/BBLK_review5.md),
+> [`evidence/BBLK_review6.md`](../../evidence/BBLK_review6.md),
+> [`evidence/BBLK_review7.md`](../../evidence/BBLK_review7.md),
+> [`evidence/BBLK_review8.md`](../../evidence/BBLK_review8.md),
+> [`evidence/BBLK_review9.md`](../../evidence/BBLK_review9.md)).
 > One page for WRBLK ($26), RDBLK ($27), WRZER ($28) and RDABS ($2F), sharing one probe.
 
 ## Summary
@@ -70,8 +70,8 @@ References: the Philips VG-8020 with an NMS 1200 disk interface (row `D`) AND th
 (row `C`). Ours: zerobas's disk build.
 
 **Evidence.** **[XK rNN]**: case `NN` on row `r` of the XBBLK1 probe -- run 1 for row D
-([`scratchpad/XBBLK1_run1.out`](../../scratchpad/XBBLK1_run1.out), `--row disk`), run 2 for row C
-([`scratchpad/XBBLK1_run2.out`](../../scratchpad/XBBLK1_run2.out), `--row cf3300`).
+([`evidence/XBBLK1_run1.out`](../../evidence/XBBLK1_run1.out), `--row disk`), run 2 for row C
+([`evidence/XBBLK1_run2.out`](../../evidence/XBBLK1_run2.out), `--row cf3300`).
 `probes/bios/spec/xbblk1.asm` documents the cases (SETDTA, FMAKE B.TXT, WRBLK 200 x 1, FCLOSE, FOPEN, RDBLK
 13 x 1, 20 x 1 from 190, 1 x 128, 1 x 128 from 1, FSIZE with record size 1, WRZER at 3, FSIZE with record
 size 128, RDABS sector 0) and the 54-byte record (A, F, the FCB, the DTA's first 13 bytes, HL); the DTA's
@@ -80,8 +80,8 @@ fill, so bytes 128 .. 199 are each machine's own RAM (UNSTABLE below). Case 0's 
 RAM). The disk is the project's generated image, whose boot sector is our own tool's.
 
 **[XK2 rNN]**: case `NN` on row `r` of the XBBLK2 probe (round 2, answering review pass 1) -- run 1
-([`scratchpad/XBBLK2_run1.out`](../../scratchpad/XBBLK2_run1.out), `--row disk`), run 2
-([`scratchpad/XBBLK2_run2.out`](../../scratchpad/XBBLK2_run2.out), `--row cf3300`).
+([`evidence/XBBLK2_run1.out`](../../evidence/XBBLK2_run1.out), `--row disk`), run 2
+([`evidence/XBBLK2_run2.out`](../../evidence/XBBLK2_run2.out), `--row cf3300`).
 `probes/bios/spec/xbblk2.asm` documents the cases (WRBLK 200 x 1 again, FOPEN then RDBLK HL 1 with the
 record size FOPEN left, RDBLK at the end, the partial record, WRBLK HL 0, WRZER with record size 1, RDBLK 4
 x 128 across the zero-filled record, RDABS) and the 58-byte record: round 1's, plus the DTA at +72, +128,
@@ -89,71 +89,71 @@ x 128 across the zero-filled record, RDABS) and the 58-byte record: round 1's, p
 byte WRBLK writes is the probe's own; +512 is past the fill, each machine's RAM, checked as UNCHANGED.
 
 **[XK3 rNN]** (round 3: which rule FOPEN follows for +14 / +15) -- run 1
-([`scratchpad/XBBLK3_run1.out`](../../scratchpad/XBBLK3_run1.out), `--row disk`), run 2
-([`scratchpad/XBBLK3_run2.out`](../../scratchpad/XBBLK3_run2.out), `--row cf3300`);
+([`evidence/XBBLK3_run1.out`](../../evidence/XBBLK3_run1.out), `--row disk`), run 2
+([`evidence/XBBLK3_run2.out`](../../evidence/XBBLK3_run2.out), `--row cf3300`);
 `probes/bios/spec/xbblk3.asm`: a 512-byte and a 300-byte file, each read with RDBLK HL 1 straight after
 FOPEN, and FSIZE of a missing file; a 1040-byte DTA fill and a 62-byte record (the DTA sampled at +383 ..
 +1024). A first run with one more case -- RDABS with H 0 -- never came back on the VG-8020 + NMS 1200
-([`scratchpad/XBBLK3_run0_rdabsh0.out`](../../scratchpad/XBBLK3_run0_rdabsh0.out)); that case was dropped.
+([`evidence/XBBLK3_run0_rdabsh0.out`](../../evidence/XBBLK3_run0_rdabsh0.out)); that case was dropped.
 
 **[XK4 rNN]** (round 4, answering review pass 2) -- run 1
-([`scratchpad/XBBLK4_run1.out`](../../scratchpad/XBBLK4_run1.out), `--row disk`), run 2
-([`scratchpad/XBBLK4_run2.out`](../../scratchpad/XBBLK4_run2.out), `--row cf3300`);
+([`evidence/XBBLK4_run1.out`](../../evidence/XBBLK4_run1.out), `--row disk`), run 2
+([`evidence/XBBLK4_run2.out`](../../evidence/XBBLK4_run2.out), `--row cf3300`);
 `probes/bios/spec/xbblk4.asm`: E.TXT written to 512 bytes, shrunk to 50 with WRBLK HL 0, overwritten,
 extended, WRZER with HL 2 and below the end, a partial read asking for 3 records, and FSIZE before and after
 FCLOSE through a SECOND FCB (record size $0180 going in), which is the FCB recorded for those cases; a
 64-byte record (the DTA sampled at +49 .. +1024).
 
 **[XK5 rNN]** (round 5, answering review pass 3) -- run 1
-([`scratchpad/XBBLK5_run1.out`](../../scratchpad/XBBLK5_run1.out), `--row disk`), run 2
-([`scratchpad/XBBLK5_run2.out`](../../scratchpad/XBBLK5_run2.out), `--row cf3300`);
+([`evidence/XBBLK5_run1.out`](../../evidence/XBBLK5_run1.out), `--row disk`), run 2
+([`evidence/XBBLK5_run2.out`](../../evidence/XBBLK5_run2.out), `--row cf3300`);
 `probes/bios/spec/xbblk5.asm`: F.TXT written to 1024 bytes, FOPEN with +14 / +15 $80 / $FF going in,
 RDBLK with record size $0180, a shrink to 384, a 1024-byte record read over it, WRZER at RR 6 over the
 older sector bytes, WRBLK 2 x 128 at RR 2, WRBLK at RR 2000 (past the end), FSIZE with +15 $FF going in,
 and the whole file read back; a 66-byte record (the DTA sampled at +127 .. +1024).
 
 **[XK6 rNN]** (round 6, answering review pass 4) -- run 1
-([`scratchpad/XBBLK6_run1.out`](../../scratchpad/XBBLK6_run1.out), `--row disk`), run 2
-([`scratchpad/XBBLK6_run2.out`](../../scratchpad/XBBLK6_run2.out), `--row cf3300`);
+([`evidence/XBBLK6_run1.out`](../../evidence/XBBLK6_run1.out), `--row disk`), run 2
+([`evidence/XBBLK6_run2.out`](../../evidence/XBBLK6_run2.out), `--row cf3300`);
 `probes/bios/spec/xbblk6.asm`: H.TXT written to 2048 bytes and deleted (its clusters free, their bytes
 left), then G.TXT: 1024 bytes, WRBLK and WRBLK HL 0 with record size $0180, WRBLK at RR 5 past the end,
 WRBLK at RR 1800 into a new cluster, and the file read back. The DTA fill differs in every sector: byte i
 is `($40 + the case + (i AND $FF) + (i >> 8) x 16) AND $FF`; a 66-byte record (+383 .. +1024).
 
 **[XK7 rNN]** (round 7, answering review pass 5) -- run 1
-([`scratchpad/XBBLK7_run1.out`](../../scratchpad/XBBLK7_run1.out), `--row disk`), run 2
-([`scratchpad/XBBLK7_run2.out`](../../scratchpad/XBBLK7_run2.out), `--row cf3300`);
+([`evidence/XBBLK7_run1.out`](../../evidence/XBBLK7_run1.out), `--row disk`), run 2
+([`evidence/XBBLK7_run2.out`](../../evidence/XBBLK7_run2.out), `--row cf3300`);
 `probes/bios/spec/xbblk7.asm`: J.TXT (20096 bytes) and K.TXT (38528) grown with WRZER, FOPEN and FSIZE of
 each, and FCLOSE after WRZER below the end with HL 0 and HL 1; XBBLK6's record. The files are never read
 back. A first try with a 60-second limit stopped mid-WRZER; the runs cited used 300.
 
 **[XK8 rNN]** (round 8, answering review pass 6) -- run 1
-([`scratchpad/XBBLK8_run1.out`](../../scratchpad/XBBLK8_run1.out), `--row disk`), run 2
-([`scratchpad/XBBLK8_run2.out`](../../scratchpad/XBBLK8_run2.out), `--row cf3300`);
+([`evidence/XBBLK8_run1.out`](../../evidence/XBBLK8_run1.out), `--row disk`), run 2
+([`evidence/XBBLK8_run2.out`](../../evidence/XBBLK8_run2.out), `--row cf3300`);
 `probes/bios/spec/xbblk8.asm`: L.TXT in directory entry 2 grown to 301 records, then WRZER below the end,
 WRBLK and RDBLK with +12 / +32 nonzero going in, the records read back after FOPEN, FOPEN with +12 1
 going in, and FSIZE; XBBLK7's record.
 
 **[XK9 rNN]** (round 9, answering review pass 7) -- run 1
-([`scratchpad/XBBLK9_run1.out`](../../scratchpad/XBBLK9_run1.out), `--row disk`), run 2
-([`scratchpad/XBBLK9_run2.out`](../../scratchpad/XBBLK9_run2.out), `--row cf3300`);
+([`evidence/XBBLK9_run1.out`](../../evidence/XBBLK9_run1.out), `--row disk`), run 2
+([`evidence/XBBLK9_run2.out`](../../evidence/XBBLK9_run2.out), `--row cf3300`);
 `probes/bios/spec/xbblk9.asm`: WRZER below the end in a later cluster, FOPEN / WRBLK / FCLOSE, and N.TXT
 grown to 256 and to 601 records (76928 bytes, past 64 KB) with FSIZE after; XBBLK8's record.
 
 **[XKA rNN]** (round 10, answering review pass 8) -- run 1
-([`scratchpad/XBBLK10_run1.out`](../../scratchpad/XBBLK10_run1.out), `--row disk`), run 2
-([`scratchpad/XBBLK10_run2.out`](../../scratchpad/XBBLK10_run2.out), `--row cf3300`);
+([`evidence/XBBLK10_run1.out`](../../evidence/XBBLK10_run1.out), `--row disk`), run 2
+([`evidence/XBBLK10_run2.out`](../../evidence/XBBLK10_run2.out), `--row cf3300`);
 `probes/bios/spec/xbblk10.asm`: Q.TXT written to 4096 bytes and deleted, R.TXT grown over its clusters
 with WRZER and read back, and WRZER at a cluster boundary with and without a gap; XBBLK9's record.
 
 **[XKB rNN]** (round 11, answering review pass 9) -- run 1
-([`scratchpad/XBBLK11_run1.out`](../../scratchpad/XBBLK11_run1.out), `--row disk`), run 2
-([`scratchpad/XBBLK11_run2.out`](../../scratchpad/XBBLK11_run2.out), `--row cf3300`);
+([`evidence/XBBLK11_run1.out`](../../evidence/XBBLK11_run1.out), `--row disk`), run 2
+([`evidence/XBBLK11_run2.out`](../../evidence/XBBLK11_run2.out), `--row cf3300`);
 `probes/bios/spec/xbblk11.asm`: U.TXT (two full clusters) deleted, V.TXT grown over them with WRZER RR 8,
 then to 2048 bytes with WRBLK HL 0 and read back; FCLOSE after an RDBLK answering A 1; XBBLK10's record.
 **[XRR rNN]** (D-RRND256, 2026-11-22) -- run 1
-([`scratchpad/XRRND1_run1.out`](../../scratchpad/XRRND1_run1.out), `--row disk`), run 2
-([`scratchpad/XRRND1_run2.out`](../../scratchpad/XRRND1_run2.out), `--row cf3300`);
+([`evidence/XRRND1_run1.out`](../../evidence/XRRND1_run1.out), `--row disk`), run 2
+([`evidence/XRRND1_run2.out`](../../evidence/XRRND1_run2.out), `--row cf3300`);
 `probes/bios/spec/xrrnd1.asm`: P.TXT grown to 301 records, WRRND records 44 and 300 with different
 bytes, read back by RDRND and RDBLK; XBBLK7's record. The zerobas side is the run after D-RRND256's fix
 (before it, record 300's write landed on record 44). In every round, case 0's FCB is left out (start-up RAM).
@@ -219,7 +219,7 @@ Declared UNSTABLE on the reference itself (2 cases: XKB D14, XKB C14): fcb, dta 
 
 ## On later generations (MSX2, MSX2+)
 
-Measured 2026-11-23 on the HB-F900 and NMS 8250 (MSX2) and the FS-A1WSX (MSX2+), each with its own built-in drive and disk ROM: the page's probes through `probes/bios/biosl_run.py --row msx2all` ([scratchpad/AE_m1on2/xbblk1.out](../../scratchpad/AE_m1on2/xbblk1.out), [scratchpad/AE_m1on2/xbblk2.out](../../scratchpad/AE_m1on2/xbblk2.out), [scratchpad/AE_m1on2/xbblk3.out](../../scratchpad/AE_m1on2/xbblk3.out), [scratchpad/AE_m1on2/xbblk4.out](../../scratchpad/AE_m1on2/xbblk4.out), [scratchpad/AE_m1on2/xbblk5.out](../../scratchpad/AE_m1on2/xbblk5.out), [scratchpad/AE_m1on2/xbblk6.out](../../scratchpad/AE_m1on2/xbblk6.out), [scratchpad/AE_m1on2/xbblk7.out](../../scratchpad/AE_m1on2/xbblk7.out), [scratchpad/AE_m1on2/xbblk8.out](../../scratchpad/AE_m1on2/xbblk8.out), [scratchpad/AE_m1on2/xbblk9.out](../../scratchpad/AE_m1on2/xbblk9.out), [scratchpad/AE_m1on2/xbblk10.out](../../scratchpad/AE_m1on2/xbblk10.out), [scratchpad/AE_m1on2/xbblk11.out](../../scratchpad/AE_m1on2/xbblk11.out), [scratchpad/AE_m1on2/xrrnd1.out](../../scratchpad/AE_m1on2/xrrnd1.out)); triage [scratchpad/m1on2-triage-disk.md](../../scratchpad/m1on2-triage-disk.md). Each rule's check was run on each machine's capture in the reference's place.
+Measured 2026-11-23 on the HB-F900 and NMS 8250 (MSX2) and the FS-A1WSX (MSX2+), each with its own built-in drive and disk ROM: the page's probes through `probes/bios/biosl_run.py --row msx2all` ([evidence/AE_m1on2/xbblk1.out](../../evidence/AE_m1on2/xbblk1.out), [evidence/AE_m1on2/xbblk2.out](../../evidence/AE_m1on2/xbblk2.out), [evidence/AE_m1on2/xbblk3.out](../../evidence/AE_m1on2/xbblk3.out), [evidence/AE_m1on2/xbblk4.out](../../evidence/AE_m1on2/xbblk4.out), [evidence/AE_m1on2/xbblk5.out](../../evidence/AE_m1on2/xbblk5.out), [evidence/AE_m1on2/xbblk6.out](../../evidence/AE_m1on2/xbblk6.out), [evidence/AE_m1on2/xbblk7.out](../../evidence/AE_m1on2/xbblk7.out), [evidence/AE_m1on2/xbblk8.out](../../evidence/AE_m1on2/xbblk8.out), [evidence/AE_m1on2/xbblk9.out](../../evidence/AE_m1on2/xbblk9.out), [evidence/AE_m1on2/xbblk10.out](../../evidence/AE_m1on2/xbblk10.out), [evidence/AE_m1on2/xbblk11.out](../../evidence/AE_m1on2/xbblk11.out), [evidence/AE_m1on2/xrrnd1.out](../../evidence/AE_m1on2/xrrnd1.out)); triage [evidence/m1on2-triage-disk.md](../../evidence/m1on2-triage-disk.md). Each rule's check was run on each machine's capture in the reference's place.
 
 | rule | HB-F900 | NMS 8250 | FS-A1WSX |
 |---|---|---|---|
@@ -227,7 +227,7 @@ Measured 2026-11-23 on the HB-F900 and NMS 8250 (MSX2) and the FS-A1WSX (MSX2+),
 
 With a clock chip: every FCB's date and time words are the clock's (that day, $5D77, and the time of day), not $0821 (1984-01-01) and 0, on all three [M]; with the stamps set aside these rules hold, and as written they do not: R-BK-WRBLK, R-BK-RDBLK, R-BK-WRZER, R-BK-ROUND2, R-BK-FOPENRS, R-BK-ROUND4, R-BK-ROUND5, R-BK-ROUND6, R-BK-ROUND7, R-BK-ROUND8, R-BK-ROUND9, R-BK-ROUND10, R-BK-ROUND11, R-BK-PAST255FCB.
 
-**On the turbo R** (FS-A1GT / FS-A1ST, measured 2026-11-23, D-TRSPEC): every call result (A, F, HL, the FCB fields, the DTA bytes a call reads or writes) is the FS-A1WSX's, on both models: the FS-A1WSX column above holds. The bytes that differ are not the calls': each FCB's time word (the clock chip's time of day, which follows the host clock), power-on RAM in fields no case writes, and the kernel-buffer bytes already declared UNSTABLE above (xbblk1, xbblk11) [M] ([AE_trall/xbblk1.out](../../scratchpad/AE_trall/xbblk1.out), [AE_trall/xbblk2.out](../../scratchpad/AE_trall/xbblk2.out), [AE_trall/xbblk3.out](../../scratchpad/AE_trall/xbblk3.out), [AE_trall/xbblk4.out](../../scratchpad/AE_trall/xbblk4.out), [AE_trall/xbblk5.out](../../scratchpad/AE_trall/xbblk5.out), [AE_trall/xbblk6.out](../../scratchpad/AE_trall/xbblk6.out), [AE_trall/xbblk7.out](../../scratchpad/AE_trall/xbblk7.out), [AE_trall/xbblk8.out](../../scratchpad/AE_trall/xbblk8.out), [AE_trall/xbblk9.out](../../scratchpad/AE_trall/xbblk9.out), [AE_trall/xbblk10.out](../../scratchpad/AE_trall/xbblk10.out), [AE_trall/xbblk11.out](../../scratchpad/AE_trall/xbblk11.out), [AE_trall/xrrnd1.out](../../scratchpad/AE_trall/xrrnd1.out); overview: [turbor/remeasured.md](../turbor/remeasured.md)).
+**On the turbo R** (FS-A1GT / FS-A1ST, measured 2026-11-23, D-TRSPEC): every call result (A, F, HL, the FCB fields, the DTA bytes a call reads or writes) is the FS-A1WSX's, on both models: the FS-A1WSX column above holds. The bytes that differ are not the calls': each FCB's time word (the clock chip's time of day, which follows the host clock), power-on RAM in fields no case writes, and the kernel-buffer bytes already declared UNSTABLE above (xbblk1, xbblk11) [M] ([AE_trall/xbblk1.out](../../evidence/AE_trall/xbblk1.out), [AE_trall/xbblk2.out](../../evidence/AE_trall/xbblk2.out), [AE_trall/xbblk3.out](../../evidence/AE_trall/xbblk3.out), [AE_trall/xbblk4.out](../../evidence/AE_trall/xbblk4.out), [AE_trall/xbblk5.out](../../evidence/AE_trall/xbblk5.out), [AE_trall/xbblk6.out](../../evidence/AE_trall/xbblk6.out), [AE_trall/xbblk7.out](../../evidence/AE_trall/xbblk7.out), [AE_trall/xbblk8.out](../../evidence/AE_trall/xbblk8.out), [AE_trall/xbblk9.out](../../evidence/AE_trall/xbblk9.out), [AE_trall/xbblk10.out](../../evidence/AE_trall/xbblk10.out), [AE_trall/xbblk11.out](../../evidence/AE_trall/xbblk11.out), [AE_trall/xrrnd1.out](../../evidence/AE_trall/xrrnd1.out); overview: [turbor/remeasured.md](../turbor/remeasured.md)).
 
 ## Open (not measured)
 

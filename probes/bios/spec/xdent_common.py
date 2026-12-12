@@ -2,7 +2,7 @@
 # Copyright (c) 2026 Joost Yervante Damad
 # SPDX-License-Identifier: BSD-2-Clause
 """The XDENT probes' cases, shared by docs/disk/GETDPB.md's and docs/disk/DSKCHG.md's rules (xgetdpb_rules.py,
-xdskchg_rules.py): probes/bios/spec/xdent1.asm (run 1, scratchpad/XDENT1_run1.out) and xdent2.asm (run 1,
+xdskchg_rules.py): probes/bios/spec/xdent1.asm (run 1, evidence/XDENT1_run1.out) and xdent2.asm (run 1,
 XDENT2_run1.out), xdent3.asm to xdent7.asm (run 1 each; xdent5 and xdent6 with drive A EMPTY), row D -- the VG-8020 + NMS 1200 against zerobas's disk build (the NODISK row has no disk ROM: its
 records are skipped, 0). The 30-byte record: A, F, B, C, D, E, H, L, the interrupt state after, the buffer's 21 bytes
 from HL ($A400, filled with $E5 before each call)."""
@@ -77,7 +77,7 @@ def cases(entry):
     for run1, steps in STEPS.items():
       for row, suffix, head in ROWS:
         run = run1.replace("_run1.out", suffix)
-        t = open(os.path.join(ROOT, "scratchpad", run)).read()
+        t = open(os.path.join(ROOT, "evidence", run)).read()
         sec = t[t.index(head):]
         sec = sec[:sec.index("\n=====")] if "\n=====" in sec else sec
         for who, key in (("ref", "ref"), ("zb", "ours")):

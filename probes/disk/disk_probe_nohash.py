@@ -48,7 +48,7 @@ CASES = {
     "getput_h": ['OPEN"R.DAT"AS#1 LEN=8', "FIELD#1,8 AS F$", 'LSET F$="ABCDEFGH"', "PUT#1,1",
                  'LSET F$=""', "GET#1,1", 'PRINT"R";F$;"#"', "CLOSE#1"],
     # OPEN ... AS without `#`: the tokeniser leaves `1` as an ASCII digit after
-    # the letter run `AS` + space, on the VG-8020 too (scratchpad/asnum_crunch.py)
+    # the letter run `AS` + space, on the VG-8020 too (evidence/asnum_crunch.py)
     "openas": ['OPEN"HI.TXT"FOR INPUT AS 1', "A$=INPUT$(2,#1)", "CLOSE#1", 'PRINT"R";A$;"#"'],
     "openas_ex": ["MAXFILES=2", 'OPEN"HI.TXT"FOR INPUT AS 1+1', "A$=INPUT$(2,#2)", "CLOSE#2",
                   'PRINT"R";A$;"#"'],

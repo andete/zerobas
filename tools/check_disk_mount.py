@@ -46,7 +46,7 @@ import re
 import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-SCRATCH = os.path.join(ROOT, "scratchpad")
+SCRATCH = os.path.join(ROOT, "evidence")
 # Imported for its side effect: it points `tempfile` at the /tmp/zerobas root,
 # which `temp-root-check` requires of every bare tempfile call below.
 sys.path.insert(0, os.path.join(ROOT, "probes", "lib"))
@@ -116,7 +116,7 @@ def needs_drive(line: str) -> str | None:
     return None
 
 
-SEARCH_DIRS = ("scratchpad", os.path.join("probes", "basic"),
+SEARCH_DIRS = ("evidence", os.path.join("probes", "basic"),
                os.path.join("probes", "lib"))
 
 
@@ -235,7 +235,7 @@ def scan(scratch=SCRATCH, floor=50) -> int:
         hits.append((name, trig, "nodisk" in src.lower()))
 
     # Only the real corpus can make an excuse stale: the excuses name files in
-    # scratchpad/, and any other directory trivially fails to trip them.
+    # evidence/, and any other directory trivially fails to trip them.
     stale = (sorted(set(ALLOW) - set(excused))
              if os.path.abspath(scratch) == os.path.abspath(SCRATCH) else [])
     print(f"disk-mount: {len(files)} scratch .py — no drive verb {clean}, "

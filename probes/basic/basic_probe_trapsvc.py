@@ -3,7 +3,7 @@
 # SPDX-License-Identifier: BSD-2-Clause
 r"""D-TRAPSVC -- does leaving a trap handler WITHOUT its `RETURN` kill that trap?
 
-Promoted from `scratchpad/trapsvc_probe.py` on 2026-09-09, when the last two
+Promoted from `evidence/trapsvc_probe.py` on 2026-09-09, when the last two
 divergent rows of the set CLOSED. `docs/control-stack.md` §4 is the detail;
 this file is the gate that keeps the answer from rotting back.
 
@@ -49,7 +49,7 @@ nothing and it is what makes a future regression legible instead of blank.
 ON INTERVAL is the instrument because it is the ONLY self-firing MSX1 trap --
 KEY/STRIG/SPRITE/STOP need a human -- and all five share `check_traps` and
 `trap_return_check` verbatim (the index is a parameter). `SPRITE` was measured
-against the same 2x2 on 2026-08-26 (`scratchpad/clrtrapstk_sprite_probe.py`), which is
+against the same 2x2 on 2026-08-26 (`evidence/clrtrapstk_sprite_probe.py`), which is
 what turned that code argument into a measurement.
 """
 from __future__ import annotations
@@ -145,7 +145,7 @@ CASES = [
     # only one whose gdelta is 3 (its trap's service record sits between FSP and
     # GSP); the inner RETURN must bring GSP back to the handler's own frame, or
     # the handler's RETURN neither pops its record nor re-enables the trap (C=0).
-    # Knives K-GS1 / K-GS2 (scratchpad/gosub7_knife.py) were MISSED by the whole
+    # Knives K-GS1 / K-GS2 (evidence/gosub7_knife.py) were MISSED by the whole
     # trap battery until this row.
     ("int.nest", twowindow("GOSUB720", "RESUME50") + ["720 RETURN"],
      "a GOSUB nested inside the handler, then the handler RETURNs"),
@@ -160,7 +160,7 @@ CASES = [
 ]
 
 # The REFERENCE face for every row, measured 2026-08-23 and reproduced
-# 2026-09-09 (`scratchpad/trapsvc_pincheck.out`). Both references agree on all
+# 2026-09-09 (`evidence/trapsvc_pincheck.out`). Both references agree on all
 # seven -- a row where they did NOT agree would not be a want -- so ONE pin
 # serves both, and a side that leaves it is an oracle drift, not a finding.
 PINNED = {

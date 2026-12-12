@@ -84,7 +84,7 @@ nothing on the C-BIOS target until this fills it in.
 The two general-I/O ports (PSG registers 14 read / 15 write) carry the joystick
 connectors' terminals. GTPDL times a paddle's one-shot; GTPAD clocks a touch
 panel's NEC µPD7001 serial ADC. The full characterization record is
-[`../scratchpad/i2_input_notes.md`](../scratchpad/i2_input_notes.md); the probes
+[`../evidence/i2_input_notes.md`](../evidence/i2_input_notes.md); the probes
 are `i2_char.py` / `i2_pinmap.py` / `i2_frame.py`.
 
 | Item | Value | Source (allowed) | Status |

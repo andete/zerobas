@@ -201,8 +201,8 @@ its colour byte `&HF4` (244: foreground 15, background 4); its neighbour reads
 the background. In `SCREEN 3` that dot covers (3,3), and an untouched block
 reads 4. `SCREEN 0` clears the screen, leaving only the program's output.
 Run on the VG-8020 and on zerobas on 2026-10-09; both print exactly this
-([`kwdoc_screen-modes.out`](../../scratchpad/kwdoc_screen-modes.out), from
-[`kwdoc_examples.py`](../../scratchpad/kwdoc_examples.py)).
+([`kwdoc_screen-modes.out`](../../evidence/kwdoc_screen-modes.out), from
+[`kwdoc_examples.py`](../../evidence/kwdoc_examples.py)).
 
 ## Differences from the reference
 

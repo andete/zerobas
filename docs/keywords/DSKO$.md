@@ -80,8 +80,8 @@ Error 62
 ```
 
 Run on the CF-3300 and on zerobas on 2026-10-09; both print exactly this
-([`kwdoc_dsko_s.out`](../../scratchpad/kwdoc_dsko_s.out), from
-[`kwdoc_examples.py`](../../scratchpad/kwdoc_examples.py)).
+([`kwdoc_dsko_s.out`](../../evidence/kwdoc_dsko_s.out), from
+[`kwdoc_examples.py`](../../evidence/kwdoc_examples.py)).
 
 ## Differences from the reference
 
@@ -96,10 +96,10 @@ The one rung not yet proven is **RAM usage**.
   line, `Insert diskette for drive B:` / `and strike a key when ready`, waits
   for one key and carries on with the same disk; naming the same drive again
   is silent, and no drive (or drive 0 or 1) means `A:`
-  ([`dskib_run.out`](../../scratchpad/dskib_run.out),
-  [`dskib_run2.out`](../../scratchpad/dskib_run2.out),
-  [`dskib_run3.out`](../../scratchpad/dskib_run3.out), from
-  [`dskib_probe.py`](../../scratchpad/dskib_probe.py)). zerobas now does the
+  ([`dskib_run.out`](../../evidence/dskib_run.out),
+  [`dskib_run2.out`](../../evidence/dskib_run2.out),
+  [`dskib_run3.out`](../../evidence/dskib_run3.out), from
+  [`dskib_probe.py`](../../evidence/dskib_probe.py)). zerobas now does the
   same for `DSKF`, `DSKI$`, `DSKO$`, `FILES` and every `"B:"` file name.
 - **`DSKO$` arrived with `DSKI$` on 2026-09-11** (D-DSKIO), once the
   CF-3300 had shown where `DSKI$` puts its data; Joost had ruled the day

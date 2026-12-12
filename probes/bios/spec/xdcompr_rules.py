@@ -2,7 +2,7 @@
 # Copyright (c) 2026 Joost Yervante Damad
 # SPDX-License-Identifier: BSD-2-Clause
 """docs/bios/DCOMPR.md's EXECUTABLE RULES (docs/spec-method.md §3a): DCOMPR ($0020) over every combination of H, D, L,
-E in {00, 01, 5A, 7F, 80, FE, FF} -- scratchpad/XDCOMPR_run1.out (probes/bios/spec/xdcompr.asm documents the order and
+E in {00, 01, 5A, 7F, 80, FE, FF} -- evidence/XDCOMPR_run1.out (probes/bios/spec/xdcompr.asm documents the order and
 the 3-byte record)."""
 import os
 import re
@@ -21,7 +21,7 @@ EXTRA = [(0x12, 0x12, 0x34, 0x34), (0x12, 0x12, 0x34, 0x35), (0x12, 0x12, 0x35, 
 
 
 def cases():
-    t = open(os.path.join(ROOT, "scratchpad", "XDCOMPR_run1.out")).read()
+    t = open(os.path.join(ROOT, "evidence", "XDCOMPR_run1.out")).read()
     order = [(h, d, l, e, 0x00) for h in V for d in V for l in V for e in V] + [x + (0xFF,) for x in EXTRA]
     out = {}
     for who, key in (("ref", "ref"), ("zb", "ours")):

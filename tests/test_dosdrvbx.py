@@ -3,7 +3,7 @@
 """Host test for D-DOSDRVBX (2026-12-02): under MSX-DOS every BDOS FCB function the disk ROM serves takes the
 drive from its FCB (DK_FCB_DRV := FCB+0 AND $7F) before it can mount.
 
-Measured (scratchpad/drvb_probe.py): at A> `DIR B:MSX*.*` enters SFIRST ($4FB8) with DE = the DOS kernel's FCB
+Measured (evidence/drvb_probe.py): at A> `DIR B:MSX*.*` enters SFIRST ($4FB8) with DE = the DOS kernel's FCB
 copy whose drive byte is $82 ($80 + the named drive; $80 the default, $81 A:); DK_FCB_DRV -- mnt_keep's input to
 dsel_bdos, the swap prompt -- stayed 0, so drive A was listed with no prompt (the CF-3300 prompts for B:).
 
@@ -14,7 +14,7 @@ reads $FF: MSX-DOS) and the FCB at $DA40:
   * the others (FCLOSE, RDSEQ, WRSEQ, RDRND, WRRND, RDBLK, WRBLK, WRZER): the same, through fcb_drv -> dsel_keep
     (D-DOSDRVBX2 (3), 2026-12-02: they used only to set DK_FCB_DRV);
   * SNEXT selects ITS FCB's drive -- the search FCB the DOS kernel kept from SFIRST (D-DOSDRVBX2 (1), 2026-12-02:
-    after SFIRST B: and FOPEN A: the CF-3300 asks for B again at SNEXT, scratchpad/AE_xd_snext_scr.out), not the
+    after SFIRST B: and FOPEN A: the CF-3300 asks for B again at SNEXT, evidence/AE_xd_snext_scr.out), not the
     drive the last call left in DK_FCB_DRV;
   * with the BIOS in page 0 (BASIC, a $F37D call) DK_FCB_DRV is left as BASIC's parser left it.
 """
@@ -92,7 +92,7 @@ def run():
 
     # 3. the bodies that do not always mount SELECT the FCB's drive too, at their head (fcb_drv -> dsel_keep ->
     #    dsel_bdos): D-DOSDRVBX2 (3) (2026-12-02) -- the CF-3300 asks for drive A at an RDSEQ after a search on B:
-    #    (scratchpad/AE_xd_rdseq_scr.out); before, they only set DK_FCB_DRV and a non-mounting call read on.
+    #    (evidence/AE_xd_rdseq_scr.out); before, they only set DK_FCB_DRV and a non-mounting call read on.
     for name, entry in NOT_MOUNTING:
         got = [select(entry, b) for b in (0x82, 0x80, 0x81)]
         check(got == [2, 0, 1], f"MSX-DOS {name} (${entry:04X}): dsel_bdos A for FCB $82/$80/$81 = {got} "

@@ -6,7 +6,7 @@ its blanks, its quotes, and what it leaves for the next read.
 
 Each row writes a file with PRINT #1,<w>:PRINT #1,"NX", then reads it back with
 INPUT #1,A$ and LINE INPUT #1,R$, and prints [A$ with blanks as _ and quotes as
-# | LEN(A$) | R$ ERR]. Measured on the CF-3300 (scratchpad/inpquote_run.out):
+# | LEN(A$) | R$ ERR]. Measured on the CF-3300 (evidence/inpquote_run.out):
 leading blanks are shed, trailing and embedded ones kept; a `"` as the first
 byte opens a quoted field, inside which commas, CR and LF are data; after the
 closing quote ONE comma, or ONE CR with its LF, goes with the field and anything

@@ -6,7 +6,7 @@
 
 Found by the program ladder's L3_turtle: two squares in colours 2 and 3 meeting
 at a corner read 2 there on the VG-8020 and 3 here. Measured
-(scratchpad/drawclash_count.out, drawclash_vram.out): when setting the pixel
+(evidence/drawclash_count.out, drawclash_vram.out): when setting the pixel
 would make the pattern byte $FF and the colour differs from the byte's fg, the
 VG-8020 CLEARS the pixel's bit and makes the colour the BACKGROUND, so the old
 pixels keep their colour -- a full colour-2 byte plus `PSET(40,40),3` is
@@ -24,7 +24,7 @@ REPO = os.path.dirname(os.path.dirname(HERE))
 sys.path.insert(0, os.path.join(REPO, "probes", "programs"))
 import run_programs                                  # noqa: E402
 
-PROG = "scratchpad/fullclash_probe.bas"
+PROG = "evidence/fullclash_probe.bas"
 ROWS = 7
 
 

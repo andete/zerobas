@@ -1,7 +1,7 @@
 - [ ] **D-KNIFEPINSCOPE — The knife pin goes stale on any ROM change, so the tier table refuses after most commits**
       🎚️ APPARATUS — knife harness completeness
       🤖 **AUTONOMOUS** — mechanical; filed on Joost's "yes, file the lasting fix too" (2026-12-11).
-      📏 WHAT HAPPENS: tools/tier_table.py refuses the knife pin (scratchpad/kwknife-connected.json) when its
+      📏 WHAT HAPPENS: tools/tier_table.py refuses the knife pin (evidence/kwknife-connected.json) when its
         `rom_fingerprint` differs from the built ROMs, and the fingerprint covers four images (main, sub, disk and
         basic-reloc; tier_table's IMAGES must equal probes/lib/knife_guard.py's). Every change to any of them stales it, a disk-ROM change included, though no knife cuts the disk ROM.
         So docs/tier-status.md is not regenerated after most commits (the precommit says "tier-status refused"), and

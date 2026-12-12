@@ -11,11 +11,11 @@
       to take deliberately, not at the end of a slice.
       ⚠️ **AND THE SAME 2 B SIT IN `ems_err_pop2`/`ems_err_pop1` NEXT DOOR**, and
       in every other hand-rolled pop-then-raise tail in the tree. **The class is
-      worth more than the bytes**: `scratchpad/` has no sweep for "a pop that
+      worth more than the bytes**: `evidence/` has no sweep for "a pop that
       only exists to satisfy a raise that unwinds anyway". ~~Unpriced.~~
       ✅ **SWEPT AND PRICED 2026-08-28 (D-POPRAISE,
       [`docs/spec-popraise.md`](../../docs/spec-popraise.md),
-      `scratchpad/popraise_sweep.py --selftest`)**, and the class splits into
+      `evidence/popraise_sweep.py --selftest`)**, and the class splits into
       THREE questions the filing above runs together. **16 tails**, never-return
       set derived as a fixed point from `raise_error` (120 routines), not
       declared. **Q1 delete the pops: 21 B — still 🙋 and still for the reason
@@ -45,7 +45,7 @@
       `ee_synerr_pop` (2 `jr`) nets **+2 B**, `ex_let_err` (2 `jr`) nets **+1 B**,
       `ems_err_pop2` (2 `jr`) is the canonical; only `ela_err` is reached solely
       by `jp` (basic/arrays.asm ela_rterr) and only it could move. Witnessed alone by K-EL1
-      ([`scratchpad/elaerr_knife.py`](../../scratchpad/elaerr_knife.py), row `s.ary`).
+      ([`evidence/elaerr_knife.py`](../../evidence/elaerr_knife.py), row `s.ary`).
       ➡️ **STILL OPEN, measured, not shipped:**
       `gosub_stk_over` (**4 B, measured 2026-08-28**, adjacent, page 1, but
       **UNWITNESSED** — no probe row fills a control stack or over-nests a

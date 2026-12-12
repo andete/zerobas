@@ -91,7 +91,7 @@ text:
                 ; ever placed after CR LF or printable text: after FF / BS / BEL / an ESC
                 ; sequence on the same line our logical column ($F237) counts differently from
                 ; the CF-3300's -- filed as a TODO (TIER 6) with the rows that measured it
-                ; (scratchpad/XC3_stock.out / XC3_ours.out).
+                ; (evidence/XC3_stock.out / XC3_ours.out).
                 db      12, 13, 10              ; clear the screen; CR LF resets the column
                 db      "AB", 9, "C", 13, 10    ; TAB
                 db      "XY", 8, "Z", 13, 10    ; BS

@@ -333,7 +333,7 @@ def read_case(kind: str, raw: str | None) -> str:
 def run_side(side: str, only: list[str]) -> dict:
     cfg = SIDES[side]
     out = {}
-    # BATCHED (D-BATCH8); `scratchpad/batchcheck.py` found every row identical
+    # BATCHED (D-BATCH8); `evidence/batchcheck.py` found every row identical
     # both ways. Each case's own `cfg["reset"]` is prepended to its lines, and
     # the disk is now one per SIDE rather than one per case.
     group = [(l, k, st) for l, k, st in CASES if not only or l in only]

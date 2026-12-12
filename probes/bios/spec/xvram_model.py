@@ -2,7 +2,7 @@
 # Copyright (c) 2026 Joost Yervante Damad
 # SPDX-License-Identifier: BSD-2-Clause
 """The shared loader and model for the VRAM access calls' EXECUTABLE RULES (docs/spec-method.md §3a):
-scratchpad/XVRAM_run4.out (rows N and D; probes/bios/spec/xvram.asm documents the presets, the case table and the
+evidence/XVRAM_run4.out (rows N and D; probes/bios/spec/xvram.asm documents the presets, the case table and the
 48-byte record). Each page's module (xrdvrm_rules.py, xwrtvrm_rules.py, xsetrd_rules.py, xsetwrt_rules.py,
 xfilvrm_rules.py, xldirmv_rules.py, xldirvm_rules.py) takes its op's cases from `load(op)`.
 
@@ -126,7 +126,7 @@ HIST = history()
 def load(op):
     tab = table()
     out = {"ref": [], "zb": []}
-    text = open(os.path.join(ROOT, "scratchpad", RUN)).read()
+    text = open(os.path.join(ROOT, "evidence", RUN)).read()
     secs = re.findall(r"===== \S+ (nodisk|disk): .*?CAP ref : (\w+)\n  CAP ours: (\w+)", text, re.S)
     if [s[0] for s in secs] != ["nodisk", "disk"]:
         sys.exit(f"FAIL: {RUN} does not hold the nodisk and disk sections")

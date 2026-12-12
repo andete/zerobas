@@ -5,7 +5,7 @@
       On 2026-12-05: 230 open items. Their age cannot guide this: the one-file-per-item conversion touched every
       file. Plan: per item, is it done, overtaken, a duplicate, or live? Close or merge the first three with a
       one-line reason; for a NEEDS-JOOST item, re-read its latest ruling before carrying it.
-      ✅ **FIRST PASS 2026-12-07** ([`AE_itemtriage_20261207.out`](../../scratchpad/AE_itemtriage_20261207.out)): four
+      ✅ **FIRST PASS 2026-12-07** ([`AE_itemtriage_20261207.out`](../../evidence/AE_itemtriage_20261207.out)): four
         Sonnet readers, every non-LIVE verdict re-checked here. CLOSED 9 whose own text or a Joost ruling says they
         are finished (D-CONCEPTDOCS, D-BOOTKEYS, D-PINSTALE, D-ONLIST, D-REREAD, D-STATICEMU, X-2-TIER2-A-DOS-BOOT-STEPS,
         D-SETREGSCBIOS, X-A-FILED-FACE-ROTS-WITHOUT-THE); MERGED 2 (D-ALLOCIXIY into D-DOSDEFACTO,

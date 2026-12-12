@@ -472,7 +472,7 @@ TRACE = [
     ("tr-bignum",     ['CLS:TRON', 'PRINT "A"']),
     # Not TRON, but the same whole-screen stored-run shape: a CONT with nothing to
     # continue inside a program is a trappable ERR 17 that stops the run, and a
-    # bare USR is Syntax error (scratchpad/contusr_run.out).
+    # bare USR is Syntax error (evidence/contusr_run.out).
     ("ct-trap",       ['CLS:ON ERROR GOTO 50', 'CONT', 'PRINT "N"', 'END',
                        'PRINT ERR;ERL:END']),
     ("ct-plain",      ['CLS:PRINT "A"', 'CONT', 'PRINT "N"']),
@@ -480,7 +480,7 @@ TRACE = [
                        'PRINT ERR;ERL:END']),
     ("us-plus",       ['CLS:A=USR1+1', 'PRINT "N"']),
     # CLEAR's statement must end before its memory-top value is range-checked or
-    # acted on (scratchpad/clear3_run.out). cl-ok3 is the sharp one: acting first
+    # acted on (evidence/clear3_run.out). cl-ok3 is the sharp one: acting first
     # wipes ON ERROR and the junk raises untrapped.
     ("cl-bad3",       ['CLS:ON ERROR GOTO 40', 'CLEAR 1,2,3', 'PRINT "N":END',
                        'PRINT ERR:END']),
@@ -490,16 +490,16 @@ TRACE = [
                        'PRINT ERR:END']),
     ("cl-colon",      ['CLS:ON ERROR GOTO 40', 'CLEAR 1,2:PRINT 9', 'PRINT "N":END',
                        'PRINT ERR:END']),
-    # `ERROR 1,1` is 2 before ERROR raises anything (scratchpad/errorarg_run.out).
+    # `ERROR 1,1` is 2 before ERROR raises anything (evidence/errorarg_run.out).
     # Here, not only in kwsweep: kwsweep's ERROR_WORDS cannot name `NEXT without
     # FOR`, so a wrong reading there is EXTRA, which does not redden the sweep
-    # (scratchpad/errorarg_knife.out).
+    # (evidence/errorarg_knife.out).
     ("er-extra",      ['CLS:ON ERROR GOTO 40', 'ERROR 1,1', 'PRINT "N":END',
                        'PRINT ERR:END']),
     ("er-zero",       ['CLS:ON ERROR GOTO 40', 'ERROR 0,1', 'PRINT "N":END',
                        'PRINT ERR:END']),
     # the published error hook H.ERRO ($FFB1) is called once per error with E = the
-    # code, and the code is re-read from E afterwards (scratchpad/herro2_run.out).
+    # code, and the code is re-read from E afterwards (evidence/herro2_run.out).
     # A RAM routine at $D000; each handler puts RET back in the hook before it
     # ends, so no row leaks a hook into the next.
     ("he-count",      ['CLS:POKE-12288,33:POKE-12287,33:POKE-12286,208:POKE-12285,52:POKE-12284,201',
@@ -513,52 +513,52 @@ TRACE = [
                        'PRINT ERR:END']),
     # the formal list is checked at the DEF -- a formal that is not a name, an empty
     # list, a missing/extra comma, anything but `,` / `)` after a name is 2 -- and
-    # nothing after its `)` is (scratchpad/deffnparam_run.out).
+    # nothing after its `)` is (evidence/deffnparam_run.out).
     ("df-formals",    ['CLS:ON ERROR GOTO 100', 'DEF FNA()=1', 'DEF FNA(X,5)=1', 'DEF FNA(,X)=1',
                        'DEF FNA(X,)=1', 'DEF FNA(X+1)=1', 'DEF FNA(X=1',
                        'DEF FNA(X Y)=1:DEF FNA(X))=1:DEF FNA(X)1:PRINT "K"', 'END',
                        'PRINT ERR;:RESUME NEXT']),
     # an empty character string is 5, but a missing `)` still wins as 2
-    # (scratchpad/stringempty_run.out).
+    # (evidence/stringempty_run.out).
     ("se-empty",      ['CLS:ON ERROR GOTO 50', 'PRINT STRING$(2,"")', 'PRINT STRING$(2,""',
                        'PRINT "K":END', 'PRINT ERR;:RESUME NEXT']),
     # a 4th argument to the MID$ function and a MID$ statement target that is not a
-    # name are 2, not 13 (scratchpad/midextra_run.out).
+    # name are 2, not 13 (evidence/midextra_run.out).
     ("me-extra",      ['CLS:ON ERROR GOTO 50', 'PRINT MID$("AB",1,1,1)', 'MID$(5,1)="X"',
                        'PRINT "K":END', 'PRINT ERR;:RESUME NEXT']),
     # a negative radius drops its sign bit, as on the VG-8020: -32768 is radius 0,
     # one dot; pixel (99,99) is bit 4 of pattern byte 3171
-    # (scratchpad/circneg_run.out). The long -1 / -5 draws stay in the probe.
+    # (evidence/circneg_run.out). The long -1 / -5 draws stay in the probe.
     ("cn-dot",        ['CLS:ON ERROR GOTO 40', 'SCREEN 2:CIRCLE(99,99),-32768:V=VPEEK(3171)',
                        'SCREEN 0:PRINT V:END', 'SCREEN 0:PRINT "E";ERR:END']),
     # a domain fault is raised at once, so a USR call after it in the same
     # expression never runs (counter at $D010 stays 0), as on the VG-8020
-    # (scratchpad/deferr_side_run.out).
+    # (evidence/deferr_side_run.out).
     ("dz-side",       ['CLS:POKE-12288,33:POKE-12287,16:POKE-12286,208:POKE-12285,52:POKE-12284,201:POKE-12272,0:DEF USR=&HD000:ON ERROR GOTO 50',
                        'A=1/0+USR(0)', 'A=SQR(-1)+USR(0)', 'PRINT PEEK(-12272):END',
                        'PRINT ERR;:RESUME NEXT']),
     # EXP and VAL overflow are raised at once too, so the USR after them never runs
-    # (scratchpad/deferr2_run.out).
+    # (evidence/deferr2_run.out).
     ("ov-side",       ['CLS:POKE-12288,33:POKE-12287,16:POKE-12286,208:POKE-12285,52:POKE-12284,201:POKE-12272,0:DEF USR=&HD000:ON ERROR GOTO 50',
                        'A=EXP(1000)+USR(0)', 'A=VAL("&H1FFFF")+USR(0)', 'PRINT PEEK(-12272):END',
                        'PRINT ERR;:RESUME NEXT']),
     # the shared writers, CINT / AND (fac_to_int_go) and float * / (main's
-    # fp_mul_raise / fp_div_raise), raise at once too (scratchpad/deferr2b_run.out).
+    # fp_mul_raise / fp_div_raise), raise at once too (evidence/deferr2b_run.out).
     ("ov-side2",      ['CLS:POKE-12288,33:POKE-12287,16:POKE-12286,208:POKE-12285,52:POKE-12284,201:POKE-12272,0:DEF USR=&HD000:ON ERROR GOTO 70',
                        'A=CINT(40000)+USR(0)', 'A=(1 AND 40000)+USR(0)', 'A=1E38*1E38+USR(0)',
                        'A=1E38/1E-38+USR(0)', 'PRINT PEEK(-12272):END', 'PRINT ERR;:RESUME NEXT']),
     # a syntax fault inside an expression is raised at once, so the USR after it
-    # never runs (scratchpad/deferr3_run.out).
+    # never runs (evidence/deferr3_run.out).
     ("sx-side",       ['CLS:POKE-12288,33:POKE-12287,16:POKE-12286,208:POKE-12285,52:POKE-12284,201:POKE-12272,0:DEF USR=&HD000:ON ERROR GOTO 60',
                        'A=SQR()+USR(0)', 'A=USR+USR(0)', 'A=VAL("&")+USR(0)', 'PRINT PEEK(-12272):END',
                        'PRINT ERR;:RESUME NEXT']),
     # an overflow found inside the math tenant (`^`) is raised at once when the
-    # tenant returns (scratchpad/deferr4_run.out).
+    # tenant returns (evidence/deferr4_run.out).
     ("pw-side",       ['CLS:POKE-12288,33:POKE-12287,16:POKE-12286,208:POKE-12285,52:POKE-12284,201:POKE-12272,0:DEF USR=&HD000:ON ERROR GOTO 50',
                        'A=10^1000+USR(0)', 'A=.5^-2000+USR(0)', 'PRINT PEEK(-12272):END',
                        'PRINT ERR;:RESUME NEXT']),
     # EOF on a non-tape device channel is ERR 5 raised at once (after the seqio
-    # tenant), as on the VG-8020 (scratchpad/deferr5_run.out).
+    # tenant), as on the VG-8020 (evidence/deferr5_run.out).
     ("ef-side",       ['CLS:POKE-12288,33:POKE-12287,16:POKE-12286,208:POKE-12285,52:POKE-12284,201:POKE-12272,0:DEF USR=&HD000:ON ERROR GOTO 40',
                        'OPEN"CRT:"FOR OUTPUT AS 1:A=EOF(1)+USR(0)', 'CLOSE:PRINT PEEK(-12272):END',
                        'PRINT ERR;:RESUME NEXT']),
@@ -581,7 +581,7 @@ TRACE_DIRECT = [
     ("trd-arg",       'CLS:TRON 1',                                         "screen"),
     ("trd-troff-arg", 'CLS:TROFF 1',                                        "screen"),
     # an argument-free statement with junk after it must raise before it acts: the
-    # [M] printed first survives on the VG-8020 (scratchpad/stmteq_run.out).
+    # [M] printed first survives on the VG-8020 (evidence/stmteq_run.out).
     ("bx-cls1",       'CLS:PRINT "[M]":CLS 1',                              "screen"),
     ("bx-clseq",      'CLS:PRINT "[M]":CLS=1',                              "screen"),
     ("bx-end1",       'CLS:PRINT "[M]":END 1',                              "screen"),
@@ -996,7 +996,7 @@ def main() -> int:
             # row measures its predecessors. CSRSW ($FCA9): `LOCATE`'s third
             # argument is live, so a case running `LOCATE ,,1` enables the cursor
             # for every later case in the batch. All three machines boot
-            # CSRSW = 0 (measured, scratchpad/csrsw_probe.py).
+            # CSRSW = 0 (measured, evidence/csrsw_probe.py).
             batch=batch, reset=("NEW", "CLS", "POKE&HFCA9,0"))
         for c, r, z in zip(both, rr, zz):
             c.ref, c.zb = c.read(r), c.read(z)

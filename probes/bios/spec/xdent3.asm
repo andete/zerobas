@@ -1,7 +1,7 @@
 ; Copyright (c) 2026 Joost Yervante Damad
 ; SPDX-License-Identifier: BSD-2-Clause
 ;
-; XDENT3 -- DSKCHG ($4013) and GETDPB ($4016) round 3, answering review pass 1 (scratchpad/
+; XDENT3 -- DSKCHG ($4013) and GETDPB ($4016) round 3, answering review pass 1 (evidence/
 ; DENT_review1.md): does DSKCHG's B 0 path READ the disk (C $F8 against the $F9 disk); does GETDPB take B or C (B $F9,
 ; C $F8); does a B 1 answer restart the clock (DSKCHG once a second); is GETDPB an access (after 3.5 s idle, GETDPB,
 ; then DSKCHG); the motor or a timer (MTOFF, then DSKCHG); seconds or timer interrupts (a 3.5 s wait with interrupts

@@ -2,7 +2,7 @@
 # Copyright (c) 2026 Joost Yervante Damad
 # SPDX-License-Identifier: BSD-2-Clause
 """docs/bios/CALSLT.md's EXECUTABLE RULES (docs/spec-method.md §3a): the inter-slot call CALSLT ($001C) into the
-probe's own target routine -- scratchpad/XCALSLT_run4.out (row N), XCALSLT_run4d.out (row D), XCALSLT_run4c.out (row
+probe's own target routine -- evidence/XCALSLT_run4.out (row N), XCALSLT_run4d.out (row D), XCALSLT_run4c.out (row
 C); probes/bios/spec/xcalslt.asm documents the cases (its `cases:` table, read here) and the 40-byte record. CALLF's
 and CALBAS's rules (xcallf_rules.py, xcalbas_rules.py) read the same runs: `load()` serves all three."""
 import os
@@ -46,7 +46,7 @@ OUTPUTS = {"XC": FULL, "XCK": [f for f in FULL if f not in ("sp", "iyin", "secin
 def load(op):
     out = {"ref": [], "zb": []}
     for name, row in RUNS:
-        t = open(os.path.join(ROOT, "scratchpad", name)).read()
+        t = open(os.path.join(ROOT, "evidence", name)).read()
         blocks = {}
         for who, key in (("ref", "ref"), ("zb", "ours")):
             b = bytes.fromhex(re.search(rf"CAP {key}\s*:\s*([0-9a-fA-F]+)", t).group(1))

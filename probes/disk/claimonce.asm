@@ -4,7 +4,7 @@
 ; CLAIMONCE -- a test cartridge that claims EXACTLY N bytes of RAM in its INIT, once: HIMEM ($FC4A, published)
 ; := $F380 - N, but only while HIMEM is still the untouched $F380. claimer.asm subtracts 16 every time its INIT
 ; runs, and on the CF-3300 and the VG-8020 its 16 KB image is mirrored into page 2 and its INIT runs twice there
-; (32 B claimed; scratchpad/AE_wasize.md). This one's second run sees HIMEM moved and returns.
+; (32 B claimed; evidence/AE_wasize.md). This one's second run sees HIMEM moved and returns.
 ; N is the word at claim_n ($4010): probes/disk/disk_probe_guard.py patches it per row (0 never: that row boots
 ; without a cartridge). On zerobas an A>BASIC restart puts HIMEM back to $F380 and reruns every INIT, so this one
 ; claims its N again there (disk/kernel-basent.asm bt_keep).

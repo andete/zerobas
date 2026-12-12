@@ -45,7 +45,7 @@ STRMAX→255 / a real string heap (slice 4).
 
 ## 2. Characterization (VG-8020 oracle, 2026-07-15 — do not re-run)
 
-All black-box observable. Script: `scratchpad/strarr_char{,2}.py`. **Every semantic
+All black-box observable. Script: `evidence/strarr_char{,2}.py`. **Every semantic
 mirrors the numeric slice** (base-0, DIM inclusive, auto-dim upper 10) with the
 string-value additions:
 

@@ -444,7 +444,7 @@ def run_side(side, only):
         caps = omsx_repl.run_cases(
             cfg["machine"], cases, batch=False, reset=(),
                 # Boot-per-case is load-bearing here, measured:
-                # `scratchpad/batchcheck.py` ran this suite both ways. Batched,
+                # `evidence/batchcheck.py` ran this suite both ways. Batched,
                 # the printer log accumulates, so `lpr-comma` reads
                 #   'CTL\r\nX\r\n 5 \r\n-5 \r\nAB\r\nA             B\r\n'
                 # where boot-per-case reads 'A             B\r\n'.

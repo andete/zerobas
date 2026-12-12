@@ -14,7 +14,7 @@ Each row is one of
     HUNG                       the block is still the program's untouched $EE fill
 plus what reached the printer. A row is SAME when both machines read alike.
 
-Measured 2026-11-26 (scratchpad/AE_bufinctl_buf.out, _buf2.out, _buf3.out): Ctrl-X drops itself and the next
+Measured 2026-11-26 (evidence/AE_bufinctl_buf.out, _buf2.out, _buf3.out): Ctrl-X drops itself and the next
 key; Ctrl-E / Ctrl-S are stored; Ctrl-R / Ctrl-N are dropped; Ctrl-U / ESC erase the line; Ctrl-P turns the
 printer echo on (the rest of the line, `CD` CR, reaches the printer); Ctrl-C abandons the program.
 

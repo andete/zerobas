@@ -3,7 +3,7 @@
 # SPDX-License-Identifier: BSD-2-Clause
 """The shared model and rule builders for MKI$ / MKS$ / MKD$ / CVI / CVS / CVD's EXECUTABLE RULES (docs/spec-method.md
 §3a, docs/keywords/spec-plan.md). The cases come from probes/basic/spec/kmkcv.py's committed run
-(scratchpad/KMC_run1.out); each page's module takes its own keyword's cases from `load(fn)` and its rules from
+(evidence/KMC_run1.out); each page's module takes its own keyword's cases from `load(fn)` and its rules from
 `rules(fn)`.
 
 Two references: the National CF-3300 with Disk BASIC (groups DMK / DCV / DFX, against zerobas's DISK build) -- the

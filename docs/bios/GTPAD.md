@@ -24,7 +24,7 @@ References: the Philips VG-8020's main BIOS, alone (row `N`) and with an NMS 120
 (row `D`). Ours: the C-BIOS repack, diskless on row `N`, the disk build on `D`.
 
 **Evidence.** **[XI rNN]**: case `NN` of the XINP1 probe, run 3, on row `r`, both rows in
-[`scratchpad/XINP1_run3.out`](../../scratchpad/XINP1_run3.out) (the two rows recorded the same bytes).
+[`evidence/XINP1_run3.out`](../../evidence/XINP1_run3.out) (the two rows recorded the same bytes).
 The probe turns the VDP's frame interrupt off first (R#1 := RG1SAV AND $DF), so no timer interrupt
 scans the keys behind a call, whatever the call does with the interrupt flag.
 `probes/bios/spec/xinp1.asm` documents the presets, the case table and the 48-byte record:
@@ -72,14 +72,14 @@ None measured: every rule holds on zerobas.
 
 ## On later generations (MSX2, MSX2+)
 
-Measured 2026-11-23 on the HB-F900 and NMS 8250 (MSX2) and the FS-A1WSX (MSX2+): this page's probe through `probes/bios/biosl_run.py --row msx2all` ([scratchpad/AE_m1on2/xinp1.out](../../scratchpad/AE_m1on2/xinp1.out)); every byte that differs from the VG-8020 is triaged in [scratchpad/m1on2-triage-gfx.md](../../scratchpad/m1on2-triage-gfx.md).
+Measured 2026-11-23 on the HB-F900 and NMS 8250 (MSX2) and the FS-A1WSX (MSX2+): this page's probe through `probes/bios/biosl_run.py --row msx2all` ([evidence/AE_m1on2/xinp1.out](../../evidence/AE_m1on2/xinp1.out)); every byte that differs from the VG-8020 is triaged in [evidence/m1on2-triage-gfx.md](../../evidence/m1on2-triage-gfx.md).
 
 | rule | MSX2 (HB-F900, NMS 8250) | MSX2+ (FS-A1WSX) |
 |---|---|---|
 | every rule | holds [M] | holds [M] |
 
 
-**On the turbo R** (FS-A1GT and FS-A1ST, which agree; measured 2026-11-23, D-TRSPEC: [AE_trall/xinp1.out](../../scratchpad/AE_trall/xinp1.out); this page's rules run on that capture by [trnew_recheck.py](../../scratchpad/trnew_recheck.py): [AE_trnew_recheck.out](../../scratchpad/AE_trnew_recheck.out); overview: [turbor/remeasured.md](../turbor/remeasured.md)):
+**On the turbo R** (FS-A1GT and FS-A1ST, which agree; measured 2026-11-23, D-TRSPEC: [AE_trall/xinp1.out](../../evidence/AE_trall/xinp1.out); this page's rules run on that capture by [trnew_recheck.py](../../evidence/trnew_recheck.py): [AE_trnew_recheck.out](../../evidence/AE_trnew_recheck.out); overview: [turbor/remeasured.md](../turbor/remeasured.md)):
 
 - A as on the FS-A1WSX in every case: R-GP-A holds [M]. The working registers differ: DE $3500 / $2400 where the A1WSX leaves $3568 / $2468, HL $2400 where it leaves $FFFF, $2468, $0CEC or $03D3 (XI 54-59, 64, 65, 94) [M]; R-GP-KEEP fails as on the A1WSX (R14 $7F: the machine). A = 1 / 2 entered with interrupts off return with them ON (XI 55, 56): R-GP-EI fails there; the A1WSX and the VG-8020 keep them off [M]. The numbers 8 and up, and 0-7 through the sub-ROM: [NEWPAD](../msx2/sub/NEWPAD.md)'s turbo R section (0-11 do nothing).
 

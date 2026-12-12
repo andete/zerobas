@@ -16,7 +16,7 @@
 
 ; hfr_copy -- the FCB's +16..19 := FAT_FILESIZE, the whole 32-bit size. hk_finp calls it, then reads
 ; one ahead before hfm_ok.
-; Evidence: scratchpad/fieldram_run.out.
+; Evidence: evidence/fieldram_run.out.
 hfr_copy:
                 push    ix
                 pop     hl
@@ -55,7 +55,7 @@ toupper_cmp:
 ; With the BIOS in page 0 (BASIC; a $F37D call) nothing is written: DK_FCB_DRV stays BASIC's.
 ; GETALLOC (no FCB) takes its drive from E (getalloc_body).
 ;   in  DE = the FCB. out (fcb_ix) IX = DE. Clobbers AF only.
-; Evidence: scratchpad/AE_xd_snext_scr.out, scratchpad/drvb_probe.py.
+; Evidence: evidence/AE_xd_snext_scr.out, evidence/drvb_probe.py.
 fcb_ix:
                 push    de
                 pop     ix
@@ -86,7 +86,7 @@ dsel_keep:
 ; BASIC prompt HIMEM is the cartridge's $F380 - N, SLTWRK empty, no drive (measured). Its
 ; HIMEM = SLTWRK = $F1BF - N at 25 s is a transient on the way there, not the end state.
 ; CLEAN-ROOM: HIMEM, SLTWRK, $F355, DRVINF -- published cells read as RAM on the CF-3300; own code.
-; Evidence: scratchpad/AE_claim473_guard1.out, scratchpad/AE_claim_dpb.out.
+; Evidence: evidence/AE_claim473_guard1.out, evidence/AE_claim_dpb.out.
 ig_dpb:
                 push    hl
                 ld      de, -(GETWRK_AREA - CLAIM_NMAX)
@@ -158,7 +158,7 @@ dbuf_drop:
 ; from +26 = 0, and the body's WRCLUS = 0 test allocates (bsw_first). A record past the
 ; chain's end + 1 cluster (CR set beyond the size by hand) is not handled -- not measured
 ; on the CF-3300. In: IX = the FCB. Clobbers all but IX.
-; Evidence: scratchpad/AE_s4wrmode.out.
+; Evidence: evidence/AE_s4wrmode.out.
 swr_pos:
                 call    wrblk_set_wrfirst   ; BDOS_WRFIRST := FAT_FIRSTCLUS
                 ld      hl, FAT_FILESIZE
@@ -215,7 +215,7 @@ ms_close:
                 ret
 ; bsv_chk -- BSAVE's range check, before the file is made: an end below the start, or a RAM save that starts
 ; below $8000 (a ,S save of VRAM may start anywhere), is Illegal function call, as the CF-3300 and the NMS 1200
-; answer (scratchpad/AE_namescout.out). Returns when the range is good.
+; answer (evidence/AE_namescout.out). Returns when the range is good.
 bsv_chk:
                 ld      de,(BSV_ARG)
                 ld      hl,(BSV_ARG+2)
@@ -239,7 +239,7 @@ ms_cvi:
 ; (IY $87) with A $F1, BC 0, DE $8780, HL $8680. There it returns with no effect our own calls
 ; could see: registers out the same for every input, no byte of the caller's buffers changed
 ; (measured). A bare `ret`, as the other bodiless canonical entries (k_4919 ..). Must stay at $5C11.
-; Evidence: scratchpad/k5c11_run2.out, disk/docs/fixed/5C11.md.
+; Evidence: evidence/k5c11_run2.out, disk/docs/fixed/5C11.md.
 k_5C11:         ret
 
 ; mdg_xfer -- ms_dget's transfer (disk/fat.asm): the verb from the hook's C (in GP_FLAGS: bit 7 set for
@@ -272,7 +272,7 @@ mdg_fin:
 ; the call still returns through it.
 ; The drops and which pushed word each register is: disk/docs/overview/file-channels.md, "How a channel
 ; handler returns".
-; Evidence: scratchpad/AE_chanret_ref.out.
+; Evidence: evidence/AE_chanret_ref.out.
 ch_drop:
                 exx
                 push    af
@@ -367,7 +367,7 @@ frnd_calc:
 
 ; sdate_body -- in: HL = year, D = month, E = day; out: A = 0 stored / $FF not.
 ; $F306 is left as the dispatcher set it: A is the result, mirrored into L.
-; Evidence: scratchpad/sdatebad.out.
+; Evidence: evidence/sdatebad.out.
 sdate_body:
                 ld      bc, -1980
                 add     hl, bc

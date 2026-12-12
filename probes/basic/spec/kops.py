@@ -104,7 +104,7 @@ for _o in ("OR", "XOR", "EQV", "IMP", "MOD"):           # each operator's own er
            (_o, f'"A" {_o} 1', "a string on the left", False),
            (_o, f"1 {_o}", "nothing after the operator", False)]
 
-# FY (goldfish pass 1, 2026-11-24, scratchpad/REVIEW-m2-gOPS1.md): rows that SEPARATE what FX could not -- the
+# FY (goldfish pass 1, 2026-11-24, evidence/REVIEW-m2-gOPS1.md): rows that SEPARATE what FX could not -- the
 # arithmetic / comparison levels against each logical operator, OR against IMP once more, MOD's own grouping and its
 # place against / and ^, overflow against Division by zero, which error wins with two bad operands, out-of-range
 # RIGHT operands, NOT after a minus with a comparison and after a binary operator, a deep NOT chain, and operator
@@ -209,7 +209,7 @@ def decode(hexs, n):
 
 
 def load(group, run=RUN):
-    sec = ramrec.read_section(os.path.join(ROOT, "scratchpad", run), group)
+    sec = ramrec.read_section(os.path.join(ROOT, "evidence", run), group)
     _, cases = program(group)
     out = {}
     for who, h in sec.items():

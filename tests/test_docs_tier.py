@@ -18,7 +18,7 @@ sys.path.insert(0, os.path.join(os.path.dirname(HERE), "tools"))
 import docs_tier as D  # noqa: E402
 
 DOCS = ["docs/dev-workflow.md", "docs/concepts/disk.md", "todo/open/D-GATEKNIFESKIP.md", "todo/done/D-X.md",
-        "TODO.md", "scratchpad/notes.md"]
+        "TODO.md", "evidence/notes.md"]
 
 
 def main():
@@ -32,9 +32,9 @@ def main():
     plain = lambda p: "# prose\n"
     check(D.refusals(DOCS, plain) == [], "a docs / TODO / scratchpad-note range is ACCEPTED")
     for bad in ("tools/gate_wt.py", "basic/interp.asm", "sub/sysvars.inc", "probes/basic/basic_probe_width.py",
-                "probes/bios/spec/xchput_rules.py", "Makefile", "tests/test_x.py", "scratchpad/kwknife.py",
-                "scratchpad/XCH2_fix4.out", "disk/docs/tier2-STATE.md", "README.md", "docs/x.txt",
-                "todo/open/sub/x.md", "scratchpad/sub/x.md"):
+                "probes/bios/spec/xchput_rules.py", "Makefile", "tests/test_x.py", "evidence/kwknife.py",
+                "evidence/XCH2_fix4.out", "disk/docs/tier2-STATE.md", "README.md", "docs/x.txt",
+                "todo/open/sub/x.md", "evidence/sub/x.md"):
         r = D.refusals(DOCS + [bad], plain)
         check([p for p, _ in r] == [bad], f"one non-prose path refuses the range, and is named: {bad}")
     for page in ("docs/bios/CHPUT.md", "docs/keywords/RND.md", "docs/bdos/CONIN.md", "docs/disk/DSKIO.md"):

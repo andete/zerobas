@@ -102,8 +102,8 @@ line 70
 ```
 
 Run on the VG-8020 and on zerobas on 2026-10-09; both print exactly this
-([`kwdoc_resume.out`](../../scratchpad/kwdoc_resume.out), from
-[`kwdoc_examples.py`](../../scratchpad/kwdoc_examples.py)).
+([`kwdoc_resume.out`](../../evidence/kwdoc_resume.out), from
+[`kwdoc_examples.py`](../../evidence/kwdoc_examples.py)).
 
 The first error is repaired and retried (`SQR(9)` is 3), the second is
 skipped, and the third jumps over line 60.
@@ -129,7 +129,7 @@ catches every error with ON ERROR / RESUME NEXT -- the keywords under test -- so
 the commands it names, and keeps the normalised screen (the prompt -- "Ok" there, "ZB" here, a deliberate difference
 -- read as one token). The model is kstop's small BASIC ([`kstop_model.py`](../../probes/basic/spec/kstop_model.py)),
 ONE interpreter for every screen-reading keyword probe: it types each case and predicts the WHOLE screen, every prompt
-included. Run file [`scratchpad/KER_run1.out`](../../scratchpad/KER_run1.out) (JSON, 2026-11-25).
+included. Run file [`evidence/KER_run1.out`](../../evidence/KER_run1.out) (JSON, 2026-11-25).
 - **[KER FX *i*]** (RESUME), the lines typed after NEW / CLS:
   19: `10 ON ERROR GOTO 100` / `20 D=0` / `30 X=1/D:PRINT "[";X;"]":END` / `100 D=1:RESUME` / `RUN`
   20: `10 ON ERROR GOTO 100` / `20 D=0` / `30 X=1/D:PRINT "[";X;"]":END` / `100 D=1:RESUME 0` / `RUN`
@@ -235,7 +235,7 @@ been able to rate `RESUME`'s test programs.
   [`PRINT`](PRINT.md)). The error surfaced only once the next line had begun,
   so `ERL` named that line and `RESUME NEXT` went past its first statement.
   Six other errors raised at a line's end were already right and are the
-  controls ([readings](../../scratchpad/resnexteol_measure.out)).
+  controls ([readings](../../evidence/resnexteol_measure.out)).
 
 - **`RESUME NEXT` after the last statement never stopped** (fixed 2026-10-30,
   D-RESNEXTDIRECT). After an error on a program's last line, or in a line
@@ -249,7 +249,7 @@ been able to rate `RESUME`'s test programs.
 - **`RESUME NEXT` skipped the rest of the line after some errors** (fixed
   2026-10-09, D-RESNEXTOVF). With `20 PRINT 1E62*9:PRINT "A"` the VG-8020
   resumes at `PRINT "A"`; zerobas went on at the next line
-  ([`resnext_run.out`](../../scratchpad/resnext_run.out)). It looked like an
+  ([`resnext_run.out`](../../evidence/resnext_run.out)). It looked like an
   `Overflow` problem — division by zero and `SQR(-1)` resumed correctly — but
   the cause was the search for "the next statement": it read the stored line
   byte by byte, and a number in the program is stored with its value bytes

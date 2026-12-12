@@ -3,7 +3,7 @@
 # SPDX-License-Identifier: BSD-2-Clause
 """D-DISKHIMEM (gate: diskfre-acceptance, 2026-10-19): on the DISK machine, does zerobas give the
 user the CF-3300's free memory? (Joost's RAM priority 2, 2026-10-16: "disk machine has the
-same free RAM".) Born as scratchpad/diskfre_probe.py; zerobas read 517 B MORE in every row
+same free RAM".) Born as evidence/diskfre_probe.py; zerobas read 517 B MORE in every row
 until disk.rom's boot HIMEM stopped following TXTMAX (diskfre_run.out -> diskfre_after.out). Main's old FAT scratch span ($EE06.., FCH_STATE0) is named by
 no code since the disk engine left for disk.rom; whether it costs RAM depends on where
 HIMEM and the channel blocks sit. Boot per row, variables existing first:

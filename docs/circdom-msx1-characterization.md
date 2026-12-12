@@ -35,7 +35,7 @@ where `r <= 255` is enforced. This slice re-derived it.
 
 ## §2 The denominator, machine-produced
 
-Scanner: [`scratchpad/circdom_scan.py`](../scratchpad/circdom_scan.py) (kept,
+Scanner: [`evidence/circdom_scan.py`](../evidence/circdom_scan.py) (kept,
 re-runnable). It walks every `.py` file in the tree and extracts every literal
 `CIRCLE` statement positionally, so an omitted field does not shift the aspect
 column. Nothing is hand-listed.
@@ -45,7 +45,7 @@ column. Nothing is hand-listed.
       with ZERO (scanned, no match)            346
     CIRCLE statements extracted                119
       in a gate (probes/ or tests/)             47
-      in scratchpad/ only                       73
+      in evidence/ only                       73
 
     distinct numeric radii                      15
       refused before any draw                    4    -5, -1, 32768, 40000
@@ -90,8 +90,8 @@ on VG-8020 *and* zerobas. The domain really is that wide on both sides.
 
 ## §4 What the references actually do
 
-Instrument: [`scratchpad/circdom_char.py`](../scratchpad/circdom_char.py) and
-[`scratchpad/circdom_char2.py`](../scratchpad/circdom_char2.py). Each case draws on
+Instrument: [`evidence/circdom_char.py`](../evidence/circdom_char.py) and
+[`evidence/circdom_char2.py`](../evidence/circdom_char2.py). Each case draws on
 a `COLOR15,4,7:SCREEN2` plane, holds it in a `GOTO`-self loop, and reads back
 **the entire 6144-byte pattern plane** — no hand-picked window, so the readout
 cannot be blind to its own subject — reduced to (popcount, bounding box, sha1).
@@ -136,7 +136,7 @@ of the old note survived: all 13 rows returned K on both machines.
 ### 4.2 Three predictions missed, and the misses are the finding
 
 Predictions were written before the run
-([`scratchpad/circdom_predictions.md`](../scratchpad/circdom_predictions.md)):
+([`evidence/circdom_predictions.md`](../evidence/circdom_predictions.md)):
 6 DIFF / 6 AGREE. Scored **9 exact, 3 missed, 1 partial**.
 
 * ✅ `r256` was predicted "≈33 px in a run at y=96, bbox ≈ (112,96,144,96)" and
@@ -197,7 +197,7 @@ The five rows above are **all `aspect < 1`**: the `cpt_asp_le1` branch, where
 `fp_div` — and the gate's two such rows were `,,,2` (1/2 → 128.0) and `,,,3`
 (1/3 → 85.33), **both `floor == round`**. So the fix went in at a caller where
 its rule had never been read. Filed as a residual, then measured
-([`scratchpad/circdom_char3.py`](../scratchpad/circdom_char3.py)) — with
+([`evidence/circdom_char3.py`](../evidence/circdom_char3.py)) — with
 `ASPMAJ=1` the scaled axis is **X**, so the half-axis read off the box is
 horizontal:
 
@@ -287,7 +287,7 @@ moment the overflow it was conflated with is repaired.** Recorded in
 > that arm the result is `|v| ≤ 32767`; on the multiply arm `ASPS ≤ 255` gives
 > at most `(32767*255+128)>>8 = 32639`. **The overflow was repaired and no
 > `$8000` arm was needed** (600 000-case sweep,
-> `scratchpad/circovf_asmsim.py`).
+> `evidence/circovf_asmsim.py`).
 >
 > A coupling *does* bind, at a site this table does not name. Row 6,
 > `gfx_cross_ge0`, is charged here to "byte truncation" — correctly — and that
@@ -339,7 +339,7 @@ alone — the converse of D-NEG8K's "a low-region edit is never sub-ROM-neutral"
 
 ## §9 Knives
 
-Runner: [`scratchpad/circdom_knives.py`](../scratchpad/circdom_knives.py). Subject
+Runner: [`evidence/circdom_knives.py`](../evidence/circdom_knives.py). Subject
 is the probe invoked directly (never `make`); snapshot restore in a `finally`;
 build before the baseline; each cut site asserted to occur **exactly once**; the
 probe's footer required on every run so a crashed prefix cannot read as a cut;

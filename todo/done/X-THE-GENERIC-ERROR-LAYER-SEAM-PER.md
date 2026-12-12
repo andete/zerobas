@@ -69,7 +69,7 @@
       before the draw op — likely a second flag, not a delete). That is a
       per-verb MEASUREMENT (build +
       3-machine differential + a value read for the side effect), one verb at a
-      time — never a mechanical sweep. Reuse `scratchpad/swap3_probe.py`'s shape.
+      time — never a mechanical sweep. Reuse `evidence/swap3_probe.py`'s shape.
       🎯 **BUT MEASURING PER-VERB DOES NOT MEAN THE VERBS ARE DIFFERENT — HEAVY
       SHARING IS THE EXPECTED RESULT.** The per-verb differential CONFIRMS a verb
       belongs to the shared rule; it does not presume uniqueness. Direct
@@ -79,7 +79,7 @@
       wearing per-verb labels — which is why the consolidation is a real carve,
       not a marginal one. The per-verb measurement is the ADMISSION test; the
       shared handler is the payoff.
-      📏 **ONE-PASS CLASSIFICATION 2026-08-24** (`scratchpad/seam_classify.py`,
+      📏 **ONE-PASS CLASSIFICATION 2026-08-24** (`evidence/seam_classify.py`,
       SPRITE/CIRCLE/PLAY in a single differential, each with an effect column):
       * **SPRITE `PUT SPRITE …,` (`pspr_pattern`, 5th arg) → DELETABLE — ✅ SHIPPED
         (D-SPRITE5, −8 B).** Refs PLACE then raise (`2 30`, sprite-0 Y attr), zb

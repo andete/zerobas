@@ -7,7 +7,7 @@ The channel is a file block opened by msn_open (mode 1) over a FAT12 model; its
 read-ahead is the block's 256 B record (+9, the position at +6, the held byte at +3),
 refilled through RDBLK's own k47b2_seek / k47b2_nextbyte. Each handler is entered in
 BASIC's frame (hook_frame of test_hk_dpbload: BC, DE, HL as BASIC pushed them come back).
-The text rules were measured on the CF-3300 (scratchpad/ipe_run*.out, inpnum_run2/3.out):
+The text rules were measured on the CF-3300 (evidence/ipe_run*.out, inpnum_run2/3.out):
 
   R1  Ctrl-Z ($1A) is a SOFT end, never consumed; EOF() is -1 when it is next;
   R2  INPUT# / LINE INPUT# swallow the LF after a CR -- INPUT$ does not;
@@ -311,7 +311,7 @@ def run():
     p = MainParser(r)
     p.item()
     report("` 1 CR LF`: nothing left after the last number (EOF -1)", r.eof())
-    # Measured on the CF-3300 (scratchpad/AE_bfiles_bl.out): "blanks only" is not the end. The lead-in
+    # Measured on the CF-3300 (evidence/AE_bfiles_bl.out): "blanks only" is not the end. The lead-in
     # skips " " CR, the LF turns blank-skipping off, and the last blank ends an EMPTY item and stays
     # unread (X = 0, EOF 0).
     r = Rig(b" \r\n ")
@@ -327,7 +327,7 @@ def run():
     report("... and then EOF is -1", r.eof())
 
     # --- the string field (ni_stritem) --------------------------------------
-    # Measured on the CF-3300 (scratchpad/inpquote_run.out): leading blanks / LFs shed; an unquoted field
+    # Measured on the CF-3300 (evidence/inpquote_run.out): leading blanks / LFs shed; an unquoted field
     # ends at a comma or a CR (with its LF); a quoted one keeps CR / LF; after the closing quote the blanks and ONE
     # comma or CR LF go with it, anything else is the NEXT read's.
     def fields(data, n):

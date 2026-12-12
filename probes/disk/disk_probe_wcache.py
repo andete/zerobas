@@ -34,7 +34,7 @@ lowers them; a change that adds commands back turns them red.
   which writes that FAT sector once with both entries).
   D-COPYSLOW step 3 S3 (2026-12-01): 28 -> 24 writes, 14 -> 15 reads (measured 9 -> 15). The FAT is
   no longer written per cluster: it stays in the RAM image and is written ONCE at CLOSE, each copy then
-  READ BACK -- the CF-3300's own write-back (scratchpad/AE_m2_dirty.out; Joost 2026-12-01 "Read only,
+  READ BACK -- the CF-3300's own write-back (evidence/AE_m2_dirty.out; Joost 2026-12-01 "Read only,
   as the CF"). The +6 reads are that read-back (2 copies x 3 sectors), not a regression.
   D-FDCDI (2026-10-11): the first-byte wait opens interrupt windows, and a byte
   lost to an interrupt makes the driver RE-ISSUE that command -- a timing-

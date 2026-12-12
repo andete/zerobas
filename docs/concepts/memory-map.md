@@ -13,7 +13,7 @@ SPDX-License-Identifier: BSD-2-Clause
 > FRETOP, FILTAB, NULBUF, SAVSTK -- follow MS-BASIC's rule through boot, `CLEAR`
 > and `MAXFILES` ([D-BOOTCELLS](../../todo/open/D-BOOTCELLS.md)). The disk build
 > starts with `HIMEM` `&HDE77`, `FRE(0)` 23415 and `FRE("")` 200, as the National
-> CF-3300 does ([`AE_diskhost_fre.out`](../../scratchpad/AE_diskhost_fre.out)); its
+> CF-3300 does ([`AE_diskhost_fre.out`](../../evidence/AE_diskhost_fre.out)); its
 > disk ROM claims that RAM in the CF-3300's steps (INIT, then H.RUNC). Who writes
 > which part of high RAM, at which moment, on each machine: the generated
 > [high RAM atlas](../ram-atlas.md). CTRL held at power-on gives the CF-3300's
@@ -54,11 +54,11 @@ free for programs.
 
 The first four rows are the same addresses on both machines, measured in nine
 states (start-up, variables, arrays, a string, `ERASE`, a program, a run):
-none differs ([`ptrchain_after.out`](../../scratchpad/ptrchain_after.out)).
+none differs ([`ptrchain_after.out`](../../evidence/ptrchain_after.out)).
 A numeric variable takes 11 bytes and an array 8 per element plus 8, on both.
 
 The VG-8020's top at start-up, from its own pointers
-([`ramlayout_run.out`](../../scratchpad/ramlayout_run.out)): `HIMEM` `$F380`;
+([`ramlayout_run.out`](../../evidence/ramlayout_run.out)): `HIMEM` `$F380`;
 two 265-byte file blocks (channel 1, and channel 0 for `LOAD`/`SAVE`) over a
 small pointer table; `MEMSIZ` `$F168`; 200 bytes of strings; `STKTOP` `$F0A0`.
 
@@ -75,7 +75,7 @@ does (ceiling − file blocks − string space). The frames differ in size:
 | one `GOSUB` | 7 bytes | 7 bytes |
 | inside a `DEF FN` call | 14 bytes | 13 bytes |
 
-([`gosub7_fremops.out`](../../scratchpad/gosub7_fremops.out), 2026-10-17; the
+([`gosub7_fremops.out`](../../evidence/gosub7_fremops.out), 2026-10-17; the
 `GOSUB` frame was 8 bytes until that day.) A program near the end of memory
 still runs out a few frames sooner here, because zerobas keeps a larger
 reserve for its own stack before it refuses a frame.
@@ -105,9 +105,9 @@ the end of a program do not. zerobas calls it at the same moments since
 Every allocation measured costs the same on both: `CLEAR 1000` 800 bytes,
 `DIM A(100)` 816, `DIM A%(100)` 210, a 100-character string 6 (plus 100 of
 string space), a 10-line program 270
-([`fremem_run.out`](../../scratchpad/fremem_run.out)). Apart from the frames
+([`fremem_run.out`](../../evidence/fremem_run.out)). Apart from the frames
 above, what differs is the starting point. Measured with the same program on all four machines on
-2026-09-30 ([`engrow0_run.out`](../../scratchpad/engrow0_run.out)), start-up
+2026-09-30 ([`engrow0_run.out`](../../evidence/engrow0_run.out)), start-up
 `HIMEM` is `$F380` on the VG-8020, `$E000` on zerobas without a disk, `$DE77`
 on the CF-3300 and `$DD12` on zerobas with one; zerobas's `FRE(0)` is **4711
 bytes below the VG-8020's** without a disk and **76 below the CF-3300's** with
@@ -117,7 +117,7 @@ one.
 -- 1672 bytes at `$ECF8`–`$F37F` from 2026-10-14, 2550 at `$E98A` from
 2026-10-13, 4992 at `$E000` before -- and is gone since 2026-10-16: zerobas
 keeps no state there, and the ceiling is `$F380`
-([`wszero_s15_clear.out`](../../scratchpad/wszero_s15_clear.out): `CLEAR 28800`
+([`wszero_s15_clear.out`](../../evidence/wszero_s15_clear.out): `CLEAR 28800`
 fits on both, 14 bytes more left here). The VG-8020 in turn spends about 270
 bytes on channel 0, which zerobas does not reserve yet.
 
@@ -126,7 +126,7 @@ moved up, its disk ROM's start-up `HIMEM` followed it to `$E07C`, 517 bytes
 **more** free memory than the CF-3300 in every shape. Since 2026-10-19 the
 disk ROM sets the CF-3300's own `$DE77`, and `FRE(0)` at start-up, after
 `MAXFILES` and after `CLEAR` reads the same on both
-([`diskfre_after.out`](../../scratchpad/diskfre_after.out), gated by
+([`diskfre_after.out`](../../evidence/diskfre_after.out), gated by
 `diskfre-acceptance`). Inside one program, `FRE(0)` also depends on how deep the expression is that
 reads it — on the VG-8020 each level of nesting costs a few bytes — so compare
 readings taken by the same statement shape (see [`FRE`](../keywords/FRE.md)).
@@ -190,17 +190,17 @@ and `Q(9)` 88; `TEMPPT` points at the empty temporary pool; `CLEAR 500` makes
 a 500-byte string space. Nothing here depends on `HIMEM`, which differs.
 
 Run on the VG-8020 and on zerobas on 2026-10-09; both print exactly this
-([`kwdoc_memory-map.out`](../../scratchpad/kwdoc_memory-map.out), from
-[`kwdoc_examples.py`](../../scratchpad/kwdoc_examples.py)).
+([`kwdoc_memory-map.out`](../../evidence/kwdoc_memory-map.out), from
+[`kwdoc_examples.py`](../../evidence/kwdoc_examples.py)).
 
 ## Differences from the reference
 
 - **14 bytes more free memory on a diskless machine** (TIER 4, D-FREPLUS14):
   28829 against 28815 at start-up, and the same 14 after every `CLEAR` measured
-  ([`wszero_s15_clear.out`](../../scratchpad/wszero_s15_clear.out)). Until
+  ([`wszero_s15_clear.out`](../../evidence/wszero_s15_clear.out)). Until
   2026-10-16 it was the other way round, 1658 bytes LESS
-  ([`wszero_s6_fremem.out`](../../scratchpad/wszero_s6_fremem.out)): `CLEAR 27500`
-  was `Out of memory` here ([`wszero_s6_clear2.out`](../../scratchpad/wszero_s6_clear2.out))
+  ([`wszero_s6_fremem.out`](../../evidence/wszero_s6_fremem.out)): `CLEAR 27500`
+  was `Out of memory` here ([`wszero_s6_clear2.out`](../../evidence/wszero_s6_clear2.out))
   and fits now, as does `CLEAR 28800`.
 - **`DIM` leaves a little more room unused** (D-DIMRESERVE, TIER 4): sized to
   leave `K` bytes of `FRE(0)`, a `DIM` fits on the VG-8020 down to `K` = 110 and
@@ -222,19 +222,19 @@ Run on the VG-8020 and on zerobas on 2026-10-09; both print exactly this
   (`HIMEM` `&HF380`), and CTRL keeps one drive and puts `HIMEM` at `&HE48D`
   instead of `&HDE77`: 1558 bytes more for programs, and the same after
   `MAXFILES` and `CLEAR`
-  ([`ctrlram_run.out`](../../scratchpad/ctrlram_run.out)). zerobas's disk
+  ([`ctrlram_run.out`](../../evidence/ctrlram_run.out)). zerobas's disk
   buffers sat in that RAM; they moved above it, and both keys now match.
 - **zerobas never called the stack hook** (fixed 2026-10-22, D-HSTKE). The
   memory manager MemMan prints `No free segment for MemMan` on a machine
   without extra memory by pointing `H.STKE` at its own code and restarting
   BASIC; zerobas showed nothing. Watching the hook cells while MemMan ran on
   the CF-3300 showed the write
-  ([`stke_memman.out`](../../scratchpad/stke_memman.out)); a counting handler
+  ([`stke_memman.out`](../../evidence/stke_memman.out)); a counting handler
   of our own then showed when the reference calls it
-  ([`stke_when.out`](../../scratchpad/stke_when.out),
-  [`stke_when2.out`](../../scratchpad/stke_when2.out),
-  [`stke_when3.out`](../../scratchpad/stke_when3.out)), and zerobas matches
-  every row ([`stke_when_zb.out`](../../scratchpad/stke_when_zb.out)). A
+  ([`stke_when.out`](../../evidence/stke_when.out),
+  [`stke_when2.out`](../../evidence/stke_when2.out),
+  [`stke_when3.out`](../../evidence/stke_when3.out)), and zerobas matches
+  every row ([`stke_when_zb.out`](../../evidence/stke_when_zb.out)). A
   first reading counted `RUN` twice; it was the program line typed just
   before it.
 - **zerobas kept its own copies of some published cells** (2026-10-13, Joost:
@@ -244,7 +244,7 @@ Run on the VG-8020 and on zerobas on 2026-10-09; both print exactly this
   in its own workspace and left the published cells at 0. Both now use the
   published cells. `DATPTR` (the `READ` position) is next; it needs a change
   in how an unpositioned `DATA` pointer is written
-  ([`officialcell_probe.out`](../../scratchpad/officialcell_probe.out)).
+  ([`officialcell_probe.out`](../../evidence/officialcell_probe.out)).
 - **More of zerobas's own state now sits in the published cell for the same
   job** (2026-10-15, D-WSZERO S8). The `CONT` position is in `OLDLIN` /
   `OLDTXT`; the `AUTO` / `RENUM` line and step in `AUTLIN` / `AUTINC`; `DRAW`'s
@@ -279,7 +279,7 @@ Run on the VG-8020 and on zerobas on 2026-10-09; both print exactly this
 - **zerobas kept its own copies of buffers the reference already has**
   (2026-10-12, Joost: *"our own buffers, test what buffers the reference uses,
   and see if we can meet the same"*). A watch on the VG-8020's work area showed
-  which buffer it uses for each job ([`refwork_probe.out`](../../scratchpad/refwork_probe.out)):
+  which buffer it uses for each job ([`refwork_probe.out`](../../evidence/refwork_probe.out)):
   the typed line goes to `BUF` (`&HF55E`), the crunched line to `KBUF`
   (`&HF41F`), and zerobas wrote neither. Both now use the reference's buffers
   (D-RAMBUF, D-RAMKBUF). The bytes freed this way sit in the
@@ -287,34 +287,34 @@ Run on the VG-8020 and on zerobas on 2026-10-09; both print exactly this
   them moves up — which it then did (D-RAMSHIFT, 2026-10-13): the workspace's
   lowest 618 bytes moved into the freed space as one block, checked name by
   name by [`tools/ws_shift.py`](../../tools/ws_shift.py), and `FRE(0)` rose by
-  exactly 618 in every state measured ([`fremem_shift.out`](../../scratchpad/fremem_shift.out)).
+  exactly 618 in every state measured ([`fremem_shift.out`](../../evidence/fremem_shift.out)).
 - **Without a disk, zerobas kept a disk's buffers anyway** (2026-10-13,
   D-RAMCEIL, D-RAMFLD). Both machines share one main ROM, so the memory a disk
   needs was reserved on both. The ceiling is now chosen at start-up: without a
   disk it sits above the first of the disk-only buffers (FIELD's 256-byte
   record buffer, moved to the bottom of the workspace), 256 bytes higher
-  ([`ramfld_fremem.out`](../../scratchpad/ramfld_fremem.out)). Before moving
+  ([`ramfld_fremem.out`](../../evidence/ramfld_fremem.out)). Before moving
   it, a write watch showed what a diskless machine still touches: FIELD's
   table is cleared on every `NEW` and `RUN` even without a disk, and read on
   every string access, so it stays where it was
-  ([`dowrite_probe.out`](../../scratchpad/dowrite_probe.out)).
+  ([`dowrite_probe.out`](../../evidence/dowrite_probe.out)).
 - **The disk's two sector buffers were also the tape's** (2026-10-13,
   D-CASFCB, D-FATFLOOR). zerobas read and wrote cassette files through 512
   bytes inside the disk's sector buffers, so those buffers could not move
   where a diskless program lives. The VG-8020 does all tape I/O through the
   channel's own 256-byte buffer — channel 0 for `SAVE` and `LOAD`, the opened
-  channel for `OPEN` ([`casbuf_probe.out`](../../scratchpad/casbuf_probe.out)),
+  channel for `OPEN` ([`casbuf_probe.out`](../../evidence/casbuf_probe.out)),
   and zerobas now does too. That left both 512-byte buffers used only by
   Disk BASIC, and they moved to the bottom of the workspace, under the
   diskless ceiling: 1024 bytes more `FRE(0)` without a disk, none lost with
-  one ([`fatfloor_fremem.out`](../../scratchpad/fatfloor_fremem.out)).
+  one ([`fatfloor_fremem.out`](../../evidence/fatfloor_fremem.out)).
 - **`DRAW` kept its own copy of every string, and the disk system's cells sat
   in the middle of zerobas's workspace** (2026-10-13, D-DRAWINPLACE). The
   VG-8020 reads a `DRAW` string where it is; zerobas copied it into 256 bytes
   of its own. It now reads in place too, and the disk system's own
   variables moved down beside its buffers, under the diskless ceiling: 288
   bytes more `FRE(0)` without a disk
-  ([`drawcompact_fremem.out`](../../scratchpad/drawcompact_fremem.out)). On the
+  ([`drawcompact_fremem.out`](../../evidence/drawcompact_fremem.out)). On the
   way it turned out that, with a disk, a disk access overwrote `DRAW`'s
   remembered scale: the two had shared bytes (fixed by the same move).
 - **zerobas kept a 256-byte string scratch area of its own** (2026-10-14,
@@ -323,14 +323,14 @@ Run on the VG-8020 and on zerobas on 2026-10-09; both print exactly this
   did the former, and the few routines still staging in its own area (`INPUT`,
   `READ`, file names, `KEY`) now stage in `BUF` too. That gave 256 bytes back
   to programs, with and without a disk
-  ([`strscrbuf_fremem.out`](../../scratchpad/strscrbuf_fremem.out),
-  [`strscrbuf_disk.out`](../../scratchpad/strscrbuf_disk.out)).
+  ([`strscrbuf_fremem.out`](../../evidence/strscrbuf_fremem.out),
+  [`strscrbuf_disk.out`](../../evidence/strscrbuf_disk.out)).
 - **Channel 0 had no block, and the blocks sat the other way round** (fixed
   2026-10-10, D-FCBSHAPE). Both references keep a block for channel 0 — the
   one `LOAD` and `SAVE` use — at every `MAXFILES`, `0` included, and put the
   2-byte pointer table *below* the blocks, so the top block stays put as
   `MAXFILES` grows and `VARPTR(#1)` moves by 265
-  ([`fcb0_run.out`](../../scratchpad/fcb0_run.out)). zerobas now does both:
+  ([`fcb0_run.out`](../../evidence/fcb0_run.out)). zerobas now does both:
   `VARPTR(#0)` is an address, and every program has 267 bytes less `FRE(0)`,
   as on the references.
 - **8 KB was reserved for nothing** (fixed 2026-09-01, D-RECLAIM): MSX-DOS's
@@ -347,7 +347,7 @@ Run on the VG-8020 and on zerobas on 2026-10-09; both print exactly this
   32 deep ([spec-basic-spmerge.md](../spec-basic-spmerge.md)).
 - **Joost's hunch that the reference is "very economical" with RAM held**:
   fewer cells written on 12 of 16 operations, 527 against 843 (D-RAMFOOT,
-  [`ramfoot_run.out`](../../scratchpad/ramfoot_run.out)).
+  [`ramfoot_run.out`](../../evidence/ramfoot_run.out)).
 - **A file channel cost 306 bytes** (fixed 2026-09-30, D-FCBSHAPE): blocks now
   have the reference's 265-byte shape and cost 267, as on both references.
 - **A comment said 376 bytes of workspace were spare; 10 were** (2026-08-22,

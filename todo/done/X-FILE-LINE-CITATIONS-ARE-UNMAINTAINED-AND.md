@@ -46,7 +46,7 @@
       repaired anchor now lands on exactly the content its citing commit pointed
       at. That is a repair WITHIN the convention, not a change to it; option (b)
       below is still open and still the human's call.
-      ✅ **THEN ALL 594 REPO-WIDE** (`scratchpad/anchor_audit_all.py`): 832 textual
+      ✅ **THEN ALL 594 REPO-WIDE** (`evidence/anchor_audit_all.py`): 832 textual
       occurrences across 176 files, verified **594/594** by the same invariant.
       ⚠️ **A REPAIR MAY ONLY TOUCH PROSE, AND THAT IS ENFORCED, NOT HOPED.** The
       applier locates each citation inside a COMMENT or STRING span (`tokenize`
@@ -73,7 +73,7 @@
       them has to be re-read by whoever knows what replaced that code. The 7
       generic ones have no unique target, and a guess is worse than a stale
       number. Both lists reproduce from
-      [`scratchpad/anchor_audit.py`](../../scratchpad/anchor_audit.py).
+      [`evidence/anchor_audit.py`](../../evidence/anchor_audit.py).
       🔴 **A SYMBOL GREP CANNOT FIND ONE.** D-DEFTYPEDOC's `ex_def_type`/
       `ex_defint` grep was exhaustive and still missed
       `docs/spec-basic-deftbl-strcode.md`'s anchor, because a drifted line number

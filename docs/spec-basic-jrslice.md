@@ -14,7 +14,7 @@ turned from a measurement into bytes.
 ## 1. The seam, and why it is the safest carve class in the tree
 
 A `jp cc,X` whose target is already within `jr` range is a `jr cc,X` at −1 B.
-`scratchpad/peephole_catalog.py` walked the assembled image and found **155
+`evidence/peephole_catalog.py` walked the assembled image and found **155
 convertible sites, 120 in page 1** (the full control-transfer catalog is 172 B
 nominal / 126 in page 1; the `jp`→`ret` class is **0** — already exploited).
 
@@ -26,7 +26,7 @@ battery here is confirmation, not the safety argument.
 
 ## 2. What landed — 51 of the clean 52, and the one the assembler caught
 
-`scratchpad/peephole_apply.py` located each page-1 site by its target LABEL
+`evidence/peephole_apply.py` located each page-1 site by its target LABEL
 (resolved from the `.sym`), converting only where `jp <cc,>label` is UNIQUE in
 source — 52 sites. 15 files, exact `jp`→`jr` swaps, alignment and comments
 preserved.
@@ -84,7 +84,7 @@ Prompted by a series of Z80 size-trick suggestions; each measured for THIS tree:
 
 * **`SLA A` → `ADD A,A`** and the shift/rotate class: **0 candidates, already
   exhausted** — 17 `add a,a`, 149 `xor a`, 13 `rlca` already in place
-  (`scratchpad/peephole_scan.py`, calibrated non-blind).
+  (`evidence/peephole_scan.py`, calibrated non-blind).
 * **`LD A,0` → `XOR A`**: 9 sites, ≤9 B, and **not mechanical** — `xor a`
   clobbers every flag where `ld a,0` clobbers none, so each needs flag-liveness.
 * **The opcode-swallow multi-entry trick** (`db 0x01`/`0x21` hiding a `ld r,n`
@@ -93,7 +93,7 @@ Prompted by a series of Z80 size-trick suggestions; each measured for THIS tree:
 
 ## 6. 🔴 The opcode-swallow trick: applicable, and declined
 
-`scratchpad/skipbyte_scan.py` found 10 groups of ≥2 trampoline preambles
+`evidence/skipbyte_scan.py` found 10 groups of ≥2 trampoline preambles
 (`ld r,const` / `jr shared`) that could chain through a byte-swallowing fake
 opcode — ~40 B nominal. The biggest are the cleanest tables in the codebase:
 `fatprim_bounce` (12 disk selectors), `dop_emit` / `tk_op_emit` (8 operator

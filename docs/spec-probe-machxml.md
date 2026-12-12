@@ -18,7 +18,7 @@ retry)"* on `error-trap-acceptance`. The row was:
 
 `ERR None` is a **missing capture**, not a wrong answer, and
 `omsx_repl._why_missing()` spent the evidence the run already held
-(the battery's own `error-trap-acceptance` log — `scratchpad/gate_logs/` is a
+(the battery's own `error-trap-acceptance` log — `evidence/gate_logs/` is a
 per-run directory `run_gates.py` deletes at the start of every battery, so the
 quoted text below is the record, not the file):
 
@@ -62,7 +62,7 @@ instead: make the publish **atomic**, and the window stops existing.
 
 ## 3. 🔬 Falsified by driving the mechanism, not by counting flakes
 
-`scratchpad/machxml_repro.py` — the shape `scratchpad/flake/repro.py`
+`evidence/machxml_repro.py` — the shape `evidence/flake/repro.py`
 established: **a flake count is not causal evidence.** Two arms, same readers and
 writers, differing only in how the publish lands. 400 rounds × 3 writers ×
 3 readers, **both arms against a copy under `/tmp/zerobas`** so the user's real

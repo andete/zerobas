@@ -549,7 +549,7 @@ D-STOPRELATCH block below with this one; the diagnosis here stands and the state
 describes is history.** The "zerobas 6" above is stale twice over — the row
 reads **3** at the gate's own schedule, and **1** almost everywhere else. Sweeping knobs
 that should not matter, on the SHIPPED ROM with nothing rebuilt
-([`scratchpad/rearmsens_probe.py`](../scratchpad/rearmsens_probe.py)):
+([`evidence/rearmsens_probe.py`](../evidence/rearmsens_probe.py)):
 
 | knob (ROM untouched) | values |
 |---|---|
@@ -581,7 +581,7 @@ install an 18th hook" (§6.6af) — that claim rested entirely on this row.
 WAS WRONG.** The table above attributes the reference's 122 fires to the re-arm: *"a
 transition into `ON` does not seed the shadow"*. Measured, **the re-arm is irrelevant.**
 Three programs, three key-down phases each, held key throughout
-([`scratchpad/stoprelatch_probe.py`](../scratchpad/stoprelatch_probe.py)):
+([`evidence/stoprelatch_probe.py`](../evidence/stoprelatch_probe.py)):
 
 | handler's line 102 | VG-8020 | zerobas BEFORE | zerobas AFTER |
 |---|---|---|---|
@@ -639,7 +639,7 @@ load-bearing one: *"the case a seed would protect (key held across the enable) i
 unreachable for STOP anyway — with the entry `OFF` or suspended, a held Ctrl-STOP breaks
 the program at the line boundary before `STOP ON` runs."* That is a REACHABILITY claim
 about our own ROM, so it needs no seeded variant to test — which is why
-[`scratchpad/stopseed_probe.py`](../scratchpad/stopseed_probe.py) is a reachability probe
+[`evidence/stopseed_probe.py`](../evidence/stopseed_probe.py) is a reachability probe
 and not an A/B build.
 
 🎯 **THE SEPARATING CASE IS THE WORD "LINE".** If the break were checked only at a LINE

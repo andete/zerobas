@@ -21,14 +21,14 @@ and cbios-repack/bios-regs.patch:
                   scan, which Buzz Off and Shark Hunter CALL; C-BIOS had its reset
                   there (cbios-repack/bios-keyscan.patch). It scans the matrix, then
                   returns A = low(PUTPNT) - low(GETPNT) (unwrapped), HL = GETPNT,
-                  DE = KEYBUF, BC = $00FF, and keeps IX (scratchpad/biosint_probe.py
+                  DE = KEYBUF, BC = $00FF, and keeps IX (evidence/biosint_probe.py
                   also has a held key, IY and the alternate set). The kscan rows set
                   GETPNT / PUTPNT under DI just before the call, print IX as well, and
                   empty the buffer afterwards so BASIC reads no stray characters.
 
 Each row is OUR stub: BC/DE/HL/A loaded, the entry called, then HL/DE/BC/A stored
 and printed. F is not compared: neither machine's flags after these calls are a
-documented contract, and they differ (scratchpad/calatr_probe.out). The sprite
+documented contract, and they differ (evidence/calatr_probe.out). The sprite
 rows run in SCREEN 1 and print after SCREEN 0: in SCREEN 0 zerobas reads ATRBAS /
 PATBAS as 0 where the VG-8020 keeps &H1B00 / &H3800 -- a separate divergence, filed.
 The VG-8020's printed line is the oracle; no ROM byte is read.
@@ -129,7 +129,7 @@ ROWS = {
     "sxy3over": prog(0x010E, 0, bc=300, de=200, before="SCREEN 3", after="SCREEN 0"),
     # D-BIOSCONTRACT (2026-11-08): RIGHTC / LEFTC / UPC / DOWNC in SCREEN 2, inside a
     # byte or cell and across its edge -- CMASK rotated / CLOC +-8, CLOC +-1 / +-$F9
-    # (scratchpad/biossweep_cur2.out); C-BIOS's were print_debug stubs.
+    # (evidence/biossweep_cur2.out); C-BIOS's were print_debug stubs.
     "rc_mid": cur(0x00FC, 0x0108, 0x10),
     "rc_wrap": cur(0x00FC, 0x0108, 0x01),
     "lc_wrap": cur(LEFTC, 0x0108, 0x80),
@@ -145,7 +145,7 @@ ROWS = {
                      "VPOKE &H108,16:VPOKE &H2108,&H4F", after="SCREEN 0"),
     "readc_bg": prog(0x011D, 0, before="SCREEN 2:POKE &HF92A,8:POKE &HF92B,1:POKE &HF92C,32:"
                      "VPOKE &H108,16:VPOKE &H2108,&H4F", after="SCREEN 0"),
-    # SETC (scratchpad/biossweep_setc.out): ATRBYT the background -> the bit cleared;
+    # SETC (evidence/biossweep_setc.out): ATRBYT the background -> the bit cleared;
     # else set, the colour byte ATRBYT << 4 | background unless ATRBYT is the
     # foreground already; A = the colour byte when written, else the pattern byte.
     # Pattern / colour read while still in SCREEN 2 (SCREEN 0 rebuilds VRAM).
@@ -154,14 +154,14 @@ ROWS = {
                after='P=VPEEK(&H108):C=VPEEK(&H2108):SCREEN 0:PRINT "[C";HEX$(P);" ";HEX$(C);"]"')
        for n, pat, atr in (("setc_new", 0, 6), ("setc_bg", 16, 15), ("setc_fg", 0, 4),
                            ("setc_set", 16, 6))},
-    # MAPXYC (scratchpad/biossweep_mxy.out): CLOC = (Y AND $F8) * 32 + (Y AND 7) +
+    # MAPXYC (evidence/biossweep_mxy.out): CLOC = (Y AND $F8) * 32 + (Y AND 7) +
     # (X AND $F8), CMASK = $80 >> (X AND 7); A = CLOC's low byte, D = X; C-BIOS left
     # out Y AND 7, set every bit rightward and stored GRPACX / GRPACY
     **{n: prog(0x0111, 0, bc=x, de=y, before="SCREEN 2:POKE &HFCB7,0:POKE &HFCB8,0",
                after='SCREEN 0:PRINT "[C";HEX$(PEEK(&HF92A)+256*PEEK(&HF92B));" ";'
                      'HEX$(PEEK(&HF92C));" ";HEX$(PEEK(&HFCB7)+256*PEEK(&HFCB8));"]"')
        for n, x, y in (("mxy_13", 13, 21), ("mxy_max", 255, 191))},
-    # TUPC / TDOWNC (scratchpad/biossweep_tud2.out), F captured: on the screen's top /
+    # TUPC / TDOWNC (evidence/biossweep_tud2.out), F captured: on the screen's top /
     # bottom pixel row no move, A = 0, F = $45 (Cy); across an inner cell edge as UPC /
     # DOWNC, F = $54 -- C-BIOS's were print_debug stubs
     **{n: prog_f(addr, 0, before=f"SCREEN 2:POKE &HF92A,{lo}:POKE &HF92B,{hi}:POKE &HF92C,16",
@@ -170,7 +170,7 @@ ROWS = {
        for n, addr, lo, hi in (("tupc_top", 0x0105, 8, 0), ("tupc_wrap", 0x0105, 8, 1),
                                ("tdownc_bot", 0x010B, 15, 0x17), ("tdownc_wrap", 0x010B, 15, 1),
                                ("tdownc_h18", 0x010B, 15, 0x18))},   # past the bottom (gap 10)
-    # NSETCX (scratchpad/biossweep_nsx2.out): HL pixels from pixel 2 of $108 across two
+    # NSETCX (evidence/biossweep_nsx2.out): HL pixels from pixel 2 of $108 across two
     # bytes, as SETC sets / clears them, CLOC / CMASK back where they started. The
     # registers it leaves are NOT compared (`END` before the [R] print): the VG-8020
     # keeps none of them, and ours differ -- filed under D-BIOSCONTRACT.
@@ -216,7 +216,7 @@ ROWS = {
                  after='P=VPEEK(&H108):Q=VPEEK(&H110):R=VPEEK(&H118):SCREEN 0:'
                        'PRINT "[C";HEX$(P);" ";HEX$(Q);" ";HEX$(R);" ";'
                        'HEX$(PEEK(&HF92A)+256*PEEK(&HF92B));" ";HEX$(PEEK(&HF92C));"]":END'),
-    # ERAFNK / DSPFNK (D-BIOSCONTRACT, basic/biosfnk.asm; scratchpad/biossweep_fnk2.out):
+    # ERAFNK / DSPFNK (D-BIOSCONTRACT, basic/biosfnk.asm; evidence/biossweep_fnk2.out):
     # CNSDFG and the key row's first characters (SCREEN 0) or the VRAM byte under it
     # (SCREEN 2, untouched). Cells only (`END` before the [R] print): DE / A are side
     # values, and DSPFNK's CRTCNT is 23 where the VG-8020 keeps 24 (filed).
@@ -264,10 +264,10 @@ ROWS = {
                         ("spa_inigrp", 0x0072, ""), ("spa_init32", 0x006F, ""))},
     # GTASPC (D-NUMBUFASPCT): DE / HL = ASPCT1 / ASPCT2 = $100 / $100 from the prompt
     # on -- and still after numbers were PRINTed and STR$'d (our integer formatter
-    # wrote over them until NUMBUF moved to FOUTBUF; scratchpad/biossweep_asp.out)
+    # wrote over them until NUMBUF moved to FOUTBUF; evidence/biossweep_asp.out)
     "gtaspc": prog(0x0126, 0, before="SCREEN 2", after="SCREEN 0"),
     "gtaspc_print": prog(0x0126, 0, before='PRINT 12345;-321;STR$(777);HEX$(255)'),
-    # batch 6 (D-ENTRYTIERS step 5 / D-BIOSCONTRACT, 2026-11-09; scratchpad/
+    # batch 6 (D-ENTRYTIERS step 5 / D-BIOSCONTRACT, 2026-11-09; evidence/
     # biossweep_b6.out, biossweep_inlin.out): the input waits with keys put in KEYBUF
     # first; cells and contract values only (`END`) where side registers differ.
     # INLIN / PINLIN / QINLIN never returned on C-BIOS (basic/biosfnk.asm): BUF "AB",0,
@@ -293,7 +293,7 @@ ROWS = {
                                     "POKE &HF3F8,&HF1:POKE &HF3F9,&HFB"),
     **{n: prog(0x0132, a, after='PRINT "[C";HEX$(INP(&HAA) AND &H40);"]":END')
        for n, a in (("chgcap0", 0), ("chgcap1", 1))},
-    # D-BIOSCONTRACT2 (2026-11-14, scratchpad/bios_contract_inventory.md gap 3): STMOTR's and
+    # D-BIOSCONTRACT2 (2026-11-14, evidence/bios_contract_inventory.md gap 3): STMOTR's and
     # CHGSND's whole answer is a port C ($AA) bit -- bit 4 the cassette motor (0 = on), bit 7
     # the 1-bit sound output -- and only their registers were diffed. A = $FF is STMOTR's
     # "toggle"; the motor is off at power-on on both machines, so $FF reads as "on" there.
@@ -314,7 +314,7 @@ ROWS = {
                     # D-BIOSRUNG (2026-11-12): the two above agreed with C-BIOS's STUB --
                     # KEY ON / OFF had already done the work. CNSDFG changed BEHIND
                     # BASIC's back separates them: $FF -> FNKSB paints the row, 0 -> it
-                    # leaves it (scratchpad/fnksb_run*.out). Registers are "all" in the
+                    # leaves it (evidence/fnksb_run*.out). Registers are "all" in the
                     # published contract and not compared (the END before [R]).
                     ("fnksb_off_ff", "KEY OFF:POKE &HF3DE,255"),
                     ("fnksb_on_00", "KEY ON:POKE &HF3DE,0"))},
@@ -322,7 +322,7 @@ ROWS = {
                            'SCREEN 0:PRINT "[C";A$;M;"]":END')
        for n, a in (("sett32", 0x007B), ("setgrp", 0x007E), ("setmlt", 0x0081))},
     # D-ENTRYTIERS step 5 (2026-11-09): every BIOS entry the sweeps found SAME as the
-    # VG-8020 (scratchpad/biossweep_1108.out, biossweep_b5.out, biossweep_b5b.out),
+    # VG-8020 (evidence/biossweep_1108.out, biossweep_b5.out, biossweep_b5b.out),
     # called directly -- a witness each in the entry table. ISCNTC / CKCNTC / BREAKX /
     # ISFLIO agree with nothing pending (no STOP, no file I/O): that state only.
     "wrtvrm": prog(0x004D, 0x5A, hl=0x3F10),
@@ -355,7 +355,7 @@ ROWS = {
     "chput": prog(0x00A2, 0x41, after="PRINT"),
     # D-BIOSRUNG (2026-11-12): CALBAS ($0159) -- C-BIOS's printed "ERROR:CALLED NON
     # EXISTING BASIC." and stopped. IX = $004D (WRTVRM, the same entry in both ROMs):
-    # the cell written and HL / DE / BC / A back (scratchpad/calbas_run.out).
+    # the cell written and HL / DE / BC / A back (evidence/calbas_run.out).
     "calbas": prog(0x0159, 0x5A, hl=0x3F10, ix=0x004D, before="VPOKE &H3F10,0",
                    after='PRINT:PRINT "[C";HEX$(VPEEK(&H3F10));"]"'),
     "outdo": prog(0x0018, 0x42, after="PRINT"),
@@ -363,7 +363,7 @@ ROWS = {
 # GRPPRT ($008D), D-BIOSRUNG 2026-11-12: the BIOS entry draws in EVERY mode with the pitch
 # from SCRMOD's bit 0 (SCREEN 1 and 3: 4x4 blocks, advance and CR 32; SCREEN 2: 8) -- the
 # cursor's move and the registers only: the glyph itself is the font's, and the font is
-# C-BIOS's on zerobas (scratchpad/grpprt3_run5.out).
+# C-BIOS's on zerobas (evidence/grpprt3_run5.out).
 _GXY = ('X=PEEK(&HFCB7)+256*PEEK(&HFCB8):Y=PEEK(&HFCB9)+256*PEEK(&HFCBA):'
         'SCREEN 0:PRINT:PRINT "[C";X;Y;"]"')
 

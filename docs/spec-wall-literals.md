@@ -32,7 +32,7 @@ What makes it tractable is requiring a **binding**, not proximity:
 | **B** ASM-COMMENT | `NAME equ <expr>   ; $XXXX…` — the house convention | **64** annotated `equ` rows |
 
 Rule B takes only a **leading** `$XXXX`. Over the 888 commented `equ` rows the
-loose form ([`scratchpad/wall_comment_sweep.py`](../scratchpad/wall_comment_sweep.py))
+loose form ([`evidence/wall_comment_sweep.py`](../evidence/wall_comment_sweep.py))
 gave 16 DIFFER of which **12 were a value or a neighbour's address**
 (`; $0001 (+1) or $FFFF (-1)`, `; -> ends $E15A`). The tight form gives 65 rows
 and one — a *span*, `; $E9C9..$E9FA inclusive = 50 bytes` — excluded by a `..`
@@ -40,7 +40,7 @@ test. That gap is the difference between a gate people believe and one they
 learn to ignore.
 
 ⚠️ **The scout's denominator is not the gate's.**
-[`scratchpad/wall_literal_sweep.py`](../scratchpad/wall_literal_sweep.py) reports
+[`evidence/wall_literal_sweep.py`](../evidence/wall_literal_sweep.py) reports
 `960 anchored of 1464` for a wider rule (asm rows too, and an anchor allowed to
 be a symbol *named in the comment*). Quoting that figure in the gate would
 describe a rule the gate does not run — the same shape as the defect being fixed.
@@ -88,7 +88,7 @@ Case 3 (informational) compared six work-area cells across machines and printed
 by two zeroes.
 
 Measured on a VG-8020 with the ceiling moved (`CLEAR 200,&HD000` vs `&HC000`),
-[`scratchpad/sysvar_addr_probe.py`](../scratchpad/sysvar_addr_probe.py):
+[`evidence/sysvar_addr_probe.py`](../evidence/sysvar_addr_probe.py):
 
 | addr | `&HD000` | `&HC000` | verdict |
 |---|---|---|---|

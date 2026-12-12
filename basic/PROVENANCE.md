@@ -72,7 +72,7 @@ No quarantined items.
 | Line editor + read/eval loop algorithm | — | **own code** (original); not derived from any disassembly | sourced |
 | Prompt text "zb>" | — | **own content**, deliberately unlike MSX-BASIC's "Ok" | sourced |
 | Error message text (all of it) | — | **black-box measurement** of a running reference machine's screen — see the note below | sourced |
-| `LINEBUF`, `LINEMAX` | — | `LINEBUF` = `BUF` `$F55E`, the published MSX work-area address of the input-line buffer (MSX2 Technical Handbook), and the buffer the VG-8020 was MEASURED writing a typed line into (black-box write watch on work-area addresses only, `scratchpad/refwork_probe.out`; D-RAMBUF, 2026-10-12; it was own-choice free page-3 RAM before). `LINEMAX` = the measured reference ceiling | sourced |
+| `LINEBUF`, `LINEMAX` | — | `LINEBUF` = `BUF` `$F55E`, the published MSX work-area address of the input-line buffer (MSX2 Technical Handbook), and the buffer the VG-8020 was MEASURED writing a typed line into (black-box write watch on work-area addresses only, `evidence/refwork_probe.out`; D-RAMBUF, 2026-10-12; it was own-choice free page-3 RAM before). `LINEMAX` = the measured reference ceiling | sourced |
 
 No quarantined items.
 
@@ -193,9 +193,9 @@ bytes. ALL PASS.
 | `CLEAR [<strings>][,<himem>]` syntax — both args optional, comma-separated, bare `CLEAR` valid | — | public MSX-BASIC language reference | sourced |
 | `<string-space>` arg accepted + evaluated, then ignored (zerobas has no string heap to size) | — | own design (minimal memory model); documented in basic/clear.asm | sourced |
 | `<memory-top>` arg stored to HIMEM — **NOT record-only; see the correction below** | — | own design; HIMEM is the documented home of the value (language reference) | sourced |
-| `CLEAR ,himem` (string space omitted) is a **`Syntax error`** on the VG-8020 and the CF-3300 | ERR 2 | `scratchpad/clrfix_probe.py` rows `q.comma` / `z.hd000` (both references, boot-per-case) | oracle-locked |
-| `CLEAR <n>,<himem>` past int16 (`70000`) is **`Overflow`** on both references | ERR 6 | `scratchpad/clrfix_probe.py` row `q.ovf` | oracle-locked |
-| `CLEAR <n>,-1` is **`Illegal function call`** on both references (zerobas diverges — open) | ERR 5 | `scratchpad/clrfix_probe.py` row `z.neg` | oracle-locked |
+| `CLEAR ,himem` (string space omitted) is a **`Syntax error`** on the VG-8020 and the CF-3300 | ERR 2 | `evidence/clrfix_probe.py` rows `q.comma` / `z.hd000` (both references, boot-per-case) | oracle-locked |
+| `CLEAR <n>,<himem>` past int16 (`70000`) is **`Overflow`** on both references | ERR 6 | `evidence/clrfix_probe.py` row `q.ovf` | oracle-locked |
+| `CLEAR <n>,-1` is **`Illegal function call`** on both references (zerobas diverges — open) | ERR 5 | `evidence/clrfix_probe.py` row `z.neg` | oracle-locked |
 | CLEAR parse/dispatch algorithm | — | **own code** (mirrors the do_poke arg-parse pattern); not derived from any disassembly | sourced |
 
 > 🔴 **CORRECTION 2026-08-23 (D-CLRFIX): "record-only" was false.** HIMEM is
@@ -227,7 +227,7 @@ VG-8020 reference via `basic_probe_crunch.py` (`defusr=&h9000`, `defusr0=&h9000`
 | `LIST`/`CLS`/`SCREEN`/`COLOR`/`WIDTH`/`KEY` tokens | `$93`/`$9F`/`$C5`/`$BD`/`$A0`/`$CC` | MSX2 TH Table 2.20 (handlers land in later Phase-1 tasks) | sourced |
 | `USRTAB` (10 USR vectors, 2 bytes each) | `$F39A` | C-BIOS system variables (BSD 2-clause) | sourced |
 | `DEFUSR[n]=<addr>` / `USR[n](<arg>)` syntax + USR-number 0..9 as a digit token | — | public MSX-BASIC language reference; crunch byte-identical (oracle) | sourced |
-| USR calling convention (since D-ADDR29 DAC, 2026-09-25): integer arg in `DAC+2..3` (LE, 8-byte DAC `$F7F6`, `DAC+0..1` = 0) or a float as the whole DAC, `VALTYP $F663` = 2/4/8, `HL`→DAC base, `A` = VALTYP; the result is DAC per VALTYP; refuse a `0` (un-DEF'd) vector. (Was an own design: arg in HL, HL = result.) | — | oracle-measured black-box on the VG-8020 (`basic_probe_usr.py` entry side, `scratchpad/usrdac_probe.py` return side) — observed outputs only, NOT taken from any disassembly | sourced |
+| USR calling convention (since D-ADDR29 DAC, 2026-09-25): integer arg in `DAC+2..3` (LE, 8-byte DAC `$F7F6`, `DAC+0..1` = 0) or a float as the whole DAC, `VALTYP $F663` = 2/4/8, `HL`→DAC base, `A` = VALTYP; the result is DAC per VALTYP; refuse a `0` (un-DEF'd) vector. (Was an own design: arg in HL, HL = result.) | — | oracle-measured black-box on the VG-8020 (`basic_probe_usr.py` entry side, `evidence/usrdac_probe.py` return side) — observed outputs only, NOT taken from any disassembly | sourced |
 | DEF USR / USR parse + trampoline algorithm | — | **own code**; not derived from any disassembly | sourced |
 
 The USR *calling convention* is the one **quarantined** item so far: zerobas's
@@ -1926,7 +1926,7 @@ drive that proven BDOS write subset.
 
 
 **The rest of the line runs (D-SAVECOLON, 2026-09-28).** Measured on the CF-3300
-(`scratchpad/colon_probe.py` → `scratchpad/colon_after_run.out`): `SAVE "X.BAS":PRINT`,
+(`evidence/colon_probe.py` → `evidence/colon_after_run.out`): `SAVE "X.BAS":PRINT`,
 `BSAVE "X.BIN",&HC000,&HC010:PRINT` and `BLOAD "Y.BIN":PRINT` save or load and then
 print, and real junk after SAVE's name (`SAVE "J.BAS" 5`) is `Syntax error`
 raised before anything is written. zerobas read the `:` as trailing junk
@@ -1943,7 +1943,7 @@ LEFT$/RIGHT$, `cpow_tail` for `evmc_dispatch`, `dl_loaded` for LOAD's tape arm).
 
 **BSAVE to disk is disk.rom's (D-ROMSIZE step 1, 2026-10-19).** Measured on the
 CF-3300 by entry counts on every hook cell and a guarded register log
-(`scratchpad/bsave_hook_probe.py` → `scratchpad/bsave_hook_run.out`, no ROM byte
+(`evidence/bsave_hook_probe.py` → `evidence/bsave_hook_run.out`, no ROM byte
 read): BSAVE enters `$FE5D` (H.NULO, our H_FOPEN) exactly once, never `$FE71`, no
 claimed cell per byte, the exec / `,S` forms like the plain one; a bad drive is 62
 BEFORE `$FE5D`, no disk 70 after it; junk after the arguments (`...,&HD0FF 5`,
@@ -1981,7 +1981,7 @@ runs). It was the sub-ROM FAT engine's last user: `fat-prim-body.inc` and
 
 
 **A write error reaches BASIC (D-WPROTECT / D-SAVEOPEN, 2026-09-28).** Measured on
-the CF-3300 (`scratchpad/errkeep2_probe.py`, gate `wprotect-acceptance`): SAVE,
+the CF-3300 (`evidence/errkeep2_probe.py`, gate `wprotect-acceptance`): SAVE,
 SAVE ,A, BSAVE and OPEN FOR OUTPUT on a write-protected disk raise 68, and SAVE
 with another file open saves. zerobas answered OK to all of them: our driver's
 `fdc_write_phys` tested the DSKIO code with `cp 0`, which clears the carry, so no
@@ -2239,7 +2239,7 @@ from the public MSX-BASIC language reference and the black-box CF-3300 DSKIO tra
 
 
 **Text-file rules (D-SEQEOF, 2026-09-28).** Measured on the CF-3300 oracle
-(`scratchpad/ipe_probe.py` → `scratchpad/ipe_after_run.out`, 16 cases): Ctrl-Z
+(`evidence/ipe_probe.py` → `evidence/ipe_after_run.out`, 16 cases): Ctrl-Z
 ($1A) is a soft end of file and is never consumed (INPUT stops before it, EOF() is
 -1 when it is next, a read at it is 55, LOF still counts it); INPUT#/LINE INPUT#
 swallow the LF after their CR while INPUT$ reads the pair as data; a read at the
@@ -2381,7 +2381,7 @@ byte-identical CF-3300 differential. No disassembly.
 
 
 **An OPEN file is refused (D-KILLOPEN, 2026-09-28).** Measured on the CF-3300
-oracle (`scratchpad/killopen_probe.py`): `KILL` of a file open on any channel —
+oracle (`evidence/killopen_probe.py`): `KILL` of a file open on any channel —
 FOR OUTPUT, INPUT, APPEND or RANDOM, the live channel or a saved one, named or
 matched by a wildcard — raises 64 `File still open` and deletes nothing; a
 CLOSEd file deletes. `hk_kill` (disk.rom) walks `FCH_MODES` before its delete
@@ -2396,7 +2396,7 @@ now end in `hk_claim_status`, which on status 2 leaves no channel live, so the
 restore does nothing and the channel's next `fch_select` reloads it.
 **NAME and COPY share the check (D-COPYNAMEOPEN, same day):** an open old name
 (NAME, where 64 outranks the new name's 65) and an open source OR destination
-(COPY) are 64 on the CF-3300 (`scratchpad/copynameopen_run.out`).
+(COPY) are 64 on the CF-3300 (`evidence/copynameopen_run.out`).
 
 ## NAME — rename a file (basic/files.asm, basic/interp.asm, basic/sysvars.inc)
 
@@ -2473,8 +2473,8 @@ before stamping (saving and restoring the `FWR_DIRSEC`/`FWR_DIROFF` cells that
 lookup overwrites) and raises 65 `File already exists`, which `sub/errmsg.asm`
 now prints. D-DRVNAME: `pdfcb` refuses a drive letter past `B:` with 62 `Bad
 drive name`, as the CF-3300 does for every letter from `C:` on. Both were
-measured, not asserted: `scratchpad/nameexist_probe.py` and
-`scratchpad/drvname_probe.py`, CF-3300 against zerobas, one boot per case. `B:`
+measured, not asserted: `evidence/nameexist_probe.py` and
+`evidence/drvname_probe.py`, CF-3300 against zerobas, one boot per case. `B:`
 still differs — the CF-3300 prompts for the phantom drive's disk swap, which is
 filed under D-DISKERRS.
 
@@ -2980,7 +2980,7 @@ belong to slice 2.
 > 🏗️ **SUPERSEDED 2026-10-17 (D-FLDDESC).** zerobas has had 3-byte `[len][ptr]`
 > descriptors since arrays slice 4c, and its string GC skips any pointer outside the
 > string heap, so the premise below no longer holds. FIELD now does what the reference
-> does, measured on the CF-3300 (`scratchpad/fieldram_run.out`): it points each
+> does, measured on the CF-3300 (`evidence/fieldram_run.out`): it points each
 > variable's own descriptor into the channel's record at `VARPTR(#n)+9`; `FLD_TAB`,
 > `fld_lookup` and `FLD_DESC` are gone. The paragraph is kept as the history.
 
@@ -3300,7 +3300,7 @@ WAS THE DIVERGENCE, NOT THE DESIGN** — corrected 2026-08-28 (D-STRLONG,
 | `+` concatenation semantics: left-to-right, result length = sum of operand lengths | — | public MSX-BASIC language reference | sourced |
 | String-result **temp ring**: 3 slots (`STRNTMP=3`), round-robin `[len][bytes]` descriptors | `STRTMP`/`STRTMP_IDX`/`STRSCR` in free page-3 RAM (`$E240–$E55E`, below the `$E560` file/cassette buffers) | **own design** — the reference heap+GC is not reproduced; N=3 covers a binary op's ≤2 live operands + 1 result, a deeper nest reuses the oldest slot (documented depth-truncation) | quarantined |
 | ~~**STRMAX** length clamp: strings longer than STRMAX are truncated~~ | ~~`64` (repack) / `32` (lean)~~ | ~~**own design** — the 255-faithful clamp overflows page-3 RAM by ~2 KB (spec §5a), so a smaller cap is chosen; extra bytes are dropped, no error~~ | **RETIRED** |
-| **CONCATENATION over STRMAX raises ERR 15 `String too long`** | `STRMAX = 255` | public MSX-BASIC language reference, oracle-locked against BOTH references (`scratchpad/strlong_probe.py`) | **sourced** |
+| **CONCATENATION over STRMAX raises ERR 15 `String too long`** | `STRMAX = 255` | public MSX-BASIC language reference, oracle-locked against BOTH references (`evidence/strlong_probe.py`) | **sourced** |
 
 ⚠️ **THE ROW ABOVE IS STRUCK, NOT DELETED, BECAUSE ITS REASONING WAS SOUND AND
 ITS PREMISE EXPIRED.** The clamp was chosen when STRMAX was 64/32 and the
@@ -3520,7 +3520,7 @@ bare-token list).
 | Item | Value | Source (allowed) | Status |
 |------|-------|------------------|--------|
 | `HEX$`/`OCT$` view `n` as **unsigned 16-bit** (integer-only engine; no float rendering) | — | own design (D-2), consistent with the integer-only core; also the reference behaviour for the integer domain | quarantined |
-| `SPACE$`/`STRING$` **RAISE** `Illegal function call` past 255; a **negative** count is a function error; `>32767` is `Overflow` | — | 🟢 **MEASURED 2026-08-29 (D-SPCLAMP), 14 rows, 0 DIFF on BOTH references** — `scratchpad/spclamp_probe.py`, `docs/spec-basic-spclamp.md`. **This cell was wrong twice over.** There is no clamp and no `STRMAX=64`: at `CLEAR 600` both verbs build a **255**-byte string on all three sides and refuse **256** with `Illegal function call`, because the count coerces to a BYTE and 256 is not representable. The clamp it described has not existed since slice-4a widened STRMAX, and the "identical to the concat/substring STRMAX-clamp philosophy" it used to cite lost its other half at D-STRLONG. **Agrees with the reference; nothing to fix** | **sourced** |
+| `SPACE$`/`STRING$` **RAISE** `Illegal function call` past 255; a **negative** count is a function error; `>32767` is `Overflow` | — | 🟢 **MEASURED 2026-08-29 (D-SPCLAMP), 14 rows, 0 DIFF on BOTH references** — `evidence/spclamp_probe.py`, `docs/spec-basic-spclamp.md`. **This cell was wrong twice over.** There is no clamp and no `STRMAX=64`: at `CLEAR 600` both verbs build a **255**-byte string on all three sides and refuse **256** with `Illegal function call`, because the count coerces to a BYTE and 256 is not representable. The clamp it described has not existed since slice-4a widened STRMAX, and the "identical to the concat/substring STRMAX-clamp philosophy" it used to cite lost its other half at D-STRLONG. **Agrees with the reference; nothing to fix** | **sourced** |
 | `INSTR` uses the **N=3 ring** for its two live snapshots (a deep `INSTR(a$+b$,c$+d$)` reuses the oldest slot) | — | own design (spec §3a ring bound) | quarantined |
 
 ### Two integration bugs the acceptance gate caught (both fixed before ship)
@@ -4073,8 +4073,8 @@ scale, `A` angle, `X <expr$>;` substring execution and `=<expr>;` substitution.
 **Language source.** `DRAW`'s *syntax and command repertoire* is the public
 MSX-BASIC language reference. Every *numeric and behavioural* rule below is this
 project's own black-box measurement of a reference machine profile — inputs in,
-observed effects out — recorded in `scratchpad/g6_draw_notes.md` with the probes
-that produced it (`scratchpad/g6_draw_char{1..7}.py`) and distilled into
+observed effects out — recorded in `evidence/g6_draw_notes.md` with the probes
+that produced it (`evidence/g6_draw_char{1..7}.py`) and distilled into
 [docs/spec-basic-graphics-g6.md](../docs/spec-basic-graphics-g6.md). No
 reference-ROM disassembly; nothing here is derived from stock ROM bytes.
 
@@ -4203,7 +4203,7 @@ documented "Registers: All", which is why the token cursor `IX` is guarded
 across the calls even though our C-BIOS target does not in fact touch it.
 
 **Sourced — this project's own black-box oracle** (Philips VG-8020; raw record
-[scratchpad/i1_input_notes.md](../scratchpad/i1_input_notes.md), scripts
+[evidence/i1_input_notes.md](../evidence/i1_input_notes.md), scripts
 `i1_input_char1.py` / `i1_input_char2.py`). No reference-ROM disassembly. The
 measured facts the implementation reproduces:
 
@@ -4864,7 +4864,7 @@ have moved the work area.
 **Deferred with its evidence, not silently dropped:** `d.lit2` / `d.def32k` —
 the boot-default DRAW **scale** state is not `S4`. Both references move the full
 count from boot and wrap only after an explicit `S`; zerobas initialises
-`GFX_DSCALE = 4` and wraps from boot. `scratchpad/g6_draw_notes.md` §3's model is
+`GFX_DSCALE = 4` and wraps from boot. `evidence/g6_draw_notes.md` §3's model is
 correct and its generalisation is not — all twelve points it was fitted and
 falsified on set `S` first, and the multiply is the identity everywhere except
 the wrap, so a large count is the only observable that separates the two states.
@@ -4939,7 +4939,7 @@ predicted values were right and its stated justification was wrong.
 wrong reason** — the two defects cancel exactly there. Only a knife reinstating
 one of them makes it move, which K-DS1 does.
 
-`scratchpad/g6_draw_notes.md` §2's *"a fresh boot measures S=4"* and §3's model,
+`evidence/g6_draw_notes.md` §2's *"a fresh boot measures S=4"* and §3's model,
 and [`docs/spec-basic-graphics-g6.md`](../docs/spec-basic-graphics-g6.md) §3/§4,
 are corrected in place with pointers rather than deleted: nineteen readings
 fitted and falsified that model and not one of them was at `$8000` or at the
@@ -4973,7 +4973,7 @@ supplies is the contract it has to meet.
 ## 2026-09-04 — where the reference's control stack IS, and what `CLEAR n,addr` really sets (D-CTLSTACK)
 
 **sourced** — black-box oracle observation on the Philips VG-8020 and the
-National CF-3300, `scratchpad/ctlstack_probe.py`, reading the **documented** MSX
+National CF-3300, `evidence/ctlstack_probe.py`, reading the **documented** MSX
 system variables `MEMSIZ` `$F672`, `STKTOP` `$F674`, `STREND` `$F6C6` and
 `FRETOP` `$F69B` (MSX2 Technical Handbook / MSX Assembly Page `map.grauw.nl`;
 already named in `basic/sysvars.inc TOKMAX_BODY` and `CAS_IN_MODE`) through `PEEK` from BASIC.
@@ -5005,7 +5005,7 @@ existing derivation already hits.
 ## 2026-09-04 — `FRE(0)` counts down 7 B per GOSUB level on the reference (D-CTLFRE)
 
 **sourced** — black-box oracle observation on the Philips VG-8020 and the
-National CF-3300, `scratchpad/ctlfre_probe.py`. Whole BASIC programs in, one
+National CF-3300, `evidence/ctlfre_probe.py`. Whole BASIC programs in, one
 fenced value out; no ROM code decoded.
 
 `FRE(0)` read at top level and again at nesting depth N differs by **7, 70 and
@@ -5027,7 +5027,7 @@ beside the delta.
 ## 2026-09-04 — the evaluator nests 25 B a level out of the reference's pool; ours caps at three (D-EVALDEPTH)
 
 **sourced** — black-box oracle observation on the Philips VG-8020 and the
-National CF-3300, `scratchpad/evaldepth_probe.py`. Whole BASIC programs in, one
+National CF-3300, `evidence/evaldepth_probe.py`. Whole BASIC programs in, one
 fenced value out; no ROM code decoded.
 
 A chain of `DEF FN`s whose innermost body is `FRE(0)` measures the interpreter's
@@ -5207,7 +5207,7 @@ Three changes, all in shared bodies:
 
 All thirteen divergent rows in `namspc-acceptance` now match the CF-3300 and are
 ordinary scored rows; `m.blank` stays deferred as a `do_files` question. Knives
-3/3 exact (`scratchpad/fspec_knives.py`), and K-FS3 leaves every truncation row
+3/3 exact (`evidence/fspec_knives.py`), and K-FS3 leaves every truncation row
 green — which is what establishes that the parse change and the reporting change
 are separable. `pdf_badname` binds per build: the tenant keeps the old shape,
 because BLOAD's answer to a malformed name is unmeasured.
@@ -5285,7 +5285,7 @@ refused on the reference. Found while building an unrelated row
 
 **The domain was swept before anything was written**, 45 byte values as
 `FILES CHR$(n)+"BC.TXT"` on the CF-3300 and zerobas
-(`scratchpad/fspecchar_probe.py`):
+(`evidence/fspecchar_probe.py`):
 
 | | bytes |
 |---|---|
@@ -5331,8 +5331,8 @@ would turn a terminator into a reject.
 
 **Behaviour source: black-box measurement only.** Typed BASIC in, the text screen
 out, VG-8020 vs zerobas NODISK, boot per row
-([`letnew_probe.py`](../scratchpad/letnew_probe.py) ->
-[`letnew_run.out`](../scratchpad/letnew_run.out)): an absolute `FRE(0)` inside the
+([`letnew_probe.py`](../evidence/letnew_probe.py) ->
+[`letnew_run.out`](../evidence/letnew_run.out)): an absolute `FRE(0)` inside the
 statement, each row with a `.pre` twin whose target already exists. With the
 target new, zerobas read more by exactly the new entry's size -- `X=` 11, `X%=` 5,
 `X!=` 7, `X$=STR$(FRE(0))` 6, `FOR I=FRE(0)` 11 -- and every `.pre` twin read 0;

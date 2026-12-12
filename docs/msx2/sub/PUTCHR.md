@@ -5,7 +5,7 @@ SPDX-License-Identifier: BSD-2-Clause
 
 # `PUTCHR` (sub-ROM $0139) — put a character into the key buffer (interface unpublished)
 
-> **Spec:** DRAFT 1 (2026-11-23): MEASURED on the HB-F900, NMS 8250 and FS-A1WSX ([xsubpch.asm](../../../probes/bios/spec/xsubpch.asm), [xsubpch2.asm](../../../probes/bios/spec/xsubpch2.asm); [scratchpad/AE_xsubpch_msx2.out](../../../scratchpad/AE_xsubpch_msx2.out), [scratchpad/AE_xsubpch2_msx2.out](../../../scratchpad/AE_xsubpch2_msx2.out); round 3 [xsubpch3.asm](../../../probes/bios/spec/xsubpch3.asm), [scratchpad/AE_xsubpch3_msx2.out](../../../scratchpad/AE_xsubpch3_msx2.out); decoded by [scratchpad/xsubpch_decode.py](../../../scratchpad/xsubpch_decode.py)). **The references disagree:** the NMS 8250 does nothing.
+> **Spec:** DRAFT 1 (2026-11-23): MEASURED on the HB-F900, NMS 8250 and FS-A1WSX ([xsubpch.asm](../../../probes/bios/spec/xsubpch.asm), [xsubpch2.asm](../../../probes/bios/spec/xsubpch2.asm); [evidence/AE_xsubpch_msx2.out](../../../evidence/AE_xsubpch_msx2.out), [evidence/AE_xsubpch2_msx2.out](../../../evidence/AE_xsubpch2_msx2.out); round 3 [xsubpch3.asm](../../../probes/bios/spec/xsubpch3.asm), [evidence/AE_xsubpch3_msx2.out](../../../evidence/AE_xsubpch3_msx2.out); decoded by [evidence/xsubpch_decode.py](../../../evidence/xsubpch_decode.py)). **The references disagree:** the NMS 8250 does nothing.
 >
 > Goldfish pass 1 (test writer) 2026-11-23: 3 findings, 2 measured, 0 moved to open.
 
@@ -75,7 +75,7 @@ the same.
 
 ## On the turbo R
 
-Measured 2026-11-23 (D-TRSPEC) on the FS-A1GT / FS-A1ST: every byte a case writes is as on the FS-A1WSX, on both models; the only difference is the capture's last byte, which no case writes (power-on RAM) [M] ([AE_trall/xsubpch.out](../../../scratchpad/AE_trall/xsubpch.out), [AE_trall/xsubpch2.out](../../../scratchpad/AE_trall/xsubpch2.out), [AE_trall/xsubpch3.out](../../../scratchpad/AE_trall/xsubpch3.out); overview: [turbor/remeasured.md](../../turbor/remeasured.md)).
+Measured 2026-11-23 (D-TRSPEC) on the FS-A1GT / FS-A1ST: every byte a case writes is as on the FS-A1WSX, on both models; the only difference is the capture's last byte, which no case writes (power-on RAM) [M] ([AE_trall/xsubpch.out](../../../evidence/AE_trall/xsubpch.out), [AE_trall/xsubpch2.out](../../../evidence/AE_trall/xsubpch2.out), [AE_trall/xsubpch3.out](../../../evidence/AE_trall/xsubpch3.out); overview: [turbor/remeasured.md](../../turbor/remeasured.md)).
 
 ## Open (not measured)
 

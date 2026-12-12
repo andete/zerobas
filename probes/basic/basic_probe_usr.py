@@ -403,7 +403,7 @@ def main() -> int:
     # argument in DAC"): zerobas now uses the PUBLISHED convention, so its rows
     # assert the SAME three facts as the reference's. They used to assert the
     # opposite (HL = argument, DAC and VALTYP untouched) -- the own-design
-    # convention this replaced; the return side is scratchpad/usrdac_probe.py.
+    # convention this replaced; the return side is evidence/usrdac_probe.py.
     def zb_all(pred):
         return all(zb_snaps[av] is not None and pred(decode_snap(zb_snaps[av], av), av)
                    for av in ARGS)

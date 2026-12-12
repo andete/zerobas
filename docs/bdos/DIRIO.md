@@ -17,9 +17,9 @@ zerobas does the same since 2026-11-26 (D-CONCOL, fixed: it counted the column t
 
 Read [CONOUT.md](CONOUT.md) first. The
 evidence tags and units are the same:
-- **[XM n]**: the matrix, [`scratchpad/XM_table.out`](../../scratchpad/XM_table.out); DIRIO is
+- **[XM n]**: the matrix, [`evidence/XM_table.out`](../../evidence/XM_table.out); DIRIO is
   mode 1, cases 256–510 (511 is the skipped $FF; its A is the probe's own).
-- **[L n]**: [`scratchpad/XL_table.out`](../../scratchpad/XL_table.out).
+- **[L n]**: [`evidence/XL_table.out`](../../evidence/XL_table.out).
 - **[A]**: not measured.
 
 In: C = $06, E = the byte (any value but $FF; $FF is DIRIO's INPUT, a separate spec).

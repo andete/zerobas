@@ -2,7 +2,7 @@
 # Copyright (c) 2026 Joost Yervante Damad
 # SPDX-License-Identifier: BSD-2-Clause
 """docs/bios/CNVCHR.md's EXECUTABLE RULES (docs/spec-method.md §3a): CNVCHR ($00AB), exhaustively -- every A x GRPHED
-in {0, 1, $5A} x the entry flags {$00, $FF} -- from scratchpad/XCNV_run1.out (probes/bios/spec/xcnv.asm documents the
+in {0, 1, $5A} x the entry flags {$00, $FF} -- from evidence/XCNV_run1.out (probes/bios/spec/xcnv.asm documents the
 order and the 3-byte record)."""
 import os
 import re
@@ -20,7 +20,7 @@ N = 1536
 
 
 def cases():
-    t = open(os.path.join(ROOT, "scratchpad", "XCNV_run1.out")).read()
+    t = open(os.path.join(ROOT, "evidence", "XCNV_run1.out")).read()
     out = {}
     for who, key in (("ref", "ref"), ("zb", "ours")):
         b = bytes.fromhex(re.search(rf"CAP {key}\s*:\s*([0-9a-fA-F]+)", t).group(1))
@@ -66,7 +66,7 @@ RULES = [
 ]
 
 
-# ---- round 2: XCNV2 (probes/bios/spec/xcnv2_cases.py; scratchpad/XCNV2_run1.out), after the first review
+# ---- round 2: XCNV2 (probes/bios/spec/xcnv2_cases.py; evidence/XCNV2_run1.out), after the first review
 sys.path.insert(0, HERE)
 import xcnv2_cases as X2  # noqa: E402
 
@@ -76,7 +76,7 @@ _cases1 = cases
 
 def cases():                                     # noqa: F811
     out = _cases1()
-    t = open(os.path.join(ROOT, "scratchpad", "XCNV2_run2.out")).read()
+    t = open(os.path.join(ROOT, "evidence", "XCNV2_run2.out")).read()
     for who, key in (("ref", "ref"), ("zb", "ours")):
         for c in X2.decode(bytes.fromhex(re.search(rf"CAP {key}\s*:\s*([0-9a-fA-F]+)", t).group(1))):
             c.src, c.id, c.f = "XV2", f"XV2 {c.idx:02}", c.f_out

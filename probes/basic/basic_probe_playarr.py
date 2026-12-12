@@ -4,7 +4,7 @@
 """playarr-acceptance (D-PLAYEQARR): PLAY's `=name;` with an ARRAY ELEMENT.
 
 `PLAY "V=A(1);"` works on the VG-8020 and was ERR 5 here after D-PLAYEQ.
-Measured (scratchpad/playarr_measure.out, 20 rows): each subscript is a number
+Measured (evidence/playarr_measure.out, 20 rows): each subscript is a number
 (its fraction cut) or a plain variable; an expression (`J+1`, `-1`, `()`) is
 Syntax error 2; out of range or the wrong count is 9; a string array 13; an
 array never dimensioned reads 0 within the automatic bound of 10. One program,
@@ -18,7 +18,7 @@ REPO = os.path.dirname(os.path.dirname(HERE))
 sys.path.insert(0, os.path.join(REPO, "probes", "programs"))
 import run_programs                                  # noqa: E402
 
-PROG = "scratchpad/playarr_measure.bas"
+PROG = "evidence/playarr_measure.bas"
 ROWS = 21
 
 

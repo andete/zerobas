@@ -5,7 +5,7 @@
 let `exec_stmt`'s boundary reject the leftover. **Cost: −8 B — a MAIN page-1
 CARVE** (page-1 free 99 → 107 B). References: Philips VG-8020, National CF-3300.
 The **third** verb from the generic error-layer seam (after D-SWAP3, D-PAINT4),
-picked out by the one-pass classifier (`scratchpad/seam_classify.py`).
+picked out by the one-pass classifier (`evidence/seam_classify.py`).
 
 ## 1. The divergence
 
@@ -32,7 +32,7 @@ PAINT's `ep_parse_b`.
 
 ## 3. The measurement — 3 DIFF → 0, references unanimous on 8 rows
 
-`scratchpad/sprite5_probe.py`. Readout `[ERR P]`, P = `VPEEK(&H1B00)` = sprite-0
+`evidence/sprite5_probe.py`. Readout `[ERR P]`, P = `VPEEK(&H1B00)` = sprite-0
 Y attribute (SCREEN 2 attribute table): **30** when placed at y=30, **209** when
 the plane is untouched (the hidden-sprite Y). `SPRITE$(0)=STRING$(8,255)` defines
 the pattern first. No slow flood here, so `step=6`.
@@ -52,7 +52,7 @@ The three subject rows go `2 209` → `2 30`: ERR 2 unchanged, but the sprite is
 PLACED (attribute = 30) before the raise, matching the references. `sp.none`
 (place a different plane, read plane 0) pins `209` as "not placed".
 
-## 4. Knives — `scratchpad/sprite5_knives.py`
+## 4. Knives — `evidence/sprite5_knives.py`
 
 * **K-SP1** re-adds the deleted check (revert): the three subject rows go
   `2 30` → `2 209` — they detect the place-then-raise ordering.

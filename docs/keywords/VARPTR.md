@@ -90,8 +90,8 @@ Error 52
 Line 30 creates `Q`, which moves the array `Z` up by 11 bytes.
 
 Run on the VG-8020 and on zerobas on 2026-10-09; both print exactly this
-([`kwdoc_varptr.out`](../../scratchpad/kwdoc_varptr.out), from
-[`kwdoc_examples.py`](../../scratchpad/kwdoc_examples.py)).
+([`kwdoc_varptr.out`](../../evidence/kwdoc_varptr.out), from
+[`kwdoc_examples.py`](../../evidence/kwdoc_examples.py)).
 
 ## Differences from the reference
 
@@ -111,7 +111,7 @@ The rung not yet proven is **RAM usage**.
   one `LOAD` and `SAVE` use — at every `MAXFILES`, `0` included, and put the
   2-byte pointer table *below* the blocks, so the top block stays put as
   `MAXFILES` grows and `VARPTR(#1)` moves by 265
-  ([`fcb0_run.out`](../../scratchpad/fcb0_run.out)). zerobas now does both:
+  ([`fcb0_run.out`](../../evidence/fcb0_run.out)). zerobas now does both:
   `VARPTR(#0)` is an address, and every program has 267 bytes less `FRE(0)`,
   as on the references.
 - **Array elements and strings were added in July** (`VARPTR(A$)` fixed

@@ -54,7 +54,7 @@ characters anywhere.
 | `X=LEN(STRING$(100,"A"))` | 0 afterwards | an intermediate result is given back |
 
 A string variable's entry costs **6 bytes of `FRE(0)`** on both machines
-([`fremem_run.out`](../../scratchpad/fremem_run.out)); string array elements
+([`fremem_run.out`](../../evidence/fremem_run.out)); string array elements
 use the same string space.
 
 Writing into a string that points into the program with the `MID$` statement
@@ -135,8 +135,8 @@ Line 60 would be 600 characters long. In line 70 `E$` and `F$` are 250-byte
 copies of `D$`, and the copy for `G$` does not fit in the 44 bytes left.
 
 Run on the VG-8020 and on zerobas on 2026-10-09; both print exactly this
-([`kwdoc_strings-and-string-space.out`](../../scratchpad/kwdoc_strings-and-string-space.out), from
-[`kwdoc_examples.py`](../../scratchpad/kwdoc_examples.py)).
+([`kwdoc_strings-and-string-space.out`](../../evidence/kwdoc_strings-and-string-space.out), from
+[`kwdoc_examples.py`](../../evidence/kwdoc_examples.py)).
 
 ## Differences from the reference
 
@@ -155,7 +155,7 @@ Run on the VG-8020 and on zerobas on 2026-10-09; both print exactly this
 - **One measured case holds less, not more:** `X=LEN(MID$(…)+"Q")` leaves
   0 bytes in use here and 3 on the VG-8020, because zerobas extends a
   temporary in place. Left as it is: it can only give a program more room
-  ([`strtemp_s2b.out`](../../scratchpad/strtemp_s2b.out)).
+  ([`strtemp_s2b.out`](../../evidence/strtemp_s2b.out)).
 - **Not measured:** whether the reference copies a literal passed as a string
   argument to a `DEF FN` function. zerobas copies it.
 
@@ -169,12 +169,12 @@ Run on the VG-8020 and on zerobas on 2026-10-09; both print exactly this
   `T$` needs 199 free bytes there. zerobas grew one string in place and needed
   100, so a program that stops with `Out of string space` on the real machine
   kept going here. Six chain shapes now need exactly the references' amounts
-  ([readings](../../scratchpad/concat_chain.out)); the gate is
+  ([readings](../../evidence/concat_chain.out)); the gate is
   `concat3-acceptance`.
 
 - **A real program found the biggest one.** *Vleermuis*, a 1989 type-in
   game that the project loads on both machines from a cassette image
-  ([`scratchpad/vleermuis/`](../../scratchpad/vleermuis/), see the
+  ([`evidence/vleermuis/`](../../evidence/vleermuis/), see the
   [README](../../README.md)), stopped here with `Out of string space` at its
   fifth `READ A$(A)` of a 40-character `DATA` row, where the VG-8020 reads all
   120. zerobas copied every string it read; the references point at the
@@ -183,7 +183,7 @@ Run on the VG-8020 and on zerobas on 2026-10-09; both print exactly this
 - **The same was true of literals** (fixed 2026-10-07, D-LITREF). The row
   that chose the rule was `READ B$:A$=B$`, which costs nothing on the VG-8020:
   the test is where the characters are, not how the right side was written
-  ([`litref_before.out`](../../scratchpad/litref_before.out)). The prediction
+  ([`litref_before.out`](../../evidence/litref_before.out)). The prediction
   that `MID$` would then write into the program was wrong: the VG-8020 copies
   the string out first, and so does zerobas now.
 - **There used to be one pool, not two** (fixed 2026-07-29, D-CLP): `CLEAR n`
@@ -197,7 +197,7 @@ Run on the VG-8020 and on zerobas on 2026-10-09; both print exactly this
   to the published `TEMPST` at 10 entries first broke expressions at depth 6.
   Temporaries are now given back as on the reference (D-TEMPPOL), and the pool
   moved on 2026-09-25: depths 6 to 14 of six shapes agree
-  ([`tempst_pt.out`](../../scratchpad/tempst_pt.out)).
+  ([`tempst_pt.out`](../../evidence/tempst_pt.out)).
 - **Dead intermediate results stayed until the next compaction** (narrowed
   2026-09-27, D-S2BHEAP): one released at the edge is now handed back at once,
   as on the reference; 4 of 8 rows differed, 1 does now (the generous one).
@@ -210,8 +210,8 @@ Run on the VG-8020 and on zerobas on 2026-10-09; both print exactly this
   to 107 ms at a time, so `TIME` ran slow (72% of real time through a
   `STRING$` loop) and keys pressed meanwhile were never seen. The VG-8020
   missed none. Both paths now run with interrupts on
-  ([`gcdi_before.out`](../../scratchpad/gcdi_before.out),
-  [`gcdi_gate.out`](../../scratchpad/gcdi_gate.out)).
+  ([`gcdi_before.out`](../../evidence/gcdi_before.out),
+  [`gcdi_gate.out`](../../evidence/gcdi_gate.out)).
 
 - **A space after `<=`, `>=` or `<>` broke a string comparison** (fixed
   2026-10-31, D-RELSPACE). `IF A$<= "B"` was `Type mismatch` here, and so were
@@ -220,7 +220,7 @@ Run on the VG-8020 and on zerobas on 2026-10-09; both print exactly this
   the spaces after it, and the string on the right is read without a skip of
   its own. `"A"< "B"` was always fine. It was found by reading the comparison
   routine for something else (D-REREAD), not by a program
-  ([`relspace_run.out`](../../scratchpad/relspace_run.out)).
+  ([`relspace_run.out`](../../evidence/relspace_run.out)).
 
 ## How zerobas does it
 

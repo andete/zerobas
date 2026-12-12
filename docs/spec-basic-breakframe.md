@@ -96,7 +96,7 @@ evidence supported only a READING (samples sit below `$2812`).
 
 ## 4. The gate that now stops it
 
-`scratchpad/speedprof_rig.py` refuses to average idle in. Two shapes were tried:
+`evidence/speedprof_rig.py` refuses to average idle in. Two shapes were tried:
 
 1. **A marker byte POKEd from BASIC for exactly the run's duration.** Rejected —
    the Tcl side never observed it: the marker read `0` for the entire session

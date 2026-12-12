@@ -5,8 +5,8 @@
 ; ms each) with silences of 0.1 .. 130 ms between them, once a second: case 0 threshold 1, plain (A $0B), 2048 bytes
 ; -- the uncompressed stream, the true length of each silence in samples; case 1 threshold 1 + compression (A $0F),
 ; 512 bytes; case 2 the same at rate code 1 (A $0D); case 3 compression alone (A $07), 512 bytes.
-; Frame and record: probes/bios/spec/xpcmwav.inc; the WAV: scratchpad/xpcmwav_mk.py's gaps.
-; Run: python3 tools/agent_wt.py tr6 -- python3 scratchpad/xpcmwav_mk.py, then
+; Frame and record: probes/bios/spec/xpcmwav.inc; the WAV: evidence/xpcmwav_mk.py's gaps.
+; Run: python3 tools/agent_wt.py tr6 -- python3 evidence/xpcmwav_mk.py, then
 ;      python3 -u probes/bios/biosl_run.py probes/bios/spec/xpcmwavgp.asm --row turbor
 ;
 ; @wavin $ZEROBAS_TMP/xpcmwav_gaps.wav

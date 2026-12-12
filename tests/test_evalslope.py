@@ -30,7 +30,7 @@ guard.md §5.3). This file pins what that must and must not change:
 
 Oracle basis: E1/E2's values are the language's (MSX-BASIC precedence, 16-bit
 two's-complement integers, MOD signed like the dividend, \\ truncating) -- the
-same answers the old layers gave (scratchpad/evalslope_probe.py diffs 132
+same answers the old layers gave (evidence/evalslope_probe.py diffs 132
 outcome rows between the builds, all identical). E3's numbers are this build's
 own measurement, pinned so a frame that grows is seen; E4/E5 check zerobas's
 own safety property, which no reference reading can show.
@@ -99,7 +99,7 @@ def run():
     # the sentinel, the first operand's string probe): the old layers reached
     # CTLLIM from SP_ENTRY-38 on (`-(`), the climber from SP_ENTRY-28 --
     # statement-level stack, which DIM's 256 B reserve keeps clear, not the
-    # evaluator's (scratchpad/evalslope_probe.py's notes).
+    # evaluator's (evidence/evalslope_probe.py's notes).
     EDGE_TOP = SP_ENTRY - 40
     fails = 0
 

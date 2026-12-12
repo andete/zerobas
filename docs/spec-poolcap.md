@@ -117,6 +117,6 @@ and larger change.
 
 ⚠️ The `t.*` threshold rows are **not** in a gate. `t.70`/`t.80` are still red and
 no probe here has an XFAIL class; the reproducer is
-[`scratchpad/leftkeep_probe.py`](../scratchpad/leftkeep_probe.py). Pinning the
+[`evidence/leftkeep_probe.py`](../evidence/leftkeep_probe.py). Pinning the
 recovered ground (`t.100`, green now and red before) belongs in
 `clearpool-acceptance`, whose own slice owns this pool.

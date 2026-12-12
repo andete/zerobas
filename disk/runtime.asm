@@ -202,7 +202,7 @@ cinl_bsp:
                 jr      z, cinl_getchar     ; nothing to erase -> ignore
                 dec     (hl)
                 ; and un-echo it (BS, space, BS), as the CF-3300's BUFIN does.
-                ; Evidence: scratchpad/XK_stock.out.
+                ; Evidence: evidence/XK_stock.out.
                 ld      hl, cinl_bs
                 call    fmt_pr
                 jr      cinl_getchar
@@ -356,7 +356,7 @@ brb_iff:        push    af
                 ; RAM; a disk's boot code reads it). The bridged entry is BR_TGT; RDSLT's and CALSLT's
                 ; A are left alone. RDSLT and WRSLT likewise: their D is the $A8 at entry (and WRSLT's A
                 ; too) -- the CF-3300 hands back the caller's, the bridge's BIOS call saw $FC.
-                ; Evidence: scratchpad/sdsboot_ena_zb3.out.
+                ; Evidence: evidence/sdsboot_ena_zb3.out.
                 ld      l, a                ; L = the $A8 just written
                 ld      a, (BR_TGT)
                 cp      $24                 ; ENASLT: A
@@ -410,7 +410,7 @@ int_h_hiram_end:
 ; cannot open MSXDOS.SYS jumps to $4022 from INSIDE this call, and $4022 must tell that apart
 ; from MSX-DOS's own `BASIC`. DOS_SIG is set when MSX-DOS really starts: MSXDOS.SYS calls
 ; $50A9 (w50a9_stub, kernel.asm), which no failing boot code does.
-; Evidence: scratchpad/bootdate_run.out, scratchpad/callsystem_warm.out.
+; Evidence: evidence/bootdate_run.out, evidence/callsystem_warm.out.
 dos_handoff:
                 call    dos_clear_screen    ; blank BASIC banner + home cursor (below)
 dos_handoff_keep:
@@ -462,7 +462,7 @@ dos_handoff_keep:
 ; GP_CLIDX = the steps left (a hit: the record at or past the cached index); NZ = walk from
 ; the first cluster. +28..29 is zeroed either way and only frl_done sets it again, so a walk
 ; that fails leaves no stale cache.
-; Evidence: scratchpad/fdcput128_zb.out.
+; Evidence: evidence/fdcput128_zb.out.
 frl_cache:
                 ld      c, (ix+30)
                 ld      b, (ix+31)          ; BC = the cached index
@@ -570,7 +570,7 @@ install_dos_env:
                 ; every other byte 0; read black-box). The CF-3300's `jp 0` NOP-slides through the zeros,
                 ; and CALCULUS reads $0006 as its TPA top (0 there; "Not enough TPA-memory" otherwise).
                 ; CLEAN-ROOM: page-0 RAM read as RAM on the CF-3300; own code.
-                ; Evidence: scratchpad/AE_bootp0_page0.out.
+                ; Evidence: evidence/AE_bootp0_page0.out.
                 ld      hl, WA_SEG_ROM
                 ld      (WA_JMPTAB + 1), hl
                 ld      hl, WA_SEG_RAM
@@ -589,7 +589,7 @@ install_dos_env:
 ; Entered by conout_emit_e's JP, with its BC / DE / HL on the stack: it pops them and returns
 ; for it. Out: A = the column.
 ; Out: A = the column.
-; Evidence: scratchpad/XL2_stock.out.
+; Evidence: evidence/XL2_stock.out.
 ce_col:
                 ld      hl, $F237
                 ld      a, (CONOUT_CHAR)
@@ -648,7 +648,7 @@ ms_blk:
                 jp      hk_err_exit
 
 ; zb_host_cmp -- Z = zerobas BASIC hosts the disk ROM (ZB_HOST = ZB_HOST_SIG), Cy = 0; HL / DE changed, A kept.
-; Evidence: scratchpad/AE_msx2host_boottrace.out.
+; Evidence: evidence/AE_msx2host_boottrace.out.
 zb_host_cmp:
                 ld      hl,(ZB_HOST)
                 ld      de,ZB_HOST_SIG

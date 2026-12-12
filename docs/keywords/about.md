@@ -23,7 +23,7 @@ result. This page is for people who maintain them.
   when a ruling changes what the keyword should do. It is not a log.
 - **No speed figures** until on-par speed is established for every keyword.
 - **Every example is run on zerobas and on the reference**, and the page shows
-  what both printed: [`scratchpad/kwdoc_examples.py`](../../scratchpad/kwdoc_examples.py)
+  what both printed: [`evidence/kwdoc_examples.py`](../../evidence/kwdoc_examples.py)
   reads each page's `<!-- example: … -->` line and its `## Example` block, types
   the program on both machines and compares the screens. Six examples need
   hardware the check cannot drive (a cassette, a printer, `AUTO`'s line entry);
@@ -51,8 +51,8 @@ Each page's first comment line tells the checker how to run its example:
 <!-- example: verify=no reason="needs a cassette" -->
 ```
 
-`python3 -u scratchpad/kwdoc_examples.py [--dir DIR] [--write] [KEYWORD …]`
+`python3 -u evidence/kwdoc_examples.py [--dir DIR] [--write] [KEYWORD …]`
 types the `## Example` block on both machines (each typed line at most 39
 characters; disk examples on a copy of `disk/test720.dsk`) and compares both
 screens with each other and with the page. Each run's screens are kept as
-`scratchpad/kwdoc_<keyword>.out`, which the page links to.
+`evidence/kwdoc_<keyword>.out`, which the page links to.

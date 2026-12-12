@@ -1,7 +1,7 @@
 - [ ] **D-ZEROLET — A single with exponent byte 0 and non-zero digits is stored as zeros; VG-8020 keeps them**
       🎚️ TIER 6 — the value is 0 on both machines; only the variable's bytes (VARPTR / PEEK) differ.
       🤖 **AUTONOMOUS** — measured by [`kmath.py`](../../probes/basic/spec/kmath.py) ->
-      [`KMA_run1.out`](../../scratchpad/KMA_run1.out). On both machines `FIX` / `INT` of a single below 1 in size
+      [`KMA_run1.out`](../../evidence/KMA_run1.out). On both machines `FIX` / `INT` of a single below 1 in size
       returns exponent byte 0 with the argument's digit bytes (`FIX(.5!)` is 00 50 00 00, rules R-FIX-SMALL /
       R-INT-DOWN, agreeing). Assigned to a double (`R=FIX(N!)`), the reference stores 00 50 00 00 00 00 00 00 and
       zerobas 8 zero bytes (rules R-FIX-ASSIGN, R-INT-ASSIGN, R-ABS-ASSIGN on [FIX.md](../../docs/keywords/FIX.md),

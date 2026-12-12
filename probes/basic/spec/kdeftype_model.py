@@ -3,7 +3,7 @@
 # SPDX-License-Identifier: BSD-2-Clause
 """The model and rule builders for DEFINT / DEFSNG / DEFDBL / DEFSTR's EXECUTABLE RULES (docs/spec-method.md §3a,
 docs/keywords/spec-plan.md region 6). The cases come from probes/basic/spec/kdeftype.py's committed run
-(scratchpad/KDT_run1.out).
+(evidence/KDT_run1.out).
 
 THE MODEL IS AN INTERPRETER, NOT A TABLE (the flow region's goldfish pass, 2026-11-25: a per-case table of records
 checks no sentence). It runs each case's own statements -- the DEF list parse, the type of a name, an assignment's

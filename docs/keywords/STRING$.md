@@ -102,8 +102,8 @@ Error 5
 ```
 
 Run on the VG-8020 and on zerobas on 2026-10-09; both print exactly this
-([`kwdoc_string_s.out`](../../scratchpad/kwdoc_string_s.out), from
-[`kwdoc_examples.py`](../../scratchpad/kwdoc_examples.py)).
+([`kwdoc_string_s.out`](../../evidence/kwdoc_string_s.out), from
+[`kwdoc_examples.py`](../../evidence/kwdoc_examples.py)).
 
 ## The specification
 
@@ -122,7 +122,7 @@ The tables are generated from the checks, so a sentence here cannot say more tha
 
 **Evidence.** One probe, [`probes/basic/spec/kstr.py`](../../probes/basic/spec/kstr.py) (the strings region's
 second, on the shared RAM-record harness [`ramrec.py`](../../probes/basic/spec/ramrec.py)), typed on both
-machines; run file [`scratchpad/KST_run1.out`](../../scratchpad/KST_run1.out) (2026-11-24; zerobas's side on that
+machines; run file [`evidence/KST_run1.out`](../../evidence/KST_run1.out) (2026-11-24; zerobas's side on that
 day's build). Before every case the string result variable `R$` holds `CHR$(250)` and the numeric one `R` holds
 -12345, so an error, which assigns nothing, cannot read as a result, and a result written to the wrong kind of
 variable is seen. A string result is read through `VARPTR` and `PEEK`, never through a string function: its length,
@@ -178,7 +178,7 @@ None measured: every case agrees with the VG-8020 (the space before `)` after a 
 
 - [A] Direct mode: every case ran inside a program.
 - [A] An argument's own error was measured with one kind (`1/0`, error 11); that any error of the argument wins is assumed.
-- [A] Which work-area cells the call writes (the RAM-usage rung, [`kwram_full.out`](../../scratchpad/kwram_full.out)).
+- [A] Which work-area cells the call writes (the RAM-usage rung, [`kwram_full.out`](../../evidence/kwram_full.out)).
 - [A] String space at other `CLEAR` sizes than 200 (and the default, which is 200): the room rule is measured there,
   and at 0 and 5 bytes free beside other strings (FR).
 - [A] The sources kept (R-STRING-KEEP) are compared by their digest -- length, first and last byte, the sum and the sum of position x byte -- not byte for byte, and not by where they lie: a string's address is not kept by BASIC itself (garbage collection moves strings), so it is not a rule.
@@ -190,11 +190,11 @@ None measured: every case agrees with the VG-8020 (the space before `)` after a 
 
 - **An empty fill string was error 2 here and error 5 on the VG-8020** (fixed
   2026-10-27, D-STRINGEMPTY, found by the every-error sweep,
-  [`t6enum_b2.out`](../../scratchpad/t6enum_b2.out)). An empty string has no
+  [`t6enum_b2.out`](../../evidence/t6enum_b2.out)). An empty string has no
   first character, which the reference treats as a bad value; a missing
   closing parenthesis still wins as `Syntax error`
-  ([`stringempty_run.out`](../../scratchpad/stringempty_run.out), from
-  [`stringempty_probe.py`](../../scratchpad/stringempty_probe.py)).
+  ([`stringempty_run.out`](../../evidence/stringempty_run.out), from
+  [`stringempty_probe.py`](../../evidence/stringempty_probe.py)).
 - **`STRING$` arrived on 2026-07-10.** Its first run against the VG-8020
   caught `PRINT STRING$(…)` answering `Type mismatch`, because the `PRINT`
   item reader had no case for it; a review the same day caught a negative
@@ -213,12 +213,12 @@ None measured: every case agrees with the VG-8020 (the space before `)` after a 
   [spec-basic-spclamp.md](../spec-basic-spclamp.md).
 - **`STRING$ (2,65)` and `STRING$(2 ,65)` were syntax errors** (fixed
   2026-09-09, D-FNSPACE)
-  ([`fnspace_after2.out`](../../scratchpad/fnspace_after2.out)).
+  ([`fnspace_after2.out`](../../evidence/fnspace_after2.out)).
 - **A space in front of the string argument was a Type mismatch** (fixed
   2026-10-31, D-ARGSPACE). Both reference machines accept `STRING$(2, "AB")`; zerobas
   stepped past the delimiter without skipping the spaces after it
-  ([`argspace_run.out`](../../scratchpad/argspace_run.out),
-  [`argspace_after.out`](../../scratchpad/argspace_after.out)).
+  ([`argspace_run.out`](../../evidence/argspace_run.out),
+  [`argspace_after.out`](../../evidence/argspace_after.out)).
 
 ## Where it lives
 

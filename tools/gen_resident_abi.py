@@ -287,7 +287,7 @@ REQUIRED_DISK_RAM = [
 # were in page 0 it would already be reachable that way and the inter-slot call
 # would be pure cost. Misfiling in either direction is fatal.
 #
-# The ABI is measured (scratchpad/xslot_abi.py leg 4): HL/DE/BC/A cross both
+# The ABI is measured (evidence/xslot_abi.py leg 4): HL/DE/BC/A cross both
 # ways intact, and CF crosses too (a callee that sets it comes back set, one
 # that clears it comes back clear).
 # A name here must also be reachable through that entry: this list makes the
@@ -298,7 +298,7 @@ REQUIRED_DISK_CALLBACK: list[str] = [
     # staging it does not already use.
     "fname_expr",               # HL = cursor in; stashes FN_RESUME + STRSCR
     "pdfcb_resume",             # parse_disk_fcb, then HL = (FN_RESUME)
-    # NAME. CF crosses (scratchpad/xslot_abi.py leg 4), so a call-back may be
+    # NAME. CF crosses (evidence/xslot_abi.py leg 4), so a call-back may be
     # read for its carry. NAME mounts and finds with disk.rom's own FAT, as KILL
     # and COPY do.
     "parse_disk_fcb",           # HL = [len]name text -> DISK_FCB_NAME
@@ -343,10 +343,10 @@ REQUIRED_DISK_CALLBACK: list[str] = [
     # wait). No echo; HL kept; CF clear.
     "chget_getbyte",
     # CALL SYSTEM closes every file before handing over to MSX-DOS, as the
-    # CF-3300 does (scratchpad/callsystem_peek.out `dosfile`).
+    # CF-3300 does (evidence/callsystem_peek.out `dosfile`).
     "fch_close_all",
     # GET / PUT's `, recno` is parsed in disk.rom's hk_dget, as the CF-3300's
-    # disk ROM parses it (scratchpad/dget_run*.out): HL = the cursor in, DE = the
+    # disk ROM parses it (evidence/dget_run*.out): HL = the cursor in, DE = the
     # record and HL past it out; it may raise (13, 6), which is safe from here.
     # The record is `eval` + check_expr_errors, and disk.rom's rnd_parse applies
     # the CF-3300's domain (truncated, 1..65535, negatives wrapping), which no
@@ -651,7 +651,7 @@ def generate(sym_path: str, out_path: str, write: bool = True,
         # Carry the source comment across: main's `equ` comments in
         # basic/sysvars.inc often end in a bare `(N)` giving the width in bytes,
         # so copying it gives the other ROM's declaration the width and the
-        # cell's meaning, and scratchpad/ram_map.py can attribute every run.
+        # cell's meaning, and evidence/ram_map.py can attribute every run.
         note = ORIGIN.get(sym, "")
         tail = f"   ; main's {sym}" if local != sym else ""
         if note:

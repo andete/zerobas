@@ -2,7 +2,7 @@
 # Copyright (c) 2026 Joost Yervante Damad
 # SPDX-License-Identifier: BSD-2-Clause
 """docs/bios/TOTEXT.md's EXECUTABLE RULES (docs/spec-method.md §3a): TOTEXT ($00D2), from the XTOT matrix --
-scratchpad/XTOT_run1.out. The case list, the setup and the record are in xtot_cases.py."""
+evidence/XTOT_run1.out. The case list, the setup and the record are in xtot_cases.py."""
 import os
 import re
 import sys
@@ -28,7 +28,7 @@ VREF = {(0, 0): (30720, 3584, 20751), (0, 1): (32290, 3584, 22321), (1, 0): (728
 
 
 def cases():
-    t = open(os.path.join(ROOT, "scratchpad", "XTOT_fix2.out")).read()
+    t = open(os.path.join(ROOT, "evidence", "XTOT_fix2.out")).read()
     out = {}
     for who, key in (("ref", "ref"), ("zb", "ours")):
         cs = X.decode(bytes.fromhex(re.search(rf"CAP {key}\s*:\s*([0-9a-fA-F]+)", t).group(1)))
@@ -75,7 +75,7 @@ UNREAD = {f"XT {i:02}": (["linlen"], "garbage-OLDSCR cases: the reference's SCRE
           for i, c in enumerate(X.CASES) if c.mode >= 2 and c.old == 0x5A}
 
 
-# ---- round 2: XTOT2 (probes/bios/spec/xtot2_cases.py; scratchpad/XTOT2_run1.out), after the first review
+# ---- round 2: XTOT2 (probes/bios/spec/xtot2_cases.py; evidence/XTOT2_run1.out), after the first review
 import xtot2_cases as X2  # noqa: E402
 
 OUTPUTS["XT2"] = ["rg", "scrmod", "oldscr", "linlen", "crtcnt", "csrx", "csry", "cnsdfg", "keyrow", "vsum"]
@@ -87,7 +87,7 @@ VREF2 = {0: 20751, 1: 32768, 2: 22321, 3: 37409, 4: 22321, 5: 22321, 6: 20751, 7
 
 
 def _cases_r2():
-    t = open(os.path.join(ROOT, "scratchpad", "XTOT2_fix1.out")).read()
+    t = open(os.path.join(ROOT, "evidence", "XTOT2_fix1.out")).read()
     out = {}
     for who, key in (("ref", "ref"), ("zb", "ours")):
         cs = X2.decode(bytes.fromhex(re.search(rf"CAP {key}\s*:\s*([0-9a-fA-F]+)", t).group(1)))

@@ -3,7 +3,7 @@
       that keeps writing #1 after a MERGE works here and fails on the CF; one that leaves #1 unclosed before a LOAD has
       it flushed and closed there, left open here).
       MEASURED 2026-12-01 (Joost: *"do you think doing a save load or merge closes all file descriptors?"*;
-      [closeall_probe.py](../../scratchpad/closeall_probe.py), [AE_closeall.out](../../scratchpad/AE_closeall.out); per
+      [closeall_probe.py](../../evidence/closeall_probe.py), [AE_closeall.out](../../evidence/AE_closeall.out); per
       statement: OPEN #1 for output, the statement, `PRINT #1,"Z"`, CLOSE, then F.TXT's LOF -- 4 = #1 survived, 1 = it
       was closed empty first; the screen read after each statement, and a garbled typed line voids the row -- the
       first run typed every 4 s and lost keys during disk statements, rerun at 12 s, no row voided):
@@ -14,6 +14,6 @@
       A FAILED LOAD is different: D-BADCLUSTER's `LOAD "BAD.BAS"` (Disk offline on the CF-3300) left #1 open there --
       the close comes after the file is found and read, not before (not separated further).
       Where it lands: D-COPYSLOW 2.4b-5 routes LOAD / MERGE through channel #0 (Joost 2026-12-01, "Channel #0,
-      measure FDC"), the place a close-all before the load would sit (scratchpad/copyslow_fcb0_plan.md).
+      measure FDC"), the place a close-all before the load would sit (evidence/copyslow_fcb0_plan.md).
       🤖 **AUTONOMOUS** — the fix is the reference's measured behaviour; it needs only the order question above (close
       before or after the read) settled by a run with a failing ASCII LOAD / MERGE as well.

@@ -24,7 +24,7 @@ References: the Philips VG-8020's main BIOS, alone (row `N`) and with an NMS 120
 (row `D`). Ours: the C-BIOS repack, diskless on row `N`, the disk build on `D`.
 
 **Evidence.** **[XI rNN]**: case `NN` of the XINP1 probe, run 3, on row `r`, both rows in
-[`scratchpad/XINP1_run3.out`](../../scratchpad/XINP1_run3.out) (the two rows recorded the same bytes).
+[`evidence/XINP1_run3.out`](../../evidence/XINP1_run3.out) (the two rows recorded the same bytes).
 The probe turns the VDP's frame interrupt off first (R#1 := RG1SAV AND $DF), so no timer interrupt
 scans the keys behind a call, whatever the call does with the interrupt flag.
 `probes/bios/spec/xinp1.asm` documents the presets, the case table and the 48-byte record:
@@ -60,7 +60,7 @@ scans the keys behind a call, whatever the call does with the interrupt flag.
 
 | rule | cases | reference | zerobas |
 |---|---|---|---|
-| **R-GS-PORT** PSG R15 bit 6 (which joystick port the PSG's port A reads) := 1 for A 2 only, 0 for every other A (A 0, the keyboard, leaves it; A 4 .. 7 select port 1 too -- scratchpad/AE_gtstckodd.out, race-free); its other bits are kept ($CF preset: $8F / $CF). | 48 | ✓ | ✓ |
+| **R-GS-PORT** PSG R15 bit 6 (which joystick port the PSG's port A reads) := 1 for A 2 only, 0 for every other A (A 0, the keyboard, leaves it; A 4 .. 7 select port 1 too -- evidence/AE_gtstckodd.out, race-free); its other bits are kept ($CF preset: $8F / $CF). | 48 | ✓ | ✓ |
 | **R-GS-A** A 0: the cursor keys (row 8: bit 4 left, 5 up, 6 down, 7 right) give A := 1 up, 2 up-right, 3 right, 4 down-right, 5 down, 6 down-left, 7 left, 8 up-left, 0 none; opposite keys cancel (up + down, left + right, all four: 0; left + up + down: 7). A 1 / 2 (the joystick ports, nothing plugged) and 3: 0. | 48 | ✓ | ✓ |
 | **R-GS-KEEP** IX, IY, INTFLG, CAPST and R14 are kept; the PPI port C is kept -- its low nibble 8 (row 8 selected) for A 0. (F, BC, DE and HL are left holding working values: not compared, the group `XIW`.) | 48 | ✓ | ✓ |
 | **R-GS-EI** Interrupts are on after the call, whether they were on or off before it. | 48 | ✓ | ✓ |
@@ -73,13 +73,13 @@ None measured: every rule holds on zerobas.
 
 ## On later generations (MSX2, MSX2+)
 
-Measured 2026-11-23 on the HB-F900 and NMS 8250 (MSX2) and the FS-A1WSX (MSX2+): this page's probe through `probes/bios/biosl_run.py --row msx2all` ([scratchpad/AE_m1on2/xinp1.out](../../scratchpad/AE_m1on2/xinp1.out)); every byte that differs from the VG-8020 is triaged in [scratchpad/m1on2-triage-gfx.md](../../scratchpad/m1on2-triage-gfx.md).
+Measured 2026-11-23 on the HB-F900 and NMS 8250 (MSX2) and the FS-A1WSX (MSX2+): this page's probe through `probes/bios/biosl_run.py --row msx2all` ([evidence/AE_m1on2/xinp1.out](../../evidence/AE_m1on2/xinp1.out)); every byte that differs from the VG-8020 is triaged in [evidence/m1on2-triage-gfx.md](../../evidence/m1on2-triage-gfx.md).
 
 | rule | MSX2 (HB-F900, NMS 8250) | MSX2+ (FS-A1WSX) |
 |---|---|---|
 | every rule | holds [M] | holds [M] |
 
-**On the turbo R** (FS-A1GT / FS-A1ST, measured 2026-11-23, D-TRSPEC): this call's cases give the same results as on the FS-A1WSX, on both models; the only other field in its records is PSG R14 bit 7, which reads 0 (no cassette input: the machine). The probe's new turbo R findings are [GTPAD](GTPAD.md)'s and [GTPDL](GTPDL.md)'s [M] ([AE_trall/xinp1.out](../../scratchpad/AE_trall/xinp1.out); overview: [turbor/remeasured.md](../turbor/remeasured.md)).
+**On the turbo R** (FS-A1GT / FS-A1ST, measured 2026-11-23, D-TRSPEC): this call's cases give the same results as on the FS-A1WSX, on both models; the only other field in its records is PSG R14 bit 7, which reads 0 (no cassette input: the machine). The probe's new turbo R findings are [GTPAD](GTPAD.md)'s and [GTPDL](GTPDL.md)'s [M] ([AE_trall/xinp1.out](../../evidence/AE_trall/xinp1.out); overview: [turbor/remeasured.md](../turbor/remeasured.md)).
 
 ## Open (not measured)
 

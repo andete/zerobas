@@ -38,7 +38,7 @@ PATCHES = [
     # during the logo"): 0.32's tape, function-key line, INLIN editor, music player, CHRGTR ... plus the fixes
     # zerobas proved (CLRSPR, PUTQ, TUPC / TDOWNC, the boot KILBUF). Of the 39 v0.31 patches only the LAYOUT ones
     # are carried, re-ported; every behaviour patch is retired because d23d87b passes the spec pages
-    # (scratchpad/AE_cbiosd23_vs_zerobas.out). The tape overlay (tape/tape.asm) is gone with them.
+    # (evidence/AE_cbiosd23_vs_zerobas.out). The tape overlay (tape/tape.asm) is gone with them.
     #
     # The cartridge statements (CALL ...) go: zerobas's BASIC is the only BASIC.
     os.path.join(REPO, "cbios-repack", "eu-drop-statements.patch"),
@@ -51,10 +51,10 @@ PATCHES = [
     # VG-8020 and NMS 8250), 4290065 INLIN A = $0D, c0c0b31 DSPFNK / ERAFNK keep HL in SCREEN 2.)
     # D-CBIOSDEAD on d23d87b: the bodies zerobas overlays (SYNCHR / CHRGTR / GETYPR / OUTDO, ISCNTC / CKCNTC,
     # ISFLIO, CALBAS) and dead data (the US GRAPH / CODE scan tables nothing reads, the debug hex printers):
-    # 200 B after the font, ~130 B more in the pads the islands use (scratchpad/cbios_reach.py).
+    # 200 B after the font, ~130 B more in the pads the islands use (evidence/cbios_reach.py).
     os.path.join(REPO, "cbios-repack", "dead-bodies-main.patch"),
     # D-CBIOSCALLF (2026-12-03, Joost: "Fix C-BIOS's CALLF"): CALSLT / CALLF leave the references' frame under the
-    # called routine -- 3 words for a target in a non-expanded slot, 7 in an expanded one (scratchpad/xcallf.py:
+    # called routine -- 3 words for a target in a non-expanded slot, 7 in an expanded one (evidence/xcallf.py:
     # VG-8020 / CF-3300 6 and 14 bytes; C-BIOS 10 either way). A Disk BASIC hook handler leaves by counting them.
     os.path.join(REPO, "cbios-repack", "callf-frame.patch"),
     # The boot banner (str_proginfo, 103 B) moves to the logo ROM, which has 14 KB free; the main ROM CALSLTs

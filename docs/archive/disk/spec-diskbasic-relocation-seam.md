@@ -16,7 +16,7 @@ stay closed; the architecture work has its own spec.
 
 **Status: 🛑 PARKED BY JOOST, 2026-09-15** — verbatim: *"Park it — carve
 somewhere else"*. He had approved it earlier the same day (*"D-VERBPART — option
-3 is priced -> approved"*) **against 256 B**; `scratchpad/verbclass.py` then
+3 is priced -> approved"*) **against 256 B**; `evidence/verbclass.py` then
 classified the 258 B span as **STAY 155 B / TENANT 67 B / MOVE 36 B**, and 36 B
 does not justify the slice plus its §8 verification. ⛔ **NO BYTES MOVE. RUNGS 3,
 3b AND 4 DO NOT RE-OPEN WITHOUT A NEW RULING.**
@@ -46,8 +46,8 @@ This is the spec [`spec-diskbasic-relocation.md`](spec-diskbasic-relocation.md)
 mandates ("the spec's first job is to **find the real seam**") and the
 measurement Joost asked for on 2026-09-15 ("re-decide after the seam is
 measured"). Every number below is measured, by
-[`scratchpad/regionscout.py`](../../../scratchpad/regionscout.py) and
-[`scratchpad/seamscout.py`](../../../scratchpad/seamscout.py), on the 2026-09-15
+[`evidence/regionscout.py`](../../../evidence/regionscout.py) and
+[`evidence/seamscout.py`](../../../evidence/seamscout.py), on the 2026-09-15
 build.
 
 ## 0. The one-line result
@@ -147,7 +147,7 @@ reaches most of these bodies by FALLTHROUGH**, which a branch walk cannot see �
 the same blind spot `dupspan` has. `seamscout.py` keeps that closure WITH the
 warning, because the negative result is what sent the measurement somewhere else.
 
-[`scratchpad/verbpartition.py`](../../../scratchpad/verbpartition.py) does it the way
+[`evidence/verbpartition.py`](../../../evidence/verbpartition.py) does it the way
 that works for a contiguous, address-ordered assembly file: sort the file's
 symbols by address, cut at each VERB ENTRY, attribute each span to the verb that
 opens it. **It sums to 1600 B — the same figure `regionscout.py` and
@@ -233,7 +233,7 @@ overtaken them — both are capped at `basic/fat.asm`'s whole 124 B.
 🔴 **CORRECTED 2026-09-15 — IT IS NOT `$4004`, AND THE STEP THIS SECTION CALLED
 FIRST DOES NOT EXIST.** `+0004 STATEMENT` is the `CALL`-statement handler
 (`expansion-protocol.md` §1), not the route for a tokenised keyword. Measured with
-[`scratchpad/tokscout2.py`](../../../scratchpad/tokscout2.py): on a machine with no
+[`evidence/tokscout2.py`](../../../evidence/tokscout2.py): on a machine with no
 disk ROM the controls `FROG`/`ZQ` answer **Syntax error** while `FILES`/`KILL`/
 `NAME`/`COPY` answer **Illegal function call**, so the token and its `stmt_table`
 entry live in the MAIN BASIC ROM — only the BODY can move.
@@ -256,5 +256,5 @@ addresses confirmed against a fresh build — `tools/check_disk_walls.py` report
 `diskbasic-acceptance` 34/34, `bdos-acceptance`, `bdos-cbios-selfcheck`,
 `unit-test`, plus every moved verb end-to-end and the loader path. 🔴 **And a
 relocation moves code between REGIONS, so it needs the full
-`python3 scratchpad/kwknife.py --all` and `--allfn` re-measure** — the one-run
+`python3 evidence/kwknife.py --all` and `--allfn` re-measure** — the one-run
 re-stamp that sufficed for D-KWSAVEEND's 3-byte tail does not.

@@ -14,8 +14,8 @@ on MSX1 — arc spec §1).
 
 Everything in §3–§6 is **measured** on the reference machine profile; the raw
 findings and the probes behind them are the characterization notebook
-[scratchpad/g7_sprite_notes.md](../scratchpad/g7_sprite_notes.md)
-(probes `scratchpad/g7_sprite_char{1,2,3,4}.py`). Nothing here comes from a
+[evidence/g7_sprite_notes.md](../evidence/g7_sprite_notes.md)
+(probes `evidence/g7_sprite_char{1,2,3,4}.py`). Nothing here comes from a
 disassembly.
 
 ---
@@ -169,7 +169,7 @@ expected again**. The procedure is now mechanical:
 
 1. Write both halves, build, read the measured `__MEAS_PAGE1_END` overrun — the
    **measured** deficit, never an estimate (G5's estimate was off by ~2×).
-2. Run `python3 scratchpad/g6_carve_scout.py <deficit>` and take a single-entry,
+2. Run `python3 evidence/g6_carve_scout.py <deficit>` and take a single-entry,
    page-0-CLEAN candidate. A scout run on today's tree already shows several in
    the 130–180 B band (`psv_fetch`/`psv_env` 130, `fia_walked` 146,
    `read_one_value` 168 with 2 extra entries), so the runway exists — but the
@@ -253,7 +253,7 @@ can see everything that matters here — there is no excuse for a static-only pa
 mode-set init (`y=209`, pattern = plane, colour = **FORCLR**) — and differs in
 exactly one respect: it also **zeroes the x byte**, where the reference leaves it.
 So G7 brackets its `CHGMOD` with tenant ops 10/11, which snapshot the 32 x bytes
-and put them back (`scratchpad/g7_chgmod_init.py`).
+and put them back (`evidence/g7_chgmod_init.py`).
 
 **Two bugs survived to first run, both caught by the differential and invisible
 to host tests** — the arc's recurring lesson, again:
@@ -287,7 +287,7 @@ The original plan, for the record:
   Assembly Page work-area appendix — published contracts, cross-checked
   black-box (§3–§5), never disassembled.
 - Every numeric behaviour in §3–§6: this project's own black-box oracle
-  observations, [scratchpad/g7_sprite_notes.md](../scratchpad/g7_sprite_notes.md),
-  probes `scratchpad/g7_sprite_char{1,2,3,4}.py`.
+  observations, [evidence/g7_sprite_notes.md](../evidence/g7_sprite_notes.md),
+  probes `evidence/g7_sprite_char{1,2,3,4}.py`.
 - No MSX-BASIC / BIOS / reference-ROM disassembly was used
   ([PROVENANCE.md](../PROVENANCE.md)).

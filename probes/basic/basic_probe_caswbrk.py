@@ -85,7 +85,7 @@ def reading(machine, name):
 def main():
     only = sys.argv[1:] or list(CASES)
     if os.environ.get("CASWBRK_OURS_ONLY"):
-        # the knife runner's switch (scratchpad/caswbrk_knives.py): the VG-8020
+        # the knife runner's switch (evidence/caswbrk_knives.py): the VG-8020
         # column cannot move with our ROM, so a cut is judged on ours alone
         for n in only:
             print(f"== {n:7s} ours {reading(OURS, n)!s}", flush=True)

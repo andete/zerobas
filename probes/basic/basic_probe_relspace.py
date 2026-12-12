@@ -6,7 +6,7 @@ operator (`<=`, `>=`, `<>`, or between its halves) before a STRING right-hand
 side is ignored, as on the VG-8020.
 
 Found 2026-10-31 by a D-REREAD batch 6 reviewer and measured the same day
-(scratchpad/relspace_run.out): zerobas raised Type mismatch for `"A"<= "B"` and
+(evidence/relspace_run.out): zerobas raised Type mismatch for `"A"<= "B"` and
 four relatives, because the string comparison stepped past the second relop
 without skipping the spaces after it. The program prints each answer and ends;
 both zerobas targets against the VG-8020, row for row.
@@ -19,7 +19,7 @@ REPO = os.path.dirname(os.path.dirname(HERE))
 sys.path.insert(0, os.path.join(REPO, "probes", "programs"))
 import run_programs                                  # noqa: E402
 
-PROG, ROWS = "scratchpad/relspace_measure.bas", 8
+PROG, ROWS = "evidence/relspace_measure.bas", 8
 
 
 def main():

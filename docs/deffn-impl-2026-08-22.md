@@ -185,7 +185,7 @@ was 2 returned a leftover stack address:
 identical answer — a value that does not depend on the body is not the body's.
 A float result lives in FAC, which is RAM, so it survived: the defect was
 reachable ONLY through `DEFINT A-Z` or a `%` on the function's own name, and it
-read as a wrong number rather than as a crash. `scratchpad/deffn_int_probe.py`
+read as a wrong number rather than as a crash. `evidence/deffn_int_probe.py`
 is the nine-row split that separated "the coercion" from "the body" in one run:
 `DEFINT A-Z : DEF FNA(X)=7` → `-3392` while the identical program without
 `DEFINT` → `7`.
@@ -214,7 +214,7 @@ prefix must be **contiguous from a fixed base**. The draft put the cells ABOVE
 the area, so the copy ran from `FN_PAREA` for `used + 3` bytes and took the first
 three bytes of **slot 0** instead: `FN_FEND`/`FN_SLOTP`/`FN_RTYPE` were never
 restored at all. Cells first, area second, one base address. ⚠️ It was still
-worth measuring: `scratchpad/deffn_int_probe.py`'s `i.after` row read
+worth measuring: `evidence/deffn_int_probe.py`'s `i.after` row read
 `PEEK(&HEAF5)` = 157 = `$9D` after a completed call — the un-restored cell, in a
 byte.
 
@@ -303,7 +303,7 @@ assert doing its job. It is a measurement, not a candidate to merge.
 
 **The 350 B has to come from two places, and both are measured, not guessed:**
 
-1. **Carve.** `scratchpad/dupspan_sweep.py` at `b1a01be` reports **53 duplicate
+1. **Carve.** `evidence/dupspan_sweep.py` at `b1a01be` reports **53 duplicate
    groups, 403 B recoverable IF every collapse is position-independent** —
    which the tool says out loud it cannot decide. Reading the groups by hand
    (terminator, internal `jr` reach, fallthrough entry) puts the SAFE subset at

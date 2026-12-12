@@ -13,8 +13,8 @@
       later, with ALL the placer considerations, and "I do wonder if we should embrace pinned addresses instead of work
       around them... they kind of dictate what code lives near them?"
 
-      ✅ **STEP 1 DONE (2026-12-05): THE SIZE PROFILE + FRAGMENTATION MAP** -- [`space_profile.py`](../../scratchpad/space_profile.py), read-only, output
-        [`AE_space_profile.out`](../../scratchpad/AE_space_profile.out). Instrument: pasmo's own `-d` trace (pass 2) from the Makefile's command lines, refused
+      ✅ **STEP 1 DONE (2026-12-05): THE SIZE PROFILE + FRAGMENTATION MAP** -- [`space_profile.py`](../../evidence/space_profile.py), read-only, output
+        [`AE_space_profile.out`](../../evidence/AE_space_profile.out). Instrument: pasmo's own `-d` trace (pass 2) from the Makefile's command lines, refused
         unless the image rebuilds byte for byte; it RECONCILES every image byte (code+data / reserved DEFS / free pad in
         front of a pin / ORG gap) and prints the reconciliation. Three instrument faults found by that reconciliation:
         long DEFB / DEFW continue on bare hex lines (370 B hidden in the disk ROM), DEFW counts words, and the disk ROM's
@@ -39,8 +39,8 @@
         veneers could be replaced by the body itself at its pin (its head fits before the next pin, or a head + tail
         jump still saves bytes). Output a number, not a source change. If the number is small, carving is the only lever
         and step 3's scout comes first.
-      ✅ **STEP 2 DONE (2026-12-07):** [`space_pack.py`](../../scratchpad/space_pack.py), read-only, output
-        [`AE_space_pack.out`](../../scratchpad/AE_space_pack.out); it refuses unless the cut reconciles to the image byte for
+      ✅ **STEP 2 DONE (2026-12-07):** [`space_pack.py`](../../evidence/space_pack.py), read-only, output
+        [`AE_space_pack.out`](../../evidence/AE_space_pack.out); it refuses unless the cut reconciles to the image byte for
         byte and the gaps minus movable code equal the free pads. RESULTS (re-run, never quote):
         - 720 blocks in 518 clusters (402 JR / DJNZ edges join blocks; a cluster moves whole, in order). 70 clusters
           are fixed (they hold a pinned block, span two regions, or hold fmt_off); 448 movable, 15425 B.
@@ -90,8 +90,8 @@
         First placer milestone: the same measurement as step 2 with branch forms and adjacency in the loop -- how many
         of the 285 JP become JR, how many of the 169 unconditional links become fall-through, the JR / DJNZ broken, and
         the net bytes.
-      ✅ **FIRST PLACER MILESTONE DONE (2026-12-07):** [`space_place.py`](../../scratchpad/space_place.py), read-only, output
-        [`AE_space_place.out`](../../scratchpad/AE_space_place.out). It reuses step 2's cut; refuses unless its layout
+      ✅ **FIRST PLACER MILESTONE DONE (2026-12-07):** [`space_place.py`](../../evidence/space_place.py), read-only, output
+        [`AE_space_place.out`](../../evidence/AE_space_place.out). It reuses step 2's cut; refuses unless its layout
         function, given today's order and forms, reproduces every block address and branch target; and checks every
         result with an independent verifier (every block once, fixed blocks and spans in place, each short branch in
         reach, each dropped jump falling into its target, no bin overflow), itself knifed with a planted bad drop and
@@ -109,7 +109,7 @@
         - Not yet: consolidating the 254 B into fewer holes; the 41 moves that do not fit even with eviction; the
           once-called bodies and `ret cc` rules (step 3).
       ✅ **THE PLACER, FIRST RUN ON THE DISK ROM (2026-12-07, Joost: "yes"):** [`tools/placer.py`](../../tools/placer.py)
-        `--plan` / `--apply` / `--check`; the run's edit log is [`AE_placer_apply.out`](../../scratchpad/AE_placer_apply.out).
+        `--plan` / `--apply` / `--check`; the run's edit log is [`AE_placer_apply.out`](../../evidence/AE_placer_apply.out).
         It maps each block to its source lines (611 of 694 match line for line; the rest stay), moves whole blocks
         with their own comment, removes the jumps that become fall-throughs, and rewrites `jp` / `jr` by reach.
         After `make`, `--check` found all 1265 labels at the planned address.
@@ -221,7 +221,7 @@
       NOT RE-OPEN WITHOUT A NEW RULING.**
 
       📍 **WHERE TO CARVE INSTEAD, cheapest first**: Route D (`jp`→`jr`,
-      [`scratchpad/jr_mapper.py`](../../scratchpad/jr_mapper.py)), which **RENEWS ON EVERY
+      [`evidence/jr_mapper.py`](../../evidence/jr_mapper.py)), which **RENEWS ON EVERY
       INSERTION** and has had bytes added to `files.asm` and `sub/playparse.asm` since
       it last ran; then the INSTRUCTION-PAIR ngram sweep, worth 113 B the one time it
       ran because it sees what a label-BLOCK scan cannot; then ruling 5's sub-ROM carve (the PLACEMENT ruling at the end of this item)

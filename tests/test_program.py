@@ -452,7 +452,7 @@ def test_delete_line(m, fails):
 
     # 4f. Delete a non-existent line: the chain is unchanged AND it is ERR 8
     #     (D-EDITCLR, 2026-11-06: `Undefined line number` on the VG-8020, measured
-    #     by the typed session scratchpad/editclear_a.ses -- no relink, no reset)
+    #     by the typed session evidence/editclear_a.ses -- no relink, no reset)
     entries_before = walk_chain(m)
     raised = []
     m.trap("raise_error", lambda mm: raised.append(mm.cpu.a))
@@ -587,7 +587,7 @@ def test_clear_vars_invalidates_cont(m, fails):
 
     Oracle: measured, not the code -- `CLEAR` typed while a program sits at a
     STOP, then `CONT`, is `Can't CONTINUE` on the VG-8020 (typed session
-    S12_progedit) and on the CF-3300 (scratchpad/clearcont_cf.ses), while a
+    S12_progedit) and on the CF-3300 (evidence/clearcont_cf.ses), while a
     plain `A=5` between the two leaves CONT live (D-CLEARCONT).
     """
     call_new_prog(m)

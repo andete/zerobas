@@ -74,7 +74,7 @@ FX = [
      "a refused CLEAR changes nothing"),
 ]
 
-# GROUP FY -- goldfish pass 1 (scratchpad/REVIEW-m2-gkwdim.md): the cases that separate the rules' rivals
+# GROUP FY -- goldfish pass 1 (evidence/REVIEW-m2-gkwdim.md): the cases that separate the rules' rivals
 FY = [
     ("CLEAR", ["10 CLEAR 32768", "RUN"], "CLEAR 32768"),
     ("CLEAR", ["10 CLEAR 40000", "RUN"], "CLEAR 40000"),
@@ -136,7 +136,7 @@ def live_copy(run_file, td):
 
 
 def load(run=RUN):
-    data = json.load(open(os.path.join(ROOT, "scratchpad", run)))
+    data = json.load(open(os.path.join(ROOT, "evidence", run)))
     out = {"ref": [], "zb": []}
     for group, cases in GROUPS.items():
         for who in ("ref", "zb"):
