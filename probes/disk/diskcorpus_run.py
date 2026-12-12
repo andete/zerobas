@@ -51,9 +51,9 @@ def run_one(machine: str, image: str, times: list[float], typed: str | None = No
              "  set r {}",
              "  for {set i 0} {$i < 8} {incr i} { lappend r [vdpreg $i] }",
              "  binary scan [debug read_block memory 0xF41C 2] H* cl",
-             # 🔴 CLEAN ROOM (Joost 2026-11-27, "keep the rule"): never record a REFERENCE PC. On the reference the
-             # capture writes only the classifier's bucket -- 32768 when the PC is in $8000-$F37F (a program in RAM),
-             # else 0 -- so no reference address is written, cached (probe_refcache) or printed. zerobas's own PC stays.
+             # On a reference the capture writes only the classifier's bucket -- 32768 when the PC is in $8000-$F37F
+             # (a program in RAM), else 0 -- because the classifier needs nothing finer and the cached reference rows
+             # (probe_refcache) are keyed on this output. zerobas's own PC is written as is.
              ("  puts $f \"$tag [expr {([reg pc] >= 0x8000 && [reg pc] < 0xF380) ? 32768 : 0}] $r $cl $v\""
               if machine != ZB else "  puts $f \"$tag [reg pc] $r $cl $v\""),
              "  close $f",

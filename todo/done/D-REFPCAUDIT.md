@@ -1,4 +1,4 @@
-- [ ] **D-REFPCAUDIT — Clean room: probes record reference PC values in tracked outputs and the cache**
+- [x] **D-REFPCAUDIT — Clean room: probes record reference PC values in tracked outputs and the cache**
       🎚️ APPARATUS — the clean-room rule "never record a reference PC value" (Joost 2026-11-27: "keep the rule, redact
       them" -- asked "Is sampling PC that bad really?", answered: it is the inside of the reference, and the one trace
       on record misled D-BOOTREGS, see D-BOOTP0).
@@ -17,3 +17,10 @@
       output; delete them once (1) is done, or the next runs write them again. (3) Git history keeps the redacted text;
       rewriting it is Joost's call (it would change every later hash, incl. the commits C-BIOS pins).
       (4) A static gate: a check that refuses a probe writing [reg pc] on a reference machine.
+      🧭 **Joost 2026-12-12: "I think b is fine"** -- the 2026-12-09 stack ruling covers the PC too: a reference PC
+        value may be recorded, as a return address may; still never read, follow, single-step into or disassemble
+        the code at it. The 11-27 rule is superseded.
+      ✅ **CLOSED, SUPERSEDED (2026-12-12):** nothing left to do. The redactions already made stay (no value is lost
+        that a run cannot give again); diskcorpus_run.py keeps writing the bucket, which is all its classifier uses,
+        and its comment no longer states the old rule. The reference cache is kept. Caution kept from the 11-27
+        discussion: a PC sample is a pointer, not a measurement of behaviour (the trace that misled D-BOOTREGS).
