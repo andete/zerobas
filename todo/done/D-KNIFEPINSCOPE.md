@@ -1,4 +1,4 @@
-- [ ] **D-KNIFEPINSCOPE — The knife pin goes stale on any ROM change, so the tier table refuses after most commits**
+- [x] **D-KNIFEPINSCOPE — The knife pin goes stale on any ROM change, so the tier table refuses after most commits**
       🎚️ APPARATUS — knife harness completeness
       🤖 **AUTONOMOUS** — mechanical; filed on Joost's "yes, file the lasting fix too" (2026-12-11).
       📏 WHAT HAPPENS: tools/tier_table.py refuses the knife pin (evidence/kwknife-connected.json) when its
@@ -21,3 +21,12 @@
         re-run yet: the pin has no scope until the next `kwknife.py --all` / `--allfn`.
       🏁 DONE WHEN: a disk-ROM-only or docs-only commit regenerates docs/tier-status.md without a knife re-run, a
         change to a cut keyword's handler still demands one, and the row-floor refusal is unchanged.
+      ✅ **DONE (2026-12-12):** the scope hashes SCOPE_FILES as code (knife_guard.code_text: the Python syntax tree
+        without docstrings, assembly without `;` comments), so a comment, docstring, layout edit or a move of a file
+        leaves it standing; on 12-12 two commits forced a knife re-run for exactly that. Selftest arms S1-S4; on the
+        real files a comment line in kwknife.py kept the scope, a changed kwtable.inc entry and a changed kwknife.py
+        expression each changed it. Knives re-run under the new hash (verdicts unchanged). Against the real pin:
+        same build accepted; a disk-ROM-only fingerprint change accepted with "measured on an earlier build"; a
+        changed scope refused; a 5-row pin refused at the row floor. "A cut keyword's handler" is read as the
+        dispatch entry the cut patches (stmt_table, ev_ff_argtab, the `cp <X>_TOKEN` tests): the cut disables the
+        dispatch whole, so a handler's body does not decide a verdict.

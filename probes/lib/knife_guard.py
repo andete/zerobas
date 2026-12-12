@@ -52,9 +52,27 @@ SCOPE_BLOCKS = (("basic/field.asm", "stmt_table:", "STMT_TABLE_ROWS"),
                 ("basic/islands.asm", "ev_ff_argtab:", "ev_ff_argtab_len"))
 
 
+def code_text(src: str, python: bool) -> str:
+    """The part of a source a knife verdict can depend on: for Python the syntax tree without docstrings (comments
+    and layout are not in it), for assembly the lines without their `;` comments, blank lines dropped."""
+    if not python:
+        return "\n".join(ln.split(";")[0].rstrip() for ln in src.split("\n") if ln.split(";")[0].strip())
+    import ast
+    tree = ast.parse(src)
+    for node in ast.walk(tree):
+        if isinstance(node, (ast.Module, ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
+            b = node.body
+            if b and isinstance(b[0], ast.Expr) and isinstance(b[0].value, ast.Constant) \
+                    and isinstance(b[0].value.value, str):
+                node.body = b[1:] or [ast.Pass()]
+    return ast.dump(tree)
+
+
 def scope(root=None) -> str:
-    """The knife's scope fingerprint: SCOPE_FILES whole, the dispatch tables (SCOPE_BLOCKS, from the label to the
-    first line naming the end marker) and every `cp <X>_TOKEN` test in basic/expr.asm (the function cuts)."""
+    """The knife's scope fingerprint: SCOPE_FILES as code (code_text), the dispatch tables (SCOPE_BLOCKS, from the
+    label to the first line naming the end marker) and every `cp <X>_TOKEN` test in basic/expr.asm (the function
+    cuts). A comment, a docstring or a move of a file leaves it unchanged; a changed row, cut rule or table entry
+    does not."""
     root = root or os.getcwd()
     h = hashlib.sha256()
 
@@ -62,7 +80,7 @@ def scope(root=None) -> str:
         with open(os.path.join(root, p), encoding="utf-8", errors="replace") as f:
             return f.read()
     for p in SCOPE_FILES:
-        h.update(p.encode() + b"\0" + text(p).encode() + b"\0")
+        h.update(code_text(text(p), p.endswith(".py")).encode() + b"\0")
     for p, start, end in SCOPE_BLOCKS:
         lines = text(p).split("\n")
         i = next(k for k, ln in enumerate(lines) if ln.startswith(start))
@@ -267,6 +285,14 @@ def _selftest() -> int:
     except CutError as e:
         arm("cut refuses an anchor absent from the routine", "0 time(s)" in str(e))
     # a unique unscoped anchor must still work, or existing runners would need routine=
+    py = 'def f(x):\n    """doc"""\n    return x + 1  # note\n'
+    arm("S1 a comment, a docstring or the layout leaves the Python scope text unchanged",
+        code_text(py, True) == code_text('def f(x):\n\n    return x+1\n', True))
+    arm("S2 a changed expression changes it", code_text(py, True) != code_text(py.replace("+ 1", "+ 2"), True))
+    arm("S3 an assembly comment or blank line leaves it unchanged",
+        code_text("  db 1 ; a\n\n  db 2\n", False) == code_text("  db 1\n  db 2 ; b\n", False))
+    arm("S4 a changed assembly operand changes it",
+        code_text("  db 1\n", False) != code_text("  db 3\n", False))
     arm("cut still takes a unique unscoped anchor",
         cut("a:\n  x\nb:\n  y\n", "  x\n", "  Z\n") == "a:\n  Z\nb:\n  y\n")
 
