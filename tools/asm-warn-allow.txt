@@ -107,7 +107,6 @@ disk pageenv.asm unused WA_SEG_SET
 disk pageenv.asm unused cpmver_body
 disk pageenv.asm unused k_41EF
 disk runtime.asm unused cinl_done
-disk runtime.asm unused fb_int
 disk runtime.asm unused install_br6
 main basic/aliases-early.inc 3pass -
 main basic/arrays.asm unused apsub_close
