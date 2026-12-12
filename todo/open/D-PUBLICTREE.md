@@ -51,3 +51,6 @@
         Next: step 3 (rename + the evidence index).
       ⚠️ scratchpad/ is where every probe and tool writes today -- the rename must move the WRITERS too, or the next
         probe recreates scratchpad/.
+      🧭 **JOOST 2026-12-12: "yes, evidence/ and scratch/, use sonnet".** The cited files move to `evidence/`;
+        every writer puts new output in a gitignored `scratch/`, and a file enters `evidence/` only when it is cited
+        (moved there and committed). The mechanical parts run as Sonnet subagents, each diff reviewed before push.
