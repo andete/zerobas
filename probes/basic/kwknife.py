@@ -18,8 +18,8 @@ OTHER keyword shares, which is why the table entry is cut and not the handler.
 """
 import io, os, re, subprocess, sys
 
-ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-sys.path.insert(0, os.path.join(ROOT, "evidence"))
+ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+sys.path.insert(0, os.path.join(ROOT, "probes", "lib"))
 import knife_guard  # D-KNIFEROM: prove the cut reached the INSTALLED images
 ROM = os.path.join(ROOT, "build", "zerobas-main-eu.rom")
 SYM = os.path.join(ROOT, "build", "basic-reloc.sym")
@@ -93,9 +93,9 @@ def plant_fn(tok, kw=""):
         if m:
             byaddr[int(m.group(2), 16)] = m.group(1)
     # 🔪 THE THIRD CUT SHAPE (D-KWSTRCUT 2026-09-13), and it was NOT a mystery —
-    # `basic/sysvars.inc:250` named it in prose written long before this knife
+    # `basic/sysvars.inc` (the `donothing` note) named it in prose written long before this knife
     # existed: MKI$ is evaluated in `basic/strvar.asm` BECAUSE IT RETURNS A STRING.
-    # The site is real (`strvar.asm:284`), and TWO assumptions here hid it:
+    # The site is real (`mkf_sel` in `basic/strvar.asm`), and TWO assumptions here hid it:
     #   1. only `$CA` (`jp z,nn`) was matched, but the string chain is short enough
     #      to use `jr z,d` ($28) — a RELATIVE target this code never resolved;
     #   2. only an `ev_*` target was accepted, but the string evaluators are named
@@ -131,7 +131,7 @@ def plant_fn(tok, kw=""):
         op = rom[i + 2]
         # ⚠️ THE OPCODE IS NOT THE GUARD — THE KEYWORD IS (D-KWSTRCUT2). Tying
         # `str_*` to `jr z` alone looked conservative and was simply wrong about
-        # the code: `str_func_ff` (basic/str-engine.asm:991) tests its selectors
+        # the code: `str_func_ff` (`str_func_ff` in basic/str-engine.asm) tests its selectors
         # with the SAME `cp <TOK>` chain, reaching CHR$ and STR$ by `jr z` and
         # LEFT$/RIGHT$/MID$/HEX$/OCT$/BIN$/SPACE$ by `jp z` — purely a matter of
         # which targets sit within a relative jump's reach. So the five that got
@@ -162,7 +162,7 @@ def plant_fn(tok, kw=""):
         # of range), so an `ev_` symbol reached by `jr z` is a helper, not a
         # selector. `str_func_ff` genuinely uses BOTH, which is the whole asymmetry.
         # 🔪 THE FOURTH CUT SHAPE (D-KWMATHCUT 2026-09-14), and like the third it
-        # was never a mystery -- `ev_ff_mathconv` (basic/expr.asm:1698) dispatches
+        # was never a mystery -- `ev_ff_mathconv` (basic/expr.asm) dispatches
         # the arithmetic conversions with the SAME `cp <TOK>` / `jp z,<target>`
         # chain as every other selector, but its targets are named `evmc_*`, and
         # `evmc_abs` does not start with `ev_`. One prefix, and ABS/SGN/INT/FIX/

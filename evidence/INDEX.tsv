@@ -2593,7 +2593,6 @@ evidence/diskcorpus_rerun4.out	0b417fb308a2				unknown
 evidence/diskcorpus_rerun5.out	fa9488b7fc04				unknown	
 evidence/diskcorpus_rescore.out	b11c502366f8				unknown	
 evidence/diskcorpus_rescore2.out	c092c08c9da4				unknown	
-evidence/diskcorpus_run.py	01793250e0ea				n/a	
 evidence/diskcorpus_unsettled.out	890df5ba1389	diskcorpus_run.py			stated	file
 evidence/diskfre_after.out	a072b1662df6				unknown	
 evidence/diskfre_probe.py	a072b1662df6				n/a	
@@ -2922,7 +2921,6 @@ evidence/fieldram_probe.py	315da996556b				n/a
 evidence/fieldram_run.out	315da996556b				unknown	
 evidence/fieldram_run_after.out	31b05c913df9				unknown	
 evidence/fieldwrite_probe.py	67ad99b953ba				n/a	
-evidence/filed_row_sweep.py	5f0e44024906				n/a	
 evidence/filedrow_clrtrapstk.out	f82530a3fe66				unknown	
 evidence/filedrow_ramfree.out	014b12d807c6	make ramfree-acceptance			inferred	cite:tools/filed-row-known.txt
 evidence/filedrow_slice1.out	06f571a97999				unknown	
@@ -3514,8 +3512,7 @@ evidence/kwget_full.out	a7dbb7d43209	tools/install-repack-machine.py	--merged bu
 evidence/kwidx2_knife.out	d13eedc1f6a3				unknown	
 evidence/kwidx_knife.out	575cef13b87b				unknown	
 evidence/kwinp_full.out	c62153249c64	tools/install-repack-machine.py	--merged build/zerobas-main-eu.rom --disk-rom build/disk.rom \	C-BIOS_MSX1_EU_REPACK_DISK	stated	file
-evidence/kwknife-connected.json	3496c6b7a601	evidence/kwknife.py			inferred	name
-evidence/kwknife.py	47447bb9b523				n/a	
+evidence/kwknife-connected.json	3496c6b7a601	probes/basic/kwknife.py			inferred	name
 evidence/kwlog_full.out	ca271f77ff8f	tools/install-repack-machine.py	--merged build/zerobas-main-eu.rom --disk-rom build/disk.rom \	C-BIOS_MSX1_EU_REPACK_DISK	stated	file
 evidence/kwlog_only.out	ca271f77ff8f	tools/install-repack-machine.py	--merged build/zerobas-main-eu.rom --disk-rom build/disk.rom \	C-BIOS_MSX1_EU_REPACK_DISK	stated	file
 evidence/kwram_first.out	d74789c43e47				unknown	
@@ -3735,7 +3732,6 @@ evidence/ngram8_probe.py	96e94ef576b1				n/a
 evidence/ngram9_knives.py	c310d7d31f82				n/a	
 evidence/ngram9_probe.py	c310d7d31f82				n/a	
 evidence/ngram_carve.out	2ea1fd3b0c5d				unknown	
-evidence/ngram_sweep.py	86827fde99f8				n/a	
 evidence/nmshost_probe.py	30e1d102ed75				n/a	
 evidence/nmsram_probe.py	d6b09a6f9d86				n/a	
 evidence/noasto_after.out	caae71d36a4c				unknown	
@@ -3850,7 +3846,6 @@ evidence/paint4_before3.out	b08d3563b500				unknown
 evidence/paint4_knives.py	b08d3563b500				n/a	
 evidence/paint4_probe.py	b08d3563b500				n/a	
 evidence/paint_callcount.py	29547e79dc43				n/a	
-evidence/paint_stopwatch.py	29547e79dc43				n/a	
 evidence/paintarg_probe.py	1d6f1fd5e22f				n/a	
 evidence/paintbios_gate1.out	b54408886fb2				unknown	
 evidence/paintbios_knife1.out	b54408886fb2				unknown	
@@ -4324,7 +4319,6 @@ evidence/sndvar_probe.py	601a44c9fdc4				n/a
 evidence/space_pack.py	31afa24e248f				n/a	
 evidence/space_place.py	98af2b723474				n/a	
 evidence/space_profile.py	ac788b8eceb5				n/a	
-evidence/spanreader_diff.py	e01c1872ec83				n/a	
 evidence/spclamp_probe.py	8bb16baed640				n/a	
 evidence/speedprof_rig.py	130e2803284c				n/a	
 evidence/spmerge_deffn_clean.out	55450e28c819	tools/install-repack-machine.py	--merged build/zerobas-main-eu.rom --disk-rom build/disk.rom \		stated	file
@@ -4512,10 +4506,8 @@ evidence/tapecorpus_clmlst.out	7fa701ffbb3b				unknown
 evidence/tapecorpus_grpbase.out	646f97dd32a6				unknown	
 evidence/tapecorpus_initio.out	e0071c284aaa				unknown	
 evidence/tapecorpus_loadbase.out	bb88c8f17653				unknown	
-evidence/tapecorpus_pick.list	af78aeca57f5				unknown	
 evidence/tapecorpus_playiy.out	20584ce4c521				unknown	
-evidence/tapecorpus_run.py	af78aeca57f5				n/a	
-evidence/tapecorpus_run1.out	af78aeca57f5	evidence/tapecorpus_run.py			inferred	name
+evidence/tapecorpus_run1.out	af78aeca57f5	probes/tape/tapecorpus_run.py			inferred	name
 evidence/tapecorpus_sliceD.out	ab27657c00c8				unknown	
 evidence/tapecorpus_sliceE.out	539f1a10d8de				unknown	
 evidence/tapecorpus_tapeloop.out	2f4700f040aa				unknown	

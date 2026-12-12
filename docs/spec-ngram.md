@@ -11,7 +11,7 @@ design**, so it finds *parameterisable* clones and prices them as a `call`. Twic
 on 2026-08-28 its ranking was beaten 3:1 by grepping a shape by hand — D-BAREEND
 (+45 B) and D-POPRAISE (+13 B) — because those wins were **exact** repeats
 collapsible into a shared body, which is a different object.
-[`evidence/ngram_sweep.py`](../evidence/ngram_sweep.py) looks for that kind:
+[`tools/ngram_sweep.py`](../tools/ngram_sweep.py) looks for that kind:
 exact operands, no masking, sequences of 3–12 instructions, never spanning a
 label (another entry path would enter mid-body).
 

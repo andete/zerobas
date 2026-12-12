@@ -550,7 +550,7 @@ def knife_connected(path=KNIFE_PIN):
                 f"against {pin.get('rom_fingerprint')}, the built ROMs are now {live}, "
                 f"and the knife's scope (rows, cut rules, keyword set, dispatch tables) "
                 f"{'is not recorded' if not pin.get('scope_fingerprint') else 'has changed since'}. "
-                f"Re-run `python3 evidence/kwknife.py --all` and `--allfn`.")
+                f"Re-run `python3 probes/basic/kwknife.py --all` and `--allfn`.")
         KNIFE_AGE["measured_rev"] = pin.get("measured_rev", "?")
     ROW_FLOOR = 20
     if 0 < len(rows) < ROW_FLOOR:
@@ -561,7 +561,7 @@ def knife_connected(path=KNIFE_PIN):
             f"of rows is not a thin measurement, it is a DIFFERENT one (an ad-hoc "
             f"debugging run, or a pin that was destroyed and partly rewritten). "
             f"NOTHING IS CLAIMED CONNECTED — re-run `python3 "
-            f"evidence/kwknife.py --all` and `--allfn`.")
+            f"probes/basic/kwknife.py --all` and `--allfn`.")
     # A cut proves the statement its row is about load-bearing, not only the
     # keyword that was cut. `ON GOTO` is connected because cutting `ON` made
     # `ongoto` go red; `PRINT USING` can be connected no other way, since `USING`'s

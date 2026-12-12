@@ -63,7 +63,7 @@ import re
 import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-sys.path.insert(0, os.path.join(ROOT, "evidence"))
+sys.path.insert(0, os.path.join(ROOT, "tools"))
 import ngram_sweep                                                # noqa: E402
 
 BASELINE = os.path.join(ROOT, "tools", "layout-invariant-baseline.json")

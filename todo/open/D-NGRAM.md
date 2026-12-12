@@ -1,5 +1,5 @@
 - [ ] **D-NGRAM — Exact repeated instruction sequences: req_letter shipped (-50 B), three candidates left** [`docs/spec-ngram.md`](../../docs/spec-ngram.md),
-      `evidence/ngram_sweep.py --main`. Built because `clone_scout` masks two
+      `tools/ngram_sweep.py --main`. Built because `clone_scout` masks two
       operands BY DESIGN and so cannot see EXACT repeats collapsible into a
       shared body — the shape that paid in D-BAREEND (+45 B) and D-POPRAISE.
       ✅ **SHIPPED: `req_letter`.** `call skip_spaces / call is_letter /
@@ -252,11 +252,11 @@
       rot — `make basic-reloc`.
       unmarked open item is unclassified, so the loop was skipping the one arc it
       has shipped nineteen slices of. Not a tie: what is left is a MEASUREMENT
-      (`evidence/ngram_sweep.py --main` — does any candidate still rank above
+      (`tools/ngram_sweep.py --main` — does any candidate still rank above
       its call overhead in the scarce regions?), and D-NGRAM2..19 all shipped
       unattended. ⚠️ **THE TITLE'S "THREE CANDIDATES LEFT" IS A RANKING AND
       RANKINGS ROT** — re-run the sweep, do not spend that number.
-      📏 **RE-RUN 2026-09-02 (`evidence/ngram_sweep.py --main`, 20760
+      📏 **RE-RUN 2026-09-02 (`tools/ngram_sweep.py --main`, 20760
       instructions, 524 positively-priced candidates before dedup). "THREE" WAS
       STALE: 14 ranked, 3 already ⛔ DECLINED with their reasons recorded, so
       ~11 open.** The ranking has NOT collapsed, but the HEAD has: the top three

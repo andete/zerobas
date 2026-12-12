@@ -448,7 +448,7 @@
       consumed concat operand) still only pop — sub page 0 has 16 B left after
       this slice (clean build 2026-09-27; main page 1 5 B). No probe row
       separates them yet.
-      🔪 **FOUND ON THE WAY — D-KNIFENOREAD, FIXED:** `evidence/kwknife.py`
+      🔪 **FOUND ON THE WAY — D-KNIFENOREAD, FIXED:** `probes/basic/kwknife.py`
       scored a cut whose sweep printed NO verdict as LOAD-BEARING
       (`v != "SUPPORTED"`). The knife run of the D-BUFMERGE chain read
       NO-VERDICT on EVERY cut and pinned the whole set "knife-proven"; the next

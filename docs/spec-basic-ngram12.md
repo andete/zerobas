@@ -143,7 +143,7 @@ runner refuses on any. **An unread row is not a moved row.**
 
 ## 8. What the ranking said, and what it was worth
 
-`evidence/ngram_sweep.py --main` ranked this shape **first among live
+`tools/ngram_sweep.py --main` ranked this shape **first among live
 candidates at 19 B**, priced as a shared tail — one site keeping the body, the
 other paying a 3 B jump. It is worth **22 gross** instead, because `dpl_done`'s
 *whole body* is the run and an alias costs nothing.

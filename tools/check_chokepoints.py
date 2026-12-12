@@ -39,7 +39,7 @@ RULE 3 -- READER.  the ECHO FENCE: `result_span_after_echo` / `screen_tail`.
   output"*. A scanner that reads the WHOLE SCREEN returns the echo's bracket
   fragment as its first element, and on an aborted case returns a NON-EMPTY
   result where the fenced reader returns `None` -- so "no output" reads as "a
-  value". Separated on 4/4 cases by `evidence/spanreader_diff.py`.
+  value". Separated on 4/4 cases by `tools/spanreader_diff.py`.
   🔴 **THE RULE IS "REACHES A FENCE", NOT "DEFINES A FUNCTION NAMED bracket".**
   The first cut tested the name and reddened **24 gate probes that are
   correct** -- `basic_probe_arylv.bracket()` calls `screen_tail(raw, "RUN")`
@@ -228,7 +228,7 @@ def selftest():
         shutil.rmtree(tmp)
     files = tracked()
     need = sorted({x for x in files if R1_FILES.match(x)}
-                  | {"evidence/spanreader_diff.py", "tools/check_chokepoints.py"})
+                  | {"tools/spanreader_diff.py", "tools/check_chokepoints.py"})
     for rel in need:
         d = os.path.join(tmp, os.path.dirname(rel))
         os.makedirs(d, exist_ok=True)
@@ -250,7 +250,7 @@ def selftest():
     plants = [
         ("PUBLISH", next(x for x in need if x.startswith("tools/install-")),
          '\nopen(_planted, "w").write("x")\n', False),
-        ("ROOT", "evidence/spanreader_diff.py",
+        ("ROOT", "tools/spanreader_diff.py",
          '\nROOT = "/Users/planted/projects/zerobas"\n', False),
         ("READER", NEW,
          'import omsx_repl\n\n\ndef spans(scr):\n    return []\n', True),

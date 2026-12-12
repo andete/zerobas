@@ -6,7 +6,7 @@
       DONE 2026-11-27: tracked outputs redacted -- evidence/wboot_run.out, bootcallf_run.out (34 lines; their *_run2
       twins are zerobas-only), calculus_regs.out, basent_autoexec.out, f368bas_nodos.out, basentrun_nowaste.out (42
       lines), and 40 disk-corpus outputs (3370 lines: the reference PC -> the classifier's bucket ram / rom);
-      evidence/diskcorpus_run.py writes only the bucket for the reference (in its Tcl: no raw value is written, cached
+      probes/disk/diskcorpus_run.py writes only the bucket for the reference (in its Tcl: no raw value is written, cached
       or printed); ~/.cache/zerobas/diskcorpus.json's 143 rows bucketed. Audits after: PC / pc with 4 hex digits
       beside a reference name, and under a reference section header -- 0 tracked hits.
       LEFT: (1) 92 tracked probes / tools read the PC in Tcl ([reg pc]); at least 13 of them run on references

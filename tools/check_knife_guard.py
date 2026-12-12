@@ -79,7 +79,8 @@ def audit(paths):
 def main(argv):
     if "--selftest" in argv:
         return selftest()
-    guarded, unguarded, other = audit(glob.glob(os.path.join(ROOT, "evidence", "*.py")))
+    guarded, unguarded, other = audit(glob.glob(os.path.join(ROOT, "evidence", "*.py"))
+                                    + [os.path.join(ROOT, "probes", "basic", "kwknife.py")])
     shared = sum(1 for _, h in guarded if h == "shared")
     print(f"check_knife_guard — {len(guarded) + len(unguarded)} runner(s) invoke "
           f"repack-machine; {len(guarded)} can prove the cut landed "

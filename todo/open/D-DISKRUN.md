@@ -3,7 +3,7 @@
       🎚️ TIER 1 — happy path: booting a disk is the first thing a disk machine does.
       🤖 **AUTONOMOUS** — the CF-3300 settles every row; triage is black box (screens,
       CURLIN, PC, our own ROM's breakpoints), the software is RUN, never decoded.
-      📏 [`diskcorpus_run.py`](../../evidence/diskcorpus_run.py) boots every image of the `disks`
+      📏 [`diskcorpus_run.py`](../../probes/disk/diskcorpus_run.py) boots every image of the `disks`
       collection (Joost 2026-10-20: never `my_disks`, which is private; the tool refuses
       it; the collection's location is passed in, never written here) on the National
       CF-3300 and on zerobas's disk machine from a /tmp copy, 45 s throttle-off, then types
@@ -151,7 +151,7 @@
       D-LPRTAB, D-BRKFRESH and D-USRSTRRES. 🔧 Apparatus: a `--reuse-ref` run wrote rows WITHOUT the
       reference fields, so every re-run leaned on the first full run's /tmp file; it was cleaned and
       the chain broke (`KeyError: 'ref_curlin'`). Re-run rows now carry ref_curlin / ref_pc /
-      ref_mode / ref_files forward (evidence/diskcorpus_run.py), and this full run is the new base.
+      ref_mode / ref_files forward (probes/disk/diskcorpus_run.py), and this full run is the new base.
       📏 2026-10-23 (D-STEP7DATE's re-run, [`diskcorpus_rerun5.out`](../../evidence/diskcorpus_rerun5.out)):
       ss-final.dsk went FILES-EMPTY -> ZB-ONLY between re-run 4 and HEAD, independent of the ROM
       half (today's ROM does the same). The CF-3300 and re-run 4's zerobas stop at its own

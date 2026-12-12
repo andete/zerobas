@@ -1,6 +1,6 @@
 # D-FILEDROT — re-run every filed row, and seven probes turn out to diverge at rc 0
 
-*2026-08-31. Instrument `evidence/filed_row_sweep.py`. Opened by picking up one
+*2026-08-31. Instrument `probes/basic/filed_row_sweep.py`. Opened by picking up one
 stale `TODO.md` item and finding it had been fixed the day it was filed.*
 
 **No ROM change.** The output is a denominator, one closed item, one corrected
@@ -43,7 +43,7 @@ this reason** and its own comment block spelled the reason out — then scored
 
 ## 3. So run them all
 
-`evidence/filed_row_sweep.py` re-runs the row set behind **every open TODO
+`probes/basic/filed_row_sweep.py` re-runs the row set behind **every open TODO
 item that cites one** — 18 probes across 16 items, serially, refcache off,
 because a contended battery produces false verdicts and a replayed row is not a
 measurement.

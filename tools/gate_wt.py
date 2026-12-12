@@ -87,8 +87,7 @@ KNIFE_STAMP = os.path.join(OUTDIR, "knife_inputs.json")
 
 # What may differ between a red FULL and the commit its reds are re-run on: nothing a battery unit reads as code
 # (the ROM trees and run_gates' fingerprinted sources).
-RERUN_FROZEN = ("basic/", "sub/", "disk/", "tape/", "cbios-repack/", "probes/", "tests/", "tools/", "Makefile",
-                "evidence/paint_stopwatch.py")
+RERUN_FROZEN = ("basic/", "sub/", "disk/", "tape/", "cbios-repack/", "probes/", "tests/", "tools/", "Makefile")
 
 
 def rerun_targets(log_text: str, changed: list[str], excluded5=None) -> tuple[list[str], str]:
@@ -146,8 +145,8 @@ def _selftest() -> int:
     arms = rr + kh
     print(f"{len(arms) - bad}/{len(arms)} selftest arms pass")
     return 1 if bad else 0
-KNIFE_HARNESS = ("evidence/kwknife.py", "probes/lib/knife_guard.py", "evidence/knife_guard.py", "tools/tier_table.py",
-                 "probes/basic/basic_probe_kwsweep.py", "evidence/tapecorpus_run.py")
+KNIFE_HARNESS = ("probes/basic/kwknife.py", "probes/lib/knife_guard.py", "tools/tier_table.py",
+                 "probes/basic/basic_probe_kwsweep.py", "probes/tape/tapecorpus_run.py")
 
 
 def knife_harness_changed(changed: list[str]) -> bool:
@@ -478,15 +477,15 @@ def run(a) -> int:
                     f"{prev}/* before the push): {' '.join(sorted(moved))}")
     ran_knives = bool(key)
     if key:
-        for argv, what in ((["python3", "-u", "evidence/kwknife.py", "--all"], "knives"),
-                           (["python3", "-u", "evidence/kwknife.py", "--allfn"], "fn knives")):
+        for argv, what in ((["python3", "-u", "probes/basic/kwknife.py", "--all"], "knives"),
+                           (["python3", "-u", "probes/basic/kwknife.py", "--allfn"], "fn knives")):
             if sh(argv, env, what):
                 fails.append(what)
         if not main_rom:
             say("tape corpus SKIPPED: no main-ROM tree changed (Joost 2026-11-27: the tape corpus only then)")
         elif not env.get("TAPECORPUS_DIR"):
             fails.append("tape corpus (TAPECORPUS_DIR unset)")
-        elif sh(["python3", "-u", "evidence/tapecorpus_run.py"], env, "tape corpus"):
+        elif sh(["python3", "-u", "probes/tape/tapecorpus_run.py"], env, "tape corpus"):
             fails.append("tape corpus")
         # the tier sheet is generated from the knife pin: regenerate it here, against the pin the knives just wrote,
         # so the battery's tiers-md-check sees a consistent pair and the sheet travels back in .changed/ with the pin

@@ -12,7 +12,7 @@ Black box only. Each title's zip is unpacked into a fresh /tmp directory (the fi
 throttle is off; at each capture time the probe reads VRAM (16 KB), the VDP
 registers, the PC and the published CURLIN ($F41C). The software is RUN, never
 decoded. 🔒 The collection's location is never written into this repo: pass it as
-TAPECORPUS_DIR (or --dir). The pick is evidence/tapecorpus_pick.list.
+TAPECORPUS_DIR (or --dir). The pick is probes/tape/tapecorpus_pick.list.
 
   per title (the last capture):
     SAME      VRAM byte-identical            NEAR  < 128 VRAM bytes apart
@@ -26,14 +26,14 @@ TAPECORPUS_DIR (or --dir). The pick is evidence/tapecorpus_pick.list.
     REF-PROMPT the reference in direct mode, zerobas running
     BOTH-PROMPT both in direct mode     ERROR a machine did not run / no .cas
 
-    TAPECORPUS_DIR=... python3 -u evidence/tapecorpus_run.py [--only SUBSTR]
+    TAPECORPUS_DIR=... python3 -u probes/tape/tapecorpus_run.py [--only SUBSTR]
         [--times 60,180,300,420] [--out /tmp/tapecorpus.json] [--resume]
 """
 import argparse, hashlib, json, os, shutil, signal, subprocess, sys, tempfile, time, zipfile
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-REPO = os.path.dirname(HERE)
-sys.path.insert(0, HERE)
+REPO = os.path.dirname(os.path.dirname(HERE))
+sys.path.insert(0, os.path.join(REPO, "probes", "disk"))
 sys.path.insert(0, os.path.join(REPO, "probes", "lib"))
 import diskcorpus_run as D  # noqa: E402  (screen_text, mode_of)
 import omsx_preflight  # noqa: E402

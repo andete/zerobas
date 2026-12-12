@@ -59,7 +59,7 @@ question on 2026-10-17, and it stays parked.
 ## Other MSX models
 
 Measured 2026-11-01 (the tape run on another machine in the reference's
-place, `evidence/tapecorpus_run.py --ref`):
+place, `probes/tape/tapecorpus_run.py --ref`):
 
 | Machine | Buzz Off, Shark Hunter, Harry Fox, Punch & Judy |
 |---|---|

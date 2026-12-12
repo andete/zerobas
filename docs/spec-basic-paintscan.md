@@ -10,7 +10,7 @@ sub page 0 free 2464 B both sides.
 
 Instruments (all committed): `evidence/paintscan_scout.py` (hit-rate pricing),
 `evidence/paintscan_ramclaim.py` (the aliasing verification),
-`evidence/paint_stopwatch.py` (the emulated-time stopwatch).
+`probes/basic/paint_stopwatch.py` (the emulated-time stopwatch).
 
 ## 1. What was built
 

@@ -17,7 +17,7 @@
       on the wrong axis.
       ➡️ **AND IT GIVES "DONE" A MEASURE**, which the file did not have before:
       correctness is reached when the open divergence set is EMPTY — the filed
-      row sets (`evidence/filed_row_sweep.py`), `kwsweep`'s keyword
+      row sets (`probes/basic/filed_row_sweep.py`), `kwsweep`'s keyword
       denominator and `sysvarsweep`'s cell denominator all read clean, with no
       row parked as NO-ORACLE that a third reference could settle.
       🔴 **WHEN SPEED DOES COME UP, THE BASELINE IS NOT 1.0** — `PAINT`'s filed

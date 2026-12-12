@@ -16,7 +16,7 @@ This gate is that caller. It imports the sweep and calls
 `filed_row_sweep.check_orphans()` rather than reimplementing it: "which probes
 are in the corpus" and "which probes are pinned" are questions the sweep already
 answers, and a second answer would be a second denominator free to drift from
-the first. The import direction (tools/ -> evidence/) is deliberate.
+the first. The import direction (tools/ -> probes/basic/) is deliberate.
 
 Not covered: it never boots a machine, so it cannot tell a pin whose rows
 stopped diverging from one whose rows still diverge (the sweep's own "no longer
@@ -36,7 +36,7 @@ import sys
 import tempfile
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-SWEEP = os.path.join(ROOT, "evidence", "filed_row_sweep.py")
+SWEEP = os.path.join(ROOT, "probes", "basic", "filed_row_sweep.py")
 
 # Imported for its side effect: `probe_tmp` sets `tempfile.tempdir` at import, so
 # the selftest's bare `tempfile.TemporaryDirectory()` calls land under the

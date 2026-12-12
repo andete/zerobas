@@ -22,13 +22,13 @@ test data -- this tool refuses a directory of that name.
     ZB-ONLY   zerobas shows something the CF-3300 does not (rare; read it)
     ERROR     a machine did not run
 
-    DISKCORPUS_DIR=... python3 -u scratchpad/diskcorpus_run.py [--limit N] [--only SUBSTR]
+    DISKCORPUS_DIR=... python3 -u probes/disk/diskcorpus_run.py [--limit N] [--only SUBSTR]
         [--times 20,45] [--out /tmp/diskcorpus.json]
 """
 import argparse, hashlib, json, os, shutil, signal, subprocess, sys, tempfile, time
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-REPO = os.path.dirname(HERE)
+REPO = os.path.dirname(os.path.dirname(HERE))
 sys.path.insert(0, os.path.join(REPO, "probes", "lib"))
 import omsx_preflight  # noqa: E402
 import probe_refcache  # noqa: E402

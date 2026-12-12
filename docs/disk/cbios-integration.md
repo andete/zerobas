@@ -257,5 +257,5 @@ There are also BASIC-side differences, which a BASIC-less C-BIOS never meets:
   ([D-F37DTERMLINE](../../todo/open/D-F37DTERMLINE.md));
 - BOTTOM is ignored ([D-BOTTOMIGN](../../todo/open/D-BOTTOMIGN.md)).
 
-The real-disk corpus (`evidence/diskcorpus_run.py`) is the broader check: 143 images, most of which run on both
+The real-disk corpus (`probes/disk/diskcorpus_run.py`) is the broader check: 143 images, most of which run on both
 zerobas and the CF-3300.

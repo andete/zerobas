@@ -101,7 +101,7 @@
       block and Disk BASIC's data on separate addresses (today they share $DE77-$DF92: the DOS block is written over
       the top of what H.RUNC claimed for Disk BASIC -- unmeasured: BASIC typed at A>); (d) the work area addressed
       from the base recorded in SLTWRK, not fixed addresses (host independence: a cartridge that claimed RAM before
-      ours); (e) the real-disk corpus (evidence/diskcorpus_run.py, D-DISKRUN) after each move. If zerobas needs MORE than
+      ours); (e) the real-disk corpus (probes/disk/diskcorpus_run.py, D-DISKRUN) after each move. If zerobas needs MORE than
       a reference at some moment, exact matching is impossible -- ask Joost with the numbers. Settled with it: the DOS
       block below the claim at MSX-DOS start is what the CF-3300 does (closed: matches); the 1-byte CF-3300 / HBD-F1
       difference is the drivers' own work-area sizes, and the CF-3300 (the DISK build's reference) is matched.
@@ -173,7 +173,7 @@
       disk-ROM re-read and D-BUFINCTL, and BEFORE the other filed disk fixes. The ~2.5 KB was never counted: first
       SIZE it (every work-area reference and how it is reached; schemes: a base register for hot paths, a base kept
       in SLTWRK as the references do, relocating only what can overlap a foreign claim), then build.
-      ✅ STEP 4 (e) for (b) + (c) (2026-11-25): the disk collection (evidence/diskcorpus_run.py, 143 images) on
+      ✅ STEP 4 (e) for (b) + (c) (2026-11-25): the disk collection (probes/disk/diskcorpus_run.py, 143 images) on
       0f5e72f1f against the last recorded run (evidence/diskcorpus_iffread.out): NO image worse (🔮 "none worse":
       HIT); BOTH-RUN 98 -> 99, UNSETTLED 19 -> 17; YOUMAKOR, xak2eng3 / 4 / 5 UNSETTLED -> BOTH-RUN, and TestameB
       UNSETTLED -> ZB-ONLY -- the CF-3300 crashes on it (D-DISKRUN, 2026-10-23), so zerobas alone running it is the

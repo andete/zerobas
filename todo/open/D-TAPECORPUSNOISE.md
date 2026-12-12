@@ -1,6 +1,6 @@
 - [ ] **D-TAPECORPUSNOISE — Tape corpus per-title difference counts swing with timing, not only correctness**
       🎚️ TIER 6 — apparatus (filed 2026-11-20).
-      🤖 **AUTONOMOUS** — evidence/tapecorpus_run.py compares screens captured at fixed times after a load. Five runs
+      🤖 **AUTONOMOUS** — probes/tape/tapecorpus_run.py compares screens captured at fixed times after a load. Five runs
       on 2026-11-19 were byte-identical; then two commits that only shifted timing moved titles: the VDP batch
       (FILVRM / LDIRMV / LDIRVM a few cycles longer) took Ballblazer RUNS? 279 -> SAME and Elite RUNS? 254 -> NEAR 18,
       and D-OUTDOINIT (BASIC's screen output a few cycles shorter) took them back, Elite to RUNS? 3004. So a count,

@@ -326,7 +326,7 @@ class Probe:
 
 
 # A summary that looks like a row marker.
-# `evidence/filed_row_sweep.py` counts divergent rows with a marker regex that
+# `probes/basic/filed_row_sweep.py` counts divergent rows with a marker regex that
 # includes `^\s*DIFF\s`. A probe that prints its total in the same shape is
 # counted as one more diverging row, or, with a colon, as none at all:
 #   `DIFF: n/m`      -> does not match, so the sweep saw zero markers and read

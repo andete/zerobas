@@ -1655,7 +1655,7 @@ now checked against the dry run's total.
 
 <!-- TODO.md@12f23e9d:1801-1846 -->
 🔪 **THE NON-VACUITY HALF IS BUILT AND HAS ITS FIRST READING (D-KWKNIFE,
-2026-09-13, [`evidence/kwknife.py`](../../evidence/kwknife.py),
+2026-09-13, [`probes/basic/kwknife.py`](../../probes/basic/kwknife.py),
 [readings](https://github.com/andete/zerobas/blob/47447bb9b523/scratchpad/kwknife.out)).** Cut a statement's dispatch entry in the
 BUILT ROM, re-install, re-run only that keyword's kwsweep row: a row still
 `SUPPORTED` with the handler dead is **BLIND**.

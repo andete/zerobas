@@ -415,7 +415,7 @@ str_target_parse:
 ;   out: A = the token, HL on it, so every caller's following `cp ','` reads the
 ;        same byte and re-sets its own flags. Does not return when the slot is
 ;        empty: loc_missing owns that exit (ERR 24).
-; Evidence: evidence/ngram_sweep.py.
+; Evidence: tools/ngram_sweep.py.
 req_operand:
                 call    skipsp_test
                 jp      z,loc_missing       ; the slot ENDS here -> ERR 24

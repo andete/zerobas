@@ -174,10 +174,9 @@ LAST_GREEN = os.path.join(os.path.dirname(OUT), "gate_last_green.json")
 # skipping it is a proof, not a judgement about what a diff can affect (judgement about blast radius failed
 # repeatedly, each time caught by a gate nobody expected).
 FINGERPRINT_TREES = ("probes", "tests", "tools")
-# `evidence/paint_stopwatch.py` is the measurement `perf-pin-check` makes, and evidence/ is not a
-# fingerprinted tree (it churns). Named here it is covered file-by-file, and `unfingerprinted_scripts` exempts
-# what is named here, so editing the stopwatch invalidates the skip.
-FINGERPRINT_FILES = ("Makefile", "evidence/paint_stopwatch.py")
+# A file outside the fingerprinted trees that a unit still reads is named here: it is then covered
+# file-by-file, and `unfingerprinted_scripts` exempts what is named here.
+FINGERPRINT_FILES = ("Makefile",)
 
 
 def source_fingerprint():
@@ -451,12 +450,17 @@ def selftest():
             lambda t, f=EMULATOR[0]: tool if t == f else inside, seen,
             read_file=lambda r: reach if r == "tools/x_probe_check.py" else "")
         == {"evidence/foo_probe.py"})
-    arm("S8 a file named in FINGERPRINT_FILES is covered, not stray",
-        unfingerprinted_scripts(
+    global FINGERPRINT_FILES
+    named = FINGERPRINT_FILES
+    FINGERPRINT_FILES = named + ("evidence/foo_covered.py",)
+    try:
+        s8 = unfingerprinted_scripts(
             lambda t, f=EMULATOR[0]: tool if t == f else inside, seen,
-            read_file=lambda r: ("sys.path evidence/paint_stopwatch.py\n"
+            read_file=lambda r: ("sys.path evidence/foo_covered.py\n"
                                  if r == "tools/x_probe_check.py" else ""))
-        == set())
+    finally:
+        FINGERPRINT_FILES = named
+    arm("S8 a file named in FINGERPRINT_FILES is covered, not stray", s8 == set())
     # A tool naming itself (shebang, docstring) is not a hop out of anywhere.
     arm("S9 a tool that only names itself is not reported",
         unfingerprinted_scripts(

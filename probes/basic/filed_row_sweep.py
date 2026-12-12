@@ -22,7 +22,9 @@ usage: filed_row_sweep.py [--skip N] [--limit N] [--timeout S] [--list]
 """
 import argparse, os, re, subprocess, sys, time
 
-ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+sys.path.insert(0, os.path.join(ROOT, "probes", "lib"))
+import probe_tmp                                                  # noqa: E402
 TODO = os.path.join(ROOT, "TODO.md")
 CITE = re.compile(r"evidence/([a-z0-9_]+_probe)\.py")
 # 🔴 THERE IS NO UNIFORM VERDICT CONTRACT ACROSS THESE PROBES, and the first
@@ -254,7 +256,7 @@ def main():
     for i, m in enumerate(todo, 1):
         rel = f"evidence/{m}.py"
         args = ARGS.get(m, ())
-        out = f"/tmp/zerobas/rot_{m}.out"
+        out = probe_tmp.tmp(f"rot_{m}.out")
         # 🔌 NEVER UNATTENDED: A PROBE THAT DRIVES THE RIG OR OPENS A WINDOW.
         # The RP2040-Zero is a real host joystick/mouse -- it moves Joost's
         # cursor and crashed a game of his -- and a `grabinput` window takes over

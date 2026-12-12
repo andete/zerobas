@@ -1,7 +1,7 @@
 - [x] **Seven filed probes print divergences and exit 0** Measured
       2026-08-31 by D-FILEDROT,
       [`docs/spec-filed-row-rot.md`](../../docs/spec-filed-row-rot.md), instrument
-      `evidence/filed_row_sweep.py` — every open TODO item's cited row set,
+      `probes/basic/filed_row_sweep.py` — every open TODO item's cited row set,
       re-run serially with the refcache OFF. **THE DENOMINATOR: 18 probes — 14
       diverge, 7 of those INVISIBLE to any rc-only collector, 2 clean, 2 with no
       verdict channel at all.**

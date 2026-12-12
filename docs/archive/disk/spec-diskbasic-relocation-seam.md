@@ -256,5 +256,5 @@ addresses confirmed against a fresh build — `tools/check_disk_walls.py` report
 `diskbasic-acceptance` 34/34, `bdos-acceptance`, `bdos-cbios-selfcheck`,
 `unit-test`, plus every moved verb end-to-end and the loader path. 🔴 **And a
 relocation moves code between REGIONS, so it needs the full
-`python3 evidence/kwknife.py --all` and `--allfn` re-measure** — the one-run
+`python3 probes/basic/kwknife.py --all` and `--allfn` re-measure** — the one-run
 re-stamp that sufficed for D-KWSAVEEND's 3-byte tail does not.

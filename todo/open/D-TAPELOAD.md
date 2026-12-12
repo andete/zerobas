@@ -24,8 +24,8 @@
       📼 **THE TAPE RUN, REBUILT AND TRACKED (2026-10-22):** the one-off harness and its
       pick_martos (51) lived in a lost session scratchpad, and the standing rule below (re-run
       ALL the tapes after a page-0 / page-1 layout change) was overdue -- D-DISKREST, D-P0CB
-      A-C2 and D-COLOREQ all moved main. [`tapecorpus_run.py`](../../evidence/tapecorpus_run.py) +
-      [`tapecorpus_pick.list`](../../evidence/tapecorpus_pick.list) (every collection title TODO.md
+      A-C2 and D-COLOREQ all moved main. [`tapecorpus_run.py`](../../probes/tape/tapecorpus_run.py) +
+      [`tapecorpus_pick.list`](../../probes/tape/tapecorpus_pick.list) (every collection title TODO.md
       names: 42, derived so it can be rebuilt; the collection's location is TAPECORPUS_DIR,
       never written here). openMSX's own autorun types the load command (omsx_preflight
       un-arms it on every launch -- the tool drops that trace first, as basic_probe_autorun.py
@@ -37,7 +37,7 @@
       mode screen with the boot banner on it BANNER, and the banner stays on screen above
       `Found:` while a tape loads -- so Space, sampled at T300, read RESET
       ([`tapeload_space_t300.out`](../../evidence/tapeload_space_t300.out) after the fix). New states ZB-LOADING /
-      REF-LOADING (evidence/tapecorpus_run.py), checked before the banner. The finding
+      REF-LOADING (probes/tape/tapecorpus_run.py), checked before the banner. The finding
       behind it is D-ASCTAPESPD (TIER 5).
       🆕 **Blocker** (no history before -- it entered the pick on a stray word): zerobas stops
       with `Undefined line number in 88` (`GOSUB 217`) where the VG-8020 runs on to line 132's

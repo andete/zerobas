@@ -26,7 +26,7 @@
       * **MISSED:** `sweep_tranche2`, `sweep_tranche3` and `sweep_paintflood`
         each carry their own `spans()` and were not listed.
       🎯 **AND THE EXPOSURE IS VISIBLE, NOT SILENT — MEASURED, NOT ARGUED.**
-      [`evidence/spanreader_diff.py`](../../evidence/spanreader_diff.py) separates
+      [`tools/spanreader_diff.py`](../../tools/spanreader_diff.py) separates
       the two readers on **4 of 4** cases: the hand-rolled one returns a LIST
       whose **first element is always the echo's bracket fragment**
       (`'";1+1;"'`), where `result_span_after_echo` returns the value. But

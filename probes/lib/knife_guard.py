@@ -47,7 +47,7 @@ IMAGES = ("build/zerobas-main-eu.rom", "build/sub.rom", "build/disk.rom",
 # a property of the row and of the cut, not of the rest of the ROM. So it goes stale when the rows, the cut rules,
 # the keyword set or the dispatch shape the cuts patch change -- not on any ROM change (a disk-ROM or a handler
 # change leaves it standing; the row's own verdict is the sweep pin's, rebuilt every run).
-SCOPE_FILES = ("probes/basic/basic_probe_kwsweep.py", "evidence/kwknife.py", "basic/kwtable.inc")
+SCOPE_FILES = ("probes/basic/basic_probe_kwsweep.py", "probes/basic/kwknife.py", "basic/kwtable.inc")
 SCOPE_BLOCKS = (("basic/field.asm", "stmt_table:", "STMT_TABLE_ROWS"),
                 ("basic/islands.asm", "ev_ff_argtab:", "ev_ff_argtab_len"))
 

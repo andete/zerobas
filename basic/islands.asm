@@ -124,7 +124,7 @@ str_fn_right:
 ; to the evaluator, so a helper's return address (or a selector flag parked on the
 ; stack) would be left under it. This span starts after both sites' own `push hl`
 ; and has no exit, so a call is exact.
-; Evidence: evidence/ngram_sweep.py.
+; Evidence: tools/ngram_sweep.py.
 ; (str_lr_count itself is in basic/str-engine.asm, in the main low region.)
 
 ; MID$(a$,p[,n]): count bytes from 1-based position p (or to end if n omitted).

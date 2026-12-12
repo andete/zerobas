@@ -1,7 +1,7 @@
 # D-NGRAM2 — `req_operand`, one body for six open-coded copies
 
 *2026-08-28. `basic/interp.asm`. Probe `evidence/ngram2_probe.py`, knives
-`evidence/ngram2_knives.py`, ranking `evidence/ngram_sweep.py --main`.*
+`evidence/ngram2_knives.py`, ranking `tools/ngram_sweep.py --main`.*
 
 **Cost: −41 B of main page 1 (185 → 226 B free).** Low region unchanged.
 **Rows: 18, DIFF 0/18** against both references.

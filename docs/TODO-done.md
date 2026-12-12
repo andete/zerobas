@@ -8968,7 +8968,7 @@ headings they were written beneath, byte-identical as before.
 
 - [x] 💰 **~42 B OF THE *LOW REGION* (estimated 2026-08-30) IN ONE HELPER: `str_fn_left` /
       `str_fn_right` / `str_fn_mid` SHARE AN 18-INSTRUCTION PROLOGUE.** Measured
-      2026-08-30, `evidence/ngram_sweep.py --main`. The low region is the
+      2026-08-30, `tools/ngram_sweep.py --main`. The low region is the
       scarce one (run `make basic-reloc`; it read 66 B on 2026-08-30 after
       D-STRFLT).
       The run is `inc hl` (past the selector) through `push bc`, identical at all
@@ -9423,7 +9423,7 @@ headings they were written beneath, byte-identical as before.
       apply. **A false decline is worse than the re-analysis it saves.** Keyed on
       a shape PREFIX now, with a near-miss arm (D3) and a staleness arm (D6: a
       declined key that no longer exists in the tree protects nothing).
-      `python3 evidence/ngram_sweep.py --selftest`, 6 arms, collected by
+      `python3 tools/ngram_sweep.py --selftest`, 6 arms, collected by
       `selftest-check`.
 
 - [x] ✅ **D-INSTRTM (2026-08-29): FIXED — `INSTR` with a non-string operand now
@@ -15806,7 +15806,7 @@ the section headings they were written beneath.
       BIOS does, for any image that has `chrgtr`.
       🔴 **AND THE KNIFE MEASURED A STALE ROM (D-KNIFESTALE):** `make
       basic-reloc` refreshes the `.sym` but not the merged ROM, so after the
-      1-byte `inc_skip` deletion `evidence/kwknife.py` planted
+      1-byte `inc_skip` deletion `probes/basic/kwknife.py` planted
       `stmt_error` = `$42FE` into a ROM whose `stmt_error` was `$42FF` — every
       cut pointed at the byte before it. 53 MISSING → DIVERGENT, 8 NO-VERDICT,
       NEW/REM/WIDTH "BLIND"; ten hand cuts on a rebuilt ROM gave HEAD's pin
@@ -16612,7 +16612,7 @@ the section headings they were written beneath.
       missed the defect.
 - [x] ✅ **DONE 2026-09-27 (D-KNIFESTALE 09-25 + D-KNIFEBASE): THE KNIFE NOW
       REBUILDS EVERY ROM IT DEPENDS ON BEFORE ITS FIRST READ.** D-KNIFESTALE
-      had already made `evidence/kwknife.py` delete and rebuild the MERGED
+      had already made `probes/basic/kwknife.py` delete and rebuild the MERGED
       ROM before reading a symbol — but the merged ROM is assembled from
       `basic-reloc.rom`, `sub.rom` and `disk.rom`, and a part left mutated by
       an aborted tool is newer than its sources, so `make` re-merged it.
@@ -16777,7 +16777,7 @@ the section headings they were written beneath.
 
 - [x] 🔬 **THE FILED-ROW DENOMINATOR WAS UNREADABLE FOR A THIRD OF ITS CORPUS, AND
       A ROTTED PROBE HID IN THE SAME BUCKET (2026-09-08, D-FRSKIND).** A full run of
-      [`evidence/filed_row_sweep.py`](evidence/filed_row_sweep.py) over all 47
+      [`probes/basic/filed_row_sweep.py`](probes/basic/filed_row_sweep.py) over all 47
       cited probes reported **15 as `NOTHING PARSED`**. Reading their logs — one
       command — showed most had RUN and printed real readings.
       | | before | after |
@@ -20112,7 +20112,7 @@ the section headings they were written beneath.
       project's first per-operation performance differential against the two real
       machines). **Policy (user): faster or comparable is not a worry;
       significantly SLOWER is.** Exact emulated seconds, mark stopwatch,
-      deterministic (`evidence/paint_stopwatch.py`):
+      deterministic (`probes/basic/paint_stopwatch.py`):
 
       | operation | vg8020 | cf3300 | zb before | zb after | |
       |---|---|---|---|---|---|
@@ -20212,7 +20212,7 @@ the section headings they were written beneath.
       `+54.6 % ... SLOWER than its pin`, restored -> green).
 
       🔴 **AND IT OPENED A HOLE IN THE SKIP PROOF THAT THE PREMISE CHECK COULD
-      NOT SEE.** The measurement is `evidence/paint_stopwatch.py`, OUTSIDE
+      NOT SEE.** The measurement is `probes/basic/paint_stopwatch.py`, OUTSIDE
       `run_gates.py`'s fingerprinted trees, while the recipe names only the
       in-tree tool — so editing the stopwatch would have left the emulator tier
       skipping. `unfingerprinted_scripts` now looks ONE HOP into the scripts a
@@ -20229,7 +20229,7 @@ the section headings they were written beneath.
       address/mask math — the mask was `$80` shifted right `x&7` times in a
       `djnz` loop (~105 T a pixel). An 8-entry table (`gca_masks`, page-safe,
       asserted) is a flat ~36 T; +1 B of sub page 0. The deterministic stopwatch
-      (`evidence/paint_stopwatch.py`), before/after ON THE SAME TREE:
+      (`probes/basic/paint_stopwatch.py`), before/after ON THE SAME TREE:
       `paint.flood` **30.92 → 28.83** (2.10× → **1.96×**), `paint.circle` 7.71 →
       7.20, `circle` 0.258 → 0.246, `line` 0.124 → 0.119. 🔮 Predicted 8–10% —
       got 6.8%, a smaller hit. The rest of the gap is the per-pixel VRAM read
@@ -27112,7 +27112,7 @@ the phase narrative above still have somewhere to land.
       **re-pinning a row as "known" is how a possible regression becomes
       permanent.** The alternative is to leave it UNFILED so the sweep keeps
       shouting, which costs a red line on every run until it is resolved.
-      🔬 **MEASURED** (`evidence/filed_row_sweep.py`, whole corpus;
+      🔬 **MEASURED** (`probes/basic/filed_row_sweep.py`, whole corpus;
       [`lp_playfn.out`](https://github.com/andete/zerobas/blob/ed210eb05471/scratchpad/lp_playfn.out)). `playfn_fixture_probe`'s row
       `empty string, no delay` reads:
       | | vg8020 | zb |
@@ -27243,7 +27243,7 @@ the phase narrative above still have somewhere to land.
 - [x] 💰 **D-CARVEFP (2026-09-27): SUB PAGE 1 0 → 266 B — THE FP TENANTS' `ld hl,ARGA
       / call widen_fac_to / ld hl,ARGA` IS NOW ONE HELPER.** The sequence stood
       verbatim at 46 sites (fp_sqrt 9, fp_atan 11, fp_exp 8, fp_log 10, fp_sin 7,
-      fp_pow 1) — the TOP candidate of `evidence/ngram_sweep.py` over the whole
+      fp_pow 1) — the TOP candidate of `tools/ngram_sweep.py` over the whole
       tree, never taken because every earlier pass ran `--main`. `widen_to_arga`
       (end of `sub/fp_sqrt.asm`); only sites with NO label inside the span were
       folded (the D-DUPSPAN entry rule); flags and HL leave as before. The
@@ -27273,7 +27273,7 @@ the phase narrative above still have somewhere to land.
       chan_gate / ld a,(DISKOP_STATUS) / or a`) stood verbatim at four page-1
       sites (`disk_prog_load`, `sav_is_disk`, `dsk_aopen`, `dsk_agetbyte`) and is
       now `fopen_cross` (`basic/files.asm`) — the top main-region candidate of
-      `evidence/ngram_sweep.py --main`. chan_gate keeps its own return point, so
+      `tools/ngram_sweep.py --main`. chan_gate keeps its own return point, so
       the extra call level changes nothing main-side; the disk suites judge the
       rest. After both: page 1 **8 B** free.
 
@@ -31201,7 +31201,7 @@ the phase narrative above still have somewhere to land.
 - [x] ✅ **THE KNIFE TOOK `PROVES-T3:` ERROR ROWS AS CONNECTEDNESS WITNESSES
       (D-KNIFET3, found and fixed 2026-09-29).**
       🎚️ APPARATUS — the TIER 1 "connected" evidence.
-      The D-KWT6 skip in `evidence/kwknife.py` refused `PROVES-T6:` rows only. The
+      The D-KWT6 skip in `probes/basic/kwknife.py` refused `PROVES-T6:` rows only. The
       re-pin after the fold moved AUTO BSAVE INPUT LFILES LOAD RUN SAVE onto their
       `*_t3` rows (each sits earlier in the sweep than its happy-path row and shares
       its stem), and the committed pin already had GOTO and KILL on `goto_t3` /
@@ -31217,7 +31217,7 @@ the phase narrative above still have somewhere to land.
       INTO SHARED ENTRY POINTS (D-CPY18, carved 2026-09-29).**
       🎚️ BUDGET — funds the TIER 4 queue (D-FCBSHAPE's slices, D-ADDR29's writes),
       which was waiting on sub page 1 at 1 B.
-      Found by `evidence/ngram_sweep.py`: the six math tenants (`sub/fp_sqrt`,
+      Found by `tools/ngram_sweep.py`: the six math tenants (`sub/fp_sqrt`,
       `fp_atan`, `fp_exp`, `fp_log`, `fp_pow`, `fp_sin`) made 162 calls to an 18-byte
       record copy, 161 of them as `ld hl,<src> / ld de,<dst> / call` (9 B) or `ld
       de,<dst> / call` (6 B). The buffers ALIAS — `MATH_A` = `SQRT_Y`, `MATH_T` =
@@ -31844,7 +31844,7 @@ the phase narrative above still have somewhere to land.
       ⚠️ `diskbasic-acceptance`/a cassette-side gate owns the surface, and the row
       set has no CAS: channel rows at all yet.
       🔴 **THE ROW-ROT SWEEP WAS READING THE WRONG MODE, 2026-09-05.**
-      `evidence/filed_row_sweep.py` runs every cited probe **bare**, and this
+      `probes/basic/filed_row_sweep.py` runs every cited probe **bare**, and this
       entry's reading is the `--input-only` one, as the sentence above says in as
       many words. Run bare, the probe reports **six** divergences (`i.open`,
       `i.field`, `i.get`, `i.put`, `i.inp`, `IMARK`) with the CF-3300 side reading

@@ -17,7 +17,7 @@ READER:probes/basic/basic_probe_time.py  # marker, with _last() documented again
 # --- READER: one-shot sweep instruments, DELIBERATELY not rewritten -----------
 # D-TODOSWEEP's probes. Their printed output IS the sweep's evidence, so editing
 # them changes what that record is reproducible from. Measured 2026-08-26
-# (evidence/spanreader_diff.py): the copies differ from the fenced reader on
+# (tools/spanreader_diff.py): the copies differ from the fenced reader on
 # 4/4 cases, but ALL of them print the WHOLE span list and none picks an element
 # in code -- so the echo fragment was visible to a human and no verdict rests on
 # it. The residual hazard is real but bounded: on an ABORTED case they return a

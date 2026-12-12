@@ -17,7 +17,6 @@ import os, shutil, subprocess, sys, tempfile
 REPO = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 sys.path.insert(0, os.path.join(REPO, "probes", "disk"))
 sys.path.insert(0, os.path.join(REPO, "probes", "lib"))
-sys.path.insert(0, os.path.join(REPO, "evidence"))
 import omsx_preflight                               # noqa: E402
 from disk_probe_bdos import fat12_add               # noqa: E402  (reuse)
 import diskcorpus_run as D                          # noqa: E402  (screen_text)

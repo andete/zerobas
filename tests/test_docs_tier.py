@@ -32,7 +32,7 @@ def main():
     plain = lambda p: "# prose\n"
     check(D.refusals(DOCS, plain) == [], "a docs / TODO / scratchpad-note range is ACCEPTED")
     for bad in ("tools/gate_wt.py", "basic/interp.asm", "sub/sysvars.inc", "probes/basic/basic_probe_width.py",
-                "probes/bios/spec/xchput_rules.py", "Makefile", "tests/test_x.py", "evidence/kwknife.py",
+                "probes/bios/spec/xchput_rules.py", "Makefile", "tests/test_x.py", "probes/basic/kwknife.py",
                 "evidence/XCH2_fix4.out", "disk/docs/tier2-STATE.md", "README.md", "docs/x.txt",
                 "todo/open/sub/x.md", "evidence/sub/x.md"):
         r = D.refusals(DOCS + [bad], plain)

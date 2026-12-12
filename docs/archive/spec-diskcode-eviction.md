@@ -4355,7 +4355,7 @@ RAM data only), for `OPEN FOR OUTPUT : PRINT#1,"AB" : CLOSE`:
 5. **Main bytes.** `pch_disk` is byte-neutral (3 B call for 3 B); `fdcc_disk`
    saves ~2 B; `oo_create`/`oo_append` grow by the selector plus (2b). With
    D-DISKFULL's raise, the net is a few bytes POSITIVE against 2 B free on
-   2026-10-02: **a small carve first** (`evidence/kwknife.py` and the n-gram
+   2026-10-02: **a small carve first** (`probes/basic/kwknife.py` and the n-gram
    tools find them).
    ✅ **Done the same day, and D-DISKFULL did NOT wait for S10.B:** the D-TAILIX
    carve gave 15 B, and D-DISKFULL (TIER 3) shipped on today's main path for
