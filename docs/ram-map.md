@@ -112,7 +112,7 @@ second one is the question a per-component map cannot answer.
 | `$F1BF` | 1 B | `disk` | `MOTOR_CNT` | (1 B) interrupts left until the motor goes off, 0 = none counting (ms_timi); |  |
 | `$F1C0` | 5 B | `disk` | `TIMI_SAVE` | (5 B) H.TIMI as found before this ROM claimed it; ms_timi ends there |  |
 | `$F1C9` |  | `disk` | `RES_PRINT` | resident $-string print routine the kernel CALLs (§8.28) |  |
-| `$F1D9` | 27 B | `disk` | `P1_BLIT` | installed blit routine (27 B), resident in the fixed area where both references |  |
+| `$F1D9` | 42 B | `disk` | `P1_BLIT` | the page-1 mover (42 B), resident in the fixed area where both references |  |
 | `$F23B` | 1 B | `disk` | `PRN_ECHO` | (1 B) the printer-echo flag: Ctrl-P 1, Ctrl-N 0 |  |
 | `$F23C` | 1 B | `disk` | `VERIFY_F` | (1 B) a fixed-area byte nothing else writes. BDOS VERIFY: 0 off, else on -- verify_body stores E, INIT clears it, |  |
 | `$F23D` | 2 B | `disk` | `DOS_DTAPTR` | disk work-area current-DTA cache (word, LE) |  |

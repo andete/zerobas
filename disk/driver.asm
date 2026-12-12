@@ -296,7 +296,7 @@ fdc_wp_attempt:
                 ld      a, CMD_WRITE
                 ld      (FDC_STATUS), a
                 call    fdc_write_data_body
-                jr      nc, fdc_io_done ; success: Cy = 0, HL = buffer + 512
+                jp      nc, fdc_io_done ; success: Cy = 0, HL = buffer + 512
                 ; failure: A = error code, Cy = 1
                 ; A = 0 is write-protect. `inc a / dec a` tests A = 0 and leaves Cy alone
                 ; (`cp 0` would clear the carry and report a failed write as success).
@@ -428,15 +428,12 @@ dp_plain:
 dp_done:
                 ld      (RDBLK_DST), hl
                 ret
-; install_p1blit -- put P1_BLIT in page-3 RAM on every host, with the body for the slot
-; (p1_sel). One test picks the body and the patch: LDIR keeps Z.
+; install_p1blit -- put P1_BLIT in the fixed area, every host.
 install_p1blit:
-                call    p1_sel              ; HL = the body; Z: p1_blit_tmpl, else p1n_tmpl and A = its operand
+                ld      hl, p1_blit_tmpl
                 ld      de, P1_BLIT
                 ld      bc, p1_blit_end - p1_blit_tmpl
                 ldir
-                jp      z, p1_patch         ; the expander's operand
-                ld      (P1_BLIT + (p1n_flip - p1n_tmpl) + 1), a
                 ret
 ; wrseq_rd -- page-1 worker entry $4775: BDOS $14 SEQREAD. SEQWRITE's is $477D; each entry is
 ; its own branch (no register at entry tells the direction; callwatch, black-box). Reached
@@ -779,28 +776,12 @@ dpb_ptr:
 ; bdos_create already expects (DE = FCB pointer, FCB+1 = 11-byte 8.3 name; pinned black-box,
 ; ret = $D88A dispatcher class, DE = IY = $DA40), so the body is a direct tail call.
                 include "kernel-sysstmt.asm"  ; sys_stmt: CALL SYSTEM under another BASIC
-; p1_sel -- install_p1blit's choice of P1_BLIT body. p1_blit_tmpl maps page 1 to RAM through
-; the expander at $FFFF, which is page 3's: right only when this ROM's primary slot IS the
-; RAM's (3-1 / 3-0). As a cartridge in a non-expanded slot, page 1 would stay this ROM and
-; the LDIR would write into it. At install page 1 is this ROM and page 3 the RAM, so port $A8
-; says which: the same primary -> the expander body; another -> p1n_tmpl, which switches
-; page 1's PRIMARY slot to page 3's (the RAM's subslot there left as the host has it: under
-; MSX-DOS the TPA's). CLEAN-ROOM: port $A8 is the i8255 PPI primary-slot register (MSX2 TH
-; ch.2); own code.
-;   out: Z, HL = p1_blit_tmpl -- or NZ, HL = p1n_tmpl, A = page 1's primary bits XOR page 3's   clobbers B
-; Evidence: scratchpad/AE_p1ne_ext.out.
-p1_sel:
-                in      a, ($A8)
-                ld      b, a
-                rrca
-                rrca
-                rrca
-                rrca
-                xor     b
-                and     $0C                 ; page 3's primary XOR page 1's, in page 1's bits
-                ld      hl, p1_blit_tmpl
-                ret     z                   ; the same primary: the expander body
-                ld      hl, p1n_tmpl
+; wrblk_off24 -- WRBLK_REC (24 bits) := RR x RS, its low three bytes: the same product.
+wrblk_off24:
+                call    wmr_core
+                ld      (WRBLK_REC), hl
+                ld      a, e
+                ld      (WRBLK_REC + 2), a
                 ret
                 ds      $461D - $, $00      ; pad up to the pinned $461D FMAKE-worker entry
 k_461D:                                     ; $461D: BDOS $16 FMAKE canonical entry

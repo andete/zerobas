@@ -263,59 +263,73 @@ int_h_hiram_tmpl:
                 pop     af
                 ei
                 ret
-; br_mainin / br_p0in -- the page-0 switch, in RAM: the main BIOS (br_mainin) or the slot in
-; C (br_p0in, ENASLT's page-0 case) into page 0, the caller's $A8 kept in PG_SV_A8. Caller
-; DI; clobbers A..L. The expanded path parks page 3 on the target's primary to reach its
-; $FFFF, so from RAM it holds only when that primary IS page 3's (the RAM slot 3-0); an
-; expanded BIOS slot elsewhere would unmap this code.
+; br_mainin / br_p0in -- the page-0 switch, in RAM: the main BIOS (br_mainin) or the slot in C (br_p0in, ENASLT's
+; page-0 case) into page 0, the caller's $A8 kept in PG_SV_A8 (br_go and the interrupt bridge restore from it).
+; Caller DI; clobbers A..L.
 br_mainin_tmpl:
                 ld      a, (EXPTBL)
                 ld      c, a
 br_p0in_tmpl:
                 in      a, ($A8)
-                ld      (PG_SV_A8), a       ; save full primary-slot config (restore key)
+                ld      (PG_SV_A8), a       ; the caller's $A8
+                ld      d, $03              ; page 0's field
+; br_pnin -- ENASLT from page-3 RAM: slot C into the page whose 2-bit field D names ($03 / $0C / $30). The
+; primary goes into $A8. An expanded slot's subslot goes into its secondary register ($FFFF) and SLTTBL[P], which
+; this code reaches only when P is page 3's own primary: parking page 3 elsewhere would unmap it. Otherwise the
+; subslot is left as it is and Cy = 1 (ENASLT's pages 1-2 then take the BIOS's). CLEAN-ROOM: MSX2 TH ch.2 slot
+; registers and SLTTBL; own code.
+;   in: C = the slot id (F000SSPP), D = the field; DI.   out: A = $A8, Cy = 1 subslot not reachable.
+;   clobbers B, E, H, L.
+br_pnin_tmpl:
                 ld      a, c
-                and     $03                 ; A = the slot's primary
+                call    BR_X55              ; A = P in every field
                 ld      b, a
-                ld      a, (PG_SV_A8)
-                and     $FC                 ; clear page-0 primary field
-                or      b
-                out     ($A8), a            ; primary now in page 0 (pages 1/2/3 kept)
-                bit     7, c                ; expanded?
-                ret     z
+                in      a, ($A8)
+                ld      l, a
+                xor     b
+                and     d
+                xor     l
+                out     ($A8), a            ; the page's primary := P (Cy = 0)
+                bit     7, c
+                ret     z                   ; not expanded: done, A = $A8
+                xor     b
+                and     $C0
+                scf
+                jr      nz, bpn_out         ; P is not page 3's primary: its $FFFF is out of reach
                 ld      a, c
                 rrca
                 rrca
-                and     $03                 ; A = subslot S
+                call    BR_X55              ; A = S in every field
+                ld      b, a
+                ld      a, ($FFFF)
+                cpl                         ; reads inverted
+                ld      l, a
+                xor     b
+                and     d
+                xor     l
+                ld      ($FFFF), a          ; the page's subslot := S
+                ld      b, a
+                ld      a, c
+                and     $03
+                add     a, low SLTTBL       ; $FCC5 + P: no carry (Cy = 0)
+                ld      l, a
+                ld      h, high SLTTBL
+                ld      (hl), b             ; SLTTBL[P] follows
+bpn_out:        in      a, ($A8)
+                ret
+; br_x55 -- A := (A and 3) copied into all four 2-bit fields. clobbers E.
+br_x55_tmpl:
+                and     $03
                 ld      e, a
-                ld      hl, SLTTBL
-                ld      a, b
-                add     a, l                ; SLTTBL aligned, P<4 -> no page crossing
-                ld      l, a                ; HL = &SLTTBL[P]
-                ld      a, (hl)
-                and     $FC                 ; clear page-0 subslot field
+                rlca
+                rlca
                 or      e
-                ld      (hl), a             ; update the SLTTBL[P] mirror
-                ld      e, a                ; E = new secondary value for $FFFF
-                ld      a, b
+                ld      e, a
                 rlca
                 rlca
                 rlca
                 rlca
-                rlca
-                rlca                        ; P << 6
-                ld      d, a
-                ld      a, (PG_SV_A8)
-                and     $3C                 ; keep pages 1/2 ; clear page-0 + page-3 fields
-                or      b                   ; page-0 primary = P
-                or      d                   ; page-3 primary = P (reach P's $FFFF expander)
-                out     ($A8), a
-                ld      a, e
-                ld      ($FFFF), a          ; P's secondary: page-0 subslot = S
-                ld      a, (PG_SV_A8)
-                and     $FC                 ; restore page-3 (& 1/2) primaries; clear page 0
-                or      b                   ; page-0 primary = P (now subslot S)
-                out     ($A8), a
+                or      e
                 ret
 ; br_back -- where a bridged main-BIOS entry returns (br_go's frame, or via the `jp` after
 ; BR_CFOP). The caller's $A8 rides on the stack, not in PG_SV_A8: a callee may page the BIOS
@@ -471,15 +485,6 @@ frl_cache:
 frc_miss:
                 or      1                   ; NZ: from the first cluster
                 ret
-; fcb_size_keep -- FCB (IX) +16..19 := BDOS_WRBYTES, the file's size so far. Clobbers HL.
-fcb_size_keep:
-                ld      hl, (BDOS_WRBYTES)
-                ld      (ix+16), l
-                ld      (ix+17), h
-                ld      hl, (BDOS_WRBYTES + 2)
-                ld      (ix+18), l
-                ld      (ix+19), h
-                ret
 ; frnd_pass_len -- BC := min(GP_LEFT, 512 - GP_WITHIN), and GP_LEFT -= BC: the bytes of the
 ; record that fit in the sector this pass holds. Clobbers A, DE, HL. GP_WITHIN is 0..511, so
 ; 512 - WITHIN cannot borrow; one store tail serves both arms (n into DE, GP_LEFT := 0).
@@ -570,9 +575,7 @@ install_dos_env:
                 ld      (WA_JMPTAB + 1), hl
                 ld      hl, WA_SEG_RAM
                 ld      (WA_JMPTAB + 4), hl
-                ld      hl, wa_seg_rom_tmpl ; ... and the hook bodies right after br2
-                ld      bc, wa_seg_end_tmpl - wa_seg_rom_tmpl   ; (DE runs on: = WA_SEG)
-                ldir
+                call    install_resident    ; ... and the hook bodies right after br2 (WA_SEG: where DE runs on to)
                 ld      hl, br5_tmpl        ; ... then br5
                 ld      bc, br5_end - br5_tmpl
                 ldir

@@ -150,9 +150,6 @@ DISK_BUILD      equ     1   ; D-FATENG Option 2: the shared FAT body
     IF (DBUF_DIRTY < $F1AA + 19) or (DBUF_DIRTY + 2 > MOTOR_CNT)  ; past drive B's DPB, below the motor count
                 db      DISK_DBUF_DIRTY_OUTSIDE_F1BD_F1BE
     ENDIF
-    IF p1n_end - p1n_tmpl > p1_blit_end - p1_blit_tmpl     ; D-P1NONEXP: install_p1blit copies p1_blit's length
-                db      DISK_P1N_TMPL_LONGER_THAN_P1_BLIT
-    ENDIF
     ; (FAT_B1 - FAT_B0 = 1, fnc_combine's: gone with both cells, D-COPYSLOW step 3 S1.)
     IF (BDOS_WRCLUS - RDBLK_RECSIZE) or (BDOS_WRBYTES + 4 - BDOS_DIRSEC)  ; S6e: the writer block over RDBLK's
                 db      DISK_WRITER_BLOCK_MUST_OVERLAY_THE_RDBLK_BLOCK

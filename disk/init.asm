@@ -154,7 +154,7 @@ FREAD_LEFT      equ     $F2E6   ; file bytes undelivered (4-byte LE) (4 B)
 RDBLK_RRSTART   equ     $F2D1   ; k_47B2 entry RR, FCB+33..35, $F2D1..$F2D3 (S6e: reordered)
 ; page-1 transfer bounce scratch (a3 §8.35; free page-3 RAM after RDBLK_DST)
 P1_DEST         equ     $F2F7   ; saved page-1 destination word (dskio bounce path)
-P1_BLIT         equ     $F1D9   ; installed blit routine (27 B), resident in the fixed area where both references
+P1_BLIT         equ     $F1D9   ; the page-1 mover (42 B), resident in the fixed area where both references
                                 ; keep the routine that moves a partial sector's bytes (all pages RAM, PC $F1DD),
                                 ; installed at INIT. Evidence: scratchpad/AE_pagecase_bytes.out.
 ; work-area segment-switch hooks ($F368/$F36B bodies), §8.58 / tier2-m5.6-spec.md.

@@ -355,6 +355,15 @@ bios_in:
                 push    hl                  ; br_mainin_tmpl returns to the caller
                 di
                 jp      br_mainin_tmpl
+; fcb_size_keep -- FCB (IX) +16..19 := BDOS_WRBYTES, the file's size so far. Clobbers HL.
+fcb_size_keep:
+                ld      hl, (BDOS_WRBYTES)
+                ld      (ix+16), l
+                ld      (ix+17), h
+                ld      hl, (BDOS_WRBYTES + 2)
+                ld      (ix+18), l
+                ld      (ix+19), h
+                ret
                 ds      $75A5 - $, $00
                 ret                     ; $75A5: a kernel entry with no body: returns at once
 
@@ -876,42 +885,46 @@ bb_version:
 ; as this one.
 k_782B:         ret
 
-; p1_blit_tmpl -- blit routine (§8.35), LDIR'd to P1_BLIT ($E77A) by build_resident. dskio (page-1 ROM) calls
-; it via `call P1_BLIT` when the DSKIO destination is in page 1 ($4000-$7FFF): the FDC read went to SECTOR_BUF,
-; and this copies it to the page-1 target by briefly switching the page-1 sub-slot from the disk ROM (3-1) to
-; RAM (3-0).
-; It runs from page-3 RAM (always mapped), so the flip is safe. The return address (a page-1 ROM address) is
-; still on the stack while page 1 = RAM; sub-slot 1 is restored before `ret`, so the RET lands in the ROM.
-; The $FFFF secondary register: write = direct sub-slot IDs (bits [3:2] = page-1 sub-slot); read = complement
-; of the written value (MSX2 TH §2.4). CPL after reading recovers the write form; bits 3:2 are masked to 00
-; (sub-slot 0 = RAM) and written, and on return CPL restores the original. Sub-slot layout confirmed by
-; black-box differential (same host). Clean-room: the stock driver is never read.
-; wa_seg_*_tmpl follows it immediately so build_resident copies both with one LDIR.
-;   in:  HL = source, DE = page-1 destination, BC = the length (the caller loads them)
-;   out: the bytes copied with page 1 = RAM; page-1 sub-slot restored; DE / HL
-;        past the copy (LDIR)
-; The window is atomic: the flip writes $FFFF and not the SLTTBL[3] mirror, so an interrupt landing mid-copy
-; whose hooks switch slots (BASIC's PLAY / trap hooks, the BIOS restoring page 1 from the mirror) would put
-; the disk ROM back under the LDIR and lose the rest of the copy. DI around the window, and the caller's
-; interrupt state back after.
-;   (A and the flags are not kept.)
-; IFF is read twice, as fdc_di_save: on an NMOS Z80 (and openMSX) an interrupt accepted during `ld a,i` reads
-; P/V 0 though interrupts were on; only a false 0 is possible, and by the second read the handler has
-; returned with EI, so PE from either read is the truth. One push carries both: `di`, `ld a,(nn)` and `cpl`
-; leave P/V alone, so the pushed F is still the IFF read's.
+; p1_blit_tmpl -- the resident page-1 mover, LDIR'd to P1_BLIT by install_p1blit. Code in this ROM calls it to
+; copy to or from a page-1 address of the RAM, which this ROM covers: page 1 goes to the RAM (RAMAD1) with ENASLT,
+; the LDIR runs, and page 1 comes back to this ROM (HOOK_SLOT) with ENASLT. Both references move their bytes this
+; way: a resident mover in the fixed area, page 1 switched with ENASLT a few times per BDOS call, never per byte.
+; ENASLT is $0024: the BIOS's under BASIC, BR_ENASLT's page-3 switch under MSX-DOS. It leaves interrupts off, so
+; the copy runs masked (a hook that switched page 1 mid-copy would lose the rest), and the caller's interrupt
+; state comes back after.
+; IFF is read twice: on an NMOS Z80 (and openMSX) an interrupt accepted during `ld a,i` reads P/V 0 though
+; interrupts were on; only a false 0 is possible, so PE from either read is the truth. The pushed F carries it
+; and the caller's carry (`ld a,i` leaves Cy alone), and comes back on the way out.
+; CLEAN-ROOM: ENASLT and RAMAD1 are MSX2 TH ch.2 / work area; the references as black boxes (slot writes and
+; BIOS-entry arrivals only); own code.
+;   in:  HL = source, DE = destination, BC = the length
+;   out: HL / DE past the copy, BC = 0, F as it came in; A not kept
+; Evidence: scratchpad/AE_pagecase_slotw.out, scratchpad/AE_pagecase_bytes.out.
 p1_blit_tmpl:
                 ld      a, i                ; P/V = IFF2: were interrupts on?
                 jp      pe, P1_BLIT + (pb_iff - p1_blit_tmpl) ; the RAM copy (absolute)
                 ld      a, i                ; a false 0 is possible: ask again
-pb_iff:         di
-                ld      a, ($FFFF)          ; A = inverted sub-slot state (MSX2 TH)
-                cpl                         ; A = actual sub-slot write value (P/V kept)
-                push    af                  ; A = the sub-slot state, F's P/V = IFF2
-pb_flip:        xor     0                   ; page-1 bits: ours -> the RAM's (install_p1blit patches in ours XOR the RAM's)
-                ld      ($FFFF), a          ; page 1 now maps to RAM
+pb_iff:         push    af
+                push    hl
+                push    de
+                push    bc
+                ld      a, (RAMAD0 + 1)
+                ld      h, $40
+                call    $0024               ; ENASLT: page 1 := the RAM
+                pop     bc
+                pop     de
+                pop     hl
                 ldir
-                pop     af                  ; A = original sub-slot write value
-                ld      ($FFFF), a          ; page 1 back to the disk ROM
+                push    hl
+                push    de
+                push    bc
+                ld      a, (HOOK_SLOT)
+                ld      h, $40
+                call    $0024               ; ENASLT: page 1 := this ROM
+                pop     bc
+                pop     de
+                pop     hl
+                pop     af
                 ret     po                  ; they were off: leave them off
                 ei
                 ret

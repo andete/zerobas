@@ -694,25 +694,6 @@ bdd_nr:
 bnr_out:
                 ld      a, $FF
                 ret
-; p1n_tmpl -- P1_BLIT's body for a primary slot of its own (p1_sel): page 1's primary
-; := the RAM's for the copy. The IFF handling is p1_blit_tmpl's: `in a,(n)` leaves
-; the flags, so the pushed F is still the IFF read's.   in / out: as p1_blit_tmpl
-p1n_tmpl:
-                ld      a, i
-                jp      pe, P1_BLIT + (p1n_iff - p1n_tmpl)
-                ld      a, i
-p1n_iff:        di
-                in      a, ($A8)
-                push    af
-p1n_flip:       xor     0                   ; page 1's primary bits: ours -> the RAM's (install_p1blit)
-                out     ($A8), a
-                ldir
-                pop     af
-                out     ($A8), a
-                ret     po
-                ei
-                ret
-p1n_end:
 ; fcb_fatst: FAT_FIRSTCLUS := FCB +26..27, FAT_FILESIZE := FCB +16..19 (IX = the FCB).
 ; Out: HL = the size's high word; A, BC, DE untouched.
 fcb_fatst:

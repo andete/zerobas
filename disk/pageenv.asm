@@ -150,13 +150,17 @@ img_inval:
                 xor     a
                 ld      (IMG_ST), a
                 ret
-; p1_patch -- install_p1blit's tail: P1_BLIT's flip operand := our page-1 bits XOR the RAM's
-p1_patch:
-                call    ram_p1bits
-                ld      hl, HOOK_SLOT
-                xor     (hl)
+; ram_p1bits -- A = the RAM's subslot in page-1 position (bits 3-2): page 3's, where the stack lives
+; (set_ramad's rule), from the expander of page 3's primary.
+; Evidence: scratchpad/AE_dc_padwatch.out.
+ram_p1bits:
+                ld      a, ($FFFF)
+                cpl
+                rrca
+                rrca
+                rrca
+                rrca
                 and     $0C
-                ld      (P1_BLIT + (pb_flip - p1_blit_tmpl) + 1), a
                 ret
                 ds      $41EF - $, $00      ; pad
 k_41EF:                                     ; $41EF: BDOS $0C CPMVER canonical entry
@@ -176,25 +180,6 @@ hkn_up:
                 ret
                 ds      $41FD - $, $00      ; anchor the canonical address
                 ret                         ; $41FD: a COMMAND.COM-load kernel entry, no body: returns at once
-; wrblk_off24 -- WRBLK_REC (24 bits) := RR x RS, its low three bytes: the same product.
-wrblk_off24:
-                call    wmr_core
-                ld      (WRBLK_REC), hl
-                ld      a, e
-                ld      (WRBLK_REC + 2), a
-                ret
-; ram_p1bits -- A = the RAM's subslot in page-1 position (bits 3-2): page 3's, where the stack lives
-; (set_ramad's rule), from the expander of page 3's primary.
-; Evidence: scratchpad/AE_dc_padwatch.out.
-ram_p1bits:
-                ld      a, ($FFFF)
-                cpl
-                rrca
-                rrca
-                rrca
-                rrca
-                and     $0C
-                ret
 
 ; --- D-TPAP1 (2026-10-23): THE PAGE-0 INTER-SLOT ENTRIES, BRIDGED TO THE MAIN BIOS ---
 ; CLEAN-ROOM: the entry addresses and their register contract are MSX2 TH ch.2; the
@@ -214,6 +199,8 @@ ram_p1bits:
 ; Evidence: probes/disk/p1vec.asm.
 BR_MAININ       equ     INT_H_HIRAM + (br_mainin_tmpl - int_h_hiram_tmpl)
 BR_P0IN         equ     INT_H_HIRAM + (br_p0in_tmpl - int_h_hiram_tmpl)
+BR_PNIN         equ     INT_H_HIRAM + (br_pnin_tmpl - int_h_hiram_tmpl)
+BR_X55          equ     INT_H_HIRAM + (br_x55_tmpl - int_h_hiram_tmpl)
 BR_BACK         equ     INT_H_HIRAM + (br_back_tmpl - int_h_hiram_tmpl)
 BR_BACK_DI      equ     INT_H_HIRAM + (br_back_di_tmpl - int_h_hiram_tmpl)
 BR1_RAM         equ     INT_H_HIRAM + (int_h_hiram_end - int_h_hiram_tmpl)
@@ -256,26 +243,34 @@ br_calslt_tmpl:
                 jp      BR_CALS             ; CALSLT: br6 -- a page-1 / page-2
                                             ; target with page 0 the caller's RAM
 br_enaslt_tmpl:
-                push    af
-                ld      a, h
-                cp      $40
-                jr      nc, br_ena_bios_tmpl
-                pop     af                  ; page 0: switch it from here
                 push    bc
                 push    de
                 push    hl
                 di
                 ld      c, a
-                call    BR_P0IN
+                ld      a, h
+                cp      $40
+                jr      c, bre_p0           ; page 0: the BIOS cannot switch the page it runs in
+                cp      $C0
+                jr      nc, bre_bios        ; page 3: this code's own page
+                ld      d, $0C
+                rlca
+                jr      nc, bre_p12
+                ld      d, $30
+bre_p12:        call    BR_PNIN             ; pages 1-2 from here
+                jr      nc, bre_out
+bre_bios:       ld      a, c
                 pop     hl
                 pop     de
                 pop     bc
-                ret
-br_ena_bios_tmpl:
-                pop     af
                 push    hl
-                ld      hl, $0024           ; ENASLT, pages 1-2
+                ld      hl, $0024           ; the BIOS's ENASLT: a subslot this code cannot reach
                 jp      BR_GO
+bre_p0:         call    BR_P0IN
+bre_out:        pop     hl
+                pop     de
+                pop     bc
+                ret
 br1_end:
 ; df_entptr -- HL = FAT_DBUF + FILES_ENTIDX*32 (the current dir entry).
 ; Recomputed from RAM each time so the emit path's register clobber is harmless.
