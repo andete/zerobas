@@ -6,7 +6,7 @@
 (the new unit costs 6 s, in parallel with the rest):
 `evidence/citepath_gates.out`.
 
-`zerobas-main-eu.ips` / `.bps` **are** the shipped BASIC (Makefile header): the
+`dist/zerobas-main-eu.ips` / `.bps` **are** the shipped BASIC (Makefile header): the
 merged repack main ROM diffed against the pristine stock C-BIOS from the pinned
 tag. `make release` regenerates them, and the Makefile calls that *"the
 maintainer's step before committing a basic/ change"*. Nothing enforced it.

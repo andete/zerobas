@@ -52,8 +52,8 @@ import openmsx_paths  # noqa: E402
 BUILD = os.path.join(ROOT, "build")
 DIST = os.path.join(BUILD, "dist")
 ZIP = os.path.join(BUILD, "zerobas-openmsx.zip")
-IPS = os.path.join(ROOT, "zerobas-main-eu.ips")
-BPS = os.path.join(ROOT, "zerobas-main-eu.bps")
+IPS = os.path.join(ROOT, "dist", "zerobas-main-eu.ips")
+BPS = os.path.join(ROOT, "dist", "zerobas-main-eu.bps")
 MACHINES = (("zerobas_MSX1", False, "zerobas MSX1 BASIC"),
             ("zerobas_MSX1_disk", True, "zerobas MSX1 BASIC with a disk drive"))
 

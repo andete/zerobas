@@ -36,8 +36,8 @@ DIRECT = {"audit-citations": ["python3", "tools/audit_citations.py"],
           "new-evidence-header": ["python3", "tools/check_new_evidence_header.py"]}
 
 # tracked files `make all` regenerates from the sources (Makefile rules); never edited by hand
-BUILT_TRACKED = ["sub/basic-resident-abi.inc", "disk/basic-resident-abi.inc", "zerobas-main-eu.ips",
-                 "zerobas-main-eu.bps"]
+BUILT_TRACKED = ["sub/basic-resident-abi.inc", "disk/basic-resident-abi.inc", "dist/zerobas-main-eu.ips",
+                 "dist/zerobas-main-eu.bps"]
 SOURCE = re.compile(r"^(basic|disk|sub|tape)/.+\.(asm|inc)$")
 
 

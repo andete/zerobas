@@ -6,7 +6,7 @@
 ; A clean-room MSX1 BASIC, assembled as one contiguous slot-0 image that starts at
 ; BASIC_ORG in the reclaimed page-0 low region and runs through page 1 (to $7FFF).
 ; `pasmo basic/main.asm` is the whole interpreter build, and the merged main ROM
-; (zerobas-main-eu.ips/.bps) is this image spliced into a repacked C-BIOS. This file
+; (dist/zerobas-main-eu.ips/.bps) is this image spliced into a repacked C-BIOS. This file
 ; holds BASIC_ORG, the SUB_BUILD switch, a few small routines in the
 ; low region, and the include list that fixes the order of every other file in
 ; basic/. See README.md and PROVENANCE.md.

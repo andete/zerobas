@@ -80,6 +80,15 @@ def hashes(images=IMAGES) -> str:
          if os.path.exists(p) else "ABSENT") for p in images)
 
 
+def log_path(log: str) -> str:
+    """Where a build log really goes. A name with no directory part is a name,
+    not a place: opened as given it lands in whatever directory the runner was
+    started from, which for a knife is the repository root. It goes under the
+    project temp root instead. The log is only read back in-process, by `report`
+    on a failed build, so the root's cleanup at exit loses nothing."""
+    return log if os.path.dirname(log) else probe_tmp.tmp(log)
+
+
 def build(log: str, before: str | None = None, *, clean: bool = False):
     """Rebuild; report whether the ROM actually moved. -> (moved, after, rc)
 
@@ -87,7 +96,8 @@ def build(log: str, before: str | None = None, *, clean: bool = False):
     a full rebuild per knife and the hash comparison already catches the failure
     it prevents.
     """
-    os.makedirs(os.path.dirname(log) or ".", exist_ok=True)
+    log = log_path(log)
+    os.makedirs(os.path.dirname(log), exist_ok=True)
     if clean:
         subprocess.call(["rm", "-rf", "build"])
     with open(log, "w") as fh:
@@ -124,8 +134,8 @@ def report(tag: str, moved: bool, before: str, after: str,
         return f"  ROM {before}  ->  {after}"
     if rc:
         why = ""
-        if log and os.path.exists(log):
-            for ln in open(log, errors="replace"):
+        if log and os.path.exists(log_path(log)):
+            for ln in open(log_path(log), errors="replace"):
                 if "ERROR:" in ln:
                     why = f"\n     {ln.strip()}"
                     break

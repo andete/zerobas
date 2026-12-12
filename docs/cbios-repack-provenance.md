@@ -7,7 +7,7 @@ SPDX-License-Identifier: BSD-2-Clause
 
 The cbios-repack arc ([`spec-cbios-repack-tooling.md`](spec-cbios-repack-tooling.md))
 ships one new deliverable that the rest of zerobas does not: a **merged 32 KB main
-ROM** ([`../zerobas-main-eu.ips`](../zerobas-main-eu.ips) / [`.bps`](../zerobas-main-eu.bps))
+ROM** ([`../dist/zerobas-main-eu.ips`](../dist/zerobas-main-eu.ips) / [`.bps`](../dist/zerobas-main-eu.bps))
 that combines a *repacked C-BIOS* base with zerobas's own relocated BASIC and tape
 layers. Because that image is built **on top of** C-BIOS bytes, it needs an explicit
 provenance argument that the shipped patch still carries **zero C-BIOS bytes** — the
@@ -57,7 +57,7 @@ emits nothing.
 
 ### The proof (reproducible, in-repo, no external build)
 
-Parsing the committed [`../zerobas-main-eu.ips`](../zerobas-main-eu.ips) and
+Parsing the committed [`../dist/zerobas-main-eu.ips`](../dist/zerobas-main-eu.ips) and
 classifying every payload byte:
 
 - **6 records, 17 223 changed bytes**, offset span `$00A6–$7FFF`.
@@ -82,7 +82,7 @@ source CRC32), so the identical argument holds.
 ```sh
 # Output firewall — parse the shipped IPS, assert no non-$00 byte outside our regions:
 python3 - <<'PY'
-data=open("zerobas-main-eu.ips","rb").read(); i=5; recs=[]
+data=open("dist/zerobas-main-eu.ips","rb").read(); i=5; recs=[]
 while data[i:i+3]!=b"EOF":
     off=int.from_bytes(data[i:i+3],"big"); i+=3
     size=int.from_bytes(data[i:i+2],"big"); i+=2

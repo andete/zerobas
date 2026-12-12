@@ -717,7 +717,7 @@ def selftest():
         "select the suite (the 81-of-90 fault)", m == "SCOPED"
         and "width-acceptance" in e and "math-acceptance" not in e)
     m, r, e, x = plan(["basic/screen.asm", "disk/basic-resident-abi.inc",
-                       "zerobas-main-eu.bps", "tools/kwforms.py"], files, h_width, read=rd)
+                       "dist/zerobas-main-eu.bps", "tools/kwforms.py"], files, h_width, read=rd)
     arm("P13 D-WIDTHKEEP's real shape (a handler + the regenerated ABI + patches) "
         "is SCOPED with the disk canary, not FULL",
         m == "SCOPED" and "width-acceptance" in e and set(DISK_CANARY) <= set(x))

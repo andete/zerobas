@@ -170,7 +170,7 @@ make install    # make + make machines
 
 Build artifacts (the ROMs) land in the gitignored `build/` dir, never the repo
 root — so a stale copy can't linger where a probe or installer would pick it up.
-The tracked `zerobas-main-eu.ips/.bps` deliverables stay at the root. REGENERATING
+The tracked `dist/zerobas-main-eu.ips/.bps` deliverables live in dist/. REGENERATING
 them needs a C-BIOS source checkout (`CBIOS=<path>`), which is why they are in
 `make release` and not `make`; APPLYING them needs nothing but openMSX (the pristine
 ROM they are diffed against is byte-identical to openMSX's own bundled

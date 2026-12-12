@@ -265,7 +265,7 @@ jobs:
           make build/zerobas-main-eu.rom CBIOS=../cbios
           make dist LOGO=../cbios/derived/bin/cbios_logo_msx1.rom
           unzip -l build/zerobas-openmsx.zip
-          git diff --exit-code -- zerobas-main-eu.ips zerobas-main-eu.bps
+          git diff --exit-code -- dist/zerobas-main-eu.ips dist/zerobas-main-eu.bps
 
   # 📦 THE openMSX DOWNLOAD (Joost, 2026-10-13: "the primary use is with openMSX",
   # shipping "the ready made Rom"). Every push to main that passes the Linux job
@@ -309,7 +309,7 @@ jobs:
           python3 tools/make_dist.py --logo ../cbios/derived/bin/cbios_logo_msx1.rom
 
       - name: The shipped patch matches this build
-        run: git diff --exit-code -- zerobas-main-eu.ips zerobas-main-eu.bps
+        run: git diff --exit-code -- dist/zerobas-main-eu.ips dist/zerobas-main-eu.bps
 
       - name: Publish to the nightly release
         env:

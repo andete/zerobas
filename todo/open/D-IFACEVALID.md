@@ -5,7 +5,7 @@
       🧭 **JOOST 2026-12-09:** validate phase A against the foreign BASIC (not zerobas), then the disk ROM can be
         released to C-BIOS ahead of main's side. The release itself is Joost's.
       🧭 **JOOST 2026-12-09: "I'd add a disk rom extension cartridge as a new output of cbios."** `make release`
-        produces the disk ROM as an extension cartridge beside the main-ROM patch pair (zerobas-main-eu.ips / .bps),
+        produces the disk ROM as an extension cartridge beside the main-ROM patch pair (dist/zerobas-main-eu.ips / .bps),
         with an openMSX extension config for it; only the main ROM is shipped today.
       ❓ WHY: the foreignbasic rows compare screens. BSAVE agreed on all 39 rows while the reference's BSAVE fired
         H.NULO / H.GETP / H.NTFL and ours fired none ([`AE_pardtarget_ref.out`](../../evidence/AE_pardtarget_ref.out)),

@@ -26,7 +26,7 @@ mismatch.
 
   main (--main)    the merged repack main ROM (D4): repacked C-BIOS + relocated
                    BASIC ($2765-$7FFF) + tape, diffed vs pristine stock built from
-                   the pinned tag -> zerobas-main-eu.ips / .bps.
+                   the pinned tag -> dist/zerobas-main-eu.ips / .bps.
 
     python3 tools/build_patches.py [STOCK_ROM]          # page-1 BASIC patch
     python3 tools/build_patches.py --tape [STOCK_ROM]   # cassette patch
@@ -131,7 +131,7 @@ def build_page1(explicit_stock):
         "error: the page-1 (lean) patch mode is RETIRED.\n"
         "       It writes zerobas-msx1.ips/.bps from the lean 16 KB build, which zerobas\n"
         "       no longer builds or ships (docs/archive/spec-lean-retire-s2-switch.md).\n"
-        "       The shipped BASIC patch is zerobas-main-eu.ips/.bps:\n"
+        "       The shipped BASIC patch is dist/zerobas-main-eu.ips/.bps:\n"
         "           make release            # or: build_patches.py --main --cbios <checkout>\n"
         "       The cassette patch is unaffected:  build_patches.py --tape")
 
@@ -204,7 +204,7 @@ def build_tape(explicit_stock, out_dir=None):
 def build_main(cbios_checkout, out_dir=None):
     """Merged main-ROM patch (cbios-repack arc, WS-3 / D4): repacked C-BIOS +
     relocated BASIC ($2765-$7FFF) + tape, diffed vs the PRISTINE stock built from
-    the same pinned tag -> one zerobas-main-eu.ips/.bps. The repacked + pristine
+    the same pinned tag -> one dist/zerobas-main-eu.ips/.bps. The repacked + pristine
     ROMs are built reproducibly from the user's C-BIOS checkout (no C-BIOS bytes
     in-repo, D1).
 
@@ -216,7 +216,8 @@ def build_main(cbios_checkout, out_dir=None):
     (tools/check_patch_freshness.py, docs/spec-patch-freshness-gate.md)."""
     patch = os.path.join(TOOLS, "rom_patch.py")
     build = out_dir if out_dir else os.path.join(REPO, "build")
-    dest = out_dir if out_dir else REPO
+    dest = out_dir if out_dir else os.path.join(REPO, "dist")
+    os.makedirs(dest, exist_ok=True)
     os.makedirs(build, exist_ok=True)
     repacked = os.path.join(build, "cbios_main_msx1_eu-repacked.rom")
     pristine = os.path.join(build, "cbios_main_msx1_eu-pristine.rom")

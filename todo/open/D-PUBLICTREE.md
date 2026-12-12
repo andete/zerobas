@@ -14,6 +14,8 @@
         scratchpad/ (and transitively by those); (2) archive the rest (a tag or branch first, so history keeps them;
         Joost confirms the deletion list before it happens); (3) rename + rewrite every link + `.gitattributes`;
         (4) the top level: patches to dist/, the knife_guard leak.
+        ✅ STEP (4) DONE 2026-12-12: the patches live in `dist/`; `knife_guard.build` puts a directory-less log under
+        the temp root, and `make temp-root-check` has a rule for a library function that opens a bare name for a child's output.
         🧭 **STEP (3) ALSO NORMALIZES THE EVIDENCE (Joost 2026-12-11: "yes, file it in D-PUBLICTREE step 3"):**
         (a) a generated index beside the renamed directory (e.g. an `INDEX.tsv` inside it), one row per tracked evidence
         file: the commit that added it (`git log --diff-filter=A`), the producer (script or make target), the

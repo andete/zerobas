@@ -72,7 +72,7 @@ looks for `"Z2"`.
 
 C-BIOS is an open BIOS with no BASIC; it leaves page 1 of slot 0 empty, which
 is where a real MSX keeps BASIC. zerobas ships as a patch against a stock
-C-BIOS ROM (`zerobas-main-eu.ips` / `.bps`), never as a copy of it, so the two
+C-BIOS ROM (`dist/zerobas-main-eu.ips` / `.bps`), never as a copy of it, so the two
 stay separate trees ([README](../../README.md), *How it runs*). The patch:
 
 - puts the interpreter at `$2781`–`$7FFF`. The part below `$4000` was C-BIOS's

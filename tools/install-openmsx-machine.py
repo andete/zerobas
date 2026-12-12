@@ -5,7 +5,7 @@
 """Install zerobas-equipped C-BIOS machines into your openMSX user folder.
 
 This writes a "C-BIOS_MSX1_EU_BASIC" machine that is byte-for-byte the stock EU
-machine with ONE load-time patch on its main ROM: zerobas-main-eu.ips, the merged
+machine with ONE load-time patch on its main ROM: dist/zerobas-main-eu.ips, the merged
 repack main ROM (repacked C-BIOS + the relocated BASIC spanning $2781-$7FFF + the
 cassette patch, all in one image). C-BIOS's cold-boot cartridge scan finds zerobas's
 "AB" header at $4000 and calls it, so the machine boots straight to the zerobas
@@ -87,7 +87,7 @@ REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 # C-BIOS EU built from the pinned tag -- which is byte-identical to openMSX's own
 # bundled cbios_main_msx1_eu.rom, so this applies with no C-BIOS checkout
 # (measured, docs/archive/spec-lean-retire-s2-switch.md §2).
-MAIN_IPS = os.path.join(REPO, "zerobas-main-eu.ips")
+MAIN_IPS = os.path.join(REPO, "dist", "zerobas-main-eu.ips")
 TAPE_IPS = os.path.join(REPO, "tape", "zerobas-tape-msx1.ips")
 DISK_ROM = os.path.join(REPO, "build", "disk.rom")
 SUB_ROM = os.path.join(REPO, "build", "sub.rom")

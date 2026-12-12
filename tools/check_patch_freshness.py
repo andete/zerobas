@@ -4,7 +4,7 @@
 """check_patch_freshness.py — the shipped BASIC deliverable must match the
 sources that are committed beside it.
 
-`zerobas-main-eu.ips` / `.bps` are the shipped BASIC (Makefile header): the
+`dist/zerobas-main-eu.ips` / `.bps` are the shipped BASIC (Makefile header): the
 merged repack main ROM diffed against the pristine stock C-BIOS from the pinned
 tag. `make release` regenerates them; the Makefile calls that the maintainer's
 step before committing a basic/ change. Nothing enforced it, and two ROM-moving
@@ -13,7 +13,7 @@ commits shipped without the pair while `make gates` stayed green. Staging with
 to remove the blindness, not the omission.
 
 Why it regenerates instead of looking at the tree: `build_patches.py --main`
-writes the pair in place at the repo root, and `$(MAIN_ROM)` is a real file rule
+writes the pair in place in dist/, and `$(MAIN_ROM)` is a real file rule
 every gate depends on, so by the time a battery finishes the working copy of the
 pair is already refreshed. Comparing the working copy against the sources cannot
 see a defect that lives in what was committed. So this regenerates hermetically
@@ -75,7 +75,7 @@ import omsx_preflight                  # noqa: E402
 # enumerated from make's own database (a tracked path that is also a Makefile
 # target, outside build/); the class has these members:
 #
-#   zerobas-main-eu.{ips,bps}        deliverable "main"
+#   dist/zerobas-main-eu.{ips,bps}   deliverable "main"
 #   tape/zerobas-tape-msx1.{ips,bps} deliverable "tape"
 #   sub/basic-resident-abi.inc       deliverable "abi"
 #   disk/basic-resident-abi.inc      deliverable "abi-disk"
@@ -90,7 +90,7 @@ import omsx_preflight                  # noqa: E402
 DELIVERABLES = [
     dict(name="main", needs_cbios=True, floor=20,
          make_target="build/zerobas-main-eu.rom",
-         pair=["zerobas-main-eu.ips", "zerobas-main-eu.bps"],
+         pair=["dist/zerobas-main-eu.ips", "dist/zerobas-main-eu.bps"],
          build=["--main"]),
     dict(name="tape", needs_cbios=False, floor=2,
          make_target="tape/zerobas-tape-msx1.ips",

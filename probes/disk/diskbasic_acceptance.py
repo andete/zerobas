@@ -183,7 +183,7 @@ def _check_machine_wiring() -> None:
 # it because lean retired is the mistake.
 LEAN_MARK    = os.path.join(ROOT, "zerobas-msx1.ips")              # <ips> patch entry
 REPACK_MARKS = (os.path.join(ROOT, "build", "zerobas-main-eu.rom"),  # slot-0 <filename>
-                os.path.join(ROOT, "zerobas-main-eu.ips"))          # <ips> patch entry
+                os.path.join(ROOT, "dist", "zerobas-main-eu.ips"))  # <ips> patch entry
 
 
 def _machine_xml(machine: str) -> str:

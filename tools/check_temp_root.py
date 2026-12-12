@@ -15,7 +15,7 @@ the half that runs eight processes at a time -- which cost 2165 orphaned files,
 1.1 GB, and a stochastic gate flake. A rule nobody enforces is a rule that holds
 until the next person writes the obvious thing.
 
-THREE RULES:
+FOUR RULES:
 
   1. A file that calls `tempfile.mkstemp/mkdtemp/NamedTemporaryFile/
      TemporaryDirectory` without an explicit `dir=` must REACH `probe_tmp` --
@@ -28,12 +28,25 @@ THREE RULES:
      `argparse` defaults, a documented output location someone may rely on --
      but a new one is a new thing outside the root, and must be a decision.
 
+  4. In the shared probe library (probes/lib), a function must not open a
+     file for writing under a name with no directory and hand the handle to a
+     child process as its stdout/stderr. The name is the caller's or a
+     literal, so the file lands in whatever directory the runner was started
+     from. This is how a knife runner left `scrbaud_*` build logs in the
+     repository root: the guard's `build(log)` opened `log` as given and the
+     runner passed a bare tag. The fix is to rebind the name (to a path under
+     the temp root) before opening it, which is what clears the rule.
+     Deliberately narrow: only an unrebound parameter, or a string with no
+     "/", feeding a child's output. A parameter written by a nested helper, or
+     a path built with a directory, is not reported.
+
 ⚠️ AN ALLOWLIST THAT ONLY SUPPRESSES IS ROT (see the deadcode gate's own note).
 This one is a CONTROL: an entry that no longer matches is an ERROR, so the file
 cannot drift away from what it claims.
 """
 from __future__ import annotations
 
+import ast
 import os
 import re
 import sys
@@ -105,6 +118,88 @@ def code_only(src: str) -> str:
     return "".join("".join(r) for r in out)
 
 
+LIB = os.path.join("probes", "lib") + os.sep
+
+
+def _own_nodes(fn):
+    """The nodes of `fn` itself, not of functions nested inside it."""
+    stack = list(fn.body)
+    while stack:
+        n = stack.pop()
+        yield n
+        for c in ast.iter_child_nodes(n):
+            if not isinstance(c, (ast.FunctionDef, ast.AsyncFunctionDef,
+                                  ast.Lambda, ast.ClassDef)):
+                stack.append(c)
+
+
+def _is_write_open(call) -> bool:
+    if not (isinstance(call.func, ast.Name) and call.func.id == "open"):
+        return False
+    mode = call.args[1] if len(call.args) > 1 else None
+    for k in call.keywords:
+        if k.arg == "mode":
+            mode = k.value
+    return (isinstance(mode, ast.Constant) and isinstance(mode.value, str)
+            and any(c in mode.value for c in "wax+"))
+
+
+def _bare_name(arg, params, rebound) -> str | None:
+    """Why `arg` is a path with no directory, or None if it may have one."""
+    if isinstance(arg, ast.Name) and arg.id in params and arg.id not in rebound:
+        return f"the parameter `{arg.id}`, used as given"
+    if isinstance(arg, ast.Constant) and isinstance(arg.value, str) \
+            and "/" not in arg.value:
+        return f"the literal {arg.value!r}"
+    if isinstance(arg, ast.JoinedStr) and arg.values \
+            and isinstance(arg.values[0], ast.Constant):
+        lit = "".join(v.value for v in arg.values if isinstance(v, ast.Constant))
+        if "/" not in lit:
+            return f"the f-string starting {arg.values[0].value!r}"
+    return None
+
+
+def cwd_log_writers(src: str) -> list[tuple[int, str]]:
+    """Rule 4: (line, why) for each write-open of a directory-less name whose
+    handle becomes a child process's stdout/stderr."""
+    try:
+        tree = ast.parse(src)
+    except SyntaxError:
+        return []
+    out = []
+    for fn in ast.walk(tree):
+        if not isinstance(fn, (ast.FunctionDef, ast.AsyncFunctionDef)):
+            continue
+        own = list(_own_nodes(fn))
+        params = {a.arg for a in fn.args.args + fn.args.kwonlyargs}
+        rebound = {n.id for n in own if isinstance(n, ast.Name)
+                   and isinstance(n.ctx, ast.Store)}
+        handles = {}                    # handle name -> the open() call
+        for n in own:
+            if isinstance(n, ast.With):
+                for it in n.items:
+                    if isinstance(it.context_expr, ast.Call) \
+                            and _is_write_open(it.context_expr) \
+                            and isinstance(it.optional_vars, ast.Name):
+                        handles[it.optional_vars.id] = it.context_expr
+            elif isinstance(n, ast.Assign) and isinstance(n.value, ast.Call) \
+                    and _is_write_open(n.value) and len(n.targets) == 1 \
+                    and isinstance(n.targets[0], ast.Name):
+                handles[n.targets[0].id] = n.value
+        # a handle's own name is rebound by definition; judge only the path
+        used = {k.value.id for n in own if isinstance(n, ast.Call)
+                for k in n.keywords if k.arg in ("stdout", "stderr")
+                and isinstance(k.value, ast.Name)}
+        for h, call in handles.items():
+            if h not in used or not call.args:
+                continue
+            why = _bare_name(call.args[0], params, rebound)
+            if why:
+                out.append((call.lineno, f"opens {why} for writing and gives "
+                            "the handle to a child process"))
+    return out
+
+
 def selftest() -> int:
     fails = 0
     real = "import tempfile\nd = tempfile.mkdtemp()\n"
@@ -127,6 +222,40 @@ def selftest() -> int:
     # a file that will not tokenize must still be scanned, not skipped
     if not hits("def f(:\n" + real):
         print("  selftest: an untokenizable file switched the scan OFF"); fails += 1
+    # rule 4: the shape that leaked, the shape that fixed it, and near misses
+    leaked = ("import subprocess\n"
+              "def build(log, before=None):\n"
+              "    with open(log, 'w') as fh:\n"
+              "        rc = subprocess.call(['make'], stdout=fh)\n")
+    fixed = ("import subprocess\n"
+             "def build(log, before=None):\n"
+             "    log = log_path(log)\n"
+             "    with open(log, 'w') as fh:\n"
+             "        rc = subprocess.call(['make'], stdout=fh)\n")
+    literal = ("import subprocess\n"
+               "def run():\n"
+               "    fh = open(f'build_{tag}.log', 'w')\n"
+               "    subprocess.call(['make'], stdout=fh, stderr=fh)\n")
+    dirred = ("import subprocess\n"
+              "def run(tag):\n"
+              "    with open(f'{TMP}/{tag}.log', 'w') as fh:\n"
+              "        subprocess.call(['make'], stdout=fh)\n")
+    closure = ("def fake_run(out, data):\n"
+               "    def r():\n"
+               "        open(out, 'wb').write(data)\n"
+               "    return r\n")
+    plain = ("def save(path, text):\n"
+             "    with open(path, 'w') as fh:\n"
+             "        fh.write(text)\n")
+    if len(cwd_log_writers(leaked)) != 1:
+        print("  selftest: the leaked build() shape was not seen"); fails += 1
+    if len(cwd_log_writers(literal)) != 1:
+        print("  selftest: a directory-less literal log was not seen"); fails += 1
+    for name, src in (("a rebound name", fixed), ("a name with a directory", dirred),
+                      ("a nested helper's write", closure),
+                      ("a write that is not a child's output", plain)):
+        if cwd_log_writers(src):
+            print(f"  selftest: {name} was reported"); fails += 1
     print("  selftest: PASS" if not fails else f"  selftest: {fails} FAILURE(S)")
     return fails
 
@@ -166,6 +295,14 @@ def main() -> int:
                             "reaches no chokepoint, so they escape the root -- "
                             "`import probe_tmp` (or a lib module that does)"))
 
+        # rule 4: the AST needs the real source, comments and all
+        if rel.startswith(LIB):
+            for n, why in cwd_log_writers(s):
+                bad.append((f"{rel}:{n}",
+                            f"{why}, so the file lands in the runner's current "
+                            "directory -- rebind the name to a path under the "
+                            "temp root (`probe_tmp.tmp(name)`) before opening"))
+
         # rule 3
         for m in LITERAL.finditer(s):
             n = s[:m.start()].count("\n") + 1
@@ -189,7 +326,7 @@ def main() -> int:
     if bad or stale:
         print(f"\n{len(bad)} violation(s), {len(stale)} stale pin(s)")
         return 1
-    print(f"ALL PASS — every bare tempfile call reaches the root; "
+    print(f"ALL PASS — every bare tempfile call reaches the root, no library log lands in the cwd; "
           f"{len(seen_allow)} pinned literal(s) all still present")
     return 0
 

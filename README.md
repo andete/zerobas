@@ -186,7 +186,7 @@ interoperates with: **C-BIOS** keeps its own BSD-2-Clause notice and copyright h
 combines with them at runtime only and copies no code from either (see the provenance
 firewall above).
 
-The shipped patches (`zerobas-main-eu.ips` / `.bps`) do carry **compiled C-BIOS bytes**:
+The shipped patches (`dist/zerobas-main-eu.ips` / `.bps`) do carry **compiled C-BIOS bytes**:
 the repack edits C-BIOS source ([`cbios-repack/`](cbios-repack/)) and the result is part
 of the patched image. C-BIOS's own BSD-2 notice therefore travels with them —
 [`cbios-repack/LICENSE.C-BIOS`](cbios-repack/LICENSE.C-BIOS), verbatim from the pinned
@@ -221,7 +221,7 @@ make install    # make + make machines
 The tape patch needs a stock C-BIOS main ROM to stamp/verify against;
 `tools/build_patches.py` auto-detects openMSX's bundled copy (Linux / macOS /
 Windows install locations), or pass `STOCK=<path>`. ROMs land in the gitignored
-`build/`; the `.ips/.bps` patches are tracked at the repo root.
+`build/`; the `.ips/.bps` patches are tracked (dist/ for BASIC, tape/ for the cassette patch).
 
 ## How it runs: patched in next to the BIOS
 
@@ -238,7 +238,7 @@ zerobas stay separate trees and are combined only at apply-time. C-BIOS's cold-b
 slot-0 page 1, finds zerobas's "AB" header at `$4000`, and calls INIT — so **no
 boot-vector patch is needed**; the cartridge header does double duty.
 
-`make release` builds that pair (`zerobas-main-eu.ips/.bps`) by diffing the merged
+`make release` builds that pair (`dist/zerobas-main-eu.ips/.bps`) by diffing the merged
 image against a pristine C-BIOS built from a pinned tag, so **regenerating** it needs
 a C-BIOS checkout (`CBIOS=<path>`). **Applying** it does not: that pristine ROM is
 byte-identical to openMSX's own bundled `cbios_main_msx1_eu.rom`.
@@ -356,7 +356,7 @@ zerobas/
 ├── README.md, MISSION.md, PROVENANCE.md, CONTRIBUTING.md, PUBLISHING.md, LICENSE
 ├── TODO.md                 # every open item, by priority tier
 ├── Makefile                # `make` -> deliverables; `make machines`; `make gates`
-├── zerobas-main-eu.ips/.bps  # the shipped BASIC: a patch against stock C-BIOS (EU)
+├── dist/zerobas-main-eu.ips/.bps  # the shipped BASIC: a patch against stock C-BIOS (EU)
 ├── basic/                  # the interpreter (relocated into the main ROM image)
 │   ├── main.asm            # the image: includes + layout
 │   ├── interp.asm          # tokeniser + statement executor

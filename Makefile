@@ -12,8 +12,8 @@
 # The .ips/.bps patches need a stock C-BIOS main ROM to stamp/verify against;
 # tools/build_patches.py auto-detects openMSX's bundled copy or takes STOCK=<path>.
 #
-# THE SHIPPED BASIC IS zerobas-main-eu.ips/.bps -- the merged repack main ROM
-# (repacked C-BIOS EU + relocated BASIC $2781-$7FFF + tape), tracked at the repo root.
+# THE SHIPPED BASIC IS dist/zerobas-main-eu.ips/.bps -- the merged repack main ROM
+# (repacked C-BIOS EU + relocated BASIC $2781-$7FFF + tape), tracked in dist/.
 # It is NOT in `all` because REGENERATING it needs a C-BIOS source checkout
 # (CBIOS=<path>); `make release` does that, and is the maintainer's step before
 # committing the pair. APPLYING it needs no checkout at all -- the pristine ROM the
@@ -47,7 +47,7 @@
 
 # Build artifacts (ROMs) go under build/ -- a gitignored scratch dir -- so a
 # stale copy never lingers in the repo root where tools/probes pick it up. The
-# tracked patch deliverables (zerobas-main-eu.ips/.bps) stay at the root.
+# tracked patch deliverables (dist/zerobas-main-eu.ips/.bps) live in dist/.
 BUILD := build
 
 PASMO ?= pasmo
@@ -321,7 +321,7 @@ $(RELOC_SYM): $(SRC) $(DEPS) tools/split_islands.py | $(BUILD)
 	python3 tools/split_islands.py $(RELOC_FULL) $(RELOC_ROM) $(ISLANDS)
 # Grouped-target workaround (GNU make 3.81 has no `&:`): $(RELOC_SYM)'s recipe
 # above produces BOTH files; this is a no-op follower, same pattern as the
-# zerobas-main-eu.ips/.bps pair below.
+# dist/zerobas-main-eu.ips/.bps pair below.
 $(RELOC_ROM): $(RELOC_SYM)
 	@: # produced by the pasmo run above
 
@@ -752,7 +752,7 @@ diskdep-selftest:
 # patch pair diffs the merged image vs the pristine stock from the same pinned tag.
 CBIOS ?= ~/projects/cbios
 MAIN_ROM   := $(BUILD)/zerobas-main-eu.rom
-MAIN_PATCHES := zerobas-main-eu.ips zerobas-main-eu.bps
+MAIN_PATCHES := dist/zerobas-main-eu.ips dist/zerobas-main-eu.bps
 # Real file rule so `repack-machine` (and every *-acceptance gate that depends on
 # it) rebuilds the merged main ROM when any BASIC source changes — previously
 # $(MAIN_ROM) had no rule, so a stale zerobas-main-eu.rom was silently reinstalled
@@ -780,9 +780,9 @@ repack-boot: repack-main $(SUB_ROM)
 # build_patches.py --main emits BOTH .ips and .bps in one run, as a side effect of the
 # $(MAIN_ROM) rule above; express that with no-op followers (GNU make 3.81 has no grouped
 # targets), same pattern as $(RELOC_ROM). Regenerating needs CBIOS=<checkout>.
-zerobas-main-eu.ips: $(MAIN_ROM)
+dist/zerobas-main-eu.ips: $(MAIN_ROM)
 	@: # produced by the build_patches.py --main run above
-zerobas-main-eu.bps: $(MAIN_ROM)
+dist/zerobas-main-eu.bps: $(MAIN_ROM)
 	@: # produced by the build_patches.py --main run above
 
 # Regenerate the tracked shipped pair from source. The maintainer's step before

@@ -2039,7 +2039,7 @@ wall. The repack arc ([`docs/spec-cbios-repack-tooling.md`](../../docs/spec-cbio
 broke it: dropping C-BIOS's dead ROM-BASIC placeholder frees `$2812–$3FFF` in page 0,
 contiguous below page 1, so the relocated BASIC grows to a **`$2812–$7FFF` ≈ 21.5 KB**
 window (+37 %). Ships as one merged 32 KB main ROM
-([`zerobas-main-eu.ips`](../../zerobas-main-eu.ips)/`.bps`, boots end to end via `make
+([`dist/zerobas-main-eu.ips`](../../dist/zerobas-main-eu.ips)/`.bps`, boots end to end via `make
 repack-boot`) with the firewall proven in
 [`docs/cbios-repack-provenance.md`](../../docs/cbios-repack-provenance.md). Shipping `basic.rom`
 + the page-1/tape patches are untouched (`ROM_BASE` defaults to `$4000`); the grown image
