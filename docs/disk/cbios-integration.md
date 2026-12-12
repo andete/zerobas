@@ -50,6 +50,13 @@ slot is not the RAM's, they now switch page 1's primary slot (port $A8) instead.
 `scratchpad/xp1nonexp.py`: C-BIOS MSX1 EU (the repack) and the Philips VG-8020, each with the extension, and the
 3-1 layout above, all byte-identical. Under MSX-DOS the RAM's own subslot in page 1 is left as the host set it.
 
+**The interface in page 2 too** (since cbios-disk-rom-4): the WD2793's registers must also answer at $BFB8-$BFBF,
+their mirror in page 2, as on both references. A sector read into or written from pages 0-1 goes with page 2 switched
+to the disk's slot and page 1 to RAM, from code in page-3 RAM (the command / status and data registers at $BFB8 /
+$BFBB), as the CF-3300 and the NMS 1200 do it; MSX-DOS's own load at $0100 is one. In openMSX: `<mem base="0x4000"
+size="0x8000"/>` on the WD2793, as every C-BIOS _DISK config and its zerobas_Disk extension have it. With page 1
+only (`size="0x4000"`) MSX-DOS never loads; cbios-disk-rom-3 worked there (scratchpad/AE_mirror_page2.out).
+
 Only one disk interface is supported. A second one initialised before this one is not handled (Joost, 2026-11-26:
 deferred, very low priority).
 
@@ -176,8 +183,8 @@ BASIC-less C-BIOS meets:
   ([D-COPYMOTOR](../../todo/open/D-COPYMOTOR.md)). Writes still go one sector per DSKIO
   ([D-COPYRUNWRITES](../../todo/open/D-COPYRUNWRITES.md)).
 - **RAM:** the transfer code is copied per call to $F0C5-$F154, inside the disk ROM's own claim; the page-1 mover
-  (42 B) sits at $F1D9 in the fixed work area; one more fixed word, $F1BD-$F1BE, just below the motor's count. Nothing
-  new is asked of the host.
+  (42 B) sits at $F1D9 in the fixed work area; one more fixed word, $F1BD-$F1BE, just below the motor's count.
+- **The host:** the WD2793 must answer in page 2 too ("Slot" above). Every C-BIOS _DISK config already maps it there.
 - **BIOS entries:** the boot date question reads its line with INLIN ($00B1) into BUF ($F55E), as the BIOS's own
   screen editor; CTRL-STOP leaves the date as it is.
 

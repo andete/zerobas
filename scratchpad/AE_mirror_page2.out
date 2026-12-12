@@ -1,0 +1,18 @@
+# The disk interface in page 2 too: rom-4 needs it, rom-3 did not. scratchpad/xp1nonexp.py --machine Philips_VG_8020
+# --ext <E>: MSX-DOS 1.03 boot, then COPY of a 32 KB random file, compared byte for byte. <E> is openMSX's extension
+# zerobas-disk (WD2793, <mem base="0x4000" size="0x8000"/>: the ROM and its registers in pages 1 and 2, as every
+# C-BIOS _DISK config and C-BIOS's zerobas_Disk extension map it) or a copy with size="0x4000" (page 1 only).
+# The disk ROM: 19e319d98 (cbios-disk-rom-4's bytes, d2e7c4ec), or cbios-disk-rom-3 built from its tag (7836d02a).
+== cbios-disk-rom-4, interface in pages 1-2
+         1 file copied                  
+  A>                                    
+BIG.ROM 32768 B; SRC.BIN 32768 B; differing bytes 0 
+RESULT: IDENTICAL
+== cbios-disk-rom-4, interface in page 1 only (nothing on the screen: MSX-DOS never loads)
+SCREEN:
+RESULT: BIG.ROM absent
+== cbios-disk-rom-3, interface in page 1 only
+         1 file copied                  
+  A>                                    
+BIG.ROM 32768 B; SRC.BIN 32768 B; differing bytes 0 
+RESULT: IDENTICAL
