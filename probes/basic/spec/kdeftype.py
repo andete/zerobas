@@ -27,7 +27,7 @@ THE RECORD (13 bytes per case, from $C001):
 
 THE GROUP (case ids "KDT FX <i>"): FX, every case of DEFINT, DEFSNG, DEFDBL and DEFSTR.
 
-    python3 probes/basic/spec/kdeftype.py [--out scratchpad/KDT_run1.out]"""
+    python3 probes/basic/spec/kdeftype.py [--out scratch/KDT_run1.out]"""
 import os
 import sys
 from types import SimpleNamespace as NS
@@ -206,7 +206,8 @@ def load(group=None, run=RUN):
 
 
 def main(argv):
-    path = os.path.join(ROOT, "scratchpad", RUN)
+    path = os.path.join(ROOT, "scratch", RUN)
+    os.makedirs(os.path.dirname(path), exist_ok=True)
     groups = [g for g in GROUPS if g in argv] or list(GROUPS)
     if "--lines" in argv:
         print("\n".join(program(groups[0])[0]))

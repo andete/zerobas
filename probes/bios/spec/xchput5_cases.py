@@ -6,7 +6,7 @@ as ONE case list that both GENERATES the rung's case table (probes/bios/spec/xch
 its run -- so the probe's layout and the rules' reading of it cannot drift apart.
 
     python3 probes/bios/spec/xchput5_cases.py --gen      rewrite xchput5.asm's generated case table
-    python3 -u probes/bios/biosl_run.py probes/bios/spec/xchput5.asm --row nodisk > scratchpad/XCH5_run1.out
+    python3 -u probes/bios/biosl_run.py probes/bios/spec/xchput5.asm --row nodisk > scratch/XCH5_run1.out
 
 Every case runs on the NEUTRAL setup of round 4 ("xx" CR 12, VRAM markers -- column 0 'a'+r, 38 'A'+r,
 39 '0'+r on every text row -- the cursor cells zeroed, CSRY / CSRX written directly) plus its FLAGS:

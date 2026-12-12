@@ -4,7 +4,7 @@
 """docs/bios/CHPUT.md's ROUND-2 evidence table, from a run of probes/bios/spec/xchput2.asm.
 
     python3 -u probes/bios/biosl_run.py probes/bios/spec/xchput2.asm --row nodisk > RUN.out
-    python3 probes/bios/spec/xchput2_table.py RUN.out > scratchpad/XCH2_table.out
+    python3 probes/bios/spec/xchput2_table.py RUN.out > scratch/XCH2_table.out
 
 Decodes the six groups the rung's header documents, the VG-8020 (ref) beside zerobas (zb), one
 line per case, ` DIFF` where they differ. Refuses a block that is not complete on both machines

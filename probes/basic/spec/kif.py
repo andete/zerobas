@@ -12,7 +12,7 @@ THE RECORD (6 bytes per case, from $C001): E, F, N (2), P (2) -- kgosub.py's.
 THE GROUPS (case ids "KIF FX <i>", "KIF FY <i>"): FX, the first run's cases of IF; FY, goldfish pass 1's separating
 cases. The error handler (line 800) keeps the first error without using IF.
 
-    python3 probes/basic/spec/kif.py [--out scratchpad/KIF_run1.out]"""
+    python3 probes/basic/spec/kif.py [--out scratch/KIF_run1.out]"""
 import os
 import sys
 from types import SimpleNamespace as NS
@@ -160,9 +160,10 @@ def load(group=None, run=RUN):
 
 
 def main(argv):
-    path = os.path.join(ROOT, "scratchpad", RUN)
+    path = os.path.join(ROOT, "scratch", RUN)
     if "--out" in argv:
         path = os.path.join(ROOT, argv[argv.index("--out") + 1])
+    os.makedirs(os.path.dirname(path), exist_ok=True)
     groups = [g for g in GROUPS if g in argv] or list(GROUPS)
     if "--lines" in argv:
         print("\n".join(program(groups[0])[0]))

@@ -8,7 +8,7 @@ CNSDFG was always 0; "nothing else" read only a few cells. ONE case list that GE
 table and DECODES its run:
 
     python3 probes/bios/spec/xchg2_cases.py --gen
-    python3 -u probes/bios/biosl_run.py probes/bios/spec/xchg2.asm --row nodisk > scratchpad/XCHG2_run1.out
+    python3 -u probes/bios/biosl_run.py probes/bios/spec/xchg2.asm --row nodisk > scratch/XCHG2_run1.out
 
 The setup: CNSDFG := the case's (0 / 1), LINL40 := 40, INITXT (docs/bios/INITXT.md); interrupts off; all of VRAM :=
 $5A; KEYBUF := $66 x 40, the bytes either side of it := $A5; the case's n codes from KEYBUF + off; GETPNT / PUTPNT as

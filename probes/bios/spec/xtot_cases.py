@@ -5,7 +5,7 @@
 list that GENERATES probes/bios/spec/xtot.asm's table and DECODES its run:
 
     python3 probes/bios/spec/xtot_cases.py --gen
-    python3 -u probes/bios/biosl_run.py probes/bios/spec/xtot.asm --row nodisk > scratchpad/XTOT_run1.out
+    python3 -u probes/bios/biosl_run.py probes/bios/spec/xtot.asm --row nodisk > scratch/XTOT_run1.out
 
 The setup: CNSDFG := 0, LINL40 := 40, LINL32 := 32, then INITXT / INIT32 / INIGRP / INIMLT (SCRMOD 0..3 on entry);
 then, separating: OLDSCR := the case's (0, 1, or garbage $5A); LINL40 := 37, LINL32 := 29 (the width shows which screen

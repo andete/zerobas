@@ -28,7 +28,7 @@ THE GROUPS (case ids "KCV <group> <fn> <text>" / "KCV FX <i>"): every function o
   FX    fixed statements (types, missing / extra arguments, spaces, literals, nesting, non-canonical bytes;
         S$ = "12")
 
-    python3 probes/basic/spec/kconv.py [GROUP ...] [--out scratchpad/KCV_run1.out]
+    python3 probes/basic/spec/kconv.py [GROUP ...] [--out scratch/KCV_run1.out]
 (run through tools/agent_wt.py: it boots the VG-8020 and zerobas's NODISK machine)."""
 import os
 import sys
@@ -192,9 +192,10 @@ def load(group, run=RUN):
 
 def main(argv):
     groups = [g for g in ORDER if g in argv] or ORDER
-    path = os.path.join(ROOT, "scratchpad", RUN)
+    path = os.path.join(ROOT, "scratch", RUN)
     if "--out" in argv:
         path = os.path.join(ROOT, argv[argv.index("--out") + 1])
+    os.makedirs(os.path.dirname(path), exist_ok=True)
     if "--lines" in argv:
         for g in groups:
             print("\n".join(program(g)[0]))

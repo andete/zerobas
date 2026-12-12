@@ -6,7 +6,7 @@ the VG-8020 against zerobas. ONE case list that GENERATES the probe's case table
 DECODES its run.
 
     python3 probes/bios/spec/xkey_cases.py --gen
-    python3 -u probes/bios/biosl_run.py probes/bios/spec/xkey.asm --row nodisk > scratchpad/XKEY_run1.out
+    python3 -u probes/bios/biosl_run.py probes/bios/spec/xkey.asm --row nodisk > scratch/XKEY_run1.out
 
 The setup SEPARATES (docs/spec-method.md §3a), and does not use the calls under test:
   - the screen: CNSDFG := 0, CRTCNT := 24, the width cell := the case's width, then INITXT (mode 0), INIT32

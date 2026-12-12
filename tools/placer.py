@@ -26,7 +26,7 @@ Model (pasmo's `-d` trace of the disk ROM, refused unless it rebuilds build/disk
 Every result goes through an independent verifier before anything is written.
 
     python3 tools/placer.py --plan     # what it would do; writes nothing
-    python3 tools/placer.py --apply    # edit disk/*.asm; writes scratchpad/placer_expect.json
+    python3 tools/placer.py --apply    # edit disk/*.asm; writes scratch/placer_expect.json
     python3 tools/placer.py --check    # after `make`: every label at the address the plan predicted
 """
 import argparse
@@ -41,7 +41,7 @@ sys.path.insert(0, os.path.join(REPO, "tools"))
 import check_asm_strict as cas   # noqa: E402
 
 IMG, SYM = "build/disk.rom", "build/disk.sym"
-EXPECT = os.path.join(REPO, "scratchpad", "placer_expect.json")
+EXPECT = os.path.join(REPO, "scratch", "placer_expect.json")
 BASE, TOP, DEAD = 0x4000, 0x8000, (0x7F80, 0x7FC0)
 SENSITIVE = {"fmt_off"}
 PIN = re.compile(r"^\s*ds\s+\$([0-9A-Fa-f]{4})\s*-\s*\$", re.I)
@@ -676,6 +676,7 @@ def main():
     print("\n".join(sorted(log)))
     for f, lines in newfiles.items():
         open(os.path.join(REPO, f), "w").write("\n".join(lines))
+    os.makedirs(os.path.dirname(EXPECT), exist_ok=True)
     json.dump(expectations(m, st, addr), open(EXPECT, "w"), indent=0, sort_keys=True)
     print(f"wrote {len(newfiles)} file(s): {', '.join(sorted(newfiles))}; expectations in "
           f"{os.path.relpath(EXPECT, REPO)} -- now `make -s all` and `python3 tools/placer.py --check`")

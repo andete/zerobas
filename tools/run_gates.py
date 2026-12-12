@@ -48,7 +48,7 @@ os.chdir(ROOT)
 sys.path.insert(0, os.path.join(ROOT, "probes", "lib"))
 import omsx_preflight              # noqa: E402  (path set above)
 import probe_tmp                   # noqa: E402  -- ROOT for the flake keeper
-OUT = "scratchpad/gate_logs"
+OUT = "scratch/gate_logs"
 
 WARM = ["repack-machine", "basic-reloc", "subrom-abi-check", "disk/test720.dsk"]
 
@@ -102,7 +102,7 @@ DAILY_SUITES = ("ctrlkeys-acceptance", "screenerr-acceptance", "lnblank-acceptan
                 # the disk ROM on all 12 C-BIOS configs (~15 min); the battery runs 3
                 "nobasic-all-acceptance")
 DAILY_STAMP = "daily_suites.stamp"
-SLOW_PIN_KEEP = "scratchpad/gate_pins"
+SLOW_PIN_KEEP = "scratch/gate_pins"
 
 
 def sweeps_needed(sweeps_excluded, stamp, current):

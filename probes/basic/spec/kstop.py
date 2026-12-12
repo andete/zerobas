@@ -13,7 +13,7 @@ CONT, ...). The screen after the `CLS` is NORMALISED: every line stripped; the p
 on zerobas, a deliberate difference (basic/repl.asm) -- read as `<prompt>`; the function-key line dropped; blank lines
 dropped. The program's own output is tagged `[...]` so it cannot be confused with a message.
 
-    python3 probes/basic/spec/kstop.py [--out scratchpad/KSP_run1.out]"""
+    python3 probes/basic/spec/kstop.py [--out scratch/KSP_run1.out]"""
 import json
 import os
 import re
@@ -156,7 +156,8 @@ def load(run=RUN):
 
 
 def main(argv):
-    path = os.path.join(ROOT, "scratchpad", RUN)
+    path = os.path.join(ROOT, "scratch", RUN)
+    os.makedirs(os.path.dirname(path), exist_ok=True)
     data = sections(json.load(open(path))) if os.path.exists(path) else {}
     for group in [g for g in GROUPS if g in argv] or list(GROUPS):
         got = data[group] = measure(group)

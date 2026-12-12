@@ -4,7 +4,7 @@
 """docs/bios/CHPUT.md's evidence table, from a run of the XCHPUT matrix rung.
 
     python3 -u probes/bios/biosl_run.py probes/bios/spec/xchput.asm --row nodisk > RUN.out
-    python3 probes/bios/spec/xchput_table.py RUN.out > scratchpad/XCH_table.out
+    python3 probes/bios/spec/xchput_table.py RUN.out > scratch/XCH_table.out
 
 Reads the harness's `CAP ref :` / `CAP ours:` hex dumps (the harness trims trailing zero bytes;
 they are restored here) and prints one line per case: CSRX, CSRY, the A CHPUT returned, and the

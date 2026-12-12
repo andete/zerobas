@@ -19,7 +19,7 @@ XMLs. openMSX reads `$OPENMSX_USER_DATA` as its user share dir (machines, extens
 the gate worktree gets machines of its own under the same names (tools/openmsx_paths.find_user_share and every site
 that uses it).
 
-What a run does, in order (the log: scratchpad/gate_wt/<sha>.log, and its last line
+What a run does, in order (the log: scratch/gate_wt/<sha>.log, and its last line
 is the verdict, `GATEWT <sha> GREEN` or `GATEWT <sha> RED: ...`):
   0. the base: the last PUSHED commit (`git merge-base REV @{upstream}`), so every
      unpushed commit up to REV is planned and knifed together;
@@ -28,17 +28,17 @@ is the verdict, `GATEWT <sha> GREEN` or `GATEWT <sha> RED: ...`):
   2. a private share in it: the user share's `machines/` and `extensions/` copied with
      this checkout's path rewritten to the worktree's, `settings.xml` copied (the
      user's own is never written), everything else (systemroms, scripts, ...) linked;
-  3. the gate state run_gates keeps under scratchpad/ (gate_last_green.json,
+  3. the gate state run_gates keeps under scratch/ (gate_last_green.json,
      gate_pins/) copied in;
   4. `make repack-machine test-dsk` there (the test disks are generated, untracked);
   5. a commit touching basic/ sub/ disk/: the knives (kwknife --all, --allfn) and the
      tape corpus ($TAPECORPUS_DIR, required), then `make tiers-md` against the re-pinned
      knives (the tier sheet is generated from the pin). A tracked file they change (the
-     knife pin, the tier sheet) is reported and copied to scratchpad/gate_wt/<sha>.changed/: the
+     knife pin, the tier sheet) is reported and copied to scratch/gate_wt/<sha>.changed/: the
      battery then gates the tree with it, and the commit is amended with those exact
      bytes before the push;
   6. the gate. First: when a `scoped` / `static` / `docs` run builds ROMs byte-identical to ones a green `scoped` or
-     `full` gate passed (scratchpad/gate_wt/rom_green.json), no battery runs -- only the changed tests/test_*.py
+     `full` gate passed (scratch/gate_wt/rom_green.json), no battery runs -- only the changed tests/test_*.py
      and a compile of every changed .py. Otherwise: `full` is run_gates --full plus the five excluded suites; `scoped` is `make gates-scoped`,
      the suites the change reaches, and it goes RED (refused) when tools/pick_gates.py plans FULL for the
      change -- a SCOPED run never turns into a FULL one; `static` is run_gates --static; `docs` is
@@ -78,7 +78,7 @@ import omsx_preflight  # noqa: E402
 
 WT = os.path.abspath(os.environ.get("ZEROBAS_GATE_WT")
                      or os.path.join(os.path.dirname(ROOT), "zerobas-gate"))
-OUTDIR = os.path.join(ROOT, "scratchpad", "gate_wt")
+OUTDIR = os.path.join(ROOT, "scratch", "gate_wt")
 # The knives and the tape corpus read only the built ROM images (and their .sym) and their own harness. A pass is
 # remembered by a hash of exactly those, and a commit whose build hashes the same skips them: the same bytes were
 # already knifed.
@@ -206,7 +206,7 @@ def changed_code_argvs(changed: list[str], root: str = ROOT) -> list[list[str]]:
 
 
 LOCK = os.path.join(OUTDIR, "running.pid")
-STATE = ("scratchpad/gate_last_green.json", "scratchpad/gate_pins")
+STATE = ("scratch/gate_last_green.json", "scratch/gate_pins")
 SWEEP_PINS = ("build/sweeps-rom.txt", "build/kwsweep-verdicts.json", "build/kwtime.json", "build/kwram.json")
 REWRITE_DIRS = ("machines", "extensions")
 ROM_TREES = ("basic/", "sub/", "disk/", "tape/", "cbios-repack/")   # = pick_gates.ROM_TREES

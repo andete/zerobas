@@ -828,7 +828,7 @@ KWTIME_PIN = os.path.join(ROOT, "build", "kwtime.json")
 # kwtime and kwram run once a day and at every hand-off, not on every ROM change,
 # so their pins usually describe an earlier build than kwsweep's. tools/run_gates.py
 # keeps a copy here, outside build/, which a knife's `rm -rf build` would take.
-SLOW_PIN_KEEP = os.path.join(ROOT, "scratchpad", "gate_pins")
+SLOW_PIN_KEEP = os.path.join(ROOT, "scratch", "gate_pins")
 # Filled by kwtime_rungs / kwram_rungs: one line per pin that describes another
 # build. fmt_markdown prints them, so the sheet says its speed and RAM columns are
 # older than its keyword columns.

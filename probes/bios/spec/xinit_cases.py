@@ -5,7 +5,7 @@
 the rung's case table (probes/bios/spec/xinit.asm) and DECODES its run.
 
     python3 probes/bios/spec/xinit_cases.py --gen
-    python3 -u probes/bios/biosl_run.py probes/bios/spec/xinit.asm --row nodisk > scratchpad/XINIT_run4.out
+    python3 -u probes/bios/biosl_run.py probes/bios/spec/xinit.asm --row nodisk > scratch/XINIT_run4.out
 
 Every case is set up NEUTRALLY (docs/spec-method.md §3a: no CHPUT, no call under test):
   - the published input cells written DIRECTLY, each SEPARATING (docs/spec-method.md §3a): the call's

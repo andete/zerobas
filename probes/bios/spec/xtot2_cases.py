@@ -7,7 +7,7 @@ call's, and SCRMOD always agreed with them. ONE case list that GENERATES probes/
 its run:
 
     python3 probes/bios/spec/xtot2_cases.py --gen
-    python3 -u probes/bios/biosl_run.py probes/bios/spec/xtot2.asm --row nodisk > scratchpad/XTOT2_run1.out
+    python3 -u probes/bios/biosl_run.py probes/bios/spec/xtot2.asm --row nodisk > scratch/XTOT2_run1.out
 
 The setup: CNSDFG := 0, LINL40 := 40, LINL32 := 32, the case's colours, then the mode's call (INITXT / INIT32 / INIGRP /
 INIMLT); then: SCRMOD := `scr` when it is not $FF (disagreeing with the copies the call set); RG0SAV := `rg0` and

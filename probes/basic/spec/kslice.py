@@ -36,7 +36,7 @@ THE GROUPS:
        that separates inner result from source, the result as a temporary / in an array / assigned to S$ itself;
        goldfish pass 1)                                                          -> "KS FY <n>"
 
-    python3 probes/basic/spec/kslice.py [LR|MID|FX|MX|FY ...] [--out scratchpad/KSL_run1.out]
+    python3 probes/basic/spec/kslice.py [LR|MID|FX|MX|FY ...] [--out scratch/KSL_run1.out]
 (run through tools/agent_wt.py: it boots the VG-8020 and zerobas's NODISK machine)."""
 import os
 import sys
@@ -271,9 +271,10 @@ def load(group, run=RUN):
 
 def main(argv):
     groups = [g for g in GROUPS if g in argv] or list(GROUPS)
-    path = os.path.join(ROOT, "scratchpad", RUN)
+    path = os.path.join(ROOT, "scratch", RUN)
     if "--out" in argv:
         path = os.path.join(ROOT, argv[argv.index("--out") + 1])
+    os.makedirs(os.path.dirname(path), exist_ok=True)
     text = open(path).read() if os.path.exists(path) else ""
     for g in groups:
         lines, cases, cap = measure(g)

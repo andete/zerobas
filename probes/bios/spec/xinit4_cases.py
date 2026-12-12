@@ -15,7 +15,7 @@ value is itself a constant). XINIT3 varies them. ONE case list that GENERATES pr
 and DECODES its run:
 
     python3 probes/bios/spec/xinit4_cases.py --gen
-    python3 -u probes/bios/biosl_run.py probes/bios/spec/xinit4.asm --row nodisk > scratchpad/XINIT4_run4.out
+    python3 -u probes/bios/biosl_run.py probes/bios/spec/xinit4.asm --row nodisk > scratch/XINIT4_run4.out
 
 The setup is XINIT's (xinit_cases.py's docstring), with two inputs per case instead of constants:
   - `rgg`: RG0SAV..RG7SAV := rgg ($A5 as XINIT, $5A, or $A7: R1's size bit set);

@@ -26,7 +26,7 @@ each of those several values and reads bytes. ONE case list that GENERATES probe
 DECODES its run:
 
     python3 probes/bios/spec/xscr5_cases.py --gen
-    python3 -u probes/bios/biosl_run.py probes/bios/spec/xscr5.asm --row nodisk > scratchpad/XSCR5_run2.out
+    python3 -u probes/bios/biosl_run.py probes/bios/spec/xscr5.asm --row nodisk > scratch/XSCR5_run2.out
 
 The setup per case (no call under test is used):
   - the screen-table cells TXTNAM .. T32PAT := the published defaults, or (`nmv`) TXTNAM := $1000 / T32NAM := $1C00;

@@ -28,7 +28,7 @@ of a GOTO probe. Kept on purpose (goldfish pass 1): a frame GOTO that went wrong
 record frame's own check (the done flag and the end byte, ramrec.frame) refuses the run -- it cannot produce a
 PLAUSIBLE wrong record. The cases under test never depend on the frame's GOTO to reach their own lines.
 
-    python3 probes/basic/spec/kgosub.py [--out scratchpad/KGS_run1.out]"""
+    python3 probes/basic/spec/kgosub.py [--out scratch/KGS_run1.out]"""
 import os
 import sys
 from types import SimpleNamespace as NS
@@ -174,9 +174,10 @@ def load(group=None, run=RUN):
 
 
 def main(argv):
-    path = os.path.join(ROOT, "scratchpad", RUN)
+    path = os.path.join(ROOT, "scratch", RUN)
     if "--out" in argv:
         path = os.path.join(ROOT, argv[argv.index("--out") + 1])
+    os.makedirs(os.path.dirname(path), exist_ok=True)
     groups = [g for g in GROUPS if g in argv] or list(GROUPS)
     if "--lines" in argv:
         print("\n".join(program(groups[0])[0]))

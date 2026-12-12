@@ -114,7 +114,8 @@ def load(run=RUN):
 
 
 def main(argv):
-    path = os.path.join(ROOT, "scratchpad", RUN)
+    path = os.path.join(ROOT, "scratch", RUN)
+    os.makedirs(os.path.dirname(path), exist_ok=True)
     data = json.load(open(path)) if os.path.exists(path) else {}
     for group in [g for g in GROUPS if g in argv] or list(GROUPS):
         got = data[group] = measure(group)

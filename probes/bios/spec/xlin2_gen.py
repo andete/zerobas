@@ -8,9 +8,9 @@ inner, trailing spaces, text far right, an empty line, the bottom row's scroll).
 captures at most 255 bytes.
 
     python3 probes/bios/spec/xlin2_gen.py --gen
-    python3 -u probes/bios/biosl_run.py probes/bios/spec/xlin2a.asm --row nodisk > scratchpad/XLIN2A_run1.out
-    python3 -u probes/bios/biosl_run.py probes/bios/spec/xlin2b.asm --row nodisk > scratchpad/XLIN2B_run1.out
-    python3 -u probes/bios/biosl_run.py probes/bios/spec/xlin2c.asm --row nodisk > scratchpad/XLIN2C_run1.out
+    python3 -u probes/bios/biosl_run.py probes/bios/spec/xlin2a.asm --row nodisk > scratch/XLIN2A_run1.out
+    python3 -u probes/bios/biosl_run.py probes/bios/spec/xlin2b.asm --row nodisk > scratch/XLIN2B_run1.out
+    python3 -u probes/bios/biosl_run.py probes/bios/spec/xlin2c.asm --row nodisk > scratch/XLIN2C_run1.out
 (c: the confirming pass's QINLIN-over-text and the row-24 scroll, rows 4 / 23 / 24 read after each call.)
 
 Each call: BUF ($F55E) filled with $FF (40 bytes), AUTFLG ($F6AA) := the call's, the row's pre-written text through

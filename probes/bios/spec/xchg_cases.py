@@ -7,7 +7,7 @@ call's page; a waiting CHGET needs a typed key and is a separate keyed probe). O
 probes/bios/spec/xchg.asm's table and DECODES its run:
 
     python3 probes/bios/spec/xchg_cases.py --gen
-    python3 -u probes/bios/biosl_run.py probes/bios/spec/xchg.asm --row nodisk > scratchpad/XCHG_run1.out
+    python3 -u probes/bios/biosl_run.py probes/bios/spec/xchg.asm --row nodisk > scratch/XCHG_run1.out
 
 The setup, interrupts OFF (no key scan moves the buffer meanwhile), separating:
   - the screen: CNSDFG := 0, then INITXT (mode 0) or INIGRP (mode 2); CSRSW := the case's (0 / 1);

@@ -27,7 +27,7 @@ THE RECORD (19 bytes per case, from $C001):
 
 THE GROUP (case ids "KLT FX <i>"): FX, every case of LET and SWAP.
 
-    python3 probes/basic/spec/klet.py [--out scratchpad/KLT_run1.out]"""
+    python3 probes/basic/spec/klet.py [--out scratch/KLT_run1.out]"""
 import os
 import sys
 from types import SimpleNamespace as NS
@@ -173,9 +173,10 @@ def load(group="FX", run=RUN):
 
 
 def main(argv):
-    path = os.path.join(ROOT, "scratchpad", RUN)
+    path = os.path.join(ROOT, "scratch", RUN)
     if "--out" in argv:
         path = os.path.join(ROOT, argv[argv.index("--out") + 1])
+    os.makedirs(os.path.dirname(path), exist_ok=True)
     lines, cases = program()
     if "--lines" in argv:
         print("\n".join(lines))

@@ -8,7 +8,7 @@ GRPHED left by the routine itself -- was never run. ONE case list that GENERATES
 DECODES its run:
 
     python3 probes/bios/spec/xcnv2_cases.py --gen
-    python3 -u probes/bios/biosl_run.py probes/bios/spec/xcnv2.asm --row nodisk > scratchpad/XCNV2_run2.out
+    python3 -u probes/bios/biosl_run.py probes/bios/spec/xcnv2.asm --row nodisk > scratch/XCNV2_run2.out
 
 Per call, every register is garbage UNLIKE the inputs: BC $1357, D $9B (never A), E $DF, IX $4321, IY $8765, and HL
 pointing at a RAM byte holding the OPPOSITE of GRPHED's zero-ness (GRPHED 0: the byte is 1; else 0); interrupts off.

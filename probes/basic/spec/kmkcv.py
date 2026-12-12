@@ -39,7 +39,7 @@ with a copy of disk/test720.dsk), the pages' reference:
   CV    every byte string in CV_STRS through CVI, CVS and CVD
   FX    fixed statements: errors, forms, round trips (S$ = "12" where a string argument is named)
 
-    python3 probes/basic/spec/kmkcv.py [GROUP ...] [--out scratchpad/KMC_run1.out]
+    python3 probes/basic/spec/kmkcv.py [GROUP ...] [--out scratch/KMC_run1.out]
 (it boots the VG-8020 and zerobas's NODISK machine, once per group)."""
 import os
 import sys
@@ -258,9 +258,10 @@ def load(group, run=RUN):
 
 def main(argv):
     groups = [g for g in ORDER if g in argv] or ORDER
-    path = os.path.join(ROOT, "scratchpad", RUN)
+    path = os.path.join(ROOT, "scratch", RUN)
     if "--out" in argv:
         path = os.path.join(ROOT, argv[argv.index("--out") + 1])
+    os.makedirs(os.path.dirname(path), exist_ok=True)
     if "--lines" in argv:
         for g in groups:
             print("\n".join(program(g)[0]))

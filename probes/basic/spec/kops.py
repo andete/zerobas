@@ -34,7 +34,7 @@ THE GROUPS (case ids "KOP <group> <op> <x> <y>" / "KOP FX <i>"):
   FX    fixed statements: precedence (every ordered pair of the logical operators, NOT against a comparison),
         mixed types, strings, missing operands, literals
 
-    python3 probes/basic/spec/kops.py [GROUP ...] [--out scratchpad/KOP_run1.out]"""
+    python3 probes/basic/spec/kops.py [GROUP ...] [--out scratch/KOP_run1.out]"""
 import os
 import sys
 from types import SimpleNamespace as NS
@@ -222,9 +222,10 @@ def load(group, run=RUN):
 
 def main(argv):
     groups = [g for g in ORDER if g in argv] or ORDER
-    path = os.path.join(ROOT, "scratchpad", RUN)
+    path = os.path.join(ROOT, "scratch", RUN)
     if "--out" in argv:
         path = os.path.join(ROOT, argv[argv.index("--out") + 1])
+    os.makedirs(os.path.dirname(path), exist_ok=True)
     if "--lines" in argv:
         for g in groups:
             print("\n".join(program(g)[0]))

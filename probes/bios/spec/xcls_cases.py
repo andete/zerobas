@@ -5,7 +5,7 @@
 zerobas. ONE case list that GENERATES the probe's case table (probes/bios/spec/xcls.asm) and DECODES its run.
 
     python3 probes/bios/spec/xcls_cases.py --gen
-    python3 -u probes/bios/biosl_run.py probes/bios/spec/xcls.asm --row nodisk > scratchpad/XCLS_run2.out
+    python3 -u probes/bios/biosl_run.py probes/bios/spec/xcls.asm --row nodisk > scratch/XCLS_run2.out
 
 The setup SEPARATES (docs/spec-method.md §3a), and does not use the calls under test:
   - the screen: CNSDFG := 0, CRTCNT := 24, the width cell := the case's width, then INITXT (mode 0), INIT32
