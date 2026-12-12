@@ -18,3 +18,15 @@
       ➡️ **WHEN PICKED UP:** write the strategy down (what each layer proves: unit, static bookkeeping, emulator
         differential, knives, corpus, RAM atlas; which runs when; what a red costs), then price each unit by run time x
         how often it catches a REAL defect vs bookkeeping, and cut / merge / move to pre-commit accordingly.
+      🧭 **JOOST 2026-12-12 (picked up):** the apparatus feels like overcomplicated machinery. Direction: "the
+        approach where we permanently record reference results which we can then compare with our code is a clean
+        approach. We just have to make sure we make qualitative tests that have lasting value." So: reference answers
+        recorded once into the repository (re-recorded on purpose when a test program changes), zerobas compared
+        against them, which needs no reference ROM and so can run on GitHub. A test earns its place by testing
+        behaviour that stays true (what a statement prints, which error, an edge case), not a number that moves with
+        the layout.
+      📏 **EXPERIMENTS (2026-12-12):** (1) the reference cache was 2,013 MB, of which 35 MB were reference answers;
+        every entry predating the last harness edit was unreachable (its key holds the harness bytes and the openMSX
+        version) and was deleted: 33,104 entries, 2.1 MB left. (2) branch exp/ci-emu: openMSX 21.0 from apt boots
+        zerobas headless on GitHub's Ubuntu runner, `PRINT 1+1` reads ` 2`; 10 s of emulated time in ~1 s; the job
+        2 min 23 s, mostly the ROM build.
