@@ -1,4 +1,4 @@
-- [ ] **D-RETIREDNAMES — comments and tools still name two retired things: `sub2` and the `H_ZKEY` hook**
+- [x] **D-RETIREDNAMES — comments and tools still name two retired things: `sub2` and the `H_ZKEY` hook**
       (Found 2026-12-08 by D-DOCSREF slice 6.)
       🎚️ OTHER — comment and tool-model drift; no ROM byte.
       📏 The second sub ROM (`sub2`, slot 3-3) is retired, yet about 25 comments in basic/, sub/ and disk/
@@ -11,3 +11,9 @@
         guarded by `"zkey_hook" in byname`) and the two docstring examples, after showing each tool's output
         unchanged. ROMs byte-identical.
       🤖 **AUTONOMOUS** — comments and tool models only; the ROMs must stay byte-identical.
+      ✅ **DONE 2026-12-12:** every `sub2` naming the ROM now says "the sub ROM" (basic/aliases-early.inc, files.asm,
+        interp.asm, program.asm, save.asm, screen.asm, trapstmt.asm, sub/loadsave.asm); docs/spec-sub2-p0cb.md stays a
+        file name. H_ZKEY / zkey_hook: the z80flow far-call and its Opaque dropped (program_zerobas.py), the hook-policy
+        sentence (run_zerobas.py), and the examples in check_dead_code.py, check_tenant_closure.py and carve_scout.py.
+        Shown unchanged: tenant closure and dead-code reports identical; z80flow's report.json identical, report.md
+        differs only in the policy sentence. All seven build/*.rom byte-identical.

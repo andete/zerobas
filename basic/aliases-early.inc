@@ -29,8 +29,8 @@ vlf_unset_int   equ     vptr_none
                                 ; (from basic/vars.asm)
 ; (rn_in, `equ in_msg`, is not here: RENUM's report loop in sub/pgmedit.asm
 ; imports in_msg itself, as p0_rn_in.)
-; (eoi_err5, ON INTERVAL=0's ERR 5, is not here either: basic/trapstmt.asm,
-; once sub2/trapstmt.asm, jumps to gb_illegal itself.)
+; (eoi_err5, ON INTERVAL=0's ERR 5, is not here either: basic/trapstmt.asm
+; jumps to gb_illegal itself.)
 ; `jp stmt_error`, which prints and aborts the RUN, so an `ON ERROR GOTO` program
 ; would never see it. The reference raises a trappable ERR 2 for every malformed
 ; trap statement (VG-8020-measured for `ON STRIG` and `ON STRIG GOTO`,

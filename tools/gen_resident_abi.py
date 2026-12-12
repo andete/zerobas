@@ -220,11 +220,9 @@ REQUIRED_DISK_RAM = [
     "LPT_MODE",                 # a constant, not a cell: modes below it are
                                 # disk files. Published so the disk side's test
                                 # cannot drift from fch_mode_class's `cp LPT_MODE`
-    # An output channel is an MSX-DOS FCB disk.rom keeps in the channel's engine
-    # row. The mode and the row's layout are main's declarations, published so
-    # the ROMs agree on one layout.
+    # An output channel is an MSX-DOS FCB disk.rom keeps in the channel's FCB
+    # slot. The mode is main's declaration, published so the ROMs agree on it.
     "DOUT_MODE",                # a constant: FCH_MODES value of such a channel
-    "DOUT_BLK",                 # a constant: row offset of the cached block address
     "FCH_RECMAX",               # a constant: the record's size at block+9; RANDOM's
                                 # record lives there, and hk_frnd / GET's clean end
                                 # space-fill all of it

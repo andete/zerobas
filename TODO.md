@@ -6,7 +6,7 @@ technical rulings) are in [docs/roadmap.md](docs/roadmap.md); the history in [to
 archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `python3 tools/todo_items.py --new` /
 `--close`; cite an item by its file, never by a line of this page.
 
-## Open (216)
+## Open (214)
 
 ### TIER 1 (20)
 
@@ -66,7 +66,7 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [ ] **D-LOOPPROF — Where a plain statement's time goes: five measured levers** -> [D-LOOPPROF](todo/open/D-LOOPPROF.md) <!-- item:open/D-LOOPPROF -->
 - [ ] **D-GOSUBT5 — GOSUB's keyword-alone time regressed from 0.78x to 1.1x the VG-8020's** -> [D-GOSUBT5](todo/open/D-GOSUBT5.md) <!-- item:open/D-GOSUBT5 -->
 
-### TIER 6 (106)
+### TIER 6 (105)
 
 - [ ] **D-DATEDEL — DEL in the boot date prompt: C-BIOS's INLIN deletes where the references' does not** -> [D-DATEDEL](todo/open/D-DATEDEL.md) <!-- item:open/D-DATEDEL -->
 - [ ] **D-LPTFIELD — FIELD on a file opened to LPT: raises 61 (Bad file mode); the reference 5** -> [D-LPTFIELD](todo/open/D-LPTFIELD.md) <!-- item:open/D-LPTFIELD -->
@@ -98,7 +98,6 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [ ] **D-SWAPCRLF — The CF-3300's drive-swap prompt waits for the key before CR LF; zerobas prints it first** -> [D-SWAPCRLF](todo/open/D-SWAPCRLF.md) <!-- item:open/D-SWAPCRLF -->
 - [ ] **D-DRVBIMAGE — Drive B's FAT is not cached: its $DF94 image is unused, a B: listing reads it 5x** -> [D-DRVBIMAGE](todo/open/D-DRVBIMAGE.md) <!-- item:open/D-DRVBIMAGE -->
 - [ ] **D-F371VEC — Vectors $F371 / $F374 read $C9 on zerobas; the CF-3300 holds JP $F327 / JP $F32C** -> [D-F371VEC](todo/open/D-F371VEC.md) <!-- item:open/D-F371VEC -->
-- [ ] **D-COPYSLOWCLEAN — Cleanup after D-COPYSLOW: comments, specs, tools still describe the old disk RAM** -> [D-COPYSLOWCLEAN](todo/open/D-COPYSLOWCLEAN.md) <!-- item:open/D-COPYSLOWCLEAN -->
 - [ ] **D-LOADCLOSE — A successful LOAD or MERGE closes every open file on the CF-3300; zerobas keeps them** -> [D-LOADCLOSE](todo/open/D-LOADCLOSE.md) <!-- item:open/D-LOADCLOSE -->
 - [ ] **D-NOMEDIAID — A FAT without an MSX media ID: zerobas reads it through the BPB, the CF-3300 does not** -> [D-NOMEDIAID](todo/open/D-NOMEDIAID.md) <!-- item:open/D-NOMEDIAID -->
 - [ ] **D-ARGTYPEORDER — `ABS("A"` without `)` is Syntax error on the VG-8020, Type mismatch here** -> [D-ARGTYPEORDER](todo/open/D-ARGTYPEORDER.md) <!-- item:open/D-ARGTYPEORDER -->
@@ -227,7 +226,7 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [ ] **Bare jp raise_error carve family is worth about 2 B; the reason is worth more than the bytes** -> [X-THE-BARE-JP-RAISE-ERROR-CARVE](todo/open/X-THE-BARE-JP-RAISE-ERROR-CARVE.md) <!-- item:open/X-THE-BARE-JP-RAISE-ERROR-CARVE -->
 - [ ] **err_verify and brk_msg: the last two main-resident messages, blocked for different reasons** -> [X-ERR-VERIFY-AND-BRK-MSG-ARE](todo/open/X-ERR-VERIFY-AND-BRK-MSG-ARE.md) <!-- item:open/X-ERR-VERIFY-AND-BRK-MSG-ARE -->
 
-### OTHER (13)
+### OTHER (12)
 
 - [ ] **D-COMMENTSTYLE — Source comments say what the code does and why, in plain prose; no history** -> [D-COMMENTSTYLE](todo/open/D-COMMENTSTYLE.md) <!-- item:open/D-COMMENTSTYLE -->
 - [ ] **D-FILESIZE — No source file over 1,000 lines** -> [D-FILESIZE](todo/open/D-FILESIZE.md) <!-- item:open/D-FILESIZE -->
@@ -240,7 +239,6 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [ ] **DOS Tier-2 organic GETDPB: trap $4016 during a real DOS command to show DOS uses our GETDPB** -> [X-2-TIER2-B-ORGANIC-GETDPB](todo/open/X-2-TIER2-B-ORGANIC-GETDPB.md) <!-- item:open/X-2-TIER2-B-ORGANIC-GETDPB -->
 - [ ] **D-PAGEDEBT — Stale comments and docs the keyword-page agents found** -> [D-PAGEDEBT](todo/open/D-PAGEDEBT.md) <!-- item:open/D-PAGEDEBT -->
 - [ ] **The two type-code namespaces should probably become one** -> [X-THE-TWO-TYPE-CODE-NAMESPACES-SHOULD](todo/open/X-THE-TWO-TYPE-CODE-NAMESPACES-SHOULD.md) <!-- item:open/X-THE-TWO-TYPE-CODE-NAMESPACES-SHOULD -->
-- [ ] **D-RETIREDNAMES — comments and tools still name two retired things: `sub2` and the `H_ZKEY` hook** -> [D-RETIREDNAMES](todo/open/D-RETIREDNAMES.md) <!-- item:open/D-RETIREDNAMES -->
 - [ ] **D-PINWORTH — Are the disk ROM's unofficial pins worth their placement cost?** -> [D-PINWORTH](todo/open/D-PINWORTH.md) <!-- item:open/D-PINWORTH -->
 
 ### STANDING (8)
@@ -254,8 +252,10 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [ ] **Standing budget: spend up to 20 B of main page 1 on a measured divergence without asking** -> [X-STANDING-BUDGET-JOOST-2026-09-09](todo/open/X-STANDING-BUDGET-JOOST-2026-09-09.md) <!-- item:open/X-STANDING-BUDGET-JOOST-2026-09-09 -->
 - [ ] **The negative-EXP deviation is wider than §12.9 recorded, and it is deliberate** -> [X-THE-NEGATIVE-EXP-DEVIATION-IS-WIDER](todo/open/X-THE-NEGATIVE-EXP-DEVIATION-IS-WIDER.md) <!-- item:open/X-THE-NEGATIVE-EXP-DEVIATION-IS-WIDER -->
 
-## Done (147)
+## Done (149)
 
+- [x] **D-RETIREDNAMES — comments and tools still name two retired things: `sub2` and the `H_ZKEY` hook** -> [D-RETIREDNAMES](todo/done/D-RETIREDNAMES.md) <!-- item:done/D-RETIREDNAMES -->
+- [x] **D-COPYSLOWCLEAN — Cleanup after D-COPYSLOW: comments, specs, tools still describe the old disk RAM** -> [D-COPYSLOWCLEAN](todo/done/D-COPYSLOWCLEAN.md) <!-- item:done/D-COPYSLOWCLEAN -->
 - [x] **D-STAGEHOKVLD — HOKVLD bit 0: find whose job it is; if the main BIOS's, stage it in zerobas for C-BIOS** -> [D-STAGEHOKVLD](todo/done/D-STAGEHOKVLD.md) <!-- item:done/D-STAGEHOKVLD -->
 - [x] **D-STAGEERAFNK — CALL SYSTEM's key row through ERAFNK, not by hand; staged in zerobas for C-BIOS** -> [D-STAGEERAFNK](todo/done/D-STAGEERAFNK.md) <!-- item:done/D-STAGEERAFNK -->
 - [x] **D-DISKROMGUIDE — Enough documentation that writing a new disk ROM from scratch is almost trivial** -> [D-DISKROMGUIDE](todo/done/D-DISKROMGUIDE.md) <!-- item:done/D-DISKROMGUIDE -->

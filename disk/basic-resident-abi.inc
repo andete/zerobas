@@ -60,7 +60,6 @@ FCH_MODES equ 0F71CH   ; 16 B ($F71C..$F72B)
 FCH_CEIL equ 0000FH   ; the reference's MEASURED ceiling (exactly 15)
 LPT_MODE equ 00005H   ; FCH_MODES value: channel open to the LPT: printer device
 DOUT_MODE equ 00003H   ; FCH_MODES value: disk OUTPUT through disk.rom's FCB
-DOUT_BLK equ 00025H   ; its row: +0..36 the FCB, +37..38 the channel's
 FCH_RECMAX equ 00100H   ; the largest record (the OPEN LEN= domain is 1..256)
 DOUT_FLG equ 00027H   ; 265 B block, +39 flags (DOUT_RFULL / DOUT_DEAD)
 DOUT_RFULL equ 00000H   ; bit: the record is full and not yet written

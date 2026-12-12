@@ -1,4 +1,4 @@
-- [ ] **D-COPYSLOWCLEAN — Cleanup after D-COPYSLOW: comments, specs, tools still describe the old disk RAM**
+- [x] **D-COPYSLOWCLEAN — Cleanup after D-COPYSLOW: comments, specs, tools still describe the old disk RAM**
       (Joost 2026-11-28: "seems like at some point we need to do a cleanup?".)
       🎚️ TIER 6 — every error: doc / comment debt, no behaviour. Do it once step 4 is in, so one sweep covers every
       step's leftovers instead of chasing a moving layout.
@@ -15,3 +15,11 @@
       is rewritten or cut (memory a-fix-falsifies-the-justification-beside-it). Also: TXTMAX's derivation still
       mentions the old rows' reservation (basic/sysvars.inc) -- check whether program RAM still gives up the 750 B
       the rows took (that would be a TIER 4 RAM-usage finding, file it separately).
+      ✅ **DONE 2026-12-12:** none of FCH_STATE0 / FCH_STATESZ / DSK_ENGTAB / DBUF_PTR / MBUF_PTR / F37D_STUB / BR_BDOS /
+        DRV_TRAMP is defined in any build. Present-tense descriptions rewritten to the FCB slots (basic/files.asm,
+        basic/sysvars.inc, disk/kernel-chanout.asm, docs/disk/work-area.md, tools/ram_map.py, tools/ws_shift.py), and
+        DOUT_BLK, an unused constant for the old row's cached block address, removed with the comments that named it
+        (disk/fat.asm, disk/kernel-chanrand.asm, tools/gen_resident_abi.py, so disk/basic-resident-abi.inc). Dated history
+        kept, as the rule says: basic/PROVENANCE.md, docs/concepts/files-and-devices.md, the docs/spec-* design records.
+        The TXTMAX question: TXTMAX is $E595, the FAT image's start; nothing reserves the old rows' 750 B. All seven
+        build/*.rom byte-identical; tenant closure and dead-code reports unchanged; ram-map-check green.

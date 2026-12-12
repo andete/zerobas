@@ -7,8 +7,8 @@
 
 ; ===== a RANDOM channel is the same FCB row, and its record I/O runs here ========
 ; (disk/docs/overview/file-channels.md) A RANDOM channel's row is the FCB row of the output channels: name
-; +1..11 (hkk_open_check), size +16..19 (LOF), DOUT_FIRST, DOUT_DIRSEC / DOUT_DIROFF (CLOSE's stamp),
-; DOUT_BLK. ms_nulo fills it and ms_dget's engine keeps it through IX.
+; +1..11 (hkk_open_check), size +16..19 (LOF), DOUT_FIRST, DOUT_DIRSEC / DOUT_DIROFF (CLOSE's stamp).
+; ms_nulo fills it and ms_dget's engine keeps it through IX.
 ; The record lives at the channel's block +9 (FCH_HDRSZ), as measured on the CF-3300: FIELD points
 ; each variable's descriptor at block+9+offset, and nothing copies it on a channel switch. The engine
 ; reads and writes it through the row's cached block address (rnd_rec); FAT_MBUF is the sector it

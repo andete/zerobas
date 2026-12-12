@@ -9,8 +9,8 @@
 ; disk/docs/overview/file-channels.md. The CF-3300's channel is a record-size-1 MSX-DOS FCB moved by
 ; 256 B block I/O: the FCB changes only at record boundaries, block+6 is the byte position and the
 ; record is at block+9. Ours has the same shape:
-;   row  = DSK_ENGTAB + ch * FCH_STATESZ, a per-channel engine row a DOUT_MODE channel does not
-;          otherwise use. +0..36 the FCB (RS = 1, so the random record +33..35 is the committed byte count).
+;   row  = the channel's 37-byte FCB slot, at the CF-3300's place (dout_row). +0..36 the FCB (RS = 1, so
+;          the random record +33..35 is the committed byte count).
 ;   block+6 = the position in the record; block+9.. = the record.
 ; A full record is written at once, so the FCB's size (LOF) moves at byte 256, 512, ... and a full
 ; disk fails PRINT# at the record that does not fit. The writer is the engine's

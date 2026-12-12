@@ -5,7 +5,7 @@
 ;
 ;   CLS                                     clear the screen
 ;
-; SCREEN, COLOR, WIDTH and KEY (OFF / ON / LIST / n,"text") live in sub2
+; SCREEN, COLOR, WIDTH and KEY (OFF / ON / LIST / n,"text") live in the sub ROM
 ; (sub/scrstmt.asm, page 0): one CALSLT per statement, entered through ex_open's
 ; shared `ld c,a` byte in front of ex_sub2 (basic/program.asm), calling main back
 ; through p0cb (docs/spec-sub2-p0cb.md). What stays here is what is shared or
@@ -17,7 +17,7 @@
 ;                          blank. The keystr tenant takes an INLINE byte (sc_inl0),
 ;                          which a p0cb'd caller cannot hand over.
 ;   key_drain              KEY LIST / KEY n,"text"'s continuation: the render
-;                          drained by detok_emit's print loop, in main, off sub2's
+;                          drained by detok_emit's print loop, in main, off the sub ROM's
 ;                          CALSLT frame.
 ;
 ; These are thin wrappers over the documented C-BIOS screen entry points —
@@ -68,7 +68,7 @@ key_repaint:
                 ld      (CRTCNT),a          ; (crt_rows), as on the VG-8020
                 ld      a,KEYOP_FNKPAINT
 ; key_op: the keystr tenant (sub/keystr.asm) with A = the op (KEYOP_*), KEYARG
-; set here; preserves HL and IX. sub2's KEY ON / KEY OFF (sub/scrstmt.asm) call
+; set here; preserves HL and IX. The sub ROM's KEY ON / KEY OFF (sub/scrstmt.asm) call
 ; it through p0cb to paint / blank the line once they have set CNSDFG and CRTCNT.
 ; It is key_repaint's tail by name.
 key_op:
@@ -82,13 +82,13 @@ key_op:
                 ret
 
 ; --- key_drain: KEY LIST / KEY n,"text"'s continuation ---------
-; sub2's scr_key (sub/scrstmt.asm) parses and sets KEYARG (255 = LIST, else the
+; The sub ROM's scr_key (sub/scrstmt.asm) parses and sets KEYARG (255 = LIST, else the
 ; key number, with the text staged in STRSCR), then returns this address in DE;
 ; exs_tail jumps here with HL = the cursor and the stack as the statement entered.
 ; The keystr tenant leaves its render window printable after EVERY op -- KEY
 ; LIST's ten lines, or a lone NUL for a store -- so the drain is unconditional,
 ; through detok_emit's windowed loop (KEY LIST's ~200 B do not fit one buffer).
-; It runs here, not through p0cb, so the print loop is not nested under sub2's
+; It runs here, not through p0cb, so the print loop is not nested under the sub ROM's
 ; CALSLT frame. No IX guard: ex_scr's CALSLT has already spent it.
 key_drain:
                 push    hl

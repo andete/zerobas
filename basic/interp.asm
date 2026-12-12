@@ -999,8 +999,8 @@ rerr_msg:                                  ; a label, zero bytes: `ON ERROR GOTO
 ; survives to the abort path. Take the trap iff a handler is armed (ONELIN!=0) and
 ; we are not already inside one (ONEFLG==0); otherwise fall to ra_abort with HL.
 raise_error_hl:
-                ei                           ; a raise through p0cb (an OPEN / SAVE /
-                                             ; trap statement in sub2) abandons its
+                ei                           ; a raise through p0cb (a statement in
+                                             ; the sub ROM, OPEN / SAVE) abandons its
                                              ; CALSLT, so sr_slot's `ei` never ran;
                                              ; BASIC runs with interrupts enabled
                 ld      de,(ONELIN)          ; DE = handler line LINK addr (kept to the end)

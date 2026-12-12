@@ -81,7 +81,7 @@
 ; sv_load_error is still each ROM's own reporter.
 
 ; ===========================================================================
-; The parse is in sub/loadsave.asm (zerobas-sub2 page 0), which calls main back
+; The parse is in sub/loadsave.asm (the sub ROM's page 0), which calls main back
 ; through p0cb: do_bsave, do_save and their arms, the disk and tape BSAVE
 ; arguments, SAVE's `,A` (sav_flag_a), the sv_cross tail, ascii_save,
 ; cas_ascii_save, do_csave and the tape name parsing. What stays here is what

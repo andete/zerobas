@@ -233,8 +233,7 @@ def main():
     open_st = Counter(A3.status[e] for e in A3.frec if not e >> 16)
     y_hooks = ("Hook policy of this run (\"practice\"): any program may patch any hook, but besides the "
                "interrupt hooks H_KEYI / H_TIMI that is rare, so a hook is taken as its boot content (a "
-               "bare `ret`) except those two, which may run anything. zerobas's own H_ZKEY ($FFCF) is "
-               "followed into the `zkey_hook` zerobas installs there, and each hook disk.rom claims "
+               "bare `ret`) except those two, which may run anything. Each hook disk.rom claims "
                "at INIT (its hook_tab, plus HPHYD) is followed into its disk.rom handler OR taken as "
                "the bare `ret` (a disk machine and a diskless one: both). A program that patches a hook "
                "chains the original, so a patched hook does its boot content PLUS anything: the second "

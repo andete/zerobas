@@ -295,8 +295,8 @@ wrblk_set_wrfirst:
                 ds      $4788 - $, $00      ; pad up to the $4788 entry
 k_4788:         jp      rdrnd_body          ; $4788: BDOS $21 RDRND canonical entry
 ; rnd_rec -- HL = the channel's RECORD, its block's +9 (FCH_HDRSZ): where the CF-3300
-; keeps it and where FIELD points a variable's descriptor. IX = the row (its cached
-; DOUT_BLK). Clobbers nothing else.
+; keeps it and where FIELD points a variable's descriptor. IX = the row (dout_blk
+; finds the block through FILTAB). Clobbers nothing else.
 rnd_rec:
                 call    dout_pos            ; HL = block+6
                 inc     hl

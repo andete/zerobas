@@ -202,7 +202,7 @@ def build_datagraph(files):
     A tenant that reaches such a span reads the bytes at that address with a page
     switched out, so a data target is subject to the same region contract as a
     callee. Walking only call/jp/jr/djnz cannot see them (docs/spec-rom-region-promote-input.md
-    §2.3; the same blindness as `ld hl,zkey_hook`, §0.1 error 3).
+    §2.3 and §0.1 error 3).
 
     Two rules, both load-bearing (spec §2.5 measured what breaks without each):
 
@@ -218,7 +218,7 @@ def build_datagraph(files):
     A data reference to code (a hook whose address is installed, then called by
     the BIOS) is executed, and this pass under-pins it: it marks the hook span and
     stops. Hooks stay explicitly seeded; see DEFAULT_ISR_SEEDS in
-    promote_scout.py, and `zkey_hook`."""
+    promote_scout.py."""
     data = {}
     for f in files:
         if not os.path.exists(f):

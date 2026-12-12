@@ -18,9 +18,8 @@ Four blindnesses the tool has to avoid, each pinned by a selftest arm:
 (1) Reading only `.inc`. `disk/init.asm` declares about 20 page-3 cells with
 `equ` (`BOOT_SV_A8`, the `R30_*`/`CALSLT_*` save set, the `RDBLK_*` cells,
 `P1_DEST`/`P1_BLIT`, `WA_SEG`, `CONOUT_CHAR`, `PG_SV_A8`, the interrupt stack,
-`INT_SP_SAVE`, `CONIN_BUF`, `DRV_TRAMP`). Without them `$E7FD..$E813` read as a
-25-byte gap where `RDBLK_RRSTART` and `DRV_TRAMP` sat back to back
-(`docs/archive/spec-diskcode-eviction.md` §6.6f). Arm A4 pins it, with the
+`INT_SP_SAVE`, `CONIN_BUF`). Without them those cells read as gaps in the map.
+Arm A4 pins it, with the
 `.inc`-only glob as the negative control.
 
 (2) Ranking by the delta between names. An address says where a cell starts and
@@ -149,7 +148,7 @@ def files_for(comp: str, inc_only: bool = False) -> list[str]:
 #   R1 an explicit `$LO-$HI` in the comment is the author stating the extent.
 #   R2 `word`/`int16` -> 2, ahead of any N-byte figure: `FAT_NAMEPTR equ $E4B9
 #      ; -> 11-byte search name (word)` is a pointer (the 11 bytes are what it
-#      points at), as is `DBUF_PTR ; word -> the 512-byte DATA/sector buffer`. In
+#      points at), as is any `; word -> the 512-byte buffer` pointer cell. In
 #      this tree `(word)` types the cell and a byte count describes the payload,
 #      so `word` wins whenever both appear.
 #   R3 `N bytes` / `N-byte` / `N B`. `B` is uppercase-only on purpose: a
@@ -425,7 +424,7 @@ class Map:
         # A width that overruns its neighbour is not trusted. `BDOS_RECIDX ;
         # next 128-byte record within SECTOR_BUF (0..4)` is a one-byte index
         # whose comment names the record size; `ZTRAP`'s range `($E1D1..$E207)`
-        # is end-exclusive where `DRV_TRAMP`'s `($E800-$E813)` is inclusive.
+        # is end-exclusive where an R1 range such as `($E800-$E813)` is inclusive.
         # Both parse to a plausible number and both are wrong, so the overlap
         # demotes the width instead of reporting a run from it. Suppressing a
         # run is the safe direction; a wrong run costs a day.

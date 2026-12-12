@@ -55,7 +55,7 @@
 ; through p1cb as well, so disk.rom's handler is entered with main's page 1 mapped.
 ; The shared tails ls_syntax (stmt_error, ERR 2), ls_illegal (gb_illegal, ERR 5), ls_dio
 ; (dpl_dio, ERR 19), ls_fail_ifc (ERR 5), ls_exec are this file's own
-; copies of sub/filestmt.asm's fs_* (a page-1 tenant cannot reach sub2); ls_pop_exec,
+; copies of sub/filestmt.asm's fs_* (a page-1 tenant cannot reach them); ls_pop_exec,
 ; ls_trsyntax and ls_raise serve sub/scrstmt.asm and sub/pgmedit.asm too.
 ; The code is main's, statement for statement, and each arm keeps the original's order of
 ; checks, so the errors and their order are the ones the save / load / tape gates pin.

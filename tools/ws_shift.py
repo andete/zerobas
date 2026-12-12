@@ -23,7 +23,7 @@ stale build cannot vouch for it), and the run refuses, restoring every file,
 unless:
   * every name that resolved into a move's range moved by exactly its DELTA;
   * every name whose expression reaches TXTMAX (transitively) moved by exactly
-    TXTMAX's change (DSK_ENGTAB sits just under the ceiling);
+    TXTMAX's change;
   * every other name is unchanged;
   * no new overlap: every pair of cells (both components, declared widths) that
     overlaps afterwards overlapped before. An overlay moves as a unit and no

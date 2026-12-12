@@ -1044,10 +1044,9 @@ OO_DEVTYPE      equ     WSTX + 1   ; OPEN device-channel type being parsed (tran
 ; contract fat_io_getbyte has. Defaults to fat_io_getbyte (init_filechan); cload.asm's cas_ascii_load re-points it
 ; at cal_getbyte (a TAPIN wrapper) for a cassette ASCII load and restores the default before returning.
 ARL_GETBYTE     equ     $F72E   ; ascii_read_lines byte-source vector (2)
-; A disk file open FOR OUTPUT is mode 3: its channel is an MSX-DOS FCB in disk.rom (the row of DSK_ENGTAB, record =
+; A disk file open FOR OUTPUT is mode 3: its channel is an MSX-DOS FCB in disk.rom (the channel's FCB slot, record =
 ; the block's +9), and its bytes go through H.FILO (basic/print.asm pch_disk); APPEND is kept as 3 too.
 DOUT_MODE       equ     3       ; FCH_MODES value: disk OUTPUT through disk.rom's FCB
-DOUT_BLK        equ     37      ; its row: +0..36 the FCB, +37..38 the channel's
 DOUT_FLG        equ     39      ; 265 B block, +39 flags (DOUT_RFULL / DOUT_DEAD)
 DOUT_RFULL      equ     0       ; bit: the record is full and not yet written
 DOUT_DEAD       equ     1       ; bit: a CLOSE failed; the next CLOSE frees it
@@ -2322,15 +2321,10 @@ PLAY_MORE       equ     $FE     ; AUDIO_STATUS: a voice's ring is full -- main w
                                 ; frame and calls the tenant again (the next window)
 
 ; --- Phase 2: MAXFILES per-channel context blocks --------------------------
-; A channel's disk-engine state lives in disk.rom's DSK_ENGTAB row (below); no
-; channel's state lives in the FCH_STATE0..(+FCH_STATESZ) span any more. OUTPUT /
-; APPEND, RANDOM and INPUT each keep an MSX-DOS FCB in the channel's DSK_ENGTAB row,
-; owned by disk.rom, and LOF / LOC ask disk.rom. FCH_STATESZ survives as the row's
-; size, the stride every ROM derives the row from. The span ($E9C9..$E9FA) holds
-; main's own FAT scratch (shared, not per channel); no code in main or sub names a
-; cell of it. The mount geometry proper (FAT_SECPERCLUS..FAT_FIRSTDATA at
-; $E9C0..$E9C8) sits below it and is shared (correct for a single drive: every
-; fat_mount re-derives it identically).
+; A channel's disk-engine state is an MSX-DOS FCB in disk.rom: OUTPUT / APPEND,
+; RANDOM and INPUT each keep one in the channel's 37-byte FCB slot, at the CF-3300's
+; place in the disk work area (disk.rom's dout_row), and LOF / LOC ask disk.rom.
+; Main and sub keep no per-channel engine state.
 ; A context block is just the 9-byte FCB header and the record, no data-buffer
 ; save copy: the reference charges 267 B per channel (less than one sector), so it
 ; treats the shared sector buffer as a cache (docs/chancost-cf3300-characterization.md).
@@ -2358,12 +2352,6 @@ FCH_RECMAX      equ     256     ; the largest record (the OPEN LEN= domain is 1.
 FCH_HDRSZ       equ     9       ; the FCB header: mode +0, device +4, position +6
 FCH_BLKSZ       equ     FCH_HDRSZ + FCH_RECMAX      ; 265: the block, and the stride
 FCH_CTXSZ       equ     FCH_BLKSZ + 2               ; 267: what MAXFILES charges
-; DSK_ENGTAB -- a DISK channel's engine state (the FCH_STATE0 span), one row per
-; channel number, row 0 unused: a fixed table in the disk work area, the reference's
-; shape. A diskless machine never touches it: no disk channel can exist there. The
-; disk ROM sets HIMEM to the CF-3300's $DE77 (DISK_HIMEM, disk/equates.inc), below
-; the table, which stays reserved; the RAM between is reserved too, as the
-; reference's work area.
 ; --- Phase 2c slice 1: random-access FIELD table + fielded-read scratch -----
 ; A FIELDed string variable's own [len][ptr] descriptor points into the channel's record
 ; buffer (block+9+offset): FIELD writes the descriptor, a read is an ordinary variable

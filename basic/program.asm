@@ -923,7 +923,7 @@ err_mem         equ     err_mem_arr
 ; Position-independent (entered only by `call`, left only by `jp (hl)`, no data,
 ; no `jr`/`djnz` across its boundary), so it can sit in either region.
 
-; --- DELETE / RENUM / AUTO: zerobas-sub2 page 0 ---------------------------------
+; --- DELETE / RENUM / AUTO: the sub ROM's page 0 ---------------------------------
 ; The three editor verbs' statement halves -- ex_delete's marshalling head,
 ; ex_renum whole (its report loop included) and ex_auto's argument head -- are
 ; sub/pgmedit.asm's, reached through the shared `ld c,a` byte in front of
@@ -934,7 +934,7 @@ err_mem         equ     err_mem_arr
 ; main, where print_string reads them through p0cb.
 ; What stays here is AUTO's modal loop, below: it waits on the keyboard
 ; (rl_loop) and stores every line it reads (dispatch_line), so it must not run
-; nested under sub2's CALSLT frame. The tenant parses, sets RL_AUTO and
+; nested under the sub ROM's CALSLT frame. The tenant parses, sets RL_AUTO and
 ; returns exa_loop as its continuation, which exs_tail jumps to with the stack
 ; exactly as the statement entered.
 

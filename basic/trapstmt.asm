@@ -8,7 +8,7 @@
 ; ENTRY. ex_on (basic/program.asm) reaches ex_on_stop / ex_on_sprite / ex_on_key /
 ; ex_on_strig / ex_on_interval, ex_ff_stmt reaches ex_strig_stmt / ex_interval, with
 ; HL as those stubs pass it and the stack as the statement entered (exec_stmt's
-; contract). ex_key_stmt is a continuation: sub2's scr_key (sub/scrstmt.asm) returns
+; contract). ex_key_stmt is a continuation: the sub ROM's scr_key (sub/scrstmt.asm) returns
 ; it in DE with HL on the `(`, and main's exs_tail does `push de / ret`.
 ;
 ; CLEAN-ROOM: own-design (basic/PROVENANCE.md); the statement forms and their
@@ -129,11 +129,11 @@ tt_eostr_idx:                               ; A = the ZTRAP index
 
 
 ; --- KEY(n) ON | OFF | STOP -------------------------------------------------------
-; A continuation: sub2's scr_key (sub/scrstmt.asm) peeks the `(` after KEY and
+; A continuation: the sub ROM's scr_key (sub/scrstmt.asm) peeks the `(` after KEY and
 ; returns here in DE with HL on it, off its CALSLT frame (main's exs_tail does the
 ; `push de / ret`), so the stack is the statement's own.
 ; Not under TRAPS_T3 although its only way in is: tools/gen_resident_abi.py
-; exports it to sub2 as p0_ex_key_stmt and refuses a missing name.
+; exports it to the sub ROM as p0_ex_key_stmt and refuses a missing name.
 ex_key_stmt:
                 call    inc_eval            ; DE = n; HL past the expression
                 call    get_byte_arg        ; A = E = n

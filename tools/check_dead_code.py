@@ -35,9 +35,8 @@ part. Each corresponds to a confidently wrong row the sweep produced.
       file's prologue.
 
   (3) Data references. The closure follows every identifier a span mentions, not
-      just call/jp/jr/djnz targets: `zkey_hook`, the C-BIOS function-key hook
-      that basic/keytrap.asm says cannot leave the low region, is installed by
-      `ld hl,zkey_hook`, which a call-graph-only walk never reaches.
+      just call/jp/jr/djnz targets: a hook handler installed by `ld hl,<label>`
+      and called by the BIOS is live, and a call-graph-only walk never reaches it.
 
   (4) "Dead" is per build. Each build is walked separately with its own include
       closure and seeds. A routine defined in a shared body and

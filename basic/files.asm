@@ -829,7 +829,7 @@ dcmp_miss:
                 or      a                   ; NZ
                 ret
 
-; dev_lpt (basic/field.asm) / dev_crt / dev_grp stay in main page 1: sub2's fs_open hands their addresses to
+; dev_lpt (basic/field.asm) / dev_crt / dev_grp stay in main page 1: the sub ROM's fs_open hands their addresses to
 ; dev_cmp through p0cb, and dev_cmp reads (DE) with main's page 0 mapped.
 
 dev_crt:        db      "CRT:",0
@@ -1265,8 +1265,8 @@ nst_body:
 ; ===========================================================================
 ; Channel manager (MAXFILES)
 ;
-; Every disk channel is an MSX-DOS FCB in its own DSK_ENGTAB row, owned by the disk ROM
-; from OPEN, its record the block's +9; LOF / LOC ask the disk ROM through H.LOF /
+; Every disk channel is an MSX-DOS FCB in its own 37-byte slot, the CF-3300's, owned by the
+; disk ROM from OPEN, its record the block's +9; LOF / LOC ask the disk ROM through H.LOF /
 ; H.LOC (basic/mschan-in.inc din_call). So "making a channel live" is just FCH_ACTIVE := ch (the cell disk.rom's
 ; hooks find the row by) -- fch_select below, which hands back the mode in A --
 ; and nothing is saved or loaded.

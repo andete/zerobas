@@ -96,16 +96,6 @@ def build(zerobas_dir, whole_image=False, hooks="practice", with_subroms=True, m
     if with_subroms:
         add_subroms(p, zerobas_dir, byname, whole_image)
         add_diskrom(p, zerobas_dir, byname, whole_image, hooks)
-    # zerobas's own RAM hook (cbios-repack key-trap-hook.patch: H_ZKEY at $FFCF,
-    # just past the MSX hook area), declared like any MSX hook
-    p.opaque[0xFFCF] = Opaque("H_ZKEY $FFCF", "hook", inputs=REAL, preserves=0, in_ram=True, patch_point=True,
-                              note="zerobas function-key delivery hook (repack patch)")
-    # ... but no other program knows it: zerobas installs `jp zkey_hook` there
-    # at boot (basic/subrom-boot.asm zkey_install), so unless every hook is
-    # taken as open, a call to it is followed into zkey_hook
-    if hooks != "open" and "zkey_hook" in byname:
-        zk = byname["zkey_hook"]
-        p.far_calls[0xFFCF] = FarCall("H_ZKEY", (), lambda vals, site: [zk])
     # hand annotations: zerobas's own are `; z80flow:` markers in its sources
     # (inline.py); C-BIOS's, when it is analysed too, are a file of their own
     here = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "annotations")
