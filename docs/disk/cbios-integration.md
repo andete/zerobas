@@ -5,11 +5,11 @@ SPDX-License-Identifier: BSD-2-Clause
 
 # Carrying zerobas's disk ROM in C-BIOS
 
-> **Status (2026-12-11):** ready for MSX-DOS 1 on a C-BIOS with no BASIC. Disk BASIC runs with zerobas BASIC as
+> **Status (2026-12-12):** ready for MSX-DOS 1 on a C-BIOS with no BASIC. Disk BASIC runs with zerobas BASIC as
 > host, and since cbios-disk-rom-3 under MS-BASIC too (the Philips VG-8020, the NMS 1200's machine).
 > The hand-off is a git TAG on the ready commit (Joost, 2026-12-02): `cbios-disk-rom-1`, `cbios-disk-rom-2`
-> (2026-12-03), then `cbios-disk-rom-3` (2026-12-11, the changes under "Since cbios-disk-rom-2" below). The disk
-> ROM's own work goes on after it.
+> (2026-12-03), `cbios-disk-rom-3` (2026-12-11, the changes under "Since cbios-disk-rom-2" below), then
+> `cbios-disk-rom-4` (2026-12-12, "Since cbios-disk-rom-3"). The disk ROM's own work goes on after it.
 > Since 2026-11-27: the RAM layout is the CF-3300's (D-COPYSLOW), and Ctrl-C / Ctrl-S during output, WRBLK with a
 > zero count, and a B: named at A> behave as on the CF-3300 (all gated). Upstream submission is Joost's call, made
 > together, not this page's. Readiness in detail: [port-readiness.md](port-readiness.md).
@@ -100,7 +100,7 @@ predates the disk-host work and reports "No cartridge found".
 The ROM uses two kinds of RAM:
 
 - **A fixed work area at $F1C9-$F37F**, as the reference disk ROMs have, and below it the motor's count at $F1BF
-  (the CF-3300's own count cell) and the saved H.TIMI at $F1C0-$F1C4. Programs of the time address it directly,
+  (the CF-3300's own count cell), the saved H.TIMI at $F1C0-$F1C4 and a word at $F1BD-$F1BE (the held write sector). Programs of the time address it directly,
   so it stays fixed (Joost, 2026-11-27).
 - **A claim taken from the top, through HIMEM**, in two steps as the CF-3300 does it: one at INIT, one at H.RUNC.
 
@@ -164,6 +164,29 @@ the one its FORMAT writes) in a 720 KB FAT12 image (Joost, 2026-12-02: "Recipe, 
 
 The pin moves only by hand: install the new C-BIOS with `--cbios <checkout>`, run `make nobasic-acceptance`, and
 update the pin's revision and hashes in the same commit.
+
+## Since cbios-disk-rom-3
+
+Each measured against the CF-3300 (or both references) and gated; the item files hold the evidence. What a
+BASIC-less C-BIOS meets:
+
+- **Speed:** a read of whole sectors goes to the drive as one DSKIO per run of consecutive sectors, and a transfer
+  into pages 0-1 under MSX-DOS switches page 1 with ENASLT instead of bouncing every sector through page 3. COPY of a
+  32 KB file at A> takes 23.5 s (the CF-3300 21.8 s; cbios-disk-rom-3 took 33.0 s)
+  ([D-COPYMOTOR](../../todo/open/D-COPYMOTOR.md)). Writes still go one sector per DSKIO
+  ([D-COPYRUNWRITES](../../todo/open/D-COPYRUNWRITES.md)).
+- **RAM:** the transfer code is copied per call to $F0C5-$F154, inside the disk ROM's own claim; the page-1 mover
+  (42 B) sits at $F1D9 in the fixed work area; one more fixed word, $F1BD-$F1BE, just below the motor's count. Nothing
+  new is asked of the host.
+- **BIOS entries:** the boot date question reads its line with INLIN ($00B1) into BUF ($F55E), as the BIOS's own
+  screen editor; CTRL-STOP leaves the date as it is.
+
+What only Disk BASIC meets: DSKI$ / DSKO$ take their arguments through MS-BASIC's FRMQNT, as the CF-3300 converts
+them; CALL SYSTEM hides the function-key row through ERAFNK ($00CC) after setting CRTCNT to 24; the disk-swap prompt
+is one text for BASIC and MSX-DOS.
+
+Known differences: as under cbios-disk-rom-2, plus the boot date line's DEL, which C-BIOS's INLIN handles
+differently from the VG-8020's ([D-DATEDEL](../../todo/open/D-DATEDEL.md)).
 
 ## Since cbios-disk-rom-2
 
