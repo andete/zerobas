@@ -240,10 +240,9 @@ the wrapper), so it carries the tape component's build/verify wiring — the IPS
 must be re-forged and the `$00DB`/`$00DE` vector rewrites added to the three
 patched regions, which `tools/build_patches.py` verifies across all C-BIOS main
 ROMs. That is real extra work; it is worth it for a fix that is correct rather
-than merely local. *(Offering the routines upstream to C-BIOS is a separate,
-later question — the patch stays the shipping mechanism either way, since
-[`../tape/DESIGN.md`](../tape/DESIGN.md) keeps our code out of the C-BIOS source
-tree deliberately, as a legal firewall.)*
+than merely local. *(C-BIOS has since taken the tape routines into its own source
+tree under zerobas's BSD-2 licence; zerobas still ships them as the patch. See
+[`../tape/DESIGN.md`](../tape/DESIGN.md).)*
 
 ## 7. Space — the binding constraint
 

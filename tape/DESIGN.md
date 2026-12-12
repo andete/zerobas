@@ -27,11 +27,13 @@ candidates. Interpreter/cartridge features do **not** — those stay in
 `basic.rom` / `disk.rom`. (This deliberately supersedes the earlier "tape = cassette
 only" scoping; a separate component for a ~20-byte routine was rejected as overhead.)
 
-zerobas-tape is a **component of the zerobas project** (`tape/`). It is combined
-with C-BIOS only *at runtime* — as a binary patch applied to the user's own ROM —
-never merged into the C-BIOS source tree. This is a legal firewall: a provenance
-challenge to the cassette code can never contaminate the mature, uncontested BIOS
-it plugs into.
+zerobas-tape is a **component of the zerobas project** (`tape/`). zerobas combines
+it with C-BIOS only *at apply-time*, as a binary patch applied to the user's own
+ROM. C-BIOS has since taken these routines into its own source tree (`src/tape.asm`)
+under zerobas's BSD-2 licence, so the cassette code's provenance is C-BIOS's as well.
+What stands behind it is how it was written: from public documentation, datasheets,
+C-BIOS's own sources and black-box measurement of a real machine, as recorded in
+[`PROVENANCE.md`](PROVENANCE.md).
 
 ## The gap it fills
 
