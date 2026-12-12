@@ -59,8 +59,8 @@ protect), DOSL-D6 and DOSL-D7 (a sort that truncates and appends).
 
 Raw logs, for checking the tables above. Each holds one hex record per call (A, F, HL, the FCB, the DTA bytes the call touched), the reference's line first; the record layout is in the probe's header comment.
 - Writes and sizes: [NMS 1200](https://github.com/andete/zerobas/blob/02edbcd072ee/scratchpad/XBBLK1_run1.out) · [CF-3300](https://github.com/andete/zerobas/blob/02edbcd072ee/scratchpad/XBBLK1_run2.out) · [probe](https://github.com/andete/zerobas/blob/22819fd86d83/probes/bios/spec/xbblk1.asm)
-- HL = 0: shrink and grow; the larger size: [NMS 1200](https://github.com/andete/zerobas/blob/274aec658fb4/scratchpad/XBBLK4_run1.out) · [CF-3300](https://github.com/andete/zerobas/blob/274aec658fb4/scratchpad/XBBLK4_run2.out) · [probe](https://github.com/andete/zerobas/blob/22819fd86d83/probes/bios/spec/xbblk4.asm)
-- Past the end: the gap: [NMS 1200](https://github.com/andete/zerobas/blob/02edbcd072ee/scratchpad/XBBLK6_run1.out) · [CF-3300](https://github.com/andete/zerobas/blob/02edbcd072ee/scratchpad/XBBLK6_run2.out) · [probe](https://github.com/andete/zerobas/blob/22819fd86d83/probes/bios/spec/xbblk6.asm)
+- HL = 0: shrink and grow; the larger size: [NMS 1200](https://github.com/andete/zerobas/blob/274aec658fb4/scratchpad/XBBLK4_run1.out) · [CF-3300](https://github.com/andete/zerobas/blob/274aec658fb4/scratchpad/XBBLK4_run2.out) · [probe](https://github.com/andete/zerobas/blob/62bf6fe9a651/probes/bios/spec/xbblk4.asm)
+- Past the end: the gap: [NMS 1200](https://github.com/andete/zerobas/blob/02edbcd072ee/scratchpad/XBBLK6_run1.out) · [CF-3300](https://github.com/andete/zerobas/blob/02edbcd072ee/scratchpad/XBBLK6_run2.out) · [probe](https://github.com/andete/zerobas/blob/62bf6fe9a651/probes/bios/spec/xbblk6.asm)
 
 ## Not yet measured
 

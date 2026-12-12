@@ -54,3 +54,13 @@
       🧭 **JOOST 2026-12-12: "yes, evidence/ and scratch/, use sonnet".** The cited files move to `evidence/`;
         every writer puts new output in a gitignored `scratch/`, and a file enters `evidence/` only when it is cited
         (moved there and committed). The mechanical parts run as Sonnet subagents, each diff reviewed before push.
+      ✅ **STEP 3 LANDED (2026-12-12):** writers put new output in gitignored `scratch/` (3d5bbd28e, gate GREEN);
+        `scratchpad/` is `evidence/` (62bf6fe9a): 4845 files moved, every reference outside follows except commit
+        permalinks and `@sha` pins. The evidence files keep their exact bytes (paths inside them still say
+        `scratchpad/`, which [`evidence/README.md`](../../evidence/README.md) explains); the gate's three live
+        scripts there and one sweep pin were updated. (a) is done: [`evidence/INDEX.tsv`](../../evidence/INDEX.tsv)
+        from tools/evidence_index.py, `evidence-index-check` in precommit and the static gate. Of 3482 .out files:
+        259 stated, 153 inferred by name, 485 by a citing line, 2585 unknown.
+        ➡️ Left: (b) the header stamped by the shared writers; (c) the commit check for a newly cited output;
+        moving the live scripts in evidence/ (kwknife.py, tapecorpus_run.py, filed_row_sweep.py, paint_stopwatch.py,
+        ngram_sweep.py, diskcorpus_run.py, knife_guard.py) to tools/ or probes/; step 4.

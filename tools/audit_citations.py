@@ -271,7 +271,7 @@ LISTING_MIN_RUN = 2
 # difference either way), so the sweep cannot drift from what is tracked without
 # the floor below noticing.
 SWEEP_EXTS = (".md", ".asm", ".inc", ".py", ".tcl", ".txt", ".bas", ".yml")
-SWEEP_SKIP = {"build", "evidence", ".git", ".claude", "__pycache__", ".vscode"}
+SWEEP_SKIP = {"build", "evidence", "scratch", ".git", ".claude", "__pycache__", ".vscode"}
 MIN_SWEEP_FILES = 600
 LISTING_ALLOW = ROOT / "tools" / "citations-listing-allow.txt"
 

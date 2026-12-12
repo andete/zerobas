@@ -59,9 +59,9 @@ restarts the count: an "unchanged" answer, GETDPB and MTOFF do not. The DPB it f
 
 Raw logs: one hex record per case (the registers after the call and the buffer bytes it touched); the cases are listed in the probe's header comment.
 - First call and read: [NMS 1200](https://github.com/andete/zerobas/blob/820331d06e5c/scratchpad/XDENT1_run1.out) · [probe](https://github.com/andete/zerobas/blob/22819fd86d83/probes/bios/spec/xdent1.asm)
-- The window: 48 and 96 interrupts: [NMS 1200](https://github.com/andete/zerobas/blob/820331d06e5c/scratchpad/XDENT3_run1.out) · [probe](https://github.com/andete/zerobas/blob/22819fd86d83/probes/bios/spec/xdent3.asm)
-- An empty drive: [NMS 1200](https://github.com/andete/zerobas/blob/820331d06e5c/scratchpad/XDENT5_run1.out) · [probe](https://github.com/andete/zerobas/blob/22819fd86d83/probes/bios/spec/xdent5.asm)
-- The window on both machines: [CF-3300](https://github.com/andete/zerobas/blob/4946bce463df/scratchpad/XDENT8_cf3300.out), [NMS 1200](https://github.com/andete/zerobas/blob/4946bce463df/scratchpad/XDENT8_run1.out) · [probe](https://github.com/andete/zerobas/blob/22819fd86d83/probes/bios/spec/xdent8.asm)
+- The window: 48 and 96 interrupts: [NMS 1200](https://github.com/andete/zerobas/blob/820331d06e5c/scratchpad/XDENT3_run1.out) · [probe](https://github.com/andete/zerobas/blob/62bf6fe9a651/probes/bios/spec/xdent3.asm)
+- An empty drive: [NMS 1200](https://github.com/andete/zerobas/blob/820331d06e5c/scratchpad/XDENT5_run1.out) · [probe](https://github.com/andete/zerobas/blob/62bf6fe9a651/probes/bios/spec/xdent5.asm)
+- The window on both machines: [CF-3300](https://github.com/andete/zerobas/blob/4946bce463df/scratchpad/XDENT8_cf3300.out), [NMS 1200](https://github.com/andete/zerobas/blob/4946bce463df/scratchpad/XDENT8_run1.out) · [probe](https://github.com/andete/zerobas/blob/62bf6fe9a651/probes/bios/spec/xdent8.asm)
 
 ## Not yet measured
 

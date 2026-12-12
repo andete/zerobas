@@ -30,7 +30,7 @@ A float argument is truncated toward zero first. The string is built through BAS
 
 ## Evidence
 
-[the MKI$ page, with its measurements](https://github.com/andete/zerobas/blob/a09d21b32711/docs/keywords/MKI$.md)
+[the MKI$ page, with its measurements](https://github.com/andete/zerobas/blob/62bf6fe9a651/docs/keywords/MKI$.md)
 
 ## Not yet measured
 

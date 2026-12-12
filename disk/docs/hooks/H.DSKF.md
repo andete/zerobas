@@ -27,7 +27,7 @@ The answer is an integer: free clusters, which on a 720 KB disk are kilobytes (7
 
 ## Evidence
 
-[the DSKF page, with its measurements](https://github.com/andete/zerobas/blob/8525679eaf65/docs/keywords/DSKF.md)
+[the DSKF page, with its measurements](https://github.com/andete/zerobas/blob/62bf6fe9a651/docs/keywords/DSKF.md)
 
 ## Not yet measured
 

@@ -58,7 +58,7 @@ with A = 2 and the carry set. Tracked as D-GETDPBMEDIA.
 
 Raw logs: one hex record per case (the registers after the call and the buffer bytes it touched); the cases are listed in the probe's header comment.
 - $F9: [NMS 1200](https://github.com/andete/zerobas/blob/820331d06e5c/scratchpad/XDENT1_run1.out) · [probe](https://github.com/andete/zerobas/blob/22819fd86d83/probes/bios/spec/xdent1.asm)
-- $F9 with C $F8, and again after 3.5 s idle (cases 1 and 6; the other cases are DSKCHG's): [CF-3300](https://github.com/andete/zerobas/blob/34fb3e91a140/scratchpad/XDENT3_cf3300_gdp.out) · [probe](https://github.com/andete/zerobas/blob/22819fd86d83/probes/bios/spec/xdent3.asm)
+- $F9 with C $F8, and again after 3.5 s idle (cases 1 and 6; the other cases are DSKCHG's): [CF-3300](https://github.com/andete/zerobas/blob/34fb3e91a140/scratchpad/XDENT3_cf3300_gdp.out) · [probe](https://github.com/andete/zerobas/blob/62bf6fe9a651/probes/bios/spec/xdent3.asm)
 - Every media byte $F8–$FF: [NMS 1200](https://github.com/andete/zerobas/blob/820331d06e5c/scratchpad/XDENT2_run1.out) · [probe](https://github.com/andete/zerobas/blob/22819fd86d83/probes/bios/spec/xdent2.asm)
 
 ## Not yet measured

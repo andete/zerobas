@@ -44,7 +44,7 @@ import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 os.chdir(ROOT)
-_spec = importlib.util.spec_from_file_location("pcs", "scratchpad/pair_carve_scout.py")
+_spec = importlib.util.spec_from_file_location("pcs", "evidence/pair_carve_scout.py")
 pcs = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(pcs)
 
@@ -124,7 +124,7 @@ def main() -> int:
     if not scored:
         print("   (nothing at those thresholds)")
     print(f"\n{live} of the top {min(top, len(scored))} can pay for themselves.")
-    print("\U0001f534 READ scratchpad/pair_carve_scout.py's DOCSTRING FIRST -- overlap, "
+    print("\U0001f534 READ evidence/pair_carve_scout.py's DOCSTRING FIRST -- overlap, "
           "the net ceiling, the source-line site count and the three hazards all "
           "apply here unchanged and are not restated per row.")
     return 0

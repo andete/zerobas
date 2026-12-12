@@ -13,8 +13,9 @@ is moved here and committed together with the citation.
 
 The files are kept as the exact bytes that were cited, so they are never edited afterwards. That is why
 paths inside them name this directory by its former name, `scratchpad/`: read `scratchpad/X` as
-`evidence/X`. A few live tools here are maintained like any other code (the keyword knives, the tape
-corpus runner, the filed-row sweep) and use the current name.
+`evidence/X`. A script the gate runs from here (the keyword knives, the tape corpus runner, the filed-row
+sweep, a script whose `--selftest` selftest-check runs) is live code: it is maintained like any other and
+uses the current name.
 
 [INDEX.tsv](INDEX.tsv) has one row per file: the commit that added it, what produced it with which arguments
 on which machine, and how sure that is (stated in the file, inferred from its name or a citing line, or

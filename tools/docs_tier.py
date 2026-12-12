@@ -41,7 +41,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 # the units that read prose (measured; see the docstring). tiers-md-check is a POSTCHECK in run_gates.
 DOCS_UNITS = ("basic-reloc", "wall-assertion-check", "ram-map-check", "size-check", "session-path-check",
-              "tracked-inputs-check", "line-citation-check", "todo-marker-check", "todo-items-check",
+              "tracked-inputs-check", "line-citation-check", "todo-marker-check", "todo-items-check", "evidence-index-check",
               "filed-pin-check", "bios-spec-index-check", "kw-spec-index-check", "tool-index-check", "disk-docs-links-check",
               "tiers-md-check")
 # selftest-check runs ~90 scripts' --selftest (~3.5 min) and none of them reads prose, so the DOCS tier leaves it out.
@@ -57,7 +57,7 @@ tool-index-check disk-docs-links-check asm-warn-check
 spec-rules-check spec-live shared-body-check probe-reach-check battery-membership-check fixture-integrity-check
 hook-equate-check preflight-check latch-check diskdep-check switch-build-check patch-freshness-check refcache-check
 knife-guard-check knife-rom-guard-check selftest-check deffn-selftest probe-sides-selftest z80flow-selftest
-tiers-md-check inputs-unchanged-check""".split())
+tiers-md-check inputs-unchanged-check evidence-index-check""".split())
 
 ALLOW = (re.compile(r"^docs/(?:[^/]+/)*[^/]+\.md$"),
          re.compile(r"^todo/(?:open|done|history)/[^/]+\.md$"),

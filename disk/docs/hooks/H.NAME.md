@@ -34,7 +34,7 @@ On a write-protected disk the references raise 68 (Disk write protected); ours r
 
 ## Evidence
 
-[the NAME page, with its measurements](https://github.com/andete/zerobas/blob/95f62ef9a4e8/docs/keywords/NAME.md)
+[the NAME page, with its measurements](https://github.com/andete/zerobas/blob/62bf6fe9a651/docs/keywords/NAME.md)
 
 ## Not yet measured
 
