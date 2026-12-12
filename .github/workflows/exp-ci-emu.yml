@@ -54,3 +54,10 @@ jobs:
           timeout 120 xvfb-run -a openmsx -machine zerobas_MSX1 -command "set sound_driver null" -script boot.tcl || echo "openmsx rc=$?"
           echo "elapsed $(( $(date +%s) - start )) s"
           cat screen.txt || echo "no screen.txt"
+      - name: Install the gate's zerobas machines
+        run: make repack-machine CBIOS=../cbios
+      - name: prec-acceptance, VG-8020 answers replayed from tests/recorded/
+        run: |
+          start=$(date +%s)
+          ZEROBAS_RECORDED=replay make prec-acceptance CBIOS=../cbios
+          echo "elapsed $(( $(date +%s) - start )) s"
