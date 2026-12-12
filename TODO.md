@@ -6,7 +6,7 @@ technical rulings) are in [docs/roadmap.md](docs/roadmap.md); the history in [to
 archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `python3 tools/todo_items.py --new` /
 `--close`; cite an item by its file, never by a line of this page.
 
-## Open (218)
+## Open (216)
 
 ### TIER 1 (20)
 
@@ -66,10 +66,8 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [ ] **D-LOOPPROF — Where a plain statement's time goes: five measured levers** -> [D-LOOPPROF](todo/open/D-LOOPPROF.md) <!-- item:open/D-LOOPPROF -->
 - [ ] **D-GOSUBT5 — GOSUB's keyword-alone time regressed from 0.78x to 1.1x the VG-8020's** -> [D-GOSUBT5](todo/open/D-GOSUBT5.md) <!-- item:open/D-GOSUBT5 -->
 
-### TIER 6 (108)
+### TIER 6 (106)
 
-- [ ] **D-STAGEERAFNK — CALL SYSTEM's key row through ERAFNK, not by hand; staged in zerobas for C-BIOS** -> [D-STAGEERAFNK](todo/open/D-STAGEERAFNK.md) <!-- item:open/D-STAGEERAFNK -->
-- [ ] **D-STAGEHOKVLD — HOKVLD bit 0: find whose job it is; if the main BIOS's, stage it in zerobas for C-BIOS** -> [D-STAGEHOKVLD](todo/open/D-STAGEHOKVLD.md) <!-- item:open/D-STAGEHOKVLD -->
 - [ ] **D-DATEDEL — DEL in the boot date prompt: C-BIOS's INLIN deletes where the references' does not** -> [D-DATEDEL](todo/open/D-DATEDEL.md) <!-- item:open/D-DATEDEL -->
 - [ ] **D-LPTFIELD — FIELD on a file opened to LPT: raises 61 (Bad file mode); the reference 5** -> [D-LPTFIELD](todo/open/D-LPTFIELD.md) <!-- item:open/D-LPTFIELD -->
 - [ ] **D-FPMULBCD — fp_mul with an invalid BCD digit (> 9): the new loop's leftmost cell can differ** -> [D-FPMULBCD](todo/open/D-FPMULBCD.md) <!-- item:open/D-FPMULBCD -->
@@ -256,8 +254,10 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [ ] **Standing budget: spend up to 20 B of main page 1 on a measured divergence without asking** -> [X-STANDING-BUDGET-JOOST-2026-09-09](todo/open/X-STANDING-BUDGET-JOOST-2026-09-09.md) <!-- item:open/X-STANDING-BUDGET-JOOST-2026-09-09 -->
 - [ ] **The negative-EXP deviation is wider than §12.9 recorded, and it is deliberate** -> [X-THE-NEGATIVE-EXP-DEVIATION-IS-WIDER](todo/open/X-THE-NEGATIVE-EXP-DEVIATION-IS-WIDER.md) <!-- item:open/X-THE-NEGATIVE-EXP-DEVIATION-IS-WIDER -->
 
-## Done (145)
+## Done (147)
 
+- [x] **D-STAGEHOKVLD — HOKVLD bit 0: find whose job it is; if the main BIOS's, stage it in zerobas for C-BIOS** -> [D-STAGEHOKVLD](todo/done/D-STAGEHOKVLD.md) <!-- item:done/D-STAGEHOKVLD -->
+- [x] **D-STAGEERAFNK — CALL SYSTEM's key row through ERAFNK, not by hand; staged in zerobas for C-BIOS** -> [D-STAGEERAFNK](todo/done/D-STAGEERAFNK.md) <!-- item:done/D-STAGEERAFNK -->
 - [x] **D-DISKROMGUIDE — Enough documentation that writing a new disk ROM from scratch is almost trivial** -> [D-DISKROMGUIDE](todo/done/D-DISKROMGUIDE.md) <!-- item:done/D-DISKROMGUIDE -->
 - [x] **D-FULLRED — Eight gates red in FULL since 79d936670 (12-08); CALL SYSTEM loses an open file's data** -> [D-FULLRED](todo/done/D-FULLRED.md) <!-- item:done/D-FULLRED -->
 - [x] **D-NAMEWP — NAME on a write-protected disk raises error 0 here; the references raise 68** -> [D-NAMEWP](todo/done/D-NAMEWP.md) <!-- item:done/D-NAMEWP -->

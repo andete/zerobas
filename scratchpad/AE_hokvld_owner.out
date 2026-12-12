@@ -1,0 +1,20 @@
+# Who sets HOKVLD bit 0 ($FB20)? A write watch on $FB20 for the first 20 s of boot: time, PC, the value written,
+# and the slots of pages 0 and 1 (registers and slot state only). The value after 20 s first.
+== Philips_VG_8020, no disk drive
+final FB20=00
+0.327 PC=036A val=FF p0=0 X p1=0 X
+0.327 PC=036D val=00 p0=0 X p1=0 X
+0.631 PC=03B6 val=00 p0=0 X p1=0 X
+== Philips_VG_8020 -ext Philips_NMS_1200
+final FB20=01
+0.327 PC=036A val=FF p0=0 X p1=0 X
+0.327 PC=036D val=00 p0=0 X p1=0 X
+0.631 PC=03B6 val=00 p0=0 X p1=0 X
+4.952 PC=5783 val=01 p0=0 X p1=1 X
+== National_CF-3300
+final FB20=01
+0.327 PC=036A val=00 p0=0 X p1=0 X
+0.327 PC=036D val=FF p0=0 X p1=0 X
+0.632 PC=03B6 val=00 p0=0 X p1=0 X
+3.795 PC=5783 val=01 p0=0 X p1=3 1
+# Without a disk ROM the bit stays 0; with one it is set from page 1 in the disk ROM's slot. It is the disk ROM's job.

@@ -383,7 +383,8 @@ set_ramad:
                 ; HOKVLD bit 0, "the EXTBIO hook is valid": both references read 1 there from the Disk
                 ; BASIC prompt on, with EXTBIO ($FFCA) still five RETs. Software that extends the BIOS
                 ; (MemMan's installer) asks through EXTBIO only when the bit says it may. The hook
-                ; stays C-BIOS's RET fill.
+                ; stays C-BIOS's RET fill. Without a disk ROM the VG-8020 leaves the bit 0; with one the disk ROM
+                ; sets it (scratchpad/AE_hokvld_owner.out).
                 ; Evidence: scratchpad/strout_run.out.
                 ld      hl, HOKVLD
                 set     0, (hl)

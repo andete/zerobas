@@ -5,6 +5,7 @@
       [`wrrun_parked.patch`](../../scratchpad/copyruns/wrrun_parked.patch) (on b9ca94a39): wr_run writes whole sectors
       straight from the DTA with one DSKIO per run, extending the chain as it goes. Measured on a scratch build with
       FORMAT stubbed for room: COPY 17.0 s, the copy byte-identical, data writes 6.4 s (13 s per-sector). Needs ~79 B
-      in the $75A5 region. Pick up when bytes turn up (D-STAGEERAFNK / D-STAGEHOKVLD give ~30 B once C-BIOS has them).
+      in the $75A5 region. Pick up when bytes turn up. D-STAGEERAFNK freed 33 B, but in the $5FE5 pad, outside the $75A5 region:
+      usable only by moving routines there (still ~46 B short); HOKVLD stays (the disk ROM's job).
       Before committing: re-run the unit tests and the acceptances wrblkalt, copy, catcopy, p1dta, fdcdi, dskio; check
       the data-write count is 64 (one per sector) in the FDC trace. Context: D-COPYMOTOR's parked section.

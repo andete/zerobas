@@ -1,0 +1,35 @@
+# CALL SYSTEM with CRTCNT := 24 then ERAFNK ($00CC) in place of the hand-written blanking (D-STAGEERAFNK).
+# scratchpad/callsystem_swap.py ~/Documents/msx/msx/disks/test.dsk <machine> sysscreen; after the change:
+== sysscreen National_CF-3300
+   |(SCRMOD 0; CRTCNT,CNSDFG,LINLEN,CSRY,CSRX,LINL40 = 24,0,40,4,3,40)
+   |Ok
+   |CALL SYSTEM
+   |A>
+== sysscreen C-BIOS_MSX1_EU_REPACK_DISK
+   |(SCRMOD 0; CRTCNT,CNSDFG,LINLEN,CSRY,CSRX,LINL40 = 24,0,40,4,3,40)
+   |ZB
+   |CALL SYSTEM
+   |A>
+# before the change (hand blanking):
+== sysscreen C-BIOS_MSX1_EU_REPACK_DISK
+   |(SCRMOD 0; CRTCNT,CNSDFG,LINLEN,CSRY,CSRX,LINL40 = 24,0,40,4,3,40)
+   |ZB
+   |CALL SYSTEM
+   |A>
+# SCREEN 1:WIDTH 32 instead of SCREEN 0:WIDTH 40 (the same probe, that one line changed), after the change:
+== sysscreen National_CF-3300
+   |(SCRMOD 1; CRTCNT,CNSDFG,LINLEN,CSRY,CSRX,LINL40 = 24,0,32,4,3,39)
+   |Ok
+   |CALL SYSTEM
+   |A>
+== sysscreen C-BIOS_MSX1_EU_REPACK_DISK
+   |(SCRMOD 1; CRTCNT,CNSDFG,LINLEN,CSRY,CSRX,LINL40 = 24,0,32,4,3,37)
+   |ZB
+   |CALL SYSTEM
+   |A>
+# Philips_VG_8020 + our disk ROM (openMSX extension zerobas-disk): its own BIOS / MS-BASIC / ERAFNK, after the change:
+== sysscreen Philips_VG_8020
+   |(SCRMOD 0; CRTCNT,CNSDFG,LINLEN,CSRY,CSRX,LINL40 = 24,0,40,4,3,40)
+   |Ok
+   |CALL SYSTEM
+   |A>

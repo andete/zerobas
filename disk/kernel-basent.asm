@@ -290,31 +290,13 @@ hsy_ok:
                 ld      ix,$6C1C            ; MS-BASIC's close-all: the open files written and closed
                 call    CALBAS              ; (scratchpad/AE_clsall.out)
                 di                          ; the DOS boot below runs masked
-                ; The function-key row goes before the disk is tried: at A> the
-                ; CF-3300 has CRTCNT 24 / CNSDFG 0, and after a refused disk BASIC is back without it.
-                ; The 5 above keeps it, as there. Documented work-area cells; the
-                ; row is blanked here because C-BIOS's ERAFNK is not ours to rely on.
-                ; Evidence: scratchpad/callsystem_cells.out.
-                xor     a
-                ld      ($F3DE),a           ; CNSDFG: the key row is hidden
+                ; The function-key row goes before the disk is tried: at A> the CF-3300 has CRTCNT 24 /
+                ; CNSDFG 0, and after a refused disk BASIC is back without it. The 5 above keeps it, as
+                ; there. CRTCNT first: C-BIOS keeps 23 while the row shows, and ERAFNK blanks row CRTCNT.
+                ; Evidence: scratchpad/callsystem_cells.out, scratchpad/AE_callsystem_erafnk.out.
                 ld      a,24
                 ld      ($F3B1),a           ; CRTCNT: the console gets all 24 rows
-                ld      a,($FCAF)           ; SCRMOD: only the two text modes have the row
-                ld      hl,($F3B3)          ; TXTNAM (SCREEN 0) + 23 rows of 40
-                ld      de,23*40
-                ld      bc,40
-                or      a
-                jr      z,hsy_row
-                dec     a
-                jr      nz,hsy_rd
-                ld      hl,($F3BD)          ; T32NAM (SCREEN 1) + 23 rows of 32
-                ld      de,23*32
-                ld      c,32
-hsy_row:
-                add     hl,de
-                ld      a,' '
-                call    $0056               ; FILVRM: the bottom row, blank
-hsy_rd:
+                call    $00CC               ; ERAFNK: CNSDFG 0, the row blanked
                 call    boot_rd             ; drive A's sector 0 to $C000, as INIT does
                 jr      c,hsy_syn
                 jr      nz,hsy_syn
