@@ -1,0 +1,419 @@
+# The boot date question's line editor: the editing keys on both references, zerobas before (its own
+# editor) and after (the BIOS's INLIN), and every screen row of the six answers (blank rows kept).
+# scratchpad/bootdate_probe.py <machine> edit | BD_ROWS=1 scratchpad/bootdate_probe.py <machine>
+
+## VG-8020 + NMS 1200, editing keys
+bs         eu  answer='1-2-91\\x080' stamp=1990-01-02
+     T20:   Enter date (M-D-Y):
+     T26:   Disk BASIC version 1.0 /   Ok /   color  auto   goto   list   run
+left       eu  answer='1-2-91\\x1d0' stamp=1990-01-02
+     T20:   Enter date (M-D-Y):
+     T26:   Disk BASIC version 1.0 /   Ok /   color  auto   goto   list   run
+del        eu  answer='1-2-990\\x1d\\x1d\\x1d\\x7f' stamp=None
+     T20:   Enter date (M-D-Y):
+     T26:   Enter date (M-D-Y):1-2- /   Invalid date /   Enter date (M-D-Y):
+ctrlu      eu  answer='5-5-55\\x151-2-90' stamp=1990-01-02
+     T20:   Enter date (M-D-Y):
+     T26:   Disk BASIC version 1.0 /   Ok /   color  auto   goto   list   run
+ctrle      eu  answer='1-2-9055\\x1d\\x1d\\x05' stamp=1990-01-02
+     T20:   Enter date (M-D-Y):
+     T26:   Disk BASIC version 1.0 /   Ok /   color  auto   goto   list   run
+long       eu  answer='1-2-90                                        ' stamp=1990-01-02
+     T20:   Enter date (M-D-Y):
+     T26:   Enter date (M-D-Y):1-2-90
+done
+
+## CF-3300, editing keys (asks Y-M-D: every answer here is Invalid date; the echo shows the editor)
+bs         jp  answer='1-2-91\\x080' stamp=None
+     T20:   Enter date ( - - ):
+     T26:   Enter date ( - - ):1-2-90 /   Invalid date /   Enter date ( - - ):
+left       jp  answer='1-2-91\\x1d0' stamp=None
+     T20:   Enter date ( - - ):
+     T26:   Enter date ( - - ):1-2-90 /   Invalid date /   Enter date ( - - ):
+del        jp  answer='1-2-990\\x1d\\x1d\\x1d\\x7f' stamp=None
+     T20:   Enter date ( - - ):
+     T26:   Enter date ( - - ):1-2- /   Invalid date /   Enter date ( - - ):
+ctrlu      jp  answer='5-5-55\\x151-2-90' stamp=None
+     T20:   Enter date ( - - ):
+     T26:   Enter date ( - - ):1-2-90 /   Invalid date /   Enter date ( - - ):
+ctrle      jp  answer='1-2-9055\\x1d\\x1d\\x05' stamp=None
+     T20:   Enter date ( - - ):
+     T26:   Enter date ( - - ):1-2-90^E /   Invalid date /   Enter date ( - - ):
+long       jp  answer='1-2-90                                        ' stamp=None
+     T20:   Enter date ( - - ):
+     T26:   Enter date ( - - ):1-2-90
+done
+
+## zerobas BEFORE (own line editor), editing keys
+bs         zb  answer='1-2-91\\x080' stamp=1990-01-02
+     T20:   Enter date (M-D-Y):
+     T26:   ZB Disk BASIC 1.0 /   ZB /   color  auto   goto   list   run
+left       zb  answer='1-2-91\\x1d0' stamp=None
+     T20:   Enter date (M-D-Y):
+     T26:   Enter date (M-D-Y):1-2-910 /   Invalid date /   Enter date (M-D-Y):
+del        zb  answer='1-2-990\\x1d\\x1d\\x1d\\x7f' stamp=None
+     T20:   Enter date (M-D-Y):
+     T26:   Enter date (M-D-Y):1-2-99 /   Invalid date /   Enter date (M-D-Y):
+ctrlu      zb  answer='5-5-55\\x151-2-90' stamp=None
+     T20:   Enter date (M-D-Y):
+     T26:   Enter date (M-D-Y):5-5-551-2-90 /   Invalid date /   Enter date (M-D-Y):
+ctrle      zb  answer='1-2-9055\\x1d\\x1d\\x05' stamp=None
+     T20:   Enter date (M-D-Y):
+     T26:   Enter date (M-D-Y):1-2-9055 /   Invalid date /   Enter date (M-D-Y):
+long       zb  answer='1-2-90                                        ' stamp=None
+     T20:   Enter date (M-D-Y):
+     T26:   Enter date (M-D-Y):1-2-90
+done
+
+## zerobas AFTER (INLIN), editing keys
+bs         zb  answer='1-2-91\\x080' stamp=1990-01-02
+     T20:   Enter date (M-D-Y):
+     T26:   ZB Disk BASIC 1.0 /   ZB /   color  auto   goto   list   run
+     row  0|  zerobas version 0.1
+     row  1|  clean-room MSX1 BASIC
+     row  2|
+     row  3|
+     row  4|  ZB Disk BASIC 1.0
+     row  5|  ZB
+     row  6|
+     row  7|
+     row  8|
+     row  9|
+     row 10|
+     row 11|
+     row 12|
+     row 13|
+     row 14|
+     row 15|
+     row 16|
+     row 17|
+     row 18|
+     row 19|
+     row 20|
+     row 21|
+     row 22|
+     row 23|  color  auto   goto   list   run
+left       zb  answer='1-2-91\\x1d0' stamp=1990-01-02
+     T20:   Enter date (M-D-Y):
+     T26:   ZB Disk BASIC 1.0 /   ZB /   color  auto   goto   list   run
+     row  0|  zerobas version 0.1
+     row  1|  clean-room MSX1 BASIC
+     row  2|
+     row  3|
+     row  4|  ZB Disk BASIC 1.0
+     row  5|  ZB
+     row  6|
+     row  7|
+     row  8|
+     row  9|
+     row 10|
+     row 11|
+     row 12|
+     row 13|
+     row 14|
+     row 15|
+     row 16|
+     row 17|
+     row 18|
+     row 19|
+     row 20|
+     row 21|
+     row 22|
+     row 23|  color  auto   goto   list   run
+del        zb  answer='1-2-990\\x1d\\x1d\\x1d\\x7f' stamp=1990-01-02
+     T20:   Enter date (M-D-Y):
+     T26:   ZB Disk BASIC 1.0 /   ZB /   color  auto   goto   list   run
+     row  0|  zerobas version 0.1
+     row  1|  clean-room MSX1 BASIC
+     row  2|
+     row  3|
+     row  4|  ZB Disk BASIC 1.0
+     row  5|  ZB
+     row  6|
+     row  7|
+     row  8|
+     row  9|
+     row 10|
+     row 11|
+     row 12|
+     row 13|
+     row 14|
+     row 15|
+     row 16|
+     row 17|
+     row 18|
+     row 19|
+     row 20|
+     row 21|
+     row 22|
+     row 23|  color  auto   goto   list   run
+ctrlu      zb  answer='5-5-55\\x151-2-90' stamp=1990-01-02
+     T20:   Enter date (M-D-Y):
+     T26:   ZB Disk BASIC 1.0 /   ZB /   color  auto   goto   list   run
+     row  0|  zerobas version 0.1
+     row  1|  clean-room MSX1 BASIC
+     row  2|
+     row  3|
+     row  4|  ZB Disk BASIC 1.0
+     row  5|  ZB
+     row  6|
+     row  7|
+     row  8|
+     row  9|
+     row 10|
+     row 11|
+     row 12|
+     row 13|
+     row 14|
+     row 15|
+     row 16|
+     row 17|
+     row 18|
+     row 19|
+     row 20|
+     row 21|
+     row 22|
+     row 23|  color  auto   goto   list   run
+ctrle      zb  answer='1-2-9055\\x1d\\x1d\\x05' stamp=1990-01-02
+     T20:   Enter date (M-D-Y):
+     T26:   ZB Disk BASIC 1.0 /   ZB /   color  auto   goto   list   run
+     row  0|  zerobas version 0.1
+     row  1|  clean-room MSX1 BASIC
+     row  2|
+     row  3|
+     row  4|  ZB Disk BASIC 1.0
+     row  5|  ZB
+     row  6|
+     row  7|
+     row  8|
+     row  9|
+     row 10|
+     row 11|
+     row 12|
+     row 13|
+     row 14|
+     row 15|
+     row 16|
+     row 17|
+     row 18|
+     row 19|
+     row 20|
+     row 21|
+     row 22|
+     row 23|  color  auto   goto   list   run
+long       zb  answer='1-2-90                                        ' stamp=1990-01-02
+     T20:   Enter date (M-D-Y):
+     T26:   Enter date (M-D-Y):1-2-90
+     row  0|
+     row  1|  Enter date (M-D-Y):1-2-90
+done
+
+## VG-8020 + NMS 1200, the six answers, every row
+valid      eu  answer='1-2-90'     stamp=1990-01-02
+     T20:   Enter date (M-D-Y):
+     T26:   Disk BASIC version 1.0 /   Ok /   color  auto   goto   list   run
+     row  0|  MSX BASIC version 1.0
+     row  1|  Copyright 1983 by Microsoft
+     row  2|  23432 Bytes free
+     row  3|  Disk BASIC version 1.0
+     row  4|  Ok
+     row  5|
+     row  6|
+     row  7|
+     row  8|
+     row  9|
+     row 10|
+     row 11|
+     row 12|
+     row 13|
+     row 14|
+     row 15|
+     row 16|
+     row 17|
+     row 18|
+     row 19|
+     row 20|
+     row 21|
+     row 22|
+     row 23|  color  auto   goto   list   run
+empty      eu  answer=''           stamp=1984-01-01
+     T20:   Enter date (M-D-Y):
+     T26:   Disk BASIC version 1.0 /   Ok /   color  auto   goto   list   run
+     row  0|  MSX BASIC version 1.0
+     row  1|  Copyright 1983 by Microsoft
+     row  2|  23432 Bytes free
+     row  3|  Disk BASIC version 1.0
+     row  4|  Ok
+     row  5|
+     row  6|
+     row  7|
+     row  8|
+     row  9|
+     row 10|
+     row 11|
+     row 12|
+     row 13|
+     row 14|
+     row 15|
+     row 16|
+     row 17|
+     row 18|
+     row 19|
+     row 20|
+     row 21|
+     row 22|
+     row 23|  color  auto   goto   list   run
+month13    eu  answer='13-2-90'    stamp=None
+     T20:   Enter date (M-D-Y):
+     T26:   Enter date (M-D-Y):13-2-90 /   Invalid date /   Enter date (M-D-Y):
+     row  0|
+     row  1|  Enter date (M-D-Y):13-2-90
+     row  2|  Invalid date
+     row  3|  Enter date (M-D-Y):
+feb29      eu  answer='2-29-91'    stamp=None
+     T20:   Enter date (M-D-Y):
+     T26:   Enter date (M-D-Y):2-29-91 /   Invalid date /   Enter date (M-D-Y):
+     row  0|
+     row  1|  Enter date (M-D-Y):2-29-91
+     row  2|  Invalid date
+     row  3|  Enter date (M-D-Y):
+year2digit eu  answer='3-4-5'      stamp=2005-03-04
+     T20:   Enter date (M-D-Y):
+     T26:   Disk BASIC version 1.0 /   Ok /   color  auto   goto   list   run
+     row  0|  MSX BASIC version 1.0
+     row  1|  Copyright 1983 by Microsoft
+     row  2|  23432 Bytes free
+     row  3|  Disk BASIC version 1.0
+     row  4|  Ok
+     row  5|
+     row  6|
+     row  7|
+     row  8|
+     row  9|
+     row 10|
+     row 11|
+     row 12|
+     row 13|
+     row 14|
+     row 15|
+     row 16|
+     row 17|
+     row 18|
+     row 19|
+     row 20|
+     row 21|
+     row 22|
+     row 23|  color  auto   goto   list   run
+junk       eu  answer='XYZ'        stamp=None
+     T20:   Enter date (M-D-Y):
+     T26:   Enter date (M-D-Y):XYZ /   Invalid date /   Enter date (M-D-Y):
+     row  0|
+     row  1|  Enter date (M-D-Y):XYZ
+     row  2|  Invalid date
+     row  3|  Enter date (M-D-Y):
+done
+
+## zerobas AFTER, the six answers, every row
+valid      zb  answer='1-2-90'     stamp=1990-01-02
+     T20:   Enter date (M-D-Y):
+     T26:   ZB Disk BASIC 1.0 /   ZB /   color  auto   goto   list   run
+     row  0|  zerobas version 0.1
+     row  1|  clean-room MSX1 BASIC
+     row  2|
+     row  3|
+     row  4|  ZB Disk BASIC 1.0
+     row  5|  ZB
+     row  6|
+     row  7|
+     row  8|
+     row  9|
+     row 10|
+     row 11|
+     row 12|
+     row 13|
+     row 14|
+     row 15|
+     row 16|
+     row 17|
+     row 18|
+     row 19|
+     row 20|
+     row 21|
+     row 22|
+     row 23|  color  auto   goto   list   run
+empty      zb  answer=''           stamp=1984-01-01
+     T20:   Enter date (M-D-Y):
+     T26:   ZB Disk BASIC 1.0 /   ZB /   color  auto   goto   list   run
+     row  0|  zerobas version 0.1
+     row  1|  clean-room MSX1 BASIC
+     row  2|
+     row  3|
+     row  4|  ZB Disk BASIC 1.0
+     row  5|  ZB
+     row  6|
+     row  7|
+     row  8|
+     row  9|
+     row 10|
+     row 11|
+     row 12|
+     row 13|
+     row 14|
+     row 15|
+     row 16|
+     row 17|
+     row 18|
+     row 19|
+     row 20|
+     row 21|
+     row 22|
+     row 23|  color  auto   goto   list   run
+month13    zb  answer='13-2-90'    stamp=None
+     T20:   Enter date (M-D-Y):
+     T26:   Enter date (M-D-Y):13-2-90 /   Invalid date /   Enter date (M-D-Y):
+     row  0|
+     row  1|  Enter date (M-D-Y):13-2-90
+     row  2|  Invalid date
+     row  3|  Enter date (M-D-Y):
+feb29      zb  answer='2-29-91'    stamp=None
+     T20:   Enter date (M-D-Y):
+     T26:   Enter date (M-D-Y):2-29-91 /   Invalid date /   Enter date (M-D-Y):
+     row  0|
+     row  1|  Enter date (M-D-Y):2-29-91
+     row  2|  Invalid date
+     row  3|  Enter date (M-D-Y):
+year2digit zb  answer='3-4-5'      stamp=2005-03-04
+     T20:   Enter date (M-D-Y):
+     T26:   ZB Disk BASIC 1.0 /   ZB /   color  auto   goto   list   run
+     row  0|  zerobas version 0.1
+     row  1|  clean-room MSX1 BASIC
+     row  2|
+     row  3|
+     row  4|  ZB Disk BASIC 1.0
+     row  5|  ZB
+     row  6|
+     row  7|
+     row  8|
+     row  9|
+     row 10|
+     row 11|
+     row 12|
+     row 13|
+     row 14|
+     row 15|
+     row 16|
+     row 17|
+     row 18|
+     row 19|
+     row 20|
+     row 21|
+     row 22|
+     row 23|  color  auto   goto   list   run
+junk       zb  answer='XYZ'        stamp=None
+     T20:   Enter date (M-D-Y):
+     T26:   Enter date (M-D-Y):XYZ /   Invalid date /   Enter date (M-D-Y):
+     row  0|
+     row  1|  Enter date (M-D-Y):XYZ
+     row  2|  Invalid date
+     row  3|  Enter date (M-D-Y):
+done

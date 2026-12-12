@@ -700,10 +700,10 @@ BIOS_CHGET      equ     $009F   ; MSX2 TH BIOS: wait for a key, A = its code
 BIOS_INITXT     equ     $006C   ; MSX2 TH BIOS: SCREEN 0 (TEXT1), cleared, cursor home
 BD_LINL40       equ     $F3AE   ; MSX2 TH work area: LINL40, SCREEN 0's width (1 B)
 BD_SCNCNT       equ     $F3F6   ; MSX work area: SCNCNT, the key-scan countdown (1 B)
-BD_LINE         equ     SECTOR_BUF          ; the typed line (own choice: scratch --
+BD_INLIN        equ     $00B1   ; MSX2 TH BIOS: INLIN, a line from the screen editor into BUF
+BD_LINE         equ     $F55E   ; MSX2 TH work area: BUF, INLIN's line, 0-terminated
+BD_DAY          equ     SECTOR_BUF          ; the day, while the rest is parsed (1 B; own choice: scratch --
                                             ; the BASENT path skips the boot read)
-BD_MAX          equ     24                  ; own choice: the longest line kept
-BD_DAY          equ     BD_LINE + BD_MAX + 1 ; the day, while the rest is parsed (1 B)
 BD_MON          equ     BD_DAY + 1          ; the month (1 B) -- MUST follow BD_DAY:
                                             ; bp_set loads both as one word (E, D)
 
@@ -750,9 +750,12 @@ bd_ask_date:                                ; an empty drive enters here (no AUT
                 ld      hl, bd_prompt
 bd_ask:
                 call    hke_pr
-                ei                          ; CHGET waits on the keyboard interrupt
-                call    bd_line             ; B = its length
-                ld      a, b
+                ei                          ; the keyboard interrupt feeds INLIN
+                ; The line is read with the BIOS's screen editor, from the cursor on: on the VG-8020 cursor-left
+                ; then a key overwrites, CTRL-U erases the line and CTRL-E its end, as INLIN does.
+                ; Evidence: scratchpad/AE_bootdate_edit.out.
+                call    BD_INLIN            ; CTRL-STOP: an empty line
+                ld      a, (BD_LINE)
                 or      a
                 jr      z, bd_done          ; RETURN alone: the date stays
                 call    bd_parse
@@ -762,45 +765,6 @@ bd_ask:
                 jr      bd_ask
 bd_done:
                 di                          ; INIT runs masked (the slot scan's DI)
-                ret
-
-; bd_line -- read a line into BD_LINE, echoed: printable keys are kept (up to
-; BD_MAX), BS takes the last one back off the screen (BS, space, BS), other
-; control keys are ignored, RETURN ends it. Out: B = length, BD_LINE 0-terminated.
-bd_line:
-                ld      hl, BD_LINE
-                ld      b, 0
-bl_key:
-                call    BIOS_CHGET          ; changes AF only (CHPUT none)
-                cp      13
-                jr      z, bl_end
-                cp      8
-                jr      z, bl_bs
-                cp      ' '
-                jr      c, bl_key           ; another control key
-                ld      c, a
-                ld      a, b
-                cp      BD_MAX
-                jr      nc, bl_key          ; full: dropped
-                ld      (hl), c
-                inc     hl
-                inc     b
-                ld      a, c
-                call    CHPUT
-                jr      bl_key
-bl_bs:
-                ld      a, b
-                or      a
-                jr      z, bl_key           ; nothing to take back
-                dec     hl
-                dec     b
-                push    hl                  ; back, blank it, back again: the text
-                ld      hl, cinl_bs         ; conin_line_body uses (kernel.asm)
-                call    hke_pr
-                pop     hl
-                jr      bl_key
-bl_end:
-                ld      (hl), 0
                 ret
 
 ; bd_parse -- BD_LINE (0-terminated) as MONTH-DAY[-YEAR]; a date is stored by
@@ -905,8 +869,11 @@ bf_end:
                 cp      1                   ; CF: no digit
                 ret
 
-bd_invalid:     db      13, 10, "Invalid date", 13, 10  ; runs on into bd_prompt
-bd_prompt:      db      "Enter date (M-D-Y):", 0
+; INLIN leaves the cursor on the row after the line, so "Invalid date" stands right under it; the prompt opens
+; with CR LF, below the cleared screen's top row as below "Invalid date" (the VG-8020's rows).
+; Evidence: scratchpad/AE_bootdate_edit.out.
+bd_invalid:     db      "Invalid date"          ; runs on into bd_prompt
+bd_prompt:      db      13, 10, "Enter date (M-D-Y):", 0
 
 ; page-3 slot bridge: br_callf
 ; Third piece of the page-3 slot bridges (see br1_tmpl, pageenv.asm). br_callf: RST 30h's

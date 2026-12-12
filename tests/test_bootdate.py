@@ -10,7 +10,7 @@ form is followed). The PARSE rows are the measured answers (TODO.md D-BOOTDATE,
 scratchpad/bootdate_run.out): what each typed line set, or `Invalid date`.
 Rows marked OWN are own choices the references were not asked about.
 
-The question itself runs with CHGET / CHPUT / INITXT trapped (INITXT must NOT be called since 2026-12-04: the
+The question itself runs with INLIN / CHPUT / INITXT trapped (INITXT must NOT be called since 2026-12-04: the
 prompt asks in the host's start-up screen, cleared with CHR$(12)): keys in, the
 printed bytes and DATE_DAYS out. The marks: $4022 asks only when MSX-DOS never
 started (the mark is not DOS_SIG), MSX-DOS's $50A9 call sets DOS_SIG, and disk
@@ -116,42 +116,45 @@ def run():
         out = m.capture_chput()
         initxt = m.record("BIOS_INITXT")
 
-        def chget(mach):
-            if not queue:
-                raise RuntimeError("the question asked for a key past the script")
-            mach.cpu.a = ord(queue.pop(0))
-        m.trap("BIOS_CHGET", chget)
+        # INLIN ($00B1): one line per call, up to its RETURN, into BUF 0-terminated, HL = BUF - 1; a line "\x03"
+        # is CTRL-STOP (BUF empty, Cy). The screen editor itself is the BIOS's, not under test here.
+        lines = "".join(queue).split("\r")[:-1] if queue else []
+        queue[:] = []
+        def inlin(mach):
+            if not lines:
+                raise RuntimeError("the question asked for a line past the script")
+            ln = lines.pop(0)
+            stop = ln == "\x03"
+            mach.poke(mach.addr("BD_LINE"), (b"" if stop else ln.encode("latin1")) + b"\0")
+            mach.cpu.hl = mach.addr("BD_LINE") - 1
+            mach.cpu.f = (mach.cpu.f & ~1) | (1 if stop else 0)
+        m.trap("BD_INLIN", inlin)
         m.call("basent_resume", hl=start_mark)
-        return bytes(out).decode("latin1"), len(initxt), queue
+        return bytes(out).decode("latin1"), len(initxt), lines
 
     # 2026-12-04 (Joost: "ask in the host start-up screen"): the prompt clears with CHR$(12) through CHPUT and
     # keeps the mode the host's start-up routine left -- INITXT is never called (it forced SCREEN 0 / 37).
     cls = "\x0c"
-    prompt = "Enter date (M-D-Y):"
+    prompt = "\r\nEnter date (M-D-Y):"       # CR LF first: the VG-8020's top row stays blank
     scr, nini, left = ask("1-2-90\r")
-    check(scr == cls + prompt + "1-2-90" and nini == 0 and days() == days_of((1990, 1, 2))
+    check(scr == cls + prompt and nini == 0 and days() == days_of((1990, 1, 2))
           and mark() == 0 and not left,
           f"BD + '1-2-90': screen {scr!r}, INITXT x{nini}, mark {mark():04X} "
-          "(want the prompt, the echo, 1990-01-02, the mark cleared)")
+          "(want the prompt (INLIN echoes), 1990-01-02, the mark cleared)")
     scr, nini, left = ask("\r")
     check(scr == cls + prompt and nini == 0 and days() == BOOT_DAYS and mark() == 0,
           f"BD + RETURN: screen {scr!r}, date kept {days() == BOOT_DAYS}")
+    scr, nini, left = ask("\x03\r")
+    check(scr == cls + prompt and days() == BOOT_DAYS and mark() == 0,
+          f"BD + CTRL-STOP: screen {scr!r}, date kept {days() == BOOT_DAYS} (own: as RETURN alone)")
     scr, nini, left = ask("13-2-90\r\r")
-    check(scr == cls + prompt + "13-2-90\r\nInvalid date\r\n" + prompt
+    check(scr == cls + prompt + "Invalid date" + prompt
           and days() == BOOT_DAYS and nini == 0,
-          f"BD + '13-2-90', RETURN: screen {scr!r} (want Invalid date and the prompt "
-          "again, the screen cleared once, no INITXT)")
-    scr, nini, left = ask("1-3\b2-90\r")
-    check(scr == cls + prompt + "1-3\b \b2-90" and days() == days_of((1990, 1, 2)),
-          f"BD + '1-3', BS, '2-90': screen {scr!r}, "
-          f"{EPOCH + datetime.timedelta(days=days())} (want BS erasing, 1990-01-02)")
-    scr, nini, left = ask("\b\x1c1-2-90\r")
-    check(scr == cls + prompt + "1-2-90" and days() == days_of((1990, 1, 2)),
-          f"BD + BS on an empty line, a cursor key, '1-2-90': screen {scr!r}")
+          f"BD + '13-2-90', RETURN: screen {scr!r} (want Invalid date right under the line -- INLIN "
+          "moved there -- and the prompt again, the screen cleared once, no INITXT)")
     scr, nini, left = ask("1" * 30 + "\r\r")
-    check(scr.startswith(cls + prompt + "1" * 24 + "\r\nInvalid date"),
-          f"BD + 30 digits: {len(scr[len(cls + prompt):].split(chr(13))[0])} echoed "
-          "(want 24 kept, then Invalid date)")
+    check(scr == cls + prompt + "Invalid date" + prompt and days() == BOOT_DAYS,
+          f"BD + 30 digits: screen {scr!r} (want Invalid date)")
     m.poke(m.addr("DISK_FCB_NAME"), b"\0" * 11)
     m.poke_w(req_at, MARK_BD)
     scr, nini, left = ask("", autoexec=True)
