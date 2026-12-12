@@ -696,7 +696,6 @@ dfl_set:
 ; Own code over the published BIOS calls (MSX2 TH: CHGET, CHPUT, INITXT): it runs
 ; in disk INIT, inside main's slot scan, before the sub ROM is found, so the
 ; zerobas line editor is not available.
-BIOS_CHGET      equ     $009F   ; MSX2 TH BIOS: wait for a key, A = its code
 BIOS_INITXT     equ     $006C   ; MSX2 TH BIOS: SCREEN 0 (TEXT1), cleared, cursor home
 BD_LINL40       equ     $F3AE   ; MSX2 TH work area: LINL40, SCREEN 0's width (1 B)
 BD_SCNCNT       equ     $F3F6   ; MSX work area: SCNCNT, the key-scan countdown (1 B)
