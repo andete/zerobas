@@ -20,7 +20,7 @@ Rows:
     ROM image there is untouched;
   * the same record to a page-2 DTA is plain stores, no P1_BLIT;
   * install_f37d installs P1_BLIT too, and the installed routine copies BC bytes
-    HL -> DE and puts the slot-3 subslot register back.
+    HL -> DE with page 1 switched to the RAM and back by two ENASLT calls.
 """
 
 import os
@@ -103,18 +103,23 @@ def run():
     m.poke(p1, b"\x00" * 16)
     m.call("install_f37d")
     m.poke(0xD000, b"ABCDE")
-    m.poke(0xFFFF, bytes([(~0x04) & 0xFF]))      # reads back inverted: page 1 = subslot 1
-    seen = []
+    m.poke(m.addr("RAMAD0") + 1, b"\x83")       # the RAM: slot 3-0
+    m.poke(m.addr("HOOK_SLOT"), b"\x87")        # this ROM: slot 3-1
+    ena = []
+    def enaslt(mach):
+        ena.append((mach.cpu.a, mach.cpu.hl >> 8, mach.peek(0xD100, 1)))
+        mach.cpu.iff = 0                         # the BIOS's ENASLT leaves interrupts off
+    m.trap(0x0024, enaslt)
     c = m.call(p1, hl=0xD000, de=0xD100, bc=5)
     check(m.peek(0xD100, 5) == b"ABCDE" and c.de == 0xD105 and c.hl == 0xD005,
           f"P1_BLIT (installed by install_f37d): copied {m.peek(0xD100, 5)!r}, DE={c.de:04X} "
           "(want ABCDE, D105)")
-    check(m.mem[0xFFFF] == 0x04,
-          f"P1_BLIT: the subslot register written back as ${m.mem[0xFFFF]:02X} (want $04, "
-          "page 1 = the disk ROM again)")
+    check([(a, h) for a, h, _ in ena] == [(0x83, 0x40), (0x87, 0x40)] and ena[0][2] != b"A" and ena[1][2] == b"A",
+          f"P1_BLIT: ENASLT calls {[(hex(a), hex(h)) for a, h, _ in ena]} (want page 1 := the RAM "
+          "($83) before the copy, := this ROM ($87) after it)")
     # D-TPAPTAIL (b): the window is DI'd and the caller's interrupt state comes back
     for iff in (1, 0):
-        m.poke(0xFFFF, bytes([(~0x04) & 0xFF]))
+        m.poke(0xD100, b"\x00" * 5)
         m.cpu.iff = iff
         c = m.call(p1, hl=0xD000, de=0xD100, bc=5)
         check(c.iff == iff, f"P1_BLIT returns with interrupts {'on' if iff else 'off'} as they "

@@ -149,8 +149,16 @@ class Machine:
         if all(n in self.sym for n in need):
             t0, t1 = self.sym["p1_blit_tmpl"], self.sym["p1_blit_end"]
             self.mem[self.sym["P1_BLIT"]:self.sym["P1_BLIT"] + (t1 - t0)] = self.mem[t0:t1]
+            # P1_BLIT switches page 1 with ENASLT ($0024). This memory has no slots, so the model
+            # ENASLT maps nothing; it leaves interrupts off, as the BIOS's does. A test that
+            # watches the calls traps $0024 itself.
+            self.traps.setdefault(0x0024, Machine._enaslt_flat)
         if "subrom_call" in self.sym:
             self._install_subrom_bridge()
+
+    @staticmethod
+    def _enaslt_flat(m):
+        m.cpu.iff = 0
 
     def trap_raise_now(self):
         """Model raise_now (basic/str-engine.asm) for a routine CALLED as a subroutine.

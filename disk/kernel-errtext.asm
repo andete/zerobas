@@ -899,7 +899,7 @@ k_782B:         ret
 ; BIOS-entry arrivals only); own code.
 ;   in:  HL = source, DE = destination, BC = the length
 ;   out: HL / DE past the copy, BC = 0, F as it came in; A not kept
-; Evidence: scratchpad/AE_pagecase_slotw.out, scratchpad/AE_pagecase_bytes.out.
+; Evidence: scratchpad/AE_pagecase_slotw2.out, scratchpad/AE_pagecase_bytes.out.
 p1_blit_tmpl:
                 ld      a, i                ; P/V = IFF2: were interrupts on?
                 jp      pe, P1_BLIT + (pb_iff - p1_blit_tmpl) ; the RAM copy (absolute)
