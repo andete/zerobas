@@ -4,7 +4,7 @@
 ; The sector engine and the BDOS front door: dskio (the $4010 DSKIO entry), the WD2793
 ; drivers (fdc_*), bdos_entry (hands the function number to bdos_tab in kernel.asm), the
 ; DTA cells, calbak (the one inter-slot call back into the main ROM's page 1) and
-; install_p1blit (the page-1 bounce for dskio).
+; install_p1blit (the page-1 mover).
 ; DSKCHG, GETDPB and DSKFMT are elsewhere: dskchg_body and dskfmt_body (kernel.asm),
 ; getdpb (fat.asm), gdp_ext (runtime.asm).
 ; CLEAN-ROOM: every constant, address and algorithm here traces to a public source
@@ -16,6 +16,7 @@
 ; disk/docs/bios/DSKIO.md; the MSX2 TH interface, PROVENANCE.md §FDC / §DSKIO interface. One
 ; physical drive: the drive number is not looked at; the media byte sets the seating (below).
 dskio:
+                push    iy                  ; the transfer's register base (dskio_route); the caller's back at the end
                 ; The media byte (C) decides the seating -- bit 0 two sides, bit 1 eight
                 ; sectors a track -- as on both references, which read a single-sided disk
                 ; past its first tracks. A C below $F8 is not a media ID: our own FAT layer
@@ -35,38 +36,28 @@ dskio_keep:
                 ld      (FDC_DEST), hl
                 call    dbt_clr         ; any transfer invalidates the sequential-read data-buffer tag
                                         ; (A is dead until the pop)
+                ld      a, h
+                add     a, a            ; NC: the buffer starts below $8000
+                call    nc, xb_inst     ; the transfer block to XFER when the page-2 window opens
                 pop     af              ; Cy = the direction
                 jr      c, dskio_write
                 ; --- read path ---
 dskio_next:
                 call    dskio_head      ; count 0: leaves DSKIO; else C/D/E = CHS, HL = dest
-                ; Page-1 bounce: a destination in $4000-$7FFF is our disk ROM under DOS, so
-                ; read into FAT_MBUF, then blit to the real target with page 1 remapped to
-                ; RAM (a3 §8.35).
-                ld      a, h
-                and     $C0
-                cp      $40             ; $4000-$7FFF: bit7=0, bit6=1
-                jr      nz, dskio_rd    ; not page 1 -> direct path
-                ld      (P1_DEST), hl   ; save real page-1 destination
-                ld      hl, FAT_MBUF    ; bounce buffer: $ED95 may hold a WRSEQ's dirty sector
-                ld      (FDC_DEST), hl  ; redirect the FDC to the bounce
-                call    fdc_read_phys
+                call    dskio_route     ; IY; Cy: through FAT_MBUF
+                jr      nc, dskio_rd
+                call    fdc_read_phys   ; into FAT_MBUF
                 jr      c, dr_err
-                call    fdc_di_save     ; a3 §8.36: mask across the page-1 blit too
-                ld      hl, FAT_MBUF    ; P1_BLIT takes HL = source, DE = dest, BC = count
+                ld      hl, FAT_MBUF
                 ld      de, (P1_DEST)
                 ld      bc, 512
-                call    P1_BLIT         ; copy the bounce -> P1_DEST with page1=RAM
-                call    fdc_io_done     ; restore caller IFF after the blit
-                ld      hl, (P1_DEST)
-                ld      de, 512
-                add     hl, de
-                jr      dr_bump         ; dskio_rd's tail
+                call    P1_BLIT         ; to the buffer, page 1 RAM
+                jr      dr_bump
 dskio_rd:
                 call    fdc_read_phys
                 jr      c, dr_err
 dr_bump:
-                call    dskio_bump      ; HL = buf+512, advance for next sector
+                call    dskio_next_hl   ; HL = the buffer + 512; advance for the next sector
                 jr      dskio_next
 ; dskio_head -- the loop head for both directions. Count left: C = sector, D = track,
 ; E = side (lsec_chs), HL = FDC_DEST, return. Count 0: drops the loop's return and leaves
@@ -100,17 +91,25 @@ dskio_err:
                 ld      a, (FDC_CNT)
                 ld      b, a            ; B = sectors not transferred
                 pop     af
+                pop     iy
                 ret                     ; Cy still set, A = error code (dh_none: A = 0, NC)
 ; --- write path -------------------------------------------------------------
 ; Mirrors the read loop: each logical sector -> CHS via lsec_chs, then fdc_write_phys.
 ; Entered from dskio's shared setup, Cy = 1.
 dskio_write:
                 call    dskio_head      ; count 0: leaves DSKIO; else C/D/E = CHS, HL = dest
+                call    dskio_route     ; IY; Cy: through FAT_MBUF
+                jr      nc, dw_go
+                ld      de, FAT_MBUF
+                ld      bc, 512
+                call    P1_BLIT         ; the source to FAT_MBUF, page 1 RAM
+                call    dskio_head      ; C / D / E again; HL = FAT_MBUF
+dw_go:
                 call    fdc_write_phys
                 jr      c, dskio_err
                 call    dskio_verify    ; VERIFY on: the sector is read back; Cy its error
                 jr      c, dskio_err
-                call    dskio_bump      ; HL advanced by 512 on success
+                call    dskio_next_hl   ; HL = the source + 512; advance for the next sector
                 jr      dskio_write
 
 ; fdc_read_phys — read one physical sector into (HL).
@@ -119,7 +118,7 @@ dskio_write:
 ; Selects drive A + side + motor, then seeks and reads, retrying once via a
 ; restore if the first attempt fails (recovers a stale Track register).
 fdc_read_phys:
-                call    fdc_prep        ; DI, select, settle, two attempts
+                call    fdc_prep        ; DI, select, two attempts
 fdc_rp_attempt:
                 call    fdc_seek        ; seek to target track
                 ; issue read-sector and transfer the data
@@ -127,15 +126,14 @@ fdc_rp_attempt:
                 ld      (FDC_SECTOR), a
                 ld      hl, (FDC_DEST)  ; reload buffer start each attempt
                 ld      a, CMD_READ
-                ld      (FDC_STATUS), a
-                call    fdc_read_data_body
+                call    fdc_xfer
                 jr      nc, fdc_io_done ; success: Cy = 0, HL = buffer + 512
                 ; failure: A = error code, Cy = 1
                 call    fdc_again       ; last try: ends at fdc_io_done; else restored
                 jr      fdc_rp_attempt
 
-; fdc_prep: interrupts masked (fdc_di_save), drive A + side (E bit 0) + motor, settle,
-; FDC_TRY = 2, DSK_STAMP := JIFFY. fdc_seek: seek to track D, wait. fdc_again: A / Cy =
+; fdc_prep: interrupts masked (fdc_di_save), drive A + side (E bit 0) + motor, no settle
+; wait (the drive reports ready itself; a wait here costs the next sector's slot), FDC_TRY = 2, DSK_STAMP := JIFFY. fdc_seek: seek to track D, wait. fdc_again: A / Cy =
 ; a failed attempt's result; with a try left, recalibrate and return (the caller
 ; re-attempts); on the last, drop the caller's return and end the transfer through
 ; fdc_io_done with that result.
@@ -149,7 +147,6 @@ fdc_prep:
                 or      CTRL_SIDE
 fdc_pp_nos:
                 ld      (FDC_CTRL), a
-                call    fdc_settle      ; motor spin-up / head settle
                 ld      a, 2
                 ld      (FDC_TRY), a    ; up to two attempts
                 ld      hl, (JIFFY)     ; the clock DSKCHG reads; every sector
@@ -192,11 +189,6 @@ fdc_iod_x:
                 pop     af
                 ret
 
-; fdc_read_data_body (kernel.asm) -- transfer 512 bytes of a read-sector command into (HL).
-;   in:  HL = buffer; a READ command has just been written
-;   out: Cy = 0 ok, HL += 512; Cy = 1 error with A = DSKIO error code
-; Polled transfer: 512 = 2 x 256 (E = block counter, B = byte counter), so the
-; sector (C) and track (D) registers survive for a possible retry.
 ; page0_ram_out — restore the original page-0 mapping (BIOS ROM back in page 0).
 page0_ram_out:
                 ld      a, (BOOT_SV_SEC)
@@ -222,6 +214,13 @@ bld_mark:
 hkd_chr:
                 ld      ix, $4666
                 jp      hkd_calbas
+; dskio_next_hl -- HL := P1_DEST + 512, the next sector's buffer; on to dskio_bump.
+dskio_next_hl:
+                ld      hl, (P1_DEST)
+                inc     h
+                inc     h
+                jp      dskio_bump
+
                 ds      $436C - $, $00      ; pad up to the pinned canonical entry
 k_436C:
                 jp      fdel_body           ; $436C: BDOS $13 FDEL canonical entry
@@ -282,7 +281,7 @@ dta_put_cnt:
 ; register after a reset), exactly like the read path. A genuine write-protected
 ; disk is reported up front (no retry) by fdc_write_data's status check.
 fdc_write_phys:
-                call    fdc_prep        ; DI, select, settle, two attempts
+                call    fdc_prep        ; DI, select, two attempts
 fdc_wp_attempt:
                 call    fdc_seek        ; seek to target track
                 ; An EMPTY drive must fail a write the way it fails a read: the seek's
@@ -294,8 +293,7 @@ fdc_wp_attempt:
                 ld      (FDC_SECTOR), a
                 ld      hl, (FDC_DEST)  ; reload buffer start each attempt
                 ld      a, CMD_WRITE
-                ld      (FDC_STATUS), a
-                call    fdc_write_data_body
+                call    fdc_xfer
                 jp      nc, fdc_io_done ; success: Cy = 0, HL = buffer + 512
                 ; failure: A = error code, Cy = 1
                 ; A = 0 is write-protect. `inc a / dec a` tests A = 0 and leaves Cy alone
@@ -306,18 +304,6 @@ fdc_wp_attempt:
                 jp      z, fdc_io_done
                 call    fdc_again       ; last try: ends at fdc_io_done; else restored
                 jr      fdc_wp_attempt
-
-; fdc_write_data_body (kernel.asm) — transfer 512 bytes from (HL) to a write-sector command.
-;   in:  HL = buffer; a WRITE command has just been written
-;   out: Cy = 0 ok, HL += 512; Cy = 1 error with A = DSKIO error code
-; Polled transfer, the write twin of the read: 512 = 2 x 256 (E = block counter, B = byte
-; counter), so the sector (C) and track (D) registers survive for a possible retry. The
-; WD2793 asserts DRQ when it is ready for the next data byte; the driver polls the status
-; register and writes each byte to the data register, waiting for its first DRQ with
-; interrupt windows (fdc_fdrq). After the last byte it polls for BUSY-clear and reads the
-; result status: bit 6 ($40) on a Type-II write is WRITE FAULT / write-protect -> DSKIO
-; write-protected (code 0); RNF/CRC/LOST/NOTRDY map as in the read path. (WD2793 DS: Write
-; Sector, status register Type II.)
 
 ; fdc_settle — short busy-wait (~0.9 ms) for command latency / motor spin-up.
 fdc_settle:
@@ -610,6 +596,19 @@ op_lfiles:
                 ld      a,(DISKOP_OP)
                 cp      DISKOP_SEL_LFILES
                 ret
+; rr_at_size: Z = an FCB row's random record (+33..35) has reached its size (+16..18): 24 bits, a
+; floppy file never reaches +19. din_fill's "the end" and din_fetch's last-record test. IX = the row.
+; Clobbers A.
+rr_at_size:
+                ld      a, (ix+33)
+                cp      (ix+16)
+                ret     nz
+                ld      a, (ix+34)
+                cp      (ix+17)
+                ret     nz
+                ld      a, (ix+35)
+                cp      (ix+18)
+                ret
                 ds      $4558 - $, $00      ; anchor the canonical address
                 ret                         ; $4558: a COMMAND.COM-load kernel entry, no body: returns at once
 ; fmt_key / fmt_echo -- FORMAT's key read / echo.
@@ -768,6 +767,14 @@ wrblk_off24:
                 ld      (WRBLK_REC), hl
                 ld      a, e
                 ld      (WRBLK_REC + 2), a
+                ret
+; fdc_wp_chkrdy -- the write path's NOT READY test. Out: Cy and A = 2 when not ready, else NC.
+fdc_wp_chkrdy:
+                ld      a, (FDC_STATUS)
+                and     ST_NOTRDY
+                ret     z
+                ld      a, 2
+                scf
                 ret
                 ds      $461D - $, $00      ; pad up to the pinned $461D FMAKE-worker entry
 k_461D:                                     ; $461D: BDOS $16 FMAKE canonical entry

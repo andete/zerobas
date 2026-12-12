@@ -397,8 +397,9 @@ dskio_verify:
                 push    hl
                 ld      hl, (FDC_DEST)
                 push    hl
-                ld      hl, $4000
+                ld      hl, $4000           ; into this ROM: the bytes are dropped
                 ld      (FDC_DEST), hl
+                ld      iy, FDC_STATUS      ; from this ROM, whatever the write used
                 ld      hl, (FDC_LSEC)
                 call    lsec_chs        ; C / D / E for this sector again
                 call    fdc_read_phys

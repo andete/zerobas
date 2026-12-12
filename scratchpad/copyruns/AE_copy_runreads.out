@@ -1,0 +1,15 @@
+ZBCM_R4P_NOBASIC_DISK                COPY MSXBUNSE.ROM: 24.2 s  FDC read=83 seek=12 P3/0=1 writetrk=4 restore=4 P7/0=1 write=73   BIG.ROM attr=00 size=32768 date=2D91 time=A13B sha1=e89ea1e8e583 | MSXBUNSE.ROM attr=00 size=32768 date=2D91 time=A13B sha1=e89ea1e8e583
+   in order (kind area xN @t0-t1 [sectors]):
+     R FAT x4    @3026.769-3027.196 [2,2,3,4]
+     R T0  x4    @3027.216-3027.702 [8,9,8,9]
+     R D   x64   @3027.822-3031.700
+     W D   x1    @3032.091-3032.091
+     R T0  x3    @3032.624-3032.922 [8,9,1]
+     W T0  x1    @3032.956-3032.956 [1]
+     W D   x64   @3033.485-3046.482
+     R T0  x2    @3046.948-3047.151 [1,1]
+     W T0  x1    @3047.352-3047.352 [1]
+     W FAT x3    @3047.552-3047.593 [2,3,4]
+     R FAT x3    @3047.615-3047.793 [2,3,4]
+     W FAT x3    @3047.815-3047.856 [5,6,7]
+     R FAT x3    @3047.879-3048.056 [5,6,7]

@@ -147,6 +147,9 @@ DISK_BUILD      equ     1   ; D-FATENG Option 2: the shared FAT body
     IF (P1_BLIT < RES_PRINT + 13) or (P1_BLIT + (p1_blit_end - p1_blit_tmpl) > $F22C)  ; $F1D6-$F22B, nothing else's
                 db      DISK_P1_BLIT_OUTSIDE_ITS_FIXED_AREA_RUN
     ENDIF
+    IF XFER + (xb_end - xb_blk) > INIT_HIMEM            ; the transfer block within $EF95-$F194
+                db      DISK_XFER_BLOCK_PAST_F194
+    ENDIF
     IF (DBUF_DIRTY < $F1AA + 19) or (DBUF_DIRTY + 2 > MOTOR_CNT)  ; past drive B's DPB, below the motor count
                 db      DISK_DBUF_DIRTY_OUTSIDE_F1BD_F1BE
     ENDIF

@@ -94,5 +94,21 @@
         each next sector as it passes. Estimate: the 64 + 64 data sectors at ~22 ms instead of ~221 ms, the COPY
         about 7-9 s -- below the CF-3300's 21.8 s and near rom-2's. The FAT engine is shared with zerobas BASIC.
         Not the fix: dropping the motor at each DSKIO's end again (fast only in openMSX; the spin-up D-MOTORTIMI removed).
+      📏 **STEP 3: THE TRANSFER WINDOW ON ENASLT, RUN READS (2026-12-12)** ([`AE_copy_step3.out`](../../scratchpad/copyruns/AE_copy_step3.out),
+        [`AE_copy_step3_gaps.out`](../../scratchpad/copyruns/AE_copy_step3_gaps.out), [`AE_copy_dta.out`](../../scratchpad/copyruns/AE_copy_dta.out),
+        [`AE_copy_persector.out`](../../scratchpad/copyruns/AE_copy_persector.out), [`AE_step3_acceptances.out`](../../scratchpad/copyruns/AE_step3_acceptances.out)):
+        COPY reads its 32 KB with ONE RDBLK into $0100-$80FF (half the sectors in page 1, one across $8000) and writes
+        it with one WRBLK from $012D. The transfer block (the byte loops, at XFER $EF95 when the sector is in pages 0-1)
+        runs with page 2 on this ROM and page 1 on the RAM, opened per sector through $0024; alone it changed nothing
+        (33.0 s: one DSKIO per sector still loses a revolution per sector). kr_whole then reads a run of whole sectors
+        -- the rest of the cluster and every following cluster that is also next on the disk -- with one DSKIO: the 64
+        data reads take 3.7 s instead of 12.5 s, COPY 24.5 s (33.8 s before, CF-3300 21.8 s), the copy's SHA-1 right.
+        Left: the page-1 half still loses one revolution every third sector (the per-sector window is slower than the
+        gap -- the once-per-call window would close it), and the 64 writes, one revolution each (~13 s): the same run
+        treatment in WRBLK.
+      ⚖️ Joost (2026-12-12): step 3 stays (the page-1 transfer window is not dropped to fund other work); code leaves the
+        disk ROM only if it never belonged there -- the ROM stays compatible. The bytes came from cleanups instead:
+        the date prompt's helpers (513d3b1), one swap-prompt text (5906fd3), the date line through INLIN (74bb79303),
+        and routines moved into free pads.
       ACCEPTANCE (C-BIOS's ask): the COPY back near the rom-2 times on those three configs, the 2 s idle motor-off
         kept; on a new tag if Joost wants one.

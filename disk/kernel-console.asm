@@ -372,6 +372,10 @@ msr_have:
                 ld      a,b
                 or      a
                 ret
+; ms_cvs -- H.CVS: ms_cv with C = 4 (disk/kernel-rdblk.asm).
+ms_cvs:
+                ld      c,4
+                jp      ms_cv
                 ds      $53A7 - $, $00  ; entry at $53A7
 k_53A7:
                 jp      conout_body     ; $53A7: BDOS $02 CONOUT canonical entry

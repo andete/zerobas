@@ -158,6 +158,84 @@ mf_find:
 mf_miss:
                 pop     af                  ; (A and the flags are fren_miss's)
                 jp      fren_miss
+; boot_rd -- read drive A's boot sector (sector 0) to BOOT_LOAD ($C000) and test its
+; signature. Out: CF = the read failed; else Z = $EB or $E9 (A = that byte, NC), NZ / NC = not
+; a boot sector. Clobbers BC, DE, HL as DSKIO does.
+boot_rd:
+                xor     a               ; drive A, Cy = 0 -> read
+                ld      b, 1            ; one sector
+                ld      c, a            ; media byte (ignored, single-drive)
+                ld      d, a
+                ld      e, a            ; logical sector 0 (the boot sector)
+                ld      hl, BOOT_LOAD   ; -> $C000 (page-3 RAM)
+                call    dskio
+                ret     c
+                ld      a, (BOOT_LOAD)  ; first byte = boot signature?
+                cp      $EB
+                ret     z
+                cp      $E9
+                ret     z
+                or      $FF             ; neither: NZ, NC
+                ret
+; hkd_num -- FRMQNT ($542F, through CALBAS) at HL: the value as an integer in DE (-32768..65535, a fraction
+; truncated; Overflow past it, Type mismatch for a string), HL past the expression. DSKI$ / DSKO$ convert both
+; arguments this way on the CF-3300: 7.9 reads sector 7, 1E4 and 40000 are sectors, 70000 is Overflow.
+; Evidence: scratchpad/dskiarg/ref.out.
+hkd_num:
+                ld      ix, $542F
+                jp      hkd_calbas
+; setrnd_body: BDOS $24 SETRND ($50C8's body; $F37D's through bb_setrnd). Measured as a black box on three disk systems
+; (the CF-3300, the VG-8020 + NMS 1200, the NMS 8250 (MSX2)) through $F37D and, on the CF-3300, through MSX-DOS's $0005 too:
+; RR := 1 + (RS >> 1) x 65536: r0 = 1, r1 = 0, r2..r3 = RS / 2 (only RS's low byte counts, r3 = 0), whatever EX (+12),
+; CR (+32), +13, +24 or the previous RR, and after any sequential reads. It does not compute the current record (the
+; CP/M rule).
+; Entry DE = the FCB (the kernel's copy). Exit A = L = $25, H = 0 (the CF-3300's, through MSX-DOS: the dispatcher's
+; value passed through), $F306 cleared.
+; Evidence: scratchpad/setrnd_probe.py.
+setrnd_body:
+                push    de
+                pop     ix
+                ; r2 = RS's low byte / 2 and r3 = 0, not the 16-bit RS / 2: on the CF-3300 RS = $0181 / $0200 / $0400 / $1234 / $FFFF give
+                ; r2 = $40 / 0 / 0 / $1A / $7F and r3 = 0 every time.
+                ; Evidence: scratchpad/setrnd_rs_probe.py.
+                ld      a, (ix+14)
+                srl     a                   ; A = RS's low byte / 2
+                ld      (ix+35), a          ; r2
+                ld      hl, 1
+                call    set_rr              ; r0 = 1, r1 = 0
+                call    clr_f306            ; dispatcher-flag rule (A = 0)
+                ; +36 is left alone, as on both references through $F37D and on the CF-3300 through $0005
+                ld      h, a                ; H = $00
+                ld      a, $25              ; A = L = $25 (MSX-DOS's, measured)
+                ld      l, a
+                ret
+
+; --- hk_dskf: DSKF's body, run in the disk ROM ------------------------------
+; Contract and errors: disk/docs/hooks/H.DSKF.md. The refusal boundary is `drive <= 2`, measured on the CF-3300 (oracle).
+;
+; The count is a call-back: main's `fat_count_free` is a stub that dispatches DISKOP_SEL_FAT_COUNT_FREE to the SUB
+; ROM's fatprim tenant, so the walk is neither here nor in main.
+; Evidence: scratchpad/kwt3_dskfchk.py.
+hk_dskf:
+                ; MS-BASIC's convention on any BASIC: the drive comes evaluated in DAC+2 (VALTYP 2; measured on the VG-8020), the
+                ; count goes back there, errors through ERROR.
+                ; Evidence: scratchpad/AE_fbhook1.out.
+                ei                          ; the hook arrives DI (CALSLT); the FAT walk below reads sectors
+                ld      de, (FAC + 2)       ; DAC+2: the drive
+                ; A byte first, then a drive: on the CF-3300 `DSKF(-1)` / `DSKF(256)` are 5 and `DSKF(9)` is 62 (measured).
+                ; Evidence: scratchpad/t6enum_b3.out.
+                call    hkd_drv             ; 5 not a byte, 62 no such drive; drv_select prompts for B: (2)
+                call    fat_count_free      ; DE = free clusters
+                ld      (FAC + 2), de       ; the answer: an integer in DAC+2
+                ld      a, 2
+dskf_fac:
+                ld      (FACTYP), a         ; VALTYP 2 (ms_cv: A's type)
+                jp      hk_fn_exit
+
+; hkd_frestr -- FRESTR ($67D0): HL = the string's descriptor, its temporary freed; interrupts on after.
+hkd_frestr:
+                ld      ix, $67D0
+                jp      hkd_calbas
                 ds      $4E4B - $, $00  ; the $4E4B kernel veneer
                 ret                     ; $4E4B: a COMMAND.COM-load kernel entry, no body: returns at once
 ; --- the $F37D door: a 5-byte CALLF at $F331, as on the CF-3300 (oracle: scratchpad/door_probe.py; MSX2 TH CALLF) ---

@@ -121,6 +121,15 @@ dirrem_z:
                 ld      a,h
                 or      l
                 ret
+wf_count:
+                ld      d, b
+                ld      e, c
+                call    fat_count_upto      ; DE = the free clusters, counted up to BC (kept)
+                ex      de, hl
+                or      a
+                sbc     hl, bc              ; CF iff free < needed (the count stops AT the need)
+                ret
+
                 ds      $5E10 - $, $00
 ; $5E10 is an entry point mb.dsk's boot code calls; on the VG-8020 + NMS 1200 it starts BASIC and
 ; AUTOEXEC.BAS runs without a date question. It falls into basent_body, the boot-loader restart,

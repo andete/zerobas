@@ -312,36 +312,11 @@ hkmi_store:
                 ld      (FAC+2),hl          ; low byte first: MKI$'s packed form, at DAC+2 as an integer
                 ld      c,2
                 jp      ms_mkstr
-; rr_at_size: Z = an FCB row's random record (+33..35) has reached its size (+16..18): 24 bits, a
-; floppy file never reaches +19. din_fill's "the end" and din_fetch's last-record test. IX = the row.
-; Clobbers A.
-rr_at_size:
-                ld      a, (ix+33)
-                cp      (ix+16)
-                ret     nz
-                ld      a, (ix+34)
-                cp      (ix+17)
-                ret     nz
-                ld      a, (ix+35)
-                cp      (ix+18)
-                ret
-; hkd_frestr -- FRESTR ($67D0): HL = the string's descriptor, its temporary freed; interrupts on after.
-hkd_frestr:
-                ld      ix, $67D0
-                jp      hkd_calbas
 ; fmt_err: the motor off, A / F kept (FORMAT's error exit).
 fmt_err:
                 push    af
                 call    mtoff
                 pop     af
-                ret
-; fdc_wp_chkrdy -- the write path's NOT READY test. Out: Cy and A = 2 when not ready, else NC.
-fdc_wp_chkrdy:
-                ld      a, (FDC_STATUS)
-                and     ST_NOTRDY
-                ret     z
-                ld      a, 2
-                scf
                 ret
 ; bios_in (disk/runtime.asm's console code calls it; here for room) -- the console bodies' way into the main BIOS: BC, DE and HL saved on the stack under the
 ; caller's return address (dirioin_done and cec_done take them back: pop bc / de / hl), interrupts off,

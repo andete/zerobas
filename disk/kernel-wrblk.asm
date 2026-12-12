@@ -244,22 +244,13 @@ wf_walk:                                    ; less the ones the chain has
                 push    hl
                 call    hl_isdata           ; CF iff HL is not a data cluster (0 / 1 / the end)
                 pop     hl
-                jr      c, wf_count
+                jp      c, wf_count
                 dec     bc
                 ld      a, b
                 or      c
                 ret     z                   ; all of them there: it fits
                 call    fat_next_cluster    ; (BC kept)
                 jr      wf_walk
-wf_count:
-                ld      d, b
-                ld      e, c
-                call    fat_count_upto      ; DE = the free clusters, counted up to BC (kept)
-                ex      de, hl
-                or      a
-                sbc     hl, bc              ; CF iff free < needed (the count stops AT the need)
-                ret
-
 ; wrblk_position_sec: position (or extend) the file's iterator at sector-in-file BC, which the caller computes from the
 ; byte offset WRBLK_REC. The cursor (WRBLK_CURVALID / WRBLK_CURSEC) persists across the sectors of one wrblk_body call;
 ; WRBLK_REC never decreases, so the target is at or past the cursor and only new sectors are walked

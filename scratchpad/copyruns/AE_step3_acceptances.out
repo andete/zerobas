@@ -1,0 +1,78 @@
+# Step 3's emulator acceptances on the step-3 build, each make target's output tail.
+
+## bloadofs-acceptance (bloadofs rc=0)
+ok   zero   National_CF- 'V 1 16'         ours 'V 1 16'
+
+PASS: BLOAD's ,offset as on the CF-3300 (0 divergence(s))
+refcache: 12 hit, 10 miss, 1 of the hits were ZEROBAS readings, 10 stored
+
+## bloadrtail-acceptance (bloadrtail rc=0)
+ROW ofs VG=[[ 42 ]] ZB=[[ 42 ]] SAME
+
+PASS: BLOAD"CAS:",R then the rest of the line (6/6)
+refcache: 12 hit, 0 miss, 6 of the hits were ZEROBAS readings
+
+## catcopy-acceptance (catcopy rc=0)
+var   C-BIOS_MSX1_EU_REPACK_DISK     ENDED t=28.5  SAME
+
+PASS: INSTR reads its operands without copying a temp or a variable, as the VG-8020 does
+refcache: 0 hit, 6 miss, 6 stored
+
+## copy-acceptance (copy rc=0)
+  ok   c.wplain  zb='OK'       bytes=same(15/15)       want='OK'
+  ok   c.wslot   zb='OK'       bytes=same(15/15)       want='OK'
+15 rows, 0 diverge: none
+refcache: 0 hit, 15 miss, 15 stored
+
+## dskib-acceptance (dskib rc=0)
+ROW midline CF=[PRINT "QQ";:PRINT DSKF(2) | QQ | Insert diskette for drive B: | and strike a key when ready |  706] ZB=[PRINT "QQ";:PRINT DSKF(2) | QQ | Insert diskette for drive B: | and strike a key when ready |  706] SAME
+
+PASS: the drive-B swap prompt (11/11)
+refcache: 11 hit, 11 miss, 11 stored
+
+## dskio-acceptance (dskio rc=0)
+  ok   dsko  zb='OK' disk=b'XEST    BIN'           want='OK'
+  ok   o1    zb=ERR 2                              want='ERR 2'
+5 rows, 0 diverge: none
+refcache: 0 hit, 5 miss, 5 stored
+
+## fdcdi-acceptance (fdcdi rc=0)
+ROW d5 ZB=[WHOLE] KEPT 22/22
+ROW d8 ZB=[WHOLE] KEPT 22/22
+
+PASS: keys typed during PRINT# + CLOSE (3/3 at or above the CF-3300's best, 18/22)
+
+## loaddi-acceptance (loaddi rc=0)
+ROW ctl CF=[UNDER] ZB=[UNDER] SAME   (jiffies: CF 1, ZB 0)
+
+PASS: the clock runs during disk commands (7/7)
+refcache: 1 hit, 1 miss, 1 stored
+
+## loadtail-acceptance (loadtail rc=0)
+ok   cas_runq Philips_VG_8 'E 2 30'     ours 'E 2 30'
+
+PASS: LOAD / RUN's option tail as on the references (0 divergence(s))
+refcache: 6 hit, 6 miss, 6 stored
+
+## p1dta-acceptance (p1dta rc=0)
+OURS:   SFIRST $4200.. 55503144415441202042494e20000000000000000000000000000051010002000055
+OURS:   SFIRST $C100.. 01503144415441202042494e00200004000000000000000000000051010002000055
+OURS:   SFIRST $C200.. 015031534d414c4c2042494e00200003000000000000000000000052012c01000055   (300 bytes)
+PASS: RDBLK, SEQRD and SFIRST land in page-1 RAM as on the CF-3300, SFIRST's entry byte for byte
+
+## p1multi-acceptance (p1multi rc=0)
+ROW REF F/A + $8000[0,1,255,511] = [0 42 07 24 EA EA]  want Cy 0 and 07 24 EA EA  SAME
+ROW ZB  F/A + $8000[0,1,255,511] = [0 44 07 24 EA EA]  want Cy 0 and 07 24 EA EA  SAME
+PASS: a 2-sector DSKIO read from page 1 into page 2
+refcache: 1 hit, 1 miss, 1 stored
+
+## p1vec-acceptance (p1vec rc=0)
+STOCK: step=09  store=A5  RDSLT=A5  WRSLT=5A  CALSLT=FC  CALLF=FC  ENASLT=A5  afterBDOS=5A  subslots=00  A8=FF  F37D_A=22  F37D_L=22
+OURS: step=09  store=A5  RDSLT=A5  WRSLT=5A  CALSLT=FC  CALLF=FC  ENASLT=A5  afterBDOS=5A  subslots=00  A8=FF  F37D_A=22  F37D_L=22
+PASS: a DOS program runs with RAM in page 1, and every page-0 inter-slot entry answers from the TPA as on the CF-3300
+
+## wrblkalt-acceptance (wrblkalt rc=0)
+  SEEK: ours 26.45 s / CF-3300 14.65 s = 1.8x (within T2's 10x)
+  WSEEK: ours 18.50 s / CF-3300 30.95 s = 0.6x (within T2's 10x)
+
+PASS: two FCBs alternating block/random I/O persist as written on both machines

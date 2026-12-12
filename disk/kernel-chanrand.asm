@@ -230,6 +230,10 @@ bsv_chk:
                 ret     nc
 bsv_fc:
                 jp      fc_if_cy            ; CF = 1 on both ways in: Illegal function call
+; ms_cvi -- H.CVI: ms_cv with C = 2 (disk/kernel-rdblk.asm).
+ms_cvi:
+                ld      c,2
+                jp      ms_cv
                 ds      $5C11 - $, $00
 ; k_5C11 -- a CF-3300 disk-kernel address that software calls: ROBOCOP.DSK's boot code CALSLTs $5C11
 ; (IY $87) with A $F1, BC 0, DE $8780, HL $8680. There it returns with no effect our own calls

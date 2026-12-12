@@ -5,8 +5,8 @@
 ; engine. Contents: directory-geometry helpers (fat_dir_start, fat_rootsecs),
 ; BDOS sequential write (wrseq_body), the random-record reader (rnd_parse,
 ; fat_rand_get), FOPEN (fopen_fill_body), rename (fr_entry, fren_*), absolute
-; sector read/write (rdabs_body, wrabs_body), getdpb, the FDC data-phase loops
-; (fdc_write_data_body), the INPUT-channel record reader (din_open, din_fill
+; sector read/write (rdabs_body, wrabs_body), getdpb, the FDC command's
+; data phase (fdc_xfer), the INPUT-channel record reader (din_open, din_fill
 ; and friends), the boot-time date prompt (boot_date), the 8.3 file-name
 ; parser for BASIC statements (fb_fname, fb_fstr, fb_83), the canonical-address
 ; jump veneers for several BDOS entries (k_4775, k_4788, k_4793 ...), and the
@@ -400,28 +400,62 @@ fat_rootsecs:
 ; A masked caller (the MSX-DOS boot) never opens a window, and neither does MSX-DOS itself
 ; (page 0 is RAM there, not the BIOS).
 
-; fdc_fdrq -- after a Type II command: wait for its first DRQ (or its end), with
-; windows when allowed. Returns masked; A = status. Keeps BC, DE, HL.
-; Evidence: scratchpad/fdcdi_full.out, scratchpad/fdcdi_iff.out.
-fdc_fdrq:
+; fdc_xfer -- issue Type II command A (CMD_READ / CMD_WRITE) and move its 512 bytes at HL, through the transfer
+; block: run here (IY = FDC_STATUS, the registers in page 1) or as its copy at XFER (IY = FDC_STATUS + $4000;
+; dskio_route chose). Then the command's end and its status: a write-protected disk answers A = 0 first; Lost Data
+; under a window re-issues (fdc_lostwin); else fwd_nowin's code. Out Cy = 0, A = 0 clean; Cy = 1, A = the DSKIO
+; code. Keeps BC, DE (the sector and track a retry needs). Windows only from this ROM: with the slots switched an
+; interrupt's slot restore would undo them.
+fdc_xfer:
+                push    bc
+                push    de
+fx_issue:
+                ld      (FDC_STATUS), a     ; the command
+                push    af
+                ld      b, a                ; xb_go's direction
+                ld      c, 0                ; C <> 0: windows
                 ld      a, (FDC_IFF)
                 or      a
-                ret     z               ; a masked caller: the loop waits masked
+                jr      z, fx_go            ; a masked caller
                 cp      1 + 2 * FDC_WINMAX
-                ret     nc              ; windows spent: the last try waits masked
-                in      a, ($A8)        ; primary slot register: page 0 in bits 1-0
+                jr      nc, fx_go           ; windows spent: the last try is masked
+                in      a, ($A8)            ; primary slot register: page 0 in bits 1-0
                 and     3
-                ret     nz              ; page 0 not the BIOS -- MSX-DOS: masked (below)
-fdq_win:
-                ei
-                nop                     ; a pending interrupt is taken here
-                di
+                jr      nz, fx_go           ; page 0 not the BIOS -- MSX-DOS: masked
+                inc     c
+fx_go:
+                push    iy
+                pop     de
+                bit     7, d
+                jr      nz, fx_ram
+                call    xb_go               ; from this ROM
+                jr      fx_end
+fx_ram:
+                call    XFER                ; through the page-2 window
+fx_end:
+                call    fdc_wr_loop         ; the command's end
+                pop     af
+                ld      c, a                ; C = the command
                 ld      a, (FDC_STATUS)
-                bit     1, a
-                ret     nz              ; DRQ: the transfer runs masked
-                bit     0, a
-                jr      nz, fdq_win
-                ret                     ; ended without a DRQ: the status decides
+                bit     5, c                ; a write: write protect / write fault first
+                jr      z, fx_errs
+                bit     6, a                ; ST_WP
+                jr      z, fx_errs
+                xor     a                   ; A = 0: write protected
+                scf
+                jr      fx_out
+fx_errs:
+                and     ST_NOTRDY + ST_RNF + ST_CRC + ST_LOST
+                jr      z, fx_out           ; A = 0, Cy = 0
+                ld      b, a                ; the error bits
+                call    fdc_lostwin         ; Z: lost under a window, HL the buffer again
+                ld      a, c
+                jr      z, fx_issue
+                call    fwd_nowin
+fx_out:
+                pop     de
+                pop     bc
+                ret
 
 ; fdc_lostwin -- B = a failed transfer's error bits. Z (and one windowed try
 ; spent, HL = the buffer again) iff it was LOST DATA under a window; NZ otherwise.
@@ -442,45 +476,6 @@ flw_no:
                 or      1               ; NZ: decode the error as before
                 ret
 
-fwd_byte:
-                ld      a, (hl)
-                ld      (FDC_DATA), a
-                inc     hl
-                djnz    fwd_wait
-                dec     e
-                jr      nz, fwd_blk
-                call    fdc_wr_loop     ; all 512 written; wait for command end
-fwd_status:
-                ld      a, (FDC_STATUS)
-                ; write-protect / write-fault (bit 6, $40) -> DSKIO code 0 first,
-                ; so a protected disk reports write-protected rather than retrying.
-                and     ST_WP
-                jr      z, fwd_chk
-                xor     a               ; A = 0 = write protected
-                scf
-                ret
-fwd_chk:
-                ld      a, (FDC_STATUS)
-                and     ST_NOTRDY + ST_RNF + ST_CRC + ST_LOST
-                ret     z               ; A = 0, Cy = 0
-                ld      b, a            ; keep the error bits
-                call    fdc_lostwin     ; lost data under a window? try again
-                jr      nz, fwd_nowin
-                ld      a, CMD_WRITE
-                ld      (FDC_STATUS), a
-; fdc_write_data_body -- fdc_write_data's body (disk/driver.asm)
-fdc_write_data_body:
-                call    fdc_fdrq        ; wait for the first DRQ, with interrupt windows
-                ld      e, 2            ; two 256-byte halves
-fwd_blk:
-                ld      b, 0            ; djnz 0 -> 256 iterations
-fwd_wait:
-                ld      a, (FDC_STATUS)
-                bit     1, a            ; DRQ?
-                jr      nz, fwd_byte
-                bit     0, a            ; BUSY?
-                jr      nz, fwd_wait
-                jr      fwd_status   ; finished with no DRQ -> short/error
 ; fwd_nowin -- B = the FDC error bits: A = the DSKIO code (not ready 2, record not found 8,
 ; CRC 4, else lost data / other 12), Cy = 1; B kept.
 fwd_nowin:

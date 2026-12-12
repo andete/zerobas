@@ -236,63 +236,142 @@ dsm_found:
 
 ; --- relocated bodies (tier2-m24-fclose-multicluster-spec.md §6) --
 
-fdc_rd_blk:
-                ld      b, 0            ; djnz 0 -> 256 iterations
-fdc_rd_wait:
-                ld      a, (FDC_STATUS)
-                bit     1, a            ; DRQ?
-                jr      nz, fdc_rd_byte
-                bit     0, a            ; BUSY?
-                jr      nz, fdc_rd_wait
-                jr      fdc_rd_status   ; finished with no DRQ -> short/error
-fdc_rd_byte:
-                ld      a, (FDC_DATA)
+; xb_blk .. xb_end, the transfer block, is position-independent: inside it only `jr` / `djnz`, and the absolute `call`s of xb_ram are
+; made at XFER, where nothing else runs them. The same bytes move a sector from this ROM (xb_go, IY = FDC_STATUS)
+; and, copied to XFER ($EF95, xb_inst) for a buffer in pages 0-1, through the page-2 window (IY = FDC_STATUS +
+; $4000). Both references move such a sector with code in that page-3 area, page 1 RAM and the interface in page
+; 2, and switch both pages with ENASLT. Evidence: scratchpad/AE_pagecase_ram.out, scratchpad/AE_pagecase_slotw.out.
+xb_blk:
+; xb_ram -- (at XFER only) page 2 := this ROM (its registers at $BFxx), page 1 := the RAM, both with ENASLT ($0024:
+; the BIOS's under BASIC, BR_ENASLT's page-3 switch under MSX-DOS); xb_go with C = 0 (no windows: an interrupt's
+; slot restore would undo the switch); then page 1 := this ROM, page 2 := the RAM. In: B = the command, HL = the
+; buffer. Clobbers every register but IX; IY = FDC_STATUS + $4000.
+xb_ram:
+                push    hl
+                push    bc
+                ld      a, (HOOK_SLOT)
+                ld      h, $80
+                call    $0024               ; page 2 := this ROM
+                ld      a, (RAMAD0 + 1)
+                ld      h, $40
+                call    $0024               ; page 1 := the RAM
+                pop     bc
+                pop     hl
+                ld      c, 0                ; masked: page 1 is not this ROM (IY: dskio_route's)
+                call    XFER + (xb_go - xb_blk)
+                ld      a, (HOOK_SLOT)
+                ld      h, $40
+                call    $0024               ; page 1 := this ROM
+                ld      a, (RAMAD0 + 2)
+                ld      h, $80
+                jp      $0024               ; page 2 := the RAM
+; xb_go -- the data phase of the command B just issued (bit 5: a write): 512 bytes from / to (HL), HL past them.
+; Ends at the 512th byte or when the command ends first (the status then says why). IY = the registers (+0 status,
+; +3 data). C <> 0: the wait for the FIRST byte opens interrupt windows, two status reads per window -- a 2DD byte
+; must be taken within 32 us of its DRQ. Clobbers A, B, E.
+; Evidence: scratchpad/fdcseq_win_diag.out, scratchpad/fdcdi_full.out.
+xb_go:
+                ld      e, 2                ; two 256-byte halves
+                bit     5, b
+                ld      b, 0                ; djnz 0 -> 256 iterations
+                jr      nz, xb_wr
+                inc     c
+                dec     c
+                jr      z, xbr_wait         ; no windows
+xbr_poll:
+                ld      a, (iy+0)
+                bit     1, a
+                jr      nz, xbr_byte        ; the first DRQ: take the byte at once
+                bit     0, a
+                ret     z                   ; ended without a DRQ
+                ld      a, (iy+0)
+                bit     1, a
+                jr      nz, xbr_byte
+                ei
+                nop                         ; a pending interrupt is taken here
+                di
+                jr      xbr_poll
+xbr_wait:
+                ld      a, (iy+0)
+                bit     1, a                ; DRQ?
+                jr      nz, xbr_byte
+                bit     0, a                ; BUSY?
+                jr      nz, xbr_wait
+                ret                         ; ended without a DRQ
+xbr_byte:
+                ld      a, (iy+3)
                 ld      (hl), a
                 inc     hl
-                djnz    fdc_rd_wait
+                djnz    xbr_wait
                 dec     e
-                jr      nz, fdc_rd_blk
-                call    fdc_wr_loop     ; all 512 read; wait for command end
-fdc_rd_status:
-                ld      a, (FDC_STATUS)
-                and     ST_NOTRDY + ST_RNF + ST_CRC + ST_LOST
-                ret     z               ; A = 0, Cy = 0 (the `and`)
-                ld      b, a            ; keep the error bits
-                call    fdc_lostwin     ; lost data under a window? try again
-                jp      nz, fwd_nowin   ; the write path's decoder (disk/fat.asm)
-                ld      a, CMD_READ
-                ld      (FDC_STATUS), a
-; fdc_read_data_body: the FDC sector read (tier2-m26-spec.md); driver.asm's fdc_read_data is a `jp` thunk
-; to here, so the body stays clear of the canonical $17 FREN dispatch entry at $4392.
-fdc_read_data_body:
-                ld      e, 2            ; two 256-byte halves
-                ld      b, 0            ; djnz 0 -> 256 iterations
-                ; The wait for the FIRST byte opens interrupt windows (see fdc_fdrq in disk/fat.asm). It is
-                ; inline, with two status reads per window, because a 2DD byte must be taken within 32 us of
-                ; its DRQ: a call / ret and loop setup between the DRQ and the read exceed the budget.
-                ; Evidence: scratchpad/fdcseq_win_diag.out.
-                ld      a, (FDC_IFF)
-                or      a
-                jr      z, fdc_rd_wait  ; a masked caller
-                cp      1 + 2 * FDC_WINMAX
-                jr      nc, fdc_rd_wait ; windows spent: the last try is masked
-                in      a, ($A8)        ; page 0 not the BIOS -- MSX-DOS: masked,
-                and     3               ; as fdc_fdrq (disk/fat.asm) says why
-                jr      nz, fdc_rd_wait
-frdw_poll:
-                ld      a, (FDC_STATUS)
-                bit     1, a
-                jr      nz, fdc_rd_byte ; the first DRQ: take the byte at once
-                bit     0, a
-                jr      z, fdc_rd_status    ; ended without a DRQ
-                ld      a, (FDC_STATUS)
-                bit     1, a
-                jr      nz, fdc_rd_byte
+                jr      nz, xbr_wait
+                ret
+xb_wr:
+                inc     c
+                dec     c
+                jr      z, xbw_wait
+xbw_win:
                 ei
-                nop                     ; a pending interrupt is taken here
+                nop                         ; a pending interrupt is taken here
                 di
-                jr      frdw_poll
+                ld      a, (iy+0)
+                bit     1, a
+                jr      nz, xbw_byte        ; the first DRQ
+                bit     0, a
+                jr      nz, xbw_win
+                ret                         ; ended without a DRQ
+xbw_wait:
+                ld      a, (iy+0)
+                bit     1, a                ; DRQ?
+                jr      nz, xbw_byte
+                bit     0, a                ; BUSY?
+                jr      nz, xbw_wait
+                ret
+xbw_byte:
+                ld      a, (hl)
+                ld      (iy+3), a
+                inc     hl
+                djnz    xbw_wait
+                dec     e
+                jr      nz, xbw_wait
+                ret
+xb_end:
 
+; xb_inst -- copy the transfer block to XFER. Clobbers BC, DE, HL.
+xb_inst:
+                ld      hl, xb_blk
+                ld      de, XFER
+                ld      bc, xb_end - xb_blk
+                ldir
+                ret
+; dskio_route -- where this sector's 512 bytes at HL go. Keeps BC, DE, HL; P1_DEST := HL.
+;   pages 2-3: IY = FDC_STATUS (from this ROM), Cy = 0;
+;   wholly in pages 0-1: IY = FDC_STATUS + $4000 (through XFER), Cy = 0;
+;   across $8000: IY = FDC_STATUS, FDC_DEST := FAT_MBUF, Cy = 1 (the caller moves the
+;   bytes with P1_BLIT).
+dskio_route:
+                ld      (P1_DEST), hl
+                ld      iy, FDC_STATUS
+                ld      a, h
+                add     a, a
+                ccf
+                ret     nc                  ; pages 2-3
+                ld      a, l
+                add     a, $FF              ; Cy: L <> 0
+                ld      a, h
+                adc     a, 0                ; the buffer's last byte is below $8000 iff this is below $7F
+                cp      $7F
+                ccf                         ; Cy: across $8000
+                jr      c, drt_bnc
+                ld      iy, FDC_STATUS + $4000
+                ret
+drt_bnc:
+                push    hl
+                ld      hl, FAT_MBUF
+                ld      (FDC_DEST), hl
+                pop     hl
+                scf
+                ret
 ; bdos_seqwrite_body: bdos_seqwrite (tier2-m26-spec.md); disk/fat.asm's bdos_seqwrite is a 3-byte `jp` thunk
 ; to here, so the body stays clear of the canonical $30 WRABS dispatch address $4720. No external code jumps
 ; into bsw_ok/bsw_full/bsw_err/wrbytes_add_recsize's middle.

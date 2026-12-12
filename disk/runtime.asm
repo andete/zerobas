@@ -580,25 +580,6 @@ install_dos_env:
                 ld      bc, br5_end - br5_tmpl
                 ldir
                 jp      wa_patch            ; the hook bodies' subslots, then br6
-; boot_rd -- read drive A's boot sector (sector 0) to BOOT_LOAD ($C000) and test its
-; signature. Out: CF = the read failed; else Z = $EB or $E9 (A = that byte, NC), NZ / NC = not
-; a boot sector. Clobbers BC, DE, HL as DSKIO does.
-boot_rd:
-                xor     a               ; drive A, Cy = 0 -> read
-                ld      b, 1            ; one sector
-                ld      c, a            ; media byte (ignored, single-drive)
-                ld      d, a
-                ld      e, a            ; logical sector 0 (the boot sector)
-                ld      hl, BOOT_LOAD   ; -> $C000 (page-3 RAM)
-                call    dskio
-                ret     c
-                ld      a, (BOOT_LOAD)  ; first byte = boot signature?
-                cp      $EB
-                ret     z
-                cp      $E9
-                ret     z
-                or      $FF             ; neither: NZ, NC
-                ret
 ; ce_col -- conout_emit_e's logical column ($F237) after the char in CONOUT_CHAR, the
 ; CF-3300's rule (black-box, BDOSXL): printable +1; CR, FF and HOME ($0B) -> 0; BS,
 ; cursor-left ($1D) and DEL ($7F) -1 (also at 0: $FF, as the CF-3300); every other control
@@ -633,13 +614,6 @@ cec_done:       ld      a, (hl)
                 pop     de
                 pop     hl
                 ret
-; hkd_num -- FRMQNT ($542F, through CALBAS) at HL: the value as an integer in DE (-32768..65535, a fraction
-; truncated; Overflow past it, Type mismatch for a string), HL past the expression. DSKI$ / DSKO$ convert both
-; arguments this way on the CF-3300: 7.9 reads sector 7, 1E4 and 40000 are sectors, 70000 is Overflow.
-; Evidence: scratchpad/dskiarg/ref.out.
-hkd_num:
-                ld      ix, $542F
-                jp      hkd_calbas
 co_c:           cp      $03
                 jp      nz, co_out          ; any other key: left in the buffer
                 call    innoe_body          ; take the ^C

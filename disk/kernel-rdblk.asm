@@ -163,6 +163,9 @@ k47b2_run:
                 ld      hl, (RDBLK_REQ)     ; RS = 1: the records still asked for (CNT is 1)
                 ld      de, (RDBLK_DONE)
                 sbc     hl, de
+                inc     b
+                dec     b
+                jr      z, kr_whole         ; the buffer used up: a whole sector may go straight in
 kr_rec:
                 call    kr_clip
                 ld      a, b
@@ -197,31 +200,93 @@ kr_copy:
                 jp      nz, kc_ldir
                 call    P1_BLIT
                 jp      kc_put
-
-; setrnd_body: BDOS $24 SETRND ($50C8's body; $F37D's through bb_setrnd). Measured as a black box on three disk systems
-; (the CF-3300, the VG-8020 + NMS 1200, the NMS 8250 (MSX2)) through $F37D and, on the CF-3300, through MSX-DOS's $0005 too:
-; RR := 1 + (RS >> 1) x 65536: r0 = 1, r1 = 0, r2..r3 = RS / 2 (only RS's low byte counts, r3 = 0), whatever EX (+12),
-; CR (+32), +13, +24 or the previous RR, and after any sequential reads. It does not compute the current record (the
-; CP/M rule).
-; Entry DE = the FCB (the kernel's copy). Exit A = L = $25, H = 0 (the CF-3300's, through MSX-DOS: the dispatcher's
-; value passed through), $F306 cleared.
-; Evidence: scratchpad/setrnd_probe.py.
-setrnd_body:
+; kr_whole -- k47b2_run at RS = 1 with nothing buffered (HL = the records owed): the file's next whole sectors are
+; read straight into the DTA with ONE DSKIO call, as many as are owed, left in the file and lie one after another on
+; the disk (the rest of this cluster, and every next cluster in the chain that is the next cluster on the disk). A
+; DSKIO per sector loses a revolution per sector to the work between the calls; one call takes each next sector as
+; it passes. DSKIO routes each sector by its page. The buffer stays used up. A held WRSEQ sector is written first:
+; it may be one of these. Out Cy = 0: n sectors went in (DONE += 512 n - 1 and CNT := 0, so xfer_recdone counts the
+; last); Cy = 1: not taken, or the read failed -- the byte path's refill reads it again and reports.
+; Evidence: scratchpad/AE_copymotor.out.
+kr_whole:
+                ld      a, h
+                cp      2
+                ret     c                   ; under 512 owed
+                rra                         ; (Cy = 0) A = the whole sectors owed
+                ld      c, a
+                ld      a, (BDOS_BYTESLEFT + 2)
+                or      a
+                jr      nz, kw_left         ; 64 KB or more left: more than the 127 sectors owed at most
+                ld      a, (BDOS_BYTESLEFT + 1)
+                srl     a                   ; A = the whole sectors left in the file
+                cp      c
+                jr      nc, kw_left
+                ld      c, a                ; C = n, at most
+                cp      1
+                ret     c                   ; under 512 left
+kw_left:
+                call    dbuf_flush
+                call    frs_head            ; DE = the first sector
+                ret     c
+                ld      a, (FAT_CLUSSEC)
+                ld      b, a
+                ld      a, (FAT_SECPERCLUS)
+                sub     b
+                ld      b, a                ; B = the run: the rest of this cluster
+                ld      hl, (FAT_CURCLUS)
+kw_run:
+                ld      a, b
+                cp      c
+                jr      nc, kw_go           ; the run covers n
                 push    de
-                pop     ix
-                ; r2 = RS's low byte / 2 and r3 = 0, not the 16-bit RS / 2: on the CF-3300 RS = $0181 / $0200 / $0400 / $1234 / $FFFF give
-                ; r2 = $40 / 0 / 0 / $1A / $7F and r3 = 0 every time.
-                ; Evidence: scratchpad/setrnd_rs_probe.py.
-                ld      a, (ix+14)
-                srl     a                   ; A = RS's low byte / 2
-                ld      (ix+35), a          ; r2
-                ld      hl, 1
-                call    set_rr              ; r0 = 1, r1 = 0
-                call    clr_f306            ; dispatcher-flag rule (A = 0)
-                ; +36 is left alone, as on both references through $F37D and on the CF-3300 through $0005
-                ld      h, a                ; H = $00
-                ld      a, $25              ; A = L = $25 (MSX-DOS's, measured)
-                ld      l, a
+                push    hl
+                call    fat_next_cluster    ; HL = the next cluster (BC kept, Cy = 0)
+                pop     de
+                inc     de                  ; DE = this cluster + 1
+                sbc     hl, de              ; Z: the next cluster follows on the disk
+                ex      de, hl              ; HL = it
+                pop     de
+                jr      nz, kw_go
+                ld      a, (FAT_SECPERCLUS)
+                add     a, b
+                ld      b, a
+                jr      kw_run
+kw_go:
+                ld      a, c
+                cp      b
+                jr      nc, kw_n
+                ld      b, c                ; B = min(the run, n)
+kw_n:
+                push    bc
+                ld      hl, (RDBLK_DST)
+                xor     a                   ; drive 0, Cy = 0: read
+                ld      c, a                ; not a media ID
+                call    dskio_calslt
+                pop     bc
+                ret     c
+kw_adv:
+                push    bc
+                call    frs_head            ; the next cluster when this one is used up
+                call    frs_inc
+                ld      hl, (BDOS_BYTESLEFT + 1)
+                dec     hl
+                dec     hl
+                ld      (BDOS_BYTESLEFT + 1), hl ; BYTESLEFT -= 512
+                ld      hl, RDBLK_DST + 1
+                inc     (hl)
+                inc     (hl)                ; DST += 512
+                ld      hl, (RDBLK_DONE)
+                inc     h
+                inc     h
+                ld      (RDBLK_DONE), hl    ; DONE += 512
+                pop     bc
+                djnz    kw_adv
+                dec     hl
+                ld      (RDBLK_DONE), hl    ; DONE -= 1: xfer_recdone counts the last
+                ld      h, b
+                ld      l, b                ; (B = 0: the loop ran out)
+                ld      (RDBLK_CNT), hl
+                or      a                   ; Cy = 0
                 ret
 
 ; wrrnd_extend: WRRND ($22) past-EOF file-size extension. Called by wrrnd_body right after the record's write_sector
@@ -351,36 +416,8 @@ ms_mkstr:
 ; No FIELD layout is known here: the layout is the variable descriptor's, which is main's, so nothing is
 ; hand-mirrored in this ROM.
 
-; --- hk_dskf: DSKF's body, run in the disk ROM ------------------------------
-; Contract and errors: disk/docs/hooks/H.DSKF.md. The refusal boundary is `drive <= 2`, measured on the CF-3300 (oracle).
-;
-; The count is a call-back: main's `fat_count_free` is a stub that dispatches DISKOP_SEL_FAT_COUNT_FREE to the SUB
-; ROM's fatprim tenant, so the walk is neither here nor in main.
-; Evidence: scratchpad/kwt3_dskfchk.py.
-hk_dskf:
-                ; MS-BASIC's convention on any BASIC: the drive comes evaluated in DAC+2 (VALTYP 2; measured on the VG-8020), the
-                ; count goes back there, errors through ERROR.
-                ; Evidence: scratchpad/AE_fbhook1.out.
-                ei                          ; the hook arrives DI (CALSLT); the FAT walk below reads sectors
-                ld      de, (FAC + 2)       ; DAC+2: the drive
-                ; A byte first, then a drive: on the CF-3300 `DSKF(-1)` / `DSKF(256)` are 5 and `DSKF(9)` is 62 (measured).
-                ; Evidence: scratchpad/t6enum_b3.out.
-                call    hkd_drv             ; 5 not a byte, 62 no such drive; drv_select prompts for B: (2)
-                call    fat_count_free      ; DE = free clusters
-                ld      (FAC + 2), de       ; the answer: an integer in DAC+2
-                ld      a, 2
-dskf_fac:
-                ld      (FACTYP), a         ; VALTYP 2 (ms_cv: A's type)
-                jp      hk_fn_exit
-
 ; ms_cvi / ms_cvs / ms_cvd -- H.CVI / H.CVS / H.CVD. Contract: disk/docs/hooks/H.CVI.md, H.CVS.md, H.CVD.md.
 ; As the NMS 1200's, $2F08 moves the bytes into DAC by VALTYP (an integer to DAC+2).
-ms_cvi:
-                ld      c,2
-                jr      ms_cv
-ms_cvs:
-                ld      c,4
-                jr      ms_cv
 ms_cvd:
                 ld      c,8
 ms_cv:
@@ -401,7 +438,7 @@ fc_if_cy:                                   ; (also bsv_chk's, with CF = 1)
                 ld      l,a                 ; HL = the bytes
                 call    $2F08               ; into DAC by VALTYP
                 ld      a,c
-                jr      dskf_fac
+                jp      dskf_fac
 
 ; --- install_basic_hooks: claim every BASIC-extension hook this ROM answers --
 ; Table-driven (hook_tab below). disk/docs/overview/basic-hooks.md, "Our implementation". Clobbers A, BC, DE, HL.

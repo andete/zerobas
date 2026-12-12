@@ -373,11 +373,24 @@ class Machine:
             raise RuntimeError("a WRITE reached dskio_calslt untrapped "
                                "(trap fatprim_write_sector)")
         n, de, hl = cpu.b, cpu.de, cpu.hl
+        blit = m.traps.get(m.sym.get("P1_BLIT"))
         for k in range(n):
-            cpu.de, cpu.hl = de + k, hl + 512 * k
+            dst = (hl + 512 * k) & 0xFFFF
+            # DSKIO puts a page-1 sector in the RAM under page 1, not over this ROM's image: a test that models
+            # that RAM with a P1_BLIT trap gets the bytes there, and the image is put back
+            p1 = [a & 0xFFFF for a in range(dst, dst + 512) if 0x4000 <= (a & 0xFFFF) < 0x8000]
+            saved = {a: m.mem[a] for a in p1}
+            cpu.de, cpu.hl = de + k, dst
             fn(m)
             if cpu.f & 0x01:
                 return
+            if p1 and blit:
+                f, regs = cpu.f, (cpu.hl, cpu.de, cpu.bc)
+                cpu.hl, cpu.de, cpu.bc = p1[0], p1[0], len(p1)
+                blit(m)
+                (cpu.hl, cpu.de, cpu.bc), cpu.f = regs, f
+            for a, v in saved.items():
+                m.mem[a] = v
         cpu.a = 0
         cpu.f &= ~0x01
 

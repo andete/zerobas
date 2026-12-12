@@ -67,13 +67,16 @@ def run_one(data, rs, rr, count, dta, span, fast):
             mm.cpu.f |= 0x01
         m.trap("k47b2_run", no_run)
     runs = {"n": 0, "bytes": 0}
-    krc = m.addr("kr_copy")
+    krc, kwn = m.addr("kr_copy"), m.addr("kw_n")
     step = m.cpu.step
 
     def counting_step():
-        if m.cpu.pc == krc:
+        if m.cpu.pc == krc:                 # a run through the buffer
             runs["n"] += 1
             runs["bytes"] += m.cpu.bc
+        elif m.cpu.pc == kwn:               # whole sectors straight into the DTA (kr_whole, B of them)
+            runs["n"] += 1
+            runs["bytes"] += 512 * m.cpu.b
         return step()
     m.cpu.step = counting_step
     cpu = m.call("k47b2_body", de=FCB, hl=count)

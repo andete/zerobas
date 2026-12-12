@@ -113,7 +113,7 @@ The six published entries, then every PINNED address in `disk/*.asm` -- the refe
 | $436C | `k_436C` | BDOS $13 FDEL: exercised | disk/driver.asm `k_436C` |
 | $4392 | `k_4392` | BDOS $17 FREN: exercised | disk/driver.asm `k_4392` |
 | $4462 | `(jp fopen_fill_body)` | no BDOS function named | disk/driver.asm `wrseq_hold` |
-| $4558 | `(ret )` | no BDOS function named | disk/driver.asm `op_lfiles` |
+| $4558 | `(ret )` | no BDOS function named | disk/driver.asm `rr_at_size` |
 | $456F | `k_456F` | BDOS $10 FCLOSE: exercised | disk/driver.asm `k_456F` |
 | $461D | `k_461D` | BDOS $16 FMAKE: exercised | disk/driver.asm `k_461D` |
 | $46BA | `k_46BA` | BDOS $2F RDABS: exercised | disk/fat.asm `k_46BA` |
@@ -126,7 +126,7 @@ The six published entries, then every PINNED address in `disk/*.asm` -- the refe
 | $47B2 | `k_47B2` | no BDOS function named | disk/fat.asm `k_47B2` |
 | $47BE | `k_47BE` | BDOS $26 WRBLK: exercised | disk/fat.asm `k_47BE` |
 | $47D1 | `k_47D1` | BDOS $28 WRZER: exercised | disk/fat.asm `k_47D1` |
-| $4E4B | `(ret )` | no BDOS function named | disk/kernel.asm `mf_miss` |
+| $4E4B | `(ret )` | no BDOS function named | disk/kernel.asm `hkd_frestr` |
 | $4EDE | `(ret )` | no BDOS function named | disk/kernel.asm `bsv_put` |
 | $4FB8 | `sfirst` | BDOS $11 SFIRST (by its label): exercised | disk/kernel.asm `sfirst` |
 | $5006 | `snext` | BDOS $12 SNEXT (by its label): exercised | disk/kernel.asm `snext` |
