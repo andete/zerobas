@@ -106,6 +106,11 @@
         Left: the page-1 half still loses one revolution every third sector (the per-sector window is slower than the
         gap -- the once-per-call window would close it), and the 64 writes, one revolution each (~13 s): the same run
         treatment in WRBLK.
+      🔴 **STEP 3 WROTE A GARBAGE SECTOR UNDER MSX-DOS (found 2026-12-12, fixed the same day)** ([`AE_xfer_rndhsec.out`](../../scratchpad/copyruns/AE_xfer_rndhsec.out)):
+        the transfer block's copy at $EF95 ran over RND_HSEC ($EFEC), which every read_sector reads, under MSX-DOS too;
+        the next read then wrote FAT_MBUF to the garbage "held" sector ($7EFD, the driver's 14:2). ram-map-check had
+        flagged the overlap and it was cleared on a wrong argument (only BASIC's cells considered). XFER is now
+        $F0C5..$F154, past every kept cell, and disk.asm refuses a block over RND_HSEC. cbios-disk-rom-3 predates the copy.
       ⚖️ Joost (2026-12-12): step 3 stays (the page-1 transfer window is not dropped to fund other work); code leaves the
         disk ROM only if it never belonged there -- the ROM stays compatible. The bytes came from cleanups instead:
         the date prompt's helpers (513d3b1), one swap-prompt text (5906fd3), the date line through INLIN (74bb79303),

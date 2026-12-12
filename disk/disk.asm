@@ -147,8 +147,13 @@ DISK_BUILD      equ     1   ; D-FATENG Option 2: the shared FAT body
     IF (P1_BLIT < RES_PRINT + 13) or (P1_BLIT + (p1_blit_end - p1_blit_tmpl) > $F22C)  ; $F1D6-$F22B, nothing else's
                 db      DISK_P1_BLIT_OUTSIDE_ITS_FIXED_AREA_RUN
     ENDIF
-    IF XFER + (xb_end - xb_blk) > INIT_HIMEM            ; the transfer block within $EF95-$F194
-                db      DISK_XFER_BLOCK_PAST_F194
+    IF XFER + (xb_end - xb_blk) > $F155                 ; the transfer block within its declared $F0C5..$F154
+                db      DISK_XFER_BLOCK_PAST_F154
+    ENDIF
+    ; RND_HSEC is read by every read_sector, under MSX-DOS too: the block copied over it made the next read write
+    ; FAT_MBUF to a garbage sector.
+    IF RND_HSEC + 2 > XFER && RND_HSEC < XFER + (xb_end - xb_blk)
+                db      DISK_XFER_BLOCK_OVER_RND_HSEC
     ENDIF
     IF (DBUF_DIRTY < $F1AA + 19) or (DBUF_DIRTY + 2 > MOTOR_CNT)  ; past drive B's DPB, below the motor count
                 db      DISK_DBUF_DIRTY_OUTSIDE_F1BD_F1BE

@@ -156,7 +156,9 @@ RDBLK_RRSTART   equ     $F2D1   ; k_47B2 entry RR, FCB+33..35, $F2D1..$F2D3 (S6e
 P1_DEST         equ     $F2F7   ; the sector's own buffer while dskio moves it (dskio_route); blit1's byte (2 B)
 ; XFER: where the transfer block (xb_blk, disk/kernel-dirsearch.asm) runs for a buffer in pages 0-1: the start of
 ; the 512 bytes both references rewrite per call with their own transfer code. Evidence: scratchpad/AE_pagecase_ram.out.
-XFER            equ     $EF95   ; the transfer block's copy (xb_inst), per call, in the per-call transfer area $EF95..$F194 (disk.asm asserts the fit)
+XFER            equ     $F0C5   ; the transfer block's copy (xb_inst), per call: $F0C5..$F154, in the per-call transfer area
+                                ; $EF95..$F194 but past every cell kept there (RND_HSEC, the BASIC statements' cells, SLOT6_CTRL):
+                                ; a copy over RND_HSEC sent the next read's flush to a garbage sector (disk.asm asserts the fit)
 P1_BLIT         equ     $F1D9   ; the page-1 mover (42 B), resident in the fixed area where both references
                                 ; keep the routine that moves a partial sector's bytes (all pages RAM, PC $F1DD),
                                 ; installed at INIT. Evidence: scratchpad/AE_pagecase_bytes.out.
