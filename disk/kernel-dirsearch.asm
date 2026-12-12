@@ -246,7 +246,6 @@ xb_blk:
 ; the BIOS's under BASIC, BR_ENASLT's page-3 switch under MSX-DOS); xb_go with C = 0 (no windows: an interrupt's
 ; slot restore would undo the switch); then page 1 := this ROM, page 2 := the RAM. In: B = the command, HL = the
 ; buffer. Clobbers every register but IX; IY = FDC_STATUS + $4000.
-xb_ram:
                 push    hl
                 push    bc
                 ld      a, (HOOK_SLOT)

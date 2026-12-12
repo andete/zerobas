@@ -48,8 +48,8 @@ fails:
   * SYNTHETIC: planted spans with known answers for all three questions, so a
     run that says "everything is safe" is known not to be a checker that says
     that by construction.
-  * REAL, KNOWN-ANSWER (THIS DISK VARIANT: the two FDC wait loops, fwd_wait and
-    fdc_rd_wait -- see run_selftest; the main tool's arm is below as it was):
+  * REAL, KNOWN-ANSWER (THIS DISK VARIANT: the two FDC wait loops, xbw_wait and
+    xbr_wait (fwd_wait / fdc_rd_wait before the transfer block) -- see run_selftest; the main tool's arm is below as it was):
     the `3 B x6` bare `jp raise_error` group, which
     D-DUPSPAN read by hand and documented as FIVE of six entered by fallthrough
     from a different `ld a,N` (docs/spec-basic-dupspan.md §2.1).  The tool must
@@ -382,14 +382,15 @@ def run_selftest(spans):
     chk("fallthrough entry, 3 B", verdict(f)[0], "WORTHLESS")
     chk("span that does not tile", verdict(g)[0], "UNKNOWN")
 
-    print("\nREAL, KNOWN ANSWER (disk.rom) -- the FDC wait loops, read by hand 2026-11-07:")
-    print("  fwd_wait and fdc_rd_wait are byte-identical, but each loops with a `jr` to")
-    print("  an address OUTSIDE its own span, so neither may be aliased onto the other")
+    print("\nREAL, KNOWN ANSWER (disk.rom) -- the FDC wait loops, read by hand 2026-11-07, re-read 2026-12-12")
+    print("  (the transfer block's xbw_wait / xbr_wait since the transfer window, formerly fwd_wait / fdc_rd_wait):")
+    print("  byte-identical, but each leaves with a `jr` to its byte routine OUTSIDE its own span, so neither may be")
+    print("  aliased onto the other")
     # Structural, not keyed to an address or a byte pattern that a carve relays: the
     # two loops poll the FDC for the write and the read paths. If either is renamed
     # or carved, this arm goes red BY NAME -- re-read it then, never delete it.
     byname = {s["name"]: s for s in spans}
-    for nm in ("fwd_wait", "fdc_rd_wait"):
+    for nm in ("xbw_wait", "xbr_wait"):
         s = byname.get(nm)
         chk(f"{nm} present", s is not None, True)
         if s is not None:
