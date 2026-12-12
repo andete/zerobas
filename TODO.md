@@ -6,7 +6,7 @@ technical rulings) are in [docs/roadmap.md](docs/roadmap.md); the history in [to
 archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `python3 tools/todo_items.py --new` /
 `--close`; cite an item by its file, never by a line of this page.
 
-## Open (214)
+## Open (218)
 
 ### TIER 1 (20)
 
@@ -53,8 +53,9 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [ ] **D-STRPTRDAC — The reference keeps the current string result at DAC+2; zerobas keeps STRPTR apart** -> [D-STRPTRDAC](todo/open/D-STRPTRDAC.md) <!-- item:open/D-STRPTRDAC -->
 - [ ] **D-MOTORTIMI — The drive motor goes off after every DSKIO; the reference turns it off later from H.TIMI** -> [D-MOTORTIMI](todo/open/D-MOTORTIMI.md) <!-- item:open/D-MOTORTIMI -->
 
-### TIER 5 (9)
+### TIER 5 (10)
 
+- [ ] **D-COPYRUNWRITES — WRBLK run writes (one DSKIO per run), parked until the disk ROM has the bytes** -> [D-COPYRUNWRITES](todo/open/D-COPYRUNWRITES.md) <!-- item:open/D-COPYRUNWRITES -->
 - [ ] **D-DISKFULLSTAMP — A BSAVE / SAVE that fills the disk leaves 1 KB of data; the CF-3300 leaves the header** -> [D-DISKFULLSTAMP](todo/open/D-DISKFULLSTAMP.md) <!-- item:open/D-DISKFULLSTAMP -->
 - [ ] **LOAD has cells of its own and the reference's loop is per sector; the built slice is the wrong shape** -> [X-STEP-9-RE-OPENED-WITH-AN](todo/open/X-STEP-9-RE-OPENED-WITH-AN.md) <!-- item:open/X-STEP-9-RE-OPENED-WITH-AN -->
 - [ ] **D-ASCTAPESPD — An ASCII BASIC tape's load (RUN"CAS:") and SAVE ,A against the VG-8020's speed** -> [D-ASCTAPESPD](todo/open/D-ASCTAPESPD.md) <!-- item:open/D-ASCTAPESPD -->
@@ -65,8 +66,11 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [ ] **D-LOOPPROF — Where a plain statement's time goes: five measured levers** -> [D-LOOPPROF](todo/open/D-LOOPPROF.md) <!-- item:open/D-LOOPPROF -->
 - [ ] **D-GOSUBT5 — GOSUB's keyword-alone time regressed from 0.78x to 1.1x the VG-8020's** -> [D-GOSUBT5](todo/open/D-GOSUBT5.md) <!-- item:open/D-GOSUBT5 -->
 
-### TIER 6 (105)
+### TIER 6 (108)
 
+- [ ] **D-STAGEERAFNK — CALL SYSTEM's key row through ERAFNK, not by hand; staged in zerobas for C-BIOS** -> [D-STAGEERAFNK](todo/open/D-STAGEERAFNK.md) <!-- item:open/D-STAGEERAFNK -->
+- [ ] **D-STAGEHOKVLD — HOKVLD bit 0: find whose job it is; if the main BIOS's, stage it in zerobas for C-BIOS** -> [D-STAGEHOKVLD](todo/open/D-STAGEHOKVLD.md) <!-- item:open/D-STAGEHOKVLD -->
+- [ ] **D-DATEDEL — DEL in the boot date prompt: C-BIOS's INLIN deletes where the references' does not** -> [D-DATEDEL](todo/open/D-DATEDEL.md) <!-- item:open/D-DATEDEL -->
 - [ ] **D-LPTFIELD — FIELD on a file opened to LPT: raises 61 (Bad file mode); the reference 5** -> [D-LPTFIELD](todo/open/D-LPTFIELD.md) <!-- item:open/D-LPTFIELD -->
 - [ ] **D-FPMULBCD — fp_mul with an invalid BCD digit (> 9): the new loop's leftmost cell can differ** -> [D-FPMULBCD](todo/open/D-FPMULBCD.md) <!-- item:open/D-FPMULBCD -->
 - [ ] **D-TMORDER — A type mismatch is raised at a different point of the expression than on the VG-8020** -> [D-TMORDER](todo/open/D-TMORDER.md) <!-- item:open/D-TMORDER -->
