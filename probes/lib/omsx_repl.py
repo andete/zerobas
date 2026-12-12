@@ -1761,6 +1761,13 @@ def run_cases(machine: str, cases: list[tuple[str, list[str]]], **kw):
     args.pop("machine"); args.pop("cases")
     settle = args.pop("settle_out", None)
 
+    # Recorded reference answers (probes/lib/recorded.py): a reference machine is
+    # recorded into, or replayed from, tests/recorded/; zerobas is always booted.
+    import recorded
+    if recorded.mode() and recorded.is_reference(machine, args.get("cart")):
+        return recorded.run(machine, cases, args, settle,
+                            lambda: _run_cases_impl(machine, cases, **kw))
+
     try:
         import probe_refcache as rc
     except Exception:
