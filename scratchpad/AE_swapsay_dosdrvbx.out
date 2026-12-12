@@ -1,0 +1,6 @@
+SAME     dira   CF LISTING    ZB LISTING
+SAME     dirb   CF PROMPT-B   ZB PROMPT-B
+SAME     keyb   CF LISTING    ZB LISTING
+SAME     dira2  CF PROMPT-A   ZB PROMPT-A
+SAME     keya   CF LISTING    ZB LISTING
+dosdrvbx: every row SAME

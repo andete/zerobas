@@ -635,28 +635,32 @@ dsl_cmp:
                 cp      (hl)
                 ret     z                   ; the drive already holds it: silent
                 ld      (hl),a
-; dsl_prompt -- drv_select's prompt.
+; dsl_prompt -- drv_select's prompt: dsl_say, one key through the BIOS's CHGET, CR LF.
 ;   in   A = the new drive, 0 / 1 (DSK_CURDRV already holds it)
 dsl_prompt:
                 push    ix
-                push    af                  ; the new drive, 0 / 1
-                call    img_inval           ; the other disk's FAT is not the image's: before the prompt
-                                            ; (A, F only)
-                ld      hl,dsl_text_nl      ; CR LF first, at column 1 too: the CF-3300's blank row
-                call    hke_pr
-                ld      hl,dsl_text_1
-                call    hke_pr
-                pop     af
-                add     a,'A'
-                call    CHPUT               ; the drive letter
-                ld      hl,dsl_text_2
-                call    hke_pr
+                call    dsl_say
                 ld      ix,DK_CHGET
                 call    calbak              ; one key, with main in page 1
-                ld      hl,dsl_text_nl
-                call    hke_pr
                 pop     ix
-                ret
+                ld      hl,dsl_text_nl
+                jp      hke_pr
+; dsl_say -- both swap prompts' text (drv_select's, and dsel_bdos's under MSX-DOS), the FAT image
+; dropped first: the other disk's FAT is not the image's. CR LF first, at column 1 too: the
+; CF-3300's blank row. fmt_pr prints from BASIC and from MSX-DOS alike.
+;   in   A = the new drive, 0 / 1. Keeps IX.
+dsl_say:
+                push    af
+                call    img_inval           ; (A, F only)
+                ld      hl,dsl_text_nl
+                call    fmt_pr
+                ld      hl,dsl_text_1
+                call    fmt_pr
+                pop     af
+                add     a,'A'
+                call    fmt_echo            ; the drive letter
+                ld      hl,dsl_text_2
+                jp      fmt_pr              ; ":" CR LF "and strike a key when ready"
                 ds      $509F - $, $00  ; pinned: DSKRST entry
 k_509F:
                 jp      dskrst_fl       ; $509F: BDOS $0D DSKRST canonical entry: a dirty FAT out first, then w50a9_stub

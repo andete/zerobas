@@ -543,19 +543,7 @@ dsb_dos:
                 cp      (hl)
                 ret     z                   ; the drive already holds it: silent
                 ld      (hl), a
-                push    af
-                call    img_inval           ; the other disk: before the prompt
-                ld      hl, dsl_text_nl
-                call    fmt_pr              ; CR LF first, even at a line's start
-                ld      hl, dsl_text_1
-                call    fmt_pr
-                pop     af
-                add     a, 'A'
-                ld      e, a
-                call    conout_emit_e       ; the drive letter
-                ld      hl, dsl_text_2
-                call    fmt_pr              ; ":" CR LF "and strike a key when ready"
-                                            ; the key, no echo, then CR LF
+                call    dsl_say             ; the text; the key, no echo, then CR LF
 ; dsb_key -- dsel_bdos's tail under MSX-DOS: the key (no echo), then CR LF, as the CF-3300 waits with the
 ; cursor after "ready". A: fmt_pr's (no caller reads the key).
 dsb_key:
