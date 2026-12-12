@@ -18,12 +18,13 @@
 ;      same address one nesting level deeper, so one fixed block is reused;
 ;      `DEF FNA(X)=X : DEF FNB(X)=FNA(X+1)+X` -> FNB(3) = 7, not 8, only holds
 ;      if the outer frame comes back (fn_enter / fn_leave).
-;   3. DEF FN parses neither its body nor its parameter list. `DEF FNA(X)=X+*2`
-;      is OK, so is a missing `=`, and `DEF FNA(B(1))=...` is OK at the DEF and
-;      ERR 2 at the CALL. The only DEF-time check is that a letter follows
-;      `FN`. So the statement is a scan -- name, record a text pointer, skip to
-;      the end of the statement -- and all parsing happens per call, with the
-;      two lists walked together.
+;   3. DEF FN does not parse its body. `DEF FNA(X)=X+*2` is OK, so is a missing
+;      `=`, and `DEF FNA(B(1))=...` is OK at the DEF and ERR 2 at the CALL. The
+;      DEF checks the name (a letter follows `FN`) and the formal list (each
+;      formal a name, then `,` or `)`; anything else is Syntax error), and the
+;      statement is otherwise a scan -- record a text pointer, skip to the end
+;      of the statement -- so the body is parsed per call, with the two lists
+;      walked together.
 ;
 ; The definition lives in the ordinary variable chain under a key with bit 7 of
 ; name0 set: `CLEAR` erases a definition (-> Undefined user function), and `A`

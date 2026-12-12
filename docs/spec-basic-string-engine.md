@@ -6,6 +6,9 @@ SPDX-License-Identifier: BSD-2-Clause
 # Spec — BASIC string engine (core) — the first Phase-3 feature
 
 **Status: SIGNED OFF — IMPLEMENTED & SHIPPED (S1–S6 all done, 2026-07-10).**
+
+> **Later (measured):** `STRMAX` is **255**, not 64 (`basic/sysvars.inc`; widened by the arrays slice-4a string heap, [spec-basic-arrays-slice4a-string-heap.md](spec-basic-arrays-slice4a-string-heap.md)), and an over-long result raises `String too long` instead of clamping ([D-STRLONG](spec-basic-strlong.md)). The 3-slot ring and every "clamp" below are the design at the time.
+
 All six decisions settled (§6): temp ring N=3; core verb set; **`STRMAX`=64** (the 255-faithful
 option overflows page-3 RAM by ~2 KB — see §5a); repack-only + gated repack machine;
 integer-only `VAL`; **string comparison deferred**. S3 delivered the re-layout + `+` concat

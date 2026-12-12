@@ -27,6 +27,8 @@ disk-ROM behaviour here was obtained **black-box** (breakpoint on the documented
 > to the tape stack ([`../../tape/docs/spec-cassette.md`](../../../tape/docs/spec-cassette.md)).
 > `CALL SYSTEM` (exit to MSX-DOS) is out of scope. `LOC`, `DSKI$`, `DSKO$`
 > (direct-sector access) are **not implemented** (no token defined) — §7.
+>
+> **Later (shipped):** all three are implemented: [`LOC`](../../keywords/LOC.md), [`DSKI$`](../../keywords/DSKI$.md), [`DSKO$`](../../keywords/DSKO$.md) (hooks H.LOC, H.DSKI, H.DSKO in [disk/docs/hooks/](../../../disk/docs/hooks/H.LOC.md)); numeric `INPUT #` and the `NAME` collision guard shipped too (below).
 
 ---
 
@@ -44,7 +46,7 @@ deliverable).
 |---|---|---|---|
 | `FILES` | `ex_files` ([`../../basic/files.asm`](../../../basic/files.asm)) | list the directory | `disk_probe_files` (live) |
 | `KILL` | `ex_kill` | delete a file (free dir entry + FAT chain) | `disk_probe_kill` (live) |
-| `NAME` | `ex_name` | rename a file by overwriting the dir entry's 8.3 name in place. **No "new exists" collision guard** (own design — [`../../basic/files.asm`](../../../basic/files.asm)); the M35 refusal + `test_fren_collision` are the **BDOS `$17` FREN** path ([`spec-diskrom-kernel.md` §9](spec-diskrom-kernel.md)), which the BASIC verb does not route through | `disk_probe_name` (live) |
+| `NAME` | `ex_name` | rename a file by overwriting the dir entry's 8.3 name in place. **No "new exists" collision guard** *(later: shipped, a `NAME` onto an existing file is error 65 File already exists, [H.NAME](../../../disk/docs/hooks/H.NAME.md))* (own design — [`../../basic/files.asm`](../../../basic/files.asm)); the M35 refusal + `test_fren_collision` are the **BDOS `$17` FREN** path ([`spec-diskrom-kernel.md` §9](spec-diskrom-kernel.md)), which the BASIC verb does not route through | `disk_probe_name` (live) |
 | `MAXFILES` | `ex_maxfiles` | size the open-channel table | `disk_probe_maxfiles` (live) |
 
 ### Program loaders
@@ -66,7 +68,7 @@ deliverable).
 | `CLOSE` | `ex_close` | flush + release a channel | *incidental only — §7 thin cell* |
 | `PRINT#` | `ex_print` ([`../../basic/print.asm`](../../../basic/print.asm)) | formatted write to a channel | `disk_probe_filewrite`, `disk_probe_append` (live) |
 | `PRINT# USING` | `ex_print_using` ([`../../basic/printusing.asm`](../../../basic/printusing.asm)) | format-string write | `disk_probe_printusing_file` (live) |
-| `INPUT#` | `ex_input` | parse fields from a channel (strings; numeric = Phase-3) | `disk_probe_fileread` (live) |
+| `INPUT#` | `ex_input` | parse fields from a channel (strings; numeric = Phase-3 *(later: numeric `INPUT #` shipped, see [`INPUT`](../../keywords/INPUT.md))*) | `disk_probe_fileread` (live) |
 | `LINE INPUT#` | `ex_line` | read a whole line | *incidental only — §7 thin cell* |
 | `INPUT$` | `ex_input` | read N raw bytes | `disk_probe_inputdollar` (live) |
 
@@ -204,8 +206,10 @@ bytes are asserted against the public FAT12 spec for both 720 KB and 360 KB
   byte-correct.)
 - **Not implemented (no token):** `LOC`, `DSKI$`, `DSKO$` — Phase-3 direct-sector
   access. Excluded from the coverage denominator, not silent gaps.
+  > **Later (shipped):** see the note under Scope; all three ship.
 - **`CALL SYSTEM`** — exits BASIC to MSX-DOS; out of scope for the BASIC stack.
 - **Numeric `INPUT#`** — Phase-3; today `INPUT#` reads strings only.
+  > **Later (shipped):** numeric `INPUT #` works on disk and tape channels (`ni_numitem`; [`INPUT`](../../keywords/INPUT.md)).
 - **Two thin verification cells:** `CLOSE` and `LINE INPUT#` are exercised only
   *incidentally* inside other probes (no dedicated self-asserting differential of
   their own). They are implemented and pass, but their coverage depth is the two

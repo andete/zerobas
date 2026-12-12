@@ -230,8 +230,8 @@ ROWS: list[tuple[str, str, str | None, str, str]] = [
     # the three cases below gate the behaviour.
     ("defsng",  "defsng a",
      'DEFSNG A:A=1.5:PRINT"[";A;"]"',                "direct", "FORM:single-letter control"),
-    # DEFSNG's range row must make the default wrong first: single precision is
-    # already the default, so `DEFSNG A-C` alone proves nothing. DEFINT first.
+    # DEFSNG's range row must make the default wrong first: the default type is
+    # double, so `DEFSNG A-C` alone proves nothing. DEFINT first.
     ("defsng_b", 'defsng a-c',
      'DEFINT A-C:DEFSNG A-C:C=1.5:PRINT"[";C;"]"',    "stored",
      "FORM:letter-range the RANGE form, measured against a DEFINT that made C an "

@@ -213,8 +213,8 @@ setrnd_body:
 ; --- hk_dskf: DSKF's body, run in the disk ROM ------------------------------
 ; Contract and errors: disk/docs/hooks/H.DSKF.md. The refusal boundary is `drive <= 2`, measured on the CF-3300 (oracle).
 ;
-; The count is a call-back: main's `fat_count_free` is a stub that dispatches DISKOP_SEL_FAT_COUNT_FREE to the SUB
-; ROM's fatprim tenant, so the walk is neither here nor in main.
+; The count is fat_count_free (basic/fat-prim-body.inc, assembled into this ROM): it walks the image the mount just
+; loaded, so DSKF never leaves the slot.
 ; Evidence: evidence/kwt3_dskfchk.py.
 hk_dskf:
                 ; MS-BASIC's convention on any BASIC: the drive comes evaluated in DAC+2 (VALTYP 2; measured on the VG-8020), the

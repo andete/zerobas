@@ -1105,7 +1105,9 @@ err_unprintable:
 ; The argument's domain is 1..255 (as the VG-8020): 0, >255 and negative values all
 ; raise ERR 5, so the full evaluated value is tested, not just its low byte:
 ; D<>0 (>= 256 or negative) OR E==0 -> A=5. In range -> A=E. A code outside
-; err_msgtab (26..255) prints "unprintable error" via the table's hole handling.
+; err_msgtab goes to the sub-ROM message tenant (sub/errmsg.asm): it prints the
+; code's text, offers 60..71 to the disk ROM, and answers any other code with
+; `Unprintable error`.
 ; HL enters on the ERROR token. Clobbers A, DE, HL.
 ; The order is three shared helpers, as the VG-8020: the expression's own fault
 ; first (`ERROR "A"` 13, bare `ERROR` 24, `ERROR 70000` 6), then the byte range

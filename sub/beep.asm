@@ -62,7 +62,7 @@ beep_tenant:
                 out     (PSG_DATW),a        ; R8 = 7  (fixed volume, no envelope)
                 ei                          ; delay with interrupts live, as the reference
                 call    beep_delay          ; ~2 VBLANK frames
-                di                          ; --- silence + restore (atomic vs play_service) ---
+                di                          ; --- silence + mixer reset (atomic vs play_service) ---
                 ld      a,8
                 out     (PSG_ADDR),a        ; latch R8
                 xor     a

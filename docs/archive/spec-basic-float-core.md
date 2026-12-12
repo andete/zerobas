@@ -409,6 +409,8 @@ exponent as stored, i.e. dec_exp.
   rather than `)`/`,`) is NOT implemented — a noted deviation; `ev_f` at EOL
   keeps its current 0-return.
 
+> **Later (measured):** zerobas's messages are reference-exact (`Syntax error`, `Overflow`, capitalised) since D-MSGEXACT (2026-08-02; [msgexact characterization](../msgexact-msx1-characterization.md)); every "own lowercase wording" in this section is the design at the time.
+
 ### 10.3 Float→int16 conversion contexts — two domains, both TRUNCATE
 
 Both conversions share one shape: an EXCLUSIVE-bounds domain check on the

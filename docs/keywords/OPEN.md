@@ -9,8 +9,8 @@ SPDX-License-Identifier: BSD-2-Clause
 > **Status (2026-11-01):** level 3 — happy path ✓ · reasonable time ✓ · common
 > errors ✓ · RAM usage not yet proven · every error ✓. `OPEN "GRP:"`, text on
 > the graphics screen, works since 2026-10-12. Recorded differences, all in
-> the channel table: one file opened twice under names that differ only in
-> case, `VARPTR(#0)`, and two details of the channel header (below).
+> the channel table: `VARPTR(#0)`, where the blocks sit, and the position
+> byte of an input channel (below).
 > Speed is deliberately left out of these docs until on-par speed is
 > established for every keyword.
 
@@ -264,7 +264,7 @@ Run on the CF-3300 and on zerobas on 2026-10-09; both print exactly this
   every numeric target was `Type mismatch`. A string field kept its leading
   blanks (D-INPSTR, the same day).
 - **The same file could be opened on two channels** (fixed 2026-09-29,
-  D-OPENSAME, except the case-spelling row under *Differences*).
+  D-OPENSAME; the case-spelling row was fixed 2026-10-28, above).
 - **`MAXFILES` charged 306 bytes a channel against the references' 267**
   (fixed 2026-09-30, D-FCBSHAPE): a channel is now the reference's 9-byte
   header plus 256-byte record, and `VARPTR(#n)`, a `Syntax error` until then,

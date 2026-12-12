@@ -727,9 +727,10 @@ ROWS: list[tuple[str, str, str | None, str, str]] = [
     ("close",   "close",
      'OPEN"W.TXT"FOR OUTPUT AS#1:PRINT#1,"ABC":CLOSE#1:OPEN"W.TXT"FOR INPUT AS#1:A=LOF(1):CLOSE#1:PRINT"[";A;"]"', "stored",
      "NEEDS-DISK: " "the FLUSH is the readback: 6 bytes are on the disk only because "
-     "the channel was closed. 🔴 THE BLIND SHAPE WAS MEASURED — the same row with "
-     "the CLOSE removed reads 0, not an error, because zerobas allows #1 to be "
-     "FORM:channel reopened; a `reopen succeeds` row would have passed without the close."),
+     "the channel was closed. 🔴 THE BLIND SHAPE: the same row with the CLOSE "
+     "removed opens a file that is still open, which is File already open (54) on "
+     "the VG-8020 and here (D-FOREIGNCHAN, probes/disk/foreignbasic_acceptance.py "
+     "FORM:channel `open54`), so a reopen that succeeds is only possible after the close."),
     # Bare `CLOSE` closes every channel, which the `#n` form cannot exercise. The row
     # opens two channels and closes them with one bare CLOSE, then reads a length back
     # through a reopen, so a CLOSE that shut only the first leaves #2 open and the

@@ -441,6 +441,7 @@ like the arrays/float/string engines — see §8).
   `msgtab_bound` rows, which gate **both** directions (25 in-table, 26 out).
   *Still divergent:* the disk codes **50..69** (`ERROR 52` → ref `Bad file number`,
   zb `unprintable error`) — S-FCH-2's open item, not a bound problem.
+  > **Later (shipped):** closed by D-MSGSUB (commit `902d14d3f`): codes 12 15 18 19 50 51 53 54 56 57 60 62 63 64 print the reference's text from the sub-ROM tenant [`sub/errmsg.asm`](../sub/errmsg.asm) ([spec](spec-basic-msgsub.md)).
 
 S2 oracle = §3's `ON ERROR` transcript, extended per statement.
 

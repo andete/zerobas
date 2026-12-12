@@ -555,12 +555,11 @@ ROWS: list[tuple[str, str, str | None, str, str]] = [
      "FORM:port-value D-KWDRAIN: the value OUT actually DELIVERED, via the PSG's "
      "own readback. The `outkw` row writes only the address latch and never reads "
      "it back."),
-    # `WAIT` has no row. `WAIT port,mask[,xor]` blocks until ((INP(port) XOR xor) AND
-    # mask) <> 0, so a mask of 0 can never be satisfied: `WAIT &HA9,0:PRINT"[9]"` blocks
-    # for ever by definition. Attributing WAIT needs a port whose condition is
-    # satisfiable without blocking, and the obvious candidate (the VDP status port,
-    # whose bit 7 sets every frame) is read-to-clear and would disturb the BIOS
-    # interrupt handler. Left unattributed on purpose.
+    # `WAIT port,mask[,xor]` blocks until ((INP(port) XOR xor) AND mask) <> 0, so a
+    # mask of 0 can never be satisfied: `WAIT &HA9,0:PRINT"[9]"` blocks for ever by
+    # definition. Its rows (`waitkw`, `waitkw_b`) use INP(&HA8), which reads 240 on both
+    # machines and is satisfiable without blocking. The VDP status port, whose bit 7
+    # sets every frame, is read-to-clear and would disturb the BIOS interrupt handler.
     # zerobas maintains the published CURLIN ($F41C), the current line number ($FFFF in
     # direct mode), alongside its own run-loop pointer CURLINE ($E038). Read from a
     # stored line 10 it must say 10 on both machines. See docs/sysvar-msx1-coverage.md.
@@ -614,14 +613,10 @@ ROWS: list[tuple[str, str, str | None, str, str]] = [
      "screen and the cursor: `[4w 4  1 ]` = the four K's still in VRAM and the "
      "cursor still on row 1. A handler that re-initialises the screen reads "
      "`[4w 0  0 ]`."),
-    # `KEY` has no row. A `keykw` row reading CRTCNT ($F3B1) after `KEY OFF` came back
-    # SUPPORTED / match on both machines and was blind: measured directly
-    # (evidence/kwdrain_keyblind.py), CRTCNT reads 24 with KEY OFF and 24 without it,
-    # on zerobas and on the VG-8020, so a KEY that parsed and did nothing would pass
-    # identically. A green verdict is not evidence that the readback moves.
-    # The honest readback is the function-key buffer, but FNKSTR is not declared in
-    # basic/sysvars.inc and the standard $F87F would be an unverified constant. KEY
-    # stays unattributed until one of those is settled.
+    # `KEY`'s rows are the `keykw*` rows in kwsweep_rows_3. CRTCNT ($F3B1) is not their
+    # readback: it reads 24 with KEY OFF and 24 without it, on zerobas and on the
+    # VG-8020 (evidence/kwdrain_keyblind.py), so a KEY that parsed and did nothing
+    # would pass identically. A green verdict is not evidence that the readback moves.
 
     # --- batch 4c: graphics verbs -------------------------------------------
     # The graphics verbs need the echo-free capture above (SCREEN 0/2 destroys the

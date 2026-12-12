@@ -128,6 +128,8 @@ error; a fully-off-screen segment draws nothing (still no error):
   the rasteriser over the true (possibly off-screen, int16) endpoints and plot only
   the pixels with `0≤x≤255 ∧ 0≤y≤191`. See §4.4 and the §9 G3-clip residual.
 
+> **Later (measured):** the reference does not mask: it **clamps both endpoints** of every line to the screen (X 0..255, Y 0..191) and rasterises the clamped segment; a fully off-screen `LINE` lights exactly (255,191). zerobas does the same (`gfx_clamp_coords`, [`sub/graphics.asm`](../sub/graphics.asm); D-SPOKELINE, [characterization](spokeline-msx1-characterization.md)). The masking model below fitted the cases measured then; G3-clip's "indistinguishable" was a corner of that rule.
+
 ---
 
 ## 4. The rasteriser (own-design, host-fit to the reference) — crux 1
@@ -161,6 +163,8 @@ off-screen, so `LINE(-32768,0)-(32767,0)` walks 64 K steps (~1 s, but EI so musi
 plays). Acceptable for G3 (extreme edge); a future optimization may fast-forward the
 error term across an off-screen span **without changing the plotted pixels** — deferred
 (§9 G3-perf), correctness before speed.
+
+> **Later (measured):** clipping is endpoint clamping, not masking; see the note under §3.4 (D-SPOKELINE).
 
 ---
 
@@ -326,6 +330,8 @@ relative to the 1st endpoint `(12,12)`, not to `GRPAC (10,10)`).
 `x∈[0,50]`; `LINE(0,0)-(510,190),15` → the on-screen Bresenham run; `LINE(300,300)-
 (400,400)` → blank; `LINE(0,0)-(300,300)` → no error. On-screen pixels = masked ideal
 Bresenham (masking-vs-reseed indistinguishable on these — §9 G3-clip).
+
+> **Later (measured):** these rows are consistent with endpoint clamping, which is the rule; see the note under §3.4 (D-SPOKELINE).
 
 **11.8 Errors** (ON-ERROR funnelled): `(0,0)-(32768,0)` → **ERR 6**; `(-32769,0)-(5,5)`
 → **ERR 6**; `(0,0)-(-32768,0)` → **no error** (valid int16); SCREEN 0/1 (incl. `,BF`)

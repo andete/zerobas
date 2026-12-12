@@ -4,9 +4,9 @@
 ; zerobas-sub — errmsg.asm  (sub-hosted error-message tenant)
 ; ===========================================================================
 ; The message bodies for the MSX ERR codes that main does not keep itself
-; (em_table, EM_ROWS rows): codes zerobas never raises but must still print
-; (reachable through `ERROR n`), plus the ordinary error texts migrated off main
-; page 1. docs/spec-basic-msgsub.md ("spec" below).
+; (em_table, EM_ROWS rows): the ordinary error texts, plus codes zerobas never
+; raises but must still print (reachable through `ERROR n`).
+; docs/spec-basic-msgsub.md ("spec" below).
 ;
 ; Page 1: the only outward edge is CHPUT, which is page-0 BIOS. A page-1 tenant
 ; keeps page 0 mapped and can call it; a page-0 tenant would have the BIOS

@@ -116,5 +116,8 @@ slice to reach for it will have its own count.
   first. Named, not covered.
 * The `PLAY(n)` **function** (background-queue query) remains unimplemented and
   is a separate open item.
+
+  > **Later (shipped):** `PLAY(n)` shipped (`ev_f_play` in [`basic/play.asm`](../basic/play.asm), commit `84c0a49b7`);
+  > see [`PLAY`](keywords/PLAY.md).
 * Voice counts beyond four are not swept; `pl_voice` is `cp 3`, so a fifth behaves as
   the fourth by construction, not by measurement.

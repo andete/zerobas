@@ -32,6 +32,8 @@ real single keywords. For a faithful full-MSX1 BASIC (the charter) we must **not
 `INTERVAL` keyword — doing so would break the byte-identical crunch discipline and ship an
 out-of-charter MSX2 feature. The MSX1 trap families are **KEY / SPRITE / STOP / STRIG**.
 
+> **Later (measured):** `INTERVAL` is not an MSX2-only feature. It is an MSX1 *statement* that works on the VG-8020, spelled with the tokens `INT`, `ER`, `VAL`, so the trap family is five, not four ([`basic/traps.asm`](../basic/traps.asm) header; [concepts/interrupts-and-traps.md](concepts/interrupts-and-traps.md); D-TRAPSISR, `4a7643ed0`). Only "no `INTERVAL` keyword in the crunch table" stands.
+
 **Chosen first slice: STOP.** It is single-entry and — uniquely — needs **no new event
 poll**: the run loop already detects Ctrl-STOP via `BREAKX` at every statement boundary
 (`basic/program.asm` `rp_exec`). The STOP trap just diverts that existing detection to a

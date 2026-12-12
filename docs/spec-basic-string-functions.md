@@ -84,6 +84,11 @@ to be *confirmed against the reference*, never assumed.
   argument's type (D-5). Reference edge cases to lock in S2: empty `b$` → returns `p`
   (clamped into range); `p` past `LEN(a$)` → 0; `p<1` → error.
 
+> **Later (measured):** `SPACE$`/`STRING$` do not clamp to `STRMAX` (now 255, not 64): a count past 255 raises
+> `Illegal function call`, over int16 `Overflow` ([D-SPCLAMP](spec-basic-spclamp.md)); an empty `STRING$` fill is
+> `Illegal function call` ([D-STRINGEMPTY](keywords/STRING$.md)); `INSTR` takes its start `p` as 1..255
+> ([str-domain §3a](spec-basic-str-domain.md)). D-3 below is superseded.
+
 All numeric results are the ordinary 16-bit integer values the numeric evaluator already
 produces; all string results are `[len][bytes]` descriptors in a temp-ring slot, exactly
 like the S4 verbs.
@@ -225,6 +230,7 @@ an existing token equate (an S2 check).
   philosophy — the one documented divergence from the reference's 255 ceiling); a negative
   count sets `ERRMARK` (mirrors `ASC ""`). *(Recommend: accept — consistent with the whole
   engine; 255 waits for the RAM re-architecture.)*
+  > **Later (measured):** no clamp, `STRMAX` is 255: see the correction in §2 ([D-SPCLAMP](spec-basic-spclamp.md)).
 - **D-4 — `STRING$` 2nd-arg type detection → probe-for-string-first.** Try `str_eval` (CF
   set ⇒ string, use first byte; empty ⇒ error); else evaluate numerically as a char code.
   *(Recommend: accept — reuses the established type probe; matches reference dual form.)*

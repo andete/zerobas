@@ -227,6 +227,7 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 
 ### OTHER (11)
 
+- [ ] **D-PAGEMEASURE — Readings the stale-comment sweep could not settle without an emulator run** -> [D-PAGEMEASURE](todo/open/D-PAGEMEASURE.md) <!-- item:open/D-PAGEMEASURE -->
 - [ ] **D-COMMENTSTYLE — Source comments say what the code does and why, in plain prose; no history** -> [D-COMMENTSTYLE](todo/open/D-COMMENTSTYLE.md) <!-- item:open/D-COMMENTSTYLE -->
 - [ ] **D-FILESIZE — No source file over 1,000 lines** -> [D-FILESIZE](todo/open/D-FILESIZE.md) <!-- item:open/D-FILESIZE -->
 - [ ] **D-KERNELTOPIC — Regroup the disk kernel files by topic, not by address** -> [D-KERNELTOPIC](todo/open/D-KERNELTOPIC.md) <!-- item:open/D-KERNELTOPIC -->
@@ -235,7 +236,6 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [ ] **D-MAKESLIM — The Makefile is about 5,000 lines and 430 targets; keep the ones something reaches** -> [D-MAKESLIM](todo/open/D-MAKESLIM.md) <!-- item:open/D-MAKESLIM -->
 - [ ] **D-VG8020-20 — Also run the differentials against the VG 8020/20** -> [D-VG8020-20](todo/open/D-VG8020-20.md) <!-- item:open/D-VG8020-20 -->
 - [ ] **DOS Tier-2 organic GETDPB: trap $4016 during a real DOS command to show DOS uses our GETDPB** -> [X-2-TIER2-B-ORGANIC-GETDPB](todo/open/X-2-TIER2-B-ORGANIC-GETDPB.md) <!-- item:open/X-2-TIER2-B-ORGANIC-GETDPB -->
-- [ ] **D-PAGEDEBT — Stale comments and docs the keyword-page agents found** -> [D-PAGEDEBT](todo/open/D-PAGEDEBT.md) <!-- item:open/D-PAGEDEBT -->
 - [ ] **The two type-code namespaces should probably become one** -> [X-THE-TWO-TYPE-CODE-NAMESPACES-SHOULD](todo/open/X-THE-TWO-TYPE-CODE-NAMESPACES-SHOULD.md) <!-- item:open/X-THE-TWO-TYPE-CODE-NAMESPACES-SHOULD -->
 - [ ] **D-PINWORTH — Are the disk ROM's unofficial pins worth their placement cost?** -> [D-PINWORTH](todo/open/D-PINWORTH.md) <!-- item:open/D-PINWORTH -->
 
@@ -250,8 +250,9 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [ ] **Standing budget: spend up to 20 B of main page 1 on a measured divergence without asking** -> [X-STANDING-BUDGET-JOOST-2026-09-09](todo/open/X-STANDING-BUDGET-JOOST-2026-09-09.md) <!-- item:open/X-STANDING-BUDGET-JOOST-2026-09-09 -->
 - [ ] **The negative-EXP deviation is wider than §12.9 recorded, and it is deliberate** -> [X-THE-NEGATIVE-EXP-DEVIATION-IS-WIDER](todo/open/X-THE-NEGATIVE-EXP-DEVIATION-IS-WIDER.md) <!-- item:open/X-THE-NEGATIVE-EXP-DEVIATION-IS-WIDER -->
 
-## Done (151)
+## Done (152)
 
+- [x] **D-PAGEDEBT — Stale comments and docs the keyword-page agents found** -> [D-PAGEDEBT](todo/done/D-PAGEDEBT.md) <!-- item:done/D-PAGEDEBT -->
 - [x] **D-KNIFEPINSCOPE — The knife pin goes stale on any ROM change, so the tier table refuses after most commits** -> [D-KNIFEPINSCOPE](todo/done/D-KNIFEPINSCOPE.md) <!-- item:done/D-KNIFEPINSCOPE -->
 - [x] **D-PUBLICTREE — Prune scratchpad/, rename what stays, tidy the top level: the product first** -> [D-PUBLICTREE](todo/done/D-PUBLICTREE.md) <!-- item:done/D-PUBLICTREE -->
 - [x] **D-RETIREDNAMES — comments and tools still name two retired things: `sub2` and the `H_ZKEY` hook** -> [D-RETIREDNAMES](todo/done/D-RETIREDNAMES.md) <!-- item:done/D-RETIREDNAMES -->

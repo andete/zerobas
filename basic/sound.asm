@@ -30,9 +30,9 @@
 ;
 ; PSG access is direct port I/O: latch the register number on port $A0, write the
 ; data on $A1 (read-back for R7 via the data-read port $A2). The PSG ports are
-; slot-independent (spec §2.3, MSX BIOS list map.grauw.nl). No DI/EI guard, as the
-; reference WRTPSG/RDPSG; C-BIOS's timer ISR does not touch the PSG latch, so the
-; latch survives the read-modify-write.
+; slot-independent (spec §2.3, MSX BIOS list map.grauw.nl). ex_sound brackets its
+; latch/access sequence in DI/EI, as the reference WRTPSG does, so a play_service
+; frame cannot land between a latch and its access (see basic/soundstmt.asm).
 ;
 ; Clean-room: original code, modelled on vdpio.asm's arg-parse. SOUND semantics,
 ; the register/value ranges and the R7 mask are from the public MSX-BASIC language

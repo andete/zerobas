@@ -21,6 +21,10 @@ gated `IF ROM_BASE < $4000` and the lean image stays byte-for-byte unchanged (pi
 completed: the biggest missing *interactivity* primitive — a program can compute and `PRINT`
 today but cannot read a typed line (only `INKEY$`, one key).
 
+> **Later (measured):** the lowercase wording and the integer-only numeric fields are superseded. Messages are
+> reference-exact (`?Redo from start`, `?Extra ignored`; D-MSGEXACT, [msgexact characterization](msgexact-msx1-characterization.md)),
+> and `INPUT` reads numbers the way `VAL` does, floats included ([`INPUT`](keywords/INPUT.md)).
+
 The **file forms** already ship (Phase-2 disk/tape work, `basic/files.asm`): `INPUT #n,A$`,
 `LINE INPUT #n,A$`. Both explicitly stub the console form — `ex_input`/`ex_line` do
 `cp '#' / jp nz,stmt_error  ; console INPUT = Phase 3` (files.asm). This slice fills that

@@ -78,7 +78,8 @@ DSKIO_ENTRY     equ     $4010   ; our DSKIO ($4000 + $10)
 ; Addresses: the MSX2 Technical Handbook hook table (grade B, docs/allowed-sources.md),
 ; corroborated by a black-box diff of the hook region between the VG-8020 (no disk)
 ; and the CF-3300 (disk): 35 slots carry an `F7 87 <addr> C9` stub there.
-; The seven this ROM claims below are all among those 35 slots.
+; The conversion and verb hooks below are among those 35 slots; the hookrow table
+; (disk/kernel-rdblk.asm) lists everything this ROM claims.
 ; Evidence: probes/basic/basic_probe_nodisk.py, disk/docs/overview/basic-hooks.md.
 H_DSKF          equ     $FE12   ; DSKF
 H_MKI           equ     $FE30   ; MKI$

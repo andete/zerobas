@@ -95,7 +95,7 @@ Disk-BASIC verbs, grouped, with their handler location. Tape verbs (CSAVE/CLOAD)
 | Random-access record I/O | `FIELD`, `LSET`, `RSET`, `GET #n`, `PUT #n`, `MKI$/MKS$/MKD$`, `CVI/CVS/CVD` |
 | File-position functions | `EOF`, `LOF`, `DSKF` |
 | Formatting | `CALL FORMAT` |
-| **Not implemented (Phase-3 / N/A)** | `LOC`, `DSKI$`, `DSKO$` (direct sector access) — no token defined; excluded from coverage math |
+| **Not implemented (Phase-3 / N/A)** | `LOC`, `DSKI$`, `DSKO$` (direct sector access) — no token defined; excluded from coverage math *(later: all three shipped: [`LOC`](../../keywords/LOC.md), [`DSKI$`](../../keywords/DSKI$.md), [`DSKO$`](../../keywords/DSKO$.md))* |
 
 ---
 
@@ -117,7 +117,7 @@ state and is superseded by §0.
 |------|:----:|:----:|------------------------|:------:|:-----:|-------|
 | FILES | ✅ | — | `disk_probe_files` ✅ | live | ❌ | also older `diskbasic_probe_files` (smoke, superseded) |
 | KILL | ✅ | — | `disk_probe_kill` ✅ | live | ❌ | |
-| NAME | ✅ | `test_fren_collision` ✅ | `disk_probe_name` ✅ | live | ❌ | rename-collision path unit-locked (M35) |
+| NAME | ✅ | `test_fren_collision` ✅ | `disk_probe_name` ✅ | live | ❌ | rename-collision path unit-locked (M35) *(later: the BASIC verb refuses a taken name too, error 65, [H.NAME](../../../disk/docs/hooks/H.NAME.md))* |
 | MAXFILES | ✅ | — | `disk_probe_maxfiles` ✅ | live | ❌ | |
 
 ### Program loaders
@@ -139,7 +139,7 @@ state and is superseded by §0.
 | CLOSE | ✅ | — | *(incidental only)* | — | ❌ | ⚠️ **thin** — no dedicated self-asserting differential |
 | PRINT# | ✅ | `test_print` (host, non-disk) | `disk_probe_filewrite` ✅, `disk_probe_append` ✅ | live | ❌ | |
 | PRINT# USING | ✅ | `test_printusing` (host) | `disk_probe_printusing_file` ✅ | live | ❌ | |
-| INPUT# | ✅ | — | `disk_probe_fileread` ✅ | live | ❌ | numeric INPUT# is Phase-3 (strings only today) |
+| INPUT# | ✅ | — | `disk_probe_fileread` ✅ | live | ❌ | numeric INPUT# is Phase-3 (strings only today) *(later: numeric `INPUT #` shipped, [`INPUT`](../../keywords/INPUT.md))* |
 | LINE INPUT# | ✅ | — | *(inside `fileread`/`inputdollar`, incidental)* | live | ❌ | ⚠️ **thin** — no dedicated assert of its own |
 | INPUT$ | ✅ | — | `disk_probe_inputdollar` ✅ | live | ❌ | |
 
@@ -203,6 +203,8 @@ NOT part of the acceptance gate* — kills the false-coverage risk without losin
 
 **F7 — Out of scope (not gaps).** `LOC`, `DSKI$`, `DSKO$` are unimplemented (no token) —
 Phase-3 direct-sector territory. Excluded from the coverage denominator.
+
+> **Later (shipped):** all three are implemented; see the History note at the top and [`LOC`](../../keywords/LOC.md), [`DSKI$`](../../keywords/DSKI$.md), [`DSKO$`](../../keywords/DSKO$.md).
 
 ---
 

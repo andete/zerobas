@@ -38,6 +38,8 @@ single and double, `FF` for integer — then STEP and limit as 8 B BCD. So:
   conversion of a fractional step for `%` already agrees (`FOR A%=1 TO 3 STEP .5`
   runs away with A% = 1 on both, `FOR A%=1.7 TO 3` starts at 2 on both).
 
+  > **Later (measured):** it starts at **1**, not 2: the start is cut toward zero like the limit and step. The VG-8020 reads 1, 2, 3 and zerobas agrees, before and after D-FORFLOAT (`intinit`, [`evidence/forfloat_run.out`](../evidence/forfloat_run.out), [`evidence/forfloat_after_run.out`](../evidence/forfloat_after_run.out); [`FOR`](keywords/FOR.md)).
+
 ## 3. Design
 
 ### 3.1 One NEXT path, built from the evaluator's own operators

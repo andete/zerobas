@@ -20,8 +20,8 @@
 ;                          drained by detok_emit's print loop, in main, off the sub ROM's
 ;                          CALSLT frame.
 ;
-; These are thin wrappers over the documented C-BIOS screen entry points —
-; zerobas owns no VDP programming of its own (docs/msx1-basic-bios-coupling.md):
+; CLS is a thin wrapper over the documented C-BIOS screen entry point; this file
+; programs no VDP registers itself:
 ;   CLS -> CLS ($00C3)
 ;
 ; Clean-room: original code. Statement *semantics* from the public MSX-BASIC

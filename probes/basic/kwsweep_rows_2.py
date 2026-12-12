@@ -707,12 +707,9 @@ ROWS: list[tuple[str, str, str | None, str, str]] = [
      "stored",
      "NOECHO:[4 FORM:border the BORDER with BOTH earlier positions omitted: "
      "`[4 3  7 ]` -- border 3, FORCLR still 7. MEASURED on both machines."),
-    # `SCREEN` and `KEY` are not here yet, each for a stated reason. SCREEN: the only value
-    # that discriminates is a mode change, and `SCREEN 1` is 32 columns while this capture
-    # parses a 40-column screen, so the row would break the reader it depends on. KEY: the
-    # natural readback is the function-key buffer, whose address (FNKSTR) is not in
-    # basic/sysvars.inc, and guessing the standard $F87F would build on an unverified
-    # constant. Both need a measurement first.
+    # `SCREEN` and `KEY` have their rows in kwsweep_rows_3 (`screenkw*`, `keykw*`). A mode
+    # change is read inside the row and the row returns to SCREEN 0 before printing,
+    # because `SCREEN 1` is 32 columns while this capture parses a 40-column screen.
     ("clskw",    'cls',        'CLS:PRINT"[C";CSRLIN;"]"',            "direct",
      "NOECHO:[C FORM:no-argument CLS erases the echo by definition -- the exact row the old "
      "echo-anchored capture could never hold. 🔴 AND IT READS CSRLIN BACK ON "

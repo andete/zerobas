@@ -618,7 +618,8 @@ branch_lineno:
                 ; the span, and the measured set has non-arming neighbours on the
                 ; far side of its boundaries (ERROR $A6, DEFSTR $AB).
                 ;
-                ; None of the four has a stmt_table row: only the crunch exists.
+                ; Each of the four has a stmt_table row (ex_llist / ex_delete / ex_auto /
+                ; ex_renum), which parses what the crunch armed.
                 cp      LLIST_TOKEN         ; LLIST [<line>[-<line>]]
                 jr      z,bl_yes
                 cp      DELETE_TOKEN        ; DELETE <line>[-<line>]

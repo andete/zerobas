@@ -12,13 +12,13 @@ lives alongside this spec in the same component ([`../tape.asm`](../tape.asm)) â
 this spec is itself a first-class deliverable: a clean-provenance behavioural
 reference for the seven entry points, usable independently of zerobas's code.
 
-> **Maturity.** Phase 0 records the documented contracts and the break-and-dump
-> findings already in the cassette break-and-dump probe results (kept in the private workbench).
-> The **write-path** signal rows are now **captured** (Phase 1): a probe cart
-> (`probes/tape/bios_probe_tapwrite.py`) drove `TAPOON`+`TAPOUT` on the VG-8020,
-> openMSX recorded CAS-out via `omsx_run.py --record`, and
-> `probes/lib/cas_decode.py` round-tripped the exact byte pattern. The **read-path**
-> rows (leader detect, phase lock) remain *to capture* (Phase 2).
+> **Maturity.** Both signal paths are captured and the loop is closed. The **write path**
+> (Phase 1) was driven by a probe cart (`probes/tape/bios_probe_tapwrite.py`) on the
+> VG-8020, with openMSX recording CAS-out via `omsx_run.py --record` and
+> `probes/lib/cas_decode.py` round-tripping the exact byte pattern. The **read path**
+> (leader detect, phase lock) round-trips that recording at both bauds and reads real
+> 2400-baud analog tape captures; see [Round-trip acceptance criterion](#round-trip-acceptance-criterion)
+> (Phase 2 and 3, all closed).
 
 ## Shared model
 

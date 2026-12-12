@@ -91,6 +91,8 @@ Hook table (RAM, 5 bytes each, default `RET`/`C9`). Names per the MSX hook table
 | $FFA7 | HPHYD | **PHYDIO** standard routine (physical disk I/O) | **YES** |
 | $FFAC | HFORM | FORMAT standard routine              | No (disk format) |
 
+> **Later (corrected):** `$FDF9` is `H.NAME` (the `NAME` statement hook), not `HSETS`; `H.SETS` is the cell before it, `$FDF4` (the published hook table; [`disk/equates.inc`](../../../disk/equates.inc) names `$FDF4` next to `H_DSKO`). See [H.NAME](../../../disk/docs/hooks/H.NAME.md) and [rom-layout](../../concepts/rom-layout.md). The "HSETS never fires" reading below is true for either.
+
 **Only HPHYD ($FFA7) is load-bearing for the loader verbs.** Live trace: during
 both `BLOAD"A:"` and `SAVE"A:"`, HPHYD fires and lands in DSKIO; HDSKO, HSETS,
 HFORM never fire. HTIMI fires constantly but carries no file I/O.

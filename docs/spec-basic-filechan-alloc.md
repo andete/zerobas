@@ -29,7 +29,7 @@ Measured consequences:
 
 | | reference | zerobas (before) | zerobas (now, ✅) |
 |---|---|---|---|
-| per channel | **267 B** | 562 B | **50 B** |
+| per channel | **267 B** | 562 B | **50 B** *(later: 267 B, [D-FCBSHAPE](../todo/open/D-FCBSHAPE.md))* |
 | ceiling | **15** | 2 | **15** |
 | `FRE(0)` vs `MAXFILES` | −267/channel | **does not move** (13875 at 0, 1 and 2) | **−50/channel** (14899 → 14149) |
 | charged when | at `MAXFILES` time | always | **at `MAXFILES` time** |
@@ -109,6 +109,8 @@ trap cleanly (`ERR` reads 5 and 59), but the bad-channel `OPEN` prints
 `Bad file number in 30` and never reaches the handler. That is why §2.3's 52
 comes from the `ERROR n` map rather than from `ERR` — and it is a behaviour the
 gate should pin rather than quietly "fix".
+
+> **Later (measured):** this non-trappability was a confound -- see §5d.3. `Bad file number` traps normally on the CF-3300 (ERR 52); the row had typed `MAXFILES=1` between the arm and the error.
 
 ⚠️ [`basic/files.asm@036455d:332`](../basic/files.asm) **already says
 `; 0 or > MAXF -> bad file number`** and then jumps to `oo_fail_syn` →

@@ -213,8 +213,8 @@ dt_ln_dec:
                 jp      dt_lp
 
 ; --- dt_hex / dt_oct: $0C / $0B,<word LE> -> &Hxxxx / &Oxxxx -----------------
-; &O is never emitted by the tokeniser; it is rendered so the detokeniser covers
-; the whole `tok_skip` token set. C = the radix letter.
+; The tokeniser crunches both &H and &O constants (tk_hex); the detokeniser
+; renders them back. C = the radix letter.
 dt_oct:
                 ld      c,'O'
                 jr      dt_ho

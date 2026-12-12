@@ -687,9 +687,9 @@ ramfree-acceptance: repack-machine $(DISK_TEST_DSK)
 # across the fix.
 # 🎯 ZEROBAS-ONLY ON PURPOSE. `PRGEND <= HIMEM - POOLSIZE` is a claim about this
 # machine's own map and needs no oracle. lnblank's crf-oom* rows compare FRE(0)
-# against references that reserve 293 + 267*MAXFILES below HIMEM where zerobas
-# reserves 12 + 50*MAXFILES (D-HIMEMRES), because D-FCH's per-channel block is
-# "state ONLY (no buffer)" -- they can never agree and are the wrong instrument.
+# against references that reserve 293 + 267*MAXFILES below HIMEM; zerobas reserves
+# 267 B a channel too, FCB #0 included (D-FCBSHAPE), so those rows measure the
+# free-memory figure and not this bound -- the wrong instrument here.
 # 🔴 c.fits IS NOT DECORATION: a one-sided invariant is trivially satisfied by a
 # machine that stores NOTHING, so a bound that over-refused would read green
 # without it. ~4 boots.
@@ -3282,8 +3282,8 @@ savedate-acceptance: repack-machine $(DISK_TEST_DSK)
 # CLOSE (the channel stays open, a second CLOSE frees it), SAVE and PRINT#, each
 # on a fresh test720 copy with every free cluster marked used. PRINT# HUNG
 # before the fix; the verdict is a summary line, so a hang fails by the window.
-# PRINT#'s I is a pinned divergence (12 on the CF-3300's 256 B record, 24 on our
-# 512 B sector) that S10.B is expected to move.
+# PRINT#'s I is pinned at 12 on both sides: the CF-3300 fails at its first 256 B
+# record write and ours writes the 256 B record too.
 diskfull-acceptance: repack-machine $(DISK_TEST_DSK)
 	ZEROBAS_BASIC_MACHINE=$(REPACK_MACHINE) python3 probes/disk/disk_probe_diskfull.py
 

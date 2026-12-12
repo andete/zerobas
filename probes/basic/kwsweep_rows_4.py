@@ -14,7 +14,8 @@ ROWS: list[tuple[str, str, str | None, str, str]] = [
     # 🎯 EVERY READBACK WAS MEASURED BEFORE THE ROW WAS WRITTEN, on BOTH machines
     # (evidence/kwdrain_diskfinal.py, evidence/kwdrain_diskslow.py), and two
     # candidate rows were thrown away for being blind: a `CLOSE` row that reopened
-    # channel 1 passed WITHOUT the close (zerobas lets #1 be reopened), and a
+    # channel 1 passed WITHOUT the close (zerobas then let #1 be reopened; an open file
+    # is File already open, 54, now), and a
     # `FILES` row reading CSRLIN read 1 on zerobas and 0 on the CF-3300 because
     # the CF-3300 shows the function-key line and its screen is a row shorter —
     # the MACHINES, not the verb.

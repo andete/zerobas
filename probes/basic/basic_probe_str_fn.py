@@ -19,14 +19,9 @@ Two halves, modelled on basic_probe_str_cmp.py:
    (C-BIOS_MSX1_EU_REPACK_DISK -- the string engine is repack-only) and asserts
    zerobas's result equals the reference's.
 
-One documented exception to "zerobas == reference": SPACE$/STRING$ clamp their
-length to STRMAX=64 (repack build; basic/sysvars.inc `STRMAX`) -- an OWN-DESIGN
-divergence (spec §2/D-3), not present on real hardware (whose own ceiling is
-255). For those two "clamp" cases the reference half still asserts the real,
-UNCLAMPED result; the zerobas half asserts zerobas's own CLAMPED result
-directly (not equality with the reference capture) and prints a "[divergence]"
-note -- mirroring how the string-compare slice documented its two divergences
-rather than asserting a false equality.
+SPACE$/STRING$ lengths up to STRMAX=255 (basic/sysvars.inc `STRMAX`, the byte
+length ceiling the reference has too) are not clamped: the long cases (100)
+come back whole on both machines, so zerobas's result equals the reference's.
 
 KNOWN ROM BUGS surfaced by this acceptance probe (S3; NOT fixed here -- this
 probe is acceptance-only, no basic/*.asm touched; see the S3 report):
@@ -58,7 +53,7 @@ probe is acceptance-only, no basic/*.asm touched; see the S3 report):
     `LEN(STRING$(...))` rather than a direct print (STRING$ nested in LEN is
     unaffected -- confirmed separately), and SPACE$.clamp is measured via a
     direct, non-nested `PRINT SPACE$(...)` to avoid this bug entirely while
-    still exercising the real STRMAX clamp.
+    still exercising a result longer than a screen row.
 
 Clean-room: this only *observes* black-box behaviour (type a line, read the
 screen). The reference ROM is never read as code. See CONTRIBUTING.md.
@@ -157,7 +152,7 @@ CASES = [
     Case("OCT$.neg1",   "str", 'PRINT "[";OCT$(-1);"]"',
          oct16(-1), None, None),
 
-    # SPACE$(n) -- {0, 3}. The third battery item, STRMAX+overflow-clamp, wraps
+    # SPACE$(n) -- {0, 3}. The third battery item, a result longer than a row, wraps
     # across screen rows and is measured separately below (SPACE$.clamp is NOT
     # in this list -- see measure_space_clamp_length and its call in main()).
     Case("SPACE$.zero", "str", 'PRINT "[";SPACE$(0);"]"',
@@ -165,7 +160,7 @@ CASES = [
     Case("SPACE$.3",    "str", 'PRINT "[";SPACE$(3);"]"',
          space_of(3), None, None),
 
-    # STRING$(n,c) -- {(3,65)->AAA, (3,"*")->***, clamp}
+    # STRING$(n,c) -- {(3,65)->AAA, (3,"*")->***, long}
     Case("STRING$.num", "str", 'PRINT "[";STRING$(3,65);"]"',
          string_of(3, "A"), None, None),
     Case("STRING$.str", "str", 'PRINT "[";STRING$(3,"*");"]"',
@@ -205,7 +200,7 @@ def run_line(machine, cart, line, **_):
 
 # --- SPACE$.clamp: length-by-marker-arithmetic (avoids the wrap-geometry trap) -
 #
-# SPACE$(100) (needed to exercise the STRMAX=64 overflow clamp, spec D-3) is
+# SPACE$(100) (a result longer than one screen row) is
 # LONGER than one screen row (~37-39 usable columns; the row width differs
 # between machines and isn't a clean round number -- see below), so its
 # printed brackets wrap across multiple physical VRAM rows. A naive
@@ -225,9 +220,8 @@ def run_line(machine, cart, line, **_):
 # pure screen-geometry constant (same regardless of content), so it is
 # calibrated once from a run of a KNOWN length chosen to force at least one
 # wrap, then subtracted back out of the real (unknown-until-measured) run.
-# Verified against the independently-known-correct STRMAX clamp (already
-# proven via LEN(STRING$(100,"Z"))=64): this method reproduces exactly 100 on
-# the reference and exactly 64 on the repack machine.
+# Verified against LEN(STRING$(100,"Z"))=100: this method reproduces exactly 100
+# on the reference and on the repack machine.
 CALIB_N = 50  # comfortably forces >=1 wrap on both machines' row widths
 
 
@@ -343,9 +337,7 @@ def main() -> int:
 
     # SPACE$.clamp: not in CASES (it wraps across screen rows -- measured via
     # marker arithmetic, see measure_space_clamp_length above). Reference
-    # expects the REAL, unclamped length; zerobas expects its own STRMAX-
-    # clamped length (documented D-3 divergence, same convention as the other
-    # clamp case, STRING$.clamp, above).
+    # expects the real length (100) and so does zerobas; there is no clamp.
     if want_clamp:
         clamp_n = 100
         ref_len = measure_space_clamp_length(args.machine, None, clamp_n, timeout=180)
@@ -387,7 +379,7 @@ def main() -> int:
                   f"[heap-backed SPACE$(100)=100, no old-64 clamp (STRMAX=255)]")
 
     print("\nALL PASS -- reference matches §2, zerobas matches reference "
-          "(clamp cases match zerobas's own documented D-3 semantics)" if ok
+          "(the long SPACE$/STRING$ cases match too)" if ok
           else "\nSOME FAILED")
     return 0 if ok else 1
 

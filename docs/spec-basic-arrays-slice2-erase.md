@@ -104,6 +104,9 @@ Mapping to existing zerobas machinery — **no new error plumbing**:
   A cases are **NOT** byte-for-byte differential-gateable; gate them against the
   zerobas-expected lowercase text (see §5), consistent with the rest of the
   codebase.
+
+> **Later (measured):** zerobas's messages are reference-exact (`Syntax error`, `Overflow`, capitalised) since D-MSGEXACT (2026-08-02; [msgexact characterization](msgexact-msx1-characterization.md)); every "own lowercase wording" in this section is the design at the time.
+
 - Tier B → tenant returns `ARY_ERR=2`, which `ary_errmap` already maps to
   `FPERR=8` → the **reference-verbatim capitalised** `Illegal function call`
   (arrays' own string, basic/arrays.asm). Tier B **is** byte-for-byte

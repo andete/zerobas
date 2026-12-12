@@ -21,15 +21,15 @@
 ;     tgt_store_str / var_str_type      shared with ex_read
 ;                                       (docs/spec-basic-arylv.md)
 ; New here: `linebuf_getbyte` (the LINEBUF byte source), the prompt/var-list driver,
-; the strict numeric-field reader `inp_num`, and the re-prompt loop (?Redo from
-; start / ?Extra ignored).
+; the strict numeric-field reader `inp_num` (integer, single or double), and the
+; re-prompt loop (?Redo from start / ?Extra ignored).
 ;
 ; FCH_RDMODE distinguishes the two entries (set by files.asm before the hook):
 ;   0 = INPUT       -> "? " prompt, comma-separated field list, per-var parse
 ;   1 = LINE INPUT  -> no "? ", the whole line into one string var
 ;
 ; Clean-room: original code. INPUT *semantics* (the `;`/`,` prompt separators, the
-; re-prompt on a bad/short line, integer numeric fields) are from the public
+; re-prompt on a bad/short line) are from the public
 ; MSX-BASIC language reference. No disassembly.
 
 ; --- input_console: the console INPUT / LINE INPUT driver -------------------
@@ -77,11 +77,11 @@ inpc_noprompt:
                 jr      nz,inpc_line        ; LINE INPUT -> whole line into one $-var
                 call    inpc_print_q        ; INPUT: "? "
                 ; --- INPUT: comma-separated variable list ---
-                push    hl                  ; [stack: varstart] -- survives every ?redo
+                push    hl                  ; [stack: varstart] -- survives every ?Redo
 inpc_reread:
                 call    inp_readline        ; LINEBUF+1 <- typed line; cursor + source set
                 pop     hl                  ; HL = varstart
-                push    hl                  ; keep it for a possible ?redo re-read
+                push    hl                  ; keep it for a possible ?Redo re-read
 inpc_vloop:
                 call    skip_spaces
                 call    is_letter
@@ -99,8 +99,8 @@ inpc_vloop:
                 push    hl                  ; [stack: varstart, textcur]
                 push    bc                  ; [stack: varstart, textcur, key]
                 call    read_into_strscr    ; STRSCR <- the next field (mode 0)
-                call    inp_num             ; STRSCR -> a number; CF = ?redo
-                jr      c,inpc_redo3        ; bad numeric field -> ?redo
+                call    inp_num             ; STRSCR -> a number; CF = ?Redo
+                jr      c,inpc_redo3        ; bad numeric field -> ?Redo
                 pop     bc                  ; key; textcur stays guarded across the store
                 call    inp_store           ; var[key] := the number (or the resolved
                                             ; element), coerced either way
@@ -125,11 +125,11 @@ inpc_vstr:
 inpc_after:
                 call    skip_comma
                 jr      z,inpc_morevars
-                ; end of the variable list: any leftover input -> ?extra ignored.
+                ; end of the variable list: any leftover input -> ?Extra ignored.
                 push    hl                  ; guard textcur across inpc_more_input
                 call    inpc_more_input     ; ZF=1 iff LINEBUF still has an unread field
                 ld      hl,msg_extra        ; (ld touches no flag)
-                call    z,print_msg         ; "?extra ignored" -- warn, keep what matched
+                call    z,print_msg         ; "?Extra ignored" -- warn, keep what matched
                 pop     hl                  ; textcur
                 pop     bc                  ; drop varstart
                 jp      exec_stmt

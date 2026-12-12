@@ -72,7 +72,7 @@ other three are filed — see the spec §7.)
 ### 1.2 🔴 The zerobas side needs a GREEN CONTROL, and it is not `LPRINT`
 
 `LPRINT` is a **`Syntax error` on zerobas too** — it has no `kwtable.inc` entry
-at all. So an empty printer log on the zb side has **two** candidate causes: no
+at all. *(Later: `LPRINT`, `LPOS`, `LLIST` and `LFILES` all ship now -- see [`LPRINT`](keywords/LPRINT.md), [`LPOS`](keywords/LPOS.md), [`LFILES`](keywords/LFILES.md).)* So an empty printer log on the zb side has **two** candidate causes: no
 `LLIST`, or no working printer path ([[row-with-two-candidate-causes]]). The
 row that separates them drives the sink through a path that already ships:
 

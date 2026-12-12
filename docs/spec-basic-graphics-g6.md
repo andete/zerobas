@@ -171,6 +171,10 @@ operands up to 65535, empty string, bare `B`/`N`, `S0`, `S255`, negative counts.
 Off-screen motion **clips by masking** and leaves the *unclipped* coordinate in
 the position cells — identical to G3, and free by reusing its primitive.
 
+> **Later (measured):** the clip is endpoint clamping, not masking (D-SPOKELINE, see the note under
+> [G3 §3.4](spec-basic-graphics-g3.md)). The unclipped coordinate stays in `GRPACX/GRPACY`; `GXPOS/GYPOS`
+> take the clamped one after a `DRAW` move ([D-DRAWCLAMP](drawclamp-msx1-characterization.md)).
+
 ## 6. Colour: the shared graphics attribute `ATRBYT` (measured — notes §6)
 
 Three rounds of probing settled this, and two of them were confounded before the

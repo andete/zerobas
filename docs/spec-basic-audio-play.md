@@ -123,6 +123,8 @@ differential is load-bearing here.
     references run `A$="O7L1C":PLAY"XA$;"` and sound O7 C (tone period 53), in all
     three spellings tried (`XA$;`, `X A$;`, a two-letter name). zerobas raises
     ERR 5: **not implemented**, and that is the one remaining MML gap.
+  > **Later (shipped):** `X var;` is implemented (`pt_cmd_x` in [`sub/playparse.asm`](../sub/playparse.asm), §7.12),
+  > and so is the `PLAY(n)` function (commit `84c0a49b7`); see [`PLAY`](keywords/PLAY.md).
 - **Live/asynchronous semantics (the crux):** each string is parsed by the
   interpreter into a queue of data packets terminated by an end byte; the *drain*
   — dequeue packet, decode, set PSG — happens in the **timer-interrupt handler**,

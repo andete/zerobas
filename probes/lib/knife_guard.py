@@ -48,6 +48,7 @@ IMAGES = ("build/zerobas-main-eu.rom", "build/sub.rom", "build/disk.rom",
 # the keyword set or the dispatch shape the cuts patch change -- not on any ROM change (a disk-ROM or a handler
 # change leaves it standing; the row's own verdict is the sweep pin's, rebuilt every run).
 SCOPE_FILES = ("probes/basic/basic_probe_kwsweep.py", "probes/basic/kwknife.py", "basic/kwtable.inc")
+SCOPE_GLOBS = ("probes/basic/kwsweep_rows_*.py",)    # the sweep's rows, which basic_probe_kwsweep.py imports
 SCOPE_BLOCKS = (("basic/field.asm", "stmt_table:", "STMT_TABLE_ROWS"),
                 ("basic/islands.asm", "ev_ff_argtab:", "ev_ff_argtab_len"))
 
@@ -69,7 +70,7 @@ def code_text(src: str, python: bool) -> str:
 
 
 def scope(root=None) -> str:
-    """The knife's scope fingerprint: SCOPE_FILES as code (code_text), the dispatch tables (SCOPE_BLOCKS, from the
+    """The knife's scope fingerprint: SCOPE_FILES and the rows files (SCOPE_GLOBS) as code (code_text), the dispatch tables (SCOPE_BLOCKS, from the
     label to the first line naming the end marker) and every `cp <X>_TOKEN` test in basic/expr.asm (the function
     cuts). A comment, a docstring or a move of a file leaves it unchanged; a changed row, cut rule or table entry
     does not."""
@@ -79,7 +80,11 @@ def scope(root=None) -> str:
     def text(p):
         with open(os.path.join(root, p), encoding="utf-8", errors="replace") as f:
             return f.read()
-    for p in SCOPE_FILES:
+    import glob
+    rows = [os.path.relpath(f, root) for g in SCOPE_GLOBS for f in sorted(glob.glob(os.path.join(root, g)))]
+    if not rows:
+        raise SystemExit(f"knife_guard.scope: no file matches {SCOPE_GLOBS} under {root}: the rows are not found")
+    for p in list(SCOPE_FILES) + rows:
         h.update(code_text(text(p), p.endswith(".py")).encode() + b"\0")
     for p, start, end in SCOPE_BLOCKS:
         lines = text(p).split("\n")

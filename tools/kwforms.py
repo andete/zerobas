@@ -521,7 +521,7 @@ FORMS: dict[str, tuple[tuple[str, ...], str]] = {
         ("default", "numbered"),
         "USR(x) and USR<n>(x) -- MSX has TEN user-routine vectors and the digit "
         "selects which, so the numbered form reaches a DIFFERENT address and is "
-        "not a second input to the same behaviour. Only the default has a row.",
+        "not a second input to the same behaviour. Both have a row.",
     ),
     "PEEK": (
         ("address-read",),
@@ -668,12 +668,12 @@ FORMS: dict[str, tuple[tuple[str, ...], str]] = {
         ("assign", "list", "display-on", "display-off"),
         "`KEY <n>,<string>` assigns a function-key expansion; `KEY LIST` prints all "
         "ten; `KEY ON` and `KEY OFF` show and hide the function-key LINE. The last "
-        "two are a display behaviour and not a pair of flags. \u26a0\ufe0f They have NO ROW "
-        "and the reason is measured: the key line's LAYOUT differs between the "
+        "two are a display behaviour and not a pair of flags. Their rows read the text "
+        "window, not the line itself: the key line's LAYOUT differs between the "
         "machines -- LINLEN reads 37 on the VG-8020 and 39 on zerobas "
         "(evidence/keyline_probe.py) -- so a fixed VRAM offset reads the "
-        "reference's text and the other side's blank, and the first attempt scored "
-        "SUPPORTED on a space from both.",
+        "reference's text and the other side's blank, while the row where "
+        "`LOCATE 0,23` lands (CSRLIN) is machine-independent.",
     ),
     "SPRITE": (
         ("pattern-write", "enable", "disable"),
@@ -751,7 +751,7 @@ FORMS: dict[str, tuple[tuple[str, ...], str]] = {
         "an ITEM ENDS. A numeric constant; a QUOTED string, inside which neither `,` "
         "nor `:` terminates (docs/spec-basic-datacolon.md found the missing quote "
         "state twice, once in the body scan and once in the skip); an UNQUOTED "
-        "string, which keeps internal spaces and is trimmed at the edges; and an "
+        "string, which keeps internal spaces and trailing spaces (only the leading ones go); and an "
         "EMPTY item, which reads as 0 or the empty string rather than being skipped.",
     ),
     "VAL": (
@@ -854,7 +854,7 @@ FORMS: dict[str, tuple[tuple[str, ...], str]] = {
     ),
     "DEFSNG": (
         ("single-letter", "letter-range"),
-        "As DEFINT. WARNING: its range row must make the default WRONG first -- single precision is already the default, so DEFSNG A-C alone proves nothing. The row runs DEFINT A-C first and then measures that DEFSNG A-C undid it.",
+        "As DEFINT. WARNING: its range row must make the default WRONG first -- the default type is double, so DEFSNG A-C alone proves nothing. The row runs DEFINT A-C first and then measures that DEFSNG A-C undid it.",
     ),
     "DEFDBL": (
         ("single-letter", "letter-range"),
@@ -866,7 +866,7 @@ FORMS: dict[str, tuple[tuple[str, ...], str]] = {
     ),
     "VARPTR": (
         ("variable", "file-channel"),
-        "VARPTR(<var>) and VARPTR(#<n>). AUTHORED AT 2 when this tree could only meet 1 -- and it meets both since D-VARPTRCH (2026-09-30). The bar comes from the reference's syntax, not from what we chose to build. The variable form is scored by varptr_b and NOT by varptr, which reads VARPTR(B)>0 -- a BOOLEAN, which cannot see the address. 🔴 THE FILE-CHANNEL FORM'S DEFERRAL HAS A MEASURED REASON SINCE 2026-09-16 (D-VARPTRN): both references answer an ADDRESS where this tree answers Syntax error, so the form is genuinely missing -- but the only axis a row can AGREE on is the STRIDE (the base is machine-specific and cancels, as varptr_b does for arrays), and the references stride at 265 (MSX's FCB: 256-byte record + 9 header) against our FCH_CTXSZ of 306. Matching it meant adopting MSX's FCB LAYOUT, a channel-table change rather than a VARPTR one: Joost ruled it (D-FCBSHAPE), S1+S2 made the block 265 B, and D-VARPTRCH then answered fch_ctx_addr, so varptr_ch reads the stride 265 by construction. 🔴 NOT YET: VARPTR(#0) is an address on both references (FCB #0, the LOAD/SAVE channel) and ERR 59 here -- this tree reserves no FCB #0 -- and the FCB header bytes are unwritten (PEEK(VARPTR(#1)) after OPEN reads 2 there, 255 here); both are D-FCBSHAPE's LEFT list.",
+        "VARPTR(<var>) and VARPTR(#<n>). AUTHORED AT 2 when this tree could only meet 1 -- and it meets both since D-VARPTRCH (2026-09-30). The bar comes from the reference's syntax, not from what we chose to build. The variable form is scored by varptr_b and NOT by varptr, which reads VARPTR(B)>0 -- a BOOLEAN, which cannot see the address. 🔴 THE FILE-CHANNEL FORM'S DEFERRAL HAS A MEASURED REASON SINCE 2026-09-16 (D-VARPTRN): both references answer an ADDRESS where this tree answers Syntax error, so the form is genuinely missing -- but the only axis a row can AGREE on is the STRIDE (the base is machine-specific and cancels, as varptr_b does for arrays), and the references stride at 265 (MSX's FCB: 256-byte record + 9 header) against our FCH_CTXSZ of 306. Matching it meant adopting MSX's FCB LAYOUT, a channel-table change rather than a VARPTR one: Joost ruled it (D-FCBSHAPE), S1+S2 made the block 265 B, and D-VARPTRCH then answered fch_ctx_addr, so varptr_ch reads the stride 265 by construction. VARPTR(#0), the LOAD/SAVE channel, is an address on both references and here since D-FCBSHAPE, and OPEN writes the FCB header bytes (mode, device, position) a program PEEKs since D-FCBHDR.",
     ),
     "CHR$": (
         ("code-to-char",),
@@ -1092,21 +1092,19 @@ FORMS: dict[str, tuple[tuple[str, ...], str]] = {
         "`LOCATE [X][,Y][,switch]` -- the COLOR shape (positional omission) with a "
         "third argument on top. The omission is a form in its own right because an "
         "omitted axis KEEPS its value, so a parser that shifted left would write "
-        "the row's value into the column. ⚠️ THE CURSOR SWITCH IS AUTHORED EVEN "
-        "THOUGH THIS TREE CANNOT PASS IT: basic/missing.asm records O-3, the third "
-        "argument is parsed and domain-checked and then IGNORED because nothing "
-        "here reads CSRSW. The bar comes from the REFERENCE's syntax, so a form we "
-        "chose not to implement leaves LOCATE short of TIER 1 -- which is the "
-        "measurement working, not a bookkeeping problem to tidy away.",
+        "the row's value into the column. The cursor switch is a form because both "
+        "references store it in CSRSW (0 stays 0, 1 and 2 both read 1) and this "
+        "tree does the same (D-LOCCSR). The bar comes from the REFERENCE's syntax, "
+        "so a switch we parsed and dropped would leave LOCATE short of TIER 1.",
     ),
     "SCREEN": (
         ("mode", "sprite-size", "key-click"),
         "MSX1 `SCREEN [mode][,sprite size][,key click][,baud][,printer]`. The "
         "first three are the ones a 1985 listing uses; the cassette baud rate and "
         "printer type are deliberately NOT counted, being rig settings rather than "
-        "screen behaviour. ⚠️ Like LOCATE, this is authored ahead of what the tree "
-        "can show: the sprite size is real (G7_RESIDENT, read back through RG1SAV) "
-        "and the key click has no cell any row can read here.",
+        "screen behaviour. The sprite size is read back through RG1SAV and the key "
+        "click through CLIKSW (stored raw: 0, 1 and 2 all read back as given; "
+        "D-SCRCLICK).",
     ),
     "CLEAR": (
         ("bare", "string-space", "himem"),

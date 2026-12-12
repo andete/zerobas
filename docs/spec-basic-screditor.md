@@ -55,6 +55,8 @@ and the cursor goes to the row after it. So every typed line costs one row
 here and two there, and `↑↑` from the prompt lands on `A=5` here and on `B=1`
 there — the first cut of `e.csr` measured the layout, not the cursor rule, and
 `x.plain` passed on zerobas only because the cursor could not go above row 1.
+> **Later (D-ZBCRLF, `4204890d9`):** `ZB` now ends its row like `Ok` (`prompt_text` is `ZB`,13,10 in [`basic/islands.asm`](../basic/islands.asm)), so the prompt no longer shares the typed row; cursor-up counts and the "skip a leading `ZB`" rule in §3 describe the earlier layout.
+
 The gate's re-entry rows therefore build the screen FROM A PROGRAM (identical
 glass everywhere) and navigate with HOME + DOWN × n:
 
@@ -85,6 +87,7 @@ turned out to be.
   `CHGET`'s wait, and a machine that never waits there cannot be judged by it. Main records where input began (`RL_ROW0`/`RL_COL0`) at
   entry. The per-keystroke cost is one CALSLT — nothing against typing speed.
   Page 1 went 5 → 11 B: the eviction funded itself.
+  > **Later (as built, 2026-12):** §3 and §6 above disagree about the wait, and the code is neither alone: `rl_poll` in [`basic/repl.asm`](../basic/repl.asm) polls `BREAKX` and `CHSNS` (`zb_chsns`), then `zb_chget` ([`basic/islands.asm`](../basic/islands.asm)) loops on `CHSNS` with `HALT` and calls `CHGET` only once a key is waiting. The tenant still never waits.
 * **Cursor keys pass through**: `$1C..$1F` (and `$0B` HOME, `$0C` CLS) go to
   `CHPUT` instead of being dropped; C-BIOS moves the cursor (D-EDITSCOUT §4).
 * **Enter reads VRAM**: first row = walk up from `CSRY` while `LINTTB[row-1]`

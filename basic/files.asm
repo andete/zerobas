@@ -50,9 +50,8 @@
 ;
 ; Divergences (own design, documented in basic/PROVENANCE.md §FILES):
 ;   * the disk-name / "Ok" framing is the REPL's, not emitted here;
-;   * on a missing disk slot / mount / I-O error FILES/LFILES reuse load_error,
-;     not a Disk-BASIC-specific message. Only the no-match / empty disposition is
-;     reference-exact.
+;   * a missing disk slot is Illegal function call; the disk ROM raises the mount
+;     and I/O errors itself (hk_files).
 ;
 ; Clean-room: original code. FILES/LFILES *semantics* + the 8.3 field layout and
 ; the one-entry-per-line printer form from the MSX-BASIC language reference and
@@ -97,8 +96,10 @@ ef_call:
 ; Sequential file channel. Verbs:
 ;   OPEN "name" FOR INPUT  AS #n       open the named file for sequential read
 ;   OPEN "name" FOR OUTPUT AS #n       create/truncate the file for sequential write
+;   OPEN "name" FOR APPEND AS #n       open it for writing at its end
 ;   LINE INPUT #n, A$                  read one line (to CR) into a string var
-;   INPUT #n, A$                       read one field (to ',' or CR) into A$
+;   INPUT #n, v[,v...]                 read fields (to ',' or CR) into numeric or
+;                                      string variables
 ;   PRINT #n, <items>                  write PRINT-formatted items to the file
 ;   CLOSE [#n]                         close the channel
 ; PRINT# reuses the screen PRINT item loop, redirected byte-by-byte to the channel
@@ -112,9 +113,9 @@ ef_call:
 ;
 ; Divergences (own design, quarantined; documented in PROVENANCE.md):
 ;   * up to FCH_CEIL channels open at once (FCH_CEIL is 15, the reference's
-;     ceiling), the table being dynamic so unused channels cost nothing. Channel
-;     numbers are range-checked to MAXF. The per-channel charge (50 B out of
-;     FRE(0), vs the reference's 267) is a deliberate divergence.
+;     ceiling). Channel numbers are range-checked to MAXF. MAXFILES charges
+;     267 B of FRE(0) a channel, the reference's figure
+;     (evidence/fcbs12_chancost.out).
 ;   * a value longer than STRMAX is truncated (the string layer's own limit).
 
 ; --- OPEN lives in sub/filestmt.asm --------------------------------------------

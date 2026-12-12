@@ -3,7 +3,7 @@
 **Status: SIGNED OFF (2026-07-21).** All §9 decisions approved — G4-a…f + arcbnd on
 the measured recommendations; **G4-rneg → ERR 5** (documented deviation) and **G4-work
 → match the `GXPOS=r,GYPOS=cy` quirk** confirmed by the user. Implementation may
-proceed per the §9 order. Slice-design addendum to the arc
+proceed per the §9 order. *(Later: G4-rneg was superseded 2026-10-27 by D-CIRCNEGR -- a negative radius completes, it does not hang or raise; see §9 and §11.5.)* Slice-design addendum to the arc
 spec [`spec-basic-graphics.md`](spec-basic-graphics.md) (crux D1/D2/D4/D5 approved)
 and the landed G1/G2/G3 specs
 ([g1](spec-basic-graphics-g1.md) / [g2](spec-basic-graphics-g2.md) /

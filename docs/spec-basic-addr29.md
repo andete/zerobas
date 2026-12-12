@@ -96,6 +96,8 @@ declared at the published address.
 **Tally: 1 plain E candidate (`FBUFFR`), 1 chain of 3–4 E/W moves, 5 ✋ choices,
 4 W, and 16 N.** N and W cost ROM, and main has 13 B.
 
+> **Later (shipped):** the "zerobas today" column is the state at 2026-09-24. Since then: `TEMPPT` / `TEMPST` (the temp pool is the published 10 x 3 B at `$F67A`, cursor `TEMPPT`; `a92e204cd`), `DAC` (`FAC` is `DAC`; USR speaks the DAC/VALTYP convention; `6824edd84`, `30a03764a`), `RNDX` (`a7d464935`), `ARYTAB` / `STREND` / `VARTAB`, `ATRBYT`, `TTYPOS` (`fed975298`), and `FBUFFR` (`FOUTBUF = FBUFFR+1`) all sit at their published addresses -- see [`basic/sysvars.inc`](../basic/sysvars.inc). The 96 B pool and the `TEMPTOP` cell named above are gone (`TEMPPT` replaced `TEMPTOP`).
+
 ## 4. The choices that are Joost's
 
 1. **`DAC` integer layout.** An equate move of `FAC` to `$F7F6` makes floats
@@ -129,7 +131,7 @@ declared at the published address.
 
 ## 5. Proposed slice order (cheapest, least contested first)
 
-1. **S1 `FBUFFR`** — equate move of `FOUTBUF`, after confirming that the
+1. ✅ **S1 `FBUFFR`** (shipped: `FOUTBUF = FBUFFR+1`, `basic/sysvars.inc`) — equate move of `FOUTBUF`, after confirming that the
    CONTENT after `PRINT`/`STR$` matches (a row that PEEKs `$F7C5..`). 0 ROM
    bytes if it does.
 2. ✅ **S2 the pointer chain — SHIPPED 2026-09-25** for `VARTAB`/`ARYTAB`/`STREND`

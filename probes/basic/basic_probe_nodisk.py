@@ -16,29 +16,24 @@ builds can be read against each other in one place.
 
 WHAT THIS MEASURES. On real MSX the MAIN ROM owns the keyword table (measured:
 the diskless VG-8020 crunches `MKS$` to `FF AF`) and the DISK ROM supplies the
-implementation through hooks — so a diskless machine tokenises a disk verb and
-then raises `Illegal function call`. zerobas implements every disk verb
-BASIC-side (`disk/disk.asm`: BASIC reaches files through the BDOS SYSTEM vector,
-"NOT through the H.* / HPHYD chain"), so a diskless zerobas ANSWERS instead.
+implementation through hooks, so a diskless machine tokenises a disk verb and
+then raises `Illegal function call`. zerobas routes the disk verbs through the
+same documented hooks, so a diskless build refuses for the same reason: the
+handler is not there. Every row below is scored against the oracle and `PINNED`
+is empty; a verb that answers on a diskless build is a red row.
 
-🔴 THE SUBJECT ROWS ARE PINNED TO THEIR EXACT CURRENT VALUES, NOT MERELY ALLOWED
-TO DIVERGE. A gate that just tolerated them would stay green through a
-regression AND through a fix, and this project has been bitten by both: a filed
-row that quietly stopped diverging is the `CVI` shape (`tools/filed-row-known.txt`
-opens on it). Pinning means the gate goes RED when the answer CHANGES in either
-direction, which is what makes it a measurement rather than a permission slip.
+🔴 A DIVERGENCE IS PINNED TO ITS EXACT CURRENT VALUES, NOT MERELY ALLOWED. A
+gate that just tolerated one would stay green through a regression AND through
+a fix; pinning goes RED when the answer CHANGES in either direction, which is
+what makes it a measurement rather than a permission slip.
 
 🟢 CONTROLS, and they are what says the diskless machine is real: `c.print` /
 `c.str` are plain BASIC and must be identical on all three; `v.eof` / `v.lof`
-are disk verbs that ALREADY refuse correctly (ERR 59 everywhere), so they
-separate "zerobas leaks every disk verb" from the true shape — it leaks exactly
-the ones that need no medium.
+are disk verbs that refuse correctly (ERR 59 everywhere).
 
-⚠️ ROWS NEEDING A LIVE DISK ARE OUT BY CONSTRUCTION. `OPEN`/`FILES`/`KILL`/`NAME`
-return the fixture's `load error` on a diskless machine — an UNREADABLE cell, not
-a divergence. Scoring them would have inflated the finding by a third, and an
-unreadable cell that reads as a defect is the failure this probe set exists to
-avoid.
+⚠️ THE CHANNEL VERBS ARE ROWS TOO. `OPEN`/`FILES`/`KILL`/`NAME` print zerobas's
+own `load error` when they reach a medium and carry on, so the cell is readable.
+The oracle refuses them because the verb is not there.
 """
 from __future__ import annotations
 

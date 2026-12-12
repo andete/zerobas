@@ -56,7 +56,7 @@ pair `var_store_fac` uses, not a private encoder that could drift from it.
 
 ⚠️ **`MKS$(0)` is `0 0 0 0` on the reference, and would have shipped as
 `0 255 255 255` here** — zero kept a stale mantissa until D-FACZERO canonicalised
-it the day before. That defect was found by the scout that was only *sizing* this
+it the day before. *(Later: same day -- both D-FACZERO, `4df7a3480`, and this slice, `7bf799c35`, are 2026-09-03.)* That defect was found by the scout that was only *sizing* this
 slice, which is the whole argument for measuring the representation before
 writing the verb that exposes it.
 

@@ -125,7 +125,7 @@ algebraic implementation can be reference-identical. **This is the safe slice-1 
 | `SGN(x)` | `$FF $84` | −1 / 0 / +1 as **integer** (`FACTYP`=int) |
 | `INT(x)` | `$FF $85` | floor toward −∞ (`INT(-1.5)`=−2); returns float type of x |
 | `FIX(x)` | `$FF $A1` | truncate toward 0 (`FIX(-1.5)`=−1); returns float type of x |
-| `CINT(x)` | `$FF $9E` | → integer, **rounds** (half-up per float core §10); domain −32768..32767, else Overflow (disposition) |
+| `CINT(x)` | `$FF $9E` | → integer, **rounds** (half-up per float core §10); domain −32768..32767, else Overflow (disposition) — *superseded: CINT truncates, see §9.2* |
 | `CSNG(x)` | `$FF $9F` | → single (narrowing round of a double) |
 | `CDBL(x)` | `$FF $A0` | → double (widen) |
 
@@ -295,6 +295,7 @@ float pack (matrix-invisible unless explicitly cased), with false-EXPECTED entri
 - `CINT` rounding + domain edges (`CINT(2.5)`, `CINT(-2.5)`, `CINT(32767.4)`,
   `CINT(32767.6)`→Overflow, `CINT(-32768.4)`, `CINT(-32768.6)`→Overflow) — capture the
   half-up direction, don't assume.
+  > **Later (measured):** the direction is truncation, not half-up: `CINT(2.5)`=2, `CINT(-2.5)`=-2 (§9.2, oracle-confirmed 2026-07-12; [`CINT`](keywords/CINT.md)).
 - Type preservation / FACTYP-leak: `PRINT SGN(2.5)`, `PRINT SGN(2.5)+0.5`, `PRINT INT(2.5)`,
   `PRINT CSNG(1.2345678#)`, `PRINT CDBL(1.5!)`, `A%=CINT(3.7)`, function-over-`PEEK`.
 - `ABS(-1.5)`, `ABS` of a double, `ABS(-32768%)` (int-overflow edge — capture the oracle).

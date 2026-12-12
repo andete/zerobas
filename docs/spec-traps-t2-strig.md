@@ -7,7 +7,7 @@
 > are the reference's (bit 0 on, bit 1 stopped or in the handler, bit 2 the event). What this page says about
 > those is the earlier design. Current: [concepts/interrupts-and-traps.md](concepts/interrupts-and-traps.md).
 
-Status: **DRAFT — awaiting sign-off.** Slice packet for T2 of the interrupt-traps arc
+Status: **SHIPPED** (landed 2026-07-25, commit `00a593adc`; was DRAFT at filing). Slice packet for T2 of the interrupt-traps arc
 ([`docs/spec-basic-interrupt-traps.md`](spec-basic-interrupt-traps.md), signed off
 2026-07-24, slicing T1→T2→T3→T4). T1 (STOP) landed 2026-07-25 (commit `4fef347`,
 [`docs/spec-traps-t1-stop-reslice.md`](spec-traps-t1-stop-reslice.md)) and shipped the

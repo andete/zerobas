@@ -29,6 +29,8 @@ zerobas   row 0 | ZBPRINT"[";1+1;"]"                     |
           row 2 | ZB                                     |
 ```
 
+> **Later (D-BOOTWIDTH + D-ZBCRLF, commit `4204890d9`):** zerobas now boots at `LINLEN` 37 like the VG-8020 (not 39), and `ZB` ends its row (`ZB`,13,10) like `Ok` instead of prefixing the echo row; the table and picture above are the state at `5c96a0a`. The comparator advice below still holds: read the width from the machine.
+
 A comparator with either number hard-coded is wrong on one machine — and wrong
 in the direction that reports the *subject* as mangled. The margin is measured
 per capture, the width is read from the machine.

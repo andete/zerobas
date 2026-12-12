@@ -16,10 +16,10 @@ SEPARATELY:
 
 It is a claim about ZEROBAS's own map and holds whatever a machine reserves per
 file channel. `crf-oomsay` / `crf-oomlst` in `basic_probe_lnblank.py` compare
-`FRE(0)` against machines that reserve **293 + 267×MAXFILES** below HIMEM where
-zerobas reserves **12 + 50×MAXFILES** (D-HIMEMRES) — because D-FCH's per-channel
-block is *"state ONLY (no buffer)"*. Those rows can never agree and were the
-wrong instrument for this defect. This one is zerobas-only ON PURPOSE and says so.
+`FRE(0)` against machines that reserve **293 + 267×MAXFILES** below HIMEM;
+zerobas reserves 267 B a channel too, FCB #0 included (D-FCBSHAPE). Those rows
+measure the free-memory figure, not this bound, and were the wrong instrument
+for this defect. This one is zerobas-only ON PURPOSE and says so.
 
 🔴 AND A ONE-SIDED INVARIANT IS TRIVIALLY SATISFIED BY A MACHINE THAT STORES
 NOTHING, which is exactly how a bound that over-refuses would look GREEN here.

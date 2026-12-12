@@ -1,6 +1,10 @@
 # D-LVFIX — an ARRAY ELEMENT is a legal lvalue target for `MID$(…)=` and `INPUT #n`
 
 **Status: SPEC. Nothing implemented. No byte has moved.**
+
+> **Later (shipped):** SHIPPED 2026-08-08 -- `MID$` and `INPUT #` shipped as §11 records; the two declined sites shipped as
+> [D-FLDARY](spec-basic-fldary.md) and [D-LRVAR](spec-basic-lrvar.md) (`lvsites-msx1-characterization.md` §6: 10/10).
+
 Measurement: [`lvsites-msx1-characterization.md`](lvsites-msx1-characterization.md)
 (10 rows, `make lvsites-characterize`), which found that **all four** of the
 lvalue parse sites D-ARYLV never checked DO diverge on an array element.

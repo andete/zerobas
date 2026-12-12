@@ -167,6 +167,8 @@ channel table sized by `MAXFILES`. (Exact per-channel offsets are an
 implementation detail for Step 2; the name field + a record buffer + a position
 are the load-bearing parts, and zerobas already has equivalents.)
 
+> **Later (measured, D-COPYSLOW U1, `83c2f2560`):** the CF-3300 keeps its disk channels as six standard 37-byte MSX-DOS FCBs at `$DEB5-$DF92` (disk files take #1-#6 only), not in a table at ~`$F869`; the 8.3 name lives in those FCBs. The BASIC-side channel block, the one `VARPTR(#n)` reads, is a 9-byte header (mode, device, position) plus a 256-byte record and carries no name ([file-channels](../../../disk/docs/overview/file-channels.md), [D-FCBSHAPE](../../../todo/open/D-FCBSHAPE.md)).
+
 ---
 
 ## 4. Minimal surface zerobas must add (EXTEND path)

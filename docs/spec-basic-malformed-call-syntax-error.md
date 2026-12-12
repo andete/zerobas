@@ -1,6 +1,6 @@
 # Spec — malformed intrinsic-function call → "syntax error" (repack build)
 
-Status: **CONTRACT** (2026-07-14). Sibling of
+Status: **SHIPPED** (2026-07-14, commits `29293651b`, `eee724ef9`; was CONTRACT at filing). Sibling of
 [spec-basic-empty-expr-syntax-error.md](spec-basic-empty-expr-syntax-error.md)
 (D-F2-3); this is **D-F2-4**. Repack build only (`ROM_BASE < $4000`); the lean
 16 KB cart is untouched by construction (all affected code is inside
@@ -79,6 +79,8 @@ return v2 = `.10658628050158` and `RND(-1.5` diverged entirely.
 zerobas emits its own lowercase `syntax error` wording (the D-F2-3 message),
 a documented wording divergence (like every F2 error), not the reference's
 capitalised `Syntax error`.
+
+> **Later (measured):** zerobas's messages are reference-exact (`Syntax error`, capitalised) since D-MSGEXACT (2026-08-02; [msgexact characterization](msgexact-msx1-characterization.md)); the lowercase wording below is the design at the time.
 
 ## 3. The fix (D-F2-4) — two edits, both repack-only
 

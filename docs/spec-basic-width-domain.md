@@ -1,6 +1,6 @@
 # D-WID — `WIDTH n`'s valid domain
 
-Status: **implemented and gated, awaiting sign-off.**
+Status: **SHIPPED** (landed 2026-07-28, 76/76 -- see the [D-WID record](TODO-done.md); was "awaiting sign-off" at filing).
 Characterization: [`docs/width-vg8020-characterization.md`](width-vg8020-characterization.md).
 Gate: `make width-acceptance` ([`probes/basic/basic_probe_width.py`](../probes/basic/basic_probe_width.py)),
 76 rows, eight batteries. **76/76**; the baseline it replaces was **36/62**.

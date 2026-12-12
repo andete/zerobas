@@ -27,6 +27,10 @@ absent drive. Every row here rests on the National CF-3300 alone. That is weaker
 than anything D-ARYLV rested on, it is not upgraded anywhere below, and the probe
 prints `[ONE REFERENCE ONLY]` per row.
 
+> **Later (measured):** the VG-8020 answers `LSET`/`RSET` with `Illegal function call` (ERR 5), not `Syntax error`: the
+> verb exists on a cassette machine and is refused. The CF-3000 shares the CF-3300's main-ROM sha1, so the
+> split is the missing disk, not a firmware revision; the CF-3300 stays the oracle (D-LSETREF, commit `7232d678d`).
+
 ---
 
 ## 1. The rule — **measured before it was designed, not inferred**

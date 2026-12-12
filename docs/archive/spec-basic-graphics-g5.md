@@ -103,6 +103,8 @@ essentially never draw walls at exact multiples of 8, so real fills match; the
 differential gate uses deliberately non-aligned coordinates. (Same
 documented-deviation class as G4-rneg; [bug-for-bug-compat-over-accuracy].)
 
+> **Later (measured):** the deviation is closed. The reference floods such enclosures by a different rule, not by clash-escape (R-FLOOD, SCREEN 2); zerobas matches it since D-NTFLOOD (2026-09-05; `ntwall_probe.py` 19/19; see [`TODO-done.md`](../TODO-done.md)). The "no other mechanism without disassembly" reading above is superseded.
+
 **Off-screen seed (DISTINCT from PSET/LINE):** a seed that is in-int16 but
 `x∉0..255` or `y∉0..191` (incl. negative) → **ERR 5** (NOT a silent no-op / clip).
 `|coord|>int16` still → ERR 6 first (in `parse_coord`).

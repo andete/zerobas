@@ -1,4 +1,4 @@
-- [ ] **D-PAGEDEBT — Stale comments and docs the keyword-page agents found**
+- [x] **D-PAGEDEBT — Stale comments and docs the keyword-page agents found**
       (Dated 2026-10-09.)
       🎚️ OTHER — docs: comments and prose that contradict a later measurement
       🤖 **AUTONOMOUS** — each is a reading; verify against the cited fix first.
@@ -105,3 +105,18 @@
         `autoexec-bas-spec.md` ("DRAFT"); TODO's 2-Tier2-a/b/c still "BLOCKED";
         `disk/disk.asm` / `disk/init.asm` headers (BASIC via `bdos_entry`).
         The OPEN keyword page vs TODO on the same-file-two-spellings item's owner.
+      ✅ **DONE (2026-12-12):** every reading was checked against the code and the fix it cites before an edit.
+        ROM sources: 14 comments rewritten (screen, sound, sub/beep, input, files, deffn, interp, sub/errmsg,
+        disk/kernel hk_dskf, sub/detok, detok.inc, tokenise.inc, main.asm's BASIC_ORG, disk/equates.inc's hook
+        count); the ROMs build byte-identical; the rest were already right. tools/ and probes/: kwforms notes
+        (DEFSNG, DATA, USR, VARPTR, LOCATE, SCREEN, KEY), the kwsweep rows comments, the nodisk / str_fn / fldwidth
+        / txtceil docstrings, two Makefile comments. docs/: living pages rewritten, spec and archive records given a
+        "Later:" note after the stale claim (lvsites, string-functions, lrvar, input, audio-play, playop, t2-strig,
+        width-domain, malformed-call, float-core, arrays, math-pack, graphics g3-g6, editverb, error-handling, mksd,
+        screditor, echo-delivery, chancost, filechan-alloc, t1-stop-reslice, addr29, string-engine, clearpool,
+        expansion-protocol, file-channel-protocol, spec-cassette, diskbasic-verbs, verb-coverage, diskrom-kernel,
+        tier2-bdos-coverage, autoexec-bas-spec, forfloat, keywords/OPEN). Records left as written: TODO-done's
+        D-MKIREUSE and D-RUNLINE lines, the closed 2-Tier2 item. The readings that need an emulator run moved to
+        D-PAGEMEASURE.
+        Found on the way: knife_guard.scope did not hash the sweep's rows (kwsweep_rows_*.py, split out of
+        basic_probe_kwsweep.py), so a changed row left the knife pin standing; it does now.

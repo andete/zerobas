@@ -157,6 +157,7 @@ records that inserting bytes beside `err_msgtab` pushes page 1's dense forward
 - **`Out of string space` from the temp-descriptor stack.** The temp pool
   (`TEMPTOP`/`TEMPBASE`) is a separate structure with its own overflow; whether
   the reference reports ERR 14 or ERR 16 there is not measured.
+  > **Later (D-ADDR29):** `TEMPTOP` is gone: the temp stack's cursor is the published `TEMPPT`, over a 10-descriptor pool at `$F67A` ([`basic/sysvars.inc`](../basic/sysvars.inc), [spec-basic-addr29](spec-basic-addr29.md) §4.1).
 
 ## 5. Cost — MEASURED (main-ROM side), 2026-07-28
 

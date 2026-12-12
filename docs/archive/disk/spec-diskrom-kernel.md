@@ -464,8 +464,8 @@ Boot-path functions (`$0E/$19/$1B/$2A/$2B`) are proven by the 27/27 boot `callse
 | `$0E` | SELDSK | `$50D5` | select disk; returns the drive count (`ld a,(DRVCNT)`) |
 | `$19` | CURDRV | `$50C4` | return the current drive (`ld a,(CURDRV)`) |
 | `$1B` | GETALLOC | `$505D` | free-space scan: `A=`sectors/cluster, `BC=$0200`, `DE=`total data clusters, `HL=`free-cluster count. **Must clear the `$F306` dispatcher flag before `ret`** (§6.5) or the exit path clobbers `HL` |
-| `$2A` | GDATE | `$553C` | get date; returns the `1984-01-01` default; format defaults in `$F30D/$F30E` |
-| `$2B` | SDATE | — | set date (accepts a typed date; screen-verified) |
+| `$2A` | GDATE | `$553C` | get date; returns the `1984-01-01` default; format defaults in `$F30D/$F30E` *(later: it returns the date `SDATE` stored, a day count since 1980-01-01 at `$F33B`, seeded to 1984-01-01 at init; D-DOSDATE, [GDATE](../../../disk/docs/bdos/GDATE.md))* |
+| `$2B` | SDATE | — | set date (accepts a typed date; screen-verified) *(later: validates 1980..2099 and real month lengths, A = FFh on a bad date, and every DOS file stamp reads the stored date; D-DOSDATE, [SDATE](../../../disk/docs/bdos/SDATE.md))* |
 | `$2C` | GTIME | `$55DB` | get time; an all-zero constant (not fed by STIME) |
 | `$2D` | STIME | `$55E6` | set time: `A:=0`, `B:=H`, `C:=L`, `DE` passthrough (range validation not implemented) |
 

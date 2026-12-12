@@ -42,7 +42,7 @@ SUB_BUILD       equ     0
 
                 org     BASIC_ORG
 
-; --- reclaimed low region ($2812-$3FFF) ------------------------------------
+; --- reclaimed low region (BASIC_ORG-$3FFF) ------------------------------------
 ; Tenants here are reached from page 1 by ordinary in-slot calls/jumps. Space left
 ; below the header is padded $00. The keyword table is not resident: its only
 ; readers (match_kw, detok_kw/detok_kw2) are sub-side, so the sole copy is in
@@ -643,5 +643,5 @@ __MEAS_PAGE1_END:
 
 
 ; Lever B: BASIC code in C-BIOS's own padding (page 0, same slot). Must come last:
-; it moves `org` below $2812; tools/split_islands.py cuts it out.
+; it moves `org` below BASIC_ORG; tools/split_islands.py cuts it out.
                 include "basic/islands.asm"

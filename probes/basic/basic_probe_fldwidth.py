@@ -66,10 +66,10 @@ Each row gets a fresh copy of the test image: these rows open a random-access
 file and some write it, so a shared image would let one row's record buffer
 decide another's reading.
 
-The error-name match is case-insensitive on purpose. zerobas prints `File not
-OPEN` where the reference prints `File not open`; message wording is a separate
-surface, and a case-sensitive match would score that known divergence inside
-every row that raises ERR 59. The canonical name is what is compared.
+The error-name match is case-insensitive on purpose: message wording is a
+separate surface from the error code, and a case-sensitive match would score any
+capitalisation difference inside every row that raises ERR 59. Both machines
+print `File not OPEN` today; the canonical name is what is compared.
 
 Clean-room: observed screen output only; the reference ROM is a black box.
 """
@@ -331,9 +331,8 @@ SENTINELS = ("<NO CAPTURE>", "<NO OUTPUT>", "<RUN SCROLLED OFF>",
              "<NO DISK ON THIS SIDE>")
 
 # Canonical name -> the spellings any side may print for it. The match is
-# case-insensitive on purpose: `File not OPEN` (zerobas) vs `File not open`
-# (reference) is a separate message-wording surface, and scoring it here would
-# put that divergence inside every ERR 59 row.
+# case-insensitive on purpose: message wording is a separate surface, and scoring
+# a capitalisation difference here would put it inside every ERR 59 row.
 _ERRORS = ("Type mismatch", "Syntax error", "Illegal function call",
            "Overflow", "Division by zero", "FIELD overflow", "Internal error",
            "Bad file number", "File already open", "File not open",

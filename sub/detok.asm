@@ -20,10 +20,11 @@
 ; then drains the buffer through the real pchar, honouring PRDEST, so one core
 ; feeds both LIST->screen and ASCII-SAVE->disk.
 ;
-; RAM: DETOKBUF and DB_CUR (the write cursor) are shared sysvars.inc equates, so
-; their addresses are identical main/sub and nothing is marshalled. The worst-case
-; line is <=475 B (source cap 96; only `?`->PRINT expands, spec §0.2), more than
-; the buffer holds: pchar's window (below) renders it in pieces.
+; RAM: the render window DB_WIN (DB_WINSZ = 94 B) and DB_CUR (the write cursor) are
+; shared sysvars.inc equates, so their addresses are identical main/sub and nothing
+; is marshalled. The worst-case line is about 1270 B (a 254-character source line;
+; only `?`->PRINT expands, spec §0.2), far more than the window holds: pchar's
+; window (below) renders it in pieces.
 ;
 ; CLEAN-ROOM: original code (copied verbatim from our own basic/list.asm via the
 ; shared detok.inc); div10 is our own basic/print.asm routine. No disassembly.
@@ -64,7 +65,7 @@ dtk_end:
 ; every register and flag. Windowed: the first DB_SKIP bytes are discarded, the
 ; next DB_WINSZ-1 are stored, and the byte after that sets DB_MORE instead of
 ; being stored, so a re-runnable renderer can be driven window by window from the
-; resident side and a 96 B buffer serves a 1271-char line. The window must sit in
+; resident side and a 94 B window serves a 1271-char line. The window must sit in
 ; one page (sysvars.inc asserts it): the bound test compares the low byte only.
 pchar:
                 push    hl
