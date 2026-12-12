@@ -1,4 +1,4 @@
-- [ ] **D-PUBLICTREE — Prune scratchpad/, rename what stays, tidy the top level: the product first**
+- [x] **D-PUBLICTREE — Prune scratchpad/, rename what stays, tidy the top level: the product first**
       🎚️ OTHER — the public face: 9,375 of 12,166 tracked files are scratchpad/ (measured 2026-12-05; the product
       code is 243 files in basic/ disk/ sub/ tape/).
       🤖 **AUTONOMOUS** — the direction is ruled; every move keeps the evidence links resolving (a resolver refuses
@@ -66,3 +66,11 @@
         ➡️ Left: (b) the header stamped by the shared writers; (c) the commit check for a newly cited output;
         moving the live scripts in evidence/ (kwknife.py, tapecorpus_run.py, filed_row_sweep.py, paint_stopwatch.py,
         ngram_sweep.py, diskcorpus_run.py, knife_guard.py) to tools/ or probes/; step 4.
+      ✅ **REST LANDED (2026-12-12):** (b) the provenance header (probes/lib/provenance.py, stamped by omsx_repl's
+        run_cases / run_batch / run_differential, biosl_run and the spec drivers' run files; d1b422075); (c)
+        tools/check_new_evidence_header.py at commit time; the eight scripts the gate runs moved to probes/ and
+        tools/ (1152ba576); records of the past say scratchpad/ again (3c187519a); step (4): the patches in dist/,
+        knife_guard's logs under the temp root and a temp-root-check rule for that shape (33f47d012); evidence/
+        marked generated in .gitattributes. All static gates GREEN.
+        Not covered by the header: omsx_run.py --out, the tape and binary writers, probes that drive openMSX
+        without omsx_repl. evidence/filesguard_knife.py still names a relative scratchpad/ log path (frozen bytes).

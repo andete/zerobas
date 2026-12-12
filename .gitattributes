@@ -17,3 +17,8 @@
 *.cas binary
 *.png binary
 *.gif binary
+
+# evidence/ holds recorded run outputs and the one-off scripts that made them, kept as
+# the exact bytes that were cited. Marked generated so GitHub collapses it in diffs and
+# leaves it out of the language statistics.
+evidence/** linguist-generated=true
