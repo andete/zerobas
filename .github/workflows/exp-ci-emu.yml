@@ -1,0 +1,56 @@
+# Copyright (c) 2026 Joost Yervante Damad
+# SPDX-License-Identifier: BSD-2-Clause
+#
+# Experiment: can a GitHub Ubuntu runner boot zerobas under openMSX, headless, and read its screen?
+# Runs only on pushes to the exp/ci-emu branch.
+name: exp-ci-emu
+on:
+  push:
+    branches: [exp/ci-emu]
+jobs:
+  boot:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.x"
+      - name: Install pasmo and openMSX
+        run: sudo apt-get update && sudo apt-get install -y pasmo openmsx && (openmsx -v || true)
+      - name: C-BIOS at the pinned revision
+        run: |
+          git clone -q https://github.com/cbios/cbios.git ../cbios
+          rev=$(python3 -c "import sys; sys.path.insert(0, 'tools'); import build_repacked_cbios as b; print(b.PINNED_TAG)")
+          git -C ../cbios checkout -q "$rev"
+          make -C ../cbios derived/bin/cbios_logo_msx1.rom
+      - name: Build the ROMs and the openMSX package
+        run: |
+          make all disk/test720.dsk
+          make build/zerobas-main-eu.rom CBIOS=../cbios
+          python3 tools/make_dist.py --logo ../cbios/derived/bin/cbios_logo_msx1.rom
+      - name: Install the package into openMSX's user folder
+        run: |
+          mkdir -p ~/.openMSX
+          unzip -o -q build/zerobas-openmsx.zip -d ~/.openMSX
+          find ~/.openMSX -maxdepth 3 | head -30
+      - name: Boot, type PRINT 1+1, dump the screen
+        run: |
+          cat > boot.tcl <<'TCL'
+          set renderer none
+          set throttle off
+          after time 8 { type "PRINT 1+1\r" }
+          after time 10 {
+            set f [open screen.txt w]
+            set v [debug read_block VRAM 0 960]
+            binary scan $v c* b
+            set line ""
+            set n 0
+            foreach c $b { append line [format %c [expr {($c & 0xff) < 32 ? 32 : ($c & 0xff)}]]; incr n; if {$n % 40 == 0} { puts $f $line; set line "" } }
+            close $f
+            exit
+          }
+          TCL
+          start=$(date +%s)
+          timeout 120 xvfb-run -a openmsx -machine zerobas_MSX1 -command "set sound_driver null" -script boot.tcl || echo "openmsx rc=$?"
+          echo "elapsed $(( $(date +%s) - start )) s"
+          cat screen.txt || echo "no screen.txt"
