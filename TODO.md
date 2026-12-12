@@ -6,7 +6,7 @@ technical rulings) are in [docs/roadmap.md](docs/roadmap.md); the history in [to
 archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `python3 tools/todo_items.py --new` /
 `--close`; cite an item by its file, never by a line of this page.
 
-## Open (211)
+## Open (210)
 
 ### TIER 1 (20)
 
@@ -66,7 +66,7 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [ ] **D-LOOPPROF — Where a plain statement's time goes: five measured levers** -> [D-LOOPPROF](todo/open/D-LOOPPROF.md) <!-- item:open/D-LOOPPROF -->
 - [ ] **D-GOSUBT5 — GOSUB's keyword-alone time regressed from 0.78x to 1.1x the VG-8020's** -> [D-GOSUBT5](todo/open/D-GOSUBT5.md) <!-- item:open/D-GOSUBT5 -->
 
-### TIER 6 (105)
+### TIER 6 (104)
 
 - [ ] **D-DATEDEL — DEL in the boot date prompt: C-BIOS's INLIN deletes where the references' does not** -> [D-DATEDEL](todo/open/D-DATEDEL.md) <!-- item:open/D-DATEDEL -->
 - [ ] **D-LPTFIELD — FIELD on a file opened to LPT: raises 61 (Bad file mode); the reference 5** -> [D-LPTFIELD](todo/open/D-LPTFIELD.md) <!-- item:open/D-LPTFIELD -->
@@ -85,7 +85,6 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [ ] **D-FOREIGNCHAN — Disk file channels under a foreign BASIC (OPEN, PRINT #): measure and price first** -> [D-FOREIGNCHAN](todo/open/D-FOREIGNCHAN.md) <!-- item:open/D-FOREIGNCHAN -->
 - [ ] **D-INITEDGES — INITXT / INIT32 / DSPFNK / ERAFNK / FNKSB: key line row, margins, R0 bits, odd widths** -> [D-INITEDGES](todo/open/D-INITEDGES.md) <!-- item:open/D-INITEDGES -->
 - [ ] **D-CBIOSMSX2FIX — Fix C-BIOS's MSX2 / MSX2+ sub-ROM where D-MSX2SPEC measured it wrong (postponed)** -> [D-CBIOSMSX2FIX](todo/open/D-CBIOSMSX2FIX.md) <!-- item:open/D-CBIOSMSX2FIX -->
-- [ ] **D-DOCLINKS — About 3,400 relative links in docs/ and 900 in scratchpad/ markdown do not resolve** -> [D-DOCLINKS](todo/open/D-DOCLINKS.md) <!-- item:open/D-DOCLINKS -->
 - [ ] **D-RNDZERO — RND state 0 gives 8 zero bytes on the VG-8020, a zero with leftover digit bytes here** -> [D-RNDZERO](todo/open/D-RNDZERO.md) <!-- item:open/D-RNDZERO -->
 - [ ] **D-RNDNEGZERO — RND of a sign-bit zero (80 00 00 00) reseeds from m = 0 on VG-8020; zerobas repeats** -> [D-RNDNEGZERO](todo/open/D-RNDNEGZERO.md) <!-- item:open/D-RNDNEGZERO -->
 - [ ] **D-CSNGOVERUSR — `USR(CSNG(9.999995D62))` runs USR before error 6 here; the VG-8020 never reaches it** -> [D-CSNGOVERUSR](todo/open/D-CSNGOVERUSR.md) <!-- item:open/D-CSNGOVERUSR -->
@@ -249,8 +248,9 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [ ] **Standing budget: spend up to 20 B of main page 1 on a measured divergence without asking** -> [X-STANDING-BUDGET-JOOST-2026-09-09](todo/open/X-STANDING-BUDGET-JOOST-2026-09-09.md) <!-- item:open/X-STANDING-BUDGET-JOOST-2026-09-09 -->
 - [ ] **The negative-EXP deviation is wider than §12.9 recorded, and it is deliberate** -> [X-THE-NEGATIVE-EXP-DEVIATION-IS-WIDER](todo/open/X-THE-NEGATIVE-EXP-DEVIATION-IS-WIDER.md) <!-- item:open/X-THE-NEGATIVE-EXP-DEVIATION-IS-WIDER -->
 
-## Done (153)
+## Done (154)
 
+- [x] **D-DOCLINKS — About 3,400 relative links in docs/ and 900 in scratchpad/ markdown do not resolve** -> [D-DOCLINKS](todo/done/D-DOCLINKS.md) <!-- item:done/D-DOCLINKS -->
 - [x] **D-DEADSEED — `check_dead_code` stayed green with `fat_io_append` uncalled (not traced)** -> [D-DEADSEED](todo/done/D-DEADSEED.md) <!-- item:done/D-DEADSEED -->
 - [x] **D-PAGEDEBT — Stale comments and docs the keyword-page agents found** -> [D-PAGEDEBT](todo/done/D-PAGEDEBT.md) <!-- item:done/D-PAGEDEBT -->
 - [x] **D-KNIFEPINSCOPE — The knife pin goes stale on any ROM change, so the tier table refuses after most commits** -> [D-KNIFEPINSCOPE](todo/done/D-KNIFEPINSCOPE.md) <!-- item:done/D-KNIFEPINSCOPE -->

@@ -121,7 +121,7 @@ As-built notes, where they differ from the plan:
   written could not have seen it: it stops *at* the handler and never runs the
   body. A static scan of all 69 handlers said none reads `A` first — which is
   exactly the kind of argument this tree does not accept
-  ([`refactor-inherits-clobber-contracts`](../MEMORY.md)). Comparing against
+  (`refactor-inherits-clobber-contracts`). Comparing against
   `(hl)` **in place** needs no register at all, so `B` and `C` stay untouched
   too and `ld a,(hl)` restores `A` from the cursor. **Net cost: 0 bytes** — same
   268 B block, same 420 B free — and the contract is now asserted by the gate

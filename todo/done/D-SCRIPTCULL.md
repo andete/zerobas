@@ -16,4 +16,4 @@
       (`scratchpad/*.py`) and .gitignore are not citations. tools/check_citation_paths.py was the oracle for range
       and brace citations (`run1..4.out`, `{1..7}`): what it or a review reported missing was restored. A read-only
       review of the deleted scripts found 13 methods with no other home; they are pinned in
-      [D-TOOLSET](../open/D-TOOLSET.md). docs/TODO-done.md alone keeps about 2,100 files as cited evidence.
+      [D-TOOLSET](D-TOOLSET.md). docs/TODO-done.md alone keeps about 2,100 files as cited evidence.

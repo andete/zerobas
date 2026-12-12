@@ -51,7 +51,7 @@ A CALSLT switches **only the called page** into 3-2; the other page stays slot-0
 | **page-1 tenant** | slot-0 — BIOS + BCD core **visible** | sub-ROM — main BASIC paged out |
 
 Every routine the pack computes on lives in slot-0 **page 0** (all below
-`__MEAS_LOW_END`=$3BA8, verified in [build/basic-reloc.sym](../build/basic-reloc.sym)):
+`__MEAS_LOW_END`=$3BA8, verified in `build/basic-reloc.sym`):
 
 - BCD core: `fp_add`=$3469 · `fp_mul`=$3547 · `fp_div`=$3632 · `fp_cmp`=$36D7
 - F2 operator/convert/widen layer: `combine_add`=$3979 · `domain_convert_core`=$3766 ·
@@ -508,7 +508,7 @@ reverse-dep — the recurring `neg_de`-class trap).
 ### 10.5 Dispatch integration
 
 - **Evaluator:** extend the slice-1a **`evmc_` numeric-math group** (`ev_ff_mathconv`,
-  [expr.asm `ev_f_ff`](basic/expr.asm)) with an `SQR_TOKEN` selector → new `evmc_sqr`:
+  [expr.asm `ev_f_ff`](../basic/expr.asm)) with an `SQR_TOKEN` selector → new `evmc_sqr`:
   parse `( <numeric expr> )` leaving the arg in FAC/FACTYP (the existing math-group arg
   path), `call fp_sqrt`, on CF/status≠0 raise "Illegal function call" via the disposition
   map, else set result FACTYP per §10.2. Same shape as `evmc_abs`/`evmc_int`.

@@ -22,7 +22,7 @@ that characterisation to all six functions and proposes fix shapes.
 
 ## 1. Goal
 
-Wire the six BDOS functions [tier2-bdos-remaining-spec.md](docs/archive/disk/tier2-bdos-remaining-spec.md)
+Wire the six BDOS functions [tier2-bdos-remaining-spec.md](tier2-bdos-remaining-spec.md)
 §5.3 groups as the "mutation + random + absolute-I/O block", exercised end to
 end by `BDOSX3.COM` (`probes/disk/bdosx3.asm`) records 14-23:
 

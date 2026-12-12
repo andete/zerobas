@@ -104,7 +104,7 @@ Retired 2026-12-05: line citations are now refused outright by `tools/check_line
 (`make line-citation-check`), so there is no line number left to drift and nothing for `--fix` to chase.
 What follows describes the tool as it was.
 
-[`tools/check_todo_citations.py`](../tools/check_todo_citations.py), a step of
+[`tools/check_todo_citations.py`](https://github.com/andete/zerobas/blob/759caf5d7931/tools/check_todo_citations.py), a step of
 `basic-reloc` and a unit of `make gates`. <1 s, read-only, no emulator.
 
 * **RED** when a cited line no longer sits inside the block whose id it names —

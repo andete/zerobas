@@ -160,7 +160,7 @@
       drives / $DE77 / DSKF 706 as the CF-3300; with the claimer, 0 drives and DSKF "Illegal function call" -- declined.
       The CF-3300 installs either way ($DE57 with the claimer: its work area follows its claim) -- that is what (d)'s
       base-addressed rewrite would give zerobas. 🔮 scored: "zerobas + claimer reads HIMEM $F370" MISSED -- it reads
-      $F380: zerobas BASIC's boot drops a small claim ([D-CARTCLAIM](D-CARTCLAIM.md), filed). Disk collection on the
+      $F380: zerobas BASIC's boot drops a small claim ([D-CARTCLAIM](../open/D-CARTCLAIM.md), filed). Disk collection on the
       new ROM (evidence/AE_room_diskcorpus.out): every class the same as AE_s4_diskcorpus.out but f1sp3d-2.dsk
       BOTH-RUN -> UNSETTLED; sampled again at 10..90 s it is BOTH-RUN (at 45 s the PC sat in a BIOS RAM routine, $F38C,
       which the classifier rightly refuses as a reading) -- not worse (🔮 "none worse": HIT on re-reading).
@@ -209,7 +209,7 @@
       SLTWRK, BOTTOM += n), "the safest and most reliable method" -- is what survives: the CF-3300 keeps the claimed bytes
       and starts BASIC's text above them (TXTTAB $8041 for BOTTOM $8040). So a top-of-memory claim before the disk ROM
       is a cartridge breaking the convention, and the references own $F1C9-$F37F regardless; scheme D copies that.
-      zerobas's BASIC ignores BOTTOM: filed [D-BOTTOMIGN](D-BOTTOMIGN.md).
+      zerobas's BASIC ignores BOTTOM: filed [D-BOTTOMIGN](../open/D-BOTTOMIGN.md).
       🧭 JOOST 2026-11-26: a SECOND DISK INTERFACE initialised before ours (a ~491 B top claim, over NMAX) is "deferred
       as very low prio" -- not built for. On the claim limit (439 B) Joost had no view ("dunno"): kept as measured.
       🧭 JOOST 2026-11-27 -- STEP 4 (d) CLOSED, DONE BY SCHEME D (30affa6cf): "from a historical perspective it makes total

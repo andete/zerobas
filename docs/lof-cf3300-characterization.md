@@ -3,7 +3,7 @@
 Measured 2026-07-31 with [`probes/disk/diskbasic_probe_lof.py`](../probes/disk/diskbasic_probe_lof.py)
 (`make lof-characterize`), differentially against a real National CF-3300 Disk
 BASIC and the zerobas repack machine, both booted per case on a `/tmp` copy of
-[`disk/test720.dsk`](../disk/test720.dsk).
+`disk/test720.dsk`.
 
 Written because [`TODO.md`](../TODO.md) carried ONE filed row —
 `OPEN "ZQ.DAT" FOR OUTPUT AS #1 : PRINT LOF(1)` → **0** reference, **−1** zerobas

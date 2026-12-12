@@ -4616,6 +4616,13 @@ line-citation-check:
 	python3 tools/check_line_citations.py --selftest
 	python3 tools/check_line_citations.py
 
+# D-DOCLINKS: every relative link in a tracked .md file (evidence/ excepted: frozen) resolves from the file's own
+# directory, as GitHub renders it. `--fix` rewrites a link written from the repo root; tools/doc-links-allow.txt pins
+# the few that stay broken. <2 s, read-only, no emulator. Spec: the header of tools/check_doc_links.py.
+doc-link-check:
+	python3 tools/check_doc_links.py --selftest
+	python3 tools/check_doc_links.py
+
 # Inputs are read-only (docs/roadmap.md, "Inputs are read-only"): openMSX writes a mounted image back, so the launcher
 # (probes/lib/omsx_repl.py) mounts a per-launch copy. This unit proves it without an emulator: the selftest arms
 # (a changed, vanished or added input is RED; the launcher mounts a copy and an image already in scratch space as it

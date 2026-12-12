@@ -3,7 +3,7 @@
 *2026-08-30. `basic/str-engine.asm` (`str_fn_str`), `basic/float.asm`
 (`flt_out` split). Probe `evidence/strflt_probe.py`, knives
 `evidence/strflt_knives.py`. Closes the four rows
-[`docs/spec-basic-valflt.md`](docs/spec-basic-valflt.md) left standing.*
+[`docs/spec-basic-valflt.md`](spec-basic-valflt.md) left standing.*
 
 ## 1. What was wrong
 

@@ -58,7 +58,7 @@ to/from VRAM instead of RAM. `exec` is meaningless for a VRAM save (no run targe
 
 **Approach — minimal swap of the byte source/sink.** The existing data loops already
 move `RAM[start..end]` one byte at a time:
-- `BSAVE` RAM path: [basic/sv-bsvdisk.inc `bsv_data`](../../basic/sv-bsvdisk.inc) (`bsv_data`) reads
+- `BSAVE` RAM path: [basic/sv-bsvdisk.inc `bsv_data`](https://github.com/andete/zerobas/blob/c6811e5ce769/basic/sv-bsvdisk.inc) (`bsv_data`) reads
   `RAM[cur]` → file. VRAM variant: read `RDVRM(cur)` ([sysvars.inc `RDVRM`](../../../basic/sysvars.inc),
   `$004A`) instead.
 - `BLOAD` RAM path: the header-directed store loop. VRAM variant: `WRTVRM(addr)`

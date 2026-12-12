@@ -6,7 +6,7 @@ SPDX-License-Identifier: BSD-2-Clause
 
 Status: **✅ SHIPPED, 7 B of sub page 1.** 2026-08-23, from `81ae426`.
 The second of the three mechanisms
-[`docs/spec-basic-missop.md`](docs/spec-basic-missop.md) §11.1 separated:
+[`docs/spec-basic-missop.md`](spec-basic-missop.md) §11.1 separated:
 *a verb's own grammar swallows the dangling comma before `eval` is ever
 reached*, so D-MISSOPFIX's evaluator fix could not touch it and correctly
 predicted that it would not move.

@@ -49,7 +49,7 @@ cross a cluster boundary.
 
 The RAM kernel CALLs the ONE page-1 disk-ROM worker `$477D` (`wrseq_body`, disk/fat.asm `wrseq_body`) for
 every sequential record — RDSEQ and WRSEQ share it; direction is our `BDOS_WRMODE` cell; the read
-side falls into `bdos_seqread_body` ([kernel-date.asm `bdos_seqread_body`](disk/kernel.asm)). That body delivers a
+side falls into `bdos_seqread_body` ([kernel-date.asm `bdos_seqread_body`](../../../disk/kernel.asm)). That body delivers a
 128-byte record purely from our **global** iterator state — `BDOS_BYTESLEFT`, `BDOS_RECIDX`,
 `FAT_CURCLUS`/`FAT_CLUSSEC` — and **never writes the FCB copy** at `DE = IY = $DA40`. The kernel
 then copies that (unadvanced) FCB copy back to the user FCB → the user sees post-open values

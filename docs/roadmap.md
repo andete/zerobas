@@ -68,7 +68,7 @@ whether an ordinary nested formula hits the floor is one ramp probe away
 (`evidence/parennest_probe.py`), and the answer is the tag.
 
 **What this supersedes:** the 2026-09-02 sequencing ruling
-([X-STANDING-SEQUENCING-JOOST-2026-09-02](../todo/open/X-STANDING-SEQUENCING-JOOST-2026-09-02.md)), in part — see
+([X-STANDING-SEQUENCING-JOOST-2026-09-02](../todo/done/X-STANDING-SEQUENCING-JOOST-2026-09-02.md)), in part — see
 its tail. **What it does not change:** the standing ≤20 B budget, style splits
 to the VG-8020, diskless as an official target, and every rule about HOW to
 measure. **The pick rule for the loop:** lowest tier with an autonomous gap

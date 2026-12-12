@@ -17,8 +17,8 @@ corrections it forced are folded in: the §4 pixel-address formula, and the remo
 graphics `GET`/`PUT` (Syntax error on MSX1). Next artifact: the **G1 slice spec**.
 
 Reconnaissance basis (2026-07-21): nothing beyond `SCREEN`/`COLOR`/`CLS`/`WIDTH`/
-`VPOKE`/`VPEEK`/`OUT`/`INP`/`BASE` exists ([basic/screen.asm](basic/screen.asm),
-[basic/vdpio.asm](basic/vdpio.asm)); resident main ROM is effectively full (0–3 B
+`VPOKE`/`VPEEK`/`OUT`/`INP`/`BASE` exists ([basic/screen.asm](../basic/screen.asm),
+[basic/vdpio.asm](../basic/vdpio.asm)); resident main ROM is effectively full (0–3 B
 free on page 1); sub-ROM has ~9.5 KB free on page 0 and ~7 KB on page 1; VRAM
 access today is stateless per-byte BIOS `WRTVRM`/`RDVRM` with **no shared cursor**
 to straddle.
@@ -30,7 +30,7 @@ to straddle.
 Graphics is the largest remaining Phase-3 charter item ([TODO-done.md *"`^`"*](TODO-done.md))
 and the first arc whose runtime is **compute-heavy and long-running** (a full-screen
 `PAINT` is milliseconds-to-seconds of work), which collides directly with the live
-`PLAY` servicer we just landed ([basic/playsvc.asm@4c2831f:67](basic/playsvc.asm)). The
+`PLAY` servicer we just landed ([basic/playsvc.asm@4c2831f:67](../basic/playsvc.asm)). The
 interrupt-discipline decision (§2) is unlike any prior tenant and must be pinned
 before code.
 
@@ -44,12 +44,12 @@ before code.
 - Graphics work-area addresses (last-referenced point, `ATRBAS`/`PATBAS`, `CLOC`/
   `CMASK`, …) — MSX2 TH work-area appendix / MSX Assembly Page, **cross-checked
   black-box** against VG-8020 work-area RAM (same discipline as `FORCLR` et al.,
-  [basic/sysvars.inc `PSLTREG`](basic/sysvars.inc)).
+  [basic/sysvars.inc `PSLTREG`](../basic/sysvars.inc)).
 - Bresenham, the circle midpoint rasteriser, the flood-fill, and the `DRAW` packet
   encoding — **own-design, host-validated**; never lifted from a stock ROM.
 - Every token value — black-box VG-8020 crunch capture (§8), never asserted from
   memory (the `SOUND`-token `$C2`-guess-was-wrong lesson,
-  [basic/sysvars.inc `BASE_TOKEN`](basic/sysvars.inc)).
+  [basic/sysvars.inc `BASE_TOKEN`](../basic/sysvars.inc)).
 
 ---
 
@@ -74,7 +74,7 @@ but SCREEN 2 carries ~all real programs and de-risks the engine first.
 | **G3** | `LINE` (+ `,B` / `,BF`) — Bresenham over the G2 primitive; first genuinely long op → first EI exercise | same tenant | high — validates §2 under load |
 | **G4** | `CIRCLE` (+ aspect ratio) | same tenant | med |
 | **G5** | `PAINT` — scanline flood fill (RAM stack/queue), boundary-color logic | same tenant | high — unbounded runtime; EI + Ctrl-STOP |
-| **G6** | `DRAW` — MML-style macro interpreter; structurally the twin of `IDX_PLAY_PARSE` ([sub/playparse.asm](sub/playparse.asm)) — reuse that parser shape | same tenant | med |
+| **G6** | `DRAW` — MML-style macro interpreter; structurally the twin of `IDX_PLAY_PARSE` ([sub/playparse.asm](../sub/playparse.asm)) — reuse that parser shape | same tenant | med |
 | **G7** | Sprites — `SPRITE$` / `PUT SPRITE` / attribute+pattern tables (NO graphics `GET`/`PUT` — §1) | **sub-decision** (§10 D6) — short writes, orthogonal to the pixel primitive | med |
 
 ---
@@ -86,20 +86,20 @@ Two hard constraints collide:
 1. **New code must live in the sub-ROM.** Resident page 1 has 0–3 B free; the
    geometry engine (est. 1.5–3 KB) has nowhere else to go. Sub-ROM has the room.
 2. **A long op must NOT hold DI.** `subrom_call` wraps the whole tenant in
-   `di … call CALSLT … ei` ([basic/subromcall.asm `subrom_call`](basic/subromcall.asm)). A
+   `di … call CALSLT … ei` ([basic/subromcall.asm `subrom_call`](../basic/subromcall.asm)). A
    full-screen `PAINT` run that way starves H.TIMI (the `PLAY` servicer) and JIFFY
    for its entire duration. And faithfulness demands it: **on a real MSX, music
    keeps playing while graphics draw**, precisely because graphics run interrupts-on.
 
 The only mechanism that lets a tenant run `EI` is the **page-0 interrupt
-trampoline** ([basic/subromcall.asm `subrom_absent_error`](basic/subromcall.asm)) — already built and
+trampoline** ([basic/subromcall.asm `subrom_absent_error`](../basic/subromcall.asm)) — already built and
 proven (the interrupt self-test tenant `SUBROM_IDX_INTTEST`, and the math pack's
 `RND_SEED` even lives in its RAM reservation tail). A page-0 tenant carries its own
 `$0038` that maps the BIOS back for the real ISR, so it may `EI` after entry / `DI`
 before `ret`.
 
 But page-0 residence has a consequence the recon surfaced
-([sub/equates.inc@4c2831f:17](sub/equates.inc)): **a page-0 tenant has the BIOS switched
+([sub/equates.inc@4c2831f:17](../sub/equates.inc)): **a page-0 tenant has the BIOS switched
 out** — it *cannot* `CALSLT WRTVRM`. That is not a problem; it is the forcing
 function toward the correct design (§3): a pixel engine must not pay CALSLT-per-byte
 anyway.
@@ -139,7 +139,7 @@ The tenant talks to the TMS9918 directly, not through the BIOS:
   and that the brief-DI window matches reference behaviour (no visible glitch).
 
 This mirrors the resident code's existing willingness to do raw port I/O
-([basic/vdpio.asm `do_out`](basic/vdpio.asm) `out (c),a` for `OUT`) and needs no BIOS,
+([basic/vdpio.asm `do_out`](../basic/vdpio.asm) `out (c),a` for `OUT`) and needs no BIOS,
 which is exactly what page-0 residence (§2) requires.
 
 G1 adds the port equates (VDP_DATA=$98, VDP_ADDR=$99) and the `SCREEN 2` base-table
@@ -190,7 +190,7 @@ always mapped from both the tenant and main BASIC — the same visibility the
   `spec-basic-audio-play.md §5` "full standard work area" faithfulness choice.
 - **Own-design scratch** (marshalling + `PAINT` stack + `DRAW` state) — homed in the
   repack-only free RAM window like every prior tenant's param block
-  ([basic/sysvars.inc](basic/sysvars.inc) `GXX_*`, to be allocated), never aliasing
+  ([basic/sysvars.inc](../basic/sysvars.inc) `GXX_*`, to be allocated), never aliasing
   a live cell.
 
 ---
@@ -199,11 +199,11 @@ always mapped from both the tenant and main BASIC — the same visibility the
 
 New page-0 index appended (never renumber): `SUBROM_IDX_GRAPHICS` (next free after
 7; page-0 indices currently top out at PU_TAIL=7). A **selector-dispatched** single
-entry (the `fatprim`/`dirverb` pattern — [basic/sysvars.inc `SUBROM_IDX_SCANSTMT`](basic/sysvars.inc)):
+entry (the `fatprim`/`dirverb` pattern — [basic/sysvars.inc `SUBROM_IDX_SCANSTMT`](../basic/sysvars.inc)):
 resident stubs set a `GFX_OP` selector + args in a RAM param block, then
 `subrom_call IX = SUBROM_ENTRY_BASE_P0 + 3*SUBROM_IDX_GRAPHICS`. Args/results
 marshalled in RAM (coords are >8-bit; CALSLT clobbers all registers and CF cannot
-ride back — [basic/subromcall.asm `subrom_call`](basic/subromcall.asm)). Resident stubs
+ride back — [basic/subromcall.asm `subrom_call`](../basic/subromcall.asm)). Resident stubs
 (repack-only, one per verb in a new `basic/graphics.asm`) do the eval of the
 coordinate/color expressions (eval stays resident) and the token-cursor guard
 (`push`/`pop hl` around the CALSLT — the exact bug that bit `ex_play`).
@@ -219,7 +219,7 @@ today). The `-` between coordinate pairs is the ordinary minus token `$F2`; `,B`
 
 | Keyword | Token | Kind |
 |---|---|---|
-| `PSET` | `$C2` | statement (this is the value the wrong `SOUND` guess used — [basic/sysvars.inc `BASE_TOKEN`](basic/sysvars.inc)) |
+| `PSET` | `$C2` | statement (this is the value the wrong `SOUND` guess used — [basic/sysvars.inc `BASE_TOKEN`](../basic/sysvars.inc)) |
 | `PRESET` | `$C3` | statement |
 | `CIRCLE` | `$BC` | statement |
 | `PAINT` | `$BF` | statement |
@@ -230,7 +230,7 @@ today). The `-` between coordinate pairs is the ordinary minus token `$F2`; `,B`
 | `PUT SPRITE` | `$B3 20 $C7 20` | `PUT`($B3) + `SPRITE`($C7) — two reserved words |
 | `LINE` (gfx) | `$AF` | **confirmed same token as `LINE INPUT`**; disambiguated on argument context (the `OUT`/`PUT` dual-token precedent) |
 
-None collide with existing statement tokens ([basic/sysvars.inc](basic/sysvars.inc):
+None collide with existing statement tokens ([basic/sysvars.inc](../basic/sysvars.inc):
 `FILES`$B7 `PUT`$B3 `SAVE`$BA `PLAY`$C1 `BEEP`$C0 `SOUND`$C4 `VPOKE`$C6 `BASE`$C9 …).
 
 ---
@@ -273,7 +273,7 @@ own-design-packet note.
 
 ## 11. Pinned VG-8020 characterization (black-box, 2026-07-21)
 
-Method: KEYBUF-injection via [omsx_repl.py](probes/lib/omsx_repl.py) on
+Method: KEYBUF-injection via [omsx_repl.py](../probes/lib/omsx_repl.py) on
 `Philips_VG_8020`; VRAM read back *inside* each case line (`VPEEK`→`POKE` into
 $D1xx, then a planted-pointer `mem_indirect` capture) because returning to the text
 prompt rewrites VRAM. Raw captures cached in scratchpad. Behavior only — no ROM

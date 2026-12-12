@@ -15,9 +15,9 @@ DI-guarded address-latch design has a flaw, it must surface here, cheaply, not i
 > genuinely fails without the guard, so the 0-mismatch pass is real. `gfx_calc_addr`
 > host unit test (11 cases) PASS; `subrom-inttest` still PASS (dispatch table intact);
 > closure check confirms `graphics_selftest` is page-0-closed with no BIOS escape.
-> Implementation: [sub/graphics.asm](sub/graphics.asm),
-> [probes/basic/basic_probe_graphics_floor.py](probes/basic/basic_probe_graphics_floor.py),
-> [tests/test_graphics.py](tests/test_graphics.py).
+> Implementation: [sub/graphics.asm](../sub/graphics.asm),
+> [probes/basic/basic_probe_graphics_floor.py](../probes/basic/basic_probe_graphics_floor.py),
+> [tests/test_graphics.py](../tests/test_graphics.py).
 
 Model precedent: the interrupt self-test tenant `SUBROM_IDX_INTTEST` +
 [`spec-basic-subrom-trampoline.md`](spec-basic-subrom-trampoline.md) — G1 is the
@@ -46,10 +46,10 @@ extended to also drive VRAM under interrupts and verify the writes survived.
 ## 2. Placement + invocation (inherits arc D1/D2)
 
 `sub/graphics.asm` is a **page-0** tenant (EI-capable via the existing RAM interrupt
-trampoline — [basic/subromcall.asm `subrom_absent_error`](basic/subromcall.asm)). Index: page-0 indices
+trampoline — [basic/subromcall.asm `subrom_absent_error`](../basic/subromcall.asm)). Index: page-0 indices
 currently top out at `PU_TAIL=7`, so **`SUBROM_IDX_GRAPHICS = 8`** (append-only;
-never renumber — [sub/equates.inc@4c2831f:28](sub/equates.inc)). Add one `jp graphics_tenant`
-at index 8 of the page-0 dispatch table in [sub/sub.asm](sub/sub.asm). Invocation is
+never renumber — [sub/equates.inc@4c2831f:28](../sub/equates.inc)). Add one `jp graphics_tenant`
+at index 8 of the page-0 dispatch table in [sub/sub.asm](../sub/sub.asm). Invocation is
 the standard `subrom_call` (`IX = SUBROM_ENTRY_BASE_P0 + 3*8 = $0028`), which runs it
 under the trampoline so the tenant may `EI`.
 
@@ -136,7 +136,7 @@ a bring-up assertion logged in the gate.
   CLOC=$F92A CMASK=$F92C` (§11.5). G1 does not write them (no plot statement yet).
 - **Own-design G1 scratch** — the `GFX_*` marshalling block in the repack-only free
   RAM window (allocate alongside the other tenant param blocks in
-  [basic/sysvars.inc](basic/sysvars.inc), the `PLAY`/`SH_*`/`ARY_*` precedent; exact
+  [basic/sysvars.inc](../basic/sysvars.inc), the `PLAY`/`SH_*`/`ARY_*` precedent; exact
   cell TBD at implementation from the live free-RAM map, not guessed): `GFX_OP` (1),
   `GFX_J0` (2), `GFX_DJ` (2), `GFX_BAD` (1). All dead outside a `GFX_OP` call.
 

@@ -64,7 +64,7 @@ loss, not a cosmetic. That row has never been typed either.
 All four go in [`diskbasic_probe_lof.py`](../probes/disk/diskbasic_probe_lof.py)'s
 `CASES`, reusing its apparatus wholesale (14.0 s cadence, `echo_missing` guard
 anchored on the per-side prompt, `scrmod`-measured geometry, a `/tmp` copy of
-[`disk/test720.dsk`](../disk/test720.dsk) per case, the `dir` column read out of
+[`disk/test720.dsk`](https://github.com/andete/zerobas/blob/5b21a71875da/disk/test720.dsk) per case, the `dir` column read out of
 that copy after the machine exits). Every row is ≤ 5 typed lines and ≤ 29
 characters per line, so nothing scrolls off and no echo wraps past three rows.
 

@@ -14,7 +14,7 @@
       `tools/gen_resident_abi.py`, aliased `p0_*` (the file is shared with zerobas-sub,
       which has its own skip_spaces); `check_tenant_closure.py`'s seed scan stops at
       their header; `check_dead_code.py` follows an alias to the main label.
-      `make sub2-acceptance` runs [`basic_probe_sub2_p0cb.py`](probes/basic/basic_probe_sub2_p0cb.py)
+      `make sub2-acceptance` runs [`basic_probe_sub2_p0cb.py`](https://github.com/andete/zerobas/blob/d67a487dedfb/probes/basic/basic_probe_sub2_p0cb.py)
       after the ping: 15/15 PASS on BOTH repack machines
       ([`p0cb_run.out`](../../evidence/p0cb_run.out)) -- RST 10h to CHRGTR, A / F (carry) /
       BC / DE / HL through a round trip, a page-1 routine, IX kept, EI inside the 3-3

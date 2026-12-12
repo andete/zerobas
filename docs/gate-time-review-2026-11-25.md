@@ -18,11 +18,11 @@ the repo root.
 ## 0. The three findings that matter most
 
 1. **The reported wall is wrong by about 105 s, and the hidden part is the serial part.**
-   [tools/run_gates.py `main`](tools/run_gates.py) and [:930](tools/run_gates.py) reassign `t0`
-   (the battery's start, set at [:788](tools/run_gates.py)) inside the mutator phase. `ttot` at
-   [:1122](tools/run_gates.py) is therefore measured from the *post-mutator refresh*, not from
+   [tools/run_gates.py `main`](../tools/run_gates.py) and [:930](../tools/run_gates.py) reassign `t0`
+   (the battery's start, set at [:788](../tools/run_gates.py)) inside the mutator phase. `ttot` at
+   [:1122](../tools/run_gates.py) is therefore measured from the *post-mutator refresh*, not from
    the start. The same file warns about exactly this shadowing for the post-checks at
-   [:1042-1046](tools/run_gates.py) and uses `_t0` there. Check: `AE_room_full2` prints
+   [:1042-1046](../tools/run_gates.py) and uses `_t0` there. Check: `AE_room_full2` prints
    `wall 1450s`; `gate_logs/_warmup.log` was written 20:33:11 and the last retry log 20:58:59, which is
    1548 s after the warm-up *ended* (plus the 12 s warm-up itself). `AE_room_full`'s "728 s" is really
    about 11 (warm-up) + 94 (mutators) + 728 = **833 s**, before the untimed excluded-five suites.
@@ -42,18 +42,18 @@ the repo root.
 
 | phase | seconds | note |
 |---|---|---|
-| warm-up build (`rm -rf build` + `make WARM`) | 11 | [run_gates.py `main`](tools/run_gates.py) |
+| warm-up build (`rm -rf build` + `make WARM`) | 11 | [run_gates.py `main`](../tools/run_gates.py) |
 | 4 mutators, serial | 94 | `selftest-check` 88, `diskdep-check` 5, `switch-build-check` 1 |
-| post-mutator refresh (second `make WARM`) | 10 | [run_gates.py `main`](tools/run_gates.py) |
+| post-mutator refresh (second `make WARM`) | 10 | [run_gates.py `main`](../tools/run_gates.py) |
 | pool, 281 units at J=8 | ~678 | 5253 unit-s, 97% of the 8-slot ideal |
 | serial retry of 5 real reds | ~40 | units of 2 + 10 + 1 + 6 + 21 s |
-| excluded-five suites, serial, after the battery | not timed | [pick_gates.py `selftest`](tools/pick_gates.py); `lnblank-say` alone is documented at ~134 s |
+| excluded-five suites, serial, after the battery | not timed | [pick_gates.py `selftest`](../tools/pick_gates.py); `lnblank-say` alone is documented at ~134 s |
 | **true wall** | **~833 + excluded five** | reported: 728 |
 
 Build + repack share: 21 s (2.5%). Serial phases outside the pool: about 155 s (19%).
 
 Tier split of unit-seconds: STATIC 882, EMULATOR 4465. The "STATIC is 65 serial-seconds" comment
-([Makefile `.PHONY`](Makefile), [tools/run_gates.py@99f3a9c:62-66](tools/run_gates.py)) is 13x out of date.
+([Makefile `.PHONY`](../Makefile), [tools/run_gates.py@99f3a9c:62-66](../tools/run_gates.py)) is 13x out of date.
 
 Top 20 units (seconds; r6 = `AE_full_r6`, kif = `AE_kif_gatefull`, both FULL at 281 units):
 
@@ -92,24 +92,24 @@ Savings are per FULL run unless marked. "unit-s ÷ 8" is the FULL conversion.
 
 **A1. `spec-live`: stop re-measuring pages that cannot have moved; dedupe identical rows.**
 - *Scope by input when the ROM is unchanged.* `tools/spec_live.py` already takes rules modules as
-  arguments ([spec_live.py `kw_live_group`](tools/spec_live.py)), and `pick_gates.spec_live_inputs` already
-  knows the changed spec files ([tools/pick_gates.py@99f3a9c:99-102](tools/pick_gates.py)). It is only used as
-  all-or-nothing in STATIC mode ([pick_gates.py `selftest`](tools/pick_gates.py)). In SCOPED mode
+  arguments ([spec_live.py `kw_live_group`](../tools/spec_live.py)), and `pick_gates.spec_live_inputs` already
+  knows the changed spec files ([tools/pick_gates.py@99f3a9c:99-102](../tools/pick_gates.py)). It is only used as
+  all-or-nothing in STATIC mode ([pick_gates.py `selftest`](../tools/pick_gates.py)). In SCOPED mode
   spec-live always runs whole, because it sits in `STATIC`
-  ([tools/run_gates.py@99f3a9c:74](tools/run_gates.py)) and the SCOPED exclude list only covers `EMULATOR`
-  ([pick_gates.py `selftest`](tools/pick_gates.py)). When the ROM hashes equal the last green and only
+  ([tools/run_gates.py@99f3a9c:74](../tools/run_gates.py)) and the SCOPED exclude list only covers `EMULATOR`
+  ([pick_gates.py `selftest`](../tools/pick_gates.py)). When the ROM hashes equal the last green and only
   page P's inputs changed, pass P's rules module(s); run everything when `tools/spec_*`, `ramrec.py`,
   `biosl_run.py` or `probes/lib/` changed.
   Saving: 115–300 s of critical path per probe-only SCOPED run, down to roughly 20 s. That is 48% of
   recent commits. FULL: none.
   Risk: a page whose result depends on a file the planner does not see. `evaluate()` already records
-  the run files each page reads ([spec_live.py `_with_open`, `page_listed`](tools/spec_live.py)); a probe-to-module
+  the run files each page reads ([spec_live.py `_with_open`, `page_listed`](../tools/spec_live.py)); a probe-to-module
   import closure (`pick_gates.closure`) covers the rest. The daily FULL still runs every page.
   Verify: on 10 past probe-only commits, compare the full spec-live verdict with the scoped one; then
   plant a regression in an untouched page's probe and confirm the planner selects it.
 - *Dedupe `disk` and `cf3300` rows.* Both rows boot zerobas on the same machine
-  (`C-BIOS_MSX1_EU_REPACK_DISK`, [probes/bios/biosl_run.py@99f3a9c:159-160](probes/bios/biosl_run.py)) with the same
-  `.asm` and `disk=True` ([spec_live.py `zb_reading`](tools/spec_live.py)); only the *reference*
+  (`C-BIOS_MSX1_EU_REPACK_DISK`, [probes/bios/biosl_run.py@99f3a9c:159-160](../probes/bios/biosl_run.py)) with the same
+  `.asm` and `disk=True` ([spec_live.py `zb_reading`](../tools/spec_live.py)); only the *reference*
   differs, and the reference is not re-run. 38 of the 218 BIOS rows are such repeats: 76 of 348
   worker-seconds in the log (22% of the BIOS half). Memoise on (asm, zerobas machine, disk).
   Saving: about 40 unit-s uncontended, about 5 s FULL, and 10–20 s off spec-live's own wall.
@@ -120,32 +120,32 @@ Savings are per FULL run unless marked. "unit-s ÷ 8" is the FULL conversion.
 replays 2171 reference calls and measures 74–92 live; the holes are:
 - *Temp paths in the cache key.* `_param_key` hashes media by bytes only for `diska / diskb /
   cassette / cart` and only when the file exists
-  ([probes/lib/probe_refcache.py@99f3a9c:364-384](probes/lib/probe_refcache.py)). A printer log or tape named in
+  ([probes/lib/probe_refcache.py@99f3a9c:364-384](../probes/lib/probe_refcache.py)). A printer log or tape named in
   `prologue=` or `capture=("screen_printer", log)` is keyed by its fresh temp path, so it misses and
   stores a new entry every run: lptverb 20/20, cassave 16/16, caswbrk 8/8, outdlp 7/21, editverb 6/6,
   tapebios 6/7, kwsweep 5/32, lpterrnl 2/2 (see each unit's `N reference miss ... N stored` line).
-  Sources: [basic_probe_cassave.py `run_row`](probes/basic/basic_probe_cassave.py),
-  [basic_probe_editverb.py `run_side`](probes/basic/basic_probe_editverb.py),
-  [basic_probe_outdlp.py `main`](probes/basic/basic_probe_outdlp.py),
-  [basic_probe_kwsweep.py `_rig_kwargs`](probes/basic/basic_probe_kwsweep.py). This is the 2026-11-03
+  Sources: [basic_probe_cassave.py `run_row`](../probes/basic/basic_probe_cassave.py),
+  [basic_probe_editverb.py `run_side`](../probes/basic/basic_probe_editverb.py),
+  [basic_probe_outdlp.py `main`](../probes/basic/basic_probe_outdlp.py),
+  [basic_probe_kwsweep.py `_rig_kwargs`](../probes/basic/basic_probe_kwsweep.py). This is the 2026-11-03
   media-path bug again through a second channel. Fix: normalise paths under the probe temp root to a
   placeholder in the key.
   Saving: lptverb ~27, editverb ~47, cassave ~18, caswbrk ~10, outdlp ~8, tapebios ~8, kwsweep
   ~90 (5 of 22 live calls) = about 210 unit-s, 26 s FULL. kwsweep's 90 s is on the ROM-SCOPED
   critical path.
 - *`run_case` / `run_batch` bypass the cache.* The cache wrapper lives only in `run_cases`
-  ([omsx_repl.py `run_cases`](probes/lib/omsx_repl.py)); `run_case`
-  ([omsx_repl.py `run_case`](probes/lib/omsx_repl.py)) goes straight to `_run_batch`. intarg
-  ([basic_probe_intarg.py `run`](probes/basic/basic_probe_intarg.py)), abort
-  ([basic_probe_abort_depth.py `capture`](probes/basic/basic_probe_abort_depth.py)), play, sound and
+  ([omsx_repl.py `run_cases`](../probes/lib/omsx_repl.py)); `run_case`
+  ([omsx_repl.py `run_case`](../probes/lib/omsx_repl.py)) goes straight to `_run_batch`. intarg
+  ([basic_probe_intarg.py `run`](../probes/basic/basic_probe_intarg.py)), abort
+  ([basic_probe_abort_depth.py `capture`](../probes/basic/basic_probe_abort_depth.py)), play, sound and
   about 15 sites in error-trap boot the VG-8020 live for every row; their logs carry no refcache line.
   Saving: about half of intarg 82 + abort 74 + play 19, plus ~10 of error-trap = about 100 unit-s,
   12 s FULL.
 - *Own launchers never given `cached_run`.* D-REFBYPASS
-  ([probes/lib/probe_refcache.py@99f3a9c:708-723](probes/lib/probe_refcache.py)) converted 13 probes. Still live:
-  `run_programs.py` ([:264](probes/programs/run_programs.py); 151 runs, 9260 emulated s, a third
+  ([probes/lib/probe_refcache.py@99f3a9c:708-723](../probes/lib/probe_refcache.py)) converted 13 probes. Still live:
+  `run_programs.py` ([:264](../probes/programs/run_programs.py); 151 runs, 9260 emulated s, a third
   references), `run_sessions.py`, `omsx_session.py` (most disk probes), the lof / badfnum launcher
-  ([diskbasic_probe_lof.py `run_case`](probes/disk/diskbasic_probe_lof.py)).
+  ([diskbasic_probe_lof.py `run_case`](../probes/disk/diskbasic_probe_lof.py)).
   Saving: programs ~38, sessions ~16, lof + badfnum ~30, geteject / gcdi / diskascii / wrblkalt /
   seqmix / playqueue ~50 = about 130 unit-s, 16 s FULL.
 - Risk for all three: the D-REFSONLY rule already accepts replaying references; the new risk is a key
@@ -155,11 +155,11 @@ replays 2171 reference calls and measures 74–92 live; the holes are:
   reference miss on a second consecutive run.
 
 **A3. Excluded-five: `lnblank-say-acceptance` runs serially after every FULL while its twin is
-daily.** [tools/battery-exclusions.txt@99f3a9c:60](tools/battery-exclusions.txt) excludes it because it "doubles
+daily.** [tools/battery-exclusions.txt@99f3a9c:60](../tools/battery-exclusions.txt) excludes it because it "doubles
 ~134 s for the same subject". `lnblank-acceptance` itself was moved to `DAILY_SUITES`
-([tools/run_gates.py@99f3a9c:106-110](tools/run_gates.py)), yet `EXCLUDED5` still runs the `--say` variant
+([tools/run_gates.py@99f3a9c:106-110](../tools/run_gates.py)), yet `EXCLUDED5` still runs the `--say` variant
 after every FULL, serially, with captured output and no timing
-([tools/pick_gates.py@99f3a9c:66-67](tools/pick_gates.py), [:714-723](tools/pick_gates.py)). Move it to the
+([tools/pick_gates.py@99f3a9c:66-67](../tools/pick_gates.py), [:714-723](../tools/pick_gates.py)). Move it to the
 daily set with its twin. The other four are excluded for scope, not parallel-safety; put them in the
 pool for FULL or at least time them.
 Saving: ~134 s of serial wall per FULL by the documented figure (unmeasured today), more if the other
@@ -168,7 +168,7 @@ accepted for the twin. Verify: time the five once.
 
 **A4. `selftest-check` re-runs selftests that pool units also run.** It runs every script
 advertising `--selftest` in four trees, serially
-([tools/check_selftests.py@99f3a9c:37](tools/check_selftests.py), [:64-70](tools/check_selftests.py)). At
+([tools/check_selftests.py@99f3a9c:37](../tools/check_selftests.py), [:64-70](../tools/check_selftests.py)). At
 least 19 of those are run again by their own STATIC unit (ram-claim, ram-map, build-assert,
 needle-case, dead-alias, alias-order, size, hostkill, session-path, temp-root, tracked-inputs,
 todo-marker, disk-mount, battery-membership, fixture-integrity, refcache, knife-guard,
@@ -179,7 +179,7 @@ not logged, so print them first). Risk: a recipe stops running its selftest; the
 re-derives that from the recipe each run. Verify: break one deduped selftest; its own unit goes red.
 
 **A5. Proof-skip `unit-test` and `selftest-check` when their inputs did not move.** D-GATESKIP proves
-inertness for the emulator tier only ([run_gates.py `source_fingerprint`, `inert_against_last_green`](tools/run_gates.py)). A docs-only
+inertness for the emulator tier only ([run_gates.py `source_fingerprint`, `inert_against_last_green`](../tools/run_gates.py)). A docs-only
 commit (31% of recent commits) still pays `unit-test` (107–143 s, 10 processes) and `selftest-check`
 (88 s serial), though neither reads `docs/` or `todo/`. Give each a fingerprint of its own (ROM
 trees + `tests/` + `tools/` + Makefile for unit-test; the four selftest trees plus what they read for
@@ -189,7 +189,7 @@ about 50 s. FULL: none (FULL should still run them).
 Risk: a selftest that reads something outside its fingerprint; `check_probe_reach`, `todo-*` and
 `citation` checks read docs and must stay outside the skip. Start with unit-test only, whose inputs
 are closed. Verify: a reverse-dependency audit as `unfingerprinted_scripts` does for recipes
-([run_gates.py `unfingerprinted_scripts`](tools/run_gates.py)).
+([run_gates.py `unfingerprinted_scripts`](../tools/run_gates.py)).
 
 **A6. Re-run the suite census and apply the existing daily rule.** `evidence/suite_census.out`
 (2026-11-01) is the evidence D-SUITESWEEP used: never red in a logged gate run and ≥ 60 s. By that
@@ -208,8 +208,8 @@ suite with a real red rate), `kwsweep` (the keyword net behind every SCOPED plan
 **B1. `spec-live`: about 301 boot-per-case screen cases run serially after its pool.** Six keyword
 probes define `live_copy` (kdata 29 cases, kerr 69, kdim 69, kstop 53, klist 39, ktron 42). spec-live
 calls them one after another *outside* the thread pool
-([spec_live.py `kw_assemble`](tools/spec_live.py)), and each runs `run_cases(..., batch=False)` per group
-(e.g. [kdim.py `live_copy`](probes/basic/spec/kdim.py)). The pooled part is about 1070 worker-s on 4
+([spec_live.py `kw_assemble`](../tools/spec_live.py)), and each runs `run_cases(..., batch=False)` per group
+(e.g. [kdim.py `live_copy`](../probes/basic/spec/kdim.py)). The pooled part is about 1070 worker-s on 4
 threads in the contended log; the unit took 795 s, so roughly two thirds of spec-live's wall is this
 tail. It is also why the unit grew 189 → 441 s as the screen-case pages landed.
 Fix: submit the `own_live` files to the same executor. Second step: try `batch=True` with a `NEW:CLS`
@@ -223,54 +223,54 @@ boot-per-case. Verify: batched vs unbatched zerobas captures byte-equal across a
 knife per page.
 
 **B2. The serial mutator phase costs ~105 s on every run of every tier.** `selftest-check` is serial
-because some selftests plant into tracked files ([run_gates.py `selftest`](tools/run_gates.py)), but
+because some selftests plant into tracked files ([run_gates.py `selftest`](../tools/run_gates.py)), but
 all 90 run serially for it. Classify once with the tool already here (`snapshot_tracked` /
-`blame_windows`, [tools/run_gates.py@99f3a9c:533-577](tools/run_gates.py)): the planters stay serial, the rest
+`blame_windows`, [tools/run_gates.py@99f3a9c:533-577](../tools/run_gates.py)): the planters stay serial, the rest
 run on a pool inside `check_selftests.py` or as pool units. Separately, the 10 s refresh exists only
-because restored plants moved mtimes ([run_gates.py `main`](tools/run_gates.py)): restore the
+because restored plants moved mtimes ([run_gates.py `main`](../tools/run_gates.py)): restore the
 mtime with the bytes (`os.utime`) for files whose content hash is unchanged, and skip the second
 `make WARM`.
 Saving: 60–80 s (selftests) + 10 s (refresh) per run, all tiers. With A4 the serial phase could fall
 under 20 s.
 Risk: a planter misclassified as clean is the torn-read class D-SELFMUT fixed; the pool-write detector
-already fails the battery on that ([tools/run_gates.py@99f3a9c:1162-1175](tools/run_gates.py)). For the mtime
+already fails the battery on that ([tools/run_gates.py@99f3a9c:1162-1175](../tools/run_gates.py)). For the mtime
 restore: a genuinely changed file must still trigger the rebuild, so key on content hash. Verify: run
 the classifier on three batteries; then the stale-ROM knife (plant, restore, check the preflight does
 not refuse).
 
 **B3. `kwsweep` is the critical path of every ROM-change SCOPED run** (`AE_resmiss_gate`: wall 530,
 kwsweep 390). It makes 17 zerobas calls plus 5 live reference calls in sequence. After A2 (−90 s),
-shard it with its existing `--only` ([Makefile `kwsweep`](Makefile)) the way lineerr is sharded
-([run_gates.py `main`](tools/run_gates.py)), or give it an inner pool as D-SUITEWIN did.
+shard it with its existing `--only` ([Makefile `kwsweep`](../Makefile)) the way lineerr is sharded
+([run_gates.py `main`](../tools/run_gates.py)), or give it an inner pool as D-SUITEWIN did.
 Saving: about 250 s per ROM-SCOPED run (19% of commits). FULL: none.
 Risk: the verdict pin (`build/kwsweep-verdicts.json`) must be merged from the shards before
 `tiers-md-check` reads it; a lost shard must read as red, not as fewer rows. Verify: the merged pin is
 byte-identical to an unsharded run's; the 9 crunch-only words and the DIVERGENT=1 row survive.
 
 **B4. One host-wide emulator budget instead of pools inside pools.** J is `min(8, cpu)`
-([tools/run_gates.py@99f3a9c:735](tools/run_gates.py)) on a 10-core host (8P + 2E), but units bring their own
-pools: unit-test `os.cpu_count()` = 10 ([tests/run.py `main`](tests/run.py)) plus
+([tools/run_gates.py@99f3a9c:735](../tools/run_gates.py)) on a 10-core host (8P + 2E), but units bring their own
+pools: unit-test `os.cpu_count()` = 10 ([tests/run.py `main`](../tests/run.py)) plus
 `multiprocessing.Pool(10)` in two tests, spec-live 4, ctllim 4, ramfree 4, biosregs 4, lof 4,
 badfnum 4. Most start in the first minutes, so the early pool runs 25+ busy processes on 10 cores,
 which is the condition the stall watchdog and the serial retry exist for. Since D-SUITEWIN the
 per-unit seconds also understate CPU.
 Fix: a slot semaphore at the one chokepoint every launch passes (`omsx_preflight.guarded`,
-[omsx_preflight.py `guarded`](probes/lib/omsx_preflight.py)), e.g. an `flock` on one of N slot files
+[omsx_preflight.py `guarded`](../probes/lib/omsx_preflight.py)), e.g. an `flock` on one of N slot files
 held across `exec`; then set J and the inner pools freely.
 Saving: not computable from these logs. The evidence that there is something to win is the 2x unit
 swings and the 140 s spread between FULL runs. Risk: a deadlock or a leaked slot; a slot count that is
 too high re-creates the starvation flakes. Verify: A/B three batteries each way and compare wall,
 retry count and stall-kill lines; record CPU per unit with `os.wait4` rusage in `sh()`
-([run_gates.py `restorable_snapshot`](tools/run_gates.py)) so later decisions use CPU-seconds.
+([run_gates.py `restorable_snapshot`](../tools/run_gates.py)) so later decisions use CPU-seconds.
 
 **B5. `repack-machine` as a stamp file.** It is PHONY, so each unit that names it re-runs
-`install-repack-machine.py` twice ([Makefile `repack-machine`](Makefile)). 246 of the 301 listed units
-name it now; the run_gates docstring still says 24 ([tools/run_gates.py@99f3a9c:15-20](tools/run_gates.py)).
+`install-repack-machine.py` twice ([Makefile `repack-machine`](../Makefile)). 246 of the 301 listed units
+name it now; the run_gates docstring still says 24 ([tools/run_gates.py@99f3a9c:15-20](../tools/run_gates.py)).
 Saving: about 0.15–0.3 s × ~230 units = 35–70 unit-s, 5–9 s FULL, and about 460 concurrent XML
 re-publishes fewer. Risk: a stale machine XML after an installer change; make the stamp depend on the
 installer and the three ROMs. Verify: `preflight-check` plus one edit to the installer.
 
-**B6. Poll latency.** [omsx_repl.py `_run_batch`](probes/lib/omsx_repl.py) sleeps 50 ms per watchdog
+**B6. Poll latency.** [omsx_repl.py `_run_batch`](../probes/lib/omsx_repl.py) sleeps 50 ms per watchdog
 loop, so each boot returns on average 25 ms after openMSX exits. Use `proc.wait(timeout=0.05)`.
 Saving: about 25 ms × several thousand boots = 75–125 unit-s, 10–15 s FULL. Risk: none (same loop,
 earlier wake). Verify: `omsx-diag-teeth` and the watchdog selftests.
@@ -288,23 +288,23 @@ earlier wake). Verify: `omsx-diag-teeth` and the watchdog selftests.
 
 | # | defect | where | cost |
 |---|---|---|---|
-| W1 | `t0` reassigned in the mutator phase; the printed wall omits warm-up + mutators | [run_gates.py `main`](tools/run_gates.py), [:930](tools/run_gates.py), [:1122](tools/run_gates.py) | every wall figure ever quoted from a non-`--serial` run is ~105 s low |
-| W2 | `gates-fast` documented as "~20 s", STATIC as "65 serial-seconds" | [Makefile `.PHONY`, `gates`](Makefile), [run_gates.py `skipped_reason`](tools/run_gates.py) | logs show 140–443 s reported (plus W1); STATIC is 882 unit-s |
-| W3 | `spec-live` boots emulators but sits in `STATIC`: the D-STATICEMU class, again | [tools/run_gates.py@99f3a9c:74](tools/run_gates.py), [Makefile `kw-spec-index-check`](Makefile) | the SCOPED exclude list cannot drop it; it sets the wall of every probe-only run |
-| W4 | refcache keys a temp path in `prologue` / `capture`: the same reference call misses and is stored again on every run | [probe_refcache.py `_param_key`, `key_for`](probes/lib/probe_refcache.py) | 74–92 live reference calls per battery; the store holds 121,705 entries (1.8 GB) for a battery that needs about 2,200 |
-| W5 | `run_case` / `run_batch` skip the cache wrapper | [omsx_repl.py `run_case`](probes/lib/omsx_repl.py), [:1788](probes/lib/omsx_repl.py) | intarg, abort, play, sound and parts of error-trap boot references live |
-| W6 | spec-live runs six probes' screen cases serially after its own pool | [spec_live.py `kw_assemble`](tools/spec_live.py) | ~300 s of its 441 |
-| W7 | spec-live measures zerobas twice for `disk` and `cf3300` rows of one `.asm` | [probes/bios/biosl_run.py@99f3a9c:159-160](probes/bios/biosl_run.py), [spec_live.py `zb_reading`](tools/spec_live.py) | 38 redundant boots |
-| W8 | post-mutator rebuild triggered by mtimes of files whose bytes were restored | [run_gates.py `main`](tools/run_gates.py) | 10 s per run |
-| W9 | `repack-machine` PHONY; docstring says 24 dependants, there are 246 | [Makefile `repack-machine`](Makefile), [tools/run_gates.py@99f3a9c:15-20](tools/run_gates.py) | 2 python launches per unit |
-| W10 | banner prints "lineerr in 8 shards" when lineerr is a daily suite not in the run | [run_gates.py `main`](tools/run_gates.py) | cosmetic, but it misdescribes the run |
-| W11 | excluded-five run serially after FULL with no timing; includes the twin of a daily suite | [pick_gates.py `selftest`](tools/pick_gates.py) | unmeasured serial wall, ~134 s documented for one |
-| W12 | any edit to `omsx_repl.py`, `omsx_run.py` or `omsx_preflight.py`, comments included, expires every reference entry | [probes/lib/probe_refcache.py@99f3a9c:304-333](probes/lib/probe_refcache.py) | 3 edits in 14 days, each making the next battery re-measure ~2,200 reference calls; by design, noted only so the cost is known |
+| W1 | `t0` reassigned in the mutator phase; the printed wall omits warm-up + mutators | [run_gates.py `main`](../tools/run_gates.py), [:930](../tools/run_gates.py), [:1122](../tools/run_gates.py) | every wall figure ever quoted from a non-`--serial` run is ~105 s low |
+| W2 | `gates-fast` documented as "~20 s", STATIC as "65 serial-seconds" | [Makefile `.PHONY`, `gates`](../Makefile), [run_gates.py `skipped_reason`](../tools/run_gates.py) | logs show 140–443 s reported (plus W1); STATIC is 882 unit-s |
+| W3 | `spec-live` boots emulators but sits in `STATIC`: the D-STATICEMU class, again | [tools/run_gates.py@99f3a9c:74](../tools/run_gates.py), [Makefile `kw-spec-index-check`](../Makefile) | the SCOPED exclude list cannot drop it; it sets the wall of every probe-only run |
+| W4 | refcache keys a temp path in `prologue` / `capture`: the same reference call misses and is stored again on every run | [probe_refcache.py `_param_key`, `key_for`](../probes/lib/probe_refcache.py) | 74–92 live reference calls per battery; the store holds 121,705 entries (1.8 GB) for a battery that needs about 2,200 |
+| W5 | `run_case` / `run_batch` skip the cache wrapper | [omsx_repl.py `run_case`](../probes/lib/omsx_repl.py), [:1788](../probes/lib/omsx_repl.py) | intarg, abort, play, sound and parts of error-trap boot references live |
+| W6 | spec-live runs six probes' screen cases serially after its own pool | [spec_live.py `kw_assemble`](../tools/spec_live.py) | ~300 s of its 441 |
+| W7 | spec-live measures zerobas twice for `disk` and `cf3300` rows of one `.asm` | [probes/bios/biosl_run.py@99f3a9c:159-160](../probes/bios/biosl_run.py), [spec_live.py `zb_reading`](../tools/spec_live.py) | 38 redundant boots |
+| W8 | post-mutator rebuild triggered by mtimes of files whose bytes were restored | [run_gates.py `main`](../tools/run_gates.py) | 10 s per run |
+| W9 | `repack-machine` PHONY; docstring says 24 dependants, there are 246 | [Makefile `repack-machine`](../Makefile), [tools/run_gates.py@99f3a9c:15-20](../tools/run_gates.py) | 2 python launches per unit |
+| W10 | banner prints "lineerr in 8 shards" when lineerr is a daily suite not in the run | [run_gates.py `main`](../tools/run_gates.py) | cosmetic, but it misdescribes the run |
+| W11 | excluded-five run serially after FULL with no timing; includes the twin of a daily suite | [pick_gates.py `selftest`](../tools/pick_gates.py) | unmeasured serial wall, ~134 s documented for one |
+| W12 | any edit to `omsx_repl.py`, `omsx_run.py` or `omsx_preflight.py`, comments included, expires every reference entry | [probes/lib/probe_refcache.py@99f3a9c:304-333](../probes/lib/probe_refcache.py) | 3 edits in 14 days, each making the next battery re-measure ~2,200 reference calls; by design, noted only so the cost is known |
 
 Not a lever, checked and dropped: the trailing `cap_gap` after the last capture
-([omsx_repl.py `_tcl`](probes/lib/omsx_repl.py)) is about 2.5 emulated seconds at roughly 80x
+([omsx_repl.py `_tcl`](../probes/lib/omsx_repl.py)) is about 2.5 emulated seconds at roughly 80x
 real time (programs log: 9260 emulated s in 115 s), i.e. ~0.03 s per boot. Renderer and sound are
-already off ([omsx_repl.py `_run_batch`](probes/lib/omsx_repl.py)). The per-boot cost is process start,
+already off ([omsx_repl.py `_run_batch`](../probes/lib/omsx_repl.py)). The per-boot cost is process start,
 which the savestate slice already measured as not worth chasing.
 
 ## 4. Suggested order

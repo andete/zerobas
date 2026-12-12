@@ -27,7 +27,7 @@ from concurrent.futures import ThreadPoolExecutor
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "probes", "lib"))
 import omsx_preflight  # noqa: E402  -- preflight-check: a variable argv must be guarded (a no-op without -machine)
-UNITS = ["todo-marker-check", "line-citation-check", "todo-items-check", "evidence-index-check", "ram-map-check", "disk-mount-check",
+UNITS = ["todo-marker-check", "line-citation-check", "doc-link-check", "todo-items-check", "evidence-index-check", "ram-map-check", "disk-mount-check",
          "wall-assertion-check", "temp-root-check", "switch-build-check", "redundant-load-check", "dead-alias-check",
          "rom-parts-check", "battery-membership-check", "probe-reach-check", "preflight-check"]
 DIRECT = {"audit-citations": ["python3", "tools/audit_citations.py"],

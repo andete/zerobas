@@ -449,7 +449,7 @@ the funding step by the same rule.
 A green gate proves nothing until it has been shown to go red for the right
 reason. Before landing, **delete each word's `stmt_table` entry in turn** and
 confirm that word's rows — and only that word's rows — fail.
-[`gate-can-be-green-while-measuring-nothing`](../MEMORY.md), and the D-KW-2 gate
+`gate-can-be-green-while-measuring-nothing`, and the D-KW-2 gate
 that passed with `PRINT` deleted.
 
 ### 7.5 The `$A2`/`$A3`/`$A4` dual-namespace round-trip

@@ -38,4 +38,4 @@
       HUNG after the ^C ([AE_bufctl_dosctl1.out](../../evidence/AE_bufctl_dosctl1.out)). 142 B of the re-read's room, then 2 B back.
       Gates: new `make bufinctl-acceptance` (11 rows SAME, [AE_bufctl_probe1.out](../../evidence/AE_bufctl_probe1.out)); `make dosctl-acceptance` every
       row SAME, its four pins dropped ([AE_bufctl_dosctl4.out](../../evidence/AE_bufctl_dosctl4.out)) -- the printer log 1689 B on both, byte-identical.
-      Left, filed as [D-CTLOUTPUT](../open/D-CTLOUTPUT.md): Ctrl-C / Ctrl-S during OUTPUT, and these keys through BASIC's $F37D.
+      Left, filed as [D-CTLOUTPUT](D-CTLOUTPUT.md): Ctrl-C / Ctrl-S during OUTPUT, and these keys through BASIC's $F37D.

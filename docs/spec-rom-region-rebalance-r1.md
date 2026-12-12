@@ -20,7 +20,7 @@ Two independent parts, deliberately coupled so the second is paid for by the fir
 |---|---|---|---|---|
 | A1 | `var_find`, `vf_lp`, `vf_test`, `vf_next`, `vf_hit`, `vf_free`, `vf_full`, `var_get_key`, `vgk_zero`, `var_set_key`, `vsk_new`, `vsk_store` | [`basic/vars.asm tgt_desc_fix`](../basic/vars.asm) | page 1 `$4760-$47B0` | **80** |
 | A2 | `div_de_bc`, `mod_de_bc`, `div_zero` | [`basic/expr.asm mul_skip`](../basic/expr.asm) | page 1 `$523C-$5256` | **26** |
-| A3 | `disk_putword` | [`basic/sv-diskwr.inc disk_write_begin`](../basic/sv-diskwr.inc) | page 1 `$6B63-$6B73` | **16** |
+| A3 | `disk_putword` | [`basic/sv-diskwr.inc disk_write_begin`](https://github.com/andete/zerobas/blob/c6811e5ce769/basic/sv-diskwr.inc) | page 1 `$6B63-$6B73` | **16** |
 | A4 | `VARTAB`, `VARENTSZ`, `VARSLOTS` equates | [`basic/sysvars.inc`](../basic/sysvars.inc) | RAM `$E1C0-$E240` | 0 ROM, **128 B RAM** |
 
 🔴 **A3 AND A4 AS WRITTEN ABOVE ARE BOTH WRONG — see §7.1 and §7.2.** Left here
@@ -193,9 +193,9 @@ assumed from the ABI-regen check passing. Both hashes `1dbbfe2f87b8ca81…`.
 **`disk_putword` is not dead code.** Deleting it stopped the assembly with
 `ERROR: Symbol 'disk_putword' is undefined on line 36 of file basic/sv-bsvdisk.inc`.
 
-Cause: [`basic/sv-diskwr.inc`](../basic/sv-diskwr.inc) is assembled into **both**
+Cause: [`basic/sv-diskwr.inc`](https://github.com/andete/zerobas/blob/c6811e5ce769/basic/sv-diskwr.inc) is assembled into **both**
 ROMs, and `disk_putword`'s only caller lives in
-[`basic/sv-bsvdisk.inc`](../basic/sv-bsvdisk.inc), which **only `sub/save.asm`
+[`basic/sv-bsvdisk.inc`](https://github.com/andete/zerobas/blob/c6811e5ce769/basic/sv-bsvdisk.inc), which **only `sub/save.asm`
 includes** — the BSAVE/SAVE write engine is a page-1 tenant. The review's transitive
 sweep walked `basic/main.asm`'s include closure, which does not contain that file, so
 the caller was outside the analysed set entirely. The routine is genuinely dead in the

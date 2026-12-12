@@ -53,7 +53,7 @@
       shipped; recorded in the tool so it is not re-derived.
       ✅ **WHAT SHIPPED INSTEAD IS STRUCTURAL AND READS 0 FALSE POSITIVES:
       `subject_conflicts()` in
-      [`tools/check_todo_citations.py`](../../tools/check_todo_citations.py).** THREE
+      [`tools/check_todo_citations.py`](https://github.com/andete/zerobas/blob/759caf5d7931/tools/check_todo_citations.py).** THREE
       of the four were the SAME sentence in three sibling docs (`RETIRE THE LEAN
       16 KB CART`) resolving to THREE DIFFERENT blocks — a contradiction inside
       the tree, at most one of which can be right, detectable with no guess about

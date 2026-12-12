@@ -373,10 +373,10 @@ move the stack at all**:
 
 | site | what frees there |
 |---|---|
-| [`basic/program.asm ex_ret_under`](basic/program.asm), [`basic/program.asm@55450e2:1653`](basic/program.asm) | `RETURN`, the GOSUB frame |
-| [`basic/program.asm nx_miss`](basic/program.asm), [`nx_end`](basic/program.asm) | `NEXT` closing inner frames |
-| [`sub/deffn.asm fnf_save`](sub/deffn.asm), [`fnf_restore`](sub/deffn.asm), [`fnf_uw_lp`](sub/deffn.asm) | the `DEF FN` frame |
-| [`sub/strheap.asm sh_ctl_reset`](sub/strheap.asm) | the string-heap frame |
+| [`basic/program.asm ex_ret_under`](../basic/program.asm), [`basic/program.asm@55450e2:1653`](../basic/program.asm) | `RETURN`, the GOSUB frame |
+| [`basic/program.asm nx_miss`](../basic/program.asm), [`nx_end`](../basic/program.asm) | `NEXT` closing inner frames |
+| [`sub/deffn.asm fnf_save`](../sub/deffn.asm), [`fnf_restore`](../sub/deffn.asm), [`fnf_uw_lp`](../sub/deffn.asm) | the `DEF FN` frame |
+| [`sub/strheap.asm sh_ctl_reset`](../sub/strheap.asm) | the string-heap frame |
 
 So every alloc/free CYCLE lowers `SP` by the frame's size and never raises it
 back. The gap `CSP - SP` grows monotonically for the life of the program, and
@@ -384,8 +384,8 @@ back. The gap `CSP - SP` grows monotonically for the life of the program, and
 the FRONTIER, which returns to the same address every time.
 
 🎯 **MEASURED, and it is not a trap corner — it is `FOR`/`GOSUB`/`RETURN`/`NEXT`**
-([`evidence/spmerge_gosubdrain.py`](evidence/spmerge_gosubdrain.py),
-[readings](evidence/spmerge_gosubdrain.out)). No traps, no errors, no `FN`:
+([`evidence/spmerge_gosubdrain.py`](../evidence/spmerge_gosubdrain.py),
+[readings](../evidence/spmerge_gosubdrain.out)). No traps, no errors, no `FN`:
 
 | iterations | zb + step3k patch | VG-8020 |
 |---|---|---|
@@ -411,10 +411,10 @@ O(n²) in the number of frames, not the O(1) §9.3 argued for.
 
 ### 10.2 `fnf_save` does `ctl_alloc`'s arithmetic and skips `ctl_reloc`'s half
 
-[`sub/deffn.asm fnf_save`](sub/deffn.asm) hand-rolls the allocation — its own header
+[`sub/deffn.asm fnf_save`](../sub/deffn.asm) hand-rolls the allocation — its own header
 says so, *"`ctl_alloc`'s arithmetic done here, because main's low region is
 unreachable from a page-0 tenant"* — and then `ldir`s the FN prefix into the
-region it just claimed ([`sub/deffn.asm fnf_save`](sub/deffn.asm)). Under the merge
+region it just claimed ([`sub/deffn.asm fnf_save`](../sub/deffn.asm)). Under the merge
 that region IS the live stack block `[SP, CSP)`, so the copy lands on top of the
 newest pushed words, including `run_prog`'s return word at the `SAVSTK` anchor.
 
@@ -428,8 +428,8 @@ and the ISR pushes logged there are the crash, not its cause.
 
 The reason §10.2 survived five ticks undetected is that its own gate cannot see
 it. Same target, same `rc=0`, same headline
-([clean](evidence/spmerge_deffn_clean.out) vs
-[patched](evidence/spmerge_deffn_patched.out)):
+([clean](../evidence/spmerge_deffn_clean.out) vs
+[patched](../evidence/spmerge_deffn_patched.out)):
 
 | | rows SCORED | `NOT MEASURED` | verdict printed |
 |---|---|---|---|
@@ -456,9 +456,9 @@ the stack to the frontier every statement:**
     push    de
     ld      (SAVSTK),sp
 
-All six entries to `rp_lp` ([`basic/program.asm rp_run`](basic/program.asm),
+All six entries to `rp_lp` ([`basic/program.asm rp_run`](../basic/program.asm),
 `rp_goto`, `ex_cont_no`,
-[`basic/interp.asm ra_abort`](basic/interp.asm)) arrive with `SP == SAVSTK`, so
+[`basic/interp.asm ra_abort`](../basic/interp.asm)) arrive with `SP == SAVSTK`, so
 the invariant holds on every path in. This removes the drain (a freed frame is
 reclaimed at the next statement, wherever it was freed and by whom), bounds the
 copy at the statement handler's own depth instead of the program's, and makes
@@ -478,8 +478,8 @@ is back at 1 and the real build OVERRUNS by exactly those 10 B — the assembler
 refuses with `BASIC_IMAGE_OVERRAN_8000_CEILING`, so nothing ran on a stale machine.
 
 📏 **THE DRAIN IS GONE, on the same program and the same wide window**
-([before](evidence/spmerge_drain_before.out) vs
-[after](evidence/spmerge_drain_after.out)):
+([before](../evidence/spmerge_drain_before.out) vs
+[after](../evidence/spmerge_drain_after.out)):
 
 | iterations | before | after | VG-8020 |
 |---|---|---|---|
@@ -488,7 +488,7 @@ refuses with `BASIC_IMAGE_OVERRAN_8000_CEILING`, so nothing ran on a stale machi
 
 🎯 **AND THE MECHANISM IS WITNESSED DIRECTLY, not inferred from the output.** A
 breakpoint at `rp_lp` logging every 25th pass
-([`evidence/spmerge_rplp_trace.out`](evidence/spmerge_rplp_trace.out)) reads
+([`evidence/spmerge_rplp_trace.out`](../evidence/spmerge_rplp_trace.out)) reads
 `SP=D8F9 CSP=D8FB SAVSTK=D8F9 gap=2` at hit 25 and the IDENTICAL triple at hit 4000
 — the gap never moves across the whole run, where before it fell by the frame size
 on every cycle.
@@ -504,7 +504,7 @@ halves that fit:
     and whether that guard is dead is a measurement (does `CSP` read non-zero at the
     first prompt?), not a judgement.
   * `jr_mapper.py` finds **2 B** on 2026-09-12: `$4F5E jp z -> ev_ff_lof`
-    ([`basic/expr.asm ev_ff_ckdone`](basic/expr.asm)) and `$65BF jp -> bl_load_error`
+    ([`basic/expr.asm ev_ff_ckdone`](../basic/expr.asm)) and `$65BF jp -> bl_load_error`
     (`basic/pdfcb-body.inc parse_disk_fcb` — ⚠️ a `*-body.inc`, so check whether `sub/` includes
     it before touching it).
   * The remainder from the pair scout, whose best live candidates on 2026-09-12 are
@@ -523,7 +523,7 @@ was needed:
 
 12 B carved against 10 B spent: **page-1 2 B free, low 0 B, sub page 0 527 B** with
 the `fnf_save` arm in. Whole slice:
-[`evidence/d-spmerge-step5.patch`](evidence/d-spmerge-step5.patch).
+[`evidence/d-spmerge-step5.patch`](../evidence/d-spmerge-step5.patch).
 
 ⚠️ **ROUTE D UN-RENEWS EXACTLY AS IT RENEWS.** `jr_mapper.py` proposed
 `basic/expr.asm ev_ff_ckdone` and the ASSEMBLER REFUSED IT — *relative jump out of range* —
@@ -551,7 +551,7 @@ had already named the gap: the pool's `ctl_alloc` check "is only one side of it"
 
 📏 **CLEAN AND MERGED, SAME INPUTS** (`MAXFILES=0` / `CLEAR 200,47872` / `DIM Z(N)`
 then 26 scalar assignments,
-[readings](evidence/spmerge_squeeze_bisect.out)):
+[readings](../evidence/spmerge_squeeze_bisect.out)):
 
 | N | clean | merged, before the fix |
 |---|---|---|
@@ -577,13 +577,13 @@ program, which is precisely what that control exists to catch, and it took
 and the source of the program-text store ceiling `SL_CEIL`, so a reserve taken there
 moves the whole map [[a-mechanical-fix-can-break-a-different-invariant]]. The same
 instruction two sites over — `dec h` after each `call strheap_varceil` in
-[`sub/arrays.asm`](sub/arrays.asm) — bounds only the array growth it is about.
+[`sub/arrays.asm`](../sub/arrays.asm) — bounds only the array growth it is about.
 **2 B of sub page 0**, `txtceil` and `loc` green, `array` 146/146.
 
 📏 **AFTER THE FIX THE MERGED BUILD REPRODUCES CLEAN EXACTLY, shifted by 32 elements
 — 256 B at 8 B per double, the reserve itself**: 1813 → 123 B of margin, 1821 → 59,
 1825 → 27, 1827 → 11, 1829 the `DIM` fails. Both `DIM Z(1845)` sites in
-[`probes/basic/basic_probe_arrays.py`](probes/basic/basic_probe_arrays.py) re-size to
+[`probes/basic/basic_probe_arrays.py`](../probes/basic/basic_probe_arrays.py) re-size to
 **1813** on that mechanism. ⚠️ `FRE(0)` reads **256 high** — the reserve sits at the
 check, not in the ceiling — so merged N=1813 reports 379, which is clean's 123 plus
 the margin. Read the margin, never `FRE`.
@@ -603,7 +603,7 @@ the merge the same geometry leaves **123 B** and the chain completes with no OOM
 all, so at first reading this is only the row's own
 [[a-coverage-row-whose-geometry-cannot-reach-the-case]] class, needing a re-size.
 **It is not.** Walking N toward the new boundary
-([`evidence/spmerge_squeeze_bisect.out`](evidence/spmerge_squeeze_bisect.out)):
+([`evidence/spmerge_squeeze_bisect.out`](../evidence/spmerge_squeeze_bisect.out)):
 
 | `DIM Z(N)` | `FRE(0)` after it | the 26-assignment chain |
 |---|---|---|
@@ -624,14 +624,14 @@ NOT the same experiment, and until the clean boundary is walked the same way, "t
 merge introduced this" is unproven.
 
 The whole slice is preserved at
-[`evidence/d-spmerge-step4.patch`](evidence/d-spmerge-step4.patch) — the merge
+[`evidence/d-spmerge-step4.patch`](../evidence/d-spmerge-step4.patch) — the merge
 plus the re-base, which SUPERSEDES `d-spmerge-step3k.patch` as the baseline.
 🔴 **AND `fnf_save` STILL NEEDS §10.2's HALF** regardless: it allocates from a
 page-0 tenant that never reaches `ctl_reloc`. The subagent implemented and verified
 that arm — `trapsvc-acceptance` PASS on all seven rows, `deffn-acceptance` 0/73
 with the denominator restored — at **63 B of sub page 0** (590 → 527 free), 0 B of
 main. It is **preserved as a patch, not applied** —
-[`evidence/d-spmerge-fnfsave.patch`](evidence/d-spmerge-fnfsave.patch), which
+[`evidence/d-spmerge-fnfsave.patch`](../evidence/d-spmerge-fnfsave.patch), which
 `git apply --check`s clean against the tree at `55450e28` — because it is only
 correct WITH the merge: without `SP` in the region it would relocate an unrelated
 block. It also tests the reserve where **SP would land**, not at the frontier,
@@ -641,7 +641,7 @@ because `FN` recursion grows the stack about 4× faster than it grows the pool.
 
 An oversized `CLEAR n` (one that puts `CTLTOP` below `CTLLIM`; ERR 7 on the
 reference) is accepted here, and the patch's CLEAR arm
-([`basic/clear.asm@55450e2:207`](basic/clear.asm)) then relocates the stack below the
+([`basic/clear.asm@55450e2:207`](../basic/clear.asm)) then relocates the stack below the
 floor — `CTLLIM=8027` with the block moved to `$68B0`, a dead machine. The
 acceptance of the oversized `CLEAR` is a pre-existing gap the merge only makes
 louder.

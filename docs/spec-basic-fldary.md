@@ -545,7 +545,7 @@ Implemented 2026-08-08 on `main`, based on `8c284ad`.
 | file | change |
 |---|---|
 | [`basic/field.asm`](../basic/field.asm) | `tgt_parse_fld` + `fld_key_de` + the §4.2 assert; both parse sites' `call var_name_key` → `call tgt_parse_fld`; `lrset_store`'s 68-byte body replaced by an 11-byte tenant stub |
-| [`sub/lrsetst.asm`](../sub/lrsetst.asm) | **new** — `lrset_store_tenant`, the body verbatim with `pu_deref_body` inlined |
+| [`sub/lrsetst.asm`](https://github.com/andete/zerobas/blob/eeb4c68dd8da/sub/lrsetst.asm) | **new** — `lrset_store_tenant`, the body verbatim with `pu_deref_body` inlined |
 | [`sub/sub.asm`](../sub/sub.asm) / [`sub/equates.inc`](../sub/equates.inc) / [`basic/sysvars.inc`](../basic/sysvars.inc) | page-0 table row 13, `SUBROM_IDX_LRSETST`, and the stale *"LAST index that fits before the $0038 vector"* note corrected |
 | [`basic/strvar.asm`](../basic/strvar.asm) | `sea_fld`, sited between `str_eval_no` and `str_eval_ok` so its tail falls through |
 | [`basic/arrays.asm`](../basic/arrays.asm) | `str_eval_arr`'s success arm jumps to page 1; the two arms stop sharing a tail |

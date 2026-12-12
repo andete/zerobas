@@ -3,8 +3,8 @@
 *2026-08-30. `sub/strheap.asm` (`sh_val_parse`), `basic/str-engine.asm`
 (`ev_ff_val`). Probe `evidence/val_probe.py`; knives
 `evidence/valflt_knives.py`. Builds on
-[`docs/spec-basic-valfloat.md`](docs/spec-basic-valfloat.md) (the plumbing) and
-[`docs/spec-basic-pcttrunc.md`](docs/spec-basic-pcttrunc.md) (the three crunch
+[`docs/spec-basic-valfloat.md`](spec-basic-valfloat.md) (the plumbing) and
+[`docs/spec-basic-pcttrunc.md`](spec-basic-pcttrunc.md) (the three crunch
 defects that had to be fixed first).*
 
 ## 1. What was wrong

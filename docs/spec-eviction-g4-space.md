@@ -26,7 +26,7 @@ A Fable survey ranked candidates by straddle (calls into main-ROM page-1 residen
 sub tenant can't reach) and reclaim size. **No whole-file target is straddle-free at
 ≥900 B.** The winner is a **carve**:
 
-**Primary — `fat_rand_*` random-access record engine** ([basic/field.asm](basic/field.asm),
+**Primary — `fat_rand_*` random-access record engine** ([basic/field.asm](../basic/field.asm),
 `fat_rand_open`/`fat_rand_get`/`fat_rand_put` + private helpers `frnd_*`/`frl_*`/
 `mul_reclen`/`load_reclen`/`fld_fill_record`, ~**582 B** of field.asm's 1188). **Why it's
 the best target — VERIFIED, correcting the survey:**
@@ -35,7 +35,7 @@ the best target — VERIFIED, correcting the survey:**
   to the fatprim **body labels that already exist sub-locally** (the shared
   `fat-prim-body.inc`, included in the sub-ROM), so co-located after fatprim they become
   **sub-local calls with no rewiring** — the exact mechanism the landed **`dirverb`**
-  eviction already uses ([sub/sub.asm `sub_p1_ping`](sub/sub.asm): "a RAM+BIOS leaf whose bodies
+  eviction already uses ([sub/sub.asm `sub_p1_ping`](../sub/sub.asm): "a RAM+BIOS leaf whose bodies
   call the Phase-1 fatprim primitives sub-locally, placed AFTER fatprim").
 - `fch_select` (the one true straddle the survey flagged) is called by the **resident
   driver** (`gp_common`/`ex_field`), which **stays resident** — it is on the resident side
@@ -47,14 +47,14 @@ the best target — VERIFIED, correcting the survey:**
   `GP_RECNO`, `FSECTOR_BUF[0..256)`) — visible both sides; **nothing new to marshal**.
 - Runs DI-fine (disk I/O, no music timing). **Net ≈ 582 − ~50 B resident stub ≈ +530 B.**
 
-**Second carve — line editor** ([basic/program.asm](basic/program.asm) `store_line`/
+**Second carve — line editor** ([basic/program.asm](../basic/program.asm) `store_line`/
 `prog_find_del`/`delete_at`/`open_gap`/`relink`, ~305 B) → net ≈ **+250 B**. Pure-RAM
 TXTTAB memmove; interactive path (DI-fine). Minor straddle-breaks: duplicate the tiny
 `skip_to_eol` (~10 B) sub-locally; keep a resident `relink` shim (2 cload call sites);
 `vars_reset`/`fre_abort_low` are LOWREG (slot-0 page-0, visible to a page-1 tenant — the
 graphics resident-ABI-import precedent, confirm via `tools/check_tenant_closure.py`).
 
-**Reserved (not this slice)** — tape scan/store bodies ([basic/cload.asm](basic/cload.asm))
+**Reserved (not this slice)** — tape scan/store bodies ([basic/cload.asm](../basic/cload.asm))
 net ~+300 B, held for G5/G6 (needs the real-time tape differential gate). Ruled out
 (straddle-bound): SAVE/BSAVE, FILES/OPEN/INPUT#, expr/vars/strvar — the arc's prior
 eviction stopped exactly here.
@@ -74,12 +74,12 @@ G4 tightly at +530 — riskier, relies on the full DRY; **not recommended**.)
 
 ## 3. Design — #1 rand-io tenant (the `dirverb` clone)
 
-- **Placement:** a new sub page-1 body `sub/randio.asm`, `include`d in [sub/sub.asm](sub/sub.asm)
+- **Placement:** a new sub page-1 body `sub/randio.asm`, `include`d in [sub/sub.asm](../sub/sub.asm)
   **after `fatprim.asm`** (so `call read_sector` etc. resolve to the sub-local bodies) and
   after `dirverb`. Add to Makefile `SUB_PARTS` (the [[makefile-subparts-stale-tenant]]
   trap) + `DEPS`.
 - **ABI (cheapest, survey-endorsed):** extend fatprim's existing selector `fp_table`
-  ([sub/fatprim.asm@d3885b3:79](sub/fatprim.asm)) with three new rows
+  ([sub/fatprim.asm@d3885b3:79](../sub/fatprim.asm)) with three new rows
   (`DISKOP_SEL_RAND_OPEN`/`_GET`/`_PUT` = 15/16/17) → `t_fat_rand_open`/`get`/`put`
   wrappers that `call` the moved bodies and stash `{HL,A,STATUS}` via the existing
   `fp_stash_ok`/`fp_stash_err` tails. Reuses `SUBROM_IDX_FATPRIM` (no new index), the

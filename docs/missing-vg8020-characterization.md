@@ -365,7 +365,7 @@ second variable can move the variable table and invalidate the pointer already
 taken for the first — and an **undimensioned array** on the right is auto-created
 without complaint, so the rule is specifically about scalar creation order.
 This is a bug-for-bug behaviour to reproduce, not to fix; see
-[`bug-for-bug-compat-over-accuracy`](../MEMORY.md).
+`bug-for-bug-compat-over-accuracy`.
 
 ### 4.5 Shape rejects
 
@@ -573,7 +573,7 @@ reading before they were caught. Recorded because each is reusable.
    still resolves, still boots, and produces nothing. The tell is that the
    failure was *total* — a trivial `PRINT 1+1` failed too. `make repack-machine`
    (not `make install`, which does not build the merged repack ROM) restores it.
-   Same family as [`stale-machine-reads-as-unimplemented`](../MEMORY.md), one
+   Same family as `stale-machine-reads-as-unimplemented`, one
    step worse: there the machine answered from stale code, here it did not
    answer at all. **A baseline that cannot produce a known-good answer is not a
    baseline** — check the control before reading the subject.

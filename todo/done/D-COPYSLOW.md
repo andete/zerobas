@@ -597,7 +597,7 @@
           a caller that is the CF's OWN code (MSXDOS.SYS / COMMAND.COM would read it on zerobas too), so nothing a
           program sees.
         $F368 / $F36B: both read in every step on both machines (MSXDOS.SYS's segment hooks), the CF ~1.1-3x as often.
-      🏗️ **JOOST 2026-11-28, $F371 / $F374: *"Leave unwritten, file it"*** -> [D-F371VEC](D-F371VEC.md) (TIER 6).
+      🏗️ **JOOST 2026-11-28, $F371 / $F374: *"Leave unwritten, file it"*** -> [D-F371VEC](../open/D-F371VEC.md) (TIER 6).
         So step 2's RAM-code plan: F37D_STUB -> a 5-byte door at $F331 (the CF's place; $F327-$F330 stay unwritten);
         P1_BLIT + WA_SEG -> a new home outside the CF's buffer spans; DRV_TRAMP dropped, DRVTBL +5 / +7 / +9 the buffers.
       📏 **THE LAST PERSISTENT CELLS (2026-11-28, [drvswap_probe.py](../../evidence/drvswap_probe.py), [AE_drvswap.out](../../evidence/AE_drvswap.out); VALUES of the CF's per-command cells after each step of a session that idles -- REM, no disk -- and swaps drives -- DIR B:, a key, DIR A:, a key):**
@@ -1186,4 +1186,4 @@
         seqmix, p1dta, p1multi, wcache, seqwmode, allocorder, diskbasic, fcb0, programs.
       ✅ **CLOSED (2026-12-01): ACCEPTANCE MET** -- the 128 KB COPY at 66.0 s against the CF-3300's 68.8 s (asked: within
         ~1.5x), byte-identical; 407.3 s at filing. Steps 1-4 and 2.4b-5 S6a-S6e all in; the leftover prose sweep is
-        [D-COPYSLOWCLEAN](../open/D-COPYSLOWCLEAN.md) (now unblocked: "once step 4 is in").
+        [D-COPYSLOWCLEAN](D-COPYSLOWCLEAN.md) (now unblocked: "once step 4 is in").

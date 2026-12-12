@@ -28,7 +28,7 @@ ev_ff_lof:      …  call fch_select
 ([`basic/fat-prim-body.inc ff_found`](../basic/fat-prim-body.inc)). **No create
 path writes it at all.** `fat_io_create` zeroes `FWR_SECIDX`/`FWR_CLUS`/
 `FWR_FIRST`/`FWR_BUFLEN`/`FWR_BYTES` and stops
-([`basic/fatiocreate-body.inc fat_io_create`](../basic/fatiocreate-body.inc)); so does
+([`basic/fatiocreate-body.inc fat_io_create`](https://github.com/andete/zerobas/blob/c6811e5ce769/basic/fatiocreate-body.inc)); so does
 `fro_create` (`basic/randio-body.inc:82` (deleted by c577b59c; now [`hk_dget`](../disk/kernel.asm))). `LOF`
 therefore returns whatever the previous tenant of the channel state left behind —
 **measured at 26 and at 2048** (characterization §2). The famous −1 is just what

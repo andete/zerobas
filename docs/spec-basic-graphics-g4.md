@@ -54,10 +54,10 @@ minor scale, and the arc angle mask.
 | Bit-exact arc-endpoint inclusivity | ⚠️ | model exact to ±1 boundary pixel; pinned during impl (§9 G4-arcbnd) |
 
 **New token + kwtable row (repack-only).** `CIRCLE=$BC` (arc §7, re-confirmed §11.1)
-is **not yet** in [basic/kwtable.inc](basic/kwtable.inc); G4 adds one row
+is **not yet** in [basic/kwtable.inc](../basic/kwtable.inc); G4 adds one row
 (`db 6,"CIRCLE",1,CIRCLE_TOKEN`) and one interp dispatch arm (`cp CIRCLE_TOKEN /
 jp z,ex_circle`), the exact G2 `PSET` pattern
-([basic/kwtable.inc `kwtable`](basic/kwtable.inc), [basic/field.asm `stmt_table`](basic/field.asm)).
+([basic/kwtable.inc `kwtable`](../basic/kwtable.inc), [basic/field.asm `stmt_table`](../basic/field.asm)).
 `$BC` collides with nothing (arc §7). The kwtable row + dispatch are **repack-only**
 (guarded like PSET) so the lean cart stays byte-identical — the tenant op is
 unreachable on lean, and `ex_circle` compiles only under the repack guard.
@@ -66,7 +66,7 @@ unreachable on lean, and `ex_circle` compiles only under the repack guard.
 
 ## 2. Placement + the EI-during-draw discipline (inherited from G3)
 
-`CIRCLE` runs in the **page-0 graphics tenant** ([sub/graphics.asm](sub/graphics.asm))
+`CIRCLE` runs in the **page-0 graphics tenant** ([sub/graphics.asm](../sub/graphics.asm))
 as a new selector op **`GFX_OP=4`**, beside G1 self-test (0), G2 plot/point (1/2), and
 G3 line/box (3). The interrupt discipline is **identical to G3** (arc §2, measured
 JIFFY advancing mid-`CIRCLE` at §11.6/arc §11.6): **`ei` between pixels, a brief `di`
@@ -76,7 +76,7 @@ settle in `gfx_rd_raw`. A large circle
 
 **Reuse, not re-derive.** The per-pixel primitive is G3's **`gfx_plot_cur`** verbatim
 (clip-by-mask + DI-guarded clash RMW reusing `gfx_calc_addr`/`gfx_color_rmw`/
-`gfx_rd_raw`, [sub/graphics.asm@6d147f2:438](sub/graphics.asm)). The only new tenant code is the
+`gfx_rd_raw`, [sub/graphics.asm@6d147f2:438](../sub/graphics.asm)). The only new tenant code is the
 octant generator, the per-point minor scale, and the arc mask — each emitting pixels
 through `gfx_plot_cur`. Spokes (§5) reuse the **landed G3 `GFX_OP=3` line op**, not new
 code.
@@ -286,8 +286,8 @@ are written **resident** (the stub holds centre/r).
 ## 7. Token dispatch
 
 `CIRCLE=$BC` → new kwtable row + interp arm → **`ex_circle`** (new resident stub in
-[basic/graphics.asm](basic/graphics.asm), repack-only). Exactly the G2 `PSET` shape
-([basic/interp.asm `exec_stmt`](basic/interp.asm)): `cp CIRCLE_TOKEN / jp z,ex_circle`. On the
+[basic/graphics.asm](../basic/graphics.asm), repack-only). Exactly the G2 `PSET` shape
+([basic/interp.asm `exec_stmt`](../basic/interp.asm)): `cp CIRCLE_TOKEN / jp z,ex_circle`. On the
 **lean** build the row + dispatch compile out (repack guard), so the lean cart is
 byte-identical and `CIRCLE` keeps emitting verbatim as today. Unlike G3's `LINE`, there
 is **no runtime disambiguation** — `CIRCLE` is unambiguous.
@@ -297,7 +297,7 @@ is **no runtime disambiguation** — `CIRCLE` is unambiguous.
 ## 8. Gates (Definition of Done, G4)
 
 - **`make graphics-acceptance` extended** — add a `CIRCLE` phase to
-  [basic_probe_graphics.py](probes/basic/basic_probe_graphics.py): a **VG-8020
+  [basic_probe_graphics.py](../probes/basic/basic_probe_graphics.py): a **VG-8020
   differential** drawing each case on both machines, reading the **pattern AND colour**
   planes of the covered band, asserting byte-identical. Battery (each a §11 pin):
   - the six circles (r=4/7/8/12/15/20) — exact pixel set + default 1:1 aspect.
@@ -354,7 +354,7 @@ errors) → verify G1/G2/G3 + `unit-test` green → rebuild+reinstall IPS → co
 
 ## 11. Pinned VG-8020 characterization (black-box, 2026-07-21)
 
-Method as arc §11 (KEYBUF-injection via [omsx_repl.py](probes/lib/omsx_repl.py) on
+Method as arc §11 (KEYBUF-injection via [omsx_repl.py](../probes/lib/omsx_repl.py) on
 `Philips_VG_8020`; pattern/colour planes read back mid-`GOTO`-self with `vram_segs`;
 behaviour via SCREEN-0-funnelled `ON ERROR`). Scripts (three rounds):
 [g4_circle_char1.py](../evidence/g4_circle_char1.py),

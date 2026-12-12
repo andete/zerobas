@@ -90,10 +90,10 @@ one of those two is wrong.
 
 The other `fat_io_create` callers do not consult a miss at all and are creates by
 definition: `oo_create` (OPEN FOR OUTPUT, [`basic/files.asm@4c2831f:301`](../basic/files.asm))
-and `disk_write_begin` (SAVE / BSAVE, [`sv-diskwr.inc disk_write_begin`](../basic/sv-diskwr.inc)).
+and `disk_write_begin` (SAVE / BSAVE, [`sv-diskwr.inc disk_write_begin`](https://github.com/andete/zerobas/blob/c6811e5ce769/basic/sv-diskwr.inc)).
 `pch_disk` ([`print.asm pch_disk`](../basic/print.asm)) calls `fat_io_putbyte`, not
 create — it is not a create site despite the comment in
-[`basic/fatiocreate-body.inc@25b0b1e:11`](../basic/fatiocreate-body.inc) listing it as a
+[`basic/fatiocreate-body.inc@25b0b1e:11`](https://github.com/andete/zerobas/blob/c6811e5ce769/basic/fatiocreate-body.inc) listing it as a
 resident consumer.
 
 **So the denominator is 2 create-on-miss sites, and exactly 1 is wrong.** Site 6

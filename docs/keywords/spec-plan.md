@@ -437,7 +437,7 @@ parser for the fixed expressions), controls [kops_controls.py](../../probes/basi
 each FALSE on some case). All seven pages at DRAFT 1; every rule holds on the VG-8020. Measured, and now stated:
 NOT binds below the comparisons and arithmetic (`NOT 1<2` is 0, `NOT 1+2` -4) -- NOT's page had it unmeasured;
 MOD sits between `\` and `+` -- MOD's page had it unmeasured. zerobas agrees in every case but one:
-[D-MINUSNOT](../../todo/open/D-MINUSNOT.md), `-NOT 0` a Syntax error here (1 there). LET and SWAP are the region's
+[D-MINUSNOT](../../todo/done/D-MINUSNOT.md), `-NOT 0` a Syntax error here (1 there). LET and SWAP are the region's
 second unit.
 
 ### Goldfish pass 1 over RND (2026-11-24)
@@ -493,7 +493,7 @@ controls [kfor_controls.py](../../probes/basic/spec/kfor_controls.py) (8 rivals,
 DRAFT 1; every rule holds on the VG-8020 and every recorded output is read. Measured: the body runs AT LEAST ONCE (`FOR
 I=3 TO 1` once, I 4 -- predicted 0 runs: a miss); an integer variable TRUNCATES start, limit and STEP (STEP .5 never
 ends); a limit it cannot hold is Overflow at the FOR; STEP 0 never ends, also with the start past the limit; limit and
-STEP are read once; a FOR that fails pushes NO frame. Four differences, filed: [D-FORFRAME](../../todo/open/D-FORFRAME.md)
+STEP are read once; a FOR that fails pushes NO frame. Four differences, filed: [D-FORFRAME](../../todo/done/D-FORFRAME.md)
 (TIER 3: a failed FOR keeps its frame on zerobas -- with RESUME NEXT and STEP missing the program hangs),
 [D-FORINTLIM](../../todo/open/D-FORINTLIM.md), [D-FORSTEP0](../../todo/open/D-FORSTEP0.md),
 [D-NEXTCREATE](../../todo/open/D-NEXTCREATE.md). **Three probe faults, each caught by a run that read wrong on BOTH
@@ -514,7 +514,7 @@ DRAFT 1; every rule holds on the VG-8020 and every recorded output is read. Meas
 opened since its GOSUB, and a NEXT inside a subroutine does not reach a FOR outside it (error 1 both); RETURN n
 continues at n; a line past 65529, or a number followed by more text, is error 8 (Undefined line number), not 2.
 Predictions scored: RETURN drops the subroutine's FOR (hit), RETURN n accepted (hit), a missing line is 8 (hit). One
-difference: [D-GOTOSPACE](../../todo/open/D-GOTOSPACE.md) (TIER 1) -- `GO TO` with exactly one space is GOTO on the
+difference: [D-GOTOSPACE](../../todo/done/D-GOTOSPACE.md) (TIER 1) -- `GO TO` with exactly one space is GOTO on the
 reference (also after THEN), a Syntax error on zerobas; two spaces, `GO SUB` and `GO` alone are Syntax errors on both.
 
 ### The flow region's third unit (2026-11-25): IF

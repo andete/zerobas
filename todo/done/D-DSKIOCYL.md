@@ -215,7 +215,7 @@
             ALL PASS (its harness plants st_go's five instructions; `PLAY ,E,` now MUSICF 7 with
             voices 0 / 2 an end marker each, PLYCNT 1 for a PLAY behind a PLAY, `PLAY ""` nothing);
             play-acceptance's self-check MUSICF rows 1 / 3 -> 7 (the VG-8020's). Gate: **`make
-            strtms-acceptance`** ([`basic_probe_strtms.py`](probes/basic/basic_probe_strtms.py), 14 rows) 14 / 14 ([`strtms_gate1.out`](evidence/strtms_gate1.out)); knife (st_go's `dec
+            strtms-acceptance`** ([`basic_probe_strtms.py`](../../probes/basic/basic_probe_strtms.py), 14 rows) 14 / 14 ([`strtms_gate1.out`](../../evidence/strtms_gate1.out)); knife (st_go's `dec
             (hl)` -> `nop`, ROM hash moved) -> 8 rows RED ([`strtms_knife1.out`](../../evidence/strtms_knife1.out)). stub_scan -> **0**.
             🔴 **switch-build-check went RED on the first placement** (bios_strtms + st_go in the
             low region, 26 -> 6 B: the five switch-off builds overran it). Moved: bios_strtms's

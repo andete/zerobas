@@ -187,7 +187,7 @@ to *widen* it:
 `get_byte_arg` into one helper means the domain check rides in for free at the
 site and is paid for once, centrally — and paying centrally lets it be paid on
 the **other wall**. This is the opposite of the usual
-[`generalisation-not-free-at-two-callers`](../MEMORY.md) result, and the reason
+`generalisation-not-free-at-two-callers` result, and the reason
 is that the shared helper *absorbs a call that was already there* rather than
 adding one.
 
@@ -322,7 +322,7 @@ reproduced them exactly (low region `__MEAS_LOW_END` $3FE2 both times).
 
 ### 6.2 Falsification — ✅ RUN, 89/89 → 51/89
 
-Per [`gate-can-be-green-while-measuring-nothing`](../MEMORY.md). All eight call
+Per `gate-can-be-green-while-measuring-nothing`. All eight call
 sites reverted to plain `call eval`, rebuilt **from clean**: the gate drops to
 **51/89**, so 38 rows are held up by the eight call sites alone.
 

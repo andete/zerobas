@@ -93,7 +93,7 @@ widen_fac_to · widen_uint_to` — all page-0-resident (< `__MEAS_LOW_END`=$3FE5
 > `.inc`; the gate re-audits automatically). Any future page-1-resident helper a tenant needs
 > must be relocated to page 0.
 
-Their absolute addresses live in [build/basic-reloc.sym](../build/basic-reloc.sym) and
+Their absolute addresses live in `build/basic-reloc.sym` and
 **shift whenever the page-0 low region changes**. So:
 
 1. A tiny generator (extend `tools/sym_to_openmsx.py` or a new `tools/gen_resident_abi.py`)

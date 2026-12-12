@@ -73,7 +73,7 @@ not a wild write through an absent body pointer. And `r.long` reads `HE`, **not*
 guessed wrong.
 
 🎯 **AND THE RULE IS, BYTE FOR BYTE, WHAT THE EXISTING STORE ENGINE ALREADY
-DOES.** `lrset_store_tenant` ([`sub/lrsetst.asm`](../sub/lrsetst.asm)) space-fills
+DOES.** `lrset_store_tenant` ([`sub/lrsetst.asm`](https://github.com/andete/zerobas/blob/eeb4c68dd8da/sub/lrsetst.asm)) space-fills
 `LRSET_W` bytes, copies `min(srclen, LRSET_W)` of them from the FIRST byte of the
 source, and left- or right-aligns per `LRSET_JUST`. Set `LRSET_W` to the target's
 current length and point the destination at the target's own body and **all eight

@@ -8,7 +8,7 @@ the question being asked.*
 
 `TODO.md`'s D-RECLEN item records that `OPEN"TS.DAT"AS #1 LEN=100` is
 `Syntax error` on zerobas and `OK` on the CF-3300, because `oo_parse_reclen`
-([`basic/files.asm`](basic/files.asm)) requires a power of two in 1..256 *"so
+([`basic/files.asm`](../basic/files.asm)) requires a power of two in 1..256 *"so
 records tile the 512-byte sector with no straddle"*. The item names its own next
 step and warns against the shortcut:
 
@@ -178,7 +178,7 @@ with D-FLDWIDTH's domain rows, not here.
 
 1. **Find what the third `PUT` consumes** — the `CLOSE`-survives clue says a
    cumulative resource, not per-`FCB` state. The path is narrowed but not read:
-   `ex_put` ([`basic/field.asm`](basic/field.asm)) is stack-balanced, so the
+   `ex_put` ([`basic/field.asm`](../basic/field.asm)) is stack-balanced, so the
    subject is inside `fat_rand_put`
    (`basic/randio-body.inc` (deleted by c577b59c; now [`hk_dget`](../disk/kernel.asm))) and its chain —
    `frnd_locate`, which extends the cluster chain with `GP_FLAGS=1`, and the

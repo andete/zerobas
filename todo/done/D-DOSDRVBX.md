@@ -40,4 +40,4 @@
       hash moved): dirb and dira2 DIVERGE, the three listings SAME ([AE_dosdrvbx_knife.out](../../evidence/AE_dosdrvbx_knife.out)). Suites green: bdos,
       bdos-cfhost, bdosf37d, dossession, dosctl, dosmode, ctlout, copy, catcopy, diskbasic, programs, nobasic, fcb0,
       seqmix, wrblkalt, diskfull, allocorder, seqwmode, p1dta, p1multi, wcache, bootkeys, dskib, bdosunop, strout.
-      The fix's unmeasured edges are filed as [D-DOSDRVBX2](../open/D-DOSDRVBX2.md).
+      The fix's unmeasured edges are filed as [D-DOSDRVBX2](D-DOSDRVBX2.md).

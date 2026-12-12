@@ -820,7 +820,7 @@ The slice does not fit, so it must not break the build for everyone else:
   byte-identical, all four closure gates passing.
 
 **Landed and verified regardless of funding:** the C-BIOS side is complete and
-reproducible — [`cbios-repack/key-trap-hook.patch`](../../cbios-repack/key-trap-hook.patch)
+reproducible — [`cbios-repack/key-trap-hook.patch`](https://github.com/andete/zerobas/blob/fc3534508b66/cbios-repack/key-trap-hook.patch)
 applies to the pinned tag, assembles clean, and
 [`tools/build_repacked_cbios.py`](../../tools/build_repacked_cbios.py) now applies both
 patches in order and verifies the new pin `557aed9352cf8367eabb9a3cc081c83252579ab9`.

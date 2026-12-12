@@ -1,0 +1,30 @@
+# tools/doc-links-allow.txt -- relative links in tracked .md files that stay broken on purpose.
+#
+# tools/check_doc_links.py refuses a relative markdown link that does not resolve from its own file. These do not,
+# and no unique target or commit permalink could be found (the target was never tracked, or no commit holds it).
+# One `file: target  # reason` per line. THIS SET MAY SHRINK, NEVER GROW: a pin that no longer matches a broken
+# link is refused as stale, so fixing a link means deleting its line.
+
+docs/archive/spec-lean-retire-s3-gates.md: ../README.md  # ambiguous: the repo README or docs/archive/README.md
+docs/concepts/screen-editor.md: ../../cbios-repack/ctrl-keys.patch  # a source file that was deleted or never existed under this path; no deleting commit found
+docs/concepts/screen-editor.md: ../../cbios-repack/home-key.patch  # a source file that was deleted or never existed under this path; no deleting commit found
+docs/concepts/screen-editor.md: ../../cbios-repack/ins-del-keys.patch  # a source file that was deleted or never existed under this path; no deleting commit found
+docs/concepts/screen-editor.md: ../../cbios-repack/linttb-scroll.patch  # a source file that was deleted or never existed under this path; no deleting commit found
+docs/keywords/BSAVE.md: ../../basic/sv-bsvdisk.inc  # a source file that was deleted or never existed under this path; no deleting commit found
+docs/keywords/COLOR.md: ../../cbios-repack/vdp-reg7.patch  # a source file that was deleted or never existed under this path; no deleting commit found
+docs/keywords/LOAD.md: ../../sub/loadwalk.asm  # a source file that was deleted or never existed under this path; no deleting commit found
+docs/keywords/LSET.md: ../../sub/lrsetst.asm  # a source file that was deleted or never existed under this path; no deleting commit found
+docs/keywords/RSET.md: ../../sub/lrsetst.asm  # a source file that was deleted or never existed under this path; no deleting commit found
+docs/lnlist-msx1-characterization.md: notopen-chan-err59-slice.md  # a page that was never committed under this name
+docs/rom-region-structure-review.md: ../basic/sprtrap-body.inc  # a source file that was deleted or never existed under this path; no deleting commit found
+docs/rom-region-structure-review.md: ../basic/sv-bsvdisk.inc  # a source file that was deleted or never existed under this path; no deleting commit found
+docs/rom-region-structure-review.md: ../basic/sv-diskwr.inc  # a source file that was deleted or never existed under this path; no deleting commit found
+docs/spec-basic-arrays-slice4a-string-heap.md: bug-for-bug-compat-over-accuracy.md  # a page that was never committed under this name
+docs/spec-basic-clrfix.md: spec-basic-circdom.md  # a page that was never committed under this name
+docs/spec-basic-lnlist.md: maxfiles-domain-slice.md  # a page that was never committed under this name
+docs/spec-basic-paintmiss.md: spec-basic-missopfix.md  # a page that was never committed under this name
+docs/spec-basic-subrom-trampoline.md: ../../cbios/src/main.asm  # a source file that was deleted or never existed under this path; no deleting commit found
+docs/spec-basic-subrom-trampoline.md: ../../cbios/src/slot.asm  # a source file that was deleted or never existed under this path; no deleting commit found
+sub/PROVENANCE.md: ../../cbios/src/main.asm  # a source file that was deleted or never existed under this path; no deleting commit found
+sub/PROVENANCE.md: ../../cbios/src/slot.asm  # a source file that was deleted or never existed under this path; no deleting commit found
+todo/open/X-STEP-9-RE-OPENED-WITH-AN.md: cbios-repack/keyscan-skip.patch  # a source file that was deleted or never existed under this path; no deleting commit found
