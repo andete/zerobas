@@ -493,21 +493,7 @@ rhc_drop:
                 inc     sp
                 inc     sp                  ; a failed write: read_sector's caller
                 ret                         ; gets its CF and A
-; CALBAS helpers for hk_dski / hk_dsko, and fb_int's digit step
-fbi_add:                                    ; HL = HL * 10 + (A & 15)
-                push    de
-                and     $0F
-                add     hl, hl
-                ld      d, h
-                ld      e, l
-                add     hl, hl
-                add     hl, hl
-                add     hl, de
-                ld      e, a
-                ld      d, 0
-                add     hl, de
-                pop     de
-                ret
+; CALBAS helpers for hk_dski / hk_dsko
 hkd_frm:                                    ; FRMEVL ($4C64) at HL (fb_fstr's too)
                 ld      ix, $4C64
 hkd_calbas:

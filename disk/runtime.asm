@@ -633,58 +633,13 @@ cec_done:       ld      a, (hl)
                 pop     de
                 pop     hl
                 ret
-; hkd_num -- FRMEVL ($4C64, hkd_frm in disk/driver.asm) at HL, the value as an integer in DE; HL past the expression.
+; hkd_num -- FRMQNT ($542F, through CALBAS) at HL: the value as an integer in DE (-32768..65535, a fraction
+; truncated; Overflow past it, Type mismatch for a string), HL past the expression. DSKI$ / DSKO$ convert both
+; arguments this way on the CF-3300: 7.9 reads sector 7, 1E4 and 40000 are sectors, 70000 is Overflow.
+; Evidence: scratchpad/dskiarg/ref.out.
 hkd_num:
-                call    hkd_frm             ; (falls into fb_int)
-; fb_int -- FRMEVL's number in DAC (VALTYP 2: DAC+2; 4 / 8: BCD, the reference's shape on
-; both BASICs) as an integer in DE, truncated toward zero; a string Type mismatch, a float of 5+ digits Overflow.
-; HL kept. Clobbers A, BC.
-fb_int:
-                ld      a, (FACTYP)
-                cp      3
-                ld      de, (FAC + 2)
-                ret     c                   ; VALTYP 2: the integer
-                ld      a, 13               ; (flags kept) a string: Type mismatch
-                jp      z, fbi_raise
-                push    hl
-                ld      de, FAC
-                ld      a, (de)
-                ld      b, a                ; B = sign / exponent (excess 64)
-                and     $7F
-                ld      hl, 0
-                sub     $41                 ; the integer digits - 1; CF: below 1
-                jr      c, fbi_sign
-                cp      4
-                jp      nc, hkmi_ovf        ; 5 digits or more: Overflow (an unmeasured edge -- an integer constant
-                                            ; or variable comes as VALTYP 2, unbounded by this)
-                inc     a
-                ld      c, a                ; C = the integer digits, 1..4
-fbi_lp:         inc     de                  ; DE -> the next two digits
-                ld      a, (de)
-                rrca
-                rrca
-                rrca
-                rrca
-                call    fbi_add             ; the high digit
-                dec     c
-                jr      z, fbi_sign
-                ld      a, (de)
-                call    fbi_add             ; the low digit
-                dec     c
-                jr      nz, fbi_lp
-fbi_sign:
-                bit     7, b
-                jr      z, fbi_pos
-                xor     a
-                sub     l
-                ld      l, a
-                sbc     a, a
-                sub     h
-                ld      h, a                ; HL = -HL
-fbi_pos:
-                ex      de, hl              ; DE = the value
-                pop     hl
-                ret
+                ld      ix, $542F
+                jp      hkd_calbas
 co_c:           cp      $03
                 jp      nz, co_out          ; any other key: left in the buffer
                 call    innoe_body          ; take the ^C

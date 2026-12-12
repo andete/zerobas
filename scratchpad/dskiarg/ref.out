@@ -1,0 +1,13 @@
+cf3300 s7      84 69 83
+cf3300 s7f9    84 69 83
+cf3300 s7f5    84 69 83
+cf3300 sm1     0 0 0
+cf3300 s1e4    0 0 0
+cf3300 s40k    0 0 0
+cf3300 s70k    ERR 6
+cf3300 s9999f  0 0 0
+cf3300 d09     84 69 83
+cf3300 d1e4    ERR 5
+cf3300 dm1     ERR 5
+cf3300 s1e4i   0 0 0
+refcache: 0 hit, 12 miss, 12 stored

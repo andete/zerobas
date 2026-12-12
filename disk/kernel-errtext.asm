@@ -238,7 +238,6 @@ hkd_chk:                                    ; after the sector I/O: CF = failed
 hkd_syn:
                 ld      a, 2                ; Syntax error
 hkd_raise:
-fbi_raise:
                 jp      hk_err_exit
 ; dskio_ext: the $4010 DSKIO entry (disk/init.asm). A WRITE through it (Cy = 1) comes from outside the engine
 ; (a disk tool's PHYDIO) and may hit the FAT span, so it invalidates the image first, without looking at which
