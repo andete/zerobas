@@ -77,6 +77,13 @@
         docs/archive/disk/expansion-protocol.md), installed at INIT: ram-atlas $F1D6-$F22B is written by both references'
         disk ROM at INIT / H.RUNC and by none of ours. Ours: P1_BLIT (27 B, installed at INIT at $EFFE, in the per-call
         scratch) for page 1 only, a plain LDIR for the other pages.
+      📏 **BOTH REFERENCES OPEN THE WINDOW ONCE PER CALL, WITH ENASLT (2026-12-12)** ([`AE_pagecase_slotw.out`](../../scratchpad/AE_pagecase_slotw.out);
+        RDBLK / WRBLK of 1024 bytes at $1000, slot writes and BIOS-entry arrivals): the seek goes to the page-1
+        registers from the ROM; then two ENASLT calls ($0024, the slot writes made from page-3 RAM: CF-3300 $DEA5,
+        NMS 1200 $DEA0) put page 2 on the interface and page 1 on the RAM; both sectors' commands go to the page-2
+        registers ($BFB8 / $BFF8) from page-3 code (CF-3300 $EFE0 read / $F095 write, NMS 1200 $F015 / $F013); two more
+        ENASLT calls close it. One switch pair per BDOS call, around all its sectors: about 0.1 ms per ENASLT on the
+        NMS 1200, 0.35 ms on the CF-3300 (expanded slot). Ours to time: our `$0024` under MSX-DOS is BR_ENASLT.
       ➡️ THE FIX is the per-sector calls, not the motor: read / write a run of consecutive sectors of a cluster in ONE
         DSKIO (straight into / out of the DTA when the transfer covers whole sectors), so the driver's own loop takes
         each next sector as it passes. Estimate: the 64 + 64 data sectors at ~22 ms instead of ~221 ms, the COPY
