@@ -4,3 +4,4 @@
 # is no limit. Keep it short; every entry is a file that grows.
 TODO.md  max=1800000  the pickup list (1.49 MB after the 2026-10-23 split). Over the cap: split the closed work out (tools/split_todo_archive.py), don't raise it
 docs/TODO-done.md  the closed-work archive; append-only by design, so uncapped
+tests/recorded/basic_probe_kwsweep.json  max=2000000  the keyword sweep's recorded reference answers (one 960-character screen per case); over the cap: split the suite file by row group, do not raise it

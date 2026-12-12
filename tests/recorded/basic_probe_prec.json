@@ -1,106 +1,24 @@
 {
- "format": 1,
- "machines": {
-  "Philips_VG_8020": [
+ "format":1,
+ "machines":{
+  "Philips_VG_8020":[
    {
-    "cases": [
-     [
-      "direct",
-      [
-       "PRINT \"[\";10-2-3;\"]\""
-      ]
-     ],
-     [
-      "direct",
-      [
-       "PRINT \"[\";10-2+3;\"]\""
-      ]
-     ],
-     [
-      "direct",
-      [
-       "PRINT \"[\";100/10/2;\"]\""
-      ]
-     ],
-     [
-      "direct",
-      [
-       "PRINT \"[\";2^3^2;\"]\""
-      ]
-     ],
-     [
-      "direct",
-      [
-       "PRINT \"[\";20\\4\\2;\"]\""
-      ]
-     ],
-     [
-      "direct",
-      [
-       "PRINT \"[\";2*3/4;\"]\""
-      ]
-     ],
-     [
-      "direct",
-      [
-       "PRINT \"[\";1+2*3;\"]\""
-      ]
-     ],
-     [
-      "direct",
-      [
-       "PRINT \"[\";2*3^2;\"]\""
-      ]
-     ],
-     [
-      "direct",
-      [
-       "PRINT \"[\";-2^2;\"]\""
-      ]
-     ],
-     [
-      "direct",
-      [
-       "PRINT \"[\";7 MOD 4*2;\"]\""
-      ]
-     ],
-     [
-      "direct",
-      [
-       "PRINT \"[\";2+7\\2 MOD 3;\"]\""
-      ]
-     ],
-     [
-      "direct",
-      [
-       "PRINT \"[\";17 MOD 5 MOD 3;\"]\""
-      ]
-     ]
+    "cases":[
+     ["direct",["PRINT \"[\";10-2-3;\"]\""]],
+     ["direct",["PRINT \"[\";10-2+3;\"]\""]],
+     ["direct",["PRINT \"[\";100/10/2;\"]\""]],
+     ["direct",["PRINT \"[\";2^3^2;\"]\""]],
+     ["direct",["PRINT \"[\";20\\4\\2;\"]\""]],
+     ["direct",["PRINT \"[\";2*3/4;\"]\""]],
+     ["direct",["PRINT \"[\";1+2*3;\"]\""]],
+     ["direct",["PRINT \"[\";2*3^2;\"]\""]],
+     ["direct",["PRINT \"[\";-2^2;\"]\""]],
+     ["direct",["PRINT \"[\";7 MOD 4*2;\"]\""]],
+     ["direct",["PRINT \"[\";2+7\\2 MOD 3;\"]\""]],
+     ["direct",["PRINT \"[\";17 MOD 5 MOD 3;\"]\""]]
     ],
-    "params": {
-     "batch": true,
-     "boot": 8.0,
-     "cap_gap": 2.5,
-     "capture": "screen",
-     "cart": null,
-     "cassette": null,
-     "diska": null,
-     "hold_lead": null,
-     "hold_secs": 12.0,
-     "holds": null,
-     "omsx": null,
-     "prologue": [],
-     "reset": [
-      "CLS"
-     ],
-     "run_gap": null,
-     "sentinel": null,
-     "sentinel_capture": false,
-     "step": 2.5,
-     "verify_delivery": true,
-     "watch_values": []
-    },
-    "result": [
+    "params":{"batch":true,"boot":8.0,"cap_gap":2.5,"capture":"screen","cart":null,"cassette":null,"diska":null,"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":["CLS"],"run_gap":null,"sentinel":null,"sentinel_capture":false,"step":2.5,"verify_delivery":true,"watch_values":[]},
+    "result":[
      "  Ok                                      PRINT \"[\";10-2-3;\"]\"                    [ 5 ]                                   Ok                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              color  auto   goto   list   run       ",
      "  Ok                                      PRINT \"[\";10-2+3;\"]\"                    [ 11 ]                                  Ok                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              color  auto   goto   list   run       ",
      "  Ok                                      PRINT \"[\";100/10/2;\"]\"                  [ 5 ]                                   Ok                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              color  auto   goto   list   run       ",

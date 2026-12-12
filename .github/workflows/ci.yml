@@ -104,6 +104,37 @@ jobs:
       - name: The openMSX package tool's selftest (IPS / BPS handling)
         run: python3 tools/make_dist.py --selftest
 
+  # Recorded reference answers (tests/recorded/, probes/lib/recorded.py): the suites whose VG-8020 and CF-3300
+  # answers are recorded run here against this build, with no reference ROM -- zerobas under openMSX from apt,
+  # each reference answer read from the repository.
+  recorded:
+    if: ${{ github.event_name != 'workflow_dispatch' || inputs.target == 'both' || inputs.target == 'linux' }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.x"
+
+      - name: Install pasmo and openMSX
+        run: sudo apt-get update && sudo apt-get install -y pasmo openmsx && openmsx -v | head -1
+
+      - name: C-BIOS at the pinned revision
+        run: |
+          git clone -q https://github.com/cbios/cbios.git ../cbios
+          rev=$(python3 -c "import sys; sys.path.insert(0, 'tools'); import build_repacked_cbios as b; print(b.PINNED_TAG)")
+          git -C ../cbios checkout -q "$rev"
+
+      - name: Build and install the zerobas machines
+        run: make repack-machine disk/test720.dsk CBIOS=../cbios
+
+      - name: prec-acceptance (recorded answers)
+        run: ZEROBAS_RECORDED=replay make prec-acceptance CBIOS=../cbios
+
+      - name: kwsweep (recorded answers)
+        run: ZEROBAS_RECORDED=replay make kwsweep CBIOS=../cbios
+
   windows:
     if: ${{ github.event_name != 'workflow_dispatch' || inputs.target == 'both' || inputs.target == 'windows' }}
     runs-on: windows-latest

@@ -30,22 +30,39 @@ or $ZEROBAS_RECORDED_SUITE). JSON has no comment syntax, so the format is stated
      "machines": {"<machine>": [
          {"cases":  [["<label>", ["<line>", ...]], ...],   the cases handed to run_cases
           "params": {...},                                  its keyword arguments
-          "result": [...]}]}}                               what run_cases returned
+          "result": [...],                                  what run_cases returned
+          "media":  {"diska": "<b64 zlib>"},                a disk image the run changed
+          "side":   ["<b64 zlib>" | null, ...]}]}}          a file the run wrote (below)
 
 An entry is found by exact equality of machine, cases and params. Not the harness
 bytes, not the openMSX version. params holds every run_cases keyword that changes
 what the machine is given or how the screen is read, with its default applied; only
 `timeout`, a limit on the wait, is left out. Keys are sorted and the indent is one,
 so re-recording shows in git as a readable diff of only the lines that moved.
-A call that passes settle_out (a caller-read side channel) cannot be recorded.
+
+A call may carry files of the caller's, which sit at a fresh temp path on every run
+(and on every machine). They are keyed as the reference cache keys them, so the key
+does not move with the path: a media parameter (a disk image, a tape) by the sha256
+of its bytes, and a path inside a prologue by the sha256 of the file when it exists
+and by the word <TMP> when it is an output yet to be written. `media` is every media
+file the run changed, which a replay writes back into the path the caller passed.
+`side` is each file the prologue makes the machine write (a tape from `cassetteplayer
+new`, a printer log from `printerlogfilename`), in the order the paths appear there;
+a replay writes them to the paths the replaying caller passed, so a caller that reads
+the file back afterwards sees what the reference wrote. A call that passes settle_out
+(a caller-read side channel) cannot be recorded.
 
     python3 probes/lib/recorded.py --selftest
 """
 from __future__ import annotations
 
+import base64
 import json
 import os
+import re
 import sys
+import threading
+import zlib
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import probe_refcache as rc                                  # noqa: E402
@@ -54,6 +71,10 @@ REPO = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)
 DIR = os.path.join(REPO, "tests", "recorded")
 FORMAT = 1
 _NOT_KEY = ("timeout",)
+# a file the prologue makes the machine write, which the caller may read afterwards
+_SIDE = re.compile(r"(?:cassetteplayer new|printerlogfilename) \{([^}]*)\}")
+_LOCK = threading.RLock()
+_DOCS: dict = {}        # path -> [mtime_ns, doc, {machine: {key text: entry}}]
 
 
 def mode() -> str:
@@ -86,30 +107,99 @@ def _norm(o):
 
 
 def _entry_key(cases, params):
-    return _norm({"cases": [[c[0], list(c[1])] for c in cases],
-                  "params": {k: v for k, v in params.items() if k not in _NOT_KEY}})
+    """cases and params as an entry holds them: media by their bytes, temp paths by
+    what the machine can see of them (probe_refcache's own rules), so the same call
+    on another run or another machine has the same key"""
+    keyed = {k: rc._param_key(k, v) for k, v in params.items() if k not in _NOT_KEY}
+    text = rc._tmp_paths_by_bytes(json.dumps(
+        {"cases": [[c[0], list(c[1])] for c in cases], "params": keyed},
+        sort_keys=True, default=str))
+    return _norm(json.loads(text))
 
 
-def _read(name: str) -> dict:
+def _side_paths(params) -> list[str]:
+    """the files the call's prologue makes the machine write, in order of appearance.
+    A printer log the capture itself returns (screen_printer) is part of the answer
+    and is left out."""
+    cap = params.get("capture")
+    own = cap[1] if isinstance(cap, (tuple, list)) and cap and cap[0] == "screen_printer" else None
+    text = "\n".join(str(x) for x in (params.get("prologue") or ()))
+    return [p for p in _SIDE.findall(text) if p != own]
+
+
+def _pack(path):
     try:
-        with open(path_of(name), encoding="utf-8") as fh:
-            return json.load(fh)
+        with open(path, "rb") as fh:
+            return base64.b64encode(zlib.compress(fh.read(), 9)).decode()
+    except OSError:
+        return None
+
+
+def _doc(name: str):
+    """[mtime, document, index] of the suite's file, parsed once per change"""
+    p = path_of(name)
+    try:
+        mt = os.stat(p).st_mtime_ns
     except FileNotFoundError:
-        return {"format": FORMAT, "machines": {}}
+        return [None, {"format": FORMAT, "machines": {}}, {}]
+    cur = _DOCS.get(p)
+    if cur is None or cur[0] != mt:
+        with open(p, encoding="utf-8") as fh:
+            doc = json.load(fh)
+        cur = _DOCS[p] = [mt, doc, {}]
+    return cur
 
 
-def _write(name: str, doc: dict) -> None:
+def _index(cur, machine):
+    idx = cur[2].get(machine)
+    if idx is None:
+        idx = cur[2][machine] = {
+            json.dumps({"cases": e["cases"], "params": e["params"]}, sort_keys=True): e
+            for e in cur[1]["machines"].get(machine, [])}
+    return idx
+
+
+def _compact(o) -> str:
+    return json.dumps(o, sort_keys=True, ensure_ascii=False, separators=(",", ":"))
+
+
+def _layout(doc) -> str:
+    """The file as written: valid JSON with one line per case and one line per result item, so a re-record shows
+    as a diff of the cases that changed, without the size of one value per line."""
+    out = ["{"]
+    top = [k for k in sorted(doc) if k != "machines"]
+    for k in top:
+        out.append(f" {_compact(k)}:{_compact(doc[k])},")
+    out.append(' "machines":{')
+    ms = sorted(doc.get("machines", {}))
+    for mi, m in enumerate(ms):
+        out.append(f"  {_compact(m)}:[")
+        ents = doc["machines"][m]
+        for ei, e in enumerate(ents):
+            out.append("   {")
+            ks = sorted(e)
+            for ki, k in enumerate(ks):
+                v, sep = e[k], ("," if ki < len(ks) - 1 else "")
+                if isinstance(v, list) and v:
+                    out.append(f"    {_compact(k)}:[")
+                    out.extend(f"     {_compact(x)}{',' if xi < len(v) - 1 else ''}" for xi, x in enumerate(v))
+                    out.append(f"    ]{sep}")
+                else:
+                    out.append(f"    {_compact(k)}:{_compact(v)}{sep}")
+            out.append("   }" + ("," if ei < len(ents) - 1 else ""))
+        out.append("  ]" + ("," if mi < len(ms) - 1 else ""))
+    out.append(" }")
+    out.append("}")
+    return "\n".join(out) + "\n"
+
+
+def _write(name: str, cur) -> None:
     os.makedirs(DIR, exist_ok=True)
-    with open(path_of(name), "w", encoding="utf-8") as fh:
-        json.dump(doc, fh, sort_keys=True, indent=1, ensure_ascii=False)
-        fh.write("\n")
-
-
-def _find(doc, machine, key):
-    for e in doc["machines"].get(machine, []):
-        if _entry_key([(c[0], c[1]) for c in e["cases"]], e["params"]) == key:
-            return e
-    return None
+    p = path_of(name)
+    with open(p, "w", encoding="utf-8") as fh:
+        fh.write(_layout(cur[1]))
+    cur[0] = os.stat(p).st_mtime_ns
+    _DOCS[p] = cur
 
 
 def run(machine, cases, params, settle, live):
@@ -119,20 +209,36 @@ def run(machine, cases, params, settle, live):
         raise SystemExit(f"recorded: {name}: {machine}: a call with settle_out cannot be "
                          f"recorded or replayed (its side channel is not stored)")
     key = _entry_key(cases, params)
-    doc = _read(name)
+    ktext = json.dumps(key, sort_keys=True)
+    sides = _side_paths(params)
     if mode() == "record":
+        before = rc.media_snapshot(params)
         result = live()
-        if rc.storable(result):
-            entry = {"cases": key["cases"], "params": key["params"], "result": rc._enc(result)}
-            old = _find(doc, machine, key)
-            lst = doc["machines"].setdefault(machine, [])
+        if not rc.storable(result):
+            sys.stderr.write(f"recorded: NOT RECORDED {name}: {machine}: first case "
+                             f"{cases[0][0] if cases else '<none>'!r} ({len(cases)} cases): "
+                             f"a blank or missing reading\n")
+            return result
+        entry = {"cases": key["cases"], "params": key["params"], "result": rc._enc(result)}
+        media = rc.media_changes(before)
+        if media:
+            entry["media"] = media
+        if sides:
+            entry["side"] = [_pack(p) for p in sides]
+        with _LOCK:
+            cur = _doc(name)
+            lst = cur[1]["machines"].setdefault(machine, [])
+            idx = _index(cur, machine)
+            old = idx.get(ktext)
             if old is not None:
                 lst[lst.index(old)] = entry
             else:
                 lst.append(entry)
-            _write(name, doc)
+            idx[ktext] = entry
+            _write(name, cur)
         return result
-    e = _find(doc, machine, key)
+    with _LOCK:
+        e = _index(_doc(name), machine).get(ktext)
     if e is None:
         first = cases[0][0] if cases else "<no cases>"
         raise SystemExit(
@@ -140,6 +246,13 @@ def run(machine, cases, params, settle, live):
             f"suite {name!r}, machine {machine!r}, first case {first!r} "
             f"({len(cases)} cases).\n  record it with:  ZEROBAS_RECORDED=record "
             f"{' '.join(sys.argv)}")
+    import omsx_repl
+    rc.replay_media({k: v for k, v in (e.get("media") or {}).items()
+                     if omsx_repl._is_scratch(params.get(k) or "")}, params)
+    for p, blob in zip(sides, e.get("side") or ()):
+        if blob is not None:
+            with open(p, "wb") as fh:
+                fh.write(zlib.decompress(base64.b64decode(blob)))
     return rc._dec(e["result"])
 
 
@@ -195,9 +308,60 @@ def selftest() -> int:
         os.environ["ZEROBAS_RECORDED_SUITE"] = "synthetic"
         os.environ["ZEROBAS_RECORDED"] = "record"
         run("M", cases, params, None, lambda: ["two", "x"])
-        doc = _read("synthetic")
+        doc = _doc("synthetic")[1]
         arm("re-record replaces, not appends", len(doc["machines"]["M"]) == 1
             and doc["machines"]["M"][0]["result"] == ["two", "x"])
+        # a call that carries the caller's own temp files
+        scratch = probe_tmp.tmp("recorded_selftest_files")
+        os.makedirs(scratch, exist_ok=True)
+
+        def fresh(tag, data=None):
+            fd, p = tempfile.mkstemp(suffix=tag, dir=scratch)
+            os.close(fd)
+            if data is None:
+                os.unlink(p)
+            else:
+                with open(p, "wb") as fh:
+                    fh.write(data)
+            return p
+
+        def call(disk, log, tape):
+            prm = {"diska": disk, "capture": "screen",
+                   "prologue": (f"set printerlogfilename {{{log}}}", "plug printerport logger",
+                                f"cassetteplayer new {{{tape}}}")}
+            ran = []
+
+            def live2():
+                ran.append(1)
+                with open(disk, "ab") as fh:
+                    fh.write(b"WRITTEN")
+                for p, b in ((log, b"LPT"), (tape, b"CAS")):
+                    with open(p, "wb") as fh:
+                        fh.write(b)
+                return ["x"]
+            return prm, live2, ran
+
+        os.environ["ZEROBAS_RECORDED"] = "record"
+        d1, l1, t1 = fresh(".dsk", b"IMG"), fresh(".prn", b""), fresh(".wav")
+        prm, lv, ran = call(d1, l1, t1)
+        run("M", cases, prm, None, lv)
+        ent = _doc("synthetic")[1]["machines"]["M"][-1]
+        arm("a temp path is not in the entry", d1 not in json.dumps(ent) and t1 not in json.dumps(ent))
+        os.environ["ZEROBAS_RECORDED"] = "replay"
+        d2, l2, t2 = fresh(".dsk", b"IMG"), fresh(".prn", b""), fresh(".wav")
+        prm, lv, ran = call(d2, l2, t2)
+        got = run("M", cases, prm, None, lv)
+        arm("other temp paths with the same bytes hit, nothing run", got == ["x"] and not ran)
+        rd = lambda p: open(p, "rb").read()
+        arm("a media change is written back", rd(d2) == b"IMGWRITTEN")
+        arm("a side output is written to the new path", rd(l2) == b"LPT" and rd(t2) == b"CAS")
+        d3 = fresh(".dsk", b"OTHER")
+        prm, lv, ran = call(d3, fresh(".prn", b""), fresh(".wav"))
+        try:
+            run("M", cases, prm, None, lv)
+            arm("other disk bytes miss", False)
+        except SystemExit:
+            arm("other disk bytes miss", True)
         os.environ["ZEROBAS_RECORDED"] = ""
         arm("unset switch is mode ''", mode() == "")
         arm("a zerobas repack is never a reference", not is_reference("C-BIOS_MSX1_EU_REPACK_NODISK"))
