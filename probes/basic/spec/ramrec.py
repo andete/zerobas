@@ -136,7 +136,11 @@ def read_section(path, group):
 
 
 def write_section(text, group, cap, n, bad, machines=(REF, ZB)):
-    """the run file's text with group's section replaced (appended at the end)"""
+    """the run file's text with group's section replaced (appended at the end); a file with no text yet starts
+    with the provenance header, which read_section's line-anchored match steps over"""
+    if not text:
+        import provenance
+        text = provenance.header(list(machines))
     sec = (f"===== {group}\n  CAP ref : {cap['ref'] or 'NONE'}\n  CAP zb  : {cap['zb'] or 'NONE'}\n"
            f"  ({n} cases; machines {machines[0]} / {machines[1]}; {'; '.join(bad) or 'both complete'})\n")
     return re.sub(rf"^===== {group}\n.*?(?=^===== |\Z)", "", text, flags=re.M | re.S) + sec

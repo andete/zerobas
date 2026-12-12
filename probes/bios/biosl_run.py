@@ -129,6 +129,7 @@ sys.path.insert(0, os.path.join(REPO, "probes", "lib"))
 sys.path.insert(0, os.path.join(REPO, "tools"))
 import omsx_preflight  # noqa: E402
 import openmsx_paths  # noqa: E402
+import provenance  # noqa: E402  -- the header the run's stdout starts with
 
 HERE = os.path.join(REPO, "probes", "bios", "biosl")
 DONE, CAP, CAPLEN, KEYREADY = 0xE000, 0xE001, 0xFF, 0xE100
@@ -513,6 +514,8 @@ def main() -> int:
         rungs = [a.rung]
     else:
         ap.error("a RUNG or --all")
+    provenance.stamp([m for r in ({"both": ("nodisk", "disk"), "msx2all": ("msx2eu", "msx2jp", "msx2p")}.get(a.row) or (a.row,))
+                      for m in ROWS[r]])
     if a.row == "cf3300nb":     # the port's host, pinned: a missing or moved C-BIOS copy is an instrument fault
         r = subprocess.run([sys.executable, os.path.join(REPO, "tools", "install_cbios_msx2.py"), "--pinned",
                             "--variants", "MSX1_EU"])

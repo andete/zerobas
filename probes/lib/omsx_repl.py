@@ -97,6 +97,7 @@ from omsx_run import find_omsx  # reuse headless-binary discovery
 import os as _zbo, sys as _zbs  # noqa: E402
 _zbs.path.insert(0, _zbo.path.dirname(_zbo.path.abspath(__file__)))
 import omsx_preflight  # noqa: E402
+import provenance  # noqa: E402  -- the header a probe's stdout starts with (stamped once per process)
 # Imported for its side effect: it establishes the project temp root (`/tmp/zerobas`),
 # see probes/lib/probe_tmp.py. It is imported here, at a chokepoint every probe reaches,
 # so a bare `tempfile.*` anywhere lands under the one root.
@@ -1670,6 +1671,7 @@ def run_batch(machine: str, cases: list[tuple[str, list[str]]], *,
     `verify_delivery=False` opts out of both oracles, for a probe that
     deliberately drives line entry to refusal. No probe needs it today (spec
     §3.4)."""
+    provenance.stamp([machine])
     caps, delivered, echo = _run_batch(machine, cases, **kw)
     global _LAST_SCRAPE_INVALID
     _LAST_SCRAPE_INVALID = scrape_invalid(echo) if verify_delivery else None
@@ -1725,6 +1727,7 @@ def run_cases(machine: str, cases: list[tuple[str, list[str]]], **kw):
     passes it. (Getting that wrong would only ever cause a miss, never a wrong
     hit, but a cache that misses on equivalent calls is not worth having.)
     """
+    provenance.stamp([machine])
     _kwcover_log(machine, cases)
     # $ZB_BATCH forces a mode, for the batch-conversion control. `batch=False` is passed
     # by 35 of the tree's 60 emulator probes and dominates the battery (strparen went 35
@@ -2019,6 +2022,7 @@ def run_differential(ref_machine: str, zb_machine: str,
     one boot-per-case pair; an undeclared wedger self-heals at the price of
     re-running the tail it poisoned (add it to `isolate` to reclaim that speed).
     `batch=False` forces boot-per-case throughout (the isolation escape hatch)."""
+    provenance.stamp([ref_machine, zb_machine])
     n = len(specs)
     ref_raws: list[str | None] = [None] * n
     zb_raws: list[str | None] = [None] * n

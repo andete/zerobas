@@ -31,7 +31,9 @@ UNITS = ["todo-marker-check", "line-citation-check", "todo-items-check", "eviden
          "wall-assertion-check", "temp-root-check", "switch-build-check", "redundant-load-check", "dead-alias-check",
          "rom-parts-check", "battery-membership-check", "probe-reach-check", "preflight-check"]
 DIRECT = {"audit-citations": ["python3", "tools/audit_citations.py"],
-          "citation-paths": ["python3", "tools/check_citation_paths.py"]}
+          "citation-paths": ["python3", "tools/check_citation_paths.py"],
+          # reads the staged set, so it belongs here and not in the static gate
+          "new-evidence-header": ["python3", "tools/check_new_evidence_header.py"]}
 
 # tracked files `make all` regenerates from the sources (Makefile rules); never edited by hand
 BUILT_TRACKED = ["sub/basic-resident-abi.inc", "disk/basic-resident-abi.inc", "zerobas-main-eu.ips",
