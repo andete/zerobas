@@ -1,6 +1,6 @@
 {
- "measured_rev": "scratchpad-archive-2026-12-11-16-g2fd0a2fbe-dirty",
- "rom_fingerprint": "ab114c27 0bdd7038 c64f7ed3 7f67acd7",
+ "measured_rev": "cbios-disk-rom-3-11-g45313e9d3-dirty",
+ "rom_fingerprint": "ab114c27 0bdd7038 ab5e0134 7f67acd7",
  "rows": {
   "ABS": {
    "connected": true,
@@ -2593,5 +2593,5 @@
    }
   }
  },
- "written": "2026-12-11 16:33:11"
+ "written": "2026-12-12 06:40:52"
 }
