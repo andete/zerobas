@@ -127,7 +127,9 @@ jobs:
           git -C ../cbios checkout -q "$rev"
 
       - name: Build and install the zerobas machines
-        run: make repack-machine disk/test720.dsk CBIOS=../cbios
+        run: |
+          mkdir -p ~/.openMSX/share/machines   # the installer writes into openMSX's user folder; a fresh runner has none yet
+          make repack-machine disk/test720.dsk CBIOS=../cbios
 
       - name: prec-acceptance (recorded answers)
         run: ZEROBAS_RECORDED=replay make prec-acceptance CBIOS=../cbios
