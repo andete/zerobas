@@ -23,13 +23,19 @@ write). Post-MSX1 axes (MSX2 / 2+ / Turbo-R, and extension hardware such as the 
 and Konami SCC/SCC+) are catalogued in [`TODO.md`](TODO.md) but remain out of charter
 until a charter raise.
 
-zerobas is a deliberately **separate project** from the open BIOS it runs on
-(C-BIOS). It copies no C-BIOS code: it ships as a **patch** against a stock C-BIOS
-ROM, and the few edits it needs inside C-BIOS itself are kept as small, reviewable
-patch files against a pinned C-BIOS tag ([`cbios-repack/`](cbios-repack/)), whose
-BSD-2 notice travels with the result. This is a legal firewall: a provenance
-challenge to zerobas can never contaminate the mature, uncontested BIOS it runs
-alongside.
+zerobas is a **separate project** from the open BIOS it runs on (C-BIOS). It
+copies no C-BIOS code: it ships as a **patch** against a stock C-BIOS ROM, and the
+few edits it needs inside C-BIOS itself are kept as small, reviewable patch files
+against a pinned C-BIOS tag ([`cbios-repack/`](cbios-repack/)), whose BSD-2 notice
+travels with the result.
+
+The other direction is open: C-BIOS takes zerobas code under zerobas's BSD-2
+licence. Its disk ROM is built from a tagged zerobas release, and its tape and PLAY
+code started in zerobas. So zerobas's provenance is C-BIOS's provenance for that
+code. What stands behind both is how zerobas is written: reference machines are
+measured only as black boxes (registers, work-area RAM, I/O ports, slot state),
+never by reading their code; every source file carries a clean-room attestation;
+and the measurements behind each behaviour are committed and cited.
 
 > 🚀 **Want to try it?** **[QUICKSTART.md](QUICKSTART.md)** gets zerobas running
 > in openMSX in a few steps — download `zerobas-openmsx.zip` from the
@@ -227,9 +233,8 @@ reclaims `$2781-$3FFF` from C-BIOS's page 0, so the shipped image spans
 ([`sub/`](sub/)), and Disk BASIC in its own **disk ROM** in slot 3-1
 ([`disk/`](disk/)) — the same places a real MSX keeps them.
 
-zerobas therefore ships as a **patch** against a stock C-BIOS main ROM — the same
-legal firewall as everything else here: C-BIOS and zerobas stay separate trees and
-are combined only at apply-time. C-BIOS's cold-boot cartridge scan reaches its own
+zerobas therefore ships as a **patch** against a stock C-BIOS main ROM: C-BIOS and
+zerobas stay separate trees and are combined only at apply-time. C-BIOS's cold-boot cartridge scan reaches its own
 slot-0 page 1, finds zerobas's "AB" header at `$4000`, and calls INIT — so **no
 boot-vector patch is needed**; the cartridge header does double duty.
 
