@@ -9,3 +9,5 @@
       usable only by moving routines there (still ~46 B short); HOKVLD stays (the disk ROM's job).
       Before committing: re-run the unit tests and the acceptances wrblkalt, copy, catcopy, p1dta, fdcdi, dskio; check
       the data-write count is 64 (one per sector) in the FDC trace. Context: D-COPYMOTOR's parked section.
+      ⚖️ Joost (2026-12-12, after C-BIOS asked whether rom-4 can get back toward rom-2's openMSX-only 7.6 s): keep it low
+        priority.
