@@ -19,7 +19,7 @@ A bare `ret` at $4EDE itself, in [disk/kernel.asm](../../kernel.asm): one byte, 
 
 ## Evidence
 
-[§5.3 of the kernel spec](https://github.com/andete/zerobas/blob/a09d21b32711/docs/archive/disk/spec-diskrom-kernel.md#53-the-call-surface--a-cluster-of-shared-kernel-entries): the list of 21, which of them are shared across seven vendors.
+[§5.3 of the kernel spec](https://github.com/andete/zerobas/blob/5083a3030fd9/docs/archive/disk/spec-diskrom-kernel.md#53-the-call-surface--a-cluster-of-shared-kernel-entries): the list of 21, which of them are shared across seven vendors.
 
 ## Not yet measured
 
