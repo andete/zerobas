@@ -111,6 +111,11 @@
         the next read then wrote FAT_MBUF to the garbage "held" sector ($7EFD, the driver's 14:2). ram-map-check had
         flagged the overlap and it was cleared on a wrong argument (only BASIC's cells considered). XFER is now
         $F0C5..$F154, past every kept cell, and disk.asm refuses a block over RND_HSEC. cbios-disk-rom-3 predates the copy.
+      ⏸️ **RUN WRITES PARKED (2026-12-12)** ([`wrrun_parked.patch`](../../scratchpad/copyruns/wrrun_parked.patch)): wr_run writes whole
+        sectors straight from the DTA with one DSKIO per run (extending the chain as it goes). On a scratch build with FORMAT
+        stubbed for room, COPY took 17.0 s with the copy byte-identical; it needs ~79 B more than the $75A5 region has, and no
+        code that does not belong in the disk ROM covers that (the C-BIOS-gap candidates, ERAFNK in CALL SYSTEM and HOKVLD,
+        are ~30 B and wait on C-BIOS). ⚖️ Joost: 23.5 s against the CF-3300's 21.8 s is close enough; the patch waits for bytes.
       ⚖️ Joost (2026-12-12): step 3 stays (the page-1 transfer window is not dropped to fund other work); code leaves the
         disk ROM only if it never belonged there -- the ROM stays compatible. The bytes came from cleanups instead:
         the date prompt's helpers (513d3b1), one swap-prompt text (5906fd3), the date line through INLIN (74bb79303),

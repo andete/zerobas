@@ -1,0 +1,110 @@
+diff --git a/disk/kernel-wrblk.asm b/disk/kernel-wrblk.asm
+index ac03e6c79..6a9fde999 100644
+--- a/disk/kernel-wrblk.asm
++++ b/disk/kernel-wrblk.asm
+@@ -137,18 +137,19 @@ wrblk_room:
+                 ld      b, h
+                 ld      c, l                ; BC = chunk
+                 pop     hl                  ; HL = within
++                bit     1, b                ; B = 2: whole sectors, straight from the DTA
++                jr      z, wl_part
++                call    wr_run              ; BC = the bytes it wrote
++                jr      c, wrblk_ioerr
++                jr      wl_adv
++wl_part:
+                 push    bc                  ; [chunk]
+-                bit     1, b                ; B = 2: a whole sector (512), copied over a buffer nothing read in
+-                call    nz, wh_pre          ; a held other sector goes out first
+                 call    dta_chunk           ; SECTOR_BUF + within := the caller's bytes
+                 ld      (BDOS_DTA), hl
+                 call    rrnd_sector         ; DE = absolute logical sector to persist (Cy = 0: clus_sec's add)
+                 ld      (DBUF_DIRTY), de    ; held: a partly written sector waits (dbuf_chk writes it when another is read, FCLOSE's img_flush at the latest)
+                 pop     bc
+-                bit     1, b
+-                call    nz, dbuf_flush      ; a whole sector is written in the call, as the CF-3300
+-                ; Evidence: scratchpad/AE_fdcseq_xgs1.out.
+-                jr      c, wrblk_ioerr
++wl_adv:
+                 ld      hl, (WRBLK_REC)
+                 add     hl, bc
+                 ld      (WRBLK_REC), hl     ; offset += chunk (24-bit)
+@@ -306,6 +307,67 @@ wpe_walk:
+                 jr      nz, wpe_walk
+                 ret
+ 
++; wr_run -- wrblk_loop's whole sectors (the offset on a sector boundary, 512 or more bytes to write, the first one
++; positioned): as many as are owed and lie one after another on the disk go out from the DTA with ONE DSKIO, so
++; the driver takes each next sector as it passes (a DSKIO per sector loses a revolution per sector). The chain is
++; extended a sector at a time as the loop does (wrblk_position_sec, no read: each is written whole); a sector that
++; is not the next on the disk ends the run and is the cursor the loop finds next. A held sector that is the first
++; is dropped, any other written first (wh_pre). DSKIO routes each sector by its page.
++;   out: Cy = 0, BC = the bytes written (512 n), BDOS_DTA past them; Cy = 1 the write failed
++; Evidence: scratchpad/copyruns/AE_copy_runwrites.out.
++wr_run:
++                call    wh_pre
++                ld      a, (WRBLK_CNT + 1)
++                srl     a
++                ld      c, a                ; C = the whole sectors owed (1..127)
++                call    rrnd_sector         ; DE = the first sector
++                ld      b, 1
++wr_ext:
++                ld      a, b
++                cp      c
++                jr      nc, wr_go           ; n reached
++                push    de
++                push    bc
++                ld      hl, (WRBLK_CURSEC)
++                inc     hl
++                ld      b, h
++                ld      c, l
++                call    wrblk_position_sec  ; the next sector, extended if need be
++                call    nc, rrnd_sector     ; DE = it
++                pop     bc
++                pop     hl                  ; HL = the first
++                jr      c, wr_full
++                push    hl
++                ld      a, l
++                add     a, b
++                ld      l, a
++                jr      nc, wr_nc
++                inc     h                   ; HL = the first + B
++wr_nc:
++                or      a
++                sbc     hl, de              ; Z: next on the disk
++                pop     de                  ; DE = the first
++                jr      nz, wr_go
++                inc     b
++                jr      wr_ext
++wr_go:
++                push    bc
++                ld      hl, (BDOS_DTA)
++                ld      c, 0
++                call    ws_n                ; B sectors from the DTA
++                pop     bc
++                ret     c
++                ld      a, b
++                add     a, a
++                ld      b, a
++                ld      c, 0                ; BC = 512 n
++                ld      hl, (BDOS_DTA)
++                add     hl, bc
++                ld      (BDOS_DTA), hl      ; Cy = 0: the DTA does not wrap
++                ret
++wr_full:                                    ; the chain could not be extended: the loop's own exit for that
++                pop     af                  ; (wr_run's return)
++                jp      wrblk_full
+ ; wrblk_read_or_extend_sector: like fat.asm's fat_read_file_sector, but when the chain runs out (cluster < 2: empty
+ ; file; cluster >= $0FF8: end of chain) it allocates a new cluster and links it contiguously instead of returning EOF.
+ ; The current cluster is saved in WRBLK_PREVCLUS first, so a new cluster links onto the true last cluster, not a stale
+diff --git a/disk/kernel.asm b/disk/kernel.asm
+index 9d9600b88..b98b842ee 100644
+--- a/disk/kernel.asm
++++ b/disk/kernel.asm
+@@ -380,6 +380,7 @@ wsb_hl:                                     ; (hkn_stamp's tail too: FAT_DBUF is
+ ; the $5E10..$5FE5 region (disk/kernel.asm), which needed the bytes for bt_keep's HIMEM reset; 10 B -> 8 B.
+ write_sector:
+                 ld      bc, $0100       ; B = one sector, C = media 0: not an ID -> the mounted disk's (D-SIDES)
++ws_n:                                   ; B sectors (C = 0): wr_run's run
+                 xor     a               ; drive 0 (ignored); the scf below sets Cy again
+                 scf                     ; Cy = 1 = WRITE direction (MSX2 TH DSKIO)
+                 jp      dskio_calslt    ; DISKVE's handler on an error, then dc_result: the code in DISKOP_ERR
