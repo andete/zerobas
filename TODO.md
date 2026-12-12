@@ -6,7 +6,7 @@ technical rulings) are in [docs/roadmap.md](docs/roadmap.md); the history in [to
 archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `python3 tools/todo_items.py --new` /
 `--close`; cite an item by its file, never by a line of this page.
 
-## Open (212)
+## Open (211)
 
 ### TIER 1 (20)
 
@@ -174,10 +174,9 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [ ] **D-IFACEVALID — Validate the BASIC <-> disk BASIC interface once it is complete, beyond the screen** -> [D-IFACEVALID](todo/open/D-IFACEVALID.md) <!-- item:open/D-IFACEVALID -->
 - [ ] **D-DOCGAPS — Gaps found while writing the disk docs: what no measurement covers yet** -> [D-DOCGAPS](todo/open/D-DOCGAPS.md) <!-- item:open/D-DOCGAPS -->
 
-### APPARATUS (35)
+### APPARATUS (34)
 
 - [ ] **D-SUITESWEEP — Which gate suites earn their time? A census, then a mutation sweep** -> [D-SUITESWEEP](todo/open/D-SUITESWEEP.md) <!-- item:open/D-SUITESWEEP -->
-- [ ] **D-DEADSEED — `check_dead_code` stayed green with `fat_io_append` uncalled (not traced)** -> [D-DEADSEED](todo/open/D-DEADSEED.md) <!-- item:open/D-DEADSEED -->
 - [ ] **refcache-check goes red on the calendar, and the retry arm calls it real** -> [X-REFCACHE-CHECK-GOES-RED-ON-THE](todo/open/X-REFCACHE-CHECK-GOES-RED-ON-THE.md) <!-- item:open/X-REFCACHE-CHECK-GOES-RED-ON-THE -->
 - [ ] **Battery and knife scores taken while the host was in Maintenance Sleep are suspect** -> [X-ANY-BATTERY-OR-KNIFE-SCORE-TAKEN](todo/open/X-ANY-BATTERY-OR-KNIFE-SCORE-TAKEN.md) <!-- item:open/X-ANY-BATTERY-OR-KNIFE-SCORE-TAKEN -->
 - [ ] **A hand-written error-message alphabet is a blind spot, and 19 probes carry one** -> [X-A-HAND-WRITTEN-ERROR-MESSAGE-ALPHABET](todo/open/X-A-HAND-WRITTEN-ERROR-MESSAGE-ALPHABET.md) <!-- item:open/X-A-HAND-WRITTEN-ERROR-MESSAGE-ALPHABET -->
@@ -250,8 +249,9 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [ ] **Standing budget: spend up to 20 B of main page 1 on a measured divergence without asking** -> [X-STANDING-BUDGET-JOOST-2026-09-09](todo/open/X-STANDING-BUDGET-JOOST-2026-09-09.md) <!-- item:open/X-STANDING-BUDGET-JOOST-2026-09-09 -->
 - [ ] **The negative-EXP deviation is wider than §12.9 recorded, and it is deliberate** -> [X-THE-NEGATIVE-EXP-DEVIATION-IS-WIDER](todo/open/X-THE-NEGATIVE-EXP-DEVIATION-IS-WIDER.md) <!-- item:open/X-THE-NEGATIVE-EXP-DEVIATION-IS-WIDER -->
 
-## Done (152)
+## Done (153)
 
+- [x] **D-DEADSEED — `check_dead_code` stayed green with `fat_io_append` uncalled (not traced)** -> [D-DEADSEED](todo/done/D-DEADSEED.md) <!-- item:done/D-DEADSEED -->
 - [x] **D-PAGEDEBT — Stale comments and docs the keyword-page agents found** -> [D-PAGEDEBT](todo/done/D-PAGEDEBT.md) <!-- item:done/D-PAGEDEBT -->
 - [x] **D-KNIFEPINSCOPE — The knife pin goes stale on any ROM change, so the tier table refuses after most commits** -> [D-KNIFEPINSCOPE](todo/done/D-KNIFEPINSCOPE.md) <!-- item:done/D-KNIFEPINSCOPE -->
 - [x] **D-PUBLICTREE — Prune scratchpad/, rename what stays, tidy the top level: the product first** -> [D-PUBLICTREE](todo/done/D-PUBLICTREE.md) <!-- item:done/D-PUBLICTREE -->

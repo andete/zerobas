@@ -19,6 +19,12 @@ unreachable ROM.
 
     python3 tools/check_dead_code.py build/basic-reloc.sym build/sub.sym
     python3 tools/check_dead_code.py --report build/basic-reloc.sym build/sub.sym
+    python3 tools/check_dead_code.py --why NAME build/basic-reloc.sym build/sub.sym build/disk.sym
+
+`--why NAME` prints, for each build that has the label, the chain that holds it
+live: the seed and where the seed came from, then each span with the kind of
+edge taken (mention, fallthrough, include, rst). It reads the sweep's own seeds
+and edges and changes no result. A label the sweep reports dead prints "not live".
 
 The fixes below are the tool's actual content; the fixed-point loop is the easy
 part. Each corresponds to a confidently wrong row the sweep produced.
@@ -82,6 +88,15 @@ part. Each corresponds to a confidently wrong row the sweep produced.
       ROM, measured). A prologue that emits code still falls through
       (an included body can open with a `jr z,<label>` above its first label).
 
+  (19) A label after a pin pad is a pinned entry, also when the pad sits under
+      `IF BASICINT_PINS ... ENDIF` (see pad_pinned()).
+
+  (21) The tail of an `IF ... ENDIF` is decided by its arms (see _last_code()).
+      An include whose whole body is a conditional used to read as a span that
+      falls through, which kept the next label live in a build where the body is
+      absent. A callerless routine below such an include stayed in the ROM for
+      that reason; `--why` is how that kind of chain is read.
+
   (12) A callee whose only caller is in another ROM. The disk ROM calls back into
       main BASIC across slots, so a main routine can be live with zero main-side
       callers. The model is disk_abi_seeds(), which reads the generated disk
@@ -131,6 +146,9 @@ import sys
 import tokenize
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
+                                "probes", "lib"))
+import probe_tmp                       # noqa: E402,F401 -- one temp root
 import importlib.util
 
 _spec = importlib.util.spec_from_file_location(
@@ -191,6 +209,7 @@ class Spans:
                     self.owner[name] = f
                 order.append(name)
             self.seq[f] = order
+        self.edge_kind = {}      # (from, to) -> kind of the first edge recorded
         self.edges = self._edges()
 
     # (8) An `include` is not an instruction, and neither is any directive.
@@ -216,26 +235,71 @@ class Spans:
     # ends in `ret` before a pad fall through into the pinned entry after it.
     _PIN = re.compile(r'^ds\s+\$[0-9A-Fa-f]{4}\s*-\s*\$', re.I)
 
+    # (21) A span's tail that is `ENDIF` is decided by its arms. `IF x ... ENDIF`
+    # ends in the last line of the body when the condition holds and in what
+    # precedes the `IF` when it does not (or in the `ELSE` arm), and the sweep
+    # does not evaluate conditions, so the span falls through if ANY of those
+    # paths does. Read as an instruction, `endif` always fell through: a span
+    # whose last include is a body wrapped in `IF SUB_BUILD ... ENDIF` kept the
+    # next label live in a build where the body is absent
+    # (`fatprim_bounce`, then the callerless `fat_io_append` below it).
+    # An include is expanded in place first, so the `IF` it opens is seen
+    # together with the lines before it. An `IF` that opens in an earlier span
+    # cannot be seen from here; that tail keeps its edge, the safe direction.
+    _IF = re.compile(r'^(if|ifdef|ifndef)\b', re.I)
+    _ELSE = re.compile(r'^else\b', re.I)
+    _ENDIF = re.compile(r'^endif\b', re.I)
+
+    @staticmethod
+    def _conditional_tail(lines, end, _depth):
+        """The last code line of the `IF ... ENDIF` whose ENDIF is lines[end]:
+        a line that does not terminate if any path out of it falls through,
+        else a terminator. None if the opening `IF` is not in `lines`."""
+        depth, else_at = 0, None
+        for k in range(end - 1, -1, -1):
+            t = lines[k].strip()
+            if Spans._ENDIF.match(t):
+                depth += 1
+            elif Spans._IF.match(t):
+                if depth == 0:
+                    before = lines[:k]
+                    arms = ([lines[k + 1:else_at], lines[else_at + 1:end]]
+                            if else_at is not None else [lines[k + 1:end], []])
+                    tails = [Spans._last_code(before + arm, _depth + 1)
+                             for arm in arms]
+                    for t_ in tails:
+                        if not ctc._is_terminator(t_):
+                            return t_ or t
+                    return tails[0]
+                depth -= 1
+            elif depth == 0 and Spans._ELSE.match(t) and else_at is None:
+                else_at = k
+        return None
+
     @staticmethod
     def _last_code(lines, _depth=0):
         pad = ""
-        for c in reversed(lines):
-            t = c.strip()
+        for i in range(len(lines) - 1, -1, -1):
+            t = lines[i].strip()
             if not t or re.match(r'^\w+:$', t):
                 continue
             t = re.sub(r'^[A-Za-z_]\w*:\s*', '', t)
             if Spans._PIN.match(t):
                 pad = pad or t
                 continue
+            if Spans._ENDIF.match(t) and _depth < 6:
+                got = Spans._conditional_tail(lines, i, _depth)
+                return t if got is None else got
             m = Spans._INC.match(t)
             if m and _depth < 6:
                 for cand in (m.group(1), os.path.join('basic', m.group(1)),
                              os.path.join('sub', m.group(1))):
                     if os.path.exists(cand):
                         inner = [ln.split(';', 1)[0] for ln in open(cand)]
-                        got = Spans._last_code(inner, _depth + 1)
-                        if got:
-                            return got
+                        if Spans._last_code(inner, _depth + 1):
+                            # expanded in place: an `IF` wrapped round the whole
+                            # body is decided with the lines before the include
+                            return Spans._last_code(lines[:i] + inner, _depth + 1)
                 return t                  # unresolvable -> unchanged, edge kept
             return t
         return pad
@@ -281,6 +345,12 @@ class Spans:
 
     def _edges(self):
         edges = collections.defaultdict(set)
+        kinds = self.edge_kind
+
+        def link(a, b, kind):
+            # the kind only feeds --why; the edge set is what the sweep walks
+            edges[a].add(b)
+            kinds.setdefault((a, b), kind)
         # (20) An empty label that ends a measured run (`ld bc, x_end - x`) marks an end,
         # not an entry: nothing runs into the code after it through it. It kept
         # hk_format live behind basent_tramp_end, after `jp (hl)`.
@@ -325,21 +395,21 @@ class Spans:
                         and not self._names(self.nodes.get(a, []), b)):
                     continue
                 if not ctc._is_terminator(last):
-                    edges[a].add(b)
+                    link(a, b, 'fallthrough')
         for name, lines in self.nodes.items():
             for line in lines:
                 m = INCLUDE.match(line)
                 if m:
                     tgt = _resolve(m.group(1), self.build)
                     if PROLOGUE + tgt in self.nodes:
-                        edges[name].add(PROLOGUE + tgt)
+                        link(name, PROLOGUE + tgt, 'include')
                     elif tgt in self.first_label:
-                        edges[name].add(self.first_label[tgt])
+                        link(name, self.first_label[tgt], 'include')
                 # (3) every identifier, not just transfer targets: catches
                 # `ld hl,label`, `dw label`, `equ label`, table bodies.
                 for t in IDENT.finditer(line):
                     if t.group(0) in self.nodes:
-                        edges[name].add(t.group(0))
+                        link(name, t.group(0), 'mention')
                 # (13) An `rst` is a call: main's RST 10h/18h vectors are its own
                 # `chrgtr`/`outdo` (basic/islands.asm), which no identifier names
                 # at a call site. Without this edge `outdo` read as live only
@@ -348,19 +418,43 @@ class Spans:
                 if r:
                     tgt = ctc.rst_target(r.group(1))
                     if tgt in self.nodes:
-                        edges[name].add(tgt)
+                        link(name, tgt, 'rst')
         return edges
 
-    def dead(self, seeds):
-        live, stack = set(), list(seeds)
+    def dead(self, seeds, parent=None):
+        """Dead spans and the live set. `parent`, if given, is filled with
+        name -> None for a seed, else the span that first reached it."""
+        live, stack = set(), collections.deque((n, None) for n in seeds)
         while stack:
-            n = stack.pop()
+            n, via = stack.popleft()      # breadth first: --why gets short chains
             if n in live or n not in self.nodes:
                 continue
             live.add(n)
-            stack.extend(self.edges.get(n, ()))
+            if parent is not None:
+                parent[n] = via
+            stack.extend((t, n) for t in self.edges.get(n, ()))
         return [n for n in self.nodes
                 if n not in live and not n.startswith(PROLOGUE)], live
+
+    def why(self, name, seeds, seed_src):
+        """Lines saying how `name` is held live: the seed, then each hop with
+        the kind of edge taken. A single line if it is not live."""
+        if name not in self.nodes:
+            return [f"{name}: not a label in this build"]
+        parent = {}
+        self.dead(seeds, parent)
+        if name not in parent:
+            return [f"{name}: not live (the sweep reports it dead)"]
+        chain, n = [], name
+        while n is not None:
+            chain.append(n)
+            n = parent[n]
+        chain.reverse()
+        out = [f"{chain[0]}: seed ({seed_src.get(chain[0], 'seed')})"]
+        for a, b in zip(chain, chain[1:]):
+            out.append(f"  -> {b}  [{self.edge_kind.get((a, b), 'edge')} from {a}; "
+                       f"{self.owner.get(b, '?')}]")
+        return out
 
     def size(self, name, syms):
         """Bytes from this span's label to the next label in the same file."""
@@ -558,6 +652,10 @@ def pad_pinned(spans):
     for order in spans.seq.values():
         for a, b in zip(order, order[1:]):
             code = [c.strip() for c in spans.nodes.get(a, []) if c.strip()]
+            # a pad under `IF BASICINT_PINS` is closed by an ENDIF: the pad is
+            # still the last thing that emits, and the entry after it still pinned
+            while code and Spans._ENDIF.match(code[-1]):
+                code.pop()
             if code and Spans._PIN.match(re.sub(r'^[A-Za-z_]\w*:\s*', '', code[-1])):
                 out.add(b)
     return out
@@ -719,6 +817,55 @@ def _selftest_last_code():
             sys.exit(f"FAIL: selftest: _last_code({lines!r}) = {got!r}, want {want!r}")
 
 
+def _selftest_conditional_tail():
+    """Fix 21 (the tail of an `IF ... ENDIF`), the pinned entry under a guarded
+    pad, and --why, on a synthetic tree: `a` ends in an include whose whole body
+    is `IF SUB_BUILD ... ENDIF`, so in a build without it `a`'s tail is its own
+    `ret` and `dead_one`, the label under it, has no entry."""
+    import tempfile
+    for lines, falls in ((["  ret", "  IF X", "  ld a,1", "  ENDIF"], True),
+                         (["  ret", "  IF X", "  ret", "  ENDIF"], False),
+                         (["  ld a,1", "  IF X", "  ret", "  ELSE", "  ret", "  ENDIF"], False),
+                         (["  ld a,1", "  IF X", "  ret", "  ELSE", "  nop", "  ENDIF"], True),
+                         (["  IF X", "  ret", "  ENDIF"], True),
+                         (["  ENDIF"], True)):         # opens in an earlier span: edge kept
+        got = not ctc._is_terminator(Spans._last_code(lines))
+        if got != falls:
+            sys.exit(f"FAIL: selftest: IF tail of {lines!r}: falls={got}, want {falls}")
+    here = os.getcwd()
+    with tempfile.TemporaryDirectory() as tmp:
+        os.chdir(tmp)
+        try:
+            os.mkdir('basic')
+            open('basic/body.inc', 'w').write(
+                "  IF SUB_BUILD\nbody_fn:\n  ld a,1\n  ret\n  ENDIF\n")
+            open('basic/t.asm', 'w').write(
+                "init:\n  call a\n  ret\n"
+                "a:\n  ret\n  include \"basic/body.inc\"\n"
+                "dead_one:\n  ld a,2\n  ret\n"
+                "  IF PINS\n  ds $0100 - $, 0\n  ENDIF\n"
+                "pinned:\n  ret\n")
+            sp = Spans('basic/t.asm', 'main')
+            dead, _ = sp.dead({'init'})
+            if 'dead_one' not in dead:
+                sys.exit(f"FAIL: selftest: a span under an IF-wrapped include's tail "
+                         f"was held live by fallthrough (dead={sorted(dead)})")
+            # `a` does not end on the guarded body: `body_fn` is reached from nowhere
+            # and `pinned` must be a pin seed, not a fallthrough result
+            if 'pinned' not in pad_pinned(sp):
+                sys.exit("FAIL: selftest: a label under `IF ... ds pad ... ENDIF` "
+                         "is not read as pinned")
+            parent = {}
+            sp.dead({'init'}, parent)
+            lines = sp.why('a', {'init'}, {'init': 'test seed'})
+            if lines[0] != "init: seed (test seed)" or "a  [mention from init" not in lines[1]:
+                sys.exit(f"FAIL: selftest: --why chain wrong: {lines!r}")
+            if "not live" not in sp.why('dead_one', {'init'}, {})[0]:
+                sys.exit("FAIL: selftest: --why on a dead span did not say so")
+        finally:
+            os.chdir(here)
+
+
 def external_names(roots):
     """Every identifier appearing in the code column of the files under `roots`.
 
@@ -728,6 +875,7 @@ def external_names(roots):
     """
     _selftest_code_column()
     _selftest_last_code()
+    _selftest_conditional_tail()
     out = set()
     for root in roots:
         for dirpath, _, filenames in os.walk(root):
@@ -768,6 +916,13 @@ def load_allow():
 
 def main(argv):
     report_only = '--report' in argv
+    why = None
+    if '--why' in argv:
+        i = argv.index('--why')
+        if i + 1 >= len(argv):
+            sys.exit("usage: check_dead_code.py --why NAME <main.sym> <sub.sym> <disk.sym>")
+        why = argv[i + 1]
+        argv = argv[:i] + argv[i + 2:]
     args = [a for a in argv if not a.startswith('--')]
     # --blind is an internal falsification switch (spec §6.1 row B): it seeds the
     # closure with every label, which makes the sweep find nothing. The allowlist
@@ -776,7 +931,7 @@ def main(argv):
     blind = '--blind' in argv
     if len(args) != 4:
         sys.exit(__doc__.strip().splitlines()[0] +
-                 "\nusage: check_dead_code.py [--report] "
+                 "\nusage: check_dead_code.py [--report] [--why NAME] "
                  "build/basic-reloc.sym build/sub.sym build/disk.sym")
     main_sym, sub_sym = ctc.load_syms(args[1]), ctc.load_syms(args[2])
     disk_sym = ctc.load_syms(args[3])
@@ -833,6 +988,17 @@ def main(argv):
     m_seeds = {'init'} | abi | dabi | tools_arm
     m_seeds |= {n for n in m.nodes if n.startswith(PROLOGUE)}
     m_seeds |= pad_pinned(m)
+    # where each seed came from, for --why (first listed source wins)
+    m_src = {}
+    for _kind, _set in (('init: the cartridge entry point', {'init'}),
+                        ('resident_abi_seeds / patch roots / pin roots', abi),
+                        ('disk_abi_seeds: the disk ROM call-back import', dabi),
+                        ('pad_pinned: a pinned entry', pad_pinned(m)),
+                        ('prologue: always live', {n for n in m.nodes
+                                                   if n.startswith(PROLOGUE)}),
+                        ('external_names: named in tools/ code', tools_arm)):
+        for _n in _set:
+            m_src.setdefault(_n, _kind)
     _without = ({'init'} | abi | dabi | pad_pinned(m)
                 | {n for n in m.nodes if n.startswith(PROLOGUE)})
     _d_with, _ = m.dead(m_seeds)
@@ -854,6 +1020,7 @@ def main(argv):
           f"({_n_callback} of them page-1 call-backs), {_n_disk} main label(s) "
           f"named in disk/ code, 0 escapes")
     builds['main'] = (m, m_seeds, main_sym)
+    srcs = {'main': m_src}
 
     tenants = ctc.page0_seeds('sub/sub.asm') + ctc.page1_seeds('sub/sub.asm')
     missing = [t for t in tenants if t not in s.nodes]
@@ -871,6 +1038,16 @@ def main(argv):
     s_seeds = (set(tenants) | pad_pinned(s) | {n for n in s.nodes if n.startswith(PROLOGUE)}
                | {n for n in ('sub_p0_table', 'sub_p1_table') if n in s.nodes})
     builds['sub'] = (s, s_seeds, sub_sym)
+    s_src = {}
+    for _kind, _set in (('sub entry-table tenant', set(tenants)),
+                        ('pad_pinned: a pinned entry', pad_pinned(s)),
+                        ('prologue: always live', {n for n in s.nodes
+                                                   if n.startswith(PROLOGUE)}),
+                        ('entry table (address arithmetic)',
+                         {n for n in ('sub_p0_table', 'sub_p1_table')})):
+        for _n in _set:
+            s_src.setdefault(_n, _kind)
+    srcs['sub'] = s_src
 
     # --- (13) The third build. `disk.rom` is swept as well as main and sub.
     #
@@ -889,6 +1066,23 @@ def main(argv):
     # A sweep seeded wrongly reports most of the ROM dead.
     d_seeds = disk_seeds(d)
     builds['disk'] = (d, d_seeds, disk_sym)
+    srcs['disk'] = {n: ('prologue: always live' if n.startswith(PROLOGUE)
+                        else 'disk_seeds: hook table / kernel entries / templates')
+                    for n in d_seeds}
+
+    if why is not None:
+        # --why NAME: how each build that has the label holds it live. Reads the
+        # same seeds the sweep uses and never changes its result.
+        found = False
+        for name, (spans, seeds, syms) in builds.items():
+            if why in spans.nodes:
+                found = True
+                print(f"[{name}]")
+                for ln in spans.why(why, seeds, srcs[name]):
+                    print(ln)
+        if not found:
+            print(f"{why}: not a label in any build")
+        return 0
 
     allow = load_allow()
     findings, canary_alive = [], []

@@ -71,3 +71,6 @@
       🤖 AUTONOMOUS — the reference or a gate settles it; finishable unattended
       (include half SHIPPED 2026-08-28 with 16 B recovered; what remains is the
       IF/ELSE/ENDIF half, which needs a file-level walk, not a per-span one).
+      ✅ **2026-12-12 (D-DEADSEED):** check_dead_code's `_last_code` now decides an `IF`/`ELSE`/`ENDIF` that opens and
+        closes inside the span by its arms (fix 21). Still open: the conditionals that open in an EARLIER span keep
+        their edge; deciding them needs the file-level walk.
