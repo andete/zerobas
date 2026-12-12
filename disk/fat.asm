@@ -746,10 +746,10 @@ bd_ask_date:                                ; an empty drive enters here (no AUT
                 ld      a, 1                ; 1 = scan at the next interrupt
                 ld      (BD_SCNCNT), a
                 ld      a, 12
-                call    bd_out              ; CHR$(12): cleared, the cursor home, the mode kept
+                call    CHPUT               ; CHR$(12): cleared, the cursor home, the mode kept
                 ld      hl, bd_prompt
 bd_ask:
-                call    bd_puts
+                call    hke_pr
                 ei                          ; CHGET waits on the keyboard interrupt
                 call    bd_line             ; B = its length
                 ld      a, b
@@ -764,26 +764,6 @@ bd_done:
                 di                          ; INIT runs masked (the slot scan's DI)
                 ret
 
-; bd_puts -- CHPUT the 0-terminated text at HL. Trashes AF, HL.
-bd_puts:
-                ld      a, (hl)
-                or      a
-                ret     z
-                call    bd_out
-                inc     hl
-                jr      bd_puts
-
-; bd_out -- CHPUT A, keeping BC/DE/HL whatever the BIOS does with them.
-bd_out:
-                push    bc
-                push    de
-                push    hl
-                call    CHPUT
-                pop     hl
-                pop     de
-                pop     bc
-                ret
-
 ; bd_line -- read a line into BD_LINE, echoed: printable keys are kept (up to
 ; BD_MAX), BS takes the last one back off the screen (BS, space, BS), other
 ; control keys are ignored, RETURN ends it. Out: B = length, BD_LINE 0-terminated.
@@ -791,11 +771,7 @@ bd_line:
                 ld      hl, BD_LINE
                 ld      b, 0
 bl_key:
-                push    hl
-                push    bc
-                call    BIOS_CHGET
-                pop     bc
-                pop     hl
+                call    BIOS_CHGET          ; changes AF only (CHPUT none)
                 cp      13
                 jr      z, bl_end
                 cp      8
@@ -810,7 +786,7 @@ bl_key:
                 inc     hl
                 inc     b
                 ld      a, c
-                call    bd_out
+                call    CHPUT
                 jr      bl_key
 bl_bs:
                 ld      a, b
@@ -820,7 +796,7 @@ bl_bs:
                 dec     b
                 push    hl                  ; back, blank it, back again: the text
                 ld      hl, cinl_bs         ; conin_line_body uses (kernel.asm)
-                call    bd_puts
+                call    hke_pr
                 pop     hl
                 jr      bl_key
 bl_end:
