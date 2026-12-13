@@ -15,6 +15,14 @@ in a file under tests/recorded/, so a suite can run without the reference ROM.
                                from the file. A missing entry is an error that names
                                the suite, the machine, the first case and the command
                                that records it. There is no fallback to booting.
+    ZEROBAS_RECORDED=verify    a reference machine is booted for real (as in record) and its
+                               answer is compared with the recorded entry. Nothing is written to
+                               the file, and the live answer is what the suite sees, so the
+                               suite's own verdict is the live verdict. Each call is AGREE
+                               (silent), DIFFERS (the reference says something else than the
+                               file) or NOT RECORDED (no entry). The last two are one line each
+                               in $ZEROBAS_RECORDED_REPORT (appended; stderr only when unset).
+                               An entry marked unread is not compared.
 
 Only reference machines are affected. A zerobas machine (probe_refcache.is_subject)
 is always booted, in every mode: what is under test is never replayed. The one
@@ -92,8 +100,8 @@ _DOCS: dict = {}        # path -> [mtime_ns, doc, {machine: {key text: entry}}]
 
 def mode() -> str:
     m = os.environ.get("ZEROBAS_RECORDED", "")
-    if m not in ("", "record", "replay"):
-        raise SystemExit(f"ZEROBAS_RECORDED={m!r}: expected record or replay")
+    if m not in ("", "record", "replay", "verify"):
+        raise SystemExit(f"ZEROBAS_RECORDED={m!r}: expected record, replay or verify")
     return m
 
 
@@ -228,12 +236,101 @@ def _write(name: str, cur) -> None:
     _DOCS[p] = cur
 
 
+_REPORT_LOCK = threading.Lock()
+
+
+def _report(line: str) -> None:
+    """One line of the verify report: stderr always, and appended to $ZEROBAS_RECORDED_REPORT
+    when set (several suites write it at once, each line in one write)"""
+    line = line.replace("\n", " ")
+    sys.stderr.write(f"recorded: {line}\n")
+    path = os.environ.get("ZEROBAS_RECORDED_REPORT")
+    if path:
+        with _REPORT_LOCK:
+            fd = os.open(path, os.O_WRONLY | os.O_APPEND | os.O_CREAT, 0o644)
+            try:
+                os.write(fd, (line + "\n").encode("utf-8", "replace"))
+            finally:
+                os.close(fd)
+
+
+def _short(x, n=70) -> str:
+    t = json.dumps(x, sort_keys=True, default=str, ensure_ascii=False)
+    return t if len(t) <= n else t[:n - 3] + "..."
+
+
+def _around(x: str, y: str, n=24) -> str:
+    """the first column where two lines part, with a few characters either side of it"""
+    k = next((i for i in range(min(len(x), len(y))) if x[i] != y[i]), min(len(x), len(y)))
+    lo = max(0, k - n)
+    return f"col {k}: recorded {_short(x[lo:k + n])} live {_short(y[lo:k + n])}"
+
+
+def _first_difference(cases, old, new) -> str:
+    """where a recorded result and a live one first part: the case, the text line, both sides"""
+    if not (isinstance(old, list) and isinstance(new, list)):
+        return f"recorded {_short(old)} live {_short(new)}"
+    for i in range(max(len(old), len(new))):
+        a = old[i] if i < len(old) else "<missing>"
+        b = new[i] if i < len(new) else "<missing>"
+        if a == b:
+            continue
+        label = cases[i][0] if i < len(cases) else f"#{i}"
+        if isinstance(a, str) and isinstance(b, str):
+            la, lb = a.split("\n"), b.split("\n")
+            for j in range(max(len(la), len(lb))):
+                x = la[j] if j < len(la) else "<missing>"
+                y = lb[j] if j < len(lb) else "<missing>"
+                if x != y:
+                    return f"case {label!r} line {j} {_around(x, y)}"
+        return f"case {label!r}: recorded {_short(a)} live {_short(b)}"
+    return "same items, different form"
+
+
+def _verify(machine, cases, params, settle, live, name, key, ktext, sides):
+    """Boot the reference for real, compare with the entry, report, hand back the live answer."""
+    result = live()
+    first = cases[0][0] if cases else "<no cases>"
+    with _LOCK:
+        e = _index(_doc(name), machine).get(ktext)
+    if e is None:
+        _report(f"NOT RECORDED {name}: {machine}: first case {first!r} ({len(cases)} cases)")
+        return result
+    if e.get("unread"):
+        return result
+    now = _norm(rc._enc(result))
+    if now != _norm(e["result"]):
+        _report(f"DIFFERS {name}: {machine}: first case {first!r}: "
+                + _first_difference(cases, rc._dec(e["result"]), result))
+        return result
+    for n, (p, blob) in enumerate(zip(sides, e.get("side") or ())):
+        if blob is not None and _pack_bytes(p) != _unpack(blob):
+            _report(f"DIFFERS {name}: {machine}: first case {first!r}: side file {n} "
+                    f"(written by the prologue) has other bytes")
+            break
+    return result
+
+
+def _unpack(blob):
+    return zlib.decompress(base64.b64decode(blob))
+
+
+def _pack_bytes(path):
+    try:
+        with open(path, "rb") as fh:
+            return fh.read()
+    except OSError:
+        return None
+
+
 def run(machine, cases, params, settle, live):
-    """Serve or record one reference call. `live` runs the machine for real."""
+    """Serve, record or verify one reference call. `live` runs the machine for real."""
     name = suite()
     key = _entry_key(cases, params)
     ktext = json.dumps(key, sort_keys=True)
     sides = _side_paths(params)
+    if mode() == "verify":
+        return _verify(machine, cases, params, settle, live, name, key, ktext, sides)
     if mode() == "record":
         before = rc.media_snapshot(params)
         result = live()
@@ -320,7 +417,10 @@ def run_direct(cmd, outs, run, *, inouts=(), media=(), ok=None, optional=()):
     if parts is None:
         if mode() == "replay":
             raise SystemExit(f"recorded: {name}: this launch cannot be recorded ({why})")
-        sys.stderr.write(f"recorded: NOT RECORDED {name}: {why}\n")
+        if mode() == "verify":
+            _report(f"NOT RECORDED {name}: this launch cannot be recorded ({why})")
+        else:
+            sys.stderr.write(f"recorded: NOT RECORDED {name}: {why}\n")
         return False, run()
     machine = parts["machine"]
     argv = parts.pop("_argv")
@@ -340,6 +440,25 @@ def run_direct(cmd, outs, run, *, inouts=(), media=(), ok=None, optional=()):
     if n:
         key = rc._sha(f"{key}#{n}".encode())
     files = list(outs) + list(inouts)
+    if mode() == "verify":
+        for p in outs:
+            try:
+                os.unlink(p)
+            except OSError:
+                pass
+        value = run()
+        with _LOCK:
+            e = _index(_doc(name), machine).get("launch " + key)
+        argv_text = " ".join(parts["argv"])[:100]
+        if e is None or len(e["outs"]) != len(files):
+            _report(f"NOT RECORDED {name}: {machine}: launch {key[:12]} ({argv_text})")
+            return False, value
+        for n, (p, blob) in enumerate(zip(files, e["outs"])):
+            if _pack_bytes(p) != _unpack(blob):
+                _report(f"DIFFERS {name}: {machine}: launch {key[:12]} ({argv_text}): "
+                        + _first_file_difference(os.path.basename(p), _unpack(blob), _pack_bytes(p)))
+                break
+        return False, value
     if mode() == "record":
         for p in outs:
             try:
@@ -379,6 +498,18 @@ def run_direct(cmd, outs, run, *, inouts=(), media=(), ok=None, optional=()):
         with open(p, "wb") as fh:
             fh.write(zlib.decompress(base64.b64decode(blob)))
     return True, None
+
+
+def _first_file_difference(label, old, new) -> str:
+    if new is None:
+        return f"{label}: recorded {len(old)} bytes, live file missing"
+    ta, tb = old.decode("utf-8", "replace").split("\n"), new.decode("utf-8", "replace").split("\n")
+    for j in range(max(len(ta), len(tb))):
+        x = ta[j] if j < len(ta) else "<missing>"
+        y = tb[j] if j < len(tb) else "<missing>"
+        if x != y:
+            return f"{label} line {j} {_around(x, y)}"
+    return f"{label}: {len(old)} bytes recorded, {len(new)} live"
 
 
 def _shown(p: str) -> str:
@@ -529,6 +660,31 @@ def selftest() -> int:
         except SystemExit as ex:
             arm("an entry without settle misses a settle_out caller, saying why",
                 "without its settle_out" in str(ex) and "ZEROBAS_RECORDED=record" in str(ex))
+        # verify: the machine is booted, the entry compared, the file left alone
+        rep_file = os.path.join(scratch, "report.txt")
+        os.environ["ZEROBAS_RECORDED_REPORT"] = rep_file
+        os.environ["ZEROBAS_RECORDED"] = "verify"
+        before_bytes = open(path_of("synthetic"), "rb").read()
+        n0 = len(calls)
+        got = run("M", cases_b, params, None, lambda: (calls.append(1), ["seven", ""])[1])
+        arm("verify on an unread entry returns the live answer, silently",
+            got == ["seven", ""] and len(calls) == n0 + 1 and not os.path.exists(rep_file))
+        got = run("M", scases, params, None, lambda: (calls.append(1), ["s"])[1])
+        arm("verify agrees silently and ran the machine", got == ["s"] and len(calls) == n0 + 2
+            and not os.path.exists(rep_file))
+        got = run("M", scases, params, None, lambda: ["s CHANGED"])
+        arm("verify returns the live value when it differs", got == ["s CHANGED"])
+        rep_text = open(rep_file).read()
+        arm("a differing answer is reported with suite, machine, case, both sides",
+            rep_text.count("\n") == 1 and rep_text.startswith("DIFFERS synthetic: M: first case 's'")
+            and "recorded \"s\" live \"s CHANGED\"" in rep_text)
+        got = run("M", [("zz", ["PRINT 1234"])], params, None, lambda: ["new"])
+        rep_text = open(rep_file).read()
+        arm("a missing entry is reported NOT RECORDED and runs live",
+            got == ["new"] and "NOT RECORDED synthetic: M: first case 'zz'" in rep_text)
+        arm("verify never writes the recorded file", open(path_of("synthetic"), "rb").read() == before_bytes)
+        os.environ.pop("ZEROBAS_RECORDED_REPORT")
+        os.environ["ZEROBAS_RECORDED"] = "record"
         # a launch through probe_refcache.cached_run: files written back, nothing run on replay
         def launch_case(tcl_text, tag, writes=b"SCREEN\n", veto=False):
             d = probe_tmp.tmp("recorded_selftest_launch_" + tag)
@@ -590,6 +746,31 @@ def selftest() -> int:
             arm("a launch replays from another temp dir without running", r == (True, None) and not ran)
             arm("replay writes the outs and the in/out file back",
                 rd(out) == b"SCREEN\n" and rd(log) == b"LOG" and rd(dsk) == b"IMG+SAVED")
+            # verify a launch: run for real, compare the files, report, change nothing
+            os.environ["ZEROBAS_RECORDED"] = "verify"
+            os.environ["ZEROBAS_RECORDED_REPORT"] = rep_file
+            os.unlink(rep_file)
+            before_bytes = open(path_of("synthetic"), "rb").read()
+            _SEEN.clear()
+            cmd, outs, inouts, spawn, ran, out, log, dsk = launch_case(tcl, "v1")
+            r = rc.cached_run(cmd, outs, spawn, inouts=inouts, ok=lambda v: v == "ok")
+            arm("a launch verifies in agreement: ran, silent", r == (False, "ok") and ran == [1]
+                and not os.path.exists(rep_file))
+            _SEEN.clear()
+            cmd, outs, inouts, spawn, ran, out, log, dsk = launch_case(tcl, "v2", writes=b"OTHER\n")
+            r = rc.cached_run(cmd, outs, spawn, inouts=inouts, ok=lambda v: v == "ok")
+            rep_text = open(rep_file).read() if os.path.exists(rep_file) else ""
+            arm("a launch whose file differs is reported DIFFERS and returns live",
+                r == (False, "ok") and rep_text.startswith("DIFFERS synthetic: M: launch")
+                and "out.txt line 0 col 0: recorded \"SCREEN\" live \"OTHER\"" in rep_text)
+            _SEEN.clear()
+            cmd, outs, inouts, spawn, ran, out, log, dsk = launch_case(tcl + "\nafter 5", "v3")
+            r = rc.cached_run(cmd, outs, spawn, inouts=inouts, ok=lambda v: v == "ok")
+            arm("a launch with no entry is reported NOT RECORDED", r == (False, "ok")
+                and open(rep_file).read().count("NOT RECORDED synthetic: M: launch") == 1)
+            arm("verify of launches never writes the file", open(path_of("synthetic"), "rb").read() == before_bytes)
+            os.environ.pop("ZEROBAS_RECORDED_REPORT")
+            os.environ["ZEROBAS_RECORDED"] = "replay"
             _SEEN.clear()
             cmd, outs, inouts, spawn, ran, out, log, dsk = launch_case(tcl + "\nafter 5", "c")
             try:

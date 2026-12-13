@@ -4930,6 +4930,13 @@ gates-full:
 gates-sweeps:
 	python3 tools/run_gates.py --full --slow-sweeps $(GATE_ARGS)
 
+# The morning run (tools/morning.py): the author's Mac checks what GitHub cannot -- the recorded reference
+# answers against the reference machines, the MSX-DOS and other local suites, the knives and tape corpus when the
+# ROM changed, kwtime / kwram when their pins are a day old. Report only; nothing is pushed.
+#   make morning MORNING_ARGS="--only prec-acceptance --no-knives --no-sweeps"
+morning:
+	python3 tools/morning.py $(MORNING_ARGS)
+
 # --- scoped batteries: the tier is named by whoever runs the gate --------------
 # `gates-plan` prints which tier THIS change touches and why (tools/pick_gates.py);
 # it is advice. `gates-scoped` runs a STATIC or SCOPED plan and refuses a FULL one:
@@ -4969,4 +4976,5 @@ z80flow-report: $(Z80FLOW_DEPS)
 z80flow-selftest:
 	cd tools/z80flow && python3 -m unittest discover -s tests
 
+.PHONY: morning
 .PHONY: contract contracts contract-diff z80flow-report z80flow-selftest
