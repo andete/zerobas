@@ -1357,7 +1357,7 @@ TXTMAX          equ     $E595   ; NOT-A-CELL: the text ceiling (= the workspace 
 ; The diskless ceiling is the reference's, $F380 (C-BIOS's HIMEM, which boot
 ; keeps). What still sits between TXTMAX and it is disk-only or boot-only and is
 ; never written on a diskless machine after boot.
-; Evidence: probes/basic/basic_probe_floorcensus.py, probes/basic/basic_probe_wszero.py.
+; Evidence: probes/basic/basic_probe_wszero.py.
 TXTMAX_NODISK   equ     $F380  ; NOT-A-CELL: the diskless build's text ceiling
 TXTCEIL         equ     $FAFB   ; the text ceiling boot chose: TXTMAX or TXTMAX_NODISK (2 B)
 ; The cassette buffer is the CHANNEL's own record buffer (block + FCH_HDRSZ), as
@@ -2624,7 +2624,7 @@ FN_FST          equ     $F6E6   ; tenant -> main: 0 = frame saved, 1 = pool full
 ; --- D-STRADDLE: the random-record PASS cursor (2026-09-06) -----------------
 ; A record whose span crosses a 512-byte sector boundary is written in TWO passes, and
 ; these two words are the state that has to survive `frnd_locate`, `read_sector` and
-; `write_sector`, which clobber every register. `make ramfree-acceptance` watches them.
+; `write_sector`, which clobber every register.
 GP_SRC          equ     $EFC7   ; DISK-ONLY: pass cursor into FSECTOR_BUF (2)
 GP_LEFT         equ     $EFC9   ; DISK-ONLY: record bytes still to move (2 B)
 ; --- D-PARTIAL: COLOR's shadow colour pair (2026-09-08) ----------------------

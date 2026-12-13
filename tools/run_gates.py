@@ -93,7 +93,7 @@ SLOW_SWEEPS = ("kwtime", "kwram")
 # so they are not dropped. A scoped run still runs one the planner picks for what changed (`--keep`), and
 # `make gates-sweeps` runs them all, once a day.
 DAILY_SUITES = ("ctrlkeys-acceptance", "screenerr-acceptance", "lnblank-acceptance",
-                "math-acceptance", "ifsem-acceptance", "deffn-strict",
+                "math-acceptance", "ifsem-acceptance",
                 "deffn-acceptance", "width-acceptance", "lineerr-acceptance",
                 "arrdim-acceptance", "castail-acceptance", "nodisk-acceptance",
                 "pusing-acceptance", "penderr-acceptance",
@@ -115,11 +115,10 @@ banner-acceptance string-acceptance str-domain-acceptance strparen-acceptance
 penderr-acceptance missing-acceptance error-acceptance error-trap-acceptance
 onerr0-acceptance math-acceptance float-acceptance intarg-acceptance
 logicops-acceptance lineerr-acceptance screenerr-acceptance tmfp-acceptance
-stmtpend-acceptance array-acceptance deffn-strict graphics-acceptance
+stmtpend-acceptance array-acceptance graphics-acceptance
 abort-acceptance interval-trap-acceptance clearpool-acceptance
 stackpool-acceptance trapdepth-acceptance trapsvc-acceptance ctlcross-acceptance ctllim-acceptance
-gosuboom-acceptance biosregs-acceptance
-ramfree-acceptance txtceil-acceptance
+biosregs-acceptance txtceil-acceptance
 runline-acceptance keystr-acceptance loc-acceptance dskio-acceptance copy-acceptance foreignbasic-acceptance screditor-acceptance nodiskerr-acceptance parennest-acceptance
 diskascii-acceptance
 cursor-acceptance curgeo-acceptance expwrap-acceptance tanbig-acceptance trapstmt-acceptance synchr-acceptance iscntc-acceptance outdlp-acceptance paintbios-acceptance strtms-acceptance catalias-acceptance blds-acceptance slotregs-acceptance fnram-acceptance casquote-acceptance usrdef-acceptance lpterrnl-acceptance inpquote-acceptance inpredo-acceptance posdummy-acceptance errtxt60-acceptance time-acceptance namspc-acceptance arrdim-acceptance
@@ -147,12 +146,12 @@ fcbhdr-acceptance putdir-acceptance readflt-acceptance
 recauto-acceptance recbig-acceptance ampb-acceptance pulong-acceptance rg7-acceptance bloadrtail-acceptance wszero-acceptance tapionlead-acceptance basicint-acceptance filesnl-acceptance
 filesbare-acceptance callsystem-acceptance bootkey-acceptance dskib-acceptance boot5e10-acceptance diskguard-acceptance verifyread-acceptance dosctl-acceptance bufinctl-acceptance f37dterm-acceptance endclose-acceptance namecase-acceptance cloadverr-acceptance programs-acceptance gcdi-acceptance catcopy-acceptance nodev-acceptance savedev-acceptance pustardol-acceptance putiny-acceptance puneglead-acceptance usrstr-acceptance fullclash-acceptance playeq-acceptance inputcont-acceptance postty-acceptance playarr-acceptance prstr2x-acceptance keyrepaint-acceptance prstrfn-acceptance resnextend-acceptance playqueue-acceptance concat3-acceptance pustype-acceptance relspace-acceptance argspace-acceptance sessions-acceptance
 resnext-acceptance readerl-acceptance
-dosmode-acceptance dossession-acceptance ramatlas-acceptance bootkeys-acceptance
-diskfre-acceptance deepexpr-acceptance fcb0-acceptance prec-acceptance dimedge-acceptance loaddi-acceptance wcache-acceptance fdcdi-acceptance geteject-acceptance
+dosmode-acceptance dossession-acceptance bootkeys-acceptance
+diskfre-acceptance deepexpr-acceptance fcb0-acceptance prec-acceptance dimedge-acceptance loaddi-acceptance fdcdi-acceptance geteject-acceptance
 caswbrk-acceptance casrbrk-acceptance subsig-acceptance
 casdirect-acceptance autorun-acceptance listflt-acceptance
 resetboot-acceptance keyshift-acceptance
-opengrp-acceptance instr128-acceptance ceiling-acceptance officialcell-acceptance basicrom-acceptance diskalias-acceptance floorcensus-acceptance biosl-acceptance initslot-acceptance bdosunop-acceptance phydioerr-acceptance bdosf37d-acceptance seqwmode-acceptance ctlout-acceptance dosdrvbx-acceptance allocorder-acceptance nobasic-acceptance nobasic-all-acceptance""".split()
+opengrp-acceptance instr128-acceptance officialcell-acceptance basicrom-acceptance biosl-acceptance initslot-acceptance bdosunop-acceptance phydioerr-acceptance bdosf37d-acceptance seqwmode-acceptance ctlout-acceptance dosdrvbx-acceptance allocorder-acceptance nobasic-all-acceptance""".split()
 
 # POSTCHECKS is not in GATES: GATES is what the pool runs, and a post-pool unit must not also be scheduled in
 # it. The denominator adds it separately below.

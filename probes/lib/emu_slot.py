@@ -5,7 +5,7 @@
 
 ⏱ B4 (2026-11-25, docs/gate-time-review-2026-11-25.md): ONE HOST-WIDE EMULATOR BUDGET.
 
-The battery runs J units at once and many units bring their own pools (spec-live, ctllim, ramfree, biosregs,
+The battery runs J units at once and many units bring their own pools (spec-live, ctllim, biosregs,
 lof, badfnum, kwsweep), so the early battery runs 25+ emulators on 10 cores -- the condition the stall watchdog and
 the serial retry exist for. With ZEROBAS_EMU_SLOTS=N set, omsx_preflight.guarded() starts every openMSX through this
 wrapper: it takes an exclusive flock on one of N slot files (waiting while all N are held) and EXECs the emulator

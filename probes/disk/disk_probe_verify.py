@@ -10,9 +10,9 @@ HELLO.TXT added) and type, at A>:
     VERIFY OFF / COPY HELLO.TXT V1.TXT / VERIFY ON / COPY HELLO.TXT V2.TXT
 
 A write watchpoint on the WD2793 command register ($7FB8, memory-mapped on both machines -- an I/O register, the
-permitted side of the clean room; disk_probe_wcache.py's instrument) logs every command with the step it fell in.
+permitted side of the clean room) logs every command with the step it fell in.
 Each COPY's stream is reduced to its READ / WRITE sequence (a back-to-back repeat of the same command on the same
-track and sector is a driver RETRY and dropped, as wcache does).
+track and sector is a driver RETRY and dropped).
 
 Rows:
   copy-off   the command kinds of the COPY under VERIFY OFF -- reported, both machines (not compared: the two disk

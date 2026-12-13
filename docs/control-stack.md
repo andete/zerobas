@@ -102,7 +102,7 @@ When the `NEXT` matches, the loop either continues (the frame stays, the body's 
 2. If `GSP` equals `CTLTOP` there is no `GOSUB` frame: every open `FOR` is dropped (`CSP := FSP`) and ERR 3 `RETURN without GOSUB` is raised, before any argument is parsed.
 3. Otherwise `ret_frame` ([basic/files.asm](../basic/files.asm)) reads the frame, sets `FSP := prevFSP`, `CSP := base + 7` and `GSP := prevFSP + gdelta`. The one store to `CSP` frees the frame, every `FOR` opened since it and a trap record below it. `RETURN <line>` pops the same way and then branches.
 
-**`RESUME`**, `RESUME NEXT` and `RESUME <line>` never touch the pool. An error handled by `ON ERROR` keeps the frames standing, as on both references (row `one` in [basic_probe_gosuboom.py](../probes/basic/basic_probe_gosuboom.py)); the handler runs at the stack depth the error established.
+**`RESUME`**, `RESUME NEXT` and `RESUME <line>` never touch the pool. An error handled by `ON ERROR` keeps the frames standing, as on both references (row `one` of the former gosuboom probe, no longer in the gate); the handler runs at the stack depth the error established.
 
 ## 4. Leaving a trap handler without `RETURN`
 
@@ -130,13 +130,13 @@ What clears it:
 
 ## 5. Depth limits and the errors they raise
 
-A frame push refuses when the new base would be less than `CTLLIM` plus `CTL_FRAME_MARGIN` (256 bytes, one page), or when `CSP` would wrap (an uninitialised pool, `CSP = 0`, refuses everything). The margin leaves room for the machine stack below the frontier. The VG-8020 refuses a frame with about 130 bytes left, so zerobas gives up a few frames sooner near the end of memory ([basic_probe_gosuboom.py](../probes/basic/basic_probe_gosuboom.py), `edge`).
+A frame push refuses when the new base would be less than `CTLLIM` plus `CTL_FRAME_MARGIN` (256 bytes, one page), or when `CSP` would wrap (an uninitialised pool, `CSP = 0`, refuses everything). The margin leaves room for the machine stack below the frontier. The VG-8020 refuses a frame with about 130 bytes left, so zerobas gives up a few frames sooner near the end of memory (the former gosuboom probe, row `edge`; no longer in the gate).
 
 The reachable depth is therefore a property of the memory map: it falls with every variable and array (the floor `CTLLIM` rises), with `CLEAR n`, with `MAXFILES`, and with a lowered `HIMEM`. The absolute depth is not gated, because the references cannot agree on it either; what is gated is the model (section 7).
 
 Errors:
 
-- **Out of memory (ERR 7)** from `GOSUB`, `FOR`, a trap dispatch (either the frame or the record) and a nested `DEF FN` call, all through `gosub_stk_over`. It empties the whole pool with `ctl_reset` and zeroes `TRAPSVC`, as the VG-8020 does: in the handler of a trapped overflow `FRE(0)` reads nearly all memory, a `RETURN` is `RETURN without GOSUB` and a `NEXT` finds no frame. A trapped plain error inside one `GOSUB` keeps its frame ([basic_probe_gosuboom.py](../probes/basic/basic_probe_gosuboom.py), rows `ret` and `one`). The word at `SAVSTK` is left alone, so the abort or trap still unwinds to the run loop.
+- **Out of memory (ERR 7)** from `GOSUB`, `FOR`, a trap dispatch (either the frame or the record) and a nested `DEF FN` call, all through `gosub_stk_over`. It empties the whole pool with `ctl_reset` and zeroes `TRAPSVC`, as the VG-8020 does: in the handler of a trapped overflow `FRE(0)` reads nearly all memory, a `RETURN` is `RETURN without GOSUB` and a `NEXT` finds no frame. A trapped plain error inside one `GOSUB` keeps its frame (the former gosuboom probe, rows `ret` and `one`; no longer in the gate). The word at `SAVSTK` is left alone, so the abort or trap still unwinds to the run loop.
 - **`NEXT without FOR` (ERR 1)** and **`RETURN without GOSUB` (ERR 3)**: section 3.
 - No separate "stack overflow" error exists.
 
@@ -167,8 +167,7 @@ The failure to guard against is a stale value that is too low: a path that grows
 | `make trapdepth-acceptance` | the reference leak rate, zerobas leaking inside a band, and the `d.selfarm` guard |
 | `make trapsvc-acceptance` | section 4's rows, including `int.nest` (a `GOSUB` inside a handler must leave the handler's own return recognised); each two-window row's first number is an arming guard checked before any verdict |
 | `make ctllim-acceptance` | section 6: each row drives the pool to its floor and counts changed cells, which must be zero, with a scalar-only row, an array row and a control row |
-| `make gosuboom-acceptance` | the frame margin and what a trapped overflow leaves |
-| `make dimedge-acceptance`, `make parennest-acceptance`, `make deffn-strict` | the stack-room edges and `DEF FN` depth against the VG-8020 |
+| `make dimedge-acceptance`, `make parennest-acceptance`, `make deffn-acceptance` | the stack-room edges and `DEF FN` depth against the VG-8020 |
 | `make unit-test` | [tests/test_ctl_reloc.py](../tests/test_ctl_reloc.py): `ctl_alloc`'s live-stack move, with no emulator |
 
 The `ctllim` and `trapsvc` gates are checked by cutting the code they guard ([evidence/ctllim_knives.py](../evidence/ctllim_knives.py), [evidence/trapsvc_calib.py](../evidence/trapsvc_calib.py)): removing a `strheap_ctllim` call reddens the rows whose last growth went through that call, and cutting the in-service-to-ON value in `trap_return_check` reddens the rows that depend on the re-enable. The `ctllim` rows prove the two known call sites; a third growth path without a refresh would be caught only if a row exercises it.

@@ -391,8 +391,8 @@ arguments in [basic/clear.asm](../../basic/clear.asm).
 ## Tests that cover it
 
 - `make ram-map-check` — the generated map matches the source.
-- `make ramatlas-acceptance` — the high RAM atlas still describes this build.
-- `make ramfree-acceptance`, `make txtceil-acceptance`, `make ctllim-acceptance`
+- `python3 -u tools/ram_atlas.py --check` — the high RAM atlas still describes this build (on demand; not a gate).
+- `make txtceil-acceptance`, `make ctllim-acceptance`
   — zerobas's own map: declared spans really hold what they claim, the program
   stops at the string space, the stack stops at the arrays.
 - `make parennest-acceptance` — deep expressions; `make clearpool-acceptance`,

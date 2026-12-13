@@ -1,4 +1,4 @@
-- [ ] **D-ATLASIRQ — `ramatlas-acceptance` flips on the same build: 8 B under the stack top move**
+- [x] **D-ATLASIRQ — `ramatlas-acceptance` flips on the same build: 8 B under the stack top move**
       🎚️ TIER 2 — a gate that goes red on unchanged code costs a re-run each time and hides a real move behind "the
       atlas again".
       🤖 **AUTONOMOUS** — apparatus; no ruling needed.
@@ -18,3 +18,4 @@
         deterministic or have the atlas fold interrupt-depth stack cells into one "stack" row, saying so on the page.
       🔁 Until then a ramatlas red whose only rows are $DB49-$DB50 on ZBD is this item, not the change under gate --
         and it blocks `gate_wt.py --tier rerun-red` (D-GATERERUN) from recording a FULL, as on 2026-12-04.
+      ✅ **DROPPED (2026-12-13):** the suite was removed from the gate (Joost: "yes, drop them"); it pinned this build's own RAM layout, which ram-map-check and ram-claim-check cover statically.

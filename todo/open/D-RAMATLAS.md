@@ -39,3 +39,4 @@
       at H.RUNC and under DOS -- to explain (D-DISKROMHOST step 4 (a)).
       ➡️ NEXT: the semantic drift rules (a zerobas write in RAM another component claims at that moment; zerobas
       state in a published cell); a published-cell value column from the published-cell probes; per-range CLASS.
+      ✅ **DROPPED (2026-12-13):** the `ramatlas-acceptance` gate was removed from the battery (Joost: "yes, drop them"); the atlas itself stays -- `make ram-atlas` regenerates it and `python3 -u tools/ram_atlas.py --check` still runs on demand.

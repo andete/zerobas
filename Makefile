@@ -661,24 +661,6 @@ needle-case-check:
 	python3 tools/check_needle_case.py --selftest
 	python3 tools/check_needle_case.py
 
-# --- D-RAMFREE: ...and is a declared window ACTUALLY free? Ask the machine -----
-# `ram-claim-check` above is the NAME half and refuses to claim more. This is the
-# EXTENT half, and the only thing that can settle it: fill every declared span
-# with a pattern, run one subsystem hard, read every byte back, report changes
-# PER SPAN. Generalised 2026-09-04 from evidence/ramfree_probe.py, which
-# watched one hardcoded window.
-# 🎯 THE SPANS COME FROM sysvars.inc VIA check_ram_claims.py'S OWN REGEX, so a
-# span that is declared and name-checked but never extent-checked cannot exist.
-# ⚠️ Two controls, both asserting: ctl.poke writes one byte into EACH span and
-# every counter must read 1; ctl.pool requires a deep GOSUB nest to move the
-# control pool while no declared span moves. Repack-only, no oracle (this is a
-# claim about zerobas's own map). ~3 min.
-# ⚠️ NEEDS $(DISK_TEST_DSK): the `s.files` row mounts a WRITABLE COPY of the
-# test image, and `diskdep-check` refuses a target that names it without
-# declaring it -- the image is generated, not tracked.
-ramfree-acceptance: repack-machine $(DISK_TEST_DSK)
-	python3 probes/basic/basic_probe_ramfree.py --gate $(if $(ONLY),--only '$(ONLY)',)
-
 # --- D-TXTCEIL: a line store may not grow past the string-pool floor ----------
 # The store used to compare against the CONSTANT TXTMAX ($$DB00), so
 # `CLEAR n,himem` never reached it and the program grew PAST HIMEM into the
@@ -1840,13 +1822,6 @@ trapsvc-acceptance: repack-machine
 # ⚠️ Slower than its siblings by design (~150 s): every A() element crosses a
 # slot here, so the budget is 180 emulated seconds -- at 45 both bulk rows read
 # blank on zerobas only, which looks exactly like the corruption this hunts.
-# gosuboom-acceptance  D-GOSUBOOM (2026-10-16): a GOSUB near the memory edge (the frame
-#   margin; Head over Heels' shape) and a trapped GOSUB / FOR overflow, which EMPTIES
-#   the stack as on the VG-8020 (RETURN / NEXT in the handler find no frame). VG-8020
-#   differential, compared as text. Repack-only; oracle-dependent.
-gosuboom-acceptance: repack-machine
-	python3 probes/basic/basic_probe_gosuboom.py --gate $(if $(ONLY),--only '$(ONLY)',)
-
 # biosregs-acceptance  D-BIOSREGS (2026-10-16): what CALATR / CALPAT / LDIRMV / LDIRVM
 #   / DCOMPR leave in A / BC / DE / HL (flags not compared). Demonia's call-by-call
 #   comparison found four C-BIOS contracts that were not the VG-8020's (cbios-repack
@@ -2921,28 +2896,22 @@ nobasic-dossession-acceptance: $(DISK_ROM)
 	python3 tools/install_cbios_msx2.py --cbios $(CBIOS)
 	DOSSESSION_ZB_MACHINE=CBIOS2_CUR_MSX1_EU_NOBASIC_DISK python3 probes/disk/disk_probe_dossession.py
 
-# --- nobasic-acceptance: the C-BIOS port's host, PINNED (C-BIOS integration step 3, Joost 2026-11-27) ---
-# CBIOS2_CUR_MSX1_EU_NOBASIC_DISK installed from tools/cbios-nobasic.pin (no checkout needed; a missing or moved
+# --- nobasic-all-acceptance: the C-BIOS port's host, PINNED (C-BIOS integration step 3, Joost 2026-11-27) ---
+# CBIOS2_CUR_<variant>_NOBASIC_DISK installed from tools/cbios-nobasic.pin (no checkout needed; a missing or moved
 # C-BIOS copy is an instrument fault, exit 2) with THIS tree's disk ROM, then: the no-BASIC MSX-DOS session against
 # the CF-3300 (disk_probe_dossession), and the reach proof -- no disk-ROM path enters zerobas's main ROM, every run
-# witnessed booting our ROM and reaching its BDOS (probes/disk/disk_probe_nobasicreach.py).
-# D-DISKMSX2HOST (2026-11-27): one host per C-BIOS family in the battery (MSX1 EU, MSX2 EU, MSX2+ EU -- the disk in
-# 3-1, 3-1, 3-3), all 12 config variants in the daily sweeps (nobasic-all-acceptance): probes/disk/disk_probe_nobasichosts.py.
-nobasic-acceptance: $(DISK_ROM)
-	python3 -u probes/disk/disk_probe_nobasichosts.py MSX1_EU MSX2_EU MSX2P_EU
-
+# witnessed booting our ROM and reaching its BDOS (probes/disk/disk_probe_nobasicreach.py). All 12 config variants
+# (MSX1 / MSX2 / MSX2+ x international, EU, JP, BR); one variant: `python3 -u probes/disk/disk_probe_nobasichosts.py MSX1_EU`.
 nobasic-all-acceptance: $(DISK_ROM)
 	python3 -u probes/disk/disk_probe_nobasichosts.py
 
-# --- ramatlas-acceptance: the high-RAM atlas still describes this build (D-RAMATLAS)
+# --- ram-atlas: the high-RAM atlas (D-RAMATLAS) ---------------------------------
 # docs/ram-atlas.md: who writes each range of $D000-$FFFF, at which moment (boot,
 # INIT, H.RUNC, MSX-DOS, BASIC), on the VG-8020, the VG-8020 + HBD-F1, the
-# CF-3300 and zerobas (addresses and page@slot only -- clean room). Re-measures
-# zerobas's three runs (~10 s) and fails when they differ from the stored JSON or
-# the page is stale. `make ram-atlas` re-measures everything and renders.
-ramatlas-acceptance: repack-machine
-	python3 -u tools/ram_atlas.py --check
-
+# CF-3300 and zerobas (addresses and page@slot only -- clean room). This
+# re-measures everything and renders the page; `python3 -u tools/ram_atlas.py
+# --check` re-measures zerobas's three runs (~10 s) and says whether they differ
+# from the stored JSON.
 ram-atlas: repack-machine
 	python3 -u tools/ram_atlas.py --run
 	python3 tools/ram_atlas.py --render
@@ -2978,12 +2947,6 @@ dimedge-acceptance: repack-machine
 # TIME stood still and the keyboard was not scanned. The CF-3300 keeps ~50 %.
 loaddi-acceptance: repack-machine $(DISK_TEST_DSK)
 	python3 probes/disk/disk_probe_loaddi.py
-
-# --- wcache-acceptance: the sequential write path's FDC command budget (D-WCACHE)
-# docs/spec-diskwcache.md: each slice lowers zerobas's READ / WRITE budget for
-# 200 x PRINT# + CLOSE; the file must read back whole on both machines.
-wcache-acceptance: repack-machine $(DISK_TEST_DSK)
-	python3 probes/disk/disk_probe_wcache.py
 
 # --- fdcdi-acceptance: keys typed during long disk work are kept (D-FDCDI)
 # The wait for a sector's first byte opens interrupt windows (disk/fat.asm
@@ -3036,29 +2999,6 @@ keyshift-acceptance: repack-machine
 # to the published header format -- never a third-party image (Joost, 2026-10-12).
 basicrom-acceptance: repack-machine
 	python3 -u probes/basic/basic_probe_basicrom.py
-
-# --- ceiling-acceptance: the text ceiling boot chose (D-RAMFLD, RAM lever (2)) --
-# TXTCEIL = TXTMAX_NODISK on the diskless build, TXTMAX on the disk build; the
-# one gate that sees the boot's choice (FRE(0) absolutes are never gated).
-ceiling-acceptance: repack-machine
-	python3 -u probes/basic/basic_probe_ceiling.py
-
-# --- diskalias-acceptance: BASIC's cells survive a disk access (D-DSCALEDISK) ---
-# disk.rom's cell block overlapped the persistent DRAW scale / angle and G8's
-# index (which sat on HOOK_SLOT) on the disk build until RAM order step 2b put it
-# on the diskless floor, under every basic cell (2026-10-13). CF-3300 vs the disk
-# build; `scale0` is the no-disk control.
-diskalias-acceptance: repack-machine
-	python3 -u probes/basic/basic_probe_diskalias.py
-
-# --- floorcensus-acceptance: who WRITES the diskless floor (D-FLOORCENSUS) -----
-# On a diskless machine [TXTMAX, TXTMAX_NODISK) is program RAM; a DISK-ONLY tag
-# is a claim about its WRITERS that ram-map-check (declarations) cannot check.
-# A write census over a corpus, writers named by PC: stack writes and the
-# program-RAM managers pass, anything else fails (D-FLOORREC shipped through
-# this gap, 2026-10-13).
-floorcensus-acceptance: repack-machine
-	python3 -u probes/basic/basic_probe_floorcensus.py
 
 # --- officialcell-acceptance: jobs kept in the OFFICIAL work-area cell (D-OFFICIAL)
 # Joost's rule (2026-10-13): an invented RAM cell gives way to the official one
@@ -4338,8 +4278,7 @@ lineerr-characterize: repack-machine $(DISK_TEST_DSK)
 # 🔴 RED BY DESIGN UNTIL THE VERB SHIPS. `deffn-acceptance` gates the EIGHT
 # POSITIVE CONTROLS (rows with no DEF FN in them) and the address CLAIMS, and
 # reports the 69 subject rows as a recorded baseline -- so it is runnable in CI
-# today and says something true. `deffn-strict` is the same run with the subject
-# rows required to match: that is the target that flips when DEF FN lands.
+# today and says something true.
 # `SIDES=vg8020,cf3300` re-measures the reference column instead of trusting the
 # banked one (docs/deffn-design-2026-08-22.md).
 # --strict (D-DEFFNVAR, 2026-10-23): --gate alone fails only on the controls; a
@@ -4362,10 +4301,6 @@ deffn-selftest:
 # module and the module is gated.
 probe-sides-selftest:
 	python3 probes/lib/probe_sides.py
-
-deffn-strict: repack-machine
-	python3 probes/basic/basic_probe_deffn.py --gate --strict \
-	        $(if $(ONLY),--only $(ONLY),) $(if $(SIDES),--sides $(SIDES),)
 
 # --- D-DEFFNKNIFE: EVERY BUILD SWITCH, FLIPPED ------------------------------
 # 🔴 NOTHING IN THIS TREE EVER RAN WITH A SWITCH OFF, SO THE SWITCHES DECAYED.
@@ -4912,8 +4847,7 @@ clean:
         build-assert-check \
         interval-trap-acceptance \
         stackpool-acceptance trapdepth-acceptance trapsvc-acceptance ctlcross-acceptance ctllim-acceptance \
-        gosuboom-acceptance biosregs-acceptance \
-        ramfree-acceptance txtceil-acceptance \
+        biosregs-acceptance txtceil-acceptance \
         input-acceptance error-acceptance error-trap-acceptance stop-trap-acceptance strig-trap-acceptance key-trap-acceptance sprite-trap-acceptance intarg-acceptance abort-acceptance direct-ctrl-acceptance sound-acceptance play-acceptance play-trace-acceptance beep-acceptance float-acceptance math-acceptance subrom-acceptance \
         subrom-inttest subrom-abi-check subrom-closure-check \
         graphics-floor-acceptance graphics-floor-teeth graphics-acceptance kwsweep kwtime kwram sysvarsweep fat-error-acceptance \
@@ -4953,7 +4887,7 @@ clean:
         lineerr-characterize lineerr-acceptance \
         lof-characterize lof-acceptance \
         badfnum-characterize badfnum-acceptance \
-        deffn-acceptance deffn-selftest probe-sides-selftest deffn-strict switch-build-check \
+        deffn-acceptance deffn-selftest probe-sides-selftest switch-build-check \
         msgexact-gate msgexact-relock preflight-check latch-check injector-check \
         omsx-diag-teeth temp-root-check tracked-inputs-check shared-body-check probe-reach-check citation-check line-citation-check inputs-unchanged-check todo-marker-check todo-items-check evidence-index-check deferral-pin-check error-alphabet-check filed-pin-check disk-mount-check \
         tool-index tool-index-check disk-docs-links-check asm-warn-check \

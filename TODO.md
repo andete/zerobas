@@ -6,7 +6,7 @@ technical rulings) are in [docs/roadmap.md](docs/roadmap.md); the history in [to
 archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `python3 tools/todo_items.py --new` /
 `--close`; cite an item by its file, never by a line of this page.
 
-## Open (209)
+## Open (208)
 
 ### TIER 1 (20)
 
@@ -31,9 +31,8 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [ ] **D-TRIGHALF — Near a half or whole turn, SIN / COS / TAN keep more of the angle than the VG-8020** -> [D-TRIGHALF](todo/open/D-TRIGHALF.md) <!-- item:open/D-TRIGHALF -->
 - [ ] **D-TRAPSISR — STRIG, SPRITE, INTERVAL and STOP traps run from H.TIMI, not the BIOS interrupt** -> [D-TRAPSISR](todo/open/D-TRAPSISR.md) <!-- item:open/D-TRAPSISR -->
 
-### TIER 2 (4)
+### TIER 2 (3)
 
-- [ ] **D-ATLASIRQ — `ramatlas-acceptance` flips on the same build: 8 B under the stack top move** -> [D-ATLASIRQ](todo/open/D-ATLASIRQ.md) <!-- item:open/D-ATLASIRQ -->
 - [ ] **D-TESTSTRATEGY — Formalise the test strategy at a high level, then optimise the whole test system** -> [D-TESTSTRATEGY](todo/open/D-TESTSTRATEGY.md) <!-- item:open/D-TESTSTRATEGY -->
 - [ ] **D-SPACETOOL — Z80 space tooling over pasmo: the placer, then one space scout over every image** -> [D-SPACETOOL](todo/open/D-SPACETOOL.md) <!-- item:open/D-SPACETOOL -->
 - [ ] **D-COPYMOTOR — A 32 KB COPY under MSX-DOS takes 4x longer since the motor stays on between DSKIOs** -> [D-COPYMOTOR](todo/open/D-COPYMOTOR.md) <!-- item:open/D-COPYMOTOR -->
@@ -247,8 +246,9 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [ ] **Standing budget: spend up to 20 B of main page 1 on a measured divergence without asking** -> [X-STANDING-BUDGET-JOOST-2026-09-09](todo/open/X-STANDING-BUDGET-JOOST-2026-09-09.md) <!-- item:open/X-STANDING-BUDGET-JOOST-2026-09-09 -->
 - [ ] **The negative-EXP deviation is wider than §12.9 recorded, and it is deliberate** -> [X-THE-NEGATIVE-EXP-DEVIATION-IS-WIDER](todo/open/X-THE-NEGATIVE-EXP-DEVIATION-IS-WIDER.md) <!-- item:open/X-THE-NEGATIVE-EXP-DEVIATION-IS-WIDER -->
 
-## Done (155)
+## Done (156)
 
+- [x] **D-ATLASIRQ — `ramatlas-acceptance` flips on the same build: 8 B under the stack top move** -> [D-ATLASIRQ](todo/done/D-ATLASIRQ.md) <!-- item:done/D-ATLASIRQ -->
 - [x] **D-REFPCAUDIT — Clean room: probes record reference PC values in tracked outputs and the cache** -> [D-REFPCAUDIT](todo/done/D-REFPCAUDIT.md) <!-- item:done/D-REFPCAUDIT -->
 - [x] **D-DOCLINKS — About 3,400 relative links in docs/ and 900 in scratchpad/ markdown do not resolve** -> [D-DOCLINKS](todo/done/D-DOCLINKS.md) <!-- item:done/D-DOCLINKS -->
 - [x] **D-DEADSEED — `check_dead_code` stayed green with `fat_io_append` uncalled (not traced)** -> [D-DEADSEED](todo/done/D-DEADSEED.md) <!-- item:done/D-DEADSEED -->

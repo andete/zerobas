@@ -574,7 +574,7 @@ def storable(result) -> bool:
 
 # A disk-writing call has two results: run_cases returns the screen, but a
 # probe that SAVEs to its diska then reads the image back (savedate, diskfull,
-# putdir, wcache, asave*). So the entry carries every media file the run
+# putdir, asave*). So the entry carries every media file the run
 # changed, compressed, and a hit writes those bytes back. The key holds the
 # pre-run bytes, so replaying the post-run bytes is exact.
 def media_snapshot(params: dict) -> dict:

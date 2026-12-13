@@ -4,7 +4,7 @@
 
 119 top-level scripts in `tools/` and 23 modules in `probes/lib/`. Each line: the file, the first sentence of its docstring, then who runs it -- `make` targets, and the files that call it (from code, never from prose). Run a tool with `--help` or read its docstring for its options.
 
-## Gate units (72)
+## Gate units (71)
 
 Run by a gate unit (a make target in tools/run_gates.py's battery) or by the pre-commit hook.
 
@@ -42,7 +42,7 @@ Run by a gate unit (a make target in tools/run_gates.py's battery) or by the pre
 - [check_probe_injectors.py](../tools/check_probe_injectors.py) -- There is ONE type-ahead injector in this tree. *make `injector-check`*
 - [check_probe_preflight.py](../tools/check_probe_preflight.py) -- Every openMSX launch in this tree goes through the preflight. *make `preflight-check`*
 - [check_probe_reach.py](../tools/check_probe_reach.py) -- Probe-reach-check — which probes does no `make` target ever run? *make `probe-reach-check`*
-- [check_ram_claims.py](../tools/check_ram_claims.py) -- Ram-claim-check: a RAM "this window is FREE" claim may not contain a name. *make `ram-claim-check`; called by `probes/basic/basic_probe_ramfree.py`*
+- [check_ram_claims.py](../tools/check_ram_claims.py) -- Ram-claim-check: a RAM "this window is FREE" claim may not contain a name. *make `ram-claim-check`*
 - [check_reloc.py](../tools/check_reloc.py) -- Verify the relocated BASIC image (cbios-repack arc -> string-engine arc S3). *make `basic-reloc`*
 - [check_report_shape.py](../tools/check_report_shape.py) -- One report-row grammar on every exit path of a probe. *make `rowshape-check`*
 - [check_resident_abi.py](../tools/check_resident_abi.py) -- STRONG consistency gate for the sub-ROM resident-ABI import (subrom-mathpack arc, spec §4/§8 sign-off). *make `basic-reloc`, `diskrom-abi-check`, `subrom-abi-check`*
@@ -69,7 +69,6 @@ Run by a gate unit (a make target in tools/run_gates.py's battery) or by the pre
 - [pin_plan.py](../tools/pin_plan.py) -- Plan and gate the code bytes pinned at fixed addresses in the main BASIC image. *make `basic-reloc`, `pin-check`*
 - [precommit_bookkeeping.py](../tools/precommit_bookkeeping.py) -- The gate's FAST bookkeeping units, at commit time (tools/git-hooks/pre-commit). *called by `tools/tool_index.py`, `tools/git-hooks/pre-commit`*
 - [precommit_generated.py](../tools/precommit_generated.py) -- Keep the GENERATED docs pages in step with their inputs AT COMMIT TIME (tools/git-hooks/pre-commit). *called by `tools/tool_index.py`, `tools/git-hooks/pre-commit`*
-- [ram_atlas.py](../tools/ram_atlas.py) -- A measured atlas of high RAM ($D000-$FFFF): who writes each range, when, and on which machine. *make `ram-atlas`, `ramatlas-acceptance`; called by `tools/ram_atlas_render.py`*
 - [ram_map.py](../tools/ram_map.py) -- RAM map: where is the BASIC workspace actually free? *make `ram-map-check`, `ram-map-doc`; called by `tools/pick_gates.py`, `tools/precommit_generated.py`, `tools/ram_atlas_render.py`, `tools/ws_shift.py`*
 - [redundant_load_sweep.py](../tools/redundant_load_sweep.py) -- Redundant-load sweep — the gate D-RETLN asked for on 2026-08-02 and did not get. *make `redundant-load-check`*
 - [run_gates.py](../tools/run_gates.py) -- Run the acceptance-gate battery in parallel: build the shared artifacts once, then fan the per-gate probes out across worker slots. *make `gates`, `gates-fast`, `gates-full`, `gates-sweeps`; called by `tools/check_battery_membership.py`, `tools/check_no_hostkill.py`, `tools/gate_wt.py`, `tools/pick_gates.py` +2 more; tested by `tests/test_docs_tier.py`*
@@ -81,7 +80,7 @@ Run by a gate unit (a make target in tools/run_gates.py's battery) or by the pre
 - [tool_index.py](../tools/tool_index.py) -- Docs/tools.md: every top-level tools/*.py and probes/lib module, one line each, with who uses it. *make `tool-index`, `tool-index-check`; called by `tools/gate_wt.py`, `tools/precommit_generated.py`*
 - [wall_assertion_check.py](../tools/wall_assertion_check.py) -- Free-space assertions in open TODO items must be dated. *make `wall-assertion-check`*
 
-## Build and other make targets (18)
+## Build and other make targets (19)
 
 Run by a make target that is not a gate unit.
 
@@ -98,9 +97,10 @@ Run by a make target that is not a gate unit.
 - [kwcover.py](../tools/kwcover.py) -- Which of the 159 keywords does the COLLECTED battery actually type? *make `kwcover`, `kwcover-report`*
 - [make_disk_extension.py](../tools/make_disk_extension.py) -- The disk ROM as an openMSX extension cartridge, for any MSX1 BIOS (C-BIOS included). *make `disk-ext`*
 - [make_dist.py](../tools/make_dist.py) -- Zerobas for openMSX: the download (`make dist`) and the install (`make install-openmsx`). *make `dist`, `install-openmsx`*
-- [make_test_dsk.py](../tools/make_test_dsk.py) -- Generate a minimal 720 KB FAT12 .dsk for zerobas-disk integration testing. *make `$(DISK_EMPTY_DSK)`, `$(DISK_TEST_DSK)`; called by `probes/basic/basic_probe_cas_match_cf3300.py`, `probes/basic/basic_probe_casdirect.py`, `probes/basic/basic_probe_diskalias.py`, `probes/basic/basic_probe_eofcas.py` +14 more; tested by `tests/test_save_fathold.py`*
+- [make_test_dsk.py](../tools/make_test_dsk.py) -- Generate a minimal 720 KB FAT12 .dsk for zerobas-disk integration testing. *make `$(DISK_EMPTY_DSK)`, `$(DISK_TEST_DSK)`; called by `probes/basic/basic_probe_cas_match_cf3300.py`, `probes/basic/basic_probe_casdirect.py`, `probes/basic/basic_probe_eofcas.py`, `probes/basic/basic_probe_listflt.py` +13 more; tested by `tests/test_save_fathold.py`*
 - [openmsx_paths.py](../tools/openmsx_paths.py) -- Cross-platform discovery of openMSX locations and the stock C-BIOS ROM. *make `$(BUILD)/repack-machine.stamp`, `tape/zerobas-tape-msx1.ips`; called by `probes/basic/basic_probe_repack_boot.py`, `probes/basic/basic_probe_subrom_boot.py`, `probes/bios/biosl_run.py`, `probes/bios/play_trace.py` +12 more*
 - [pad_rom.py](../tools/pad_rom.py) -- Verify a raw ROM image is exactly <size> bytes (or, with --pad, fill it to that size with $00). *make `$(DISK_ROM)`, `$(SUB_ROM)`, `graphics-floor-teeth`*
+- [ram_atlas.py](../tools/ram_atlas.py) -- A measured atlas of high RAM ($D000-$FFFF): who writes each range, when, and on which machine. *make `ram-atlas`; called by `tools/ram_atlas_render.py`*
 - [rom_patch.py](../tools/rom_patch.py) -- Make, apply, and inspect ROM patches in IPS and BPS formats. *make `tape/zerobas-tape-msx1.ips`; called by `tools/build_patches.py`*
 - [split_islands.py](../tools/split_islands.py) -- Split the full BASIC image into the relocated BASIC and the islands blob. *make `$(RELOC_SYM)`; called by `tools/build_patches.py`; tested by `tests/test_msgenc.py`*
 
@@ -155,7 +155,7 @@ The shared modules in `probes/lib/`. A new probe or knife imports these instead 
 - [latch_check.py](../probes/lib/latch_check.py) -- Force the delivery race onto its own trigger and score it. *make `latch-check`; imported by 2 files: tests 1, tools 1*
 - [omsx_missing_teeth.py](../probes/lib/omsx_missing_teeth.py) -- The falsification for `omsx_repl._why_missing`. *make `omsx-diag-teeth`; imported by nothing*
 - [omsx_preflight.py](../probes/lib/omsx_preflight.py) -- Refuse to measure a machine whose ROMs are missing or stale. *imported by 133 files: probes/disk 69, probes/basic 38, tools 12, probes/lib 6 +3 more directories*
-- [omsx_repl.py](../probes/lib/omsx_repl.py) -- Typing-free REPL driver for the differential acceptance probes. *imported by 231 files: probes/basic 164, probes/disk 41, probes/basic/spec 7, tools 7 +4 more directories*
+- [omsx_repl.py](../probes/lib/omsx_repl.py) -- Typing-free REPL driver for the differential acceptance probes. *imported by 225 files: probes/basic 159, probes/disk 40, probes/basic/spec 7, tools 7 +4 more directories*
 - [omsx_run.py](../probes/lib/omsx_run.py) -- Drive openMSX headlessly and capture machine state to a file. *imported by 28 files: probes/basic 20, probes/lib 3, probes/tape 3, probes/programs 2*
 - [probe_awake.py](../probes/lib/probe_awake.py) -- Hold off macOS idle and system sleep for the life of this process. *imported by 2 files: probes/lib 1, tools 1*
 - [probe_cart.py](../probes/lib/probe_cart.py) -- Mint a tiny, self-authored MSX cartridge for the openMSX harness. *imported by nothing*
@@ -163,7 +163,7 @@ The shared modules in `probes/lib/`. A new probe or knife imports these instead 
 - [probe_report.py](../probes/lib/probe_report.py) -- The ONE report-row grammar this tree prints, and its parser. *imported by 32 files: probes/basic 29, probes/disk 1, tests 1, tools 1*
 - [probe_sides.py](../probes/lib/probe_sides.py) -- The machine facts, in one place, so a probe stops re-deriving them. *make `probe-sides-selftest`; imported by 11 files: probes/basic 7, probes/disk 4*
 - [probe_signal.py](../probes/lib/probe_signal.py) -- Capture-on-signal, the plumbing every probe shares. *imported by 7 files: probes/basic 7*
-- [probe_tmp.py](../probes/lib/probe_tmp.py) -- A scratch path THIS PROCESS owns, and gives back when it exits. *imported by 189 files: probes/disk 83, probes/basic 52, tools 32, probes/lib 8 +6 more directories*
+- [probe_tmp.py](../probes/lib/probe_tmp.py) -- A scratch path THIS PROCESS owns, and gives back when it exits. *imported by 186 files: probes/disk 82, probes/basic 50, tools 32, probes/lib 8 +6 more directories*
 - [provenance.py](../probes/lib/provenance.py) -- The header a run output starts with, so the file says how it was made. *imported by 3 files: probes/basic/spec 1, probes/bios 1, probes/lib 1*
 - [psgtrace.py](../probes/lib/psgtrace.py) -- Per-frame PSG register trace: the 14 PSG registers sampled at every VBLANK while a PLAY drains. *imported by 3 files: probes/basic 3*
 - [recorded.py](../probes/lib/recorded.py) -- Reference answers recorded into the repository and replayed from there. *imported by 1 file: probes/lib 1*

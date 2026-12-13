@@ -9,7 +9,7 @@ reading that rots (Joost 2026-11-25: "eventually we'd have to build up even more
 
     python3 -u tools/ram_atlas.py --run [MACHINE_TAG ...]   boot each machine / scenario, write evidence/ramatlas.json
     python3 tools/ram_atlas.py --render                     docs/ram-atlas.md from the JSON + tools/ram_map.py
-    python3 -u tools/ram_atlas.py --check                   the gate (ramatlas-acceptance): zerobas's runs re-measured
+    python3 -u tools/ram_atlas.py --check                   on demand: zerobas's runs re-measured
                                                             on this build must equal the JSON's, and the page must be
                                                             what --render writes. The references' columns are not
                                                             re-run (they are facts of fixed machines).

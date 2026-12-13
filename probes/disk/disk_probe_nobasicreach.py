@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # Copyright (c) 2026 Joost Yervante Damad
 # SPDX-License-Identifier: BSD-2-Clause
-"""nobasic-acceptance, reach half (C-BIOS integration steps 1 + 3, Joost 2026-11-27): ON A BASIC-LESS C-BIOS HOST,
+"""nobasic-all-acceptance, reach half (C-BIOS integration steps 1 + 3, Joost 2026-11-27): ON A BASIC-LESS C-BIOS HOST,
 NO DISK-ROM PATH REACHES ZEROBAS'S MAIN ROM.
 
 The disk ROM includes disk/basic-resident-abi.inc -- addresses of zerobas's main-ROM routines (the MKS$ / CVS math,

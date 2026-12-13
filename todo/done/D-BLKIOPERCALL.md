@@ -280,7 +280,7 @@
       `fat_rootsecs`) — no new RAM, −4 B sub p1, −20 B disk.rom. 28 → 23 READs on
       the workload, every per-cluster `R0/1` gone (predicted exactly,
       [`fdcseq_w1.out`](../../evidence/fdcseq_w1.out)). Gate `wcache-acceptance`
-      ([`disk_probe_wcache.py`](../../probes/disk/disk_probe_wcache.py),
+      (`disk_probe_wcache.py`, since removed,
       [`wcache_gate_w1.out`](../../evidence/wcache_gate_w1.out)): the file reads back
       whole on both, zerobas within 23 READs / 36 WRITEs; 🔪 K-WC1 (the boot read
       restored) → exactly `zb-reads` ([`wcache_knives.out`](../../evidence/wcache_knives.out)).

@@ -160,8 +160,7 @@ the one its FORMAT writes) in a 720 KB FAT12 image (Joost, 2026-12-02: "Recipe, 
 
 | target | what it holds |
 |---|---|
-| `make nobasic-acceptance` | Runs on the pinned C-BIOS hosts (`tools/cbios-nobasic.pin`): MSX1 EU, MSX2 EU, MSX2+ EU. The no-BASIC MSX-DOS session must read as on the CF-3300, and every run must show no disk-ROM path reaching zerobas's main ROM |
-| `make nobasic-all-acceptance` | The same on all 12 C-BIOS configs (daily sweeps) |
+| `make nobasic-all-acceptance` | Runs on the pinned C-BIOS hosts (`tools/cbios-nobasic.pin`), all 12 C-BIOS configs (daily sweeps). The no-BASIC MSX-DOS session must read as on the CF-3300, and every run must show no disk-ROM path reaching zerobas's main ROM |
 | `make disk-standalone-check` | The standalone build above |
 | `make bdos-acceptance`, `make bdos-cbios-selfcheck` | The BDOS surface |
 | `make dossession-acceptance` | An MSX-DOS session against the CF-3300 |
@@ -169,7 +168,7 @@ the one its FORMAT writes) in a 720 KB FAT12 image (Joost, 2026-12-02: "Recipe, 
 | `make dosdrvbx-acceptance` | `DIR B:` / `DIR A:` at A> on one drive: the swap prompts, against the CF-3300 |
 | `make diskguard-acceptance` | Foreign claims of 0-474 B |
 
-The pin moves only by hand: install the new C-BIOS with `--cbios <checkout>`, run `make nobasic-acceptance`, and
+The pin moves only by hand: install the new C-BIOS with `--cbios <checkout>`, run `make nobasic-all-acceptance`, and
 update the pin's revision and hashes in the same commit.
 
 ## Since cbios-disk-rom-3

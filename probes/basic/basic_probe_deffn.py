@@ -83,7 +83,7 @@ CASES = {
     # Nesting depth 10 is the deepest chain zerobas answers; 11 is `ERR
     # 7 AT 60` while both references answer 1 at 11, 12 and 30
     # (evidence/fnnest4_probe.py). The divergent depths cannot go in
-    # this row set (`deffn-strict` requires every subject row to match),
+    # this row set (`deffn-acceptance` requires every subject row to match),
     # so this row is a ratchet: 10 must keep working, so the ceiling can
     # only move up.
     'b.nest10'          : (['A$="X"', 'DEF FNB$(X$)=X$'],

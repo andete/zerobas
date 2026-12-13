@@ -119,13 +119,13 @@ def rerun_targets(log_text: str, changed: list[str], excluded5=None) -> tuple[li
 
 def _selftest() -> int:
     bad = 0
-    LOG = "--- gate FULL: x\nRED: todo-marker-check ramatlas-acceptance\nGATEWT 3929802e RED: full battery (log x)\n"
+    LOG = "--- gate FULL: x\nRED: todo-marker-check dimedge-acceptance\nGATEWT 3929802e RED: full battery (log x)\n"
     X5 = ("bdos-acceptance", "fmtdos-acceptance CHOICES=1,4")
     rr = (("D-GATERERUN the battery's reds, docs changed since", (LOG, ["todo/open/x.md"]),
-           ["todo-marker-check", "ramatlas-acceptance"]),
+           ["todo-marker-check", "dimedge-acceptance"]),
           ("D-GATERERUN an excluded-five red keeps its arguments",
            (LOG.replace("full battery", "full battery, fmtdos-acceptance"), []),
-           ["todo-marker-check", "ramatlas-acceptance", "fmtdos-acceptance CHOICES=1,4"]),
+           ["todo-marker-check", "dimedge-acceptance", "fmtdos-acceptance CHOICES=1,4"]),
           ("D-GATERERUN NEGATIVE: a ROM tree changed since", (LOG, ["disk/kernel.asm"]), []),
           ("D-GATERERUN NEGATIVE: a fingerprinted tool changed since", (LOG, ["tools/x.py"]), []),
           ("D-GATERERUN NEGATIVE: a knife red", (LOG.replace("full battery", "knives"), []), []),

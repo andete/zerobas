@@ -963,7 +963,7 @@
       in all eight states** (was -4360), deltas equal;
       [`ramfld_disk.out`](../../evidence/ramfld_disk.out): disk build unchanged,
       23705. 🔮 Both exact: HIT.
-      🔒 **New gate `make ceiling-acceptance`** ([`basic_probe_ceiling.py`](../../probes/basic/basic_probe_ceiling.py)):
+      🔒 **New gate `make ceiling-acceptance`** (`basic_probe_ceiling.py`, since removed):
       the boot's choice read back (TXTCEIL / HIMEM against the sym) -- the
       knife D-RAMCEIL owed: K-C1 (the diskless branch cut) -> exactly the
       nodisk row red, restored green ([`ramfld_knife.out`](../../evidence/ramfld_knife.out)).

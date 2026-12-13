@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # Copyright (c) 2026 Joost Yervante Damad
 # SPDX-License-Identifier: BSD-2-Clause
-"""nobasic-acceptance / nobasic-all-acceptance: zerobas's disk ROM on C-BIOS hosts with NO BASIC (C-BIOS integration
+"""nobasic-all-acceptance: zerobas's disk ROM on C-BIOS hosts with NO BASIC (C-BIOS integration
 step 3; D-DISKMSX2HOST, 2026-11-27: one ROM for every C-BIOS config family).
 
     disk_probe_nobasichosts.py [VARIANT ...]      (default: all 12 -- tools/install_cbios_msx2.NOBASIC)

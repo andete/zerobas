@@ -253,8 +253,4 @@ How the reference lays out its frames, read from RAM only, is in
 - `make kwsweep` — the everyday row (a subroutine that sets a variable the
   caller prints), the `ON 2 GOSUB` row, and the error rows for {2, 8}.
 - `make ctllim-acceptance` — the frame pool driven to its floor.
-- `make gosuboom-acceptance` — a call near the memory edge, and what a trapped
-  overflow leaves (`RETURN` / `NEXT` in its handler).
-- `make ramfree-acceptance` — a recursion to `Out of memory` that must not
-  disturb other memory.
 - `make kwram` — the RAM-usage comparison.

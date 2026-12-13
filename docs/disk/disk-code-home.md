@@ -76,7 +76,6 @@ Moved: [How the disk code shares its RAM](../../disk/docs/overview/ram-sharing.m
 | `make diskbasic-acceptance` | every disk verb as a differential against the CF-3300 |
 | `make nodisk-acceptance`, `make nodiskverbs-acceptance` | the diskless machine answers what the reference's diskless machine answers, from the unclaimed cell, and the file verbs fall to tape or the right error |
 | `make foreignbasic-acceptance` | every disk statement under a foreign MS-BASIC (the VG-8020) on this `disk.rom`, against the reference |
-| `make diskalias-acceptance` | BASIC's cells survive a disk access |
 | `make fat-error-acceptance` | a nonexistent name reaches the error disposition and comes back with CF set |
 | `make wrblkalt-acceptance`, `make bdos-acceptance` | BDOS block writes on two FCBs held apart; the MSX-DOS surface |
 | `make unit-test` | the disk-side unit tests; `tests/test_hk_dpbload.py` and its users tested the removed `$FE5D` selector and wait on zerobas BASIC's side ([spec-main-mschain.md](../spec-main-mschain.md)) |

@@ -201,7 +201,7 @@ argument already evaluated
 
 ## Tests that cover it
 
-- `make deffn-acceptance` / `make deffn-strict` — the measured behaviour set,
+- `make deffn-acceptance` — the measured behaviour set,
   scope, types, errors and nesting, against both references.
 - `make deffn-selftest` — deliberately broken versions the gate must catch.
 - `make kwsweep` — numeric and string `DEF FN` / `FN` rows and the error rows.
