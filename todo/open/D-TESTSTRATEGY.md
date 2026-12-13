@@ -30,3 +30,12 @@
         version) and was deleted: 33,104 entries, 2.1 MB left. (2) branch exp/ci-emu: openMSX 21.0 from apt boots
         zerobas headless on GitHub's Ubuntu runner, `PRINT 1+1` reads ` 2`; 10 s of emulated time in ~1 s; the job
         2 min 23 s, mostly the ROM build.
+      📏 **DONE SO FAR (2026-12-12/13):** probes/lib/recorded.py (ZEROBAS_RECORDED=record|replay) and two suites recorded:
+        prec-acceptance and kwsweep (997 row verdicts identical to a live run; replay 1.9 s); the CI job `recorded` runs
+        both on every push from tests/recorded/ (kwsweep 63 s on the runner, same tally as local).
+      📏 **TRIAGE (2026-12-13, static read, scratch/suite_triage.md):** of 256 feature suites, 156 record as they are,
+        39 need one hook in probe_refcache.cached_run, 23 are MSX-DOS / direct-Tcl probes, 8 small one-offs, 19 are
+        zerobas-only, 9 drop candidates, 2 unsure.
+      🧭 **JOOST 2026-12-13:** the 9 drop candidates: "yes, drop them" (deffn-strict, nobasic, ramatlas, ramfree,
+        floorcensus, gosuboom, wcache, ceiling, diskalias). The suites that need an MSX-DOS boot disk: "this will have
+        to wait till there is an opensource msxdos.sys+command.com" -- they stay local until then.
