@@ -137,6 +137,8 @@ jobs:
       - name: kwsweep (recorded answers)
         run: ZEROBAS_RECORDED=replay make kwsweep CBIOS=../cbios
 
+  # Windows and macOS prove that zerobas BUILDS on their toolchains; the tests run once, on Linux (the `linux`
+  # and `recorded` jobs), so a push does not pay for the same tests three times.
   windows:
     if: ${{ github.event_name != 'workflow_dispatch' || inputs.target == 'both' || inputs.target == 'windows' }}
     runs-on: windows-latest
@@ -219,12 +221,6 @@ jobs:
           python3 tools/install-openmsx-machine.py --help > /dev/null
           python3 -c "import sys; sys.path.insert(0, 'tools'); import openmsx_paths; print('openmsx_paths OK')"
 
-      - name: Clean-room mechanical floor
-        run: make audit-citations
-
-      - name: Run the emulator-free unit tests
-        run: make unit-test
-
   # 🍎 macOS (Joost, 2026-10-13: "yes, add the mac job"). Free since the repo went
   # public (it billed at 10x while private). The author's Mac runs the full
   # battery, but always in a long-lived checkout -- which is how a fresh `make`
@@ -281,12 +277,6 @@ jobs:
         run: |
           make
           ls -l build/basic-reloc.rom build/disk.rom build/sub.rom
-
-      - name: Clean-room mechanical floor
-        run: make audit-citations
-
-      - name: Run the emulator-free unit tests
-        run: make unit-test
 
       - name: The openMSX package, end to end
         run: |
