@@ -137,6 +137,39 @@ jobs:
       - name: kwsweep (recorded answers)
         run: ZEROBAS_RECORDED=replay make kwsweep CBIOS=../cbios
 
+      - name: strparen-acceptance (recorded answers)
+        run: ZEROBAS_RECORDED=replay make strparen-acceptance CBIOS=../cbios
+
+      - name: error-trap-acceptance (recorded answers)
+        run: ZEROBAS_RECORDED=replay make error-trap-acceptance CBIOS=../cbios
+
+      - name: cursor-acceptance (recorded answers)
+        run: ZEROBAS_RECORDED=replay make cursor-acceptance CBIOS=../cbios
+
+      - name: logicops-acceptance (recorded answers)
+        run: ZEROBAS_RECORDED=replay make logicops-acceptance CBIOS=../cbios
+
+      - name: tapebios-acceptance (recorded answers)
+        run: ZEROBAS_RECORDED=replay make tapebios-acceptance CBIOS=../cbios
+
+      - name: error-acceptance (recorded answers)
+        run: ZEROBAS_RECORDED=replay make error-acceptance CBIOS=../cbios
+
+      - name: str-domain-acceptance (recorded answers)
+        run: ZEROBAS_RECORDED=replay make str-domain-acceptance CBIOS=../cbios
+
+      - name: basicrom-acceptance (recorded answers)
+        run: ZEROBAS_RECORDED=replay make basicrom-acceptance CBIOS=../cbios
+
+      - name: arrdim-acceptance (recorded answers)
+        run: ZEROBAS_RECORDED=replay make arrdim-acceptance CBIOS=../cbios
+
+      - name: direct-ctrl-acceptance (recorded answers)
+        run: ZEROBAS_RECORDED=replay make direct-ctrl-acceptance CBIOS=../cbios
+
+      - name: curgeo-acceptance (recorded answers)
+        run: ZEROBAS_RECORDED=replay make curgeo-acceptance CBIOS=../cbios
+
   # Windows and macOS prove that zerobas BUILDS on their toolchains; the tests run once, on Linux (the `linux`
   # and `recorded` jobs), so a push does not pay for the same tests three times.
   windows:

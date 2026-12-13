@@ -1,0 +1,25 @@
+{
+ "format":1,
+ "machines":{
+  "Philips_VG_8020":[
+   {
+    "cases":[
+     ["direct",["LIST","PRINT PEEK(&HF676)+256*PEEK(&HF677)"]]
+    ],
+    "params":{"batch":false,"boot":8.0,"cap_gap":2.5,"capture":"screen","cart":null,"cassette":null,"diska":null,"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":["carta {<TMP:f1ff74434849f296326534ec950f71656af238972d7ca15d23d27b60e1956392>}","reset"],"reset":[""],"run_gap":8.0,"sentinel":null,"sentinel_capture":false,"step":2.5,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     "  ZBROM 1  29                              32785  49152                            5 X                                    Ok                                                                              LIST                                    5 M=PEEK(&HFCAF):W=PEEK(&HF3B0):SCREE   N 0                                     10 PRINT \"ZBROM\";M;W                    20 PRINT PEEK(&HF676)+256*PEEK(&HF677   );PEEK(&HF6C2)+256*PEEK(&HF6C3)         30 A=5:B$=\"X\":PRINT A;B$                40 END                                  Ok                                      PRINT PEEK(&HF676)+256*PEEK(&HF677)      32785                                  Ok                                                                                                                                                                                                                                                                                                                            "
+    ]
+   },
+   {
+    "cases":[
+     ["direct",[]]
+    ],
+    "params":{"batch":false,"boot":8.0,"cap_gap":2.5,"capture":"screen","cart":null,"cassette":null,"diska":null,"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":["carta {<TMP:d9fa899c402458cd98f82879b2bacd4f0dab449345392480eb5632fb64ec9371>}","reset"],"reset":[""],"run_gap":8.0,"sentinel":null,"sentinel_capture":false,"step":2.5,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     "  AB 0                                    Ok                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    "
+    ]
+   }
+  ]
+ }
+}
