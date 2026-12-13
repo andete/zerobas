@@ -39,3 +39,9 @@
       🧭 **JOOST 2026-12-13:** the 9 drop candidates: "yes, drop them" (deffn-strict, nobasic, ramatlas, ramfree,
         floorcensus, gosuboom, wcache, ceiling, diskalias). The suites that need an MSX-DOS boot disk: "this will have
         to wait till there is an opensource msxdos.sys+command.com" -- they stay local until then.
+      📏 **RECORDED (2026-12-13, 710f414f7):** kwsweep plus 213 suites replay on every push in two parallel jobs,
+        recorded-a and recorded-b (about 7 min each on the runner, both green); cached_run and settle timings are
+        recorded too. Not on GitHub: the MSX-DOS suites (bufinctl, callsystem, diskguard) and foreignbasic, whose
+        machines are built from the reference BASIC ROM. Left: the record-after-change group (perf-pin-check, sound,
+        beep, play-trace, input, strout, lstout, gicini, diskascii, wrblkalt, verifyread, geteject, biosl, ctlout and
+        the other non-DOS ones in scratch/suite_triage.tsv), then the gate simplification to commit / push / nightly.
