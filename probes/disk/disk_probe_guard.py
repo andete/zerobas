@@ -51,7 +51,7 @@ import omsx_preflight  # noqa: E402
 import probe_refcache  # noqa: E402
 import probe_tmp  # noqa: E402
 
-OMSX = os.environ.get("OPENMSX", shutil.which("openmsx") or "/opt/homebrew/bin/openmsx")
+OMSX = omsx_preflight.find_omsx()
 DOS = os.path.expanduser("~/Documents/msx/msx/disks/test.dsk")
 DATA = os.path.join(ROOT, "disk", "test720.dsk")
 MACHINES = (("CF", "National_CF-3300"), ("ZB", os.environ.get("DISKGUARD_ZB_MACHINE")

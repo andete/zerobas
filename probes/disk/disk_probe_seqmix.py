@@ -30,7 +30,7 @@ sys.path.insert(0, os.path.join(REPO, "probes", "lib"))
 import omsx_preflight  # noqa: E402
 
 MACHINE = os.environ.get("ZEROBAS_BASIC_MACHINE", "C-BIOS_MSX1_EU_REPACK_DISK")
-OPENMSX = shutil.which("openmsx") or "/opt/homebrew/bin/openmsx"
+OPENMSX = omsx_preflight.find_omsx()
 FCBA, FCBB, DTA = 0xC020, 0xC060, 0xD400
 NONE = 256
 REC = 50

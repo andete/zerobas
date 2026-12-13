@@ -60,7 +60,7 @@ from subrom_entry import page0_entry, le16  # noqa: E402
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(os.path.dirname(HERE))
 
-OMSX = os.environ.get("OPENMSX", "/opt/homebrew/bin/openmsx")
+OMSX = omsx_preflight.find_omsx()
 MACHINE = os.environ.get("ZEROBAS_SUBROM_INTTEST_MACHINE", "C-BIOS_MSX1_EU_REPACK_DISK")
 
 # The CALSLT stub. Loaded at $C000; halt sentinel at $C00E. Index 8 lives at

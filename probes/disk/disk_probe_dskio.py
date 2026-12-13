@@ -65,7 +65,7 @@ _zbs.path.insert(0, _zbo.path.join(_zbo.path.dirname(
     _zbo.path.dirname(_zbo.path.abspath(__file__))), "lib"))
 import omsx_preflight  # noqa: E402
 
-OMSX = os.environ.get("OPENMSX") or shutil.which("openmsx") or "/opt/homebrew/bin/openmsx"
+OMSX = omsx_preflight.find_omsx()
 
 # Stub reads sector 0 -> $C200 and sector 14 -> $C400, storing for each call:
 #   $C100 = returned A (sector 0), $C101 = carry (0=ok),

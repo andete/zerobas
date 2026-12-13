@@ -29,7 +29,7 @@ from omsx_run import _tcl_dquote            # noqa: E402
 import omsx_preflight                       # noqa: E402
 import probe_refcache                       # noqa: E402  D-REFBYPASS: the reference store
 
-OMSX = os.environ.get("OPENMSX") or shutil.which("openmsx") or "/opt/homebrew/bin/openmsx"
+OMSX = omsx_preflight.find_omsx()
 TXTBASE, WITNESS = 0x8001, 0xD0FF
 MACHINES = (("VG", "Philips_VG_8020"), ("ZB", "C-BIOS_MSX1_EU_REPACK_DISK"))
 KEYS = [(6.0, f"10 POKE&H{WITNESS:04X},&H98"), (9.0, "\r"),          # memory POKEs $98

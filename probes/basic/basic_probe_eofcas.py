@@ -38,7 +38,7 @@ import probe_refcache                                              # noqa: E402 
 from make_test_dsk import Fat12Image                               # noqa: E402
 from basic_probe_cas_ascii import build_ascii_cas                  # noqa: E402
 
-OMSX = os.environ.get("OPENMSX") or shutil.which("openmsx") or "/opt/homebrew/bin/openmsx"
+OMSX = omsx_preflight.find_omsx()
 BASE = 0xD005
 ZB = "C-BIOS_MSX1_EU_REPACK_DISK"
 

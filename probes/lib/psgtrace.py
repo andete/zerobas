@@ -11,7 +11,7 @@ import os as _zbo, sys as _zbs  # noqa: E402
 _zbs.path.insert(0, _zbo.path.dirname(_zbo.path.abspath(__file__)))
 import omsx_preflight  # noqa: E402
 
-DEFAULT_OMSX = os.environ.get("OPENMSX", "/opt/homebrew/bin/openmsx")
+DEFAULT_OMSX = omsx_preflight.find_omsx()
 
 TCL = r'''
 set throttle off

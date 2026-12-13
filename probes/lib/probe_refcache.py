@@ -313,6 +313,15 @@ def harness_fingerprint() -> str:
 _EMU: str | None = None
 
 
+def _openmsx_binary() -> str:
+    """The default openMSX executable (tools/openmsx_paths.py's lookup)."""
+    sys.path.insert(0, os.path.join(
+        os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))),
+        "tools"))
+    import openmsx_paths
+    return openmsx_paths.find_openmsx_binary()
+
+
 def emulator_identity() -> str:
     """The openMSX build the probes launch: `openmsx -v`'s first line (e.g.
     `openMSX 22.0-12-g989fb0b76`). Unreadable -> a random token, so nothing is
@@ -324,11 +333,11 @@ def emulator_identity() -> str:
     """
     global _EMU
     if _EMU is None:
-        exe = os.environ.get("OPENMSX") or shutil.which("openmsx") or "/opt/homebrew/bin/openmsx"
         try:
+            exe = _openmsx_binary()
             out = subprocess.run([exe, "-v"], capture_output=True, text=True, timeout=30).stdout
             _EMU = out.splitlines()[0].strip() if out.strip() else ""
-        except (OSError, subprocess.SubprocessError):
+        except (OSError, SystemExit, subprocess.SubprocessError):
             _EMU = ""
         if not _EMU:
             _EMU = "UNREADABLE:" + os.urandom(8).hex()
@@ -813,8 +822,11 @@ def _emu_of(exe: str) -> str:
     `-v`, so a reading taken by a different build can never be served."""
     path = exe if os.path.sep in exe else (shutil.which(exe) or exe)
     real = os.path.realpath(path)
-    dflt = os.environ.get("OPENMSX") or shutil.which("openmsx") or "/opt/homebrew/bin/openmsx"
-    if real == os.path.realpath(dflt):
+    try:
+        dflt = _openmsx_binary()
+    except SystemExit:
+        dflt = None
+    if dflt and real == os.path.realpath(dflt):
         return "default"
     if real not in _EMU_OF:
         try:

@@ -107,6 +107,12 @@ import probe_tmp  # noqa: E402,F401
 
 BUILD = os.path.join(REPO, "build")
 
+
+def find_omsx(explicit: str | None = None) -> str:
+    """The openMSX executable every probe launches: tools/openmsx_paths.py's lookup
+    ($OPENMSX, then PATH, then the usual install locations)."""
+    return openmsx_paths.find_openmsx_binary(explicit)
+
 # argv operands that name a host file openMSX must open. A missing cartridge or
 # disk image boots without it and the probe measures a machine it did not ask for.
 FILE_OPTS = ("-cart", "-carta", "-cartb", "-diska", "-diskb")

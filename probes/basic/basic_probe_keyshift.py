@@ -24,7 +24,7 @@ import omsx_repl                                    # noqa: E402
 import probe_tmp                                    # noqa: E402
 
 REF, ZB = "Philips_VG_8020", "C-BIOS_MSX1_EU_REPACK_NODISK"
-OMSX = os.environ.get("OPENMSX") or shutil.which("openmsx") or "/opt/homebrew/bin/openmsx"
+OMSX = omsx_preflight.find_omsx()
 CASES = {"prompt": None, "inputs": "10 A$=INPUT$(1)", "input": "10 INPUT A",
          "lineinput": "10 LINE INPUT A$", "inkey": "10 A$=INKEY$:GOTO 10",
          "keyoff": "10 KEY OFF:A$=INPUT$(1)", "busy": "10 FOR I=1 TO 30000:NEXT"}

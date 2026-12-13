@@ -23,7 +23,7 @@ import omsx_repl                                    # noqa: E402
 import probe_tmp                                    # noqa: E402
 
 MACHINES = ("Philips_VG_8020", "C-BIOS_MSX1_EU_REPACK_NODISK", "C-BIOS_MSX1_EU_REPACK_DISK")
-OMSX = os.environ.get("OPENMSX") or shutil.which("openmsx") or "/opt/homebrew/bin/openmsx"
+OMSX = omsx_preflight.find_omsx()
 WANT = "<< 2 AB 1.5 >>"
 TCL = r"""
 set throttle off

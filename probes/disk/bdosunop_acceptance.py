@@ -30,7 +30,7 @@ import omsx_preflight  # noqa: E402
 import probe_tmp  # noqa: E402
 from disk_probe_bdos import fat12_add  # noqa: E402
 
-OMSX = shutil.which("openmsx") or "/opt/homebrew/bin/openmsx"
+OMSX = omsx_preflight.find_omsx()
 MACHINES = {"cf": "National_CF-3300", "zb": "C-BIOS_MSX1_EU_REPACK_DISK"}
 FCBS = {"NO": (0xC020, "NOSUCH  XYZ"), "EX": (0xC0A0, "SECOND  DAT"),
         "OP": (0xC0D0, "AUTOEXECBAS"), "NF": (0xC100, "NOSUCH  XYZ")}

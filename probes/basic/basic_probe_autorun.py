@@ -26,7 +26,7 @@ import cas_encode                                   # noqa: E402
 
 MACHINES = tuple(os.environ.get("AUTORUN_MACHINES", "Philips_VG_8020,"
                  "C-BIOS_MSX1_EU_REPACK_NODISK,C-BIOS_MSX1_EU_REPACK_DISK").split(","))
-OMSX = os.environ.get("OPENMSX") or shutil.which("openmsx") or "/opt/homebrew/bin/openmsx"
+OMSX = omsx_preflight.find_omsx()
 LIMIT = 90.0
 
 # LD HL,msg / loop: LD A,(HL) / OR A / RET Z / CALL CHPUT / INC HL / JR loop

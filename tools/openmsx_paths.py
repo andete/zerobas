@@ -108,8 +108,8 @@ def find_openmsx_binary(explicit: str | None = None) -> str:
     """Resolve the openMSX executable, PATH-first.
 
     Order: explicit arg, $OPENMSX, then PATH (`openmsx`/`openmsx.exe`), then the
-    per-platform install defaults. Falls back to the bare name `openmsx` so the OS
-    can resolve it (or fail with a clear "command not found")."""
+    per-platform install defaults (the only place those paths are written down).
+    Exits with a message naming $OPENMSX when none of them exists."""
     for cand in (explicit, os.environ.get("OPENMSX")):
         if cand:
             return cand
@@ -119,7 +119,8 @@ def find_openmsx_binary(explicit: str | None = None) -> str:
     for cand in _binary_candidates():
         if os.path.isfile(cand) and os.access(cand, os.X_OK):
             return cand
-    return "openmsx"
+    sys.exit("error: could not find the openMSX binary: it is not on PATH and not in "
+             "the usual install locations; install openMSX or set $OPENMSX to its path")
 
 
 def find_cbios_rom(names, explicit: str | None = None) -> str | None:

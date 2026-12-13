@@ -65,7 +65,7 @@ _zbs.path.insert(0, _zbo.path.join(_zbo.path.dirname(
     _zbo.path.dirname(_zbo.path.abspath(__file__))), "lib"))
 import omsx_preflight  # noqa: E402
 
-OMSX = os.environ.get("OPENMSX") or shutil.which("openmsx") or "/opt/homebrew/bin/openmsx"
+OMSX = omsx_preflight.find_omsx()
 
 # Target data sector (logical). High in the data area of the 720K test image,
 # clear of FAT (sectors 1..6), root dir (7..13) and the test files (start at 14).

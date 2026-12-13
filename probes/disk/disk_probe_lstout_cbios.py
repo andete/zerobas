@@ -64,7 +64,7 @@ import omsx_preflight  # noqa: E402
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(os.path.dirname(HERE))
-OMSX = os.environ.get("OPENMSX") or "/opt/homebrew/bin/openmsx"
+OMSX = omsx_preflight.find_omsx()
 LSTOUTX_ASM = os.path.join(HERE, "lstoutx.asm")
 DEFAULT_MACHINE = "C-BIOS_MSX1_EU_BASIC_DISK"
 DEFAULT_DOS_DISK = os.path.expanduser("~/Documents/msx/msx/disks/test.dsk")

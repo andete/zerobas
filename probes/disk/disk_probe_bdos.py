@@ -84,7 +84,7 @@ _zbs.path.insert(0, _zbo.path.join(_zbo.path.dirname(
     _zbo.path.dirname(_zbo.path.abspath(__file__))), "lib"))
 import omsx_preflight  # noqa: E402
 
-OMSX = os.environ.get("OPENMSX") or shutil.which("openmsx") or "/opt/homebrew/bin/openmsx"
+OMSX = omsx_preflight.find_omsx()
 
 # ORACLE.BIN: 16 records of 128 bytes; record r is 128 copies of (r+1). Exactly
 # two clusters on a standard FAT12 disk (1024 B/cluster) -> a cluster-chain hop

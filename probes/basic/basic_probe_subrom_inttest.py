@@ -89,7 +89,7 @@ from subrom_entry import page0_entry, le16  # noqa: E402
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(os.path.dirname(HERE))
 
-OMSX = os.environ.get("OPENMSX", "/opt/homebrew/bin/openmsx")
+OMSX = omsx_preflight.find_omsx()
 # The shipped merged machine (tools/install-repack-machine.py --sub-rom); the
 # Makefile gate depends on `repack-machine` so it is present. Overridable to match
 # the repack-acceptance machine-remap convention.

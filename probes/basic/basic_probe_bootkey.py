@@ -30,7 +30,7 @@ LIMIT = 0.3
 ROWS = (("vg8020", "Philips_VG_8020"), ("nodisk", "C-BIOS_MSX1_EU_REPACK_NODISK"),
         ("disk", "C-BIOS_MSX1_EU_REPACK_DISK"))
 
-OMSX = os.environ.get("OPENMSX") or shutil.which("openmsx") or "/opt/homebrew/bin/openmsx"
+OMSX = omsx_preflight.find_omsx()
 
 TCL = r"""
 set throttle off

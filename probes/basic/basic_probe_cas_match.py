@@ -64,7 +64,7 @@ from basic_probe_cas_ascii import build_ascii_cas       # noqa: E402
 from basic_probe_cas_verbs import (                     # noqa: E402
     run_typed, check, MACHINE_TAPE, TXTBASE, WITNESS, POISON)
 
-OMSX = os.environ.get("OPENMSX") or shutil.which("openmsx") or "/opt/homebrew/bin/openmsx"
+OMSX = omsx_preflight.find_omsx()
 # 🗄️ DEFAULT_CART is GONE (D-PROBEREACH3, 2026-08-31). It named
 # `build/basic.rom` -- the lean 16 KB cart retired by
 # docs/archive/spec-lean-retire-s1..s3, for which the Makefile says there is no rule

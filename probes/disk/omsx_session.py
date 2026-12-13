@@ -40,7 +40,7 @@ _zbs.path.insert(0, _zbo.path.join(_zbo.path.dirname(
     _zbo.path.dirname(_zbo.path.abspath(__file__))), "lib"))
 import omsx_preflight  # noqa: E402
 
-DEFAULT_OPENMSX = os.environ.get("OPENMSX", "/opt/homebrew/bin/openmsx")
+DEFAULT_OPENMSX = omsx_preflight.find_omsx()
 # "ours" = our disk ROM under a host BIOS. Default host is the CF-3300 (the oracle:
 # it carries a genuine stock disk ROM + MSX-DOS to diff against, so it is the machine
 # the whole differential suite is written for). ZEROBAS_OURS_MACHINE overrides the host

@@ -20,7 +20,7 @@ REPO = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)
 sys.path.insert(0, os.path.join(REPO, "probes", "lib"))
 import omsx_preflight                               # noqa: E402
 import probe_tmp                                    # noqa: E402
-OMSX = os.environ.get("OPENMSX") or shutil.which("openmsx") or "/opt/homebrew/bin/openmsx"
+OMSX = omsx_preflight.find_omsx()
 DOS = sys.argv[1] if len(sys.argv) > 1 else os.path.expanduser("~/Documents/msx/msx/disks/test.dsk")
 STEPS = [("boot", None, 16), ("date", "", 5), ("mode40", "MODE 40", 5), ("dir", "DIR MSXDOS.SYS", 6),
          ("mode32", "MODE 32", 5), ("dir32", "DIR MSXDOS.SYS", 6)]

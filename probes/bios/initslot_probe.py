@@ -22,7 +22,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(os.path.dirname(HERE), "lib"))
 import omsx_preflight  # noqa: E402
 
-OMSX = shutil.which("openmsx") or "/Applications/openMSX.app/Contents/MacOS/openmsx"
+OMSX = omsx_preflight.find_omsx()
 MUST = ["Philips_VG_8020", "Philips_NMS_8250", "C-BIOS_MSX1_EU_REPACK_NODISK",
         "C-BIOS_MSX1_EU_REPACK_DISK"]
 CONTROL = "C-BIOS_MSX1_EU"

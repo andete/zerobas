@@ -39,7 +39,7 @@ import diskcorpus_run as D  # noqa: E402  (screen_text, mode_of)
 import omsx_preflight  # noqa: E402
 import probe_refcache  # noqa: E402
 
-OMSX = os.environ.get("OPENMSX", shutil.which("openmsx") or "/opt/homebrew/bin/openmsx")
+OMSX = omsx_preflight.find_omsx()
 REF, ZB = "Philips_VG_8020", "C-BIOS_MSX1_EU_REPACK_NODISK"
 PICK = os.path.join(HERE, "tapecorpus_pick.list")
 

@@ -54,7 +54,7 @@ import probe_refcache                                # noqa: E402
 from omsx_run import _tcl_dquote                     # noqa: E402
 from omsx_repl import key_proc                       # noqa: E402
 
-OMSX = os.environ.get("OPENMSX", "/opt/homebrew/bin/openmsx")
+OMSX = omsx_preflight.find_omsx()
 REF = "Philips_VG_8020"
 ZB = ["C-BIOS_MSX1_EU_REPACK_NODISK", "C-BIOS_MSX1_EU_REPACK_DISK"]
 # a program whose line 1 says `@DISK` needs a drive: the CF-3300 is the reference

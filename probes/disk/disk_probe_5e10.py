@@ -47,7 +47,7 @@ def run(key):
            "  binary scan [debug read_block memory 0xF41C 2] H* cl",
            '  puts $f "T15 [reg pc] $r $cl $v"', "  close $f", "  exit", "}"]
     open(os.path.join(td, "s.tcl"), "w").write("\n".join(tcl) + "\n")
-    subprocess.run(omsx_preflight.guarded(["/opt/homebrew/bin/openmsx", "-machine", machine] + extra +
+    subprocess.run(omsx_preflight.guarded([omsx_preflight.find_omsx(), "-machine", machine] + extra +
                    ["-diska", dsk, "-command", "set renderer none; set sound_driver null",
                     "-script", os.path.join(td, "s.tcl")]),
                    stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=120)

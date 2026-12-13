@@ -45,9 +45,9 @@ import omsx_preflight  # noqa: E402
 # probe reaches, so a bare `tempfile.*` anywhere lands under the one root.
 import probe_tmp  # noqa: E402,F401
 
-# openMSX 21.0 (Homebrew-bin symlink -> /Applications/openMSX.app). Override with
+# The binary comes from tools/openmsx_paths.py. Override with
 # $OPENMSX or --omsx; e.g. point at a self-built source clone for C-BIOS work.
-DEFAULT_OMSX = "/opt/homebrew/bin/openmsx"
+DEFAULT_OMSX = omsx_preflight.find_omsx()
 
 
 def find_omsx(explicit: str | None) -> str:

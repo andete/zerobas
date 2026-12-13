@@ -49,11 +49,7 @@ HIMEM_SENTINEL = 0xF380
 
 
 def find_omsx():
-    for c in (os.environ.get("OPENMSX"),
-              "/opt/homebrew/bin/openmsx", "openmsx"):
-        if c and (os.path.sep not in c or os.path.exists(c)):
-            return c
-    return "openmsx"
+    return omsx_preflight.find_omsx()
 
 
 def sym_addr(name):

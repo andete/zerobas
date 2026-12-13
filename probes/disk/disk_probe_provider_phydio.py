@@ -76,7 +76,7 @@ _zbs.path.insert(0, _zbo.path.join(_zbo.path.dirname(
     _zbo.path.dirname(_zbo.path.abspath(__file__))), "lib"))
 import omsx_preflight  # noqa: E402
 
-OMSX = os.environ.get("OPENMSX") or shutil.which("openmsx") or "/opt/homebrew/bin/openmsx"
+OMSX = omsx_preflight.find_omsx()
 
 # Assembled with pasmo (org $C000); see disk_probe_provider_phydio.asm note in the
 # zerobas commit. The stub calls BIOS PHYDIO ($0144) to: read sector 0 -> $C200;

@@ -72,7 +72,7 @@ def _sub_sym(name):
 PING_CELL = _sub_sym("SUB_PING")
 
 SUB_ROM = os.path.join(REPO, "build", "sub.rom")
-OMSX = os.environ.get("OPENMSX", "/opt/homebrew/bin/openmsx")
+OMSX = omsx_preflight.find_omsx()
 MACHINE = "ZEROBAS_SUBROM_PROBE"
 
 # The dual-CALSLT stub (assembled from the .asm in this file's docstring; bytes

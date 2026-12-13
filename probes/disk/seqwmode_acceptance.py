@@ -32,7 +32,7 @@ import omsx_preflight  # noqa: E402
 import probe_tmp  # noqa: E402
 from disk_probe_bdos import fat12_add  # noqa: E402
 
-OMSX = shutil.which("openmsx") or "/opt/homebrew/bin/openmsx"
+OMSX = omsx_preflight.find_omsx()
 PIN = ["[W1 0  0  0  0 CR 2 SZ 512 ]", "[W2 0  0  0  0 CR 2 SZ 256 ]", "[W3 0  0  0  0 CR 1 SZ 128 ]",
        "[W4 0  0  0  0 CR 2 SZ 256 ]", "[F A.DAT  512  abCD]", "[F E.DAT  256  ef]",
        "[F X.DAT  128  x]", "[F Y.DAT  128  y]", "[F Z.DAT  256  zw]"]

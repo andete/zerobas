@@ -15,7 +15,7 @@ the half that runs eight processes at a time -- which cost 2165 orphaned files,
 1.1 GB, and a stochastic gate flake. A rule nobody enforces is a rule that holds
 until the next person writes the obvious thing.
 
-FOUR RULES:
+FIVE RULES:
 
   1. A file that calls `tempfile.mkstemp/mkdtemp/NamedTemporaryFile/
      TemporaryDirectory` without an explicit `dir=` must REACH `probe_tmp` --
@@ -39,6 +39,13 @@ FOUR RULES:
      Deliberately narrow: only an unrebound parameter, or a string with no
      "/", feeding a child's output. A parameter written by a nested helper, or
      a path built with a directory, is not reported.
+
+  5. No tracked .py/.tcl/.sh/Makefile outside tools/openmsx_paths.py and
+     evidence/ may spell `/opt/homebrew` or `/Applications/openMSX`. Those are
+     one machine's install locations; a probe that names one works on that
+     machine only (three suites failed on the Linux CI runner with
+     `FileNotFoundError: '/opt/homebrew/bin/openmsx'`). Find the binary with
+     `openmsx_paths.find_openmsx_binary()` (probes: `omsx_preflight.find_omsx()`).
 
 ⚠️ AN ALLOWLIST THAT ONLY SUPPRESSES IS ROT (see the deadcode gate's own note).
 This one is a CONTROL: an entry that no longer matches is an ERROR, so the file
@@ -64,6 +71,39 @@ BARE = re.compile(r"tempfile\.(mkstemp|mkdtemp|NamedTemporaryFile|"
                   r"TemporaryDirectory)\(([^)]*)\)", re.S)
 LITERAL = re.compile(r"""["']/tmp/[^"']*["']""")
 TEMPDIR_SET = re.compile(r"^\s*tempfile\.tempdir\s*=", re.M)
+
+
+HOST_PATH = re.compile(r"/opt/homebrew|/Applications/openMSX")
+HOST_PATH_OWNERS = (os.path.join("tools", "openmsx_paths.py"),
+                    os.path.join("tools", "check_temp_root.py"))
+HOST_PATH_SUFFIXES = (".py", ".tcl", ".sh", ".mk")
+
+
+def host_path_scannable(rel: str) -> bool:
+    """Rule 5's scope: code files, not the frozen evidence or the owners."""
+    if rel in HOST_PATH_OWNERS or rel.split(os.sep)[0] == "evidence":
+        return False
+    base = os.path.basename(rel)
+    return rel.endswith(HOST_PATH_SUFFIXES) or base == "Makefile"
+
+
+def host_path_hits(text: str) -> list[int]:
+    """Line numbers that spell a host-specific openMSX install location."""
+    return [text[:m.start()].count("\n") + 1 for m in HOST_PATH.finditer(text)]
+
+
+def tracked_files() -> list[str]:
+    import subprocess
+    try:
+        out = subprocess.run(["git", "-C", ROOT, "ls-files"], capture_output=True,
+                             text=True, check=True).stdout.split("\n")
+        return sorted(p for p in out if p)
+    except (OSError, subprocess.CalledProcessError):
+        out = []
+        for dirpath, dirs, files in os.walk(ROOT):
+            dirs[:] = [d for d in dirs if d not in (".git", "build", ".claude")]
+            out += [os.path.relpath(os.path.join(dirpath, f), ROOT) for f in files]
+        return sorted(out)
 
 
 def sources() -> list[str]:
@@ -256,6 +296,20 @@ def selftest() -> int:
                       ("a write that is not a child's output", plain)):
         if cwd_log_writers(src):
             print(f"  selftest: {name} was reported"); fails += 1
+    # rule 5: a planted homebrew path is caught; the owner, evidence/ and prose
+    # files are out of scope
+    if host_path_hits("x = 1\nOMSX = '/opt/homebrew/bin/openmsx'\n") != [2]:
+        print("  selftest: a planted /opt/homebrew path was not seen"); fails += 1
+    if host_path_hits("p = '/Applications/openMSX.app/Contents/MacOS/openmsx'\n") != [1]:
+        print("  selftest: a planted /Applications/openMSX path was not seen"); fails += 1
+    if host_path_hits("OMSX = find_omsx()\n"):
+        print("  selftest: a clean line was reported"); fails += 1
+    for rel, want in (("probes/disk/x.py", True), ("probes/disk/x.tcl", True),
+                      ("tools/run.sh", True), ("Makefile", True),
+                      ("tools/openmsx_paths.py", False),
+                      ("evidence/old/probe.py", False), ("docs/notes.md", False)):
+        if host_path_scannable(rel.replace("/", os.sep)) != want:
+            print(f"  selftest: rule 5 scope wrong for {rel}"); fails += 1
     print("  selftest: PASS" if not fails else f"  selftest: {fails} FAILURE(S)")
     return fails
 
@@ -315,6 +369,20 @@ def main() -> int:
                             "through `probe_tmp.tmp()`, or pin it in "
                             "tools/temp-root-allow.txt with a reason"))
 
+    # rule 5
+    for rel in tracked_files():
+        if not host_path_scannable(rel):
+            continue
+        try:
+            txt = open(os.path.join(ROOT, rel), errors="replace").read()
+        except OSError:
+            continue
+        for n in host_path_hits(txt):
+            bad.append((f"{rel}:{n}",
+                        "names a host-specific openMSX install path -- find the "
+                        "binary with openmsx_paths.find_openmsx_binary() "
+                        "(probes: omsx_preflight.find_omsx())"))
+
     stale = sorted(allow - seen_allow)
     print(f"check_temp_root — root {os.environ.get('ZEROBAS_TMP') or '/tmp/zerobas'}"
           f"   {len(sources())} source(s), {len(allow)} pinned literal(s)")
@@ -326,7 +394,7 @@ def main() -> int:
     if bad or stale:
         print(f"\n{len(bad)} violation(s), {len(stale)} stale pin(s)")
         return 1
-    print(f"ALL PASS — every bare tempfile call reaches the root, no library log lands in the cwd; "
+    print(f"ALL PASS — no host openMSX path outside tools/openmsx_paths.py; every bare tempfile call reaches the root, no library log lands in the cwd; "
           f"{len(seen_allow)} pinned literal(s) all still present")
     return 0
 

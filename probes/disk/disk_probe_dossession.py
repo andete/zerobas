@@ -36,7 +36,7 @@ import omsx_preflight                               # noqa: E402
 import probe_tmp                                    # noqa: E402
 from disk_probe_bdos import fat12_add               # noqa: E402  (reuse, don't duplicate)
 
-OMSX = os.environ.get("OPENMSX") or shutil.which("openmsx") or "/opt/homebrew/bin/openmsx"
+OMSX = omsx_preflight.find_omsx()
 DOS = sys.argv[1] if len(sys.argv) > 1 else os.path.expanduser("~/Documents/msx/msx/disks/test.dsk")
 MACHINES = (("CF", "National_CF-3300"), ("ZB", "C-BIOS_MSX1_EU_REPACK_DISK"))
 # 💽 docs/disk/port-readiness.md gap 3 (2026-11-26): DOSSESSION_ZB_MACHINE swaps zerobas's side for another host --

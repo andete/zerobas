@@ -31,9 +31,9 @@ import hashlib
 import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-BUNDLED = "/Applications/openMSX.app/Contents/Resources/share/machines"
 sys.path.insert(0, os.path.join(ROOT, "tools"))
 import openmsx_paths  # noqa: E402
+BUNDLED = os.path.join(openmsx_paths.find_share(), "machines")   # the stock machine configs
 # the share openMSX reads -- $OPENMSX_USER_DATA (gate_wt's private share) when set
 USER = os.path.join(openmsx_paths.find_user_share(), "machines")
 PIN = os.path.join(ROOT, "tools", "cbios-nobasic.pin")
