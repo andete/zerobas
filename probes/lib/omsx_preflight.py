@@ -110,8 +110,15 @@ BUILD = os.path.join(REPO, "build")
 
 def find_omsx(explicit: str | None = None) -> str:
     """The openMSX executable every probe launches: tools/openmsx_paths.py's lookup
-    ($OPENMSX, then PATH, then the usual install locations)."""
-    return openmsx_paths.find_openmsx_binary(explicit)
+    ($OPENMSX, then PATH, then the usual install locations).
+
+    Probes call this at import, and the unit tests import probes on hosts with no
+    openMSX, so a failed lookup does not exit here: it answers the bare name
+    `openmsx`, and the launch itself then fails with that name."""
+    try:
+        return openmsx_paths.find_openmsx_binary(explicit)
+    except SystemExit:
+        return "openmsx"
 
 # argv operands that name a host file openMSX must open. A missing cartridge or
 # disk image boots without it and the probe measures a machine it did not ask for.
