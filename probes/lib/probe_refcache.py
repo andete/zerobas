@@ -1376,10 +1376,14 @@ def _selftest() -> int:
     # bypass the module entirely, and the tamper could not be caught.
     saved_enabled, RC.ENABLED = RC.ENABLED, True
     try:
-        import omsx_preflight
-        if omsx_preflight.machine_xml(M) is None:
-            # a host without the reference machine (the GitHub runner): the morning run covers K9
-            raise LookupError(f"{M} is not installed on this host")
+        sys.path.insert(0, os.path.join(REPO, "tools"))
+        import openmsx_paths
+        # A host with no system ROMs at all (the GitHub runner: openMSX ships the machine definitions but
+        # none of the ROMs) cannot boot the reference; the morning run, on a machine that has them, covers K9.
+        romdirs = {os.path.join(openmsx_paths.find_user_share(), "systemroms"),
+                   os.path.join(openmsx_paths.find_user(), "share", "systemroms")}
+        if not any(os.path.isdir(d) and os.listdir(d) for d in romdirs):
+            raise LookupError("no system ROMs on this host")
         import omsx_repl
         CASE = [("direct", ["NEW", 'PRINT "REFCACHE"'])]
         KW = dict(batch=False, boot=8.0, step=8.0, cap_gap=10.0, timeout=300.0)
