@@ -1,0 +1,52 @@
+{
+ "format":1,
+ "machines":{
+  "National_CF-3300":[
+   {
+    "cases":[
+     ["direct",["10 ON ERROR GOTO 90","20 PRINT \"K\";DSKF(0)","30 END","90 PRINT \"E\";ERR;ERL:END","RUN"]]
+    ],
+    "params":{"batch":false,"boot":14.0,"cap_gap":2.5,"capture":"screen","cart":null,"cassette":null,"diska":{"sha256":"9d724234530dea8bf4420e4b719a5d78d19724febb3b680b8fc4c4565f6ae05d"},"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":["","SCREEN 0:WIDTH 40"],"run_gap":10.0,"sentinel":null,"sentinel_capture":false,"step":4.0,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     "Ok                                      10 ON ERROR GOTO 90                     20 PRINT \"K\";DSKF(0)                    30 END                                  90 PRINT \"E\";ERR;ERL:END                RUN                                     K 706                                   Ok                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              color   auto    goto    list    run     "
+    ]
+   },
+   {
+    "cases":[
+     ["direct",["10 ON ERROR GOTO 90","20 PRINT \"K\";DSKF(0)","30 END","90 PRINT \"E\";ERR;ERL:END","RUN"]]
+    ],
+    "params":{"batch":false,"boot":14.0,"cap_gap":2.5,"capture":"screen","cart":null,"cassette":null,"diska":{"sha256":"9d724234530dea8bf4420e4b719a5d78d19724febb3b680b8fc4c4565f6ae05d"},"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":["keymatrixdown 6 1","after time 6 { keymatrixup 6 1 }"],"reset":["","SCREEN 0:WIDTH 40"],"run_gap":10.0,"sentinel":null,"sentinel_capture":false,"step":4.0,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     "Ok                                      10 ON ERROR GOTO 90                     20 PRINT \"K\";DSKF(0)                    30 END                                  90 PRINT \"E\";ERR;ERL:END                RUN                                     KE 5  20                                Ok                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              color   auto    goto    list    run     "
+    ]
+   },
+   {
+    "cases":[
+     ["direct",["10 ON ERROR GOTO 90","20 PRINT \"K\";DSKF(0)","30 END","90 PRINT \"E\";ERR;ERL:END","RUN"]]
+    ],
+    "params":{"batch":false,"boot":14.0,"cap_gap":2.5,"capture":"screen","cart":null,"cassette":null,"diska":{"sha256":"9d724234530dea8bf4420e4b719a5d78d19724febb3b680b8fc4c4565f6ae05d"},"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":["keymatrixdown 6 2","after time 6 { keymatrixup 6 2 }"],"reset":["","SCREEN 0:WIDTH 40"],"run_gap":10.0,"sentinel":null,"sentinel_capture":false,"step":4.0,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     "Ok                                      10 ON ERROR GOTO 90                     20 PRINT \"K\";DSKF(0)                    30 END                                  90 PRINT \"E\";ERR;ERL:END                RUN                                     K 706                                   Ok                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              color   auto    goto    list    run     "
+    ]
+   },
+   {
+    "cases":[
+     ["direct",["10 ON ERROR GOTO 90","20 PRINT \"K\";DSKF(2)","30 PRINT \"D\";PEEK(&HF347):END","90 PRINT \"E\";ERR;ERL:RESUME NEXT","RUN"]]
+    ],
+    "params":{"batch":false,"boot":14.0,"cap_gap":2.5,"capture":"screen","cart":null,"cassette":null,"diska":{"sha256":"9d724234530dea8bf4420e4b719a5d78d19724febb3b680b8fc4c4565f6ae05d"},"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":["keymatrixdown 6 2","after time 6 { keymatrixup 6 2 }"],"reset":["","SCREEN 0:WIDTH 40"],"run_gap":10.0,"sentinel":null,"sentinel_capture":false,"step":4.0,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     "Ok                                      10 ON ERROR GOTO 90                     20 PRINT \"K\";DSKF(2)                    30 PRINT \"D\";PEEK(&HF347):END           90 PRINT \"E\";ERR;ERL:RESUME NEXT        RUN                                     KE 62  20                               D 1                                     Ok                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      color   auto    goto    list    run     "
+    ]
+   },
+   {
+    "cases":[
+     ["direct",["10 ON ERROR GOTO 90","20 PRINT \"F\";FRE(0);HEX$(PEEK(&HFC4A)+256*PEEK(&HFC4B))","30 MAXFILES=3:PRINT \"M\";FRE(0):CLEAR 300,&HD000:PRINT \"C\";FRE(0):END","90 PRINT \"E\";ERR;ERL:RESUME NEXT","RUN"]]
+    ],
+    "params":{"batch":false,"boot":14.0,"cap_gap":2.5,"capture":"screen","cart":null,"cassette":null,"diska":{"sha256":"9d724234530dea8bf4420e4b719a5d78d19724febb3b680b8fc4c4565f6ae05d"},"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":["keymatrixdown 6 2","after time 6 { keymatrixup 6 2 }"],"reset":["","SCREEN 0:WIDTH 40"],"run_gap":10.0,"sentinel":null,"sentinel_capture":false,"step":4.0,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     "Ok                                      10 ON ERROR GOTO 90                     20 PRINT \"F\";FRE(0);HEX$(PEEK(&HFC4A)+256*PEEK(&HFC4B))                         30 MAXFILES=3:PRINT \"M\";FRE(0):CLEAR 300,&HD000:PRINT \"C\";FRE(0):END            90 PRINT \"E\";ERR;ERL:RESUME NEXT        RUN                                     F 24871 E48D                            M 24337                                 C 18976                                 Ok                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              color   auto    goto    list    run     "
+    ]
+   }
+  ]
+ }
+}

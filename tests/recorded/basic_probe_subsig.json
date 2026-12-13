@@ -1,0 +1,35 @@
+{
+ "format":1,
+ "machines":{
+  "National_CF-3300":[
+   {
+    "cases":[
+     ["direct",["NEW","PRINT\"[R\";PEEK(&HFAF8);\"]\""]],
+     ["direct",["NEW","PRINT\"[R\";SQR(16);\"]\""]],
+     ["direct",["NEW","DIM Q(5):Q(3)=7:PRINT\"[R\";Q(3);\"]\""]]
+    ],
+    "params":{"batch":false,"boot":8.0,"cap_gap":2.5,"capture":"screen","cart":null,"cassette":null,"diska":null,"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":["","SCREEN 0"],"run_gap":null,"sentinel":null,"sentinel_capture":false,"step":2.5,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     " Ok                                      NEW                                     Ok                                      PRINT\"[R\";PEEK(&HFAF8);\"]\"              [R 0 ]                                  Ok                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              color   auto    goto    list    run    ",
+     " Ok                                      NEW                                     Ok                                      PRINT\"[R\";SQR(16);\"]\"                   [R 4 ]                                  Ok                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              color   auto    goto    list    run    ",
+     " Ok                                      NEW                                     Ok                                      DIM Q(5):Q(3)=7:PRINT\"[R\";Q(3);\"]\"      [R 7 ]                                  Ok                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              color   auto    goto    list    run    "
+    ]
+   }
+  ],
+  "Philips_VG_8020":[
+   {
+    "cases":[
+     ["direct",["NEW","PRINT\"[R\";PEEK(&HFAF8);\"]\""]],
+     ["direct",["NEW","PRINT\"[R\";SQR(16);\"]\""]],
+     ["direct",["NEW","DIM Q(5):Q(3)=7:PRINT\"[R\";Q(3);\"]\""]]
+    ],
+    "params":{"batch":false,"boot":8.0,"cap_gap":2.5,"capture":"screen","cart":null,"cassette":null,"diska":null,"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":["","SCREEN 0"],"run_gap":null,"sentinel":null,"sentinel_capture":false,"step":2.5,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     "  Ok                                      NEW                                     Ok                                      PRINT\"[R\";PEEK(&HFAF8);\"]\"              [R 0 ]                                  Ok                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              color  auto   goto   list   run       ",
+     "  Ok                                      NEW                                     Ok                                      PRINT\"[R\";SQR(16);\"]\"                   [R 4 ]                                  Ok                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              color  auto   goto   list   run       ",
+     "  Ok                                      NEW                                     Ok                                      DIM Q(5):Q(3)=7:PRINT\"[R\";Q(3);\"]\"      [R 7 ]                                  Ok                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              color  auto   goto   list   run       "
+    ]
+   }
+  ]
+ }
+}

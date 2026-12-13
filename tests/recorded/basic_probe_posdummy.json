@@ -1,0 +1,88 @@
+{
+ "format":1,
+ "machines":{
+  "Philips_VG_8020":[
+   {
+    "cases":[
+     ["direct",["SCREEN 0","NEW","PRINT \"[\";POS(0);\"]\""]]
+    ],
+    "params":{"batch":false,"boot":8.0,"cap_gap":2.5,"capture":"screen","cart":null,"cassette":null,"diska":null,"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":["CLS"],"run_gap":null,"sentinel":null,"sentinel_capture":false,"step":2.5,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     "  Ok                                      NEW                                     Ok                                      PRINT \"[\";POS(0);\"]\"                    [ 1 ]                                   Ok                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              color  auto   goto   list   run       "
+    ]
+   },
+   {
+    "cases":[
+     ["direct",["SCREEN 0","NEW","PRINT \"[\";POS(\"A\");\"]\""]]
+    ],
+    "params":{"batch":false,"boot":8.0,"cap_gap":2.5,"capture":"screen","cart":null,"cassette":null,"diska":null,"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":["CLS"],"run_gap":null,"sentinel":null,"sentinel_capture":false,"step":2.5,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     "  Ok                                      NEW                                     Ok                                      PRINT \"[\";POS(\"A\");\"]\"                  [ 1 ]                                   Ok                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              color  auto   goto   list   run       "
+    ]
+   },
+   {
+    "cases":[
+     ["direct",["SCREEN 0","NEW","PRINT \"[\";LPOS(\"A\");\"]\""]]
+    ],
+    "params":{"batch":false,"boot":8.0,"cap_gap":2.5,"capture":"screen","cart":null,"cassette":null,"diska":null,"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":["CLS"],"run_gap":null,"sentinel":null,"sentinel_capture":false,"step":2.5,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     "  Ok                                      NEW                                     Ok                                      PRINT \"[\";LPOS(\"A\");\"]\"                 [ 0 ]                                   Ok                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              color  auto   goto   list   run       "
+    ]
+   },
+   {
+    "cases":[
+     ["direct",["SCREEN 0","NEW","PRINT \"[\";POS(A$);\"]\""]]
+    ],
+    "params":{"batch":false,"boot":8.0,"cap_gap":2.5,"capture":"screen","cart":null,"cassette":null,"diska":null,"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":["CLS"],"run_gap":null,"sentinel":null,"sentinel_capture":false,"step":2.5,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     "  Ok                                      NEW                                     Ok                                      PRINT \"[\";POS(A$);\"]\"                   [ 1 ]                                   Ok                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              color  auto   goto   list   run       "
+    ]
+   },
+   {
+    "cases":[
+     ["direct",["SCREEN 0","NEW","PRINT \"[\";POS(\"\"+\"\");\"]\""]]
+    ],
+    "params":{"batch":false,"boot":8.0,"cap_gap":2.5,"capture":"screen","cart":null,"cassette":null,"diska":null,"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":["CLS"],"run_gap":null,"sentinel":null,"sentinel_capture":false,"step":2.5,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     "  Ok                                      NEW                                     Ok                                      PRINT \"[\";POS(\"\"+\"\");\"]\"                [ 1 ]                                   Ok                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              color  auto   goto   list   run       "
+    ]
+   },
+   {
+    "cases":[
+     ["direct",["SCREEN 0","NEW","PRINT \"[\";LPOS(A$+\"B\");\"]\""]]
+    ],
+    "params":{"batch":false,"boot":8.0,"cap_gap":2.5,"capture":"screen","cart":null,"cassette":null,"diska":null,"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":["CLS"],"run_gap":null,"sentinel":null,"sentinel_capture":false,"step":2.5,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     "  Ok                                      NEW                                     Ok                                      PRINT \"[\";LPOS(A$+\"B\");\"]\"              [ 0 ]                                   Ok                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              color  auto   goto   list   run       "
+    ]
+   },
+   {
+    "cases":[
+     ["direct",["SCREEN 0","NEW","PRINT \"[\";POS(1/0);\"]\""]]
+    ],
+    "params":{"batch":false,"boot":8.0,"cap_gap":2.5,"capture":"screen","cart":null,"cassette":null,"diska":null,"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":["CLS"],"run_gap":null,"sentinel":null,"sentinel_capture":false,"step":2.5,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     "  Ok                                      NEW                                     Ok                                      PRINT \"[\";POS(1/0);\"]\"                  [                                       Division by zero                        Ok                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      color  auto   goto   list   run       "
+    ]
+   },
+   {
+    "cases":[
+     ["direct",["SCREEN 0","NEW","PRINT \"[\";POS(CHR$(300));\"]\""]]
+    ],
+    "params":{"batch":false,"boot":8.0,"cap_gap":2.5,"capture":"screen","cart":null,"cassette":null,"diska":null,"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":["CLS"],"run_gap":null,"sentinel":null,"sentinel_capture":false,"step":2.5,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     "  Ok                                      NEW                                     Ok                                      PRINT \"[\";POS(CHR$(300));\"]\"            [                                       Illegal function call                   Ok                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      color  auto   goto   list   run       "
+    ]
+   },
+   {
+    "cases":[
+     ["direct",["SCREEN 0","NEW","PRINT \"[\";POS(-1);\"]\""]]
+    ],
+    "params":{"batch":false,"boot":8.0,"cap_gap":2.5,"capture":"screen","cart":null,"cassette":null,"diska":null,"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":["CLS"],"run_gap":null,"sentinel":null,"sentinel_capture":false,"step":2.5,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     "  Ok                                      NEW                                     Ok                                      PRINT \"[\";POS(-1);\"]\"                   [ 1 ]                                   Ok                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              color  auto   goto   list   run       "
+    ]
+   }
+  ]
+ }
+}

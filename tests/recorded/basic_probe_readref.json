@@ -1,0 +1,79 @@
+{
+ "format":1,
+ "machines":{
+  "Philips_VG_8020":[
+   {
+    "cases":[
+     ["d",["NEW","10 DIM A$(9):FOR I=1 TO 9:READ A$(I):NEXT","20 PRINT\"[OK\";FRE(\"\");LEN(A$(9));\"]\":END","100 DATA AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA","101 DATA AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA","102 DATA AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA","103 DATA AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA","104 DATA AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA","105 DATA AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA","106 DATA AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA","107 DATA AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA","108 DATA AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA","RUN"]]
+    ],
+    "params":{"batch":false,"boot":8.0,"cap_gap":2.5,"capture":"screen","cart":null,"cassette":null,"diska":null,"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":["CLS"],"run_gap":12.0,"sentinel":null,"sentinel_capture":false,"step":2.5,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     "  END                                     100 DATA AAAAAAAAAAAAAAAAAAAAAAAAAAAA   AAAAAAAAAAAA                            101 DATA AAAAAAAAAAAAAAAAAAAAAAAAAAAA   AAAAAAAAAAAA                            102 DATA AAAAAAAAAAAAAAAAAAAAAAAAAAAA   AAAAAAAAAAAA                            103 DATA AAAAAAAAAAAAAAAAAAAAAAAAAAAA   AAAAAAAAAAAA                            104 DATA AAAAAAAAAAAAAAAAAAAAAAAAAAAA   AAAAAAAAAAAA                            105 DATA AAAAAAAAAAAAAAAAAAAAAAAAAAAA   AAAAAAAAAAAA                            106 DATA AAAAAAAAAAAAAAAAAAAAAAAAAAAA   AAAAAAAAAAAA                            107 DATA AAAAAAAAAAAAAAAAAAAAAAAAAAAA   AAAAAAAAAAAA                            108 DATA AAAAAAAAAAAAAAAAAAAAAAAAAAAA   AAAAAAAAAAAA                            RUN                                     [OK 200  40 ]                           Ok                                                                              color  auto   goto   list   run       "
+    ]
+   },
+   {
+    "cases":[
+     ["d",["NEW","10 FOR I=1 TO 9:READ B$:NEXT","20 PRINT\"[OK\";FRE(\"\");LEN(B$);\"]\":END","100 DATA AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA","101 DATA AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA","102 DATA AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA","103 DATA AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA","104 DATA AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA","105 DATA AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA","106 DATA AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA","107 DATA AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA","108 DATA AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA","RUN"]]
+    ],
+    "params":{"batch":false,"boot":8.0,"cap_gap":2.5,"capture":"screen","cart":null,"cassette":null,"diska":null,"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":["CLS"],"run_gap":12.0,"sentinel":null,"sentinel_capture":false,"step":2.5,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     "                                          100 DATA AAAAAAAAAAAAAAAAAAAAAAAAAAAA   AAAAAAAAAAAA                            101 DATA AAAAAAAAAAAAAAAAAAAAAAAAAAAA   AAAAAAAAAAAA                            102 DATA AAAAAAAAAAAAAAAAAAAAAAAAAAAA   AAAAAAAAAAAA                            103 DATA AAAAAAAAAAAAAAAAAAAAAAAAAAAA   AAAAAAAAAAAA                            104 DATA AAAAAAAAAAAAAAAAAAAAAAAAAAAA   AAAAAAAAAAAA                            105 DATA AAAAAAAAAAAAAAAAAAAAAAAAAAAA   AAAAAAAAAAAA                            106 DATA AAAAAAAAAAAAAAAAAAAAAAAAAAAA   AAAAAAAAAAAA                            107 DATA AAAAAAAAAAAAAAAAAAAAAAAAAAAA   AAAAAAAAAAAA                            108 DATA AAAAAAAAAAAAAAAAAAAAAAAAAAAA   AAAAAAAAAAAA                            RUN                                     [OK 200  40 ]                           Ok                                                                              color  auto   goto   list   run       "
+    ]
+   },
+   {
+    "cases":[
+     ["d",["NEW","10 READ A$:MID$(A$,1,1)=\"Z\":RESTORE:READ B$","20 PRINT\"[OK\";B$;\"]\":END","30 DATA ABC","RUN"]]
+    ],
+    "params":{"batch":false,"boot":8.0,"cap_gap":2.5,"capture":"screen","cart":null,"cassette":null,"diska":null,"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":["CLS"],"run_gap":12.0,"sentinel":null,"sentinel_capture":false,"step":2.5,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     "  Ok                                      NEW                                     Ok                                      10 READ A$:MID$(A$,1,1)=\"Z\":RESTORE:R   EAD B$                                  20 PRINT\"[OK\";B$;\"]\":END                30 DATA ABC                             RUN                                     [OKABC]                                 Ok                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              color  auto   goto   list   run       "
+    ]
+   },
+   {
+    "cases":[
+     ["d",["NEW","10 READ A$:MID$(A$,1,1)=\"Z\":END","30 DATA ABC","RUN","LIST 30"]]
+    ],
+    "params":{"batch":false,"boot":8.0,"cap_gap":2.5,"capture":"screen","cart":null,"cassette":null,"diska":null,"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":["CLS"],"run_gap":12.0,"sentinel":null,"sentinel_capture":false,"step":2.5,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     "  Ok                                      NEW                                     Ok                                      10 READ A$:MID$(A$,1,1)=\"Z\":END         30 DATA ABC                             RUN                                     Ok                                      LIST 30                                 30 DATA ABC                             Ok                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              color  auto   goto   list   run       "
+    ]
+   },
+   {
+    "cases":[
+     ["d",["NEW","10 READ A$:LSET A$=\"Z\":RESTORE:READ B$","20 PRINT\"[OK\";B$;\"/\";A$;\"]\":END","30 DATA ABC","RUN"]]
+    ],
+    "params":{"batch":false,"boot":8.0,"cap_gap":2.5,"capture":"screen","cart":null,"cassette":null,"diska":null,"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":["CLS"],"run_gap":12.0,"sentinel":null,"sentinel_capture":false,"step":2.5,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     "  Ok                                      NEW                                     Ok                                      10 READ A$:LSET A$=\"Z\":RESTORE:READ B   $                                       20 PRINT\"[OK\";B$;\"/\";A$;\"]\":END         30 DATA ABC                             RUN                                     Illegal function call in 10             Ok                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              color  auto   goto   list   run       "
+    ]
+   },
+   {
+    "cases":[
+     ["d",["NEW","10 READ A$:RSET A$=\"Z\":RESTORE:READ B$","20 PRINT\"[OK\";B$;\"/\";A$;\"]\":END","30 DATA ABC","RUN"]]
+    ],
+    "params":{"batch":false,"boot":8.0,"cap_gap":2.5,"capture":"screen","cart":null,"cassette":null,"diska":null,"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":["CLS"],"run_gap":12.0,"sentinel":null,"sentinel_capture":false,"step":2.5,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     "  Ok                                      NEW                                     Ok                                      10 READ A$:RSET A$=\"Z\":RESTORE:READ B   $                                       20 PRINT\"[OK\";B$;\"/\";A$;\"]\":END         30 DATA ABC                             RUN                                     Illegal function call in 10             Ok                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              color  auto   goto   list   run       "
+    ]
+   },
+   {
+    "cases":[
+     ["d",["NEW","10 CLEAR 10:READ A$","15 B$=STRING$(10,\"X\")","16 MID$(A$,1,1)=\"Z\"","20 PRINT\"[OK\";A$;\"]\":END","30 DATA ABCDE","RUN"]]
+    ],
+    "params":{"batch":false,"boot":8.0,"cap_gap":2.5,"capture":"screen","cart":null,"cassette":null,"diska":null,"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":["CLS"],"run_gap":12.0,"sentinel":null,"sentinel_capture":false,"step":2.5,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     "  Ok                                      NEW                                     Ok                                      10 CLEAR 10:READ A$                     15 B$=STRING$(10,\"X\")                   16 MID$(A$,1,1)=\"Z\"                     20 PRINT\"[OK\";A$;\"]\":END                30 DATA ABCDE                           RUN                                     Out of string space in 16               Ok                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      color  auto   goto   list   run       "
+    ]
+   },
+   {
+    "cases":[
+     ["d",["NEW","10 READ A$:PRINT\"[R\";A$;\"]\":END","30 DATA ABC","RUN","40 REM","PRINT\"[OK\";A$;\"]\""]]
+    ],
+    "params":{"batch":false,"boot":8.0,"cap_gap":2.5,"capture":"screen","cart":null,"cassette":null,"diska":null,"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":["CLS"],"run_gap":12.0,"sentinel":null,"sentinel_capture":false,"step":2.5,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     "  Ok                                      NEW                                     Ok                                      10 READ A$:PRINT\"[R\";A$;\"]\":END         30 DATA ABC                             RUN                                     [RABC]                                  Ok                                      40 REM                                  PRINT\"[OK\";A$;\"]\"                       [OK]                                    Ok                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              color  auto   goto   list   run       "
+    ]
+   }
+  ]
+ }
+}

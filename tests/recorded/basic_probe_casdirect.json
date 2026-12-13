@@ -1,0 +1,90 @@
+{
+ "format":1,
+ "machines":{
+  "National_CF-3300":[
+   {
+    "cases":[
+     ["direct",["NEW","LOAD\"DIR.BAS\"","@WAIT6","LIST"]]
+    ],
+    "params":{"batch":false,"boot":8.0,"cap_gap":2.5,"capture":"screen","cart":null,"cassette":null,"diska":{"sha256":"e6fd2bce0ea2e36a40bcd8efd9238145b86ee55db5bcaf7cc1f1012c173ed417"},"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":["","SCREEN 0"],"run_gap":null,"sentinel":null,"sentinel_capture":false,"step":2.5,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     " Ok                                      NEW                                     Ok                                      LOAD\"DIR.BAS\"                           Direct statement in file                Ok                                      LIST                                    10 PRINT\"A\"                             Ok                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      color   auto    goto    list    run    "
+    ]
+   },
+   {
+    "cases":[
+     ["direct",["NEW","5 REM","MERGE\"DIR.BAS\"","@WAIT6","LIST"]]
+    ],
+    "params":{"batch":false,"boot":8.0,"cap_gap":2.5,"capture":"screen","cart":null,"cassette":null,"diska":{"sha256":"e6fd2bce0ea2e36a40bcd8efd9238145b86ee55db5bcaf7cc1f1012c173ed417"},"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":["","SCREEN 0"],"run_gap":null,"sentinel":null,"sentinel_capture":false,"step":2.5,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     " Ok                                      NEW                                     Ok                                      5 REM                                   MERGE\"DIR.BAS\"                          Direct statement in file                Ok                                      LIST                                    5 REM                                   10 PRINT\"A\"                             Ok                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      color   auto    goto    list    run    "
+    ]
+   },
+   {
+    "cases":[
+     ["direct",["NEW","10 ON ERROR GOTO 90","15 LOAD\"DIR.BAS\"","30 PRINT\"[N\";1;\"]\":END","90 PRINT\"[E\";ERR;ERL;\"]\":END","RUN","@WAIT6","LIST"]]
+    ],
+    "params":{"batch":false,"boot":8.0,"cap_gap":2.5,"capture":"screen","cart":null,"cassette":null,"diska":{"sha256":"e6fd2bce0ea2e36a40bcd8efd9238145b86ee55db5bcaf7cc1f1012c173ed417"},"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":["","SCREEN 0"],"run_gap":null,"sentinel":null,"sentinel_capture":false,"step":2.5,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     " Ok                                      NEW                                     Ok                                      10 ON ERROR GOTO 90                     15 LOAD\"DIR.BAS\"                        30 PRINT\"[N\";1;\"]\":END                  90 PRINT\"[E\";ERR;ERL;\"]\":END            RUN                                     Direct statement in file                Ok                                      LIST                                    10 PRINT\"A\"                             Ok                                                                                                                                                                                                                                                                                                                                                                                                                                                      color   auto    goto    list    run    "
+    ]
+   },
+   {
+    "cases":[
+     ["direct",["NEW","10 ON ERROR GOTO 90","15 MERGE\"DIR.BAS\"","20 PRINT\"[N\";1;\"]\":END","90 PRINT\"[E\";ERR;ERL;\"]\":END","RUN","@WAIT6","LIST"]]
+    ],
+    "params":{"batch":false,"boot":8.0,"cap_gap":2.5,"capture":"screen","cart":null,"cassette":null,"diska":{"sha256":"e6fd2bce0ea2e36a40bcd8efd9238145b86ee55db5bcaf7cc1f1012c173ed417"},"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":["","SCREEN 0"],"run_gap":null,"sentinel":null,"sentinel_capture":false,"step":2.5,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     " Ok                                      NEW                                     Ok                                      10 ON ERROR GOTO 90                     15 MERGE\"DIR.BAS\"                       20 PRINT\"[N\";1;\"]\":END                  90 PRINT\"[E\";ERR;ERL;\"]\":END            RUN                                     Direct statement in file                Ok                                      LIST                                    10 PRINT\"A\"                             15 MERGE\"DIR.BAS\"                       20 PRINT\"[N\";1;\"]\":END                  90 PRINT\"[E\";ERR;ERL;\"]\":END            Ok                                                                                                                                                                                                                                                                                                                              color   auto    goto    list    run    "
+    ]
+   },
+   {
+    "cases":[
+     ["direct",["NEW","5 REM","LOAD\"BIN.BIN\"","@WAIT6","LIST"]]
+    ],
+    "params":{"batch":false,"boot":8.0,"cap_gap":2.5,"capture":"screen","cart":null,"cassette":null,"diska":{"sha256":"e6fd2bce0ea2e36a40bcd8efd9238145b86ee55db5bcaf7cc1f1012c173ed417"},"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":["","SCREEN 0"],"run_gap":null,"sentinel":null,"sentinel_capture":false,"step":2.5,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     " Ok                                      NEW                                     Ok                                      5 REM                                   LOAD\"BIN.BIN\"                           Direct statement in file                Ok                                      LIST                                    Ok                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      color   auto    goto    list    run    "
+    ]
+   }
+  ],
+  "Philips_VG_8020":[
+   {
+    "cases":[
+     ["direct",["NEW","LOAD\"CAS:X\"","@WAIT30","LIST"]]
+    ],
+    "params":{"batch":false,"boot":8.0,"cap_gap":2.5,"capture":"screen","cart":null,"cassette":{"sha256":"e22bf7a30972ad2488df9946a411fb85cb5958517989ea648f50a9f4cb6b3d41"},"diska":null,"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":["","SCREEN 0"],"run_gap":null,"sentinel":null,"sentinel_capture":false,"step":2.5,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     "  Ok                                      NEW                                     Ok                                      LOAD\"CAS:X\"                             Found:X                                 Direct statement in file                Ok                                      LIST                                    10 PRINT\"A\"                             Ok                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              color  auto   goto   list   run       "
+    ]
+   },
+   {
+    "cases":[
+     ["direct",["NEW","5 REM","MERGE\"CAS:X\"","@WAIT30","LIST"]]
+    ],
+    "params":{"batch":false,"boot":8.0,"cap_gap":2.5,"capture":"screen","cart":null,"cassette":{"sha256":"e22bf7a30972ad2488df9946a411fb85cb5958517989ea648f50a9f4cb6b3d41"},"diska":null,"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":["","SCREEN 0"],"run_gap":null,"sentinel":null,"sentinel_capture":false,"step":2.5,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     "  Ok                                      NEW                                     Ok                                      5 REM                                   MERGE\"CAS:X\"                            Found:X                                 Direct statement in file                Ok                                      LIST                                    5 REM                                   10 PRINT\"A\"                             Ok                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              color  auto   goto   list   run       "
+    ]
+   },
+   {
+    "cases":[
+     ["direct",["NEW","10 ON ERROR GOTO 90","15 LOAD\"CAS:X\"","30 PRINT\"[N\";1;\"]\":END","90 PRINT\"[E\";ERR;ERL;\"]\":END","RUN","@WAIT30","LIST"]]
+    ],
+    "params":{"batch":false,"boot":8.0,"cap_gap":2.5,"capture":"screen","cart":null,"cassette":{"sha256":"e22bf7a30972ad2488df9946a411fb85cb5958517989ea648f50a9f4cb6b3d41"},"diska":null,"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":["","SCREEN 0"],"run_gap":null,"sentinel":null,"sentinel_capture":false,"step":2.5,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     "  Ok                                      NEW                                     Ok                                      10 ON ERROR GOTO 90                     15 LOAD\"CAS:X\"                          30 PRINT\"[N\";1;\"]\":END                  90 PRINT\"[E\";ERR;ERL;\"]\":END            RUN                                     Direct statement in file                Ok                                      LIST                                    10 PRINT\"A\"                             Ok                                                                                                                                                                                                                                                                                                                                                                                                                                                      color  auto   goto   list   run       "
+    ]
+   },
+   {
+    "cases":[
+     ["direct",["NEW","10 ON ERROR GOTO 90","15 MERGE\"CAS:X\"","20 PRINT\"[N\";1;\"]\":END","90 PRINT\"[E\";ERR;ERL;\"]\":END","RUN","@WAIT30","LIST"]]
+    ],
+    "params":{"batch":false,"boot":8.0,"cap_gap":2.5,"capture":"screen","cart":null,"cassette":{"sha256":"e22bf7a30972ad2488df9946a411fb85cb5958517989ea648f50a9f4cb6b3d41"},"diska":null,"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":["","SCREEN 0"],"run_gap":null,"sentinel":null,"sentinel_capture":false,"step":2.5,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     "  Ok                                      NEW                                     Ok                                      10 ON ERROR GOTO 90                     15 MERGE\"CAS:X\"                         20 PRINT\"[N\";1;\"]\":END                  90 PRINT\"[E\";ERR;ERL;\"]\":END            RUN                                     Direct statement in file                Ok                                      LIST                                    10 PRINT\"A\"                             15 MERGE\"CAS:X\"                         20 PRINT\"[N\";1;\"]\":END                  90 PRINT\"[E\";ERR;ERL;\"]\":END            Ok                                                                                                                                                                                                                                                                                                                              color  auto   goto   list   run       "
+    ]
+   }
+  ]
+ }
+}

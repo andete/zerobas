@@ -1,0 +1,108 @@
+{
+ "format":1,
+ "machines":{
+  "National_CF-3300":[
+   {
+    "cases":[
+     ["direct",["PRINT DSKF(2)",""]]
+    ],
+    "params":{"batch":false,"boot":14.0,"cap_gap":2.5,"capture":"screen","cart":null,"cassette":null,"diska":{"sha256":"9d724234530dea8bf4420e4b719a5d78d19724febb3b680b8fc4c4565f6ae05d"},"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":["","SCREEN 0:WIDTH 40"],"run_gap":8.0,"sentinel":null,"sentinel_capture":false,"step":4.0,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     "Ok                                      PRINT DSKF(2)                                                                   Insert diskette for drive B:            and strike a key when ready              706                                    Ok                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      color   auto    goto    list    run     "
+    ]
+   },
+   {
+    "cases":[
+     ["direct",["A$=DSKI$(2,0):PRINT LEN(A$)",""]]
+    ],
+    "params":{"batch":false,"boot":14.0,"cap_gap":2.5,"capture":"screen","cart":null,"cassette":null,"diska":{"sha256":"9d724234530dea8bf4420e4b719a5d78d19724febb3b680b8fc4c4565f6ae05d"},"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":["","SCREEN 0:WIDTH 40"],"run_gap":8.0,"sentinel":null,"sentinel_capture":false,"step":4.0,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     "Ok                                      A$=DSKI$(2,0):PRINT LEN(A$)                                                     Insert diskette for drive B:            and strike a key when ready              0                                      Ok                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      color   auto    goto    list    run     "
+    ]
+   },
+   {
+    "cases":[
+     ["direct",["DSKO$ 2,700",""]]
+    ],
+    "media":{"diska":"eNrt1ztPU2EYwPGHXmgpLS1eEW9HZhyEicUEEgJdwNBjQjAOGjEaMRjYdPEj6Obo7KdgdcPP4eLKQq3YAUgHtzfS3294h/PPu7wnz7n8PP60tbyxvrTYyaJQGInCu/haPirGWBQi4vB7cIE9/nbU7RZ/dfuaTgRgWHj+AwynfLmTZz1L7bXsbOn9/1UjVtvZiXwzP9dLMd1bH22srwzeX46F0/3PD+YZo9Hq97mBvRKT/T4/sFfD6woAAODfjSRWSKyYWCmxcmKjiVUSqyY2llgtsfHE6ok1EptIrJlYK7HV7Z2d3ezl3u7b7P323u7zZ/v3X7zef3OvUfNtBBfdcRw8OIiDh1tzcXjq8tRxjBSKpfJopTpWG683JpqtyUuXr1y9dn3qxvTNW7fv3HV08N/rTnysxZesXjicbX5wHDBc89/8O//xY7Zu/mHI5r/Rm//PM0/mXz2dcRoAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA6eXLnTzrWWqvZWdLIaIasdrOTuSb+bleiune+mhjfWXw/nIsnO6LnXN9NFr9PjewV2Ky3+cH9mo03T4AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAC4UH4DpY2jNQ=="},
+    "params":{"batch":false,"boot":14.0,"cap_gap":2.5,"capture":"screen","cart":null,"cassette":null,"diska":{"sha256":"9d724234530dea8bf4420e4b719a5d78d19724febb3b680b8fc4c4565f6ae05d"},"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":["","SCREEN 0:WIDTH 40"],"run_gap":8.0,"sentinel":null,"sentinel_capture":false,"step":4.0,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     "Ok                                      DSKO$ 2,700                                                                     Insert diskette for drive B:            and strike a key when ready             Ok                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              color   auto    goto    list    run     "
+    ]
+   },
+   {
+    "cases":[
+     ["direct",["FILES\"B:\"",""]]
+    ],
+    "params":{"batch":false,"boot":14.0,"cap_gap":2.5,"capture":"screen","cart":null,"cassette":null,"diska":{"sha256":"9d724234530dea8bf4420e4b719a5d78d19724febb3b680b8fc4c4565f6ae05d"},"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":["","SCREEN 0:WIDTH 40"],"run_gap":8.0,"sentinel":null,"sentinel_capture":false,"step":4.0,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     "Ok                                      FILES\"B:\"                                                                       Insert diskette for drive B:            and strike a key when ready             TEST    .BIN HI      .TXT PROG    .BIN  PROG    .BAS PROG2   .BAS PROG3   .BAS  Ok                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              color   auto    goto    list    run     "
+    ]
+   },
+   {
+    "cases":[
+     ["direct",["FILES\"B:\"","","FILES\"A:\"",""]]
+    ],
+    "params":{"batch":false,"boot":14.0,"cap_gap":2.5,"capture":"screen","cart":null,"cassette":null,"diska":{"sha256":"9d724234530dea8bf4420e4b719a5d78d19724febb3b680b8fc4c4565f6ae05d"},"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":["","SCREEN 0:WIDTH 40"],"run_gap":8.0,"sentinel":null,"sentinel_capture":false,"step":4.0,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     "Ok                                      FILES\"B:\"                                                                       Insert diskette for drive B:            and strike a key when ready             TEST    .BIN HI      .TXT PROG    .BIN  PROG    .BAS PROG2   .BAS PROG3   .BAS  Ok                                      FILES\"A:\"                                                                       Insert diskette for drive A:            and strike a key when ready             TEST    .BIN HI      .TXT PROG    .BIN  PROG    .BAS PROG2   .BAS PROG3   .BAS  Ok                                                                                                                                                                                                                                                                                                                                                                      color   auto    goto    list    run     "
+    ]
+   },
+   {
+    "cases":[
+     ["direct",["FILES\"B:\"","","FILES\"B:\"",""]]
+    ],
+    "params":{"batch":false,"boot":14.0,"cap_gap":2.5,"capture":"screen","cart":null,"cassette":null,"diska":{"sha256":"9d724234530dea8bf4420e4b719a5d78d19724febb3b680b8fc4c4565f6ae05d"},"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":["","SCREEN 0:WIDTH 40"],"run_gap":8.0,"sentinel":null,"sentinel_capture":false,"step":4.0,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     "Ok                                      FILES\"B:\"                                                                       Insert diskette for drive B:            and strike a key when ready             TEST    .BIN HI      .TXT PROG    .BIN  PROG    .BAS PROG2   .BAS PROG3   .BAS  Ok                                      FILES\"B:\"                               TEST    .BIN HI      .TXT PROG    .BIN  PROG    .BAS PROG2   .BAS PROG3   .BAS  Ok                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              color   auto    goto    list    run     "
+    ]
+   },
+   {
+    "cases":[
+     ["direct",["FILES\"B:\"","","FILES",""]]
+    ],
+    "params":{"batch":false,"boot":14.0,"cap_gap":2.5,"capture":"screen","cart":null,"cassette":null,"diska":{"sha256":"9d724234530dea8bf4420e4b719a5d78d19724febb3b680b8fc4c4565f6ae05d"},"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":["","SCREEN 0:WIDTH 40"],"run_gap":8.0,"sentinel":null,"sentinel_capture":false,"step":4.0,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     "Ok                                      FILES\"B:\"                                                                       Insert diskette for drive B:            and strike a key when ready             TEST    .BIN HI      .TXT PROG    .BIN  PROG    .BAS PROG2   .BAS PROG3   .BAS  Ok                                      FILES                                                                           Insert diskette for drive A:            and strike a key when ready             TEST    .BIN HI      .TXT PROG    .BIN  PROG    .BAS PROG2   .BAS PROG3   .BAS  Ok                                                                                                                                                                                                                                                                                                                                                                      color   auto    goto    list    run     "
+    ]
+   },
+   {
+    "cases":[
+     ["direct",["FILES\"B:\"","","PRINT DSKF(0)",""]]
+    ],
+    "params":{"batch":false,"boot":14.0,"cap_gap":2.5,"capture":"screen","cart":null,"cassette":null,"diska":{"sha256":"9d724234530dea8bf4420e4b719a5d78d19724febb3b680b8fc4c4565f6ae05d"},"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":["","SCREEN 0:WIDTH 40"],"run_gap":8.0,"sentinel":null,"sentinel_capture":false,"step":4.0,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     "Ok                                      FILES\"B:\"                                                                       Insert diskette for drive B:            and strike a key when ready             TEST    .BIN HI      .TXT PROG    .BIN  PROG    .BAS PROG2   .BAS PROG3   .BAS  Ok                                      PRINT DSKF(0)                                                                   Insert diskette for drive A:            and strike a key when ready              706                                    Ok                                                                                                                                                                                                                                                                                                                                                                                                              color   auto    goto    list    run     "
+    ]
+   },
+   {
+    "cases":[
+     ["direct",["NEW","10 REM Q","SAVE\"B:Q\"","","FILES\"A:\"",""]]
+    ],
+    "media":{"diska":"eNrt279LFnEcB/Cv56/nUR8fLUuzX6etNqRTS5Qg6pKpjyBGSpFRZBi6JULQ0BKUTTUEQU1t/QcOITVlS/9BU1GCkyTP06OJaDi0Xfm8XsNx3Ptu+H6O93E33Nf8k7GeoYHuC8NxiKKyEN0NLyvXykM6RCGE5Q+BfWzkzVqhUL5S2GYkACXC8x+gNOV6hnNxUXf/xXh3Uvz+S4XQ1x9vyo3m/sgrQmtxe2looHfv6yvD2Z35xgfmLlWhYSvv3DOvDo1bedeeeSpki9vBeNuutC2VDrVuLwAAwLayhEUJK09YRcIqE1aVsOqEpRKWTlhNwmoTVpewTMLqE5ZNWEPC+ianpqbjGzPTd+J7kzPT167Onr5+a/Z2W6bGuxHsd/mweGYxLJ4b6wzLOw635ENZVF5RWVWdStfU1mXqsw2NBw42HTrc3HKk9eix4ydOGh389wr192vCs7guWu7IzhkHlFb/s7/7Hz511Ok/lFj/M8X+L7Rf7rp5pd00oMT6ny72/3E8uLFbQjYX+2UiTLydeP4t5JfG86MherratNIbvV9fXAmrH/Mvrp2aLw4ltP1c+P65sDQ+N/o6Glndec6r+Yeh4nx+/d168/y/P74HPx6thB2r98MHAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA8Hd+ATqwZUc="},
+    "params":{"batch":false,"boot":14.0,"cap_gap":2.5,"capture":"screen","cart":null,"cassette":null,"diska":{"sha256":"9d724234530dea8bf4420e4b719a5d78d19724febb3b680b8fc4c4565f6ae05d"},"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":["","SCREEN 0:WIDTH 40"],"run_gap":8.0,"sentinel":null,"sentinel_capture":false,"step":4.0,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     "Ok                                      NEW                                     Ok                                      10 REM Q                                SAVE\"B:Q\"                                                                       Insert diskette for drive B:            and strike a key when ready             Ok                                      FILES\"A:\"                                                                       Insert diskette for drive A:            and strike a key when ready             TEST    .BIN HI      .TXT PROG    .BIN  PROG    .BAS PROG2   .BAS PROG3   .BAS  Q                                       Ok                                                                                                                                                                                                                                                                                      color   auto    goto    list    run     "
+    ]
+   },
+   {
+    "cases":[
+     ["direct",["LOAD\"B:PROG.BAS\"","","LIST",""]]
+    ],
+    "params":{"batch":false,"boot":14.0,"cap_gap":2.5,"capture":"screen","cart":null,"cassette":null,"diska":{"sha256":"9d724234530dea8bf4420e4b719a5d78d19724febb3b680b8fc4c4565f6ae05d"},"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":["","SCREEN 0:WIDTH 40"],"run_gap":8.0,"sentinel":null,"sentinel_capture":false,"step":4.0,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     "Ok                                      LOAD\"B:PROG.BAS\"                                                                Insert diskette for drive B:            and strike a key when ready             Ok                                      LIST                                    10 POKE &HD002,123                      Ok                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      color   auto    goto    list    run     "
+    ]
+   },
+   {
+    "cases":[
+     ["direct",["PRINT \"QQ\";:PRINT DSKF(2)",""]]
+    ],
+    "params":{"batch":false,"boot":14.0,"cap_gap":2.5,"capture":"screen","cart":null,"cassette":null,"diska":{"sha256":"9d724234530dea8bf4420e4b719a5d78d19724febb3b680b8fc4c4565f6ae05d"},"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":["","SCREEN 0:WIDTH 40"],"run_gap":8.0,"sentinel":null,"sentinel_capture":false,"step":4.0,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     "Ok                                      PRINT \"QQ\";:PRINT DSKF(2)               QQ                                      Insert diskette for drive B:            and strike a key when ready              706                                    Ok                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      color   auto    goto    list    run     "
+    ]
+   }
+  ]
+ }
+}

@@ -1,0 +1,70 @@
+{
+ "format":1,
+ "machines":{
+  "National_CF-3300":[
+   {
+    "cases":[
+     ["direct",["10 ON ERROR GOTO 90","20 FILES \" \"","30 PRINT:PRINT \"[OK]\":END","90 PRINT \"ERR\";ERR:END","RUN"]]
+    ],
+    "params":{"batch":false,"boot":14.0,"cap_gap":2.5,"capture":"screen","cart":null,"cassette":null,"diska":{"sha256":"9d724234530dea8bf4420e4b719a5d78d19724febb3b680b8fc4c4565f6ae05d"},"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":["","SCREEN 0:WIDTH 40"],"run_gap":20.0,"sentinel":null,"sentinel_capture":false,"step":4.5,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     "Ok                                      10 ON ERROR GOTO 90                     20 FILES \" \"                            30 PRINT:PRINT \"[OK]\":END               90 PRINT \"ERR\";ERR:END                  RUN                                     TEST    .BIN HI      .TXT PROG    .BIN  PROG    .BAS PROG2   .BAS PROG3   .BAS                                          [OK]                                    Ok                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      color   auto    goto    list    run     "
+    ]
+   },
+   {
+    "cases":[
+     ["direct",["10 ON ERROR GOTO 90","20 FILES \"\"","30 PRINT:PRINT \"[OK]\":END","90 PRINT \"ERR\";ERR:END","RUN"]]
+    ],
+    "params":{"batch":false,"boot":14.0,"cap_gap":2.5,"capture":"screen","cart":null,"cassette":null,"diska":{"sha256":"9d724234530dea8bf4420e4b719a5d78d19724febb3b680b8fc4c4565f6ae05d"},"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":["","SCREEN 0:WIDTH 40"],"run_gap":20.0,"sentinel":null,"sentinel_capture":false,"step":4.5,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     "Ok                                      10 ON ERROR GOTO 90                     20 FILES \"\"                             30 PRINT:PRINT \"[OK]\":END               90 PRINT \"ERR\";ERR:END                  RUN                                     ERR 56                                  Ok                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              color   auto    goto    list    run     "
+    ]
+   },
+   {
+    "cases":[
+     ["direct",["10 ON ERROR GOTO 90","20 FILES \"A:\"","30 PRINT:PRINT \"[OK]\":END","90 PRINT \"ERR\";ERR:END","RUN"]]
+    ],
+    "params":{"batch":false,"boot":14.0,"cap_gap":2.5,"capture":"screen","cart":null,"cassette":null,"diska":{"sha256":"9d724234530dea8bf4420e4b719a5d78d19724febb3b680b8fc4c4565f6ae05d"},"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":["","SCREEN 0:WIDTH 40"],"run_gap":20.0,"sentinel":null,"sentinel_capture":false,"step":4.5,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     "Ok                                      10 ON ERROR GOTO 90                     20 FILES \"A:\"                           30 PRINT:PRINT \"[OK]\":END               90 PRINT \"ERR\";ERR:END                  RUN                                     TEST    .BIN HI      .TXT PROG    .BIN  PROG    .BAS PROG2   .BAS PROG3   .BAS                                          [OK]                                    Ok                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      color   auto    goto    list    run     "
+    ]
+   },
+   {
+    "cases":[
+     ["direct",["10 ON ERROR GOTO 90","20 FILES \"a:\"","30 PRINT:PRINT \"[OK]\":END","90 PRINT \"ERR\";ERR:END","RUN"]]
+    ],
+    "params":{"batch":false,"boot":14.0,"cap_gap":2.5,"capture":"screen","cart":null,"cassette":null,"diska":{"sha256":"9d724234530dea8bf4420e4b719a5d78d19724febb3b680b8fc4c4565f6ae05d"},"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":["","SCREEN 0:WIDTH 40"],"run_gap":20.0,"sentinel":null,"sentinel_capture":false,"step":4.5,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     "Ok                                      10 ON ERROR GOTO 90                     20 FILES \"a:\"                           30 PRINT:PRINT \"[OK]\":END               90 PRINT \"ERR\";ERR:END                  RUN                                     TEST    .BIN HI      .TXT PROG    .BIN  PROG    .BAS PROG2   .BAS PROG3   .BAS                                          [OK]                                    Ok                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      color   auto    goto    list    run     "
+    ]
+   },
+   {
+    "cases":[
+     ["direct",["10 ON ERROR GOTO 90","20 FILES \"A: \"","30 PRINT:PRINT \"[OK]\":END","90 PRINT \"ERR\";ERR:END","RUN"]]
+    ],
+    "params":{"batch":false,"boot":14.0,"cap_gap":2.5,"capture":"screen","cart":null,"cassette":null,"diska":{"sha256":"9d724234530dea8bf4420e4b719a5d78d19724febb3b680b8fc4c4565f6ae05d"},"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":["","SCREEN 0:WIDTH 40"],"run_gap":20.0,"sentinel":null,"sentinel_capture":false,"step":4.5,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     "Ok                                      10 ON ERROR GOTO 90                     20 FILES \"A: \"                          30 PRINT:PRINT \"[OK]\":END               90 PRINT \"ERR\";ERR:END                  RUN                                     TEST    .BIN HI      .TXT PROG    .BIN  PROG    .BAS PROG2   .BAS PROG3   .BAS                                          [OK]                                    Ok                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      color   auto    goto    list    run     "
+    ]
+   },
+   {
+    "cases":[
+     ["direct",["10 ON ERROR GOTO 90","20 FILES \"Q:\"","30 PRINT:PRINT \"[OK]\":END","90 PRINT \"ERR\";ERR:END","RUN"]]
+    ],
+    "params":{"batch":false,"boot":14.0,"cap_gap":2.5,"capture":"screen","cart":null,"cassette":null,"diska":{"sha256":"9d724234530dea8bf4420e4b719a5d78d19724febb3b680b8fc4c4565f6ae05d"},"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":["","SCREEN 0:WIDTH 40"],"run_gap":20.0,"sentinel":null,"sentinel_capture":false,"step":4.5,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     "Ok                                      10 ON ERROR GOTO 90                     20 FILES \"Q:\"                           30 PRINT:PRINT \"[OK]\":END               90 PRINT \"ERR\";ERR:END                  RUN                                     ERR 62                                  Ok                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              color   auto    goto    list    run     "
+    ]
+   },
+   {
+    "cases":[
+     ["direct",["10 ON ERROR GOTO 90","20 FILES \"HI.*\"","30 PRINT:PRINT \"[OK]\":END","90 PRINT \"ERR\";ERR:END","RUN"]]
+    ],
+    "params":{"batch":false,"boot":14.0,"cap_gap":2.5,"capture":"screen","cart":null,"cassette":null,"diska":{"sha256":"9d724234530dea8bf4420e4b719a5d78d19724febb3b680b8fc4c4565f6ae05d"},"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":["","SCREEN 0:WIDTH 40"],"run_gap":20.0,"sentinel":null,"sentinel_capture":false,"step":4.5,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     "Ok                                      10 ON ERROR GOTO 90                     20 FILES \"HI.*\"                         30 PRINT:PRINT \"[OK]\":END               90 PRINT \"ERR\";ERR:END                  RUN                                     HI      .TXT                            [OK]                                    Ok                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      color   auto    goto    list    run     "
+    ]
+   }
+  ]
+ }
+}

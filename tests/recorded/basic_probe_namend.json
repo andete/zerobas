@@ -1,0 +1,61 @@
+{
+ "format":1,
+ "machines":{
+  "Philips_VG_8020":[
+   {
+    "cases":[
+     ["direct",["NEW","10 ON ERROR GOTO 90","20 NAME\"X.DAT\"AS 5","30 PRINT\"<0>\":END","90 PRINT\"<\";ERR;\">\":END","RUN"]]
+    ],
+    "params":{"batch":false,"boot":8.0,"cap_gap":10.0,"capture":"screen","cart":null,"cassette":null,"diska":null,"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":[],"run_gap":null,"sentinel":null,"sentinel_capture":false,"step":6.0,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     "  MSX BASIC version 1.0                   Copyright 1983 by Microsoft             28815 Bytes free                        Ok                                      NEW                                     Ok                                      10 ON ERROR GOTO 90                     20 NAME\"X.DAT\"AS 5                      30 PRINT\"<0>\":END                       90 PRINT\"<\";ERR;\">\":END                 RUN                                     < 5 >                                   Ok                                                                                                                                                                                                                                                                                                                                                                                                                                                      color  auto   goto   list   run       "
+    ]
+   },
+   {
+    "cases":[
+     ["direct",["NEW","10 ON ERROR GOTO 90","20 NAME 5 AS\"X.DAT\"","30 PRINT\"<0>\":END","90 PRINT\"<\";ERR;\">\":END","RUN"]]
+    ],
+    "params":{"batch":false,"boot":8.0,"cap_gap":10.0,"capture":"screen","cart":null,"cassette":null,"diska":null,"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":[],"run_gap":null,"sentinel":null,"sentinel_capture":false,"step":6.0,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     "  MSX BASIC version 1.0                   Copyright 1983 by Microsoft             28815 Bytes free                        Ok                                      NEW                                     Ok                                      10 ON ERROR GOTO 90                     20 NAME 5 AS\"X.DAT\"                     30 PRINT\"<0>\":END                       90 PRINT\"<\";ERR;\">\":END                 RUN                                     < 5 >                                   Ok                                                                                                                                                                                                                                                                                                                                                                                                                                                      color  auto   goto   list   run       "
+    ]
+   },
+   {
+    "cases":[
+     ["direct",["NEW","10 ON ERROR GOTO 90","20 NAME\"A.DAT\"AS\"B.DAT\"","30 PRINT\"<0>\":END","90 PRINT\"<\";ERR;\">\":END","RUN"]]
+    ],
+    "params":{"batch":false,"boot":8.0,"cap_gap":10.0,"capture":"screen","cart":null,"cassette":null,"diska":null,"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":[],"run_gap":null,"sentinel":null,"sentinel_capture":false,"step":6.0,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     "  MSX BASIC version 1.0                   Copyright 1983 by Microsoft             28815 Bytes free                        Ok                                      NEW                                     Ok                                      10 ON ERROR GOTO 90                     20 NAME\"A.DAT\"AS\"B.DAT\"                 30 PRINT\"<0>\":END                       90 PRINT\"<\";ERR;\">\":END                 RUN                                     < 5 >                                   Ok                                                                                                                                                                                                                                                                                                                                                                                                                                                      color  auto   goto   list   run       "
+    ]
+   },
+   {
+    "cases":[
+     ["direct",["NEW","10 ON ERROR GOTO 90","20 KILL 5","30 PRINT\"<0>\":END","90 PRINT\"<\";ERR;\">\":END","RUN"]]
+    ],
+    "params":{"batch":false,"boot":8.0,"cap_gap":10.0,"capture":"screen","cart":null,"cassette":null,"diska":null,"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":[],"run_gap":null,"sentinel":null,"sentinel_capture":false,"step":6.0,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     "  MSX BASIC version 1.0                   Copyright 1983 by Microsoft             28815 Bytes free                        Ok                                      NEW                                     Ok                                      10 ON ERROR GOTO 90                     20 KILL 5                               30 PRINT\"<0>\":END                       90 PRINT\"<\";ERR;\">\":END                 RUN                                     < 5 >                                   Ok                                                                                                                                                                                                                                                                                                                                                                                                                                                      color  auto   goto   list   run       "
+    ]
+   },
+   {
+    "cases":[
+     ["direct",["NEW","10 ON ERROR GOTO 90","20 OPEN 5 AS #1","30 PRINT\"<0>\":END","90 PRINT\"<\";ERR;\">\":END","RUN"]]
+    ],
+    "params":{"batch":false,"boot":8.0,"cap_gap":10.0,"capture":"screen","cart":null,"cassette":null,"diska":null,"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":[],"run_gap":null,"sentinel":null,"sentinel_capture":false,"step":6.0,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     "  MSX BASIC version 1.0                   Copyright 1983 by Microsoft             28815 Bytes free                        Ok                                      NEW                                     Ok                                      10 ON ERROR GOTO 90                     20 OPEN 5 AS #1                         30 PRINT\"<0>\":END                       90 PRINT\"<\";ERR;\">\":END                 RUN                                     < 13 >                                  Ok                                                                                                                                                                                                                                                                                                                                                                                                                                                      color  auto   goto   list   run       "
+    ]
+   },
+   {
+    "cases":[
+     ["direct",["NEW","10 ON ERROR GOTO 90","20 KILL 1/0","30 PRINT\"<0>\":END","90 PRINT\"<\";ERR;\">\":END","RUN"]]
+    ],
+    "params":{"batch":false,"boot":8.0,"cap_gap":10.0,"capture":"screen","cart":null,"cassette":null,"diska":null,"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":[],"run_gap":null,"sentinel":null,"sentinel_capture":false,"step":6.0,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     "  MSX BASIC version 1.0                   Copyright 1983 by Microsoft             28815 Bytes free                        Ok                                      NEW                                     Ok                                      10 ON ERROR GOTO 90                     20 KILL 1/0                             30 PRINT\"<0>\":END                       90 PRINT\"<\";ERR;\">\":END                 RUN                                     < 5 >                                   Ok                                                                                                                                                                                                                                                                                                                                                                                                                                                      color  auto   goto   list   run       "
+    ]
+   }
+  ]
+ }
+}

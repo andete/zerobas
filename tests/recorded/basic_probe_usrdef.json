@@ -1,0 +1,79 @@
+{
+ "format":1,
+ "machines":{
+  "Philips_VG_8020":[
+   {
+    "cases":[
+     ["direct",["10 ON ERROR GOTO 90","20 FOR I=0 TO 9:PRINT HEX$(PEEK(&HF39A+2*I)+256*PEEK(&HF39B+2*I));\" \";:NEXT","30 PRINT \"OK\":END","90 PRINT \"E\";ERR;ERL:END","RUN"]]
+    ],
+    "params":{"batch":false,"boot":14.0,"cap_gap":2.5,"capture":"screen","cart":null,"cassette":null,"diska":null,"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":["SCREEN 0:WIDTH 40","NEW"],"run_gap":6.0,"sentinel":null,"sentinel_capture":false,"step":4.0,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     "Ok                                      NEW                                     Ok                                      10 ON ERROR GOTO 90                     20 FOR I=0 TO 9:PRINT HEX$(PEEK(&HF39A+2*I)+256*PEEK(&HF39B+2*I));\" \";:NEXT     30 PRINT \"OK\":END                       90 PRINT \"E\";ERR;ERL:END                RUN                                     475A 475A 475A 475A 475A 475A 475A 475A 475A 475A OK                            Ok                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              color   auto    goto    list    run     "
+    ]
+   },
+   {
+    "cases":[
+     ["direct",["10 ON ERROR GOTO 90","20 PRINT USR(0)","30 PRINT \"OK\":END","90 PRINT \"E\";ERR;ERL:END","RUN"]]
+    ],
+    "params":{"batch":false,"boot":14.0,"cap_gap":2.5,"capture":"screen","cart":null,"cassette":null,"diska":null,"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":["SCREEN 0:WIDTH 40","NEW"],"run_gap":6.0,"sentinel":null,"sentinel_capture":false,"step":4.0,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     "Ok                                      NEW                                     Ok                                      10 ON ERROR GOTO 90                     20 PRINT USR(0)                         30 PRINT \"OK\":END                       90 PRINT \"E\";ERR;ERL:END                RUN                                     E 5  20                                 Ok                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              color   auto    goto    list    run     "
+    ]
+   },
+   {
+    "cases":[
+     ["direct",["10 ON ERROR GOTO 90","20 PRINT USR9(1)","30 PRINT \"OK\":END","90 PRINT \"E\";ERR;ERL:END","RUN"]]
+    ],
+    "params":{"batch":false,"boot":14.0,"cap_gap":2.5,"capture":"screen","cart":null,"cassette":null,"diska":null,"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":["SCREEN 0:WIDTH 40","NEW"],"run_gap":6.0,"sentinel":null,"sentinel_capture":false,"step":4.0,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     "Ok                                      NEW                                     Ok                                      10 ON ERROR GOTO 90                     20 PRINT USR9(1)                        30 PRINT \"OK\":END                       90 PRINT \"E\";ERR;ERL:END                RUN                                     E 5  20                                 Ok                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              color   auto    goto    list    run     "
+    ]
+   },
+   {
+    "cases":[
+     ["direct",["10 ON ERROR GOTO 90","20 PRINT USR(\"A\")","30 PRINT \"OK\":END","90 PRINT \"E\";ERR;ERL:END","RUN"]]
+    ],
+    "params":{"batch":false,"boot":14.0,"cap_gap":2.5,"capture":"screen","cart":null,"cassette":null,"diska":null,"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":["SCREEN 0:WIDTH 40","NEW"],"run_gap":6.0,"sentinel":null,"sentinel_capture":false,"step":4.0,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     "Ok                                      NEW                                     Ok                                      10 ON ERROR GOTO 90                     20 PRINT USR(\"A\")                       30 PRINT \"OK\":END                       90 PRINT \"E\";ERR;ERL:END                RUN                                     E 5  20                                 Ok                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              color   auto    goto    list    run     "
+    ]
+   },
+   {
+    "cases":[
+     ["direct",["10 ON ERROR GOTO 90","20 LPRINT USR(0) AND 0","30 PRINT \"OK\":END","90 PRINT \"E\";ERR;ERL:END","RUN"]]
+    ],
+    "params":{"batch":false,"boot":14.0,"cap_gap":2.5,"capture":"screen","cart":null,"cassette":null,"diska":null,"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":["SCREEN 0:WIDTH 40","NEW"],"run_gap":6.0,"sentinel":null,"sentinel_capture":false,"step":4.0,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     "Ok                                      NEW                                     Ok                                      10 ON ERROR GOTO 90                     20 LPRINT USR(0) AND 0                  30 PRINT \"OK\":END                       90 PRINT \"E\";ERR;ERL:END                RUN                                     E 5  20                                 Ok                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              color   auto    goto    list    run     "
+    ]
+   },
+   {
+    "cases":[
+     ["direct",["10 ON ERROR GOTO 90","20 DEFUSR=0:PRINT PEEK(&HF39A);PEEK(&HF39B)","30 PRINT \"OK\":END","90 PRINT \"E\";ERR;ERL:END","RUN"]]
+    ],
+    "params":{"batch":false,"boot":14.0,"cap_gap":2.5,"capture":"screen","cart":null,"cassette":null,"diska":null,"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":["SCREEN 0:WIDTH 40","NEW"],"run_gap":6.0,"sentinel":null,"sentinel_capture":false,"step":4.0,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     "Ok                                      NEW                                     Ok                                      10 ON ERROR GOTO 90                     20 DEFUSR=0:PRINT PEEK(&HF39A);PEEK(&HF39B)                                     30 PRINT \"OK\":END                       90 PRINT \"E\";ERR;ERL:END                RUN                                      0  0                                   OK                                      Ok                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              color   auto    goto    list    run     "
+    ]
+   },
+   {
+    "cases":[
+     ["direct",["10 ON ERROR GOTO 90","20 CLEAR:PRINT HEX$(PEEK(&HF39A)+256*PEEK(&HF39B))","30 PRINT \"OK\":END","90 PRINT \"E\";ERR;ERL:END","RUN"]]
+    ],
+    "params":{"batch":false,"boot":14.0,"cap_gap":2.5,"capture":"screen","cart":null,"cassette":null,"diska":null,"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":["SCREEN 0:WIDTH 40","NEW"],"run_gap":6.0,"sentinel":null,"sentinel_capture":false,"step":4.0,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     "Ok                                      NEW                                     Ok                                      10 ON ERROR GOTO 90                     20 CLEAR:PRINT HEX$(PEEK(&HF39A)+256*PEEK(&HF39B))                              30 PRINT \"OK\":END                       90 PRINT \"E\";ERR;ERL:END                RUN                                     475A                                    OK                                      Ok                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              color   auto    goto    list    run     "
+    ]
+   },
+   {
+    "cases":[
+     ["direct",["10 DEFUSR=&HC000","RUN","NEW","10 PRINT HEX$(PEEK(&HF39A)+256*PEEK(&HF39B))","RUN"]]
+    ],
+    "params":{"batch":false,"boot":14.0,"cap_gap":2.5,"capture":"screen","cart":null,"cassette":null,"diska":null,"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":["SCREEN 0:WIDTH 40","NEW"],"run_gap":6.0,"sentinel":null,"sentinel_capture":false,"step":4.0,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     "Ok                                      NEW                                     Ok                                      10 DEFUSR=&HC000                        RUN                                     Ok                                      NEW                                     Ok                                      10 PRINT HEX$(PEEK(&HF39A)+256*PEEK(&HF39B))                                    RUN                                     C000                                    Ok                                                                                                                                                                                                                                                                                                                                                                                                                                                      color   auto    goto    list    run     "
+    ]
+   }
+  ]
+ }
+}

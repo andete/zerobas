@@ -1,0 +1,70 @@
+{
+ "format":1,
+ "machines":{
+  "Philips_VG_8020":[
+   {
+    "cases":[
+     ["direct",["NEW","10 INPUT A$","20 PRINT CHR$(91);A$;\"|\";LEN(A$);CHR$(93):END","RUN","\"AB\"CD","XY"]]
+    ],
+    "params":{"batch":false,"boot":8.0,"cap_gap":2.5,"capture":"screen","cart":null,"cassette":null,"diska":null,"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":["CLS"],"run_gap":null,"sentinel":null,"sentinel_capture":false,"step":4.0,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     "  Ok                                      NEW                                     Ok                                      10 INPUT A$                             20 PRINT CHR$(91);A$;\"|\";LEN(A$);CHR$   (93):END                                RUN                                     ? \"AB\"CD                                ?Redo from start                        ? XY                                    [XY| 2 ]                                Ok                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              color  auto   goto   list   run       "
+    ]
+   },
+   {
+    "cases":[
+     ["direct",["NEW","10 INPUT A$","20 PRINT CHR$(91);A$;\"|\";LEN(A$);CHR$(93):END","RUN","\"AB\"  ","XY"]]
+    ],
+    "params":{"batch":false,"boot":8.0,"cap_gap":2.5,"capture":"screen","cart":null,"cassette":null,"diska":null,"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":["CLS"],"run_gap":null,"sentinel":null,"sentinel_capture":false,"step":4.0,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     "  Ok                                      NEW                                     Ok                                      10 INPUT A$                             20 PRINT CHR$(91);A$;\"|\";LEN(A$);CHR$   (93):END                                RUN                                     ? \"AB\"                                  [AB| 2 ]                                Ok                                      XY                                      Syntax error                            Ok                                                                                                                                                                                                                                                                                                                                                                                                                                                      color  auto   goto   list   run       "
+    ]
+   },
+   {
+    "cases":[
+     ["direct",["NEW","10 INPUT A$","20 PRINT CHR$(91);A$;\"|\";LEN(A$);CHR$(93):END","RUN","\"AB\" ,CD","XY"]]
+    ],
+    "params":{"batch":false,"boot":8.0,"cap_gap":2.5,"capture":"screen","cart":null,"cassette":null,"diska":null,"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":["CLS"],"run_gap":null,"sentinel":null,"sentinel_capture":false,"step":4.0,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     "  Ok                                      NEW                                     Ok                                      10 INPUT A$                             20 PRINT CHR$(91);A$;\"|\";LEN(A$);CHR$   (93):END                                RUN                                     ? \"AB\" ,CD                              ?Extra ignored                          [AB| 2 ]                                Ok                                      XY                                      Syntax error                            Ok                                                                                                                                                                                                                                                                                                                                                                                                              color  auto   goto   list   run       "
+    ]
+   },
+   {
+    "cases":[
+     ["direct",["NEW","10 INPUT A$","20 PRINT CHR$(91);A$;\"|\";LEN(A$);CHR$(93):END","RUN","\"AB\",CD","XY"]]
+    ],
+    "params":{"batch":false,"boot":8.0,"cap_gap":2.5,"capture":"screen","cart":null,"cassette":null,"diska":null,"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":["CLS"],"run_gap":null,"sentinel":null,"sentinel_capture":false,"step":4.0,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     "  Ok                                      NEW                                     Ok                                      10 INPUT A$                             20 PRINT CHR$(91);A$;\"|\";LEN(A$);CHR$   (93):END                                RUN                                     ? \"AB\",CD                               ?Extra ignored                          [AB| 2 ]                                Ok                                      XY                                      Syntax error                            Ok                                                                                                                                                                                                                                                                                                                                                                                                              color  auto   goto   list   run       "
+    ]
+   },
+   {
+    "cases":[
+     ["direct",["NEW","10 INPUT A$","20 PRINT CHR$(91);A$;\"|\";LEN(A$);CHR$(93):END","RUN","\"AB\" CD","XY"]]
+    ],
+    "params":{"batch":false,"boot":8.0,"cap_gap":2.5,"capture":"screen","cart":null,"cassette":null,"diska":null,"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":["CLS"],"run_gap":null,"sentinel":null,"sentinel_capture":false,"step":4.0,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     "  Ok                                      NEW                                     Ok                                      10 INPUT A$                             20 PRINT CHR$(91);A$;\"|\";LEN(A$);CHR$   (93):END                                RUN                                     ? \"AB\" CD                               ?Redo from start                        ? XY                                    [XY| 2 ]                                Ok                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              color  auto   goto   list   run       "
+    ]
+   },
+   {
+    "cases":[
+     ["direct",["NEW","10 INPUT A$","20 PRINT CHR$(91);A$;\"|\";LEN(A$);CHR$(93):END","RUN","\"AB\"\"","XY"]]
+    ],
+    "params":{"batch":false,"boot":8.0,"cap_gap":2.5,"capture":"screen","cart":null,"cassette":null,"diska":null,"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":["CLS"],"run_gap":null,"sentinel":null,"sentinel_capture":false,"step":4.0,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     "  Ok                                      NEW                                     Ok                                      10 INPUT A$                             20 PRINT CHR$(91);A$;\"|\";LEN(A$);CHR$   (93):END                                RUN                                     ? \"AB\"\"                                 ?Redo from start                        ? XY                                    [XY| 2 ]                                Ok                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              color  auto   goto   list   run       "
+    ]
+   },
+   {
+    "cases":[
+     ["direct",["NEW","10 INPUT A$","20 PRINT CHR$(91);A$;\"|\";LEN(A$);CHR$(93):END","RUN","\"AB","XY"]]
+    ],
+    "params":{"batch":false,"boot":8.0,"cap_gap":2.5,"capture":"screen","cart":null,"cassette":null,"diska":null,"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":["CLS"],"run_gap":null,"sentinel":null,"sentinel_capture":false,"step":4.0,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     "  Ok                                      NEW                                     Ok                                      10 INPUT A$                             20 PRINT CHR$(91);A$;\"|\";LEN(A$);CHR$   (93):END                                RUN                                     ? \"AB                                   [AB| 2 ]                                Ok                                      XY                                      Syntax error                            Ok                                                                                                                                                                                                                                                                                                                                                                                                                                                      color  auto   goto   list   run       "
+    ]
+   }
+  ]
+ }
+}

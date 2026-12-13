@@ -1,0 +1,43 @@
+{
+ "format":1,
+ "machines":{
+  "Philips_VG_8020":[
+   {
+    "cases":[
+     ["direct",["NEW","MAXFILES=0","A=VARPTR(#0):PRINT \"[OK]\""]]
+    ],
+    "params":{"batch":false,"boot":8.0,"cap_gap":2.5,"capture":"screen","cart":null,"cassette":null,"diska":null,"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":["","SCREEN 0:WIDTH 40"],"run_gap":null,"sentinel":null,"sentinel_capture":false,"step":3.0,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     "Ok                                      NEW                                     Ok                                      MAXFILES=0                              Ok                                      A=VARPTR(#0):PRINT \"[OK]\"               [OK]                                    Ok                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              color   auto    goto    list    run     "
+    ]
+   },
+   {
+    "cases":[
+     ["direct",["NEW","MAXFILES=2","PRINT \"[\";VARPTR(#1)-VARPTR(#0);VARPTR(#2)-VARPTR(#1);\"]\""]]
+    ],
+    "params":{"batch":false,"boot":8.0,"cap_gap":2.5,"capture":"screen","cart":null,"cassette":null,"diska":null,"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":["","SCREEN 0:WIDTH 40"],"run_gap":null,"sentinel":null,"sentinel_capture":false,"step":3.0,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     "Ok                                      NEW                                     Ok                                      MAXFILES=2                              Ok                                      PRINT \"[\";VARPTR(#1)-VARPTR(#0);VARPTR(#2)-VARPTR(#1);\"]\"                       [ 265  265 ]                            Ok                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      color   auto    goto    list    run     "
+    ]
+   },
+   {
+    "cases":[
+     ["direct",["NEW","MAXFILES=1","PRINT \"[\";VARPTR(#1);\"]\"","MAXFILES=2","PRINT \"[\";VARPTR(#1);\"]\""]]
+    ],
+    "params":{"batch":false,"boot":8.0,"cap_gap":2.5,"capture":"screen","cart":null,"cassette":null,"diska":null,"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":["","SCREEN 0:WIDTH 40"],"run_gap":null,"sentinel":null,"sentinel_capture":false,"step":3.0,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     "Ok                                      NEW                                     Ok                                      MAXFILES=1                              Ok                                      PRINT \"[\";VARPTR(#1);\"]\"                [-3465 ]                                Ok                                      MAXFILES=2                              Ok                                      PRINT \"[\";VARPTR(#1);\"]\"                [-3730 ]                                Ok                                                                                                                                                                                                                                                                                                                                                                                                                                                      color   auto    goto    list    run     "
+    ]
+   },
+   {
+    "cases":[
+     ["direct",["NEW","MAXFILES=0","PRINT \"[\";FRE(0);\"]\"","MAXFILES=1","PRINT \"[\";FRE(0);\"]\""]]
+    ],
+    "params":{"batch":false,"boot":8.0,"cap_gap":2.5,"capture":"screen","cart":null,"cassette":null,"diska":null,"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":["","SCREEN 0:WIDTH 40"],"run_gap":null,"sentinel":null,"sentinel_capture":false,"step":3.0,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     "Ok                                      NEW                                     Ok                                      MAXFILES=0                              Ok                                      PRINT \"[\";FRE(0);\"]\"                    [ 29082 ]                               Ok                                      MAXFILES=1                              Ok                                      PRINT \"[\";FRE(0);\"]\"                    [ 28815 ]                               Ok                                                                                                                                                                                                                                                                                                                                                                                                                                                      color   auto    goto    list    run     "
+    ]
+   }
+  ]
+ }
+}
