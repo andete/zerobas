@@ -1,5 +1,6 @@
 - [ ] **D-CALLFORMAT — CALL FORMAT writes nothing: diskbasic's CALL FORMAT row is red**
       (Found 2026-12-13 by the batch-6 recording run; this row ran only in the FULL battery, last run 12-07.)
+      🎚️ TIER 1 — happy path: formatting a blank disk from BASIC writes a usable disk.
       🐞 DEFECT — `make diskbasic-acceptance ONLY="CALL FORMAT"` on the disk repack machine: after the dialogue
       (menu choice 4 = 720K, 2 = 360K) the image is still all $E5: BPB[11:28] and the FAT head read e5..., T.DAT=None.
       FORMAT from MSX-DOS (`make dskfmt-acceptance CHOICES=4`) passes on the same tree, and the same red shows on
