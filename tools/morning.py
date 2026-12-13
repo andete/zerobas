@@ -3,7 +3,7 @@
 # SPDX-License-Identifier: BSD-2-Clause
 """The morning run: everything the author's Mac can check that GitHub cannot, in one command.
 
-    python3 tools/morning.py [--only SUITE,...] [--no-knives] [--no-sweeps] [--dry-run] [--jobs N]
+    python3 tools/morning.py [--only SUITE,...] [--no-knives] [--no-sweeps] [--no-static] [--dry-run] [--jobs N]
     make morning [MORNING_ARGS="--only prec-acceptance --no-knives"]
 
 Nothing is pushed or committed; the run reports. The three runs of the test apparatus are the commit hook, the
@@ -16,6 +16,7 @@ What it does, in order:
      reference machine is booted for real and its answer compared with the recorded one (probes/lib/recorded.py).
      A DIFFERS is red; a NOT RECORDED is listed;
   3. the suites of tests/morning-local.txt (those that cannot run on GitHub), live;
+  3b. the static tier, all of it (GitHub's `static` job leaves out the checks that need a reference ROM);
      2 and 3 share one pool of --jobs (default 4) make runs, each with a log of its own;
   4. the knives (kwknife --all, --allfn), the tape corpus ($TAPECORPUS_DIR) and the tier sheet, when the built
      ROMs differ from the last knifed ones (the key and stamp tools/gate_wt.py keeps);
@@ -218,7 +219,7 @@ def plan(a) -> dict:
     pick = (lambda n: n in only) if only else (lambda n: True)
     p = {"ci": [n for n in ci if pick(n)],
          "local": [(n, w, r) for n, w, r in local if pick(n)],
-         "knives": not a.no_knives, "sweeps": not a.no_sweeps}
+         "knives": not a.no_knives, "sweeps": not a.no_sweeps, "static": not a.no_static}
     p["knife_key"], p["knife_last"] = knife_state() if p["knives"] else ("", {})
     p["pins"] = {n: read_pin_age(n) for n in ("kwtime", "kwram")} if p["sweeps"] else {}
     return p
@@ -250,6 +251,8 @@ def describe(p, a) -> list[str]:
         out.append(f"     CI: {' '.join(p['ci']) or '-'}")
     if nloc <= 8:
         out.append(f"     local: {' '.join(n for n, _w, _r in p['local']) or '-'}")
+    out.append("  3b. the static tier (run_gates --static), every check, including those GitHub leaves out"
+               if p["static"] else "  3b. static tier: SKIPPED (--no-static)")
     run_k, why = knives_decision(p)
     out.append(f"  4. {why}")
     if run_k:
@@ -278,6 +281,7 @@ def main() -> int:
     ap.add_argument("--only", default="", help="comma-separated suites (ci.yml or tests/morning-local.txt names)")
     ap.add_argument("--no-knives", action="store_true")
     ap.add_argument("--no-sweeps", action="store_true")
+    ap.add_argument("--no-static", action="store_true", help="leave out the static tier")
     ap.add_argument("--dry-run", action="store_true", help="print the plan and stop")
     ap.add_argument("--jobs", type=int, default=4)
     ap.add_argument("--timeout", type=int, default=SUITE_TIMEOUT, help="seconds a single suite may take")
@@ -366,6 +370,17 @@ def main() -> int:
         red.append(f"{differs} DIFFERS")
 
     extra: list[str] = []
+    # 3b. the static tier, all of it: GitHub runs it too, but leaves out the checks that need a reference ROM
+    # or read differently on its older openMSX (the `static` job in ci.yml says which)
+    if p["static"]:
+        rc_, s_ = run_logged(["python3", "-u", "tools/run_gates.py", "--static"], env,
+                             os.path.join(log_dir, "static-tier.log"), None)
+        extra.append(f"static tier: rc={rc_} ({s_:.0f} s, log logs/static-tier.log)")
+        say(extra[-1])
+        if rc_:
+            red.append("static tier")
+    else:
+        extra.append("static tier: SKIPPED (--no-static)")
     # 4. knives, tape corpus, tier sheet
     run_k, why = knives_decision(p)
     extra.append(why)

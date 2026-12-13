@@ -806,6 +806,7 @@ def main():
                          "static tier); every other run leaves them out")
     a = ap.parse_args()
     excl = set(x for x in a.exclude.split(",") if x)
+    asked_out = set(excl)        # named on the command line: never put back by the stale-pin rule below
     # --docs: the static tier minus every unit that reads no prose. It does not check that the change is
     # docs-only: tools/docs_tier.py does, and gate_wt.py --tier docs refuses without it.
     if a.docs:
@@ -930,7 +931,7 @@ def main():
     # (said out loud) and, with none on record at all, does not run the check rather than have it refuse.
     rom_now = " ".join(hashes())
     _stamp = kept_pins.get(SWEEP_STAMP, b"").decode().strip() or None
-    if sweeps_needed("kwsweep" in excl, _stamp, rom_now):
+    if "kwsweep" not in asked_out and sweeps_needed("kwsweep" in excl, _stamp, rom_now):
         excl -= set(PER_ROM_SWEEPS)
         print("=== D-PINSTALE: the kwsweep pin was measured on "
               + (f"ROM {_stamp}" if _stamp else "no recorded ROM")

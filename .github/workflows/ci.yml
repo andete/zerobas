@@ -108,6 +108,49 @@ jobs:
   # answers are recorded run here against this build, with no reference ROM -- zerobas under openMSX from apt,
   # each reference answer read from the repository. The suites (and those with no reference machine at all, which
   # need no recording) are split over two jobs of about the same run time, so a push waits for half of them.
+  static:
+    if: ${{ github.event_name != 'workflow_dispatch' || inputs.target == 'both' || inputs.target == 'linux' }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0   # some checks read files at older commits
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.x"
+
+      # pin-check and asm-warn-check read pasmo's listing and warnings, whose format moved after the
+      # distribution's 0.5.3; the ROMs are built with 0.5.5 here, as on the author's machine.
+      - name: Install openMSX, and pasmo 0.5.5 from its source
+        run: |
+          sudo apt-get update && sudo apt-get install -y openmsx && openmsx -v | head -1
+          curl -sSfL -o /tmp/pasmo.tgz https://pasmo.speccy.org/bin/pasmo-0.5.5.tar.gz && sha256sum /tmp/pasmo.tgz
+          tar -C /tmp -xzf /tmp/pasmo.tgz && (cd /tmp/pasmo-0.5.5 && ./configure -q && make -s && sudo make -s install)
+          pasmo 2>&1 | head -1
+
+      - name: C-BIOS at the pinned revision
+        run: |
+          git clone -q https://github.com/cbios/cbios.git ../cbios
+          rev=$(python3 -c "import sys; sys.path.insert(0, 'tools'); import build_repacked_cbios as b; print(b.PINNED_TAG)")
+          git -C ../cbios checkout -q "$rev"
+
+      - name: Build and install the zerobas machines
+        run: |
+          mkdir -p ~/.openMSX/share/machines   # the installer writes into openMSX's user folder; a fresh runner has none yet
+          make repack-machine disk/test720.dsk disk/empty720.dsk CBIOS=../cbios
+
+      # The static tier: every check that reads only the repository and zerobas's own builds. Left out here,
+      # run by the morning run instead (tools/morning.py): kwsweep (the recorded jobs replay it), the slow
+      # sweeps kwtime / kwram and the tier sheet that reads their pins; refcache-check (it boots a reference);
+      # patch-freshness-check (the tape patch is built against a stock ROM); and the RDPSG / WRTPSG spec pages,
+      # whose port A reading differs on this runner's older openMSX.
+      - name: static tier
+        run: |
+          SPEC_LIVE_SKIP=xrdpsg_rules.py,xwrtpsg_rules.py CBIOS=$(cd ../cbios && pwd) \
+          python3 -u tools/run_gates.py --static --jobs 4 \
+            --exclude kwsweep,kwtime,kwram,tiers-md-check,refcache-check,patch-freshness-check
+
   recorded-a:
     if: ${{ github.event_name != 'workflow_dispatch' || inputs.target == 'both' || inputs.target == 'linux' }}
     runs-on: ubuntu-latest

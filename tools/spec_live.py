@@ -295,6 +295,13 @@ def main(argv):
     # default: every BIOS page AND every keyword page; --keywords: the keyword pages only
     sdirs = [KW_SPEC] if keywords else [os.path.join(ROOT, "probes", "bios", "spec"), KW_SPEC]
     mods = argv or [os.path.join(d, f) for d in sdirs for f in sorted(os.listdir(d)) if f.endswith("_rules.py")]
+    # SPEC_LIVE_SKIP: rules modules (basenames, comma-separated) left out of this run, for a host whose
+    # emulator build reads a page's subject differently (the GitHub runner's older openMSX); the morning
+    # run on the author's machine runs every page.
+    skip = {s for s in os.environ.get("SPEC_LIVE_SKIP", "").split(",") if s}
+    for m in [m for m in mods if os.path.basename(m) in skip]:
+        print(f"SKIP {os.path.basename(m)}: listed in SPEC_LIVE_SKIP")
+    mods = [m for m in mods if os.path.basename(m) not in skip]
     td = tempfile.mkdtemp(prefix="spec_live_")
     redirect, rc = {}, 0
     try:
