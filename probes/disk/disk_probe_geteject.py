@@ -26,7 +26,7 @@ CF-3300 reading.
 import os, re, shutil, subprocess, sys
 REPO = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 sys.path.insert(0, os.path.join(REPO, "probes", "lib"))
-import omsx_preflight, probe_tmp
+import omsx_preflight, probe_refcache, probe_tmp
 
 OMSX = omsx_preflight.find_omsx()
 SIDES = {"cf": "National_CF-3300", "zb": "C-BIOS_MSX1_EU_REPACK_DISK"}
@@ -98,10 +98,15 @@ after time 120 {{ puts $f "scr=[scr]"; close $f; exit }}
 '''
     tf = probe_tmp.tmp(f"geteject_{tag}_{case}.tcl")
     open(tf, "w").write(tcl)
-    subprocess.run(omsx_preflight.guarded(
-        [OMSX, "-machine", machine, "-diska", dsk, "-command",
-         "set renderer none; set sound_driver null; set save_settings_on_exit false",
-         "-script", tf]), capture_output=True, timeout=600)
+    cmd = [OMSX, "-machine", machine, "-diska", dsk, "-command",
+           "set renderer none; set sound_driver null; set save_settings_on_exit false", "-script", tf]
+
+    def launch():
+        subprocess.run(omsx_preflight.guarded(cmd), capture_output=True, timeout=600)
+        return "ok"
+    # The CF-3300's screen after the eject is a constant of the reference: served from the reference store, or
+    # from tests/recorded/ in a recorded run (probe_refcache.cached_run). zerobas is always booted.
+    probe_refcache.cached_run(cmd, [out], launch)
     r = open(out).read() if os.path.exists(out) else ""
     ej = "EJECTED" in r
     sc = r[r.find("scr=") + 4:] if "scr=" in r else ""

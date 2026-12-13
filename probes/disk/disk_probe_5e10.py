@@ -18,6 +18,7 @@ REPO = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)
 sys.path.insert(0, os.path.join(REPO, "probes", "disk"))
 sys.path.insert(0, os.path.join(REPO, "probes", "lib"))
 import omsx_preflight                               # noqa: E402
+import probe_refcache                               # noqa: E402
 from disk_probe_bdos import fat12_add               # noqa: E402  (reuse)
 import diskcorpus_run as D                          # noqa: E402  (screen_text)
 
@@ -47,10 +48,17 @@ def run(key):
            "  binary scan [debug read_block memory 0xF41C 2] H* cl",
            '  puts $f "T15 [reg pc] $r $cl $v"', "  close $f", "  exit", "}"]
     open(os.path.join(td, "s.tcl"), "w").write("\n".join(tcl) + "\n")
-    subprocess.run(omsx_preflight.guarded([omsx_preflight.find_omsx(), "-machine", machine] + extra +
-                   ["-diska", dsk, "-command", "set renderer none; set sound_driver null",
-                    "-script", os.path.join(td, "s.tcl")]),
-                   stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=120)
+    cmd = ([omsx_preflight.find_omsx(), "-machine", machine] + extra +
+           ["-diska", dsk, "-command", "set renderer none; set sound_driver null",
+            "-script", os.path.join(td, "s.tcl")])
+
+    def launch():
+        subprocess.run(omsx_preflight.guarded(cmd), stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+                       timeout=120)
+        return "ok"
+    # The reference's screen at T15 is a constant of the reference: served from the reference store, or from
+    # tests/recorded/ in a recorded run (probe_refcache.cached_run). zerobas is always booted.
+    probe_refcache.cached_run(cmd, [out], launch)
     txt = None
     if os.path.exists(out):
         p = open(out).read().split()

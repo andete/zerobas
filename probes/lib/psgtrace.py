@@ -10,6 +10,7 @@ import argparse, os, subprocess, sys, tempfile, signal, time
 import os as _zbo, sys as _zbs  # noqa: E402
 _zbs.path.insert(0, _zbo.path.dirname(_zbo.path.abspath(__file__)))
 import omsx_preflight  # noqa: E402
+import probe_refcache  # noqa: E402
 
 DEFAULT_OMSX = omsx_preflight.find_omsx()
 
@@ -47,7 +48,8 @@ def trace(machine, stmt, out, n=400, tp=5.0, arm=5.6, deadline=45.0, omsx=None):
     fd, tclp = tempfile.mkstemp(suffix=".tcl", prefix="psgtrace_")
     os.write(fd, tcl.encode()); os.close(fd)
     cmd = [omsx, "-machine", machine, "-command", "set renderer none; set sound_driver null", "-script", tclp]
-    try:
+
+    def launch():
         p = subprocess.Popen(omsx_preflight.guarded(cmd), stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
                              start_new_session=True)
         dl = time.time() + deadline + 30
@@ -56,6 +58,13 @@ def trace(machine, stmt, out, n=400, tp=5.0, arm=5.6, deadline=45.0, omsx=None):
         if p.poll() is None:
             os.killpg(os.getpgid(p.pid), signal.SIGKILL)
             print("TIMEOUT", file=sys.stderr)
+            return "TIMEOUT"
+        return "ok"
+    try:
+        # A reference machine's trace is a constant of the reference: it is served from the reference store, or
+        # from tests/recorded/ in a recorded run (probe_refcache.cached_run). A zerobas machine is always booted.
+        # A watchdog kill is never stored.
+        probe_refcache.cached_run(cmd, [os.path.abspath(out)], launch, ok=lambda v: v == "ok")
     finally:
         os.unlink(tclp)
 

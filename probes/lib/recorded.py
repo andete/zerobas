@@ -113,6 +113,15 @@ def suite() -> str:
     return s or os.path.splitext(os.path.basename(sys.argv[0]))[0]
 
 
+def child_env() -> dict:
+    """The environment for a helper process a suite spawns (probes/lib/omsx_run.py): the same
+    ZEROBAS_RECORDED mode, and the suite's own name, which the helper cannot work out for itself."""
+    env = dict(os.environ)
+    if mode():
+        env["ZEROBAS_RECORDED_SUITE"] = suite()
+    return env
+
+
 def path_of(name: str) -> str:
     return os.path.join(DIR, name + ".json")
 
@@ -783,6 +792,14 @@ def selftest() -> int:
         finally:
             globals()["is_reference"] = real_is_ref
         os.environ["ZEROBAS_RECORDED"] = ""
+        os.environ["ZEROBAS_RECORDED"] = "replay"
+        os.environ["ZEROBAS_RECORDED_SUITE"] = "synthetic"
+        arm("a helper process is handed the mode and the suite's name",
+            child_env().get("ZEROBAS_RECORDED") == "replay" and child_env()["ZEROBAS_RECORDED_SUITE"] == "synthetic")
+        os.environ["ZEROBAS_RECORDED"] = ""
+        os.environ.pop("ZEROBAS_RECORDED_SUITE")
+        arm("with no recorded mode the helper's environment is the caller's own",
+            "ZEROBAS_RECORDED_SUITE" not in child_env())
         arm("unset switch is mode ''", mode() == "")
         arm("a zerobas repack is never a reference", not is_reference("C-BIOS_MSX1_EU_REPACK_NODISK"))
     finally:

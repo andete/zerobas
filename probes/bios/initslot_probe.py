@@ -21,6 +21,7 @@ import tempfile
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(os.path.dirname(HERE), "lib"))
 import omsx_preflight  # noqa: E402
+import probe_refcache  # noqa: E402
 
 OMSX = omsx_preflight.find_omsx()
 MUST = ["Philips_VG_8020", "Philips_NMS_8250", "C-BIOS_MSX1_EU_REPACK_NODISK",
@@ -38,9 +39,16 @@ def run(machine, a_rom, b_rom, td):
         "debug set_watchpoint write_mem 0xE000 {[pc_in_slot 2]} { lappend ::log B }\n"
         "debug set_watchpoint write_mem 0xE001 {[pc_in_slot 1]} { lappend ::log A }\n"
         f"after time 12 {{ set f [open {{{out}}} w]; puts $f $::log; close $f; exit }}\n")
-    subprocess.run(omsx_preflight.guarded([OMSX, "-machine", machine, "-cart", a_rom, "-cartb", b_rom,
-                   "-command", "set renderer none; set sound_driver null; set throttle off",
-                   "-script", tcl]), stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=120)
+    cmd = [OMSX, "-machine", machine, "-cart", a_rom, "-cartb", b_rom,
+           "-command", "set renderer none; set sound_driver null; set throttle off", "-script", tcl]
+
+    def launch():
+        subprocess.run(omsx_preflight.guarded(cmd), stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+                       timeout=120)
+        return "ok"
+    # A reference machine's log of which INITs ran is a constant of the reference: served from the reference
+    # store, or from tests/recorded/ in a recorded run (probe_refcache.cached_run).
+    probe_refcache.cached_run(cmd, [out], launch)
     return open(out).read().split() if os.path.exists(out) else None
 
 

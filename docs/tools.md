@@ -158,14 +158,14 @@ The shared modules in `probes/lib/`. A new probe or knife imports these instead 
 - [omsx_run.py](../probes/lib/omsx_run.py) -- Drive openMSX headlessly and capture machine state to a file. *imported by 29 files: probes/basic 20, probes/lib 4, probes/tape 3, probes/programs 2*
 - [probe_awake.py](../probes/lib/probe_awake.py) -- Hold off macOS idle and system sleep for the life of this process. *imported by 2 files: probes/lib 1, tools 1*
 - [probe_cart.py](../probes/lib/probe_cart.py) -- Mint a tiny, self-authored MSX cartridge for the openMSX harness. *imported by nothing*
-- [probe_refcache.py](../probes/lib/probe_refcache.py) -- Cache of the raw capture of a `run_cases` call, so a repeat is served from disk. *make `refcache-check`; imported by 33 files: probes/basic 23, probes/disk 4, probes/lib 3, probes/programs 2 +1 more directories*
+- [probe_refcache.py](../probes/lib/probe_refcache.py) -- Cache of the raw capture of a `run_cases` call, so a repeat is served from disk. *make `refcache-check`; imported by 41 files: probes/basic 23, probes/disk 9, probes/lib 4, probes/bios 2 +2 more directories*
 - [probe_report.py](../probes/lib/probe_report.py) -- The ONE report-row grammar this tree prints, and its parser. *imported by 32 files: probes/basic 29, probes/disk 1, tests 1, tools 1*
 - [probe_sides.py](../probes/lib/probe_sides.py) -- The machine facts, in one place, so a probe stops re-deriving them. *make `probe-sides-selftest`; imported by 11 files: probes/basic 7, probes/disk 4*
 - [probe_signal.py](../probes/lib/probe_signal.py) -- Capture-on-signal, the plumbing every probe shares. *imported by 7 files: probes/basic 7*
 - [probe_tmp.py](../probes/lib/probe_tmp.py) -- A scratch path THIS PROCESS owns, and gives back when it exits. *imported by 185 files: probes/disk 82, probes/basic 50, tools 31, probes/lib 8 +6 more directories*
 - [provenance.py](../probes/lib/provenance.py) -- The header a run output starts with, so the file says how it was made. *imported by 3 files: probes/basic/spec 1, probes/bios 1, probes/lib 1*
 - [psgtrace.py](../probes/lib/psgtrace.py) -- Per-frame PSG register trace: the 14 PSG registers sampled at every VBLANK while a PLAY drains. *imported by 3 files: probes/basic 3*
-- [recorded.py](../probes/lib/recorded.py) -- Reference answers recorded into the repository and replayed from there. *imported by 2 files: probes/lib 2*
+- [recorded.py](../probes/lib/recorded.py) -- Reference answers recorded into the repository and replayed from there. *imported by 3 files: probes/lib 2, probes/basic 1*
 - [rigfw.py](../probes/lib/rigfw.py) -- Drive the RP2040-Zero input rig (tools/rigfw/rigfw.ino) from a probe. *imported by 1 file: probes/basic 1*
 - [subrom_entry.py](../probes/lib/subrom_entry.py) -- A page-0 tenant entry address DERIVED from sub/equates.inc. *imported by 3 files: probes/basic 3*
 - [z80probe.py](../probes/lib/z80probe.py) -- Tiny Z80 cartridge builder for openMSX BIOS probes. *imported by 14 files: probes/tape 12, probes/basic 2*

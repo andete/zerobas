@@ -201,7 +201,9 @@ jobs:
           nodisk-acceptance pusing-acceptance lvfix-acceptance width-acceptance biosflags-acceptance \
           biosmode-acceptance biosvdp-acceptance biosq-acceptance dout-acceptance pulong-acceptance \
           basicint-acceptance loaddi-acceptance caswbrk-acceptance opengrp-acceptance instr128-acceptance \
-          phydioerr-acceptance CBIOS=../cbios
+          phydioerr-acceptance \
+          gicini-acceptance sound-acceptance beep-acceptance input-acceptance biosl-acceptance \
+          initslot-acceptance CBIOS=../cbios
 
   recorded-b:
     if: ${{ github.event_name != 'workflow_dispatch' || inputs.target == 'both' || inputs.target == 'linux' }}
@@ -254,7 +256,9 @@ jobs:
           fldwidth-acceptance linemax-acceptance lnblank-acceptance lnblank-say-acceptance lptverb-acceptance \
           lrvar-acceptance play-acceptance tgtspc-acceptance biostext-acceptance grphed-acceptance \
           bloadofs-acceptance recbig-acceptance wszero-acceptance casrbrk-acceptance string-acceptance \
-          missing-acceptance CBIOS=../cbios
+          missing-acceptance \
+          input-devices-acceptance geteject-acceptance play-trace-acceptance diskascii-acceptance \
+          boot5e10-acceptance fat-error-acceptance CBIOS=../cbios
 
   # Windows and macOS prove that zerobas BUILDS on their toolchains; the tests run once, on Linux (the `linux`
   # and `recorded-a` / `recorded-b` jobs), so a push does not pay for the same tests three times.

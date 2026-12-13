@@ -7,7 +7,6 @@
 #
 # MSX-DOS and disk suites
 foreignbasic-acceptance  # foreign BASIC machines installed from the user's own reference ROMs
-diskascii-acceptance     # disk BASIC on the CF-3300 and the test disk, not recorded
 wrblkalt-acceptance      # MSX-DOS disk image, not recorded
 dosdate-acceptance       # MSX-DOS on the CF-3300, not recorded
 strout-acceptance        # MSX-DOS program on the CF-3300, not recorded
@@ -15,17 +14,15 @@ lstout-acceptance        # MSX-DOS on a C-BIOS machine, printer log
 dosbasic-acceptance      # MSX-DOS disk, not recorded
 p1dta-acceptance         # MSX-DOS program on a disk, not recorded
 p1vec-acceptance         # MSX-DOS program on a disk, not recorded
-bootenv-acceptance       # own boot sector on a disk, not recorded
-closefail-acceptance     # disk image on the CF-3300, not recorded
+bootenv-acceptance       # own boot code written into a copy of the MSX-DOS boot disk, which GitHub does not have
+closefail-acceptance     # the MSX-DOS boot disk on the CF-3300
 callsystem-acceptance    # MSX-DOS CALL SYSTEM, test disk
-boot5e10-acceptance      # own boot code on a disk, not recorded
 diskguard-acceptance     # disk ROM guard probe on the test disk
 verifyread-acceptance    # MSX-DOS VERIFY, FDC command trace
 dosctl-acceptance        # MSX-DOS console control keys on the CF-3300
 bufinctl-acceptance      # MSX-DOS buffered input, needs an MSX-DOS disk
 dosmode-acceptance       # MSX-DOS session on the CF-3300
 dossession-acceptance    # MSX-DOS commands typed at A>
-geteject-acceptance      # disk change on the test disk
 bdosunop-acceptance      # MSX-DOS BDOS on the test disk
 bdosf37d-acceptance      # MSX-DOS BDOS entry on a disk, two geometries
 seqwmode-acceptance      # MSX-DOS sequential write on the test disk
@@ -35,21 +32,12 @@ allocorder-acceptance    # MSX-DOS cluster allocation on the test disk
 nobasic-all-acceptance   # disk ROM on all 12 C-BIOS configs, about 15 minutes
 #
 # Audio, input and timing suites
-beep-acceptance          # audio trace, record-after-change not done yet
-perf-pin-check           # timing pins measured on this Mac
-gicini-acceptance        # sound chip initial state, record-after-change not done yet
-input-acceptance         # STICK/STRIG with injected input, record-after-change not done yet
-play-trace-acceptance    # per-frame audio trace, record-after-change not done yet
-sound-acceptance         # audio capture, record-after-change not done yet
-biosl-acceptance         # BIOS list probe, record-after-change not done yet
-initslot-acceptance      # slot initialisation probe, record-after-change not done yet
+perf-pin-check           # the zerobas timing pins hold on this Mac's openMSX; another openMSX build moves them
 #
 # Slow disk batteries, not yet recorded
-bdos-acceptance                  # BDOS calls against the CF-3300's disk ROM, not recorded yet
-bdos-cfhost-acceptance           # the same on a CF-3300 host, not recorded yet
-bdos-nobasic-acceptance          # the same without BASIC, not recorded yet
-diskbasic-acceptance             # Disk BASIC against the reference disk ROM, not recorded yet
-fat-error-acceptance             # FAT error paths, slow, not recorded yet
-input-devices-acceptance         # input devices against the reference, not recorded yet
-dskfmt-acceptance CHOICES=1,4    # FORMAT at its two extremes (1 side x 40, 2 x 80), slow
+bdos-acceptance                  # BDOS calls against the CF-3300's disk ROM, on the MSX-DOS boot disk
+bdos-cfhost-acceptance           # the same on a CF-3300 host, on the MSX-DOS boot disk
+bdos-nobasic-acceptance          # the same without BASIC, on the MSX-DOS boot disk
+diskbasic-acceptance             # Disk BASIC against the reference disk ROM: its CALL FORMAT row is red, and its probes are not all recorded
+dskfmt-acceptance CHOICES=1,4    # FORMAT at its two extremes (1 side x 40, 2 x 80), on the MSX-DOS boot disk, slow
 fmtdos-acceptance CHOICES=1,4    # FORMAT under MSX-DOS at the same two extremes, slow

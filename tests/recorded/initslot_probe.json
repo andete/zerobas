@@ -1,0 +1,65 @@
+{
+ "format":1,
+ "machines":{
+  "C-BIOS_MSX1_EU":[
+   {
+    "argv":[
+     "-machine",
+     "C-BIOS_MSX1_EU",
+     "-cart",
+     "<MEDIA0>",
+     "-cartb",
+     "<MEDIA1>",
+     "-command",
+     "set renderer none; set sound_driver null; set throttle off",
+     "-script",
+     "<SCRIPT0>"
+    ],
+    "key":"263e47ac7745ae684b6e24515f0b51048f2a4181430a8be2f212b69e1bfc0f59",
+    "outs":[
+     "eNpz5AIAAI4ATA=="
+    ]
+   }
+  ],
+  "Philips_NMS_8250":[
+   {
+    "argv":[
+     "-machine",
+     "Philips_NMS_8250",
+     "-cart",
+     "<MEDIA0>",
+     "-cartb",
+     "<MEDIA1>",
+     "-command",
+     "set renderer none; set sound_driver null; set throttle off",
+     "-script",
+     "<SCRIPT0>"
+    ],
+    "key":"0150fcad9f7ff7b403642a933f09545e828dbc5d7031b03c6063640583c71770",
+    "outs":[
+     "eNpzVHBUcFJw4gIABwwBcQ=="
+    ]
+   }
+  ],
+  "Philips_VG_8020":[
+   {
+    "argv":[
+     "-machine",
+     "Philips_VG_8020",
+     "-cart",
+     "<MEDIA0>",
+     "-cartb",
+     "<MEDIA1>",
+     "-command",
+     "set renderer none; set sound_driver null; set throttle off",
+     "-script",
+     "<SCRIPT0>"
+    ],
+    "key":"34159adaaba04a40888d6046dfc33c89c75800357f926ac8713e83c933680db4",
+    "outs":[
+     "eNpzVHBUcFJw4gIABwwBcQ=="
+    ]
+   }
+  ]
+ }
+}

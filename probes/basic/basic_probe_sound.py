@@ -36,6 +36,7 @@ _zbs.path.insert(0, _zbo.path.join(_zbo.path.dirname(
     _zbo.path.dirname(_zbo.path.abspath(__file__))), "lib"))
 import omsx_preflight  # noqa: E402
 import probe_refcache  # noqa: E402,F401  D-REFBYPASS: owns the tally the omsx_run.py children report their hits into
+import recorded  # noqa: E402  hands the omsx_run.py children the recorded mode and the suite name
 
 REF_MACHINE = "Philips_VG_8020"
 ZB_MACHINE = os.environ.get("ZEROBAS_BASIC_MACHINE", "C-BIOS_MSX1_EU_REPACK_DISK")
@@ -110,7 +111,7 @@ def psg_after(machine, stmt):
         # file that may not exist turned every failure into the SAME misleading
         # traceback -- see the `finally` below.
         r = subprocess.run(omsx_preflight.guarded(cmd), capture_output=True,
-                           text=True)
+                           text=True, env=recorded.child_env())
         if not os.path.exists(out):
             sys.stderr.write(
                 f"\n--- {OMSX_RUN} wrote no capture (rc={r.returncode}) ---\n"

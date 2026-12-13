@@ -128,6 +128,7 @@ REPO = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)
 sys.path.insert(0, os.path.join(REPO, "probes", "lib"))
 sys.path.insert(0, os.path.join(REPO, "tools"))
 import omsx_preflight  # noqa: E402
+import probe_refcache  # noqa: E402
 import openmsx_paths  # noqa: E402
 import provenance  # noqa: E402  -- the header the run's stdout starts with
 
@@ -474,10 +475,16 @@ def run(machine: str, rom: str, st: dict, td: str, disk: bool = False, cpuinfo: 
         if not os.path.isfile(wav):
             sys.exit(f"@wavin {st['wavin']}: {wav} is missing -- the probe's own script builds it")
         plug += f"; set audio-inputfilename {{{wav}}}; plug pcminput wavinput"
-    subprocess.run(omsx_preflight.guarded(
-        [openmsx_paths.find_openmsx_binary(), "-machine", machine, "-cart", rom] + media +
-        ["-command", "set renderer none; set sound_driver null" + plug, "-script", script]),
-        stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=600)
+    cmd = ([openmsx_paths.find_openmsx_binary(), "-machine", machine, "-cart", rom] + media +
+           ["-command", "set renderer none; set sound_driver null" + plug, "-script", script])
+
+    def launch():
+        subprocess.run(omsx_preflight.guarded(cmd), stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+                       timeout=600)
+        return "ok"
+    # A reference machine's dump of the rung is a constant of the reference: served from the reference store, or
+    # from tests/recorded/ in a recorded run (probe_refcache.cached_run). A zerobas machine is always booted.
+    probe_refcache.cached_run(cmd, [out] + ([prn] if st["printer"] else []), launch)
     if media and os.environ.get("BIOSL_KEEP_DSK"):
         os.makedirs(os.environ["BIOSL_KEEP_DSK"], exist_ok=True)
         shutil.copyfile(media[1], os.path.join(os.environ["BIOSL_KEEP_DSK"], machine + ".dsk"))
