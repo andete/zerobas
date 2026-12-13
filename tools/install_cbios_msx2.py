@@ -20,8 +20,8 @@ nobasic-dossession-acceptance CBIOS=...`).
 --pinned (C-BIOS integration step 3, 2026-11-27) needs no checkout: it writes only the NOBASIC machine, from the
 ROM copies already in <share>/zerobas-cbios2/cur/, and only when they hash to tools/cbios-nobasic.pin (exit 2
 otherwise: an instrument fault, never a green). Machines go to the share openMSX reads ($OPENMSX_USER_DATA when set
--- tools/gate_wt.py's private share), and the disk ROM is THIS tree's build/disk.rom, so a gate worktree measures
-its own commit.
+-- a worktree's private share, tools/gate_wt.py), and the disk ROM is THIS tree's build/disk.rom, so a worktree
+measures its own build.
 """
 import argparse
 import os
@@ -34,7 +34,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "tools"))
 import openmsx_paths  # noqa: E402
 BUNDLED = os.path.join(openmsx_paths.find_share(), "machines")   # the stock machine configs
-# the share openMSX reads -- $OPENMSX_USER_DATA (gate_wt's private share) when set
+# the share openMSX reads -- $OPENMSX_USER_DATA (a worktree's private share) when set
 USER = os.path.join(openmsx_paths.find_user_share(), "machines")
 PIN = os.path.join(ROOT, "tools", "cbios-nobasic.pin")
 # D-DISKMSX2HOST (2026-11-27): a NOBASIC_DISK machine per C-BIOS config family -- variant -> the bundled config.

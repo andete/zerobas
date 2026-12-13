@@ -6,7 +6,7 @@ technical rulings) are in [docs/roadmap.md](docs/roadmap.md); the history in [to
 archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `python3 tools/todo_items.py --new` /
 `--close`; cite an item by its file, never by a line of this page.
 
-## Open (208)
+## Open (206)
 
 ### TIER 1 (20)
 
@@ -172,9 +172,8 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [ ] **D-IFACEVALID — Validate the BASIC <-> disk BASIC interface once it is complete, beyond the screen** -> [D-IFACEVALID](todo/open/D-IFACEVALID.md) <!-- item:open/D-IFACEVALID -->
 - [ ] **D-DOCGAPS — Gaps found while writing the disk docs: what no measurement covers yet** -> [D-DOCGAPS](todo/open/D-DOCGAPS.md) <!-- item:open/D-DOCGAPS -->
 
-### APPARATUS (33)
+### APPARATUS (31)
 
-- [ ] **D-SUITESWEEP — Which gate suites earn their time? A census, then a mutation sweep** -> [D-SUITESWEEP](todo/open/D-SUITESWEEP.md) <!-- item:open/D-SUITESWEEP -->
 - [ ] **refcache-check goes red on the calendar, and the retry arm calls it real** -> [X-REFCACHE-CHECK-GOES-RED-ON-THE](todo/open/X-REFCACHE-CHECK-GOES-RED-ON-THE.md) <!-- item:open/X-REFCACHE-CHECK-GOES-RED-ON-THE -->
 - [ ] **Battery and knife scores taken while the host was in Maintenance Sleep are suspect** -> [X-ANY-BATTERY-OR-KNIFE-SCORE-TAKEN](todo/open/X-ANY-BATTERY-OR-KNIFE-SCORE-TAKEN.md) <!-- item:open/X-ANY-BATTERY-OR-KNIFE-SCORE-TAKEN -->
 - [ ] **A hand-written error-message alphabet is a blind spot, and 19 probes carry one** -> [X-A-HAND-WRITTEN-ERROR-MESSAGE-ALPHABET](todo/open/X-A-HAND-WRITTEN-ERROR-MESSAGE-ALPHABET.md) <!-- item:open/X-A-HAND-WRITTEN-ERROR-MESSAGE-ALPHABET -->
@@ -206,7 +205,6 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [ ] **A trailing blank at end of line is not measurable through the keyboard** -> [X-A-TRAILING-BLANK-AT-END-OF](todo/open/X-A-TRAILING-BLANK-AT-END-OF.md) <!-- item:open/X-A-TRAILING-BLANK-AT-END-OF -->
 - [ ] **DOS Tier-2 regression: host unit test of the sector-0 read and handoff, plus a pinned A> screen** -> [X-2-TIER2-C-REGRESSION](todo/open/X-2-TIER2-C-REGRESSION.md) <!-- item:open/X-2-TIER2-C-REGRESSION -->
 - [ ] **D-CASTAILROWS — The tokenised tape reader's failure exits have no row** -> [D-CASTAILROWS](todo/open/D-CASTAILROWS.md) <!-- item:open/D-CASTAILROWS -->
-- [ ] **D-GATEFAST — the static gate takes about 5 minutes; Joost's target is about 1 minute** -> [D-GATEFAST](todo/open/D-GATEFAST.md) <!-- item:open/D-GATEFAST -->
 
 ### BUDGET (10)
 
@@ -246,8 +244,10 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [ ] **Standing budget: spend up to 20 B of main page 1 on a measured divergence without asking** -> [X-STANDING-BUDGET-JOOST-2026-09-09](todo/open/X-STANDING-BUDGET-JOOST-2026-09-09.md) <!-- item:open/X-STANDING-BUDGET-JOOST-2026-09-09 -->
 - [ ] **The negative-EXP deviation is wider than §12.9 recorded, and it is deliberate** -> [X-THE-NEGATIVE-EXP-DEVIATION-IS-WIDER](todo/open/X-THE-NEGATIVE-EXP-DEVIATION-IS-WIDER.md) <!-- item:open/X-THE-NEGATIVE-EXP-DEVIATION-IS-WIDER -->
 
-## Done (156)
+## Done (158)
 
+- [x] **D-SUITESWEEP — Which gate suites earn their time? A census, then a mutation sweep** -> [D-SUITESWEEP](todo/done/D-SUITESWEEP.md) <!-- item:done/D-SUITESWEEP -->
+- [x] **D-GATEFAST — the static gate takes about 5 minutes; Joost's target is about 1 minute** -> [D-GATEFAST](todo/done/D-GATEFAST.md) <!-- item:done/D-GATEFAST -->
 - [x] **D-ATLASIRQ — `ramatlas-acceptance` flips on the same build: 8 B under the stack top move** -> [D-ATLASIRQ](todo/done/D-ATLASIRQ.md) <!-- item:done/D-ATLASIRQ -->
 - [x] **D-REFPCAUDIT — Clean room: probes record reference PC values in tracked outputs and the cache** -> [D-REFPCAUDIT](todo/done/D-REFPCAUDIT.md) <!-- item:done/D-REFPCAUDIT -->
 - [x] **D-DOCLINKS — About 3,400 relative links in docs/ and 900 in scratchpad/ markdown do not resolve** -> [D-DOCLINKS](todo/done/D-DOCLINKS.md) <!-- item:done/D-DOCLINKS -->

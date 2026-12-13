@@ -1,8 +1,10 @@
 #!/usr/bin/env python3
 # Copyright (c) 2026 Joost Yervante Damad
 # SPDX-License-Identifier: BSD-2-Clause
-"""tools/morning.py: the two suite lists the morning run reads are sound. Every suite of ci.yml's recorded jobs and
-every suite of tests/morning-local.txt is a Makefile target, none is in both, and the parsers read what they should."""
+"""tools/morning.py: the two suite lists the morning run reads are sound, and the three runs between them cover the
+Makefile. Every suite of ci.yml's recorded jobs and every suite of tests/morning-local.txt is a Makefile target, none
+is in both, the parsers read what they should, and every `*-acceptance` / `*-check` target is in ci.yml, in
+tests/morning-local.txt, in the static tier (tools/run_gates.py) or in tests/manual-suites.txt with a reason."""
 import os
 import sys
 
@@ -54,8 +56,43 @@ check(any("in ci.yml and in" in x for x in M.list_problems(["a", "b"], [("b", ["
       "NEGATIVE: a name in both lists is reported")
 check(any("twice" in x for x in M.list_problems(["a", "a"], [("c", ["c"], "")], T)),
       "NEGATIVE: a name listed twice is reported")
+
+# the membership rule: a target in no run is reported, a manual entry needs a reason and must not be run already
+CI50 = [f"c{i}-acceptance" for i in range(60)]
+ST = {f"s{i}-check" for i in range(100)}
+POL = set(CI50) | ST | {"loc-acceptance", "hand-acceptance"}
+
+
+def mp(**kw):
+    a = dict(ci=CI50, local=[("loc-acceptance", [], "")], manual={"hand-acceptance": "by hand"}, static=ST, policed=POL)
+    a.update(kw)
+    return M.membership_problems(**a)
+
+
+check(mp() == [], "targets in ci, local, static or the manual list are covered")
+check(any("is in no run" in x for x in mp(policed=POL | {"x-acceptance"})),
+      "NEGATIVE: an acceptance target in no run is reported")
+check(any("is in no run" in x for x in mp(policed=POL | {"x-check"})),
+      "NEGATIVE: a check target in no run is reported")
+check(any("no reason" in x for x in mp(manual={"hand-acceptance": ""})),
+      "NEGATIVE: a manual entry with no reason is reported")
+check(any("is run now" in x for x in mp(manual={"loc-acceptance": "x"})),
+      "NEGATIVE: a manual entry that a run executes is reported")
+check(any("no -acceptance" in x for x in mp(manual={"gone-acceptance": "x"})),
+      "NEGATIVE: a manual entry naming no target is reported")
+check(any("parse broke" in x for x in mp(static=set())),
+      "NEGATIVE: an empty parse refuses instead of reporting")
+check(M.static_units('STATIC = """a-check b-check"""\nPOSTCHECKS = ["c-check"]\n') == {"a-check", "b-check", "c-check"},
+      "static_units reads the STATIC blob and the POSTCHECKS list")
+check(M.manual_suites("# c\nx-acceptance  # why\n\ny-check\n") == {"x-acceptance": "why", "y-check": ""},
+      "manual_suites reads name and reason")
+check(M.policed_targets("a-acceptance:\n\tx\nb-acceptance: c\nd-check:\n\ty\n.PHONY: e-check\n") == {"a-acceptance", "d-check"},
+      "policed_targets takes the targets that have a recipe")
 real = M.list_problems()
 check(not real, "the real lists are sound" + (": " + "; ".join(real) if real else ""))
+realm = M.membership_problems()
+check(not realm, "every -acceptance / -check target is in a run or the manual list"
+      + (": " + "; ".join(realm) if realm else ""))
 print()
 print(f"{len(fails)} CHECK(S) FAILED" if fails else "ALL CHECKS PASSED")
 sys.exit(1 if fails else 0)

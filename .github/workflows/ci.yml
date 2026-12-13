@@ -141,15 +141,15 @@ jobs:
           make repack-machine disk/test720.dsk disk/empty720.dsk CBIOS=../cbios
 
       # The static tier: every check that reads only the repository and zerobas's own builds. Left out here,
-      # run by the morning run instead (tools/morning.py): kwsweep (the recorded jobs replay it), the slow
-      # sweeps kwtime / kwram and the tier sheet that reads their pins; refcache-check (it boots a reference);
+      # run by the morning run instead (tools/morning.py): the tier sheet check (it reads the keyword sweeps'
+      # pins, which only the morning run measures); refcache-check (it boots a reference);
       # patch-freshness-check (the tape patch is built against a stock ROM); and the RDPSG / WRTPSG spec pages,
       # whose port A reading differs on this runner's older openMSX.
       - name: static tier
         run: |
           SPEC_LIVE_SKIP=xrdpsg_rules.py,xwrtpsg_rules.py CBIOS=$(cd ../cbios && pwd) \
-          python3 -u tools/run_gates.py --static --jobs 4 \
-            --exclude kwsweep,kwtime,kwram,tiers-md-check,refcache-check,patch-freshness-check
+          python3 -u tools/run_gates.py --jobs 4 \
+            --exclude tiers-md-check,refcache-check,patch-freshness-check
 
   recorded-a:
     if: ${{ github.event_name != 'workflow_dispatch' || inputs.target == 'both' || inputs.target == 'linux' }}

@@ -99,8 +99,8 @@ wants 1, so a re-open-coded site shows up as 2.
 every script an emulator unit runs lives in those trees** — and `scratchpad/` is
 tracked here on purpose. The premise holds (0 of 23 recipes reach outside it),
 but it was true-when-someone-looked rather than checked. It is now re-derived at
-every skip, with an unreadable recipe refusing rather than passing. Detail in
-[`spec-gateskip.md`](spec-gateskip.md) §3.1.
+every skip, with an unreadable recipe refusing rather than passing. (The skip proof is retired with the
+scoped and full tiers; `spec-gateskip.md` describes the three runs that replaced them.)
 
 ## 6. Falsification
 

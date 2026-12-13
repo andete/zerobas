@@ -11,8 +11,8 @@ uncited output: commit it and cite it, or move it to scratch/ (or delete it).
 scratch/ is ignored by git, so `git status` never shows what piles up there. This
 report does: a file in scratch/ older than --days is a run nobody cited or deleted.
 Not listed: a file that tracked code in tools/, probes/ or tests/ names by path
-(tool state such as scratch/gate_last_green.json, or everything under a named
-directory such as scratch/gate_wt/, which gate_wt.py prunes itself).
+(tool state such as scratch/gate_wt/knife_inputs.json, or everything under a named
+directory such as scratch/gate_pins/).
 A cited file that is not committed is check_citation_paths.py's finding, not this one.
 
 Exit status: 0, or 1 with --strict when there is a leftover. Without --strict it is

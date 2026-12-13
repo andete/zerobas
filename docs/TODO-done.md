@@ -25666,7 +25666,7 @@ the section headings they were written beneath.
 
 - [x] 🟢 **`make gates` COLLECTS 22 OF THE 68 `*-acceptance` TARGETS, NOTHING
       RECORDED WHY, AND THREE OF THE REST ARE RED.** Found and gated 2026-09-01
-      (D-UNCOLLECTED, [`docs/spec-uncollected.md`](docs/spec-uncollected.md);
+      (D-UNCOLLECTED, `docs/spec-uncollected.md` (retired);
       per-suite rc reproduced by running each excluded target serially with
       `ZEROBAS_REFCACHE=0`; the roster is `tools/battery-exclusions.txt`).
       🎯 **THE GAP IS BETWEEN "REACHABLE" AND "COLLECTED".** `probe-reach-check`
@@ -25723,7 +25723,7 @@ the section headings they were written beneath.
       REFERENCES SAY `Syntax error` — AND `cursor-acceptance`'s KNOWN-RED
       EXEMPTION NAMES SOMETHING ELSE.** Found 2026-09-01 by D-UNCOLLECTED,
       which ran the suite the battery does not collect
-      ([`docs/spec-uncollected.md`](docs/spec-uncollected.md)).
+      (`docs/spec-uncollected.md` (retired)).
       Three rows fail: `X=99:X=TAB(5)`, `X=99:X=SPC(5)`, `IF TAB(5)=0 THEN Z=1`.
       `TAB(`/`SPC(` are PRINT-only on the reference; anywhere else is a Syntax
       error.

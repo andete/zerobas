@@ -91,7 +91,7 @@ def main() -> int:
     here = os.path.dirname(HERE)
     if not os.environ.get("OPENMSX_USER_DATA") and os.path.isfile(os.path.join(here, ".git")):
         sys.exit(f"install-foreign-machines: {here} is a linked worktree and OPENMSX_USER_DATA is not set -- "
-                 "run it through tools/gate_wt.py / agent_wt.py, never into ~/.openMSX")
+                 "run it through tools/agent_wt.py, never into ~/.openMSX")
     mdir = os.path.join(openmsx_paths.find_user_share(), "machines")
     os.makedirs(mdir, exist_ok=True)
     for n, c in cfgs.items():

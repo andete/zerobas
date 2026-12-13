@@ -1,4 +1,4 @@
-- [ ] **D-SUITESWEEP — Which gate suites earn their time? A census, then a mutation sweep**
+- [x] **D-SUITESWEEP — Which gate suites earn their time? A census, then a mutation sweep**
       🎚️ APPARATUS — every commit pays for the batteries (a FULL run is ~25-29 min today).
       🤖 **AUTONOMOUS** — the OUTPUT is a LIST for Joost to rule on (drop / merge / move to a
       daily sweep, as kwtime / kwram were); nothing is removed automatically.
@@ -150,3 +150,5 @@
       main bytes the move costs; promote from the top, re-rank after each move. Suspect #1:
       ary_engine (scalar lookups share it, the hot path). Only into page 1 unless a low
       label's forced set allows it; nothing a tenant calls back into.
+      ✅ **SUPERSEDED (2026-12-13, D-TESTSTRATEGY):** the census became the suite triage (scratch/suite_triage.md); Joost
+        ruled on its drop list ("yes, drop them", 9 suites), and the rest are recorded and run on GitHub or in the morning run.

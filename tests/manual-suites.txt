@@ -1,0 +1,6 @@
+# Make targets that none of the three runs executes (the pre-commit hook, GitHub CI, the morning run), each with why.
+# One per line: `name  # reason`. A reason is required. Every `*-acceptance` and `*-check` target of the Makefile is in
+# ci.yml, in tests/morning-local.txt, in the static tier (tools/run_gates.py) or here; tests/test_morning.py and
+# `make battery-membership-check` check it. The list may shrink; it grows only with a reason.
+nobasic-dossession-acceptance  # measures a C-BIOS checkout as the host (needs CBIOS=<built checkout>), so its answer depends on a tree outside this one; run it by hand after a disk-ROM change
+citation-check                 # an alias: tools/check_citation_paths.py already runs as a step of basic-reloc, which the static tier builds

@@ -14,7 +14,7 @@ does (`pasmo -I disk --bin disk/disk.asm`), checks the 16 KB size, and compares 
   * a missing include  -> pasmo fails inside the empty directory: the source list is not complete;
   * a different image  -> the standalone image is not the one the battery tested;
   * a dirty ABI include -> disk/basic-resident-abi.inc untracked, or modified and not staged (the port
-                          takes the COMMITTED one; gate_wt gates a commit, where the index is HEAD).
+                          takes the COMMITTED one).
 
 The shared FAT / SAVE bodies in basic/*.inc are SOURCES of disk.rom (D-FATENG Option 2: one engine, two ROMs), not
 main-ROM build products; a port carries them with disk/.
@@ -42,7 +42,7 @@ def main(argv):
         print(f"diskstandalone: REFUSED -- {ABI} is not in the source list")
         return 2
     # the COMMITTED include: tracked, and the working copy equal to the index (staged-before-the-gate is the
-    # workflow; gate_wt gates a commit, where index == HEAD)
+    # workflow)
     tracked = subprocess.run(["git", "-C", REPO, "ls-files", "--error-unmatch", ABI],
                              capture_output=True).returncode == 0
     dirty = subprocess.run(["git", "-C", REPO, "diff", "--quiet", "--", ABI]).returncode

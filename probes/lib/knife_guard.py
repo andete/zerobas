@@ -38,7 +38,7 @@ if os.path.dirname(os.path.abspath(__file__)) not in sys.path:   # appended: nev
 import probe_tmp  # noqa: E402,F401 -- one temp root for the selftest's scratch files
 
 # The images a `repack-machine` produces. build/disk.rom is included on purpose:
-# the machine config names four ROMs (docs/spec-gateskip.md §4).
+# the machine config names four ROMs (tools/gate_wt.py).
 IMAGES = ("build/zerobas-main-eu.rom", "build/sub.rom", "build/disk.rom",
           "build/basic-reloc.rom")
 

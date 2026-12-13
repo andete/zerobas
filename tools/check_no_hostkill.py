@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # Copyright (c) 2026 Joost Yervante Damad
 # SPDX-License-Identifier: BSD-2-Clause
-"""D-PKILLGATE -- no unit the gate pool runs may kill what it did not start.
+"""D-PKILLGATE -- no unit a run executes may kill what it did not start.
 
 🔴 WHY THIS EXISTS (2026-09-30, D-PKILL). `eofcas-acceptance` was built from a
 scratchpad probe whose rig began `subprocess.run(["pkill", "-9", "openmsx"])`.
@@ -9,8 +9,8 @@ Standalone that is harmless. In the PARALLEL pool it killed every emulator on
 the host, so kwtime read 51 and then 32 rows HANG in two FULL batteries. The red
 surfaced two units away from its cause and was first blamed on host load.
 
-For every unit in tools/run_gates.py's lists (the same parse
-check_battery_membership uses), the Makefile recipe's `python3 <file>.py`
+For every unit of the three runs (the static tier of tools/run_gates.py, the suites of ci.yml's recorded jobs and of
+tests/morning-local.txt, the slow sweeps: tools/morning.all_units), the Makefile recipe's `python3 <file>.py`
 scripts are read, plus every in-repo module they import, transitively.
 A host-wide kill -- `pkill`, `killall`, or a `kill` of a pid list from pgrep --
 in CODE, not a comment, is refused. Killing the process group of a child you
@@ -26,11 +26,11 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "tools"))
 sys.path.insert(0, os.path.join(ROOT, "probes", "lib"))
 import probe_tmp                       # noqa: E402,F401 -- sets tempfile.tempdir
-from check_battery_membership import battery      # noqa: E402
+import morning                     # noqa: E402
 
 KILL = re.compile(r"""["'](pkill|killall)["']|os\.system\(\s*["'](pkill|killall)\b|\bpgrep\b.*\bkill\b""")
 SEARCH = ("probes/lib", "probes/basic", "probes/disk", "probes", "tools", "evidence")
-MIN_UNITS = 40          # a smaller battery means the parse broke
+MIN_UNITS = 40          # a smaller set means the parse broke
 
 
 def recipes(mk: str) -> dict[str, list[str]]:
@@ -96,18 +96,18 @@ def scan(root: str, units: set[str]) -> list[str]:
 
 
 def check(root=ROOT) -> int:
-    units = battery(open(os.path.join(root, "tools", "run_gates.py")).read())
+    units = morning.all_units(open(os.path.join(root, "tools", "run_gates.py")).read())
     if len(units) < MIN_UNITS:
-        print(f"🔴 check_no_hostkill: only {len(units)} battery units parsed -- the parse broke")
+        print(f"🔴 check_no_hostkill: only {len(units)} units parsed -- the parse broke")
         return 2
     bad = scan(root, units)
     if bad:
-        print("🔴 A BATTERY UNIT KILLS PROCESSES IT DID NOT START (D-PKILLGATE):")
+        print("🔴 A UNIT KILLS PROCESSES IT DID NOT START (D-PKILLGATE):")
         for b in bad:
             print("   ", b)
         print("  Kill your OWN child's process group (os.killpg on its Popen), never by name.")
         return 1
-    print(f"no-hostkill: {len(units)} battery units, their scripts and in-repo imports -- no host-wide kill")
+    print(f"no-hostkill: {len(units)} units, their scripts and in-repo imports -- no host-wide kill")
     return 0
 
 

@@ -95,8 +95,8 @@ def find_user(explicit: str | None = None) -> str:
 def find_user_share(explicit: str | None = None) -> str:
     """The user share dir openMSX itself reads: machines, settings.xml, systemroms.
 
-    `$OPENMSX_USER_DATA` when set -- openMSX honours that variable, and D-GATEWT
-    (tools/gate_wt.py) sets it so a gate worktree has machines of its OWN under the
+    `$OPENMSX_USER_DATA` when set -- openMSX honours that variable, and
+    tools/agent_wt.py and tools/morning.py set it so a worktree has machines of its OWN under the
     same names; otherwise `<user dir>/share`."""
     env = os.environ.get("OPENMSX_USER_DATA")
     if env:
@@ -154,7 +154,7 @@ def find_cbios_rom(names, explicit: str | None = None) -> str | None:
 # dies before executing one instruction. D-MACHXML measured it at
 # **412 / 1200 (34.3 %) of concurrent reads torn** against 0 / 1200 atomic
 # (`evidence/machxml_repro.py`), and `repack-machine` is a prerequisite of 112
-# Makefile targets that `make gates` runs in parallel.
+# Makefile targets that the static tier and the CI jobs run in parallel.
 #
 # The cure lives HERE, beside `find_user()`, because the module that knows where
 # the shared tree is, is the one that should know how to write into it. That is

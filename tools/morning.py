@@ -16,7 +16,8 @@ What it does, in order:
      reference machine is booted for real and its answer compared with the recorded one (probes/lib/recorded.py).
      A DIFFERS is red; a NOT RECORDED is listed;
   3. the suites of tests/morning-local.txt (those that cannot run on GitHub), live;
-  3b. the static tier, all of it (GitHub's `static` job leaves out the checks that need a reference ROM);
+  3b. the static tier (tools/run_gates.py), all of it (GitHub's `static` job leaves out the checks that need a
+      reference ROM);
      2 and 3 share one pool of --jobs (default 4) make runs, each with a log of its own;
   4. the knives (kwknife --all, --allfn), the tape corpus ($TAPECORPUS_DIR) and the tier sheet, when the built
      ROMs differ from the last knifed ones (the key and stamp tools/gate_wt.py keeps);
@@ -27,7 +28,8 @@ A linked git worktree gets an openMSX home of its own under scratch/morning/<dat
 seeds a gate's), so it never rewrites the machines the main checkout's runs boot; the main checkout uses the
 normal share. Every file this tool writes lies under scratch/ or the probe temp root.
 
-    python3 tools/morning.py --check       # the suite lists: every name has a Makefile target, none in both
+    python3 tools/morning.py --check       # the suite lists: every name has a Makefile target, none in both, and
+                                           # every *-acceptance / *-check target is in one run or tests/manual-suites.txt
 """
 from __future__ import annotations
 
@@ -54,6 +56,10 @@ CI_YML = os.path.join(ROOT, ".github", "workflows", "ci.yml")
 LOCAL_LIST = os.path.join(ROOT, "tests", "morning-local.txt")
 CI_JOBS = ("recorded-a", "recorded-b")
 SLOW_DAYS = 1.0
+SLOW_SWEEPS = ("kwtime", "kwram")          # make targets, run when their pins are older than SLOW_DAYS
+SLOW_PIN_KEEP = "scratch/gate_pins"       # the kept copy of the kwtime / kwram pins; tools/tier_table.py reads it too
+MANUAL_LIST = os.path.join(ROOT, "tests", "manual-suites.txt")
+RUN_GATES = os.path.join(ROOT, "tools", "run_gates.py")
 SUITE_TIMEOUT = 3600
 
 
@@ -124,6 +130,83 @@ def list_problems(ci=None, local=None, targets=None) -> list[str]:
     return bad
 
 
+def manual_suites(text: str | None = None) -> dict[str, str]:
+    """tests/manual-suites.txt -> {name: reason}: `name  # reason` per line."""
+    if text is None:
+        with open(MANUAL_LIST, encoding="utf-8") as fh:
+            text = fh.read()
+    out = {}
+    for raw in text.splitlines():
+        body, _, why = raw.partition("#")
+        words = body.split()
+        if words:
+            out[words[0]] = why.strip()
+    return out
+
+
+def static_units(src: str | None = None) -> set[str]:
+    """The units of the static tier: the STATIC blob and the POSTCHECKS list of tools/run_gates.py, read as text."""
+    if src is None:
+        with open(RUN_GATES, encoding="utf-8") as fh:
+            src = fh.read()
+    out: set[str] = set()
+    m = re.search(r'(?m)^STATIC\s*=\s*"""(.*?)"""', src, re.S)
+    if m:
+        out |= set(m.group(1).split())
+    m = re.search(r'(?m)^POSTCHECKS\s*=\s*\[(.*?)\]', src, re.S)
+    if m:
+        out |= {a or b for a, b in re.findall(r'"([^"]+)"|\'([^\']+)\'', m.group(1))}
+    return out
+
+
+POLICED = ("-acceptance", "-check")
+
+
+def policed_targets(mk: str | None = None) -> set[str]:
+    """The Makefile targets that have a recipe and end in -acceptance or -check."""
+    if mk is None:
+        with open(os.path.join(ROOT, "Makefile"), encoding="utf-8") as fh:
+            mk = fh.read()
+    out, target = set(), None
+    for line in mk.splitlines():
+        m = re.match(r"^([A-Za-z0-9_./-]+):", line)
+        if m and not line.startswith("\t"):
+            target = m.group(1)
+        elif line.startswith("\t") and target and target.endswith(POLICED):
+            out.add(target)
+    return out
+
+
+def membership_problems(ci=None, local=None, manual=None, static=None, policed=None) -> list[str]:
+    """What is wrong with the membership rule: every *-acceptance and *-check target of the Makefile is in ci.yml,
+    in tests/morning-local.txt, in the static tier or in tests/manual-suites.txt, and the manual list says why."""
+    ci = ci_suites() if ci is None else ci
+    local = [n for n, _w, _r in (local_suites() if local is None else local)]
+    manual = manual_suites() if manual is None else manual
+    static = static_units() if static is None else static
+    policed = policed_targets() if policed is None else policed
+    if len(static) < 40 or len(policed) < 100 or len(ci) < 50:
+        return [f"the parse broke: {len(static)} static unit(s), {len(policed)} policed target(s), {len(ci)} CI suite(s)"]
+    bad = []
+    runs = set(ci) | set(local) | set(static)
+    for t in sorted(policed - runs - set(manual)):
+        bad.append(f"{t} is in no run: add it to ci.yml, tests/morning-local.txt or tests/manual-suites.txt (with a reason)")
+    for t, why in sorted(manual.items()):
+        if not why:
+            bad.append(f"tests/manual-suites.txt: {t} has no reason")
+        if t in runs:
+            bad.append(f"tests/manual-suites.txt: {t} is run now; delete the line")
+        if t not in policed and t not in runs:
+            bad.append(f"tests/manual-suites.txt: {t} is no -acceptance / -check target with a recipe; delete the line")
+    return bad
+
+
+def all_units(run_gates_src: str | None = None) -> set[str]:
+    """Every make target some run executes: the static tier, the CI suites, the local suites and the slow sweeps."""
+    return (static_units(run_gates_src) | set(ci_suites()) | {n for n, _w, _r in local_suites()}
+            | set(SLOW_SWEEPS))
+
+
 # --- the private openMSX home of a linked worktree -------------------------------------------------------------
 
 def main_checkout() -> str:
@@ -184,10 +267,9 @@ def git_dirty() -> dict[str, str]:
 
 def read_pin_age(name: str, now: float | None = None):
     """days since the slow pin `name` (kwtime / kwram) was last kept, None when there is none"""
-    import run_gates
     try:
         return ((now or time.time()) - os.path.getmtime(
-            os.path.join(ROOT, run_gates.SLOW_PIN_KEEP, name + ".json"))) / 86400
+            os.path.join(ROOT, SLOW_PIN_KEEP, name + ".json"))) / 86400
     except OSError:
         return None
 
@@ -221,7 +303,7 @@ def plan(a) -> dict:
          "local": [(n, w, r) for n, w, r in local if pick(n)],
          "knives": not a.no_knives, "sweeps": not a.no_sweeps, "static": not a.no_static}
     p["knife_key"], p["knife_last"] = knife_state() if p["knives"] else ("", {})
-    p["pins"] = {n: read_pin_age(n) for n in ("kwtime", "kwram")} if p["sweeps"] else {}
+    p["pins"] = {n: read_pin_age(n) for n in SLOW_SWEEPS} if p["sweeps"] else {}
     return p
 
 
@@ -251,7 +333,7 @@ def describe(p, a) -> list[str]:
         out.append(f"     CI: {' '.join(p['ci']) or '-'}")
     if nloc <= 8:
         out.append(f"     local: {' '.join(n for n, _w, _r in p['local']) or '-'}")
-    out.append("  3b. the static tier (run_gates --static), every check, including those GitHub leaves out"
+    out.append("  3b. the static tier (tools/run_gates.py), every check, including those GitHub leaves out"
                if p["static"] else "  3b. static tier: SKIPPED (--no-static)")
     run_k, why = knives_decision(p)
     out.append(f"  4. {why}")
@@ -288,8 +370,9 @@ def main() -> int:
     ap.add_argument("--check", action="store_true", help="check the suite lists and stop")
     a = ap.parse_args()
     if a.check:
-        bad = list_problems()
-        print("\n".join(bad) if bad else f"morning lists OK: {len(ci_suites())} CI, {len(local_suites())} local")
+        bad = list_problems() + membership_problems()
+        print("\n".join(bad) if bad else f"morning lists OK: {len(ci_suites())} CI, {len(local_suites())} local, "
+              f"{len(manual_suites())} manual; every -acceptance / -check target is in a run")
         return 1 if bad else 0
     bad = list_problems()
     if bad:
@@ -344,6 +427,8 @@ def main() -> int:
     def one(job):
         name, argv, kind = job
         e = dict(env)
+        if os.environ.get("ZEROBAS_KWCOVER"):
+            e["ZEROBAS_KWCOVER_TAG"] = name       # `make kwcover`: the capture names the suite that typed a line
         if kind == "ci":
             e["ZEROBAS_RECORDED"] = "verify"
             e["ZEROBAS_RECORDED_REPORT"] = os.path.join(rep_dir, name + ".txt")
@@ -373,7 +458,7 @@ def main() -> int:
     # 3b. the static tier, all of it: GitHub runs it too, but leaves out the checks that need a reference ROM
     # or read differently on its older openMSX (the `static` job in ci.yml says which)
     if p["static"]:
-        rc_, s_ = run_logged(["python3", "-u", "tools/run_gates.py", "--static"], env,
+        rc_, s_ = run_logged(["python3", "-u", "tools/run_gates.py"], env,
                              os.path.join(log_dir, "static-tier.log"), None)
         extra.append(f"static tier: rc={rc_} ({s_:.0f} s, log logs/static-tier.log)")
         say(extra[-1])
@@ -424,8 +509,7 @@ def main() -> int:
     if not p["sweeps"]:
         extra.append("slow sweeps: SKIPPED (--no-sweeps)")
     else:
-        import run_gates
-        for name in ("kwtime", "kwram"):
+        for name in SLOW_SWEEPS:
             age = p["pins"].get(name)
             if age is not None and age < SLOW_DAYS:
                 extra.append(f"{name}: SKIPPED, its pin is {age * 24:.0f} h old (under a day)")
@@ -438,7 +522,7 @@ def main() -> int:
             else:
                 pin = os.path.join(ROOT, "build", name + ".json")
                 if os.path.isfile(pin):
-                    keep = os.path.join(ROOT, run_gates.SLOW_PIN_KEEP)
+                    keep = os.path.join(ROOT, SLOW_PIN_KEEP)
                     os.makedirs(keep, exist_ok=True)
                     shutil.copyfile(pin, os.path.join(keep, name + ".json"))
     return finish(day_dir, head, build, [(n,) + results[n][:2] for n in p["ci"] if n in results],

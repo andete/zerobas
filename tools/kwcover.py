@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # Copyright (c) 2026 Joost Yervante Damad
 # SPDX-License-Identifier: BSD-2-Clause
-r"""D-KWCOVER — which of the 159 keywords does the COLLECTED battery actually type?
+r"""D-KWCOVER — which of the 159 keywords do the morning run's suites actually type?
 
 `make tiers --keywords` reports most keywords as "no known gap (no item, no
 kwsweep row -- unverified)", and says in its own words that this is not a tier.
@@ -20,8 +20,8 @@ HOW THE INPUT IS OBTAINED, and why it is not a scan.
   chokepoint every probe types through -- appends each typed line, tagged with
   its suite, when $ZEROBAS_KWCOVER is set. Run:
 
-      ZEROBAS_KWCOVER=$PWD/build/kwcover.tsv make gates      # ~8 min, the battery
-      python3 tools/kwcover.py                               # this report
+      make kwcover                                           # the morning run's suites, then this report
+      python3 tools/kwcover.py                               # this report alone
 
 WHAT THE OUTPUT CLAIMS
   UNEXERCISED  no collected suite types the keyword AT ALL. This is a claim:
@@ -60,7 +60,7 @@ import sys
 def main() -> int:
     if not os.path.exists(CAP):
         print(f"kwcover: no capture at {CAP}.\n"
-              f"  Run:  ZEROBAS_KWCOVER={CAP} make gates\n"
+              f"  Run:  make kwcover\n"
               f"  A report with no capture would be a guess, and three of those "
               f"were already wrong (see this file's header). Refusing.")
         return 2
@@ -78,12 +78,10 @@ def main() -> int:
     allk = sorted(set(kws))
     unex = [k for k in allk if not by_kw[k]]
     # 🔴 REFUSE A DEGENERATE CAPTURE (D-KWCOVERFLOOR 2026-09-13). The capture only
-    # exists while the battery's EMULATOR tier runs, and a normal `make gates`
-    # skips those 88 targets when the ROMs and probe sources are byte-identical to
-    # the last green run. Measured: such a run collected 754 lines from 3 suites,
-    # and this report printed "EXERCISED 153 / UNEXERCISED 6" from it -- a
-    # plausible table naming CONT, LOAD, NAME, PAINT, PLAY and VAL as untyped by
-    # anything, every one of which a full battery types. A reference capture is
+    # exists while the emulator suites run. Measured: a run that collected 754
+    # lines from 3 suites printed "EXERCISED 153 / UNEXERCISED 6" -- a plausible
+    # table naming CONT, LOAD, NAME, PAINT, PLAY and VAL as untyped by anything,
+    # every one of which the whole set of suites types. A reference capture is
     # ~46 000 lines from 82 suites, so a tenth of the suites is not a thin run, it
     # is a different measurement.
     SUITE_FLOOR = 40
@@ -91,9 +89,9 @@ def main() -> int:
         print(f"D-KWCOVER: REFUSING -- the capture holds {lines} typed line(s) from "
               f"only {len(suites)} suite(s), below the floor of {SUITE_FLOOR}.",
               file=sys.stderr)
-        print("  The battery almost certainly SKIPPED its emulator tier; the capture "
-              "exists only while those targets run.", file=sys.stderr)
-        print("  Re-run with `make kwcover` (which forces gates-full). NOTHING WAS "
+        print("  Too few suites ran; the capture "
+              "exists only while the suites run.", file=sys.stderr)
+        print("  Re-run with `make kwcover` (which runs every suite of the morning run). NOTHING WAS "
               "MEASURED -- do not read a keyword list from this run.", file=sys.stderr)
         return 2
     print(f"D-KWCOVER: {lines} typed line(s) captured from {len(suites)} suite(s); "

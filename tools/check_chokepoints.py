@@ -19,7 +19,7 @@ RULE 1 -- PUBLISH.  `openmsx_paths.publish()`.  `open(out, "w")` truncates the
   moment it is called, so a shared path holds an EMPTY file until the write
   lands. D-MACHXML measured **412/1200 (34.3 %) of concurrent reads torn**
   against 0/1200 atomic, and `repack-machine` is a prerequisite of 112 targets
-  `make gates` runs in parallel.
+  the static tier and the CI jobs run in parallel.
   DENOMINATOR: `tools/install-*.py` + `tools/openmsx_paths.py` -- the files
   whose job is writing into the shared openMSX tree. Small, complete, and it
   sidesteps the obstacle that filed the item (the destination is built by

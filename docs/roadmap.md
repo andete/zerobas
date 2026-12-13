@@ -122,15 +122,16 @@ costs a question.
   inspecting or reading it; its verdicts rot like any other figure, so re-derive, never quote.
 - *(from TODO.md@12f23e9d:1951-1968)* **When a slice lands, grep `todo/open/` for what it just shipped.** A residual gets
   closed by a slice aiming at something else, and nothing re-reads the list.
-- *(Joost 2026-12-04/05)* **The gate tier is chosen by whoever runs the gate, and the tools run exactly that
-  tier.** One SCOPED (or STATIC) gate per slice; FULL only when Joost asks for one. `tools/pick_gates.py` only
-  advises (it prints the tier a change touches and why, and `--run` refuses a FULL plan); `tools/gate_wt.py --tier`
-  is required and never changes the tier it was given.
+- *(Joost 2026-12-13)* **The test apparatus is three runs.** The pre-commit hook; GitHub CI on every push (build,
+  unit tests, citations, the static tier, the recorded suites replayed); and `make morning` on the author's Mac on
+  work-day mornings (the CI suites live in verify mode, `tests/morning-local.txt`, the whole static tier, the knives,
+  the tape corpus and the tier sheet when the ROM moved, `kwtime` / `kwram` daily). The scoped and full tiers, the
+  planner and the gate worktree are retired. [`spec-gateskip.md`](spec-gateskip.md).
 - *(Joost 2026-10-09)* **Only Joost reverses a ruling.** When work points at reversing one, put it to him and change
   nothing meanwhile (D-CASTYPE once reversed a 2026-09-27 ruling unasked).
 - *(Joost 2026-12-07)* **A byte-identical ROM needs no gate** (*"if we get a byte-identical rom, why run any gate
-  at all?"*). When every built ROM matches one a gate passed and the pre-commit bookkeeping is green, no battery
-  runs; changed tool or test code runs on its own. `tools/gate_wt.py` applies it, whatever tier it is given.
+  at all?"*). The morning run applies it to the knives and the tape corpus: they run only when the built ROMs
+  differ from the last knifed ones.
 - *(Joost 2026-12-07)* **Stay on pasmo; build our own placer** (*"yes, go with the recommendation"*, of
   [decision-assembler-linker.md](decision-assembler-linker.md)). No switch to another assembler; topic-ordered source
   comes from a placer that writes `org` addresses (D-SPACETOOL design A). Revisit only if D-SPACETOOL step 2 shows a

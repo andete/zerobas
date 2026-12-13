@@ -479,7 +479,7 @@ size-check:
 # may move. Strictly stronger than "the battery is green" -- a battery samples
 # behaviour, this asserts the code is the same code.
 #
-# 🔴 DELIBERATELY NOT COLLECTED INTO `make gates`. It is vacuous without a
+# 🔴 DELIBERATELY IN NO RUN. It is vacuous without a
 # recorded baseline, and the baseline is meaningful only for the duration of a
 # pass: ordinary work CHANGES routine bodies, which is exactly what this refuses.
 # Collected, it would be red on every normal commit and would teach its readers
@@ -780,13 +780,13 @@ disk-ext: $(DISK_ROM) tools/make_disk_extension.py
 patches: $(MAIN_PATCHES)
 
 # The shipped pair must match the sources committed beside it. D-EVFERR shipped
-# two ROM-moving commits without regenerating it and `make gates` went 38/38
+# two ROM-moving commits without regenerating it and the whole battery went 38/38
 # green BOTH times -- `git add <paths>` instead of `git add -A` is all it takes.
 # ⚠️ IT REGENERATES; it does not look at the tree. $(MAIN_ROM)'s file rule
 # rewrites the pair IN PLACE, so by the time any battery finishes the WORKING
 # COPY is already fresh and the defect only survives in what was COMMITTED.
 # Hermetic (its own temp dir -- no build/ writes, so it is parallel-battery safe)
-# and SKIPS, never passes, with no C-BIOS checkout: run_gates.py reads the
+# and SKIPS, never passes, with no C-BIOS checkout: tools/run_gates.py reads the
 # GATE-SKIPPED sentinel and counts the unit as skipped.
 # ~5 s. Spec: docs/spec-patch-freshness-gate.md.
 patch-freshness-check:
@@ -916,7 +916,7 @@ bdos-acceptance: $(DISK_ROM) repack-machine
 # --- bdos-nobasic-acceptance: bdos-acceptance with OURS = the C-BIOS port's host, NO BASIC (D-DISKCONTRACT gap 1) ---
 # The pinned CBIOS2_CUR_MSX1_EU_NOBASIC_DISK (tools/cbios-nobasic.pin) with THIS tree's disk ROM: every BDOS exerciser's
 # result diffed against the CF-3300 there, as bdos-acceptance does on the zerobas-BASIC host. Needs the DOS disk, so
-# it is excluded from the battery and run by tools/gate_wt.py after every FULL battery (EXCLUDED5).
+# it is in tests/morning-local.txt: the morning run runs it live.
 bdos-nobasic-acceptance: $(DISK_ROM)
 	python3 tools/install_cbios_msx2.py --pinned --variants MSX1_EU
 	ZEROBAS_OURS_MACHINE=CBIOS2_CUR_MSX1_EU_NOBASIC_DISK python3 probes/disk/disk_bdos_acceptance.py $(if $(ONLY),--only '$(ONLY)',)
@@ -954,7 +954,7 @@ bdosunop-acceptance: repack-machine $(DISK_TEST_DSK)
 # ours; MSX-DOS's `format` runs the $4025 dialogue and leaves the SAME image on
 # both (outside the boot code): the BPB, FATs, root, logical 0..13 zeroed and
 # every data sector $40. Needs the DOS disk (as bdos-acceptance); CHOICES=1,4
-# by default. tools/gate_wt.py runs it after every FULL battery.
+# by default. It is in tests/morning-local.txt: the morning run runs it live.
 fmtdos-acceptance: repack-machine $(DISK_TEST_DSK)
 	ZEROBAS_OURS_MACHINE=$(REPACK_MACHINE) python3 -u probes/disk/fmtdos_acceptance.py $(if $(CHOICES),--choices '$(CHOICES)',)
 
@@ -1189,17 +1189,16 @@ shared-body-check:
 probe-reach-check:
 	python3 tools/check_probe_reach.py
 
-# --- D-UNCOLLECTED (docs/spec-uncollected.md): the battery's MEMBERSHIP -------
-# `probe-reach-check` above asks whether SOME make target runs a probe. That is
-# weaker than whether the BATTERY does, and the gap is where three RED suites sat:
-# `make gates` collects 22 of 68 `*-acceptance` targets, nothing recorded why, and
-# running the other 46 by hand found cursor/namspc/time red. Excluding a suite is
-# fine; excluding it SILENTLY is not.
+# --- battery-membership-check: every suite is in a run --------------------------
+# The three runs of the test apparatus are the pre-commit hook, GitHub CI (ci.yml) and the morning run
+# (tools/morning.py: tests/morning-local.txt and the CI suites in verify mode). Every `*-acceptance` and `*-check`
+# target is in one of them -- ci.yml, tests/morning-local.txt, the static tier of tools/run_gates.py -- or in
+# tests/manual-suites.txt with a reason, so a suite nobody runs cannot go unnoticed. tests/test_morning.py plants
+# the gaps this must find.
 battery-membership-check:
-	python3 tools/check_battery_membership.py --selftest
-	python3 tools/check_battery_membership.py
+	python3 tools/morning.py --check
 
-# --- hostkill-check: no battery unit kills what it did not start (D-PKILLGATE) --
+# --- hostkill-check: no unit of a run kills what it did not start (D-PKILLGATE) --
 # 🔴 2026-09-30: a gate built from a scratchpad rig ran `pkill -9 openmsx` and
 # killed the pool's other emulators; kwtime read 32-51 rows HANG two units away.
 # --- session-path-check: no tracked file points into an assistant session's
@@ -1270,9 +1269,9 @@ selftest-check:
 	python3 tools/check_selftests.py
 
 # --- The missing-capture diagnosis, falsified (docs/spec-probe-mark.md is not
-# its home -- see probes/lib/omsx_missing_teeth.py). ⛔ DELIBERATELY NOT IN
-# `make gates`: two of its cases SIGKILL/SIGTERM `openmsx` BY NAME, which in a
-# parallel battery would hit a neighbour, so it refuses to start while any
+# its home -- see probes/lib/omsx_missing_teeth.py). ⛔ DELIBERATELY IN NO RUN:
+# two of its cases SIGKILL/SIGTERM `openmsx` BY NAME, which beside a parallel
+# run would hit a neighbour, so it refuses to start while any
 # openmsx is running. `omsx_repl._why_missing` is a failure-formatting branch --
 # no healthy run ever executes it, so nothing else in the tree can notice it rot.
 # Five cases: a GREEN control that must print NOTHING, and four forced failures
@@ -1544,7 +1543,7 @@ posdummy-acceptance: repack-machine $(DISK_TEST_DSK)
 
 # D-NODISKERRTXT (2026-11-04): ERROR 60.. -- disk texts only with a disk ROM.
 # (NOT nodiskerr-acceptance: that is D-DISKERR's, below -- a same-named target
-# silently overrode it once, caught by run_gates' accounting.)
+# silently overrode it once, caught by the run's unit accounting.)
 errtxt60-acceptance: repack-machine $(DISK_TEST_DSK)
 	python3 probes/basic/basic_probe_errtxt60.py --gate
 
@@ -2890,7 +2889,7 @@ endclose-acceptance: repack-machine $(DISK_TEST_DSK)
 # --- nobasic-dossession-acceptance: the SAME session on the C-BIOS port's host (docs/disk/port-readiness.md gap 3) ---
 # A C-BIOS checkout's OWN MSX1 build with NO BASIC, zerobas's disk ROM in slot 3-1. Needs a built checkout:
 #   make nobasic-dossession-acceptance CBIOS=~/projects/cbios
-# Not in the battery (tools/battery-exclusions.txt): it measures a C-BIOS checkout's state, not only this tree.
+# Not in a run (tests/manual-suites.txt): it measures a C-BIOS checkout's state, not only this tree.
 nobasic-dossession-acceptance: $(DISK_ROM)
 	@test -n "$(CBIOS)" || { echo "nobasic-dossession-acceptance: set CBIOS=<a built C-BIOS checkout>"; exit 2; }
 	python3 tools/install_cbios_msx2.py --cbios $(CBIOS)
@@ -4339,7 +4338,7 @@ lineerr-acceptance: repack-machine $(DISK_TEST_DSK)
 # ROM as the absence of the FEATURE") and `make` exited 2. Every other
 # emulator-driving target self-heals through its own prerequisite; this was the
 # only one where the rule lived in a comment. `run_gates.py` builds
-# repack-machine in its WARM set, so this adds no work to the battery and
+# repack-machine in its WARM set, so this adds no work to the run and
 # cannot rebuild mid-run.
 latch-check: repack-machine
 	python3 probes/lib/latch_check.py
@@ -4620,13 +4619,8 @@ tiers-md:
 # staging -- and that is deliberately not a gate, because a gate that ran kwsweep
 # would cost 120 s on every battery to re-derive what the battery already writes.
 # ⚠️ IT IS IN `run_gates.POSTCHECKS` AND MUST STAY THERE — it runs SERIALLY AFTER
-# THE POOL. The first version put it in MUTATORS (before the pool), to keep it
-# from reading the pin while the pool's `kwsweep` rewrote it. It went red every
-# run, and its own refusal named why: `run_gates.main()` OPENS WITH
-# `rm -rf {OUT} build`, so the pin does not exist at all until the pool's kwsweep
-# writes it. There is no "before the pool" to read it in.
-# 🎯 After the pool is also the STRONGER invariant: the doc is compared against the
-# pin THIS battery just measured, not whatever was on disk when it started.
+# THE POOL. `run_gates.main()` OPENS WITH `rm -rf {OUT} build` and puts the kept
+# sweep pins back, so it reads them once the pool has finished with the tree.
 # --- kwidx-check: basic/kwidx.inc is what tools/gen_kwidx.py makes of kwtable.inc ---
 # D-KWIDX: detok_kw (LIST, SAVE ,A) finds a token's keyword through this generated
 # index; a stale one prints the WRONG keyword. tests/test_kwidx.py checks every byte.
@@ -4677,7 +4671,7 @@ asm-warn-check: $(RELOC_SYM) $(DISK_ROM) $(SUB_ROM)
 # probes on zerobas only (the reference side stays the page's measured values) and requires that the
 # rules zerobas fails are exactly the rules its "Differences from the reference" table names: a new
 # failure is a REGRESSION, a listed rule that now holds a STALE PAGE. ~8 s (zerobas's boots only).
-# SPEC_LIVE_MODS (set by tools/pick_gates.py below FULL, A1): only those rules modules; empty = every page
+# SPEC_LIVE_MODS: only those rules modules (`make spec-live SPEC_LIVE_MODS=...`); empty = every page
 spec-live: repack-machine
 	python3 -u tools/spec_live.py $(SPEC_LIVE_MODS)
 
@@ -4687,7 +4681,7 @@ spec-rules-check:
 tiers-md-check:
 	@if ! python3 tools/tier_table.py --keywords --markdown > build/tier-status.check.md 2> build/tier-status.check.err; then \
 	  if grep -q "REFUSING the knife pin" build/tier-status.check.err && grep -q "no longer exists" build/tier-status.check.err; then \
-	    echo "⚠️ tiers-md-check: SKIPPED -- the knife pin describes other ROMs (gate_wt re-pins it on a commit that touches basic/ sub/ disk/):"; \
+	    echo "⚠️ tiers-md-check: SKIPPED -- the knife pin describes other ROMs (the morning run re-pins it when the ROMs change):"; \
 	    cat build/tier-status.check.err; exit 0; \
 	  fi; cat build/tier-status.check.err; exit 1; \
 	fi; \
@@ -4702,13 +4696,12 @@ tiers-md-check:
 # The capture rides on a normal battery run -- `omsx_repl.run_cases` appends every
 # typed line, tagged with its suite -- and the report refuses without one, because
 # three scans of the probe sources each returned a plausible wrong answer first.
-# 🔴 gates-FULL, not gates (D-KWCOVERFLOOR 2026-09-13): a normal battery SKIPS its
-# emulator tier when the ROMs and probe sources are byte-identical to the last
-# green run, and the capture only exists while those 88 targets execute. Riding a
-# skipped battery collected 754 lines from 3 suites and the report printed a
-# plausible "6 UNEXERCISED" table from it.
+# The capture rides on the morning run's suites (it names each suite in ZEROBAS_KWCOVER_TAG), without the
+# static tier, the knives and the slow sweeps. The CI suites run in verify mode there, which boots every
+# machine for real, so they type every line. A run of only a few suites collects little and the report
+# refuses it (tools/kwcover.py).
 kwcover:
-	ZEROBAS_KWCOVER=$(PWD)/build/kwcover.tsv $(MAKE) gates-full
+	ZEROBAS_KWCOVER=$(PWD)/build/kwcover.tsv python3 tools/morning.py --no-static --no-knives --no-sweeps
 	python3 tools/kwcover.py
 
 kwcover-report:
@@ -4723,7 +4716,7 @@ kwcover-report:
 # call") as a marker and had put an unmarked item INSIDE the 🤖 tally the /loop
 # picks from. This target requires the bucket NAME, correctly paired with its
 # emoji; the 8 arms include two that go green under the old loose rule.
-# <1 s, read-only, no emulator. A unit of `make gates`, not a `basic-reloc` step:
+# <1 s, read-only, no emulator. A unit of the static tier, not a `basic-reloc` step:
 # a stale queue marker does not gate ROM correctness.
 todo-marker-check:
 	python3 tools/check_todo_markers.py --selftest
@@ -4892,43 +4885,18 @@ clean:
         omsx-diag-teeth temp-root-check tracked-inputs-check shared-body-check probe-reach-check citation-check line-citation-check inputs-unchanged-check todo-marker-check todo-items-check evidence-index-check deferral-pin-check error-alphabet-check filed-pin-check disk-mount-check \
         tool-index tool-index-check disk-docs-links-check asm-warn-check \
         chokepoint-check banner-acceptance wall-literal-check hook-equate-check asm-strict-check \
-        patch-freshness-check tiers-md tiers-md-check gates clean
+        patch-freshness-check tiers-md tiers-md-check gates-fast clean
 
-# --- gates: the acceptance-gate battery, run in PARALLEL ----------------------
-# Build the shared artifacts once, then fan the per-gate probes out across worker
-# slots (docs/spec-probe-emutime-watchdog.md). ~2.5-2.8x faster than running them
-# serially, and reliable because the harness is parallel-safe (emulated-time
-# watchdog + temp-path isolation). `make gates` picks the worker count from the
-# CPU; tools/run_gates.py --serial falls back to one-at-a-time. NOT a substitute
-# for a targeted `make <gate>` while iterating -- it is the full-suite sweep.
-gates:
-	python3 tools/run_gates.py $(GATE_ARGS)
-
-# --- D-GATESKIP (docs/spec-gateskip.md): the two tiers ----------------------
-# Measured 2026-08-28 over a full battery: the STATIC tier was 65 serial-seconds
-# and the EMULATOR tier 2870 -- HISTORY: on 2026-11-25 STATIC was 882 unit-seconds and `gates-fast` took 140-443 s
-# (docs/gate-time-review-2026-11-25.md, ⏱ W2). Read the figure from a battery log; never quote one from here.
+# --- the three runs of the test apparatus --------------------------------------
+# 1. the pre-commit hook (tools/precommit_bookkeeping.py), on every commit;
+# 2. GitHub CI (.github/workflows/ci.yml), on every push: builds, unit tests, citations, the static tier and the
+#    recorded suites replayed from tests/recorded/;
+# 3. the morning run (`make morning`, below), on the author's Mac.
 #
-# `gates-fast` is the iteration loop: run it after every edit instead of
-# guessing. It NEVER records a green baseline, and its report says
-# [STATIC TIER ONLY] so it can never be mistaken for a full battery.
-#
-# `gates` skips the emulator tier only when it can PROVE it cannot move: the four
-# ROM images AND every probe/test/tool source AND the Makefile byte-identical to
-# a full battery that was itself fully green. That is a proof, not a judgement
-# about what a diff can affect -- judgement is what failed 3x on 2026-08-26.
-# `gates-full` forces the emulator tier regardless.
+# `gates-fast` is the static tier of tools/run_gates.py, all of it, in parallel (~5 min): the loop to run
+# after an edit when CI is too slow to wait for. It runs no emulator suite. A single suite is `make <name>`.
 gates-fast:
-	python3 tools/run_gates.py --static $(GATE_ARGS)
-
-gates-full:
-	python3 tools/run_gates.py --full $(GATE_ARGS)
-
-# ⏱ (Joost 2026-10-31) kwtime / kwram, ~36 min each, are no battery's units any
-# more -- they set FULL's whole wall. Run them ALONE once a day (gates-plan says
-# when their pins are older than that); the tier sheet reads their last pins.
-gates-sweeps:
-	python3 tools/run_gates.py --full --slow-sweeps $(GATE_ARGS)
+	python3 tools/run_gates.py $(GATE_ARGS)
 
 # The morning run (tools/morning.py): the author's Mac checks what GitHub cannot -- the recorded reference
 # answers against the reference machines, the MSX-DOS and other local suites, the knives and tape corpus when the
@@ -4936,17 +4904,6 @@ gates-sweeps:
 #   make morning MORNING_ARGS="--only prec-acceptance --no-knives --no-sweeps"
 morning:
 	python3 tools/morning.py $(MORNING_ARGS)
-
-# --- scoped batteries: the tier is named by whoever runs the gate --------------
-# `gates-plan` prints which tier THIS change touches and why (tools/pick_gates.py);
-# it is advice. `gates-scoped` runs a STATIC or SCOPED plan and refuses a FULL one:
-# FULL runs only when Joost asks (`tools/gate_wt.py --tier full`). A STATIC plan
-# whose every path is prose also offers the DOCS tier (`gate_wt.py --tier docs`).
-gates-plan:
-	python3 tools/pick_gates.py
-
-gates-scoped:
-	python3 tools/pick_gates.py --run
 
 # --- z80flow: register contracts (tools/z80flow/README.md) --------------------
 # Static control-flow + liveness analysis of the built images (main, both sub-ROMs,

@@ -14,8 +14,7 @@ some test if needed" -- and it lets several agents probe at once, each in its ow
     python3 tools/agent_wt.py NAME --rm                                   # remove the instance
 
 The instance lives at ../zerobas-iso-NAME (a detached worktree at REV, default HEAD; created once, kept between
-runs; --reset re-checks it out at REV). Its openMSX home is <worktree>/.omsx-home: `share/` seeded as tools/gate_wt.py
-seeds a gate's (machine configs rewritten to the worktree's own build, settings.xml copied, the rest linked) and an
+runs; --reset re-checks it out at REV). Its openMSX home is <worktree>/.omsx-home: `share/` seeded by tools/gate_wt.py (machine configs rewritten to the worktree's own build, settings.xml copied, the rest linked) and an
 EMPTY `persistent/`, so nothing a run saves reaches the user's ~/.openMSX or another instance. --fresh empties it
 again (the old one moves to persistent.prev): a run that must not see what an earlier run saved -- an MSX2's
 clock-chip settings decide its boot screen -- starts from it. ZEROBAS_TMP is /tmp/zerobas/iso-NAME (under

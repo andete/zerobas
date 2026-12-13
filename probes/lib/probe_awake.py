@@ -11,7 +11,7 @@ never scheduled. `pmset -g log` showed the cause: macOS sleep.
 The assertion lives at a chokepoint, not at call sites: it is made as a side
 effect of import, and `probes/lib/omsx_repl.py`, the one function every probe
 reaches the emulator through, imports this module, so ad-hoc probes and knife runners
-are covered as well as `make gates` (tools/run_gates.py). One chokepoint
+are covered as well as the static tier (tools/run_gates.py) and the morning run (tools/morning.py). One chokepoint
 beats 200 call sites that each have to remember (same as `probe_tmp` setting
 the temp root).
 

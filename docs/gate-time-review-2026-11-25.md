@@ -3,6 +3,8 @@ Copyright (c) 2026 Joost Yervante Damad
 SPDX-License-Identifier: BSD-2-Clause
 -->
 
+> **Retired machinery:** the scoped and full tiers, `tools/pick_gates.py` and `tools/battery-exclusions.txt` this review names are gone (the three test runs replaced them: [spec-gateskip.md](spec-gateskip.md)); their references below are text, not links.
+>
 > **Status (2026-11-25):** the adversarial review Joost ruled on: *"fix all of these please, this is the biggest issue
 > with zerobas development"*. Work is tracked per item in D-GATESPEED. Figures are arithmetic on the logs of that day.
 
@@ -47,7 +49,7 @@ the repo root.
 | post-mutator refresh (second `make WARM`) | 10 | [run_gates.py `main`](../tools/run_gates.py) |
 | pool, 281 units at J=8 | ~678 | 5253 unit-s, 97% of the 8-slot ideal |
 | serial retry of 5 real reds | ~40 | units of 2 + 10 + 1 + 6 + 21 s |
-| excluded-five suites, serial, after the battery | not timed | [pick_gates.py `selftest`](../tools/pick_gates.py); `lnblank-say` alone is documented at ~134 s |
+| excluded-five suites, serial, after the battery | not timed | pick_gates.py `selftest`; `lnblank-say` alone is documented at ~134 s |
 | **true wall** | **~833 + excluded five** | reported: 728 |
 
 Build + repack share: 21 s (2.5%). Serial phases outside the pool: about 155 s (19%).
@@ -93,11 +95,11 @@ Savings are per FULL run unless marked. "unit-s ÷ 8" is the FULL conversion.
 **A1. `spec-live`: stop re-measuring pages that cannot have moved; dedupe identical rows.**
 - *Scope by input when the ROM is unchanged.* `tools/spec_live.py` already takes rules modules as
   arguments ([spec_live.py `kw_live_group`](../tools/spec_live.py)), and `pick_gates.spec_live_inputs` already
-  knows the changed spec files ([tools/pick_gates.py@99f3a9c:99-102](../tools/pick_gates.py)). It is only used as
-  all-or-nothing in STATIC mode ([pick_gates.py `selftest`](../tools/pick_gates.py)). In SCOPED mode
+  knows the changed spec files (tools/pick_gates.py@99f3a9c:99-102). It is only used as
+  all-or-nothing in STATIC mode (pick_gates.py `selftest`). In SCOPED mode
   spec-live always runs whole, because it sits in `STATIC`
   ([tools/run_gates.py@99f3a9c:74](../tools/run_gates.py)) and the SCOPED exclude list only covers `EMULATOR`
-  ([pick_gates.py `selftest`](../tools/pick_gates.py)). When the ROM hashes equal the last green and only
+  (pick_gates.py `selftest`). When the ROM hashes equal the last green and only
   page P's inputs changed, pass P's rules module(s); run everything when `tools/spec_*`, `ramrec.py`,
   `biosl_run.py` or `probes/lib/` changed.
   Saving: 115–300 s of critical path per probe-only SCOPED run, down to roughly 20 s. That is 48% of
@@ -155,11 +157,11 @@ replays 2171 reference calls and measures 74–92 live; the holes are:
   reference miss on a second consecutive run.
 
 **A3. Excluded-five: `lnblank-say-acceptance` runs serially after every FULL while its twin is
-daily.** [tools/battery-exclusions.txt@99f3a9c:60](../tools/battery-exclusions.txt) excludes it because it "doubles
+daily.** tools/battery-exclusions.txt@99f3a9c:60 excludes it because it "doubles
 ~134 s for the same subject". `lnblank-acceptance` itself was moved to `DAILY_SUITES`
 ([tools/run_gates.py@99f3a9c:106-110](../tools/run_gates.py)), yet `EXCLUDED5` still runs the `--say` variant
 after every FULL, serially, with captured output and no timing
-([tools/pick_gates.py@99f3a9c:66-67](../tools/pick_gates.py), [:714-723](../tools/pick_gates.py)). Move it to the
+(tools/pick_gates.py@99f3a9c:66-67 and 714-723 of the same file). Move it to the
 daily set with its twin. The other four are excluded for scope, not parallel-safety; put them in the
 pool for FULL or at least time them.
 Saving: ~134 s of serial wall per FULL by the documented figure (unmeasured today), more if the other
@@ -298,7 +300,7 @@ earlier wake). Verify: `omsx-diag-teeth` and the watchdog selftests.
 | W8 | post-mutator rebuild triggered by mtimes of files whose bytes were restored | [run_gates.py `main`](../tools/run_gates.py) | 10 s per run |
 | W9 | `repack-machine` PHONY; docstring says 24 dependants, there are 246 | [Makefile `repack-machine`](../Makefile), [tools/run_gates.py@99f3a9c:15-20](../tools/run_gates.py) | 2 python launches per unit |
 | W10 | banner prints "lineerr in 8 shards" when lineerr is a daily suite not in the run | [run_gates.py `main`](../tools/run_gates.py) | cosmetic, but it misdescribes the run |
-| W11 | excluded-five run serially after FULL with no timing; includes the twin of a daily suite | [pick_gates.py `selftest`](../tools/pick_gates.py) | unmeasured serial wall, ~134 s documented for one |
+| W11 | excluded-five run serially after FULL with no timing; includes the twin of a daily suite | pick_gates.py `selftest` | unmeasured serial wall, ~134 s documented for one |
 | W12 | any edit to `omsx_repl.py`, `omsx_run.py` or `omsx_preflight.py`, comments included, expires every reference entry | [probes/lib/probe_refcache.py@99f3a9c:304-333](../probes/lib/probe_refcache.py) | 3 edits in 14 days, each making the next battery re-measure ~2,200 reference calls; by design, noted only so the cost is known |
 
 Not a lever, checked and dropped: the trailing `cap_gap` after the last capture

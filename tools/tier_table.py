@@ -1336,7 +1336,7 @@ def fmt_markdown(its, kws, evidence=None, t3=None, connected=None, forms=None,
     parts = particles()
     refuses = refuse_only()
     # Injectable for the same reason `evidence`/`t3` are: reading
-    # `build/kwsweep-verdicts.json`, which `make gates` deletes in its build step,
+    # `build/kwsweep-verdicts.json`, which a run of tools/run_gates.py deletes in its build step,
     # made the selftest pass at the prompt and fail in the battery on the same
     # bytes.
     del PIN_NOTES[:]

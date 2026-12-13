@@ -119,11 +119,13 @@ sleep until the next. That sets the night's throughput by a timer rather than by
 the work: a 20-minute battery followed by a 25-minute idle wakeup is roughly half
 the wall clock spent on nothing.
 
-**The only real gate is the battery, and it is not a timer.** A backgrounded
-`make gates` re-invokes the session when it finishes, so the loop should be
-driven by that completion, not by a clock. The shape is:
+**The only real gate is a run finishing, and it is not a timer.** The test
+apparatus is three runs (the pre-commit hook, GitHub CI on every push, and
+`make morning` on the author's Mac; [`spec-gateskip.md`](spec-gateskip.md)). A backgrounded
+`make gates-fast` (the static tier) or `make morning` re-invokes the session when it finishes, so the loop
+should be driven by that completion, not by a clock. The shape is:
 
-* finish an item, `make gates`, commit, push — then **start the next item in the
+* finish an item, `make gates-fast`, commit, push — then **start the next item in the
   same turn**; do not end the turn to "wait";
 * while a battery runs, do the next item's READING and DESIGN (this is the
   pipeline rule the statement-review tier already states: *battery time is the

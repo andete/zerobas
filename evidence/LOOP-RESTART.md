@@ -35,13 +35,13 @@ lives; it carries no history (that is in git: `git log -p -- scratchpad/LOOP-RES
 - Implement; ROM changes keep every image building, and a comment-only change builds byte-identical.
 - Commit with explicit paths (never `git add -A`), message in a file, `git commit -F`; the pre-commit bookkeeping
   must be green and its leftover report empty before the slice ends (commit cited evidence, delete the rest).
-- One gate per slice, from the main checkout, the tier named by whoever runs it (roadmap §4):
-  `TAPECORPUS_DIR=<the tape corpus> python3 -u tools/gate_wt.py --rev <sha> --tier <tier>`
-  -- `docs` for item / doc text, `static` for comments and docs, `scoped` for a tool or a local ROM change, `full`
-  only when Joost asks. Predict the result; push only on green. ROMs byte-identical to a gated build run no
-  battery (gate_wt skips it; roadmap §4).
-- Emulator runs in separate instances may run at once (measured identical, 2026-11-23): the gate's worktree, each
-  `tools/agent_wt.py NAME --fresh` instance and the main checkout each have their own openMSX home. Never two in ONE
+- The test apparatus is three runs (roadmap §4, [spec-gateskip.md](../docs/spec-gateskip.md)): the pre-commit hook, GitHub CI
+  on every push, and `make morning` on work-day mornings (`TAPECORPUS_DIR=<the tape corpus> make morning`). While
+  iterating: `make gates-fast` (the static tier), `make <suite>-acceptance` for one suite, `python3
+  tools/run_gates.py --docs` for item / doc text. Predict the result; push on green, then read CI.
+- Emulator runs in separate instances may run at once (measured identical, 2026-11-23): each
+  `tools/agent_wt.py NAME --fresh` instance, the morning run in a linked worktree and the main checkout each have
+  their own openMSX home. Never two in ONE
   instance, one gate at a time, and the two tape probes that kill every openMSX (`basic_probe_cas_verify.py`,
   `basic_probe_cas_match_cf3300.py`) run alone. Parallel agents' work is cherry-picked serially into main (briefs in
   [ISO-AGENT-BRIEF.md](ISO-AGENT-BRIEF.md)).

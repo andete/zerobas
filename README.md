@@ -334,8 +334,8 @@ both, and compare what comes back — screen text, error code and line, RAM, VRA
 
 ```sh
 make repack-machine   # build + install the two machines the probes use
-make gates            # the whole battery: static checks + reference differentials
-make gates-fast       # the static half only
+make gates-fast       # the static tier: bookkeeping, generators, unit tests
+make morning          # the morning run: reference machines, local suites, knives
 make kwsweep          # every MSX1 keyword's forms, reference vs zerobas
 make tiers-md         # regenerate docs/tier-status.md from the measurements
 ```
@@ -355,7 +355,7 @@ machines and compares them — it found a string-space defect no keyword row had
 zerobas/
 ├── README.md, MISSION.md, PROVENANCE.md, CONTRIBUTING.md, PUBLISHING.md, LICENSE
 ├── TODO.md                 # every open item, by priority tier
-├── Makefile                # `make` -> deliverables; `make machines`; `make gates`
+├── Makefile                # `make` -> deliverables; `make machines`; `make gates-fast`
 ├── dist/zerobas-main-eu.ips/.bps  # the shipped BASIC: a patch against stock C-BIOS (EU)
 ├── basic/                  # the interpreter (relocated into the main ROM image)
 │   ├── main.asm            # the image: includes + layout

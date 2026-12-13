@@ -27,7 +27,7 @@ nothing rebuilt at all is **0.0s**.
 ⚠️ **THESE ARE SECONDS, NOT MINUTES.** When this was proposed the probe cost was
 described as far larger than it is; the *fraction* was right and the absolute
 size was not. The bigger absolute saving on a working day is D-GATESKIP
-([`spec-gateskip.md`](spec-gateskip.md)), not this.
+(the skip proof, since retired), not this.
 
 ## 2. What is in the key
 
@@ -136,9 +136,8 @@ marker I would have recorded a false cause in this document.
 
 So `tools/run_gates.py` forces `ZEROBAS_REFCACHE=0` for every unit and says so.
 The two mechanisms get **disjoint jobs**: this cache is for ITERATING on a
-slice, and D-GATESKIP ([`spec-gateskip.md`](spec-gateskip.md)) is what makes an
-unchanged tree cheap for the battery — loudly, with the skip named in the
-report. An explicit `ZEROBAS_REFCACHE=verify` is passed through, and caps
+slice, and the recorded answers ([`spec-gateskip.md`](spec-gateskip.md)) are
+what makes the CI run cheap. An explicit `ZEROBAS_REFCACHE=verify` is passed through, and caps
 `--jobs` at 4: verify re-measures every row with no cache relief, and at J=8 the
 tent-pole starved into the stall watchdog.
 [[a-case-that-agrees-can-agree-for-the-wrong-reason]]

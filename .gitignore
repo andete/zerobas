@@ -40,7 +40,7 @@ __pycache__/
 evidence/*.log
 # The per-run battery logs live one level down, where the shallow rule above does
 # not reach; tools/run_gates.py deletes that directory at the start of every
-# battery.
+# run.
 evidence/gate_logs/
 # The daily sweeps' last pins (kwtime / kwram).
 evidence/gate_pins/
