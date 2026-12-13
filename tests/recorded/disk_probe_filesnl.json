@@ -1,0 +1,54 @@
+{
+ "format":1,
+ "machines":{
+  "National_CF-3300":[
+   {
+    "cases":[
+     ["direct",["10 FILES:PRINT \"X\"","RUN"]]
+    ],
+    "params":{"batch":false,"boot":14.0,"cap_gap":2.5,"capture":"screen","cart":null,"cassette":null,"diska":{"sha256":"9d724234530dea8bf4420e4b719a5d78d19724febb3b680b8fc4c4565f6ae05d"},"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":["","SCREEN 0:WIDTH 40"],"run_gap":20.0,"sentinel":null,"sentinel_capture":false,"step":4.5,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     "Ok                                      10 FILES:PRINT \"X\"                      RUN                                     TEST    .BIN HI      .TXT PROG    .BIN  PROG    .BAS PROG2   .BAS PROG3   .BAS  X                                       Ok                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      color   auto    goto    list    run     "
+    ]
+   },
+   {
+    "cases":[
+     ["direct",["10 COPY \"HI.TXT\" TO \"H2.TXT\"","20 FILES:PRINT \"X\"","RUN"]]
+    ],
+    "media":{"diska":"eNrt2DtPFFEYBuCzs/dlb3hFvI3UWLhUNiaSEJdGDKyJwVhoxGjErIFOG3+CdpbW/opt7dbfYWNLs+sKhADZ2J7IPE9xinkzyZkveSdz5tfo8+bK+try/Y00JEkuJO/Dt+JePlRDEkIY/gicYY+/743H+d/jI0YCkBHe/wDZ1FvZ6KUTy6sP05PJ5PxXCaG7mu7rPemdygthfrI+Wl97MP3+Yrh7PP97wDyhFNqHeWdqXg6zh/nS1LwSWpO12zna36knq+7vDwAAgAO5yJLI8pEVIitGVoqsHFklsmpktchmIqtH1oisGVkrsnZk3a3t7X76aqf/Lv2wtdN/8Xz39ss3u29vNWq+jeCsG4XBnUEY3NvshOGxy3OjkEvyhWKpXKnWZuqNZqs9e+78hYuXLs9dmb967fqNm0YH/71x81MtfE3ryXCx9dE4IFv9bx30P/xcrOs/ZKz/jUn/vyw8XXr9bME0IFv8/wMAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADgX/4AdOuhqQ=="},
+    "params":{"batch":false,"boot":14.0,"cap_gap":2.5,"capture":"screen","cart":null,"cassette":null,"diska":{"sha256":"9d724234530dea8bf4420e4b719a5d78d19724febb3b680b8fc4c4565f6ae05d"},"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":["","SCREEN 0:WIDTH 40"],"run_gap":20.0,"sentinel":null,"sentinel_capture":false,"step":4.5,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     "Ok                                      10 COPY \"HI.TXT\" TO \"H2.TXT\"            20 FILES:PRINT \"X\"                      RUN                                     TEST    .BIN HI      .TXT PROG    .BIN  PROG    .BAS PROG2   .BAS PROG3   .BAS  H2      .TXT X                          Ok                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              color   auto    goto    list    run     "
+    ]
+   },
+   {
+    "cases":[
+     ["direct",["10 FILES:PRINT \"X\"","RUN"]]
+    ],
+    "params":{"batch":false,"boot":14.0,"cap_gap":2.5,"capture":"screen","cart":null,"cassette":null,"diska":{"sha256":"9d724234530dea8bf4420e4b719a5d78d19724febb3b680b8fc4c4565f6ae05d"},"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":["","SCREEN 0:WIDTH 37"],"run_gap":20.0,"sentinel":null,"sentinel_capture":false,"step":4.5,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     "  Ok                                      10 FILES:PRINT \"X\"                      RUN                                     TEST    .BIN HI      .TXT               PROG    .BIN PROG    .BAS               PROG2   .BAS PROG3   .BAS               X                                       Ok                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              color  auto   goto   list   run       "
+    ]
+   },
+   {
+    "cases":[
+     ["direct",["10 PRINT \"AB\";:FILES:PRINT \"X\"","RUN"]]
+    ],
+    "params":{"batch":false,"boot":14.0,"cap_gap":2.5,"capture":"screen","cart":null,"cassette":null,"diska":{"sha256":"9d724234530dea8bf4420e4b719a5d78d19724febb3b680b8fc4c4565f6ae05d"},"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":["","SCREEN 0:WIDTH 40"],"run_gap":20.0,"sentinel":null,"sentinel_capture":false,"step":4.5,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     "Ok                                      10 PRINT \"AB\";:FILES:PRINT \"X\"          RUN                                     AB                                      TEST    .BIN HI      .TXT PROG    .BIN  PROG    .BAS PROG2   .BAS PROG3   .BAS  X                                       Ok                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              color   auto    goto    list    run     "
+    ]
+   },
+   {
+    "cases":[
+     ["direct",["10 REM","SAVE\"Q\"","SAVE\"R\"","10 FILES:PRINT \"X\"","RUN"]]
+    ],
+    "media":{"diska":"eNrt171LVWEcB/DH49X74svVsjR7u9pqQzq1RAmiLlm+gBglSUaRYeiWCEFDS1A21RAENbX1HziE1JQt/QdNRV1wkuTerialYTSe8n4+w+FwvucMzw++55znU+HhWM/gQPeZoVyIoooQ3QrPqlYrQzpEIYTlt4FdbOTlarFYmS/+kjUUgLLg/Q9QnoZ7hoZzJd39Z3Pbk9L+LxVCX39uw/Do8G95IrSWjucGB3p3fr4qnNyar28wt6kODZt55455MjRu5l075qmw/q06n/tpW9qWSpf2sCEM/jHPbOQAAADloiJmUcwqY5aIWVXMqmOWjFkqZumYZWJWE7PamNXFrD5m2Zg1xKxvcmpqOnd1Zvpm7vbkzPTE5dnjV67P3miry/g3gt2uEBZPLIbFU2OdYXnL5ZZCqIgqE1XVyVQ6U1NbV59taNyzt2nf/uaWA60HDx0+ctTo4L9XrL+TCY9ztdFyR3bOOKC8+p/90f/wvqNW/6HM+l9X6v9C+4WuaxfbTQPKrP/JUv8frJ+UlY3lfhwP46/Gn3wOhaVLhdEQPVppyvdGb9YW82HlXeHpxLH50lhC27eFLx+KS5fmRl9EIytb73k+fy8kThfWXq81z//7A7z79X4+bFn95in6r//6DwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA8BffAc0eOWA="},
+    "params":{"batch":false,"boot":14.0,"cap_gap":2.5,"capture":"screen","cart":null,"cassette":null,"diska":{"sha256":"9d724234530dea8bf4420e4b719a5d78d19724febb3b680b8fc4c4565f6ae05d"},"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":["","SCREEN 0:WIDTH 40"],"run_gap":20.0,"sentinel":null,"sentinel_capture":false,"step":4.5,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     "Ok                                      10 REM                                  SAVE\"Q\"                                 Ok                                      SAVE\"R\"                                 Ok                                      10 FILES:PRINT \"X\"                      RUN                                     TEST    .BIN HI      .TXT PROG    .BIN  PROG    .BAS PROG2   .BAS PROG3   .BAS  Q            R            X             Ok                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              color   auto    goto    list    run     "
+    ]
+   }
+  ]
+ }
+}

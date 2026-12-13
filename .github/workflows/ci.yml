@@ -129,46 +129,27 @@ jobs:
       - name: Build and install the zerobas machines
         run: |
           mkdir -p ~/.openMSX/share/machines   # the installer writes into openMSX's user folder; a fresh runner has none yet
-          make repack-machine disk/test720.dsk CBIOS=../cbios
+          make repack-machine disk/test720.dsk disk/empty720.dsk CBIOS=../cbios
 
-      - name: prec-acceptance (recorded answers)
-        run: ZEROBAS_RECORDED=replay make prec-acceptance CBIOS=../cbios
-
-      - name: kwsweep (recorded answers)
-        run: ZEROBAS_RECORDED=replay make kwsweep CBIOS=../cbios
-
-      - name: strparen-acceptance (recorded answers)
-        run: ZEROBAS_RECORDED=replay make strparen-acceptance CBIOS=../cbios
-
-      - name: error-trap-acceptance (recorded answers)
-        run: ZEROBAS_RECORDED=replay make error-trap-acceptance CBIOS=../cbios
-
-      - name: cursor-acceptance (recorded answers)
-        run: ZEROBAS_RECORDED=replay make cursor-acceptance CBIOS=../cbios
-
-      - name: logicops-acceptance (recorded answers)
-        run: ZEROBAS_RECORDED=replay make logicops-acceptance CBIOS=../cbios
-
-      - name: tapebios-acceptance (recorded answers)
-        run: ZEROBAS_RECORDED=replay make tapebios-acceptance CBIOS=../cbios
-
-      - name: error-acceptance (recorded answers)
-        run: ZEROBAS_RECORDED=replay make error-acceptance CBIOS=../cbios
-
-      - name: str-domain-acceptance (recorded answers)
-        run: ZEROBAS_RECORDED=replay make str-domain-acceptance CBIOS=../cbios
-
-      - name: basicrom-acceptance (recorded answers)
-        run: ZEROBAS_RECORDED=replay make basicrom-acceptance CBIOS=../cbios
-
-      - name: arrdim-acceptance (recorded answers)
-        run: ZEROBAS_RECORDED=replay make arrdim-acceptance CBIOS=../cbios
-
-      - name: direct-ctrl-acceptance (recorded answers)
-        run: ZEROBAS_RECORDED=replay make direct-ctrl-acceptance CBIOS=../cbios
-
-      - name: curgeo-acceptance (recorded answers)
-        run: ZEROBAS_RECORDED=replay make curgeo-acceptance CBIOS=../cbios
+      # One make, four jobs at a time (the runner has four cores): every suite whose reference answers are recorded
+      # (replay: no reference ROM is booted) plus the suites that have no reference machine at all (banner ..
+      # seqmix, which need none; the switch is harmless to them). -k runs the rest after a red; --output-sync keeps
+      # each suite's output together in the log.
+      - name: recorded and zerobas-only suites, 4 at a time
+        run: |
+          ZEROBAS_RECORDED=replay make -j4 -k --output-sync=target \
+          prec-acceptance kwsweep strparen-acceptance error-trap-acceptance cursor-acceptance \
+          logicops-acceptance tapebios-acceptance error-acceptance str-domain-acceptance basicrom-acceptance \
+          arrdim-acceptance direct-ctrl-acceptance curgeo-acceptance onerr0-acceptance diskfull-acceptance \
+          nohash-acceptance savetail-acceptance loadtail-acceptance tapetail-acceptance drvinf-acceptance \
+          clmlst-acceptance f37dterm-acceptance runtail-acceptance savedate-acceptance p1multi-acceptance \
+          endclose-acceptance putdir-acceptance listflt-acceptance namegate-acceptance nxary-acceptance \
+          prnumwrap-acceptance officialcell-acceptance initio-acceptance catusr-acceptance blds-acceptance \
+          readvar-acceptance lpterrnl-acceptance filesnl-acceptance dskmsg-acceptance forvar-acceptance \
+          nxlist-acceptance casprdir-acceptance casbaud-acceptance banner-acceptance txtceil-acceptance \
+          runline-acceptance keystr-acceptance loc-acceptance dskio-acceptance copy-acceptance \
+          screditor-acceptance nodiskerr-acceptance parennest-acceptance graphics-floor-acceptance \
+          subrom-acceptance cas-ascii-acceptance fdcdi-acceptance fdcmasked-acceptance seqmix-acceptance CBIOS=../cbios
 
   # Windows and macOS prove that zerobas BUILDS on their toolchains; the tests run once, on Linux (the `linux`
   # and `recorded` jobs), so a push does not pay for the same tests three times.

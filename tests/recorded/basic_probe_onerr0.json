@@ -1,0 +1,585 @@
+{
+ "format":1,
+ "machines":{
+  "National_CF-3300":[
+   {
+    "cases":[
+     ["direct",["","SCREEN 0","NEW","CLS","10 ERROR 7","20 PRINT\"[NO]\"","RUN"]]
+    ],
+    "params":{"batch":false,"boot":14.0,"cap_gap":2.5,"capture":"screen","cart":null,"cassette":null,"diska":{"sha256":"9d724234530dea8bf4420e4b719a5d78d19724febb3b680b8fc4c4565f6ae05d"},"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":[],"run_gap":null,"sentinel":null,"sentinel_capture":false,"step":4.5,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     " Ok                                      10 ERROR 7                              20 PRINT\"[NO]\"                          RUN                                     Out of memory in 10                     Ok                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              color   auto    goto    list    run    "
+    ]
+   },
+   {
+    "cases":[
+     ["direct",["","SCREEN 0","NEW","CLS","10 ON ERROR GOTO 40","20 ERROR 7","30 PRINT\"[NO]\"","40 PRINT\"[TRAPPED]\"","RUN"]]
+    ],
+    "params":{"batch":false,"boot":14.0,"cap_gap":2.5,"capture":"screen","cart":null,"cassette":null,"diska":{"sha256":"9d724234530dea8bf4420e4b719a5d78d19724febb3b680b8fc4c4565f6ae05d"},"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":[],"run_gap":null,"sentinel":null,"sentinel_capture":false,"step":4.5,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     " Ok                                      10 ON ERROR GOTO 40                     20 ERROR 7                              30 PRINT\"[NO]\"                          40 PRINT\"[TRAPPED]\"                     RUN                                     [TRAPPED]                               No RESUME in 40                         Ok                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      color   auto    goto    list    run    "
+    ]
+   },
+   {
+    "cases":[
+     ["direct",["","SCREEN 0","NEW","CLS","10 ON ERROR GOTO 50","20 ERROR 7","30 PRINT\"[RESUMED]\"","40 END","50 RESUME NEXT","RUN"]]
+    ],
+    "params":{"batch":false,"boot":14.0,"cap_gap":2.5,"capture":"screen","cart":null,"cassette":null,"diska":{"sha256":"9d724234530dea8bf4420e4b719a5d78d19724febb3b680b8fc4c4565f6ae05d"},"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":[],"run_gap":null,"sentinel":null,"sentinel_capture":false,"step":4.5,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     " Ok                                      10 ON ERROR GOTO 50                     20 ERROR 7                              30 PRINT\"[RESUMED]\"                     40 END                                  50 RESUME NEXT                          RUN                                     [RESUMED]                               Ok                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      color   auto    goto    list    run    "
+    ]
+   },
+   {
+    "cases":[
+     ["direct",["","SCREEN 0","NEW","CLS","10 ON ERROR GOTO 50","20 B=ASC(A$)","30 PRINT\"[DONE]\"","40 END","50 A$=\"Z\":RESUME","RUN"]]
+    ],
+    "params":{"batch":false,"boot":14.0,"cap_gap":2.5,"capture":"screen","cart":null,"cassette":null,"diska":{"sha256":"9d724234530dea8bf4420e4b719a5d78d19724febb3b680b8fc4c4565f6ae05d"},"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":[],"run_gap":null,"sentinel":null,"sentinel_capture":false,"step":4.5,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     " Ok                                      10 ON ERROR GOTO 50                     20 B=ASC(A$)                            30 PRINT\"[DONE]\"                        40 END                                  50 A$=\"Z\":RESUME                        RUN                                     [DONE]                                  Ok                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      color   auto    goto    list    run    "
+    ]
+   },
+   {
+    "cases":[
+     ["direct",["","SCREEN 0","NEW","CLS","10 ON ERROR GOTO 50","20 ON ERROR GOTO 0","30 ERROR 7","40 PRINT\"[NO]\"","50 PRINT\"[TRAPPED]\"","RUN"]]
+    ],
+    "params":{"batch":false,"boot":14.0,"cap_gap":2.5,"capture":"screen","cart":null,"cassette":null,"diska":{"sha256":"9d724234530dea8bf4420e4b719a5d78d19724febb3b680b8fc4c4565f6ae05d"},"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":[],"run_gap":null,"sentinel":null,"sentinel_capture":false,"step":4.5,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     " Ok                                      10 ON ERROR GOTO 50                     20 ON ERROR GOTO 0                      30 ERROR 7                              40 PRINT\"[NO]\"                          50 PRINT\"[TRAPPED]\"                     RUN                                     Out of memory in 30                     Ok                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      color   auto    goto    list    run    "
+    ]
+   },
+   {
+    "cases":[
+     ["direct",["","SCREEN 0","NEW","CLS","10 ON ERROR GOTO 0","20 PRINT\"[OK]\"","RUN"]]
+    ],
+    "params":{"batch":false,"boot":14.0,"cap_gap":2.5,"capture":"screen","cart":null,"cassette":null,"diska":{"sha256":"9d724234530dea8bf4420e4b719a5d78d19724febb3b680b8fc4c4565f6ae05d"},"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":[],"run_gap":null,"sentinel":null,"sentinel_capture":false,"step":4.5,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     " Ok                                      10 ON ERROR GOTO 0                      20 PRINT\"[OK]\"                          RUN                                     [OK]                                    Ok                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              color   auto    goto    list    run    "
+    ]
+   },
+   {
+    "cases":[
+     ["direct",["","SCREEN 0","NEW","CLS","10 ON ERROR GOTO 40","20 ERROR 7","30 PRINT\"[NO]\"","40 ON ERROR GOTO 0","50 PRINT\"[RANON]\"","RUN"]]
+    ],
+    "params":{"batch":false,"boot":14.0,"cap_gap":2.5,"capture":"screen","cart":null,"cassette":null,"diska":{"sha256":"9d724234530dea8bf4420e4b719a5d78d19724febb3b680b8fc4c4565f6ae05d"},"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":[],"run_gap":null,"sentinel":null,"sentinel_capture":false,"step":4.5,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     " Ok                                      10 ON ERROR GOTO 40                     20 ERROR 7                              30 PRINT\"[NO]\"                          40 ON ERROR GOTO 0                      50 PRINT\"[RANON]\"                       RUN                                     Out of memory in 20                     Ok                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      color   auto    goto    list    run    "
+    ]
+   },
+   {
+    "cases":[
+     ["direct",["","SCREEN 0","NEW","CLS","10 ON ERROR GOTO 40","20 ERROR 9","30 PRINT\"[NO]\"","40 ON ERROR GOTO 0","50 PRINT\"[RANON]\"","RUN"]]
+    ],
+    "params":{"batch":false,"boot":14.0,"cap_gap":2.5,"capture":"screen","cart":null,"cassette":null,"diska":{"sha256":"9d724234530dea8bf4420e4b719a5d78d19724febb3b680b8fc4c4565f6ae05d"},"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":[],"run_gap":null,"sentinel":null,"sentinel_capture":false,"step":4.5,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     " Ok                                      10 ON ERROR GOTO 40                     20 ERROR 9                              30 PRINT\"[NO]\"                          40 ON ERROR GOTO 0                      50 PRINT\"[RANON]\"                       RUN                                     Subscript out of range in 20            Ok                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      color   auto    goto    list    run    "
+    ]
+   },
+   {
+    "cases":[
+     ["direct",["","SCREEN 0","NEW","CLS","10 ON ERROR GOTO 30","20 GOTO 50","30 ON ERROR GOTO 0","40 PRINT\"[RANON]\"","50 ERROR 7","60 PRINT\"[NO]\"","RUN"]]
+    ],
+    "params":{"batch":false,"boot":14.0,"cap_gap":2.5,"capture":"screen","cart":null,"cassette":null,"diska":{"sha256":"9d724234530dea8bf4420e4b719a5d78d19724febb3b680b8fc4c4565f6ae05d"},"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":[],"run_gap":null,"sentinel":null,"sentinel_capture":false,"step":4.5,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     " Ok                                      10 ON ERROR GOTO 30                     20 GOTO 50                              30 ON ERROR GOTO 0                      40 PRINT\"[RANON]\"                       50 ERROR 7                              60 PRINT\"[NO]\"                          RUN                                     Out of memory in 50                     Ok                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              color   auto    goto    list    run    "
+    ]
+   },
+   {
+    "cases":[
+     ["direct",["","SCREEN 0","NEW","CLS","10 ON ERROR GOTO 40","20 ERROR 7","30 PRINT\"[NO]\"","40 ON ERROR GOTO 0:PRINT\"[AFTER]\"","RUN"]]
+    ],
+    "params":{"batch":false,"boot":14.0,"cap_gap":2.5,"capture":"screen","cart":null,"cassette":null,"diska":{"sha256":"9d724234530dea8bf4420e4b719a5d78d19724febb3b680b8fc4c4565f6ae05d"},"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":[],"run_gap":null,"sentinel":null,"sentinel_capture":false,"step":4.5,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     " Ok                                      10 ON ERROR GOTO 40                     20 ERROR 7                              30 PRINT\"[NO]\"                          40 ON ERROR GOTO 0:PRINT\"[AFTER]\"       RUN                                     Out of memory in 20                     Ok                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              color   auto    goto    list    run    "
+    ]
+   },
+   {
+    "cases":[
+     ["direct",["","SCREEN 0","NEW","CLS","10 ON ERROR GOTO 40","20 ERROR 7","30 PRINT\"[NO]\"","40 ON ERROR GOTO 70","50 PRINT\"[REARM]\"","60 RESUME 80","70 PRINT\"[RETRAP]\"","80 PRINT\"[DONE]\"","RUN"]]
+    ],
+    "params":{"batch":false,"boot":14.0,"cap_gap":2.5,"capture":"screen","cart":null,"cassette":null,"diska":{"sha256":"9d724234530dea8bf4420e4b719a5d78d19724febb3b680b8fc4c4565f6ae05d"},"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":[],"run_gap":null,"sentinel":null,"sentinel_capture":false,"step":4.5,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     " Ok                                      10 ON ERROR GOTO 40                     20 ERROR 7                              30 PRINT\"[NO]\"                          40 ON ERROR GOTO 70                     50 PRINT\"[REARM]\"                       60 RESUME 80                            70 PRINT\"[RETRAP]\"                      80 PRINT\"[DONE]\"                        RUN                                     [REARM]                                 [DONE]                                  Ok                                                                                                                                                                                                                                                                                                                                                                                                                                                      color   auto    goto    list    run    "
+    ]
+   },
+   {
+    "cases":[
+     ["direct",["","SCREEN 0","NEW","CLS","10 ON ERROR GOTO 40","20 ERROR 7","30 PRINT\"[NO]\"","40 GOSUB 70","50 PRINT\"[RANON]\"","60 END","70 ON ERROR GOTO 0","80 RETURN","RUN"]]
+    ],
+    "params":{"batch":false,"boot":14.0,"cap_gap":2.5,"capture":"screen","cart":null,"cassette":null,"diska":{"sha256":"9d724234530dea8bf4420e4b719a5d78d19724febb3b680b8fc4c4565f6ae05d"},"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":[],"run_gap":null,"sentinel":null,"sentinel_capture":false,"step":4.5,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     " Ok                                      10 ON ERROR GOTO 40                     20 ERROR 7                              30 PRINT\"[NO]\"                          40 GOSUB 70                             50 PRINT\"[RANON]\"                       60 END                                  70 ON ERROR GOTO 0                      80 RETURN                               RUN                                     Out of memory in 20                     Ok                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              color   auto    goto    list    run    "
+    ]
+   },
+   {
+    "cases":[
+     ["direct",["","SCREEN 0","NEW","CLS","10 ON ERROR GOTO 60","20 ERROR 7","30 ON ERROR GOTO 0","40 PRINT\"[OK]\"","50 END","60 RESUME NEXT","RUN"]]
+    ],
+    "params":{"batch":false,"boot":14.0,"cap_gap":2.5,"capture":"screen","cart":null,"cassette":null,"diska":{"sha256":"9d724234530dea8bf4420e4b719a5d78d19724febb3b680b8fc4c4565f6ae05d"},"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":[],"run_gap":null,"sentinel":null,"sentinel_capture":false,"step":4.5,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     " Ok                                      10 ON ERROR GOTO 60                     20 ERROR 7                              30 ON ERROR GOTO 0                      40 PRINT\"[OK]\"                          50 END                                  60 RESUME NEXT                          RUN                                     [OK]                                    Ok                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              color   auto    goto    list    run    "
+    ]
+   },
+   {
+    "cases":[
+     ["direct",["","SCREEN 0","NEW","CLS","10 ON ERROR GOTO 40","20 ERROR 7","30 PRINT\"[NO]\"","40 ERROR 9","50 PRINT\"[NO2]\"","RUN"]]
+    ],
+    "params":{"batch":false,"boot":14.0,"cap_gap":2.5,"capture":"screen","cart":null,"cassette":null,"diska":{"sha256":"9d724234530dea8bf4420e4b719a5d78d19724febb3b680b8fc4c4565f6ae05d"},"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":[],"run_gap":null,"sentinel":null,"sentinel_capture":false,"step":4.5,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     " Ok                                      10 ON ERROR GOTO 40                     20 ERROR 7                              30 PRINT\"[NO]\"                          40 ERROR 9                              50 PRINT\"[NO2]\"                         RUN                                     Subscript out of range in 40            Ok                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      color   auto    goto    list    run    "
+    ]
+   },
+   {
+    "cases":[
+     ["direct",["","SCREEN 0","NEW","CLS","10 ERROR 7","20 PRINT\"[NO]\"","RUN","PRINT\"[\";ERR;\",\";ERL;\"]\""]]
+    ],
+    "params":{"batch":false,"boot":14.0,"cap_gap":2.5,"capture":"screen","cart":null,"cassette":null,"diska":{"sha256":"9d724234530dea8bf4420e4b719a5d78d19724febb3b680b8fc4c4565f6ae05d"},"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":[],"run_gap":null,"sentinel":null,"sentinel_capture":false,"step":4.5,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     " Ok                                      10 ERROR 7                              20 PRINT\"[NO]\"                          RUN                                     Out of memory in 10                     Ok                                      PRINT\"[\";ERR;\",\";ERL;\"]\"                [ 7 , 10 ]                              Ok                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      color   auto    goto    list    run    "
+    ]
+   },
+   {
+    "cases":[
+     ["direct",["","SCREEN 0","NEW","CLS","10 ON ERROR GOTO 40","20 ERROR 7","30 PRINT\"[NO]\"","40 PRINT\"[TRAPPED]\"","RUN","PRINT\"[\";ERR;\",\";ERL;\"]\""]]
+    ],
+    "params":{"batch":false,"boot":14.0,"cap_gap":2.5,"capture":"screen","cart":null,"cassette":null,"diska":{"sha256":"9d724234530dea8bf4420e4b719a5d78d19724febb3b680b8fc4c4565f6ae05d"},"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":[],"run_gap":null,"sentinel":null,"sentinel_capture":false,"step":4.5,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     " Ok                                      10 ON ERROR GOTO 40                     20 ERROR 7                              30 PRINT\"[NO]\"                          40 PRINT\"[TRAPPED]\"                     RUN                                     [TRAPPED]                               No RESUME in 40                         Ok                                      PRINT\"[\";ERR;\",\";ERL;\"]\"                [ 21 , 40 ]                             Ok                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              color   auto    goto    list    run    "
+    ]
+   },
+   {
+    "cases":[
+     ["direct",["","SCREEN 0","NEW","CLS","10 ON ERROR GOTO 40","20 ERROR 7","30 PRINT\"[NO]\"","40 ON ERROR GOTO 0","50 PRINT\"[RANON]\"","RUN","PRINT\"[\";ERR;\",\";ERL;\"]\""]]
+    ],
+    "params":{"batch":false,"boot":14.0,"cap_gap":2.5,"capture":"screen","cart":null,"cassette":null,"diska":{"sha256":"9d724234530dea8bf4420e4b719a5d78d19724febb3b680b8fc4c4565f6ae05d"},"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":[],"run_gap":null,"sentinel":null,"sentinel_capture":false,"step":4.5,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     " Ok                                      10 ON ERROR GOTO 40                     20 ERROR 7                              30 PRINT\"[NO]\"                          40 ON ERROR GOTO 0                      50 PRINT\"[RANON]\"                       RUN                                     Out of memory in 20                     Ok                                      PRINT\"[\";ERR;\",\";ERL;\"]\"                [ 7 , 20 ]                              Ok                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              color   auto    goto    list    run    "
+    ]
+   },
+   {
+    "cases":[
+     ["direct",["","SCREEN 0","NEW","CLS","10 ON ERROR GOTO 50","20 ON ERROR GOTO 0","30 ERROR 7","40 PRINT\"[NO]\"","50 PRINT\"[TRAPPED]\"","RUN","PRINT\"[\";ERR;\",\";ERL;\"]\""]]
+    ],
+    "params":{"batch":false,"boot":14.0,"cap_gap":2.5,"capture":"screen","cart":null,"cassette":null,"diska":{"sha256":"9d724234530dea8bf4420e4b719a5d78d19724febb3b680b8fc4c4565f6ae05d"},"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":[],"run_gap":null,"sentinel":null,"sentinel_capture":false,"step":4.5,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     " Ok                                      10 ON ERROR GOTO 50                     20 ON ERROR GOTO 0                      30 ERROR 7                              40 PRINT\"[NO]\"                          50 PRINT\"[TRAPPED]\"                     RUN                                     Out of memory in 30                     Ok                                      PRINT\"[\";ERR;\",\";ERL;\"]\"                [ 7 , 30 ]                              Ok                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              color   auto    goto    list    run    "
+    ]
+   },
+   {
+    "cases":[
+     ["direct",["","SCREEN 0","NEW","CLS","10 ON ERROR GOTO 40","20 PRINT\"[X]\";ASC(\"\")","30 PRINT\"[NO]\"","40 ON ERROR GOTO 0","50 PRINT\"[RANON]\"","RUN"]]
+    ],
+    "params":{"batch":false,"boot":14.0,"cap_gap":2.5,"capture":"screen","cart":null,"cassette":null,"diska":{"sha256":"9d724234530dea8bf4420e4b719a5d78d19724febb3b680b8fc4c4565f6ae05d"},"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":[],"run_gap":null,"sentinel":null,"sentinel_capture":false,"step":4.5,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     " Ok                                      10 ON ERROR GOTO 40                     20 PRINT\"[X]\";ASC(\"\")                   30 PRINT\"[NO]\"                          40 ON ERROR GOTO 0                      50 PRINT\"[RANON]\"                       RUN                                     [X]                                     Illegal function call in 20             Ok                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              color   auto    goto    list    run    "
+    ]
+   },
+   {
+    "cases":[
+     ["direct",["","SCREEN 0","NEW","CLS","10 ON ERROR GOTO 40","20 ERROR 7","30 PRINT\"[NO]\"","40 ON ERROR GOTO 0","50 PRINT\"[RANON]\"","RUN","CONT"]]
+    ],
+    "params":{"batch":false,"boot":14.0,"cap_gap":2.5,"capture":"screen","cart":null,"cassette":null,"diska":{"sha256":"9d724234530dea8bf4420e4b719a5d78d19724febb3b680b8fc4c4565f6ae05d"},"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":[],"run_gap":null,"sentinel":null,"sentinel_capture":false,"step":4.5,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     " Ok                                      10 ON ERROR GOTO 40                     20 ERROR 7                              30 PRINT\"[NO]\"                          40 ON ERROR GOTO 0                      50 PRINT\"[RANON]\"                       RUN                                     Out of memory in 20                     Ok                                      CONT                                    Out of memory in 20                     Ok                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              color   auto    goto    list    run    "
+    ]
+   },
+   {
+    "cases":[
+     ["direct",["","SCREEN 0","NEW","CLS","10 ON ERROR GOTO 40","20 ON ERROR GOTO A","30 PRINT\"[NO]\"","40 PRINT\"[TRAPPED]\"","RUN"]]
+    ],
+    "params":{"batch":false,"boot":14.0,"cap_gap":2.5,"capture":"screen","cart":null,"cassette":null,"diska":{"sha256":"9d724234530dea8bf4420e4b719a5d78d19724febb3b680b8fc4c4565f6ae05d"},"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":[],"run_gap":null,"sentinel":null,"sentinel_capture":false,"step":4.5,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     " Ok                                      10 ON ERROR GOTO 40                     20 ON ERROR GOTO A                      30 PRINT\"[NO]\"                          40 PRINT\"[TRAPPED]\"                     RUN                                     Syntax error in 20                      Ok                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              color   auto    goto    list    run    "
+    ]
+   },
+   {
+    "cases":[
+     ["direct",["","SCREEN 0","NEW","CLS","10 ON ERROR GOTO 40","20 ON ERROR GOTO \"X\"","30 PRINT\"[NO]\"","40 PRINT\"[TRAPPED]\"","RUN"]]
+    ],
+    "params":{"batch":false,"boot":14.0,"cap_gap":2.5,"capture":"screen","cart":null,"cassette":null,"diska":{"sha256":"9d724234530dea8bf4420e4b719a5d78d19724febb3b680b8fc4c4565f6ae05d"},"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":[],"run_gap":null,"sentinel":null,"sentinel_capture":false,"step":4.5,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     " Ok                                      10 ON ERROR GOTO 40                     20 ON ERROR GOTO \"X\"                    30 PRINT\"[NO]\"                          40 PRINT\"[TRAPPED]\"                     RUN                                     Syntax error in 20                      Ok                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              color   auto    goto    list    run    "
+    ]
+   },
+   {
+    "cases":[
+     ["direct",["","SCREEN 0","NEW","CLS","10 ON ERROR GOTO 40","20 ON ERROR GOTO A","30 PRINT\"[NO]\"","40 PRINT\"[TRAPPED]\"","RUN","PRINT\"[\";ERR;\",\";ERL;\"]\""]]
+    ],
+    "params":{"batch":false,"boot":14.0,"cap_gap":2.5,"capture":"screen","cart":null,"cassette":null,"diska":{"sha256":"9d724234530dea8bf4420e4b719a5d78d19724febb3b680b8fc4c4565f6ae05d"},"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":[],"run_gap":null,"sentinel":null,"sentinel_capture":false,"step":4.5,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     " Ok                                      10 ON ERROR GOTO 40                     20 ON ERROR GOTO A                      30 PRINT\"[NO]\"                          40 PRINT\"[TRAPPED]\"                     RUN                                     Syntax error in 20                      Ok                                      PRINT\"[\";ERR;\",\";ERL;\"]\"                [ 2 , 20 ]                              Ok                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      color   auto    goto    list    run    "
+    ]
+   },
+   {
+    "cases":[
+     ["direct",["","SCREEN 0","NEW","CLS","10 ON ERROR GOTO 50","20 ON ERROR GOTO","30 ERROR 7","40 PRINT\"[NO]\"","50 PRINT\"[TRAPPED]\"","RUN"]]
+    ],
+    "params":{"batch":false,"boot":14.0,"cap_gap":2.5,"capture":"screen","cart":null,"cassette":null,"diska":{"sha256":"9d724234530dea8bf4420e4b719a5d78d19724febb3b680b8fc4c4565f6ae05d"},"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":[],"run_gap":null,"sentinel":null,"sentinel_capture":false,"step":4.5,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     " Ok                                      10 ON ERROR GOTO 50                     20 ON ERROR GOTO                        30 ERROR 7                              40 PRINT\"[NO]\"                          50 PRINT\"[TRAPPED]\"                     RUN                                     Out of memory in 30                     Ok                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      color   auto    goto    list    run    "
+    ]
+   },
+   {
+    "cases":[
+     ["direct",["","SCREEN 0","NEW","CLS","10 ON ERROR GOTO 50","20 ON ERROR GOTO :B=7","30 ERROR 7","40 PRINT\"[NO]\"","50 PRINT\"[TRAPPED]\"","RUN"]]
+    ],
+    "params":{"batch":false,"boot":14.0,"cap_gap":2.5,"capture":"screen","cart":null,"cassette":null,"diska":{"sha256":"9d724234530dea8bf4420e4b719a5d78d19724febb3b680b8fc4c4565f6ae05d"},"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":[],"run_gap":null,"sentinel":null,"sentinel_capture":false,"step":4.5,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     " Ok                                      10 ON ERROR GOTO 50                     20 ON ERROR GOTO :B=7                   30 ERROR 7                              40 PRINT\"[NO]\"                          50 PRINT\"[TRAPPED]\"                     RUN                                     Out of memory in 30                     Ok                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      color   auto    goto    list    run    "
+    ]
+   },
+   {
+    "cases":[
+     ["direct",["","SCREEN 0","NEW","CLS","10 ON ERROR GOTO 40","20 ON ERROR GOTO :B=7","30 PRINT\"[B\";B;\"]\"","40 PRINT\"[TRAPPED]\"","RUN"]]
+    ],
+    "params":{"batch":false,"boot":14.0,"cap_gap":2.5,"capture":"screen","cart":null,"cassette":null,"diska":{"sha256":"9d724234530dea8bf4420e4b719a5d78d19724febb3b680b8fc4c4565f6ae05d"},"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":[],"run_gap":null,"sentinel":null,"sentinel_capture":false,"step":4.5,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     " Ok                                      10 ON ERROR GOTO 40                     20 ON ERROR GOTO :B=7                   30 PRINT\"[B\";B;\"]\"                      40 PRINT\"[TRAPPED]\"                     RUN                                     [B 7 ]                                  [TRAPPED]                               Ok                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      color   auto    goto    list    run    "
+    ]
+   },
+   {
+    "cases":[
+     ["direct",["","SCREEN 0","NEW","CLS","10 ON ERROR GOTO 40","20 ERROR 7","30 PRINT\"[NO]\"","40 ON ERROR GOTO","50 PRINT\"[HANDLERRAN]\"","RUN"]]
+    ],
+    "params":{"batch":false,"boot":14.0,"cap_gap":2.5,"capture":"screen","cart":null,"cassette":null,"diska":{"sha256":"9d724234530dea8bf4420e4b719a5d78d19724febb3b680b8fc4c4565f6ae05d"},"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":[],"run_gap":null,"sentinel":null,"sentinel_capture":false,"step":4.5,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     " Ok                                      10 ON ERROR GOTO 40                     20 ERROR 7                              30 PRINT\"[NO]\"                          40 ON ERROR GOTO                        50 PRINT\"[HANDLERRAN]\"                  RUN                                     Out of memory in 20                     Ok                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      color   auto    goto    list    run    "
+    ]
+   },
+   {
+    "cases":[
+     ["direct",["","SCREEN 0","NEW","CLS","10 ON ERROR GOTO 40","20 GOTO A","30 PRINT\"[NO]\"","40 PRINT\"[TRAPPED]\"","RUN"]]
+    ],
+    "params":{"batch":false,"boot":14.0,"cap_gap":2.5,"capture":"screen","cart":null,"cassette":null,"diska":{"sha256":"9d724234530dea8bf4420e4b719a5d78d19724febb3b680b8fc4c4565f6ae05d"},"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":[],"run_gap":null,"sentinel":null,"sentinel_capture":false,"step":4.5,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     " Ok                                      10 ON ERROR GOTO 40                     20 GOTO A                               30 PRINT\"[NO]\"                          40 PRINT\"[TRAPPED]\"                     RUN                                     [TRAPPED]                               No RESUME in 40                         Ok                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      color   auto    goto    list    run    "
+    ]
+   },
+   {
+    "cases":[
+     ["direct",["","SCREEN 0","NEW","CLS","ON ERROR GOTO 0","PRINT\"[OK]\""]]
+    ],
+    "params":{"batch":false,"boot":14.0,"cap_gap":2.5,"capture":"screen","cart":null,"cassette":null,"diska":{"sha256":"9d724234530dea8bf4420e4b719a5d78d19724febb3b680b8fc4c4565f6ae05d"},"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":[],"run_gap":null,"sentinel":null,"sentinel_capture":false,"step":4.5,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     " Ok                                      ON ERROR GOTO 0                         Ok                                      PRINT\"[OK]\"                             [OK]                                    Ok                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              color   auto    goto    list    run    "
+    ]
+   },
+   {
+    "cases":[
+     ["direct",["","SCREEN 0","NEW","CLS","10 ON ERROR GOTO 30","20 END","30 PRINT\"[TRAPPED]\"","RUN","ERROR 7","PRINT\"[AFTER]\""]]
+    ],
+    "params":{"batch":false,"boot":14.0,"cap_gap":2.5,"capture":"screen","cart":null,"cassette":null,"diska":{"sha256":"9d724234530dea8bf4420e4b719a5d78d19724febb3b680b8fc4c4565f6ae05d"},"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":[],"run_gap":null,"sentinel":null,"sentinel_capture":false,"step":4.5,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     " Ok                                      10 ON ERROR GOTO 30                     20 END                                  30 PRINT\"[TRAPPED]\"                     RUN                                     Ok                                      ERROR 7                                 [TRAPPED]                               No RESUME in 30                         Ok                                      PRINT\"[AFTER]\"                          [AFTER]                                 Ok                                                                                                                                                                                                                                                                                                                                                                                                                                                      color   auto    goto    list    run    "
+    ]
+   },
+   {
+    "cases":[
+     ["direct",["","SCREEN 0","NEW","CLS","10 ON ERROR GOTO 40","20 ERROR 7","30 PRINT\"[NO]\"","40 STOP","RUN","ON ERROR GOTO 0","PRINT\"[OK]\""]]
+    ],
+    "params":{"batch":false,"boot":14.0,"cap_gap":2.5,"capture":"screen","cart":null,"cassette":null,"diska":{"sha256":"9d724234530dea8bf4420e4b719a5d78d19724febb3b680b8fc4c4565f6ae05d"},"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":[],"run_gap":null,"sentinel":null,"sentinel_capture":false,"step":4.5,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     " Ok                                      10 ON ERROR GOTO 40                     20 ERROR 7                              30 PRINT\"[NO]\"                          40 STOP                                 RUN                                     Break in 40                             Ok                                      ON ERROR GOTO 0                         Out of memory in 20                     Ok                                      PRINT\"[OK]\"                             [OK]                                    Ok                                                                                                                                                                                                                                                                                                                                                                                                              color   auto    goto    list    run    "
+    ]
+   },
+   {
+    "cases":[
+     ["direct",["","SCREEN 0","NEW","CLS","10 ON ERROR GOTO 30","20 END","30 ON ERROR GOTO 0","40 PRINT\"[RANON]\"","RUN","ERROR 7","PRINT\"[AFTER]\""]]
+    ],
+    "params":{"batch":false,"boot":14.0,"cap_gap":2.5,"capture":"screen","cart":null,"cassette":null,"diska":{"sha256":"9d724234530dea8bf4420e4b719a5d78d19724febb3b680b8fc4c4565f6ae05d"},"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":[],"run_gap":null,"sentinel":null,"sentinel_capture":false,"step":4.5,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     " Ok                                      10 ON ERROR GOTO 30                     20 END                                  30 ON ERROR GOTO 0                      40 PRINT\"[RANON]\"                       RUN                                     Ok                                      ERROR 7                                 Out of memory                           Ok                                      PRINT\"[AFTER]\"                          [AFTER]                                 Ok                                                                                                                                                                                                                                                                                                                                                                                                                                                      color   auto    goto    list    run    "
+    ]
+   }
+  ],
+  "Philips_VG_8020":[
+   {
+    "cases":[
+     ["direct",["NEW","CLS","10 ERROR 7","20 PRINT\"[NO]\"","RUN"]]
+    ],
+    "params":{"batch":false,"boot":8.0,"cap_gap":2.5,"capture":"screen","cart":null,"cassette":null,"diska":null,"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":[],"run_gap":null,"sentinel":null,"sentinel_capture":false,"step":2.5,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     "  Ok                                      10 ERROR 7                              20 PRINT\"[NO]\"                          RUN                                     Out of memory in 10                     Ok                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              color  auto   goto   list   run       "
+    ]
+   },
+   {
+    "cases":[
+     ["direct",["NEW","CLS","10 ON ERROR GOTO 40","20 ERROR 7","30 PRINT\"[NO]\"","40 PRINT\"[TRAPPED]\"","RUN"]]
+    ],
+    "params":{"batch":false,"boot":8.0,"cap_gap":2.5,"capture":"screen","cart":null,"cassette":null,"diska":null,"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":[],"run_gap":null,"sentinel":null,"sentinel_capture":false,"step":2.5,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     "  Ok                                      10 ON ERROR GOTO 40                     20 ERROR 7                              30 PRINT\"[NO]\"                          40 PRINT\"[TRAPPED]\"                     RUN                                     [TRAPPED]                               No RESUME in 40                         Ok                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      color  auto   goto   list   run       "
+    ]
+   },
+   {
+    "cases":[
+     ["direct",["NEW","CLS","10 ON ERROR GOTO 50","20 ERROR 7","30 PRINT\"[RESUMED]\"","40 END","50 RESUME NEXT","RUN"]]
+    ],
+    "params":{"batch":false,"boot":8.0,"cap_gap":2.5,"capture":"screen","cart":null,"cassette":null,"diska":null,"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":[],"run_gap":null,"sentinel":null,"sentinel_capture":false,"step":2.5,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     "  Ok                                      10 ON ERROR GOTO 50                     20 ERROR 7                              30 PRINT\"[RESUMED]\"                     40 END                                  50 RESUME NEXT                          RUN                                     [RESUMED]                               Ok                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      color  auto   goto   list   run       "
+    ]
+   },
+   {
+    "cases":[
+     ["direct",["NEW","CLS","10 ON ERROR GOTO 50","20 B=ASC(A$)","30 PRINT\"[DONE]\"","40 END","50 A$=\"Z\":RESUME","RUN"]]
+    ],
+    "params":{"batch":false,"boot":8.0,"cap_gap":2.5,"capture":"screen","cart":null,"cassette":null,"diska":null,"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":[],"run_gap":null,"sentinel":null,"sentinel_capture":false,"step":2.5,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     "  Ok                                      10 ON ERROR GOTO 50                     20 B=ASC(A$)                            30 PRINT\"[DONE]\"                        40 END                                  50 A$=\"Z\":RESUME                        RUN                                     [DONE]                                  Ok                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      color  auto   goto   list   run       "
+    ]
+   },
+   {
+    "cases":[
+     ["direct",["NEW","CLS","10 ON ERROR GOTO 50","20 ON ERROR GOTO 0","30 ERROR 7","40 PRINT\"[NO]\"","50 PRINT\"[TRAPPED]\"","RUN"]]
+    ],
+    "params":{"batch":false,"boot":8.0,"cap_gap":2.5,"capture":"screen","cart":null,"cassette":null,"diska":null,"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":[],"run_gap":null,"sentinel":null,"sentinel_capture":false,"step":2.5,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     "  Ok                                      10 ON ERROR GOTO 50                     20 ON ERROR GOTO 0                      30 ERROR 7                              40 PRINT\"[NO]\"                          50 PRINT\"[TRAPPED]\"                     RUN                                     Out of memory in 30                     Ok                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      color  auto   goto   list   run       "
+    ]
+   },
+   {
+    "cases":[
+     ["direct",["NEW","CLS","10 ON ERROR GOTO 0","20 PRINT\"[OK]\"","RUN"]]
+    ],
+    "params":{"batch":false,"boot":8.0,"cap_gap":2.5,"capture":"screen","cart":null,"cassette":null,"diska":null,"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":[],"run_gap":null,"sentinel":null,"sentinel_capture":false,"step":2.5,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     "  Ok                                      10 ON ERROR GOTO 0                      20 PRINT\"[OK]\"                          RUN                                     [OK]                                    Ok                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              color  auto   goto   list   run       "
+    ]
+   },
+   {
+    "cases":[
+     ["direct",["NEW","CLS","10 ON ERROR GOTO 40","20 ERROR 7","30 PRINT\"[NO]\"","40 ON ERROR GOTO 0","50 PRINT\"[RANON]\"","RUN"]]
+    ],
+    "params":{"batch":false,"boot":8.0,"cap_gap":2.5,"capture":"screen","cart":null,"cassette":null,"diska":null,"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":[],"run_gap":null,"sentinel":null,"sentinel_capture":false,"step":2.5,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     "  Ok                                      10 ON ERROR GOTO 40                     20 ERROR 7                              30 PRINT\"[NO]\"                          40 ON ERROR GOTO 0                      50 PRINT\"[RANON]\"                       RUN                                     Out of memory in 20                     Ok                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      color  auto   goto   list   run       "
+    ]
+   },
+   {
+    "cases":[
+     ["direct",["NEW","CLS","10 ON ERROR GOTO 40","20 ERROR 9","30 PRINT\"[NO]\"","40 ON ERROR GOTO 0","50 PRINT\"[RANON]\"","RUN"]]
+    ],
+    "params":{"batch":false,"boot":8.0,"cap_gap":2.5,"capture":"screen","cart":null,"cassette":null,"diska":null,"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":[],"run_gap":null,"sentinel":null,"sentinel_capture":false,"step":2.5,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     "  Ok                                      10 ON ERROR GOTO 40                     20 ERROR 9                              30 PRINT\"[NO]\"                          40 ON ERROR GOTO 0                      50 PRINT\"[RANON]\"                       RUN                                     Subscript out of range in 20            Ok                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      color  auto   goto   list   run       "
+    ]
+   },
+   {
+    "cases":[
+     ["direct",["NEW","CLS","10 ON ERROR GOTO 30","20 GOTO 50","30 ON ERROR GOTO 0","40 PRINT\"[RANON]\"","50 ERROR 7","60 PRINT\"[NO]\"","RUN"]]
+    ],
+    "params":{"batch":false,"boot":8.0,"cap_gap":2.5,"capture":"screen","cart":null,"cassette":null,"diska":null,"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":[],"run_gap":null,"sentinel":null,"sentinel_capture":false,"step":2.5,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     "  Ok                                      10 ON ERROR GOTO 30                     20 GOTO 50                              30 ON ERROR GOTO 0                      40 PRINT\"[RANON]\"                       50 ERROR 7                              60 PRINT\"[NO]\"                          RUN                                     Out of memory in 50                     Ok                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              color  auto   goto   list   run       "
+    ]
+   },
+   {
+    "cases":[
+     ["direct",["NEW","CLS","10 ON ERROR GOTO 40","20 ERROR 7","30 PRINT\"[NO]\"","40 ON ERROR GOTO 0:PRINT\"[AFTER]\"","RUN"]]
+    ],
+    "params":{"batch":false,"boot":8.0,"cap_gap":2.5,"capture":"screen","cart":null,"cassette":null,"diska":null,"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":[],"run_gap":null,"sentinel":null,"sentinel_capture":false,"step":2.5,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     "  Ok                                      10 ON ERROR GOTO 40                     20 ERROR 7                              30 PRINT\"[NO]\"                          40 ON ERROR GOTO 0:PRINT\"[AFTER]\"       RUN                                     Out of memory in 20                     Ok                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              color  auto   goto   list   run       "
+    ]
+   },
+   {
+    "cases":[
+     ["direct",["NEW","CLS","10 ON ERROR GOTO 40","20 ERROR 7","30 PRINT\"[NO]\"","40 ON ERROR GOTO 70","50 PRINT\"[REARM]\"","60 RESUME 80","70 PRINT\"[RETRAP]\"","80 PRINT\"[DONE]\"","RUN"]]
+    ],
+    "params":{"batch":false,"boot":8.0,"cap_gap":2.5,"capture":"screen","cart":null,"cassette":null,"diska":null,"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":[],"run_gap":null,"sentinel":null,"sentinel_capture":false,"step":2.5,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     "  Ok                                      10 ON ERROR GOTO 40                     20 ERROR 7                              30 PRINT\"[NO]\"                          40 ON ERROR GOTO 70                     50 PRINT\"[REARM]\"                       60 RESUME 80                            70 PRINT\"[RETRAP]\"                      80 PRINT\"[DONE]\"                        RUN                                     [REARM]                                 [DONE]                                  Ok                                                                                                                                                                                                                                                                                                                                                                                                                                                      color  auto   goto   list   run       "
+    ]
+   },
+   {
+    "cases":[
+     ["direct",["NEW","CLS","10 ON ERROR GOTO 40","20 ERROR 7","30 PRINT\"[NO]\"","40 GOSUB 70","50 PRINT\"[RANON]\"","60 END","70 ON ERROR GOTO 0","80 RETURN","RUN"]]
+    ],
+    "params":{"batch":false,"boot":8.0,"cap_gap":2.5,"capture":"screen","cart":null,"cassette":null,"diska":null,"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":[],"run_gap":null,"sentinel":null,"sentinel_capture":false,"step":2.5,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     "  Ok                                      10 ON ERROR GOTO 40                     20 ERROR 7                              30 PRINT\"[NO]\"                          40 GOSUB 70                             50 PRINT\"[RANON]\"                       60 END                                  70 ON ERROR GOTO 0                      80 RETURN                               RUN                                     Out of memory in 20                     Ok                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              color  auto   goto   list   run       "
+    ]
+   },
+   {
+    "cases":[
+     ["direct",["NEW","CLS","10 ON ERROR GOTO 60","20 ERROR 7","30 ON ERROR GOTO 0","40 PRINT\"[OK]\"","50 END","60 RESUME NEXT","RUN"]]
+    ],
+    "params":{"batch":false,"boot":8.0,"cap_gap":2.5,"capture":"screen","cart":null,"cassette":null,"diska":null,"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":[],"run_gap":null,"sentinel":null,"sentinel_capture":false,"step":2.5,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     "  Ok                                      10 ON ERROR GOTO 60                     20 ERROR 7                              30 ON ERROR GOTO 0                      40 PRINT\"[OK]\"                          50 END                                  60 RESUME NEXT                          RUN                                     [OK]                                    Ok                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              color  auto   goto   list   run       "
+    ]
+   },
+   {
+    "cases":[
+     ["direct",["NEW","CLS","10 ON ERROR GOTO 40","20 ERROR 7","30 PRINT\"[NO]\"","40 ERROR 9","50 PRINT\"[NO2]\"","RUN"]]
+    ],
+    "params":{"batch":false,"boot":8.0,"cap_gap":2.5,"capture":"screen","cart":null,"cassette":null,"diska":null,"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":[],"run_gap":null,"sentinel":null,"sentinel_capture":false,"step":2.5,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     "  Ok                                      10 ON ERROR GOTO 40                     20 ERROR 7                              30 PRINT\"[NO]\"                          40 ERROR 9                              50 PRINT\"[NO2]\"                         RUN                                     Subscript out of range in 40            Ok                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      color  auto   goto   list   run       "
+    ]
+   },
+   {
+    "cases":[
+     ["direct",["NEW","CLS","10 ERROR 7","20 PRINT\"[NO]\"","RUN","PRINT\"[\";ERR;\",\";ERL;\"]\""]]
+    ],
+    "params":{"batch":false,"boot":8.0,"cap_gap":2.5,"capture":"screen","cart":null,"cassette":null,"diska":null,"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":[],"run_gap":null,"sentinel":null,"sentinel_capture":false,"step":2.5,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     "  Ok                                      10 ERROR 7                              20 PRINT\"[NO]\"                          RUN                                     Out of memory in 10                     Ok                                      PRINT\"[\";ERR;\",\";ERL;\"]\"                [ 7 , 10 ]                              Ok                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      color  auto   goto   list   run       "
+    ]
+   },
+   {
+    "cases":[
+     ["direct",["NEW","CLS","10 ON ERROR GOTO 40","20 ERROR 7","30 PRINT\"[NO]\"","40 PRINT\"[TRAPPED]\"","RUN","PRINT\"[\";ERR;\",\";ERL;\"]\""]]
+    ],
+    "params":{"batch":false,"boot":8.0,"cap_gap":2.5,"capture":"screen","cart":null,"cassette":null,"diska":null,"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":[],"run_gap":null,"sentinel":null,"sentinel_capture":false,"step":2.5,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     "  Ok                                      10 ON ERROR GOTO 40                     20 ERROR 7                              30 PRINT\"[NO]\"                          40 PRINT\"[TRAPPED]\"                     RUN                                     [TRAPPED]                               No RESUME in 40                         Ok                                      PRINT\"[\";ERR;\",\";ERL;\"]\"                [ 21 , 40 ]                             Ok                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              color  auto   goto   list   run       "
+    ]
+   },
+   {
+    "cases":[
+     ["direct",["NEW","CLS","10 ON ERROR GOTO 40","20 ERROR 7","30 PRINT\"[NO]\"","40 ON ERROR GOTO 0","50 PRINT\"[RANON]\"","RUN","PRINT\"[\";ERR;\",\";ERL;\"]\""]]
+    ],
+    "params":{"batch":false,"boot":8.0,"cap_gap":2.5,"capture":"screen","cart":null,"cassette":null,"diska":null,"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":[],"run_gap":null,"sentinel":null,"sentinel_capture":false,"step":2.5,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     "  Ok                                      10 ON ERROR GOTO 40                     20 ERROR 7                              30 PRINT\"[NO]\"                          40 ON ERROR GOTO 0                      50 PRINT\"[RANON]\"                       RUN                                     Out of memory in 20                     Ok                                      PRINT\"[\";ERR;\",\";ERL;\"]\"                [ 7 , 20 ]                              Ok                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              color  auto   goto   list   run       "
+    ]
+   },
+   {
+    "cases":[
+     ["direct",["NEW","CLS","10 ON ERROR GOTO 50","20 ON ERROR GOTO 0","30 ERROR 7","40 PRINT\"[NO]\"","50 PRINT\"[TRAPPED]\"","RUN","PRINT\"[\";ERR;\",\";ERL;\"]\""]]
+    ],
+    "params":{"batch":false,"boot":8.0,"cap_gap":2.5,"capture":"screen","cart":null,"cassette":null,"diska":null,"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":[],"run_gap":null,"sentinel":null,"sentinel_capture":false,"step":2.5,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     "  Ok                                      10 ON ERROR GOTO 50                     20 ON ERROR GOTO 0                      30 ERROR 7                              40 PRINT\"[NO]\"                          50 PRINT\"[TRAPPED]\"                     RUN                                     Out of memory in 30                     Ok                                      PRINT\"[\";ERR;\",\";ERL;\"]\"                [ 7 , 30 ]                              Ok                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              color  auto   goto   list   run       "
+    ]
+   },
+   {
+    "cases":[
+     ["direct",["NEW","CLS","10 ON ERROR GOTO 40","20 PRINT\"[X]\";ASC(\"\")","30 PRINT\"[NO]\"","40 ON ERROR GOTO 0","50 PRINT\"[RANON]\"","RUN"]]
+    ],
+    "params":{"batch":false,"boot":8.0,"cap_gap":2.5,"capture":"screen","cart":null,"cassette":null,"diska":null,"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":[],"run_gap":null,"sentinel":null,"sentinel_capture":false,"step":2.5,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     "  Ok                                      10 ON ERROR GOTO 40                     20 PRINT\"[X]\";ASC(\"\")                   30 PRINT\"[NO]\"                          40 ON ERROR GOTO 0                      50 PRINT\"[RANON]\"                       RUN                                     [X]                                     Illegal function call in 20             Ok                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              color  auto   goto   list   run       "
+    ]
+   },
+   {
+    "cases":[
+     ["direct",["NEW","CLS","10 ON ERROR GOTO 40","20 ERROR 7","30 PRINT\"[NO]\"","40 ON ERROR GOTO 0","50 PRINT\"[RANON]\"","RUN","CONT"]]
+    ],
+    "params":{"batch":false,"boot":8.0,"cap_gap":2.5,"capture":"screen","cart":null,"cassette":null,"diska":null,"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":[],"run_gap":null,"sentinel":null,"sentinel_capture":false,"step":2.5,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     "  Ok                                      10 ON ERROR GOTO 40                     20 ERROR 7                              30 PRINT\"[NO]\"                          40 ON ERROR GOTO 0                      50 PRINT\"[RANON]\"                       RUN                                     Out of memory in 20                     Ok                                      CONT                                    Out of memory in 20                     Ok                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              color  auto   goto   list   run       "
+    ]
+   },
+   {
+    "cases":[
+     ["direct",["NEW","CLS","10 ON ERROR GOTO 40","20 ON ERROR GOTO A","30 PRINT\"[NO]\"","40 PRINT\"[TRAPPED]\"","RUN"]]
+    ],
+    "params":{"batch":false,"boot":8.0,"cap_gap":2.5,"capture":"screen","cart":null,"cassette":null,"diska":null,"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":[],"run_gap":null,"sentinel":null,"sentinel_capture":false,"step":2.5,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     "  Ok                                      10 ON ERROR GOTO 40                     20 ON ERROR GOTO A                      30 PRINT\"[NO]\"                          40 PRINT\"[TRAPPED]\"                     RUN                                     Syntax error in 20                      Ok                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              color  auto   goto   list   run       "
+    ]
+   },
+   {
+    "cases":[
+     ["direct",["NEW","CLS","10 ON ERROR GOTO 40","20 ON ERROR GOTO \"X\"","30 PRINT\"[NO]\"","40 PRINT\"[TRAPPED]\"","RUN"]]
+    ],
+    "params":{"batch":false,"boot":8.0,"cap_gap":2.5,"capture":"screen","cart":null,"cassette":null,"diska":null,"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":[],"run_gap":null,"sentinel":null,"sentinel_capture":false,"step":2.5,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     "  Ok                                      10 ON ERROR GOTO 40                     20 ON ERROR GOTO \"X\"                    30 PRINT\"[NO]\"                          40 PRINT\"[TRAPPED]\"                     RUN                                     Syntax error in 20                      Ok                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              color  auto   goto   list   run       "
+    ]
+   },
+   {
+    "cases":[
+     ["direct",["NEW","CLS","10 ON ERROR GOTO 40","20 ON ERROR GOTO A","30 PRINT\"[NO]\"","40 PRINT\"[TRAPPED]\"","RUN","PRINT\"[\";ERR;\",\";ERL;\"]\""]]
+    ],
+    "params":{"batch":false,"boot":8.0,"cap_gap":2.5,"capture":"screen","cart":null,"cassette":null,"diska":null,"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":[],"run_gap":null,"sentinel":null,"sentinel_capture":false,"step":2.5,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     "  Ok                                      10 ON ERROR GOTO 40                     20 ON ERROR GOTO A                      30 PRINT\"[NO]\"                          40 PRINT\"[TRAPPED]\"                     RUN                                     Syntax error in 20                      Ok                                      PRINT\"[\";ERR;\",\";ERL;\"]\"                [ 2 , 20 ]                              Ok                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      color  auto   goto   list   run       "
+    ]
+   },
+   {
+    "cases":[
+     ["direct",["NEW","CLS","10 ON ERROR GOTO 50","20 ON ERROR GOTO","30 ERROR 7","40 PRINT\"[NO]\"","50 PRINT\"[TRAPPED]\"","RUN"]]
+    ],
+    "params":{"batch":false,"boot":8.0,"cap_gap":2.5,"capture":"screen","cart":null,"cassette":null,"diska":null,"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":[],"run_gap":null,"sentinel":null,"sentinel_capture":false,"step":2.5,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     "  Ok                                      10 ON ERROR GOTO 50                     20 ON ERROR GOTO                        30 ERROR 7                              40 PRINT\"[NO]\"                          50 PRINT\"[TRAPPED]\"                     RUN                                     Out of memory in 30                     Ok                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      color  auto   goto   list   run       "
+    ]
+   },
+   {
+    "cases":[
+     ["direct",["NEW","CLS","10 ON ERROR GOTO 50","20 ON ERROR GOTO :B=7","30 ERROR 7","40 PRINT\"[NO]\"","50 PRINT\"[TRAPPED]\"","RUN"]]
+    ],
+    "params":{"batch":false,"boot":8.0,"cap_gap":2.5,"capture":"screen","cart":null,"cassette":null,"diska":null,"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":[],"run_gap":null,"sentinel":null,"sentinel_capture":false,"step":2.5,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     "  Ok                                      10 ON ERROR GOTO 50                     20 ON ERROR GOTO :B=7                   30 ERROR 7                              40 PRINT\"[NO]\"                          50 PRINT\"[TRAPPED]\"                     RUN                                     Out of memory in 30                     Ok                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      color  auto   goto   list   run       "
+    ]
+   },
+   {
+    "cases":[
+     ["direct",["NEW","CLS","10 ON ERROR GOTO 40","20 ON ERROR GOTO :B=7","30 PRINT\"[B\";B;\"]\"","40 PRINT\"[TRAPPED]\"","RUN"]]
+    ],
+    "params":{"batch":false,"boot":8.0,"cap_gap":2.5,"capture":"screen","cart":null,"cassette":null,"diska":null,"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":[],"run_gap":null,"sentinel":null,"sentinel_capture":false,"step":2.5,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     "  Ok                                      10 ON ERROR GOTO 40                     20 ON ERROR GOTO :B=7                   30 PRINT\"[B\";B;\"]\"                      40 PRINT\"[TRAPPED]\"                     RUN                                     [B 7 ]                                  [TRAPPED]                               Ok                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      color  auto   goto   list   run       "
+    ]
+   },
+   {
+    "cases":[
+     ["direct",["NEW","CLS","10 ON ERROR GOTO 40","20 ERROR 7","30 PRINT\"[NO]\"","40 ON ERROR GOTO","50 PRINT\"[HANDLERRAN]\"","RUN"]]
+    ],
+    "params":{"batch":false,"boot":8.0,"cap_gap":2.5,"capture":"screen","cart":null,"cassette":null,"diska":null,"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":[],"run_gap":null,"sentinel":null,"sentinel_capture":false,"step":2.5,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     "  Ok                                      10 ON ERROR GOTO 40                     20 ERROR 7                              30 PRINT\"[NO]\"                          40 ON ERROR GOTO                        50 PRINT\"[HANDLERRAN]\"                  RUN                                     Out of memory in 20                     Ok                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      color  auto   goto   list   run       "
+    ]
+   },
+   {
+    "cases":[
+     ["direct",["NEW","CLS","10 ON ERROR GOTO 40","20 GOTO A","30 PRINT\"[NO]\"","40 PRINT\"[TRAPPED]\"","RUN"]]
+    ],
+    "params":{"batch":false,"boot":8.0,"cap_gap":2.5,"capture":"screen","cart":null,"cassette":null,"diska":null,"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":[],"run_gap":null,"sentinel":null,"sentinel_capture":false,"step":2.5,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     "  Ok                                      10 ON ERROR GOTO 40                     20 GOTO A                               30 PRINT\"[NO]\"                          40 PRINT\"[TRAPPED]\"                     RUN                                     [TRAPPED]                               No RESUME in 40                         Ok                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      color  auto   goto   list   run       "
+    ]
+   },
+   {
+    "cases":[
+     ["direct",["NEW","CLS","ON ERROR GOTO 0","PRINT\"[OK]\""]]
+    ],
+    "params":{"batch":false,"boot":8.0,"cap_gap":2.5,"capture":"screen","cart":null,"cassette":null,"diska":null,"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":[],"run_gap":null,"sentinel":null,"sentinel_capture":false,"step":2.5,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     "  Ok                                      ON ERROR GOTO 0                         Ok                                      PRINT\"[OK]\"                             [OK]                                    Ok                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              color  auto   goto   list   run       "
+    ]
+   },
+   {
+    "cases":[
+     ["direct",["NEW","CLS","10 ON ERROR GOTO 30","20 END","30 PRINT\"[TRAPPED]\"","RUN","ERROR 7","PRINT\"[AFTER]\""]]
+    ],
+    "params":{"batch":false,"boot":8.0,"cap_gap":2.5,"capture":"screen","cart":null,"cassette":null,"diska":null,"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":[],"run_gap":null,"sentinel":null,"sentinel_capture":false,"step":2.5,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     "  Ok                                      10 ON ERROR GOTO 30                     20 END                                  30 PRINT\"[TRAPPED]\"                     RUN                                     Ok                                      ERROR 7                                 [TRAPPED]                               No RESUME in 30                         Ok                                      PRINT\"[AFTER]\"                          [AFTER]                                 Ok                                                                                                                                                                                                                                                                                                                                                                                                                                                      color  auto   goto   list   run       "
+    ]
+   },
+   {
+    "cases":[
+     ["direct",["NEW","CLS","10 ON ERROR GOTO 40","20 ERROR 7","30 PRINT\"[NO]\"","40 STOP","RUN","ON ERROR GOTO 0","PRINT\"[OK]\""]]
+    ],
+    "params":{"batch":false,"boot":8.0,"cap_gap":2.5,"capture":"screen","cart":null,"cassette":null,"diska":null,"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":[],"run_gap":null,"sentinel":null,"sentinel_capture":false,"step":2.5,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     "  Ok                                      10 ON ERROR GOTO 40                     20 ERROR 7                              30 PRINT\"[NO]\"                          40 STOP                                 RUN                                     Break in 40                             Ok                                      ON ERROR GOTO 0                         Out of memory in 20                     Ok                                      PRINT\"[OK]\"                             [OK]                                    Ok                                                                                                                                                                                                                                                                                                                                                                                                              color  auto   goto   list   run       "
+    ]
+   },
+   {
+    "cases":[
+     ["direct",["NEW","CLS","10 ON ERROR GOTO 30","20 END","30 ON ERROR GOTO 0","40 PRINT\"[RANON]\"","RUN","ERROR 7","PRINT\"[AFTER]\""]]
+    ],
+    "params":{"batch":false,"boot":8.0,"cap_gap":2.5,"capture":"screen","cart":null,"cassette":null,"diska":null,"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":[],"run_gap":null,"sentinel":null,"sentinel_capture":false,"step":2.5,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     "  Ok                                      10 ON ERROR GOTO 30                     20 END                                  30 ON ERROR GOTO 0                      40 PRINT\"[RANON]\"                       RUN                                     Ok                                      ERROR 7                                 Out of memory                           Ok                                      PRINT\"[AFTER]\"                          [AFTER]                                 Ok                                                                                                                                                                                                                                                                                                                                                                                                                                                      color  auto   goto   list   run       "
+    ]
+   }
+  ]
+ }
+}

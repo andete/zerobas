@@ -1,0 +1,65 @@
+{
+ "format":1,
+ "machines":{
+  "National_CF-3300":[
+   {
+    "cases":[
+     ["d",["NEW","10 REM","20 ON ERROR GOTO 90","30 SAVE \"X.BAS\",B","40 PRINT\"[OK]\":END","90 PRINT\"[E\";ERR;ERL;\"]\":END","RUN"]]
+    ],
+    "params":{"batch":false,"boot":14.0,"cap_gap":2.5,"capture":"screen","cart":null,"cassette":null,"diska":{"sha256":"9d724234530dea8bf4420e4b719a5d78d19724febb3b680b8fc4c4565f6ae05d"},"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":["","SCREEN 0"],"run_gap":15.0,"sentinel":null,"sentinel_capture":false,"step":2.5,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     " Ok                                      NEW                                     Ok                                      10 REM                                  20 ON ERROR GOTO 90                     30 SAVE \"X.BAS\",B                       40 PRINT\"[OK]\":END                      90 PRINT\"[E\";ERR;ERL;\"]\":END            RUN                                     [E 2  30 ]                              Ok                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      color   auto    goto    list    run    "
+    ]
+   },
+   {
+    "cases":[
+     ["d",["NEW","10 REM","20 ON ERROR GOTO 90","30 SAVE \"X.BAS\",A,1","40 PRINT\"[OK]\":END","90 PRINT\"[E\";ERR;ERL;\"]\":END","RUN"]]
+    ],
+    "params":{"batch":false,"boot":14.0,"cap_gap":2.5,"capture":"screen","cart":null,"cassette":null,"diska":{"sha256":"9d724234530dea8bf4420e4b719a5d78d19724febb3b680b8fc4c4565f6ae05d"},"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":["","SCREEN 0"],"run_gap":15.0,"sentinel":null,"sentinel_capture":false,"step":2.5,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     " Ok                                      NEW                                     Ok                                      10 REM                                  20 ON ERROR GOTO 90                     30 SAVE \"X.BAS\",A,1                     40 PRINT\"[OK]\":END                      90 PRINT\"[E\";ERR;ERL;\"]\":END            RUN                                     [E 2  30 ]                              Ok                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      color   auto    goto    list    run    "
+    ]
+   },
+   {
+    "cases":[
+     ["d",["NEW","10 REM","20 ON ERROR GOTO 90","30 SAVE \"X.BAS\",A","40 PRINT\"[OK]\":END","90 PRINT\"[E\";ERR;ERL;\"]\":END","RUN"]]
+    ],
+    "media":{"diska":"eNrt271rFGkcB/Ank7fNms3G8z2+3GRt47FJronCYYJLDKdZ2ayyKBp8idxhJBK7E0GwuOYKvUoLQdDKzv8ghYhWxub+AyuPM5BKDLtu1AuJpLAbdT8fmKd4vs8MM8/we5inmNfVWycLpeLI8EQcoqgpRFfC/da3zaEjRCGE+eeB79jxR29rteaF2gpTAtAgrP8AjalcmCjHdSNj4/HapL7/S4VweCz+oFwpf5a3hJ56e6xUHF3//NYwtDpf3mCu0Ra6P+UD6+btYeOnfHDdPBWy9bby8faW8zVpb6ojnPd6AQAAVjQlLEpYc8JaEtaasLaEtScslbCOhKUTtiFhnQnLJKwrYdmEdSfs8NT09Ex8cXbmcvzH1OzMubNX9134/eql3kzatxF876phrn8uzP1yciDMr+reXg1NUXNLa1t7qiO9oTPTle3e+MOmzVu2btu+o2fnrt17fjR18M2rdd1IhztxZzTfl71mOqCx6j/7sf7Dy75O9Q8NVv+Zev3fzp0a/O10zmxAY+nPx6XC0Ux6IB8Xx+NCqVQsxaPFcjEeymfSg/l4YvhEIc5VfhoZnsj1DWfSP+fjY6Wx8XLuVPHX07n9hfFDmfTQSl8hd6B+ifpx5EDu/7Sn9hUKy82ryTD5ePLuv6H69Ey1EqK/FzcvjEbPluYWwuKL6r1ze6/X18fQ++72f//Unp65VnkYHV9cPebB9T9Dy8Hq0pOlbcsjv3I33/y1EFY9vR8+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAgC/zHkRUIj8="},
+    "params":{"batch":false,"boot":14.0,"cap_gap":2.5,"capture":"screen","cart":null,"cassette":null,"diska":{"sha256":"9d724234530dea8bf4420e4b719a5d78d19724febb3b680b8fc4c4565f6ae05d"},"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":["","SCREEN 0"],"run_gap":15.0,"sentinel":null,"sentinel_capture":false,"step":2.5,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     " Ok                                      NEW                                     Ok                                      10 REM                                  20 ON ERROR GOTO 90                     30 SAVE \"X.BAS\",A                       40 PRINT\"[OK]\":END                      90 PRINT\"[E\";ERR;ERL;\"]\":END            RUN                                     Ok                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              color   auto    goto    list    run    "
+    ]
+   },
+   {
+    "cases":[
+     ["d",["NEW","10 REM","20 ON ERROR GOTO 90","30 SAVE \"X.BAS\",A:PRINT\"[X]\"","40 PRINT\"[OK]\":END","90 PRINT\"[E\";ERR;ERL;\"]\":END","RUN"]]
+    ],
+    "media":{"diska":"eNrt289rFGccB+A3k1+bNZuNv6pNrZ2M11TWxEsilCa4xNCalc0qi5IEgxal1oi5GQKFHrx4qD21h4JgT735H+RQpD01vfQ/6KliAzmJYddNjSGRHLyNus8D88K8n5lh5h2+L/Me5t/a9xeL5dLY6FQcoqglRLfCg/ZnraErRCGElT8C77Hzvz6r11tX61sMCUCTMP8DNKdKcaoSN4xNTMY7k8b6LxPCmYn4f5Vq5bW8LfQ12nPl0vju57eH4e35xgJzh47Qu5kP7pp3hr2b+dCueSbkG2315e1t5DvS/kxXuOn1AgAAbGlJWZSy1pS1paw9ZR0p60xZJmVdKcumbE/KulOWS1lPyvIp603Zmas3bszHX92e/ya+c/X2/NzlhU+vXF/4uj+X9W0E77taWD6xHJY/uzgYVrZ1H66Flqi1rb2jM9OV3dOd68n37t23/8DBDw4d/rDvoyMfH/3E0ME7r97zbTb8GHdHKwP5RcMBzVX/+Zf1H/4a6Fb/0GT1n2vU//3k0tC16cRoQHM5UYjLxbO57GAhLk3GxXK5VI7HS5VSPFzIZYcK8dTohWKcVI+PjU4lA6Mj58oTk5XkUnU6yWVPFuLN3dIX08lIcfJ0Lju81VdMTjWu1ti+PJW8Svvqb4uw0fwzG2Yfzf70JNQez9SqIfph7cDqePT7+vJqWPuz9vPcsaXG/Bj6n99/+nf98cxi9Zfo/Nr2Yx4u3Q1tn9fWf1s/tHHkW+67/+6thm1P74cPAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA4M28ANNlGnA="},
+    "params":{"batch":false,"boot":14.0,"cap_gap":2.5,"capture":"screen","cart":null,"cassette":null,"diska":{"sha256":"9d724234530dea8bf4420e4b719a5d78d19724febb3b680b8fc4c4565f6ae05d"},"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":["","SCREEN 0"],"run_gap":15.0,"sentinel":null,"sentinel_capture":false,"step":2.5,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     " Ok                                      NEW                                     Ok                                      10 REM                                  20 ON ERROR GOTO 90                     30 SAVE \"X.BAS\",A:PRINT\"[X]\"            40 PRINT\"[OK]\":END                      90 PRINT\"[E\";ERR;ERL;\"]\":END            RUN                                     Ok                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              color   auto    goto    list    run    "
+    ]
+   }
+  ],
+  "Philips_VG_8020":[
+   {
+    "cases":[
+     ["d",["NEW","10 REM","20 ON ERROR GOTO 90","30 SAVE \"CAS:X\",B","40 PRINT\"[OK]\":END","90 PRINT\"[E\";ERR;ERL;\"]\":END","RUN"]]
+    ],
+    "params":{"batch":false,"boot":8.0,"cap_gap":2.5,"capture":"screen","cart":null,"cassette":null,"diska":null,"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":["CLS"],"run_gap":15.0,"sentinel":null,"sentinel_capture":false,"step":2.5,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     "  Ok                                      NEW                                     Ok                                      10 REM                                  20 ON ERROR GOTO 90                     30 SAVE \"CAS:X\",B                       40 PRINT\"[OK]\":END                      90 PRINT\"[E\";ERR;ERL;\"]\":END            RUN                                     [E 2  30 ]                              Ok                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      color  auto   goto   list   run       "
+    ]
+   },
+   {
+    "cases":[
+     ["d",["NEW","10 REM","20 ON ERROR GOTO 90","30 SAVE \"CAS:X\",A,1","40 PRINT\"[OK]\":END","90 PRINT\"[E\";ERR;ERL;\"]\":END","RUN"]]
+    ],
+    "params":{"batch":false,"boot":8.0,"cap_gap":2.5,"capture":"screen","cart":null,"cassette":null,"diska":null,"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":["CLS"],"run_gap":15.0,"sentinel":null,"sentinel_capture":false,"step":2.5,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     "  Ok                                      NEW                                     Ok                                      10 REM                                  20 ON ERROR GOTO 90                     30 SAVE \"CAS:X\",A,1                     40 PRINT\"[OK]\":END                      90 PRINT\"[E\";ERR;ERL;\"]\":END            RUN                                     [E 2  30 ]                              Ok                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      color  auto   goto   list   run       "
+    ]
+   }
+  ]
+ }
+}

@@ -1,0 +1,16 @@
+{
+ "format":1,
+ "machines":{
+  "Philips_VG_8020":[
+   {
+    "cases":[
+     ["direct",["NEW","10 A=PEEK(&HF3B2):B=PEEK(&HF3DB):WIDTH 32:C=PEEK(&HF3B2):WIDTH 20:D=PEEK(&HF3B2)","20 SCREEN 1:E=PEEK(&HF3B2):SCREEN 0:WIDTH 37:F=PEEK(&HF3B2):WIDTH 40:G=PEEK(&HF3B2)","25 POKE &HF3B2,99:COLOR 15,4:H=PEEK(&HF3B2):POKE &HF3B2,14","30 PRINT \"[C\";A;B;C;D;E;F;G;H;\"]\"","RUN"]]
+    ],
+    "params":{"batch":false,"boot":8.0,"cap_gap":2.5,"capture":"screen","cart":null,"cassette":null,"diska":null,"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":[""],"run_gap":8.0,"sentinel":null,"sentinel_capture":false,"step":3.0,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     "[C 14  1  14  0  14  14  14  99 ]       Ok                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              color   auto    goto    list    run     "
+    ]
+   }
+  ]
+ }
+}

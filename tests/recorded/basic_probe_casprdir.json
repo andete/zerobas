@@ -1,0 +1,34 @@
+{
+ "format":1,
+ "machines":{
+  "Philips_VG_8020":[
+   {
+    "cases":[
+     ["direct",["NEW","10 ON ERROR GOTO 90","20 OPEN\"CAS:D\"FOR INPUT AS#1","30 LINE INPUT#1,A$:PRINT\"[R\";A$;\"]\":END","40 PRINT\"[N\";1;\"]\":END","90 PRINT\"[E\";ERR;ERL;\"]\":END","RUN","@WAIT60"]]
+    ],
+    "params":{"batch":false,"boot":8.0,"cap_gap":2.5,"capture":"screen","cart":null,"cassette":{"sha256":"9c8c5a5415bb11be04023389a97dd1897f4885bc37632ebbbbb28e2a2581dbbe"},"diska":null,"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":["","SCREEN 0"],"run_gap":null,"sentinel":null,"sentinel_capture":false,"step":2.5,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     "  Ok                                      NEW                                     Ok                                      10 ON ERROR GOTO 90                     20 OPEN\"CAS:D\"FOR INPUT AS#1            30 LINE INPUT#1,A$:PRINT\"[R\";A$;\"]\":E   ND                                      40 PRINT\"[N\";1;\"]\":END                  90 PRINT\"[E\";ERR;ERL;\"]\":END            RUN                                     [RHELLO]                                Ok                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              color  auto   goto   list   run       "
+    ]
+   },
+   {
+    "cases":[
+     ["direct",["NEW","10 ON ERROR GOTO 90","20 OPEN\"CAS:D\"FOR INPUT AS#1","30 PRINT#1,\"X\"","40 PRINT\"[N\";1;\"]\":END","90 PRINT\"[E\";ERR;ERL;\"]\":END","RUN","@WAIT60"]]
+    ],
+    "params":{"batch":false,"boot":8.0,"cap_gap":2.5,"capture":"screen","cart":null,"cassette":{"sha256":"9c8c5a5415bb11be04023389a97dd1897f4885bc37632ebbbbb28e2a2581dbbe"},"diska":null,"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":["","SCREEN 0"],"run_gap":null,"sentinel":null,"sentinel_capture":false,"step":2.5,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     "  Ok                                      NEW                                     Ok                                      10 ON ERROR GOTO 90                     20 OPEN\"CAS:D\"FOR INPUT AS#1            30 PRINT#1,\"X\"                          40 PRINT\"[N\";1;\"]\":END                  90 PRINT\"[E\";ERR;ERL;\"]\":END            RUN                                     [E 52  30 ]                             Ok                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      color  auto   goto   list   run       "
+    ]
+   },
+   {
+    "cases":[
+     ["direct",["NEW","10 ON ERROR GOTO 90","20 OPEN\"CAS:T\"FOR OUTPUT AS#1","30 INPUT#1,A$","40 PRINT\"[N\";1;\"]\":END","90 PRINT\"[E\";ERR;ERL;\"]\":END","RUN","@WAIT60"]]
+    ],
+    "params":{"batch":false,"boot":8.0,"cap_gap":2.5,"capture":"screen","cart":null,"cassette":{"sha256":"9c8c5a5415bb11be04023389a97dd1897f4885bc37632ebbbbb28e2a2581dbbe"},"diska":null,"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":["","SCREEN 0"],"run_gap":null,"sentinel":null,"sentinel_capture":false,"step":2.5,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     "  Ok                                      NEW                                     Ok                                      10 ON ERROR GOTO 90                     20 OPEN\"CAS:T\"FOR OUTPUT AS#1           30 INPUT#1,A$                           40 PRINT\"[N\";1;\"]\":END                  90 PRINT\"[E\";ERR;ERL;\"]\":END            RUN                                     [E 52  30 ]                             Ok                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      color  auto   goto   list   run       "
+    ]
+   }
+  ]
+ }
+}

@@ -1,0 +1,16 @@
+{
+ "format":1,
+ "machines":{
+  "National_CF-3300":[
+   {
+    "cases":[
+     ["direct",["NEW","10 PRINT \"[D\";PEEK(&HFB21);PEEK(&HFB22);\"]\"","RUN"]]
+    ],
+    "params":{"batch":false,"boot":14.0,"cap_gap":2.5,"capture":"screen","cart":null,"cassette":null,"diska":{"sha256":"9d724234530dea8bf4420e4b719a5d78d19724febb3b680b8fc4c4565f6ae05d"},"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":["","SCREEN 0","NEW"],"run_gap":6.0,"sentinel":null,"sentinel_capture":false,"step":3.0,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     " Ok                                      NEW                                     Ok                                      NEW                                     Ok                                      10 PRINT \"[D\";PEEK(&HFB21);PEEK(&HFB22) ;\"]\"                                    RUN                                     [D 2  135 ]                             Ok                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              color   auto    goto    list    run    "
+    ]
+   }
+  ]
+ }
+}

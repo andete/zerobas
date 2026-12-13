@@ -1,0 +1,46 @@
+{
+ "format":1,
+ "machines":{
+  "National_CF-3300":[
+   {
+    "cases":[
+     ["direct",["NEW","10 A=0.123456789:B=1.5E-10","20 C=40000:D=1.5D20:E=0.05","30 PRINT A;B;C;D;E","SAVE\"T.BAS\",A","NEW","LOAD\"T.BAS\"","LIST","RUN"]]
+    ],
+    "media":{"diska":"eNrt1z9rUwEQAPDrs0INhC6C4PRCR2l4SRv/JARMmiAutdQWikMDfgJ36eTQpYO6dSgIOrn5DRyk6KST38CpooFMwfBeW+1Qv4E2v99wHMctd8PBHeXPH/XXH3Q7D9NIkplInsSry+NLcSWSiPjyKbjANt+Oi6KYtwiAqeP+A0ynjfSPkwfwr3plLolV6wEAALgwalnaaVdr9aXlxs1bt+8sNLvtWrXRX6xl5VI9S1fay9mJSrP3u3yjnjX77WrWKJeWsnRt/f7qRtppdVsrrV6rXy5dL/4XcRq+DWLwbrD/PfLD7Xwrkpejq8N7ycfJ+2GMPucHjxd2Ioqo/Hrx42txuP10602yOTrf83pnN2bv5pMPk2unnf+4Zz/3hnFu+rMUAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAJgax3/Cq1M="},
+    "params":{"batch":false,"boot":8.0,"cap_gap":2.5,"capture":"screen","cart":null,"cassette":null,"diska":{"sha256":"5db23b5531c105dbb5eb16a6b864aa1a83e5d21b4b2aba7f5e0888211df89e54"},"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":["","SCREEN 0"],"run_gap":null,"sentinel":null,"sentinel_capture":false,"step":2.5,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     " Ok                                      NEW                                     Ok                                      10 A=0.123456789:B=1.5E-10              20 C=40000:D=1.5D20:E=0.05              30 PRINT A;B;C;D;E                      SAVE\"T.BAS\",A                           Ok                                      NEW                                     Ok                                      LOAD\"T.BAS\"                             Ok                                      LIST                                    10 A=.123456789#:B=1.5E-10              20 C=40000!:D=1.5E+20:E=.05             30 PRINT A;B;C;D;E                      Ok                                      RUN                                      .123456789  1.5E-10  40000  1.5E+20     .05                                    Ok                                                                                                                      color   auto    goto    list    run    "
+    ]
+   }
+  ],
+  "Philips_VG_8020":[
+   {
+    "cases":[
+     ["direct",["NEW","10 GOTO 20","20 END","POKE &H8007,13:POKE &H8008,10:POKE &H8009,128","CLS","?\"P\";PEEK(&H8007)","LIST"]]
+    ],
+    "params":{"batch":false,"boot":8.0,"cap_gap":2.5,"capture":"screen","cart":null,"cassette":null,"diska":null,"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":["","SCREEN 0"],"run_gap":null,"sentinel":null,"sentinel_capture":false,"step":2.5,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     "  Ok                                      ?\"P\";PEEK(&H8007)                       P 13                                    Ok                                      LIST                                    10 GOTO 20                              20 END                                  Ok                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              color  auto   goto   list   run       "
+    ]
+   },
+   {
+    "cases":[
+     ["direct",["NEW","100 A=0.123456789","101 A=1.5","102 A=0.5","103 A=1E10","104 A=1.5#","105 A=1.5!","106 A=123456789","107 A=3.14159265358979","108 A=1.5D3","109 A=2E-5","110 A=12345678","111 A=40000","LIST"]]
+    ],
+    "params":{"batch":false,"boot":8.0,"cap_gap":2.5,"capture":"screen","cart":null,"cassette":null,"diska":null,"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":["","SCREEN 0"],"run_gap":null,"sentinel":null,"sentinel_capture":false,"step":2.5,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     "  104 A=1.5#                              105 A=1.5!                              106 A=123456789                         107 A=3.14159265358979                  108 A=1.5D3                             109 A=2E-5                              110 A=12345678                          111 A=40000                             LIST                                    100 A=.123456789#                       101 A=1.5                               102 A=.5                                103 A=10000000000!                      104 A=1.5#                              105 A=1.5                               106 A=123456789#                        107 A=3.1415926535898#                  108 A=1500#                             109 A=2E-05                             110 A=12345678#                         111 A=40000!                            Ok                                                                              color  auto   goto   list   run       "
+    ]
+   },
+   {
+    "cases":[
+     ["direct",["NEW","100 A=1.5D20","101 A=1E20","102 A=1.5E-10","103 A=0.05","104 A=1234567","105 A=123456","106 A=0.0","107 A=-1.5","108 A=1.23456789012345678","109 A=1D-20","110 A=100000","111 A=0.1","LIST"]]
+    ],
+    "params":{"batch":false,"boot":8.0,"cap_gap":2.5,"capture":"screen","cart":null,"cassette":null,"diska":null,"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":["","SCREEN 0"],"run_gap":null,"sentinel":null,"sentinel_capture":false,"step":2.5,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     "  104 A=1234567                           105 A=123456                            106 A=0.0                               107 A=-1.5                              108 A=1.23456789012345678               109 A=1D-20                             110 A=100000                            111 A=0.1                               LIST                                    100 A=1.5E+20                           101 A=1E+20                             102 A=1.5E-10                           103 A=.05                               104 A=1234567#                          105 A=123456!                           106 A=0!                                107 A=-1.5                              108 A=1.2345678901235#                  109 A=1E-20                             110 A=100000!                           111 A=.1                                Ok                                                                              color  auto   goto   list   run       "
+    ]
+   }
+  ]
+ }
+}

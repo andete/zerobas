@@ -1,0 +1,16 @@
+{
+ "format":1,
+ "machines":{
+  "National_CF-3300":[
+   {
+    "cases":[
+     ["direct",["NEW","10 CLEAR 200,&HD000","20 FOR I=0 TO 5:READ A:POKE &HD000+I,A:NEXT","30 DEFUSR=&HD000:X=USR(0):PRINT \"AFTER\"","40 PRINT \"LINE40\"","50 DATA 14,0,205,125,243,201","RUN","PRINT FRE(0)"]]
+    ],
+    "params":{"batch":false,"boot":14.0,"cap_gap":2.5,"capture":"screen","cart":null,"cassette":null,"diska":{"sha256":"9d724234530dea8bf4420e4b719a5d78d19724febb3b680b8fc4c4565f6ae05d"},"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":["","SCREEN 0"],"run_gap":null,"sentinel":null,"sentinel_capture":false,"step":3.0,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     " Ok                                      NEW                                     Ok                                      10 CLEAR 200,&HD000                     20 FOR I=0 TO 5:READ A:POKE &HD000+I,A: NEXT                                    30 DEFUSR=&HD000:X=USR(0):PRINT \"AFTER\"                                         40 PRINT \"LINE40\"                       50 DATA 14,0,205,125,243,201            RUN                                     Ok                                      PRINT FRE(0)                             19581                                  Ok                                                                                                                                                                                                                                                                                                                                                                      color   auto    goto    list    run    "
+    ]
+   }
+  ]
+ }
+}

@@ -1,0 +1,16 @@
+{
+ "format":1,
+ "machines":{
+  "National_CF-3300":[
+   {
+    "cases":[
+     ["direct",["NEW","10 CLEAR 200,&HCFFF","20 FOR I=0 TO 63:READ X:POKE &HD000+I,X:NEXT","30 POKE &HD000+27,PEEK(&HFB22):DEFUSR=&HD000:Q=USR(0)","40 S$=\"\":FOR I=0 TO 3:READ O:S$=S$+\" \"+RIGHT$(\"0\"+HEX$(PEEK(&HD600+O)),2):NEXT","50 PRINT \"[F\";HEX$(PEEK(&HD201));\" \";HEX$(PEEK(&HD200));S$;\"]\"","60 DATA 33,0,128,17,0,212,1,0,2,237,176,62,0,6,2,14,249,17,20,5,33,0,126,183,253,33,0,0,221,33,16,64,205,28,0,251,245,225,34,0,210,33,0,128,17,0,214,1,0,2,237,176,33,0,212,17,0,128,1,0,2,237,176,201","70 DATA 0,1,255,511","RUN"]]
+    ],
+    "params":{"batch":false,"boot":14.0,"cap_gap":2.5,"capture":"screen","cart":null,"cassette":null,"diska":{"sha256":"678550b06918e2b210659c9f440a1a345ac97ae1870c7e075b1949acd3855fec"},"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":["","SCREEN 0","NEW"],"run_gap":12.0,"sentinel":null,"sentinel_capture":false,"step":3.0,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     " NEW                                     Ok                                      10 CLEAR 200,&HCFFF                     20 FOR I=0 TO 63:READ X:POKE &HD000+I,X :NEXT                                   30 POKE &HD000+27,PEEK(&HFB22):DEFUSR=& HD000:Q=USR(0)                          40 S$=\"\":FOR I=0 TO 3:READ O:S$=S$+\" \"+ RIGHT$(\"0\"+HEX$(PEEK(&HD600+O)),2):NEXT                                         50 PRINT \"[F\";HEX$(PEEK(&HD201));\" \";HE X$(PEEK(&HD200));S$;\"]\"                 60 DATA 33,0,128,17,0,212,1,0,2,237,176 ,62,0,6,2,14,249,17,20,5,33,0,126,183,2 53,33,0,0,221,33,16,64,205,28,0,251,245 ,225,34,0,210,33,0,128,17,0,214,1,0,2,2 37,176,33,0,212,17,0,128,1,0,2,237,176, 201                                     70 DATA 0,1,255,511                     RUN                                     [F0 42 07 24 EA EA]                     Ok                                                                              color   auto    goto    list    run    "
+    ]
+   }
+  ]
+ }
+}

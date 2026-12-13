@@ -1,0 +1,43 @@
+{
+ "format":1,
+ "machines":{
+  "Philips_VG_8020":[
+   {
+    "cases":[
+     ["direct",["NEW","10 PRINT \"[B\";:FOR I=&HF406 TO &HF40A:PRINT RIGHT$(\"0\"+HEX$(PEEK(I)),2);:NEXT:PRINT \"]\"","20 SCREEN ,,,2:PRINT \"[2\";:FOR I=&HF406 TO &HF40A:PRINT RIGHT$(\"0\"+HEX$(PEEK(I)),2);:NEXT:PRINT \"]\"","30 SCREEN ,,,1:PRINT \"[1\";:FOR I=&HF406 TO &HF40A:PRINT RIGHT$(\"0\"+HEX$(PEEK(I)),2);:NEXT:PRINT \"]\"","40 CSAVE \"X\",2","50 PRINT \"[C\";:FOR I=&HF406 TO &HF40A:PRINT RIGHT$(\"0\"+HEX$(PEEK(I)),2);:NEXT:PRINT \"]\"","RUN"]]
+    ],
+    "params":{"batch":false,"boot":8.0,"cap_gap":2.5,"capture":"screen","cart":null,"cassette":null,"diska":null,"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":[""],"run_gap":40.0,"sentinel":null,"sentinel_capture":false,"step":3.0,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     "                                          NEW                                     Ok                                      10 PRINT \"[B\";:FOR I=&HF406 TO &HF40A   :PRINT RIGHT$(\"0\"+HEX$(PEEK(I)),2);:N   EXT:PRINT \"]\"                           20 SCREEN ,,,2:PRINT \"[2\";:FOR I=&HF4   06 TO &HF40A:PRINT RIGHT$(\"0\"+HEX$(PE   EK(I)),2);:NEXT:PRINT \"]\"               30 SCREEN ,,,1:PRINT \"[1\";:FOR I=&HF4   06 TO &HF40A:PRINT RIGHT$(\"0\"+HEX$(PE   EK(I)),2);:NEXT:PRINT \"]\"               40 CSAVE \"X\",2                          50 PRINT \"[C\";:FOR I=&HF406 TO &HF40A   :PRINT RIGHT$(\"0\"+HEX$(PEEK(I)),2);:N   EXT:PRINT \"]\"                           RUN                                     [B535C262D0F]                           [2252D0E161F]                           [1535C262D0F]                           [C252D0E161F]                           Ok                                                                              color  auto   goto   list   run       "
+    ]
+   },
+   {
+    "cases":[
+     ["direct",["NEW","10 PRINT \"[A]\"","20 CSAVE \"X\":PRINT \"[C]\"","30 PRINT \"[D]\"","RUN"]]
+    ],
+    "params":{"batch":false,"boot":8.0,"cap_gap":2.5,"capture":"screen","cart":null,"cassette":null,"diska":null,"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":[""],"run_gap":40.0,"sentinel":null,"sentinel_capture":false,"step":3.0,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     "  MSX BASIC version 1.0                   Copyright 1983 by Microsoft             28815 Bytes free                        Ok                                                                              NEW                                     Ok                                      10 PRINT \"[A]\"                          20 CSAVE \"X\":PRINT \"[C]\"                30 PRINT \"[D]\"                          RUN                                     [A]                                     [C]                                     [D]                                     Ok                                                                                                                                                                                                                                                                                                                                                                      color  auto   goto   list   run       "
+    ]
+   },
+   {
+    "cases":[
+     ["direct",["NEW","10 PRINT \"[A]\"","20 BSAVE \"CAS:Z\",&HC000,&HC00F:PRINT \"[C]\"","30 PRINT \"[D]\"","RUN"]]
+    ],
+    "params":{"batch":false,"boot":8.0,"cap_gap":2.5,"capture":"screen","cart":null,"cassette":null,"diska":null,"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":[""],"run_gap":40.0,"sentinel":null,"sentinel_capture":false,"step":3.0,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     "  MSX BASIC version 1.0                   Copyright 1983 by Microsoft             28815 Bytes free                        Ok                                                                              NEW                                     Ok                                      10 PRINT \"[A]\"                          20 BSAVE \"CAS:Z\",&HC000,&HC00F:PRINT    \"[C]\"                                   30 PRINT \"[D]\"                          RUN                                     [A]                                     [C]                                     [D]                                     Ok                                                                                                                                                                                                                                                                                                                              color  auto   goto   list   run       "
+    ]
+   },
+   {
+    "cases":[
+     ["direct",["NEW","10 PRINT \"[A]\"","20 SAVE \"CAS:Y\":PRINT \"[C]\"","30 PRINT \"[D]\"","RUN"]]
+    ],
+    "params":{"batch":false,"boot":8.0,"cap_gap":2.5,"capture":"screen","cart":null,"cassette":null,"diska":null,"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":[""],"run_gap":40.0,"sentinel":null,"sentinel_capture":false,"step":3.0,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     "  MSX BASIC version 1.0                   Copyright 1983 by Microsoft             28815 Bytes free                        Ok                                                                              NEW                                     Ok                                      10 PRINT \"[A]\"                          20 SAVE \"CAS:Y\":PRINT \"[C]\"             30 PRINT \"[D]\"                          RUN                                     [A]                                     Ok                                                                                                                                                                                                                                                                                                                                                                                                                                                      color  auto   goto   list   run       "
+    ]
+   }
+  ]
+ }
+}

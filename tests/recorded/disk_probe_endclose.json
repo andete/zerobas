@@ -1,0 +1,47 @@
+{
+ "format":1,
+ "machines":{
+  "National_CF-3300":[
+   {
+    "cases":[
+     ["direct",["NEW","10 OPEN \"T.TXT\" FOR OUTPUT AS #1:END","RUN","PRINT #1,\"[X]\""]]
+    ],
+    "media":{"diska":"eNrt281LVFEYB+DjHT9m1HG0LM2+RtvaIl21iRJE3WToCGKUJBlFhqG7RAhatGmRrWoRBLVq138wi5BaZZv+g1ZFDbiSZKaxRMZw0e6W8zyLs7i/c+Hc9/Ie7lncL8XHU4NjowMXxrMhimpCdDe8qNtIhFSIQghr7wP72MTrjVIpUSjtUBKAKmH/B6hOucHxXLZsYORidndSPv8lQxgeyf6Sm8z9kdeGrvJ4aWx0aO/768LZynzrgLlLfWjdzvv2zBtC23bev2eeDJmt9Wd31rcr7U6mQo3XCwAAsKMmZlHMEjGrjVldzOpj1hCzZMxSMWuMWVPMmmOWjllLzDIxa43Z8Ozc3Hz2xsL8ney92YX5mWuLp6/fWrzdnW70bQT7XTHkz+RD/txUX1iruNxZDDVRorauviGZamxqTrdkWtsOHGw/dLij80jX0WPHT5xUOvjvlVruN4an2eZorTezpBxQXf2f+d3/4WNvs/6HKuv/dLn/V3ou99+80qMaUF26SlUpbA2fp8P0m+lnX0Nx9WpxMkRP1tsLQ9G7zXwhrH8oPp85tVzeH0P3j5Vvn0qrV5cmX0UT65VzXi4/DLXni5tvNzu2Zv7jHnx/VAgVT++HDwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAODv/ASh3W1e"},
+    "params":{"batch":false,"boot":14.0,"cap_gap":2.5,"capture":"screen","cart":null,"cassette":null,"diska":{"sha256":"9d724234530dea8bf4420e4b719a5d78d19724febb3b680b8fc4c4565f6ae05d"},"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":["","SCREEN 0"],"run_gap":null,"sentinel":null,"sentinel_capture":false,"step":3.0,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     " Ok                                      NEW                                     Ok                                      10 OPEN \"T.TXT\" FOR OUTPUT AS #1:END    RUN                                     Ok                                      PRINT #1,\"[X]\"                          File not OPEN                           Ok                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      color   auto    goto    list    run    "
+    ]
+   },
+   {
+    "cases":[
+     ["direct",["NEW","10 OPEN \"CRT:\" FOR OUTPUT AS #1:END","RUN","PRINT #1,\"[X]\""]]
+    ],
+    "params":{"batch":false,"boot":14.0,"cap_gap":2.5,"capture":"screen","cart":null,"cassette":null,"diska":{"sha256":"9d724234530dea8bf4420e4b719a5d78d19724febb3b680b8fc4c4565f6ae05d"},"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":["","SCREEN 0"],"run_gap":null,"sentinel":null,"sentinel_capture":false,"step":3.0,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     " Ok                                      NEW                                     Ok                                      10 OPEN \"CRT:\" FOR OUTPUT AS #1:END     RUN                                     Ok                                      PRINT #1,\"[X]\"                          File not OPEN                           Ok                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      color   auto    goto    list    run    "
+    ]
+   }
+  ],
+  "Philips_VG_8020_HBDF1":[
+   {
+    "cases":[
+     ["direct",["NEW","10 OPEN \"T.TXT\" FOR OUTPUT AS #1:END","RUN","PRINT #1,\"[X]\""]]
+    ],
+    "media":{"diska":"eNrt101LVFEcB+AzV0fH19HeNHubbGuLdNUmTBB1k6ETSJFWVBQZhu4SoaBtUK4iCIJa9QFaS4sgXGSbFn2EihpwFchMY5loSLXqUPM8cO7i/s7lvFz+h3s/FO+d7h8Z7js+mgtJkgrJjfA4/aUq1IUkhLD0KvAfO/XsS6lUVSitsyUAFcL5D1CZ8v2j+VxZ39CJ3Oak/P+XCWFwKPdNfiz/U14dOsrXkyPDA1s/nw5HN+arP5ib1ISWtbx7y7w2tK7lPVvmmZBdnX9ufX6b0oOZupDyegEAANalIksiq4qsOrJ0ZDWR1UaWiawusvrIGiJrjKwpsubIspG1RDZ4aXJyKnd5eup67ual6akL52cOX7w6c+1gU71vI/jfFcPCkYWwcOx0d1jacLu9GFJJVXW6pjZTV9/Q2NScbWndtn3Hzl1t7bs79uzdt/+ArYN/Xqn5Vn14kGtMlrqys7YDKqv+s9/rP7zpalT/UGH131Su//udZ3qunO20G1BZOkrlM+CvtNJfG+kP2urJV3o/ESaeTzz8GIqL48WxkMwvtxQGkpcrvYXC8uviowuH5sq9znWG+U9vS4vjs2NPk1PLG/s8mbsdqnvfrbxYaZv7/ZixV33n893CxtX/mBUAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADAr30F0ryZSg=="},
+    "params":{"batch":false,"boot":14.0,"cap_gap":2.5,"capture":"screen","cart":null,"cassette":null,"diska":{"sha256":"9d724234530dea8bf4420e4b719a5d78d19724febb3b680b8fc4c4565f6ae05d"},"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":["","SCREEN 0"],"run_gap":null,"sentinel":null,"sentinel_capture":false,"step":3.0,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     "  Ok                                      NEW                                     Ok                                      10 OPEN \"T.TXT\" FOR OUTPUT AS #1:END    RUN                                     Ok                                      PRINT #1,\"[X]\"                          File not OPEN                           Ok                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      color  auto   goto   list   run       "
+    ]
+   },
+   {
+    "cases":[
+     ["direct",["NEW","10 OPEN \"CRT:\" FOR OUTPUT AS #1:END","RUN","PRINT #1,\"[X]\""]]
+    ],
+    "params":{"batch":false,"boot":14.0,"cap_gap":2.5,"capture":"screen","cart":null,"cassette":null,"diska":{"sha256":"9d724234530dea8bf4420e4b719a5d78d19724febb3b680b8fc4c4565f6ae05d"},"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":["","SCREEN 0"],"run_gap":null,"sentinel":null,"sentinel_capture":false,"step":3.0,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     "  Ok                                      NEW                                     Ok                                      10 OPEN \"CRT:\" FOR OUTPUT AS #1:END     RUN                                     Ok                                      PRINT #1,\"[X]\"                          File not OPEN                           Ok                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      color  auto   goto   list   run       "
+    ]
+   }
+  ]
+ }
+}

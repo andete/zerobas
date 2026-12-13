@@ -1,0 +1,34 @@
+{
+ "format":1,
+ "machines":{
+  "Philips_VG_8020":[
+   {
+    "cases":[
+     ["direct",["NEW","POKE&HC005,99:POKE&HC015,99","S=0","BLOAD\"CAS:X\",S","@WAIT40","PRINT\"[P\";PEEK(&HC005);PEEK(&HC015);\"]\""]]
+    ],
+    "params":{"batch":false,"boot":8.0,"cap_gap":2.5,"capture":"screen","cart":null,"cassette":{"sha256":"3fb6d88cce2af3f876a91b153e0b46d1f2e8dc23662daf93e4b28e9ba38bd7bd"},"diska":null,"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":["","SCREEN 0"],"run_gap":null,"sentinel":null,"sentinel_capture":false,"step":2.5,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     "  Ok                                      NEW                                     Ok                                      POKE&HC005,99:POKE&HC015,99             Ok                                      S=0                                     Ok                                      BLOAD\"CAS:X\",S                          Found:X                                 Ok                                      PRINT\"[P\";PEEK(&HC005);PEEK(&HC015);\"   ]\"                                      [P 5  21 ]                              Ok                                                                                                                                                                                                                                                                                                                                                                                                              color  auto   goto   list   run       "
+    ]
+   },
+   {
+    "cases":[
+     ["direct",["NEW","POKE&HC005,99:POKE&HC015,99","S=16","BLOAD\"CAS:X\",S","@WAIT40","PRINT\"[P\";PEEK(&HC005);PEEK(&HC015);\"]\""]]
+    ],
+    "params":{"batch":false,"boot":8.0,"cap_gap":2.5,"capture":"screen","cart":null,"cassette":{"sha256":"3fb6d88cce2af3f876a91b153e0b46d1f2e8dc23662daf93e4b28e9ba38bd7bd"},"diska":null,"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":["","SCREEN 0"],"run_gap":null,"sentinel":null,"sentinel_capture":false,"step":2.5,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     "  Ok                                      NEW                                     Ok                                      POKE&HC005,99:POKE&HC015,99             Ok                                      S=16                                    Ok                                      BLOAD\"CAS:X\",S                          Found:X                                 Ok                                      PRINT\"[P\";PEEK(&HC005);PEEK(&HC015);\"   ]\"                                      [P 99  5 ]                              Ok                                                                                                                                                                                                                                                                                                                                                                                                              color  auto   goto   list   run       "
+    ]
+   },
+   {
+    "cases":[
+     ["direct",["NEW","POKE&HC005,99:POKE&HC015,99","BLOAD\"CAS:X\"","@WAIT40","PRINT\"[P\";PEEK(&HC005);PEEK(&HC015);\"]\""]]
+    ],
+    "params":{"batch":false,"boot":8.0,"cap_gap":2.5,"capture":"screen","cart":null,"cassette":{"sha256":"3fb6d88cce2af3f876a91b153e0b46d1f2e8dc23662daf93e4b28e9ba38bd7bd"},"diska":null,"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":["","SCREEN 0"],"run_gap":null,"sentinel":null,"sentinel_capture":false,"step":2.5,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     "  Ok                                      NEW                                     Ok                                      POKE&HC005,99:POKE&HC015,99             Ok                                      BLOAD\"CAS:X\"                            Found:X                                 Ok                                      PRINT\"[P\";PEEK(&HC005);PEEK(&HC015);\"   ]\"                                      [P 5  21 ]                              Ok                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              color  auto   goto   list   run       "
+    ]
+   }
+  ]
+ }
+}
