@@ -1,0 +1,106 @@
+{
+ "format":1,
+ "machines":{
+  "Philips_VG_8020":[
+   {
+    "cases":[
+     ["direct",["NEW","10 CLEAR 2000","20 S$=STRING$(127,\"6\"):MID$(S$,3,1)=\"F\"","30 PRINT\"<\";INSTR(S$,\"F\");\">\"","RUN"]]
+    ],
+    "params":{"batch":false,"boot":8.0,"cap_gap":2.5,"capture":"screen","cart":null,"cassette":null,"diska":null,"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":["","SCREEN 0"],"run_gap":20.0,"sentinel":null,"sentinel_capture":false,"step":2.5,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     "  Ok                                      NEW                                     Ok                                      10 CLEAR 2000                           20 S$=STRING$(127,\"6\"):MID$(S$,3,1)=\"   F\"                                      30 PRINT\"<\";INSTR(S$,\"F\");\">\"           RUN                                     < 3 >                                   Ok                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              color  auto   goto   list   run       "
+    ]
+   },
+   {
+    "cases":[
+     ["direct",["NEW","10 CLEAR 2000","20 S$=STRING$(128,\"6\"):MID$(S$,3,1)=\"F\"","30 PRINT\"<\";INSTR(S$,\"F\");\">\"","RUN"]]
+    ],
+    "params":{"batch":false,"boot":8.0,"cap_gap":2.5,"capture":"screen","cart":null,"cassette":null,"diska":null,"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":["","SCREEN 0"],"run_gap":20.0,"sentinel":null,"sentinel_capture":false,"step":2.5,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     "  Ok                                      NEW                                     Ok                                      10 CLEAR 2000                           20 S$=STRING$(128,\"6\"):MID$(S$,3,1)=\"   F\"                                      30 PRINT\"<\";INSTR(S$,\"F\");\">\"           RUN                                     < 3 >                                   Ok                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              color  auto   goto   list   run       "
+    ]
+   },
+   {
+    "cases":[
+     ["direct",["NEW","10 CLEAR 2000","20 S$=STRING$(200,\"6\"):MID$(S$,3,1)=\"F\"","30 PRINT\"<\";INSTR(S$,\"F\");\">\"","RUN"]]
+    ],
+    "params":{"batch":false,"boot":8.0,"cap_gap":2.5,"capture":"screen","cart":null,"cassette":null,"diska":null,"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":["","SCREEN 0"],"run_gap":20.0,"sentinel":null,"sentinel_capture":false,"step":2.5,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     "  Ok                                      NEW                                     Ok                                      10 CLEAR 2000                           20 S$=STRING$(200,\"6\"):MID$(S$,3,1)=\"   F\"                                      30 PRINT\"<\";INSTR(S$,\"F\");\">\"           RUN                                     < 3 >                                   Ok                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              color  auto   goto   list   run       "
+    ]
+   },
+   {
+    "cases":[
+     ["direct",["NEW","10 CLEAR 2000","20 S$=STRING$(255,\"6\"):MID$(S$,3,1)=\"F\"","30 PRINT\"<\";INSTR(S$,\"F\");\">\"","RUN"]]
+    ],
+    "params":{"batch":false,"boot":8.0,"cap_gap":2.5,"capture":"screen","cart":null,"cassette":null,"diska":null,"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":["","SCREEN 0"],"run_gap":20.0,"sentinel":null,"sentinel_capture":false,"step":2.5,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     "  Ok                                      NEW                                     Ok                                      10 CLEAR 2000                           20 S$=STRING$(255,\"6\"):MID$(S$,3,1)=\"   F\"                                      30 PRINT\"<\";INSTR(S$,\"F\");\">\"           RUN                                     < 3 >                                   Ok                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              color  auto   goto   list   run       "
+    ]
+   },
+   {
+    "cases":[
+     ["direct",["NEW","10 CLEAR 2000","20 S$=STRING$(255,\"6\"):MID$(S$,250,1)=\"F\"","30 PRINT\"<\";INSTR(S$,\"F\");\">\"","RUN"]]
+    ],
+    "params":{"batch":false,"boot":8.0,"cap_gap":2.5,"capture":"screen","cart":null,"cassette":null,"diska":null,"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":["","SCREEN 0"],"run_gap":20.0,"sentinel":null,"sentinel_capture":false,"step":2.5,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     "  Ok                                      NEW                                     Ok                                      10 CLEAR 2000                           20 S$=STRING$(255,\"6\"):MID$(S$,250,1)   =\"F\"                                    30 PRINT\"<\";INSTR(S$,\"F\");\">\"           RUN                                     < 250 >                                 Ok                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              color  auto   goto   list   run       "
+    ]
+   },
+   {
+    "cases":[
+     ["direct",["NEW","10 CLEAR 2000","20 S$=STRING$(200,\"6\"):MID$(S$,140,1)=\"F\"","30 PRINT\"<\";INSTR(130,S$,\"F\");\">\"","RUN"]]
+    ],
+    "params":{"batch":false,"boot":8.0,"cap_gap":2.5,"capture":"screen","cart":null,"cassette":null,"diska":null,"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":["","SCREEN 0"],"run_gap":20.0,"sentinel":null,"sentinel_capture":false,"step":2.5,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     "  Ok                                      NEW                                     Ok                                      10 CLEAR 2000                           20 S$=STRING$(200,\"6\"):MID$(S$,140,1)   =\"F\"                                    30 PRINT\"<\";INSTR(130,S$,\"F\");\">\"       RUN                                     < 140 >                                 Ok                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              color  auto   goto   list   run       "
+    ]
+   },
+   {
+    "cases":[
+     ["direct",["NEW","10 CLEAR 2000","20 S$=STRING$(255,\"6\"):MID$(S$,254,1)=\"F\"","30 PRINT\"<\";INSTR(200,S$,\"F\");\">\"","RUN"]]
+    ],
+    "params":{"batch":false,"boot":8.0,"cap_gap":2.5,"capture":"screen","cart":null,"cassette":null,"diska":null,"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":["","SCREEN 0"],"run_gap":20.0,"sentinel":null,"sentinel_capture":false,"step":2.5,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     "  Ok                                      NEW                                     Ok                                      10 CLEAR 2000                           20 S$=STRING$(255,\"6\"):MID$(S$,254,1)   =\"F\"                                    30 PRINT\"<\";INSTR(200,S$,\"F\");\">\"       RUN                                     < 254 >                                 Ok                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              color  auto   goto   list   run       "
+    ]
+   },
+   {
+    "cases":[
+     ["direct",["NEW","10 CLEAR 2000","20 S$=STRING$(255,\"6\")","30 PRINT\"<\";INSTR(S$,\"F\");\">\"","RUN"]]
+    ],
+    "params":{"batch":false,"boot":8.0,"cap_gap":2.5,"capture":"screen","cart":null,"cassette":null,"diska":null,"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":["","SCREEN 0"],"run_gap":20.0,"sentinel":null,"sentinel_capture":false,"step":2.5,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     "  Ok                                      NEW                                     Ok                                      10 CLEAR 2000                           20 S$=STRING$(255,\"6\")                  30 PRINT\"<\";INSTR(S$,\"F\");\">\"           RUN                                     < 0 >                                   Ok                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      color  auto   goto   list   run       "
+    ]
+   },
+   {
+    "cases":[
+     ["direct",["NEW","10 CLEAR 2000","20 S$=STRING$(255,\"6\"):N$=STRING$(128,\"F\"):MID$(S$,50,128)=N$","30 PRINT\"<\";INSTR(S$,N$);\">\"","RUN"]]
+    ],
+    "params":{"batch":false,"boot":8.0,"cap_gap":2.5,"capture":"screen","cart":null,"cassette":null,"diska":null,"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":["","SCREEN 0"],"run_gap":20.0,"sentinel":null,"sentinel_capture":false,"step":2.5,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     "  Ok                                      NEW                                     Ok                                      10 CLEAR 2000                           20 S$=STRING$(255,\"6\"):N$=STRING$(128   ,\"F\"):MID$(S$,50,128)=N$                30 PRINT\"<\";INSTR(S$,N$);\">\"            RUN                                     < 50 >                                  Ok                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              color  auto   goto   list   run       "
+    ]
+   },
+   {
+    "cases":[
+     ["direct",["NEW","10 CLEAR 2000","20 S$=STRING$(255,\"6\"):N$=STRING$(200,\"F\"):MID$(S$,2,200)=N$","30 PRINT\"<\";INSTR(S$,N$);\">\"","RUN"]]
+    ],
+    "params":{"batch":false,"boot":8.0,"cap_gap":2.5,"capture":"screen","cart":null,"cassette":null,"diska":null,"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":["","SCREEN 0"],"run_gap":20.0,"sentinel":null,"sentinel_capture":false,"step":2.5,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     "  Ok                                      NEW                                     Ok                                      10 CLEAR 2000                           20 S$=STRING$(255,\"6\"):N$=STRING$(200   ,\"F\"):MID$(S$,2,200)=N$                 30 PRINT\"<\";INSTR(S$,N$);\">\"            RUN                                     < 2 >                                   Ok                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              color  auto   goto   list   run       "
+    ]
+   },
+   {
+    "cases":[
+     ["direct",["NEW","10 CLEAR 2000","20 PRINT\"<\";INSTR(\"66F\",\"F\");\">\"","RUN"]]
+    ],
+    "params":{"batch":false,"boot":8.0,"cap_gap":2.5,"capture":"screen","cart":null,"cassette":null,"diska":null,"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":["","SCREEN 0"],"run_gap":20.0,"sentinel":null,"sentinel_capture":false,"step":2.5,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     "  Ok                                      NEW                                     Ok                                      10 CLEAR 2000                           20 PRINT\"<\";INSTR(\"66F\",\"F\");\">\"        RUN                                     < 3 >                                   Ok                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              color  auto   goto   list   run       "
+    ]
+   }
+  ]
+ }
+}

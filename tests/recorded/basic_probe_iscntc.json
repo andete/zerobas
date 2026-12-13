@@ -1,0 +1,160 @@
+{
+ "format":1,
+ "machines":{
+  "Philips_VG_8020":[
+   {
+    "cases":[
+     ["direct",["NEW","10 CLEAR 200,&HCFFF","20 FOR I=0 TO 43:READ X:POKE &HD000+I,X:NEXT","30 DEFUSR=&HD000:Q=USR(0):PRINT \"[C\";PEEK(&HD10A);\"]\"","40 S$=\"\":FOR I=0 TO 2:S$=S$+\" \"+HEX$(PEEK(&HD101+2*I)*256+PEEK(&HD100+2*I)):NEXT","50 PRINT\"[R\";S$;\" A\";HEX$(PEEK(&HD106));\"]\"","60 DATA 62,0,50,155,252,1,34,17,17,68,51,33,102,85,62,0,205,186,0,34,0,209,237,83,2,209,237,67,4,209,50,6,209,58,155,252,50,10,209,175","70 DATA 50,155,252,201","RUN"]]
+    ],
+    "params":{"batch":false,"boot":8.0,"cap_gap":2.5,"capture":"screen","cart":null,"cassette":null,"diska":null,"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":["","SCREEN 0:WIDTH 40"],"run_gap":20.0,"sentinel":null,"sentinel_capture":false,"step":3.0,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     "Ok                                      NEW                                     Ok                                      10 CLEAR 200,&HCFFF                     20 FOR I=0 TO 43:READ X:POKE &HD000+I,X:NEXT                                    30 DEFUSR=&HD000:Q=USR(0):PRINT \"[C\";PEEK(&HD10A);\"]\"                           40 S$=\"\":FOR I=0 TO 2:S$=S$+\" \"+HEX$(PEEK(&HD101+2*I)*256+PEEK(&HD100+2*I)):NEXT                                        50 PRINT\"[R\";S$;\" A\";HEX$(PEEK(&HD106));\"]\"                                     60 DATA 62,0,50,155,252,1,34,17,17,68,51,33,102,85,62,0,205,186,0,34,0,209,237,83,2,209,237,67,4,209,50,6,209,58,155,252,50,10,209,175                          70 DATA 50,155,252,201                  RUN                                     [C 0 ]                                  [R 5566 3344 1122 A0]                   Ok                                                                              color   auto    goto    list    run     "
+    ]
+   },
+   {
+    "cases":[
+     ["direct",["NEW","10 CLEAR 200,&HCFFF","20 FOR I=0 TO 43:READ X:POKE &HD000+I,X:NEXT","30 DEFUSR=&HD000:Q=USR(0):PRINT \"[C\";PEEK(&HD10A);\"]\"","40 S$=\"\":FOR I=0 TO 2:S$=S$+\" \"+HEX$(PEEK(&HD101+2*I)*256+PEEK(&HD100+2*I)):NEXT","50 PRINT\"[R\";S$;\" A\";HEX$(PEEK(&HD106));\"]\"","60 DATA 62,3,50,155,252,1,34,17,17,68,51,33,102,85,62,0,205,186,0,34,0,209,237,83,2,209,237,67,4,209,50,6,209,58,155,252,50,10,209,175","70 DATA 50,155,252,201","RUN"]]
+    ],
+    "params":{"batch":false,"boot":8.0,"cap_gap":2.5,"capture":"screen","cart":null,"cassette":null,"diska":null,"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":["","SCREEN 0:WIDTH 40"],"run_gap":20.0,"sentinel":null,"sentinel_capture":false,"step":3.0,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     "Ok                                      NEW                                     Ok                                      10 CLEAR 200,&HCFFF                     20 FOR I=0 TO 43:READ X:POKE &HD000+I,X:NEXT                                    30 DEFUSR=&HD000:Q=USR(0):PRINT \"[C\";PEEK(&HD10A);\"]\"                           40 S$=\"\":FOR I=0 TO 2:S$=S$+\" \"+HEX$(PEEK(&HD101+2*I)*256+PEEK(&HD100+2*I)):NEXT                                        50 PRINT\"[R\";S$;\" A\";HEX$(PEEK(&HD106));\"]\"                                     60 DATA 62,3,50,155,252,1,34,17,17,68,51,33,102,85,62,0,205,186,0,34,0,209,237,83,2,209,237,67,4,209,50,6,209,58,155,252,50,10,209,175                          70 DATA 50,155,252,201                  RUN                                     Break in 30                             Ok                                                                                                                      color   auto    goto    list    run     "
+    ]
+   },
+   {
+    "cases":[
+     ["direct",["NEW","10 CLEAR 200,&HCFFF","20 FOR I=0 TO 43:READ X:POKE &HD000+I,X:NEXT","30 DEFUSR=&HD000:Q=USR(0):PRINT \"[C\";PEEK(&HD10A);\"]\"","40 S$=\"\":FOR I=0 TO 2:S$=S$+\" \"+HEX$(PEEK(&HD101+2*I)*256+PEEK(&HD100+2*I)):NEXT","50 PRINT\"[R\";S$;\" A\";HEX$(PEEK(&HD106));\"]\"","60 DATA 62,4,50,155,252,1,34,17,17,68,51,33,102,85,62,0,205,186,0,34,0,209,237,83,2,209,237,67,4,209,50,6,209,58,155,252,50,10,209,175","70 DATA 50,155,252,201","RUN"]]
+    ],
+    "params":{"batch":false,"boot":8.0,"cap_gap":2.5,"capture":"screen","cart":null,"cassette":null,"diska":null,"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":["","SCREEN 0:WIDTH 40"],"run_gap":20.0,"sentinel":null,"sentinel_capture":false,"step":3.0,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     "Ok                                      NEW                                     Ok                                      10 CLEAR 200,&HCFFF                     20 FOR I=0 TO 43:READ X:POKE &HD000+I,X:NEXT                                    30 DEFUSR=&HD000:Q=USR(0):PRINT \"[C\";PEEK(&HD10A);\"]\"                           40 S$=\"\":FOR I=0 TO 2:S$=S$+\" \"+HEX$(PEEK(&HD101+2*I)*256+PEEK(&HD100+2*I)):NEXT                                        50 PRINT\"[R\";S$;\" A\";HEX$(PEEK(&HD106));\"]\"                                     60 DATA 62,4,50,155,252,1,34,17,17,68,51,33,102,85,62,0,205,186,0,34,0,209,237,83,2,209,237,67,4,209,50,6,209,58,155,252,50,10,209,175                          70 DATA 50,155,252,201                  RUN                                                                                                                                                                                                     color   auto    goto    list    run     "
+    ]
+   },
+   {
+    "cases":[
+     ["direct",["NEW","10 CLEAR 200,&HCFFF","20 FOR I=0 TO 43:READ X:POKE &HD000+I,X:NEXT","30 DEFUSR=&HD000:Q=USR(0):PRINT \"[C\";PEEK(&HD10A);\"]\"","40 S$=\"\":FOR I=0 TO 2:S$=S$+\" \"+HEX$(PEEK(&HD101+2*I)*256+PEEK(&HD100+2*I)):NEXT","50 PRINT\"[R\";S$;\" A\";HEX$(PEEK(&HD106));\"]\"","60 DATA 62,0,50,155,252,1,34,17,17,68,51,33,102,85,62,0,205,189,0,34,0,209,237,83,2,209,237,67,4,209,50,6,209,58,155,252,50,10,209,175","70 DATA 50,155,252,201","RUN"]]
+    ],
+    "params":{"batch":false,"boot":8.0,"cap_gap":2.5,"capture":"screen","cart":null,"cassette":null,"diska":null,"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":["","SCREEN 0:WIDTH 40"],"run_gap":20.0,"sentinel":null,"sentinel_capture":false,"step":3.0,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     "Ok                                      NEW                                     Ok                                      10 CLEAR 200,&HCFFF                     20 FOR I=0 TO 43:READ X:POKE &HD000+I,X:NEXT                                    30 DEFUSR=&HD000:Q=USR(0):PRINT \"[C\";PEEK(&HD10A);\"]\"                           40 S$=\"\":FOR I=0 TO 2:S$=S$+\" \"+HEX$(PEEK(&HD101+2*I)*256+PEEK(&HD100+2*I)):NEXT                                        50 PRINT\"[R\";S$;\" A\";HEX$(PEEK(&HD106));\"]\"                                     60 DATA 62,0,50,155,252,1,34,17,17,68,51,33,102,85,62,0,205,189,0,34,0,209,237,83,2,209,237,67,4,209,50,6,209,58,155,252,50,10,209,175                          70 DATA 50,155,252,201                  RUN                                     [C 0 ]                                  [R 5566 3344 1122 A0]                   Ok                                                                              color   auto    goto    list    run     "
+    ]
+   },
+   {
+    "cases":[
+     ["direct",["NEW","10 CLEAR 200,&HCFFF","20 FOR I=0 TO 43:READ X:POKE &HD000+I,X:NEXT","30 DEFUSR=&HD000:Q=USR(0):PRINT \"[C\";PEEK(&HD10A);\"]\"","40 S$=\"\":FOR I=0 TO 2:S$=S$+\" \"+HEX$(PEEK(&HD101+2*I)*256+PEEK(&HD100+2*I)):NEXT","50 PRINT\"[R\";S$;\" A\";HEX$(PEEK(&HD106));\"]\"","60 DATA 62,3,50,155,252,1,34,17,17,68,51,33,102,85,62,0,205,189,0,34,0,209,237,83,2,209,237,67,4,209,50,6,209,58,155,252,50,10,209,175","70 DATA 50,155,252,201","RUN"]]
+    ],
+    "params":{"batch":false,"boot":8.0,"cap_gap":2.5,"capture":"screen","cart":null,"cassette":null,"diska":null,"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":["","SCREEN 0:WIDTH 40"],"run_gap":20.0,"sentinel":null,"sentinel_capture":false,"step":3.0,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     "Ok                                      NEW                                     Ok                                      10 CLEAR 200,&HCFFF                     20 FOR I=0 TO 43:READ X:POKE &HD000+I,X:NEXT                                    30 DEFUSR=&HD000:Q=USR(0):PRINT \"[C\";PEEK(&HD10A);\"]\"                           40 S$=\"\":FOR I=0 TO 2:S$=S$+\" \"+HEX$(PEEK(&HD101+2*I)*256+PEEK(&HD100+2*I)):NEXT                                        50 PRINT\"[R\";S$;\" A\";HEX$(PEEK(&HD106));\"]\"                                     60 DATA 62,3,50,155,252,1,34,17,17,68,51,33,102,85,62,0,205,189,0,34,0,209,237,83,2,209,237,67,4,209,50,6,209,58,155,252,50,10,209,175                          70 DATA 50,155,252,201                  RUN                                     Break in 30                             Ok                                                                                                                      color   auto    goto    list    run     "
+    ]
+   },
+   {
+    "cases":[
+     ["direct",["NEW","10 CLEAR 200,&HCFFF","20 FOR I=0 TO 43:READ X:POKE &HD000+I,X:NEXT","30 DEFUSR=&HD000:Q=USR(0):PRINT \"[C\";PEEK(&HD10A);\"]\"","40 S$=\"\":FOR I=0 TO 2:S$=S$+\" \"+HEX$(PEEK(&HD101+2*I)*256+PEEK(&HD100+2*I)):NEXT","50 PRINT\"[R\";S$;\" A\";HEX$(PEEK(&HD106));\"]\"","60 DATA 62,4,50,155,252,1,34,17,17,68,51,33,102,85,62,0,205,189,0,34,0,209,237,83,2,209,237,67,4,209,50,6,209,58,155,252,50,10,209,175","70 DATA 50,155,252,201","RUN"]]
+    ],
+    "params":{"batch":false,"boot":8.0,"cap_gap":2.5,"capture":"screen","cart":null,"cassette":null,"diska":null,"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":["","SCREEN 0:WIDTH 40"],"run_gap":20.0,"sentinel":null,"sentinel_capture":false,"step":3.0,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     "Ok                                      NEW                                     Ok                                      10 CLEAR 200,&HCFFF                     20 FOR I=0 TO 43:READ X:POKE &HD000+I,X:NEXT                                    30 DEFUSR=&HD000:Q=USR(0):PRINT \"[C\";PEEK(&HD10A);\"]\"                           40 S$=\"\":FOR I=0 TO 2:S$=S$+\" \"+HEX$(PEEK(&HD101+2*I)*256+PEEK(&HD100+2*I)):NEXT                                        50 PRINT\"[R\";S$;\" A\";HEX$(PEEK(&HD106));\"]\"                                     60 DATA 62,4,50,155,252,1,34,17,17,68,51,33,102,85,62,0,205,189,0,34,0,209,237,83,2,209,237,67,4,209,50,6,209,58,155,252,50,10,209,175                          70 DATA 50,155,252,201                  RUN                                                                                                                                                                                                     color   auto    goto    list    run     "
+    ]
+   },
+   {
+    "cases":[
+     ["direct",["NEW","10 CLEAR 200,&HCFFF","20 FOR I=0 TO 43:READ X:POKE &HD000+I,X:NEXT","30 DEFUSR=&HD000:Q=USR(0):PRINT \"[C\";PEEK(&HD10A);\"]\"","40 S$=\"\":FOR I=0 TO 2:S$=S$+\" \"+HEX$(PEEK(&HD101+2*I)*256+PEEK(&HD100+2*I)):NEXT","50 PRINT\"[R\";S$;\" A\";HEX$(PEEK(&HD106));\"]\"","60 DATA 62,4,50,155,252,1,34,17,17,68,51,33,102,85,62,0,205,186,0,34,0,209,237,83,2,209,237,67,4,209,50,6,209,58,155,252,50,10,209,175","70 DATA 50,155,252,201","RUN"]]
+    ],
+    "params":{"batch":false,"boot":8.0,"cap_gap":2.5,"capture":"screen","cart":null,"cassette":null,"diska":null,"hold_lead":0.5,"hold_secs":1.0,"holds":[[[7,16]]],"omsx":null,"prologue":[],"reset":["","SCREEN 0:WIDTH 40"],"run_gap":null,"sentinel":null,"sentinel_capture":false,"step":3.0,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     "Ok                                      NEW                                     Ok                                      10 CLEAR 200,&HCFFF                     20 FOR I=0 TO 43:READ X:POKE &HD000+I,X:NEXT                                    30 DEFUSR=&HD000:Q=USR(0):PRINT \"[C\";PEEK(&HD10A);\"]\"                           40 S$=\"\":FOR I=0 TO 2:S$=S$+\" \"+HEX$(PEEK(&HD101+2*I)*256+PEEK(&HD100+2*I)):NEXT                                        50 PRINT\"[R\";S$;\" A\";HEX$(PEEK(&HD106));\"]\"                                     60 DATA 62,4,50,155,252,1,34,17,17,68,51,33,102,85,62,0,205,186,0,34,0,209,237,83,2,209,237,67,4,209,50,6,209,58,155,252,50,10,209,175                          70 DATA 50,155,252,201                  RUN                                     [C 0 ]                                  [R 5566 3344 1122 A4]                   Ok                                                                              color   auto    goto    list    run     "
+    ]
+   },
+   {
+    "cases":[
+     ["direct",["NEW","10 CLEAR 200,&HCFFF","20 FOR I=0 TO 43:READ X:POKE &HD000+I,X:NEXT","30 DEFUSR=&HD000:Q=USR(0):PRINT \"[C\";PEEK(&HD10A);\"]\"","40 S$=\"\":FOR I=0 TO 2:S$=S$+\" \"+HEX$(PEEK(&HD101+2*I)*256+PEEK(&HD100+2*I)):NEXT","50 PRINT\"[R\";S$;\" A\";HEX$(PEEK(&HD106));\"]\"","60 DATA 62,4,50,155,252,1,34,17,17,68,51,33,102,85,62,0,205,186,0,34,0,209,237,83,2,209,237,67,4,209,50,6,209,58,155,252,50,10,209,175","70 DATA 50,155,252,201","RUN"]]
+    ],
+    "params":{"batch":false,"boot":8.0,"cap_gap":2.5,"capture":"screen","cart":null,"cassette":null,"diska":null,"hold_lead":0.5,"hold_secs":1.0,"holds":[[[6,2],[7,16]]],"omsx":null,"prologue":[],"reset":["","SCREEN 0:WIDTH 40"],"run_gap":null,"sentinel":null,"sentinel_capture":false,"step":3.0,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     "Ok                                      NEW                                     Ok                                      10 CLEAR 200,&HCFFF                     20 FOR I=0 TO 43:READ X:POKE &HD000+I,X:NEXT                                    30 DEFUSR=&HD000:Q=USR(0):PRINT \"[C\";PEEK(&HD10A);\"]\"                           40 S$=\"\":FOR I=0 TO 2:S$=S$+\" \"+HEX$(PEEK(&HD101+2*I)*256+PEEK(&HD100+2*I)):NEXT                                        50 PRINT\"[R\";S$;\" A\";HEX$(PEEK(&HD106));\"]\"                                     60 DATA 62,4,50,155,252,1,34,17,17,68,51,33,102,85,62,0,205,186,0,34,0,209,237,83,2,209,237,67,4,209,50,6,209,58,155,252,50,10,209,175                          70 DATA 50,155,252,201                  RUN                                     Break in 30                             Ok                                                                                                                      color   auto    goto    list    run     "
+    ]
+   },
+   {
+    "cases":[
+     ["direct",["NEW","10 CLEAR 200,&HCFFF","20 FOR I=0 TO 43:READ X:POKE &HD000+I,X:NEXT","30 DEFUSR=&HD000:Q=USR(0):PRINT \"[C\";PEEK(&HD10A);\"]\"","40 S$=\"\":FOR I=0 TO 2:S$=S$+\" \"+HEX$(PEEK(&HD101+2*I)*256+PEEK(&HD100+2*I)):NEXT","50 PRINT\"[R\";S$;\" A\";HEX$(PEEK(&HD106));\"]\"","60 DATA 62,0,50,155,252,1,34,17,17,68,51,33,102,85,62,90,205,186,0,34,0,209,237,83,2,209,237,67,4,209,50,6,209,58,155,252,50,10,209,175","70 DATA 50,155,252,201","RUN"]]
+    ],
+    "params":{"batch":false,"boot":8.0,"cap_gap":2.5,"capture":"screen","cart":null,"cassette":null,"diska":null,"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":["","SCREEN 0:WIDTH 40"],"run_gap":20.0,"sentinel":null,"sentinel_capture":false,"step":3.0,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     "Ok                                      NEW                                     Ok                                      10 CLEAR 200,&HCFFF                     20 FOR I=0 TO 43:READ X:POKE &HD000+I,X:NEXT                                    30 DEFUSR=&HD000:Q=USR(0):PRINT \"[C\";PEEK(&HD10A);\"]\"                           40 S$=\"\":FOR I=0 TO 2:S$=S$+\" \"+HEX$(PEEK(&HD101+2*I)*256+PEEK(&HD100+2*I)):NEXT                                        50 PRINT\"[R\";S$;\" A\";HEX$(PEEK(&HD106));\"]\"                                     60 DATA 62,0,50,155,252,1,34,17,17,68,51,33,102,85,62,90,205,186,0,34,0,209,237,83,2,209,237,67,4,209,50,6,209,58,155,252,50,10,209,175                         70 DATA 50,155,252,201                  RUN                                     [C 0 ]                                  [R 5566 3344 1122 A0]                   Ok                                                                              color   auto    goto    list    run     "
+    ]
+   },
+   {
+    "cases":[
+     ["direct",["NEW","10 CLEAR 200,&HCFFF","20 FOR I=0 TO 43:READ X:POKE &HD000+I,X:NEXT","30 DEFUSR=&HD000:Q=USR(0):PRINT \"[C\";PEEK(&HD10A);\"]\"","40 S$=\"\":FOR I=0 TO 2:S$=S$+\" \"+HEX$(PEEK(&HD101+2*I)*256+PEEK(&HD100+2*I)):NEXT","50 PRINT\"[R\";S$;\" A\";HEX$(PEEK(&HD106));\"]\"","60 DATA 62,0,50,155,252,1,34,17,17,68,51,33,102,85,62,90,205,189,0,34,0,209,237,83,2,209,237,67,4,209,50,6,209,58,155,252,50,10,209,175","70 DATA 50,155,252,201","RUN"]]
+    ],
+    "params":{"batch":false,"boot":8.0,"cap_gap":2.5,"capture":"screen","cart":null,"cassette":null,"diska":null,"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":["","SCREEN 0:WIDTH 40"],"run_gap":20.0,"sentinel":null,"sentinel_capture":false,"step":3.0,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     "Ok                                      NEW                                     Ok                                      10 CLEAR 200,&HCFFF                     20 FOR I=0 TO 43:READ X:POKE &HD000+I,X:NEXT                                    30 DEFUSR=&HD000:Q=USR(0):PRINT \"[C\";PEEK(&HD10A);\"]\"                           40 S$=\"\":FOR I=0 TO 2:S$=S$+\" \"+HEX$(PEEK(&HD101+2*I)*256+PEEK(&HD100+2*I)):NEXT                                        50 PRINT\"[R\";S$;\" A\";HEX$(PEEK(&HD106));\"]\"                                     60 DATA 62,0,50,155,252,1,34,17,17,68,51,33,102,85,62,90,205,189,0,34,0,209,237,83,2,209,237,67,4,209,50,6,209,58,155,252,50,10,209,175                         70 DATA 50,155,252,201                  RUN                                     [C 0 ]                                  [R 5566 3344 1122 A0]                   Ok                                                                              color   auto    goto    list    run     "
+    ]
+   },
+   {
+    "cases":[
+     ["direct",["NEW","10 CLEAR 200,&HCFFF","20 FOR I=0 TO 43:READ X:POKE &HD000+I,X:NEXT","30 DEFUSR=&HD000:Q=USR(0):PRINT \"[C\";PEEK(&HD10A);\"]\"","40 S$=\"\":FOR I=0 TO 2:S$=S$+\" \"+HEX$(PEEK(&HD101+2*I)*256+PEEK(&HD100+2*I)):NEXT","50 PRINT\"[R\";S$;\" A\";HEX$(PEEK(&HD106));\"]\"","60 DATA 62,4,50,155,252,1,34,17,17,68,51,33,102,85,62,90,205,186,0,34,0,209,237,83,2,209,237,67,4,209,50,6,209,58,155,252,50,10,209,175","70 DATA 50,155,252,201","RUN"]]
+    ],
+    "params":{"batch":false,"boot":8.0,"cap_gap":2.5,"capture":"screen","cart":null,"cassette":null,"diska":null,"hold_lead":0.5,"hold_secs":1.0,"holds":[[[7,16]]],"omsx":null,"prologue":[],"reset":["","SCREEN 0:WIDTH 40"],"run_gap":null,"sentinel":null,"sentinel_capture":false,"step":3.0,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     "Ok                                      NEW                                     Ok                                      10 CLEAR 200,&HCFFF                     20 FOR I=0 TO 43:READ X:POKE &HD000+I,X:NEXT                                    30 DEFUSR=&HD000:Q=USR(0):PRINT \"[C\";PEEK(&HD10A);\"]\"                           40 S$=\"\":FOR I=0 TO 2:S$=S$+\" \"+HEX$(PEEK(&HD101+2*I)*256+PEEK(&HD100+2*I)):NEXT                                        50 PRINT\"[R\";S$;\" A\";HEX$(PEEK(&HD106));\"]\"                                     60 DATA 62,4,50,155,252,1,34,17,17,68,51,33,102,85,62,90,205,186,0,34,0,209,237,83,2,209,237,67,4,209,50,6,209,58,155,252,50,10,209,175                         70 DATA 50,155,252,201                  RUN                                     [C 0 ]                                  [R 5566 3344 1122 A4]                   Ok                                                                              color   auto    goto    list    run     "
+    ]
+   },
+   {
+    "cases":[
+     ["direct",["NEW","10 CLEAR 200,&HCFFF","20 FOR I=0 TO 52:READ X:POKE &HD000+I,X:NEXT","30 DEFUSR=&HD000:Q=USR(0):PRINT \"[C\";PEEK(&HD10A);\"]\"","40 S$=\"\":FOR I=0 TO 2:S$=S$+\" \"+HEX$(PEEK(&HD101+2*I)*256+PEEK(&HD100+2*I)):NEXT","50 PRINT\"[R\";S$;\" A\";HEX$(PEEK(&HD106));\"]\"","60 DATA 62,1,50,177,251,62,0,50,155,252,1,34,17,17,68,51,33,102,85,62,90,205,186,0,34,0,209,237,83,2,209,237,67,4,209,50,6,209,58,155","70 DATA 252,50,10,209,175,50,155,252,175,50,177,251,201","RUN"]]
+    ],
+    "params":{"batch":false,"boot":8.0,"cap_gap":2.5,"capture":"screen","cart":null,"cassette":null,"diska":null,"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":["","SCREEN 0:WIDTH 40"],"run_gap":20.0,"sentinel":null,"sentinel_capture":false,"step":3.0,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     "NEW                                     Ok                                      10 CLEAR 200,&HCFFF                     20 FOR I=0 TO 52:READ X:POKE &HD000+I,X:NEXT                                    30 DEFUSR=&HD000:Q=USR(0):PRINT \"[C\";PEEK(&HD10A);\"]\"                           40 S$=\"\":FOR I=0 TO 2:S$=S$+\" \"+HEX$(PEEK(&HD101+2*I)*256+PEEK(&HD100+2*I)):NEXT                                        50 PRINT\"[R\";S$;\" A\";HEX$(PEEK(&HD106));\"]\"                                     60 DATA 62,1,50,177,251,62,0,50,155,252,1,34,17,17,68,51,33,102,85,62,90,205,186,0,34,0,209,237,83,2,209,237,67,4,209,50,6,209,58,155                           70 DATA 252,50,10,209,175,50,155,252,175,50,177,251,201                         RUN                                     [C 0 ]                                  [R 5566 3344 1122 A1]                   Ok                                                                              color   auto    goto    list    run     "
+    ]
+   },
+   {
+    "cases":[
+     ["direct",["NEW","10 CLEAR 200,&HCFFF","20 FOR I=0 TO 52:READ X:POKE &HD000+I,X:NEXT","30 DEFUSR=&HD000:Q=USR(0):PRINT \"[C\";PEEK(&HD10A);\"]\"","40 S$=\"\":FOR I=0 TO 2:S$=S$+\" \"+HEX$(PEEK(&HD101+2*I)*256+PEEK(&HD100+2*I)):NEXT","50 PRINT\"[R\";S$;\" A\";HEX$(PEEK(&HD106));\"]\"","60 DATA 62,1,50,177,251,62,0,50,155,252,1,34,17,17,68,51,33,102,85,62,90,205,189,0,34,0,209,237,83,2,209,237,67,4,209,50,6,209,58,155","70 DATA 252,50,10,209,175,50,155,252,175,50,177,251,201","RUN"]]
+    ],
+    "params":{"batch":false,"boot":8.0,"cap_gap":2.5,"capture":"screen","cart":null,"cassette":null,"diska":null,"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":["","SCREEN 0:WIDTH 40"],"run_gap":20.0,"sentinel":null,"sentinel_capture":false,"step":3.0,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     "NEW                                     Ok                                      10 CLEAR 200,&HCFFF                     20 FOR I=0 TO 52:READ X:POKE &HD000+I,X:NEXT                                    30 DEFUSR=&HD000:Q=USR(0):PRINT \"[C\";PEEK(&HD10A);\"]\"                           40 S$=\"\":FOR I=0 TO 2:S$=S$+\" \"+HEX$(PEEK(&HD101+2*I)*256+PEEK(&HD100+2*I)):NEXT                                        50 PRINT\"[R\";S$;\" A\";HEX$(PEEK(&HD106));\"]\"                                     60 DATA 62,1,50,177,251,62,0,50,155,252,1,34,17,17,68,51,33,102,85,62,90,205,189,0,34,0,209,237,83,2,209,237,67,4,209,50,6,209,58,155                           70 DATA 252,50,10,209,175,50,155,252,175,50,177,251,201                         RUN                                     [C 0 ]                                  [R 5566 3344 1122 A1]                   Ok                                                                              color   auto    goto    list    run     "
+    ]
+   },
+   {
+    "cases":[
+     ["direct",["NEW","10 CLEAR 200,&HCFFF","20 FOR I=0 TO 52:READ X:POKE &HD000+I,X:NEXT","30 DEFUSR=&HD000:Q=USR(0):PRINT \"[C\";PEEK(&HD10A);\"]\"","40 S$=\"\":FOR I=0 TO 2:S$=S$+\" \"+HEX$(PEEK(&HD101+2*I)*256+PEEK(&HD100+2*I)):NEXT","50 PRINT\"[R\";S$;\" A\";HEX$(PEEK(&HD106));\"]\"","60 DATA 62,1,50,177,251,62,3,50,155,252,1,34,17,17,68,51,33,102,85,62,90,205,186,0,34,0,209,237,83,2,209,237,67,4,209,50,6,209,58,155","70 DATA 252,50,10,209,175,50,155,252,175,50,177,251,201","RUN"]]
+    ],
+    "params":{"batch":false,"boot":8.0,"cap_gap":2.5,"capture":"screen","cart":null,"cassette":null,"diska":null,"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":["","SCREEN 0:WIDTH 40"],"run_gap":20.0,"sentinel":null,"sentinel_capture":false,"step":3.0,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     "NEW                                     Ok                                      10 CLEAR 200,&HCFFF                     20 FOR I=0 TO 52:READ X:POKE &HD000+I,X:NEXT                                    30 DEFUSR=&HD000:Q=USR(0):PRINT \"[C\";PEEK(&HD10A);\"]\"                           40 S$=\"\":FOR I=0 TO 2:S$=S$+\" \"+HEX$(PEEK(&HD101+2*I)*256+PEEK(&HD100+2*I)):NEXT                                        50 PRINT\"[R\";S$;\" A\";HEX$(PEEK(&HD106));\"]\"                                     60 DATA 62,1,50,177,251,62,3,50,155,252,1,34,17,17,68,51,33,102,85,62,90,205,186,0,34,0,209,237,83,2,209,237,67,4,209,50,6,209,58,155                           70 DATA 252,50,10,209,175,50,155,252,175,50,177,251,201                         RUN                                     [C 3 ]                                  [R 5566 3344 1122 A1]                   Ok                                                                              color   auto    goto    list    run     "
+    ]
+   },
+   {
+    "cases":[
+     ["direct",["NEW","10 CLEAR 200,&HCFFF","20 FOR I=0 TO 52:READ X:POKE &HD000+I,X:NEXT","30 DEFUSR=&HD000:Q=USR(0):PRINT \"[C\";PEEK(&HD10A);\"]\"","40 S$=\"\":FOR I=0 TO 2:S$=S$+\" \"+HEX$(PEEK(&HD101+2*I)*256+PEEK(&HD100+2*I)):NEXT","50 PRINT\"[R\";S$;\" A\";HEX$(PEEK(&HD106));\"]\"","60 DATA 62,1,50,177,251,62,3,50,155,252,1,34,17,17,68,51,33,102,85,62,90,205,189,0,34,0,209,237,83,2,209,237,67,4,209,50,6,209,58,155","70 DATA 252,50,10,209,175,50,155,252,175,50,177,251,201","RUN"]]
+    ],
+    "params":{"batch":false,"boot":8.0,"cap_gap":2.5,"capture":"screen","cart":null,"cassette":null,"diska":null,"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":["","SCREEN 0:WIDTH 40"],"run_gap":20.0,"sentinel":null,"sentinel_capture":false,"step":3.0,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     "NEW                                     Ok                                      10 CLEAR 200,&HCFFF                     20 FOR I=0 TO 52:READ X:POKE &HD000+I,X:NEXT                                    30 DEFUSR=&HD000:Q=USR(0):PRINT \"[C\";PEEK(&HD10A);\"]\"                           40 S$=\"\":FOR I=0 TO 2:S$=S$+\" \"+HEX$(PEEK(&HD101+2*I)*256+PEEK(&HD100+2*I)):NEXT                                        50 PRINT\"[R\";S$;\" A\";HEX$(PEEK(&HD106));\"]\"                                     60 DATA 62,1,50,177,251,62,3,50,155,252,1,34,17,17,68,51,33,102,85,62,90,205,189,0,34,0,209,237,83,2,209,237,67,4,209,50,6,209,58,155                           70 DATA 252,50,10,209,175,50,155,252,175,50,177,251,201                         RUN                                     [C 3 ]                                  [R 5566 3344 1122 A1]                   Ok                                                                              color   auto    goto    list    run     "
+    ]
+   },
+   {
+    "cases":[
+     ["direct",["NEW","10 CLEAR 200,&HCFFF","20 FOR I=0 TO 62:READ X:POKE &HD000+I,X:NEXT","30 DEFUSR=&HD000:Q=USR(0):PRINT \"[C\";PEEK(&HD10A);\"]\"","40 S$=\"\":FOR I=0 TO 2:S$=S$+\" \"+HEX$(PEEK(&HD101+2*I)*256+PEEK(&HD100+2*I)):NEXT","50 PRINT\"[R\";S$;\" A\";HEX$(PEEK(&HD106));\"]\"","60 DATA 62,0,50,155,252,251,58,155,252,183,40,250,1,34,17,17,68,51,33,102,85,62,90,205,186,0,34,0,209,237,83,2,209,237,67,4,209,50,6,209","70 DATA 58,155,252,50,10,209,175,50,155,252,58,236,251,230,16,40,249,118,175,50,155,252,201","RUN"]]
+    ],
+    "params":{"batch":false,"boot":8.0,"cap_gap":2.5,"capture":"screen","cart":null,"cassette":null,"diska":null,"hold_lead":0.5,"hold_secs":1.0,"holds":[[[7,16]]],"omsx":null,"prologue":[],"reset":["","SCREEN 0:WIDTH 40"],"run_gap":null,"sentinel":null,"sentinel_capture":false,"step":3.0,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     "Ok                                      NEW                                     Ok                                      10 CLEAR 200,&HCFFF                     20 FOR I=0 TO 62:READ X:POKE &HD000+I,X:NEXT                                    30 DEFUSR=&HD000:Q=USR(0):PRINT \"[C\";PEEK(&HD10A);\"]\"                           40 S$=\"\":FOR I=0 TO 2:S$=S$+\" \"+HEX$(PEEK(&HD101+2*I)*256+PEEK(&HD100+2*I)):NEXT                                        50 PRINT\"[R\";S$;\" A\";HEX$(PEEK(&HD106));\"]\"                                     60 DATA 62,0,50,155,252,251,58,155,252,183,40,250,1,34,17,17,68,51,33,102,85,62,90,205,186,0,34,0,209,237,83,2,209,237,67,4,209,50,6,209                        70 DATA 58,155,252,50,10,209,175,50,155,252,58,236,251,230,16,40,249,118,175,50,155,252,201                             RUN                                                                                                                     color   auto    goto    list    run     "
+    ]
+   },
+   {
+    "cases":[
+     ["direct",["NEW","10 C=0:ON STOP GOSUB 70:STOP ON","20 IF C=0 THEN 20","30 T=TIME:STOP OFF","40 IF TIME-T<50 THEN 40","50 PRINT\"[L\";C>0;PEEK(&HFC9B);\"]\"","60 END","70 C=C+1:RETURN","RUN"]]
+    ],
+    "params":{"batch":false,"boot":8.0,"cap_gap":2.5,"capture":"screen","cart":null,"cassette":null,"diska":null,"hold_lead":0.5,"hold_secs":1.0,"holds":[[[6,2],[7,16]]],"omsx":null,"prologue":[],"reset":["","SCREEN 0:WIDTH 40"],"run_gap":null,"sentinel":null,"sentinel_capture":false,"step":3.0,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     "Ok                                      NEW                                     Ok                                      10 C=0:ON STOP GOSUB 70:STOP ON         20 IF C=0 THEN 20                       30 T=TIME:STOP OFF                      40 IF TIME-T<50 THEN 40                 50 PRINT\"[L\";C>0;PEEK(&HFC9B);\"]\"       60 END                                  70 C=C+1:RETURN                         RUN                                     [L-1  0 ]                               Ok                                                                                                                                                                                                                                                                                                                                                                                                                                                      color   auto    goto    list    run     "
+    ]
+   }
+  ]
+ }
+}

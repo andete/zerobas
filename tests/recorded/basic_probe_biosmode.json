@@ -1,0 +1,115 @@
+{
+ "format":1,
+ "machines":{
+  "Philips_VG_8020":[
+   {
+    "cases":[
+     ["direct",["NEW","10 SCREEN 0:CLEAR 200,&HCFFF","20 FOR I=0 TO 71:READ X:POKE &HD000+I,X:NEXT","30 DEFUSR=&HD000:Q=USR(0):SCREEN 0:WIDTH 40","40 FOR B=0 TO 128 STEP 128:FOR J=0 TO 64 STEP 20:S$=\"\":FOR I=J TO J+19:IF I<65 THEN S$=S$+RIGHT$(\"0\"+HEX$(PEEK(&HD100+B+I)),2)","50 NEXT:PRINT \"[M\";B+J;S$;\"]\":NEXT:NEXT","60 DATA 33,176,243,17,128,209,1,55,0,237,176,33,34,249,17,183,209,1,8,0,237,176,33,175,252,17,191,209,1,2,0,237,176,62,0,205,108,0,33,176,243,17,0,209,1,55,0,237,176,33,34,249,17,55,209,1,8,0,237,176,33,175,252,17,63,209,1,2,0,237,176,201","RUN"]]
+    ],
+    "params":{"batch":false,"boot":8.0,"cap_gap":2.5,"capture":"screen","cart":null,"cassette":null,"diska":null,"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":["","SCREEN 0"],"run_gap":10.0,"sentinel":null,"sentinel_capture":false,"step":3.0,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     "[M 0 25180E0000000000080000000000180020000000]                                  [M 20 1B0038001800200000001B003800080000000000]                                 [M 40 1B0038010101FF00F00000010000F40000000800]                                 [M 60 38001B0000]                       [M 128 25180E0000000000080000000000180020000000]                                [M 148 1B0038001800200000001B003800080000000000]                                [M 168 1B0038010101FF00F00000010000F40000000800]                                [M 188 38001B0000]                      Ok                                                                                                                                                                                                                                                                                                                                                                      color   auto    goto    list    run     "
+    ]
+   },
+   {
+    "cases":[
+     ["direct",["NEW","10 SCREEN 0:CLEAR 200,&HCFFF","20 FOR I=0 TO 71:READ X:POKE &HD000+I,X:NEXT","30 DEFUSR=&HD000:Q=USR(0):SCREEN 0:WIDTH 40","40 FOR B=0 TO 128 STEP 128:FOR J=0 TO 64 STEP 20:S$=\"\":FOR I=J TO J+19:IF I<65 THEN S$=S$+RIGHT$(\"0\"+HEX$(PEEK(&HD100+B+I)),2)","50 NEXT:PRINT \"[M\";B+J;S$;\"]\":NEXT:NEXT","60 DATA 33,176,243,17,128,209,1,55,0,237,176,33,34,249,17,183,209,1,8,0,237,176,33,175,252,17,191,209,1,2,0,237,176,62,0,205,111,0,33,176,243,17,0,209,1,55,0,237,176,33,34,249,17,55,209,1,8,0,237,176,33,175,252,17,63,209,1,2,0,237,176,201","RUN"]]
+    ],
+    "params":{"batch":false,"boot":8.0,"cap_gap":2.5,"capture":"screen","cart":null,"cassette":null,"diska":null,"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":["","SCREEN 0"],"run_gap":10.0,"sentinel":null,"sentinel_capture":false,"step":3.0,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     "[M 0 1D180E0000000000080000000000180020000000]                                  [M 20 1B0038001800200000001B003800080000000000]                                 [M 40 1B0038010101FF00E00680003607040018000000]                                 [M 60 38001B0101]                       [M 128 25180E0000000000080000000000180020000000]                                [M 148 1B0038001800200000001B003800080000000000]                                [M 168 1B0038010101FF00F00000010000F40000000800]                                [M 188 38001B0000]                      Ok                                                                                                                                                                                                                                                                                                                                                                      color   auto    goto    list    run     "
+    ]
+   },
+   {
+    "cases":[
+     ["direct",["NEW","10 SCREEN 0:CLEAR 200,&HCFFF","20 FOR I=0 TO 71:READ X:POKE &HD000+I,X:NEXT","30 DEFUSR=&HD000:Q=USR(0):SCREEN 0:WIDTH 40","40 FOR B=0 TO 128 STEP 128:FOR J=0 TO 64 STEP 20:S$=\"\":FOR I=J TO J+19:IF I<65 THEN S$=S$+RIGHT$(\"0\"+HEX$(PEEK(&HD100+B+I)),2)","50 NEXT:PRINT \"[M\";B+J;S$;\"]\":NEXT:NEXT","60 DATA 33,176,243,17,128,209,1,55,0,237,176,33,34,249,17,183,209,1,8,0,237,176,33,175,252,17,191,209,1,2,0,237,176,62,0,205,114,0,33,176,243,17,0,209,1,55,0,237,176,33,34,249,17,55,209,1,8,0,237,176,33,175,252,17,63,209,1,2,0,237,176,201","RUN"]]
+    ],
+    "params":{"batch":false,"boot":8.0,"cap_gap":2.5,"capture":"screen","cart":null,"cassette":null,"diska":null,"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":["","SCREEN 0"],"run_gap":10.0,"sentinel":null,"sentinel_capture":false,"step":3.0,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     "[M 0 25180E0000000000080000000000180020000000]                                  [M 20 1B0038001800200000001B003800080000000000]                                 [M 40 1B0038010101FF02E006FF033607040000000800]                                 [M 60 38001B0200]                       [M 128 25180E0000000000080000000000180020000000]                                [M 148 1B0038001800200000001B003800080000000000]                                [M 168 1B0038010101FF00F00000010000F40000000800]                                [M 188 38001B0000]                      Ok                                                                                                                                                                                                                                                                                                                                                                      color   auto    goto    list    run     "
+    ]
+   },
+   {
+    "cases":[
+     ["direct",["NEW","10 SCREEN 0:CLEAR 200,&HCFFF","20 FOR I=0 TO 71:READ X:POKE &HD000+I,X:NEXT","30 DEFUSR=&HD000:Q=USR(0):SCREEN 0:WIDTH 40","40 FOR B=0 TO 128 STEP 128:FOR J=0 TO 64 STEP 20:S$=\"\":FOR I=J TO J+19:IF I<65 THEN S$=S$+RIGHT$(\"0\"+HEX$(PEEK(&HD100+B+I)),2)","50 NEXT:PRINT \"[M\";B+J;S$;\"]\":NEXT:NEXT","60 DATA 33,176,243,17,128,209,1,55,0,237,176,33,34,249,17,183,209,1,8,0,237,176,33,175,252,17,191,209,1,2,0,237,176,62,0,205,117,0,33,176,243,17,0,209,1,55,0,237,176,33,34,249,17,55,209,1,8,0,237,176,33,175,252,17,63,209,1,2,0,237,176,201","RUN"]]
+    ],
+    "params":{"batch":false,"boot":8.0,"cap_gap":2.5,"capture":"screen","cart":null,"cassette":null,"diska":null,"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":["","SCREEN 0"],"run_gap":10.0,"sentinel":null,"sentinel_capture":false,"step":3.0,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     "[M 0 25180E0000000000080000000000180020000000]                                  [M 20 1B0038001800200000001B003800080000000000]                                 [M 40 1B0038010101FF00E80200003607040000000800]                                 [M 60 38001B0300]                       [M 128 25180E0000000000080000000000180020000000]                                [M 148 1B0038001800200000001B003800080000000000]                                [M 168 1B0038010101FF00F00000010000F40000000800]                                [M 188 38001B0000]                      Ok                                                                                                                                                                                                                                                                                                                                                                      color   auto    goto    list    run     "
+    ]
+   },
+   {
+    "cases":[
+     ["direct",["NEW","10 SCREEN 0:CLEAR 200,&HCFFF","20 FOR I=0 TO 71:READ X:POKE &HD000+I,X:NEXT","30 DEFUSR=&HD000:Q=USR(0):SCREEN 0:WIDTH 40","40 FOR B=0 TO 128 STEP 128:FOR J=0 TO 64 STEP 20:S$=\"\":FOR I=J TO J+19:IF I<65 THEN S$=S$+RIGHT$(\"0\"+HEX$(PEEK(&HD100+B+I)),2)","50 NEXT:PRINT \"[M\";B+J;S$;\"]\":NEXT:NEXT","60 DATA 33,176,243,17,128,209,1,55,0,237,176,33,34,249,17,183,209,1,8,0,237,176,33,175,252,17,191,209,1,2,0,237,176,62,0,205,120,0,33,176,243,17,0,209,1,55,0,237,176,33,34,249,17,55,209,1,8,0,237,176,33,175,252,17,63,209,1,2,0,237,176,201","RUN"]]
+    ],
+    "params":{"batch":false,"boot":8.0,"cap_gap":2.5,"capture":"screen","cart":null,"cassette":null,"diska":null,"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":["","SCREEN 0"],"run_gap":10.0,"sentinel":null,"sentinel_capture":false,"step":3.0,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     "[M 0 25180E0000000000080000000000180020000000]                                  [M 20 1B0038001800200000001B003800080000000000]                                 [M 40 1B0038010101FF00F00000010000F40000000800]                                 [M 60 38001B0000]                       [M 128 25180E0000000000080000000000180020000000]                                [M 148 1B0038001800200000001B003800080000000000]                                [M 168 1B0038010101FF00F00000010000F40000000800]                                [M 188 38001B0000]                      Ok                                                                                                                                                                                                                                                                                                                                                                      color   auto    goto    list    run     "
+    ]
+   },
+   {
+    "cases":[
+     ["direct",["NEW","10 SCREEN 0:CLEAR 200,&HCFFF","20 FOR I=0 TO 71:READ X:POKE &HD000+I,X:NEXT","30 DEFUSR=&HD000:Q=USR(0):SCREEN 0:WIDTH 40","40 FOR B=0 TO 128 STEP 128:FOR J=0 TO 64 STEP 20:S$=\"\":FOR I=J TO J+19:IF I<65 THEN S$=S$+RIGHT$(\"0\"+HEX$(PEEK(&HD100+B+I)),2)","50 NEXT:PRINT \"[M\";B+J;S$;\"]\":NEXT:NEXT","60 DATA 33,176,243,17,128,209,1,55,0,237,176,33,34,249,17,183,209,1,8,0,237,176,33,175,252,17,191,209,1,2,0,237,176,62,0,205,123,0,33,176,243,17,0,209,1,55,0,237,176,33,34,249,17,55,209,1,8,0,237,176,33,175,252,17,63,209,1,2,0,237,176,201","RUN"]]
+    ],
+    "params":{"batch":false,"boot":8.0,"cap_gap":2.5,"capture":"screen","cart":null,"cassette":null,"diska":null,"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":["","SCREEN 0"],"run_gap":10.0,"sentinel":null,"sentinel_capture":false,"step":3.0,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     "[M 0 25180E0000000000080000000000180020000000]                                  [M 20 1B0038001800200000001B003800080000000000]                                 [M 40 1B0038010101FF00E00680003607F40000000800]                                 [M 60 38001B0000]                       [M 128 25180E0000000000080000000000180020000000]                                [M 148 1B0038001800200000001B003800080000000000]                                [M 168 1B0038010101FF00F00000010000F40000000800]                                [M 188 38001B0000]                      Ok                                                                                                                                                                                                                                                                                                                                                                      color   auto    goto    list    run     "
+    ]
+   },
+   {
+    "cases":[
+     ["direct",["NEW","10 SCREEN 0:CLEAR 200,&HCFFF","20 FOR I=0 TO 71:READ X:POKE &HD000+I,X:NEXT","30 DEFUSR=&HD000:Q=USR(0):SCREEN 0:WIDTH 40","40 FOR B=0 TO 128 STEP 128:FOR J=0 TO 64 STEP 20:S$=\"\":FOR I=J TO J+19:IF I<65 THEN S$=S$+RIGHT$(\"0\"+HEX$(PEEK(&HD100+B+I)),2)","50 NEXT:PRINT \"[M\";B+J;S$;\"]\":NEXT:NEXT","60 DATA 33,176,243,17,128,209,1,55,0,237,176,33,34,249,17,183,209,1,8,0,237,176,33,175,252,17,191,209,1,2,0,237,176,62,0,205,126,0,33,176,243,17,0,209,1,55,0,237,176,33,34,249,17,55,209,1,8,0,237,176,33,175,252,17,63,209,1,2,0,237,176,201","RUN"]]
+    ],
+    "params":{"batch":false,"boot":8.0,"cap_gap":2.5,"capture":"screen","cart":null,"cassette":null,"diska":null,"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":["","SCREEN 0"],"run_gap":10.0,"sentinel":null,"sentinel_capture":false,"step":3.0,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     "[M 0 25180E0000000000080000000000180020000000]                                  [M 20 1B0038001800200000001B003800080000000000]                                 [M 40 1B0038010101FF02E006FF033607F40000000800]                                 [M 60 38001B0000]                       [M 128 25180E0000000000080000000000180020000000]                                [M 148 1B0038001800200000001B003800080000000000]                                [M 168 1B0038010101FF00F00000010000F40000000800]                                [M 188 38001B0000]                      Ok                                                                                                                                                                                                                                                                                                                                                                      color   auto    goto    list    run     "
+    ]
+   },
+   {
+    "cases":[
+     ["direct",["NEW","10 SCREEN 0:CLEAR 200,&HCFFF","20 FOR I=0 TO 71:READ X:POKE &HD000+I,X:NEXT","30 DEFUSR=&HD000:Q=USR(0):SCREEN 0:WIDTH 40","40 FOR B=0 TO 128 STEP 128:FOR J=0 TO 64 STEP 20:S$=\"\":FOR I=J TO J+19:IF I<65 THEN S$=S$+RIGHT$(\"0\"+HEX$(PEEK(&HD100+B+I)),2)","50 NEXT:PRINT \"[M\";B+J;S$;\"]\":NEXT:NEXT","60 DATA 33,176,243,17,128,209,1,55,0,237,176,33,34,249,17,183,209,1,8,0,237,176,33,175,252,17,191,209,1,2,0,237,176,62,0,205,129,0,33,176,243,17,0,209,1,55,0,237,176,33,34,249,17,55,209,1,8,0,237,176,33,175,252,17,63,209,1,2,0,237,176,201","RUN"]]
+    ],
+    "params":{"batch":false,"boot":8.0,"cap_gap":2.5,"capture":"screen","cart":null,"cassette":null,"diska":null,"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":["","SCREEN 0"],"run_gap":10.0,"sentinel":null,"sentinel_capture":false,"step":3.0,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     "[M 0 25180E0000000000080000000000180020000000]                                  [M 20 1B0038001800200000001B003800080000000000]                                 [M 40 1B0038010101FF00E80200003607F40000000800]                                 [M 60 38001B0000]                       [M 128 25180E0000000000080000000000180020000000]                                [M 148 1B0038001800200000001B003800080000000000]                                [M 168 1B0038010101FF00F00000010000F40000000800]                                [M 188 38001B0000]                      Ok                                                                                                                                                                                                                                                                                                                                                                      color   auto    goto    list    run     "
+    ]
+   },
+   {
+    "cases":[
+     ["direct",["NEW","10 SCREEN 0:CLEAR 200,&HCFFF","20 FOR I=0 TO 71:READ X:POKE &HD000+I,X:NEXT","30 DEFUSR=&HD000:Q=USR(0):SCREEN 0:WIDTH 40","40 FOR B=0 TO 128 STEP 128:FOR J=0 TO 64 STEP 20:S$=\"\":FOR I=J TO J+19:IF I<65 THEN S$=S$+RIGHT$(\"0\"+HEX$(PEEK(&HD100+B+I)),2)","50 NEXT:PRINT \"[M\";B+J;S$;\"]\":NEXT:NEXT","60 DATA 33,176,243,17,128,209,1,55,0,237,176,33,34,249,17,183,209,1,8,0,237,176,33,175,252,17,191,209,1,2,0,237,176,62,0,205,95,0,33,176,243,17,0,209,1,55,0,237,176,33,34,249,17,55,209,1,8,0,237,176,33,175,252,17,63,209,1,2,0,237,176,201","RUN"]]
+    ],
+    "params":{"batch":false,"boot":8.0,"cap_gap":2.5,"capture":"screen","cart":null,"cassette":null,"diska":null,"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":["","SCREEN 0"],"run_gap":10.0,"sentinel":null,"sentinel_capture":false,"step":3.0,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     "[M 0 25180E0000000000080000000000180020000000]                                  [M 20 1B0038001800200000001B003800080000000000]                                 [M 40 1B0038010101FF00F00000010000F40000000800]                                 [M 60 38001B0000]                       [M 128 25180E0000000000080000000000180020000000]                                [M 148 1B0038001800200000001B003800080000000000]                                [M 168 1B0038010101FF00F00000010000F40000000800]                                [M 188 38001B0000]                      Ok                                                                                                                                                                                                                                                                                                                                                                      color   auto    goto    list    run     "
+    ]
+   },
+   {
+    "cases":[
+     ["direct",["NEW","10 SCREEN 0:CLEAR 200,&HCFFF","20 FOR I=0 TO 71:READ X:POKE &HD000+I,X:NEXT","30 DEFUSR=&HD000:Q=USR(0):SCREEN 0:WIDTH 40","40 FOR B=0 TO 128 STEP 128:FOR J=0 TO 64 STEP 20:S$=\"\":FOR I=J TO J+19:IF I<65 THEN S$=S$+RIGHT$(\"0\"+HEX$(PEEK(&HD100+B+I)),2)","50 NEXT:PRINT \"[M\";B+J;S$;\"]\":NEXT:NEXT","60 DATA 33,176,243,17,128,209,1,55,0,237,176,33,34,249,17,183,209,1,8,0,237,176,33,175,252,17,191,209,1,2,0,237,176,62,1,205,95,0,33,176,243,17,0,209,1,55,0,237,176,33,34,249,17,55,209,1,8,0,237,176,33,175,252,17,63,209,1,2,0,237,176,201","RUN"]]
+    ],
+    "params":{"batch":false,"boot":8.0,"cap_gap":2.5,"capture":"screen","cart":null,"cassette":null,"diska":null,"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":["","SCREEN 0"],"run_gap":10.0,"sentinel":null,"sentinel_capture":false,"step":3.0,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     "[M 0 1D180E0000000000080000000000180020000000]                                  [M 20 1B0038001800200000001B003800080000000000]                                 [M 40 1B0038010101FF00E00680003607040018000000]                                 [M 60 38001B0101]                       [M 128 25180E0000000000080000000000180020000000]                                [M 148 1B0038001800200000001B003800080000000000]                                [M 168 1B0038010101FF00F00000010000F40000000800]                                [M 188 38001B0000]                      Ok                                                                                                                                                                                                                                                                                                                                                                      color   auto    goto    list    run     "
+    ]
+   },
+   {
+    "cases":[
+     ["direct",["NEW","10 SCREEN 0:CLEAR 200,&HCFFF","20 FOR I=0 TO 71:READ X:POKE &HD000+I,X:NEXT","30 DEFUSR=&HD000:Q=USR(0):SCREEN 0:WIDTH 40","40 FOR B=0 TO 128 STEP 128:FOR J=0 TO 64 STEP 20:S$=\"\":FOR I=J TO J+19:IF I<65 THEN S$=S$+RIGHT$(\"0\"+HEX$(PEEK(&HD100+B+I)),2)","50 NEXT:PRINT \"[M\";B+J;S$;\"]\":NEXT:NEXT","60 DATA 33,176,243,17,128,209,1,55,0,237,176,33,34,249,17,183,209,1,8,0,237,176,33,175,252,17,191,209,1,2,0,237,176,62,2,205,95,0,33,176,243,17,0,209,1,55,0,237,176,33,34,249,17,55,209,1,8,0,237,176,33,175,252,17,63,209,1,2,0,237,176,201","RUN"]]
+    ],
+    "params":{"batch":false,"boot":8.0,"cap_gap":2.5,"capture":"screen","cart":null,"cassette":null,"diska":null,"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":["","SCREEN 0"],"run_gap":10.0,"sentinel":null,"sentinel_capture":false,"step":3.0,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     "[M 0 25180E0000000000080000000000180020000000]                                  [M 20 1B0038001800200000001B003800080000000000]                                 [M 40 1B0038010101FF02E006FF033607040000000800]                                 [M 60 38001B0200]                       [M 128 25180E0000000000080000000000180020000000]                                [M 148 1B0038001800200000001B003800080000000000]                                [M 168 1B0038010101FF00F00000010000F40000000800]                                [M 188 38001B0000]                      Ok                                                                                                                                                                                                                                                                                                                                                                      color   auto    goto    list    run     "
+    ]
+   },
+   {
+    "cases":[
+     ["direct",["NEW","10 SCREEN 0:CLEAR 200,&HCFFF","20 FOR I=0 TO 71:READ X:POKE &HD000+I,X:NEXT","30 DEFUSR=&HD000:Q=USR(0):SCREEN 0:WIDTH 40","40 FOR B=0 TO 128 STEP 128:FOR J=0 TO 64 STEP 20:S$=\"\":FOR I=J TO J+19:IF I<65 THEN S$=S$+RIGHT$(\"0\"+HEX$(PEEK(&HD100+B+I)),2)","50 NEXT:PRINT \"[M\";B+J;S$;\"]\":NEXT:NEXT","60 DATA 33,176,243,17,128,209,1,55,0,237,176,33,34,249,17,183,209,1,8,0,237,176,33,175,252,17,191,209,1,2,0,237,176,62,3,205,95,0,33,176,243,17,0,209,1,55,0,237,176,33,34,249,17,55,209,1,8,0,237,176,33,175,252,17,63,209,1,2,0,237,176,201","RUN"]]
+    ],
+    "params":{"batch":false,"boot":8.0,"cap_gap":2.5,"capture":"screen","cart":null,"cassette":null,"diska":null,"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":["","SCREEN 0"],"run_gap":10.0,"sentinel":null,"sentinel_capture":false,"step":3.0,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     "[M 0 25180E0000000000080000000000180020000000]                                  [M 20 1B0038001800200000001B003800080000000000]                                 [M 40 1B0038010101FF00E80200003607040000000800]                                 [M 60 38001B0300]                       [M 128 25180E0000000000080000000000180020000000]                                [M 148 1B0038001800200000001B003800080000000000]                                [M 168 1B0038010101FF00F00000010000F40000000800]                                [M 188 38001B0000]                      Ok                                                                                                                                                                                                                                                                                                                                                                      color   auto    goto    list    run     "
+    ]
+   }
+  ]
+ }
+}

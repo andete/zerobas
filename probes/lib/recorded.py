@@ -43,7 +43,7 @@ is given (probe_refcache.direct_inputs); a launch made again in one process is i
 entry. A replay writes the files back and the caller's callback is never run.
 
 An entry is found by exact equality of machine, cases and params. Not the harness
-bytes, not the openMSX version. params holds every run_cases keyword that changes
+bytes, not the openMSX version, not the path of the openMSX binary (the `omsx` parameter). params holds every run_cases keyword that changes
 what the machine is given or how the screen is read, with its default applied; only
 `timeout`, a limit on the wait, is left out. Keys are sorted and the indent is one,
 so re-recording shows in git as a readable diff of only the lines that moved.
@@ -129,6 +129,8 @@ def _entry_key(cases, params):
     what the machine can see of them (probe_refcache's own rules), so the same call
     on another run or another machine has the same key"""
     keyed = {k: rc._param_key(k, v) for k, v in params.items() if k not in _NOT_KEY}
+    if keyed.get("omsx"):
+        keyed["omsx"] = None            # which openMSX binary runs it is not part of what the machine is given
     text = rc._tmp_paths_by_bytes(json.dumps(
         {"cases": [[c[0], list(c[1])] for c in cases], "params": keyed},
         sort_keys=True, default=str))
@@ -235,12 +237,15 @@ def run(machine, cases, params, settle, live):
     if mode() == "record":
         before = rc.media_snapshot(params)
         result = live()
-        if not rc.storable(result):
-            sys.stderr.write(f"recorded: NOT RECORDED {name}: {machine}: first case "
-                             f"{cases[0][0] if cases else '<none>'!r} ({len(cases)} cases): "
-                             f"a blank or missing reading\n")
-            return result
         entry = {"cases": key["cases"], "params": key["params"], "result": rc._enc(result)}
+        if not rc.storable(result):
+            # A batch with a blank or missing reading is what the caller's self-heal acts on (run_differential
+            # re-runs each case that does not agree, one boot per case). The reading is kept, marked, so a replay
+            # hands the caller the same batch and the same re-runs follow; it is never what a verdict rests on.
+            entry["unread"] = True
+            sys.stderr.write(f"recorded: RECORDED UNREAD {name}: {machine}: first case "
+                             f"{cases[0][0] if cases else '<none>'!r} ({len(cases)} cases): "
+                             f"a blank or missing reading, kept for the caller's re-runs\n")
         media = rc.media_changes(before)
         if media:
             entry["media"] = media
@@ -398,7 +403,7 @@ def selftest() -> int:
     os.environ["ZEROBAS_RECORDED_SUITE"] = "synthetic"
     try:
         cases = [("a", ["PRINT 1"]), ("b", ["PRINT 2", "PRINT 3"])]
-        params = {"batch": True, "step": 2.5, "timeout": 5}
+        params = {"batch": True, "step": 2.5, "timeout": 5, "omsx": None}
         calls = []
 
         def live():
@@ -413,6 +418,8 @@ def selftest() -> int:
             and len(calls) == 1)
         arm("a timeout change still hits", run("M", cases, dict(params, timeout=99), None, live)
             == ["one", "uno"])
+        arm("the openMSX binary path is not part of the key",
+            run("M", cases, dict(params, omsx="/some/where/openmsx"), None, live) == ["one", "uno"])
         for label, c, p, m in (("a changed line", [("a", ["PRINT 9"]), cases[1]], params, "M"),
                                ("a changed param", cases, dict(params, batch=False), "M"),
                                ("another machine", cases, params, "N")):
@@ -434,6 +441,14 @@ def selftest() -> int:
         doc = _doc("synthetic")[1]
         arm("re-record replaces, not appends", len(doc["machines"]["M"]) == 1
             and doc["machines"]["M"][0]["result"] == ["two", "x"])
+        # a batch with a blank reading: kept, marked, and served as it was, so the caller's re-runs follow in replay
+        os.environ["ZEROBAS_RECORDED"] = "record"
+        cases_b = [("a", ["PRINT 7"]), ("b", ["PRINT 8"])]
+        run("M", cases_b, params, None, lambda: ["seven", ""])
+        arm("a blank reading is kept, marked unread", _doc("synthetic")[1]["machines"]["M"][-1].get("unread") is True)
+        os.environ["ZEROBAS_RECORDED"] = "replay"
+        arm("a replay serves the batch with its blank", run("M", cases_b, params, None, live) == ["seven", ""])
+        os.environ["ZEROBAS_RECORDED"] = "record"
         # a call that carries the caller's own temp files
         scratch = probe_tmp.tmp("recorded_selftest_files")
         os.makedirs(scratch, exist_ok=True)

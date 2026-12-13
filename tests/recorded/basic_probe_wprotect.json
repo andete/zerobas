@@ -1,0 +1,80 @@
+{
+ "format":1,
+ "machines":{
+  "National_CF-3300":[
+   {
+    "cases":[
+     ["direct",["NEW","10 ON ERROR GOTO 90","30 SAVE \"X.BAS\":PRINT\"[OK]\":END","90 PRINT\"[\";ERR;ERL;\"]\":END","RUN"]]
+    ],
+    "params":{"batch":false,"boot":14.0,"cap_gap":20.0,"capture":"screen","cart":null,"cassette":null,"diska":{"readonly":true,"sha256":"9d724234530dea8bf4420e4b719a5d78d19724febb3b680b8fc4c4565f6ae05d"},"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":["","SCREEN 0","CLS"],"run_gap":null,"sentinel":null,"sentinel_capture":false,"step":8.0,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     " Ok                                      NEW                                     Ok                                      10 ON ERROR GOTO 90                     30 SAVE \"X.BAS\":PRINT\"[OK]\":END         90 PRINT\"[\";ERR;ERL;\"]\":END             RUN                                     [ 68  30 ]                              Ok                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      color   auto    goto    list    run    "
+    ]
+   },
+   {
+    "cases":[
+     ["direct",["NEW","10 ON ERROR GOTO 90","20 OPEN \"HI.TXT\" FOR INPUT AS #1","30 SAVE \"X.BAS\":PRINT\"[OK]\":END","90 PRINT\"[\";ERR;ERL;\"]\":END","RUN"]]
+    ],
+    "params":{"batch":false,"boot":14.0,"cap_gap":20.0,"capture":"screen","cart":null,"cassette":null,"diska":{"readonly":true,"sha256":"9d724234530dea8bf4420e4b719a5d78d19724febb3b680b8fc4c4565f6ae05d"},"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":["","SCREEN 0","CLS"],"run_gap":null,"sentinel":null,"sentinel_capture":false,"step":8.0,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     " Ok                                      NEW                                     Ok                                      10 ON ERROR GOTO 90                     20 OPEN \"HI.TXT\" FOR INPUT AS #1        30 SAVE \"X.BAS\":PRINT\"[OK]\":END         90 PRINT\"[\";ERR;ERL;\"]\":END             RUN                                     [ 68  30 ]                              Ok                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              color   auto    goto    list    run    "
+    ]
+   },
+   {
+    "cases":[
+     ["direct",["NEW","10 ON ERROR GOTO 90","20 OPEN \"HI.TXT\" FOR INPUT AS #1","30 SAVE \"X.BAS\",A:PRINT\"[OK]\":END","90 PRINT\"[\";ERR;ERL;\"]\":END","RUN"]]
+    ],
+    "params":{"batch":false,"boot":14.0,"cap_gap":20.0,"capture":"screen","cart":null,"cassette":null,"diska":{"readonly":true,"sha256":"9d724234530dea8bf4420e4b719a5d78d19724febb3b680b8fc4c4565f6ae05d"},"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":["","SCREEN 0","CLS"],"run_gap":null,"sentinel":null,"sentinel_capture":false,"step":8.0,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     " Ok                                      NEW                                     Ok                                      10 ON ERROR GOTO 90                     20 OPEN \"HI.TXT\" FOR INPUT AS #1        30 SAVE \"X.BAS\",A:PRINT\"[OK]\":END       90 PRINT\"[\";ERR;ERL;\"]\":END             RUN                                     [ 68  30 ]                              Ok                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              color   auto    goto    list    run    "
+    ]
+   },
+   {
+    "cases":[
+     ["direct",["NEW","10 ON ERROR GOTO 90","20 OPEN \"HI.TXT\" FOR INPUT AS #1","30 BSAVE \"X.BIN\",&HC000,&HC010:PRINT\"[OK]\":END","90 PRINT\"[\";ERR;ERL;\"]\":END","RUN"]]
+    ],
+    "params":{"batch":false,"boot":14.0,"cap_gap":20.0,"capture":"screen","cart":null,"cassette":null,"diska":{"readonly":true,"sha256":"9d724234530dea8bf4420e4b719a5d78d19724febb3b680b8fc4c4565f6ae05d"},"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":["","SCREEN 0","CLS"],"run_gap":null,"sentinel":null,"sentinel_capture":false,"step":8.0,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     " Ok                                      NEW                                     Ok                                      10 ON ERROR GOTO 90                     20 OPEN \"HI.TXT\" FOR INPUT AS #1        30 BSAVE \"X.BIN\",&HC000,&HC010:PRINT\"[O K]\":END                                 90 PRINT\"[\";ERR;ERL;\"]\":END             RUN                                     [ 68  30 ]                              Ok                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      color   auto    goto    list    run    "
+    ]
+   },
+   {
+    "cases":[
+     ["direct",["NEW","10 ON ERROR GOTO 90","20 OPEN \"HI.TXT\" FOR INPUT AS #1","30 COPY \"HI.TXT\" TO \"HJ.TXT\":PRINT\"[OK]\":END","90 PRINT\"[\";ERR;ERL;\"]\":END","RUN"]]
+    ],
+    "params":{"batch":false,"boot":14.0,"cap_gap":20.0,"capture":"screen","cart":null,"cassette":null,"diska":{"readonly":true,"sha256":"9d724234530dea8bf4420e4b719a5d78d19724febb3b680b8fc4c4565f6ae05d"},"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":["","SCREEN 0","CLS"],"run_gap":null,"sentinel":null,"sentinel_capture":false,"step":8.0,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     " Ok                                      NEW                                     Ok                                      10 ON ERROR GOTO 90                     20 OPEN \"HI.TXT\" FOR INPUT AS #1        30 COPY \"HI.TXT\" TO \"HJ.TXT\":PRINT\"[OK] \":END                                   90 PRINT\"[\";ERR;ERL;\"]\":END             RUN                                     [ 64  30 ]                              Ok                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      color   auto    goto    list    run    "
+    ]
+   },
+   {
+    "cases":[
+     ["direct",["NEW","10 ON ERROR GOTO 90","20 OPEN \"HI.TXT\" FOR INPUT AS #1","30 NAME \"HI.TXT\" AS \"HJ.TXT\":PRINT\"[OK]\":END","90 PRINT\"[\";ERR;ERL;\"]\":END","RUN"]]
+    ],
+    "params":{"batch":false,"boot":14.0,"cap_gap":20.0,"capture":"screen","cart":null,"cassette":null,"diska":{"readonly":true,"sha256":"9d724234530dea8bf4420e4b719a5d78d19724febb3b680b8fc4c4565f6ae05d"},"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":["","SCREEN 0","CLS"],"run_gap":null,"sentinel":null,"sentinel_capture":false,"step":8.0,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     " Ok                                      NEW                                     Ok                                      10 ON ERROR GOTO 90                     20 OPEN \"HI.TXT\" FOR INPUT AS #1        30 NAME \"HI.TXT\" AS \"HJ.TXT\":PRINT\"[OK] \":END                                   90 PRINT\"[\";ERR;ERL;\"]\":END             RUN                                     [ 64  30 ]                              Ok                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      color   auto    goto    list    run    "
+    ]
+   },
+   {
+    "cases":[
+     ["direct",["NEW","5 MAXFILES=2","10 ON ERROR GOTO 90","20 OPEN \"HI.TXT\" FOR INPUT AS #1","30 OPEN \"Y.TXT\" FOR OUTPUT AS #2:PRINT\"[OK]\":END","90 PRINT\"[\";ERR;ERL;\"]\":END","RUN"]]
+    ],
+    "params":{"batch":false,"boot":14.0,"cap_gap":20.0,"capture":"screen","cart":null,"cassette":null,"diska":{"readonly":true,"sha256":"9d724234530dea8bf4420e4b719a5d78d19724febb3b680b8fc4c4565f6ae05d"},"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":["","SCREEN 0","CLS"],"run_gap":null,"sentinel":null,"sentinel_capture":false,"step":8.0,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     " Ok                                      NEW                                     Ok                                      5 MAXFILES=2                            10 ON ERROR GOTO 90                     20 OPEN \"HI.TXT\" FOR INPUT AS #1        30 OPEN \"Y.TXT\" FOR OUTPUT AS #2:PRINT\" [OK]\":END                               90 PRINT\"[\";ERR;ERL;\"]\":END             RUN                                     [ 68  30 ]                              Ok                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              color   auto    goto    list    run    "
+    ]
+   },
+   {
+    "cases":[
+     ["direct",["NEW","10 ON ERROR GOTO 90","20 OPEN \"HI.TXT\" FOR INPUT AS #1","30 SAVE \"Y.BAS\"","40 CLOSE:OPEN \"Y.BAS\" FOR INPUT AS #1:A$=INPUT$(1,#1):PRINT\"[\";ASC(A$);\"]\":END","90 PRINT\"[\";ERR;ERL;\"]\":END","RUN"]]
+    ],
+    "media":{"diska":"eNrt1ztPFFEYBuDDcluuC4iKeBsGCkiQREhMhMRkSYjQiIE1AQyFRoxGFAOdNouGwk4LEksrCysKKytaO/wJ2lpoS8O6XEQw9KPs8xQnmfPOJCff5Dsz5/vW65mRifHh7GQUUqmykHoa3lVuloeakAohbHwOHGO3PmwWCuU/C/uUBKBE2P8BSlNuZDIXFQ2P3YgOJ8XzXzqE0bFoR24q91deEdqL482J8etHP18Zrh7Mtw+Yh1SFpr28/8i8OjTv5QNH5umQKY7Tu8vbzg+lHema8NLrBQAA2FeWsFTCyhNWkbDKhFUlrDph6YTVJKw2YXUJq09YQ8IaE5ZJWFPCRufm5xei+4sLj6Nnc4sLd+8sXbr3cOlRR0OtfyM47rbC+uX1sH5tpj9sHJhu2wplqfKKyqrqdE1tXX1DY6apueVE68lTp9vOtJ89d/7CRaWD/16hMV8b3kb1qY3ezHPlgNLq/8xu/4cvvfX6H0qs/xuK/f8mvj3wYDZWDSjB7/9q9D56FTXOhNCdbw1rUTw61pebysXRi2glyk5GnS3hSv5C+BTF033D2ck4PMl3h4+Da7+v/9w3mO36sdLV3dLb2dIzWNxW4qHCane2q2cono0Hl8NyfibszH4b+ro3BQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAMA/7RfXv7wV"},
+    "params":{"batch":false,"boot":14.0,"cap_gap":20.0,"capture":"screen","cart":null,"cassette":null,"diska":{"sha256":"9d724234530dea8bf4420e4b719a5d78d19724febb3b680b8fc4c4565f6ae05d"},"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":["","SCREEN 0","CLS"],"run_gap":null,"sentinel":null,"sentinel_capture":false,"step":8.0,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     " Ok                                      NEW                                     Ok                                      10 ON ERROR GOTO 90                     20 OPEN \"HI.TXT\" FOR INPUT AS #1        30 SAVE \"Y.BAS\"                         40 CLOSE:OPEN \"Y.BAS\" FOR INPUT AS #1:A $=INPUT$(1,#1):PRINT\"[\";ASC(A$);\"]\":END                                         90 PRINT\"[\";ERR;ERL;\"]\":END             RUN                                     [ 255 ]                                 Ok                                                                                                                                                                                                                                                                                                                                                                                                                                                      color   auto    goto    list    run    "
+    ]
+   }
+  ]
+ }
+}

@@ -106,8 +106,9 @@ jobs:
 
   # Recorded reference answers (tests/recorded/, probes/lib/recorded.py): the suites whose VG-8020 and CF-3300
   # answers are recorded run here against this build, with no reference ROM -- zerobas under openMSX from apt,
-  # each reference answer read from the repository.
-  recorded:
+  # each reference answer read from the repository. The suites (and those with no reference machine at all, which
+  # need no recording) are split over two jobs of about the same run time, so a push waits for half of them.
+  recorded-a:
     if: ${{ github.event_name != 'workflow_dispatch' || inputs.target == 'both' || inputs.target == 'linux' }}
     runs-on: ubuntu-latest
     steps:
@@ -131,49 +132,89 @@ jobs:
           mkdir -p ~/.openMSX/share/machines   # the installer writes into openMSX's user folder; a fresh runner has none yet
           make repack-machine disk/test720.dsk disk/empty720.dsk CBIOS=../cbios
 
-      # One make, four jobs at a time (the runner has four cores): every suite whose reference answers are recorded
-      # (replay: no reference ROM is booted) plus the suites that have no reference machine at all (banner ..
-      # seqmix, which need none; the switch is harmless to them). -k runs the rest after a red; --output-sync keeps
-      # each suite's output together in the log.
+      # One make, four jobs at a time (the runner has four cores): the first half of the recorded and zerobas-only suites (replay: no reference ROM is booted).
+      # -k runs the rest after a red; --output-sync keeps each suite's output together in the log.
       - name: recorded and zerobas-only suites, 4 at a time
         run: |
           ZEROBAS_RECORDED=replay make -j4 -k --output-sync=target \
-          prec-acceptance kwsweep strparen-acceptance error-trap-acceptance cursor-acceptance \
-          logicops-acceptance tapebios-acceptance error-acceptance str-domain-acceptance basicrom-acceptance \
-          arrdim-acceptance direct-ctrl-acceptance curgeo-acceptance onerr0-acceptance diskfull-acceptance \
-          nohash-acceptance savetail-acceptance loadtail-acceptance tapetail-acceptance drvinf-acceptance \
-          clmlst-acceptance f37dterm-acceptance runtail-acceptance savedate-acceptance p1multi-acceptance \
-          endclose-acceptance putdir-acceptance listflt-acceptance namegate-acceptance nxary-acceptance \
-          prnumwrap-acceptance officialcell-acceptance initio-acceptance catusr-acceptance blds-acceptance \
-          readvar-acceptance lpterrnl-acceptance filesnl-acceptance dskmsg-acceptance forvar-acceptance \
-          nxlist-acceptance casprdir-acceptance casbaud-acceptance banner-acceptance txtceil-acceptance \
-          runline-acceptance keystr-acceptance loc-acceptance dskio-acceptance copy-acceptance \
-          screditor-acceptance nodiskerr-acceptance parennest-acceptance graphics-floor-acceptance \
-          subrom-acceptance cas-ascii-acceptance fdcdi-acceptance fdcmasked-acceptance seqmix-acceptance \
-          synchr-acceptance slotregs-acceptance fnram-acceptance diskfre-acceptance fcb0-acceptance subsig-acceptance \
-          bootkeys-acceptance litref-acceptance asavechan-acceptance asavedev-acceptance deepexpr-acceptance \
-          rg7-acceptance ampb-acceptance bloadrtail-acceptance bsavevar-acceptance fcbhdr-acceptance \
-          inpredo-acceptance namecase-acceptance resnext-acceptance casbrk-acceptance nameord-acceptance \
-          readerl-acceptance readref-acceptance trapstmt-acceptance casdirect-acceptance castype-acceptance \
-          dimedge-acceptance nodiskverbs-acceptance posdummy-acceptance recauto-acceptance tapionlead-acceptance \
-          usrdef-acceptance casbin-acceptance filesbare-acceptance locarg-acceptance tanbig-acceptance \
-          dskib-acceptance nodiskopen-acceptance binfre-acceptance clearclose-acceptance \
-          penderr-acceptance screenerr-acceptance ifsem-acceptance catterm-acceptance programs-acceptance \
-          key-trap-acceptance strig-trap-acceptance eofcas-acceptance bootkey-acceptance \
-          pustardol-acceptance concat3-acceptance \
-          argspace-acceptance asciidigit-acceptance autorun-acceptance biosclr-acceptance \
-          biosvram-acceptance casquote-acceptance catcopy-acceptance cloadverr-acceptance \
-          ctrlkeys-acceptance errtxt60-acceptance expwrap-acceptance fldary-acceptance fullclash-acceptance \
-          gcdi-acceptance inputary-acceptance inputcont-acceptance inputdn-acceptance \
-          interval-trap-acceptance keyrepaint-acceptance keyshift-acceptance lineerr-acceptance \
-          lof-acceptance nodev-acceptance playarr-acceptance playeq-acceptance playqueue-acceptance \
-          postty-acceptance prstr2x-acceptance prstrfn-acceptance puneglead-acceptance pustype-acceptance \
-          putiny-acceptance readflt-acceptance relspace-acceptance resetboot-acceptance \
-          resnextend-acceptance savedev-acceptance sessions-acceptance sprite-trap-acceptance \
-          stmtpend-acceptance stop-trap-acceptance tmfp-acceptance usrstr-acceptance CBIOS=../cbios
+          prec-acceptance error-trap-acceptance cursor-acceptance tapebios-acceptance str-domain-acceptance \
+          direct-ctrl-acceptance onerr0-acceptance nohash-acceptance loadtail-acceptance drvinf-acceptance \
+          clmlst-acceptance f37dterm-acceptance runtail-acceptance p1multi-acceptance endclose-acceptance \
+          initio-acceptance blds-acceptance readvar-acceptance casbaud-acceptance runline-acceptance \
+          loc-acceptance copy-acceptance nodiskerr-acceptance graphics-floor-acceptance fdcdi-acceptance \
+          fdcmasked-acceptance diskfre-acceptance subsig-acceptance bootkeys-acceptance litref-acceptance \
+          asavechan-acceptance deepexpr-acceptance bsavevar-acceptance fcbhdr-acceptance inpredo-acceptance \
+          namecase-acceptance nameord-acceptance readerl-acceptance readref-acceptance trapstmt-acceptance \
+          casdirect-acceptance posdummy-acceptance recauto-acceptance usrdef-acceptance filesbare-acceptance \
+          tanbig-acceptance clearclose-acceptance ifsem-acceptance catterm-acceptance key-trap-acceptance \
+          strig-trap-acceptance bootkey-acceptance pustardol-acceptance concat3-acceptance argspace-acceptance \
+          casquote-acceptance catcopy-acceptance cloadverr-acceptance ctrlkeys-acceptance expwrap-acceptance \
+          fldary-acceptance gcdi-acceptance inputary-acceptance keyrepaint-acceptance keyshift-acceptance \
+          lineerr-acceptance lof-acceptance nodev-acceptance playeq-acceptance pustype-acceptance \
+          putiny-acceptance readflt-acceptance savedev-acceptance tmfp-acceptance math-acceptance \
+          intarg-acceptance abort-acceptance trapdepth-acceptance trapsvc-acceptance ctlcross-acceptance \
+          ctllim-acceptance iscntc-acceptance outdlp-acceptance strtms-acceptance namspc-acceptance \
+          cassave-acceptance castail-acceptance wprotect-acceptance deffn-acceptance editverb-acceptance \
+          nodisk-acceptance pusing-acceptance lvfix-acceptance width-acceptance biosflags-acceptance \
+          biosmode-acceptance biosvdp-acceptance biosq-acceptance dout-acceptance pulong-acceptance \
+          basicint-acceptance loaddi-acceptance caswbrk-acceptance opengrp-acceptance instr128-acceptance \
+          phydioerr-acceptance CBIOS=../cbios
+
+  recorded-b:
+    if: ${{ github.event_name != 'workflow_dispatch' || inputs.target == 'both' || inputs.target == 'linux' }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.x"
+
+      - name: Install pasmo and openMSX
+        run: sudo apt-get update && sudo apt-get install -y pasmo openmsx && openmsx -v | head -1
+
+      - name: C-BIOS at the pinned revision
+        run: |
+          git clone -q https://github.com/cbios/cbios.git ../cbios
+          rev=$(python3 -c "import sys; sys.path.insert(0, 'tools'); import build_repacked_cbios as b; print(b.PINNED_TAG)")
+          git -C ../cbios checkout -q "$rev"
+
+      - name: Build and install the zerobas machines
+        run: |
+          mkdir -p ~/.openMSX/share/machines   # the installer writes into openMSX's user folder; a fresh runner has none yet
+          make repack-machine disk/test720.dsk disk/empty720.dsk CBIOS=../cbios
+
+      # One make, four jobs at a time (the runner has four cores): the second half (replay: no reference ROM is booted).
+      # -k runs the rest after a red; --output-sync keeps each suite's output together in the log.
+      - name: recorded and zerobas-only suites, 4 at a time
+        run: |
+          ZEROBAS_RECORDED=replay make -j4 -k --output-sync=target \
+          kwsweep strparen-acceptance logicops-acceptance error-acceptance basicrom-acceptance \
+          arrdim-acceptance curgeo-acceptance diskfull-acceptance savetail-acceptance tapetail-acceptance \
+          savedate-acceptance putdir-acceptance listflt-acceptance namegate-acceptance nxary-acceptance \
+          prnumwrap-acceptance officialcell-acceptance catusr-acceptance lpterrnl-acceptance filesnl-acceptance \
+          dskmsg-acceptance forvar-acceptance nxlist-acceptance casprdir-acceptance banner-acceptance \
+          txtceil-acceptance keystr-acceptance dskio-acceptance screditor-acceptance parennest-acceptance \
+          subrom-acceptance cas-ascii-acceptance seqmix-acceptance synchr-acceptance slotregs-acceptance \
+          fnram-acceptance fcb0-acceptance asavedev-acceptance rg7-acceptance ampb-acceptance \
+          bloadrtail-acceptance resnext-acceptance casbrk-acceptance castype-acceptance dimedge-acceptance \
+          nodiskverbs-acceptance tapionlead-acceptance casbin-acceptance locarg-acceptance dskib-acceptance \
+          nodiskopen-acceptance binfre-acceptance penderr-acceptance screenerr-acceptance programs-acceptance \
+          eofcas-acceptance asciidigit-acceptance autorun-acceptance biosclr-acceptance biosvram-acceptance \
+          errtxt60-acceptance fullclash-acceptance inputcont-acceptance inputdn-acceptance \
+          interval-trap-acceptance playarr-acceptance playqueue-acceptance postty-acceptance prstr2x-acceptance \
+          prstrfn-acceptance puneglead-acceptance relspace-acceptance resetboot-acceptance \
+          resnextend-acceptance sessions-acceptance sprite-trap-acceptance stmtpend-acceptance \
+          stop-trap-acceptance usrstr-acceptance float-acceptance array-acceptance graphics-acceptance \
+          clearpool-acceptance stackpool-acceptance biosregs-acceptance paintbios-acceptance \
+          catalias-acceptance inpquote-acceptance time-acceptance arylv-acceptance badfnum-acceptance \
+          fldwidth-acceptance linemax-acceptance lnblank-acceptance lnblank-say-acceptance lptverb-acceptance \
+          lrvar-acceptance play-acceptance tgtspc-acceptance biostext-acceptance grphed-acceptance \
+          bloadofs-acceptance recbig-acceptance wszero-acceptance casrbrk-acceptance string-acceptance \
+          missing-acceptance CBIOS=../cbios
 
   # Windows and macOS prove that zerobas BUILDS on their toolchains; the tests run once, on Linux (the `linux`
-  # and `recorded` jobs), so a push does not pay for the same tests three times.
+  # and `recorded-a` / `recorded-b` jobs), so a push does not pay for the same tests three times.
   windows:
     if: ${{ github.event_name != 'workflow_dispatch' || inputs.target == 'both' || inputs.target == 'windows' }}
     runs-on: windows-latest
