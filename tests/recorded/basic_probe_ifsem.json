@@ -1,0 +1,569 @@
+{
+ "format":1,
+ "machines":{
+  "National_CF-3300":[
+   {
+    "cases":[
+     ["direct",["","SCREEN 0","NEW","10 ON ERROR GOTO 900","20 IF 1 THEN A=1 ELSE A=2","60 CLS:PRINT\"[\";A;\"]\":POKE&HE000,255:END","900 CLS:PRINT\"[ERR\";ERR;\"AT\";ERL;\"]\":POKE&HE000,255:END","RUN"]]
+    ],
+    "params":{"batch":false,"boot":14.0,"cap_gap":10.0,"capture":"screen","cart":null,"cassette":null,"diska":null,"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":[],"run_gap":25.0,"sentinel":[57344,255],"sentinel_capture":true,"step":8.0,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     " [ 1 ]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   color   auto    goto    list    run    "
+    ],
+    "settle":{"__d__":[["marks",{"__d__":[[0,[{"__t__":[86.05315033055876,255]}]]]}],["sentinel",{"__d__":[[0,86.05315033055876]]}]]}
+   },
+   {
+    "cases":[
+     ["direct",["","SCREEN 0","NEW","10 ON ERROR GOTO 900","20 IF 0 THEN A=1 ELSE A=2","60 CLS:PRINT\"[\";A;\"]\":POKE&HE000,255:END","900 CLS:PRINT\"[ERR\";ERR;\"AT\";ERL;\"]\":POKE&HE000,255:END","RUN"]]
+    ],
+    "params":{"batch":false,"boot":14.0,"cap_gap":10.0,"capture":"screen","cart":null,"cassette":null,"diska":null,"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":[],"run_gap":25.0,"sentinel":[57344,255],"sentinel_capture":true,"step":8.0,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     " [ 2 ]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   color   auto    goto    list    run    "
+    ],
+    "settle":{"__d__":[["marks",{"__d__":[[0,[{"__t__":[86.05301595593853,255]}]]]}],["sentinel",{"__d__":[[0,86.05301595593853]]}]]}
+   },
+   {
+    "cases":[
+     ["direct",["","SCREEN 0","NEW","10 ON ERROR GOTO 900","20 A=9","30 IF 0 THEN A=1","60 CLS:PRINT\"[\";A;\"]\":POKE&HE000,255:END","900 CLS:PRINT\"[ERR\";ERR;\"AT\";ERL;\"]\":POKE&HE000,255:END","RUN"]]
+    ],
+    "params":{"batch":false,"boot":14.0,"cap_gap":10.0,"capture":"screen","cart":null,"cassette":null,"diska":null,"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":[],"run_gap":25.0,"sentinel":[57344,255],"sentinel_capture":true,"step":8.0,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     " [ 9 ]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   color   auto    goto    list    run    "
+    ],
+    "settle":{"__d__":[["marks",{"__d__":[[0,[{"__t__":[94.0542108005347,255]}]]]}],["sentinel",{"__d__":[[0,94.0542108005347]]}]]}
+   },
+   {
+    "cases":[
+     ["direct",["","SCREEN 0","NEW","10 ON ERROR GOTO 900","20 IF 1 GOTO 40","30 A=1","60 CLS:PRINT\"[\";\"unreached\";\"]\":POKE&HE000,255:END","900 CLS:PRINT\"[ERR\";ERR;\"AT\";ERL;\"]\":POKE&HE000,255:END","RUN"]]
+    ],
+    "params":{"batch":false,"boot":14.0,"cap_gap":10.0,"capture":"screen","cart":null,"cassette":null,"diska":null,"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":[],"run_gap":25.0,"sentinel":[57344,255],"sentinel_capture":true,"step":8.0,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     " [ERR 8 AT 20 ]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          color   auto    goto    list    run    "
+    ],
+    "settle":{"__d__":[["marks",{"__d__":[[0,[{"__t__":[94.05986431236371,255]}]]]}],["sentinel",{"__d__":[[0,94.05986431236371]]}]]}
+   },
+   {
+    "cases":[
+     ["direct",["","SCREEN 0","NEW","10 ON ERROR GOTO 900","20 IF .5 THEN A=1 ELSE A=2","60 CLS:PRINT\"[\";A;\"]\":POKE&HE000,255:END","900 CLS:PRINT\"[ERR\";ERR;\"AT\";ERL;\"]\":POKE&HE000,255:END","RUN"]]
+    ],
+    "params":{"batch":false,"boot":14.0,"cap_gap":10.0,"capture":"screen","cart":null,"cassette":null,"diska":null,"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":[],"run_gap":25.0,"sentinel":[57344,255],"sentinel_capture":true,"step":8.0,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     " [ 1 ]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   color   auto    goto    list    run    "
+    ],
+    "settle":{"__d__":[["marks",{"__d__":[[0,[{"__t__":[86.05326151787447,255]}]]]}],["sentinel",{"__d__":[[0,86.05326151787447]]}]]}
+   },
+   {
+    "cases":[
+     ["direct",["","SCREEN 0","NEW","10 ON ERROR GOTO 900","20 IF -.5 THEN A=1 ELSE A=2","60 CLS:PRINT\"[\";A;\"]\":POKE&HE000,255:END","900 CLS:PRINT\"[ERR\";ERR;\"AT\";ERL;\"]\":POKE&HE000,255:END","RUN"]]
+    ],
+    "params":{"batch":false,"boot":14.0,"cap_gap":10.0,"capture":"screen","cart":null,"cassette":null,"diska":null,"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":[],"run_gap":25.0,"sentinel":[57344,255],"sentinel_capture":true,"step":8.0,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     " [ 1 ]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   color   auto    goto    list    run    "
+    ],
+    "settle":{"__d__":[["marks",{"__d__":[[0,[{"__t__":[86.05345874964556,255]}]]]}],["sentinel",{"__d__":[[0,86.05345874964556]]}]]}
+   },
+   {
+    "cases":[
+     ["direct",["","SCREEN 0","NEW","10 ON ERROR GOTO 900","20 A$=\"X\"","30 IF A$ THEN B=1 ELSE B=2","60 CLS:PRINT\"[\";B;\"]\":POKE&HE000,255:END","900 CLS:PRINT\"[ERR\";ERR;\"AT\";ERL;\"]\":POKE&HE000,255:END","RUN"]]
+    ],
+    "params":{"batch":false,"boot":14.0,"cap_gap":10.0,"capture":"screen","cart":null,"cassette":null,"diska":null,"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":[],"run_gap":25.0,"sentinel":[57344,255],"sentinel_capture":true,"step":8.0,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     " [ERR 13 AT 30 ]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         color   auto    goto    list    run    "
+    ],
+    "settle":{"__d__":[["marks",{"__d__":[[0,[{"__t__":[94.06106697918311,255]}]]]}],["sentinel",{"__d__":[[0,94.06106697918311]]}]]}
+   },
+   {
+    "cases":[
+     ["direct",["","SCREEN 0","NEW","10 ON ERROR GOTO 900","20 A$=\"\"","30 IF A$ THEN B=1 ELSE B=2","60 CLS:PRINT\"[\";B;\"]\":POKE&HE000,255:END","900 CLS:PRINT\"[ERR\";ERR;\"AT\";ERL;\"]\":POKE&HE000,255:END","RUN"]]
+    ],
+    "params":{"batch":false,"boot":14.0,"cap_gap":10.0,"capture":"screen","cart":null,"cassette":null,"diska":null,"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":[],"run_gap":25.0,"sentinel":[57344,255],"sentinel_capture":true,"step":8.0,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     " [ERR 13 AT 30 ]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         color   auto    goto    list    run    "
+    ],
+    "settle":{"__d__":[["marks",{"__d__":[[0,[{"__t__":[94.06110692839452,255]}]]]}],["sentinel",{"__d__":[[0,94.06110692839452]]}]]}
+   },
+   {
+    "cases":[
+     ["direct",["","SCREEN 0","NEW","10 ON ERROR GOTO 900","20 IF \"X\" THEN B=1 ELSE B=2","60 CLS:PRINT\"[\";B;\"]\":POKE&HE000,255:END","900 CLS:PRINT\"[ERR\";ERR;\"AT\";ERL;\"]\":POKE&HE000,255:END","RUN"]]
+    ],
+    "params":{"batch":false,"boot":14.0,"cap_gap":10.0,"capture":"screen","cart":null,"cassette":null,"diska":null,"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":[],"run_gap":25.0,"sentinel":[57344,255],"sentinel_capture":true,"step":8.0,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     " [ERR 13 AT 20 ]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         color   auto    goto    list    run    "
+    ],
+    "settle":{"__d__":[["marks",{"__d__":[[0,[{"__t__":[86.05852475663806,255]}]]]}],["sentinel",{"__d__":[[0,86.05852475663806]]}]]}
+   },
+   {
+    "cases":[
+     ["direct",["","SCREEN 0","NEW","10 ON ERROR GOTO 900","20 B=9","30 IF 0 THEN IF 1 THEN B=1 ELSE B=2","60 CLS:PRINT\"[\";B;\"]\":POKE&HE000,255:END","900 CLS:PRINT\"[ERR\";ERR;\"AT\";ERL;\"]\":POKE&HE000,255:END","RUN"]]
+    ],
+    "params":{"batch":false,"boot":14.0,"cap_gap":10.0,"capture":"screen","cart":null,"cassette":null,"diska":null,"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":[],"run_gap":25.0,"sentinel":[57344,255],"sentinel_capture":true,"step":8.0,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     " [ 9 ]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   color   auto    goto    list    run    "
+    ],
+    "settle":{"__d__":[["marks",{"__d__":[[0,[{"__t__":[94.0550220768282,255]}]]]}],["sentinel",{"__d__":[[0,94.0550220768282]]}]]}
+   },
+   {
+    "cases":[
+     ["direct",["","SCREEN 0","NEW","10 ON ERROR GOTO 900","20 B=9","30 IF 1 THEN IF 0 THEN B=1 ELSE B=2","60 CLS:PRINT\"[\";B;\"]\":POKE&HE000,255:END","900 CLS:PRINT\"[ERR\";ERR;\"AT\";ERL;\"]\":POKE&HE000,255:END","RUN"]]
+    ],
+    "params":{"batch":false,"boot":14.0,"cap_gap":10.0,"capture":"screen","cart":null,"cassette":null,"diska":null,"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":[],"run_gap":25.0,"sentinel":[57344,255],"sentinel_capture":true,"step":8.0,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     " [ 2 ]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   color   auto    goto    list    run    "
+    ],
+    "settle":{"__d__":[["marks",{"__d__":[[0,[{"__t__":[94.05647226113933,255]}]]]}],["sentinel",{"__d__":[[0,94.05647226113933]]}]]}
+   },
+   {
+    "cases":[
+     ["direct",["","SCREEN 0","NEW","10 ON ERROR GOTO 900","20 B=9","30 IF 1 THEN IF 1 THEN B=1 ELSE B=2","60 CLS:PRINT\"[\";B;\"]\":POKE&HE000,255:END","900 CLS:PRINT\"[ERR\";ERR;\"AT\";ERL;\"]\":POKE&HE000,255:END","RUN"]]
+    ],
+    "params":{"batch":false,"boot":14.0,"cap_gap":10.0,"capture":"screen","cart":null,"cassette":null,"diska":null,"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":[],"run_gap":25.0,"sentinel":[57344,255],"sentinel_capture":true,"step":8.0,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     " [ 1 ]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   color   auto    goto    list    run    "
+    ],
+    "settle":{"__d__":[["marks",{"__d__":[[0,[{"__t__":[94.05652059130419,255]}]]]}],["sentinel",{"__d__":[[0,94.05652059130419]]}]]}
+   },
+   {
+    "cases":[
+     ["direct",["","SCREEN 0","NEW","10 ON ERROR GOTO 900","20 B=9","30 IF 0 THEN IF 1 THEN B=1 ELSE B=2:B=B+100","60 CLS:PRINT\"[\";B;\"]\":POKE&HE000,255:END","900 CLS:PRINT\"[ERR\";ERR;\"AT\";ERL;\"]\":POKE&HE000,255:END","RUN"]]
+    ],
+    "params":{"batch":false,"boot":14.0,"cap_gap":10.0,"capture":"screen","cart":null,"cassette":null,"diska":null,"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":[],"run_gap":25.0,"sentinel":[57344,255],"sentinel_capture":true,"step":8.0,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     " [ 9 ]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   color   auto    goto    list    run    "
+    ],
+    "settle":{"__d__":[["marks",{"__d__":[[0,[{"__t__":[102.05443624818237,255]}]]]}],["sentinel",{"__d__":[[0,102.05443624818237]]}]]}
+   },
+   {
+    "cases":[
+     ["direct",["","SCREEN 0","NEW","10 ON ERROR GOTO 900","20 B=9","30 IF 0 THEN IF 1 THEN B=1 ELSE B=2 ELSE B=3","60 CLS:PRINT\"[\";B;\"]\":POKE&HE000,255:END","900 CLS:PRINT\"[ERR\";ERR;\"AT\";ERL;\"]\":POKE&HE000,255:END","RUN"]]
+    ],
+    "params":{"batch":false,"boot":14.0,"cap_gap":10.0,"capture":"screen","cart":null,"cassette":null,"diska":null,"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":[],"run_gap":25.0,"sentinel":[57344,255],"sentinel_capture":true,"step":8.0,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     " [ 3 ]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   color   auto    goto    list    run    "
+    ],
+    "settle":{"__d__":[["marks",{"__d__":[[0,[{"__t__":[102.05561852134838,255]}]]]}],["sentinel",{"__d__":[[0,102.05561852134838]]}]]}
+   },
+   {
+    "cases":[
+     ["direct",["","SCREEN 0","NEW","10 ON ERROR GOTO 900","20 B=9","30 IF 0 THEN IF 0 THEN B=1 ELSE B=2 ELSE B=3","60 CLS:PRINT\"[\";B;\"]\":POKE&HE000,255:END","900 CLS:PRINT\"[ERR\";ERR;\"AT\";ERL;\"]\":POKE&HE000,255:END","RUN"]]
+    ],
+    "params":{"batch":false,"boot":14.0,"cap_gap":10.0,"capture":"screen","cart":null,"cassette":null,"diska":null,"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":[],"run_gap":25.0,"sentinel":[57344,255],"sentinel_capture":true,"step":8.0,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     " [ 3 ]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   color   auto    goto    list    run    "
+    ],
+    "settle":{"__d__":[["marks",{"__d__":[[0,[{"__t__":[102.05558276261368,255]}]]]}],["sentinel",{"__d__":[[0,102.05558276261368]]}]]}
+   },
+   {
+    "cases":[
+     ["direct",["","SCREEN 0","NEW","10 ON ERROR GOTO 900","20 B=9","30 IF 0 THEN B=1 ELSE B=3","60 CLS:PRINT\"[\";B;\"]\":POKE&HE000,255:END","900 CLS:PRINT\"[ERR\";ERR;\"AT\";ERL;\"]\":POKE&HE000,255:END","RUN"]]
+    ],
+    "params":{"batch":false,"boot":14.0,"cap_gap":10.0,"capture":"screen","cart":null,"cassette":null,"diska":null,"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":[],"run_gap":25.0,"sentinel":[57344,255],"sentinel_capture":true,"step":8.0,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     " [ 3 ]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   color   auto    goto    list    run    "
+    ],
+    "settle":{"__d__":[["marks",{"__d__":[[0,[{"__t__":[94.05578362613124,255]}]]]}],["sentinel",{"__d__":[[0,94.05578362613124]]}]]}
+   },
+   {
+    "cases":[
+     ["direct",["","SCREEN 0","NEW","10 ON ERROR GOTO 900","20 B=9","30 IF 0 THEN IF 1 THEN IF 1 THEN B=1 ELSE B=2 ELSE B=3 ELSE B=4","60 CLS:PRINT\"[\";B;\"]\":POKE&HE000,255:END","900 CLS:PRINT\"[ERR\";ERR;\"AT\";ERL;\"]\":POKE&HE000,255:END","RUN"]]
+    ],
+    "params":{"batch":false,"boot":14.0,"cap_gap":10.0,"capture":"screen","cart":null,"cassette":null,"diska":null,"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":[],"run_gap":25.0,"sentinel":[57344,255],"sentinel_capture":true,"step":8.0,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     " [ 4 ]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   color   auto    goto    list    run    "
+    ],
+    "settle":{"__d__":[["marks",{"__d__":[[0,[{"__t__":[102.05642979764187,255]}]]]}],["sentinel",{"__d__":[[0,102.05642979764187]]}]]}
+   },
+   {
+    "cases":[
+     ["direct",["","SCREEN 0","NEW","10 ON ERROR GOTO 900","20 B=9","30 IF 1 THEN IF 0 THEN IF 1 THEN B=1 ELSE B=2 ELSE B=3 ELSE B=4","60 CLS:PRINT\"[\";B;\"]\":POKE&HE000,255:END","900 CLS:PRINT\"[ERR\";ERR;\"AT\";ERL;\"]\":POKE&HE000,255:END","RUN"]]
+    ],
+    "params":{"batch":false,"boot":14.0,"cap_gap":10.0,"capture":"screen","cart":null,"cassette":null,"diska":null,"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":[],"run_gap":25.0,"sentinel":[57344,255],"sentinel_capture":true,"step":8.0,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     " [ 3 ]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   color   auto    goto    list    run    "
+    ],
+    "settle":{"__d__":[["marks",{"__d__":[[0,[{"__t__":[102.0568276135654,255]}]]]}],["sentinel",{"__d__":[[0,102.0568276135654]]}]]}
+   },
+   {
+    "cases":[
+     ["direct",["","SCREEN 0","NEW","10 ON ERROR GOTO 900","20 B=9","30 IF 0 THEN REM ELSE B=1","60 CLS:PRINT\"[\";B;\"]\":POKE&HE000,255:END","900 CLS:PRINT\"[ERR\";ERR;\"AT\";ERL;\"]\":POKE&HE000,255:END","RUN"]]
+    ],
+    "params":{"batch":false,"boot":14.0,"cap_gap":10.0,"capture":"screen","cart":null,"cassette":null,"diska":null,"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":[],"run_gap":25.0,"sentinel":[57344,255],"sentinel_capture":true,"step":8.0,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     " [ 9 ]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   color   auto    goto    list    run    "
+    ],
+    "settle":{"__d__":[["marks",{"__d__":[[0,[{"__t__":[94.05441836881502,255]}]]]}],["sentinel",{"__d__":[[0,94.05441836881502]]}]]}
+   },
+   {
+    "cases":[
+     ["direct",["","SCREEN 0","NEW","10 ON ERROR GOTO 900","20 B=9","30 IF 0 THEN 'X ELSE B=1","60 CLS:PRINT\"[\";B;\"]\":POKE&HE000,255:END","900 CLS:PRINT\"[ERR\";ERR;\"AT\";ERL;\"]\":POKE&HE000,255:END","RUN"]]
+    ],
+    "params":{"batch":false,"boot":14.0,"cap_gap":10.0,"capture":"screen","cart":null,"cassette":null,"diska":null,"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":[],"run_gap":25.0,"sentinel":[57344,255],"sentinel_capture":true,"step":8.0,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     " [ 9 ]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   color   auto    goto    list    run    "
+    ],
+    "settle":{"__d__":[["marks",{"__d__":[[0,[{"__t__":[94.05455218470503,255]}]]]}],["sentinel",{"__d__":[[0,94.05455218470503]]}]]}
+   },
+   {
+    "cases":[
+     ["direct",["","SCREEN 0","NEW","10 ON ERROR GOTO 900","20 B=9","30 IF 1 THEN REM ELSE B=1","60 CLS:PRINT\"[\";B;\"]\":POKE&HE000,255:END","900 CLS:PRINT\"[ERR\";ERR;\"AT\";ERL;\"]\":POKE&HE000,255:END","RUN"]]
+    ],
+    "params":{"batch":false,"boot":14.0,"cap_gap":10.0,"capture":"screen","cart":null,"cassette":null,"diska":null,"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":[],"run_gap":25.0,"sentinel":[57344,255],"sentinel_capture":true,"step":8.0,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     " [ 9 ]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   color   auto    goto    list    run    "
+    ],
+    "settle":{"__d__":[["marks",{"__d__":[[0,[{"__t__":[94.05439685770118,255]}]]]}],["sentinel",{"__d__":[[0,94.05439685770118]]}]]}
+   },
+   {
+    "cases":[
+     ["direct",["","SCREEN 0","NEW","10 ON ERROR GOTO 900","20 B=9","30 IF 0 GOTO 900 ELSE B=1","60 CLS:PRINT\"[\";B;\"]\":POKE&HE000,255:END","900 CLS:PRINT\"[ERR\";ERR;\"AT\";ERL;\"]\":POKE&HE000,255:END","RUN"]]
+    ],
+    "params":{"batch":false,"boot":14.0,"cap_gap":10.0,"capture":"screen","cart":null,"cassette":null,"diska":null,"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":[],"run_gap":25.0,"sentinel":[57344,255],"sentinel_capture":true,"step":8.0,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     " [ 1 ]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   color   auto    goto    list    run    "
+    ],
+    "settle":{"__d__":[["marks",{"__d__":[[0,[{"__t__":[94.05561405150654,255]}]]]}],["sentinel",{"__d__":[[0,94.05561405150654]]}]]}
+   },
+   {
+    "cases":[
+     ["direct",["","SCREEN 0","NEW","10 ON ERROR GOTO 900","20 B=9","30 IF 1 GOTO :B=1","60 CLS:PRINT\"[\";B;\"]\":POKE&HE000,255:END","900 CLS:PRINT\"[ERR\";ERR;\"AT\";ERL;\"]\":POKE&HE000,255:END","RUN"]]
+    ],
+    "params":{"batch":false,"boot":14.0,"cap_gap":10.0,"capture":"screen","cart":null,"cassette":null,"diska":null,"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":[],"run_gap":25.0,"sentinel":[57344,255],"sentinel_capture":true,"step":8.0,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     " [ 1 ]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   color   auto    goto    list    run    "
+    ],
+    "settle":{"__d__":[["marks",{"__d__":[[0,[{"__t__":[94.05540313084484,255]}]]]}],["sentinel",{"__d__":[[0,94.05540313084484]]}]]}
+   },
+   {
+    "cases":[
+     ["direct",["","SCREEN 0","NEW","10 ON ERROR GOTO 900","20 B=9","30 IF 1 GOTO B=2","60 CLS:PRINT\"[\";B;\"]\":POKE&HE000,255:END","900 CLS:PRINT\"[ERR\";ERR;\"AT\";ERL;\"]\":POKE&HE000,255:END","RUN"]]
+    ],
+    "params":{"batch":false,"boot":14.0,"cap_gap":10.0,"capture":"screen","cart":null,"cassette":null,"diska":null,"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":[],"run_gap":25.0,"sentinel":[57344,255],"sentinel_capture":true,"step":8.0,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     " [ 2 ]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   color   auto    goto    list    run    "
+    ],
+    "settle":{"__d__":[["marks",{"__d__":[[0,[{"__t__":[94.05524975939679,255]}]]]}],["sentinel",{"__d__":[[0,94.05524975939679]]}]]}
+   },
+   {
+    "cases":[
+     ["direct",["","SCREEN 0","NEW","10 ON ERROR GOTO 900","20 B=9","30 IF 1 GOTO ELSE B=3","60 CLS:PRINT\"[\";B;\"]\":POKE&HE000,255:END","900 CLS:PRINT\"[ERR\";ERR;\"AT\";ERL;\"]\":POKE&HE000,255:END","RUN"]]
+    ],
+    "params":{"batch":false,"boot":14.0,"cap_gap":10.0,"capture":"screen","cart":null,"cassette":null,"diska":null,"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":[],"run_gap":25.0,"sentinel":[57344,255],"sentinel_capture":true,"step":8.0,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     " [ 9 ]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   color   auto    goto    list    run    "
+    ],
+    "settle":{"__d__":[["marks",{"__d__":[[0,[{"__t__":[94.05431751800857,255]}]]]}],["sentinel",{"__d__":[[0,94.05431751800857]]}]]}
+   },
+   {
+    "cases":[
+     ["direct",["","SCREEN 0","NEW","10 ON ERROR GOTO 900","20 B=9","30 IF 0 THEN B=1 ELSE IF 1 THEN B=2 ELSE B=3","60 CLS:PRINT\"[\";B;\"]\":POKE&HE000,255:END","900 CLS:PRINT\"[ERR\";ERR;\"AT\";ERL;\"]\":POKE&HE000,255:END","RUN"]]
+    ],
+    "params":{"batch":false,"boot":14.0,"cap_gap":10.0,"capture":"screen","cart":null,"cassette":null,"diska":null,"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":[],"run_gap":25.0,"sentinel":[57344,255],"sentinel_capture":true,"step":8.0,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     " [ 2 ]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   color   auto    goto    list    run    "
+    ],
+    "settle":{"__d__":[["marks",{"__d__":[[0,[{"__t__":[102.05601633727191,255]}]]]}],["sentinel",{"__d__":[[0,102.05601633727191]]}]]}
+   },
+   {
+    "cases":[
+     ["direct",["","SCREEN 0","NEW","10 ON ERROR GOTO 900","20 B=9","30 IF 0 THEN B=1 ELSE IF 0 THEN B=2 ELSE B=3","60 CLS:PRINT\"[\";B;\"]\":POKE&HE000,255:END","900 CLS:PRINT\"[ERR\";ERR;\"AT\";ERL;\"]\":POKE&HE000,255:END","RUN"]]
+    ],
+    "params":{"batch":false,"boot":14.0,"cap_gap":10.0,"capture":"screen","cart":null,"cassette":null,"diska":null,"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":[],"run_gap":25.0,"sentinel":[57344,255],"sentinel_capture":true,"step":8.0,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     " [ 3 ]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   color   auto    goto    list    run    "
+    ],
+    "settle":{"__d__":[["marks",{"__d__":[[0,[{"__t__":[102.05588196265167,255]}]]]}],["sentinel",{"__d__":[[0,102.05588196265167]]}]]}
+   },
+   {
+    "cases":[
+     ["direct",["","SCREEN 0","NEW","10 ON ERROR GOTO 900","20 B=9","30 IF 1 THEN B=5 ELSE END","60 CLS:PRINT\"[\";B;\"]\":POKE&HE000,255:END","900 CLS:PRINT\"[ERR\";ERR;\"AT\";ERL;\"]\":POKE&HE000,255:END","RUN"]]
+    ],
+    "params":{"batch":false,"boot":14.0,"cap_gap":10.0,"capture":"screen","cart":null,"cassette":null,"diska":null,"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":[],"run_gap":25.0,"sentinel":[57344,255],"sentinel_capture":true,"step":8.0,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     " [ 5 ]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   color   auto    goto    list    run    "
+    ],
+    "settle":{"__d__":[["marks",{"__d__":[[0,[{"__t__":[94.05565539754353,255]}]]]}],["sentinel",{"__d__":[[0,94.05565539754353]]}]]}
+   }
+  ],
+  "Philips_VG_8020":[
+   {
+    "cases":[
+     ["direct",["NEW","10 ON ERROR GOTO 900","20 IF 1 THEN A=1 ELSE A=2","60 CLS:PRINT\"[\";A;\"]\":POKE&HE000,255:END","900 CLS:PRINT\"[ERR\";ERR;\"AT\";ERL;\"]\":POKE&HE000,255:END","RUN"]]
+    ],
+    "params":{"batch":false,"boot":8.0,"cap_gap":10.0,"capture":"screen","cart":null,"cassette":null,"diska":null,"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":[],"run_gap":25.0,"sentinel":[57344,255],"sentinel_capture":true,"step":8.0,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     "  [ 1 ]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   color  auto   goto   list   run       "
+    ],
+    "settle":{"__d__":[["marks",{"__d__":[[0,[{"__t__":[64.0487494919047,255]}]]]}],["sentinel",{"__d__":[[0,64.0487494919047]]}]]}
+   },
+   {
+    "cases":[
+     ["direct",["NEW","10 ON ERROR GOTO 900","20 IF 0 THEN A=1 ELSE A=2","60 CLS:PRINT\"[\";A;\"]\":POKE&HE000,255:END","900 CLS:PRINT\"[ERR\";ERR;\"AT\";ERL;\"]\":POKE&HE000,255:END","RUN"]]
+    ],
+    "params":{"batch":false,"boot":8.0,"cap_gap":10.0,"capture":"screen","cart":null,"cassette":null,"diska":null,"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":[],"run_gap":25.0,"sentinel":[57344,255],"sentinel_capture":true,"step":8.0,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     "  [ 2 ]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   color  auto   goto   list   run       "
+    ],
+    "settle":{"__d__":[["marks",{"__d__":[[0,[{"__t__":[64.04870116173983,255]}]]]}],["sentinel",{"__d__":[[0,64.04870116173983]]}]]}
+   },
+   {
+    "cases":[
+     ["direct",["NEW","10 ON ERROR GOTO 900","20 A=9","30 IF 0 THEN A=1","60 CLS:PRINT\"[\";A;\"]\":POKE&HE000,255:END","900 CLS:PRINT\"[ERR\";ERR;\"AT\";ERL;\"]\":POKE&HE000,255:END","RUN"]]
+    ],
+    "params":{"batch":false,"boot":8.0,"cap_gap":10.0,"capture":"screen","cart":null,"cassette":null,"diska":null,"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":[],"run_gap":25.0,"sentinel":[57344,255],"sentinel_capture":true,"step":8.0,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     "  [ 9 ]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   color  auto   goto   list   run       "
+    ],
+    "settle":{"__d__":[["marks",{"__d__":[[0,[{"__t__":[72.05028153019448,255]}]]]}],["sentinel",{"__d__":[[0,72.05028153019448]]}]]}
+   },
+   {
+    "cases":[
+     ["direct",["NEW","10 ON ERROR GOTO 900","20 IF 1 GOTO 40","30 A=1","60 CLS:PRINT\"[\";\"unreached\";\"]\":POKE&HE000,255:END","900 CLS:PRINT\"[ERR\";ERR;\"AT\";ERL;\"]\":POKE&HE000,255:END","RUN"]]
+    ],
+    "params":{"batch":false,"boot":8.0,"cap_gap":10.0,"capture":"screen","cart":null,"cassette":null,"diska":null,"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":[],"run_gap":25.0,"sentinel":[57344,255],"sentinel_capture":true,"step":8.0,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     "  [ERR 8 AT 20 ]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          color  auto   goto   list   run       "
+    ],
+    "settle":{"__d__":[["marks",{"__d__":[[0,[{"__t__":[72.05593504202349,255]}]]]}],["sentinel",{"__d__":[[0,72.05593504202349]]}]]}
+   },
+   {
+    "cases":[
+     ["direct",["NEW","10 ON ERROR GOTO 900","20 IF .5 THEN A=1 ELSE A=2","60 CLS:PRINT\"[\";A;\"]\":POKE&HE000,255:END","900 CLS:PRINT\"[ERR\";ERR;\"AT\";ERL;\"]\":POKE&HE000,255:END","RUN"]]
+    ],
+    "params":{"batch":false,"boot":8.0,"cap_gap":10.0,"capture":"screen","cart":null,"cassette":null,"diska":null,"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":[],"run_gap":25.0,"sentinel":[57344,255],"sentinel_capture":true,"step":8.0,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     "  [ 1 ]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   color  auto   goto   list   run       "
+    ],
+    "settle":{"__d__":[["marks",{"__d__":[[0,[{"__t__":[64.0488606792204,255]}]]]}],["sentinel",{"__d__":[[0,64.0488606792204]]}]]}
+   },
+   {
+    "cases":[
+     ["direct",["NEW","10 ON ERROR GOTO 900","20 IF -.5 THEN A=1 ELSE A=2","60 CLS:PRINT\"[\";A;\"]\":POKE&HE000,255:END","900 CLS:PRINT\"[ERR\";ERR;\"AT\";ERL;\"]\":POKE&HE000,255:END","RUN"]]
+    ],
+    "params":{"batch":false,"boot":8.0,"cap_gap":10.0,"capture":"screen","cart":null,"cassette":null,"diska":null,"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":[],"run_gap":25.0,"sentinel":[57344,255],"sentinel_capture":true,"step":8.0,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     "  [ 1 ]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   color  auto   goto   list   run       "
+    ],
+    "settle":{"__d__":[["marks",{"__d__":[[0,[{"__t__":[64.04905791099148,255]}]]]}],["sentinel",{"__d__":[[0,64.04905791099148]]}]]}
+   },
+   {
+    "cases":[
+     ["direct",["NEW","10 ON ERROR GOTO 900","20 A$=\"X\"","30 IF A$ THEN B=1 ELSE B=2","60 CLS:PRINT\"[\";B;\"]\":POKE&HE000,255:END","900 CLS:PRINT\"[ERR\";ERR;\"AT\";ERL;\"]\":POKE&HE000,255:END","RUN"]]
+    ],
+    "params":{"batch":false,"boot":8.0,"cap_gap":10.0,"capture":"screen","cart":null,"cassette":null,"diska":null,"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":[],"run_gap":25.0,"sentinel":[57344,255],"sentinel_capture":true,"step":8.0,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     "  [ERR 13 AT 30 ]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         color  auto   goto   list   run       "
+    ],
+    "settle":{"__d__":[["marks",{"__d__":[[0,[{"__t__":[72.05722822314009,255]}]]]}],["sentinel",{"__d__":[[0,72.05722822314009]]}]]}
+   },
+   {
+    "cases":[
+     ["direct",["NEW","10 ON ERROR GOTO 900","20 A$=\"\"","30 IF A$ THEN B=1 ELSE B=2","60 CLS:PRINT\"[\";B;\"]\":POKE&HE000,255:END","900 CLS:PRINT\"[ERR\";ERR;\"AT\";ERL;\"]\":POKE&HE000,255:END","RUN"]]
+    ],
+    "params":{"batch":false,"boot":8.0,"cap_gap":10.0,"capture":"screen","cart":null,"cassette":null,"diska":null,"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":[],"run_gap":25.0,"sentinel":[57344,255],"sentinel_capture":true,"step":8.0,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     "  [ERR 13 AT 30 ]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         color  auto   goto   list   run       "
+    ],
+    "settle":{"__d__":[["marks",{"__d__":[[0,[{"__t__":[72.05718212789614,255]}]]]}],["sentinel",{"__d__":[[0,72.05718212789614]]}]]}
+   },
+   {
+    "cases":[
+     ["direct",["NEW","10 ON ERROR GOTO 900","20 IF \"X\" THEN B=1 ELSE B=2","60 CLS:PRINT\"[\";B;\"]\":POKE&HE000,255:END","900 CLS:PRINT\"[ERR\";ERR;\"AT\";ERL;\"]\":POKE&HE000,255:END","RUN"]]
+    ],
+    "params":{"batch":false,"boot":8.0,"cap_gap":10.0,"capture":"screen","cart":null,"cassette":null,"diska":null,"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":[],"run_gap":25.0,"sentinel":[57344,255],"sentinel_capture":true,"step":8.0,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     "  [ERR 13 AT 20 ]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         color  auto   goto   list   run       "
+    ],
+    "settle":{"__d__":[["marks",{"__d__":[[0,[{"__t__":[64.05559365785317,255]}]]]}],["sentinel",{"__d__":[[0,64.05559365785317]]}]]}
+   },
+   {
+    "cases":[
+     ["direct",["NEW","10 ON ERROR GOTO 900","20 B=9","30 IF 0 THEN IF 1 THEN B=1 ELSE B=2","60 CLS:PRINT\"[\";B;\"]\":POKE&HE000,255:END","900 CLS:PRINT\"[ERR\";ERR;\"AT\";ERL;\"]\":POKE&HE000,255:END","RUN"]]
+    ],
+    "params":{"batch":false,"boot":8.0,"cap_gap":10.0,"capture":"screen","cart":null,"cassette":null,"diska":null,"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":[],"run_gap":25.0,"sentinel":[57344,255],"sentinel_capture":true,"step":8.0,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     "  [ 9 ]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   color  auto   goto   list   run       "
+    ],
+    "settle":{"__d__":[["marks",{"__d__":[[0,[{"__t__":[72.05109727632981,255]}]]]}],["sentinel",{"__d__":[[0,72.05109727632981]]}]]}
+   },
+   {
+    "cases":[
+     ["direct",["NEW","10 ON ERROR GOTO 900","20 B=9","30 IF 1 THEN IF 0 THEN B=1 ELSE B=2","60 CLS:PRINT\"[\";B;\"]\":POKE&HE000,255:END","900 CLS:PRINT\"[ERR\";ERR;\"AT\";ERL;\"]\":POKE&HE000,255:END","RUN"]]
+    ],
+    "params":{"batch":false,"boot":8.0,"cap_gap":10.0,"capture":"screen","cart":null,"cassette":null,"diska":null,"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":[],"run_gap":25.0,"sentinel":[57344,255],"sentinel_capture":true,"step":8.0,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     "  [ 2 ]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   color  auto   goto   list   run       "
+    ],
+    "settle":{"__d__":[["marks",{"__d__":[[0,[{"__t__":[72.05254746064094,255]}]]]}],["sentinel",{"__d__":[[0,72.05254746064094]]}]]}
+   },
+   {
+    "cases":[
+     ["direct",["NEW","10 ON ERROR GOTO 900","20 B=9","30 IF 1 THEN IF 1 THEN B=1 ELSE B=2","60 CLS:PRINT\"[\";B;\"]\":POKE&HE000,255:END","900 CLS:PRINT\"[ERR\";ERR;\"AT\";ERL;\"]\":POKE&HE000,255:END","RUN"]]
+    ],
+    "params":{"batch":false,"boot":8.0,"cap_gap":10.0,"capture":"screen","cart":null,"cassette":null,"diska":null,"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":[],"run_gap":25.0,"sentinel":[57344,255],"sentinel_capture":true,"step":8.0,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     "  [ 1 ]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   color  auto   goto   list   run       "
+    ],
+    "settle":{"__d__":[["marks",{"__d__":[[0,[{"__t__":[72.05268183526118,255]}]]]}],["sentinel",{"__d__":[[0,72.05268183526118]]}]]}
+   },
+   {
+    "cases":[
+     ["direct",["NEW","10 ON ERROR GOTO 900","20 B=9","30 IF 0 THEN IF 1 THEN B=1 ELSE B=2:B=B+100","60 CLS:PRINT\"[\";B;\"]\":POKE&HE000,255:END","900 CLS:PRINT\"[ERR\";ERR;\"AT\";ERL;\"]\":POKE&HE000,255:END","RUN"]]
+    ],
+    "params":{"batch":false,"boot":8.0,"cap_gap":10.0,"capture":"screen","cart":null,"cassette":null,"diska":null,"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":[],"run_gap":25.0,"sentinel":[57344,255],"sentinel_capture":true,"step":8.0,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     "  [ 9 ]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   color  auto   goto   list   run       "
+    ],
+    "settle":{"__d__":[["marks",{"__d__":[[0,[{"__t__":[80.05153671765545,255]}]]]}],["sentinel",{"__d__":[[0,80.05153671765545]]}]]}
+   },
+   {
+    "cases":[
+     ["direct",["NEW","10 ON ERROR GOTO 900","20 B=9","30 IF 0 THEN IF 1 THEN B=1 ELSE B=2 ELSE B=3","60 CLS:PRINT\"[\";B;\"]\":POKE&HE000,255:END","900 CLS:PRINT\"[ERR\";ERR;\"AT\";ERL;\"]\":POKE&HE000,255:END","RUN"]]
+    ],
+    "params":{"batch":false,"boot":8.0,"cap_gap":10.0,"capture":"screen","cart":null,"cassette":null,"diska":null,"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":[],"run_gap":25.0,"sentinel":[57344,255],"sentinel_capture":true,"step":8.0,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     "  [ 3 ]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   color  auto   goto   list   run       "
+    ],
+    "settle":{"__d__":[["marks",{"__d__":[[0,[{"__t__":[80.05271899082146,255]}]]]}],["sentinel",{"__d__":[[0,80.05271899082146]]}]]}
+   },
+   {
+    "cases":[
+     ["direct",["NEW","10 ON ERROR GOTO 900","20 B=9","30 IF 0 THEN IF 0 THEN B=1 ELSE B=2 ELSE B=3","60 CLS:PRINT\"[\";B;\"]\":POKE&HE000,255:END","900 CLS:PRINT\"[ERR\";ERR;\"AT\";ERL;\"]\":POKE&HE000,255:END","RUN"]]
+    ],
+    "params":{"batch":false,"boot":8.0,"cap_gap":10.0,"capture":"screen","cart":null,"cassette":null,"diska":null,"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":[],"run_gap":25.0,"sentinel":[57344,255],"sentinel_capture":true,"step":8.0,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     "  [ 3 ]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   color  auto   goto   list   run       "
+    ],
+    "settle":{"__d__":[["marks",{"__d__":[[0,[{"__t__":[80.05268323208675,255]}]]]}],["sentinel",{"__d__":[[0,80.05268323208675]]}]]}
+   },
+   {
+    "cases":[
+     ["direct",["NEW","10 ON ERROR GOTO 900","20 B=9","30 IF 0 THEN B=1 ELSE B=3","60 CLS:PRINT\"[\";B;\"]\":POKE&HE000,255:END","900 CLS:PRINT\"[ERR\";ERR;\"AT\";ERL;\"]\":POKE&HE000,255:END","RUN"]]
+    ],
+    "params":{"batch":false,"boot":8.0,"cap_gap":10.0,"capture":"screen","cart":null,"cassette":null,"diska":null,"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":[],"run_gap":25.0,"sentinel":[57344,255],"sentinel_capture":true,"step":8.0,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     "  [ 3 ]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   color  auto   goto   list   run       "
+    ],
+    "settle":{"__d__":[["marks",{"__d__":[[0,[{"__t__":[72.05185435579102,255]}]]]}],["sentinel",{"__d__":[[0,72.05185435579102]]}]]}
+   },
+   {
+    "cases":[
+     ["direct",["NEW","10 ON ERROR GOTO 900","20 B=9","30 IF 0 THEN IF 1 THEN IF 1 THEN B=1 ELSE B=2 ELSE B=3 ELSE B=4","60 CLS:PRINT\"[\";B;\"]\":POKE&HE000,255:END","900 CLS:PRINT\"[ERR\";ERR;\"AT\";ERL;\"]\":POKE&HE000,255:END","RUN"]]
+    ],
+    "params":{"batch":false,"boot":8.0,"cap_gap":10.0,"capture":"screen","cart":null,"cassette":null,"diska":null,"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":[],"run_gap":25.0,"sentinel":[57344,255],"sentinel_capture":true,"step":8.0,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     "  [ 4 ]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   color  auto   goto   list   run       "
+    ],
+    "settle":{"__d__":[["marks",{"__d__":[[0,[{"__t__":[80.05352579727311,255]}]]]}],["sentinel",{"__d__":[[0,80.05352579727311]]}]]}
+   },
+   {
+    "cases":[
+     ["direct",["NEW","10 ON ERROR GOTO 900","20 B=9","30 IF 1 THEN IF 0 THEN IF 1 THEN B=1 ELSE B=2 ELSE B=3 ELSE B=4","60 CLS:PRINT\"[\";B;\"]\":POKE&HE000,255:END","900 CLS:PRINT\"[ERR\";ERR;\"AT\";ERL;\"]\":POKE&HE000,255:END","RUN"]]
+    ],
+    "params":{"batch":false,"boot":8.0,"cap_gap":10.0,"capture":"screen","cart":null,"cassette":null,"diska":null,"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":[],"run_gap":25.0,"sentinel":[57344,255],"sentinel_capture":true,"step":8.0,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     "  [ 3 ]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   color  auto   goto   list   run       "
+    ],
+    "settle":{"__d__":[["marks",{"__d__":[[0,[{"__t__":[80.05392361319664,255]}]]]}],["sentinel",{"__d__":[[0,80.05392361319664]]}]]}
+   },
+   {
+    "cases":[
+     ["direct",["NEW","10 ON ERROR GOTO 900","20 B=9","30 IF 0 THEN REM ELSE B=1","60 CLS:PRINT\"[\";B;\"]\":POKE&HE000,255:END","900 CLS:PRINT\"[ERR\";ERR;\"AT\";ERL;\"]\":POKE&HE000,255:END","RUN"]]
+    ],
+    "params":{"batch":false,"boot":8.0,"cap_gap":10.0,"capture":"screen","cart":null,"cassette":null,"diska":null,"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":[],"run_gap":25.0,"sentinel":[57344,255],"sentinel_capture":true,"step":8.0,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     "  [ 9 ]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   color  auto   goto   list   run       "
+    ],
+    "settle":{"__d__":[["marks",{"__d__":[[0,[{"__t__":[72.0504890984748,255]}]]]}],["sentinel",{"__d__":[[0,72.0504890984748]]}]]}
+   },
+   {
+    "cases":[
+     ["direct",["NEW","10 ON ERROR GOTO 900","20 B=9","30 IF 0 THEN 'X ELSE B=1","60 CLS:PRINT\"[\";B;\"]\":POKE&HE000,255:END","900 CLS:PRINT\"[ERR\";ERR;\"AT\";ERL;\"]\":POKE&HE000,255:END","RUN"]]
+    ],
+    "params":{"batch":false,"boot":8.0,"cap_gap":10.0,"capture":"screen","cart":null,"cassette":null,"diska":null,"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":[],"run_gap":25.0,"sentinel":[57344,255],"sentinel_capture":true,"step":8.0,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     "  [ 9 ]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   color  auto   goto   list   run       "
+    ],
+    "settle":{"__d__":[["marks",{"__d__":[[0,[{"__t__":[72.05070895882018,255]}]]]}],["sentinel",{"__d__":[[0,72.05070895882018]]}]]}
+   },
+   {
+    "cases":[
+     ["direct",["NEW","10 ON ERROR GOTO 900","20 B=9","30 IF 1 THEN REM ELSE B=1","60 CLS:PRINT\"[\";B;\"]\":POKE&HE000,255:END","900 CLS:PRINT\"[ERR\";ERR;\"AT\";ERL;\"]\":POKE&HE000,255:END","RUN"]]
+    ],
+    "params":{"batch":false,"boot":8.0,"cap_gap":10.0,"capture":"screen","cart":null,"cassette":null,"diska":null,"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":[],"run_gap":25.0,"sentinel":[57344,255],"sentinel_capture":true,"step":8.0,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     "  [ 9 ]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   color  auto   goto   list   run       "
+    ],
+    "settle":{"__d__":[["marks",{"__d__":[[0,[{"__t__":[72.05055363181633,255]}]]]}],["sentinel",{"__d__":[[0,72.05055363181633]]}]]}
+   },
+   {
+    "cases":[
+     ["direct",["NEW","10 ON ERROR GOTO 900","20 B=9","30 IF 0 GOTO 900 ELSE B=1","60 CLS:PRINT\"[\";B;\"]\":POKE&HE000,255:END","900 CLS:PRINT\"[ERR\";ERR;\"AT\";ERL;\"]\":POKE&HE000,255:END","RUN"]]
+    ],
+    "params":{"batch":false,"boot":8.0,"cap_gap":10.0,"capture":"screen","cart":null,"cassette":null,"diska":null,"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":[],"run_gap":25.0,"sentinel":[57344,255],"sentinel_capture":true,"step":8.0,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     "  [ 1 ]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   color  auto   goto   list   run       "
+    ],
+    "settle":{"__d__":[["marks",{"__d__":[[0,[{"__t__":[72.05177082562169,255]}]]]}],["sentinel",{"__d__":[[0,72.05177082562169]]}]]}
+   },
+   {
+    "cases":[
+     ["direct",["NEW","10 ON ERROR GOTO 900","20 B=9","30 IF 1 GOTO :B=1","60 CLS:PRINT\"[\";B;\"]\":POKE&HE000,255:END","900 CLS:PRINT\"[ERR\";ERR;\"AT\";ERL;\"]\":POKE&HE000,255:END","RUN"]]
+    ],
+    "params":{"batch":false,"boot":8.0,"cap_gap":10.0,"capture":"screen","cart":null,"cassette":null,"diska":null,"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":[],"run_gap":25.0,"sentinel":[57344,255],"sentinel_capture":true,"step":8.0,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     "  [ 1 ]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   color  auto   goto   list   run       "
+    ],
+    "settle":{"__d__":[["marks",{"__d__":[[0,[{"__t__":[72.05147386050461,255]}]]]}],["sentinel",{"__d__":[[0,72.05147386050461]]}]]}
+   },
+   {
+    "cases":[
+     ["direct",["NEW","10 ON ERROR GOTO 900","20 B=9","30 IF 1 GOTO B=2","60 CLS:PRINT\"[\";B;\"]\":POKE&HE000,255:END","900 CLS:PRINT\"[ERR\";ERR;\"AT\";ERL;\"]\":POKE&HE000,255:END","RUN"]]
+    ],
+    "params":{"batch":false,"boot":8.0,"cap_gap":10.0,"capture":"screen","cart":null,"cassette":null,"diska":null,"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":[],"run_gap":25.0,"sentinel":[57344,255],"sentinel_capture":true,"step":8.0,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     "  [ 2 ]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   color  auto   goto   list   run       "
+    ],
+    "settle":{"__d__":[["marks",{"__d__":[[0,[{"__t__":[72.05140653351194,255]}]]]}],["sentinel",{"__d__":[[0,72.05140653351194]]}]]}
+   },
+   {
+    "cases":[
+     ["direct",["NEW","10 ON ERROR GOTO 900","20 B=9","30 IF 1 GOTO ELSE B=3","60 CLS:PRINT\"[\";B;\"]\":POKE&HE000,255:END","900 CLS:PRINT\"[ERR\";ERR;\"AT\";ERL;\"]\":POKE&HE000,255:END","RUN"]]
+    ],
+    "params":{"batch":false,"boot":8.0,"cap_gap":10.0,"capture":"screen","cart":null,"cassette":null,"diska":null,"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":[],"run_gap":25.0,"sentinel":[57344,255],"sentinel_capture":true,"step":8.0,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     "  [ 9 ]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   color  auto   goto   list   run       "
+    ],
+    "settle":{"__d__":[["marks",{"__d__":[[0,[{"__t__":[72.05047429212372,255]}]]]}],["sentinel",{"__d__":[[0,72.05047429212372]]}]]}
+   },
+   {
+    "cases":[
+     ["direct",["NEW","10 ON ERROR GOTO 900","20 B=9","30 IF 0 THEN B=1 ELSE IF 1 THEN B=2 ELSE B=3","60 CLS:PRINT\"[\";B;\"]\":POKE&HE000,255:END","900 CLS:PRINT\"[ERR\";ERR;\"AT\";ERL;\"]\":POKE&HE000,255:END","RUN"]]
+    ],
+    "params":{"batch":false,"boot":8.0,"cap_gap":10.0,"capture":"screen","cart":null,"cassette":null,"diska":null,"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":[],"run_gap":25.0,"sentinel":[57344,255],"sentinel_capture":true,"step":8.0,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     "  [ 2 ]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   color  auto   goto   list   run       "
+    ],
+    "settle":{"__d__":[["marks",{"__d__":[[0,[{"__t__":[80.05311680674498,255]}]]]}],["sentinel",{"__d__":[[0,80.05311680674498]]}]]}
+   },
+   {
+    "cases":[
+     ["direct",["NEW","10 ON ERROR GOTO 900","20 B=9","30 IF 0 THEN B=1 ELSE IF 0 THEN B=2 ELSE B=3","60 CLS:PRINT\"[\";B;\"]\":POKE&HE000,255:END","900 CLS:PRINT\"[ERR\";ERR;\"AT\";ERL;\"]\":POKE&HE000,255:END","RUN"]]
+    ],
+    "params":{"batch":false,"boot":8.0,"cap_gap":10.0,"capture":"screen","cart":null,"cassette":null,"diska":null,"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":[],"run_gap":25.0,"sentinel":[57344,255],"sentinel_capture":true,"step":8.0,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     "  [ 3 ]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   color  auto   goto   list   run       "
+    ],
+    "settle":{"__d__":[["marks",{"__d__":[[0,[{"__t__":[80.05298243212475,255]}]]]}],["sentinel",{"__d__":[[0,80.05298243212475]]}]]}
+   },
+   {
+    "cases":[
+     ["direct",["NEW","10 ON ERROR GOTO 900","20 B=9","30 IF 1 THEN B=5 ELSE END","60 CLS:PRINT\"[\";B;\"]\":POKE&HE000,255:END","900 CLS:PRINT\"[ERR\";ERR;\"AT\";ERL;\"]\":POKE&HE000,255:END","RUN"]]
+    ],
+    "params":{"batch":false,"boot":8.0,"cap_gap":10.0,"capture":"screen","cart":null,"cassette":null,"diska":null,"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":[],"run_gap":25.0,"sentinel":[57344,255],"sentinel_capture":true,"step":8.0,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     "  [ 5 ]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   color  auto   goto   list   run       "
+    ],
+    "settle":{"__d__":[["marks",{"__d__":[[0,[{"__t__":[72.05181217165868,255]}]]]}],["sentinel",{"__d__":[[0,72.05181217165868]]}]]}
+   }
+  ]
+ }
+}

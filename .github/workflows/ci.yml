@@ -157,7 +157,10 @@ jobs:
           readerl-acceptance readref-acceptance trapstmt-acceptance casdirect-acceptance castype-acceptance \
           dimedge-acceptance nodiskverbs-acceptance posdummy-acceptance recauto-acceptance tapionlead-acceptance \
           usrdef-acceptance casbin-acceptance filesbare-acceptance locarg-acceptance tanbig-acceptance \
-          dskib-acceptance nodiskopen-acceptance binfre-acceptance clearclose-acceptance CBIOS=../cbios
+          dskib-acceptance nodiskopen-acceptance binfre-acceptance clearclose-acceptance \
+          penderr-acceptance screenerr-acceptance ifsem-acceptance catterm-acceptance programs-acceptance \
+          key-trap-acceptance strig-trap-acceptance bufinctl-acceptance eofcas-acceptance bootkey-acceptance \
+          pustardol-acceptance concat3-acceptance CBIOS=../cbios
 
   # Windows and macOS prove that zerobas BUILDS on their toolchains; the tests run once, on Linux (the `linux`
   # and `recorded` jobs), so a push does not pay for the same tests three times.

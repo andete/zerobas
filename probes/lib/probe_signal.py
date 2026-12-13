@@ -126,6 +126,7 @@ class Tally:
                                        # describe an earlier run
         self.replayed_subject = 0      # of those, zerobas readings (0 under
                                        # the battery's `refs` mode)
+        self.replayed_from = "the refcache"    # or tests/recorded (recorded.py)
 
     def add(self, *outs: dict, label: str | None = None) -> None:
         """Fold one `run_cases` call's `settle_out` in. Pass `label`: an
@@ -137,6 +138,7 @@ class Tally:
             # separately so `line()` never reports a recording as live health.
             if o.get("replayed"):
                 self.replayed += 1
+                self.replayed_from = o.get("replayed_from", self.replayed_from)
                 if o.get("replayed_subject"):
                     self.replayed_subject += 1
             sig = o.get("sentinel", {})
@@ -152,7 +154,7 @@ class Tally:
         s = (f"{indent}capture-on-signal: {self.hit} on signal, "
              f"{self.fell_back} fell back to {b}")
         if self.replayed:
-            s += (f"   \u26a0\ufe0f {self.replayed} REPLAYED from the refcache "
+            s += (f"   \u26a0\ufe0f {self.replayed} REPLAYED from {self.replayed_from} "
                   f"-- not measured on this run "
                   f"({self.replayed - self.replayed_subject} REFERENCE, "
                   f"{self.replayed_subject} zerobas)")

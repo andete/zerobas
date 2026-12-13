@@ -866,6 +866,43 @@ def direct_key(cmd, outs, inouts=(), media=()):
 
     Pure function of the launch's inputs (see the section header): it never
     looks at what the run produced."""
+    parts, why = direct_inputs(cmd, outs, inouts, media)
+    if parts is None:
+        return None, why
+    argv = parts.pop("_argv")
+    exts = []
+    for name in parts.pop("ext"):
+        found = None
+        for root in (os.path.join(OMSX_USER_SHARE, "extensions"),
+                     *[os.path.join(s, "extensions") for s in _share_dirs()]):
+            c = os.path.join(root, name + ".xml")
+            if os.path.exists(c):
+                found = c
+                break
+        if found is None:
+            return None, f"-ext {name} does not resolve to an extension XML"
+        exts.append(f"{name}:{identity_of_xml(found)}")
+    settings = ("given" if "-setting" in argv
+                else _file_sha(OMSX_USER_SETTINGS))
+    payload = {
+        "v": 1, "kind": "direct",
+        "machine_id": machine_identity(parts.pop("machine")),
+        "harness": direct_fingerprint(),
+        "emu": _emu_of(argv[0]),
+        "ext": exts,
+        "settings": settings, "user_scripts": _dir_sha(OMSX_USER_SCRIPTS),
+        **parts,
+    }
+    return _sha(json.dumps(payload, sort_keys=True).encode()), None
+
+
+def direct_inputs(cmd, outs, inouts=(), media=()):
+    """-> (parts, None) or (None, reason-it-is-uncacheable): what a launch is given, with
+    every per-run path replaced by a placeholder and every input file by its hash. The
+    machine name, the argv, the script texts, the media and in/out hashes, the -ext names.
+    Nothing about the harness, the emulator build or the host. direct_key adds those;
+    probes/lib/recorded.py keys a recorded answer by this alone. `_argv` and `machine`
+    are for the callers and are not part of the key."""
     argv = [str(a) for a in cmd]
     if "-machine" not in argv or argv.index("-machine") + 1 >= len(argv):
         return None, "no -machine in argv"
@@ -925,34 +962,14 @@ def direct_key(cmd, outs, inouts=(), media=()):
             s = s.replace(v, ph)
         return s
 
-    exts = []
-    for j, a in enumerate(argv):
-        if a == "-ext" and j + 1 < len(argv):
-            name = argv[j + 1]
-            found = None
-            for root in (os.path.join(OMSX_USER_SHARE, "extensions"),
-                         *[os.path.join(s, "extensions") for s in _share_dirs()]):
-                c = os.path.join(root, name + ".xml")
-                if os.path.exists(c):
-                    found = c
-                    break
-            if found is None:
-                return None, f"-ext {name} does not resolve to an extension XML"
-            exts.append(f"{name}:{identity_of_xml(found)}")
-    settings = ("given" if "-setting" in argv
-                else _file_sha(OMSX_USER_SETTINGS))
-    payload = {
-        "v": 1, "kind": "direct",
-        "machine_id": machine_identity(machine),
-        "harness": direct_fingerprint(),
-        "emu": _emu_of(argv[0]),
+    return {
+        "_argv": argv, "machine": machine,
         "argv": [norm(a) for a in argv[1:]],
         "scripts": [norm(t) for t in texts],
-        "media": media_sha, "inouts": inout_sha, "ext": exts,
-        "settings": settings, "user_scripts": _dir_sha(OMSX_USER_SCRIPTS),
+        "media": media_sha, "inouts": inout_sha,
+        "ext": [argv[j + 1] for j, a in enumerate(argv) if a == "-ext" and j + 1 < len(argv)],
         "outs": len(outs),
-    }
-    return _sha(json.dumps(payload, sort_keys=True).encode()), None
+    }, None
 
 
 def _share_dirs() -> list[str]:
@@ -1061,11 +1078,17 @@ def cached_run(cmd, outs, run, *, inouts=(), media=(), ok=None, optional=()):
 
     -> (served_from_cache: bool, value). value is None on a hit.
     """
-    if not ENABLED:
-        return False, run()
     _argv = [str(a) for a in cmd]
     _m = _argv[_argv.index("-machine") + 1] if "-machine" in _argv[:-1] else "?"
     _files = [a for a in _argv[1:] if os.path.isfile(a)] + list(media)
+    # Recorded reference answers (probes/lib/recorded.py): a reference machine is
+    # recorded into, or replayed from, tests/recorded/, whatever the refcache says.
+    import recorded
+    if recorded.mode() and recorded.is_reference(_m, _files):
+        return recorded.run_direct(cmd, outs, run, inouts=inouts, media=media, ok=ok,
+                                   optional=optional)
+    if not ENABLED:
+        return False, run()
     if subject_bypass(_m, _files):
         # zerobas is measured, never loaded and never stored
         return False, run()

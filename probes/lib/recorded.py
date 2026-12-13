@@ -32,7 +32,15 @@ or $ZEROBAS_RECORDED_SUITE). JSON has no comment syntax, so the format is stated
           "params": {...},                                  its keyword arguments
           "result": [...],                                  what run_cases returned
           "media":  {"diska": "<b64 zlib>"},                a disk image the run changed
-          "side":   ["<b64 zlib>" | null, ...]}]}}          a file the run wrote (below)
+          "side":   ["<b64 zlib>" | null, ...],             a file the run wrote (below)
+          "settle": {...}}]}}                               the caller's settle_out (below)
+
+A launch that does not go through run_cases (probe_refcache.cached_run) is an entry of
+another shape in the same list: {"key": <sha256 of the launch's inputs>, "argv": [...] (for
+reading the diff), "outs": ["<b64 zlib>", ...]}, every file the caller reads afterwards, in
+the order of cached_run's outs then inouts. The key is the machine plus what the launch
+is given (probe_refcache.direct_inputs); a launch made again in one process is its own
+entry. A replay writes the files back and the caller's callback is never run.
 
 An entry is found by exact equality of machine, cases and params. Not the harness
 bytes, not the openMSX version. params holds every run_cases keyword that changes
@@ -50,7 +58,12 @@ file the run changed, which a replay writes back into the path the caller passed
 new`, a printer log from `printerlogfilename`), in the order the paths appear there;
 a replay writes them to the paths the replaying caller passed, so a caller that reads
 the file back afterwards sees what the reference wrote. A call that passes settle_out
-(a caller-read side channel) cannot be recorded.
+(a dict the caller reads afterwards: emulated-time marks and sentinel instants of the
+run) stores it as "settle", encoded as the reference cache encodes it (probe_refcache._enc:
+int keys and tuples are tagged, not flattened), and a replay fills the caller's dict with
+it, plus replayed=True and replayed_subject=False as a cache hit does. A replayed instant
+is the reference's own measured behaviour, recorded once. An entry recorded without it does
+not serve a caller that passes settle_out: that is a miss.
 
     python3 probes/lib/recorded.py --selftest
 """
@@ -86,6 +99,9 @@ def mode() -> str:
 
 def suite() -> str:
     s = os.environ.get("ZEROBAS_RECORDED_SUITE")
+    if not s and os.path.basename(sys.argv[0]) == "omsx_run.py":
+        raise SystemExit("recorded: omsx_run.py is a helper a suite spawns; it cannot name the suite "
+                         "whose answer this is. Set ZEROBAS_RECORDED_SUITE=<suite> for the run")
     return s or os.path.splitext(os.path.basename(sys.argv[0]))[0]
 
 
@@ -94,11 +110,13 @@ def path_of(name: str) -> str:
 
 
 def is_reference(machine: str, cart=None) -> bool:
+    """cart: one file, or a list of the launch's input files (a zerobas ROM among them
+    makes the launch a subject whatever its machine)"""
     if machine.startswith("C-BIOS_MSX1_EU_REPACK"):
         return False
     if rc._machine_xml(machine) is None:
         return mode() == "replay"
-    return not rc.is_subject(machine, [cart])
+    return not rc.is_subject(machine, cart if isinstance(cart, (list, tuple)) else [cart])
 
 
 def _norm(o):
@@ -150,12 +168,18 @@ def _doc(name: str):
     return cur
 
 
+def _ekey(e) -> str:
+    """how an entry is found: a run_cases entry by its cases and params, a launch entry
+    (run_direct) by the hash of the launch's inputs"""
+    if "key" in e:
+        return "launch " + e["key"]
+    return json.dumps({"cases": e["cases"], "params": e["params"]}, sort_keys=True)
+
+
 def _index(cur, machine):
     idx = cur[2].get(machine)
     if idx is None:
-        idx = cur[2][machine] = {
-            json.dumps({"cases": e["cases"], "params": e["params"]}, sort_keys=True): e
-            for e in cur[1]["machines"].get(machine, [])}
+        idx = cur[2][machine] = {_ekey(e): e for e in cur[1]["machines"].get(machine, [])}
     return idx
 
 
@@ -205,9 +229,6 @@ def _write(name: str, cur) -> None:
 def run(machine, cases, params, settle, live):
     """Serve or record one reference call. `live` runs the machine for real."""
     name = suite()
-    if settle is not None:
-        raise SystemExit(f"recorded: {name}: {machine}: a call with settle_out cannot be "
-                         f"recorded or replayed (its side channel is not stored)")
     key = _entry_key(cases, params)
     ktext = json.dumps(key, sort_keys=True)
     sides = _side_paths(params)
@@ -225,6 +246,9 @@ def run(machine, cases, params, settle, live):
             entry["media"] = media
         if sides:
             entry["side"] = [_pack(p) for p in sides]
+        if settle is not None:
+            entry["settle"] = _norm(rc._enc({k: v for k, v in settle.items()
+                                             if k not in ("replayed", "replayed_subject")}))
         with _LOCK:
             cur = _doc(name)
             lst = cur[1]["machines"].setdefault(machine, [])
@@ -239,12 +263,12 @@ def run(machine, cases, params, settle, live):
         return result
     with _LOCK:
         e = _index(_doc(name), machine).get(ktext)
-    if e is None:
+    if e is None or (settle is not None and "settle" not in e):
         first = cases[0][0] if cases else "<no cases>"
         raise SystemExit(
             f"recorded: no recorded answer in {_shown(path_of(name))} for "
             f"suite {name!r}, machine {machine!r}, first case {first!r} "
-            f"({len(cases)} cases).\n  record it with:  ZEROBAS_RECORDED=record "
+            f"({len(cases)} cases){'' if e is None else ', recorded without its settle_out'}.\n  record it with:  ZEROBAS_RECORDED=record "
             f"{' '.join(sys.argv)}")
     import omsx_repl
     rc.replay_media({k: v for k, v in (e.get("media") or {}).items()
@@ -253,7 +277,84 @@ def run(machine, cases, params, settle, live):
         if blob is not None:
             with open(p, "wb") as fh:
                 fh.write(zlib.decompress(base64.b64decode(blob)))
+    if settle is not None:
+        settle.clear()
+        settle.update(rc._dec(e["settle"]))
+        settle["replayed"] = True
+        settle["replayed_subject"] = False
+        settle["replayed_from"] = "tests/recorded"
     return rc._dec(e["result"])
+
+
+_SEEN: dict = {}        # launch key -> how many times this process has made it
+
+
+def run_direct(cmd, outs, run, *, inouts=(), media=(), ok=None, optional=()):
+    """Serve or record one reference launch that does not go through run_cases
+    (probe_refcache.cached_run's callers: the trap, tape and boot probes, run_programs).
+    -> (served: bool, value) as cached_run: value is None when served.
+
+    The entry is keyed by the machine and what the launch is given (probe_refcache.
+    direct_inputs): the argv and the Tcl with their per-run paths replaced, the hashes of
+    the media and of the in/out files as they were before the run. It holds every file the
+    caller reads afterwards, `outs` and `inouts` in that order, which a replay writes back.
+    A launch made again in one process (a probe's trials) is its own entry, as in the
+    refcache."""
+    name = suite()
+    parts, why = rc.direct_inputs(cmd, outs, inouts, media)
+    if parts is None:
+        if mode() == "replay":
+            raise SystemExit(f"recorded: {name}: this launch cannot be recorded ({why})")
+        sys.stderr.write(f"recorded: NOT RECORDED {name}: {why}\n")
+        return False, run()
+    machine = parts["machine"]
+    argv = parts.pop("_argv")
+    parts.pop("machine")
+    key = rc._sha(json.dumps(parts, sort_keys=True).encode())
+    n = _SEEN.get(key, 0)
+    _SEEN[key] = n + 1
+    if n:
+        key = rc._sha(f"{key}#{n}".encode())
+    files = list(outs) + list(inouts)
+    if mode() == "record":
+        for p in outs:
+            try:
+                os.unlink(p)
+            except OSError:
+                pass
+        value = run()
+        blobs = rc._read_outs(files, optional)
+        if (ok is not None and not ok(value)) or \
+                not rc.direct_storable(blobs, {i for i, p in enumerate(files) if p in optional}):
+            sys.stderr.write(f"recorded: NOT RECORDED {name}: {machine}: a blank, missing or "
+                             f"vetoed reading (launch {key[:12]})\n")
+            return False, value
+        entry = {"key": key, "argv": parts["argv"],
+                 "outs": [base64.b64encode(zlib.compress(b, 9)).decode() for b in blobs]}
+        with _LOCK:
+            cur = _doc(name)
+            lst = cur[1]["machines"].setdefault(machine, [])
+            idx = _index(cur, machine)
+            old = idx.get("launch " + key)
+            if old is not None:
+                lst[lst.index(old)] = entry
+            else:
+                lst.append(entry)
+            idx["launch " + key] = entry
+            _write(name, cur)
+        return False, value
+    with _LOCK:
+        e = _index(_doc(name), machine).get("launch " + key)
+    if e is None or len(e["outs"]) != len(files):
+        raise SystemExit(
+            f"recorded: no recorded answer in {_shown(path_of(name))} for suite {name!r}, "
+            f"machine {machine!r}, launch {key[:12]} (arguments: "
+            f"{' '.join(parts['argv'])[:200]}).\n  record it with:  ZEROBAS_RECORDED=record "
+            f"{' '.join(sys.argv)}")
+    for p, blob in zip(files, e["outs"]):
+        with open(p, "wb") as fh:
+            fh.write(zlib.decompress(base64.b64decode(blob)))
+    return True, None
 
 
 def _shown(p: str) -> str:
@@ -271,6 +372,9 @@ def selftest() -> int:
         ok = ok and bool(cond)
 
     global DIR
+    # run as a script this module is __main__, and probe_refcache imports it again as
+    # `recorded`: both names must be the one module that the arms below set up
+    sys.modules.setdefault("recorded", sys.modules[__name__])
     saved, DIR = DIR, probe_tmp.tmp("recorded_selftest")
     os.environ["ZEROBAS_RECORDED_SUITE"] = "synthetic"
     try:
@@ -362,6 +466,91 @@ def selftest() -> int:
             arm("other disk bytes miss", False)
         except SystemExit:
             arm("other disk bytes miss", True)
+        # settle_out: int keys and tuples come back exactly, and the replay says it is a replay
+        st = {"sentinel": {0: 56.0, 1: 80.125}, "marks": {3: [(12.5, 255)]}, "fallback": {}}
+
+        def live_settle():
+            settle_run.clear()
+            settle_run.update(st)
+            return ["s"]
+        settle_run: dict = {}
+        scases = [("s", ["PRINT 5"])]
+        os.environ["ZEROBAS_RECORDED"] = "record"
+        run("M", scases, params, settle_run, live_settle)
+        os.environ["ZEROBAS_RECORDED"] = "replay"
+        got: dict = {"stale": 1}
+        res = run("M", scases, params, got, lambda: ["never"])
+        arm("settle_out replays with int keys and tuples exactly",
+            res == ["s"] and all(got.get(k) == v for k, v in st.items()) and "stale" not in got
+            and isinstance(next(iter(got["sentinel"])), int) and isinstance(got["marks"][3][0], tuple))
+        arm("a replayed settle_out says so", got.get("replayed") is True and got.get("replayed_subject") is False)
+        arm("an entry recorded with settle serves a caller that passes none",
+            run("M", scases, params, None, lambda: ["never"]) == ["s"])
+        os.environ["ZEROBAS_RECORDED"] = "record"
+        run("M", [("p", ["PRINT 6"])], params, None, lambda: ["p"])
+        os.environ["ZEROBAS_RECORDED"] = "replay"
+        try:
+            run("M", [("p", ["PRINT 6"])], params, {}, lambda: ["never"])
+            arm("an entry without settle misses a settle_out caller", False)
+        except SystemExit as ex:
+            arm("an entry without settle misses a settle_out caller, saying why",
+                "without its settle_out" in str(ex) and "ZEROBAS_RECORDED=record" in str(ex))
+        # a launch through probe_refcache.cached_run: files written back, nothing run on replay
+        def launch_case(tcl_text, tag, writes=b"SCREEN\n", veto=False):
+            d = probe_tmp.tmp("recorded_selftest_launch_" + tag)
+            os.makedirs(d, exist_ok=True)
+            tcl, out, log, dsk = (os.path.join(d, n) for n in ("a.tcl", "out.txt", "log.txt", "d.dsk"))
+            with open(tcl, "w") as fh:
+                fh.write(tcl_text.replace("@D@", d))
+            with open(dsk, "wb") as fh:
+                fh.write(b"IMG")
+            ran = []
+
+            def spawn():
+                ran.append(1)
+                with open(out, "wb") as fh:
+                    fh.write(writes)
+                with open(log, "wb") as fh:
+                    fh.write(b"LOG")
+                with open(dsk, "ab") as fh:
+                    fh.write(b"+SAVED")
+                return "TIMEOUT" if veto else "ok"
+            cmd = ["openmsx", "-machine", "M", "-script", tcl]
+            return cmd, [out, log], [dsk], spawn, ran, out, log, dsk
+        rd = lambda p: open(p, "rb").read()
+        real_is_ref, globals()["is_reference"] = is_reference, lambda m, c=None: True
+        try:
+            tcl = "puts @D@/out.txt\ntype PRINT"
+            os.environ["ZEROBAS_RECORDED"] = "record"
+            _SEEN.clear()
+            cmd, outs, inouts, spawn, ran, out, log, dsk = launch_case(tcl, "a")
+            r = rc.cached_run(cmd, outs, spawn, inouts=inouts, ok=lambda v: v == "ok")
+            arm("a launch records and runs the callback", r == (False, "ok") and ran == [1])
+            ent = _doc("synthetic")[1]["machines"]["M"][-1]
+            arm("the launch entry holds no temp path", "recorded_selftest_launch" not in json.dumps(ent))
+            cmd, outs, inouts, spawn, ran, out, log, dsk = launch_case(tcl, "a", veto=True)
+            rc.cached_run(cmd, outs, spawn, inouts=inouts, ok=lambda v: v == "ok")
+            arm("a vetoed launch is not recorded", ent in _doc("synthetic")[1]["machines"]["M"])
+            os.environ["ZEROBAS_RECORDED"] = "replay"
+            _SEEN.clear()
+            cmd, outs, inouts, spawn, ran, out, log, dsk = launch_case(tcl, "b")
+            for p in outs:
+                os.path.exists(p) and os.unlink(p)
+            r = rc.cached_run(cmd, outs, spawn, inouts=inouts, ok=lambda v: v == "ok")
+            arm("a launch replays from another temp dir without running", r == (True, None) and not ran)
+            arm("replay writes the outs and the in/out file back",
+                rd(out) == b"SCREEN\n" and rd(log) == b"LOG" and rd(dsk) == b"IMG+SAVED")
+            _SEEN.clear()
+            cmd, outs, inouts, spawn, ran, out, log, dsk = launch_case(tcl + "\nafter 5", "c")
+            try:
+                rc.cached_run(cmd, outs, spawn, inouts=inouts)
+                arm("a changed script misses", False)
+            except SystemExit as ex:
+                arm("a changed script misses, naming the command", "ZEROBAS_RECORDED=record" in str(ex)
+                    and "launch" in str(ex))
+            arm("a miss ran nothing", not ran)
+        finally:
+            globals()["is_reference"] = real_is_ref
         os.environ["ZEROBAS_RECORDED"] = ""
         arm("unset switch is mode ''", mode() == "")
         arm("a zerobas repack is never a reference", not is_reference("C-BIOS_MSX1_EU_REPACK_NODISK"))
