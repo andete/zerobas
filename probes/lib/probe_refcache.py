@@ -1376,6 +1376,10 @@ def _selftest() -> int:
     # bypass the module entirely, and the tamper could not be caught.
     saved_enabled, RC.ENABLED = RC.ENABLED, True
     try:
+        import omsx_preflight
+        if omsx_preflight.machine_xml(M) is None:
+            # a host without the reference machine (the GitHub runner): the morning run covers K9
+            raise LookupError(f"{M} is not installed on this host")
         import omsx_repl
         CASE = [("direct", ["NEW", 'PRINT "REFCACHE"'])]
         KW = dict(batch=False, boot=8.0, step=8.0, cap_gap=10.0, timeout=300.0)
@@ -1399,7 +1403,7 @@ def _selftest() -> int:
         arm("K9c VERIFY caught a tampered entry (the arm that matters)",
             RC.STATS["verify_bad"] == before + 1,
             f"verify_bad {before} -> {RC.STATS['verify_bad']}")
-    except Exception as e:                       # an emulator-less host
+    except Exception as e:                       # an emulator-less or reference-less host
         print(f"SKIP  K9 end-to-end verify: {type(e).__name__}: {e}")
     finally:
         RC.VERIFY, RC.ENABLED = saved_verify, saved_enabled
