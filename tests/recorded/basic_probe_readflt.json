@@ -1,0 +1,151 @@
+{
+ "format":1,
+ "machines":{
+  "Philips_VG_8020":[
+   {
+    "cases":[
+     ["direct",["NEW","10 ON ERROR GOTO 90","20 DATA 1.5","30 READ A:PRINT A","40 END","90 PRINT \"ERR\";ERR;\"IN\";ERL:END","RUN"]]
+    ],
+    "params":{"batch":false,"boot":8.0,"cap_gap":2.5,"capture":"screen","cart":null,"cassette":null,"diska":null,"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":["","SCREEN 0:WIDTH 40"],"run_gap":null,"sentinel":null,"sentinel_capture":false,"step":3.0,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     "Ok                                      NEW                                     Ok                                      10 ON ERROR GOTO 90                     20 DATA 1.5                             30 READ A:PRINT A                       40 END                                  90 PRINT \"ERR\";ERR;\"IN\";ERL:END         RUN                                      1.5                                    Ok                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      color   auto    goto    list    run     "
+    ]
+   },
+   {
+    "cases":[
+     ["direct",["NEW","10 ON ERROR GOTO 90","20 DATA 40000","30 READ A:PRINT A","40 END","90 PRINT \"ERR\";ERR;\"IN\";ERL:END","RUN"]]
+    ],
+    "params":{"batch":false,"boot":8.0,"cap_gap":2.5,"capture":"screen","cart":null,"cassette":null,"diska":null,"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":["","SCREEN 0:WIDTH 40"],"run_gap":null,"sentinel":null,"sentinel_capture":false,"step":3.0,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     "Ok                                      NEW                                     Ok                                      10 ON ERROR GOTO 90                     20 DATA 40000                           30 READ A:PRINT A                       40 END                                  90 PRINT \"ERR\";ERR;\"IN\";ERL:END         RUN                                      40000                                  Ok                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      color   auto    goto    list    run     "
+    ]
+   },
+   {
+    "cases":[
+     ["direct",["NEW","10 ON ERROR GOTO 90","20 DATA 2E3","30 READ A:PRINT A","40 END","90 PRINT \"ERR\";ERR;\"IN\";ERL:END","RUN"]]
+    ],
+    "params":{"batch":false,"boot":8.0,"cap_gap":2.5,"capture":"screen","cart":null,"cassette":null,"diska":null,"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":["","SCREEN 0:WIDTH 40"],"run_gap":null,"sentinel":null,"sentinel_capture":false,"step":3.0,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     "Ok                                      NEW                                     Ok                                      10 ON ERROR GOTO 90                     20 DATA 2E3                             30 READ A:PRINT A                       40 END                                  90 PRINT \"ERR\";ERR;\"IN\";ERL:END         RUN                                      2000                                   Ok                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      color   auto    goto    list    run     "
+    ]
+   },
+   {
+    "cases":[
+     ["direct",["NEW","10 ON ERROR GOTO 90","20 DATA -.25","30 READ A:PRINT A","40 END","90 PRINT \"ERR\";ERR;\"IN\";ERL:END","RUN"]]
+    ],
+    "params":{"batch":false,"boot":8.0,"cap_gap":2.5,"capture":"screen","cart":null,"cassette":null,"diska":null,"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":["","SCREEN 0:WIDTH 40"],"run_gap":null,"sentinel":null,"sentinel_capture":false,"step":3.0,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     "Ok                                      NEW                                     Ok                                      10 ON ERROR GOTO 90                     20 DATA -.25                            30 READ A:PRINT A                       40 END                                  90 PRINT \"ERR\";ERR;\"IN\";ERL:END         RUN                                     -.25                                    Ok                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      color   auto    goto    list    run     "
+    ]
+   },
+   {
+    "cases":[
+     ["direct",["NEW","10 ON ERROR GOTO 90","20 DATA 1.23456789012","30 READ A#:PRINT A#","40 END","90 PRINT \"ERR\";ERR;\"IN\";ERL:END","RUN"]]
+    ],
+    "params":{"batch":false,"boot":8.0,"cap_gap":2.5,"capture":"screen","cart":null,"cassette":null,"diska":null,"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":["","SCREEN 0:WIDTH 40"],"run_gap":null,"sentinel":null,"sentinel_capture":false,"step":3.0,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     "Ok                                      NEW                                     Ok                                      10 ON ERROR GOTO 90                     20 DATA 1.23456789012                   30 READ A#:PRINT A#                     40 END                                  90 PRINT \"ERR\";ERR;\"IN\";ERL:END         RUN                                      1.23456789012                          Ok                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      color   auto    goto    list    run     "
+    ]
+   },
+   {
+    "cases":[
+     ["direct",["NEW","10 ON ERROR GOTO 90","20 DATA 42","30 READ A:PRINT A","40 END","90 PRINT \"ERR\";ERR;\"IN\";ERL:END","RUN"]]
+    ],
+    "params":{"batch":false,"boot":8.0,"cap_gap":2.5,"capture":"screen","cart":null,"cassette":null,"diska":null,"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":["","SCREEN 0:WIDTH 40"],"run_gap":null,"sentinel":null,"sentinel_capture":false,"step":3.0,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     "Ok                                      NEW                                     Ok                                      10 ON ERROR GOTO 90                     20 DATA 42                              30 READ A:PRINT A                       40 END                                  90 PRINT \"ERR\";ERR;\"IN\";ERL:END         RUN                                      42                                     Ok                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      color   auto    goto    list    run     "
+    ]
+   },
+   {
+    "cases":[
+     ["direct",["NEW","10 ON ERROR GOTO 90","20 DATA 99999","30 READ A%:PRINT A%","40 END","90 PRINT \"ERR\";ERR;\"IN\";ERL:END","RUN"]]
+    ],
+    "params":{"batch":false,"boot":8.0,"cap_gap":2.5,"capture":"screen","cart":null,"cassette":null,"diska":null,"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":["","SCREEN 0:WIDTH 40"],"run_gap":null,"sentinel":null,"sentinel_capture":false,"step":3.0,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     "Ok                                      NEW                                     Ok                                      10 ON ERROR GOTO 90                     20 DATA 99999                           30 READ A%:PRINT A%                     40 END                                  90 PRINT \"ERR\";ERR;\"IN\";ERL:END         RUN                                     ERR 6 IN 30                             Ok                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      color   auto    goto    list    run     "
+    ]
+   },
+   {
+    "cases":[
+     ["direct",["NEW","10 ON ERROR GOTO 90","20 DATA 1E99","30 READ A:PRINT A","40 END","90 PRINT \"ERR\";ERR;\"IN\";ERL:END","RUN"]]
+    ],
+    "params":{"batch":false,"boot":8.0,"cap_gap":2.5,"capture":"screen","cart":null,"cassette":null,"diska":null,"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":["","SCREEN 0:WIDTH 40"],"run_gap":null,"sentinel":null,"sentinel_capture":false,"step":3.0,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     "Ok                                      NEW                                     Ok                                      10 ON ERROR GOTO 90                     20 DATA 1E99                            30 READ A:PRINT A                       40 END                                  90 PRINT \"ERR\";ERR;\"IN\";ERL:END         RUN                                     ERR 6 IN 30                             Ok                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      color   auto    goto    list    run     "
+    ]
+   },
+   {
+    "cases":[
+     ["direct",["NEW","10 ON ERROR GOTO 90","20 DATA 12X","30 READ A:PRINT A","40 END","90 PRINT \"ERR\";ERR;\"IN\";ERL:END","RUN"]]
+    ],
+    "params":{"batch":false,"boot":8.0,"cap_gap":2.5,"capture":"screen","cart":null,"cassette":null,"diska":null,"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":["","SCREEN 0:WIDTH 40"],"run_gap":null,"sentinel":null,"sentinel_capture":false,"step":3.0,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     "Ok                                      NEW                                     Ok                                      10 ON ERROR GOTO 90                     20 DATA 12X                             30 READ A:PRINT A                       40 END                                  90 PRINT \"ERR\";ERR;\"IN\";ERL:END         RUN                                     ERR 2 IN 20                             Ok                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      color   auto    goto    list    run     "
+    ]
+   },
+   {
+    "cases":[
+     ["direct",["NEW","10 ON ERROR GOTO 90","20 DATA \"5\"","30 READ A:PRINT A","40 END","90 PRINT \"ERR\";ERR;\"IN\";ERL:END","RUN"]]
+    ],
+    "params":{"batch":false,"boot":8.0,"cap_gap":2.5,"capture":"screen","cart":null,"cassette":null,"diska":null,"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":["","SCREEN 0:WIDTH 40"],"run_gap":null,"sentinel":null,"sentinel_capture":false,"step":3.0,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     "Ok                                      NEW                                     Ok                                      10 ON ERROR GOTO 90                     20 DATA \"5\"                             30 READ A:PRINT A                       40 END                                  90 PRINT \"ERR\";ERR;\"IN\";ERL:END         RUN                                     ERR 2 IN 20                             Ok                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      color   auto    goto    list    run     "
+    ]
+   },
+   {
+    "cases":[
+     ["direct",["NEW","10 ON ERROR GOTO 90","20 DATA ,7","30 READ A,B:PRINT A;B","40 END","90 PRINT \"ERR\";ERR;\"IN\";ERL:END","RUN"]]
+    ],
+    "params":{"batch":false,"boot":8.0,"cap_gap":2.5,"capture":"screen","cart":null,"cassette":null,"diska":null,"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":["","SCREEN 0:WIDTH 40"],"run_gap":null,"sentinel":null,"sentinel_capture":false,"step":3.0,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     "Ok                                      NEW                                     Ok                                      10 ON ERROR GOTO 90                     20 DATA ,7                              30 READ A,B:PRINT A;B                   40 END                                  90 PRINT \"ERR\";ERR;\"IN\";ERL:END         RUN                                      0  7                                   Ok                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      color   auto    goto    list    run     "
+    ]
+   },
+   {
+    "cases":[
+     ["direct",["NEW","10 ON ERROR GOTO 90","20 DATA   1.5  ,2","30 READ A,B:PRINT A;B","40 END","90 PRINT \"ERR\";ERR;\"IN\";ERL:END","RUN"]]
+    ],
+    "params":{"batch":false,"boot":8.0,"cap_gap":2.5,"capture":"screen","cart":null,"cassette":null,"diska":null,"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":["","SCREEN 0:WIDTH 40"],"run_gap":null,"sentinel":null,"sentinel_capture":false,"step":3.0,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     "Ok                                      NEW                                     Ok                                      10 ON ERROR GOTO 90                     20 DATA   1.5  ,2                       30 READ A,B:PRINT A;B                   40 END                                  90 PRINT \"ERR\";ERR;\"IN\";ERL:END         RUN                                      1.5  2                                 Ok                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      color   auto    goto    list    run     "
+    ]
+   },
+   {
+    "cases":[
+     ["direct",["NEW","10 ON ERROR GOTO 90","20 DATA &H10,&B101","30 READ A,B:PRINT A;B","40 END","90 PRINT \"ERR\";ERR;\"IN\";ERL:END","RUN"]]
+    ],
+    "params":{"batch":false,"boot":8.0,"cap_gap":2.5,"capture":"screen","cart":null,"cassette":null,"diska":null,"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":["","SCREEN 0:WIDTH 40"],"run_gap":null,"sentinel":null,"sentinel_capture":false,"step":3.0,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     "Ok                                      NEW                                     Ok                                      10 ON ERROR GOTO 90                     20 DATA &H10,&B101                      30 READ A,B:PRINT A;B                   40 END                                  90 PRINT \"ERR\";ERR;\"IN\";ERL:END         RUN                                      16  5                                  Ok                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      color   auto    goto    list    run     "
+    ]
+   },
+   {
+    "cases":[
+     ["direct",["NEW","10 ON ERROR GOTO 90","20 DATA -,.","30 READ A,B:PRINT A;B","40 END","90 PRINT \"ERR\";ERR;\"IN\";ERL:END","RUN"]]
+    ],
+    "params":{"batch":false,"boot":8.0,"cap_gap":2.5,"capture":"screen","cart":null,"cassette":null,"diska":null,"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":["","SCREEN 0:WIDTH 40"],"run_gap":null,"sentinel":null,"sentinel_capture":false,"step":3.0,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     "Ok                                      NEW                                     Ok                                      10 ON ERROR GOTO 90                     20 DATA -,.                             30 READ A,B:PRINT A;B                   40 END                                  90 PRINT \"ERR\";ERR;\"IN\";ERL:END         RUN                                      0  0                                   Ok                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      color   auto    goto    list    run     "
+    ]
+   },
+   {
+    "cases":[
+     ["direct",["NEW","10 ON ERROR GOTO 90","20 DATA HELLO,7","30 READ A:PRINT A","40 READ B:PRINT B","50 END","90 PRINT \"ERR\";ERR;\"IN\";ERL:RESUME NEXT","RUN"]]
+    ],
+    "params":{"batch":false,"boot":8.0,"cap_gap":2.5,"capture":"screen","cart":null,"cassette":null,"diska":null,"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":["","SCREEN 0:WIDTH 40"],"run_gap":null,"sentinel":null,"sentinel_capture":false,"step":3.0,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     "Ok                                      NEW                                     Ok                                      10 ON ERROR GOTO 90                     20 DATA HELLO,7                         30 READ A:PRINT A                       40 READ B:PRINT B                       50 END                                  90 PRINT \"ERR\";ERR;\"IN\";ERL:RESUME NEXT RUN                                     ERR 2 IN 20                              0                                      ERR 2 IN 20                              0                                      Ok                                                                                                                                                                                                                                                                                                                                                                      color   auto    goto    list    run     "
+    ]
+   },
+   {
+    "cases":[
+     ["direct",["NEW","10 ON ERROR GOTO 90","20 DATA 1.23456789012","30 READ A!:PRINT A!","40 END","90 PRINT \"ERR\";ERR;\"IN\";ERL:END","RUN"]]
+    ],
+    "params":{"batch":false,"boot":8.0,"cap_gap":2.5,"capture":"screen","cart":null,"cassette":null,"diska":null,"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":["","SCREEN 0:WIDTH 40"],"run_gap":null,"sentinel":null,"sentinel_capture":false,"step":3.0,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     "Ok                                      NEW                                     Ok                                      10 ON ERROR GOTO 90                     20 DATA 1.23456789012                   30 READ A!:PRINT A!                     40 END                                  90 PRINT \"ERR\";ERR;\"IN\";ERL:END         RUN                                      1.23457                                Ok                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      color   auto    goto    list    run     "
+    ]
+   }
+  ]
+ }
+}

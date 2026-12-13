@@ -1,0 +1,53 @@
+{
+ "format":1,
+ "machines":{
+  "National_CF-3300":[
+   {
+    "cases":[
+     ["direct",["NEW","10 ON ERROR GOTO 90","20 OPEN\"TS.DAT\"AS 1","25 CLOSE","30 PRINT \"<0>\" : END","90 PRINT \"<\"; ERR; \">\" : END","RUN"]]
+    ],
+    "media":{"diska":"eNrt17tuE0EYBtDx+u74Fq4h3DapQ0FS0SAlIiJpCIqNhIIoQASBCDJKOmh4BOgoqXkKt3TmOWho09g4xEg2cj8iPqfYYj+NtPpX387Oz/6nvc3dnY31VhqSJBOSd+Fr/jgbyiEJIfS+B86wR9+OB4Psr8FIw0QAZoXvP8Bsam+22unQxvaDdDIZnv9KIWxtp3+0H7f/yXNhcXh9uLtzf/r6fLgznp8cMCcUQnOUr07Ni2F+lK9NzUvhZLtqt06f7956eyJdKnm3AAAA4zKRJZFlI8tFlo+sEFkxslJk5cgqkc1FVo2sFlk9skZkzci29g8OOunLw87b9P3+Yef5s6NbL14fvVmqVfwbwVnXD93b3dC9u7caemO3F/ohk2Rz+UKxVK7MVWv1RnP+3PkLFy9dXriyePXa9Rs3jQ7+e4P6x0r4klaT3krjg3HAbPW/cdr/8GOlqv8wY/2vDfv/efnJ2quny6YBAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAMBfvwF8Z5Tp"},
+    "params":{"batch":false,"boot":14.0,"cap_gap":2.5,"capture":"screen","cart":null,"cassette":null,"diska":{"sha256":"9d724234530dea8bf4420e4b719a5d78d19724febb3b680b8fc4c4565f6ae05d"},"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":["","SCREEN 0","NEW"],"run_gap":25.0,"sentinel":null,"sentinel_capture":false,"step":6.0,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     " Ok                                      NEW                                     Ok                                      NEW                                     Ok                                      10 ON ERROR GOTO 90                     20 OPEN\"TS.DAT\"AS 1                     25 CLOSE                                30 PRINT \"<0>\" : END                    90 PRINT \"<\"; ERR; \">\" : END            RUN                                     <0>                                     Ok                                                                                                                                                                                                                                                                                                                                                                                                                                                      color   auto    goto    list    run    "
+    ]
+   },
+   {
+    "cases":[
+     ["direct",["NEW","10 ON ERROR GOTO 90","20 OPEN\"TS.DAT\"AS #1","25 CLOSE","30 PRINT \"<0>\" : END","90 PRINT \"<\"; ERR; \">\" : END","RUN"]]
+    ],
+    "params":{"batch":false,"boot":14.0,"cap_gap":2.5,"capture":"screen","cart":null,"cassette":null,"diska":{"sha256":"9156fed0c02c67976ef470564f522a0d0edb46a71d48b37fb02653da13c91770"},"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":["","SCREEN 0","NEW"],"run_gap":25.0,"sentinel":null,"sentinel_capture":false,"step":6.0,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     " Ok                                      NEW                                     Ok                                      NEW                                     Ok                                      10 ON ERROR GOTO 90                     20 OPEN\"TS.DAT\"AS #1                    25 CLOSE                                30 PRINT \"<0>\" : END                    90 PRINT \"<\"; ERR; \">\" : END            RUN                                     <0>                                     Ok                                                                                                                                                                                                                                                                                                                                                                                                                                                      color   auto    goto    list    run    "
+    ]
+   },
+   {
+    "cases":[
+     ["direct",["NEW","10 ON ERROR GOTO 90","20 C = 1 : OPEN\"TS.DAT\"AS C","25 CLOSE","30 PRINT \"<0>\" : END","90 PRINT \"<\"; ERR; \">\" : END","RUN"]]
+    ],
+    "params":{"batch":false,"boot":14.0,"cap_gap":2.5,"capture":"screen","cart":null,"cassette":null,"diska":{"sha256":"9156fed0c02c67976ef470564f522a0d0edb46a71d48b37fb02653da13c91770"},"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":["","SCREEN 0","NEW"],"run_gap":25.0,"sentinel":null,"sentinel_capture":false,"step":6.0,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     " Ok                                      NEW                                     Ok                                      NEW                                     Ok                                      10 ON ERROR GOTO 90                     20 C = 1 : OPEN\"TS.DAT\"AS C             25 CLOSE                                30 PRINT \"<0>\" : END                    90 PRINT \"<\"; ERR; \">\" : END            RUN                                     <0>                                     Ok                                                                                                                                                                                                                                                                                                                                                                                                                                                      color   auto    goto    list    run    "
+    ]
+   },
+   {
+    "cases":[
+     ["direct",["NEW","10 ON ERROR GOTO 90","20 OPEN\"TS.DAT\"AS #1 : FIELD #1, 20 AS A$","25 CLOSE","30 PRINT \"<0>\" : END","90 PRINT \"<\"; ERR; \">\" : END","RUN"]]
+    ],
+    "params":{"batch":false,"boot":14.0,"cap_gap":2.5,"capture":"screen","cart":null,"cassette":null,"diska":{"sha256":"9156fed0c02c67976ef470564f522a0d0edb46a71d48b37fb02653da13c91770"},"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":["","SCREEN 0","NEW"],"run_gap":25.0,"sentinel":null,"sentinel_capture":false,"step":6.0,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     " Ok                                      NEW                                     Ok                                      NEW                                     Ok                                      10 ON ERROR GOTO 90                     20 OPEN\"TS.DAT\"AS #1 : FIELD #1, 20 AS  A$                                      25 CLOSE                                30 PRINT \"<0>\" : END                    90 PRINT \"<\"; ERR; \">\" : END            RUN                                     <0>                                     Ok                                                                                                                                                                                                                                                                                                                                                                                                              color   auto    goto    list    run    "
+    ]
+   },
+   {
+    "cases":[
+     ["direct",["NEW","10 ON ERROR GOTO 90","20 NAME\"HI.TXT\"AS 5","25 CLOSE","30 PRINT \"<0>\" : END","90 PRINT \"<\"; ERR; \">\" : END","RUN"]]
+    ],
+    "params":{"batch":false,"boot":14.0,"cap_gap":2.5,"capture":"screen","cart":null,"cassette":null,"diska":{"sha256":"9156fed0c02c67976ef470564f522a0d0edb46a71d48b37fb02653da13c91770"},"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":["","SCREEN 0","NEW"],"run_gap":25.0,"sentinel":null,"sentinel_capture":false,"step":6.0,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     " Ok                                      NEW                                     Ok                                      NEW                                     Ok                                      10 ON ERROR GOTO 90                     20 NAME\"HI.TXT\"AS 5                     25 CLOSE                                30 PRINT \"<0>\" : END                    90 PRINT \"<\"; ERR; \">\" : END            RUN                                     < 13 >                                  Ok                                                                                                                                                                                                                                                                                                                                                                                                                                                      color   auto    goto    list    run    "
+    ]
+   }
+  ]
+ }
+}

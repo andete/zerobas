@@ -1,0 +1,21 @@
+{
+ "format":1,
+ "machines":{
+  "Philips_VG_8020":[
+   {
+    "argv":[
+     "-machine",
+     "Philips_VG_8020",
+     "-cassetteplayer",
+     "<MEDIA0>",
+     "-script",
+     "<SCRIPT0>"
+    ],
+    "key":"7c3f3b4125fb2c9864f74ec1c4627e953f2bd52e273dcb111982d481f555a2e0",
+    "outs":[
+     "eNrtVUuuwjAQ23Oa6Xw8yYLDPPqaC3B/CQ8Cic1DlJdlZalVlIzj1G7mKmcVFf8Ni8a3+hLm3U0lgUhNQ8fApmKLbib6EdwwUrKnsjrR0qveujUjMzR77ck544rBPQZQa/6CKSsbGaI0kteprZjA+kCo7IMPXPbWvAOV8Rnk9YuHwpu7icOha43q5Lv0ma/kWsgyZuhz8CsHNrj9BP7PF/ds0D+Uk/eclI/6tb7JfoSEMsVbVKaUjqjRl9D4UiEZKoPT9M0+7xgz2Q4cOPAOqI61Pm88LBnsSI9/kP1uvIxW9LRnb+M9GdVLX3G6AaIqe08="
+    ]
+   }
+  ]
+ }
+}

@@ -289,6 +289,16 @@ def run(machine, cases, params, settle, live):
 _SEEN: dict = {}        # launch key -> how many times this process has made it
 
 
+def _temp_paths(text: str) -> str:
+    """Every path still left under the probe temp roots, keyed as probe_refcache._tmp_paths_by_bytes
+    keys it (the file's sha256, or <TMP> for an output yet to be written). Only the paths: that
+    function also rewrites a printer log's name, which would move the key of every launch recorded
+    before this one."""
+    rc._tmp_paths_by_bytes("")                       # builds the path pattern on first use
+    return rc._TMP_PATH.sub(
+        lambda m: f"<TMP:{rc._file_sha(m.group(0))}>" if os.path.isfile(m.group(0)) else "<TMP>", text)
+
+
 def run_direct(cmd, outs, run, *, inouts=(), media=(), ok=None, optional=()):
     """Serve or record one reference launch that does not go through run_cases
     (probe_refcache.cached_run's callers: the trap, tape and boot probes, run_programs).
@@ -310,7 +320,16 @@ def run_direct(cmd, outs, run, *, inouts=(), media=(), ok=None, optional=()):
     machine = parts["machine"]
     argv = parts.pop("_argv")
     parts.pop("machine")
-    key = rc._sha(json.dumps(parts, sort_keys=True).encode())
+    # A path the Tcl hands to the machine to write (`cassetteplayer new {path}`, a printer log) and
+    # that is not one of the caller's own files (those are already placeholders) has no bytes to hash: it is an output, <OUT>, whatever an
+    # earlier run left there. Any other path under the probe temp roots is keyed as the reference
+    # cache keys it (probe_refcache's rule, _temp_paths), so the key does not move with the temp dir.
+    key_text = _SIDE.sub(lambda m: m.group(0) if m.group(1).startswith("<")
+                         else m.group(0)[:m.start(1) - m.start(0)] + "<OUT>}",
+                         json.dumps(parts, sort_keys=True))
+    key_text = _temp_paths(key_text)
+    parts = json.loads(key_text)
+    key = rc._sha(key_text.encode())
     n = _SEEN.get(key, 0)
     _SEEN[key] = n + 1
     if n:
@@ -521,6 +540,8 @@ def selftest() -> int:
         real_is_ref, globals()["is_reference"] = is_reference, lambda m, c=None: True
         try:
             tcl = "puts @D@/out.txt\ntype PRINT"
+            # a tape the Tcl creates in the launch's own directory is an output, whatever an earlier run left there
+            tape_tcl = tcl + "\ncassetteplayer new {@D@/t.wav}"
             os.environ["ZEROBAS_RECORDED"] = "record"
             _SEEN.clear()
             cmd, outs, inouts, spawn, ran, out, log, dsk = launch_case(tcl, "a")
@@ -531,7 +552,21 @@ def selftest() -> int:
             cmd, outs, inouts, spawn, ran, out, log, dsk = launch_case(tcl, "a", veto=True)
             rc.cached_run(cmd, outs, spawn, inouts=inouts, ok=lambda v: v == "ok")
             arm("a vetoed launch is not recorded", ent in _doc("synthetic")[1]["machines"]["M"])
+            _SEEN.clear()
+            cmd, outs, inouts, spawn, ran, out, log, dsk = launch_case(tape_tcl, "t1")
+            rc.cached_run(cmd, outs, spawn, inouts=inouts, ok=lambda v: v == "ok")
+            with open(os.path.join(os.path.dirname(out), "t.wav"), "wb") as fh:
+                fh.write(b"LEFT BEHIND")
             os.environ["ZEROBAS_RECORDED"] = "replay"
+            _SEEN.clear()
+            cmd, outs, inouts, spawn, ran, out, log, dsk = launch_case(tape_tcl, "t2")
+            for p in outs:
+                os.path.exists(p) and os.unlink(p)
+            r = rc.cached_run(cmd, outs, spawn, inouts=inouts, ok=lambda v: v == "ok")
+            arm("a tape the Tcl creates keys as an output: another dir, a file left there, still served",
+                r == (True, None) and not ran)
+            ent_t = _doc("synthetic")[1]["machines"]["M"][-1]
+            arm("the tape launch entry holds no temp path", "recorded_selftest_launch" not in json.dumps(ent_t))
             _SEEN.clear()
             cmd, outs, inouts, spawn, ran, out, log, dsk = launch_case(tcl, "b")
             for p in outs:

@@ -346,7 +346,9 @@ def guarded(cmd):
 
 
 NO_SAVE = "set save_settings_on_exit false"
-UNARM_HOOK = ("proc ::__zb_unarm {args} { if {[info exists ::openmsx::auto_run_bp]} "
+UNARM_HOOK = ("proc ::__zb_unarm {args} { if {[array exists ::openmsx::auto_run_bp]} "
+              "{ foreach id [array names ::openmsx::auto_run_bp] { ::openmsx::auto_run_forget $id } } "
+              "elseif {[info exists ::openmsx::auto_run_bp]} "
               "{ debug remove_bp $::openmsx::auto_run_bp; unset ::openmsx::auto_run_bp } }; "
               "catch {trace add execution cassetteplayer leave ::__zb_unarm}; ::__zb_unarm")
 
@@ -355,14 +357,18 @@ UNARM_HOOK = ("proc ::__zb_unarm {args} { if {[info exists ::openmsx::auto_run_b
 # to ::openmsx::openmsx (stderr: "parent namespace doesn't exist") and the next
 # hit dies reading the unset id. A harness that wants autorun puts this right
 # after its `cassetteplayer insert` (which redefines the proc): the same body
-# with the name qualified. Harmless on a build without the defect.
+# with the name qualified. Newer openMSX builds keep one breakpoint per machine
+# id in the array `::openmsx::auto_run_bp` and do not have the defect; there the
+# proc is left alone.
 AUTORUN_FIX = (
+    "if {![array exists ::openmsx::auto_run_bp]} {\n"
     "proc ::openmsx::auto_run_cb {args} {\n"
     "  debug remove_bp $::openmsx::auto_run_bp; unset ::openmsx::auto_run_bp\n"
     "  after time 0.2 \"type [lindex $args 0]\"\n"
     "  set next [lrange $args 1 end]\n"
     "  if {[llength $next] == 0} return\n"
     "  set ::openmsx::auto_run_bp [debug set_bp 0xFF0C 1 \"::openmsx::auto_run_cb $next\"]\n"
+    "}\n"
     "}")
 
 # A disk machine switched on with its drive empty stops at the disk ROM's date

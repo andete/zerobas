@@ -1,0 +1,225 @@
+{
+ "format":1,
+ "machines":{
+  "National_CF-3300":[
+   {
+    "cases":[
+     ["direct",["","SCREEN 0","NEW","10 INPUT A","20 PRINT\"[\";A;\"]\"","RUN","7"]]
+    ],
+    "params":{"batch":false,"boot":14.0,"cap_gap":2.5,"capture":"screen","cart":null,"cassette":null,"diska":{"sha256":"9d724234530dea8bf4420e4b719a5d78d19724febb3b680b8fc4c4565f6ae05d"},"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":[],"run_gap":null,"sentinel":null,"sentinel_capture":false,"step":4.5,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     " Ok                                      NEW                                     Ok                                      10 INPUT A                              20 PRINT\"[\";A;\"]\"                       RUN                                     ? 7                                     [ 7 ]                                   Ok                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      color   auto    goto    list    run    "
+    ]
+   },
+   {
+    "cases":[
+     ["direct",["","SCREEN 0","NEW","10 INPUT A$","20 PRINT\"[\";A$;\"]\"","RUN","HI"]]
+    ],
+    "params":{"batch":false,"boot":14.0,"cap_gap":2.5,"capture":"screen","cart":null,"cassette":null,"diska":{"sha256":"9d724234530dea8bf4420e4b719a5d78d19724febb3b680b8fc4c4565f6ae05d"},"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":[],"run_gap":null,"sentinel":null,"sentinel_capture":false,"step":4.5,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     " Ok                                      NEW                                     Ok                                      10 INPUT A$                             20 PRINT\"[\";A$;\"]\"                      RUN                                     ? HI                                    [HI]                                    Ok                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      color   auto    goto    list    run    "
+    ]
+   },
+   {
+    "cases":[
+     ["direct",["","SCREEN 0","NEW","10 LINE INPUT A$","20 PRINT\"[\";A$;\"]\"","RUN","HI"]]
+    ],
+    "params":{"batch":false,"boot":14.0,"cap_gap":2.5,"capture":"screen","cart":null,"cassette":null,"diska":{"sha256":"9d724234530dea8bf4420e4b719a5d78d19724febb3b680b8fc4c4565f6ae05d"},"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":[],"run_gap":null,"sentinel":null,"sentinel_capture":false,"step":4.5,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     " Ok                                      NEW                                     Ok                                      10 LINE INPUT A$                        20 PRINT\"[\";A$;\"]\"                      RUN                                     HI                                      [HI]                                    Ok                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      color   auto    goto    list    run    "
+    ]
+   },
+   {
+    "cases":[
+     ["direct",["","SCREEN 0","NEW","10 DIM A(3)","20 INPUT A(1)","30 PRINT\"[\";A(1);\"]\"","RUN","7"]]
+    ],
+    "params":{"batch":false,"boot":14.0,"cap_gap":2.5,"capture":"screen","cart":null,"cassette":null,"diska":{"sha256":"9d724234530dea8bf4420e4b719a5d78d19724febb3b680b8fc4c4565f6ae05d"},"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":[],"run_gap":null,"sentinel":null,"sentinel_capture":false,"step":4.5,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     " Ok                                      NEW                                     Ok                                      10 DIM A(3)                             20 INPUT A(1)                           30 PRINT\"[\";A(1);\"]\"                    RUN                                     ? 7                                     [ 7 ]                                   Ok                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              color   auto    goto    list    run    "
+    ]
+   },
+   {
+    "cases":[
+     ["direct",["","SCREEN 0","NEW","10 DIM A$(3)","20 INPUT A$(1)","30 PRINT\"[\";A$(1);\"]\"","RUN","HI"]]
+    ],
+    "params":{"batch":false,"boot":14.0,"cap_gap":2.5,"capture":"screen","cart":null,"cassette":null,"diska":{"sha256":"9d724234530dea8bf4420e4b719a5d78d19724febb3b680b8fc4c4565f6ae05d"},"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":[],"run_gap":null,"sentinel":null,"sentinel_capture":false,"step":4.5,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     " Ok                                      NEW                                     Ok                                      10 DIM A$(3)                            20 INPUT A$(1)                          30 PRINT\"[\";A$(1);\"]\"                   RUN                                     ? HI                                    [HI]                                    Ok                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              color   auto    goto    list    run    "
+    ]
+   },
+   {
+    "cases":[
+     ["direct",["","SCREEN 0","NEW","10 DIM A$(3)","20 LINE INPUT A$(1)","30 PRINT\"[\";A$(1);\"]\"","RUN","HI"]]
+    ],
+    "params":{"batch":false,"boot":14.0,"cap_gap":2.5,"capture":"screen","cart":null,"cassette":null,"diska":{"sha256":"9d724234530dea8bf4420e4b719a5d78d19724febb3b680b8fc4c4565f6ae05d"},"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":[],"run_gap":null,"sentinel":null,"sentinel_capture":false,"step":4.5,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     " Ok                                      NEW                                     Ok                                      10 DIM A$(3)                            20 LINE INPUT A$(1)                     30 PRINT\"[\";A$(1);\"]\"                   RUN                                     HI                                      [HI]                                    Ok                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              color   auto    goto    list    run    "
+    ]
+   },
+   {
+    "cases":[
+     ["direct",["","SCREEN 0","NEW","10 INPUT A(1)","20 PRINT\"[\";A(1);\"]\"","RUN","7"]]
+    ],
+    "params":{"batch":false,"boot":14.0,"cap_gap":2.5,"capture":"screen","cart":null,"cassette":null,"diska":{"sha256":"9d724234530dea8bf4420e4b719a5d78d19724febb3b680b8fc4c4565f6ae05d"},"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":[],"run_gap":null,"sentinel":null,"sentinel_capture":false,"step":4.5,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     " Ok                                      NEW                                     Ok                                      10 INPUT A(1)                           20 PRINT\"[\";A(1);\"]\"                    RUN                                     ? 7                                     [ 7 ]                                   Ok                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      color   auto    goto    list    run    "
+    ]
+   },
+   {
+    "cases":[
+     ["direct",["","SCREEN 0","NEW","10 CLEAR 60","20 DIM A$(5)","30 B$=STRING$(25,\"A\")","40 A$(1)=B$","50 LINE INPUT A$(2)","60 PRINT\"[OK]\"","RUN","AAAAAAAAAAAAAAAAAAAAAAAAA"]]
+    ],
+    "params":{"batch":false,"boot":14.0,"cap_gap":2.5,"capture":"screen","cart":null,"cassette":null,"diska":{"sha256":"9d724234530dea8bf4420e4b719a5d78d19724febb3b680b8fc4c4565f6ae05d"},"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":[],"run_gap":null,"sentinel":null,"sentinel_capture":false,"step":4.5,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     " Ok                                      NEW                                     Ok                                      10 CLEAR 60                             20 DIM A$(5)                            30 B$=STRING$(25,\"A\")                   40 A$(1)=B$                             50 LINE INPUT A$(2)                     60 PRINT\"[OK]\"                          RUN                                     AAAAAAAAAAAAAAAAAAAAAAAAA               Out of string space in 50               Ok                                                                                                                                                                                                                                                                                                                                                                                                                                                      color   auto    goto    list    run    "
+    ]
+   },
+   {
+    "cases":[
+     ["direct",["","SCREEN 0","NEW","10 CLEAR 60","20 B$=STRING$(25,\"A\")","30 C$=B$","40 LINE INPUT D$","50 PRINT\"[OK]\"","RUN","AAAAAAAAAAAAAAAAAAAAAAAAA"]]
+    ],
+    "params":{"batch":false,"boot":14.0,"cap_gap":2.5,"capture":"screen","cart":null,"cassette":null,"diska":{"sha256":"9d724234530dea8bf4420e4b719a5d78d19724febb3b680b8fc4c4565f6ae05d"},"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":[],"run_gap":null,"sentinel":null,"sentinel_capture":false,"step":4.5,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     " Ok                                      NEW                                     Ok                                      10 CLEAR 60                             20 B$=STRING$(25,\"A\")                   30 C$=B$                                40 LINE INPUT D$                        50 PRINT\"[OK]\"                          RUN                                     AAAAAAAAAAAAAAAAAAAAAAAAA               Out of string space in 40               Ok                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              color   auto    goto    list    run    "
+    ]
+   },
+   {
+    "cases":[
+     ["direct",["","SCREEN 0","NEW","10 CLEAR 60","20 DIM A$(5)","30 B$=STRING$(25,\"A\")","40 A$(1)=B$","50 OPEN\"HI.TXT\"FOR INPUT AS #1","60 INPUT#1,A$(2)","70 PRINT\"[OK]\"","RUN"]]
+    ],
+    "params":{"batch":false,"boot":14.0,"cap_gap":2.5,"capture":"screen","cart":null,"cassette":null,"diska":{"sha256":"9d724234530dea8bf4420e4b719a5d78d19724febb3b680b8fc4c4565f6ae05d"},"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":[],"run_gap":null,"sentinel":null,"sentinel_capture":false,"step":4.5,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     " Ok                                      NEW                                     Ok                                      10 CLEAR 60                             20 DIM A$(5)                            30 B$=STRING$(25,\"A\")                   40 A$(1)=B$                             50 OPEN\"HI.TXT\"FOR INPUT AS #1          60 INPUT#1,A$(2)                        70 PRINT\"[OK]\"                          RUN                                     Out of string space in 60               Ok                                                                                                                                                                                                                                                                                                                                                                                                                                                      color   auto    goto    list    run    "
+    ]
+   },
+   {
+    "cases":[
+     ["direct",["","SCREEN 0","NEW","10 CLEAR 60","20 B$=STRING$(25,\"A\")","30 C$=B$","40 OPEN\"HI.TXT\"FOR INPUT AS #1","50 INPUT#1,D$","60 PRINT\"[OK]\"","RUN"]]
+    ],
+    "params":{"batch":false,"boot":14.0,"cap_gap":2.5,"capture":"screen","cart":null,"cassette":null,"diska":{"sha256":"9d724234530dea8bf4420e4b719a5d78d19724febb3b680b8fc4c4565f6ae05d"},"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":[],"run_gap":null,"sentinel":null,"sentinel_capture":false,"step":4.5,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     " Ok                                      NEW                                     Ok                                      10 CLEAR 60                             20 B$=STRING$(25,\"A\")                   30 C$=B$                                40 OPEN\"HI.TXT\"FOR INPUT AS #1          50 INPUT#1,D$                           60 PRINT\"[OK]\"                          RUN                                     Out of string space in 50               Ok                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              color   auto    goto    list    run    "
+    ]
+   },
+   {
+    "cases":[
+     ["direct",["","SCREEN 0","NEW","10 CLEAR 60","20 DIM A$(5)","30 B$=STRING$(25,\"A\")","40 A$(1)=B$","50 OPEN\"HI.TXT\"FOR INPUT AS #1","60 LINE INPUT#1,A$(2)","70 PRINT\"[OK]\"","RUN"]]
+    ],
+    "params":{"batch":false,"boot":14.0,"cap_gap":2.5,"capture":"screen","cart":null,"cassette":null,"diska":{"sha256":"9d724234530dea8bf4420e4b719a5d78d19724febb3b680b8fc4c4565f6ae05d"},"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":[],"run_gap":null,"sentinel":null,"sentinel_capture":false,"step":4.5,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     " Ok                                      NEW                                     Ok                                      10 CLEAR 60                             20 DIM A$(5)                            30 B$=STRING$(25,\"A\")                   40 A$(1)=B$                             50 OPEN\"HI.TXT\"FOR INPUT AS #1          60 LINE INPUT#1,A$(2)                   70 PRINT\"[OK]\"                          RUN                                     Out of string space in 60               Ok                                                                                                                                                                                                                                                                                                                                                                                                                                                      color   auto    goto    list    run    "
+    ]
+   },
+   {
+    "cases":[
+     ["direct",["","SCREEN 0","NEW","10 CLEAR 200","20 DIM A$(5)","30 LINE INPUT A$(2)","40 PRINT\"[\";LEN(A$(2));\"]\"","RUN","AAAAAAAAAAAAAAAAAAAAAAAAA"]]
+    ],
+    "params":{"batch":false,"boot":14.0,"cap_gap":2.5,"capture":"screen","cart":null,"cassette":null,"diska":{"sha256":"9d724234530dea8bf4420e4b719a5d78d19724febb3b680b8fc4c4565f6ae05d"},"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":[],"run_gap":null,"sentinel":null,"sentinel_capture":false,"step":4.5,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     " Ok                                      NEW                                     Ok                                      10 CLEAR 200                            20 DIM A$(5)                            30 LINE INPUT A$(2)                     40 PRINT\"[\";LEN(A$(2));\"]\"              RUN                                     AAAAAAAAAAAAAAAAAAAAAAAAA               [ 25 ]                                  Ok                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      color   auto    goto    list    run    "
+    ]
+   },
+   {
+    "cases":[
+     ["direct",["","SCREEN 0","NEW","10 CLEAR 200","20 DIM A$(5)","30 OPEN\"HI.TXT\"FOR INPUT AS #1","40 LINE INPUT#1,A$(2)","50 PRINT\"[\";LEN(A$(2));\"]\"","RUN"]]
+    ],
+    "params":{"batch":false,"boot":14.0,"cap_gap":2.5,"capture":"screen","cart":null,"cassette":null,"diska":{"sha256":"9d724234530dea8bf4420e4b719a5d78d19724febb3b680b8fc4c4565f6ae05d"},"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":[],"run_gap":null,"sentinel":null,"sentinel_capture":false,"step":4.5,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     " Ok                                      NEW                                     Ok                                      10 CLEAR 200                            20 DIM A$(5)                            30 OPEN\"HI.TXT\"FOR INPUT AS #1          40 LINE INPUT#1,A$(2)                   50 PRINT\"[\";LEN(A$(2));\"]\"              RUN                                     [ 24 ]                                  Ok                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      color   auto    goto    list    run    "
+    ]
+   }
+  ],
+  "Philips_VG_8020":[
+   {
+    "cases":[
+     ["direct",["NEW","10 INPUT A","20 PRINT\"[\";A;\"]\"","RUN","7"]]
+    ],
+    "params":{"batch":false,"boot":8.0,"cap_gap":2.5,"capture":"screen","cart":null,"cassette":null,"diska":null,"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":[],"run_gap":null,"sentinel":null,"sentinel_capture":false,"step":2.5,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     "  MSX BASIC version 1.0                   Copyright 1983 by Microsoft             28815 Bytes free                        Ok                                      NEW                                     Ok                                      10 INPUT A                              20 PRINT\"[\";A;\"]\"                       RUN                                     ? 7                                     [ 7 ]                                   Ok                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              color  auto   goto   list   run       "
+    ]
+   },
+   {
+    "cases":[
+     ["direct",["NEW","10 INPUT A$","20 PRINT\"[\";A$;\"]\"","RUN","HI"]]
+    ],
+    "params":{"batch":false,"boot":8.0,"cap_gap":2.5,"capture":"screen","cart":null,"cassette":null,"diska":null,"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":[],"run_gap":null,"sentinel":null,"sentinel_capture":false,"step":2.5,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     "  MSX BASIC version 1.0                   Copyright 1983 by Microsoft             28815 Bytes free                        Ok                                      NEW                                     Ok                                      10 INPUT A$                             20 PRINT\"[\";A$;\"]\"                      RUN                                     ? HI                                    [HI]                                    Ok                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              color  auto   goto   list   run       "
+    ]
+   },
+   {
+    "cases":[
+     ["direct",["NEW","10 LINE INPUT A$","20 PRINT\"[\";A$;\"]\"","RUN","HI"]]
+    ],
+    "params":{"batch":false,"boot":8.0,"cap_gap":2.5,"capture":"screen","cart":null,"cassette":null,"diska":null,"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":[],"run_gap":null,"sentinel":null,"sentinel_capture":false,"step":2.5,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     "  MSX BASIC version 1.0                   Copyright 1983 by Microsoft             28815 Bytes free                        Ok                                      NEW                                     Ok                                      10 LINE INPUT A$                        20 PRINT\"[\";A$;\"]\"                      RUN                                     HI                                      [HI]                                    Ok                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              color  auto   goto   list   run       "
+    ]
+   },
+   {
+    "cases":[
+     ["direct",["NEW","10 DIM A(3)","20 INPUT A(1)","30 PRINT\"[\";A(1);\"]\"","RUN","7"]]
+    ],
+    "params":{"batch":false,"boot":8.0,"cap_gap":2.5,"capture":"screen","cart":null,"cassette":null,"diska":null,"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":[],"run_gap":null,"sentinel":null,"sentinel_capture":false,"step":2.5,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     "  MSX BASIC version 1.0                   Copyright 1983 by Microsoft             28815 Bytes free                        Ok                                      NEW                                     Ok                                      10 DIM A(3)                             20 INPUT A(1)                           30 PRINT\"[\";A(1);\"]\"                    RUN                                     ? 7                                     [ 7 ]                                   Ok                                                                                                                                                                                                                                                                                                                                                                                                                                                      color  auto   goto   list   run       "
+    ]
+   },
+   {
+    "cases":[
+     ["direct",["NEW","10 DIM A$(3)","20 INPUT A$(1)","30 PRINT\"[\";A$(1);\"]\"","RUN","HI"]]
+    ],
+    "params":{"batch":false,"boot":8.0,"cap_gap":2.5,"capture":"screen","cart":null,"cassette":null,"diska":null,"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":[],"run_gap":null,"sentinel":null,"sentinel_capture":false,"step":2.5,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     "  MSX BASIC version 1.0                   Copyright 1983 by Microsoft             28815 Bytes free                        Ok                                      NEW                                     Ok                                      10 DIM A$(3)                            20 INPUT A$(1)                          30 PRINT\"[\";A$(1);\"]\"                   RUN                                     ? HI                                    [HI]                                    Ok                                                                                                                                                                                                                                                                                                                                                                                                                                                      color  auto   goto   list   run       "
+    ]
+   },
+   {
+    "cases":[
+     ["direct",["NEW","10 DIM A$(3)","20 LINE INPUT A$(1)","30 PRINT\"[\";A$(1);\"]\"","RUN","HI"]]
+    ],
+    "params":{"batch":false,"boot":8.0,"cap_gap":2.5,"capture":"screen","cart":null,"cassette":null,"diska":null,"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":[],"run_gap":null,"sentinel":null,"sentinel_capture":false,"step":2.5,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     "  MSX BASIC version 1.0                   Copyright 1983 by Microsoft             28815 Bytes free                        Ok                                      NEW                                     Ok                                      10 DIM A$(3)                            20 LINE INPUT A$(1)                     30 PRINT\"[\";A$(1);\"]\"                   RUN                                     HI                                      [HI]                                    Ok                                                                                                                                                                                                                                                                                                                                                                                                                                                      color  auto   goto   list   run       "
+    ]
+   },
+   {
+    "cases":[
+     ["direct",["NEW","10 INPUT A(1)","20 PRINT\"[\";A(1);\"]\"","RUN","7"]]
+    ],
+    "params":{"batch":false,"boot":8.0,"cap_gap":2.5,"capture":"screen","cart":null,"cassette":null,"diska":null,"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":[],"run_gap":null,"sentinel":null,"sentinel_capture":false,"step":2.5,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     "  MSX BASIC version 1.0                   Copyright 1983 by Microsoft             28815 Bytes free                        Ok                                      NEW                                     Ok                                      10 INPUT A(1)                           20 PRINT\"[\";A(1);\"]\"                    RUN                                     ? 7                                     [ 7 ]                                   Ok                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              color  auto   goto   list   run       "
+    ]
+   },
+   {
+    "cases":[
+     ["direct",["NEW","10 CLEAR 60","20 DIM A$(5)","30 B$=STRING$(25,\"A\")","40 A$(1)=B$","50 LINE INPUT A$(2)","60 PRINT\"[OK]\"","RUN","AAAAAAAAAAAAAAAAAAAAAAAAA"]]
+    ],
+    "params":{"batch":false,"boot":8.0,"cap_gap":2.5,"capture":"screen","cart":null,"cassette":null,"diska":null,"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":[],"run_gap":null,"sentinel":null,"sentinel_capture":false,"step":2.5,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     "  MSX BASIC version 1.0                   Copyright 1983 by Microsoft             28815 Bytes free                        Ok                                      NEW                                     Ok                                      10 CLEAR 60                             20 DIM A$(5)                            30 B$=STRING$(25,\"A\")                   40 A$(1)=B$                             50 LINE INPUT A$(2)                     60 PRINT\"[OK]\"                          RUN                                     AAAAAAAAAAAAAAAAAAAAAAAAA               Out of string space in 50               Ok                                                                                                                                                                                                                                                                                                                              color  auto   goto   list   run       "
+    ]
+   },
+   {
+    "cases":[
+     ["direct",["NEW","10 CLEAR 60","20 B$=STRING$(25,\"A\")","30 C$=B$","40 LINE INPUT D$","50 PRINT\"[OK]\"","RUN","AAAAAAAAAAAAAAAAAAAAAAAAA"]]
+    ],
+    "params":{"batch":false,"boot":8.0,"cap_gap":2.5,"capture":"screen","cart":null,"cassette":null,"diska":null,"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":[],"run_gap":null,"sentinel":null,"sentinel_capture":false,"step":2.5,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     "  MSX BASIC version 1.0                   Copyright 1983 by Microsoft             28815 Bytes free                        Ok                                      NEW                                     Ok                                      10 CLEAR 60                             20 B$=STRING$(25,\"A\")                   30 C$=B$                                40 LINE INPUT D$                        50 PRINT\"[OK]\"                          RUN                                     AAAAAAAAAAAAAAAAAAAAAAAAA               Out of string space in 40               Ok                                                                                                                                                                                                                                                                                                                                                                      color  auto   goto   list   run       "
+    ]
+   },
+   {
+    "cases":[
+     ["direct",["NEW","10 CLEAR 200","20 DIM A$(5)","30 LINE INPUT A$(2)","40 PRINT\"[\";LEN(A$(2));\"]\"","RUN","AAAAAAAAAAAAAAAAAAAAAAAAA"]]
+    ],
+    "params":{"batch":false,"boot":8.0,"cap_gap":2.5,"capture":"screen","cart":null,"cassette":null,"diska":null,"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":[],"run_gap":null,"sentinel":null,"sentinel_capture":false,"step":2.5,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     "  MSX BASIC version 1.0                   Copyright 1983 by Microsoft             28815 Bytes free                        Ok                                      NEW                                     Ok                                      10 CLEAR 200                            20 DIM A$(5)                            30 LINE INPUT A$(2)                     40 PRINT\"[\";LEN(A$(2));\"]\"              RUN                                     AAAAAAAAAAAAAAAAAAAAAAAAA               [ 25 ]                                  Ok                                                                                                                                                                                                                                                                                                                                                                                                              color  auto   goto   list   run       "
+    ]
+   }
+  ]
+ }
+}

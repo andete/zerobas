@@ -1,0 +1,22 @@
+{
+ "format":1,
+ "machines":{
+  "Philips_VG_8020":[
+   {
+    "argv":[
+     "-machine",
+     "Philips_VG_8020",
+     "-command",
+     "set renderer none; set sound_driver null",
+     "-script",
+     "<SCRIPT0>"
+    ],
+    "key":"fe66904627b4600c55abeb8b41a9e52baf960116ab403837be24668d448e854c",
+    "outs":[
+     "eNpF0UEOgjAQBdC9CXf4Bkl0x5QWaAgLRExIFBIxRnv/gzgtDF2+Tjv9nYLwacesQY7kAIUposAcofGIMFgiSjwjKrwiavQBxsOiT6Mo5+bdcdtIxLruUqw+FRUccJJjmrGcGr/qaUL4rVYynJNj1VoS1kzsychy6GF/dc668/VlEOHd0qC2K5VP0wl8mPOYXcSai18rMl61dC25z4+kVnkpqfk4Tp6oLGYdfqHfJp+v046zdBimW3L4AxKJSt0=",
+     "eNpz9XNxdVEosTU21zNQUCi3NTHgUlDwDY5QcHIM9nRWKEstKs7Mz1MwBMliAOf8gsqizPSMEgVDSwtjhaRKBd/M5KL84vy0EhR1RhYWhqYKTpUlqcUKaUWpqQo4gH+2AlEgKNRPydkx2EqJgDq3/NK8FKuAIH93/OqItffwfoVRMAoGDiTn5+QXKSgklpbkA3np+WAqJ7MYlN2KSvOgqgB4OJTr"
+    ]
+   }
+  ]
+ }
+}

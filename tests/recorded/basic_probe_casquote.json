@@ -1,0 +1,88 @@
+{
+ "format":1,
+ "machines":{
+  "Philips_VG_8020":[
+   {
+    "cases":[
+     ["direct",["NEW","10 ON ERROR GOTO 90","30 OPEN \"CAS:F\" FOR INPUT AS #1:INPUT #1,A$:LINE INPUT #1,R$:CLOSE","40 B$=\"\":FOR I=1 TO LEN(A$):C$=MID$(A$,I,1):IF C$=\" \" THEN C$=\"_\" ELSE IF C$=CHR$(34) THEN C$=\"#\"","41 B$=B$+C$:NEXT","60 PRINT CHR$(91);B$;\"|\";LEN(A$);\"|\";R$;E;CHR$(93):END","90 E=ERR:RESUME 60","RUN","@WAIT30"]]
+    ],
+    "params":{"batch":false,"boot":8.0,"cap_gap":2.5,"capture":"screen","cart":null,"cassette":{"sha256":"4af867584edea9e0713acb568df1fa8676f3966608165e084c1ef9ec64ec8b6f"},"diska":null,"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":["","SCREEN 0"],"run_gap":null,"sentinel":null,"sentinel_capture":false,"step":2.5,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     "  Ok                                      NEW                                     Ok                                      10 ON ERROR GOTO 90                     30 OPEN \"CAS:F\" FOR INPUT AS #1:INPUT    #1,A$:LINE INPUT #1,R$:CLOSE           40 B$=\"\":FOR I=1 TO LEN(A$):C$=MID$(A   $,I,1):IF C$=\" \" THEN C$=\"_\" ELSE IF    C$=CHR$(34) THEN C$=\"#\"                 41 B$=B$+C$:NEXT                        60 PRINT CHR$(91);B$;\"|\";LEN(A$);\"|\";   R$;E;CHR$(93):END                       90 E=ERR:RESUME 60                      RUN                                     [AB| 2 |NX 0 ]                          Ok                                                                                                                                                                                                                                                                                                                              color  auto   goto   list   run       "
+    ]
+   },
+   {
+    "cases":[
+     ["direct",["NEW","10 ON ERROR GOTO 90","30 OPEN \"CAS:F\" FOR INPUT AS #1:INPUT #1,A$:LINE INPUT #1,R$:CLOSE","40 B$=\"\":FOR I=1 TO LEN(A$):C$=MID$(A$,I,1):IF C$=\" \" THEN C$=\"_\" ELSE IF C$=CHR$(34) THEN C$=\"#\"","41 B$=B$+C$:NEXT","60 PRINT CHR$(91);B$;\"|\";LEN(A$);\"|\";R$;E;CHR$(93):END","90 E=ERR:RESUME 60","RUN","@WAIT30"]]
+    ],
+    "params":{"batch":false,"boot":8.0,"cap_gap":2.5,"capture":"screen","cart":null,"cassette":{"sha256":"e5d34cb642e69dbc6aa1a146fb6e39e7cc26b3ac284780c3f050b1bbad565f8f"},"diska":null,"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":["","SCREEN 0"],"run_gap":null,"sentinel":null,"sentinel_capture":false,"step":2.5,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     "  Ok                                      NEW                                     Ok                                      10 ON ERROR GOTO 90                     30 OPEN \"CAS:F\" FOR INPUT AS #1:INPUT    #1,A$:LINE INPUT #1,R$:CLOSE           40 B$=\"\":FOR I=1 TO LEN(A$):C$=MID$(A   $,I,1):IF C$=\" \" THEN C$=\"_\" ELSE IF    C$=CHR$(34) THEN C$=\"#\"                 41 B$=B$+C$:NEXT                        60 PRINT CHR$(91);B$;\"|\";LEN(A$);\"|\";   R$;E;CHR$(93):END                       90 E=ERR:RESUME 60                      RUN                                     [__AB__| 6 |NX 0 ]                      Ok                                                                                                                                                                                                                                                                                                                              color  auto   goto   list   run       "
+    ]
+   },
+   {
+    "cases":[
+     ["direct",["NEW","10 ON ERROR GOTO 90","30 OPEN \"CAS:F\" FOR INPUT AS #1:INPUT #1,A$:LINE INPUT #1,R$:CLOSE","40 B$=\"\":FOR I=1 TO LEN(A$):C$=MID$(A$,I,1):IF C$=\" \" THEN C$=\"_\" ELSE IF C$=CHR$(34) THEN C$=\"#\"","41 B$=B$+C$:NEXT","60 PRINT CHR$(91);B$;\"|\";LEN(A$);\"|\";R$;E;CHR$(93):END","90 E=ERR:RESUME 60","RUN","@WAIT30"]]
+    ],
+    "params":{"batch":false,"boot":8.0,"cap_gap":2.5,"capture":"screen","cart":null,"cassette":{"sha256":"d0f3137157198bca43f5c8e427a535d389b5042be3db6b4fdbbed2f5f1ccbcbb"},"diska":null,"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":["","SCREEN 0"],"run_gap":null,"sentinel":null,"sentinel_capture":false,"step":2.5,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     "  Ok                                      NEW                                     Ok                                      10 ON ERROR GOTO 90                     30 OPEN \"CAS:F\" FOR INPUT AS #1:INPUT    #1,A$:LINE INPUT #1,R$:CLOSE           40 B$=\"\":FOR I=1 TO LEN(A$):C$=MID$(A   $,I,1):IF C$=\" \" THEN C$=\"_\" ELSE IF    C$=CHR$(34) THEN C$=\"#\"                 41 B$=B$+C$:NEXT                        60 PRINT CHR$(91);B$;\"|\";LEN(A$);\"|\";   R$;E;CHR$(93):END                       90 E=ERR:RESUME 60                      RUN                                     [A,B| 3 |NX 0 ]                         Ok                                                                                                                                                                                                                                                                                                                              color  auto   goto   list   run       "
+    ]
+   },
+   {
+    "cases":[
+     ["direct",["NEW","10 ON ERROR GOTO 90","30 OPEN \"CAS:F\" FOR INPUT AS #1:INPUT #1,A$:LINE INPUT #1,R$:CLOSE","40 B$=\"\":FOR I=1 TO LEN(A$):C$=MID$(A$,I,1):IF C$=\" \" THEN C$=\"_\" ELSE IF C$=CHR$(34) THEN C$=\"#\"","41 B$=B$+C$:NEXT","60 PRINT CHR$(91);B$;\"|\";LEN(A$);\"|\";R$;E;CHR$(93):END","90 E=ERR:RESUME 60","RUN","@WAIT30"]]
+    ],
+    "params":{"batch":false,"boot":8.0,"cap_gap":2.5,"capture":"screen","cart":null,"cassette":{"sha256":"d9d71b15d902f9aa401e7b1b7462cc9b22e513eef77be3e66423c0f6351a049b"},"diska":null,"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":["","SCREEN 0"],"run_gap":null,"sentinel":null,"sentinel_capture":false,"step":2.5,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     "  Ok                                      NEW                                     Ok                                      10 ON ERROR GOTO 90                     30 OPEN \"CAS:F\" FOR INPUT AS #1:INPUT    #1,A$:LINE INPUT #1,R$:CLOSE           40 B$=\"\":FOR I=1 TO LEN(A$):C$=MID$(A   $,I,1):IF C$=\" \" THEN C$=\"_\" ELSE IF    C$=CHR$(34) THEN C$=\"#\"                 41 B$=B$+C$:NEXT                        60 PRINT CHR$(91);B$;\"|\";LEN(A$);\"|\";   R$;E;CHR$(93):END                       90 E=ERR:RESUME 60                      RUN                                     [AB| 2 |CD 0 ]                          Ok                                                                                                                                                                                                                                                                                                                              color  auto   goto   list   run       "
+    ]
+   },
+   {
+    "cases":[
+     ["direct",["NEW","10 ON ERROR GOTO 90","30 OPEN \"CAS:F\" FOR INPUT AS #1:INPUT #1,A$:LINE INPUT #1,R$:CLOSE","40 B$=\"\":FOR I=1 TO LEN(A$):C$=MID$(A$,I,1):IF C$=\" \" THEN C$=\"_\" ELSE IF C$=CHR$(34) THEN C$=\"#\"","41 B$=B$+C$:NEXT","60 PRINT CHR$(91);B$;\"|\";LEN(A$);\"|\";R$;E;CHR$(93):END","90 E=ERR:RESUME 60","RUN","@WAIT30"]]
+    ],
+    "params":{"batch":false,"boot":8.0,"cap_gap":2.5,"capture":"screen","cart":null,"cassette":{"sha256":"bf80910f140a9db7b5298c5fc06a26b35293a9e365dc0e46e8c35d009f5825ce"},"diska":null,"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":["","SCREEN 0"],"run_gap":null,"sentinel":null,"sentinel_capture":false,"step":2.5,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     "  Ok                                      NEW                                     Ok                                      10 ON ERROR GOTO 90                     30 OPEN \"CAS:F\" FOR INPUT AS #1:INPUT    #1,A$:LINE INPUT #1,R$:CLOSE           40 B$=\"\":FOR I=1 TO LEN(A$):C$=MID$(A   $,I,1):IF C$=\" \" THEN C$=\"_\" ELSE IF    C$=CHR$(34) THEN C$=\"#\"                 41 B$=B$+C$:NEXT                        60 PRINT CHR$(91);B$;\"|\";LEN(A$);\"|\";   R$;E;CHR$(93):END                       90 E=ERR:RESUME 60                      RUN                                     [AB| 2 |CD,EF 0 ]                       Ok                                                                                                                                                                                                                                                                                                                              color  auto   goto   list   run       "
+    ]
+   },
+   {
+    "cases":[
+     ["direct",["NEW","10 ON ERROR GOTO 90","30 OPEN \"CAS:F\" FOR INPUT AS #1:INPUT #1,A$:LINE INPUT #1,R$:CLOSE","40 B$=\"\":FOR I=1 TO LEN(A$):C$=MID$(A$,I,1):IF C$=\" \" THEN C$=\"_\" ELSE IF C$=CHR$(34) THEN C$=\"#\"","41 B$=B$+C$:NEXT","60 PRINT CHR$(91);B$;\"|\";LEN(A$);\"|\";R$;E;CHR$(93):END","90 E=ERR:RESUME 60","RUN","@WAIT30"]]
+    ],
+    "params":{"batch":false,"boot":8.0,"cap_gap":2.5,"capture":"screen","cart":null,"cassette":{"sha256":"4429850ede5e3aa6c9db885ffc333e04d07cf52b17a7be0351185ebed1d695fe"},"diska":null,"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":["","SCREEN 0"],"run_gap":null,"sentinel":null,"sentinel_capture":false,"step":2.5,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     "  Ok                                      NEW                                     Ok                                      10 ON ERROR GOTO 90                     30 OPEN \"CAS:F\" FOR INPUT AS #1:INPUT    #1,A$:LINE INPUT #1,R$:CLOSE           40 B$=\"\":FOR I=1 TO LEN(A$):C$=MID$(A   $,I,1):IF C$=\" \" THEN C$=\"_\" ELSE IF    C$=CHR$(34) THEN C$=\"#\"                 41 B$=B$+C$:NEXT                        60 PRINT CHR$(91);B$;\"|\";LEN(A$);\"|\";   R$;E;CHR$(93):END                       90 E=ERR:RESUME 60                      RUN                                     [| 11 | 55 ]                            Ok                                                                                                                                                                                                                                                                                                                              color  auto   goto   list   run       "
+    ]
+   },
+   {
+    "cases":[
+     ["direct",["NEW","10 ON ERROR GOTO 90","30 OPEN \"CAS:F\" FOR INPUT AS #1:INPUT #1,A$:LINE INPUT #1,R$:CLOSE","40 B$=\"\":FOR I=1 TO LEN(A$):C$=MID$(A$,I,1):IF C$=\" \" THEN C$=\"_\" ELSE IF C$=CHR$(34) THEN C$=\"#\"","41 B$=B$+C$:NEXT","60 PRINT CHR$(91);B$;\"|\";LEN(A$);\"|\";R$;E;CHR$(93):END","90 E=ERR:RESUME 60","RUN","@WAIT30"]]
+    ],
+    "params":{"batch":false,"boot":8.0,"cap_gap":2.5,"capture":"screen","cart":null,"cassette":{"sha256":"7c9e65be1b8f9af09b0094f44fc312ec396f7c9a1fbe4fbdb3bba994965f467a"},"diska":null,"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":["","SCREEN 0"],"run_gap":null,"sentinel":null,"sentinel_capture":false,"step":2.5,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     "  Ok                                      NEW                                     Ok                                      10 ON ERROR GOTO 90                     30 OPEN \"CAS:F\" FOR INPUT AS #1:INPUT    #1,A$:LINE INPUT #1,R$:CLOSE           40 B$=\"\":FOR I=1 TO LEN(A$):C$=MID$(A   $,I,1):IF C$=\" \" THEN C$=\"_\" ELSE IF    C$=CHR$(34) THEN C$=\"#\"                 41 B$=B$+C$:NEXT                        60 PRINT CHR$(91);B$;\"|\";LEN(A$);\"|\";   R$;E;CHR$(93):END                       90 E=ERR:RESUME 60                      RUN                                     [A#B#| 4 |NX 0 ]                        Ok                                                                                                                                                                                                                                                                                                                              color  auto   goto   list   run       "
+    ]
+   },
+   {
+    "cases":[
+     ["direct",["NEW","10 ON ERROR GOTO 90","30 OPEN \"CAS:F\" FOR INPUT AS #1:INPUT #1,A$:LINE INPUT #1,R$:CLOSE","40 B$=\"\":FOR I=1 TO LEN(A$):C$=MID$(A$,I,1):IF C$=\" \" THEN C$=\"_\" ELSE IF C$=CHR$(34) THEN C$=\"#\"","41 B$=B$+C$:NEXT","60 PRINT CHR$(91);B$;\"|\";LEN(A$);\"|\";R$;E;CHR$(93):END","90 E=ERR:RESUME 60","RUN","@WAIT30"]]
+    ],
+    "params":{"batch":false,"boot":8.0,"cap_gap":2.5,"capture":"screen","cart":null,"cassette":{"sha256":"7a2f5de441e7fcc43199d40909f020c4d2bd579b5beff76eabe49cba56952479"},"diska":null,"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":["","SCREEN 0"],"run_gap":null,"sentinel":null,"sentinel_capture":false,"step":2.5,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     "  Ok                                      NEW                                     Ok                                      10 ON ERROR GOTO 90                     30 OPEN \"CAS:F\" FOR INPUT AS #1:INPUT    #1,A$:LINE INPUT #1,R$:CLOSE           40 B$=\"\":FOR I=1 TO LEN(A$):C$=MID$(A   $,I,1):IF C$=\" \" THEN C$=\"_\" ELSE IF    C$=CHR$(34) THEN C$=\"#\"                 41 B$=B$+C$:NEXT                        60 PRINT CHR$(91);B$;\"|\";LEN(A$);\"|\";   R$;E;CHR$(93):END                       90 E=ERR:RESUME 60                      RUN                                     [AB| 2 |NX 0 ]                          Ok                                                                                                                                                                                                                                                                                                                              color  auto   goto   list   run       "
+    ]
+   },
+   {
+    "cases":[
+     ["direct",["NEW","10 ON ERROR GOTO 90","30 OPEN \"CAS:F\" FOR INPUT AS #1:INPUT #1,A$:LINE INPUT #1,R$:CLOSE","40 B$=\"\":FOR I=1 TO LEN(A$):C$=MID$(A$,I,1):IF C$=\" \" THEN C$=\"_\" ELSE IF C$=CHR$(34) THEN C$=\"#\"","41 B$=B$+C$:NEXT","60 PRINT CHR$(91);B$;\"|\";LEN(A$);\"|\";R$;E;CHR$(93):END","90 E=ERR:RESUME 60","RUN","@WAIT30"]]
+    ],
+    "params":{"batch":false,"boot":8.0,"cap_gap":2.5,"capture":"screen","cart":null,"cassette":{"sha256":"52e6dde1ce753519996715e09db7b3e3f639b826a9ce5d8ce99cb6844fb71a4b"},"diska":null,"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":["","SCREEN 0"],"run_gap":null,"sentinel":null,"sentinel_capture":false,"step":2.5,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     "  Ok                                      NEW                                     Ok                                      10 ON ERROR GOTO 90                     30 OPEN \"CAS:F\" FOR INPUT AS #1:INPUT    #1,A$:LINE INPUT #1,R$:CLOSE           40 B$=\"\":FOR I=1 TO LEN(A$):C$=MID$(A   $,I,1):IF C$=\" \" THEN C$=\"_\" ELSE IF    C$=CHR$(34) THEN C$=\"#\"                 41 B$=B$+C$:NEXT                        60 PRINT CHR$(91);B$;\"|\";LEN(A$);\"|\";   R$;E;CHR$(93):END                       90 E=ERR:RESUME 60                      RUN                                     [AB| 2 |CD 0 ]                          Ok                                                                                                                                                                                                                                                                                                                              color  auto   goto   list   run       "
+    ]
+   }
+  ]
+ }
+}
