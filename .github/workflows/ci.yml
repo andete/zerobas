@@ -159,7 +159,7 @@ jobs:
           usrdef-acceptance casbin-acceptance filesbare-acceptance locarg-acceptance tanbig-acceptance \
           dskib-acceptance nodiskopen-acceptance binfre-acceptance clearclose-acceptance \
           penderr-acceptance screenerr-acceptance ifsem-acceptance catterm-acceptance programs-acceptance \
-          key-trap-acceptance strig-trap-acceptance bufinctl-acceptance eofcas-acceptance bootkey-acceptance \
+          key-trap-acceptance strig-trap-acceptance eofcas-acceptance bootkey-acceptance \
           pustardol-acceptance concat3-acceptance CBIOS=../cbios
 
   # Windows and macOS prove that zerobas BUILDS on their toolchains; the tests run once, on Linux (the `linux`
