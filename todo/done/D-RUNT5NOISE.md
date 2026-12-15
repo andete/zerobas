@@ -1,4 +1,4 @@
-- [ ] **D-RUNT5NOISE — RUN's T5 ratio flips between runs, so tiers-md-check goes red after kwtime re-runs**
+- [x] **D-RUNT5NOISE — RUN's T5 ratio flips between runs, so tiers-md-check goes red after kwtime re-runs**
       (The three T5 readings (1.1x, 1.5x, 1.7x) were on 2026-09-28.)
       🎚️ APPARATUS — a red that carries no information about the ROM.
       🤖 **AUTONOMOUS** — find why RUN's keyword-alone reading is unstable (its row
@@ -32,3 +32,10 @@
         ➡️ FIX DIRECTION: each disk row (row and twin) on the same fresh image -- an image swap between cases (openMSX's
         `diska` command in the case's Tcl) rather than a reboot per row; then a change in one row cannot move another's
         reading. RUN (a plain row) moves too: check whether its program's state carries over the same way.
+      ✅ FIXED (2026-12-15): kwtime's disk groups boot once per case on the image as shipped (run_cases copies the
+        fixture for each launch), four boots at a time (KWTIME_CASE_JOBS; the readings are emulated time). The 188 disk
+        rows run twice that way read identically, all OK; a row's time no longer depends on the rows around it (kill's
+        reference 2833 ms batched, 3088 ms on a clean image; dskf and cvi as when run alone). Cost: the disk groups take
+        ~470 s of the sweep. The plain rows stay batched: with the same rows and ROMs they read the same every run (all
+        171 T5 readings identical between today's two runs); RUN's 0.96 alone vs 1.16 batched is that batch's own,
+        steady value, not a flip.

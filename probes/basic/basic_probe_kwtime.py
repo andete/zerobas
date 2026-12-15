@@ -447,6 +447,12 @@ def group_kwargs(group, machine):
     # needs a boot per case (a fresh tape each time).
     extra.pop("capture", None)
     extra.pop("_tape_path", None)
+    if "diska" in extra:
+        # A boot per case on the image as shipped (run_cases copies a fixture afresh for every launch): batched,
+        # a row ran on whatever the rows before it had written, so adding or reordering one row moved the time of
+        # every later row, on both machines, with nothing changed in them.
+        extra["batch"] = False
+        extra["diska"] = kw.DISK_TEST_DSK
     if machine == DISK_REF:
         extra["boot"] = DISK_REF_BOOT
     return extra
@@ -773,6 +779,9 @@ def main():
     if clash:
         print(f"kwtime: REFUSING -- row(s) {clash} write a mark value themselves")
         return 2
+    # The boot-per-case groups (disk, printer, tape) run their boots four at a time; every reading is emulated
+    # time, so how many run at once cannot move one.
+    omsx_repl.BOOT_PER_CASE_JOBS = max(1, int(os.environ.get("KWTIME_CASE_JOBS") or 4))
     fp_before = kw._rom_fingerprint()
     res = {}
     tally: dict = {}
