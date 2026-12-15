@@ -181,8 +181,9 @@ CMD_RE = re.compile(r"(python3\s+probes/disk/disk_probe_diff\.py\s+.*)$")
 
 
 def acc_dsk(name: str) -> str:
-    """where build_and_plan leaves exerciser NAME's disk (also read by disk_probe_nobasicreach)"""
-    return f"/tmp/zerobas_acc_{name.lower()}.dsk"
+    """where build_and_plan leaves exerciser NAME's disk (also read by disk_probe_nobasicreach, in the
+    same process). This process's own scratch directory: the bdos suites run side by side."""
+    return probe_tmp.tmp(f"acc_{name.lower()}.dsk")
 
 
 def build_and_plan(name: str, script: str, dos_disk: str,
@@ -434,8 +435,9 @@ def main() -> int:
     if not os.path.isfile(args.dos_disk):
         print(f"DOS source disk not found: {args.dos_disk}", file=sys.stderr)
         return 1
-    # work off a /tmp copy of the DOS source so the committed oracle cannot mutate.
-    dos_copy = "/tmp/zerobas_acc_src.dsk"
+    # work off a copy of the DOS source so the committed oracle cannot mutate; this process's own, since the
+    # bdos suites run side by side and a shared copy is truncated under a reader.
+    dos_copy = probe_tmp.tmp("acc_src.dsk")
     shutil.copyfile(args.dos_disk, dos_copy)
 
     wanted = {n.upper() for n in args.only} if args.only else None
