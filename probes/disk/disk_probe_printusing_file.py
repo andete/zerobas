@@ -34,16 +34,15 @@ _sys.path.insert(0, _os.path.join(
 import argparse
 import os
 import shutil
-import signal
-import subprocess
 import sys
 import tempfile
-import time
 # --- zerobas: the openMSX preflight guard (probes/lib) ---
 import os as _zbo, sys as _zbs  # noqa: E402
 _zbs.path.insert(0, _zbo.path.join(_zbo.path.dirname(
     _zbo.path.dirname(_zbo.path.abspath(__file__))), "lib"))
 import omsx_preflight  # noqa: E402
+import probe_refcache  # noqa: E402
+import probe_tmp  # noqa: E402
 
 OMSX = omsx_preflight.find_omsx()
 ZEROBAS = os.environ.get("ZEROBAS", os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
@@ -114,15 +113,12 @@ def run(machine, out, cf3300=False, timeout=150.0):
     dsk = tempfile.NamedTemporaryFile(suffix=".dsk", prefix="zpuf_", delete=False).name
     shutil.copy(SRC_DSK, dsk)
     open(out + ".tcl", "w").write(build_tcl(out, PROGRAM, cf3300))
-    proc = subprocess.Popen(
-        omsx_preflight.guarded([OMSX, "-machine", machine, "-diska", dsk,
-         "-command", "set renderer none; set sound_driver null", "-script", out + ".tcl"]),
-        stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True)
-    deadline = time.time() + timeout
-    while proc.poll() is None and time.time() < deadline:
-        time.sleep(0.1)
-    if proc.poll() is None:
-        os.killpg(os.getpgid(proc.pid), signal.SIGKILL)
+    argv = [OMSX, "-machine", machine, "-diska", dsk,
+            "-command", "set renderer none; set sound_driver null", "-script", out + ".tcl"]
+    # A reference reading is served from the reference store, or from tests/recorded/ in a
+    # recorded run; zerobas is always booted, and a watchdog kill is never stored.
+    if probe_refcache.watched_run(argv, [], timeout,
+                                  inouts=[dsk]) == "TIMEOUT":
         os.unlink(dsk)
         sys.exit(f"TIMEOUT running {machine}")
     img = open(dsk, "rb").read()
@@ -141,14 +137,14 @@ def main() -> int:
                  "one would silently pick the BUILD under test "
                  "(docs/archive/spec-lean-retire-s1-explicit-machine.md).")
 
-    got = run(args.machine, "/tmp/zpuf.txt")
+    got = run(args.machine, probe_tmp.tmp("zpuf.txt"))
     print(f"--- zerobas PRINT# USING ---\non-disk U.DAT = {got!r}")
     okf = got == EXPECT
     print("functional:", "PASS" if okf else f"FAIL (expected {EXPECT!r})")
     rc = 0 if okf else 1
 
     if not args.no_ref:
-        ref = run(args.ref_machine, "/tmp/zpuf_ref.txt", cf3300=True)
+        ref = run(args.ref_machine, probe_tmp.tmp("zpuf_ref.txt"), cf3300=True)
         print(f"\n--- CF-3300 differential ---\non-disk U.DAT = {ref!r}")
         okr = ref == got == EXPECT
         print("differential:", "PASS — identical to zerobas" if okr else "FAIL — CF-3300 differs")

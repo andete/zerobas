@@ -76,12 +76,9 @@ _sys.path.insert(0, _os.path.join(_ROOT, "tools"))  # make_test_dsk.py (Fat12Ima
 import argparse
 import os
 import shutil
-import signal
 import struct
-import subprocess
 import sys
 import tempfile
-import time
 
 from make_test_dsk import Fat12Image  # noqa: E402  (path set up above)
 from bas_tokenise import make_basic_file  # noqa: E402  (our-ROM tokeniser helper)
@@ -90,6 +87,8 @@ import os as _zbo, sys as _zbs  # noqa: E402
 _zbs.path.insert(0, _zbo.path.join(_zbo.path.dirname(
     _zbo.path.dirname(_zbo.path.abspath(__file__))), "lib"))
 import omsx_preflight  # noqa: E402
+import probe_refcache  # noqa: E402
+import probe_tmp  # noqa: E402
 
 OMSX = omsx_preflight.find_omsx()
 
@@ -231,13 +230,10 @@ after time 25 {{ cap }}
     if os.path.exists(out_path):
         os.unlink(out_path)
     cmd = [OMSX, "-machine", machine, "-diska", dsk, "-script", tcl_path]
-    proc = subprocess.Popen(omsx_preflight.guarded(cmd), stdout=subprocess.DEVNULL,
-                            stderr=subprocess.DEVNULL, start_new_session=True)
-    deadline = time.time() + timeout
-    while proc.poll() is None and time.time() < deadline:
-        time.sleep(0.1)
-    if proc.poll() is None:
-        os.killpg(os.getpgid(proc.pid), signal.SIGKILL)
+    # A reference reading is served from the reference store, or from tests/recorded/ in a
+    # recorded run; zerobas is always booted, and a watchdog kill is never stored.
+    if probe_refcache.watched_run(cmd, [out_path], timeout,
+                                  inouts=[dsk]) == "TIMEOUT":
         sys.exit(f"TIMEOUT cold-booting {machine} with {dsk}")
     if not os.path.exists(out_path):
         sys.exit(f"no capture from {machine} (ROMs/machine missing?)")
@@ -256,7 +252,7 @@ def run_one(machine: str, label: str) -> tuple[bool, str]:
     dsk = build_disk()
     lines = []
     try:
-        cap = cold_boot_and_capture(machine, dsk, f"/tmp/save_bas_{label}.txt")
+        cap = cold_boot_and_capture(machine, dsk, probe_tmp.tmp(f"save_bas_{label}.txt"))
         done = int(cap["done"], 16)
         region = bytes.fromhex(cap["region"])
 

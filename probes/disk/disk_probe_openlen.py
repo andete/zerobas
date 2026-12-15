@@ -32,6 +32,7 @@ _sys.path.insert(0, _os.path.dirname(_os.path.abspath(__file__)))  # sibling pro
 import argparse
 
 from disk_probe_getput import run  # noqa: E402  (reuse the openMSX driver)
+import probe_tmp  # noqa: E402  (probes/lib, on the path once disk_probe_getput is imported)
 
 PROGRAM = [
     'open"g.dat" as #1 len=128',
@@ -64,14 +65,14 @@ def main() -> int:
                   "(docs/archive/spec-lean-retire-s1-explicit-machine.md).")
     rc = 0
 
-    got = run(args.machine, PROGRAM, "/tmp/zol.txt")
+    got = run(args.machine, PROGRAM, probe_tmp.tmp("zol.txt"))
     print(f"--- zerobas OPEN LEN=128 GET/PUT round-trip ---\nrecords: {got}")
     okf = got == EXPECT
     print("functional:", "PASS" if okf else f"FAIL (expected {EXPECT})")
     rc = rc or (0 if okf else 1)
 
     if not args.no_ref:
-        ref = run(args.ref_machine, PROGRAM, "/tmp/zol_ref.txt", cf3300=True)
+        ref = run(args.ref_machine, PROGRAM, probe_tmp.tmp("zol_ref.txt"), cf3300=True)
         print(f"\n--- CF-3300 differential ---\nrecords: {ref}")
         okr = ref == got == EXPECT
         print("differential:", "PASS — identical to zerobas" if okr

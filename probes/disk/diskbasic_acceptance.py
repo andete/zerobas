@@ -58,9 +58,13 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(HERE))
 sys.path.insert(0, os.path.join(ROOT, "tools"))
 import openmsx_paths  # noqa: E402  (shared share/user dir discovery)
+sys.path.insert(0, os.path.join(ROOT, "probes", "lib"))
+import probe_tmp  # noqa: E402
 
 TEST_DSK = os.path.join(ROOT, "disk", "test720.dsk")
-DSK_COPY = "/tmp/zerobas_dbacc.dsk"          # /tmp copy so the committed image can't mutate
+# a copy in this run's own scratch directory, so the seed image can't mutate and two
+# runs at once do not share one file
+DSK_COPY = probe_tmp.tmp("zerobas_dbacc.dsk")
 # live-oracle vacuity markers: a `live` probe MUST print evidence its CF-3300
 # reference actually ran. Probes name it differently ("CF-3300 differential" vs
 # "STOCK ran"), so accept any; matched case-insensitively.

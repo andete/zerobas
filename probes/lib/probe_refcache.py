@@ -1148,6 +1148,30 @@ def cached_run(cmd, outs, run, *, inouts=(), media=(), ok=None, optional=()):
     return False, value
 
 
+def watched_run(cmd, outs, timeout, *, inouts=(), poll=0.1):
+    """One openMSX launch under a wall-clock watchdog, routed through cached_run.
+
+    cmd is spawned as omsx_preflight.guarded(cmd) in a session of its own, with
+    stdout and stderr discarded; after `timeout` seconds the whole process group
+    is killed. outs and inouts are cached_run's. -> "ok" when the run finished or
+    its reading was served, "TIMEOUT" when the watchdog fired (never stored)."""
+    import signal
+    import omsx_preflight
+
+    def launch():
+        proc = subprocess.Popen(omsx_preflight.guarded(cmd), stdout=subprocess.DEVNULL,
+                                stderr=subprocess.DEVNULL, start_new_session=True)
+        deadline = time.time() + timeout
+        while proc.poll() is None and time.time() < deadline:
+            time.sleep(poll)
+        if proc.poll() is None:
+            os.killpg(os.getpgid(proc.pid), signal.SIGKILL)
+            return "TIMEOUT"
+        return "ok"
+    status = cached_run(cmd, outs, launch, inouts=inouts, ok=lambda v: v == "ok")[1]
+    return "TIMEOUT" if status == "TIMEOUT" else "ok"
+
+
 _BYPASS_WHY: dict[str, int] = {}
 _OCCURRENCE: dict[str, int] = {}
 

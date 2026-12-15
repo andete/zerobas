@@ -56,11 +56,8 @@ _sys.path.insert(0, _os.path.join(_ROOT, "tools"))  # make_test_dsk.py (Fat12Ima
 import argparse
 import os
 import shutil
-import signal
-import subprocess
 import sys
 import tempfile
-import time
 
 from make_test_dsk import Fat12Image  # noqa: E402  (path set up above)
 # --- zerobas: the openMSX preflight guard (probes/lib) ---
@@ -68,6 +65,8 @@ import os as _zbo, sys as _zbs  # noqa: E402
 _zbs.path.insert(0, _zbo.path.join(_zbo.path.dirname(
     _zbo.path.dirname(_zbo.path.abspath(__file__))), "lib"))
 import omsx_preflight  # noqa: E402
+import probe_refcache  # noqa: E402
+import probe_tmp  # noqa: E402
 
 OMSX = omsx_preflight.find_omsx()
 ZEROBAS = _ROOT
@@ -168,13 +167,9 @@ after time 20 {{ cap }}
     if os.path.exists(out_path):
         os.unlink(out_path)
     cmd = [OMSX, "-machine", machine, "-diska", dsk, "-script", tcl_path]
-    proc = subprocess.Popen(omsx_preflight.guarded(cmd), stdout=subprocess.DEVNULL,
-                            stderr=subprocess.DEVNULL, start_new_session=True)
-    deadline = time.time() + timeout
-    while proc.poll() is None and time.time() < deadline:
-        time.sleep(0.1)
-    if proc.poll() is None:
-        os.killpg(os.getpgid(proc.pid), signal.SIGKILL)
+    # A reference reading is served from the reference store, or from tests/recorded/ in a
+    # recorded run; zerobas is always booted, and a watchdog kill is never stored.
+    if probe_refcache.watched_run(cmd, [out_path], timeout) == "TIMEOUT":
         sys.exit(f"TIMEOUT cold-booting {machine} with {dsk}")
     if not os.path.exists(out_path):
         sys.exit(f"no capture from {machine} (ROMs/machine missing?)")
@@ -204,7 +199,7 @@ def main() -> int:
     dsk = build_disk(with_autoexec=True)
     try:
         val_ours = cold_boot_and_read(
-            args.ours_machine, dsk, MARK_ADDR, POISON_BYTE, "/tmp/autoexec_ours.txt")
+            args.ours_machine, dsk, MARK_ADDR, POISON_BYTE, probe_tmp.tmp("autoexec_ours.txt"))
     finally:
         os.unlink(dsk)
     r1 = val_ours == MARK_BYTE
@@ -217,7 +212,7 @@ def main() -> int:
     dsk = build_disk(with_autoexec=True)
     try:
         val_ref = cold_boot_and_read(
-            args.ref_machine, dsk, MARK_ADDR, POISON_BYTE, "/tmp/autoexec_ref.txt")
+            args.ref_machine, dsk, MARK_ADDR, POISON_BYTE, probe_tmp.tmp("autoexec_ref.txt"))
     finally:
         os.unlink(dsk)
     r2 = val_ref == MARK_BYTE
@@ -231,7 +226,7 @@ def main() -> int:
     dsk = build_disk(with_autoexec=False, wrong_name=True)
     try:
         val_neg = cold_boot_and_read(
-            args.ours_machine, dsk, MARK_ADDR, POISON_BYTE, "/tmp/autoexec_neg.txt")
+            args.ours_machine, dsk, MARK_ADDR, POISON_BYTE, probe_tmp.tmp("autoexec_neg.txt"))
     finally:
         os.unlink(dsk)
     r3 = val_neg == POISON_BYTE
@@ -249,7 +244,7 @@ def main() -> int:
     dsk = build_disk(with_autoexec=False, empty_autoexec=True)
     try:
         val_empty = cold_boot_and_read(
-            args.ours_machine, dsk, MARK_ADDR, POISON_BYTE, "/tmp/autoexec_empty.txt")
+            args.ours_machine, dsk, MARK_ADDR, POISON_BYTE, probe_tmp.tmp("autoexec_empty.txt"))
     finally:
         os.unlink(dsk)
     r4 = val_empty == POISON_BYTE

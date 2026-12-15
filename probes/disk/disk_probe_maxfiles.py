@@ -41,16 +41,15 @@ _sys.path.insert(0, _os.path.join(
 import argparse
 import os
 import shutil
-import signal
-import subprocess
 import sys
 import tempfile
-import time
 # --- zerobas: the openMSX preflight guard (probes/lib) ---
 import os as _zbo, sys as _zbs  # noqa: E402
 _zbs.path.insert(0, _zbo.path.join(_zbo.path.dirname(
     _zbo.path.dirname(_zbo.path.abspath(__file__))), "lib"))
 import omsx_preflight  # noqa: E402
+import probe_refcache  # noqa: E402
+import probe_tmp  # noqa: E402
 
 OMSX = omsx_preflight.find_omsx()
 ZEROBAS = os.environ.get("ZEROBAS", os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
@@ -122,15 +121,12 @@ def run(machine, lines, out, cf3300=False, timeout=150.0):
     open(out + ".tcl", "w").write(build_tcl(out, lines, cf3300))
     if os.path.exists(out):
         os.unlink(out)
-    proc = subprocess.Popen(
-        omsx_preflight.guarded([OMSX, "-machine", machine, "-diska", dsk,
-         "-command", "set renderer none; set sound_driver null", "-script", out + ".tcl"]),
-        stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True)
-    deadline = time.time() + timeout
-    while proc.poll() is None and time.time() < deadline:
-        time.sleep(0.1)
-    if proc.poll() is None:
-        os.killpg(os.getpgid(proc.pid), signal.SIGKILL)
+    argv = [OMSX, "-machine", machine, "-diska", dsk,
+            "-command", "set renderer none; set sound_driver null", "-script", out + ".tcl"]
+    # A reference reading is served from the reference store, or from tests/recorded/ in a
+    # recorded run; zerobas is always booted, and a watchdog kill is never stored.
+    if probe_refcache.watched_run(argv, [], timeout,
+                                  inouts=[dsk]) == "TIMEOUT":
         os.unlink(dsk)
         sys.exit(f"TIMEOUT running {machine}")
     img = open(dsk, "rb").read()
@@ -150,7 +146,7 @@ def main() -> int:
                  "(docs/archive/spec-lean-retire-s1-explicit-machine.md).")
     rc = 0
 
-    img = run(args.machine, PROGRAM, "/tmp/zmaxf.txt")
+    img = run(args.machine, PROGRAM, probe_tmp.tmp("zmaxf.txt"))
     a = read_fat_file(img, "A", "TXT")
     b = read_fat_file(img, "B", "TXT")
     print("--- zerobas two-channel interleave ---")
@@ -162,7 +158,7 @@ def main() -> int:
     rc = rc or (0 if okf else 1)
 
     if not args.no_ref:
-        refimg = run(args.ref_machine, PROGRAM, "/tmp/zmaxf_ref.txt", cf3300=True)
+        refimg = run(args.ref_machine, PROGRAM, probe_tmp.tmp("zmaxf_ref.txt"), cf3300=True)
         ra = read_fat_file(refimg, "A", "TXT")
         rb = read_fat_file(refimg, "B", "TXT")
         print("\n--- CF-3300 differential ---")

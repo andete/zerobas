@@ -1,0 +1,23 @@
+{
+ "format":1,
+ "machines":{
+  "National_CF-3300":[
+   {
+    "argv":[
+     "-machine",
+     "National_CF-3300",
+     "-diska",
+     "<MEDIA0>",
+     "-command",
+     "set renderer none; set sound_driver null",
+     "-script",
+     "<SCRIPT0>"
+    ],
+    "key":"4b5cb4bfdea36f1004a4d2a846c1397c6384bee3ba96182edbe462f9d6a1b825",
+    "outs":[
+     "eNrVlF2OwjAMhN/3NMk4HcPDXqahOQDcX2KcwgLS7iKoKEJW1bi15fjzz6Hu8zcSEqsbBy86AcV2AAsHfS3MQFj8L6VxvG/1t3jyiG6WUQ2P+y+NT2NlCwbP+S+O3zyJ9xTcMYl9Fg1x0Nv0P7i8Nj65jXrzXIPhHFv1Lze6+uMF8Z2X+uf1+av/IAJTULeqZ4y8bQR81jBrNv0+DVaZNS2JG1GqPSNERrJfp3+u+eEj+bkI7iTid9k9q/F78/y3tsS737/1DOadoV5gO/VF+zlXbt28T6/DY9t0368jElo5/A=="
+    ]
+   }
+  ]
+ }
+}

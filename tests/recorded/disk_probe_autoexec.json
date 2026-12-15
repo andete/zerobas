@@ -1,0 +1,21 @@
+{
+ "format":1,
+ "machines":{
+  "National_CF-3300":[
+   {
+    "argv":[
+     "-machine",
+     "National_CF-3300",
+     "-diska",
+     "<MEDIA0>",
+     "-script",
+     "<SCRIPT0>"
+    ],
+    "key":"baf43d5b90ad40f0f5fd0a1b296ea0c613120f1dec3e9401355642fe6ac8ec48",
+    "outs":[
+     "eNorS8yxdTTlAgAJzgIB"
+    ]
+   }
+  ]
+ }
+}

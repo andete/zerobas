@@ -38,6 +38,6 @@ perf-pin-check           # the zerobas timing pins hold on this Mac's openMSX; a
 bdos-acceptance                  # BDOS calls against the CF-3300's disk ROM, on the MSX-DOS boot disk
 bdos-cfhost-acceptance           # the same on a CF-3300 host, on the MSX-DOS boot disk
 bdos-nobasic-acceptance          # the same without BASIC, on the MSX-DOS boot disk
-diskbasic-acceptance             # Disk BASIC against the reference disk ROM: its probes are not all recorded
+diskbasic-acceptance             # Disk BASIC against the reference disk ROM: GET(RDBLK) and PUT(WRBLK) boot the MSX-DOS disk
 dskfmt-acceptance CHOICES=1,4    # FORMAT at its two extremes (1 side x 40, 2 x 80), on the MSX-DOS boot disk, slow
 fmtdos-acceptance CHOICES=1,4    # FORMAT under MSX-DOS at the same two extremes, slow

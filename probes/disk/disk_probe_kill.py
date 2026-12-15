@@ -32,16 +32,15 @@ _sys.path.insert(0, _os.path.join(
 import argparse
 import os
 import shutil
-import signal
-import subprocess
 import sys
 import tempfile
-import time
 # --- zerobas: the openMSX preflight guard (probes/lib) ---
 import os as _zbo, sys as _zbs  # noqa: E402
 _zbs.path.insert(0, _zbo.path.join(_zbo.path.dirname(
     _zbo.path.dirname(_zbo.path.abspath(__file__))), "lib"))
 import omsx_preflight  # noqa: E402
+import probe_refcache  # noqa: E402
+import probe_tmp  # noqa: E402
 
 OMSX = omsx_preflight.find_omsx()
 ZEROBAS = os.environ.get("ZEROBAS", os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
@@ -96,15 +95,12 @@ def run(machine, out, cf3300=False, timeout=90.0):
     dsk = tempfile.NamedTemporaryFile(suffix=".dsk", prefix="zkill_", delete=False).name
     shutil.copy(SRC_DSK, dsk)
     open(out + ".tcl", "w").write(build_tcl(out, cf3300))
-    proc = subprocess.Popen(
-        omsx_preflight.guarded([OMSX, "-machine", machine, "-diska", dsk,
-         "-command", "set renderer none; set sound_driver null", "-script", out + ".tcl"]),
-        stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True)
-    deadline = time.time() + timeout
-    while proc.poll() is None and time.time() < deadline:
-        time.sleep(0.1)
-    if proc.poll() is None:
-        os.killpg(os.getpgid(proc.pid), signal.SIGKILL)
+    argv = [OMSX, "-machine", machine, "-diska", dsk,
+            "-command", "set renderer none; set sound_driver null", "-script", out + ".tcl"]
+    # A reference reading is served from the reference store, or from tests/recorded/ in a
+    # recorded run; zerobas is always booted, and a watchdog kill is never stored.
+    if probe_refcache.watched_run(argv, [out], timeout,
+                                  inouts=[dsk]) == "TIMEOUT":
         os.unlink(dsk)
         sys.exit(f"TIMEOUT running {machine}")
     img = open(dsk, "rb").read()
@@ -130,7 +126,7 @@ def main() -> int:
     print(f"before: HI.TXT at dir offset {off0:#x}, first cluster {clus0}, "
           f"FAT[{clus0}]={fat12_get(src, clus0):#05x}")
 
-    img = run(args.machine, "/tmp/zkill.txt")
+    img = run(args.machine, probe_tmp.tmp("zkill.txt"))
     # functional checks
     live, _ = find_entry(img, "HI", "TXT")
     marker = img[off0]
@@ -142,7 +138,7 @@ def main() -> int:
     rc = rc or (0 if ok else 1)
 
     if not args.no_ref:
-        ref = run(args.ref_machine, "/tmp/zkill_ref.txt", cf3300=True)
+        ref = run(args.ref_machine, probe_tmp.tmp("zkill_ref.txt"), cf3300=True)
         same = ref == img
         print(f"\ndifferential vs CF-3300: image {'byte-identical' if same else 'DIFFERS'}")
         if not same:

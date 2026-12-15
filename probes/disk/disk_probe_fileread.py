@@ -28,16 +28,15 @@ _sys.path.insert(0, _os.path.join(
 import argparse
 import os
 import shutil
-import signal
-import subprocess
 import sys
 import tempfile
-import time
 # --- zerobas: the openMSX preflight guard (probes/lib) ---
 import os as _zbo, sys as _zbs  # noqa: E402
 _zbs.path.insert(0, _zbo.path.join(_zbo.path.dirname(
     _zbo.path.dirname(_zbo.path.abspath(__file__))), "lib"))
 import omsx_preflight  # noqa: E402
+import probe_refcache  # noqa: E402
+import probe_tmp  # noqa: E402
 
 OMSX = omsx_preflight.find_omsx()
 ZEROBAS = os.environ.get("ZEROBAS", os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
@@ -81,15 +80,11 @@ def run(machine, line, out, cf3300=False, timeout=90.0):
     open(out + ".tcl", "w").write(build_tcl(out, line, cf3300))
     if os.path.exists(out):
         os.unlink(out)
-    proc = subprocess.Popen(
-        omsx_preflight.guarded([OMSX, "-machine", machine, "-diska", dsk,
-         "-command", "set renderer none; set sound_driver null", "-script", out + ".tcl"]),
-        stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True)
-    deadline = time.time() + timeout
-    while proc.poll() is None and time.time() < deadline:
-        time.sleep(0.1)
-    if proc.poll() is None:
-        os.killpg(os.getpgid(proc.pid), signal.SIGKILL)
+    argv = [OMSX, "-machine", machine, "-diska", dsk,
+            "-command", "set renderer none; set sound_driver null", "-script", out + ".tcl"]
+    # A reference reading is served from the reference store, or from tests/recorded/ in a
+    # recorded run; zerobas is always booted, and a watchdog kill is never stored.
+    if probe_refcache.watched_run(argv, [out], timeout) == "TIMEOUT":
         os.unlink(dsk)
         sys.exit(f"TIMEOUT running {machine}")
     os.unlink(dsk)
@@ -123,7 +118,7 @@ def main() -> int:
     ]
     for tag, line in cases:
         slug = tag.strip('#').lower().replace(' ', '')
-        rows = run(args.machine, line, f"/tmp/zread_{slug}.txt")
+        rows = run(args.machine, line, probe_tmp.tmp(f"zread_{slug}.txt"))
         print(f"--- zerobas {tag}: {line} ---")
         for i, r in enumerate(rows):
             if r.strip():
@@ -136,7 +131,7 @@ def main() -> int:
     if not args.no_ref:
         # Differential: the real CF-3300 Disk BASIC must print the same line.
         line = cases[0][1]
-        rows = run(args.ref_machine, line, "/tmp/zread_cf3300.txt", cf3300=True)
+        rows = run(args.ref_machine, line, probe_tmp.tmp("zread_cf3300.txt"), cf3300=True)
         print(f"--- CF-3300 reference {cases[0][0]}: {line} ---")
         for i, r in enumerate(rows):
             if r.strip():
