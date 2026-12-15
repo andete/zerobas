@@ -11,3 +11,5 @@
       (INT_H_HIRAM + n), but bios_in and dos_clear_screen run br_mainin_tmpl from the ROM under BASIC, where
       that RAM is BASIC's: the drive key's CHGET went into BASIC's RAM. br_pnin now broadcasts S and P in a
       two-pass loop of its own (+1 B). CALL FORMAT row PASS; all 30 local disk / MSX-DOS suites green.
+      Fix forward of 848261844's red recorded-a run (clearclose's himem row): the shorter br_pnin moved WA_SEG
+      from $DEC8 to $DEC7; one spare byte puts it back. The underlying overlap is D-WASEGHIMEM.

@@ -386,6 +386,10 @@ br_back_di_tmpl:
                 pop     af
                 pop     hl
                 ret
+; One spare byte keeps WA_SEG at $DEC8. Under BASIC, $F368 / $F36B jump there, above the boot HIMEM;
+; CLEAR n,&HE000 gives that RAM to BASIC before the files close, so the bytes BASIC leaves there decide
+; the close, and a WA_SEG one byte lower turned CLEAR's close wrong.
+                db      0
 int_h_hiram_end:
 
 ; --- dos_handoff — DOS-only $F338 default + the step-7 "load the system" call ---
