@@ -1,0 +1,10 @@
+# CLEAR with a new ceiling: the mode byte of each channel's block at its NEW place.
+# Before the CLEAR both cells are set to 255; after `CLEAR 200,&HE000` (MAXFILES=1) FCB #1 is at $DEF7,
+# FCB #0 at $DDEE (HIMEM - 265 / - 530). A RAM read of BASIC's own file area; no code read.
+# typed: POKE &HDEF7,&HFF:POKE &HDDEE,&HFF:CLEAR 200,&HE000:PRINT "M=";PEEK(&HDEF7);PEEK(&HDDEE);"#"
+# command: python3 -
+# describe: cbios-disk-rom-4-46-g806108de6-dirty
+# machines: National_CF-3300
+# roms: basic-reloc.rom=3b13628e cbios_logo_msx1-repacked.rom=136c3565 cbios_main_msx1_eu-pristine.rom=149d6848 cbios_main_msx1_eu-repacked.rom=dee8aa9a disk.rom=d2e8bec9 sub.rom=0bdd7038 zerobas-main-eu.rom=a8193f5a
+CF-3300  National_CF-3300             M= 0 0 #
+zerobas  C-BIOS_MSX1_EU_REPACK_DISK   M= 0 0 #

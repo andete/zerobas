@@ -13,3 +13,4 @@
       two-pass loop of its own (+1 B). CALL FORMAT row PASS; all 30 local disk / MSX-DOS suites green.
       Fix forward of 848261844's red recorded-a run (clearclose's himem row): the shorter br_pnin moved WA_SEG
       from $DEC8 to $DEC7; one spare byte puts it back. The underlying overlap is D-WASEGHIMEM.
+      The spare byte is gone again: the real defect was CLEAR leaving the relocated blocks' mode bytes (D-WASEGHIMEM).

@@ -282,11 +282,11 @@ evidence/AE_errtexts_vgzb.out	e1ad28dd6a43				unknown
 evidence/AE_errtexts_zb.out	e1ad28dd6a43				unknown	
 evidence/AE_errtexts_zb2.out	f222c7872a58				unknown	
 evidence/AE_exclrot_bdos.out	8cd4a11235e0	build_bdosx_disk.py			stated	file
-evidence/AE_exclrot_diskbasic.out	8cd4a11235e0	tools/gate_wt.py			inferred	cite:tools/battery-exclusions.txt
-evidence/AE_exclrot_dskfmt.out	8cd4a11235e0	tools/gate_wt.py			inferred	cite:tools/battery-exclusions.txt
-evidence/AE_exclrot_fat-error.out	8cd4a11235e0	tools/gate_wt.py			inferred	cite:tools/battery-exclusions.txt
-evidence/AE_exclrot_fmtdos.out	8cd4a11235e0	tools/gate_wt.py			inferred	cite:tools/battery-exclusions.txt
-evidence/AE_exclrot_input-devices.out	8cd4a11235e0	tools/gate_wt.py			inferred	cite:tools/battery-exclusions.txt
+evidence/AE_exclrot_diskbasic.out	8cd4a11235e0				unknown	
+evidence/AE_exclrot_dskfmt.out	8cd4a11235e0				unknown	
+evidence/AE_exclrot_fat-error.out	8cd4a11235e0				unknown	
+evidence/AE_exclrot_fmtdos.out	8cd4a11235e0				unknown	
+evidence/AE_exclrot_input-devices.out	8cd4a11235e0				unknown	
 evidence/AE_f371.out	7dac6cfa0247	f371_probe.py			inferred	cite:todo/done/D-COPYSLOW.md
 evidence/AE_f37d2_diskcorpus.out	dd05a14c1091				unknown	
 evidence/AE_f37d_high.out	ea2f89bd83ca				unknown	
@@ -644,7 +644,7 @@ evidence/AE_mirror_page2.out	6698227da41e	scratchpad/xp1nonexp.py		Philips_VG_80
 evidence/AE_motorram.out	7ffac57d2bcd	scratchpad/motorram_probe.py			stated	file
 evidence/AE_motortimi.out	8403c3e0b48a				unknown	
 evidence/AE_msx2host1.out	742324436ba2	evidence/msx2host_run.py			inferred	cite:todo/done/D-DISKMSX2HOST.md
-evidence/AE_msx2host2.out	742324436ba2	make nobasic-acceptance			inferred	cite:todo/done/D-DISKMSX2HOST.md
+evidence/AE_msx2host2.out	742324436ba2				unknown	
 evidence/AE_msx2host_boottrace.out	742324436ba2	evidence/m2boot_trace.py			inferred	cite:todo/done/D-DISKMSX2HOST.md
 evidence/AE_msx2host_ptrace.out	742324436ba2				unknown	
 evidence/AE_namehooks.out	bddd6121f7aa	scratchpad/xchanload.py			stated	file
@@ -724,7 +724,7 @@ evidence/AE_reread_D.md	6fc519f4d19d				n/a
 evidence/AE_rerunred_1a.out	22c7d929158f	make repack-machine	test-dsk	test-dsk	stated	file
 evidence/AE_room_diskcorpus.out	99f3a9c69648				unknown	
 evidence/AE_room_dosbasic.out	99f3a9c69648				unknown	
-evidence/AE_room_full.out	99f3a9c69648	make gates-sweeps	` runs them) ===		stated	file
+evidence/AE_room_full.out	99f3a9c69648				unknown	
 evidence/AE_room_full2.out	99f3a9c69648	tools/pick_gates.py	--run --handoff		stated	file
 evidence/AE_room_guard.out	99f3a9c69648	probes/disk/disk_probe_guard.py			inferred	cite:todo/open/D-CARTCLAIM.md
 evidence/AE_rr2_apply1.out	d065b93a8edb				unknown	
@@ -1594,7 +1594,7 @@ evidence/XBBLK8_run1.out	eccdd36e60e8				unknown
 evidence/XBBLK8_run2.out	eccdd36e60e8				unknown	
 evidence/XBBLK9_run1.out	1ccc08c2b27d				unknown	
 evidence/XBBLK9_run2.out	1ccc08c2b27d				unknown	
-evidence/XBCON1_run1.out	d6155b76396e	probes/bios/spec/xbcon_rules.py			inferred	cite:tools/pick_gates.py
+evidence/XBCON1_run1.out	d6155b76396e				unknown	
 evidence/XBCON1_run2.out	d6155b76396e				unknown	
 evidence/XBCON2_run1.out	fe6fc1199599				unknown	
 evidence/XBCON2_run2.out	fe6fc1199599				unknown	
@@ -2315,6 +2315,7 @@ evidence/clearcont_cf.ses	aeb3df074072				unknown
 evidence/clearhimem_probe.py	5ce574aa4d42				n/a	
 evidence/clearmax_probe.py	b63ba7915ec2				n/a	
 evidence/clearmax_run.out	b63ba7915ec2				unknown	
+evidence/clearmode_ref.out		python3 -		National_CF-3300	stated	file
 evidence/clearopen_probe.py	9b8c0291e0d5				n/a	
 evidence/clearopen_run.out	9b8c0291e0d5				unknown	
 evidence/clearpool_off.py	c212f1fe015f				n/a	
@@ -2684,7 +2685,7 @@ evidence/dskchg_stock2.out	dd31ab9a2a2d	evidence/diskngram.py			inferred	cite:di
 evidence/dskchgff_edit.py	34fb3e91a140				n/a	
 evidence/dskent_both3.out	53ab1db18f55				unknown	
 evidence/dskent_drvtbl.out	af8a8b85cd89				unknown	
-evidence/dskfmt_acc.out	a3d96d015d7d	tools/gate_wt.py			inferred	cite:tools/battery-exclusions.txt
+evidence/dskfmt_acc.out	a3d96d015d7d				unknown	
 evidence/dskfmt_stock2.out	6f986d363f91				unknown	
 evidence/dskfslow_probe.py	ba0a151439b9				n/a	
 evidence/dskiarg/dskiarg_ref.py	3a00e3ab80b6				n/a	
@@ -2922,7 +2923,7 @@ evidence/fieldram_run.out	315da996556b				unknown
 evidence/fieldram_run_after.out	31b05c913df9				unknown	
 evidence/fieldwrite_probe.py	67ad99b953ba				n/a	
 evidence/filedrow_clrtrapstk.out	f82530a3fe66				unknown	
-evidence/filedrow_ramfree.out	014b12d807c6	make ramfree-acceptance			inferred	cite:tools/filed-row-known.txt
+evidence/filedrow_ramfree.out	014b12d807c6				unknown	
 evidence/filedrow_slice1.out	06f571a97999				unknown	
 evidence/filedrow_slice2.out	06f571a97999				unknown	
 evidence/filedrow_slice3.out	06f571a97999				unknown	
@@ -2959,8 +2960,8 @@ evidence/flowtail_after.out	44ab6477bbb5				unknown
 evidence/flowtail_probe.py	ebac843547ee				n/a	
 evidence/flowtail_sep.out	ebac843547ee				unknown	
 evidence/fmt_fillmap.py	8c7b9fd9976e				n/a	
-evidence/fmtdos_bootknife.out	8c7b9fd9976e	tools/gate_wt.py			inferred	cite:tools/battery-exclusions.txt
-evidence/fmtfill_after.out	8c7b9fd9976e	tools/gate_wt.py			inferred	cite:tools/battery-exclusions.txt
+evidence/fmtdos_bootknife.out	8c7b9fd9976e				unknown	
+evidence/fmtfill_after.out	8c7b9fd9976e				unknown	
 evidence/fmtfill_ref.out	8c7b9fd9976e	scratchpad/fmt_fillmap.py			stated	file
 evidence/fmttrace.out	2c7f4340762c	fmttrace_probe.py			inferred	cite:docs/TODO-done.md
 evidence/fmtwp_pc.py	dbeb9e94246c				n/a	
@@ -3043,7 +3044,7 @@ evidence/g4_circle_char2.py	907d5b614384				n/a
 evidence/g4_circle_char3.py	907d5b614384				n/a	
 evidence/g4_circle_fit.py	907d5b614384				n/a	
 evidence/g4_hang_probe.py	907d5b614384				n/a	
-evidence/g4_pointsets.json	907d5b614384	probes/lib/omsx_repl.py			inferred	cite:tools/run_gates.py
+evidence/g4_pointsets.json	907d5b614384				unknown	
 evidence/g4_trigfree_fit.py	907d5b614384				n/a	
 evidence/g5_budget.py	907d5b614384				n/a	
 evidence/g5_confirm.py	907d5b614384				n/a	

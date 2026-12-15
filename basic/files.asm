@@ -342,6 +342,22 @@ var_load_fac:
                 jp      ecpst_zero
 ; (vlf_unset_int = vptr_none: its equ is in basic/aliases-early.inc)
 ; Evidence: tools/dupspan_indep.py.
+; fch_modes_zero -- CLEAR's and MAXFILES's end: every channel's block, #0 .. #MAXFILES, may stand somewhere
+; else now (a new ceiling, another MAXFILES), so its mode byte := 0, closed, as the CF-3300's CLEAR leaves
+; them; what the RAM held there before would read as an open file. Then the next statement (HL = cursor).
+; Evidence: evidence/clearmode_ref.out.
+fch_modes_zero:
+                push    hl
+                ld      a,(MAXF)
+fmz_lp:
+                push    af
+                call    fch_ctx_addr        ; HL = channel A's block
+                ld      (hl),0
+                pop     af
+                sub     1
+                jr      nc,fmz_lp
+                pop     hl
+                jp      pop_exec
 ; MS-BASIC's "the block of file A" location ($6A6D): in A = the file number; out HL = its block, A = the
 ; mode byte at it, flags `and a`'s (Z: not open), BC kept. A disk ROM's LOF / LOC (the NMS 1200's) calls it
 ; (CALBAS). Measured on the reference: evidence/AE_nmscalbas_ref.out (DE comes back 4 there, kept here).

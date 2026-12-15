@@ -487,6 +487,15 @@ fdc_seek:
                 ld      (FDC_DATA), a
                 ld      a, CMD_SEEK
                 jp      fdc_cmd         ; fdc_restore's store
+; fcb_size_keep -- FCB (IX) +16..19 := BDOS_WRBYTES, the file's size so far. Clobbers HL.
+fcb_size_keep:
+                ld      hl, (BDOS_WRBYTES)
+                ld      (ix+16), l
+                ld      (ix+17), h
+                ld      hl, (BDOS_WRBYTES + 2)
+                ld      (ix+18), l
+                ld      (ix+19), h
+                ret
                 ds      $5FE5 - $, $00
                 ret                     ; $5FE5: a kernel entry with no body: returns at once
 ; --- the RANDOM record writer (own code) ---

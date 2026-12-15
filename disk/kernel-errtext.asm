@@ -144,6 +144,9 @@ hrh_him:
 ; cleared, BASIC's version line through CALBAS ($7D31), ours under it, then BASIC runs BUF+10 ($4173).
 ; Evidence: evidence/AE_bootgap_vg.out.
 hrunc_tail:
+                ld      a, $C9              ; $F368 / $F36B: RET under BASIC, the address kept, as the
+                ld      (WA_JMPTAB), a      ; CF-3300 leaves them (its bodies live in RAM BASIC may take
+                ld      (WA_JMPTAB + 3), a  ; with CLEAR); install_dos_env makes them JPs for MSX-DOS
                 call    layout_rebuild      ; the last claim; DE = FCB #1
                 xor     a
                 ld      (de), a             ; FCB #1's mode := 0 (closed)
@@ -329,15 +332,6 @@ bios_in:
                 push    hl                  ; br_mainin_tmpl returns to the caller
                 di
                 jp      br_mainin_tmpl
-; fcb_size_keep -- FCB (IX) +16..19 := BDOS_WRBYTES, the file's size so far. Clobbers HL.
-fcb_size_keep:
-                ld      hl, (BDOS_WRBYTES)
-                ld      (ix+16), l
-                ld      (ix+17), h
-                ld      hl, (BDOS_WRBYTES + 2)
-                ld      (ix+18), l
-                ld      (ix+19), h
-                ret
                 ds      $75A5 - $, $00
                 ret                     ; $75A5: a kernel entry with no body: returns at once
 

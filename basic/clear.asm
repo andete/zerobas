@@ -180,7 +180,7 @@ clr_wipe:
                 ex      de,hl               ; DE = the delta, HL = the new frontier --
                 call    ctl_reloc           ; ctl_reloc's contract; moves the block, SP and SAVSTK
 clr_nomove:
-                jp      pop_exec            ; HL = cursor; run the next statement
+                jp      fch_modes_zero      ; the blocks' modes, then the next statement (HL)
 
 clr_files:                                  ; close every file, HL kept
                 push    hl
