@@ -113,12 +113,13 @@ DISK_TEST_DSK = _os.path.join(
 # the cost is emulated time, not wall time. Applied to the NEEDS-DISK group
 # only.
 #
-# `step` is 8.0 because a case slower than `step` has its successor typed into
-# a still-running program, and a row with two open/write/close cycles sits
-# right at the 5 s edge on the CF-3300 (`open_c` came back with a blank
-# reference screen as the disk group grew). The fix belongs to the group, not
-# to whichever row is at the edge.
-DISK_TIMING = dict(step=8.0, cap_gap=20.0, timeout=900.0)
+# `step` must exceed the slowest disk row: a case slower than `step` has its
+# successor typed into a still-running program, and the successor's CLS wipes
+# the answer before the capture, so the reference reads blank and the row
+# proves nothing. The slowest is `chanfor` (four OPENs, two CLOSEs, six
+# writes), 9.25 s on the CF-3300 by kwtime; the next is 6.6 s. The fix belongs
+# to the group, not to whichever row is at the edge.
+DISK_TIMING = dict(step=12.0, cap_gap=20.0, timeout=900.0)
 
 
 def _disk_image() -> str:

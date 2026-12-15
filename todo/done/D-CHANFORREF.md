@@ -1,4 +1,4 @@
-- [ ] **D-CHANFORREF — kwsweep's `chanfor` reads the CF-3300's function-key bar, not its value**
+- [x] **D-CHANFORREF — kwsweep's `chanfor` reads the CF-3300's function-key bar, not its value**
       (Filed 2026-10-07; seen on every batch run of 2026-10-07.)
       🎚️ APPARATUS — a row that silently stops measuring.
       📏 Three full kwsweep runs that day (the D-OPENWILD, D-LOADTAIL and
@@ -21,3 +21,8 @@
       LIVE batch capture miss, reproduced on two emulator builds; the second
       suspect (the row's `MAXFILES=2` clearing the screen before the capture
       window) is now the first.
+      ✅ FIXED (2026-12-15): the row is the slowest disk row, 9.25 s on the CF-3300 by kwtime (ours 4.9 s), and the
+      disk group typed the next case every 8 s, so the next case's CLS wiped the answer before the capture. MAXFILES
+      is not it: `PRINT "X1":MAXFILES=1` leaves the screen as it is on both machines. Run alone, both print
+      `[C 1  2  3  10  20  30 ]`. DISK_TIMING's step is 12.0 now (the next slowest disk row is 6.6 s); kwsweep
+      re-recorded from scratch: chanfor SUPPORTED, 987 SUPPORTED as before.
