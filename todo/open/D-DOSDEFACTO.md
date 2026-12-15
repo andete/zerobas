@@ -29,3 +29,10 @@
         S4's, D-COPYSLOW). IX by the drive fat_mount selected. ~10-14 B, and the region in front of $7F7C has 0 B free
         (2026-12-03): room first (one more routine out, or a carve).
       (D-ITEMTRIAGE 2026-12-07: [D-ALLOCIXIY](../done/D-ALLOCIXIY.md) merged here -- points (3) / (4) above are the same gap.)
+      📬 **RE-REPORTED 2026-12-13 on tag cbios-disk-rom-4 (measured outside this repo; C-BIOS 0.34's disk build gives
+        the same, its disk ROM byte-identical to the tag's):** every difference above STANDS -- $5604 copies nothing (A
+        $BF, F $B8, BC = DE = HL = 0); $402D returns A = 1 with HL as given and no slot answer; ALLOC on drive B returns
+        drive A's DPB ($F195; the references $F1AA); ALLOC leaves IY as it was (the references: the FAT buffer, $E595 /
+        $DF94). Moved towards the references since: SFIRST, SNEXT, RDSEQ and WRSEQ through $F37D switch page 1 by
+        page-0 ENASLT ($83 / $87). Still different: $F368 / $F36B switch directly, and FOPEN does not call DSKCHG
+        through CALSLT. Microsoft's MSXDOS.SYS 1.03 / COMMAND.COM 1.08 boot, and a DIR session matches.

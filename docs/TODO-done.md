@@ -39474,7 +39474,9 @@ the phase narrative above still have somewhere to land.
       The CF-3300 calls DISKVE's handler (the published cell at $F323 -> the handler's address) on a DSKIO error with
       A = the drive, C = the error code (bit 0 = a write; the code in the bits above), B = 1 -- DE / HL looked like
       pointers, not yet separated -- and acts on its answer: C = 0 Ignore (FMAKE then A = 0, WRABS A = $FF), 1 Retry,
-      2 Abort (inf: back to the command level). COMMAND.COM's handler is what prints "Abort, Retry, Ignore"; on zerobas a
+      2 Abort (inf: back to the command level). The handler MSXDOS.SYS installs prints "Abort, Retry, Ignore" (it writes
+      $F323-$F326 at its start, and the handler lies in its own memory, not COMMAND.COM's; measured outside this repo
+      2026-12-14 on the CF-3300, VG-8020 + HBD-F1 and NMS 8250: a handler that returns at once prints nothing); on zerobas a
       .COM program writing to a protected disk gets no prompt and a silent FF -- or, for WRABS, SUCCESS. The disk ROM
       has 0 B free: a carve first (Joost: it stays in its allotted space). When it lands, put BDOSXE back in
       disk_bdos_acceptance.py's list.

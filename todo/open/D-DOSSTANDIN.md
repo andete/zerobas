@@ -52,3 +52,9 @@
         execution into an unprepared page 0 meets; and the entry's DE = 1 / F = $44 (CF 0 / $42). Not pursued further
         unless a program is found that depends on it. (A first note this afternoon called it a published call's
         defect, TIER 3 -- wrong, corrected before it was committed.)
+      📬 **RE-REPORTED 2026-12-13 (measured outside this repo), against the hypothesis above:** on a pinned build of
+        tag cbios-disk-rom-4 -- not the live re-installed machine -- a stand-in MSXDOS.SYS calling $F37D, then $0005
+        (with zeros at the entry, the reporter's own fault), then RDSLT is entered every 3.6 s (16 times in 60 s); on
+        C-BIOS 0.34's disk build, with a byte-identical disk ROM, once. So the half-built-ROM hypothesis does not
+        explain it, and the difference is on the main ROM / BASIC side. Still TIER 6: the $0005 call into an empty
+        page 0 is the trigger; the reporter calls it low priority.
