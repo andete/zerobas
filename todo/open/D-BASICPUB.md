@@ -24,3 +24,7 @@
       internals~~ -- WITHDRAWN the same day: those were the reference's own hook
       returns, not game calls (D-TAPELOAD's correction note). Demonia's $72E9 /
       $72D4 are real calls, but undocumented: D-BASICINT's class, not this item's.
+      📏 **2026-12-15: the interpreter half is pinned.** All eight Handbook ch. 2 entries are fixed addresses in
+        tools/pin_plan.py's PINS (pin-check fails on a moved one): CHRGTR $4666, FRMEVL $4C64, FRMQNT $542F, GETBYT
+        $521C, FRESTR $67D0, PTRGET $5EA4, NEWSTT $4601, READYR $409B. The math pack's ~70 App. 2 entries stay "as
+        needed" by the standing ruling above.
