@@ -157,7 +157,7 @@ type and bytes on both machines, or the loader refuses the run.
 ## Differences from the reference
 
 - **The last digit elsewhere** ([D-SINDIGITS](../../todo/open/D-SINDIGITS.md)). Inside the bound zerobas's digits may
-  differ and do (`SIN(1E10)` is -.48725012572533 there, -.48725012572534 here); outside it -- 13 R-SIN-NEAR cases,
+  differ and do (`SIN(1E10)` is -.48725012572533 there, -.48725012572534 here); outside it -- 13 cases of rule R-SIN-NEAR,
   all small angles (1E-6 to .1 in size), 2.07 to 2.58 units off the reduced target where the reference's worst is
   1.86 -- e.g. SIN(.01) 9.9998333341667E-03 here, 9.999833334167E-03 there (digit bytes ..41 67 / ..41 70).
 - **The zeros' bytes** ([D-TRANSZERO](../../todo/open/D-TRANSZERO.md)): the reference's zero result carries 2 pi's
