@@ -509,6 +509,7 @@ def main() -> int:
     if not p["sweeps"]:
         extra.append("slow sweeps: SKIPPED (--no-sweeps)")
     else:
+        before_sweeps = git_dirty()
         for name in SLOW_SWEEPS:
             age = p["pins"].get(name)
             if age is not None and age < SLOW_DAYS:
@@ -525,6 +526,10 @@ def main() -> int:
                     keep = os.path.join(ROOT, SLOW_PIN_KEEP)
                     os.makedirs(keep, exist_ok=True)
                     shutil.copyfile(pin, os.path.join(keep, name + ".json"))
+        # kwtime's ratchet (tests/kwtime-ok.txt) gains the rows that read OK for the first time
+        moved = sorted(f for f, h in git_dirty().items() if before_sweeps.get(f) != h)
+        if moved:
+            extra.append("tracked files moved by the slow sweeps (commit them if wanted): " + " ".join(moved))
     return finish(day_dir, head, build, [(n,) + results[n][:2] for n in p["ci"] if n in results],
                   [(n,) + results[n][:2] for n, _w, _r in p["local"] if n in results], report, extra, red, t_start,
                   rep_dir, p)

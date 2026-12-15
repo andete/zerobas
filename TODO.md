@@ -6,7 +6,7 @@ technical rulings) are in [docs/roadmap.md](docs/roadmap.md); the history in [to
 archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `python3 tools/todo_items.py --new` /
 `--close`; cite an item by its file, never by a line of this page.
 
-## Open (204)
+## Open (203)
 
 ### TIER 1 (20)
 
@@ -172,7 +172,7 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [ ] **D-IFACEVALID — Validate the BASIC <-> disk BASIC interface once it is complete, beyond the screen** -> [D-IFACEVALID](todo/open/D-IFACEVALID.md) <!-- item:open/D-IFACEVALID -->
 - [ ] **D-DOCGAPS — Gaps found while writing the disk docs: what no measurement covers yet** -> [D-DOCGAPS](todo/open/D-DOCGAPS.md) <!-- item:open/D-DOCGAPS -->
 
-### APPARATUS (29)
+### APPARATUS (28)
 
 - [ ] **refcache-check goes red on the calendar, and the retry arm calls it real** -> [X-REFCACHE-CHECK-GOES-RED-ON-THE](todo/open/X-REFCACHE-CHECK-GOES-RED-ON-THE.md) <!-- item:open/X-REFCACHE-CHECK-GOES-RED-ON-THE -->
 - [ ] **Battery and knife scores taken while the host was in Maintenance Sleep are suspect** -> [X-ANY-BATTERY-OR-KNIFE-SCORE-TAKEN](todo/open/X-ANY-BATTERY-OR-KNIFE-SCORE-TAKEN.md) <!-- item:open/X-ANY-BATTERY-OR-KNIFE-SCORE-TAKEN -->
@@ -195,7 +195,6 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [ ] **D-READONLYINPUTS — The harness mounts a per-run copy of every disk / tape image; checks flag changes** -> [D-READONLYINPUTS](todo/open/D-READONLYINPUTS.md) <!-- item:open/D-READONLYINPUTS -->
 - [ ] **lptout_upframes: two VG-8020 readings of the same bytes disagree** -> [X-LPTOUT-UPFRAMES-TWO-VG-8020-READINGS](todo/open/X-LPTOUT-UPFRAMES-TWO-VG-8020-READINGS.md) <!-- item:open/X-LPTOUT-UPFRAMES-TWO-VG-8020-READINGS -->
 - [ ] **D-GATEWTRTC — gate_wt's private share does not isolate the RTC: openMSX's .cmos goes to ~/.openMSX** -> [D-GATEWTRTC](todo/open/D-GATEWTRTC.md) <!-- item:open/D-GATEWTRTC -->
-- [ ] **D-KWTRATCHET — A kwtime row that regresses from OK to SLOW or HANG fails no gate** -> [D-KWTRATCHET](todo/open/D-KWTRATCHET.md) <!-- item:open/D-KWTRATCHET -->
 - [ ] **D-RUNT5NOISE — RUN's T5 ratio flips between runs, so tiers-md-check goes red after kwtime re-runs** -> [D-RUNT5NOISE](todo/open/D-RUNT5NOISE.md) <!-- item:open/D-RUNT5NOISE -->
 - [ ] **D-KNIFEROWS — A knife harness scores the rows a crashed probe never printed as unmoved** -> [D-KNIFEROWS](todo/open/D-KNIFEROWS.md) <!-- item:open/D-KNIFEROWS -->
 - [ ] **The --say surface is still un-gated outside ONLY=lnrd-** -> [X-THE-SAY-SURFACE-IS-STILL-UN](todo/open/X-THE-SAY-SURFACE-IS-STILL-UN.md) <!-- item:open/X-THE-SAY-SURFACE-IS-STILL-UN -->
@@ -242,8 +241,9 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [ ] **Standing budget: spend up to 20 B of main page 1 on a measured divergence without asking** -> [X-STANDING-BUDGET-JOOST-2026-09-09](todo/open/X-STANDING-BUDGET-JOOST-2026-09-09.md) <!-- item:open/X-STANDING-BUDGET-JOOST-2026-09-09 -->
 - [ ] **The negative-EXP deviation is wider than §12.9 recorded, and it is deliberate** -> [X-THE-NEGATIVE-EXP-DEVIATION-IS-WIDER](todo/open/X-THE-NEGATIVE-EXP-DEVIATION-IS-WIDER.md) <!-- item:open/X-THE-NEGATIVE-EXP-DEVIATION-IS-WIDER -->
 
-## Done (162)
+## Done (163)
 
+- [x] **D-KWTRATCHET — A kwtime row that regresses from OK to SLOW or HANG fails no gate** -> [D-KWTRATCHET](todo/done/D-KWTRATCHET.md) <!-- item:done/D-KWTRATCHET -->
 - [x] **D-CHANFORREF — kwsweep's `chanfor` reads the CF-3300's function-key bar, not its value** -> [D-CHANFORREF](todo/done/D-CHANFORREF.md) <!-- item:done/D-CHANFORREF -->
 - [x] **omsx_repl: a typed line whose chunk ends on a backslash breaks the Tcl brace quoting** -> [X-OMSX-REPL-A-TYPED-LINE-WHOSE](todo/done/X-OMSX-REPL-A-TYPED-LINE-WHOSE.md) <!-- item:done/X-OMSX-REPL-A-TYPED-LINE-WHOSE -->
 - [x] **D-WASEGHIMEM — CLEAR with a new ceiling left the relocated file blocks' mode bytes as the RAM held them** -> [D-WASEGHIMEM](todo/done/D-WASEGHIMEM.md) <!-- item:done/D-WASEGHIMEM -->

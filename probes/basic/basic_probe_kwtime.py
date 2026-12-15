@@ -71,6 +71,14 @@ MARK_ADDR = 0xE000
 START, END = 201, 202        # values no kwsweep row writes (peek_b writes 66 here)
 BAR = 10.0                   # T2 bar: zb/ref within 10x
 PIN = os.path.join(_ROOT, "build", "kwtime.json")
+# The rows that have read OK, tracked: a row in it that reads SLOW or HANG fails the run. The pin above is an
+# untracked build file and the tier sheet counts per keyword (a keyword keeps T2 while any of its rows is OK), so
+# neither notices one row getting slower; this does. A full run adds the rows that read OK and drops the rows the
+# sweep no longer has; taking a row out on purpose is an edit of this file.
+RATCHET = os.path.join(_ROOT, "tests", "kwtime-ok.txt")
+RATCHET_HEAD = ("# kwtime's ratchet: the rows that have read OK (zb/ref within the T2 bar). One row key per line.\n"
+                "# probes/basic/basic_probe_kwtime.py writes it after a full run (rows that read OK are added, rows\n"
+                "# the sweep no longer has are dropped) and fails when a row listed here reads SLOW or HANG.\n")
 # A degenerate run is refused, not pinned: a boot that went wrong times nothing on
 # either side, and a pin of zero OK rows would read as "no keyword completes in
 # reasonable time" on the sheet.
@@ -549,6 +557,42 @@ def negative(zb_machine):
     return 0 if not bad else 1
 
 
+def read_ratchet(path):
+    """the row keys of the ratchet file (comments and blank lines skipped); empty when there is none"""
+    if not os.path.isfile(path):
+        return set()
+    with open(path, encoding="utf-8") as fh:
+        return {ln.strip() for ln in fh if ln.strip() and not ln.startswith("#")}
+
+
+def ratchet(base, res, all_keys):
+    """-> (regressed, new_base). regressed: rows of base that read SLOW or HANG in res, sorted. new_base: base plus
+    the rows of res that read OK, less the rows not in all_keys (the sweep no longer has them). A row res does not
+    hold (an --only run, a row too long to type) keeps its place."""
+    regressed = sorted(k for k in base if res.get(k, {}).get("status") in ("SLOW", "HANG"))
+    ok = {k for k, v in res.items() if v.get("status") == "OK"}
+    return regressed, (set(base) | ok) & set(all_keys)
+
+
+def apply_ratchet(res, all_keys, update):
+    """check res against the ratchet file and, when update, write the new one -> 0, or 3 on a regression"""
+    base = read_ratchet(RATCHET)
+    regressed, new = ratchet(base, res, all_keys)
+    if update and new != base:
+        with open(RATCHET, "w", encoding="utf-8") as fh:
+            fh.write(RATCHET_HEAD + "".join(k + "\n" for k in sorted(new)))
+        print(f"ratchet: {len(new - base)} row(s) added, {len(base - new)} dropped -> "
+              f"{os.path.relpath(RATCHET, _ROOT)} ({len(new)} rows)")
+    if regressed:
+        print(f"ratchet: RED -- {len(regressed)} row(s) that read OK before read SLOW or HANG now:")
+        for k in regressed:
+            v = res[k]
+            print(f"  {k:16} {v['status']}  zb/ref " + (f"{v['ratio']:.2f}" if v.get("ratio") else "-"))
+        return 3
+    print(f"ratchet: every one of its {len(base & set(res))} row(s) in this run still reads OK")
+    return 0
+
+
 def selftest():
     ok = True
 
@@ -688,6 +732,14 @@ def selftest():
         alone(0.010, 0.012, 0.00916, 0.01129) is None)
     arm("K28 POSITIVE: the same row at 10x the differences reads its ratio",
         alone(0.020, 0.020, 0.0116, 0.0129) is not None)
+    r = {"a": {"status": "OK"}, "b": {"status": "SLOW"}, "c": {"status": "HANG"},
+         "d": {"status": "UNTIMEABLE"}, "e": {"status": "OK"}}
+    reg, new = ratchet({"a", "b", "c", "d", "gone", "notrun"}, r, ["a", "b", "c", "d", "e", "notrun"])
+    arm("K29 ratchet: a listed row that reads SLOW or HANG is a regression; OK and UNTIMEABLE are not",
+        reg == ["b", "c"])
+    arm("K30 ratchet: a row read OK joins, a row the sweep lost leaves, a row not run keeps its place",
+        new == {"a", "b", "c", "d", "e", "notrun"})
+    arm("K30 NEGATIVE: an empty ratchet catches nothing", ratchet(set(), r, list(r))[0] == [])
     print("selftest:", "GREEN" if ok else "🔴 RED")
     return 0 if ok else 2
 
@@ -699,9 +751,15 @@ def main():
     ap.add_argument("--only", default="")
     ap.add_argument("--negative", action="store_true")
     ap.add_argument("--selftest", action="store_true")
+    ap.add_argument("--ratchet-from-pin", action="store_true",
+                    help="check (and update) the ratchet against the last pin, booting nothing")
     a = ap.parse_args()
     if a.selftest:
         return selftest()
+    if a.ratchet_from_pin:
+        with open(PIN, encoding="utf-8") as fh:
+            pinned = json.load(fh)["rows"]
+        return apply_ratchet(pinned, [r[0] for r in select_rows(None)], update=True)
     if a.negative:
         return negative(a.zb_machine)
     only = set(a.only.split(",")) - {""} or None
@@ -823,7 +881,7 @@ def main():
                        "curlin_bias": biases},
                       fh, indent=1, sort_keys=True)
         print(f"pin: {len(res)} timed row(s) -> {PIN}")
-    return 0
+    return apply_ratchet(res, [r[0] for r in select_rows(None)], update=only is None)
 
 
 if __name__ == "__main__":
