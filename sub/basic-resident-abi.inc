@@ -110,12 +110,9 @@ p0_eval_byte_checked equ 044B5H   ; main's eval_byte_checked
 p0_spr_tenant equ 060C5H   ; main's spr_tenant
 p0_key_repaint equ 05AD3H   ; main's key_repaint
 p0_key_op equ 05AE5H   ; main's key_op
-p0_cas_ascii_load equ 06792H   ; main's cas_ascii_load
+p0_cas_ascii_load equ 06785H   ; main's cas_ascii_load
 p0_load_commit_prog equ 06772H   ; main's load_commit_prog
-p0_dpl_err equ 06834H   ; main's dpl_err
 p0_dpl_oom equ 06846H   ; main's dpl_oom
-p0_print_msg equ 0763DH   ; main's print_msg
-p0_err_verify equ 06785H   ; main's err_verify
 p0_exa_loop equ 076B9H   ; main's exa_loop
 p0_le_call_op equ 06E84H   ; main's le_call_op
 p0_print_string equ 04534H   ; main's print_string

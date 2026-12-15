@@ -479,11 +479,7 @@ REQUIRED_SUB2_P0CB: list[str] = [
     # p0cb tails or returning calls; the read's per-byte path imports nothing:
     "p0_cas_ascii_load=cas_ascii_load",       # an $EA program (the ASCII reader)
     "p0_load_commit_prog=load_commit_prog",   # the commit, shared with the disk LOAD
-    "p0_dpl_err=dpl_err",             # an unknown id / CLOAD? of $EA: printed, CF set
     "p0_dpl_oom=dpl_oom",             # a store overflow, shared with the disk LOAD
-    "p0_print_msg=print_msg",         # CLOAD?'s "Verify error"
-    # DATA in main page 1, read by main's print_msg (called through p0cb):
-    "p0_err_verify=err_verify",       # err_msgtab[20] names it too
     # DELETE / AUTO / RENUM, sub/pgmedit.asm. CONTINUATION (returned in DE,
     # never p0cb'd):
     "p0_exa_loop=exa_loop",           # AUTO's modal loop: blocks on the keyboard, in main

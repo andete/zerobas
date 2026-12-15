@@ -98,6 +98,9 @@ EXPECT = {
     10: "Redimensioned array",
     14: "Out of string space",
     16: "String formula too complex",
+    # Moved from main 2026-12-15, deleted from tests/test_msgenc.py's EXPECT in the same edit.
+    # docs/msgexact-msx1-characterization.md §1 (both references, `ERROR 20`) and §3 (a real CLOAD? mismatch).
+    20: "Verify error",
 }
 
 # What a code the tenant does NOT know must print. Main routes EVERY out-of-dense

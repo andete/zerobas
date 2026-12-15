@@ -120,6 +120,8 @@ em_table:
                 dw      em_undef_fn
                 db      19
                 dw      em_device_io
+                db      20
+                dw      em_verify
                 db      22
                 dw      em_resume_noerr
                 db      24
@@ -147,7 +149,7 @@ em_table:
                 db      59
                 dw      em_file_notopen
                 ; (60..65 -- Bad FAT .. File already exists -- are the disk ROM's hk_errp's.)
-EM_ROWS         equ     29
+EM_ROWS         equ     30
 
 ; The dense-range four (main's err_msgtab entries 12/15/18/19 point at
 ; err_subhosted for these). Both references agree on all four.
@@ -193,6 +195,7 @@ em_fp_divzero:      db  "Division by zero",0            ; ERR 11
 em_type_mismatch:   db  "Type mismatch",0               ; ERR 13
 em_cont:            db  "Can't CONTINUE",0              ; ERR 17 -- capital CONTINUE
                                                         ; as measured (published table differs)
+em_verify:          db  "Verify error",0                ; ERR 20 (a CLOAD? mismatch)
 em_resume_noerr:    db  "RESUME without error",0        ; ERR 22
 em_missing_operand: db  "Missing operand",0             ; ERR 24
 em_linebuf_overflow: db "Line buffer overflow",0        ; ERR 25 -- see em_overflow

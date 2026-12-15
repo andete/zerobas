@@ -26,3 +26,7 @@
       ([`cloadverr_knife.out`](../../evidence/cloadverr_knife.out)). Docs: CLOAD.md. ➡️ What remains of the item: the 8 B `err_verify` TEXT
       is still in main -- now ONLY as err_msgtab[20]'s target, the shape the other sub-hosted
       messages already have (D-MSGSUB), so it can move to the sub-hosted table with them.
+      ✅ **err_verify MOVED 2026-12-15.** `Verify error` is sub-hosted (sub/errmsg.asm `em_verify`, em_table row 20;
+        err_msgtab[20] = err_subhosted), its main copy and three dead sub-ROM imports (p0_err_verify, p0_print_msg,
+        p0_dpl_err) are gone. The pin moved from tests/test_msgenc.py to tests/test_msgsub.py in the same edit.
+        cloadverr-acceptance: `[Verify error | E 20]` SAME. ➡️ Left: brk_msg (needs the printer change above).

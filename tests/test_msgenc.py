@@ -46,7 +46,6 @@ EXPECT = {
     "err_illegal_fn":       "Illegal function call",
     "err_unprintable":      "Unprintable error",
     "err_io":               "load error",
-    "err_verify":           "Verify error",
     "err_mem":              "Out of memory",
     # err_too_complex / err_out_of_str / err_subscript / err_redim are pinned in
     # tests/test_msgsub.py's EXPECT (codes 16/14/9/10).

@@ -494,9 +494,7 @@ err_msgtab:
                                             ; not raised)
                 dw      err_subhosted       ; 19: Device I/O error (sub-hosted; text only,
                                             ; nothing raises it yet)
-                dw      err_verify          ; 20: Verify error (cload.asm's string, the
-                                            ; reference's exact text, measured on a real
-                                            ; CLOAD? mismatch)
+                dw      err_subhosted       ; 20: Verify error (sub-hosted, em_verify)
                 dw      err_no_resume       ; 21: no resume (docs/spec-basic-err21-no-
                                             ; resume.md; string and e21_no_resume are in
                                             ; basic/arrays.asm's low region)

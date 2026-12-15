@@ -179,11 +179,6 @@ load_commit_prog:
 err_prog_mem    equ     err_mem             ; shares sl_oom's "Out of memory"
                                             ; (program.asm): identical bytes.
 
-; --- err_verify: the CLOAD? mismatch text -------------------------------------
-; Printed through p1cb by the tape reader's verify failure; named by err_msgtab[20]
-; (basic/missing.asm).
-err_verify:     db      "Verify error",0
-
 ; --- cas_ascii_load: LOAD of an ASCII (SAVE"CAS:",A) cassette program --------
 ; Reached through p1cb from the tape reader's header dispatch when the id byte is $EA
 ; instead of $D3. Mirrors disk ascii_load: new_prog, then the shared MERGE reader
