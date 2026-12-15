@@ -3734,6 +3734,10 @@ evidence/ngram8_probe.py	96e94ef576b1				n/a
 evidence/ngram9_knives.py	c310d7d31f82				n/a	
 evidence/ngram9_probe.py	c310d7d31f82				n/a	
 evidence/ngram_carve.out	2ea1fd3b0c5d				unknown	
+evidence/nkscan_a.asm					n/a	
+evidence/nkscan_b.asm					n/a	
+evidence/nkscan_phase.out		evidence/nkscan_phase.py		Philips_VG_8020	stated	file
+evidence/nkscan_phase.py					n/a	
 evidence/nmshost_probe.py	30e1d102ed75				n/a	
 evidence/nmsram_probe.py	d6b09a6f9d86				n/a	
 evidence/noasto_after.out	caae71d36a4c				unknown	
@@ -4613,8 +4617,8 @@ evidence/unnamed_outcome_sweep.out	5d1878c290b8	scratchpad/circmiss_probe.py			s
 evidence/unnamed_outcome_sweep.py	5d1878c290b8				n/a	
 evidence/upcase_cell_new.out	de3a0e508ef6				unknown	
 evidence/upcase_cell_probe.py	de3a0e508ef6				n/a	
-evidence/upframes_rerun.out		evidence/upframes_rerun.py	(and the variants below, by editing its DATA line)		stated	file
-evidence/upframes_rerun.py					n/a	
+evidence/upframes_rerun.out	0fe98ec681e6	evidence/upframes_rerun.py	(and the variants below, by editing its DATA line)		stated	file
+evidence/upframes_rerun.py	0fe98ec681e6				n/a	
 evidence/uplus_probe.py	c27570dcb129				n/a	
 evidence/ur1_8500_cf.out	b77e1f642f31				unknown	
 evidence/ur1_8507_cf.out	b77e1f642f31				unknown	

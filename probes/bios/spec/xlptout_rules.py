@@ -70,7 +70,8 @@ RULES = [
     Rule("R-LO-ABORT", S1, "With no printer ready, LPTOUT waits; CTRL + STOP held ends the wait: it returns with the "
          "carry set (aborted), A kept ($41) and BC, DE, HL, IX, IY kept.", lambda c: c.src == "XA",
          lambda c: (c.f & 1) == 1 and c.a == 0x41 and c.moved == 0),
-    Rule("R-LO-ABORTF", S1, "The rest of F after the abort is clear: F is $01.", lambda c: c.src == "XA",
+    Rule("R-LO-ABORTF", S1, "F after the abort is $01 with F $00 on entry: the entry F with the carry set and H, N "
+         "clear (F $44 -> $45 and $FE -> $ED on both, evidence/nkscan_phase.out).", lambda c: c.src == "XA",
          lambda c: c.f == 0x01),
     Rule("R-LO-F", S1, "F is an AND's on A: S, Z, bits 5 / 3 from A, H set, P/V A's parity, N clear, and the carry "
          "clear (the byte went out, not aborted) -- whatever F was on entry ($00 / $FF).", XL,

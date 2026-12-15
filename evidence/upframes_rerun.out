@@ -25,5 +25,6 @@ STOP alone (no CTRL), 1.0 s: neither machine leaves LPTOUT (no output on either)
 
 So LPTOUT agrees: it leaves on Ctrl-STOP (not STOP alone) in the same frame, with C=1. What the parked row
 saw is NEWKEY's freshness right after that return: on zerobas row 7 still reads STOP up for the first frame
-(the MSX1 C-BIOS interrupt refreshes NEWKEY every third frame), on the VG-8020 it already reads down. That is
-C-BIOS's key scan, not anything in this tree.
+on the VG-8020 it already reads down. Not a different key scan: both refresh NEWKEY every third frame, when
+SCNCNT runs out, and this press time left the two counters at different points
+(evidence/nkscan_phase.out).

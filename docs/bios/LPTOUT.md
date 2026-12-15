@@ -14,9 +14,9 @@ SPDX-License-Identifier: BSD-2-Clause
 `LPTOUT` sends A to the printer, as it is: every byte value goes out unchanged, and nothing is
 added. It returns with the carry clear (sent), A kept, and the other registers kept; F is an AND's
 flags on A. With no printer ready it waits; CTRL + STOP ends the wait with the carry set (aborted),
-F $01, A and the registers kept.
+H and N clear and the rest of F as on entry, A and the registers kept.
 
-zerobas does all of the measured behaviour the same, apart from the rest of F after an abort (below).
+zerobas does all of the measured behaviour the same.
 
 ## The specification
 
@@ -52,7 +52,7 @@ row 6 bit 1, row 7 bit 4) for 0.3 s while it waits.
 | **R-LO-OUT** The printer receives every byte as sent, 0 to 255 in order, nothing added or converted. | 2 | ✓ | ✓ |
 | **R-LO-KEEP** A is kept, and so are BC, DE, HL, IX and IY. | 512 | ✓ | ✓ |
 | **R-LO-ABORT** With no printer ready, LPTOUT waits; CTRL + STOP held ends the wait: it returns with the carry set (aborted), A kept ($41) and BC, DE, HL, IX, IY kept. | 2 | ✓ | ✓ |
-| **R-LO-ABORTF** The rest of F after the abort is clear: F is $01. | 2 | ✓ | ✓ |
+| **R-LO-ABORTF** F after the abort is $01 with F $00 on entry: the entry F with the carry set and H, N clear (F $44 -> $45 and $FE -> $ED on both, evidence/nkscan_phase.out). | 2 | ✓ | ✓ |
 | **R-LO-F** F is an AND's on A: S, Z, bits 5 / 3 from A, H set, P/V A's parity, N clear, and the carry clear (the byte went out, not aborted) -- whatever F was on entry ($00 / $FF). | 512 | ✓ | ✓ |
 
 <!-- RULES END -->
@@ -76,7 +76,8 @@ Measured 2026-11-23 on the HB-F900 and NMS 8250 (MSX2) and the FS-A1WSX (MSX2+):
 
 ## Open (not measured)
 
-- **[A]** A printer plugged in but busy; STOP without CTRL; whether a byte aborted is sent later.
+- **[A]** A printer plugged in but busy; whether a byte aborted is sent later. (STOP without CTRL does not
+  end the wait on either machine: evidence/upframes_rerun.out.)
 - **[A]** Entry F crossed with the byte's bit 0 (an even byte always entered with F $00, an odd one
   with $FF), so "the carry cleared" is not separated from a rule that mixes the entry carry with A.
 - **[A]** The hook H.LPTO; interrupts on; the alternate registers and SP; the time it takes.
