@@ -6,9 +6,9 @@ technical rulings) are in [docs/roadmap.md](docs/roadmap.md); the history in [to
 archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `python3 tools/todo_items.py --new` /
 `--close`; cite an item by its file, never by a line of this page.
 
-## Open (207)
+## Open (206)
 
-### TIER 1 (21)
+### TIER 1 (20)
 
 - [ ] **D-BD2FRAGILE — Boulder Dash II is fragile to low-region changes that preserve every value** -> [D-BD2FRAGILE](todo/open/D-BD2FRAGILE.md) <!-- item:open/D-BD2FRAGILE -->
 - [ ] **D-PROGLADDER — The program ladder: whole 1980s-style BASIC programs as integration tests** -> [D-PROGLADDER](todo/open/D-PROGLADDER.md) <!-- item:open/D-PROGLADDER -->
@@ -30,7 +30,6 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [ ] **D-BOTTOMIGN — zerobas BASIC ignores BOTTOM: a cartridge's work area sits inside the program text** -> [D-BOTTOMIGN](todo/open/D-BOTTOMIGN.md) <!-- item:open/D-BOTTOMIGN -->
 - [ ] **D-TRIGHALF — Near a half or whole turn, SIN / COS / TAN keep more of the angle than the VG-8020** -> [D-TRIGHALF](todo/open/D-TRIGHALF.md) <!-- item:open/D-TRIGHALF -->
 - [ ] **D-TRAPSISR — STRIG, SPRITE, INTERVAL and STOP traps run from H.TIMI, not the BIOS interrupt** -> [D-TRAPSISR](todo/open/D-TRAPSISR.md) <!-- item:open/D-TRAPSISR -->
-- [ ] **D-CALLFORMAT — CALL FORMAT writes nothing: diskbasic's CALL FORMAT row is red** -> [D-CALLFORMAT](todo/open/D-CALLFORMAT.md) <!-- item:open/D-CALLFORMAT -->
 
 ### TIER 2 (3)
 
@@ -245,8 +244,9 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [ ] **Standing budget: spend up to 20 B of main page 1 on a measured divergence without asking** -> [X-STANDING-BUDGET-JOOST-2026-09-09](todo/open/X-STANDING-BUDGET-JOOST-2026-09-09.md) <!-- item:open/X-STANDING-BUDGET-JOOST-2026-09-09 -->
 - [ ] **The negative-EXP deviation is wider than §12.9 recorded, and it is deliberate** -> [X-THE-NEGATIVE-EXP-DEVIATION-IS-WIDER](todo/open/X-THE-NEGATIVE-EXP-DEVIATION-IS-WIDER.md) <!-- item:open/X-THE-NEGATIVE-EXP-DEVIATION-IS-WIDER -->
 
-## Done (158)
+## Done (159)
 
+- [x] **D-CALLFORMAT — CALL FORMAT writes nothing: diskbasic's CALL FORMAT row is red** -> [D-CALLFORMAT](todo/done/D-CALLFORMAT.md) <!-- item:done/D-CALLFORMAT -->
 - [x] **D-SUITESWEEP — Which gate suites earn their time? A census, then a mutation sweep** -> [D-SUITESWEEP](todo/done/D-SUITESWEEP.md) <!-- item:done/D-SUITESWEEP -->
 - [x] **D-GATEFAST — the static gate takes about 5 minutes; Joost's target is about 1 minute** -> [D-GATEFAST](todo/done/D-GATEFAST.md) <!-- item:done/D-GATEFAST -->
 - [x] **D-ATLASIRQ — `ramatlas-acceptance` flips on the same build: 8 B under the stack top move** -> [D-ATLASIRQ](todo/done/D-ATLASIRQ.md) <!-- item:done/D-ATLASIRQ -->

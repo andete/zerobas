@@ -1,4 +1,4 @@
-- [ ] **D-CALLFORMAT — CALL FORMAT writes nothing: diskbasic's CALL FORMAT row is red**
+- [x] **D-CALLFORMAT — CALL FORMAT writes nothing: diskbasic's CALL FORMAT row is red**
       (Found 2026-12-13 by the batch-6 recording run; this row ran only in the FULL battery, last run 12-07.)
       🎚️ TIER 1 — happy path: formatting a blank disk from BASIC writes a usable disk.
       🐞 DEFECT — `make diskbasic-acceptance ONLY="CALL FORMAT"` on the disk repack machine: after the dialogue
@@ -7,3 +7,7 @@
       openMSX 21.0-533, so neither the formatter's core nor the emulator upgrade is the cause by that reading.
       🤖 **AUTONOMOUS** — bisect with the probe (probes/disk/disk_probe_format.py via the ONLY row) from the
       2026-11-10 commit that added it (9cbf8a0b4) to HEAD; then fix forward, or say why the probe is wrong.
+      ✅ FIXED (2026-12-15): bisected to 45313e9d3 (D-COPYMOTOR). br_pnin called br_x55 at its RAM address
+      (INT_H_HIRAM + n), but bios_in and dos_clear_screen run br_mainin_tmpl from the ROM under BASIC, where
+      that RAM is BASIC's: the drive key's CHGET went into BASIC's RAM. br_pnin now broadcasts S and P in a
+      two-pass loop of its own (+1 B). CALL FORMAT row PASS; all 30 local disk / MSX-DOS suites green.

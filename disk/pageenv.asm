@@ -200,7 +200,6 @@ hkn_up:
 BR_MAININ       equ     INT_H_HIRAM + (br_mainin_tmpl - int_h_hiram_tmpl)
 BR_P0IN         equ     INT_H_HIRAM + (br_p0in_tmpl - int_h_hiram_tmpl)
 BR_PNIN         equ     INT_H_HIRAM + (br_pnin_tmpl - int_h_hiram_tmpl)
-BR_X55          equ     INT_H_HIRAM + (br_x55_tmpl - int_h_hiram_tmpl)
 BR_BACK         equ     INT_H_HIRAM + (br_back_tmpl - int_h_hiram_tmpl)
 BR_BACK_DI      equ     INT_H_HIRAM + (br_back_di_tmpl - int_h_hiram_tmpl)
 BR1_RAM         equ     INT_H_HIRAM + (int_h_hiram_end - int_h_hiram_tmpl)

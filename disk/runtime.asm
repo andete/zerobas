@@ -263,7 +263,7 @@ int_h_hiram_tmpl:
                 pop     af
                 ei
                 ret
-; br_mainin / br_p0in -- the page-0 switch, in RAM: the main BIOS (br_mainin) or the slot in C (br_p0in, ENASLT's
+; br_mainin / br_p0in -- the page-0 switch, in RAM or from this ROM: the main BIOS (br_mainin) or the slot in C (br_p0in, ENASLT's
 ; page-0 case) into page 0, the caller's $A8 kept in PG_SV_A8 (br_go and the interrupt bridge restore from it).
 ; Caller DI; clobbers A..L.
 br_mainin_tmpl:
@@ -282,8 +282,27 @@ br_p0in_tmpl:
 ;   clobbers B, E, H, L.
 br_pnin_tmpl:
                 ld      a, c
-                call    BR_X55              ; A = P in every field
-                ld      b, a
+                rrca
+                rrca                        ; S first, then P
+                ld      b, 2
+; Both fields copied into all four 2-bit fields: H = S's, L = P's. A loop here and not a call: this code also
+; runs from the ROM, through bios_in and dos_clear_screen, where no RAM copy of it exists.
+bpn_x55:        and     $03
+                ld      e, a
+                rlca
+                rlca
+                or      e
+                ld      e, a
+                rlca
+                rlca
+                rlca
+                rlca
+                or      e
+                ld      h, l
+                ld      l, a
+                ld      a, c
+                djnz    bpn_x55
+                ld      b, l                ; B = P in every field
                 in      a, ($A8)
                 ld      l, a
                 xor     b
@@ -296,11 +315,7 @@ br_pnin_tmpl:
                 and     $C0
                 scf
                 jr      nz, bpn_out         ; P is not page 3's primary: its $FFFF is out of reach
-                ld      a, c
-                rrca
-                rrca
-                call    BR_X55              ; A = S in every field
-                ld      b, a
+                ld      b, h                ; B = S in every field
                 ld      a, ($FFFF)
                 cpl                         ; reads inverted
                 ld      l, a
@@ -316,20 +331,6 @@ br_pnin_tmpl:
                 ld      h, high SLTTBL
                 ld      (hl), b             ; SLTTBL[P] follows
 bpn_out:        in      a, ($A8)
-                ret
-; br_x55 -- A := (A and 3) copied into all four 2-bit fields. clobbers E.
-br_x55_tmpl:
-                and     $03
-                ld      e, a
-                rlca
-                rlca
-                or      e
-                ld      e, a
-                rlca
-                rlca
-                rlca
-                rlca
-                or      e
                 ret
 ; br_back -- where a bridged main-BIOS entry returns (br_go's frame, or via the `jp` after
 ; BR_CFOP). The caller's $A8 rides on the stack, not in PG_SV_A8: a callee may page the BIOS
