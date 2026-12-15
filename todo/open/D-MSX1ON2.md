@@ -52,3 +52,7 @@
           on the second probe -- the first (a read before the writes) had predicted it and every write landed, which is
           what pointed at the first ACCESS. The same probe on the disk and cf3300 rows is round 4 of
           docs/bdos/SYSTEM.md, R-BS-DATE4 -- holds on both MSX1 references and on zerobas ([XBSYS4_run1.out](../../evidence/XBSYS4_run1.out), [XBSYS4_run2.out](../../evidence/XBSYS4_run2.out)).
+      📋 **WHAT IS LEFT (audit 2026-12-15):** (d)'s UNKNOWNs not yet settled -- vdp: FILVRM's carry at HL $5234, the
+        all-VRAM sums after TOTEXT from SCREEN 2 / 3, the FS-A1WSX's F7 text (MSX2+ or machine); gfx: BEEP's E ($04 JP /
+        $07 EU: model or locale), CMASK for X > 255, U2 (b8save on C-BIOS MSX2); slots: U2 (where XSET stops on C-BIOS
+        MSX2). And (b)'s LEFT: b3int's 50 / 60 Hz blindness has no page; CALSLT's other-sub-slot [A].

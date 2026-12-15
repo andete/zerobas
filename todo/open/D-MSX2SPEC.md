@@ -56,3 +56,7 @@
       sets D := A; SETMLT's R#1 is $2D; CHGMOD rebuilds R#0-R#6 from the copies; TRIGHT stops on CLOC low >= $F8.
       Every MSX2 / MSX2+ page has now had one test-writer pass.
       NEXT: D-TRSPEC (turbo R; generic = FS-A1GT).
+      📋 **WHAT IS LEFT (audit 2026-12-15):** docs/spec-method.md §7's stopping test -- a CLEAN goldfish pass, then FINAL.
+        docs/msx2/: 84 pages DRAFT 1, 2 DRAFT 0 (the concepts pages and CHKSLZ), none REVIEWED or FINAL (docs/bios: 104
+        FINAL). Pass 1 found and fixed findings, so it was not clean; pass 2 is next. Also the HB-F900's Kanji ROM
+        (Joost was getting it, 2026-11-23): check whether it is installed.

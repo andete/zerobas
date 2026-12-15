@@ -38,3 +38,5 @@
       cause not found (candidate: disk rotation phase).
       OPEN (all small): the DSKRST cause; PCMREC's comparator bits / the unstored conversion / rounding / VRAM
       compression; a second goldfish pass over docs/turbor/ when the pages next change.
+      📋 **WHAT IS LEFT (audit 2026-12-15):** docs/turbor/: 4 pages DRAFT 1, none FINAL -- goldfish pass 2 to a clean
+        pass (after D-MSX2SPEC's), plus the small OPEN line above.
