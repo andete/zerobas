@@ -42,7 +42,7 @@ Clean-room: stock is a black box; the probes + this runner are our own code.
 
 Usage:
   python3 probes/disk/diskbasic_acceptance.py --machine M --expect-build lean|repack
-                                              [--only FIELD] [--list] [--timeout S]
+                                              [--only FIELD] [--skip FIELD] [--list] [--timeout S]
 Exit: 0 = every gated probe converged; 1 = a divergence / probe error / vacuity.
 """
 from __future__ import annotations
@@ -298,6 +298,8 @@ def main() -> int:
         description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--only", action="append",
                     help="run only this verb label or probe stem (repeatable)")
+    ap.add_argument("--skip", action="append",
+                    help="leave out this verb label or probe stem (repeatable, comma-splittable)")
     ap.add_argument("--list", action="store_true",
                     help="print the registry/plan without running any probe")
     ap.add_argument("--timeout", type=float, default=240.0,
@@ -348,13 +350,20 @@ def main() -> int:
     # caught it). Splitting here also lets the Makefile's ONLY= pass a list.
     wanted = ({w.strip().upper() for spec in args.only for w in spec.split(",")
                if w.strip()} if args.only else None)
+    skip = ({w.strip().upper() for spec in args.skip for w in spec.split(",")
+             if w.strip()} if args.skip else set())
     passed = failed = 0
     failures = []
     selected = []
+    skipped = []
 
     for label, script, extra, style in REGISTRY:
         stem = script[:-3]
         if wanted and label.upper() not in wanted and stem.upper() not in wanted:
+            continue
+        if label.upper() in skip or stem.upper() in skip:
+            skipped += [label.upper(), stem.upper()]
+            print(f"  SKIP  {label}")
             continue
         selected.append(label.upper())
         selected.append(stem.upper())
@@ -389,6 +398,14 @@ def main() -> int:
             print(f"\nUNMATCHED --only selector(s): {', '.join(unmatched)} — "
                   f"refusing to report a partial selection as a result.")
             return 2
+
+    # a --skip that names nothing would leave a probe running that was meant to be out (or the reverse,
+    # after a rename): the same refusal as an unmatched --only.
+    unskipped = sorted(w for w in skip if w not in set(skipped))
+    if unskipped:
+        print(f"\nUNMATCHED --skip selector(s): {', '.join(unskipped)} — "
+              f"refusing to report a partial selection as a result.")
+        return 2
 
     # disk-mutation guard: the committed seed must be untouched (test-disk-mutation-gotcha).
     dirty = subprocess.run(["git", "status", "--porcelain", "disk/test720.dsk"],

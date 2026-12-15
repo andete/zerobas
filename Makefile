@@ -1086,9 +1086,19 @@ foreignbasic-acceptance: $(DISK_ROM) $(DISK_TEST_DSK)
 	python3 tools/install-foreign-machines.py --disk-rom $(DISK_ROM)
 	python3 probes/disk/foreignbasic_acceptance.py
 
+# The Disk-BASIC verbs, every one but the two that boot the MSX-DOS disk; their CF-3300 answers are
+# recorded in tests/recorded/, so this runs on GitHub. ONLY= picks verbs and then nothing is left out.
+DISKBASIC_DOS_VERBS := GET(RDBLK),PUT(WRBLK)
 diskbasic-acceptance: $(DISK_ROM) $(DISK_TEST_DSK) repack-machine
 	python3 probes/disk/diskbasic_acceptance.py \
-	        --machine $(REPACK_MACHINE) --expect-build repack $(if $(ONLY),--only '$(ONLY)',)
+	        --machine $(REPACK_MACHINE) --expect-build repack \
+	        $(if $(ONLY),--only '$(ONLY)',--skip '$(DISKBASIC_DOS_VERBS)')
+
+# The two Disk-BASIC verbs whose round trip boots the MSX-DOS disk (BDOS RDBLK / WRBLK), on both machines:
+# local until that disk can be public.
+diskbasic-dos-acceptance: $(DISK_ROM) $(DISK_TEST_DSK) repack-machine
+	python3 probes/disk/diskbasic_acceptance.py \
+	        --machine $(REPACK_MACHINE) --expect-build repack --only '$(DISKBASIC_DOS_VERBS)'
 
 # Deprecated alias, kept for one arc so existing docs/muscle memory keep working.
 # The lean column it used to be distinguished from no longer exists.

@@ -258,7 +258,7 @@ jobs:
           bloadofs-acceptance recbig-acceptance wszero-acceptance casrbrk-acceptance string-acceptance \
           missing-acceptance \
           input-devices-acceptance geteject-acceptance play-trace-acceptance diskascii-acceptance \
-          boot5e10-acceptance fat-error-acceptance CBIOS=../cbios
+          boot5e10-acceptance fat-error-acceptance diskbasic-acceptance CBIOS=../cbios
 
   # Windows and macOS prove that zerobas BUILDS on their toolchains; the tests run once, on Linux (the `linux`
   # and `recorded-a` / `recorded-b` jobs), so a push does not pay for the same tests three times.
