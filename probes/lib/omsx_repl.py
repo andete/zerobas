@@ -565,7 +565,7 @@ def _tcl(out_path: str, cases: list[tuple[str, list[str]]],
             # remember when the last REAL injection was scheduled -- see
             # `last_inj` below; a trailing `@WAIT` must not move this.
             last_inj[0] = t
-            if "\r" in text or "\x03" in text:
+            if "\r" in text or "\x03" in text or text.endswith("\\"):
                 # A line that carries a CR: a type-ahead burst, `RUN` + CR + a second
                 # line that must wait in KEYBUF until the prompt asks again. A raw CR
                 # does not survive the trip to openMSX (measured: `RUN\rPOKE...` arrived
@@ -576,9 +576,15 @@ def _tcl(out_path: str, cases: list[tuple[str, list[str]]],
                 #
                 # Ctrl-C ($03) travels the same way: AUTO's line entry is left only by a
                 # break, and a type-ahead burst has to carry it.
+                #
+                # A text that ends on a backslash (`P\`, or a chunk MAX_DIRECT cut there) would
+                # escape its own closing brace; its last backslash travels as a placeholder too.
                 txt = text.replace("\r", "<CR>").replace("\x03", "<C3>")
+                bs = ""
+                if txt.endswith("\\"):
+                    txt, bs = txt[:-1] + "<BS>", ' "<BS>" "\\\\"'
                 body.append(f'after time {t:.1f} {{ {proc} '
-                            f'[string map [list "<CR>" "\\r" "<C3>" "\\x03"] '
+                            f'[string map [list "<CR>" "\\r" "<C3>" "\\x03"{bs}] '
                             f'{{{txt}}}] }}')
             else:
                 body.append(f'after time {t:.1f} {{ {proc} {{{text}}} }}')
