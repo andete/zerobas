@@ -87,6 +87,15 @@
    },
    {
     "cases":[
+     ["direct",["","SCREEN 0","NEW","10 PRINT\"ZQ1\"","CLOAD\"RT\"","@WAIT25","@BREAK","@WAIT8","PRINT\"ZQ6\""]]
+    ],
+    "params":{"batch":false,"boot":14.0,"cap_gap":2.5,"capture":"screen","cart":null,"cassette":null,"diska":{"sha256":"9d724234530dea8bf4420e4b719a5d78d19724febb3b680b8fc4c4565f6ae05d"},"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":["cassetteplayer insert {<TMP:494603eaaf2acf5ffde0b517a4e87bd06612ed92d0e80c17f36f3f89aabcbba5>}"],"reset":[],"run_gap":null,"sentinel":null,"sentinel_capture":false,"step":4.5,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     " Ok                                      NEW                                     Ok                                      10 PRINT\"ZQ1\"                           CLOAD\"RT\"                               Found:RT                                Device I/O error                        Ok                                                                                                                                                                                                                                                                                      PRINT\"ZQ6\"                              ZQ6                                     Ok                                                                                                                                                                                                                                                                                      color   auto    goto    list    run    "
+    ]
+   },
+   {
+    "cases":[
      ["direct",["","SCREEN 0","NEW","MAXFILES=1","OPEN\"CAS:WX\" FOR OUTPUT AS #1","@WAIT10","PRINT#1,\"ZQ7\"","CLOSE","@WAIT14","PRINT\"ZQ6\""]]
     ],
     "params":{"batch":false,"boot":14.0,"cap_gap":2.5,"capture":"screen","cart":null,"cassette":null,"diska":{"sha256":"9d724234530dea8bf4420e4b719a5d78d19724febb3b680b8fc4c4565f6ae05d"},"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":["cassetteplayer new {<TMP>}"],"reset":[],"run_gap":null,"sentinel":null,"sentinel_capture":false,"step":4.5,"verify_delivery":true,"watch_values":[]},
@@ -190,6 +199,15 @@
      ["direct",["NEW","10 PRINT\"ZQ1\"","CLOAD\"RT\"","@WAIT25","@BREAK","@WAIT8","PRINT\"ZQ6\""]]
     ],
     "params":{"batch":false,"boot":8.0,"cap_gap":2.5,"capture":"screen","cart":null,"cassette":null,"diska":null,"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":["cassetteplayer insert {<TMP:8e734d7f6fd59163728043c30e92609a6f18ead288493641df4b515e1ef06964>}"],"reset":[],"run_gap":null,"sentinel":null,"sentinel_capture":false,"step":2.5,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     "  MSX BASIC version 1.0                   Copyright 1983 by Microsoft             28815 Bytes free                        Ok                                      NEW                                     Ok                                      10 PRINT\"ZQ1\"                           CLOAD\"RT\"                               Found:RT                                Device I/O error                        Ok                                                                                                                                                              PRINT\"ZQ6\"                              ZQ6                                     Ok                                                                                                                                                                                                                                                                                      color  auto   goto   list   run       "
+    ]
+   },
+   {
+    "cases":[
+     ["direct",["NEW","10 PRINT\"ZQ1\"","CLOAD\"RT\"","@WAIT25","@BREAK","@WAIT8","PRINT\"ZQ6\""]]
+    ],
+    "params":{"batch":false,"boot":8.0,"cap_gap":2.5,"capture":"screen","cart":null,"cassette":null,"diska":null,"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":["cassetteplayer insert {<TMP:494603eaaf2acf5ffde0b517a4e87bd06612ed92d0e80c17f36f3f89aabcbba5>}"],"reset":[],"run_gap":null,"sentinel":null,"sentinel_capture":false,"step":2.5,"verify_delivery":true,"watch_values":[]},
     "result":[
      "  MSX BASIC version 1.0                   Copyright 1983 by Microsoft             28815 Bytes free                        Ok                                      NEW                                     Ok                                      10 PRINT\"ZQ1\"                           CLOAD\"RT\"                               Found:RT                                Device I/O error                        Ok                                                                                                                                                              PRINT\"ZQ6\"                              ZQ6                                     Ok                                                                                                                                                                                                                                                                                      color  auto   goto   list   run       "
     ]

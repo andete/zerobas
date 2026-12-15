@@ -53,6 +53,8 @@ Ctrl-STOP (knife-checked, one exit each):
                        loader's link-high failure exit (`ctp_link_err`)
   `cas-cut-body`       the tape ends inside a line's body -> its body-read
                        failure exit (`ctp_err_pop`)
+  `cas-cut-hdr`        the tape ends after the header block -> the first
+                       read of the data, line 10's link-low byte, fails
 
 The `-res` rows exist because an empty program hides a wrong run. Measured in
 the runtail battery under two separate knives: `run-miss` -- a failed load with
@@ -361,6 +363,9 @@ CASES_T2T = [
 #                   read blocks -> `ctp_link_err`
 #   `cas-cut-body`  the tape ends three bytes into line 10's body -> the next
 #                   body read blocks -> `ctp_err_pop`
+#   `cas-cut-hdr`   the tape ends after the header block (eight $00 behind
+#                   it, no leader): the data's TAPION locks onto them and the
+#                   first link-low read blocks -> `ctp_line`'s first exit
 #
 # The last byte before the silence is read on zerobas, so keeping both link
 # bytes of line 20 reaches `ctp_err_pop` instead of `ctp_link_err`. All three
@@ -379,6 +384,11 @@ CASES_CUTL = [
 CASES_CUTB = [
     ("cas-cut-body", ['10 PRINT"ZQ1"', f'CLOAD"{CAS_NAME}"', W_LOAD, "@BREAK",
                       W_AFTER, f'PRINT"{ALIVE}"'],                     1,
+     ((5, "alive", True),)),
+]
+CASES_CUTH = [
+    ("cas-cut-hdr", ['10 PRINT"ZQ1"', f'CLOAD"{CAS_NAME}"', W_LOAD, "@BREAK",
+                     W_AFTER, f'PRINT"{ALIVE}"'],                      1,
      ((5, "alive", True),)),
 ]
 
@@ -427,7 +437,7 @@ UNFILTERED_SUBJECTS = {"cas2-load", "cas2-merge", "cas2-open", "cas2-cload",
                        "cas2p-load", "cas2p-merge", "cas2p-run", "cas2p-open",
                        "cas2p-cload"}
 
-ALL_CASES = CASES + CASES_T2 + CASES_T2T + CASES_CUTL + CASES_CUTB + CASES_REC
+ALL_CASES = CASES + CASES_T2 + CASES_T2T + CASES_CUTL + CASES_CUTB + CASES_CUTH + CASES_REC
 
 # The pinned rows are not agreement rows: each side's exact reading is written
 # down, so the day any of them moves the pin rots and this gate fails. This keeps
@@ -610,6 +620,12 @@ def tape_path(kind: str = "one") -> str:
             len1 = (prog[0] | prog[1] << 8) - TXTBASE
             keep = len1 + 1 if kind == "cutl" else 4 + 3
             blob = _tok_file_nopad(CAS_NAME, prog[:keep])
+        elif kind == "cuth":
+            # The header block, then eight $00 with no sync: the header's last name byte is framed by what
+            # follows it (a tape that stops right after the name fails inside the header read, the search's
+            # exit). The data's TAPION locks onto those bytes, so the first link read is the one that blocks.
+            blob = (CAS_SYNC + bytes([BASIC_ID] * 10) + CAS_NAME[:6].ljust(6).encode("ascii")
+                    + bytes(8))
         else:
             raise ValueError(kind)
         with open(p, "wb") as f:
@@ -646,7 +662,7 @@ def tape_readback(wav):
 
 # (fixture kind, the rows that mount it) -- one `run_cases` call each.
 GROUPS = (("one", CASES), ("two", CASES_T2), ("twot", CASES_T2T),
-          ("cutl", CASES_CUTL), ("cutb", CASES_CUTB))
+          ("cutl", CASES_CUTL), ("cutb", CASES_CUTB), ("cuth", CASES_CUTH))
 
 
 def run_side(side, only):

@@ -8,8 +8,9 @@ program and COMPARES it against the in-memory program WITHOUT mutating memory:
 identical -> Ok, any byte difference -> "Verify error". Our tokeniser maps '?'
 to PRINT, so `CLOAD?` = CLOAD_TOKEN + PRINT_TOKEN, which do_cload detects
 (basic/cload.asm); the tokenised reader then runs in compare-mode via cas_put
-(no store), CAS_VMIS holds the verdict. Scope: tokenised ($D3) only; an $EA
-ASCII file under CLOAD? -> load error.
+(no store), CAS_VMIS holds the verdict. Scope: tokenised ($D3) only. The tape
+search matches by name AND type (basic_probe_castype.py, measured on the VG-8020),
+so CLOAD? steps over an $EA file as over another name and never loads it.
 
 Cases (typed harness; the outcome is the ON-SCREEN message, read from VRAM):
   B1 verify OK    : type `10 POKE..99`, CLOAD? a byte-identical tokenised tape
@@ -17,7 +18,8 @@ Cases (typed harness; the outcome is the ON-SCREEN message, read from VRAM):
   B2 verify diff  : type `10 POKE..98`, CLOAD? the ..99 tape -> "Verify error".
   B3 non-destruct : after B2, the in-memory program still RUNs (POKEs its own
                     witness) -> verify left memory untouched.
-  B4 ASCII reject : CLOAD? an $EA ASCII tape -> "load error" (tokenised-only).
+  B4 ASCII skip   : CLOAD? an $EA ASCII tape -> neither "load error" nor a
+                    verdict: the file is stepped over and the search goes on.
 
 Typed harness on the repack machine (C-BIOS_MSX1_EU_REPACK_DISK), which carries
 the merged main ROM in slot 0 and its own <CassettePort/>, so no cartridge is
@@ -178,11 +180,15 @@ def test_non_destructive(cart, tmp):
 
 
 def test_ascii_reject(cart, tmp):
-    print("B4  CLOAD? of an $EA ASCII tape -> load error (tokenised-only):")
+    print("B4  CLOAD? of an $EA ASCII tape -> stepped over, no load error, no verdict:")
     cas = os.path.join(tmp, "v_asc.cas")
     open(cas, "wb").write(build_ascii_cas("V", [f"10 POKE&H{WITNESS:04X},&H{RAN:02X}"]))
     scr, _ = run_typed_scr(cart, cas, type_prog(RAN) + [(12.0, "CLOAD?"), (14.0, "\r")])
-    return check("'load error' shown (ASCII not verifiable)", "load error" in scr.lower(),
+    low = scr.lower()
+    # the echoed command is the witness that the screen is BASIC's: a dead or still-booting screen has none of
+    # the three messages either
+    return check("CLOAD? typed, then no 'load error' and no verdict (the $EA file is not CLOAD?'s type)",
+                 "cload?" in low and "load error" not in low and "verify error" not in low and "found:" not in low,
                  f"screen: ...{scr[-90:].strip()}")
 
 
@@ -200,7 +206,7 @@ def main() -> int:
     for t in (test_verify_ok, test_verify_diff, test_non_destructive, test_ascii_reject):
         ok = t(args.cart, tmp) and ok
     print("\n" + ("ALL PASS -- CLOAD? verifies a tokenised tape non-destructively, "
-                  "flags a mismatch, and rejects ASCII" if ok else
+                  "flags a mismatch, and steps over an ASCII file" if ok else
                   "FAIL -- see per-case results above"))
     return 0 if ok else 1
 
