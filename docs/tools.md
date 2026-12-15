@@ -28,7 +28,7 @@ Run by a gate unit (a make target in the static tier, in ci.yml or in tests/morn
 - [check_filed_pins.py](../tools/check_filed_pins.py) -- Gate: every pin in `tools/filed-row-known.txt` must still be reachable by the sweep. *make `filed-pin-check`*
 - [check_fixture_integrity.py](../tools/check_fixture_integrity.py) -- Fixture-integrity-check — the generated disk images must still be what the generator produces. *make `fixture-integrity-check`*
 - [check_hook_equates.py](../tools/check_hook_equates.py) -- The MSX hook equates are defined TWICE and the two copies must agree. *make `hook-equate-check`*
-- [check_inputs_unchanged.py](../tools/check_inputs_unchanged.py) -- Gate: the disk and tape images a run mounts are byte-identical after it. *make `inputs-unchanged-check`*
+- [check_inputs_unchanged.py](../tools/check_inputs_unchanged.py) -- Gate: the disk and tape images a run mounts are byte-identical after it. *make `inputs-unchanged-check`; called by `tools/morning.py`*
 - [check_knife_guard.py](../tools/check_knife_guard.py) -- A knife runner must be able to prove its cut reached the ROM. *make `knife-guard-check`*
 - [check_knife_rom_guard.py](../tools/check_knife_rom_guard.py) -- Gate: every knife runner must act on its ROM hash, not just print it. *make `knife-rom-guard-check`*
 - [check_kwtable_identity.py](../tools/check_kwtable_identity.py) -- Assert the `kwtable` single-copy invariant (subrom wave 3, spec §2/§7 gate 1). *make `basic-reloc`*

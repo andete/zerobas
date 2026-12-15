@@ -418,6 +418,11 @@ def main() -> int:
     if rc:
         red.append("build")
         return finish(day_dir, head, build, [], [], {}, ["build FAILED: nothing else was run"], red, t_start, rep_dir, p)
+    # The inputs every suite mounts (tracked images, disk/*.dsk, $TAPECORPUS_DIR, $ZB_WATCH_DIRS): hashed now, after
+    # the build made disk/*.dsk, and again at the end. A run must not change them (docs/roadmap.md, inputs are
+    # read-only; tools/check_inputs_unchanged.py).
+    import check_inputs_unchanged as ciu
+    inputs_before = ciu._snapshot_now()
 
     # 2 + 3. the suites, one pool
     jobs = ([(n, ["make", "-s", *w], "local") for n, w, _r in p["local"]]
@@ -530,6 +535,11 @@ def main() -> int:
         moved = sorted(f for f, h in git_dirty().items() if before_sweeps.get(f) != h)
         if moved:
             extra.append("tracked files moved by the slow sweeps (commit them if wanted): " + " ".join(moved))
+    changed = ciu.compare(inputs_before, ciu._snapshot_now())
+    extra.append(f"inputs: {len(inputs_before)} watched file(s) byte-identical after the run" if not changed else
+                 f"inputs CHANGED by the run ({len(changed)}): " + "; ".join(changed[:10]))
+    if changed:
+        red.append("inputs")
     return finish(day_dir, head, build, [(n,) + results[n][:2] for n in p["ci"] if n in results],
                   [(n,) + results[n][:2] for n, _w, _r in p["local"] if n in results], report, extra, red, t_start,
                   rep_dir, p)
