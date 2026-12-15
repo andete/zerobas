@@ -21,3 +21,14 @@
         11 days): FIELD's T5 0.25× -> 1.2×, and the disk rows moved both ways the same run -- OPEN 0.46 -> 0.34, DSKF 1.1 ->
         0.63, KILL 1.0 -> 0.67, BLOAD 1.0 -> 0.52, BSAVE 0.39 -> 0.53, FILES 0.28 -> 0.61. Not separated from a real change
         (11 days of disk-ROM work lie between); the disk-row mechanism above predicts exactly such a spread.
+      📏 **2026-12-15 -- NOT NOISE: THE READING DEPENDS ON WHICH ROWS RAN BEFORE IT.** Nine rows (fieldkw kill dskf files
+        bload rset cvi inputkw runkw) timed three times with the cache off, alone (`--only`): identical to the microsecond on
+        both machines, every run. The same rows inside the full sweep read otherwise (fieldkw's reference 3546 ms alone,
+        4609 ms in the batch; runkw's T5 0.96 alone, 1.16 in the batch), and today's two full runs agreed on all 171 T5
+        readings (the second served the reference from the refcache). So a row's time is a function of the batch: a disk
+        row runs on the disk state the rows before it left (files written, FAT and directory layout), and its twin is
+        measured in another batch. Adding or reordering a row, or either machine laying files out differently, moves the
+        later rows' readings with nothing changed in them.
+        ➡️ FIX DIRECTION: each disk row (row and twin) on the same fresh image -- an image swap between cases (openMSX's
+        `diska` command in the case's Tcl) rather than a reboot per row; then a change in one row cannot move another's
+        reading. RUN (a plain row) moves too: check whether its program's state carries over the same way.
