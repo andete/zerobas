@@ -1,0 +1,29 @@
+# lptout_upframes re-read (2026-12-15): VG-8020 vs zerobas, Ctrl-STOP held from 0.5 s after RUN
+# command: python3 evidence/upframes_rerun.py (and the variants below, by editing its DATA line)
+
+## 1. the parked row as it was: frames counted on NEWKEY+7 ($FBEC) after LPTOUT returns, PRINT N
+hold ends   VG-8020          zerobas
+0.7 s       [C 13 ]  x3      [C 1 ]  x3
+1.0 s       [C 28 ]  x3      [C 1 ]  x3
+2.0 s       Break in 20 x3   [C 1 ]  x3
+2.9 s       Break in 20 x3   [C 1 ]  x3
+Each machine answers the same on every repeat: the gate's `Break in 20` and the scratch reading were two
+hold lengths, not a race.
+
+## 2. LPTOUT's carry kept: both C=1 (aborted); VG [C 28 1], zerobas [C 1 1]
+
+## 3. frames counted on the keyboard port itself (row 7 bit 4), INTFLG cleared before the return
+VG hold=1.0 [C 26  1 ]
+VG hold=2.0 Break in 20
+VG hold=2.9 Break in 20
+ZB hold=1.0 [C 26  1 ]
+ZB hold=2.0 Break in 20
+ZB hold=2.9 Break in 20
+STOP alone (no CTRL), 1.0 s: neither machine leaves LPTOUT (no output on either).
+
+## 4. a plain hold, no LPTOUT: wait for the press on the port, then count on NEWKEY+7: VG [C 27 ], zerobas [C 25 ]
+
+So LPTOUT agrees: it leaves on Ctrl-STOP (not STOP alone) in the same frame, with C=1. What the parked row
+saw is NEWKEY's freshness right after that return: on zerobas row 7 still reads STOP up for the first frame
+(the MSX1 C-BIOS interrupt refreshes NEWKEY every third frame), on the VG-8020 it already reads down. That is
+C-BIOS's key scan, not anything in this tree.

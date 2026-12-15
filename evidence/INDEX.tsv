@@ -2405,7 +2405,7 @@ evidence/copyverb_probe.py	3faaed1d7140				n/a
 evidence/copywild_kwtime.out	caae71d36a4c	tools/install-repack-machine.py	--merged build/zerobas-main-eu.rom --disk-rom build/disk.rom \	C-BIOS_MSX1_EU_REPACK_DISK	stated	file
 evidence/copywild_probe.py	ea50a6fe6654				n/a	
 evidence/copywild_run6.out	3146e8d6e54c				unknown	
-evidence/coremidi_stall.out		evidence/harness_tail.py	with ZEROBAS_COREMIDI=1 and =0; ZEROBAS_COREMIDI=1|0 ZEROBAS_REFCACHE=0 ZEROBAS_RECORDED=verify make graphics-acceptance		stated	file
+evidence/coremidi_stall.out	23f15638b615	evidence/harness_tail.py	with ZEROBAS_COREMIDI=1 and =0; ZEROBAS_COREMIDI=1|0 ZEROBAS_REFCACHE=0 ZEROBAS_RECORDED=verify make graphics-acceptance		stated	file
 evidence/coshalfpi_measure.bas	d8a9dacdc00d				n/a	
 evidence/coshalfpi_measure.out	d8a9dacdc00d				unknown	
 evidence/crossabi_probe.py	a3c58dff63ac				n/a	
@@ -4613,6 +4613,8 @@ evidence/unnamed_outcome_sweep.out	5d1878c290b8	scratchpad/circmiss_probe.py			s
 evidence/unnamed_outcome_sweep.py	5d1878c290b8				n/a	
 evidence/upcase_cell_new.out	de3a0e508ef6				unknown	
 evidence/upcase_cell_probe.py	de3a0e508ef6				n/a	
+evidence/upframes_rerun.out		evidence/upframes_rerun.py	(and the variants below, by editing its DATA line)		stated	file
+evidence/upframes_rerun.py					n/a	
 evidence/uplus_probe.py	c27570dcb129				n/a	
 evidence/ur1_8500_cf.out	b77e1f642f31				unknown	
 evidence/ur1_8507_cf.out	b77e1f642f31				unknown	
