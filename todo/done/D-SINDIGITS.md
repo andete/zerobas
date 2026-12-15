@@ -1,4 +1,4 @@
-- [ ] **D-SINDIGITS — SIN is up to 6.1 units of the 14th digit off the reduced angle's sine; VG-8020 1.9**
+- [x] **D-SINDIGITS — SIN is up to 6.1 units of the 14th digit off the reduced angle's sine; VG-8020 1.9**
       🎚️ TIER 5 — the last printed digit of SIN / TAN differs, and zerobas's is the further from the true value
       too; Joost's 2026-07-13 ruling accepted last-digit differences on the ground that zerobas is the more accurate.
       🤖 **AUTONOMOUS** — measured by [`ktrans.py`](../../probes/basic/spec/ktrans.py) ->
@@ -17,3 +17,12 @@
         cases, all small angles (+-1E-6, +-.001, .01, +-.1 single and double, +-1D-5), 2.07 to 2.58 units (SIN(.01):
         digit bytes ..41 67 here, ..41 70 on the VG-8020); R-TAN-NEAR holds. So the polynomial near r = 0 is what is
         left, f < 1/8 (n = 0) where nothing was rounded before either.
+      ✅ **FIXED AND CLOSED 2026-12-15:** the 13 small-angle cases lost their digits where r := 2 pi d, rounded to 14
+        digits, sits a decade above sin(r) (SIN(.01): up to 5 units of the result). sn_kernel's sine branch now works in
+        turns: d := f - n/4 (exact), result d*S(d^2), S(w) = sin(2 pi sqrt w)/sqrt w a new own fit (SIN_COEF, deg 6,
+        tools/gen_math_coeffs.py); the cosine branch keeps C(r^2) (in turns its larger coefficients cost 2.3 units);
+        only the branch taken runs. A host model of the kernel in zerobas's own arithmetic, checked against zerobas's
+        printed results first ([`sinturns_score.out`](../../evidence/sinturns_score.out)): worst 1.43 (sine) and 1.40
+        (cosine) over 8414 angles, the VG-8020's measured worst 1.86; before, 2.58. spec-live on KTR_run1: R-SIN-NEAR
+        holds on every case; R-SIN-USE now holds too (the old kernel ran the cosine polynomial last, so SIN(0)'s FAC
+        kept C's 1.0 in its mantissa bytes; now 0 * S leaves them zero). tanbig / math / float acceptance PASS.

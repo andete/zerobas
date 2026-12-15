@@ -159,10 +159,8 @@ type and bytes on both machines, or the loader refuses the run.
 
 ## Differences from the reference
 
-- **The last digit elsewhere** ([D-SINDIGITS](../../todo/open/D-SINDIGITS.md)). Inside the bound zerobas's digits may
-  differ and do (`SIN(1E10)` is -.48725012572533 there, -.48725012572534 here); outside it, zerobas's sine is 2.07 to
-  2.58 units off the reduced target in 13 small-angle cases where the reference's worst is 1.86 (SIN.md); every
-  measured TAN is within R-TAN-NEAR's bound.
+- **The last digit, within the bound.** zerobas's sine and cosine digits may differ and do (`SIN(1E10)` is
+  -.48725012572533 there, -.48725012572534 here); every measured TAN is within R-TAN-NEAR's bound.
 - **The zeros' bytes** ([D-TRANSZERO](../../todo/open/D-TRANSZERO.md)): the reference's zero result carries 2 pi's
   digits, 00 62 83 18 53 07 17 96, zerobas's 8 zero bytes (rule R-TAN-ZERO); measured invisible to `PRINT`, `=0` and
   `+1` (R-TAN-USE), but `TAN(1E13)*1E10`, `-TAN(1E13)` and `Z!=TAN(1E13)` keep the reference's digit bytes there

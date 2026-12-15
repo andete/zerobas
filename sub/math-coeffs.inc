@@ -315,35 +315,35 @@ LOG_BP:         ; [j] = round14(10^((2j-1)/16)), j=1..8 (j-scan breakpoints)
 
 ; ---- math pack slice 2d: SIN + COS (docs/archive/spec-basic-mathpack-slice2.md §14) ----
 SIN_COEF_DEG    equ 6
-SIN_COEF:       db 7                ; term count (c[6]..c[0]) -- S(u)=sin(sqrt u)/sqrt u, sin(r)=r*S(r^2)
+SIN_COEF:       db 7                ; term count (c[6]..c[0]) -- S(w)=sin(2pi sqrt w)/sqrt w, sin(2pi d)=d*S(d^2), d in turns
                 ; c[6]
                 db 000h            ; sign  (+)
-                dw 65527          ; dexp  (value = d0.d1.. x 10^(dexp-1))
-                db 1, 5, 8, 9, 4, 7, 3, 5, 0, 1, 6, 6, 8, 6, 0   ; dig[0..13], guard=0
+                dw 1              ; dexp  (value = d0.d1.. x 10^(dexp-1))
+                db 3, 7, 8, 0, 8, 6, 8, 5, 7, 0, 3, 4, 7, 2, 0   ; dig[0..13], guard=0
                 ; c[5]
                 db 080h            ; sign  (-)
-                dw 65529          ; dexp  (value = d0.d1.. x 10^(dexp-1))
-                db 2, 5, 0, 5, 0, 7, 1, 6, 9, 4, 6, 3, 6, 3, 0   ; dig[0..13], guard=0
+                dw 2              ; dexp  (value = d0.d1.. x 10^(dexp-1))
+                db 1, 5, 0, 9, 3, 8, 0, 4, 1, 9, 3, 2, 7, 3, 0   ; dig[0..13], guard=0
                 ; c[4]
                 db 000h            ; sign  (+)
-                dw 65531          ; dexp  (value = d0.d1.. x 10^(dexp-1))
-                db 2, 7, 5, 5, 7, 3, 1, 3, 3, 7, 6, 2, 2, 5, 0   ; dig[0..13], guard=0
+                dw 2              ; dexp  (value = d0.d1.. x 10^(dexp-1))
+                db 4, 2, 0, 5, 8, 6, 8, 5, 0, 1, 9, 8, 9, 4, 0   ; dig[0..13], guard=0
                 ; c[3]
                 db 080h            ; sign  (-)
-                dw 65533          ; dexp  (value = d0.d1.. x 10^(dexp-1))
-                db 1, 9, 8, 4, 1, 2, 6, 9, 8, 2, 8, 6, 5, 0, 0   ; dig[0..13], guard=0
+                dw 2              ; dexp  (value = d0.d1.. x 10^(dexp-1))
+                db 7, 6, 7, 0, 5, 8, 5, 9, 7, 0, 4, 2, 7, 3, 0   ; dig[0..13], guard=0
                 ; c[2]
                 db 000h            ; sign  (+)
-                dw 65534          ; dexp  (value = d0.d1.. x 10^(dexp-1))
-                db 8, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 2, 0, 4, 0   ; dig[0..13], guard=0
+                dw 2              ; dexp  (value = d0.d1.. x 10^(dexp-1))
+                db 8, 1, 6, 0, 5, 2, 4, 9, 2, 7, 5, 9, 4, 8, 0   ; dig[0..13], guard=0
                 ; c[1]
                 db 080h            ; sign  (-)
-                dw 0              ; dexp  (value = d0.d1.. x 10^(dexp-1))
-                db 1, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 7, 0   ; dig[0..13], guard=0
+                dw 2              ; dexp  (value = d0.d1.. x 10^(dexp-1))
+                db 4, 1, 3, 4, 1, 7, 0, 2, 2, 4, 0, 4, 0, 0, 0   ; dig[0..13], guard=0
                 ; c[0]
                 db 000h            ; sign  (+)
                 dw 1              ; dexp  (value = d0.d1.. x 10^(dexp-1))
-                db 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0   ; dig[0..13], guard=0
+                db 6, 2, 8, 3, 1, 8, 5, 3, 0, 7, 1, 7, 9, 6, 0   ; dig[0..13], guard=0
 COS_COEF_DEG    equ 6
 COS_COEF:       db 7                ; term count (c[6]..c[0]) -- C(u)=cos(sqrt u), cos(r)=C(r^2)
                 ; c[6]
@@ -378,7 +378,7 @@ INV_TWO_PI:  ; 1/(2pi), 14 digits (turns t := |x|*this)
                 db 000h            ; sign  (+)
                 dw 0              ; dexp  (value = d0.d1.. x 10^(dexp-1))
                 db 1, 5, 9, 1, 5, 4, 9, 4, 3, 0, 9, 1, 9, 0, 0   ; dig[0..13], guard=0
-HALF_PI:  ; pi/2, 14 digits (r := (q - n)*this)
+HALF_PI:  ; pi/2, 14 digits (the cosine branch: r := 4d*this)
                 db 000h            ; sign  (+)
                 dw 1              ; dexp  (value = d0.d1.. x 10^(dexp-1))
                 db 1, 5, 7, 0, 7, 9, 6, 3, 2, 6, 7, 9, 4, 9, 0   ; dig[0..13], guard=0

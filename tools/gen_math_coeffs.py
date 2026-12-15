@@ -298,20 +298,28 @@ def cos_of_sqrt_u(u):
         fact *= (2 * k - 1) * (2 * k)      # (2k)! incrementally
     return s
 
+def sin_turns_of_w(w):
+    """S(w) = sin(2pi sqrt w)/sqrt w, exact to prec: sin(2pi d) = d*S(d^2) for a
+    reduced angle d in TURNS. S(0) = 2pi."""
+    return 2 * PI * sin_over_arg_of_u(4 * PI * PI * w)
+
 def fit_sin():
-    U = (PI / 4) ** 2 * (1 + D("1e-5"))    # u = r^2, r in [-pi/4, pi/4] (+ pad
-                                            # for the off-by-one domain-edge case)
-    print(f"SIN: u=r^2 in [0, {U}]  (r in [-pi/4, pi/4], padded)")
-    print(f"     fitting S(u) = sin(sqrt u)/sqrt u  (sin(r) = r*S(r^2), S(0)=1)")
+    # D-SINDIGITS: the sine branch takes the reduced angle in turns, d = f - n/4
+    # (exact, |d| <= 1/8), and evaluates d*S(d^2) -- no 14-digit r := d*2pi whose
+    # rounding would cost up to 5 units where r and sin(r) sit in different
+    # decades (SIN(.01)). The cosine branch keeps C(r^2), r = 4d*HALF_PI.
+    W = (D(1) / 8) ** 2 * (1 + D("1e-5"))  # w = d^2, d in [-1/8, 1/8] (+ pad)
+    print(f"SIN: w=d^2 in [0, {W}]  (d in turns, [-1/8, 1/8], padded)")
+    print(f"     fitting S(w) = sin(2pi sqrt w)/sqrt w  (sin(2pi d) = d*S(d^2), S(0)=2pi)")
     chosen = None
     for deg in range(4, 12):
-        c = cheb_interp_coeffs(sin_over_arg_of_u, D(0), U, deg)
-        m, w = max_err(c, sin_over_arg_of_u, D(0), U)
+        c = cheb_interp_coeffs(sin_turns_of_w, D(0), W, deg)
+        m, w = max_err(c, sin_turns_of_w, D(0), W)
         flag = ""
-        if chosen is None and m <= D("1e-16"):
+        if chosen is None and m <= D("1e-16") * 2 * PI:
             chosen = (deg, c, m); flag = "  <== CHOSEN (minimal degree meeting target)"
-        print(f"  deg(u)={deg:2d}  terms={deg+1:2d}  max_err={m:.3e} @u={float(w):.4f}{flag}")
-    return chosen, U
+        print(f"  deg(w)={deg:2d}  terms={deg+1:2d}  max_err={m:.3e} @w={float(w):.6f}{flag}")
+    return chosen, W
 
 def fit_cos():
     U = (PI / 4) ** 2 * (1 + D("1e-5"))
@@ -333,8 +341,9 @@ def check_2d_invariants(sin_coeffs, cos_coeffs):
     # reference rows fit (D-TANBIG): any other rounding moves SIN(1000).
     assert INV_TWO_PI == D("0.15915494309190"), INV_TWO_PI
     assert HALF_PI == D("1.5707963267949"), HALF_PI
-    # SIN(0)=0 (r=0 -> r*S=0) and COS(0)=1 (C(0)=c0) exactness: c0 rounds to 1.
-    assert round14(sin_coeffs[0]) == 1, "SIN S-c0 must round to exactly 1"
+    # SIN(0)=0 (d=0 -> d*S=0) and COS(0)=1 (C(0)=c0) exactness: C's c0 rounds
+    # to 1; S's c0 is 2pi, the turns polynomial's slope at 0.
+    assert round14(sin_coeffs[0]) == round14(2 * PI), "SIN S-c0 must round to 2pi"
     assert round14(cos_coeffs[0]) == 1, "COS C-c0 must round to exactly 1"
 
 def check_2b_invariants(exp_coeffs, log_coeffs):
@@ -446,7 +455,7 @@ if __name__ == "__main__":
     res_s, US = fit_sin()
     assert res_s, "no degree met the SIN fit target"
     deg_s, coeffs_s, err_s = res_s
-    print(f"\nchosen SIN_COEF degree in u = {deg_s} ({deg_s+1} coeffs), max_err={err_s:.3e}\n")
+    print(f"\nchosen SIN_COEF degree in w = {deg_s} ({deg_s+1} coeffs), max_err={err_s:.3e}\n")
 
     res_c, UC = fit_cos()
     assert res_c, "no degree met the COS fit target"
@@ -506,12 +515,12 @@ if __name__ == "__main__":
     out.append("\n; ---- math pack slice 2d: SIN + COS (docs/archive/spec-basic-mathpack-"
                "slice2.md §14) ----\n")
     emit_coef_table(out, "SIN_COEF", deg_s, coeffs_s,
-                    " -- S(u)=sin(sqrt u)/sqrt u, sin(r)=r*S(r^2)")
+                    " -- S(w)=sin(2pi sqrt w)/sqrt w, sin(2pi d)=d*S(d^2), d in turns")
     emit_coef_table(out, "COS_COEF", deg_c, coeffs_c,
                     " -- C(u)=cos(sqrt u), cos(r)=C(r^2)")
     for name, v, cm in [
             ("INV_TWO_PI", INV_TWO_PI, "; 1/(2pi), 14 digits (turns t := |x|*this)"),
-            ("HALF_PI", HALF_PI, "; pi/2, 14 digits (r := (q - n)*this)")]:
+            ("HALF_PI", HALF_PI, "; pi/2, 14 digits (the cosine branch: r := 4d*this)")]:
         rec, _ = emit_record(name, v)
         rec = rec.replace("\n", f"  {cm}\n", 1)
         out.append(rec)

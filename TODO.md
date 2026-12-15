@@ -6,7 +6,7 @@ technical rulings) are in [docs/roadmap.md](docs/roadmap.md); the history in [to
 archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `python3 tools/todo_items.py --new` /
 `--close`; cite an item by its file, never by a line of this page.
 
-## Open (194)
+## Open (193)
 
 ### TIER 1 (17)
 
@@ -49,7 +49,7 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [ ] **D-STRPTRDAC — The reference keeps the current string result at DAC+2; zerobas keeps STRPTR apart** -> [D-STRPTRDAC](todo/open/D-STRPTRDAC.md) <!-- item:open/D-STRPTRDAC -->
 - [ ] **D-MOTORTIMI — The drive motor goes off after every DSKIO; the reference turns it off later from H.TIMI** -> [D-MOTORTIMI](todo/open/D-MOTORTIMI.md) <!-- item:open/D-MOTORTIMI -->
 
-### TIER 5 (10)
+### TIER 5 (9)
 
 - [ ] **D-COPYRUNWRITES — WRBLK run writes (one DSKIO per run), parked until the disk ROM has the bytes** -> [D-COPYRUNWRITES](todo/open/D-COPYRUNWRITES.md) <!-- item:open/D-COPYRUNWRITES -->
 - [ ] **D-DISKFULLSTAMP — A BSAVE / SAVE that fills the disk leaves 1 KB of data; the CF-3300 leaves the header** -> [D-DISKFULLSTAMP](todo/open/D-DISKFULLSTAMP.md) <!-- item:open/D-DISKFULLSTAMP -->
@@ -57,7 +57,6 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [ ] **D-ASCTAPESPD — An ASCII BASIC tape's load (RUN"CAS:") and SAVE ,A against the VG-8020's speed** -> [D-ASCTAPESPD](todo/open/D-ASCTAPESPD.md) <!-- item:open/D-ASCTAPESPD -->
 - [ ] **There is no single RAM map, and that makes every RAM question expensive** -> [X-THERE-IS-NO-SINGLE-RAM-MAP](todo/open/X-THERE-IS-NO-SINGLE-RAM-MAP.md) <!-- item:open/X-THERE-IS-NO-SINGLE-RAM-MAP -->
 - [ ] **Tokenised LOAD costs more per byte than the reference, and that is not the interpretation gap** -> [X-TOKENISED-LOAD-IS-5-8-THE](todo/open/X-TOKENISED-LOAD-IS-5-8-THE.md) <!-- item:open/X-TOKENISED-LOAD-IS-5-8-THE -->
-- [ ] **D-SINDIGITS — SIN is up to 6.1 units of the 14th digit off the reduced angle's sine; VG-8020 1.9** -> [D-SINDIGITS](todo/open/D-SINDIGITS.md) <!-- item:open/D-SINDIGITS -->
 - [ ] **D-PLAYLONGTIME — A ring-filling PLAY returns 14-15 jiffies earlier than on the VG-8020** -> [D-PLAYLONGTIME](todo/open/D-PLAYLONGTIME.md) <!-- item:open/D-PLAYLONGTIME -->
 - [ ] **D-LOOPPROF — Where a plain statement's time goes: five measured levers** -> [D-LOOPPROF](todo/open/D-LOOPPROF.md) <!-- item:open/D-LOOPPROF -->
 - [ ] **D-GOSUBT5 — GOSUB's keyword-alone time regressed from 0.78x to 1.1x the VG-8020's** -> [D-GOSUBT5](todo/open/D-GOSUBT5.md) <!-- item:open/D-GOSUBT5 -->
@@ -232,8 +231,9 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [ ] **Standing budget: spend up to 20 B of main page 1 on a measured divergence without asking** -> [X-STANDING-BUDGET-JOOST-2026-09-09](todo/open/X-STANDING-BUDGET-JOOST-2026-09-09.md) <!-- item:open/X-STANDING-BUDGET-JOOST-2026-09-09 -->
 - [ ] **The negative-EXP deviation is wider than §12.9 recorded, and it is deliberate** -> [X-THE-NEGATIVE-EXP-DEVIATION-IS-WIDER](todo/open/X-THE-NEGATIVE-EXP-DEVIATION-IS-WIDER.md) <!-- item:open/X-THE-NEGATIVE-EXP-DEVIATION-IS-WIDER -->
 
-## Done (172)
+## Done (173)
 
+- [x] **D-SINDIGITS — SIN is up to 6.1 units of the 14th digit off the reduced angle's sine; VG-8020 1.9** -> [D-SINDIGITS](todo/done/D-SINDIGITS.md) <!-- item:done/D-SINDIGITS -->
 - [x] **D-TRIGHALF — Near a half or whole turn, SIN / COS / TAN keep more of the angle than the VG-8020** -> [D-TRIGHALF](todo/done/D-TRIGHALF.md) <!-- item:done/D-TRIGHALF -->
 - [x] **D-MAIN7D31 — A reference disk ROM on our main ROM calls BASIC at $7D31 and $4173, landing mid-code** -> [D-MAIN7D31](todo/done/D-MAIN7D31.md) <!-- item:done/D-MAIN7D31 -->
 - [x] **D-FOREIGNCHAN — Disk file channels under a foreign BASIC (OPEN, PRINT #): measure and price first** -> [D-FOREIGNCHAN](todo/done/D-FOREIGNCHAN.md) <!-- item:done/D-FOREIGNCHAN -->

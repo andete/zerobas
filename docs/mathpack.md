@@ -257,16 +257,24 @@ One body file, one shared kernel. The reduction is the reference's measured rule
 2. `a >= 1E13` (`dexp >= 14`): no fraction digit remains, result 0. For `SIN` and `COS` that is `|x|` of about 6.3E13 and
    above, so `TAN` there is `Overflow`.
 3. `f := a - int(a)` (digits from `dexp` on zeroed, subtracted).
-4. `q := 4f`; `n := floor(q + 0.5)` (0..4, the units digit of `q + 0.5`); `quad := (quad + n) AND 3`.
-5. `r := (q - n)*HALF_PI` in `[-pi/4, pi/4]`; `u := r*r`; `sv := r*S(u)`; `cv := C(u)`. `S(u) = sin(sqrt u)/sqrt u` (`SIN_COEF`)
-   and `C(u) = cos(sqrt u)` (`COS_COEF`), both fitted on `u` in `[0, (pi/4)^2]` (padded).
-6. `sc_select(quad)`: even `quad` takes `sv`, odd takes `cv`; `quad AND 2` negates. This is `sin(n*pi/2 + r)`.
+4. `q := 4f` (rounded: it only picks `n`); `n := floor(q + 0.5)` (0..4, the units digit of `q + 0.5`);
+   `quad := (quad + n) AND 3`.
+5. `d := f - n/4`, the reduced angle in turns, `|d| <= 1/8`. Exact: `n/4` has at most two digits, so no digit of `f`
+   is lost, and a result near a half or whole turn keeps `f`'s last digits as the reference does.
+6. Even `quad`, the sine branch: `w := d*d`, result `d*S(w)`, `S(w) = sin(2*pi*sqrt w)/sqrt w` (`SIN_COEF`, fitted on `w`
+   in `[0, (1/8)^2]`, padded; `S(0) = 2*pi`). Taking the polynomial in turns keeps a rounded radian angle out of the
+   chain: with `r := 2*pi*d` rounded to 14 digits, an `r` and `sin(r)` in different decades (`SIN(.01)`) lost up to 5
+   units of the result's 14th digit.
+7. Odd `quad`, the cosine branch: `r := (4d)*HALF_PI` in `[-pi/4, pi/4]`, `u := r*r`, result `C(u)`, `C(u) = cos(sqrt u)`
+   (`COS_COEF`, fitted on `u` in `[0, (pi/4)^2]`, padded). A result in `[0.7, 1]` is insensitive to `r`'s rounding.
+8. `quad AND 2` negates. This is `sin(n*pi/2 + 2*pi*d)`; only the branch taken runs.
 
 `fp_sin` and `fp_cos` pack through `fsc_pack_arga`, which writes FAC := 0 for an exact zero (`arga_pack_fac` requires a
 nonzero mantissa). `fp_tan` ends in `fp_div`, which carries the same guard.
 
-Constants: `SIN_COEF`, `COS_COEF` (7 terms each), `INV_TWO_PI`, `HALF_PI` = 1.5707963267949. Cells: `MATH_A` (`r`, then `sv`),
-`MATH_R` (`cv`), `HORNER_G` (`u`), `MATH_J` (`quad`), `MATH_N` (the wrapper's x-sign byte, untouched by the kernel).
+Constants: `SIN_COEF`, `COS_COEF` (7 terms each), `INV_TWO_PI`, `HALF_PI` = 1.5707963267949. Cells: `MATH_A` (`f`, then
+`d` on the sine branch), `HORNER_G` (`w` or `u`), `MATH_J` (`quad`), `MATH_N` (the wrapper's x-sign byte, untouched by the
+kernel).
 
 Accuracy: the reference's reduction is reproduced, so the oracle is the reference. The gate holds `SIN` and `COS` within
 4E-14 of it and `TAN` within 2 ulp of it, with floors on how many rows must be equal to it.

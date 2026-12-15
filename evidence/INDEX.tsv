@@ -124,7 +124,7 @@ evidence/AE_cartsurvey2.out	96459bf2d01b	evidence/cartsurvey.py			inferred	cite:
 evidence/AE_cartsurvey3.out	96459bf2d01b	evidence/cartsurvey.py			inferred	cite:todo/open/D-BOTTOMIGN.md
 evidence/AE_carve4_walls.out	e4f566bfd23f	make basic-reloc	`)		stated	file
 evidence/AE_casnum.out	c6f1e4bc89cc				unknown	
-evidence/AE_casnum_fix.out	7d5922cde541	evidence/xcasnum.py			inferred	cite:todo/open/D-FOREIGNCHAN.md
+evidence/AE_casnum_fix.out	7d5922cde541	evidence/xcasnum.py			inferred	cite:todo/done/D-FOREIGNCHAN.md
 evidence/AE_cbios032_bytes.out	3554e1a663d6				unknown	
 evidence/AE_cbios032_vs_zerobas.out	7821dfcfcde3	tools/cbios_review.py			stated	file
 evidence/AE_cbios_bdos.out	38f459be88a2	tools/install_cbios_msx2.py	--pinned --variants MSX1_EU		stated	file
@@ -134,7 +134,7 @@ evidence/AE_cbios_review_v032.out	7821dfcfcde3				unknown
 evidence/AE_cbiosd23_vs_zerobas.out	cac1876a3bf7	tools/cbios_review.py			stated	file
 evidence/AE_cfcells.out	b177b417e176	cfcells_probe.py			inferred	cite:todo/done/D-COPYSLOW.md
 evidence/AE_ch_gatewt.out	4587184701aa	make repack-machine	test-dsk	test-dsk	stated	file
-evidence/AE_chanall_ref.out	81153c8e3088	evidence/xchanload.py			inferred	cite:todo/open/D-FOREIGNCHAN.md
+evidence/AE_chanall_ref.out	81153c8e3088	evidence/xchanload.py			inferred	cite:todo/done/D-FOREIGNCHAN.md
 evidence/AE_chanload1.out	bc5848571f60				unknown	
 evidence/AE_chanload_exits.out	273ca02d092a				unknown	
 evidence/AE_chanload_zbf.out	bc5848571f60				unknown	
@@ -471,7 +471,7 @@ evidence/AE_h3_unit-test.out	0151ac092914	tests/run.py			stated	file
 evidence/AE_h3_wrblkalt-acceptance.out	0151ac092914	probes/disk/disk_probe_wrblk_alt.py	--read --rnd --seek --wseek --end 600		stated	file
 evidence/AE_himem_parts.out	f18728e94467				unknown	
 evidence/AE_hokvld_owner.out	19e319d98032				unknown	
-evidence/AE_hookclaim.out	f3f53e649719	evidence/xhookclaim.py			inferred	cite:todo/open/D-FOREIGNCHAN.md
+evidence/AE_hookclaim.out	f3f53e649719	evidence/xhookclaim.py			inferred	cite:todo/done/D-FOREIGNCHAN.md
 evidence/AE_hrunc_when.out	df172c9b2a63				unknown	
 evidence/AE_hs_dossession.out	fe6b8326b81d				unknown	
 evidence/AE_hs_vg8020.out	fe6b8326b81d				unknown	
@@ -3734,10 +3734,10 @@ evidence/ngram8_probe.py	96e94ef576b1				n/a
 evidence/ngram9_knives.py	c310d7d31f82				n/a	
 evidence/ngram9_probe.py	c310d7d31f82				n/a	
 evidence/ngram_carve.out	2ea1fd3b0c5d				unknown	
-evidence/nkscan_a.asm					n/a	
-evidence/nkscan_b.asm					n/a	
-evidence/nkscan_phase.out		evidence/nkscan_phase.py		Philips_VG_8020	stated	file
-evidence/nkscan_phase.py					n/a	
+evidence/nkscan_a.asm	4f311aad873e				n/a	
+evidence/nkscan_b.asm	4f311aad873e				n/a	
+evidence/nkscan_phase.out	4f311aad873e	evidence/nkscan_phase.py		Philips_VG_8020	stated	file
+evidence/nkscan_phase.py	4f311aad873e				n/a	
 evidence/nmshost_probe.py	30e1d102ed75				n/a	
 evidence/nmsram_probe.py	d6b09a6f9d86				n/a	
 evidence/noasto_after.out	caae71d36a4c				unknown	
@@ -4307,6 +4307,8 @@ evidence/setrnd_probe.py	bab0743bf4fc				n/a
 evidence/setrnd_rs_probe.py	4befd867dff1				n/a	
 evidence/setrnd_run2.out	5d295b775647				unknown	
 evidence/shblk_plan.md	28932ec0f26b				n/a	
+evidence/sinturns_score.out		evidence/sinturns_score.py	> evidence/sinturns_score.out		stated	file
+evidence/sinturns_score.py					n/a	
 evidence/skipbyte_scan.py	501bc2673c60				n/a	
 evidence/slicED_scrbaud_knives.out	ab27657c00c8				unknown	
 evidence/sliceB_edit.py	2706c280c77e				n/a	

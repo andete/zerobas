@@ -1,0 +1,8 @@
+# command: python3 evidence/sinturns_score.py > evidence/sinturns_score.out
+8414 angles; units of the 14th digit of sin(2 pi f); the VG-8020's measured worst is 1.86
+A before  sine branch: worst 2.58 at x=0.01; over 1.86: 11 of 6655
+A before  cosine branch: worst 1.40 at x=-2.0074916167202; over 1.86: 0 of 1759
+D turns   sine branch: worst 1.43 at x=9.9906288137141E-7; over 1.86: 0 of 6655
+D turns   cosine branch: worst 2.34 at x=5.4538860777155; over 1.86: 7 of 1759
+E built   sine branch: worst 1.43 at x=9.9906288137141E-7; over 1.86: 0 of 6655
+E built   cosine branch: worst 1.40 at x=-2.0074916167202; over 1.86: 0 of 1759

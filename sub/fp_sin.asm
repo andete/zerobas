@@ -19,16 +19,17 @@
 ;   TAN := SIN / COS, and a COS of exactly 0 is Overflow (FPERR 1)
 ;
 ; This fits all 19 measured VG-8020 rows (1E10..1E38, the 5E13/7E13 TAN-Overflow
-; edge, both signs, SIN(1000), COS(pi/2)'s -6.2831853071796E-14). The only
-; remaining difference is the polynomial: up to ~2 units in the 14th digit,
-; since the reference's own coefficients are out of reach by construction.
+; edge, both signs, SIN(1000), COS(pi/2)'s -6.2831853071796E-14). The rest is
+; the polynomials: within 1.5 units of the 14th digit of sin(2pi * frac(t)),
+; the reference's own error bound being 1.86 (docs/keywords/SIN.md).
 ;
 ; sn_kernel turns a turns value s into sin(2pi*s): f := frac|s|, n := round(4f),
-; d := 4*(f - n/4) (exact: no digit of f is lost, so a result near a half or
-; whole turn keeps f's last digits as the reference does), r := d*HALF_PI in
-; [-pi/4, pi/4], sin(r) = r*S(r^2),
-; cos(r) = C(r^2) (own deg-6 decimal-minimax polys), then sc_select(n & 3, plus
-; 2 for a negative s). A |s| >= 1E13 has no fraction digit left -> 0 directly.
+; d := f - n/4 in turns (exact: no digit of f is lost, so a result near a half or
+; whole turn keeps f's last digits as the reference does), |d| <= 1/8. An even
+; quadrant takes d*S(d^2), S a polynomial in turns (no rounded angle in radians
+; between d and the result); an odd one C(r^2), r := 4d*HALF_PI; quadrants 2 and
+; 3 (a negative s adds 2) negate. Both polynomials are own deg-6 decimal fits.
+; A |s| >= 1E13 has no fraction digit left -> 0 directly.
 ; SIN and COS each run it once; TAN runs it twice (x waits on the stack).
 ;
 ; Reached from basic/expr.asm (evmc_sin/evmc_cos/evmc_tan) via subrom_call.
@@ -45,7 +46,7 @@
 ; TAN ends in fp_div, which already carries the guard.
 ;
 ; RAM: only the MATH_*/HORNER_*/SQRT_* aliases (basic/sysvars.inc): MATH_A/
-; MATH_T/HORNER_G/MATH_R/HORNER_ACC as EXP/LOG/ATN use them; MATH_J (=SQRT_POW10)
+; MATH_T/HORNER_G/HORNER_ACC as EXP/LOG/ATN use them; MATH_J (=SQRT_POW10)
 ; holds quad; MATH_N (=SQRT_K) the wrapper's x-sign byte, which sn_kernel never
 ; touches. TAN's 18-byte x stash is on the stack; the MW_HOST area has no 18 B
 ; left.
@@ -60,32 +61,6 @@
 ; widen_fac_to/widen_uint_to (sub/basic-resident-abi.inc) + RAM (ARGA/ARGB/FAC/
 ; MATH_*/HORNER_*). Clobbers A, B, C, D, E, H, L.
 ; =============================================================================
-
-; --- sc_select: A=q (0..3), HL=target FPNUM address (ARGA or ARGB) --------
-; source := (q&1==0) ? MATH_A(sv) : MATH_R(cv); copy source->target (18
-; bytes); if q&2 set -> flip target's sign byte in place (exact negate, the
-; record stays canonical). q survives in A: fat_copy18 never touches A.
-; Clobbers A, B, C, D, E, H, L.
-; Evidence: evidence/tanbig_model.py.
-sc_select:
-                ex      de,hl               ; DE := target address (was HL)
-                bit     0,a
-                jr      nz,scs_cv
-                ld      hl,MATH_A           ; source := sv
-                jr      scs_copy
-scs_cv:
-                ld      hl,MATH_R           ; source := cv
-scs_copy:
-                push    de                  ; target's original address (ldir
-                                            ; advances DE past it)
-                call    fat_copy18          ; target := source (18-byte copy)
-                pop     hl                  ; HL := target address; A = q
-                and     2
-                ret     z
-                ld      a,(hl)
-                xor     $80
-                ld      (hl),a              ; flip target's sign byte
-                ret
 
 ; --- fsc_pack_arga: shared zero-safe FAC-pack tail for fp_sin/fp_cos -------
 ; IN: ARGA holds the final (possibly sign-flipped) magnitude. Zero -> FAC:=0
@@ -135,9 +110,8 @@ cs_turns:
 ;   2. a >= 1E13 (dexp >= 14): every digit is an integer digit -> 0.
 ;   3. f := a - int(a) (int = a with dig[dexp..14] zeroed; a<1 -> f = a).
 ;   4. q := 4f in [0,4), rounded; n := floor(q+0.5) in 0..4; quad := (quad+n)&3.
-;   5. d := 4*(f - n/4), both steps exact; r := d*HALF_PI in [-pi/4, pi/4];
-;      sv = r*S(r^2), cv = C(r^2).
-;   6. ARGA := sc_select(quad): sin(n*pi/2 + r).
+;   5. d := f - n/4, exact.
+;   6. even quad: d*S(d^2); odd: C(r^2), r := 4d*HALF_PI; quad & 2: negate.
 sn_kernel:
                 ld      a,(ARGA+FPNUM_SIGN)
                 rlca
@@ -219,36 +193,51 @@ snk_sub:
                 call    fp_sub              ; FAC/ARGA := f - n/4 (exact)
                 call    widen_to_arga
 snk_f4:
-                call    snk_by4             ; FAC/ARGA := 4f - n = d, exact: |f - n/4|
-                                            ; <= 1/8 keeps 4(f - n/4) within 14 digits
-                ; --- step 5: r := d*HALF_PI --------------------------------
+                ; ARGA := d = f - n/4, the reduced angle in turns, |d| <= 1/8.
+                ; sin(2pi*f) = sin(n*pi/2 + 2pi*d): an even quad takes the sine
+                ; branch, an odd one the cosine; quad's bit 1 negates.
+                ld      a,(MATH_J)
+                rra
+                jr      c,snk_cos
+                ; --- sine branch: d*S(d^2), S in turns (math-coeffs.inc) ------
+                ; d is exact, so no rounded 14-digit angle stands between f and
+                ; the result (SIN(.01): r and sin(r) in different decades).
+                call    cpy_arga_y          ; MATH_A := d
+                ld      hl,ARGA
+                call    cpy_argb            ; ARGB := d
+                call    fp_mul              ; FAC/ARGA := d*d = w
+                call    widen_to_arga
+                call    cpy_to_x            ; HORNER_G := w
+                ld      hl,SIN_COEF
+                call    fp_poly_horner      ; FAC/ARGA := S(w)
+                call    widen_to_arga
+                call    cpy_argb            ; ARGB := S
+                call    cpy_y_arga          ; ARGA := d
+                call    fp_mul              ; FAC/ARGA := d*S = sin(2pi*d)
+                jr      snk_sign
+snk_cos:
+                ; --- cosine branch: C(r^2), r := 4d*HALF_PI ------------------
+                call    snk_by4             ; FAC/ARGA := 4d (rounded)
                 ld      hl,HALF_PI
                 call    cpy_argb
                 call    fp_mul              ; FAC/ARGA := r
                 call    widen_to_arga
-                call    cpy_arga_y          ; MATH_A := r
                 ld      hl,ARGA
                 call    cpy_argb            ; ARGB := r (ARGA still r)
                 call    fp_mul              ; FAC/ARGA := r*r = u
                 call    widen_to_arga
-                call    cpy_to_x            ; HORNER_G := u (=MATH_T)
-                ld      hl,SIN_COEF
-                call    fp_poly_horner      ; FAC/ARGA := S(u); HORNER_G(u)
-                                            ; preserved across the call
-                call    widen_to_arga
-                call    cpy_argb            ; ARGB := S
-                call    cpy_y_arga          ; ARGA := r
-                call    fp_mul              ; FAC/ARGA := r*S = sv
-                call    widen_to_arga
-                call    cpy_to_y            ; MATH_A := sv (r retired)
+                call    cpy_to_x            ; HORNER_G := u
                 ld      hl,COS_COEF
-                call    fp_poly_horner      ; FAC/ARGA := C(u), the same u
+                call    fp_poly_horner      ; FAC/ARGA := C(u) = cos(2pi*d)
+snk_sign:
                 call    widen_to_arga
-                call    cpy_to_r            ; MATH_R := cv
-                ; --- step 6: select -----------------------------------------
                 ld      a,(MATH_J)
-                ld      hl,ARGA
-                jp      sc_select           ; tail: ARGA := sin(n*pi/2 + r)
+                and     2
+                ret     z
+                ld      a,(ARGA+FPNUM_SIGN)
+                xor     $80
+                ld      (ARGA+FPNUM_SIGN),a ; quad 2 / 3: negate (exact)
+                ret
 ; snk_by4: FAC/ARGA := ARGA * 4, widened back into ARGA.
 snk_by4:
                 ld      hl,ARGB

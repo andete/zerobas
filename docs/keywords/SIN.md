@@ -13,10 +13,10 @@ SPDX-License-Identifier: BSD-2-Clause
 >
 > **Status (2026-11-04):** level 3 — happy path ✓ · reasonable time ✓ · common
 > errors ✓ · RAM usage not yet proven · every error ✓. Recorded
-> differences (below): the last digit of small angles' sines (D-SINDIGITS)
-> and the bytes of a zero result (D-TRANSZERO); huge angles give the
-> reference's answers since D-TANBIG, and results near a half or whole turn
-> since D-TRIGHALF.
+> differences (below): the last digit (within the bound) and the bytes of a
+> zero result (D-TRANSZERO); huge angles give the reference's answers since
+> D-TANBIG, results near a half or whole turn since D-TRIGHALF, and small
+> angles' last digits are within the bound since D-SINDIGITS.
 > Speed is deliberately left out of these docs until on-par speed is
 > established for every keyword.
 
@@ -156,14 +156,12 @@ type and bytes on both machines, or the loader refuses the run.
 
 ## Differences from the reference
 
-- **The last digit elsewhere** ([D-SINDIGITS](../../todo/open/D-SINDIGITS.md)). Inside the bound zerobas's digits may
-  differ and do (`SIN(1E10)` is -.48725012572533 there, -.48725012572534 here); outside it -- 13 cases of rule R-SIN-NEAR,
-  all small angles (1E-6 to .1 in size), 2.07 to 2.58 units off the reduced target where the reference's worst is
-  1.86 -- e.g. SIN(.01) 9.9998333341667E-03 here, 9.999833334167E-03 there (digit bytes ..41 67 / ..41 70).
+- **The last digit, within the bound.** zerobas's digits may differ and do (`SIN(1E10)` is -.48725012572533 there,
+  -.48725012572534 here); every measured case is within R-SIN-NEAR's 2 units (zerobas's sine branch works on
+  the reduced angle in turns, so no rounded radian angle stands between it and the result).
 - **The zeros' bytes** ([D-TRANSZERO](../../todo/open/D-TRANSZERO.md)): the reference's zero result carries 2 pi's
   digits, 00 62 83 18 53 07 17 96, zerobas's other bytes (rule R-SIN-ZERO); measured invisible to `PRINT`, to `=0` and
-  to `+1` on both machines, but `SIN(0)*1E10` and `Z!=SIN(0)` keep the reference's digit bytes there and
-  give zeros here (rule R-SIN-USE, KTR FY 4, 6). The same zeros come from `SIN(-0)` (rule R-SIN-FORMS, KTR FX 64) and
+  to `+1` on both machines; `SIN(0)*1E10` and `Z!=SIN(0)` keep each machine's own zero (R-SIN-USE). The same zeros come from `SIN(-0)` (rule R-SIN-FORMS, KTR FX 64) and
   from a single POKEd to exponent byte 0 or &H80 with digit bytes left in it (rule R-SIN-ODDBYTES, KTR FX 67, 68,
   FY 45, 46).
 
