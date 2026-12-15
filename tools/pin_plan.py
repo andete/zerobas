@@ -132,7 +132,37 @@ PINS = [
     # $7D2F: the word MSX1 disk ROMs CALSLT from H.RUNC -- the start-up screen; EU:
     # INITXT $006C (basic/program.asm, skipped as the operand of a `ld de,nn`)
     Pin(0x7D2F, 2, bytes.fromhex("6C00"), None, "D-NMSHOST start-up screen word: dw INITXT (EU locale)"),
+    # The MS-BASIC fixed entries a Disk BASIC ROM calls (MSX2 Technical Handbook ch.2), each a `ds` pad then a jump.
+    Pin(0x406F, 3, "jp", "zb_error", "ERROR: jp zb_error"),
+    Pin(0x409B, 3, "jp", "repl", "READYR: jp repl"),
+    Pin(0x4173, 3, "jp", "boot_run", "$4173 run entry: jp boot_run"),
+    Pin(0x4601, 3, "jp", "newstt_go", "NEWSTT: jp newstt_go"),
+    Pin(0x4666, 3, "jp", "zb_chrgtr", "CHRGTR: jp zb_chrgtr"),
+    Pin(0x4C64, 3, "jp", "zb_frmevl", "FRMEVL: jp zb_frmevl"),
+    Pin(0x542F, 3, "call", "eval", "FRMQNT (body): call eval"),
+    Pin(0x67D0, 3, "jp", "zb_frestr", "FRESTR: jp zb_frestr"),
+    Pin(0x6E95, 2, bytes.fromhex("3E38"), None, "BSAVE's return (body): ld a,56"),
+    Pin(0x6EC9, 2, bytes.fromhex("18CA"), None, "BLOAD's return: jr ms_bsave_ret"),
+    Pin(0x2FB2, 3, bytes.fromhex("3A63F6"), None, "FRCSNG (body): ld a,(VALTYP)"),
+    Pin(0x521C, 3, "jp", "eval_byte_checked", "GETBYT: jp eval_byte_checked"),
+    Pin(0x5EA4, 3, "jp", "zb_ptrget", "PTRGET: jp zb_ptrget"),
 ]
+DS_PIN = re.compile(r"^\s+ds\s+\$([0-9A-Fa-f]{4})\s*-\s*\$", re.M)
+
+
+def unlisted_ds_pins() -> list[str]:
+    """`ds $XXXX - $` pads in the main BASIC sources whose address PINS does not list (PINS' first comment says why
+    there are none)."""
+    listed = {p.addr for p in PINS}
+    out = []
+    for f in sorted(os.listdir(os.path.join(ROOT, "basic"))):
+        if f.endswith((".asm", ".inc")):
+            for m in DS_PIN.finditer(open(os.path.join(ROOT, "basic", f)).read()):
+                a = int(m.group(1), 16)
+                # $4000 is the low region's end (main.asm's __MEAS_LOW_END pad), measured on its own line
+                if a not in listed and a != 0x4000 and BASIC_ORG <= a < 0x8000:
+                    out.append(f"${m.group(1).upper()} (basic/{f})")
+    return out
 
 SRC = "basic/main.asm"
 BASE, TOP = BASIC_ORG, 0x8000
@@ -894,6 +924,11 @@ def main() -> int:
         return check(im, pins, a.rom, a.budget, holes=True)
     im = load_image()
     if a.check:
+        missing = [] if a.pin else unlisted_ds_pins()
+        if missing:
+            print(f"pin_plan --check: {len(missing)} `ds`-placed pin(s) not in PINS, so neither checked nor counted "
+                  f"in the wall readout: {', '.join(missing)}")
+            return 1
         return check(im, pins, a.rom, a.budget)
     return plan(im, pins, a.top)
 
