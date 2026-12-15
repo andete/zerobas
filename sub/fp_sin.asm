@@ -23,8 +23,10 @@
 ; remaining difference is the polynomial: up to ~2 units in the 14th digit,
 ; since the reference's own coefficients are out of reach by construction.
 ;
-; sn_kernel turns a turns value s into sin(2pi*s): q := 4*frac|s| in [0,4),
-; n := round(q), r := (q - n)*HALF_PI in [-pi/4, pi/4], sin(r) = r*S(r^2),
+; sn_kernel turns a turns value s into sin(2pi*s): f := frac|s|, n := round(4f),
+; d := 4*(f - n/4) (exact: no digit of f is lost, so a result near a half or
+; whole turn keeps f's last digits as the reference does), r := d*HALF_PI in
+; [-pi/4, pi/4], sin(r) = r*S(r^2),
 ; cos(r) = C(r^2) (own deg-6 decimal-minimax polys), then sc_select(n & 3, plus
 ; 2 for a negative s). A |s| >= 1E13 has no fraction digit left -> 0 directly.
 ; SIN and COS each run it once; TAN runs it twice (x waits on the stack).
@@ -127,14 +129,14 @@ cs_turns:
                 jp      widen_to_arga       ; tail
 
 ; --- sn_kernel: ARGA (widened turns s, either sign) -> ARGA := sin(2pi*s) ---
-; --- sn_kernel: ARGA (widened turns s, either sign) -> ARGA := sin(2pi*s) ---
 ; Compute-only; the caller packs (fsc_pack_arga) or divides (fp_tan). MATH_N
 ; is never touched (the wrappers' x-sign stash).
 ;   1. quad := 2 if s<0 (sin(-2pi*a) = sin(2pi*a + pi)); a := |s|.
 ;   2. a >= 1E13 (dexp >= 14): every digit is an integer digit -> 0.
 ;   3. f := a - int(a) (int = a with dig[dexp..14] zeroed; a<1 -> f = a).
-;   4. q := 4f in [0,4); n := floor(q+0.5) in 0..4; quad := (quad+n)&3.
-;   5. r := (q-n)*HALF_PI in [-pi/4, pi/4]; sv = r*S(r^2), cv = C(r^2).
+;   4. q := 4f in [0,4), rounded; n := floor(q+0.5) in 0..4; quad := (quad+n)&3.
+;   5. d := 4*(f - n/4), both steps exact; r := d*HALF_PI in [-pi/4, pi/4];
+;      sv = r*S(r^2), cv = C(r^2).
 ;   6. ARGA := sc_select(quad): sin(n*pi/2 + r).
 sn_kernel:
                 ld      a,(ARGA+FPNUM_SIGN)
@@ -171,13 +173,9 @@ snk_trunc:
                 call    widen_to_arga
 snk_have_f:
                 ; --- step 4: q := 4f; n; quad ------------------------------
-                ld      hl,ARGB
-                ld      de,1
-                ld      a,4
-                call    fsq_mk_small        ; ARGB := 4
-                call    fp_mul              ; FAC/ARGA := 4f = q
-                call    widen_to_arga
-                call    cpy_arga_y          ; MATH_A := q
+                call    cpy_arga_y          ; MATH_A := f
+                call    snk_by4             ; FAC/ARGA := 4f = q, rounded: it only
+                                            ; picks n
                 ld      hl,ARGB
                 ld      de,0
                 ld      a,5
@@ -195,16 +193,34 @@ snk_n:
                 add     a,(hl)
                 and     3
                 ld      (hl),a              ; quad := (quad + n) & 3
-                call    cpy_y_arga          ; ARGA := q
+                call    cpy_y_arga          ; ARGA := f
                 pop     af
                 or      a
-                jr      z,snk_have_d        ; n = 0: d = q
+                jr      z,snk_f4            ; n = 0: f - n/4 = f
+                ld      c,a                 ; C := n (fsq_mk_small keeps C)
                 ld      hl,ARGB
                 ld      de,1
-                call    fsq_mk_small        ; ARGB := n (A = n)
-                call    fp_sub              ; FAC/ARGA := q - n = d (exact)
+                cp      4
+                ld      a,1
+                jr      z,snk_n4            ; n = 4: n/4 = 1 (DE = 1, A = 1)
+                dec     e                   ; DE := 0: n/4 = 0.25, 0.5 or 0.75
+                ld      a,c
+                add     a,a
+                add     a,a
+                add     a,c
+                srl     a                   ; A := 5n/2 rounded down: 2, 5, 7
+snk_n4:
+                call    fsq_mk_small        ; ARGB := n/4's leading digit
+                bit     0,c                 ; n odd: a second digit 5 (n = 4 is even)
+                jr      z,snk_sub
+                ld      a,5
+                ld      (ARGB+FPNUM_DIG+1),a    ; .25 / .75
+snk_sub:
+                call    fp_sub              ; FAC/ARGA := f - n/4 (exact)
                 call    widen_to_arga
-snk_have_d:
+snk_f4:
+                call    snk_by4             ; FAC/ARGA := 4f - n = d, exact: |f - n/4|
+                                            ; <= 1/8 keeps 4(f - n/4) within 14 digits
                 ; --- step 5: r := d*HALF_PI --------------------------------
                 ld      hl,HALF_PI
                 call    cpy_argb
@@ -233,6 +249,14 @@ snk_have_d:
                 ld      a,(MATH_J)
                 ld      hl,ARGA
                 jp      sc_select           ; tail: ARGA := sin(n*pi/2 + r)
+; snk_by4: FAC/ARGA := ARGA * 4, widened back into ARGA.
+snk_by4:
+                ld      hl,ARGB
+                ld      de,1
+                ld      a,4
+                call    fsq_mk_small        ; ARGB := 4
+                call    fp_mul
+                jp      widen_to_arga       ; tail
 snk_zero:
                 ld      hl,ARGA
                 xor     a

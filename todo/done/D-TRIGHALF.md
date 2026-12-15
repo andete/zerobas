@@ -1,4 +1,4 @@
-- [ ] **D-TRIGHALF — Near a half or whole turn, SIN / COS / TAN keep more of the angle than the VG-8020**
+- [x] **D-TRIGHALF — Near a half or whole turn, SIN / COS / TAN keep more of the angle than the VG-8020**
       🎚️ TIER 1 — a printed number differs in a plain calculation, in its leading digits (as D-COSHALFPI).
       🤖 **AUTONOMOUS** — measured by [`ktrans.py`](../../probes/basic/spec/ktrans.py) ->
       [`KTR_run1.out`](../../evidence/KTR_run1.out), rules R-SIN-NEAR / R-COS-NEAR / R-TAN-NEAR on
@@ -17,3 +17,9 @@
       reduction D-TANBIG chose to copy; whether this is to be copied too is the question to settle first.
       🧭 JOOST 2026-11-25: "copy the reference's reduction" -- the 14-digit p = x * 0.15915494309190 and its fraction,
       the folds included, as D-TANBIG did for large angles; the printed digits must equal the VG-8020's.
+      ✅ **FIXED AND CLOSED 2026-12-15:** sn_kernel no longer rounds q := 4f before taking n off it: d := 4(f - n/4),
+        both steps exact (|f - n/4| <= 1/8), so a result near a half or whole turn keeps f's last digits as the
+        reference does. SIN(3.14159!) 2.6535897144938E-06, COS(4.7123889803847#) 1.2566370614359E-13 (both as the
+        VG-8020), TAN(4.7123889803847#) -7957747154594.9 (VG -...594.6, within R-TAN-NEAR's 6). spec-live on KTR_run1:
+        R-COS-NEAR and R-TAN-NEAR hold on zerobas; R-SIN-NEAR 24 -> 13 failing, the 13 all small angles
+        (D-SINDIGITS). tanbig / math / float acceptance PASS.

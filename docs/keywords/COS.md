@@ -13,10 +13,9 @@ SPDX-License-Identifier: BSD-2-Clause
 >
 > **Status (2026-11-04):** level 3 — happy path ✓ · reasonable time ✓ · common
 > errors ✓ · RAM usage not yet proven · every error ✓. Recorded
-> differences (below): near a half or a whole turn the LEADING digits of a
-> small result (D-TRIGHALF), elsewhere the last digit (within the bound), and
-> the bytes of a zero result (D-TRANSZERO); huge angles give the reference's
-> answers since D-TANBIG.
+> differences (below): the last digit (within the bound) and the bytes of a
+> zero result (D-TRANSZERO); huge angles give the reference's answers since
+> D-TANBIG, and results near a half or whole turn since D-TRIGHALF.
 > Speed is deliberately left out of these docs until on-par speed is
 > established for every keyword.
 
@@ -134,7 +133,7 @@ type and bytes on both machines, or the loader refuses the run.
 |---|---|---|---|
 | **R-COS-ONE** COS of zero is exactly the double 1 (41 10 00 00 00 00 00 00), whatever the zero's digit or sign bytes. | 10 | ✓ | ✓ |
 | **R-COS-ZERO** The result is a DOUBLE. When the reduced angle is a whole or a half turn (g = frac(rd14(1/4 - p)), p = x * 0.15915494309190 rounded half up to 14 significant digits, and 1/4 - p rounded to 14 digits half DOWN in size -- a tie goes toward zero; a whole turn when p is 0 or whole) it is a zero whose digit bytes are 2 pi's: 00 62 83 18 53 07 17 96 -- where p has 13 integer digits (x from about 6.3E12) every 1/4 - p is a tie, and a fraction digit 3 or 8 in p rounds it to a whole or half turn: COS(7E12), COS(1.2E13) (1/4 - p = -1909859317102.55 -> .5), COS(1.7E13); from 6.3E13 up every x gives it (COS(7E13)). | 22 | ✓ | ✗ 22: KTR TS2 COS 7E13, KTR TS2 COS 1E14, KTR TS2 COS 1E20, KTR TS2 COS 1E38, KTR TS2 COS -1E38, KTR TS2 COS 9.99999E62 … (+16) |
-| **R-COS-NEAR** Otherwise a double within 2 units of the 14th significant digit of sin(2 pi g) -- the sine of the REDUCED angle, not cos(x): COS(1.5707963267949#) is -6.2831853071796E-14 (g = -1E-14), COS(4.71239!) 1.0196154567834E-06, COS(1.1E13) .58778525229247 (1/4 - p = -1750704374010.65 rounds to .6, g = -.6). Measured worst 1.95 units (COS(.2!)). | 280 | ✓ | ✗ 2: KTR TS2 COS 4.71239, KTR TD2 COS 4.7123889803847 |
+| **R-COS-NEAR** Otherwise a double within 2 units of the 14th significant digit of sin(2 pi g) -- the sine of the REDUCED angle, not cos(x): COS(1.5707963267949#) is -6.2831853071796E-14 (g = -1E-14), COS(4.71239!) 1.0196154567834E-06, COS(1.1E13) .58778525229247 (1/4 - p = -1750704374010.65 rounds to .6, g = -.6). Measured worst 1.95 units (COS(.2!)). | 280 | ✓ | ✓ |
 | **R-COS-EVEN** COS(-x) is COS(x), byte for byte (every x measured with its negation). | 65 | ✓ | ✓ |
 | **R-COS-ODDBYTES** On a non-canonical single (exponent byte 0 or &H80, digit bytes 10 00 00 or 12 34 56) it gives what the rules above say for a zero argument. | 4 | ✓ | ✓ |
 | **R-COS-USE** The 2-pi-digit zero (COS(7E13)) is an ordinary zero to the rest of BASIC (KTR FY, each the same machine's own zero): PRINT's number format (STR$) gives " 0", it equals 0 and is not below 0, plus 1 is exactly the double 1, and an integer variable takes it as 0; but times 1E10 and negated it comes back with the SAME bytes (exponent byte 0, no sign bit), and a single variable keeps exponent byte 0 and the digits rounded half up to 6 (00 62 83 19). | 8 | ✓ | ✗ 2: KTR FY 12, KTR FY 14 |
@@ -154,12 +153,6 @@ type and bytes on both machines, or the loader refuses the run.
 
 ## Differences from the reference
 
-- **Near a half or a whole turn zerobas keeps more of the angle** ([D-TRIGHALF](../../todo/open/D-TRIGHALF.md),
-  TIER 1). The rule R-COS-NEAR's target is the sine of the reference's 14-digit reduced angle; where that angle is
-  close to a half or whole turn the result is small and its LEADING digits are the reduction's last ones:
-  SIN(3.1415926535898#) is -1.2566370614359E-13 on the VG-8020 and -1.5707963267949E-13 here, SIN(3.14159!)
-  2.6535897144938E-06 there and 2.6535897459098E-06 here, COS(4.7123889803847#) 1.2566370614359E-13 there and
-  1.5707963267949E-13 here, TAN(4.7123889803847#) -7957747154594.6 there and -6366197723675.8 here.
 - **The last digit elsewhere, within the bound.** zerobas's digits may differ and do (`COS(1E10)` is .87326245480993
   there, .87326245480992 here, by Joost's 2026-07-13 ruling: zerobas's own approximation, never the reference's);
   zerobas's COS stays within 1.24 units of the reduced target away from the folds (COS(3.3333333333333#); an

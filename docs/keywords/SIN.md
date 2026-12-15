@@ -13,10 +13,10 @@ SPDX-License-Identifier: BSD-2-Clause
 >
 > **Status (2026-11-04):** level 3 — happy path ✓ · reasonable time ✓ · common
 > errors ✓ · RAM usage not yet proven · every error ✓. Recorded
-> differences (below): near a half or a whole turn the LEADING digits of a
-> small result (D-TRIGHALF), elsewhere the last digit or two (D-SINDIGITS),
+> differences (below): the last digit of small angles' sines (D-SINDIGITS)
 > and the bytes of a zero result (D-TRANSZERO); huge angles give the
-> reference's answers since D-TANBIG.
+> reference's answers since D-TANBIG, and results near a half or whole turn
+> since D-TRIGHALF.
 > Speed is deliberately left out of these docs until on-par speed is
 > established for every keyword.
 
@@ -136,7 +136,7 @@ type and bytes on both machines, or the loader refuses the run.
 | rule | cases | reference | zerobas |
 |---|---|---|---|
 | **R-SIN-ZERO** The result is a DOUBLE. When the reduced angle is a whole or a half turn (f = frac(p), p = x * 0.15915494309190 rounded half up to 14 significant digits, a p below 1E-64 in size 0; a whole turn when p is 0 or whole) it is a zero whose digit bytes are 2 pi's: 00 62 83 18 53 07 17 96 -- SIN(0), SIN(6.28318E-64) (p is 9.99999E-65: 0; SIN(6.28319E-64) is not), SIN(3.1415926535897#) (p is .5); where p has 13 integer digits (x from about 6.3E12) its one fraction digit decides: 0 or 5 gives this zero (SIN(1E13), SIN(1.5E13), SIN(3E13)), any other does not (SIN(1.1E13) is -.58778525229247, f = .9); from 6.3E13 up p has no fraction digit and every x gives it. | 48 | ✓ | ✗ 48: KTR TI SIN 0, KTR TS1 SIN 0, KTR TS1 SIN -0, KTR TS1 SIN 1E-64, KTR TS1 SIN -1E-64, KTR TS2 SIN 1E13 … (+42) |
-| **R-SIN-NEAR** Otherwise a double within 2 units of the 14th significant digit of sin(2 pi f) -- the sine of the REDUCED angle, not sin(x): SIN(1000) is .82687954054849 (the reduced target .8268795405485..., sin(1000) is .8268795405320...), SIN(3.1415926535898#) -1.2566370614359E-13 (f = -2E-14 turns from a half turn), SIN(1E12) -.58778525229247 (f = .9). Measured worst 1.86 units (SIN(1D11)). | 264 | ✓ | ✗ 24: KTR TS1 SIN 1E-6, KTR TS1 SIN -1E-6, KTR TS1 SIN .001, KTR TS1 SIN -.001, KTR TS1 SIN .01, KTR TS1 SIN .1 … (+18) |
+| **R-SIN-NEAR** Otherwise a double within 2 units of the 14th significant digit of sin(2 pi f) -- the sine of the REDUCED angle, not sin(x): SIN(1000) is .82687954054849 (the reduced target .8268795405485..., sin(1000) is .8268795405320...), SIN(3.1415926535898#) -1.2566370614359E-13 (f = -2E-14 turns from a half turn), SIN(1E12) -.58778525229247 (f = .9). Measured worst 1.86 units (SIN(1D11)). | 264 | ✓ | ✗ 13: KTR TS1 SIN 1E-6, KTR TS1 SIN -1E-6, KTR TS1 SIN .001, KTR TS1 SIN -.001, KTR TS1 SIN .01, KTR TS1 SIN .1 … (+7) |
 | **R-SIN-ODD** SIN(-x) is SIN(x) with the sign bit flipped -- byte for byte, the zero's bytes the same (every x measured with its negation). | 65 | ✓ | ✓ |
 | **R-SIN-ODDBYTES** On a non-canonical single (exponent byte 0 or &H80, digit bytes 10 00 00 or 12 34 56) it gives what the rules above say for a zero argument. | 4 | ✓ | ✗ 4: KTR FX 67, KTR FX 68, KTR FY 45, KTR FY 46 |
 | **R-SIN-USE** The 2-pi-digit zero (SIN(0)) is an ordinary zero to the rest of BASIC (KTR FY, each the same machine's own zero): PRINT's number format (STR$) gives " 0", it equals 0 and is not below 0, plus 1 is exactly the double 1, and an integer variable takes it as 0; but times 1E10 and negated it comes back with the SAME bytes (exponent byte 0, no sign bit), and a single variable keeps exponent byte 0 and the digits rounded half up to 6 (00 62 83 19). | 8 | ✓ | ✗ 2: KTR FY 4, KTR FY 6 |
@@ -156,16 +156,10 @@ type and bytes on both machines, or the loader refuses the run.
 
 ## Differences from the reference
 
-- **Near a half or a whole turn zerobas keeps more of the angle** ([D-TRIGHALF](../../todo/open/D-TRIGHALF.md),
-  TIER 1). The rule R-SIN-NEAR's target is the sine of the reference's 14-digit reduced angle; where that angle is
-  close to a half or whole turn the result is small and its LEADING digits are the reduction's last ones:
-  SIN(3.1415926535898#) is -1.2566370614359E-13 on the VG-8020 and -1.5707963267949E-13 here, SIN(3.14159!)
-  2.6535897144938E-06 there and 2.6535897459098E-06 here, COS(4.7123889803847#) 1.2566370614359E-13 there and
-  1.5707963267949E-13 here, TAN(4.7123889803847#) -7957747154594.6 there and -6366197723675.8 here.
 - **The last digit elsewhere** ([D-SINDIGITS](../../todo/open/D-SINDIGITS.md)). Inside the bound zerobas's digits may
-  differ and do (`SIN(1E10)` is -.48725012572533 there, -.48725012572534 here); outside it -- 17 R-SIN-NEAR cases,
-  2.1 to 6.1 units off the reduced target where the reference's worst is 1.86 -- e.g. SIN(2.718281828459#)
-  .41078129050281 here, .41078129050287 there; TAN inherits it (6.4 units, TAN(3.3333333333333#)).
+  differ and do (`SIN(1E10)` is -.48725012572533 there, -.48725012572534 here); outside it -- 13 R-SIN-NEAR cases,
+  all small angles (1E-6 to .1 in size), 2.07 to 2.58 units off the reduced target where the reference's worst is
+  1.86 -- e.g. SIN(.01) 9.9998333341667E-03 here, 9.999833334167E-03 there (digit bytes ..41 67 / ..41 70).
 - **The zeros' bytes** ([D-TRANSZERO](../../todo/open/D-TRANSZERO.md)): the reference's zero result carries 2 pi's
   digits, 00 62 83 18 53 07 17 96, zerobas's other bytes (rule R-SIN-ZERO); measured invisible to `PRINT`, to `=0` and
   to `+1` on both machines, but `SIN(0)*1E10` and `Z!=SIN(0)` keep the reference's digit bytes there and

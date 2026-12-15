@@ -13,10 +13,9 @@ SPDX-License-Identifier: BSD-2-Clause
 >
 > **Status (2026-11-04):** level 3 — happy path ✓ · reasonable time ✓ · common
 > errors ✓ · RAM usage not yet proven · every error ✓. Recorded
-> differences (below): near a half or a whole turn the LEADING digits
-> (D-TRIGHALF), elsewhere the last digit or two (D-SINDIGITS), and the bytes
-> of a zero result (D-TRANSZERO). `TAN(1E38)` is `Overflow` on both machines
-> since D-TANBIG.
+> differences (below): the last digit (within the bound) and the bytes of a
+> zero result (D-TRANSZERO). `TAN(1E38)` is `Overflow` on both machines since
+> D-TANBIG; results near a half or whole turn agree since D-TRIGHALF.
 > Speed is deliberately left out of these docs until on-par speed is
 > established for every keyword.
 
@@ -139,7 +138,7 @@ type and bytes on both machines, or the loader refuses the run.
 |---|---|---|---|
 | **R-TAN-POLE** When COS's reduced angle is a whole or a half turn (COS(x) is the 2-pi-digit zero, COS's page) TAN is error 6 (Overflow): every x from 6.3E13 up (7E13, 1E14, 1E38, 9.99999E62, the negatives too), and below it where p has 13 integer digits and the fraction digit 3 or 8 (TAN(7E12), TAN(1.2E13), TAN(1.7E13); TAN(1.3E13) is 1.6180339887499). | 22 | ✓ | ✓ |
 | **R-TAN-ZERO** Otherwise, when SIN's is (SIN(x) the 2-pi-digit zero), TAN is that zero too: 00 62 83 18 53 07 17 96 -- TAN(0), TAN(6.28318E-64), TAN(3.1415926535897#), TAN(1E13), TAN(1.5E13), TAN(3E13). | 30 | ✓ | ✗ 30: KTR TI TAN 0, KTR TS1 TAN 0, KTR TS1 TAN -0, KTR TS1 TAN 1E-64, KTR TS1 TAN -1E-64, KTR TS2 TAN 1E13 … (+24) |
-| **R-TAN-NEAR** Otherwise a DOUBLE within 6 units of the 14th significant digit of sin(2 pi f) / sin(2 pi g) -- the reduced angles of SIN and COS (their pages): TAN(1.5707963267949#) is -15915494309189 (g is -1E-14 turns), TAN(1) 1.5574077246549. Measured worst 5.2 units (TAN(4.71239!)). | 260 | ✓ | ✗ 11: KTR TS2 TAN 3.14159, KTR TS2 TAN -3.14159, KTR TS2 TAN 3.1416, KTR TS2 TAN 4.71239, KTR TS2 TAN 6.28318, KTR TD1 TAN 2.718281828459 … (+5) |
+| **R-TAN-NEAR** Otherwise a DOUBLE within 6 units of the 14th significant digit of sin(2 pi f) / sin(2 pi g) -- the reduced angles of SIN and COS (their pages): TAN(1.5707963267949#) is -15915494309189 (g is -1E-14 turns), TAN(1) 1.5574077246549. Measured worst 5.2 units (TAN(4.71239!)). | 260 | ✓ | ✓ |
 | **R-TAN-OWN** And within 3 units of SIN(x) / COS(x) as the same machine computes them (the case's SIN and COS rows): the quotient of the two, not always rounded correctly (measured worst 2.8, TAN(12345%)). | 249 | ✓ | ✓ |
 | **R-TAN-ODD** TAN(-x) is TAN(x) with the sign bit flipped (a zero the same bytes, an error the same error). | 65 | ✓ | ✓ |
 | **R-TAN-ODDBYTES** On a non-canonical single (exponent byte 0 or &H80, digit bytes 10 00 00 or 12 34 56) it gives what the rules above say for a zero argument. | 4 | ✓ | ✗ 4: KTR FX 113, KTR FX 114, KTR FY 49, KTR FY 50 |
@@ -160,17 +159,10 @@ type and bytes on both machines, or the loader refuses the run.
 
 ## Differences from the reference
 
-- **Near a half or a whole turn zerobas keeps more of the angle** ([D-TRIGHALF](../../todo/open/D-TRIGHALF.md),
-  TIER 1). The rule R-TAN-NEAR's target is the sine of the reference's 14-digit reduced angle; where that angle is
-  close to a half or whole turn the result is small and its LEADING digits are the reduction's last ones:
-  SIN(3.1415926535898#) is -1.2566370614359E-13 on the VG-8020 and -1.5707963267949E-13 here, SIN(3.14159!)
-  2.6535897144938E-06 there and 2.6535897459098E-06 here, COS(4.7123889803847#) 1.2566370614359E-13 there and
-  1.5707963267949E-13 here, TAN(4.7123889803847#) -7957747154594.6 there and -6366197723675.8 here.
 - **The last digit elsewhere** ([D-SINDIGITS](../../todo/open/D-SINDIGITS.md)). Inside the bound zerobas's digits may
-  differ and do (`SIN(1E10)` is -.48725012572533 there, -.48725012572534 here); outside it, zerobas's sine is 2.1 to
-  6.1 units off the reduced target in 17 cases where the reference's worst is 1.86 (SIN(2.718281828459#)
-  .41078129050281 here, .41078129050287 there), and TAN inherits it (6.1 and 6.4 units, TAN(2.718281828459#),
-  TAN(3.3333333333333#); 3 R-TAN-NEAR cases).
+  differ and do (`SIN(1E10)` is -.48725012572533 there, -.48725012572534 here); outside it, zerobas's sine is 2.07 to
+  2.58 units off the reduced target in 13 small-angle cases where the reference's worst is 1.86 (SIN.md); every
+  measured TAN is within R-TAN-NEAR's bound.
 - **The zeros' bytes** ([D-TRANSZERO](../../todo/open/D-TRANSZERO.md)): the reference's zero result carries 2 pi's
   digits, 00 62 83 18 53 07 17 96, zerobas's 8 zero bytes (rule R-TAN-ZERO); measured invisible to `PRINT`, `=0` and
   `+1` (R-TAN-USE), but `TAN(1E13)*1E10`, `-TAN(1E13)` and `Z!=TAN(1E13)` keep the reference's digit bytes there

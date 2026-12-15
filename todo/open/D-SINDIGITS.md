@@ -12,3 +12,8 @@
       +-1E-6, +-.001, +-.1, 1D-5, 2.75 ...) and 3 TAN; zerobas's COS stays within 1.24 (`ktrans_controls.py --zb`).
       ➡️ When picked up: the sine polynomial of `sn_kernel` (sub/fp_sin.asm) for reduced angles near a quarter turn
       or in its second half (not yet read); R-SIN-NEAR is the acceptance.
+      📏 **2026-12-15, after D-TRIGHALF's fix (q := 4f no longer rounded):** the large cases were the same lost digit
+        -- SIN(2.718281828459#), SIN(3.3333333333333#), SIN(3.33333!) and the 3 TAN cases now hold. Left: 13 R-SIN-NEAR
+        cases, all small angles (+-1E-6, +-.001, .01, +-.1 single and double, +-1D-5), 2.07 to 2.58 units (SIN(.01):
+        digit bytes ..41 67 here, ..41 70 on the VG-8020); R-TAN-NEAR holds. So the polynomial near r = 0 is what is
+        left, f < 1/8 (n = 0) where nothing was rounded before either.
