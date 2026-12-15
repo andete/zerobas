@@ -6,7 +6,7 @@ technical rulings) are in [docs/roadmap.md](docs/roadmap.md); the history in [to
 archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `python3 tools/todo_items.py --new` /
 `--close`; cite an item by its file, never by a line of this page.
 
-## Open (202)
+## Open (201)
 
 ### TIER 1 (20)
 
@@ -172,12 +172,11 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [ ] **D-IFACEVALID — Validate the BASIC <-> disk BASIC interface once it is complete, beyond the screen** -> [D-IFACEVALID](todo/open/D-IFACEVALID.md) <!-- item:open/D-IFACEVALID -->
 - [ ] **D-DOCGAPS — Gaps found while writing the disk docs: what no measurement covers yet** -> [D-DOCGAPS](todo/open/D-DOCGAPS.md) <!-- item:open/D-DOCGAPS -->
 
-### APPARATUS (27)
+### APPARATUS (26)
 
 - [ ] **refcache-check goes red on the calendar, and the retry arm calls it real** -> [X-REFCACHE-CHECK-GOES-RED-ON-THE](todo/open/X-REFCACHE-CHECK-GOES-RED-ON-THE.md) <!-- item:open/X-REFCACHE-CHECK-GOES-RED-ON-THE -->
 - [ ] **Battery and knife scores taken while the host was in Maintenance Sleep are suspect** -> [X-ANY-BATTERY-OR-KNIFE-SCORE-TAKEN](todo/open/X-ANY-BATTERY-OR-KNIFE-SCORE-TAKEN.md) <!-- item:open/X-ANY-BATTERY-OR-KNIFE-SCORE-TAKEN -->
 - [ ] **A hand-written error-message alphabet is a blind spot, and 19 probes carry one** -> [X-A-HAND-WRITTEN-ERROR-MESSAGE-ALPHABET](todo/open/X-A-HAND-WRITTEN-ERROR-MESSAGE-ALPHABET.md) <!-- item:open/X-A-HAND-WRITTEN-ERROR-MESSAGE-ALPHABET -->
-- [ ] **Harness wall time has a ~5.7 s periodic stall costing ~50 % of an emulator gate; re-measure idle** -> [X-THE-HARNESS-S-WALL-TIME-HAS](todo/open/X-THE-HARNESS-S-WALL-TIME-HAS.md) <!-- item:open/X-THE-HARNESS-S-WALL-TIME-HAS -->
 - [ ] **Capture on a done sentinel: the program announces completion instead of fixed-time budgets** -> [X-CAPTURE-ON-A-DONE-SENTINEL](todo/open/X-CAPTURE-ON-A-DONE-SENTINEL.md) <!-- item:open/X-CAPTURE-ON-A-DONE-SENTINEL -->
 - [ ] **D-TRAPSVC — KEY / STRIG / SPRITE / STOP traps not yet run against the trap-service rows** -> [D-TRAPSVC](todo/open/D-TRAPSVC.md) <!-- item:open/D-TRAPSVC -->
 - [ ] **A rule witnessed only by a deferred error is witnessed by nothing; one shipped guard was** -> [X-A-RULE-WITNESSED-ONLY-BY-A](todo/open/X-A-RULE-WITNESSED-ONLY-BY-A.md) <!-- item:open/X-A-RULE-WITNESSED-ONLY-BY-A -->
@@ -240,8 +239,9 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [ ] **Standing budget: spend up to 20 B of main page 1 on a measured divergence without asking** -> [X-STANDING-BUDGET-JOOST-2026-09-09](todo/open/X-STANDING-BUDGET-JOOST-2026-09-09.md) <!-- item:open/X-STANDING-BUDGET-JOOST-2026-09-09 -->
 - [ ] **The negative-EXP deviation is wider than §12.9 recorded, and it is deliberate** -> [X-THE-NEGATIVE-EXP-DEVIATION-IS-WIDER](todo/open/X-THE-NEGATIVE-EXP-DEVIATION-IS-WIDER.md) <!-- item:open/X-THE-NEGATIVE-EXP-DEVIATION-IS-WIDER -->
 
-## Done (164)
+## Done (165)
 
+- [x] **Harness wall time has a ~5.7 s periodic stall costing ~50 % of an emulator gate; re-measure idle** -> [X-THE-HARNESS-S-WALL-TIME-HAS](todo/done/X-THE-HARNESS-S-WALL-TIME-HAS.md) <!-- item:done/X-THE-HARNESS-S-WALL-TIME-HAS -->
 - [x] **D-RUNT5NOISE — RUN's T5 ratio flips between runs, so tiers-md-check goes red after kwtime re-runs** -> [D-RUNT5NOISE](todo/done/D-RUNT5NOISE.md) <!-- item:done/D-RUNT5NOISE -->
 - [x] **D-KWTRATCHET — A kwtime row that regresses from OK to SLOW or HANG fails no gate** -> [D-KWTRATCHET](todo/done/D-KWTRATCHET.md) <!-- item:done/D-KWTRATCHET -->
 - [x] **D-CHANFORREF — kwsweep's `chanfor` reads the CF-3300's function-key bar, not its value** -> [D-CHANFORREF](todo/done/D-CHANFORREF.md) <!-- item:done/D-CHANFORREF -->

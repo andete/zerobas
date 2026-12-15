@@ -2315,7 +2315,7 @@ evidence/clearcont_cf.ses	aeb3df074072				unknown
 evidence/clearhimem_probe.py	5ce574aa4d42				n/a	
 evidence/clearmax_probe.py	b63ba7915ec2				n/a	
 evidence/clearmax_run.out	b63ba7915ec2				unknown	
-evidence/clearmode_ref.out		python3 -		National_CF-3300	stated	file
+evidence/clearmode_ref.out	92d10708a83d	python3 -		National_CF-3300	stated	file
 evidence/clearopen_probe.py	9b8c0291e0d5				n/a	
 evidence/clearopen_run.out	9b8c0291e0d5				unknown	
 evidence/clearpool_off.py	c212f1fe015f				n/a	
@@ -2405,6 +2405,7 @@ evidence/copyverb_probe.py	3faaed1d7140				n/a
 evidence/copywild_kwtime.out	caae71d36a4c	tools/install-repack-machine.py	--merged build/zerobas-main-eu.rom --disk-rom build/disk.rom \	C-BIOS_MSX1_EU_REPACK_DISK	stated	file
 evidence/copywild_probe.py	ea50a6fe6654				n/a	
 evidence/copywild_run6.out	3146e8d6e54c				unknown	
+evidence/coremidi_stall.out		evidence/harness_tail.py	with ZEROBAS_COREMIDI=1 and =0; ZEROBAS_COREMIDI=1|0 ZEROBAS_REFCACHE=0 ZEROBAS_RECORDED=verify make graphics-acceptance		stated	file
 evidence/coshalfpi_measure.bas	d8a9dacdc00d				n/a	
 evidence/coshalfpi_measure.out	d8a9dacdc00d				unknown	
 evidence/crossabi_probe.py	a3c58dff63ac				n/a	

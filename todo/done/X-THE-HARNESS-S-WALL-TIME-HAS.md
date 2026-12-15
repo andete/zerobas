@@ -1,4 +1,4 @@
-- [ ] **Harness wall time has a ~5.7 s periodic stall costing ~50 % of an emulator gate; re-measure idle** Measured 2026-08-25, `evidence/harness_walltime.py`
+- [x] **Harness wall time has a ~5.7 s periodic stall costing ~50 % of an emulator gate; re-measure idle** Measured 2026-08-25, `evidence/harness_walltime.py`
       (attribution over a real probe) and `evidence/harness_tail.py` (minimal
       reproducer, phase-split).
       🤖 **AUTONOMOUS** — re-measure on an idle host first; feeds D-TESTSTRATEGY (marked 2026-12-05: its old marker came from TODO.md prose that followed its stub, not from the item)
@@ -43,3 +43,10 @@
       environment, including the battery's 476 s / 502 s and
       `graphics-acceptance`'s 347–373 s.
       🎚️ APPARATUS — harness stall
+      ✅ **FOUND AND REMOVED 2026-12-15** ([evidence/coremidi_stall.out](../../evidence/coremidi_stall.out)). The stall
+        survives an idle host (harness_tail: stalls at [0, 37], slowest 6 = 48 % of wall). A stalled openMSX, sampled,
+        sits in its startup MIDI scan: `MIDIGetNumberOfSources` -> CoreMIDI's first connection to the MIDI server,
+        waiting on its reply. So the cost is per launch on macOS, not the GUI. `omsx_preflight.guarded` now starts
+        openMSX with `probes/lib/omsx_nomidi.c` inserted (built once into build/), which answers the two device
+        counts with 0; `ZEROBAS_COREMIDI=1` keeps the real scan. harness_tail: mean 0.247 s -> 0.123 s, no stalls;
+        `graphics-acceptance` uncached 195 s -> 98 s, PASS both ways. Linux (CI) has no CoreMIDI and is unchanged.

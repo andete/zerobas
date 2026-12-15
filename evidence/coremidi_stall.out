@@ -1,0 +1,26 @@
+# openMSX launch stall: where it is and what removing it does (2026-12-15, macOS host)
+# command: sample <openmsx pid> 2 (a launch still running after 1.2 s); python3 evidence/harness_tail.py with ZEROBAS_COREMIDI=1 and =0; ZEROBAS_COREMIDI=1|0 ZEROBAS_REFCACHE=0 ZEROBAS_RECORDED=verify make graphics-acceptance
+
+## sampled stack of an openMSX stalled 5.69 s after launch (macOS sample, main thread)
+    1570 Thread_191907799   DispatchQueue_1: com.apple.main-thread  (serial)
+    + 1570 ???  (in openmsx)  0x558cf4
+    +   1570 MIDIGetNumberOfSources  (in CoreMIDI) + 72
+    +     1570 MIDIProcess::CheckInitialization(int&)  (in CoreMIDI) + 112
+    +       1570 MIDIProcessXPC::InitOnce()  (in CoreMIDI) + 72
+    +         1570 MIDIProcessXPC::Initialize()  (in CoreMIDI) + 172
+    +           1570 swix::connection::send_and_await_reply(swix::encode_message const&)  (in CoreMIDI) + 280
+    +             1570 xpc_connection_send_message_with_reply_sync  (in libxpc.dylib) + 284
+    +               1570 dispatch_mach_send_with_result_and_wait_for_reply  (in libdispatch.dylib) + 60
+    +                 1570 _dispatch_mach_send_and_wait_for_reply  (in libdispatch.dylib) + 548
+    +                   1570 mach_msg  (in libsystem_kernel.dylib) + 24
+    +                     1570 mach_msg_overwrite  (in libsystem_kernel.dylib) + 480
+    +                       1570 mach_msg2_internal  (in libsystem_kernel.dylib) + 76
+    +                         1570 mach_msg2_trap  (in libsystem_kernel.dylib) + 8
+
+## evidence/harness_tail.py, N=50, one case per launch
+ZEROBAS_COREMIDI=1 (real CoreMIDI scan): wall median 0.147s mean 0.247s max 5.701s; slowest 6 = 48% of total; stalls at [0, 37]
+ZEROBAS_COREMIDI=0 (omsx_nomidi stub):   wall median 0.119s mean 0.123s max 0.270s; slowest 6 = 12% of total; no stalls
+
+## ZEROBAS_REFCACHE=0 ZEROBAS_RECORDED=verify make graphics-acceptance
+stub:      graphics-acceptance: PASS  real 97.68 s
+real scan: graphics-acceptance: PASS  real 194.71 s

@@ -91,6 +91,7 @@ banner is the price, because a bypass nobody can see is worse than no guard.
 """
 from __future__ import annotations
 
+import hashlib
 import os
 import re
 import subprocess
@@ -338,11 +339,48 @@ def guarded(cmd):
         inserts from an `after`."""
     cmd = isolate(cmd)
     guard_cmd(cmd)
+    cmd = no_coremidi(cmd)
     # With ZEROBAS_EMU_SLOTS=N every emulator holds one of N host-wide slots while
     # it runs (probes/lib/emu_slot.py: flock + exec, same pid). Unset: argv unchanged.
-    if os.environ.get("ZEROBAS_EMU_SLOTS") and cmd and "openmsx" in os.path.basename(str(cmd[0])).lower():
+    if os.environ.get("ZEROBAS_EMU_SLOTS") and cmd and any("openmsx" in os.path.basename(str(c)).lower()
+                                                          for c in cmd[:3]):
         cmd = [sys.executable, os.path.join(os.path.dirname(os.path.abspath(__file__)), "emu_slot.py"), *cmd]
     return cmd
+
+
+_NOMIDI_SRC = os.path.join(os.path.dirname(os.path.abspath(__file__)), "omsx_nomidi.c")
+_NOMIDI = []
+
+
+def _nomidi_lib():
+    """the built omsx_nomidi.dylib, compiled once per source version into build/; None when it
+    cannot be built (no compiler), and then launches run as before"""
+    if not _NOMIDI:
+        lib = None
+        try:
+            src = open(_NOMIDI_SRC, "rb").read()
+            root = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+            lib = os.path.join(root, "build", f"omsx_nomidi-{hashlib.sha256(src).hexdigest()[:12]}.dylib")
+            if not os.path.exists(lib):
+                os.makedirs(os.path.dirname(lib), exist_ok=True)
+                part = f"{lib}.{os.getpid()}.part"
+                subprocess.run(["clang", "-dynamiclib", "-framework", "CoreMIDI", "-o", part, _NOMIDI_SRC],
+                               check=True, capture_output=True, timeout=120)
+                os.replace(part, lib)          # parallel launches: whole file or none
+        except (OSError, subprocess.SubprocessError):
+            lib = None
+        _NOMIDI.append(lib)
+    return _NOMIDI[0]
+
+
+def no_coremidi(cmd):
+    """On macOS, start openMSX with CoreMIDI's device counts answering 0 (omsx_nomidi.c says why).
+    ZEROBAS_COREMIDI=1 keeps the real scan."""
+    if (sys.platform != "darwin" or os.environ.get("ZEROBAS_COREMIDI") == "1" or not cmd
+            or "openmsx" not in os.path.basename(str(cmd[0])).lower()):
+        return cmd
+    lib = _nomidi_lib()
+    return ["/usr/bin/env", f"DYLD_INSERT_LIBRARIES={lib}", *cmd] if lib else cmd
 
 
 NO_SAVE = "set save_settings_on_exit false"
