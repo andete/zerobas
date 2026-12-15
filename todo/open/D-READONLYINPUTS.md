@@ -25,3 +25,8 @@
         the morning RED (`APPEARED .../logs/cloadverr-acceptance.log`).
       ➡️ Left: the per-file look at the 24 "no copy seen" launchers, the Tcl-prologue mounts and `omsx_run.py`'s CLI
         (evidence/readonlyinputs_inventory.md); the morning check now catches any of them that writes an input.
+      ⚖️ **A central copy in `omsx_preflight.guarded` was weighed 2026-12-15 and not taken yet:** it would cover every
+        own-command-line launcher at once, but guarded cannot see a launch end, so its copies stay until the process
+        exits (a 400-launch probe on a 720 KB image holds ~290 MB), and a probe that reads its image back by the
+        original path would silently read the untouched source. The morning check above catches any launcher that
+        writes an input; take the central copy if it ever does.
