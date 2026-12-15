@@ -1,4 +1,4 @@
-- [ ] **D-TRAPSISR — STRIG, SPRITE, INTERVAL and STOP traps run from H.TIMI, not the BIOS interrupt**
+- [x] **D-TRAPSISR — STRIG, SPRITE, INTERVAL and STOP traps run from H.TIMI, not the BIOS interrupt**
       🎚️ TIER 1 — faithfulness: core code on an extension hook, and the reason D-MOTORTIMI's disk claim would be lost.
       🤖 **AUTONOMOUS** — Joost 2026-12-11: "hooks are for extensions, not for core code"; staged in zerobas as a
         cbios-repack patch written as the C-BIOS change itself (keyint's `TODO: Check sprite collision, Update
@@ -68,3 +68,6 @@
         - C-BIOS: the patch is written as the C-BIOS change; lifting it is Joost's.
       🏁 DONE WHEN: zerobas writes no hook cell, H.TIMI reads `C9 C9 C9 C9 C9` after boot on the diskless machine,
         and every trap gate agrees with the VG-8020.
+      ✅ **CLOSED 2026-12-15:** the done-when holds on tree c32513f2b -- no BASIC or sub-ROM source writes H.TIMI or
+        H.KEYI (only sysvars.inc names them), and the nine trap gates are verified against tests/recorded on every
+        push (CI green). Lifting traps-bios.patch into C-BIOS stays Joost's.

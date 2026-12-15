@@ -1,4 +1,4 @@
-- [ ] **D-FOREIGNCHAN — Disk file channels under a foreign BASIC (OPEN, PRINT #): measure and price first**
+- [x] **D-FOREIGNCHAN — Disk file channels under a foreign BASIC (OPEN, PRINT #): measure and price first**
       🎚️ TIER 6 — every edge (filed 2026-12-03): split out of D-FOREIGNBASIC by Joost's scope ruling.
       🤖 **AUTONOMOUS** — measure the whole chain, then build it one hook family per slice (Joost 2026-12-08, below).
       🧭 **JOOST 2026-12-03 ("Verbs now, channels later"):** on a foreign BASIC (the VG-8020 with this ROM as a cartridge)
@@ -485,3 +485,6 @@
         cas-ascii, eofcas, input, inputary, inpredo, inputdn, seqmix, diskascii, input-devices, programs).
         docs/keywords/INPUT.md: its "cassette drops what follows the quote" Difference was stale since 2026-11-07
         (casquote: all 9 rows SAME) -- removed. **Move 4 is moot (2026-12-10, by reading): the LOAD family's conversion (79d936670) left the line walk to BASIC itself; the disk ROM holds no post-LOAD walk or tok_payload. Remaining from the classification: the `bl_sp` / LF-blank rows above.**
+      ✅ **CLOSED 2026-12-15:** every hook family is converted (the "Next: BAKU, BSAVE / BLOAD, MERGE" line above
+        was done 2026-12-09), the channel calbak glue is gone (calbak remains for the key wait and the error text
+        only), and foreignbasic-acceptance on tree c32513f2b: 48 rows SAME, 0 OPEN, 0 wrong, PASS.
