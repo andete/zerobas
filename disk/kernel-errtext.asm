@@ -21,7 +21,8 @@ ms_pard:
                 and     $DF                 ; upper case
                 sub     'A'
                 cp      2
-                jp      nc,mpd_no           ; not A: or B:
+                jp      nc,fbp_baddrv       ; not A: or B: one character and `:` (Q:, 1:, C:): Bad drive
+                                            ; name, as the CF-3300 and the NMS 1200 answer (evidence/AE_namescout.out)
                 inc     a
                 push    af
                 call    mpd_div
@@ -398,9 +399,8 @@ dir_index:
                 add     hl, hl              ; H = offset / 32
                 ex      de, hl              ; HL = the sector, D = offset / 32
                 ld      bc, (FAT_FIRSTROOT)
-                or      a
-                sbc     hl, bc              ; L = the sector's index in the root
                 ld      a, l
+                sub     c                   ; A = the sector's index in the root (HL is dead after)
                 add     a, a
                 add     a, a
                 add     a, a
@@ -740,9 +740,6 @@ hl_cmp_de:                                  ; also zb_host_cmp's tail
                 or      a
                 sbc     hl, de
                 ret
-mpd_no:                                     ; one character and `:` but not A: / B: (Q:, 1:, C:): Bad drive
-                ld      a,62                ; name, as the CF-3300 and the NMS 1200 answer (evidence/AE_namescout.out)
-                jp      hk_err_exit
 ; ms_node -- H.NODE: the default drive, 0. Contract: disk/docs/hooks/H.NODE.md.
 ms_node:
                 xor     a

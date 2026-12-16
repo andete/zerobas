@@ -88,8 +88,7 @@ wrblk_rs_ok:
                 ; Byte transfer: start = RR * RS, budget = (HL * RS) & $FFFF, one sector a step. WRBLK_REC holds the
                 ; 24-bit byte offset, WRBLK_CNT the bytes still to write. RS = 1 (MSX-DOS1's ordinary block-I/O idiom) takes
                 ; one cluster for 256 bytes, as the CF-3300. Nothing here touches WBUF before the loop.
-                ; Evidence: probes/disk/disk_probe_wrblk_alt.py.
-                ld      de, (WRBLK_RS)
+                ; Evidence: probes/disk/disk_probe_wrblk_alt.py. DE = RS still (wrblk_huge keeps it).
 ; HL := (HL * DE) & $FFFF, MSB-first shift-and-add: the byte budget. Trashes A, BC, DE.
                 ld      b, h
                 ld      c, l                ; BC = the multiplicand

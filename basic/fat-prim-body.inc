@@ -128,7 +128,7 @@ fat_mount:
                 ld      a, h
                 xor     2
                 or      l
-                jp      nz, fat_mount_bad   ; must be $0200 = 512
+                jr      nz, il_bad          ; must be $0200 = 512
                 ld      a, (FAT_MBUF + BPB_SECPERCLUS)
                 ld      (FAT_SECPERCLUS), a
                 ld      c, a                ; C = SPC for fm_div (nothing below touches C, hl_x32 included)
@@ -170,8 +170,7 @@ fm_fatacc:
                 ld      de, 2               ; DE accumulates 2 + dataSectors / secPerClus
                 ; FLOOR(data sectors / SPC), as the FAT spec counts clusters: a count that
                 ; is not a multiple of SPC must not wrap (it would never reach exactly 0).
-                ; B = 0 on exit from the djnz above.
-                ld      b, 0                ; BC = SPC
+                ; B = 0 on exit from the djnz above, so BC = SPC.
                 or      a                   ; Cy = 0; it stays 0 on every pass that loops
 fm_div:
                 sbc     hl, bc
@@ -213,6 +212,7 @@ img_load:
                 dec     hl                  ; 1..3 -> 0..2
                 ld      a, h
                 or      a
+il_bad:
                 jr      nz, fat_mount_bad
                 ld      a, l
                 cp      3
@@ -729,14 +729,15 @@ ffds_nopad:
                 ld      a, h
                 or      l
                 jr      z, ffds_alloc       ; no cluster yet -> allocate the first
+                ld      a, (FAT_SECPERCLUS)
+                ld      d, a
                 ld      a, (FWR_SECIDX)
-                ld      hl, FAT_SECPERCLUS
-                cp      (hl)
+                cp      d
                 jr      c, ffds_haveclus    ; room in the current cluster
 ffds_alloc:
                 ; allocate a new cluster (first one, or chain extension). The mark and
-                ; the link only dirty the image (fat_write_fat_entry).
-                ld      hl, (FWR_CLUS)      ; from the file's last cluster (0: a new file)
+                ; the link only dirty the image (fat_write_fat_entry). HL = FWR_CLUS, the file's
+                ; last cluster (0: a new file), on both ways here.
                 push    hl                  ; (fat_alloc_cluster does not write FWR_CLUS)
                 call    fat_alloc_cluster
                 pop     de                  ; DE = the previous cluster

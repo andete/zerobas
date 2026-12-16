@@ -475,7 +475,7 @@ hkc_differ:     ld      hl,COPY_SRC
                 call    fat_delete          ; an old destination; Cy = 1 "none" is fine
                 ld      hl,DISK_FCB_NAME
                 call    fat_dir_create
-                jp      c,hkc_io
+                jr      c,hkc_iojp
                 call    wr_reset            ; also FWR_BUFLEN := 0: a fresh destination
                 ld      hl,(COPY_CLUS)
                 ld      (FAT_FIRSTCLUS),hl
@@ -494,12 +494,12 @@ hkc_loop:
                 ld      a,(COPY_LEFT+2)
                 or      a
                 jr      nz,hkc_n            ; >= 65536 left: a whole sector
-                or      a
-                sbc     hl,de
+                sbc     hl,de               ; (Cy = 0: the `or a`)
+                add     hl,de               ; HL = left again, Cy = left < 512
                 jr      nc,hkc_n            ; >= 512 left: a whole sector
-                ld      de,(COPY_LEFT)      ; the tail: n = left
-hkc_n:          ld      (FWR_BUFLEN),de
-                ld      hl,(COPY_LEFT)      ; left -= n
+                ld      d,h
+                ld      e,l                 ; the tail: n = left
+hkc_n:          ld      (FWR_BUFLEN),de     ; (HL = left on every way here)
                 or      a
                 sbc     hl,de
                 ld      (COPY_LEFT),hl
@@ -513,9 +513,10 @@ hkc_nb:         ld      hl,(FWR_BYTES)      ; FWR_BYTES += n
                 ld      hl,FWR_BYTES+2
                 inc     (hl)
 hkc_fl:         call    fat_flush_data_sector   ; allocates/extends, writes FAT_DBUF
-                jp      c,hkc_io
+                jr      c,hkc_iojp
                 jr      hkc_loop
 hkc_fin:        call    fat_dir_update      ; true size + first cluster
+hkc_iojp:
                 jp      c,hkc_io
                 ; the CF-3300's COPY carries the source's time/date to the destination (a source dated 0 copies as 0), where
                 ; fat_dir_update just stamped 0821h. Patch the entry in the buffer fat_dir_update wrote, and write it once more.
@@ -525,10 +526,8 @@ hkc_fin:        call    fat_dir_update      ; true size + first cluster
                 ex      de,hl               ; DE -> the entry's +22
                 ld      hl,COPY_STAMP
                 call    copy4
-                ld      de,(FWR_DIRSEC)
-                ld      hl,FAT_MBUF
-                call    write_sector
-                jp      c,hkc_io
+                call    fdir_wrback         ; FAT_MBUF to FWR_DIRSEC once more
+                jr      c,hkc_iojp
 bsr_eof:                                    ; (also SEQREAD's end-of-file, bdos_seqread_body)
                 ld      a,1                 ; copied
                 ret

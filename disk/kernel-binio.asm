@@ -60,10 +60,12 @@ mdv_out:
 ; word (FRMQNT: -32768..65535), through a pointer kept on the stack. The statement ends through fb_stmt_end.
 bsv_go:
                 ei
-                ld      de,0
-                ld      (BSV_ARG),de        ; BLOAD's offset unless given (the stub is spent)
                 ld      de,BSV_ARG
                 push    de                  ; [the next address's word]
+                xor     a
+                ld      (de),a
+                inc     de
+                ld      (de),a              ; BSV_ARG := 0, BLOAD's offset unless given (the stub is spent)
 bsv_opt:
                 call    skip_sp
                 cp      ','

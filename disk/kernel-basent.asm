@@ -152,14 +152,14 @@ basent_body:
                 ld      l, 'B'
                 cp      low DOS_SIG         ; 'D': DOS_SIG and DOS_TRY share it
                 ld      a, h
-                ld      h, 'B'              ; 'B','B': from a running program
-                jr      nz, bb_mark
+                jr      nz, bb_b            ; 'B','B': from a running program
                 cp      high DOS_SIG
                 ld      h, 'A'
                 jr      z, bb_mark          ; 'B','A': from MSX-DOS
                 cp      high DOS_TRY
                 ld      h, 'D'
                 jr      z, bb_mark          ; 'B','D': from a boot loader
+bb_b:
                 ld      h, 'B'
 bb_mark:
                 call    dbuf_drop           ; the trampoline goes over the held sector
@@ -404,11 +404,11 @@ ms_nofo:
                 inc     hl
                 ld      a,(hl)
                 cp      $92
-                jp      nz,hkd_syn          ; Syntax error
+                jr      nz,hsy_syn          ; Syntax error
                 inc     hl
                 call    skip_sp
                 cp      $EF                 ; `=`
-                jp      nz,hkd_syn
+                jr      nz,hsy_syn
                 inc     hl
                 ld      ix,$542F            ; FRMQNT: DE = the value
                 call    CALBAS
@@ -443,7 +443,7 @@ bld_lp:
                 push    hl
                 call    fat_io_getbyte
                 pop     hl
-                jp      c,bin_end           ; the file ends early
+                jr      c,bld_end           ; the file ends early
                 ld      b,a
                 ld      a,(BSV_FL)
                 and     2
@@ -459,6 +459,7 @@ bld_ram:
                 add     hl,de
                 inc     hl
                 jr      nz,bld_lp
+bld_end:
                 jp      bin_end
 ; nm_cmp -- Z iff PROCNM holds the 0-terminated 6-letter name at DE (7 bytes compared).
 nm_cmp:
@@ -487,15 +488,15 @@ fdc_seek:
                 ld      (FDC_DATA), a
                 ld      a, CMD_SEEK
                 jp      fdc_cmd         ; fdc_restore's store
-; fcb_size_keep -- FCB (IX) +16..19 := BDOS_WRBYTES, the file's size so far. Clobbers HL.
+; fcb_size_keep -- FCB (IX) +16..19 := BDOS_WRBYTES, the file's size so far. Clobbers BC, DE, HL, F.
 fcb_size_keep:
-                ld      hl, (BDOS_WRBYTES)
-                ld      (ix+16), l
-                ld      (ix+17), h
-                ld      hl, (BDOS_WRBYTES + 2)
-                ld      (ix+18), l
-                ld      (ix+19), h
-                ret
+                push    ix
+                pop     de
+                ld      hl, 16
+                add     hl, de
+                ex      de, hl              ; DE = FCB+16
+                ld      hl, BDOS_WRBYTES
+                jp      copy4
                 ds      $5FE5 - $, $00
                 ret                     ; $5FE5: a kernel entry with no body: returns at once
 ; --- the RANDOM record writer (own code) ---

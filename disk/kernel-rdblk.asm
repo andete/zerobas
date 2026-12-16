@@ -93,7 +93,7 @@ k47b2_xfer_recdone:
                 ; one exit: both A values meet here
 k47b2_ok:
                 xor     a                   ; A = $00: all requested records delivered
-                jr      k47b2_return
+                db      $01                 ; ld bc,nn: skips the next load (k47b2_return sets BC)
 k47b2_eof:
                 ld      a, 1                ; A = $01: EOF first
 k47b2_return:
@@ -565,14 +565,12 @@ dsel_bdos:
                 ld      a, (CURDRV_CELL)
                 inc     a                   ; the default: the current drive
 dsb_named:
-                push    af
+                ld      h, a                ; (H: every caller has HL trashed or saved)
                 in      a, ($A8)
                 and     3                   ; page 0's primary slot: 0 = the BIOS
-                jr      nz, dsb_dos
-                pop     af
-                jp      drv_select          ; BASIC: the DSKIB prompt
+                ld      a, h
+                jp      z, drv_select       ; BASIC: the DSKIB prompt
 dsb_dos:
-                pop     af
                 cp      3
                 ret     nc
                 dec     a                   ; 0 A:, 1 B:

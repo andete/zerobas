@@ -68,3 +68,9 @@
         #11 #13 #14, slice B #13, slice C #1 #9 #12 -- the $75A5 region's pad 7 -> 37 B. The D-DISKREREAD reserve's
         "three inline fat_locate copies" were already gone (D-COPYSLOW's RAM FAT image). Spent at once: D-CTLOUTPUT's
         ^C (cc_basic, 11 B). Open rows: the list; slice A #3 (br_mainin_tmpl) moves RAM addresses -- its own slice.
+      ✅ **THE THIRD RE-READ PASS (2026-12-16, Joost: "go ahead with carving room for D-FCBDEVNAMES"): 118 B.**
+        Four read-only reviewers again; each row re-checked against the source and applied alone with a real rebuild
+        (evidence/carve_apply.py). Rows and status: [`FCBDEV_carve_candidates.md`](../../evidence/FCBDEV_carve_candidates.md).
+        The pads 164 -> 282 B: $7FC0 76 (64 of it the FDC window), $75A5 35, $5FE5 24, $4E4B 21, $5C11 18, $53A7 17.
+        Unit tests, the disk and no-disk acceptance suites, the BDOS and DOS-session suites green. Open rows: slice A #7,
+        B #14 / #14b, C #5, D #4 (about 10 B).

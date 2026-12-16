@@ -25,5 +25,7 @@
         zerobas: every FOPEN A=FF; FMAKE makes a disk file "NUL", which then serves both reads ("XYZ").
         Not yet measured: a name with an extension (CON.TXT) or a drive (A:CON); RDSEQ / WRSEQ / RDRND / WRRND /
         FCLOSE on a device; how a CON read ends (fewer keys, ^Z, a longer HL); AUX / PRN reads.
-        ➡️ ROOM FIRST: the disk ROM has 0 B; the name match, the FOPEN / FMAKE fill and the device arm of the
-        block / sequential calls are a few hundred bytes. Carve the disk ROM for them (it is the hard budget).
+        ➡️ ROOM: carved 2026-12-16 (D-DISKCARVE's third re-read pass): the pads went 164 -> 282 B, in pieces of
+        35 B ($75A5), 24 ($5FE5), 21 ($4E4B), 18 ($5C11), 17 ($53A7) and 12 usable before the FDC window. The
+        feature (~180-200 B) has to be split across them with `call`s; the name table and match go where fopen_fill_body
+        can reach them.

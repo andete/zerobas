@@ -691,8 +691,7 @@ wrrnd_ext:                                  ; (a record past 1 MB: wrblk_huge an
                 jr      z, wrrnd_ok
                 ld      h, 0                ; a refused WRRND answers as the CF-3300's:
                 ld      l, a                ; HL = A (L 1 on a full disk; an I/O error's L is unmeasured)
-                push    af                  ; and CR := r0 as on success
-                ld      a, (ix+33)
+                ld      a, (ix+33)          ; and CR := r0 as on success
                 ld      (ix+32), a
-                pop     af
+                ld      a, l                ; (F: the `or a`'s still)
                 jr      rrnd_finish

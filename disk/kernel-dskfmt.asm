@@ -376,14 +376,9 @@ cc_prn:         sub     $0E                 ; ^N 0, ^P 2 (no borrow: CF = 0)
                 rra                         ; ^N 0, ^P 1 -- the CF-3300's values
                 ld      (PRN_ECHO), a
                 jr      cc_get
-cc_erase:       ld      hl, CONIN_COUNT     ; ^U / ESC: un-echo and drop every stored key
-                ld      a, (hl)
-                or      a
-                jr      z, cc_get
-                dec     (hl)
-                ld      hl, cinl_bs
-                call    fmt_pr
-                jr      cc_erase
+cc_erase:       call    cinl_erase1         ; ^U / ESC: un-echo and drop every stored key
+                jr      nc, cc_erase
+                jr      cc_get
 ; dskio_verify -- with VERIFY on (VERIFY_F), read the sector just written back and hand its
 ; result to the write, as the CF-3300 does (9 READs to 9 WRITEs measured; the count is what
 ; matters, not the order). The data lands in this ROM's own page, so the stores are dropped.

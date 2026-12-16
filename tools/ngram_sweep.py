@@ -82,9 +82,13 @@ def size_of(mn, ops):
     return None
 
 
+# `--dirs disk` sweeps the disk ROM's sources instead (disk/*.asm; its scarce pool is all of it).
+SWEEP_DIRS = ("basic", "sub")
+
+
 def parse():
     out = []
-    for p in sorted(ROOT.glob("basic/*.asm")) + sorted(ROOT.glob("sub/*.asm")):
+    for p in [f for d in SWEEP_DIRS for f in sorted(ROOT.glob(f"{d}/*.asm"))]:
         rel = str(p.relative_to(ROOT)); lab = None
         for n, raw in enumerate(p.read_text().splitlines(), 1):
             line = strip_comment(raw)
@@ -183,9 +187,12 @@ def _selftest():
 def main(argv):
     if "--selftest" in argv:
         return _selftest()
+    global SWEEP_DIRS
+    if "--dirs" in argv:
+        SWEEP_DIRS = tuple(argv[argv.index("--dirs") + 1].split(","))
     seq = parse()
     print(f"D-NGRAM — exact repeated instruction sequences across "
-          f"basic/ + sub/ ({sum(1 for x in seq if x[0]=='I')} instructions)\n")
+          f"{' + '.join(d + '/' for d in SWEEP_DIRS)} ({sum(1 for x in seq if x[0]=='I')} instructions)\n")
     # a sequence may not span a LABEL: another entry path would enter mid-body
     runs, cur = [], []
     for kind, rel, n, key, sz, mn in seq:

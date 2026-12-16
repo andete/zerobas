@@ -161,12 +161,10 @@ mpd_ret:
 ;   out  GP_RECNO (4 B) = the record 0 .. 2^32-1
 ;   raises 13 (a string), 6 out of the domain. Clobbers A, BC, DE, HL, IX and the alternate set.
 rnd_parse:
-                ld      a, (FACTYP)
-                cp      3
-                ld      a, 13               ; a string: Type mismatch
-                jp      z, hdg_raise
                 ld      de, (FAC+2)         ; an int's value
                 ld      a, (FACTYP)
+                cp      3
+                jr      z, rnp_tm           ; a string
                 cp      2
                 jr      nz, rnp_flt
                 ld      a, d                ; an int: -32767..-1 IS n + 65536
@@ -179,8 +177,12 @@ rnp_store:
                 ld      (GP_RECNO), hl
                 ld      (GP_RECNO+2), de
                 ret
+rnp_tm:
+                ld      a, 13               ; Type mismatch
+                jr      rnp_raise
 rnp_ovf:
                 ld      a, 6
+rnp_raise:
                 jp      hdg_raise
 ; dskrst_fl -- BDOS DSKRST ($0D, $509F): writes a dirty FAT image back (img_flush; a failure
 ; is DISKVE's under MSX-DOS) before w50a9_stub's answer. BC kept; clean, only A / F move, and
@@ -396,14 +398,14 @@ fat_rootsecs:
 ; disk command's time. When the caller had interrupts on (FDC_IFF != 0) and windowed tries
 ; remain, the wait opens a one-instruction interrupt window per poll. An interrupt landing
 ; as the first DRQ arrives can cost a byte (Lost Data); that attempt is re-issued
-; (fdc_lostwin), still windowed, up to FDC_WINMAX times; the attempt after them waits masked.
+; (fdc_xfer), still windowed, up to FDC_WINMAX times; the attempt after them waits masked.
 ; A masked caller (the MSX-DOS boot) never opens a window, and neither does MSX-DOS itself
 ; (page 0 is RAM there, not the BIOS).
 
 ; fdc_xfer -- issue Type II command A (CMD_READ / CMD_WRITE) and move its 512 bytes at HL, through the transfer
 ; block: run here (IY = FDC_STATUS, the registers in page 1) or as its copy at XFER (IY = FDC_STATUS + $4000;
 ; dskio_route chose). Then the command's end and its status: a write-protected disk answers A = 0 first; Lost Data
-; under a window re-issues (fdc_lostwin); else fwd_nowin's code. Out Cy = 0, A = 0 clean; Cy = 1, A = the DSKIO
+; under a window re-issues; else fwd_nowin's code. Out Cy = 0, A = 0 clean; Cy = 1, A = the DSKIO
 ; code. Keeps BC, DE (the sector and track a retry needs). Windows only from this ROM: with the slots switched an
 ; interrupt's slot restore would undo them.
 fdc_xfer:
@@ -442,42 +444,27 @@ fx_end:
                 bit     6, a                ; ST_WP
                 jr      z, fx_errs
                 xor     a                   ; A = 0: write protected
-                scf
-                jr      fx_out
+                jr      fwn_e               ; Cy = 1
 fx_errs:
                 and     ST_NOTRDY + ST_RNF + ST_CRC + ST_LOST
                 jr      z, fx_out           ; A = 0, Cy = 0
                 ld      b, a                ; the error bits
-                call    fdc_lostwin         ; Z: lost under a window, HL the buffer again
-                ld      a, c
-                jr      z, fx_issue
-                call    fwd_nowin
-fx_out:
-                pop     de
-                pop     bc
-                ret
-
-; fdc_lostwin -- B = a failed transfer's error bits. Z (and one windowed try
-; spent, HL = the buffer again) iff it was LOST DATA under a window; NZ otherwise.
-fdc_lostwin:
-                ld      a, b
+                ; LOST DATA under a window: spend one windowed try and re-issue the command (C) with HL
+                ; the buffer again; anything else decodes below.
                 and     ST_LOST
-                jr      z, flw_no
+                jr      z, fwd_nowin
                 ld      a, (FDC_IFF)
                 dec     a                   ; FDC_IFF 1 .. 2 * FDC_WINMAX -> 0 .. (0 wraps high)
                 cp      2 * FDC_WINMAX
-                jr      nc, flw_no
+                jr      nc, fwd_nowin
                 add     a, 3                ; FDC_IFF += 2 net
                 ld      (FDC_IFF), a
                 ld      hl, (FDC_DEST)
-                xor     a               ; Z: re-issue
-                ret
-flw_no:
-                or      1               ; NZ: decode the error as before
-                ret
+                ld      a, c
+                jr      fx_issue
 
 ; fwd_nowin -- B = the FDC error bits: A = the DSKIO code (not ready 2, record not found 8,
-; CRC 4, else lost data / other 12), Cy = 1; B kept.
+; CRC 4, else lost data / other 12), Cy = 1; B kept. Falls into fx_out.
 fwd_nowin:
                 ld      a, 2            ; not ready
                 bit     7, b            ; ST_NOTRDY
@@ -491,30 +478,10 @@ fwd_nowin:
                 ld      a, 12           ; lost data / other
 fwn_e:
                 scf
+fx_out:
+                pop     de
+                pop     bc
                 ret
-; fx_chk -- FOPEN refuses an extent the file lacks. Extent EX (+12) opens when the record count
-; ceil(size / 128) >= EX * 128, i.e. (size + 127) >> 14 >= EX, as the CF-3300 (16256 bytes refused,
-; 16257 opened at EX 1). A refusal drops the return and answers as a miss (ds_none: A $FF, HL
-; $00FF, Cy). EX 0: nothing. Keeps HL (the entry); clobbers A, F.
-fx_chk:
-                ld      a, (ix+12)
-                or      a
-                ret     z
-                push    hl
-                ld      hl, (FAT_FILESIZE + 1)  ; HL = size >> 8
-                ld      a, (FAT_FILESIZE)
-                add     a, 127
-                jr      nc, fxc_n
-                inc     hl                  ; HL = (size + 127) >> 8
-fxc_n:
-                add     hl, hl
-                add     hl, hl              ; H = (size + 127) >> 14
-                ld      a, h
-                pop     hl
-                cp      (ix+12)
-                ret     nc                  ; records >= EX * 128: it opens
-                pop     af                  ; fopen_fill_body's return: dropped
-                jp      ds_none
 ; the RANDOM record reader (disk/kernel-chanrand.asm ms_dget)
 ; IX = the channel's FCB row.
 
@@ -984,6 +951,7 @@ fb_fname:
                 ret     nc
 fbf_bad:
                 ld      a, 56               ; Bad file name
+fbf_raise:
                 jp      hk_err_exit
 ; fb_fstr -- fb_fname's first half (FILES parses the name its own way): FRMEVL / FRESTR at HL, the string
 ; copied to SECTOR_BUF and closed with a `"`. out HL = SECTOR_BUF, DE = the text past the expression.
@@ -1013,7 +981,7 @@ fbf_empty:
                 ret
 fbp_baddrv:
                 ld      a, 62               ; Bad drive name
-                jp      hk_err_exit
+                jr      fbf_raise
 ; fb_parse -- parse_disk_fcb: an optional "X:" (A / B, case-insensitive; else 62), then fb_83 (falls into it).
 ; out CF = a malformed name (fb_fname raises 56).
 fb_parse:
@@ -1419,24 +1387,44 @@ fopen_fill_body:
                 xor     a
                 ld      (ix+14), a          ; +14 unconditional pre-search clear (§0.1 facts 2/3)
                 call    mnt_find            ; HL = &matched dirent (a miss -> fren_miss)
-                call    fx_chk              ; an extent the file lacks -> ds_none (HL kept)
+                ; FOPEN refuses an extent the file lacks. Extent EX (+12) opens when the record count
+                ; ceil(size / 128) >= EX * 128, i.e. (size + 127) >> 14 >= EX, as the CF-3300 (16256 bytes
+                ; refused, 16257 opened at EX 1); a refusal answers as a miss (ds_none: A $FF, HL $00FF, Cy).
+                ld      a, (ix+12)
+                or      a
+                jr      z, ffb_ex0          ; EX 0: nothing to check
+                push    hl
+                ld      hl, (FAT_FILESIZE + 1)  ; HL = size >> 8
+                ld      a, (FAT_FILESIZE)
+                add     a, 127
+                jr      nc, fxc_n
+                inc     hl                  ; HL = (size + 127) >> 8
+fxc_n:
+                add     hl, hl
+                add     hl, hl              ; H = (size + 127) >> 14
+                ld      a, h
+                pop     hl
+                cp      (ix+12)
+                jp      c, ds_none          ; records < EX * 128: refused
+ffb_ex0:
                 call    fcb_dirloc          ; +25 := the entry's index
                 ; date/time (§0.1 addendum, FAT12 dir-entry layout):
                 ; FCB+20/21 := dirent+24/25 (date), FCB+22/23 := dirent+22/23 (time)
                 ; -- a word swap vs. the dirent's time-then-date order, not a 4-byte copy.
                 ld      de, 22
                 add     hl, de              ; HL -> dirent+22 (time word)
-                ld      a, (hl)
-                ld      (ix+22), a
-                inc     hl
-                ld      a, (hl)
-                ld      (ix+23), a
-                inc     hl                  ; HL -> dirent+24 (date word)
-                ld      a, (hl)
-                ld      (ix+20), a
-                inc     hl
-                ld      a, (hl)
-                ld      (ix+21), a
+                push    hl
+                push    ix
+                pop     hl
+                add     hl, de
+                ex      de, hl              ; DE -> FCB+22
+                pop     hl
+                call    ldi2                ; +22/23 := the time; HL -> dirent+24 (date word)
+                dec     de
+                dec     de
+                dec     de
+                dec     de                  ; DE -> FCB+20
+                call    ldi2                ; +20/21 := the date (BC is free: hfr_copy reloads it)
                 ; +15 record count = ceil(size/128), capped at 128 ($80). Computed as
                 ; (size + 127) >> 7 with every carry (any high bit) capping: 0 -> 0, $4000 -> $80,
                 ; $4001 / $7F81 / $FF81 / >= 64 KB -> $80, as the CF-3300 does. B / DE are

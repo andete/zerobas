@@ -94,7 +94,7 @@ hkn_a:
                 jr      hkn_done
 hkn_open:                                   ; shared by KILL's and COPY's open arms
                 ld      a,64                ; `File still open`
-                jr      hkn_err
+                db      $01                 ; ld bc,nn: skips the next load (BC is dead to hk_err_exit)
 hkn_exists:
                 ld      a,65                ; `File already exists`
 hkn_err:
@@ -286,7 +286,7 @@ hkf_run:
                 ld      (DISKOP_OP),a       ; op, sink and layout
                 call    hkf_body            ; writes DISKOP_STATUS itself
                 ld      a,(DISKOP_STATUS)
-                jp      hkn_done            ; 0 none -> 53 / 1 -> the next statement / 2 -> the pending code
+                jr      hkc_done            ; (-> hkn_done) 0 none -> 53 / 1 -> the next statement / 2 -> the pending code
 
 ; --- hkf_body: the root-directory walk and the 8.3 emit (disk/docs/hooks/H.FILE.md) ---
 ;

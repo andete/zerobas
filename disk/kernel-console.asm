@@ -156,7 +156,7 @@ mfl_item:
                 or      a
                 sbc     hl,de               ; CF iff it runs past the record
                 ld      a,50                ; Field overflow
-                jp      c,hk_err_exit
+                jr      c,hdg_raise
                 pop     hl
                 jr      mfl_item
 mfl_syn:
@@ -210,49 +210,40 @@ ms_lset:
                 ld      h,(hl)
                 ld      l,a
                 ex      de,hl               ; DE = the target's bytes
-                ld      a,b
-                or      a
-                jr      z,mls_done          ; an empty target: nothing
                 ld      a,c
                 cp      b
                 jr      c,mls_short
-                ld      c,b                 ; a longer source: its first B bytes
+                ld      c,b                 ; a longer source: its first B bytes (an empty target: none)
 mls_short:
+                ld      a,b
+                sub     c
+                ld      b,a                 ; B = the blanks
                 ld      a,(LRSET_JUST)
                 or      a
-                jr      z,mls_copy          ; LSET: the bytes first
-mls_pad:
-                ld      a,b
-                cp      c
-                jr      z,mls_copy          ; RSET: the blanks first
-                ld      a,' '
-                ld      (de),a
-                inc     de
-                dec     b
-                jr      mls_pad
+                call    nz,mls_bl           ; RSET: the blanks first (B := 0)
+                inc     c
 mls_copy:
-                ld      a,c
-                or      a
-                jr      z,mls_tail
+                dec     c
+                jr      z,mls_end
                 ld      a,(hl)
                 ld      (de),a
                 inc     hl
                 inc     de
-                dec     b
-                dec     c
                 jr      mls_copy
-mls_tail:
-                ld      a,b
-                or      a
-                jr      z,mls_done
+mls_end:
+                call    mls_bl              ; LSET: the blanks after the bytes
+                pop     hl                  ; the text past the statement
+                jp      fb_stmt_end
+; mls_bl -- B blanks at DE (DE advances; B := 0).
+mls_bl:
+                inc     b
+mbl_lp:
+                dec     b
+                ret     z
                 ld      a,' '
                 ld      (de),a
                 inc     de
-                dec     b
-                jr      mls_tail
-mls_done:
-                pop     hl                  ; the text past the statement
-                jp      fb_stmt_end
+                jr      mbl_lp
 mls_tm:
                 ld      a,13                ; Type mismatch
 hdg_raise:
@@ -340,8 +331,7 @@ login_shift:
 login_bits_done:
                 dec     hl
                 ld      a, l                ; A := (1<<DRVCNT)-1 (fits one byte for DRVCNT<8)
-                ld      b, 0                ; B := 0 (LOGIN exit contract)
-                ret
+                ret                         ; B = 0 (LOGIN exit contract): the djnz's, or the jr z's
 hkm_io:         ld      a,2
                 jp      hkm_out
 ; msn_nowild -- HL = past the 11-byte name just copied: a `?` or `*` in it is 56, Bad file name, as the
@@ -354,8 +344,9 @@ mnw_lp:
                 dec     hl
                 ld      a,(hl)
                 cp      '?'
-                jp      z,fbf_bad
+                jr      z,mnw_bad
                 cp      '*'
+mnw_bad:
                 jp      z,fbf_bad
                 djnz    mnw_lp
                 ret

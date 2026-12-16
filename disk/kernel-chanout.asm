@@ -85,9 +85,10 @@ dop_link:
                 push    ix
                 pop     de
                 inc     hl
-                call    st_de               ; block +1..+2 := the FCB
-                call    dout_pos
-                dec     hl                  ; +5 .. +8 := 0, the position (+6) among them: BASIC reads +8 for
+                call    st_de               ; block +1..+2 := the FCB; HL = block +2
+                inc     hl
+                inc     hl
+                inc     hl                  ; +5 .. +8 := 0, the position (+6) among them: BASIC reads +8 for
                 ld      b, 4                ; the file's column (PRINT #'s commas and TAB), and the reference's
 dlk_z:                                      ; open clears all four in every mode
                 ld      (hl), 0
@@ -293,8 +294,7 @@ wrblk_fcbstate:
                 call    root_pos_ix         ; the entry's root index (ix+25)
                 ld      (BDOS_DIRSEC), de
                 ld      (BDOS_DIROFF), hl
-                or      a                   ; CF clear
-                ret
+                ret                         ; CF = 0: hl_x32 of an index below 16 does not carry
 ; dwr_fail -- a record write failed. SAVE ,A's file (FCB #0) on a full disk keeps what is already on it:
 ; the CF-3300 stamps the file with the records that fit (measured), from FCB #0, whose size is the records
 ; written. Any other failure raises with the chain kept: the file is still open.

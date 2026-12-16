@@ -82,10 +82,7 @@ dirioin_done:
                 call    pg0_mainrom_out
                 ei
                 pop     af
-                pop     bc                  ; bios_in's order
-                pop     de
-                pop     hl
-                ret
+                jp      dbf_out             ; bios_in's order
 ; TAB expansion and the $F237 logical-column bookkeeping. The per-char emit
 ; (conout_emit_e) sits above the FDC window and is reached by absolute call.
 ; Contract: char in E, A := E.
@@ -166,9 +163,9 @@ conin_line_body:
                 push    hl
                 ld      (CONIN_BUF), de     ; stash buffer base (pg0_mainrom_* clobbers D/E)
                 ld      a, (de)
-                ld      (CONIN_MAX), a      ; max length = buf[0]
-                xor     a
-                ld      (CONIN_COUNT), a    ; running fill count starts at 0
+                ld      l, a
+                ld      h, 0
+                ld      (CONIN_MAX), hl     ; max length = buf[0]; CONIN_COUNT (CONIN_MAX + 1) := 0
 cinl_getchar:
                 call    innoe_body          ; A = the key read
                 cp      $0D                 ; CR -> line done
@@ -196,16 +193,20 @@ cinl_store:
                 call    cinl_echo           ; key under MSX-DOS
                 jr      cinl_getchar
 cinl_bsp:
+                ld      hl, cinl_getchar
+                push    hl                  ; back to the next key either way
+; cinl_erase1 -- drop the last stored key and un-echo it (BS, space, BS), as the CF-3300's BUFIN does:
+; Cy = 0 (fmt_pr's); nothing stored: Cy = 1. (^U / ESC in cc_erase loop on it.) Clobbers A, E, HL.
+; Evidence: evidence/XK_stock.out.
+cinl_erase1:
                 ld      hl, CONIN_COUNT
                 ld      a, (hl)
                 or      a
-                jr      z, cinl_getchar     ; nothing to erase -> ignore
+                scf
+                ret     z                   ; nothing to erase
                 dec     (hl)
-                ; and un-echo it (BS, space, BS), as the CF-3300's BUFIN does.
-                ; Evidence: evidence/XK_stock.out.
                 ld      hl, cinl_bs
-                call    fmt_pr
-                jr      cinl_getchar
+                jp      fmt_pr
 cinl_cr:
                 ld      e, a                ; Return echoes CR: the CF-3300 leaves the
                 call    conout_body         ; cursor at column 0 of the input line
@@ -469,9 +470,8 @@ frl_cache:
                 ld      b, (ix+31)          ; BC = the cached index
                 ld      e, (ix+28)
                 ld      d, (ix+29)          ; DE = the cached cluster
-                xor     a                   ; through A (`ld a,d` below reloads it)
-                ld      (ix+28), a
-                ld      (ix+29), a
+                ld      hl, 0
+                call    set_c28             ; +28/29 := 0 (HL reloaded below)
                 ld      hl, (GP_CLIDX)
                 call    set_c30
                 ld      a, d
@@ -605,16 +605,13 @@ ce_col:
                 jr      c, cec_zero         ; HOME, FF, CR ($0B .. $0D; below $0B wraps high)
                 cp      $1D - $0B
                 jr      nz, cec_done        ; other control codes: unchanged
-cec_dec:        dec     (hl)                ; BS, cursor-left, DEL
-                jr      cec_done
+cec_dec:        dec     (hl)                ; BS, cursor-left, DEL: -2 here, +1 below
+                dec     (hl)
 cec_inc:        inc     (hl)
                 jr      cec_done
 cec_zero:       ld      (hl), 0
 cec_done:       ld      a, (hl)
-                pop     bc                  ; conout_emit_e's (bios_in's order)
-                pop     de
-                pop     hl
-                ret
+                jp      dbf_out             ; conout_emit_e's pops (bios_in's order)
 co_c:           cp      $03
                 jp      nz, co_out          ; any other key: left in the buffer
                 call    innoe_body          ; take the ^C
@@ -631,7 +628,7 @@ ms_blk:
                 ld      a,(MAXFIL)
                 cp      d
                 ld      a,52
-                jp      c,hk_err_exit
+                jr      c,msb_err
                 ld      a,d
                 ld      hl,(FILTAB)
                 add     a,a
@@ -646,6 +643,7 @@ ms_blk:
                 or      a
                 ret     nz
                 ld      a,59                ; File not open
+msb_err:
                 jp      hk_err_exit
 
 ; zb_host_cmp -- Z = zerobas BASIC hosts the disk ROM (ZB_HOST = ZB_HOST_SIG), Cy = 0; HL / DE changed, A kept.

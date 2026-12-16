@@ -139,10 +139,9 @@ rh_flush:
 ; dbuf_drop -- forget the held sector unwritten (BASENT's trampoline overwrites FAT_DBUF; the
 ; unclosed file's last sector is lost there, as ruled). HL kept.
 dbuf_drop:
-                push    hl
-                ld      hl, 0
-                ld      (DBUF_DIRTY), hl
-                pop     hl
+                xor     a
+                ld      (DBUF_DIRTY), a
+                ld      (DBUF_DIRTY+1), a
                 ret
 ; swr_pos -- SEQWRITE positions itself from ITS FCB on every call, as WRBLK does
 ; (bdos_seqwrite_body ran wrblk_fcbstate just before: FAT_FIRSTCLUS / FAT_FILESIZE from
@@ -406,12 +405,7 @@ sd_yr:                                      ; one loop, tested at the top
                 or      a
                 jr      z, sd_store
                 dec     c                   ; + every earlier year
-                ld      de, 365
-                ld      a, c
-                and     3
-                jr      nz, sd_yadd
-                inc     de                  ; 1980 + C is a leap year
-sd_yadd:
+                call    yr_len              ; DE = the days in 1980 + C
                 add     hl, de
                 jr      sd_yr
 sd_store:
@@ -459,11 +453,7 @@ gc_mod7:
                 ex      de, hl              ; HL = days
                 ld      c, 0                ; C = year - 1980
 gc_yr:
-                ld      de, 365
-                ld      a, c
-                and     3
-                jr      nz, gc_yl
-                inc     de
+                call    yr_len
 gc_yl:                                      ; no `or a`: CF = 0 from `and 3`, which `jr nz` / `inc de` keep
                 sbc     hl, de
                 jr      c, gc_yrd           ; inside this year
@@ -493,6 +483,14 @@ gc_mond:
                 add     hl, bc              ; HL = year
                 pop     bc                  ; C = day of week
                 ld      a, c
+                ret
+; yr_len -- DE := the days in year 1980 + C (365, 366 when C mod 4 = 0); CF = 0, A = C and 3.
+yr_len:
+                ld      de, 365
+                ld      a, c
+                and     3
+                ret     nz
+                inc     de
                 ret
 
 ; month_len -- A := the length of month B (0 = January) in year 1980 + C.

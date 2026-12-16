@@ -379,10 +379,8 @@ wsb_hl:                                     ; (hkn_stamp's tail too: FAT_DBUF is
 ; write_sector -- one sector from HL to logical sector DE of drive A. 📍 D-DISKROOM (2026-11-25): moved here from
 ; the $5E10..$5FE5 region (disk/kernel.asm), which needed the bytes for bt_keep's HIMEM reset; 10 B -> 8 B.
 write_sector:
-                ld      bc, $0100       ; B = one sector, C = media 0: not an ID -> the mounted disk's (D-SIDES)
-                xor     a               ; drive 0 (ignored); the scf below sets Cy again
-                scf                     ; Cy = 1 = WRITE direction (MSX2 TH DSKIO)
-                jp      dskio_calslt    ; DISKVE's handler on an error, then dc_result: the code in DISKOP_ERR
+                jp      fatprim_write_sector    ; drive 0, Cy = 1 (write), BC = $0100 (media 0: the mounted disk's),
+                                                ; then dskio_calslt: DISKVE's handler on an error, the code in DISKOP_ERR
 fgr_media:
                 ld      (DSK_MEDIA), a      ; CF = 0 here (reached by `jr nc`); fat_mount tests CF only
                 ret
@@ -635,15 +633,13 @@ mps_lp:
                 inc     hl
                 cp      ':'
                 jr      z,mps_no
-                djnz    mps_lp
-                pop     bc
-                pop     hl
-                xor     a                   ; the default drive
-                jp      mpd_div
+                djnz    mps_lp              ; (NZ out of the loop: the last `cp`)
 mps_no:
                 pop     bc
                 pop     hl
-                ret
+                ret     z                   ; a `:`: A = it, Z
+                xor     a                   ; the default drive
+                jp      mpd_div
 ; fmt_key_nl -- DSKFMT's "strike a key" wait, then CR LF.
 fmt_key_nl:
                 call    fmt_key
@@ -945,7 +941,7 @@ ms_eof:
                 jr      ms_iy2
 ms_loc:
                 ld      a,33
-                jr      msl_go
+                db      $01                 ; ld bc,nn: skips ms_lof's load (BC is dead on this path)
 ms_lof:
                 ld      a,16
 msl_go:

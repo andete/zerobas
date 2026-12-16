@@ -422,9 +422,9 @@ set_ramad:
                 rlca
                 and     3                   ; A = page-3 primary slot (PP)
                 ld      c, a                ; C = PP
-                ld      b, 0
-                ld      hl, EXPTBL
-                add     hl, bc              ; -> EXPTBL[PP]
+                add     a, low EXPTBL       ; (EXPTBL + 3 does not carry)
+                ld      l, a
+                ld      h, high EXPTBL      ; -> EXPTBL[PP]
                 bit     7, (hl)             ; primary expanded?
                 ld      a, c                ; not expanded: slot id = PP (flags preserved)
                 jr      z, sr_store
