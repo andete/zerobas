@@ -1,0 +1,33 @@
+# command: ZEROBAS_OURS_MACHINE=C-BIOS_MSX1_EU_REPACK_DISK python3 probes/disk/disk_probe_diff.py screen --machine ours --diska ~/Documents/msx/msx/disks/test.dsk --settle 60
+# D-DOSCURSOR: the cursor cells while MSX-DOS's date prompt waits (2026-12-16)
+=== screen: OURS  (C-BIOS_MSX1_EU_REPACK_DISK)  [MODE scrmod=00 linlen=25 r2=00 namebase=0000]  settle=60.0s ===
+  ROW00 |                                        |
+  ROW01 |  MSX-DOS version 1.03                  |
+  ROW02 |  Copyright 1984 by Microsoft           |
+  ROW03 |                                        |
+  ROW04 |  COMMAND version 1.08                  |
+  ROW05 |                                        |
+  ROW06 |  Current date is Sun 1984-01-01        |
+  ROW07 |  Enter new date:                       |
+  ROW08 |                                        |
+  ROW09 |                                        |
+  ROW10 |                                        |
+  ROW11 |                                        |
+  ROW12 |                                        |
+  ROW13 |                                        |
+  ROW14 |                                        |
+  ROW15 |                                        |
+  ROW16 |                                        |
+  ROW17 |                                        |
+  ROW18 |                                        |
+  ROW19 |                                        |
+  ROW20 |                                        |
+  ROW21 |                                        |
+  ROW22 |                                        |
+  ROW23 |                                        |
+  CUR csrsw=00 csry=08 csrx=11 cursav=00
+  HEX00 20202020202020202020202020202020202020202020202020202020202020202020202020202020
+  HEX01 20204D53582D444F532076657273696F6E20312E3033202020202020202020202020202020202020
+  HEX02 2020436F707972696768742031393834206279204D6963726F736F66742020202020202020202020
+  FOUND-MSX at VRAM 002A
+

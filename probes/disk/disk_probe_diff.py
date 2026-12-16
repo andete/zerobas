@@ -1179,6 +1179,10 @@ set r2 [debug read "VDP regs" 2]
 set base [expr {($r2 & 0x7F) << 10}]
 emit [format "MODE scrmod=%02X linlen=%02X r2=%02X namebase=%04X" $scrmod $linlen $r2 $base]
 set cols [expr {$scrmod == 1 ? 32 : 40}]
+# The cursor's work-area cells: CSRSW (display switch), CSRY / CSRX (1-based, logical: the
+# screen's left margin is not counted), CURSAV (the character under a drawn cursor).
+emit [format "CUR csrsw=%02X csry=%02X csrx=%02X cursav=%02X" [debug read memory 0xFCA9] \
+  [debug read memory 0xF3DC] [debug read memory 0xF3DD] [debug read memory 0xFBCC]]
 for {set row 0} {$row < 24} {incr row} {
   set s ""
   for {set c 0} {$c < $cols} {incr c} {
@@ -1225,7 +1229,7 @@ def mode_screen(args) -> int:
             print("  (no screen rows captured — boot may not have settled)")
         for l in rows:
             print("  " + l)
-        extra = [l for l in raw if l.startswith(("HEX", "FOUND"))]
+        extra = [l for l in raw if l.startswith(("CUR", "HEX", "FOUND"))]
         for l in extra:
             print("  " + l)
         print()

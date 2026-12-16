@@ -1434,6 +1434,9 @@ evidence/DK_ours.out	19e695795081				unknown
 evidence/DK_ours2.out	19e695795081				unknown	
 evidence/DK_run4.out	19e695795081	build_bdosx2_disk.py			stated	file
 evidence/DK_stock.out	19e695795081				unknown	
+evidence/DOSCURSOR_cbdos.out		probes/disk/disk_probe_diff.py	screen --machine ours --diska ~/Documents/msx/msx/disks/test.dsk --settle 60	ours	stated	file
+evidence/DOSCURSOR_cf3300.out		probes/disk/disk_probe_diff.py	screen --machine both --diska ~/Documents/msx/msx/disks/test.dsk --settle 60	both	stated	file
+evidence/DOSCURSOR_repack.out		probes/disk/disk_probe_diff.py	screen --machine ours --diska ~/Documents/msx/msx/disks/test.dsk --settle 60	ours	stated	file
 evidence/DVE_abort_ours.out	0b10c29a588e				unknown	
 evidence/DVE_retry.out	0b10c29a588e				unknown	
 evidence/EA_after.out	d0c43fc2976a				unknown	
@@ -1444,7 +1447,7 @@ evidence/F7_run1.out	4befd867dff1				unknown
 evidence/F7_run2.out	4befd867dff1				unknown	
 evidence/F7_run3.out	4befd867dff1				unknown	
 evidence/F7_run4.out	4befd867dff1				unknown	
-evidence/FCBDEV_carve_candidates.md					n/a	
+evidence/FCBDEV_carve_candidates.md	1a58e7c322a9				n/a	
 evidence/FL_run1.out	2ea04302bfe3				unknown	
 evidence/FL_run2.out	2ea04302bfe3				unknown	
 evidence/FM_knife.out	57b69962b7c1				unknown	

@@ -6,7 +6,7 @@ technical rulings) are in [docs/roadmap.md](docs/roadmap.md); the history in [to
 archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `python3 tools/todo_items.py --new` /
 `--close`; cite an item by its file, never by a line of this page.
 
-## Open (195)
+## Open (194)
 
 ### TIER 1 (18)
 
@@ -64,7 +64,7 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [ ] **D-LOOPPROF — Where a plain statement's time goes: five measured levers** -> [D-LOOPPROF](todo/open/D-LOOPPROF.md) <!-- item:open/D-LOOPPROF -->
 - [ ] **D-GOSUBT5 — GOSUB's keyword-alone time regressed from 0.78x to 1.1x the VG-8020's** -> [D-GOSUBT5](todo/open/D-GOSUBT5.md) <!-- item:open/D-GOSUBT5 -->
 
-### TIER 6 (102)
+### TIER 6 (101)
 
 - [ ] **D-DATEDEL — DEL in the boot date prompt: C-BIOS's INLIN deletes where the references' does not** -> [D-DATEDEL](todo/open/D-DATEDEL.md) <!-- item:open/D-DATEDEL -->
 - [ ] **D-LPTFIELD — FIELD on a file opened to LPT: raises 61 (Bad file mode); the reference 5** -> [D-LPTFIELD](todo/open/D-LPTFIELD.md) <!-- item:open/D-LPTFIELD -->
@@ -167,7 +167,6 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [ ] **D-DOCGAPS — Gaps found while writing the disk docs: what no measurement covers yet** -> [D-DOCGAPS](todo/open/D-DOCGAPS.md) <!-- item:open/D-DOCGAPS -->
 - [ ] **D-ZERODIGITS — a zero's digit bytes through `/`, `-` and an exponent-$80 single: kept on the VG-8020, not here** -> [D-ZERODIGITS](todo/open/D-ZERODIGITS.md) <!-- item:open/D-ZERODIGITS -->
 - [ ] **D-DISKVERETRY — a retried disk error reaches the handler with C = $0C | write on the CF-3300 only** -> [D-DISKVERETRY](todo/open/D-DISKVERETRY.md) <!-- item:open/D-DISKVERETRY -->
-- [ ] **D-DOSCURSOR — no cursor at MSX-DOS's prompts with C-BIOS's own main ROM and our disk ROM** -> [D-DOSCURSOR](todo/open/D-DOSCURSOR.md) <!-- item:open/D-DOSCURSOR -->
 
 ### APPARATUS (23)
 
@@ -233,8 +232,9 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [ ] **Standing budget: spend up to 20 B of main page 1 on a measured divergence without asking** -> [X-STANDING-BUDGET-JOOST-2026-09-09](todo/open/X-STANDING-BUDGET-JOOST-2026-09-09.md) <!-- item:open/X-STANDING-BUDGET-JOOST-2026-09-09 -->
 - [ ] **The negative-EXP deviation is wider than §12.9 recorded, and it is deliberate** -> [X-THE-NEGATIVE-EXP-DEVIATION-IS-WIDER](todo/open/X-THE-NEGATIVE-EXP-DEVIATION-IS-WIDER.md) <!-- item:open/X-THE-NEGATIVE-EXP-DEVIATION-IS-WIDER -->
 
-## Done (178)
+## Done (179)
 
+- [x] **D-DOSCURSOR — no cursor at MSX-DOS's prompts with C-BIOS's own main ROM and our disk ROM** -> [D-DOSCURSOR](todo/done/D-DOSCURSOR.md) <!-- item:done/D-DOSCURSOR -->
 - [x] **D-SFIRSTDRIVE — SFIRST's DTA entry names the default drive, not the FCB's, so `B>A:TINY` asks for drive B:** -> [D-SFIRSTDRIVE](todo/done/D-SFIRSTDRIVE.md) <!-- item:done/D-SFIRSTDRIVE -->
 - [x] **D-ZEROMUL — Zero (exponent 0) times 3, as FIX(.5!) x 3: the VG-8020 keeps 3's digit bytes, zerobas not** -> [D-ZEROMUL](todo/done/D-ZEROMUL.md) <!-- item:done/D-ZEROMUL -->
 - [x] **D-ZEROLET — A single with exponent byte 0 and non-zero digits is stored as zeros; VG-8020 keeps them** -> [D-ZEROLET](todo/done/D-ZEROLET.md) <!-- item:done/D-ZEROLET -->

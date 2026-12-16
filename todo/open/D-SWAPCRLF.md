@@ -38,3 +38,6 @@
         the POKE after the CLS, [`AE_chget_csr1b_scr.out`](../../evidence/AE_chget_csr1b_scr.out)). So the CF-3300's prompt does something of
         its own around its wait: read CSRSW and the cursor cell during the prompt's wait on the CF-3300 (work area
         and VRAM only) before any fix.
+        📏 (2026-12-16, D-DOSCURSOR) Under MSX-DOS the CF-3300's CHGET draws the cursor with CSRSW = 0 (the date
+        prompt's wait, [`DOSCURSOR_cf3300.out`](../../evidence/DOSCURSOR_cf3300.out)) -- so CSRSW 0 is not what hides BASIC's; read the cells during
+        the DSKIB wait next (the screen probe's CUR line).
