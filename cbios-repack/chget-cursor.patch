@@ -1,0 +1,74 @@
+--- a/src/chput.asm
++++ b/src/chput.asm
+@@ -512,6 +512,7 @@
+                 ld      a,(CSRSW)               ; Cursor visible?
+                 cp      1
+                 ret     nz
++chput_undraw_cursor:                            ; (CHGET: whatever CSRSW is)
+                 ld      a,(SCRMOD)              ; Are we in text mode?
+                 cp      2
+                 ret     nc
+@@ -526,6 +527,7 @@
+                 ld      a,(CSRSW)               ; Cursor visible?
+                 cp      1
+                 ret     nz
++chput_draw_cursor:                              ; (CHGET: whatever CSRSW is)
+                 ld      a,(SCRMOD)
+                 cp      2
+                 ret     nc
+--- a/src/main.asm
++++ b/src/main.asm
+@@ -929,6 +929,38 @@
+                 out     (PSG_REGS),a
+                 ret
+ 
++; chget_key -- CHGET's wait: returns once the key buffer holds a key, HL = (GETPNT). With CSRSW = 0
++; the cursor shows while it waits, as on an MSX1 (National CF-3300: MSX-DOS's prompts, and BASIC's
++; DEFUSR=159 / USR); with CSRSW = 1 it does not. Placed in the pad before $0D01, so CHGET keeps
++; its size; at its end, as BASIC's islands may fill its start. Clobbers AF, DE.
++                ds      $0CD0 - $
++chget_key:
++                call    chget_empty
++                ret     nz
++                ld      a,(CSRSW)
++                or      a
++                jr      nz,chget_idle
++                push    bc
++                call    chput_draw_cursor
++chget_cursor:
++                ei
++                halt
++                call    chget_empty
++                jr      z,chget_cursor
++                call    chput_undraw_cursor     ; the cell as it was, before the key is used
++                pop     bc
++                jr      chget_key
++chget_idle:
++                ei
++                halt
++                jr      chget_key
++; Z: the key buffer is empty. HL = (GETPNT), DE = (PUTPNT).
++chget_empty:
++                ld      hl,(GETPNT)
++                ld      de,(PUTPNT)
++                rst     $20
++                ret
++
+ ; The game "Hacker" jumps directly to this location($0D02).
+ ; Star force calls $0D0E.
+ 
+@@ -1885,13 +1917,7 @@
+                 jr      nz,chget_wait
+                 ld      (hl),a          ; 4, the STOP pause: 0
+ chget_wait:
+-                ld      hl,(GETPNT)
+-                ld      de,(PUTPNT)
+-                rst     $20
+-                jr      nz,chget_char
+-                ei
+-                halt
+-                jr      chget_wait
++                call    chget_key       ; HL = (GETPNT): a key is there
+ chget_char:
+                 ld      d,(hl)          ; HL = (GETPNT); the code waits in D
+                 inc     hl

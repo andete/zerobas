@@ -18,6 +18,14 @@
         stock disk ROM and with ours (CURSAV $20, the space under it: [`DOSCURSOR_cf3300.out`](../../evidence/DOSCURSOR_cf3300.out)). C-BIOS's
         main ROM draws none, on its own disk machine and on the repack machine (C-BIOS's BIOS under our BASIC):
         CURSAV $00 ([`DOSCURSOR_cbdos.out`](../../evidence/DOSCURSOR_cbdos.out), [`DOSCURSOR_repack.out`](../../evidence/DOSCURSOR_repack.out)). Predicted "CSRSW decides it": MISSED, it is 0
-        where the cursor shows. So nothing for the disk ROM to do; the CHGET behaviour is reported on C-BIOS's side.
+        where the cursor shows. So nothing for the disk ROM to do: it is C-BIOS's CHGET.
         (The earlier `A>.` on the repack machine, DVE_abort_ours.out, came after an Abort: not this wait.)
         `disk_probe_diff.py screen` now prints the cursor cells (the CUR line).
+      ✅ **FIXED in the repack (2026-12-16, Joost: "we fix in zerobas and then c-bios takes over the fix").** The
+        CF-3300's rule, measured in BASIC: CHGET through USR draws the cursor with CSRSW 0 and none with CSRSW 1
+        ([`DOSCURSOR_usr_csrsw0_stock.out`](../../evidence/DOSCURSOR_usr_csrsw0_stock.out), [`DOSCURSOR_usr_csrsw1_stock.out`](../../evidence/DOSCURSOR_usr_csrsw1_stock.out)). [`cbios-repack/chget-cursor.patch`](../../cbios-repack/chget-cursor.patch): CHGET's wait
+        is `chget_key`, at the end of the pad before $0D01 (BASIC's islands use its start), drawing chput's cursor
+        while it waits when CSRSW = 0. After: the repack machine's date prompt waits with the cursor
+        ([`DOSCURSOR_repack_fixed.out`](../../evidence/DOSCURSOR_repack_fixed.out)) and the BASIC cases match the CF-3300 ([`DOSCURSOR_usr_csrsw0_ours.out`](../../evidence/DOSCURSOR_usr_csrsw0_ours.out),
+        [`DOSCURSOR_usr_csrsw1_ours.out`](../../evidence/DOSCURSOR_usr_csrsw1_ours.out)). Every local acceptance suite and recorded answer green but the two no-BASIC
+        suites, whose installed C-BIOS host no longer matches its pin (not this change). C-BIOS takes the patch over.

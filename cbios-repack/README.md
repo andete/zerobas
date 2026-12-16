@@ -18,7 +18,7 @@ against the shipped IPS) is [`../docs/cbios-repack-provenance.md`](../docs/cbios
   keeps that branch fast-forward only). Rebased 2026-11-22 (D-CBIOS032) from tag `v0.31` onto fff98e8, and
   2026-11-23 (D-CBIOSC0C0) onto c0c0b31.
 - Stock `cbios_main_msx1_eu.rom` sha1 `e21fc321623187ee101feaa57b9dd5206b9e1f44`
-- Repacked (the seven patches below, in order): sha1 `839b8a9f48874a074b9c4b74a3076fe2a199e641`; the logo ROM built
+- Repacked (the eight patches below, in order): sha1 `ee4d4302b5640d63a3d568021c4cef6e52708905`; the logo ROM built
   with it (`cbios_logo_msx1.rom`, shipped in place of the stock one): sha1 `41bb59ac438ee04b84fbba1d4d374f0c9be85085`
   (tools/build_repacked_cbios.py pins both)
 
@@ -44,6 +44,7 @@ Applied **in order** by [`tools/build_repacked_cbios.py`](../tools/build_repacke
 | 5 | `banner-in-logo.patch` | The boot banner (`str_proginfo`: version, character set, interrupt frequency, keyboard; 103 B) moves to the logo ROM, which has 14 KB free: `logo_info` at `$BF80` prints it, and the main ROM CALSLTs it when `logo_find` sees the logo ROM (no logo ROM, no banner). BASIC starts 98 B lower (`$2B4F`). The logo ROM is therefore built here and shipped with the main ROM. MSX1 only; the MSX2 builds keep the banner in the main ROM. |
 | 6 | `dadd-slot.patch` | MS-BASIC's double-precision add is at `$269A`, inside INLIN, and a disk ROM calls it there (the NMS 1200's LOF / LOC). INLIN's `"? "` prompt moves after it, so a 3-byte `ret` stub (`dadd_slot`) lands on `$269A` after a 2-byte pad; zerobas overlays it with a jump (basic/islands.asm). |
 | 7 | `traps-bios.patch` | BASIC's interrupt traps the reference's way, in `keyint` where C-BIOS had `TODO: Check sprite collision, Update INTCNT`: SPRITE (entry 11) in every frame STATFL has the collision bit, INTERVAL (entry 17) when INTCNT runs out (INTCNT counts every frame and starts over from INTVAL), STRIG 0-4 (entries 12-16) on a trigger's press edge in TRGFLG, each through `trap_event`, the rule `put_key_fnk` already had (bit 0 set -> bit 2; bit 1 also clear -> ONGSBF := 1), which the KEY trap now shares. Measured on the VG-8020, work-area RAM only (zerobas evidence/AE_trapref.out .. AE_trapref3.out). BASIC then writes no hook: H.TIMI stays free for extensions. +63 B before the font pad. |
+| 8 | `chget-cursor.patch` | CHGET shows the cursor while it waits when CSRSW = 0, and not when CSRSW = 1, as the National CF-3300 does (zerobas evidence/DOSCURSOR_*.out: MSX-DOS's prompts, and BASIC's `DEFUSR=159` / `USR` with CSRSW 0 and 1; work area and VRAM only). The wait moves into `chget_key` at the end of the pad before `$0D01`, which the islands leave free; CHGET itself gets 11 B shorter. The cursor is chput's own (`chput_draw_cursor` / `chput_undraw_cursor`: its show / hide past the CSRSW = 1 test). |
 
 zerobas overlays a few more bytes at merge time (tools/build_mainrom.py PATCH_SPEC, guarded by C-BIOS's own
 labels): the RST $08 / $10 / $18 / $28 vectors and ISCNTC / CKCNTC / ISFLIO / OUTDLP / CALBAS / SETC's slots point at
@@ -59,5 +60,5 @@ for p in eu-drop-statements eu-drop-dead-strings dead-bodies-main callf-frame ba
   git apply /path/to/zerobas/cbios-repack/$p.patch
 done
 make derived/bin/cbios_main_msx1_eu.rom derived/bin/cbios_logo_msx1.rom
-shasum derived/bin/cbios_main_msx1_eu.rom derived/bin/cbios_logo_msx1.rom   # -> 839b8a9f48..., 41bb59ac43...
+shasum derived/bin/cbios_main_msx1_eu.rom derived/bin/cbios_logo_msx1.rom   # -> ee4d4302b5..., 41bb59ac43...
 ```

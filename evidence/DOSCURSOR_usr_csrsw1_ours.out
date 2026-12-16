@@ -1,0 +1,32 @@
+# command: ZEROBAS_OURS_MACHINE=C-BIOS_MSX1_EU_REPACK_DISK python3 probes/disk/disk_probe_diff.py screen --machine ours --diska disk/test720.dsk --settle 45 --keys '' --keys-at 10 --keys2 'DEFUSR=159:POKE -855,1:CLS:A=USR(0)' --keys2-at 18
+# D-DOSCURSOR: BASIC, CHGET through USR with CSRSW 1 (stock = National CF-3300, ours = the repack machine)
+=== screen: OURS  (C-BIOS_MSX1_EU_REPACK_DISK)  [MODE scrmod=00 linlen=25 r2=00 namebase=0000]  settle=45.0s ===
+  ROW00 |                                        |
+  ROW01 |                                        |
+  ROW02 |                                        |
+  ROW03 |                                        |
+  ROW04 |                                        |
+  ROW05 |                                        |
+  ROW06 |                                        |
+  ROW07 |                                        |
+  ROW08 |                                        |
+  ROW09 |                                        |
+  ROW10 |                                        |
+  ROW11 |                                        |
+  ROW12 |                                        |
+  ROW13 |                                        |
+  ROW14 |                                        |
+  ROW15 |                                        |
+  ROW16 |                                        |
+  ROW17 |                                        |
+  ROW18 |                                        |
+  ROW19 |                                        |
+  ROW20 |                                        |
+  ROW21 |                                        |
+  ROW22 |                                        |
+  ROW23 |  color  auto   goto   list   run       |
+  CUR csrsw=01 csry=01 csrx=01 cursav=20
+  HEX00 20202020202020202020202020202020202020202020202020202020202020202020202020202020
+  HEX01 20202020202020202020202020202020202020202020202020202020202020202020202020202020
+  HEX02 20202020202020202020202020202020202020202020202020202020202020202020202020202020
+

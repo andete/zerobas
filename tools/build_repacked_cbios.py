@@ -65,11 +65,14 @@ PATCHES = [
     # there. INLIN's "? " prompt moves after it so a 3-byte ret stub lands on $269A; BASIC overlays a jump.
     os.path.join(REPO, "cbios-repack", "dadd-slot.patch"),
     os.path.join(REPO, "cbios-repack", "traps-bios.patch"),
+    # D-DOSCURSOR (2026-12-16): CHGET shows the cursor while it waits when CSRSW = 0, as the CF-3300 does
+    # (MSX-DOS's prompts; BASIC's USR(159) with CSRSW 0 draws it, with CSRSW 1 not: evidence/DOSCURSOR_*.out).
+    os.path.join(REPO, "cbios-repack", "chget-cursor.patch"),
 ]
 
 PINNED_TAG = "c0c0b31"   # C-BIOS prepare-0.33 (not master; kept fast-forward only): fff98e8 + the four zerobas fixes
 PRISTINE_SHA1 = "e21fc321623187ee101feaa57b9dd5206b9e1f44"
-REPACKED_SHA1 = "839b8a9f48874a074b9c4b74a3076fe2a199e641"   # c0c0b31 + 7 patches, 2026-12-11
+REPACKED_SHA1 = "ee4d4302b5640d63a3d568021c4cef6e52708905"   # c0c0b31 + 8 patches, 2026-12-16
 LOGO_SHA1 = "41bb59ac438ee04b84fbba1d4d374f0c9be85085"       # the logo ROM, the same 7 patches
 ROM_REL = os.path.join("derived", "bin", "cbios_main_msx1_eu.rom")
 LOGO_REL = os.path.join("derived", "bin", "cbios_logo_msx1.rom")
