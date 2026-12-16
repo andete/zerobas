@@ -97,7 +97,6 @@ hkn_open:                                   ; shared by KILL's and COPY's open a
                 db      $01                 ; ld bc,nn: skips the next load (BC is dead to hk_err_exit)
 hkn_exists:
                 ld      a,65                ; `File already exists`
-hkn_err:
                 ld      (DISKOP_ERR),a      ; reported by disk_error through status 2 (hkn_io)
 hkn_io:
                 ld      a,2                 ; mount / I-O -> the mapped disk code

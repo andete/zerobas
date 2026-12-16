@@ -944,7 +944,6 @@ ms_loc:
                 db      $01                 ; ld bc,nn: skips ms_lof's load (BC is dead on this path)
 ms_lof:
                 ld      a,16
-msl_go:
                 push    af
                 call    ms_row
                 pop     af

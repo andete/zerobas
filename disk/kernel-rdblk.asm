@@ -93,10 +93,9 @@ k47b2_xfer_recdone:
                 ; one exit: both A values meet here
 k47b2_ok:
                 xor     a                   ; A = $00: all requested records delivered
-                db      $01                 ; ld bc,nn: skips the next load (k47b2_return sets BC)
+                db      $01                 ; ld bc,nn: skips the next load (the tail below sets BC)
 k47b2_eof:
                 ld      a, 1                ; A = $01: EOF first
-k47b2_return:
                 ld      e, a                ; E = the 0/1 result (A is clobbered by the 24-bit add)
                 ; RR := entry RR + delivered count (24-bit, carry via ADC) into FCB+33..35; a count of 0 leaves RR unchanged (§3.2
                 ; step 9). The entry FCB ptr is popped into IY: the IY-return contract (§5.4/§8.50), and iy+33..35 addressing.
@@ -570,7 +569,6 @@ dsb_named:
                 and     3                   ; page 0's primary slot: 0 = the BIOS
                 ld      a, h
                 jp      z, drv_select       ; BASIC: the DSKIB prompt
-dsb_dos:
                 cp      3
                 ret     nc
                 dec     a                   ; 0 A:, 1 B:

@@ -454,7 +454,7 @@ gc_mod7:
                 ld      c, 0                ; C = year - 1980
 gc_yr:
                 call    yr_len
-gc_yl:                                      ; no `or a`: CF = 0 from `and 3`, which `jr nz` / `inc de` keep
+                                            ; no `or a`: yr_len leaves CF = 0
                 sbc     hl, de
                 jr      c, gc_yrd           ; inside this year
                 inc     c
