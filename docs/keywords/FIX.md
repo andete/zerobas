@@ -12,9 +12,9 @@ SPDX-License-Identifier: BSD-2-Clause
 > Goldfish pass 1 (test writer) 2026-11-24: 9 findings, 9 measured (or checked on the run), 0 moved to open.
 >
 > **Status (2026-10-09):** level 3 — happy path ✓ · reasonable time ✓ · common
-> errors ✓ · RAM usage not yet proven · every error ✓. Two differences:
-> a product's bytes (invisible to PRINT) and the error code of a malformed
-> call (below); a variable's bytes agree since D-ZEROLET.
+> errors ✓ · RAM usage not yet proven · every error ✓. One difference:
+> the error code of a malformed call (below); a variable's bytes agree
+> since D-ZEROLET, a product's since D-ZEROMUL.
 > Speed is deliberately left out of these docs until on-par speed is
 > established for every keyword.
 
@@ -168,8 +168,6 @@ loader refuses the run.
 
 ## Differences from the reference
 
-- **`FIX(.5!)*3` is a zero with digit bytes 30 00 ... on the VG-8020, 8 zero bytes here** (rule R-FIX-ZEROUSE, KMA FY
-  36) -- [D-ZEROMUL](../../todo/open/D-ZEROMUL.md). The value is 0 on both; it is the multiply's, not `FIX`'s.
 - **`FIX("A"` (no `)`) and `FIX("A",2)` are error 13 here, error 2 on the VG-8020** (rule R-FIX-ORDER, KMA FY 22, 24)
   -- [D-ARGTYPEORDER](../../todo/open/D-ARGTYPEORDER.md).
 

@@ -12,11 +12,10 @@ SPDX-License-Identifier: BSD-2-Clause
 > Goldfish pass 1 (test writer) 2026-11-24: 11 findings, 8 measured, 1 moved to open (new cases: KTR TS3, TD3, FY).
 >
 > **Status (2026-10-09):** level 3 — happy path ✓ · reasonable time ✓ · common
-> errors ✓ · RAM usage not yet proven · every error ✓. Three recorded
-> differences (below): two deliberate -- the last printed digits, and very
-> small results that the VG-8020 reports as `Overflow` -- and how a zero
-> result's bytes survive `*` (D-ZEROMUL; EXP's
-> own zero bytes agree since D-TRANSZERO).
+> errors ✓ · RAM usage not yet proven · every error ✓. Two recorded
+> differences (below), both deliberate -- the last printed digits, and very
+> small results that the VG-8020 reports as `Overflow`; a zero result's
+> bytes agree since D-TRANSZERO, and survive `*` since D-ZEROMUL.
 > Speed is deliberately left out of these docs until on-par speed is
 > established for every keyword.
 
@@ -178,10 +177,6 @@ type and bytes on both machines, or the loader refuses the run.
   reference's error (D-EXPNEG, 2026-08-31) went against the recorded decision, turned the tests red and was reverted
   in full; reopening it is Joost's call ([archive/spec-basic-mathpack-slice2.md](../archive/spec-basic-mathpack-slice2.md) §12.9,
   [the standing item](../../todo/open/X-THE-NEGATIVE-EXP-DEVIATION-IS-WIDER.md)).
-- **A zero's bytes once multiplied** ([D-ZEROMUL](../../todo/open/D-ZEROMUL.md)): EXP's zero has the reference's bytes
-  (from 1E-65 to 1E-64 exponent byte 0 with e^x's digits, below that 8 zero bytes), and is invisible to `PRINT`, `=0`, `+1`, negation and a store on both machines; but `EXP(-147.4)*1E10`
-  keeps those digit bytes there and gives zeros here (rule R-EXP-USE, KTR FY 28) -- the multiply's handling of an
-  exponent-0 zero, not EXP's.
 
 The one rung not yet proven is **RAM usage**: `EXP` uses the same amount of free memory on both machines, but the two write different work-area cells along the way — the VG-8020 a few that zerobas does not, and zerobas some scratch cells of its own for the calculation.
 

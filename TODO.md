@@ -94,7 +94,6 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [ ] **D-LOADCLOSE — A successful LOAD or MERGE closes every open file on the CF-3300; zerobas keeps them** -> [D-LOADCLOSE](todo/open/D-LOADCLOSE.md) <!-- item:open/D-LOADCLOSE -->
 - [ ] **D-NOMEDIAID — A FAT without an MSX media ID: zerobas reads it through the BPB, the CF-3300 does not** -> [D-NOMEDIAID](todo/open/D-NOMEDIAID.md) <!-- item:open/D-NOMEDIAID -->
 - [ ] **D-ARGTYPEORDER — `ABS("A"` without `)` is Syntax error on the VG-8020, Type mismatch here** -> [D-ARGTYPEORDER](todo/open/D-ARGTYPEORDER.md) <!-- item:open/D-ARGTYPEORDER -->
-- [ ] **D-ZEROMUL — Zero (exponent 0) times 3, as FIX(.5!) x 3: the VG-8020 keeps 3's digit bytes, zerobas not** -> [D-ZEROMUL](todo/open/D-ZEROMUL.md) <!-- item:open/D-ZEROMUL -->
 - [ ] **D-ABSINTEDGE — `ABS(-32768%)` is a single on the VG-8020 and a double here** -> [D-ABSINTEDGE](todo/open/D-ABSINTEDGE.md) <!-- item:open/D-ABSINTEDGE -->
 - [ ] **D-INTNEGTYPE — INT of a negative non-whole single or double changes type on the VG-8020, not here** -> [D-INTNEGTYPE](todo/open/D-INTNEGTYPE.md) <!-- item:open/D-INTNEGTYPE -->
 - [ ] **D-VALPCT — VAL("-32768%") is Overflow here and -32768 on the VG-8020** -> [D-VALPCT](todo/open/D-VALPCT.md) <!-- item:open/D-VALPCT -->
@@ -163,6 +162,7 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [ ] **D-DSKIBCOPY — `COPY "A:X" TO "B:Y"` prompts four times on the CF-3300 and once here** -> [D-DSKIBCOPY](todo/open/D-DSKIBCOPY.md) <!-- item:open/D-DSKIBCOPY -->
 - [ ] **D-IFACEVALID — Validate the BASIC <-> disk BASIC interface once it is complete, beyond the screen** -> [D-IFACEVALID](todo/open/D-IFACEVALID.md) <!-- item:open/D-IFACEVALID -->
 - [ ] **D-DOCGAPS — Gaps found while writing the disk docs: what no measurement covers yet** -> [D-DOCGAPS](todo/open/D-DOCGAPS.md) <!-- item:open/D-DOCGAPS -->
+- [ ] **D-ZERODIGITS — a zero's digit bytes through `/`, `-` and an exponent-$80 single: kept on the VG-8020, not here** -> [D-ZERODIGITS](todo/open/D-ZERODIGITS.md) <!-- item:open/D-ZERODIGITS -->
 
 ### APPARATUS (23)
 
@@ -228,8 +228,9 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [ ] **Standing budget: spend up to 20 B of main page 1 on a measured divergence without asking** -> [X-STANDING-BUDGET-JOOST-2026-09-09](todo/open/X-STANDING-BUDGET-JOOST-2026-09-09.md) <!-- item:open/X-STANDING-BUDGET-JOOST-2026-09-09 -->
 - [ ] **The negative-EXP deviation is wider than §12.9 recorded, and it is deliberate** -> [X-THE-NEGATIVE-EXP-DEVIATION-IS-WIDER](todo/open/X-THE-NEGATIVE-EXP-DEVIATION-IS-WIDER.md) <!-- item:open/X-THE-NEGATIVE-EXP-DEVIATION-IS-WIDER -->
 
-## Done (176)
+## Done (177)
 
+- [x] **D-ZEROMUL — Zero (exponent 0) times 3, as FIX(.5!) x 3: the VG-8020 keeps 3's digit bytes, zerobas not** -> [D-ZEROMUL](todo/done/D-ZEROMUL.md) <!-- item:done/D-ZEROMUL -->
 - [x] **D-ZEROLET — A single with exponent byte 0 and non-zero digits is stored as zeros; VG-8020 keeps them** -> [D-ZEROLET](todo/done/D-ZEROLET.md) <!-- item:done/D-ZEROLET -->
 - [x] **D-SQRZERO — SQR(0%) returns a zero with leftover digit bytes here; the VG-8020 returns 8 zero bytes** -> [D-SQRZERO](todo/done/D-SQRZERO.md) <!-- item:done/D-SQRZERO -->
 - [x] **D-TRANSZERO — Zero results of SIN / COS / TAN / EXP / ATN carry other digit bytes than on VG-8020** -> [D-TRANSZERO](todo/done/D-TRANSZERO.md) <!-- item:done/D-TRANSZERO -->

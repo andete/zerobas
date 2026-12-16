@@ -13,9 +13,8 @@ SPDX-License-Identifier: BSD-2-Clause
 >
 > **Status (2026-11-04):** level 3 — happy path ✓ · reasonable time ✓ · common
 > errors ✓ · RAM usage not yet proven · every error ✓. Recorded
-> differences (below): the last digit (within the bound), and how a zero
-> result's bytes survive `*` (D-ZEROMUL; the
-> zero itself agrees since D-TRANSZERO). `TAN(1E38)` is `Overflow` on both machines since
+> difference (below): the last digit (within the bound); a zero result's
+> bytes agree since D-TRANSZERO, and survive `*` since D-ZEROMUL. `TAN(1E38)` is `Overflow` on both machines since
 > D-TANBIG; results near a half or whole turn agree since D-TRIGHALF.
 > Speed is deliberately left out of these docs until on-par speed is
 > established for every keyword.
@@ -162,10 +161,6 @@ type and bytes on both machines, or the loader refuses the run.
 
 - **The last digit, within the bound.** zerobas's sine and cosine digits may differ and do (`SIN(1E10)` is
   -.48725012572533 there, -.48725012572534 here); every measured TAN is within R-TAN-NEAR's bound.
-- **A zero's bytes once multiplied** ([D-ZEROMUL](../../todo/open/D-ZEROMUL.md)): TAN's zero has the reference's bytes
-  (00 62 83 18 53 07 17 96, 2 pi's digits), and is invisible to `PRINT`, `=0`, `+1`, negation and a store on both machines; but `TAN(1E13)*1E10`
-  keeps those digit bytes there and gives zeros here (rule R-TAN-USE, KTR FY 20) -- the multiply's handling of an
-  exponent-0 zero, not TAN's.
 - **The quotient's rounding.** zerobas divides its sine by its cosine correctly rounded; the VG-8020's quotient is
   within 2.8 units of its own SIN(x) / COS(x), not always the rounded one (R-TAN-OWN holds on both; a control shows
   "correctly rounded" is false on 99 of the reference's 249 cases). `TAN(1000)` is 1.4703241557953 there and

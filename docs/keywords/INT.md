@@ -12,10 +12,10 @@ SPDX-License-Identifier: BSD-2-Clause
 > Goldfish pass 1 (test writer) 2026-11-24: 10 findings, 9 measured (or checked on the run), 0 moved to open; 1 was wording.
 >
 > **Status (2026-10-09):** level 3 — happy path ✓ · reasonable time ✓ · common
-> errors ✓ · RAM usage not yet proven · every error ✓. Three differences,
-> two invisible to PRINT (a result's type, a product's bytes) and one the
-> error code of a malformed call (below); a variable's bytes agree since
-> D-ZEROLET.
+> errors ✓ · RAM usage not yet proven · every error ✓. Two differences,
+> one invisible to PRINT (a result's type) and one the error code of a
+> malformed call (below); a variable's bytes agree since D-ZEROLET, a
+> product's since D-ZEROMUL.
 > Speed is deliberately left out of these docs until on-par speed is
 > established for every keyword.
 
@@ -182,8 +182,6 @@ loader refuses the run.
   zerobas keeps the argument's type -- [D-INTNEGTYPE](../../todo/open/D-INTNEGTYPE.md). The values agree. Nested, it
   carries through: `INT(INT(...(-2.5)...))` 16 and 32 deep is the double -3 there, the single -3 here (rule
   R-INT-NEST, KMA FZ 4, 5).
-- **`INT(.5!)*3` is a zero with digit bytes 30 00 ... on the VG-8020, 8 zero bytes here** (rule R-INT-ZEROUSE, KMA FY
-  44) -- [D-ZEROMUL](../../todo/open/D-ZEROMUL.md). The value is 0 on both; it is the multiply's, not `INT`'s.
 - **`INT("A"` (no `)`) and `INT("A",2)` are error 13 here, error 2 on the VG-8020** (rule R-INT-ORDER, KMA FY 15, 17)
   -- [D-ARGTYPEORDER](../../todo/open/D-ARGTYPEORDER.md).
 

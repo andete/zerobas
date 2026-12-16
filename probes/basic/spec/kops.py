@@ -33,6 +33,7 @@ THE GROUPS (case ids "KOP <group> <op> <x> <y>" / "KOP FX <i>"):
   OI    integer operands (X%, Y%)       OS    singles (X!, Y!)       OD    doubles (X#, Y#)
   FX    fixed statements: precedence (every ordered pair of the logical operators, NOT against a comparison),
         mixed types, strings, missing operands, literals
+  ZM    a zero with digit bytes (exponent byte 0 or &H80) through *, / , + and -: which digit bytes the result keeps
 
     python3 probes/basic/spec/kops.py [GROUP ...] [--out scratch/KOP_run1.out]"""
 import os
@@ -138,6 +139,34 @@ for _o in ("AND", "OR", "XOR", "EQV", "IMP", "MOD"):
            (_o, f"1# {_o} 32768#", "a double right operand above the range", True),
            (_o, f"1 {_o} 1D20", "a huge right operand", True)]
 
+# ZM (D-ZEROMUL, 2026-12-16): a zero whose exponent byte is 0 (or &H80) but whose digit bytes are not, times a
+# number and the number times it, for each pairing of types -- whose digit bytes the product keeps. The zeros are
+# made by POKEing a variable's exponent byte: ZS 00 12 34 56 (a single), ZN 80 12 34 56 (the same, sign bit set),
+# ZD 00 12 34 56 78 90 12 34 (a double); 0 / 0! / 0# are clean zeros. The other operand: 3 (Y%), 2.5 (Y!), 7.25#
+# (Y#). (op, setup, expression, what it separates)
+_ZSET = {"ZS": "Z!=1.23456:V=VARPTR(Z!):POKE V,0", "ZN": "Z!=1.23456:V=VARPTR(Z!):POKE V,128",
+         "ZD": "Z#=1.2345678901234#:V=VARPTR(Z#):POKE V,0"}
+_ZVAR = {"ZS": "Z!", "ZN": "Z!", "ZD": "Z#"}
+_YSET = "Y%=3:Y!=2.5:Y#=7.25#"
+ZM = []
+for _z in ("ZS", "ZN", "ZD"):
+    for _y in ("Y%", "Y!", "Y#"):
+        ZM += [("*", f"{_ZSET[_z]}:{_YSET}", f"{_ZVAR[_z]}*{_y}", f"{_z} times {_y}"),
+               ("*", f"{_ZSET[_z]}:{_YSET}", f"{_y}*{_ZVAR[_z]}", f"{_y} times {_z}")]
+for _c in ("0", "0!", "0#"):
+    for _y in ("Y%", "Y!", "Y#"):
+        ZM += [("*", _YSET, f"{_c}*{_y}", f"the clean zero {_c} times {_y}"),
+               ("*", _YSET, f"{_y}*{_c}", f"{_y} times the clean zero {_c}")]
+ZM += [("*", f"{_ZSET['ZD']}:W!=1.23456:V=VARPTR(W!):POKE V,0", "Z#*W!", "ZD times ZS"),
+       ("*", f"{_ZSET['ZD']}:W!=1.23456:V=VARPTR(W!):POKE V,0", "W!*Z#", "ZS times ZD"),
+       ("*", f"{_ZSET['ZS']}:{_YSET}", f"{_ZVAR['ZS']}*{_ZVAR['ZS']}", "ZS times itself"),
+       ("/", f"{_ZSET['ZS']}:{_YSET}", "Z!/Y!", "ZS divided by Y!"),
+       ("/", f"{_ZSET['ZD']}:{_YSET}", "Z#/Y#", "ZD divided by Y#"),
+       ("+", f"{_ZSET['ZS']}:{_YSET}", "Z!+0!", "ZS plus a clean zero"),
+       ("-", f"{_ZSET['ZD']}:{_YSET}", "Z#-0#", "ZD minus a clean zero")]
+GAPS["ZM"] = 2500.0
+ORDER.append("ZM")
+
 RECORD = [
     "900 POKE A,E1:V=VARPTR(R):FOR K=0 TO 7:POKE A+17+K,PEEK(V+K):POKE A+27+K,PEEK(&HBF81+K):NEXT",
     "910 POKE A+25,E2:POKE A+26,PEEK(&HBF80):A=A+35:RETURN",
@@ -159,6 +188,19 @@ def program(group):
             lines.append(f"{n + 1} E1=E:E=0:" + (f"Q=USR({expr}):E2=E" if is_expr else "E2=0") + ":GOSUB 900")
             cases.append((f"KOP {group} {i}", dict(op=op, expr=expr, why=why, is_expr=is_expr, ty=None, x=None, y=None)))
         lines += [f"{2000 + 2 * len(FX)} " + ramrec.TAIL] + RECORD + ramrec.data(1000, routine)
+        _fits(group, cases)
+        return lines + ["RUN"], cases
+    if group == "ZM":
+        lines = head + ["25 GOTO 2000",
+                        f"880 E=0:R={R_SENT}:POKE &HBF80,255:FOR K=1 TO 16:POKE A+K,0:NEXT:RETURN"]
+        cases = []
+        for i, (op, setup, expr, why) in enumerate(ZM):
+            n = 2000 + 2 * i
+            lines.append(f"{n} GOSUB 880:{setup}:R={expr}")
+            lines.append(f"{n + 1} E1=E:E=0:{setup}:Q=USR({expr}):E2=E:GOSUB 900")
+            cases.append((f"KOP ZM {i}", dict(op=op, expr=expr, why=why, is_expr=True, ty=None, x=None, y=None,
+                                               setup=setup)))
+        lines += [f"{2000 + 2 * len(ZM)} " + ramrec.TAIL] + RECORD + ramrec.data(1000, routine)
         _fits(group, cases)
         return lines + ["RUN"], cases
     ty, pairs = ARGS[group]

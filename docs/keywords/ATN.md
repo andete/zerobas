@@ -13,9 +13,8 @@ SPDX-License-Identifier: BSD-2-Clause
 >
 > **Status (2026-10-09):** level 3 — happy path ✓ · reasonable time ✓ · common
 > errors ✓ · RAM usage not yet proven · every error ✓. Recorded
-> differences (below): the last printed digit of some results, and how a zero
-> result's bytes survive `*` (D-ZEROMUL; ATN's
-> own zero bytes agree since D-TRANSZERO).
+> difference (below): the last printed digit of some results; a zero
+> result's bytes agree since D-TRANSZERO, and survive `*` since D-ZEROMUL.
 > Speed is deliberately left out of these docs until on-par speed is
 > established for every keyword.
 
@@ -159,10 +158,6 @@ type and bytes on both machines, or the loader refuses the run.
   false on 3 of the reference's cases. `ATN(1)` prints .78539816339745 there and .78539816339746 here; the true
   value rounds to the former ([archive/spec-basic-mathpack-slice2.md](../archive/spec-basic-mathpack-slice2.md) §11.10,
   [spec-basic-mathacc.md](../spec-basic-mathacc.md)).
-- **A zero's bytes once multiplied** ([D-ZEROMUL](../../todo/open/D-ZEROMUL.md)): ATN's zero has the reference's bytes
-  (N! the signed zero single 80 10 00 00: 00 10 00 00 00 00 00 00), and is invisible to `PRINT`, `=0`, `+1`, negation and a store on both machines; but `ATN(N!)*1E10`
-  keeps those digit bytes there and gives zeros here (rule R-ATN-USE, KTR FY 36) -- the multiply's handling of an
-  exponent-0 zero, not ATN's.
 
 The one rung not yet proven is **RAM usage**: `ATN` uses the same amount of free memory on both machines, but the two write different work-area cells along the way — the VG-8020 a few that zerobas does not, and zerobas some scratch cells of its own for the calculation.
 

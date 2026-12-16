@@ -1631,7 +1631,8 @@ caddsub_disp:
 ; z80flow: stack-effect var
 combine_mul:
                 call    pop_lhs_and_probe
-                jr      nz,cmul_float
+                jp      nz,cmul_zero        ; a float operand: zero products first
+                                            ; (basic/pubent-ptrget.inc), then cmul_float
                 ld      hl,(FP_LHSVAL)
 cmul_int:                                   ; HL = the lhs, DE = the rhs
                 ; The product's sign rides C (abs16 and mul16x16_32 keep it) and

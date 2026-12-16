@@ -140,6 +140,80 @@ vfc_rlp:        ld      a,(hl)
                 inc     (hl)                ; the sign kept
                 ret
 
+; cmul_zero: combine_mul's float arm (basic/float-arith.asm), first the zero products; here where there is room.
+; In: pop_lhs_and_probe's state (the lhs in LHS_FACTYP / LHS_FAC or FP_LHSVAL, the rhs in FACTYP / FAC or DE).
+; A float operand whose exponent byte is 0 makes the product a zero, and the VG-8020's carries one operand's
+; digit bytes: the left's when either operand is a double, else the right's -- whichever of the two is the zero
+; (an integer's as a single: 3 gives 30 00 00). Exponent byte 0, a double (evidence/KOP_run1.out, KOP ZM).
+; An integer 0 is such a zero too. Otherwise on to cmul_float, HL clobbered (fx_cvt sets it), DE kept for an
+; integer rhs.
+cmul_zero:
+                ld      a,(LHS_FACTYP)
+                cp      2
+                ld      hl,(FP_LHSVAL)      ; an integer 0 counts: as a float it is one
+                jr      z,cmz_lval
+                ld      a,(LHS_FAC)
+                ld      h,a
+                ld      l,0
+cmz_lval:
+                ld      a,h
+                or      l
+                jr      z,cmz_zero
+                ld      a,(FACTYP)
+                cp      2
+                ld      a,d
+                jr      z,cmz_rval
+                ld      a,(FAC)
+                ld      e,0                 ; (a float rhs: nothing reads DE)
+cmz_rval:
+                or      e
+                jp      nz,cmul_float
+cmz_zero:
+                ld      a,(LHS_FACTYP)
+                ld      b,a
+                ld      a,(FACTYP)
+                or      b
+                and     8
+                jr      z,cmz_right         ; no double: the right operand's digits
+                ld      a,b                 ; a double: the left operand's
+                cp      2
+                jr      z,cmz_lint
+                ld      hl,LHS_FAC
+                ld      de,FAC
+                ld      bc,8
+                ldir                        ; FAC := the lhs's own bytes
+                jr      cmz_pack            ; A = its type
+cmz_lint:
+                ld      hl,ARGA
+                call    widen_lhs_operand
+                jr      cmz_single
+cmz_right:
+                ld      a,(FACTYP)
+                cp      2
+                jr      nz,cmz_pack         ; a float rhs is in FAC already
+                ld      hl,ARGA
+                call    widen_rhs_operand   ; DE = the rhs integer
+cmz_single:
+                call    arga_pack_single    ; FAC := the integer as a single
+                ld      a,4
+cmz_pack:
+                cp      8
+                jr      z,cmz_lead
+                ld      hl,FAC+4            ; a single's: its 4 bytes, then zeros
+                ld      b,4
+cmz_zlp:        ld      (hl),0
+                inc     hl
+                djnz    cmz_zlp
+cmz_lead:
+                xor     a
+                ld      (FAC),a             ; exponent byte 0: the value 0
+                ld      c,a                 ; C = 0, as the BCD path's zero tail
+                ld      d,a
+                ld      e,a                 ; DE := 0
+                ld      a,8
+                ld      (FACTYP),a
+                ret
+
 ; PTRGET ($5EA4), MS-BASIC's "find a variable" (MSX2 Technical Handbook, App. 2), for code outside BASIC: HL =
 ; the variable's name. Body: zb_ptrget (basic/field.asm).
     IF BASICINT_PINS

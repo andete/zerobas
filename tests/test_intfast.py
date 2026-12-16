@@ -407,6 +407,11 @@ def random_cases(seed, n):
     return out
 
 
+def zero_product(op, lhs, rhs):
+    """a float `*` with a zero operand (an integer 0 counts once the other is a float)"""
+    return op == "*" and (lhs[0], rhs[0]) != (2, 2) and (D(lhs[1]) == 0 or D(rhs[1]) == 0)
+
+
 def check(pair, cases, seed0, stats):
     fails = []
     for k, (op, lhs, rhs, fperr) in enumerate(cases):
@@ -419,6 +424,13 @@ def check(pair, cases, seed0, stats):
         st[1] += to
         st[2] += tn
         stats["n"] = stats.get("n", 0) + 1
+        if zero_product(op, lhs, rhs) and fperr == 0:
+            # D-ZEROMUL: the old image is no oracle here -- the VG-8020's zero product keeps one
+            # operand's digit bytes (evidence/KOP_run1.out, KOP ZM). The new one must be a
+            # double zero (exponent byte 0) with no error, and never take the int path.
+            if sn["FAC"][0] != 0 or sn["FACTYP"] != 8 or sn["FPERR"] != 0 or fast:
+                fails.append(f"Z {lhs} {op} {rhs}: not a double zero off the int path: {sn}")
+            continue
         if not ok:
             fails.append(f"{lhs} {op} {rhs} FPERR0={fperr}: {detail}")
         elif want is not None and fast != want and fperr == 0:
@@ -508,11 +520,28 @@ class Runner:
         return self.m.mem[a] | self.m.mem[a + 1] << 8
 
     def snapshot(self):
+        """D-ZEROMUL (2026-12-16): a float zero product now carries one operand's digit
+        bytes under exponent byte 0, as the VG-8020's does (evidence/KOP_run1.out, KOP ZM);
+        the old image's was all zeros. So a single / double whose exponent byte is 0 --
+        in FAC and in each scalar variable -- is compared as a clean zero."""
         s, mem = self.s, self.m.mem
         lo, hi = self.w(VARTAB), self.w(STREND)
+        fac = bytes(mem[s["FAC"]:s["FAC"] + 8])
+        if mem[s["FACTYP"]] in (4, 8) and fac[0] == 0:
+            fac = bytes(8)
+        region = bytearray(mem[lo:hi]) if lo <= hi else None
+        if region is not None:
+            # scalar entries are [name0 A-Z][name1][type][value]; the region can start on
+            # bytes before the first entry and hold an earlier program's past ARYTAB, so the
+            # entries are found by that shape over all of it (the same on both images)
+            end = len(region)
+            for k in range(0, max(0, end - 3)):
+                ty = region[k + 2]
+                if 0x41 <= region[k] <= 0x5A and ty in (4, 8) and region[k + 3] == 0 \
+                        and k + 3 + ty <= end:
+                    region[k + 4:k + 3 + ty] = bytes(ty - 1)
         return (self.w(s["CURLINE"]), self.w(s["CSP"]), mem[s["FACTYP"]], mem[s["FPERR"]],
-                bytes(mem[s["FAC"]:s["FAC"] + 8]),
-                bytes(mem[lo:hi]) if lo <= hi else b"?")
+                fac, bytes(region) if region is not None else b"?")
 
     def run(self, lines):
         m, s = self.m, self.s

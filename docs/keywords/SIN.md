@@ -13,9 +13,8 @@ SPDX-License-Identifier: BSD-2-Clause
 >
 > **Status (2026-11-04):** level 3 — happy path ✓ · reasonable time ✓ · common
 > errors ✓ · RAM usage not yet proven · every error ✓. Recorded
-> differences (below): the last digit (within the bound), and how a zero
-> result's bytes survive `*` (D-ZEROMUL; the
-> zero itself agrees since D-TRANSZERO); huge angles give the reference's answers since
+> difference (below): the last digit (within the bound); a zero result's
+> bytes agree since D-TRANSZERO, and survive `*` since D-ZEROMUL; huge angles give the reference's answers since
 > D-TANBIG, results near a half or whole turn since D-TRIGHALF, and small
 > angles' last digits are within the bound since D-SINDIGITS.
 > Speed is deliberately left out of these docs until on-par speed is
@@ -160,10 +159,6 @@ type and bytes on both machines, or the loader refuses the run.
 - **The last digit, within the bound.** zerobas's digits may differ and do (`SIN(1E10)` is -.48725012572533 there,
   -.48725012572534 here); every measured case is within R-SIN-NEAR's 2 units (zerobas's sine branch works on
   the reduced angle in turns, so no rounded radian angle stands between it and the result).
-- **A zero's bytes once multiplied** ([D-ZEROMUL](../../todo/open/D-ZEROMUL.md)): SIN's zero has the reference's bytes
-  (00 62 83 18 53 07 17 96, 2 pi's digits), and is invisible to `PRINT`, `=0`, `+1`, negation and a store on both machines; but `SIN(0)*1E10`
-  keeps those digit bytes there and gives zeros here (rule R-SIN-USE, KTR FY 4) -- the multiply's handling of an
-  exponent-0 zero, not SIN's.
 
 The one rung not yet proven is **RAM usage**: `SIN` uses the same amount of free memory on both machines, but the two write different work-area cells along the way — the VG-8020 a few that zerobas does not, and zerobas some scratch cells of its own for the calculation.
 

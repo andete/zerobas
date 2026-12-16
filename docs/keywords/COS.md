@@ -13,9 +13,8 @@ SPDX-License-Identifier: BSD-2-Clause
 >
 > **Status (2026-11-04):** level 3 — happy path ✓ · reasonable time ✓ · common
 > errors ✓ · RAM usage not yet proven · every error ✓. Recorded
-> differences (below): the last digit (within the bound), and how a zero
-> result's bytes survive `*` (D-ZEROMUL; the
-> zero itself agrees since D-TRANSZERO); huge angles give the reference's answers since
+> difference (below): the last digit (within the bound); a zero result's
+> bytes agree since D-TRANSZERO, and survive `*` since D-ZEROMUL; huge angles give the reference's answers since
 > D-TANBIG, and results near a half or whole turn since D-TRIGHALF.
 > Speed is deliberately left out of these docs until on-par speed is
 > established for every keyword.
@@ -157,10 +156,6 @@ type and bytes on both machines, or the loader refuses the run.
 - **The last digit elsewhere, within the bound.** zerobas's digits may differ and do (`COS(1E10)` is .87326245480993
   there, .87326245480992 here, by Joost's 2026-07-13 ruling: zerobas's own approximation, never the reference's);
   every measured COS is within R-COS-NEAR's bound.
-- **A zero's bytes once multiplied** ([D-ZEROMUL](../../todo/open/D-ZEROMUL.md)): COS's zero has the reference's bytes
-  (00 62 83 18 53 07 17 96, 2 pi's digits), and is invisible to `PRINT`, `=0`, `+1`, negation and a store on both machines; but `COS(7E13)*1E10`
-  keeps those digit bytes there and gives zeros here (rule R-COS-USE, KTR FY 12) -- the multiply's handling of an
-  exponent-0 zero, not COS's.
 
 The one rung not yet proven is **RAM usage**: `COS` uses the same amount of free memory on both machines, but the two write different work-area cells along the way — the VG-8020 a few that zerobas does not, and zerobas some scratch cells of its own for the calculation.
 
