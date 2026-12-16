@@ -137,9 +137,10 @@ fp_sqrt:
 fsq_nonneg:
                 ld      hl,ARGA+FPNUM_DIG
                 call    dig15_iszero
-                ; x==0: FAC:=0, A=0 (fsc_pack_zero in fp_sin.asm is
-                ; `xor a / ld (FAC),a / ret`)
-                jp      z,fsc_pack_zero
+                ; x==0: the zero double the reference returns (fat_zero in
+                ; fp_atan.asm: 8 zero bytes, an exponent-0 single's digits kept),
+                ; A = 0
+                jp      z,fat_zero
                 ; x==1? (dexp==1, dig[0]==1, dig[1..13]==0; dig[14] is already 0)
                 ld      hl,(ARGA+FPNUM_DEXP)
                 dec     hl

@@ -1,4 +1,4 @@
-- [ ] **D-SQRZERO — SQR(0%) returns a zero with leftover digit bytes here; the VG-8020 returns 8 zero bytes**
+- [x] **D-SQRZERO — SQR(0%) returns a zero with leftover digit bytes here; the VG-8020 returns 8 zero bytes**
       🎚️ TIER 6 — the value is 0 on both machines; only the result's bytes (VARPTR / PEEK) differ.
       🤖 **AUTONOMOUS** — measured by [`kmath.py`](../../probes/basic/spec/kmath.py) ->
       [`KMA_run1.out`](../../evidence/KMA_run1.out), rule R-SQR-ASSIGN on
@@ -17,3 +17,6 @@
       📎 **2026-12-16:** ATN had the same leftovers (`R=ATN(0%)`, R-ATN-ASSIGN) and now clears all 8 FAC bytes for a
         zero argument (fat_zero, sub/fp_atan.asm); SQR's zero still goes through fsc_pack_zero (sub/fp_sin.asm), which
         writes the exponent byte only -- the likely site.
+      ✅ **FIXED AND CLOSED 2026-12-16:** SQR's zero goes through fat_zero (sub/fp_atan.asm), shared with ATN: an
+        exponent-0 single keeps its three digit bytes, every other zero (SQR(0%), SQR(-0)) is 8 zero bytes. KMA_run1
+        refreshed: R-SQR-ASSIGN holds (KMA MI SQR 0, KMA FX 110); ABS / SGN / INT / FIX / SQR pages agree.

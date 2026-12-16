@@ -112,11 +112,12 @@ fph_done:
                 call    cpy_r_arga  ; ARGA := final acc (canonical)
                 jp      arga_pack_fac       ; tail: FAC := acc
 
-; --- fat_zero: FAC := ATN of a zero x, the double the VG-8020 returns for it -
-; FAC and FACTYP still hold the argument as evaluated. A single whose exponent
+; --- fat_zero: FAC := ATN or SQR of a zero x, the double the VG-8020 returns -
+; for it. FAC and FACTYP still hold the argument as evaluated. A single whose exponent
 ; byte is 0 keeps its three digit bytes; with the sign bit (exponent byte $80)
 ; it is 00 10 00 00 00 00 00 00 whatever the digits; every other zero (integer,
-; double, any other single) gives 8 zero bytes. Clobbers A, B, H, L.
+; double, any other single) gives 8 zero bytes (SQR never sees the signed one:
+; a negative x is its caller's error). Returns A = 0. Clobbers B, H, L.
 fat_zero:
                 ld      a,(FACTYP)
                 cp      4
@@ -148,6 +149,7 @@ fatz_lp:
                 ld      (hl),0
                 inc     hl
                 djnz    fatz_lp
+                xor     a                   ; A = 0, as fsc_pack_zero leaves it
                 ret
 
 ; --- fp_atan: ARGA (already-widened FPNUM, dig[14]=0 fresh) -> FAC (double) --

@@ -13,9 +13,8 @@ SPDX-License-Identifier: BSD-2-Clause
 >
 > **Status (2026-10-09):** level 3 — happy path ✓ · reasonable time ✓ · common
 > errors ✓ · RAM usage not yet proven · every error ✓. One recorded
-> difference: the last printed digit of some roots (below); one more,
-> invisible to PRINT, in the bytes of `SQR(0%)`; and the error code of a
-> malformed call.
+> difference: the last printed digit of some roots (below); and the error
+> code of a malformed call. The bytes of `SQR(0%)` agree since D-SQRZERO.
 > Speed is deliberately left out of these docs until on-par speed is
 > established for every keyword.
 
@@ -165,7 +164,7 @@ R-SQR-ASSIGN reads every case that assigns R. The counts therefore add to more t
 | **R-SQR-ORDER** The argument is evaluated before the call's shape is checked, and its type after: SQR(1/0 (no `)`) and SQR(1/0,2) raise the argument's own error 11, but SQR("A" (no `)`) and SQR("A",2) are error 2 (Syntax error), not 13 -- the `)` is required before the string is refused. | 4 | ✓ | ✗ 2: KMA FY 29, KMA FY 31 |
 | **R-SQR-NEST** SQR nested 16 and 32 deep (SQR(SQR(...(1)...))) gives what the rules above give applied that many times, with no error. | 2 | ✓ | ✓ |
 | **R-SQR-FORMS** Spaces before the parenthesis and around the argument are allowed, and a literal's own type is the argument's: 2.5 and -2.5 are singles, 7 an integer, 7% / 2.5! / 2.5# what they say, &H8000 the integer -32768, -32768 a single (a minus on the single 32768), -0 the integer 0, 1/4 a double; SQR of SQR(2.25) is SQR of that result. Each gives what the rules above say for that type and value; so does SQR(-1E38), a single. These types are MEASURED: each literal alone, `R=<literal>` / `Q=USR(<literal>)`, gives that type and value on both machines (KMA FY 70-92; the loader refuses a run where it does not). | 14 | ✓ | ✓ |
-| **R-SQR-ASSIGN** `R=SQR(x)` with R a double stores the result's value -- an integer by its value, a single's own 4 bytes then four zero bytes, its exponent byte and digit bytes as they are (SQR's result is always a double: R holds its 8 bytes) -- and an error stores nothing (R keeps its sentinel). Read in every case that assigns R. | 169 | ✓ | ✗ 2: KMA MI SQR 0, KMA FX 110 |
+| **R-SQR-ASSIGN** `R=SQR(x)` with R a double stores the result's value -- an integer by its value, a single's own 4 bytes then four zero bytes, its exponent byte and digit bytes as they are (SQR's result is always a double: R holds its 8 bytes) -- and an error stores nothing (R keeps its sentinel). Read in every case that assigns R. | 169 | ✓ | ✓ |
 | **R-SQR-TARGET** Stored in an INTEGER variable, SQR's result loses its fraction -- truncated, not rounded (SQR(3) stores 1) -- and a value outside -32768..32767 is error 6 (Overflow), the variable unchanged; stored in a SINGLE, a single keeps its own 4 bytes (an exponent-0 one its digit bytes too), an integer becomes its value, a double is cut to 6 digits (SQR(2): 1.41421). Read back through USR(T%) / USR(T!). | 5 | ✓ | ✓ |
 
 <!-- RULES END -->
@@ -184,11 +183,6 @@ R-SQR-ASSIGN reads every case that assigns R. The counts therefore add to more t
   correctly rounded and record the difference ([spec-basic-math-pack.md](../spec-basic-math-pack.md) §10.3.1). A
   program that prints such a root in full can show a different last digit, and one that compares it with `=`
   against a typed-in constant could branch differently.
-- **`SQR(0%)` stores a zero with leftover digit bytes here** (rule R-SQR-ASSIGN, KMA MI SQR 0, KMA FX 110 `SQR(-0)`):
-  after `R=-12345`, `R=SQR(N%)` with N% = 0 leaves R as 00 12 34 50 00 00 00 00 and `R=SQR(-0)` 00 13 40 50 00 00 00 00
-  (exponent 0, so the value is 0) where the reference stores 8 zero bytes --
-  [D-SQRZERO](../../todo/open/D-SQRZERO.md). The digits are not simply R's earlier ones (FX 110's are not); after
-  `R=0`, and for `SQR(0!)`, the two agree (R-SQR-LET holds, KMA FX 117, 118), and so does `T!=SQR(0)` (KMA FY 69).
 - **`SQR("A"` (no `)`) and `SQR("A",2)` are error 13 here, error 2 on the VG-8020** (rule R-SQR-ORDER, KMA FY 29, 31)
   -- [D-ARGTYPEORDER](../../todo/open/D-ARGTYPEORDER.md).
 
