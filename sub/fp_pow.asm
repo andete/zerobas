@@ -175,7 +175,20 @@ fpwf_restore:
                 ld      a,(ARGA+FPNUM_DEXP) ; low byte, signed; canonical dexp fits -64..63
                 sub     4
                 jp      p,fpwf_huge         ; dexp>=4 <=> |t|>=1000: evmc_exp's coarse check (§12.6)
-                jp      fp_exp              ; tail: FAC := e^t
+                call    fp_exp              ; FAC := e^t
+                ; A zero e^t is 8 zero bytes for `^`: fp_exp's exponent-0 result
+                ; with e^t's digits (e^t in [1E-65, 1E-64)) is EXP's, measured on
+                ; the keyword only.
+                ld      a,(FAC)
+                or      a
+                ret     nz
+                ld      hl,FAC+1
+                ld      b,7
+fpwf_z:
+                ld      (hl),a
+                inc     hl
+                djnz    fpwf_z
+                ret
 fpwf_huge:
                 ld      a,(ARGA+FPNUM_SIGN)
                 or      a

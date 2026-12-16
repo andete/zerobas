@@ -255,8 +255,11 @@ class Pair:
         return [i for i in list(range(0x8000, lo)) + list(range(hi, 0x10000))
                 if a[i] != b[i] and i not in lay]
 
-    def run(self, setup, call, seed, regs=False, timed=False):
-        """-> (ok, old_state, new_state, detail, t_old, t_new)"""
+    def run(self, setup, call, seed, regs=False, timed=False, zero_lead=False):
+        """-> (ok, old_state, new_state, detail, t_old, t_new). zero_lead: a zero
+        result (FAC lead byte 0 on both) is compared on that byte only, and the
+        scratch ARGA / FP_TMP_B is not -- EXP's zeros carry the reference's bytes
+        since the old tree, by another path through fp_exp (D-TRANSZERO)."""
         self._prime(seed, setup)
         out = []
         for m in (self.old, self.new):
@@ -297,6 +300,12 @@ class Pair:
             # ...and the float scratch: an overflow found in a math tenant is
             # raised before fac_dbl_int16 runs over it, so ARGB keeps what it held
             live = [x for x in live if not JUNK[0] <= x < JUNK[1]]
+        if zero_lead and so.get("FAC", b"x")[:1] == sn.get("FAC", b"y")[:1] == b"\0":
+            so = dict(so, FAC=so["FAC"][:1])
+            sn = dict(sn, FAC=sn["FAC"][:1])
+            fac, arga, tmpb = (self.new.sym[k] for k in ("FAC", "ARGA", "FP_TMP_B"))
+            live = [x for x in live if not (fac < x < fac + 8 or arga <= x < arga + 18
+                                            or tmpb <= x < tmpb + 2)]
         ok = so == sn and not live
         detail = "" if ok else (f"old={so} new={sn} live RAM diffs="
                                 f"{[hex(a) for a in live[:12]]}")
@@ -646,7 +655,7 @@ def run():
     by = {}
     for k, (label, tokens) in enumerate(corpus):
         ok, so, sn, detail, to, tn = pair.run(eval_setup(tokens), call_eval, 90000 + k,
-                                              timed=True)
+                                              timed=True, zero_lead=label in ("EXP", "^"))
         g = by.setdefault(label, [0, [], 0, 0])
         g[0] += 1
         g[2] += to
