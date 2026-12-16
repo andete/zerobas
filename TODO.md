@@ -6,9 +6,9 @@ technical rulings) are in [docs/roadmap.md](docs/roadmap.md); the history in [to
 archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `python3 tools/todo_items.py --new` /
 `--close`; cite an item by its file, never by a line of this page.
 
-## Open (190)
+## Open (193)
 
-### TIER 1 (17)
+### TIER 1 (19)
 
 - [ ] **D-BD2FRAGILE — Boulder Dash II is fragile to low-region changes that preserve every value** -> [D-BD2FRAGILE](todo/open/D-BD2FRAGILE.md) <!-- item:open/D-BD2FRAGILE -->
 - [ ] **D-PROGLADDER — The program ladder: whole 1980s-style BASIC programs as integration tests** -> [D-PROGLADDER](todo/open/D-PROGLADDER.md) <!-- item:open/D-PROGLADDER -->
@@ -27,6 +27,8 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [ ] **D-KWSPEC — Elephant / goldfish spec pages for the BASIC keywords** -> [D-KWSPEC](todo/open/D-KWSPEC.md) <!-- item:open/D-KWSPEC -->
 - [ ] **D-CARTCLAIM — A cartridge's HIMEM claim is lost at boot: zerobas BASIC puts HIMEM back to $F380** -> [D-CARTCLAIM](todo/open/D-CARTCLAIM.md) <!-- item:open/D-CARTCLAIM -->
 - [ ] **D-BOTTOMIGN — zerobas BASIC ignores BOTTOM: a cartridge's work area sits inside the program text** -> [D-BOTTOMIGN](todo/open/D-BOTTOMIGN.md) <!-- item:open/D-BOTTOMIGN -->
+- [ ] **D-FCBDEVNAMES — FOPEN of "CON" / "NUL" opens a disk file here; the CF-3300 opens the device** -> [D-FCBDEVNAMES](todo/open/D-FCBDEVNAMES.md) <!-- item:open/D-FCBDEVNAMES -->
+- [ ] **D-SFIRSTDRIVE — SFIRST's DTA entry names the default drive, not the FCB's, so `B>A:TINY` asks for drive B:** -> [D-SFIRSTDRIVE](todo/open/D-SFIRSTDRIVE.md) <!-- item:open/D-SFIRSTDRIVE -->
 
 ### TIER 2 (3)
 
@@ -34,10 +36,11 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [ ] **D-SPACETOOL — Z80 space tooling over pasmo: the placer, then one space scout over every image** -> [D-SPACETOOL](todo/open/D-SPACETOOL.md) <!-- item:open/D-SPACETOOL -->
 - [ ] **D-COPYMOTOR — A 32 KB COPY under MSX-DOS takes 4x longer since the motor stays on between DSKIOs** -> [D-COPYMOTOR](todo/open/D-COPYMOTOR.md) <!-- item:open/D-COPYMOTOR -->
 
-### TIER 3 (2)
+### TIER 3 (3)
 
 - [ ] **D-BLOADSPEED — BLOAD about 2.4x and BSAVE about 1.3x slower than the CF-3300: one revolution per sector** -> [D-BLOADSPEED](todo/open/D-BLOADSPEED.md) <!-- item:open/D-BLOADSPEED -->
 - [ ] **D-DOSDEFACTO — Entries MSXDOS.SYS calls ($5604, $402D) and ALLOC's IX / IY differ from references** -> [D-DOSDEFACTO](todo/open/D-DOSDEFACTO.md) <!-- item:open/D-DOSDEFACTO -->
+- [ ] **D-DISKVEWINDOW — the disk-error handler runs with the BIOS in page 0 and loses $A8: Retry hangs** -> [D-DISKVEWINDOW](todo/open/D-DISKVEWINDOW.md) <!-- item:open/D-DISKVEWINDOW -->
 
 ### TIER 4 (7)
 
