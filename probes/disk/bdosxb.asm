@@ -5,7 +5,8 @@
 ; phantom drive. Every BDOS gate used drive A only (BX9 / D1: SELDSK E = 0, CURDRV 0).
 ;
 ; The program clears the screen, selects drive B (SELDSK E = 1 -> the drive count in A),
-; asks CURDRV, then SFIRSTs *.* on the default drive -- now B, the same physical drive:
+; asks CURDRV, SFIRSTs *.* with an FCB naming A: (the drive still holds A, so no prompt; the
+; found entry's drive byte must be A's), then SFIRSTs *.* on the default drive -- now B, the same physical drive:
 ; the disk system asks for drive B's diskette and waits for a key, which the harness
 ; types (--keys2). The program records each A, then reads its own screen back through the
 ; VDP's ports (the prompt's text and where it stands) and loops.
@@ -39,6 +40,12 @@ begin:
                 ld      c, $19                  ; CURDRV
                 call    BDOS
                 ld      (cells+2), a
+                ld      de, fcba
+                ld      c, $11                  ; SFIRST *.* naming A: -- the drive still holds A, no prompt
+                call    BDOS
+                ld      (cells+5), a
+                ld      a, (dta)
+                ld      (cells+6), a            ; the found entry's drive byte: A's (1), not the default's
                 ld      de, afcb
                 ld      c, $11                  ; SFIRST *.* on B: the swap prompt, a key
                 call    BDOS
@@ -68,11 +75,14 @@ vread:
 
 afcb:           db      0, "????????", "???"
                 ds      37 - 12, 0
+fcba:           db      1, "????????", "???"
+                ds      37 - 12, 0
 
                 ds      $0330 - $, $00
 done:
                 jr      done                    ; the capture anchor, pinned at $0330
                 ds      $0340 - $, $00
-cells:          ds      8, $EE                  ; $A5, SELDSK's A, CURDRV's A, SFIRST's A, ($F247)
+cells:          ds      8, $EE                  ; $A5, SELDSK's A, CURDRV's A, SFIRST's A, ($F247),
+                                                ; SFIRST A:'s A, its DTA[0]
 dta:            ds      36
 screen:         ds      960

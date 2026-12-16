@@ -185,7 +185,7 @@ dsm_found:
                 ; "found FCB" (drive + unopened FCB), matching stock in every field COMMAND.COM's DIR reads
                 ; (name, attribute, time, date, first cluster, size). Layout pinned black-box against stock's
                 ; DTA and a readwatch of the DIR formatter's DTA reads (§4.4):
-                ;   DTA[0]      = drive (current drive + 1)
+                ;   DTA[0]      = drive (the searched drive + 1)
                 ;   DTA[1..11]  = entry[0..10]  (11-byte 8.3 name)
                 ;   DTA[12]     = 0  (FCB extent/EX)
                 ;   DTA[13]     = entry[11]     (attribute)
@@ -206,8 +206,10 @@ dsm_found:
                 ldir                        ; propagate the $00 across DTA[1..32]
                 pop     de                  ; DE = DTA base
                 pop     hl                  ; HL = matched dir entry
-                ; DTA[0] = drive (current drive + 1)
-                ld      a, (CURDRV_CELL)
+                ; DTA[0] = the searched drive + 1: the FCB's, or the current one for drive code 0. The mount
+                ; above selected it into DSK_CURDRV (0 A:, 1 B:), so `B>` with an FCB naming A: gives 1, as
+                ; the CF-3300 does; COMMAND.COM runs a program by opening this entry.
+                ld      a, (DSK_CURDRV)
                 inc     a
                 ld      (de), a
                 inc     de                  ; DE = DTA+1

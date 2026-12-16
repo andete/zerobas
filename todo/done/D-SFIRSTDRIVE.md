@@ -1,4 +1,4 @@
-- [ ] **D-SFIRSTDRIVE — SFIRST's DTA entry names the default drive, not the FCB's, so `B>A:TINY` asks for drive B:**
+- [x] **D-SFIRSTDRIVE — SFIRST's DTA entry names the default drive, not the FCB's, so `B>A:TINY` asks for drive B:**
       (Reported 2026-12-16, from a replay of Microsoft's MSXDOS.SYS / COMMAND.COM on C-BIOS 0.34's disk machine with
       our disk ROM.)
       🎚️ TIER 1 — running a program from the other drive letter on a one-drive machine is a happy path: Microsoft's
@@ -12,3 +12,8 @@
       own search), and prints "02".
       ➡️ When picked up: measure SNEXT and a drive byte of 2 with A> current too, then make SFIRST / SNEXT write the
       FCB's drive (or the default when it is 0) into the DTA entry.
+      ✅ **2026-12-16:** dsm_found ([kernel-dirsearch.asm](../../disk/kernel-dirsearch.asm)) writes DTA[0] from
+        DSK_CURDRV + 1, the drive the mount just selected (the FCB's, or the current one for code 0), not
+        CURDRV + 1: 0 B. BDOSXB ([bdosxb.asm](../../probes/disk/bdosxb.asm)) now SFIRSTs with an FCB naming A: while
+        B: is current and keeps A and DTA[0] ($0345 / $0346): byte-identical to the CF-3300; the old code differs at
+        $0346. bdos / bdos-cfhost / bdos-nobasic / bdosf37d / dossession / diskbasic-dos acceptance green.

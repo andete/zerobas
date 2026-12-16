@@ -18,7 +18,8 @@ Searches the directory for the first entry whose name matches the FCB's, and cop
 | A | — | 0 found · $FF none |
 | the [DTA](../overview/fcb.md#the-dta) | — | the entry found (see below) |
 
-**The DTA after a match:** byte 0 is the drive (1 = A:), bytes 1..11 the name and extension, bytes
+**The DTA after a match:** byte 0 is the drive searched (1 = A:, 2 = B:): the FCB's, or the current drive
+when the FCB's drive byte is 0 — so with B: current, an FCB naming A: gives 1. Bytes 1..11 the name and extension, bytes
 12..32 the rest of the 32-byte directory entry (attribute, time, date, first cluster, size).
 
 ## Behaviour
