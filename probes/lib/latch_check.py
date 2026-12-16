@@ -87,12 +87,14 @@ SNS_SIG = "21faf33af8f396"
 # chget = call H_CHGE (3) + push hl (1) + push de (1) + the STOP-pause test (ld hl,INTFLG /
 # ld a,(hl) / sub 4 / jr nz / ld (hl),a: 9, C-BIOS 0.32's) -> chget_wait.
 WAIT_OFF = 14
-# ld hl,(GETPNT) = 2A FA F3 ; ld de,(PUTPNT) = ED 5B F8 F3
-SIG = "2afaf3ed5bf8f3"
+# chget_wait is `call chget_key` (CD D0 0C: cbios-repack/chget-cursor.patch, the wait with the cursor,
+# pinned at $0CD0), then chget_char's first bytes (ld d,(hl) / inc hl / ld a,l / cp). The
+# ld hl,(GETPNT) / ld de,(PUTPNT) pair is inside chget_key's chget_empty now; nothing here scores it.
+SIG = "cdd00c56237dfe"
 TARGET = '10 PRINT"ABCDEFG"'         # stored line 10; a mangle rejects it outright
 
 # --- the second window (docs/spec-probe-latch2.md) --------------------------
-# chget_char, 14 bytes past chget_wait. The code waits in D instead of on the
+# chget_char, 3 bytes past chget_wait (14 before chget-cursor.patch moved the wait loop out). The code waits in D instead of on the
 # stack (cbios-repack/chget-ei.patch):
 #   +0 ld d,(hl) / +1 inc hl / ld a,l / cp $18 / jr nz /
 #   +7 ld hl,KEYBUF / +10 ld (GETPNT),hl / +13 ld a,d / pop de / pop hl / ei / ret
@@ -100,7 +102,7 @@ TARGET = '10 PRINT"ABCDEFG"'         # stored line 10; a mangle rejects it outri
 # quotes the earlier form (ld a,(hl) / push af / ... / pop af, offsets 1/8/11/14).
 # The signature spans the whole window and embeds KEYBUF ($FBF0) and GETPNT
 # ($F3FA), so it vouches for the sysvar contract as well as the addresses.
-CHAR_OFF = 28                        # chget -> chget_char
+CHAR_OFF = 17                        # chget -> chget_char
 SIG2 = "56237dfe18200321f0fb22faf37ad1e1fbc9"
 # Offsets from chget_char to the boundaries this scores.
 B_READ = 1                           # inc hl, just after the read -- first FATAL boundary
@@ -366,7 +368,7 @@ def address(entry: int = CHGET_ENTRY, wait_off: int = WAIT_OFF,
         raise SystemExit(
             f"latch-check: CANNOT JUDGE -- chget_wait ({wait:#06x}) reads "
             f"{got.get('sig')!r}, not the {sig!r} this gate was written against "
-            "(ld hl,(GETPNT) / ld de,(PUTPNT)). The trigger this scores may have "
+            "(chget: call chget_key / ld d,(hl) / inc hl; chsns: its latch pair). The trigger this scores may have "
             "moved; re-derive it before trusting either delivery oracle.")
     return wait, got["chget"]
 
