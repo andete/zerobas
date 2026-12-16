@@ -1865,9 +1865,7 @@ evmc_exp_huge:
                 ld      a,(ARGA+FPNUM_SIGN)
                 or      a
                 jr      z,evmc_exp_overflow
-                xor     a
-                ld      (FAC),a             ; EXP(-huge) -> 0, not an error
-                jp      fac_dbl_int16
+                jp      raf_zero_ok         ; EXP(-huge) -> 8 zero bytes, not an error
 
 ; --- fp_mul_raise / fp_div_raise: float * and /, overflow raised at once ---
 ; The VG-8020 raises `1E38*1E38` and `1E38/1E-38` at once (a USR after them never

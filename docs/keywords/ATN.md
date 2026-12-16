@@ -12,8 +12,10 @@ SPDX-License-Identifier: BSD-2-Clause
 > Goldfish pass 1 (test writer) 2026-11-24: 6 findings, 5 measured, 1 moved to open (new cases: KTR TS3, TD3, FY).
 >
 > **Status (2026-10-09):** level 3 — happy path ✓ · reasonable time ✓ · common
-> errors ✓ · RAM usage not yet proven · every error ✓. One recorded
-> difference, deliberate: the last printed digit of some results (below).
+> errors ✓ · RAM usage not yet proven · every error ✓. Recorded
+> differences (below): the last printed digit of some results, and how a zero
+> result's bytes survive `*` and a single store (D-ZEROMUL, D-ZEROLET; ATN's
+> own zero bytes agree since D-TRANSZERO).
 > Speed is deliberately left out of these docs until on-par speed is
 > established for every keyword.
 
@@ -129,11 +131,11 @@ type and bytes on both machines, or the loader refuses the run.
 
 | rule | cases | reference | zerobas |
 |---|---|---|---|
-| **R-ATN-ZERO** A zero argument gives a zero DOUBLE: ATN(0) is 8 zero bytes; a single whose exponent byte is 0 keeps its digit bytes (00 10 00 00 gives 00 10 00 00 00 00 00 00, 00 12 34 56 gives 00 12 34 56 00 00 00 00); with the sign bit set too (exponent byte &H80) it is 00 10 00 00 00 00 00 00 whatever the digits (80 10 00 00 and 80 12 34 56 alike). | 10 | ✓ | ✗ 2: KTR FX 137, KTR FY 52 |
+| **R-ATN-ZERO** A zero argument gives a zero DOUBLE: ATN(0) is 8 zero bytes; a single whose exponent byte is 0 keeps its digit bytes (00 10 00 00 gives 00 10 00 00 00 00 00 00, 00 12 34 56 gives 00 12 34 56 00 00 00 00); with the sign bit set too (exponent byte &H80) it is 00 10 00 00 00 00 00 00 whatever the digits (80 10 00 00 and 80 12 34 56 alike). | 10 | ✓ | ✓ |
 | **R-ATN-NEAR** Any other argument gives a DOUBLE within 3 units of the 14th significant digit of atan x (between -pi/2 and pi/2): ATN(1) .78539816339745, ATN(1E-63) 1E-63, ATN(1E13) 1.5707963267948, ATN(1E38) 1.5707963267949. Measured worst 2.7 units (ATN(1.0471975511966#)). | 302 | ✓ | ✓ |
 | **R-ATN-ODD** ATN(-x) is ATN(x) with the sign bit flipped (every x measured with its negation). | 65 | ✓ | ✓ |
-| **R-ATN-ODDBYTES** On a non-canonical single (exponent byte 0 or &H80, digit bytes 10 00 00 or 12 34 56) it gives what the rules above say for a zero argument. | 4 | ✓ | ✗ 2: KTR FX 137, KTR FY 52 |
-| **R-ATN-USE** The zero ATN gives for a signed zero single (80 10 00 00: 00 10 00 00 00 00 00 00) is an ordinary zero to the rest of BASIC (KTR FY, each the same machine's own zero): PRINT's number format (STR$) gives " 0", it equals 0 and is not below 0, plus 1 is exactly the double 1, and an integer variable takes it as 0; but times 1E10 and negated it comes back with the SAME bytes (exponent byte 0, no sign bit), and a single variable keeps exponent byte 0 and the digits rounded half up to 6 (00 10 00 00). | 8 | ✓ | ✗ 4: KTR FY 32, KTR FY 36, KTR FY 37, KTR FY 38 |
+| **R-ATN-ODDBYTES** On a non-canonical single (exponent byte 0 or &H80, digit bytes 10 00 00 or 12 34 56) it gives what the rules above say for a zero argument. | 4 | ✓ | ✓ |
+| **R-ATN-USE** The zero ATN gives for a signed zero single (80 10 00 00: 00 10 00 00 00 00 00 00) is an ordinary zero to the rest of BASIC (KTR FY, each the same machine's own zero): PRINT's number format (STR$) gives " 0", it equals 0 and is not below 0, plus 1 is exactly the double 1, and an integer variable takes it as 0; but times 1E10 and negated it comes back with the SAME bytes (exponent byte 0, no sign bit), and a single variable keeps exponent byte 0 and the digits rounded half up to 6 (00 10 00 00). | 8 | ✓ | ✗ 2: KTR FY 36, KTR FY 38 |
 | **R-ATN-NESTED** ATN(ATN(.5)) is ATN of the double that ATN(.5) returns (the KTR TS1 row): what the rules above say for that double. | 1 | ✓ | ✓ |
 
 #### 2. ATN(x): forms, errors and assignment
@@ -144,7 +146,7 @@ type and bytes on both machines, or the loader refuses the run.
 | **R-ATN-OWNERR** An argument that fails to compute raises its own error (1/0: error 11). | 1 | ✓ | ✓ |
 | **R-ATN-SYNTAX** No argument, a second argument, no closing parenthesis, or the name without a parenthesis is error 2 (Syntax error). | 4 | ✓ | ✓ |
 | **R-ATN-FORMS** Spaces before the parenthesis and around the argument are allowed, and a literal's own type is the argument's (2.5 a single, 7 an integer, &H8000 the integer -32768, -32768 a single, -0 the integer 0, 1/4 a double); each gives what the rules above say for that value. | 12 | ✓ | ✓ |
-| **R-ATN-ASSIGN** `R=ATN(x)` with R a double stores the result's 8 bytes as they are (a zero's digit bytes included), and an error stores nothing (R keeps its sentinel). Read in every case. | 321 | ✓ | ✗ 2: KTR TI ATN 0, KTR FX 133 |
+| **R-ATN-ASSIGN** `R=ATN(x)` with R a double stores the result's 8 bytes as they are (a zero's digit bytes included), and an error stores nothing (R keeps its sentinel). Read in every case. | 321 | ✓ | ✓ |
 
 <!-- RULES END -->
 
@@ -157,12 +159,10 @@ type and bytes on both machines, or the loader refuses the run.
   false on 3 of the reference's cases. `ATN(1)` prints .78539816339745 there and .78539816339746 here; the true
   value rounds to the former ([archive/spec-basic-mathpack-slice2.md](../archive/spec-basic-mathpack-slice2.md) §11.10,
   [spec-basic-mathacc.md](../spec-basic-mathacc.md)).
-- **The zeros' bytes** ([D-TRANSZERO](../../todo/open/D-TRANSZERO.md)): ATN of a single whose exponent byte is
-  &H80 (a zero with its sign bit set: 80 10 00 00, 80 12 34 56) is 00 10 00 00 00 00 00 00 there and
-  C0 00 00 00 00 00 00 00 here (rules R-ATN-ZERO, R-ATN-ODDBYTES, KTR FX 137, FY 52). That one is NOT invisible: `STR$` -- PRINT's number
-  format -- gives " 0" there and "-." here (rule R-ATN-USE, KTR FY 32), and times 1E10, negated or put in a single it
-  gives other bytes here (FY 36-38; `=0` and `+1` agree). `R=ATN(0%)` and `R=ATN(-0)` store leftover digit bytes in
-  R here (rule R-ATN-ASSIGN, KTR TI ATN 0, KTR FX 133), as D-SQRZERO.
+- **A zero's bytes once it is used** ([D-ZEROMUL](../../todo/open/D-ZEROMUL.md), [D-ZEROLET](../../todo/open/D-ZEROLET.md)):
+  ATN's zero has the reference's bytes (N! the signed zero single 80 10 00 00: 00 10 00 00 00 00 00 00), and is invisible to `PRINT`, `=0`, `+1` and negation on both
+  machines; but `ATN(N!)*1E10` and `Z!=ATN(N!)` keep those digit bytes there and give zeros here (rule R-ATN-USE, KTR FY 36, 38) --
+  the multiply's and the single store's handling of an exponent-0 zero, not ATN's.
 
 The one rung not yet proven is **RAM usage**: `ATN` uses the same amount of free memory on both machines, but the two write different work-area cells along the way — the VG-8020 a few that zerobas does not, and zerobas some scratch cells of its own for the calculation.
 

@@ -1,4 +1,4 @@
-- [ ] **D-TRANSZERO — Zero results of SIN / COS / TAN / EXP / ATN carry other digit bytes than on VG-8020**
+- [x] **D-TRANSZERO — Zero results of SIN / COS / TAN / EXP / ATN carry other digit bytes than on VG-8020**
       🎚️ TIER 6 — the value is 0 on both machines; only the result's bytes (VARPTR / PEEK, a USR routine's DAC) differ.
       One case is VISIBLE (goldfish pass 1, below): ATN of a POKEd signed zero PRINTs "-." here -- reachable only
       through POKEd bytes, so the tier is left for the lead to judge.
@@ -29,3 +29,14 @@
         00 10 00 00 00 00 00 00 there, C0 00 ... here (FY 52).
       ➡️ When picked up: decide per function whether the reference's zero bytes are worth copying (PRINT, comparisons
       and arithmetic all read them as 0); the integer-zero leftovers are D-SQRZERO's class and may share its fix.
+      ✅ **FIXED AND CLOSED 2026-12-16:** every function's own zero now has the reference's bytes (KTR_run1 refreshed;
+        spec-live on SIN / COS / TAN / EXP / ATN agrees). SIN / COS / TAN: a whole or half turn packs 00 62 83 18 53 07
+        17 96 (fsc_trig_zero, sub/fp_sin.asm; TAN takes it when its SIN is 0 and its COS is not). ATN: fat_zero
+        (sub/fp_atan.asm) reads the argument's FAC / FACTYP -- an exponent-0 single keeps its digits, a signed one
+        (exponent byte &H80) gives 00 10 00 ..., every other zero 8 zero bytes; the "-." STR$ is gone (KTR FY 32).
+        EXP: a rescaled dexp of -64 packs e^x's digits under exponent byte 0 (R-EXP-TINY); below it, and the main
+        ROM's EXP(-huge), 8 zero bytes (R-EXP-FLUSH, -ASSIGN, -FORMS; the deliberate band zeros are clean too).
+        Now holding: R-SIN/COS/TAN-ZERO, -ODDBYTES, -FORMS; R-EXP-TINY, -FLUSH, -ASSIGN, -FORMS; R-ATN-ZERO,
+        -ODDBYTES, -ASSIGN. Left, and not the functions': the USE rows' `*1E10` and single store of such a zero
+        (KTR FY 4, 6 / 12, 14 / 20, 22 / 28, 30 / 36, 38) -- an exponent-0 zero through the multiply (D-ZEROMUL) and
+        the single store (D-ZEROLET); the pages cite those items.

@@ -12,3 +12,6 @@
       bytes), but the multiply's, not an assignment's or a function's.
       ➡️ When picked up: measure the operators region's multiply on zeros first (a canonical zero and an exponent-0
       one, times integers / singles / doubles, both orders) -- this is an operator's behaviour, not FIX's or INT's.
+      📎 **2026-12-16 (D-TRANSZERO closed):** SIN / COS / TAN / EXP / ATN now return the reference's exponent-0 zeros,
+        so their USE rows (`x*1E10`, `Z!=x`; KTR FY 4, 6, 12, 14, 20, 22, 28, 30, 36, 38) fail on this item's
+        behaviour too: the reference keeps the zero's digit bytes, zerobas gives 0 bytes.

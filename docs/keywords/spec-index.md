@@ -33,12 +33,12 @@ Every keyword page, the region the spec loop takes it in, and how far its page h
 | `INT` | [maths](../concepts/numbers.md) | RAM record | VG-8020 | [DRAFT 1](INT.md) | 7 | D-INTNEGTYPE, D-ZEROLET, D-ZEROMUL, D-ARGTYPEORDER |
 | `FIX` | [maths](../concepts/numbers.md) | RAM record | VG-8020 | [DRAFT 1](FIX.md) | 7 | D-ZEROLET, D-ZEROMUL, D-ARGTYPEORDER |
 | `SQR` | [maths](../concepts/numbers.md) | RAM record | VG-8020 | [DRAFT 1](SQR.md) | 8 | D-SQRZERO, D-ARGTYPEORDER |
-| `EXP` | [maths](../concepts/numbers.md) | RAM record | VG-8020 | [DRAFT 1](EXP.md) | 9 | D-EXPNEG, D-TRANSZERO |
+| `EXP` | [maths](../concepts/numbers.md) | RAM record | VG-8020 | [DRAFT 1](EXP.md) | 9 | D-EXPNEG, D-ZEROMUL, D-ZEROLET |
 | `LOG` | [maths](../concepts/numbers.md) | RAM record | VG-8020 | [DRAFT 1](LOG.md) | 7 | — |
-| `SIN` | [maths](../concepts/numbers.md) | RAM record | VG-8020 | [DRAFT 1](SIN.md) | 8 | D-TRANSZERO |
-| `COS` | [maths](../concepts/numbers.md) | RAM record | VG-8020 | [DRAFT 1](COS.md) | 8 | D-TRANSZERO |
-| `TAN` | [maths](../concepts/numbers.md) | RAM record | VG-8020 | [DRAFT 1](TAN.md) | 8 | D-TRANSZERO |
-| `ATN` | [maths](../concepts/numbers.md) | RAM record | VG-8020 | [DRAFT 1](ATN.md) | 7 | D-TRANSZERO, D-SQRZERO |
+| `SIN` | [maths](../concepts/numbers.md) | RAM record | VG-8020 | [DRAFT 1](SIN.md) | 8 | D-ZEROMUL, D-ZEROLET |
+| `COS` | [maths](../concepts/numbers.md) | RAM record | VG-8020 | [DRAFT 1](COS.md) | 8 | D-ZEROMUL, D-ZEROLET |
+| `TAN` | [maths](../concepts/numbers.md) | RAM record | VG-8020 | [DRAFT 1](TAN.md) | 8 | D-ZEROMUL, D-ZEROLET |
+| `ATN` | [maths](../concepts/numbers.md) | RAM record | VG-8020 | [DRAFT 1](ATN.md) | 7 | D-ZEROMUL, D-ZEROLET |
 | `RND` | [maths](../concepts/numbers.md) | RAM record | VG-8020 | [DRAFT 1](RND.md) | 9 | D-RNDZERO, D-ARGTYPEORDER, D-RNDNEGZERO |
 | `CINT` | [conversion](../concepts/numbers.md) | RAM record | VG-8020 | [DRAFT 1](CINT.md) | 8 | D-ARGTYPEORDER |
 | `CSNG` | [conversion](../concepts/numbers.md) | RAM record | VG-8020 | [DRAFT 1](CSNG.md) | 8 | D-ARGTYPEORDER, D-CSNGOVERUSR, D-CONVZERO |

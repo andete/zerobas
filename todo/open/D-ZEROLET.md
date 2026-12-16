@@ -17,3 +17,6 @@
       exponent-0 number to a clean zero. The acceptance: the three ASSIGN rules and the control "a single exponent-0
       zero stored in R as 8 zero bytes -- zerobas's LET" in
       [`kmath_controls.py`](../../probes/basic/spec/kmath_controls.py) (FALSE on 24 of FIX's reference cases).
+      📎 **2026-12-16 (D-TRANSZERO closed):** SIN / COS / TAN / EXP / ATN now return the reference's exponent-0 zeros,
+        so their USE rows (`x*1E10`, `Z!=x`; KTR FY 4, 6, 12, 14, 20, 22, 28, 30, 36, 38) fail on this item's
+        behaviour too: the reference keeps the zero's digit bytes, zerobas gives 0 bytes.

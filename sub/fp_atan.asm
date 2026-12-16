@@ -112,18 +112,62 @@ fph_done:
                 call    cpy_r_arga  ; ARGA := final acc (canonical)
                 jp      arga_pack_fac       ; tail: FAC := acc
 
+; --- fat_zero: FAC := ATN of a zero x, the double the VG-8020 returns for it -
+; FAC and FACTYP still hold the argument as evaluated. A single whose exponent
+; byte is 0 keeps its three digit bytes; with the sign bit (exponent byte $80)
+; it is 00 10 00 00 00 00 00 00 whatever the digits; every other zero (integer,
+; double, any other single) gives 8 zero bytes. Clobbers A, B, H, L.
+fat_zero:
+                ld      a,(FACTYP)
+                cp      4
+                jr      nz,fatz_clear       ; integer / double: all 8 bytes
+                ld      hl,FAC
+                ld      a,(hl)
+                or      a
+                jr      z,fatz_keep         ; exponent byte 0: keep the digits
+                cp      $80
+                jr      nz,fatz_clear       ; any other zero: all 8 bytes
+                ld      (hl),0              ; exponent byte 0, no sign
+                inc     hl
+                ld      (hl),$10            ; signed: 10 00 00
+                inc     hl
+                ld      (hl),0
+                inc     hl
+                ld      (hl),0
+                inc     hl
+                jr      fatz_rest
+fatz_keep:
+                ld      hl,FAC+4
+fatz_rest:
+                ld      b,4                 ; the double's last 4 bytes
+                jr      fatz_lp
+fatz_clear:
+                ld      hl,FAC
+                ld      b,8
+fatz_lp:
+                ld      (hl),0
+                inc     hl
+                djnz    fatz_lp
+                ret
+
 ; --- fp_atan: ARGA (already-widened FPNUM, dig[14]=0 fresh) -> FAC (double) --
 ; Total function: every exit is a plain `ret`, no status byte. Compute-only:
-; FAC is correct on every path (the x==0 path writes FAC:=0 directly), but
+; FAC is correct on every path (a zero x writes FAC directly, fat_zero), but
 ; FACTYP and DE are not touched (flt_to_int16 is not in the imported
 ; resident-ABI surface); evmc_atn sets FACTYP:=8 and refreshes DE after a
 ; successful return.
 fp_atan:
+                ld      a,(FACTYP)
+                cp      4
+                jr      nz,fat_nzt
+                ld      a,(FAC)
+                cp      $80
+                jr      z,fat_zero          ; a signed exponent-0 single is a zero
+fat_nzt:
                 ld      hl,ARGA+FPNUM_DIG
                 call    dig15_iszero
-                ; x==0 -> FAC:=0 (double), exact (§11.2 step 0 / §6);
-                ; fsc_pack_zero (fp_sin.asm) is `xor a / ld (FAC),a / ret`
-                jp      z,fsc_pack_zero
+                jr      z,fat_zero          ; x==0: a zero double, exact
+
                 ; --- step 1: sign-fold (atan is odd) ------------------------
                 ld      a,(ARGA+FPNUM_SIGN)
                 ld      (MATH_SIGN),a       ; s := sign(x)

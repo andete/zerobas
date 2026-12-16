@@ -296,17 +296,37 @@ fexp_scale:
                 ; (basic/float-arith.asm), so a canonical zero (dexp 0) would
                 ; shift and rebase a p with negative dexp. With equal dexps the
                 ; alignment is a no-op.
+                ;
+                ; A rescaled dexp of -64 (e^x in [1E-65, 1E-64)) is below the
+                ; FAC's range by one: as on the VG-8020, the result is exponent
+                ; byte 0 -- a zero to every reader -- with e^x's 14 digits in
+                ; the digit bytes. Below -64 it is 8 zero bytes.
                 ld      hl,(MATH_A+FPNUM_DEXP)
                 ld      de,(MATH_N)         ; n
                 add     hl,de
                 ld      (MATH_A+FPNUM_DEXP),hl  ; MATH_A's dexp += n (exact)
-                ex      de,hl               ; DE := the rescaled p's own dexp
+                ld      de,64
+                add     hl,de               ; HL := dexp + 64
+                bit     7,h
+                jr      nz,fexp_underflow   ; dexp < -64
+                ld      a,h
+                or      l
+                jr      z,fexp_tiny         ; dexp = -64
+                ld      de,(MATH_A+FPNUM_DEXP)  ; DE := the rescaled p's own dexp
                 ld      hl,ARGB
                 xor     a                   ; dig[0] := 0: sign 0, dig[0..14] 0
                 call    fsq_mk_small        ; ARGB := 0 with dexp SAME as p's
                 call    cpy_y_arga  ; ARGA := p, rescaled
                 jp      fp_add              ; tail: FAC := p_rescaled + 0;
                                             ; evmc_exp sets FACTYP/DE
+fexp_tiny:
+                ld      hl,-63
+                ld      (MATH_A+FPNUM_DEXP),hl  ; one decade up: exponent byte 1
+                call    cpy_y_arga  ; ARGA := p (14 digits, canonical)
+                call    arga_pack_fac       ; FAC := 01 + p's digits
+                xor     a
+                ld      (FAC),a             ; exponent byte 0
+                ret
 ; Underflow is silent on purpose: the true answer underflows to 0 and we return
 ; it, where the references throw `Overflow` in a band only: x in
 ; (-297.033, -149.668], results in [1E-129, 1E-65) (both edges bracketed to
@@ -325,6 +345,10 @@ fexp_overflow:
                 ld      a,1
                 call    penderr_set         ; (keeps every register and flag)
 fexp_underflow:                             ; overflow falls in: FAC := 0 too
-                xor     a
-                ld      (FAC),a
+                ld      hl,FAC              ; all 8 bytes, as the reference's
+                ld      b,8                 ; flushed zero
+fexp_uf_lp:
+                ld      (hl),0
+                inc     hl
+                djnz    fexp_uf_lp
                 ret

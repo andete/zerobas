@@ -84,14 +84,14 @@ p0_cas_ascii_setup equ 067D3H   ; main's cas_ascii_setup
 p0_cas_write_ea_header equ 068A2H   ; main's cas_write_ea_header
 p0_cas_ascii_drive equ 067DAH   ; main's cas_ascii_drive
 p0_ms_load_open equ 06D7FH   ; main's ms_load_open
-p0_ms_close0 equ 051D8H   ; main's ms_close0
+p0_ms_close0 equ 051D4H   ; main's ms_close0
 p0_ms_save_open equ 06D8DH   ; main's ms_save_open
 p0_ms_save_tok equ 05DB2H   ; main's ms_save_tok
-p0_ms_bsave equ 051ECH   ; main's ms_bsave
+p0_ms_bsave equ 051E8H   ; main's ms_bsave
 p0_ms_fname equ 06CB6H   ; main's ms_fname
 p0_ms_fname_merg equ 06CAEH   ; main's ms_fname_merg
 p0_ms_fname_save equ 06CB1H   ; main's ms_fname_save
-p0_ms_bload equ 051F1H   ; main's ms_bload
+p0_ms_bload equ 051EDH   ; main's ms_bload
 p0_dsk_ascii_drive equ 07038H   ; main's dsk_ascii_drive
 p0_run_prog_top equ 06718H   ; main's run_prog_top
 p0_disk_prog_load equ 0681AH   ; main's disk_prog_load

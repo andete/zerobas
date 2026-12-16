@@ -14,3 +14,6 @@
       to a double: it seems to set the exponent byte without clearing the digit bytes (not yet read). The
       acceptance is R-SQR-ASSIGN (2 zerobas cases); through USR the result is a clean zero on both (the leftovers
       there happened to be zeros), so R-SQR-ZERO agrees.
+      📎 **2026-12-16:** ATN had the same leftovers (`R=ATN(0%)`, R-ATN-ASSIGN) and now clears all 8 FAC bytes for a
+        zero argument (fat_zero, sub/fp_atan.asm); SQR's zero still goes through fsc_pack_zero (sub/fp_sin.asm), which
+        writes the exponent byte only -- the likely site.

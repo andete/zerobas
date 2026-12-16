@@ -69,7 +69,7 @@ changes of the dexp field. Two-part constants (`EXP_C1`/`EXP_C2`, `LN10_C1`/`LN1
 
 `sub/sub.asm` includes `mathwrap.asm`, `fp_sqrt.asm`, `math-coeffs.inc`, then the bodies in the order above, so they
 are one assembly unit and call each other directly: `fp_pow` calls `fp_log` and `fp_exp`; `fp_exp`, `fp_log` and the
-trig kernel call `fp_poly_horner`; `fp_log` and `fp_exp` share `fexp_tbl18addr`; `fp_atan` and `fp_rnd` use `fp_sin.asm`'s
+trig kernel call `fp_poly_horner`; `fp_log` and `fp_exp` share `fexp_tbl18addr`; `fp_sqrt` and `fp_rnd` use `fp_sin.asm`'s
 `fsc_pack_zero`/`fsc_pack_arga`. The record-copy helpers (`fat_copy18`, the `cpy_*` entries, `fsq_mk_small`,
 `one_to_arga`, `one_to_argb`, `widen_to_arga`) live in `fp_sqrt.asm`.
 
@@ -137,7 +137,9 @@ the dead `MULPROD` cell as `RND_ACCLE` and its loop variables (§7).
 
 `fp_atan`, index 2. Two argument reductions and one polynomial, with `a = |x|` and the sign reapplied at the end.
 
-1. `x = 0`: FAC := 0 (`fsc_pack_zero`).
+1. `x = 0` (`fat_zero`), the double the VG-8020 returns, read from the argument's FAC and `FACTYP`: a single with exponent
+   byte 0 keeps its three digit bytes (00 12 34 56 gives 00 12 34 56 00 00 00 00); a single with exponent byte &H80 (a
+   signed zero, whatever its digits) gives 00 10 00 00 00 00 00 00; every other zero gives 8 zero bytes.
 2. `a > 1`: `a := 1/a`, set `MATH_RECIP`.
 3. `a > BREAK` (2 - sqrt 3, about 0.268): `a := (a*SQRT3 - 1)/(a + SQRT3)`, set `MATH_BREAK`.
 4. `g := a*a`, `P := horner(g, ATAN_COEF)`, `r := a*P`. `P` fits `atan(a)/a` on `g` in `[0, (2 - sqrt 3)^2]`.
@@ -160,7 +162,7 @@ Deviation: the last digit differs from the reference on some arguments, and neit
 
 1. `MATH_A := x`, `q := x*EXP_RC` (`EXP_RC` = 8/ln 10).
 2. `n8` := nearest integer of `q`, read from the widened record's `dexp` and digits (round half away from zero). Stored in `MATH_N`.
-3. `n8 > 552`: `FPERR := 1`, FAC := 0 (`Overflow`). `n8 < -552`: FAC := 0, no error. This keeps every later exponent inside
+3. `n8 > 552`: `FPERR := 1`, FAC := 0 (`Overflow`). `n8 < -552`: FAC := 8 zero bytes, no error. This keeps every later exponent inside
    `fp_mul`'s pre-check range of -63..63. Borderline cases between the bound and the true limit are decided by
    `round_and_finalize` on the final value.
 4. `m := n8 AND 7` into `MATH_J`; `n := n8 >> 3` (arithmetic) into `MATH_N`; `n8fp` (the widened signed `n8`) into `MATH_T`.
@@ -172,7 +174,8 @@ Deviation: the last digit differs from the reference on some arguments, and neit
 8. `p`'s `dexp += n` (an exact decimal shift), then FAC := `p + 0` through `fp_add` with a zero operand carrying the same
    dexp as `p`. Not `fp_mul`: its exponent-sum pre-check rejects some results that fit (`EXP(145.062)`), while `fp_add`
    has none and `round_and_finalize` checks the true exponent. The zero must share `p`'s dexp, because `fp_add` adopts the
-   larger dexp of its operands.
+   larger dexp of its operands. A rescaled dexp of -64 (`e^x` in `[1E-65, 1E-64)`) is one decade below the FAC's range:
+   as on the VG-8020, FAC := exponent byte 0 with `p`'s 14 digits (a zero to every reader). Below -64, 8 zero bytes.
 
 `EXP(0)` = 1 exactly with no special case. Results `EXP(145.062)` finite and `EXP(145.063)` `Overflow` follow from the
 float core's range. Underflow returns 0 without an error.
@@ -269,8 +272,9 @@ One body file, one shared kernel. The reduction is the reference's measured rule
    (`COS_COEF`, fitted on `u` in `[0, (pi/4)^2]`, padded). A result in `[0.7, 1]` is insensitive to `r`'s rounding.
 8. `quad AND 2` negates. This is `sin(n*pi/2 + 2*pi*d)`; only the branch taken runs.
 
-`fp_sin` and `fp_cos` pack through `fsc_pack_arga`, which writes FAC := 0 for an exact zero (`arga_pack_fac` requires a
-nonzero mantissa). `fp_tan` ends in `fp_div`, which carries the same guard.
+`fp_sin` and `fp_cos` pack through `fsc_trig_pack`. An exact zero (a whole or half turn) becomes the VG-8020's trig zero,
+exponent byte 0 with 2 pi's digits, 00 62 83 18 53 07 17 96 (`fsc_trig_zero`); `fp_tan` returns the same zero when its
+SIN is 0 and its COS is not, and `Overflow` when its COS is 0.
 
 Constants: `SIN_COEF`, `COS_COEF` (7 terms each), `INV_TWO_PI`, `HALF_PI` = 1.5707963267949. Cells: `MATH_A` (`f`, then
 `d` on the sine branch), `HORNER_G` (`w` or `u`), `MATH_J` (`quad`), `MATH_N` (the wrapper's x-sign byte, untouched by the

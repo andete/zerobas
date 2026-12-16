@@ -13,8 +13,9 @@ SPDX-License-Identifier: BSD-2-Clause
 >
 > **Status (2026-11-04):** level 3 — happy path ✓ · reasonable time ✓ · common
 > errors ✓ · RAM usage not yet proven · every error ✓. Recorded
-> differences (below): the last digit (within the bound) and the bytes of a
-> zero result (D-TRANSZERO); huge angles give the reference's answers since
+> differences (below): the last digit (within the bound), and how a zero
+> result's bytes survive `*` and a single store (D-ZEROMUL, D-ZEROLET; the
+> zero itself agrees since D-TRANSZERO); huge angles give the reference's answers since
 > D-TANBIG, results near a half or whole turn since D-TRIGHALF, and small
 > angles' last digits are within the bound since D-SINDIGITS.
 > Speed is deliberately left out of these docs until on-par speed is
@@ -135,11 +136,11 @@ type and bytes on both machines, or the loader refuses the run.
 
 | rule | cases | reference | zerobas |
 |---|---|---|---|
-| **R-SIN-ZERO** The result is a DOUBLE. When the reduced angle is a whole or a half turn (f = frac(p), p = x * 0.15915494309190 rounded half up to 14 significant digits, a p below 1E-64 in size 0; a whole turn when p is 0 or whole) it is a zero whose digit bytes are 2 pi's: 00 62 83 18 53 07 17 96 -- SIN(0), SIN(6.28318E-64) (p is 9.99999E-65: 0; SIN(6.28319E-64) is not), SIN(3.1415926535897#) (p is .5); where p has 13 integer digits (x from about 6.3E12) its one fraction digit decides: 0 or 5 gives this zero (SIN(1E13), SIN(1.5E13), SIN(3E13)), any other does not (SIN(1.1E13) is -.58778525229247, f = .9); from 6.3E13 up p has no fraction digit and every x gives it. | 48 | ✓ | ✗ 48: KTR TI SIN 0, KTR TS1 SIN 0, KTR TS1 SIN -0, KTR TS1 SIN 1E-64, KTR TS1 SIN -1E-64, KTR TS2 SIN 1E13 … (+42) |
+| **R-SIN-ZERO** The result is a DOUBLE. When the reduced angle is a whole or a half turn (f = frac(p), p = x * 0.15915494309190 rounded half up to 14 significant digits, a p below 1E-64 in size 0; a whole turn when p is 0 or whole) it is a zero whose digit bytes are 2 pi's: 00 62 83 18 53 07 17 96 -- SIN(0), SIN(6.28318E-64) (p is 9.99999E-65: 0; SIN(6.28319E-64) is not), SIN(3.1415926535897#) (p is .5); where p has 13 integer digits (x from about 6.3E12) its one fraction digit decides: 0 or 5 gives this zero (SIN(1E13), SIN(1.5E13), SIN(3E13)), any other does not (SIN(1.1E13) is -.58778525229247, f = .9); from 6.3E13 up p has no fraction digit and every x gives it. | 48 | ✓ | ✓ |
 | **R-SIN-NEAR** Otherwise a double within 2 units of the 14th significant digit of sin(2 pi f) -- the sine of the REDUCED angle, not sin(x): SIN(1000) is .82687954054849 (the reduced target .8268795405485..., sin(1000) is .8268795405320...), SIN(3.1415926535898#) -1.2566370614359E-13 (f = -2E-14 turns from a half turn), SIN(1E12) -.58778525229247 (f = .9). Measured worst 1.86 units (SIN(1D11)). | 264 | ✓ | ✓ |
 | **R-SIN-ODD** SIN(-x) is SIN(x) with the sign bit flipped -- byte for byte, the zero's bytes the same (every x measured with its negation). | 65 | ✓ | ✓ |
-| **R-SIN-ODDBYTES** On a non-canonical single (exponent byte 0 or &H80, digit bytes 10 00 00 or 12 34 56) it gives what the rules above say for a zero argument. | 4 | ✓ | ✗ 4: KTR FX 67, KTR FX 68, KTR FY 45, KTR FY 46 |
-| **R-SIN-USE** The 2-pi-digit zero (SIN(0)) is an ordinary zero to the rest of BASIC (KTR FY, each the same machine's own zero): PRINT's number format (STR$) gives " 0", it equals 0 and is not below 0, plus 1 is exactly the double 1, and an integer variable takes it as 0; but times 1E10 and negated it comes back with the SAME bytes (exponent byte 0, no sign bit), and a single variable keeps exponent byte 0 and the digits rounded half up to 6 (00 62 83 19). | 8 | ✓ | ✓ |
+| **R-SIN-ODDBYTES** On a non-canonical single (exponent byte 0 or &H80, digit bytes 10 00 00 or 12 34 56) it gives what the rules above say for a zero argument. | 4 | ✓ | ✓ |
+| **R-SIN-USE** The 2-pi-digit zero (SIN(0)) is an ordinary zero to the rest of BASIC (KTR FY, each the same machine's own zero): PRINT's number format (STR$) gives " 0", it equals 0 and is not below 0, plus 1 is exactly the double 1, and an integer variable takes it as 0; but times 1E10 and negated it comes back with the SAME bytes (exponent byte 0, no sign bit), and a single variable keeps exponent byte 0 and the digits rounded half up to 6 (00 62 83 19). | 8 | ✓ | ✗ 2: KTR FY 4, KTR FY 6 |
 | **R-SIN-NESTED** SIN(SIN(.5)) is SIN of the double that SIN(.5) returns (the KTR TS1 row): what the rules above say for that double. | 1 | ✓ | ✓ |
 
 #### 2. SIN(x): forms, errors and assignment
@@ -149,7 +150,7 @@ type and bytes on both machines, or the loader refuses the run.
 | **R-SIN-TYPE** A string as the argument (a literal or a variable) is error 13 (Type mismatch), and so is assigning the result to a string variable: the result is a number. | 3 | ✓ | ✓ |
 | **R-SIN-OWNERR** An argument that fails to compute raises its own error (1/0: error 11). | 1 | ✓ | ✓ |
 | **R-SIN-SYNTAX** No argument, a second argument, no closing parenthesis, or the name without a parenthesis is error 2 (Syntax error). | 4 | ✓ | ✓ |
-| **R-SIN-FORMS** Spaces before the parenthesis and around the argument are allowed, and a literal's own type is the argument's (2.5 a single, 7 an integer, &H8000 the integer -32768, -32768 a single, -0 the integer 0, 1/4 a double); each gives what the rules above say for that value. | 12 | ✓ | ✗ 1: KTR FX 64 |
+| **R-SIN-FORMS** Spaces before the parenthesis and around the argument are allowed, and a literal's own type is the argument's (2.5 a single, 7 an integer, &H8000 the integer -32768, -32768 a single, -0 the integer 0, 1/4 a double); each gives what the rules above say for that value. | 12 | ✓ | ✓ |
 | **R-SIN-ASSIGN** `R=SIN(x)` with R a double stores the result's 8 bytes as they are (a zero's digit bytes included), and an error stores nothing (R keeps its sentinel). Read in every case. | 321 | ✓ | ✓ |
 
 <!-- RULES END -->
@@ -159,11 +160,10 @@ type and bytes on both machines, or the loader refuses the run.
 - **The last digit, within the bound.** zerobas's digits may differ and do (`SIN(1E10)` is -.48725012572533 there,
   -.48725012572534 here); every measured case is within R-SIN-NEAR's 2 units (zerobas's sine branch works on
   the reduced angle in turns, so no rounded radian angle stands between it and the result).
-- **The zeros' bytes** ([D-TRANSZERO](../../todo/open/D-TRANSZERO.md)): the reference's zero result carries 2 pi's
-  digits, 00 62 83 18 53 07 17 96, zerobas's other bytes (rule R-SIN-ZERO); measured invisible to `PRINT`, to `=0` and
-  to `+1` on both machines; `SIN(0)*1E10` and `Z!=SIN(0)` keep each machine's own zero (R-SIN-USE). The same zeros come from `SIN(-0)` (rule R-SIN-FORMS, KTR FX 64) and
-  from a single POKEd to exponent byte 0 or &H80 with digit bytes left in it (rule R-SIN-ODDBYTES, KTR FX 67, 68,
-  FY 45, 46).
+- **A zero's bytes once it is used** ([D-ZEROMUL](../../todo/open/D-ZEROMUL.md), [D-ZEROLET](../../todo/open/D-ZEROLET.md)):
+  SIN's zero has the reference's bytes (00 62 83 18 53 07 17 96, 2 pi's digits), and is invisible to `PRINT`, `=0`, `+1` and negation on both
+  machines; but `SIN(0)*1E10` and `Z!=SIN(0)` keep those digit bytes there and give zeros here (rule R-SIN-USE, KTR FY 4, 6) --
+  the multiply's and the single store's handling of an exponent-0 zero, not SIN's.
 
 The one rung not yet proven is **RAM usage**: `SIN` uses the same amount of free memory on both machines, but the two write different work-area cells along the way — the VG-8020 a few that zerobas does not, and zerobas some scratch cells of its own for the calculation.
 

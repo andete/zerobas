@@ -41,9 +41,9 @@
 ; raises. Compute-only: FAC is set, FACTYP/DE are each evmc_* stub's job.
 ;
 ; Zero-safe pack: arga_pack_fac requires a nonzero ARGA_DIG, and SIN(0),
-; COS(pi/2-ish) and every |s| >= 1E13 produce an exact 0 -- packed directly
-; that is a non-canonical $40 lead byte. fsc_pack_arga guards both SIN and COS;
-; TAN ends in fp_div, which already carries the guard.
+; COS(pi/2-ish) and every |s| >= 1E13 produce an exact 0. fsc_trig_pack writes
+; the reference's trig zero for it (fsc_trig_zero); TAN takes the same zero when
+; its SIN is 0 and its COS is not.
 ;
 ; RAM: only the MATH_*/HORNER_*/SQRT_* aliases (basic/sysvars.inc): MATH_A/
 ; MATH_T/HORNER_G/HORNER_ACC as EXP/LOG/ATN use them; MATH_J (=SQRT_POW10)
@@ -62,9 +62,10 @@
 ; MATH_*/HORNER_*). Clobbers A, B, C, D, E, H, L.
 ; =============================================================================
 
-; --- fsc_pack_arga: shared zero-safe FAC-pack tail for fp_sin/fp_cos -------
-; IN: ARGA holds the final (possibly sign-flipped) magnitude. Zero -> FAC:=0
-; directly; nonzero -> arga_pack_fac. Clobbers A, B, C, D, E, H, L.
+; --- fsc_pack_arga: shared zero-safe FAC-pack tail (RND; the trig zero is
+; fsc_trig_pack's). IN: ARGA holds the final (possibly sign-flipped) magnitude.
+; Zero -> FAC:=0 directly; nonzero -> arga_pack_fac. Clobbers A, B, C, D, E,
+; H, L.
 fsc_pack_arga:
                 ld      hl,ARGA+FPNUM_DIG
                 call    dig15_iszero
@@ -74,6 +75,23 @@ fsc_pack_zero:
                 xor     a
                 ld      (FAC),a
                 ret
+
+; --- fsc_trig_pack: fsc_pack_arga for SIN / COS, with the trig zero --------
+fsc_trig_pack:
+                ld      hl,ARGA+FPNUM_DIG
+                call    dig15_iszero
+                jp      nz,arga_pack_fac    ; tail
+; fsc_trig_zero: FAC := the zero SIN, COS and TAN return when the reduced angle
+; is a whole or half turn. As measured on the VG-8020, it is exponent byte 0
+; (no sign) with 2 pi's 14 digits in the digit bytes: the value is 0 to every
+; reader, the bytes are what VARPTR / PEEK and a USR routine see.
+fsc_trig_zero:
+                ld      hl,fsc_zero
+                ld      de,FAC
+                ld      bc,8
+                ldir
+                ret
+fsc_zero:       db      000h, 062h, 083h, 018h, 053h, 007h, 017h, 096h
 
 ; --- tn_turns: ARGA (widened x) -> ARGA := t = |x|*INV_TWO_PI, canonical ---
 ; The product is rounded to 14 digits by fp_mul; the later quantisation (SIN 0
@@ -104,7 +122,7 @@ cs_turns:
                 jp      widen_to_arga       ; tail
 
 ; --- sn_kernel: ARGA (widened turns s, either sign) -> ARGA := sin(2pi*s) ---
-; Compute-only; the caller packs (fsc_pack_arga) or divides (fp_tan). MATH_N
+; Compute-only; the caller packs (fsc_trig_pack) or divides (fp_tan). MATH_N
 ; is never touched (the wrappers' x-sign stash).
 ;   1. quad := 2 if s<0 (sin(-2pi*a) = sin(2pi*a + pi)); a := |s|.
 ;   2. a >= 1E13 (dexp >= 14): every digit is an integer digit -> 0.
@@ -260,7 +278,7 @@ fp_sin:
                 call    tn_turns
                 call    sn_kernel           ; ARGA := sin(2pi*t)
                 call    fs_resign           ; ... with x's sign
-                jp      fsc_pack_arga       ; tail (zero-safe)
+                jp      fsc_trig_pack       ; tail (zero-safe)
 
 ; --- fs_resign: flip ARGA's sign when the saved x-sign (MATH_N) is negative.
 fs_resign:
@@ -276,7 +294,7 @@ fs_resign:
 fp_cos:
                 call    cs_turns
                 call    sn_kernel
-                jp      fsc_pack_arga
+                jp      fsc_trig_pack
 
 ; --- fp_tan: ARGA (widened x) -> FAC. TAN(x) = SIN(x)/COS(x), each by its own
 ; reduction as the reference computes them: two kernel runs, so x waits on the
@@ -307,6 +325,9 @@ fp_tan:
                 ld      hl,FPNUM_SIZE
                 add     hl,sp
                 ld      sp,hl               ; release
+                ld      hl,ARGA+FPNUM_DIG
+                call    dig15_iszero
+                jp      z,fsc_trig_zero     ; SIN 0, COS not: SIN's zero
                 jp      fp_div              ; tail: FAC := SIN/COS
 ftn_ovf:
                 ld      a,1

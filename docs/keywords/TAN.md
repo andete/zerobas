@@ -13,8 +13,9 @@ SPDX-License-Identifier: BSD-2-Clause
 >
 > **Status (2026-11-04):** level 3 — happy path ✓ · reasonable time ✓ · common
 > errors ✓ · RAM usage not yet proven · every error ✓. Recorded
-> differences (below): the last digit (within the bound) and the bytes of a
-> zero result (D-TRANSZERO). `TAN(1E38)` is `Overflow` on both machines since
+> differences (below): the last digit (within the bound), and how a zero
+> result's bytes survive `*` and a single store (D-ZEROMUL, D-ZEROLET; the
+> zero itself agrees since D-TRANSZERO). `TAN(1E38)` is `Overflow` on both machines since
 > D-TANBIG; results near a half or whole turn agree since D-TRIGHALF.
 > Speed is deliberately left out of these docs until on-par speed is
 > established for every keyword.
@@ -137,12 +138,12 @@ type and bytes on both machines, or the loader refuses the run.
 | rule | cases | reference | zerobas |
 |---|---|---|---|
 | **R-TAN-POLE** When COS's reduced angle is a whole or a half turn (COS(x) is the 2-pi-digit zero, COS's page) TAN is error 6 (Overflow): every x from 6.3E13 up (7E13, 1E14, 1E38, 9.99999E62, the negatives too), and below it where p has 13 integer digits and the fraction digit 3 or 8 (TAN(7E12), TAN(1.2E13), TAN(1.7E13); TAN(1.3E13) is 1.6180339887499). | 22 | ✓ | ✓ |
-| **R-TAN-ZERO** Otherwise, when SIN's is (SIN(x) the 2-pi-digit zero), TAN is that zero too: 00 62 83 18 53 07 17 96 -- TAN(0), TAN(6.28318E-64), TAN(3.1415926535897#), TAN(1E13), TAN(1.5E13), TAN(3E13). | 30 | ✓ | ✗ 30: KTR TI TAN 0, KTR TS1 TAN 0, KTR TS1 TAN -0, KTR TS1 TAN 1E-64, KTR TS1 TAN -1E-64, KTR TS2 TAN 1E13 … (+24) |
+| **R-TAN-ZERO** Otherwise, when SIN's is (SIN(x) the 2-pi-digit zero), TAN is that zero too: 00 62 83 18 53 07 17 96 -- TAN(0), TAN(6.28318E-64), TAN(3.1415926535897#), TAN(1E13), TAN(1.5E13), TAN(3E13). | 30 | ✓ | ✓ |
 | **R-TAN-NEAR** Otherwise a DOUBLE within 6 units of the 14th significant digit of sin(2 pi f) / sin(2 pi g) -- the reduced angles of SIN and COS (their pages): TAN(1.5707963267949#) is -15915494309189 (g is -1E-14 turns), TAN(1) 1.5574077246549. Measured worst 5.2 units (TAN(4.71239!)). | 260 | ✓ | ✓ |
 | **R-TAN-OWN** And within 3 units of SIN(x) / COS(x) as the same machine computes them (the case's SIN and COS rows): the quotient of the two, not always rounded correctly (measured worst 2.8, TAN(12345%)). | 249 | ✓ | ✓ |
 | **R-TAN-ODD** TAN(-x) is TAN(x) with the sign bit flipped (a zero the same bytes, an error the same error). | 65 | ✓ | ✓ |
-| **R-TAN-ODDBYTES** On a non-canonical single (exponent byte 0 or &H80, digit bytes 10 00 00 or 12 34 56) it gives what the rules above say for a zero argument. | 4 | ✓ | ✗ 4: KTR FX 113, KTR FX 114, KTR FY 49, KTR FY 50 |
-| **R-TAN-USE** The 2-pi-digit zero (TAN(1E13)) is an ordinary zero to the rest of BASIC (KTR FY, each the same machine's own zero): PRINT's number format (STR$) gives " 0", it equals 0 and is not below 0, plus 1 is exactly the double 1, and an integer variable takes it as 0; but times 1E10 and negated it comes back with the SAME bytes (exponent byte 0, no sign bit), and a single variable keeps exponent byte 0 and the digits rounded half up to 6 (00 62 83 19). TAN(1.3E13) in a single is 1.61803 (41 16 18 03), the double rounded the same way. | 9 | ✓ | ✓ |
+| **R-TAN-ODDBYTES** On a non-canonical single (exponent byte 0 or &H80, digit bytes 10 00 00 or 12 34 56) it gives what the rules above say for a zero argument. | 4 | ✓ | ✓ |
+| **R-TAN-USE** The 2-pi-digit zero (TAN(1E13)) is an ordinary zero to the rest of BASIC (KTR FY, each the same machine's own zero): PRINT's number format (STR$) gives " 0", it equals 0 and is not below 0, plus 1 is exactly the double 1, and an integer variable takes it as 0; but times 1E10 and negated it comes back with the SAME bytes (exponent byte 0, no sign bit), and a single variable keeps exponent byte 0 and the digits rounded half up to 6 (00 62 83 19). TAN(1.3E13) in a single is 1.61803 (41 16 18 03), the double rounded the same way. | 9 | ✓ | ✗ 2: KTR FY 20, KTR FY 22 |
 | **R-TAN-NESTED** TAN(TAN(.5)) is TAN of the double that TAN(.5) returns (the KTR TS1 row): what the rules above say for that double. | 1 | ✓ | ✓ |
 
 #### 2. TAN(x): forms, errors and assignment
@@ -152,7 +153,7 @@ type and bytes on both machines, or the loader refuses the run.
 | **R-TAN-TYPE** A string as the argument (a literal or a variable) is error 13 (Type mismatch), and so is assigning the result to a string variable: the result is a number. | 3 | ✓ | ✓ |
 | **R-TAN-OWNERR** An argument that fails to compute raises its own error (1/0: error 11). | 1 | ✓ | ✓ |
 | **R-TAN-SYNTAX** No argument, a second argument, no closing parenthesis, or the name without a parenthesis is error 2 (Syntax error). | 4 | ✓ | ✓ |
-| **R-TAN-FORMS** Spaces before the parenthesis and around the argument are allowed, and a literal's own type is the argument's (2.5 a single, 7 an integer, &H8000 the integer -32768, -32768 a single, -0 the integer 0, 1/4 a double); each gives what the rules above say for that value. | 12 | ✓ | ✗ 1: KTR FX 110 |
+| **R-TAN-FORMS** Spaces before the parenthesis and around the argument are allowed, and a literal's own type is the argument's (2.5 a single, 7 an integer, &H8000 the integer -32768, -32768 a single, -0 the integer 0, 1/4 a double); each gives what the rules above say for that value. | 12 | ✓ | ✓ |
 | **R-TAN-ASSIGN** `R=TAN(x)` with R a double stores the result's 8 bytes as they are (a zero's digit bytes included), and an error stores nothing (R keeps its sentinel). Read in every case. | 321 | ✓ | ✓ |
 
 <!-- RULES END -->
@@ -161,12 +162,10 @@ type and bytes on both machines, or the loader refuses the run.
 
 - **The last digit, within the bound.** zerobas's sine and cosine digits may differ and do (`SIN(1E10)` is
   -.48725012572533 there, -.48725012572534 here); every measured TAN is within R-TAN-NEAR's bound.
-- **The zeros' bytes** ([D-TRANSZERO](../../todo/open/D-TRANSZERO.md)): the reference's zero result carries 2 pi's
-  digits, 00 62 83 18 53 07 17 96, zerobas's 8 zero bytes (rule R-TAN-ZERO); measured invisible to `PRINT`, `=0` and
-  `+1` (R-TAN-USE), but `TAN(1E13)*1E10`, `-TAN(1E13)` and `Z!=TAN(1E13)` keep the reference's digit bytes there
-  (KTR FY 20-22; zerobas's give its own zeros). The same zeros come from `TAN(-0)` (rule R-TAN-FORMS, KTR FX 110)
-  and from a single POKEd to exponent byte 0 or &H80 with digit bytes left in it (rule R-TAN-ODDBYTES, KTR FX 113,
-  114, FY 49, 50).
+- **A zero's bytes once it is used** ([D-ZEROMUL](../../todo/open/D-ZEROMUL.md), [D-ZEROLET](../../todo/open/D-ZEROLET.md)):
+  TAN's zero has the reference's bytes (00 62 83 18 53 07 17 96, 2 pi's digits), and is invisible to `PRINT`, `=0`, `+1` and negation on both
+  machines; but `TAN(1E13)*1E10` and `Z!=TAN(1E13)` keep those digit bytes there and give zeros here (rule R-TAN-USE, KTR FY 20, 22) --
+  the multiply's and the single store's handling of an exponent-0 zero, not TAN's.
 - **The quotient's rounding.** zerobas divides its sine by its cosine correctly rounded; the VG-8020's quotient is
   within 2.8 units of its own SIN(x) / COS(x), not always the rounded one (R-TAN-OWN holds on both; a control shows
   "correctly rounded" is false on 99 of the reference's 249 cases). `TAN(1000)` is 1.4703241557953 there and
