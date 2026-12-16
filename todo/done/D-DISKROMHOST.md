@@ -182,7 +182,8 @@
       naming zerobas's own cells below $F1C9 -- +2.3 to +3.6 KB by scheme (a base in SLTWRK through a helper: ~90 cycles
       a reach instead of 14-17), 4-6x the room; the ~2.5 KB estimate was right for THAT. But the references do not do
       that rewrite: with a foreign claim of N bytes everything they keep BELOW $F1C9 (SLTWRK's base, the DPB, the
-      sector buffers, the $4030 pointer and MSX-DOS's $0006, HIMEM at every moment, FRE) moves down by exactly N, and
+      sector buffers, the $4030 pointer, HIMEM at every moment, FRE) moves down by exactly N (MSX-DOS's $0006 follows
+      in whole pages, not by N: evidence/AE_schemeD.md's surprises), and
       $F1C9-$F37F stays at its addresses -- written over the foreign claim, 439 of 439 bytes
       ([AE_wasize_claimN.out](../../evidence/AE_wasize_claimN.out), [AE_wasize_threshold.out](../../evidence/AE_wasize_threshold.out)). Both references fail to reach Disk BASIC at N = 474
       ([AE_wasize_threshold2.out](../../evidence/AE_wasize_threshold2.out), [AE_wasize_threshold_hbd.out](../../evidence/AE_wasize_threshold_hbd.out)). So the outside can be matched with every
