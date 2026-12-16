@@ -14,7 +14,7 @@ SPDX-License-Identifier: BSD-2-Clause
 > **Status (2026-10-09):** level 3 — happy path ✓ · reasonable time ✓ · common
 > errors ✓ · RAM usage not yet proven · every error ✓. Recorded
 > differences (below): the last printed digit of some results, and how a zero
-> result's bytes survive `*` and a single store (D-ZEROMUL, D-ZEROLET; ATN's
+> result's bytes survive `*` (D-ZEROMUL; ATN's
 > own zero bytes agree since D-TRANSZERO).
 > Speed is deliberately left out of these docs until on-par speed is
 > established for every keyword.
@@ -135,7 +135,7 @@ type and bytes on both machines, or the loader refuses the run.
 | **R-ATN-NEAR** Any other argument gives a DOUBLE within 3 units of the 14th significant digit of atan x (between -pi/2 and pi/2): ATN(1) .78539816339745, ATN(1E-63) 1E-63, ATN(1E13) 1.5707963267948, ATN(1E38) 1.5707963267949. Measured worst 2.7 units (ATN(1.0471975511966#)). | 302 | ✓ | ✓ |
 | **R-ATN-ODD** ATN(-x) is ATN(x) with the sign bit flipped (every x measured with its negation). | 65 | ✓ | ✓ |
 | **R-ATN-ODDBYTES** On a non-canonical single (exponent byte 0 or &H80, digit bytes 10 00 00 or 12 34 56) it gives what the rules above say for a zero argument. | 4 | ✓ | ✓ |
-| **R-ATN-USE** The zero ATN gives for a signed zero single (80 10 00 00: 00 10 00 00 00 00 00 00) is an ordinary zero to the rest of BASIC (KTR FY, each the same machine's own zero): PRINT's number format (STR$) gives " 0", it equals 0 and is not below 0, plus 1 is exactly the double 1, and an integer variable takes it as 0; but times 1E10 and negated it comes back with the SAME bytes (exponent byte 0, no sign bit), and a single variable keeps exponent byte 0 and the digits rounded half up to 6 (00 10 00 00). | 8 | ✓ | ✗ 2: KTR FY 36, KTR FY 38 |
+| **R-ATN-USE** The zero ATN gives for a signed zero single (80 10 00 00: 00 10 00 00 00 00 00 00) is an ordinary zero to the rest of BASIC (KTR FY, each the same machine's own zero): PRINT's number format (STR$) gives " 0", it equals 0 and is not below 0, plus 1 is exactly the double 1, and an integer variable takes it as 0; but times 1E10 and negated it comes back with the SAME bytes (exponent byte 0, no sign bit), and a single variable keeps exponent byte 0 and the digits rounded half up to 6 (00 10 00 00). | 8 | ✓ | ✗ 1: KTR FY 36 |
 | **R-ATN-NESTED** ATN(ATN(.5)) is ATN of the double that ATN(.5) returns (the KTR TS1 row): what the rules above say for that double. | 1 | ✓ | ✓ |
 
 #### 2. ATN(x): forms, errors and assignment
@@ -159,10 +159,10 @@ type and bytes on both machines, or the loader refuses the run.
   false on 3 of the reference's cases. `ATN(1)` prints .78539816339745 there and .78539816339746 here; the true
   value rounds to the former ([archive/spec-basic-mathpack-slice2.md](../archive/spec-basic-mathpack-slice2.md) §11.10,
   [spec-basic-mathacc.md](../spec-basic-mathacc.md)).
-- **A zero's bytes once it is used** ([D-ZEROMUL](../../todo/open/D-ZEROMUL.md), [D-ZEROLET](../../todo/open/D-ZEROLET.md)):
-  ATN's zero has the reference's bytes (N! the signed zero single 80 10 00 00: 00 10 00 00 00 00 00 00), and is invisible to `PRINT`, `=0`, `+1` and negation on both
-  machines; but `ATN(N!)*1E10` and `Z!=ATN(N!)` keep those digit bytes there and give zeros here (rule R-ATN-USE, KTR FY 36, 38) --
-  the multiply's and the single store's handling of an exponent-0 zero, not ATN's.
+- **A zero's bytes once multiplied** ([D-ZEROMUL](../../todo/open/D-ZEROMUL.md)): ATN's zero has the reference's bytes
+  (N! the signed zero single 80 10 00 00: 00 10 00 00 00 00 00 00), and is invisible to `PRINT`, `=0`, `+1`, negation and a store on both machines; but `ATN(N!)*1E10`
+  keeps those digit bytes there and gives zeros here (rule R-ATN-USE, KTR FY 36) -- the multiply's handling of an
+  exponent-0 zero, not ATN's.
 
 The one rung not yet proven is **RAM usage**: `ATN` uses the same amount of free memory on both machines, but the two write different work-area cells along the way — the VG-8020 a few that zerobas does not, and zerobas some scratch cells of its own for the calculation.
 

@@ -65,7 +65,7 @@ p0_nodisk_dev equ 02C15H   ; main's nodisk_dev
 p0_pdfcb_resume equ 06D19H   ; main's pdfcb_resume
 p0_skipsp_test equ 02CCBH   ; main's skipsp_test
 p0_upcase equ 0414AH   ; main's upcase
-p0_eval equ 04A89H   ; main's eval
+p0_eval equ 04A76H   ; main's eval
 p0_eval_byte_arg equ 044C1H   ; main's eval_byte_arg
 p0_stmt_bare_end equ 04278H   ; main's stmt_bare_end
 p0_mxf_require_end equ 03ED5H   ; main's mxf_require_end

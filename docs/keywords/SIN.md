@@ -14,7 +14,7 @@ SPDX-License-Identifier: BSD-2-Clause
 > **Status (2026-11-04):** level 3 — happy path ✓ · reasonable time ✓ · common
 > errors ✓ · RAM usage not yet proven · every error ✓. Recorded
 > differences (below): the last digit (within the bound), and how a zero
-> result's bytes survive `*` and a single store (D-ZEROMUL, D-ZEROLET; the
+> result's bytes survive `*` (D-ZEROMUL; the
 > zero itself agrees since D-TRANSZERO); huge angles give the reference's answers since
 > D-TANBIG, results near a half or whole turn since D-TRIGHALF, and small
 > angles' last digits are within the bound since D-SINDIGITS.
@@ -140,7 +140,7 @@ type and bytes on both machines, or the loader refuses the run.
 | **R-SIN-NEAR** Otherwise a double within 2 units of the 14th significant digit of sin(2 pi f) -- the sine of the REDUCED angle, not sin(x): SIN(1000) is .82687954054849 (the reduced target .8268795405485..., sin(1000) is .8268795405320...), SIN(3.1415926535898#) -1.2566370614359E-13 (f = -2E-14 turns from a half turn), SIN(1E12) -.58778525229247 (f = .9). Measured worst 1.86 units (SIN(1D11)). | 264 | ✓ | ✓ |
 | **R-SIN-ODD** SIN(-x) is SIN(x) with the sign bit flipped -- byte for byte, the zero's bytes the same (every x measured with its negation). | 65 | ✓ | ✓ |
 | **R-SIN-ODDBYTES** On a non-canonical single (exponent byte 0 or &H80, digit bytes 10 00 00 or 12 34 56) it gives what the rules above say for a zero argument. | 4 | ✓ | ✓ |
-| **R-SIN-USE** The 2-pi-digit zero (SIN(0)) is an ordinary zero to the rest of BASIC (KTR FY, each the same machine's own zero): PRINT's number format (STR$) gives " 0", it equals 0 and is not below 0, plus 1 is exactly the double 1, and an integer variable takes it as 0; but times 1E10 and negated it comes back with the SAME bytes (exponent byte 0, no sign bit), and a single variable keeps exponent byte 0 and the digits rounded half up to 6 (00 62 83 19). | 8 | ✓ | ✗ 2: KTR FY 4, KTR FY 6 |
+| **R-SIN-USE** The 2-pi-digit zero (SIN(0)) is an ordinary zero to the rest of BASIC (KTR FY, each the same machine's own zero): PRINT's number format (STR$) gives " 0", it equals 0 and is not below 0, plus 1 is exactly the double 1, and an integer variable takes it as 0; but times 1E10 and negated it comes back with the SAME bytes (exponent byte 0, no sign bit), and a single variable keeps exponent byte 0 and the digits rounded half up to 6 (00 62 83 19). | 8 | ✓ | ✗ 1: KTR FY 4 |
 | **R-SIN-NESTED** SIN(SIN(.5)) is SIN of the double that SIN(.5) returns (the KTR TS1 row): what the rules above say for that double. | 1 | ✓ | ✓ |
 
 #### 2. SIN(x): forms, errors and assignment
@@ -160,10 +160,10 @@ type and bytes on both machines, or the loader refuses the run.
 - **The last digit, within the bound.** zerobas's digits may differ and do (`SIN(1E10)` is -.48725012572533 there,
   -.48725012572534 here); every measured case is within R-SIN-NEAR's 2 units (zerobas's sine branch works on
   the reduced angle in turns, so no rounded radian angle stands between it and the result).
-- **A zero's bytes once it is used** ([D-ZEROMUL](../../todo/open/D-ZEROMUL.md), [D-ZEROLET](../../todo/open/D-ZEROLET.md)):
-  SIN's zero has the reference's bytes (00 62 83 18 53 07 17 96, 2 pi's digits), and is invisible to `PRINT`, `=0`, `+1` and negation on both
-  machines; but `SIN(0)*1E10` and `Z!=SIN(0)` keep those digit bytes there and give zeros here (rule R-SIN-USE, KTR FY 4, 6) --
-  the multiply's and the single store's handling of an exponent-0 zero, not SIN's.
+- **A zero's bytes once multiplied** ([D-ZEROMUL](../../todo/open/D-ZEROMUL.md)): SIN's zero has the reference's bytes
+  (00 62 83 18 53 07 17 96, 2 pi's digits), and is invisible to `PRINT`, `=0`, `+1`, negation and a store on both machines; but `SIN(0)*1E10`
+  keeps those digit bytes there and gives zeros here (rule R-SIN-USE, KTR FY 4) -- the multiply's handling of an
+  exponent-0 zero, not SIN's.
 
 The one rung not yet proven is **RAM usage**: `SIN` uses the same amount of free memory on both machines, but the two write different work-area cells along the way — the VG-8020 a few that zerobas does not, and zerobas some scratch cells of its own for the calculation.
 

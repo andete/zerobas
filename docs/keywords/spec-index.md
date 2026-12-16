@@ -28,17 +28,17 @@ Every keyword page, the region the spec loop takes it in, and how far its page h
 | `HEX$` | [strings](../concepts/strings-and-string-space.md) | RAM record | VG-8020 | [DRAFT 1](HEX$.md) | 6 | — |
 | `OCT$` | [strings](../concepts/strings-and-string-space.md) | RAM record | VG-8020 | [DRAFT 1](OCT$.md) | 6 | — |
 | `BIN$` | [strings](../concepts/strings-and-string-space.md) | RAM record | VG-8020 | [DRAFT 1](BIN$.md) | 6 | — |
-| `ABS` | [maths](../concepts/numbers.md) | RAM record | VG-8020 | [DRAFT 1](ABS.md) | 6 | D-ABSINTEDGE, D-ZEROLET, D-ARGTYPEORDER |
+| `ABS` | [maths](../concepts/numbers.md) | RAM record | VG-8020 | [DRAFT 1](ABS.md) | 6 | D-ABSINTEDGE, D-ARGTYPEORDER |
 | `SGN` | [maths](../concepts/numbers.md) | RAM record | VG-8020 | [DRAFT 1](SGN.md) | 6 | D-ARGTYPEORDER |
-| `INT` | [maths](../concepts/numbers.md) | RAM record | VG-8020 | [DRAFT 1](INT.md) | 7 | D-INTNEGTYPE, D-ZEROLET, D-ZEROMUL, D-ARGTYPEORDER |
-| `FIX` | [maths](../concepts/numbers.md) | RAM record | VG-8020 | [DRAFT 1](FIX.md) | 7 | D-ZEROLET, D-ZEROMUL, D-ARGTYPEORDER |
+| `INT` | [maths](../concepts/numbers.md) | RAM record | VG-8020 | [DRAFT 1](INT.md) | 7 | D-INTNEGTYPE, D-ZEROMUL, D-ARGTYPEORDER |
+| `FIX` | [maths](../concepts/numbers.md) | RAM record | VG-8020 | [DRAFT 1](FIX.md) | 7 | D-ZEROMUL, D-ARGTYPEORDER |
 | `SQR` | [maths](../concepts/numbers.md) | RAM record | VG-8020 | [DRAFT 1](SQR.md) | 8 | D-ARGTYPEORDER |
-| `EXP` | [maths](../concepts/numbers.md) | RAM record | VG-8020 | [DRAFT 1](EXP.md) | 9 | D-EXPNEG, D-ZEROMUL, D-ZEROLET |
+| `EXP` | [maths](../concepts/numbers.md) | RAM record | VG-8020 | [DRAFT 1](EXP.md) | 9 | D-EXPNEG, D-ZEROMUL |
 | `LOG` | [maths](../concepts/numbers.md) | RAM record | VG-8020 | [DRAFT 1](LOG.md) | 7 | — |
-| `SIN` | [maths](../concepts/numbers.md) | RAM record | VG-8020 | [DRAFT 1](SIN.md) | 8 | D-ZEROMUL, D-ZEROLET |
-| `COS` | [maths](../concepts/numbers.md) | RAM record | VG-8020 | [DRAFT 1](COS.md) | 8 | D-ZEROMUL, D-ZEROLET |
-| `TAN` | [maths](../concepts/numbers.md) | RAM record | VG-8020 | [DRAFT 1](TAN.md) | 8 | D-ZEROMUL, D-ZEROLET |
-| `ATN` | [maths](../concepts/numbers.md) | RAM record | VG-8020 | [DRAFT 1](ATN.md) | 7 | D-ZEROMUL, D-ZEROLET |
+| `SIN` | [maths](../concepts/numbers.md) | RAM record | VG-8020 | [DRAFT 1](SIN.md) | 8 | D-ZEROMUL |
+| `COS` | [maths](../concepts/numbers.md) | RAM record | VG-8020 | [DRAFT 1](COS.md) | 8 | D-ZEROMUL |
+| `TAN` | [maths](../concepts/numbers.md) | RAM record | VG-8020 | [DRAFT 1](TAN.md) | 8 | D-ZEROMUL |
+| `ATN` | [maths](../concepts/numbers.md) | RAM record | VG-8020 | [DRAFT 1](ATN.md) | 7 | D-ZEROMUL |
 | `RND` | [maths](../concepts/numbers.md) | RAM record | VG-8020 | [DRAFT 1](RND.md) | 9 | D-RNDZERO, D-ARGTYPEORDER, D-RNDNEGZERO |
 | `CINT` | [conversion](../concepts/numbers.md) | RAM record | VG-8020 | [DRAFT 1](CINT.md) | 8 | D-ARGTYPEORDER |
 | `CSNG` | [conversion](../concepts/numbers.md) | RAM record | VG-8020 | [DRAFT 1](CSNG.md) | 8 | D-ARGTYPEORDER, D-CSNGOVERUSR, D-CONVZERO |
@@ -47,7 +47,7 @@ Every keyword page, the region the spec loop takes it in, and how far its page h
 | `MKS$` | [conversion](../concepts/numbers.md) | RAM record | CF-3300 | [DRAFT 1](MKS$.md) | 6 | D-MKNOPAREN, D-DISKFNTYPE |
 | `MKD$` | [conversion](../concepts/numbers.md) | RAM record | CF-3300 | [DRAFT 1](MKD$.md) | 6 | D-MKNOPAREN, D-DISKFNTYPE |
 | `CVI` | [conversion](../concepts/numbers.md) | RAM record | CF-3300 | [DRAFT 1](CVI.md) | 7 | D-DISKFNTYPE |
-| `CVS` | [conversion](../concepts/numbers.md) | RAM record | CF-3300 | [DRAFT 1](CVS.md) | 7 | D-DISKFNTYPE, D-ZEROLET |
+| `CVS` | [conversion](../concepts/numbers.md) | RAM record | CF-3300 | [DRAFT 1](CVS.md) | 7 | D-DISKFNTYPE |
 | `CVD` | [conversion](../concepts/numbers.md) | RAM record | CF-3300 | [DRAFT 1](CVD.md) | 7 | D-DISKFNTYPE |
 | `AND` | [operators](../concepts/numbers.md) | RAM record | VG-8020 | [DRAFT 1](AND.md) | 6 | — |
 | `OR` | [operators](../concepts/numbers.md) | RAM record | VG-8020 | [DRAFT 1](OR.md) | 6 | — |

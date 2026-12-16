@@ -71,6 +71,75 @@ ms_clsall:
                 pop     hl
                 ret
 
+; vsf_float_coerce: var_store_fac's (basic/vars.asm) coercion of FAC to a single
+; (A = 4) or double (A = 8) target; here where there is room. Out: FAC packed in
+; the target's type, FACTYP the target's, DE its int16 value, FPERR on overflow.
+; A FAC whose exponent is 0 (the value 0; exponent byte 0 or &H80) with digit
+; bytes in it keeps them and its sign bit, as the VG-8020's LET does: a single
+; stored into a double is its 4 bytes and four zero bytes, a double stored into a
+; single its digits rounded half up to 6 (evidence/KMA_run1.out, KMA FX 115, 116;
+; KTR FY 6; KMC DCV 26, 27).
+vsf_float_coerce:
+                ld      b,a                 ; B := target type
+                ld      a,(FACTYP)
+                cp      2
+                jr      z,vfc_typed         ; an integer: by its value
+                ld      c,a                 ; C := FAC's type
+                ld      a,(FAC)
+                and     $7F
+                jr      z,vfc_exp0          ; exponent 0, either sign
+vfc_typed:
+                ld      a,b
+                cp      4
+                jr      z,vfc_single
+                ; A double already in FAC is packed and rounded (every producer
+                ; ends in round_and_finalize or copies stored bytes), so
+                ; re-widening and re-packing would be a no-op.
+                ld      a,(FACTYP)
+                cp      8
+                ret     z
+                jp      widen_and_finalize  ; tail: widen into a 14-digit ARGA, then
+                                            ; round_and_finalize: no-op round + pack
+                                            ; as double + FACTYP=8 + DE
+vfc_single:
+                call    arga_widen
+                jp      round_single_and_pack ; tail: 6-digit half-up round + pack as
+                                              ; single + FACTYP=4 + DE
+vfc_exp0:
+                ld      a,b
+                ld      (FACTYP),a
+                ld      de,0                ; the value is 0
+                cp      c
+                ret     z                   ; the same type: the bytes as they are
+                cp      4
+                jr      z,vfc_round6
+                xor     a                   ; single -> double: four zero bytes
+                ld      hl,FAC+4
+                ld      b,4
+vfc_zlp:        ld      (hl),a
+                inc     hl
+                djnz    vfc_zlp
+                ret
+vfc_round6:                                 ; double -> single
+                ld      a,(FAC+4)
+                cp      $50
+                ret     c                   ; below a half: cut
+                ld      hl,FAC+3
+                ld      b,3
+                scf
+vfc_rlp:        ld      a,(hl)
+                adc     a,0
+                daa
+                ld      (hl),a
+                dec     hl
+                djnz    vfc_rlp
+                ret     nc
+                ld      a,$10               ; 99 99 99 rounded up: .1 one decade up
+                ld      (FAC+1),a           ; (not measured; the carry taken as a
+                ld      hl,FAC              ; rounding carry is everywhere else),
+                inc     (hl)                ; the sign kept
+                ret
+
 ; PTRGET ($5EA4), MS-BASIC's "find a variable" (MSX2 Technical Handbook, App. 2), for code outside BASIC: HL =
 ; the variable's name. Body: zb_ptrget (basic/field.asm).
     IF BASICINT_PINS

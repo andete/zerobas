@@ -1,4 +1,4 @@
-- [ ] **D-ZEROLET — A single with exponent byte 0 and non-zero digits is stored as zeros; VG-8020 keeps them**
+- [x] **D-ZEROLET — A single with exponent byte 0 and non-zero digits is stored as zeros; VG-8020 keeps them**
       🎚️ TIER 6 — the value is 0 on both machines; only the variable's bytes (VARPTR / PEEK) differ.
       🤖 **AUTONOMOUS** — measured by [`kmath.py`](../../probes/basic/spec/kmath.py) ->
       [`KMA_run1.out`](../../evidence/KMA_run1.out). On both machines `FIX` / `INT` of a single below 1 in size
@@ -20,3 +20,11 @@
       📎 **2026-12-16 (D-TRANSZERO closed):** SIN / COS / TAN / EXP / ATN now return the reference's exponent-0 zeros,
         so their USE rows (`x*1E10`, `Z!=x`; KTR FY 4, 6, 12, 14, 20, 22, 28, 30, 36, 38) fail on this item's
         behaviour too: the reference keeps the zero's digit bytes, zerobas gives 0 bytes.
+      ✅ **FIXED AND CLOSED 2026-12-16:** LET (var_store_at, basic/program.asm) and the keyed stores (var_store_fac,
+        basic/vars.asm) share one float coercion, vsf_float_coerce (basic/pubent-ptrget.inc, in the pad before
+        PTRGET's pin). A FAC whose exponent is 0 (exponent byte 0 or &H80) with digit bytes keeps them and its sign:
+        into a double a single's 4 bytes and four zero bytes, into a single a double's digits rounded half up to 6
+        (00 62 83 19, KTR FY 6). Now holding: R-FIX-LET / -ASSIGN / -TARGET, R-INT-ASSIGN / -TARGET, R-ABS-ASSIGN /
+        -TARGET, R-CVS-ASSIGN (KMC DCV 26, 27: &H80 kept too), and the single-store rows of R-SIN/COS/TAN/EXP/ATN-USE.
+        Array elements keep the old widen (ary_store_write; no array case is measured). A .999999 that rounds up
+        carries into the exponent byte -- not measured. float / math acceptance, unit tests PASS.

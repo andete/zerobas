@@ -1255,7 +1255,8 @@ for_set_at:
 ; out: the value field holds the RHS coerced into the ENTRY's own type, by
 ;      var_store_fac's rules (§11.2): int TRUNCATES in the strict int16 domain
 ;      (fac_to_int_strict), single ROUNDS to 6 digits, a double already in FAC is
-;      written as it stands and anything else is widened and packed.
+;      written as it stands and anything else is widened and packed; a FAC with
+;      exponent byte 0 keeps its digit bytes (vsf_float_coerce).
 ;      A coercion-time Overflow sets FPERR and writes NOTHING -- the caller's
 ;      fp_stmt_done raises it. Clobbers A, B, C, D, E, H, L.
 ; var_store_fac's store with its lookup taken out: LET and FOR find-or-create the
@@ -1271,16 +1272,14 @@ var_store_at:
                 push    hl                  ; [value] across the coercion
                 cp      2
                 jr      z,vsa_int
-                cp      4
-                jr      z,vsa_single
-                ld      a,(FACTYP)          ; a double already in FAC is
-                cp      8                   ; already packed and rounded
-                jr      z,vsa_dbl
+                push    af
+                call    vsf_float_coerce    ; var_store_fac's coercion (basic/pubent-ptrget.inc)
+                pop     af                  ; A = 4 / 8: the byte count
+                jr      vsa_copy
 vsa_dwiden:                                 ; ary_store_write enters here: an array
                                             ; element is always widened + repacked
                                             ; (no already-packed-double skip)
                 call    widen_and_finalize  ; exact widen + pack as double
-vsa_dbl:
                 ld      a,8                 ; the byte count
                 jr      vsa_copy
 vsa_single:

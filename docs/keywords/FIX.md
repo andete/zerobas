@@ -12,9 +12,9 @@ SPDX-License-Identifier: BSD-2-Clause
 > Goldfish pass 1 (test writer) 2026-11-24: 9 findings, 9 measured (or checked on the run), 0 moved to open.
 >
 > **Status (2026-10-09):** level 3 — happy path ✓ · reasonable time ✓ · common
-> errors ✓ · RAM usage not yet proven · every error ✓. Three differences:
-> two invisible to PRINT (the bytes a variable stores, a product's bytes) and
-> one the error code of a malformed call (below).
+> errors ✓ · RAM usage not yet proven · every error ✓. Two differences:
+> a product's bytes (invisible to PRINT) and the error code of a malformed
+> call (below); a variable's bytes agree since D-ZEROLET.
 > Speed is deliberately left out of these docs until on-par speed is
 > established for every keyword.
 
@@ -154,25 +154,20 @@ loader refuses the run.
 | **R-FIX-SMALL** Below 1 in size (zero included) the result is a zero of the argument's type whose exponent byte is 0 -- the sign dropped -- and whose digit bytes are the argument's, unchanged: FIX(-.5!) is 00 50 00 00, FIX(1D-64) 00 10 00 00 00 00 00 00. It is 0 to arithmetic, comparison, SGN and STR$ (R-FIX-ZEROUSE). | 39 | ✓ | ✓ |
 | **R-FIX-ODD** The same on a non-canonical single: exponent byte 0 or &H80 with digit bytes 10 00 00 both give 00 10 00 00. | 2 | ✓ | ✓ |
 | **R-FIX-ZEROUSE** The exponent-0 zero FIX(.5!) returns (00 50 00 00) is 0 to arithmetic, comparison, SGN and STR$: FIX(.5!)+1 is 1 (a double), FIX(.5!)=0 is true, >0 and <0 false (FIX(-.5!)<0 too: the sign is dropped), SGN gives 0, STR$ gives " 0". FIX(.5!)*3 is a double whose exponent byte is 0 (the value 0) and whose digit bytes are 30 00 00 00 00 00 00 -- the other operand's (one case). | 8 | ✓ | ✗ 1: KMA FY 36 |
-| **R-FIX-LET** The assignment, not FIX, decides what a variable keeps: the POKEd single 00 10 00 00 assigned to R (`R=N!`) leaves R 00 10 00 00 00 00 00 00, and `N!=FIX(N!)` with N! = .5 keeps 00 50 00 00 in the single N! and then in R. | 2 | ✓ | ✗ 2: KMA FX 115, KMA FX 116 |
+| **R-FIX-LET** The assignment, not FIX, decides what a variable keeps: the POKEd single 00 10 00 00 assigned to R (`R=N!`) leaves R 00 10 00 00 00 00 00 00, and `N!=FIX(N!)` with N! = .5 keeps 00 50 00 00 in the single N! and then in R. | 2 | ✓ | ✓ |
 | **R-FIX-TYPE** A string as the argument (a literal or a variable) is error 13 (Type mismatch), and so is assigning the result to a string variable: the result is a number. | 3 | ✓ | ✓ |
 | **R-FIX-OWNERR** An argument that fails to compute raises its own error (1/0: error 11). | 1 | ✓ | ✓ |
 | **R-FIX-SYNTAX** No argument, a second argument, no closing parenthesis, or the name without a parenthesis is error 2 (Syntax error); so are `PRINT FIX` and `FIX(1,2)`, the forms this page quotes. | 6 | ✓ | ✓ |
 | **R-FIX-ORDER** The argument is evaluated before the call's shape is checked, and its type after: FIX(1/0 (no `)`) and FIX(1/0,2) raise the argument's own error 11, but FIX("A" (no `)`) and FIX("A",2) are error 2 (Syntax error), not 13 -- the `)` is required before the string is refused. | 4 | ✓ | ✗ 2: KMA FY 22, KMA FY 24 |
 | **R-FIX-NEST** FIX nested 16 and 32 deep (FIX(FIX(...(-2.5)...))) gives what the rules above give applied that many times, with no error. | 2 | ✓ | ✓ |
 | **R-FIX-FORMS** Spaces before the parenthesis and around the argument are allowed, and a literal's own type is the argument's: 2.5 and -2.5 are singles, 7 an integer, 7% / 2.5! / 2.5# what they say, &H8000 the integer -32768, -32768 a single (a minus on the single 32768), -0 the integer 0, 1/4 a double; FIX of FIX(2.25) is FIX of that result. Each gives what the rules above say for that type and value; so does FIX(-1E38), a single. These types are MEASURED: each literal alone, `R=<literal>` / `Q=USR(<literal>)`, gives that type and value on both machines (KMA FY 70-92; the loader refuses a run where it does not). | 14 | ✓ | ✓ |
-| **R-FIX-ASSIGN** `R=FIX(x)` with R a double stores the result's value -- an integer by its value, a single's own 4 bytes then four zero bytes, its exponent byte and digit bytes as they are (so FIX(.5!)'s exponent-0 result keeps its digit bytes in R: 00 50 00 00 00 00 00 00) -- and an error stores nothing (R keeps its sentinel). Read in every case that assigns R. | 177 | ✓ | ✗ 24: KMA MS FIX .5, KMA MS FIX -.5, KMA MS FIX .4, KMA MS FIX -.4, KMA MS FIX .6, KMA MS FIX -.6 … (+18) |
-| **R-FIX-TARGET** Stored in an INTEGER variable, FIX's result loses its fraction -- truncated, not rounded (SQR(3) stores 1) -- and a value outside -32768..32767 is error 6 (Overflow), the variable unchanged; stored in a SINGLE, a single keeps its own 4 bytes (an exponent-0 one its digit bytes too), an integer becomes its value, a double is cut to 6 digits (SQR(2): 1.41421). Read back through USR(T%) / USR(T!). | 4 | ✓ | ✗ 1: KMA FY 62 |
+| **R-FIX-ASSIGN** `R=FIX(x)` with R a double stores the result's value -- an integer by its value, a single's own 4 bytes then four zero bytes, its exponent byte and digit bytes as they are (so FIX(.5!)'s exponent-0 result keeps its digit bytes in R: 00 50 00 00 00 00 00 00) -- and an error stores nothing (R keeps its sentinel). Read in every case that assigns R. | 177 | ✓ | ✓ |
+| **R-FIX-TARGET** Stored in an INTEGER variable, FIX's result loses its fraction -- truncated, not rounded (SQR(3) stores 1) -- and a value outside -32768..32767 is error 6 (Overflow), the variable unchanged; stored in a SINGLE, a single keeps its own 4 bytes (an exponent-0 one its digit bytes too), an integer becomes its value, a double is cut to 6 digits (SQR(2): 1.41421). Read back through USR(T%) / USR(T!). | 4 | ✓ | ✓ |
 
 <!-- RULES END -->
 
 ## Differences from the reference
 
-- **A zero result with digit bytes is stored in a variable as zero bytes here** (rule R-FIX-ASSIGN, 24 cases:
-  `R=FIX(.5!)`, `R=FIX(-1E-64!)` ...) -- [D-ZEROLET](../../todo/open/D-ZEROLET.md). `FIX`'s own result agrees in every
-  case (R-FIX-SMALL, R-FIX-ODD); the difference is the assignment of a single whose exponent byte is 0 -- to a
-  double, or to a single (rule R-FIX-TARGET, KMA FY 62 `T!=FIX(.5!)`; rule R-FIX-LET, KMA FX 115 `R=N!` of a POKEd
-  single, KMA FX 116 `N!=FIX(N!)`).
 - **`FIX(.5!)*3` is a zero with digit bytes 30 00 ... on the VG-8020, 8 zero bytes here** (rule R-FIX-ZEROUSE, KMA FY
   36) -- [D-ZEROMUL](../../todo/open/D-ZEROMUL.md). The value is 0 on both; it is the multiply's, not `FIX`'s.
 - **`FIX("A"` (no `)`) and `FIX("A",2)` are error 13 here, error 2 on the VG-8020** (rule R-FIX-ORDER, KMA FY 22, 24)

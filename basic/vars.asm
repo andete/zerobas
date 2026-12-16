@@ -602,23 +602,7 @@ var_store_fac:
                 push    bc                  ; guard the key (coercion clobbers BC)
                 cp      2
                 jr      z,vsf_int
-                cp      4
-                jr      z,vsf_single
-                ; A double already in FAC is packed and rounded (every producer
-                ; ends in round_and_finalize or copies stored bytes), so
-                ; re-widening and re-packing would be a no-op.
-                ld      a,(FACTYP)
-                cp      8
-                jr      z,vsf_coerced
-                call    widen_and_finalize  ; widen into a 14-digit ARGA, then
-                                            ; round_and_finalize: no-op round
-                                            ; (guard digit 0) + pack as double
-                                            ; + FACTYP=8 + DE
-                jr      vsf_coerced
-vsf_single:
-                call    arga_widen
-                call    round_single_and_pack ; 6-digit half-up round + pack as single +
-                                              ; FACTYP=4 + DE
+                call    vsf_float_coerce    ; single / double target (basic/pubent-ptrget.inc)
                 jr      vsf_coerced
 vsf_int:
                 call    fac_to_int_strict   ; -> DE (truncate, strict int16 domain);

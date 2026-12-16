@@ -15,7 +15,7 @@ SPDX-License-Identifier: BSD-2-Clause
 > errors ✓ · RAM usage not yet proven · every error ✓. Three recorded
 > differences (below): two deliberate -- the last printed digits, and very
 > small results that the VG-8020 reports as `Overflow` -- and how a zero
-> result's bytes survive `*` and a single store (D-ZEROMUL, D-ZEROLET; EXP's
+> result's bytes survive `*` (D-ZEROMUL; EXP's
 > own zero bytes agree since D-TRANSZERO).
 > Speed is deliberately left out of these docs until on-par speed is
 > established for every keyword.
@@ -149,7 +149,7 @@ type and bytes on both machines, or the loader refuses the run.
 | **R-EXP-FLUSH** Below that, down to at least x = -75453 (e^x < 1E-129: -297.04, -298, -1000, -32768, -40000, -65536, -70000, -75000, -75453) it is a clean double zero, 8 zero bytes. | 21 | ✓ | ✓ |
 | **R-EXP-HUGE** From x = -75460 down it is error 6 (Overflow) again (measured -75460, -75500, -76000, -80000, -90000, -99999, -1E5, -1E6, -1E10, -1E30, -1E38, -9.99999E62, -9.9999999999999D62 ...); between -75453 and -75460 it is not measured. | 26 | ✓ | ✗ 26: KTR TS2 EXP -1E6, KTR TS2 EXP -1E38, KTR TS2 EXP -9.99999E62, KTR TS2 EXP -1E30, KTR TS2 EXP -99999, KTR TS2 EXP -1E5 … (+20) |
 | **R-EXP-ODDBYTES** On a non-canonical single (exponent byte 0 or &H80, digit bytes 10 00 00 or 12 34 56) it gives what the rules above say for a zero argument. | 4 | ✓ | ✓ |
-| **R-EXP-USE** The exponent-0 result below 1E-64 (EXP(-147.4): 00 96 60 36 12 55 89 73) is an ordinary zero to the rest of BASIC (KTR FY, each the same machine's own zero): PRINT's number format (STR$) gives " 0", it equals 0 and is not below 0, plus 1 is exactly the double 1, and an integer variable takes it as 0; but times 1E10 and negated it comes back with the SAME bytes (exponent byte 0, no sign bit), and a single variable keeps exponent byte 0 and the digits rounded half up to 6 (00 96 60 36). | 8 | ✓ | ✗ 2: KTR FY 28, KTR FY 30 |
+| **R-EXP-USE** The exponent-0 result below 1E-64 (EXP(-147.4): 00 96 60 36 12 55 89 73) is an ordinary zero to the rest of BASIC (KTR FY, each the same machine's own zero): PRINT's number format (STR$) gives " 0", it equals 0 and is not below 0, plus 1 is exactly the double 1, and an integer variable takes it as 0; but times 1E10 and negated it comes back with the SAME bytes (exponent byte 0, no sign bit), and a single variable keeps exponent byte 0 and the digits rounded half up to 6 (00 96 60 36). | 8 | ✓ | ✗ 1: KTR FY 28 |
 | **R-EXP-NESTED** EXP(EXP(.5)) is EXP of the double that EXP(.5) returns (the KTR TS1 row): what the rules above say for that double. | 1 | ✓ | ✓ |
 
 #### 2. EXP(x): forms, errors and assignment
@@ -178,10 +178,10 @@ type and bytes on both machines, or the loader refuses the run.
   reference's error (D-EXPNEG, 2026-08-31) went against the recorded decision, turned the tests red and was reverted
   in full; reopening it is Joost's call ([archive/spec-basic-mathpack-slice2.md](../archive/spec-basic-mathpack-slice2.md) §12.9,
   [the standing item](../../todo/open/X-THE-NEGATIVE-EXP-DEVIATION-IS-WIDER.md)).
-- **A zero's bytes once it is used** ([D-ZEROMUL](../../todo/open/D-ZEROMUL.md), [D-ZEROLET](../../todo/open/D-ZEROLET.md)):
-  EXP's zero has the reference's bytes (from 1E-65 to 1E-64 exponent byte 0 with e^x's digits, below that 8 zero bytes), and is invisible to `PRINT`, `=0`, `+1` and negation on both
-  machines; but `EXP(-147.4)*1E10` and `Z!=EXP(-147.4)` keep those digit bytes there and give zeros here (rule R-EXP-USE, KTR FY 28, 30) --
-  the multiply's and the single store's handling of an exponent-0 zero, not EXP's.
+- **A zero's bytes once multiplied** ([D-ZEROMUL](../../todo/open/D-ZEROMUL.md)): EXP's zero has the reference's bytes
+  (from 1E-65 to 1E-64 exponent byte 0 with e^x's digits, below that 8 zero bytes), and is invisible to `PRINT`, `=0`, `+1`, negation and a store on both machines; but `EXP(-147.4)*1E10`
+  keeps those digit bytes there and gives zeros here (rule R-EXP-USE, KTR FY 28) -- the multiply's handling of an
+  exponent-0 zero, not EXP's.
 
 The one rung not yet proven is **RAM usage**: `EXP` uses the same amount of free memory on both machines, but the two write different work-area cells along the way — the VG-8020 a few that zerobas does not, and zerobas some scratch cells of its own for the calculation.
 

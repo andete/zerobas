@@ -14,7 +14,7 @@ SPDX-License-Identifier: BSD-2-Clause
 > **Status (2026-11-04):** level 3 — happy path ✓ · reasonable time ✓ · common
 > errors ✓ · RAM usage not yet proven · every error ✓. Recorded
 > differences (below): the last digit (within the bound), and how a zero
-> result's bytes survive `*` and a single store (D-ZEROMUL, D-ZEROLET; the
+> result's bytes survive `*` (D-ZEROMUL; the
 > zero itself agrees since D-TRANSZERO); huge angles give the reference's answers since
 > D-TANBIG, and results near a half or whole turn since D-TRIGHALF.
 > Speed is deliberately left out of these docs until on-par speed is
@@ -137,7 +137,7 @@ type and bytes on both machines, or the loader refuses the run.
 | **R-COS-NEAR** Otherwise a double within 2 units of the 14th significant digit of sin(2 pi g) -- the sine of the REDUCED angle, not cos(x): COS(1.5707963267949#) is -6.2831853071796E-14 (g = -1E-14), COS(4.71239!) 1.0196154567834E-06, COS(1.1E13) .58778525229247 (1/4 - p = -1750704374010.65 rounds to .6, g = -.6). Measured worst 1.95 units (COS(.2!)). | 280 | ✓ | ✓ |
 | **R-COS-EVEN** COS(-x) is COS(x), byte for byte (every x measured with its negation). | 65 | ✓ | ✓ |
 | **R-COS-ODDBYTES** On a non-canonical single (exponent byte 0 or &H80, digit bytes 10 00 00 or 12 34 56) it gives what the rules above say for a zero argument. | 4 | ✓ | ✓ |
-| **R-COS-USE** The 2-pi-digit zero (COS(7E13)) is an ordinary zero to the rest of BASIC (KTR FY, each the same machine's own zero): PRINT's number format (STR$) gives " 0", it equals 0 and is not below 0, plus 1 is exactly the double 1, and an integer variable takes it as 0; but times 1E10 and negated it comes back with the SAME bytes (exponent byte 0, no sign bit), and a single variable keeps exponent byte 0 and the digits rounded half up to 6 (00 62 83 19). | 8 | ✓ | ✗ 2: KTR FY 12, KTR FY 14 |
+| **R-COS-USE** The 2-pi-digit zero (COS(7E13)) is an ordinary zero to the rest of BASIC (KTR FY, each the same machine's own zero): PRINT's number format (STR$) gives " 0", it equals 0 and is not below 0, plus 1 is exactly the double 1, and an integer variable takes it as 0; but times 1E10 and negated it comes back with the SAME bytes (exponent byte 0, no sign bit), and a single variable keeps exponent byte 0 and the digits rounded half up to 6 (00 62 83 19). | 8 | ✓ | ✗ 1: KTR FY 12 |
 | **R-COS-NESTED** COS(COS(.5)) is COS of the double that COS(.5) returns (the KTR TS1 row): what the rules above say for that double. | 1 | ✓ | ✓ |
 
 #### 2. COS(x): forms, errors and assignment
@@ -157,10 +157,10 @@ type and bytes on both machines, or the loader refuses the run.
 - **The last digit elsewhere, within the bound.** zerobas's digits may differ and do (`COS(1E10)` is .87326245480993
   there, .87326245480992 here, by Joost's 2026-07-13 ruling: zerobas's own approximation, never the reference's);
   every measured COS is within R-COS-NEAR's bound.
-- **A zero's bytes once it is used** ([D-ZEROMUL](../../todo/open/D-ZEROMUL.md), [D-ZEROLET](../../todo/open/D-ZEROLET.md)):
-  COS's zero has the reference's bytes (00 62 83 18 53 07 17 96, 2 pi's digits), and is invisible to `PRINT`, `=0`, `+1` and negation on both
-  machines; but `COS(7E13)*1E10` and `Z!=COS(7E13)` keep those digit bytes there and give zeros here (rule R-COS-USE, KTR FY 12, 14) --
-  the multiply's and the single store's handling of an exponent-0 zero, not COS's.
+- **A zero's bytes once multiplied** ([D-ZEROMUL](../../todo/open/D-ZEROMUL.md)): COS's zero has the reference's bytes
+  (00 62 83 18 53 07 17 96, 2 pi's digits), and is invisible to `PRINT`, `=0`, `+1`, negation and a store on both machines; but `COS(7E13)*1E10`
+  keeps those digit bytes there and gives zeros here (rule R-COS-USE, KTR FY 12) -- the multiply's handling of an
+  exponent-0 zero, not COS's.
 
 The one rung not yet proven is **RAM usage**: `COS` uses the same amount of free memory on both machines, but the two write different work-area cells along the way — the VG-8020 a few that zerobas does not, and zerobas some scratch cells of its own for the calculation.
 

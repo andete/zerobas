@@ -12,7 +12,7 @@ SPDX-License-Identifier: BSD-2-Clause
 > Goldfish pass 1 (2026-11-24) acted on ([the keyword plan](spec-plan.md)).
 >
 > **Status (2026-11-24):** level 3 — happy path ✓ · reasonable time ✓ · common
-> errors ✓ · RAM usage not yet proven · every error ✗ (an error code differ). 2 differences, found by the spec probe (below).
+> errors ✓ · RAM usage not yet proven · every error ✗ (an error code differ). 1 difference, found by the spec probe (below); a variable's bytes agree since D-ZEROLET.
 > Speed is deliberately left out of these docs until on-par speed is
 > established for every keyword.
 
@@ -148,14 +148,13 @@ reference's cases: “a short string padded with zero bytes (no error)” is FAL
 
 | rule | cases | reference | zerobas |
 |---|---|---|---|
-| **R-CVS-ASSIGN** `R=CVS(s)` with R a double stores the result: a single's 4 bytes then four zero bytes -- an exponent-0 one too (CVS of 00 10 00 00 leaves R 00 10 00 00 00 00 00 00); after an error R keeps its sentinel -12345. Read in every case. | 54 | ✓ | ✗ 2: KMC DCV 26, KMC DCV 27 |
+| **R-CVS-ASSIGN** `R=CVS(s)` with R a double stores the result: a single's 4 bytes then four zero bytes -- an exponent-0 one too (CVS of 00 10 00 00 leaves R 00 10 00 00 00 00 00 00); after an error R keeps its sentinel -12345. Read in every case. | 54 | ✓ | ✓ |
 
 <!-- RULES END -->
 
 ## Differences from the reference
 
 - **Without Disk BASIC, `CVS(5)` is error 13 here, 5 on the VG-8020** ([D-DISKFNTYPE](../../todo/open/D-DISKFNTYPE.md); rule R-CVS-NODISK, KMC FX 46): the reference refuses every call with 5 before it looks at the argument's type.
-- **A single whose exponent byte is 0 or &H80 but whose digit bytes are not, stored in a double, is zero bytes here** ([D-ZEROLET](../../todo/open/D-ZEROLET.md); rule R-CVS-ASSIGN, KMC DCV 26, 27): `R=CVS(CHR$(0)+CHR$(16)+CHR$(0)+CHR$(0))` leaves R 00 10 00 00 00 00 00 00 on the CF-3300, eight zero bytes here. `CVS`'s own result agrees; it is the assignment's.
 
 The one rung not yet proven is **RAM usage**: `CVS` uses the same amount of
 free memory on both machines, but the two write different sets of work-area
