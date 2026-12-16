@@ -1423,6 +1423,7 @@ evidence/CV_run3.out	2ea04302bfe3				unknown
 evidence/DENT_review1.md	02caf29c6875				n/a	
 evidence/DENT_review2.md	45aa40639d2f				n/a	
 evidence/DENT_review3.md	4c8d741b6628				n/a	
+evidence/DEVNX_run1.out		probes/disk/build_devnx_disk.py	--dos-disk <an MSX-DOS 1 disk>	both	stated	file
 evidence/DFMT_review1.md	ef5e9cb34bf6				n/a	
 evidence/DFMT_review2.md	99e34be703a2				n/a	
 evidence/DKC_bdos_cbios.out	4d8ff72b5ffb	build_bdosx_disk.py			stated	file
@@ -4307,8 +4308,8 @@ evidence/setrnd_probe.py	bab0743bf4fc				n/a
 evidence/setrnd_rs_probe.py	4befd867dff1				n/a	
 evidence/setrnd_run2.out	5d295b775647				unknown	
 evidence/shblk_plan.md	28932ec0f26b				n/a	
-evidence/sinturns_score.out		evidence/sinturns_score.py	> evidence/sinturns_score.out		stated	file
-evidence/sinturns_score.py					n/a	
+evidence/sinturns_score.out	1d846daf1a1c	evidence/sinturns_score.py	> evidence/sinturns_score.out		stated	file
+evidence/sinturns_score.py	1d846daf1a1c				n/a	
 evidence/skipbyte_scan.py	501bc2673c60				n/a	
 evidence/slicED_scrbaud_knives.out	ab27657c00c8				unknown	
 evidence/sliceB_edit.py	2706c280c77e				n/a	

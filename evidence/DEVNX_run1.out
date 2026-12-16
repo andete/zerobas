@@ -1,0 +1,73 @@
+# DEVNX run 1 (D-FCBDEVNAMES, 2026-12-16): the FCB functions on CON / PRN / LST / AUX / NUL, CF-3300 vs zerobas.
+# command: python3 probes/disk/build_devnx_disk.py --dos-disk <an MSX-DOS 1 disk>
+# command: python3 probes/disk/disk_probe_diff.py capture --at 0x0300 --arm-check-val 0x6e --settle 50 --machine both --keys2 'AB' --keys2-at 30 --mem 0x0310:0x4c6 --diska <the built image>
+# Layout (probes/disk/devnx.asm): $0310 results (+0..4 FOPEN CON PRN LST AUX NUL, +5 FMAKE NUL, +6/+7 NUL WRBLK A/HL,
+# +9/+10 NUL RDBLK, +12/+13 CON WRBLK, +15/+16 CON RDBLK, +31 $A5), $0330 the six FCBs (37 B each: CON PRN LST AUX NUL,
+# FMAKE's NUL), $040E NUL's read buffer, $0412 CON's, $0416 the screen (MODE 32).
+
+=== capture: regs+mem at occurrence #1 of 0x0300 ===
+  ALIGNED: both hit occurrence #1  (stock t=30.2265, ours t=16.8723, dt=13.3542)
+
+  reg   STOCK  OURS
+  PC    0300   0300
+  SP    D529   D529
+  AF    A544   A544
+  BC    0000   0000
+  DE    0355   0355
+  HL    07D6   07D6
+>>IX    F45B   F195
+  IY    DA40   DA40
+
+  head stock: 00 00 00 00 00 00 00 03 00 01 00 00 00 03 00 00 03 00 EE EE EE EE EE EE EE EE EE EE EE EE EE A5 00 43 4F 4E 20 20 20 20 20 20 20 20 00 00 01 00 00 00 00 00 21 08 00 00 BF 2B 00 00 51 01 01 00
+  head ours : FF FF FF FF FF 00 00 03 00 00 03 00 00 03 00 00 03 00 EE EE EE EE EE EE EE EE EE EE EE EE EE A5 00 43 4F 4E 20 20 20 20 20 20 20 20 00 00 01 00 03 00 00 00 21 08 00 00 00 00 54 01 54 01 00 00
+
+  memory 0x0310+1222: 46 of 1222 bytes differ
+    0310: stock=00 ours=FF
+    0311: stock=00 ours=FF
+    0312: stock=00 ours=FF
+    0313: stock=00 ours=FF
+    0314: stock=00 ours=FF
+    0319: stock=01 ours=00
+    031A: stock=00 ours=03
+    0340: stock=00 ours=03
+    0348: stock=BF ours=00
+    0349: stock=2B ours=00
+    034A: stock=00 ours=54
+    034B: stock=00 ours=01
+    034C: stock=51 ours=54
+    034E: stock=01 ours=00
+    0369: stock=21 ours=00
+    036A: stock=08 ours=00
+    036D: stock=FB ours=00
+    036E: stock=2B ours=00
+    038E: stock=21 ours=00
+    038F: stock=08 ours=00
+    0392: stock=FC ours=00
+    0393: stock=2B ours=00
+    03B3: stock=21 ours=00
+    03B4: stock=08 ours=00
+    03B7: stock=FE ours=00
+    03B8: stock=2B ours=00
+    03D4: stock=00 ours=03
+    03DC: stock=FD ours=00
+    03DD: stock=2B ours=00
+    03DE: stock=00 ours=53
+    03DF: stock=00 ours=01
+    03E0: stock=51 ours=53
+    03E2: stock=01 ours=00
+    03E5: stock=00 ours=03
+    0401: stock=FD ours=40
+    0402: stock=2B ours=2D
+    040E: stock=EE ours=58
+    040F: stock=EE ours=59
+    0410: stock=EE ours=5A
+    0412: stock=41 ours=58
+    0413: stock=42 ours=59
+    0414: stock=0D ours=5A
+    0417: stock=59 ours=20
+    0418: stock=5A ours=20
+    0419: stock=41 ours=20
+    041A: stock=42 ours=20
+    diff runs: 0310-0314, 0319-031A, 0340, 0348-034C, 034E, 0369-036A, 036D-036E, 038E-038F, 0392-0393, 03B3-03B4, 03B7-03B8, 03D4, 03DC-03E0, 03E2, 03E5, 0401-0402, 040E-0410, 0412-0414, 0417-041A
+
+  register diffs: IX

@@ -14,3 +14,16 @@
       with an extension or a drive. ➡️ When picked up: write a probes/disk exerciser for those rows on the CF-3300
       first (FOPEN / FMAKE / RDBLK / WRBLK / RDSEQ / WRSEQ / FCLOSE on each name), then add the device table to the
       FCB open path. The disk ROM has 0 B free: the room is the first question.
+      📎 **2026-12-16, measured** ([`devnx.asm`](../../probes/disk/devnx.asm) ->
+        [`DEVNX_run1.out`](../../evidence/DEVNX_run1.out), not gated: it is red). CF-3300:
+        - FOPEN CON / PRN / LST / AUX / NUL (drive 0, no extension): A=00 each. The FCB gets the date at +20 (21 08)
+          and time 0, size 0, and at +24 / +25 a device byte and $2B: CON BF, PRN FB, LST FC, NUL FD, AUX FE.
+        - FMAKE "NUL": A=00 (no file made).
+        - NUL, record size 1: WRBLK 3 -> A=00, HL=3; RDBLK 3 -> A=01, HL=0, the buffer untouched (end of file).
+        - CON: WRBLK "XYZ" prints XYZ, A=00, HL=3; RDBLK 3 with "AB" + Return typed -> A=00, HL=3, "AB" CR, echoed.
+        - CON and NUL's FCBs after the block calls: +28 $51, +30 $01 (FCB fields a device call writes).
+        zerobas: every FOPEN A=FF; FMAKE makes a disk file "NUL", which then serves both reads ("XYZ").
+        Not yet measured: a name with an extension (CON.TXT) or a drive (A:CON); RDSEQ / WRSEQ / RDRND / WRRND /
+        FCLOSE on a device; how a CON read ends (fewer keys, ^Z, a longer HL); AUX / PRN reads.
+        ➡️ ROOM FIRST: the disk ROM has 0 B; the name match, the FOPEN / FMAKE fill and the device arm of the
+        block / sequential calls are a few hundred bytes. Carve the disk ROM for them (it is the hard budget).
