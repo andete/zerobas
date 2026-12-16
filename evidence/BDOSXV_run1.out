@@ -1,0 +1,29 @@
+# BDOSXV run 1 (D-DISKVEWINDOW, 2026-12-16): the disk-error handler's entry registers and $A8, before and after a nested CALSLT -> CHPUT, with Retry on each operation's first call.
+# command: python3 probes/disk/build_bdosxv_disk.py --dos-disk <an MSX-DOS 1 disk>
+# command: python3 probes/disk/disk_probe_diff.py capture --at 0x0200 --arm-check-val 0x7a --settle 90 --machine both --mem 0x0210:0x4d --diska <the built image>
+# Layout (probes/disk/bdosxv.asm): $0210 nine 8-byte handler slots (A B C D E, $A8 on entry, $A8 after CHPUT, the index),
+# then the count, WRABS's / FMAKE's / RDABS's A, $A5. Operations: WRABS sector 20 and FMAKE on a write-protected disk, RDABS sector 1440.
+
+=== capture: regs+mem at occurrence #1 of 0x0200 ===
+  ALIGNED: both hit occurrence #1  (stock t=18.5135, ours t=16.7010, dt=1.8124)
+
+  reg   STOCK  OURS
+  PC    0200   0200
+  SP    D529   D529
+>>AF    A5BB   A5BA
+>>BC    010C   0102
+  DE    05A0   05A0
+  HL    01FF   01FF
+  IX    00A2   00A2
+  IY    0000   0000
+
+  head stock: 00 01 01 01 51 FF FF 00 00 01 0D 01 51 FF FF 01 00 01 01 01 51 FF FF 02 00 01 0D 01 51 FF FF 03 00 01 02 01 51 FF FF 04 00 01 0C 01 51 FF FF 05 EE EE EE EE EE EE EE EE EE EE EE EE EE EE EE EE
+  head ours : 00 01 01 01 51 FF FF 00 00 01 01 01 51 FF FF 01 00 01 01 01 51 FF FF 02 00 01 01 01 51 FF FF 03 00 01 02 01 51 FF FF 04 00 01 02 01 51 FF FF 05 EE EE EE EE EE EE EE EE EE EE EE EE EE EE EE EE
+
+  memory 0x0210+77: 3 of 77 bytes differ
+    021A: stock=0D ours=01
+    022A: stock=0D ours=01
+    023A: stock=0C ours=02
+    diff runs: 021A, 022A, 023A
+
+  register diffs: AF, BC

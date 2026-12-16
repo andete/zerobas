@@ -1379,6 +1379,7 @@ evidence/BCON_review2.md	7db73e1b54b0				n/a
 evidence/BC_run1.out	25dea0c823e5				unknown	
 evidence/BDIO_review1.md	474edce9e86d				n/a	
 evidence/BDIO_review2.md	859c7e64862c				n/a	
+evidence/BDOSXV_run1.out		probes/disk/build_bdosxv_disk.py	--dos-disk <an MSX-DOS 1 disk>	both	stated	file
 evidence/BFILE_review1.md	f440ddd333b0				n/a	
 evidence/BFILE_review2.md	a02445a251be				n/a	
 evidence/BFILE_review3.md	b67101ebf2f1				n/a	
@@ -1423,7 +1424,7 @@ evidence/CV_run3.out	2ea04302bfe3				unknown
 evidence/DENT_review1.md	02caf29c6875				n/a	
 evidence/DENT_review2.md	45aa40639d2f				n/a	
 evidence/DENT_review3.md	4c8d741b6628				n/a	
-evidence/DEVNX_run1.out		probes/disk/build_devnx_disk.py	--dos-disk <an MSX-DOS 1 disk>	both	stated	file
+evidence/DEVNX_run1.out	fc027f13d416	probes/disk/build_devnx_disk.py	--dos-disk <an MSX-DOS 1 disk>	both	stated	file
 evidence/DFMT_review1.md	ef5e9cb34bf6				n/a	
 evidence/DFMT_review2.md	99e34be703a2				n/a	
 evidence/DKC_bdos_cbios.out	4d8ff72b5ffb	build_bdosx_disk.py			stated	file
@@ -1559,6 +1560,7 @@ evidence/SMX_d3_400b.out	4eb6be1bf26d	build_dosl_disk.py			stated	file
 evidence/SMX_knife.out	4eb6be1bf26d				unknown	
 evidence/STRPTR_run1.out	43fcb49d71b3				unknown	
 evidence/SW_run1.out	2ea04302bfe3				unknown	
+evidence/WPCOPY_screens1.out		(a copy of an MSX-DOS 1 disk with AUTOEXEC.BAT = "MODE 32 / COPY AUTOEXEC.BAT X.TXT / VER", made read-only)		both	stated	file
 evidence/WR_journal1.out	91a81107e43c				unknown	
 evidence/WR_journal12.out	91a81107e43c				unknown	
 evidence/WR_svs2.out	91a81107e43c	tools/install-repack-machine.py	--merged build/zerobas-main-eu.rom --disk-rom build/disk.rom \	C-BIOS_MSX1_EU_REPACK_DISK	stated	file
