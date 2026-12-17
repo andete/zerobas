@@ -70,8 +70,8 @@ Raw logs, for checking the tables above. Each holds one hex record per call (A, 
 - Inside the file, and growing: [NMS 1200](https://github.com/andete/zerobas/blob/ec466d25aa07/scratchpad/XBREC2_run1.out) · [CF-3300](https://github.com/andete/zerobas/blob/ec466d25aa07/scratchpad/XBREC2_run2.out) · [probe](https://github.com/andete/zerobas/blob/62bf6fe9a651/probes/bios/spec/xbrec2.asm)
 
 When the record reaches the disk, every FDC command by the call that issued it:
-[CF-3300 and ours](../../../evidence/WRRND_fdc.out) · [probe](../../../probes/disk/wrrndx.asm) ·
-[tracer](../../../evidence/wrrnd_fdc_trace.py).
+[CF-3300 and ours](https://github.com/andete/zerobas/blob/40ad94a9ffc7/evidence/WRRND_fdc.out) · [probe](https://github.com/andete/zerobas/blob/dcc8889702c2/probes/disk/wrrndx.asm) ·
+[tracer](https://github.com/andete/zerobas/blob/dcc8889702c2/evidence/wrrnd_fdc_trace.py).
 
 Records past 255 (32 KB) are their own records, read and written back as such:
 [NMS 1200](https://github.com/andete/zerobas/blob/02edbcd072ee/scratchpad/XRRND1_run1.out) · [CF-3300](https://github.com/andete/zerobas/blob/02edbcd072ee/scratchpad/XRRND1_run2.out) ·
