@@ -74,3 +74,8 @@
         The pads 164 -> 282 B: $7FC0 76 (64 of it the FDC window), $75A5 35, $5FE5 24, $4E4B 21, $5C11 18, $53A7 17.
         Unit tests, the disk and no-disk acceptance suites, the BDOS and DOS-session suites green. Open rows: slice A #7,
         B #14 / #14b, C #5, D #4 (about 10 B).
+      📎 **2026-12-17, FOURTH PASS (synergies)**: Joost "do another carve pass first" (for D-FCBDEVNAMES's CON
+        read), then "look at what code does at a higher level, find possible synergies, and then dive down
+        again". Applied +258 B (dense BDOS table, defragmenting moves, console / init and file-path synergies);
+        the pads of 5 B or more 161 -> ~340 B. The measured but unapplied reserve (~390 B, each with its open
+        question) is in [`DISKCARVE_pass4.md`](../../evidence/DISKCARVE_pass4.md).
