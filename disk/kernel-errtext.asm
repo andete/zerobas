@@ -430,6 +430,7 @@ fct_lp:
 wrblk_seek:
                 ld      h, b
                 ld      l, c
+ws_hl:                                      ; (k47b2_at: HL = the sector, out DE = ci)
                 ld      a, (FAT_SECPERCLUS)
                 dec     a
                 and     l
@@ -441,7 +442,8 @@ wrblk_seek:
 ws_first:
                 pop     hl
                 push    hl                  ; HL = ci steps from the first cluster
-                ld      bc, (FAT_FIRSTCLUS)
+                ld      c, (ix+26)
+                ld      b, (ix+27)
 ws_in:
                 ex      de, hl              ; DE = clusters to walk
                 ld      h, b
@@ -605,36 +607,10 @@ k47b2_at:
                 ; HL := O >> 9 (the sector index in the file; O is 24-bit)
                 ld      hl, (WRBLK_REC + 1)
                 call    hl_shr1
-                ; FAT_CLUSSEC := sector-in-cluster, HL := ci (spc is a power of two)
-                ld      a, (FAT_SECPERCLUS)
-                dec     a
-                and     l
-                ld      (FAT_CLUSSEC), a
-                call    spc_div             ; HL = ci
-                ld      (RDBLK_CNT), hl     ; ci, parked in RDBLK_CNT, which is free here
-                call    ci_cache            ; the FCB's running cluster, at or before ci?
-                jr      nc, k47b2_walk_in   ; a real cached cluster -> walk from it
-k47b2_from_first:
-                ld      hl, (RDBLK_CNT)      ; walk ci steps from the first cluster
-                ld      c, (ix+26)
-                ld      b, (ix+27)
-k47b2_walk_in:
-                ex      de, hl              ; DE = steps to walk
-                ld      h, b
-                ld      l, c                ; HL = the cluster
-k47b2_walk:
-                ld      a, d
-                or      e
-                jr      z, k47b2_walked
-                push    de
-                call    fat_next_cluster    ; HL := the next link (clobbers A/BC/DE)
-                pop     de
-                dec     de
-                jr      k47b2_walk
-k47b2_walked:
+                call    ws_hl               ; FAT_CURCLUS / FAT_CLUSSEC; DE = ci
+                ld      hl, (FAT_CURCLUS)
                 call    set_c28
-                ld      (FAT_CURCLUS), hl
-                ld      hl, (RDBLK_CNT)
+                ex      de, hl
                 jp      set_c30
 ; --- two of the RANDOM record engine's helpers (own code) ---
 
@@ -948,9 +924,6 @@ f365_iord_tmpl:
                 in      a, ($A8)
                 ret
 f365_iord_end:
-    IF f365_iord_end - f365_iord_tmpl != 3
-                db      LDIR3_NEEDS_A_3_BYTE_F365_TEMPLATE  ; k47b2_body calls ldir3 for 3 bytes
-    ENDIF
 
 
 ; install_resident -- copy the wa_seg_* templates to WA_SEG, in page-3 RAM outside main's FSECTOR_BUF

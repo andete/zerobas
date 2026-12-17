@@ -47,20 +47,14 @@ mul_reclen:
                 ld      h, c
                 ld      l, e                ; E = 0 here (DE = 256)
                 ret
-mr_lt256:                                   ; A = 0; E = reclen (1..255)
-                ld      h, a
-                ld      l, a
-                ld      d, 8
-mr_loop:
-                add     hl, hl
-                rla                         ; A:HL <<= 1
-                sla     e                   ; reclen's top bit -> CF
-                jr      nc, mr_skip
-                add     hl, bc
-                adc     a, 0                ; A:HL += k
-mr_skip:
-                dec     d
-                jr      nz, mr_loop
+mr_lt256:                                   ; D = 0; E = reclen (1..255)
+                ld      a, e
+                ld      h, d
+                ld      l, d
+                ld      e, d                ; DE:HL = 0
+                call    wmr_byte            ; DE:HL = reclen x k (WRBLK's RR x RS step); its CF is 1
+                ld      a, e
+                or      a                   ; CF = 0: frnd_off's k < 2^16 exit returns it
                 ret
 
 bdos_seqread_body:                      ; falls into bsr_have
@@ -186,9 +180,6 @@ gdate_handler:
 install_f365:
                 ld      hl, f365_iord_tmpl
                 ld      de, F365_STUB
-; ldir3 -- (HL..) -> (DE..), 3 bytes: install_f365's tail (the template is 3 bytes, asserted at
-; f365_iord_end) and k47b2_body's RR copy.
-ldir3:
                 ld      bc, f365_iord_end - f365_iord_tmpl
                 ldir
                 ret

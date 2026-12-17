@@ -156,13 +156,8 @@ wrblk_off_nc:
                 jr      wrblk_loop
 wrblk_loop_done:
                 ; new_RR := RR_start + HL_requested (24-bit + 16-bit)
-                call    get_rr              ; straight into HL (reloaded below)
-                ld      de, (WRBLK_REQ)
-                add     hl, de
-                call      set_rr            ; (loads only: the add's carry survives it)
-                jr      nc, wld_nc          ; carry into +35
-                inc     (ix+35)             ; A / F are dead after: rh_flush / wmr_core reload them
-wld_nc:
+                ld      bc, (WRBLK_REQ)
+                call    rr_add_bc
                 ; size := max(old size, new_RR * RS)
                 call    wrblk_mul_rr_rs     ; WRBLK_MULACC := (ix+33..35, = new_RR) * RS
                 call    wrblk_size_max

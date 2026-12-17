@@ -319,9 +319,13 @@ dsl_text_nl     equ     disk_crlf
 ; Evidence: evidence/fdclog7_1108.out.
 wroe_ext:
                 ld      hl, (WRBLK_PREVCLUS) ; from the chain's last cluster
+; alloc_link -- a new cluster after HL (0: none, the file's first), linked from HL in the image.
+; Out HL = the new cluster, Cy = disk full / drive B's write failed.
+alloc_link:
+                push    hl
                 call    fat_alloc_cluster   ; HL = the new cluster, its EOC in the image
+                pop     de
                 ret     c
-                ld      de, (WRBLK_PREVCLUS)
                 ld      a, d
                 or      e
                 ret     z                   ; the file's first cluster: nothing to link (Cy = 0)

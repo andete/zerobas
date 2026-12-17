@@ -148,10 +148,6 @@ RDBLK_DST       equ     $F2DA   ; current DTA write pointer (word; from BDOS_DTA
 ; between WRBLK_NEXTCLUS and FAT_PARITY (disk/disk.asm asserts).
 FREAD_OFF       equ     $F2EA   ; byte index within FAT_DBUF (0..512) (word)
 FREAD_LEFT      equ     $F2E6   ; file bytes undelivered (4-byte LE) (4 B)
-; RDBLK_RRSTART: k_47B2's own entry-RR cell, for the RR := entry-RR + HL write-back to FCB+33..35 at
-; return (a 24-bit FCB field, 3 bytes). Per-call lifetime only, like the other RDBLK_* cells
-; (tier2-m31-rdblk-randrecord-spec.md §3.1).
-RDBLK_RRSTART   equ     $F2D1   ; k_47B2 entry RR, FCB+33..35, $F2D1..$F2D3 (S6e: reordered)
 ; page-1 transfer bounce scratch (a3 §8.35; free page-3 RAM after RDBLK_DST)
 P1_DEST         equ     $F2F7   ; the sector's own buffer while dskio moves it (dskio_route); blit1's byte (2 B)
 ; XFER: where the transfer block (xb_blk, disk/kernel-dirsearch.asm) runs for a buffer in pages 0-1: the start of

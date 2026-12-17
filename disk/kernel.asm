@@ -24,14 +24,8 @@ frl_ext:
                 ret     c                   ; disk full (66 pending), nothing claimed
 frl_xlp:
                 ld      hl, (GP_CLUS)       ; from the chain's last cluster
-                call    fat_alloc_cluster   ; HL = the new cluster, its EOC in the image
+                call    alloc_link          ; HL = the new cluster, linked (in the image)
                 ret     c                   ; disk full (66 pending) / drive B's write failed
-                push    hl
-                ex      de, hl
-                ld      hl, (GP_CLUS)       ; HL = the last cluster, DE = the new one
-                call    fat_write_fat_entry ; link it (in the image)
-                pop     hl
-                ret     c
                 ld      (GP_CLUS), hl
                 ld      hl, (GP_CLIDX)
                 ld      a, h

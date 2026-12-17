@@ -18,13 +18,6 @@ k47b2_body:
                 push    de                  ; save the FCB ptr (RR write-back, IY return)
                 ; RDBLK_REQ and the record size (FCB+14..15, 0 -> 128)
                 call    rdblk_rs            ; shared with bdos_rdblk
-                ; RR start <- FCB+33..35 (24-bit) -> RDBLK_RRSTART
-                pop     hl                  ; HL = FCB ptr, kept on the stack
-                push    hl
-                ld      de, 33
-                add     hl, de
-                ld      de, RDBLK_RRSTART
-                call    ldir3               ; RDBLK_RRSTART := FCB+33..35
                 ; DTA <- (DOS_DTAPTR) -> RDBLK_DST
                 ; the kernel's SETDTA touches only DOS_DTAPTR, never BDOS_DTA
                 call    dta_from_dos
@@ -97,27 +90,29 @@ k47b2_ok:
 k47b2_eof:
                 ld      a, 1                ; A = $01: EOF first
                 ld      e, a                ; E = the 0/1 result (A is clobbered by the 24-bit add)
-                ; RR := entry RR + delivered count (24-bit, carry via ADC) into FCB+33..35; a count of 0 leaves RR unchanged (§3.2
+                ; RR (FCB+33..35, untouched during the call) += the delivered count, 24 bits; a count of 0 leaves RR unchanged (§3.2
                 ; step 9). The entry FCB ptr is popped into IY: the IY-return contract (§5.4/§8.50), and iy+33..35 addressing.
                 pop     iy                  ; IY = entry FCB ptr
-                ld      hl, (RDBLK_DONE)    ; HL = records delivered
-                ld      a, (RDBLK_RRSTART)
-                add     a, l
-                ld      (iy+33), a
-                ld      a, (RDBLK_RRSTART + 1)
-                adc     a, h
-                ld      (iy+34), a
-                ld      a, (RDBLK_RRSTART + 2)
-                adc     a, 0
-                ld      (iy+35), a
-                ; BC = HL = records delivered (the count returned across the $47B2 boundary, §1-Q3)
-                ld      b, h
-                ld      c, l
+                push    iy
+                pop     ix
+                ld      bc, (RDBLK_DONE)    ; BC = records delivered
+                call    rr_add_bc
+                ld      h, b
+                ld      l, c                ; HL = BC = records delivered
                 ld      ix, (DPBLIST)       ; IX = the drive-A DPB (§8.50), as published at $F355
                 call     clr_f306   ; dispatcher-flag rule
                 ld      a, e                ; A = the 0/1 EOF result
                 ret
 
+; rr_add_bc -- the FCB's random record (IX +33..35, 24 bits) += BC. Out HL = its low word, A = +35. BC, DE kept.
+rr_add_bc:
+                call    get_rr
+                add     hl, bc
+                call    set_rr
+                ld      a, (ix+35)
+                adc     a, 0
+                ld      (ix+35), a
+                ret
 ; k47b2_nextbyte: the transfer loop's byte fetch.
 ;   out: Cy = 0, A = the next file byte (BDOS_BYTESLEFT > 0; rdblk_getbyte advances BDOS_BYTESLEFT and the sector buffer)
 ;        Cy = 1  BDOS_BYTESLEFT == 0 (clean EOF) or rdblk_getbyte's chain end; the caller treats both alike

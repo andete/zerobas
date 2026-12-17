@@ -134,7 +134,7 @@ second one is the question a per-component map cannot answer.
 | `$F2CB` | 2 B | `disk` | `WRBLK_CURSEC` | word: sector-in-file the iterator currently sits |  |
 | `$F2CD` | 2 B | `disk` | `BDOS_WRCLUS/FWR_CLUS/RDBLK_RECSIZE` | chain-tail cluster currently being filled (word) |  |
 | `$F2CF` | 2 B | `disk` | `BDOS_WRFIRST/FWR_FIRST/RDBLK_CNT` | file's first cluster, 0 until first allocated (word) |  |
-| `$F2D1` | 3 B | `disk` | `BDOS_WRSECIDX/FWR_SECIDX/RDBLK_RRSTART` | k_47B2 entry RR, FCB+33..35, $F2D1..$F2D3 (S6e: reordered) |  |
+| `$F2D1` | 1 B | `disk` | `BDOS_WRSECIDX/FWR_SECIDX` | sector index within the current cluster (byte) |  |
 | `$F2D2` | 2 B | `disk` | `BDOS_WRBUFLEN/FWR_BUFLEN` | bytes of the current sector in SECTOR_BUF (word, 0..512); a SEQWRITE file's are on disk already |  |
 | `$F2D4` | 4 B | `disk` | `BDOS_WRBYTES/FWR_BYTES/RDBLK_BUFPOS` | total bytes written so far = final file size, $F2D4..$F2D7 |  |
 | `$F2D6` | 2 B | `disk` | `RDBLK_REQ` | records requested (HL on entry) (word) |  |

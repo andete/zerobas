@@ -738,22 +738,12 @@ ffds_alloc:
                 ; allocate a new cluster (first one, or chain extension). The mark and
                 ; the link only dirty the image (fat_write_fat_entry). HL = FWR_CLUS, the file's
                 ; last cluster (0: a new file), on both ways here.
-                push    hl                  ; (fat_alloc_cluster does not write FWR_CLUS)
-                call    fat_alloc_cluster
-                pop     de                  ; DE = the previous cluster
+                call    alloc_link          ; HL = the new cluster, linked from FWR_CLUS's
                 ret     c                   ; disk full / I/O
-                ; HL = new cluster. Link it: if a previous cluster exists, point it
-                ; at HL; else record HL as the file's first cluster.
+                ld      de, (FWR_CLUS)      ; (fat_alloc_cluster does not write FWR_CLUS)
                 ld      a, d
                 or      e
-                jr      z, ffds_first       ; no previous cluster -> this is first
-                ex      de, hl              ; HL = previous cluster, DE = new cluster (value to
-                push    de                  ; link)
-                call    fat_write_fat_entry ; previous -> new (12-bit link; in the image)
-                pop     hl                  ; HL = new cluster
-                ret     c
-                jr      ffds_setclus
-ffds_first:
+                jr      nz, ffds_setclus
                 ld      (FWR_FIRST), hl     ; remember the file's first cluster
 ffds_setclus:
                 ld      (FWR_CLUS), hl

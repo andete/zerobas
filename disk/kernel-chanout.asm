@@ -233,12 +233,7 @@ dk_clus:
                 call    set_c28
                 ld      hl,(FWR_FIRST)
                 call    set_hl_first
-                call    get_rr
-                add     hl,bc
-                call    set_rr              ; the random record, 24 bits: a file may pass 64 KB, as on
-                ld      a,(ix+35)           ; the reference (evidence/AE_seq64k.out)
-                adc     a,0
-                ld      (ix+35),a
+                call    rr_add_bc
 dwr_szcmp:                                  ; (wrrnd_extend's compare too: A:HL = the new size, A = 0)
                 ld      c, a                ; C:HL = the random record
                 ld      e, (ix+16)
