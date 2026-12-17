@@ -162,6 +162,30 @@ ram_p1bits:
                 rrca
                 and     $0C
                 ret
+; bdd_call -- bdos_dskio's call into MSX-DOS's disk-error handler, entered as on the references (every page RAM; the
+; handler's own BDOS calls may switch page 1 through $F368 / $F36B and leave it on RAM): $F36B puts page 1 on RAM and
+; returns into the handler, whose RET goes to $F368, which puts the disk ROM back and returns to the caller. Both are
+; register-transparent (wa_seg_*_tmpl), so A, BC, DE and HL = the handler reach it and C comes back.
+; Evidence: evidence/DSKERR_ownhandler.out (an MSX-DOS whose handler prints through $F368 / our console entries).
+bdd_call:
+                push    hl
+                ld      hl, $F368
+                ex      (sp), hl            ; the handler's RET: page 1 back to the disk ROM
+                push    hl                  ; $F36B's RET: into the handler
+                jp      $F36B
+; f365_iord_tmpl -- body for the fixed disk-work-area slot-read stub at $F365. Reads the PPI primary-slot-select
+; register (port $A8) and returns; the disk-ROM work area's own per-char output loop CALLs this fixed address
+; (observed black-box: reader PC = $F365 itself, an executed 2-instruction stub; docs/tier2-m15-spec.md §7.2).
+; Installed at the FIXED address $F365 (the kernel calls it by that absolute address, like WA_JMPTAB) by
+; install_f365.
+; CLEAN-ROOM: IN A,(n) reading port $A8 is the documented i8255 PPI primary-slot-
+; select register (MSX2 TH ch.2 / i8255 PPI datasheet, docs/allowed-sources.md class
+; A) -- our own encoding of a public 2-instruction sequence, not read from the ROM.
+;   in: - ; out: A = primary-slot register; other registers preserved
+f365_iord_tmpl:
+                in      a, ($A8)
+                ret
+f365_iord_end:
                 ds      $41EF - $, $00      ; pad
 k_41EF:                                     ; $41EF: BDOS $0C CPMVER canonical entry
 ; cpmver_body -- BDOS $0C CPMVER. Entered only by `jp` from the BDOS dispatch.

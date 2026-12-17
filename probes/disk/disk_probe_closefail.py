@@ -150,9 +150,9 @@ def run(machine, case):
         hook += f"  if {{$tag eq \"p1\"}} {{diska {{{ro}}}}}\n"
     tcl = tcl.replace(a, hook + a)
     tcl = tcl.replace("$::tries > 240", "$::tries > 12000")
-    b = "{boot datecmd basic basicmem}"
+    b = "{" + " ".join(D.NO_PROMPT) + "}"
     assert tcl.count(b) == 1
-    tcl = tcl.replace(b, "{boot datecmd basic basicmem " + " ".join(t for t, _ in steps) + "}")
+    tcl = tcl.replace(b, "{" + " ".join(D.NO_PROMPT + tuple(t for t, _ in steps)) + "}")
     sf = probe_tmp.tmp(f"closefail_{case}_{machine}.tcl")
     open(sf, "w").write(tcl)
     subprocess.run(omsx_preflight.guarded(["openmsx", "-machine", machine, "-diska", dsk, "-command",

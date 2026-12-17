@@ -63,6 +63,10 @@ EXERCISERS = [
     ("DEVNX", "build_devnx_disk.py"),
     ("DEVNX2", "build_devnx_disk.py", ("--asm", "devnx2.asm")),
     ("DEVNX3", "build_devnx_disk.py", ("--asm", "devnx3.asm")),
+    # BDOSXV-SEG (D-DISKVEWINDOW): a disk-error handler that switches page 1 through $F368 / $F36B, as an MSX-DOS's
+    # console calls do, and answers Retry on each operation's first call: entered with every page on RAM, page 1
+    # included (its secondary slot register recorded), it comes back to the disk ROM and the run finishes.
+    ("BDOSXV-SEG", "build_bdosxv_disk.py", ("--via-bdos", "SEG")),
     ("BDOSX2", "build_bdosx2_disk.py"),
     ("BDOSX3", "build_bdosx3_disk.py"),
     ("BDOSX0", "build_bdosx0_disk.py"),

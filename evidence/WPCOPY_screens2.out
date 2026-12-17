@@ -1,0 +1,56 @@
+# WPCOPY screens after D-DISKVEWINDOW's fix: COMMAND.COM's COPY onto a write-protected disk, Microsoft's handler answering R, then I (typed), on both zerobas hosts.
+# command: (a copy of an MSX-DOS 1 disk with AUTOEXEC.BAT = "MODE 32 / COPY AUTOEXEC.BAT X.TXT / VER", made read-only)
+# command: ZEROBAS_OURS_MACHINE=<M> python3 probes/disk/disk_probe_diff.py screen --settle 60 --keys R --keys-at 25 --keys2 I --keys2-at 40 --machine ours --diska <that image>
+# Read: as before the fix (evidence/WPCOPY_screens1.out); the blank row the CF-3300 adds after an answer is D-DISKVEBLANK.
+
+=== screen: OURS  (National_CF-3300_ZEROBASDISK)  [MODE scrmod=01 linlen=20 r2=06 namebase=1800]  settle=60.0s ===
+  ROW00 |                                |
+  ROW01 |A>COPY AUTOEXEC.BAT X.TXT       |
+  ROW02 |                                |
+  ROW03 |Write protect error writing driv|
+  ROW04 |e A                             |
+  ROW05 |Abort, Retry, Ignore? R         |
+  ROW06 |Write protect error writing driv|
+  ROW07 |e A                             |
+  ROW08 |Abort, Retry, Ignore? I         |
+  ROW09 |Write protect error writing driv|
+  ROW10 |e A                             |
+  ROW11 |Abort, Retry, Ignore? .         |
+  ROW12 |                                |
+  ROW13 |                                |
+  ROW14 |                                |
+  ROW15 |                                |
+  ROW16 |                                |
+  ROW17 |                                |
+  ROW18 |                                |
+  ROW19 |                                |
+  ROW20 |                                |
+  ROW21 |                                |
+  ROW22 |                                |
+  ROW23 |                                |
+
+=== screen: OURS  (C-BIOS_MSX1_EU_REPACK_DISK)  [MODE scrmod=01 linlen=20 r2=06 namebase=1800]  settle=60.0s ===
+  ROW00 |                                |
+  ROW01 |A>COPY AUTOEXEC.BAT X.TXT       |
+  ROW02 |                                |
+  ROW03 |Write protect error writing driv|
+  ROW04 |e A                             |
+  ROW05 |Abort, Retry, Ignore? R         |
+  ROW06 |Write protect error writing driv|
+  ROW07 |e A                             |
+  ROW08 |Abort, Retry, Ignore? I         |
+  ROW09 |Write protect error writing driv|
+  ROW10 |e A                             |
+  ROW11 |Abort, Retry, Ignore? .         |
+  ROW12 |                                |
+  ROW13 |                                |
+  ROW14 |                                |
+  ROW15 |                                |
+  ROW16 |                                |
+  ROW17 |                                |
+  ROW18 |                                |
+  ROW19 |                                |
+  ROW20 |                                |
+  ROW21 |                                |
+  ROW22 |                                |
+  ROW23 |                                |

@@ -31,6 +31,26 @@ PHYDIO reads them back as written, and the sectors around them keep their bytes.
 |---|---|
 | the disk is write-protected | the disk-error handler is called (A = 0 the drive, C = $01 write / write-protect); after Ignore, WRABS answers A = $FF |
 
+### How the handler is entered
+
+The handler is entered with **every page on RAM, page 1 included**: the disk ROM puts page 1 on RAM first, and puts
+itself back after the handler returns. That matters because the handler prints its question and reads the key in
+the middle of a BDOS call. Microsoft's handler does it through $F1C9 and the disk ROM's console entry. An MSX-DOS of
+one's own may switch page 1 through $F368 / $F36B for each console call. Both of those may leave page 1 on RAM when
+the handler returns.
+
+```mermaid
+sequenceDiagram
+    participant K as disk ROM (page 1)
+    participant R as $F36B / $F368 (page-3 RAM)
+    participant H as the handler (RAM)
+    K->>R: $F36B: page 1 to RAM
+    R->>H: enter the handler
+    H->>H: print, read the key (may switch page 1)
+    H->>R: RET to $F368: page 1 to the disk ROM
+    R->>K: back, C = the answer
+```
+
 ## Our implementation
 
 `wrabs_body` in [disk/fat.asm](../../fat.asm).

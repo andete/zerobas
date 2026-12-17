@@ -59,7 +59,7 @@ def run(machine, inject):
     open(dsk, "wb").write(img)
     out = os.path.join(td, "o.txt")
     tcl = D.tcl(out)
-    a = '  if {$tag ne "boot"} { type "$typed\\r" }'
+    a = D.TYPE_LINE
     assert tcl.count(a) == 1, "next's type"
     tcl = tcl.replace(a, a + "\n  if {$tag eq \"long\"} { " + inject + " }")
     sf = os.path.join(td, "s.tcl")

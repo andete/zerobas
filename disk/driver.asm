@@ -612,7 +612,6 @@ rr_at_size:
 ; fmt_key / fmt_echo -- FORMAT's key read / echo.
 fmt_key:
                 ld      hl,(FDC_DEST)
-jp_hl:                                      ; bdos_dskio's call into the handler
                 jp      (hl)
 ; --- MSX-DOS-1 kernel FCLOSE-finaliser entry: $456F (disk/docs/bdos/FCLOSE.md, Kernel entry) ---
 ; The RAM kernel implements the FCB write tier (FMAKE/WRSEQ/FCLOSE) itself and calls three

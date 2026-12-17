@@ -1,4 +1,4 @@
-- [ ] **D-DISKVEWINDOW — the disk-error handler runs with the BIOS in page 0 and loses $A8: Retry hangs**
+- [x] **D-DISKVEWINDOW — the disk-error handler runs with the BIOS in page 0 and loses $A8: Retry hangs**
       (Reported 2026-12-16, from a replay of Microsoft's MSXDOS.SYS / COMMAND.COM on C-BIOS 0.34's disk machine with
       our disk ROM.)
       🎚️ TIER 3 — "Abort, Retry, Ignore" after a write-protected or missing disk is a common error path; answering
@@ -23,3 +23,17 @@
         main ROM. Found on the way: D-DISKVERETRY (the retried call's C), D-DISKVEBLANK (a blank line).
         ➡️ Next: the failing scripts' exact steps on the C-BIOS host from the reporter, or a C-BIOS host machine
         here, are needed before a fix can be judged; the PG_SV_A8 single-cell save is real but unreached on this host.
+      ✅ **2026-12-17, DONE: reproduced and fixed.** The separating case is a handler that switches page 1 itself:
+        an MSX-DOS whose console calls go $F368 -> the disk ROM's entry -> $F36B returns with page 1 on RAM, and
+        bdos_dskio, which called the handler from page 1 (`call jp_hl`), came back into RAM. Microsoft's handler
+        and bdosxv.asm's CALSLT one never switch page 1 at the handler's level, so they never showed it; $A8 could not
+        either (page 1's ROM and RAM share primary slot 3 on the CF-3300; the secondary slot register tells them
+        apart). Measured: the CF-3300 enters the handler with page 1 on RAM (secondary 00), the cbios-disk-rom-4
+        build with the disk ROM there (04). Fix: bdd_call enters the handler through $F36B and returns through $F368
+        (no RAM cell), and RES_PRINT ($F1C9) starts with $F368, as the CF-3300's $F1C9 returns with the disk ROM in
+        page 1 whichever page 1 it got (Microsoft's handler prints through it with page 1 on RAM now).
+        [`DSKERR_ownhandler.out`](../../evidence/DSKERR_ownhandler.out): bdosxv.asm --via-bdos SEG, byte for byte the
+        CF-3300 on both hosts, the old build never finishing; gated as bdos-acceptance's BDOSXV-SEG.
+        [`WPCOPY_screens2.out`](../../evidence/WPCOPY_screens2.out): Microsoft's COPY onto a write-protected disk
+        still answers R and I on both hosts. The reporter's own files, R then I, now screen for screen as the
+        CF-3300 (checked locally, not recorded here). Room: f365_iord_tmpl moved to the $41EF pad.

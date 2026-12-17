@@ -470,7 +470,7 @@ bdd_hand:
                 ld      a, b                ; A = the drive
                 ld      b, 1
                 push    bc
-                call    jp_hl
+                call    bdd_call            ; the handler, page 1 on RAM (disk/pageenv.asm)
                 ld      a, c                ; the answer
                 pop     bc                  ; B = 1, C = the code | write: what Ignore returns
                 dec     a

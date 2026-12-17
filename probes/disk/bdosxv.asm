@@ -8,6 +8,13 @@
 ; character ('Q') with CALSLT -> CHPUT ($00A2) in the main ROM's slot (EXPTBL), records
 ; $A8 again, and answers Retry (C = 1) on an operation's first call, Ignore (C = 0) after;
 ; past 8 calls it answers Abort, so a side that loops cannot hang the run silently.
+; With VIA_BDOS = 1 (build_bdosxv_disk.py --via-bdos 0005) it prints the 'Q' through the
+; BDOS instead (CONOUT, C = 2, by $0005, MSXDOS.SYS's entry); with 2 (--via-bdos F37D) by
+; $F37D, the disk ROM's own entry: a handler that re-enters the disk ROM's console from
+; inside the error call, as an MSX-DOS of one's own may. With 3 (--via-bdos SEG) it makes
+; the page-1 round trip such an MSX-DOS makes for each console call, with no call between:
+; $F368 (page 1 to the disk ROM), then $F36B (page 1 back to RAM), so it returns with page 1
+; on RAM, as it was entered on the CF-3300.
 ; The operations, on a write-protected disk (the build leaves the image read-only): WRABS
 ; ($30) of sector 20, FMAKE ($16) "WPTEST.TMP" (a directory write), then RDABS ($2F) of
 ; sector 1440, past the disk's end (a read error). Captured: per
@@ -26,6 +33,7 @@ DISKVE          equ     $F323
 CALSLT          equ     $001C
 CHPUT           equ     $00A2
 EXPTBL          equ     $FCC1
+VIA_BDOS        equ     0                       ; the builder sets 1 / 2 / 3 for --via-bdos 0005 / F37D / SEG
 
 start:
                 jr      begin                   ; $0102 = $7A: the resident-program signature
@@ -63,7 +71,9 @@ begin:
 
 hcell:          dw      handler
 
-; handler: a slot of 8 B per call: A B C D E, $A8 on entry, $A8 after the CHPUT, the index
+; handler: a slot of 8 B per call: A B C D E, $A8 on entry, $A8 after the CHPUT, then the secondary slot
+; register on entry (read from $FFFF and complemented: page 1's subslot tells the disk ROM from RAM, which share
+; primary slot 3 on the CF-3300, so $A8 cannot)
 handler:
                 push    hl
                 push    de
@@ -84,18 +94,37 @@ handler:
                 ld      (hl), a                 ; $A8 on entry
                 inc     hl
                 ld      (hptr), hl
+                ld      a, ($FFFF)
+                cpl
+                ld      (hsub), a
+        IF VIA_BDOS = 3
+                call    $F368                   ; page 1 to the disk ROM
+                call    $F36B                   ; and back to RAM
+        ELSE
+        IF VIA_BDOS
+                ld      e, 'Q'
+                ld      c, 2                    ; CONOUT through the BDOS
+          IF VIA_BDOS = 2
+                call    $F37D
+          ELSE
+                call    BDOS
+          ENDIF
+        ELSE
                 ld      a, 'Q'
                 ld      iy, (EXPTBL-1)          ; IYH = the main ROM's slot
                 ld      ix, CHPUT
                 call    CALSLT
+        ENDIF
+        ENDIF
                 ld      hl, (hptr)
                 in      a, ($A8)
                 ld      (hl), a                 ; $A8 after the nested BIOS call
                 inc     hl
-                ld      a, (hcount)
-                ld      (hl), a
+                ld      a, (hsub)
+                ld      (hl), a                 ; the secondary slot register on entry
                 inc     hl
                 ld      (hptr), hl
+                ld      a, (hcount)
                 inc     a
                 ld      (hcount), a
                 pop     af
@@ -116,6 +145,7 @@ handler:
                 ret
 
 hptr:           dw      hrec
+hsub:           db      0
 
                 ds      $0200 - $, $00
 done:

@@ -36,10 +36,18 @@ ASM = os.path.join(HERE, "bdosxv.asm")
 SYM_NAMES = ("done", "hrec")
 
 
-def assemble(tmp_dir: str) -> tuple[bytes, dict]:
+def assemble(tmp_dir: str, via_bdos: str = "") -> tuple[bytes, dict]:
     com = os.path.join(tmp_dir, "bdosxv.com")
     sym = os.path.join(tmp_dir, "bdosxv.sym")
-    subprocess.run(["pasmo", "--bin", ASM, com, sym], check=True)
+    src = ASM
+    if via_bdos:
+        text = open(ASM).read()
+        line = "VIA_BDOS        equ     0"
+        assert text.count(line) == 1, "bdosxv.asm's VIA_BDOS line"
+        src = os.path.join(tmp_dir, "bdosxv_via_bdos.asm")
+        level = {"0005": 1, "F37D": 2, "SEG": 3}[via_bdos.upper()]
+        open(src, "w").write(text.replace(line, f"VIA_BDOS        equ     {level}"))
+    subprocess.run(["pasmo", "--bin", src, com, sym], check=True)
     addrs: dict = {}
     for line in open(sym):
         name, _, rest = line.strip().partition("\t")
@@ -52,8 +60,8 @@ def assemble(tmp_dir: str) -> tuple[bytes, dict]:
     return open(com, "rb").read(), addrs
 
 
-def build(dos_src: str, out: str, tmp_dir: str) -> dict:
-    com_bytes, addrs = assemble(tmp_dir)
+def build(dos_src: str, out: str, tmp_dir: str, via_bdos: str = "") -> dict:
+    com_bytes, addrs = assemble(tmp_dir, via_bdos)
     com = bytearray(com_bytes)
     com_bytes = bytes(com)
     if os.path.exists(out):                       # a previous run left it read-only
@@ -78,8 +86,11 @@ def main() -> int:
     os.makedirs(probe_tmp.BASE, exist_ok=True)
     ap.add_argument("--out", default=os.path.join(probe_tmp.BASE, "zerobas_bdosxv.dsk"))
     ap.add_argument("--tmp-dir", default=probe_tmp.BASE)
+    ap.add_argument("--via-bdos", choices=("0005", "F37D", "SEG"), default="",
+                    help="the handler prints through the BDOS (CONOUT by $0005, or by the disk ROM's $F37D), "
+                         "not CALSLT -> CHPUT; SEG: no print, the $F368 / $F36B page-1 round trip instead")
     args = ap.parse_args()
-    addrs = build(args.dos_disk, args.out, args.tmp_dir)
+    addrs = build(args.dos_disk, args.out, args.tmp_dir, args.via_bdos)
     print(f"built {args.out} (read-only)")
     print(f"done = {addrs['done']:#06x}")
     print(f"hrec = {addrs['hrec']:#06x} ({addrs['len']} B: 5 handler slots, the count, the BDOS's A, $A5)")

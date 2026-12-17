@@ -106,6 +106,9 @@ SESSION = [
 # steps that do not end at the A> prompt (a reply, BASIC, or a line typed into a running COPY CON): each waits only
 # for the screen to settle. disk_probe_dosdrvbx.py and disk_probe_bdoswatch.py add their own steps to this list.
 NO_PROMPT = ("boot", "datecmd", "basic", "basicmem", "copyconin", "conline")
+# how a step's text is typed (a "^Z" step through the keyboard buffer, as `type` has no key for it); the probes that
+# reuse this Tcl find this line to add to it or replace it (disk_probe_ctlout.py, disk_probe_dosctl.py)
+TYPE_LINE = '  if {$typed eq "^Z"} { type_via_keybuf "\\x1a\\r" } elseif {$tag ne "boot"} { type "$typed\\r" }'
 # rows whose screen is not compared, only the numbers after an "M" (see "basic" above)
 VALUE_ROWS = ("basicmem",)
 UNSCORED = ("basic",)
@@ -143,7 +146,7 @@ def tcl(out):
         "  if {[llength $::steps] == 0} { exit }",
         "  set ::cur [lindex $::steps 0]; set ::steps [lrange $::steps 1 end]",
         "  lassign $::cur tag typed wait",
-        "  if {$typed eq \"^Z\"} { type_via_keybuf \"\\x1a\\r\" } elseif {$tag ne \"boot\"} { type \"$typed\\r\" }",
+        TYPE_LINE,
         "  set ::last {}; set ::still 0; set ::tries 0",
         "  after time $wait poll }",
         "proc poll {} {",

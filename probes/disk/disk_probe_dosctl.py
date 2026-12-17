@@ -67,11 +67,11 @@ def run(machine):
 
     def tcl(out):
         t = orig(out)
-        a = 'if {$tag ne "boot"} { type "$typed\\r" }'
+        a = DS.TYPE_LINE
         if t.count(a) != 1:
             raise SystemExit("dosctl: dossession's Tcl changed -- the type line was not found once")
-        t = t.replace(a, 'if {$tag ne "boot"} { typekeys $typed }')
-        b = "$tag in {boot datecmd basic basicmem}"
+        t = t.replace(a, '  if {$tag ne "boot"} { typekeys $typed }')
+        b = "$tag in {" + " ".join(DS.NO_PROMPT) + "}"
         if t.count(b) != 1:
             raise SystemExit("dosctl: dossession's Tcl changed -- the no-prompt test was not found once")
         t = t.replace(b, "$tag in {boot " + " ".join(sorted(NOPROMPT)) + "}")

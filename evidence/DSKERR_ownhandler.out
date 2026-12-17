@@ -1,0 +1,73 @@
+# DSKERR own handler (D-DISKVEWINDOW): a disk-error handler that makes the page-1 round trip an MSX-DOS's console call makes ($F368, then $F36B: it returns with page 1 on RAM), Retry on each operation's first call.
+# command: python3 probes/disk/build_bdosxv_disk.py --via-bdos SEG --dos-disk <an MSX-DOS 1 disk>
+# command: openMSX -machine <M> -diska <the built image>, after 60 s (no throttle): $0210..$025C read through RAMAD0's slot ($F341), then PC / SP / $A8 / the secondary slot register
+# Layout (probes/disk/bdosxv.asm): nine 8-byte handler slots (A B C D E, $A8 on entry, $A8 after, the secondary slot register on entry), then the count, WRABS's / FMAKE's / RDABS's A, $A5 when the program finished.
+# Read: the CF-3300 enters the handler with page 1 on RAM (00) and finishes; the cbios-disk-rom-4 build (sha256 63a2e8bffd75165e) enters it with the disk ROM in page 1 (04) and never finishes; this build matches the CF-3300 byte for byte on both hosts.
+
+== the CF-3300 (its own disk ROM): National_CF-3300
+  call 0 00 01 01 01 51 FF FF 00
+  call 1 00 01 01 01 51 FF FF 00
+  call 2 00 01 01 01 51 FF FF 00
+  call 3 00 01 01 01 51 FF FF 00
+  call 4 00 01 02 01 51 FF FF 00
+  call 5 00 01 02 01 51 FF FF 00
+  call 6 EE EE EE EE EE EE EE EE
+  call 7 EE EE EE EE EE EE EE EE
+  call 8 EE EE EE EE EE EE EE EE
+  count ret_a ret_a2 ret_a3 fin: 06 FF 00 FF A5
+  PC 0200 SP D529 A8 FF SUB 00
+
+== this build: National_CF-3300_ZEROBASDISK
+  call 0 00 01 01 01 51 FF FF 00
+  call 1 00 01 01 01 51 FF FF 00
+  call 2 00 01 01 01 51 FF FF 00
+  call 3 00 01 01 01 51 FF FF 00
+  call 4 00 01 02 01 51 FF FF 00
+  call 5 00 01 02 01 51 FF FF 00
+  call 6 EE EE EE EE EE EE EE EE
+  call 7 EE EE EE EE EE EE EE EE
+  call 8 EE EE EE EE EE EE EE EE
+  count ret_a ret_a2 ret_a3 fin: 06 FF 00 FF A5
+  PC 0200 SP D529 A8 FF SUB 00
+
+== this build: C-BIOS_MSX1_EU_REPACK_DISK
+  call 0 00 01 01 01 51 FF FF 00
+  call 1 00 01 01 01 51 FF FF 00
+  call 2 00 01 01 01 51 FF FF 00
+  call 3 00 01 01 01 51 FF FF 00
+  call 4 00 01 02 01 51 FF FF 00
+  call 5 00 01 02 01 51 FF FF 00
+  call 6 EE EE EE EE EE EE EE EE
+  call 7 EE EE EE EE EE EE EE EE
+  call 8 EE EE EE EE EE EE EE EE
+  count ret_a ret_a2 ret_a3 fin: 06 FF 00 FF A5
+  PC 0200 SP D529 A8 FF SUB 00
+
+== cbios-disk-rom-4 build: National_CF-3300_ZEROBASDISK
+  call 0 00 01 01 01 51 FF FF 04
+  call 1 00 01 01 01 51 FF FF 04
+  call 2 00 01 01 01 51 FF FF 04
+  call 3 00 01 01 01 51 FF FF 04
+  call 4 00 01 01 01 51 FF FF 04
+  call 5 00 01 01 01 51 FF FF 04
+  call 6 00 01 01 01 51 FF FF 04
+  call 7 00 01 01 01 51 FF FF 04
+  call 8 00 01 01 01 51 FF FF 04
+  count ret_a ret_a2 ret_a3 fin: 0C 01 01 01 51
+  PC 0D0F SP DBE0 A8 FC SUB 00
+
+== cbios-disk-rom-4 build: C-BIOS_MSX1_EU_REPACK_DISK
+  call 0 00 01 01 01 51 FF FF 04
+  call 1 00 01 01 01 51 FF FF 04
+  call 2 00 01 01 01 51 FF FF 04
+  call 3 00 01 01 01 51 FF FF 04
+  call 4 00 01 01 01 51 FF FF 04
+  call 5 00 01 01 01 51 FF FF 04
+  call 6 00 01 01 01 51 FF FF 04
+  call 7 00 01 01 01 51 FF FF 04
+  call 8 00 01 01 01 51 FF FF 04
+  count ret_a ret_a2 ret_a3 fin: 09 EE EE EE EE
+  PC DDC3 SP DBFA A8 FF SUB 00
+
+== bdos-acceptance --only BDOSXV-SEG
+  PASS  BDOSXV-SEG capture 0x0210:0x4d: 0-byte-diff (anchor t=16.5 ≥ keys-at; stock 19.4 s, ours 16.5 s); live-reg delta [AF, IX, IY] (benign epilogue)
