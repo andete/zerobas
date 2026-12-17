@@ -32,6 +32,11 @@
         build with the disk ROM there (04). Fix: bdd_call enters the handler through $F36B and returns through $F368
         (no RAM cell), and RES_PRINT ($F1C9) starts with $F368, as the CF-3300's $F1C9 returns with the disk ROM in
         page 1 whichever page 1 it got (Microsoft's handler prints through it with page 1 on RAM now).
+        📎 Follow-up the same day: RES_PRINT first grew to 16 bytes in RAM, and spec-live's xbblk4.asm (block
+        functions under BASIC, no STROUT) stopped finishing; a same-length build with NOPs for the call failed too,
+        so something reads or writes $F1D6..$F1D8, which neither our RAM map nor the atlas declares (not found).
+        Now RES_PRINT's RAM part is `call $F368 / jp rp_rom` (6 bytes, inside its old 13) and the loop is in the ROM
+        (rp_rom, the $4462 pad); disk.asm asserts the 13. ➡️ Who uses $F1D6..$F1D8 is still open.
         [`DSKERR_ownhandler.out`](../../evidence/DSKERR_ownhandler.out): bdosxv.asm --via-bdos SEG, byte for byte the
         CF-3300 on both hosts, the old build never finishing; gated as bdos-acceptance's BDOSXV-SEG.
         [`WPCOPY_screens2.out`](../../evidence/WPCOPY_screens2.out): Microsoft's COPY onto a write-protected disk

@@ -144,7 +144,7 @@ DISK_BUILD      equ     1   ; D-FATENG Option 2: the shared FAT body
                 include "runtime.asm"
                 ; D-IFFREAD2 (2026-11-14): the two RAM templates that grew by a second
                 ; `ld a,i` -- here, below every label they use (D-PASMO053).
-    IF (P1_BLIT < RES_PRINT + (res_print_end - res_print_tmpl)) or (P1_BLIT + (p1_blit_end - p1_blit_tmpl) > $F22C)  ; $F1D6-$F22B, nothing else's
+    IF (RES_PRINT + (res_print_end - res_print_tmpl) > RES_PRINT + 13) or (P1_BLIT < RES_PRINT + 13) or (P1_BLIT + (p1_blit_end - p1_blit_tmpl) > $F22C)  ; $F1D6-$F22B, nothing else's
                 db      DISK_P1_BLIT_OUTSIDE_ITS_FIXED_AREA_RUN
     ENDIF
     IF XFER + (xb_end - xb_blk) > $F155                 ; the transfer block within its declared $F0C5..$F154

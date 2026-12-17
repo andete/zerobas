@@ -1024,24 +1024,17 @@ install_resident:
 ; Straight-line + one PC-relative jr, so a plain LDIR relocates it verbatim.
 ; CLEAN-ROOM: derives from the published func-9 STROUT contract ('$'-terminated
 ; string at DE) + our own conout_body; no stock bytes (docs/tier2-m15-spec.md §5/§9).
-; It starts with $F368, page 1 to the disk ROM: MSX-DOS's disk-error handler, entered with every page RAM, prints
-; through $F1C9 too, and the CF-3300's $F1C9 returns with the disk ROM in page 1 whichever page 1 it was entered
-; with (black box: the secondary slot register at its entries and at the $F36B / $F368 it calls). Under BASIC
-; $F368 is a RET.
+; The RAM part only puts the disk ROM in page 1 ($F368) and jumps to the loop, rp_rom (disk/driver.asm): MSX-DOS's
+; disk-error handler, entered with every page RAM, prints through $F1C9 too, and the CF-3300's $F1C9 returns with
+; the disk ROM in page 1 whichever page 1 it was entered with (black box: the secondary slot register at its entries
+; and at the $F36B / $F368 it calls). Under BASIC $F368 is a RET. The RAM part stays within the 13 bytes the fixed
+; area has always given it: a longer one broke a block-function run (xbblk4.asm, no reading) through bytes past
+; $F1D5 that nothing here declares.
 ; Evidence: evidence/DSKERR_ownhandler.out.
 ;   in:  DE -> '$'-terminated string ; out: DE past the '$', A=$24, others as Z80 CP; page 1 on the disk ROM
 res_print_tmpl:
                 call    WA_JMPTAB       ; $F368: page 1 to the disk ROM
-rp_next:
-                ld      a, (de)         ; A = next string byte
-                inc     de
-                cp      '$'             ; $24 = MS-DOS string terminator
-                ret     z               ; done -> return to the kernel
-                push    de              ; save the string pointer (E about to change)
-                ld      e, a            ; conout_body's ABI: char in E
-                call    conout_body     ; emit via $5454 CONOUT path -> CHPUT
-                pop     de              ; restore the string pointer
-                jr      rp_next         ; (relocatable: PC-relative loop)
+                jp      rp_rom
 res_print_end:
 
 ; install_res_print -- copies res_print_tmpl to RES_PRINT ($F1C9). Reached by a `call` from build_resident

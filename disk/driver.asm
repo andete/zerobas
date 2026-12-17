@@ -386,6 +386,18 @@ wrseq_hold:
                 ld      hl, 0
                 ld      (DBUF_DIRTY), hl
                 jp      dbt_clr
+; rp_rom -- RES_PRINT's loop ($F1C9's RAM part jumps here with the disk ROM in page 1, kernel-errtext.asm): each byte
+; of the '$'-terminated string at DE through conout_body, which keeps DE but takes the byte in E.
+rp_rom:
+                ld      a, (de)
+                inc     de
+                cp      '$'
+                ret     z
+                push    de
+                ld      e, a
+                call    conout_body
+                pop     de
+                jr      rp_rom
                 ds      $4462 - $, $00      ; pad up to the pinned FOPEN dir-fill entry
                 jp      fopen_fill_body     ; real FOPEN dir-fill (fat.asm)
 ; dta_put -- store A at (RDBLK_DST) and advance it: the block reads' one store. A DTA in
