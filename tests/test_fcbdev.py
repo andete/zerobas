@@ -157,6 +157,63 @@ def run():
     r.call("bdos_close")
     check(r.disk == ["cr_chkdir_f"], f"bdos_close of a written file writes its entry ({r.disk})")
 
+    # RDBLK from CON: whole typed lines, each delivered with CR LF, until the count; a ^Z first on a line is
+    # the last byte (counted) and clears +24's $40; then CON is at its end. DEVNX2's row: 10 asked, "AB" and
+    # "^Z" typed -> A 1, HL 5, 41 42 0D 0A 1A.
+    def con_read(lines, count, rs=1, code=0xFF, again=False):
+        r = Run()
+        f = bytearray(fcb_bytes("CON"))
+        f[24] = code
+        f[14:16] = rs.to_bytes(2, "little")
+        f[33:36] = bytes(3)
+        r.fcb(bytes(f))
+        r.m.poke(DTA, bytes([0xEE]) * 64)
+        mbuf = r.m.sym["FAT_MBUF"]
+        typed = list(lines)
+        maxes = []
+
+        def line(mm):
+            maxes.append(mm.mem[mbuf])
+            t = typed.pop(0).encode("latin-1") if typed else None
+            if t is None:
+                r.disk.append("no more keys")
+                mm.abort_call()
+                return
+            mm.mem[mbuf + 1] = len(t)
+            mm.mem[mbuf + 2:mbuf + 2 + len(t)] = t
+            mm.mem[mbuf + 2 + len(t)] = 0x0D
+        r.m.trap("conin_line_body", line)
+        cpu = r.call("k47b2_body", hl=count)
+        res = [(cpu.a, cpu.hl, r.m.peek(DTA, 12), r.m.peek(FCB + 24, 1)[0], r.m.peek(FCB + 33, 3))]
+        if again:
+            cpu = r.call("k47b2_body", hl=count)
+            res.append((cpu.a, cpu.hl))
+        return r, res, maxes
+
+    for lines, count, want_a, want_dta in (
+            (["AB", "\x1a"], 10, 1, b"AB\r\n\x1a"),
+            (["AB", "CD", "\x1a"], 20, 1, b"AB\r\nCD\r\n\x1a"),
+            (["A\x1aB", "\x1a"], 10, 1, b"A\x1aB\r\n\x1a"),
+            (["ABCD"], 3, 0, b"ABC"),
+            (["AB"], 4, 0, b"AB\r\n"),
+            (["\x1a"], 10, 1, b"\x1a")):
+        r, res, maxes = con_read(lines, count, again=(want_a == 1))
+        a, hl, dta, b24, rr = res[0]
+        n = len(want_dta)
+        ok = (a == want_a and hl == n and dta[:n] == want_dta and dta[n] == 0xEE and not r.disk
+              and rr == n.to_bytes(3, "little") and b24 == (0xBF if want_a else 0xFF)
+              and all(x == 125 for x in maxes))
+        check(ok, f"RDBLK CON {lines!r} count {count}: A {a:02X} HL {hl} DTA {dta[:n + 1].hex()} +24 {b24:02X} "
+                  f"RR {rr.hex()} max {maxes} {r.disk}")
+        check(r.text() == "\n" * len(maxes), f"  each line's LF echoed: {r.text()!r}")
+        if want_a == 1:
+            check(res[1] == (1, 0), f"  the next CON read is at its end: A {res[1][0]:02X} HL {res[1][1]}")
+    for code in (0xFD, 0xBF, 0xFB):
+        r, res, maxes = con_read(["AB"], 3, code=code)
+        a, hl, dta, b24, rr = res[0]
+        check(a == 1 and hl == 0 and not maxes and not r.disk and dta[0] == 0xEE,
+              f"RDBLK +24 {code:02X}: at its end, nothing read: A {a:02X} HL {hl} lines {len(maxes)} {r.disk}")
+
     print()
     print("ALL PASS — device names in FCB calls answer as the CF-3300's" if not fails
           else f"{fails} CHECK(S) FAILED")

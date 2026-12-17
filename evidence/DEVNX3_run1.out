@@ -1,0 +1,93 @@
+# DEVNX3 (probes/disk/devnx3.asm): SFIRST / SNEXT on device names, the CF-3300 (stock) against zerobas.
+# command: python3 probes/disk/build_devnx_disk.py --asm devnx3.asm --dos-disk <an MSX-DOS 1 disk>
+# command: python3 probes/disk/disk_probe_diff.py capture --at 0x0300 --arm-check-val 0x6e --settle 30 --machine both --mem 0x0310:0x1C9 --diska <the built image>
+# command: python3 probes/disk/disk_probe_diff.py capture --at 0x0300 --arm-check-val 0x6e --settle 30 --machine stock --mem 0x0439:0x80 --diska <the built image>
+# Results (+0..5): SFIRST CON 00, SNEXT FF, SFIRST NUL 00, SFIRST CON.TXT 00, SFIRST A:PRN 00, SFIRST CO? FF; zerobas FF for all.
+# A device's DTA (33 B): 01, the name with a blank extension (CON.TXT too), +12 00, +13 the device code (FF CON, FD NUL,
+# FB PRN), +25..26 the date (21 08), the rest 00. The search FCBs are left as they were.
+
+=== capture: regs+mem at occurrence #1 of 0x0300 ===
+  ALIGNED: both hit occurrence #1  (stock t=16.6851, ours t=16.3640, dt=0.3211)
+
+  reg   STOCK  OURS
+  PC    0300   0300
+  SP    D529   D529
+  AF    A545   A545
+  BC    0000   0000
+  DE    03D3   03D3
+  HL    00FF   00FF
+  IX    F195   F195
+>>IY    F20B   DA40
+
+  head stock: 00 FF 00 00 00 FF EE EE EE EE EE EE EE EE EE EE EE EE EE EE EE EE EE EE EE EE EE EE EE EE EE A5 00 43 4F 4E 20 20 20 20 20 20 20 20 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+  head ours : FF FF FF FF FF FF EE EE EE EE EE EE EE EE EE EE EE EE EE EE EE EE EE EE EE EE EE EE EE EE EE A5 00 43 4F 4E 20 20 20 20 20 20 20 20 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+
+  memory 0x0310+457: 136 of 457 bytes differ
+    0310: stock=00 ours=FF
+    0312: stock=00 ours=FF
+    0313: stock=00 ours=FF
+    0314: stock=00 ours=FF
+    03E9: stock=01 ours=EE
+    03EA: stock=43 ours=EE
+    03EB: stock=4F ours=EE
+    03EC: stock=4E ours=EE
+    03ED: stock=20 ours=EE
+    03EE: stock=20 ours=EE
+    03EF: stock=20 ours=EE
+    03F0: stock=20 ours=EE
+    03F1: stock=20 ours=EE
+    03F2: stock=20 ours=EE
+    03F3: stock=20 ours=EE
+    03F4: stock=20 ours=EE
+    03F5: stock=00 ours=EE
+    03F6: stock=FF ours=EE
+    03F7: stock=00 ours=EE
+    03F8: stock=00 ours=EE
+    03F9: stock=00 ours=EE
+    03FA: stock=00 ours=EE
+    03FB: stock=00 ours=EE
+    03FC: stock=00 ours=EE
+    03FD: stock=00 ours=EE
+    03FE: stock=00 ours=EE
+    03FF: stock=00 ours=EE
+    0400: stock=00 ours=EE
+    0401: stock=00 ours=EE
+    0402: stock=21 ours=EE
+    0403: stock=08 ours=EE
+    0404: stock=00 ours=EE
+    0405: stock=00 ours=EE
+    0406: stock=00 ours=EE
+    0407: stock=00 ours=EE
+    0408: stock=00 ours=EE
+    0409: stock=00 ours=EE
+    0439: stock=01 ours=EE
+    043A: stock=4E ours=EE
+    043B: stock=55 ours=EE
+    043C: stock=4C ours=EE
+    043D: stock=20 ours=EE
+    043E: stock=20 ours=EE
+    043F: stock=20 ours=EE
+    0440: stock=20 ours=EE
+    0441: stock=20 ours=EE
+    0442: stock=20 ours=EE
+    0443: stock=20 ours=EE
+    ... (+88 more)
+    diff runs: 0310, 0312-0314, 03E9-0409, 0439-0459, 0461-0481, 0489-04A9
+
+  register diffs: IY
+
+=== the stock DTAs d3..d5 (NUL, CON.TXT, A:PRN)
+=== capture: regs+mem at occurrence #1 of 0x0300 ===
+  STOCK reached anchor  t=16.6851
+
+  reg   STOCK
+  PC    0300
+  SP    D529
+  AF    A545
+  BC    0000
+  DE    03D3
+  HL    00FF
+  IX    F195
+  IY    F20B
+
+  memory 0x0439+128: 01 4E 55 4C 20 20 20 20 20 20 20 20 00 FD 00 00 00 00 00 00 00 00 00 00 00 21 08 00 00 00 00 00 00 EE EE EE EE EE EE EE 01 43 4F 4E 20 20 20 20 20 20 20 20 00 FF 00 00 00 00 00 00 00 00 00 00 00 21 08 00 00 00 00 00 00 EE EE EE EE EE EE EE 01 50 52 4E 20 20 20 20 20 20 20 20 00 FB 00 00 00 00 00 00 00 00 00 00 00 21 08 00 00 00 00 00 00 EE EE EE EE EE EE EE EE EE EE EE EE EE EE EE

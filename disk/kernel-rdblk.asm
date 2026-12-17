@@ -34,7 +34,7 @@ k47b2_body:
                                             ; (also the count the EOF exits write back)
                 pop     ix
                 push    ix                  ; IX = the FCB (k47b2_seek's input)
-                call    k47b2_seek          ; Cy = 1 -> nothing to deliver
+                call    dev_seek            ; Cy = 1 -> nothing to deliver (CON: typed lines)
                 jr      c, k47b2_eof
 k47b2_pos_done:
                 ; transfer loop (zero-pad variant of rdb_recloop_body)
@@ -126,7 +126,7 @@ k47b2_nextbyte:
                 or      (hl)
                 inc     hl
                 or      (hl)
-                jp      nz, rdblk_getbyte      ; BYTESLEFT != 0: fetch
+                jp      nz, dnb             ; BYTESLEFT != 0: fetch (a file's sector, or CON)
                 scf                                 ; BYTESLEFT == 0: Cy = 1, clean EOF
                 ret
 

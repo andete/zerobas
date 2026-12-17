@@ -646,6 +646,26 @@ CODE_RUNS_INTO_THE_FDC_WINDOW: equ code_below_the_window_must_end_at_FDC_WIN_LO
                 IF (FDC_WIN_HI - $7FC0)
 FDC_WIN_PIN_IS_LITERAL: equ the_pin_below_is_FDC_WIN_HI_spelled_out_for_the_placer_and_the_wall_check
                 ENDIF
+; dnb -- k47b2_nextbyte's fetch (HL = BDOS_BYTESLEFT + 3): a file's next byte from its sector, or CON's next
+; typed byte (dev_seek), a new line read when the held one is used up. Out: A = the byte, Cy = 0.
+dnb:
+                ld      a, (hl)
+                sub     $80
+                jp      c, rdblk_getbyte    ; a file
+                ld      e, a                ; E = the index in the line
+                ld      a, (FAT_MBUF + 1)
+                cp      e
+                call    z, dnb_line         ; used up: the next line (E = 0, HL = BYTESLEFT + 3 = $80)
+                inc     (hl)
+                ld      d, 0
+                ld      hl, FAT_MBUF + 2
+                add     hl, de
+                ld      a, (hl)
+                cp      $1A
+                jp      z, dnb_z            ; ^Z (disk/kernel-chanrand.asm)
+dnb_ok:
+                or      a                   ; Cy = 0
+                ret
                 ds      $7FC0 - $, $00      ; FDC_WIN_HI: skip OVER the dead FDC window
 ; fw_done -- fren_wild's end (disk/kernel.asm): [idx][cnt] and the frame dropped; A =
 ; $FF when nothing was renamed, else 0.

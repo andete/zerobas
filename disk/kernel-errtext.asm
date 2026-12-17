@@ -793,6 +793,28 @@ wrblk_fin_req:
                 ld      hl, (WRBLK_REQ)     ; (= 0 on the zero path)
 wrblk_finish:                              ; shared tail: dispatcher-flag rule, A / HL preserved
                 jp      rrnd_finish         ; clr_f306 touches only A / F / $F306, so HL needs no push / pop
+; dnb_line -- CON's next line into FAT_MBUF, as BUFIN reads it (conin_line_body: echo, BS, ^U, ^C), at most 125
+; keys, then LF echoed and stored after the CR: +1 = keys + 2. Out: E = 0, HL = BDOS_BYTESLEFT + 3 := $80.
+dnb_line:
+                call    rh_flush            ; under BASIC, a held PUT sector is FAT_MBUF's: out first
+                ld      de, FAT_MBUF
+                ld      a, 125
+                ld      (de), a
+                call    conin_line_body
+                ld      e, 10
+                call    conout_body         ; LF
+                ld      hl, FAT_MBUF + 1
+                ld      a, (hl)
+                add     a, 2
+                ld      (hl), a
+                ld      e, a
+                ld      d, 0
+                add     hl, de
+                ld      (hl), 10            ; FAT_MBUF + 3 + keys: LF after the CR
+                ld      hl, BDOS_BYTESLEFT + 3
+                ld      (hl), $80
+                ld      e, d
+                ret
                 ds      $77B8 - $, $00
                 ret                     ; $77B8: a kernel entry with no body: returns at once
 ; --- the RANDOM record engine's chain walk (own code) ---

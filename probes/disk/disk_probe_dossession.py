@@ -70,6 +70,9 @@ SESSION = [
     ("dirren", "DIR COPY?.TXT", 6),
     ("concat", "COPY HELLO.TXT+HELLO.TXT CAT.TXT", 8),
     ("typecat", "TYPE CAT.TXT", 5),
+    # D-FCBDEVNAMES: the device names in COPY. CON prints the file, NUL takes it.
+    ("copyconout", "COPY HELLO.TXT CON", 6),
+    ("copynul", "COPY HELLO.TXT NUL", 6),
     ("del", "DEL COPY2.TXT", 6),
     ("dirdel", "DIR COPY?.TXT", 6),
     ("delnone", "DEL NOSUCH.TXT", 5),

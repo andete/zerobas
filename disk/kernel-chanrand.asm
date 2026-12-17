@@ -233,6 +233,20 @@ bsv_fc:
 ms_cvi:
                 ld      c,2
                 jp      ms_cv
+; dnb_z -- a ^Z from CON (dnb, disk/runtime.asm): first on its line it is the last byte delivered, and +24
+; := $BF; after other keys it is an ordinary key. E = its index.
+dnb_z:
+                inc     e
+                dec     e
+                jp      nz, dnb_ok
+                ld      hl, BDOS_BYTESLEFT + 3
+                ld      (hl), e             ; BYTESLEFT 0: the next fetch is the end
+                pop     de
+                pop     ix                  ; IX = k47b2_body's FCB (the stack under the loop's return)
+                push    ix
+                push    de
+                res     6, (ix+24)
+                jp      dnb_ok
                 ds      $5C11 - $, $00
 ; k_5C11 -- a CF-3300 disk-kernel address that software calls: ROBOCOP.DSK's boot code CALSLTs $5C11
 ; (IY $87) with A $F1, BC 0, DE $8780, HL $8680. There it returns with no effect our own calls

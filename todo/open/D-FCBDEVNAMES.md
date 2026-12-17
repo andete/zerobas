@@ -54,3 +54,20 @@
         the CF-3300 byte for byte ([`DEVNX2_zbwrite.out`](../../evidence/DEVNX2_zbwrite.out)).
         Not matched: +28..30 = 51 01 01 after device I/O; PRN / LST / AUX writes are taken, not sent to the
         printer or AUX. ➡️ NEXT: the CON line read (`COPY CON X`).
+      📎 **2026-12-17, THE CON READ BUILT.** RDBLK from CON reads typed lines through the transfer loop's own byte
+        fetch: dev_seek (CON: no sector run, BDOS_BYTESLEFT +3 = $80 + the index in the line), dnb (the next typed byte;
+        a new line through conin_line_body into FAT_MBUF, LF echoed and stored after the CR), dnb_z (a ^Z first on a
+        line is the last byte, +24 := BF; then CON is at its end). DEVNX2 now matches the CF-3300 except +28..30 and
+        +32 after the block calls; [`tests/test_fcbdev.py`](../../tests/test_fcbdev.py) pins DEVNX2's read rows.
+        The DOS session gained `COPY HELLO.TXT CON` and `COPY HELLO.TXT NUL`: both SAME as the CF-3300.
+        Not matched: DEVNX1 leaves CON's +24 at BF with no ^Z typed (after WRBLK + RDBLK), so on the CF-3300
+        bit 6 is not what holds "at its end"; ours uses it. A line typed past the count loses its tail.
+      📎 **2026-12-17, `COPY CON X` NEEDS SFIRST TOO** ([`COPYCON_bdoswatch.out`](../../evidence/COPYCON_bdoswatch.out),
+        [`DEVNX3_run1.out`](../../evidence/DEVNX3_run1.out)). COMMAND.COM's first call for COPY CON X is SFIRST on
+        "CON"; on the CF-3300 it answers 00 and COMMAND.COM opens the name from the DTA. Ours answers FF and COPY
+        stops without a word. The CF-3300's SFIRST on a device (CON, NUL, CON.TXT, A:PRN; not the wildcard CO?):
+        A 00, the DTA = 01, the name with a blank extension, +13 the device code, +25..26 the date, the rest 00;
+        SNEXT after it FF; the search FCB untouched. ➡️ NEXT: SFIRST's device answer, about 60 B (a made-up entry
+        in FAT_MBUF handed to dsm_found, which writes the DTA, page 1 included). The pads left: 20, 17, 13, 10, 10,
+        9, 8, 8 ... B: it needs another small carve first; then add COPY CON rows to the DOS session
+        (disk_probe_bdoswatch.py has the ^Z typing).

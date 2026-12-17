@@ -489,6 +489,29 @@ fcb_size_keep:
                 ex      de, hl              ; DE = FCB+16
                 ld      hl, BDOS_WRBYTES
                 jp      copy4
+; dev_seek -- RDBLK's positioning (k47b2_body): a file goes to k47b2_seek. CON reads typed lines: the
+; transfer loop's byte source becomes dnb (k47b2_nextbyte), through BDOS_BYTESLEFT +3 = $80 + the index in the
+; line held in FAT_MBUF (+1 its length, 0: none yet); no whole-sector run (RDBLK_BUFPOS 512, BYTESLEFT +2 0).
+; Another device, or CON after its ^Z (+24 $BF), is at its end: Cy.
+;   in: IX = the FCB. out: Cy = nothing to deliver
+dev_seek:
+                ld      a, (ix+24)
+                inc     a
+                jr      z, dsk_con          ; CON ($FF)
+                jp      p, k47b2_seek       ; a file ($40, $00)
+                scf
+                ret
+dsk_con:
+                ld      (FAT_MBUF + 1), a   ; no line held
+                ld      hl, 512
+                ld      (RDBLK_BUFPOS), hl
+                ld      h, a
+                ld      l, a
+                ld      (BDOS_BYTESLEFT), hl
+                ld      h, $80
+                ld      (BDOS_BYTESLEFT + 2), hl
+                or      a                   ; Cy = 0
+                ret
                 ds      $5FE5 - $, $00
                 ret                     ; $5FE5: a kernel entry with no body: returns at once
 ; --- the RANDOM record writer (own code) ---
