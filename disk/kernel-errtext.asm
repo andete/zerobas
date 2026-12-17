@@ -721,6 +721,10 @@ fill_rec:
 srd_pos:
                 call    dta_from_dos
                 call    fcb_rec             ; HL = R
+srd_hl:                                     ; (rrnd_position: HL = RR)
+                ld      a, l
+                and     RECPERSEC - 1       ; R & 3
+                ld      (BDOS_RECIDX), a
                 ld      a, h
                 srl     a                   ; A = R >> 9, O's top byte
                 call    hl_x128             ; HL = O & $FFFF (A kept)
@@ -731,9 +735,6 @@ srd_pos:
                 ld      (WRBLK_REC + 2), a  ; WRBLK_REC = O
                 call    k47b2_at
                 ret     c                   ; unreadable disk
-                ld      a, (ix+32)
-                and     RECPERSEC - 1       ; R & 3 = CR & 3
-                ld      (BDOS_RECIDX), a
 ; srd_load -- SECTOR_BUF := the sector at (FAT_CURCLUS, FAT_CLUSSEC), unless DBUF_TAG already
 ; names it -- the tag is set only here, after a good read, and every DSKIO clears it
 ; (dbt_clr), so a hit means no transfer of any kind has happened since SEQREAD loaded

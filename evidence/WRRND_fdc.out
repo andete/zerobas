@@ -215,3 +215,79 @@ RR.DAT: size 1280, clusters [338, 339], entry +22..31 00 00 21 08 52 01 00 05 00
   record  9: b'Z' x 128
   record 10: b'\xe5' x 1
   record 11: b'p' x 2
+
+=== National_CF-3300_ZEROBASDISK, after WRRND / RDRND moved onto the sequential positioner (the sector held)
+# Phases 4..6 write the held sector as the CF-3300 does; phase 3 reads its sector (the CF-3300 still had it in
+# the buffer), phases 4 and 5 read the new sector before holding it (the CF-3300 does not). The FCB matches.
+9.4716 phase=0 cmd=80 trk=0 sec=9 ctl=0D  READ
+9.6973 phase=1 cmd=1C trk=0 sec=9 ctl=09  SEEK
+9.9194 phase=1 cmd=80 trk=0 sec=8 ctl=09  READ
+10.0715 phase=1 cmd=80 trk=0 sec=9 ctl=09  READ
+10.0926 phase=1 cmd=80 trk=0 sec=1 ctl=0D  READ
+10.1260 phase=1 cmd=A0 trk=0 sec=1 ctl=0D  WRITE
+10.4114 phase=1 cmd=1C trk=0 sec=1 ctl=09  SEEK
+10.6394 phase=1 cmd=A0 trk=0 sec=3 ctl=09  WRITE
+10.7647 phase=1 cmd=1C trk=0 sec=3 ctl=0D  SEEK
+10.9927 phase=1 cmd=80 trk=0 sec=1 ctl=0D  READ
+11.1229 phase=1 cmd=80 trk=0 sec=1 ctl=0D  READ
+11.3243 phase=1 cmd=A0 trk=0 sec=1 ctl=0D  WRITE
+11.5225 phase=1 cmd=A0 trk=0 sec=2 ctl=09  WRITE
+11.5435 phase=1 cmd=A0 trk=0 sec=3 ctl=09  WRITE
+11.5658 phase=1 cmd=A0 trk=0 sec=4 ctl=09  WRITE
+11.5856 phase=1 cmd=80 trk=0 sec=2 ctl=09  READ
+11.7434 phase=1 cmd=80 trk=0 sec=3 ctl=09  READ
+11.7665 phase=1 cmd=80 trk=0 sec=4 ctl=09  READ
+11.9855 phase=1 cmd=A0 trk=0 sec=5 ctl=09  WRITE
+12.0078 phase=1 cmd=A0 trk=0 sec=6 ctl=09  WRITE
+12.0277 phase=1 cmd=A0 trk=0 sec=7 ctl=09  WRITE
+12.0487 phase=1 cmd=80 trk=0 sec=5 ctl=09  READ
+12.2078 phase=1 cmd=80 trk=0 sec=6 ctl=09  READ
+12.2276 phase=1 cmd=80 trk=0 sec=7 ctl=09  READ
+12.2504 phase=2 cmd=80 trk=0 sec=8 ctl=09  READ
+12.4725 phase=2 cmd=80 trk=0 sec=9 ctl=09  READ
+12.6923 phase=2 cmd=80 trk=0 sec=1 ctl=0D  READ
+12.7282 phase=3 cmd=1C trk=0 sec=1 ctl=09  SEEK
+12.9563 phase=3 cmd=80 trk=0 sec=3 ctl=09  READ
+13.1740 phase=4 cmd=A0 trk=0 sec=3 ctl=09  WRITE
+13.3650 phase=4 cmd=80 trk=0 sec=4 ctl=09  READ
+13.4456 phase=5 cmd=A0 trk=0 sec=4 ctl=09  WRITE
+13.5861 phase=5 cmd=80 trk=0 sec=5 ctl=09  READ
+13.6136 phase=6 cmd=A0 trk=0 sec=5 ctl=09  WRITE
+13.8083 phase=6 cmd=80 trk=0 sec=3 ctl=09  READ
+13.9679 phase=7 cmd=1C trk=0 sec=3 ctl=0D  SEEK
+14.1960 phase=7 cmd=80 trk=0 sec=1 ctl=0D  READ
+14.3238 phase=7 cmd=80 trk=0 sec=1 ctl=0D  READ
+14.5228 phase=7 cmd=A0 trk=0 sec=1 ctl=0D  WRITE
+14.7222 phase=7 cmd=A0 trk=0 sec=2 ctl=09  WRITE
+14.7444 phase=7 cmd=A0 trk=0 sec=3 ctl=09  WRITE
+14.7642 phase=7 cmd=A0 trk=0 sec=4 ctl=09  WRITE
+14.7853 phase=7 cmd=80 trk=0 sec=2 ctl=09  READ
+14.9443 phase=7 cmd=80 trk=0 sec=3 ctl=09  READ
+14.9641 phase=7 cmd=80 trk=0 sec=4 ctl=09  READ
+14.9872 phase=7 cmd=A0 trk=0 sec=5 ctl=09  WRITE
+15.2063 phase=7 cmd=A0 trk=0 sec=6 ctl=09  WRITE
+15.2273 phase=7 cmd=A0 trk=0 sec=7 ctl=09  WRITE
+15.2496 phase=7 cmd=80 trk=0 sec=5 ctl=09  READ
+15.4062 phase=7 cmd=80 trk=0 sec=6 ctl=09  READ
+15.4273 phase=7 cmd=80 trk=0 sec=7 ctl=09  READ
+phase 8 fin A5
+call A: 00 00 00 00 00 00 00 00 00 00 00 EE EE EE
+FCB after FOPEN   : +12..15 00 00 00 03 | +16..19 80 01 00 00 | +32..35 00 00 00 00
+FCB after WRRND 1 : +12..15 00 00 00 03 | +16..19 80 01 00 00 | +32..35 01 01 00 00
+FCB after WRRND 5 : +12..15 00 00 00 03 | +16..19 00 03 00 00 | +32..35 05 05 00 00
+FCB after WRRND 9 : +12..15 00 00 00 03 | +16..19 00 05 00 00 | +32..35 09 09 00 00
+FCB after RDRND 0 : +12..15 00 00 00 03 | +16..19 00 05 00 00 | +32..35 00 00 00 00
+FCB after FCLOSE  : +12..15 00 00 00 03 | +16..19 00 05 00 00 | +32..35 00 00 00 00
+RR.DAT: size 1280, clusters [338, 339], entry +22..31 00 00 21 08 52 01 00 05 00 00
+  record  0: b'A' x 128
+  record  1: b'X' x 128
+  record  2: b'C' x 128
+  record  3: b'\x00' x 128
+  record  4: b'1' x 7
+  record  5: b'Y' x 128
+  record  6: b'\xb3' x 1
+  record  7: b'l' x 15
+  record  8: b'd' x 10
+  record  9: b'Z' x 128
+  record 10: b'\xe5' x 1
+  record 11: b'p' x 2

@@ -1584,7 +1584,7 @@ evidence/STRPTR_run1.out	43fcb49d71b3				unknown
 evidence/SW_run1.out	2ea04302bfe3				unknown	
 evidence/WPCOPY_screens1.out	f839d9a8941c	(a copy of an MSX-DOS 1 disk with AUTOEXEC.BAT = "MODE 32 / COPY AUTOEXEC.BAT X.TXT / VER", made read-only)		both	stated	file
 evidence/WPCOPY_screens2.out	58079a1e20f8	(a copy of an MSX-DOS 1 disk with AUTOEXEC.BAT = "MODE 32 / COPY AUTOEXEC.BAT X.TXT / VER", made read-only)		ours	stated	file
-evidence/WRRND_fdc.out		evidence/wrrnd_fdc_trace.py	--dos-disk <an MSX-DOS 1 disk> --machine National_CF-3300	National_CF-3300,National_CF-3300_ZEROBASDISK	stated	file
+evidence/WRRND_fdc.out	dcc8889702c2	evidence/wrrnd_fdc_trace.py	--dos-disk <an MSX-DOS 1 disk> --machine National_CF-3300	National_CF-3300,National_CF-3300_ZEROBASDISK	stated	file
 evidence/WR_journal1.out	91a81107e43c				unknown	
 evidence/WR_journal12.out	91a81107e43c				unknown	
 evidence/WR_svs2.out	91a81107e43c	tools/install-repack-machine.py	--merged build/zerobas-main-eu.rom --disk-rom build/disk.rom \	C-BIOS_MSX1_EU_REPACK_DISK	stated	file
@@ -4740,7 +4740,7 @@ evidence/wptrace_open.out	6b24106a2e9b				unknown
 evidence/wptrace_probe.py	6b24106a2e9b				n/a	
 evidence/wrap16_edit.py	939532d29355				n/a	
 evidence/wrblkdir_wip.patch	3eea3471ec64				n/a	
-evidence/wrrnd_fdc_trace.py					n/a	
+evidence/wrrnd_fdc_trace.py	dcc8889702c2				n/a	
 evidence/wrzer_callwatch.out	754e100d22e4				unknown	
 evidence/wrzer_stock3.out	e590c4e290be				unknown	
 evidence/wrzer_stock4.out	629f9a9cb8df				unknown	

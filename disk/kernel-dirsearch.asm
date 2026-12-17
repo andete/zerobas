@@ -521,96 +521,22 @@ fdel_ok:                                    ; (fdel_body's success exit too)
 
 
 
-; rrnd_position / rrnd_sector / rdrnd_body / wrrnd_body: MSX-DOS-1 kernel RDRND ($21) / WRRND ($22),
-; the bodies of canonical entries $4788/$4793 (tier2-m26-spec.md §2.3). CLEAN-ROOM. Entry is the same
-; kernel FCB-copy convention as fdel_body/rdabs_body/wrabs_body: DE -> a 37-byte scratch copy of the FCB;
-; copy+33 = the FCB random-record field r0 (BDOS $18 SETRND / direct FCB poke). r0 and r1 (copy+33 / +34:
-; records 0..65535, more than a 720 KB disk holds) position the record.
+; rrnd_position / rdrnd_body / wrrnd_body: MSX-DOS 1 RDRND ($21) and WRRND ($22), the bodies of the
+; canonical entries $4788 / $4793. Entry: DE = the kernel's copy of the FCB (IX once fcb_ix / dev_wr128 ran);
+; the random record is +33..34 (r0, r1).
 ;
-; rrnd_position seeds the sequential-read iterator (FAT_CURCLUS/FAT_CLUSSEC/BDOS_RECIDX/BDOS_BYTESLEFT/
-; BDOS_DTA) to point at record r0, reusing fat_open + repeated fat_read_file_sector calls (each reads
-; exactly one more sector and advances the cluster chain as needed) rather than a dedicated fast-seek.
-; rdrnd_body then reuses bdos_seqread for the transfer. wrrnd_body cannot reuse wrseq_body/bdos_seqwrite:
-; that engine is append-oriented (a 512-byte-flush model for a file opened by FMAKE) and wrong for
-; overlaying 128 bytes mid-file into a file opened for READ by FOPEN, so it is a small read-modify-write
-; body: overlay the DTA's 128 bytes into the sector rrnd_position already loaded into SECTOR_BUF, then
-; persist via write_sector. fat_read_file_sector does not expose the absolute sector number it just read,
-; so rrnd_sector mirrors frs_mul_body's formula (firstData + (cluster-2)*secPerClus + clussec) from the
-; post-call state: fat_read_file_sector always finishes with FAT_CURCLUS advanced to the sector it read
-; and FAT_CLUSSEC incremented by exactly one past it, so `FAT_CLUSSEC - 1` recovers the clussec of the
-; sector just read.
+; rrnd_position is SEQREAD's positioner (srd_pos) entered with the random record instead of EX * 128 + CR:
+; from the FCB's own size, chain start and running cluster, no directory or FAT re-read. Cy = 1: the record
+; starts at or past the end of the file (or the disk is unreadable). Cy = 0: SECTOR_BUF holds the record's
+; sector, BDOS_RECIDX its place in it, BDOS_BYTESLEFT what the file has from it on. RDRND then delivers it as
+; SEQREAD does (bsr_have); WRRND writes over it and holds the sector, or, past the end, grows the file
+; through WRBLK (wrrnd_ext).
 ;
-; Register contract (capture, tier2-m26-spec.md §2.3): entry A=$25 B=$00 C=$00 DE=$DA40 (FDEL-dispatcher
-; class, not RDABS's: C is not the function number); exit A=$00 H=$00 L=$00 on success. Stock's one clear
-; random-op FCB side effect: CR (user FCB+32, mirrored at copy+32) := r0's low byte post-call, reproduced
-; here explicitly (copy+32 := copy+33) as a per-call random-op effect.
+; Exit: A = 0, HL = 0 on success. Both set CR := r0 MOD 128 and EX := RR >> 7, as the references do.
 rrnd_position:
-                call    get_rr              ; HL = the record (r0 / r1)
-rrnd_pos_hl:                                ; srd_pos: HL = the record
-                ; The whole record (r0 / r1) positions it: r0 alone sent records past 255 to RR mod 256.
-                ; Held on the stack across mount / find / open (all clobber the registers).
-                ; Evidence: probes/bios/spec/xrrnd1.asm, evidence/XRRND1_run1.out.
-                push    hl                  ; [rec]
                 call    dta_from_dos
-                                            ; BDOS_DTA := DOS_DTAPTR (the kernel's real SETDTA only touches DOS_DTAPTR)
-                ; Find THIS FCB's file first: fat_open alone is primed from FAT_FIRSTCLUS/FAT_FILESIZE, i.e.
-                ; whatever the LAST fat_find found, so two FCBs read alternately with RDRND would both read
-                ; the last-found file.
-                call    fat_mount
-                jr      c, rrnd_pos_drop    ; unreadable disk -> both callers' Cy path
-                call    ff_ix               ; the 8.3 name at IX+1; Cy=0 found -> FAT_FIRSTCLUS/FAT_FILESIZE set
-                jr      c, rrnd_pos_drop    ; no such file -> both callers' Cy path
-                ; The chain and the size come from the FCB, not the directory: the entry is only rewritten at
-                ; FCLOSE, so after WRRND / WRBLK / WRZER grew an open file the directory still holds its old
-                ; size and RDRND of a record just written would answer "past the end" (A = 1), where the
-                ; CF-3300 reads it. The FCB's +26 and +16..19 are kept current by every write
-                ; (wrblk_fcb_keep, wrrnd_extend) and filled by FOPEN.
-                ; Evidence: probes/disk/dosl/d6rand.asm, evidence/dosl_d6_2.out.
-                call    fcb_fatst
-                call    fat_open            ; reset iterator to file start (FAT_FIRSTCLUS)
-                pop     hl                  ; HL = rec
-                ld      a, l
-                and     3                   ; A = record-in-sector, kept on the stack across
-                push    af                  ; the seek loop (fat_read_file_sector clobbers all)
-                push    hl                  ; [recsec][rec]
-                ; BDOS_BYTESLEFT := FAT_FILESIZE - rec * 128, 24 bits (rec * 128 = C:HL)
-                ld      c, h
-                srl     c                   ; C = rec >> 9, the product's top byte
-                ld      b, 0
-                call    hl_x128             ; HL = (rec * 128) AND $FFFF
-                ld      de, (FAT_FILESIZE)
-                ex      de, hl
-                or      a
-                sbc     hl, de
-                ld      (BDOS_BYTESLEFT), hl
-                ld      hl, (FAT_FILESIZE + 2)
-                sbc     hl, bc              ; the borrow carried; Cy: rec is past EOF
-                jr      nc, rrnd_pos_left
-                ld      hl, 0
-                ld      (BDOS_BYTESLEFT), hl
-rrnd_pos_left:
-                ld      (BDOS_BYTESLEFT + 2), hl
-                pop     bc
-                srl     b
-                rr      c
-                srl     b
-                rr      c
-                inc     bc                  ; BC = rec >> 2, the sector in the file, + 1
-rrnd_pos_loop:
-                push    bc
-                call    fat_read_file_sector
-                pop     bc
-                jr      c, rrnd_pos_drop    ; seek ran off the end of the chain
-                dec     bc
-                ld      a, b
-                or      c
-                jr      nz, rrnd_pos_loop
-                pop     af                  ; A = record-in-sector; F = the `and 3`'s: Cy = 0 ok
-                ld      (BDOS_RECIDX), a
-                ret
-rrnd_pos_drop:
-                pop     hl
-                ret                         ; Cy kept
+                call    get_rr              ; HL = the record (r0 / r1)
+                jp      srd_hl
 
 
 rdrnd_body:
@@ -620,12 +546,11 @@ rdrnd_body:
                 ld      (ix+32), a
                 call    rrnd_position
                 jr      c, rrnd_eof
-                call    bdos_seqread_body        ; A=$00 record delivered / $01 EOF
-                or      a
-                jr      nz, rrnd_finish     ; EOF from seqread -- pass A through, HL untested
+                call    bsr_have            ; A = $00 record delivered
                 jr      wrrnd_ok            ; CR, EX and the cluster fields, as WRRND / WRZER
 rrnd_eof:
-                ld      a, $01              ; positioned past end-of-file
+                ld      hl, 1               ; past the end of the file: A = HL = 1, as the CF-3300
+                ld      a, l
                 jr      rrnd_finish
 
 wrrnd_body:
@@ -634,22 +559,23 @@ wrrnd_body:
                                             ; Evidence: evidence/bdosfcb_run2.out.
                 call    rrnd_position
                 jr      c, wrrnd_ext        ; past EOF: wrrnd_ext grows the file (WRBLK's machinery)
-                ; SECTOR_BUF now holds the target sector (loaded by rrnd_position's seek
-                ; loop) -- overlay the caller's DTA record into it at BDOS_RECIDX*RECSIZE.
+                ; SECTOR_BUF holds the record's sector (srd_pos loaded it, or found it there): the caller's
+                ; record goes over its place, and the sector is held, not written. As the CF-3300, which
+                ; issues no FDC command for a WRRND inside the file: the held sector goes out when another
+                ; one is needed (dbuf_chk), or at FCLOSE / DSKRST, like WRSEQ's and WRBLK's.
+                ; Evidence: evidence/WRRND_fdc.out.
                 ld      a, (BDOS_RECIDX)
                 ld      h, a
                 ld      l, 0
                 call    hl_shr1             ; HL = BDOS_RECIDX * 128
                 call    dta_rec             ; the caller's record -> its place in SECTOR_BUF
-                call    rrnd_sector         ; DE = absolute logical sector to persist
-                call    wr_sbuf
-                jr      c, wrrnd_ioerr
+                call    frs_head            ; DE = the sector (srd_pos found it: Cy = 0)
+                ld      (DBUF_DIRTY), de    ; held
                 push    ix
                 pop     hl
                 call    fcb_mark_written    ; +20..23 date/time, +24's 40h cleared
-                call    wrrnd_extend        ; grow ix+16..19 + the on-disk dirent if this
-                                            ; write landed past the previous end-of-file
-                jr      c, wrrnd_ioerr
+                call    wrrnd_extend        ; the size grows when the record ends past it (a size
+                                            ; that is not a whole number of records)
 wrrnd_ok:                                   ; (RDRND's and WRZER's success too)
                 ld      a, (ix+33)          ; CR (copy+32) := r0 MOD 128 (the references hold 28 where the raw low byte is 156)
                 and     $7F
@@ -657,8 +583,6 @@ wrrnd_ok:                                   ; (RDRND's and WRZER's success too)
                 call    rdrnd_ex            ; +12 EX := RR >> 7, +14 := 0, +28..31 the record's cluster
 wrrnd_zero:                                 ; (RDRND's success exit too)
                 jp      fw_hl0              ; A = HL = 0, $F306 := 0, an `xor a`'s flags: rrnd_finish's own result for these
-wrrnd_ioerr:
-                ld      a, 2                ; generic FDC I/O error (fdc_read_data convention)
 rrnd_finish:                                ; shared tail: dispatcher-flag rule, preserve A and HL
                 ; No FAT write-back here: the CF-3300 writes no FAT sector during WRBLK / WRRND / WRZER calls,
                 ; only at FCLOSE. zerobas's FAT is a whole RAM image, so its write-back is FCLOSE's
@@ -671,13 +595,15 @@ rrnd_finish:                                ; shared tail: dispatcher-flag rule,
 ; wrrnd_ext: WRRND / WRZER past the end of the file. rrnd_position refuses there, yet the CF-3300 writes it.
 ; WRBLK already grows a file from the FCB's own state (wrblk_fcbstate / wroe_ext) and leaves the sectors an
 ; extension skips unwritten, which is WRRND's face on the CF-3300 (the disk's bytes kept). So: one record
-; of 128 bytes by wrblk_body -- FCB +14..15 := 0 (WRBLK's 128 default; the CF-3300 leaves 0 there) -- with
-; RR put back after (WRBLK advances it, WRRND does not), then WRRND's own success tail; a failure keeps
-; WRBLK's A (1 full, 2 I/O). IX = the FCB copy (wrrnd_body set it).
-; Evidence: probes/disk/wrzer.asm, evidence/bdosx9_stock.out, evidence/wrzer_stock3.out.
+; of 128 bytes by wrblk_body -- FCB +14..15 := 0 for it (WRBLK's 128 default), +14 left 0 after and +15 put
+; back, as the CF-3300 leaves them -- with RR put back after (WRBLK advances it, WRRND does not), then
+; WRRND's own success tail; a failure keeps WRBLK's A (1 full, 2 I/O). IX = the FCB copy (wrrnd_body set it).
+; Evidence: probes/disk/wrzer.asm, evidence/bdosx9_stock.out, evidence/wrzer_stock3.out, evidence/WRRND_fdc.out.
 wrrnd_ext:                                  ; (a record past 1 MB: wrblk_huge answers
                 push    ix                  ; disk full, A = 1, passed on below)
                 pop     de                  ; DE = the FCB copy (wrblk_body's input)
+                ld      h, (ix+15)
+                push    hl                  ; +15
                 xor     a
                 ld      (ix+14), a
                 ld      (ix+15), a          ; record size 0 = 128
@@ -687,6 +613,8 @@ wrrnd_ext:                                  ; (a record past 1 MB: wrblk_huge an
                 call    wrblk_body          ; A = 0 ok / 1 disk full / 2 I/O
                 pop     hl
                 call      set_rr          ; RR as it was
+                pop     hl
+                ld      (ix+15), h          ; +15 as it was
                 or      a
                 jr      z, wrrnd_ok
                 ld      h, 0                ; a refused WRRND answers as the CF-3300's:

@@ -13,9 +13,9 @@ dirent completely unchanged (the existing happy-path, BDOSX3 rec18-20).
 Drives the REAL canonical body (wrrnd_body) against a full synthetic FAT12
 image (boot sector / BPB, one FAT, one root sector, one data cluster) --
 read_sector/write_sector are the only mocked dependency, so fat_mount,
-rrnd_position's seek (fat_open + fat_read_file_sector), the record overlay +
-write_sector, the new size-extension math, fat_find, and the dirent patch
-all run for real.
+rrnd_position's seek (SEQREAD's positioner), the record overlay and its held
+sector (written by dbuf_flush, as FCLOSE does), the size-extension math, and
+the dirent patch all run for real.
 
 Clean-room: our own routine (kernel.asm), our own synthetic disk image, the
 published MSX-DOS WRRND contract + CP/M FCB random-record layout + Microsoft
@@ -204,9 +204,11 @@ def run():
     # M36's 256 -> 768 was observed AFTER FCLOSE, which MSX-DOS's kernel writes from
     # the FCB (BDOSX6's re-FOPEN record proves the persisted size).
     check(disk.dirent_size() == 256, f"  dirent size = {disk.dirent_size()} (want 256: written at FCLOSE)")
-    # the record's data itself landed correctly (cluster 5 -> data[(5-2)*1024:])
+    # the record's sector is held in the data buffer, as on the CF-3300 (evidence/WRRND_fdc.out), and lands
+    # at the next flush (FCLOSE, DSKRST, a read of another sector): cluster 5 -> data[(5-2)*1024:]
     base = (5 - 2) * SECPERCLUS * SECSIZE + 640
-    check(bytes(disk.data[base:base + RECSIZE]) == pattern, "  record 5's data landed at offset 640")
+    m.call("dbuf_flush")
+    check(bytes(disk.data[base:base + RECSIZE]) == pattern, "  record 5's data landed at offset 640 (after the flush)")
 
     # --- case 2: within-file WRRND (newsize <= oldsize) leaves size unchanged --
     # Same fixture but pre-sized to 1024 (whole cluster already "used") and
@@ -224,6 +226,11 @@ def run():
     unchanged = struct.unpack_from("<I", m2.peek(FCB + 16, 4))[0]
     check(unchanged == 1024, f"  FCB size (ix+16..19) = {unchanged} (want 1024, unchanged)")
     check(disk2.dirent_size() == 1024, f"  dirent size = {disk2.dirent_size()} (want 1024, unchanged)")
+    # held, not written: the CF-3300 issues no FDC command for a WRRND inside the file (evidence/WRRND_fdc.out)
+    base2 = (5 - 2) * SECPERCLUS * SECSIZE + 256
+    check(bytes(disk2.data[base2:base2 + RECSIZE]) != pattern, "  record 2 not on the disk yet (the sector is held)")
+    m2.call("dbuf_flush")
+    check(bytes(disk2.data[base2:base2 + RECSIZE]) == pattern, "  record 2 on the disk after the flush")
 
     # --- case 3: exact-boundary WRRND (newsize == oldsize) also skips ----------
     m3 = new_machine()

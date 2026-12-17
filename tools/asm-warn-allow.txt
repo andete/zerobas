@@ -63,7 +63,6 @@ disk kernel-date.asm unused k_55E6
 disk kernel-date.asm unused k_55FF
 disk kernel-dirsearch.asm unused bsw_m34_needclus
 disk kernel-dirsearch.asm unused bsw_ok
-disk kernel-dirsearch.asm unused rrnd_pos_hl
 disk kernel-dirsearch.asm unused wrrnd_zero
 disk kernel-errtext.asm unused dxe_wrap
 disk kernel-errtext.asm unused fill_rec

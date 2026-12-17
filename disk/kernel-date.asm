@@ -57,16 +57,7 @@ mr_lt256:                                   ; D = 0; E = reclen (1..255)
                 or      a                   ; CF = 0: frnd_off's k < 2^16 exit returns it
                 ret
 
-bdos_seqread_body:                      ; falls into bsr_have
-                ; EOF once every file byte has been delivered (BYTESLEFT == 0).
-                ld      hl, (BDOS_BYTESLEFT)        ; low word
-                ld      de, (BDOS_BYTESLEFT + 2)    ; high word
-                ld      a, h
-                or      l
-                or      d
-                or      e
-                jp      z, bsr_eof                  ; no bytes left -> EOF
-                                            ; sector and RECIDX are set by RDRND (rrnd_pos_hl)
+; bsr_have -- the record to the DTA: SEQREAD's and RDRND's, after srd_pos set the sector and RECIDX.
 bsr_have:
                 ; n = real bytes this record = min(RECSIZE, BYTESLEFT).
                 ; BYTESLEFT is nonzero here; if the high word is set or low word
@@ -523,7 +514,6 @@ hkc_iojp:
                 call    copy4
                 call    fdir_wrback         ; FAT_MBUF to FWR_DIRSEC once more
                 jr      c,hkc_iojp
-bsr_eof:                                    ; (also SEQREAD's end-of-file, bdos_seqread_body)
                 ld      a,1                 ; copied
                 ret
 

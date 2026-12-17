@@ -25,6 +25,26 @@ that record; the records in between are not written and hold whatever the disk h
 to get zeros). The current record (+32) is set to the record written; the random record is not advanced.
 Like WRSEQ, the write clears bit 6 of +24.
 
+### When the record reaches the disk
+
+WRRND does not write the disk itself. The record goes into the sector in the data buffer, and that sector is
+written when another one is needed: the next WRRND, RDRND, WRSEQ or SEQREAD of another sector, or FCLOSE.
+WRSEQ and WRBLK hold their sectors the same way. A program that ends without FCLOSE can leave the last
+record unwritten, on the CF-3300 as on ours.
+
+```mermaid
+sequenceDiagram
+    participant P as program
+    participant B as data buffer
+    participant D as disk
+    P->>B: WRRND record 1 (its sector read in, the record put in)
+    Note over D: nothing written
+    P->>B: WRRND record 5 (another sector)
+    B->>D: record 1's sector written
+    P->>B: FCLOSE
+    B->>D: record 5's sector written, then the directory
+```
+
 ## Errors
 
 | Condition | What happens |
@@ -48,6 +68,10 @@ compared on the disk image too), DOSL-D6 and DOSL-D7.
 Raw logs, for checking the tables above. Each holds one hex record per call (A, F, HL, the FCB, the DTA bytes the call touched), the reference's line first; the record layout is in the probe's header comment.
 - Record 5 of a 2-record file: [NMS 1200](https://github.com/andete/zerobas/blob/ec466d25aa07/scratchpad/XBREC1_run1.out) · [CF-3300](https://github.com/andete/zerobas/blob/ec466d25aa07/scratchpad/XBREC1_run2.out) · [probe](https://github.com/andete/zerobas/blob/22819fd86d83/probes/bios/spec/xbrec1.asm)
 - Inside the file, and growing: [NMS 1200](https://github.com/andete/zerobas/blob/ec466d25aa07/scratchpad/XBREC2_run1.out) · [CF-3300](https://github.com/andete/zerobas/blob/ec466d25aa07/scratchpad/XBREC2_run2.out) · [probe](https://github.com/andete/zerobas/blob/62bf6fe9a651/probes/bios/spec/xbrec2.asm)
+
+When the record reaches the disk, every FDC command by the call that issued it:
+[CF-3300 and ours](../../../evidence/WRRND_fdc.out) · [probe](../../../probes/disk/wrrndx.asm) ·
+[tracer](../../../evidence/wrrnd_fdc_trace.py).
 
 Records past 255 (32 KB) are their own records, read and written back as such:
 [NMS 1200](https://github.com/andete/zerobas/blob/02edbcd072ee/scratchpad/XRRND1_run1.out) · [CF-3300](https://github.com/andete/zerobas/blob/02edbcd072ee/scratchpad/XRRND1_run2.out) ·

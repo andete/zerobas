@@ -602,9 +602,9 @@ mnt_if:
 mi_mount:
                 jp      fat_mount
 ; dbuf_chk / dbuf_flush / wrseq_flush -- a BDOS WRSEQ's sector is held in FAT_DBUF ($ED95) --
-; DBUF_DIRTY names it -- and written when a write leaves it, at FCLOSE, DSKRST (img_flush), WRRND
-; (wr_sbuf), a WRBLK of that whole sector (wh_pre drops it), or when a read needs FAT_DBUF for
-; another sector. WRBLK holds its part-written sectors the same way. As the CF-3300
+; DBUF_DIRTY names it -- and written when a write leaves it, at FCLOSE, DSKRST (img_flush), a WRBLK
+; of that whole sector (wh_pre drops it), or when a read needs FAT_DBUF for another sector. WRBLK holds
+; its part-written sectors and WRRND its record's sector the same way. As the CF-3300
 ; (evidence/AE_wpfile_*.out): one data buffer for all files; directory work and RDABS leave it.
 ; dbuf_chk -- read_sector_nh's first act. In DE = the sector, HL = the destination (kept). A read into FAT_DBUF
 ; (high byte $ED: no other destination has it -- LOAD's in-place reads end below $E595, FAT_MBUF is $EB95) of

@@ -319,11 +319,6 @@ ALLOWLIST = {
         # on both, L is an undefined ancillary register (as BDOSX3's FOPEN-miss L above).
         0x01D6: "regs rec2 FOPEN-miss($0F) L — register UNDEFINED on the miss path (A=FF is pinned)",
     },
-    "BDOSX6": {
-        # The size extension (in-memory FCB and on-disk dirent, shown by the re-FOPEN size) is
-        # byte-identical to stock; the residuals are documented ancillary registers:
-        0x023B: "regs rec1 RDRND($21) L — ancillary register (stock mirrors L:=A on EOF; contract pins A=01)",
-    },
     "BDOSX7": {
         # The collision is refused byte-identically (record 0 A=FF; source survives; dest
         # intact); the residuals are:

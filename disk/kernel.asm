@@ -378,10 +378,8 @@ fat_geom_read:
 ; rd_mbuf: read logical sector DE into FAT_MBUF (fat_geom_read's sector).
 rd_mbuf:
                 jp      rs_mbuf
-; wr_sbuf: write SECTOR_BUF to logical sector DE.
-wr_sbuf:
-                call    dbuf_drop           ; WRBLK / WRRND write the buffer: a held sector can only be this one, the write covers it
-wsb_hl:                                     ; (hkn_stamp's tail too: FAT_DBUF is SECTOR_BUF)
+; wsb_hl: write SECTOR_BUF to logical sector DE (hkn_stamp's tail: FAT_DBUF is SECTOR_BUF).
+wsb_hl:
                 ld      hl, SECTOR_BUF
 ; write_sector -- one sector from HL to logical sector DE of drive A. 📍 D-DISKROOM (2026-11-25): moved here from
 ; the $5E10..$5FE5 region (disk/kernel.asm), which needed the bytes for bt_keep's HIMEM reset; 10 B -> 8 B.
