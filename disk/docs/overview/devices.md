@@ -81,7 +81,7 @@ by the same line editor BUFIN uses. All in [disk/kernel-errtext.asm](../../kerne
 Measured on the CF-3300, against our ROM:
 - [FOPEN / FMAKE / WRBLK / RDBLK on each name](https://github.com/andete/zerobas/blob/fc027f13d416/evidence/DEVNX_run1.out)
 - [Extensions, drives, the sequential and random calls, how a CON read ends](https://github.com/andete/zerobas/blob/d85cc29ca2e6/evidence/DEVNX2_run1.out)
-- [What a device write does to the record fields, and WRBLK's byte count](https://github.com/andete/zerobas/blob//evidence/DEVREC_fcb.out)
+- [What a device write does to the record fields, and WRBLK's byte count](https://github.com/andete/zerobas/blob/c9ef31238145/evidence/DEVREC_fcb.out)
 - [SFIRST and SNEXT on device names](https://github.com/andete/zerobas/blob/a00370a80ee9/evidence/DEVNX3_run1.out)
 - [The calls COMMAND.COM makes for `COPY CON X`](https://github.com/andete/zerobas/blob/a00370a80ee9/evidence/COPYCON_bdoswatch.out)
 - The DOS session's `COPY HELLO.TXT CON`, `COPY HELLO.TXT NUL` and `COPY CON TYPED.TXT` rows
