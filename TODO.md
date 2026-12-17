@@ -163,8 +163,8 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [ ] **D-IFACEVALID — Validate the BASIC <-> disk BASIC interface once it is complete, beyond the screen** -> [D-IFACEVALID](todo/open/D-IFACEVALID.md) <!-- item:open/D-IFACEVALID -->
 - [ ] **D-DOCGAPS — Gaps found while writing the disk docs: what no measurement covers yet** -> [D-DOCGAPS](todo/open/D-DOCGAPS.md) <!-- item:open/D-DOCGAPS -->
 - [ ] **D-ZERODIGITS — a zero's digit bytes through `/`, `-` and an exponent-$80 single: kept on the VG-8020, not here** -> [D-ZERODIGITS](todo/open/D-ZERODIGITS.md) <!-- item:open/D-ZERODIGITS -->
-- [ ] **D-DEVPRNOUT — `COPY X PRN` drops the file here; the CF-3300 presumably prints it** -> [D-DEVPRNOUT](todo/open/D-DEVPRNOUT.md) <!-- item:open/D-DEVPRNOUT -->
 - [ ] **D-F1D6CELLS — something uses $F1D6..$F1D8 that no RAM map declares** -> [D-F1D6CELLS](todo/open/D-F1D6CELLS.md) <!-- item:open/D-F1D6CELLS -->
+- [ ] **D-DEVRECCOUNT — A device write leaves CR / RR alone and WRBLK sends HL bytes, not HL x the record size** -> [D-DEVRECCOUNT](todo/open/D-DEVRECCOUNT.md) <!-- item:open/D-DEVRECCOUNT -->
 
 ### APPARATUS (23)
 
@@ -230,8 +230,9 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [ ] **Standing budget: spend up to 20 B of main page 1 on a measured divergence without asking** -> [X-STANDING-BUDGET-JOOST-2026-09-09](todo/open/X-STANDING-BUDGET-JOOST-2026-09-09.md) <!-- item:open/X-STANDING-BUDGET-JOOST-2026-09-09 -->
 - [ ] **The negative-EXP deviation is wider than §12.9 recorded, and it is deliberate** -> [X-THE-NEGATIVE-EXP-DEVIATION-IS-WIDER](todo/open/X-THE-NEGATIVE-EXP-DEVIATION-IS-WIDER.md) <!-- item:open/X-THE-NEGATIVE-EXP-DEVIATION-IS-WIDER -->
 
-## Done (183)
+## Done (184)
 
+- [x] **D-DEVPRNOUT — `COPY X PRN` drops the file here; the CF-3300 presumably prints it** -> [D-DEVPRNOUT](todo/done/D-DEVPRNOUT.md) <!-- item:done/D-DEVPRNOUT -->
 - [x] **D-DISKVERETRY — a retried disk error reaches the handler with C = $0C | write on the CF-3300 only** -> [D-DISKVERETRY](todo/done/D-DISKVERETRY.md) <!-- item:done/D-DISKVERETRY -->
 - [x] **D-DISKVEBLANK — a repeated "Abort, Retry, Ignore" gets a blank line before it on the CF-3300 only** -> [D-DISKVEBLANK](todo/done/D-DISKVEBLANK.md) <!-- item:done/D-DISKVEBLANK -->
 - [x] **D-DISKVEWINDOW — the disk-error handler runs with the BIOS in page 0 and loses $A8: Retry hangs** -> [D-DISKVEWINDOW](todo/done/D-DISKVEWINDOW.md) <!-- item:done/D-DISKVEWINDOW -->

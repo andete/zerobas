@@ -32,9 +32,10 @@ Bit 7 of +24 is what the later calls look at: it is never set in a file's FCB.
 flowchart LR
     S[SFIRST] --> S1["found: A = 0, a made-up entry in the DTA"]
     O[FOPEN / FMAKE] --> O1["A = 0, the FCB marked, no disk access"]
-    W[WRBLK / WRSEQ / WRRND / WRZER] --> W1{CON?}
-    W1 -- yes --> W2["print the DTA up to a ^Z"]
-    W1 -- no --> W3["the data is taken"]
+    W[WRBLK / WRSEQ / WRRND / WRZER] --> W1{which device?}
+    W1 -- CON --> W2["the screen: the DTA up to a ^Z"]
+    W1 -- PRN / LST --> W4["the printer: the DTA up to a ^Z"]
+    W1 -- AUX / NUL --> W3["the data is taken"]
     R[RDBLK] --> R1{CON?}
     R1 -- yes --> R2["typed lines, each with CR LF"]
     R1 -- no --> R3["end of file at once"]
@@ -44,7 +45,9 @@ flowchart LR
 - **SFIRST** finds a device name (not a wildcard like `CO?`). The DTA gets drive 01, the name with a blank
   extension, the device code where the attribute goes (+13), and today's date (+25..+26). SNEXT after it
   finds nothing. COMMAND.COM's `COPY CON X` searches its source like this before it opens it.
-- **Writes** answer A = 0 (WRBLK: HL = the count). CON prints the bytes up to a ^Z.
+- **Writes** answer A = 0 (WRBLK: HL = the count). CON prints the bytes up to a ^Z; PRN and LST send them
+  to the printer the same way (through LSTOUT), so `COPY FILE.TXT PRN` prints a file. AUX goes nowhere: an
+  MSX has no AUX device.
 - **RDBLK from CON** reads whole lines, echoed, and delivers each with CR LF, until it has the count. A ^Z
   typed first on a line is the last byte delivered. After that CON is at its end: later reads deliver
   nothing (A = 1, HL = 0). A ^Z after other keys on a line is an ordinary key.
@@ -61,8 +64,10 @@ by the same line editor BUFIN uses. All in [disk/kernel-errtext.asm](../../kerne
 
 ## Differences from the reference
 
-- PRN, LST and AUX writes are taken and dropped, not sent to the printer or the AUX port.
 - After a device's block call the CF-3300 leaves +28..+30 = $51 $01 $01 and CON's +32 = 1; ours leaves them 0.
+- A device write leaves the FCB's current record (+32) and random record (+33..) alone here; the CF-3300
+  advances them. A WRBLK to a device sends HL bytes here, HL times the record size on the CF-3300 (the
+  same for record size 1, which COPY uses). Tracked as D-DEVRECCOUNT.
 - On the CF-3300 +24's $40 is cleared by any CON read or write; ours clears it only at the ^Z, and uses
   that to know CON is at its end.
 - A line typed past the count asked for loses its tail.

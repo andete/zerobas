@@ -94,7 +94,7 @@ def _runner(machine: str, diska: str | None, symfile: str) -> OmsxRun:
     return OmsxRun(machine=machine, diska=diska, symfile=symfile)
 
 
-def _plug_prefix(args) -> str:
+def _plug_prefix(args, log: str | None = None) -> str:
     """Tcl (prepended to `arm`, so it runs at init before boot) that plugs the
     openMSX `simpl` printer into the printerport and points the printer log at a
     file. With NO printer plugged the printerport presents a status the stock
@@ -103,8 +103,34 @@ def _plug_prefix(args) -> str:
     if not getattr(args, "plug_printer", False):
         return ""
     dev = getattr(args, "printer_device", "simpl")
-    return (f'set printerlogfilename "{args.printer_log}"\n'
+    return (f'set printerlogfilename "{log or args.printer_log}"\n'
             f'catch {{ plug printerport {dev} }}\n')
+
+
+def _printer_logs(args) -> dict:
+    """capture's per-side printer logs: {who: path}, each emptied first; {} without --plug-printer."""
+    if not getattr(args, "plug_printer", False):
+        return {}
+    logs = {who: f"{args.printer_log}.{who}" for who in ("stock", "ours")}
+    for path in logs.values():
+        if os.path.exists(path):
+            os.unlink(path)
+    return logs
+
+
+def _printer_verdict(logs: dict) -> None:
+    """Print whether the two sides' printers received the same bytes. The gate reads PRINTER DIFFERS."""
+    if not logs:
+        return
+    got = {who: (open(p, "rb").read() if os.path.exists(p) else b"") for who, p in logs.items()}
+    s, o = got["stock"], got["ours"]
+    if s == o:
+        print(f"\n  printer: stock {len(s)} B, ours {len(o)} B: IDENTICAL")
+        return
+    k = next((i for i in range(min(len(s), len(o))) if s[i] != o[i]), min(len(s), len(o)))
+    print(f"\n  PRINTER DIFFERS: stock {len(s)} B, ours {len(o)} B, first at byte {k}")
+    print(f"    stock: {s[max(0, k - 8):k + 24]!r}")
+    print(f"    ours : {o[max(0, k - 8):k + 24]!r}")
 
 
 # ---- mode: callseq -------------------------------------------------------------
@@ -378,6 +404,7 @@ def mode_capture(args) -> int:
         if arm_cond is not None and args.arm_cond is None and args.arm_check_addr < 0x4000:
             arm_cond = "![pc_in_slot 0] && " + arm_cond
     arm = _capture_arm(args.at, args.nth, mem, args.arm_addr, arm_cond, at_cond)
+    plogs = _printer_logs(args)
 
     def _body(replay_path: str) -> str:
         """The --settle body. A side that reaches settle WITHOUT hitting the anchor is a
@@ -405,7 +432,8 @@ def mode_capture(args) -> int:
             _TMP_DISKS.append(swap)
         recs = run.run_job(
             _body(tempfile.mktemp(prefix=f"zb_replay_{who}_")),
-            settle=args.settle, timeout=args.timeout, arm=arm,
+            settle=args.settle, timeout=args.timeout,
+            arm=(_plug_prefix(args, plogs[who]) if plogs else "") + arm,
             keys=args.keys, keys_at=args.keys_at, keys2=args.keys2, keys2_at=args.keys2_at,
             swap_at=getattr(args, "swap_at", 0.0), swap_image=swap)
         return recs, run
@@ -513,6 +541,7 @@ def mode_capture(args) -> int:
                 print("    diff runs: " + ", ".join(f"{a:04X}" if a == b else f"{a:04X}-{b:04X}" for a, b in runs))
 
     print(f"\n  register diffs: {', '.join(diffs) if diffs else 'NONE'}")
+    _printer_verdict(plogs)
     if args.expect:
         ok = (args.expect == "same" and not diffs) or (args.expect == "diff" and diffs)
         print(f"\n  EXPECT={args.expect} -> {'PASS' if ok else 'FAIL'}  [falsification check, win #2]")

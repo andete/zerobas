@@ -217,8 +217,8 @@ dskf_fac:
 hkd_frestr:
                 ld      ix, $67D0
                 jp      hkd_calbas
-; dw_con -- CON's write: print the DTA's WRBLK_REQ bytes, up to a ^Z. Each byte comes through P1_BLIT, so a
-; DTA in page 1 is the RAM's. Trashes AF, BC, DE, HL.
+; dw_con -- a device write: the DTA's WRBLK_REQ bytes, up to a ^Z, each to dw_char (the screen, or the printer
+; for PRN / LST). Each byte comes through P1_BLIT, so a DTA in page 1 is the RAM's. Trashes AF, BC, DE, HL.
 dw_con:
                 ld      hl, (DOS_DTAPTR)
                 ld      bc, (WRBLK_REQ)
@@ -235,7 +235,7 @@ dwc_lp:
                 jr      z, dwc_end          ; ^Z: the end of the text
                 push    hl
                 ld      e, a
-                call    conout_body
+                call    dw_char
                 pop     hl
                 pop     bc
                 dec     bc

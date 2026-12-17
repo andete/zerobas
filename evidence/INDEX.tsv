@@ -1432,10 +1432,11 @@ evidence/DEVNX2_zbwrite.out	3a9a30e88a8e	probes/disk/build_devnx_disk.py	--asm d
 evidence/DEVNX3_run1.out	a00370a80ee9	probes/disk/build_devnx_disk.py	--asm devnx3.asm --dos-disk <an MSX-DOS 1 disk>	both,stock	stated	file
 evidence/DEVNX_run1.out	fc027f13d416	probes/disk/build_devnx_disk.py	--dos-disk <an MSX-DOS 1 disk>	both	stated	file
 evidence/DEVNX_run2.out	f3e7c3a4a27a	probes/disk/build_devnx_disk.py	--dos-disk <an MSX-DOS 1 disk>	both	stated	file
+evidence/DEVPRN_printer.out		probes/disk/build_devnx_disk.py	--asm devnx4.asm --dos-disk <an MSX-DOS 1 disk> --out <DEVNX4 IMAGE>		stated	file
 evidence/DFMT_review1.md	ef5e9cb34bf6				n/a	
 evidence/DFMT_review2.md	99e34be703a2				n/a	
 evidence/DISKCARVE_pass4.md	b5862cc84ae2				n/a	
-evidence/DISKVERETRY_trace.out		probes/disk/build_bdosxv_disk.py	--dos-disk <an MSX-DOS 1 disk> --out <IMAGE>		stated	file
+evidence/DISKVERETRY_trace.out	8c57c78bc91f	probes/disk/build_bdosxv_disk.py	--dos-disk <an MSX-DOS 1 disk> --out <IMAGE>		stated	file
 evidence/DKC_bdos_cbios.out	4d8ff72b5ffb	build_bdosx_disk.py			stated	file
 evidence/DKC_dskfmt_cbios.out	4d8ff72b5ffb				unknown	
 evidence/DKC_fmtdos_cbios.out	4d8ff72b5ffb				unknown	
@@ -2579,6 +2580,7 @@ evidence/demonia_trace6.out	e0071c284aaa				unknown
 evidence/demonia_trace7.out	e0071c284aaa				unknown	
 evidence/devbare_knives.py	c3ea8b8f32ce				n/a	
 evidence/devbare_probe.py	c3ea8b8f32ce				n/a	
+evidence/devprn_run.py					n/a	
 evidence/dget_probe.py	57b4558a624a				n/a	
 evidence/dget_run.out	57b4558a624a				unknown	
 evidence/dget_run2.out	57b4558a624a				unknown	
@@ -2634,7 +2636,7 @@ evidence/diskswap.ses	142c792a83a7				unknown
 evidence/diskswap_cf.out	142c792a83a7				unknown	
 evidence/diskswap_zb.out	142c792a83a7				unknown	
 evidence/diskswap_zb_cache.out	3c2709ad8966				unknown	
-evidence/diskveretry_trace.py					n/a	
+evidence/diskveretry_trace.py	8c57c78bc91f				n/a	
 evidence/diskwork_fill_probe.py	0f0accdf2ec1				n/a	
 evidence/diskwork_fill_run.out	0f0accdf2ec1				unknown	
 evidence/diskwrites_probe.py	5c8196da2313				n/a	

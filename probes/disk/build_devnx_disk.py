@@ -67,7 +67,8 @@ def main() -> int:
     ap.add_argument("--tmp-dir", default=probe_tmp.BASE)
     ap.add_argument("--asm", default="devnx.asm",
                     help="the program, a file in probes/disk/ (devnx.asm; devnx2.asm: the rows "
-                         "devnx.asm left open, it queues its own keys; devnx3.asm: SFIRST / SNEXT)")
+                         "devnx.asm left open, it queues its own keys; devnx3.asm: SFIRST / SNEXT; "
+                         "devnx4.asm: record writes to PRN / LST / AUX, with the printer logged)")
     args = ap.parse_args()
 
     done_addr, sig = build(args.dos_disk, args.out, args.tmp_dir, os.path.join(HERE, args.asm))
@@ -91,6 +92,7 @@ PLANS = {
     "devnx.asm": ("--settle 50 --keys2 'AB\\r' --keys2-at 30", "0x0310:0x4c6"),
     "devnx2.asm": ("--settle 60", "0x0310:0x4b1"),
     "devnx3.asm": ("--settle 30", "0x0310:0x1C9"),
+    "devnx4.asm": ("--settle 70 --plug-printer --printer-device logger", "0x0210:0x36"),
 }
 
 

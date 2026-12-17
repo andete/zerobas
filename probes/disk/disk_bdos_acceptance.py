@@ -63,6 +63,9 @@ EXERCISERS = [
     ("DEVNX", "build_devnx_disk.py"),
     ("DEVNX2", "build_devnx_disk.py", ("--asm", "devnx2.asm")),
     ("DEVNX3", "build_devnx_disk.py", ("--asm", "devnx3.asm")),
+    # DEVNX4 (D-DEVPRNOUT): record writes to PRN, LST and AUX with a printer logger plugged on each side; the two
+    # printer logs must match byte for byte (PRN / LST print up to a ^Z, as CON; AUX goes nowhere).
+    ("DEVNX4", "build_devnx_disk.py", ("--asm", "devnx4.asm")),
     # BDOSXV-SEG (D-DISKVEWINDOW): a disk-error handler that switches page 1 through $F368 / $F36B, as an MSX-DOS's
     # console calls do, and answers Retry on each operation's first call: entered with every page on RAM, page 1
     # included (its secondary slot register recorded), it comes back to the disk ROM and the run finishes.
@@ -273,6 +276,12 @@ ALLOWLIST = {
         0x03E4: (0x00, "CON's +32 after its reads: stock 1, ours 0"),
     },
     "DEVNX3": {},
+    # DEVNX4: a device write leaves the FCB's current record and random record alone here; the CF-3300 advances
+    # them (disk/docs/overview/devices.md, "Differences"; D-DEVRECCOUNT). The printer bytes are gated separately.
+    "DEVNX4": {
+        0x0241: (0x00, "PRN's +32 after two WRSEQs: stock 2 (advanced), ours 0"),
+        0x0242: (0x00, "PRN's +33 after WRBLK of 10: stock $0A (RR advanced), ours 0"),
+    },
     # BDOSXV: a Retry on the references calls DSKIO with media byte $00, refused before any disk access, so the
     # handler's second call gets C = $0C | write; ours repeats the transfer and the error, so C repeats the first
     # call's code. zerobas keeps the working Retry on purpose (disk/docs/bdos/WRABS.md, "Retry";
@@ -350,6 +359,9 @@ def gate(name: str, mode: str, rc: int, out: str, argv: list[str]) -> tuple[bool
             klass = next((l.strip() for l in out.splitlines() if "miss class:" in l), "")
             return False, ("MISALIGNED — a side never reached the anchor "
                            "(fix --arm/--nth)" + (f"  [{klass}]" if klass else ""))
+        if "PRINTER DIFFERS" in out:
+            mp = re.search(r"PRINTER DIFFERS.*", out)
+            return False, mp.group(0)
         keys_at = _flag_val(argv, "--keys-at", 0.0, float)
         m = re.search(r"ALIGNED:.*?stock t=([\d.]+), ours t=([\d.]+)", out)
         anchor_t = min(float(m.group(1)), float(m.group(2))) if m else None

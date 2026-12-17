@@ -658,6 +658,13 @@ dnb:
 dnb_ok:
                 or      a                   ; Cy = 0
                 ret
+; dw_char -- one byte of a device write (dw_con, disk/kernel.asm): E to the screen when the device in
+; P1_DEST + 1 is CON (0), else to the printer. BC, DE, HL kept by both.
+dw_char:
+                ld      a, (P1_DEST + 1)
+                or      a
+                jp      z, conout_body
+                jp      lstout_body
                 IF ($ > FDC_WIN_LO)
 CODE_RUNS_INTO_THE_FDC_WINDOW: equ code_below_the_window_must_end_at_FDC_WIN_LO
                 ENDIF

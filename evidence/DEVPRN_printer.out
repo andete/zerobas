@@ -1,0 +1,75 @@
+# DEVPRN printer (D-DEVPRNOUT, 2026-12-17): what record writes to PRN / LST / AUX send to the printer port.
+# command: python3 probes/disk/build_devnx_disk.py --asm devnx4.asm --dos-disk <an MSX-DOS 1 disk> --out <DEVNX4 IMAGE>
+# command: python3 evidence/devprn_run.py <IMAGE> <MACHINE> 60
+# The COPY image: the same DOS disk plus HELLO.TXT (295 bytes: "LINE nn THE QUICK BROWN FOX" CR LF x10, "END" CR LF)
+# and an AUTOEXEC.BAT of MODE 32 / COPY HELLO.TXT PRN / COPY HELLO.TXT LST.
+# Gated: make bdos-acceptance (row DEVNX4: the two printer logs must be identical; disk_probe_diff.py capture
+# --plug-printer keeps one log per side).
+#
+# Findings (CF-3300): a record write to PRN or LST prints the DTA up to a ^Z, as CON does on the screen; a record
+# with no ^Z prints all 128 bytes; WRBLK prints HL x the record size. AUX prints nothing, on the printer or the
+# screen (all three machines). Every call answers A = 0.
+# Before the fix ours printed nothing for any of them (printer: b''), on both of our machines.
+# An earlier build of devnx4.asm used record size 5 and WRBLK of 2 records ("QRSTU" "VWXYZ"): the CF-3300 printed
+# all 10 bytes, ours (after the fix) "QR" -- HL bytes, not HL x the record size (D-DEVRECCOUNT). The probe now
+# uses record size 1, which COPY uses and on which all machines agree.
+
+=== DEVNX4, National_CF-3300 (after the fix)
+PC=0200 SP=D529 AF=A594 BC=0000 DE=02B0 HL=021B
+outv: 00 00 00 00 00 00 00 00 00 00 00 EE EE EE EE EE A5 
+|A>DEVNX                         |
+|.                               |
+
+printer: b'PA\r\n01234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567QRSTUVWXYZLA\r\n'
+
+=== DEVNX4, National_CF-3300_ZEROBASDISK (after the fix)
+PC=0200 SP=D529 AF=A542 BC=0000 DE=02B0 HL=021B
+outv: 00 00 00 00 00 00 00 00 00 00 00 EE EE EE EE EE A5 
+|A>DEVNX                         |
+|.                               |
+
+printer: b'PA\r\n01234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567QRSTUVWXYZLA\r\n'
+
+=== DEVNX4, C-BIOS_MSX1_EU_REPACK_DISK (after the fix)
+PC=0200 SP=D529 AF=A542 BC=0000 DE=02B0 HL=021B
+outv: 00 00 00 00 00 00 00 00 00 00 00 EE EE EE EE EE A5 
+|A>DEVNX                         |
+|.                               |
+
+printer: b'PA\r\n01234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567QRSTUVWXYZLA\r\n'
+
+=== COPY, National_CF-3300 (after the fix)
+PC=0D7D SP=DBDC AF=FFAC BC=00FF DE=00C3 HL=F3DE
+outv: 23 D5 DD E1 D1 F1 E3 D9 08 FD E5 F1 DD E5 E1 CD 7E 
+|A>COPY HELLO.TXT PRN            |
+|       1 file copied            |
+|A>COPY HELLO.TXT LST            |
+|       1 file copied            |
+|A>                              |
+|A>.                             |
+
+printer: b'LINE 00 THE QUICK BROWN FOX\r\nLINE 01 THE QUICK BROWN FOX\r\nLINE 02 THE QUICK BROWN FOX\r\nLINE 03 THE QUICK BROWN FOX\r\nLINE 04 THE QUICK BROWN FOX\r\nLINE 05 THE QUICK BROWN FOX\r\nLINE 06 THE QUICK BROWN FOX\r\nLINE 07 THE QUICK BROWN FOX\r\nLINE 08 THE QUICK BROWN FOX\r\nLINE 09 THE QUICK BROWN FOX\r\nEND\r\nLINE 00 THE QUICK BROWN FOX\r\nLINE 01 THE QUICK BROWN FOX\r\nLINE 02 THE QUICK BROWN FOX\r\nLINE 03 THE QUICK BROWN FOX\r\nLINE 04 THE QUICK BROWN FOX\r\nLINE 05 THE QUICK BROWN FOX\r\nLINE 06 THE QUICK BROWN FOX\r\nLINE 07 THE QUICK BROWN FOX\r\nLINE 08 THE QUICK BROWN FOX\r\nLINE 09 THE QUICK BROWN FOX\r\nEND\r\n'
+
+=== COPY, National_CF-3300_ZEROBASDISK (after the fix)
+PC=0D6E SP=DBE2 AF=0042 BC=00FF DE=00C3 HL=0307
+outv: 23 D5 DD E1 D1 F1 E3 D9 08 FD E5 F1 DD E5 E1 CD 7E 
+|A>COPY HELLO.TXT PRN            |
+|       1 file copied            |
+|A>COPY HELLO.TXT LST            |
+|       1 file copied            |
+|A>                              |
+|A>.                             |
+
+printer: b'LINE 00 THE QUICK BROWN FOX\r\nLINE 01 THE QUICK BROWN FOX\r\nLINE 02 THE QUICK BROWN FOX\r\nLINE 03 THE QUICK BROWN FOX\r\nLINE 04 THE QUICK BROWN FOX\r\nLINE 05 THE QUICK BROWN FOX\r\nLINE 06 THE QUICK BROWN FOX\r\nLINE 07 THE QUICK BROWN FOX\r\nLINE 08 THE QUICK BROWN FOX\r\nLINE 09 THE QUICK BROWN FOX\r\nEND\r\nLINE 00 THE QUICK BROWN FOX\r\nLINE 01 THE QUICK BROWN FOX\r\nLINE 02 THE QUICK BROWN FOX\r\nLINE 03 THE QUICK BROWN FOX\r\nLINE 04 THE QUICK BROWN FOX\r\nLINE 05 THE QUICK BROWN FOX\r\nLINE 06 THE QUICK BROWN FOX\r\nLINE 07 THE QUICK BROWN FOX\r\nLINE 08 THE QUICK BROWN FOX\r\nLINE 09 THE QUICK BROWN FOX\r\nEND\r\n'
+
+=== COPY, C-BIOS_MSX1_EU_REPACK_DISK (after the fix)
+PC=0CE0 SP=DBE8 AF=0042 BC=0000 DE=FBF0 HL=FBF0
+outv: C9 4E 23 66 69 E9 3A E0 F3 E6 BF 18 05 3A E0 F3 F6 
+|A>COPY HELLO.TXT PRN            |
+|       1 file copied            |
+|A>COPY HELLO.TXT LST            |
+|       1 file copied            |
+|A>                              |
+|A>.                             |
+
+printer: b'LINE 00 THE QUICK BROWN FOX\r\nLINE 01 THE QUICK BROWN FOX\r\nLINE 02 THE QUICK BROWN FOX\r\nLINE 03 THE QUICK BROWN FOX\r\nLINE 04 THE QUICK BROWN FOX\r\nLINE 05 THE QUICK BROWN FOX\r\nLINE 06 THE QUICK BROWN FOX\r\nLINE 07 THE QUICK BROWN FOX\r\nLINE 08 THE QUICK BROWN FOX\r\nLINE 09 THE QUICK BROWN FOX\r\nEND\r\nLINE 00 THE QUICK BROWN FOX\r\nLINE 01 THE QUICK BROWN FOX\r\nLINE 02 THE QUICK BROWN FOX\r\nLINE 03 THE QUICK BROWN FOX\r\nLINE 04 THE QUICK BROWN FOX\r\nLINE 05 THE QUICK BROWN FOX\r\nLINE 06 THE QUICK BROWN FOX\r\nLINE 07 THE QUICK BROWN FOX\r\nLINE 08 THE QUICK BROWN FOX\r\nLINE 09 THE QUICK BROWN FOX\r\nEND\r\n'

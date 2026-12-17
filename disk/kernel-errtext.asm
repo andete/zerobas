@@ -383,8 +383,9 @@ dev_open:
                 ld      hl, 0
                 jr      dw_done
 ; dev_wr128 / dev_wr -- a record write's first act: IX := DE, the FCB. A device FCB (+24 bit 7) is answered
-; here, for the body's caller: CON prints the DTA, WRBLK_REQ bytes (dev_wr128: 128), up to a ^Z; A 0, HL the
-; count. A file goes on to fcb_drv.
+; here, for the body's caller: CON prints the DTA, WRBLK_REQ bytes (dev_wr128: 128), up to a ^Z; PRN and LST
+; send the same bytes to the printer, as the CF-3300 does; AUX and NUL take them. A 0, HL the count. A file goes
+; on to fcb_drv. Evidence: evidence/DEVPRN_printer.out.
 dev_wr128:
                 ld      hl, 128
                 ld      (WRBLK_REQ), hl
@@ -396,8 +397,10 @@ dev_wr:
                 pop     hl                  ; the body's return: answered here
                 ld      a, (ix+24)
                 inc     a
-                and     $3F                 ; Z: CON ($FF, or $BF after its read's ^Z)
-                call    z, dw_con
+                and     $3F                 ; CON 0 ($FF, or $BF after its read's ^Z), PRN $3C, LST $3D
+                ld      (P1_DEST + 1), a    ; the device, for dw_char (the bounce word is idle here)
+                cp      $3E                 ; C: CON, PRN or LST; AUX and NUL print nothing
+                call    c, dw_con
                 ld      hl, (WRBLK_REQ)
 dw_done:
                 jp      clr_f306            ; A 0, $F306 0
