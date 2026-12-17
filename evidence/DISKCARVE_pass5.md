@@ -8,12 +8,20 @@ D-DEVRECCOUNT (a device write's CR / RR and WRBLK's record size, ~25 B) and D-CO
 (evidence/copyruns/wrrun_parked.patch, ~79 B). This pass spends the fourth pass's measured reserve
 (evidence/DISKCARVE_pass4.md) where it lands in that region.
 
-## Applied (commits 17e731a3b, bc3750761)
+## Applied (commits 17e731a3b, bc3750761, 40ad94a9f, and step 4)
 | step | change | $75A5 pad |
 |---|---|---|
 | 1 | FILES and COPY's wildcard walk step the search cursor through fr_entry, as SNEXT does (srch_top / srch_entry / dsm_bump); df_entptr gone. Also $5C11 1 -> 20, $7FC0 +3 | 0 -> 19 |
 | 2a | bios_in to the $50E0 pad, hkf_io to the $509F pad (scratch defragment, one rebuild per move) | 19 -> 33 |
 | 2b | ft_blk: one FILTAB lookup for dbk_have, ms_blk, hkk_open_check ($5C11 20 -> 16) | 33 -> 37 |
+
+| 3 | RDRND / WRRND on SEQREAD's positioner (srd_pos), WRRND's sector held (commit 40ad94a9f; evidence/WRRND_fdc.out: the CF-3300 holds it too). Frees 84 B below the FDC window | 37 |
+| 4 | ms_bins (40 B) and bdd_retry (38 B) moved below the FDC window | 37 -> 113 |
+
+The $7FC0 pad was over-counted until step 4: tools/disk_rom_map.py measured the zero run before $7FC0, which takes
+in the 64 dead bytes of the FDC window ($7F80..$7FBF). Real figures: 13 B before step 3, 97 after (40ad94a9f's
+message says 77 -> 161). A first step 4 moved four blocks (152 B) and the wall check refused the image (59 bytes in
+the window); ms_pard and hk_errp went back. The map now measures that pad from $7F80: 16 B are left there.
 
 Rejected on review: the defragment also moved bcs_old to the $77B8 pad. bcs_old lies inside br6_tmpl ..
 br6_end, which is copied to page-3 RAM: the RAM copy's jump would have landed in the ROM. Put back.
@@ -27,7 +35,5 @@ first 16 names, as on the CF-3300.
 ## Left in the reserve
 | candidate | B | region | why not yet |
 |---|---|---|---|
-| RDRND / WRRND through SEQREAD's positioner (srd_pos) | ~103 | $607B..$75A5 | changes behaviour (a WRRND inside the chain holds its sector until FCLOSE; FCB +15 0); settle by counting the CF-3300's FDC writes |
-| all WRRND through WRBLK | ~55 | the same | the same question |
 | one root-directory walker for fat_find / fat_dir_create / fren_wild | ~103 | several | +28% steps on a full root's miss |
 | hke_pr equ fmt_pr | 9 | $47D1..$4E4B | interrupts and $F237 differ |

@@ -474,61 +474,16 @@ bdd_hand:
                 ld      a, c                ; the answer
                 pop     bc                  ; B = 1, C = the code | write: what Ignore returns
                 dec     a
-                jr      z, bdd_retry        ; 1 Retry
+                jp      z, bdd_retry        ; 1 Retry
                 jp      p, $0000            ; 2 Abort: the warm boot
                 call    bdd_nr              ; Ignore on a NOT-READY read into the directory buffer is a
-                jr      z, bdd_retry        ; Retry, as the CF-3300 (it asks again, for ever); A = $FF either way
+                jp      z, bdd_retry        ; Retry, as the CF-3300 (it asks again, for ever); A = $FF either way
                 pop     hl                  ; 0 Ignore: A = $FF already
                 pop     hl
                 pop     de
                 pop     hl
                 or      a                   ; Cy = 0, A = $FF: "ignored"
                 ret
-bdd_retry:
-                pop     af
-                pop     bc
-                pop     de
-                pop     hl
-; bdos_dskio: dskio for the BDOS's own transfers (write_sector, dskio_calslt -> read_sector, RDABS / WRABS; never the
-; published $4010, whose raw codes PHYDIO and Disk BASIC expect). Same interface as dskio. On an error, when a
-; disk-error handler is installed (DISKVE ($F323) names a cell holding its address; init zeroes the high byte under
-; BASIC (install_basic_hooks), MSX-DOS's own leaves $D609) the handler is entered as on the CF-3300 (black box):
-; A = the drive, B = 1, C = DSKIO's code | 1 for a write. Its answer in C: 1 Retry (the same transfer again), 2 Abort (a
-; warm boot: the CF-3300 lands at COMMAND.COM's prompt), 0 Ignore: Cy = 0 with A = $FF (dskio's own success leaves
-; A = 0), so FMAKE carries on and RDABS / WRABS tell the two apart. With no handler: dskio's result, every register
-; as it left it (BASIC's route).
-; Evidence: evidence/AE_fbdrvtbl.out, evidence/AE_fberrp.out, evidence/XE2_ign_stock.out,
-;   evidence/XE3_stock.out, evidence/XE4_scr_stock.out.
-bdos_dskio:
-                push    hl
-                push    de
-                push    bc
-                push    af
-                call    dskio
-                jr      nc, bdd_drop
-                push    af
-                ; A failed transfer (a disk taken out, write-protected, unreadable): the next mount loads in full, not the 2-second skip.
-                ; IMG_ST only: FAT_SECPERCLUS stays, since an Ignore lets the operation carry on with its geometry. A dirty image (bit 7)
-                ; stays dirty, so a failed write-back is written again by the next img_flush, and the full mount keeps it rather than
-                ; read the disk's older FAT over it.
-                ld      a, (IMG_ST)
-                and     $80
-                ld      (IMG_ST), a
-                ld      a, (DISKVE + 1)     ; the key: a handler cell outside page 0
-                or      a
-                jr      nz, bdd_hand
-                pop     af
-bdd_drop:                                   ; drop the saved inputs, nothing else touched
-                inc     sp
-                inc     sp
-                inc     sp
-                inc     sp
-                inc     sp
-                inc     sp
-                inc     sp
-                inc     sp
-                ret
-
 ; seldsk_set: BDOS $0E SELDSK: E = the drive (0 A:, 1 B:) -> A = the logical-drive count (DRVCNT, $F347). The drive is stored in
 ; $F247 (CURDRV_CELL) as on the CF-3300 (measured), so CURDRV answers it. An E past the count leaves $F247
 ; alone (not measured on the reference). Every register but A / F kept.

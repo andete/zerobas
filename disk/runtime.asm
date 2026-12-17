@@ -663,6 +663,76 @@ CODE_RUNS_INTO_THE_FDC_WINDOW: equ code_below_the_window_must_end_at_FDC_WIN_LO
                 IF (FDC_WIN_HI - $7FC0)
 FDC_WIN_PIN_IS_LITERAL: equ the_pin_below_is_FDC_WIN_HI_spelled_out_for_the_placer_and_the_wall_check
                 ENDIF
+; ms_bins -- H.BINS, SAVE tokenised. Contract: disk/docs/hooks/H.BINS.md. The file is $FF, then the text from
+; TXTTAB up to VARTAB (its $0000 end link included). HL kept.
+ms_bins:
+                ei
+                push    hl
+                ld      hl,(PTRFIL)
+                call    ms_row
+                ld      a,$FF               ; the tokenised file's marker
+                ld      hl,(TXTTAB)
+msb_lp:
+                push    hl
+                call    dout_put
+                pop     hl
+                ld      de,(VARTAB)
+                or      a
+                sbc     hl,de
+                add     hl,de
+                ld      a,(hl)
+                inc     hl
+                jr      c,msb_lp
+                call    msc_fin
+                call    ms_close
+                pop     hl
+                jp      ms_iy2              ; BASIC's return word: past its own code for a device it lacks
+
+bdd_retry:
+                pop     af
+                pop     bc
+                pop     de
+                pop     hl
+; bdos_dskio: dskio for the BDOS's own transfers (write_sector, dskio_calslt -> read_sector, RDABS / WRABS; never the
+; published $4010, whose raw codes PHYDIO and Disk BASIC expect). Same interface as dskio. On an error, when a
+; disk-error handler is installed (DISKVE ($F323) names a cell holding its address; init zeroes the high byte under
+; BASIC (install_basic_hooks), MSX-DOS's own leaves $D609) the handler is entered as on the CF-3300 (black box):
+; A = the drive, B = 1, C = DSKIO's code | 1 for a write. Its answer in C: 1 Retry (the same transfer again), 2 Abort (a
+; warm boot: the CF-3300 lands at COMMAND.COM's prompt), 0 Ignore: Cy = 0 with A = $FF (dskio's own success leaves
+; A = 0), so FMAKE carries on and RDABS / WRABS tell the two apart. With no handler: dskio's result, every register
+; as it left it (BASIC's route).
+; Evidence: evidence/AE_fbdrvtbl.out, evidence/AE_fberrp.out, evidence/XE2_ign_stock.out,
+;   evidence/XE3_stock.out, evidence/XE4_scr_stock.out.
+bdos_dskio:
+                push    hl
+                push    de
+                push    bc
+                push    af
+                call    dskio
+                jr      nc, bdd_drop
+                push    af
+                ; A failed transfer (a disk taken out, write-protected, unreadable): the next mount loads in full, not the 2-second skip.
+                ; IMG_ST only: FAT_SECPERCLUS stays, since an Ignore lets the operation carry on with its geometry. A dirty image (bit 7)
+                ; stays dirty, so a failed write-back is written again by the next img_flush, and the full mount keeps it rather than
+                ; read the disk's older FAT over it.
+                ld      a, (IMG_ST)
+                and     $80
+                ld      (IMG_ST), a
+                ld      a, (DISKVE + 1)     ; the key: a handler cell outside page 0
+                or      a
+                jp      nz, bdd_hand
+                pop     af
+bdd_drop:                                   ; drop the saved inputs, nothing else touched
+                inc     sp
+                inc     sp
+                inc     sp
+                inc     sp
+                inc     sp
+                inc     sp
+                inc     sp
+                inc     sp
+                ret
+
                 ds      $7FC0 - $, $00      ; FDC_WIN_HI: skip OVER the dead FDC window
 ; fw_done -- fren_wild's end (disk/kernel.asm): [idx][cnt] and the frame dropped; A =
 ; $FF when nothing was renamed, else 0.

@@ -60,8 +60,14 @@ def pads() -> list[tuple[str, int, int]]:
     return out
 
 
+FDC_WIN = (0x7F80, 0x7FC0)      # the FDC's registers: never room, though the image holds zeros there
+
+
 def run_before(rom: bytes, addr: int) -> int:
-    """Length of the $00 run ending immediately before `addr`."""
+    """Length of the $00 run ending immediately before `addr`. The pad that ends at the window's top ($7FC0)
+    is measured below the window: its zeros are not room."""
+    if addr == FDC_WIN[1]:
+        addr = FDC_WIN[0]
     i = addr - BASE - 1
     n = 0
     while i >= 0 and rom[i] == 0:

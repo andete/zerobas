@@ -216,31 +216,6 @@ st_de:
                 ; scratch in init.asm (disk/docs/overview/ram-sharing.md).
                 include "basic/fatio-body.inc"
 
-; ms_bins -- H.BINS, SAVE tokenised. Contract: disk/docs/hooks/H.BINS.md. The file is $FF, then the text from
-; TXTTAB up to VARTAB (its $0000 end link included). HL kept.
-ms_bins:
-                ei
-                push    hl
-                ld      hl,(PTRFIL)
-                call    ms_row
-                ld      a,$FF               ; the tokenised file's marker
-                ld      hl,(TXTTAB)
-msb_lp:
-                push    hl
-                call    dout_put
-                pop     hl
-                ld      de,(VARTAB)
-                or      a
-                sbc     hl,de
-                add     hl,de
-                ld      a,(hl)
-                inc     hl
-                jr      c,msb_lp
-                call    msc_fin
-                call    ms_close
-                pop     hl
-                jp      ms_iy2              ; BASIC's return word: past its own code for a device it lacks
-
 ; ms_binl -- H.BINL: LOAD of a tokenised file, after ms_nulo opened it (DISK_FCB_NAME; +7 = $80 sent BASIC
 ; here). The program goes to TXTTAB and VARTAB := its end, then the statement ends through a direct-mode
 ; line (hd_line): `:CLEAR` for LOAD (FILNAM+0 = 0), `:RUN` for LOAD ,R (FILNAM+0 = $FF). Why not the
