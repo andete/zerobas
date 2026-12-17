@@ -122,9 +122,6 @@ fdc_read_phys:
 fdc_rp_attempt:
                 call    fdc_seek        ; seek to target track
                 ; issue read-sector and transfer the data
-                ld      a, c
-                ld      (FDC_SECTOR), a
-                ld      hl, (FDC_DEST)  ; reload buffer start each attempt
                 ld      a, CMD_READ
                 call    fdc_xfer
                 jr      nc, fdc_io_done ; success: Cy = 0, HL = buffer + 512
@@ -289,9 +286,6 @@ fdc_wp_attempt:
                 call    fdc_wp_chkrdy   ; CY, A=2 when the drive is not ready
                 jr      c, fdc_io_done
                 ; issue write-sector and transfer the data
-                ld      a, c
-                ld      (FDC_SECTOR), a
-                ld      hl, (FDC_DEST)  ; reload buffer start each attempt
                 ld      a, CMD_WRITE
                 call    fdc_xfer
                 jp      nc, fdc_io_done ; success: Cy = 0, HL = buffer + 512
@@ -315,9 +309,9 @@ fdc_st_loop:
                 ret
 
 ; drv_select's text (kernel.asm).
-dsl_text_1:     db      "Insert diskette for drive ",0
+dsl_text_1:     db      13,10,"Insert diskette for drive ",0
 dsl_text_2:     db      ":",13,10,"and strike a key when ready",0     ; the wait comes before the CR LF
-dsl_text_nl:    db      13,10,0
+dsl_text_nl     equ     disk_crlf
 ; wroe_ext -- WRBLK's chain extension (wroe_need_extend, kernel.asm): the new cluster's EOC
 ; mark and the link from the previous cluster. Both only dirty the RAM image; the FAT goes
 ; out once, at the end of the WRBLK call (rrnd_finish -> img_flush), as the CF-3300.
@@ -708,9 +702,8 @@ rrs_st:
 ; published warm start (MSX2 TH ch. 2), in the main ROM's slot (EXPTBL's first byte -- an
 ; expanded slot 0 too). Never returns: READYR rebuilds the stack and prints the prompt.
 cc_basic:
-                ld      iy, (EXPTBL - 1)    ; IYh = the main ROM's slot
                 ld      ix, $409B           ; READYR
-                jp      CALSLT
+                jp      calbak              ; CALSLT, IYh = the main ROM's slot
 ; rnd_loc -- the row's random record +33..36 := GP_RECNO (32 bits; out: DE = row+33). LOC is
 ; the row's random record, where the CF-3300's FCB keeps it (+33 = 2 after `GET#1,2`), read
 ; unsigned by main's LOC and by the bare GET / PUT form. ms_dget sets it to n - 1 before the

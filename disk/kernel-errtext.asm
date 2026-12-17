@@ -116,26 +116,20 @@ hrunc_h:
                 ; --- the claims, in the CF-3300's moments (disk/docs/overview/boot-and-init.md, oracle):
                 ; H.RUNC claims to DOS_RESV_TOP ($DF93), the HIMEM MSX-DOS runs with; only Disk BASIC's start takes the
                 ; last piece, to $DE77 (CTRL held at power-on: the one-drive $E48D). Disk BASIC starts when init_p2
-                ; returns; MSX-DOS never returns from it, so the DOS path keeps $DF93. CTRL is read here, before init_p2,
-                ; while the key is still down (not after a date prompt); its HIMEM waits on the stack.
-                ld      a, 6
-                call    $0141               ; SNSMAT row 6, bit 1 low = CTRL held
-                and     $02
-                ld      hl, DISK_HIMEM - GETWRK_AREA    ; offsets: layout_rebuild adds CLAIM_D
-                jr      nz, hrh_him
-                ld      hl, CTRL_HIMEM - GETWRK_AREA
-hrh_him:
+                ; returns; MSX-DOS never returns from it, so the DOS path keeps $DF93. CTRL is the one set_ramad sampled
+                ; at INIT, while the key is still down (not after a date prompt), and kept in DRVCNT.
     IF DISK_HIMEM + 62 + 6*37 > $DF93
                 db      SIX_FCB_SLOTS_PAST_DOS_RESV_TOP     ; the slots must end at DOS_RESV_TOP, as the CF's
     ENDIF
     IF CTRL_HIMEM + 62 + 5*37 > FAT_IMG                     ; CTRL's slots 1-5 must lie below the image
                 db      CTRL_SLOTS_1_5_OVERLAP_THE_FAT_IMAGE
     ENDIF
-                push    hl                  ; Disk BASIC's HIMEM, for when init_p2 returns
                 ld      hl, DOS_RESV_TOP - GETWRK_AREA
                 call    layout_rebuild      ; the H.RUNC claim: MSX-DOS runs with $DF93 (- N)
                 call    init_p2             ; MSX-DOS: no return. Otherwise BASIC is next --
-                pop     hl
+                call    dout_slot0          ; CLAIM_D + the HIMEM offset (DRVCNT: CTRL at set_ramad) + 25
+                ld      de, -(62 - 37)
+                add     hl, de
                 ; (falls into hrunc_tail; reached only by hook_tab's H_RUNC row, by label.)
 ; hrunc_tail -- hrunc_h's end. The last claim, then FCB #1's mode := 0 (closed: it held the RAM's $FF fill, and
 ; MS-BASIC's start-up would otherwise treat #1 and #0 as cassette files -- 5 s each, interrupts off, the motor
@@ -148,7 +142,7 @@ hrunc_tail:
                 ld      a, $C9              ; $F368 / $F36B: RET under BASIC, the address kept, as the
                 ld      (WA_JMPTAB), a      ; CF-3300 leaves them (its bodies live in RAM BASIC may take
                 ld      (WA_JMPTAB + 3), a  ; with CLEAR); install_dos_env makes them JPs for MSX-DOS
-                call    layout_rebuild      ; the last claim; DE = FCB #1
+                call    lr_abs              ; the last claim; DE = FCB #1
                 xor     a
                 ld      (de), a             ; FCB #1's mode := 0 (closed)
                 ; BUF+9 := 0, RUN"AUTOEXEC.BAS, 0 and the trampoline behind it (BASIC reads to the 0), for either

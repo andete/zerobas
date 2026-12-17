@@ -418,6 +418,11 @@ fat_rootsecs:
 fdc_xfer:
                 push    bc
                 push    de
+                ld      b, a
+                ld      a, c
+                ld      (FDC_SECTOR), a     ; C = the sector
+                ld      a, b
+                ld      hl, (FDC_DEST)
 fx_issue:
                 ld      (FDC_STATUS), a     ; the command
                 push    af

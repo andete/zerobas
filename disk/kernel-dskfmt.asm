@@ -34,20 +34,6 @@ dskfmt_body:
                 ret     c                   ; not enough memory
                 ld      (ix+0), e
                 call    img_inval           ; a new disk's FAT from here on (A, F only)
-                ld      a, e
-                add     a, a
-                add     a, a
-                add     a, a
-                sub     e                   ; x 7
-                ld      e, a
-                ld      d, 0
-                ld      hl, fmt_geo
-                add     hl, de
-                push    ix
-                pop     de
-                inc     de
-                ld      bc, 7
-                ldir                        ; +1..7 := the choice's row
                 call    fmt_buf
                 ex      de, hl              ; DE = the image
                 ld      hl, fmt_head
@@ -102,31 +88,25 @@ ft_40:
                 ld      a, (ix+0)
                 add     a, '1'
                 ld      (ix+FMT_BUF+8), a   ; "MSX_0N", N = the choice (fmt_boot + 8)
-                push    ix
-                pop     de
-                inc     de                  ; DE = the row
-                ld      bc, fmt_off
-fs_bpb:
+                ld      a, (ix+0)
+                and     1
+                inc     a
+                ld      (ix+FMT_BUF+26), a  ; heads: 1, 2, 1, 2
+                ld      a, (ix+0)
+                sub     2
+                jr      nc, fs_med
+                add     a, 6                ; the media's index: 4 $FC, 5 $FD, 0 $F8, 1 $F9
+fs_med:
                 push    hl
-                ld      a, (bc)
-                add     a, l
-                ld      l, a
-                adc     a, h
-                sub     l
-                ld      h, a                ; HL = the sector + the field's offset
-                ld      a, (de)
-                ld      (hl), a
+                ld      de, 11
+                add     hl, de
+                call    fmd_idx             ; +11 .. +23, fat_media's BPB
                 pop     hl
-                inc     de
-                inc     bc
-                ld      a, c
-                cp      low (fmt_off + 7)   ; the low byte only: fmt_off must not straddle a page
-                jr      nz, fs_bpb
                 inc     h
                 inc     h                   ; sector 1: FAT 1
                 ld      b, 2
 fs_fat:
-                ld      a, (ix+5)
+                ld      a, (ix+FMT_BUF+21)
                 ld      (hl), a             ; the media ID
                 inc     hl
                 ld      (hl), $FF
@@ -134,7 +114,7 @@ fs_fat:
                 ld      (hl), $FF
                 dec     hl
                 dec     hl
-                ld      a, (ix+6)
+                ld      a, (ix+FMT_BUF+22)
                 add     a, a
                 add     a, h
                 ld      h, a                ; + the FAT's size: FAT 2
@@ -144,7 +124,7 @@ fs_fat:
                                             ; (the largest system area) even where data starts at 9 or 12
                                             ; (measured, all four choices)
                                             ; Evidence: evidence/fmtfill_ref.out.
-                ld      c, (ix+5)           ; the media ID: DSKIO seats the sectors by it
+                ld      c, (ix+FMT_BUF+21)  ; the media ID: DSKIO seats the sectors by it
                 xor     a
                 ld      d, a
                 ld      e, a                ; DE = 0
@@ -217,13 +197,6 @@ fr_put:
                 dec     c
                 jr      nz, fmt_rle
                 ret
-; each choice's BPB fields, in fmt_off's order: sectors / cluster, root entries,
-; total sectors, the media ID, sectors / FAT, sides (the CF-3300's, measured)
-fmt_geo:
-                db      1, 64, $68, $01, $FC, 2, 1
-                db      2, 112, $D0, $02, $FD, 2, 2
-                db      2, 112, $D0, $02, $F8, 2, 1
-                db      2, 112, $A0, $05, $F9, 3, 2
 ; the track: the index gap (80 x $4E), sync, the index mark ($F6 writes C2, then
 ; $FC), gap 1 -- the WD2793 data sheet's Write Track bytes
 fmt_head:

@@ -3,7 +3,7 @@
 ; Part of zerobas-disk, included by disk.asm (build with `pasmo -I disk`).
 ; Page-3 RAM templates and bodies: the console entries (conout_body, dirio_in_body,
 ; const_body, conin_line_body); the int_h_hiram template (the live $0038 handler) with
-; the br_* bridge templates that share its RAM block; dos_handoff; install_dos_env;
+; the br_* bridge templates that share its RAM block; dos_go; install_dos_env;
 ; relocated FCB and file-size helpers; gdp_ext.
 ; CLEAN-ROOM: every constant, address and algorithm here traces to a public source
 ; or a black-box oracle probe; nothing is derived from disassembly. See zerobas's disk/PROVENANCE.md.
@@ -389,7 +389,7 @@ br_back_di_tmpl:
                 ret
 int_h_hiram_end:
 
-; --- dos_handoff — DOS-only $F338 default + the step-7 "load the system" call ---
+; --- dos_go — DOS-only $F338 default + the step-7 "load the system" call ---
 ; COMMAND.COM's startup branches on $F338 (observed: a read at PC $C26B): 0 = "no AUTOEXEC
 ; -> prompt", nonzero -> the wrong path (SELDSK/loop). Stock's disk ROM clears $F338 at boot,
 ; so it is defaulted to 0 just before the boot sector's step-7 entry. $F338 is dual-purpose
@@ -406,20 +406,23 @@ int_h_hiram_end:
 ; each line's CR/LF through BDOS $05 LSTOUT (2 extra calls per file). Stock zeroes it once in
 ; this boot phase (black-box write at $57BE, docs/archive/disk/tier2-m27-lstout-spec.md);
 ; COMMAND.COM's own save/restore keeps it 0 afterwards.
-; Both entries mark BASENT_REQ for the duration; a disk that returns puts the old value back.
-; CALL SYSTEM (hk_system, kernel-basent.asm) enters at dos_handoff_keep: the CF-3300 returns
-; to MSX-DOS without clearing the screen. The mark is DOS_TRY, not DOS_SIG: a boot code that
+; dos_go is step 7 for INIT and CALL SYSTEM (hk_system, kernel-basent.asm): RAM into page 0, the page-0
+; vectors and the $F368 table, IX = the drive-A DPB, then the boot call; a data disk returns and page 0 is
+; the BIOS again. INIT clears the screen first (dos_clear_screen); the CF-3300 returns to MSX-DOS from
+; CALL SYSTEM without clearing it. boot_callc marks BASENT_REQ for the call; a disk that returns puts the
+; old value back. The mark is DOS_TRY, not DOS_SIG: a boot code that
 ; cannot open MSXDOS.SYS jumps to $4022 from INSIDE this call, and $4022 must tell that apart
 ; from MSX-DOS's own `BASIC`. DOS_SIG is set when MSX-DOS really starts: MSXDOS.SYS calls
 ; $50A9 (w50a9_stub, kernel.asm), which no failing boot code does.
 ; Evidence: evidence/bootdate_run.out, evidence/callsystem_warm.out.
-dos_handoff:
-                call    dos_clear_screen    ; blank BASIC banner + home cursor (below)
+dos_go:
+                di
+                call    page0_ram_in
+                call    lay_page0_env
+                ld      ix,(DPBLIST)
+                call    dos_handoff_keep
+                jp      page0_ram_out
 dos_handoff_keep:
-                ld      hl, (BASENT_REQ)    ; the mark, saved ...
-                push    hl
-                ld      hl, DOS_TRY         ; ... and set: a boot code is being run
-                ld      (BASENT_REQ), hl    ; ($50A9 makes it DOS_SIG)
                 ld      a, ($F338)          ; save host $F338 (BASIC hook stub on C-BIOS)
                 push    af
                 ld      hl, ($F30D)         ; save host $F30D/$F30E (date-format config)
@@ -434,19 +437,17 @@ dos_handoff_keep:
                                             ;   clean; DOS-console scratch, no host save/restore)
                 ld      hl, $0001
                 ld      ($F30D), hl         ; DOS default: $F30D=01, $F30E=00 (date format)
-                ld      de, $F368           ; the boot code is entered with
-                ld      hl, $F323           ; DE = $F368, HL = $F323, as on the CF-3300
                 scf                         ; Cy = 1 -> step-7 "load the system" entry
                 ; the boot sector's step-7 call, as at hsy_boot
                 ; z80flow: targets external reads=DE,HL,F
-                call    BOOT_ENTRY          ; DOS disk JPs into MSXDOS.SYS (no return)
+                call    boot_callc          ; DOS disk JPs into MSXDOS.SYS (no return)
                 pop     af                  ; data disk returned: recover host $F23B
                 ld      ($F23B), a
                 pop     hl                  ; recover host values
                 ld      ($F30D), hl
                 pop     af                  ; recover host $F338
                 ld      ($F338), a          ; restore the dual-purpose stub for BASIC
-                jp      bt_req              ; the disk did not boot: the mark as it
+                ret                         ; the disk did not boot: the mark as it
                                             ; was before (disk/kernel-date.asm)
 
 
@@ -563,19 +564,6 @@ install_dos_env:
                 ld      hl, br2_tmpl
                 ld      bc, br2_end - br2_tmpl
                 ldir
-                ld      a, $C3
-                ld      (WA_JMPTAB), a
-                ld      (WA_JMPTAB + 3), a
-                ; Page 0 is zero (the fill above) before the RST vectors go in, as on the CF-3300 at the
-                ; boot code's entry ($0000-$003F: vectors at $000C/$0014/$001C/$0024/$0030/$0038 only,
-                ; every other byte 0; read black-box). The CF-3300's `jp 0` NOP-slides through the zeros,
-                ; and CALCULUS reads $0006 as its TPA top (0 there; "Not enough TPA-memory" otherwise).
-                ; CLEAN-ROOM: page-0 RAM read as RAM on the CF-3300; own code.
-                ; Evidence: evidence/AE_bootp0_page0.out.
-                ld      hl, WA_SEG_ROM
-                ld      (WA_JMPTAB + 1), hl
-                ld      hl, WA_SEG_RAM
-                ld      (WA_JMPTAB + 4), hl
                 call    install_resident    ; ... and the hook bodies right after br2 (WA_SEG: where DE runs on to)
                 ld      hl, br5_tmpl        ; ... then br5
                 ld      bc, br5_end - br5_tmpl

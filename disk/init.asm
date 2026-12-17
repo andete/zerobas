@@ -253,8 +253,6 @@ boot_sig_ok:
                 ; stay off throughout: while page 0 is RAM the $0038 cell is not yet the BIOS handler.
                 ; (provider-oracle-scope.md §8.4/§8.6)
                 di
-                call    page0_ram_in    ; RAM into page 0 (host-adaptive, gap B)
-                call    lay_page0_env   ; write the inter-slot vector set into page 0
                 ; --- hand the drive-A DPB pointer to MSXDOS.SYS in IX (§8.31) ---
                 ; The boot procedure must enter MSXDOS.SYS with IX = the drive-A DPB pointer;
                 ; MSXDOS.SYS keeps it (it CALLs $4030/$50A9, which preserve IX, §8.13/§8.26) and
@@ -263,18 +261,17 @@ boot_sig_ok:
                 ; and bail to "Insert DOS disk" (§8.30). The boot sector preserves IX from $C01E to
                 ; the MSXDOS.SYS jump (measured), so setting it here propagates to entry. The DPB is
                 ; built by build_resident before boot_disk runs.
-                ld      ix, (DPBLIST)   ; IX = the drive-A DPB the kernel expects (DPBLIST)
                 ; --- step 7: CY-set $C01E -- "load the system" -----------------
                 ; A real DOS disk's boot code now loads MSXDOS.SYS at $0100 and JPs in (no return). A
                 ; non-system / data disk's $1E stub (D0 C9) takes the C9 RET on CY set and returns
                 ; here, so the environment must be torn down before BASIC: this runs in every host's
                 ; INIT, incl. the C-BIOS_*_BASIC_DISK regression on test720.dsk (sig $EB, stub D0 C9).
-                ; dos_handoff (free tail) defaults $F338=0 for DOS (COMMAND.COM's "no AUTOEXEC ->
+                ; dos_go (free tail) defaults $F338=0 for DOS (COMMAND.COM's "no AUTOEXEC ->
                 ; prompt" branch reads $F338 at PC $C26B; 0 = prompt), restores the host's
                 ; dual-purpose stub for a returning data disk, then does the scf + step-7 call.
                 ; (tier2-f338-default-spec.md)
-                call    dos_handoff     ; DOS disk JPs into MSXDOS.SYS (no return)
-                call    page0_ram_out   ; data disk returned: BIOS ROM back in page 0
+                call    dos_clear_screen
+                call    dos_go
                 jp      bd_step7        ; the date, then H.RUNC's caller -> BASIC
 
 ; page0_ram_in -- map page 3's slot/subslot (always RAM: the stack lives there) into page 0, so the
@@ -504,7 +501,6 @@ bwt_loop:
 ; bytes) into page-3 RAM (always mapped, no slot juggling); it emits each char via conout_body, the
 ; same CONOUT path func-2/conin_line_body use. Runs under the same $FF gate as set_ramad.
 build_resident:
-                call    install_res_print   ; body is in the free tail (res_print_tmpl, kernel.asm)
                 ; --- the $F24E-$F2B7 no-op segment-hook stub table (§8.29/§8.61) ----
                 ; The COMMAND.COM-load dispatch trace (disk_probe_dosboot_dispatch.py, stock) shows
                 ; the kernel CALL ~18 fixed entries in $F252-$F2A3 between $50A9-return and the first

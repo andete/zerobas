@@ -75,26 +75,17 @@ rdrnd_ex:
 ; switch) and homes the cursor (stock's CSRY/CSRX = $01/$01 at COMMAND.COM $0100), so A> lands at ROW09 as
 ; on stock.
 ;   (i) FILVRM ($0056): A=byte, BC=length, HL=VRAM addr -> VRAM[$1800..$1AFF] := $20 (768 = 32*24 SCREEN-1
-;       name-table cells; base $1800 as on both machines). Called via the main-ROM inter-slot path
-;       (pg0_mainrom_in/out) as conout_body calls CHPUT: page 0 is RAM here, so the main BIOS ROM is
-;       paged back in from EXPTBL[0].
+;       name-table cells; base $1800 as on both machines). Page 0 is still the main BIOS here: INIT calls this
+;       before dos_go maps RAM in.
 ;   (ii) cursor-home: CSRY ($F3DC) := 1, CSRX ($F3DD) := 1 (documented work-area sysvars).
-; Stays DI: the caller (init.asm) holds DI across the page-0-RAM handoff until MSXDOS.SYS is entered; page 0
-; is restored without `ei`, as $0038 is not yet the BIOS handler.
-; Preserves IX = $F195 (DRVA_DPB, required into MSXDOS.SYS, §8.31): FILVRM does not contractually
-; preserve IX, so push/pop guards it.
 ; CLEAN-ROOM: FILVRM $0056 + the $1800/768 SCREEN-1 name-table geometry + CSRY/CSRX
 ; $F3DC/$F3DD are all documented MSX BIOS ABI / work-area sysvars (cited, not decoded).
 dos_clear_screen:
-                push    ix                  ; IX=$F195 (DRVA_DPB) must survive into MSXDOS.SYS
-                call    br_mainin_tmpl      ; main BIOS ROM -> page 0 (portable, EXPTBL[0])
                 ld      a, $20              ; A = space
                 ld      bc, $0300           ; BC = 768 = 32*24 name-table cells
                 ld      hl, $1800           ; HL = SCREEN-1 name-table base
                 call    $0056               ; FILVRM: VRAM[$1800..$1AFF] := $20
-                call    pg0_mainrom_out     ; restore page 0 = RAM; no ei
-                pop     ix
-                ld      hl, $0101           ; one word store: the sole caller, dos_handoff, reloads HL and A next
+                ld      hl, $0101           ; one word store
                 ld      ($F3DC), hl         ; CSRY := 1, CSRX := 1 (home row/col, 1-based)
                 ret
 ; dsk_aged -- DSKCHG's rule: Cy = 1 when the last sector command (DSK_STAMP, fdc_prep) is 60
@@ -144,7 +135,7 @@ mb_5e10:
 ; basent_body -- $4022. Runs in page 1 (this ROM), so the switch away from it
 ; happens in a copy of basent_tramp placed in page-3 RAM (SECTOR_BUF: scratch).
 ; When MSX-DOS never started (the mark is not DOS_SIG -- a boot code that could not open
-; MSXDOS.SYS jumps here from inside dos_handoff, whose mark is DOS_TRY), the restart asks the
+; MSXDOS.SYS jumps here from inside dos_go, whose mark is DOS_TRY), the restart asks the
 ; date first, as both references do; MSX-DOS's own `BASIC` (DOS_SIG) does not ask.
 ; A BASIC program calling $4022 after the boot (the mark is neither DOS_SIG nor DOS_TRY) gets a fresh
 ; BASIC and nothing else: no date question, and AUTOEXEC.BAS does not run again, as on the CF-3300
@@ -265,7 +256,7 @@ fbs_room:
 ;     tail: Syntax error; a program line behaves as a typed one.
 ; So this runs INIT's own hand-off (init.asm boot_disk_go: steps 4-7) from BASIC,
 ; with MSX-DOS's cold/warm seed $F340 set non-zero (WARM) and without
-; dos_handoff's screen clear. Without the seed DOS starts cold here -- banner and
+; INIT's screen clear (dos_clear_screen). Without the seed DOS starts cold here -- banner and
 ; date prompt. On the CF-3300 $F340 reads 243 after both kinds of boot, so the
 ; cell is DOS's warm flag, not a "booted DOS" mark.
 ; BASIC's stack ($F380 down) is already in the area INIT's boot stack uses,
@@ -312,14 +303,9 @@ hsy_boot:
                 ; the boot protocol hands it Cy, and DE / HL as on the CF-3300
                 ; z80flow: targets external reads=DE,HL,F
                 call    BOOT_ENTRY
-                di
-                call    page0_ram_in
-                call    lay_page0_env
-                ld      ix,(DPBLIST)        ; the DPB's address as published ($F195, or $F194 at N = 473)
                 ld      a,1
                 ld      ($F340),a           ; MSX-DOS's cold/warm seed: WARM
-                call    dos_handoff_keep    ; a DOS disk does not come back
-                call    page0_ram_out
+                call    dos_go
                 ei
 hsy_syn:
                 ld      a,2                 ; Syntax error
@@ -655,4 +641,12 @@ p0_env_tab:
                 ;  $F37D's door is a CALLF through the $0030 entry below)
                 dw      $0038, INT_H_HIRAM ; maskable-int vector -> high-RAM handler
                                            ; (not page-1 int_h: page 1 is reclaimed by the TPA)
+                ; Page 0 is zero (install_dos_env's fill) before these vectors go in, as on the CF-3300 at the
+                ; boot code's entry ($0000-$003F: vectors at $000C/$0014/$001C/$0024/$0030/$0038 only, every
+                ; other byte 0; read black-box). The CF-3300's `jp 0` NOP-slides through the zeros, and
+                ; CALCULUS reads $0006 as its TPA top (0 there; "Not enough TPA-memory" otherwise).
+                ; CLEAN-ROOM: page-0 RAM read as RAM on the CF-3300; own code.
+                ; Evidence: evidence/AE_bootp0_page0.out.
+                dw      WA_JMPTAB, WA_SEG_ROM   ; the $F368 table's two MSX-DOS entries
+                dw      WA_JMPTAB + 3, WA_SEG_RAM
                 dw      0               ; end of table

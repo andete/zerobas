@@ -21,6 +21,7 @@
 layout_rebuild:
                 ld      de, (CLAIM_D)
                 add     hl, de              ; the HIMEM of this claim step, N below the constant
+lr_abs:
                 ld      (HIMEM), hl
                 ld      bc, 9               ; (B = 0: FCB #0's mode below)
                 ld      de, -265

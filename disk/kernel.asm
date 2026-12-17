@@ -378,18 +378,19 @@ fgr_media:
 ; Trashes AF, BC, DE, HL.
 fat_media:
                 ld      a, (FAT_MBUF)
+                ld      hl, FAT_MBUF + 11
                 sub     $F8
                 ret     c                   ; not a media ID
+fmd_idx:                                    ; A = the index, HL = the BPB's +11 (dskfmt_body)
                 ld      c, a
                 add     a, a
                 add     a, a
                 add     a, c                ; A = 5 * index
+                add     a, low fmd_tab
                 ld      e, a
-                ld      d, 0
-                ld      hl, fmd_tab
-                add     hl, de
-                ex      de, hl              ; DE = the format's entry
-                ld      hl, FAT_MBUF + 11
+                adc     a, high fmd_tab
+                sub     e
+                ld      d, a                ; DE = the format's entry
                 call    fmd_02c             ; +11 $0200 bytes per sector, +13 sectors per cluster
                 ld      (hl), 1
                 inc     hl                  ; +14 reserved sectors, 1
@@ -722,8 +723,6 @@ dsl_prompt:
 dsl_say:
                 push    af
                 call    img_inval           ; (A, F only)
-                ld      hl,dsl_text_nl
-                call    fmt_pr
                 ld      hl,dsl_text_1
                 call    fmt_pr
                 pop     af
@@ -800,9 +799,6 @@ hkc_nf:                                     ; (hk_copy's 'source not found', 0)
                 ds      $50D5 - $, $00  ; pinned: SELDSK entry
 seldsk_drv:
                 jp      seldsk_set      ; A = ($F347) drive count
-; fmt_off: the boot-sector offsets dskfmt_body sets.
-fmt_off:
-                db      13, 17, 19, 20, 21, 22, 26
                 ds      $50E0 - $, $00  ; pinned: CONIN line-routine entry
 conin:
                 jp      conin_line_body ; buffered-line CHGET loop

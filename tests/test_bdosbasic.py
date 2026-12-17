@@ -152,8 +152,14 @@ def run():
         tgt = m.peek(tab + 2, 2)
         rows.append((cell, tgt[0] | tgt[1] << 8))
         tab += 4
-    check(sorted(c for c, _ in rows) == [0x000C, 0x0014, 0x001C, 0x0024, 0x0030, 0x0038],
+    p0 = sorted(c for c, _ in rows if c < 0x4000)
+    check(p0 == [0x000C, 0x0014, 0x001C, 0x0024, 0x0030, 0x0038],
           f"p0_env_tab lays the six RST vectors and no $0005: {[f'{c:04X}->{t:04X}' for c, t in rows]}")
+    # the $F368 table's two MSX-DOS entries go in with them (install_dos_env's segment bodies)
+    hi = {c: t for c, t in rows if c >= 0x4000}
+    want = {0xF368: m.addr("WA_SEG_ROM"), 0xF36B: m.addr("WA_SEG_RAM")}
+    check(hi == want, f"p0_env_tab's $F368 rows: {[f'{c:04X}->{t:04X}' for c, t in sorted(hi.items())]} "
+                      f"(want F368->WA_SEG_ROM, F36B->WA_SEG_RAM)")
 
     print()
     print("ALL PASS — bdos_entry answers STROUT / SFIRST / SNEXT and sets $F23D"

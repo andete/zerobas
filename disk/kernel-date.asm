@@ -14,19 +14,19 @@
 
 ; boot_call0 -- step 5: calls the boot sector's code at $C01E with Cy = 0 ("custom boot") under the DOS_TRY
 ; mark, so a boot loader that falls back to $4022 from this call asks the date as the references do.
-; As in dos_handoff, the mark as it was comes back if the code returns.
+; As in dos_go, the mark as it was comes back if the code returns.
 ; Evidence: evidence/diskcorpus_rerun2.out.
 boot_call0:
+                or      a               ; Cy = 0 -> step-5 "custom boot" call
+boot_callc:
                 ld      hl, (BASENT_REQ)
                 push    hl
                 ld      hl, DOS_TRY
                 ld      (BASENT_REQ), hl
                 ld      de, $F368       ; DE / HL as the CF-3300 hands them
                 ld      hl, $F323       ; to the boot code at both steps
-                or      a               ; Cy = 0 -> step-5 "custom boot" call
                 ; z80flow: targets external reads=DE,HL,F
                 call    BOOT_ENTRY      ; (data-disk default RET NC returns here)
-bt_req:                                         ; (dos_boot's tail too, disk/runtime.asm)
                 pop     hl
                 ld      (BASENT_REQ), hl
                 ret
