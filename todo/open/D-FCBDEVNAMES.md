@@ -45,3 +45,12 @@
           ends at once on the FCB's size 0) is about 135 B and only fits by using nearly every piece. The CON line
           read for `COPY CON X` is another 110-130 B, and one line typed past the count needs a held line, which
           is RAM. Does not fit without more room.
+      📎 **2026-12-17, THE WRITE HALF BUILT** (in the room D-DISKCARVE's fourth pass made). One name match (a
+        15-byte table) at FOPEN / FMAKE's entry, before the drive select: a device name fills the FCB as the
+        CF-3300 (+20..21 the date, +24 F8h + the device, +25 2B, the rest of +14..31 zero; no disk access).
+        WRBLK / WRSEQ / WRRND / WRZER on a device FCB (+24 bit 7) answer A 0 (WRBLK HL = the count); CON prints
+        the DTA up to a ^Z, one byte at a time through P1_BLIT (any DTA page). FCLOSE answers 0 for +24 $40 or $80.
+        [`tests/test_fcbdev.py`](../../tests/test_fcbdev.py) pins the rows. On the emulator, DEVNX2's opens now match
+        the CF-3300 byte for byte ([`DEVNX2_zbwrite.out`](../../evidence/DEVNX2_zbwrite.out)).
+        Not matched: +28..30 = 51 01 01 after device I/O; PRN / LST / AUX writes are taken, not sent to the
+        printer or AUX. ➡️ NEXT: the CON line read (`COPY CON X`).

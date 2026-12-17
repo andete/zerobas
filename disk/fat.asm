@@ -31,7 +31,7 @@ dsl_bcheck:
 wrseq_body:                                 ; $477D: BDOS $15 SEQWRITE
                 ; IX = this FCB: the body positions itself from it on every call.
                 call    dta_from_dos
-                call    fcb_ix              ; IX = the FCB, its drive
+                call    dev_wr128           ; IX = the FCB, its drive (a device: answered there)
                 ; Advance the caller-visible FCB position (as the read branch does; see
                 ; docs/archive/disk/spec-diskbasic-option-closure.md item 5) only on a
                 ; written record (A = $00); on $01 (disk full) or $FF (not open) nothing was
@@ -372,7 +372,7 @@ k_47D1:                                      ; $47D1: BDOS $28 WRZER canonical e
 ; +14; size 0 is 128), restored after; A, F, HL kept.
 ; Evidence: evidence/AE_wzhl_v1.out.
 wrz_ent:
-                call    fcb_ix
+                call    dev_wr128           ; (a device FCB: answered there)
                 ld      a, (ix+15)
                 push    af
                 ld      (ix+15), 0
@@ -1389,7 +1389,7 @@ gdpb_popdone:
 ;        $F306 cleared either way (Tier-2 dispatcher-flag rule)
 bdos_open:                                  ; BDOS $0F, bdos_tab's row (disk/driver.asm)
 fopen_fill_body:
-                call    fcb_ix              ; IX = FCB pointer throughout; its drive
+                call    dev_open            ; IX = FCB pointer throughout; its drive (a device: answered there)
                                             ; (disk/kernel-chanrand.asm fcb_drv)
                 xor     a
                 ld      (ix+14), a          ; +14 unconditional pre-search clear (§0.1 facts 2/3)

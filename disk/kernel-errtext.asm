@@ -327,6 +327,77 @@ bios_in:
                 push    hl                  ; br_mainin_tmpl returns to the caller
                 di
                 jp      br_mainin_tmpl
+
+; --- the MSX-DOS devices in FCB calls: CON, AUX, NUL, LST, PRN ---
+; The CF-3300 (the oracle, read as a black box) opens a device name in FOPEN / FMAKE whatever the extension and drive (CON.TXT, B:CON): A 0, FCB
+; +20..21 the date, +24 $F8 + the device (CON $FF, AUX $FE, NUL $FD, LST $FC, PRN $FB), +25 $2B, the rest of
+; +14..31 zero, no disk access and no file made. A write to a device FCB answers A 0 and HL the count; CON
+; prints the DTA up to a ^Z, the other devices take the data here. FCLOSE answers 0 (close_read: +24's $C0).
+; Evidence: evidence/DEVNX_run1.out, evidence/DEVNX2_run1.out.
+; dev_name -- Z iff the FCB at IX names a device; then C + $FA is its +24 code. DE kept; trashes A, B, HL.
+dev_name:
+                ld      a, (ix+4)
+                cp      ' '
+                ret     nz                  ; a 4th name letter: not a device
+                push    de
+                ld      hl, dev_tab
+                ld      c, 5
+dn_lp:
+                push    ix
+                pop     de
+                inc     de                  ; DE = the name
+                ld      b, 3
+                call    nmc_lp
+                jr      z, dn_out
+                inc     hl
+                djnz    $-1                 ; HL = the next row
+                dec     c
+                jr      nz, dn_lp
+                inc     c                   ; NZ: no device
+dn_out:
+                pop     de
+                ret
+dev_tab:        db      "CONAUXNULLSTPRN"   ; C = 5 .. 1
+; dev_open -- FOPEN / FMAKE's first act: IX := DE, the FCB. A device name is answered here, for the body's
+; caller: the FCB filled as above, A 0, HL 0. Anything else goes on to fcb_drv (the drive select).
+dev_open:
+                push    de
+                pop     ix
+                call    dev_name
+                jp      nz, fcb_drv
+                pop     hl                  ; the body's return: answered here
+                ld      a, c
+                add     a, $FA
+                push    af                  ; A = the +24 code
+                push    ix
+                pop     hl
+                call    fcb_clear_tail      ; +14..31 := 0
+                call    fcb_mark_written    ; +20..23; HL = +24
+                pop     af
+                ld      (hl), a
+                inc     hl
+                ld      (hl), $2B
+                ld      hl, 0
+                jr      dw_done
+; dev_wr128 / dev_wr -- a record write's first act: IX := DE, the FCB. A device FCB (+24 bit 7) is answered
+; here, for the body's caller: CON prints the DTA, WRBLK_REQ bytes (dev_wr128: 128), up to a ^Z; A 0, HL the
+; count. A file goes on to fcb_drv.
+dev_wr128:
+                ld      hl, 128
+                ld      (WRBLK_REQ), hl
+dev_wr:
+                push    de
+                pop     ix
+                bit     7, (ix+24)
+                jp      z, fcb_drv
+                pop     hl                  ; the body's return: answered here
+                ld      a, (ix+24)
+                inc     a
+                and     $3F                 ; Z: CON ($FF, or $BF after its read's ^Z)
+                call    z, dw_con
+                ld      hl, (WRBLK_REQ)
+dw_done:
+                jp      clr_f306            ; A 0, $F306 0
                 ds      $75A5 - $, $00
                 ret                     ; $75A5: a kernel entry with no body: returns at once
 

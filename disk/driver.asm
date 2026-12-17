@@ -654,8 +654,9 @@ bdos_close:
 close_read:
                 ld      hl, 24
                 add     hl, de              ; Cy = 0
-                bit     6, (hl)
-                jr      nz, cr_end          ; not written since FOPEN: nothing to do (A 0)
+                ld      a, (hl)
+                and     $C0
+                jr      nz, cr_end          ; not written since FOPEN, or a device: nothing to do (A 0)
                 call    cr_chkdir_f         ; the entry must carry the FCB's name (the held WRSEQ sector goes out first);
                                             ; then the size + first cluster; HL = +25
                 jr      c, cr_end           ; (A $FF)
@@ -778,7 +779,7 @@ k_461D:                                     ; $461D: BDOS $16 FMAKE canonical en
 ; bdos_create_body ($16) -- FMAKE. Contract: disk/docs/bdos/FMAKE.md (the oracle's entry
 ; fields). Mounts the volume, then finds or makes a root-directory slot for the fresh entry.
 bdos_create_body:                       ; [bdos_create, bdos_create_failpop) — ends in ret
-                call    fcb_drv         ; the FCB's drive
+                call    dev_open        ; the FCB's drive (a device name: answered there)
                 push    de              ; FCB across fat_mount
                 call    fat_mount
                 pop     hl              ; HL = FCB (pop leaves the flags alone)

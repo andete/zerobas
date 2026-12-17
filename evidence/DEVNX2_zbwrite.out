@@ -1,0 +1,44 @@
+# DEVNX2 (probes/disk/devnx2.asm) on the CF-3300 (stock) and zerobas with the device write half (FOPEN / FMAKE / writes / FCLOSE).
+# command: python3 probes/disk/build_devnx_disk.py --asm devnx2.asm --dos-disk <an MSX-DOS 1 disk>
+# command: python3 probes/disk/disk_probe_diff.py capture --at 0x0300 --arm-check-val 0x6e --settle 60 --machine both --mem 0x0310:0x4b1 --diska <the built image>
+# Left: the CON line read (03E4.., the echo at 0406..) and +28..30 = 51 01 01 after device I/O (03BB.., 03E0..).
+=== capture: regs+mem at occurrence #1 of 0x0300 ===
+  ALIGNED: both hit occurrence #1  (stock t=15.5906, ours t=13.4039, dt=2.1868)
+
+  reg   STOCK  OURS
+  PC    0300   0300
+  SP    D529   D529
+  AF    A544   A544
+  BC    0000   0000
+  DE    03E4   03E4
+  HL    07C1   07C1
+>>IX    F45A   F195
+  IY    DA40   DA40
+
+  head stock: 00 00 00 00 00 01 00 01 00 00 00 EE 01 05 00 01 00 00 00 EE EE EE EE EE EE EE EE EE EE EE EE A5 00 43 4F 4E 20 20 20 20 20 54 58 54 00 00 00 00 00 00 00 00 21 08 00 00 FF 2B 00 00 00 00 00 00
+  head ours : 00 00 00 00 00 01 00 01 00 00 00 EE 01 00 00 01 00 00 00 EE EE EE EE EE EE EE EE EE EE EE EE A5 00 43 4F 4E 20 20 20 20 20 54 58 54 00 00 00 00 00 00 00 00 21 08 00 00 FF 2B 00 00 00 00 00 00
+
+  memory 0x0310+1201: 20 of 1201 bytes differ
+    031D: stock=05 ours=00
+    03BB: stock=51 ours=00
+    03BC: stock=01 ours=00
+    03BD: stock=01 ours=00
+    03DC: stock=BF ours=FF
+    03E0: stock=51 ours=00
+    03E1: stock=01 ours=00
+    03E2: stock=01 ours=00
+    03E4: stock=01 ours=00
+    03E5: stock=05 ours=00
+    03E9: stock=41 ours=EE
+    03EA: stock=42 ours=EE
+    03EB: stock=0D ours=EE
+    03EC: stock=0A ours=EE
+    03ED: stock=1A ours=EE
+    0406: stock=41 ours=FF
+    0407: stock=42 ours=20
+    0421: stock=5E ours=20
+    0422: stock=5A ours=20
+    0441: stock=FF ours=20
+    diff runs: 031D, 03BB-03BD, 03DC, 03E0-03E2, 03E4-03E5, 03E9-03ED, 0406-0407, 0421-0422, 0441
+
+  register diffs: IX

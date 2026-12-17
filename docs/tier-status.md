@@ -126,7 +126,7 @@ The six published entries, then every PINNED address in `disk/*.asm` -- the refe
 | $47B2 | `k_47B2` | no BDOS function named | disk/fat.asm `k_47B2` |
 | $47BE | `k_47BE` | BDOS $26 WRBLK: exercised | disk/fat.asm `k_47BE` |
 | $47D1 | `k_47D1` | BDOS $28 WRZER: exercised | disk/fat.asm `k_47D1` |
-| $4E4B | `(ret )` | no BDOS function named | disk/kernel.asm `hkd_frestr` |
+| $4E4B | `(ret )` | no BDOS function named | disk/kernel.asm `dwc_end` |
 | $4EDE | `(ret )` | no BDOS function named | disk/kernel.asm `bsv_put` |
 | $4FB8 | `sfirst` | BDOS $11 SFIRST (by its label): exercised | disk/kernel.asm `sfirst` |
 | $5006 | `snext` | BDOS $12 SNEXT (by its label): exercised | disk/kernel.asm `snext` |
@@ -157,7 +157,7 @@ The six published entries, then every PINNED address in `disk/*.asm` -- the refe
 | $5E10 | `mb_5e10` | no BDOS function named | disk/kernel-basent.asm `mb_5e10` |
 | $5FE5 | `(ret )` | no BDOS function named | disk/kernel-basent.asm `fcb_size_keep` |
 | $607B | `(ret )` | no BDOS function named | disk/kernel-basent.asm `ldir_11` |
-| $75A5 | `(ret )` | no BDOS function named | disk/kernel-errtext.asm `bios_in` |
+| $75A5 | `(ret )` | no BDOS function named | disk/kernel-errtext.asm `dw_done` |
 | $77B8 | `(ret )` | no BDOS function named | disk/kernel-errtext.asm `wrblk_finish` |
 | $782B | `k_782B` | no BDOS function named | disk/kernel-errtext.asm `k_782B` |
 | $7FC0 | `fw_done` | no BDOS function named | disk/runtime.asm `fw_done` |

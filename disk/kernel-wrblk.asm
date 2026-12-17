@@ -53,7 +53,7 @@ fsize_noc:
 ; (map.grauw.nl) and the oracle contract; no stock routine internals decoded.
 wrblk_body:
                 ld      (WRBLK_REQ), hl     ; the requested count first: everything below clobbers HL
-                call    fcb_ix              ; IX = the kernel's FCB copy ($DA40), its drive selected
+                call    dev_wr              ; IX = the kernel's FCB copy ($DA40), its drive selected (a device: answered there)
                 ; No mount and no find per call: FOPEN / FMAKE fill the FCB and wrblk_fcb_keep keeps it, so
                 ; wrblk_fcbstate takes everything from there (a mount and a root-directory walk per call made
                 ; a 32 KB write in 256 B blocks take 8.8x the CF-3300's time, measured).

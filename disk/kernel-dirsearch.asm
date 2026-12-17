@@ -629,7 +629,7 @@ rrnd_eof:
                 jr      rrnd_finish
 
 wrrnd_body:
-                call    fcb_ix              ; IX = kernel FCB-copy pointer, its drive
+                call    dev_wr128           ; IX = kernel FCB-copy pointer, its drive (a device: answered there)
                 ld      (ix+14), 0          ; +14 := 0, as RDRND's rdrnd_ex does: the CF-3300 clears it on an in-file WRRND too
                                             ; Evidence: evidence/bdosfcb_run2.out.
                 call    rrnd_position
