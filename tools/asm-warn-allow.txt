@@ -94,6 +94,7 @@ disk kernel.asm unused getalloc
 disk kernel.asm unused k_501E
 disk kernel.asm unused k_504E
 disk kernel.asm unused k_509F
+disk kernel.asm unused k_5183
 disk kernel.asm unused seldsk_drv
 disk kernel.asm unused setdta_cache
 disk kernel.asm unused setrnd

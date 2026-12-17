@@ -1,0 +1,124 @@
+# CRLF5183: the disk ROM's $5183 entry -- the CR LF MSX-DOS's disk-error handler calls after the answer key's echo, with page 1 on the disk ROM.
+# command: (a copy of an MSX-DOS 1 disk with AUTOEXEC.BAT = "MODE 32 / COPY AUTOEXEC.BAT X.TXT / VER", made read-only; R typed at 25 s, I at 40 s)
+# command: openMSX breakpoints on the handler's two calls into page 1 (PC $D748 / $D74C, then the first PC in $4000-$7FFF) and on $D74C / $D74F (registers in and out); registers, PC and the cursor cells only
+# command: python3 probes/disk/build_crlfx_disk.py --dos-disk <MSX-DOS disk> --out <img>; python3 probes/disk/disk_probe_diff.py capture --at <done> --arm-check-val 0xa5 --settle 50 --machine both --mem 0x0400:0x10 --diska <img>
+# Read: the handler calls $5445 (CONIN, the key with its echo), then $5183 on every machine. On the CF-3300 $5183 prints CR LF and
+# returns A = 0A, F = 44, the rest kept. Before the fix our $5183 was the middle of a loop: nothing printed, H changed. After it,
+# both zerobas hosts give the CF-3300's registers, cursor and screen.
+
+== where the handler's two calls land (first PC in page 1 after the call), CF-3300 then zerobas before the fix
+25.118 after D74C: PC=5183 A=52 BC=0002 DE=DA3D HL=D9D1 SUB=04
+25.858 after D748: PC=5445 A=24 BC=0002 DE=DA3D HL=D9D1 SUB=04
+40.087 after D74C: PC=5183 A=49 BC=0002 DE=DA3D HL=D9D1 SUB=04
+41.379 after D748: PC=5445 A=24 BC=0002 DE=DA3D HL=D9D1 SUB=04
+25.117 after D74C: PC=5183 A=52 BC=0002 DE=DA3D HL=D9D1 SUB=04
+25.161 after D748: PC=5445 A=24 BC=0002 DE=DA3D HL=D9D1 SUB=04
+40.087 after D74C: PC=5183 A=49 BC=0002 DE=DA3D HL=D9D1 SUB=04
+41.009 after D748: PC=5445 A=24 BC=0002 DE=DA3D HL=D9D1 SUB=04
+
+== $5183 registers in / out: CF-3300
+25.118 IN AF=5212 BC=0002 DE=DA3D HL=D9D1 IX=F195 IY=ED15 SP=DBEC AF'=FF54 BC'=00FC DE'=0003 HL'=00A2 CSR=24,6
+25.120 OUT AF=0A44 BC=0002 DE=DA3D HL=D9D1 IX=F195 IY=ED15 SP=DBEC AF'=FF54 BC'=00FC DE'=0003 HL'=00A2 CSR=1,7
+40.087 IN AF=4902 BC=0002 DE=DA3D HL=D9D1 IX=F195 IY=ED15 SP=DBEC AF'=FF54 BC'=00FC DE'=0003 HL'=00A2 CSR=24,10
+40.089 OUT AF=0A44 BC=0002 DE=DA3D HL=D9D1 IX=F195 IY=ED15 SP=DBEC AF'=FF54 BC'=00FC DE'=0003 HL'=00A2 CSR=1,11
+
+== $5183 registers in / out: zerobas before the fix (CF-3300_ZEROBASDISK)
+25.117 IN AF=529A BC=0002 DE=DA3D HL=D9D1 IX=DA40 IY=0100 SP=DBE8 AF'=FC54 BC'=00FC DE'=0003 HL'=006F CSR=24,6
+25.120 OUT AF=D19F BC=0002 DE=DA3D HL=9CD1 IX=DA40 IY=0100 SP=DBE8 AF'=FC54 BC'=00FC DE'=0003 HL'=006F CSR=24,6
+40.087 IN AF=499A BC=0002 DE=DA3D HL=D9D1 IX=DA40 IY=0100 SP=DBE8 AF'=FC54 BC'=00FC DE'=0003 HL'=006F CSR=24,9
+40.089 OUT AF=D19F BC=0002 DE=DA3D HL=9CD1 IX=DA40 IY=0100 SP=DBE8 AF'=FC54 BC'=00FC DE'=0003 HL'=006F CSR=24,9
+
+== $5183 registers in / out: after the fix, C-BIOS host then CF-3300_ZEROBASDISK
+25.080 IN AF=529A BC=0002 DE=DA3D HL=D9D1 IX=DA40 IY=0100 SP=DBE8 AF'=FC54 BC'=00FC DE'=0000 HL'=006F CSR=24,6
+25.081 OUT AF=0A44 BC=0002 DE=DA3D HL=D9D1 IX=DA40 IY=0100 SP=DBE8 AF'=FC54 BC'=00FC DE'=0000 HL'=006F CSR=1,7
+40.092 IN AF=499A BC=0002 DE=DA3D HL=D9D1 IX=DA40 IY=0100 SP=DBE8 AF'=FC54 BC'=00FC DE'=0000 HL'=006F CSR=24,10
+40.093 OUT AF=0A44 BC=0002 DE=DA3D HL=D9D1 IX=DA40 IY=0100 SP=DBE8 AF'=FC54 BC'=00FC DE'=0000 HL'=006F CSR=1,11
+25.117 IN AF=529A BC=0002 DE=DA3D HL=D9D1 IX=DA40 IY=0100 SP=DBE8 AF'=FC54 BC'=00FC DE'=0003 HL'=006F CSR=24,6
+25.119 OUT AF=0A44 BC=0002 DE=DA3D HL=D9D1 IX=DA40 IY=0100 SP=DBE8 AF'=FC54 BC'=00FC DE'=0003 HL'=006F CSR=1,7
+40.087 IN AF=499A BC=0002 DE=DA3D HL=D9D1 IX=DA40 IY=0100 SP=DBE8 AF'=FC54 BC'=00FC DE'=0003 HL'=006F CSR=24,10
+40.088 OUT AF=0A44 BC=0002 DE=DA3D HL=D9D1 IX=DA40 IY=0100 SP=DBE8 AF'=FC54 BC'=00FC DE'=0003 HL'=006F CSR=1,11
+
+== CRLFX capture, CF-3300 vs CF-3300_ZEROBASDISK (after the fix)
+=== capture: regs+mem at occurrence #1 of 0x016a ===
+  ALIGNED: both hit occurrence #1  (stock t=14.6475, ours t=9.5200, dt=5.1275)
+  reg   STOCK  OURS
+  PC    016A   016A
+  SP    D529   D529
+  AF    0102   0102
+  BC    01BC   01BC
+  DE    DEF0   DEF0
+  HL    0A44   0A44
+  IX    2468   2468
+  IY    3579   3579
+  head stock: 0A 44 BC 9A F0 DE 57 13 68 24 79 35 03 01 01 EE
+  head ours : 0A 44 BC 9A F0 DE 57 13 68 24 79 35 03 01 01 EE
+  memory 0x0400+16: 0 of 16 bytes differ
+  register diffs: NONE
+
+== CRLFX capture, CF-3300 vs C-BIOS host (after the fix)
+=== capture: regs+mem at occurrence #1 of 0x016a ===
+  ALIGNED: both hit occurrence #1  (stock t=14.6475, ours t=9.5200, dt=5.1275)
+  reg   STOCK  OURS
+  PC    016A   016A
+  SP    D529   D529
+  AF    0102   0102
+  BC    01BC   01BC
+  DE    DEF0   DEF0
+  HL    0A44   0A44
+  IX    2468   2468
+  IY    3579   3579
+  head stock: 0A 44 BC 9A F0 DE 57 13 68 24 79 35 03 01 01 EE
+  head ours : 0A 44 BC 9A F0 DE 57 13 68 24 79 35 03 01 01 EE
+  memory 0x0400+16: 0 of 16 bytes differ
+  register diffs: NONE
+
+== the COPY screen after the fix: stock
+  ROW00 |                                |
+  ROW01 |A>COPY AUTOEXEC.BAT X.TXT       |
+  ROW02 |                                |
+  ROW03 |Write protect error writing driv|
+  ROW04 |e A                             |
+  ROW05 |Abort, Retry, Ignore? R         |
+  ROW06 |                                |
+  ROW07 |Write protect error writing driv|
+  ROW08 |e A                             |
+  ROW09 |Abort, Retry, Ignore? I         |
+  ROW10 |                                |
+  ROW11 |Write protect error writing driv|
+  ROW12 |e A                             |
+  ROW13 |Abort, Retry, Ignore? .         |
+  ROW14 |                                |
+
+== the COPY screen after the fix: National_CF-3300_ZEROBASDISK
+  ROW00 |                                |
+  ROW01 |A>COPY AUTOEXEC.BAT X.TXT       |
+  ROW02 |                                |
+  ROW03 |Write protect error writing driv|
+  ROW04 |e A                             |
+  ROW05 |Abort, Retry, Ignore? R         |
+  ROW06 |                                |
+  ROW07 |Write protect error writing driv|
+  ROW08 |e A                             |
+  ROW09 |Abort, Retry, Ignore? I         |
+  ROW10 |                                |
+  ROW11 |Write protect error writing driv|
+  ROW12 |e A                             |
+  ROW13 |Abort, Retry, Ignore? .         |
+  ROW14 |                                |
+
+== the COPY screen after the fix: C-BIOS_MSX1_EU_REPACK_DISK
+  ROW00 |                                |
+  ROW01 |A>COPY AUTOEXEC.BAT X.TXT       |
+  ROW02 |                                |
+  ROW03 |Write protect error writing driv|
+  ROW04 |e A                             |
+  ROW05 |Abort, Retry, Ignore? R         |
+  ROW06 |                                |
+  ROW07 |Write protect error writing driv|
+  ROW08 |e A                             |
+  ROW09 |Abort, Retry, Ignore? I         |
+  ROW10 |                                |
+  ROW11 |Write protect error writing driv|
+  ROW12 |e A                             |
+  ROW13 |Abort, Retry, Ignore? .         |
+  ROW14 |                                |

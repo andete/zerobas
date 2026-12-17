@@ -917,6 +917,38 @@ dout_part:
                 ld      l,a
                 ld      h,0
                 jp      dout_write
+; ms_eof -- H.EOF. Contract: disk/docs/hooks/H.EOF.md. The integer goes through MAKINT ($2F99), as the NMS 1200's.
+; ms_loc / ms_lof -- H.LOC / H.LOF. Contract: disk/docs/hooks/H.LOC.md, H.LOF.md. LOF reads the FCB's size
+; (+16..19), LOC its random record (+33..35).
+ms_eof:
+                ei                          ; a refill is sector I/O
+                ld      a,(hl)
+                dec     a
+                push    af                  ; [Z: an input file]
+                call    ms_row
+                pop     af
+                call    z,din_peek          ; CF = the end
+                sbc     a,a
+                ld      l,a
+                ld      h,a
+                call    $2F99               ; MAKINT: DAC := HL, VALTYP 2
+                jr      ms_iy2
+                ds      $5183 - $, $00  ; entry at $5183
+; k_5183 -- the kernel's CR LF entry: prints CR, then LF, through CONOUT. MSX-DOS's disk-error handler
+; calls it straight after the answer key's echo, so the answer ends its row. Out: A = 10, F = $44
+; (Z, P/V), as the CF-3300 leaves them; BC, DE, HL, IX, IY kept. Contract: disk/docs/fixed/5183.md.
+; Evidence: evidence/CRLF5183_regs.out.
+k_5183:
+                push    de
+                ld      de, $0A0D           ; E = CR, then D = LF
+                call    bb_conout
+                ld      e, d
+                call    bb_conout
+                pop     de
+                xor     a                   ; F = $44
+                ld      a, 10
+                ret
+
 ; dwr_secidx: A = the sector, within the cluster being filled (+28), that an OUTPUT file's next record goes
 ; to: (random record >> 9) - (+30) x secPerClus -- secPerClus when the record starts the NEXT cluster,
 ; which makes fat_flush_data_sector allocate and link it. IX = the row. Clobbers B, DE, HL.
@@ -935,22 +967,6 @@ dsx_lp:
                 ld      a,l
                 ret
 
-; ms_eof -- H.EOF. Contract: disk/docs/hooks/H.EOF.md. The integer goes through MAKINT ($2F99), as the NMS 1200's.
-; ms_loc / ms_lof -- H.LOC / H.LOF. Contract: disk/docs/hooks/H.LOC.md, H.LOF.md. LOF reads the FCB's size
-; (+16..19), LOC its random record (+33..35).
-ms_eof:
-                ei                          ; a refill is sector I/O
-                ld      a,(hl)
-                dec     a
-                push    af                  ; [Z: an input file]
-                call    ms_row
-                pop     af
-                call    z,din_peek          ; CF = the end
-                sbc     a,a
-                ld      l,a
-                ld      h,a
-                call    $2F99               ; MAKINT: DAC := HL, VALTYP 2
-                jr      ms_iy2
 ms_loc:
                 ld      a,33
                 db      $01                 ; ld bc,nn: skips ms_lof's load (BC is dead on this path)

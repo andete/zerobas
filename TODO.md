@@ -6,7 +6,7 @@ technical rulings) are in [docs/roadmap.md](docs/roadmap.md); the history in [to
 archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `python3 tools/todo_items.py --new` /
 `--close`; cite an item by its file, never by a line of this page.
 
-## Open (194)
+## Open (193)
 
 ### TIER 1 (17)
 
@@ -34,11 +34,10 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [ ] **D-SPACETOOL — Z80 space tooling over pasmo: the placer, then one space scout over every image** -> [D-SPACETOOL](todo/open/D-SPACETOOL.md) <!-- item:open/D-SPACETOOL -->
 - [ ] **D-COPYMOTOR — A 32 KB COPY under MSX-DOS takes 4x longer since the motor stays on between DSKIOs** -> [D-COPYMOTOR](todo/open/D-COPYMOTOR.md) <!-- item:open/D-COPYMOTOR -->
 
-### TIER 3 (3)
+### TIER 3 (2)
 
 - [ ] **D-BLOADSPEED — BLOAD about 2.4x and BSAVE about 1.3x slower than the CF-3300: one revolution per sector** -> [D-BLOADSPEED](todo/open/D-BLOADSPEED.md) <!-- item:open/D-BLOADSPEED -->
 - [ ] **D-DOSDEFACTO — Entries MSXDOS.SYS calls ($5604, $402D) and ALLOC's IX / IY differ from references** -> [D-DOSDEFACTO](todo/open/D-DOSDEFACTO.md) <!-- item:open/D-DOSDEFACTO -->
-- [ ] **D-DISKVEBLANK — a repeated "Abort, Retry, Ignore" gets a blank line before it on the CF-3300 only** -> [D-DISKVEBLANK](todo/open/D-DISKVEBLANK.md) <!-- item:open/D-DISKVEBLANK -->
 
 ### TIER 4 (7)
 
@@ -232,8 +231,9 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [ ] **Standing budget: spend up to 20 B of main page 1 on a measured divergence without asking** -> [X-STANDING-BUDGET-JOOST-2026-09-09](todo/open/X-STANDING-BUDGET-JOOST-2026-09-09.md) <!-- item:open/X-STANDING-BUDGET-JOOST-2026-09-09 -->
 - [ ] **The negative-EXP deviation is wider than §12.9 recorded, and it is deliberate** -> [X-THE-NEGATIVE-EXP-DEVIATION-IS-WIDER](todo/open/X-THE-NEGATIVE-EXP-DEVIATION-IS-WIDER.md) <!-- item:open/X-THE-NEGATIVE-EXP-DEVIATION-IS-WIDER -->
 
-## Done (181)
+## Done (182)
 
+- [x] **D-DISKVEBLANK — a repeated "Abort, Retry, Ignore" gets a blank line before it on the CF-3300 only** -> [D-DISKVEBLANK](todo/done/D-DISKVEBLANK.md) <!-- item:done/D-DISKVEBLANK -->
 - [x] **D-DISKVEWINDOW — the disk-error handler runs with the BIOS in page 0 and loses $A8: Retry hangs** -> [D-DISKVEWINDOW](todo/done/D-DISKVEWINDOW.md) <!-- item:done/D-DISKVEWINDOW -->
 - [x] **D-FCBDEVNAMES — FOPEN of "CON" / "NUL" opens a disk file here; the CF-3300 opens the device** -> [D-FCBDEVNAMES](todo/done/D-FCBDEVNAMES.md) <!-- item:done/D-FCBDEVNAMES -->
 - [x] **D-DOSCURSOR — no cursor at MSX-DOS's prompts with C-BIOS's own main ROM and our disk ROM** -> [D-DOSCURSOR](todo/done/D-DOSCURSOR.md) <!-- item:done/D-DOSCURSOR -->

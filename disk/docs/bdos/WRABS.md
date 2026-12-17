@@ -37,7 +37,8 @@ The handler is entered with **every page on RAM, page 1 included**: the disk ROM
 itself back after the handler returns. That matters because the handler prints its question and reads the key in
 the middle of a BDOS call. Microsoft's handler does it through $F1C9 and the disk ROM's console entry. An MSX-DOS of
 one's own may switch page 1 through $F368 / $F36B for each console call. Both of those may leave page 1 on RAM when
-the handler returns.
+the handler returns. After the key, Microsoft's handler calls two disk-ROM entries directly: $5445 (CONIN) and
+[$5183](../fixed/5183.md), which ends the answer's row.
 
 ```mermaid
 sequenceDiagram

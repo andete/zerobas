@@ -1413,6 +1413,7 @@ evidence/CL_run1.out	034987983f3d				unknown
 evidence/CL_run3.out	034987983f3d				unknown	
 evidence/CL_run4.out	034987983f3d				unknown	
 evidence/COPYCON_bdoswatch.out	a00370a80ee9	probes/disk/disk_probe_bdoswatch.py	'COPY CON TYPED.TXT|TYPED LINE ONE|^Z' TYPED		stated	file
+evidence/CRLF5183_regs.out		(a copy of an MSX-DOS 1 disk with AUTOEXEC.BAT = "MODE 32 / COPY AUTOEXEC.BAT X.TXT / VER", made read-only; R typed at 25 s, I at 40 s)		both	stated	file
 evidence/CR_gate.out	634bab2230b1				unknown	
 evidence/CR_knife.out	634bab2230b1				unknown	
 evidence/CR_run1.out	634bab2230b1				unknown	
@@ -1450,7 +1451,7 @@ evidence/DOSCURSOR_usr_csrsw0_stock.out	baee7fa3cb2e	probes/disk/disk_probe_diff
 evidence/DOSCURSOR_usr_csrsw1_ours.out	baee7fa3cb2e	probes/disk/disk_probe_diff.py	screen --machine ours --diska disk/test720.dsk --settle 45 --keys ' ' --keys-at 10 --keys2 'DEFUSR=159:POKE -855,1:CLS:A=USR(0) ' --keys2-at 18	ours	stated	file
 evidence/DOSCURSOR_usr_csrsw1_stock.out	baee7fa3cb2e	probes/disk/disk_probe_diff.py	screen --machine stock --diska disk/test720.dsk --settle 45 --keys ' ' --keys-at 10 --keys2 'DEFUSR=159:POKE -855,1:CLS:A=USR(0) ' --keys2-at 18	stock	stated	file
 evidence/DOSSESSION_devnames.out	f3e7c3a4a27a	probes/disk/disk_probe_dossession.py			stated	file
-evidence/DSKERR_ownhandler.out		probes/disk/build_bdosxv_disk.py	--via-bdos SEG --dos-disk <an MSX-DOS 1 disk>		stated	file
+evidence/DSKERR_ownhandler.out	58079a1e20f8	probes/disk/build_bdosxv_disk.py	--via-bdos SEG --dos-disk <an MSX-DOS 1 disk>		stated	file
 evidence/DVE_abort_ours.out	0b10c29a588e				unknown	
 evidence/DVE_retry.out	0b10c29a588e				unknown	
 evidence/EA_after.out	d0c43fc2976a				unknown	
@@ -1579,7 +1580,7 @@ evidence/SMX_knife.out	4eb6be1bf26d				unknown
 evidence/STRPTR_run1.out	43fcb49d71b3				unknown	
 evidence/SW_run1.out	2ea04302bfe3				unknown	
 evidence/WPCOPY_screens1.out	f839d9a8941c	(a copy of an MSX-DOS 1 disk with AUTOEXEC.BAT = "MODE 32 / COPY AUTOEXEC.BAT X.TXT / VER", made read-only)		both	stated	file
-evidence/WPCOPY_screens2.out		(a copy of an MSX-DOS 1 disk with AUTOEXEC.BAT = "MODE 32 / COPY AUTOEXEC.BAT X.TXT / VER", made read-only)		ours	stated	file
+evidence/WPCOPY_screens2.out	58079a1e20f8	(a copy of an MSX-DOS 1 disk with AUTOEXEC.BAT = "MODE 32 / COPY AUTOEXEC.BAT X.TXT / VER", made read-only)		ours	stated	file
 evidence/WR_journal1.out	91a81107e43c				unknown	
 evidence/WR_journal12.out	91a81107e43c				unknown	
 evidence/WR_svs2.out	91a81107e43c	tools/install-repack-machine.py	--merged build/zerobas-main-eu.rom --disk-rom build/disk.rom \	C-BIOS_MSX1_EU_REPACK_DISK	stated	file

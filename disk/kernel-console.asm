@@ -332,8 +332,6 @@ login_bits_done:
                 dec     hl
                 ld      a, l                ; A := (1<<DRVCNT)-1 (fits one byte for DRVCNT<8)
                 ret                         ; B = 0 (LOGIN exit contract): the djnz's, or the jr z's
-hkm_io:         ld      a,2
-                jp      hkm_out
 ; msn_nowild -- HL = past the 11-byte name just copied: a `?` or `*` in it is 56, Bad file name, as the
 ; VG-8020 + NMS 1200 answers OPEN (every mode), SAVE, LOAD, BSAVE and BLOAD of such a name. MS-BASIC's own parse
 ; leaves both characters in FILNAM, and an open must not make or match a file by them.
@@ -359,10 +357,6 @@ mnw_bad:
 ; disk ROMs in the shared ASCII-kernel block ($4768-$576F), the same ABI class as $4010 DSKIO /
 ; $4016 GETDPB, never a byte copy (oracle-artifacts.md "Cross-vendor disk-ROM set";
 ; spec-diskrom-kernel.md §1.3).
-; ms_cvs -- H.CVS: ms_cv with C = 4 (disk/kernel-rdblk.asm).
-ms_cvs:
-                ld      c,4
-                jp      ms_cv
 ; zb_host_cmp -- Z = zerobas BASIC hosts the disk ROM (ZB_HOST = ZB_HOST_SIG), Cy = 0; HL / DE changed, A kept.
 ; Evidence: evidence/AE_msx2host_boottrace.out.
 zb_host_cmp:

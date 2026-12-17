@@ -158,6 +158,10 @@ EXERCISERS = [
     # filled with $CC first -- WRZER's records 0..19 read zero, WRRND's the disk's $CC;
     # records past the end answer A = 1 (evidence/wrzer_stock3.out / wrzer_stock4.out).
     ("WRZER", "build_wrzer_disk.py"),
+    # CRLFX: the $5183 entry MSX-DOS's disk-error handler calls after the answer key's echo, with
+    # page 1 on the disk ROM: CR LF printed (cursor at column 1, one row down), A = 10, F = $44,
+    # BC / DE / HL / IX / IY kept (evidence/CRLF5183_regs.out).
+    ("CRLFX", "build_crlfx_disk.py"),
     # MSX-DOS programs of rising complexity, our own .COMs (probes/disk/dosl/), each
     # comparing only its contract block. D2: TYPE -- COMMAND.COM read sequentially to the
     # end (records, byte sum, EX / size / CR). D3: COPY -- COMMAND.COM to C.COM by SEQREAD /
