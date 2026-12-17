@@ -93,6 +93,7 @@ PLANS = {
     "devnx2.asm": ("--settle 60", "0x0310:0x4b1"),
     "devnx3.asm": ("--settle 30", "0x0310:0x1C9"),
     "devnx4.asm": ("--settle 70 --plug-printer --printer-device logger", "0x0210:0x36"),
+    "devnx5.asm": ("--settle 70 --plug-printer --printer-device logger", "0x0210:0xF9"),
 }
 
 

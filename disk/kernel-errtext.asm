@@ -370,28 +370,73 @@ dev_open:
                 ld      (hl), $2B
                 ld      hl, 0
                 jr      dw_done
-; dev_wr128 / dev_wr -- a record write's first act: IX := DE, the FCB. A device FCB (+24 bit 7) is answered
-; here, for the body's caller: CON prints the DTA, WRBLK_REQ bytes (dev_wr128: 128), up to a ^Z; PRN and LST
-; send the same bytes to the printer, as the CF-3300 does; AUX and NUL take them. A 0, HL the count. A file goes
-; on to fcb_drv. Evidence: evidence/DEVPRN_printer.out.
+; dev_wrseq / dev_wr128 / dev_wr -- a record write's first act (WRSEQ; WRRND and WRZER; WRBLK): IX := DE, the
+; FCB. A file goes on to fcb_drv. A device FCB (+24 bit 7) is answered here, for the body's caller, as the
+; CF-3300 answers it: the FCB's record fields move as a file's would -- WRSEQ advances CR / EX by one record,
+; WRRND and WRZER set them from RR and clear +14, WRBLK adds HL to RR -- and the bytes go out: CON prints the
+; DTA up to a ^Z, PRN and LST send the same bytes to the printer, AUX and NUL take them. A record write sends
+; 128 bytes and answers HL = 0; WRBLK sends HL x the record size (0 is 128, written back to +14; a product of
+; 0 sends up to the ^Z) and answers HL. A = 0. WRZER's zero records before RR are not sent (the CF-3300
+; prints them). Evidence: evidence/DEVPRN_printer.out, evidence/DEVREC_fcb.out.
+dev_wrseq:
+                call    dw_chk
+                call    fcb_rec
+                inc     hl                  ; R + 1
+                jr      dws_set
 dev_wr128:
-                ld      hl, 128
-                ld      (WRBLK_REQ), hl
+                call    dw_chk
+                ld      (ix+14), 0
+                call    get_rr              ; R = RR
+dws_set:
+                call    fcb_setrec          ; CR / EX := R
+                ld      bc, 128             ; one record
+                ld      h, b
+                ld      l, b                ; answer HL = 0
+                jr      dw_out
 dev_wr:
-                push    de
-                pop     ix
-                bit     7, (ix+24)
-                jp      z, fcb_drv
-                pop     hl                  ; the body's return: answered here
+                call    dw_chk
+                ld      e, (ix+14)
+                ld      d, (ix+15)
+                ld      a, d
+                or      e
+                jr      nz, dwb_rs
+                ld      e, 128
+                ld      (ix+14), e          ; record size 0 is 128, kept in the FCB
+dwb_rs:
+                ld      bc, (WRBLK_REQ)     ; HL, the record count
+                call    rr_add_bc           ; RR += it (BC, DE kept)
+                push    bc                  ; the answer
+                ld      hl, 0
+dwb_mul:
+                add     hl, de
+                dec     bc
+                ld      a, b
+                or      c
+                jr      nz, dwb_mul         ; HL := (count x size) & $FFFF; a count of 0 makes 0 too
+                ld      b, h
+                ld      c, l
+                pop     hl
+dw_out:                                     ; BC = the bytes to send, HL = the answer
+                push    hl
                 ld      a, (ix+24)
                 inc     a
                 and     $3F                 ; CON 0 ($FF, or $BF after its read's ^Z), PRN $3C, LST $3D
                 ld      (P1_DEST + 1), a    ; the device, for dw_char (the bounce word is idle here)
                 cp      $3E                 ; C: CON, PRN or LST; AUX and NUL print nothing
                 call    c, dw_con
-                ld      hl, (WRBLK_REQ)
+                pop     hl
 dw_done:
                 jp      clr_f306            ; A 0, $F306 0
+; dw_chk -- IX := DE. A file: on to fcb_drv, back to the body. A device: the body's return is dropped and
+; the entry's own step runs next, its caller's caller waiting.
+dw_chk:
+                push    de
+                pop     ix
+                bit     7, (ix+24)
+                pop     hl                  ; the entry's step
+                jp      z, fcb_drv
+                ex      (sp), hl            ; the body's return out, the step in
+                ret
                 ds      $75A5 - $, $00
                 ret                     ; $75A5: a kernel entry with no body: returns at once
 

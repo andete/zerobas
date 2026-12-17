@@ -1433,6 +1433,7 @@ evidence/DEVNX3_run1.out	a00370a80ee9	probes/disk/build_devnx_disk.py	--asm devn
 evidence/DEVNX_run1.out	fc027f13d416	probes/disk/build_devnx_disk.py	--dos-disk <an MSX-DOS 1 disk>	both	stated	file
 evidence/DEVNX_run2.out	f3e7c3a4a27a	probes/disk/build_devnx_disk.py	--dos-disk <an MSX-DOS 1 disk>	both	stated	file
 evidence/DEVPRN_printer.out	c1ff590b9fcb	probes/disk/build_devnx_disk.py	--asm devnx4.asm --dos-disk <an MSX-DOS 1 disk> --out <DEVNX4 IMAGE>		stated	file
+evidence/DEVREC_fcb.out		probes/disk/build_devnx_disk.py	--asm devnx5.asm --dos-disk <an MSX-DOS 1 disk> --out <DEVNX5 IMAGE>		stated	file
 evidence/DFMT_review1.md	ef5e9cb34bf6				n/a	
 evidence/DFMT_review2.md	99e34be703a2				n/a	
 evidence/DISKCARVE_pass4.md	b5862cc84ae2				n/a	

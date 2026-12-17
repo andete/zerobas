@@ -37,3 +37,8 @@ first 16 names, as on the CF-3300.
 |---|---|---|---|
 | one root-directory walker for fat_find / fat_dir_create / fren_wild | ~103 | several | +28% steps on a full root's miss |
 | hke_pr equ fmt_pr | 9 | $47D1..$4E4B | interrupts and $F237 differ |
+
+## Spent since
+D-DEVRECCOUNT took 62 B of the $75A5 pad (113 -> 51), not the ~25 B estimated: besides WRBLK's record size,
+each of the four device writes moves the record fields its own way (evidence/DEVREC_fcb.out). D-COPYRUNWRITES
+(~79 B) no longer fits there.

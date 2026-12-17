@@ -66,6 +66,9 @@ EXERCISERS = [
     # DEVNX4 (D-DEVPRNOUT): record writes to PRN, LST and AUX with a printer logger plugged on each side; the two
     # printer logs must match byte for byte (PRN / LST print up to a ^Z, as CON; AUX goes nowhere).
     ("DEVNX4", "build_devnx_disk.py", ("--asm", "devnx4.asm")),
+    # DEVNX5 (D-DEVRECCOUNT): device writes on PRN move CR / EX / RR as file writes do, WRBLK sends HL x the
+    # record size; the call answers, the FCB after each call and the printer logs must match.
+    ("DEVNX5", "build_devnx_disk.py", ("--asm", "devnx5.asm")),
     # BDOSXV-SEG (D-DISKVEWINDOW): a disk-error handler that switches page 1 through $F368 / $F36B, as an MSX-DOS's
     # console calls do, and answers Retry on each operation's first call: entered with every page on RAM, page 1
     # included (its secondary slot register recorded), it comes back to the disk ROM and the run finishes.
@@ -276,12 +279,6 @@ ALLOWLIST = {
         0x03E4: (0x00, "CON's +32 after its reads: stock 1, ours 0"),
     },
     "DEVNX3": {},
-    # DEVNX4: a device write leaves the FCB's current record and random record alone here; the CF-3300 advances
-    # them (disk/docs/overview/devices.md, "Differences"; D-DEVRECCOUNT). The printer bytes are gated separately.
-    "DEVNX4": {
-        0x0241: (0x00, "PRN's +32 after two WRSEQs: stock 2 (advanced), ours 0"),
-        0x0242: (0x00, "PRN's +33 after WRBLK of 10: stock $0A (RR advanced), ours 0"),
-    },
     # BDOSXV: a Retry on the references calls DSKIO with media byte $00, refused before any disk access, so the
     # handler's second call gets C = $0C | write; ours repeats the transfer and the error, so C repeats the first
     # call's code. zerobas keeps the working Retry on purpose (disk/docs/bdos/WRABS.md, "Retry";

@@ -31,7 +31,7 @@ dsl_bcheck:
 wrseq_body:                                 ; $477D: BDOS $15 SEQWRITE
                 ; IX = this FCB: the body positions itself from it on every call.
                 call    dta_from_dos
-                call    dev_wr128           ; IX = the FCB, its drive (a device: answered there)
+                call    dev_wrseq           ; IX = the FCB, its drive (a device: answered there)
                 ; Advance the caller-visible FCB position (as the read branch does; see
                 ; docs/archive/disk/spec-diskbasic-option-closure.md item 5) only on a
                 ; written record (A = $00); on $01 (disk full) or $FF (not open) nothing was

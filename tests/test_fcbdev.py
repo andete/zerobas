@@ -56,6 +56,8 @@ class Run:
                 self.m.trap(door, self._door(door))
         self.m.trap("date_fat_word", self._date)
         self.m.trap("conout_body", lambda mm: self.out.append(mm.cpu.e))
+        self.prn = []
+        self.m.trap("lstout_body", lambda mm: self.prn.append(mm.cpu.e))
         self.m.poke_w(self.m.sym["DOS_DTAPTR"], DTA)
 
     def _door(self, name):
@@ -112,26 +114,46 @@ def run():
             r.call(entry)
             check(bool(r.disk), f"{entry} {name}: a file name reaches the disk ({r.disk})")
 
-    # writes to CON print up to the ^Z; the other devices take the data
+    # writes to CON print up to the ^Z, PRN sends the same to the printer, NUL takes the data. A record write
+    # sends 128 bytes and answers HL 0; WRBLK sends count x the record size (0 is 128, written back to +14; a
+    # product of 0 is 65536) and answers the count. The record fields move as a file's: WRSEQ CR + 1 (127
+    # rolls into EX), WRRND / WRZER CR / EX from RR and +14 := 0, WRBLK RR += the count (evidence/DEVREC_fcb.out).
     text = b"HI there\x1aXYZ" + bytes(128)
     for code, dev in ((0xFF, "CON"), (0xBF, "CON after ^Z"), (0xFD, "NUL"), (0xFB, "PRN")):
-        for entry, count, want_hl in (("wrblk_body", 5, 5), ("wrblk_body", 40, 40), ("wrblk_body", 0, 0),
-                                      ("wrseq_body", None, None), ("wrrnd_body", None, None),
-                                      ("wrz_ent", None, None)):
+        for entry, count, rs in (("wrblk_body", 5, 1), ("wrblk_body", 3, 2), ("wrblk_body", 40, 1),
+                                 ("wrblk_body", 1, 0), ("wrblk_body", 0, 5), ("wrblk_body", 0x3000, 0x18),
+                                 ("wrseq_body", None, 5), ("wrrnd_body", None, 5), ("wrz_ent", None, 5)):
             r = Run()
             f = bytearray(fcb_bytes("X"))
             f[24] = code
+            f[12] = 0x02                            # EX 2
+            f[14:16] = rs.to_bytes(2, "little")
+            f[32] = 0x7F                            # CR 127
+            f[33:36] = bytes([0x85, 0x01, 0x00])    # RR $185
             r.fcb(bytes(f))
             r.m.poke(DTA, text)
             regs = {"hl": count} if count is not None else {}
             cpu = r.call(entry, **regs)
-            n = 128 if count is None else count
-            want = text[:min(n, text.index(0x1A))].decode() if code in (0xFF, 0xBF) else ""
-            ok = cpu.a == 0 and not r.disk and r.text() == want
-            if want_hl is not None:
-                ok = ok and cpu.hl == want_hl
-            check(ok, f"{entry} {dev} count {count}: A {cpu.a:02X} HL {cpu.hl:04X}, printed {r.text()!r}, "
-                      f"disk {r.disk}")
+            g = r.m.peek(FCB, 37)
+            if count is None:
+                n, want_hl = 128, 0
+            else:
+                n, want_hl = (count * (rs or 128)) & 0xFFFF or 0x10000, count
+            sent = text[:min(n, text.index(0x1A))].decode()
+            want_out = sent if code in (0xFF, 0xBF) else ""
+            want_prn = sent if code == 0xFB else ""
+            if entry == "wrseq_body":
+                want_f = (0x03, rs, 0x00, 0x000185)         # R = 2 * 128 + 127, + 1
+            elif entry == "wrblk_body":
+                want_f = (0x02, rs or 128, 0x7F, (0x185 + count) & 0xFFFFFF)
+            else:
+                want_f = (0x03, rs & 0xFF00, 0x05, 0x000185)  # RR $185: EX 3, CR 5
+            got_f = (g[12], g[14] | g[15] << 8, g[32], g[33] | g[34] << 8 | g[35] << 16)
+            prn = bytes(r.prn).decode("latin-1")
+            ok = (cpu.a == 0 and not r.disk and r.text() == want_out and prn == want_prn and cpu.hl == want_hl
+                  and got_f == want_f)
+            check(ok, f"{entry} {dev} count {count} size {rs}: A {cpu.a:02X} HL {cpu.hl:04X}, printed "
+                      f"{r.text()!r}, printer {prn!r}, EX/RS/CR/RR {[hex(v) for v in got_f]}, disk {r.disk}")
 
     # a file FCB still goes to the disk
     for entry in ("wrblk_body", "wrseq_body", "wrrnd_body"):
