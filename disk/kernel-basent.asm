@@ -130,6 +130,12 @@ wf_count:
                 sbc     hl, bc              ; CF iff free < needed (the count stops AT the need)
                 ret
 
+; bf_end -- bd_field's end of a date field (disk/fat.asm): CF when it held no digit.
+bf_end:
+                ld      a, b
+                cp      1                   ; CF: no digit
+                ret
+
                 ds      $5E10 - $, $00
 ; $5E10 is an entry point mb.dsk's boot code calls; on the VG-8020 + NMS 1200 it starts BASIC and
 ; AUTOEXEC.BAS runs without a date question. It falls into basent_body, the boot-loader restart,

@@ -813,7 +813,7 @@ bf_lp:
                 ld      a, (de)
                 sub     '0'
                 cp      10
-                jr      nc, bf_end          ; not a digit
+                jp      nc, bf_end          ; not a digit
                 inc     de
                 inc     b
                 ld      c, a
@@ -832,11 +832,6 @@ bf_lp:
                 add     hl, de              ; + the digit
                 pop     de
                 jr      bf_lp
-bf_end:
-                ld      a, b
-                cp      1                   ; CF: no digit
-                ret
-
 ; INLIN leaves the cursor on the row after the line, so "Invalid date" stands right under it; the prompt opens
 ; with CR LF, below the cleared screen's top row as below "Invalid date" (the VG-8020's rows).
 ; Evidence: evidence/AE_bootdate_edit.out.

@@ -46,19 +46,6 @@ frl_done:
                 call    clus_sec            ; (its adds cannot carry: CF = 0)
                 ld      (GP_PHYS), de
                 ret
-; frl_fits: are GP_CLIDX + 1 clusters free? CF = no, with ERR 66 pending (fac_full's). Counts with
-; fcf_count over the RAM image, without a mount: frnd_locate has walked that image already
-; (fat_count_upto's mount fails where nothing is mounted; tests/test_rand_extend.py sets the image
-; up by hand). Clobbers AF, BC, DE, HL.
-frl_fits:
-                ld      bc, (GP_CLIDX)
-                inc     bc
-                call    fcf_count           ; DE = the free clusters, counted up to BC (kept)
-                ex      de, hl
-                or      a
-                sbc     hl, bc              ; CF iff free < needed
-                ret     nc
-                jp      fac_full
 ; dskchg_body: the window test (60 interrupts) is dsk_aged, shared with mnt_keep (fat_mount's
 ; skip).
 dskchg_body:
@@ -648,6 +635,11 @@ mps_no:
 fmt_key_nl:
                 call    fmt_key
                 jp      dsb_nl              ; CR LF
+; msr_have -- A = B, Z when it is 0: a tail of disk/kernel-chanrand.asm's record read.
+msr_have:
+                ld      a,b
+                or      a
+                ret
                 ds      $504E - $, $00  ; pinned: LOGIN entry
 k_504E:
                 jp      login_body      ; $504E: BDOS $18 LOGIN canonical entry
