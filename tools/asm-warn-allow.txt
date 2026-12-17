@@ -45,7 +45,6 @@ disk kernel-chanrand.asm unused dsel_keep
 disk kernel-chanrand.asm unused k_5C11
 disk kernel-console.asm unused auxin_body
 disk kernel-console.asm unused auxout_body
-disk kernel-console.asm unused bm_none
 disk kernel-console.asm unused conout
 disk kernel-console.asm unused k_53A7
 disk kernel-console.asm unused k_543C
@@ -71,7 +70,6 @@ disk kernel-errtext.asm unused dxe_wrap
 disk kernel-errtext.asm unused fill_rec
 disk kernel-errtext.asm unused hke_last
 disk kernel-errtext.asm unused hrunc_tail
-disk kernel-errtext.asm unused k47b2_from_first
 disk kernel-errtext.asm unused k_782B
 disk kernel-errtext.asm unused srd_load
 disk kernel-errtext.asm unused ws_first
