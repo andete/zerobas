@@ -533,8 +533,8 @@ bsr_eof:                                    ; (also SEQREAD's end-of-file, bdos_
 ; pattern the per-position fill maps it onto itself: the self-copy refusal, `Illegal function call`, after
 ; every real copy (`*.BAS` -> `Z.BAS`, `*.*` -> `N*.*`). A destination that lands in a freed slot before the
 ; cursor is never revisited and the statement ends without an error. Both fall out of this walk with no
-; special case: it re-reads the directory from the top after each copy and takes the first match at or
-; after `next`.
+; special case: after each copy it walks on from `next` (the search cursor, BDOS_SRCHIDX, which SNEXT
+; also uses) and takes the first match at or after it.
 ; No new RAM: the two patterns, the cursor and the found flag live in a 24-byte frame on the
 ; stack for the length of the statement.
 ;   frame +0..10 the source pattern, +11..21 the destination pattern (as typed, restored before
@@ -556,32 +556,20 @@ hkc_resolve:
                 ld      (de),a              ; +22: next slot = 0
                 inc     de
                 ld      (de),a              ; +23: nothing matched yet
-hkm_walk:       call    fat_dir_start       ; DIRSEC / DIRREM: the whole root
-                ld      c,0                 ; C = the slot index of HL's entry
-hkm_sec:        call    dirrem_z
-                jr      z,hkm_end           ; every root sector scanned
-                push    bc
-                ld      de,(FAT_DIRSEC)
-                call    rs_dbuf
-                pop     bc
-                jp      c,hkm_io
-                ld      hl,FAT_DBUF
-                ld      b,16                ; 512 / 32 entries per sector
-hkm_ent:        ld      a,(hl)
+hkm_walk:       call    srch_top            ; no root sector held; the cursor's high byte 0
+                ld      hl,22
+                add     hl,sp
+                ld      a,(hl)
+                ld      (BDOS_SRCHIDX),a    ; the cursor := next: the slots before it are visited
+hkm_ent:        call    srch_entry          ; HL = the cursor's entry
+                jr      c,hkm_cy            ; past the root, or the read failed
+                ld      a,(hl)
                 or      a
                 jr      z,hkm_end           ; $00 = end of directory
                 cp      $E5
                 jr      z,hkm_next          ; deleted entry
                 push    hl
-                ld      hl,22+2             ; frame +22, past the pushed HL
-                add     hl,sp
-                ld      a,c
-                cp      (hl)
-                pop     hl
-                jr      c,hkm_next          ; before the cursor: already visited
-                push    bc
-                push    hl
-                ld      hl,4                ; the frame, past BC and HL
+                ld      hl,2                ; the frame, past HL
                 add     hl,sp
                 ex      de,hl               ; DE = the source pattern
                 pop     hl
@@ -589,17 +577,16 @@ hkm_ent:        ld      a,(hl)
                 call    name_cmp            ; trashes A, BC, DE, HL
                 ld      a,(hl)              ; on a MATCH name_cmp has walked all 11
                 pop     hl                  ; bytes: HL = the attribute (+11); the
-                pop     bc                  ; flags are name_cmp's
-                jr      nz,hkm_next
+                jr      nz,hkm_next         ; flags are name_cmp's
                 and     $18                 ; volume label / directory: skip
                 jr      z,hkm_hit
-hkm_next:       ld      de,32
-                add     hl,de
-                inc     c
-                djnz    hkm_ent
-                call    dir_nextsec         ; FAT_DIRSEC += 1, FAT_DIRREM -= 1
-                jr      hkm_sec
-hkm_hit:        ld      a,c                 ; SP = the frame again
+hkm_next:       call    dsm_bump            ; the cursor += 1
+                jr      hkm_ent
+hkm_cy:         ld      a,(DISKOP_ERR)      ; a failed read left its code; past the root, none
+                or      a
+                jr      z,hkm_end
+                jp      hkm_io
+hkm_hit:        ld      a,(BDOS_SRCHIDX)    ; SP = the frame again
                 inc     a
                 push    hl
                 ld      hl,22+2

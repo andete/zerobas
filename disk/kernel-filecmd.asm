@@ -308,17 +308,10 @@ hkf_body:
                 ld      (DISKOP_STATUS),a
                 call    fat_mount
                 jr      c,hkf_io
-                call    fat_dir_start       ; DIRSEC / DIRREM: the whole root
-df_secloop:
-                call    dirrem_z
-                jr      z,df_end            ; scanned every root sector
-                ld      de,(FAT_DIRSEC)
-                call    rs_dbuf
-                jr      c,hkf_io            ; FDC / DSKIO error
-                xor     a
-                ld      (FILES_ENTIDX),a    ; entry 0..15 within this sector
+                call    srch_top            ; the search cursor := entry 0, no root sector held
 df_entloop:
-                call    df_entptr           ; HL -> current 32-byte dir entry
+                call    srch_entry          ; HL -> the cursor's entry (fr_entry, through FAT_MBUF)
+                jr      c,df_cy             ; past the root, or the read failed
                 ld      a,(hl)
                 or      a
                 jr      z,df_end            ; $00 = first free slot -> end of dir
@@ -343,13 +336,12 @@ df_do_emit:
                 call    df_first            ; the first entry starts a fresh row
                 call    df_emit
 df_nextent:
-                ld      hl,FILES_ENTIDX
-                inc     (hl)
-                ld      a,(hl)
-                cp      16                  ; 512 / 32 entries per sector
-                jr      c,df_entloop
-                call    dir_nextsec         ; FAT_DIRSEC += 1, FAT_DIRREM -= 1
-                jr      df_secloop
+                call    dsm_bump            ; the cursor += 1
+                jr      df_entloop
+df_cy:
+                ld      a,(DISKOP_ERR)      ; a failed read left its code; past the root, none
+                or      a
+                jr      nz,hkf_io
 df_end:
                 ; The screen form leaves the cursor where the last entry ended (CF-3300, measured); the printer form
 ; puts the head column back to 0, but only when something was emitted: on no match both machines

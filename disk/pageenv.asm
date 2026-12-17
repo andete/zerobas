@@ -295,15 +295,17 @@ bre_out:        pop     hl
                 pop     bc
                 ret
 br1_end:
-; df_entptr -- HL = FAT_DBUF + FILES_ENTIDX*32 (the current dir entry).
-; Recomputed from RAM each time so the emit path's register clobber is harmless.
-df_entptr:
-                ld      a,(FILES_ENTIDX)
-                ld      l,a
-                ld      h,0
-                call    hl_x32            ; *32
-; hl_plus_dbuf -- HL += FAT_DBUF (= SECTOR_BUF), DE = FAT_DBUF; Cy as the add leaves it. df_entptr's tail,
-; shared with other callers.
+; srch_top -- the search cursor (BDOS_SRCHIDX) := entry 0, and no root sector held (FAT_DIRSEC 0), so
+; srch_entry reads the first one. FILES and COPY's wildcard walk start here. Out HL = 0.
+srch_top:
+                ld      hl,0
+                ld      (FAT_DIRSEC),hl
+                ld      (BDOS_SRCHIDX),hl
+; srch_entry -- fr_entry (disk/fat.asm) for the search cursor's entry: SNEXT, FILES, COPY's wildcard walk.
+srch_entry:
+                ld      hl,(BDOS_SRCHIDX)
+                jp      fr_entry
+; hl_plus_dbuf -- HL += FAT_DBUF (= SECTOR_BUF), DE = FAT_DBUF; Cy as the add leaves it.
 hl_plus_dbuf:
                 ld      de,FAT_DBUF
                 add     hl,de

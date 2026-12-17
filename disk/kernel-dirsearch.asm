@@ -121,8 +121,7 @@ snext_body:
 ; its index, which reads a root sector only when it changes; FAT_DIRSEC is cleared first (snext_body), so a
 ; sector is never trusted across calls (§4.3/§4.4).
 dirscan_match:
-                ld      hl, (BDOS_SRCHIDX)
-                call    fr_entry            ; HL = the entry in FAT_MBUF; Cy: past the root, or the read failed
+                call    srch_entry          ; HL = the entry in FAT_MBUF; Cy: past the root, or the read failed
                 jr      c, ds_none
                 ld      a, (hl)
                 or      a
