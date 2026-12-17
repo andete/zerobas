@@ -18,7 +18,7 @@
 ;     (DIR issues all-? and lists every entry) (§2.3/§4.5).
 ;   - the runtime DTA base is the kernel's current-DTA pointer, the work-area word DOS_DTAPTR ($F23D),
 ;     read fresh each call (§4.1). It receives one drive byte (current drive + 1) then the entry (§4.4).
-;   - no attribute filter except the volume label (dsm_entloop skips it, as the CF-3300): every other
+;   - no attribute filter except the volume label (dirscan_match skips it, as the CF-3300): every other
 ;     non-$E5, non-$00 entry, subdirectories ($10) included, is returned; COMMAND.COM's formatter does the
 ;     "nn files" count (§4.4/§7).
 ; CLEAN-ROOM: our own dir walk over our own fat_* layer and the published FCB / directory-entry /
@@ -100,8 +100,7 @@ frm_ff:
                 ld      a, $FF
                 ret
 sfirst_body:
-                ld      hl, 0
-                ld      (BDOS_SRCHIDX), hl  ; scan cursor := entry 0
+                call    sf_dev              ; scan cursor := entry 0; a device name is found there
                 ; falls into snext_body
 
 ; snext_body: BDOS SNEXT ($12): resume from BDOS_SRCHIDX, find the NEXT match.
@@ -112,73 +111,75 @@ snext_body:
                 ld      (FAT_NAMEPTR), de   ; dirscan_match compares against this
                 call    fat_mount           ; (re)parse BPB -> FAT_FIRSTROOT/FAT_FIRSTDATA
                 jr      c, ds_none          ; disk error -> no entry
+                ld      hl, 0
+                ld      (FAT_DIRSEC), hl    ; no root sector held: fr_entry reads the first one
                 ; fall through: BDOS_SRCHIDX already points at the next entry.
 
 ; dirscan_match: walk the root dir from BDOS_SRCHIDX; on the first entry matching the pattern (name_cmp,
 ; `?` = any) copy its drive byte + 32-byte image to the DTA, set BDOS_SRCHIDX := match-index + 1, return
-; A=$00. On a $00 end-mark or all sectors scanned, return A=$FF. The sector cursor is rebuilt from
-; BDOS_SRCHIDX alone (idx>>4 = sectors to skip; idx&15 = entry-in-sector), so FAT_DIRSEC/FAT_DIRREM are
-; never kept across calls (§4.3/§4.4).
+; A=$00. On a $00 end-mark, past the root, or a read error, return A=$FF. Each entry comes from fr_entry by
+; its index, which reads a root sector only when it changes; FAT_DIRSEC is cleared first (snext_body), so a
+; sector is never trusted across calls (§4.3/§4.4).
 dirscan_match:
-                ; sectorsToSkip = BDOS_SRCHIDX >> 4  (16 entries per 512-B sector)
                 ld      hl, (BDOS_SRCHIDX)
-                ld      b, 4
-dsm_shr:
-                call    hl_shr1
-                djnz    dsm_shr             ; HL = idx >> 4 = sector offset
-                push    hl                  ; kept for DIRREM below
-                ; FAT_DIRSEC := FAT_FIRSTROOT + sectorOffset
-                ld      de, (FAT_FIRSTROOT)
-                add     hl, de
-                ld      (FAT_DIRSEC), hl
-                ; FAT_DIRREM := FAT_ROOTSECS - sectorOffset
-                call    fat_rootsecs        ; HL = root sectors
-                pop     de                  ; DE = sector offset
-                or      a
-                sbc     hl, de
-                jr      z, ds_none          ; already past the last root sector
-                jr      c, ds_none          ; (defensive) offset beyond root
-                ld      (FAT_DIRREM), hl
-dsm_secloop:
-                call    dir_ldm             ; HL = FAT_MBUF, the sector read; Cy: none left, or an FDC error
-                jr      c, ds_none          ; -> exhausted (no entry)
-                ; start entry-in-sector = BDOS_SRCHIDX & 15; HL = FAT_MBUF + entry*32
-                ld      a, (BDOS_SRCHIDX)
-                and     $0F
-                ld      c, a                ; C = entry index within this sector
-                ld      b, a                ; (Z from the `and $0F`: the loads keep it)
-                jr      z, dsm_athl
-dsm_addent:
-                ld      de, 32
-                add     hl, de
-                djnz    dsm_addent
-dsm_athl:
-                ld      a, 16
-                sub     c
-                ld      b, a                ; B = entries left in THIS sector (16-C)
-dsm_entloop:
+                call    fr_entry            ; HL = the entry in FAT_MBUF; Cy: past the root, or the read failed
+                jr      c, ds_none
                 ld      a, (hl)
                 or      a
                 jr      z, ds_none          ; $00 = end of directory -> exhausted
                 cp      $E5
                 jr      z, dsm_skip         ; deleted entry -> skip
                 push    hl                  ; the volume label (attr bit 3) is not a file: the CF-3300's
-                push    bc                  ; SFIRST "????????.???" skips it
-                call    nc_ptr              ; Z if the 8.3 name matches the pattern; then HL = entry+11
-                jr      nz, dsm_nm
+                call    nc_ptr              ; SFIRST "????????.???" skips it. Z if the 8.3 name matches the
+                jr      nz, dsm_nm          ; pattern; then HL = entry+11
                 bit     3, (hl)             ; a match that is the label is skipped
 dsm_nm:
-                pop     bc
                 pop     hl
                 jr      z, dsm_found
 dsm_skip:
-                ld      de, 32
-                add     hl, de              ; next 32-byte directory entry
                 call    dsm_bump            ; BDOS_SRCHIDX += 1 (advance past this one)
-                djnz    dsm_entloop
-                ; sector done: advance FAT_DIRSEC, dec FAT_DIRREM, next sector.
-                call    dir_nextsec         ; FAT_DIRSEC += 1, FAT_DIRREM -= 1
-                jr      dsm_secloop
+                jr      dirscan_match
+; sf_dev -- SFIRST's first act: the scan cursor := entry 0. A device name (dev_name: CON, AUX, NUL, LST, PRN,
+; whatever the extension) is found here, as the CF-3300 finds it: A 0 and the DTA from a made-up entry -- the
+; name, a blank extension, the device code where the attribute goes (the DTA's +13), today's date, zeros --
+; through dsm_found, which leaves the cursor at 1, so SNEXT goes on past it. The search FCB is not written.
+; Evidence: evidence/DEVNX3_run1.out (COMMAND.COM's COPY CON X searches its source first:
+; evidence/COPYCON_bdoswatch.out).
+sf_dev:
+                ld      hl, 0
+                ld      (BDOS_SRCHIDX), hl
+                call    dev_name            ; Z: a device; HL = its row's end in dev_tab, C
+                ret     nz
+                pop     af                  ; the body's return: answered here
+                ld      a, c
+                add     a, $FA
+                push    af                  ; the device code
+                push    hl
+                call    rh_flush            ; under BASIC, a held PUT sector is FAT_MBUF's: out first
+                ld      hl, FAT_MBUF
+                ld      de, FAT_MBUF + 1
+                ld      bc, 31
+                ld      (hl), b
+                ldir                        ; the entry := 32 zeros
+                ld      hl, FAT_MBUF + 3
+                ld      b, 8
+sfd_sp:
+                ld      (hl), ' '
+                inc     hl
+                djnz    sfd_sp              ; +3..10 blanks; HL = +11
+                pop     de                  ; DE = the row's end
+                pop     af
+                ld      (hl), a             ; +11 the device code
+                ex      de, hl
+                dec     hl
+                dec     hl
+                dec     hl
+                ld      de, FAT_MBUF
+                ld      bc, 3
+                ldir                        ; +0..2 the name
+                call    date_fat_word
+                ld      (FAT_MBUF + 24), de ; +24..25 the date
+                ld      hl, FAT_MBUF
 dsm_found:
                 call    dsm_p1_pre          ; fill a scratch, blit it after (dsm_p1_post)
                 ; HL = matched 32-byte directory entry. Build the runtime DTA as the MSX-DOS SFIRST/SNEXT

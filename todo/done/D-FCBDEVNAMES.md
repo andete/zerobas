@@ -1,4 +1,4 @@
-- [ ] **D-FCBDEVNAMES — FOPEN of "CON" / "NUL" opens a disk file here; the CF-3300 opens the device**
+- [x] **D-FCBDEVNAMES — FOPEN of "CON" / "NUL" opens a disk file here; the CF-3300 opens the device**
       (Reported 2026-12-16, from a replay of Microsoft's MSXDOS.SYS / COMMAND.COM on C-BIOS 0.34's disk machine with
       our disk ROM.)
       🎚️ TIER 1 — `COPY T1.TXT CON` is an everyday MSX-DOS command: here it writes a disk file "CON." and prints
@@ -71,3 +71,13 @@
         in FAT_MBUF handed to dsm_found, which writes the DTA, page 1 included). The pads left: 20, 17, 13, 10, 10,
         9, 8, 8 ... B: it needs another small carve first; then add COPY CON rows to the DOS session
         (disk_probe_bdoswatch.py has the ^Z typing).
+      ✅ **2026-12-17, DONE: `COPY CON X` works.** SFIRST finds a device name (sf_dev: a made-up entry handed to
+        dsm_found, the CF-3300's DTA byte for byte, DEVNX3 0-byte), in room from SNEXT's scan rebuilt on fr_entry
+        (54 B; the DOS session's DIR / REN / DEL rows unchanged). The LF of a CON line is echoed when it is delivered
+        and after a ^Z line, as the CF-3300 (DEVNX1's 3-byte read leaves the cursor on the line). The DOS session
+        types COPY HELLO.TXT CON, COPY HELLO.TXT NUL and COPY CON TYPED.TXT + a line + ^Z: 31/31 SAME, the written
+        file identical; COMMAND.COM makes the CF-3300's calls in the CF-3300's order (disk_probe_bdoswatch.py).
+        DEVNX / DEVNX2 / DEVNX3 joined bdos-acceptance (DEVNX / DEVNX2 with seven allowlisted FCB bytes each).
+        Left, written up in [devices.md](../../disk/docs/overview/devices.md) "Differences": +28..30 / +32 after a
+        device's block call; +24's $40 on CON; a line's tail past the count; PRN / LST / AUX writes dropped
+        (D-DEVPRNOUT).

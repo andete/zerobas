@@ -363,6 +363,12 @@ mnw_bad:
 ms_cvs:
                 ld      c,4
                 jp      ms_cv
+; zb_host_cmp -- Z = zerobas BASIC hosts the disk ROM (ZB_HOST = ZB_HOST_SIG), Cy = 0; HL / DE changed, A kept.
+; Evidence: evidence/AE_msx2host_boottrace.out.
+zb_host_cmp:
+                ld      hl,(ZB_HOST)
+                ld      de,ZB_HOST_SIG
+                jp      hl_cmp_de           ; or a / sbc hl,de / ret
                 ds      $53A7 - $, $00  ; entry at $53A7
 k_53A7:
                 jp      conout_body     ; $53A7: BDOS $02 CONOUT canonical entry

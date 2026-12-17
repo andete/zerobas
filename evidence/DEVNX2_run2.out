@@ -1,0 +1,30 @@
+# DEVNX2 (probes/disk/devnx2.asm) after the LF-echo fix: the screen now matches; 7 FCB bytes left (+28..30, +32).
+# command: python3 probes/disk/build_devnx_disk.py --asm devnx2.asm --dos-disk <an MSX-DOS 1 disk>
+# command: python3 probes/disk/disk_probe_diff.py capture --at 0x0300 --arm-check-val 0x6e --machine both --settle 60 --mem 0x0310:0x4b1 --diska <the built image>
+=== capture: regs+mem at occurrence #1 of 0x0300 ===
+  ALIGNED: both hit occurrence #1  (stock t=15.5906, ours t=13.4197, dt=2.1709)
+
+  reg   STOCK  OURS
+  PC    0300   0300
+  SP    D529   D529
+  AF    A544   A544
+  BC    0000   0000
+  DE    03E4   03E4
+  HL    07C1   07C1
+>>IX    F45A   F195
+  IY    DA40   DA40
+
+  head stock: 00 00 00 00 00 01 00 01 00 00 00 EE 01 05 00 01 00 00 00 EE EE EE EE EE EE EE EE EE EE EE EE A5 00 43 4F 4E 20 20 20 20 20 54 58 54 00 00 00 00 00 00 00 00 21 08 00 00 FF 2B 00 00 00 00 00 00
+  head ours : 00 00 00 00 00 01 00 01 00 00 00 EE 01 05 00 01 00 00 00 EE EE EE EE EE EE EE EE EE EE EE EE A5 00 43 4F 4E 20 20 20 20 20 54 58 54 00 00 00 00 00 00 00 00 21 08 00 00 FF 2B 00 00 00 00 00 00
+
+  memory 0x0310+1201: 7 of 1201 bytes differ
+    03BB: stock=51 ours=00
+    03BC: stock=01 ours=00
+    03BD: stock=01 ours=00
+    03E0: stock=51 ours=00
+    03E1: stock=01 ours=00
+    03E2: stock=01 ours=00
+    03E4: stock=01 ours=00
+    diff runs: 03BB-03BD, 03E0-03E2, 03E4
+
+  register diffs: IX

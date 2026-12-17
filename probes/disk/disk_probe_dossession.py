@@ -70,9 +70,14 @@ SESSION = [
     ("dirren", "DIR COPY?.TXT", 6),
     ("concat", "COPY HELLO.TXT+HELLO.TXT CAT.TXT", 8),
     ("typecat", "TYPE CAT.TXT", 5),
-    # D-FCBDEVNAMES: the device names in COPY. CON prints the file, NUL takes it.
+    # D-FCBDEVNAMES: the device names in COPY. CON prints the file, NUL takes it; COPY CON reads typed lines up to
+    # a ^Z first on a line (typed through the key buffer: `type` has no key for it) and writes them to the file.
     ("copyconout", "COPY HELLO.TXT CON", 6),
     ("copynul", "COPY HELLO.TXT NUL", 6),
+    ("copyconin", "COPY CON TYPED.TXT", 4),
+    ("conline", "TYPED LINE ONE", 3),
+    ("conend", "^Z", 6),
+    ("typetyped", "TYPE TYPED.TXT", 5),
     ("del", "DEL COPY2.TXT", 6),
     ("dirdel", "DIR COPY?.TXT", 6),
     ("delnone", "DEL NOSUCH.TXT", 5),
@@ -98,6 +103,9 @@ SESSION = [
     ("basic", "BASIC", 12),
     ("basicmem", 'PRINT "M";HEX$(PEEK(&HFC4A)+256*PEEK(&HFC4B));FRE(0);FRE("")', 5),
 ]
+# steps that do not end at the A> prompt (a reply, BASIC, or a line typed into a running COPY CON): each waits only
+# for the screen to settle. disk_probe_dosdrvbx.py and disk_probe_bdoswatch.py add their own steps to this list.
+NO_PROMPT = ("boot", "datecmd", "basic", "basicmem", "copyconin", "conline")
 # rows whose screen is not compared, only the numbers after an "M" (see "basic" above)
 VALUE_ROWS = ("basicmem",)
 UNSCORED = ("basic",)
@@ -135,7 +143,7 @@ def tcl(out):
         "  if {[llength $::steps] == 0} { exit }",
         "  set ::cur [lindex $::steps 0]; set ::steps [lrange $::steps 1 end]",
         "  lassign $::cur tag typed wait",
-        "  if {$tag ne \"boot\"} { type \"$typed\\r\" }",
+        "  if {$typed eq \"^Z\"} { type_via_keybuf \"\\x1a\\r\" } elseif {$tag ne \"boot\"} { type \"$typed\\r\" }",
         "  set ::last {}; set ::still 0; set ::tries 0",
         "  after time $wait poll }",
         "proc poll {} {",
@@ -143,7 +151,7 @@ def tcl(out):
         "  incr ::tries",
         "  set s [screen]",
         "  if {$s eq $::last} { incr ::still } else { set ::still 0; set ::last $s }",
-        "  set prompt [expr {$tag in {boot datecmd basic basicmem} ? 1 : [atprompt]}]",
+        "  set prompt [expr {$tag in {" + " ".join(NO_PROMPT) + "} ? 1 : [atprompt]}]",
         "  if {($prompt && $::still >= 4) || $::tries > 240} { snap $tag; next; return }",
         "  after time 0.25 poll }",
         "next", ""])

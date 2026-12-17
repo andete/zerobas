@@ -634,18 +634,6 @@ ms_blk:
 msb_err:
                 jp      hk_err_exit
 
-; zb_host_cmp -- Z = zerobas BASIC hosts the disk ROM (ZB_HOST = ZB_HOST_SIG), Cy = 0; HL / DE changed, A kept.
-; Evidence: evidence/AE_msx2host_boottrace.out.
-zb_host_cmp:
-                ld      hl,(ZB_HOST)
-                ld      de,ZB_HOST_SIG
-                jp      hl_cmp_de           ; or a / sbc hl,de / ret
-                IF ($ > FDC_WIN_LO)
-CODE_RUNS_INTO_THE_FDC_WINDOW: equ code_below_the_window_must_end_at_FDC_WIN_LO
-                ENDIF
-                IF (FDC_WIN_HI - $7FC0)
-FDC_WIN_PIN_IS_LITERAL: equ the_pin_below_is_FDC_WIN_HI_spelled_out_for_the_placer_and_the_wall_check
-                ENDIF
 ; dnb -- k47b2_nextbyte's fetch (HL = BDOS_BYTESLEFT + 3): a file's next byte from its sector, or CON's next
 ; typed byte (dev_seek), a new line read when the held one is used up. Out: A = the byte, Cy = 0.
 dnb:
@@ -663,9 +651,19 @@ dnb:
                 ld      a, (hl)
                 cp      $1A
                 jp      z, dnb_z            ; ^Z (disk/kernel-chanrand.asm)
+                cp      $0A
+                ld      e, a
+                call    z, conout_body      ; the line's LF is echoed as it is delivered: a read that
+                                            ; stops at the CR leaves the cursor on the line, as the CF-3300
 dnb_ok:
                 or      a                   ; Cy = 0
                 ret
+                IF ($ > FDC_WIN_LO)
+CODE_RUNS_INTO_THE_FDC_WINDOW: equ code_below_the_window_must_end_at_FDC_WIN_LO
+                ENDIF
+                IF (FDC_WIN_HI - $7FC0)
+FDC_WIN_PIN_IS_LITERAL: equ the_pin_below_is_FDC_WIN_HI_spelled_out_for_the_placer_and_the_wall_check
+                ENDIF
                 ds      $7FC0 - $, $00      ; FDC_WIN_HI: skip OVER the dead FDC window
 ; fw_done -- fren_wild's end (disk/kernel.asm): [idx][cnt] and the frame dropped; A =
 ; $FF when nothing was renamed, else 0.

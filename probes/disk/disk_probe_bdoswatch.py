@@ -44,10 +44,10 @@ def tcl(out):
              "debug set_bp 0x0005 {} cwlog\n")
     t = _orig(out).replace("proc next {} {", watch + "proc next {} {\n  if {[lindex [lindex $::steps 0] 0] eq \"w0\"} "
                            "{ set ::cw 1 }")
-    t = t.replace('if {$tag ne \"boot\"} { type \"$typed\\r\" }',
-                  'if {$typed eq \"^Z\"} { type_via_keybuf \"\\x1a\\r\" } elseif {$tag ne \"boot\"} { type \"$typed\\r\" }')
     # a line typed into a running program is not followed by the A> prompt: wait for the screen to settle only
-    return t.replace("basic basicmem}", "basic basicmem " + " ".join(f"w{i}" for i in range(len(LINES) - 1)) + "}")
+    b = "{" + " ".join(ds.NO_PROMPT) + "}"
+    assert t.count(b) == 1, "the prompt-free tag list"
+    return t.replace(b, "{" + " ".join(ds.NO_PROMPT + tuple(f"w{i}" for i in range(len(LINES) - 1))) + "}")
 
 
 ds.tcl = tcl

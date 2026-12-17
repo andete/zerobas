@@ -66,8 +66,8 @@ def main() -> int:
     ap.add_argument("--out", default=os.path.join(probe_tmp.BASE, "zerobas_devnx.dsk"))
     ap.add_argument("--tmp-dir", default=probe_tmp.BASE)
     ap.add_argument("--asm", default="devnx.asm",
-                    help="the program, a file in probes/disk/ (devnx.asm, or devnx2.asm: the rows "
-                         "devnx.asm left open; it queues its own keys)")
+                    help="the program, a file in probes/disk/ (devnx.asm; devnx2.asm: the rows "
+                         "devnx.asm left open, it queues its own keys; devnx3.asm: SFIRST / SNEXT)")
     args = ap.parse_args()
 
     done_addr, sig = build(args.dos_disk, args.out, args.tmp_dir, os.path.join(HERE, args.asm))
@@ -77,11 +77,21 @@ def main() -> int:
     # --arm-check-val gates the anchor on the resident program (byte at $0102 == sig),
     # so occurrence #1 of `done` is the REAL program run, not a boot-time address collision
     # (the vacuous-anchor bug found 2026-07-04). See tier2-remediation-spec.md.
+    settle, mem = PLANS[os.path.basename(args.asm)]
     print("next: python3 probes/disk/disk_probe_diff.py capture "
           f"--at {done_addr:#06x} --arm-check-val {sig:#04x} "
-          "--settle 50 --machine both "
-          f"--keys2 'AB\\r' --keys2-at 30 --mem 0x0310:0x4c6 --diska {args.out}")
+          f"{settle} --machine both --mem {mem} --diska {args.out}")
     return 0
+
+
+# each program's capture: how long it runs, its keys (devnx.asm reads "AB" + Return typed through the harness;
+# devnx2.asm queues its own; devnx3.asm reads none) and the block it records from $0310 (devnx.asm and devnx2.asm
+# end with the screen read back, devnx3.asm with the DTAs)
+PLANS = {
+    "devnx.asm": ("--settle 50 --keys2 'AB\\r' --keys2-at 30", "0x0310:0x4c6"),
+    "devnx2.asm": ("--settle 60", "0x0310:0x4b1"),
+    "devnx3.asm": ("--settle 30", "0x0310:0x1C9"),
+}
 
 
 if __name__ == "__main__":

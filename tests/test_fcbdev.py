@@ -205,7 +205,10 @@ def run():
               and all(x == 125 for x in maxes))
         check(ok, f"RDBLK CON {lines!r} count {count}: A {a:02X} HL {hl} DTA {dta[:n + 1].hex()} +24 {b24:02X} "
                   f"RR {rr.hex()} max {maxes} {r.disk}")
-        check(r.text() == "\n" * len(maxes), f"  each line's LF echoed: {r.text()!r}")
+        lfs = want_dta.count(b"\n") + (want_a == 1)
+        check(r.text() == "\n" * lfs,
+              f"  an LF echoed for each LF delivered and after the ^Z line, none for a read that stops at the CR: "
+              f"{r.text()!r}")
         if want_a == 1:
             check(res[1] == (1, 0), f"  the next CON read is at its end: A {res[1][0]:02X} HL {res[1][1]}")
     for code in (0xFD, 0xBF, 0xFB):
@@ -213,6 +216,27 @@ def run():
         a, hl, dta, b24, rr = res[0]
         check(a == 1 and hl == 0 and not maxes and not r.disk and dta[0] == 0xEE,
               f"RDBLK +24 {code:02X}: at its end, nothing read: A {a:02X} HL {hl} lines {len(maxes)} {r.disk}")
+
+    # SFIRST finds a device name (DEVNX3, evidence/DEVNX3_run1.out): A 0, the DTA = 01, the name with a blank
+    # extension, +13 the device code, +25..26 the date, the rest 0; the search FCB untouched; no disk access.
+    for name, ext, drive, code in (("CON", "   ", 0, 0xFF), ("NUL", "   ", 0, 0xFD), ("CON", "TXT", 0, 0xFF),
+                                   ("PRN", "   ", 1, 0xFB), ("AUX", "   ", 0, 0xFE), ("LST", "   ", 0, 0xFC)):
+        r = Run()
+        f = fcb_bytes(name, ext, drive, fill=0)
+        r.fcb(f)
+        r.m.poke(DTA, bytes([0xEE]) * 40)
+        cpu = r.call("sfirst_body")
+        want = (bytes([1]) + name.encode() + b" " * 8 + bytes([0, code]) + bytes(11)
+                + DATE.to_bytes(2, "little") + bytes(6) + bytes([0xEE]) * 7)
+        got = r.m.peek(DTA, 40)
+        check(cpu.a == 0 and got == want and r.m.peek(FCB, 37) == f and not r.disk,
+              f"SFIRST {name}.{ext.strip() or '-'} drive {drive}: A {cpu.a:02X}, DTA {got[:33].hex()}, "
+              f"FCB kept {r.m.peek(FCB, 37) == f}, disk {r.disk}")
+    for name in ("CO?", "CONX", "FILE"):
+        r = Run()
+        r.fcb(fcb_bytes(name, fill=0))
+        r.call("sfirst_body")
+        check(bool(r.disk), f"SFIRST {name}: not a device, the disk is searched ({r.disk})")
 
     print()
     print("ALL PASS — device names in FCB calls answer as the CF-3300's" if not fails

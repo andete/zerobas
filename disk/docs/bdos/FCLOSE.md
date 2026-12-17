@@ -49,6 +49,8 @@ FCLOSE answers 0 in every case measured. After a write that failed, it answers 0
 
 ## Our implementation
 
+**Device names** (CON, AUX, NUL, LST, PRN) are answered without the disk: see [Device names in FCB calls](../overview/devices.md).
+
 `bdos_close` in [disk/driver.asm](../../driver.asm), pinned at the CF-3300's $456F.
 
 **Kernel entry:** $456F, the page-1 address the MSX-DOS kernel calls for this function; it stays fixed ([index by address](../index-by-address.md)).

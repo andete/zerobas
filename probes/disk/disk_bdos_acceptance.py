@@ -58,6 +58,11 @@ DEFAULT_DOS_DISK = os.path.expanduser("~/Documents/msx/msx/disks/test.dsk")
 # name -> build script [, extra build args]; each emits the disk_probe_diff.py command(s) to replay.
 EXERCISERS = [
     ("BDOSX",  "build_bdosx_disk.py"),
+    # DEVNX / DEVNX2 / DEVNX3 (D-FCBDEVNAMES): the device names CON / AUX / NUL / LST / PRN in FOPEN, FMAKE,
+    # the record reads and writes, FCLOSE, SFIRST / SNEXT; CON's typed lines and their echo on the screen.
+    ("DEVNX", "build_devnx_disk.py"),
+    ("DEVNX2", "build_devnx_disk.py", ("--asm", "devnx2.asm")),
+    ("DEVNX3", "build_devnx_disk.py", ("--asm", "devnx3.asm")),
     ("BDOSX2", "build_bdosx2_disk.py"),
     ("BDOSX3", "build_bdosx3_disk.py"),
     ("BDOSX0", "build_bdosx0_disk.py"),
@@ -234,6 +239,28 @@ ALLOWLIST = {
     # fill +20..25 and a write dates the FCB and clears +24's 40h, as the CF-3300 does. Keeping
     # entries there would hide a regression at those bytes (evidence/fcbfill_bdos_excused2.out).
     "BDOSX": {},
+    # The device FCB bytes the CF-3300 writes and ours does not (disk/docs/overview/devices.md, "Differences"):
+    # +28..+30 = $51 $01 $01 after a device's block call, CON's +32 = 1 after its read, and CON's +24 $40 cleared
+    # by a read or write with no ^Z (ours clears it only at the ^Z). Ours is pinned at each byte.
+    "DEVNX": {
+        0x0348: (0xFF, "CON's +24 after WRBLK + RDBLK, no ^Z: stock BF, ours FF"),
+        0x034C: (0x00, "CON's +28 after its block calls: stock $51, ours 0"),
+        0x034D: (0x00, "CON's +29: stock $01, ours 0"),
+        0x034E: (0x00, "CON's +30: stock $01, ours 0"),
+        0x03E0: (0x00, "NUL's +28 after its block calls: stock $51, ours 0"),
+        0x03E1: (0x00, "NUL's +29: stock $01, ours 0"),
+        0x03E2: (0x00, "NUL's +30: stock $01, ours 0"),
+    },
+    "DEVNX2": {
+        0x03BB: (0x00, "NUL's +28 after its calls: stock $51, ours 0"),
+        0x03BC: (0x00, "NUL's +29: stock $01, ours 0"),
+        0x03BD: (0x00, "NUL's +30: stock $01, ours 0"),
+        0x03E0: (0x00, "CON's +28 after its reads: stock $51, ours 0"),
+        0x03E1: (0x00, "CON's +29: stock $01, ours 0"),
+        0x03E2: (0x00, "CON's +30: stock $01, ours 0"),
+        0x03E4: (0x00, "CON's +32 after its reads: stock 1, ours 0"),
+    },
+    "DEVNX3": {},
     # DOSL-D6 has no entry: SETRND answers as all three references do (RR = 1 + (RS >> 1) x
     # 65536), and an excuse would hide a regression to the CP/M rule.
     "DOSL-D6": {},

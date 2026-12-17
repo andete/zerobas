@@ -35,6 +35,8 @@ None measured: see *Not yet measured*.
 
 ## Our implementation
 
+**Device names** (CON, AUX, NUL, LST, PRN) are answered without the disk: see [Device names in FCB calls](../overview/devices.md).
+
 `wrz_ent`, reached through `bdos_tab` in [disk/kernel-console.asm](../../kernel-console.asm).
 
 **Kernel entry:** $47D1, the page-1 address the MSX-DOS kernel calls for this function; it stays fixed ([index by address](../index-by-address.md)).

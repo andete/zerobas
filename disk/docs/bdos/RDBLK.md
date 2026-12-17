@@ -37,6 +37,8 @@ the current record (+32).
 
 ## Our implementation
 
+**Device names** (CON, AUX, NUL, LST, PRN) are answered without the disk: see [Device names in FCB calls](../overview/devices.md).
+
 `k47b2_body`, reached through `bdos_tab` in [disk/kernel-console.asm](../../kernel-console.asm).
 
 **Kernel entry:** $47B2, the page-1 address the MSX-DOS kernel calls for this function; it stays fixed ([index by address](../index-by-address.md)).

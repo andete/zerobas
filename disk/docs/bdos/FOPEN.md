@@ -66,6 +66,8 @@ The carry tells a missing file apart from a refused extent.
 
 ## Our implementation
 
+**Device names** (CON, AUX, NUL, LST, PRN) are answered without the disk: see [Device names in FCB calls](../overview/devices.md).
+
 `bdos_open` in [disk/fat.asm](../../fat.asm), reached through `bdos_tab` in
 [disk/kernel-console.asm](../../kernel-console.asm).
 

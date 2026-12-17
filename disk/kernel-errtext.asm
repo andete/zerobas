@@ -334,17 +334,20 @@ bios_in:
 ; +14..31 zero, no disk access and no file made. A write to a device FCB answers A 0 and HL the count; CON
 ; prints the DTA up to a ^Z, the other devices take the data here. FCLOSE answers 0 (close_read: +24's $C0).
 ; Evidence: evidence/DEVNX_run1.out, evidence/DEVNX2_run1.out.
-; dev_name -- Z iff the FCB at IX names a device; then C + $FA is its +24 code. DE kept; trashes A, B, HL.
+; dev_name -- Z iff the FCB at DE names a device; then C + $FA is its +24 code and HL its row's end in dev_tab.
+; DE kept; trashes A, B, HL.
 dev_name:
-                ld      a, (ix+4)
-                cp      ' '
-                ret     nz                  ; a 4th name letter: not a device
                 push    de
+                ld      hl, 4
+                add     hl, de
+                ld      a, (hl)
+                cp      ' '
+                jr      nz, dn_out          ; a 4th name letter: not a device
                 ld      hl, dev_tab
                 ld      c, 5
 dn_lp:
-                push    ix
                 pop     de
+                push    de
                 inc     de                  ; DE = the name
                 ld      b, 3
                 call    nmc_lp
@@ -794,15 +797,14 @@ wrblk_fin_req:
 wrblk_finish:                              ; shared tail: dispatcher-flag rule, A / HL preserved
                 jp      rrnd_finish         ; clr_f306 touches only A / F / $F306, so HL needs no push / pop
 ; dnb_line -- CON's next line into FAT_MBUF, as BUFIN reads it (conin_line_body: echo, BS, ^U, ^C), at most 125
-; keys, then LF echoed and stored after the CR: +1 = keys + 2. Out: E = 0, HL = BDOS_BYTESLEFT + 3 := $80.
+; keys, then an LF stored after the CR (dnb echoes it when it is delivered): +1 = keys + 2. Out: E = 0,
+; HL = BDOS_BYTESLEFT + 3 := $80.
 dnb_line:
                 call    rh_flush            ; under BASIC, a held PUT sector is FAT_MBUF's: out first
                 ld      de, FAT_MBUF
                 ld      a, 125
                 ld      (de), a
                 call    conin_line_body
-                ld      e, 10
-                call    conout_body         ; LF
                 ld      hl, FAT_MBUF + 1
                 ld      a, (hl)
                 add     a, 2

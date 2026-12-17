@@ -233,8 +233,8 @@ bsv_fc:
 ms_cvi:
                 ld      c,2
                 jp      ms_cv
-; dnb_z -- a ^Z from CON (dnb, disk/runtime.asm): first on its line it is the last byte delivered, and +24
-; := $BF; after other keys it is an ordinary key. E = its index.
+; dnb_z -- a ^Z from CON (dnb, disk/runtime.asm): first on its line it is the last byte delivered, the line's
+; LF echoed (not delivered), and +24 := $BF; after other keys it is an ordinary key. E = its index.
 dnb_z:
                 inc     e
                 dec     e
@@ -246,6 +246,9 @@ dnb_z:
                 push    ix
                 push    de
                 res     6, (ix+24)
+                ld      e, 10
+                call    conout_body         ; the ^Z line ends with its LF echoed, as the CF-3300
+                ld      a, $1A
                 jp      dnb_ok
                 ds      $5C11 - $, $00
 ; k_5C11 -- a CF-3300 disk-kernel address that software calls: ROBOCOP.DSK's boot code CALSLTs $5C11

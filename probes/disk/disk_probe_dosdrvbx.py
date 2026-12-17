@@ -42,9 +42,9 @@ def run(machine):
     subprocess.run(["cp", os.path.expanduser("~/Documents/msx/msx/disks/test.dsk"), dsk], check=True)
     out = os.path.join(td, "o.txt")
     tcl = D.tcl(out)
-    b = "{boot datecmd basic basicmem}"
+    b = "{" + " ".join(D.NO_PROMPT) + "}"
     assert tcl.count(b) == 1, "the prompt-free tag list"
-    tcl = tcl.replace(b, "{boot datecmd basic basicmem " + " ".join(STABLE) + "}")
+    tcl = tcl.replace(b, "{" + " ".join(D.NO_PROMPT + tuple(STABLE)) + "}")
     sf = os.path.join(td, "s.tcl")
     open(sf, "w").write(tcl)
     subprocess.run(omsx_preflight.guarded(["openmsx", "-machine", machine, "-diska", dsk, "-command",

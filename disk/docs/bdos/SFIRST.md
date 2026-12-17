@@ -54,6 +54,8 @@ The DTA is left alone when nothing matches.
 
 ## Our implementation
 
+**Device names** (CON, AUX, NUL, LST, PRN) are answered without the disk: see [Device names in FCB calls](../overview/devices.md).
+
 `sfirst_body` in [disk/kernel-dirsearch.asm](../../kernel-dirsearch.asm): it resets the search position and
 falls into `snext_body`.
 
