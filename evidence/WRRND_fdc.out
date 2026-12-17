@@ -1,0 +1,217 @@
+# WRRND FDC trace (D-DISKCARVE reserve, 2026-12-17): when a random write reaches the disk, CF-3300 against ours.
+# command: python3 evidence/wrrnd_fdc_trace.py --dos-disk <an MSX-DOS 1 disk> --machine National_CF-3300
+# command: python3 evidence/wrrnd_fdc_trace.py --dos-disk <an MSX-DOS 1 disk> --machine National_CF-3300_ZEROBASDISK
+# Program: probes/disk/wrrndx.asm. Phases: 1 make a 384-byte file (3 records) and close it; 2 FOPEN; 3 WRRND record 1
+# (inside the file); 4 WRRND record 5 (past the end, its sector in the file's cluster); 5 WRRND record 9 (a new
+# cluster); 6 RDRND record 0; 7 FCLOSE. Each line: an FDC command, the phase it was issued in. Both machines read a
+# sector back after writing it (the READs after each WRITE). trk is the last value written to the track register,
+# which the CF-3300 does not use for seeks; read the phases and the commands, not the track.
+#
+# Reading:
+# - CF-3300: a WRRND issues no FDC command of its own. Phase 3 has none: record 1's sector is held. Phase 4 writes
+#   that held sector (WRITE + its read-back) and holds record 5's without reading it first; phase 5 writes record 5's
+#   and holds record 9's; phase 6 (RDRND) writes record 9's, then reads record 0's. So each random write is held in
+#   the buffer until another sector is needed or the file is closed.
+# - ours: every WRRND re-reads the root directory (sectors 8, 9) and the FAT (1), walks to its sector, reads it and
+#   writes it at once: 6 to 9 commands per call, against none.
+# - FCB +15 (the fourth byte after +12): 3 on the CF-3300 after every call; ours 0 after the WRRND that grows a cluster.
+# - The bytes written land in the same records on both; the never-written records (4, 6..8, 10, 11) differ: the
+#   CF-3300's hold the buffer's previous sector (its sector 1 is "A Y C 0", sector 0's bytes with Y in), ours the
+#   disk's old bytes (D-SLACK).
+# Result: routing WRRND through the sequential positioner (hold the sector, write at the next sector or FCLOSE)
+# moves ours toward the CF-3300, not away from it.
+
+=== National_CF-3300
+14.5892 phase=0 cmd=D0 trk=0 sec=8 ctl=4D  INTR
+14.5911 phase=0 cmd=8A trk=0 sec=9 ctl=4D  READ
+14.8095 phase=0 cmd=D0 trk=0 sec=9 ctl=4D  INTR
+14.8221 phase=1 cmd=11 trk=0 sec=8 ctl=49  SEEK
+15.2663 phase=1 cmd=82 trk=0 sec=8 ctl=49  READ
+15.3896 phase=1 cmd=D0 trk=0 sec=8 ctl=49  INTR
+15.3929 phase=1 cmd=82 trk=0 sec=9 ctl=49  READ
+15.6094 phase=1 cmd=D0 trk=0 sec=9 ctl=49  INTR
+15.6127 phase=1 cmd=8A trk=0 sec=1 ctl=4D  READ
+15.6410 phase=1 cmd=D0 trk=0 sec=1 ctl=4D  INTR
+15.6442 phase=1 cmd=8A trk=0 sec=2 ctl=4D  READ
+15.8632 phase=1 cmd=D0 trk=0 sec=2 ctl=4D  INTR
+15.8663 phase=1 cmd=8A trk=0 sec=3 ctl=4D  READ
+16.0830 phase=1 cmd=D0 trk=0 sec=3 ctl=4D  INTR
+16.0849 phase=1 cmd=8A trk=0 sec=1 ctl=4D  READ
+16.2409 phase=1 cmd=D0 trk=0 sec=1 ctl=4D  INTR
+16.2441 phase=1 cmd=AA trk=0 sec=1 ctl=4D  WRITE
+16.4447 phase=1 cmd=8A trk=0 sec=1 ctl=4D  READ
+16.6409 phase=1 cmd=D0 trk=0 sec=1 ctl=4D  INTR
+16.7277 phase=1 cmd=11 trk=0 sec=3 ctl=49  SEEK
+17.1838 phase=1 cmd=A2 trk=0 sec=3 ctl=49  WRITE
+17.2855 phase=1 cmd=82 trk=0 sec=3 ctl=49  READ
+17.4829 phase=1 cmd=D0 trk=0 sec=3 ctl=49  INTR
+17.4849 phase=1 cmd=11 trk=0 sec=1 ctl=4D  SEEK
+17.9410 phase=1 cmd=AA trk=0 sec=1 ctl=4D  WRITE
+18.0433 phase=1 cmd=8A trk=0 sec=1 ctl=4D  READ
+18.2407 phase=1 cmd=D0 trk=0 sec=1 ctl=4D  INTR
+18.2424 phase=1 cmd=A2 trk=0 sec=2 ctl=49  WRITE
+18.2647 phase=1 cmd=A2 trk=0 sec=3 ctl=49  WRITE
+18.4845 phase=1 cmd=A2 trk=0 sec=4 ctl=49  WRITE
+18.5086 phase=1 cmd=82 trk=0 sec=2 ctl=49  READ
+18.6618 phase=1 cmd=82 trk=0 sec=3 ctl=49  READ
+18.6829 phase=1 cmd=82 trk=0 sec=4 ctl=49  READ
+18.7050 phase=1 cmd=D0 trk=0 sec=4 ctl=49  INTR
+18.7079 phase=1 cmd=A2 trk=0 sec=5 ctl=49  WRITE
+18.9266 phase=1 cmd=A2 trk=0 sec=6 ctl=49  WRITE
+18.9489 phase=1 cmd=A2 trk=0 sec=7 ctl=49  WRITE
+19.1695 phase=1 cmd=82 trk=0 sec=5 ctl=49  READ
+19.3249 phase=1 cmd=82 trk=0 sec=6 ctl=49  READ
+19.3472 phase=1 cmd=82 trk=0 sec=7 ctl=49  READ
+19.3669 phase=1 cmd=D0 trk=0 sec=7 ctl=49  INTR
+19.3747 phase=2 cmd=82 trk=0 sec=8 ctl=49  READ
+19.5892 phase=2 cmd=D0 trk=0 sec=8 ctl=49  INTR
+19.5936 phase=2 cmd=82 trk=0 sec=9 ctl=49  READ
+19.8090 phase=2 cmd=D0 trk=0 sec=9 ctl=49  INTR
+19.8122 phase=2 cmd=8A trk=0 sec=1 ctl=4D  READ
+19.8427 phase=2 cmd=D0 trk=0 sec=1 ctl=4D  INTR
+19.8642 phase=4 cmd=11 trk=0 sec=3 ctl=49  SEEK
+20.3203 phase=4 cmd=A2 trk=0 sec=3 ctl=49  WRITE
+20.4863 phase=4 cmd=82 trk=0 sec=3 ctl=49  READ
+20.6826 phase=4 cmd=D0 trk=0 sec=3 ctl=49  INTR
+20.6955 phase=5 cmd=A2 trk=0 sec=4 ctl=49  WRITE
+20.9074 phase=5 cmd=82 trk=0 sec=4 ctl=49  READ
+21.1036 phase=5 cmd=D0 trk=0 sec=4 ctl=49  INTR
+21.1148 phase=6 cmd=A2 trk=0 sec=5 ctl=49  WRITE
+21.3293 phase=6 cmd=82 trk=0 sec=5 ctl=49  READ
+21.5246 phase=6 cmd=D0 trk=0 sec=5 ctl=49  INTR
+21.5287 phase=6 cmd=82 trk=0 sec=3 ctl=49  READ
+21.6824 phase=6 cmd=D0 trk=0 sec=3 ctl=49  INTR
+21.6904 phase=7 cmd=11 trk=0 sec=1 ctl=4D  SEEK
+22.1465 phase=7 cmd=AA trk=0 sec=1 ctl=4D  WRITE
+22.2453 phase=7 cmd=8A trk=0 sec=1 ctl=4D  READ
+22.4403 phase=7 cmd=D0 trk=0 sec=1 ctl=4D  INTR
+22.4420 phase=7 cmd=A2 trk=0 sec=2 ctl=49  WRITE
+22.4643 phase=7 cmd=A2 trk=0 sec=3 ctl=49  WRITE
+22.6841 phase=7 cmd=A2 trk=0 sec=4 ctl=49  WRITE
+22.7059 phase=7 cmd=82 trk=0 sec=2 ctl=49  READ
+22.8636 phase=7 cmd=82 trk=0 sec=3 ctl=49  READ
+23.0824 phase=7 cmd=82 trk=0 sec=4 ctl=49  READ
+23.1046 phase=7 cmd=D0 trk=0 sec=4 ctl=49  INTR
+23.1062 phase=7 cmd=A2 trk=0 sec=5 ctl=49  WRITE
+23.3261 phase=7 cmd=A2 trk=0 sec=6 ctl=49  WRITE
+23.3472 phase=7 cmd=A2 trk=0 sec=7 ctl=49  WRITE
+23.3703 phase=7 cmd=82 trk=0 sec=5 ctl=49  READ
+23.5245 phase=7 cmd=82 trk=0 sec=6 ctl=49  READ
+23.5477 phase=7 cmd=82 trk=0 sec=7 ctl=49  READ
+23.7665 phase=7 cmd=D0 trk=0 sec=7 ctl=49  INTR
+phase 8 fin A5
+call A: 00 00 00 00 00 00 00 00 00 00 00 EE EE EE
+FCB after FOPEN   : +12..15 00 00 00 03 | +16..19 80 01 00 00 | +32..35 00 00 00 00
+FCB after WRRND 1 : +12..15 00 00 00 03 | +16..19 80 01 00 00 | +32..35 01 01 00 00
+FCB after WRRND 5 : +12..15 00 00 00 03 | +16..19 00 03 00 00 | +32..35 05 05 00 00
+FCB after WRRND 9 : +12..15 00 00 00 03 | +16..19 00 05 00 00 | +32..35 09 09 00 00
+FCB after RDRND 0 : +12..15 00 00 00 03 | +16..19 00 05 00 00 | +32..35 00 00 00 00
+FCB after FCLOSE  : +12..15 00 00 00 03 | +16..19 00 05 00 00 | +32..35 00 00 00 00
+RR.DAT: size 1280, clusters [338, 339], entry +22..31 00 00 21 08 52 01 00 05 00 00
+  record  0: b'A' x 128
+  record  1: b'X' x 128
+  record  2: b'C' x 128
+  record  3: b'\x00' x 128
+  record  4: b'A' x 128
+  record  5: b'Y' x 128
+  record  6: b'C' x 128
+  record  7: b'\x00' x 128
+  record  8: b'A' x 128
+  record  9: b'Z' x 128
+  record 10: b'C' x 128
+  record 11: b'\x00' x 128
+
+=== National_CF-3300_ZEROBASDISK
+9.4716 phase=0 cmd=80 trk=0 sec=9 ctl=0D  READ
+9.6973 phase=1 cmd=1C trk=0 sec=9 ctl=09  SEEK
+9.9194 phase=1 cmd=80 trk=0 sec=8 ctl=09  READ
+10.0715 phase=1 cmd=80 trk=0 sec=9 ctl=09  READ
+10.0926 phase=1 cmd=80 trk=0 sec=1 ctl=0D  READ
+10.1260 phase=1 cmd=A0 trk=0 sec=1 ctl=0D  WRITE
+10.4114 phase=1 cmd=1C trk=0 sec=1 ctl=09  SEEK
+10.6394 phase=1 cmd=A0 trk=0 sec=3 ctl=09  WRITE
+10.7647 phase=1 cmd=1C trk=0 sec=3 ctl=0D  SEEK
+10.9927 phase=1 cmd=80 trk=0 sec=1 ctl=0D  READ
+11.1229 phase=1 cmd=80 trk=0 sec=1 ctl=0D  READ
+11.3243 phase=1 cmd=A0 trk=0 sec=1 ctl=0D  WRITE
+11.5225 phase=1 cmd=A0 trk=0 sec=2 ctl=09  WRITE
+11.5435 phase=1 cmd=A0 trk=0 sec=3 ctl=09  WRITE
+11.5658 phase=1 cmd=A0 trk=0 sec=4 ctl=09  WRITE
+11.5856 phase=1 cmd=80 trk=0 sec=2 ctl=09  READ
+11.7434 phase=1 cmd=80 trk=0 sec=3 ctl=09  READ
+11.7665 phase=1 cmd=80 trk=0 sec=4 ctl=09  READ
+11.9855 phase=1 cmd=A0 trk=0 sec=5 ctl=09  WRITE
+12.0078 phase=1 cmd=A0 trk=0 sec=6 ctl=09  WRITE
+12.0277 phase=1 cmd=A0 trk=0 sec=7 ctl=09  WRITE
+12.0487 phase=1 cmd=80 trk=0 sec=5 ctl=09  READ
+12.2078 phase=1 cmd=80 trk=0 sec=6 ctl=09  READ
+12.2276 phase=1 cmd=80 trk=0 sec=7 ctl=09  READ
+12.2504 phase=2 cmd=80 trk=0 sec=8 ctl=09  READ
+12.4725 phase=2 cmd=80 trk=0 sec=9 ctl=09  READ
+12.6923 phase=2 cmd=80 trk=0 sec=1 ctl=0D  READ
+12.7273 phase=3 cmd=80 trk=0 sec=8 ctl=09  READ
+12.8725 phase=3 cmd=80 trk=0 sec=9 ctl=09  READ
+13.0923 phase=3 cmd=80 trk=0 sec=1 ctl=0D  READ
+13.1252 phase=3 cmd=1C trk=0 sec=1 ctl=09  SEEK
+13.3532 phase=3 cmd=80 trk=0 sec=3 ctl=09  READ
+13.5685 phase=3 cmd=A0 trk=0 sec=3 ctl=09  WRITE
+13.7701 phase=4 cmd=1C trk=0 sec=3 ctl=09  SEEK
+13.9981 phase=4 cmd=80 trk=0 sec=8 ctl=09  READ
+14.0711 phase=4 cmd=80 trk=0 sec=9 ctl=09  READ
+14.2922 phase=4 cmd=80 trk=0 sec=1 ctl=0D  READ
+14.3263 phase=4 cmd=1C trk=0 sec=1 ctl=09  SEEK
+14.5543 phase=4 cmd=80 trk=0 sec=3 ctl=09  READ
+14.7650 phase=4 cmd=80 trk=0 sec=4 ctl=09  READ
+14.7873 phase=4 cmd=A0 trk=0 sec=4 ctl=09  WRITE
+14.9909 phase=5 cmd=1C trk=0 sec=4 ctl=09  SEEK
+15.2189 phase=5 cmd=80 trk=0 sec=8 ctl=09  READ
+15.2710 phase=5 cmd=80 trk=0 sec=9 ctl=09  READ
+15.4932 phase=5 cmd=80 trk=0 sec=1 ctl=0D  READ
+15.5249 phase=5 cmd=1C trk=0 sec=1 ctl=09  SEEK
+15.7530 phase=5 cmd=80 trk=0 sec=3 ctl=09  READ
+15.9649 phase=5 cmd=80 trk=0 sec=4 ctl=09  READ
+16.0403 phase=5 cmd=80 trk=0 sec=5 ctl=09  READ
+16.2123 phase=6 cmd=1C trk=0 sec=5 ctl=09  SEEK
+16.4403 phase=6 cmd=80 trk=0 sec=8 ctl=09  READ
+16.4728 phase=6 cmd=80 trk=0 sec=9 ctl=09  READ
+16.6919 phase=6 cmd=80 trk=0 sec=1 ctl=0D  READ
+16.7261 phase=6 cmd=1C trk=0 sec=1 ctl=09  SEEK
+16.9542 phase=6 cmd=A0 trk=0 sec=5 ctl=09  WRITE
+17.0068 phase=6 cmd=80 trk=0 sec=3 ctl=09  READ
+17.1667 phase=7 cmd=1C trk=0 sec=3 ctl=0D  SEEK
+17.3947 phase=7 cmd=80 trk=0 sec=1 ctl=0D  READ
+17.5242 phase=7 cmd=80 trk=0 sec=1 ctl=0D  READ
+17.7244 phase=7 cmd=A0 trk=0 sec=1 ctl=0D  WRITE
+17.9227 phase=7 cmd=A0 trk=0 sec=2 ctl=09  WRITE
+17.9440 phase=7 cmd=A0 trk=0 sec=3 ctl=09  WRITE
+17.9639 phase=7 cmd=A0 trk=0 sec=4 ctl=09  WRITE
+17.9849 phase=7 cmd=80 trk=0 sec=2 ctl=09  READ
+18.1440 phase=7 cmd=80 trk=0 sec=3 ctl=09  READ
+18.1638 phase=7 cmd=80 trk=0 sec=4 ctl=09  READ
+18.1849 phase=7 cmd=A0 trk=0 sec=5 ctl=09  WRITE
+18.2079 phase=7 cmd=A0 trk=0 sec=6 ctl=09  WRITE
+18.4270 phase=7 cmd=A0 trk=0 sec=7 ctl=09  WRITE
+18.4493 phase=7 cmd=80 trk=0 sec=5 ctl=09  READ
+18.6068 phase=7 cmd=80 trk=0 sec=6 ctl=09  READ
+18.6281 phase=7 cmd=80 trk=0 sec=7 ctl=09  READ
+phase 8 fin A5
+call A: 00 00 00 00 00 00 00 00 00 00 00 EE EE EE
+FCB after FOPEN   : +12..15 00 00 00 03 | +16..19 80 01 00 00 | +32..35 00 00 00 00
+FCB after WRRND 1 : +12..15 00 00 00 03 | +16..19 80 01 00 00 | +32..35 01 01 00 00
+FCB after WRRND 5 : +12..15 00 00 00 03 | +16..19 00 03 00 00 | +32..35 05 05 00 00
+FCB after WRRND 9 : +12..15 00 00 00 00 | +16..19 00 05 00 00 | +32..35 09 09 00 00
+FCB after RDRND 0 : +12..15 00 00 00 00 | +16..19 00 05 00 00 | +32..35 00 00 00 00
+FCB after FCLOSE  : +12..15 00 00 00 00 | +16..19 00 05 00 00 | +32..35 00 00 00 00
+RR.DAT: size 1280, clusters [338, 339], entry +22..31 00 00 21 08 52 01 00 05 00 00
+  record  0: b'A' x 128
+  record  1: b'X' x 128
+  record  2: b'C' x 128
+  record  3: b'\x00' x 128
+  record  4: b'1' x 7
+  record  5: b'Y' x 128
+  record  6: b'\xb3' x 1
+  record  7: b'l' x 15
+  record  8: b'd' x 10
+  record  9: b'Z' x 128
+  record 10: b'\xe5' x 1
+  record 11: b'p' x 2
