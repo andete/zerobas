@@ -79,7 +79,7 @@ Raw logs: one hex record per call (the registers after it, the work-area cells t
 - Write, read back with RDABS: [NMS 1200](https://github.com/andete/zerobas/blob/0bdee5525aa9/scratchpad/XBABS1_run1.out) · [CF-3300](https://github.com/andete/zerobas/blob/0bdee5525aa9/scratchpad/XBABS1_run2.out) · [probe](https://github.com/andete/zerobas/blob/62bf6fe9a651/probes/bios/spec/xbabs1.asm)
 - On the medium: read back with PHYDIO; the neighbours untouched: [NMS 1200](https://github.com/andete/zerobas/blob/95fa33d6cec5/scratchpad/XBABS2_run1.out) · [CF-3300](https://github.com/andete/zerobas/blob/95fa33d6cec5/scratchpad/XBABS2_run2.out) · [probe](https://github.com/andete/zerobas/blob/62bf6fe9a651/probes/bios/spec/xbabs2.asm)
 - Gated: `make bdos-acceptance` (BDOSXE, BDOSXE-R: write protect with Ignore, and Retry first).
-- Retry on the references and on ours, registers at DSKIO and the handler: [trace](../../../evidence/DISKVERETRY_trace.out) · [tracer](../../../evidence/diskveretry_trace.py) · [probe](../../../probes/disk/bdosxv.asm). Gated: `make bdos-acceptance` (BDOSXV, the three second-call C bytes excused).
+- Retry on the references and on ours, registers at DSKIO and the handler: [trace](https://github.com/andete/zerobas/blob/8c57c78bc91f/evidence/DISKVERETRY_trace.out) · [tracer](https://github.com/andete/zerobas/blob/8c57c78bc91f/evidence/diskveretry_trace.py) · [probe](https://github.com/andete/zerobas/blob/58079a1e20f8/probes/disk/bdosxv.asm). Gated: `make bdos-acceptance` (BDOSXV, the three second-call C bytes excused).
 
 ## Not yet measured
 
