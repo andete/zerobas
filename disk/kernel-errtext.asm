@@ -316,18 +316,6 @@ fmt_err:
                 call    mtoff
                 pop     af
                 ret
-; bios_in (disk/runtime.asm's console code calls it; here for room) -- the console bodies' way into the main BIOS: BC, DE and HL saved on the stack under the
-; caller's return address (dirioin_done and cec_done take them back: pop bc / de / hl), interrupts off,
-; the main ROM paged into page 0. Clobbers A..L. The stack is as deep as the inline push / push /
-; push / call it replaces: four words while br_mainin_tmpl runs.
-bios_in:
-                ex      (sp), hl            ; HL = the return address, the caller's HL in its place
-                push    de
-                push    bc
-                push    hl                  ; br_mainin_tmpl returns to the caller
-                di
-                jp      br_mainin_tmpl
-
 ; --- the MSX-DOS devices in FCB calls: CON, AUX, NUL, LST, PRN ---
 ; The CF-3300 (the oracle, read as a black box) opens a device name in FOPEN / FMAKE whatever the extension and drive (CON.TXT, B:CON): A 0, FCB
 ; +20..21 the date, +24 $F8 + the device (CON $FF, AUX $FE, NUL $FD, LST $FC, PRN $FB), +25 $2B, the rest of

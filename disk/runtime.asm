@@ -618,15 +618,7 @@ ms_blk:
                 ld      a,52
                 jr      c,msb_err
                 ld      a,d
-                ld      hl,(FILTAB)
-                add     a,a
-                ld      e,a
-                ld      d,0
-                add     hl,de
-                ld      a,(hl)
-                inc     hl
-                ld      h,(hl)
-                ld      l,a
+                call    ft_blk              ; HL = the block (disk/kernel-chanout.asm)
                 ld      a,(hl)
                 or      a
                 ret     nz

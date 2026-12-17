@@ -307,7 +307,7 @@ hkf_body:
                 xor     a
                 ld      (DISKOP_STATUS),a
                 call    fat_mount
-                jr      c,hkf_io
+                jp      c,hkf_io
                 call    srch_top            ; the search cursor := entry 0, no root sector held
 df_entloop:
                 call    srch_entry          ; HL -> the cursor's entry (fr_entry, through FAT_MBUF)
@@ -341,7 +341,7 @@ df_nextent:
 df_cy:
                 ld      a,(DISKOP_ERR)      ; a failed read left its code; past the root, none
                 or      a
-                jr      nz,hkf_io
+                jp      nz,hkf_io
 df_end:
                 ; The screen form leaves the cursor where the last entry ended (CF-3300, measured); the printer form
 ; puts the head column back to 0, but only when something was emitted: on no match both machines
@@ -353,12 +353,6 @@ df_end:
                 ret     nz                  ; nothing emitted -> head never moved
                 ld      (LPTPOS),a          ; A is 0 here
                 ret
-hkf_io:
-                ld      a,2
-                ld      (DISKOP_STATUS),a   ; hkn_done raises the pending disk code
-                ret
-
-
 ; df_emit -- print one directory entry's 8.3 name field. HL -> the 32-byte
 ; directory entry (name at +0..10). Clobbers regs; the entry index lives in RAM
 ; so the caller re-derives the pointer.
@@ -580,14 +574,9 @@ hkk_open_check:
                 ld      b,a
 hoc_lp:
                 push    bc
-                ld      hl,(FILTAB)
-                ld      e,b
-                ld      d,0
-                add     hl,de
-                add     hl,de
-                ld      e,(hl)
-                inc     hl
-                ld      d,(hl)              ; DE = file B's block
+                ld      a,b
+                call    ft_blk              ; (disk/kernel-chanout.asm; B kept)
+                ex      de,hl               ; DE = file B's block
                 ld      a,(de)
                 or      a
                 jr      z,hoc_nx            ; closed

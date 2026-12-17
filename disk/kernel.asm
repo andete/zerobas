@@ -750,6 +750,12 @@ dsl_say:
                 call    fmt_echo            ; the drive letter
                 ld      hl,dsl_text_2
                 jp      fmt_pr              ; ":" CR LF "and strike a key when ready"
+hkf_io:
+                ld      a,2
+                ld      (DISKOP_STATUS),a   ; hkn_done raises the pending disk code
+                ret
+
+
                 ds      $509F - $, $00  ; pinned: DSKRST entry
 k_509F:
                 jp      dskrst_fl       ; $509F: BDOS $0D DSKRST canonical entry: a dirty FAT out first, then w50a9_stub
@@ -819,6 +825,18 @@ hkc_nf:                                     ; (hk_copy's 'source not found', 0)
                 ds      $50D5 - $, $00  ; pinned: SELDSK entry
 seldsk_drv:
                 jp      seldsk_set      ; A = ($F347) drive count
+; bios_in (disk/runtime.asm's console code calls it; here for room) -- the console bodies' way into the main BIOS: BC, DE and HL saved on the stack under the
+; caller's return address (dirioin_done and cec_done take them back: pop bc / de / hl), interrupts off,
+; the main ROM paged into page 0. Clobbers A..L. The stack is as deep as the inline push / push /
+; push / call it replaces: four words while br_mainin_tmpl runs.
+bios_in:
+                ex      (sp), hl            ; HL = the return address, the caller's HL in its place
+                push    de
+                push    bc
+                push    hl                  ; br_mainin_tmpl returns to the caller
+                di
+                jp      br_mainin_tmpl
+
                 ds      $50E0 - $, $00  ; pinned: CONIN line-routine entry
 conin:
                 jp      conin_line_body ; buffered-line CHGET loop

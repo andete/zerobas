@@ -66,6 +66,11 @@ dbk_ch:
                 jr      nc, dbk_ch          ; A = its channel + 1
                 dec     a
 dbk_have:
+                call    ft_blk
+                pop     de
+                ret
+; ft_blk -- HL = file A's block, from BASIC's FILTAB list (dbk_have, ms_blk, hkk_open_check). Clobbers A, DE.
+ft_blk:
                 add     a, a
                 ld      e, a
                 ld      d, 0
@@ -75,7 +80,6 @@ dbk_have:
                 inc     hl
                 ld      h, (hl)
                 ld      l, a
-                pop     de
                 ret
 
 ; dop_link -- link the FCB's block (dout_blk): +1..+2 := the FCB, as the CF-3300 does, and +5..+8 := 0
