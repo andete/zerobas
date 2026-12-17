@@ -377,123 +377,88 @@ k_53A7:
 ; HL = $0022, GTIME zeroes HL too, and DSKRST is not the DOS-side one (that marks MSX-DOS as booted).
 ; Evidence: evidence/bdosset_run.out.
 bdos_tab:
-                ; The rows bdos_entry (disk/driver.asm) scans: the block and sequential reads first
-                ; (BLOAD and the boot loaders call them most).
-                db      $00                 ; TERMINATE
-                dw      bb_term
-                db      BDOS_F_RDBLK
-                dw      k47b2_body          ; RR-positioned, as the CF-3300
-                db      BDOS_F_SEQRD
-                dw      wrseq_rd            ; CR / EX in the caller's FCB
-                db      BDOS_F_SEQWR
-                dw      wrseq_body          ; CR / the size in the FCB
-                db      BDOS_F_OPEN
-                dw      bdos_open
-                db      BDOS_F_CLOSE
-                dw      bdos_close
-                db      BDOS_F_CREATE
-                dw      bdos_create_body
-                db      BDOS_F_SETDTA
-                dw      bdos_setdta_body    ; + the $F23D cell
-                db      BDOS_F_SFIRST
-                dw      sfirst_body
-                db      BDOS_F_SNEXT
-                dw      snext_body
-                db      BDOS_F_STROUT
-                dw      RES_PRINT           ; '$'-terminated string at DE
-                db      $01                 ; console input: both references take the key
-                dw      conin_body          ; (MSX-DOS's bodies)
-                db      $07
-                dw      innoe_body
-                db      $08
-                dw      innoe_body
-                db      $0A
-                dw      conin_line_body
-                db      $02
-                dw      bb_conout
-                db      $06
-                dw      bb_dirio
-                db      $0B
-                dw      const_body
-                db      $0C
-                dw      bb_version
-                db      $0D
-                dw      bb_dskrst
-                db      $0E
-                dw      seldsk_set
-                db      $13                 ; the kernel's, every match
-                dw      fdel_body
-                db      $17
-                dw      fren_wild
-                db      $21                 ; the kernel's random and block bodies,
-                dw      rdrnd_body          ; on the FCB the $F37D FOPEN / FMAKE fill
-                db      $22
-                dw      wrrnd_body
-                db      $23
-                dw      fsize_body
-                db      $24
-                dw      bb_setrnd           ; A = L = $12 from $F37D
-                db      $26
-                dw      wrblk_body
-                db      $28
-                dw      wrz_ent             ; $28 WRZER: the record-size wrapper
-                db      $18
-                dw      login_body
-                db      $19
-                dw      curdrv_body
-                db      $1B
-                dw      getalloc_body
-                db      $2A
-                dw      gdate_body
-                db      $2B                 ; both references take a valid date / time
-                dw      sdate_body          ; from $F37D, A 0
-                db      $2C
-                dw      bb_gtime
-                db      $2D
-                dw      stime_body
-                db      $2E
-                dw      verify_body
-                db      $2F                 ; RDABS / WRABS for a boot loader (it reads 8 sectors
-                dw      rdabs_body          ; into the DTA before MSX-DOS exists, as the CF-3300
-                db      $30                 ; does)
-                dw      wrabs_body
-                                            ; Evidence: evidence/f1sp3d_slotcalls.out.
+                ; One word per function number, $00 to the last row; a function with no body
+                ; points at bm_zero.
+                dw      bb_term             ; $00
+                dw      conin_body          ; $01
+                dw      bb_conout           ; $02
+                dw      bm_zero             ; $03
+                dw      bm_zero             ; $04
+                dw      bm_zero             ; $05
+                dw      bb_dirio            ; $06
+                dw      innoe_body          ; $07
+                dw      innoe_body          ; $08
+                dw      RES_PRINT           ; $09
+                dw      conin_line_body     ; $0A
+                dw      const_body          ; $0B
+                dw      bb_version          ; $0C
+                dw      bb_dskrst           ; $0D
+                dw      seldsk_set          ; $0E
+                dw      bdos_open           ; $0F
+                dw      bdos_close          ; $10
+                dw      sfirst_body         ; $11
+                dw      snext_body          ; $12
+                dw      fdel_body           ; $13
+                dw      wrseq_rd            ; $14
+                dw      wrseq_body          ; $15
+                dw      bdos_create_body    ; $16
+                dw      fren_wild           ; $17
+                dw      login_body          ; $18
+                dw      curdrv_body         ; $19
+                dw      bdos_setdta_body    ; $1A
+                dw      getalloc_body       ; $1B
+                dw      bm_zero             ; $1C
+                dw      bm_zero             ; $1D
+                dw      bm_zero             ; $1E
+                dw      bm_zero             ; $1F
+                dw      bm_zero             ; $20
+                dw      rdrnd_body          ; $21
+                dw      wrrnd_body          ; $22
+                dw      fsize_body          ; $23
+                dw      bb_setrnd           ; $24
+                dw      bm_zero             ; $25
+                dw      wrblk_body          ; $26
+                dw      k47b2_body          ; $27
+                dw      wrz_ent             ; $28
+                dw      bm_zero             ; $29
+                dw      gdate_body          ; $2A
+                dw      sdate_body          ; $2B
+                dw      bb_gtime            ; $2C
+                dw      stime_body          ; $2D
+                dw      verify_body         ; $2E
+                dw      rdabs_body          ; $2F
+                dw      wrabs_body          ; $30
 bdos_more2:                                 ; A = C = the function
-; The scan counts the rows (djnz) instead of stopping on a `db 0` terminator. The handler sees what
-; it did: B = the function, the flags of an equal compare (`cp (hl)` and `cp b` with the same value set
-; the same flags). The table ends where this code starts.
-BDOS_TAB_ROWS   equ     (bdos_more2 - bdos_tab) / 3
-    IF (bdos_more2 - bdos_tab) - BDOS_TAB_ROWS * 3
-                db      BDOS_TAB_ROW_IS_NOT_3_BYTES
-    ENDIF
-    IF BDOS_TAB_ROWS > 255
-                db      BDOS_TAB_HAS_MORE_ROWS_THAN_DJNZ_COUNTS
-    ENDIF
+; The handler sees B = the function and the flags of an equal compare, as a row scan left them.
+BDOS_TAB_N      equ     (bdos_more2 - bdos_tab) / 2
                 push    hl                  ; the caller's HL rides through
-                ld      hl, bdos_tab        ; to the handler (RDABS / WRABS take the sector count in H)
-                ld      b, BDOS_TAB_ROWS
-bm_loop:
-                cp      (hl)
-                inc     hl
-                jr      z, bm_hit
-                inc     hl
-                inc     hl
-                djnz    bm_loop             ; past the last row: B = 0
-bm_none:
-                pop     hl                  ; the caller's HL back
-                xor     a                   ; a function with no row answers A = 0
-                ret                         ; (Z / P set, F $44) as the CF-3300; $31, $40, $5F,
-                                            ; $6F (DOS 2's _DOSVER), $7F, $FF all measured
-                                            ; Evidence: evidence/AE_f37d_high.out.
-bm_hit:
-                ld      b, a                ; B = the function, as `ld b,(hl)` left it
+                cp      BDOS_TAB_N          ; to the handler (RDABS / WRABS take the sector count in H)
+                jr      nc, bm_none
+                ld      b, a
+                ld      hl, bdos_tab
+                add     a, a
+                add     a, l
+                ld      l, a
+                adc     a, h
+                sub     l
+                ld      h, a                ; HL = the function's word
                 ld      a, (hl)
                 inc     hl
                 ld      h, (hl)
                 ld      l, a
+                ld      a, b
+                cp      b                   ; Z: the flags an equal compare leaves
                 ex      (sp), hl            ; restores HL, leaves the handler's address
                 ret                         ; -> the handler
                                             ; Evidence: evidence/f1sp3d_rdabs.out.
+bm_none:
+                pop     hl                  ; the caller's HL back
+bm_zero:
+                xor     a                   ; a function with no body answers A = 0 and B = 0
+                ld      b, a
+                ret                         ; (Z / P set, F $44) as the CF-3300; $31, $40, $5F,
+                                            ; $6F (DOS 2's _DOSVER), $7F, $FF all measured
+                                            ; Evidence: evidence/AE_f37d_high.out.
 cinl_bs:        db      8, " ", 8, 0        ; BackSpace's un-echo (conin_line_body, disk/runtime.asm)
                 ds      $543C - $, $00  ; entry at $543C
 k_543C:

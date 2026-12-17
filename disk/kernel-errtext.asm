@@ -744,6 +744,14 @@ hl_cmp_de:                                  ; also zb_host_cmp's tail
 ms_node:
                 xor     a
                 ret
+; WRBLK's exits (disk/kernel-wrblk.asm): an I/O error answers A = 2; every exit returns HL = the requested count.
+wrblk_ioerr:
+wrblk_ioerr2:
+                ld      a, 2                ; generic FDC I/O error (fdc_read_data convention)
+wrblk_fin_req:
+                ld      hl, (WRBLK_REQ)     ; (= 0 on the zero path)
+wrblk_finish:                              ; shared tail: dispatcher-flag rule, A / HL preserved
+                jp      rrnd_finish         ; clr_f306 touches only A / F / $F306, so HL needs no push / pop
                 ds      $77B8 - $, $00
                 ret                     ; $77B8: a kernel entry with no body: returns at once
 ; --- the RANDOM record engine's chain walk (own code) ---

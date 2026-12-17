@@ -78,7 +78,7 @@ hkn_a:
                 call    hkk_open_check      ; CF=1: the old name is open
                 jr      c,hkn_open
                 call    ff_name             ; locate the old file: FWR_DIRSEC / DIROFF
-                jr      c,hkn_nf
+                jp      c,hkn_nf
                 pop     hl                  ; the new name's text
                 call    fb_fname            ; -> DISK_FCB_NAME (may raise); HL past it
                 push    hl                  ; the slot: the cursor
@@ -100,9 +100,6 @@ hkn_exists:
                 ld      (DISKOP_ERR),a      ; reported by disk_error through status 2 (hkn_io)
 hkn_io:
                 ld      a,2                 ; mount / I-O -> the mapped disk code
-                jr      hkn_done
-hkn_nf:
-                xor     a                   ; 0 = old file not found -> ERR 53
                 jr      hkn_done
 hkn_noas:
                 ; With no `AS` the CF-3300 looks the old name up first: missing is 53, present is 2.

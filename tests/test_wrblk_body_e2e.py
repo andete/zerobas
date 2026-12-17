@@ -305,6 +305,20 @@ def run():
     check(cpu.a == 0xFF and (cpu.hl & 0xFF) == 0xFF,
           f"fsize_body not-found: A={cpu.a} L={cpu.hl & 0xFF} (want $FF/$FF)")
 
+    # --- an I/O error before the first byte: the volume does not mount. WRBLK answers A = 2 with HL = the
+    # requested count, and nothing is written (wrblk_ioerr's exit, which a code move once left falling into
+    # the next routine instead).
+    m = new_machine()
+    disk = Disk("DATA.BIN", first_cluster=5, size=512, chain_links=[(5, EOC)])
+    disk.install(m)
+    setup_fcb(m, "DATA.BIN", rs=128, rr=0, disk=disk)
+    m.trap("mnt_if", lambda mm: (setattr(mm.cpu, "a", 2), setattr(mm.cpu, "f", mm.cpu.f | 0x01)))
+    before = bytes(disk.data)
+    cpu = m.call("wrblk_body", de=FCB, hl=3)
+    check(cpu.a == 2 and (cpu.hl & 0xFFFF) == 3,
+          f"wrblk_body, the mount fails: A={cpu.a} HL={cpu.hl & 0xFFFF} (want 2 / 3)")
+    check(bytes(disk.data) == before, "  nothing written")
+
     print()
     print("ALL PASS — wrblk_body + fsize_body end-to-end against a synthetic disk"
           if not fails else f"{fails} CHECK(S) FAILED")

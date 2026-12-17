@@ -15,9 +15,9 @@
 fsize_body:
                 call    fcb_ix              ; IX = the kernel's FCB copy ($DA40), its drive selected; DE still holds it
                 call    fat_mount
-                jr      c, fsize_miss
+                jp      c, fsize_miss
                 call    ff_ix               ; the 8.3 name at IX+1            ; Cy=0 found -> FAT_FILESIZE set
-                jr      c, fsize_miss
+                jp      c, fsize_miss
                 ; r0..r2 := ceil(FAT_FILESIZE / 128) = (size + 127) >> 7, 24-bit.
                 ld      hl, (FAT_FILESIZE)
                 ld      de, (FAT_FILESIZE + 2)
@@ -40,13 +40,7 @@ fsize_noc:
                 ld      (ix+35), e
                 xor     a                   ; A = 0 = found
                 ld      (ix+14), a          ; +14 := 0, +15 kept, as both references (BLOCKS.md: $0180 -> $0100)
-                jr      fsz_t               ; one `ld l,a / jp` for both arms (`ld` / `jr` keep the flags)
-fsize_miss:
-                ld      a, $FF
-fsz_t:
-                ld      l, a                ; A = L = 0 found, $FF not found
-                jp      rrnd_finish         ; jp: rrnd_finish is out of jr range
-
+                jp      fsz_t               ; one `ld l,a / jp` for both arms (`ld` / `jr` keep the flags)
 ; ===========================================================================
 ; $26 WRBLK: RANDOM BLOCK WRITE (tier2-m28-blockrandom-spec.md §3.3)
 ; ===========================================================================
@@ -147,7 +141,7 @@ wrblk_room:
                 bit     1, b
                 call    nz, dbuf_flush      ; a whole sector is written in the call, as the CF-3300
                 ; Evidence: evidence/AE_fdcseq_xgs1.out.
-                jr      c, wrblk_ioerr
+                jp      c, wrblk_ioerr
                 ld      hl, (WRBLK_REC)
                 add     hl, bc
                 ld      (WRBLK_REC), hl     ; offset += chunk (24-bit)
@@ -194,7 +188,7 @@ wzp_decided:
                 jr      wzp_keep
 wzp_shrink:
                 call    wrblk_shrink        ; frees the tail chain + EOF-marks; sets BDOS_WRBYTES itself (not via wrblk_size_max)
-                jr      c, wrblk_ioerr2
+                jp      c, wrblk_ioerr2
 wzp_keep:
                 call    wzp_seed            ; BDOS_WRFIRST, +28..+31 := first cluster / 0
 wzp_dirupdate:
@@ -203,14 +197,7 @@ wzp_dirupdate:
                 ; Evidence: evidence/dosl_d7_trunc_ours.out, evidence/dosl_d7_trunc_stock.out.
                 call    wrblk_fcb_keep
                 xor     a
-                jr      wrblk_fin_req       ; A = 0; HL reloaded at wrblk_fin_req
-wrblk_ioerr:
-wrblk_ioerr2:
-                ld      a, 2                ; generic FDC I/O error (fdc_read_data convention)
-wrblk_fin_req:
-                ld      hl, (WRBLK_REQ)     ; (= 0 on the zero path)
-wrblk_finish:                              ; shared tail: dispatcher-flag rule, A / HL preserved
-                jp      rrnd_finish         ; clr_f306 touches only A / F / $F306, so HL needs no push / pop
+                jp      wrblk_fin_req       ; A = 0; HL reloaded at wrblk_fin_req
 ; wrblk_fits: does the whole request fit, before a byte is written? The CF-3300 checks first: a WRBLK / WRRND that cannot
 ; fit writes nothing, claims nothing, answers A 1, HL 0 and leaves the file's own clusters as they were; writing sector
 ; by sector would leave claimed clusters in the FAT with no entry pointing at them.

@@ -506,6 +506,10 @@ hl_isdata:
                 ld      de, -$0FF6
                 add     hl, de
                 ret
+; NAME's old file not found (hkn_a, disk/kernel-filecmd.asm).
+hkn_nf:
+                xor     a                   ; 0 = old file not found -> ERR 53
+                jp      hkn_done
                 ds      $4FB8 - $, $00  ; pinned: SFIRST entry
 sfirst:
                 jp      sfirst_body     ; find the first matching dir entry

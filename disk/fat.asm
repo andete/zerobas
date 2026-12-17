@@ -195,6 +195,13 @@ dskrst_fl:
                 call    dta_80              ; the DTA cells := $0080 (HL kept: DSKRST's answer)
                 pop     hl
                 jp      w50a9_stub
+; FSIZE's exits (fsize_body, disk/kernel-wrblk.asm): A = L = $FF not found, 0 found.
+fsize_miss:
+                ld      a, $FF
+fsz_t:
+                ld      l, a                ; A = L = 0 found, $FF not found
+                jp      rrnd_finish         ; jp: rrnd_finish is out of jr range
+
                 ds      $4720 - $, $00      ; pad up to the canonical entry
 k_4720:         jp      wrabs_body          ; $4720: BDOS $30 WRABS canonical entry
 ; rnd_parse's float half.
