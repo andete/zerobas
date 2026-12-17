@@ -54,6 +54,11 @@ Measured on the CF-3300; ours matches both rows byte for byte.
 
 **Kernel entry:** $461D, the page-1 address the MSX-DOS kernel calls for this function; it stays fixed ([index by address](../index-by-address.md)).
 
+## Differences from the reference
+
+- A Retry answer to the disk-error handler repeats the directory write, so it can succeed; on the
+  references it never does ([WRABS, Retry](WRABS.md#retry)). A deliberate difference.
+
 ## Evidence
 
 Measured on the NMS 1200 and the CF-3300; every rule above holds on both, and on ours.

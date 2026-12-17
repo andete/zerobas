@@ -6,7 +6,7 @@ technical rulings) are in [docs/roadmap.md](docs/roadmap.md); the history in [to
 archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `python3 tools/todo_items.py --new` /
 `--close`; cite an item by its file, never by a line of this page.
 
-## Open (193)
+## Open (192)
 
 ### TIER 1 (17)
 
@@ -61,7 +61,7 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [ ] **D-LOOPPROF — Where a plain statement's time goes: five measured levers** -> [D-LOOPPROF](todo/open/D-LOOPPROF.md) <!-- item:open/D-LOOPPROF -->
 - [ ] **D-GOSUBT5 — GOSUB's keyword-alone time regressed from 0.78x to 1.1x the VG-8020's** -> [D-GOSUBT5](todo/open/D-GOSUBT5.md) <!-- item:open/D-GOSUBT5 -->
 
-### TIER 6 (103)
+### TIER 6 (102)
 
 - [ ] **D-DATEDEL — DEL in the boot date prompt: C-BIOS's INLIN deletes where the references' does not** -> [D-DATEDEL](todo/open/D-DATEDEL.md) <!-- item:open/D-DATEDEL -->
 - [ ] **D-LPTFIELD — FIELD on a file opened to LPT: raises 61 (Bad file mode); the reference 5** -> [D-LPTFIELD](todo/open/D-LPTFIELD.md) <!-- item:open/D-LPTFIELD -->
@@ -163,7 +163,6 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [ ] **D-IFACEVALID — Validate the BASIC <-> disk BASIC interface once it is complete, beyond the screen** -> [D-IFACEVALID](todo/open/D-IFACEVALID.md) <!-- item:open/D-IFACEVALID -->
 - [ ] **D-DOCGAPS — Gaps found while writing the disk docs: what no measurement covers yet** -> [D-DOCGAPS](todo/open/D-DOCGAPS.md) <!-- item:open/D-DOCGAPS -->
 - [ ] **D-ZERODIGITS — a zero's digit bytes through `/`, `-` and an exponent-$80 single: kept on the VG-8020, not here** -> [D-ZERODIGITS](todo/open/D-ZERODIGITS.md) <!-- item:open/D-ZERODIGITS -->
-- [ ] **D-DISKVERETRY — a retried disk error reaches the handler with C = $0C | write on the CF-3300 only** -> [D-DISKVERETRY](todo/open/D-DISKVERETRY.md) <!-- item:open/D-DISKVERETRY -->
 - [ ] **D-DEVPRNOUT — `COPY X PRN` drops the file here; the CF-3300 presumably prints it** -> [D-DEVPRNOUT](todo/open/D-DEVPRNOUT.md) <!-- item:open/D-DEVPRNOUT -->
 - [ ] **D-F1D6CELLS — something uses $F1D6..$F1D8 that no RAM map declares** -> [D-F1D6CELLS](todo/open/D-F1D6CELLS.md) <!-- item:open/D-F1D6CELLS -->
 
@@ -231,8 +230,9 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [ ] **Standing budget: spend up to 20 B of main page 1 on a measured divergence without asking** -> [X-STANDING-BUDGET-JOOST-2026-09-09](todo/open/X-STANDING-BUDGET-JOOST-2026-09-09.md) <!-- item:open/X-STANDING-BUDGET-JOOST-2026-09-09 -->
 - [ ] **The negative-EXP deviation is wider than §12.9 recorded, and it is deliberate** -> [X-THE-NEGATIVE-EXP-DEVIATION-IS-WIDER](todo/open/X-THE-NEGATIVE-EXP-DEVIATION-IS-WIDER.md) <!-- item:open/X-THE-NEGATIVE-EXP-DEVIATION-IS-WIDER -->
 
-## Done (182)
+## Done (183)
 
+- [x] **D-DISKVERETRY — a retried disk error reaches the handler with C = $0C | write on the CF-3300 only** -> [D-DISKVERETRY](todo/done/D-DISKVERETRY.md) <!-- item:done/D-DISKVERETRY -->
 - [x] **D-DISKVEBLANK — a repeated "Abort, Retry, Ignore" gets a blank line before it on the CF-3300 only** -> [D-DISKVEBLANK](todo/done/D-DISKVEBLANK.md) <!-- item:done/D-DISKVEBLANK -->
 - [x] **D-DISKVEWINDOW — the disk-error handler runs with the BIOS in page 0 and loses $A8: Retry hangs** -> [D-DISKVEWINDOW](todo/done/D-DISKVEWINDOW.md) <!-- item:done/D-DISKVEWINDOW -->
 - [x] **D-FCBDEVNAMES — FOPEN of "CON" / "NUL" opens a disk file here; the CF-3300 opens the device** -> [D-FCBDEVNAMES](todo/done/D-FCBDEVNAMES.md) <!-- item:done/D-FCBDEVNAMES -->

@@ -67,6 +67,10 @@ EXERCISERS = [
     # console calls do, and answers Retry on each operation's first call: entered with every page on RAM, page 1
     # included (its secondary slot register recorded), it comes back to the disk ROM and the run finishes.
     ("BDOSXV-SEG", "build_bdosxv_disk.py", ("--via-bdos", "SEG")),
+    # BDOSXV: the same handler printing through CALSLT -> CHPUT. Each operation's second call differs in C only:
+    # the references retry with media byte $00, which DSKIO refuses (C = $0C | write); ours repeats the transfer
+    # (evidence/DISKVERETRY_trace.out; the working Retry is kept on purpose).
+    ("BDOSXV", "build_bdosxv_disk.py"),
     ("BDOSX2", "build_bdosx2_disk.py"),
     ("BDOSX3", "build_bdosx3_disk.py"),
     ("BDOSX0", "build_bdosx0_disk.py"),
@@ -269,6 +273,15 @@ ALLOWLIST = {
         0x03E4: (0x00, "CON's +32 after its reads: stock 1, ours 0"),
     },
     "DEVNX3": {},
+    # BDOSXV: a Retry on the references calls DSKIO with media byte $00, refused before any disk access, so the
+    # handler's second call gets C = $0C | write; ours repeats the transfer and the error, so C repeats the first
+    # call's code. zerobas keeps the working Retry on purpose (disk/docs/bdos/WRABS.md, "Retry";
+    # evidence/DISKVERETRY_trace.out). Ours is pinned at each byte.
+    "BDOSXV": {
+        0x021A: (0x01, "WRABS's second handler call C: stock $0D (its retry refused), ours $01 (write protect again)"),
+        0x022A: (0x01, "FMAKE's second handler call C: stock $0D, ours $01"),
+        0x023A: (0x02, "RDABS's second handler call C: stock $0C, ours $02 (past the end again)"),
+    },
     # DOSL-D6 has no entry: SETRND answers as all three references do (RR = 1 + (RS >> 1) x
     # 65536), and an excuse would hide a regression to the CP/M rule.
     "DOSL-D6": {},

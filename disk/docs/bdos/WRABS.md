@@ -52,11 +52,26 @@ sequenceDiagram
     R->>K: back, C = the answer
 ```
 
+### Retry
+
+The handler answers in C: 0 Ignore, 1 Retry, 2 Abort. On both references a Retry does not repeat the
+transfer as it was. The kernel calls DSKIO again with the media byte C = $00. DSKIO refuses that
+before touching the disk (code 12, [DSKIO](../bios/DSKIO.md)), so the handler is called again with
+C = $0C, or $0D for a write. That happens even when the cause is gone: a disk put in, or the
+write-protect taken off. On the references a Retry never succeeds.
+
+zerobas repeats the real transfer, so a Retry after the cause is fixed succeeds.
+
 ## Our implementation
 
 `wrabs_body` in [disk/fat.asm](../../fat.asm).
 
 **Kernel entry:** $4720, the page-1 address the MSX-DOS kernel calls for this function; it stays fixed ([index by address](../index-by-address.md)).
+
+## Differences from the reference
+
+- Retry repeats the transfer, so it can succeed; on the references it never does, and the handler's
+  second call gets C = $0C | write (see [Retry](#retry)). A deliberate difference.
 
 ## Evidence
 
@@ -64,6 +79,7 @@ Raw logs: one hex record per call (the registers after it, the work-area cells t
 - Write, read back with RDABS: [NMS 1200](https://github.com/andete/zerobas/blob/0bdee5525aa9/scratchpad/XBABS1_run1.out) · [CF-3300](https://github.com/andete/zerobas/blob/0bdee5525aa9/scratchpad/XBABS1_run2.out) · [probe](https://github.com/andete/zerobas/blob/62bf6fe9a651/probes/bios/spec/xbabs1.asm)
 - On the medium: read back with PHYDIO; the neighbours untouched: [NMS 1200](https://github.com/andete/zerobas/blob/95fa33d6cec5/scratchpad/XBABS2_run1.out) · [CF-3300](https://github.com/andete/zerobas/blob/95fa33d6cec5/scratchpad/XBABS2_run2.out) · [probe](https://github.com/andete/zerobas/blob/62bf6fe9a651/probes/bios/spec/xbabs2.asm)
 - Gated: `make bdos-acceptance` (BDOSXE, BDOSXE-R: write protect with Ignore, and Retry first).
+- Retry on the references and on ours, registers at DSKIO and the handler: [trace](../../../evidence/DISKVERETRY_trace.out) · [tracer](../../../evidence/diskveretry_trace.py) · [probe](../../../probes/disk/bdosxv.asm). Gated: `make bdos-acceptance` (BDOSXV, the three second-call C bytes excused).
 
 ## Not yet measured
 

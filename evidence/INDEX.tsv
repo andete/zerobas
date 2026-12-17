@@ -1413,7 +1413,7 @@ evidence/CL_run1.out	034987983f3d				unknown
 evidence/CL_run3.out	034987983f3d				unknown	
 evidence/CL_run4.out	034987983f3d				unknown	
 evidence/COPYCON_bdoswatch.out	a00370a80ee9	probes/disk/disk_probe_bdoswatch.py	'COPY CON TYPED.TXT|TYPED LINE ONE|^Z' TYPED		stated	file
-evidence/CRLF5183_regs.out		(a copy of an MSX-DOS 1 disk with AUTOEXEC.BAT = "MODE 32 / COPY AUTOEXEC.BAT X.TXT / VER", made read-only; R typed at 25 s, I at 40 s)		both	stated	file
+evidence/CRLF5183_regs.out	20c9e09c6237	(a copy of an MSX-DOS 1 disk with AUTOEXEC.BAT = "MODE 32 / COPY AUTOEXEC.BAT X.TXT / VER", made read-only; R typed at 25 s, I at 40 s)		both	stated	file
 evidence/CR_gate.out	634bab2230b1				unknown	
 evidence/CR_knife.out	634bab2230b1				unknown	
 evidence/CR_run1.out	634bab2230b1				unknown	
@@ -1435,6 +1435,7 @@ evidence/DEVNX_run2.out	f3e7c3a4a27a	probes/disk/build_devnx_disk.py	--dos-disk 
 evidence/DFMT_review1.md	ef5e9cb34bf6				n/a	
 evidence/DFMT_review2.md	99e34be703a2				n/a	
 evidence/DISKCARVE_pass4.md	b5862cc84ae2				n/a	
+evidence/DISKVERETRY_trace.out		probes/disk/build_bdosxv_disk.py	--dos-disk <an MSX-DOS 1 disk> --out <IMAGE>		stated	file
 evidence/DKC_bdos_cbios.out	4d8ff72b5ffb	build_bdosx_disk.py			stated	file
 evidence/DKC_dskfmt_cbios.out	4d8ff72b5ffb				unknown	
 evidence/DKC_fmtdos_cbios.out	4d8ff72b5ffb				unknown	
@@ -2633,6 +2634,7 @@ evidence/diskswap.ses	142c792a83a7				unknown
 evidence/diskswap_cf.out	142c792a83a7				unknown	
 evidence/diskswap_zb.out	142c792a83a7				unknown	
 evidence/diskswap_zb_cache.out	3c2709ad8966				unknown	
+evidence/diskveretry_trace.py					n/a	
 evidence/diskwork_fill_probe.py	0f0accdf2ec1				n/a	
 evidence/diskwork_fill_run.out	0f0accdf2ec1				unknown	
 evidence/diskwrites_probe.py	5c8196da2313				n/a	
