@@ -1,0 +1,87 @@
+# DEVNX2 run 1 (D-FCBDEVNAMES, 2026-12-17): the device rows DEVNX left open, CF-3300 vs zerobas.
+# command: python3 probes/disk/build_devnx_disk.py --asm devnx2.asm --dos-disk <an MSX-DOS 1 disk>
+# command: python3 probes/disk/disk_probe_diff.py capture --at 0x0300 --arm-check-val 0x6e --settle 60 --machine both --mem 0x0310:0x4b1 --diska <the built image>
+# Layout (probes/disk/devnx2.asm): $0310 results (+0 FOPEN CON.TXT, +1 FOPEN A:CON, +2 FMAKE CON, +3 FOPEN NUL,
+# +4 WRSEQ NUL, +5 RDSEQ NUL, +6 WRRND NUL, +7 RDRND NUL, +8 FCLOSE NUL, +9 FOPEN CON, +10 WRSEQ CON,
+# +12 / +13 RDBLK 10 from CON A / HL, +15 / +16 RDBLK 2 from CON, +18 FCLOSE CON, +31 $A5), FCBs at $0330 CON.TXT,
+# $0355 A:CON, $037A FMAKE CON, $039F NUL, $03C4 CON; CON's read buffers $03E9 / $03F5; the screen $0401.
+# Read on the CF-3300 (stock):
+#   CON.TXT and A:CON open (A 00): +20/21 today, +24 FF, +25 2B, the rest of +12..31 zero. FMAKE CON: A 00, +24 FF.
+#   NUL: WRSEQ 00, RDSEQ 01, WRRND 00, RDRND 01, FCLOSE 00; +24 FD, +28 51, +30 01 after the calls.
+#   CON: WRSEQ of "HELLO" ^Z "QQ" prints HELLO and stops at the ^Z (A 00).
+#   RDBLK 10 from CON, keys "AB" Return ^Z Return queued: A 01, HL 5, the buffer 41 42 0D 0A 1A: a line comes with
+#   CR LF; ^Z first on a line ends the read, delivered and counted. +24 is BF after it (40h cleared): the next RDBLK
+#   (2, "DE" Return queued) answers A 01, HL 0 at once, buffer untouched. FCLOSE CON 00.
+#   Two earlier layouts stalled, so the CF-3300 also showed: a CON read runs on across lines until its count, and a
+#   ^Z typed after other keys on a line is an ordinary key (echoed "^Z"), not the end.
+# zerobas: every device FOPEN / FCLOSE answers FF, FMAKE makes a disk file, WRSEQ wrote to it, the CON reads
+# read that file back.
+=== capture: regs+mem at occurrence #1 of 0x0300 ===
+  ALIGNED: both hit occurrence #1  (stock t=15.5906, ours t=19.2643, dt=3.6737)
+
+  reg   STOCK  OURS
+  PC    0300   0300
+  SP    D529   D529
+  AF    A544   A544
+  BC    0000   0000
+  DE    03E4   03E4
+  HL    07C1   07C1
+>>IX    F45A   DA40
+  IY    DA40   DA40
+
+  head stock: 00 00 00 00 00 01 00 01 00 00 00 EE 01 05 00 01 00 00 00 EE EE EE EE EE EE EE EE EE EE EE EE A5 00 43 4F 4E 20 20 20 20 20 54 58 54 00 00 00 00 00 00 00 00 21 08 00 00 FF 2B 00 00 00 00 00 00
+  head ours : FF FF 00 FF 00 01 00 01 FF 00 00 EE 00 0A 00 00 02 00 00 EE EE EE EE EE EE EE EE EE EE EE EE A5 00 43 4F 4E 20 20 20 20 20 54 58 54 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+
+  memory 0x0310+1201: 55 of 1201 bytes differ
+    0310: stock=00 ours=FF
+    0311: stock=00 ours=FF
+    0313: stock=00 ours=FF
+    0318: stock=00 ours=FF
+    031C: stock=01 ours=00
+    031D: stock=05 ours=0A
+    031F: stock=01 ours=00
+    0320: stock=00 ours=02
+    0344: stock=21 ours=00
+    0345: stock=08 ours=00
+    0348: stock=FF ours=00
+    0349: stock=2B ours=00
+    0369: stock=21 ours=00
+    036A: stock=08 ours=00
+    036D: stock=FF ours=00
+    036E: stock=2B ours=00
+    0392: stock=FF ours=40
+    0393: stock=2B ours=2D
+    03AF: stock=00 ours=80
+    03B7: stock=FD ours=00
+    03B8: stock=2B ours=00
+    03B9: stock=00 ours=53
+    03BA: stock=00 ours=01
+    03BB: stock=51 ours=53
+    03BD: stock=01 ours=00
+    03D4: stock=00 ours=80
+    03DC: stock=BF ours=00
+    03DD: stock=2B ours=2D
+    03DE: stock=00 ours=54
+    03DF: stock=00 ours=01
+    03E0: stock=51 ours=54
+    03E2: stock=01 ours=00
+    03E5: stock=05 ours=0C
+    03E9: stock=41 ours=48
+    03EA: stock=42 ours=45
+    03EB: stock=0D ours=4C
+    03EC: stock=0A ours=4C
+    03ED: stock=1A ours=4F
+    03EE: stock=EE ours=1A
+    03EF: stock=EE ours=51
+    03F0: stock=EE ours=51
+    03F1: stock=EE ours=00
+    03F2: stock=EE ours=00
+    03F5: stock=EE ours=00
+    03F6: stock=EE ours=00
+    0401: stock=48 ours=FF
+    0402: stock=45 ours=20
+    0403: stock=4C ours=20
+    ... (+7 more)
+    diff runs: 0310-0311, 0313, 0318, 031C-031D, 031F-0320, 0344-0345, 0348-0349, 0369-036A, 036D-036E, 0392-0393, 03AF, 03B7-03BB, 03BD, 03D4, 03DC-03E0, 03E2, 03E5, 03E9-03F2, 03F5-03F6, 0401-0407, 0421-0422, 0441
+
+  register diffs: IX

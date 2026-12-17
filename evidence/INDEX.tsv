@@ -1424,6 +1424,7 @@ evidence/CV_run3.out	2ea04302bfe3				unknown
 evidence/DENT_review1.md	02caf29c6875				n/a	
 evidence/DENT_review2.md	45aa40639d2f				n/a	
 evidence/DENT_review3.md	4c8d741b6628				n/a	
+evidence/DEVNX2_run1.out		probes/disk/build_devnx_disk.py	--asm devnx2.asm --dos-disk <an MSX-DOS 1 disk>	both	stated	file
 evidence/DEVNX_run1.out	fc027f13d416	probes/disk/build_devnx_disk.py	--dos-disk <an MSX-DOS 1 disk>	both	stated	file
 evidence/DFMT_review1.md	ef5e9cb34bf6				n/a	
 evidence/DFMT_review2.md	99e34be703a2				n/a	
@@ -1437,11 +1438,11 @@ evidence/DK_stock.out	19e695795081				unknown
 evidence/DOSCURSOR_cbdos.out	da31b0d69f3c	probes/disk/disk_probe_diff.py	screen --machine ours --diska ~/Documents/msx/msx/disks/test.dsk --settle 60	ours	stated	file
 evidence/DOSCURSOR_cf3300.out	da31b0d69f3c	probes/disk/disk_probe_diff.py	screen --machine both --diska ~/Documents/msx/msx/disks/test.dsk --settle 60	both	stated	file
 evidence/DOSCURSOR_repack.out	da31b0d69f3c	probes/disk/disk_probe_diff.py	screen --machine ours --diska ~/Documents/msx/msx/disks/test.dsk --settle 60	ours	stated	file
-evidence/DOSCURSOR_repack_fixed.out		probes/disk/disk_probe_diff.py	screen --machine ours --diska ~/Documents/msx/msx/disks/test.dsk --settle 60	ours	stated	file
-evidence/DOSCURSOR_usr_csrsw0_ours.out		probes/disk/disk_probe_diff.py	screen --machine ours --diska disk/test720.dsk --settle 45 --keys ' ' --keys-at 10 --keys2 'DEFUSR=159:CLS:A=USR(0) ' --keys2-at 18	ours	stated	file
-evidence/DOSCURSOR_usr_csrsw0_stock.out		probes/disk/disk_probe_diff.py	screen --machine stock --diska disk/test720.dsk --settle 45 --keys ' ' --keys-at 10 --keys2 'DEFUSR=159:CLS:A=USR(0) ' --keys2-at 18	stock	stated	file
-evidence/DOSCURSOR_usr_csrsw1_ours.out		probes/disk/disk_probe_diff.py	screen --machine ours --diska disk/test720.dsk --settle 45 --keys ' ' --keys-at 10 --keys2 'DEFUSR=159:POKE -855,1:CLS:A=USR(0) ' --keys2-at 18	ours	stated	file
-evidence/DOSCURSOR_usr_csrsw1_stock.out		probes/disk/disk_probe_diff.py	screen --machine stock --diska disk/test720.dsk --settle 45 --keys ' ' --keys-at 10 --keys2 'DEFUSR=159:POKE -855,1:CLS:A=USR(0) ' --keys2-at 18	stock	stated	file
+evidence/DOSCURSOR_repack_fixed.out	baee7fa3cb2e	probes/disk/disk_probe_diff.py	screen --machine ours --diska ~/Documents/msx/msx/disks/test.dsk --settle 60	ours	stated	file
+evidence/DOSCURSOR_usr_csrsw0_ours.out	baee7fa3cb2e	probes/disk/disk_probe_diff.py	screen --machine ours --diska disk/test720.dsk --settle 45 --keys ' ' --keys-at 10 --keys2 'DEFUSR=159:CLS:A=USR(0) ' --keys2-at 18	ours	stated	file
+evidence/DOSCURSOR_usr_csrsw0_stock.out	baee7fa3cb2e	probes/disk/disk_probe_diff.py	screen --machine stock --diska disk/test720.dsk --settle 45 --keys ' ' --keys-at 10 --keys2 'DEFUSR=159:CLS:A=USR(0) ' --keys2-at 18	stock	stated	file
+evidence/DOSCURSOR_usr_csrsw1_ours.out	baee7fa3cb2e	probes/disk/disk_probe_diff.py	screen --machine ours --diska disk/test720.dsk --settle 45 --keys ' ' --keys-at 10 --keys2 'DEFUSR=159:POKE -855,1:CLS:A=USR(0) ' --keys2-at 18	ours	stated	file
+evidence/DOSCURSOR_usr_csrsw1_stock.out	baee7fa3cb2e	probes/disk/disk_probe_diff.py	screen --machine stock --diska disk/test720.dsk --settle 45 --keys ' ' --keys-at 10 --keys2 'DEFUSR=159:POKE -855,1:CLS:A=USR(0) ' --keys2-at 18	stock	stated	file
 evidence/DVE_abort_ours.out	0b10c29a588e				unknown	
 evidence/DVE_retry.out	0b10c29a588e				unknown	
 evidence/EA_after.out	d0c43fc2976a				unknown	

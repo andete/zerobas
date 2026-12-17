@@ -31,10 +31,10 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ASM = os.path.join(HERE, "devnx.asm")
 
 
-def assemble(tmp_dir: str) -> tuple[bytes, int]:
+def assemble(tmp_dir: str, asm: str = ASM) -> tuple[bytes, int]:
     com = os.path.join(tmp_dir, "devnx.com")
     sym = os.path.join(tmp_dir, "devnx.sym")
-    subprocess.run(["pasmo", "--bin", ASM, com, sym], check=True)
+    subprocess.run(["pasmo", "--bin", asm, com, sym], check=True)
     done = None
     for line in open(sym):
         name, _, rest = line.strip().partition("\t")
@@ -45,8 +45,8 @@ def assemble(tmp_dir: str) -> tuple[bytes, int]:
     return open(com, "rb").read(), done
 
 
-def build(dos_src: str, out: str, tmp_dir: str) -> tuple[int, int]:
-    com_bytes, done_addr = assemble(tmp_dir)
+def build(dos_src: str, out: str, tmp_dir: str, asm: str = ASM) -> tuple[int, int]:
+    com_bytes, done_addr = assemble(tmp_dir, asm)
     shutil.copyfile(dos_src, out)
     img = bytearray(open(out, "rb").read())
     fat12_add(img, "DEVNX", "COM", com_bytes)
@@ -65,9 +65,12 @@ def main() -> int:
     os.makedirs(probe_tmp.BASE, exist_ok=True)
     ap.add_argument("--out", default=os.path.join(probe_tmp.BASE, "zerobas_devnx.dsk"))
     ap.add_argument("--tmp-dir", default=probe_tmp.BASE)
+    ap.add_argument("--asm", default="devnx.asm",
+                    help="the program, a file in probes/disk/ (devnx.asm, or devnx2.asm: the rows "
+                         "devnx.asm left open; it queues its own keys)")
     args = ap.parse_args()
 
-    done_addr, sig = build(args.dos_disk, args.out, args.tmp_dir)
+    done_addr, sig = build(args.dos_disk, args.out, args.tmp_dir, os.path.join(HERE, args.asm))
     print(f"built {args.out}")
     print(f"done = {done_addr:#06x}")
     print()

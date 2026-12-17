@@ -29,3 +29,19 @@
         35 B ($75A5), 24 ($5FE5), 21 ($4E4B), 18 ($5C11), 17 ($53A7) and 12 usable before the FDC window. The
         feature (~180-200 B) has to be split across them with `call`s; the name table and match go where fopen_fill_body
         can reach them.
+      📎 **2026-12-17, the open rows measured** ([`devnx2.asm`](../../probes/disk/devnx2.asm) ->
+        [`DEVNX2_run1.out`](../../evidence/DEVNX2_run1.out)). CF-3300:
+        - CON.TXT and A:CON open as CON (A=00, +24 FF, +25 2B, +20/21 today, the rest of +12..31 zero); FMAKE CON
+          A=00, +24 FF. So the open value is F8h + the device (CON 7, PRN 3, LST 4, NUL 5, AUX 6); run 1's CON BF
+          was read after its ^Z.
+        - NUL: WRSEQ 00, RDSEQ 01, WRRND 00, RDRND 01, FCLOSE 00. CON: WRSEQ prints up to a ^Z; FCLOSE 00.
+        - RDBLK from CON reads whole lines (echoed, each delivered with CR LF) until its count; a ^Z first on a line
+          ends it, delivered and counted (10 asked, "AB" Return ^Z Return typed: A=01, HL=5, 41 42 0D 0A 1A) and
+          clears +24's 40h, after which a CON read answers A=01, HL=0 at once. A ^Z after other keys is an ordinary key.
+        - COMMAND.COM's `COPY T1.TXT CON` makes FOPEN, SFIRST, FMAKE, SETDTA, WRBLK, RDBLK and FCLOSE calls (BDOS
+          function numbers at $0005, CF-3300), so the block calls are what COPY needs; SEQ / RND are for other programs.
+        ➡️ ROOM, sized 2026-12-17: the pads of 5 B or more hold 161 B in 11 pieces (35 24 21 18 17 12 10 8 6 5 5).
+          The write half (name table + match, the FOPEN / FMAKE fill, WRBLK to a device; a device read already
+          ends at once on the FCB's size 0) is about 135 B and only fits by using nearly every piece. The CON line
+          read for `COPY CON X` is another 110-130 B, and one line typed past the count needs a held line, which
+          is RAM. Does not fit without more room.
