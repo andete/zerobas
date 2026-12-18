@@ -38,7 +38,7 @@ None measured.
 
 `getalloc_body` in [disk/kernel-dirsearch.asm](../../kernel-dirsearch.asm). IX is the mounted drive's DPB, at
 the CF-3300's addresses. IY is the mounted drive's FAT image, also at the CF-3300's addresses: $E595 for A, $DF94 for B (img_base,
-[disk/kernel-basent.asm](../../kernel-basent.asm); [ALLOCIXIY_run.out](../../../evidence/ALLOCIXIY_run.out)).
+[disk/kernel-basent.asm](../../kernel-basent.asm); [ALLOCIXIY_run.out](https://github.com/andete/zerobas/blob/54984adf44ca/evidence/ALLOCIXIY_run.out)).
 
 **Kernel entry:** $505D, the page-1 address the MSX-DOS kernel calls for this function; it stays fixed ([index by address](../index-by-address.md)).
 
@@ -47,7 +47,7 @@ the CF-3300's addresses. IY is the mounted drive's FAT image, also at the CF-330
 Raw logs: one hex record per call (the registers after it, the work-area cells the case reads), the reference's line first; the cases are listed in the probe's header comment.
 - The empty disk: [NMS 1200](https://github.com/andete/zerobas/blob/95d8d6584dc8/scratchpad/XBSYS1_run1.out) · [CF-3300](https://github.com/andete/zerobas/blob/95d8d6584dc8/scratchpad/XBSYS1_run2.out) · [probe](https://github.com/andete/zerobas/blob/22819fd86d83/probes/bios/spec/xbsys1.asm)
 - IX at the DPB, IY at the FAT: [NMS 1200](https://github.com/andete/zerobas/blob/95d8d6584dc8/scratchpad/XBSYS2_run1.out) · [CF-3300](https://github.com/andete/zerobas/blob/95d8d6584dc8/scratchpad/XBSYS2_run2.out) · [probe](https://github.com/andete/zerobas/blob/62bf6fe9a651/probes/bios/spec/xbsys2.asm)
-- Every register for A:, B: and the current drive, through $0005 and $F37D: [ALLOCIXIY_run.out](https://github.com/andete/zerobas/blob/6364c6156f1f/evidence/ALLOCIXIY_run.out) · [probe](https://github.com/andete/zerobas/blob/6364c6156f1f/probes/disk/allocixiy.asm)
+- Every register for A:, B: and the current drive, through $0005 and $F37D: [ALLOCIXIY_run.out](https://github.com/andete/zerobas/blob/54984adf44ca/evidence/ALLOCIXIY_run.out) · [probe](https://github.com/andete/zerobas/blob/6364c6156f1f/probes/disk/allocixiy.asm)
 - Gated under MSX-DOS: `make bdos-acceptance` (BDOSX9, DOSL-D4, ALLOCIXIY).
 
 ## Not yet measured
