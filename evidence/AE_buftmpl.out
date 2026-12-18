@@ -1,0 +1,246 @@
+# command: python3 -u evidence/buftmpl_probe.py ; python3 -u evidence/buftmpl_probe.py --garbage down right2 plain
+ROW plain    'xy'                               SAME
+   CF phase 2 buf1 6 'ZZZZZZ' buf2 2 'xy'
+   CF |  COMMAND version 1.08
+   CF |  A>BUFINX
+   CF |  <FF>yCDEF
+   ZB phase 2 buf1 6 'ZZZZZZ' buf2 2 'xy'
+   ZB |  COMMAND version 1.08
+   ZB |  A>BUFINX
+   ZB |  <FF>yCDEF
+ROW down     '{DOWN}'                           DIVERGES
+   CF phase 2 buf1 6 'ZZZZZZ' buf2 3 'QRS'
+   CF |  COMMAND version 1.08
+   CF |  A>BUFINX
+   CF |  <FF>RSDEF
+   ZB phase 2 buf1 6 'ZZZZZZ' buf2 1 '\x1f'
+   ZB |  COMMAND version 1.08
+   ZB |  A>BUFINX
+   ZB |  <FF>_CDEF
+ROW right2   '{RIGHT}{RIGHT}x{DOWN}'            DIVERGES
+   CF phase 2 buf1 6 'ZZZZZZ' buf2 3 'QRx'
+   CF |  COMMAND version 1.08
+   CF |  A>BUFINX
+   CF |  <FF>RxDEF
+   ZB phase 2 buf1 6 'ZZZZZZ' buf2 4 '\x1c\x1cx\x1f'
+   ZB |  COMMAND version 1.08
+   ZB |  A>BUFINX
+   ZB |  <FF>\^\x^_
+ROW rightall '{RIGHT}{RIGHT}{RIGHT}{RIGHT}{RIGHT}{RIGHT}{RIGHT}{RIGHT}' DIVERGES
+   CF phase 2 buf1 6 'ZZZZZZ' buf2 3 'QRS'
+   CF |  COMMAND version 1.08
+   CF |  A>BUFINX
+   CF |  <FF>RSDEF
+   ZB phase 2 buf1 6 'ZZZZZZ' buf2 8 '\x1c\x1c\x1c\x1c\x1c\x1c\x1c\x1c'
+   ZB |  COMMAND version 1.08
+   ZB |  A>BUFINX
+   ZB |  <FF>\^\^\^\^\^\^\^\
+ROW del      '{DEL}{DOWN}'                      DIVERGES
+   CF phase 2 buf1 6 'ZZZZZZ' buf2 2 'RS'
+   CF |  COMMAND version 1.08
+   CF |  A>BUFINX
+   CF |  <FF>SCDEF
+   ZB phase 2 buf1 6 'ZZZZZZ' buf2 2 '\x7f\x1f'
+   ZB |  COMMAND version 1.08
+   ZB |  A>BUFINX                            ^
+   ZB |  <FF>BCDEF
+ROW ins      '{RIGHT}{INS}xy{DOWN}'             DIVERGES
+   CF phase 2 buf1 6 'ZZZZZZ' buf2 5 'QxyRS'
+   CF |  COMMAND version 1.08
+   CF |  A>BUFINX
+   CF |  <FF>xyRSF
+   ZB phase 2 buf1 6 'ZZZZZZ' buf2 4 '\x1cxy\x1f'
+   ZB |  COMMAND version 1.08
+   ZB |  A>BUFINX
+   ZB |  <FF>\xy^_
+ROW insins   '{RIGHT}{INS}x{INS}y{DOWN}'        DIVERGES
+   CF phase 2 buf1 6 'ZZZZZZ' buf2 4 'QxyS'
+   CF |  COMMAND version 1.08
+   CF |  A>BUFINX
+   CF |  <FF>xySEF
+   ZB phase 2 buf1 6 'ZZZZZZ' buf2 4 '\x1cxy\x1f'
+   ZB |  COMMAND version 1.08
+   ZB |  A>BUFINX
+   ZB |  <FF>\xy^_
+ROW select   '{SELECT}D'                        SAME
+   CF phase 2 buf1 6 'ZZZZZZ' buf2 0 ''
+   CF |  COMMAND version 1.08
+   CF |  A>BUFINX
+   CF |  <FF>BCDEF
+   ZB phase 2 buf1 6 'ZZZZZZ' buf2 0 ''
+   ZB |  COMMAND version 1.08
+   ZB |  A>BUFINX
+   ZB |  <FF>BCDEF
+ROW ctlx     '{^X}D'                            SAME
+   CF phase 2 buf1 6 'ZZZZZZ' buf2 0 ''
+   CF |  COMMAND version 1.08
+   CF |  A>BUFINX
+   CF |  <FF>BCDEF
+   ZB phase 2 buf1 6 'ZZZZZZ' buf2 0 ''
+   ZB |  COMMAND version 1.08
+   ZB |  A>BUFINX
+   ZB |  <FF>BCDEF
+ROW cls      '{HOME+SHIFT}D{DOWN}'              DIVERGES
+   CF phase 2 buf1 6 'ZZZZZZ' buf2 3 'QRS'
+   CF |  COMMAND version 1.08
+   CF |  A>BUFINX
+   CF |  <FF>RSDEF
+   ZB phase 2 buf1 6 'ZZZZZZ' buf2 3 '\x0cD\x1f'
+   ZB |  COMMAND version 1.08
+   ZB |  A>BUFINX
+   ZB |  <FF>LD^_F
+ROW ctll     '{^L}D{DOWN}'                      DIVERGES
+   CF phase 2 buf1 6 'ZZZZZZ' buf2 3 'QRS'
+   CF |  COMMAND version 1.08
+   CF |  A>BUFINX
+   CF |  <FF>RSDEF
+   ZB phase 2 buf1 6 'ZZZZZZ' buf2 3 '\x0cD\x1f'
+   ZB |  COMMAND version 1.08
+   ZB |  A>BUFINX
+   ZB |  <FF>LD^_F
+ROW home     'xyz{HOME}{DOWN}'                  DIVERGES
+   CF phase 2 buf1 6 'ZZZZZZ' buf2 3 'xyz'
+   CF |  A>BUFINX
+   CF |  xyz@EF
+   CF |  <FF>yz
+   ZB phase 2 buf1 6 'ZZZZZZ' buf2 5 'xyz\x0b\x1f'
+   ZB |  COMMAND version 1.08
+   ZB |  A>BUFINX
+   ZB |  <FF>yz^K^_
+ROW ctlk     'xyz{^K}{DOWN}'                    DIVERGES
+   CF phase 2 buf1 6 'ZZZZZZ' buf2 3 'xyz'
+   CF |  A>BUFINX
+   CF |  xyz@EF
+   CF |  <FF>yz
+   ZB phase 2 buf1 6 'ZZZZZZ' buf2 5 'xyz\x0b\x1f'
+   ZB |  COMMAND version 1.08
+   ZB |  A>BUFINX
+   ZB |  <FF>yz^K^_
+ROW bs       '{RIGHT}{RIGHT}{BS}{DOWN}'         DIVERGES
+   CF phase 2 buf1 6 'ZZZZZZ' buf2 3 'QRS'
+   CF |  COMMAND version 1.08
+   CF |  A>BUFINX
+   CF |  <FF>RSDEF
+   ZB phase 2 buf1 6 'ZZZZZZ' buf2 2 '\x1c\x1f'
+   ZB |  COMMAND version 1.08
+   ZB |  A>BUFINX
+   ZB |  <FF>\^^_F
+ROW left     '{RIGHT}{RIGHT}{LEFT}{DOWN}'       DIVERGES
+   CF phase 2 buf1 6 'ZZZZZZ' buf2 3 'QRS'
+   CF |  COMMAND version 1.08
+   CF |  A>BUFINX
+   CF |  <FF>RSDEF
+   ZB phase 2 buf1 6 'ZZZZZZ' buf2 4 '\x1c\x1c\x1d\x1f'
+   ZB |  COMMAND version 1.08
+   ZB |  A>BUFINX
+   ZB |  <FF>\^\^]^_
+ROW esc      '{RIGHT}{RIGHT}{ESC}{DOWN}'        DIVERGES
+   CF phase 2 buf1 6 'ZZZZZZ' buf2 3 'QRS'
+   CF |  COMMAND version 1.08
+   CF |  A>BUFINX
+   CF |  <FF>RSDEF
+   ZB phase 2 buf1 6 'ZZZZZZ' buf2 1 '\x1f'
+   ZB |  COMMAND version 1.08
+   ZB |  A>BUFINX
+   ZB |  <FF>\^_EF
+ROW ctlr     '{RIGHT}{^R}xy{DOWN}'              DIVERGES
+   CF phase 2 buf1 6 'ZZZZZZ' buf2 5 'QxyRS'
+   CF |  COMMAND version 1.08
+   CF |  A>BUFINX
+   CF |  <FF>xyRSF
+   ZB phase 2 buf1 6 'ZZZZZZ' buf2 4 '\x1cxy\x1f'
+   ZB |  COMMAND version 1.08
+   ZB |  A>BUFINX
+   ZB |  <FF>\xy^_
+ROW selS     '{SELECT}S'                        DIVERGES
+   CF phase 2 buf1 6 'ZZZZZZ' buf2 2 'QR'
+   CF |  COMMAND version 1.08
+   CF |  A>BUFINX
+   CF |  <FF>RCDEF
+   ZB phase 2 buf1 6 'ZZZZZZ' buf2 0 ''
+   ZB |  COMMAND version 1.08
+   ZB |  A>BUFINX
+   ZB |  <FF>BCDEF
+ROW ctlxR    '{^X}R'                            DIVERGES
+   CF phase 2 buf1 6 'ZZZZZZ' buf2 1 'Q'
+   CF |  COMMAND version 1.08
+   CF |  A>BUFINX
+   CF |  <FF>BCDEF
+   ZB phase 2 buf1 6 'ZZZZZZ' buf2 0 ''
+   ZB |  COMMAND version 1.08
+   ZB |  A>BUFINX
+   ZB |  <FF>BCDEF
+ROW ctlxRx   '{^X}Rx{DOWN}'                     DIVERGES
+   CF phase 2 buf1 6 'ZZZZZZ' buf2 3 'QxS'
+   CF |  COMMAND version 1.08
+   CF |  A>BUFINX
+   CF |  <FF>xSDEF
+   ZB phase 2 buf1 6 'ZZZZZZ' buf2 2 'x\x1f'
+   ZB |  COMMAND version 1.08
+   ZB |  A>BUFINX
+   ZB |  <FF>^_DEF
+ROW clsR     '{HOME+SHIFT}R{DOWN}'              DIVERGES
+   CF phase 2 buf1 6 'ZZZZZZ' buf2 2 'RS'
+   CF |  COMMAND version 1.08
+   CF |  A>BUFINX
+   CF |  <FF>SCDEF
+   ZB phase 2 buf1 6 'ZZZZZZ' buf2 3 '\x0cR\x1f'
+   ZB |  COMMAND version 1.08
+   ZB |  A>BUFINX
+   ZB |  <FF>LR^_F
+ROW ctllS    '{^L}S{DOWN}'                      DIVERGES
+   CF phase 2 buf1 6 'ZZZZZZ' buf2 1 'S'
+   CF |  COMMAND version 1.08
+   CF |  A>BUFINX
+   CF |  <FF>BCDEF
+   ZB phase 2 buf1 6 'ZZZZZZ' buf2 3 '\x0cS\x1f'
+   ZB |  COMMAND version 1.08
+   ZB |  A>BUFINX
+   ZB |  <FF>LS^_F
+ROW escxy    '{RIGHT}{RIGHT}{ESC}xy'            DIVERGES
+   CF phase 2 buf1 6 'ZZZZZZ' buf2 2 'xy'
+   CF |  COMMAND version 1.08
+   CF |  A>BUFINX
+   CF |  <FF>yCDEF
+   ZB phase 2 buf1 6 'ZZZZZZ' buf2 2 'xy'
+   ZB |  COMMAND version 1.08
+   ZB |  A>BUFINX
+   ZB |  <FF>\xyEF
+ROW insend   '{DOWN}{INS}xy'                    DIVERGES
+   CF phase 2 buf1 6 'ZZZZZZ' buf2 5 'QRSxy'
+   CF |  COMMAND version 1.08
+   CF |  A>BUFINX
+   CF |  <FF>RSxyF
+   ZB phase 2 buf1 6 'ZZZZZZ' buf2 3 '\x1fxy'
+   ZB |  COMMAND version 1.08
+   ZB |  A>BUFINX
+   ZB |  <FF>_xyEF
+
+--- buf2 arriving uninitialised (count and characters $EE): --garbage
+ROW down     '{DOWN}'                           DIVERGES
+   CF phase 2 buf1 6 'ZZZZZZ' buf2 0 ''
+   CF |  COMMAND version 1.08
+   CF |  A>BUFINX
+   CF |  <FF>BCDEF
+   ZB phase 2 buf1 6 'ZZZZZZ' buf2 1 '\x1f'
+   ZB |  COMMAND version 1.08
+   ZB |  A>BUFINX
+   ZB |  <FF>_CDEF
+ROW right2   '{RIGHT}{RIGHT}x{DOWN}'            DIVERGES
+   CF phase 2 buf1 6 'ZZZZZZ' buf2 1 'x'
+   CF |  COMMAND version 1.08
+   CF |  A>BUFINX
+   CF |  <FF>BCDEF
+   ZB phase 2 buf1 6 'ZZZZZZ' buf2 4 '\x1c\x1cx\x1f'
+   ZB |  COMMAND version 1.08
+   ZB |  A>BUFINX
+   ZB |  <FF>\^\x^_
+ROW plain    'xy'                               SAME
+   CF phase 2 buf1 6 'ZZZZZZ' buf2 2 'xy'
+   CF |  COMMAND version 1.08
+   CF |  A>BUFINX
+   CF |  <FF>yCDEF
+   ZB phase 2 buf1 6 'ZZZZZZ' buf2 2 'xy'
+   ZB |  COMMAND version 1.08
+   ZB |  A>BUFINX
+   ZB |  <FF>yCDEF

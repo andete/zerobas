@@ -112,6 +112,7 @@ evidence/AE_bufinctl_buf2.out	4c723b2d7ba6				unknown
 evidence/AE_bufinctl_keys.out	a89a93d15194				unknown	
 evidence/AE_buftag.out	3991c872d788	buftag_probe.py			inferred	cite:todo/done/D-COPYSLOW.md
 evidence/AE_buftag_hi.out	3991c872d788	buftag_probe.py			inferred	cite:todo/done/D-COPYSLOW.md
+evidence/AE_buftmpl.out		evidence/buftmpl_probe.py	; python3 -u evidence/buftmpl_probe.py --garbage down right2 plain		stated	file
 evidence/AE_c032_live.out	8b38d37e4216				unknown	
 evidence/AE_c0c0_battery.out	93c6f178db53				unknown	
 evidence/AE_c_dosstart.out	0f5e72f1ff87				unknown	
@@ -1201,7 +1202,7 @@ evidence/AE_wpfile_twofiles.out	39fa44eac297				unknown
 evidence/AE_wpfile_wrseq5_raw.out	c6a5369f70ad				unknown	
 evidence/AE_wpfile_wrseq5_stock.out	c6a5369f70ad				unknown	
 evidence/AE_wpfile_wrseqn.out	c6a5369f70ad				unknown	
-evidence/AE_wpover.out		evidence/wpabort_probe.py	--over > evidence/AE_wpover.out		stated	file
+evidence/AE_wpover.out	a6fc3feb2006	evidence/wpabort_probe.py	--over > evidence/AE_wpover.out		stated	file
 evidence/AE_wps123_diskcorpus.out	2298d499095f				unknown	
 evidence/AE_wps3_bdos-acceptance.out	5d32d96dbef5	build_bdosx_disk.py			stated	file
 evidence/AE_wps3_dossession-acceptance.out	5d32d96dbef5				unknown	
@@ -2215,6 +2216,8 @@ evidence/bufaudit.py	6f2a1fe5749b				n/a
 evidence/bufinctl_measure.py	4c723b2d7ba6				n/a	
 evidence/bufinx_both1.out	73fc3efc5044				unknown	
 evidence/buftag_probe.py	3991c872d788				n/a	
+evidence/buftmpl.asm					n/a	
+evidence/buftmpl_probe.py					n/a	
 evidence/c3_section_times.out	02e9c996213f				unknown	
 evidence/c5low_probe.out	0202499872de				unknown	
 evidence/calatr_probe.out	93ad1e8e4255				unknown	
