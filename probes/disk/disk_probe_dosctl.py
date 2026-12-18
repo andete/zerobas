@@ -12,6 +12,10 @@ ROM's BDOS, so what Ctrl-C and Ctrl-P do at the prompt is its contract. Both mac
     dirp     `DIR` -- on the screen, and (with echo on) on the printer too
     ctrlp2   Ctrl-P again: echo off
     type2    `TYPE HELLO.TXT` -- the screen only
+    mkbat .. batdone   `COPY CON P.BAT`, the line PAUSE, Ctrl-Z, Enter: a one-line batch
+    pause    `P`: PAUSE waits for a key in BDOS 01h (CONIN)
+    pausec   Ctrl-C at that wait: a break, so COMMAND asks whether to end the batch
+    pausey   `Y`
 
 Rows: each step's screen (SAME / DIVERGES), and the printer log at the end (SAME / DIVERGES).
 A control key is typed by holding CTRL in the keyboard matrix (row 6, bit 1) around the letter's `type`.
@@ -40,14 +44,24 @@ DS.SESSION = [
     ("dirp", "DIR", 8),
     ("ctrlp2", "^P", 3),
     ("type2", "TYPE HELLO.TXT", 5),
+    ("mkbat", "COPY CON P.BAT", 3),     # a batch whose one line is PAUSE, typed at CON
+    ("batline", "PAUSE", 2),
+    ("batend", "^Z", 2),
+    ("batdone", "", 4),
+    ("pause", "P", 5),                  # PAUSE waits in BDOS 01h (CONIN)
+    ("pausec", "^C", 5),                # Ctrl-C there: a break, COMMAND asks to end the batch
+    ("pausey", "Y", 5),
 ]
-NOPROMPT = {"partial", "ctrlp", "ctrlp2"}     # steps after which the screen need not show a fresh A>
+NOPROMPT = {"partial", "ctrlp", "ctrlp2", "mkbat", "batline", "batend", "pause", "pausec"}
 MACHINES = (("CF", "National_CF-3300"), ("ZB", os.environ.get("DOSSESSION_ZB_MACHINE")
                                          or "C-BIOS_MSX1_EU_REPACK_DISK"))
 # D-BUFINCTL (measured 2026-11-26, evidence/AE_dosctl2.out): zerobas's line input stored Ctrl-C and Ctrl-P as
 # characters; FIXED the same day (evidence/AE_bufctl_dosctl4.out) -- every row SAME, the four pins dropped.
 # (A pin set here again would be a new KNOWN difference: its rows must DIVERGE.)
-KNOWN = set()
+# D-CONINCTLC (measured 2026-12-18, evidence/AE_dosctl_pause.out): Ctrl-C at BDOS 01h (CONIN, PAUSE's wait) is a
+# break on the CF-3300 (`^C`, then COMMAND's "Terminate batch file (Y/N)?"); ours echoes the key and returns it.
+# The printer log carries the same screen text, so it diverges with them.
+KNOWN = {"pausec", "pausey", "printer"}
 TYPEKEYS = "\n".join([
     "proc typekeys {s} {",
     "  if {[string index $s 0] eq \"^\"} {",
@@ -99,8 +113,8 @@ def main():
         else:
             v = "SAME" if cf == zb else "DIVERGES"
         if tag in KNOWN:
-            v = "KNOWN DIFFERENCE (D-BUFINCTL)" if v == "DIVERGES" else (
-                "SAME -- 🔴 D-BUFINCTL row FIXED: drop it from KNOWN" if v == "SAME" else v)
+            v = "KNOWN DIFFERENCE (D-CONINCTLC)" if v == "DIVERGES" else (
+                "SAME -- 🔴 D-CONINCTLC row FIXED: drop it from KNOWN" if v == "SAME" else v)
             if v.startswith("SAME"):
                 bad.append(tag)
         print(f"ROW {tag:8s} {typed!r:22s} {v}")
@@ -119,7 +133,7 @@ def main():
     else:
         v = "SAME" if pc == pz else "DIVERGES"
         if "printer" in KNOWN:
-            v = "KNOWN DIFFERENCE (D-BUFINCTL)" if v == "DIVERGES" else "SAME -- 🔴 FIXED: drop it from KNOWN"
+            v = "KNOWN DIFFERENCE (D-CONINCTLC)" if v == "DIVERGES" else "SAME -- 🔴 FIXED: drop it from KNOWN"
             if v.startswith("SAME"):
                 bad.append("printer")
         print(f"ROW printer  {len(pc)} B / {len(pz)} B  {v}")

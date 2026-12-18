@@ -1,0 +1,72 @@
+# command: python3 probes/disk/disk_probe_dosctl.py   (run before the KNOWN pins; the printer log's dumps left out)
+# CONIN (BDOS 01h) with Ctrl-C at PAUSE's wait in a one-line batch: the CF-3300 breaks, ours returns the key.
+#
+ROW partial  '~DIR'                 SAME
+   == A>DIR
+ROW ctrlc    '^C'                   SAME
+   == A>DIR^C
+   == A>
+ROW ctrlp    '^P'                   SAME
+   == A>DIR^C
+   == A>
+ROW dirp     'DIR'                  SAME
+   ==       43 files   373760 bytes free
+   == A>
+ROW ctrlp2   '^P'                   SAME
+   ==       43 files   373760 bytes free
+   == A>
+ROW type2    'TYPE HELLO.TXT'       SAME
+   == SECOND LINE
+   == A>
+ROW mkbat    'COPY CON P.BAT'       SAME
+   == SECOND LINE
+   == A>COPY CON P.BAT
+ROW batline  'PAUSE'                SAME
+   == A>COPY CON P.BAT
+   == PAUSE
+ROW batend   '^Z'                   SAME
+   == PAUSE
+   == ^Z
+ROW batdone  ''                     SAME
+   ==        1 file copied
+   == A>
+ROW pause    'P'                    SAME
+   == A>PAUSE
+   == Strike a key when ready
+ROW pausec   '^C'                   DIVERGES
+   CF |A>COPY CON P.BAT
+   CF |PAUSE
+   CF |^Z
+   CF |       1 file copied
+   CF |A>P
+   CF |A>PAUSE
+   CF |Strike a key when ready ^C
+   CF |Terminate batch file (Y/N)?
+   ZB |PAUSE
+   ZB |^Z
+   ZB |       1 file copied
+   ZB |A>P
+   ZB |A>PAUSE
+   ZB |Strike a key when ready
+   ZB |A>
+   ZB |A>
+ROW pausey   'Y'                    DIVERGES
+   CF |^Z
+   CF |       1 file copied
+   CF |A>P
+   CF |A>PAUSE
+   CF |Strike a key when ready ^C
+   CF |Terminate batch file (Y/N)? Y
+   CF |A>
+   CF |A>
+   ZB |       1 file copied
+   ZB |A>P
+   ZB |A>PAUSE
+   ZB |Strike a key when ready
+   ZB |A>
+   ZB |A>Y
+   ZB |Bad command or file name
+   ZB |A>
+ROW printer  1841 B / 1842 B  DIVERGES
+
+FAIL: Ctrl-C / Ctrl-P at A> (pausec, pausey, printer)
