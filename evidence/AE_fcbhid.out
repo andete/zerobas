@@ -1,0 +1,163 @@
+# command: python3 -u evidence/fcbhid_probe.py > evidence/AE_fcbhid.out   (the boot disk's own DIR / COPY rows, SDR.TXT and README.TXT, left out)
+# FCBHID rows, in order: FOPEN HID 00h / 80h, FOPEN SYS 00h / 80h, FOPEN RO 00h, SFIRST H?? 00h / 80h, SFIRST ?Y? 00h / 80h,
+#   FDEL HS 00h, SFIRST H?? 80h, FDEL HS 80h, SFIRST H?? 80h. Each: the result, then for SFIRST the names found.
+ROW dir0      'DIR *.TXT'              SAME
+   CF |A>DIR *.TXT
+   CF |HELLO    TXT      38 90-05-05
+   CF |PLAIN    TXT      19
+   CF |RO       TXT      16
+   CF |       5 files   367616 bytes free
+   CF |A>
+   ZB |A>DIR *.TXT
+   ZB |HELLO    TXT      38 90-05-05
+   ZB |PLAIN    TXT      19
+   ZB |RO       TXT      16
+   ZB |       5 files   367616 bytes free
+   ZB |A>
+ROW fcbhid    'FCBHID'                 DIVERGES
+   CF |A>FCBHID
+   CF |FF
+   CF |00
+   CF |FF
+   CF |00
+   CF |00
+   CF |FF
+   CF |00 HID      HS
+   CF |FF
+   CF |00 SYS
+   CF |FF
+   CF |00 HID      HS
+   CF |00
+   CF |00 HID
+   CF |A>
+   ZB |A>FCBHID
+   ZB |00
+   ZB |00
+   ZB |00
+   ZB |00
+   ZB |00
+   ZB |00 HID      HS
+   ZB |00 HID      HS
+   ZB |00 SYS
+   ZB |00 SYS
+   ZB |00
+   ZB |00 HID
+   ZB |FF
+   ZB |00 HID
+   ZB |A>
+ROW type_PLAIN 'TYPE PLAIN.TXT'         DIVERGES
+   CF |A>TYPE PLAIN.TXT
+   CF |THIS IS PLAIN.TXT
+   CF |A>
+   ZB |A>TYPE PLAIN.TXT
+   ZB |THIS IS PLAIN.TXT
+   ZB |A>
+ROW type_RO   'TYPE RO.TXT'            DIVERGES
+   CF |A>TYPE RO.TXT
+   CF |THIS IS RO.TXT
+   CF |A>
+   ZB |A>TYPE RO.TXT
+   ZB |THIS IS RO.TXT
+   ZB |A>
+ROW type_HID  'TYPE HID.TXT'           DIVERGES
+   CF |A>TYPE HID.TXT
+   CF |File not found
+   CF |A>
+   ZB |A>TYPE HID.TXT
+   ZB |THIS IS HID.TXT
+   ZB |A>
+ROW type_SYS  'TYPE SYS.TXT'           DIVERGES
+   CF |A>TYPE SYS.TXT
+   CF |File not found
+   CF |A>
+   ZB |A>TYPE SYS.TXT
+   ZB |THIS IS SYS.TXT
+   ZB |A>
+ROW type_HS   'TYPE HS.TXT'            DIVERGES
+   CF |A>TYPE HS.TXT
+   CF |File not found
+   CF |A>
+   ZB |A>TYPE HS.TXT
+   ZB |File not found
+   ZB |A>
+ROW copy_hid  'COPY HID.TXT C1.TXT'    DIVERGES
+   CF |A>COPY HID.TXT C1.TXT
+   CF |File not found
+   CF |A>
+   ZB |A>COPY HID.TXT C1.TXT
+   ZB |       1 file copied
+   ZB |A>
+ROW copy_sys  'COPY SYS.TXT C2.TXT'    DIVERGES
+   CF |A>COPY SYS.TXT C2.TXT
+   CF |File not found
+   CF |A>
+   ZB |A>COPY SYS.TXT C2.TXT
+   ZB |       1 file copied
+   ZB |A>
+ROW copy_all  'COPY *.TXT *.CPY'       DIVERGES
+   CF |A>COPY *.TXT *.CPY
+   CF |HELLO    TXT
+   CF |PLAIN    TXT
+   CF |RO       TXT
+   CF |       5 files copied
+   CF |A>
+   ZB |A>COPY *.TXT *.CPY
+   ZB |HELLO    TXT
+   ZB |PLAIN    TXT
+   ZB |RO       TXT
+   ZB |HID      TXT
+   ZB |SYS      TXT
+   ZB |C1       TXT
+   ZB |C2       TXT
+ROW ren_hid   'REN HID.TXT H2.TXT'     DIVERGES
+   CF |A>REN HID.TXT H2.TXT
+   CF |Rename error
+   CF |A>
+   ZB |A>REN HID.TXT H2.TXT
+   ZB |A>
+ROW del_hid   'DEL HID.TXT'            DIVERGES
+   CF |A>DEL HID.TXT
+   CF |File not found
+   CF |A>
+   ZB |A>DEL HID.TXT
+   ZB |File not found
+   ZB |A>
+ROW del_sys   'DEL SYS.TXT'            DIVERGES
+   CF |A>DEL SYS.TXT
+   CF |File not found
+   CF |A>
+   ZB |A>DEL SYS.TXT
+   ZB |A>
+ROW del_ro    'DEL RO.TXT'             DIVERGES
+   CF |A>DEL RO.TXT
+   CF |A>
+   ZB |A>DEL RO.TXT
+   ZB |A>
+ROW dir1      'DIR *.TXT'              DIVERGES
+   CF |A>DIR *.TXT
+   CF |HELLO    TXT      38 90-05-05
+   CF |PLAIN    TXT      19
+   CF |       4 files   362496 bytes free
+   CF |A>
+   ZB |A>DIR *.TXT
+   ZB |HELLO    TXT      38 90-05-05
+   ZB |PLAIN    TXT      19
+   ZB |C1       TXT      17
+   ZB |C2       TXT      17
+   ZB |       6 files   357376 bytes free
+   ZB |A>
+ROW dir2      'DIR *.CPY'              DIVERGES
+   CF |A>DIR *.CPY
+   CF |HELLO    CPY      38 90-05-05
+   CF |PLAIN    CPY      19
+   CF |RO       CPY      16
+   CF |       5 files   362496 bytes free
+   CF |A>
+   ZB |A>DIR *.CPY
+   ZB |HELLO    CPY      38 90-05-05
+   ZB |PLAIN    CPY      19
+   ZB |RO       CPY      16
+   ZB |HID      CPY      17
+   ZB |SYS      CPY      17
+   ZB |C1       CPY      17
+   ZB |C2       CPY      17

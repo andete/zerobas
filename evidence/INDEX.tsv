@@ -384,6 +384,7 @@ evidence/AE_fcbex_fix_E0_1.out	c15fe4969192				unknown
 evidence/AE_fcbex_fix_R127_1.out	c15fe4969192				unknown	
 evidence/AE_fcbex_fix_R128_1.out	c15fe4969192				unknown	
 evidence/AE_fcbex_fix_X16KM_2.out	c15fe4969192				unknown	
+evidence/AE_fcbhid.out		evidence/fcbhid_probe.py	> evidence/AE_fcbhid.out   (the boot disk's own DIR / COPY rows, SDR.TXT and README.TXT, left out)		stated	file
 evidence/AE_fdcchan.out	ca9ac3f265be	fdcchan_probe.py			inferred	cite:todo/done/D-COPYSLOW.md
 evidence/AE_fdccount_1202.out	e14e6f96c2e1				unknown	
 evidence/AE_fdcseq_calls.out	c0409c5c83ce				unknown	
@@ -687,7 +688,7 @@ evidence/AE_nuloret_ref.out	faa3b8a69917	scratchpad/xchanload.py			stated	file
 evidence/AE_oddgeo_utknife.out	41c0a016d24c				unknown	
 evidence/AE_openfailclose.out	db54050efffc	evidence/openfail_probe.py			inferred	cite:todo/done/D-OPENFAILCLOSE.md
 evidence/AE_openkill_ref.out	5e62a3340703				unknown	
-evidence/AE_outctlc_fix.out		evidence/breakctx_probe.py	(Ctrl-C 4 s into BDOS 02h output (OUTP.COM), then 09h (OUTPL.COM))		stated	file
+evidence/AE_outctlc_fix.out	1cca62ed9f3c	evidence/breakctx_probe.py	(Ctrl-C 4 s into BDOS 02h output (OUTP.COM), then 09h (OUTPL.COM))		stated	file
 evidence/AE_outfam_acc.out	81801632947e				unknown	
 evidence/AE_p1ne_exp.out	0e71aa94582e			C-BIOS_MSX1_EU_REPACK_DISK	unknown	
 evidence/AE_p1ne_exp_fix.out	0e71aa94582e			C-BIOS_MSX1_EU_REPACK_DISK	unknown	
@@ -2904,6 +2905,8 @@ evidence/fcbhdr_after.out	ef8e893a26b9				unknown
 evidence/fcbhdr_before.out	ef8e893a26b9				unknown	
 evidence/fcbhdr_dina.out	ef8e893a26b9				unknown	
 evidence/fcbhdr_knives.out	ef8e893a26b9				unknown	
+evidence/fcbhid.asm					n/a	
+evidence/fcbhid_probe.py					n/a	
 evidence/fcbname_stride.out	c13716a269fb				unknown	
 evidence/fcbs0_knife_all.out	0bfea44fe0de				unknown	
 evidence/fcbs0_knife_fn.out	0bfea44fe0de				unknown	
