@@ -58,7 +58,7 @@ conin_body:
                 push    de                  ; DE alone: innoe_body keeps BC/DE/HL, bb_conout BC/HL
                 call    innoe_body          ; A := char, BIOS paged back out
                 ld      e, a                ; echo: E = char (conout_body's ABI)
-                call    bb_conout           ; through bb_conout: A := E after it
+                call    bb_echo             ; an echo (disk/fat.asm): A := E after it
                                             ; conout_body's TAB answers A 0 (the DOS CONOUT's, measured); CONIN
                                             ; returns the key, $09 too (CONIN.md R-BC-CTRL)
                 pop     de
@@ -487,17 +487,14 @@ fcb_rec:
                 ld      l, a                ; HL = EX * 128 + CR
                 ret
 ; co_ctl: a key typed while OUTPUT runs, as the references. conout_not_dispatch calls it before each character.
-; First, on every host and for every caller, a waiting key is taken into an empty hold (const_body), as any
-; console output does on the references (evidence/XBCON2_run2.out). Then, under MSX-DOS (DISKVE's high byte
-; non-zero) and for a caller outside this ROM (its return address >= $8000: MSXDOS.SYS's dispatcher $D88A and
-; the kernel's own printing -- never the line input's echo, which calls conout_body from inside: the CF-3300
-; stores ^S at the prompt), the held key is looked at, as the CF-3300 (evidence/ctlout_probe.py,
-; AE_ctlout1.out / AE_ctlout2.out): ^C is taken and the command aborts as the line input's ^C does (cc_break:
-; `^C`, the warm boot); ^S is taken and the next key waited for and eaten -- a ^C there aborts too; any other
-; key stays held for the next input call (type-ahead: `A>x` on the CF-3300). DIRIO ($06) never gets here
-; (conout_body branches it off first). BC / DE / HL kept; AF clobbered (the caller's AF is on the stack).
-; Stack at entry: co_ctl's return, the caller's AF, conout_body's caller's return -- its high byte at SP+5,
-; SP+7 after the push. The tail is co_ctl2.
+; First, on every host, a waiting key is taken into an empty hold (const_body), as any console output does on the
+; references (evidence/XBCON2_run2.out). Then, under MSX-DOS (DISKVE's high byte non-zero), the held key is looked at,
+; as the CF-3300 (evidence/ctlout_probe.py, AE_ctlout1.out / AE_ctlout2.out; STROUT and TYPE alike): ^C is taken and
+; the command aborts as the line input's ^C does (cc_break); ^S is taken and the next key waited for and eaten -- a
+; ^C there aborts too; any other key stays held for the next input call (type-ahead: `A>x` on the CF-3300). Echoes
+; of a key just read never get here (conout_echo, below): the CF-3300 stores a ^S typed at the prompt. DIRIO ($06)
+; never gets here either (conout_body branches it off first). BC / DE / HL kept; AF clobbered (the caller's AF is on
+; the stack). The tail is co_ctl2.
 co_ctl:
                 push    hl
                 call    const_body          ; a waiting key into an empty hold (every host, every output); Z iff none
@@ -505,10 +502,6 @@ co_ctl:
                 ld      a, (DISKVE + 1)
                 or      a
                 jr      z, co_out           ; BASIC: no ^C / ^S check
-                ld      hl, 7
-                add     hl, sp
-                bit     7, (hl)             ; the caller's return address >= $8000?
-                jr      z, co_out           ; from inside this ROM (the echo): no check
                 ld      a, (HOLD_K)         ; the key (the next input call serves it)
 ; co_ctl2: co_ctl's tail. A = the pending key, HL pushed.
 co_ctl2:
@@ -523,6 +516,19 @@ co_ctl2:
 co_out:
                 pop     hl
                 ret
+; bb_echo -- bb_conout (disk/fat.asm) without the console checks (conout_echo, runtime.asm): CONIN's echo, $F37D's DIRIO output.
+bb_echo:
+                call    conout_echo
+                ld      a, e
+                ret
+; conout_echo -- conout_body for an ECHO of a key just read (BUFIN's echo and its CR, CONIN's, CON read as a file,
+; the disk-error answer's CR LF): the waiting key is taken into the hold as for any output, but a pending ^C / ^S
+; is not acted on -- the CF-3300 stores a ^S typed at the prompt (evidence/AE_bufinctl_keys.out). Every other
+; output makes co_ctl's checks. E = the character; as conout_body (A := E; a TAB answers 0).
+conout_echo:
+                push    af
+                call    const_body          ; a waiting key into an empty hold
+                jp      cnd_echo            ; conout_not_dispatch past co_ctl (runtime.asm)
 ; hl_cur_isdata / hl_isdata: NC iff HL (FAT_CURCLUS) is a data cluster, 2 .. $0FF7: one unsigned add for both
 ; bounds. Out: HL = cluster - 2 - $0FF6, DE = -$0FF6. Shared by wroe_incluster, wf_walk and frs_head (basic/
 ; fat-prim-body.inc).
@@ -534,10 +540,6 @@ hl_isdata:
                 ld      de, -$0FF6
                 add     hl, de
                 ret
-; NAME's old file not found (hkn_a, disk/kernel-filecmd.asm).
-hkn_nf:
-                xor     a                   ; 0 = old file not found -> ERR 53
-                jp      hkn_done
 dxe_bad:
                 pop     af
                 ld      a, 12
@@ -984,9 +986,9 @@ ms_eof:
 k_5183:
                 push    de
                 ld      de, $0A0D           ; E = CR, then D = LF
-                call    bb_conout
+                call    conout_echo         ; the answer's echo ends: no console checks (runtime.asm)
                 ld      e, d
-                call    bb_conout
+                call    conout_echo
                 pop     de
                 xor     a                   ; F = $44
                 ld      a, 10

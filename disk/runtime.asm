@@ -97,6 +97,7 @@ dirioin_done:
 conout_not_dispatch:
                 pop     hl                  ; restore caller's HL; caller AF stays on the stack
                 call    co_ctl              ; a pending ^C / ^S under MSX-DOS (disk/kernel.asm)
+cnd_echo:
                 ld      a, (PRN_ECHO)       ; Ctrl-P's printer echo: the char to the
                 dec     a                   ; printer too. Only when exactly 1: under BASIC the cell keeps
                 call    z, lstout_body      ; the RAM fill $FF. lstout_body keeps BC/DE/HL.
@@ -223,7 +224,7 @@ cinl_erase1:
                 jp      fmt_pr
 cinl_cr:
                 ld      e, a                ; Return echoes CR: the CF-3300 leaves the
-                call    conout_body         ; cursor at column 0 of the input line
+                call    conout_echo         ; cursor at column 0 of the input line
 cinl_done:
                 ld      de, (CONIN_BUF)
                 inc     de                  ; DE -> buf[1] = count
@@ -657,7 +658,7 @@ dnb:
                 jp      z, dnb_z            ; ^Z (disk/kernel-chanrand.asm)
                 cp      $0A
                 ld      e, a
-                call    z, conout_body      ; the line's LF is echoed as it is delivered: a read that
+                call    z, conout_echo      ; the line's LF is echoed as it is delivered: a read that
                                             ; stops at the CR leaves the cursor on the line, as the CF-3300
 dnb_ok:
                 or      a                   ; Cy = 0

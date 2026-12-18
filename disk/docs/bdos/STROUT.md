@@ -21,9 +21,9 @@ Writes the string at DE, up to its first `$`, as if each character went through 
 Each character is written and counted exactly as [CONOUT](CONOUT.md) does, TAB expansion included. The `$`
 itself is not written. A string cannot contain a `$`; use CONOUT for that one.
 
-On the CF-3300 the [console checks](CONOUT.md#console-checks-during-output) run **before every character**, not
-once per string: a Ctrl-C typed while a long string prints stops it in the middle of a line. Ours does not make
-them for STROUT at present: tracked in D-OUTCTLC.
+The [console checks](CONOUT.md#console-checks-during-output) run **before every character**, not once per
+string: a Ctrl-C typed while a long string prints stops it in the middle of a line
+([Ctrl-C during 09h output](../../../evidence/AE_outctlc_fix.out)).
 
 ## Errors
 

@@ -341,7 +341,7 @@ bb_dirio:
                 ld      a, e
                 inc     a
                 jp      z, dirio_in_body    ; E = $FF: a key, or 0
-                jr      bb_conout
+                jp      bb_echo             ; raw output: no console checks (disk/kernel.asm)
 ; --- $26 WRBLK canonical entry $47BE (disk/docs/bdos/WRBLK.md, Kernel entry) ---
 ; $47BE is the kernel's fixed WRBLK dispatch address (its RAM table is not ours to change),
 ; so only this veneer may sit there.

@@ -1,0 +1,24 @@
+# command: SESSION=4 READS=0 ROWS=3 python3 -u evidence/breakctx_probe.py   (Ctrl-C 4 s into BDOS 02h output (OUTP.COM), then 09h (OUTPL.COM))
+# The CF-3300's rows are from before the fix (AE_breakctx.out's SESSION=4 part); ours after.
+
+##### the CF-3300
+=== CF National_CF-3300
+   SCREEN outpc: AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA / ^C / A>
+   SCREEN outplc: LINE / ^C / A>
+
+##### ours before the fix
+=== ZB C-BIOS_MSX1_EU_REPACK_DISK
+   SCREEN outpc: AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA / ^C / A>
+   SCREEN outplc: LINE / LINE / LINE
+
+##### ours after the fix (SIDES=ZB)
+=== ZB C-BIOS_MSX1_EU_REPACK_DISK
+   SCREEN outpc: AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA / ^C / A>
+   SCREEN outplc: LINE / ^CNE / A>
+# On ours the ^C landed between a CR and its LF (column 0 of the LINE row): where it lands depends on the key's time.
+
+##### the console suites after the fix
+disk_probe_bufinctl: PASS: BUFIN's control keys under MSX-DOS (11 rows SAME)
+disk_probe_ctlout: ctlout: every row SAME
+disk_probe_dosctl: PASS: Ctrl-C / Ctrl-P at A> (every other row SAME, 0 known differences pinned)
+disk_probe_dossession: PASS: MSX-DOS commands typed at A> (31/31)

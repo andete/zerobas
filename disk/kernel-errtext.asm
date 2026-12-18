@@ -487,6 +487,10 @@ dsel_keep:
                 push    bc
                 call    dsel_bdos
                 jp      dbf_out             ; pop bc / de / hl, ret
+; NAME's old file not found (hkn_a, disk/kernel-filecmd.asm).
+hkn_nf:
+                xor     a                   ; 0 = old file not found -> ERR 53
+                jp      hkn_done
                 ds      $75A5 - $, $00
                 ret                     ; $75A5: a kernel entry with no body: returns at once
 

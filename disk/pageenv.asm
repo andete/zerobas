@@ -116,13 +116,13 @@ cinl_echo:
                 jr      z, ce_out
                 push    de
                 ld      e, '^'
-                call    conout_body
+                call    conout_echo
                 pop     de
                 ld      a, e
                 add     a, $40
                 ld      e, a
 ce_out:
-                jp      conout_body
+                jp      conout_echo
 ; img_inval -- the image may not be this disk's FAT any more: IMG_ST := 0, so the next fat_mount loads in full
 ; and mnt_if (WRBLK / RDBLK) mounts again. IMG_ST only, not FAT_SECPERCLUS: Disk BASIC's output channel
 ; (hk_chout / hk_chclose -> dout_write) mounts once at OPEN and uses the geometry cells at every later

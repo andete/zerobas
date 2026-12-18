@@ -56,6 +56,7 @@ class Run:
                 self.m.trap(door, self._door(door))
         self.m.trap("date_fat_word", self._date)
         self.m.trap("conout_body", lambda mm: self.out.append(mm.cpu.e))
+        self.m.trap("conout_echo", lambda mm: self.out.append(mm.cpu.e))  # an echo: the same screen
         self.prn = []
         self.m.trap("lstout_body", lambda mm: self.prn.append(mm.cpu.e))
         self.m.poke_w(self.m.sym["DOS_DTAPTR"], DTA)

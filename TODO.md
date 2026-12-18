@@ -6,7 +6,7 @@ technical rulings) are in [docs/roadmap.md](docs/roadmap.md); the history in [to
 archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `python3 tools/todo_items.py --new` /
 `--close`; cite an item by its file, never by a line of this page.
 
-## Open (189)
+## Open (188)
 
 ### TIER 1 (17)
 
@@ -34,10 +34,9 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [ ] **D-SPACETOOL — Z80 space tooling over pasmo: the placer, then one space scout over every image** -> [D-SPACETOOL](todo/open/D-SPACETOOL.md) <!-- item:open/D-SPACETOOL -->
 - [ ] **D-FCBHIDDEN — FCB FOPEN / SFIRST / FDEL find hidden and system files; the references skip them** -> [D-FCBHIDDEN](todo/open/D-FCBHIDDEN.md) <!-- item:open/D-FCBHIDDEN -->
 
-### TIER 3 (3)
+### TIER 3 (2)
 
 - [ ] **D-BLOADSPEED — BLOAD about 2.4x and BSAVE about 1.3x slower than the CF-3300: one revolution per sector** -> [D-BLOADSPEED](todo/open/D-BLOADSPEED.md) <!-- item:open/D-BLOADSPEED -->
-- [ ] **D-OUTCTLC — Ctrl-C during BDOS 09h output is ignored; the CF-3300 breaks, as it does during 02h** -> [D-OUTCTLC](todo/open/D-OUTCTLC.md) <!-- item:open/D-OUTCTLC -->
 - [ ] **D-BUFINTEMPLATE — BUFIN (0Ah) has no template editing; the references keep the last line as a template** -> [D-BUFINTEMPLATE](todo/open/D-BUFINTEMPLATE.md) <!-- item:open/D-BUFINTEMPLATE -->
 
 ### TIER 4 (8)
@@ -227,8 +226,9 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [ ] **Standing budget: spend up to 20 B of main page 1 on a measured divergence without asking** -> [X-STANDING-BUDGET-JOOST-2026-09-09](todo/open/X-STANDING-BUDGET-JOOST-2026-09-09.md) <!-- item:open/X-STANDING-BUDGET-JOOST-2026-09-09 -->
 - [ ] **The negative-EXP deviation is wider than §12.9 recorded, and it is deliberate** -> [X-THE-NEGATIVE-EXP-DEVIATION-IS-WIDER](todo/open/X-THE-NEGATIVE-EXP-DEVIATION-IS-WIDER.md) <!-- item:open/X-THE-NEGATIVE-EXP-DEVIATION-IS-WIDER -->
 
-## Done (195)
+## Done (196)
 
+- [x] **D-OUTCTLC — Ctrl-C during BDOS 09h output is ignored; the CF-3300 breaks, as it does during 02h** -> [D-OUTCTLC](todo/done/D-OUTCTLC.md) <!-- item:done/D-OUTCTLC -->
 - [x] **D-CTLCBREAKV — a Ctrl-C break under MSX-DOS does the warm boot; the CF-3300 goes through BREAKV** -> [D-CTLCBREAKV](todo/done/D-CTLCBREAKV.md) <!-- item:done/D-CTLCBREAKV -->
 - [x] **D-FMTBADCHOICE — FORMAT's choice question ignores a key outside the list; the CF-3300 ends with an error** -> [D-FMTBADCHOICE](todo/done/D-FMTBADCHOICE.md) <!-- item:done/D-FMTBADCHOICE -->
 - [x] **D-CONINCTLC — Ctrl-C at BDOS 01h (CONIN) under MSX-DOS returns the key; the CF-3300 breaks** -> [D-CONINCTLC](todo/done/D-CONINCTLC.md) <!-- item:done/D-CONINCTLC -->

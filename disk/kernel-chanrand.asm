@@ -182,7 +182,7 @@ dnb_z:
                 push    de
                 res     6, (ix+24)
                 ld      e, 10
-                call    conout_body         ; the ^Z line ends with its LF echoed, as the CF-3300
+                call    conout_echo         ; the ^Z line ends with its LF echoed, as the CF-3300
                 ld      a, $1A
                 jp      dnb_ok
                 ds      $5C11 - $, $00
