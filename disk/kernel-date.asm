@@ -318,6 +318,7 @@ verify_body:
                 ld      a, e                ; E kept for DSKIO's write
                 ld      (VERIFY_F), a
                 ret
+                jp      k5604_body          ; $5604: MSXDOS.SYS's name-field copy (kernel-errtext.asm)
 
 ; ===== COMMAND.COM-load kernel entries: veneer scaffold =====
 ; The relocated MSX-DOS-1 kernel + COMMAND.COM call ~21 disk-ROM entry points at fixed page-1 addresses

@@ -8,6 +8,8 @@
 ;     recorded: A, F, B, C, then HL - source and DE - target, then the 16 target bytes, then a pad.
 ;   Part 2, 256 rows at $0610 + 4 v: the source is the byte v then 15 x "A", B = C = 0;
 ;     recorded: HL - source, DE - target, A, the first target byte.
+; F is recorded as S Z H N C only (AND $D3): P/V and the two undocumented bits follow the reference's
+; own internal steps (a table scan's count, the last compare), which no caller has a use for.
 ; Self-loop at `done`.
 ;
 ; CLEAN-ROOM: 100% own code; the entry is called as a black box: only the registers it returns and
@@ -41,9 +43,10 @@ p1_lp:
                 ld      de, (optr)
                 ld      hl, sv_af + 1
                 ldi                             ; A
-                dec     hl
-                dec     hl
-                ldi                             ; F
+                ld      a, (sv_af)
+                and     $D3                     ; F: S Z H N C (see the header)
+                ld      (de), a
+                inc     de
                 ld      a, (sv_bc + 1)
                 ld      (de), a
                 inc     de

@@ -157,7 +157,7 @@ The six published entries, then every PINNED address in `disk/*.asm` -- the refe
 | $5E10 | `mb_5e10` | no BDOS function named | disk/kernel-basent.asm `mb_5e10` |
 | $5FE5 | `(ret )` | no BDOS function named | disk/kernel-basent.asm `dsk_con` |
 | $607B | `(ret )` | no BDOS function named | disk/kernel-basent.asm `ldir_11` |
-| $75A5 | `(ret )` | no BDOS function named | disk/kernel-errtext.asm `fcb_rs` |
+| $75A5 | `(ret )` | no BDOS function named | disk/kernel-errtext.asm `k56_sp` |
 | $77B8 | `(ret )` | no BDOS function named | disk/kernel-errtext.asm `dnb_line` |
 | $782B | `k_782B` | no BDOS function named | disk/kernel-errtext.asm `k_782B` |
 | $7FC0 | `fw_done` | no BDOS function named | disk/runtime.asm `fw_done` |

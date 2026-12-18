@@ -105,8 +105,10 @@ igd_put:
                 ld      (DPBLIST), hl
                 pop     hl
                 ret
+k56_sep:                                    ; $5604's ten: '"' '.', then the eight shared
+                db      '"', '.'
 f83_bad:
-                db      '+', ',', '/', ':', ';', '=', '[', $5C, ']', $FF
+                db      '+', ',', '/', ':', ';', '=', '[', ']', $5C, $FF
 ; kr_clip_sub / kr_clip: k47b2_run's limits: B := min(B, HL - DE) / min(B, HL), HL unsigned (B <= 255). Trash A, H.
 kr_clip_sub:
                 or      a

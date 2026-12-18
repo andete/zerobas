@@ -99,6 +99,7 @@ PLANS = {
     # the answers are typed as the second burst (--keys launches a program; spaces left over do nothing)
     "k5604.asm": ("--settle 40", "0x0210:0x81"),
     "k5604b.asm": ("--settle 40", "0x0410:0x601"),
+    "k5604c.asm": ("--settle 40", "0x0410:0x601"),
     "allocixiy.asm": ("--settle 70 --keys2 '" + " " * 60 + "' --keys2-at 20", "0x0210:0x71"),
 }
 

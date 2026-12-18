@@ -416,15 +416,42 @@ dw_chk:
                 jp      z, fcb_drv
                 ex      (sp), hl            ; the body's return out, the step in
                 ret
-; fcb_rs -- DE := the record size of the FCB at IX (+14..15), 0 taken as 128 (MSX-DOS block I/O); A clobbered.
-; WRBLK's, RDBLK's and a device WRBLK's.
-fcb_rs:
-                ld      e, (ix+14)
-                ld      d, (ix+15)
-                ld      a, d
-                or      e
-                ret     nz
-                ld      e, RECSIZE
+; k5604_body -- the $5604 entry MSXDOS.SYS calls: copy a name from HL to DE as an FCB's, the CF-3300's way
+; (measured as a black box): two fields, 8 then 3 characters, a..z upper-cased, every other byte kept; a
+; first character $E5 is stored as $05. The copy stops, copying nothing more, at a byte below $20 or one of
+; k56_sep's; a space is copied, except as the very first byte, which returns at once with B = C = 0.
+;   out: A = the byte at HL; HL, DE past the copy; C = the fields left (2, 1, 0), B = the characters left in
+;        the one it stopped in (3 after a whole name); stopped Cy (S below $20, Z a separator), else NC NZ
+; Evidence: evidence/K5604_run.out.
+k5604_body:
+                ld      bc, $0802
+                ld      a, (hl)
+                cp      ' '
+                jr      z, k56_sp
+                cp      $E5
+                jr      nz, k56_lp
+                ld      a, 5
+                jr      k56_put
+k56_lp:
+                ld      a, (hl)
+                call    k56_chk
+                ret     c
+                call    toupper
+k56_put:
+                ld      (de), a
+                inc     hl
+                inc     de
+                djnz    k56_lp
+                ld      b, 3
+                dec     c
+                jr      nz, k56_lp
+                ld      a, b
+                or      a                   ; NC, NZ
+                ld      a, (hl)
+                ret
+k56_sp:
+                ld      bc, 0
+                scf                         ; Z from the compare, Cy
                 ret
                 ds      $75A5 - $, $00
                 ret                     ; $75A5: a kernel entry with no body: returns at once
@@ -916,6 +943,16 @@ bb_version:
                 ld      hl, $0022           ; MSX-DOS 1 answers version 2.2
                 ld      b, h
                 ld      a, l
+                ret
+; fcb_rs -- DE := the record size of the FCB at IX (+14..15), 0 taken as 128 (MSX-DOS block I/O); A clobbered.
+; WRBLK's, RDBLK's and a device WRBLK's.
+fcb_rs:
+                ld      e, (ix+14)
+                ld      d, (ix+15)
+                ld      a, d
+                or      e
+                ret     nz
+                ld      e, RECSIZE
                 ret
                 ds      $782B - $, $00
 ; --- contract bodies (stubs; filled in milestone 4; added as each veneer lands) ---

@@ -75,6 +75,11 @@ EXERCISERS = [
     # ALLOCIXIY (D-DOSDEFACTO): BDOS $1B for the current drive, A: and B:, through $0005 and $F37D: every register,
     # IX (the drive's DPB) and IY (its FAT) included, and the DPB's and FAT's first bytes.
     ("ALLOCIXIY", "build_devnx_disk.py", ("--asm", "allocixiy.asm")),
+    # K5604 / K5604B / K5604C (D-DOSDEFACTO): the unpublished entries MSXDOS.SYS calls, called directly. $402D answers
+    # the disk ROM's slot; $5604 copies a name field as an FCB's -- every byte value, the field edges, the stops.
+    ("K5604", "build_devnx_disk.py", ("--asm", "k5604.asm")),
+    ("K5604B", "build_devnx_disk.py", ("--asm", "k5604b.asm")),
+    ("K5604C", "build_devnx_disk.py", ("--asm", "k5604c.asm")),
     # BDOSXV-SEG (D-DISKVEWINDOW): a disk-error handler that switches page 1 through $F368 / $F36B, as an MSX-DOS's
     # console calls do, and answers Retry on each operation's first call: entered with every page on RAM, page 1
     # included (its secondary slot register recorded), it comes back to the disk ROM and the run finishes.
@@ -277,6 +282,11 @@ ALLOWLIST = {
     },
     # Drive B's FAT sits at $DF94 on the CF-3300, in ours at FAT_IMG ($E595) whatever the drive: IY for B differs,
     # the FAT it points at does not (D-DRVBIMAGE).
+    # $5604's F after a whole name: P/V follows the reference's own internal steps (K5604B / K5604C record F
+    # without it); S Z H N C match.
+    "K5604": {
+        0x0211: (0x04, "$5604 row 1's F: stock $00, ours $04 (P/V only)"),
+    },
     "ALLOCIXIY": {
         0x0239: (0xE5, "ALLOC B: through $0005, IY high: stock $DF, ours $E5"),
         0x023A: (0x95, "IY low: stock $94, ours $95"),

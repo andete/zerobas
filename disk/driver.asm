@@ -345,19 +345,27 @@ fcb_setrec:
                 ld      (ix+12), a
                 ret
 ; f83_chk -- CF = A is not allowed in a name: below $20, or one of bn_badchars (fcbname-body.inc).
+; k56_chk -- the same test with $5604's ten (k56_sep). Both keep A, BC, DE, HL; out: below $20 Cy, S, NZ;
+; in the table Cy, Z; else NC, NZ.
+k56_chk:
+                push    hl
+                ld      hl, k56_sep
+                jr      f83_tab
 f83_chk:
-                cp      ' '
-                ret     c
-                push    bc
                 push    hl
                 ld      hl, f83_bad
+f83_tab:
+                cp      ' '
+                jr      c, f83_out
+                push    bc
                 ld      bc, 10
                 cpir
-                pop     hl
                 pop     bc
                 scf
-                ret     z
+                jr      z, f83_out
                 or      a
+f83_out:
+                pop     hl
                 ret
 ; wrseq_flush -- WRSEQ's fat_flush_data_sector, held: DBUF_DIRTY $FFFF asks ffds_haveclus to keep the sector.
 ; Cy = 1 comes only from before that point (no cluster: disk full / the FAT entry), with $FFFF left -- then

@@ -19,7 +19,7 @@ entry).
 | $401F | [MTOFF](bios/MTOFF.md) | a published BIOS entry |
 | $4022 | [BASENT: leave MSX-DOS for BASIC](fixed/4022.md) | fixed entry |
 | $4025 | [FORMAT from MSX-DOS](fixed/4025.md) | fixed entry |
-| $402D | [an entry the MSX-DOS boot calls (a bare return)](fixed/402D.md) | fixed entry |
+| $402D | [the disk ROM's slot](fixed/402D.md) | fixed entry |
 | $4030 | [get the work area](fixed/4030.md) | fixed entry |
 | $41EF | [VERSION](bdos/VERSION.md) | the MSX-DOS kernel calls it for this BDOS function |
 | $41FD | [an entry the MSX-DOS boot calls (a bare return)](fixed/41FD.md) | fixed entry |
@@ -67,6 +67,7 @@ entry).
 | $55DB | [GTIME](bdos/GTIME.md) | the MSX-DOS kernel calls it for this BDOS function |
 | $55E6 | [STIME](bdos/STIME.md) | the MSX-DOS kernel calls it for this BDOS function |
 | $55FF | [VERIFY](bdos/VERIFY.md) | the MSX-DOS kernel calls it for this BDOS function |
+| $5604 | [copy a name as an FCB's](fixed/5604.md) | fixed entry |
 | $5C11 | [an entry one program calls](fixed/5C11.md) | fixed entry |
 | $5E10 | [an entry one boot code calls](fixed/5E10.md) | fixed entry |
 | $5FE5 | [an entry the MSX-DOS boot calls (a bare return)](fixed/5FE5.md) | fixed entry |

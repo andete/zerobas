@@ -50,4 +50,11 @@
       ✅ **(2) DONE 2026-12-18:** $402D jumps to k402d_body (kernel-date.asm), which answers as the CF-3300
         ([K402D_run.out](../../evidence/K402D_run.out)). With two disk interfaces it answers the master's slot
         (DRVTBL+0); the references' answer there is unmeasured.
+      ✅ **(1) DONE 2026-12-18:** $5604 jumps to k5604_body (kernel-errtext.asm), the CF-3300's name-field copy over
+        every byte value and the field edges ([K5604_run.out](../../evidence/K5604_run.out), gated as K5604B /
+        K5604C; docs disk/docs/fixed/5604.md). F's P/V and undocumented bits are not matched. Room: the stop test
+        shares f83_chk's scan and table (reordered, +2 B), fcb_rs moved into the $782B pad.
+      ➡️ LEFT: (5) the $F368 / F36Bh hooks switch page 1 directly (the references through page-0 ENASLT) and FOPEN calls
+        DSKCHG directly (the references through page-0 CALSLT) -- visible only to a page 0 that watches its
+        services; and IY for B: (D-DRVBIMAGE step 2).
 

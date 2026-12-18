@@ -1,0 +1,179 @@
+# The disk ROM's $5604 entry (MSXDOS.SYS calls it; not published), called directly through CALSLT under MSX-DOS with
+# HL = a source and DE = a 16-byte target of $EE: probes/disk/k5604b.asm (B / C on entry varied, then every byte
+# value v as the first character) and probes/disk/k5604c.asm (spaces, separators and $E5 at the field edges, then F
+# for every byte value). Stock = National_CF-3300, ours = National_CF-3300_ZEROBASDISK.
+# command: python3 probes/disk/disk_bdos_acceptance.py --dos-disk <MSX-DOS disk> --only K5604B   (and K5604C)
+#   (each: python3 probes/disk/build_devnx_disk.py --asm k5604b.asm --dos-disk <MSX-DOS disk> --out <disk>, then
+#    python3 probes/disk/disk_probe_diff.py capture --at 0x0400 --arm-check-val 0x6e --settle 40 --machine stock|both
+#    --mem 0x0410:0x601 --diska <disk>)
+#
+# The raw runs below recorded F whole; the probes now record it AND $D3 (S Z H N C): after them ours differed from the
+# CF-3300 in P/V and bit 3 only, which follow the reference's own internal steps.
+#
+# THE RULES (from the table): B and C on entry are ignored. Two fields, 8 then 3 characters; C = the fields left
+# (2, 1, 0), B = the characters left in the one it stopped in (3 after a whole name). a..z upper-cased, every other
+# byte kept; $E5 as the very first character stored as $05. Stops, copying nothing more, at $00-$1F (Cy S NZ) or at
+# " + , . / : ; = [ ] (Cy Z); a space is copied, except as the very first byte (returns at once: B = C = 0, Cy Z).
+# Out: A = the byte at HL; HL, DE past the copy; a whole name NC NZ.
+#
+# Decoded from the CF-3300's raw maps below (F unmasked there).
+# K5604B part 1 ("long" = abcdefghijklmnopqrst):
+#   long, B=0 C=0                A=6C F=0C B=03 C=00 HL+11 DE+11 target 41 42 43 44 45 46 47 48 49 4a 4b ee ee ee ee ee
+#   long, B=11                   A=6C F=0C B=03 C=00 HL+11 DE+11 target 41 42 43 44 45 46 47 48 49 4a 4b ee ee ee ee ee
+#   long, B=8                    A=6C F=0C B=03 C=00 HL+11 DE+11 target 41 42 43 44 45 46 47 48 49 4a 4b ee ee ee ee ee
+#   long, B=3                    A=6C F=0C B=03 C=00 HL+11 DE+11 target 41 42 43 44 45 46 47 48 49 4a 4b ee ee ee ee ee
+#   long, C=3                    A=6C F=0C B=03 C=00 HL+11 DE+11 target 41 42 43 44 45 46 47 48 49 4a 4b ee ee ee ee ee
+#   long, C=8                    A=6C F=0C B=03 C=00 HL+11 DE+11 target 41 42 43 44 45 46 47 48 49 4a 4b ee ee ee ee ee
+#   long, B=3 C=2                A=6C F=0C B=03 C=00 HL+11 DE+11 target 41 42 43 44 45 46 47 48 49 4a 4b ee ee ee ee ee
+#   long, B=1 C=1                A=6C F=0C B=03 C=00 HL+11 DE+11 target 41 42 43 44 45 46 47 48 49 4a 4b ee ee ee ee ee
+#   ab.cd.ef                     A=2E F=6D B=06 C=02 HL+2  DE+2  target 41 42 ee ee ee ee ee ee ee ee ee ee ee ee ee ee
+#   ab cd   +0                   A=00 F=A3 B=03 C=01 HL+8  DE+8  target 41 42 20 43 44 20 20 20 ee ee ee ee ee ee ee ee
+#   ab+0                         A=00 F=A3 B=06 C=02 HL+2  DE+2  target 41 42 ee ee ee ee ee ee ee ee ee ee ee ee ee ee
+#   a*b?c*d?eee...               A=65 F=00 B=03 C=00 HL+11 DE+11 target 41 2a 42 3f 43 2a 44 3f 45 45 45 ee ee ee ee ee
+#   a:bcd...                     A=3A F=6D B=07 C=02 HL+1  DE+1  target 41 ee ee ee ee ee ee ee ee ee ee ee ee ee ee ee
+#   ab.cd.ef B=8                 A=2E F=6D B=06 C=02 HL+2  DE+2  target 41 42 ee ee ee ee ee ee ee ee ee ee ee ee ee ee
+#   ab.cd.ef B=3                 A=2E F=6D B=06 C=02 HL+2  DE+2  target 41 42 ee ee ee ee ee ee ee ee ee ee ee ee ee ee
+#   80 9F A0 DF E0 FC FF abcd... A=65 F=04 B=03 C=00 HL+11 DE+11 target 80 9f a0 df e0 fc ff 41 42 43 44 ee ee ee ee ee
+# K5604C part 1:
+#   " ABC..."                    A=20 F=61 B=00 C=00 HL+0  DE+0  target ee ee ee ee ee ee ee ee ee ee ee ee ee ee ee ee
+#   "A BC..."                    A=4B F=08 B=03 C=00 HL+11 DE+11 target 41 20 42 43 44 45 46 47 48 49 4a ee ee ee ee ee
+#   "AB      CD..."              A=46 F=00 B=03 C=00 HL+11 DE+11 target 41 42 20 20 20 20 20 20 43 44 45 ee ee ee ee ee
+#   "ABCDEFGH IJ..."             A=4B F=08 B=03 C=00 HL+11 DE+11 target 41 42 43 44 45 46 47 48 20 49 4a ee ee ee ee ee
+#   "ABCDEFGHI J..."             A=4B F=08 B=03 C=00 HL+11 DE+11 target 41 42 43 44 45 46 47 48 49 20 4a ee ee ee ee ee
+#   "A<tab>B..."                 A=09 F=A3 B=07 C=02 HL+1  DE+1  target 41 ee ee ee ee ee ee ee ee ee ee ee ee ee ee ee
+#   "ABCDEFGH.TXT..."            A=2E F=6D B=03 C=01 HL+8  DE+8  target 41 42 43 44 45 46 47 48 ee ee ee ee ee ee ee ee
+#   "ABCDEFGHI.TX..."            A=2E F=6D B=02 C=01 HL+9  DE+9  target 41 42 43 44 45 46 47 48 49 ee ee ee ee ee ee ee
+#   E5 BCD...                    A=4C F=0C B=03 C=00 HL+11 DE+11 target 05 42 43 44 45 46 47 48 49 4a 4b ee ee ee ee ee
+#   A E5 CD...                   A=4C F=0C B=03 C=00 HL+11 DE+11 target 41 e5 43 44 45 46 47 48 49 4a 4b ee ee ee ee ee
+#   ABCDEFGH E5 JK...            A=4C F=0C B=03 C=00 HL+11 DE+11 target 41 42 43 44 45 46 47 48 e5 4a 4b ee ee ee ee ee
+#   "A "+00                      A=00 F=A3 B=06 C=02 HL+2  DE+2  target 41 20 ee ee ee ee ee ee ee ee ee ee ee ee ee ee
+#   "A        B..."              A=44 F=00 B=03 C=00 HL+11 DE+11 target 41 20 20 20 20 20 20 20 20 42 43 ee ee ee ee ee
+#   "AB "+00                     A=00 F=A3 B=05 C=02 HL+3  DE+3  target 41 42 20 ee ee ee ee ee ee ee ee ee ee ee ee ee
+#   "ABCDEFGHIJ"+00              A=00 F=A3 B=01 C=01 HL+10 DE+10 target 41 42 43 44 45 46 47 48 49 4a ee ee ee ee ee ee
+#   "A B.C"+00                   A=2E F=6D B=05 C=02 HL+3  DE+3  target 41 20 42 ee ee ee ee ee ee ee ee ee ee ee ee ee
+# Part 2, one byte v then 15 x 'A' (K5604B: HL+, DE+, A, target[0]; K5604C: F for the same calls):
+#   HL+0  DE+0  A=v   t0=EE     F=A3: 00-1F
+#   HL+0  DE+0  A=v   t0=EE     F=61: 20
+#   HL+11 DE+11 A=41  t0=v      F=04: 21 23-2A 2D 30-39 3C 3E-40 42-5A 5C 5E-60 7B-E4 E6-FF
+#   HL+0  DE+0  A=v   t0=EE     F=65: 22
+#   HL+0  DE+0  A=v   t0=EE     F=6D: 2B 2E-2F 3A-3B 3D
+#   HL+0  DE+0  A=v   t0=EE     F=69: 2C
+#   HL+11 DE+11 A=v   t0=v      F=04: 41
+#   HL+0  DE+0  A=v   t0=EE     F=4D: 5B 5D
+#   HL+11 DE+11 A=41  t0=v-$20  F=04: 61-7A
+#   HL+11 DE+11 A=41  t0=05     F=04: E5
+
+# K5604B on the CF-3300 alone, raw (before ours had the entry):
+=== capture: regs+mem at occurrence #1 of 0x0400 ===
+  STOCK reached anchor  t=16.3241
+  reg   STOCK
+  PC    0400
+  SP    D529
+  AF    A550
+  BC    0204
+  DE    0A10
+  HL    000B
+  IX    5604
+  IY    0314
+  memory 0x0410+1537: 6C 0C 03 00 0B 0B 41 42 43 44 45 46 47 48 49 4A 4B EE EE EE EE EE EE EE EE EE EE EE EE EE EE EE 6C 0C 03 00 0B 0B 41 42 43 44 45 46 47 48 49 4A 4B EE EE EE EE EE EE EE EE EE EE EE EE EE EE EE 6C 0C 03 00 0B 0B 41 42 43 44 45 46 47 48 49 4A 4B EE EE EE EE EE EE EE EE EE EE EE EE EE EE EE 6C 0C 03 00 0B 0B 41 42 43 44 45 46 47 48 49 4A 4B EE EE EE EE EE EE EE EE EE EE EE EE EE EE EE 6C 0C 03 00 0B 0B 41 42 43 44 45 46 47 48 49 4A 4B EE EE EE EE EE EE EE EE EE EE EE EE EE EE EE 6C 0C 03 00 0B 0B 41 42 43 44 45 46 47 48 49 4A 4B EE EE EE EE EE EE EE EE EE EE EE EE EE EE EE 6C 0C 03 00 0B 0B 41 42 43 44 45 46 47 48 49 4A 4B EE EE EE EE EE EE EE EE EE EE EE EE EE EE EE 6C 0C 03 00 0B 0B 41 42 43 44 45 46 47 48 49 4A 4B EE EE EE EE EE EE EE EE EE EE EE EE EE EE EE 2E 6D 06 02 02 02 41 42 EE EE EE EE EE EE EE EE EE EE EE EE EE EE EE EE EE EE EE EE EE EE EE EE 00 A3 03 01 08 08 41 42 20 43 44 20 20 20 EE EE EE EE EE EE EE EE EE EE EE EE EE EE EE EE EE EE 00 A3 06 02 02 02 41 42 EE EE EE EE EE EE EE EE EE EE EE EE EE EE EE EE EE EE EE EE EE EE EE EE 65 00 03 00 0B 0B 41 2A 42 3F 43 2A 44 3F 45 45 45 EE EE EE EE EE EE EE EE EE EE EE EE EE EE EE 3A 6D 07 02 01 01 41 EE EE EE EE EE EE EE EE EE EE EE EE EE EE EE EE EE EE EE EE EE EE EE EE EE 2E 6D 06 02 02 02 41 42 EE EE EE EE EE EE EE EE EE EE EE EE EE EE EE EE EE EE EE EE EE EE EE EE 2E 6D 06 02 02 02 41 42 EE EE EE EE EE EE EE EE EE EE EE EE EE EE EE EE EE EE EE EE EE EE EE EE 65 04 03 00 0B 0B 80 9F A0 DF E0 FC FF 41 42 43 44 EE EE EE EE EE EE EE EE EE EE EE EE EE EE EE 00 00 00 EE 00 00 01 EE 00 00 02 EE 00 00 03 EE 00 00 04 EE 00 00 05 EE 00 00 06 EE 00 00 07 EE 00 00 08 EE 00 00 09 EE 00 00 0A EE 00 00 0B EE 00 00 0C EE 00 00 0D EE 00 00 0E EE 00 00 0F EE 00 00 10 EE 00 00 11 EE 00 00 12 EE 00 00 13 EE 00 00 14 EE 00 00 15 EE 00 00 16 EE 00 00 17 EE 00 00 18 EE 00 00 19 EE 00 00 1A EE 00 00 1B EE 00 00 1C EE 00 00 1D EE 00 00 1E EE 00 00 1F EE 00 00 20 EE 0B 0B 41 21 00 00 22 EE 0B 0B 41 23 0B 0B 41 24 0B 0B 41 25 0B 0B 41 26 0B 0B 41 27 0B 0B 41 28 0B 0B 41 29 0B 0B 41 2A 00 00 2B EE 00 00 2C EE 0B 0B 41 2D 00 00 2E EE 00 00 2F EE 0B 0B 41 30 0B 0B 41 31 0B 0B 41 32 0B 0B 41 33 0B 0B 41 34 0B 0B 41 35 0B 0B 41 36 0B 0B 41 37 0B 0B 41 38 0B 0B 41 39 00 00 3A EE 00 00 3B EE 0B 0B 41 3C 00 00 3D EE 0B 0B 41 3E 0B 0B 41 3F 0B 0B 41 40 0B 0B 41 41 0B 0B 41 42 0B 0B 41 43 0B 0B 41 44 0B 0B 41 45 0B 0B 41 46 0B 0B 41 47 0B 0B 41 48 0B 0B 41 49 0B 0B 41 4A 0B 0B 41 4B 0B 0B 41 4C 0B 0B 41 4D 0B 0B 41 4E 0B 0B 41 4F 0B 0B 41 50 0B 0B 41 51 0B 0B 41 52 0B 0B 41 53 0B 0B 41 54 0B 0B 41 55 0B 0B 41 56 0B 0B 41 57 0B 0B 41 58 0B 0B 41 59 0B 0B 41 5A 00 00 5B EE 0B 0B 41 5C 00 00 5D EE 0B 0B 41 5E 0B 0B 41 5F 0B 0B 41 60 0B 0B 41 41 0B 0B 41 42 0B 0B 41 43 0B 0B 41 44 0B 0B 41 45 0B 0B 41 46 0B 0B 41 47 0B 0B 41 48 0B 0B 41 49 0B 0B 41 4A 0B 0B 41 4B 0B 0B 41 4C 0B 0B 41 4D 0B 0B 41 4E 0B 0B 41 4F 0B 0B 41 50 0B 0B 41 51 0B 0B 41 52 0B 0B 41 53 0B 0B 41 54 0B 0B 41 55 0B 0B 41 56 0B 0B 41 57 0B 0B 41 58 0B 0B 41 59 0B 0B 41 5A 0B 0B 41 7B 0B 0B 41 7C 0B 0B 41 7D 0B 0B 41 7E 0B 0B 41 7F 0B 0B 41 80 0B 0B 41 81 0B 0B 41 82 0B 0B 41 83 0B 0B 41 84 0B 0B 41 85 0B 0B 41 86 0B 0B 41 87 0B 0B 41 88 0B 0B 41 89 0B 0B 41 8A 0B 0B 41 8B 0B 0B 41 8C 0B 0B 41 8D 0B 0B 41 8E 0B 0B 41 8F 0B 0B 41 90 0B 0B 41 91 0B 0B 41 92 0B 0B 41 93 0B 0B 41 94 0B 0B 41 95 0B 0B 41 96 0B 0B 41 97 0B 0B 41 98 0B 0B 41 99 0B 0B 41 9A 0B 0B 41 9B 0B 0B 41 9C 0B 0B 41 9D 0B 0B 41 9E 0B 0B 41 9F 0B 0B 41 A0 0B 0B 41 A1 0B 0B 41 A2 0B 0B 41 A3 0B 0B 41 A4 0B 0B 41 A5 0B 0B 41 A6 0B 0B 41 A7 0B 0B 41 A8 0B 0B 41 A9 0B 0B 41 AA 0B 0B 41 AB 0B 0B 41 AC 0B 0B 41 AD 0B 0B 41 AE 0B 0B 41 AF 0B 0B 41 B0 0B 0B 41 B1 0B 0B 41 B2 0B 0B 41 B3 0B 0B 41 B4 0B 0B 41 B5 0B 0B 41 B6 0B 0B 41 B7 0B 0B 41 B8 0B 0B 41 B9 0B 0B 41 BA 0B 0B 41 BB 0B 0B 41 BC 0B 0B 41 BD 0B 0B 41 BE 0B 0B 41 BF 0B 0B 41 C0 0B 0B 41 C1 0B 0B 41 C2 0B 0B 41 C3 0B 0B 41 C4 0B 0B 41 C5 0B 0B 41 C6 0B 0B 41 C7 0B 0B 41 C8 0B 0B 41 C9 0B 0B 41 CA 0B 0B 41 CB 0B 0B 41 CC 0B 0B 41 CD 0B 0B 41 CE 0B 0B 41 CF 0B 0B 41 D0 0B 0B 41 D1 0B 0B 41 D2 0B 0B 41 D3 0B 0B 41 D4 0B 0B 41 D5 0B 0B 41 D6 0B 0B 41 D7 0B 0B 41 D8 0B 0B 41 D9 0B 0B 41 DA 0B 0B 41 DB 0B 0B 41 DC 0B 0B 41 DD 0B 0B 41 DE 0B 0B 41 DF 0B 0B 41 E0 0B 0B 41 E1 0B 0B 41 E2 0B 0B 41 E3 0B 0B 41 E4 0B 0B 41 05 0B 0B 41 E6 0B 0B 41 E7 0B 0B 41 E8 0B 0B 41 E9 0B 0B 41 EA 0B 0B 41 EB 0B 0B 41 EC 0B 0B 41 ED 0B 0B 41 EE 0B 0B 41 EF 0B 0B 41 F0 0B 0B 41 F1 0B 0B 41 F2 0B 0B 41 F3 0B 0B 41 F4 0B 0B 41 F5 0B 0B 41 F6 0B 0B 41 F7 0B 0B 41 F8 0B 0B 41 F9 0B 0B 41 FA 0B 0B 41 FB 0B 0B 41 FC 0B 0B 41 FD 0B 0B 41 FE 0B 0B 41 FF A5
+
+# K5604C on the CF-3300 alone, raw:
+=== capture: regs+mem at occurrence #1 of 0x0400 ===
+  STOCK reached anchor  t=16.3229
+  reg   STOCK
+  PC    0400
+  SP    D529
+  AF    A550
+  BC    0204
+  DE    0A10
+  HL    000B
+  IX    5604
+  IY    0314
+  memory 0x0410+1537: 20 61 00 00 00 00 EE EE EE EE EE EE EE EE EE EE EE EE EE EE EE EE EE EE EE EE EE EE EE EE EE EE 4B 08 03 00 0B 0B 41 20 42 43 44 45 46 47 48 49 4A EE EE EE EE EE EE EE EE EE EE EE EE EE EE EE 46 00 03 00 0B 0B 41 42 20 20 20 20 20 20 43 44 45 EE EE EE EE EE EE EE EE EE EE EE EE EE EE EE 4B 08 03 00 0B 0B 41 42 43 44 45 46 47 48 20 49 4A EE EE EE EE EE EE EE EE EE EE EE EE EE EE EE 4B 08 03 00 0B 0B 41 42 43 44 45 46 47 48 49 20 4A EE EE EE EE EE EE EE EE EE EE EE EE EE EE EE 09 A3 07 02 01 01 41 EE EE EE EE EE EE EE EE EE EE EE EE EE EE EE EE EE EE EE EE EE EE EE EE EE 2E 6D 03 01 08 08 41 42 43 44 45 46 47 48 EE EE EE EE EE EE EE EE EE EE EE EE EE EE EE EE EE EE 2E 6D 02 01 09 09 41 42 43 44 45 46 47 48 49 EE EE EE EE EE EE EE EE EE EE EE EE EE EE EE EE EE 4C 0C 03 00 0B 0B 05 42 43 44 45 46 47 48 49 4A 4B EE EE EE EE EE EE EE EE EE EE EE EE EE EE EE 4C 0C 03 00 0B 0B 41 E5 43 44 45 46 47 48 49 4A 4B EE EE EE EE EE EE EE EE EE EE EE EE EE EE EE 4C 0C 03 00 0B 0B 41 42 43 44 45 46 47 48 E5 4A 4B EE EE EE EE EE EE EE EE EE EE EE EE EE EE EE 00 A3 06 02 02 02 41 20 EE EE EE EE EE EE EE EE EE EE EE EE EE EE EE EE EE EE EE EE EE EE EE EE 44 00 03 00 0B 0B 41 20 20 20 20 20 20 20 20 42 43 EE EE EE EE EE EE EE EE EE EE EE EE EE EE EE 00 A3 05 02 03 03 41 42 20 EE EE EE EE EE EE EE EE EE EE EE EE EE EE EE EE EE EE EE EE EE EE EE 00 A3 01 01 0A 0A 41 42 43 44 45 46 47 48 49 4A EE EE EE EE EE EE EE EE EE EE EE EE EE EE EE EE 2E 6D 05 02 03 03 41 20 42 EE EE EE EE EE EE EE EE EE EE EE EE EE EE EE EE EE EE EE EE EE EE EE 00 00 A3 EE 00 00 A3 EE 00 00 A3 EE 00 00 A3 EE 00 00 A3 EE 00 00 A3 EE 00 00 A3 EE 00 00 A3 EE 00 00 A3 EE 00 00 A3 EE 00 00 A3 EE 00 00 A3 EE 00 00 A3 EE 00 00 A3 EE 00 00 A3 EE 00 00 A3 EE 00 00 A3 EE 00 00 A3 EE 00 00 A3 EE 00 00 A3 EE 00 00 A3 EE 00 00 A3 EE 00 00 A3 EE 00 00 A3 EE 00 00 A3 EE 00 00 A3 EE 00 00 A3 EE 00 00 A3 EE 00 00 A3 EE 00 00 A3 EE 00 00 A3 EE 00 00 A3 EE 00 00 61 EE 0B 0B 04 21 00 00 65 EE 0B 0B 04 23 0B 0B 04 24 0B 0B 04 25 0B 0B 04 26 0B 0B 04 27 0B 0B 04 28 0B 0B 04 29 0B 0B 04 2A 00 00 6D EE 00 00 69 EE 0B 0B 04 2D 00 00 6D EE 00 00 6D EE 0B 0B 04 30 0B 0B 04 31 0B 0B 04 32 0B 0B 04 33 0B 0B 04 34 0B 0B 04 35 0B 0B 04 36 0B 0B 04 37 0B 0B 04 38 0B 0B 04 39 00 00 6D EE 00 00 6D EE 0B 0B 04 3C 00 00 6D EE 0B 0B 04 3E 0B 0B 04 3F 0B 0B 04 40 0B 0B 04 41 0B 0B 04 42 0B 0B 04 43 0B 0B 04 44 0B 0B 04 45 0B 0B 04 46 0B 0B 04 47 0B 0B 04 48 0B 0B 04 49 0B 0B 04 4A 0B 0B 04 4B 0B 0B 04 4C 0B 0B 04 4D 0B 0B 04 4E 0B 0B 04 4F 0B 0B 04 50 0B 0B 04 51 0B 0B 04 52 0B 0B 04 53 0B 0B 04 54 0B 0B 04 55 0B 0B 04 56 0B 0B 04 57 0B 0B 04 58 0B 0B 04 59 0B 0B 04 5A 00 00 4D EE 0B 0B 04 5C 00 00 4D EE 0B 0B 04 5E 0B 0B 04 5F 0B 0B 04 60 0B 0B 04 41 0B 0B 04 42 0B 0B 04 43 0B 0B 04 44 0B 0B 04 45 0B 0B 04 46 0B 0B 04 47 0B 0B 04 48 0B 0B 04 49 0B 0B 04 4A 0B 0B 04 4B 0B 0B 04 4C 0B 0B 04 4D 0B 0B 04 4E 0B 0B 04 4F 0B 0B 04 50 0B 0B 04 51 0B 0B 04 52 0B 0B 04 53 0B 0B 04 54 0B 0B 04 55 0B 0B 04 56 0B 0B 04 57 0B 0B 04 58 0B 0B 04 59 0B 0B 04 5A 0B 0B 04 7B 0B 0B 04 7C 0B 0B 04 7D 0B 0B 04 7E 0B 0B 04 7F 0B 0B 04 80 0B 0B 04 81 0B 0B 04 82 0B 0B 04 83 0B 0B 04 84 0B 0B 04 85 0B 0B 04 86 0B 0B 04 87 0B 0B 04 88 0B 0B 04 89 0B 0B 04 8A 0B 0B 04 8B 0B 0B 04 8C 0B 0B 04 8D 0B 0B 04 8E 0B 0B 04 8F 0B 0B 04 90 0B 0B 04 91 0B 0B 04 92 0B 0B 04 93 0B 0B 04 94 0B 0B 04 95 0B 0B 04 96 0B 0B 04 97 0B 0B 04 98 0B 0B 04 99 0B 0B 04 9A 0B 0B 04 9B 0B 0B 04 9C 0B 0B 04 9D 0B 0B 04 9E 0B 0B 04 9F 0B 0B 04 A0 0B 0B 04 A1 0B 0B 04 A2 0B 0B 04 A3 0B 0B 04 A4 0B 0B 04 A5 0B 0B 04 A6 0B 0B 04 A7 0B 0B 04 A8 0B 0B 04 A9 0B 0B 04 AA 0B 0B 04 AB 0B 0B 04 AC 0B 0B 04 AD 0B 0B 04 AE 0B 0B 04 AF 0B 0B 04 B0 0B 0B 04 B1 0B 0B 04 B2 0B 0B 04 B3 0B 0B 04 B4 0B 0B 04 B5 0B 0B 04 B6 0B 0B 04 B7 0B 0B 04 B8 0B 0B 04 B9 0B 0B 04 BA 0B 0B 04 BB 0B 0B 04 BC 0B 0B 04 BD 0B 0B 04 BE 0B 0B 04 BF 0B 0B 04 C0 0B 0B 04 C1 0B 0B 04 C2 0B 0B 04 C3 0B 0B 04 C4 0B 0B 04 C5 0B 0B 04 C6 0B 0B 04 C7 0B 0B 04 C8 0B 0B 04 C9 0B 0B 04 CA 0B 0B 04 CB 0B 0B 04 CC 0B 0B 04 CD 0B 0B 04 CE 0B 0B 04 CF 0B 0B 04 D0 0B 0B 04 D1 0B 0B 04 D2 0B 0B 04 D3 0B 0B 04 D4 0B 0B 04 D5 0B 0B 04 D6 0B 0B 04 D7 0B 0B 04 D8 0B 0B 04 D9 0B 0B 04 DA 0B 0B 04 DB 0B 0B 04 DC 0B 0B 04 DD 0B 0B 04 DE 0B 0B 04 DF 0B 0B 04 E0 0B 0B 04 E1 0B 0B 04 E2 0B 0B 04 E3 0B 0B 04 E4 0B 0B 04 05 0B 0B 04 E6 0B 0B 04 E7 0B 0B 04 E8 0B 0B 04 E9 0B 0B 04 EA 0B 0B 04 EB 0B 0B 04 EC 0B 0B 04 ED 0B 0B 04 EE 0B 0B 04 EF 0B 0B 04 F0 0B 0B 04 F1 0B 0B 04 F2 0B 0B 04 F3 0B 0B 04 F4 0B 0B 04 F5 0B 0B 04 F6 0B 0B 04 F7 0B 0B 04 F8 0B 0B 04 F9 0B 0B 04 FA 0B 0B 04 FB 0B 0B 04 FC 0B 0B 04 FD 0B 0B 04 FE 0B 0B 04 FF A5
+
+# AFTER, F whole: K5604B both (only F's P/V and bit 3 differ):
+=== capture: regs+mem at occurrence #1 of 0x0400 ===
+  ALIGNED: both hit occurrence #1  (stock t=16.3241, ours t=12.9277, dt=3.3964)
+  reg   STOCK  OURS
+  PC    0400   0400
+  SP    D529   D529
+  AF    A550   A550
+  BC    0204   0204
+  DE    0A10   0A10
+  HL    000B   000B
+  IX    5604   5604
+>>IY    0314   4083
+  head stock: 6C 0C 03 00 0B 0B 41 42 43 44 45 46 47 48 49 4A 4B EE EE EE EE EE EE EE EE EE EE EE EE EE EE EE 6C 0C 03 00 0B 0B 41 42 43 44 45 46 47 48 49 4A 4B EE EE EE EE EE EE EE EE EE EE EE EE EE EE EE
+  head ours : 6C 04 03 00 0B 0B 41 42 43 44 45 46 47 48 49 4A 4B EE EE EE EE EE EE EE EE EE EE EE EE EE EE EE 6C 04 03 00 0B 0B 41 42 43 44 45 46 47 48 49 4A 4B EE EE EE EE EE EE EE EE EE EE EE EE EE EE EE
+  memory 0x0410+1537: 9 of 1537 bytes differ
+    0411: stock=0C ours=04
+    0431: stock=0C ours=04
+    0451: stock=0C ours=04
+    0471: stock=0C ours=04
+    0491: stock=0C ours=04
+    04B1: stock=0C ours=04
+    04D1: stock=0C ours=04
+    04F1: stock=0C ours=04
+    0571: stock=00 ours=04
+    diff runs: 0411, 0431, 0451, 0471, 0491, 04B1, 04D1, 04F1, 0571
+  register diffs: IY
+
+# AFTER, F whole: K5604C both:
+=== capture: regs+mem at occurrence #1 of 0x0400 ===
+  ALIGNED: both hit occurrence #1  (stock t=16.3229, ours t=12.9263, dt=3.3966)
+  reg   STOCK  OURS
+  PC    0400   0400
+  SP    D529   D529
+  AF    A550   A550
+  BC    0204   0204
+  DE    0A10   0A10
+  HL    000B   000B
+  IX    5604   5604
+>>IY    0314   4083
+  head stock: 20 61 00 00 00 00 EE EE EE EE EE EE EE EE EE EE EE EE EE EE EE EE EE EE EE EE EE EE EE EE EE EE 4B 08 03 00 0B 0B 41 20 42 43 44 45 46 47 48 49 4A EE EE EE EE EE EE EE EE EE EE EE EE EE EE EE
+  head ours : 20 61 00 00 00 00 EE EE EE EE EE EE EE EE EE EE EE EE EE EE EE EE EE EE EE EE EE EE EE EE EE EE 4B 04 03 00 0B 0B 41 20 42 43 44 45 46 47 48 49 4A EE EE EE EE EE EE EE EE EE EE EE EE EE EE EE
+  memory 0x0410+1537: 10 of 1537 bytes differ
+    0431: stock=08 ours=04
+    0451: stock=00 ours=04
+    0471: stock=08 ours=04
+    0491: stock=08 ours=04
+    0511: stock=0C ours=04
+    0531: stock=0C ours=04
+    0551: stock=0C ours=04
+    0591: stock=00 ours=04
+    06C2: stock=69 ours=6D
+    0786: stock=4D ours=49
+    diff runs: 0431, 0451, 0471, 0491, 0511, 0531, 0551, 0591, 06C2, 0786
+  register diffs: IY
+
+# AFTER, F masked (the probes as committed): K5604B, K5604C both:
+=== capture: regs+mem at occurrence #1 of 0x0400 ===
+  ALIGNED: both hit occurrence #1  (stock t=16.3241, ours t=12.9277, dt=3.3964)
+  reg   STOCK  OURS
+  PC    0400   0400
+  SP    D529   D529
+  AF    A550   A550
+  BC    0207   0207
+  DE    0A10   0A10
+  HL    000B   000B
+  IX    5604   5604
+>>IY    0314   4083
+  head stock: 6C 00 03 00 0B 0B 41 42 43 44 45 46 47 48 49 4A 4B EE EE EE EE EE EE EE EE EE EE EE EE EE EE EE 6C 00 03 00 0B 0B 41 42 43 44 45 46 47 48 49 4A 4B EE EE EE EE EE EE EE EE EE EE EE EE EE EE EE
+  head ours : 6C 00 03 00 0B 0B 41 42 43 44 45 46 47 48 49 4A 4B EE EE EE EE EE EE EE EE EE EE EE EE EE EE EE 6C 00 03 00 0B 0B 41 42 43 44 45 46 47 48 49 4A 4B EE EE EE EE EE EE EE EE EE EE EE EE EE EE EE
+  memory 0x0410+1537: 0 of 1537 bytes differ
+  register diffs: IY
+=== capture: regs+mem at occurrence #1 of 0x0400 ===
+  ALIGNED: both hit occurrence #1  (stock t=16.3235, ours t=12.9268, dt=3.3966)
+  reg   STOCK  OURS
+  PC    0400   0400
+  SP    D529   D529
+  AF    A550   A550
+  BC    0209   0209
+  DE    0A10   0A10
+  HL    000B   000B
+  IX    5604   5604
+>>IY    0314   4083
+  head stock: 20 41 00 00 00 00 EE EE EE EE EE EE EE EE EE EE EE EE EE EE EE EE EE EE EE EE EE EE EE EE EE EE 4B 00 03 00 0B 0B 41 20 42 43 44 45 46 47 48 49 4A EE EE EE EE EE EE EE EE EE EE EE EE EE EE EE
+  head ours : 20 41 00 00 00 00 EE EE EE EE EE EE EE EE EE EE EE EE EE EE EE EE EE EE EE EE EE EE EE EE EE EE 4B 00 03 00 0B 0B 41 20 42 43 44 45 46 47 48 49 4A EE EE EE EE EE EE EE EE EE EE EE EE EE EE EE
+  memory 0x0410+1537: 0 of 1537 bytes differ
+  register diffs: IY
