@@ -35,8 +35,9 @@ and ROM programs call it without MSX-DOS loaded. Through it:
 zerobas answers VERSION, CURDRV, SELDSK, LOGIN, ALLOC's numbers, GDATE, GTIME and DSKRST's drive the
 same, and SDATE / STIME too (taking a valid date / time and refusing the rest, since D-F37DSETDATE,
 2026-11-22: they refused every one), and leaves interrupts off as both references do (since D-COPYSLOW step
-2.1, 2026-11-28: $F37D is the CF-3300's 5-byte CALLF door; the old stub ended in EI -- D-F37DEI). Through $F37D
-it leaves IX / IY alone after ALLOC (D-ALLOCIXIY) and returns other working registers (D-F37DREGS); its DTA
+2.1, 2026-11-28: $F37D is the CF-3300's 5-byte CALLF door; the old stub ended in EI -- D-F37DEI). ALLOC
+answers IX at the drive's DPB and IY at its FAT (since D-DOSDEFACTO, 2026-12-18: it left them as entered).
+Through $F37D it returns other working registers (D-F37DREGS); its DTA
 cell starts at $0000 and DSKRST resets it to $0080 as the references' (D-F37DDTA, fixed 2026-12-02).
 
 ## The specification
@@ -73,14 +74,14 @@ state, IX, IY, the DTA cell. Every case enters with IX $1111, IY $2222, interrup
 | **R-BS-VERSION** VERSION ($0C): A $22 and HL $0022 (CP/M 2.2), B 0. | 2 | ✓ | ✓ |
 | **R-BS-DRIVES** CURDRV ($19): A 0 (drive A). SELDSK ($0E) with E 0: A 2, the number of drives (drive A and its phantom B). LOGIN ($18): A 3 and HL $0003, the online-drive bitmap. | 8 | ✓ | ✓ |
 | **R-BS-DTA** The DTA cell ($F23D) is $0000 before any SETDTA; SETDTA ($1A) sets it to DE ($A800) and DE comes back unchanged; DSKRST ($0D) resets it to $0080 with A 0. | 30 | ✓ | ✓ |
-| **R-BS-ALLOC2** ALLOC's IX points AT the drive's DPB (drive 0, media $F9, sector size 512 in its first 4 bytes) and IY AT the FAT buffer ($F9, $FF, $FF, $00); E 1 answers as E 0 (drive A). | 4 | ✓ | ✗ 4: XS2 D10, XS2 D11, XS2 C10, XS2 C11 |
+| **R-BS-ALLOC2** ALLOC's IX points AT the drive's DPB (drive 0, media $F9, sector size 512 in its first 4 bytes) and IY AT the FAT buffer ($F9, $FF, $FF, $00); E 1 answers as E 0 (drive A). | 4 | ✓ | ✓ |
 | **R-BS-DATE2** SDATE of a Monday (2026-11-23) answers A 0 too -- A 0 is 'accepted', not the day -- and GDATE then answers A 1, the day of the week (Sunday 0). A refused SDATE (month 13) leaves the stored date. Month 0, day 0 and day 32 are refused (A $FF). | 14 | ✓ | ✓ |
 | **R-BS-TIME2** STIME refuses hour 24, minute 60 and second 60 (A $FF). | 6 | ✓ | ✓ |
 | **R-BS-DSKRST2** DSKRST makes drive A current again: after SELDSK 1 (A 2) CURDRV answers 1; after DSKRST it answers 0; LOGIN still answers 3. | 10 | ✓ | ✓ |
 | **R-BS-DATE3** Round 3: GDATE's A is the day of the WEEK (2026-12-01: 2, a Tuesday; 2026-01-01: 4, a Thursday -- not (day - 1) mod 7). A refused SDATE writes NO field (month 13 with the year 1999, day 32 of January, day 31 of November: GDATE still reads 2026-12-01) -- days are checked against the month's own length. The edges 2026-12-31 and 2026-01-01 are accepted (A 0), and STIME takes 23:59:59 (A 0). | 24 | ✓ | ✓ |
 | **R-BS-DATE4** Round 4: SDATE of the 15th of EVERY month 2..12 of 2025 is accepted (A 0), and GDATE then returns that date, A its day of the week (2025-06-15: 0, a Sunday; 2025-12-15: 1, a Monday) -- the month is stored as set, June included (the MSX2s' file stamp of June read April: not SDATE's doing, D-MSX1ON2). | 44 | ✓ | ✓ |
 | **R-BS-DSKRST3** DSKRST makes drive A current whatever E is (E 1, after SELDSK 1: CURDRV 0). | 6 | ✓ | ✓ |
-| **R-BS-ALLOC** ALLOC ($1B) with E 0 or 1 on the empty 720 KB disk: A 2 (sectors per cluster), BC 512 (bytes per sector), DE 713 (clusters), HL 713 (free clusters), IX and IY pointing into the disk ROM's work area (the DPB and the FAT buffer: $F197 / $E597 on the VG-8020 + NMS 1200, $F195 / $E595 on the CF-3300). | 6 | ✓ | ✗ 6: XS D05, XS C05, XS2 D10, XS2 D11, XS2 C10, XS2 C11 |
+| **R-BS-ALLOC** ALLOC ($1B) with E 0 or 1 on the empty 720 KB disk: A 2 (sectors per cluster), BC 512 (bytes per sector), DE 713 (clusters), HL 713 (free clusters), IX and IY pointing into the disk ROM's work area (the DPB and the FAT buffer: $F197 / $E597 on the VG-8020 + NMS 1200, $F195 / $E595 on the CF-3300). | 6 | ✓ | ✓ |
 | **R-BS-DATE** GDATE ($2A) after start-up: 1984-01-01 (HL 1984, D 1, E 1) and A 0, the day of the week (Sunday). SDATE ($2B) of 2026-11-22 answers A 0, and GDATE then returns it (HL 2026, D 11, E 22, A 0: also a Sunday). SDATE with month 13 answers A $FF. | 10 | ✓ | ✓ |
 | **R-BS-TIME** GTIME ($2C): A 0 and HL, DE 0 (no clock on an MSX1). STIME ($2D) of 12:34:56 answers A 0 -- and GTIME still reads 0. STIME with hour 25 answers A $FF. | 8 | ✓ | ✓ |
 | **R-BS-DI** Every call leaves interrupts off (entered off). | 138 | ✓ | ✓ |
@@ -93,7 +94,6 @@ state, IX, IY, the DTA cell. Every case enters with IX $1111, IY $2222, interrup
 
 | TODO item | rules zerobas fails |
 |---|---|
-| **D-ALLOCIXIY** (ALLOC leaves IX and IY as entered) | R-BS-ALLOC, R-BS-ALLOC2 |
 | **D-F37DREGS** (other working A / F / BC / DE / HL values, IX / IY as entered) | R-BS-WORK, R-BS-SLOT |
 
 ## On later generations (MSX2, MSX2+)

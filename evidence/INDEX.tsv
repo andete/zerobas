@@ -1505,7 +1505,7 @@ evidence/ISC_k1.out	e86da8e7d36e				unknown
 evidence/ISC_k2.out	e86da8e7d36e				unknown	
 evidence/ISO-AGENT-BRIEF.md	3cd4e52f1cae				n/a	
 evidence/K402D_run.out	3d818d8cec47	probes/disk/disk_probe_diff.py	capture --at 0x0200 --arm-check-val 0x6e --settle 40 --machine both --mem 0x0210:0x81 --diska <k5604 disk>	both	stated	file
-evidence/K5604_run.out		probes/disk/disk_bdos_acceptance.py	--dos-disk <MSX-DOS disk> --only K5604B   (and K5604C)	stock	stated	file
+evidence/K5604_run.out	84d5e2a2a459	probes/disk/disk_bdos_acceptance.py	--dos-disk <MSX-DOS disk> --only K5604B   (and K5604C)	stock	stated	file
 evidence/KCV_run1.out	688a24e76d9e	probes/basic/spec/kconv.py			inferred	cite:probes/basic/spec/kconv_model.py
 evidence/KDA_run1.out	0101504bc367	kdata.py			inferred	cite:docs/keywords/spec-plan.md
 evidence/KDM_run1.out	d1a6967c14b0	kdim.py			inferred	cite:docs/keywords/spec-plan.md
