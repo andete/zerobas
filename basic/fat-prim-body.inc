@@ -809,10 +809,13 @@ ffds_inc:
 ; (Microsoft FAT spec §3.4. Date 0821h, time 0: as the CF-3300.)
 ; fmk_dir -- FMAKE's fat_dir_create (disk/driver.asm): a file of the name is made again in its own slot, its old
 ; chain freed first (ff_free; none, or an I/O error there: made as a new file), as the CF-3300: the free space is
-; the same after FMAKE over a file. Evidence: evidence/AE_rowrite.out.
+; the same after FMAKE over a file. The freed chain is written at once, before the directory, as the CF-3300's
+; first write there is the FAT (a refused one asks once: evidence/AE_wpover.out).
+; Evidence: evidence/AE_rowrite.out.
 fmk_dir:
                 push    hl
                 call    ff_free
+                call    nc, img_flush       ; something freed: the FAT out first
                 pop     hl
 fat_dir_create:
                 ld      (FAT_NAMEPTR), hl

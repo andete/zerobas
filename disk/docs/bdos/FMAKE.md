@@ -34,7 +34,9 @@ Creates the file named in the FCB, empty, and fills the FCB as [FOPEN](FOPEN.md)
 
 The new file takes the **first free** directory entry: after the file in entry 0 is deleted, the next new
 name gets index 0. A name that already exists is made again in its own entry: FMAKE answers 0, with today's
-date, and the old file's clusters are freed (the free space is the same as before). No data cluster is taken
+date, and the old file's clusters are freed (the free space is the same as before). The freed FAT is written
+first, before the directory: on a write-protected disk that FAT write is the one refused, and after Abort
+nothing is left to write ([$50A9](../fixed/50A9.md) asks nothing more). No data cluster is taken
 until the first write, so an empty file uses none. The directory entry's attribute byte is 0, a read-only file's
 too ([measured](https://github.com/andete/zerobas/blob/c8fef5d8f938/evidence/AE_rowrite.out)).
 
@@ -77,9 +79,11 @@ Gated rows of `make bdos-acceptance`, each comparing ours with the CF-3300 byte 
 - BDOSX5, a full directory ([the disk images after it](https://github.com/andete/zerobas/blob/be1e2b6cf785/scratchpad/AE_g8_x5_img.out): no sector changed on either).
 - BDOSXE and BDOSXE-R, a write-protected disk with the handler answering Ignore, or Retry first.
 
+COPY over an existing 3000-byte file on a write-protected disk, answered Abort: the FAT write first, one question
+on both: [both machines](../../../evidence/AE_wpover.out) · [probe](../../../evidence/wpabort_probe.py) (`--over`)
+
 ## Not yet measured
 
-- FMAKE of a file that holds data: whether its clusters are freed.
 - An explicit drive byte in +0.
 
 **See also:** [FOPEN](FOPEN.md) · [FCLOSE](FCLOSE.md) · [FDEL](FDEL.md) · [The FCB](../overview/fcb.md)

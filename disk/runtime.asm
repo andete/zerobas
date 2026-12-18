@@ -738,8 +738,9 @@ bdos_dskio:
                 push    af
                 ; A failed transfer (a disk taken out, write-protected, unreadable): the next mount loads in full, not the 2-second skip.
                 ; IMG_ST only: FAT_SECPERCLUS stays, since an Ignore lets the operation carry on with its geometry. A dirty image (bit 7)
-                ; stays dirty, so a failed write-back is written again by the next img_flush, and the full mount keeps it rather than
-                ; read the disk's older FAT over it.
+                ; stays dirty (a failed data or directory write leaves the FAT changes pending, as the CF-3300's $50A9 writes them),
+                ; and the full mount keeps it rather than read the disk's older FAT over it. A failed FAT write itself has cleared
+                ; bit 7 first (img_flush).
                 ld      a, (IMG_ST)
                 and     $80
                 ld      (IMG_ST), a

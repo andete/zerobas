@@ -507,25 +507,25 @@ ldi2:
 ; the DSKI$ / DSKO$ buffer (DSKBUF_PTR) -- while SECTOR_BUF holds nothing across these points
 ; (a write's data is on disk already, and every transfer clears SEQREAD's tag, dbt_clr). A
 ; failure -- the write or the read-back -- returns Cy = 1 with A / DISKOP_ERR the code
-; (dc_result; under MSX-DOS bdos_dskio has run DISKVE's handler first), bit 7 still set: the
-; next img_flush writes it all again. Drive A only: B writes through (fat_write_fat_entry's fwe_b).
+; (dc_result; under MSX-DOS bdos_dskio has run DISKVE's handler first). Bit 7 is cleared BEFORE the
+; write, as the CF-3300: once its FAT write has been tried, whatever the answer, nothing is pending --
+; after an Abort its $50A9 writes nothing (evidence/AE_wpabort_after.out, AE_wpover.out). The failed
+; transfer has cleared bit 0 too, so the next mount reads the disk's FAT, as the CF-3300 does.
+; Drive A only: B writes through (fat_write_fat_entry's fwe_b).
 ;   out: Cy = 0 clean / written, Cy = 1 failed. Trashes AF, BC, DE, HL.
 img_flush:
                 call    dbuf_flush          ; the held WRSEQ sector first (DSKRST and the drive
-                ld      a, (IMG_ST)         ; swap reach here; the read-back below goes into SECTOR_BUF)
+                ld      hl, IMG_ST          ; swap reach here; the read-back below goes into SECTOR_BUF)
+                ld      a, (hl)
+                res     7, (hl)             ; clean before the write
                 add     a, a                ; Cy = bit 7, dirty
                 ret     nc                  ; clean: nothing to write (Cy = 0)
-imf_go:                                     ; (imf_clean's entry: the write, whatever bit 7 says now)
                 ld      a, (FAT_SECPERFAT)
                 ld      b, a                ; B = sectors per copy (1..3: img_load's refusal)
                 ld      hl, FAT_IMG         ; the whole image
                 ld      de, 0               ; from the FAT's first sector
                 scf                         ; read each copy back
-                call    img_wr
-                ret     c                   ; still dirty, the code pending
-                ld      hl, IMG_ST
-                res     7, (hl)             ; clean
-                ret                         ; Cy = 0 (img_wr's `or a`)
+                jp      img_wr              ; Cy = 0 written (img_wr's `or a`), Cy = 1 failed
 ; img_wr -- B image sectors from HL to FAT sector DE (0-based within a copy) of every FAT
 ; copy, one sector command each (fatprim_write_sector), and, when Cy = 1 on entry, each copy's sectors read back
 ; at once after it into SECTOR_BUF (read_sector_nh), discarded. Used by img_flush (the whole image, read back) and

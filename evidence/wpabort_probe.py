@@ -16,6 +16,8 @@ No code bytes are read.
 
     python3 -u evidence/wpabort_probe.py
     python3 -u evidence/wpabort_probe.py --del   # then DEL SRC.TXT on the same disk, answered A (and A if asked)
+    python3 -u evidence/wpabort_probe.py --over  # instead: COPY SRC.TXT OLD.TXT over an existing 3000-byte
+                                                 # OLD.TXT (FMAKE over a file frees its chain), each question A
 """
 import os
 import sys
@@ -25,6 +27,9 @@ sys.path[:0] = [os.path.join(REPO, "probes", "disk"), os.path.join(REPO, "probes
 _DEL = "--del" in sys.argv[1:]
 if _DEL:
     sys.argv.remove("--del")
+_OVER = "--over" in sys.argv[1:]
+if _OVER:
+    sys.argv.remove("--over")
 import disk_probe_dosctl as CTL  # noqa: E402
 import probe_tmp  # noqa: E402
 DS = CTL.DS
@@ -44,6 +49,10 @@ CTL.NOPROMPT = {"copy", "ans_R", "ans_I", "ans_A", "ans_A2"}
 if _DEL:
     DS.SESSION += [("del", "DEL SRC.TXT", 6), ("del_A", "~A", 4), ("del_A2", "~A", 4)]
     CTL.NOPROMPT |= {"del", "del_A", "del_A2"}
+if _OVER:
+    DS.SESSION = DS.SESSION[:4] + [("over", "COPY SRC.TXT OLD.TXT", 6), ("ov_A", "~A", 4), ("ov_A2", "~A", 4),
+                                   ("ov_A3", "~A", 4), ("dir", "DIR OLD.TXT", 4)]
+    CTL.NOPROMPT = {"over", "ov_A", "ov_A2", "ov_A3"}
 
 _add = DS.fat12_add
 
@@ -52,6 +61,8 @@ def fat12_add(img, name, ext, data):
     _add(img, name, ext, data)
     if name == "P1TEST":
         _add(img, "SRC", "TXT", b"THIS IS SRC.TXT\r\n")
+        if _OVER:
+            _add(img, "OLD", "TXT", bytes((i % 26) + 65 for i in range(3000)))
 
 
 DS.fat12_add = fat12_add

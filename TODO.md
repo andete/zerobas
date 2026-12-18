@@ -223,7 +223,7 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [ ] **Standing budget: spend up to 20 B of main page 1 on a measured divergence without asking** -> [X-STANDING-BUDGET-JOOST-2026-09-09](todo/open/X-STANDING-BUDGET-JOOST-2026-09-09.md) <!-- item:open/X-STANDING-BUDGET-JOOST-2026-09-09 -->
 - [ ] **The negative-EXP deviation is wider than §12.9 recorded, and it is deliberate** -> [X-THE-NEGATIVE-EXP-DEVIATION-IS-WIDER](todo/open/X-THE-NEGATIVE-EXP-DEVIATION-IS-WIDER.md) <!-- item:open/X-THE-NEGATIVE-EXP-DEVIATION-IS-WIDER -->
 
-## Done (201)
+## Done (202)
 
 - [x] **D-WPABORT2 — Abort after an Ignored write-protect error: the references ask a second time; ours goes to A>** -> [D-WPABORT2](todo/done/D-WPABORT2.md) <!-- item:done/D-WPABORT2 -->
 - [x] **D-MOTORTIMI — The drive motor goes off after every DSKIO; the reference turns it off later from H.TIMI** -> [D-MOTORTIMI](todo/done/D-MOTORTIMI.md) <!-- item:done/D-MOTORTIMI -->
@@ -426,3 +426,4 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [x] **`.` — THE CURRENT-LINE PSEUDO-LINE-NUMBER — LANDED 2026-08-02 (D-DOTLINE). Four pins RETIRED, none added; `...** -> [D-DOTLINE](todo/done/D-DOTLINE.md) <!-- item:done/D-DOTLINE -->
 - [x] **D-FMAKEFREE — FMAKE over an existing file leaked its clusters; read-only writes measured (no barrier)** -> [D-FMAKEFREE](todo/done/D-FMAKEFREE.md) <!-- item:done/D-FMAKEFREE -->
 - [x] **D-WPDEL — DEL on a write-protected disk asked a second time after Abort (a D-WPABORT2 regression)** -> [D-WPDEL](todo/done/D-WPDEL.md) <!-- item:done/D-WPDEL -->
+- [x] **D-WPFATONCE — a refused FAT write stayed pending: COPY over a file on a write-protected disk asked twice** -> [D-WPFATONCE](todo/done/D-WPFATONCE.md) <!-- item:done/D-WPFATONCE -->

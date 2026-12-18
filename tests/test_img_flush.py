@@ -9,7 +9,7 @@ Joost's rulings: the read-back is read only (nothing compared, nothing stored); 
 
 zerobas: fat_write_fat_entry patches the image and sets IMG_ST bit 7 (drive A); img_flush writes every copy from
 the image and reads it back into SECTOR_BUF (never FAT_MBUF: the directory sector callers patch again lives
-there), then clears bit 7; a failure keeps bit 7. The harness traps the DRIVER (dskio), so read_sector,
+there), clears bit 7 first: after a failure nothing is pending (evidence/AE_wpover.out). The harness traps the DRIVER (dskio), so read_sector,
 fatprim_write_sector, bdos_dskio and dc_result's code mapping all run for real; every sector command is logged.
 A 720 KB media-$F9 disk: FAT copy 1 = sectors 1..3, copy 2 = 4..6, the root from 7.
 """
@@ -148,28 +148,31 @@ def run():
     check(bytes(m.mem[s["SECTOR_BUF"]:s["SECTOR_BUF"] + 512]) == bytes(d["disk"][6]),
           "... it lands in SECTOR_BUF (copy 2's last sector, read only)")
 
-    # 4. a failed WRITE (write protected, code 0) keeps the image dirty, the code pending; a retry writes it all
+    # 4. a failed WRITE (write protected, code 0): the code returned, the image CLEAN -- marked so before the
+    # write, as the CF-3300, whose $50A9 writes nothing after an Abort on its FAT write (evidence/AE_wpover.out)
     call("fat_write_fat_entry", hl=7, de=EOC)
     d["fail"] = ("W", 5, 0)
     cpu = call("img_flush")
-    check(carry(cpu) and log == FLUSH[:8] and img_st() & 0x80 and m.mem[s["DISKOP_ERR"]] == 68,
+    check(carry(cpu) and log == FLUSH[:8] and not img_st() & 0x80 and m.mem[s["DISKOP_ERR"]] == 68,
           f"write-protected copy 2: Cy={carry(cpu)}, {log} (want {FLUSH[:8]}), IMG_ST ${img_st():02X} "
-          f"(want bit 7 kept), DISKOP_ERR {m.mem[s['DISKOP_ERR']]} (want 68)")
+          f"(want bit 7 clear), DISKOP_ERR {m.mem[s['DISKOP_ERR']]} (want 68)")
     d["fail"] = None
     cpu = call("img_flush")
-    check(not carry(cpu) and log == FLUSH and not img_st() & 0x80 and on_disk(4) == img(),
-          f"... the next img_flush writes it all: {log == FLUSH}, IMG_ST ${img_st():02X}")
+    check(not carry(cpu) and log == [], f"... the next img_flush writes nothing: {log}")
 
-    # 5. a failed READ-BACK (CRC, code 4) keeps it dirty too
+    # 5. a failed READ-BACK (CRC, code 4): the same
+    call("fat_mount")
     call("fat_write_fat_entry", hl=8, de=EOC)
     d["fail"] = ("R", 2, 4)
     cpu = call("img_flush")
-    check(carry(cpu) and log == FLUSH[:5] and img_st() & 0x80 and m.mem[s["DISKOP_ERR"]] == 69,
+    check(carry(cpu) and log == FLUSH[:5] and not img_st() & 0x80 and m.mem[s["DISKOP_ERR"]] == 69,
           f"a CRC on the read-back: Cy={carry(cpu)}, {log} (want {FLUSH[:5]}), IMG_ST ${img_st():02X}, "
           f"DISKOP_ERR {m.mem[s['DISKOP_ERR']]} (want 69)")
     d["fail"] = None
 
     # 6. a mount past 2 s with a dirty image: the media sector only, the image KEPT (M2)
+    call("fat_mount")                       # the failed transfer left no valid image: read in full
+    call("fat_write_fat_entry", hl=9, de=EOC)
     before = img()
     clock(2000, 2200)
     cpu = call("fat_mount")
@@ -210,7 +213,7 @@ def run():
     m.poke(s["DSK_CURDRV"], 0)
 
     print()
-    print("ALL PASS -- the FAT goes back once, after the entry, each copy read back; a failure keeps it dirty"
+    print("ALL PASS -- the FAT goes back once, after the entry, each copy read back; a failed write leaves it clean"
           if not fails else f"{fails} CHECK(S) FAILED")
     return fails
 

@@ -185,18 +185,13 @@ bb_dskrst:
                 ld      hl, DTA_DEFAULT
                 jp      dta_set             ; keeps A = 0 and the `xor a`'s flags
 ; imf_clean -- the disk system's reset write-back, for DSKRST ($509F into $50A9), the warm start's $50A9 and
-; bb_dskrst: the held WRSEQ sector (dbuf_flush), then a dirty FAT image, marked clean BEFORE its write. A failed
+; bb_dskrst: img_flush (the held WRSEQ sector, then a dirty FAT image, marked clean before its write). A failed
 ; write is DISKVE's under MSX-DOS; an Abort there comes back through $50A9 at the warm start with nothing left to
-; write, so it is asked once, as on the CF-3300 (evidence/AE_wpabort.out). img_flush keeps the image dirty on a
-; failure; this is the reset's own rule. Out: A = $FF (w50a9_stub's $F346 value). BC kept; trashes F, DE, HL.
+; write, so it is asked once, as on the CF-3300 (evidence/AE_wpabort.out). Out: A = $FF (w50a9_stub's $F346
+; value). BC kept; trashes F, DE, HL.
 imf_clean:
                 push    bc
-                call    dbuf_flush
-                ld      hl, IMG_ST
-                ld      a, (hl)
-                res     7, (hl)
-                add     a, a                ; Cy = it was dirty
-                call    c, imf_go           ; img_flush's write, past its own test
+                call    img_flush
                 pop     bc
                 ld      a, $FF
                 ret

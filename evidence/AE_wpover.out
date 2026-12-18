@@ -1,0 +1,88 @@
+# command: python3 -u evidence/wpabort_probe.py --over > evidence/AE_wpover.out
+ROW wp      '@WP'                    SAME
+   CF |A>
+   ZB |A>
+ROW over    'COPY SRC.TXT OLD.TXT'   SAME
+   CF |A>COPY SRC.TXT OLD.TXT
+   CF |Write protect error writing drive A
+   CF |Abort, Retry, Ignore?
+   ZB |A>COPY SRC.TXT OLD.TXT
+   ZB |Write protect error writing drive A
+   ZB |Abort, Retry, Ignore?
+ROW ov_A    '~A'                     DIVERGES
+   CF |A>COPY SRC.TXT OLD.TXT
+   CF |Write protect error writing drive A
+   CF |Abort, Retry, Ignore? A
+   CF |A>
+   ZB |A>COPY SRC.TXT OLD.TXT
+   ZB |Write protect error writing drive A
+   ZB |Abort, Retry, Ignore? A
+   ZB |Write protect error writing drive A
+   ZB |Abort, Retry, Ignore?
+ROW ov_A2   '~A'                     DIVERGES
+   CF |A>COPY SRC.TXT OLD.TXT
+   CF |Write protect error writing drive A
+   CF |Abort, Retry, Ignore? A
+   CF |A>A
+   ZB |A>COPY SRC.TXT OLD.TXT
+   ZB |Write protect error writing drive A
+   ZB |Abort, Retry, Ignore? A
+   ZB |Write protect error writing drive A
+   ZB |Abort, Retry, Ignore? A
+   ZB |A>
+ROW ov_A3   '~A'                     DIVERGES
+   CF |A>COPY SRC.TXT OLD.TXT
+   CF |Write protect error writing drive A
+   CF |Abort, Retry, Ignore? A
+   CF |A>AA
+   ZB |A>COPY SRC.TXT OLD.TXT
+   ZB |Write protect error writing drive A
+   ZB |Abort, Retry, Ignore? A
+   ZB |Write protect error writing drive A
+   ZB |Abort, Retry, Ignore? A
+   ZB |A>A
+ROW dir     'DIR OLD.TXT'            DIVERGES
+   CF |A>COPY SRC.TXT OLD.TXT
+   CF |Write protect error writing drive A
+   CF |Abort, Retry, Ignore? A
+   CF |A>AADIR OLD.TXT
+   CF |Bad command or file name
+   CF |A>
+   ZB |Write protect error writing drive A
+   ZB |Abort, Retry, Ignore? A
+   ZB |Write protect error writing drive A
+   ZB |Abort, Retry, Ignore? A
+   ZB |A>ADIR OLD.TXT
+   ZB |Bad command or file name
+   ZB |A>
+=== CF disk calls from the @WP step on
+   write-protected copy in; DISKVE handler D700
+   91.2571 DSKIO AF=0054 BC=03F9 DE=0001 HL=E595 SP=DBD6 stack=F392
+   91.5023 DSKIO AF=0054 BC=01F9 DE=0007 HL=EB95 SP=DBD0 stack=F392
+   91.5859 DSKIO AF=0054 BC=01F9 DE=0008 HL=EB95 SP=DBD2 stack=F392
+   91.8071 DSKIO AF=0054 BC=01F9 DE=0009 HL=EB95 SP=DBD2 stack=F392
+   91.8435 DSKIO AF=0054 BC=01F9 DE=0007 HL=EB95 SP=DBD0 stack=F392
+   91.9871 DSKIO AF=0054 BC=01F9 DE=0008 HL=EB95 SP=DBD2 stack=F392
+   92.2058 DSKIO AF=0054 BC=01F9 DE=0009 HL=EB95 SP=DBD2 stack=F392
+   92.2427 DSKIO AF=0054 BC=01F9 DE=02AE HL=ED95 SP=DBD6 stack=F392
+   92.8869 DSKIO AF=0054 BC=01F9 DE=0007 HL=EB95 SP=DBD2 stack=F392
+   93.3845 DSKIO AF=0054 BC=01F9 DE=0008 HL=EB95 SP=DBD4 stack=F392
+   93.6055 DSKIO AF=0054 BC=01F9 DE=0009 HL=EB95 SP=DBD4 stack=F392
+   93.6401 DSKIO AF=0029 BC=03F9 DE=0001 HL=E595 SP=DBD4 stack=F392
+   93.6437 DISKVE AF=0000 BC=0301 DE=D60A HL=D700 SP=DBE4 stack=F1DE
+   96.0961 50A9-IN AF=C342 BC=0301 DE=0001 HL=D606 SP=DBFE stack=D7CE
+   96.0962 50A9-OUT AF=0042 BC=0301 DE=F1AA HL=F359 SP=DC00 stack=B0C3
+   112.6430 DSKIO AF=0054 BC=03F9 DE=0001 HL=E595 SP=DBD6 stack=F392
+   112.8870 DSKIO AF=0054 BC=01F9 DE=0007 HL=EB95 SP=DBD0 stack=F392
+   112.9706 DSKIO AF=0054 BC=01F9 DE=0008 HL=EB95 SP=DBD2 stack=F392
+   113.1917 DSKIO AF=0054 BC=01F9 DE=0009 HL=EB95 SP=DBD2 stack=F392
+   113.2245 DSKIO AF=0054 BC=01F9 DE=000A HL=EB95 SP=DBD2 stack=F392
+   113.4440 DSKIO AF=0054 BC=01F9 DE=000B HL=EB95 SP=DBD2 stack=F392
+=== ZB disk calls from the @WP step on
+   write-protected copy in; DISKVE handler D700
+   93.0190 DISKVE AF=0000 BC=0101 DE=D60A HL=D700 SP=DBEA stack=F368
+   96.1162 50A9-IN AF=C302 BC=0101 DE=DA3D HL=D606 SP=DBFE stack=D7CE
+   96.1172 DISKVE AF=0000 BC=0101 DE=D60A HL=D700 SP=DBD6 stack=F368
+   101.0804 50A9-IN AF=C302 BC=0101 DE=DA3D HL=D606 SP=DBFE stack=D7CE
+   101.0805 50A9-OUT AF=0042 BC=0101 DE=F1AA HL=F359 SP=DC00 stack=B0C3
+   101.0805 50A9-OUT AF=0042 BC=0101 DE=F1AA HL=F359 SP=DC00 stack=B0C3

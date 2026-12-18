@@ -1175,7 +1175,7 @@ evidence/AE_wp_fix_calls.out	dbeb9e94246c				unknown
 evidence/AE_wp_fix_codes.out	dbeb9e94246c				unknown	
 evidence/AE_wpabort.out	36659012e79a	evidence/wpabort_probe.py	> evidence/AE_wpabort.out		stated	file
 evidence/AE_wpabort_after.out	5a1375351179	evidence/wpabort_probe.py	> evidence/AE_wpabort_after.out		stated	file
-evidence/AE_wpdel.out		evidence/wpabort_probe.py	--del > evidence/AE_wpdel.out		stated	file
+evidence/AE_wpdel.out	97eaf3dc7213	evidence/wpabort_probe.py	--del > evidence/AE_wpdel.out		stated	file
 evidence/AE_wpfb_bdos-acceptance.out	273b5557b10a	build_bdosx_disk.py			stated	file
 evidence/AE_wpfb_diskbasic-acceptance.out	273b5557b10a				unknown	
 evidence/AE_wpfb_diskcorpus.out	c6a5369f70ad				unknown	
@@ -1201,6 +1201,7 @@ evidence/AE_wpfile_twofiles.out	39fa44eac297				unknown
 evidence/AE_wpfile_wrseq5_raw.out	c6a5369f70ad				unknown	
 evidence/AE_wpfile_wrseq5_stock.out	c6a5369f70ad				unknown	
 evidence/AE_wpfile_wrseqn.out	c6a5369f70ad				unknown	
+evidence/AE_wpover.out		evidence/wpabort_probe.py	--over > evidence/AE_wpover.out		stated	file
 evidence/AE_wps123_diskcorpus.out	2298d499095f				unknown	
 evidence/AE_wps3_bdos-acceptance.out	5d32d96dbef5	build_bdosx_disk.py			stated	file
 evidence/AE_wps3_dossession-acceptance.out	5d32d96dbef5				unknown	
