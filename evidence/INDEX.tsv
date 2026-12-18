@@ -49,6 +49,7 @@ evidence/AE_banner_target_cf2000.out	52b007d2e17e				unknown
 evidence/AE_banner_target_nms8250.out	52b007d2e17e				unknown	
 evidence/AE_banner_target_ref.out	52b007d2e17e				unknown	
 evidence/AE_banner_zbext.out	beef64203958				unknown	
+evidence/AE_basbdos.out		evidence/basbdos_probe.py		National_CF-3300	stated	file
 evidence/AE_basctlc_fns.out	227888223244	evidence/basctlc_probe.py	> evidence/AE_basctlc_fns.out		stated	file
 evidence/AE_basfcbhid.out	ea33ef396a2b	evidence/basfcbhid_probe.py	> evidence/AE_basfcbhid.out		stated	file
 evidence/AE_bfiles.out	a3593daa3fce	bfiles_probe.py			inferred	cite:todo/done/D-COPYSLOW.md
@@ -113,7 +114,7 @@ evidence/AE_bufinctl_keys.out	a89a93d15194				unknown
 evidence/AE_buftag.out	3991c872d788	buftag_probe.py			inferred	cite:todo/done/D-COPYSLOW.md
 evidence/AE_buftag_hi.out	3991c872d788	buftag_probe.py			inferred	cite:todo/done/D-COPYSLOW.md
 evidence/AE_buftmpl.out	4a8fc9202b5a	evidence/buftmpl_probe.py	; python3 -u evidence/buftmpl_probe.py --garbage down right2 plain		stated	file
-evidence/AE_buftmpl_qrqs.out		evidence/buftmpl_probe.py	--tpl QRQS ctlxQ ctllQ rctlxQ up insbs delall insoffbs rrinsbs delbs > evidence/AE_buftmpl_qrqs.out		stated	file
+evidence/AE_buftmpl_qrqs.out	d1857e722561	evidence/buftmpl_probe.py	--tpl QRQS ctlxQ ctllQ rctlxQ up insbs delall insoffbs rrinsbs delbs > evidence/AE_buftmpl_qrqs.out		stated	file
 evidence/AE_buftmpl_watch.out	c1237470ff73	evidence/buftmpl_probe.py	--watch ins > evidence/AE_buftmpl_watch.out		stated	file
 evidence/AE_c032_live.out	8b38d37e4216				unknown	
 evidence/AE_c0c0_battery.out	93c6f178db53				unknown	
@@ -2059,6 +2060,7 @@ evidence/banner_knife.py	e87596449460				n/a
 evidence/bareform_probe.py	d893b02db755				n/a	
 evidence/barerun.out	766948424b0c				unknown	
 evidence/barerun_after.out	766948424b0c				unknown	
+evidence/basbdos_probe.py					n/a	
 evidence/basctlc_probe.py	227888223244				n/a	
 evidence/basent_autoexec.out	f067c19c4b61				unknown	
 evidence/basent_hooks.out	f067c19c4b61				unknown	
