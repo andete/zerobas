@@ -41,5 +41,17 @@
         BS arms become the general keys. RAM: the line at $F459, the reference's own address (Joost's ruling of
         2026-11-28: the reference's addresses cell by cell); the state in registers, as the reference: no cells.
       💰 PRICE: about 150 B of code, against ~25 B free: a synergy carve pass first.
-      ➡️ NEXT: a synergy carve for ~150 B (the line editor and console code first), then build against
-        AE_buftmpl.out and AE_buftmpl_watch.out.
+      ✅ **MEASURED MORE (2026-12-18), evidence/AE_buftmpl_qrqs.out:** SELECT / CLS search from the character AFTER the
+        current one (^X Q over QRQS copies QR); UP does nothing; BS backs the template up whenever insert is off,
+        also after DEL and at an empty line (DEL BS DOWN gives QRQS); DEL past the end leaves nothing.
+      ✅ **BUILT AND VERIFIED ON A TEST-ONLY ROM (2026-12-18):** the editor (the reference's design: the line at
+        ED_LINE $F459, the template left in the caller's buffer, the state in registers B C D E HL, ED_TLEN in
+        CONIN_MAX's old cell) matched the CF-3300 on all 75 rows (AE_buftmpl rows, --garbage, --tpl QRQS), and
+        --watch ins shows the CF-3300's write sequence byte for byte (F459.. while typing; DA41..DA47 at Enter).
+        The test ROM made room by shortening the disk-error texts and stubbing WRRND's extension and MKI$, so it
+        is not shippable; the editor is parked as a patch (local scratch).
+      💰 **THE REAL PRICE:** the editor is ~300 B against the ~100 B one it replaces: the runtime region ($7FC0 pin)
+        runs 124 B over by scratch/measure.sh, which counts the dead FDC window as room, so ~190 B real; the whole
+        ROM has ~50 B in 1-10 B pads.
+      ➡️ NEXT: a ~190 B synergy carve (Joost: the candidates and their fidelity costs), then apply the patch,
+        build, run the 75 rows and --watch on the real ROM, and the suites.

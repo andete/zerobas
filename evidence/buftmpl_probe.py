@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # Copyright (c) 2026 Joost Yervante Damad
 # SPDX-License-Identifier: BSD-2-Clause
-# command: python3 -u evidence/buftmpl_probe.py [--garbage] [--watch] [ROW ...]
+# command: python3 -u evidence/buftmpl_probe.py [--garbage | --tpl TEXT] [--watch] [ROW ...]
 """D-BUFINTEMPLATE: BUFIN's template keys under MSX-DOS -- CF-3300 against ours.
 
 evidence/buftmpl.asm (our program, run from AUTOEXEC.BAT): BUFIN into buf1, buf1 overwritten with 'Z', then
@@ -34,6 +34,13 @@ if "--garbage" in sys.argv[1:]:  # buf2 arrives as an uninitialised buffer: coun
     _g = os.path.join(probe_tmp.ROOT, "buftmpl_garbage.asm")
     open(_g, "w").write(open(B.ASM).read().replace('db      20, 3, "QRS", 13', 'db      20, $EE, $EE, $EE, $EE, $EE'))
     B.ASM = _g
+if "--tpl" in sys.argv[1:]:  # buf2 arrives holding this template instead of "QRS"
+    _i = sys.argv.index("--tpl")
+    _t = sys.argv[_i + 1]
+    del sys.argv[_i:_i + 2]
+    _g = os.path.join(probe_tmp.ROOT, "buftmpl_tpl.asm")
+    open(_g, "w").write(open(B.ASM).read().replace('db      20, 3, "QRS", 13', f'db      20, {len(_t)}, "{_t}", 13'))
+    B.ASM = _g
 OMSX = omsx_preflight.find_omsx()
 DOS = os.path.expanduser("~/Documents/msx/msx/disks/test.dsk")
 MACHINES = (("CF", "National_CF-3300"), ("ZB", os.environ.get("BUFT_ZB_MACHINE") or "C-BIOS_MSX1_EU_REPACK_DISK"))
@@ -58,6 +65,15 @@ ROWS = {
     "esc": "{RIGHT}{RIGHT}{ESC}{DOWN}",
     "ctlr": "{RIGHT}{^R}xy{DOWN}",
     "selS": "{SELECT}S",
+    "ctlxQ": "{^X}Q",
+    "ctllQ": "{^L}Q{DOWN}",
+    "rctlxQ": "{RIGHT}{^X}Q",
+    "up": "{RIGHT}{UP}{DOWN}",
+    "insbs": "{RIGHT}{INS}x{BS}{DOWN}",
+    "delall": "{DEL}{DEL}{DEL}{DEL}{DEL}{DOWN}",
+    "insoffbs": "{RIGHT}{INS}x{INS}{BS}{DOWN}",
+    "rrinsbs": "{RIGHT}{RIGHT}{INS}{BS}{DOWN}",
+    "delbs": "{DEL}{BS}{DOWN}",
     "ctlxR": "{^X}R",
     "ctlxRx": "{^X}Rx{DOWN}",
     "clsR": "{HOME+SHIFT}R{DOWN}",

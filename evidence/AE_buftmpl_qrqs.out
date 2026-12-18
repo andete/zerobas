@@ -1,0 +1,83 @@
+# command: python3 -u evidence/buftmpl_probe.py --tpl QRQS ctlxQ ctllQ rctlxQ up insbs delall insoffbs rrinsbs delbs > evidence/AE_buftmpl_qrqs.out
+# The CF-3300's rows with the template QRQS (the search starts after the current character; UP; BS after INS / DEL). ZB rows: the current ROM, before the template editor.
+ROW ctlxQ    '{^X}Q'                            DIVERGES
+   CF phase 2 buf1 6 'ZZZZZZ' buf2 2 'QR'
+   CF |  COMMAND version 1.08
+   CF |  A>BUFINX
+   CF |  <FF>RCDEF
+   ZB phase 2 buf1 6 'ZZZZZZ' buf2 0 ''
+   ZB |  COMMAND version 1.08
+   ZB |  A>BUFINX
+   ZB |  <FF>BCDEF
+ROW ctllQ    '{^L}Q{DOWN}'                      DIVERGES
+   CF phase 2 buf1 6 'ZZZZZZ' buf2 2 'QS'
+   CF |  COMMAND version 1.08
+   CF |  A>BUFINX
+   CF |  <FF>SCDEF
+   ZB phase 2 buf1 6 'ZZZZZZ' buf2 3 '\x0cQ\x1f'
+   ZB |  COMMAND version 1.08
+   ZB |  A>BUFINX
+   ZB |  <FF>LQ^_F
+ROW rctlxQ   '{RIGHT}{^X}Q'                     DIVERGES
+   CF phase 2 buf1 6 'ZZZZZZ' buf2 2 'QR'
+   CF |  COMMAND version 1.08
+   CF |  A>BUFINX
+   CF |  <FF>RCDEF
+   ZB phase 2 buf1 6 'ZZZZZZ' buf2 1 '\x1c'
+   ZB |  COMMAND version 1.08
+   ZB |  A>BUFINX
+   ZB |  <FF>\CDEF
+ROW up       '{RIGHT}{UP}{DOWN}'                DIVERGES
+   CF phase 2 buf1 6 'ZZZZZZ' buf2 4 'QRQS'
+   CF |  COMMAND version 1.08
+   CF |  A>BUFINX
+   CF |  <FF>RQSEF
+   ZB phase 2 buf1 6 'ZZZZZZ' buf2 3 '\x1c\x1e\x1f'
+   ZB |  COMMAND version 1.08
+   ZB |  A>BUFINX
+   ZB |  <FF>\^^^_
+ROW insbs    '{RIGHT}{INS}x{BS}{DOWN}'          DIVERGES
+   CF phase 2 buf1 6 'ZZZZZZ' buf2 4 'QRQS'
+   CF |  COMMAND version 1.08
+   CF |  A>BUFINX
+   CF |  <FF>RQSEF
+   ZB phase 2 buf1 6 'ZZZZZZ' buf2 2 '\x1c\x1f'
+   ZB |  COMMAND version 1.08
+   ZB |  A>BUFINX
+   ZB |  <FF>\^_EF
+ROW delall   '{DEL}{DEL}{DEL}{DEL}{DEL}{DOWN}'  DIVERGES
+   CF phase 2 buf1 6 'ZZZZZZ' buf2 0 ''
+   CF |  COMMAND version 1.08
+   CF |  A>BUFINX
+   CF |  <FF>BCDEF
+   ZB phase 2 buf1 6 'ZZZZZZ' buf2 6 '\x7f\x7f\x7f\x7f\x7f\x1f'
+   ZB |  COMMAND version 1.08
+   ZB |  <FF>>BUFINX                        ^_
+   ZB |  ABCDEF
+ROW insoffbs '{RIGHT}{INS}x{INS}{BS}{DOWN}'     DIVERGES
+   CF phase 2 buf1 6 'ZZZZZZ' buf2 5 'QQRQS'
+   CF |  COMMAND version 1.08
+   CF |  A>BUFINX
+   CF |  <FF>QRQSF
+   ZB phase 2 buf1 6 'ZZZZZZ' buf2 2 '\x1c\x1f'
+   ZB |  COMMAND version 1.08
+   ZB |  A>BUFINX
+   ZB |  <FF>\^_EF
+ROW rrinsbs  '{RIGHT}{RIGHT}{INS}{BS}{DOWN}'    DIVERGES
+   CF phase 2 buf1 6 'ZZZZZZ' buf2 3 'QQS'
+   CF |  COMMAND version 1.08
+   CF |  A>BUFINX
+   CF |  <FF>QSDEF
+   ZB phase 2 buf1 6 'ZZZZZZ' buf2 2 '\x1c\x1f'
+   ZB |  COMMAND version 1.08
+   ZB |  A>BUFINX
+   ZB |  <FF>\^^_F
+ROW delbs    '{DEL}{BS}{DOWN}'                  DIVERGES
+   CF phase 2 buf1 6 'ZZZZZZ' buf2 4 'QRQS'
+   CF |  COMMAND version 1.08
+   CF |  A>BUFINX
+   CF |  <FF>RQSEF
+   ZB phase 2 buf1 6 'ZZZZZZ' buf2 1 '\x1f'
+   ZB |  COMMAND version 1.08
+   ZB |  A>BUFINX                           ^_
+   ZB |  <FF>BCDEF
