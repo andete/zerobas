@@ -12,3 +12,16 @@
         words and slot state only) with ^C at PAUSE: SP and what lies on the stack, page 1's slot, interrupts.
         Then reach the same state on ours, probably by unwinding through the BDOS call's own return path so page 1 is
         RAM again.
+      📏 **HANDLER ENTRY MEASURED (2026-12-18):** [AE_breakventry.out](../../evidence/AE_breakventry.out). On the
+        CF-3300, Ctrl-C at PAUSE enters the handler at word($D611) = $D76D (BREAKV = $D611 is a cell holding it, not
+        code reached first) with A8 = FFh (all four pages RAM: the TPA is back in page 1), IFF = 0, A = 03h, SP = DBF8h,
+        stack F1DE 5451 5448 D88A: its own ROM frames above COMMAND's return word D88A at DBFE.
+      🧪 **TRIED, NOT YET WORKING (2026-12-18, a Tcl stand-in for the code, no bytes spent):** at cc_break's
+        `jp $0000`, push word(word(BREAKV)), A = RAMAD1, H = 40h, jump to ENASLT ($0024). The handler is then entered
+        in the CF-3300's state (A8 = FFh, IFF = 0, SP = DBFAh with conin_body's saved DE and return above D88A) but runs
+        off with SP near 0038h before any kernel entry, and loops through $D611. Giving it the CF-3300's AF/BC/DE/HL
+        changes nothing. So it reads some other state before its first call: the stack shape (the CF-3300 has three
+        ROM words above D88A, ours two), or a work-area cell.
+      ➡️ NEXT: compare the work area (F1xxh..F37Fh, not MSXDOS.SYS's image) on both at handler entry; then try the
+        stand-in with SP unwound to D88A's slot (DBFEh). Code cost when it works: about 12 B over `jp $0000`, a carve.
+        Note for breakpoint filters here: our ROM (3-1) and the RAM (3-0) share primary slot 3, so test the subslot.

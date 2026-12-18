@@ -1,0 +1,10 @@
+# command: python3 -u evidence/breakventry_probe.py > evidence/AE_breakventry.out
+=== CF National_CF-3300
+   BREAKV=D611 word(BREAKV)=D76D
+   HIT H PC=D76D SP=DBF8 stack: F1DE 5451 5448 D88A B0C3 C3D7 D7B0 0FC3  AF=0342 BC=4501 DE=D612 HL=D76D IX=F195 IY=DA40 A8=FF SSL=00 IFF=0
+   pausec: A>PAUSE / Strike a key when ready ^C / Terminate batch file (Y/N)?
+   pausey: Terminate batch file (Y/N)? Y / A> / A>
+=== ZB C-BIOS_MSX1_EU_REPACK_DISK
+   BREAKV=D611 word(BREAKV)=D76D
+   pausec: Strike a key when ready ^C / A> / A>
+   pausey: A>Y / Bad command or file name / A>

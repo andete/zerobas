@@ -98,6 +98,7 @@ evidence/AE_bootwho.out	a7c4ca85c38a	bootwho_probe.py			inferred	cite:todo/done/
 evidence/AE_bp0_diskcorpus.out	18bd6d1c4a27				unknown	
 evidence/AE_bp0_seedofda.out	18bd6d1c4a27				unknown	
 evidence/AE_breakv.out	4c723b2d7ba6				unknown	
+evidence/AE_breakventry.out		evidence/breakventry_probe.py	> evidence/AE_breakventry.out		stated	file
 evidence/AE_bsargs_ref.out	3c7dbc187902				unknown	
 evidence/AE_bsload_ref.out	3c7dbc187902				unknown	
 evidence/AE_bsvrange_ref.out	6d83178ecfbb	scratchpad/xchanload.py			stated	file
@@ -398,8 +399,8 @@ evidence/AE_filo_ref.out	81801632947e				unknown
 evidence/AE_fix3_before.out	3f50cef97800				unknown	
 evidence/AE_fix3_close_after.out	b51907e14cfe				unknown	
 evidence/AE_fix3_wild_after.out	3f50cef97800				unknown	
-evidence/AE_fmtbad.out		evidence/fmtbad_probe.py	> evidence/AE_fmtbad.out		stated	file
-evidence/AE_fmtbadbas.out		evidence/fmtbadbas_probe.py	> evidence/AE_fmtbadbas.out		stated	file
+evidence/AE_fmtbad.out	e77e2f379b92	evidence/fmtbad_probe.py	> evidence/AE_fmtbad.out		stated	file
+evidence/AE_fmtbadbas.out	e77e2f379b92	evidence/fmtbadbas_probe.py	> evidence/AE_fmtbadbas.out		stated	file
 evidence/AE_fray_s3race.out	d2c26b0ba41e	scratchpad/fray_calls_probe.py			stated	file
 evidence/AE_fre2.out	923e79063acc				unknown	
 evidence/AE_frestr_both.out	9f161b336f44				unknown	
@@ -2181,6 +2182,7 @@ evidence/bpbrule_media.out	8c938ad5d186				unknown
 evidence/bpbrule_p8f.out	d7dca9b4285a				unknown	
 evidence/bpbrule_probe.py	8c938ad5d186				n/a	
 evidence/bpbrule_run.out	8c938ad5d186	evidence/bpbrule_probe.py			inferred	cite:tests/test_mediaid.py
+evidence/breakventry_probe.py					n/a	
 evidence/brkconsume_probe.py	2c1d5c98529c				n/a	
 evidence/brkconsume_run.out	2c1d5c98529c				unknown	
 evidence/brkfresh_refs.out	e63a8bcf5fef				unknown	
@@ -3014,8 +3016,8 @@ evidence/flowtail_after.out	44ab6477bbb5				unknown
 evidence/flowtail_probe.py	ebac843547ee				n/a	
 evidence/flowtail_sep.out	ebac843547ee				unknown	
 evidence/fmt_fillmap.py	8c7b9fd9976e				n/a	
-evidence/fmtbad_probe.py					n/a	
-evidence/fmtbadbas_probe.py					n/a	
+evidence/fmtbad_probe.py	e77e2f379b92				n/a	
+evidence/fmtbadbas_probe.py	e77e2f379b92				n/a	
 evidence/fmtdos_bootknife.out	8c7b9fd9976e				unknown	
 evidence/fmtfill_after.out	8c7b9fd9976e				unknown	
 evidence/fmtfill_ref.out	8c7b9fd9976e	scratchpad/fmt_fillmap.py			stated	file
