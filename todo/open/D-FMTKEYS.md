@@ -14,3 +14,10 @@
         -- type `2` then two keys; (2) the drive prompt: which keys re-ask (lower case? B on one drive?); (3) fmt_dlg:
         re-ask, "Bad parameter" (which ERR, if any: under ON ERROR), the flush; price it in the disk ROM (D-FOREIGNBASIC's
         room rules: carve main, not here).
+      📋 **CTRL-C, reported 2026-12-18 by the companion DOS project (scripts cmd_format2 / cmd_open_wp; CF-3300, VG-8020 +
+        HBD-F1, NMS 8250):** under MSX-DOS, Ctrl-C at FORMAT's drive question and at "Strike a key when ready" both
+        print "Aborted" and return to A> with the disk untouched. Ours echoes it at the drive question (`{03}`) and
+        shows the menu, taking it as a drive; at "strike a key" ours takes it as the key and formats. (The key prompt's
+        wording is Joost's ruling; only the key is in question.) Their cmd_format2 is judged on our ROM only once (1)
+        and this match. A DOS item: first under the 12-18 focus whatever its tier.
+
