@@ -6,7 +6,7 @@ technical rulings) are in [docs/roadmap.md](docs/roadmap.md); the history in [to
 archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `python3 tools/todo_items.py --new` /
 `--close`; cite an item by its file, never by a line of this page.
 
-## Open (186)
+## Open (187)
 
 ### TIER 1 (17)
 
@@ -33,10 +33,11 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [ ] **D-TESTSTRATEGY — Formalise the test strategy at a high level, then optimise the whole test system** -> [D-TESTSTRATEGY](todo/open/D-TESTSTRATEGY.md) <!-- item:open/D-TESTSTRATEGY -->
 - [ ] **D-SPACETOOL — Z80 space tooling over pasmo: the placer, then one space scout over every image** -> [D-SPACETOOL](todo/open/D-SPACETOOL.md) <!-- item:open/D-SPACETOOL -->
 
-### TIER 3 (2)
+### TIER 3 (3)
 
 - [ ] **D-BLOADSPEED — BLOAD about 2.4x and BSAVE about 1.3x slower than the CF-3300: one revolution per sector** -> [D-BLOADSPEED](todo/open/D-BLOADSPEED.md) <!-- item:open/D-BLOADSPEED -->
 - [ ] **D-CTLCBREAKV — a Ctrl-C break under MSX-DOS does the warm boot; the CF-3300 goes through BREAKV** -> [D-CTLCBREAKV](todo/open/D-CTLCBREAKV.md) <!-- item:open/D-CTLCBREAKV -->
+- [ ] **D-FMTBADCHOICE — FORMAT's choice question ignores a key outside the list; the CF-3300 ends with an error** -> [D-FMTBADCHOICE](todo/open/D-FMTBADCHOICE.md) <!-- item:open/D-FMTBADCHOICE -->
 
 ### TIER 4 (7)
 
