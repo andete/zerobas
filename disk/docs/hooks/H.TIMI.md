@@ -29,7 +29,7 @@ the motor off.
 | NMS 1200 | $F1C1 | $96 | 3.0 s at 50 Hz, 2.5 s at 60 Hz (it writes the latch on every interrupt) |
 
 The count is a constant in both, whatever the machine's frequency: the NMS 1200 plugged into a 60 Hz machine
-still loads $96 ([measured](../../../evidence/AE_motor60.out)). The CF-3300's disk ROM is built into a 60 Hz
+still loads $96 ([measured](https://github.com/andete/zerobas/blob/f48f5d3d4471/evidence/AE_motor60.out)). The CF-3300's disk ROM is built into a 60 Hz
 machine.
 
 Neither keeps a copy of an earlier H.TIMI claim that RAM shows: a marker put in the hook before INIT is in no RAM cell
