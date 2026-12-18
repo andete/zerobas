@@ -214,7 +214,7 @@ hk_format_gate:
 ; the work area is the TPA from $0100 (COMMAND.COM lives at its top).
 fmt_dos:
                 ld      d,$01
-                ld      hl,innoe_body
+                ld      hl,innoe_hold
                 ld      bc,$1E00
                 ld      e,c
 ; fmt_dlg -- the dialogue, from either: HL = the key routine, DE / BC = the work area.
@@ -264,7 +264,6 @@ fmt_pr:
                 inc     hl
                 jr      fmt_pr
 fmt_t_drive:    db      "Drive name? (A,B) ",0
-fmt_t_q:        db      "? ",0
 fmt_t_done:     db      "Format complete",13,10,0
 ; cr_chkdir -- FCLOSE writes a file's entry only if the entry at the FCB's root index (+25)
 ; still carries the FCB's name. On the CF-3300, FCLOSE of a never-opened FCB answers $FF and
@@ -317,6 +316,13 @@ ccd_out:
 ; conin_line_body -- cinl_store (A = the key) or cinl_getchar -- or to the Ctrl-C handler.
 ; DISKVE's high byte tells MSX-DOS from BASIC, as bdos_dskio's (0 under BASIC).
 ; Evidence: disk/docs/bdos/BUFIN.md.
+; cc_chk -- INNOE ($08) and CONIN ($01) take a Ctrl-C as BUFIN does, on the CF-3300 under MSX-DOS and through
+; $F37D from BASIC alike: `^C` and the warm boot, or BASIC's prompt without an echo (cinl_ctl's two arms below).
+; Any other key goes back to the caller. DIRIN ($07) returns a Ctrl-C as a key.
+; Evidence: evidence/AE_dosctlc_fns.out, evidence/AE_basctlc_fns.out.
+cc_chk:
+                cp      $03
+                ret     nz
 cinl_ctl:
                 ld      c, a
                 cp      $03

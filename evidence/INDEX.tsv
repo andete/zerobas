@@ -49,6 +49,7 @@ evidence/AE_banner_target_cf2000.out	52b007d2e17e				unknown
 evidence/AE_banner_target_nms8250.out	52b007d2e17e				unknown	
 evidence/AE_banner_target_ref.out	52b007d2e17e				unknown	
 evidence/AE_banner_zbext.out	beef64203958				unknown	
+evidence/AE_basctlc_fns.out		evidence/basctlc_probe.py	> evidence/AE_basctlc_fns.out		stated	file
 evidence/AE_bfiles.out	a3593daa3fce	bfiles_probe.py			inferred	cite:todo/done/D-COPYSLOW.md
 evidence/AE_bfiles_app2.out	ae350f3711bd	bfiles_probe.py			inferred	cite:todo/done/D-COPYSLOW.md
 evidence/AE_bfiles_bl.out	6c652f8d2e2a				unknown	
@@ -228,7 +229,8 @@ evidence/AE_dmkerr.out	3d259b85c042				unknown
 evidence/AE_door.out	9d6fb2206523	door_probe.py			inferred	cite:todo/done/D-COPYSLOW.md
 evidence/AE_dos_session.out	f0dac4beebad				unknown	
 evidence/AE_dosctl2.out	ea2f89bd83ca	probes/disk/disk_probe_dosctl.py			inferred	cite:todo/done/D-BUFINCTL.md
-evidence/AE_dosctl_pause.out		probes/disk/disk_probe_dosctl.py	(run before the KNOWN pins; the printer log's dumps left out)		stated	file
+evidence/AE_dosctl_pause.out	190bff6d699b	probes/disk/disk_probe_dosctl.py	(run before the KNOWN pins; the printer log's dumps left out)		stated	file
+evidence/AE_dosctlc_fns.out		evidence/dosctlc_probe.py	> evidence/AE_dosctlc_fns.out		stated	file
 evidence/AE_dosdrvbx_fix.out	82c1923e6024	evidence/sessops_probe.py			inferred	cite:todo/done/D-DOSDRVBX.md
 evidence/AE_dosdrvbx_gate1.out	82c1923e6024				unknown	
 evidence/AE_dosdrvbx_knife.out	82c1923e6024				unknown	
@@ -2037,6 +2039,7 @@ evidence/banner_knife.py	e87596449460				n/a
 evidence/bareform_probe.py	d893b02db755				n/a	
 evidence/barerun.out	766948424b0c				unknown	
 evidence/barerun_after.out	766948424b0c				unknown	
+evidence/basctlc_probe.py					n/a	
 evidence/basent_autoexec.out	f067c19c4b61				unknown	
 evidence/basent_hooks.out	f067c19c4b61				unknown	
 evidence/basent_ref1.out	f067c19c4b61				unknown	
@@ -2671,6 +2674,7 @@ evidence/donothing_run.out	fd1d826f0e07				unknown
 evidence/door_probe.asm	9d6fb2206523				n/a	
 evidence/door_probe.py	9d6fb2206523				n/a	
 evidence/dosbasic_autoexec.out	c5ff1966fb23				unknown	
+evidence/dosctlc_probe.py					n/a	
 evidence/doskinds_probe.py	d39fd5431955				n/a	
 evidence/dosl_d1_1.out	224cb5196f28				unknown	
 evidence/dosl_d4_3.out	7a38eb319648				unknown	

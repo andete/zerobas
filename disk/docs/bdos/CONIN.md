@@ -29,6 +29,9 @@ console like [CONOUT](CONOUT.md)'s output, with these cases:
 | BS, LF, CTRL+B | raw: back one column, down one row, nothing |
 | CTRL+A ($01) | raw, no `^A`: the next character printed shows as a graphic |
 
+**Ctrl-C** is a break, not a key: under MSX-DOS `^C` is printed and the program ends; from BASIC (a
+`CALL $F37D`) the program ends at `Ok`, with no echo. Both are what [BUFIN](BUFIN.md) does with Ctrl-C.
+
 ## The DOS's held key
 
 Besides the BIOS key buffer, the BDOS keeps **one key of its own**. [CONST](CONST.md) moves a waiting key
@@ -59,11 +62,12 @@ the screen read back; DOSL-D1, keys typed while the program waits).
 
 Raw logs: one hex record per call (A, F, HL, the key buffer pointers, the cursor), the reference's line first; the cases are listed in the probe's header comment.
 - Echo and the hold: [NMS 1200](https://github.com/andete/zerobas/blob/cac1876a3bf7/scratchpad/XBCON1_run1.out) · [CF-3300](https://github.com/andete/zerobas/blob/cac1876a3bf7/scratchpad/XBCON1_run2.out) · [probe](https://github.com/andete/zerobas/blob/22819fd86d83/probes/bios/spec/xbcon1.asm)
+- Ctrl-C at $01, $07 and $08: [under MSX-DOS](../../../evidence/AE_dosctlc_fns.out) · [from BASIC](../../../evidence/AE_basctlc_fns.out)
 - Control keys: [NMS 1200](https://github.com/andete/zerobas/blob/cac1876a3bf7/scratchpad/XBCON3_run1.out) · [CF-3300](https://github.com/andete/zerobas/blob/cac1876a3bf7/scratchpad/XBCON3_run2.out) · [probe](https://github.com/andete/zerobas/blob/62bf6fe9a651/probes/bios/spec/xbcon3.asm)
 
 ## Not yet measured
 
-- Ctrl-C, Ctrl-S and Ctrl-P typed at CONIN.
+- Ctrl-S and Ctrl-P typed at CONIN.
 - Keys of $80 and above; an echo at the right edge of the screen (wrapping).
 - Whether the BIOS's CHGET or KILBUF see or clear the held key, and what else empties it.
 

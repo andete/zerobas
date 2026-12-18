@@ -502,8 +502,8 @@ co_ctl2:
                 cp      $13
                 jp      nz, co_c            ; not ^S
                 push    bc
-                call    innoe_body          ; take the ^S (CHGET, the BIOS paged in)
-                call    innoe_body          ; wait for the next key; it is eaten
+                call    innoe_hold          ; take the ^S (CHGET, the BIOS paged in)
+                call    innoe_hold          ; wait for the next key; it is eaten
                 pop     bc
                 cp      $03
                 jp      z, co_brk           ; ^S then ^C: abort

@@ -1,0 +1,13 @@
+# command: python3 -u evidence/basctlc_probe.py > evidence/AE_basctlc_fns.out
+CF fn 01h a      |   aGOT 97 /   END /   Ok /   . /   color auto  goto  list  run
+ZB fn 01h a      |   aGOT 97 /   END /   ZB /   . /   color  auto   goto   list   run
+CF fn 01h Ctrl-C |   RUN /   WAIT /   Ok /   . /   color auto  goto  list  run
+ZB fn 01h Ctrl-C |   GOT 3 /   END /   ZB /   . /   color  auto   goto   list   run
+CF fn 07h a      |   GOT 97 /   END /   Ok /   . /   color auto  goto  list  run
+ZB fn 07h a      |   GOT 97 /   END /   ZB /   . /   color  auto   goto   list   run
+CF fn 07h Ctrl-C |   GOT 3 /   END /   Ok /   . /   color auto  goto  list  run
+ZB fn 07h Ctrl-C |   GOT 3 /   END /   ZB /   . /   color  auto   goto   list   run
+CF fn 08h a      |   GOT 97 /   END /   Ok /   . /   color auto  goto  list  run
+ZB fn 08h a      |   GOT 97 /   END /   ZB /   . /   color  auto   goto   list   run
+CF fn 08h Ctrl-C |   RUN /   WAIT /   Ok /   . /   color auto  goto  list  run
+ZB fn 08h Ctrl-C |   GOT 3 /   END /   ZB /   . /   color  auto   goto   list   run

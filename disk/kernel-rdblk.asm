@@ -528,7 +528,7 @@ dsb_named:
 ; dsb_key -- dsel_bdos's tail under MSX-DOS: the key (no echo), then CR LF, as the CF-3300 waits with the
 ; cursor after "ready". A: fmt_pr's (no caller reads the key).
 dsb_key:
-                call    innoe_body
+                call    innoe_hold
 dsb_nl:                                     ; fmt_key_nl's CR LF too
                 ld      hl, dsl_text_nl
                 jp      fmt_pr

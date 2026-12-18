@@ -58,9 +58,9 @@ MACHINES = (("CF", "National_CF-3300"), ("ZB", os.environ.get("DOSSESSION_ZB_MAC
 # D-BUFINCTL (measured 2026-11-26, evidence/AE_dosctl2.out): zerobas's line input stored Ctrl-C and Ctrl-P as
 # characters; FIXED the same day (evidence/AE_bufctl_dosctl4.out) -- every row SAME, the four pins dropped.
 # (A pin set here again would be a new KNOWN difference: its rows must DIVERGE.)
-# D-CONINCTLC (measured 2026-12-18, evidence/AE_dosctl_pause.out): Ctrl-C at BDOS 01h (CONIN, PAUSE's wait) is a
-# break on the CF-3300 (`^C`, then COMMAND's "Terminate batch file (Y/N)?"); ours echoes the key and returns it.
-# The printer log carries the same screen text, so it diverges with them.
+# D-CTLCBREAKV (measured 2026-12-18, evidence/AE_dosctl_pause.out): Ctrl-C at PAUSE's wait (BDOS 01h) breaks on
+# both machines, but the CF-3300 then goes through COMMAND's break handler (BREAKV): "Terminate batch file (Y/N)?".
+# Ours does the warm boot, which forgets the batch: A>. The printer log carries the same text, so it diverges too.
 KNOWN = {"pausec", "pausey", "printer"}
 TYPEKEYS = "\n".join([
     "proc typekeys {s} {",
@@ -113,7 +113,7 @@ def main():
         else:
             v = "SAME" if cf == zb else "DIVERGES"
         if tag in KNOWN:
-            v = "KNOWN DIFFERENCE (D-CONINCTLC)" if v == "DIVERGES" else (
+            v = "KNOWN DIFFERENCE (D-CTLCBREAKV)" if v == "DIVERGES" else (
                 "SAME -- 🔴 D-CONINCTLC row FIXED: drop it from KNOWN" if v == "SAME" else v)
             if v.startswith("SAME"):
                 bad.append(tag)
@@ -133,7 +133,7 @@ def main():
     else:
         v = "SAME" if pc == pz else "DIVERGES"
         if "printer" in KNOWN:
-            v = "KNOWN DIFFERENCE (D-CONINCTLC)" if v == "DIVERGES" else "SAME -- 🔴 FIXED: drop it from KNOWN"
+            v = "KNOWN DIFFERENCE (D-CTLCBREAKV)" if v == "DIVERGES" else "SAME -- 🔴 FIXED: drop it from KNOWN"
             if v.startswith("SAME"):
                 bad.append("printer")
         print(f"ROW printer  {len(pc)} B / {len(pz)} B  {v}")

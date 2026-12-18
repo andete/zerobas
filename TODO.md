@@ -36,7 +36,7 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 ### TIER 3 (2)
 
 - [ ] **D-BLOADSPEED — BLOAD about 2.4x and BSAVE about 1.3x slower than the CF-3300: one revolution per sector** -> [D-BLOADSPEED](todo/open/D-BLOADSPEED.md) <!-- item:open/D-BLOADSPEED -->
-- [ ] **D-CONINCTLC — Ctrl-C at BDOS 01h (CONIN) under MSX-DOS returns the key; the CF-3300 breaks** -> [D-CONINCTLC](todo/open/D-CONINCTLC.md) <!-- item:open/D-CONINCTLC -->
+- [ ] **D-CTLCBREAKV — a Ctrl-C break under MSX-DOS does the warm boot; the CF-3300 goes through BREAKV** -> [D-CTLCBREAKV](todo/open/D-CTLCBREAKV.md) <!-- item:open/D-CTLCBREAKV -->
 
 ### TIER 4 (7)
 
@@ -224,8 +224,9 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [ ] **Standing budget: spend up to 20 B of main page 1 on a measured divergence without asking** -> [X-STANDING-BUDGET-JOOST-2026-09-09](todo/open/X-STANDING-BUDGET-JOOST-2026-09-09.md) <!-- item:open/X-STANDING-BUDGET-JOOST-2026-09-09 -->
 - [ ] **The negative-EXP deviation is wider than §12.9 recorded, and it is deliberate** -> [X-THE-NEGATIVE-EXP-DEVIATION-IS-WIDER](todo/open/X-THE-NEGATIVE-EXP-DEVIATION-IS-WIDER.md) <!-- item:open/X-THE-NEGATIVE-EXP-DEVIATION-IS-WIDER -->
 
-## Done (192)
+## Done (193)
 
+- [x] **D-CONINCTLC — Ctrl-C at BDOS 01h (CONIN) under MSX-DOS returns the key; the CF-3300 breaks** -> [D-CONINCTLC](todo/done/D-CONINCTLC.md) <!-- item:done/D-CONINCTLC -->
 - [x] **D-DSKIBCOPY — `COPY "A:X" TO "B:Y"` on one drive reads the source from B:'s diskette; the CF-3300 swaps** -> [D-DSKIBCOPY](todo/done/D-DSKIBCOPY.md) <!-- item:done/D-DSKIBCOPY -->
 - [x] **D-SWAPCRLF — The CF-3300's drive-swap prompt waits for the key before CR LF; zerobas prints it first** -> [D-SWAPCRLF](todo/done/D-SWAPCRLF.md) <!-- item:done/D-SWAPCRLF -->
 - [x] **D-DOSDEFACTO — Entries MSXDOS.SYS calls ($5604, $402D) and ALLOC's IX / IY differ from references** -> [D-DOSDEFACTO](todo/done/D-DOSDEFACTO.md) <!-- item:done/D-DOSDEFACTO -->

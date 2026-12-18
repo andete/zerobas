@@ -181,7 +181,7 @@ conin_line_body:
                 ld      h, 0
                 ld      (CONIN_MAX), hl     ; max length = buf[0]; CONIN_COUNT (CONIN_MAX + 1) := 0
 cinl_getchar:
-                call    innoe_body          ; A = the key read
+                call    innoe_hold          ; A = the key read
                 cp      $0D                 ; CR -> line done
                 jr      z, cinl_cr
                 cp      $08                 ; BS -> edit back one char
@@ -616,7 +616,7 @@ cec_done:       ld      a, (hl)
                 jp      dirioin_done        ; page 0 back, EI, the pops
 co_c:           cp      $03
                 jp      nz, co_out          ; any other key: left in the buffer
-                call    innoe_body          ; take the ^C
+                call    innoe_hold          ; take the ^C
 co_brk:                                     ; `^C`, then the warm boot -- the line input's ^C
 cc_break:       ld      hl, cc_ctlc
                 call    fmt_pr

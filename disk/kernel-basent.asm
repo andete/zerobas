@@ -232,7 +232,7 @@ stmt_hdl:
                 ld      de,fmt_word
                 call    nm_cmp
                 jp      nz,sys_stmt         ; (which answers CF = 1 for any other name)
-                ld      hl,innoe_body       ; keys through our own CHGET body
+                ld      hl,innoe_hold       ; keys through our own CHGET body
                 call    fmt_basic
                 pop     hl
                 or      a                   ; done, even if the format failed

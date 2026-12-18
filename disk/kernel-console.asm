@@ -387,7 +387,7 @@ bdos_tab:
                 dw      bm_zero             ; $04
                 dw      bm_zero             ; $05
                 dw      bb_dirio            ; $06
-                dw      innoe_body          ; $07
+                dw      innoe_hold          ; $07
                 dw      innoe_body          ; $08
                 dw      RES_PRINT           ; $09
                 dw      conin_line_body     ; $0A
@@ -493,13 +493,13 @@ fat_total_clusters:
                 ds      $544E - $, $00  ; entry at $544E
 k_544E:
                                         ; $544E: BDOS $08 INNOE canonical entry
-; --- innoe_body / dirin_body - the $544E INNOE / $5462 DIRIN canonical entries
-; Contracts: disk/docs/bdos/INNOE.md, DIRIN.md; identical at the probe's granularity
-; (tier2-m22-cpmver-spec.md §6.3), so dirin_body tail-jumps into innoe_body. B / C / D / E kept.
+; --- innoe_body - the $544E INNOE canonical entry; $5462 DIRIN's is innoe_hold itself
+; Contracts: disk/docs/bdos/INNOE.md, DIRIN.md. Both read a key without an echo; INNOE (and CONIN, through it)
+; breaks on Ctrl-C, DIRIN returns it, as the CF-3300 (evidence/AE_dosctlc_fns.out). B / C / D / E kept.
 ; Clean-room: published INNOE/DIRIN contracts (map.grauw.nl) + CHGET; no oracle bytes.
 innoe_body:
-                jp      innoe_hold          ; the held key, else CHGET (runtime.asm)
-                db      0, 0, 0
+                call    innoe_hold          ; the held key, else CHGET (runtime.asm)
+                jp      cc_chk              ; a Ctrl-C breaks (disk/kernel-dskfmt.asm)
 
                 ds      $5454 - $, $00  ; entry at $5454
 conout:
@@ -517,7 +517,7 @@ rrnd_sector:
                 jp      clus_sec            ; DE = the absolute sector
                 ds      $5462 - $, $00  ; entry at $5462
 k_5462:
-                jp      innoe_body      ; $5462: BDOS $07 DIRIN canonical entry
+                jp      innoe_hold      ; $5462: BDOS $07 DIRIN canonical entry
 k_5465:
                 jp      lstout_body     ; $5465: BDOS $05 LSTOUT canonical entry (k_5462 + 3)
 
@@ -545,6 +545,7 @@ k_546E:
 auxin_body:
                 ld      a, $1A
                 ret
+fmt_t_q:        db      "? ",0
                 ds      $5474 - $, $00
 ; $5474 is BDOS $04 AUXOUT's canonical entry. No AUX device exists on either target; the CF-3300
 ; answers E = 'A' with A = $41 (black-box probe): the char comes back in A.

@@ -311,5 +311,5 @@ hl_plus_dbuf:
                 ld      de,FAT_DBUF
                 add     hl,de
                 ret
-cc_skip:        call    innoe_body          ; ^X: the next key goes too
+cc_skip:        call    innoe_hold          ; ^X: the next key goes too
                 jp      cc_get

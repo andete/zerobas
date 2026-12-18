@@ -147,7 +147,7 @@ def run():
     check(img_st() == 1 and reads == [], f"a $4010 DSKIO read: the next mount reads {reads} (want [])")
 
     # 6. the swap prompt (MSX-DOS arm: the harness's port $A8 reads $FF) invalidates before it prints
-    for t in ("fmt_pr", "conout_emit_e", "innoe_body"):
+    for t in ("fmt_pr", "conout_emit_e", "innoe_hold"):
         m.trap(t, lambda mach: None)
     seen = []
     m.trap("fmt_pr", lambda mach: seen.append(mach.mem[s["IMG_ST"]]))

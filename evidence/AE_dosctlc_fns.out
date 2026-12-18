@@ -1,0 +1,56 @@
+# command: python3 -u evidence/dosctlc_probe.py > evidence/AE_dosctlc_fns.out
+# The CF-3300 rows are the reference; the ZB rows were measured before the fix.
+ROW k1akey    '~a'   SAME
+   CF |A>K1
+   CF |a
+   CF |GOT 61
+   CF |A>
+   ZB |A>K1
+   ZB |a
+   ZB |GOT 61
+   ZB |A>
+ROW k1ckey    '^C'   DIVERGES
+   CF |GOT 61
+   CF |A>K1
+   CF |^C
+   CF |A>
+   ZB |GOT 61
+   ZB |A>K1
+   ZB |GOT 03
+   ZB |A>
+ROW k7akey    '~a'   DIVERGES
+   CF |^C
+   CF |A>K7
+   CF |GOT 61
+   CF |A>
+   ZB |GOT 03
+   ZB |A>K7
+   ZB |GOT 61
+   ZB |A>
+ROW k7ckey    '^C'   DIVERGES
+   CF |GOT 61
+   CF |A>K7
+   CF |GOT 03
+   CF |A>
+   ZB |GOT 61
+   ZB |A>K7
+   ZB |GOT 03
+   ZB |A>
+ROW k8akey    '~a'   DIVERGES
+   CF |GOT 03
+   CF |A>K8
+   CF |GOT 61
+   CF |A>
+   ZB |GOT 03
+   ZB |A>K8
+   ZB |GOT 61
+   ZB |A>
+ROW k8ckey    '^C'   DIVERGES
+   CF |GOT 61
+   CF |A>K8
+   CF |^C
+   CF |A>
+   ZB |GOT 61
+   ZB |A>K8
+   ZB |GOT 03
+   ZB |A>
