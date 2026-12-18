@@ -1,0 +1,347 @@
+# command: python3 -u evidence/fmtbad_probe.py > evidence/AE_fmtbad.out
+# The CF rows are the reference. The ZB rows in the first part are the ROM before the fix (keys 1-4 only);
+# the part after AFTER is ours with keys 1-9 accepted (SIDES=ZB).
+=== 1key CF
+   ENTER 4025 ret D080
+   RET4025 A 00 F 54
+   STUCK 5
+   |  Format complete
+   |  A>
+=== 1key ZB
+   ENTER 4025 ret F392
+   STUCK 5
+   |  Format complete
+   |  A>
+=== 5key CF
+   ENTER 4025 ret D080
+   RET4025 A 00 F 54
+   STUCK 5
+   |  A>format
+   |  Drive name? (A,B) a
+   |  1 - 1 side
+   |  2 - 2 sides
+   |  3 - 1 side, double track
+   |  4 - 2 sides,double track
+   |  ? 5
+   |  Strike a key when ready
+   |  Bad parameter
+   |  A>
+=== 5key ZB
+   ENTER 4025 ret F392
+   STUCK 4
+   |  A>format
+   |  Drive name? (A,B) a
+   |  1 - 1 side
+   |  2 - 2 sides
+   |  3 - 1 side, double track
+   |  4 - 2 sides,double track
+   |  ?
+=== 8key CF
+   ENTER 4025 ret D080
+   RET4025 A 00 F 54
+   STUCK 5
+   |  A>format
+   |  Drive name? (A,B) a
+   |  1 - 1 side
+   |  2 - 2 sides
+   |  3 - 1 side, double track
+   |  4 - 2 sides,double track
+   |  ? 8
+   |  Strike a key when ready
+   |  Bad parameter
+   |  A>
+=== 8key ZB
+   ENTER 4025 ret F392
+   STUCK 4
+   |  A>format
+   |  Drive name? (A,B) a
+   |  1 - 1 side
+   |  2 - 2 sides
+   |  3 - 1 side, double track
+   |  4 - 2 sides,double track
+   |  ?
+=== a CF
+   ENTER 4025 ret D080
+   STUCK 4
+   |  A>format
+   |  Drive name? (A,B) a
+   |  1 - 1 side
+   |  2 - 2 sides
+   |  3 - 1 side, double track
+   |  4 - 2 sides,double track
+   |  ?
+=== a ZB
+   ENTER 4025 ret F392
+   STUCK 4
+   |  A>format
+   |  Drive name? (A,B) a
+   |  1 - 1 side
+   |  2 - 2 sides
+   |  3 - 1 side, double track
+   |  4 - 2 sides,double track
+   |  ?
+=== colon CF
+   ENTER 4025 ret D080
+   STUCK 4
+   |  A>format
+   |  Drive name? (A,B) a
+   |  1 - 1 side
+   |  2 - 2 sides
+   |  3 - 1 side, double track
+   |  4 - 2 sides,double track
+   |  ?
+=== colon ZB
+   ENTER 4025 ret F392
+   STUCK 4
+   |  A>format
+   |  Drive name? (A,B) a
+   |  1 - 1 side
+   |  2 - 2 sides
+   |  3 - 1 side, double track
+   |  4 - 2 sides,double track
+   |  ?
+=== 9 CF
+   ENTER 4025 ret D080
+   STUCK 4
+   |  A>format
+   |  Drive name? (A,B) a
+   |  1 - 1 side
+   |  2 - 2 sides
+   |  3 - 1 side, double track
+   |  4 - 2 sides,double track
+   |  ? 9
+   |  Strike a key when ready
+=== 9 ZB
+   ENTER 4025 ret F392
+   STUCK 4
+   |  A>format
+   |  Drive name? (A,B) a
+   |  1 - 1 side
+   |  2 - 2 sides
+   |  3 - 1 side, double track
+   |  4 - 2 sides,double track
+   |  ?
+=== 9key CF
+   ENTER 4025 ret D080
+   RET4025 A 00 F 54
+   STUCK 5
+   |  A>format
+   |  Drive name? (A,B) a
+   |  1 - 1 side
+   |  2 - 2 sides
+   |  3 - 1 side, double track
+   |  4 - 2 sides,double track
+   |  ? 9
+   |  Strike a key when ready
+   |  Bad parameter
+   |  A>
+=== 9key ZB
+   ENTER 4025 ret F392
+   STUCK 4
+   |  A>format
+   |  Drive name? (A,B) a
+   |  1 - 1 side
+   |  2 - 2 sides
+   |  3 - 1 side, double track
+   |  4 - 2 sides,double track
+   |  ?
+=== 9then1 CF
+   ENTER 4025 ret D080
+   RET4025 A 00 F 54
+   STUCK 5
+   |  A>format
+   |  Drive name? (A,B) a
+   |  1 - 1 side
+   |  2 - 2 sides
+   |  3 - 1 side, double track
+   |  4 - 2 sides,double track
+   |  ? 9
+   |  Strike a key when ready
+   |  Bad parameter
+   |  A>
+=== 9then1 ZB
+   ENTER 4025 ret F392
+   STUCK 5
+   |  A>format
+   |  Drive name? (A,B) a
+   |  1 - 1 side
+   |  2 - 2 sides
+   |  3 - 1 side, double track
+   |  4 - 2 sides,double track
+   |  ? 1
+   |  and strike a key when ready
+=== 0 CF
+   ENTER 4025 ret D080
+   STUCK 4
+   |  A>format
+   |  Drive name? (A,B) a
+   |  1 - 1 side
+   |  2 - 2 sides
+   |  3 - 1 side, double track
+   |  4 - 2 sides,double track
+   |  ?
+=== 0 ZB
+   ENTER 4025 ret F392
+   STUCK 4
+   |  A>format
+   |  Drive name? (A,B) a
+   |  1 - 1 side
+   |  2 - 2 sides
+   |  3 - 1 side, double track
+   |  4 - 2 sides,double track
+   |  ?
+=== esc CF
+   ENTER 4025 ret D080
+   STUCK 4
+   |  A>format
+   |  Drive name? (A,B) a
+   |  1 - 1 side
+   |  2 - 2 sides
+   |  3 - 1 side, double track
+   |  4 - 2 sides,double track
+   |  ?
+=== esc ZB
+   ENTER 4025 ret F392
+   STUCK 4
+   |  A>format
+   |  Drive name? (A,B) a
+   |  1 - 1 side
+   |  2 - 2 sides
+   |  3 - 1 side, double track
+   |  4 - 2 sides,double track
+   |  ?
+=== cr CF
+   ENTER 4025 ret D080
+   STUCK 4
+   |  A>format
+   |  Drive name? (A,B) a
+   |  1 - 1 side
+   |  2 - 2 sides
+   |  3 - 1 side, double track
+   |  4 - 2 sides,double track
+   |  ?
+=== cr ZB
+   ENTER 4025 ret F392
+   STUCK 4
+   |  A>format
+   |  Drive name? (A,B) a
+   |  1 - 1 side
+   |  2 - 2 sides
+   |  3 - 1 side, double track
+   |  4 - 2 sides,double track
+   |  ?
+=== AFTER
+=== 1key ZB
+   ENTER 4025 ret F392
+   STUCK 5
+   |  Format complete
+   |  A>
+=== 5key ZB
+   ENTER 4025 ret F392
+   STUCK 5
+   |  A>format
+   |  Drive name? (A,B) a
+   |  1 - 1 side
+   |  2 - 2 sides
+   |  3 - 1 side, double track
+   |  4 - 2 sides,double track
+   |  ? 5
+   |  and strike a key when ready
+   |  A>
+=== 8key ZB
+   ENTER 4025 ret F392
+   STUCK 5
+   |  A>format
+   |  Drive name? (A,B) a
+   |  1 - 1 side
+   |  2 - 2 sides
+   |  3 - 1 side, double track
+   |  4 - 2 sides,double track
+   |  ? 8
+   |  and strike a key when ready
+   |  A>
+=== a ZB
+   ENTER 4025 ret F392
+   STUCK 4
+   |  A>format
+   |  Drive name? (A,B) a
+   |  1 - 1 side
+   |  2 - 2 sides
+   |  3 - 1 side, double track
+   |  4 - 2 sides,double track
+   |  ?
+=== colon ZB
+   ENTER 4025 ret F392
+   STUCK 4
+   |  A>format
+   |  Drive name? (A,B) a
+   |  1 - 1 side
+   |  2 - 2 sides
+   |  3 - 1 side, double track
+   |  4 - 2 sides,double track
+   |  ?
+=== 9 ZB
+   ENTER 4025 ret F392
+   STUCK 4
+   |  A>format
+   |  Drive name? (A,B) a
+   |  1 - 1 side
+   |  2 - 2 sides
+   |  3 - 1 side, double track
+   |  4 - 2 sides,double track
+   |  ? 9
+   |  and strike a key when ready
+=== 9key ZB
+   ENTER 4025 ret F392
+   STUCK 5
+   |  A>format
+   |  Drive name? (A,B) a
+   |  1 - 1 side
+   |  2 - 2 sides
+   |  3 - 1 side, double track
+   |  4 - 2 sides,double track
+   |  ? 9
+   |  and strike a key when ready
+   |  A>
+=== 9then1 ZB
+   ENTER 4025 ret F392
+   STUCK 5
+   |  A>format
+   |  Drive name? (A,B) a
+   |  1 - 1 side
+   |  2 - 2 sides
+   |  3 - 1 side, double track
+   |  4 - 2 sides,double track
+   |  ? 9
+   |  and strike a key when ready
+   |  A>
+=== 0 ZB
+   ENTER 4025 ret F392
+   STUCK 4
+   |  A>format
+   |  Drive name? (A,B) a
+   |  1 - 1 side
+   |  2 - 2 sides
+   |  3 - 1 side, double track
+   |  4 - 2 sides,double track
+   |  ?
+=== esc ZB
+   ENTER 4025 ret F392
+   STUCK 4
+   |  A>format
+   |  Drive name? (A,B) a
+   |  1 - 1 side
+   |  2 - 2 sides
+   |  3 - 1 side, double track
+   |  4 - 2 sides,double track
+   |  ?
+=== cr ZB
+   ENTER 4025 ret F392
+   STUCK 4
+   |  A>format
+   |  Drive name? (A,B) a
+   |  1 - 1 side
+   |  2 - 2 sides
+   |  3 - 1 side, double track
+   |  4 - 2 sides,double track
+   |  ?

@@ -1,0 +1,83 @@
+# command: python3 -u evidence/fmtbadbas_probe.py > evidence/AE_fmtbadbas.out
+# The CF rows are the reference; the ZB rows in the first part are the ROM before the fix, the part after AFTER is ours
+# with keys 1-9 accepted (SIDES=ZB).
+=== 1 CF
+   |  CALL FORMAT
+   |  Drive name? (A,B) a
+   |  ? 1
+   |  Strike a key when ready
+   |  Format complete
+   |  Ok
+   |  color auto  goto  list  run
+=== 1 ZB
+   |  CALL FORMAT
+   |  Drive name? (A,B) a
+   |  ? 1
+   |  and strike a key when ready
+   |  Format complete
+   |  ZB
+   |  color  auto   goto   list   run
+=== 5 CF
+   |  CALL FORMAT
+   |  Drive name? (A,B) a
+   |  ? 5
+   |  Strike a key when ready
+   |  Bad parameter
+   |  Ok
+   |  color auto  goto  list  run
+=== 5 ZB
+   |  CALL FORMAT
+   |  Drive name? (A,B) a
+   |  ?
+   |  color  auto   goto   list   run
+=== 9 CF
+   |  CALL FORMAT
+   |  Drive name? (A,B) a
+   |  ? 9
+   |  Strike a key when ready
+   |  Bad parameter
+   |  Ok
+   |  color auto  goto  list  run
+=== 9 ZB
+   |  CALL FORMAT
+   |  Drive name? (A,B) a
+   |  ?
+   |  color  auto   goto   list   run
+=== a CF
+   |  CALL FORMAT
+   |  Drive name? (A,B) a
+   |  ?
+   |  color auto  goto  list  run
+=== a ZB
+   |  CALL FORMAT
+   |  Drive name? (A,B) a
+   |  ?
+   |  color  auto   goto   list   run
+=== AFTER
+=== 1 ZB
+   |  CALL FORMAT
+   |  Drive name? (A,B) a
+   |  ? 1
+   |  and strike a key when ready
+   |  Format complete
+   |  ZB
+   |  color  auto   goto   list   run
+=== 5 ZB
+   |  CALL FORMAT
+   |  Drive name? (A,B) a
+   |  ? 5
+   |  and strike a key when ready
+   |  ZB
+   |  color  auto   goto   list   run
+=== 9 ZB
+   |  CALL FORMAT
+   |  Drive name? (A,B) a
+   |  ? 9
+   |  and strike a key when ready
+   |  ZB
+   |  color  auto   goto   list   run
+=== a ZB
+   |  CALL FORMAT
+   |  Drive name? (A,B) a
+   |  ?
+   |  color  auto   goto   list   run

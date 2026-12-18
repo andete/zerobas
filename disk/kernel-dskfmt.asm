@@ -234,11 +234,14 @@ fmt_dlg:
                 call    fmt_pr
                 ld      hl,fmt_t_q
                 call    fmt_pr
+; The choice: any digit 1..9 is taken and echoed, as the CF-3300 does, and any other key is ignored. A digit past
+; the menu still waits for the key; then dskfmt_body answers bad parameter (12) and nothing is formatted.
+; Evidence: evidence/AE_fmtbad.out (MSX-DOS), evidence/AE_fmtbadbas.out (CALL FORMAT).
 fd_choice:
                 call    fmt_key
                 cp      '1'
                 jr      c,fd_choice
-                cp      '5'
+                cp      '9'+1
                 jr      nc,fd_choice
                 push    af
                 call    fmt_echo
