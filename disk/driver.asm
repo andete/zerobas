@@ -756,11 +756,10 @@ wrblk_off24:
                 ld      a, e
                 ld      (WRBLK_REC + 2), a
                 ret
-; fdc_seekrdy -- seek, then fdc_wp_chkrdy: the write path's and Write Track's first two steps.
+; fdc_seekrdy -- seek, then the write path's NOT READY test: the write path's and Write Track's first two
+; steps. Out: Cy and A = 2 when not ready, else NC.
 fdc_seekrdy:
                 call    fdc_seek
-; fdc_wp_chkrdy -- the write path's NOT READY test. Out: Cy and A = 2 when not ready, else NC.
-fdc_wp_chkrdy:
                 ld      a, (FDC_STATUS)
                 and     ST_NOTRDY
                 ret     z

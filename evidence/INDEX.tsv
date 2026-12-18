@@ -1439,7 +1439,7 @@ evidence/DFMT_review2.md	99e34be703a2				n/a
 evidence/DIRIO54_run.out	c51fbd5e6a52	probes/disk/build_devnx_disk.py	--asm dirio54.asm --dos-disk <an MSX-DOS 1 disk> --out <DIRIO54 IMAGE>		stated	file
 evidence/DISKCARVE_pass4.md	b5862cc84ae2				n/a	
 evidence/DISKCARVE_pass5.md	9bac84eb550c				n/a	
-evidence/DISKCARVE_pass6.md					n/a	
+evidence/DISKCARVE_pass6.md	f6e53aad4032				n/a	
 evidence/DISKVERETRY_trace.out	8c57c78bc91f	probes/disk/build_bdosxv_disk.py	--dos-disk <an MSX-DOS 1 disk> --out <IMAGE>		stated	file
 evidence/DKC_bdos_cbios.out	4d8ff72b5ffb	build_bdosx_disk.py			stated	file
 evidence/DKC_dskfmt_cbios.out	4d8ff72b5ffb				unknown	
@@ -2418,6 +2418,7 @@ evidence/copyruns/AE_copy_dta.out	790ba79920b8				unknown
 evidence/copyruns/AE_copy_persector.out	790ba79920b8				unknown	
 evidence/copyruns/AE_copy_runreads.out	790ba79920b8				unknown	
 evidence/copyruns/AE_copy_runreads_gaps.out	790ba79920b8				unknown	
+evidence/copyruns/AE_copy_runwrites.out		evidence/copytime_probe.py	MSXBUNSE.ROM National_CF-3300 National_CF-3300_ZEROBASDISK C-BIOS_MSX1_EU_REPACK_DISK		stated	file
 evidence/copyruns/AE_copy_step3.out	790ba79920b8				unknown	
 evidence/copyruns/AE_copy_step3_gaps.out	790ba79920b8				unknown	
 evidence/copyruns/AE_step3_acceptances.out	790ba79920b8				unknown	

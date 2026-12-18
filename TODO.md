@@ -6,7 +6,7 @@ technical rulings) are in [docs/roadmap.md](docs/roadmap.md); the history in [to
 archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `python3 tools/todo_items.py --new` /
 `--close`; cite an item by its file, never by a line of this page.
 
-## Open (191)
+## Open (190)
 
 ### TIER 1 (17)
 
@@ -49,9 +49,8 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [ ] **D-STRPTRDAC — The reference keeps the current string result at DAC+2; zerobas keeps STRPTR apart** -> [D-STRPTRDAC](todo/open/D-STRPTRDAC.md) <!-- item:open/D-STRPTRDAC -->
 - [ ] **D-MOTORTIMI — The drive motor goes off after every DSKIO; the reference turns it off later from H.TIMI** -> [D-MOTORTIMI](todo/open/D-MOTORTIMI.md) <!-- item:open/D-MOTORTIMI -->
 
-### TIER 5 (9)
+### TIER 5 (8)
 
-- [ ] **D-COPYRUNWRITES — WRBLK run writes (one DSKIO per run), parked until the disk ROM has the bytes** -> [D-COPYRUNWRITES](todo/open/D-COPYRUNWRITES.md) <!-- item:open/D-COPYRUNWRITES -->
 - [ ] **D-DISKFULLSTAMP — A BSAVE / SAVE that fills the disk leaves 1 KB of data; the CF-3300 leaves the header** -> [D-DISKFULLSTAMP](todo/open/D-DISKFULLSTAMP.md) <!-- item:open/D-DISKFULLSTAMP -->
 - [ ] **LOAD has cells of its own and the reference's loop is per sector; the built slice is the wrong shape** -> [X-STEP-9-RE-OPENED-WITH-AN](todo/open/X-STEP-9-RE-OPENED-WITH-AN.md) <!-- item:open/X-STEP-9-RE-OPENED-WITH-AN -->
 - [ ] **D-ASCTAPESPD — An ASCII BASIC tape's load (RUN"CAS:") and SAVE ,A against the VG-8020's speed** -> [D-ASCTAPESPD](todo/open/D-ASCTAPESPD.md) <!-- item:open/D-ASCTAPESPD -->
@@ -229,8 +228,9 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [ ] **Standing budget: spend up to 20 B of main page 1 on a measured divergence without asking** -> [X-STANDING-BUDGET-JOOST-2026-09-09](todo/open/X-STANDING-BUDGET-JOOST-2026-09-09.md) <!-- item:open/X-STANDING-BUDGET-JOOST-2026-09-09 -->
 - [ ] **The negative-EXP deviation is wider than §12.9 recorded, and it is deliberate** -> [X-THE-NEGATIVE-EXP-DEVIATION-IS-WIDER](todo/open/X-THE-NEGATIVE-EXP-DEVIATION-IS-WIDER.md) <!-- item:open/X-THE-NEGATIVE-EXP-DEVIATION-IS-WIDER -->
 
-## Done (185)
+## Done (186)
 
+- [x] **D-COPYRUNWRITES — WRBLK run writes (one DSKIO per run), parked until the disk ROM has the bytes** -> [D-COPYRUNWRITES](todo/done/D-COPYRUNWRITES.md) <!-- item:done/D-COPYRUNWRITES -->
 - [x] **D-DEVRECCOUNT — A device write leaves CR / RR alone and WRBLK sends HL bytes, not HL x the record size** -> [D-DEVRECCOUNT](todo/done/D-DEVRECCOUNT.md) <!-- item:done/D-DEVRECCOUNT -->
 - [x] **D-DEVPRNOUT — `COPY X PRN` drops the file here; the CF-3300 presumably prints it** -> [D-DEVPRNOUT](todo/done/D-DEVPRNOUT.md) <!-- item:done/D-DEVPRNOUT -->
 - [x] **D-DISKVERETRY — a retried disk error reaches the handler with C = $0C | write on the CF-3300 only** -> [D-DISKVERETRY](todo/done/D-DISKVERETRY.md) <!-- item:done/D-DISKVERETRY -->

@@ -1,0 +1,13 @@
+# COPY MSXBUNSE.ROM BIG.ROM (32 KB) at MSX-DOS's A>, after WRBLK's whole sectors go out in runs (one DSKIO per
+# run of sectors that lie one after another on the disk; D-COPYRUNWRITES).
+# command: python3 -u evidence/copytime_probe.py MSXBUNSE.ROM National_CF-3300 National_CF-3300_ZEROBASDISK C-BIOS_MSX1_EU_REPACK_DISK
+#
+# Emulated seconds for the COPY line, the FDC commands issued (counted by class), and both files' entries and sha1.
+# Ours before (todo/done/D-COPYRUNWRITES.md, evidence/copyruns/AE_copy_runreads.out): 23.5-24.2 s, a DSKIO per data
+# sector, 73 writes. After: 17.5 s on the CF-3300 with our disk ROM, 15.5 s on C-BIOS; the CF-3300's own 21.8 s.
+# 72 writes: the 64 data sectors, one write command each as before, plus the directory and FAT sectors. The copy is
+# byte-identical (sha1 e89ea1e8e583 on every machine).
+
+National_CF-3300                     COPY MSXBUNSE.ROM: 21.8 s  FDC read=24 irq=18 seek=5 108=126 105=11 P3/0=1 writetrk=4 restore=4 P7/0=1 write=9 110=63   BIG.ROM attr=00 size=32768 date=2D91 time=A13B sha1=e89ea1e8e583 | MSXBUNSE.ROM attr=00 size=32768 date=2D91 time=A13B sha1=e89ea1e8e583
+National_CF-3300_ZEROBASDISK         COPY MSXBUNSE.ROM: 17.5 s  FDC read=83 seek=11 P3/0=1 writetrk=4 restore=4 P7/0=1 write=72   BIG.ROM attr=00 size=32768 date=2D91 time=A13B sha1=e89ea1e8e583 | MSXBUNSE.ROM attr=00 size=32768 date=2D91 time=A13B sha1=e89ea1e8e583
+C-BIOS_MSX1_EU_REPACK_DISK           COPY MSXBUNSE.ROM: 15.5 s  FDC read=83 seek=11 P3/0=1 writetrk=4 restore=4 P7/0=1 write=72   BIG.ROM attr=00 size=32768 date=2D91 time=A13B sha1=e89ea1e8e583 | MSXBUNSE.ROM attr=00 size=32768 date=2D91 time=A13B sha1=e89ea1e8e583

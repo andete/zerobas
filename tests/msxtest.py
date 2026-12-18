@@ -370,8 +370,21 @@ class Machine:
         fn = m.traps[m.sym["read_sector"]]
         cpu = m.cpu
         if cpu.f & 0x01:
-            raise RuntimeError("a WRITE reached dskio_calslt untrapped "
-                               "(trap fatprim_write_sector)")
+            # a write of B sectors (WRBLK's run of whole sectors): the write_sector trap in force NOW (a test may
+            # re-trap it to count), else fatprim_write_sector's, once a sector
+            wfn = m.traps.get(m.sym.get("write_sector")) or m.traps.get(m.sym.get("fatprim_write_sector"))
+            if wfn is None:
+                raise RuntimeError("a WRITE reached dskio_calslt untrapped "
+                                   "(trap fatprim_write_sector)")
+            n, de, hl = cpu.b, cpu.de, cpu.hl
+            for k in range(n):
+                cpu.de, cpu.hl = de + k, (hl + 512 * k) & 0xFFFF
+                wfn(m)
+                if cpu.f & 0x01:
+                    return
+            cpu.a = 0
+            cpu.f &= ~0x01
+            return
         n, de, hl = cpu.b, cpu.de, cpu.hl
         blit = m.traps.get(m.sym.get("P1_BLIT"))
         for k in range(n):
