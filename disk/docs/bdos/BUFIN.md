@@ -29,7 +29,7 @@ Under MSX-DOS the editing keys are:
 |---|---|
 | BS (Ctrl-H) | erases the last character (BS, space, BS on the screen) |
 | Ctrl-U, ESC | erase the whole line |
-| Ctrl-C | `^C`, and the program is stopped: MSX-DOS warm-boots to `A>` |
+| Ctrl-C | MSX-DOS's break handler (BREAKV) prints `^C` through [$535D](../fixed/535D.md) and ends the program: `A>`, or in a batch file "Terminate batch file (Y/N)?" |
 | Ctrl-P / Ctrl-N | printer echo on / off (the flag at $F23B); the key is not stored |
 | Ctrl-E, Ctrl-S | stored, and echoed as `^E` / `^S` (Ctrl-S does not pause here) |
 | Ctrl-R | nothing |

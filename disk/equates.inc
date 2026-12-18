@@ -101,6 +101,7 @@ H_DSKI          equ     $FE17   ; DSKI$
 H_COPY          equ     $FE08   ; COPY
 H_ERRP          equ     $FEFD   ; error-print hook: this ROM prints ERR 60..71
 DISKVE          equ     $F323   ; word -> a cell holding the disk-error handler's address
+BREAKV          equ     $F325   ; word -> a cell holding the Ctrl-C break handler's address (MSX-DOS sets both)
 KEY_GETPNT      equ     $F3FA   ; MSX work area GETPNT: the key buffer's get pointer (word); co_ctl reads the
                                 ; pending key through it without taking it
 PRN_ECHO        equ     $F23B   ; (1 B) the printer-echo flag: Ctrl-P 1, Ctrl-N 0

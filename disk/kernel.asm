@@ -352,6 +352,19 @@ bsv_put:
                 pop     bc
                 pop     hl
                 ret
+; f365_iord_tmpl -- body for the fixed disk-work-area slot-read stub at $F365. Reads the PPI primary-slot-select
+; register (port $A8) and returns; the disk-ROM work area's own per-char output loop CALLs this fixed address
+; (observed black-box: reader PC = $F365 itself, an executed 2-instruction stub; docs/tier2-m15-spec.md §7.2).
+; Installed at the FIXED address $F365 (the kernel calls it by that absolute address, like WA_JMPTAB) by
+; install_f365.
+; CLEAN-ROOM: IN A,(n) reading port $A8 is the documented i8255 PPI primary-slot-
+; select register (MSX2 TH ch.2 / i8255 PPI datasheet, docs/allowed-sources.md class
+; A) -- our own encoding of a public 2-instruction sequence, not read from the ROM.
+;   in: - ; out: A = primary-slot register; other registers preserved
+f365_iord_tmpl:
+                in      a, ($A8)
+                ret
+f365_iord_end:
                 ds      $4EDE - $, $00  ; pad to the $4EDE kernel veneer
                 ret                     ; $4EDE: a COMMAND.COM-load kernel entry, no body: returns at once
 ; --- more BDOS functions for $F37D (oracle; MSX2 TH BDOS table)

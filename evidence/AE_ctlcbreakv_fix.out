@@ -1,0 +1,57 @@
+# command: HBP=1 READS=0 ROWS=3 python3 -u evidence/breakctx_probe.py   (after the fix: both machines, every context)
+#          then TARGET=1 CALLS=1 HBP=1 READS=0 (where the handler's call returning to D78C lands) and
+#          python3 -u probes/disk/disk_probe_dosctl.py (the summary rows)
+
+##### the handler's call that returns to D78C (before the fix; PC, registers and stack only)
+=== CF National_CF-3300
+   TARGET step=promptc PC=535D SP=DBFE stack: D78C B0C3 C3D7 D7B0 0FC3 C3DC  AF=0344 BC=0380 DE=D612 HL=D76D IX=F45C IY=0000 A8=FF SSL=04 IFF=7
+=== ZB C-BIOS_MSX1_EU_REPACK_DISK
+   TARGET step=promptc PC=535D SP=DBFE stack: D78C B0C3 C3D7 D7B0 0FC3 C3DC  AF=0344 BC=0003 DE=D612 HL=D76D IX=006C IY=0000 A8=FF SSL=04 IFF=7
+
+##### the CF-3300 at that return point (before the fix): A = 43h, the rest as at the handler's entry
+=== CF National_CF-3300
+   AT step=promptc PC=D78C SP=DC00 stack: B0C3 C3D7 D7B0 0FC3 C3DC DC2C  AF=4344 BC=0380 DE=D612 HL=D76D IX=F45C IY=0000 A8=FF SSL=04 IFF=7
+   AT step=k1c PC=D78C SP=DC00 stack: B0C3 C3D7 D7B0 0FC3 C3DC DC2C  AF=4344 BC=4501 DE=D612 HL=D76D IX=F195 IY=DA40 A8=FF SSL=04 IFF=7
+   AT step=pausec PC=D78C SP=DC00 stack: B0C3 C3D7 D7B0 0FC3 C3DC DC2C  AF=4344 BC=4501 DE=D612 HL=D76D IX=F195 IY=DA40 A8=FF SSL=04 IFF=7
+=== ZB C-BIOS_MSX1_EU_REPACK_DISK
+   AT step=promptc PC=D78C SP=DC00 stack: B0C3 C3D7 D7B0 0FC3 C3DC DC2C  AF=0044 BC=0000 DE=D633 HL=D78E IX=006C IY=0000 A8=FF SSL=04 IFF=7
+
+##### after the fix: every context
+=== CF National_CF-3300
+   SCREEN promptc: A>DIR^C / A>
+   SCREEN typec: LINE 0099 OF A FILE LONG ENOUGH TO BE ST / OPPED WHILE IT SCROLLS / A>
+   SCREEN k1c: A>K1 / ^C / A>
+   SCREEN k8c: A>K8 / ^C / A>
+   SCREEN pausec: A>PAUSE / Strike a key when ready ^C / Terminate batch file (Y/N)?
+   SCREEN pausey: Terminate batch file (Y/N)? Y / A> / A>
+=== ZB C-BIOS_MSX1_EU_REPACK_DISK
+   SCREEN promptc: A>DIR^C / A>
+   SCREEN typec: A>TYPE BIG.TXT / ^C / A>
+   SCREEN k1c: A>K1 / ^C / A>
+   SCREEN k8c: A>K8 / ^C / A>
+   SCREEN pausec: A>PAUSE / Strike a key when ready ^C / Terminate batch file (Y/N)?
+   SCREEN pausey: Terminate batch file (Y/N)? Y / A> / A>
+
+##### after the fix: session 2 on ours (N keeps the batch, as the CF-3300; 09h output is D-OUTCTLC)
+   SCREEN pausec: A>Q / A>PAUSE / Strike a key when ready ^C / Terminate batch file (Y/N)?
+   SCREEN pausen: HELLO    TXT      38 90-05-05 / 1 file   357376 bytes free / A> / A>
+   SCREEN typec: LINE 0099 OF A FILE LONG ENOUGH TO BE ST / OPPED WHILE IT SCROLLS / A>^C / A>
+   SCREEN outplc: LINE / LINE / LINE / LINE
+   SCREEN outpc: LINE / LINE / LINE / L
+
+##### disk_probe_dosctl.py after the fix
+ROW partial  '~DIR'                 SAME
+ROW ctrlc    '^C'                   SAME
+ROW ctrlp    '^P'                   SAME
+ROW dirp     'DIR'                  SAME
+ROW ctrlp2   '^P'                   SAME
+ROW type2    'TYPE HELLO.TXT'       SAME
+ROW mkbat    'COPY CON P.BAT'       SAME
+ROW batline  'PAUSE'                SAME
+ROW batend   '^Z'                   SAME
+ROW batdone  ''                     SAME
+ROW pause    'P'                    SAME
+ROW pausec   '^C'                   SAME
+ROW pausey   'Y'                    SAME
+ROW printer  1841 B / 1841 B  SAME
+PASS: Ctrl-C / Ctrl-P at A> (every other row SAME, 0 known differences pinned)

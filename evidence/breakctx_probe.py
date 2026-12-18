@@ -28,6 +28,10 @@ reads of F000h..FFFFh after it (address, value, PC). For ours: the same state at
 
 Ours, stand-ins for a fix (Tcl at our break, no ROM bytes): STANDIN=1 enters the handler through ENASLT ($0024)
 with page 1's RAM slot; with VIAF36B=1 through $F36B / $F368 instead, as bdd_call enters the disk-error handler.
+RETAT="0x.... ..." adds breakpoints at return points in the handler (registers and stack only).
+TARGET=1 logs the PC where the handler's call that returns to D78C arrives (a condition on SP and the stack word).
+CALLS=1 logs, after each entry, the calls made to $0005, $F37D, $F1C9 and the inter-slot entries $000C / $001C / $0024 / $0030 (registers and the return word only).
+HBP=1 logs ours at the handler's entry as the CF-3300 is logged (for a build that calls the handler).
 RETPAD=1 puts $0000 under the handler's address. READS=n sets how many reads are logged after each entry.
 
     python3 -u evidence/breakctx_probe.py
@@ -134,6 +138,12 @@ proc __rd {} {
   __log [format "  R %04X=%02X pc=%04X sp=%04X" $::wp_last_address [debug read memory $::wp_last_address] [reg PC] [reg SP]]
   if {$::__n >= READS} { debug remove_watchpoint $::__wp; set ::__wp "" }
 }
+proc __call {} {
+  if {$::__cn >= 12} return
+  incr ::__cn
+  __log [format "  CALL %04X BC=%04X F=%02X SSL=%02X IFF=%d" [reg PC] [reg BC] [expr {[reg AF] & 255}] [expr {[debug read memory 0xFFFF] ^ 255}] [reg iff]]
+  __log [format "  CALL %04X C=%02X DE=%04X A=%02X HL=%04X IX=%04X IY=%04X SP=%04X ret=%04X" [reg PC] [expr {[reg BC] & 255}] [reg DE] [expr {[reg AF] >> 8}] [reg HL] [reg IX] [reg IY] [reg SP] [__w16 [reg SP]]]
+}
 proc __arm {} {
   if {$::__wp ne ""} { debug remove_watchpoint $::__wp }
   set ::__n 0
@@ -145,7 +155,27 @@ after time 30 {
   set h [__w16 [__w16 0xF325]]
   __log [format "BREAKV=%04X handler=%04X" [__w16 0xF325] $h]
   debug set_bp $h {} {
+    if {TWEAK == 1} { reg A 3 }
+    if {TWEAK == 2} { debug write memory [expr {[reg SP] + 2}] 0; debug write memory [expr {[reg SP] + 3}] 0 }
+    if {TWEAK == 3} { reg DE 0x0043 }
+    if {TWEAK == 5} { reg AF 0x0342; reg BC 0x4501 }
+    if {TWEAK == 6} { reg AF 0x0342 }
+    if {TWEAK == 7} { reg BC 0x4501 }
+    if {TWEAK == 4} {
+      set sp [reg SP]
+      debug write memory [expr {$sp + 2}] [debug read memory $sp]
+      debug write memory [expr {$sp + 3}] [debug read memory [expr {$sp + 1}]]
+      reg SP [expr {$sp + 2}]
+    }
     __state H; __arm
+    if {CALLS && ![info exists ::__cb]} {
+      set ::__cn 0
+      set ::__cb [list [debug set_bp 0x0005 {} {__call}] [debug set_bp 0xF37D {} {__call}] [debug set_bp 0xF1C9 {} {__call}] [debug set_bp 0x000C {} {__call}] [debug set_bp 0x001C {} {__call}] [debug set_bp 0x0024 {} {__call}] [debug set_bp 0x0030 {} {__call}]]
+      if {TARGET} { set ::__tc [debug set_condition {[expr {[reg SP] == 0xDBFE && [__w16 0xDBFE] == 0xD78C}]} { __state TARGET; debug remove_condition $::__tc }] }
+      foreach a {RETAT} { lappend ::__cb [debug set_bp $a {} {__state AT}] }
+      if {OWNPC} { foreach a {0xF1D3 0xF1D9 0xF1DE 0xF1E4} { lappend ::__cb [debug set_bp $a {} {__call}] } }
+    }
+    set ::__cn 0
     set ::__rsp [expr {[reg SP] + 2}]
     set ::__ra [__w16 [reg SP]]
     set ::__rid [debug set_bp $::__ra {[expr {[reg SP] == $::__rsp}]} { __state RETURNED; debug remove_bp $::__rid }]
@@ -194,10 +224,10 @@ def run(side, machine):
     if os.path.exists(log):
         os.unlink(log)
     body = COMMON + ARM_TCL.replace("READS", str(READS)) + (
-        CF_TCL if side == "CF" else
+        CF_TCL.replace("TWEAK", os.environ.get("TWEAK", "0")).replace("CALLS", "1" if os.environ.get("CALLS") else "0").replace("RETAT", os.environ.get("RETAT", "")).replace("TARGET", "1" if os.environ.get("TARGET") else "0").replace("OWNPC", "1" if side == "ZB" and os.environ.get("CALLS") else "0") if side == "CF" or os.environ.get("HBP") else
         ZB_TCL.replace("BRK", "0x%04X" % brk_at()).replace("STANDIN", "1" if os.environ.get("STANDIN") else "0")
         .replace("RETPAD", "1" if os.environ.get("RETPAD") else "0")
-        .replace("VIAF36B", "1" if os.environ.get("VIAF36B") else "0"))
+        .replace("TWEAK", os.environ.get("TWEAK", "0")).replace("VIAF36B", "1" if os.environ.get("VIAF36B") else "0"))
     orig = DS.tcl
     DS.tcl = lambda out: body.replace("{LOG}", "{" + log + "}") + orig(out)
     try:

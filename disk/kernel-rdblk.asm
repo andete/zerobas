@@ -460,15 +460,11 @@ bdd_hand:
                 and     1
                 or      c
                 ld      c, a                ; C = the code | the write bit
-                ld      hl, (DISKVE)
-                ld      e, (hl)
-                inc     hl
-                ld      d, (hl)
-                ex      de, hl              ; HL = the handler; DE = the cell + 1, as the CF-3300's
                 ld      a, b                ; A = the drive
                 ld      b, 1
                 push    bc
-                call    bdd_call            ; the handler, page 1 on RAM (disk/pageenv.asm)
+                ld      hl, (DISKVE)
+                call    vec_call            ; the handler, page 1 on RAM (disk/pageenv.asm)
                 ld      a, c                ; the answer
                 pop     bc                  ; B = 1, C = the code | write: what Ignore returns
                 dec     a

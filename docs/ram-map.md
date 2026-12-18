@@ -34,7 +34,7 @@ names the other component's BUFFER this address falls within. That
 second one is the question a per-component map cannot answer.
 
 * **basic** — 32 declared addresses in this project's own workspace `$E000..$F37F` (31 with a machine-readable width), plus **470** in the MSX standard work area at or above `$F380`.
-* **disk** — 119 declared addresses in this project's own workspace `$E000..$F37F` (114 with a machine-readable width), plus **101** in the MSX standard work area at or above `$F380`.
+* **disk** — 120 declared addresses in this project's own workspace `$E000..$F37F` (115 with a machine-readable width), plus **101** in the MSX standard work area at or above `$F380`.
 
 ## This project's own workspace (`$E000..$F37F`)
 
@@ -172,6 +172,7 @@ second one is the question a per-component map cannot answer.
 | `$F31D` | 2 B | `disk` | `FAT_FIRSTCLUS` | first cluster of the found file (word) |  |
 | `$F31F` | 4 B | `disk` | `FAT_FILESIZE` | file size in bytes (4-byte LE) |  |
 | `$F323` | 2 B | `disk` | `DISKVE` | word -> a cell holding the disk-error handler's address |  |
+| `$F325` | 2 B | `disk` | `BREAKV` | word -> a cell holding the Ctrl-C break handler's address (MSX-DOS sets both) |  |
 | `$F331` | 5 B | `disk` | `F37D_DOOR` | the $F37D target, a 5-byte CALLF door -- the CF-3300's place (5 B) |  |
 | `$F336` | 1 B | `disk` | `HOLD_F` | the console's held key: $FF while one is held, else 0 -- the CF-3300's place (1 B) |  |
 | `$F337` | 1 B | `disk` | `HOLD_K` | the held key (CONST, or console output, took it from the BIOS buffer) (1 B) |  |

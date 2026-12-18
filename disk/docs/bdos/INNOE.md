@@ -21,7 +21,7 @@ Waits for a key and returns it, without echo.
 As [DIRIN](DIRIN.md): the held key first, then the BIOS buffer, no echo. When a key is held, INNOE serves it and
 leaves the waiting one in the BIOS buffer.
 
-**Ctrl-C** is the exception: a break, not a key. Under MSX-DOS it prints `^C` and the program ends. From BASIC (a `CALL $F37D`)
+**Ctrl-C** is the exception: a break, not a key. Under MSX-DOS the break handler prints `^C` and the program ends. From BASIC (a `CALL $F37D`)
 the program ends at `Ok`, with no echo. Both are what [BUFIN](BUFIN.md) does with Ctrl-C.
 
 ## Errors

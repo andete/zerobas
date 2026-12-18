@@ -617,12 +617,10 @@ cec_done:       ld      a, (hl)
 co_c:           cp      $03
                 jp      nz, co_out          ; any other key: left in the buffer
                 call    innoe_hold          ; take the ^C
-co_brk:                                     ; `^C`, then the warm boot -- the line input's ^C
-cc_break:       ld      hl, cc_ctlc
-                call    fmt_pr
-                jp      $0000               ; the warm boot: COMMAND.COM's A> again, as bdos_dskio's
-                                            ; Abort. (Entering the handler BREAKV names, $D76D, from
-                                            ; inside the call hung after the ^C.)
+; co_brk / cc_break -- a Ctrl-C under MSX-DOS, from the line input, CONIN / INNOE or console output: MSX-DOS's
+; break handler (brk_go, disk/pageenv.asm), which echoes the `^C` itself through $535D.
+co_brk:
+cc_break:       jp      brk_go
 ; ms_blk -- HL = the block of file A (FILTAB's list): past MAXFIL is Bad file number (52), a closed one File
 ; not open (59). Clobbers DE.
 ms_blk:
@@ -671,6 +669,18 @@ dw_char:
                 or      a
                 jp      z, conout_body
                 jp      lstout_body
+bb_gtime:
+                ld      hl, 0               ; no clock: 00:00:00.00 (gtime_body's zeros)
+; --- gtime_body - the $55DB GTIME canonical entry (M22a) -------------------------
+; A := B := C := D := E := 0: the oracle's constant 00:00:00 (clockless-MSX1 default), deliberately
+; not fed by STIME's stored value (spec §5.1 r3).
+gtime_body:
+                xor     a
+                ld      b, a
+                ld      c, a
+                ld      d, a
+                ld      e, a
+                ret
                 IF ($ > FDC_WIN_LO)
 CODE_RUNS_INTO_THE_FDC_WINDOW: equ code_below_the_window_must_end_at_FDC_WIN_LO
                 ENDIF

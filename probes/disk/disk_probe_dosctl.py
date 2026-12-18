@@ -60,8 +60,9 @@ MACHINES = (("CF", "National_CF-3300"), ("ZB", os.environ.get("DOSSESSION_ZB_MAC
 # (A pin set here again would be a new KNOWN difference: its rows must DIVERGE.)
 # D-CTLCBREAKV (measured 2026-12-18, evidence/AE_dosctl_pause.out): Ctrl-C at PAUSE's wait (BDOS 01h) breaks on
 # both machines, but the CF-3300 then goes through COMMAND's break handler (BREAKV): "Terminate batch file (Y/N)?".
-# Ours does the warm boot, which forgets the batch: A>. The printer log carries the same text, so it diverges too.
-KNOWN = {"pausec", "pausey", "printer"}
+# Ours did the warm boot, which forgets the batch: A>. FIXED 2026-12-18: ours enters the handler as the CF-3300 does
+# and serves its `^C` echo at $535D (evidence/AE_breakctx.out) -- every row SAME, the three pins dropped.
+KNOWN = set()
 TYPEKEYS = "\n".join([
     "proc typekeys {s} {",
     "  if {[string index $s 0] eq \"^\"} {",

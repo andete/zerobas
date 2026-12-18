@@ -54,6 +54,7 @@ entry).
 | $50D5 | [SELDSK](bdos/SELDSK.md) | the MSX-DOS kernel calls it for this BDOS function |
 | $50E0 | [BUFIN](bdos/BUFIN.md) | the MSX-DOS kernel calls it for this BDOS function: the line routine |
 | $5183 | [the kernel's CR LF](fixed/5183.md) | fixed entry: MSX-DOS's disk-error handler calls it after the answer |
+| $535D | [the break handler's `^C`](fixed/535D.md) | fixed entry: MSX-DOS's Ctrl-C break handler calls it with A = 03 |
 | $53A7 | [CONOUT](bdos/CONOUT.md) | the MSX-DOS kernel calls it for this BDOS function: the worker the shell's output goes through (TAB expansion, the column) |
 | $543C | [CONST](bdos/CONST.md) | the MSX-DOS kernel calls it for this BDOS function |
 | $5445 | [CONIN](bdos/CONIN.md) | the MSX-DOS kernel calls it for this BDOS function |

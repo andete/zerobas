@@ -1,4 +1,4 @@
-- [ ] **D-CTLCBREAKV — a Ctrl-C break under MSX-DOS does the warm boot; the CF-3300 goes through BREAKV**
+- [x] **D-CTLCBREAKV — a Ctrl-C break under MSX-DOS does the warm boot; the CF-3300 goes through BREAKV**
       (Found 2026-12-18 by D-CONINCTLC: Ctrl-C at PAUSE in a batch.)
       🎚️ TIER 3 — a batch can't be stopped: after ^C ours is back at A> without "Terminate batch file (Y/N)?",
         and the batch's state is lost. Every ^C path shares cc_break: BUFIN, CONIN / INNOE, and console output's ^C.
@@ -49,3 +49,21 @@
         with page 1 on RAM through F36Bh, IFF = 0; `^C` already printed; expected not to return).
       ➡️ NEXT: carve 6 B; implement; dosctl's three pinned rows should go SAME; run dosctl, bufinctl, ctlout, dosctlc,
         dossession, bdos, the disk-error suites (bdd_hand changes).
+      🔍 **THE DESIGN WAS HALF RIGHT (2026-12-18):** entering the handler through bdd_call's road was right; printing
+        `^C` first was wrong. Ours then asked "Terminate batch file (Y/N)?" outside a batch. Black-box, registers and
+        stack only ([AE_ctlcbreakv_fix.out](../../evidence/AE_ctlcbreakv_fix.out)): the handler's first call goes to
+        $535D in the disk ROM with A = 03, and on the CF-3300 it comes back with A = 43h and everything else kept. It is
+        the handler's own `^C` echo; the CF-3300's ROM prints nothing before the handler. In ours $535D was the middle
+        of SFIRST's page-1 copy, which copied 32 bytes over COMMAND.COM's data. The Tcl stand-in had worked only by
+        accident: its leftover DE sent that copy elsewhere.
+      🔨 **FIXED (2026-12-18):** cc_break is `jp brk_go` (disk/pageenv.asm): BREAKV's handler through vec_call /
+        bdd_call, then `rst $00` for one that returns. No `^C` of our own. A pinned $535D, ctl_echo
+        (disk/kernel-console.asm): A printed through cinl_echo (caret + letter), A := the letter, BC / DE / HL kept.
+        vec_call is shared with bdd_hand (the disk-error handler). The room came from the dropped `^C` print and
+        string, ms_filo's refusal sharing kernel-console's "Bad file mode" exit, and moves: the GTIME block below the
+        FDC window, dsm_p1_pre after dsm_p1_post (which now ends exactly at $535D), and the $F365 template and the
+        `^C` string to other pads. Net 0 B in every full region. Docs: [535D.md](../../disk/docs/fixed/535D.md).
+        MEASURED: every context's screen as the CF-3300's (prompt, CONIN, INNOE, PAUSE, Y, N); dosctl 14/14 SAME,
+        its three pins dropped; dosctlc 6/6 SAME; bufinctl 11 SAME, ctlout, dossession 31/31, BDOS acceptance 53/53,
+        Disk BASIC acceptance 35/35, dosbasic, phydioerr, fat_error_disposition, diskbasic copy, unit 111.
+        🔮 Predicted the bdd_call road would be enough: MISS, the `^C` owner was the gap.

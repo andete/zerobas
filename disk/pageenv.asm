@@ -106,8 +106,6 @@ wzp_c28:                                    ; (an FCB's cluster cache := HL / 0 
                 ld      (ix+31), a
                 ld      (WRBLK_CURVALID), a
                 ret
-cc_ctlc:        db      "^C", 0             ; no CR LF: the warm-started COMMAND.COM starts its own line
-                                            ; (with CR LF a blank row more than the CF-3300)
 ; cinl_echo -- conin_line_body's echo of a STORED key (E): a control key shows as caret + letter (^E, ^S),
 ; under MSX-DOS and under Disk BASIC alike as on the CF-3300; TAB and printable keys as they are.
 cinl_echo:
@@ -150,6 +148,22 @@ img_inval:
                 xor     a
                 ld      (IMG_ST), a
                 ret
+; vec_call -- HL = a handler vector's cell (DISKVE's or BREAKV's): its handler through bdd_call below, HL = the
+; handler and DE = the cell + 1, the registers the CF-3300 enters both handlers with. Clobbers DE, HL.
+; brk_go: a Ctrl-C break under MSX-DOS (cc_break, disk/runtime.asm): BREAKV's handler, entered as the CF-3300
+; enters it: every page RAM, interrupts off, nothing printed yet. The handler echoes `^C` through $535D (ctl_echo,
+; disk/kernel-console.asm) and ends the program itself: the warm start, or in a batch "Terminate batch file (Y/N)?"
+; (N ends the program and keeps the batch). It never returned on the CF-3300; one that does gets the warm boot.
+; Evidence: evidence/AE_breakctx.out.
+brk_go:
+                ld      hl, (BREAKV)
+                call    vec_call
+                rst     $00                 ; page 0 is RAM under MSX-DOS: the warm boot
+vec_call:
+                ld      e, (hl)
+                inc     hl
+                ld      d, (hl)
+                ex      de, hl
 ; bdd_call -- bdos_dskio's call into MSX-DOS's disk-error handler, entered as on the references (every page RAM; the
 ; handler's own BDOS calls may switch page 1 through $F368 / $F36B and leave it on RAM): $F36B puts page 1 on RAM and
 ; returns into the handler, whose RET goes to $F368, which puts the disk ROM back and returns to the caller. Both are
@@ -161,19 +175,6 @@ bdd_call:
                 ex      (sp), hl            ; the handler's RET: page 1 back to the disk ROM
                 push    hl                  ; $F36B's RET: into the handler
                 jp      $F36B
-; f365_iord_tmpl -- body for the fixed disk-work-area slot-read stub at $F365. Reads the PPI primary-slot-select
-; register (port $A8) and returns; the disk-ROM work area's own per-char output loop CALLs this fixed address
-; (observed black-box: reader PC = $F365 itself, an executed 2-instruction stub; docs/tier2-m15-spec.md §7.2).
-; Installed at the FIXED address $F365 (the kernel calls it by that absolute address, like WA_JMPTAB) by
-; install_f365.
-; CLEAN-ROOM: IN A,(n) reading port $A8 is the documented i8255 PPI primary-slot-
-; select register (MSX2 TH ch.2 / i8255 PPI datasheet, docs/allowed-sources.md class
-; A) -- our own encoding of a public 2-instruction sequence, not read from the ROM.
-;   in: - ; out: A = primary-slot register; other registers preserved
-f365_iord_tmpl:
-                in      a, ($A8)
-                ret
-f365_iord_end:
 ; hold_get -- the console's held key (const_body, disk/runtime.asm): Z: A = the key, the hold emptied; NZ: none
 ; held (A clobbered). Other registers kept.
 hold_get:
@@ -183,10 +184,6 @@ hold_get:
                 ld      (HOLD_F), a
                 ld      a, (HOLD_K)
                 ret
-; filo_mode -- ms_filo's refusal (disk/kernel-chanout.asm): PRINT # to a file that is not open for output.
-filo_mode:
-                ld      a,61                ; Bad file mode
-                jp      hk_err_exit
                 ds      $41EF - $, $00      ; pad
 k_41EF:                                     ; $41EF: BDOS $0C CPMVER canonical entry
 ; cpmver_body -- BDOS $0C CPMVER. Entered only by `jp` from the BDOS dispatch.

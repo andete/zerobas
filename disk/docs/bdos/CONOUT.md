@@ -42,7 +42,7 @@ Before each character, CONOUT looks at the keyboard, as CP/M's console output do
 
 | Key pending | What happens |
 |---|---|
-| Ctrl-C, or CTRL+STOP | `^C`, then the program is stopped: MSX-DOS warm-boots to `A>` |
+| Ctrl-C, or CTRL+STOP | as at [BUFIN](BUFIN.md): MSX-DOS's break handler prints `^C` and ends the program |
 | Ctrl-S | output pauses until the next key; that key is eaten (Ctrl-C as that key stops the program) |
 | STOP alone | nothing: output does not pause |
 | any other key | stays in the buffer for the program |

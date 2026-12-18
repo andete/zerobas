@@ -105,6 +105,9 @@ mfl_n:
                 call    ms_blk              ; HL = the block; raises 52 / 59
                 ld      a,(hl)
                 cp      4
+; filo_mode: Bad file mode when NZ; also ms_filo's refusal (disk/kernel-chanout.asm), which jumps here with NZ:
+; PRINT # to a file that is not open for output.
+filo_mode:
                 ld      a,61                ; Bad file mode
                 jp      nz,hk_err_exit
                 push    hl
@@ -260,19 +263,6 @@ skip_as:
 ; (the directory sector is not needed after the match). The real DTA waits in P1_DEST (dskio's bounce
 ; word; no dskio runs during the fill). The CF-3300 put the entry at $4200 in that case, zerobas $FF.
 ;   pre:  in HL = the matched entry (kept)     post: clobbers A, BC, DE, HL
-dsm_p1_pre:
-                ld      de, (DOS_DTAPTR)
-                ld      (P1_DEST), de       ; the real DTA
-                ld      de, FAT_MBUF + 256  ; the directory buffer's other half
-                or      a
-                sbc     hl, de              ; CF: the entry is in the first half
-                add     hl, de              ; HL back (the carry is the sbc's)
-                jr      c, dpp_set
-                dec     d                   ; FAT_MBUF (+256 - 256)
-setdta_cache_body:                          ; $F23D := DE (runtime DTA pointer; the $5058 entry's body)
-dpp_set:
-                ld      (DOS_DTAPTR), de    ; the fill goes to the scratch
-                ret
 dsm_p1_post:
                 ld      hl, (DOS_DTAPTR)    ; the scratch
                 ld      de, (P1_DEST)       ; the real DTA
@@ -312,17 +302,31 @@ dsm_p1_post:
 ; CHSNS/CHGET inter-slot primitives as conin_line_body / conout_body.
 ; Clean-room: published CONST/CONIN/INNOE contracts (map.grauw.nl) + our own pg0_mainrom_in/out
 ; inter-slot path; no stock routine internals decoded.
-bb_gtime:
-                ld      hl, 0               ; no clock: 00:00:00.00 (gtime_body's zeros)
-; --- gtime_body - the $55DB GTIME canonical entry (M22a) -------------------------
-; A := B := C := D := E := 0: the oracle's constant 00:00:00 (clockless-MSX1 default), deliberately
-; not fed by STIME's stored value (spec §5.1 r3).
-gtime_body:
-                xor     a
-                ld      b, a
-                ld      c, a
-                ld      d, a
+                ds      $535D - $, $00  ; entry at $535D
+k_535D:
+; ctl_echo -- $535D: MSX-DOS's break handler echoes its `^C` here (A = 03): the control character A printed as caret
+; + letter, as the console shows control characters. Out: A = the letter (A + $40); BC, DE, HL kept.
+; Measured on the CF-3300 with A = 03 only (registers at the entry and at the return point).
+; Evidence: evidence/AE_breakctx.out.
+ctl_echo:
+                push    de
                 ld      e, a
+                call    cinl_echo           ; E < $20: `^`, then E := E + $40 (disk/pageenv.asm)
+                ld      a, e
+                pop     de
+                ret
+dsm_p1_pre:
+                ld      de, (DOS_DTAPTR)
+                ld      (P1_DEST), de       ; the real DTA
+                ld      de, FAT_MBUF + 256  ; the directory buffer's other half
+                or      a
+                sbc     hl, de              ; CF: the entry is in the first half
+                add     hl, de              ; HL back (the carry is the sbc's)
+                jr      c, dpp_set
+                dec     d                   ; FAT_MBUF (+256 - 256)
+setdta_cache_body:                          ; $F23D := DE (runtime DTA pointer; the $5058 entry's body)
+dpp_set:
+                ld      (DOS_DTAPTR), de    ; the fill goes to the scratch
                 ret
 login_body:
                 ld      a, (DRVCNT)         ; DRVCNT = $F347 = logical-drive count
