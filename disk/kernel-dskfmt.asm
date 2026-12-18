@@ -135,8 +135,7 @@ fs_fat:
 fmt_track:
                 push    de
                 call    fdc_prep            ; DI, drive A, side E, motor, settle
-                call    fdc_seek            ; to track D
-                call    fdc_wp_chkrdy
+                call    fdc_seekrdy         ; to track D; not ready: Cy
                 jr      c, ftk_done
                 call    fmt_buf
                 push    hl                  ; the image again for Write Track

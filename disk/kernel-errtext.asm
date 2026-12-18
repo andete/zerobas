@@ -12,23 +12,11 @@ ms_pard:
                 ld      a,e
                 cp      2
                 jp      c,mpd_ret
-                inc     hl
-                ld      a,(hl)
-                dec     hl
-                cp      ':'
+                call    drv_pfx
                 jp      nz,mpd_ret
-                ld      a,(hl)
-                and     $DF                 ; upper case
-                sub     'A'
-                cp      2
-                jp      nc,fbp_baddrv       ; not A: or B: one character and `:` (Q:, 1:, C:): Bad drive
-                                            ; name, as the CF-3300 and the NMS 1200 answer (evidence/AE_namescout.out)
-                inc     a
                 push    af
                 call    mpd_div
                 pop     af
-                inc     hl
-                inc     hl
                 dec     e
                 dec     e
                 jp      ms_iy2
@@ -250,13 +238,11 @@ dskio_ext:
                 pop     af
                 push    af
                 call    c, img_inval        ; a write: the image first
-                pop     af
                                             ; the last sector must fit 16 bits, then dskio
 ; dxe_wrap -- dskio_ext's tail: a transfer whose last sector DE + B - 1 (B 0: 256) does not fit 16 bits is
 ; refused before any sector: A 2 (not ready), Cy, B as asked, as the reference (disk/docs/bios/DSKIO.md, Errors).
 ; Evidence: evidence/XDSK6_run1.out.
 dxe_wrap:
-                push    af
                 push    hl
                 ld      a, b
                 dec     a

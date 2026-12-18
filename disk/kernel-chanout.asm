@@ -446,8 +446,7 @@ msn_open:
                 ld      (hl),d
                 call    ff_name
                 jr      c,msn_out           ; a new file: made as an output one; an old one is kept
-                call    set_first
-                call    hfr_copy            ; LOF
+                call    fs_copy             ; LOF
                 jr      msn_made
 msn_ap:
                 call    ff_name             ; APPEND: the file must exist

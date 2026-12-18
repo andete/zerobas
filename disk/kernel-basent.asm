@@ -485,13 +485,8 @@ fdc_seek:
                 jp      fdc_cmd         ; fdc_restore's store
 ; fcb_size_keep -- FCB (IX) +16..19 := BDOS_WRBYTES, the file's size so far. Clobbers BC, DE, HL, F.
 fcb_size_keep:
-                push    ix
-                pop     de
-                ld      hl, 16
-                add     hl, de
-                ex      de, hl              ; DE = FCB+16
-                ld      hl, BDOS_WRBYTES
-                jp      copy4
+                ld      de, BDOS_WRBYTES
+                jp      fcb16_de
 ; dev_seek -- RDBLK's positioning (k47b2_body): a file goes to k47b2_seek. CON reads typed lines: the
 ; transfer loop's byte source becomes dnb (k47b2_nextbyte), through BDOS_BYTESLEFT +3 = $80 + the index in the
 ; line held in FAT_MBUF (+1 its length, 0: none yet); no whole-sector run (RDBLK_BUFPOS 512, BYTESLEFT +2 0).

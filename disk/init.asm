@@ -431,10 +431,10 @@ set_ramad:
                 or      c                   ; | PP
                 or      $80                 ; | expanded flag (bit 7)
 sr_store:
-                ld      (RAMAD0 + 0), a     ; page 0
-                ld      (RAMAD0 + 1), a     ; page 1
-                ld      (RAMAD0 + 2), a     ; page 2
-                ld      (RAMAD0 + 3), a     ; page 3
+                ld      h, a
+                ld      l, a
+                ld      (RAMAD0 + 0), hl    ; pages 0 and 1
+                ld      (RAMAD0 + 2), hl    ; pages 2 and 3
                 ; --- the $F348 DRVTBL +1..+15 on every host -----------------------
                 ; The CF-3300's own values: +1 the reserved top, +3 the $4030 work area, +5 / +7 / +9
                 ; its three buffers ($EF95 / $ED95 / $EB95), +11 0, +15 $AA. zerobas keeps no buffer

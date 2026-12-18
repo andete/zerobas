@@ -543,8 +543,7 @@ frg_pass:
 ; ASCII LOAD / MERGE on FCB #0): +26 the first cluster, +16..19 the size, the block's
 ; read-ahead cleared and +6 at the last index, then one byte read ahead. Clobbers A, BC, DE, HL.
 din_open:
-                call    set_first           ; +26 := the first cluster
-                call    hfr_copy            ; the size into +16..19 (kernel.asm)
+                call    fs_copy             ; +26 := the first cluster, +16..19 := the size
                 call    din_take            ; nothing held (HL = its cell)
                 inc     hl
                 inc     hl
@@ -988,6 +987,23 @@ fbf_empty:
 fbp_baddrv:
                 ld      a, 62               ; Bad drive name
                 jr      fbf_raise
+; drv_pfx -- HL at "X:": Z, A = the drive (1, 2), HL past it; not A: / B: raises 62. Else NZ, A = (HL+1), cp ':'.
+drv_pfx:
+                inc     hl
+                ld      a,(hl)
+                dec     hl
+                cp      ':'
+                ret     nz
+                ld      a,(hl)
+                and     $DF
+                sub     'A'
+                cp      2
+                jr      nc,fbp_baddrv
+                inc     a
+                inc     hl
+                inc     hl
+                cp      a
+                ret
 ; fb_parse -- parse_disk_fcb: an optional "X:" (A / B, case-insensitive; else 62), then fb_83 (falls into it).
 ; out CF = a malformed name (fb_fname raises 56).
 fb_parse:
@@ -996,20 +1012,9 @@ fb_parse:
                 ld      a, (hl)
                 cp      '"'
                 jr      z, fb_83            ; an empty name: fb_83's CF (Bad file name); the byte past it is stale
-                inc     hl
-                ld      a, (hl)
-                dec     hl
-                cp      ':'
+                call    drv_pfx
                 jr      nz, fb_83           ; not "X:": a bare name
-                ld      a, (hl)
-                call    hkn_up
-                sub     'A'
-                cp      2
-                jr      nc, fbp_baddrv      ; not A / B (a '@' wraps to $FF)
-                inc     a                   ; A: 1, B: 2
                 ld      (DISK_FCB_NAME - 1), a
-                inc     hl
-                inc     hl                  ; past "X:" -- into fb_83
 ; fb_83 -- build_83_name (basic/fcbname-body.inc): HL = the name, `"`- or NUL-ended -> DISK_FCB_NAME,
 ; 11 bytes, blank-padded, the typed case kept; `*` fills its field with `?`; an illegal character (bn_badchars in
 ; fcbname-body.inc) or a second `.` is CF; a name full at 8 goes on into the extension; an extension full at 3

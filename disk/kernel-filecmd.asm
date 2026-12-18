@@ -59,17 +59,8 @@ hkk_done:
 hk_name:
                 call    fb_fname            ; the old name; HL past it
                 push    hl                  ; hkn_done's slot (the new name's start goes in at AS)
-                call    skip_sp             ; skip blanks before `AS`
-hkn_a:
-                call    hkn_up
-                cp      'A'
+                call    skip_as             ; `AS`, blanks before it skipped
                 jr      nz,hkn_noas
-                inc     hl
-                ld      a,(hl)
-                call    hkn_up
-                cp      'S'
-                jr      nz,hkn_noas
-                inc     hl
                 ex      (sp),hl             ; the new name's text starts here: into the slot
                 ; An open old file is 64 and outranks the new name's 65 (CF-3300). The open check reads only the
 ; channel rows' FCB names, so its order against the find does not matter.

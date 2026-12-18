@@ -608,7 +608,7 @@ cec_inc:        inc     (hl)
                 jr      cec_done
 cec_zero:       ld      (hl), 0
 cec_done:       ld      a, (hl)
-                jp      dbf_out             ; conout_emit_e's pops (bios_in's order)
+                jp      dirioin_done        ; page 0 back, EI, the pops
 co_c:           cp      $03
                 jp      nz, co_out          ; any other key: left in the buffer
                 call    innoe_body          ; take the ^C
@@ -778,8 +778,6 @@ conout_emit_e:
                 call    bios_in             ; no interrupt while the BIOS is half-mapped
                 ld      a, (CONOUT_CHAR)
                 call    $00A2               ; CHPUT - emit A; preserves all registers
-                call    pg0_mainrom_out     ; restore page 0
-                ei
                 jp      ce_col              ; the column rule (ce_col) and this routine's exit: A := the
                                             ; updated column. A JP, not a call: no deeper on the stack than
                                             ; before -- a `call` here (2 B more) broke calculus.dsk's boot loader

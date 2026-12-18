@@ -280,10 +280,7 @@ dta_put_cnt:
 fdc_write_phys:
                 call    fdc_prep        ; DI, select, two attempts
 fdc_wp_attempt:
-                call    fdc_seek        ; seek to target track
-                ; An EMPTY drive must fail a write the way it fails a read: the seek's
-                ; type-I status carries NOT READY (docs/spec-basic-diskerr.md).
-                call    fdc_wp_chkrdy   ; CY, A=2 when the drive is not ready
+                call    fdc_seekrdy     ; seek; CY, A=2 when the drive is not ready
                 jr      c, fdc_io_done
                 ; issue write-sector and transfer the data
                 ld      a, CMD_WRITE
@@ -759,6 +756,9 @@ wrblk_off24:
                 ld      a, e
                 ld      (WRBLK_REC + 2), a
                 ret
+; fdc_seekrdy -- seek, then fdc_wp_chkrdy: the write path's and Write Track's first two steps.
+fdc_seekrdy:
+                call    fdc_seek
 ; fdc_wp_chkrdy -- the write path's NOT READY test. Out: Cy and A = 2 when not ready, else NC.
 fdc_wp_chkrdy:
                 ld      a, (FDC_STATUS)

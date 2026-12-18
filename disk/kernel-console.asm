@@ -125,16 +125,8 @@ mfl_item:
                 ld      ix,$521C            ; GETBYT: E = the width
                 call    CALBAS
                 push    de
-                call    skip_sp
-                and     $DF
-                cp      'A'
+                call    skip_as
                 jr      nz,mfl_syn
-                inc     hl
-                ld      a,(hl)
-                and     $DF
-                cp      'S'
-                jr      nz,mfl_syn
-                inc     hl
                 call    ms_strvar           ; DE = the variable
                 jp      nz,mls_tm           ; not a string
                 pop     bc                  ; C = the width
@@ -248,6 +240,19 @@ mls_tm:
                 ld      a,13                ; Type mismatch
 hdg_raise:
                 jp      hk_err_exit         ; A = the code; never returns
+; skip_as -- blanks, then `AS` in either case: Z and HL past it; NZ: not there.
+skip_as:
+                call    skip_sp
+                and     $DF
+                cp      'A'
+                ret     nz
+                inc     hl
+                ld      a,(hl)
+                and     $DF
+                cp      'S'
+                ret     nz
+                inc     hl
+                ret
 
 ; dsm_p1_pre / dsm_p1_post: SFIRST / SNEXT's 33-byte entry may land in a DTA in page 1, where a
 ; byte-by-byte or overlapping-LDIR fill (dsm_found) would write into this ROM. So the fill goes to a
