@@ -53,9 +53,9 @@ COMMAND.COM searches with $80 and leaves hidden and system files out of DIR itse
 report them as not found. Disk BASIC never sets bit 7: FILES does not list them, and OPEN, KILL and NAME
 give "File not found".
 
-Measured on the CF-3300, the same on ours: [FCB functions and commands](../../../evidence/AE_fcbhid.out) ·
-[Disk BASIC](../../../evidence/AE_basfcbhid.out) · [probe](../../../evidence/fcbhid_probe.py) ·
-[its program](../../../evidence/fcbhid.asm).
+Measured on the CF-3300, the same on ours: [FCB functions and commands](https://github.com/andete/zerobas/blob/ea33ef396a2b/evidence/AE_fcbhid.out) ·
+[Disk BASIC](https://github.com/andete/zerobas/blob/ea33ef396a2b/evidence/AE_basfcbhid.out) · [probe](https://github.com/andete/zerobas/blob/ea33ef396a2b/evidence/fcbhid_probe.py) ·
+[its program](https://github.com/andete/zerobas/blob/ea33ef396a2b/evidence/fcbhid.asm).
 
 ## The extent
 
