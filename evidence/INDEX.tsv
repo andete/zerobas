@@ -1494,6 +1494,7 @@ evidence/GP_font.out	8225c836da1c				unknown
 evidence/GP_run1.out	8225c836da1c				unknown	
 evidence/GP_run2.out	8225c836da1c				unknown	
 evidence/GRPHDR_run1.out	5e40a4d92ff5				unknown	
+evidence/HOLDCELL_run.out		probes/disk/disk_probe_diff.py	capture --at 0x0200 --arm-check-val 0x6e --settle 40 --machine stock|ours --mem 0x02FF:0x301 --diska <holdcell disk>	stock	stated	file
 evidence/IL_run1.out	2c4b2dd66fea				unknown	
 evidence/IM_run1.out	712a2cc346fc				unknown	
 evidence/IM_run2.out	712a2cc346fc				unknown	
@@ -1543,7 +1544,7 @@ evidence/OUTDLPHOLD_run1.out	5e40a4d92ff5	evidence/outdlp_probe.py			inferred	ci
 evidence/PE_run1.out	0727a5cfea96				unknown	
 evidence/PE_run2.out	0727a5cfea96				unknown	
 evidence/PE_run3.out	0727a5cfea96				unknown	
-evidence/PG0SVC_run.out		evidence/pg0svc_run.py	<pg0svc disk> MACHINE 60 | grep -v IX=0038		stated	file
+evidence/PG0SVC_run.out	d2a2e7fc2587	evidence/pg0svc_run.py	<pg0svc disk> MACHINE 60 | grep -v IX=0038		stated	file
 evidence/PHYDIO_review1.md	bdc7b881c196				n/a	
 evidence/PHYDIO_review3.md	f5b62e04bbf1				n/a	
 evidence/PHYDIO_review4.md	6a5788ca2d95				n/a	
@@ -3947,7 +3948,7 @@ evidence/peephole_catalog.py	501bc2673c60				n/a
 evidence/peephole_jr.py	469a82030423				n/a	
 evidence/peephole_scan.py	469a82030423				n/a	
 evidence/peephole_sweep.py	ff976cf2f06e				n/a	
-evidence/pg0svc_run.py					n/a	
+evidence/pg0svc_run.py	d2a2e7fc2587				n/a	
 evidence/pinguard.py	e09be74d0812				n/a	
 evidence/pinstale_fast1.out	874942675319	tools/run_gates.py	--static		stated	file
 evidence/pinstale_fast2.out	874942675319	tools/run_gates.py	--static		stated	file

@@ -15,4 +15,8 @@
       [`DIRIO54_run.out`](../../evidence/DIRIO54_run.out), the last section). So the hold lives with the disk ROM's
       console code, not in MSXDOS.SYS. Ours has no hold, so ours returns "X" there; the gated rows keep the buffer
       empty during BDOS output so they compare $5454 alone.
+      📏 **WHERE THE HOLD LIVES (2026-12-18, [HOLDCELL_run.out](../../evidence/HOLDCELL_run.out), probes/disk/holdcell.asm):**
+        on the CF-3300 CONST moves the key from the BIOS buffer to $F337 and sets $F336 = $FF; DIRIO answers the
+        held key and clears $F336. Both bytes are unused in zerobas (docs/ram-atlas.md: no zerobas reader or
+        writer), so the hold can sit at the CF-3300's own place -- a RAM-placement decision (Joost's).
 
