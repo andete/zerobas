@@ -13,6 +13,26 @@ Copies a file, or every file matching a pattern, under a new name: `COPY "source
 
 The copy gets the same bytes and the source's date. A wildcard source copies every match.
 
+The copy goes through BASIC's free RAM, from the end of the arrays (STREND) up to 536 bytes under the top of BASIC's
+stack (STKTOP), as on the CF-3300. Each pass reads as much of the source as fits, then writes it.
+
+```mermaid
+sequenceDiagram
+    participant B as BASIC
+    participant A as Source drive (A:)
+    participant D as Destination drive (B:)
+    B->>D: open check
+    loop until the file is copied
+        B->>A: read a buffer full
+        B->>D: write it (the first pass makes the file)
+    end
+    B->>A: back to the source
+```
+
+On a machine with one drive, A: and B: are two diskettes in the same drive, so every arrow above that changes drive
+is a swap prompt. A file up to the buffer's size takes 4 prompts, as on the CF-3300 (6 for a 25 KB file). The same
+name on the other drive is not a copy onto itself.
+
 ## Errors
 
 | Situation | Error |
@@ -32,6 +52,9 @@ The copy gets the same bytes and the source's date. A wildcard source copies eve
 ## Evidence
 
 [the COPY page, with its measurements](https://github.com/andete/zerobas/blob/62bf6fe9a651/docs/keywords/COPY.md)
+
+- [the swap prompts by file size](../../../evidence/AE_copyab_swaps.out) and [with two diskettes](../../../evidence/AE_copyab2_twodisks.out)
+- [where the CF-3300 keeps the buffer](../../../evidence/AE_copyram_cf.out)
 
 ## Not yet measured
 

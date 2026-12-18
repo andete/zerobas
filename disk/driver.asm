@@ -393,6 +393,13 @@ rp_rom:
                 call    conout_body
                 pop     de
                 jr      rp_rom
+; mtoff — MTOFF. Contract: disk/docs/bios/MTOFF.md (MSX2 TH). Clears the National control latch:
+; deselects the drive and drops the motor line.
+mtoff:
+                xor     a
+                ld      (FDC_CTRL), a
+                ret
+
                 ds      $4462 - $, $00      ; pad up to the pinned FOPEN dir-fill entry
                 jp      fopen_fill_body     ; real FOPEN dir-fill (fat.asm)
 ; dta_put -- store A at (RDBLK_DST) and advance it: the block reads' one store. A DTA in
@@ -504,21 +511,6 @@ gdp_ext:
                 pop     hl
                 ret
 
-; choice — CHOICE, the format menu. Contract: disk/docs/bios/CHOICE.md. The text is choice_txt
-; (kernel-date.asm), the CF-3300's as a program is handed it (oracle): 82 bytes, CR LF first,
-; ",double track" with no space, CR LF CR LF last.
-choice:
-                ld      hl, choice_txt
-                ret
-
-
-; mtoff — MTOFF. Contract: disk/docs/bios/MTOFF.md (MSX2 TH). Clears the National control latch:
-; deselects the drive and drops the motor line.
-mtoff:
-                xor     a
-                ld      (FDC_CTRL), a
-                ret
-
 ; bdos_entry — BDOS dispatcher (written into the SYSTEM sysvar by INIT).
 ; CP/M-compatible calling convention (MSX2 TH, MSX-DOS BDOS conventions):
 ;   in:  C = call number, DE = FCB pointer (for FCB calls)
@@ -613,6 +605,15 @@ rr_at_size:
                 ret     nz
                 ld      a, (ix+35)
                 cp      (ix+18)
+                ret
+; ms_close -- the file at PTRFIL closed: its block's mode := 0, PTRFIL := 0. Out A = 0, HL = 0.
+ms_close:
+                ld      hl,(PTRFIL)
+                xor     a
+                ld      (hl),a
+                ld      h,a
+                ld      l,a
+                ld      (PTRFIL),hl
                 ret
                 ds      $4558 - $, $00      ; anchor the canonical address
                 ret                         ; $4558: a COMMAND.COM-load kernel entry, no body: returns at once
@@ -773,6 +774,13 @@ fdc_seekrdy:
                 ret     z
                 ld      a, 2
                 scf
+                ret
+; dbuf_drop -- forget the held sector unwritten (BASENT's trampoline overwrites FAT_DBUF; the
+; unclosed file's last sector is lost there, as ruled). HL kept.
+dbuf_drop:
+                xor     a
+                ld      (DBUF_DIRTY), a
+                ld      (DBUF_DIRTY+1), a
                 ret
                 ds      $461D - $, $00      ; pad up to the pinned $461D FMAKE-worker entry
 k_461D:                                     ; $461D: BDOS $16 FMAKE canonical entry

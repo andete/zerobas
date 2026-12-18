@@ -30,58 +30,6 @@ fcb16_de:
                 add     hl, bc
                 ex      de, hl              ; DE = the FCB's size, +16
                 jp      copy4
-; set_first -- the row's DOUT_FIRST := FAT_FIRSTCLUS (HL = it on return). Shared by hk_frnd and hk_fapp.
-set_first:
-                ld      hl, (FAT_FIRSTCLUS)
-set_hl_first:                               ; (dk_clus: HL = FWR_FIRST)
-                ld      (ix+DOUT_FIRST), l
-                ld      (ix+DOUT_FIRST+1), h
-                ret
-
-; toupper_cmp -- flags of upper(A) against upper((HL)). Names keep the typed case, and
-; `COPY "a.txt" TO "A.TXT"` is a self-copy: compared byte-wise it would delete the source and copy
-; from its freed chain.
-toupper_cmp:
-                call    toupper
-                ld      c,a
-                ld      a,(hl)
-                call    toupper
-                cp      c
-                ret
-; fcb_ix / fcb_drv -- under MSX-DOS an FCB function follows the FCB's own drive: the CF-3300 asks
-; "Insert diskette for drive B:" for `DIR B:MSX*.*`, then for `DIR A:..` (measured). The DOS
-; kernel's FCB copy (DE $DA40) arrives with drive byte $80 + the named drive ($80 the default, $81 A:,
-; $82 B:); DK_FCB_DRV (mnt_keep's input to dsel_bdos) is otherwise written only by BASIC's parser. Each
-; BDOS FCB body calls one of these at its head, before anything can mount: FOPEN, FCLOSE, FMAKE, FDEL,
-; FREN, FSIZE, SFIRST, RDSEQ / WRSEQ, RDRND / WRRND, RDBLK / WRBLK, WRZER and SNEXT (its DE is the search
-; FCB the DOS kernel kept from SFIRST, so an FCB call on the other drive in between does not move the
-; search; the CF-3300 asks for the search's drive again, measured). Not SETRND (no disk access). A
-; drive past B: is stored as it is and dsel_bdos's DOS arm leaves the selection alone.
-; With the BIOS in page 0 (BASIC; a $F37D call) nothing is written: DK_FCB_DRV stays BASIC's.
-; GETALLOC (no FCB) takes its drive from E (getalloc_body).
-;   in  DE = the FCB. out (fcb_ix) IX = DE. Clobbers AF only.
-; Evidence: evidence/AE_xd_snext_scr.out, evidence/drvb_probe.py.
-fcb_ix:
-                push    de
-                pop     ix
-fcb_drv:
-                in      a, ($A8)
-                and     3                   ; page 0's primary slot: 0 = the BIOS (dsel_bdos's test)
-                ret     z                   ; BASIC: DK_FCB_DRV is its parser's
-                ld      a, (de)
-                and     $7F                 ; $80 + n from the DOS kernel -> n: 0 default, 1 A:, 2 B:
-                                            ; DK_FCB_DRV := it AND the drive selected there, so a call that
-                                            ; does not mount asks for its drive, as the CF-3300
-; dsel_keep -- fcb_drv's tail under MSX-DOS: DK_FCB_DRV := A (the FCB's drive code), then
-; dsel_bdos (the swap prompt) with HL / DE / BC kept: fcb_drv's callers hold the FCB in DE. (IX: dsel_bdos's DOS
-; path keeps it -- img_inval saves it; CHPUT, CHGET and innoe_body do not touch it.) Reached by `jp` from fcb_drv.
-dsel_keep:
-                ld      (DK_FCB_DRV), a
-                push    hl
-                push    de
-                push    bc
-                call    dsel_bdos
-                jp      dbf_out             ; pop bc / de / hl, ret
 ; --- ig_dpb: init_gate's DPBLIST tail -------------------------------------------
 ; ig_dpb -- DPBLIST ($F355) := the drive-A DPB: $F195 as the CF-3300 at N = 0; one byte lower only at N = 473,
 ; where $F1A7 (its last byte) is the claim's. The CF-3300 moves its DPB by N (measured); ours stays put
@@ -143,13 +91,6 @@ rh_flush:
                 pop     de
                 pop     bc
                 ret
-; dbuf_drop -- forget the held sector unwritten (BASENT's trampoline overwrites FAT_DBUF; the
-; unclosed file's last sector is lost there, as ruled). HL kept.
-dbuf_drop:
-                xor     a
-                ld      (DBUF_DIRTY), a
-                ld      (DBUF_DIRTY+1), a
-                ret
 ; swr_pos -- SEQWRITE positions itself from ITS FCB on every call, as WRBLK does
 ; (bdos_seqwrite_body ran wrblk_fcbstate just before: FAT_FIRSTCLUS / FAT_FILESIZE from
 ; +26 / +16..19). WRFIRST := +26, WRBYTES := the size, WRBLK_CURSEC := n, the sector the
@@ -210,15 +151,6 @@ new_taken:
                 pop     hl
                 ld      (FWR_DIRSEC), hl
                 ret
-; ms_close -- the file at PTRFIL closed: its block's mode := 0, PTRFIL := 0. Out A = 0, HL = 0.
-ms_close:
-                ld      hl,(PTRFIL)
-                xor     a
-                ld      (hl),a
-                ld      h,a
-                ld      l,a
-                ld      (PTRFIL),hl
-                ret
 ; bsv_chk -- BSAVE's range check, before the file is made: an end below the start, or a RAM save that starts
 ; below $8000 (a ,S save of VRAM may start anywhere), is Illegal function call, as the CF-3300 and the NMS 1200
 ; answer (evidence/AE_namescout.out). Returns when the range is good.
@@ -236,10 +168,6 @@ bsv_chk:
                 ret     nc
 bsv_fc:
                 jp      fc_if_cy            ; CF = 1 on both ways in: Illegal function call
-; ms_cvi -- H.CVI: ms_cv with C = 2 (disk/kernel-rdblk.asm).
-ms_cvi:
-                ld      c,2
-                jp      ms_cv
 ; dnb_z -- a ^Z from CON (dnb, disk/runtime.asm): first on its line it is the last byte delivered, the line's
 ; LF echoed (not delivered), and +24 := $BF; after other keys it is an ordinary key. E = its index.
 dnb_z:

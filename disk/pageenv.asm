@@ -183,6 +183,10 @@ hold_get:
                 ld      (HOLD_F), a
                 ld      a, (HOLD_K)
                 ret
+; filo_mode -- ms_filo's refusal (disk/kernel-chanout.asm): PRINT # to a file that is not open for output.
+filo_mode:
+                ld      a,61                ; Bad file mode
+                jp      hk_err_exit
                 ds      $41EF - $, $00      ; pad
 k_41EF:                                     ; $41EF: BDOS $0C CPMVER canonical entry
 ; cpmver_body -- BDOS $0C CPMVER. Entered only by `jp` from the BDOS dispatch.

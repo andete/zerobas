@@ -110,6 +110,9 @@ DISK_BUILD      equ     1   ; D-FATENG Option 2: the shared FAT body
                 db      DISK_FAT_IMAGE_IS_NOT_THREE_SECTORS_BELOW_WBUF
     ENDIF
     ; Drive B's image is the CF-3300's too: three sectors right under IMG_ST, which sits right under A's.
+    IF COPY_OTHERDRV - COPY_LEFT - 3
+                db      COPY_OTHERDRV_IS_NOT_THE_BYTE_AFTER_COPY_LEFT
+    ENDIF
     IF FAT_IMG_B + 3 * 512 - IMG_ST
                 db      DISK_B_IMAGE_IS_NOT_THREE_SECTORS_BELOW_IMG_ST
     ENDIF

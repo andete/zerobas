@@ -370,11 +370,9 @@ fmg_nib:
                 add     hl,hl
                 rl      e
                 rl      d
-                jr      c,fmg_ovf2
                 add     hl,hl
                 rl      e
-                rl      d                   ; 4x
-                jr      c,fmg_ovf2
+                rl      d                   ; 4x: no carry, at most 10 digits make x < 10^9 < 2^30 here
                 pop     bc
                 add     hl,bc
                 ex      de,hl
@@ -399,9 +397,6 @@ fmg_next:
                 djnz    fmg_dig
                 exx                         ; CF = 0 (both ways in leave it clear)
                 ret
-fmg_ovf2:
-                pop     bc
-                pop     bc                  ; x, discarded
 fmg_ovf:
                 scf
                 ret
@@ -415,27 +410,28 @@ fmg_ovf:
 ;   out: A = 0 source not found (ERR 53) / 1 copied / 2 mount, full or I-O
 ;        (load_error) / 3 refused (ERR 5)
 ;
-; The order is forced: mount; hand a wildcard source to hkc_resolve, which runs this same path once per
-; match; refuse a self-copy (measured, ERR 5); `fat_find` the source first -- it records the entry location
-; in FWR_DIRSEC/FWR_DIROFF, which the destination's create must own afterwards -- and stash its first
-; cluster and size, because the destination's delete and create clobber FAT_FIRSTCLUS/FAT_FILESIZE through
-; fat_find; delete an old destination (the reference overwrites); create the new one and reset the write
-; cursor exactly as fat_io_create does; reopen the source; then per sector read, clamp to what is left, and
-; flush. The read iterator (FAT_CURCLUS/FAT_CLUSSEC) and the write cursor (FWR_*) are disjoint cells;
-; FAT_DBUF is the one shared buffer (main's buffer and ours are one address).
+; The order is forced: select the source's drive and mount it; hand a wildcard source to hkc_resolve, which
+; runs this same path once per match; refuse a self-copy (the same name on the same logical drive, measured,
+; ERR 5); `fat_find` the source -- it records the entry location in FWR_DIRSEC/FWR_DIROFF, which the
+; destination's create must own afterwards -- and keep its stamp and size (COPY_LEFT, counted down), and open
+; it for reading. Then pass by pass: read whole sectors of the source into BASIC's free RAM, select the
+; destination's drive, make the destination on the first pass (delete an old one, as the reference
+; overwrites; create it and reset the write cursor as fat_io_create does), and write what was read, the last
+; sector clamped to the size. Across the two logical drives of one physical drive each select is a swap
+; prompt, in the CF-3300's order and number (evidence/AE_copyab_swaps.out); on one logical drive the selects
+; are silent. The read iterator (FAT_CURCLUS/FAT_CLUSSEC) and the write cursor (FWR_*) are disjoint cells,
+; and nothing on the destination's side moves the iterator.
 hkc_body:
-                call    fat_mount
+                call    hkc_other           ; the source's drive first
                 jp      c,hkc_io            ; A = 2
                 ; a '?' source goes to hkc_resolve: one match copies (`A1.*` / `A1.T?T`), no match is 53, two or more copy
                 ; every match
                 ; Evidence: evidence/copywild_run6.out.
                 ld      hl,COPY_SRC
-                ld      b,11
-hkc_wild:       ld      a,(hl)
-                cp      '?'                 ; pdfcb turns '*' into '?'s too
+                ld      bc,11
+                ld      a,'?'               ; pdfcb turns '*' into '?'s too
+                cpir
                 jp      z,hkc_resolve
-                inc     hl
-                djnz    hkc_wild
 hkc_fill:
                 ; ...and every '?' in the destination takes the source's character at that position, for a plain source too,
                 ; as the CF-3300: `COPY "A1.TXT" TO "H?.TXT"` makes H1.TXT.
@@ -450,6 +446,12 @@ hkc_df:         ld      a,(de)
 hkc_dk:         inc     hl
                 inc     de
                 djnz    hkc_df
+                ld      a,(COPY_OTHERDRV)   ; the same name on the other drive is no self-copy (a drive
+                ld      c,a                 ; code's bit 1: 2 = B:, 0 / 1 = A:)
+                ld      a,(DK_FCB_DRV)
+                xor     c
+                and     2
+                jr      nz,hkc_differ
                 ld      b,11                ; compare backwards from where hkc_df left HL / DE
 hkc_same:       dec     hl
                 dec     de
@@ -470,38 +472,71 @@ hkc_differ:     ld      hl,COPY_SRC
                 call    copy4               ; (its ldir leaves B = 0)
                 ld      hl,FAT_FIRSTCLUS    ; first cluster + 32-bit size in one block copy
                 ld      de,COPY_CLUS        ; both pairs are 2 + 4 contiguous bytes
-                ld      c,6                 ; (guarded below)
+                ld      c,5                 ; (guarded below); the size's top byte is COPY_OTHERDRV's
                 ldir
     IF (FAT_FILESIZE - FAT_FIRSTCLUS - 2) or (COPY_LEFT - COPY_CLUS - 2)
                 db      HKC_BLOCK_COPY_NEEDS_CLUS_THEN_SIZE_CONTIGUOUS
     ENDIF
+                call    fat_open            ; the read iterator at the source's start (fat_find's FAT_FIRSTCLUS)
+                ld      a,1                 ; FWR_BYTES' top byte (0 for any floppy file) is 1 until the
+                ld      (FWR_BYTES+3),a     ; destination is made: its wr_reset clears it
+; One pass: read what fits of the source into BASIC's free RAM, then write it to the destination. Across the
+; two logical drives each part selects its own (hkc_other: the swap prompt), as the CF-3300 does: B: (the open
+; check), A:, then B: / A: per pass (evidence/AE_copyab_swaps.out). The buffer runs from STREND to 536 bytes under
+; STKTOP, the CF-3300's bound (evidence/AE_copyram_cf.out), in whole sectors.
+hkc_chunk:
+                ld      hl,(STREND)
+hkc_rd:         push    hl                  ; read until the next sector would pass the bound or the chain ends
+                ld      de,512+536          ; (a last pass may take a slack sector of the last cluster: the
+                add     hl,de               ; writes stop at the size)
+                ex      de,hl
+                ld      hl,(STKTOP)
+                sbc     hl,de               ; Cy: past the bound (the add left Cy = 0)
+                pop     hl
+                jr      c,hkc_rdd
+                push    hl
+                call    frs_to              ; the next sector to HL; Cy: the chain ended
+                pop     hl
+                jr      c,hkc_rde
+                inc     h
+                inc     h
+                jr      hkc_rd
+hkc_rde:        inc     l                   ; the chain ended: marked in the end's low byte (the writes
+                                            ; compare page bytes only)
+hkc_rdd:        push    hl                  ; [the end of what was read]
+                call    hkc_other           ; the destination's drive
+                jr      c,hkc_e2
+                ld      a,(FWR_BYTES+3)
+                or      a
+                jr      z,hkc_made
                 call    fat_delete          ; an old destination; Cy = 1 "none" is fine
                 ld      hl,DISK_FCB_NAME
                 call    fat_dir_create
-                jr      c,hkc_iojp
+                jr      c,hkc_e2
                 call    wr_reset            ; also FWR_BUFLEN := 0: a fresh destination
-                ld      hl,(COPY_CLUS)
-                ld      (FAT_FIRSTCLUS),hl
-                call    fat_open
-hkc_loop:
-                ld      hl,(COPY_LEFT)
-                ld      a,(COPY_LEFT+2)
-                or      h
-                or      l
-                jr      z,hkc_fin
-                call    fat_read_file_sector    ; -> FAT_DBUF
-                jr      c,hkc_fin           ; chain ended before the size did:
-                                            ; stamp what arrived
-                ld      de,512
+hkc_made:       ld      hl,(STREND)
+hkc_wr:         pop     de
+                push    de
+                ld      a,d                 ; the reads advance in whole pages from STREND: the page bytes
+                cp      h                   ; tell where they ended
+                jr      z,hkc_wrd
+                ld      de,FAT_DBUF
+                ld      bc,512
+                ldir
+                push    hl                  ; [the next sector's data]
+                ld      de,512              ; n = 512, the last sector clamped to what is left
                 ld      hl,(COPY_LEFT)
                 ld      a,(COPY_LEFT+2)
                 or      a
-                jr      nz,hkc_n            ; >= 65536 left: a whole sector
-                sbc     hl,de               ; (Cy = 0: the `or a`)
+                jr      nz,hkc_n            ; >= 65536 left
+                or      h
+                or      l
+                jr      z,hkc_lastq         ; the size is reached (a slack sector read past it is dropped)
+                sbc     hl,de               ; (Cy = 0: the `or`)
                 add     hl,de               ; HL = left again, Cy = left < 512
-                jr      nc,hkc_n            ; >= 512 left: a whole sector
+                jr      nc,hkc_n
                 ld      d,h
-                ld      e,l                 ; the tail: n = left
+                ld      e,l
 hkc_n:          ld      (FWR_BUFLEN),de     ; (HL = left on every way here)
                 or      a
                 sbc     hl,de
@@ -512,13 +547,24 @@ hkc_n:          ld      (FWR_BUFLEN),de     ; (HL = left on every way here)
 hkc_nb:         ld      hl,(FWR_BYTES)      ; FWR_BYTES += n
                 add     hl,de
                 ld      (FWR_BYTES),hl
-                jr      nc,hkc_fl
+                jr      nc,hkc_nc
                 ld      hl,FWR_BYTES+2
                 inc     (hl)
-hkc_fl:         call    fat_flush_data_sector   ; allocates/extends, writes FAT_DBUF
-                jr      c,hkc_iojp
-                jr      hkc_loop
-hkc_fin:        call    fat_dir_update      ; true size + first cluster
+hkc_nc:         call    fat_flush_data_sector   ; allocates/extends, writes FAT_DBUF
+                pop     hl
+                jr      nc,hkc_wr
+hkc_e2:         pop     hl
+hkc_e1:         jp      hkc_io              ; A = 2
+hkc_wrd:        pop     de
+                ld      a,(STREND)
+                cp      e
+                jr      nz,hkc_last         ; the source's chain ended in this pass: the copy is done (a chain
+                call    hkc_other           ; shorter than the size stamps what arrived)
+                jp      nc,hkc_chunk        ; back to the source's drive
+                jr      hkc_e1
+hkc_lastq:      pop     hl
+                pop     hl
+hkc_last:       call    fat_dir_update      ; true size + first cluster
 hkc_iojp:
                 jp      c,hkc_io
                 ; the CF-3300's COPY carries the source's time/date to the destination (a source dated 0 copies as 0), where
@@ -531,7 +577,17 @@ hkc_iojp:
                 call    copy4
                 call    fdir_wrback         ; FAT_MBUF to FWR_DIRSEC once more
                 jr      c,hkc_iojp
+                call    hkc_other           ; across drives the CF-3300 ends on the source's
+                jr      c,hkc_iojp
                 ld      a,1                 ; copied
+                ret
+hkc_xch:        ld      hl,DK_FCB_DRV
+                ld      de,COPY_OTHERDRV
+                ld      a,(de)
+                ld      b,(hl)
+                ld      (hl),a
+                ld      a,b
+                ld      (de),a
                 ret
 
 ; hkc_resolve -- copy every root entry the '?' source matches, as the CF-3300 does. The reference walks the
@@ -575,11 +631,10 @@ hkm_ent:        call    srch_entry          ; HL = the cursor's entry
                 jr      z,hkm_end           ; $00 = end of directory
                 cp      $E5
                 jr      z,hkm_next          ; deleted entry
-                push    hl
-                ld      hl,2                ; the frame, past HL
+                ex      de,hl
+                ld      hl,0                ; the frame
                 add     hl,sp
                 ex      de,hl               ; DE = the source pattern
-                pop     hl
                 push    hl
                 call    name_cmp            ; trashes A, BC, DE, HL
                 ld      a,(hl)              ; on a MATCH name_cmp has walked all 11

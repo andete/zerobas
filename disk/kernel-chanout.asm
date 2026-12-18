@@ -333,12 +333,6 @@ close_size_upd:
                 sbc     a,a                 ; A = $00 success / $FF failure
                 ret
 
-; ix_fwr_first -- FWR_FIRST := the row's DOUT_FIRST (HL = it).
-ix_fwr_first:
-                ld      l,(ix+DOUT_FIRST)
-                ld      h,(ix+DOUT_FIRST+1)
-                ld      (FWR_FIRST),hl
-                ret
 root_pos_ix:
                 ld      a, (ix+25)
 root_pos:

@@ -41,7 +41,7 @@ disk kernel-basent.asm unused frnd_update_size
 disk kernel-basent.asm unused hsy_boot
 disk kernel-basent.asm unused mb_5e10
 disk kernel-chanout.asm unused close_size_upd
-disk kernel-chanrand.asm unused dsel_keep
+disk kernel-errtext.asm unused dsel_keep
 disk kernel-chanrand.asm unused k_5C11
 disk kernel-console.asm unused auxin_body
 disk kernel-console.asm unused auxout_body

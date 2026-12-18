@@ -453,6 +453,40 @@ k56_sp:
                 ld      bc, 0
                 scf                         ; Z from the compare, Cy
                 ret
+; fcb_ix / fcb_drv -- under MSX-DOS an FCB function follows the FCB's own drive: the CF-3300 asks
+; "Insert diskette for drive B:" for `DIR B:MSX*.*`, then for `DIR A:..` (measured). The DOS
+; kernel's FCB copy (DE $DA40) arrives with drive byte $80 + the named drive ($80 the default, $81 A:,
+; $82 B:); DK_FCB_DRV (mnt_keep's input to dsel_bdos) is otherwise written only by BASIC's parser. Each
+; BDOS FCB body calls one of these at its head, before anything can mount: FOPEN, FCLOSE, FMAKE, FDEL,
+; FREN, FSIZE, SFIRST, RDSEQ / WRSEQ, RDRND / WRRND, RDBLK / WRBLK, WRZER and SNEXT (its DE is the search
+; FCB the DOS kernel kept from SFIRST, so an FCB call on the other drive in between does not move the
+; search; the CF-3300 asks for the search's drive again, measured). Not SETRND (no disk access). A
+; drive past B: is stored as it is and dsel_bdos's DOS arm leaves the selection alone.
+; With the BIOS in page 0 (BASIC; a $F37D call) nothing is written: DK_FCB_DRV stays BASIC's.
+; GETALLOC (no FCB) takes its drive from E (getalloc_body).
+;   in  DE = the FCB. out (fcb_ix) IX = DE. Clobbers AF only.
+; Evidence: evidence/AE_xd_snext_scr.out, evidence/drvb_probe.py.
+fcb_ix:
+                push    de
+                pop     ix
+fcb_drv:
+                in      a, ($A8)
+                and     3                   ; page 0's primary slot: 0 = the BIOS (dsel_bdos's test)
+                ret     z                   ; BASIC: DK_FCB_DRV is its parser's
+                ld      a, (de)
+                and     $7F                 ; $80 + n from the DOS kernel -> n: 0 default, 1 A:, 2 B:
+                                            ; DK_FCB_DRV := it AND the drive selected there, so a call that
+                                            ; does not mount asks for its drive, as the CF-3300
+; dsel_keep -- fcb_drv's tail under MSX-DOS: DK_FCB_DRV := A (the FCB's drive code), then
+; dsel_bdos (the swap prompt) with HL / DE / BC kept: fcb_drv's callers hold the FCB in DE. (IX: dsel_bdos's DOS
+; path keeps it -- img_inval saves it; CHPUT, CHGET and innoe_body do not touch it.) Reached by `jp` from fcb_drv.
+dsel_keep:
+                ld      (DK_FCB_DRV), a
+                push    hl
+                push    de
+                push    bc
+                call    dsel_bdos
+                jp      dbf_out             ; pop bc / de / hl, ret
                 ds      $75A5 - $, $00
                 ret                     ; $75A5: a kernel entry with no body: returns at once
 
@@ -580,12 +614,8 @@ ws_walk:
                 jr      z, ws_at
                 push    hl                  ; [the cluster]
                 push    de
-                call    fat_next_cluster    ; HL := its link (clobbers A/BC/DE)
+                call    fnc_eoc             ; HL := its link; Cy: the end of the chain (clobbers A/BC/DE)
                 pop     de
-                ld      a, l                ; CF iff HL >= $0FF8 (the end of the chain)
-                add     a, 8
-                ld      a, h
-                adc     a, $F0
                 jr      nc, ws_ok           ; < $0FF8: a real link
                 pop     hl                  ; the chain ENDS after this cluster
                 ld      (FAT_CURCLUS), hl
@@ -829,10 +859,16 @@ mc_lp:
                 dec     hl
                 djnz    mc_lp
                 ret
-; hl_cmp_eoc / hl_cmp_de -- HL - DE for the flags (Cy = HL below); hl_cmp_eoc compares with $0FF8, the first
-; end-of-chain value.
-hl_cmp_eoc:
-                ld      de, $0FF8
+; fnc_eoc -- HL := cluster HL's link (fat_next_cluster: clobbers A/BC/DE); Cy iff it is $0FF8 or more, the end of
+; the chain.
+fnc_eoc:
+                call    fat_next_cluster
+                ld      a, l
+                add     a, 8
+                ld      a, h
+                adc     a, $F0
+                ret
+; hl_cmp_de -- HL - DE for the flags (Cy = HL below).
 hl_cmp_de:                                  ; also zb_host_cmp's tail
                 or      a
                 sbc     hl, de
@@ -870,6 +906,18 @@ dnb_line:
                 ld      (hl), $80
                 ld      e, d
                 ret
+; ms_cvi -- H.CVI: ms_cv with C = 2 (disk/kernel-rdblk.asm).
+ms_cvi:
+                ld      c,2
+                jp      ms_cv
+; choice — CHOICE, the format menu. Contract: disk/docs/bios/CHOICE.md. The text is choice_txt
+; (kernel-date.asm), the CF-3300's as a program is handed it (oracle): 82 bytes, CR LF first,
+; ",double track" with no space, CR LF CR LF last.
+choice:
+                ld      hl, choice_txt
+                ret
+
+
                 ds      $77B8 - $, $00
                 ret                     ; $77B8: a kernel entry with no body: returns at once
 ; --- the RANDOM record engine's chain walk (own code) ---
@@ -907,11 +955,7 @@ frl_have:
                 dec     hl
                 ld      (GP_CLIDX), hl      ; one step fewer to walk
                 ld      hl, (GP_CLUS)
-                call    fat_next_cluster    ; HL = the next cluster, from the image (no read to fail)
-                ld      a, l
-                add     a, 8
-                ld      a, h
-                adc     a, $F0              ; CF iff HL >= $0FF8: the end of the chain
+                call    fnc_eoc             ; HL = the next cluster, from the image (no read to fail); Cy: the end
                 jr      nc, frl_have        ; a real cluster
                 ; the chain ends: extend it by GP_CLIDX + 1 clusters. Every mark and link dirties the RAM
                 ; image only and the FAT goes out at the channel's CLOSE (img_flush), as the CF-3300 issues no
@@ -954,6 +998,10 @@ fcb_rs:
                 ret     nz
                 ld      e, RECSIZE
                 ret
+; hkc_other -- the other of source / destination: the two drive codes trade places (DK_FCB_DRV is the one in use)
+; and fat_mount selects it. Across drives that is the swap prompt; on one logical drive the mount is kept, silent.
+hkc_other:      call    hkc_xch
+                jp      fat_mount
                 ds      $782B - $, $00
 ; --- contract bodies (stubs; filled in milestone 4; added as each veneer lands) ---
 ; k_47B2 -- faithful Random Block Read (tier2-m31-rdblk-randrecord-spec.md §3). The kernel's $27 RDBLK

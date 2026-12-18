@@ -53,6 +53,12 @@ fdl_marked:
 fat_free_chain:
 fdl_free:
                 ; stop on a non-data cluster (clus < 2, or >= $FF8 end-of-chain).
+    IF DISK_BUILD
+                push    hl
+                call    hl_isdata           ; Cy: not 2 .. $0FF7 (disk/kernel.asm; clobbers DE)
+                pop     hl
+                jr      c, fdl_done
+    ELSE
                 ld      a, l
                 and     $FE
                 or      h
@@ -64,6 +70,7 @@ fdl_free:
                 cp      $F8
                 jr      nc, fdl_done        ; clus >= $FF8 -> end-of-chain, stop
 fdl_isdata:
+    ENDIF
                 push    hl                  ; save the current cluster
                 call    fat_next_cluster    ; HL = next cluster (uses FSECTOR_BUF)
                 ex      (sp), hl            ; [next]; HL = current cluster

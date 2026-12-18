@@ -644,10 +644,8 @@ wshrink_walk:
                 or      e
                 jr      z, wshrink_atlast   ; consumed keep_clusters-1 steps -> HL = last-to-keep
                 ld      (WRBLK_KEEPCNT), de
-                call    fat_next_cluster
-                call    hl_cmp_eoc
-                add     hl, de              ; restores HL; carries iff HL < $0FF8 (the fdel loop's idiom)
-                jr      c, wshrink_walk     ; at EOC the chain is shorter than expected: stop defensively
+                call    fnc_eoc             ; Cy: the end of the chain
+                jr      nc, wshrink_walk    ; at EOC the chain is shorter than expected: stop defensively
 wshrink_atlast:
                 ; HL = the cluster to keep as the file's new (and only surviving) tail.
                 push    hl

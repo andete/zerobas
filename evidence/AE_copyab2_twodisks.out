@@ -1,0 +1,15 @@
+# command: python3 -u evidence/copyab2_probe.py 1 8 64 100 > evidence/AE_copyab2_twodisks.out
+#
+CF K=  1 (   254 B)  INSERTS 4  A: BIG 255 B2 False  B: B2 255 BIG False  SAME BYTES
+ZB K=  1 (   254 B)  INSERTS 4  A: BIG 255 B2 False  B: B2 255 BIG False  SAME BYTES
+CF K=  8 (  2032 B)  INSERTS 4  A: BIG 2033 B2 False  B: B2 2033 BIG False  SAME BYTES
+ZB K=  8 (  2032 B)  INSERTS 4  A: BIG 2033 B2 False  B: B2 2033 BIG False  SAME BYTES
+CF K= 64 ( 16256 B)  INSERTS 4  A: BIG 16257 B2 False  B: B2 16257 BIG False  SAME BYTES
+ZB K= 64 ( 16256 B)  INSERTS 4  A: BIG 16257 B2 False  B: B2 16257 BIG False  SAME BYTES
+CF K=100 ( 25400 B)  INSERTS 6  A: BIG 25401 B2 False  B: B2 25401 BIG False  SAME BYTES
+ZB K=100 ( 25400 B)  INSERTS 6  A: BIG 25401 B2 False  B: B2 25401 BIG False  SAME BYTES
+
+# The same probe on the disk ROM before the fix (e84b50cb6, run in an isolated worktree), CF-3300 rows as above:
+ZB K=  8 (  2032 B)  INSERTS 1  A: BIG 2033 B2 False  B: B2 None BIG False  DIFFER
+ZB K=100 ( 25400 B)  INSERTS 1  A: BIG 25401 B2 False  B: B2 None BIG False  DIFFER
+# One insert (B:, the open check), then BIG looked for on diskette B: File not found, no B2 made.

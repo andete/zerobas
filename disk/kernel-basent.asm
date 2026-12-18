@@ -130,6 +130,16 @@ bf_end:
 ; hkm_io -- hkm_out with A = 2.
 hkm_io:         ld      a,2
                 jp      hkm_out
+; toupper_cmp -- flags of upper(A) against upper((HL)). Names keep the typed case, and
+; `COPY "a.txt" TO "A.TXT"` is a self-copy: compared byte-wise it would delete the source and copy
+; from its freed chain.
+toupper_cmp:
+                call    toupper
+                ld      c,a
+                ld      a,(hl)
+                call    toupper
+                cp      c
+                ret
                 ds      $5E10 - $, $00
 ; $5E10 is an entry point mb.dsk's boot code calls; on the VG-8020 + NMS 1200 it starts BASIC and
 ; AUTOEXEC.BAS runs without a date question. It falls into basent_body, the boot-loader restart,

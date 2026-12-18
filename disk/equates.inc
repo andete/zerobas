@@ -479,6 +479,9 @@ DSK_STAMP       equ     $F31B   ; (2)
 ; Evidence: evidence/copyslow_overlay_plan.md.
 WRBLK_REC       equ     $F2C4   ; the 24-bit BYTE offset of the next write (3 bytes)
 WRBLK_RECSEC    equ     $F2C7   ; wrblk_seek's sector-in-cluster (1 B)
+; COPY_OTHERDRV -- Disk BASIC COPY: the drive code of whichever of source / destination is not in DK_FCB_DRV (they
+; trade places at each swap). The byte after COPY_LEFT, in COPY's own stash (asserted in disk.asm).
+COPY_OTHERDRV   equ     $EFE5   ; DISK-ONLY: the other drive code (1 B)
 COPY_STAMP      equ     WRBLK_REC ; $F2C4..$F2C7 (WRBLK_REC..WRBLK_RECSEC, asserted in disk.asm): Disk BASIC COPY's SOURCE time/date (+22..25), carried to the
                                   ; destination as the CF-3300 does. Borrowed: only DOS WRBLK uses
                                   ; these 4 bytes, and it never runs inside a BASIC COPY (4 B)

@@ -1,0 +1,56 @@
+# command: python3 -u evidence/copyram_probe.py 100 > evidence/AE_copyram_cf.out
+#
+# National_CF-3300, K=100 (25400 B), COPY typed at 140 s
+RUN 800E-D65E 22097 B  25401 writes
+RUN D7C9-D874   172 B 12608016 writes
+RUN DC65-DC65     1 B      2 writes
+RUN DC6C-DC6C     1 B      2 writes
+RUN DD6E-DD6E     1 B      1 writes
+RUN DD75-DD75     1 B      1 writes
+RUN DF93-F194  4610 B   8610 writes
+RUN F196-F1A7    18 B     36 writes
+RUN F1AB-F1BC    18 B     36 writes
+RUN F1BF-F1C1     3 B    690 writes
+RUN F1C5-F1C7     3 B     55 writes
+RUN F23C-F246    11 B     64 writes
+RUN F2B8-F2C4    13 B     90 writes
+RUN F2DC-F2FF    36 B    392 writes
+RUN F302-F303     2 B      4 writes
+RUN F306-F306     1 B      5 writes
+RUN F309-F30C     4 B      9 writes
+RUN F336-F336     1 B     12 writes
+RUN F33F-F33F     1 B     25 writes
+RUN F355-F358     4 B     10 writes
+RUN F3DC-F3DE     3 B   1762 writes
+RUN F3E7-F3E8     2 B   8082 writes
+RUN F3F6-F3FB     6 B  13211 writes
+RUN F416-F416     1 B      2 writes
+RUN F41C-F41D     2 B      2 writes
+RUN F41F-F435    23 B     23 writes
+RUN F55E-F57A    29 B     45 writes
+RUN F58D-F5E2    86 B    140 writes
+RUN F5E5-F5F6    18 B     52 writes
+RUN F5F8-F5FB     4 B     10 writes
+RUN F661-F661     1 B    877 writes
+RUN F663-F665     3 B     11 writes
+RUN F668-F668     1 B      1 writes
+RUN F678-F67C     5 B     21 writes
+RUN F698-F69A     3 B      9 writes
+RUN F69D-F69E     2 B      4 writes
+RUN F6AA-F6AA     1 B      1 writes
+RUN F6AF-F6B2     4 B     12 writes
+RUN F6BC-F6BD     2 B      4 writes
+RUN F7F8-F7F9     2 B      6 writes
+RUN F864-F870    13 B     28 writes
+RUN FBB2-FBC8    23 B    569 writes
+RUN FBCA-FBCD     4 B    544 writes
+RUN FBD9-FC3F   103 B  84037 writes
+RUN FC9B-FC9B     1 B      4 writes
+RUN FC9E-FC9F     2 B  12122 writes
+RUN FCA2-FCA3     2 B  12122 writes
+RUN FCA6-FCA8     3 B   1284 writes
+RUN FCAA-FCAA     1 B      1 writes
+RUN FCC8-FCC8     1 B  12178 writes
+RUN FFFF-FFFF     1 B  12178 writes
+PTR STREND=800E STKTOP=D877 MEMSIZ=DC5F HIMEM=DE77
+rc=0

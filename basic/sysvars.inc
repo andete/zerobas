@@ -2592,7 +2592,7 @@ CSR_ON          equ     $FAFD   ; 1 while the cursor is shown, else 0 (1 B)
 ; FAT_FIRSTCLUS/FAT_FILESIZE.
 COPY_SRC        equ     $EFD5   ; DISK-ONLY: the source's 11-byte 8.3 name field
 COPY_CLUS       equ     $EFE0   ; DISK-ONLY: the source's first cluster (word)
-COPY_LEFT       equ     $EFE2   ; DISK-ONLY: bytes still to copy (4-byte LE)
+COPY_LEFT       equ     $EFE2   ; DISK-ONLY: bytes still to copy (3-byte LE; a floppy file is under 16 MB)
 ; read_line's marshalling to the readline tenant. RL_HL / RL_ROW0 / RL_COL0 hold the
 ; editor's state at the prompt, so they sit in MSX2-only bytes of the MSX1 RS2IQ block
 ; (XSAVE / YSAVE on an MSX2; constant 0 on the VG-8020) rather than in the DEF FN

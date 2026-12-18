@@ -166,9 +166,11 @@ evidence/AE_concol_calc.out	70f2575be2db				unknown
 evidence/AE_concol_cap.out	70f2575be2db				unknown	
 evidence/AE_concol_cap2.out	70f2575be2db				unknown	
 evidence/AE_concol_diskcorpus.out	5d295b775647				unknown	
-evidence/AE_copyab_swaps.out		evidence/copyab_probe.py	1 8 32 64 100 120		stated	file
+evidence/AE_copyab2_twodisks.out		evidence/copyab2_probe.py	1 8 64 100 > evidence/AE_copyab2_twodisks.out		stated	file
+evidence/AE_copyab_swaps.out	ef4c28522804	evidence/copyab_probe.py	1 8 32 64 100 120		stated	file
 evidence/AE_copymotor.out	cccb729e7547	scratchpad/copytime_probe.py			stated	file
 evidence/AE_copynoto.out	76396df6e716				unknown	
+evidence/AE_copyram_cf.out		evidence/copyram_probe.py	100 > evidence/AE_copyram_cf.out		stated	file
 evidence/AE_copyslots.out	09e6555721c2	scratchpad/copytime_probe.py			stated	file
 evidence/AE_copyslots_nms.out	c2c109e9ea42			Philips_VG_8020	unknown	
 evidence/AE_copyslow_aprime.out	d378568caf4b				unknown	
@@ -1244,7 +1246,7 @@ evidence/AE_xd_rdseq_scr.out	a664371722d1				unknown
 evidence/AE_xd_snext.out	5676597d7e2f				unknown	
 evidence/AE_xd_snext_fix.out	f7d5a7e25469				unknown	
 evidence/AE_xd_snext_fix_scr.out	f7d5a7e25469				unknown	
-evidence/AE_xd_snext_scr.out	5676597d7e2f	evidence/drvb_probe.py			inferred	cite:disk/kernel-chanrand.asm
+evidence/AE_xd_snext_scr.out	5676597d7e2f	evidence/drvb_probe.py			inferred	cite:disk/kernel-errtext.asm
 evidence/AE_xdfmt3_first.out	0f1de6086048				unknown	
 evidence/AE_xdsk3_disk.out	d52d11ebe91c				unknown	
 evidence/AE_xeol_msx2.out	e5eb16f60cd9				unknown	
@@ -2413,7 +2415,8 @@ evidence/contusr_knife.py	d947ce2df141				n/a
 evidence/contusr_probe.py	d947ce2df141				n/a	
 evidence/contusr_run.out	d947ce2df141	contusr_probe.py			inferred	cite:docs/TODO-done.md
 evidence/copy_survey.out	e7d13dcdc5a4				unknown	
-evidence/copyab_probe.py					n/a	
+evidence/copyab2_probe.py					n/a	
+evidence/copyab_probe.py	ef4c28522804				n/a	
 evidence/copyall_cmp.out	e866d632a4a1	copyall_cmp.py			inferred	cite:docs/TODO-done.md
 evidence/copyall_zb.out	e866d632a4a1				unknown	
 evidence/copymulti_probe.py	1ecac26f86c2				n/a	
@@ -2422,6 +2425,7 @@ evidence/copymulti_run2.out	1ecac26f86c2				unknown
 evidence/copymulti_run3.out	1ecac26f86c2				unknown	
 evidence/copymulti_run4.out	1ecac26f86c2				unknown	
 evidence/copynameopen_run.out	2ef751fc36cb	evidence/killopen_probe.py			inferred	cite:tools/kwerrset.py
+evidence/copyram_probe.py					n/a	
 evidence/copyruns/AE_copy_close.out	32ce5b2a33bd	evidence/copytime_probe.py	MSXBUNSE.ROM National_CF-3300 National_CF-3300_ZEROBASDISK C-BIOS_MSX1_EU_REPACK_DISK		stated	file
 evidence/copyruns/AE_copy_dta.out	790ba79920b8				unknown	
 evidence/copyruns/AE_copy_persector.out	790ba79920b8				unknown	

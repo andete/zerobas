@@ -117,11 +117,6 @@ wh_pre:
                 pop     bc
                 pop     hl
                 ret
-dxe_bad:
-                pop     af
-                ld      a, 12
-                scf
-                ret
 ; the CALL names stmt_hdl and hk_system compare against (disk/kernel-basent.asm)
 fmt_word:       db      "FORMAT",0
 hsy_name:       db      "SYSTEM",0          ; (the 0 ends sys_stmt's whole-name compare)
@@ -242,6 +237,20 @@ dwc_lp:
                 ret
 dwc_end:
                 pop     bc
+                ret
+; set_first -- the row's DOUT_FIRST := FAT_FIRSTCLUS (HL = it on return). Shared by hk_frnd and hk_fapp.
+set_first:
+                ld      hl, (FAT_FIRSTCLUS)
+set_hl_first:                               ; (dk_clus: HL = FWR_FIRST)
+                ld      (ix+DOUT_FIRST), l
+                ld      (ix+DOUT_FIRST+1), h
+                ret
+
+; ix_fwr_first -- FWR_FIRST := the row's DOUT_FIRST (HL = it).
+ix_fwr_first:
+                ld      l,(ix+DOUT_FIRST)
+                ld      h,(ix+DOUT_FIRST+1)
+                ld      (FWR_FIRST),hl
                 ret
                 ds      $4E4B - $, $00  ; the $4E4B kernel veneer
                 ret                     ; $4E4B: a COMMAND.COM-load kernel entry, no body: returns at once
@@ -516,6 +525,11 @@ hl_isdata:
 hkn_nf:
                 xor     a                   ; 0 = old file not found -> ERR 53
                 jp      hkn_done
+dxe_bad:
+                pop     af
+                ld      a, 12
+                scf
+                ret
                 ds      $4FB8 - $, $00  ; pinned: SFIRST entry
 sfirst:
                 jp      sfirst_body     ; find the first matching dir entry

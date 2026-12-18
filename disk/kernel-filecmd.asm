@@ -152,6 +152,8 @@ hk_copy:
                 ld      hl,DISK_FCB_NAME    ; stash the source
                 ld      de,COPY_SRC         ; owned by COPY alone
                 call    ldir_11
+                ld      a,(DK_FCB_DRV)
+                ld      (COPY_OTHERDRV),a   ; its drive: the destination's name takes DK_FCB_DRV next
                 ex      (sp),hl             ; HL = the text past the source (the slot: stale until TO)
                 call    skip_sp             ; skip blanks before `TO`
 hkc_to:
@@ -161,14 +163,13 @@ hkc_to:
                 call    fb_fname            ; destination name -> DISK_FCB_NAME (may raise); HL past it
                 ex      (sp),hl             ; the slot := the cursor
                 ; An open source or destination is 64 (CF-3300). DISK_FCB_NAME holds the destination and COPY_SRC
-; the source; hkk_open_check matches DISK_FCB_NAME, so the source is swapped in for its turn and back.
+; the source; hoc_name takes the source's pattern at DE.
                 call    fat_mount           ; for hkk_open_check's reads;
                 jr      c,hkc_go            ; on failure hkc_body reports it
                 call    hkk_open_check      ; the destination
                 jr      c,hkn_open          ; `File still open`: NAME's arm
-                call    hkc_swap
-                call    hkk_open_check
-                call    hkc_swap            ; DISK_FCB_NAME = the destination again; Cy survives the swap
+                ld      de,COPY_SRC
+                call    hoc_name            ; the source
                 jr      c,hkn_open
 hkc_go:
                 call    hkc_body            ; A = 0/1/2/3
@@ -192,21 +193,6 @@ hkc_done:
                 ; hkc_body returns its disposition in A rather than storing it (see hkk_done).
                 jr      hkn_done            ; 0 / 1 / 2 / 3
 
-; hkc_swap -- exchange the 11-byte names in DISK_FCB_NAME and COPY_SRC. Clobbers A, BC, DE, HL.
-hkc_swap:
-                ld      hl,DISK_FCB_NAME
-                ld      de,COPY_SRC
-                ld      b,11
-hks_lp:
-                ld      a,(de)
-                ld      c,(hl)
-                ld      (hl),a
-                ld      a,c
-                ld      (de),a
-                inc     hl
-                inc     de
-                djnz    hks_lp
-                ret
 
 
 ; auto_find -- is there an AUTOEXEC.BAS? CF = 1: no disk, a bad BPB, or not found;
@@ -559,12 +545,16 @@ br6_end:
 ; pattern with fat_find's name_cmp, so `KILL "K*.TXT"` sees an open K1.TXT as the reference does.
 ;   out: CF=1 a match is open; CF=0 none. Clobbers everything.
 hkk_open_check:
+                ld      de,DISK_FCB_NAME
+; hoc_name -- the same for the pattern at DE (COPY's source).
+hoc_name:
                 ld      a,(MAXFIL)
                 or      a
                 ret     z                   ; no file numbers (CF=0)
                 ld      b,a
 hoc_lp:
                 push    bc
+                push    de                  ; [the pattern] (ft_blk and dout_row clobber DE)
                 ld      a,b
                 call    ft_blk              ; (disk/kernel-chanout.asm; B kept)
                 ex      de,hl               ; DE = file B's block
@@ -578,15 +568,18 @@ hoc_lp:
                 ld      a,b
                 call    dout_row            ; HL = its FCB row
                 inc     hl                  ; the FCB's name
-                ld      de,DISK_FCB_NAME
+                pop     de
+                push    de
                 call    hoc_cmp             ; Z = it matches the pattern
                 jr      z,hoc_hit
 hoc_nx:
+                pop     de
                 pop     bc
                 djnz    hoc_lp
                 and     a                   ; none open (CF=0)
                 ret
 hoc_hit:
+                pop     de
                 pop     bc
                 scf
                 ret
