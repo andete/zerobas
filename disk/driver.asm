@@ -526,7 +526,7 @@ bdos_entry:
 ; dta_init -- INIT: both DTA cells start at $0000, as both references' $F23D before any
 ; SETDTA: BDOS_DTA (read by this ROM's sequential bodies) and DOS_DTAPTR (read by the
 ; kernel's random and block bodies, which reseed BDOS_DTA from it). DSKRST sets $0080
-; (dta_80), as the CF-3300.
+; (k_509F, bb_dskrst), as the CF-3300.
 ; Evidence: evidence/AE_dskrst_dta.out, evidence/bdosfcb_run1.out.
 dta_init:
                 ld      hl, 0

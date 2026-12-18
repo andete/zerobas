@@ -6,7 +6,7 @@ technical rulings) are in [docs/roadmap.md](docs/roadmap.md); the history in [to
 archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `python3 tools/todo_items.py --new` /
 `--close`; cite an item by its file, never by a line of this page.
 
-## Open (186)
+## Open (185)
 
 ### TIER 1 (17)
 
@@ -38,7 +38,7 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [ ] **D-BLOADSPEED — BLOAD about 2.4x and BSAVE about 1.3x slower than the CF-3300: one revolution per sector** -> [D-BLOADSPEED](todo/open/D-BLOADSPEED.md) <!-- item:open/D-BLOADSPEED -->
 - [ ] **D-BUFINTEMPLATE — BUFIN (0Ah) has no template editing; the references keep the last line as a template** -> [D-BUFINTEMPLATE](todo/open/D-BUFINTEMPLATE.md) <!-- item:open/D-BUFINTEMPLATE -->
 
-### TIER 4 (7)
+### TIER 4 (6)
 
 - [ ] **Compare RAM usage against the reference, cell by cell, over the whole RAM map** -> [X-COMPARE-RAM-USAGE-AGAINST-THE-REFERENCE](todo/open/X-COMPARE-RAM-USAGE-AGAINST-THE-REFERENCE.md) <!-- item:open/X-COMPARE-RAM-USAGE-AGAINST-THE-REFERENCE -->
 - [ ] **D-BOOTCELLS — After power-on, FRETOP and about 20 more system cells differ from the VG-8020's** -> [D-BOOTCELLS](todo/open/D-BOOTCELLS.md) <!-- item:open/D-BOOTCELLS -->
@@ -46,7 +46,6 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [ ] **D-RAMATLAS — A generated, measured atlas of high RAM ($D000-$FFFF): who claims and writes each range** -> [D-RAMATLAS](todo/open/D-RAMATLAS.md) <!-- item:open/D-RAMATLAS -->
 - [ ] **D-CBIOS033PIN — Move the C-BIOS pin from c0c0b31 (prepare-0.33) to the 0.33 release (980fd2c)** -> [D-CBIOS033PIN](todo/open/D-CBIOS033PIN.md) <!-- item:open/D-CBIOS033PIN -->
 - [ ] **D-STRPTRDAC — The reference keeps the current string result at DAC+2; zerobas keeps STRPTR apart** -> [D-STRPTRDAC](todo/open/D-STRPTRDAC.md) <!-- item:open/D-STRPTRDAC -->
-- [ ] **D-WPABORT2 — Abort after an Ignored write-protect error: the references ask a second time; ours goes to A>** -> [D-WPABORT2](todo/open/D-WPABORT2.md) <!-- item:open/D-WPABORT2 -->
 
 ### TIER 5 (8)
 
@@ -224,8 +223,9 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [ ] **Standing budget: spend up to 20 B of main page 1 on a measured divergence without asking** -> [X-STANDING-BUDGET-JOOST-2026-09-09](todo/open/X-STANDING-BUDGET-JOOST-2026-09-09.md) <!-- item:open/X-STANDING-BUDGET-JOOST-2026-09-09 -->
 - [ ] **The negative-EXP deviation is wider than §12.9 recorded, and it is deliberate** -> [X-THE-NEGATIVE-EXP-DEVIATION-IS-WIDER](todo/open/X-THE-NEGATIVE-EXP-DEVIATION-IS-WIDER.md) <!-- item:open/X-THE-NEGATIVE-EXP-DEVIATION-IS-WIDER -->
 
-## Done (199)
+## Done (200)
 
+- [x] **D-WPABORT2 — Abort after an Ignored write-protect error: the references ask a second time; ours goes to A>** -> [D-WPABORT2](todo/done/D-WPABORT2.md) <!-- item:done/D-WPABORT2 -->
 - [x] **D-MOTORTIMI — The drive motor goes off after every DSKIO; the reference turns it off later from H.TIMI** -> [D-MOTORTIMI](todo/done/D-MOTORTIMI.md) <!-- item:done/D-MOTORTIMI -->
 - [x] **D-FCBHIDDEN — FCB FOPEN / SFIRST / FDEL find hidden and system files; the references skip them** -> [D-FCBHIDDEN](todo/done/D-FCBHIDDEN.md) <!-- item:done/D-FCBHIDDEN -->
 - [x] **D-OUTCTLC — Ctrl-C during BDOS 09h output is ignored; the CF-3300 breaks, as it does during 02h** -> [D-OUTCTLC](todo/done/D-OUTCTLC.md) <!-- item:done/D-OUTCTLC -->

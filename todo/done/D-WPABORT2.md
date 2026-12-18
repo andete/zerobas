@@ -1,4 +1,4 @@
-- [ ] **D-WPABORT2 — Abort after an Ignored write-protect error: the references ask a second time; ours goes to A>**
+- [x] **D-WPABORT2 — Abort after an Ignored write-protect error: the references ask a second time; ours goes to A>**
       (Reported 2026-12-18 by the companion DOS project, script cmd_open_wp; not yet measured here.)
       🎚️ TIER 4 — an error path: the disk-error question's sequence after Ignore then Abort.
       🤖 **AUTONOMOUS** — measure on the CF-3300.
@@ -20,6 +20,15 @@
         `ld a,$FF / ld (DOS_F346),a`, moved out of the $50A9..$50C4 window to make room for the call there).
         Unmeasured, left alone: whether the CF-3300's $50A9 also writes a held data sector (our dbuf_flush).
       💰 PRICE: about 18 B (imf_w50) in a ROM with none free; the window then has room. Needs a carve.
-      ➡️ NEXT: the same answers on both machines with bp at DISKVE's handler (registers and stack): which DSKIO call
-        raises the fourth question, from which caller; whether ours keeps the unwritten sector dirty after an Ignore
-        (D-DISKVERETRY's buffer rules) and flushes it at the warm boot ($50A9).
+      ✅ **DONE (2026-12-18), +4 B net, no carve:** placed by function (Joost: look for the synergy, not a carve).
+        DSKRST is the same job as $50A9: measured ([AE_dskrst50.out](../../evidence/AE_dskrst50.out),
+        [dskrst50_probe.py](../../evidence/dskrst50_probe.py)), the CF-3300's $509F enters $50A9 with the same return
+        address and HL = $0080, and $50A9 leaves the DTA alone (a program's SETDTA $9000 survives the warm start).
+        So k_509F is `DTA := $0080` running into $50A9, and the write-back moved from DSKRST's own wrapper (dskrst_fl,
+        13 B, deleted, with dta_80) into imf_clean, shared by $50A9 / $509F / $F37D's bb_dskrst (which keeps its own A = 0 tail).
+        imf_clean returns A = $FF, the stub's $F346 value, so the $50A9..$50C4 window fits the call. Room in the
+        $4720 region came from FSIZE: its exits are the shared ds_none (A = $FF, HL = $00FF, Cy) and fw_hl0 (A = HL
+        = 0, `xor a`'s flags), so its private tail (6 B) went; rnd_parse's type test `sub 3 / inc a`; hl_shr1 / mpd_ret moved below $46BA.
+        After: COPY onto the write-protected disk asks four times on both, the fourth inside $50A9 at the warm
+        start, and the second $50A9 writes nothing ([AE_wpabort_after.out](../../evidence/AE_wpabort_after.out)).
+        Left: the CF writes the FAT in one 3-sector call (B = 3 at DISKVE), ours a sector per call (B = 1).

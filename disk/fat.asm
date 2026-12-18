@@ -43,15 +43,6 @@ wrseq_body:                                 ; $477D: BDOS $15 SEQWRITE
                 or      a
                 call    z, wrseq_wr_writeback   ; advance FCB position on a written record
                 ret
-; bb_dskrst -- $F37D's DSKRST ($0D): drive A, nothing else. Writes a dirty FAT image back
-; first (a failure is not answered: the image stays dirty). Clean: A / F only.
-; Evidence: evidence/AE_dc_padwatch.out.
-bb_dskrst:
-                call    img_flush
-                call    dta_80              ; the DTA cells := $0080, as the CF-3300's DSKRST
-                xor     a
-                ld      (CURDRV_CELL), a    ; drive A
-                ret
 ; dout_row -- dout_row_b's body (disk/kernel.asm): A = channel 1..6 -> HL = its FCB slot.
 ; Clobbers A, DE. With CTRL held at boot (one drive, DRVCNT 1) slot 6 lives at SLOT6_CTRL
 ; (docs/ram-atlas.md) instead of the CF-3300's slot, which would overlap the FAT image;
@@ -98,6 +89,16 @@ dc_unk:
                 dec     b                   ; B $FF, changed
                 or      a                   ; Cy = 0 (a media byte is never 0)
                 ret
+; hl_shr1 -- HL >>= 1 (Cy = the bit shifted out; A and the rest kept).
+hl_shr1:
+                srl     h
+                rr      l
+                ret
+mpd_ret:
+                push    af
+                call    mpd_scan
+                pop     af
+                ret
                 ds      $46BA - $, $00      ; pad up to the $46BA RDABS entry
 k_46BA:                                     ; $46BA: BDOS $2F RDABS canonical entry
 ; rdabs_body -- BDOS RDABS ($2F), the canonical entry's body (clean-room, from the published
@@ -135,16 +136,6 @@ frl_alloc:
                 ret     c                   ; record needs; none claimed unless all fit
                 ld      hl, (GP_CLUS)       ; from the chain's last cluster
                 jp      fat_alloc_cluster
-; hl_shr1 -- HL >>= 1 (Cy = the bit shifted out; A and the rest kept).
-hl_shr1:
-                srl     h
-                rr      l
-                ret
-mpd_ret:
-                push    af
-                call    mpd_scan
-                pop     af
-                ret
 
 ; bdos_seqwrite ($15) -- write the next 128-byte record from the DTA into the file.
 ;   out: A = $00 ok / $01 disk full / $FF error
@@ -163,10 +154,10 @@ mpd_ret:
 rnd_parse:
                 ld      de, (FAC+2)         ; an int's value
                 ld      a, (FACTYP)
-                cp      3
-                jr      z, rnp_tm           ; a string
-                cp      2
-                jr      nz, rnp_flt
+                sub     3
+                jr      z, rnp_tm           ; 3: a string
+                inc     a
+                jr      nz, rnp_flt         ; 4 / 8: a float (2: an int)
                 ld      a, d                ; an int: -32767..-1 IS n + 65536
                 xor     $80
                 or      e
@@ -184,23 +175,31 @@ rnp_ovf:
                 ld      a, 6
 rnp_raise:
                 jp      hdg_raise
-; dskrst_fl -- BDOS DSKRST ($0D, $509F): writes a dirty FAT image back (img_flush; a failure
-; is DISKVE's under MSX-DOS) before w50a9_stub's answer. BC kept; clean, only A / F move, and
-; w50a9_stub sets both.
-dskrst_fl:
+; bb_dskrst -- $F37D's DSKRST ($0D): imf_clean's write-back, drive A, the DTA cells := $0080, as the CF-3300's
+; DSKRST; A = 0.
+; Evidence: evidence/AE_dc_padwatch.out.
+bb_dskrst:
+                call    imf_clean
+                xor     a
+                ld      (CURDRV_CELL), a    ; drive A
+                ld      hl, DTA_DEFAULT
+                jp      dta_set             ; keeps A = 0 and the `xor a`'s flags
+; imf_clean -- the disk system's reset write-back, for DSKRST ($509F into $50A9), the warm start's $50A9 and
+; bb_dskrst: the held WRSEQ sector (dbuf_flush), then a dirty FAT image, marked clean BEFORE its write. A failed
+; write is DISKVE's under MSX-DOS; an Abort there comes back through $50A9 at the warm start with nothing left to
+; write, so it is asked once, as on the CF-3300 (evidence/AE_wpabort.out). img_flush keeps the image dirty on a
+; failure; this is the reset's own rule. Out: A = $FF (w50a9_stub's $F346 value). BC kept; trashes F, DE, HL.
+imf_clean:
                 push    bc
-                call    img_flush
+                call    dbuf_flush
+                ld      hl, IMG_ST
+                ld      a, (hl)
+                res     7, (hl)
+                add     a, a                ; Cy = it was dirty
+                call    c, imf_go           ; img_flush's write, past its own test
                 pop     bc
-                push    hl
-                call    dta_80              ; the DTA cells := $0080 (HL kept: DSKRST's answer)
-                pop     hl
-                jp      w50a9_stub
-; FSIZE's exits (fsize_body, disk/kernel-wrblk.asm): A = L = $FF not found, 0 found.
-fsize_miss:
                 ld      a, $FF
-fsz_t:
-                ld      l, a                ; A = L = 0 found, $FF not found
-                jp      rrnd_finish         ; jp: rrnd_finish is out of jr range
+                ret
 
                 ds      $4720 - $, $00      ; pad up to the canonical entry
 k_4720:         jp      wrabs_body          ; $4720: BDOS $30 WRABS canonical entry

@@ -15,9 +15,10 @@
 fsize_body:
                 call    fcb_ix              ; IX = the kernel's FCB copy ($DA40), its drive selected; DE still holds it
                 call    fat_mount
-                jp      c, fsize_miss
+                jr      c, fsz_none
                 call    ff_ix               ; the 8.3 name at IX+1            ; Cy=0 found -> FAT_FILESIZE set
-                jp      c, fsize_miss
+fsz_none:
+                jp      c, ds_none          ; not found: A = $FF, HL = $00FF, Cy = 1, $F306 := 0
                 ; r0..r2 := ceil(FAT_FILESIZE / 128) = (size + 127) >> 7, 24-bit.
                 ld      hl, (FAT_FILESIZE)
                 ld      de, (FAT_FILESIZE + 2)
@@ -38,9 +39,9 @@ fsize_noc:
                 ; r0..r2 = low 24 bits of DE:HL = L, H, E (LE)
                 call      set_rr
                 ld      (ix+35), e
-                xor     a                   ; A = 0 = found
+                xor     a
                 ld      (ix+14), a          ; +14 := 0, +15 kept, as both references (BLOCKS.md: $0180 -> $0100)
-                jp      fsz_t               ; one `ld l,a / jp` for both arms (`ld` / `jr` keep the flags)
+                jp      fw_hl0              ; found: A = HL = 0, `xor a`'s flags, $F306 := 0
 ; ===========================================================================
 ; $26 WRBLK: RANDOM BLOCK WRITE (tier2-m28-blockrandom-spec.md §3.3)
 ; ===========================================================================

@@ -81,7 +81,7 @@ init_p2:
                 ld      (SYSTEM + 1), hl    ; $F37D = JP $F331 (install_f37d lays the CALLF)
                 ; default the settable DTA to the MSX-DOS default ($0080), so a SeqRead before any $1A
                 ; behaves as MSX-DOS does.
-                call    dta_init            ; both DTA cells := $0080 (disk/driver.asm)
+                call    dta_init            ; both DTA cells := $0000 (disk/driver.asm)
                 ; --- populate RAMAD0-3 so MSX-DOS can re-page RAM into page 0 ---
                 ; The disk ROM's INIT owns the per-page RAM-slot table: MSXDOS.SYS's resident init
                 ; reads RAMAD0-3 ($F341-4) to map RAM into page 0 (where the BIOS ROM was), and an

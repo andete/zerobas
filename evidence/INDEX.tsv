@@ -267,6 +267,7 @@ evidence/AE_dskf2_both.out	9f161b336f44	xfbvg.py			inferred	cite:todo/history/D-
 evidence/AE_dskiocyl1.out	578f094ea3bf	probes/disk/disk_probe_phydioerr.py			stated	file
 evidence/AE_dskiocyl2.out	578f094ea3bf	probes/disk/disk_bdos_acceptance.py	--only 'BDOSXE'		stated	file
 evidence/AE_dskiocyl_calc.out	578f094ea3bf				unknown	
+evidence/AE_dskrst50.out		evidence/dskrst50_probe.py	> evidence/AE_dskrst50.out		stated	file
 evidence/AE_dskrst_dta.out	81eb9336c11e				unknown	
 evidence/AE_edr3_bdos-acceptance.out	1217c559e5bf	build_bdosx_disk.py			stated	file
 evidence/AE_edr3_bdos-cfhost-acceptance.out	1217c559e5bf	build_bdosx_disk.py			stated	file
@@ -1172,7 +1173,8 @@ evidence/AE_wasize_threshold2.out	bcc0c3bbc1f2				unknown
 evidence/AE_wasize_threshold_hbd.out	bcc0c3bbc1f2				unknown	
 evidence/AE_wp_fix_calls.out	dbeb9e94246c				unknown	
 evidence/AE_wp_fix_codes.out	dbeb9e94246c				unknown	
-evidence/AE_wpabort.out		evidence/wpabort_probe.py	> evidence/AE_wpabort.out		stated	file
+evidence/AE_wpabort.out	36659012e79a	evidence/wpabort_probe.py	> evidence/AE_wpabort.out		stated	file
+evidence/AE_wpabort_after.out		evidence/wpabort_probe.py	> evidence/AE_wpabort_after.out		stated	file
 evidence/AE_wpfb_bdos-acceptance.out	273b5557b10a	build_bdosx_disk.py			stated	file
 evidence/AE_wpfb_diskbasic-acceptance.out	273b5557b10a				unknown	
 evidence/AE_wpfb_diskcorpus.out	c6a5369f70ad				unknown	
@@ -2769,6 +2771,7 @@ evidence/dskio_scout.py	0fc4b98eb3ae				n/a
 evidence/dsklocal_aliaswrite.out	347452e034a1				unknown	
 evidence/dsklocal_knife.out	347452e034a1	evidence/dsklocal_knife.py			inferred	name
 evidence/dsklocal_knife.py	347452e034a1				n/a	
+evidence/dskrst50_probe.py					n/a	
 evidence/dt_smoke.out	b891e117015f				unknown	
 evidence/dupobs_emu.out	e9fbaff9fba9	evidence/dupobs_emu.py			inferred	name
 evidence/dupobs_emu.py	e9fbaff9fba9				n/a	
@@ -4775,7 +4778,7 @@ evidence/wildload_snap_cf.out	aa5e07644ffa				unknown
 evidence/wildsave.ses	aa5e07644ffa				unknown	
 evidence/wildsave_after.out	aa5e07644ffa				unknown	
 evidence/wildsave_snap_cf.out	aa5e07644ffa				unknown	
-evidence/wpabort_probe.py					n/a	
+evidence/wpabort_probe.py	36659012e79a				n/a	
 evidence/wpfile_bufs.py	f523f45d7c9d				n/a	
 evidence/wpfile_fdc.py	00b23eba9a5f				n/a	
 evidence/wpfile_steps.py	00b23eba9a5f				n/a	

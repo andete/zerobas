@@ -725,9 +725,8 @@ getalloc:
                 jp      getalloc_body   ; FAT free-cluster scan
 ; --- MSX-DOS-1 kernel DSKRST entry: $509F (disk/docs/bdos/DSKRST.md, Kernel entry) ---
 ; The relocated kernel CALLs this page-1 entry while processing BDOS DSKRST ($0D), to flush/reset the
-; disk work area. k_509F jumps to dskrst_fl, which writes a dirty FAT out and falls to w50a9_stub,
-; whose register contract is DSKRST's. Real flush semantics are unverifiable here (no dirty buffers at
-; these call sites); the register contract is the observable surface (§8.4).
+; disk work area. k_509F sets the DTA to $0080 and runs into $50A9 (w50a9_stub), as the CF-3300's
+; DSKRST does: $50A9's write-back and register answer are DSKRST's too.
 ; drv_select: the single drive's A:/B: swap (black box: evidence/dskib_run.out). One physical drive,
 ; two logical ones. On the CF-3300 (evidence/dskib_run.out, _run2, _run3) addressing the OTHER
 ; logical drive prints, from a fresh line,
@@ -784,17 +783,19 @@ hkf_io:
 
 
                 ds      $509F - $, $00  ; pinned: DSKRST entry
+; BDOS $0D DSKRST: the DTA cells := $0080, then the warm start's $50A9, as the CF-3300 (its DSKRST enters $50A9
+; with the same return address and HL = $0080; evidence/AE_dskrst50.out).
 k_509F:
-                jp      dskrst_fl       ; $509F: BDOS $0D DSKRST canonical entry: a dirty FAT out first, then w50a9_stub
-; dta_80 -- DSKRST's DTA reset: both cells := $0080 (DTA_DEFAULT). Clobbers HL. Entered
-; only by `call`.
-dta_80:
                 ld      hl, DTA_DEFAULT
-                jp      dta_set
+                call    dta_set
+                jr      w50a9_stub
                 ds      $50A9 - $, $00  ; pinned: the kernel's $50A9 target
+; $50A9: the MSX-DOS kernel calls it at every warm start (and DSKRST runs into it). The held WRSEQ sector and a
+; dirty FAT image go out first (imf_clean), as the CF-3300 writes its FAT back here after an aborted COPY
+; (evidence/AE_wpabort.out); the DTA is left alone (evidence/AE_dskrst50.out).
 w50a9_stub:
-                ld      a, $FF          ; MSX-DOS has been booted: the CF-3300
-                ld      (DOS_F346), a   ; reads 255 after it (evidence/f346_run.out)
+                call    imf_clean       ; BC kept; A = $FF
+                ld      (DOS_F346), a   ; MSX-DOS has been booted: the CF-3300 reads 255 after it (evidence/f346_run.out)
                 sub     a               ; A=$00, F=$42 (Z+N) -- the exact exit AF
                 ld      (W50A9_WRKB), a ; $F242 := $00  (the only persistent write)
                 ld      hl, DOS_SIG     ; MSXDOS.SYS is running: mark MSX-DOS as

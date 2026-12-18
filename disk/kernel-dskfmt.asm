@@ -515,6 +515,7 @@ img_flush:
                 ld      a, (IMG_ST)         ; swap reach here; the read-back below goes into SECTOR_BUF)
                 add     a, a                ; Cy = bit 7, dirty
                 ret     nc                  ; clean: nothing to write (Cy = 0)
+imf_go:                                     ; (imf_clean's entry: the write, whatever bit 7 says now)
                 ld      a, (FAT_SECPERFAT)
                 ld      b, a                ; B = sectors per copy (1..3: img_load's refusal)
                 ld      hl, FAT_IMG         ; the whole image
