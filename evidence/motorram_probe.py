@@ -9,7 +9,9 @@ Work-area RAM and the FDC latch only, never a ROM byte, never a PC:
   - after one FILES, a snapshot of $C000-$FFFF every frame, and every write to the drive latch $7FFD; the count is
     a cell that steps down once a frame and reaches 0 when the motor bit (latch bit 7) goes off.
 
-    python3 -u evidence/motorram_probe.py [--machine M] [--ext E]   (E: a disk interface plugged into M)
+    python3 -u evidence/motorram_probe.py [--machine M] [--ext E] [--60] [--window] [--cmd TEXT]   (E: a disk interface plugged into M;
+    --60: M runs at 60 Hz, a count may drop by 2 between snapshots; --window: log every write to $7F80-$7FFF,
+    for an interface whose drive latch is not known)
 """
 import os
 import subprocess
@@ -28,11 +30,15 @@ FRAMES = 320          # after FILES: ~6.4 s at 50 Hz
 MARK = '--mark' in sys.argv
 
 
+CMD = sys.argv[sys.argv.index("--cmd") + 1] if "--cmd" in sys.argv else "FILES"   # what is typed (a disk read)
+CMD = CMD.replace("$", "\\$")   # typed inside a Tcl string: `$` is not a variable there
+WINDOW = "{0x7F80 0x7FFF}" if "--window" in sys.argv else None   # every write to the disk interface's window
+STEPS = (1, 2) if "--60" in sys.argv else (1,)
 EXT = sys.argv[sys.argv.index("--ext") + 1] if "--ext" in sys.argv else None
 
 
 def run(machine):
-    LATCH = '0x7FFD' if 'NMS' in machine + str(EXT) else '0x7FBC'
+    LATCH = WINDOW or ('0x7FFD' if 'NMS' in machine + str(EXT) else '0x7FBC')
     dsk = probe_tmp.tmp(f"motorram_{machine}.dsk")
     with open(os.path.join(REPO, "disk", "test720.dsk"), "rb") as f, open(dsk, "wb") as g:
         g.write(f.read())
@@ -57,7 +63,7 @@ def run(machine):
         ' puts $::sf "A [format %.5f [machine_info time]] $h"; incr ::n;'
         f' if {{$::n < {FRAMES}}} {{ after time 0.02 __snap }} else {{ close $::sf; close $::wf; exit }} }}',
         f"after time {BOOT} {{"
-        " debug set_watchpoint write_mem $::latch {} {__w L}; type \"FILES\\r\"; after time 0.02 __snap }",
+        " debug set_watchpoint write_mem $::latch {} {__w L}; type \"" + CMD + "\\r\"; after time 0.02 __snap }",
     ]
     open(tcl, "w").write("\n".join(lines) + "\n")
     cmd = ["openmsx", "-machine", machine] + (["-ext", EXT] if EXT else []) + ["-diska", dsk, "-command", "set renderer none; set sound_driver null",
@@ -99,15 +105,19 @@ def main(argv):
     on_bit = 0x80 if 'NMS' in m else 0x08
     ons = [l for l in latch if int(l[3], 16) & on_bit]
     print('  latch values seen: ' + ' '.join(sorted({l[3] for l in latch})))
+    if WINDOW:
+        for l in latch:
+            print(f"  write {l[1]} ${l[2]} := {l[3]}")
     print(f"drive latch writes after FILES: {len(latch)}; motor on: {len(ons)}, last on {ons[-1][1] if ons else '-'}")
     first_off = next((l for l in offs if ons and float(l[1]) > float(ons[-1][1])), None)
     print(f"  first motor-off write after the last motor-on: {' '.join(first_off[1:]) if first_off else '-'}")
-    # cells that step down by exactly 1 per frame for at least 60 frames in a row
+    # cells that step down by 1 per snapshot (1 or 2 at 60 Hz: a frame is 16.7 ms, a snapshot 20 ms) for at least
+    # 60 snapshots in a row
     cand = []
     for off in range(16384):
         run_len, best, end_t, end_v = 0, 0, None, None
         for i in range(1, len(snaps)):
-            if (snaps[i - 1][1][off] - snaps[i][1][off]) & 0xFF == 1:
+            if (snaps[i - 1][1][off] - snaps[i][1][off]) & 0xFF in STEPS:
                 run_len += 1
                 if run_len > best:
                     best, end_t, end_v = run_len, snaps[i][0], snaps[i][1][off]
@@ -115,7 +125,7 @@ def main(argv):
                 run_len = 0
         if best >= 60:
             cand.append((0xC000 + off, best, end_t, end_v))
-    print("cells counting down 1 per frame (>= 60 frames): addr, frames, time of the run's last step, value then")
+    print("cells counting down 1 per frame (>= 60 snapshots): addr, snapshots, time of the run's last step, value then")
     for a, b, t, v in cand:
         print(f"    ${a:04X}  {b:4d}  {t:.4f}  {v:02X}")
     for a in [c[0] for c in cand if c[0] != 0xFCA2] or [0xF1C1]:

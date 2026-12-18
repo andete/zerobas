@@ -1,0 +1,26 @@
+# command: python3 -u evidence/motorram_probe.py --machine C-BIOS_MSX1_EU_REPACK_DISK > evidence/AE_motor120.out
+# motorram_probe.py on C-BIOS_MSX1_EU_REPACK_DISK (work-area RAM and the drive latch only)
+boot frames: 1400
+  0.0600 H.TIMI ffffffffff -> c9c9c9c9c9
+    new C9x5 runs outside the hook table that frame: $F300 $F301 $F302 $F303 $F304 $F305 $F306 $F307 $F308 $F309 $F30A $F30B $F30C $F30D $F30E $F30F $F310 $F311 $F312 $F313 $F314 $F315 $F316 $F317 $F318 $F319 $F31A $F31B $F31C $F31D $F31E $F31F $F320 $F321 $F322 $F323 $F324 $F325 $F326 $F327 $F328 $F329 $F32A $F32B $F32C $F32D $F32E $F32F $F330 $F331 $F332 $F333 $F334 $F335 $F336 $F337 $F338 $F339 $F33A $F33B $F33C $F33D $F33E $F33F $F340 $F341 $F342 $F343 $F344 $F345 $F346 $F347 $F348 $F349 $F34A $F34B $F34C $F34D $F34E $F34F $F350 $F351 $F352 $F353 $F354 $F355 $F356 $F357 $F358 $F359 $F35A $F35B $F35C $F35D $F35E $F35F $F360 $F361 $F362 $F363 $F364 $F365 $F366 $F367 $F368 $F369 $F36A $F36B $F36C $F36D $F36E $F36F $F370 $F371 $F372 $F373 $F374 $F375 $F376 $F377 $F378 $F379 $F37A $F37B $FFCA $FFCB $FFCC $FFCD $FFCE $FFCF $FFD0 $FFD1 $FFD2 $FFD3 $FFD4 $FFD5 $FFD6 $FFD7 $FFD8 $FFD9 $FFDA $FFDB $FFDC $FFDD $FFDE $FFDF $FFE0 $FFE1 $FFE2 $FFE3
+    marker in this frame at: 
+    $F320..$F33F before: ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff
+                 after:  c9 c9 c9 c9 c9 c9 c9 c9 c9 c9 c9 c9 c9 c9 c9 c9 c9 c9 c9 c9 c9 c9 c9 c9 c9 c9 c9 c9 c9 c9 c9 c9
+    other cells changed that frame: 1834; first 40: F2FA=C5 F2FB=FC F2FC=2C F2FD=06 F2FE=34 F300=C9 F301=C9 F302=C9 F303=C9 F304=C9 F305=C9 F306=C9 F307=C9 F308=C9 F309=C9 F30A=C9 F30B=C9 F30C=C9 F30D=C9 F30E=C9 F30F=C9 F310=C9 F311=C9 F312=C9 F313=C9 F314=C9 F315=C9 F316=C9 F317=C9 F318=C9 F319=C9 F31A=C9 F31B=C9 F31C=C9 F31D=C9 F31E=C9 F31F=C9 F320=C9 F321=C9 F322=C9
+  2.6601 H.TIMI c9c9c9c9c9 -> f787b867c9
+    new C9x5 runs outside the hook table that frame: $F1C0
+    marker in this frame at: 
+    $F320..$F33F before: c9 c9 c9 c9 c9 c9 c9 c9 c9 c9 c9 c9 c9 c9 c9 c9 c9 c9 c9 c9 c9 c9 c9 c9 c9 c9 c9 c9 c9 c9 c9 c9
+                 after:  c9 c9 c9 c9 00 c9 c9 c9 c9 c9 c9 c9 c9 c9 c9 c9 c9 f7 87 dd 44 c9 00 c9 c9 c9 c9 c9 c9 c9 c9 00
+    other cells changed that frame: 272; first 40: E594=00 EF7F=83 EF80=EF EF81=8C EF82=F0 EF83=00 EF95=03 EF96=87 EF97=DC EF98=5E EF9A=87 EF9B=00 EFEC=00 EFED=00 F086=7A F087=43 F088=7A F089=43 F08A=B5 F08B=67 F08C=DA F08D=66 F08E=92 F08F=F3 F090=91 F091=F0 F092=4B F093=24 F094=00 F095=87 F096=00 F097=87 F098=00 F099=87 F09A=67 F09B=1B F09C=03 F09D=01 F09E=75 F09F=40
+  screen: 
+marker C3 9A FD BB found at: 
+  latch values seen: 00 09
+drive latch writes after FILES: 6; motor on: 5, last on 29.16595
+  first motor-off write after the last motor-on: 31.63646 7FBC 00
+cells counting down 1 per frame (>= 60 frames): addr, frames, time of the run's last step, value then
+    $FCA2   195  34.4005  46
+$F1C1 changes: 28.020=C9 ... 28.020=C9
+$F1B8..$F1C8 after FILES, last snapshot: ff ff ff ff ff 00 00 00 c9 c9 c9 c9 c9 ff ff ff ff
+cells falling over the second before the motor-off (31.636) and 0 within a frame of it:
+    $F1BF: 28.020=00 29.260=78 29.280=77 29.300=76 29.320=75 29.340=74 ... 31.580=03 31.600=02 31.620=01 31.640=00

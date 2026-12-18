@@ -202,7 +202,7 @@ BASIC-less C-BIOS meets:
 - **The drive motor** goes off 2.0 s after the last transfer, counted on **H.TIMI** ($FD9F) as on the CF-3300:
   INIT saves the hook's 5 bytes to $F1C0-$F1C4 and chains to them after its count ($F1BF). The host's interrupt
   routine must call H.TIMI on each VDP interrupt, as an MSX BIOS does; at 60 Hz the 100 frames are 1.67 s
-  ([D-MOTORTIMI](../../todo/open/D-MOTORTIMI.md), disk/docs/hooks/H.TIMI.md).
+  ([D-MOTORTIMI](../../todo/done/D-MOTORTIMI.md), disk/docs/hooks/H.TIMI.md).
 - **DSKIO:** a READ that finds no sector answers 2 (not ready), as the CF-3300's.
 - **The FDC window:** no code lies in $7F80-$7FBF, where the WD2793's registers are mirrored; the build refuses any.
 - **The sources:** disk/kernel.asm is now 13 consecutive pieces (the build's file list, 26 files), and disk/docs/

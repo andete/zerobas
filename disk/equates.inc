@@ -128,7 +128,9 @@ H_NODE          equ     $FEB7   ; MS-BASIC: the device of a name without one
 MOTOR_CNT       equ     $F1BF   ; (1 B) interrupts left until the motor goes off, 0 = none counting (ms_timi);
                                 ; the CF-3300 counts in this cell (evidence/AE_motorram.out)
 TIMI_SAVE       equ     $F1C0   ; (5 B) H.TIMI as found before this ROM claimed it; ms_timi ends there
-MOTOR_FRAMES    equ     100     ; the motor's run-on after a transfer: the CF-3300's 2.0 s at 50 Hz (evidence/AE_motorram.out)
+MOTOR_FRAMES    equ     120     ; the motor's run-on after a transfer, in interrupts: the CF-3300's constant (2.0 s at
+                                ; its 60 Hz, 2.4 s at 50 Hz; evidence/AE_motorram.out). The NMS 1200 fixes 150 the
+                                ; same way, whatever the frequency (evidence/AE_motor60.out)
 H_TIMI          equ     $FD9F   ; the timer interrupt: the motor's switch-off (ms_timi), then the earlier claim
 H_POSD          equ     $FEBC   ; MS-BASIC: a name that starts with `*` (the NMS 1200 writes `inc sp / inc sp / jp $6F1D` here)
 H_NULO          equ     $FE5D   ; MS-BASIC: open the file at the block (E = the mode)

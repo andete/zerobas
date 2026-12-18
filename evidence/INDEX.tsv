@@ -654,7 +654,9 @@ evidence/AE_media_sweep_fix.out	5a2a38319c8b				unknown
 evidence/AE_memboot_diff.out	f0dac4beebad	sysdata_diff.py			inferred	cite:todo/open/D-BOOTCELLS.md
 evidence/AE_minusnot_live.out	e959b598d079				unknown	
 evidence/AE_mirror_page2.out	6698227da41e	scratchpad/xp1nonexp.py		Philips_VG_8020	stated	file
-evidence/AE_motor60.out		evidence/motorram_probe.py	--machine National_CF-2700 --ext Philips_NMS_1200 > evidence/AE_motor60.out	National_CF-2700	stated	file
+evidence/AE_motor120.out		evidence/motorram_probe.py	--machine C-BIOS_MSX1_EU_REPACK_DISK > evidence/AE_motor120.out	C-BIOS_MSX1_EU_REPACK_DISK	stated	file
+evidence/AE_motor60.out	f48f5d3d4471	evidence/motorram_probe.py	--machine National_CF-2700 --ext Philips_NMS_1200 > evidence/AE_motor60.out	National_CF-2700	stated	file
+evidence/AE_motor_hbdf1.out		evidence/motorram_probe.py	--machine Philips_VG_8020_HBDF1 --window --cmd 'A$=DSKI$(0,5)'   (then the same with --machine National_CF-2700 --ext Sony_HBD-F1 --60)	Philips_VG_8020_HBDF1,National_CF-2700	stated	file
 evidence/AE_motorram.out	7ffac57d2bcd	scratchpad/motorram_probe.py			stated	file
 evidence/AE_motortimi.out	8403c3e0b48a				unknown	
 evidence/AE_msx2host1.out	742324436ba2	evidence/msx2host_run.py			inferred	cite:todo/done/D-DISKMSX2HOST.md
