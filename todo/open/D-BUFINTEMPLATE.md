@@ -32,12 +32,14 @@
         lives at $F459, in KBUF ($F41F-$F55D, BASIC's crunch buffer, idle under MSX-DOS; $F459 to BUF $F55E is 261
         B, a 255-character line). docs/ram-atlas.md already shows the references' DOS writing $F459-$F46D and ours
         nothing in $F423-$F4C4. Ours writes each key into $DA40 as it comes, over the template.
+        During the edit the CF-3300 writes only the line's characters ($F459 on) to $F41F-$F4C4: the state is in
+        registers (B line length, C max, D insert flag, E template length, HL the template pointer into $DA42..).
         Also open: the count = length boundary.
       📐 **DESIGN (the reference's):** conin_line_body builds the line at $F459 and leaves $DA40 alone until Enter
         (count, block copy, CR). The template is $DA40's count and characters (no template when count > max). The
         keys read the template at their own position; no collision is possible. cinl_ctl's existing ^X / ^R / ESC /
-        BS arms become the general keys. RAM: $F459.. as the reference (Joost's approval: RAM placement); the
-        template position and insert flag: where the reference keeps them is not measured (registers or cells).
+        BS arms become the general keys. RAM: the line at $F459, the reference's own address (Joost's ruling of
+        2026-11-28: the reference's addresses cell by cell); the state in registers, as the reference: no cells.
       💰 PRICE: about 150 B of code, against ~25 B free: a synergy carve pass first.
-      ➡️ NEXT: Joost: approve the line at $F459 (the reference's placement); then a synergy carve for ~150 B, then
-        build against AE_buftmpl.out and AE_buftmpl_watch.out.
+      ➡️ NEXT: a synergy carve for ~150 B (the line editor and console code first), then build against
+        AE_buftmpl.out and AE_buftmpl_watch.out.

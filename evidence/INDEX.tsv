@@ -113,7 +113,7 @@ evidence/AE_bufinctl_keys.out	a89a93d15194				unknown
 evidence/AE_buftag.out	3991c872d788	buftag_probe.py			inferred	cite:todo/done/D-COPYSLOW.md
 evidence/AE_buftag_hi.out	3991c872d788	buftag_probe.py			inferred	cite:todo/done/D-COPYSLOW.md
 evidence/AE_buftmpl.out	4a8fc9202b5a	evidence/buftmpl_probe.py	; python3 -u evidence/buftmpl_probe.py --garbage down right2 plain		stated	file
-evidence/AE_buftmpl_watch.out		evidence/buftmpl_probe.py	--watch ins > evidence/AE_buftmpl_watch.out		stated	file
+evidence/AE_buftmpl_watch.out	c1237470ff73	evidence/buftmpl_probe.py	--watch ins > evidence/AE_buftmpl_watch.out		stated	file
 evidence/AE_c032_live.out	8b38d37e4216				unknown	
 evidence/AE_c0c0_battery.out	93c6f178db53				unknown	
 evidence/AE_c_dosstart.out	0f5e72f1ff87				unknown	

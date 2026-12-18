@@ -10,7 +10,8 @@ line), then the row's keys into the second call, then Enter. At 45 s it reads th
 (phase, buf1, buf2) and the screen's 24 rows (the VRAM name table from VDP register 2; 40 columns in text mode, else 32). Keys: typed text, or {NAME} for
 a key held in the keyboard matrix (RIGHT, DOWN, LEFT, DEL, INS, HOME, SELECT, ESC; ^X = CTRL with X; +SHIFT).
 --watch: the row's keys again, with openMSX write watchpoints on buf2 ($0431-$0445) and on the kernel's line copy
-($DA40-$DA55, the buffer the MSX-DOS kernel hands the disk ROM's $50E0): each write's address and value, the
+($DA40-$DA55, the buffer the MSX-DOS kernel hands the disk ROM's $50E0) and on KBUF's idle stretch ($F41F-$F4C4,
+where the CF-3300 builds the line): each write's address and value, the
 registers and the stack word. Where a block copy fills it, its source register names where the line was built.
 Clean room: keys in; our program's RAM and the screen out. Microsoft's DOS files run as they are.
 """
@@ -99,7 +100,7 @@ def watch_tcl(log):
            '[expr {[debug read memory [reg SP]] + 256 * [debug read memory [expr {[reg SP] + 1}]]}]]')
     return (f"after time 31.00 {{ set ::wl [open {{{log}}} w]; "
             + "".join(f"debug set_watchpoint write_mem {{{a} {b}}} {{}} {{ puts $::wl {fmt}; flush $::wl }}; "
-                      for a, b in (("0x0431", "0x0445"), ("0xDA40", "0xDA55")))
+                      for a, b in (("0x0431", "0x0445"), ("0xDA40", "0xDA55"), ("0xF41F", "0xF4C4")))
             + "}")
 
 
