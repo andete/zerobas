@@ -80,7 +80,7 @@ Gated rows of `make bdos-acceptance`, each comparing ours with the CF-3300 byte 
 - BDOSXE and BDOSXE-R, a write-protected disk with the handler answering Ignore, or Retry first.
 
 COPY over an existing 3000-byte file on a write-protected disk, answered Abort: the FAT write first, one question
-on both: [both machines](../../../evidence/AE_wpover.out) · [probe](../../../evidence/wpabort_probe.py) (`--over`)
+on both: [both machines](https://github.com/andete/zerobas/blob/a6fc3feb2006/evidence/AE_wpover.out) · [probe](https://github.com/andete/zerobas/blob/a6fc3feb2006/evidence/wpabort_probe.py) (`--over`)
 
 ## Not yet measured
 
