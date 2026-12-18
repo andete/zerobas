@@ -1,7 +1,7 @@
-- [ ] **D-DSKIBCOPY — `COPY "A:X" TO "B:Y"` prompts four times on the CF-3300 and once here**
+- [ ] **D-DSKIBCOPY — `COPY "A:X" TO "B:Y"` on one drive reads the source from B:'s diskette; the CF-3300 swaps**
       (Found 2026-10-27 by D-DSKIB; the copy is `COPY "A:X" TO "B:Y"`.)
-      🎚️ TIER 3 (raised 2026-12-18 from 6) — not only the prompts: across the two logical drives ours reads the
-        source from the DESTINATION's diskette.
+      🎚️ TIER 3 — across the two logical drives ours reads the source from the DESTINATION's diskette (raised
+        2026-12-18 from tier 6, which counted only the prompts).
       🤖 **AUTONOMOUS** — the CF-3300 settles it; measure a bigger file first.
       📏 [`dskib_run3.out`](../../evidence/dskib_run3.out) `copyab`: B:, A:, B:, A: for one small file
       (it swaps per buffer); zerobas names one drive per operation, so it prompts
