@@ -22,6 +22,8 @@
         off with SP near 0038h before any kernel entry, and loops through $D611. Giving it the CF-3300's AF/BC/DE/HL
         changes nothing. So it reads some other state before its first call: the stack shape (the CF-3300 has three
         ROM words above D88A, ours two), or a work-area cell.
-      ➡️ NEXT: compare the work area (F1xxh..F37Fh, not MSXDOS.SYS's image) on both at handler entry; then try the
-        stand-in with SP unwound to D88A's slot (DBFEh). Code cost when it works: about 12 B over `jp $0000`, a carve.
+        The stack depth is not it either: the stand-in with D88A on top (SP = DBFEh) and with one word more
+        (SP = DBF8h, the CF-3300's depth) both run off the same way.
+      ➡️ NEXT: compare the work area (F1xxh..F37Fh, not MSXDOS.SYS's image) on both at handler entry, looking for a
+        cell the CF-3300's ROM sets on the way to the break and ours doesn't. Code cost when it works: about 12 B over `jp $0000`, a carve.
         Note for breakpoint filters here: our ROM (3-1) and the RAM (3-0) share primary slot 3, so test the subslot.
