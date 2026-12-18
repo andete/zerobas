@@ -1,0 +1,26 @@
+# Disk BASIC's `COPY "A:BIG" TO "B:B2"` on a one-drive machine: how many times the current logical drive changes
+# (every write to $F33F, 0 = A:, 1 = B:, logged with its emulated time; a swap = a change of value, counted from
+# the COPY's start, from A:), by the size of BIG (K records of 254 bytes written by BASIC first), and BIG's and B2's
+# sizes in the image's root directory afterwards (one drive: A: and B: are the same image).
+# command: python3 -u evidence/copyab_probe.py 1 8 32 64 100 120
+#
+# READING: the CF-3300 swaps 2 + 2 x chunks times -- B:, A:, then B: / A: per buffer -- 4 up to 16 KB, 6 at 25 and
+# 30 KB (its buffer is about BASIC's free RAM, 23430 bytes free at boot here). Ours swaps once, to B:, and never
+# back: hkc_body mounts the destination's drive only and reads the source from that same disk, which on a real
+# one-drive machine with two diskettes is the B: diskette. The copies agree here only because both letters are
+# one image.
+#
+CF K=  1 (   254 B)  SWAPS 4  files {'BIG': 255, 'B2': 255}   DRV 62.0:00 62.7:00 63.0:00 63.0:00 63.1:00 63.1:01 63.8:01 64.1:01 64.1:01 64.1:01 64.5:00 65.3:01 66.2:01 66.5:01 67.0:01 67.5:00
+ZB K=  1 (   254 B)  SWAPS 1  files {'BIG': 255, 'B2': 255}   DRV 62.0:01
+CF K=  8 (  2032 B)  SWAPS 4  files {'BIG': 2033, 'B2': 2033}   DRV 62.0:00 62.7:00 63.0:00 63.0:00 63.1:00 63.1:01 63.8:01 64.1:01 64.1:01 64.1:01 64.5:00 65.3:00 65.6:01 66.9:01 67.3:01 67.7:01 68.2:01 68.7:00
+ZB K=  8 (  2032 B)  SWAPS 1  files {'BIG': 2033, 'B2': 2033}   DRV 62.0:01
+CF K= 32 (  8128 B)  SWAPS 4  files {'BIG': 8129, 'B2': 8129}   DRV 62.1:00 62.8:00 63.0:00 63.0:00 63.1:00 63.1:01 63.8:01 64.1:01 64.1:01 64.2:01 64.6:00 65.6:00 65.6:01 68.6:01 69.0:01 69.5:01 70.0:01 70.7:00
+ZB K= 32 (  8128 B)  SWAPS 1  files {'BIG': 8129, 'B2': 8129}   DRV 62.0:01
+CF K= 64 ( 16256 B)  SWAPS 4  files {'BIG': 16257, 'B2': 16257}   DRV 62.1:00 62.8:00 63.0:00 63.0:00 63.1:00 63.1:01 63.8:01 64.1:01 64.1:01 64.1:01 64.5:00 66.4:00 66.6:01 72.4:01 72.9:01 73.2:01 73.7:01 74.2:00
+ZB K= 64 ( 16256 B)  SWAPS 1  files {'BIG': 16257, 'B2': 16257}   DRV 62.0:01
+CF K=100 ( 25400 B)  SWAPS 0  files {'BIG': 25401}   DRV 61.0:00 62.0:00 63.0:00 64.0:00 65.0:00 66.1:00 67.1:00 68.1:00 69.1:00 70.2:00 71.2:00 72.2:00 73.2:00 73.6:00 73.9:00 74.3:00 74.9:00
+ZB K=100 ( 25400 B)  SWAPS 1  files {'BIG': 25401, 'B2': 25401}   DRV 64.2:01
+CF K=100 ( 25400 B)  SWAPS 6  files {'BIG': 25401, 'B2': 25401}   DRV 142.0:00 142.8:00 143.0:00 143.0:00 143.1:00 143.1:01 143.8:01 144.1:01 144.1:01 144.2:01 144.6:00 146.6:00 146.9:01 153.3:01 153.7:00 154.6:00 154.9:00 154.9:01 155.9:01 157.0:01 157.3:01 157.6:01 157.9:01 158.4:01 158.9:00
+ZB K=100 ( 25400 B)  SWAPS 1  files {'BIG': 25401, 'B2': 25401}   DRV 142.0:01
+CF K=120 ( 30480 B)  SWAPS 6  files {'BIG': 30481, 'B2': 30481}   DRV 166.1:00 166.8:00 167.0:00 167.0:00 167.1:00 167.1:01 167.8:01 168.1:01 168.1:01 168.2:01 168.6:00 170.8:00 170.9:01 177.9:01 178.3:00 179.4:00 179.9:00 180.0:01 180.9:01 183.4:01 183.7:01 184.1:01 184.5:01 185.1:01 185.5:00
+ZB K=120 ( 30480 B)  SWAPS 1  files {'BIG': 30481, 'B2': 30481}   DRV 166.0:01

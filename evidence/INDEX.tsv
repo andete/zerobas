@@ -166,6 +166,7 @@ evidence/AE_concol_calc.out	70f2575be2db				unknown
 evidence/AE_concol_cap.out	70f2575be2db				unknown	
 evidence/AE_concol_cap2.out	70f2575be2db				unknown	
 evidence/AE_concol_diskcorpus.out	5d295b775647				unknown	
+evidence/AE_copyab_swaps.out		evidence/copyab_probe.py	1 8 32 64 100 120		stated	file
 evidence/AE_copymotor.out	cccb729e7547	scratchpad/copytime_probe.py			stated	file
 evidence/AE_copynoto.out	76396df6e716				unknown	
 evidence/AE_copyslots.out	09e6555721c2	scratchpad/copytime_probe.py			stated	file
@@ -912,7 +913,7 @@ evidence/AE_swapsay_dskib.out	5906fd30bc6c				unknown
 evidence/AE_swcr_basic_key_fix_scr.out	5aaec1391e7c				unknown	
 evidence/AE_swcr_basic_key_scr.out	1eb6ddb5d945				unknown	
 evidence/AE_swcr_basic_scr.out	1eb6ddb5d945				unknown	
-evidence/AE_swcr_basic_wait_cur.out		probes/disk/disk_probe_diff.py	screen --machine both --diska <disk/empty720.dsk copy> --settle 45 --keys '\r' --keys-at 15 --keys2 'PRINT DSKF(2)\r' --keys2-at 25	both	stated	file
+evidence/AE_swcr_basic_wait_cur.out	4e3790544355	probes/disk/disk_probe_diff.py	screen --machine both --diska <disk/empty720.dsk copy> --settle 45 --keys '\r' --keys-at 15 --keys2 'PRINT DSKF(2)\r' --keys2-at 25	both	stated	file
 evidence/AE_swcr_basiconly_scr.out	1eb6ddb5d945				unknown	
 evidence/AE_swcr_dos_fix_scr.out	5aaec1391e7c				unknown	
 evidence/AE_sweeps_1204.out	7710d4ac02bc	probes/basic/basic_probe_clear.py			stated	file
@@ -2412,6 +2413,7 @@ evidence/contusr_knife.py	d947ce2df141				n/a
 evidence/contusr_probe.py	d947ce2df141				n/a	
 evidence/contusr_run.out	d947ce2df141	contusr_probe.py			inferred	cite:docs/TODO-done.md
 evidence/copy_survey.out	e7d13dcdc5a4				unknown	
+evidence/copyab_probe.py					n/a	
 evidence/copyall_cmp.out	e866d632a4a1	copyall_cmp.py			inferred	cite:docs/TODO-done.md
 evidence/copyall_zb.out	e866d632a4a1				unknown	
 evidence/copymulti_probe.py	1ecac26f86c2				n/a	
