@@ -97,8 +97,9 @@ evidence/AE_bootp0_try1.out	18bd6d1c4a27				unknown
 evidence/AE_bootwho.out	a7c4ca85c38a	bootwho_probe.py			inferred	cite:todo/done/D-COPYSLOW.md
 evidence/AE_bp0_diskcorpus.out	18bd6d1c4a27				unknown	
 evidence/AE_bp0_seedofda.out	18bd6d1c4a27				unknown	
+evidence/AE_breakctx.out		evidence/breakctx_probe.py	> evidence/AE_breakctx.out   (and the variants named per part below)		stated	file
 evidence/AE_breakv.out	4c723b2d7ba6				unknown	
-evidence/AE_breakventry.out		evidence/breakventry_probe.py	> evidence/AE_breakventry.out		stated	file
+evidence/AE_breakventry.out	810dab128e10	evidence/breakventry_probe.py	> evidence/AE_breakventry.out		stated	file
 evidence/AE_bsargs_ref.out	3c7dbc187902				unknown	
 evidence/AE_bsload_ref.out	3c7dbc187902				unknown	
 evidence/AE_bsvrange_ref.out	6d83178ecfbb	scratchpad/xchanload.py			stated	file
@@ -2182,7 +2183,8 @@ evidence/bpbrule_media.out	8c938ad5d186				unknown
 evidence/bpbrule_p8f.out	d7dca9b4285a				unknown	
 evidence/bpbrule_probe.py	8c938ad5d186				n/a	
 evidence/bpbrule_run.out	8c938ad5d186	evidence/bpbrule_probe.py			inferred	cite:tests/test_mediaid.py
-evidence/breakventry_probe.py					n/a	
+evidence/breakctx_probe.py					n/a	
+evidence/breakventry_probe.py	810dab128e10				n/a	
 evidence/brkconsume_probe.py	2c1d5c98529c				n/a	
 evidence/brkconsume_run.out	2c1d5c98529c				unknown	
 evidence/brkfresh_refs.out	e63a8bcf5fef				unknown	
