@@ -227,7 +227,7 @@ Known differences, all Disk BASIC: BLOAD about 2.4x and BSAVE about 1.3x slower 
 Each measured against the CF-3300 (or both references) and gated; the item files hold the evidence.
 
 - **Drives:** every FCB function, SNEXT and GETALLOC select (and prompt for) their own drive ([D-DOSDRVBX2](../../todo/done/D-DOSDRVBX2.md)); the swap
-  prompt waits after "ready" and prints its CR LF after the key, under MSX-DOS and BASIC ([D-SWAPCRLF](../../todo/open/D-SWAPCRLF.md)).
+  prompt waits after "ready" and prints its CR LF after the key, under MSX-DOS and BASIC ([D-SWAPCRLF](../../todo/done/D-SWAPCRLF.md)).
 - **DSKIO / PHYDIO:** a media byte below $F8 is refused with 12; a write past the last cylinder answers 8, a read 2
   ([D-DSKIOCYLW](../../todo/done/D-DSKIOCYLW.md)); a transfer whose last sector passes $FFFF is refused up front ([D-PHYDIOWRAP16](../../todo/done/D-PHYDIOWRAP16.md)).
 - **DSKCHG / GETDPB:** DSKCHG reads again 60 interrupts after its last read (the CF-3300's 57 .. 64); its reading

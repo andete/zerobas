@@ -912,6 +912,7 @@ evidence/AE_swapsay_dskib.out	5906fd30bc6c				unknown
 evidence/AE_swcr_basic_key_fix_scr.out	5aaec1391e7c				unknown	
 evidence/AE_swcr_basic_key_scr.out	1eb6ddb5d945				unknown	
 evidence/AE_swcr_basic_scr.out	1eb6ddb5d945				unknown	
+evidence/AE_swcr_basic_wait_cur.out		probes/disk/disk_probe_diff.py	screen --machine both --diska <disk/empty720.dsk copy> --settle 45 --keys '\r' --keys-at 15 --keys2 'PRINT DSKF(2)\r' --keys2-at 25	both	stated	file
 evidence/AE_swcr_basiconly_scr.out	1eb6ddb5d945				unknown	
 evidence/AE_swcr_dos_fix_scr.out	5aaec1391e7c				unknown	
 evidence/AE_sweeps_1204.out	7710d4ac02bc	probes/basic/basic_probe_clear.py			stated	file
@@ -2419,7 +2420,7 @@ evidence/copymulti_run2.out	1ecac26f86c2				unknown
 evidence/copymulti_run3.out	1ecac26f86c2				unknown	
 evidence/copymulti_run4.out	1ecac26f86c2				unknown	
 evidence/copynameopen_run.out	2ef751fc36cb	evidence/killopen_probe.py			inferred	cite:tools/kwerrset.py
-evidence/copyruns/AE_copy_close.out		evidence/copytime_probe.py	MSXBUNSE.ROM National_CF-3300 National_CF-3300_ZEROBASDISK C-BIOS_MSX1_EU_REPACK_DISK		stated	file
+evidence/copyruns/AE_copy_close.out	32ce5b2a33bd	evidence/copytime_probe.py	MSXBUNSE.ROM National_CF-3300 National_CF-3300_ZEROBASDISK C-BIOS_MSX1_EU_REPACK_DISK		stated	file
 evidence/copyruns/AE_copy_dta.out	790ba79920b8				unknown	
 evidence/copyruns/AE_copy_persector.out	790ba79920b8				unknown	
 evidence/copyruns/AE_copy_runreads.out	790ba79920b8				unknown	

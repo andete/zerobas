@@ -1,4 +1,4 @@
-- [ ] **D-SWAPCRLF — The CF-3300's drive-swap prompt waits for the key before CR LF; zerobas prints it first**
+- [x] **D-SWAPCRLF — The CF-3300's drive-swap prompt waits for the key before CR LF; zerobas prints it first**
       🎚️ TIER 6 — the cursor's place while the prompt waits; the screen after the key is the same.
       🤖 **AUTONOMOUS** — black box against the CF-3300 (a screen taken DURING the wait).
       BDOSXD SFIRST B:, FOPEN A:, SNEXT, keys at 25 and 40 s only, screen at 60 s: both stop at the third "Insert
@@ -41,3 +41,8 @@
         📏 (2026-12-16, D-DOSCURSOR) Under MSX-DOS the CF-3300's CHGET draws the cursor with CSRSW = 0 (the date
         prompt's wait, [`DOSCURSOR_cf3300.out`](../../evidence/DOSCURSOR_cf3300.out)) -- so CSRSW 0 is not what hides BASIC's; read the cells during
         the DSKIB wait next (the screen probe's CUR line).
+      ✅ **CLOSED 2026-12-18: BASIC's wait draws the cursor too.** `PRINT DSKF(2)`'s prompt 20 s into its wait, both
+        machines: the cursor drawn right after "ready", CSRSW 0, CSRX 28 ([`AE_swcr_basic_wait_cur.out`](../../evidence/AE_swcr_basic_wait_cur.out);
+        the screen probe prints the CUR line now). The CR LF order was fixed on 12-03; the missing cursor went with
+        D-DOSCURSOR (12-16), whose CHGET path draws it -- not re-traced here, the screen is the measure.
+

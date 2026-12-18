@@ -1254,6 +1254,9 @@ def mode_screen(args) -> int:
         mode = next((l for l in raw if l.startswith("MODE")), "MODE ?")
         print(f"=== screen: {who} ({m})  [{mode}]  settle={args.settle}s ===")
         rows = [l for l in raw if l.startswith("ROW")]
+        cur = next((l for l in raw if l.startswith("CUR")), None)
+        if cur:
+            print("  " + cur)
         if not rows:
             print("  (no screen rows captured — boot may not have settled)")
         for l in rows:

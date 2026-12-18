@@ -1,0 +1,63 @@
+# Disk BASIC's drive-swap prompt WHILE IT WAITS: `PRINT DSKF(2)` on a one-drive machine, the screen and the cursor
+# cells (CSRSW $FCA9, CSRY $F3DC, CSRX $F3DD, CURSAV $FBCC) 20 s after the command, no key yet. Stock = the CF-3300,
+# ours = C-BIOS_MSX1_EU_REPACK_DISK (zerobas's main ROM and disk ROM; the CF-3300 host cannot start our BASIC).
+# command: ZEROBAS_OURS_MACHINE=C-BIOS_MSX1_EU_REPACK_DISK python3 probes/disk/disk_probe_diff.py screen --machine both --diska <disk/empty720.dsk copy> --settle 45 --keys '\r' --keys-at 15 --keys2 'PRINT DSKF(2)\r' --keys2-at 25
+#
+# READING: both wait with the cursor drawn right after "ready" (the `.` there: our text has no period, the cell
+# holds the cursor's glyph), CSRSW 0, CSRX 28, the cell under it a space. Before (AE_swcr_basic_scr.out, 2026-12-02)
+# ours drew no cursor during this wait. Rows differ only by the banner (the CF-3300's is one line shorter).
+#
+=== screen: STOCK (National_CF-3300)  [MODE scrmod=01 linlen=1D r2=06 namebase=1800]  settle=45.0s ===
+  CUR csrsw=00 csry=09 csrx=1C cursav=20
+  ROW00 |  MSX BASIC version 1.0         |
+  ROW01 |  Copyright 1983 by Microsoft   |
+  ROW02 |  23430 Bytes free              |
+  ROW03 |  Disk BASIC version 1.0        |
+  ROW04 |  Ok                            |
+  ROW05 |  PRINT DSKF(2)                 |
+  ROW06 |                                |
+  ROW07 |  Insert diskette for drive B:  |
+  ROW08 |  and strike a key when ready.  |
+  ROW09 |                                |
+  ROW10 |                                |
+  ROW11 |                                |
+  ROW12 |                                |
+  ROW13 |                                |
+  ROW14 |                                |
+  ROW15 |                                |
+  ROW16 |                                |
+  ROW17 |                                |
+  ROW18 |                                |
+  ROW19 |                                |
+  ROW20 |                                |
+  ROW21 |                                |
+  ROW22 |                                |
+  ROW23 |  color auto  goto  list  run   |
+  CUR csrsw=00 csry=09 csrx=1C cursav=20
+=== screen: OURS  (C-BIOS_MSX1_EU_REPACK_DISK)  [MODE scrmod=00 linlen=25 r2=00 namebase=0000]  settle=45.0s ===
+  CUR csrsw=00 csry=0A csrx=1C cursav=20
+  ROW00 |  zerobas version 0.1                   |
+  ROW01 |  clean-room MSX1 BASIC                 |
+  ROW02 |                                        |
+  ROW03 |                                        |
+  ROW04 |  ZB Disk BASIC 1.0                     |
+  ROW05 |  ZB                                    |
+  ROW06 |  PRINT DSKF(2)                         |
+  ROW07 |                                        |
+  ROW08 |  Insert diskette for drive B:          |
+  ROW09 |  and strike a key when ready.          |
+  ROW10 |                                        |
+  ROW11 |                                        |
+  ROW12 |                                        |
+  ROW13 |                                        |
+  ROW14 |                                        |
+  ROW15 |                                        |
+  ROW16 |                                        |
+  ROW17 |                                        |
+  ROW18 |                                        |
+  ROW19 |                                        |
+  ROW20 |                                        |
+  ROW21 |                                        |
+  ROW22 |                                        |
+  ROW23 |  color  auto   goto   list   run       |
+  CUR csrsw=00 csry=0A csrx=1C cursav=20
