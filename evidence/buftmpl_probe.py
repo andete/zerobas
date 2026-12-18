@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # Copyright (c) 2026 Joost Yervante Damad
 # SPDX-License-Identifier: BSD-2-Clause
-# command: python3 -u evidence/buftmpl_probe.py [--garbage] [ROW ...]
+# command: python3 -u evidence/buftmpl_probe.py [--garbage] [--watch] [ROW ...]
 """D-BUFINTEMPLATE: BUFIN's template keys under MSX-DOS -- CF-3300 against ours.
 
 evidence/buftmpl.asm (our program, run from AUTOEXEC.BAT): BUFIN into buf1, buf1 overwritten with 'Z', then
@@ -9,6 +9,9 @@ BUFIN into buf2, which holds "QRS" (count 3) on entry. At 30 s the harness types
 line), then the row's keys into the second call, then Enter. At 45 s it reads the program's block $0400-$047F
 (phase, buf1, buf2) and the screen's 24 rows (the VRAM name table from VDP register 2; 40 columns in text mode, else 32). Keys: typed text, or {NAME} for
 a key held in the keyboard matrix (RIGHT, DOWN, LEFT, DEL, INS, HOME, SELECT, ESC; ^X = CTRL with X; +SHIFT).
+--watch: the row's keys again, with openMSX write watchpoints on buf2 ($0431-$0445) and on the kernel's line copy
+($DA40-$DA55, the buffer the MSX-DOS kernel hands the disk ROM's $50E0): each write's address and value, the
+registers and the stack word. Where a block copy fills it, its source register names where the line was built.
 Clean room: keys in; our program's RAM and the screen out. Microsoft's DOS files run as they are.
 """
 import os
@@ -85,9 +88,26 @@ def keys_tcl(seq, t):
     return out, t
 
 
+WATCH = "--watch" in sys.argv[1:]
+if WATCH:
+    sys.argv.remove("--watch")
+
+
+def watch_tcl(log):
+    fmt = ('[format "%.4f w %04X=%02X AF=%04X BC=%04X DE=%04X HL=%04X SP=%04X stack=%04X" [machine_info time] '
+           '$::wp_last_address $::wp_last_value [reg AF] [reg BC] [reg DE] [reg HL] [reg SP] '
+           '[expr {[debug read memory [reg SP]] + 256 * [debug read memory [expr {[reg SP] + 1}]]}]]')
+    return (f"after time 31.00 {{ set ::wl [open {{{log}}} w]; "
+            + "".join(f"debug set_watchpoint write_mem {{{a} {b}}} {{}} {{ puts $::wl {fmt}; flush $::wl }}; "
+                      for a, b in (("0x0431", "0x0445"), ("0xDA40", "0xDA55")))
+            + "}")
+
+
 def run(machine, dsk, seq, td, tag):
     out = os.path.join(td, f"m_{tag}.txt")
     tcl = ["set throttle off", 'after time 30.00 {type "ABCDEF\\r"}']
+    if WATCH:
+        tcl.append(watch_tcl(os.path.join(td, f"w_{tag}.txt")))
     ks, t = keys_tcl(seq, 32.0)
     tcl += ks
     tcl.append(f'after time {t + 0.3:.2f} {{type "\\r"}}')
@@ -144,6 +164,9 @@ def main():
             print(f"ROW {name:8s} {ROWS[name]!r:34s} {'SAME' if same else 'DIVERGES'}")
             for side in ("CF", "ZB"):
                 print(f"   {side} {show(got[side][0])}")
+                wl = os.path.join(td, f"w_{side}_{name}.txt")
+                for line in (open(wl).read().splitlines() if WATCH and os.path.exists(wl) else []):
+                    print(f"   {side} watch {line}")
                 for r in got[side][1]:
                     print(f"   {side} |{r}")
             sys.stdout.flush()
