@@ -33,14 +33,27 @@
 ; to both callers (black-box: the $7922-entry call sequence spells the sign-on text in E).
 ; CLEAN-ROOM: E=char is the MSX-DOS BDOS CONOUT (func 2) ABI convention; no oracle bytes.
 ;
-; $5454 is also the canonical BDOS $06 DIRIO entry; the kernel routes both funcs here
-; (tier2-m22-cpmver-spec.md §4.7/§6.3). C holds the function code only on calls routed
-; through the kernel's common BDOS dispatch (return address $D88A); direct callers
-; (COMMAND.COM's column-padding loop, the early $0320 sign-on) can leave anything in C. So the
-; return address is peeked first, without disturbing the stack, and C is trusted only when it
-; is $D88A; only then is E=$FF (the published DIRIO input convention) tested.
+; $5454 is the canonical BDOS $06 DIRIO entry (BDOS $02 CONOUT comes in at $53A7). The DIRIO output
+; through the kernel's common BDOS dispatch (return address $D88A, C = $06) is written raw; other
+; output gets the console checks, the printer echo, TAB expansion and the column count. C holds the
+; function code only on dispatched calls; direct callers (COMMAND.COM's column-padding loop, the early
+; $0320 sign-on) can leave anything in C. So the return address is peeked first, without disturbing
+; the stack, and C is trusted only when it is $D88A.
 ; The caller's AF is pushed first, before anything touches flags: callers rely on their entry
 ; flags surviving the call (the kernel path tests them for line-wrap bookkeeping).
+; dirio54 -- the $5454 entry: E = $FF reads a key (or 0) without waiting, echo or a ^C check, for every
+; caller and whatever C holds, as on the references; any other E falls into conout_body with the
+; caller's AF and return address untouched. BDOS $02 at $53A7 still prints $FF.
+; Evidence: evidence/DIRIO54_run.out.
+c54_in:
+                pop     af
+                jr      dirio_in_body
+dirio54:
+                push    af
+                ld      a, e
+                inc     a
+                jr      z, c54_in
+                pop     af
 conout_body:
                 push    af                  ; preserve caller AF/flags before any check
                 push    hl                  ; HL scratch for the return-address peek
@@ -57,11 +70,7 @@ conout_body:
                 ld      a, c
                 cp      $06
                 jr      nz, conout_not_dispatch
-                ld      a, e
-                inc     a                   ; E = $FF? (both continuations reload A)
-                jp      nz, conout_dirio_out ; DIRIO OUTPUT: raw
-                pop     hl                  ; restore caller's HL
-                pop     af                  ; restore caller's AF for dirio_in_body
+                jp      conout_dirio_out    ; DIRIO's output: raw (E = $FF never gets here: the $5454 entry reads)
 ; --- dirio_in_body - the $5454/$06 DIRIO input direction (M22a) ------------------
 ; Non-blocking read: CHSNS ($009C); if a key is queued, CHGET ($009F) it (no echo, per the
 ; published DIRIO contract) and return A=char; else A=$00. B/C/D/E survive (§5.3); HL is

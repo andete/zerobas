@@ -8,6 +8,8 @@ SPDX-License-Identifier: BSD-2-Clause
 With E ≠ $FF, writes E to the screen raw. With E = $FF, returns a key if one is there, without waiting.
 
 **Called by:** programs, through the BDOS: `CALL $0005` under MSX-DOS, `CALL $F37D` from BASIC, with C = $06.
+The MSX-DOS kernel reaches it at the disk ROM's entry **$5454**; a DOS or a program may call that entry
+directly too.
 
 ## In / Out
 
@@ -25,6 +27,12 @@ is not expanded by the BDOS (it moves to the screen's own next tab stop), and A 
 **Input (E = $FF)** never waits. It returns the [held key](#the-doss-held-key) first, then a key from the BIOS
 buffer, with no echo; A = 0 when there is neither.
 
+## The $5454 entry
+
+$5454 is DIRIO for every caller, whatever C holds: E = $FF reads a key (or 0) without waiting, echo or a
+Ctrl-C check, so a ^C typed comes back as 3 with no BREAK; any other E is written. [CONOUT](CONOUT.md) has
+its own entry, $53A7, and prints $FF like any character.
+
 ## The DOS's held key
 
 Besides the BIOS key buffer, the BDOS keeps **one key of its own**. [CONST](CONST.md) moves a waiting key
@@ -38,7 +46,8 @@ None.
 
 ## Our implementation
 
-`bb_dirio` in [disk/fat.asm](../../fat.asm); its output side is `conout_dirio_out` in
+`bb_dirio` in [disk/fat.asm](../../fat.asm) behind $F37D; `dirio54` in [disk/runtime.asm](../../runtime.asm)
+behind $5454. Both read with `dirio_in_body`; the output side is `conout_dirio_out` in
 [disk/kernel-dskfmt.asm](../../kernel-dskfmt.asm).
 
 ## Differences from the reference
@@ -55,6 +64,7 @@ Gated: `make bdos-acceptance` (BDOSXM mode 1, BDOSXL).
 - [The output matrix](https://github.com/andete/zerobas/blob/9152f845d31e/scratchpad/XM_table.out): every byte 0..255 through CONOUT, DIRIO and STROUT on both machines, one row per case: the column count, the cursor (CSRX, CSRY) and A after the call.
 - [The column table](https://github.com/andete/zerobas/blob/9152f845d31e/scratchpad/XL_table.out): the column count and cursor after each kind of output.
 Raw logs: one hex record per call (A, F, HL, the key buffer pointers, the cursor), the reference's line first; the cases are listed in the probe's header comment.
+- [The $5454 entry called directly](../../../evidence/DIRIO54_run.out): E = $FF with C = 0, 2 and 6, a ^C, a character, and BDOS $02 with E = $FF, on both references and ours · [probe](../../../probes/disk/dirio54.asm)
 - Input with a key: [NMS 1200](https://github.com/andete/zerobas/blob/cac1876a3bf7/scratchpad/XBCON1_run1.out) · [CF-3300](https://github.com/andete/zerobas/blob/cac1876a3bf7/scratchpad/XBCON1_run2.out) · [probe](https://github.com/andete/zerobas/blob/22819fd86d83/probes/bios/spec/xbcon1.asm)
 - Input with nothing held or waiting: [NMS 1200](https://github.com/andete/zerobas/blob/cac1876a3bf7/scratchpad/XBCON2_run1.out) · [CF-3300](https://github.com/andete/zerobas/blob/cac1876a3bf7/scratchpad/XBCON2_run2.out) · [probe](https://github.com/andete/zerobas/blob/62bf6fe9a651/probes/bios/spec/xbcon2.asm)
 - The held key served first: [NMS 1200](https://github.com/andete/zerobas/blob/cac1876a3bf7/scratchpad/XBCON3_run1.out) · [CF-3300](https://github.com/andete/zerobas/blob/cac1876a3bf7/scratchpad/XBCON3_run2.out) · [probe](https://github.com/andete/zerobas/blob/62bf6fe9a651/probes/bios/spec/xbcon3.asm)

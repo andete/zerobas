@@ -69,6 +69,9 @@ EXERCISERS = [
     # DEVNX5 (D-DEVRECCOUNT): device writes on PRN move CR / EX / RR as file writes do, WRBLK sends HL x the
     # record size; the call answers, the FCB after each call and the printer logs must match.
     ("DEVNX5", "build_devnx_disk.py", ("--asm", "devnx5.asm")),
+    # DIRIO54: the $5454 entry called directly with E = $FF reads a key (or 0) whatever C holds, a ^C with
+    # no BREAK; BDOS $02 with E = $FF prints it.
+    ("DIRIO54", "build_devnx_disk.py", ("--asm", "dirio54.asm")),
     # BDOSXV-SEG (D-DISKVEWINDOW): a disk-error handler that switches page 1 through $F368 / $F36B, as an MSX-DOS's
     # console calls do, and answers Retry on each operation's first call: entered with every page on RAM, page 1
     # included (its secondary slot register recorded), it comes back to the disk ROM and the run finishes.

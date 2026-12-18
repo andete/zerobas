@@ -498,7 +498,7 @@ innoe_body:
 
                 ds      $5454 - $, $00  ; entry at $5454
 conout:
-                jp      conout_body     ; inter-slot CHPUT call
+                jp      dirio54         ; DIRIO: a key for E = $FF, else conout_body (runtime.asm)
 
 ; --- MSX-DOS-1 kernel DIRIN entry: $5462 (disk/docs/bdos/DIRIN.md, Kernel entry) ---
 ; The relocated kernel calls this page-1 entry for BDOS DIRIN ($07); the entry jumps to innoe_body (§4.6).

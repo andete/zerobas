@@ -9,3 +9,10 @@
       clears the BIOS buffer (KILBUF) after CONST loses the key on zerobas only. Round 2 (R-BC-HOLD2,
       evidence/XBCON2_run1.out, run2.out XN2 1 .. 18): the hold is one place, taken by CONST one key at a time and
       by ANY console output (CONOUT too), and served first by every input call. disk/ (the $F37D console input).
+      ➕ 2026-12-18: the hold is served by the disk ROM's $5454 entry too, for a direct caller: in the earlier build of
+      [`dirio54.asm`](../../probes/disk/dirio54.asm), BDOS output took a waiting "W" into the hold and a direct $5454
+      E = $FF call then returned "W" with the BIOS buffer still holding "XY" (both references;
+      [`DIRIO54_run.out`](../../evidence/DIRIO54_run.out), the last section). So the hold lives with the disk ROM's
+      console code, not in MSXDOS.SYS. Ours has no hold, so ours returns "X" there; the gated rows keep the buffer
+      empty during BDOS output so they compare $5454 alone.
+
