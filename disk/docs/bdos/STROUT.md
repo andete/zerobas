@@ -23,7 +23,7 @@ itself is not written. A string cannot contain a `$`; use CONOUT for that one.
 
 The [console checks](CONOUT.md#console-checks-during-output) run **before every character**, not once per
 string: a Ctrl-C typed while a long string prints stops it in the middle of a line
-([Ctrl-C during 09h output](../../../evidence/AE_outctlc_fix.out)).
+([Ctrl-C during 09h output](https://github.com/andete/zerobas/blob/1cca62ed9f3c/evidence/AE_outctlc_fix.out)).
 
 ## Errors
 
