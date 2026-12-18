@@ -577,10 +577,7 @@ wrrnd_body:
                 call    wrrnd_extend        ; the size grows when the record ends past it (a size
                                             ; that is not a whole number of records)
 wrrnd_ok:                                   ; (RDRND's and WRZER's success too)
-                ld      a, (ix+33)          ; CR (copy+32) := r0 MOD 128 (the references hold 28 where the raw low byte is 156)
-                and     $7F
-                ld      (ix+32), a
-                call    rdrnd_ex            ; +12 EX := RR >> 7, +14 := 0, +28..31 the record's cluster
+                call    rdrnd_ex            ; CR / EX from RR, +14 := 0, +28..31 the record's cluster
 wrrnd_zero:                                 ; (RDRND's success exit too)
                 jp      fw_hl0              ; A = HL = 0, $F306 := 0, an `xor a`'s flags: rrnd_finish's own result for these
 rrnd_finish:                                ; shared tail: dispatcher-flag rule, preserve A and HL

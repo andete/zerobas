@@ -347,16 +347,6 @@ fcb_setrec:
                 rla
                 ld      (ix+12), a
                 ret
-; div_hl_bc -- DE := HL / BC by subtraction (HL ends one BC past the remainder, Cy set);
-; wrblk_shrink's. Clobbers A, BC, HL.
-div_hl_bc:
-                ld      de, 0
-dhb_lp:
-                or      a
-                sbc     hl, bc
-                ret     c
-                inc     de
-                jr      dhb_lp
 ; f83_chk -- CF = A is not allowed in a name: below $20, or one of bn_badchars (fcbname-body.inc).
 f83_chk:
                 cp      ' '
@@ -697,22 +687,14 @@ blit1:
                 ld      bc, 1
                 jp      P1_BLIT
 
-; rdblk_rs -- RDBLK_REQ := HL (the requested record count); RDBLK_RECSIZE := the FCB's (DE)
-; record size at +14..15, 0 -> 128 (MSX-DOS block I/O). Shared with k47b2_body.
+; rdblk_rs -- RDBLK_REQ := HL (the requested record count); RDBLK_RECSIZE := the record size of the FCB
+; at IX (fcb_rs). k47b2_body's; DE kept.
 rdblk_rs:
                 ld      (RDBLK_REQ), hl
-                ld      hl, 14
-                add     hl, de
-                ld      a, (hl)
-                inc     hl
-                ld      h, (hl)
-                ld      l, a                ; HL = the FCB's record size
-                ld      a, h
-                or      l
-                jr      nz, rrs_st
-                ld      hl, RECSIZE         ; 0 -> 128
-rrs_st:
-                ld      (RDBLK_RECSIZE), hl
+                push    de
+                call    fcb_rs
+                ld      (RDBLK_RECSIZE), de
+                pop     de
                 ret
 ; cc_basic -- ^C at a $F37D line input under Disk BASIC: to READYR ($409B), the BASIC ROM's
 ; published warm start (MSX2 TH ch. 2), in the main ROM's slot (EXPTBL's first byte -- an

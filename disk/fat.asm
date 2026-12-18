@@ -642,12 +642,11 @@ dfl_lp:
                 bit     0, d                ; 256 read: the record is full
                 jr      z, dfl_lp
 dfl_done:
-                call    get_rr
-                add     hl, de              ; the random record += the count (DE)
-                call    set_rr              ; (keeps F)
-                ex      de, hl              ; HL = the count
-                jr      nc, dfl_set
-                inc     (ix+35)             ; the random record (24 bits)
+                ld      b, d
+                ld      c, e
+                call    rr_add_bc           ; the random record += the count (24 bits)
+                ld      h, b
+                ld      l, c                ; HL = the count
 dfl_set:
                 ld      a, h
                 or      l

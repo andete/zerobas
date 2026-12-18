@@ -382,27 +382,20 @@ dev_wrseq:
                 call    dw_chk
                 call    fcb_rec
                 inc     hl                  ; R + 1
+                call    fcb_setrec          ; CR / EX := R
                 jr      dws_set
 dev_wr128:
                 call    dw_chk
-                ld      (ix+14), 0
-                call    get_rr              ; R = RR
+                call    rr_rec
 dws_set:
-                call    fcb_setrec          ; CR / EX := R
                 ld      bc, 128             ; one record
                 ld      h, b
                 ld      l, b                ; answer HL = 0
                 jr      dw_out
 dev_wr:
                 call    dw_chk
-                ld      e, (ix+14)
-                ld      d, (ix+15)
-                ld      a, d
-                or      e
-                jr      nz, dwb_rs
-                ld      e, 128
+                call    fcb_rs
                 ld      (ix+14), e          ; record size 0 is 128, kept in the FCB
-dwb_rs:
                 ld      bc, (WRBLK_REQ)     ; HL, the record count
                 call    rr_add_bc           ; RR += it (BC, DE kept)
                 push    bc                  ; the answer
@@ -436,6 +429,16 @@ dw_chk:
                 pop     hl                  ; the entry's step
                 jp      z, fcb_drv
                 ex      (sp), hl            ; the body's return out, the step in
+                ret
+; fcb_rs -- DE := the record size of the FCB at IX (+14..15), 0 taken as 128 (MSX-DOS block I/O); A clobbered.
+; WRBLK's, RDBLK's and a device WRBLK's.
+fcb_rs:
+                ld      e, (ix+14)
+                ld      d, (ix+15)
+                ld      a, d
+                or      e
+                ret     nz
+                ld      e, RECSIZE
                 ret
                 ds      $75A5 - $, $00
                 ret                     ; $75A5: a kernel entry with no body: returns at once
@@ -867,18 +870,11 @@ dnb_line:
 frnd_locate:
                 ld      hl, (GP_SEC)
                 ld      a, (FAT_SECPERCLUS)
-                ld      c, a
-                ld      b, 0
-                ld      de, -1              ; DE = the cluster's index in the chain
-frl_div:
-                inc     de
-                or      a
-                sbc     hl, bc
-                jr      nc, frl_div
-                add     hl, bc              ; HL = the sector within that cluster
-                ld      a, l
-                ld      (GP_SECINCL), a
-                ld      (GP_CLIDX), de
+                dec     a
+                and     l
+                ld      (GP_SECINCL), a     ; the sector within the cluster (spc is a power of two)
+                call    spc_div             ; HL = the cluster's index in the chain
+                ld      (GP_CLIDX), hl
                 call    frl_cache           ; Z = start from the row's last
                 jr      z, frl_have         ; cluster (HL), GP_CLIDX the steps left
                 ld      l, (ix+DOUT_FIRST)

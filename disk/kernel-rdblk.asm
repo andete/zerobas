@@ -14,10 +14,10 @@
 ; reused for FCB-field reads, so the count is parked in RDBLK_REQ and the FCB ptr stays on the stack (popped for the
 ; RR write-back and the IY return).
 k47b2_body:
-                call    fcb_drv             ; selects the FCB's drive (mnt_if may mount)
+                call    fcb_ix              ; selects the FCB's drive (mnt_if may mount)
                 push    de                  ; save the FCB ptr (RR write-back, IY return)
                 ; RDBLK_REQ and the record size (FCB+14..15, 0 -> 128)
-                call    rdblk_rs            ; shared with bdos_rdblk
+                call    rdblk_rs
                 ; DTA <- (DOS_DTAPTR) -> RDBLK_DST
                 ; the kernel's SETDTA touches only DOS_DTAPTR, never BDOS_DTA
                 call    dta_from_dos
@@ -32,8 +32,6 @@ k47b2_body:
                 ld      hl, 0
                 ld      (RDBLK_DONE), hl    ; no records delivered yet
                                             ; (also the count the EOF exits write back)
-                pop     ix
-                push    ix                  ; IX = the FCB (k47b2_seek's input)
                 call    dev_seek            ; Cy = 1 -> nothing to deliver (CON: typed lines)
                 jr      c, k47b2_eof
 k47b2_pos_done:

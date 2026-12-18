@@ -54,21 +54,21 @@ wrblk_full:                                 ; A 1, HL 0: the CF-3300's answer to
                 ld      (ix+24), h          ; +24 := 0, the CF-3300's FCB after a refusal; IX = the FCB
                 jp      wrblk_finish        ; copy on every way in (wrblk_body's)
 rdrnd_ex:
-                ld      a, (ix+33)
-                rla                         ; Cy = r0 bit 7
-                ld      a, (ix+34)
-                rla                         ; A = (r1 << 1) | (r0 >> 7)
-                ld      (ix+12), a
-                ld      (ix+14), 0
+                call    rr_rec
                 ; +28..31 = the record's cluster and its index in the chain (record 199 of a
                 ; 200-record file -> $198 / $18 on the CF-3300): rrnd_position left FAT_CURCLUS on the
                 ; record's cluster; the index comes from the record's sector in the file (RR >> 2: four
                 ; 128-byte records a sector), through wrblk_fcb_keep's cluster-cache tail.
-                call    get_rr
                 call    hl_shr1
                 call    hl_shr1
                 ld      (WRBLK_CURSEC), hl
                 jp      wfk_cache
+; rr_rec -- CR / EX := the random record (+33..34), +14 := 0: what RDRND, WRRND and WRZER leave in the FCB.
+; IX = the FCB; out HL = the random record (r0 / r1).
+rr_rec:
+                ld      (ix+14), 0
+                call    get_rr
+                jp      fcb_setrec
 ; --- dos_clear_screen: blank the SCREEN-1 name table and home the cursor -----
 ; (tier2-oi3-spec.md §2) Stock's DOS boot handoff clears the leftover BASIC power-on banner before the DOS
 ; sign-on with a direct name-table fill of spaces (characterised black-box: 0 CHPUT form-feeds, no mode

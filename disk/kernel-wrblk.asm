@@ -62,13 +62,7 @@ wrblk_body:
                 ; the kernel's SETDTA touches only DOS_DTAPTR, never BDOS_DTA: reseed ours
                 call    dta_from_dos
                 ; resolve RS := copy+14..15, 0 -> 128 (RECSIZE)
-                ld      e, (ix+14)
-                ld      d, (ix+15)
-                ld      a, d
-                or      e
-                jr      nz, wrblk_rs_ok
-                ld      de, RECSIZE
-wrblk_rs_ok:
+                call    fcb_rs              ; DE = RS
                 call    wrblk_huge          ; WRBLK_RS := DE; 1 MB on -> full
                 ; clear the cursor before the zero-count branch: the zero path must not inherit the previous
                 ; WRBLK's cursor, which wrblk_fcb_keep would stamp into this FCB's +28..+31
@@ -296,13 +290,7 @@ wpe_walk:
 wrblk_read_or_extend_sector:
                 ld      hl, (FAT_CURCLUS)
                 ld      (WRBLK_PREVCLUS), hl
-                ld      a, (FAT_CLUSSEC)
-                ld      hl, FAT_SECPERCLUS
-                cp      (hl)
-                jr      c, wroe_incluster
-                call    fat_advance         ; the next cluster, from the FAT image
-wroe_incluster:
-                call    hl_cur_isdata       ; NC iff a data cluster (2 .. $0FF7) -- wf_walk's test
+                call    frs_head            ; NC: a data cluster (the next one when this is used up)
                 jr      nc, wroe_have_valid ; else free / empty (< 2) or the end: falls into wroe_need_extend
 wroe_need_extend:
                 call    wroe_ext            ; HL = new cluster, claimed + linked in the image
@@ -580,10 +568,10 @@ wrblk_shrink:
                 ld      a, (FAT_SECPERCLUS)
                 ld      c, a
                 ld      b, 0                ; BC = SECPERCLUS
-                add     hl, bc              ; through BC: div_hl_bc reloads DE and F
+                add     hl, bc
                 dec     hl                  ; HL = keep_sectors + SECPERCLUS - 1
-                call    div_hl_bc           ; DE = HL / BC
-                ld      (WRBLK_KEEPCNT), de ; keep_clusters (>= 1, since target size > 0)
+                call    spc_div             ; HL = that / SECPERCLUS (a power of two)
+                ld      (WRBLK_KEEPCNT), hl ; keep_clusters (>= 1, since target size > 0)
                 ld      hl, (FAT_FIRSTCLUS)
 wshrink_walk:
                 ld      de, (WRBLK_KEEPCNT)
