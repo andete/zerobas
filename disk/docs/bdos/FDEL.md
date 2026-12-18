@@ -52,7 +52,7 @@ above holds on ours. The wildcard case is a gated row (DOSL-D5) of `make bdos-ac
 
 Raw logs, for checking the tables above. Each holds one hex record per call (A, F, the FCB, the DTA's first
 13 bytes), the reference's line first; the record layout is in the probe's header comment.
-- DEL on a write-protected disk, answered Abort: one question on both, nothing written at the warm start: [both machines](../../../evidence/AE_wpdel.out) · [probe](../../../evidence/wpabort_probe.py) (`--del`)
+- DEL on a write-protected disk, answered Abort: one question on both, nothing written at the warm start: [both machines](https://github.com/andete/zerobas/blob/97eaf3dc7213/evidence/AE_wpdel.out) · [probe](https://github.com/andete/zerobas/blob/97eaf3dc7213/evidence/wpabort_probe.py) (`--del`)
 - Delete after rename: [NMS 1200](https://github.com/andete/zerobas/blob/f73a2d35808f/scratchpad/XBFILE1_run1.out) · [CF-3300](https://github.com/andete/zerobas/blob/f73a2d35808f/scratchpad/XBFILE1_run2.out) · [probe](https://github.com/andete/zerobas/blob/22819fd86d83/probes/bios/spec/xbfile1.asm)
 - A missing file: [NMS 1200](https://github.com/andete/zerobas/blob/f73a2d35808f/scratchpad/XBFILE3_run1.out) · [CF-3300](https://github.com/andete/zerobas/blob/f73a2d35808f/scratchpad/XBFILE3_run2.out) · [probe](https://github.com/andete/zerobas/blob/62bf6fe9a651/probes/bios/spec/xbfile3.asm)
 - The freed entry reused: [NMS 1200](https://github.com/andete/zerobas/blob/f73a2d35808f/scratchpad/XBFILE4_run1.out) · [CF-3300](https://github.com/andete/zerobas/blob/f73a2d35808f/scratchpad/XBFILE4_run2.out) · [probe](https://github.com/andete/zerobas/blob/62bf6fe9a651/probes/bios/spec/xbfile4.asm)
