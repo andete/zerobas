@@ -1,4 +1,4 @@
-- [ ] **D-FMTBADCHOICE — FORMAT's choice question ignores a key outside the list; the CF-3300 ends with an error**
+- [x] **D-FMTBADCHOICE — FORMAT's choice question ignores a key outside the list; the CF-3300 ends with an error**
       (Found 2026-12-18 by the companion DOS's FORMAT script.)
       🎚️ TIER 3 — FORMAT A: then `9` (the list has 2 to 4 entries): the CF-3300 echoes `9` and COMMAND prints
         "Bad parameter" after the key prompt. Ours doesn't echo, keeps waiting, and takes the next key as the choice,
@@ -17,3 +17,4 @@
       ➡️ LEFT: the "Bad parameter" line itself, about 23 B (the text and a branch on code 12), which the disk ROM
         doesn't have free. Ask Joost whether a missing message line counts as wording (his 2026-11-10 ruling) or
         needs the carve.
+      ✅ **DONE (2026-12-18):** Joost: the missing "Bad parameter" line is an acceptable difference; no carve for it.
