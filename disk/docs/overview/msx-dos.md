@@ -40,7 +40,7 @@ disk ROM's own dispatcher, so the disk ROM need not be switched in.
 
 - **RAM in page 1.** MSX-DOS runs a program with RAM in $4000–$7FFF, and switches the disk ROM in around its
   own calls only. $F368 and $F36B switch the disk ROM or RAM into page 1 for a program, through page 0's ENASLT
-  ($0024, MSX-DOS's own service) as the CF-3300's do ([PG0SVC_run.out](../../../evidence/PG0SVC_run.out)).
+  ($0024, MSX-DOS's own service) as the CF-3300's do ([PG0SVC_run.out](https://github.com/andete/zerobas/blob/d2a2e7fc2587/evidence/PG0SVC_run.out)).
 - **The slot routines in page 0.** RDSLT ($000C), WRSLT ($0014), CALSLT ($001C), ENASLT ($0024) and the
   `RST $30` call answer as on the CF-3300; ours hand each call to the main BIOS's own routine.
 - **A sector for page 1.** A read whose destination is in page 1 lands in the RAM there, not in the ROM
