@@ -1,0 +1,204 @@
+; Copyright (c) 2026 Joost Yervante Damad
+; SPDX-License-Identifier: BSD-2-Clause
+;
+; K5604B.COM -- the disk ROM's $5604 entry (a name-field copy MSXDOS.SYS calls; not published) as a
+; black box, mapped in full: called through CALSLT (the disk interface's slot from $FB22) with
+; HL = a source, DE = a target of 16 bytes of $EE.
+;   Part 1, 16 rows at $0410 + 32 n: the source and the entry's B / C varied (the table `rows`);
+;     recorded: A, F, B, C, then HL - source and DE - target, then the 16 target bytes, then a pad.
+;   Part 2, 256 rows at $0610 + 4 v: the source is the byte v then 15 x "A", B = C = 0;
+;     recorded: HL - source, DE - target, A, the first target byte.
+; Self-loop at `done`.
+;
+; CLEAN-ROOM: 100% own code; the entry is called as a black box: only the registers it returns and
+; this program's own RAM are read. No ROM byte is read.
+;
+; Build: python3 probes/disk/build_devnx_disk.py --asm k5604b.asm --dos-disk <disk>
+
+                org     $0100
+
+CALSLT          equ     $001C
+DSKSLT          equ     $FB22
+
+start:
+                jr      begin                   ; $0102 = $6E: the resident-program signature
+                db      $6E
+begin:
+                ld      hl, outp
+                ld      (optr), hl
+                ld      ix, rows
+                ld      a, NROWS
+p1_lp:
+                push    af
+                ld      l, (ix+2)
+                ld      h, (ix+3)               ; HL = the source
+                ld      b, (ix+0)
+                ld      c, (ix+1)
+                push    ix
+                call    one
+                pop     ix
+                ; record: A F B C (one left them in sv_*), HL - src, DE - tgt, the target
+                ld      de, (optr)
+                ld      hl, sv_af + 1
+                ldi                             ; A
+                dec     hl
+                dec     hl
+                ldi                             ; F
+                ld      a, (sv_bc + 1)
+                ld      (de), a
+                inc     de
+                ld      a, (sv_bc)
+                ld      (de), a
+                inc     de
+                ld      hl, (sv_hl)
+                ld      c, (ix+2)
+                ld      b, (ix+3)
+                or      a
+                sbc     hl, bc
+                ld      a, l
+                ld      (de), a
+                inc     de
+                ld      hl, (sv_de)
+                ld      bc, tgt
+                or      a
+                sbc     hl, bc
+                ld      a, l
+                ld      (de), a
+                inc     de
+                ld      hl, tgt
+                ld      bc, 16
+                ldir
+                ld      hl, (optr)
+                ld      bc, 32
+                add     hl, bc
+                ld      (optr), hl
+                ld      bc, 4
+                add     ix, bc
+                pop     af
+                dec     a
+                jr      nz, p1_lp
+                ; part 2
+                ld      hl, outp2
+                ld      (optr), hl
+                xor     a
+p2_lp:
+                ld      (src_v), a
+                ld      hl, src_v
+                ld      bc, 0
+                call    one
+                ld      de, (optr)
+                ld      hl, (sv_hl)
+                ld      bc, src_v
+                or      a
+                sbc     hl, bc
+                ld      a, l
+                ld      (de), a
+                inc     de
+                ld      hl, (sv_de)
+                ld      bc, tgt
+                or      a
+                sbc     hl, bc
+                ld      a, l
+                ld      (de), a
+                inc     de
+                ld      a, (sv_af + 1)
+                ld      (de), a
+                inc     de
+                ld      a, (tgt)
+                ld      (de), a
+                inc     de
+                ld      (optr), de
+                ld      a, (src_v)
+                inc     a
+                jr      nz, p2_lp
+                ld      a, $A5
+                ld      (fin), a
+                jp      done
+
+; one: the target := 16 x $EE, then $5604 with HL, B, C as given and DE = the target; the registers
+; it returns go to sv_af / sv_bc / sv_de / sv_hl
+one:
+                push    hl
+                push    bc
+                ld      hl, tgt
+                ld      b, 16
+o_f:
+                ld      (hl), $EE
+                inc     hl
+                djnz    o_f
+                ld      a, (DSKSLT)
+                ld      iyh, a
+                ld      ix, $5604
+                pop     bc
+                pop     hl
+                ld      de, tgt
+                xor     a
+                call    CALSLT
+                ld      (sv_hl), hl
+                ld      (sv_de), de
+                ld      (sv_bc), bc
+                push    af
+                pop     hl
+                ld      (sv_af), hl
+                ret
+
+optr:           dw      0
+sv_af:          dw      0
+sv_bc:          dw      0
+sv_de:          dw      0
+sv_hl:          dw      0
+src_v:          db      0
+                db      "AAAAAAAAAAAAAAA"
+tgt:            ds      16, $EE
+
+; rows: B, C, the source
+NROWS           equ     16
+rows:
+                db      0, 0
+                dw      s_long
+                db      11, 0
+                dw      s_long
+                db      8, 0
+                dw      s_long
+                db      3, 0
+                dw      s_long
+                db      0, 3
+                dw      s_long
+                db      0, 8
+                dw      s_long
+                db      3, 2
+                dw      s_long
+                db      1, 1
+                dw      s_long
+                db      0, 0
+                dw      s_dot
+                db      0, 0
+                dw      s_space
+                db      0, 0
+                dw      s_short
+                db      0, 0
+                dw      s_star
+                db      0, 0
+                dw      s_colon
+                db      8, 0
+                dw      s_dot
+                db      3, 0
+                dw      s_dot
+                db      0, 0
+                dw      s_hi
+s_long:         db      "abcdefghijklmnopqrst"
+s_dot:          db      "ab.cd.ef", 0, "XXXXXXXXXXXX"
+s_space:        db      "ab cd   ", 0, "XXXXXXXXXXXX"
+s_short:        db      "ab", 0, "XXXXXXXXXXXXXXXXX"
+s_star:         db      "a*b?c*d?eeeeeeeeeeeee"
+s_colon:        db      "a:bcdefghijklmnopqr"
+s_hi:           db      $80, $9F, $A0, $DF, $E0, $FC, $FF, "abcdefghijklm"
+
+                ds      $0400 - $, $00
+done:
+                jr      done                    ; the capture anchor, pinned at $0400
+
+                ds      $0410 - $, $00
+outp:           ds      16 * 32, $EE
+outp2:          ds      256 * 4, $EE            ; $0610
+fin:            db      $EE                     ; $0A10

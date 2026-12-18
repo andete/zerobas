@@ -1360,6 +1360,7 @@ evidence/AE_xwv_msx2.out	886adf164543	xwv_decode.py			inferred	cite:docs/msx2/su
 evidence/AE_xwv_msx2_decoded.out	63208edcf607	xwv_decode.py			inferred	cite:docs/msx2/sub/VDPSTA.md
 evidence/AE_zbnms_boot.out	2b7a6f6cd4ff	tools/install-foreign-machines.py			stated	file
 evidence/AE_zbnms_nulo.out	35315b446c88	scratchpad/xchanload.py			stated	file
+evidence/ALLOCIXIY_run.out		probes/disk/disk_bdos_acceptance.py	--dos-disk <MSX-DOS disk> --only ALLOCIXIY	both	stated	file
 evidence/AL_k1.out	0935b33ab96b	tools/install-repack-machine.py	--merged build/zerobas-main-eu.rom --disk-rom build/disk.rom \		stated	file
 evidence/AL_k2.out	0935b33ab96b	tools/install-repack-machine.py	--merged build/zerobas-main-eu.rom --disk-rom build/disk.rom \		stated	file
 evidence/BABS_review1.md	95fa33d6cec5				n/a	
@@ -2418,7 +2419,7 @@ evidence/copyruns/AE_copy_dta.out	790ba79920b8				unknown
 evidence/copyruns/AE_copy_persector.out	790ba79920b8				unknown	
 evidence/copyruns/AE_copy_runreads.out	790ba79920b8				unknown	
 evidence/copyruns/AE_copy_runreads_gaps.out	790ba79920b8				unknown	
-evidence/copyruns/AE_copy_runwrites.out		evidence/copytime_probe.py	MSXBUNSE.ROM National_CF-3300 National_CF-3300_ZEROBASDISK C-BIOS_MSX1_EU_REPACK_DISK		stated	file
+evidence/copyruns/AE_copy_runwrites.out	d93285a30c6a	evidence/copytime_probe.py	MSXBUNSE.ROM National_CF-3300 National_CF-3300_ZEROBASDISK C-BIOS_MSX1_EU_REPACK_DISK		stated	file
 evidence/copyruns/AE_copy_step3.out	790ba79920b8				unknown	
 evidence/copyruns/AE_copy_step3_gaps.out	790ba79920b8				unknown	
 evidence/copyruns/AE_step3_acceptances.out	790ba79920b8				unknown	

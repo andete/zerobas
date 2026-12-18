@@ -95,6 +95,11 @@ PLANS = {
     "devnx4.asm": ("--settle 70 --plug-printer --printer-device logger", "0x0210:0x36"),
     "devnx5.asm": ("--settle 70 --plug-printer --printer-device logger", "0x0210:0xF9"),
     "dirio54.asm": ("--settle 40", "0x0210:0x11"),
+    # allocixiy.asm's drive-B calls ask for B's diskette: the references empty the key buffer before they wait, so
+    # the answers are typed as the second burst (--keys launches a program; spaces left over do nothing)
+    "k5604.asm": ("--settle 40", "0x0210:0x81"),
+    "k5604b.asm": ("--settle 40", "0x0410:0x601"),
+    "allocixiy.asm": ("--settle 70 --keys2 '" + " " * 60 + "' --keys2-at 20", "0x0210:0x71"),
 }
 
 

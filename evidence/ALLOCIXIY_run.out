@@ -1,0 +1,97 @@
+# ALLOC ($1B) for the current drive, A: and B: (one drive: B's diskette asked for and a space typed), through
+# $0005 and $F37D under MSX-DOS: every register, IX and IY included, and the first bytes at IX (the DPB's drive
+# and media) and at IY (the FAT's media byte and two $FF). Stock = National_CF-3300, ours =
+# National_CF-3300_ZEROBASDISK. Rows of 16 bytes at $0210: A B C D E H L IXh IXl IYh IYl (IX+0,1) (IY+0..2).
+# command: python3 probes/disk/disk_bdos_acceptance.py --dos-disk <MSX-DOS disk> --only ALLOCIXIY
+#   (the capture: probes/disk/disk_probe_diff.py capture --at 0x0200 --arm-check-val 0x6e --settle 70 --machine both
+#    --mem 0x0210:0x71 --diska <allocixiy disk> --keys <60 spaces> --keys-at 20, as below)
+#
+# BEFORE (ours leaves IX / IY as given through $0005, returns leftover values through $F37D):
+=== capture: regs+mem at occurrence #1 of 0x0200 ===
+  ALIGNED: both hit occurrence #1  (stock t=25.2469, ours t=15.2979, dt=9.9490)
+  reg   STOCK  OURS
+  PC    0200   0200
+  SP    D529   D529
+  AF    A500   A500
+  BC    0200   0200
+>>DE    E595   4083
+  HL    0280   0280
+>>IX    F195   44E6
+>>IY    E595   4083
+  head stock: 02 02 00 02 C9 01 6D F1 95 E5 95 00 F9 F9 FF FF 02 02 00 02 C9 01 6D F1 95 E5 95 00 F9 F9 FF FF 02 02 00 02 C9 01 6D F1 AA DF 94 01 F9 F9 FF FF 02 02 00 02 C9 01 6D F1 95 E5 95 00 F9 F9 FF FF
+  head ours : 02 02 00 02 C9 01 6D 11 11 22 22 13 CD FF FF FF 02 02 00 02 C9 01 6D 11 11 22 22 13 CD FF FF FF 02 02 00 02 C9 01 6D 11 11 22 22 13 CD FF FF FF 02 02 00 02 C9 01 6D 11 11 22 22 13 CD FF FF FF
+  memory 0x0210+113: 49 of 113 bytes differ
+    0217: stock=F1 ours=11
+    0218: stock=95 ours=11
+    0219: stock=E5 ours=22
+    021A: stock=95 ours=22
+    021B: stock=00 ours=13
+    021C: stock=F9 ours=CD
+    021D: stock=F9 ours=FF
+    0227: stock=F1 ours=11
+    0228: stock=95 ours=11
+    0229: stock=E5 ours=22
+    022A: stock=95 ours=22
+    022B: stock=00 ours=13
+    022C: stock=F9 ours=CD
+    022D: stock=F9 ours=FF
+    0237: stock=F1 ours=11
+    0238: stock=AA ours=11
+    0239: stock=DF ours=22
+    023A: stock=94 ours=22
+    023B: stock=01 ours=13
+    023C: stock=F9 ours=CD
+    023D: stock=F9 ours=FF
+    0247: stock=F1 ours=11
+    0248: stock=95 ours=11
+    0249: stock=E5 ours=22
+    024A: stock=95 ours=22
+    024B: stock=00 ours=13
+    024C: stock=F9 ours=CD
+    024D: stock=F9 ours=FF
+    0257: stock=F1 ours=44
+    0258: stock=95 ours=E6
+    0259: stock=E5 ours=40
+    025A: stock=95 ours=83
+    025B: stock=00 ours=FF
+    025C: stock=F9 ours=FF
+    025D: stock=F9 ours=FF
+    0267: stock=F1 ours=44
+    0268: stock=AA ours=E6
+    0269: stock=DF ours=40
+    026A: stock=94 ours=83
+    026B: stock=01 ours=FF
+    026C: stock=F9 ours=FF
+    026D: stock=F9 ours=FF
+    0277: stock=F1 ours=44
+    0278: stock=95 ours=E6
+    0279: stock=E5 ours=40
+    027A: stock=95 ours=83
+    027B: stock=00 ours=FF
+    027C: stock=F9 ours=FF
+    ... (+1 more)
+    diff runs: 0217-021D, 0227-022D, 0237-023D, 0247-024D, 0257-025D, 0267-026D, 0277-027D
+  register diffs: DE, IX, IY
+
+# AFTER (IX = the drive's DPB, IY = FAT_IMG): only IY for B: differs, $DF94 on the CF-3300, $E595 here; the FAT
+# it points at is the same.
+=== capture: regs+mem at occurrence #1 of 0x0200 ===
+  ALIGNED: both hit occurrence #1  (stock t=25.2469, ours t=15.2979, dt=9.9490)
+  reg   STOCK  OURS
+  PC    0200   0200
+  SP    D529   D529
+  AF    A500   A500
+  BC    0200   0200
+  DE    E595   E595
+  HL    0280   0280
+  IX    F195   F195
+  IY    E595   E595
+  head stock: 02 02 00 02 C9 01 6D F1 95 E5 95 00 F9 F9 FF FF 02 02 00 02 C9 01 6D F1 95 E5 95 00 F9 F9 FF FF 02 02 00 02 C9 01 6D F1 AA DF 94 01 F9 F9 FF FF 02 02 00 02 C9 01 6D F1 95 E5 95 00 F9 F9 FF FF
+  head ours : 02 02 00 02 C9 01 6D F1 95 E5 95 00 F9 F9 FF FF 02 02 00 02 C9 01 6D F1 95 E5 95 00 F9 F9 FF FF 02 02 00 02 C9 01 6D F1 AA E5 95 01 F9 F9 FF FF 02 02 00 02 C9 01 6D F1 95 E5 95 00 F9 F9 FF FF
+  memory 0x0210+113: 4 of 113 bytes differ
+    0239: stock=DF ours=E5
+    023A: stock=94 ours=95
+    0269: stock=DF ours=E5
+    026A: stock=94 ours=95
+    diff runs: 0239-023A, 0269-026A
+  register diffs: NONE

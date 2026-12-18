@@ -36,3 +36,15 @@
         $DF94). Moved towards the references since: SFIRST, SNEXT, RDSEQ and WRSEQ through $F37D switch page 1 by
         page-0 ENASLT ($83 / $87). Still different: $F368 / $F36B switch directly, and FOPEN does not call DSKCHG
         through CALSLT. Microsoft's MSXDOS.SYS 1.03 / COMMAND.COM 1.08 boot, and a DIR session matches.
+      ✅ **(3) / (4) DONE 2026-12-18:** getalloc_body returns IX = the mounted drive's DPB and IY = FAT_IMG, through
+        $0005 and $F37D ([ALLOCIXIY_run.out](../../evidence/ALLOCIXIY_run.out), gated as bdos-acceptance's ALLOCIXIY).
+        Left: IY for B: is $E595 here, $DF94 on the CF-3300 (the FAT it points at is the same): B's own image span is
+        [D-DRVBIMAGE](D-DRVBIMAGE.md)'s step 2, a RAM-map change.
+      📏 **(1) / (2) MEASURED 2026-12-18** (probes/disk/k5604.asm, k5604b.asm; CF-3300, black box through CALSLT):
+        $402D returns A = the disk ROM's slot ID ($87) with F = $84, B = 0, C = $80 + its primary slot, HL = $FCC5 +
+        that primary slot; DE kept; HL is never called. $5604 ignores B / C on entry and copies a name field from HL
+        to DE in two parts, 8 then 3 characters: C = the parts left (2, 1, 0), B = the characters left in the part
+        it stopped in. It stops (copying nothing more) at $00-$20, `"` `+` `,` `.` `/` `:` `;` `=` `[` `]`; a..z
+        are upper-cased, every other byte kept, $E5 as the first character stored as $05. Out: A = the next source
+        byte, HL / DE past the copy. Open: a space after the first character was copied (`ab cd`); the flags.
+

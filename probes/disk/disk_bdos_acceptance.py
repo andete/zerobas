@@ -72,6 +72,9 @@ EXERCISERS = [
     # DIRIO54: the $5454 entry called directly with E = $FF reads a key (or 0) whatever C holds, a ^C with
     # no BREAK; BDOS $02 with E = $FF prints it.
     ("DIRIO54", "build_devnx_disk.py", ("--asm", "dirio54.asm")),
+    # ALLOCIXIY (D-DOSDEFACTO): BDOS $1B for the current drive, A: and B:, through $0005 and $F37D: every register,
+    # IX (the drive's DPB) and IY (its FAT) included, and the DPB's and FAT's first bytes.
+    ("ALLOCIXIY", "build_devnx_disk.py", ("--asm", "allocixiy.asm")),
     # BDOSXV-SEG (D-DISKVEWINDOW): a disk-error handler that switches page 1 through $F368 / $F36B, as an MSX-DOS's
     # console calls do, and answers Retry on each operation's first call: entered with every page on RAM, page 1
     # included (its secondary slot register recorded), it comes back to the disk ROM and the run finishes.
@@ -271,6 +274,14 @@ ALLOWLIST = {
         0x03E0: (0x00, "NUL's +28 after its block calls: stock $51, ours 0"),
         0x03E1: (0x00, "NUL's +29: stock $01, ours 0"),
         0x03E2: (0x00, "NUL's +30: stock $01, ours 0"),
+    },
+    # Drive B's FAT sits at $DF94 on the CF-3300, in ours at FAT_IMG ($E595) whatever the drive: IY for B differs,
+    # the FAT it points at does not (D-DRVBIMAGE).
+    "ALLOCIXIY": {
+        0x0239: (0xE5, "ALLOC B: through $0005, IY high: stock $DF, ours $E5"),
+        0x023A: (0x95, "IY low: stock $94, ours $95"),
+        0x0269: (0xE5, "ALLOC B: through $F37D, IY high: stock $DF, ours $E5"),
+        0x026A: (0x95, "IY low: stock $94, ours $95"),
     },
     "DEVNX2": {
         0x03BB: (0x00, "NUL's +28 after its calls: stock $51, ours 0"),
