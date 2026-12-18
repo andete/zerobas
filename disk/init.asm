@@ -193,7 +193,6 @@ CONIN_COUNT     equ     CONIN_MAX + 1                                ; CONIN: ru
 ; whole boot.
 INT_H_HIRAM     equ     $DDAE
 SLTTBL          equ     $FCC5   ; SLTTBL base: per-primary mirror of the secondary-slot regs
-SLTTBL3         equ     $FCC8   ; SLTTBL[3]: RAM mirror of slot-3 secondary-slot register (=SLTTBL+3)
 
 ; --- MSX-DOS-1 "get work area" return ($4030; a3 §8.13) ---------------------
 ; MSXDOS.SYS's resident init CALLs disk-ROM entry $4030 and uses the returned HL as a work-area base

@@ -9,7 +9,7 @@
 ; template in runtime.asm. install_dos_env (runtime.asm) copies the templates
 ; into RAM first.
 ; Also here: srd_load (sequential-read sector load), din_fetch, wzp_seed, hkn_up,
-; wrblk_off24, ram_p1bits, the $41EF CPMVER entry and gtime_body.
+; wrblk_off24, the $41EF CPMVER entry and gtime_body.
 ; CLEAN-ROOM: every constant, address and algorithm here traces to a public source
 ; or a black-box oracle probe; nothing is derived from disassembly. See zerobas's disk/PROVENANCE.md.
 
@@ -150,18 +150,6 @@ img_inval:
                 xor     a
                 ld      (IMG_ST), a
                 ret
-; ram_p1bits -- A = the RAM's subslot in page-1 position (bits 3-2): page 3's, where the stack lives
-; (set_ramad's rule), from the expander of page 3's primary.
-; Evidence: evidence/AE_dc_padwatch.out.
-ram_p1bits:
-                ld      a, ($FFFF)
-                cpl
-                rrca
-                rrca
-                rrca
-                rrca
-                and     $0C
-                ret
 ; bdd_call -- bdos_dskio's call into MSX-DOS's disk-error handler, entered as on the references (every page RAM; the
 ; handler's own BDOS calls may switch page 1 through $F368 / $F36B and leave it on RAM): $F36B puts page 1 on RAM and
 ; returns into the handler, whose RET goes to $F368, which puts the disk ROM back and returns to the caller. Both are
@@ -238,7 +226,7 @@ WA_SEG          equ     BR2_RAM + (br2_end - br2_tmpl)  ; the $F368 hook bodies:
                                 ; shares the address and declares none, so one would only DISPUTE
 WA_SEG_ROM      equ     WA_SEG + (wa_seg_rom_tmpl - wa_seg_rom_tmpl)   ; = WA_SEG
 WA_SEG_RAM      equ     WA_SEG + (wa_seg_ram_tmpl - wa_seg_rom_tmpl)
-WA_SEG_SET      equ     WA_SEG + (wa_seg_set_tmpl - wa_seg_rom_tmpl)   ; A = page-1 bits; [bc][af] pushed
+WA_SEG_SET      equ     WA_SEG + (wa_seg_set_tmpl - wa_seg_rom_tmpl)   ; A = the slot; [af] pushed
 BR5_RAM         equ     WA_SEG + (wa_seg_end_tmpl - wa_seg_rom_tmpl)
 BR_GO           equ     BR5_RAM + (br_go_tmpl - br5_tmpl)
 BR_FRAME        equ     BR5_RAM + (br_frame_tmpl - br5_tmpl)

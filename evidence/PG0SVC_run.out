@@ -1,0 +1,86 @@
+# Which page-0 services the disk system calls under MSX-DOS, phase by phase: probes/disk/pg0svc.asm calls $F368,
+# $F36B, then FOPEN, RDSEQ, FCLOSE, SFIRST, ALLOC and FOPEN again through BDOS; evidence/pg0svc_run.py breaks at the
+# published entries $0024 (ENASLT) and $001C (CALSLT) inside each phase and logs A, H, IX, IY and the return address
+# on the stack. CALSLT to $0038 (MSXDOS.SYS passing an interrupt on) is filtered out.
+# command: python3 evidence/pg0svc_run.py <pg0svc disk> MACHINE 60 | grep -v IX=0038
+#   (the disk: python3 probes/disk/build_devnx_disk.py --asm pg0svc.asm --dos-disk <MSX-DOS disk> --out <pg0svc disk>)
+#
+# READING: on the CF-3300 the $F368 / $F36B hooks call ENASLT (A = $87 the disk ROM / $83 page 1's RAM, H = $40),
+# and the kernel calls DSKCHG ($4013) and DSKIO ($4010) through CALSLT (IY = $87xx), returning to $607B.
+#
+# BEFORE, ours (National_CF-3300_ZEROBASDISK): the hooks set the slot registers themselves; only the page-1 mover's
+# own ENASLT pair (ret $F1EC / $F1FC) shows, in RDSEQ and SFIRST:
+#   phase 4 ENASLT A=83 H=40 IX=DA40 IY=DA40 ret=F1EC
+#   phase 4 ENASLT A=87 H=40 IX=DA40 IY=DA40 ret=F1FC
+#   phase 6 ENASLT A=83 H=40 IX=DA40 IY=DA40 ret=F1EC
+#   phase 6 ENASLT A=87 H=40 IX=DA40 IY=DA40 ret=F1FC
+#
+# AFTER (the hook bodies call ENASLT): every phase's ENASLT calls match the CF-3300's in order, A and H; the hook
+# bodies sit at another RAM address (ret $DEDB, the CF-3300's $DF6B). Not done: the kernel's DSKCHG / DSKIO through
+# CALSLT (ours calls its driver directly).
+=== National_CF-3300
+phase 1 ENASLT A=87 H=40 IX=F195 IY=DA40 ret=DF6B
+phase 2 ENASLT A=83 H=40 IX=F195 IY=DA40 ret=DF6B
+phase 3 ENASLT A=87 H=40 IX=F195 IY=DA40 ret=DF6B
+phase 3 CALSLT A=00 H=F1 IX=4013 IY=8722 ret=607B
+phase 3 CALSLT A=00 H=EB IX=4010 IY=8722 ret=607B
+phase 3 ENASLT A=83 H=40 IX=F195 IY=EC55 ret=DF6B
+phase 4 ENASLT A=87 H=40 IX=F195 IY=EC55 ret=DF6B
+phase 4 CALSLT A=00 H=ED IX=4010 IY=8722 ret=607B
+phase 4 ENASLT A=83 H=40 IX=F195 IY=DA40 ret=DF6B
+phase 4 ENASLT A=87 H=40 IX=F195 IY=DA40 ret=DF6B
+phase 4 ENASLT A=83 H=40 IX=F195 IY=DA40 ret=DF6B
+phase 5 ENASLT A=87 H=40 IX=F195 IY=DA40 ret=DF6B
+phase 5 ENASLT A=83 H=40 IX=F195 IY=DA40 ret=DF6B
+phase 6 ENASLT A=87 H=40 IX=F195 IY=DA40 ret=DF6B
+phase 6 CALSLT A=00 H=F1 IX=4013 IY=8722 ret=607B
+phase 6 ENASLT A=83 H=40 IX=F195 IY=EBB5 ret=DF6B
+phase 6 ENASLT A=87 H=40 IX=F195 IY=EBB5 ret=DF6B
+phase 6 ENASLT A=83 H=40 IX=F195 IY=EBB5 ret=DF6B
+phase 7 ENASLT A=87 H=40 IX=F195 IY=EBB5 ret=DF6B
+phase 7 CALSLT A=00 H=F1 IX=4013 IY=8722 ret=607B
+phase 7 ENASLT A=83 H=40 IX=F195 IY=E595 ret=DF6B
+phase 8 ENASLT A=87 H=40 IX=F195 IY=E595 ret=DF6B
+phase 8 CALSLT A=00 H=F1 IX=4013 IY=8722 ret=607B
+phase 8 ENASLT A=83 H=40 IX=F195 IY=EC55 ret=DF6B
+end: the program's last phase done
+=== National_CF-3300_ZEROBASDISK
+phase 1 ENASLT A=87 H=40 IX=F195 IY=DA40 ret=DEDB
+phase 2 ENASLT A=83 H=40 IX=F195 IY=DA40 ret=DEDB
+phase 3 ENASLT A=87 H=40 IX=F195 IY=DA40 ret=DEDB
+phase 3 ENASLT A=83 H=40 IX=DA40 IY=DA40 ret=DEDB
+phase 4 ENASLT A=87 H=40 IX=DA40 IY=DA40 ret=DEDB
+phase 4 ENASLT A=83 H=40 IX=DA40 IY=DA40 ret=F1EC
+phase 4 ENASLT A=87 H=40 IX=DA40 IY=DA40 ret=F1FC
+phase 4 ENASLT A=83 H=40 IX=DA40 IY=DA40 ret=DEDB
+phase 5 ENASLT A=87 H=40 IX=DA40 IY=DA40 ret=DEDB
+phase 5 ENASLT A=83 H=40 IX=DA40 IY=DA40 ret=DEDB
+phase 6 ENASLT A=87 H=40 IX=DA40 IY=DA40 ret=DEDB
+phase 6 ENASLT A=83 H=40 IX=DA40 IY=DA40 ret=F1EC
+phase 6 ENASLT A=87 H=40 IX=DA40 IY=DA40 ret=F1FC
+phase 6 ENASLT A=83 H=40 IX=DA40 IY=DA40 ret=DEDB
+phase 7 ENASLT A=87 H=40 IX=DA40 IY=DA40 ret=DEDB
+phase 7 ENASLT A=83 H=40 IX=F195 IY=E595 ret=DEDB
+phase 8 ENASLT A=87 H=40 IX=F195 IY=E595 ret=DEDB
+phase 8 ENASLT A=83 H=40 IX=DA40 IY=E595 ret=DEDB
+end: the program's last phase done
+=== C-BIOS_MSX1_EU_REPACK_DISK
+phase 1 ENASLT A=87 H=40 IX=F195 IY=DA40 ret=DEDB
+phase 2 ENASLT A=83 H=40 IX=F195 IY=DA40 ret=DEDB
+phase 3 ENASLT A=87 H=40 IX=F195 IY=DA40 ret=DEDB
+phase 3 ENASLT A=83 H=40 IX=DA40 IY=DA40 ret=DEDB
+phase 4 ENASLT A=87 H=40 IX=DA40 IY=DA40 ret=DEDB
+phase 4 ENASLT A=83 H=40 IX=DA40 IY=DA40 ret=F1EC
+phase 4 ENASLT A=87 H=40 IX=DA40 IY=DA40 ret=F1FC
+phase 4 ENASLT A=83 H=40 IX=DA40 IY=DA40 ret=DEDB
+phase 5 ENASLT A=87 H=40 IX=DA40 IY=DA40 ret=DEDB
+phase 5 ENASLT A=83 H=40 IX=DA40 IY=DA40 ret=DEDB
+phase 6 ENASLT A=87 H=40 IX=DA40 IY=DA40 ret=DEDB
+phase 6 ENASLT A=83 H=40 IX=DA40 IY=DA40 ret=F1EC
+phase 6 ENASLT A=87 H=40 IX=DA40 IY=DA40 ret=F1FC
+phase 6 ENASLT A=83 H=40 IX=DA40 IY=DA40 ret=DEDB
+phase 7 ENASLT A=87 H=40 IX=DA40 IY=DA40 ret=DEDB
+phase 7 ENASLT A=83 H=40 IX=F195 IY=E595 ret=DEDB
+phase 8 ENASLT A=87 H=40 IX=F195 IY=E595 ret=DEDB
+phase 8 ENASLT A=83 H=40 IX=DA40 IY=E595 ret=DEDB
+end: the program's last phase done

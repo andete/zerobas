@@ -34,7 +34,7 @@ names the other component's BUFFER this address falls within. That
 second one is the question a per-component map cannot answer.
 
 * **basic** — 32 declared addresses in this project's own workspace `$E000..$F37F` (31 with a machine-readable width), plus **470** in the MSX standard work area at or above `$F380`.
-* **disk** — 116 declared addresses in this project's own workspace `$E000..$F37F` (111 with a machine-readable width), plus **102** in the MSX standard work area at or above `$F380`.
+* **disk** — 116 declared addresses in this project's own workspace `$E000..$F37F` (111 with a machine-readable width), plus **101** in the MSX standard work area at or above `$F380`.
 
 ## This project's own workspace (`$E000..$F37F`)
 
@@ -688,7 +688,6 @@ extents the standard already fixes would be noise, not rigour.
 | `$FCC1` | 1 B | `basic` | `EXPTBL` | expanded-slot flags, 1 byte/primary, bit7 = expanded |  |
 | `$FCC1` | 1 B | `disk` | `EXPTBL` | expanded-slot flags, 1 byte/primary, bit 7 = expanded |  |
 | `$FCC5` |  | `disk` | `SLTTBL` | SLTTBL base: per-primary mirror of the secondary-slot regs |  |
-| `$FCC8` |  | `disk` | `SLTTBL3` | SLTTBL[3]: RAM mirror of slot-3 secondary-slot register (=SLTTBL+3) |  |
 | `$FD09` | 2 B | `basic` | `ZB_HOST` | (2 B) ZB_HOST_SIG while zerobas BASIC hosts the disk ROM: slot 0's own SLTWRK |  |
 | `$FD09` | 2 B | `disk` | `SLTWRK/ZB_HOST` | PUBLISHED: 2 B per slot x page, a ROM's work-area pointer (MSX2 TH work area) |  |
 | `$FD0B` | 1 B | `basic` | `SUBSLOT2` | unused: formerly the retired second sub ROM's slot id; no code reads or writes it (1 B) |  |

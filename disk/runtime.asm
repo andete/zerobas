@@ -577,7 +577,7 @@ install_dos_env:
                 ld      hl, br5_tmpl        ; ... then br5
                 ld      bc, br5_end - br5_tmpl
                 ldir
-                jp      wa_patch            ; the hook bodies' subslots, then br6
+                jp      install_br6         ; ... then br6
 ; ce_col -- conout_emit_e's logical column ($F237) after the char in CONOUT_CHAR, the
 ; CF-3300's rule (black-box, BDOSXL): printable +1; CR, FF and HOME ($0B) -> 0; BS,
 ; cursor-left ($1D) and DEL ($7F) -1 (also at 0: $FF, as the CF-3300); every other control
@@ -783,14 +783,6 @@ conout_emit_e:
                                             ; before -- a `call` here (2 B more) broke calculus.dsk's boot loader
 
 ; --- pad to a full 16 KB page ($4000-$7FFF) --------------------------------
-; wa_patch -- install_dos_env's tail: the $F368 / $F36B bodies' page-1 bits := our subslot / the RAM's
-wa_patch:
-                ld      a, (HOOK_SLOT)
-                and     $0C
-                ld      (WA_SEG_ROM + (wsr_ld - wa_seg_rom_tmpl) + 1), a
-                call    ram_p1bits
-                ld      (WA_SEG_RAM + (wsm_ld - wa_seg_ram_tmpl) + 1), a
-                                            ; ... and br6
 ; install_br6: install_dos_env's last piece: br6, the page-1/2 CALSLT, LDIR'd on from where br5
 ; ended (DE runs on).
 install_br6:

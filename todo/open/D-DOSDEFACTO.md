@@ -54,7 +54,12 @@
         every byte value and the field edges ([K5604_run.out](../../evidence/K5604_run.out), gated as K5604B /
         K5604C; docs disk/docs/fixed/5604.md). F's P/V and undocumented bits are not matched. Room: the stop test
         shares f83_chk's scan and table (reordered, +2 B), fcb_rs moved into the $782B pad.
-      ➡️ LEFT: (5) the $F368 / F36Bh hooks switch page 1 directly (the references through page-0 ENASLT) and FOPEN calls
-        DSKCHG directly (the references through page-0 CALSLT) -- visible only to a page 0 that watches its
-        services; and IY for B: (D-DRVBIMAGE step 2).
-
+      ✅ **(5) HOOKS DONE 2026-12-18:** the $F368 / F36Bh bodies switch page 1 through page-0 ENASLT ($0024) with the
+        disk ROM's slot / RAMAD1 and H = $40, as the CF-3300's ([PG0SVC_run.out](../../evidence/PG0SVC_run.out),
+        probes/disk/pg0svc.asm + evidence/pg0svc_run.py: every phase's ENASLT calls match in order, A and H). The
+        RAM template keeps its 27 B (AF BC DE HL IX kept around ENASLT), so no cell moves; the install-time patch
+        code went (+25 B of ROM).
+      ➡️ LEFT: (5b) the CF-3300's kernel calls DSKCHG ($4013) and DSKIO ($4010) through page-0 CALSLT (IY = its
+        slot, returning to $607B) in FOPEN, RDSEQ, SFIRST, ALLOC; ours calls its driver directly. Routing ours
+        through CALSLT needs care: our $4010 drops the FAT image on a write (an outside caller's), so the kernel's
+        own calls would need telling apart; an inter-slot call per transfer. And IY for B: (D-DRVBIMAGE step 2).

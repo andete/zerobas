@@ -98,6 +98,8 @@ PLANS = {
     # allocixiy.asm's drive-B calls ask for B's diskette: the references empty the key buffer before they wait, so
     # the answers are typed as the second burst (--keys launches a program; spaces left over do nothing)
     "k5604.asm": ("--settle 40", "0x0210:0x81"),
+    "pg0svc.asm": ("--settle 40", "0x0300:0x3"),
+    "holdcell.asm": ("--settle 40", "0x02FF:0x301"),
     "k5604b.asm": ("--settle 40", "0x0410:0x601"),
     "k5604c.asm": ("--settle 40", "0x0410:0x601"),
     "allocixiy.asm": ("--settle 70 --keys2 '" + " " * 60 + "' --keys2-at 20", "0x0210:0x71"),

@@ -1026,37 +1026,32 @@ p1_blit_end:
 
 ; wa_seg_*_tmpl -- bodies for the $F368/$F36B work-area segment-switch hooks (§8.58), LDIR'd to WA_SEG by
 ; build_resident and wired into the $F368 table by build_wa_table. The relocated kernel CALLs $F368 to map
-; the disk ROM into page 1 and $F36B to map RAM into page 1. On this expanded slot 3, subslot 1 = disk ROM,
-; subslot 0 = RAM; the page-1 subslot is bits [3:2] of the slot-3 secondary register, $04 = subslot 1,
-; $00 = subslot 0.
+; the disk ROM into page 1 and $F36B to map RAM into page 1. Each switches page 1 through page 0's ENASLT
+; ($0024, MSX-DOS's own service), with the disk ROM's slot (DRVTBL+0) or page 1's RAM (RAMAD1) and H = $40,
+; as the CF-3300's do (measured: the call, its A and H).
 ;
-; Contract (measured on the stock ROM as a black box, §8.58): register-transparent; the only persistent
-; effect is SLTTBL[3] ($FCC8) and the live secondary register ($FFFF) set to $04 (rom) / $00 (ram). Only the
-; page-1 bits (mask $F3) change, so the other pages' subslots are preserved; the current value comes from the
-; SLTTBL mirror (write form; $FFFF reads back complemented), then the mirror and the live register are
-; updated, under DI. No EI: the kernel calls these with interrupts already off. Bodies run from page-3 RAM,
-; so the page-1 flip never unmaps them.
-;
-; Own expanded-slot switch (MSX2 TH §2.4 secondary-slot + SLTTBL); the stock bytes are never read.
-; Straight-line + one PC-relative jr, so a plain LDIR relocates it verbatim.
-;   in:  -            ; out: page-1 subslot of slot 3 set; all registers preserved
+; Contract (measured on the stock ROM as a black box, §8.58): register-transparent. ENASLT changes every
+; register, so AF, BC, DE, HL and IX are kept around it. Bodies run from page-3 RAM, so the page-1 flip never
+; unmaps them. Straight-line + one PC-relative jr, so a plain LDIR relocates it verbatim.
+;   in:  -            ; out: page 1 switched; all registers preserved
+; Evidence: evidence/PG0SVC_run.out.
 wa_seg_rom_tmpl:                            ; $F368 body: map disk ROM into page 1
                 push    af
-                push    bc                  ; B is our scratch -> preserve
-wsr_ld:         ld      a, $04              ; page-1 bits = our subslot (install_dos_env patches it from HOOK_SLOT)
+                ld      a, (HOOK_SLOT)      ; the disk ROM's slot
                 jr      wa_seg_set_tmpl     ; PC-relative
 wa_seg_ram_tmpl:                            ; $F36B body: map RAM into page 1
                 push    af
-                push    bc
-wsm_ld:         ld      a, $00              ; page-1 bits = the RAM's subslot (patched: ram_p1bits)
+                ld      a, (RAMAD0 + 1)     ; page 1's RAM
 wa_seg_set_tmpl:
-                di
-                ld      b, a                ; B = desired page-1 subslot bits
-                ld      a, (SLTTBL3)        ; current slot-3 subslot (write-form mirror)
-                and     $F3                 ; clear page-1 bits, keep pages 0/2/3
-                or      b                   ; merge new page-1 bits
-                ld      (SLTTBL3), a         ; update RAM mirror first
-                ld      ($FFFF), a          ; ...then the live secondary-slot register
+                push    bc
+                push    de
+                push    hl
+                push    ix
+                ld      h, $40
+                call    ENASLT
+                pop     ix
+                pop     hl
+                pop     de
                 pop     bc
                 pop     af
                 ret
