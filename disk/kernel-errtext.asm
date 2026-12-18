@@ -473,10 +473,10 @@ fcb_drv:
                 in      a, ($A8)
                 and     3                   ; page 0's primary slot: 0 = the BIOS (dsel_bdos's test)
                 ret     z                   ; BASIC: DK_FCB_DRV is its parser's
-                ld      a, (de)
-                and     $7F                 ; $80 + n from the DOS kernel -> n: 0 default, 1 A:, 2 B:
-                                            ; DK_FCB_DRV := it AND the drive selected there, so a call that
-                                            ; does not mount asks for its drive, as the CF-3300
+                ld      a, (de)             ; n: 0 default, 1 A:, 2 B:; + $80 asks for hidden / system entries
+                                            ; too (attr_hl). DK_FCB_DRV := it AND the drive selected there
+                                            ; (dsel_bdos drops bit 7), so a call that does not mount asks
+                                            ; for its drive, as the CF-3300
 ; dsel_keep -- fcb_drv's tail under MSX-DOS: DK_FCB_DRV := A (the FCB's drive code), then
 ; dsel_bdos (the swap prompt) with HL / DE / BC kept: fcb_drv's callers hold the FCB in DE. (IX: dsel_bdos's DOS
 ; path keeps it -- img_inval saves it; CHPUT, CHGET and innoe_body do not touch it.) Reached by `jp` from fcb_drv.

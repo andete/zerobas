@@ -1,4 +1,4 @@
-- [ ] **D-FCBHIDDEN — FCB FOPEN / SFIRST / FDEL find hidden and system files; the references skip them**
+- [x] **D-FCBHIDDEN — FCB FOPEN / SFIRST / FDEL find hidden and system files; the references skip them**
       (Reported 2026-12-18 by the companion DOS project, script cmd_open_files; not yet measured here.)
       🎚️ TIER 2 — a happy-path difference: `DEL *.*`, `COPY`, `TYPE` reach hidden (02h) and system (04h) files that
       the references leave alone, so a command can delete or copy files it should not see.
@@ -18,9 +18,18 @@
         Where ours matches entries: fat_find (basic/fat-prim-body.inc: FOPEN, FDEL, and Disk BASIC's OPEN / KILL ...),
         dirscan_match (SFIRST / SNEXT), fw_ (FREN's walk, disk/kernel-wrblk.asm), hkm_ (BASIC NAME, kernel-date.asm),
         df_ (FILES, kernel-filecmd.asm). Each skips attribute 18h only.
-      ➡️ NEXT: Disk BASIC on the CF-3300 with the same files (FILES, OPEN FOR INPUT, KILL, NAME, LOAD, BLOAD): whether
-        BASIC sees them. Then the design: a mask in C for fat_find (18h, or 1Eh from an FCB with bit 7 clear) and the
-        same test in dirscan_match / fw_; BASIC's walkers as measured. FMAKE over a hidden name: measure too.
-      ➡️ (older) a disk with HID.TXT (02h), SYS.TXT (04h), and one with both bits and the read-only bit; FOPEN, SFIRST /
-        SNEXT, FDEL, FREN, FMAKE over each, bit 7 clear and set, on the CF-3300 and ours. Then also Disk BASIC's
-        FILES / OPEN / KILL on the same disk (the same search).
+      📏 **MEASURED, more (2026-12-18):** FREN with 00h over HID.TXT: FFh, not renamed; with 80h renamed. FMAKE with 00h
+        over the hidden SYS.TXT: 00h, and the directory then holds TWO SYS.TXT entries (the hidden one untouched). A
+        directory entry (10h) follows the same rule: SFIRST and FOPEN pass it by with 00h and find it with 80h (FOPEN
+        opens it); COMMAND's DIR shows it as <DIR>, so DIR searches with 80h and drops 02h / 04h itself. Disk BASIC
+        ([AE_basfcbhid.out](../../evidence/AE_basfcbhid.out), [basfcbhid_probe.py](../../evidence/basfcbhid_probe.py)):
+        FILES leaves them out; OPEN FOR INPUT, KILL and NAME give ERR 53.
+      ✅ **FIXED (2026-12-18):** one rule for every search: a hidden, system or directory entry is seen only when the
+        FCB's drive byte had bit 7; the volume label never. fcb_drv keeps bit 7 in DK_FCB_DRV under MSX-DOS (dsel_bdos
+        drops it when it selects; BASIC's parser never sets it). attr_hl / attr_a (basic/fat-prim-body.inc) is
+        name_cmp's tail, so every name match (fat_find: FOPEN, FDEL, FMAKE's same-name check, BASIC's OPEN / KILL /
+        LOAD ...; SFIRST / SNEXT; FREN's walk; BASIC NAME) asks it; FILES calls attr_a. Net bytes: the checks moved
+        into name_cmp freed more than the helper cost. After: every FCBHID row and command row SAME on the CF-3300
+        and ours ([AE_fcbhid.out](../../evidence/AE_fcbhid.out)), Disk BASIC SAME; BDOS acceptance 53/53, Disk BASIC
+        acceptance 35/35, dossession 31/31, dosbasic PASS, unit tests (test_dosdrvbx moved to the new cell contract,
+        test_attrhid new). Docs: [the FCB overview](../../disk/docs/overview/fcb.md) and each FCB function's page.

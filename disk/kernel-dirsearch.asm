@@ -136,13 +136,10 @@ dirscan_match:
                 jr      z, ds_none          ; $00 = end of directory -> exhausted
                 cp      $E5
                 jr      z, dsm_skip         ; deleted entry -> skip
-                push    hl                  ; the volume label (attr bit 3) is not a file: the CF-3300's
-                call    nc_ptr              ; SFIRST "????????.???" skips it. Z if the 8.3 name matches the
-                jr      nz, dsm_nm          ; pattern; then HL = entry+11
-                bit     3, (hl)             ; a match that is the label is skipped
-dsm_nm:
-                pop     hl
-                jr      z, dsm_found
+                push    hl                  ; Z if the 8.3 name matches the pattern and attr_hl lets the entry
+                call    nc_ptr              ; by: the volume label is not a file (the CF-3300's SFIRST
+                pop     hl                  ; "????????.???" skips it), nor a hidden / system one unless the
+                jr      z, dsm_found        ; FCB asked for them
 dsm_skip:
                 call    dsm_bump            ; BDOS_SRCHIDX += 1 (advance past this one)
                 jr      dirscan_match

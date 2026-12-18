@@ -13,7 +13,7 @@ is in it.
 
 | Offset | Size | Field | Set by |
 |---|---|---|---|
-| +0 | 1 | drive: 0 = the current drive, 1 = A:, 2 = B: | the program |
+| +0 | 1 | drive: 0 = the current drive, 1 = A:, 2 = B:; plus $80: hidden, system and directory entries are found too ([below](#hidden-system-and-directory-entries)) | the program |
 | +1 | 8 | file name, padded with spaces; `?` matches any character | the program |
 | +9 | 3 | extension, padded with spaces | the program |
 | +12 | 1 | extent (see below) | the program, then the record functions |
@@ -32,6 +32,30 @@ is in it.
 
 The fields from +12 on are the disk ROM's working state. A program fills in +0..+11 (and +12 and +32,
 usually 0), and then leaves the rest alone.
+
+## Hidden, system and directory entries
+
+A directory entry whose attribute byte has bit 1 (hidden), bit 2 (system) or bit 4 (directory) set is only
+there for an FCB whose drive byte has bit 7 set ($80 the current drive, $81 A:, $82 B:). With 0, 1 or 2 it
+is passed by:
+
+| Function | Drive byte 0..2 | Drive byte $80..$82 |
+|---|---|---|
+| [FOPEN](../bdos/FOPEN.md) | $FF, not found | opens it (a directory entry too) |
+| [SFIRST](../bdos/SFIRST.md) / [SNEXT](../bdos/SNEXT.md) | skipped | found |
+| [FDEL](../bdos/FDEL.md) | $FF, the file stays | deleted |
+| [FREN](../bdos/FREN.md) | $FF, not renamed | renamed |
+| [FMAKE](../bdos/FMAKE.md) | a second entry of the same name | the entry is made again |
+
+The volume label (bit 3) is never found. Read-only (bit 0) stops nothing: FDEL deletes such a file.
+
+COMMAND.COM searches with $80 and leaves hidden and system files out of DIR itself; TYPE, COPY, REN and DEL
+report them as not found. Disk BASIC never sets bit 7: FILES does not list them, and OPEN, KILL and NAME
+give "File not found".
+
+Measured on the CF-3300, the same on ours: [FCB functions and commands](../../../evidence/AE_fcbhid.out) ·
+[Disk BASIC](../../../evidence/AE_basfcbhid.out) · [probe](../../../evidence/fcbhid_probe.py) ·
+[its program](../../../evidence/fcbhid.asm).
 
 ## The extent
 

@@ -503,7 +503,7 @@ seldsk_set:
 ; BDOS FCB body's head).
 ; Evidence: evidence/XB2_stock.out.
 dsel_bdos:
-                or      a
+                and     $7F                 ; bit 7 of an FCB's drive byte is not the drive (attr_hl)
                 jr      nz, dsb_named
                 ld      a, (CURDRV_CELL)
                 inc     a                   ; the default: the current drive

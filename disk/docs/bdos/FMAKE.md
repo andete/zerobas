@@ -36,6 +36,8 @@ The new file takes the **first free** directory entry: after the file in entry 0
 name gets index 0. A name that already exists is made again: FMAKE answers 0, with today's date. No data
 cluster is taken until the first write, so an empty file uses none. The directory entry's attribute byte is 0.
 
+With drive byte 0..2 an existing hidden, system or directory entry of the name is not seen: FMAKE makes a second entry beside it ([the rule](../overview/fcb.md#hidden-system-and-directory-entries)).
+
 ## Errors
 
 | Condition | What happens |

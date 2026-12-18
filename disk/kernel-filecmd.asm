@@ -299,7 +299,7 @@ df_entloop:
                 add     hl,de
                 ld      a,(hl)              ; attribute byte (+11)
                 pop     hl
-                and     $18                 ; volume-label | sub-dir -> skip
+                call    attr_a              ; volume-label | sub-dir | hidden | system -> skip
                 jr      nz,df_nextent
                 ld      a,(FILES_HASPAT)
                 or      a

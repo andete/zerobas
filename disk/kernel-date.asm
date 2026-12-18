@@ -640,11 +640,8 @@ hkm_ent:        call    srch_entry          ; HL = the cursor's entry
                 add     hl,sp
                 ex      de,hl               ; DE = the source pattern
                 push    hl
-                call    name_cmp            ; trashes A, BC, DE, HL
-                ld      a,(hl)              ; on a MATCH name_cmp has walked all 11
-                pop     hl                  ; bytes: HL = the attribute (+11); the
-                jr      nz,hkm_next         ; flags are name_cmp's
-                and     $18                 ; volume label / directory: skip
+                call    name_cmp            ; the name, then the attribute (attr_hl: a volume label,
+                pop     hl                  ; a directory, hidden or system entry is skipped)
                 jr      z,hkm_hit
 hkm_next:       call    dsm_bump            ; the cursor += 1
                 jr      hkm_ent

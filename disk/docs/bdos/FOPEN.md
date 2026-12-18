@@ -55,6 +55,8 @@ flowchart LR
     C -- yes --> F["fill the FCB, A = 0, carry clear"]
 ```
 
+A hidden, system or directory entry is opened only when the drive byte has bit 7 set; otherwise FOPEN answers $FF ([the rule](../overview/fcb.md#hidden-system-and-directory-entries)).
+
 ## Errors
 
 | Condition | A | Carry |

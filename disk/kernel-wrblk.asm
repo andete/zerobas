@@ -529,18 +529,11 @@ fw_lp:
                 jr      z, fw_end           ; the end mark
                 cp      $E5
                 jr      z, fw_next          ; deleted
-                push    hl
-                ld      de, 11
-                add     hl, de
-                ld      a, (hl)
-                and     $18                 ; a volume label or a directory
                 push    ix
                 pop     de
                 inc     de                  ; DE = the old pattern
-                pop     hl
-                jr      nz, fw_next
                 push    hl
-                call    name_cmp
+                call    name_cmp            ; the name, then the attribute (attr_hl)
                 pop     de                  ; DE = the entry
                 jr      nz, fw_next
                 ld      hl, 4

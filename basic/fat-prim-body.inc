@@ -263,11 +263,8 @@ ff_entloop:
                 jp      z, ff_endmark       ; $00 = end of directory
                 cp      $E5
                 jr      z, ff_skip          ; deleted entry
-                call    nc_ptr              ; the name first: a match leaves HL = the
-                jr      nz, ff_skip         ; entry + 11, its attribute
-                ld      a, (hl)
-                and     $18                 ; volume-label | directory -> skip
-                jr      z, ff_found
+                call    nc_ptr              ; the name, then the attribute (attr_hl: the label, and a hidden,
+                jr      z, ff_found         ; system or directory entry unasked for, are skipped)
 ff_skip:
                 pop     hl
                 ld      de, 32
@@ -324,9 +321,10 @@ slot_rec:
                 pop     hl
                 ret
 
-; name_cmp — compare two 11-byte 8.3 name fields, case-insensitive.
+; name_cmp — compare a directory entry's 8.3 name with a search name, case-insensitive, and on a match
+; ask attr_hl whether the entry is one the operation sees.
 ;   in:  HL = directory entry name, DE = search name
-;   out: Z set if equal; trashes A, BC, DE, HL
+;   out: Z set if equal and seen (then HL = the entry + 11, its attribute); trashes A, BC, DE, HL
 ; nc_ptr: entry that takes the search name from FAT_NAMEPTR.
 nc_ptr:
                 ld      de, (FAT_NAMEPTR)
@@ -341,9 +339,26 @@ nc_loop:
 nc_wild:
                 inc     hl                  ; 16-bit inc: leaves flags intact
                 inc     de
-                djnz    nc_loop             ; djnz leaves flags intact
-                ret                         ; Z set (final cp c on a match, or the
-                                            ; cp '?' when the last char is a wildcard)
+                djnz    nc_loop             ; a match: falls into attr_hl with HL = the attribute
+; attr_hl / attr_a -- whether a directory entry's attribute (at HL, or in A) is a file the operation sees: Z yes,
+; NZ skip. A volume label (08h) never; a hidden (02h), system (04h) or directory (10h) entry only when the FCB's
+; drive byte had bit 7 (DK_FCB_DRV bit 7, kept by fcb_drv under MSX-DOS). Disk BASIC's names never set it. Read-only
+; (01h) is no barrier. As the CF-3300: FOPEN, FDEL, FREN and SFIRST pass such entries by with the drive byte
+; 00h-02h and find them with 80h (FOPEN opens a directory entry then); FMAKE then makes a second entry of the name;
+; Disk BASIC's FILES, OPEN, KILL and NAME do not see them. COMMAND.COM's DIR searches with 80h and leaves hidden /
+; system entries out itself. Trashes A.
+; Evidence: evidence/AE_fcbhid.out, evidence/AE_basfcbhid.out.
+attr_hl:
+                ld      a, (hl)
+attr_a:
+                and     $1E
+                ret     z                   ; a plain file (read-only and archive bits ignored)
+                and     $08
+                ret     nz                  ; the volume label
+                ld      a, (DK_FCB_DRV)
+                or      $7F
+                inc     a                   ; Z iff bit 7: hidden / system asked for
+                ret
 
 ; toupper — fold a..z to A..Z; all other bytes unchanged.   in: A, out: A
 ; An alias of disk/pageenv.asm's hkn_up (the same body).
@@ -806,7 +821,8 @@ fdcr_entloop:
                 jr      z, fdcr_useslot     ; $00 end-marker -> free slot here
                 cp      $E5
                 jr      z, fdcr_useslot     ; $E5 deleted -> reusable slot
-                ; same-name existing entry? (truncate-in-place)
+                ; same-name existing entry? (truncate-in-place) One fat_find would not see (attr_hl) is
+                ; left alone and the new entry goes beside it, as the CF-3300's FMAKE over a hidden name.
                 call    nc_ptr
                 jr      z, fdcr_useslot
                 pop     hl

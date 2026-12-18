@@ -39,6 +39,8 @@ sequenceDiagram
     D-->>P: A = $FF (no more)
 ```
 
+A hidden, system or directory entry is found only when the drive byte has bit 7 set; otherwise it is skipped ([the rule](../overview/fcb.md#hidden-system-and-directory-entries)).
+
 ## Errors
 
 | Condition | A | Carry |
@@ -75,6 +77,6 @@ DIR of `*.COM`), BDOSXB (drive B).
 
 ## Not yet measured
 
-- Volume labels, directories and other attributes.
+- The volume label with drive byte $80 (skipped by ours either way).
 
 **See also:** [SNEXT](SNEXT.md) · [The FCB and the DTA](../overview/fcb.md)

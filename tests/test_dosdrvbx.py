@@ -1,7 +1,7 @@
 # Copyright (c) 2026 Joost Yervante Damad
 # SPDX-License-Identifier: BSD-2-Clause
 """Host test for D-DOSDRVBX (2026-12-02): under MSX-DOS every BDOS FCB function the disk ROM serves takes the
-drive from its FCB (DK_FCB_DRV := FCB+0 AND $7F) before it can mount.
+drive from its FCB (DK_FCB_DRV := FCB+0, bit 7 kept for attr_hl; dsel_bdos selects it AND $7F) before it can mount.
 
 Measured (evidence/drvb_probe.py): at A> `DIR B:MSX*.*` enters SFIRST ($4FB8) with DE = the DOS kernel's FCB
 copy whose drive byte is $82 ($80 + the named drive; $80 the default, $81 A:); DK_FCB_DRV -- mnt_keep's input to
@@ -67,7 +67,7 @@ def run():
     seen = []
 
     def at_select(mach):
-        seen.append(mach.cpu.a)
+        seen.append(mach.cpu.a & 0x7F)      # the drive dsel_bdos selects: its first act drops bit 7
         mach.abort_call()
     m.trap("dsel_bdos", at_select)
 
@@ -96,14 +96,14 @@ def run():
     for name, entry in NOT_MOUNTING:
         got = [select(entry, b) for b in (0x82, 0x80, 0x81)]
         check(got == [2, 0, 1], f"MSX-DOS {name} (${entry:04X}): dsel_bdos A for FCB $82/$80/$81 = {got} "
-                                f"(want [2, 0, 1]), and DK_FCB_DRV {m.mem[s['DK_FCB_DRV']]} (want 1)")
+                                f"(want [2, 0, 1]), and DK_FCB_DRV {m.mem[s['DK_FCB_DRV']]} (want $81)")
     m.traps.pop(s["dsel_bdos"])
 
     # 4. fcb_ix: IX = DE too
     fcb(0x81)
     cpu = m.call("fcb_ix", de=FCB, ix=0)
-    check(cpu.ix == FCB and m.mem[s["DK_FCB_DRV"]] == 1,
-          f"fcb_ix: IX ${cpu.ix:04X} (want ${FCB:04X}), DK_FCB_DRV {m.mem[s['DK_FCB_DRV']]} (want 1)")
+    check(cpu.ix == FCB and m.mem[s["DK_FCB_DRV"]] == 0x81,
+          f"fcb_ix: IX ${cpu.ix:04X} (want ${FCB:04X}), DK_FCB_DRV {m.mem[s['DK_FCB_DRV']]} (want $81, bit 7 kept)")
 
     # 5. BASIC (the BIOS in page 0): DK_FCB_DRV is its parser's -- a $F37D FCB call leaves it
     m.trap("dsel_bdos", at_select)

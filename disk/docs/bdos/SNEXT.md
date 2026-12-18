@@ -23,6 +23,8 @@ Carries on the search [SFIRST](SFIRST.md) started: the next directory entry matc
 Each SNEXT returns the next match in directory order, until there is none. See [SFIRST](SFIRST.md) for the
 DTA's layout and a diagram of the sequence.
 
+A hidden, system or directory entry is found only when the search FCB's drive byte has bit 7 set ([the rule](../overview/fcb.md#hidden-system-and-directory-entries)).
+
 ## Errors
 
 | Condition | A | Carry |

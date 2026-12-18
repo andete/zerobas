@@ -7,7 +7,7 @@ our own, each holding its own name: PLAIN.TXT (attribute 20h), RO.TXT (01h, read
 SYS.TXT (04h, system) and HS.TXT (06h). COMMAND.COM then TYPEs, COPYs, RENames and DELetes them; a last
 `DIR *.TXT` shows which are left. Every command reaches the files through the BDOS FCB functions (FOPEN, SFIRST /
 SNEXT, FREN, FDEL), so each row shows whether those find the file. FCBHID.COM (evidence/fcbhid.asm) first calls
-FOPEN, SFIRST / SNEXT and FDEL itself, with the FCB's drive byte 00h and 80h, and prints each result (FDEL on HS.TXT
+FOPEN, SFIRST / SNEXT, FDEL, FREN and FMAKE itself, with the FCB's drive byte 00h and 80h, and prints each result (FDEL on HS.TXT
 only). Only our own files are listed (the disk's own entries are left out of the recorded output).
 
     python3 -u evidence/fcbhid_probe.py
@@ -30,7 +30,7 @@ def fcbhid_com():
     subprocess.run(["pasmo", os.path.join(REPO, "evidence", "fcbhid.asm"), out], check=True, capture_output=True)
     return open(out, "rb").read()
 
-FILES = (("PLAIN", 0x20), ("RO", 0x01), ("HID", 0x02), ("SYS", 0x04), ("HS", 0x06))
+FILES = (("PLAIN", 0x20), ("RO", 0x01), ("HID", 0x02), ("SYS", 0x04), ("HS", 0x06), ("DIRX", 0x10))
 
 DS.SESSION = [
     ("boot", None, 14),
@@ -97,7 +97,7 @@ def main():
         for side, s in (("CF", cf), ("ZB", zb)):
             rows = [r for r in (s[1] if s else []) if r.strip()]
             k = max((i for i, r in enumerate(rows) if typed in r), default=len(rows) - 4)
-            for r in rows[k:k + (16 if tag == "fcbhid" else 9)]:
+            for r in rows[k:k + (26 if tag == "fcbhid" else 9)]:
                 print(f"   {side} |{r}")
     return 0
 

@@ -25,6 +25,8 @@ Every match is deleted: `Z?.TMP` over Z1.TMP and Z2.TMP leaves neither. A delete
 in every copy of the FAT, and its directory entry is marked free ($E5 in its first byte), so the entry can
 be taken by the next [FMAKE](FMAKE.md).
 
+A hidden, system or directory entry is deleted only when the drive byte has bit 7 set; otherwise it stays (A = $FF when nothing else matched) ([the rule](../overview/fcb.md#hidden-system-and-directory-entries)).
+
 ## Errors
 
 | Condition | A | Carry |

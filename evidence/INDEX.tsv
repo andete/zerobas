@@ -50,6 +50,7 @@ evidence/AE_banner_target_nms8250.out	52b007d2e17e				unknown
 evidence/AE_banner_target_ref.out	52b007d2e17e				unknown	
 evidence/AE_banner_zbext.out	beef64203958				unknown	
 evidence/AE_basctlc_fns.out	227888223244	evidence/basctlc_probe.py	> evidence/AE_basctlc_fns.out		stated	file
+evidence/AE_basfcbhid.out		evidence/basfcbhid_probe.py	> evidence/AE_basfcbhid.out		stated	file
 evidence/AE_bfiles.out	a3593daa3fce	bfiles_probe.py			inferred	cite:todo/done/D-COPYSLOW.md
 evidence/AE_bfiles_app2.out	ae350f3711bd	bfiles_probe.py			inferred	cite:todo/done/D-COPYSLOW.md
 evidence/AE_bfiles_bl.out	6c652f8d2e2a				unknown	
@@ -384,7 +385,7 @@ evidence/AE_fcbex_fix_E0_1.out	c15fe4969192				unknown
 evidence/AE_fcbex_fix_R127_1.out	c15fe4969192				unknown	
 evidence/AE_fcbex_fix_R128_1.out	c15fe4969192				unknown	
 evidence/AE_fcbex_fix_X16KM_2.out	c15fe4969192				unknown	
-evidence/AE_fcbhid.out		evidence/fcbhid_probe.py	> evidence/AE_fcbhid.out   (the boot disk's own DIR / COPY rows, SDR.TXT and README.TXT, left out)		stated	file
+evidence/AE_fcbhid.out	8b25f2dac721	evidence/fcbhid_probe.py	> evidence/AE_fcbhid.out   (the boot disk's own DIR / COPY rows, SDR.TXT and README.TXT, left out)		stated	file
 evidence/AE_fdcchan.out	ca9ac3f265be	fdcchan_probe.py			inferred	cite:todo/done/D-COPYSLOW.md
 evidence/AE_fdccount_1202.out	e14e6f96c2e1				unknown	
 evidence/AE_fdcseq_calls.out	c0409c5c83ce				unknown	
@@ -2052,6 +2053,7 @@ evidence/basent_hooks.out	f067c19c4b61				unknown
 evidence/basent_ref1.out	f067c19c4b61				unknown	
 evidence/basent_ref2.out	f067c19c4b61				unknown	
 evidence/basentrun_nowaste.out	f067c19c4b61				unknown	
+evidence/basfcbhid_probe.py					n/a	
 evidence/basicint_73e5.out	62b0459dea3f				unknown	
 evidence/basicint_73e5_len.out	62b0459dea3f				unknown	
 evidence/basicint_73e5_pinned.out	9f54906c853d				unknown	
@@ -2905,8 +2907,8 @@ evidence/fcbhdr_after.out	ef8e893a26b9				unknown
 evidence/fcbhdr_before.out	ef8e893a26b9				unknown	
 evidence/fcbhdr_dina.out	ef8e893a26b9				unknown	
 evidence/fcbhdr_knives.out	ef8e893a26b9				unknown	
-evidence/fcbhid.asm					n/a	
-evidence/fcbhid_probe.py					n/a	
+evidence/fcbhid.asm	8b25f2dac721				n/a	
+evidence/fcbhid_probe.py	8b25f2dac721				n/a	
 evidence/fcbname_stride.out	c13716a269fb				unknown	
 evidence/fcbs0_knife_all.out	0bfea44fe0de				unknown	
 evidence/fcbs0_knife_fn.out	0bfea44fe0de				unknown	

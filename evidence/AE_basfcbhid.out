@@ -1,0 +1,39 @@
+# command: python3 -u evidence/basfcbhid_probe.py > evidence/AE_basfcbhid.out
+=== CF National_CF-3300
+     TEST    .BIN HI      .TXT
+     PROG    .BIN PROG    .BAS
+     PROG2   .BAS PROG3   .BAS
+     PLAIN   .TXT RO      .TXT
+     THIS IS PLAIN.TXT
+     THIS IS RO.TXT
+     HID.TXT ERR 53
+     SYS.TXT ERR 53
+     HS.TXT ERR 53
+     KILL SYS 53
+     NAME HID 53
+     TEST    .BIN HI      .TXT
+     PROG    .BIN PROG    .BAS
+     PROG2   .BAS PROG3   .BAS
+     PLAIN   .TXT RO      .TXT
+     Ok
+     .
+     color auto  goto  list  run
+=== ZB C-BIOS_MSX1_EU_REPACK_DISK
+     TEST    .BIN HI      .TXT
+     PROG    .BIN PROG    .BAS
+     PROG2   .BAS PROG3   .BAS
+     PLAIN   .TXT RO      .TXT
+     THIS IS PLAIN.TXT
+     THIS IS RO.TXT
+     HID.TXT ERR 53
+     SYS.TXT ERR 53
+     HS.TXT ERR 53
+     KILL SYS 53
+     NAME HID 53
+     TEST    .BIN HI      .TXT
+     PROG    .BIN PROG    .BAS
+     PROG2   .BAS PROG3   .BAS
+     PLAIN   .TXT RO      .TXT
+     ZB
+     .
+     color  auto   goto   list   run
