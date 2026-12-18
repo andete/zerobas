@@ -47,7 +47,9 @@ is passed by:
 | [FREN](../bdos/FREN.md) | $FF, not renamed | renamed |
 | [FMAKE](../bdos/FMAKE.md) | a second entry of the same name | the entry is made again |
 
-The volume label (bit 3) is never found. Read-only (bit 0) stops nothing: FDEL deletes such a file.
+The volume label (bit 3) is never found. Read-only (bit 0) stops nothing: FDEL deletes such a file, WRSEQ and
+WRRND write into it, FREN renames it, and FMAKE or COPY over it makes a new file, its attribute byte 0
+([measured](../../../evidence/AE_rowrite.out)). Plain writes and a rename keep the read-only bit.
 
 COMMAND.COM searches with $80 and leaves hidden and system files out of DIR itself; TYPE, COPY, REN and DEL
 report them as not found. Disk BASIC never sets bit 7: FILES does not list them, and OPEN, KILL and NAME

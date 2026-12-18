@@ -1,0 +1,109 @@
+# command: python3 -u evidence/rowrite_probe.py > evidence/AE_rowrite.out
+# ROWR lines: R1 FOPEN WRSEQ FCLOSE / R2 FMAKE WRSEQ FCLOSE / R3 FREN to R5 / R4 FOPEN WRRND FCLOSE, then each R?.TXT and its attribute.
+ROW dir0      'DIR R?.TXT'             SAME
+   CF |A>DIR R?.TXT
+   CF |R1       TXT      16
+   CF |R2       TXT      16
+   CF |R3       TXT      16
+   CF |R4       TXT      16
+   CF |R6       TXT      16
+   CF |       5 files   366592 bytes free
+   CF |A>
+   ZB |A>DIR R?.TXT
+   ZB |R1       TXT      16
+   ZB |R2       TXT      16
+   ZB |R3       TXT      16
+   ZB |R4       TXT      16
+   ZB |R6       TXT      16
+   ZB |       5 files   366592 bytes free
+   ZB |A>
+ROW rowr      'ROWR'                   SAME
+   CF |A>ROWR
+   CF |00 00 00
+   CF |00 00 00
+   CF |00
+   CF |00 00 00
+   CF |R1      01
+   CF |R2      00
+   CF |R5      01
+   CF |R4      01
+   CF |R6      01
+   CF |A>
+   ZB |A>ROWR
+   ZB |00 00 00
+   ZB |00 00 00
+   ZB |00
+   ZB |00 00 00
+   ZB |R1      01
+   ZB |R2      00
+   ZB |R5      01
+   ZB |R4      01
+   ZB |R6      01
+   ZB |A>
+ROW type_R1   'TYPE R1.TXT'            SAME
+   CF |A>TYPE R1.TXT
+   CF |WRITTEN
+   CF |A>
+   ZB |A>TYPE R1.TXT
+   ZB |WRITTEN
+   ZB |A>
+ROW type_R2   'TYPE R2.TXT'            SAME
+   CF |A>TYPE R2.TXT
+   CF |WRITTEN
+   CF |A>
+   ZB |A>TYPE R2.TXT
+   ZB |WRITTEN
+   ZB |A>
+ROW type_R4   'TYPE R4.TXT'            SAME
+   CF |A>TYPE R4.TXT
+   CF |WRITTEN
+   CF |A>
+   ZB |A>TYPE R4.TXT
+   ZB |WRITTEN
+   ZB |A>
+ROW copy_R6   'COPY PLAIN.TXT R6.TXT'  SAME
+   CF |A>COPY PLAIN.TXT R6.TXT
+   CF |       1 file copied
+   CF |A>
+   ZB |A>COPY PLAIN.TXT R6.TXT
+   ZB |       1 file copied
+   ZB |A>
+ROW type_R6   'TYPE R6.TXT'            SAME
+   CF |A>TYPE R6.TXT
+   CF |THIS IS PLAIN.TXT
+   CF |A>
+   ZB |A>TYPE R6.TXT
+   ZB |THIS IS PLAIN.TXT
+   ZB |A>
+ROW rowr_l    'ROWR L'                 SAME
+   CF |A>ROWR L
+   CF |R1      01
+   CF |R2      00
+   CF |R5      01
+   CF |R4      01
+   CF |R6      00
+   CF |A>
+   ZB |A>ROWR L
+   ZB |R1      01
+   ZB |R2      00
+   ZB |R5      01
+   ZB |R4      01
+   ZB |R6      00
+   ZB |A>
+ROW dir1      'DIR R?.TXT'             SAME
+   CF |A>DIR R?.TXT
+   CF |R1       TXT     128 84-01-01
+   CF |R2       TXT     128 84-01-01
+   CF |R5       TXT      16
+   CF |R4       TXT     128 84-01-01
+   CF |R6       TXT      19
+   CF |       5 files   366592 bytes free
+   CF |A>
+   ZB |A>DIR R?.TXT
+   ZB |R1       TXT     128 84-01-01
+   ZB |R2       TXT     128 84-01-01
+   ZB |R5       TXT      16
+   ZB |R4       TXT     128 84-01-01
+   ZB |R6       TXT      19
+   ZB |       5 files   366592 bytes free
+   ZB |A>

@@ -33,8 +33,10 @@ Creates the file named in the FCB, empty, and fills the FCB as [FOPEN](FOPEN.md)
 ## Behaviour
 
 The new file takes the **first free** directory entry: after the file in entry 0 is deleted, the next new
-name gets index 0. A name that already exists is made again: FMAKE answers 0, with today's date. No data
-cluster is taken until the first write, so an empty file uses none. The directory entry's attribute byte is 0.
+name gets index 0. A name that already exists is made again in its own entry: FMAKE answers 0, with today's
+date, and the old file's clusters are freed (the free space is the same as before). No data cluster is taken
+until the first write, so an empty file uses none. The directory entry's attribute byte is 0, a read-only file's
+too ([measured](../../../evidence/AE_rowrite.out)).
 
 With drive byte 0..2 an existing hidden, system or directory entry of the name is not seen: FMAKE makes a second entry beside it ([the rule](../overview/fcb.md#hidden-system-and-directory-entries)).
 

@@ -225,7 +225,7 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [ ] **Standing budget: spend up to 20 B of main page 1 on a measured divergence without asking** -> [X-STANDING-BUDGET-JOOST-2026-09-09](todo/open/X-STANDING-BUDGET-JOOST-2026-09-09.md) <!-- item:open/X-STANDING-BUDGET-JOOST-2026-09-09 -->
 - [ ] **The negative-EXP deviation is wider than §12.9 recorded, and it is deliberate** -> [X-THE-NEGATIVE-EXP-DEVIATION-IS-WIDER](todo/open/X-THE-NEGATIVE-EXP-DEVIATION-IS-WIDER.md) <!-- item:open/X-THE-NEGATIVE-EXP-DEVIATION-IS-WIDER -->
 
-## Done (197)
+## Done (198)
 
 - [x] **D-FCBHIDDEN — FCB FOPEN / SFIRST / FDEL find hidden and system files; the references skip them** -> [D-FCBHIDDEN](todo/done/D-FCBHIDDEN.md) <!-- item:done/D-FCBHIDDEN -->
 - [x] **D-OUTCTLC — Ctrl-C during BDOS 09h output is ignored; the CF-3300 breaks, as it does during 02h** -> [D-OUTCTLC](todo/done/D-OUTCTLC.md) <!-- item:done/D-OUTCTLC -->
@@ -424,3 +424,4 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [x] **A PROBE'S MESSAGE LITERAL IS EITHER AN ASSERTION OR A CLASSIFIER ✅** -> [X-A-PROBE-S-MESSAGE-LITERAL-IS](todo/done/X-A-PROBE-S-MESSAGE-LITERAL-IS.md) <!-- item:done/X-A-PROBE-S-MESSAGE-LITERAL-IS -->
 - [x] **CLOSED 2026-08-21 (D-FNEXPR2), 0 ROM BYTES — THE FACE FOR A NON-STRING FILENAME (`OPEN 5 AS #1`) WAS UNMEAS...** -> [D-FNEXPR2](todo/done/D-FNEXPR2.md) <!-- item:done/D-FNEXPR2 -->
 - [x] **`.` — THE CURRENT-LINE PSEUDO-LINE-NUMBER — LANDED 2026-08-02 (D-DOTLINE). Four pins RETIRED, none added; `...** -> [D-DOTLINE](todo/done/D-DOTLINE.md) <!-- item:done/D-DOTLINE -->
+- [x] **D-FMAKEFREE — FMAKE over an existing file leaked its clusters; read-only writes measured (no barrier)** -> [D-FMAKEFREE](todo/done/D-FMAKEFREE.md) <!-- item:done/D-FMAKEFREE -->

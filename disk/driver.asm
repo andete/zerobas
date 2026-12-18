@@ -795,7 +795,7 @@ bdos_create_body:                       ; [bdos_create, bdos_create_failpop) —
                 call    fcb_clear_tail  ; FCB +16..31 := 0 (HL kept)
                 push    hl
                 inc     hl              ; HL = FCB+1 = 8.3 name
-                call    fat_dir_create  ; find/make a dir slot, write the entry
+                call    fmk_dir         ; free an old file's chain, find/make a dir slot, write the entry
                 pop     hl              ; HL = FCB (pop leaves the flags alone)
                 jp      c, bsw_err                  ; A = $FF
                 call    fmake_fcb_fill  ; FCB +20..21, +24, +25

@@ -65,7 +65,6 @@ hke_last:
                                             ; printed (E = 0 hangs BASIC after the hand-over)
                 ; Evidence: evidence/AE_errphl.out, evidence/AE_errpe_ref.out, evidence/AE_openkill_ref.out.
                 ret                         ; not $FB23 (MS-BASIC hangs on it)
-dke_bad:        db      "Bad ", 0
 dke_file:       db      "File ", 0
 dke_disk:       db      "Disk ", 0
 dke_txt:        db      "FAT", 0            ; 60 (the CF-3300's texts, 60..66 / 68..70)

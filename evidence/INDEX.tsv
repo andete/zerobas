@@ -50,7 +50,7 @@ evidence/AE_banner_target_nms8250.out	52b007d2e17e				unknown
 evidence/AE_banner_target_ref.out	52b007d2e17e				unknown	
 evidence/AE_banner_zbext.out	beef64203958				unknown	
 evidence/AE_basctlc_fns.out	227888223244	evidence/basctlc_probe.py	> evidence/AE_basctlc_fns.out		stated	file
-evidence/AE_basfcbhid.out		evidence/basfcbhid_probe.py	> evidence/AE_basfcbhid.out		stated	file
+evidence/AE_basfcbhid.out	ea33ef396a2b	evidence/basfcbhid_probe.py	> evidence/AE_basfcbhid.out		stated	file
 evidence/AE_bfiles.out	a3593daa3fce	bfiles_probe.py			inferred	cite:todo/done/D-COPYSLOW.md
 evidence/AE_bfiles_app2.out	ae350f3711bd	bfiles_probe.py			inferred	cite:todo/done/D-COPYSLOW.md
 evidence/AE_bfiles_bl.out	6c652f8d2e2a				unknown	
@@ -741,6 +741,7 @@ evidence/AE_room_dosbasic.out	99f3a9c69648				unknown
 evidence/AE_room_full.out	99f3a9c69648				unknown	
 evidence/AE_room_full2.out	99f3a9c69648	tools/pick_gates.py	--run --handoff		stated	file
 evidence/AE_room_guard.out	99f3a9c69648	probes/disk/disk_probe_guard.py			inferred	cite:todo/open/D-CARTCLAIM.md
+evidence/AE_rowrite.out		evidence/rowrite_probe.py	> evidence/AE_rowrite.out		stated	file
 evidence/AE_rr2_apply1.out	d065b93a8edb				unknown	
 evidence/AE_rr2_candidates.md	d065b93a8edb				n/a	
 evidence/AE_rr2_wrblk.out	888eeaaf3c8e				unknown	
@@ -2053,7 +2054,7 @@ evidence/basent_hooks.out	f067c19c4b61				unknown
 evidence/basent_ref1.out	f067c19c4b61				unknown	
 evidence/basent_ref2.out	f067c19c4b61				unknown	
 evidence/basentrun_nowaste.out	f067c19c4b61				unknown	
-evidence/basfcbhid_probe.py					n/a	
+evidence/basfcbhid_probe.py	ea33ef396a2b				n/a	
 evidence/basicint_73e5.out	62b0459dea3f				unknown	
 evidence/basicint_73e5_len.out	62b0459dea3f				unknown	
 evidence/basicint_73e5_pinned.out	9f54906c853d				unknown	
@@ -4255,6 +4256,8 @@ evidence/roboirq_fix16.out	b727b981f081				unknown
 evidence/roboirq_fix9.out	b727b981f081				unknown	
 evidence/roboirq_run9.out	655810312a9a				unknown	
 evidence/romsize_report.md	29c455086e15				n/a	
+evidence/rowrite.asm					n/a	
+evidence/rowrite_probe.py					n/a	
 evidence/rst_scout.py	1de440df9306				n/a	
 evidence/runclose_run.out	4dbb6dfb6fed				unknown	
 evidence/runline_knife.py	d19e5eb9ac94				n/a	

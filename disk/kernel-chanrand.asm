@@ -185,6 +185,7 @@ dnb_z:
                 call    conout_echo         ; the ^Z line ends with its LF echoed, as the CF-3300
                 ld      a, $1A
                 jp      dnb_ok
+dke_bad:        db      "Bad ", 0           ; hk_errp's prefix for 60..63 (disk/kernel-errtext.asm)
                 ds      $5C11 - $, $00
 ; k_5C11 -- a CF-3300 disk-kernel address that software calls: ROBOCOP.DSK's boot code CALSLTs $5C11
 ; (IY $87) with A $F1, BC 0, DE $8780, HL $8680. There it returns with no effect our own calls

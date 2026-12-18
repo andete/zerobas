@@ -807,6 +807,13 @@ ffds_inc:
 ;   in:  HL = 11-byte 8.3 name field
 ;   out: Cy = 0 ok, Cy = 1 = directory full / I/O error
 ; (Microsoft FAT spec §3.4. Date 0821h, time 0: as the CF-3300.)
+; fmk_dir -- FMAKE's fat_dir_create (disk/driver.asm): a file of the name is made again in its own slot, its old
+; chain freed first (ff_free; none, or an I/O error there: made as a new file), as the CF-3300: the free space is
+; the same after FMAKE over a file. Evidence: evidence/AE_rowrite.out.
+fmk_dir:
+                push    hl
+                call    ff_free
+                pop     hl
 fat_dir_create:
                 ld      (FAT_NAMEPTR), hl
                 call    fat_dir_start       ; DIRSEC / DIRREM: the whole root
