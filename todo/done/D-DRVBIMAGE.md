@@ -1,4 +1,4 @@
-- [ ] **D-DRVBIMAGE — Drive B's FAT is not cached: its $DF94 image is unused, a B: listing reads it 5x**
+- [x] **D-DRVBIMAGE — Drive B's FAT is not cached: its $DF94 image is unused, a B: listing reads it 5x**
       🎚️ TIER 6 — RAM-location parity with the CF-3300 only (re-tagged 2026-12-02 from TIER 5: step 1 made B's FAT
       reads the CF's count, and step 2 saves no read -- the CF-3300 reloads A's FAT after the swap back too).
       🤖 **AUTONOMOUS** — 🏗️ RULED (Joost 2026-12-01, D-COPYSLOW Q8): *"After D-DOSDRVBX"* -- step 3 cached drive A
@@ -21,3 +21,15 @@
         B-image state cell first (address only). 📏 NOT A SPEED STEP: in the same session the CF-3300 reads A's FAT
         in full again after the swap back (`keya FATr=6`, [`AE_dosdrvbx_fix.out`](../../evidence/AE_dosdrvbx_fix.out)) -- the key takes longer than DSKCHG's
         2 s -- so a kept A image would save it nothing; what is left is where the bytes sit (a PEEK of $DF94).
+      ✅ **STEP 2 DONE 2026-12-18** (Joost: *"yes, give B: its own FAT image at $DF94"*, after asking whether keeping
+        A's span was the less correct choice -- it was): drive B's FAT is loaded into FAT_IMG_B ($DF94-$E593, the
+        CF-3300's), A's stays at FAT_IMG ($E595); img_base (disk/kernel-basent.asm) picks by DSK_CURDRV for img_load,
+        fat_entaddr and ALLOC's IY, and B's write-through (fwe_b) writes from B's image. IMG_ST stays the one state
+        cell (only the current drive's image is valid; every swap drops it, as before). An assert pins B's image to
+        three sectors right under IMG_ST. Free in zerobas: two drives put HIMEM at $DF93 (every file slot under it);
+        CTRL held means one drive, no B:. +3 B of ROM net (img_base 12 B in the $5FE5 pad).
+        After: ALLOCIXIY matches byte for byte with no allowlist (IY $DF94 for B), and $DF94.. holds the same FAT
+        bytes on both machines ([ALLOCIXIY_run.out](../../evidence/ALLOCIXIY_run.out)). tests/test_fat_write_fat_entry.py
+        now tells B's image from A's. Suites green: unit 111/111, dosdrvbx, bdos, dossession, copy, catcopy, diskbasic,
+        dosbasic, wrblkalt, p1dta, dskio, bdosf37d, fmtdos, dosmode.
+

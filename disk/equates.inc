@@ -304,9 +304,11 @@ FAT_PARITY      equ     $F2EC   ; nonzero = odd cluster, 0 = even (FAT12 nibble 
 ; at the mount (the CF never reads one). Every FAT read and patch is here. A patch marks drive A's image dirty
 ; (IMG_ST bit 7) and img_flush writes the whole image to every copy at the
 ; operation's end (the CF-3300's write-back); drive B's patch is still written through, its sector(s)
-; at once. The image holds the MOUNTED disk's FAT whatever its drive letter
-; (one physical drive, reloaded at every mount).
+; at once. Drive B's FAT goes to its own image, FAT_IMG_B, as on the CF-3300 (img_base picks by DSK_CURDRV;
+; one physical drive: only the current drive's image is valid, reloaded at every mount after a swap).
 FAT_IMG         equ     $E595   ; drive A's FAT image ($E595..$EB94, 1536 B)
+FAT_IMG_B       equ     $DF94   ; drive B's FAT image ($DF94..$E593, 1536 B): the CF-3300's place, above the two-drive
+                                ; HIMEM ($DF93); with CTRL held there is no B: and BASIC's file slots may cover it
 ; IMG_ST -- the image's state, in the CF-3300's own cell just under A's
 ; image. Bit 0: FAT_IMG holds drive A's disk's FAT, loaded by a full mount (img_load) and not
 ; invalidated since. Set only by img_load with DSK_CURDRV = 0; cleared (img_inval, disk/kernel.asm) at INIT, at

@@ -222,8 +222,9 @@ il_bad:
                 ld      a, (IMG_ST)
                 rla                         ; Cy = bit 7: dirty
                 jr      c, il_kept          ; a dirty image is kept: no read over it
-                ld      de, (FAT_FATSTART)  ; from copy 0's first
-                ld      hl, FAT_IMG
+                call    img_base            ; DE = the current drive's image
+                ld      hl, (FAT_FATSTART)  ; from copy 0's first
+                ex      de, hl              ; HL = the image, DE = the sector
                 xor     a                   ; drive 0, Cy = 0: read
                 ld      c, a                ; not a media ID: the mounted disk's seating
                 call    dskio_calslt        ; Cy, A = 0 / the DISKOP_ERR mapping (dc_result)
@@ -430,15 +431,17 @@ fnc_even:
                 ld      h, a
                 ret
 ; fat_entaddr -- HL = a cluster -> HL = its entry's low byte in the image
-; (FAT_IMG + cluster * 3/2), Cy = cluster & 1. Clobbers A, DE.
+; (the current drive's image, img_base, + cluster * 3/2), Cy = cluster & 1. Clobbers A, DE.
 fat_entaddr:
+                call    img_base            ; DE = the image
+                push    de
                 ld      a, l
                 ld      d, h
                 ld      e, l
                 srl     d
                 rr      e                   ; DE = cluster >> 1
                 add     hl, de              ; HL = cluster * 3/2
-                ld      de, FAT_IMG
+                pop     de
                 add     hl, de
                 rra                         ; Cy = bit 0 of the cluster
                 ret
@@ -639,8 +642,8 @@ fwe_finish:
 fwe_b:
                 ; drive B: write through the sector(s) of the entry's two bytes, s0 .. s1,
                 ; to every FAT copy
-                ld      de, -FAT_IMG
-                add     hl, de              ; HL = the second byte's offset in the image
+                ld      de, -FAT_IMG_B
+                add     hl, de              ; HL = the second byte's offset in B's image
                 ld      a, h
                 srl     a                   ; A = s1
                 dec     hl
@@ -651,10 +654,10 @@ fwe_b:
                 ld      b, a                ; B = 1, or 2 on a straddle
                 ld      a, e
                 add     a, a
-                add     a, high FAT_IMG
+                add     a, high FAT_IMG_B
                 ld      h, a
-                ld      l, low FAT_IMG      ; HL = image sector s0
-                ld      d, 0                ; DE = s0 -- Cy = 0, no read-back: `add a, high FAT_IMG` cannot carry (A <= 4
+                ld      l, low FAT_IMG_B    ; HL = image sector s0
+                ld      d, 0                ; DE = s0 -- Cy = 0, no read-back: `add a, high FAT_IMG_B` cannot carry (A <= 4
                 jp      img_wr              ; there; the loads keep the flags)
 
 ; fat_total_clusters — total cluster count of the volume (2 + data clusters).

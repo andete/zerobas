@@ -107,7 +107,6 @@ copyright lines, COMMAND.COM's, the date prompt, then `A>`.
 |---|---|---|
 | the drive-A DPB after a cartridge claimed N > 0 bytes | at $F195 − N | at $F195 ($F355 says so) |
 | a second disk interface | supported | not handled |
-| drive B's FAT on a one-drive machine | its own copy at $DF94 | shares drive A's copy at $E595 |
 
 The full list, BASIC's included: [differences](overview/differences.md).
 

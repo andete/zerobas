@@ -49,8 +49,8 @@
 ; stock code decoded).
 ;   out (success): A=(FAT_SECPERCLUS) BC=$0200 DE=total data clusters
 ;                  HL=free-cluster count ; ($F306):=$00
-;                  IX = the drive's DPB ($F195 A:, $F1AA B:, as the CF-3300), IY = its FAT, the image FAT_IMG
-;                  holds whatever the drive (the CF-3300 keeps B's at $DF94)
+;                  IX = the drive's DPB ($F195 A:, $F1AA B:, as the CF-3300), IY = its FAT image
+;                  ($E595 A:, $DF94 B:, as the CF-3300; img_base)
 ;   out (fail-safe): A=0 BC=$0200 DE=0 HL=0
 getalloc_body:
                 ; Under MSX-DOS the drive E names (0 the current, 1 A, 2 B) is the operation's: fat_mount selects
@@ -67,6 +67,9 @@ ga_mnt:
                 jr      c, ga_fail
                 call    dpb_ptr                 ; HL = the drive's DPB
                 push    hl
+                call    img_base                ; IY := its FAT image (the published contract)
+                push    de
+                pop     iy
                 ld      bc, $FFFF               ; no limit
                 call    fcf_count               ; DE = free clusters
                 ex      de, hl                  ; HL := free-cluster count (final)
@@ -75,8 +78,7 @@ ga_mnt:
                 dec     de                       ; DE := total data clusters (final)
                 call     clr_f306   ; clear the dispatcher's HL-passthrough flag
                 ld      a, (FAT_SECPERCLUS)      ; A := sectors/cluster (final)
-                pop     ix                       ; IX := the drive's DPB, IY := its FAT (the published contract)
-                ld      iy, FAT_IMG
+                pop     ix                       ; IX := the drive's DPB
                 jr      ga_bc
 ga_fail:
                 call     clr_f306   ; as the success path (A = 0 already forces free_bytes = 0)

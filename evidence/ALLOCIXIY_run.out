@@ -95,3 +95,19 @@
     026A: stock=94 ours=95
     diff runs: 0239-023A, 0269-026A
   register diffs: NONE
+
+# AFTER D-DRVBIMAGE step 2 (2026-12-18): ours loads B's FAT into its own image at $DF94, as the CF-3300; IY for B
+# is $DF94 on both (the acceptance row, no allowlist), and the image itself after the run (the last row is A:,
+# so IY is $E595 there; B's FAT stays at $DF94 on both):
+# command: python3 probes/disk/disk_bdos_acceptance.py --dos-disk <MSX-DOS disk> --only ALLOCIXIY
+  PASS  ALLOCIXIY capture 0x0210:0x71: 0-byte-diff (anchor t=15.1 ≥ keys-at; stock 25.2 s, ours 15.1 s)
+ALL CONVERGED — the BDOS surface still matches the stock oracle byte-for-byte.
+# command: python3 probes/disk/disk_probe_diff.py capture --at 0x0200 --arm-check-val 0x6e --settle 70 --machine both --mem 0xDF94:0x10 --diska <allocixiy disk> --keys2 <60 spaces> --keys2-at 20
+  IY    E595   E595
+
+  head stock: F9 FF FF 03 F0 FF 05 60 00 07 80 00 09 A0 00 0B
+  head ours : F9 FF FF 03 F0 FF 05 60 00 07 80 00 09 A0 00 0B
+
+  memory 0xdf94+16: 0 of 16 bytes differ
+
+  register diffs: NONE

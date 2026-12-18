@@ -280,18 +280,10 @@ ALLOWLIST = {
         0x03E1: (0x00, "NUL's +29: stock $01, ours 0"),
         0x03E2: (0x00, "NUL's +30: stock $01, ours 0"),
     },
-    # Drive B's FAT sits at $DF94 on the CF-3300, in ours at FAT_IMG ($E595) whatever the drive: IY for B differs,
-    # the FAT it points at does not (D-DRVBIMAGE).
     # $5604's F after a whole name: P/V follows the reference's own internal steps (K5604B / K5604C record F
     # without it); S Z H N C match.
     "K5604": {
         0x0211: (0x04, "$5604 row 1's F: stock $00, ours $04 (P/V only)"),
-    },
-    "ALLOCIXIY": {
-        0x0239: (0xE5, "ALLOC B: through $0005, IY high: stock $DF, ours $E5"),
-        0x023A: (0x95, "IY low: stock $94, ours $95"),
-        0x0269: (0xE5, "ALLOC B: through $F37D, IY high: stock $DF, ours $E5"),
-        0x026A: (0x95, "IY low: stock $94, ours $95"),
     },
     "DEVNX2": {
         0x03BB: (0x00, "NUL's +28 after its calls: stock $51, ours 0"),

@@ -109,6 +109,10 @@ DISK_BUILD      equ     1   ; D-FATENG Option 2: the shared FAT body
     IF FAT_IMG + 3 * 512 - WBUF
                 db      DISK_FAT_IMAGE_IS_NOT_THREE_SECTORS_BELOW_WBUF
     ENDIF
+    ; Drive B's image is the CF-3300's too: three sectors right under IMG_ST, which sits right under A's.
+    IF FAT_IMG_B + 3 * 512 - IMG_ST
+                db      DISK_B_IMAGE_IS_NOT_THREE_SECTORS_BELOW_IMG_ST
+    ENDIF
                 include "init.asm"
                 include "pageenv.asm"
                 include "driver.asm"

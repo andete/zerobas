@@ -37,8 +37,8 @@ None measured.
 ## Our implementation
 
 `getalloc_body` in [disk/kernel-dirsearch.asm](../../kernel-dirsearch.asm). IX is the mounted drive's DPB, at
-the CF-3300's addresses. IY is FAT_IMG ($E595), which holds the FAT of whichever drive was just mounted: for B
-the FAT it points at is the same, but the address is not ($DF94 on the CF-3300).
+the CF-3300's addresses. IY is the mounted drive's FAT image, also at the CF-3300's addresses: $E595 for A, $DF94 for B (img_base,
+[disk/kernel-basent.asm](../../kernel-basent.asm); [ALLOCIXIY_run.out](../../../evidence/ALLOCIXIY_run.out)).
 
 **Kernel entry:** $505D, the page-1 address the MSX-DOS kernel calls for this function; it stays fixed ([index by address](../index-by-address.md)).
 

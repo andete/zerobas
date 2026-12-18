@@ -38,8 +38,7 @@
         through CALSLT. Microsoft's MSXDOS.SYS 1.03 / COMMAND.COM 1.08 boot, and a DIR session matches.
       ✅ **(3) / (4) DONE 2026-12-18:** getalloc_body returns IX = the mounted drive's DPB and IY = FAT_IMG, through
         $0005 and $F37D ([ALLOCIXIY_run.out](../../evidence/ALLOCIXIY_run.out), gated as bdos-acceptance's ALLOCIXIY).
-        Left: IY for B: is $E595 here, $DF94 on the CF-3300 (the FAT it points at is the same): B's own image span is
-        [D-DRVBIMAGE](D-DRVBIMAGE.md)'s step 2, a RAM-map change.
+        ✅ IY for B: is $DF94 too since D-DRVBIMAGE step 2 (2026-12-18): B's FAT has its own image there.
       📏 **(1) / (2) MEASURED 2026-12-18** (probes/disk/k5604.asm, k5604b.asm; CF-3300, black box through CALSLT):
         $402D returns A = the disk ROM's slot ID ($87) with F = $84, B = 0, C = $80 + its primary slot, HL = $FCC5 +
         that primary slot; DE kept; HL is never called. $5604 ignores B / C on entry and copies a name field from HL
@@ -62,4 +61,4 @@
       ➡️ LEFT: (5b) the CF-3300's kernel calls DSKCHG ($4013) and DSKIO ($4010) through page-0 CALSLT (IY = its
         slot, returning to $607B) in FOPEN, RDSEQ, SFIRST, ALLOC; ours calls its driver directly. Routing ours
         through CALSLT needs care: our $4010 drops the FAT image on a write (an outside caller's), so the kernel's
-        own calls would need telling apart; an inter-slot call per transfer. And IY for B: (D-DRVBIMAGE step 2).
+        own calls would need telling apart; an inter-slot call per transfer.

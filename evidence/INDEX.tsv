@@ -250,7 +250,7 @@ evidence/AE_dossession_run4.out	132bba7703e8				unknown
 evidence/AE_dosstandin.out	95f62ef9a4e8	evidence/dosstandin_probe.py			inferred	cite:todo/open/D-DOSSTANDIN.md
 evidence/AE_dosstandin_bdos.out	95f62ef9a4e8				unknown	
 evidence/AE_dpbb.out	b9fc17670778	dpbb_probe.py			inferred	cite:todo/done/D-COPYSLOW.md
-evidence/AE_drvb1_ours.out	acf4b4fdb5bb	sessops_probe.py			inferred	cite:todo/open/D-DRVBIMAGE.md
+evidence/AE_drvb1_ours.out	acf4b4fdb5bb	sessops_probe.py			inferred	cite:todo/done/D-DRVBIMAGE.md
 evidence/AE_drvswap.out	f07a6fa442a4	drvswap_probe.py			inferred	cite:todo/done/D-COPYSLOW.md
 evidence/AE_drvtbl.out	d39fd5431955	drvtbl_probe.py			inferred	cite:todo/done/D-COPYSLOW.md
 evidence/AE_dskf2_both.out	9f161b336f44	xfbvg.py			inferred	cite:todo/history/D-FOREIGNBASIC.md

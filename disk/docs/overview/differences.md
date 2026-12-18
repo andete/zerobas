@@ -15,7 +15,6 @@ that a program could see are listed first.
   banner (D-SYSBOOTERR).
 - **CALL SYSTEM after a data-disk start, the DOS disk put in later:** the CF-3300 restarts Disk BASIC; ours
   answers Illegal function call (D-SYSLATE).
-- **Drive B's FAT** is not kept in its own image: ours loads it into drive A's (D-DRVBIMAGE).
 - **A cartridge that claims RAM before the disk ROM:** the CF-3300 moves its drive-A DPB down; ours keeps it
   at $F195 (D-DPBMOVE).
 - **BLOAD and BSAVE take longer:** a 4 KB BLOAD takes 2.5 s (the CF-3300 1.1 s), a 4 KB BSAVE 4.8 s (3.6 s). Ours

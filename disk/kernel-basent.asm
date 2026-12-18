@@ -510,6 +510,15 @@ dsk_con:
                 ld      (BDOS_BYTESLEFT + 2), hl
                 or      a                   ; Cy = 0
                 ret
+; img_base -- DE = the current drive's FAT image: A's at FAT_IMG, B's at FAT_IMG_B (the CF-3300's places,
+; evidence/ALLOCIXIY_run.out). Clobbers AF.
+img_base:
+                ld      de, FAT_IMG
+                ld      a, (DSK_CURDRV)
+                or      a
+                ret     z
+                ld      de, FAT_IMG_B
+                ret
                 ds      $5FE5 - $, $00
                 ret                     ; $5FE5: a kernel entry with no body: returns at once
 ; --- the RANDOM record writer (own code) ---

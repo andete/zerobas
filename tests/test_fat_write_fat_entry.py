@@ -169,9 +169,14 @@ def run():
           "A: after img_flush FAT copy 0 on disk == the RAM image (copy 1: the write list; "
           "test_img_flush checks the whole order)")
 
-    # --- drive B keeps the write-through (no image of its own until S4): each store must hit
+    # --- drive B writes through from its OWN image (FAT_IMG_B, the CF-3300's $DF94): each store must hit
     # the same relative sector in all NUMFATS copies (copy k = sector + k*secPerFAT), and a
     # straddling entry BOTH its sectors -- here in one pass per copy (s0, s1 then s0+3, s1+3).
+    # B's image starts as $EE bytes (A's as the disk's zeros), so what reaches the disk tells the two apart.
+    img_b = m.addr("FAT_IMG_B")
+    for i in range(SECPERFAT * SECSIZE):
+        m.poke(img_b + i, 0xEE)
+    a_before = bytes(m.mem[img:img + SECPERFAT * SECSIZE])
     m.poke(m.addr("DSK_CURDRV"), 1)
     m.poke(ist, 0)
     for cluster, value in CHAIN:
@@ -185,10 +190,12 @@ def run():
               f"{'==' if got == want else '!='} {want}", straddle=straddle)
     check(m.mem[ist] == 0, f"B: IMG_ST ${m.mem[ist]:02X} (want 0: never dirty)")
 
-    # --- write-through: copy 0 on disk is the image, byte for byte (S1's invariant, B's now) ---
+    # --- write-through: copy 0 on disk is B's image, byte for byte; A's image is untouched ---
     on_disk = bytes(fat[0:SECPERFAT * SECSIZE])
-    check(on_disk == bytes(m.mem[img:img + SECPERFAT * SECSIZE]),
-          "B: write-through: FAT copy 0 on disk == the RAM image")
+    check(on_disk == bytes(m.mem[img_b:img_b + SECPERFAT * SECSIZE]),
+          "B: write-through: FAT copy 0 on disk == B's image (FAT_IMG_B)")
+    check(on_disk != a_before, "B: the disk did not get A's image")
+    check(bytes(m.mem[img:img + SECPERFAT * SECSIZE]) == a_before, "B: A's image (FAT_IMG) untouched")
     m.poke(m.addr("DSK_CURDRV"), 0)
 
     # --- round-trip: the verified reader must read every value back ------------
