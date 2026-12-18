@@ -62,5 +62,12 @@
           for later): hdl_direct / hd_last / hk_kill / hkn_noas / hkc_noto in kernel-hooks / filecmd, rdblk's
           RRSTART add and pad loop, wrblk's `or a`, CURVALID and `ld de,0`.
         - Not measured: a 60 Hz machine (the CF-3300 loads 120 there; ours keeps 100 frames = 1.67 s).
+      📏 **MEASURED (2026-12-18, [AE_motor60.out](../../evidence/AE_motor60.out)):** the NMS 1200's count is a
+        constant, not derived from the machine's frequency: plugged into the 60 Hz National CF-2700 it still loads
+        $96 (150) into $F1C1 after FILES, and the motor goes off 2.5 s later (3.0 s on its 50 Hz VG-8020). The
+        CF-3300's disk ROM is built in, so it runs at 60 Hz only; its 120 is 2.0 s there. Each reference fixes one
+        value for its own market. Joost (12-18) leans to a count from the ID byte ($002B bit 7: 100 at 50 Hz, 120 at
+        60 Hz; INIT stores it in a RAM byte, about 11 B of ROM): what neither reference does. The alternative is the
+        CF-3300's 120, fixed (0 B).
       🏁 DONE WHEN: the motor timing matches the reference's within a frame or two, or a measured reason not to
         is written here.

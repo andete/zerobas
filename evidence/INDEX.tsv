@@ -654,6 +654,7 @@ evidence/AE_media_sweep_fix.out	5a2a38319c8b				unknown
 evidence/AE_memboot_diff.out	f0dac4beebad	sysdata_diff.py			inferred	cite:todo/open/D-BOOTCELLS.md
 evidence/AE_minusnot_live.out	e959b598d079				unknown	
 evidence/AE_mirror_page2.out	6698227da41e	scratchpad/xp1nonexp.py		Philips_VG_8020	stated	file
+evidence/AE_motor60.out		evidence/motorram_probe.py	--machine National_CF-2700 --ext Philips_NMS_1200 > evidence/AE_motor60.out	National_CF-2700	stated	file
 evidence/AE_motorram.out	7ffac57d2bcd	scratchpad/motorram_probe.py			stated	file
 evidence/AE_motortimi.out	8403c3e0b48a				unknown	
 evidence/AE_msx2host1.out	742324436ba2	evidence/msx2host_run.py			inferred	cite:todo/done/D-DISKMSX2HOST.md
@@ -741,7 +742,7 @@ evidence/AE_room_dosbasic.out	99f3a9c69648				unknown
 evidence/AE_room_full.out	99f3a9c69648				unknown	
 evidence/AE_room_full2.out	99f3a9c69648	tools/pick_gates.py	--run --handoff		stated	file
 evidence/AE_room_guard.out	99f3a9c69648	probes/disk/disk_probe_guard.py			inferred	cite:todo/open/D-CARTCLAIM.md
-evidence/AE_rowrite.out		evidence/rowrite_probe.py	> evidence/AE_rowrite.out		stated	file
+evidence/AE_rowrite.out	c8fef5d8f938	evidence/rowrite_probe.py	> evidence/AE_rowrite.out		stated	file
 evidence/AE_rr2_apply1.out	d065b93a8edb				unknown	
 evidence/AE_rr2_candidates.md	d065b93a8edb				n/a	
 evidence/AE_rr2_wrblk.out	888eeaaf3c8e				unknown	
@@ -4256,8 +4257,8 @@ evidence/roboirq_fix16.out	b727b981f081				unknown
 evidence/roboirq_fix9.out	b727b981f081				unknown	
 evidence/roboirq_run9.out	655810312a9a				unknown	
 evidence/romsize_report.md	29c455086e15				n/a	
-evidence/rowrite.asm					n/a	
-evidence/rowrite_probe.py					n/a	
+evidence/rowrite.asm	c8fef5d8f938				n/a	
+evidence/rowrite_probe.py	c8fef5d8f938				n/a	
 evidence/rst_scout.py	1de440df9306				n/a	
 evidence/runclose_run.out	4dbb6dfb6fed				unknown	
 evidence/runline_knife.py	d19e5eb9ac94				n/a	

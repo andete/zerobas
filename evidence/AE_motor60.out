@@ -1,0 +1,23 @@
+# command: python3 -u evidence/motorram_probe.py --machine National_CF-2700 --ext Philips_NMS_1200 > evidence/AE_motor60.out
+# motorram_probe.py on National_CF-2700 + Philips_NMS_1200 (work-area RAM and the drive latch only)
+boot frames: 1400
+  0.6400 H.TIMI ffffffffff -> c9c9c9c9c9
+    new C9x5 runs outside the hook table that frame: 
+    marker in this frame at: 
+    $F320..$F33F before: ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff
+                 after:  ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff
+    other cells changed that frame: 2405; first 40: F435=00 F436=00 F437=00 F438=00 F439=00 F43A=00 F43B=00 F43C=00 F43D=00 F43E=00 F43F=00 F440=00 F441=00 F442=00 F443=00 F444=00 F445=00 F446=00 F447=00 F448=00 F449=00 F44A=00 F44B=00 F44C=00 F44D=00 F44E=00 F44F=00 F450=00 F451=00 F452=00 F453=00 F454=00 F455=00 F456=00 F457=00 F458=00 F459=00 F45A=00 F45B=00 F45C=00
+  3.5002 H.TIMI c9c9c9c9c9 -> f7011879c9
+    new C9x5 runs outside the hook table that frame: $F329 $F32A $F32B $F32C
+    marker in this frame at: 
+    $F320..$F33F before: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 02
+                 after:  00 00 00 00 00 00 00 3e 1a c9 c9 c9 c9 c9 c9 c9 c9 00 00 00 00 00 00 00 00 00 00 b5 05 00 00 02
+    other cells changed that frame: 414; first 40: DC9B=19 DC9C=08 DC9D=10 DC9E=20 DC9F=92 DCA0=07 DCA1=67 DCA2=05 DCA3=92 DCA4=F3 DCA5=54 DCA6=04 DCA7=9C DCA8=59 DCA9=92 DCAA=F3 DCAB=10 DCAC=00 DCAD=CF DCAE=FE DCAF=9D DCB0=62 DCB1=23 DCB2=7D DCB3=00 DCB4=00 DD7F=83 DD80=DD DD81=8C DD82=DE DD83=00 DD8A=00 DE8C=00 DE93=00 E29E=9F E29F=DC E2A1=F9 E2A2=CB E2A3=5E E2A4=4D
+  screen: 
+marker C3 9A FD BB found at: 
+  latch values seen: 03 C4
+drive latch writes after FILES: 148; motor on: 0, last on -
+  first motor-off write after the last motor-on: -
+cells counting down 1 per frame (>= 60 frames): addr, frames, time of the run's last step, value then
+$F1C1 changes: 28.020=00 28.460=FF 29.960=96 29.980=95 30.000=94 30.020=93 30.040=91 30.060=90 30.080=8F 30.100=8E 30.120=8D 30.140=8B ... 32.400=04 32.420=03 32.440=02 32.460=00
+$F1B8..$F1C8 after FILES, last snapshot: 0e 00 ca 02 03 07 00 96 df 00 00 00 00 00 00 00 01

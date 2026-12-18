@@ -9,7 +9,7 @@ Work-area RAM and the FDC latch only, never a ROM byte, never a PC:
   - after one FILES, a snapshot of $C000-$FFFF every frame, and every write to the drive latch $7FFD; the count is
     a cell that steps down once a frame and reaches 0 when the motor bit (latch bit 7) goes off.
 
-    python3 -u scratchpad/motorram_probe.py [--machine M]
+    python3 -u evidence/motorram_probe.py [--machine M] [--ext E]   (E: a disk interface plugged into M)
 """
 import os
 import subprocess
@@ -28,8 +28,11 @@ FRAMES = 320          # after FILES: ~6.4 s at 50 Hz
 MARK = '--mark' in sys.argv
 
 
+EXT = sys.argv[sys.argv.index("--ext") + 1] if "--ext" in sys.argv else None
+
+
 def run(machine):
-    LATCH = '0x7FFD' if 'NMS' in machine else '0x7FBC'
+    LATCH = '0x7FFD' if 'NMS' in machine + str(EXT) else '0x7FBC'
     dsk = probe_tmp.tmp(f"motorram_{machine}.dsk")
     with open(os.path.join(REPO, "disk", "test720.dsk"), "rb") as f, open(dsk, "wb") as g:
         g.write(f.read())
@@ -57,7 +60,7 @@ def run(machine):
         " debug set_watchpoint write_mem $::latch {} {__w L}; type \"FILES\\r\"; after time 0.02 __snap }",
     ]
     open(tcl, "w").write("\n".join(lines) + "\n")
-    cmd = ["openmsx", "-machine", machine, "-diska", dsk, "-command", "set renderer none; set sound_driver null",
+    cmd = ["openmsx", "-machine", machine] + (["-ext", EXT] if EXT else []) + ["-diska", dsk, "-command", "set renderer none; set sound_driver null",
            "-script", tcl]
     subprocess.run(omsx_preflight.guarded(cmd), stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=1800)
     return open(wlog).read().split("\n"), open(snap).read().split("\n")
@@ -66,7 +69,7 @@ def run(machine):
 def main(argv):
     m = argv[argv.index("--machine") + 1] if "--machine" in argv else "REF_VG_8020_NMS_1200"
     wl, sl = run(m)
-    print(f"# motorram_probe.py on {m} (work-area RAM and the drive latch only)")
+    print(f"# motorram_probe.py on {m}{' + ' + EXT if EXT else ''} (work-area RAM and the drive latch only)")
     boot, snaps = [], []
     for line in sl:
         if line.strip():
