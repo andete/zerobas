@@ -23,16 +23,21 @@
         - ESC starts the line over at template position 0 (RR ESC xy: xy). BS / LEFT back up line AND template
           (RR BS DOWN: QRS).
         - Each copied character is echoed as typed; Enter echoes CR only. Max length kept; a full buffer has no CR.
-        Not measured: where the CF-3300 keeps its working copy (it must keep one: an insert runs the line past
-        the template position, and the template is still intact). A RAM search for it was refused here; the
-        design below does not need the address. Also open: the count = length boundary.
-      📐 **DESIGN (synergy first):** cinl_ctl already dispatches ^X (drop the next key), ^R (nothing), ESC / ^U
-        (erase), BS: each is that key's empty-template case, so the template generalises the existing editor.
-        State: template position, template length, insert flag (3 B of RAM: Joost's call). The working copy:
-        A) a RAM copy of the template (up to the buffer's length, 255 max) -- exact; a 256-B area, Joost's call;
-        B) zero extra RAM: at entry the template moves to the END of the caller's buffer; the line grows from the
-           start; exact except when inserts push the line into the unconsumed template (count + inserted > max),
-           where ours loses template characters the CF-3300 would have kept (then truncated anyway past max).
-      💰 PRICE: about 150 B of code (entry check and move, a shared "next template char", nine keys, two of them
-        with a search; ~4 B of dispatch each), against ~25 B free in the disk ROM: a synergy carve pass first.
-      ➡️ NEXT: Joost: A or B and the RAM cells; then a synergy carve for ~150 B, then build against AE_buftmpl.out.
+      📏 **HOW THE REFERENCE DOES IT (2026-12-18, [AE_buftmpl_watch.out](../../evidence/AE_buftmpl_watch.out), `--watch`):**
+        write watchpoints on our buf2 and on $DA40-$DA55 (the MSX-DOS kernel's copy of the caller's buffer, the DE
+        its $50E0 call passes), registers only. The kernel copies the caller's buffer to $DA40 and back (one block
+        copy, BC = max + 1, on both machines: Microsoft's code). Inside $50E0 the CF-3300 never writes $DA40 while
+        keys are typed: it builds the line at $F459 and at Enter writes the count ($DA41), block-copies the line
+        from $F459 ($DA42..) and the CR. So the template is $DA40 itself, untouched for the whole edit, and the line
+        lives at $F459, in KBUF ($F41F-$F55D, BASIC's crunch buffer, idle under MSX-DOS; $F459 to BUF $F55E is 261
+        B, a 255-character line). docs/ram-atlas.md already shows the references' DOS writing $F459-$F46D and ours
+        nothing in $F423-$F4C4. Ours writes each key into $DA40 as it comes, over the template.
+        Also open: the count = length boundary.
+      📐 **DESIGN (the reference's):** conin_line_body builds the line at $F459 and leaves $DA40 alone until Enter
+        (count, block copy, CR). The template is $DA40's count and characters (no template when count > max). The
+        keys read the template at their own position; no collision is possible. cinl_ctl's existing ^X / ^R / ESC /
+        BS arms become the general keys. RAM: $F459.. as the reference (Joost's approval: RAM placement); the
+        template position and insert flag: where the reference keeps them is not measured (registers or cells).
+      💰 PRICE: about 150 B of code, against ~25 B free: a synergy carve pass first.
+      ➡️ NEXT: Joost: approve the line at $F459 (the reference's placement); then a synergy carve for ~150 B, then
+        build against AE_buftmpl.out and AE_buftmpl_watch.out.
