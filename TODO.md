@@ -6,7 +6,7 @@ technical rulings) are in [docs/roadmap.md](docs/roadmap.md); the history in [to
 archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `python3 tools/todo_items.py --new` /
 `--close`; cite an item by its file, never by a line of this page.
 
-## Open (188)
+## Open (187)
 
 ### TIER 1 (17)
 
@@ -28,16 +28,14 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [ ] **D-CARTCLAIM — A cartridge's HIMEM claim is lost at boot: zerobas BASIC puts HIMEM back to $F380** -> [D-CARTCLAIM](todo/open/D-CARTCLAIM.md) <!-- item:open/D-CARTCLAIM -->
 - [ ] **D-BOTTOMIGN — zerobas BASIC ignores BOTTOM: a cartridge's work area sits inside the program text** -> [D-BOTTOMIGN](todo/open/D-BOTTOMIGN.md) <!-- item:open/D-BOTTOMIGN -->
 
-### TIER 2 (3)
+### TIER 2 (2)
 
 - [ ] **D-TESTSTRATEGY — Formalise the test strategy at a high level, then optimise the whole test system** -> [D-TESTSTRATEGY](todo/open/D-TESTSTRATEGY.md) <!-- item:open/D-TESTSTRATEGY -->
 - [ ] **D-SPACETOOL — Z80 space tooling over pasmo: the placer, then one space scout over every image** -> [D-SPACETOOL](todo/open/D-SPACETOOL.md) <!-- item:open/D-SPACETOOL -->
-- [ ] **D-COPYMOTOR — A 32 KB COPY under MSX-DOS takes 4x longer since the motor stays on between DSKIOs** -> [D-COPYMOTOR](todo/open/D-COPYMOTOR.md) <!-- item:open/D-COPYMOTOR -->
 
-### TIER 3 (2)
+### TIER 3 (1)
 
 - [ ] **D-BLOADSPEED — BLOAD about 2.4x and BSAVE about 1.3x slower than the CF-3300: one revolution per sector** -> [D-BLOADSPEED](todo/open/D-BLOADSPEED.md) <!-- item:open/D-BLOADSPEED -->
-- [ ] **D-DOSDEFACTO — Entries MSXDOS.SYS calls ($5604, $402D) and ALLOC's IX / IY differ from references** -> [D-DOSDEFACTO](todo/open/D-DOSDEFACTO.md) <!-- item:open/D-DOSDEFACTO -->
 
 ### TIER 4 (7)
 
@@ -60,7 +58,7 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [ ] **D-LOOPPROF — Where a plain statement's time goes: five measured levers** -> [D-LOOPPROF](todo/open/D-LOOPPROF.md) <!-- item:open/D-LOOPPROF -->
 - [ ] **D-GOSUBT5 — GOSUB's keyword-alone time regressed from 0.78x to 1.1x the VG-8020's** -> [D-GOSUBT5](todo/open/D-GOSUBT5.md) <!-- item:open/D-GOSUBT5 -->
 
-### TIER 6 (99)
+### TIER 6 (100)
 
 - [ ] **D-DATEDEL — DEL in the boot date prompt: C-BIOS's INLIN deletes where the references' does not** -> [D-DATEDEL](todo/open/D-DATEDEL.md) <!-- item:open/D-DATEDEL -->
 - [ ] **D-LPTFIELD — FIELD on a file opened to LPT: raises 61 (Bad file mode); the reference 5** -> [D-LPTFIELD](todo/open/D-LPTFIELD.md) <!-- item:open/D-LPTFIELD -->
@@ -161,6 +159,7 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [ ] **D-DOCGAPS — Gaps found while writing the disk docs: what no measurement covers yet** -> [D-DOCGAPS](todo/open/D-DOCGAPS.md) <!-- item:open/D-DOCGAPS -->
 - [ ] **D-ZERODIGITS — a zero's digit bytes through `/`, `-` and an exponent-$80 single: kept on the VG-8020, not here** -> [D-ZERODIGITS](todo/open/D-ZERODIGITS.md) <!-- item:open/D-ZERODIGITS -->
 - [ ] **D-F1D6CELLS — something uses $F1D6..$F1D8 that no RAM map declares** -> [D-F1D6CELLS](todo/open/D-F1D6CELLS.md) <!-- item:open/D-F1D6CELLS -->
+- [ ] **D-KERNELCALSLT — The CF-3300 kernel reaches DSKCHG / DSKIO through page-0 CALSLT; ours calls them directly** -> [D-KERNELCALSLT](todo/open/D-KERNELCALSLT.md) <!-- item:open/D-KERNELCALSLT -->
 
 ### APPARATUS (23)
 
@@ -226,8 +225,10 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [ ] **Standing budget: spend up to 20 B of main page 1 on a measured divergence without asking** -> [X-STANDING-BUDGET-JOOST-2026-09-09](todo/open/X-STANDING-BUDGET-JOOST-2026-09-09.md) <!-- item:open/X-STANDING-BUDGET-JOOST-2026-09-09 -->
 - [ ] **The negative-EXP deviation is wider than §12.9 recorded, and it is deliberate** -> [X-THE-NEGATIVE-EXP-DEVIATION-IS-WIDER](todo/open/X-THE-NEGATIVE-EXP-DEVIATION-IS-WIDER.md) <!-- item:open/X-THE-NEGATIVE-EXP-DEVIATION-IS-WIDER -->
 
-## Done (188)
+## Done (190)
 
+- [x] **D-DOSDEFACTO — Entries MSXDOS.SYS calls ($5604, $402D) and ALLOC's IX / IY differ from references** -> [D-DOSDEFACTO](todo/done/D-DOSDEFACTO.md) <!-- item:done/D-DOSDEFACTO -->
+- [x] **D-COPYMOTOR — A 32 KB COPY under MSX-DOS takes 4x longer since the motor stays on between DSKIOs** -> [D-COPYMOTOR](todo/done/D-COPYMOTOR.md) <!-- item:done/D-COPYMOTOR -->
 - [x] **D-DRVBIMAGE — Drive B's FAT is not cached: its $DF94 image is unused, a B: listing reads it 5x** -> [D-DRVBIMAGE](todo/done/D-DRVBIMAGE.md) <!-- item:done/D-DRVBIMAGE -->
 - [x] **D-F37DCONHOLD — CONST through $F37D leaves the key in the BIOS buffer; references hold it in the DOS** -> [D-F37DCONHOLD](todo/done/D-F37DCONHOLD.md) <!-- item:done/D-F37DCONHOLD -->
 - [x] **D-COPYRUNWRITES — WRBLK run writes (one DSKIO per run), parked until the disk ROM has the bytes** -> [D-COPYRUNWRITES](todo/done/D-COPYRUNWRITES.md) <!-- item:done/D-COPYRUNWRITES -->

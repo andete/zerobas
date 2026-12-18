@@ -1,4 +1,4 @@
-- [ ] **D-COPYMOTOR — A 32 KB COPY under MSX-DOS takes 4x longer since the motor stays on between DSKIOs**
+- [x] **D-COPYMOTOR — A 32 KB COPY under MSX-DOS takes 4x longer since the motor stays on between DSKIOs**
       🎚️ TIER 2 — reasonable time: a regression in the cbios-disk-rom-3 release, the plainest thing MSX-DOS does.
       🤖 **AUTONOMOUS** — black box: emulated seconds from the typed COPY to "1 file copied", the CF-3300 the reference.
       📏 REPORTED (C-BIOS, 2026-12-11, same C-BIOS ROMs, only the disk ROM swapped; openMSX, throttle off):
@@ -122,3 +122,11 @@
         and routines moved into free pads.
       ACCEPTANCE (C-BIOS's ask): the COPY back near the rom-2 times on those three configs, the 2 s idle motor-off
         kept; on a new tag if Joost wants one.
+      ✅ **CLOSED 2026-12-18** (Joost: "go ahead with closing D-COPYMOTOR"): the 32 KB COPY takes 17.8 s on the CF-3300
+        with our disk ROM and 16.8 s on C-BIOS MSX1 EU, against the CF-3300's own 21.8 s (31.0 s with
+        cbios-disk-rom-3 when C-BIOS reported it), the copy byte-identical, the 2 s idle motor-off kept
+        ([AE_copy_close.out](../../evidence/copyruns/AE_copy_close.out)). Run reads (step 3) and run writes
+        (D-COPYRUNWRITES) did it. rom-2's 7-10 s was an emulator effect, not the target (above); Joost ruled a time
+        near the CF-3300's enough. Not measured here: C-BIOS's MSX2 JP and MSX2+ EU configs (no such machine with
+        this disk ROM locally) -- the disk ROM is the same, C-BIOS's takeover measures them.
+

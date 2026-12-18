@@ -1,4 +1,4 @@
-- [ ] **D-DOSDEFACTO — Entries MSXDOS.SYS calls ($5604, $402D) and ALLOC's IX / IY differ from references**
+- [x] **D-DOSDEFACTO — Entries MSXDOS.SYS calls ($5604, $402D) and ALLOC's IX / IY differ from references**
       🎚️ TIER 3 — ALLOC's IX / IY (function $1B is published: MSX2 TH ch.3 -- IY = the drive's FAT buffer); TIER 6 for
       $5604 / $402D (unpublished; Microsoft's MSXDOS.SYS boots on zerobas regardless). Filed 2026-12-03.
       🤖 **AUTONOMOUS** — reported 2026-12-03 (measured outside this repo, on a machine built from pushed commit
@@ -62,3 +62,7 @@
         slot, returning to $607B) in FOPEN, RDSEQ, SFIRST, ALLOC; ours calls its driver directly. Routing ours
         through CALSLT needs care: our $4010 drops the FAT image on a write (an outside caller's), so the kernel's
         own calls would need telling apart; an inter-slot call per transfer.
+      ✅ **CLOSED 2026-12-18** (Joost: "go ahead with closing ... D-DOSDEFACTO"): (1)-(5) done; (5b), the kernel's
+        DSKCHG / DSKIO through page-0 CALSLT, Joost left filed (2026-12-18) -- moved to its own item,
+        [D-KERNELCALSLT](../open/D-KERNELCALSLT.md).
+

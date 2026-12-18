@@ -2419,6 +2419,7 @@ evidence/copymulti_run2.out	1ecac26f86c2				unknown
 evidence/copymulti_run3.out	1ecac26f86c2				unknown	
 evidence/copymulti_run4.out	1ecac26f86c2				unknown	
 evidence/copynameopen_run.out	2ef751fc36cb	evidence/killopen_probe.py			inferred	cite:tools/kwerrset.py
+evidence/copyruns/AE_copy_close.out		evidence/copytime_probe.py	MSXBUNSE.ROM National_CF-3300 National_CF-3300_ZEROBASDISK C-BIOS_MSX1_EU_REPACK_DISK		stated	file
 evidence/copyruns/AE_copy_dta.out	790ba79920b8				unknown	
 evidence/copyruns/AE_copy_persector.out	790ba79920b8				unknown	
 evidence/copyruns/AE_copy_runreads.out	790ba79920b8				unknown	

@@ -178,8 +178,8 @@ BASIC-less C-BIOS meets:
 
 - **Speed:** a read of whole sectors goes to the drive as one DSKIO per run of consecutive sectors, and a transfer
   into pages 0-1 under MSX-DOS switches page 1 with ENASLT instead of bouncing every sector through page 3. COPY of a
-  32 KB file at A> takes 17.5 s (the CF-3300 21.8 s; cbios-disk-rom-3 took 33.0 s)
-  ([D-COPYMOTOR](../../todo/open/D-COPYMOTOR.md)). Whole-sector writes go out in runs too, one DSKIO per run of
+  32 KB file at A> takes 17.8 s, 16.8 s on C-BIOS MSX1 EU (the CF-3300 21.8 s; cbios-disk-rom-3 took 33.0 s)
+  ([D-COPYMOTOR](../../todo/done/D-COPYMOTOR.md), [AE_copy_close.out](../../evidence/copyruns/AE_copy_close.out)). Whole-sector writes go out in runs too, one DSKIO per run of
   sectors that follow each other on the disk ([D-COPYRUNWRITES](../../todo/done/D-COPYRUNWRITES.md)).
 - **RAM:** the transfer code is copied per call to $F0C5-$F154, inside the disk ROM's own claim; the page-1 mover
   (42 B) sits at $F1D9 in the fixed work area; one more fixed word, $F1BD-$F1BE, just below the motor's count.
