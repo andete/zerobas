@@ -78,11 +78,10 @@ conout_body:
 ; CLEAN-ROOM: published DIRIO contract (map.grauw.nl) + CHSNS ($009C, the same
 ; documented MSX BIOS class as CHGET/CHPUT already used here); no oracle bytes.
 dirio_in_body:
-                call    bios_in
-                call    $009C               ; CHSNS: A=$00 empty / nonzero ready (BIOS ABI)
-                or      a
-                jr      z, dirioin_done     ; no key queued: A = 0 already
-; innoe_body (disk/kernel-console.asm) jumps in here after its own entry.
+                call    const_body          ; a waiting key into an empty hold; A = 0, Z: none held
+                ret     z
+                jp      hold_get            ; the held key, the hold emptied
+; innoe_hold (below) jumps in here.
 dirio_chget:
                 call    $009F               ; CHGET: A := char (no echo, DIRIO contract)
 ; the shared exit of the console bodies: page the BIOS back out, keep A.
@@ -126,15 +125,21 @@ conout_tab_loop:
 
 
 ; --- const_body - the $543C CONST canonical entry (M22a) -------------------------
-; Non-blocking poll: CHSNS ($009C) -> A=$FF ready / A=$00 empty (the published CONST
-; contract; CHSNS itself returns nonzero/zero, normalized to $FF/$00 here). B/C/D/E preserved.
-; CLEAN-ROOM: published CONST contract (map.grauw.nl) + CHSNS; no oracle bytes.
+; A = $FF with a key held or waiting, else 0, as the references: a waiting key is TAKEN out of the BIOS buffer
+; (CHGET) into the hold (HOLD_F / HOLD_K, the CF-3300's cells), which every input call serves first; with one
+; held already nothing more is taken. Z iff A = 0. B / C / D / E / HL kept. Console output calls it too
+; (co_ctl): any output takes a waiting key into an empty hold, as on the references.
+; Evidence: evidence/HOLDCELL_run.out, evidence/XBCON2_run2.out.
+; CLEAN-ROOM: published CONST contract (map.grauw.nl) + CHSNS / CHGET; the hold measured black-box; no oracle bytes.
 const_body:
+                ld      a, (HOLD_F)
+                or      a
+                ret     nz                  ; one held: $FF, nothing taken
                 call    bios_in
                 call    $009C               ; CHSNS: A=$00 empty / nonzero ready (BIOS ABI)
-                add     a, $FF              ; CF := (A != 0)
-                sbc     a, a                ; MSX-DOS CONST contract: ready -> A=$FF, else $00
-                jr      dirioin_done        ; dirio_in_body's exit
+                or      a
+                call    nz, const_take      ; take it: A = $FF (below)
+                jr      dirioin_done
 
 
 ; --- cpmver_body - the $41EF CPMVER canonical entry (M22a) -----------------------
@@ -789,5 +794,18 @@ install_br6:
                 ld      hl, br6_tmpl
                 ld      bc, br6_end - br6_tmpl
                 ldir
+                ret
+; innoe_hold -- innoe_body's ($07 / $08, and CONIN's and BUFIN's read): the held key, else wait for one.
+innoe_hold:
+                call    hold_get
+                ret     z
+                call    bios_in
+                jp      dirio_chget
+; const_take -- const_body's: the waiting key out of the BIOS buffer (CHGET) into the hold; A = $FF.
+const_take:
+                call    $009F
+                ld      (HOLD_K), a
+                ld      a, $FF
+                ld      (HOLD_F), a
                 ret
                 ds      $8000 - $, $00

@@ -498,8 +498,8 @@ k_544E:
 ; (tier2-m22-cpmver-spec.md §6.3), so dirin_body tail-jumps into innoe_body. B / C / D / E kept.
 ; Clean-room: published INNOE/DIRIN contracts (map.grauw.nl) + CHGET; no oracle bytes.
 innoe_body:
-                call    bios_in
-                jp      dirio_chget         ; CHGET + the shared exit (runtime.asm)
+                jp      innoe_hold          ; the held key, else CHGET (runtime.asm)
+                db      0, 0, 0
 
                 ds      $5454 - $, $00  ; entry at $5454
 conout:

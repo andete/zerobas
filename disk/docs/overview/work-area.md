@@ -67,6 +67,7 @@ pointer and HIMEM keeps the CF-3300's value. It is a deliberate choice: the layo
 
 | Cell | Content |
 |---|---|
+| $F336, $F337 | the console's held key: $F336 = $FF while one is held (CONST, or output, took it from the BIOS buffer), $F337 the key |
 | $F33B | the date, as days since 1980-01-01 (1461 = 1984-01-01 at power-on) |
 | $F33F | the current drive: 0 A:, 1 B: (one mechanism, the swap prompt between) |
 | $F341–$F344 | RAMAD0–3: the RAM's slot in each page |

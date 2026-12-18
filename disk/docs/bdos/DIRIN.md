@@ -34,9 +34,9 @@ None.
 
 ## Differences from the reference
 
-Ours keeps no held key: CONST leaves the key in the BIOS buffer and output takes none. A program that calls
-CONST and then reads gets the same key; one that types ahead while output runs can see keys in another
-order. Tracked as D-F37DCONHOLD.
+None in the key order: ours keeps the one-key hold as the CF-3300 does, in its cells ($F336 = $FF while a key
+is held, $F337 the key; [HOLDCELL_run.out](../../../evidence/HOLDCELL_run.out)). CONST takes a waiting key into
+it, any console output takes one into an empty hold, and every input call serves it first.
 
 ## Evidence
 

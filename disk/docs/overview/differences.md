@@ -36,7 +36,6 @@ that a program could see are listed first.
   - B = 0: the references read 256 sectors; ours transfers nothing. Tracked as D-PHYDIOB0.
   - The working registers (F, HL and the rest) differ. Tracked as D-PHYDIOREGS.
 - **[GETDPB](../bios/GETDPB.md):** Ours reads the disk and fills the block of the format **on the disk**, whatever B says; with no disk it fails with A = 2 and the carry set. Tracked as D-GETDPBMEDIA.
-- **[CONIN](../bdos/CONIN.md) · [CONST](../bdos/CONST.md) · [DIRIN](../bdos/DIRIN.md) · [DIRIO](../bdos/DIRIO.md) · [INNOE](../bdos/INNOE.md):** Ours keeps no held key: CONST leaves the key in the BIOS buffer and output takes none. A program that calls CONST and then reads gets the same key; one that types ahead while output runs can see keys in another order. Tracked as D-F37DCONHOLD.
 - **[FCLOSE](../bdos/FCLOSE.md):** The flags other than the carry (zero, sign, parity) differ after FCLOSE. Nothing known reads them.
 - **[FOPEN](../bdos/FOPEN.md):** Ours opens any extent: it does not refuse an extent the file does not reach. Tracked as D-FCBEXTENT.
 - **[SETDTA](../bdos/SETDTA.md):** The references answer A = $08 and F = 0; ours answers other working values. Nothing known reads them. Tracked as D-F37DREGS.

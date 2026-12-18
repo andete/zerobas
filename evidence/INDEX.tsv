@@ -1494,7 +1494,7 @@ evidence/GP_font.out	8225c836da1c				unknown
 evidence/GP_run1.out	8225c836da1c				unknown	
 evidence/GP_run2.out	8225c836da1c				unknown	
 evidence/GRPHDR_run1.out	5e40a4d92ff5				unknown	
-evidence/HOLDCELL_run.out		probes/disk/disk_probe_diff.py	capture --at 0x0200 --arm-check-val 0x6e --settle 40 --machine stock|ours --mem 0x02FF:0x301 --diska <holdcell disk>	stock	stated	file
+evidence/HOLDCELL_run.out	5a3149b357e6	probes/disk/disk_probe_diff.py	capture --at 0x0200 --arm-check-val 0x6e --settle 40 --machine stock|ours --mem 0x02FF:0x301 --diska <holdcell disk>	stock	stated	file
 evidence/IL_run1.out	2c4b2dd66fea				unknown	
 evidence/IM_run1.out	712a2cc346fc				unknown	
 evidence/IM_run2.out	712a2cc346fc				unknown	

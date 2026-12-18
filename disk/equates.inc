@@ -200,6 +200,8 @@ H_DGET          equ     $FE80   ; MS-BASIC: GET / PUT's record I/O, the block at
 ;
 ; the $F37D door, the current drive and the FDC driver state, placed outside the CF-3300's buffer spans
 F37D_DOOR       equ     $F331   ; the $F37D target, a 5-byte CALLF door -- the CF-3300's place (5 B)
+HOLD_F          equ     $F336   ; the console's held key: $FF while one is held, else 0 -- the CF-3300's place (1 B)
+HOLD_K          equ     $F337   ; the held key (CONST, or console output, took it from the BIOS buffer) (1 B)
 DSK_CURDRV      equ     $F33F   ; the logical drive the one physical drive holds now -- 0 A:, 1 B: (1 B)
                                 ; the CF-3300's own current-drive cell -- 00 -> 01 -> 00
                                 ; with its A: / B: prompts

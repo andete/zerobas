@@ -464,30 +464,30 @@ fcb_rec:
                 rra
                 ld      l, a                ; HL = EX * 128 + CR
                 ret
-; co_ctl: Ctrl-C / Ctrl-S while OUTPUT runs, as the CF-3300 (evidence/ctlout_probe.py,
-; AE_ctlout1.out / AE_ctlout2.out). conout_not_dispatch calls it before each character. Under MSX-DOS
-; (DISKVE's high byte non-zero) and for a caller outside this ROM (its return address >= $8000:
-; MSXDOS.SYS's dispatcher $D88A and the kernel's own printing -- never the line input's echo, which
-; calls conout_body from inside: the CF-3300 stores ^S at the prompt), a pending key is looked at
-; without taking it (CHSNS, then the byte at GETPNT): ^C is taken and the command aborts as the line
-; input's ^C does (cc_break: `^C`, the warm boot); ^S is taken and the next key waited for and eaten
-; -- a ^C there aborts too; any other key stays queued (type-ahead: `A>x` on the CF-3300). DIRIO ($06)
-; never gets here (conout_body branches it off first). BC / DE / HL kept; AF clobbered (the caller's
-; AF is on the stack). Stack at entry: co_ctl's return, the caller's AF, conout_body's caller's
-; return -- its high byte at SP+5, SP+7 after the push. The tail is co_ctl2.
+; co_ctl: a key typed while OUTPUT runs, as the references. conout_not_dispatch calls it before each character.
+; First, on every host and for every caller, a waiting key is taken into an empty hold (const_body), as any
+; console output does on the references (evidence/XBCON2_run2.out). Then, under MSX-DOS (DISKVE's high byte
+; non-zero) and for a caller outside this ROM (its return address >= $8000: MSXDOS.SYS's dispatcher $D88A and
+; the kernel's own printing -- never the line input's echo, which calls conout_body from inside: the CF-3300
+; stores ^S at the prompt), the held key is looked at, as the CF-3300 (evidence/ctlout_probe.py,
+; AE_ctlout1.out / AE_ctlout2.out): ^C is taken and the command aborts as the line input's ^C does (cc_break:
+; `^C`, the warm boot); ^S is taken and the next key waited for and eaten -- a ^C there aborts too; any other
+; key stays held for the next input call (type-ahead: `A>x` on the CF-3300). DIRIO ($06) never gets here
+; (conout_body branches it off first). BC / DE / HL kept; AF clobbered (the caller's AF is on the stack).
+; Stack at entry: co_ctl's return, the caller's AF, conout_body's caller's return -- its high byte at SP+5,
+; SP+7 after the push. The tail is co_ctl2.
 co_ctl:
+                push    hl
+                call    const_body          ; a waiting key into an empty hold (every host, every output); Z iff none
+                jr      z, co_out
                 ld      a, (DISKVE + 1)
                 or      a
-                ret     z                   ; BASIC: nothing
-                push    hl
+                jr      z, co_out           ; BASIC: no ^C / ^S check
                 ld      hl, 7
                 add     hl, sp
                 bit     7, (hl)             ; the caller's return address >= $8000?
                 jr      z, co_out           ; from inside this ROM (the echo): no check
-                call    const_body          ; A = $FF a key is pending, Z iff none (B / C / D / E / HL kept)
-                jr      z, co_out
-                ld      hl, (KEY_GETPNT)
-                ld      a, (hl)             ; the pending key, NOT taken
+                ld      a, (HOLD_K)         ; the key (the next input call serves it)
 ; co_ctl2: co_ctl's tail. A = the pending key, HL pushed.
 co_ctl2:
                 cp      $13

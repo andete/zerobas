@@ -31,9 +31,9 @@ Through the disk ROM's BDOS entry at $F37D (C the function), with the keys alrea
   it), echoes the text and ends with a carriage return alone -- no line feed.
 
 zerobas answers CONIN, $07, $08 and BUFIN through $F37D as the references do (since D-F37DCONIN,
-2026-11-22: they answered A $FF and took no key), but keeps no hold (D-F37DCONHOLD) -- so where a
-reference serves its held key first, zerobas serves the waiting one, and the echo on the screen differs
-from then on -- and its working F and HL differ (D-F37DREGS).
+2026-11-22: they answered A $FF and took no key) and keeps the one-key hold as they do, in the CF-3300's
+own cells ($F336 = $FF while a key is held, $F337 the key; since D-F37DCONHOLD, 2026-12-18,
+[HOLDCELL_run.out](../../evidence/HOLDCELL_run.out)); only its working F and HL differ (D-F37DREGS).
 
 ## The specification
 
@@ -76,14 +76,14 @@ every byte of every record.
 
 | rule | cases | reference | zerobas |
 |---|---|---|---|
-| **R-BC-CONST** CONST ($0B) answers A 0 with no key waiting and A $FF with one -- and TAKES that key out of the BIOS key buffer (GETPNT moves by one) into the DOS's own one-key hold: the next input call returns it. Nothing is echoed. | 4 | ✓ | ✗ 2: XN D01, XN C01 |
-| **R-BC-HOLD** A held key comes first. CONIN after CONST returns CONST's 'X' though 'A' was put in the BIOS buffer for it; echoing 'X', CONIN takes the waiting 'A' into the hold too (the buffer is empty after it), and DIRIO with E $FF then returns that 'A' although the BIOS buffer is empty -- not A 0. | 4 | ✓ | ✗ 4: XN D02, XN D03, XN C02, XN C03 |
-| **R-BC-RAW** DIRIO ($06) with E $FF, $07 and $08 return the waiting key in A and take it from the buffer, with NO echo: the cursor and the screen stay. | 6 | ✓ | ✗ 6: XN D04, XN D05, XN D06, XN C04, XN C05, XN C06 |
-| **R-BC-ECHO** CONIN ($01) returns the key and echoes it through the console: 'E' is written at the cursor (column 1 -> 2). Return ($0D) echoes as a carriage return ALONE: the cursor goes to column 1 of the SAME row. CTRL+A ($01) is echoed raw -- no '^A': nothing appears and the cursor stays, but it is the graphic-character prefix, so the NEXT character printed shows as a graphic (BUFIN's 'H' -> $08). | 6 | ✓ | ✗ 4: XN D07, XN D08, XN C07, XN C08 |
+| **R-BC-CONST** CONST ($0B) answers A 0 with no key waiting and A $FF with one -- and TAKES that key out of the BIOS key buffer (GETPNT moves by one) into the DOS's own one-key hold: the next input call returns it. Nothing is echoed. | 4 | ✓ | ✓ |
+| **R-BC-HOLD** A held key comes first. CONIN after CONST returns CONST's 'X' though 'A' was put in the BIOS buffer for it; echoing 'X', CONIN takes the waiting 'A' into the hold too (the buffer is empty after it), and DIRIO with E $FF then returns that 'A' although the BIOS buffer is empty -- not A 0. | 4 | ✓ | ✓ |
+| **R-BC-RAW** DIRIO ($06) with E $FF, $07 and $08 return the waiting key in A and take it from the buffer, with NO echo: the cursor and the screen stay. | 6 | ✓ | ✓ |
+| **R-BC-ECHO** CONIN ($01) returns the key and echoes it through the console: 'E' is written at the cursor (column 1 -> 2). Return ($0D) echoes as a carriage return ALONE: the cursor goes to column 1 of the SAME row. CTRL+A ($01) is echoed raw -- no '^A': nothing appears and the cursor stays, but it is the graphic-character prefix, so the NEXT character printed shows as a graphic (BUFIN's 'H' -> $08). | 6 | ✓ | ✓ |
 | **R-BC-BUFIN** BUFIN ($0A) at DE with 'HI' + Return and a maximum of 10: +1 the count 2, +2 'HI', then the $0D STORED after the text; the rest of the buffer untouched. It echoes 'HI' at the cursor (the 'H' shown as graphic $08: CONIN had echoed the $01 prefix just before) and ends with a carriage return alone (column 1, the same row: no line feed). A $0D. | 2 | ✓ | ✓ |
-| **R-BC-HOLD2** Round 2: the hold is ONE place. DIRIO E $FF with nothing held and no key answers A 0. CONST with a key held answers $FF and leaves a new key in the BIOS buffer ('Y' stays); with two keys waiting it takes ONE ('X'; 'Y' stays). Every input call serves the held key first: $07 returns the held 'X' and leaves 'C' waiting; BUFIN puts the held 'Z' before the typed 'HI' (count 3). Any console OUTPUT takes a waiting key into an empty hold: CONIN's echo of 'E' takes 'F' (DIRIO then returns it), and so does CONOUT ($02, 'Q' printed, 'K' then returned by DIRIO). | 32 | ✓ | ✗ 20: XN2 D01, XN2 D03, XN2 D06, XN2 D07, XN2 D08, XN2 D09 … (+14) |
+| **R-BC-HOLD2** Round 2: the hold is ONE place. DIRIO E $FF with nothing held and no key answers A 0. CONST with a key held answers $FF and leaves a new key in the BIOS buffer ('Y' stays); with two keys waiting it takes ONE ('X'; 'Y' stays). Every input call serves the held key first: $07 returns the held 'X' and leaves 'C' waiting; BUFIN puts the held 'Z' before the typed 'HI' (count 3). Any console OUTPUT takes a waiting key into an empty hold: CONIN's echo of 'E' takes 'F' (DIRIO then returns it), and so does CONOUT ($02, 'Q' printed, 'K' then returned by DIRIO). | 32 | ✓ | ✓ |
 | **R-BC-CTRL** CONIN's echo of control keys: TAB ($09) is expanded with SPACES to the next multiple of 8 (column 2 -> 9, the cells 2 .. 8 written); BS ($08), CTRL+B ($02) and LF ($0A) go to the screen raw -- back one column, nothing shown, down one row with the column kept. A is the key. | 8 | ✓ | ✓ |
-| **R-BC-HOLD3** Round 3: CONST answers $FF with a key HELD and none waiting (it counts the hold). $08 and DIRIO E $FF serve a held key and leave the waiting one in the BIOS buffer. Console output with the hold FULL takes nothing (CONOUT 'Q': 'K' stays waiting; DIRIO then returns the held 'X', then A 0). BUFIN started at column 2 echoes there ('HI' at 2 .. 3) and still ends at column 1 of the same row: a carriage return alone, not a return to where input began. | 26 | ✓ | ✗ 14: XN3 D00, XN3 D01, XN3 D02, XN3 D03, XN3 D04, XN3 D05 … (+8) |
+| **R-BC-HOLD3** Round 3: CONST answers $FF with a key HELD and none waiting (it counts the hold). $08 and DIRIO E $FF serve a held key and leave the waiting one in the BIOS buffer. Console output with the hold FULL takes nothing (CONOUT 'Q': 'K' stays waiting; DIRIO then returns the held 'X', then A 0). BUFIN started at column 2 echoes there ('HI' at 2 .. 3) and still ends at column 1 of the same row: a carriage return alone, not a return to where input began. | 26 | ✓ | ✓ |
 | **R-BC-WORK** F and HL are working values; the two references give the same ones in every case (e.g. HL $3C00 / $3CFF after CONST, H 0 L $0D after BUFIN, L = the key after the others). | 88 | ✓ | ✗ 88: XN D00, XN D01, XN D02, XN D03, XN D04, XN D05 … (+82) |
 
 <!-- RULES END -->
@@ -92,7 +92,6 @@ every byte of every record.
 
 | TODO item | rules zerobas fails |
 |---|---|
-| **D-F37DCONHOLD** (no hold: CONST leaves the key in the BIOS buffer, CONOUT takes none, DIRIO has no held key to return; R-BC-RAW's and R-BC-ECHO's cases differ only in the screen, which shows CONIN's echo of the waiting 'A' where the references echoed the held 'X') | R-BC-CONST, R-BC-HOLD, R-BC-RAW, R-BC-ECHO, R-BC-HOLD2, R-BC-HOLD3 |
 | **D-F37DREGS** (other working F and HL) | R-BC-WORK |
 
 ## On later generations (MSX2, MSX2+)

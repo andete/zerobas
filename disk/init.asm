@@ -391,6 +391,7 @@ set_ramad:
                 ld      (DSK_MEDIA), a      ; mounted: 2 sides x 9
                 xor     a                   ; the drive holds A: at power-on,
                 ld      (DSK_CURDRV), a     ; and no drive is requested yet: DISK_FCB is
+                ld      (HOLD_F), a         ; no console key held
                 call    rh_init             ; no PUT sector held (power-on
                                             ; RAM is garbage); rh_init is in disk/fat.asm
                 ld      (DK_FCB_DRV), a     ; power-on RAM until BASIC parses a name; a boot
