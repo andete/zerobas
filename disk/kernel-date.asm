@@ -482,10 +482,13 @@ hkc_differ:     ld      hl,COPY_SRC
                 ld      (FWR_BYTES+3),a     ; destination is made: its wr_reset clears it
 ; One pass: read what fits of the source into BASIC's free RAM, then write it to the destination. Across the
 ; two logical drives each part selects its own (hkc_other: the swap prompt), as the CF-3300 does: B: (the open
-; check), A:, then B: / A: per pass (evidence/AE_copyab_swaps.out). The buffer runs from STREND to 536 bytes under
-; STKTOP, the CF-3300's bound (evidence/AE_copyram_cf.out), in whole sectors.
+; check), A:, then B: / A: per pass (evidence/AE_copyab_swaps.out). The buffer runs from STREND+1 to 536 bytes
+; under STKTOP, the CF-3300's bound (evidence/AE_copyram_cf.out), in whole sectors. The CF-3300's starts at STREND
+; itself. Ours keeps the array area's $0000 terminator there (basic/sysvars.inc), and every walk of the array area
+; (sub/arrays.asm, sub/strheap.asm) stops on its first byte alone, the name byte 0: that byte stays.
 hkc_chunk:
                 ld      hl,(STREND)
+                inc     hl
 hkc_rd:         push    hl                  ; read until the next sector would pass the bound or the chain ends
                 ld      de,512+536          ; (a last pass may take a slack sector of the last cluster: the
                 add     hl,de               ; writes stop at the size)
@@ -515,9 +518,10 @@ hkc_rdd:        push    hl                  ; [the end of what was read]
                 jr      c,hkc_e2
                 call    wr_reset            ; also FWR_BUFLEN := 0: a fresh destination
 hkc_made:       ld      hl,(STREND)
+                inc     hl
 hkc_wr:         pop     de
                 push    de
-                ld      a,d                 ; the reads advance in whole pages from STREND: the page bytes
+                ld      a,d                 ; the reads advance in whole pages from the base: the page bytes
                 cp      h                   ; tell where they ended
                 jr      z,hkc_wrd
                 ld      de,FAT_DBUF
@@ -556,7 +560,7 @@ hkc_nc:         call    fat_flush_data_sector   ; allocates/extends, writes FAT_
 hkc_e2:         pop     hl
 hkc_e1:         jp      hkc_io              ; A = 2
 hkc_wrd:        pop     de
-                ld      a,(STREND)
+                ld      a,l                 ; the base's low byte: every read pointer keeps it
                 cp      e
                 jr      nz,hkc_last         ; the source's chain ended in this pass: the copy is done (a chain
                 call    hkc_other           ; shorter than the size stamps what arrived)
