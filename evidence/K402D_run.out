@@ -1,0 +1,120 @@
+# The disk ROM's $402D entry (MSXDOS.SYS calls it; not published), called directly through CALSLT under MSX-DOS:
+# rows 3 and 4 of probes/disk/k5604.asm (rows 1 and 2 are the $5604 entry, measured separately). Per row: A F B C
+# D E H L, then whether HL was called ($01). Row 3: HL = a trap, DE = $1234, BC = $5678, A = $9A; row 4: all 0.
+# Stock = National_CF-3300, ours = National_CF-3300_ZEROBASDISK. Rows sit at $023A and $0243 (the probe's
+# $5604 rows end where the next starts).
+# command: python3 probes/disk/disk_probe_diff.py capture --at 0x0200 --arm-check-val 0x6e --settle 40 --machine both --mem 0x0210:0x81 --diska <k5604 disk>
+#   (the disk: python3 probes/disk/build_devnx_disk.py --asm k5604.asm --dos-disk <MSX-DOS disk> --out <k5604 disk>)
+#
+# CF-3300: A = $87 (its slot, 3-1), F = $84, B = 0, C = $83, DE kept, HL = $FCC8 (SLTTBL + 3); HL never called.
+#
+# BEFORE (ours: $402D was a bare RET):
+=== capture: regs+mem at occurrence #1 of 0x0200 ===
+  ALIGNED: both hit occurrence #1  (stock t=15.2003, ours t=12.2770, dt=2.9233)
+  reg   STOCK  OURS
+  PC    0200   0200
+  SP    D529   D529
+>>AF    A584   A544
+  BC    0020   0020
+  DE    024C   024C
+  HL    0263   0263
+  IX    402D   402D
+>>IY    0314   4083
+  head stock: 21 00 03 00 01 DD 01 C5 00 41 42 43 44 45 46 47 48 54 58 54 EE 5B 4D 03 02 01 D7 01 CB 00 41 7B 60 7E 40 EE EE EE EE EE EE EE 87 84 00 83 12 34 FC C8 00 87 84 00 83 00 00 FC C8 00 EE EE EE EE
+  head ours : BF B8 00 1A 00 00 00 00 00 EE EE EE EE EE EE EE EE EE EE EE EE BF B8 00 00 00 00 00 00 00 EE EE EE EE EE EE EE EE EE EE EE EE 9A A8 56 78 12 34 01 AD 00 00 44 00 00 00 00 00 00 00 EE EE EE EE
+  memory 0x0210+129: 43 of 129 bytes differ
+    0210: stock=21 ours=BF
+    0211: stock=00 ours=B8
+    0212: stock=03 ours=00
+    0213: stock=00 ours=1A
+    0214: stock=01 ours=00
+    0215: stock=DD ours=00
+    0216: stock=01 ours=00
+    0217: stock=C5 ours=00
+    0219: stock=41 ours=EE
+    021A: stock=42 ours=EE
+    021B: stock=43 ours=EE
+    021C: stock=44 ours=EE
+    021D: stock=45 ours=EE
+    021E: stock=46 ours=EE
+    021F: stock=47 ours=EE
+    0220: stock=48 ours=EE
+    0221: stock=54 ours=EE
+    0222: stock=58 ours=EE
+    0223: stock=54 ours=EE
+    0225: stock=5B ours=BF
+    0226: stock=4D ours=B8
+    0227: stock=03 ours=00
+    0228: stock=02 ours=00
+    0229: stock=01 ours=00
+    022A: stock=D7 ours=00
+    022B: stock=01 ours=00
+    022C: stock=CB ours=00
+    022E: stock=41 ours=EE
+    022F: stock=7B ours=EE
+    0230: stock=60 ours=EE
+    0231: stock=7E ours=EE
+    0232: stock=40 ours=EE
+    023A: stock=87 ours=9A
+    023B: stock=84 ours=A8
+    023C: stock=00 ours=56
+    023D: stock=83 ours=78
+    0240: stock=FC ours=01
+    0241: stock=C8 ours=AD
+    0243: stock=87 ours=00
+    0244: stock=84 ours=44
+    0246: stock=83 ours=00
+    0249: stock=FC ours=00
+    024A: stock=C8 ours=00
+    diff runs: 0210-0217, 0219-0223, 0225-022C, 022E-0232, 023A-023D, 0240-0241, 0243-0244, 0246, 0249-024A
+  register diffs: AF, IY
+
+# AFTER (k402d_body): rows 3 and 4 match; the differences left are the $5604 rows ($0210-$0232).
+=== capture: regs+mem at occurrence #1 of 0x0200 ===
+  ALIGNED: both hit occurrence #1  (stock t=15.2003, ours t=12.2770, dt=2.9232)
+  reg   STOCK  OURS
+  PC    0200   0200
+  SP    D529   D529
+  AF    A584   A584
+  BC    0020   0020
+  DE    024C   024C
+  HL    0263   0263
+  IX    402D   402D
+>>IY    0314   4083
+  head stock: 21 00 03 00 01 DD 01 C5 00 41 42 43 44 45 46 47 48 54 58 54 EE 5B 4D 03 02 01 D7 01 CB 00 41 7B 60 7E 40 EE EE EE EE EE EE EE 87 84 00 83 12 34 FC C8 00 87 84 00 83 00 00 FC C8 00 EE EE EE EE
+  head ours : BF B8 00 1A 00 00 00 00 00 EE EE EE EE EE EE EE EE EE EE EE EE BF B8 00 00 00 00 00 00 00 EE EE EE EE EE EE EE EE EE EE EE EE 87 84 00 83 12 34 FC C8 00 87 84 00 83 00 00 FC C8 00 EE EE EE EE
+  memory 0x0210+129: 32 of 129 bytes differ
+    0210: stock=21 ours=BF
+    0211: stock=00 ours=B8
+    0212: stock=03 ours=00
+    0213: stock=00 ours=1A
+    0214: stock=01 ours=00
+    0215: stock=DD ours=00
+    0216: stock=01 ours=00
+    0217: stock=C5 ours=00
+    0219: stock=41 ours=EE
+    021A: stock=42 ours=EE
+    021B: stock=43 ours=EE
+    021C: stock=44 ours=EE
+    021D: stock=45 ours=EE
+    021E: stock=46 ours=EE
+    021F: stock=47 ours=EE
+    0220: stock=48 ours=EE
+    0221: stock=54 ours=EE
+    0222: stock=58 ours=EE
+    0223: stock=54 ours=EE
+    0225: stock=5B ours=BF
+    0226: stock=4D ours=B8
+    0227: stock=03 ours=00
+    0228: stock=02 ours=00
+    0229: stock=01 ours=00
+    022A: stock=D7 ours=00
+    022B: stock=01 ours=00
+    022C: stock=CB ours=00
+    022E: stock=41 ours=EE
+    022F: stock=7B ours=EE
+    0230: stock=60 ours=EE
+    0231: stock=7E ours=EE
+    0232: stock=40 ours=EE
+    diff runs: 0210-0217, 0219-0223, 0225-022C, 022E-0232
+  register diffs: IY

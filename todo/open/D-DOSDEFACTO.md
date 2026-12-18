@@ -47,4 +47,7 @@
         it stopped in. It stops (copying nothing more) at $00-$20, `"` `+` `,` `.` `/` `:` `;` `=` `[` `]`; a..z
         are upper-cased, every other byte kept, $E5 as the first character stored as $05. Out: A = the next source
         byte, HL / DE past the copy. Open: a space after the first character was copied (`ab cd`); the flags.
+      ✅ **(2) DONE 2026-12-18:** $402D jumps to k402d_body (kernel-date.asm), which answers as the CF-3300
+        ([K402D_run.out](../../evidence/K402D_run.out)). With two disk interfaces it answers the master's slot
+        (DRVTBL+0); the references' answer there is unmeasured.
 

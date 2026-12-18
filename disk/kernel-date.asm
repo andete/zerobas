@@ -159,6 +159,22 @@ dout_secread:
 ms_cvs:
                 ld      c,4
                 jp      ms_cv
+; k402d_body -- the $402D entry MSXDOS.SYS calls: the disk ROM's slot. Out: A = the slot ID (DRVTBL+0) with
+; the flags of `or a`, B = 0, C = $80 + its primary slot, HL = that primary slot's SLTTBL cell ($FCC5 + it);
+; DE kept. The CF-3300's answers, measured as a black box (it never calls HL).
+; Evidence: evidence/K402D_run.out.
+k402d_body:
+                ld      a, (HOOK_SLOT)
+                push    af
+                and     3
+                ld      c, a
+                ld      b, 0
+                ld      hl, $FCC5           ; SLTTBL
+                add     hl, bc
+                set     7, c
+                pop     af
+                or      a
+                ret
                 ds      $553C - $, $00      ; pad to the _GDATE entry
 ; --- MSX-DOS-1 kernel _GDATE entry: $553C ($4000 + $153C) ---
 ; The kernel BDOS dispatcher routes _GDATE ($2A) here after paging in the disk ROM via the $F368 hook;

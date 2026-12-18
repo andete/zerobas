@@ -106,8 +106,7 @@ The six published entries, then every PINNED address in `disk/*.asm` -- the refe
 |---|---|---|---|
 | $4022 | `(jp basent_body)` | no BDOS function named | disk/init.asm |
 | $4025 | `k_4025` | no BDOS function named | disk/init.asm `k_4025` |
-| $402D | `(ret )` | no BDOS function named | disk/init.asm `k_4025` |
-| $4030 | `(ld hl, (CLAIM_D))` | no BDOS function named | disk/init.asm `k_4025` |
+| $402D | `(jp k402d_body)` | no BDOS function named | disk/init.asm `k_4025` |
 | $41EF | `k_41EF` | BDOS $0C CPMVER: exercised | disk/pageenv.asm `k_41EF` |
 | $41FD | `(ret )` | no BDOS function named | disk/pageenv.asm `hkn_up` |
 | $436C | `k_436C` | BDOS $13 FDEL: exercised | disk/driver.asm `k_436C` |
@@ -164,7 +163,7 @@ The six published entries, then every PINNED address in `disk/*.asm` -- the refe
 | $7FC0 | `fw_done` | no BDOS function named | disk/runtime.asm `fw_done` |
 | $7FD1 | `(IF ($ < FDC_WIN_HI))` | no BDOS function named | disk/runtime.asm `fw_hl0` |
 
-59 pinned addresses; 36 name a BDOS function, 23 do not.
+58 pinned addresses; 36 name a BDOS function, 22 do not.
 
 ## Entry points — the main BIOS calls
 

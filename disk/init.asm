@@ -33,8 +33,8 @@
 ; --- extended disk-ROM kernel entry: $4030 ($4000 + $30) -------------------
 ; MSXDOS.SYS's resident init CALLs $4030 expecting the disk ROM's "get work area" routine. The
 ; MSX-DOS-1 boot does not call the $4022-$402F slots (a3 §8.11), but the later COMMAND.COM-load phase
-; calls $402D (observed on stock), so $402D carries a Tier-2 kernel veneer; the rest of $4022-$402C
-; stay $00 fill. $4030 ignores its inputs and returns a fixed work-area pointer in HL, preserving
+; calls $402D (observed on stock), so $402D carries a jump to its body (the disk ROM's slot); the rest of
+; $4028-$402C stay $00 fill. $4030 ignores its inputs and returns a fixed work-area pointer in HL, preserving
 ; every other register (black-box oracle, a3 §8.13). Inlined at exactly $4030 (not a JP) so it lands
 ; on the address the boot CALLs; `ld hl,nn`+`ret` preserves AF too.
                 ; $4022: BASENT, the standard disk-ROM entry "start BASIC" that MSX-DOS's BASIC
@@ -47,8 +47,7 @@
                 ; Evidence: disk/docs/fixed/4025.md.
 k_4025:         jp      fmt_dos         ; $4025: FORMAT (kernel.asm)
                 ds      $402D - $, $00  ; pad $4028-$402C (unmeasured)
-                ret                     ; $402D: a COMMAND.COM-load kernel entry, no body: returns at once
-                ds      $4030 - $, $00
+                jp      k402d_body      ; $402D: the disk ROM's slot, as MSXDOS.SYS asks (kernel-date.asm)
                 ld      hl, (CLAIM_D)   ; $4030: return our work-area base -- GETWRK_AREA - N, N the
                 ret                     ; ($4033) foreign claim (init_gate);
                                         ; HL = work area, all else preserved
