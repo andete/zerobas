@@ -502,25 +502,16 @@ fdel_more:
                 jr      z, fdel_more        ; another one gone
                 cp      $FF
                 ret     nz                  ; an I/O error: A = 2, as fdel_one left it
-                jr      fdel_ok             ; the success tail (clr_f306, HL = 0), shared with fdel_relocate
+                jr      fdel_ok             ; the success tail (clr_f306, HL = 0), shared with fdel_one
 fdel_one:
-                call    fcb_ix              ; IX = kernel FCB-copy pointer (held throughout), its drive
-                call    mnt_find            ; FAT_FIRSTCLUS/FAT_FILESIZE set (a miss -> fren_miss)
-                ld      hl, (FAT_FIRSTCLUS) ; (0 for a zero-length file: nothing to free)
-                call    fat_free_chain      ; zero every link in every FAT copy (Microsoft FAT spec sec 3.2)
-                jr      nc, fdel_relocate
-fdel_ioerr:
-                jp      fren_ioerr          ; clr_f306, CF, A = 2
-fdel_relocate:
-                ; SECTOR_BUF now holds FAT-sector content (clobbered by the chain walk above, or untouched
-                ; for a zero-length file): re-run fat_find for a fresh dirent pointer + FAT_DIRSEC.
-                call    mf_find             ; (a miss -> fren_miss)
-                ld      (hl), $E5           ; CP/M delete marker (Microsoft FAT spec sec 3.1)
+                call    fcb_ix              ; IX = kernel FCB-copy pointer (held throughout)
+                call    mnt_find            ; HL = the entry in FAT_MBUF, FAT_FIRSTCLUS (a miss -> fren_miss)
+                ld      (hl), $E5           ; CP/M delete marker (Microsoft FAT spec sec 3)
                 ld      de, (FAT_DIRSEC)
-                call    fws_mbuf            ; the entry is in FAT_MBUF
-                jr      c, fdel_ioerr
-                call    img_flush           ; the freed chain, after the entry
-                jr      c, fdel_ioerr       ; (the CF-3300's order: the directory, then the FAT)
+                call    fws_mbuf            ; the directory first: a refused write (Abort) leaves the FAT
+                call    nc, ffr_first       ; image untouched, so $50A9 has nothing to write, as the CF-3300
+                call    nc, img_flush       ; (evidence/AE_wpdel.out); then the chain freed and written
+                jp      c, fren_ioerr       ; clr_f306, CF, A = 2
 fdel_ok:                                    ; (fdel_body's success exit too)
                 jp      fw_hl0              ; $F306 := 0, A = HL = 0
 

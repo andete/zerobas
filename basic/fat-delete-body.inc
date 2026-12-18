@@ -21,7 +21,8 @@
 fat_delete:
                 call    fat_mount
                 ret     c
-                call    ffr_name            ; find it (FWR_DIRSEC/FWR_DIROFF), free its chain
+                ld      hl, DISK_FCB_NAME
+                call    fat_find            ; find it (FWR_DIRSEC/FWR_DIROFF)
                 ret     c                   ; not found, or an I/O error
 fdl_marked:
                 ; --- mark the directory entry deleted ($E5) and write it back ---
@@ -36,17 +37,17 @@ fdl_marked:
                 ld      (hl), $E5           ; deleted-entry marker
                 ld      hl, FAT_DBUF
                 call    fatprim_write_sector ; Cy from the write (fat-prim-body.inc)
-                jr      fdu_flush           ; ret c / jp img_flush -- the freed
+                call    nc, ffr_first       ; only then the chain freed: a refused directory write leaves
+                jr      fdu_flush           ; the FAT image as it was; ret c / jp img_flush -- the freed
                                             ; chain goes out after the entry (the CF-3300's order)
 
 ; ff_free -- find the 8.3 name at HL (fat_find: FAT_FIRSTCLUS, FWR_DIRSEC / FWR_DIROFF) and free its cluster chain;
-; ffr_name: the name in DISK_FCB_NAME. Cy = 1: not found, or an I/O error. fat_delete's first half, and FMAKE's
-; over an existing file (disk/driver.asm). Falls into fat_free_chain.
-ffr_name:
-                ld      hl, DISK_FCB_NAME
+; FMAKE's over an existing file (disk/driver.asm). ffr_first frees the chain fat_find found (the deletes, after
+; their directory write). Cy = 1: not found, or an I/O error. Falls into fat_free_chain.
 ff_free:
                 call    fat_find
                 ret     c
+ffr_first:                                  ; (fat_delete's and fdel_one's entry: the chain fat_find found)
                 ld      hl, (FAT_FIRSTCLUS)
 
 ; fat_free_chain -- write 0 to every FAT entry of the chain from HL (in the image:

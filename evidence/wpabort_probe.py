@@ -15,12 +15,16 @@ From the `@WP` step on, openMSX breakpoints log, registers and the stack word on
 No code bytes are read.
 
     python3 -u evidence/wpabort_probe.py
+    python3 -u evidence/wpabort_probe.py --del   # then DEL SRC.TXT on the same disk, answered A (and A if asked)
 """
 import os
 import sys
 
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path[:0] = [os.path.join(REPO, "probes", "disk"), os.path.join(REPO, "probes", "lib")]
+_DEL = "--del" in sys.argv[1:]
+if _DEL:
+    sys.argv.remove("--del")
 import disk_probe_dosctl as CTL  # noqa: E402
 import probe_tmp  # noqa: E402
 DS = CTL.DS
@@ -37,6 +41,9 @@ DS.SESSION = [
     ("ans_A2", "~A", 4),
 ]
 CTL.NOPROMPT = {"copy", "ans_R", "ans_I", "ans_A", "ans_A2"}
+if _DEL:
+    DS.SESSION += [("del", "DEL SRC.TXT", 6), ("del_A", "~A", 4), ("del_A2", "~A", 4)]
+    CTL.NOPROMPT |= {"del", "del_A", "del_A2"}
 
 _add = DS.fat12_add
 

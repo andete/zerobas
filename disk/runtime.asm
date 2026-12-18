@@ -757,6 +757,7 @@ bdd_drop:                                   ; drop the saved inputs, nothing els
                 inc     sp
                 inc     sp
                 ret
+disk_crlf:      db      13,10,0             ; (also the hand-over's CR LF, hrunc_tail)
 
                 ds      $7FC0 - $, $00      ; FDC_WIN_HI: skip OVER the dead FDC window
 ; fw_done -- fren_wild's end (disk/kernel.asm): [idx][cnt] and the frame dropped; A =
