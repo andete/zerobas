@@ -95,7 +95,7 @@ Evidence: [AE_basbdos.out](https://github.com/andete/zerobas/blob/cbcbd13f1025/e
 SAVE ([H.BINS](../hooks/H.BINS.md)) and BSAVE write through the same record, one byte at a time. LOAD
 ([H.BINL](../hooks/H.BINL.md)) and BLOAD read as the CF-3300's Disk BASIC does: one RDBLK of the whole program or
 body straight to its place in memory (BLOAD's 7-byte header comes from the record the open read ahead); BLOAD ,S
-reads into the free RAM and copies it to VRAM ([the kernel calls](../../../evidence/AE_loadregs.out)).
+reads into the free RAM and copies it to VRAM ([the kernel calls](https://github.com/andete/zerobas/blob/5379f3899cd6/evidence/AE_loadregs.out)).
 
 | Operation (first FDC command to last) | Ours | CF-3300 |
 |---|---|---|
@@ -112,7 +112,7 @@ sector reaches the head. The CF-3300 takes the next sector as it passes.
 ## Evidence
 
 - [The speeds, with every FDC command's time](https://github.com/andete/zerobas/blob/a9f0e3e80b29/scratchpad/AE_chanspeed.out);
-  [LOAD and BLOAD's](../../../evidence/AE_loadspeed.out).
+  [LOAD and BLOAD's](https://github.com/andete/zerobas/blob/5379f3899cd6/evidence/AE_loadspeed.out).
 
 - [Every operation's hooks, on the NMS 1200](https://github.com/andete/zerobas/blob/81153c8e3088/scratchpad/AE_chanall_ref.out), [an ASCII LOAD](https://github.com/andete/zerobas/blob/bc5848571f60/scratchpad/AE_chanload1.out).
 - [The returns: the stack dropped, by slot index](https://github.com/andete/zerobas/blob/eeaeb8addf9f/scratchpad/AE_chanret_ref.out), [LOAD's exits](https://github.com/andete/zerobas/blob/273ca02d092a/scratchpad/AE_chanload_exits.out).
