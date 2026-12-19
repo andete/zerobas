@@ -1,0 +1,77 @@
+# command: python3 -u evidence/basdup_probe.py > evidence/AE_basdup.out
+# describe: cbios-disk-rom-4-212-g0127d1de7
+# machines: National_CF-3300
+  quiet    329112 hit(s) over  12 entr(ies)
+  kill     328876 hit(s) over  14 entr(ies)
+  name     328987 hit(s) over  14 entr(ies)
+  dskf     329738 hit(s) over  14 entr(ies)
+  saveS    339885 hit(s) over  18 entr(ies)
+  saveL    813150 hit(s) over  19 entr(ies)
+  saveA    812868 hit(s) over  18 entr(ies)
+  loadS    331600 hit(s) over  16 entr(ies)
+  loadL    331462 hit(s) over  18 entr(ies)
+  loadA    331528 hit(s) over  17 entr(ies)
+  bsaveS   336171 hit(s) over  18 entr(ies)
+  bsaveL   336064 hit(s) over  19 entr(ies)
+  bloadS   332724 hit(s) over  16 entr(ies)
+  bloadL   332696 hit(s) over  18 entr(ies)
+  copyS    336155 hit(s) over  20 entr(ies)
+  copyL    340615 hit(s) over  21 entr(ies)
+
+=== DELTA vs quiet (entries any case moved), counts ===
+entry  kernel       kill   name   dskf  saveS  saveL  saveA  loadS  loadL  loadA bsaveS bsaveL bloadS bloadL  copyS  copyL
+$4010                +5     +3     +1     +7     +9    +12     +3     +5     +8     +7     +9     +3     +5     +8    +11
+$402D               -75    -40    -26  +1387 +119686 +119605    -21    -50    -36   -130   -151    -29    -44   -135   -202
+$41FD                +1     +0   +713    +15    +24    +26     +0     +3     +2    +23    +35     +0     +5    +29    +41
+$436C FDEL           +1     +0     +0     +0     +0     +0     +0     +0     +0     +0     +0     +0     +0     +0     +0
+$4392 FREN           +0     +1     +0     +0     +0     +0     +0     +0     +0     +0     +0     +0     +0     +0     +0
+$4462 FOPEN fill     +0     +0     +0     +0     +0     +0     +1     +1     +1     +0     +0     +1     +1     +1     +1
+$4558                +1     +2     +1     +5     +5    +15     +5     +5    +14    +11    +11    +10    +10     +7     +7
+$456F FCLOSE         +0     +0     +0     +1     +1     +1     +1     +1     +1     +1     +1     +1     +1     +1     +1
+$461D FMAKE          +0     +0     +0     +1     +1     +1     +0     +0     +0     +1     +1     +0     +0     +1     +1
+$46C8                +1     +1     +0     +1     +1     +1     +2     +4     +7     +1     +1     +2     +4     +2     +4
+$47B2 RDBLK          +0     +0     +0     +0     +0     +0     +3     +3    +12     +0     +0     +8     +8     +2     +2
+$47BE WRBLK          +0     +0     +0     +2     +2    +12     +0     +0     +0     +8     +8     +0     +0     +1     +1
+$4E4B                +0     +0     +0     +0     +1     +0     +0     +1     +0     +0     +1     +0     +1     +0     +2
+$4EDE SETDTA         +0     +0     +0     +2     +4    +12     +3     +5    +12     +8    +10     +8    +10     +2     +4
+$4FB8 SFIRST         +0     +1     +0     +1     +1     +1     +1     +1     +1     +1     +1     +1     +1     +1     +1
+$5006 SNEXT          +0     +0     +0     +0     +0     +0     +0     +0     +0     +0     +0     +0     +0     +1     +1
+$505D GETALLOC       +0     +0     +1     +0     +0     +0     +0     +0     +0     +0     +0     +0     +0     +0     +0
+$5FE5              -140    -73    -49  +2789 +239391 +239235    -36    -92    -61   -245   -283    -52    -80   -253   -383
+$607B                +7     +6     +3    +10    +12    +15     +6     +8    +11    +10    +12     +6     +8    +12    +15
+$77B8               +38    +14     +8  +5165  +5214  +5215  +2541  +2505  +2480  +7493  +7447  +3682  +3698  +7498 +12198
+$782B               -75    -40    -26  +1387 +119686 +119605    -21    -50    -36   -130   -151    -29    -44   -135   -202
+
+=== first-entry order per case (entries new against quiet) ===
+kill    $436C $41FD
+name    $4FB8 $4392
+dskf    $505D $41FD
+saveS   $4FB8 $461D $47BE $41FD $4EDE $456F
+saveL   $4FB8 $461D $47BE $41FD $4EDE $4E4B $456F
+saveA   $4FB8 $461D $47BE $41FD $4EDE $456F
+loadS   $4FB8 $47B2 $4EDE $456F
+loadL   $4FB8 $47B2 $4EDE $4E4B $41FD $456F
+loadA   $4FB8 $47B2 $4EDE $41FD $456F
+bsaveS  $4FB8 $461D $47BE $41FD $4EDE $456F
+bsaveL  $4FB8 $461D $47BE $41FD $4EDE $4E4B $456F
+bloadS  $4FB8 $47B2 $4EDE $456F
+bloadL  $4FB8 $47B2 $4EDE $4E4B $41FD $456F
+copyS   $4FB8 $461D $47B2 $4EDE $47BE $41FD $456F $5006
+copyL   $4FB8 $461D $47B2 $4E4B $41FD $4EDE $47BE $456F $5006
+
+=== screen tails (each case ran) ===
+[kill] '                                         color   auto    goto    list    run    '
+[name] '                                         color   auto    goto    list    run    '
+[dskf] '                                         color   auto    goto    list    run    '
+[saveS] '                                         color   auto    goto    list    run    '
+[saveL] '                                         color   auto    goto    list    run    '
+[saveA] '                                         color   auto    goto    list    run    '
+[loadS] '                                         color   auto    goto    list    run    '
+[loadL] '                                         color   auto    goto    list    run    '
+[loadA] '                                         color   auto    goto    list    run    '
+[bsaveS] '                                         color   auto    goto    list    run    '
+[bsaveL] '                                         color   auto    goto    list    run    '
+[bloadS] '                                         color   auto    goto    list    run    '
+[bloadL] '                                         color   auto    goto    list    run    '
+[copyS] '                                         color   auto    goto    list    run    '
+[copyL] '                                         color   auto    goto    list    run    '

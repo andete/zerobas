@@ -4,15 +4,21 @@
       🤖 **AUTONOMOUS** — measure which kernel entries the CF-3300's Disk BASIC enters per statement, then fold
         only where it does.
 
-      📏 **MEASURED SO FAR (evidence/AE_basbdos.out):** FILES enters SFIRST ($4FB8) once and SNEXT ($5006) per
-        entry: the CF-3300's FILES is a client of the directory search. Ours has its own lister (hk_files,
-        DISKOP_SEL_FILES).
-      📋 **CANDIDATES (ours -> the kernel twin we already have):** KILL fat_delete -> FDEL (fdel_body); NAME
-        hk_name / hkn_stamp -> FREN (fren_wild); DSKF fat_count_free -> ALLOC (may already share the count);
-        SAVE / LOAD / BSAVE / BLOAD fat_io_* and LOAD's direct reads -> FMAKE / FOPEN / WRBLK / RDBLK / FCLOSE;
-        COPY's own loop and fat_dir_create -> the same calls.
+      📏 **MEASURED (2026-12-19, evidence/AE_basdup.out + AE_basbdos.out; entry counts at the kernel's pins, CF-3300):**
+        every Disk BASIC file statement is a client of the kernel's FCB functions:
+          FILES          SFIRST + SNEXT per entry
+          KILL           FDEL (nothing else: FDEL's own search)
+          NAME           SFIRST, then FREN
+          DSKF           GETALLOC
+          SAVE / SAVE ,A / BSAVE   SFIRST, FMAKE, WRBLK (tokenised 2, BSAVE 8 at 256 B and at 4 KB), FCLOSE
+          LOAD / ASCII LOAD / BLOAD  SFIRST, FOPEN, RDBLK (tokenised 3 at 10 B and at 2.8 KB), FCLOSE
+          COPY           SFIRST, FMAKE, RDBLK, WRBLK, FCLOSE, SNEXT (the wildcard loop)
+        Ours: KILL fat_delete, NAME hk_name / hkn_stamp, DSKF fat_count_free, FILES its own lister, SAVE / LOAD
+        fat_io_* and direct reads, COPY its own loop -- engines beside the kernel's.
+      📋 **SLICES, smallest risk first:** (1) KILL -> FDEL (the open check stays before it); (2) NAME -> FREN;
+        (3) DSKF -> GETALLOC; (4) FILES -> SFIRST / SNEXT (meets D-DIRSNEXT); (5) SAVE / LOAD / BSAVE / BLOAD ->
+        FMAKE / FOPEN / WRBLK / RDBLK / FCLOSE; (6) COPY. Each: the suites, the room before and after.
       ⚠️ Speed is the bar where it applies: LOAD's direct full-sector reads are fast; an RDBLK LOAD must still
-        match the CF-3300's time (D-BLOADSPEED, D-INPUTSPEED).
-      ➡️ NEXT: extend evidence/basbdos_probe.py (entry counts at published kernel entries only) to KILL, NAME,
-        DSKF, SAVE, LOAD, BSAVE, BLOAD and COPY on the CF-3300; then FILES on SFIRST / SNEXT first (measured,
-        and it meets D-DIRSNEXT).
+        match the CF-3300's time (D-BLOADSPEED, D-INPUTSPEED). The CF-3300's few RDBLK calls per LOAD say it reads
+        in large blocks, not per sector.
+      ➡️ NEXT: slice 1, KILL on FDEL.

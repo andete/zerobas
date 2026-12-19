@@ -52,6 +52,7 @@ evidence/AE_banner_zbext.out	beef64203958				unknown
 evidence/AE_basbdos.out	cbcbd13f1025	evidence/basbdos_probe.py		National_CF-3300	stated	file
 evidence/AE_basbdos_regs.out	867ba1198182	evidence/basbdos_regs_probe.py	> evidence/AE_basbdos_regs.out	National_CF-3300	stated	file
 evidence/AE_basctlc_fns.out	227888223244	evidence/basctlc_probe.py	> evidence/AE_basctlc_fns.out		stated	file
+evidence/AE_basdup.out		evidence/basdup_probe.py	> evidence/AE_basdup.out	National_CF-3300	stated	file
 evidence/AE_basfcbhid.out	ea33ef396a2b	evidence/basfcbhid_probe.py	> evidence/AE_basfcbhid.out		stated	file
 evidence/AE_bfiles.out	a3593daa3fce	bfiles_probe.py			inferred	cite:todo/done/D-COPYSLOW.md
 evidence/AE_bfiles_app2.out	ae350f3711bd	bfiles_probe.py			inferred	cite:todo/done/D-COPYSLOW.md
@@ -701,7 +702,7 @@ evidence/AE_nodiskhimem_fix1.out	5605618a5cd5	nodiskhimem_probe.py			inferred	ci
 evidence/AE_nulodepth_ref.out	3c7dbc187902				unknown	
 evidence/AE_nuloret_ref.out	faa3b8a69917	scratchpad/xchanload.py			stated	file
 evidence/AE_oddgeo_utknife.out	41c0a016d24c				unknown	
-evidence/AE_opendev.out		evidence/opendev_probe.py	> evidence/AE_opendev.out	National_CF-3300	stated	file
+evidence/AE_opendev.out	2eb09f666b9f	evidence/opendev_probe.py	> evidence/AE_opendev.out	National_CF-3300	stated	file
 evidence/AE_openfailclose.out	db54050efffc	evidence/openfail_probe.py			inferred	cite:todo/done/D-OPENFAILCLOSE.md
 evidence/AE_openkill_ref.out	5e62a3340703				unknown	
 evidence/AE_outctlc_fix.out	1cca62ed9f3c	evidence/breakctx_probe.py	(Ctrl-C 4 s into BDOS 02h output (OUTP.COM), then 09h (OUTPL.COM))		stated	file
@@ -2072,6 +2073,7 @@ evidence/barerun_after.out	766948424b0c				unknown
 evidence/basbdos_probe.py	cbcbd13f1025				n/a	
 evidence/basbdos_regs_probe.py	867ba1198182				n/a	
 evidence/basctlc_probe.py	227888223244				n/a	
+evidence/basdup_probe.py					n/a	
 evidence/basent_autoexec.out	f067c19c4b61				unknown	
 evidence/basent_hooks.out	f067c19c4b61				unknown	
 evidence/basent_ref1.out	f067c19c4b61				unknown	
@@ -3892,7 +3894,7 @@ evidence/open2_recheck.out	dffc389154f1				unknown
 evidence/open_buckets.json	c93edf74fac9				unknown	
 evidence/openbusy_knife.out	280c5db0d94c				unknown	
 evidence/openbusy_kwsweep.out	280c5db0d94c				unknown	
-evidence/opendev_probe.py					n/a	
+evidence/opendev_probe.py	2eb09f666b9f				n/a	
 evidence/openfail_probe.py	db54050efffc				n/a	
 evidence/opengrp2_probe.out	2a7dde020b48				unknown	
 evidence/opengrp3_probe.out	2a7dde020b48				unknown	
