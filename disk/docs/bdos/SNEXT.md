@@ -44,7 +44,7 @@ SNEXT too.
 SNEXT does not check the disk again. SFIRST mounts as every call does: after a second without a sector command it
 reads the media sector and the FAT. SNEXT keeps the mount SFIRST left, however long the program takes between calls,
 as the CF-3300 and the VG-8020 do: a DIR whose screen scrolls calls SNEXT seconds apart and reads only its root
-sectors ([every command of two DIRs](../../../evidence/AE_dirsnext.out)).
+sectors ([every command of two DIRs](https://github.com/andete/zerobas/blob/df285ffaec19/evidence/AE_dirsnext.out)).
 
 **Kernel entry:** $5006, the page-1 address the MSX-DOS kernel calls for this function; it stays fixed ([index by address](../index-by-address.md)).
 
