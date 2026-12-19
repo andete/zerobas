@@ -154,114 +154,169 @@ const_body:
 ; pinned oracle (§5.1 r2). Range validation (A:=$FF on out-of-range input) is not
 ; implemented: stock's invalid path was never observed (§8.2). The body is in disk/kernel-date.asm.
 
-; --- dskrst_body - the $509F DSKRST canonical entry (M22a) -----------------------
-; Contract only (the body is no longer in this file): a tail-jump into the $50A9
-; continuation stub, which gives the pinned A=0; (W50A9_WRKB):=0; DE=IX=$F1AA. HL is
-; overwritten by the kernel's own exit mirror regardless, so the stub's HL is immaterial.
-; Real flush semantics are unverifiable (no dirty buffers at these call sites): the register
-; contract is the observable surface (§8.4).
-
 ; --- conin_line_body - the $50E0 CONIN line routine (disk/docs/bdos/BUFIN.md) ---
-; The documented BDOS func-$0A buffered-line read (disk/docs/bdos/BUFIN.md), written from the
-; published CHGET ($009F) contract, the CONOUT veneer (echo) and the func-$0A buffer layout
-; ([DE+0]=max/[DE+1]=count/[DE+2..]=chars). Reached from the $50E0 veneer
-; (jp conin_line_body). No return register: the result lives in the buffer. One CHGET per
-; char: CR ends the line, BS backs up one char (buffer edit only), else echo via
-; conout_body and store. Under MSX-DOS the other control keys go to cinl_ctl
-; (disk/kernel-dskfmt.asm): Ctrl-C / P / N / U / ESC / X / R act as the CF-3300's, a stored one
-; echoes as ^E; under BASIC they are stored.
-; CLEAN-ROOM: CHGET/CHPUT/func-$0A buffer are the published/cross-vendor BDOS ABI; the
-; stock $50E0 routine's internals were never read (only its entry regs, black-box).
+; BDOS $0A's line read, with the template keys, as the CF-3300 does it (evidence/AE_buftmpl.out, AE_buftmpl_watch.out):
+; the template is the buffer as it arrives ([DE+1] the count, [DE+2..] the characters; a count above the length [DE+0]
+; is none), left untouched while keys are typed; the line is built at ED_LINE ($F459, the CF-3300's own address) and
+; written into the buffer at Enter -- count, characters, CR. The state is in registers, as the CF-3300's:
+; B the line's length, C the maximum, D the insert flag, E the template characters left, HL the template pointer.
+;   RIGHT / ^\ one template character; DOWN / ^_ the rest; DEL skips one; INS / ^R toggles insert (an inserted key
+;   uses no template position; a typed key otherwise uses one); SELECT / ^X c copies up to the next c, CLS / ^L c skips
+;   up to it (the search starts after the current character); HOME / ^K echoes @ and a new line and makes the line
+;   the template; ESC / ^U start over; BS / LEFT erase one character and, insert off, back the template up one; UP
+;   nothing. The other control keys go to cinl_ctl (disk/kernel-dskfmt.asm): ^C, ^P / ^N, and the stored rest.
+; CLEAN-ROOM: the published BDOS $0A buffer layout and black-box readings (keys in; the buffers, the screen, and the
+; write addresses and registers of the copy into the buffer out). No stock routine read or decoded.
 ;   in:  DE = buffer base ; out: buffer filled (func-$0A layout); BC/DE/HL preserved
 conin_line_body:
                 push    bc
                 push    hl
-                ld      (CONIN_BUF), de     ; stash buffer base (pg0_mainrom_* clobbers D/E)
-                ld      a, (de)
-                ld      l, a
-                ld      h, 0
-                ld      (CONIN_MAX), hl     ; max length = buf[0]; CONIN_COUNT (CONIN_MAX + 1) := 0
-cinl_getchar:
-                call    innoe_hold          ; A = the key read
-                cp      $0D                 ; CR -> line done
-                jr      z, cinl_cr
-                cp      $08                 ; BS -> edit back one char
-                jr      z, cinl_bsp
-                cp      $20                 ; the other control keys (disk/kernel-dskfmt.asm)
-                jp      c, cinl_ctl
-cinl_store:
-                ld      c, a                ; C = the char to store/echo
-                ld      hl, (CONIN_MAX)     ; L = max, H = fill count (CONIN_COUNT
-                ld      a, l                ; = CONIN_MAX + 1): one word load
-                cp      h
-                jr      z, cinl_getchar     ; buffer full -> drop the char (no room)
-                ld      de, (CONIN_BUF)
-                inc     de
-                inc     de                  ; DE -> buf[2 + count]
-                ld      l, h
-                ld      h, 0
-                add     hl, de
-                ld      (hl), c             ; store the char
-                ld      hl, CONIN_COUNT
-                inc     (hl)                ; count++
-                ld      e, c                ; echo (E = char): conout_body, or ^E for a control
-                call    cinl_echo           ; key under MSX-DOS
-                jr      cinl_getchar
-cinl_bsp:
-                ld      hl, cinl_getchar
-                push    hl                  ; back to the next key either way
-; cinl_erase1 -- drop the last stored key and un-echo it (BS, space, BS), as the CF-3300's BUFIN does:
-; Cy = 0 (fmt_pr's); nothing stored: Cy = 1. (^U / ESC in cc_erase loop on it.) Clobbers A, E, HL.
-; Evidence: evidence/XK_stock.out.
-cinl_erase1:
-                ld      hl, CONIN_COUNT
+                ld      (CONIN_BUF), de
+                ex      de, hl
                 ld      a, (hl)
-                or      a
-                scf
-                ret     z                   ; nothing to erase
-                dec     (hl)
-                ld      hl, cinl_bs
-                jp      fmt_pr
-cinl_cr:
-                ld      e, a                ; Return echoes CR: the CF-3300 leaves the
-                call    conout_echo         ; cursor at column 0 of the input line
-cinl_done:
-                ld      de, (CONIN_BUF)
-                inc     de                  ; DE -> buf[1] = count
-                ld      a, (CONIN_COUNT)
-                ld      (de), a
-                inc     de                  ; DE -> buf[2] (first char slot)
-                ld      l, a
-                ld      h, 0
-                add     hl, de              ; HL -> buf[2 + count]
-                ld      (hl), $0D           ; terminate with CR right after the last stored char (buf[2] if count=0): observed on
-                                            ; stock's own buffer; COMMAND.COM's date-reply parser scans from buf[2]
-                                            ; for it rather than trusting count (tier2-conin-spec.md §6)
-                ld      a, (hl)             ; A = $0D, as both references answer BUFIN from $F37D (CONIN.md R-BC-BUFIN)
+                ld      c, a                ; C = the maximum
+                inc     hl
+                cp      (hl)
+                jr      nc, ed_top          ; the count fits: the template
+                ld      (hl), 0             ; above the length: none
+ed_top:                                     ; (ESC / ^U / HOME start over here)
+                ld      hl, (CONIN_BUF)
+                inc     hl
+                ld      e, (hl)             ; E = the template's length
+                ld      a, e
+                ld      (ED_TLEN), a
+                inc     hl                  ; HL = its first character
+                ld      b, 0                ; an empty line
+                ld      d, b                ; insert off
+ed_key:
+                call    innoe_hold          ; (keeps BC, DE, HL: bios_in)
+                cp      $0D
+                jp      z, ed_cr
+                cp      $08
+                jr      z, ed_bs
+                cp      $1D                 ; LEFT
+                jr      z, ed_bs
+                cp      $1C                 ; RIGHT
+                jr      z, ed_right
+                cp      $1F                 ; DOWN
+                jr      z, ed_down
+                cp      $7F                 ; DEL
+                jr      z, ed_del
+                cp      $12                 ; INS / ^R
+                jr      z, ed_ins
+                cp      $18                 ; SELECT / ^X
+                jr      z, ed_sel
+                cp      $0C                 ; CLS / ^L
+                jr      z, ed_cls
+                cp      $0B                 ; HOME / ^K
+                jr      z, ed_home
+                cp      $1E                 ; UP: nothing
+                jr      z, ed_key
+                cp      $20
+                jp      c, cinl_ctl         ; ^C ^P ^N ^U ESC; the rest come back to ed_typed
+ed_typed:
+                call    ed_put
+                jr      c, ed_key           ; full: dropped
+                inc     d
+                dec     d
+                jr      nz, ed_key          ; insert on: no template position used
+ed_del:
+                call    ed_skip1
+                jr      ed_key
+ed_down:
+                call    ed_copy1
+                jr      nc, ed_down
+ed_right:
+                call    ed_copy1
+                jr      ed_key
+ed_ins:
+                ld      a, d
+                xor     1
+                ld      d, a
+                jr      ed_key
+ed_bs:
+                call    ed_erase1
+                inc     d
+                dec     d
+                jr      nz, ed_key          ; insert on: the template stays
+                ld      a, (ED_TLEN)
+                cp      e
+                jr      z, ed_key           ; at the template's start
+                dec     hl
+                inc     e
+                jr      ed_key
+ed_sel:
+                call    ed_find             ; A = how many to copy
+es_lp:          dec     a
+                jp      m, ed_key
+                call    ed_copy1            ; (keeps A)
+                jr      es_lp
+ed_cls:
+                call    ed_find             ; A = how many to skip
+ec_lp:          dec     a
+                jp      m, ed_key
+                call    ed_skip1            ; (keeps A)
+                jr      ec_lp
+ed_esc:                                     ; ESC / ^U (cinl_ctl): un-echo the line, start over
+                call    ed_erase1
+                jr      nc, ed_esc
+                jp      ed_top
+ed_home:
+                call    ed_msg
+                db      "@", 13, 10, 0
+                call    ed_save             ; the line is the new template
+                jp      ed_top
+ed_cr:
+                ld      e, a
+                call    conout_echo         ; CR: the CF-3300 leaves the cursor at column 0 of the line (BC kept)
+                call    ed_save
+                ld      (hl), $0D           ; CR after the last character, as both references
+                ld      a, (hl)             ; A = $0D, as both references answer BUFIN from $F37D
                 pop     hl
                 pop     bc
                 ret
-
-; --- int_h_body - REMOVED 2026-09-09 (D-INTHDEAD) ---------------------------------
-; The old page-1 $0038 handler is gone; int_h_hiram_tmpl below is the live one and
-; implements the contract measured from the stock machine: its $0038 handler saves registers
-; and calls the main-ROM KEYINT inter-slot (docs/archive/disk/provider-oracle-scope.md §8.70 O-2, a
-; `pctrace --arm 0xDDAE --stock` reading). p0_env_tab (disk/kernel-basent.asm) vectors $0038 to
-; INT_H_HIRAM, never to page 1.
-;
-; --- int_h_hiram_tmpl - the LIVE $0038 handler, A-3 + A-5 (tier2-a5-spec.md) ------
-; Relocated by LDIR into INT_H_HIRAM ($DDAE, page-3 high RAM) during init, so it survives
-; COMMAND.COM reclaiming page 1. Relocatable: straight-line, only a PC-relative jr and the
-; fixed call $0038 (no template-relative call/jp); all data refs ($A8/$FFFF, EXPTBL/SLTTBL,
-; PG_SV_A8, $0038) are absolute addresses. Pages the main ROM into page 0 only (page 1, the
-; TPA, is never touched), calls the main-BIOS KEYINT, restores, EI, RET. BIOS-agnostic
-; (EXPTBL[0]); the expanded-slot path is spec-derived (the CF-3300 is unexpanded).
-; CLEAN-ROOM: our own code/address; $DDAE is an oracle WHERE, never stock's bytes.
-;
-; Runs on the interrupted code's stack (the standard MSX interrupt convention), not a private
-; one: KEYINT needs ~60 B, unbounded via the H.TIMI/H.KEYI hooks, and overflowed a 48-byte
-; private stack into the WA_SEG trampoline laid out just below it (tier2-a5-spec.md). Caller
-; stacks here (kernel, COMMAND.COM) have ample room.
+; ed_save -- the line into the buffer: [+1] := B, [+2..] := ED_LINE's B characters. Out: HL past the last.
+; Keeps BC; trashes A, DE.
+ed_save:
+                ld      hl, (CONIN_BUF)
+                inc     hl
+                ld      (hl), b
+                inc     hl
+                ex      de, hl
+                ld      hl, ED_LINE
+                ld      a, b
+                or      a
+                jr      z, esv_0
+                push    bc
+                ld      c, b
+                ld      b, 0
+                ldir
+                pop     bc
+esv_0:          ex      de, hl
+                ret
+; ed_copy1 -- one template character into the line. Cy = 1: none left, or the line is full. Keeps A.
+ed_copy1:
+                inc     e
+                dec     e
+                scf
+                ret     z
+                push    af
+                ld      a, (hl)
+                call    ed_put
+                jr      c, ec1_full         ; full: the template position stays
+                pop     af
+; ed_skip1 -- the template position on by one, if any is left. Keeps A; Cy = 0.
+ed_skip1:
+                inc     e
+                dec     e
+                ret     z
+                inc     hl
+                dec     e
+                or      a                   ; (ed_copy1's pushed flags had Cy set)
+                ret
+ec1_full:       pop     af
+                scf
+                ret
 int_h_hiram_tmpl:
                 push    af
                 push    bc
@@ -631,31 +686,6 @@ CODE_RUNS_INTO_THE_FDC_WINDOW: equ code_below_the_window_must_end_at_FDC_WIN_LO
                 IF (FDC_WIN_HI - $7FC0)
 FDC_WIN_PIN_IS_LITERAL: equ the_pin_below_is_FDC_WIN_HI_spelled_out_for_the_placer_and_the_wall_check
                 ENDIF
-; ms_bins -- H.BINS, SAVE tokenised. Contract: disk/docs/hooks/H.BINS.md. The file is $FF, then the text from
-; TXTTAB up to VARTAB (its $0000 end link included). HL kept.
-ms_bins:
-                ei
-                push    hl
-                ld      hl,(PTRFIL)
-                call    ms_row
-                ld      a,$FF               ; the tokenised file's marker
-                ld      hl,(TXTTAB)
-msb_lp:
-                push    hl
-                call    dout_put
-                pop     hl
-                ld      de,(VARTAB)
-                or      a
-                sbc     hl,de
-                add     hl,de
-                ld      a,(hl)
-                inc     hl
-                jr      c,msb_lp
-                call    msc_fin
-                call    ms_close
-                pop     hl
-                jp      ms_iy2              ; BASIC's return word: past its own code for a device it lacks
-
 bdd_retry:
                 pop     af
                 pop     bc

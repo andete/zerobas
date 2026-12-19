@@ -327,12 +327,11 @@ cc_chk:
                 cp      $03
                 ret     nz
 cinl_ctl:
-                ld      c, a
                 cp      $03
                 jr      nz, cc_dos
                 ld      a, (DISKVE + 1)
                 or      a
-                ld      a, c
+                ld      a, $03              ; (C is BUFIN's maximum: kept)
                 jp      z, cc_basic
                 jp      cc_break
                 ; Under Disk BASIC the CF-3300's $F37D BUFIN takes the same keys; ^C leaves the
@@ -344,22 +343,15 @@ cc_dos:
                 jr      z, cc_prn
                 cp      $0E
                 jr      z, cc_prn
-                cp      $18
-                jp      z, cc_skip
                 cp      $15
-                jr      z, cc_erase
+                jp      z, ed_esc           ; ^U / ESC: start over (disk/runtime.asm)
                 cp      $1B
-                jr      z, cc_erase
-                cp      $12
-                jp      nz, cinl_store      ; ^E, ^S, ...: stored (cinl_echo shows ^E)
-cc_get:         jp      cinl_getchar        ; ^R: nothing
+                jp      z, ed_esc
+                jp      ed_typed            ; ^E, ^S, ...: stored (cinl_echo shows ^E)
 cc_prn:         sub     $0E                 ; ^N 0, ^P 2 (no borrow: CF = 0)
                 rra                         ; ^N 0, ^P 1 -- the CF-3300's values
                 ld      (PRN_ECHO), a
-                jr      cc_get
-cc_erase:       call    cinl_erase1         ; ^U / ESC: un-echo and drop every stored key
-                jr      nc, cc_erase
-                jr      cc_get
+                jp      ed_key
 ; dskio_verify -- with VERIFY on (VERIFY_F), read the sector just written back and hand its
 ; result to the write, as the CF-3300 does (9 READs to 9 WRITEs measured; the count is what
 ; matters, not the order). The data lands in this ROM's own page, so the stores are dropped.

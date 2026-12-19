@@ -569,6 +569,70 @@ ldir_11:
 udb_sng:
                 ld      ix,$46FF
                 jp      hkd_calbas
+; BUFIN's template editor's helpers (conin_line_body, disk/runtime.asm).
+; ed_erase1 -- the line's last character un-echoed and dropped. Cy = 1: the line is empty. Keeps DE, HL.
+ed_erase1:
+                ld      a, b
+                or      a
+                scf
+                ret     z
+                dec     b
+                call    ed_msg
+                db      8, " ", 8, 0
+                ret
+; ed_find -- reads the target key; A = its distance from the current template character (1..), 0 when it is not
+; in the rest of the template. Keeps BC, DE, HL.
+ed_find:
+                call    innoe_hold
+                push    bc
+                push    hl
+                ld      c, a
+                ld      b, 0
+ef_lp:          inc     b
+                ld      a, b
+                cp      e
+                jr      nc, ef_none         ; past the template's end
+                inc     hl
+                ld      a, (hl)
+                cp      c
+                jr      nz, ef_lp
+                ld      a, b
+                db      $06                 ; ld b, n: skips the `xor a` (B is popped)
+ef_none:        xor     a
+                pop     hl
+                pop     bc
+                ret
+; ed_put -- A into the line at ED_LINE + B and echoed (cinl_echo: a control key as ^X). Cy = 1: the line is full,
+; nothing done. Keeps BC (B + 1), DE, HL.
+ed_put:
+                push    hl
+                push    de
+                ld      e, a
+                ld      a, b
+                cp      c
+                scf
+                jr      z, ep_out
+                add     a, low ED_LINE
+                ld      l, a
+                adc     a, high ED_LINE
+                sub     l
+                ld      h, a
+                ld      (hl), e
+                inc     b
+                call    cinl_echo           ; E = the character (a control key changes E; BC, HL kept)
+                or      a
+ep_out:         pop     de
+                pop     hl
+                ret
+; ed_msg -- prints the 0-terminated string after the call (fmt_pr) and returns past it. Keeps BC, DE, HL; Cy = 0.
+ed_msg:
+                ex      (sp), hl
+                push    de
+                call    fmt_pr
+                pop     de
+                inc     hl
+                ex      (sp), hl
+                ret
                 ds      $607B - $, $00
                 ret                     ; $607B: BDOS callback (spec §5.2)
 

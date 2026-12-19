@@ -267,6 +267,7 @@ extents the standard already fixes would be noise, not rigour.
 | `$F41E` | 1 B | `basic` | `KBFMIN` | a `:`, the byte before the direct-mode statement that SAVTXT names (1) |  |
 | `$F41F` |  | `basic` | `BROM_TEXT/TOKBUF` | 2 B: the cartridge's TEXT word (high 0 = none) |  |
 | `$F421` | 1 B | `basic` | `BROM_SLOT` | 1 B: its slot id |  |
+| `$F459` | 255 B | `disk` | `ED_LINE` | BUFIN builds the line here (in KBUF, idle under MSX-DOS), as the CF-3300 (evidence/AE_buftmpl_watch.out); 255 B max, to BUF $F55E |  |
 | `$F55E` |  | `basic` | `LINEBUF/STRSCR` | repack: ASCII input line = the reference's BUF (LINEMAX B) (1 B) |  |
 | `$F55E` |  | `disk` | `BD_LINE/BUF/LINEBUF/STRSCR` | repack: ASCII input line = the reference's BUF (LINEMAX B) (1 B) |  |
 | `$F567` |  | `basic` | `FOR_CUR/GFX_DEXP/PU_FDESC` | [len][ptr] copy for a format that cannot move (3) |  |
@@ -499,9 +500,8 @@ extents the standard already fixes would be noise, not rigour.
 | `$F7A5` | 2 B | `disk` | `CONIN_BUF` | CONIN: buffer base (word) |  |
 | `$F7A6` | 1 B | `basic` | `GFX_SDY` | init scratch: sign of (y2-y1), $01/$FF (1) | `disk` CONIN_BUF |
 | `$F7A7` | 1 B | `basic` | `SV_OP` | 1 B: main -> tenant, SV_OP_* engine selector |  |
-| `$F7A7` | 1 B | `disk` | `CONIN_MAX` | CONIN: max length ([DE+0]) (1 B) |  |
+| `$F7A7` | 1 B | `disk` | `ED_TLEN` | BUFIN: the template's length (1 B) |  |
 | `$F7A8` | 1 B | `basic` | `SV_STAT` | 1 B: tenant -> main, 0 = written, 1 = load_error |  |
-| `$F7A8` | 1 B | `disk` | `CONIN_COUNT` | CONIN: running fill count (1 B) |  |
 | `$F7A9` | 2 B | `basic` | `GFX_DTMP` | $F7A9: mul/sign scratch (2) |  |
 | `$F7AB` | 1 B | `basic` | `RL_STAT` | tenant -> main: 0 = Enter, $FF = Ctrl-STOP / Ctrl-C (1) |  |
 | `$F7AC` | 2 B | `basic` | `GFX_DSP` | $F7AC: tenant entry SP -- an error deep in the (2 B) |  |

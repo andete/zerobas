@@ -105,6 +105,7 @@ BREAKV          equ     $F325   ; word -> a cell holding the Ctrl-C break handle
 KEY_GETPNT      equ     $F3FA   ; MSX work area GETPNT: the key buffer's get pointer (word); co_ctl reads the
                                 ; pending key through it without taking it
 PRN_ECHO        equ     $F23B   ; (1 B) the printer-echo flag: Ctrl-P 1, Ctrl-N 0
+ED_LINE         equ     $F459   ; BUFIN builds the line here (in KBUF, idle under MSX-DOS), as the CF-3300 (evidence/AE_buftmpl_watch.out); 255 B max, to BUF $F55E
 DSKBUF_PTR      equ     $F351   ; word -> the DSKI$/DSKO$ sector buffer; the disk ROM writes it
                                 ; at init (basic/sysvars.inc has the same cell and the reading)
 ; FSECTOR_BUF is not mirrored here: it arrives through disk/basic-resident-abi.inc,

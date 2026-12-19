@@ -23,17 +23,40 @@ Reads a line from the keyboard into a buffer, with echo and line editing, until 
 The characters are echoed as they are typed. Return ends the line: its $0D is stored after the text (not
 counted), and it echoes as a carriage return alone, with no line feed.
 
+### The template
+
+What the buffer holds when BUFIN is called is the **template**: its count (byte 1) and characters. The
+editing keys copy from it, so a program that calls BUFIN again with the same buffer gets the last line back on
+RIGHT or DOWN; COMMAND.COM does this at `A>`. A count above the maximum means no template. The template is
+not touched while the line is typed: the line is built at $F459 and copied into the buffer at Return.
+
+```mermaid
+flowchart LR
+    T["the caller's buffer<br/>+1 count, +2.. text<br/>(the template)"] -- "RIGHT, DOWN, SELECT copy" --> L["the line, at $F459"]
+    K["typed keys"] --> L
+    L -- "Return: count, text, $0D" --> T
+```
+
 Under MSX-DOS the editing keys are:
 
 | Key | What happens |
 |---|---|
-| BS (Ctrl-H) | erases the last character (BS, space, BS on the screen) |
-| Ctrl-U, ESC | erase the whole line |
+| RIGHT, Ctrl-\ | copies one template character |
+| DOWN, Ctrl-_ | copies the rest of the template |
+| DEL | skips one template character |
+| INS, Ctrl-R | insert on / off: inserted keys use no template position; at the template's end they append |
+| SELECT, Ctrl-X, then a key | copies up to that key's next place in the template, not including it (from the character after the current one); not there: nothing |
+| CLS, Ctrl-L, then a key | skips up to it, the same way |
+| HOME, Ctrl-K | echoes `@` and a new line; the line typed so far becomes the template |
+| BS (Ctrl-H), LEFT | erases the last character (BS, space, BS on the screen) and backs the template up one, unless insert is on |
+| Ctrl-U, ESC | start the line over, at the template's start |
+| UP | nothing |
+| a typed key | stored and echoed; it uses up one template position |
 | Ctrl-C | MSX-DOS's break handler (BREAKV) prints `^C` through [$535D](../fixed/535D.md) and ends the program: `A>`, or in a batch file "Terminate batch file (Y/N)?" |
 | Ctrl-P / Ctrl-N | printer echo on / off (the flag at $F23B); the key is not stored |
 | Ctrl-E, Ctrl-S | stored, and echoed as `^E` / `^S` (Ctrl-S does not pause here) |
-| Ctrl-R | nothing |
-| Ctrl-X | dropped, and the next key is dropped too |
+
+Each copied character is echoed as if typed. A full line takes no more keys, and its $0D is not stored.
 
 ## Errors
 
@@ -41,8 +64,11 @@ None.
 
 ## Our implementation
 
-`conin_line_body` in [disk/runtime.asm](../../runtime.asm); the control keys in `cinl_ctl` and `cinl_echo`,
-[disk/kernel-dskfmt.asm](../../kernel-dskfmt.asm). They act under MSX-DOS only, not for BASIC's calls through
+`conin_line_body` in [disk/runtime.asm](../../runtime.asm), the reference's design: the line at $F459 (in KBUF,
+idle under MSX-DOS), the template left in the caller's buffer until Return, and the edit's state in registers
+(B the line's length, C the maximum, D the insert flag, E the template characters left, HL the template
+position), with only the template's length in a cell. The control keys go through `cinl_ctl` and `cinl_echo`,
+[disk/kernel-dskfmt.asm](../../kernel-dskfmt.asm); they act under MSX-DOS only, not for BASIC's calls through
 $F37D.
 
 **Kernel entry:** $50E0, the page-1 address the MSX-DOS kernel calls for this function; it stays fixed ([index by address](../index-by-address.md)).
@@ -58,10 +84,13 @@ Raw logs: one hex record per call (A, F, HL, the key buffer pointers, the cursor
 - Started at another column: [NMS 1200](https://github.com/andete/zerobas/blob/cac1876a3bf7/scratchpad/XBCON3_run1.out) · [CF-3300](https://github.com/andete/zerobas/blob/cac1876a3bf7/scratchpad/XBCON3_run2.out) · [probe](https://github.com/andete/zerobas/blob/62bf6fe9a651/probes/bios/spec/xbcon3.asm)
 - [Each editing key on the CF-3300](https://github.com/andete/zerobas/blob/a89a93d15194/scratchpad/AE_bufinctl_keys.out): `AB`, the key, `CD`, and the line read after.
 - [Each key on both machines](https://github.com/andete/zerobas/blob/4c723b2d7ba6/scratchpad/AE_bufctl_probe1.out).
+- The template keys, CF-3300 against ours, one row per key sequence: [AE_buftmpl.out](../../../evidence/AE_buftmpl.out),
+  [AE_buftmpl_qrqs.out](../../../evidence/AE_buftmpl_qrqs.out) (SELECT / CLS over a repeated character, BS, UP) ·
+  [probe](../../../evidence/buftmpl_probe.py). Where the reference builds the line (write watchpoints on the buffer
+  and on $F459, registers only): [AE_buftmpl_watch.out](../../../evidence/AE_buftmpl_watch.out).
 
 ## Not yet measured
 
-- A full buffer; a maximum of 0 or 255.
-- Why Ctrl-X also drops the next key.
+- A maximum of 0 or 255; a template count equal to the maximum.
 
 **See also:** [CONIN](CONIN.md) · [DIRIN](DIRIN.md) · [INNOE](INNOE.md) · [DIRIO](DIRIO.md) · [BUFIN](BUFIN.md) · [CONST](CONST.md)

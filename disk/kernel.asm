@@ -218,6 +218,30 @@ ix_fwr_first:
                 ld      h,(ix+DOUT_FIRST+1)
                 ld      (FWR_FIRST),hl
                 ret
+; ms_bins -- H.BINS, SAVE tokenised. Contract: disk/docs/hooks/H.BINS.md. The file is $FF, then the text from
+; TXTTAB up to VARTAB (its $0000 end link included). HL kept.
+ms_bins:
+                ei
+                push    hl
+                ld      hl,(PTRFIL)
+                call    ms_row
+                ld      a,$FF               ; the tokenised file's marker
+                ld      hl,(TXTTAB)
+msb_lp:
+                push    hl
+                call    dout_put
+                pop     hl
+                ld      de,(VARTAB)
+                or      a
+                sbc     hl,de
+                add     hl,de
+                ld      a,(hl)
+                inc     hl
+                jr      c,msb_lp
+                call    msc_fin
+                call    ms_close
+                pop     hl
+                jp      ms_iy2              ; BASIC's return word: past its own code for a device it lacks
                 ds      $4E4B - $, $00  ; the $4E4B kernel veneer
                 ret                     ; $4E4B: a COMMAND.COM-load kernel entry, no body: returns at once
 ; --- the $F37D door: a 5-byte CALLF at $F331, as on the CF-3300 (oracle: evidence/door_probe.py; MSX2 TH CALLF) ---

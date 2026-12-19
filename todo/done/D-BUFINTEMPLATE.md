@@ -1,4 +1,4 @@
-- [ ] **D-BUFINTEMPLATE — BUFIN (0Ah) has no template editing; the references keep the last line as a template**
+- [x] **D-BUFINTEMPLATE — BUFIN (0Ah) has no template editing; the references keep the last line as a template**
       (Reported 2026-12-18 by the companion DOS project, script cmd_edit; not yet measured here.)
       🎚️ TIER 3 — the command line's editing keys: RIGHT / DOWN to recall the last command are everyday use at A>.
       Ours echoes them as `^\` / `^_` and stores them in the line.
@@ -53,5 +53,11 @@
       💰 **THE REAL PRICE:** the editor is ~300 B against the ~100 B one it replaces: the runtime region ($7FC0 pin)
         runs 124 B over by scratch/measure.sh, which counts the dead FDC window as room, so ~190 B real; the whole
         ROM has ~50 B in 1-10 B pads.
-      ➡️ NEXT: a ~190 B synergy carve (Joost: the candidates and their fidelity costs), then apply the patch,
-        build, run the 75 rows and --watch on the real ROM, and the suites.
+      ✅ **DONE (2026-12-19):** the room came from D-BASCHANBDOS (Disk BASIC's channels on the kernel's WRBLK /
+        RDBLK, the private record engine retired: ~500 B), the synergy the helicopter view found, not a carve. The
+        editor is in conin_line_body; ed_put / ed_erase1 / ed_find / ed_msg moved below $607B and ms_bins (H.BINS)
+        below $4E4B so the runtime region ends under the FDC window. On the real ROM: all 99 rows of
+        buftmpl_probe.py (plain, --garbage, --tpl QRQS) SAME as the CF-3300; --watch ins writes the same 33
+        addresses in the same order; bufinctl 11/11, dosctl, ctlout, dossession 31/31, dosbasic, BDOS acceptance,
+        Disk BASIC acceptance 35/35, unit 110 pass. disk/docs/bdos/BUFIN.md describes the template keys.
+        Not measured: a maximum of 0 or 255, a template count equal to the maximum.

@@ -179,11 +179,10 @@ PG_SV_A8        equ     CONOUT_CHAR + 1                              ; shared: s
 INT_STK_TOP     equ     PG_SV_A8 + 1 + 48                           ; SP top; 48-byte stack grows down
 INT_SP_SAVE     equ     INT_STK_TOP                                 ; caller SP saved above the stack top (word)
 ; conin_line_body scratch (tier2-conin-spec.md v3), right after INT_SP_SAVE; dead during the DOS phase
-; like the other inter-slot scratch. CONIN_BUF stashes the caller's DE (buffer base) across
-; pg0_mainrom_in/out, which clobber D/E; CONIN_MAX/CONIN_COUNT track the func-$0A buffer fill state.
+; like the other inter-slot scratch. CONIN_BUF keeps the caller's DE (the buffer base: the template, and where the
+; line goes at Enter); ED_TLEN the template's length (BS stops at its start). The rest of the state is in registers.
 CONIN_BUF       equ     INT_SP_SAVE + 2                             ; CONIN: buffer base (word)
-CONIN_MAX       equ     CONIN_BUF + 2                                ; CONIN: max length ([DE+0]) (1 B)
-CONIN_COUNT     equ     CONIN_MAX + 1                                ; CONIN: running fill count (1 B)
+ED_TLEN         equ     CONIN_BUF + 2                               ; BUFIN: the template's length (1 B)
 ; The maskable-interrupt handler must live in always-mapped memory (tier2-a3-spec.md): $0038 fires
 ; after COMMAND.COM reclaims page 1 as RAM (wa_seg_ram), so a page-1 handler would be unmapped exactly
 ; when needed and the boot would storm ($0038->$FF rst-loop). We install int_h_hiram_tmpl into page-3
