@@ -685,17 +685,11 @@ fwe_b:
 ; The count walks the image the mount just loaded (fat_free_from), registers only.
 ; hk_dskf counts without leaving the slot.
 fat_count_free:
-                ld      de, $FFFF           ; no limit: DSKF counts them all
-; fat_count_upto -- the same count, STOPPING once DE free clusters are found
-; (fat_fits only asks "at least N?", and a full count before every SAVE/BSAVE is slow).
-fat_count_upto:
-                push    de
                 call    fat_mount
-                pop     bc                  ; BC = the limit
+                ld      bc, $FFFF           ; no limit: DSKF counts them all (fcf_count takes a limit)
                 jp      c, fcf_zero
 ; fcf_count -- BC = a limit -> DE = the free clusters in [2, total), counted
-; up to that limit, from the image (getalloc_body's count too), CF = 0. Clobbers A, HL; BC kept.
-; fat_count_upto's CF is the mount's alone: WRBLK tells a disk it cannot read from a full one by it.
+; up to that limit, from the image (getalloc_body's and WRBLK's count too). Clobbers A, HL; BC kept.
 fcf_count:
                 ld      de, 0
                 ld      hl, 2
@@ -703,8 +697,7 @@ fcf_loop:
                 push    de
                 call    fat_free_from       ; HL = the next free cluster; Cy = none left
                 pop     de
-                ccf
-                ret     nc                  ; no free cluster left: the count so far, CF = 0
+                ret     c                   ; (no caller reads the flag)
                 inc     de                  ; free++
                 inc     hl
                 ld      a, e

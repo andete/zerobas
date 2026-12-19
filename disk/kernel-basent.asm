@@ -113,23 +113,11 @@ dirrem_z:
                 or      l
                 ret
 wf_count:
-                ld      d, b
-                ld      e, c
-                call    fat_count_upto      ; DE = the free clusters, counted up to BC (kept); CF only if the mount failed
-                jr      c, wfc_io
-                ex      de, hl
-                or      a
-                sbc     hl, bc              ; CF iff free < needed (the count stops AT the need); then NZ
+                call    fcf_count           ; DE = the free clusters, counted up to BC (kept), in the FAT image as
+                ex      de, hl              ; FOPEN / FMAKE left it: no mount, as the CF-3300 (no FAT read at a
+                or      a                   ; growing WRBLK, evidence/AE_blkseccache_grow.out); a disk taken out
+                sbc     hl, bc              ; fails at the first sector read instead. CF iff free < needed
                 ret
-wfc_io:
-                xor     a
-                scf                         ; CF and Z: the FAT could not be read (the disk gone), not a full disk
-                ret
-; wrblk_nofit -- WRBLK's answer when wrblk_fits / wzp_grow say CF: NZ the request does not fit (A = 1),
-; Z the FAT could not be read (A = 2, the driver's code pending).
-wrblk_nofit:
-                jp      z, wrblk_ioerr
-                jr      wrblk_full
 
 ; bf_end -- bd_field's end of a date field (disk/fat.asm): CF when it held no digit.
 bf_end:

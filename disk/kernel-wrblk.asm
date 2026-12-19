@@ -96,7 +96,7 @@ wm16_no:
                 ld      (WRBLK_CNT), hl
                 call    wrblk_off24         ; WRBLK_REC := (RR * RS) & $FFFFFF
                 call    wrblk_fits          ; the whole request is checked before a byte is written
-                jp      c, wrblk_nofit      ; A 1, HL 0, nothing written, as the CF-3300 (A 2: the FAT unreadable)
+                jp      c, wrblk_full       ; A 1, HL 0, nothing written, as the CF-3300
 wrblk_loop:
                 ld      hl, (WRBLK_CNT)
                 ld      a, h
@@ -175,7 +175,7 @@ wzp_decided:
                 jr      c, wzp_shrink       ; MULACC < FAT_FILESIZE -> shrink path
                 call    wrblk_size_max      ; MULACC >= old size: BDOS_WRBYTES := it; Z = equal (its ldir keeps Z and Cy = 0)
                 call    nz, wzp_grow        ; grown: the chain to ceil(size / cluster) clusters
-                jp      c, wrblk_nofit      ; disk full mid-grow: A = 1, as the record path
+                jp      c, wrblk_full       ; disk full mid-grow: A = 1, as the record path
                 jr      wzp_keep
 wzp_shrink:
                 call    wrblk_shrink        ; frees the tail chain + EOF-marks; sets BDOS_WRBYTES itself (not via wrblk_size_max)

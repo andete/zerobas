@@ -15,5 +15,14 @@
         sector and the byte reader read a sector once; bb_mark clears the tag (its trampoline overwrites the
         buffer). FDC: GET now exactly the CF-3300's. Times: 100 GETs 21.7 -> 2.66 s (CF 3.30), INPUT$ of 16 KB
         39.8 -> 32.8 s (CF 24.4). The eject rows still raise 70 (the disk gone: the sector read is a new one).
-      ➡️ NEXT: PUT x100 5.24 s against the CF-3300's 4.15 s (printspeed_probe's put100: what does its FDC count
-        say?), and CLOSE's read-back.
+      ✅ **GROWING PUT (2026-12-19, evidence/AE_blkseccache_grow.out):** put100's FDC count: the CF-3300 6 R + 6 W
+        in the PUTs, ours 12 + 6 -- the first PUT re-read the FAT (WRBLK's fit count went through fat_mount, the
+        2-second media check, where the CF-3300 reads no FAT sector) and read sector 6 twice. wf_count now counts
+        in the FAT image FOPEN / FMAKE left (fcf_count, as the old record engine's frl_fits did); 7 R + 6 W now.
+        A disk taken out then fails at the first sector read (A = 2), so the eject rows keep 70. fat_count_upto,
+        unused, folded into fat_count_free.
+        The time is unchanged (put100 is one line: no 2-second gap, no re-mount): 262 frames at 50 Hz = 5.24 s
+        against the CF-3300's 249 at 60 Hz = 4.15 s, with near-equal FDC commands.
+      ➡️ NEXT: where PUT's 1.1 s goes with the FDC counts equal -- the per-call CPU cost (BASIC's PUT path, WRBLK's
+        setup) or revolutions lost between commands (time the commands, the CF-3300's as a black box); and
+        CLOSE's read-back (the CF-3300 reads its last data sector back after writing it).

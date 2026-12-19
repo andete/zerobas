@@ -1,11 +1,13 @@
 # Copyright (c) 2026 Joost Yervante Damad
 # SPDX-License-Identifier: BSD-2-Clause
-# command: python3 -u evidence/blkseccache_fdc_probe.py > evidence/AE_blkseccache_fdc.out
+# command: python3 -u evidence/blkseccache_fdc_probe.py [--grow] > evidence/AE_blkseccache_fdc.out
 """D-BLKSECCACHE, measure first: the FDC commands that GET and PUT issue, record by record -- 16 GETs of
 LEN 32 records (sequential, then the same record again), then 16 PUTs, on the CF-3300 and on zerobas.
 recslow_fdc_probe.py's apparatus: a write watchpoint on the WD2793 command register, phase marker in
 $D000 (POKE), each command with the track / sector registers. Clean-room: I/O register writes and reads and
 work-area RAM; no ROM byte is read.
+--grow: printspeed_probe.py's put100 instead -- OPEN a new file, PUT 1..100 (LEN 32: the file grows to 7
+sectors), CLOSE.
 """
 import collections, os, sys
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -25,6 +27,12 @@ LINES = ['OPEN "R" AS 1 LEN=32:FIELD 1,32 AS A$:FOR I=1 TO 40:LSET A$=STR$(I):PU
          'PRINT "[DONE]"']
 PHASES = {1: "GET 1..16 (one sector's 16 records)", 2: "GET 5 four times", 3: "PUT 17..32 (the next sector)",
           4: "PUT 20 four times", 5: "CLOSE"}
+if "--grow" in sys.argv:
+    LINES = ['POKE &HD000,1:OPEN "R.DAT" AS 1 LEN=32:FIELD 1,32 AS A$:POKE &HD000,0',
+             'POKE &HD000,2:FOR I=1 TO 100:LSET A$="X":PUT 1,I:NEXT:POKE &HD000,0',
+             'POKE &HD000,3:CLOSE 1:POKE &HD000,0',
+             'PRINT "[DONE]"']
+    PHASES = {1: "OPEN a new file", 2: "PUT 1..100 (growing)", 3: "CLOSE"}
 
 
 def kind(b):
@@ -58,4 +66,4 @@ for side, m in (("CF-3300", "National_CF-3300"), ("zerobas", "C-BIOS_MSX1_EU_REP
             by[int(p)].append("s")
     for p, name in PHASES.items():
         c = collections.Counter(x[0] for x in by[p])
-        print(f"  {p} {name:38s} R={c['R']:3d} W={c['W']:3d}  {' '.join(by[p])[:150]}", flush=True)
+        print(f"  {p} {name:38s} R={c['R']:3d} W={c['W']:3d}  {' '.join(by[p])[:400]}", flush=True)
