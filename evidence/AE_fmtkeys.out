@@ -1,0 +1,963 @@
+# command: python3 -u evidence/fmtkeys_probe.py > evidence/AE_fmtkeys.out; MODE=bas CASES="drvC drvb drvctlc keyctlc chctlc" python3 -u evidence/fmtkeys_probe.py >> evidence/AE_fmtkeys.out
+# BEFORE: zerobas at d3e195345 (FORMAT took any drive key as A:, Ctrl-C as a key).
+=== drvC CF  (steps reached: 6 of 6)
+   ENTER 4025 ret D080
+   RET4025 A 00 F 54
+   |  A>format
+   |  Drive name? (A,B) c
+   |  Drive name? (A,B) a
+   |
+   |  1 - 1 side
+   |  2 - 2 sides
+   |  3 - 1 side, double track
+   |  4 - 2 sides,double track
+   |
+   |  ? 1
+   |  Strike a key when ready
+   |  Format complete
+   |
+   |  A>
+=== drvC VG  (steps reached: 6 of 6)
+   ENTER 4025 ret D080
+   RET4025 A 00 F 54
+   |  A>format
+   |  Drive name? (A,B) c
+   |  Drive name? (A,B) a
+   |
+   |  1 - Single sided, 80 tracks
+   |  2 - Double sided, 80 tracks
+   |  ? 1
+   |  Strike a key when ready
+   |  Format complete
+   |
+   |  A>
+=== drvC ZB  (steps reached: 6 of 6)
+   ENTER 4025 ret F392
+   |  A>format
+   |  Drive name? (A,B) c
+   |  Drive name? (A,B) a
+   |
+   |  1 - 1 side
+   |  2 - 2 sides
+   |  3 - 1 side, double track
+   |  4 - 2 sides,double track
+   |
+   |  ? 1
+   |  and strike a key when ready
+   |  Format complete
+   |
+   |  A>
+=== drvA CF  (steps reached: 5 of 5)
+   ENTER 4025 ret D080
+   RET4025 A 00 F 54
+   |  A>format
+   |  Drive name? (A,B) A
+   |
+   |  1 - 1 side
+   |  2 - 2 sides
+   |  3 - 1 side, double track
+   |  4 - 2 sides,double track
+   |
+   |  ? 1
+   |  Strike a key when ready
+   |  Format complete
+   |
+   |  A>
+=== drvA VG  (steps reached: 5 of 5)
+   ENTER 4025 ret D080
+   RET4025 A 00 F 54
+   |  A>format
+   |  Drive name? (A,B) A
+   |
+   |  1 - Single sided, 80 tracks
+   |  2 - Double sided, 80 tracks
+   |  ? 1
+   |  Strike a key when ready
+   |  Format complete
+   |
+   |  A>
+=== drvA ZB  (steps reached: 5 of 5)
+   ENTER 4025 ret F392
+   |  A>format
+   |  Drive name? (A,B) A
+   |
+   |  1 - 1 side
+   |  2 - 2 sides
+   |  3 - 1 side, double track
+   |  4 - 2 sides,double track
+   |
+   |  ? 1
+   |  and strike a key when ready
+   |  Format complete
+   |
+   |  A>
+=== drvb CF  (steps reached: 6 of 6)
+   ENTER 4025 ret D080
+   RET4025 A 00 F 54
+   |  A>format
+   |  Drive name? (A,B) b
+   |
+   |  1 - 1 side
+   |  2 - 2 sides
+   |  3 - 1 side, double track
+   |  4 - 2 sides,double track
+   |
+   |  ? 1
+   |  Strike a key when ready
+   |  Insert diskette for drive B:
+   |  and strike a key when ready
+   |
+   |  Format complete
+   |
+   |  A>
+=== drvb VG  (steps reached: 6 of 6)
+   ENTER 4025 ret D080
+   RET4025 A 00 F 54
+   |  A>format
+   |  Drive name? (A,B) b
+   |
+   |  1 - Single sided, 80 tracks
+   |  2 - Double sided, 80 tracks
+   |  ? 1
+   |  Strike a key when ready
+   |  Insert diskette for drive B:
+   |  and strike a key when ready
+   |
+   |  Format complete
+   |
+   |  A>
+=== drvb ZB  (steps reached: 6 of 6)
+   ENTER 4025 ret F392
+   |  A>format
+   |  Drive name? (A,B) b
+   |
+   |  1 - 1 side
+   |  2 - 2 sides
+   |  3 - 1 side, double track
+   |  4 - 2 sides,double track
+   |
+   |  ? 1
+   |  and strike a key when ready
+   |  Insert diskette for drive B:
+   |  and strike a key when ready
+   |
+   |  Format complete
+   |
+   |  A>
+=== drv1 CF  (steps reached: 6 of 6)
+   ENTER 4025 ret D080
+   RET4025 A 00 F 54
+   |  A>format
+   |  Drive name? (A,B) 1
+   |  Drive name? (A,B) a
+   |
+   |  1 - 1 side
+   |  2 - 2 sides
+   |  3 - 1 side, double track
+   |  4 - 2 sides,double track
+   |
+   |  ? 1
+   |  Strike a key when ready
+   |  Format complete
+   |
+   |  A>
+=== drv1 VG  (steps reached: 6 of 6)
+   ENTER 4025 ret D080
+   RET4025 A 00 F 54
+   |  A>format
+   |  Drive name? (A,B) 1
+   |  Drive name? (A,B) a
+   |
+   |  1 - Single sided, 80 tracks
+   |  2 - Double sided, 80 tracks
+   |  ? 1
+   |  Strike a key when ready
+   |  Format complete
+   |
+   |  A>
+=== drv1 ZB  (steps reached: 6 of 6)
+   ENTER 4025 ret F392
+   |  A>format
+   |  Drive name? (A,B) 1
+   |  Drive name? (A,B) a
+   |
+   |  1 - 1 side
+   |  2 - 2 sides
+   |  3 - 1 side, double track
+   |  4 - 2 sides,double track
+   |
+   |  ? 1
+   |  and strike a key when ready
+   |  Format complete
+   |
+   |  A>
+=== drvcr CF  (steps reached: 6 of 6)
+   ENTER 4025 ret D080
+   RET4025 A 00 F 54
+   |  A>format
+   |  Drive name? (A,B)
+   |  Drive name? (A,B) a
+   |
+   |  1 - 1 side
+   |  2 - 2 sides
+   |  3 - 1 side, double track
+   |  4 - 2 sides,double track
+   |
+   |  ? 1
+   |  Strike a key when ready
+   |  Format complete
+   |
+   |  A>
+=== drvcr VG  (steps reached: 6 of 6)
+   ENTER 4025 ret D080
+   RET4025 A 00 F 54
+   |  A>format
+   |  Drive name? (A,B)
+   |  Drive name? (A,B) a
+   |
+   |  1 - Single sided, 80 tracks
+   |  2 - Double sided, 80 tracks
+   |  ? 1
+   |  Strike a key when ready
+   |  Format complete
+   |
+   |  A>
+=== drvcr ZB  (steps reached: 6 of 6)
+   ENTER 4025 ret F392
+   |  A>format
+   |  Drive name? (A,B)
+   |  Drive name? (A,B) a
+   |
+   |  1 - 1 side
+   |  2 - 2 sides
+   |  3 - 1 side, double track
+   |  4 - 2 sides,double track
+   |
+   |  ? 1
+   |  and strike a key when ready
+   |  Format complete
+   |
+   |  A>
+=== drvctlc CF  (steps reached: 3 of 3)
+   ENTER 4025 ret D080
+   RET4025 A 00 F 54
+   |  A>format
+   |  Drive name? (A,B)
+   |  Aborted
+   |  A>
+=== drvctlc VG  (steps reached: 3 of 3)
+   ENTER 4025 ret D080
+   RET4025 A 00 F 54
+   |  A>format
+   |  Drive name? (A,B)
+   |  Aborted
+   |  A>
+=== drvctlc ZB  (steps reached: 3 of 3)
+   ENTER 4025 ret F392
+   |  A>format
+   |  Drive name? (A,B)
+   |  Aborted
+   |  A>
+=== ahead1crx CF  (steps reached: 4 of 4)
+   ENTER 4025 ret D080
+   RET4025 A 00 F 54
+   |  A>format
+   |  Drive name? (A,B) a
+   |
+   |  1 - 1 side
+   |  2 - 2 sides
+   |  3 - 1 side, double track
+   |  4 - 2 sides,double track
+   |
+   |  ? 1
+   |  Strike a key when ready
+   |  Format complete
+   |
+   |  A>
+=== ahead1crx VG  (steps reached: 4 of 4)
+   ENTER 4025 ret D080
+   RET4025 A 00 F 54
+   |  A>format
+   |  Drive name? (A,B) a
+   |
+   |  1 - Single sided, 80 tracks
+   |  2 - Double sided, 80 tracks
+   |  ? 1
+   |  Strike a key when ready
+   |  Format complete
+   |
+   |  A>x
+=== ahead1crx ZB  (steps reached: 4 of 4)
+   ENTER 4025 ret F392
+   |  A>format
+   |  Drive name? (A,B) a
+   |
+   |  1 - 1 side
+   |  2 - 2 sides
+   |  3 - 1 side, double track
+   |  4 - 2 sides,double track
+   |
+   |  ? 1
+   |  and strike a key when ready
+   |  Format complete
+   |
+   |  A>x
+=== ahead1x CF  (steps reached: 4 of 4)
+   ENTER 4025 ret D080
+   RET4025 A 00 F 54
+   |  A>format
+   |  Drive name? (A,B) a
+   |
+   |  1 - 1 side
+   |  2 - 2 sides
+   |  3 - 1 side, double track
+   |  4 - 2 sides,double track
+   |
+   |  ? 1
+   |  Strike a key when ready
+   |  Format complete
+   |
+   |  A>
+=== ahead1x VG  (steps reached: 4 of 4)
+   ENTER 4025 ret D080
+   RET4025 A 00 F 54
+   |  A>format
+   |  Drive name? (A,B) a
+   |
+   |  1 - Single sided, 80 tracks
+   |  2 - Double sided, 80 tracks
+   |  ? 1
+   |  Strike a key when ready
+   |  Format complete
+   |
+   |  A>
+=== ahead1x ZB  (steps reached: 4 of 4)
+   ENTER 4025 ret F392
+   |  A>format
+   |  Drive name? (A,B) a
+   |
+   |  1 - 1 side
+   |  2 - 2 sides
+   |  3 - 1 side, double track
+   |  4 - 2 sides,double track
+   |
+   |  ? 1
+   |  and strike a key when ready
+   |  Format complete
+   |
+   |  A>
+=== keyctlc CF  (steps reached: 5 of 5)
+   ENTER 4025 ret D080
+   RET4025 A 00 F 54
+   |  A>format
+   |  Drive name? (A,B) a
+   |
+   |  1 - 1 side
+   |  2 - 2 sides
+   |  3 - 1 side, double track
+   |  4 - 2 sides,double track
+   |
+   |  ? 1
+   |  Strike a key when ready
+   |  Aborted
+   |  A>
+=== keyctlc VG  (steps reached: 5 of 5)
+   ENTER 4025 ret D080
+   RET4025 A 00 F 54
+   |  A>format
+   |  Drive name? (A,B) a
+   |
+   |  1 - Single sided, 80 tracks
+   |  2 - Double sided, 80 tracks
+   |  ? 1
+   |  Strike a key when ready
+   |  Aborted
+   |  A>
+=== keyctlc ZB  (steps reached: 5 of 5)
+   ENTER 4025 ret F392
+   |  A>format
+   |  Drive name? (A,B) a
+   |
+   |  1 - 1 side
+   |  2 - 2 sides
+   |  3 - 1 side, double track
+   |  4 - 2 sides,double track
+   |
+   |  ? 1
+   |  and strike a key when ready
+   |  Aborted
+   |  A>
+=== chctlc CF  (steps reached: 4 of 4)
+   ENTER 4025 ret D080
+   RET4025 A 00 F 54
+   |  A>format
+   |  Drive name? (A,B) a
+   |
+   |  1 - 1 side
+   |  2 - 2 sides
+   |  3 - 1 side, double track
+   |  4 - 2 sides,double track
+   |
+   |  ?
+   |  Aborted
+   |  A>
+=== chctlc VG  (steps reached: 4 of 4)
+   ENTER 4025 ret D080
+   RET4025 A 00 F 54
+   |  A>format
+   |  Drive name? (A,B) a
+   |
+   |  1 - Single sided, 80 tracks
+   |  2 - Double sided, 80 tracks
+   |  ?
+   |  Aborted
+   |  A>
+=== chctlc ZB  (steps reached: 4 of 4)
+   ENTER 4025 ret F392
+   |  A>format
+   |  Drive name? (A,B) a
+   |
+   |  1 - 1 side
+   |  2 - 2 sides
+   |  3 - 1 side, double track
+   |  4 - 2 sides,double track
+   |
+   |  ?
+   |  Aborted
+   |  A>
+=== bas drvC CF  (steps reached: 4 of 4)
+   |  CALL FORMAT
+   |  Drive name? (A,B) c
+   |  Drive name? (A,B) a
+   |
+   |  1 - 1 side
+   |  2 - 2 sides
+   |  3 - 1 side, double track
+   |  4 - 2 sides,double track
+   |
+   |  ? 1
+   |  Strike a key when ready
+   |  Format complete
+   |  Ok
+   |
+   |
+   |
+   |
+   |
+   |  color auto  goto  list  run
+=== bas drvC VG  (steps reached: 4 of 4)
+   |  CALL FORMAT
+   |  Drive name? (A,B) c
+   |  Drive name? (A,B) a
+   |
+   |  1 - Single sided, 80 tracks
+   |  2 - Double sided, 80 tracks
+   |  ? 1
+   |  Strike a key when ready
+   |  Format complete
+   |  Ok
+   |
+   |
+   |
+   |
+   |
+   |
+   |
+   |
+   |  color  auto   goto   list   run
+=== bas drvC ZB  (steps reached: 4 of 4)
+   |  CALL FORMAT
+   |  Drive name? (A,B) c
+   |  Drive name? (A,B) a
+   |
+   |  1 - 1 side
+   |  2 - 2 sides
+   |  3 - 1 side, double track
+   |  4 - 2 sides,double track
+   |
+   |  ? 1
+   |  and strike a key when ready
+   |  Format complete
+   |  ZB
+   |
+   |
+   |
+   |
+   |  color  auto   goto   list   run
+=== bas drvb CF  (steps reached: 4 of 4)
+   |  CALL FORMAT
+   |  Drive name? (A,B) b
+   |
+   |  1 - 1 side
+   |  2 - 2 sides
+   |  3 - 1 side, double track
+   |  4 - 2 sides,double track
+   |
+   |  ? 1
+   |  Strike a key when ready
+   |  Insert diskette for drive B:
+   |  and strike a key when ready
+   |
+   |  Format complete
+   |  Ok
+   |
+   |
+   |
+   |  color auto  goto  list  run
+=== bas drvb VG  (steps reached: 4 of 4)
+   |  CALL FORMAT
+   |  Drive name? (A,B) b
+   |
+   |  1 - Single sided, 80 tracks
+   |  2 - Double sided, 80 tracks
+   |  ? 1
+   |  Strike a key when ready
+   |  Insert diskette for drive B:
+   |  and strike a key when ready
+   |
+   |  Format complete
+   |  Ok
+   |
+   |
+   |
+   |
+   |
+   |
+   |  color  auto   goto   list   run
+=== bas drvb ZB  (steps reached: 4 of 4)
+   |  CALL FORMAT
+   |  Drive name? (A,B) b
+   |
+   |  1 - 1 side
+   |  2 - 2 sides
+   |  3 - 1 side, double track
+   |  4 - 2 sides,double track
+   |
+   |  ? 1
+   |  and strike a key when ready
+   |  Insert diskette for drive B:
+   |  and strike a key when ready
+   |
+   |  Format complete
+   |  ZB
+   |
+   |
+   |  color  auto   goto   list   run
+=== bas drvctlc CF  (steps reached: 1 of 1)
+   |  CALL FORMAT
+   |  Drive name? (A,B)
+   |  Aborted
+   |  Ok
+   |
+   |
+   |
+   |
+   |
+   |
+   |
+   |
+   |
+   |
+   |
+   |
+   |
+   |
+   |  color auto  goto  list  run
+=== bas drvctlc VG  (steps reached: 1 of 1)
+   |  CALL FORMAT
+   |  Drive name? (A,B)
+   |  Aborted
+   |  Ok
+   |
+   |
+   |
+   |
+   |
+   |
+   |
+   |
+   |
+   |
+   |
+   |
+   |
+   |
+   |  color  auto   goto   list   run
+=== bas drvctlc ZB  (steps reached: 1 of 1)
+   |  CALL FORMAT
+   |  Drive name? (A,B)
+   |  Aborted
+   |  ZB
+   |
+   |
+   |
+   |
+   |
+   |
+   |
+   |
+   |
+   |
+   |
+   |
+   |
+   |  color  auto   goto   list   run
+=== bas keyctlc CF  (steps reached: 3 of 3)
+   |  CALL FORMAT
+   |  Drive name? (A,B) a
+   |
+   |  1 - 1 side
+   |  2 - 2 sides
+   |  3 - 1 side, double track
+   |  4 - 2 sides,double track
+   |
+   |  ? 1
+   |  Strike a key when ready
+   |  Aborted
+   |  Ok
+   |
+   |
+   |
+   |
+   |
+   |
+   |  color auto  goto  list  run
+=== bas keyctlc VG  (steps reached: 3 of 3)
+   |  CALL FORMAT
+   |  Drive name? (A,B) a
+   |
+   |  1 - Single sided, 80 tracks
+   |  2 - Double sided, 80 tracks
+   |  ? 1
+   |  Strike a key when ready
+   |  Aborted
+   |  Ok
+   |
+   |
+   |
+   |
+   |
+   |
+   |
+   |
+   |
+   |  color  auto   goto   list   run
+=== bas keyctlc ZB  (steps reached: 3 of 3)
+   |  CALL FORMAT
+   |  Drive name? (A,B) a
+   |
+   |  1 - 1 side
+   |  2 - 2 sides
+   |  3 - 1 side, double track
+   |  4 - 2 sides,double track
+   |
+   |  ? 1
+   |  and strike a key when ready
+   |  Aborted
+   |  ZB
+   |
+   |
+   |
+   |
+   |
+   |  color  auto   goto   list   run
+=== bas chctlc CF  (steps reached: 2 of 2)
+   |  CALL FORMAT
+   |  Drive name? (A,B) a
+   |
+   |  1 - 1 side
+   |  2 - 2 sides
+   |  3 - 1 side, double track
+   |  4 - 2 sides,double track
+   |
+   |  ?
+   |  Aborted
+   |  Ok
+   |
+   |
+   |
+   |
+   |
+   |
+   |
+   |  color auto  goto  list  run
+=== bas chctlc VG  (steps reached: 2 of 2)
+   |  CALL FORMAT
+   |  Drive name? (A,B) a
+   |
+   |  1 - Single sided, 80 tracks
+   |  2 - Double sided, 80 tracks
+   |  ?
+   |  Aborted
+   |  Ok
+   |
+   |
+   |
+   |
+   |
+   |
+   |
+   |
+   |
+   |
+   |  color  auto   goto   list   run
+=== bas chctlc ZB  (steps reached: 2 of 2)
+   |  CALL FORMAT
+   |  Drive name? (A,B) a
+   |
+   |  1 - 1 side
+   |  2 - 2 sides
+   |  3 - 1 side, double track
+   |  4 - 2 sides,double track
+   |
+   |  ?
+   |  Aborted
+   |  ZB
+   |
+   |
+   |
+   |
+   |
+   |
+   |  color  auto   goto   list   run
+
+# AFTER: zerobas with fmt_dlg's drive re-ask, drive B's swap prompt and Ctrl-C -> Aborted (ours only; the references as above).
+=== drvC ZB  (steps reached: 6 of 6)
+   ENTER 4025 ret F392
+   |  A>format
+   |  Drive name? (A,B) c
+   |  Drive name? (A,B) a
+   |
+   |  1 - 1 side
+   |  2 - 2 sides
+   |  3 - 1 side, double track
+   |  4 - 2 sides,double track
+   |
+   |  ? 1
+   |  and strike a key when ready
+   |  Format complete
+   |
+   |  A>
+=== drvA ZB  (steps reached: 5 of 5)
+   ENTER 4025 ret F392
+   |  A>format
+   |  Drive name? (A,B) A
+   |
+   |  1 - 1 side
+   |  2 - 2 sides
+   |  3 - 1 side, double track
+   |  4 - 2 sides,double track
+   |
+   |  ? 1
+   |  and strike a key when ready
+   |  Format complete
+   |
+   |  A>
+=== drvb ZB  (steps reached: 6 of 6)
+   ENTER 4025 ret F392
+   |  A>format
+   |  Drive name? (A,B) b
+   |
+   |  1 - 1 side
+   |  2 - 2 sides
+   |  3 - 1 side, double track
+   |  4 - 2 sides,double track
+   |
+   |  ? 1
+   |  and strike a key when ready
+   |  Insert diskette for drive B:
+   |  and strike a key when ready
+   |
+   |  Format complete
+   |
+   |  A>
+=== drv1 ZB  (steps reached: 6 of 6)
+   ENTER 4025 ret F392
+   |  A>format
+   |  Drive name? (A,B) 1
+   |  Drive name? (A,B) a
+   |
+   |  1 - 1 side
+   |  2 - 2 sides
+   |  3 - 1 side, double track
+   |  4 - 2 sides,double track
+   |
+   |  ? 1
+   |  and strike a key when ready
+   |  Format complete
+   |
+   |  A>
+=== drvcr ZB  (steps reached: 6 of 6)
+   ENTER 4025 ret F392
+   |  A>format
+   |  Drive name? (A,B)
+   |  Drive name? (A,B) a
+   |
+   |  1 - 1 side
+   |  2 - 2 sides
+   |  3 - 1 side, double track
+   |  4 - 2 sides,double track
+   |
+   |  ? 1
+   |  and strike a key when ready
+   |  Format complete
+   |
+   |  A>
+=== drvctlc ZB  (steps reached: 3 of 3)
+   ENTER 4025 ret F392
+   |  A>format
+   |  Drive name? (A,B)
+   |  Aborted
+   |  A>
+=== ahead1crx ZB  (steps reached: 4 of 4)
+   ENTER 4025 ret F392
+   |  A>format
+   |  Drive name? (A,B) a
+   |
+   |  1 - 1 side
+   |  2 - 2 sides
+   |  3 - 1 side, double track
+   |  4 - 2 sides,double track
+   |
+   |  ? 1
+   |  and strike a key when ready
+   |  Format complete
+   |
+   |  A>x
+=== ahead1x ZB  (steps reached: 4 of 4)
+   ENTER 4025 ret F392
+   |  A>format
+   |  Drive name? (A,B) a
+   |
+   |  1 - 1 side
+   |  2 - 2 sides
+   |  3 - 1 side, double track
+   |  4 - 2 sides,double track
+   |
+   |  ? 1
+   |  and strike a key when ready
+   |  Format complete
+   |
+   |  A>
+=== keyctlc ZB  (steps reached: 5 of 5)
+   ENTER 4025 ret F392
+   |  A>format
+   |  Drive name? (A,B) a
+   |
+   |  1 - 1 side
+   |  2 - 2 sides
+   |  3 - 1 side, double track
+   |  4 - 2 sides,double track
+   |
+   |  ? 1
+   |  and strike a key when ready
+   |  Aborted
+   |  A>
+=== chctlc ZB  (steps reached: 4 of 4)
+   ENTER 4025 ret F392
+   |  A>format
+   |  Drive name? (A,B) a
+   |
+   |  1 - 1 side
+   |  2 - 2 sides
+   |  3 - 1 side, double track
+   |  4 - 2 sides,double track
+   |
+   |  ?
+   |  Aborted
+   |  A>
+=== bas drvC ZB  (steps reached: 4 of 4)
+   |  CALL FORMAT
+   |  Drive name? (A,B) c
+   |  Drive name? (A,B) a
+   |
+   |  1 - 1 side
+   |  2 - 2 sides
+   |  3 - 1 side, double track
+   |  4 - 2 sides,double track
+   |
+   |  ? 1
+   |  and strike a key when ready
+   |  Format complete
+   |  ZB
+   |
+   |
+   |
+   |
+   |  color  auto   goto   list   run
+=== bas drvb ZB  (steps reached: 4 of 4)
+   |  CALL FORMAT
+   |  Drive name? (A,B) b
+   |
+   |  1 - 1 side
+   |  2 - 2 sides
+   |  3 - 1 side, double track
+   |  4 - 2 sides,double track
+   |
+   |  ? 1
+   |  and strike a key when ready
+   |  Insert diskette for drive B:
+   |  and strike a key when ready
+   |
+   |  Format complete
+   |  ZB
+   |
+   |
+   |  color  auto   goto   list   run
+=== bas drvctlc ZB  (steps reached: 1 of 1)
+   |  CALL FORMAT
+   |  Drive name? (A,B)
+   |  Aborted
+   |  ZB
+   |
+   |
+   |
+   |
+   |
+   |
+   |
+   |
+   |
+   |
+   |
+   |
+   |
+   |  color  auto   goto   list   run
+=== bas keyctlc ZB  (steps reached: 3 of 3)
+   |  CALL FORMAT
+   |  Drive name? (A,B) a
+   |
+   |  1 - 1 side
+   |  2 - 2 sides
+   |  3 - 1 side, double track
+   |  4 - 2 sides,double track
+   |
+   |  ? 1
+   |  and strike a key when ready
+   |  Aborted
+   |  ZB
+   |
+   |
+   |
+   |
+   |
+   |  color  auto   goto   list   run
+=== bas chctlc ZB  (steps reached: 2 of 2)
+   |  CALL FORMAT
+   |  Drive name? (A,B) a
+   |
+   |  1 - 1 side
+   |  2 - 2 sides
+   |  3 - 1 side, double track
+   |  4 - 2 sides,double track
+   |
+   |  ?
+   |  Aborted
+   |  ZB
+   |
+   |
+   |
+   |
+   |
+   |
+   |  color  auto   goto   list   run

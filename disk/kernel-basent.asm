@@ -622,6 +622,41 @@ nmc_lp:
                 inc     de
                 djnz    nmc_lp
                 ret
+; cr_chkdir -- FCLOSE writes a file's entry only if the entry at the FCB's root index (+25)
+; still carries the FCB's name. On the CF-3300, FCLOSE of a never-opened FCB answers $FF and
+; writes nothing unless the entry at index 0 (a fresh FCB's +25) has that name; then 0, and
+; the FCB's fields go there. Writing entry +25 whatever its name would zero another file's
+; cluster and size. in DE = the FCB; out CF = no such entry (or an I/O error), close_read's
+; $FF; else cr_dir's.
+; Evidence: evidence/bdosunop_run3.out.
+cr_chkdir:
+                push    de
+                ld      hl, 25
+                add     hl, de
+                ld      a, (hl)             ; the root index
+                call    root_pos            ; DE = its sector, HL = its offset
+                push    hl
+                call    rs_mbuf             ; the directory into FAT_MBUF: the data buffer keeps
+                pop     hl                  ; what WRSEQ left there (fat_dir_patch reads this sector again)
+                pop     de
+                ret     c
+                push    de
+                ld      bc, FAT_MBUF
+                add     hl, bc              ; HL -> the entry
+                ld      b, 11
+ccd_lp:
+                inc     de                  ; the FCB's name, +1..11
+                ld      a, (de)
+                cp      (hl)
+                inc     hl
+                scf
+                jr      nz, ccd_out         ; another name: not this file's entry
+                djnz    ccd_lp
+                or      a
+ccd_out:
+                pop     de
+                ret     c
+                jp      cr_dir
                 ds      $607B - $, $00
                 ret                     ; $607B: BDOS callback (spec §5.2)
 

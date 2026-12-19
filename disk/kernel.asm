@@ -242,6 +242,30 @@ msb_lp:
                 call    ms_close
                 pop     hl
                 jp      ms_iy2              ; BASIC's return word: past its own code for a device it lacks
+; dskio_verify -- with VERIFY on (VERIFY_F), read the sector just written back and hand its
+; result to the write, as the CF-3300 does (9 READs to 9 WRITEs measured; the count is what
+; matters, not the order). The data lands in this ROM's own page, so the stores are dropped.
+; Unmeasured: the CF-3300's answer when the read-back fails (here: that read's error).
+; CLEAN-ROOM: the published VERIFY function, the FDC's command register watched; no stock routine read.
+; in: HL = the buffer + 512 (fdc_write_phys's). out: Cy / A = the read's result; HL kept.
+dskio_verify:
+                ld      a, (VERIFY_F)
+                or      a
+                ret     z               ; off: Cy = 0
+                push    hl
+                ld      hl, (FDC_DEST)
+                push    hl
+                ld      hl, $4000           ; into this ROM: the bytes are dropped
+                ld      (FDC_DEST), hl
+                ld      iy, FDC_STATUS      ; from this ROM, whatever the write used
+                ld      hl, (FDC_LSEC)
+                call    lsec_chs        ; C / D / E for this sector again
+                call    fdc_read_phys
+                pop     hl
+                ld      (FDC_DEST), hl
+                pop     hl
+                ret
+
                 ds      $4E4B - $, $00  ; the $4E4B kernel veneer
                 ret                     ; $4E4B: a COMMAND.COM-load kernel entry, no body: returns at once
 ; --- the $F37D door: a 5-byte CALLF at $F331, as on the CF-3300 (oracle: evidence/door_probe.py; MSX2 TH CALLF) ---

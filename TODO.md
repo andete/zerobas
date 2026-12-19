@@ -6,7 +6,7 @@ technical rulings) are in [docs/roadmap.md](docs/roadmap.md); the history in [to
 archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `python3 tools/todo_items.py --new` /
 `--close`; cite an item by its file, never by a line of this page.
 
-## Open (186)
+## Open (185)
 
 ### TIER 1 (17)
 
@@ -59,7 +59,7 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [ ] **D-LOOPPROF — Where a plain statement's time goes: five measured levers** -> [D-LOOPPROF](todo/open/D-LOOPPROF.md) <!-- item:open/D-LOOPPROF -->
 - [ ] **D-GOSUBT5 — GOSUB's keyword-alone time regressed from 0.78x to 1.1x the VG-8020's** -> [D-GOSUBT5](todo/open/D-GOSUBT5.md) <!-- item:open/D-GOSUBT5 -->
 
-### TIER 6 (98)
+### TIER 6 (97)
 
 - [ ] **D-DATEDEL — DEL in the boot date prompt: C-BIOS's INLIN deletes where the references' does not** -> [D-DATEDEL](todo/open/D-DATEDEL.md) <!-- item:open/D-DATEDEL -->
 - [ ] **D-LPTFIELD — FIELD on a file opened to LPT: raises 61 (Bad file mode); the reference 5** -> [D-LPTFIELD](todo/open/D-LPTFIELD.md) <!-- item:open/D-LPTFIELD -->
@@ -148,7 +148,6 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [ ] **D-KWTIMESYMRACE — kwtime can die in 0 s on KeyError 'tokenise' when another unit rewrites .sym** -> [D-KWTIMESYMRACE](todo/open/D-KWTIMESYMRACE.md) <!-- item:open/D-KWTIMESYMRACE -->
 - [ ] **D-BADCLUSTER — A cluster chain past the volume loads empty, silently; the CF-3300 says Disk offline** -> [D-BADCLUSTER](todo/open/D-BADCLUSTER.md) <!-- item:open/D-BADCLUSTER -->
 - [ ] **D-DSKISECT — A sector past the disk's end: DSKI$ / DSKO$ error here, silent success on references** -> [D-DSKISECT](todo/open/D-DSKISECT.md) <!-- item:open/D-DSKISECT -->
-- [ ] **D-FMTKEYS — CALL FORMAT's keys: the references re-ask the drive and answer Bad parameter; zerobas does not** -> [D-FMTKEYS](todo/open/D-FMTKEYS.md) <!-- item:open/D-FMTKEYS -->
 - [ ] **D-SECBUF — SECBUF ($F34D) is 0 on zerobas DISK; the CF-3300 sets $EF95, the NMS 1200 $EF97** -> [D-SECBUF](todo/open/D-SECBUF.md) <!-- item:open/D-SECBUF -->
 - [ ] **D-TEMPD10 — Ten nested pending string temporaries: String formula too complex on VG-8020 only** -> [D-TEMPD10](todo/open/D-TEMPD10.md) <!-- item:open/D-TEMPD10 -->
 - [ ] **D-SYSBOOTERR — CALL SYSTEM with MSXDOS.SYS deleted: CF-3300 loops on Boot error; zerobas restarts** -> [D-SYSBOOTERR](todo/open/D-SYSBOOTERR.md) <!-- item:open/D-SYSBOOTERR -->
@@ -224,8 +223,9 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [ ] **Standing budget: spend up to 20 B of main page 1 on a measured divergence without asking** -> [X-STANDING-BUDGET-JOOST-2026-09-09](todo/open/X-STANDING-BUDGET-JOOST-2026-09-09.md) <!-- item:open/X-STANDING-BUDGET-JOOST-2026-09-09 -->
 - [ ] **The negative-EXP deviation is wider than §12.9 recorded, and it is deliberate** -> [X-THE-NEGATIVE-EXP-DEVIATION-IS-WIDER](todo/open/X-THE-NEGATIVE-EXP-DEVIATION-IS-WIDER.md) <!-- item:open/X-THE-NEGATIVE-EXP-DEVIATION-IS-WIDER -->
 
-## Done (206)
+## Done (207)
 
+- [x] **D-FMTKEYS — CALL FORMAT's keys: the references re-ask the drive and answer Bad parameter; zerobas does not** -> [D-FMTKEYS](todo/done/D-FMTKEYS.md) <!-- item:done/D-FMTKEYS -->
 - [x] **D-WRPASTEOF — a written sector that lies past the file's end is not read first, as both references** -> [D-WRPASTEOF](todo/done/D-WRPASTEOF.md) <!-- item:done/D-WRPASTEOF -->
 - [x] **D-BLKSECCACHE — RDBLK / WRBLK keep the last sector, as the CF-3300: GET and PUT at its speed** -> [D-BLKSECCACHE](todo/done/D-BLKSECCACHE.md) <!-- item:done/D-BLKSECCACHE -->
 - [x] **D-BUFINTEMPLATE — BUFIN (0Ah) has no template editing; the references keep the last line as a template** -> [D-BUFINTEMPLATE](todo/done/D-BUFINTEMPLATE.md) <!-- item:done/D-BUFINTEMPLATE -->

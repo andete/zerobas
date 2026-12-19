@@ -218,18 +218,34 @@ fmt_dos:
                 ld      bc,$1E00
                 ld      e,c
 ; fmt_dlg -- the dialogue, from either: HL = the key routine, DE / BC = the work area.
-; Keys as the CF-3300: a drive key (echoed), a choice 1..4 (echoed; other keys ignored --
-; unmeasured), any key to start (not echoed). The wording differs: "and strike a key when
-; ready" is the ROM's own swap prompt, the CF-3300 says "Strike a key when ready".
+; Keys as both references (evidence/AE_fmtkeys.out, MSX-DOS and CALL FORMAT alike): the drive key is echoed, and
+; one that is not A or B (either case) asks again on a new line; a choice 1..9 is echoed (other keys ignored); the
+; key to start is not echoed. B: the swap prompt comes before the format (DSK_CURDRV := 1, so the format drops
+; B:'s FAT image). Ctrl-C at any of the three: CR LF, "Aborted", and the return as after a format (A = 0, Cy =
+; 0) -- `A>` / `Ok` on the next line. The wording differs: "and strike a key when ready" is the ROM's own swap
+; prompt, the CF-3300 says "Strike a key when ready" (Joost's ruling, 2026-11-10).
 ; Out: Cy / A as DSKFMT.
 fmt_dlg:
                 ld      (FDC_DEST),hl       ; (free until DSKFMT runs)
                 push    de
                 push    bc
+fd_drive:
                 ld      hl,fmt_t_drive
                 call    fmt_pr
                 call    fmt_key
-                call    fmt_echo            ; the drive: one drive here, any key is A
+                cp      3
+                jr      z,fd_ab0            ; Ctrl-C
+                push    af
+                call    fmt_echo
+                pop     af
+                and     $DF                 ; either case
+                sub     'A'
+                cp      2
+                jr      c,fd_drv            ; A = 0 (A:) / 1 (B:)
+                call    dsb_nl
+                jr      fd_drive            ; any other key: asked again
+fd_drv:
+                push    af                  ; [the drive]
                 ld      hl,choice_txt - 2   ; CR LF, then the menu (whose own CR LF makes the blank line)
                 call    fmt_pr
                 ld      hl,fmt_t_q
@@ -239,23 +255,48 @@ fmt_dlg:
 ; Evidence: evidence/AE_fmtbad.out (MSX-DOS), evidence/AE_fmtbadbas.out (CALL FORMAT).
 fd_choice:
                 call    fmt_key
+                cp      3
+                jr      z,fd_ab1
                 cp      '1'
                 jr      c,fd_choice
                 cp      '9'+1
                 jr      nc,fd_choice
-                push    af
+                push    af                  ; [the choice]
                 call    fmt_echo
                 ld      hl,dsl_text_2 + 1   ; CR LF, "and strike a key when ready"
                 call    fmt_pr
-                call    fmt_key_nl          ; not echoed; then CR LF (the text stops at "ready")
+                call    fmt_key             ; not echoed
+                cp      3
+                jr      z,fd_ab2
+                pop     bc                  ; B = the choice
+                pop     af                  ; A = the drive
+                push    bc
+                or      a
+                call    nz,fd_swap          ; B: its prompt first, as both references
+                call    dsb_nl
                 pop     af
                 sub     '0'                 ; A = the choice
                 pop     bc
                 pop     hl
-                ld      d,0                 ; drive A
+                ld      d,0                 ; one physical drive: B: is A: with the other disk in
                 call    dskfmt_body
                 ret     c
                 ld      hl,fmt_t_done
+                jr      fmt_pr
+fd_ab2:         pop     af
+fd_ab1:         pop     af
+fd_ab0:         pop     bc
+                pop     de
+                ld      hl,fmt_t_abort      ; A = 0, Cy = 0 (fmt_pr's end)
+                jr      fmt_pr
+; fd_swap -- B: chosen (A = 1): unless the drive holds B: already, its swap prompt and a key, as drv_select's.
+fd_swap:
+                ld      hl,DSK_CURDRV
+                cp      (hl)
+                ret     z
+                ld      (hl),a
+                call    dsl_say
+                jp      fmt_key_nl
 ; fmt_pr -- print the 0-terminated string at HL (conout_emit_e: the BIOS paged in by
 ; itself, so from BASIC and from MSX-DOS alike). Out: CF = 0.
 fmt_pr:
@@ -268,41 +309,7 @@ fmt_pr:
                 jr      fmt_pr
 fmt_t_drive:    db      "Drive name? (A,B) ",0
 fmt_t_done:     db      "Format complete",13,10,0
-; cr_chkdir -- FCLOSE writes a file's entry only if the entry at the FCB's root index (+25)
-; still carries the FCB's name. On the CF-3300, FCLOSE of a never-opened FCB answers $FF and
-; writes nothing unless the entry at index 0 (a fresh FCB's +25) has that name; then 0, and
-; the FCB's fields go there. Writing entry +25 whatever its name would zero another file's
-; cluster and size. in DE = the FCB; out CF = no such entry (or an I/O error), close_read's
-; $FF; else cr_dir's.
-; Evidence: evidence/bdosunop_run3.out.
-cr_chkdir:
-                push    de
-                ld      hl, 25
-                add     hl, de
-                ld      a, (hl)             ; the root index
-                call    root_pos            ; DE = its sector, HL = its offset
-                push    hl
-                call    rs_mbuf             ; the directory into FAT_MBUF: the data buffer keeps
-                pop     hl                  ; what WRSEQ left there (fat_dir_patch reads this sector again)
-                pop     de
-                ret     c
-                push    de
-                ld      bc, FAT_MBUF
-                add     hl, bc              ; HL -> the entry
-                ld      b, 11
-ccd_lp:
-                inc     de                  ; the FCB's name, +1..11
-                ld      a, (de)
-                cp      (hl)
-                inc     hl
-                scf
-                jr      nz, ccd_out         ; another name: not this file's entry
-                djnz    ccd_lp
-                or      a
-ccd_out:
-                pop     de
-                ret     c
-                jp      cr_dir
+fmt_t_abort:    db      13,10,"Aborted",0
     IF (BDOS_WRBYTES + 4 - BDOS_WRCLUS - 11) or (BDOS_WRFIRST - BDOS_WRCLUS - 2) or (BDOS_WRSECIDX - BDOS_WRCLUS - 4) or (BDOS_WRBUFLEN - BDOS_WRCLUS - 5)
                 db      WR_RESET_NEEDS_WRCLUS_TO_WRBYTES_CONTIGUOUS
     ENDIF
@@ -359,30 +366,6 @@ cc_prn:         sub     $0E                 ; ^N 0, ^P 2 (no borrow: CF = 0)
                 rra                         ; ^N 0, ^P 1 -- the CF-3300's values
                 ld      (PRN_ECHO), a
                 jp      ed_key
-; dskio_verify -- with VERIFY on (VERIFY_F), read the sector just written back and hand its
-; result to the write, as the CF-3300 does (9 READs to 9 WRITEs measured; the count is what
-; matters, not the order). The data lands in this ROM's own page, so the stores are dropped.
-; Unmeasured: the CF-3300's answer when the read-back fails (here: that read's error).
-; CLEAN-ROOM: the published VERIFY function, the FDC's command register watched; no stock routine read.
-; in: HL = the buffer + 512 (fdc_write_phys's). out: Cy / A = the read's result; HL kept.
-dskio_verify:
-                ld      a, (VERIFY_F)
-                or      a
-                ret     z               ; off: Cy = 0
-                push    hl
-                ld      hl, (FDC_DEST)
-                push    hl
-                ld      hl, $4000           ; into this ROM: the bytes are dropped
-                ld      (FDC_DEST), hl
-                ld      iy, FDC_STATUS      ; from this ROM, whatever the write used
-                ld      hl, (FDC_LSEC)
-                call    lsec_chs        ; C / D / E for this sector again
-                call    fdc_read_phys
-                pop     hl
-                ld      (FDC_DEST), hl
-                pop     hl
-                ret
-
 ; --- the subslots are the host's, not "RAM 0, disk ROM 1" ---------------------
 ; On C-BIOS MSX2 the RAM is subslot 2 (3-0 is the sub ROM); on MSX2+ the disk ROM sits in 3-3
 ; (3-1 is the music ROM). These patch the installed RAM copies of the page-1 switches with the

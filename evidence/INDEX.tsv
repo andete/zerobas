@@ -413,6 +413,7 @@ evidence/AE_fix3_close_after.out	b51907e14cfe				unknown
 evidence/AE_fix3_wild_after.out	3f50cef97800				unknown	
 evidence/AE_fmtbad.out	e77e2f379b92	evidence/fmtbad_probe.py	> evidence/AE_fmtbad.out		stated	file
 evidence/AE_fmtbadbas.out	e77e2f379b92	evidence/fmtbadbas_probe.py	> evidence/AE_fmtbadbas.out		stated	file
+evidence/AE_fmtkeys.out		evidence/fmtkeys_probe.py	> evidence/AE_fmtkeys.out; MODE=bas CASES="drvC drvb drvctlc keyctlc chctlc" python3 -u evidence/fmtkeys_probe.py >> evidence/AE_fmtkeys.out		stated	file
 evidence/AE_fray_s3race.out	d2c26b0ba41e	scratchpad/fray_calls_probe.py			stated	file
 evidence/AE_fre2.out	923e79063acc				unknown	
 evidence/AE_frestr_both.out	9f161b336f44				unknown	
@@ -3054,6 +3055,7 @@ evidence/fmtbadbas_probe.py	e77e2f379b92				n/a
 evidence/fmtdos_bootknife.out	8c7b9fd9976e				unknown	
 evidence/fmtfill_after.out	8c7b9fd9976e				unknown	
 evidence/fmtfill_ref.out	8c7b9fd9976e	scratchpad/fmt_fillmap.py			stated	file
+evidence/fmtkeys_probe.py					n/a	
 evidence/fmttrace.out	2c7f4340762c	fmttrace_probe.py			inferred	cite:docs/TODO-done.md
 evidence/fmtwp_pc.py	dbeb9e94246c				n/a	
 evidence/fnalias2_aliasprobe_after.out	42cbbcf96eaa				unknown	
