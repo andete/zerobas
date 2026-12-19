@@ -90,7 +90,7 @@ flowchart LR
 
 Evidence: [AE_basbdos.out](https://github.com/andete/zerobas/blob/cbcbd13f1025/evidence/AE_basbdos.out) (the kernel entries the CF-3300's Disk BASIC enters),
 [AE_basbdos_regs.out](https://github.com/andete/zerobas/blob/867ba1198182/evidence/AE_basbdos_regs.out) (their registers and the FCB), and
-[AE_printspeed.out](https://github.com/andete/zerobas/blob/f761e746141e/evidence/AE_printspeed.out) (the times, against the CF-3300).
+[AE_printspeed.out](https://github.com/andete/zerobas/blob/785358002b3b/evidence/AE_printspeed.out) (the times, against the CF-3300).
 
 SAVE ([H.BINS](../hooks/H.BINS.md)) and BSAVE write as the CF-3300's Disk BASIC does: the marker (and BSAVE's
 header) through the record in one WRBLK, then one WRBLK of the whole program or RAM straight from its place; BSAVE ,S

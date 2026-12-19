@@ -23,7 +23,7 @@ even when the boot sector holds a good BPB ([unformatted disks](https://github.c
 disk-error handler is asked first, with C = 0Ah, B = the byte and A = the drive: COMMAND.COM prints "Unsupported
 media type error reading drive A", as on the VG-8020 and the NMS 8250. The CF-3300 passes 0Ch, "Disk error" with
 the Abort / Retry / Ignore question; where the references split, ours follows the VG-8020
-([DIR on an all-zero disk](../../../evidence/AE_dirzerodos.out)).
+([DIR on an all-zero disk](https://github.com/andete/zerobas/blob/afafe56aa432/evidence/AE_dirzerodos.out)).
 
 | Media ID | Sides | Tracks | Sectors a track | Sectors a cluster | Sectors a FAT | Root entries |
 |---|---|---|---|---|---|---|
