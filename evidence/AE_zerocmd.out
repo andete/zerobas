@@ -1,0 +1,31 @@
+# command: python3 -u evidence/zerocmd_probe.py > evidence/AE_zerocmd.out
+# describe: cbios-disk-rom-4-238-gdfe5c84df
+# machines: National_CF-3300, Philips_VG_8020_HBDF1, C-BIOS_MSX1_EU_REPACK_DISK
+# 0/2 = logical sector 1 (the media byte); 0/8 = logical sector 7 (the root's first).
+== National_CF-3300
+dir ['A>DIR', 'Disk error reading drive A', 'Abort, Retry, Ignore? ÿ']
+     FDC: 82:0/2@0.00 D0:0/2@0.17
+ans ['Abort, Retry, Ignore? A', 'A>', 'A>ÿ']
+     FDC: none
+cmd1 ['A>XYZ', 'Disk error reading drive A', 'Abort, Retry, Ignore? ÿ']
+     FDC: 82:0/2@0.00 D0:0/2@0.19
+cmd2 ['Abort, Retry, Ignore? Z', 'Abort, Retry, Ignore?', 'Abort, Retry, Ignore? ÿ']
+     FDC: none
+== Philips_VG_8020_HBDF1
+dir ['Unsupported media type error reading dri', 've A', 'A>ÿ']
+     FDC: 82:0/2@0.00 D0:0/2@0.18
+ans ['A>A', 'Bad command or file name', 'A>ÿ']
+     FDC: 82:0/8@0.00 D0:0/8@0.12
+cmd1 ['A>XYZ', 'Bad command or file name', 'A>ÿ']
+     FDC: none
+cmd2 ['A>XYZ', 'Bad command or file name', 'A>ÿ']
+     FDC: none
+== C-BIOS_MSX1_EU_REPACK_DISK
+dir ['Unsupported media type error reading dri', 've A', 'A>ÿ']
+     FDC: 80:0/2@0.00
+ans ['Unsupported media type error reading dri', 've A', 'A>ÿ']
+     FDC: 80:0/2@0.00
+cmd1 ['Unsupported media type error reading dri', 've A', 'A>ÿ']
+     FDC: 80:0/2@0.00
+cmd2 ['Unsupported media type error reading dri', 've A', 'A>ÿ']
+     FDC: 80:0/2@0.00

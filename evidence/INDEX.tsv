@@ -231,7 +231,7 @@ evidence/AE_dh2_dosmode3.out	321488ad0a16				unknown
 evidence/AE_dim_bisect.out	01ff87cb2a3d	evidence/autodim_edge_probe.py			inferred	cite:basic/sysvars.inc
 evidence/AE_dirsnext.out	df285ffaec19	evidence/dirsnext_probe.py	> evidence/AE_dirsnext.out	National_CF-3300,Philips_VG_8020_HBDF1,C-BIOS_MSX1_EU_REPACK_DISK	stated	file
 evidence/AE_dirtag.out	513637729315	evidence/dirtag_probe.py	> evidence/AE_dirtag.out	National_CF-3300	stated	file
-evidence/AE_dirzerodos.out		evidence/dirzerodos_probe.py	> evidence/AE_dirzerodos.out	National_CF-3300,Philips_VG_8020_HBDF1,C-BIOS_MSX1_EU_REPACK_DISK	stated	file
+evidence/AE_dirzerodos.out	afafe56aa432	evidence/dirzerodos_probe.py	> evidence/AE_dirzerodos.out	National_CF-3300,Philips_VG_8020_HBDF1,C-BIOS_MSX1_EU_REPACK_DISK	stated	file
 evidence/AE_disk_perhook.out	26adfa877475				unknown	
 evidence/AE_disk_reach.out	26adfa877475				unknown	
 evidence/AE_disk_sizemap.out	26adfa877475				unknown	
@@ -1409,6 +1409,7 @@ evidence/AE_xwv_msx2.out	886adf164543	xwv_decode.py			inferred	cite:docs/msx2/su
 evidence/AE_xwv_msx2_decoded.out	63208edcf607	xwv_decode.py			inferred	cite:docs/msx2/sub/VDPSTA.md
 evidence/AE_zbnms_boot.out	2b7a6f6cd4ff	tools/install-foreign-machines.py			stated	file
 evidence/AE_zbnms_nulo.out	35315b446c88	scratchpad/xchanload.py			stated	file
+evidence/AE_zerocmd.out		evidence/zerocmd_probe.py	> evidence/AE_zerocmd.out	National_CF-3300,Philips_VG_8020_HBDF1,C-BIOS_MSX1_EU_REPACK_DISK	stated	file
 evidence/AE_zerodisk.out	e419a0370bc7	evidence/zerodisk_probe.py		National_CF-3300	stated	file
 evidence/ALLOCIXIY_run.out	6364c6156f1f	probes/disk/disk_bdos_acceptance.py	--dos-disk <MSX-DOS disk> --only ALLOCIXIY	both	stated	file
 evidence/AL_k1.out	0935b33ab96b	tools/install-repack-machine.py	--merged build/zerobas-main-eu.rom --disk-rom build/disk.rom \		stated	file
@@ -2677,7 +2678,7 @@ evidence/dimedge_scan_131o.out	14428e411109	evidence/dimedge_scan.py			inferred	
 evidence/dimedge_scan_pre.out	14428e411109	evidence/dimedge_scan.py			inferred	name
 evidence/dirsnext_probe.py	df285ffaec19				n/a	
 evidence/dirtag_probe.py	513637729315				n/a	
-evidence/dirzerodos_probe.py					n/a	
+evidence/dirzerodos_probe.py	afafe56aa432				n/a	
 evidence/disjoint_scout.py	572250ba5e29				n/a	
 evidence/disk-carve-scout-2026-12-08.md	a4fdeb91d66c				n/a	
 evidence/disk-rom-budget.md	26adfa877475				n/a	
@@ -4976,4 +4977,5 @@ evidence/xwv_decode.py	886adf164543				n/a
 evidence/y192_knife.py	66ddb705295a				n/a	
 evidence/y192_proof.py	66ddb705295a				n/a	
 evidence/zbnms_trace.py	2b7a6f6cd4ff				n/a	
+evidence/zerocmd_probe.py					n/a	
 evidence/zerodisk_probe.py	e419a0370bc7				n/a	
