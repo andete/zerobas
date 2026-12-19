@@ -50,7 +50,7 @@ answered by those calls without the disk. A failed open frees the block again an
 
 ## Evidence
 
-[Wildcard names](https://github.com/andete/zerobas/blob/3f50cef97800/scratchpad/AE_fix3_wild_after.out) · [The hook sequence](https://github.com/andete/zerobas/blob/81153c8e3088/scratchpad/AE_chanall_ref.out) · [the returns](https://github.com/andete/zerobas/blob/eeaeb8addf9f/scratchpad/AE_chanret_ref.out) · [append](https://github.com/andete/zerobas/blob/81801632947e/scratchpad/AE_append_ref.out) · [device names](../../../evidence/AE_opendev.out) · [the kernel calls the CF-3300's Disk BASIC makes](../../../evidence/AE_basbdos.out)
+[Wildcard names](https://github.com/andete/zerobas/blob/3f50cef97800/scratchpad/AE_fix3_wild_after.out) · [The hook sequence](https://github.com/andete/zerobas/blob/81153c8e3088/scratchpad/AE_chanall_ref.out) · [the returns](https://github.com/andete/zerobas/blob/eeaeb8addf9f/scratchpad/AE_chanret_ref.out) · [append](https://github.com/andete/zerobas/blob/81801632947e/scratchpad/AE_append_ref.out) · [device names](https://github.com/andete/zerobas/blob/2eb09f666b9f/evidence/AE_opendev.out) · [the kernel calls the CF-3300's Disk BASIC makes](https://github.com/andete/zerobas/blob/cbcbd13f1025/evidence/AE_basbdos.out)
 
 ## Not yet measured
 
