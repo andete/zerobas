@@ -22,7 +22,7 @@ Closes a file: the last data, the directory entry, the block freed.
 
 ## Behaviour
 
-An output file gets its closing Ctrl-Z, its partial last record and its directory entry (size, first cluster, date); a random file its entry. If writing an output file's last data or entry fails (a full disk, a write-protected
+An output file gets its closing Ctrl-Z, its partial last record and its directory entry (size, first cluster, date); a random file its entry if it was written since the open. The entry is written by the kernel's [FCLOSE](../bdos/FCLOSE.md), as on the CF-3300, so a file only read, or a device, writes nothing. If writing an output file's last data or entry fails (a full disk, a write-protected
 one), the error is raised with the file left open as a **random** file (+0 = 4): PRINT # to it is then Bad file
 mode, and the next CLOSE writes only its entry, so it stays on the disk with length 0. The NMS 1200 and the
 CF-3300 both do this.
@@ -34,7 +34,8 @@ The disk's own (Disk full, 66; Disk write protected, 68), as above.
 ## Our implementation
 
 `ms_ntfl` in [disk/kernel-chanout.asm](../../kernel-chanout.asm). It makes an output block random before the flush,
-so a failing flush leaves exactly that.
+so a failing flush leaves exactly that; the entry goes through FCLOSE (`bdos_close`), whose name check ignores case:
+Disk BASIC's FCB keeps the name as typed.
 
 ## Evidence
 

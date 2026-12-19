@@ -646,8 +646,9 @@ cr_chkdir:
                 add     hl, bc              ; HL -> the entry
                 ld      b, 11
 ccd_lp:
-                inc     de                  ; the FCB's name, +1..11
-                ld      a, (de)
+                inc     de                  ; the FCB's name, +1..11, in any case: Disk BASIC's FCB keeps the
+                ld      a, (de)             ; typed case, and the CF-3300's CLOSE of `out.txt` writes its entry
+                call    toupper
                 cp      (hl)
                 inc     hl
                 scf

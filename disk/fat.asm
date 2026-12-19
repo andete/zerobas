@@ -6,7 +6,7 @@
 ; BDOS sequential write (wrseq_body), the random-record reader (rnd_parse,
 ; fat_rand_get), FOPEN (fopen_fill_body), rename (fr_entry, fren_*), absolute
 ; sector read/write (rdabs_body, wrabs_body), getdpb, the FDC command's
-; data phase (fdc_xfer), the INPUT-channel record reader (din_open, din_fill
+; data phase (fdc_xfer), the INPUT-channel record reader (din_open_fcb, din_fill
 ; and friends), the boot-time date prompt (boot_date), the 8.3 file-name
 ; parser for BASIC statements (fb_fname, fb_fstr, fb_83), the canonical-address
 ; jump veneers for several BDOS entries (k_4775, k_4788, k_4793 ...), and the
@@ -486,11 +486,10 @@ fx_out:
 ; k47b2_nextbyte): no re-mount, no re-find, the chain walked from the FCB's
 ; running cluster, 256 B a refill.
 
-; din_open -- the found file's INPUT state into the FCB at IX (OPEN FOR INPUT, and
-; ASCII LOAD / MERGE on FCB #0): +26 the first cluster, +16..19 the size, the block's
-; read-ahead cleared and +6 at the last index, then one byte read ahead. Clobbers A, BC, DE, HL.
-din_open:
-                call    fs_copy             ; +26 := the first cluster, +16..19 := the size
+; din_open_fcb -- an INPUT open after FOPEN filled the FCB at IX (OPEN FOR INPUT, and ASCII LOAD / MERGE on
+; FCB #0): the block's read-ahead cleared and +6 at the last index, then one byte read ahead. Clobbers A, BC,
+; DE, HL.
+din_open_fcb:
                 call    din_take            ; nothing held (HL = its cell)
                 inc     hl
                 inc     hl

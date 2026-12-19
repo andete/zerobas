@@ -212,12 +212,6 @@ set_hl_first:                               ; (dk_clus: HL = FWR_FIRST)
                 ld      (ix+DOUT_FIRST+1), h
                 ret
 
-; ix_fwr_first -- FWR_FIRST := the row's DOUT_FIRST (HL = it).
-ix_fwr_first:
-                ld      l,(ix+DOUT_FIRST)
-                ld      h,(ix+DOUT_FIRST+1)
-                ld      (FWR_FIRST),hl
-                ret
 ; ms_bins -- H.BINS, SAVE tokenised. Contract: disk/docs/hooks/H.BINS.md. The file is $FF, then the text from
 ; TXTTAB up to VARTAB (its $0000 end link included). HL kept.
 ms_bins:

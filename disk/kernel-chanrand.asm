@@ -17,9 +17,6 @@
 ; hfr_copy -- the FCB's +16..19 := FAT_FILESIZE, the whole 32-bit size. hk_finp calls it, then reads
 ; one ahead before hfm_ok.
 ; Evidence: evidence/fieldram_run.out.
-; fs_copy -- set_first, then hfr_copy: the found file's first cluster and size into the FCB.
-fs_copy:
-                call    set_first
 hfr_copy:
                 ld      de, FAT_FILESIZE
 ; fcb16_de -- the FCB's +16..19 := the 4 bytes at DE. Clobbers BC, DE, HL.

@@ -911,11 +911,10 @@ st_de_inc:
 ; its true byte count (DIRENT_FILESIZE) and first cluster (DIRENT_FIRSTCLUS), and
 ; date it as the CF-3300 dates a written file (dir_stamp_date).
 ;   out: Cy = 0 ok, Cy = 1 = I/O error
-; Then the FAT: img_flush writes a dirty image back (every copy, each read back) right
-; after the entry, in the CF-3300's order at a CLOSE and a SAVE (directory sector, then
-; FAT copy 1, then copy 2). Every caller is an operation's end: CLOSE (hcc_entry),
-; SAVE / BSAVE / SAVE ,A (fat_io_close; sav_full; dwr_fail's disk-full stamp), COPY
-; (hkc_fin), FCLOSE (cr_dir). img_flush reads back into SECTOR_BUF only, so the
+; Then the FAT: img_flush writes a dirty image back (every copy) right after the entry,
+; in the CF-3300's order at a CLOSE and a SAVE (directory sector, then FAT copy 1, then
+; copy 2). Every caller is an operation's end: SAVE / BSAVE (fat_io_close; sav_full),
+; COPY (hkc_fin), FCLOSE (cr_dir: BASIC's CLOSE too, and SAVE ,A's disk-full stamp). The
 ; directory sector stays in FAT_MBUF for the callers that patch it again (close_read,
 ; hkc_fin). A failed entry write skips the FAT (the image stays dirty: the next flush
 ; writes it).

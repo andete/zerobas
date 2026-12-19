@@ -1,0 +1,80 @@
+# command: python3 -u evidence/opendev_probe.py > evidence/AE_opendev.out
+== CF-3300
+# describe: cbios-disk-rom-4-210-g70b50162a-dirty
+# machines: National_CF-3300
+  1 OPEN "CON" FOR OUTPUT AS 1:PRINT #1,"HELLO":CLOSE 1:PRINT "[A]"
+      | HELLO
+      | [A]
+      | Ok
+      disk: no CON / NUL entry
+  2 OPEN "NUL" FOR OUTPUT AS 1:PRINT #1,"X":CLOSE 1:PRINT "[B]"
+      | [B]
+      | Ok
+      disk: no CON / NUL entry
+  3 OPEN "NUL" FOR INPUT AS 1:PRINT "EOF";EOF(1):CLOSE 1:PRINT "[C]"
+      | EOF-1
+      | [C]
+      | Ok
+      disk: no CON / NUL entry
+  4 OPEN "NUL" AS 1 LEN=16:PUT 1,1:CLOSE 1:PRINT "[D]"
+      | [D]
+      | Ok
+      disk: no CON / NUL entry
+  5 OPEN "CON.TXT" FOR OUTPUT AS 1:PRINT #1,"Y":CLOSE 1:PRINT "[E]"
+      | Y
+      | [E]
+      | Ok
+      disk: no CON / NUL entry
+== VG-8020+NMS1200
+  1 OPEN "CON" FOR OUTPUT AS 1:PRINT #1,"HELLO":CLOSE 1:PRINT "[A]"
+      | HELLO
+      | [A]
+      | Ok
+      disk: no CON / NUL entry
+  2 OPEN "NUL" FOR OUTPUT AS 1:PRINT #1,"X":CLOSE 1:PRINT "[B]"
+      | [B]
+      | Ok
+      disk: no CON / NUL entry
+  3 OPEN "NUL" FOR INPUT AS 1:PRINT "EOF";EOF(1):CLOSE 1:PRINT "[C]"
+      | EOF-1
+      | [C]
+      | Ok
+      disk: no CON / NUL entry
+  4 OPEN "NUL" AS 1 LEN=16:PUT 1,1:CLOSE 1:PRINT "[D]"
+      | [D]
+      | Ok
+      disk: no CON / NUL entry
+  5 OPEN "CON.TXT" FOR OUTPUT AS 1:PRINT #1,"Y":CLOSE 1:PRINT "[E]"
+      | Y
+      | [E]
+      | Ok
+      disk: no CON / NUL entry
+== zerobas
+  1 OPEN "CON" FOR OUTPUT AS 1:PRINT #1,"HELLO":CLOSE 1:PRINT "[A]"
+      | HELLO
+      | [A]
+      | ZB
+      disk: no CON / NUL entry
+  2 OPEN "NUL" FOR OUTPUT AS 1:PRINT #1,"X":CLOSE 1:PRINT "[B]"
+      | [B]
+      | ZB
+      disk: no CON / NUL entry
+  3 OPEN "NUL" FOR INPUT AS 1:PRINT "EOF";EOF(1):CLOSE 1:PRINT "[C]"
+      | EOF-1
+      | [C]
+      | ZB
+      disk: no CON / NUL entry
+  4 OPEN "NUL" AS 1 LEN=16:PUT 1,1:CLOSE 1:PRINT "[D]"
+      | [D]
+      | ZB
+      disk: no CON / NUL entry
+  5 OPEN "CON.TXT" FOR OUTPUT AS 1:PRINT #1,"Y":CLOSE 1:PRINT "[E]"
+      | Y
+      | [E]
+      | ZB
+      disk: no CON / NUL entry
+refcache: 10 hit, 5 miss, 5 stored
+
+# BEFORE (zerobas 70b50162a, the same probe run earlier today, screen and disk only): OPEN of CON / NUL / CON.TXT
+# made disk files named CON, NUL and CON.TXT (nothing printed for case 1 and 5); case 3 said File not found.
+# AFTER (OPEN through FMAKE / FOPEN, whose dev_open answers a device name): the rows above, as both references.

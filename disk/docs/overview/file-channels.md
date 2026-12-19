@@ -77,10 +77,15 @@ bytes still in the record). WRBLK writes the bytes at the random record, advance
 and allocates clusters as it goes; CLOSE then writes the directory entry and the FAT, the CF-3300's order. Disk
 BASIC and MSX-DOS programs share the one writer.
 
+OPEN and CLOSE are the kernel's too: OPEN makes the file with [FMAKE](../bdos/FMAKE.md) (output, SAVE, a new random
+file) or opens it with [FOPEN](../bdos/FOPEN.md) (input, append, an existing random file), then sets the record size to
+1; CLOSE ends with [FCLOSE](../bdos/FCLOSE.md). A device name (CON, NUL, ...) therefore opens the device, as on
+both references.
+
 ```mermaid
 flowchart LR
     A["record full"] --> B["DTA := the record"] --> C["WRBLK: FCB, 256"]
-    E["CLOSE"] --> F["WRBLK: the rest"] --> G["directory entry"] --> H["FAT"]
+    E["CLOSE"] --> F["WRBLK: the rest"] --> G["FCLOSE: directory entry, FAT"]
 ```
 
 Evidence: [AE_basbdos.out](https://github.com/andete/zerobas/blob/cbcbd13f1025/evidence/AE_basbdos.out) (the kernel entries the CF-3300's Disk BASIC enters),

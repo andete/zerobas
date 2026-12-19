@@ -51,5 +51,17 @@
         "0 free" and answered A = 1. fat_count_upto's CF now means the failed mount only (fcf_count ends CF = 0),
         and WRBLK answers it A = 2, as a read failure while positioning now is too. (Open question, not
         measured: DSKF with the disk gone answers 0 here, from the same count.)
-      ➡️ NEXT: OPEN / CLOSE through
-        FMAKE / FOPEN / FCLOSE; then D-BUFINTEMPLATE on the freed room.
+      ✅ **SLICE 3 (2026-12-19): OPEN / CLOSE are FMAKE / FOPEN / FCLOSE.** msn_open makes the file with
+        bdos_create_body (output, SAVE, a new random file: an old file's chain is freed first, as FMAKE frees it)
+        or opens it with fopen_fill_body (input, append, an existing random file), then RS := 1 (FOPEN clears +14
+        and puts its record count in +15); CLOSE and SAVE ,A's disk-full stamp end with bdos_close. Gone:
+        hcc_entry, close_size_upd, msn_made, ix_fwr_first, din_open's own copy, fs_copy.
+        🐛 Fixed by it: OPEN of a device name made a disk FILE (CON, NUL, CON.TXT) where both references open the
+        device: PRINT # to CON prints, NUL input is at EOF at once, nothing on the disk (evidence/AE_opendev.out,
+        CF-3300 and VG-8020 + NMS 1200; dev_open answers it now).
+        FCLOSE's name check (cr_chkdir) now ignores case: Disk BASIC's FCB keeps the typed name (`out.txt`; the
+        open check stays case-sensitive, as measured), and the CF-3300's CLOSE of it writes the entry.
+        Behaviour change, the CF-3300's: a random file only read writes no entry at CLOSE (FCLOSE's "written" bit).
+        Suites: tests 111, Disk BASIC acceptance 35/35, BDOS acceptance, the disk and console probes, FORMAT,
+        spec-live green.
+      ➡️ NEXT: the other BASIC statements with an engine of their own -- see D-BASDUP.

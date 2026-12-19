@@ -269,30 +269,9 @@ dwr_fail:
                 pop     de
                 or      a
                 sbc     hl,de
-                call    z,hcc_entry         ; FCB #0 only, not a numbered file (its DSKIO clears the code)
+                call    z,bdos_close        ; FCB #0 only, not a numbered file (DE = it; its DSKIO clears the code)
                 ld      a,66
                 jp      hk_err_exit
-
-; hcc_entry -- the directory entry of the file the FCB at IX holds: +25 the root index (msn_made) ->
-; FWR_DIRSEC / DIROFF, +26 the first cluster -> FWR_FIRST, then the size (+16..19) and fat_dir_update
-; (close_size_upd; it dates the entry as the CF-3300 dates a written file). CF = a failed write, A $FF.
-hcc_entry:
-                call    dbuf_flush          ; a held half-sector record goes out before the entry, as the CF-3300 orders them
-                call    root_pos_ix
-                ld      (FWR_DIRSEC),de
-                ld      (FWR_DIROFF),hl
-                call    ix_fwr_first
-                push    ix
-                pop     hl
-; close_size_upd -- HL = the channel (the size at +16..19 as in an FCB): out CF = fat_dir_update failed
-; (A = $FF), else A = $00.
-close_size_upd:
-                ld      de,16
-                add     hl,de
-                call    to_wrbytes
-                call    fat_dir_update      ; write true size + first cluster
-                sbc     a,a                 ; A = $00 success / $FF failure
-                ret
 
 root_pos_ix:
                 ld      a, (ix+25)
@@ -399,26 +378,33 @@ msn_open:
                 ld      (hl),e
                 inc     hl
                 ld      (hl),d
-                call    ff_name
-                jr      c,msn_out           ; a new file: made as an output one; an old one is kept
-                call    fs_copy             ; LOF
-                jr      msn_made
-msn_ap:
-                call    ff_name             ; APPEND: the file must exist
-                jr      c,msn_nf
-                call    msn_app
-                jr      msn_made
+                call    msn_fopen
+                ret     z                   ; an old file (or a device) is kept
+                ; a new file: made as an output one
 msn_out:
                 push    ix
-                pop     hl
-                inc     hl
-                call    fat_dir_create      ; HL = the 8.3 name; make or truncate
-                jr      c,msn_io
-; msn_made -- the root index of the entry fat_dir_create / fat_find just located (FWR_DIRSEC/FWR_DIROFF)
-; into the FCB's +25, for CLOSE's stamp, where the CF-3300 keeps it (measured).
-msn_made:
-                call    dir_index_fwr
-                ld      (ix+25),a
+                pop     de
+                call    bdos_create_body    ; FMAKE: an old file's chain freed, the entry made or truncated
+                or      a
+                jr      nz,msn_io
+                jr      msn_rs
+msn_ap:
+                call    msn_fopen           ; APPEND: the file must exist
+                jr      nz,msn_nf
+                bit     7,(ix+24)
+                ret     nz                  ; a device: nothing to resume
+                jp      msn_app
+; msn_fopen -- FOPEN of the row's FCB, as the CF-3300's Disk BASIC opens an existing file (a device name is
+; answered without the disk); then the record size 1 (FOPEN clears +14 and puts its record count in +15).
+; Out: Z = opened, NZ = no such file. IX = the row.
+msn_fopen:
+                push    ix
+                pop     de
+                call    fopen_fill_body
+msn_rs:
+                ld      (ix+14),1
+                ld      (ix+15),0
+                or      a
                 ret
 ; msn_nf / msn_io -- a failed open: the block is closed again (+0 := 0, PTRFIL := 0) before the error, so the name is not
 ; "open" afterwards (KILL, NAME, a second OPEN: File not found on the CF-3300, not 64 / 54). msn_io is a disk
@@ -434,9 +420,9 @@ msn_fail:
                 pop     af
                 jp      hk_err_exit
 msn_in:
-                call    ff_name
-                jr      c,msn_nf
-                call    din_open            ; +3 := the first byte
+                call    msn_fopen
+                jr      nz,msn_nf
+                call    din_open_fcb        ; +3 := the first byte (FOPEN filled the size and the chain)
                 call    din_held
                 ld      b,(hl)
                 ld      a,b
@@ -539,7 +525,9 @@ msc_rnd:
                 ei
                 call    ms_row              ; random: the entry only
 msc_ent:
-                call    hcc_entry           ; the directory entry, then the FAT
+                push    ix
+                pop     de
+                call    bdos_close          ; FCLOSE: the directory entry, then the FAT (CF = a failure)
                 jp      hkd_chk             ; a failure raises the pending disk code
 
 

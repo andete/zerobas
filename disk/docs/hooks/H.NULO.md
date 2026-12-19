@@ -31,6 +31,10 @@ position, so the next byte overwrites the closing Ctrl-Z.
 
 For a LOAD the exit also has B = the byte read ahead and DE = the file's length.
 
+A device name opens the device, not a file: `OPEN "CON" FOR OUTPUT` prints what PRINT # sends, `OPEN "NUL"` takes
+it, and NUL opened for input is at its end at once (`EOF(1)` = -1). `CON.TXT` is CON too. Nothing reaches the
+disk. Both references do this ([the device names](../overview/devices.md)).
+
 ## Errors
 
 The open's errors (a missing file opened for input: "File not found", 53), raised through ERROR. A name with
@@ -39,11 +43,14 @@ block first, as the references do.
 
 ## Our implementation
 
-`ms_nulo` in [disk/kernel-chanout.asm](../../kernel-chanout.asm). A failed open frees the block again and raises the error.
+`ms_nulo` in [disk/kernel-chanout.asm](../../kernel-chanout.asm). It opens the channel's FCB through the kernel, as the
+CF-3300's Disk BASIC does: [FMAKE](../bdos/FMAKE.md) for output, SAVE and a new random file,
+[FOPEN](../bdos/FOPEN.md) for input, append and an existing random file; then the record size is 1. A device name is
+answered by those calls without the disk. A failed open frees the block again and raises the error.
 
 ## Evidence
 
-[Wildcard names](https://github.com/andete/zerobas/blob/3f50cef97800/scratchpad/AE_fix3_wild_after.out) · [The hook sequence](https://github.com/andete/zerobas/blob/81153c8e3088/scratchpad/AE_chanall_ref.out) · [the returns](https://github.com/andete/zerobas/blob/eeaeb8addf9f/scratchpad/AE_chanret_ref.out) · [append](https://github.com/andete/zerobas/blob/81801632947e/scratchpad/AE_append_ref.out)
+[Wildcard names](https://github.com/andete/zerobas/blob/3f50cef97800/scratchpad/AE_fix3_wild_after.out) · [The hook sequence](https://github.com/andete/zerobas/blob/81153c8e3088/scratchpad/AE_chanall_ref.out) · [the returns](https://github.com/andete/zerobas/blob/eeaeb8addf9f/scratchpad/AE_chanret_ref.out) · [append](https://github.com/andete/zerobas/blob/81801632947e/scratchpad/AE_append_ref.out) · [device names](../../../evidence/AE_opendev.out) · [the kernel calls the CF-3300's Disk BASIC makes](../../../evidence/AE_basbdos.out)
 
 ## Not yet measured
 
