@@ -42,7 +42,7 @@ A hidden, system or directory entry is deleted only when the drive byte has bit 
 
 `fdel_body` in [disk/kernel-dirsearch.asm](../../kernel-dirsearch.asm). It walks the root once, as both references
 do: each matching entry is marked and its sector written at once, then its clusters are freed in the RAM FAT image;
-the walk goes on to the end, and the FAT is written once after it ([the reads and writes, three machines](../../../evidence/AE_doswalks.out)). BASIC's KILL and COPY's removal of an old destination call it too,
+the walk goes on to the end, and the FAT is written once after it ([the reads and writes, three machines](https://github.com/andete/zerobas/blob/f85ea3b6d9a6/evidence/AE_doswalks.out)). BASIC's KILL and COPY's removal of an old destination call it too,
 as the CF-3300's Disk BASIC calls its FDEL ([the kernel calls per statement](https://github.com/andete/zerobas/blob/c7609149464b/evidence/AE_basdup.out)).
 
 **Kernel entry:** $436C, the page-1 address the MSX-DOS kernel calls for this function; it stays fixed ([index by address](../index-by-address.md)).

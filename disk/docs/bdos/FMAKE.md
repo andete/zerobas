@@ -58,7 +58,7 @@ Measured on the CF-3300; ours matches both rows byte for byte.
 
 `bdos_create_body` in [disk/driver.asm](../../driver.asm), pinned at the CF-3300's $461D. One walk of the root finds
 an old file of the name and notes the first free slot on the way; the entry is written there, or in the old file's
-own slot, without a second walk, as both references ([the reads and writes, three machines](../../../evidence/AE_doswalks.out)).
+own slot, without a second walk, as both references ([the reads and writes, three machines](https://github.com/andete/zerobas/blob/f85ea3b6d9a6/evidence/AE_doswalks.out)).
 
 **Kernel entry:** $461D, the page-1 address the MSX-DOS kernel calls for this function; it stays fixed ([index by address](../index-by-address.md)).
 
