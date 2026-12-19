@@ -9,7 +9,7 @@
 ; (dskio_calslt, read_sector, write_sector), mount, directory search (fat_find,
 ; name_cmp), cluster-chain walk (fat_open, fat_advance, fat_next_cluster,
 ; fat_read_file_sector), free-cluster allocation and FAT12 write-back
-; (fat_alloc_cluster, fat_write_fat_entry, fat_total_clusters, fat_count_free,
+; (fat_alloc_cluster, fat_write_fat_entry, fat_total_clusters, fcf_count,
 ; fat_flush_data_sector), and directory create/update (fat_dir_create,
 ; fat_dir_update). The FAT image itself is written back by img_flush in
 ; disk/kernel-dskfmt.asm.
@@ -693,18 +693,10 @@ fwe_b:
 
 ; (fat_dir_start / fat_rootsecs are in disk/fat.asm.)
 
-; fat_count_free — count free clusters (FAT entries == 0) over the data range
-; [2, total). Mounts first. Used by DSKF.
-;   out: DE = free cluster count (0 on mount error).
 ; Sources: Microsoft FAT spec (a 0 entry is free; the 12-bit even/odd nibble packing).
 ; The count walks the image the mount just loaded (fat_free_from), registers only.
-; hk_dskf counts without leaving the slot.
-fat_count_free:
-                call    fat_mount
-                ld      bc, $FFFF           ; no limit: DSKF counts them all (fcf_count takes a limit)
-                jp      c, fcf_zero
 ; fcf_count -- BC = a limit -> DE = the free clusters in [2, total), counted
-; up to that limit, from the image (getalloc_body's and WRBLK's count too). Clobbers A, HL; BC kept.
+; up to that limit, from the image (GETALLOC's, so DSKF's, and WRBLK's count). Clobbers A, HL; BC kept.
 fcf_count:
                 ld      de, 0
                 ld      hl, 2
@@ -722,7 +714,6 @@ fcf_loop:
                 cp      b
                 jr      nz, fcf_loop
                 ret                         ; the caller's limit is reached
-; (fcf_zero is in disk/driver.asm.)
 
 ; fat_flush_data_sector — write FAT_DBUF (the current 512-byte data buffer) to
 ; the file's current data sector, allocating/extending the cluster chain first.

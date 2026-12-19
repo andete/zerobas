@@ -30,4 +30,7 @@
         FREN's wildcard rule. S15_wildnames (NAME with `?` / `*`) SAME as the CF-3300; namewp 68 on all four.
         tests/test_hk_auto_name.py now runs NAME on a BASIC-like stack ($D000): the harness default ($F380) let
         the frames overwrite the mount's cells at $F340-$F355.
-      ➡️ NEXT: slice 3, DSKF on GETALLOC.
+      ✅ **SLICE 3 (2026-12-19): DSKF is GETALLOC.** hk_dskf stores getalloc_body's HL; fat_count_free and
+        fcf_zero gone (they already shared fcf_count). Room 548 -> 562 B. Suites green (25), tests 111,
+        kwt3_dskfchk (drive boundary) and dskib_probe (B: prompt, DSKF on B:) same as the CF-3300.
+      ➡️ NEXT: slice 4, FILES on SFIRST / SNEXT (meets D-DIRSNEXT).

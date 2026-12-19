@@ -255,10 +255,6 @@ fmt_echo:
                 ds      $4392 - $, $00      ; pad remainder up to the next canonical entry
 k_4392:
                 jp      fren_wild           ; $4392: BDOS $17 FREN canonical entry
-; fcf_zero -- fat_count_free's DE := 0 exit.
-fcf_zero:
-                ld      de, 0
-                ret
 ; dta_put_cnt -- dta_put, then RDBLK_CNT := RDBLK_CNT - 1.
 ; Evidence: evidence/AE_dc_padwatch.out.
 dta_put_cnt:

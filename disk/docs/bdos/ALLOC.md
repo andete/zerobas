@@ -36,7 +36,8 @@ None measured.
 
 ## Our implementation
 
-`getalloc_body` in [disk/kernel-dirsearch.asm](../../kernel-dirsearch.asm). IX is the mounted drive's DPB, at
+`getalloc_body` in [disk/kernel-dirsearch.asm](../../kernel-dirsearch.asm). BASIC's DSKF calls it too, as the CF-3300's
+Disk BASIC calls its GETALLOC. IX is the mounted drive's DPB, at
 the CF-3300's addresses. IY is the mounted drive's FAT image, also at the CF-3300's addresses: $E595 for A, $DF94 for B (img_base,
 [disk/kernel-basent.asm](../../kernel-basent.asm); [ALLOCIXIY_run.out](https://github.com/andete/zerobas/blob/54984adf44ca/evidence/ALLOCIXIY_run.out)).
 

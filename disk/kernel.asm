@@ -155,8 +155,8 @@ setrnd_body:
 ; --- hk_dskf: DSKF's body, run in the disk ROM ------------------------------
 ; Contract and errors: disk/docs/hooks/H.DSKF.md. The refusal boundary is `drive <= 2`, measured on the CF-3300 (oracle).
 ;
-; The count is fat_count_free (basic/fat-prim-body.inc, assembled into this ROM): it walks the image the mount just
-; loaded, so DSKF never leaves the slot.
+; The count is the kernel's GETALLOC (getalloc_body, fcf_count over the image the mount just loaded), so DSKF never
+; leaves the slot.
 ; Evidence: evidence/kwt3_dskfchk.py.
 hk_dskf:
                 ; MS-BASIC's convention on any BASIC: the drive comes evaluated in DAC+2 (VALTYP 2; measured on the VG-8020), the
@@ -167,8 +167,10 @@ hk_dskf:
                 ; A byte first, then a drive: on the CF-3300 `DSKF(-1)` / `DSKF(256)` are 5 and `DSKF(9)` is 62 (measured).
                 ; Evidence: evidence/t6enum_b3.out.
                 call    hkd_drv             ; 5 not a byte, 62 no such drive; drv_select prompts for B: (2)
-                call    fat_count_free      ; DE = free clusters
-                ld      (FAC + 2), de       ; the answer: an integer in DAC+2
+                ; The count is the kernel's GETALLOC, as the CF-3300's DSKF enters GETALLOC (evidence/AE_basdup.out):
+                ; HL = the free clusters, 0 when the disk cannot be read.
+                call    getalloc_body
+                ld      (FAC + 2), hl       ; the answer: an integer in DAC+2
                 ld      a, 2
 dskf_fac:
                 ld      (FACTYP), a         ; VALTYP 2 (ms_cv: A's type)
