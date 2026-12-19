@@ -1,4 +1,4 @@
-- [ ] **D-DISKCARVE — Two fixes wait on disk-ROM bytes that are not there**
+- [x] **D-DISKCARVE — Two fixes wait on disk-ROM bytes that are not there**
       🎚️ BUDGET — disk-ROM carve: the space D-SDSBOOT's ENASLT bridge (TIER 1, ~14 B in the
       int_h_hiram template, disk/runtime.asm) and the D-FATRES re-do (TIER 5, LOAD 3x the
       CF-3300; evidence/fatres_wip.patch, ~150 B in fragments, no longer applies) both need.
@@ -79,3 +79,11 @@
         again". Applied +258 B (dense BDOS table, defragmenting moves, console / init and file-path synergies);
         the pads of 5 B or more 161 -> ~340 B. The measured but unapplied reserve (~390 B, each with its open
         question) is in [`DISKCARVE_pass4.md`](../../evidence/DISKCARVE_pass4.md).
+      ✅ **CLOSED (2026-12-19, Joost: "go ahead with D-DISKCARVE"): both fixes it waited for are settled.**
+        D-SDSBOOT's bridge was paid by the first cut and closed (68a6d2986, ddf44524f). D-FATRES was re-done and
+        parked (00a216d2b: the resident FAT bought 4 %), and LOAD no longer needs it: on RDBLK since D-BASDUP slice
+        5a, LOAD 3.5 KB takes 0.97 s against the CF-3300's 1.38 s, BLOAD 4 KB 0.94 s both
+        (evidence/AE_loadspeed.out). Room measured today (`make basic-reloc`, the pads): 553 B, about 490 usable
+        (padend_7FC0's 90 includes the 64-byte FDC window); the largest usable runs 46 ($4E4B), 39 ($75A5), 37
+        ($41EF). The unapplied reserve stays listed in evidence/DISKCARVE_pass4.md; the rule for the next fix that
+        needs bytes is synergy first, at its design (D-BASDUP gave 103 B that way), a carve last.
