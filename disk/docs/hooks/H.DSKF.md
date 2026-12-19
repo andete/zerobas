@@ -25,7 +25,7 @@ The answer is an integer: free clusters, which on a 720 KB disk are kilobytes (7
 
 `hk_dskf` in [disk/kernel.asm](../../kernel.asm). After the drive checks it counts through the kernel's
 [GETALLOC](../bdos/ALLOC.md), as the CF-3300's DSKF enters GETALLOC ([the kernel calls per
-statement](../../../evidence/AE_basdup.out)); a disk that cannot be read counts 0.
+statement](https://github.com/andete/zerobas/blob/c7609149464b/evidence/AE_basdup.out)); a disk that cannot be read counts 0.
 
 ## Evidence
 
