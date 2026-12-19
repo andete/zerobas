@@ -339,6 +339,8 @@ cinl_ctl:
                 ; published warm start at $409B: cc_basic. cc_break's warm boot ($0000) is MSX-DOS's.
                 ; Evidence: evidence/f37dbufin_probe.py.
 cc_dos:
+                cp      $0A
+                jr      z, cc_lf
                 cp      $10
                 jr      z, cc_prn
                 cp      $0E
@@ -348,6 +350,11 @@ cc_dos:
                 cp      $1B
                 jp      z, ed_esc
                 jp      ed_typed            ; ^E, ^S, ...: stored (cinl_echo shows ^E)
+; ^J: a new screen line (CR LF), nothing stored, the template position unchanged, as all four references
+; (evidence/AE_buftmpl.out, rows ctlj*).
+cc_lf:          call    ed_msg
+                db      13, 10, 0
+                jp      ed_key
 cc_prn:         sub     $0E                 ; ^N 0, ^P 2 (no borrow: CF = 0)
                 rra                         ; ^N 0, ^P 1 -- the CF-3300's values
                 ld      (PRN_ECHO), a

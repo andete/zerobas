@@ -224,7 +224,7 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [ ] **Standing budget: spend up to 20 B of main page 1 on a measured divergence without asking** -> [X-STANDING-BUDGET-JOOST-2026-09-09](todo/open/X-STANDING-BUDGET-JOOST-2026-09-09.md) <!-- item:open/X-STANDING-BUDGET-JOOST-2026-09-09 -->
 - [ ] **The negative-EXP deviation is wider than §12.9 recorded, and it is deliberate** -> [X-THE-NEGATIVE-EXP-DEVIATION-IS-WIDER](todo/open/X-THE-NEGATIVE-EXP-DEVIATION-IS-WIDER.md) <!-- item:open/X-THE-NEGATIVE-EXP-DEVIATION-IS-WIDER -->
 
-## Done (205)
+## Done (206)
 
 - [x] **D-WRPASTEOF — a written sector that lies past the file's end is not read first, as both references** -> [D-WRPASTEOF](todo/done/D-WRPASTEOF.md) <!-- item:done/D-WRPASTEOF -->
 - [x] **D-BLKSECCACHE — RDBLK / WRBLK keep the last sector, as the CF-3300: GET and PUT at its speed** -> [D-BLKSECCACHE](todo/done/D-BLKSECCACHE.md) <!-- item:done/D-BLKSECCACHE -->
@@ -431,3 +431,4 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [x] **D-FMAKEFREE — FMAKE over an existing file leaked its clusters; read-only writes measured (no barrier)** -> [D-FMAKEFREE](todo/done/D-FMAKEFREE.md) <!-- item:done/D-FMAKEFREE -->
 - [x] **D-WPDEL — DEL on a write-protected disk asked a second time after Abort (a D-WPABORT2 regression)** -> [D-WPDEL](todo/done/D-WPDEL.md) <!-- item:done/D-WPDEL -->
 - [x] **D-WPFATONCE — a refused FAT write stayed pending: COPY over a file on a write-protected disk asked twice** -> [D-WPFATONCE](todo/done/D-WPFATONCE.md) <!-- item:done/D-WPFATONCE -->
+- [x] **D-BUFINCTLJ — BUFIN's ^J (0Ah) inside a line: a new screen line, nothing stored, as the references** -> [D-BUFINCTLJ](todo/done/D-BUFINCTLJ.md) <!-- item:done/D-BUFINCTLJ -->

@@ -80,6 +80,10 @@ ROWS = {
     "ctllS": "{^L}S{DOWN}",
     "escxy": "{RIGHT}{RIGHT}{ESC}xy",
     "insend": "{DOWN}{INS}xy",
+    "ctlj": "xy{^J}zw",
+    "ctljR": "x{^J}{RIGHT}{RIGHT}",
+    "ctljbs": "xy{^J}{BS}z",
+    "ctljj": "x{^J}{^J}y",
 }
 
 
@@ -132,7 +136,8 @@ def run(machine, dsk, seq, td, tag):
                f"binary scan [debug read_block memory 0x0400 128] H* m; puts $f $m; "
                f"set nt [expr {{([debug read {{VDP regs}} 2] & 0x0F) * 0x400}}]; "
                f"binary scan [debug read_block VRAM $nt 960] H* v; puts $f $v; "
-               f"puts $f [expr {{([debug read {{VDP regs}} 1] & 0x10) ? 40 : 32}}]; close $f; exit }}")
+               f"puts $f [expr {{([debug read {{VDP regs}} 1] & 0x10) ? 40 : 32}}]; "
+               f"puts $f [debug read memory 0xF3B0]; close $f; exit }}")
     script = os.path.join(td, f"s_{tag}.tcl")
     open(script, "w").write("\n".join(tcl) + "\n")
     cmd = [OMSX, "-machine", machine, "-diska", dsk, "-command", "set renderer none; set sound_driver null",
@@ -145,7 +150,8 @@ def run(machine, dsk, seq, td, tag):
         p.kill()
     if not os.path.exists(out):
         return None
-    mem_h, vram_h, width = open(out).read().split()
+    mem_h, vram_h, width, linlen = open(out).read().split()
+    print(f"   ({tag}: LINLEN {linlen})")
     mem, vram, w = bytes.fromhex(mem_h), bytes.fromhex(vram_h), int(width)
     rows = ["".join(chr(c) if 32 <= c < 127 else f"<{c:02X}>" for c in vram[i * w:(i + 1) * w]).rstrip()
             for i in range(24)]

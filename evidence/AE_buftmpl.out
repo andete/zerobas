@@ -244,3 +244,51 @@ ROW plain    'xy'                               SAME
    ZB |  COMMAND version 1.08
    ZB |  A>BUFINX
    ZB |  <FF>yCDEF
+
+# ^J (0Ah) inside a line, after the fix (rows ctlj*: python3 -u evidence/buftmpl_probe.py ctlj ctljR ctljbs ctljj).
+# Before it, ours stored the ^J (ctlj: buf2 5 'xy\nzw') and echoed ^J. ctljbs differs only in where the BS after the
+# CR LF lands on the line above: the BIOS wraps it to the last column, LINLEN 29 on the CF-3300, 37 here.
+   (CF_ctljbs: LINLEN 29)
+   (ZB_ctljbs: LINLEN 37)
+ROW ctlj     'xy{^J}zw'                         SAME
+   CF phase 2 buf1 6 'ZZZZZZ' buf2 4 'xyzw'
+   CF |  A>BUFINX
+   CF |  xyCDEF
+   CF |  <FF>w
+   ZB phase 2 buf1 6 'ZZZZZZ' buf2 4 'xyzw'
+   ZB |  A>BUFINX
+   ZB |  xyCDEF
+   ZB |  <FF>w
+   (CF_ctljR: LINLEN 29)
+   (ZB_ctljR: LINLEN 37)
+ROW ctljR    'x{^J}{RIGHT}{RIGHT}'              SAME
+   CF phase 2 buf1 6 'ZZZZZZ' buf2 3 'xRS'
+   CF |  A>BUFINX
+   CF |  xBCDEF
+   CF |  <FF>S
+   ZB phase 2 buf1 6 'ZZZZZZ' buf2 3 'xRS'
+   ZB |  A>BUFINX
+   ZB |  xBCDEF
+   ZB |  <FF>S
+   (CF_ctljbs: LINLEN 29)
+   (ZB_ctljbs: LINLEN 37)
+ROW ctljbs   'xy{^J}{BS}z'                      DIVERGES
+   CF phase 2 buf1 6 'ZZZZZZ' buf2 2 'xz'
+   CF |  A>BUFINX
+   CF |  xyCDEF                      z
+   CF |  <FF>
+   ZB phase 2 buf1 6 'ZZZZZZ' buf2 2 'xz'
+   ZB |  A>BUFINX
+   ZB |  xyCDEF                              z
+   ZB |  <FF>
+   (CF_ctljj: LINLEN 29)
+   (ZB_ctljj: LINLEN 37)
+ROW ctljj    'x{^J}{^J}y'                       SAME
+   CF phase 2 buf1 6 'ZZZZZZ' buf2 2 'xy'
+   CF |  A>BUFINX
+   CF |  xBCDEF
+   CF |  <FF>
+   ZB phase 2 buf1 6 'ZZZZZZ' buf2 2 'xy'
+   ZB |  A>BUFINX
+   ZB |  xBCDEF
+   ZB |  <FF>

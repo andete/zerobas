@@ -50,6 +50,7 @@ Under MSX-DOS the editing keys are:
 | HOME, Ctrl-K | echoes `@` and a new line; the line typed so far becomes the template |
 | BS (Ctrl-H), LEFT | erases the last character (BS, space, BS on the screen) and backs the template up one, unless insert is on |
 | Ctrl-U, ESC | start the line over, at the template's start |
+| Ctrl-J | a new screen line (CR LF); nothing stored, the template position unchanged |
 | UP | nothing |
 | a typed key | stored and echoed; it uses up one template position |
 | Ctrl-C | MSX-DOS's break handler (BREAKV) prints `^C` through [$535D](../fixed/535D.md) and ends the program: `A>`, or in a batch file "Terminate batch file (Y/N)?" |
