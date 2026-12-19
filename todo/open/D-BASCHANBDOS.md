@@ -64,4 +64,8 @@
         Behaviour change, the CF-3300's: a random file only read writes no entry at CLOSE (FCLOSE's "written" bit).
         Suites: tests 111, Disk BASIC acceptance 35/35, BDOS acceptance, the disk and console probes, FORMAT,
         spec-live green.
+        🐛 Regression caught by CI (namecase-acceptance, 2026-12-19): CLOSE of a file killed or renamed while open
+        raised "Unprintable error" -- FCLOSE's name-check $FF with no disk code. msc_ent now clears DISKOP_ERR first
+        and raises only a code the disk left; the CF-3300 closes silently there. namecase is in the local suite
+        list now (it was CI-only).
       ➡️ NEXT: the other BASIC statements with an engine of their own -- see D-BASDUP.

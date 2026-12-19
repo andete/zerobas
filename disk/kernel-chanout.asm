@@ -525,10 +525,19 @@ msc_rnd:
                 ei
                 call    ms_row              ; random: the entry only
 msc_ent:
+                xor     a
+                ld      (DISKOP_ERR),a      ; no disk code yet: only the disk sets one
                 push    ix
                 pop     de
                 call    bdos_close          ; FCLOSE: the directory entry, then the FAT (CF = a failure)
-                jp      hkd_chk             ; a failure raises the pending disk code
+                ret     nc
+                ; FCLOSE answers $FF also when the entry no longer carries the file's name (it was killed or
+                ; renamed while open): the CF-3300's CLOSE says nothing then. A disk error has left its code.
+                ; Evidence: probes/disk/disk_probe_namecase.py (kill_open, name_open).
+                ld      a,(DISKOP_ERR)
+                or      a
+                ret     z
+                jp      hk_err_exit
 
 
 ; chd_top -- IX = the address of the first word BASIC keeps: its entry SP + the frame + IY. AF, DE kept.
