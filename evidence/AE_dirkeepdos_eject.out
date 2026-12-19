@@ -1,0 +1,54 @@
+# command: python3 -u evidence/dirkeepdos_eject_probe.py > evidence/AE_dirkeepdos_eject.out
+# describe: cbios-disk-rom-4-242-g827b64142-dirty
+# machines: National_CF-3300, Philips_VG_8020_HBDF1, C-BIOS_MSX1_EU_REPACK_DISK
+== CF-3300 (8 steps snapped)
+   EK45 screen: A>E20 | A>E30 | A>E40 | A>E50 | A>EK45 | Not ready error reading drive A | Abort, Retry, Ignore? ÿ
+   E20 call 1: 11:37/8 82:0/8 D0:0/8
+   E20 call 2 FDC: none
+   E20 call 2 A: 00
+   E30 call 1: 11:37/8 82:0/8 D0:0/8
+   E30 call 2 FDC: none
+   E30 call 2 A: 00
+   E40 call 1: 11:37/8 82:0/8 D0:0/8
+   E40 call 2 FDC: none
+   E40 call 2 A: 00
+   E50 call 1: 11:37/8 82:0/8 D0:0/8
+   E50 call 2 FDC: none
+   E50 call 2 A: 00
+   EK45 call 1: 11:37/8 82:0/8 D0:0/8 82:0/9 D0:0/9 8A:0/1 D0:0/1
+   EK45 call 2 FDC: 82:0/8 D0:0/8
+   EK45 call 2 A: 
+== VG-8020+HBD-F1 (8 steps snapped)
+   EK45 screen: gnore? | Abort, Retry, Ignore? E | Abort, Retry, Ignore? K | Abort, Retry, Ignore? 4 | Abort, Retry, Ignore? 5 | Abort, Retry, Ignore? | Abort, Retry, Ignore? ÿ
+   E20 call 1: 10:37/8 82:0/8 D0:0/8
+   E20 call 2 FDC: 82:0/2 D0:0/2
+   E20 call 2 A: 
+   E30 call 1: none
+   E30 call 2 FDC: none
+   E30 call 2 A: 
+   E40 call 1: none
+   E40 call 2 FDC: none
+   E40 call 2 A: 
+   E50 call 1: none
+   E50 call 2 FDC: none
+   E50 call 2 A: 
+   EK45 call 1: none
+   EK45 call 2 FDC: none
+   EK45 call 2 A: 
+== zerobas (8 steps snapped)
+   EK45 screen: A>E20 | A>E30 | A>E40 | A>E50 | A>EK45 | Not ready error reading drive A | Abort, Retry, Ignore? ÿ
+   E20 call 1: 1C:37/7 80:0/8
+   E20 call 2 FDC: none
+   E20 call 2 A: 00
+   E30 call 1: 1C:37/9 80:0/8
+   E30 call 2 FDC: none
+   E30 call 2 A: 00
+   E40 call 1: 1C:37/2 80:0/8
+   E40 call 2 FDC: none
+   E40 call 2 A: 00
+   E50 call 1: 1C:37/4 80:0/8
+   E50 call 2 FDC: none
+   E50 call 2 A: 00
+   EK45 call 1: 1C:37/6 80:0/8 80:0/9 80:0/1
+   EK45 call 2 FDC: 80:0/8 0C:0/8 80:0/8
+   EK45 call 2 A: 

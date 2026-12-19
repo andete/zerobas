@@ -221,7 +221,7 @@ evidence/AE_date_vg_ref.out	1b0cc189711d			Philips_VG_8020	unknown
 evidence/AE_date_zb.out	1b0cc189711d			C-BIOS_MSX1_EU_REPACK_DISK	unknown	
 evidence/AE_dbx_diskcorpus.out	2d313573f53c				unknown	
 evidence/AE_dc_dupspan.out	273b5557b10a				unknown	
-evidence/AE_dc_padwatch.out	273b5557b10a	padwatch.py			inferred	cite:todo/open/D-DISKCARVE.md
+evidence/AE_dc_padwatch.out	273b5557b10a	padwatch.py			inferred	cite:todo/done/D-DISKCARVE.md
 evidence/AE_dget_ref.out	959a8822cb76				unknown	
 evidence/AE_dget_verb.out	fbb08b669621	scratchpad/xchanload.py		REF_VG_8020_NMS_1200	stated	file
 evidence/AE_dh2_BDOSXB.out	321488ad0a16	build_bdosxb_disk.py			stated	file
@@ -229,6 +229,8 @@ evidence/AE_dh2_BDOSXC.out	321488ad0a16	build_bdosxc_disk.py			stated	file
 evidence/AE_dh2_BDOSXK.out	321488ad0a16	build_bdosxk_disk.py			stated	file
 evidence/AE_dh2_dosmode3.out	321488ad0a16				unknown	
 evidence/AE_dim_bisect.out	01ff87cb2a3d	evidence/autodim_edge_probe.py			inferred	cite:basic/sysvars.inc
+evidence/AE_dirkeepdos.out		evidence/dirkeepdos_probe.py	> evidence/AE_dirkeepdos.out	National_CF-3300,Philips_VG_8020_HBDF1,C-BIOS_MSX1_EU_REPACK_DISK	stated	file
+evidence/AE_dirkeepdos_eject.out		evidence/dirkeepdos_eject_probe.py	> evidence/AE_dirkeepdos_eject.out	National_CF-3300,Philips_VG_8020_HBDF1,C-BIOS_MSX1_EU_REPACK_DISK	stated	file
 evidence/AE_dirsnext.out	df285ffaec19	evidence/dirsnext_probe.py	> evidence/AE_dirsnext.out	National_CF-3300,Philips_VG_8020_HBDF1,C-BIOS_MSX1_EU_REPACK_DISK	stated	file
 evidence/AE_dirtag.out	513637729315	evidence/dirtag_probe.py	> evidence/AE_dirtag.out	National_CF-3300	stated	file
 evidence/AE_dirzerodos.out	afafe56aa432	evidence/dirzerodos_probe.py	> evidence/AE_dirzerodos.out	National_CF-3300,Philips_VG_8020_HBDF1,C-BIOS_MSX1_EU_REPACK_DISK	stated	file
@@ -1409,7 +1411,7 @@ evidence/AE_xwv_msx2.out	886adf164543	xwv_decode.py			inferred	cite:docs/msx2/su
 evidence/AE_xwv_msx2_decoded.out	63208edcf607	xwv_decode.py			inferred	cite:docs/msx2/sub/VDPSTA.md
 evidence/AE_zbnms_boot.out	2b7a6f6cd4ff	tools/install-foreign-machines.py			stated	file
 evidence/AE_zbnms_nulo.out	35315b446c88	scratchpad/xchanload.py			stated	file
-evidence/AE_zerocmd.out		evidence/zerocmd_probe.py	> evidence/AE_zerocmd.out	National_CF-3300,Philips_VG_8020_HBDF1,C-BIOS_MSX1_EU_REPACK_DISK	stated	file
+evidence/AE_zerocmd.out	0b10703a78b9	evidence/zerocmd_probe.py	> evidence/AE_zerocmd.out	National_CF-3300,Philips_VG_8020_HBDF1,C-BIOS_MSX1_EU_REPACK_DISK	stated	file
 evidence/AE_zerodisk.out	e419a0370bc7	evidence/zerodisk_probe.py		National_CF-3300	stated	file
 evidence/ALLOCIXIY_run.out	6364c6156f1f	probes/disk/disk_bdos_acceptance.py	--dos-disk <MSX-DOS disk> --only ALLOCIXIY	both	stated	file
 evidence/AL_k1.out	0935b33ab96b	tools/install-repack-machine.py	--merged build/zerobas-main-eu.rom --disk-rom build/disk.rom \		stated	file
@@ -2676,6 +2678,8 @@ evidence/dimedge_scan.py	14428e411109				n/a
 evidence/dimedge_scan_131e.out	14428e411109	evidence/dimedge_scan.py			inferred	name
 evidence/dimedge_scan_131o.out	14428e411109	evidence/dimedge_scan.py			inferred	name
 evidence/dimedge_scan_pre.out	14428e411109	evidence/dimedge_scan.py			inferred	name
+evidence/dirkeepdos_eject_probe.py					n/a	
+evidence/dirkeepdos_probe.py					n/a	
 evidence/dirsnext_probe.py	df285ffaec19				n/a	
 evidence/dirtag_probe.py	513637729315				n/a	
 evidence/dirzerodos_probe.py	afafe56aa432				n/a	
@@ -4977,5 +4981,5 @@ evidence/xwv_decode.py	886adf164543				n/a
 evidence/y192_knife.py	66ddb705295a				n/a	
 evidence/y192_proof.py	66ddb705295a				n/a	
 evidence/zbnms_trace.py	2b7a6f6cd4ff				n/a	
-evidence/zerocmd_probe.py					n/a	
+evidence/zerocmd_probe.py	0b10703a78b9				n/a	
 evidence/zerodisk_probe.py	e419a0370bc7				n/a	

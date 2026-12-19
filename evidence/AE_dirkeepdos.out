@@ -1,0 +1,93 @@
+# command: python3 -u evidence/dirkeepdos_probe.py > evidence/AE_dirkeepdos.out
+# describe: cbios-disk-rom-4-242-g827b64142-dirty
+# machines: National_CF-3300, Philips_VG_8020_HBDF1, C-BIOS_MSX1_EU_REPACK_DISK
+== CF-3300 (17 steps snapped)
+   DKO call 1: 11:37/8 82:0/8 D0:0/8 82:0/9 D0:0/9 8A:0/1 D0:0/1
+   DKO call 2: 82:0/8 D0:0/8 82:0/9 D0:0/9 8A:0/1 D0:0/1
+   DKS call 1: 11:37/8 82:0/8 D0:0/8 82:0/9 D0:0/9 8A:0/1 D0:0/1
+   DKS call 2: 82:0/8 D0:0/8 82:0/9 D0:0/9 8A:0/1 D0:0/1
+   DKM call 1: 11:37/8 82:0/8 D0:0/8 82:0/9 D0:0/9 8A:0/1 D0:0/1
+   DKM call 2: 82:0/8 D0:0/8 82:0/9 D0:0/9 8A:0/1 D0:0/1 8A:0/2 D0:0/2 8A:0/3 D0:0/3 AA:0/3 8A:0/3 D0:0/3
+   DKD call 1: 11:37/8 82:0/8 D0:0/8 82:0/9 D0:0/9 8A:0/1 D0:0/1
+   DKD call 2: 82:0/8 D0:0/8 82:0/9 D0:0/9 8A:0/1 D0:0/1 AA:0/1 8A:0/1 D0:0/1 8A:0/2 D0:0/2 8A:0/3 D0:0/3 A2:0/2 A2:0/3 A2:0/4 82:0/2 82:0/3 82:0/4 D0:0/4 A2:0/5 A2:0/6 A2:0/7 82:0/5 82:0/6 82:0/7 D0:0/7
+   DKO1 call 1: 11:37/8 82:0/8 D0:0/8
+   DKO1 call 2: none
+   DKS1 call 1: 11:37/8 82:0/8 D0:0/8
+   DKS1 call 2: none
+   DKR1 call 1: 11:38/8 82:0/8 D0:0/8
+   DKR1 call 3: 11:1/9 82:7/9 D0:7/9
+   DKR1 call 2: none
+   W10 call 1: 11:38/8 82:0/8 D0:0/8
+   W10 call 2: none
+   W15 call 1: 11:38/8 82:0/8 D0:0/8
+   W15 call 2: none
+   W20 call 1: 11:38/8 82:0/8 D0:0/8
+   W20 call 2: none
+   W30 call 1: 11:38/8 82:0/8 D0:0/8
+   W30 call 2: none
+   W45 call 1: 11:38/8 82:0/8 D0:0/8
+   W45 call 2: none
+   W59 call 1: 11:38/8 82:0/8 D0:0/8
+   W59 call 2: none
+   W62 call 1: 11:38/8 82:0/8 D0:0/8
+   W62 call 2: 82:0/2 D0:0/2 82:0/2 82:0/3 82:0/4 D0:0/4 82:0/8 D0:0/8
+== VG-8020+HBD-F1 (17 steps snapped)
+   DKO call 1: 10:37/8 82:0/8 D0:0/8 82:0/9 D0:0/9 8A:0/1 D0:0/1
+   DKO call 2: 82:0/8 D0:0/8 82:0/9 D0:0/9 8A:0/1 D0:0/1
+   DKS call 1: 10:37/8 82:0/8 D0:0/8 82:0/9 D0:0/9 8A:0/1 D0:0/1
+   DKS call 2: 82:0/8 D0:0/8 82:0/9 D0:0/9 8A:0/1 D0:0/1
+   DKM call 1: 10:37/8 82:0/8 D0:0/8 82:0/9 D0:0/9 8A:0/1 D0:0/1
+   DKM call 2: 82:0/8 D0:0/8 82:0/9 D0:0/9 8A:0/1 D0:0/1 8A:0/2 D0:0/2 8A:0/3 D0:0/3 AA:0/3 D0:0/3
+   DKD call 1: 10:37/8 82:0/8 D0:0/8 82:0/9 D0:0/9 8A:0/1 D0:0/1
+   DKD call 2: 82:0/8 D0:0/8 82:0/9 D0:0/9 8A:0/1 D0:0/1 AA:0/1 D0:0/1 8A:0/2 D0:0/2 8A:0/3 D0:0/3 A2:0/2 A2:0/3 A2:0/4 D0:0/4 A2:0/5 A2:0/6 A2:0/7 D0:0/7
+   DKO1 call 1: 10:37/8 82:0/8 D0:0/8
+   DKO1 call 2: none
+   DKS1 call 1: 10:37/8 82:0/8 D0:0/8
+   DKS1 call 2: none
+   DKR1 call 1: 10:38/8 82:0/8 D0:0/8
+   DKR1 call 3: 10:1/9 82:7/9 D0:7/9
+   DKR1 call 2: none
+   W10 call 1: 10:38/8 82:0/8 D0:0/8
+   W10 call 2: none
+   W15 call 1: 10:38/8 82:0/8 D0:0/8
+   W15 call 2: none
+   W20 call 1: 10:38/8 82:0/8 D0:0/8
+   W20 call 2: none
+   W30 call 1: 10:38/8 82:0/8 D0:0/8
+   W30 call 2: none
+   W45 call 1: 10:38/8 82:0/8 D0:0/8
+   W45 call 2: none
+   W59 call 1: 10:38/8 82:0/8 D0:0/8
+   W59 call 2: none
+   W62 call 1: 10:38/8 82:0/8 D0:0/8
+   W62 call 2: none
+== zerobas (17 steps snapped)
+   DKO call 1: 1C:37/7 80:0/8 80:0/9 80:0/1
+   DKO call 2: 80:0/8 80:0/9 80:0/1
+   DKS call 1: 1C:37/9 80:0/8 80:0/9 80:0/1
+   DKS call 2: 80:0/8 80:0/9 80:0/1
+   DKM call 1: 1C:37/2 80:0/8 80:0/9 80:0/1
+   DKM call 2: 80:0/8 80:0/9 80:0/1 80:0/2 80:0/3 80:0/8 80:0/9 80:0/1 80:0/2 80:0/3 A0:0/3
+   DKD call 1: 1C:37/4 80:0/8 80:0/9 80:0/1
+   DKD call 2: 80:0/8 80:0/9 80:0/1 A0:0/1 A0:0/2 A0:0/3 A0:0/4 A0:0/5 A0:0/6 A0:0/7 80:0/8 80:0/9 80:0/1 80:0/2 80:0/3
+   DKO1 call 1: 1C:37/6 80:0/8
+   DKO1 call 2: none
+   DKS1 call 1: 1C:37/8 80:0/8
+   DKS1 call 2: none
+   DKR1 call 1: 1C:38/1 80:0/8
+   DKR1 call 3: 1C:1/8 80:7/9
+   DKR1 call 2: none
+   W10 call 1: 1C:38/3 80:0/8
+   W10 call 2: none
+   W15 call 1: 1C:38/5 80:0/8
+   W15 call 2: none
+   W20 call 1: 1C:38/7 80:0/8
+   W20 call 2: none
+   W30 call 1: 1C:38/9 80:0/8
+   W30 call 2: none
+   W45 call 1: 1C:38/2 80:0/8
+   W45 call 2: none
+   W59 call 1: 1C:38/4 80:0/8
+   W59 call 2: 80:0/2 80:0/2 80:0/3 80:0/4 80:0/8
+   W62 call 1: 1C:38/6 80:0/8
+   W62 call 2: 80:0/2 80:0/2 80:0/3 80:0/4 80:0/8
