@@ -183,6 +183,7 @@ bb_b:
                 ld      h, 'B'
 bb_mark:
                 call    dbuf_drop           ; the trampoline goes over the held sector
+                call    dbt_clr             ; and over the sector the tag names (RDBLK's and SEQREAD's cache)
                 ld      (BASENT_REQ), hl
                 ld      a, h                ; (kept across the copy)
                 ld      hl, basent_tramp
@@ -476,18 +477,6 @@ bld_ram:
                 jr      nz,bld_lp
 bld_end:
                 jp      bin_end
-; nm_cmp -- Z iff PROCNM holds the 0-terminated 6-letter name at DE (7 bytes compared).
-nm_cmp:
-                ld      hl,PROCNM
-                ld      b,7
-nmc_lp:
-                ld      a,(de)
-                cp      (hl)
-                ret     nz
-                inc     hl
-                inc     de
-                djnz    nmc_lp
-                ret
 ; fdc_seek -- seek to track D, wait. Entered only by `call`.
 fdc_seek:
                 ; No seek when the head is already on track D: with verify, each seek's ID read
@@ -632,6 +621,18 @@ ed_msg:
                 pop     de
                 inc     hl
                 ex      (sp), hl
+                ret
+; nm_cmp -- Z iff PROCNM holds the 0-terminated 6-letter name at DE (7 bytes compared).
+nm_cmp:
+                ld      hl,PROCNM
+                ld      b,7
+nmc_lp:
+                ld      a,(de)
+                cp      (hl)
+                ret     nz
+                inc     hl
+                inc     de
+                djnz    nmc_lp
                 ret
                 ds      $607B - $, $00
                 ret                     ; $607B: BDOS callback (spec §5.2)

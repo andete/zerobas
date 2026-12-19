@@ -1,0 +1,17 @@
+# command: python3 -u evidence/blkseccache_fdc_probe.py > evidence/AE_blkseccache_fdc.out
+# Before the fix (fat_read_file_sector without the tag, 40db19fd0): zerobas phase 1 R=16 (s R1/2 x16), phase 2 R=4, phases 3-5 as below.
+# command: python3 evidence/blkseccache_fdc_probe.py
+# describe: cbios-disk-rom-4-193-g43fcf7cd2-dirty
+# machines: National_CF-3300
+== CF-3300: finished=True
+  1 GET 1..16 (one sector's 16 records)    R=  1 W=  0  s R1/2
+  2 GET 5 four times                       R=  0 W=  0  
+  3 PUT 17..32 (the next sector)           R=  1 W=  0  R1/3
+  4 PUT 20 four times                      R=  0 W=  0  
+  5 CLOSE                                  R=  2 W=  2  W1/3 R1/3 s W0/8 R0/8
+== zerobas: finished=True
+  1 GET 1..16 (one sector's 16 records)    R=  1 W=  0  s R1/2
+  2 GET 5 four times                       R=  0 W=  0  
+  3 PUT 17..32 (the next sector)           R=  1 W=  0  R1/3
+  4 PUT 20 four times                      R=  0 W=  0  
+  5 CLOSE                                  R=  1 W=  2  W1/3 s R0/8 W0/8

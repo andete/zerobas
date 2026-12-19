@@ -67,7 +67,6 @@ disk kernel-errtext.asm unused dxe_wrap
 disk kernel-errtext.asm unused hke_last
 disk kernel-errtext.asm unused hrunc_tail
 disk kernel-errtext.asm unused k_782B
-disk kernel-errtext.asm unused srd_load
 disk kernel-errtext.asm unused ws_first
 disk kernel-filecmd.asm unused hkc_ref
 disk kernel-filecmd.asm unused hkc_to

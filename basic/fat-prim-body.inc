@@ -460,7 +460,8 @@ fat_entaddr:
                 rra                         ; Cy = bit 0 of the cluster
                 ret
 
-; fat_read_file_sector — read the open file's next data sector into FAT_DBUF.
+; fat_read_file_sector — read the open file's next data sector into FAT_DBUF (in the disk build not
+; again when the buffer's tag names it).
 ;   out: Cy = 0 ok (FAT_DBUF holds 512 bytes), Cy = 1 end-of-file / error
 ; The caller bounds the true end of file with FAT_FILESIZE; this returns Cy = 1
 ; once the cluster chain reaches an end-of-chain marker.
@@ -468,6 +469,11 @@ fat_entaddr:
 ; straight into the program area, as the CF-3300 does).
 ; Evidence: evidence/fdccmd_cf1107.out.
 fat_read_file_sector:
+    IF DISK_BUILD
+                call    srd_load            ; read unless DBUF_TAG names the sector (disk/kernel-errtext.asm), as the
+                ret     c                   ; CF-3300 reads a sector once for the records in it
+                jp      frs_inc             ; (evidence/AE_blkseccache_fdc.out)
+    ENDIF
                 ld      hl, FAT_DBUF
 frs_to:
                 push    hl                  ; [destination]

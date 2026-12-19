@@ -84,6 +84,7 @@ evidence/AE_blkio_1202.out	5ff35ed1aff2	make wrblkalt-acceptance			inferred	cite
 evidence/AE_blkio_fix.out	c0409c5c83ce				unknown	
 evidence/AE_blkio_hold2_exp.out	ea9115e02231				unknown	
 evidence/AE_blkio_hold_exp.out	483931036868				unknown	
+evidence/AE_blkseccache_fdc.out		evidence/blkseccache_fdc_probe.py	> evidence/AE_blkseccache_fdc.out	National_CF-3300	stated	file
 evidence/AE_bload_ref.out	3c7dbc187902				unknown	
 evidence/AE_bloadeject_ref.out	fa8bdef7f9ab	scratchpad/bloadeject.py			stated	file
 evidence/AE_bootcells3_diff_after.out	2c93dc8884d5				unknown	
@@ -730,7 +731,7 @@ evidence/AE_pin7d2f_after.out	7ffc85c4e759	dosref_probe.py			stated	file
 evidence/AE_placer_apply.out	85ca6645056b				unknown	
 evidence/AE_posd_cell.out	db881ab5f1b9				unknown	
 evidence/AE_printcol_ref.out	1080e365032f				unknown	
-evidence/AE_printspeed.out	a6afbfa802e4	evidence/printspeed_probe.py	slice2 > evidence/AE_printspeed.out	National_CF-3300	stated	file
+evidence/AE_printspeed.out	a6afbfa802e4	evidence/printspeed_probe.py	tagcache > evidence/AE_printspeed.out		stated	file
 evidence/AE_prnflag.out	4c723b2d7ba6				unknown	
 evidence/AE_putfull.out	ce3d89b6b6d1				unknown	
 evidence/AE_putfull_fix.out	84c0159dba10				unknown	
@@ -2156,6 +2157,7 @@ evidence/blkio_before.out	7aed9013b47e				unknown
 evidence/blkio_wfat.out	6e3c7c1e6973				unknown	
 evidence/blkio_wrblkdir.out	ad6f298a3b7f				unknown	
 evidence/blkio_wrblkdir3.out	99ccb4d98b2c				unknown	
+evidence/blkseccache_fdc_probe.py					n/a	
 evidence/bloadeject.py	fa8bdef7f9ab				n/a	
 evidence/bloaderr_run.out	b9ab333d1824				unknown	
 evidence/bloadofs_after.out	a542a339b57b				unknown	

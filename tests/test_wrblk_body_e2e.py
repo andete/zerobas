@@ -125,12 +125,20 @@ class Disk:
         return self.data, (sec - FIRSTDATA) * SECSIZE
 
     def install(self, m):
+        # Every transfer clears the data buffer's tag (dskio's dbt_clr): these traps stand in for dskio, so
+        # they clear it too, or fat_read_file_sector would serve a sector the buffer no longer holds.
+        tag = m.addr("DBUF_TAG") if "DBUF_TAG" in m.sym else None
+
         def read_sector(mm):
+            if tag is not None:
+                mm.poke(tag + 1, b"\xFF")
             buf, off = self.region(mm.cpu.de)
             mm.poke(mm.cpu.hl, bytes(buf[off:off + SECSIZE]))
             mm.cpu.f &= ~0x01
 
         def write_sector(mm):
+            if tag is not None:
+                mm.poke(tag + 1, b"\xFF")
             buf, off = self.region(mm.cpu.de)
             buf[off:off + SECSIZE] = bytes(mm.peek(mm.cpu.hl, SECSIZE))
             mm.cpu.f &= ~0x01

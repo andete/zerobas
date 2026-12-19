@@ -1,15 +1,12 @@
-# command: python3 -u evidence/printspeed_probe.py slice2 > evidence/AE_printspeed.out
-# Ours before D-BASCHANBDOS (867ba1198): write16k 27.50 s, read16k 39.84 s, put100 3.24 s, get100 21.94 s. After 1a: 28.12 / 39.86 / 3.64 / 21.92. After 1b: 28.12 / 39.82 / 3.64 / 22.12.
-# command: python3 evidence/printspeed_probe.py slice2
-# describe: cbios-disk-rom-4-187-g525e09e5a-dirty
-# machines: National_CF-3300
-# roms: basic-reloc.rom=385101d6 cbios_logo_msx1-repacked.rom=136c3565 cbios_main_msx1_eu-pristine.rom=149d6848 cbios_main_msx1_eu-repacked.rom=49f51922 disk.rom=758ab132 sub.rom=7d3d550b zerobas-main-eu.rom=938d4b3e
-slice2   CF write16k    1596 frames =  26.60 s
-slice2   CF read16k     1463 frames =  24.38 s
-slice2   CF put100       249 frames =   4.15 s
-slice2   CF get100       198 frames =   3.30 s
-slice2   ZB write16k    1406 frames =  28.12 s
-slice2   ZB read16k     1991 frames =  39.82 s
-slice2   ZB put100       262 frames =   5.24 s
-slice2   ZB get100      1086 frames =  21.72 s
-refcache: 1 hit, 1 miss, 1 stored
+# command: python3 -u evidence/printspeed_probe.py tagcache > evidence/AE_printspeed.out
+# Ours earlier: before D-BASCHANBDOS (867ba1198) write16k 27.50 s, read16k 39.84 s, put100 3.24 s, get100 21.94 s; after slice 1a 28.12 / 39.86 / 3.64 / 21.92; 1b 28.12 / 39.82 / 3.64 / 22.12; slice 2 (95239e38d) 28.12 / 39.82 / 5.24 / 21.72.
+# Below: after D-BLKSECCACHE's GET fix (fat_read_file_sector on the buffer tag).
+# describe: cbios-disk-rom-4-193-g43fcf7cd2-dirty
+tagcache CF write16k    1596 frames =  26.60 s
+tagcache CF read16k     1463 frames =  24.38 s
+tagcache CF put100       249 frames =   4.15 s
+tagcache CF get100       198 frames =   3.30 s
+tagcache ZB write16k    1406 frames =  28.12 s
+tagcache ZB read16k     1640 frames =  32.80 s
+tagcache ZB put100       262 frames =   5.24 s
+tagcache ZB get100       133 frames =   2.66 s

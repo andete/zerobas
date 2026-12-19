@@ -35,6 +35,7 @@ def held_reads(m, disk):
     dirty, dbuf = m.addr("DBUF_DIRTY"), m.addr("FAT_DBUF")
 
     def read_sector(mm):
+        mm.poke(m.addr("DBUF_TAG") + 1, b"\xFF")   # dskio's dbt_clr: every transfer clears the buffer's tag
         held = mm.peek(dirty, 2)
         held = held[0] | held[1] << 8
         if held and mm.cpu.hl == dbuf:
