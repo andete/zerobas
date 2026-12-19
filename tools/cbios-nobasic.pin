@@ -11,22 +11,26 @@
 # cbios_disk.rom -- our machines boot THIS tree's build/disk.rom; a new disk-ROM commit here = a re-pin there.
 # Moved 7f55f04 -> a1be29b (2026-11-27: C-BIOS re-pinned its src/disk/ to our bf18cc51f, D-P1WRITE; cbios_disk.rom
 # a4f37305dceed6aaac6b7b296f604652ace9a22c). Every file below byte-identical again.
-rev a1be29b
-cbios_main_msx1_eu.rom 884e44567dee26329487bc460fdd555d613089b4
-cbios_logo_msx1.rom 427e9f97c0db5648a591506c764c6d233ad4719d
+# Moved a1be29b -> dc19880 (2026-12-19: C-BIOS 0.34, src/disk/ = cbios-disk-rom-4 since b7a103d; installed
+# 2026-12-16 from the checkout's derived/bin without a pin move, so the gate had refused since). Hashes read from
+# the installed copies, byte-identical to the checkout's derived/bin at dc19880. nobasic-all-acceptance: 12/12 configs,
+# 31/31 commands at A> and 51 reach runs each, on cbios-disk-rom-5's disk ROM (fece083d).
+rev dc19880
+cbios_main_msx1_eu.rom 5e72868f33861717df59393d129eeeb8659a341d
+cbios_logo_msx1.rom 2450618b486ab3bc3b28bb9ca7af96d6ef4562d4
 # D-DISKMSX2HOST (2026-11-27): every ROM the other NOBASIC variants use (--variants all), same revision, same check.
-cbios_main_msx1.rom 584825f1cab6425dd7d2ef4e0b4da87b847026c1
-cbios_main_msx1_br.rom 1ef45edd2bd2e551c8ee280f39471004f983b599
-cbios_main_msx1_jp.rom a64e9a11c1b83229dc09817029dbc0120eaed890
-cbios_main_msx2.rom 880eb4615ebc65214c11540a6fd97b47bbfbbeb7
-cbios_main_msx2_br.rom 2148159492625e7351cf80df7805639b8ac132bd
-cbios_main_msx2_eu.rom 04bf937f3528dad215b2739593da2b285b84b0ca
-cbios_main_msx2_jp.rom 1cd09cb398b094e018427decd97dcb478bd79a3d
-cbios_main_msx2+.rom 14bc039e50ee5c5c9acf96111ff45671299f4b4f
-cbios_main_msx2+_br.rom 16c4b379ccdef66f7fd9a401f3427633627c70f6
-cbios_main_msx2+_eu.rom 0ec8e12969bc0c378e815de3a1fc4a9dc3c8c449
-cbios_main_msx2+_jp.rom e94818cef510b754ebd8394d460480b65b1fef45
-cbios_logo_msx2.rom d293cf2d50ac057bea93701a7d3f0a5505cc7dfd
-cbios_logo_msx2+.rom 7b5796847e35008712df646416f31317fd137e86
-cbios_sub.rom 92158390accc6706516f5156960d22f889455143
+cbios_main_msx1.rom 3d11865fda1fa5a2b3a2857f44e6174c901cb875
+cbios_main_msx1_br.rom ff2f38b1884dbf70c10c4fbea9d3a58a9450bc34
+cbios_main_msx1_jp.rom b78cc5f4191310dba2c8c155015a767cd4c7dc0e
+cbios_main_msx2.rom 437dd262dd09254a88f3922a2ffc0c1beec42e78
+cbios_main_msx2_br.rom cd92fc1a28e876520056274a6aeec25c1c38b8c0
+cbios_main_msx2_eu.rom 25d60a3a3c89a07949405e30f37c8566ecac6073
+cbios_main_msx2_jp.rom 606d46c58c4bfc7a80dbafe66671d1dce5cf6239
+cbios_main_msx2+.rom c9c0b933972035142696d838d831f6594e49e134
+cbios_main_msx2+_br.rom 8e8ddc460c6fd316bdfd02b2091bb7a0502e02b0
+cbios_main_msx2+_eu.rom 0fcf0c5f8fe53e84b317588eedfb6f487ee958ad
+cbios_main_msx2+_jp.rom da48b5bd0320de39cfd1f2eda5154b0f7b4e5081
+cbios_logo_msx2.rom 06dadbd31adf814dbb748379ec4c27a8148666e3
+cbios_logo_msx2+.rom e90683a63d3a55b232bcbd256949a443233eb9c3
+cbios_sub.rom 4f9191f7464e4ed98d9baaf7bb3bdf6d13bda23e
 cbios_music.rom 5c5eb001e6a1fe29edb7abd428a3967bb388e5db
