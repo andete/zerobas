@@ -1,0 +1,57 @@
+# command: python3 evidence/zerodisk_probe.py
+# describe: cbios-disk-rom-4-224-g4c67ac0c6-dirty
+# machines: National_CF-3300
+# roms: basic-reloc.rom=385101d6 cbios_logo_msx1-repacked.rom=136c3565 cbios_main_msx1_eu-pristine.rom=149d6848 cbios_main_msx1_eu-repacked.rom=49f51922 disk.rom=fe8423f5 sub.rom=7d3d550b zerobas-main-eu.rom=938d4b3e
+# BEFORE (cbios-disk-rom-4-224-g4c67ac0c6, statements back to back): ours read sector 1, then the boot sector
+# for a BPB (own choice): the all-zero disk said File not found at FILES, then raised error 0 at OPEN / KILL /
+# LOAD and printed DSKF 0; the fat00 disk (good BPB) listed its files. Both references: 69 after reading
+# sector 1 only. Back to back, the references then reuse the old disk's layout for ~60 interrupts (the
+# media-check window), so this run spaces the statements 3 s apart: each is a fresh mount, as typed.
+== zero CF-3300: finished=True
+   screen: RUN | [E 69  20 ] | [OK 1 ] | [E 69  30 ] | [OK 2 ] | [E 69  40 ] | [OK 3 ] | [E 69  50 ] | [OK 4 ] | [E 69  60 ] | [OK 5 ] | [E 69  70 ] | [OK 6 ] | [DONE] | Ok | color   auto    goto    list    run
+  1 FILES                              R0/2 I
+  2 OPEN"A.TXT"FOR INPUT AS 1          R0/2 I
+  3 OPEN"B.TXT"FOR OUTPUT AS 1:CLOSE 1 R0/2 I
+  4 KILL"A.TXT"                        R0/2 I
+  5 PRINT DSKF(0)                      R0/2 I
+  6 LOAD"A.BAS"                        R0/2 I
+== zero VG-8020+NMS1200: finished=True
+   screen: RUN | [E 69  20 ] | [OK 1 ] | [E 69  30 ] | [OK 2 ] | [E 69  40 ] | [OK 3 ] | [E 69  50 ] | [OK 4 ] | [E 69  60 ] | [OK 5 ] | [E 69  70 ] | [OK 6 ] | [DONE] | Ok | color   auto    goto    list    run
+  1 FILES                              R0/2 I
+  2 OPEN"A.TXT"FOR INPUT AS 1          R0/2 I
+  3 OPEN"B.TXT"FOR OUTPUT AS 1:CLOSE 1 R0/2 I
+  4 KILL"A.TXT"                        R0/2 I
+  5 PRINT DSKF(0)                      R0/2 I
+  6 LOAD"A.BAS"                        R0/2 I
+== zero zerobas: finished=True
+   screen: RUN | [E 69  20 ] | [OK 1 ] | [E 69  30 ] | [OK 2 ] | [E 69  40 ] | [OK 3 ] | [E 69  50 ] | [OK 4 ] | [E 69  60 ] | [OK 5 ] | [E 69  70 ] | [OK 6 ] | [DONE] | ZB | color   auto    goto    list    run
+  1 FILES                              R0/2
+  2 OPEN"A.TXT"FOR INPUT AS 1          R0/2 R0/2
+  3 OPEN"B.TXT"FOR OUTPUT AS 1:CLOSE 1 R0/2
+  4 KILL"A.TXT"                        R0/2
+  5 PRINT DSKF(0)                      R0/2
+  6 LOAD"A.BAS"                        R0/2
+== fat00 CF-3300: finished=True
+   screen: RUN | [E 69  20 ] | [OK 1 ] | [E 69  30 ] | [OK 2 ] | [E 69  40 ] | [OK 3 ] | [E 69  50 ] | [OK 4 ] | [E 69  60 ] | [OK 5 ] | [E 69  70 ] | [OK 6 ] | [DONE] | Ok | color   auto    goto    list    run
+  1 FILES                              R0/2 I
+  2 OPEN"A.TXT"FOR INPUT AS 1          R0/2 I
+  3 OPEN"B.TXT"FOR OUTPUT AS 1:CLOSE 1 R0/2 I
+  4 KILL"A.TXT"                        R0/2 I
+  5 PRINT DSKF(0)                      R0/2 I
+  6 LOAD"A.BAS"                        R0/2 I
+== fat00 VG-8020+NMS1200: finished=True
+   screen: RUN | [E 69  20 ] | [OK 1 ] | [E 69  30 ] | [OK 2 ] | [E 69  40 ] | [OK 3 ] | [E 69  50 ] | [OK 4 ] | [E 69  60 ] | [OK 5 ] | [E 69  70 ] | [OK 6 ] | [DONE] | Ok | color   auto    goto    list    run
+  1 FILES                              R0/2 I
+  2 OPEN"A.TXT"FOR INPUT AS 1          R0/2 I
+  3 OPEN"B.TXT"FOR OUTPUT AS 1:CLOSE 1 R0/2 I
+  4 KILL"A.TXT"                        R0/2 I
+  5 PRINT DSKF(0)                      R0/2 I
+  6 LOAD"A.BAS"                        R0/2 I
+== fat00 zerobas: finished=True
+   screen: RUN | [E 69  20 ] | [OK 1 ] | [E 69  30 ] | [OK 2 ] | [E 69  40 ] | [OK 3 ] | [E 69  50 ] | [OK 4 ] | [E 69  60 ] | [OK 5 ] | [E 69  70 ] | [OK 6 ] | [DONE] | ZB | color   auto    goto    list    run
+  1 FILES                              R0/2
+  2 OPEN"A.TXT"FOR INPUT AS 1          R0/2 R0/2
+  3 OPEN"B.TXT"FOR OUTPUT AS 1:CLOSE 1 R0/2
+  4 KILL"A.TXT"                        R0/2
+  5 PRINT DSKF(0)                      R0/2
+  6 LOAD"A.BAS"                        R0/2

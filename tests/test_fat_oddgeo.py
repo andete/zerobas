@@ -5,8 +5,9 @@ sectors per cluster.
 
 The count is FLOOR(data sectors / SPC) + 2, as the FAT specification counts clusters. The old loop stopped only on
 an EXACT zero remainder: 5 sectors with SPC 2 went 5, 3, 1, $FFFF, ... and, with an even SPC, never reached 0 --
-the mount HUNG. Only a BPB-geometry disk can have such a count (a media ID in the FAT fixes a standard format, see
-test_mediaid.py), so the rows use FAT byte $00 and a BPB, read_sector served from memory as there.
+the mount HUNG. A media ID fixes a standard format (test_mediaid.py) and fat_geom_read fails a disk without one, so
+these rows put the odd layouts in a BPB and mount through msxtest's geom_from_bpb stand-in; read_sector is served
+from memory as there.
 """
 import os
 import sys
@@ -43,6 +44,7 @@ def run():
             mach.poke(mach.cpu.hl, sectors.get(mach.cpu.de, bytes(512)))
             mach.cpu.f &= ~0x01
         m.trap("read_sector", read_sector)
+        m.geom_from_bpb()
         m.new_disk()                                 # D-COPYSLOW step 3 S2: no 2-second skip onto the last disk
         data = total - 14
         want = data // spc + 2

@@ -120,11 +120,10 @@ dc_map:
 ; ECMA-107 (geometry).
 ; ===========================================================================
 
-; fat_mount — derive FAT12 geometry into scratch: from the media ID in the FAT's
-; first byte (disk/fat.asm fat_media), or, with no media ID there, from the boot
-; sector's BPB.
+; fat_mount — derive FAT12 geometry into scratch from the media ID in the FAT's
+; first byte (disk/kernel.asm fat_geom_read / fat_media).
 ;   out: Cy = 0 ok (geometry valid, the DPB filled, the FAT image loaded by img_load),
-;        Cy = 1 error (FDC error / not 512 B per sec / a FAT of 0 or over 3 sectors)
+;        Cy = 1 error (FDC error / no media ID / a FAT of 0 or over 3 sectors)
 ; mnt_keep (disk/kernel.asm) selects the drive (dsel_bdos: the swap prompt, which
 ; invalidates the image). When IMG_ST says A's image is loaded and the last sector
 ; command is under 2 s old (DSKCHG's own rule) it refills the geometry cells from drive

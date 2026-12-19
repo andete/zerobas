@@ -6,7 +6,7 @@ technical rulings) are in [docs/roadmap.md](docs/roadmap.md); the history in [to
 archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `python3 tools/todo_items.py --new` /
 `--close`; cite an item by its file, never by a line of this page.
 
-## Open (187)
+## Open (186)
 
 ### TIER 1 (17)
 
@@ -28,13 +28,12 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [ ] **D-CARTCLAIM — A cartridge's HIMEM claim is lost at boot: zerobas BASIC puts HIMEM back to $F380** -> [D-CARTCLAIM](todo/open/D-CARTCLAIM.md) <!-- item:open/D-CARTCLAIM -->
 - [ ] **D-BOTTOMIGN — zerobas BASIC ignores BOTTOM: a cartridge's work area sits inside the program text** -> [D-BOTTOMIGN](todo/open/D-BOTTOMIGN.md) <!-- item:open/D-BOTTOMIGN -->
 
-### TIER 2 (5)
+### TIER 2 (4)
 
 - [ ] **D-TESTSTRATEGY — Formalise the test strategy at a high level, then optimise the whole test system** -> [D-TESTSTRATEGY](todo/open/D-TESTSTRATEGY.md) <!-- item:open/D-TESTSTRATEGY -->
 - [ ] **D-SPACETOOL — Z80 space tooling over pasmo: the placer, then one space scout over every image** -> [D-SPACETOOL](todo/open/D-SPACETOOL.md) <!-- item:open/D-SPACETOOL -->
 - [ ] **D-BASCHANBDOS — Disk BASIC's file channels as FCB clients of the kernel, as the CF-3300's** -> [D-BASCHANBDOS](todo/open/D-BASCHANBDOS.md) <!-- item:open/D-BASCHANBDOS -->
 - [ ] **D-BASDUP — BASIC statements that still run an engine beside the kernel's: FILES, KILL, NAME, SAVE / LOAD, COPY** -> [D-BASDUP](todo/open/D-BASDUP.md) <!-- item:open/D-BASDUP -->
-- [ ] **D-DIRZERODISK — FILES / DIR on an unformatted (all-zero) disk say File not found; the references a disk error** -> [D-DIRZERODISK](todo/open/D-DIRZERODISK.md) <!-- item:open/D-DIRZERODISK -->
 
 ### TIER 3 (3)
 
@@ -225,8 +224,9 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [ ] **Standing budget: spend up to 20 B of main page 1 on a measured divergence without asking** -> [X-STANDING-BUDGET-JOOST-2026-09-09](todo/open/X-STANDING-BUDGET-JOOST-2026-09-09.md) <!-- item:open/X-STANDING-BUDGET-JOOST-2026-09-09 -->
 - [ ] **The negative-EXP deviation is wider than §12.9 recorded, and it is deliberate** -> [X-THE-NEGATIVE-EXP-DEVIATION-IS-WIDER](todo/open/X-THE-NEGATIVE-EXP-DEVIATION-IS-WIDER.md) <!-- item:open/X-THE-NEGATIVE-EXP-DEVIATION-IS-WIDER -->
 
-## Done (210)
+## Done (211)
 
+- [x] **D-DIRZERODISK — FILES / DIR on an unformatted (all-zero) disk say File not found; the references a disk error** -> [D-DIRZERODISK](todo/done/D-DIRZERODISK.md) <!-- item:done/D-DIRZERODISK -->
 - [x] **D-DIRKEEP — the directory sector kept from mount to mount, as both references: no re-read per operation** -> [D-DIRKEEP](todo/done/D-DIRKEEP.md) <!-- item:done/D-DIRKEEP -->
 - [x] **D-WRBLKGAP — WRBLK past the end: the new-cluster sector keeps disk bytes; references use DOS buffer** -> [D-WRBLKGAP](todo/done/D-WRBLKGAP.md) <!-- item:done/D-WRBLKGAP -->
 - [x] **D-FMTKEYS — CALL FORMAT's keys: the references re-ask the drive and answer Bad parameter; zerobas does not** -> [D-FMTKEYS](todo/done/D-FMTKEYS.md) <!-- item:done/D-FMTKEYS -->

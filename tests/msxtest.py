@@ -364,6 +364,20 @@ class Machine:
 
     TRAP_ALIASES = {"read_sector": ("read_sector_nh",)}
 
+    def geom_from_bpb(self):
+        """For a synthetic disk whose layout no media ID names (one FAT, a short root, a few clusters): a
+        fat_geom_read stand-in that puts sector 0, the boot sector with its BPB, in FAT_MBUF through the
+        read_sector trap in force, as fat_mount's fields expect. The real fat_geom_read takes the layout from
+        the FAT's media ID and fails a disk without one, as both references (tests/test_mediaid.py); these
+        tests exercise the engine above the mount, not that rule. Call after trapping read_sector."""
+        def geom(m):
+            fn = m.traps[m.sym["read_sector"]]
+            m.cpu.de, m.cpu.hl = 0, m.sym["FAT_MBUF"]
+            fn(m)
+            if not m.cpu.f & 0x01 and "DSK_MEDIA" in m.sym:
+                m.mem[m.sym["DSK_MEDIA"]] = 0xF9
+        self.trap("fat_geom_read", geom)
+
     @staticmethod
     def _multi_read(m):
         """The read_sector trap in force NOW (a test may re-trap it per case)."""

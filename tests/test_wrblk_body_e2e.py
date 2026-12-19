@@ -151,6 +151,7 @@ class Disk:
         # engine's writes through untrapped, so the simulated FAT never
         # updated and the cluster read back 0x000.
         m.trap("fatprim_write_sector", write_sector)
+        m.geom_from_bpb()   # this layout has no media ID: the BPB's geometry
         m.trap("fat_total_clusters", lambda mm: (setattr(mm.cpu, "de", TOTAL_CLUSTERS),  # CF = 0: success (D-DISKFULL: alloc now reads it)
                                                           setattr(mm.cpu, "f", mm.cpu.f & ~0x01)))
 

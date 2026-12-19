@@ -115,20 +115,13 @@ def run():
     check(not carry(cpu) and geometry() == expect(*FORMATS[0xF8]),
           "V4 BPB 720 KB, FAT $F8: the FAT's 360 KB single-sided format")
 
-    # --- no media ID in the FAT: the boot sector's BPB, as before (own choice) ---
-    cpu = mount(image(0x00, BPB_720))
-    check(not carry(cpu) and geometry() == want720 and reads == [1, 0, 1, 2, 3],
-          f"FAT byte $00, BPB 720 KB: the BPB's geometry, reads {reads} (want [1, 0], "
-          "then the FAT image [1, 2, 3])")
-    # D-COPYSLOW step 3 S1: a FAT over 3 sectors is REFUSED at the mount (M4: the
-    # CF-3300 never reads one), and so is a FAT of 0 sectors; neither reads the image.
-    for spf in (4, 0):
-        cpu = mount(image(0x00, BPB_720[:11] + bytes([spf, 0]) + BPB_720[13:]))
-        check(carry(cpu) and reads == [1, 0] and m.mem[m.addr("FAT_SECPERCLUS")] == 0,
-              f"FAT byte $00, BPB {spf} sectors per FAT: Cy=1, reads {reads} (want [1, 0]), "
-              "FAT_SECPERCLUS 0 (not mounted)")
-    cpu = mount(image(0x00, bytes(19)))
-    check(carry(cpu), "FAT byte $00, BPB all zero: Cy=1 (no geometry anywhere)")
+    # --- no media ID in the FAT: the mount fails after sector 1, good BPB or not ---
+    # Both references answer Disk I/O error from that one read (evidence/AE_zerodisk.out).
+    for bpb, what in ((BPB_720, "BPB 720 KB"), (bytes(19), "BPB all zero")):
+        cpu = mount(image(0x00, bpb))
+        check(carry(cpu) and reads == [1] and m.mem[m.addr("DISKOP_ERR")] == 69,
+              f"FAT byte $00, {what}: Cy={int(carry(cpu))}, reads {reads} (want [1]), "
+              f"DISKOP_ERR {m.mem[m.addr('DISKOP_ERR')]} (want 69)")
 
     # --- GETDPB on the all-zero-BPB 720 KB disk = the CF-3300's 720 KB DPB -------
     m.trap("read_sector", lambda mach: None)

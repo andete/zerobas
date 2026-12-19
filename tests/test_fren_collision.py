@@ -121,6 +121,7 @@ class Disk:
 
         m.trap("read_sector", read_sector)
         m.trap("write_sector", write_sector)
+        m.geom_from_bpb()   # this layout has no media ID: the BPB's geometry
         # D-FATENG Option 2: the shared FAT body writes through
         # `fatprim_write_sector`, not disk's own `write_sector` (which
         # the BDOS half still uses). Trapping only the old name let the

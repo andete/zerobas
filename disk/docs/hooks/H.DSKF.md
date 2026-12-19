@@ -20,12 +20,14 @@ The answer is an integer: free clusters, which on a 720 KB disk are kilobytes (7
 | a drive above 2 | 62 Bad drive name |
 | drive 2 | the "Insert diskette for drive B:" swap prompt |
 | an argument below 0 or above 255 | 5 Illegal function call |
+| a disk that cannot be read (an unformatted one: 69 Disk I/O error) | the disk error, as both references ([unformatted disks](../../../evidence/AE_zerodisk.out)) |
 
 ## Our implementation
 
 `hk_dskf` in [disk/kernel.asm](../../kernel.asm). After the drive checks it counts through the kernel's
 [GETALLOC](../bdos/ALLOC.md), as the CF-3300's DSKF enters GETALLOC ([the kernel calls per
-statement](https://github.com/andete/zerobas/blob/c7609149464b/evidence/AE_basdup.out)); a disk that cannot be read counts 0.
+statement](https://github.com/andete/zerobas/blob/c7609149464b/evidence/AE_basdup.out)); when the disk cannot be read,
+GETALLOC answers 0 and the handler raises the mount's error instead.
 
 ## Evidence
 

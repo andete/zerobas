@@ -143,6 +143,7 @@ def machine(disk, text=b""):
 
     m.trap("read_sector", read_sector)
     m.trap("write_sector", write_sector)
+    m.geom_from_bpb()   # this layout has no media ID: the BPB's geometry
     m.trap("calbak", calbak)
     m.poke(TEXT, text + b"\x00")
     m.poke_w(s["FN_RESUME"], TEXT)

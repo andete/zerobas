@@ -168,8 +168,14 @@ hk_dskf:
                 ; Evidence: evidence/t6enum_b3.out.
                 call    hkd_drv             ; 5 not a byte, 62 no such drive; drv_select prompts for B: (2)
                 ; The count is the kernel's GETALLOC, as the CF-3300's DSKF enters GETALLOC (evidence/AE_basdup.out):
-                ; HL = the free clusters, 0 when the disk cannot be read.
+                ; HL = the free clusters, 0 when the disk cannot be read: then the mount's error, as both
+                ; references (69 on an unformatted disk; evidence/AE_zerodisk.out).
+                xor     a
+                ld      (DISKOP_ERR), a     ; only this mount's failure counts
                 call    getalloc_body
+                ld      a, (DISKOP_ERR)
+                or      a
+                jp      nz, hk_err_exit
                 ld      (FAC + 2), hl       ; the answer: an integer in DAC+2
                 ld      a, 2
 dskf_fac:
@@ -389,9 +395,12 @@ bdos_setdta_body:
 ; media ID than the layout's (evidence/bpbrule_probe.py). The geometry is the
 ; standard format of the media ID in the FAT's first byte -- logical sector 1,
 ; the format's single reserved sector before it -- and the BPB is not read.
-; fat_geom_read -- fat_mount's read: logical sector 1 into FAT_DBUF and, when its
-; first byte is a media ID, that format's BPB fields over it; otherwise the boot
-; sector, BPB and all. Out: CF = 1 on a read error.
+; A first byte that is no media ID ($00 on an unformatted disk) fails the mount
+; after that one read, good BPB or not: Disk I/O error on both references
+; (evidence/AE_zerodisk.out).
+; fat_geom_read -- fat_mount's read: logical sector 1 into FAT_MBUF and its
+; format's BPB fields over it. Out: CF = 1 on a read error or no media ID
+; (DISKOP_ERR set, as a DSKIO "other error").
 ; The drive is selected by mnt_keep, which runs first: the swap prompt must come before the skip's
 ; test (a swap invalidates the image).
 fat_geom_read:
@@ -399,11 +408,11 @@ fat_geom_read:
                 call    rd_mbuf             ; the mount's sectors go to FAT_MBUF, not over file data
                 ret     c
                 call    fat_media
+                ld      a, 12               ; no media ID: DSKIO's "other error" (69)
+                jp      c, dc_fail
                 ld      a, (FAT_MBUF)       ; DSKIO seats by this media ID
-                jr      nc, fgr_media
-                ld      a, $F9              ; no media ID: 2 sides x 9 seating
-                ld      (DSK_MEDIA), a
-                ld      de, 0               ; boot sector = logical sector 0
+                ld      (DSK_MEDIA), a      ; CF = 0 (fat_media's)
+                ret
 ; rd_mbuf: read logical sector DE into FAT_MBUF (fat_geom_read's sector).
 rd_mbuf:
                 jp      rs_mbuf
@@ -412,13 +421,10 @@ rd_mbuf:
 write_sector:
                 jp      fatprim_write_sector    ; drive 0, Cy = 1 (write), BC = $0100 (media 0: the mounted disk's),
                                                 ; then dskio_calslt: DISKVE's handler on an error, the code in DISKOP_ERR
-fgr_media:
-                ld      (DSK_MEDIA), a      ; CF = 0 here (reached by `jr nc`); fat_mount tests CF only
-                ret
-; fat_media -- in: FAT_DBUF = logical sector 1. A media ID $F8..$FF there: its
-; format's fields written over FAT_DBUF + 11 .. + 23 in the BPB's own layout (so
+; fat_media -- in: FAT_MBUF = logical sector 1. A media ID $F8..$FF there: its
+; format's fields written over FAT_MBUF + 11 .. + 23 in the BPB's own layout (so
 ; fat_mount and getdpb read them as before), CF = 0. Otherwise CF = 1 and nothing
-; written (own choice: no media ID, so the boot sector's BPB is the only clue).
+; written.
 ; Trashes AF, BC, DE, HL.
 fat_media:
                 call    dtag_clr            ; the BPB fields may be written over FAT_MBUF

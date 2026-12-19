@@ -294,7 +294,7 @@ evidence/AE_edr_scen_ours.out	1217c559e5bf				unknown
 evidence/AE_edr_scen_stock.out	137dccf584fa	edr_scen.py			inferred	cite:todo/done/D-EMPTYDRV.md
 evidence/AE_edr_var1.out	1217c559e5bf				unknown	
 evidence/AE_edr_var2.out	1217c559e5bf				unknown	
-evidence/AE_ejecthold.out		evidence/ejecthold_probe.py		National_CF-3300	stated	file
+evidence/AE_ejecthold.out	4c67ac0c6402	evidence/ejecthold_probe.py		National_CF-3300	stated	file
 evidence/AE_endclose1.out	ea2f89bd83ca	probes/disk/disk_probe_endclose.py			inferred	cite:todo/open/D-ENDCLOSE.md
 evidence/AE_errp_both.out	4a6bb090e40f				unknown	
 evidence/AE_errpe_ref.out	5e62a3340703	xchanload.py			stated	file
@@ -1400,6 +1400,7 @@ evidence/AE_xwv_msx2.out	886adf164543	xwv_decode.py			inferred	cite:docs/msx2/su
 evidence/AE_xwv_msx2_decoded.out	63208edcf607	xwv_decode.py			inferred	cite:docs/msx2/sub/VDPSTA.md
 evidence/AE_zbnms_boot.out	2b7a6f6cd4ff	tools/install-foreign-machines.py			stated	file
 evidence/AE_zbnms_nulo.out	35315b446c88	scratchpad/xchanload.py			stated	file
+evidence/AE_zerodisk.out		evidence/zerodisk_probe.py		National_CF-3300	stated	file
 evidence/ALLOCIXIY_run.out	6364c6156f1f	probes/disk/disk_bdos_acceptance.py	--dos-disk <MSX-DOS disk> --only ALLOCIXIY	both	stated	file
 evidence/AL_k1.out	0935b33ab96b	tools/install-repack-machine.py	--merged build/zerobas-main-eu.rom --disk-rom build/disk.rom \		stated	file
 evidence/AL_k2.out	0935b33ab96b	tools/install-repack-machine.py	--merged build/zerobas-main-eu.rom --disk-rom build/disk.rom \		stated	file
@@ -2830,7 +2831,7 @@ evidence/editscout_reentry.py	e936e16ad115				n/a
 evidence/editscout_reentry2.py	e936e16ad115				n/a	
 evidence/editscout_wrap.py	e936e16ad115				n/a	
 evidence/edr_scen.py	137dccf584fa				n/a	
-evidence/ejecthold_probe.py					n/a	
+evidence/ejecthold_probe.py	4c67ac0c6402				n/a	
 evidence/ejectsweep_run.out	38ef2589ae27				unknown	
 evidence/elaerr_knife.py	49c7969e2049				n/a	
 evidence/endif_walk_impact.py	c15f249988c1				n/a	
@@ -4958,3 +4959,4 @@ evidence/xwv_decode.py	886adf164543				n/a
 evidence/y192_knife.py	66ddb705295a				n/a	
 evidence/y192_proof.py	66ddb705295a				n/a	
 evidence/zbnms_trace.py	2b7a6f6cd4ff				n/a	
+evidence/zerodisk_probe.py					n/a	
