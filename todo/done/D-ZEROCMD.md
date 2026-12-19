@@ -1,4 +1,4 @@
-- [ ] **D-ZEROCMD — After the media error on an all-zero disk, the next command's lookup raises it again on ours**
+- [x] **D-ZEROCMD — After the media error on an all-zero disk, the next command's lookup raises it again on ours**
       (Filed 2026-12-19 from D-DIRZERODOS.)
       🎚️ TIER 6 — every edge: an unformatted disk left in the drive under MSX-DOS.
       🤖 **AUTONOMOUS** — measure what the VG-8020 reads for the lookup first.
@@ -17,3 +17,6 @@
         mean keeping a mount that failed its media check: more code, and a wrong layout on a real disk change.
       ➡️ Recommendation for Joost: keep ours (close as measured). Only the message text differs from the
         CF-3300's row, by the D-DIRZERODOS split.
+      ✅ **CLOSED (Joost 2026-12-19): "yes, close D-ZEROCMD and keep ours"** -- ours keeps the CF-3300's mount rule
+        (the media sector read again at the next lookup); the VG-8020's "Bad command" row stays a recorded
+        difference (evidence/AE_zerocmd.out).
