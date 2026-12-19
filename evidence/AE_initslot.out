@@ -1,0 +1,20 @@
+# command: python3 -u evidence/initslot_probe.py > evidence/AE_initslot.out
+# describe: cbios-disk-rom-5-1-g38653d4d2-dirty, the fix (init_gate: A := C; basic/islands.asm: ld c,a before its CALSLT)
+# machines: Canon_V-25, Panasonic_FS-A1, Philips_NMS_8220, Philips_VG_8020 (+ zerobas-disk), National_CF-3300_ZEROBASDISK, C-BIOS_MSX1_EU_REPACK_DISK, CBIOS2_CUR_MSX2_EU_NOBASIC_DISK, CBIOS2_CUR_MSX2P_EU_NOBASIC_DISK
+# Before (cbios-disk-rom-5, which read A): on the V-25 DRVTBL 00 00 / HIMEM F380 at 20 s; C-BIOS's report: DRVTBL 02 3F, no Disk BASIC, no A> on the V-25 and FS-A1. A try with IYH: the CF-3300 swap got DRVTBL 02 03 and no MSX-DOS boot. The CF-3300 swap's HIMEM F380 at 20 s is the same on cbios-disk-rom-5 (no disk inserted).
+our INIT entry: $5F17 (build/disk.sym init_gate)
+
+== part 1: no disk, 20 s
+Canon_V-25                         INIT A=3F C=01 IYH=01 | DRVTBL 02 01 HIMEM DF93
+Panasonic_FS-A1                    INIT A=3F C=01 IYH=01 | DRVTBL 02 01 HIMEM DF93
+Philips_NMS_8220                   INIT A=3F C=01 IYH=01 | DRVTBL 02 01 HIMEM DF93
+Philips_VG_8020                    INIT A=01 C=01 IYH=01 | DRVTBL 02 01 HIMEM DF93
+National_CF-3300_ZEROBASDISK       INIT A=87 C=87 IYH=03 | DRVTBL 02 87 HIMEM F380
+C-BIOS_MSX1_EU_REPACK_DISK         INIT A=87 C=87 IYH=87 | DRVTBL 02 87 HIMEM DF93
+CBIOS2_CUR_MSX2_EU_NOBASIC_DISK    INIT A=87 C=87 IYH=87 | DRVTBL 02 87 HIMEM DF93
+CBIOS2_CUR_MSX2P_EU_NOBASIC_DISK   INIT A=8F C=8F IYH=8F | DRVTBL 02 8F HIMEM DF93
+
+== part 2: the MSX-DOS disk, 40 s
+Canon_V-25                         INIT A=3F C=01 IYH=01 | DRVTBL 02 01 HIMEM DF93 | PROMPT yes
+Panasonic_FS-A1                    INIT A=3F C=01 IYH=01 | DRVTBL 02 01 HIMEM DF93 | PROMPT yes
+Philips_NMS_8220                   INIT A=3F C=01 IYH=01 | DRVTBL 02 01 HIMEM DF93 | PROMPT yes

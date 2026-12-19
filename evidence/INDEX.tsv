@@ -277,7 +277,7 @@ evidence/AE_dossession_dates.out	1ab9a2ffd9e5				unknown
 evidence/AE_dossession_run4.out	132bba7703e8				unknown	
 evidence/AE_dosstandin.out	95f62ef9a4e8	evidence/dosstandin_probe.py			inferred	cite:todo/open/D-DOSSTANDIN.md
 evidence/AE_dosstandin_bdos.out	95f62ef9a4e8				unknown	
-evidence/AE_doswalks.out		evidence/doswalks_probe.py	> evidence/AE_doswalks.out	National_CF-3300,Philips_VG_8020_HBDF1,C-BIOS_MSX1_EU_REPACK_DISK	stated	file
+evidence/AE_doswalks.out	f85ea3b6d9a6	evidence/doswalks_probe.py	> evidence/AE_doswalks.out	National_CF-3300,Philips_VG_8020_HBDF1,C-BIOS_MSX1_EU_REPACK_DISK	stated	file
 evidence/AE_dpbb.out	b9fc17670778	dpbb_probe.py			inferred	cite:todo/done/D-COPYSLOW.md
 evidence/AE_drvb1_ours.out	acf4b4fdb5bb	sessops_probe.py			inferred	cite:todo/done/D-DRVBIMAGE.md
 evidence/AE_drvswap.out	f07a6fa442a4	drvswap_probe.py			inferred	cite:todo/done/D-COPYSLOW.md
@@ -518,6 +518,7 @@ evidence/AE_ifacetrace.out	1ca6e6a9e3da	evidence/xifacetrace.py			inferred	cite:
 evidence/AE_ifacetrace2.out	da29e75f8b6b				unknown	
 evidence/AE_imgrows.out	88977d234650	build_bdosxg_disk.py			stated	file
 evidence/AE_inc_users.out	26adfa877475				unknown	
+evidence/AE_initslot.out		evidence/initslot_probe.py	> evidence/AE_initslot.out	Canon_V-25,Panasonic_FS-A1,Philips_NMS_8220,Philips_VG_8020,(+,zerobas-disk),National_CF-3300_ZEROBASDISK,C-BIOS_MSX1_EU_REPACK_DISK,CBIOS2_CUR_MSX2_EU_NOBASIC_DISK,CBIOS2_CUR_MSX2P_EU_NOBASIC_DISK	stated	file
 evidence/AE_itemtriage_20261207.out	e75d75991f06				unknown	
 evidence/AE_ker_run3.out	f356043fe10c				unknown	
 evidence/AE_kwlive1.out	9a5366908777				unknown	
@@ -2753,7 +2754,7 @@ evidence/dosops_probe.py	ad59ef30cb3a				n/a
 evidence/dosram_probe.py	281b563ae283				n/a	
 evidence/dosref_probe.py	6d4dcb100b9c				n/a	
 evidence/dosstandin_probe.py	95f62ef9a4e8				n/a	
-evidence/doswalks_probe.py					n/a	
+evidence/doswalks_probe.py	f85ea3b6d9a6				n/a	
 evidence/dout_knives.py	c6d03ec815a6				n/a	
 evidence/dout_knives2.py	ed213e5c33c5				n/a	
 evidence/dowrite_probe.out	f6876a9cb004	evidence/dowrite_probe.py			inferred	name
@@ -3313,6 +3314,7 @@ evidence/ifgoto_run.out	d43b2bd398d6	ifgoto_probe.py			inferred	cite:docs/TODO-d
 evidence/ifsem_knives.py	0fe1b2805822				n/a	
 evidence/initio_cf.out	d5a7316d5008				unknown	
 evidence/initio_run4.out	d5a7316d5008	make initio-acceptance			inferred	cite:docs/TODO-done.md
+evidence/initslot_probe.py					n/a	
 evidence/initstate.out	94144f8de335				unknown	
 evidence/inkeycmp_measure.bas	84084f595fb3				n/a	
 evidence/inkeycmp_measure.out	84084f595fb3				unknown	

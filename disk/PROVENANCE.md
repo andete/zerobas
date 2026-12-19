@@ -127,21 +127,22 @@ byte is captured from **register A on INIT entry** (the first thing INIT does:
   here purely by **black-box oracle**: a trace of the CF-3300 BIOS calling its
   disk INIT observed **A = C = $87** (= slot 3-1) on entry — no community-wiki
   source is relied on.
-* zerobas-BASIC's own slot scan (`basic/initext.asm`) likewise leaves the slot
-  byte in **A** at the CALSLT to this INIT: it does `ld a,(SCAN_SLOT)` right
+* zerobas-BASIC's own slot scan (`basic/islands.asm`) leaves the slot
+  byte in **A** (and, since the MSX2 fix, **C**) at the CALSLT to this INIT: it does `ld a,(SCAN_SLOT)` right
   before loading IY/IX and calling CALSLT, and CALSLT passes AF through to the
   target. **Black-box confirmed:** at our INIT entry A = `$87` on every
   `C-BIOS_MSX1_*_BASIC_DISK` machine (DE high byte and IYh also = $87).
 
-> **Coupling (documented).** Reading the slot from A depends on the caller
-> delivering it there. Both the standard BIOS boot scan AND `basic/initext.asm`
-> do so (the latter is our own clean-room code; `ld a,(SCAN_SLOT)` is what puts
-> the slot in A). Our scan happens to leave C ≠ slot (it does not follow the
-> "slot in C" half of the convention), so we read **A**, not C — the register
-> confirmed = $87 on both the real BIOS and our scan. If `initext.asm`'s INIT
-> calling sequence ever changes the register holding the slot, this read must
-> follow. The DISKSLOT sysvar (set by `initext.asm` *after* the CALSLT returns)
-> is NOT available *during* INIT, so it cannot be used here.
+> **Where we read it: C.** A is not the slot on every BIOS: Microsoft's MSX2 BIOS
+> leaves A = `$3F` at a cartridge's INIT (Canon V-25, Panasonic FS-A1, Philips
+> NMS 8220; slot 1), so a disk ROM that read A wrote `$3F` into DRVTBL there and
+> never installed. IYH is not it either: the CF-3300's scan leaves IYH = `$03` for
+> slot 3-1. C is the slot on every BIOS scan measured (MSX2 `$01`, VG-8020 `$01`,
+> CF-3300 `$87`, C-BIOS MSX1 / MSX2 / MSX2+ `$87` / `$87` / `$8F`), and
+> `basic/islands.asm` now leaves it there too (`ld c,a` before its CALSLT). Registers
+> at our own INIT entry only (evidence/AE_initslot.out). The DISKSLOT sysvar (set by
+> `initext.asm` *after* the CALSLT returns) is NOT available *during* INIT, so it
+> cannot be used here.
 
 | Item | Value | Source (allowed) | Status |
 |------|-------|------------------|--------|

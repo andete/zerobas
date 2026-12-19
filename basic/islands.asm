@@ -201,6 +201,7 @@ try_init_slot:
 ; inter-slot call to the extension ROM's INIT (it installs its hooks / SYSTEM
 ; vector and returns).
                 ld      a,(SCAN_SLOT)
+                ld      c,a                 ; the slot in C too, as the BIOSes' scans: a disk ROM reads it there
                 ld      (SCAN_IY+1),a       ; CALSLT reads the slot from IYh
                 ld      iy,(SCAN_IY)
                 ld      ix,(SCAN_INIT)

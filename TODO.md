@@ -6,7 +6,7 @@ technical rulings) are in [docs/roadmap.md](docs/roadmap.md); the history in [to
 archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `python3 tools/todo_items.py --new` /
 `--close`; cite an item by its file, never by a line of this page.
 
-## Open (179)
+## Open (181)
 
 ### TIER 1 (17)
 
@@ -28,12 +28,13 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [ ] **D-CARTCLAIM — A cartridge's HIMEM claim is lost at boot: zerobas BASIC puts HIMEM back to $F380** -> [D-CARTCLAIM](todo/open/D-CARTCLAIM.md) <!-- item:open/D-CARTCLAIM -->
 - [ ] **D-BOTTOMIGN — zerobas BASIC ignores BOTTOM: a cartridge's work area sits inside the program text** -> [D-BOTTOMIGN](todo/open/D-BOTTOMIGN.md) <!-- item:open/D-BOTTOMIGN -->
 
-### TIER 2 (2)
+### TIER 2 (3)
 
 - [ ] **D-TESTSTRATEGY — Formalise the test strategy at a high level, then optimise the whole test system** -> [D-TESTSTRATEGY](todo/open/D-TESTSTRATEGY.md) <!-- item:open/D-TESTSTRATEGY -->
 - [ ] **D-SPACETOOL — Z80 space tooling over pasmo: the placer, then one space scout over every image** -> [D-SPACETOOL](todo/open/D-SPACETOOL.md) <!-- item:open/D-SPACETOOL -->
+- [ ] **D-COMMAND111 — Run the MSX-DOS session suites with COMMAND.COM 1.11 too, beside 1.08** -> [D-COMMAND111](todo/open/D-COMMAND111.md) <!-- item:open/D-COMMAND111 -->
 
-### TIER 4 (6)
+### TIER 4 (7)
 
 - [ ] **Compare RAM usage against the reference, cell by cell, over the whole RAM map** -> [X-COMPARE-RAM-USAGE-AGAINST-THE-REFERENCE](todo/open/X-COMPARE-RAM-USAGE-AGAINST-THE-REFERENCE.md) <!-- item:open/X-COMPARE-RAM-USAGE-AGAINST-THE-REFERENCE -->
 - [ ] **D-BOOTCELLS — After power-on, FRETOP and about 20 more system cells differ from the VG-8020's** -> [D-BOOTCELLS](todo/open/D-BOOTCELLS.md) <!-- item:open/D-BOOTCELLS -->
@@ -41,6 +42,7 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [ ] **D-RAMATLAS — A generated, measured atlas of high RAM ($D000-$FFFF): who claims and writes each range** -> [D-RAMATLAS](todo/open/D-RAMATLAS.md) <!-- item:open/D-RAMATLAS -->
 - [ ] **D-CBIOS033PIN — Move the C-BIOS pin from c0c0b31 (prepare-0.33) to the 0.33 release (980fd2c)** -> [D-CBIOS033PIN](todo/open/D-CBIOS033PIN.md) <!-- item:open/D-CBIOS033PIN -->
 - [ ] **D-STRPTRDAC — The reference keeps the current string result at DAC+2; zerobas keeps STRPTR apart** -> [D-STRPTRDAC](todo/open/D-STRPTRDAC.md) <!-- item:open/D-STRPTRDAC -->
+- [ ] **D-CFNODISKHIMEM — The CF-3300 with our disk ROM and no disk keeps HIMEM $F380; its own ROM lowers it** -> [D-CFNODISKHIMEM](todo/open/D-CFNODISKHIMEM.md) <!-- item:open/D-CFNODISKHIMEM -->
 
 ### TIER 5 (7)
 
@@ -214,7 +216,7 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [ ] **Standing budget: spend up to 20 B of main page 1 on a measured divergence without asking** -> [X-STANDING-BUDGET-JOOST-2026-09-09](todo/open/X-STANDING-BUDGET-JOOST-2026-09-09.md) <!-- item:open/X-STANDING-BUDGET-JOOST-2026-09-09 -->
 - [ ] **The negative-EXP deviation is wider than §12.9 recorded, and it is deliberate** -> [X-THE-NEGATIVE-EXP-DEVIATION-IS-WIDER](todo/open/X-THE-NEGATIVE-EXP-DEVIATION-IS-WIDER.md) <!-- item:open/X-THE-NEGATIVE-EXP-DEVIATION-IS-WIDER -->
 
-## Done (222)
+## Done (223)
 
 - [x] **D-DOSWALKS — FMAKE and FDEL walk the root directory twice; both references walk it once** -> [D-DOSWALKS](todo/done/D-DOSWALKS.md) <!-- item:done/D-DOSWALKS -->
 - [x] **D-DIRKEEPDOS — Under MSX-DOS the references drop the held root sector within ~21 interrupts; ours keeps it** -> [D-DIRKEEPDOS](todo/done/D-DIRKEEPDOS.md) <!-- item:done/D-DIRKEEPDOS -->
@@ -438,3 +440,4 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [x] **D-WPFATONCE — a refused FAT write stayed pending: COPY over a file on a write-protected disk asked twice** -> [D-WPFATONCE](todo/done/D-WPFATONCE.md) <!-- item:done/D-WPFATONCE -->
 - [x] **D-BUFINCTLJ — BUFIN's ^J (0Ah) inside a line: a new screen line, nothing stored, as the references** -> [D-BUFINCTLJ](todo/done/D-BUFINCTLJ.md) <!-- item:done/D-BUFINCTLJ -->
 - [x] **D-EJECTOPEN — OPEN FOR INPUT of an existing file with the disk taken out said nothing; both references Disk...** -> [D-EJECTOPEN](todo/done/D-EJECTOPEN.md) <!-- item:done/D-EJECTOPEN -->
+- [x] **D-INITSLOT — As a cartridge on an MSX2 with Microsoft's BIOS the disk ROM took slot $3F: nothing installed** -> [D-INITSLOT](todo/done/D-INITSLOT.md) <!-- item:done/D-INITSLOT -->
