@@ -1,0 +1,13 @@
+# command: python3 -u evidence/dirzerodos_probe.py > evidence/AE_dirzerodos.out
+# describe: cbios-disk-rom-4-236-g785358002-dirty
+# machines: National_CF-3300, Philips_VG_8020_HBDF1, C-BIOS_MSX1_EU_REPACK_DISK
+# After: fgr_bad (disk/driver.asm) asks MSX-DOS's disk-error handler with C = 0Ah, B = the byte, A = the drive.
+== National_CF-3300
+dir ['A>DIR', 'Disk error reading drive A', 'Abort, Retry, Ignore? ÿ']
+ans ['A>DIR', 'Disk error reading drive A', 'Abort, Retry, Ignore? A', 'A>', 'A>ÿ']
+== Philips_VG_8020_HBDF1
+dir ['A>DIR', 'Unsupported media type error reading dri', 've A', 'A>ÿ']
+ans ['Unsupported media type error reading dri', 've A', 'A>A', 'Bad command or file name', 'A>ÿ']
+== C-BIOS_MSX1_EU_REPACK_DISK
+dir ['A>DIR', 'Unsupported media type error reading dri', 've A', 'A>ÿ']
+ans ['ve A', 'A>A', 'Unsupported media type error reading dri', 've A', 'A>ÿ']

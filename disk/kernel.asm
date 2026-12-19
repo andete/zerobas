@@ -404,8 +404,7 @@ fat_geom_read:
                 call    rd_mbuf             ; the mount's sectors go to FAT_MBUF, not over file data
                 ret     c
                 call    fat_media
-                ld      a, 12               ; no media ID: DSKIO's "other error" (69)
-                jp      c, dc_fail
+                jp      c, fgr_bad
                 ld      a, (FAT_MBUF)       ; DSKIO seats by this media ID
                 ld      (DSK_MEDIA), a      ; CF = 0 (fat_media's)
                 ret

@@ -19,7 +19,11 @@ A disk is a FAT12 volume. The standard 720 KB disk a CF-3300 formats as "2 sides
 The FAT's first byte, the **media ID**, names one of eight formats, and the disk ROM lays the disk out by it.
 The BPB is not read: a disk with a damaged BPB reads normally on both references. A first byte that is no
 media ID (an unformatted disk's $00) fails every disk statement with 69 Disk I/O error after that one read,
-even when the boot sector holds a good BPB ([unformatted disks](https://github.com/andete/zerobas/blob/e419a0370bc7/evidence/AE_zerodisk.out)).
+even when the boot sector holds a good BPB ([unformatted disks](https://github.com/andete/zerobas/blob/e419a0370bc7/evidence/AE_zerodisk.out)). Under MSX-DOS the
+disk-error handler is asked first, with C = 0Ah, B = the byte and A = the drive: COMMAND.COM prints "Unsupported
+media type error reading drive A", as on the VG-8020 and the NMS 8250. The CF-3300 passes 0Ch, "Disk error" with
+the Abort / Retry / Ignore question; where the references split, ours follows the VG-8020
+([DIR on an all-zero disk](../../../evidence/AE_dirzerodos.out)).
 
 | Media ID | Sides | Tracks | Sectors a track | Sectors a cluster | Sectors a FAT | Root entries |
 |---|---|---|---|---|---|---|

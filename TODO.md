@@ -34,10 +34,9 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [ ] **D-SPACETOOL — Z80 space tooling over pasmo: the placer, then one space scout over every image** -> [D-SPACETOOL](todo/open/D-SPACETOOL.md) <!-- item:open/D-SPACETOOL -->
 - [ ] **D-BASCHANBDOS — Disk BASIC's file channels as FCB clients of the kernel, as the CF-3300's** -> [D-BASCHANBDOS](todo/open/D-BASCHANBDOS.md) <!-- item:open/D-BASCHANBDOS -->
 
-### TIER 3 (2)
+### TIER 3 (1)
 
 - [ ] **D-DIRKEEPDOS — Under MSX-DOS the references drop the held root sector within ~21 interrupts; ours keeps it** -> [D-DIRKEEPDOS](todo/open/D-DIRKEEPDOS.md) <!-- item:open/D-DIRKEEPDOS -->
-- [ ] **D-DIRZERODOS — MSX-DOS DIR on an all-zero disk: ours says File not found, the references raise a disk error** -> [D-DIRZERODOS](todo/open/D-DIRZERODOS.md) <!-- item:open/D-DIRZERODOS -->
 
 ### TIER 4 (6)
 
@@ -58,7 +57,7 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [ ] **D-LOOPPROF — Where a plain statement's time goes: five measured levers** -> [D-LOOPPROF](todo/open/D-LOOPPROF.md) <!-- item:open/D-LOOPPROF -->
 - [ ] **D-GOSUBT5 — GOSUB's keyword-alone time regressed from 0.78x to 1.1x the VG-8020's** -> [D-GOSUBT5](todo/open/D-GOSUBT5.md) <!-- item:open/D-GOSUBT5 -->
 
-### TIER 6 (96)
+### TIER 6 (97)
 
 - [ ] **D-DATEDEL — DEL in the boot date prompt: C-BIOS's INLIN deletes where the references' does not** -> [D-DATEDEL](todo/open/D-DATEDEL.md) <!-- item:open/D-DATEDEL -->
 - [ ] **D-LPTFIELD — FIELD on a file opened to LPT: raises 61 (Bad file mode); the reference 5** -> [D-LPTFIELD](todo/open/D-LPTFIELD.md) <!-- item:open/D-LPTFIELD -->
@@ -156,6 +155,7 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [ ] **D-ZERODIGITS — a zero's digit bytes through `/`, `-` and an exponent-$80 single: kept on the VG-8020, not here** -> [D-ZERODIGITS](todo/open/D-ZERODIGITS.md) <!-- item:open/D-ZERODIGITS -->
 - [ ] **D-F1D6CELLS — something uses $F1D6..$F1D8 that no RAM map declares** -> [D-F1D6CELLS](todo/open/D-F1D6CELLS.md) <!-- item:open/D-F1D6CELLS -->
 - [ ] **D-KERNELCALSLT — The CF-3300 kernel reaches DSKCHG / DSKIO through page-0 CALSLT; ours calls them directly** -> [D-KERNELCALSLT](todo/open/D-KERNELCALSLT.md) <!-- item:open/D-KERNELCALSLT -->
+- [ ] **D-ZEROCMD — After the media error on an all-zero disk, the next command's lookup raises it again on ours** -> [D-ZEROCMD](todo/open/D-ZEROCMD.md) <!-- item:open/D-ZEROCMD -->
 
 ### APPARATUS (23)
 
@@ -221,8 +221,9 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [ ] **Standing budget: spend up to 20 B of main page 1 on a measured divergence without asking** -> [X-STANDING-BUDGET-JOOST-2026-09-09](todo/open/X-STANDING-BUDGET-JOOST-2026-09-09.md) <!-- item:open/X-STANDING-BUDGET-JOOST-2026-09-09 -->
 - [ ] **The negative-EXP deviation is wider than §12.9 recorded, and it is deliberate** -> [X-THE-NEGATIVE-EXP-DEVIATION-IS-WIDER](todo/open/X-THE-NEGATIVE-EXP-DEVIATION-IS-WIDER.md) <!-- item:open/X-THE-NEGATIVE-EXP-DEVIATION-IS-WIDER -->
 
-## Done (216)
+## Done (217)
 
+- [x] **D-DIRZERODOS — MSX-DOS DIR on an all-zero disk: ours says File not found, the references raise a disk error** -> [D-DIRZERODOS](todo/done/D-DIRZERODOS.md) <!-- item:done/D-DIRZERODOS -->
 - [x] **D-INPUTSPEED — INPUT$ from a disk file at the CF-3300's speed** -> [D-INPUTSPEED](todo/done/D-INPUTSPEED.md) <!-- item:done/D-INPUTSPEED -->
 - [x] **D-DIRSNEXT — SNEXT reads the root sector at every call: MSX-DOS DIR re-reads per entry** -> [D-DIRSNEXT](todo/done/D-DIRSNEXT.md) <!-- item:done/D-DIRSNEXT -->
 - [x] **D-BASDUP — BASIC statements that still run an engine beside the kernel's: FILES, KILL, NAME, SAVE / LOAD, COPY** -> [D-BASDUP](todo/done/D-BASDUP.md) <!-- item:done/D-BASDUP -->

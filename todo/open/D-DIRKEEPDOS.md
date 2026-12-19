@@ -12,3 +12,12 @@
       ➡️ Asked the DOS project (2026-12-19) for two variants: FOPEN after a JIFFY busy-wait with no console call
         between, and FOPEN straight after an 08h whose key is already typed. Then: which call (or the program start)
         ends the hold, measured on the references, before any change here.
+      📏 **ANSWERED (companion DOS project, 2026-12-19, its dirkeep_variants run):** four variants, each FOPEN 45
+        interrupts after the last FDC command, the disk out: CF-3300, VG-8020 + HBD-F1 all Not ready; ours R=00 (held).
+        Mode 4 (the program's own FOPEN with the disk in, then the second FOPEN, no $0005 call between) settles it:
+        not the console, not the program start. Under MSX-DOS FOPEN checks the disk itself within 45 interrupts,
+        where Disk BASIC's rows hold for about 60; SFIRST under MSX-DOS keeps the old FAT within about a second
+        (their badmedia runs, 2026-12-14).
+      ➡️ Asked (2026-12-19): with the disk IN, the FDC commands of a second FOPEN 5, 20, 45 and 70 interrupts after
+        the first, on both references -- whether FOPEN always reads the media sector / FAT under MSX-DOS, or has
+        a shorter window, before a design.

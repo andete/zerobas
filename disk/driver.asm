@@ -552,6 +552,28 @@ login_bits_done:
                 dec     hl
                 ld      a, l                ; A := (1<<DRVCNT)-1 (fits one byte for DRVCNT<8)
                 ret                         ; B = 0 (LOGIN exit contract): the djnz's, or the jr z's
+; fgr_bad -- no media ID. Under MSX-DOS (DISKVE's high byte non-zero) the disk-error handler is asked first, as on
+; the references: A = the drive, B = the byte, C = $0A, the VG-8020's and the NMS 8250's "Unsupported media type"
+; (the CF-3300 passes $0C, "Disk error": a split, the VG-8020's value). Its answer as bdos_dskio's: 1 Retry (the
+; media sector read again), 2 Abort (the warm boot), 0 Ignore (the mount fails). Then, and under BASIC, the
+; failure: DSKIO's "other error" (69).
+fgr_bad:
+                ld      a, (DISKVE + 1)
+                or      a
+                jr      z, fgr_fail
+                ld      a, (FAT_MBUF)
+                ld      b, a
+                ld      c, $0A
+                ld      a, (DSK_CURDRV)     ; the drive the mount selected
+                ld      hl, (DISKVE)
+                call    vec_call            ; the handler (disk/pageenv.asm); C = its answer
+                ld      a, c
+                dec     a
+                jp      z, fat_geom_read    ; 1 Retry
+                jp      p, $0000            ; 2 Abort: the warm boot
+fgr_fail:
+                ld      a, 12               ; no media ID: DSKIO's "other error" (69)
+                jp      dc_fail
                 ds      $4558 - $, $00      ; anchor the canonical address
                 ret                         ; $4558: a COMMAND.COM-load kernel entry, no body: returns at once
 ; fmt_key / fmt_echo -- FORMAT's key read / echo.
