@@ -18,7 +18,7 @@
 ff_free:
                 call    fat_find
                 ret     c
-ffr_first:                                  ; (fdel_one's entry: the chain fat_find found)
+ffr_first:                                  ; (fdel_body's entry: the chain at FAT_FIRSTCLUS)
                 ld      hl, (FAT_FIRSTCLUS)
 
 ; fat_free_chain -- write 0 to every FAT entry of the chain from HL (in the image:

@@ -265,6 +265,10 @@ ff_name:
 fat_find:
                 ld      (FAT_NAMEPTR), hl
                 call    fat_dir_start       ; DIRSEC / DIRREM: the whole root
+    IF DISK_BUILD
+                ld      hl, 0               ; no free slot seen yet (sector 0 is never a root sector): ff_slot
+                ld      (FWR_DIRSEC), hl    ; keeps the first one the walk passes, for FMAKE (fmk_dir)
+    ENDIF
 ff_secloop:
                 call    dir_ldm             ; the next root sector in FAT_MBUF,
                 ret     c                   ; HL / B for its 16 entries; Cy: every sector scanned (A 0) or an FDC error
@@ -273,8 +277,15 @@ ff_entloop:
                 push    hl
                 ld      a, (hl)
                 or      a
+    IF DISK_BUILD
+                jp      z, ff_endslot       ; $00 = end of directory (a free slot too: disk/kernel.asm)
+    ELSE
                 jp      z, ff_endmark       ; $00 = end of directory
+    ENDIF
                 cp      $E5
+    IF DISK_BUILD
+                call    z, ff_slot          ; a deleted entry: a free slot (BC, HL kept)
+    ENDIF
                 jr      z, ff_skip          ; deleted entry
                 call    nc_ptr              ; the name, then the attribute (attr_hl: the label, and a hidden,
                 jr      z, ff_found         ; system or directory entry unasked for, are skipped)
@@ -805,8 +816,22 @@ fmk_dir:
                 call    ff_free
                 call    nc, img_flush       ; something freed: the FAT out first
                 pop     hl
+    IF DISK_BUILD
+                ld      (FAT_NAMEPTR), hl
+                ld      de, (FWR_DIRSEC)    ; the slot ff_free's walk found (the file's own, or the first free
+                ld      a, d                ; one, ff_slot): no second walk, as both references
+                or      e
+                jr      z, fdcr_walk        ; none noted (the root full, or a read error): the walk decides
+                call    rs_mbuf             ; its sector (held when it was the walk's last)
+                ret     c
+                ld      hl, (FWR_DIROFF)
+                ld      de, FAT_MBUF
+                add     hl, de              ; HL = the slot
+                jr      fdcr_fill
+    ENDIF
 fat_dir_create:                             ; (the unit tests' entry; FMAKE falls in from fmk_dir)
                 ld      (FAT_NAMEPTR), hl
+fdcr_walk:
                 call    fat_dir_start       ; DIRSEC / DIRREM: the whole root
 fdcr_secloop:
                 call    dir_ldm             ; Cy: no slot in any root sector, or an FDC error
@@ -835,6 +860,7 @@ fdcr_useslot:
                 pop     bc
                 ; record the slot's sector + byte offset for fat_dir_patch.
                 call    slot_rec
+fdcr_fill:
                 ; write the 11-byte name, UPPER-CASED here: the caller's name keeps
                 ; the typed case, and the CF-3300 writes an upper-case entry from
                 ; any of them (measured as a black box: SAVE, OPEN, BDOS _FMAKE).

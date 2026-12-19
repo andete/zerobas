@@ -154,6 +154,11 @@ hold_get:
                 ld      (HOLD_F), a
                 ld      a, (HOLD_K)
                 ret
+; fdx_end -- fdel_body's end after a deletion: the FAT, every copy, once; then A = HL = 0, or the I/O error.
+fdx_end:
+                call    img_flush
+                jp      c, fren_ioerr       ; clr_f306, CF, A = 2
+                jp      fw_hl0              ; $F306 := 0, A = HL = 0
                 ds      $41EF - $, $00      ; pad
 k_41EF:                                     ; $41EF: BDOS $0C CPMVER canonical entry
 ; cpmver_body -- BDOS $0C CPMVER. Entered only by `jp` from the BDOS dispatch.

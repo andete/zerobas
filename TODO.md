@@ -6,7 +6,7 @@ technical rulings) are in [docs/roadmap.md](docs/roadmap.md); the history in [to
 archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `python3 tools/todo_items.py --new` /
 `--close`; cite an item by its file, never by a line of this page.
 
-## Open (180)
+## Open (179)
 
 ### TIER 1 (17)
 
@@ -42,7 +42,7 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [ ] **D-CBIOS033PIN — Move the C-BIOS pin from c0c0b31 (prepare-0.33) to the 0.33 release (980fd2c)** -> [D-CBIOS033PIN](todo/open/D-CBIOS033PIN.md) <!-- item:open/D-CBIOS033PIN -->
 - [ ] **D-STRPTRDAC — The reference keeps the current string result at DAC+2; zerobas keeps STRPTR apart** -> [D-STRPTRDAC](todo/open/D-STRPTRDAC.md) <!-- item:open/D-STRPTRDAC -->
 
-### TIER 5 (8)
+### TIER 5 (7)
 
 - [ ] **LOAD has cells of its own and the reference's loop is per sector; the built slice is the wrong shape** -> [X-STEP-9-RE-OPENED-WITH-AN](todo/open/X-STEP-9-RE-OPENED-WITH-AN.md) <!-- item:open/X-STEP-9-RE-OPENED-WITH-AN -->
 - [ ] **D-ASCTAPESPD — An ASCII BASIC tape's load (RUN"CAS:") and SAVE ,A against the VG-8020's speed** -> [D-ASCTAPESPD](todo/open/D-ASCTAPESPD.md) <!-- item:open/D-ASCTAPESPD -->
@@ -51,7 +51,6 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [ ] **D-PLAYLONGTIME — A ring-filling PLAY returns 14-15 jiffies earlier than on the VG-8020** -> [D-PLAYLONGTIME](todo/open/D-PLAYLONGTIME.md) <!-- item:open/D-PLAYLONGTIME -->
 - [ ] **D-LOOPPROF — Where a plain statement's time goes: five measured levers** -> [D-LOOPPROF](todo/open/D-LOOPPROF.md) <!-- item:open/D-LOOPPROF -->
 - [ ] **D-GOSUBT5 — GOSUB's keyword-alone time regressed from 0.78x to 1.1x the VG-8020's** -> [D-GOSUBT5](todo/open/D-GOSUBT5.md) <!-- item:open/D-GOSUBT5 -->
-- [ ] **D-DOSWALKS — FMAKE and FDEL walk the root directory twice; both references walk it once** -> [D-DOSWALKS](todo/open/D-DOSWALKS.md) <!-- item:open/D-DOSWALKS -->
 
 ### TIER 6 (96)
 
@@ -215,8 +214,9 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [ ] **Standing budget: spend up to 20 B of main page 1 on a measured divergence without asking** -> [X-STANDING-BUDGET-JOOST-2026-09-09](todo/open/X-STANDING-BUDGET-JOOST-2026-09-09.md) <!-- item:open/X-STANDING-BUDGET-JOOST-2026-09-09 -->
 - [ ] **The negative-EXP deviation is wider than §12.9 recorded, and it is deliberate** -> [X-THE-NEGATIVE-EXP-DEVIATION-IS-WIDER](todo/open/X-THE-NEGATIVE-EXP-DEVIATION-IS-WIDER.md) <!-- item:open/X-THE-NEGATIVE-EXP-DEVIATION-IS-WIDER -->
 
-## Done (221)
+## Done (222)
 
+- [x] **D-DOSWALKS — FMAKE and FDEL walk the root directory twice; both references walk it once** -> [D-DOSWALKS](todo/done/D-DOSWALKS.md) <!-- item:done/D-DOSWALKS -->
 - [x] **D-DIRKEEPDOS — Under MSX-DOS the references drop the held root sector within ~21 interrupts; ours keeps it** -> [D-DIRKEEPDOS](todo/done/D-DIRKEEPDOS.md) <!-- item:done/D-DIRKEEPDOS -->
 - [x] **D-DISKCARVE — Two fixes wait on disk-ROM bytes that are not there** -> [D-DISKCARVE](todo/done/D-DISKCARVE.md) <!-- item:done/D-DISKCARVE -->
 - [x] **D-ZEROCMD — After the media error on an all-zero disk, the next command's lookup raises it again on ours** -> [D-ZEROCMD](todo/done/D-ZEROCMD.md) <!-- item:done/D-ZEROCMD -->

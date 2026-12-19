@@ -77,7 +77,8 @@ def classify(rows):
         return "NO READING"
     text = "\n".join(rows)
     last = rows[-1].strip() if rows else ""
-    if "^C" in text and "LINE 199" not in text:
+    # `^C` can fall in the last column and wrap ("...OVER^" / "C"): the rows joined without a break see it too
+    if ("^C" in text or "^C" in "".join(rows)) and "LINE 199" not in text:
         return "STOPPED"
     if "LINE 199" in text and last == "A>":
         return "FULL-CLEAN"

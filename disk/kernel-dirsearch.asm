@@ -487,47 +487,26 @@ bsw_ok:
 
 ; fdel_body: MSX-DOS-1 kernel FDEL ($13), the body of canonical entry $436C.
 ; Contract: disk/docs/bdos/FDEL.md.
-; CLEAN-ROOM. fdel_one finds and deletes the first match; fdel_body repeats it until none is left.
-; Entry is a kernel-side FCB copy pointed to by DE (drive byte + 11-byte 8.3 name, zero-filled tail), the
-; same +1 name-field convention as fren_body. fdel_one (a) frees the file's FAT12 chain (every cluster zeroed
-; in EVERY on-disk FAT copy, via fat_next_cluster/fat_write_fat_entry): stock frees both clusters of a
-; 2-cluster scratch file, so a bare $E5 stamp alone would leak the chain (black-box on-disk forensics);
-; (b) only THEN stamps the directory entry's first byte $E5 and persists it. Order matters:
-; fat_next_cluster/fat_write_fat_entry both use SECTOR_BUF as scratch, clobbering the dirent fat_find first
-; located, so the chain-free walk runs before re-locating the entry (a second fat_find). IX holds the
-; FCB-copy pointer across every helper call in this body (none of them touch IX), so the name pointer for
-; the second fat_find is just IX+1 again.
-; A deleted entry is $E5 and no longer matches, so the repeat ends. $FF only when the first pass finds
-; nothing; an I/O error (2) is passed through.
+; CLEAN-ROOM. One walk of the root (fat_find, then ff_resume after each match), as both references (evidence/AE_dirkeepdos.out, DKD): each entry that matches
+; the name gets $E5, its sector is written at once, and only then is its
+; chain freed in the FAT image, so a refused write (Abort) leaves the FAT untouched (evidence/AE_wpdel.out); the
+; walk goes on to the end for more matches, and the FAT goes out once after it. Entry: DE = the kernel's FCB copy
+; (IX from fcb_ix, the name at IX+1). A miss -- nothing matched, no disk, or a read error before any match --
+; answers $FF as SFIRST's (ds_none); a read error after a match ends the walk there. A failed write: A = 2.
+; fat_find keeps its own rules: the name with `?`, and attr_hl's (the label, hidden and system entries).
 ; Evidence: probes/disk/dosl/d5rendel.asm, evidence/dosl_d5_2.out.
 fdel_body:
-                push    de
-                call    fdel_one
-                pop     de
-                inc     a                   ; a miss ($FF) answers as SFIRST's: A $FF, carry set, HL $00FF, as the CF-3300
-                jp      z, ds_none
-                dec     a                   ; A again, Z iff 0, Cy kept
-                ret     nz                  ; an I/O error
-fdel_more:
-                push    de
-                call    fdel_one
-                pop     de
-                or      a
-                jr      z, fdel_more        ; another one gone
-                cp      $FF
-                ret     nz                  ; an I/O error: A = 2, as fdel_one left it
-                jr      fdel_ok             ; the success tail (clr_f306, HL = 0), shared with fdel_one
-fdel_one:
-                call    fcb_ix              ; IX = kernel FCB-copy pointer (held throughout)
-                call    mnt_find            ; HL = the entry in FAT_MBUF, FAT_FIRSTCLUS (a miss -> fren_miss)
-                ld      (hl), $E5           ; CP/M delete marker (Microsoft FAT spec sec 3)
-                ld      de, (FAT_DIRSEC)
-                call    fws_mbuf            ; the directory first: a refused write (Abort) leaves the FAT
-                call    nc, ffr_first       ; image untouched, so $50A9 has nothing to write, as the CF-3300
-                call    nc, img_flush       ; (evidence/AE_wpdel.out); then the chain freed and written
+                call    fcb_ix              ; IX = kernel FCB-copy pointer (DE kept)
+                call    fat_mount
+                jp      c, ds_none
+                call    ff_ix               ; the first match: HL = it, B = the entries left in its sector
+                jp      c, ds_none          ; none: A $FF, carry set, HL $00FF, as the CF-3300
+fdx_lp:
+                call    fdx_del             ; $E5, the sector written, the chain freed (disk/driver.asm)
                 jp      c, fren_ioerr       ; clr_f306, CF, A = 2
-fdel_ok:                                    ; (fdel_body's success exit too)
-                jp      fw_hl0              ; $F306 := 0, A = HL = 0
+                call    ff_resume           ; the walk goes on past it (disk/kernel.asm)
+                jr      nc, fdx_lp
+                jp      fdx_end             ; the FAT once (disk/pageenv.asm)
 
 
 

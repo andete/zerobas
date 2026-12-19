@@ -229,8 +229,8 @@ evidence/AE_dh2_BDOSXC.out	321488ad0a16	build_bdosxc_disk.py			stated	file
 evidence/AE_dh2_BDOSXK.out	321488ad0a16	build_bdosxk_disk.py			stated	file
 evidence/AE_dh2_dosmode3.out	321488ad0a16				unknown	
 evidence/AE_dim_bisect.out	01ff87cb2a3d	evidence/autodim_edge_probe.py			inferred	cite:basic/sysvars.inc
-evidence/AE_dirkeepdos.out		evidence/dirkeepdos_probe.py	> evidence/AE_dirkeepdos.out	National_CF-3300,Philips_VG_8020_HBDF1,C-BIOS_MSX1_EU_REPACK_DISK	stated	file
-evidence/AE_dirkeepdos_eject.out		evidence/dirkeepdos_eject_probe.py	> evidence/AE_dirkeepdos_eject.out	National_CF-3300,Philips_VG_8020_HBDF1,C-BIOS_MSX1_EU_REPACK_DISK	stated	file
+evidence/AE_dirkeepdos.out	d2e7d98fbf65	evidence/dirkeepdos_probe.py	> evidence/AE_dirkeepdos.out	National_CF-3300,Philips_VG_8020_HBDF1,C-BIOS_MSX1_EU_REPACK_DISK	stated	file
+evidence/AE_dirkeepdos_eject.out	d2e7d98fbf65	evidence/dirkeepdos_eject_probe.py	> evidence/AE_dirkeepdos_eject.out	National_CF-3300,Philips_VG_8020_HBDF1,C-BIOS_MSX1_EU_REPACK_DISK	stated	file
 evidence/AE_dirsnext.out	df285ffaec19	evidence/dirsnext_probe.py	> evidence/AE_dirsnext.out	National_CF-3300,Philips_VG_8020_HBDF1,C-BIOS_MSX1_EU_REPACK_DISK	stated	file
 evidence/AE_dirtag.out	513637729315	evidence/dirtag_probe.py	> evidence/AE_dirtag.out	National_CF-3300	stated	file
 evidence/AE_dirzerodos.out	afafe56aa432	evidence/dirzerodos_probe.py	> evidence/AE_dirzerodos.out	National_CF-3300,Philips_VG_8020_HBDF1,C-BIOS_MSX1_EU_REPACK_DISK	stated	file
@@ -277,6 +277,7 @@ evidence/AE_dossession_dates.out	1ab9a2ffd9e5				unknown
 evidence/AE_dossession_run4.out	132bba7703e8				unknown	
 evidence/AE_dosstandin.out	95f62ef9a4e8	evidence/dosstandin_probe.py			inferred	cite:todo/open/D-DOSSTANDIN.md
 evidence/AE_dosstandin_bdos.out	95f62ef9a4e8				unknown	
+evidence/AE_doswalks.out		evidence/doswalks_probe.py	> evidence/AE_doswalks.out	National_CF-3300,Philips_VG_8020_HBDF1,C-BIOS_MSX1_EU_REPACK_DISK	stated	file
 evidence/AE_dpbb.out	b9fc17670778	dpbb_probe.py			inferred	cite:todo/done/D-COPYSLOW.md
 evidence/AE_drvb1_ours.out	acf4b4fdb5bb	sessops_probe.py			inferred	cite:todo/done/D-DRVBIMAGE.md
 evidence/AE_drvswap.out	f07a6fa442a4	drvswap_probe.py			inferred	cite:todo/done/D-COPYSLOW.md
@@ -2678,8 +2679,8 @@ evidence/dimedge_scan.py	14428e411109				n/a
 evidence/dimedge_scan_131e.out	14428e411109	evidence/dimedge_scan.py			inferred	name
 evidence/dimedge_scan_131o.out	14428e411109	evidence/dimedge_scan.py			inferred	name
 evidence/dimedge_scan_pre.out	14428e411109	evidence/dimedge_scan.py			inferred	name
-evidence/dirkeepdos_eject_probe.py					n/a	
-evidence/dirkeepdos_probe.py					n/a	
+evidence/dirkeepdos_eject_probe.py	d2e7d98fbf65				n/a	
+evidence/dirkeepdos_probe.py	d2e7d98fbf65				n/a	
 evidence/dirsnext_probe.py	df285ffaec19				n/a	
 evidence/dirtag_probe.py	513637729315				n/a	
 evidence/dirzerodos_probe.py	afafe56aa432				n/a	
@@ -2752,6 +2753,7 @@ evidence/dosops_probe.py	ad59ef30cb3a				n/a
 evidence/dosram_probe.py	281b563ae283				n/a	
 evidence/dosref_probe.py	6d4dcb100b9c				n/a	
 evidence/dosstandin_probe.py	95f62ef9a4e8				n/a	
+evidence/doswalks_probe.py					n/a	
 evidence/dout_knives.py	c6d03ec815a6				n/a	
 evidence/dout_knives2.py	ed213e5c33c5				n/a	
 evidence/dowrite_probe.out	f6876a9cb004	evidence/dowrite_probe.py			inferred	name

@@ -207,6 +207,25 @@ dskio_next_hl:
                 inc     h
                 jp      dskio_bump
 
+; fdx_del -- fdel_body's one deleted entry: HL = the entry in FAT_MBUF (sector FAT_DIRSEC). $E5, the sector
+; written at once, then the entry's chain freed in the FAT image (ffr_first). BC, HL kept. Cy: the write or the
+; free failed.
+fdx_del:
+                ld      (hl), $E5           ; CP/M delete marker (Microsoft FAT spec sec 3)
+                push    bc
+                push    hl
+                ld      de, 26
+                add     hl, de
+                ld      e, (hl)
+                inc     hl
+                ld      d, (hl)
+                ld      (FAT_FIRSTCLUS), de ; its chain, for ffr_first
+                ld      de, (FAT_DIRSEC)
+                call    fws_mbuf            ; the directory first
+                call    nc, ffr_first       ; then the chain, in the image
+                pop     hl
+                pop     bc
+                ret
                 ds      $436C - $, $00      ; pad up to the pinned canonical entry
 k_436C:
                 jp      fdel_body           ; $436C: BDOS $13 FDEL canonical entry

@@ -264,6 +264,38 @@ dskio_verify:
                 pop     hl
                 ret
 
+; ff_slot -- fat_find's free-slot note: the first $E5 or $00 entry its walk passes goes to FWR_DIRSEC /
+; FWR_DIROFF (slot_rec), so FMAKE writes its entry there without a second walk, as both references
+; (evidence/AE_dirkeepdos.out, DKM). A found entry overwrites it (ff_found). HL = the entry; AF, BC and HL
+; kept, DE clobbered.
+ff_slot:
+                push    af
+                ld      de, (FWR_DIRSEC)
+                ld      a, d
+                or      e
+                call    z, slot_rec
+                pop     af
+                ret
+; ff_resume -- fat_find's walk continued past the entry it found (HL = it; FWR_DIROFF its offset, ff_found's
+; slot_rec; FAT_DIRSEC / FAT_DIRREM / FAT_NAMEPTR as it left them): the next match, as fat_find answers. B, the
+; entries left in the sector, is rebuilt from the offset (ff_found's copy4 leaves BC = 0). FDEL's walk.
+ff_resume:
+                push    hl
+                ld      hl, (FWR_DIROFF)
+                add     hl, hl
+                add     hl, hl
+                add     hl, hl              ; H = the offset / 32, the entry's index in the sector
+                ld      a, 16
+                sub     h
+                ld      b, a                ; B = the entries from it to the sector's end
+                pop     hl
+                push    bc
+                push    hl
+                jp      ff_skip
+; ff_endslot -- fat_find's end mark: a free slot too (ff_slot), then the not-found exit (disk/fat.asm ff_endmark).
+ff_endslot:
+                call    ff_slot
+                jp      ff_endmark
                 ds      $4E4B - $, $00  ; the $4E4B kernel veneer
                 ret                     ; $4E4B: a COMMAND.COM-load kernel entry, no body: returns at once
 ; --- the $F37D door: a 5-byte CALLF at $F331, as on the CF-3300 (oracle: evidence/door_probe.py; MSX2 TH CALLF) ---

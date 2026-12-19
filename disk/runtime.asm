@@ -733,7 +733,7 @@ fw_done:                                    ; Z = nothing renamed (fw_end's `or`
                 add     hl, sp              ; (keeps Z)
                 ld      sp, hl              ; the frame dropped
                 jp      z, fren_miss        ; nothing matched: $FF
-fw_hl0:                                     ; (fdel_ok's and wrrnd_zero's exit too)
+fw_hl0:                                     ; (fdel_body's and wrrnd_zero's exit too)
                 call     clr_f306   ; dispatcher-flag rule
                 ld      h, a
                 ld      l, a                ; HL = 0, as the CF-3300 leaves it (BDOSX3 rec 14)
