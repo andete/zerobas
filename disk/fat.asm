@@ -595,52 +595,30 @@ din_held:
 
 ; (din_fetch: disk/pageenv.asm; rr_at_size: kernel-errtext.asm)
 
-; din_fill -- the record := the file's next (up to) 256 bytes, read at the FCB's
-; random record (RS = 1, so it is the byte offset) through k47b2_seek, which
-; bounds it by the size and walks the chain from the FCB's running cluster
-; (+28/+30), and k47b2_nextbyte. The random record moves past them, the position
-; (+6) goes to 0. out: CF = nothing read -- the end, or a failed read with its code
-; pending (DISKOP_ERR). IX = the row (kept: the FAT walk and the driver do not touch
-; it, which k47b2_seek itself relies on).
+; din_fill -- the record := the file's next (up to) 256 bytes, read by the kernel's RDBLK as the CF-3300's Disk
+; BASIC reads its buffer: the DTA := the record (block+9), DE := the channel's FCB (record size 1, so the random
+; record is the byte offset), HL = 256. RDBLK delivers what the size leaves, moves the random record past it
+; and walks the chain from the FCB's running cluster (+28 / +30). The position (+6) goes to 0. out: CF =
+; nothing read -- the end, or a failed read with its code pending (DISKOP_ERR). IX = the row (kept here: RDBLK
+; leaves IX on the drive's DPB and IY on the FCB, as both references).
+; Evidence: evidence/AE_basbdos_regs.out (RDBLK HL = 256, DTA = the buffer).
 din_fill:
-                ; The end is answered without a seek: the random record never
-                ; passes the size, so "equal" is the end, and k47b2_seek at an
-                ; offset inside a sector reads that sector even when nothing is
-                ; left to deliver (wrong error 70 in an ejected drive, a wasted
-                ; sector read per EOF()). 24 bits: a floppy file's size never reaches +19.
+                ; The end is answered without a read: the random record never passes the size, so "equal" is the
+                ; end, and a read there would still seek its sector (a wasted sector read per EOF(), a wrong
+                ; error 70 in an ejected drive). 24 bits: a floppy file's size never reaches +19.
                 call    rr_at_size          ; (kernel-errtext.asm)
                 scf
                 ret     z                   ; RR = the size: the end
-                ld      hl, 1
-                ld      (RDBLK_RECSIZE), hl ; RS = 1
-                call    k47b2_seek          ; Cy: unreadable, or past the size
-                ld      hl, 0
-                jr      c, dfl_set
                 call    dout_pos
                 ld      (hl), 0             ; the position
-                inc     hl
-                inc     hl
-                inc     hl                  ; HL = the record
-                ld      de, 0               ; DE = the count
-dfl_lp:
-                push    hl
-                push    de
-                call    k47b2_nextbyte      ; A = the byte; Cy = no more (or a fault)
+                call    rnd_rec             ; HL = the record
+                ld      (DOS_DTAPTR), hl
+                push    ix
                 pop     de
-                pop     hl
-                jr      c, dfl_done
-                ld      (hl), a
-                inc     hl
-                inc     de
-                bit     0, d                ; 256 read: the record is full
-                jr      z, dfl_lp
-dfl_done:
-                ld      b, d
-                ld      c, e
-                call    rr_add_bc           ; the random record += the count (24 bits)
-                ld      h, b
-                ld      l, c                ; HL = the count
-dfl_set:
+                push    ix
+                ld      hl, 256
+                call    k47b2_body          ; HL = the bytes delivered
+                pop     ix
                 ld      a, h
                 or      l
                 ret     nz                  ; CF clear: bytes to read

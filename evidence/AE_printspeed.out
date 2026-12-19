@@ -1,15 +1,15 @@
-# command: python3 -u evidence/printspeed_probe.py slice1 > evidence/AE_printspeed.out
-# Before this slice (HEAD 867ba1198's ROM), ours: write16k 27.50 s, read16k 39.84 s, put100 3.24 s, get100 21.94 s.
-# command: python3 evidence/printspeed_probe.py slice1
-# describe: cbios-disk-rom-4-184-g867ba1198-dirty
+# command: python3 -u evidence/printspeed_probe.py slice1b > evidence/AE_printspeed.out
+# Before slice 1a (867ba1198's ROM), ours: write16k 27.50 s, read16k 39.84 s, put100 3.24 s, get100 21.94 s. After 1a: 28.12 / 39.86 / 3.64 / 21.92 s.
+# command: python3 evidence/printspeed_probe.py slice1b
+# describe: cbios-disk-rom-4-186-gb5b5b8b9f-dirty
 # machines: National_CF-3300
-# roms: basic-reloc.rom=385101d6 cbios_logo_msx1-repacked.rom=136c3565 cbios_main_msx1_eu-pristine.rom=149d6848 cbios_main_msx1_eu-repacked.rom=49f51922 disk.rom=fb674c86 sub.rom=7d3d550b zerobas-main-eu.rom=938d4b3e
-slice1   CF write16k    1596 frames =  26.60 s
-slice1   CF read16k     1463 frames =  24.38 s
-slice1   CF put100       249 frames =   4.15 s
-slice1   CF get100       198 frames =   3.30 s
-slice1   ZB write16k    1406 frames =  28.12 s
-slice1   ZB read16k     1993 frames =  39.86 s
-slice1   ZB put100       182 frames =   3.64 s
-slice1   ZB get100      1096 frames =  21.92 s
+# roms: basic-reloc.rom=385101d6 cbios_logo_msx1-repacked.rom=136c3565 cbios_main_msx1_eu-pristine.rom=149d6848 cbios_main_msx1_eu-repacked.rom=49f51922 disk.rom=9cb69bf3 sub.rom=7d3d550b zerobas-main-eu.rom=938d4b3e
+slice1b  CF write16k    1596 frames =  26.60 s
+slice1b  CF read16k     1463 frames =  24.38 s
+slice1b  CF put100       249 frames =   4.15 s
+slice1b  CF get100       198 frames =   3.30 s
+slice1b  ZB write16k    1406 frames =  28.12 s
+slice1b  ZB read16k     1991 frames =  39.82 s
+slice1b  ZB put100       182 frames =   3.64 s
+slice1b  ZB get100      1106 frames =  22.12 s
 refcache: 2 hit, 0 miss, 1 of the hits were ZEROBAS readings

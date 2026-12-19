@@ -24,4 +24,10 @@
       📏 Still private and slower than the CF-3300 (AE_printspeed.out): INPUT$ 15.7 KB 39.9 s (24.4 s), GET x100
         21.9 s (3.3 s). The table in disk/docs/overview/file-channels.md (first FDC command to last) predates
         slice 1a: re-measure its PRINT# row.
-      ➡️ NEXT: slice 1b, INPUT#'s reads through RDBLK (k47b2_body, HL = 256); then GET / PUT; then OPEN / CLOSE.
+      ✅ **SLICE 1b (2026-12-19): INPUT#'s record fill is RDBLK.** din_fill sets the DTA to the record and calls
+        k47b2_body with the channel's FCB and 256 (IX saved: RDBLK leaves it on the DPB); the byte-at-a-time copy
+        through k47b2_nextbyte is gone. 24 B freed. The same suites pass. INPUT$'s time is unchanged (39.8 s): the
+        cost is per byte, not per fill -- H.INDS runs once per byte and each entry finds the row again (dout_blk's
+        subtract-37 loop) before the peek / take: a speed item of its own.
+      ➡️ NEXT: slice 2, GET / PUT through RDBLK / WRBLK (record size := LEN, RR := the record - 1, HL = 1), which
+        retires fat_rand_get / put, frnd_*, frl_* (GET is 6.7x the CF-3300's time today); then OPEN / CLOSE.
