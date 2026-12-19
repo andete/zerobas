@@ -96,7 +96,7 @@ wm16_no:
                 ld      (WRBLK_CNT), hl
                 call    wrblk_off24         ; WRBLK_REC := (RR * RS) & $FFFFFF
                 call    wrblk_fits          ; the whole request is checked before a byte is written
-                jp      c, wrblk_full       ; A 1, HL 0, nothing written, as the CF-3300
+                jp      c, wrblk_nofit      ; A 1, HL 0, nothing written, as the CF-3300 (A 2: the FAT unreadable)
 wrblk_loop:
                 ld      hl, (WRBLK_CNT)
                 ld      a, h
@@ -107,7 +107,7 @@ wrblk_loop:
                 ld      b, h
                 ld      c, l                ; BC = offset >> 9 = sector-in-file
                 call    wrblk_position_sec  ; Cy = 0: SECTOR_BUF holds the target sector, unless this pass writes the whole sector
-                jp      c, wrblk_full
+                jp      c, wrblk_ioerr      ; a failed read: wrblk_fits has already found room for every cluster the loop adds
                 ld      de, (WRBLK_REC)
                 ld      a, d                ; `and 1` leaves CF = 0 for the sbc
                 and     1
@@ -175,7 +175,7 @@ wzp_decided:
                 jr      c, wzp_shrink       ; MULACC < FAT_FILESIZE -> shrink path
                 call    wrblk_size_max      ; MULACC >= old size: BDOS_WRBYTES := it; Z = equal (its ldir keeps Z and Cy = 0)
                 call    nz, wzp_grow        ; grown: the chain to ceil(size / cluster) clusters
-                jp      c, wrblk_full       ; disk full mid-grow: A = 1, as the record path
+                jp      c, wrblk_nofit      ; disk full mid-grow: A = 1, as the record path
                 jr      wzp_keep
 wzp_shrink:
                 call    wrblk_shrink        ; frees the tail chain + EOF-marks; sets BDOS_WRBYTES itself (not via wrblk_size_max)

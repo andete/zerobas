@@ -688,7 +688,8 @@ fat_count_upto:
                 pop     bc                  ; BC = the limit
                 jp      c, fcf_zero
 ; fcf_count -- BC = a limit -> DE = the free clusters in [2, total), counted
-; up to that limit, from the image (getalloc_body's count too). Clobbers A, HL; BC kept.
+; up to that limit, from the image (getalloc_body's count too), CF = 0. Clobbers A, HL; BC kept.
+; fat_count_upto's CF is the mount's alone: WRBLK tells a disk it cannot read from a full one by it.
 fcf_count:
                 ld      de, 0
                 ld      hl, 2
@@ -696,7 +697,8 @@ fcf_loop:
                 push    de
                 call    fat_free_from       ; HL = the next free cluster; Cy = none left
                 pop     de
-                ret     c                   ; (no caller reads the flag)
+                ccf
+                ret     nc                  ; no free cluster left: the count so far, CF = 0
                 inc     de                  ; free++
                 inc     hl
                 ld      a, e

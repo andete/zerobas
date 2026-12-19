@@ -115,11 +115,21 @@ dirrem_z:
 wf_count:
                 ld      d, b
                 ld      e, c
-                call    fat_count_upto      ; DE = the free clusters, counted up to BC (kept)
+                call    fat_count_upto      ; DE = the free clusters, counted up to BC (kept); CF only if the mount failed
+                jr      c, wfc_io
                 ex      de, hl
                 or      a
-                sbc     hl, bc              ; CF iff free < needed (the count stops AT the need)
+                sbc     hl, bc              ; CF iff free < needed (the count stops AT the need); then NZ
                 ret
+wfc_io:
+                xor     a
+                scf                         ; CF and Z: the FAT could not be read (the disk gone), not a full disk
+                ret
+; wrblk_nofit -- WRBLK's answer when wrblk_fits / wzp_grow say CF: NZ the request does not fit (A = 1),
+; Z the FAT could not be read (A = 2, the driver's code pending).
+wrblk_nofit:
+                jp      z, wrblk_ioerr
+                jr      wrblk_full
 
 ; bf_end -- bd_field's end of a date field (disk/fat.asm): CF when it held no digit.
 bf_end:

@@ -46,5 +46,10 @@
       ✅ **RND_HSEC retired (2026-12-19):** with PUT on WRBLK nothing held a sector in FAT_MBUF any more;
         rh_check (every read_sector's first call), rh_flush and its three callers went (padend_7FC0 155 -> 158 B,
         plus a call per sector read). WRSEQ's held sector (DBUF_DIRTY, as the CF-3300's) is the only one left.
+      🐛 **Slice 1a regression, fixed (2026-12-19):** geteject's printc row (PRINT# + CLOSE with the disk gone)
+        raised 66 Disk full, not 70: WRBLK's fit check counted free clusters through a mount that failed, read
+        "0 free" and answered A = 1. fat_count_upto's CF now means the failed mount only (fcf_count ends CF = 0),
+        and WRBLK answers it A = 2, as a read failure while positioning now is too. (Open question, not
+        measured: DSKF with the disk gone answers 0 here, from the same count.)
       ➡️ NEXT: OPEN / CLOSE through
         FMAKE / FOPEN / FCLOSE; then D-BUFINTEMPLATE on the freed room.
