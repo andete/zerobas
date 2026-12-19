@@ -1,4 +1,4 @@
-- [ ] **D-BASCHANBDOS — Disk BASIC's file channels as FCB clients of the kernel, as the CF-3300's**
+- [x] **D-BASCHANBDOS — Disk BASIC's file channels as FCB clients of the kernel, as the CF-3300's**
       🎚️ TIER 2 — the disk ROM's room (D-BUFINTEMPLATE needs ~190 B) and one file engine instead of two.
       🤖 **AUTONOMOUS** — slice by slice, each checked against the Disk BASIC suites and the CF-3300.
       🧭 **JOOST 2026-12-19:** "yes" to moving BASIC's channels onto the kernel's FCB functions, PRINT# / INPUT#
@@ -69,3 +69,7 @@
         and raises only a code the disk left; the CF-3300 closes silently there. namecase is in the local suite
         list now (it was CI-only).
       ➡️ NEXT: the other BASIC statements with an engine of their own -- see D-BASDUP.
+      ✅ **DONE (2026-12-19):** D-BASDUP closed with COPY (1708e5151): the channels and every Disk BASIC file
+        statement run on the kernel's FCB functions, as the CF-3300's. Times since (evidence/AE_printspeed.out,
+        wall): write16k 27.23 s (CF-3300 35.41), read16k 26.64 s (26.83, D-INPUTSPEED), put100 3.63 s (8.01),
+        get100 2.07 s (3.93). Room at the close 553 B.
