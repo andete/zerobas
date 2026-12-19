@@ -50,7 +50,7 @@ evidence/AE_banner_target_nms8250.out	52b007d2e17e				unknown
 evidence/AE_banner_target_ref.out	52b007d2e17e				unknown	
 evidence/AE_banner_zbext.out	beef64203958				unknown	
 evidence/AE_basbdos.out	cbcbd13f1025	evidence/basbdos_probe.py		National_CF-3300	stated	file
-evidence/AE_basbdos_regs.out		evidence/basbdos_regs_probe.py	> evidence/AE_basbdos_regs.out	National_CF-3300	stated	file
+evidence/AE_basbdos_regs.out	867ba1198182	evidence/basbdos_regs_probe.py	> evidence/AE_basbdos_regs.out	National_CF-3300	stated	file
 evidence/AE_basctlc_fns.out	227888223244	evidence/basctlc_probe.py	> evidence/AE_basctlc_fns.out		stated	file
 evidence/AE_basfcbhid.out	ea33ef396a2b	evidence/basfcbhid_probe.py	> evidence/AE_basfcbhid.out		stated	file
 evidence/AE_bfiles.out	a3593daa3fce	bfiles_probe.py			inferred	cite:todo/done/D-COPYSLOW.md
@@ -730,6 +730,7 @@ evidence/AE_pin7d2f_after.out	7ffc85c4e759	dosref_probe.py			stated	file
 evidence/AE_placer_apply.out	85ca6645056b				unknown	
 evidence/AE_posd_cell.out	db881ab5f1b9				unknown	
 evidence/AE_printcol_ref.out	1080e365032f				unknown	
+evidence/AE_printspeed.out		evidence/printspeed_probe.py	slice1 > evidence/AE_printspeed.out	National_CF-3300	stated	file
 evidence/AE_prnflag.out	4c723b2d7ba6				unknown	
 evidence/AE_putfull.out	ce3d89b6b6d1				unknown	
 evidence/AE_putfull_fix.out	84c0159dba10				unknown	
@@ -2062,7 +2063,7 @@ evidence/bareform_probe.py	d893b02db755				n/a
 evidence/barerun.out	766948424b0c				unknown	
 evidence/barerun_after.out	766948424b0c				unknown	
 evidence/basbdos_probe.py	cbcbd13f1025				n/a	
-evidence/basbdos_regs_probe.py					n/a	
+evidence/basbdos_regs_probe.py	867ba1198182				n/a	
 evidence/basctlc_probe.py	227888223244				n/a	
 evidence/basent_autoexec.out	f067c19c4b61				unknown	
 evidence/basent_hooks.out	f067c19c4b61				unknown	
@@ -4073,6 +4074,7 @@ evidence/powneg_measure.out	f70fbb30c769	probes/programs/run_programs.py			state
 evidence/preflight_widen.py	c3e107ce9bb2				n/a	
 evidence/prgend_overrun.py	0731a3e02f2d				n/a	
 evidence/printfull_knife.py	45c012b76902				n/a	
+evidence/printspeed_probe.py					n/a	
 evidence/printzone_probe.py	bae3df982644				n/a	
 evidence/prnumwrap_knife.py	8863d46c723a				n/a	
 evidence/progladder_c8.out	f42892606672				unknown	

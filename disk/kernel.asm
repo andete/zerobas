@@ -995,24 +995,6 @@ k_5183:
                 ld      a, 10
                 ret
 
-; dwr_secidx: A = the sector, within the cluster being filled (+28), that an OUTPUT file's next record goes
-; to: (random record >> 9) - (+30) x secPerClus -- secPerClus when the record starts the NEXT cluster,
-; which makes fat_flush_data_sector allocate and link it. IX = the row. Clobbers B, DE, HL.
-dwr_secidx:
-                ld      l,(ix+34)
-                ld      h,(ix+35)
-                call    hl_shr1             ; HL = the random record >> 9: the record's sector
-                ld      e,(ix+30)
-                ld      d,(ix+31)           ; DE = the cluster's index in the chain
-                ld      a,(FAT_SECPERCLUS)
-                ld      b,a
-dsx_lp:
-                or      a
-                sbc     hl,de
-                djnz    dsx_lp              ; HL -= index x secPerClus
-                ld      a,l
-                ret
-
 ms_loc:
                 ld      a,33
                 db      $01                 ; ld bc,nn: skips ms_lof's load (BC is dead on this path)

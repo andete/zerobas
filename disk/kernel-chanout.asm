@@ -13,9 +13,8 @@
 ;          the random record +33..35 is the committed byte count).
 ;   block+6 = the position in the record; block+9.. = the record.
 ; A full record is written at once, so the FCB's size (LOF) moves at byte 256, 512, ... and a full
-; disk fails PRINT# at the record that does not fit. The writer is the engine's
-; fat_flush_data_sector (allocate, link, write), with the channel's write cursor kept in the row
-; between records. The directory is written once, at CLOSE.
+; disk fails PRINT# at the record that does not fit. The writer is the kernel's WRBLK (dout_write), as
+; the CF-3300's Disk BASIC writes its buffer; the directory and the FAT are written at CLOSE.
 ; Reached from MS-BASIC's H.NULO (OPEN, SAVE ,A), H.FILO (a byte) and H.NTFL (CLOSE), the block's FCB row
 ; found by ms_row.
 ; The clusters live in the FCB, as the CF-3300 keeps them while writing (measured): +26 the first
@@ -180,64 +179,27 @@ dout_put:
                 ret     nz
                 ld      hl,256              ; falls into dout_write
 
-; dout_write -- write the record, all 256 B of it, as the CF-3300 writes its record buffer; HL (1..256) is
-; its fill, what the random record advances by. The record sits at the random record (FCB +33, a byte
-; offset: RS = 1), a whole number of records, so it is one half of a 512 B sector: the first half when its
-; bit 8 is 0. The write cursor (+28 the cluster, +26 the first) goes into FWR_* for fat_flush_data_sector,
-; which allocates and links a cluster when one is needed. A first half is held in FAT_DBUF, not written
-; (DBUF_DIRTY, as BDOS WRSEQ holds its sector): the second half finds it there and writes the whole sector
-; at once, and CLOSE (img_flush) or any read that needs the buffer writes a half left alone. On success: random record += HL, size := max(size, random record), the CF-3300's LOF; out
-; A = 0, CF = 0. On failure raise what is pending (66 from fac_full, or a DSKIO code). IX = the row (kept).
+; dout_write -- the record out through the kernel's WRBLK, as the CF-3300's Disk BASIC writes its buffer: the
+; DTA := the record (block+9), DE := the channel's FCB (record size 1), HL (1..256) its fill. WRBLK writes the
+; bytes at the random record, advances it by HL and raises the size to it (the CF-3300's LOF), allocating
+; and linking clusters as it goes; the directory and the FAT are written at CLOSE. Out: A = 0, CF = 0. On
+; failure raise what is pending (66 on a full disk, or a DSKIO code). IX = the row (kept).
+; Evidence: evidence/AE_basbdos_regs.out (WRBLK HL = 256 per buffer, the rest at CLOSE; DTA = the buffer).
 dout_write:
                 push    hl                  ; [the count]
-                ld      l,(ix+DOUT_CLUS)
-                ld      h,(ix+DOUT_CLUS+1)
-                ld      (FWR_CLUS),hl
-                call    ix_fwr_first
-                call    dwr_secidx          ; A = the sector in the cluster, from the random record
-                ld      (FWR_SECIDX),a
-                ld      de,FAT_DBUF
-                bit     0,(ix+34)           ; offset bit 8: the sector's second half?
-                jr      nz,dwr_half2
-                call    dbuf_flush          ; a sector another write holds goes out before the copy covers it
-                jr      dwr_copy
-dwr_half2:
-                call    dout_secread        ; its first half, held in the buffer (served from there)
-                jp      c,dwr_fail
-                ld      de,FAT_DBUF+256
-dwr_copy:
                 call    rnd_rec             ; HL = the record (dout_pos +3)
-                ; the whole 256 B record goes to the sector, whatever its fill: the CF-3300 writes its
-                ; record buffer entire (APPEND to an exact 256 multiple keeps the reloaded bytes past the
-                ; new ones); the count moves the random record and the size only
-                ld      bc,256
-                ldir
-                ld      hl,-FAT_DBUF
-                add     hl,de               ; 256, or 512 with the first half
-                ld      (FWR_BUFLEN),hl
-                dec     h
-                dec     h
-                ld      l,h                 ; $FFFF a first half: held, not written; 0 a whole sector: written
-                call    wrseq_hold
-                pop     bc                  ; BC = the count
-                jr      c,dwr_fail
-                ld      hl,(FWR_CLUS)
-                ld      e,(ix+DOUT_CLUS)
-                ld      d,(ix+DOUT_CLUS+1)
-                ld      a,d
-                or      e
-                jr      z,dk_clus           ; the first cluster: its index stays 0 (CF = 0 from the or e)
-                sbc     hl,de
-                add     hl,de
-                jr      z,dk_clus           ; the same cluster
-                inc     (ix+30)             ; a new one: its index moves on (+30)
-                jr      nz,dk_clus
-                inc     (ix+31)
-dk_clus:
-                call    set_c28
-                ld      hl,(FWR_FIRST)
-                call    set_hl_first
-                call    rr_add_bc
+                ld      (DOS_DTAPTR), hl
+                pop     hl
+                push    ix
+                pop     de
+                call    wrblk_body          ; A = 0 written, 1 full (nothing written), 2 I/O; IX = the FCB
+                or      a
+                ret     z
+                dec     a
+                jr      nz, dwr_fail        ; I/O: the driver's code is pending
+                ld      a, 66               ; Disk full
+                ld      (DISKOP_ERR), a
+                jr      dwr_fail
 dwr_szcmp:                                  ; (wrrnd_extend's compare too: A:HL = the new size, A = 0)
                 ld      c, a                ; C:HL = the random record
                 ld      e, (ix+16)

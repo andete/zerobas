@@ -15,4 +15,13 @@
       Ours: the channels already hold FCB rows, but write / read / GET / PUT / OPEN / CLOSE go to the FAT layer
       by a path of their own (dout_write, dwr_copy, fat_rand_get / put, frnd_*, frl_*, fat_dir_create / update).
 
-      ➡️ NEXT: slice 1, PRINT# / CLOSE through wrblk_body and FCLOSE; INPUT# through RDBLK.
+      ✅ **SLICE 1a (2026-12-19): PRINT#'s record writer is WRBLK.** dout_write sets the DTA to the record and calls
+        wrblk_body with the channel's FCB and the fill; the private writer (dwr_copy, dwr_half2, dk_clus,
+        dwr_secidx: the half-sector hold) is gone. ~110 B freed. Disk BASIC acceptance 35/35, unit 112, copy,
+        recbig, dosbasic, fat_error_disposition, append, asavechan, seqmix, lof, seqwmode pass. Times
+        (evidence/AE_printspeed.out): PRINT# 15.7 KB 27.5 -> 28.1 s (CF-3300 26.6 s); PUT x100 3.24 -> 3.64 s (4.15 s).
+        diskbasic_probe_chancost reads MANGLED on every zerobas row, on HEAD's ROM too: an apparatus fault, not this.
+      📏 Still private and slower than the CF-3300 (AE_printspeed.out): INPUT$ 15.7 KB 39.9 s (24.4 s), GET x100
+        21.9 s (3.3 s). The table in disk/docs/overview/file-channels.md (first FDC command to last) predates
+        slice 1a: re-measure its PRINT# row.
+      ➡️ NEXT: slice 1b, INPUT#'s reads through RDBLK (k47b2_body, HL = 256); then GET / PUT; then OPEN / CLOSE.

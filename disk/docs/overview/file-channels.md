@@ -71,20 +71,21 @@ time, as the CF-3300 does: the block's +9 onward is a 256-byte **record**, +6 th
 ([H.FILO](../hooks/H.FILO.md)) go into the record; when it is full it is written. The file's size (LOF) therefore
 moves at byte 256, 512, ..., and a disk that runs out fails at the record that does not fit.
 
-A disk sector is 512 bytes, so a record is half a sector. Writing each half on its own costs a revolution per
-command: the first half written, the sector read back, then written again whole. Ours instead **holds** a sector's
-first half in the one data buffer (the 512-byte sector buffer that every file shares), unwritten, and writes the
-sector once, whole, when the second half arrives. A held half is written early when anything else needs the buffer
-(a read of another sector, another channel's write) and, at the latest, at CLOSE, before the directory entry: the
-CF-3300's order is the data, then the directory entry, then the FAT.
+A full record goes out the way the CF-3300's Disk BASIC writes its buffer: through the MSX-DOS kernel's random block
+write, [WRBLK](../bdos/WRBLK.md), with the record as the DTA, the channel's FCB, and a count of 256 (at CLOSE, the
+bytes still in the record). WRBLK writes the bytes at the random record, advances it, raises the file's size to it
+and allocates clusters as it goes; CLOSE then writes the directory entry and the FAT, the CF-3300's order. Disk
+BASIC and MSX-DOS programs share the one writer.
 
 ```mermaid
 flowchart LR
-    A["record full"] --> B{"which half"}
-    B -- "first" --> C["copy to the buffer, hold it"]
-    B -- "second" --> D["copy after the held half, write the sector"]
-    E["CLOSE"] --> F["write a held half"] --> G["directory entry"] --> H["FAT"]
+    A["record full"] --> B["DTA := the record"] --> C["WRBLK: FCB, 256"]
+    E["CLOSE"] --> F["WRBLK: the rest"] --> G["directory entry"] --> H["FAT"]
 ```
+
+Evidence: [AE_basbdos.out](../../../evidence/AE_basbdos.out) (the kernel entries the CF-3300's Disk BASIC enters),
+[AE_basbdos_regs.out](../../../evidence/AE_basbdos_regs.out) (their registers and the FCB), and
+[AE_printspeed.out](../../../evidence/AE_printspeed.out) (the times, against the CF-3300).
 
 SAVE ([H.BINS](../hooks/H.BINS.md)) and BSAVE write through the same record, one byte at a time. LOAD
 ([H.BINL](../hooks/H.BINL.md)) reads full sectors straight to their place in memory; BLOAD reads the file
