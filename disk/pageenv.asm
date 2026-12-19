@@ -293,13 +293,7 @@ bre_out:        pop     hl
                 pop     bc
                 ret
 br1_end:
-; srch_top -- the search cursor (BDOS_SRCHIDX) := entry 0, and no root sector held (FAT_DIRSEC 0), so
-; srch_entry reads the first one. FILES and COPY's wildcard walk start here. Out HL = 0.
-srch_top:
-                ld      hl,0
-                ld      (FAT_DIRSEC),hl
-                ld      (BDOS_SRCHIDX),hl
-; srch_entry -- fr_entry (disk/fat.asm) for the search cursor's entry: SNEXT, FILES, COPY's wildcard walk.
+; srch_entry -- fr_entry (disk/fat.asm) for the search cursor's entry (SNEXT).
 srch_entry:
                 ld      hl,(BDOS_SRCHIDX)
                 jp      fr_entry

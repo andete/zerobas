@@ -293,7 +293,7 @@ cs_mul:
 ; is mounted only when mnt_if says so (never read, or drive A's image invalidated since: img_inval);
 ; FAT_FIRSTCLUS from +26,
 ; FAT_FILESIZE from +16..19 (wrblk_fcb_keep writes both after every call); and the directory entry
-; for fat_dir_update from +25, the root index -- sector FIRSTROOT + index / 16, offset (index mod
+; for fat_dir_patch from +25, the root index -- sector FIRSTROOT + index / 16, offset (index mod
 ; 16) x 32.
 ;   in: IX = the FCB copy; out: CF = the mount failed
 wrblk_fcbstate:

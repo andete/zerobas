@@ -408,8 +408,8 @@ wroe_part:
                 call    dbuf_flush          ; past the end: not read, as both references (evidence/AE_verifydefault.out);
                 call    dbt_clr             ; the held sector goes out as the read would send it, and SECTOR_BUF names none
                 jr      frs_inc
-; frs_inc: FAT_CLUSSEC += 1, Cy kept. Also the tail of frs_to in disk.rom (basic/fat-prim-body.inc): every disk.rom
-; caller of fat_read_file_sector / frs_to tests Cy alone.
+; frs_inc: FAT_CLUSSEC += 1, Cy kept. Also the tail of fat_read_file_sector in disk.rom (basic/fat-prim-body.inc):
+; every disk.rom caller of it tests Cy alone.
 frs_inc:
                 ld      hl, FAT_CLUSSEC
                 inc     (hl)                ; Cy = 0 from the cp

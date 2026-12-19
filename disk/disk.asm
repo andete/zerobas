@@ -110,9 +110,6 @@ DISK_BUILD      equ     1   ; D-FATENG Option 2: the shared FAT body
                 db      DISK_FAT_IMAGE_IS_NOT_THREE_SECTORS_BELOW_WBUF
     ENDIF
     ; Drive B's image is the CF-3300's too: three sectors right under IMG_ST, which sits right under A's.
-    IF COPY_OTHERDRV - COPY_LEFT - 3
-                db      COPY_OTHERDRV_IS_NOT_THE_BYTE_AFTER_COPY_LEFT
-    ENDIF
     IF FAT_IMG_B + 3 * 512 - IMG_ST
                 db      DISK_B_IMAGE_IS_NOT_THREE_SECTORS_BELOW_IMG_ST
     ENDIF
@@ -169,9 +166,6 @@ DISK_BUILD      equ     1   ; D-FATENG Option 2: the shared FAT body
     ENDIF
     IF RDBLK_DST + 2 - WRBLK_REQ
                 db      DISK_S6E_CELLS_OVERRUN_THEIR_NEIGHBOURS
-    ENDIF
-    IF WRBLK_RECSEC - WRBLK_REC - 3                     ; COPY_STAMP (= WRBLK_REC) is copy4-written: 4 B
-                db      DISK_WRBLK_RECSEC_MUST_BE_REC_PLUS_3
     ENDIF
     IF BR6_RAM + (br6_end - br6_tmpl) > DOS_RESV_TOP    ; the page-3 bridges' reservation
                 db      DISK_SLOT_BRIDGES_OVERRUN_DOS_RESV_TOP

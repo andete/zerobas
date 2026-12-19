@@ -1,0 +1,8 @@
+# command: python3 evidence/copydev_probe.py
+# describe: cbios-disk-rom-4-230-gd505cccc5-dirty
+# machines: National_CF-3300
+# roms: basic-reloc.rom=385101d6 cbios_logo_msx1-repacked.rom=136c3565 cbios_main_msx1_eu-pristine.rom=149d6848 cbios_main_msx1_eu-repacked.rom=49f51922 disk.rom=a53b2356 sub.rom=7d3d550b zerobas-main-eu.rom=938d4b3e
+== CF-3300: RUN                                     HELLO                                   [A0]                                    [B0]                                    Ok                                      
+   X.TXT: b''   a file named CON: None
+== zerobas: RUN                                     HELLO                                   [A0]                                    [B0]                                    ZB                                      
+   X.TXT: b''   a file named CON: None

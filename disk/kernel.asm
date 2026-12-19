@@ -627,21 +627,15 @@ fmt_buf:
                 ld      bc, FMT_BUF
                 add     hl, bc
                 ret
-; wr_reset: the sequential writer's state for a new file: no cluster, an empty buffer, 0 bytes. Used
-; by bdos_create_body, fat_io_create and COPY's hkc_differ (0 is right for a fresh destination too).
-; out A = 0, HL = 0 (bdos_create_body's SEQREC store relies on HL = 0).
-wr_reset:
-                ; WRCLUS .. WRBYTES+3 are 11 contiguous bytes (disk/equates.inc, guarded below), so one
-                ; fill loop. Out: A = 0, HL = 0, the flags of `xor a`; B = 0.
-                xor     a
-                ld      hl, BDOS_WRCLUS
-                ld      b, 11
-wrr_lp:
-                ld      (hl), a
-                inc     hl
-                djnz    wrr_lp
-                ld      h, a
-                ld      l, a
+; cur_set -- a swap's first act: the held sector and a dirty FAT image written while the old diskette is still
+; the drive's (img_inval), the image dropped (the other disk's FAT is not the image's), then DSK_CURDRV := A.
+; The CF-3300 writes the cell after its writes: a two-disk COPY whose pass ends mid-sector keeps that sector
+; on the destination's diskette (evidence/AE_copyab2_twodisks.out). In: HL = DSK_CURDRV. Keeps A, HL.
+cur_set:
+                push    af
+                call    img_inval           ; (A, F only)
+                pop     af
+                ld      (hl),a
                 ret
                 ds      $501E - $, $00  ; pinned: FSIZE entry
 k_501E:
@@ -758,7 +752,7 @@ dsl_cmp:
                 ld      hl,DSK_CURDRV
                 cp      (hl)
                 ret     z                   ; the drive already holds it: silent
-                ld      (hl),a
+                call    cur_set
 ; dsl_prompt -- drv_select's prompt: dsl_say, one key through the BIOS's CHGET, CR LF.
 ;   in   A = the new drive, 0 / 1 (DSK_CURDRV already holds it)
 dsl_prompt:
@@ -769,13 +763,11 @@ dsl_prompt:
                 pop     ix
                 ld      hl,dsl_text_nl
                 jp      hke_pr
-; dsl_say -- both swap prompts' text (drv_select's, and dsel_bdos's under MSX-DOS), the FAT image
-; dropped first: the other disk's FAT is not the image's. CR LF first, at column 1 too: the
-; CF-3300's blank row. fmt_pr prints from BASIC and from MSX-DOS alike.
+; dsl_say -- both swap prompts' text (drv_select's, and dsel_bdos's under MSX-DOS). CR LF first, at column 1
+; too: the CF-3300's blank row. fmt_pr prints from BASIC and from MSX-DOS alike.
 ;   in   A = the new drive, 0 / 1. Keeps IX.
 dsl_say:
                 push    af
-                call    img_inval           ; (A, F only)
                 ld      hl,dsl_text_1
                 call    fmt_pr
                 pop     af
@@ -854,7 +846,6 @@ dpb_mnt:
                 ld      (hl), a             ; +0 = the drive (0 / 1)
                 inc     hl
                 call    dpb_fill
-hkc_nf:                                     ; (hk_copy's 'source not found', 0)
                 xor     a
                 ret
                 ds      $50D5 - $, $00  ; pinned: SELDSK entry

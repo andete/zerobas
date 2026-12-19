@@ -110,6 +110,9 @@ def run():
 
     def call(name, **kw):
         log.clear()
+        if name == "fat_dir_update":            # a close's two halves: the patch, then the sector and the FAT
+            cpu = m.call("fat_dir_patch", **kw)
+            return cpu if carry(cpu) else m.call("fdu_write")
         return m.call(name, **kw)
 
     clock(1000, 1000)

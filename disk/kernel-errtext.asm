@@ -959,7 +959,7 @@ cr_dir:
                 call    wrblk_fcbstate      ; FAT_FIRSTCLUS / FAT_FILESIZE / the entry
                 ret     c
                 call    cr_copy1            ; -> BDOS_WRFIRST / BDOS_WRBYTES, then
-                ret     c                   ; fat_dir_update
+                ret     c                   ; then close_read patches and writes
                 push    ix
                 pop     hl
                 ld      de, 25

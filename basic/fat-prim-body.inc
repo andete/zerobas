@@ -11,7 +11,7 @@
 ; fat_read_file_sector), free-cluster allocation and FAT12 write-back
 ; (fat_alloc_cluster, fat_write_fat_entry, fat_total_clusters, fcf_count,
 ; fat_flush_data_sector), and directory create/update (fat_dir_create,
-; fat_dir_update). The FAT image itself is written back by img_flush in
+; fat_dir_patch). The FAT image itself is written back by img_flush in
 ; disk/kernel-dskfmt.asm.
 ;
 ; The byte-granular fat_io_* cursor is not part of this file: it stays
@@ -63,7 +63,7 @@ rs_dbuf:
 ;   in:  DE = logical sector number, HL = buffer
 ;   out: Cy = 0 ok, Cy = 1 error (A = DSKIO error code)
 read_sector:
-read_sector_nh:                         ; (frs_to's name for the same entry)
+read_sector_nh:                         ; (fat_read_file_sector's name for the same entry)
                 call    dbuf_chk        ; WRSEQ's held sector: served, or written first
                 xor     a               ; drive 0 (ignored); also Cy = 0 = read
 rw_go:
@@ -320,7 +320,7 @@ ff_found:
                 pop     hl
                 or      a                   ; Cy = 0 found
                 ret
-; slot_rec -- record a directory slot's place for fat_delete / fat_dir_update:
+; slot_rec -- record a directory slot's place for fat_delete / fat_dir_patch:
 ; FWR_DIRSEC := FAT_DIRSEC, FWR_DIROFF := HL - FAT_MBUF (the slot's offset in the
 ; sector buffer).
 ;   in HL = the slot; out HL kept, DE = FAT_DIRSEC, A kept
@@ -478,27 +478,19 @@ fat_entaddr:
 ;   out: Cy = 0 ok (FAT_DBUF holds 512 bytes), Cy = 1 end-of-file / error
 ; The caller bounds the true end of file with FAT_FILESIZE; this returns Cy = 1
 ; once the cluster chain reaches an end-of-chain marker.
-; frs_to -- the same, into the 512 bytes at HL (LOAD reads its full sectors
-; straight into the program area, as the CF-3300 does).
 ; Evidence: evidence/fdccmd_cf1107.out.
 fat_read_file_sector:
     IF DISK_BUILD
                 call    srd_load            ; read unless DBUF_TAG names the sector (disk/kernel-errtext.asm), as the
                 ret     c                   ; CF-3300 reads a sector once for the records in it
-                jp      frs_inc             ; (evidence/AE_blkseccache_fdc.out)
-    ENDIF
-                ld      hl, FAT_DBUF
-frs_to:
-                push    hl                  ; [destination]
+                jp      frs_inc             ; (evidence/AE_blkseccache_fdc.out; Cy = 0, Z / S / P inc's)
+    ELSE
                 call    frs_head
-                pop     hl                  ; the destination (flags kept)
                 ret     c                   ; no data cluster: end of file
                 ; Evidence: evidence/loadhold_bisect.out.
+                ld      hl, FAT_DBUF
                 call    read_sector_nh
                 ret     c
-    IF DISK_BUILD
-                jp      frs_inc             ; Cy = 0 success (disk/runtime.asm; Z / S / P are inc's, not or's)
-    ELSE
                 ld      hl, FAT_CLUSSEC
                 inc     (hl)
                 or      a                   ; Cy = 0 success
@@ -813,7 +805,7 @@ fmk_dir:
                 call    ff_free
                 call    nc, img_flush       ; something freed: the FAT out first
                 pop     hl
-fat_dir_create:
+fat_dir_create:                             ; (the unit tests' entry; FMAKE falls in from fmk_dir)
                 ld      (FAT_NAMEPTR), hl
                 call    fat_dir_start       ; DIRSEC / DIRREM: the whole root
 fdcr_secloop:
@@ -841,7 +833,7 @@ fdcr_entloop:
 fdcr_useslot:
                 pop     hl                  ; HL = dir entry slot in FAT_MBUF
                 pop     bc
-                ; record the slot's sector + byte offset for fat_dir_update.
+                ; record the slot's sector + byte offset for fat_dir_patch.
                 call    slot_rec
                 ; write the 11-byte name, UPPER-CASED here: the caller's name keeps
                 ; the typed case, and the CF-3300 writes an upper-case entry from
@@ -863,7 +855,7 @@ fdcr_zero:
                 pop     hl                  ; HL = the slot
                 call    dir_stamp_date      ; +22..25 := time 0, date 0821h (as the CF-3300)
                 ; write the dir sector back.
-fdir_wrback:                                ; (fat_dir_update's tail too)
+fdir_wrback:                                ; (fdu_write's first half too)
                 ld      de, (FWR_DIRSEC)
                 jp      fws_mbuf            ; a tail jump: dc_result's success exit is `xor a`
                                             ; (A = 0, Z, Cy = 0); its error exit is the same Cy = 1
@@ -896,25 +888,12 @@ st_de_inc:
                 inc     hl                  ; out HL = the entry + 26 (fat_dir_patch goes on
                 ret                         ; there, fdcr's fws_mbuf loads HL)
 
-; fat_dir_update — rewrite the open-for-write file's directory entry at Close with
-; its true byte count (DIRENT_FILESIZE) and first cluster (DIRENT_FIRSTCLUS), and
-; date it as the CF-3300 dates a written file (dir_stamp_date).
+; fdu_write — the write half of a close: the directory sector in FAT_MBUF (patched by fat_dir_patch and
+; the FCB's time and date, close_read) back to FWR_DIRSEC, then the FAT: img_flush writes a dirty image back
+; (every copy) right after the entry, in the CF-3300's order at a CLOSE (directory sector, then FAT copy 1,
+; then copy 2). A failed entry write skips the FAT (the image stays dirty: the next flush writes it).
 ;   out: Cy = 0 ok, Cy = 1 = I/O error
-; Then the FAT: img_flush writes a dirty image back (every copy) right after the entry,
-; in the CF-3300's order at a CLOSE and a SAVE (directory sector, then FAT copy 1, then
-; copy 2). Every caller is an operation's end: SAVE / BSAVE (fat_io_close; sav_full),
-; COPY (hkc_fin), FCLOSE (cr_dir: BASIC's CLOSE too, and SAVE ,A's disk-full stamp). The
-; directory sector stays in FAT_MBUF for the callers that patch it again (close_read,
-; hkc_fin). A failed entry write skips the FAT (the image stays dirty: the next flush
-; writes it).
-; (Microsoft FAT spec §3.4.)
-fat_dir_update:
-                ; Split into the PATCH (fat_dir_patch, no write) and the WRITE (fdu_write:
-                ; the sector, then the FAT), so BDOS FCLOSE (close_read, via cr_copy2) can
-                ; patch, add the FCB's own time / date, and write once, as the CF-3300 does.
-                ; Evidence: evidence/AE_wpfile_steps.out.
-                call    fat_dir_patch
-                ret     c
+; Evidence: evidence/AE_wpfile_steps.out.
 fdu_write:
                 call    fdir_wrback         ; write the dir sector back
                 ret     c

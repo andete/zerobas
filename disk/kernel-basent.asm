@@ -125,9 +125,6 @@ bf_end:
                 cp      1                   ; CF: no digit
                 ret
 
-; hkm_io -- hkm_out with A = 2.
-hkm_io:         ld      a,2
-                jp      hkm_out
 ; toupper_cmp -- flags of upper(A) against upper((HL)). Names keep the typed case, and
 ; `COPY "a.txt" TO "A.TXT"` is a self-copy: compared byte-wise it would delete the source and copy
 ; from its freed chain.

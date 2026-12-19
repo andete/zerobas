@@ -1,4 +1,4 @@
-- [ ] **D-BASDUP — BASIC statements that still run an engine beside the kernel's: FILES, KILL, NAME, SAVE / LOAD, COPY**
+- [x] **D-BASDUP — BASIC statements that still run an engine beside the kernel's: FILES, KILL, NAME, SAVE / LOAD, COPY**
       🎚️ TIER 2 — the disk ROM's room and one engine per job (Joost 2026-12-19: "the whole double code for bdos and
         basic in the disk rom was a good find. It makes me wonder if we do that for even more?").
       🤖 **AUTONOMOUS** — measure which kernel entries the CF-3300's Disk BASIC enters per statement, then fold
@@ -62,4 +62,17 @@
         Room 580 -> 518 B (mpd_div and the CALL handler moved to regions with room).
         ⏱️ evidence/AE_savespeed.out (VRAM marker; the CF-3300 runs VERIFY on): BSAVE 4 KB 2.26 s (CF 4.23); BSAVE ,S
         1.79 s (CF 4.00; ours per-byte before: 3.19); SAVE 3.5 KB 1.80 s (CF 3.60).
-      ➡️ NEXT: slice 6, COPY.
+      ✅ **SLICE 6 (2026-12-19): COPY is SFIRST / FOPEN / FMAKE / RDBLK / WRBLK / FCLOSE / SNEXT.** 📏 First measured
+        (evidence/AE_copyregs.out, the CF-3300's calls with registers): the SFIRST DTA opened in place as the source's
+        FCB, FMAKE of the destination (no FDEL), RDBLK of $597C (STREND to 536 B under STKTOP) and WRBLK of what was
+        read per pass until RDBLK gives 0, the source's +20..23 into the destination's FCB, FCLOSE, SNEXT. 30 KB:
+        two passes, byte-exact. Ours: hkc_body, one SFIRST / SNEXT walk (the old hkc_resolve's live-walk semantics
+        fall out of SNEXT), the FCBs in a 77-byte stack frame; the swap selects where the old engine had them (the
+        CF-3300's 4 / 6 prompts). The sector engine (hkc_chunk, the FWR_* stepping, hkc_resolve, wr_reset, frs_to,
+        srch_top) is gone. Found on the way: (1) a device name is a device now, as the CF-3300 (COPY to CON prints,
+        from NUL makes an empty file; ours made a disk file named CON and said 53 for NUL: evidence/AE_copydev.out);
+        (2) a swap wrote $F33F before the held sector and the FAT: cur_set writes first (a two-disk two-pass copy lost
+        80 bytes in the probe's model, evidence/AE_copyab2_twodisks.out). Room 518 -> 613 B.
+        ⏱️ evidence/AE_copyspeed.out: COPY 4 KB 1.98 s (CF 4.59); 30 KB 6.80 s (CF 14.20).
+      ✅ **DONE (2026-12-19):** every Disk BASIC file statement runs on the kernel's FCB functions, as the
+        CF-3300's. Room 510 (before slice 1) -> 613 B.

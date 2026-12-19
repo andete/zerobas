@@ -215,8 +215,9 @@ and entries):
   FIELD / LSET / RSET, LOAD / SAVE / MERGE, BSAVE / BLOAD, KILL / NAME / COPY, FILES, DSKF, DSKI$ / DSKO$, the
   disk error texts 60-71);
 - CALL SYSTEM writes and closes the open files first; a channel writes each sector once, whole; LOAD and BLOAD
-  read with the kernel's RDBLK, SAVE and BSAVE write with its WRBLK, as the CF-3300's Disk BASIC (each faster than
-  the CF-3300's).
+  read with the kernel's RDBLK, SAVE and BSAVE write with its WRBLK, and COPY runs on SFIRST / FOPEN / FMAKE /
+  RDBLK / WRBLK / FCLOSE / SNEXT, as the CF-3300's Disk BASIC (each faster than the CF-3300's); a swap writes the
+  held sector and the FAT before it changes $F33F, as the CF-3300.
 
 Known differences, all Disk BASIC: FIELD on `LPT:`'s error number ([D-LPTFIELD](../../todo/open/D-LPTFIELD.md)).
 

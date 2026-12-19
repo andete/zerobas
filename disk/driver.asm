@@ -266,7 +266,7 @@ fdc_write_phys:
                 call    fdc_prep        ; DI, select, two attempts
 fdc_wp_attempt:
                 call    fdc_seekrdy     ; seek; CY, A=2 when the drive is not ready
-                jr      c, fdc_io_done
+                jp      c, fdc_io_done
                 ; issue write-sector and transfer the data
                 ld      a, CMD_WRITE
                 call    fdc_xfer
@@ -561,7 +561,7 @@ fmt_key:
 ; --- MSX-DOS-1 kernel FCLOSE-finaliser entry: $456F (disk/docs/bdos/FCLOSE.md, Kernel entry) ---
 ; The RAM kernel implements the FCB write tier (FMAKE/WRSEQ/FCLOSE) itself and calls three
 ; page-1 canonical worker entries for it. This one, the FCLOSE finaliser, runs our own
-; bdos_close (cheap no-op for a read-close, flush + fat_dir_update for a dirty
+; bdos_close (cheap no-op for a read-close, flush + fat_dir_patch for a dirty
 ; write-close); only the call-target address was pinned black-box (ret = $D88A dispatcher
 ; class, DE = IY = $DA40 kernel FCB pointer), no stock algorithm decoded.
                 ds      $456F - $, $00      ; pad up to the pinned $456F FCLOSE-finaliser entry
@@ -576,7 +576,7 @@ bdos_close:
 ; as a black box). So a plain write dates the file today, and COMMAND.COM's COPY, which sets
 ; the source's date in the FCB after its last write, keeps it. The FCB says whether a write
 ; happened (+24's 40h cleared, fcb_mark_written).
-; cr_chkdir has just written the entry's size and first cluster through fat_dir_update,
+; cr_chkdir has just written the entry's size and first cluster through fat_dir_patch,
 ; whose sector is still in FAT_MBUF at FWR_DIROFF: the FCB's time and date go there and the
 ; sector goes back (fdir_wrback). One exit for all three ends, A := 0 - carry: the
 ; `add hl, de` of 24 to an FCB address leaves the carry clear for "not written", and

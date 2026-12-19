@@ -515,7 +515,7 @@ dsb_named:
                 ld      hl, DSK_CURDRV
                 cp      (hl)
                 ret     z                   ; the drive already holds it: silent
-                ld      (hl), a
+                call    cur_set             ; (the image written first)
                 call    dsl_say             ; the text; the key, no echo, then CR LF
 ; dsb_key -- dsel_bdos's tail under MSX-DOS: the key (no echo), then CR LF, as the CF-3300 waits with the
 ; cursor after "ready". A: fmt_pr's (no caller reads the key).

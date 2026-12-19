@@ -53,7 +53,6 @@ disk kernel-console.asm unused k_546E
 disk kernel-console.asm unused k_5474
 disk kernel-date.asm unused cr_copy2
 disk kernel-date.asm unused gdate_handler
-disk kernel-date.asm unused hkc_ill
 disk kernel-date.asm unused k_5552
 disk kernel-date.asm unused k_55DB
 disk kernel-date.asm unused k_55E6
@@ -298,3 +297,4 @@ disk kernel-console.asm unused k_535D
 disk kernel-console.asm unused ctl_echo
 disk basic/fat-prim-body.inc unused attr_hl
 disk pageenv.asm unused bdd_call
+disk basic/fat-prim-body.inc unused fat_dir_create

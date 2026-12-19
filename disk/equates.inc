@@ -396,7 +396,7 @@ BDOS_BYTESLEFT  equ     $F309   ; bytes of the open file not yet delivered (4-by
 ; Every one of these is per call: each entry seeds them before it reads them, and
 ; SAVE ,A reloads its cursor from FCB #0 at every crossing. So they overlay the
 ; per-call RDBLK block $F2CD-$F2DB (disk/init.asm, reordered for it), the 11 B run kept
-; contiguous for wr_reset. No call holds both live; DIRSEC / DIROFF
+; contiguous. No call holds both live; DIRSEC / DIROFF
 ; lie over RDBLK_DONE / DST only (disk/disk.asm asserts).
 ; Evidence: evidence/copyslow_s6e_overlay.md.
 BDOS_WRCLUS     equ     $F2CD   ; chain-tail cluster currently being filled (word)
@@ -472,17 +472,14 @@ DSK_STAMP       equ     $F31B   ; (2)
 ; running, the same lifetime-disjoint reuse as RRND_RECSEC/RRND_CLUSSEC above.
 ; The disk ROM's per-call cells (WRBLK_* / RDBLK_* here and in disk/init.asm, the FAT
 ; engine's transients, P1_DEST, BOOT_SV_*, BDOS_DTA) sit in
-; the CF-3300's kernel working cells $F2C4-$F2FC; the COPY_STAMP / DPSAVE_SP aliases are kept.
+; the CF-3300's kernel working cells $F2C4-$F2FC; the DPSAVE_SP alias is kept.
 ; $F2C4-$F2EB is below INIT's SP ($F2EC): none of these is live during INIT.
 ; Evidence: evidence/copyslow_overlay_plan.md.
 WRBLK_REC       equ     $F2C4   ; the 24-bit BYTE offset of the next write (3 bytes)
 WRBLK_RECSEC    equ     $F2C7   ; wrblk_seek's sector-in-cluster (1 B)
 ; COPY_OTHERDRV -- Disk BASIC COPY: the drive code of whichever of source / destination is not in DK_FCB_DRV (they
-; trade places at each swap). The byte after COPY_LEFT, in COPY's own stash (asserted in disk.asm).
+; trade places at each swap), in COPY's own stash after COPY_SRC.
 COPY_OTHERDRV   equ     $EFE5   ; DISK-ONLY: the other drive code (1 B)
-COPY_STAMP      equ     WRBLK_REC ; $F2C4..$F2C7 (WRBLK_REC..WRBLK_RECSEC, asserted in disk.asm): Disk BASIC COPY's SOURCE time/date (+22..25), carried to the
-                                  ; destination as the CF-3300 does. Borrowed: only DOS WRBLK uses
-                                  ; these 4 bytes, and it never runs inside a BASIC COPY (4 B)
 WRBLK_RS        equ     $F2C8   ; resolved record size (FCB+14..15, 0 -> 128) (word)
 WRBLK_CNT       equ     $F2DE   ; BYTES still to write this call (word, counts down to 0)
 WRBLK_REQ       equ     $F2DC   ; the ORIGINAL requested count (word; WRBLK returns HL = requested,

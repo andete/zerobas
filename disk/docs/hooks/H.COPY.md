@@ -11,10 +11,19 @@ Copies a file, or every file matching a pattern, under a new name: `COPY "source
 
 ## Behaviour
 
-The copy gets the same bytes and the source's date. A wildcard source copies every match.
+The copy gets the same bytes and the source's date. A wildcard source copies every match. A device name is a device:
+`COPY "X.TXT" TO "CON"` prints the file, `COPY "NUL" TO "X.TXT"` makes an empty X.TXT, as on the CF-3300.
 
 The copy goes through BASIC's free RAM, from the end of the arrays (STREND) up to 536 bytes under the top of BASIC's
 stack (STKTOP), as on the CF-3300. Each pass reads as much of the source as fits, then writes it.
+
+It runs on the MSX-DOS kernel's calls, as the CF-3300's Disk BASIC does ([its calls, with their
+registers](../../../evidence/AE_copyregs.out)): [SFIRST](../bdos/SFIRST.md) finds the source, and the entry it
+returns is opened in place ([FOPEN](../bdos/FOPEN.md)); [FMAKE](../bdos/FMAKE.md) makes the destination (an old one
+is made again); then [RDBLK](../bdos/RDBLK.md) of the buffer's size and [WRBLK](../bdos/WRBLK.md) of what it read,
+pass by pass; the source's date and time go into the destination's FCB, [FCLOSE](../bdos/FCLOSE.md) writes the
+entry; [SNEXT](../bdos/SNEXT.md) finds the next match. A 4 KB COPY takes 1.98 s, the CF-3300's 4.59 s; a 30 KB one
+6.80 s (14.20 s) ([the times](../../../evidence/AE_copyspeed.out)).
 
 ```mermaid
 sequenceDiagram
@@ -47,17 +56,20 @@ name on the other drive is not a copy onto itself.
 
 ## Our implementation
 
-`hk_copy` in [disk/kernel-filecmd.asm](../../kernel-filecmd.asm).
+`hk_copy` in [disk/kernel-filecmd.asm](../../kernel-filecmd.asm) parses; `hkc_body` in
+[disk/kernel-date.asm](../../kernel-date.asm) copies.
 
 ## Evidence
 
 [the COPY page, with its measurements](https://github.com/andete/zerobas/blob/62bf6fe9a651/docs/keywords/COPY.md)
 
-- [the swap prompts by file size](https://github.com/andete/zerobas/blob/ef4c28522804/evidence/AE_copyab_swaps.out) and [with two diskettes](https://github.com/andete/zerobas/blob/9757c52bc11e/evidence/AE_copyab2_twodisks.out)
+- [the swap prompts by file size](https://github.com/andete/zerobas/blob/ef4c28522804/evidence/AE_copyab_swaps.out) and [with two diskettes](../../../evidence/AE_copyab2_twodisks.out)
+- [device names](../../../evidence/AE_copydev.out)
 - [where the CF-3300 keeps the buffer](https://github.com/andete/zerobas/blob/9757c52bc11e/evidence/AE_copyram_cf.out)
 
 ## Not yet measured
 
-- A disk that fills up during the copy; a write-protected disk; device names (`CRT:`, `LPT:`) as source or destination.
+- A disk that fills up during the copy; a write-protected disk; the devices `CRT:` and `LPT:` as source or
+  destination.
 
 **See also:** [How a hook works](../overview/basic-hooks.md) · [File channels](../overview/file-channels.md)

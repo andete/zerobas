@@ -127,7 +127,7 @@ second one is the question a per-component map cannot answer.
 | `$F2BF` | 2 B | `disk` | `FAT_FIRSTDATA` | first data sector (word) |  |
 | `$F2C1` | 1 B | `disk` | `FAT_NUMFATS` | number of FAT copies (byte; from BPB +16) (1 B) |  |
 | `$F2C2` | 2 B | `disk` | `FAT_SECPERFAT` | sectors per FAT copy (word; from BPB +22) |  |
-| `$F2C4` | 4 B | `disk` | `COPY_STAMP/WRBLK_REC` | $F2C4..$F2C7 (WRBLK_REC..WRBLK_RECSEC, asserted in disk.asm): Disk BASIC COPY's SOURCE time/date (+22..25), carried to the |  |
+| `$F2C4` | 3 B | `disk` | `WRBLK_REC` | the 24-bit BYTE offset of the next write (3 bytes) |  |
 | `$F2C7` | 1 B | `disk` | `WRBLK_RECSEC` | wrblk_seek's sector-in-cluster (1 B) |  |
 | `$F2C8` | 2 B | `disk` | `WRBLK_RS` | resolved record size (FCB+14..15, 0 -> 128) (word) |  |
 | `$F2CA` | 1 B | `disk` | `WRBLK_CURVALID` | byte: 0 = iterator not yet positioned this call (1 B) |  |

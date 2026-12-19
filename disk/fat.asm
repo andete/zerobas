@@ -271,7 +271,7 @@ k_477D:
                 jp      wrseq_body          ; $477D: BDOS $15 WRSEQ canonical entry
 ; wrblk_set_wrfirst — BDOS_WRFIRST := FAT_FIRSTCLUS (updated by
 ; wrblk_read_or_extend_sector's first-cluster case, or zeroed by wrblk_shrink's empty-file
-; case): the field fat_dir_update stamps into the dirent's first-cluster word.
+; case): the field fat_dir_patch stamps into the dirent's first-cluster word.
 wrblk_set_wrfirst:
                 ld      hl, (FAT_FIRSTCLUS)
                 ld      (BDOS_WRFIRST), hl

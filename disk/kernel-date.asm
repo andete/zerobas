@@ -1,7 +1,7 @@
 ; Copyright (c) 2026 Joost Yervante Damad
 ; SPDX-License-Identifier: BSD-2-Clause
 ; Part of zerobas-disk, included by disk.asm in layout order (build with `pasmo -I disk`).
-; The date and time kernel entries, MKI$'s coercion and COPY's sector loop.
+; The date and time kernel entries, MKI$'s coercion and COPY's body.
 ; CLEAN-ROOM: every constant, address and algorithm here traces to a public source
 ; or a black-box oracle probe; nothing is derived from disassembly. See zerobas's disk/PROVENANCE.md.
 
@@ -104,7 +104,7 @@ bsr_borrow:
 
 
 ; cr_copy1 / cr_copy2 -- copy the closed FCB's first cluster and size (wrblk_fcbstate loaded them into
-; FAT_FIRSTCLUS / FAT_FILESIZE) into BDOS_WRFIRST / BDOS_WRBYTES before fat_dir_update, which writes
+; FAT_FIRSTCLUS / FAT_FILESIZE) into BDOS_WRFIRST / BDOS_WRBYTES before fat_dir_patch, which writes
 ; FWR_FIRST / FWR_BYTES: at a close those still hold the last-written file's values. Entered only by
 ; `call` (cr_dir).
 ; Evidence: evidence/mb_5e10.out, evidence/mbtime_run.out.
@@ -347,45 +347,69 @@ fmg_ovf:
                 scf
                 ret
 
-; --- hkc_body: COPY's sector loop ---------
+; --- hkc_body: COPY through the kernel, as the CF-3300's Disk BASIC ---------
 ; Entered by hk_copy's absolute `call` (disk/docs/hooks/H.COPY.md).
-; Sources: our own FAT12 engine and our own COPY semantics (basic/PROVENANCE.md §COPY, docs/spec-basic-copy.md
-; §3); the refusals are black-box readings on the CF-3300, not decoded code.
 ;
-;   in : COPY_SRC = the source 8.3 name, DISK_FCB_NAME = the destination
-;   out: A = 0 source not found (ERR 53) / 1 copied / 2 mount, full or I-O
-;        (load_error) / 3 refused (ERR 5)
+;   in : COPY_SRC = the source pattern, DISK_FCB_NAME = the destination's (as typed); DK_FCB_DRV = the
+;        destination's drive, COPY_OTHERDRV the source's
+;   out: A = 0 no match (ERR 53) / 1 copied / 2 the code pending in DISKOP_ERR / 3 a self-copy (ERR 5)
 ;
-; The order is forced: select the source's drive and mount it; hand a wildcard source to hkc_resolve, which
-; runs this same path once per match; refuse a self-copy (the same name on the same logical drive, measured,
-; ERR 5); `fat_find` the source -- it records the entry location in FWR_DIRSEC/FWR_DIROFF, which the
-; destination's create must own afterwards -- and keep its stamp and size (COPY_LEFT, counted down), and open
-; it for reading. Then pass by pass: read whole sectors of the source into BASIC's free RAM, select the
-; destination's drive, make the destination on the first pass (delete an old one, as the reference
-; overwrites; create it and reset the write cursor as fat_io_create does), and write what was read, the last
-; sector clamped to the size. Across the two logical drives of one physical drive each select is a swap
-; prompt, in the CF-3300's order and number (evidence/AE_copyab_swaps.out); on one logical drive the selects
-; are silent. The read iterator (FAT_CURCLUS/FAT_CLUSSEC) and the write cursor (FWR_*) are disjoint cells,
-; and nothing on the destination's side moves the iterator.
+; The CF-3300's kernel calls, measured with their registers (evidence/AE_copyregs.out): SFIRST of the source
+; pattern, the found entry opened in place as the source's FCB (FOPEN), FMAKE of the destination (an old one is
+; made again: no FDEL), then RDBLK of as much as the free RAM holds and WRBLK of what was read, until the source
+; is read; the source's date and time into the destination's FCB, FCLOSE, then SNEXT for the next match. The
+; walk is live: a destination appended after the cursor is found again, and when its name maps onto itself it is
+; the self-copy refusal, after every real copy; one that takes a freed slot before the cursor is not
+; (evidence/copymulti_run1.out). A device name is a device: COPY "X" TO "CON" prints X, COPY "NUL" TO "X" makes
+; an empty X (evidence/AE_copydev.out).
+; The buffer runs from STREND+1 to 536 bytes under STKTOP, the CF-3300's bound (its RDBLK asks $597C at $8003
+; with an empty program). Ours keeps the array area's $0000 terminator at STREND (basic/sysvars.inc).
+; The drives: the source's for SFIRST, FOPEN and RDBLK, the destination's for FMAKE, WRBLK and FCLOSE, then
+; the source's again (hkc_other: the swap prompt across the two logical drives of one drive, in the CF-3300's
+; order and number, evidence/AE_copyab2_twodisks.out; on one drive the selects are silent).
+; No new RAM: a frame on the stack for the statement: +0 the source's FCB (SFIRST's DTA), +37 the
+; destination's, +74 0 until a match, then 1, 3 once the destination is made, +75 a pass's byte count; above it
+; the caller's DTA.
+HKC_FRAME       equ     77
 hkc_body:
-                call    hkc_other           ; the source's drive first
+                call    hkc_other           ; the source's drive
                 jp      c,hkc_io            ; A = 2
-                ; a '?' source goes to hkc_resolve: one match copies (`A1.*` / `A1.T?T`), no match is 53, two or more copy
-                ; every match
-                ; Evidence: evidence/copywild_run6.out.
-                ld      hl,COPY_SRC
-                ld      bc,11
-                ld      a,'?'               ; pdfcb turns '*' into '?'s too
-                cpir
-                jp      z,hkc_resolve
-hkc_fill:
-                ; ...and every '?' in the destination takes the source's character at that position, for a plain source too,
-                ; as the CF-3300: `COPY "A1.TXT" TO "H?.TXT"` makes H1.TXT.
-                ld      hl,COPY_SRC
-                ld      de,DISK_FCB_NAME
+                ld      hl,(DOS_DTAPTR)
+                push    hl                  ; [DTA]
+                ld      hl,-HKC_FRAME
+                add     hl,sp
+                ld      sp,hl
+                ld      (DOS_DTAPTR),hl     ; SFIRST / SNEXT fill the source's FCB
+                xor     a
+                ld      (DISKOP_ERR),a      ; a failed read leaves its code; the end of the root none
+                ld      hl,74
+                add     hl,sp
+                ld      (hl),a              ; nothing matched yet
+                ld      de,COPY_SRC-1       ; (the drive byte is not read under BASIC)
+                call    sfirst_body
+hkc_lp:
+                or      a
+                jp      nz,hkc_done2        ; no more
+                ld      hl,74
+                add     hl,sp
+                ld      (hl),1              ; a match
+                ld      hl,37+1
+                add     hl,sp
+                push    hl                  ; [the destination's name]
+                ex      de,hl
+                ld      hl,DISK_FCB_NAME
+                call    ldir_11             ; the pattern as typed
+                ex      de,hl
+                ld      b,25
+hkc_z:          ld      (hl),c              ; +12..36 := 0 (C = 0: ldir's)
+                inc     hl
+                djnz    hkc_z
+                pop     de
+                ld      hl,1
+                add     hl,sp               ; the source's name, as found
                 ld      b,11
-hkc_df:         ld      a,(de)
-                cp      '?'
+hkc_df:         ld      a,(de)              ; each '?' takes the source's character there, for a plain source too:
+                cp      '?'                 ; `COPY "A1.TXT" TO "H?.TXT"` makes H1.TXT
                 jr      nz,hkc_dk
                 ld      a,(hl)
                 ld      (de),a
@@ -397,141 +421,138 @@ hkc_dk:         inc     hl
                 ld      a,(DK_FCB_DRV)
                 xor     c
                 and     2
-                jr      nz,hkc_differ
+                jr      nz,hkc_open
                 ld      b,11                ; compare backwards from where hkc_df left HL / DE
 hkc_same:       dec     hl
                 dec     de
                 ld      a,(de)              ; case-folded
                 call    toupper_cmp
-                jr      nz,hkc_differ
+                jr      nz,hkc_open
                 djnz    hkc_same
-                                            ; all 11 bytes equal: a self-copy
-; hkc_body's result tails (A = hk_copy's status).
-hkc_ill:        ld      a,3                 ; refused -> ERR 5
-                ret
-hkc_differ:     ld      hl,COPY_SRC
-                call    fat_find
-                jp      c,hkc_nf            ; A = 0
-                ld      de,22               ; keep the source's time/date
-                add     hl,de               ; (+22..25) for the destination
-                ld      de,COPY_STAMP
-                call    copy4               ; (its ldir leaves B = 0)
-                ld      hl,FAT_FIRSTCLUS    ; first cluster + 32-bit size in one block copy
-                ld      de,COPY_CLUS        ; both pairs are 2 + 4 contiguous bytes
-                ld      c,5                 ; (guarded below); the size's top byte is COPY_OTHERDRV's
-                ldir
-    IF (FAT_FILESIZE - FAT_FIRSTCLUS - 2) or (COPY_LEFT - COPY_CLUS - 2)
-                db      HKC_BLOCK_COPY_NEEDS_CLUS_THEN_SIZE_CONTIGUOUS
-    ENDIF
-                call    fat_open            ; the read iterator at the source's start (fat_find's FAT_FIRSTCLUS)
-                ld      a,1                 ; FWR_BYTES' top byte (0 for any floppy file) is 1 until the
-                ld      (FWR_BYTES+3),a     ; destination is made: its wr_reset clears it
-; One pass: read what fits of the source into BASIC's free RAM, then write it to the destination. Across the
-; two logical drives each part selects its own (hkc_other: the swap prompt), as the CF-3300 does: B: (the open
-; check), A:, then B: / A: per pass (evidence/AE_copyab_swaps.out). The buffer runs from STREND+1 to 536 bytes
-; under STKTOP, the CF-3300's bound (evidence/AE_copyram_cf.out), in whole sectors. The CF-3300's starts at STREND
-; itself. Ours keeps the array area's $0000 terminator there (basic/sysvars.inc), and every walk of the array area
-; (sub/arrays.asm, sub/strheap.asm) stops on its first byte alone, the name byte 0: that byte stays.
-hkc_chunk:
-                ld      hl,(STREND)
-                inc     hl
-hkc_rd:         push    hl                  ; read until the next sector would pass the bound or the chain ends
-                ld      de,512+536          ; (a last pass may take a slack sector of the last cluster: the
-                add     hl,de               ; writes stop at the size)
-                ex      de,hl
+                ld      a,3                 ; all 11 equal: a self-copy, refused -> ERR 5
+                jp      hkc_out
+hkc_open:
+                ld      ix,0
+                add     ix,sp               ; IX = the source's FCB
+                push    ix
+                pop     de
+                call    fopen_fill_body
+                or      a
+                jp      nz,hkc_fail
+                call    msn_rs              ; record size 1
+                xor     a
+                call    rr_set              ; from the first byte
+hkc_pass:                                   ; the source's drive selected
+                ld      ix,0
+                add     ix,sp               ; IX = the source's FCB
                 ld      hl,(STKTOP)
-                sbc     hl,de               ; Cy: past the bound (the add left Cy = 0)
-                pop     hl
-                jr      c,hkc_rdd
-                push    hl
-                call    frs_to              ; the next sector to HL; Cy: the chain ended
-                pop     hl
-                jr      c,hkc_rde
-                inc     h
-                inc     h
-                jr      hkc_rd
-hkc_rde:        inc     l                   ; the chain ended: marked in the end's low byte (the writes
-                                            ; compare page bytes only)
-hkc_rdd:        push    hl                  ; [the end of what was read]
-                call    hkc_other           ; the destination's drive
-                jr      c,hkc_e2
-                ld      a,(FWR_BYTES+3)
-                or      a
-                jr      z,hkc_made
-                ld      de,DISK_FCB_NAME-1
-                call    fdel_body           ; an old destination (FDEL); none is fine
-                ld      hl,DISK_FCB_NAME
-                call    fat_dir_create
-                jr      c,hkc_e2
-                call    wr_reset            ; also FWR_BUFLEN := 0: a fresh destination
-hkc_made:       ld      hl,(STREND)
-                inc     hl
-hkc_wr:         pop     de
-                push    de
-                ld      a,d                 ; the reads advance in whole pages from the base: the page bytes
-                cp      h                   ; tell where they ended
-                jr      z,hkc_wrd
-                ld      de,FAT_DBUF
-                ld      bc,512
-                ldir
-                push    hl                  ; [the next sector's data]
-                ld      de,512              ; n = 512, the last sector clamped to what is left
-                ld      hl,(COPY_LEFT)
-                ld      a,(COPY_LEFT+2)
-                or      a
-                jr      nz,hkc_n            ; >= 65536 left
-                or      h
-                or      l
-                jr      z,hkc_lastq         ; the size is reached (a slack sector read past it is dropped)
-                sbc     hl,de               ; (Cy = 0: the `or`)
-                add     hl,de               ; HL = left again, Cy = left < 512
-                jr      nc,hkc_n
-                ld      d,h
-                ld      e,l
-hkc_n:          ld      (FWR_BUFLEN),de     ; (HL = left on every way here)
+                ld      de,-536
+                add     hl,de
+                ld      de,(STREND)
+                inc     de                  ; the buffer: STREND+1 up to 536 B under STKTOP
                 or      a
                 sbc     hl,de
-                ld      (COPY_LEFT),hl
-                jr      nc,hkc_nb
-                ld      hl,COPY_LEFT+2
-                dec     (hl)
-hkc_nb:         ld      hl,(FWR_BYTES)      ; FWR_BYTES += n
-                add     hl,de
-                ld      (FWR_BYTES),hl
-                jr      nc,hkc_nc
-                ld      hl,FWR_BYTES+2
-                inc     (hl)
-hkc_nc:         call    fat_flush_data_sector   ; allocates/extends, writes FAT_DBUF
-                pop     hl
-                jr      nc,hkc_wr
-hkc_e2:         pop     hl
-hkc_e1:         jp      hkc_io              ; A = 2
-hkc_wrd:        pop     de
-                ld      a,l                 ; the base's low byte: every read pointer keeps it
-                cp      e
-                jr      nz,hkc_last         ; the source's chain ended in this pass: the copy is done (a chain
-                call    hkc_other           ; shorter than the size stamps what arrived)
-                jp      nc,hkc_chunk        ; back to the source's drive
-                jr      hkc_e1
-hkc_lastq:      pop     hl
-                pop     hl
-hkc_last:       call    fat_dir_update      ; true size + first cluster
-hkc_iojp:
-                jp      c,hkc_io
-                ; the CF-3300's COPY carries the source's time/date to the destination (a source dated 0 copies as 0), where
-                ; fat_dir_update just stamped 0821h. Patch the entry in the buffer fat_dir_update wrote, and write it once more.
-                ld      hl,(FWR_DIROFF)
-                ld      de,FAT_MBUF+22
-                add     hl,de
-                ex      de,hl               ; DE -> the entry's +22
-                ld      hl,COPY_STAMP
-                call    copy4
-                call    fdir_wrback         ; FAT_MBUF to FWR_DIRSEC once more
-                jr      c,hkc_iojp
+                call    rd_blk              ; HL = the bytes read
+                ld      a,(DISKOP_ERR)
+                or      a
+                jp      nz,hkc_fail
+                ex      de,hl
+                ld      hl,75
+                add     hl,sp
+                ld      (hl),e
+                inc     hl
+                ld      (hl),d              ; +75 := the bytes read
+                call    hkc_other           ; the destination's drive
+                jp      c,hkc_fail
+                ld      ix,37
+                add     ix,sp               ; IX = the destination's FCB
+                ld      hl,74
+                add     hl,sp
+                bit     1,(hl)
+                jr      nz,hkc_made
+                set     1,(hl)              ; made on the first pass
+                push    ix
+                pop     de
+                call    bdos_create_body    ; FMAKE: an old file's chain freed, the entry made or truncated
+                or      a
+                jp      nz,hkc_fail
+                call    msn_rs
+                xor     a
+                call    rr_set
+hkc_made:
+                ld      hl,75
+                add     hl,sp
+                ld      a,(hl)
+                inc     hl
+                ld      h,(hl)
+                ld      l,a                 ; HL = the bytes read
+                or      h
+                jr      z,hkc_last          ; nothing more (a chain shorter than the size stamps what arrived)
+                ld      de,(STREND)
+                inc     de
+                ld      (DOS_DTAPTR),de     ; the buffer
+                push    ix
+                pop     de
+                call    wrblk_body          ; A = 0 written, 1 full (nothing written), 2 I/O
+                or      a
+                jr      z,hkc_wok
+                dec     a
+                jr      nz,hkc_fail           ; I/O: the driver's code is pending
+                ld      a,66                ; Disk full
+                ld      (DISKOP_ERR),a
+                jr      hkc_fail
+hkc_wok:
+                ld      ix,0
+                add     ix,sp               ; the source: read up to its size? (RR - size, 24 bits)
+                ld      a,(ix+33)
+                sub     (ix+16)
+                ld      a,(ix+34)
+                sbc     a,(ix+17)
+                ld      a,(ix+35)
+                sbc     a,(ix+18)
+                jr      nc,hkc_last
+                call    hkc_other           ; back to the source's drive for the next pass
+                jp      nc,hkc_pass
+                jr      hkc_fail
+hkc_last:
+                ld      hl,37+20
+                add     hl,sp
+                ex      de,hl
+                ld      hl,20
+                add     hl,sp
+                call    copy4               ; the source's date and time (+20..23): FCLOSE writes them
+                ld      hl,37
+                add     hl,sp
+                ex      de,hl
+                call    bdos_close          ; the entry, then the FAT
+                or      a
+                jr      nz,hkc_fail
                 call    hkc_other           ; across drives the CF-3300 ends on the source's
-                jr      c,hkc_iojp
+                jr      c,hkc_fail
+                ld      hl,0
+                add     hl,sp
+                ld      (DOS_DTAPTR),hl     ; (RDBLK and WRBLK moved it to the buffer)
+                ld      de,COPY_SRC-1
+                call    snext_body          ; the walk goes on from its cursor
+                jp      hkc_lp
+hkc_done2:
+                ld      a,(DISKOP_ERR)
+                or      a
+                jr      nz,hkc_fail
+                ld      hl,74
+                add     hl,sp
+                or      (hl)                ; 0: nothing matched -> 53
+                jr      z,hkc_out
                 ld      a,1                 ; copied
+hkc_out:
+                ld      hl,HKC_FRAME
+                add     hl,sp
+                ld      sp,hl               ; (A kept)
+                pop     hl
+                ld      (DOS_DTAPTR),hl     ; the caller's DTA back
                 ret
+hkc_fail:       ld      a,2                 ; the code pending in DISKOP_ERR
+                jr      hkc_out
 hkc_xch:        ld      hl,DK_FCB_DRV
                 ld      de,COPY_OTHERDRV
                 ld      a,(de)
@@ -539,89 +560,6 @@ hkc_xch:        ld      hl,DK_FCB_DRV
                 ld      (hl),a
                 ld      a,b
                 ld      (de),a
-                ret
-
-; hkc_resolve -- copy every root entry the '?' source matches, as the CF-3300 does. The reference walks the
-; root directory in slot order and copies each match through the ordinary one-file path; the walk is live,
-; so a destination appended after the cursor is visited again, and when its name also matches the source
-; pattern the per-position fill maps it onto itself: the self-copy refusal, `Illegal function call`, after
-; every real copy (`*.BAS` -> `Z.BAS`, `*.*` -> `N*.*`). A destination that lands in a freed slot before the
-; cursor is never revisited and the statement ends without an error. Both fall out of this walk with no
-; special case: after each copy it walks on from `next` (the search cursor, BDOS_SRCHIDX, which SNEXT
-; also uses) and takes the first match at or after it.
-; No new RAM: the two patterns, the cursor and the found flag live in a 24-byte frame on the
-; stack for the length of the statement.
-;   frame +0..10 the source pattern, +11..21 the destination pattern (as typed, restored before
-;   each copy: hkc_fill fills it in place), +22 next slot, +23 1 once anything matched (0 at the
-;   end -> 53, A = 0).
-; Out (to hk_copy, via the frame-freeing ret): A = 0 no match / 1 all copied / 2 mount, full or
-; I-O / 3 refused (ERR 5) -- hkc_body's own contract. Entered by `jp`, so it returns straight to
-; hkc_body's caller.
-hkc_resolve:
-                ld      hl,-24
-                add     hl,sp
-                ld      sp,hl               ; SP = the frame
-                ex      de,hl
-                ld      hl,COPY_SRC
-                call    ldir_11
-                ld      hl,DISK_FCB_NAME
-                call    ldir_11             ; +11: the destination pattern
-                xor     a
-                ld      (de),a              ; +22: next slot = 0
-                inc     de
-                ld      (de),a              ; +23: nothing matched yet
-hkm_walk:       call    srch_top            ; no root sector held; the cursor's high byte 0
-                ld      hl,22
-                add     hl,sp
-                ld      a,(hl)
-                ld      (BDOS_SRCHIDX),a    ; the cursor := next: the slots before it are visited
-hkm_ent:        call    srch_entry          ; HL = the cursor's entry
-                jr      c,hkm_cy            ; past the root, or the read failed
-                ld      a,(hl)
-                or      a
-                jr      z,hkm_end           ; $00 = end of directory
-                cp      $E5
-                jr      z,hkm_next          ; deleted entry
-                ex      de,hl
-                ld      hl,0                ; the frame
-                add     hl,sp
-                ex      de,hl               ; DE = the source pattern
-                push    hl
-                call    name_cmp            ; the name, then the attribute (attr_hl: a volume label,
-                pop     hl                  ; a directory, hidden or system entry is skipped)
-                jr      z,hkm_hit
-hkm_next:       call    dsm_bump            ; the cursor += 1
-                jr      hkm_ent
-hkm_cy:         ld      a,(DISKOP_ERR)      ; a failed read left its code; past the root, none
-                or      a
-                jr      z,hkm_end
-                jp      hkm_io
-hkm_hit:        ld      a,(BDOS_SRCHIDX)    ; SP = the frame again
-                inc     a
-                push    hl
-                ld      hl,22+2
-                add     hl,sp
-                ld      (hl),a              ; next = this slot + 1
-                inc     hl
-                ld      (hl),1              ; something matched
-                pop     hl
-                ld      de,COPY_SRC
-                call    ldir_11
-                ld      hl,11
-                add     hl,sp
-                ld      de,DISK_FCB_NAME
-                call    ldir_11             ; the destination pattern, afresh (HL = SP+11 taken before the call)
-                call    hkc_fill            ; one copy: A = 1 ok / 2 / 3 / 0
-                dec     a
-                jr      z,hkm_walk          ; copied: on from the next slot
-                inc     a
-                jr      hkm_out             ; the first failure ends the statement
-hkm_end:        ld      hl,23
-                add     hl,sp
-                ld      a,(hl)              ; 1 = copied, 0 = no match -> 53
-hkm_out:        ld      hl,24
-                add     hl,sp
-                ld      sp,hl               ; free the frame (A, flags aside, kept)
                 ret
 
 
