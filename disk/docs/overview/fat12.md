@@ -19,7 +19,7 @@ A disk is a FAT12 volume. The standard 720 KB disk a CF-3300 formats as "2 sides
 The FAT's first byte, the **media ID**, names one of eight formats, and the disk ROM lays the disk out by it.
 The BPB is not read: a disk with a damaged BPB reads normally on both references. A first byte that is no
 media ID (an unformatted disk's $00) fails every disk statement with 69 Disk I/O error after that one read,
-even when the boot sector holds a good BPB ([unformatted disks](../../../evidence/AE_zerodisk.out)).
+even when the boot sector holds a good BPB ([unformatted disks](https://github.com/andete/zerobas/blob/e419a0370bc7/evidence/AE_zerodisk.out)).
 
 | Media ID | Sides | Tracks | Sectors a track | Sectors a cluster | Sectors a FAT | Root entries |
 |---|---|---|---|---|---|---|

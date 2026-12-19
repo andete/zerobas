@@ -20,7 +20,7 @@ The answer is an integer: free clusters, which on a 720 KB disk are kilobytes (7
 | a drive above 2 | 62 Bad drive name |
 | drive 2 | the "Insert diskette for drive B:" swap prompt |
 | an argument below 0 or above 255 | 5 Illegal function call |
-| a disk that cannot be read (an unformatted one: 69 Disk I/O error) | the disk error, as both references ([unformatted disks](../../../evidence/AE_zerodisk.out)) |
+| a disk that cannot be read (an unformatted one: 69 Disk I/O error) | the disk error, as both references ([unformatted disks](https://github.com/andete/zerobas/blob/e419a0370bc7/evidence/AE_zerodisk.out)) |
 
 ## Our implementation
 
