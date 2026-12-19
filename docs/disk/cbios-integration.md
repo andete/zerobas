@@ -214,11 +214,10 @@ and entries):
 - every disk statement and function on MS-BASIC's hook convention (OPEN / CLOSE, PRINT # / INPUT #, GET / PUT,
   FIELD / LSET / RSET, LOAD / SAVE / MERGE, BSAVE / BLOAD, KILL / NAME / COPY, FILES, DSKF, DSKI$ / DSKO$, the
   disk error texts 60-71);
-- CALL SYSTEM writes and closes the open files first; a channel writes each sector once, whole; BLOAD reads
-  through the FAT byte stream.
+- CALL SYSTEM writes and closes the open files first; a channel writes each sector once, whole; LOAD and BLOAD
+  read with the kernel's RDBLK, as the CF-3300's Disk BASIC.
 
-Known differences, all Disk BASIC: BLOAD about 2.4x and BSAVE about 1.3x slower than the CF-3300
-([D-BLOADSPEED](../../todo/open/D-BLOADSPEED.md)); the file a BSAVE / SAVE leaves on a full disk
+Known differences, all Disk BASIC: BSAVE about 1.3x slower than the CF-3300; the file a BSAVE / SAVE leaves on a full disk
 ([D-DISKFULLSTAMP](../../todo/open/D-DISKFULLSTAMP.md)); FIELD on `LPT:`'s error number
 ([D-LPTFIELD](../../todo/open/D-LPTFIELD.md)).
 

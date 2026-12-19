@@ -31,7 +31,11 @@ A tokenised file with BINL unclaimed is "Bad file name".
 
 ## Our implementation
 
-`ms_binl` in [disk/kernel-hooks.asm](../../kernel-hooks.asm). It ends both forms by having BASIC run a one-statement direct line: `:CLEAR` for LOAD, `:RUN` for LOAD ,R.
+`ms_binl` in [disk/kernel-hooks.asm](../../kernel-hooks.asm). As the CF-3300's Disk BASIC, it reads the program
+past the $FF marker with ONE call of the kernel's [RDBLK](../bdos/RDBLK.md), straight into TXTTAB; RDBLK reads its
+whole sectors in place, several to a DSKIO call ([the kernel calls of LOAD and
+BLOAD](../../../evidence/AE_loadregs.out); [the times](../../../evidence/AE_loadspeed.out)). It ends both forms by having
+BASIC run a one-statement direct line: `:CLEAR` for LOAD, `:RUN` for LOAD ,R.
 
 ## Differences from the reference
 

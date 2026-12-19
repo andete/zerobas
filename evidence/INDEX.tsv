@@ -515,6 +515,8 @@ evidence/AE_kwlive1.out	9a5366908777				unknown
 evidence/AE_loadfamily_zb.out	79d936670f05				unknown	
 evidence/AE_loadplain_files_ref.out	79d936670f05				unknown	
 evidence/AE_loadr_files_ref.out	79d936670f05				unknown	
+evidence/AE_loadregs.out		evidence/loadregs_probe.py		National_CF-3300	stated	file
+evidence/AE_loadspeed.out		evidence/loadspeed_probe.py		National_CF-3300	stated	file
 evidence/AE_m1_fatwb.out	4e5edb136fc9	copytime_probe.py			inferred	cite:todo/done/D-COPYSLOW.md
 evidence/AE_m1on2/b1text.out	a074f8638142	probes/bios/biosl_run.py			inferred	cite:docs/bios/INITXT.md
 evidence/AE_m1on2/b2vdp.out	a074f8638142				unknown	
@@ -1400,7 +1402,7 @@ evidence/AE_xwv_msx2.out	886adf164543	xwv_decode.py			inferred	cite:docs/msx2/su
 evidence/AE_xwv_msx2_decoded.out	63208edcf607	xwv_decode.py			inferred	cite:docs/msx2/sub/VDPSTA.md
 evidence/AE_zbnms_boot.out	2b7a6f6cd4ff	tools/install-foreign-machines.py			stated	file
 evidence/AE_zbnms_nulo.out	35315b446c88	scratchpad/xchanload.py			stated	file
-evidence/AE_zerodisk.out		evidence/zerodisk_probe.py		National_CF-3300	stated	file
+evidence/AE_zerodisk.out	e419a0370bc7	evidence/zerodisk_probe.py		National_CF-3300	stated	file
 evidence/ALLOCIXIY_run.out	6364c6156f1f	probes/disk/disk_bdos_acceptance.py	--dos-disk <MSX-DOS disk> --only ALLOCIXIY	both	stated	file
 evidence/AL_k1.out	0935b33ab96b	tools/install-repack-machine.py	--merged build/zerobas-main-eu.rom --disk-rom build/disk.rom \		stated	file
 evidence/AL_k2.out	0935b33ab96b	tools/install-repack-machine.py	--merged build/zerobas-main-eu.rom --disk-rom build/disk.rom \		stated	file
@@ -3684,11 +3686,13 @@ evidence/loadhold_after.out	c8a1b6adab1b				unknown
 evidence/loadhold_bisect.out	c8a1b6adab1b	scratchpad/loadclock_probe.py			stated	file
 evidence/loadhook_analysis.md	ae6c955dc328				n/a	
 evidence/loadproto_probe.py	c46f39a0594b				n/a	
+evidence/loadregs_probe.py					n/a	
 evidence/loadrun_clock.out	ae511177c7a8				unknown	
 evidence/loadrun_probe.py	13cec20087f7				n/a	
 evidence/loadseek_clock.out	1d9ae90f90bb				unknown	
 evidence/loadshape_audit.py	ebdeea359e33				n/a	
 evidence/loadspeed_pc.out	3a0ca550e570				unknown	
+evidence/loadspeed_probe.py					n/a	
 evidence/loadspeed_prog.bas	3a0ca550e570				n/a	
 evidence/loadtail_after.out	5e68d40137e7				unknown	
 evidence/loadtail_knives.py	5e68d40137e7				n/a	
@@ -4959,4 +4963,4 @@ evidence/xwv_decode.py	886adf164543				n/a
 evidence/y192_knife.py	66ddb705295a				n/a	
 evidence/y192_proof.py	66ddb705295a				n/a	
 evidence/zbnms_trace.py	2b7a6f6cd4ff				n/a	
-evidence/zerodisk_probe.py					n/a	
+evidence/zerodisk_probe.py	e419a0370bc7				n/a	

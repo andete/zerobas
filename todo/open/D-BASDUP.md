@@ -41,4 +41,17 @@
         than the old private walk (a first cut cost 42; the parse's name block as the FCB halved it). Moved for
         room: hkk_open_check to kernel-chanout, login_body to driver.asm. Suites green (26), tests 111 (test_attrhid
         now calls attr_hl), the FILES probes and S15 the same.
-      ➡️ NEXT: slice 5, SAVE / LOAD / BSAVE / BLOAD on FMAKE / FOPEN / WRBLK / RDBLK / FCLOSE (speed is the bar).
+      ✅ **SLICE 5a (2026-12-19): LOAD and BLOAD read with RDBLK.** 📏 First measured (evidence/AE_loadregs.out,
+        the CF-3300's kernel calls with their registers): tokenised LOAD = the channel's 256-byte read-ahead, RDBLK 1
+        (the marker), then ONE RDBLK of the rest straight into TXTTAB; BLOAD = seven 1-byte RDBLKs (the header), then
+        ONE RDBLK of the length straight to the start address; BLOAD ,S = one RDBLK into the free RAM ($8003 =
+        VARTAB there), then to VRAM; ASCII LOAD = 256-byte RDBLKs through the channel (ours already).
+        Ours now: ms_binl = rr := 1, one RDBLK of size - 1 into TXTTAB; bld_go = the header from the record the open
+        read ahead, rr := 7, one RDBLK to the start; ,S = RDBLKs of ram_room's size (the free RAM above STREND, now
+        shared with FORMAT's dialogue) copied by LDIRVM. The per-byte FAT stream (basic/fatio-body.inc:
+        fat_io_find / fat_io_getbyte, FREAD_*), hdl_direct and bld_mark are gone. RDBLK's kr_whole reads whole
+        sectors in place, several to a DSKIO call. Room 529 -> 580 B.
+        ⏱️ evidence/AE_loadspeed.out (first FDC command to last): BLOAD 4 KB 0.94 s = the CF-3300's 0.94 s (was 2.54
+        s against 1.08, D-BLOADSPEED); BLOAD ,S 1.00 s (CF 1.21); LOAD 3.5 KB 0.97 s (CF 1.18 - 1.38).
+      ➡️ NEXT: slice 5b, SAVE / BSAVE on FMAKE / WRBLK / FCLOSE (the CF-3300: tokenised 2 WRBLKs, BSAVE 8 -- 7
+        header bytes and the body); then slice 6, COPY.

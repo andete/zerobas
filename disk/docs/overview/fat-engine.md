@@ -22,11 +22,10 @@ flowchart LR
 |---|---|
 | `basic/fat-prim-body.inc` | the sector layer, mount, directory find, chain walk, allocation, wildcard match |
 | `basic/fat-delete-body.inc` | deleting a file and freeing its chain |
-| `basic/fatio-body.inc` | the read cursor: `fat_io_find`, `fat_io_getbyte` |
 | [disk/kernel-chanout.asm](../../kernel-chanout.asm), [kernel-hooks.asm](../../kernel-hooks.asm), [kernel-basent.asm](../../kernel-basent.asm) | the write cursor (`FWR_*`) and the verbs built on it: `ms_bins`, the `FILO` record writer, `ms_ntfl` |
 | [disk/fat.asm](../../fat.asm) | the BDOS half and the MSX-DOS entries at their fixed addresses |
 
-The three `basic/` bodies are assembled into the disk ROM (included by
+The two `basic/` bodies are assembled into the disk ROM (included by
 [kernel-hooks.asm](../../kernel-hooks.asm)); a port of the disk ROM needs them too.
 
 ## Two buffers, named neutrally

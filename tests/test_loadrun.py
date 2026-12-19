@@ -109,14 +109,12 @@ def run():
         check(out.get("end") == "stmt" and got == img[1:cut],
               f"file ends at byte {cut}: exit {out.get('end')}, {len(got)} B stored (want {cut - 1})")
 
-    # a failed sector read ends the program at that sector (the 3rd data sector, a full one)
+    # a failed sector read is the LOAD's disk error (the file closed). On the CF-3300 a disk ejected partway
+    # through LOAD leaves a wrecked machine (scratch measurement, 2026-12-19); ours raises the error instead.
     m, _ = machine(img, fail=(D.FIRSTDATA + 2,))
     out = D.load(m, "P.BAS")
-    want = 511 + D.SECSIZE
-    check(out.get("end") == "stmt" and vartab(m) == AT + want
-          and bytes(m.peek(AT, want)) == img[1:1 + want] and m.mem[AT + want] == 0,
-          f"a read failing on the 3rd sector: exit {out.get('end')}, VARTAB ${vartab(m):04X} "
-          f"(want ${AT + want:04X}), nothing stored past it")
+    check(out.get("end") == "err",
+          f"a read failing on the 3rd sector: exit {out} (want the disk error)")
 
     # STKTOP: in place iff the file's end is below it; else out of memory, nothing read
     plen = n - 1

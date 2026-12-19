@@ -17,9 +17,9 @@ that a program could see are listed first.
   answers Illegal function call (D-SYSLATE).
 - **A cartridge that claims RAM before the disk ROM:** the CF-3300 moves its drive-A DPB down; ours keeps it
   at $F195 (D-DPBMOVE).
-- **BLOAD and BSAVE take longer:** a 4 KB BLOAD takes 2.5 s (the CF-3300 1.1 s), a 4 KB BSAVE 4.8 s (3.6 s). Ours
-  moves one data sector per disk revolution; the CF-3300 takes the next sector as it passes (D-BLOADSPEED). SAVE,
-  LOAD and PRINT # are as fast as the CF-3300 or faster.
+- **BSAVE takes longer:** a 4 KB BSAVE 4.8 s (the CF-3300 3.6 s). Ours writes one data sector per disk
+  revolution; the CF-3300 writes the next sector as it passes. SAVE, LOAD, BLOAD and PRINT # are as fast as the
+  CF-3300 or faster.
 - **A BSAVE or SAVE that fills the disk** raises Disk full on both, but leaves a different file: the CF-3300's
   holds only the header (BSAVE's 7 bytes and $1A, a SAVE's $FF); ours holds the first 1 KB of the data
   (D-DISKFULLSTAMP).
@@ -53,7 +53,7 @@ that a program could see are listed first.
 - **[H.MKD](../hooks/H.MKD.md):** `S$=MKD$` with no parenthesis: ours raises 24 (Missing operand), the references 2 (Syntax error). Tracked as D-MKNOPAREN.
 - **[H.MKI](../hooks/H.MKI.md):** `S$=MKI$` with no parenthesis: ours raises 24 (Missing operand), the references 2 (Syntax error). Tracked as D-MKNOPAREN.
 - **[H.MKS](../hooks/H.MKS.md):** `S$=MKS$` with no parenthesis: ours raises 24 (Missing operand), the references 2 (Syntax error). Tracked as D-MKNOPAREN.
-- **[H.PARD](../hooks/H.PARD.md):** BSAVE and BLOAD: one data sector per disk revolution, slower than the CF-3300 (D-BLOADSPEED); a BSAVE that fills the disk leaves 1 KB of data where the CF-3300 leaves the header (D-DISKFULLSTAMP).
+- **[H.PARD](../hooks/H.PARD.md):** BSAVE: one data sector per disk revolution, slower than the CF-3300; a BSAVE that fills the disk leaves 1 KB of data where the CF-3300 leaves the header (D-DISKFULLSTAMP).
 - **[H.NAME](../hooks/H.NAME.md):** On a write-protected disk the references raise 68 (Disk write protected); ours raises error 0. Tracked as D-NAMEWP.
 
 **See also:** [Index by address](../index-by-address.md) · the README's reference pages

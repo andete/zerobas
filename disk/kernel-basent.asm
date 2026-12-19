@@ -236,24 +236,65 @@ stmt_hdl:
                 pop     hl
                 or      a                   ; done, even if the format failed
                 ret
-; fmt_basic -- the dialogue from BASIC (HL = the key routine): the work area is the
-; free RAM from the arrays' end (STREND) to the STACK, less 256 B for the dialogue's
-; own calls. Not FRETOP: the stack lies between the arrays and the strings, so
-; FRETOP - 64 would reach over the live stack on a full machine.
+; fmt_basic -- the dialogue from BASIC (HL = the key routine): the work area is ram_room's.
 fmt_basic:
                 push    hl
-                ld      hl,-256
-                add     hl,sp
-                ld      de,(STREND)
-                sbc     hl,de               ; the room (CF: none); the add's CF (always set:
-                                            ; SP > 256) takes one byte more -- harmless
-                jr      nc,fbs_room
-                ld      hl,0                ; none: DSKFMT answers 14
-fbs_room:
+                call    ram_room            ; none: DSKFMT answers 14
                 ld      b,h
                 ld      c,l
                 pop     hl
                 jp      fmt_dlg
+; bld_vram -- BLOAD ,S: HL bytes to VRAM from DE. As the CF-3300 (evidence/AE_loadregs.out: one RDBLK of the
+; whole length into the free RAM, then the copy), each pass reads as much as ram_room holds in ONE RDBLK and copies
+; it by LDIRVM; with under 256 B free, the record's 256 B. SAVEND, spent after the header, keeps the VRAM address.
+bld_vram:
+                ld      (SAVEND),de
+bv_lp:
+                ld      a,h
+                or      l
+                jr      z,bld_end
+                push    hl                  ; [the bytes left]
+                call    ram_room            ; HL = the room, DE = the buffer
+                inc     h
+                dec     h
+                jr      nz,bv_buf           ; 256 B or more
+                call    rnd_rec
+                ex      de,hl               ; DE = the record
+                ld      hl,256
+bv_buf:
+                pop     bc
+                push    bc
+                push    de                  ; [left] [buffer]
+                or      a
+                sbc     hl,bc
+                add     hl,bc               ; CF: the room is under the bytes left
+                jr      c,bv_n
+                ld      h,b
+                ld      l,c                 ; HL = the bytes left, all of them
+bv_n:
+                call    rd_blk              ; HL = the bytes read
+                call    rd_chk
+                ld      b,h
+                ld      c,l
+                pop     hl                  ; HL = the buffer
+                ld      a,b
+                or      c
+                jr      z,bv_done           ; the file ended
+                ld      de,(SAVEND)
+                push    bc
+                call    $005C               ; LDIRVM: BC bytes HL -> VRAM DE
+                pop     bc
+                ld      hl,(SAVEND)
+                add     hl,bc
+                ld      (SAVEND),hl
+                pop     hl
+                or      a
+                sbc     hl,bc               ; the bytes left
+                jr      bv_lp
+bv_done:
+                pop     hl
+bld_end:
+                jp      bin_end
 
 ; --- CALL SYSTEM / _SYSTEM (sys_stmt) -- back to MSX-DOS (oracle: CF-3300) ---
 ; Measured on the CF-3300 as a black box:
@@ -431,40 +472,6 @@ mnf_ret:
 
 
 
-; bld_go -- BLOAD (disk/kernel-binio.asm): the header, then the bytes into RAM or VRAM; the text pushed.
-bld_go:
-                ld      a,1
-                call    bin_open            ; the first byte, the marker, read ahead
-                call    bld_mark
-                call    bget_w              ; the start
-                push    de
-                call    bget_w
-                ld      (SAVEND),de
-                call    bget_w
-                ld      (SAVENT),de
-                pop     hl
-bld_lp:
-                push    hl
-                call    fat_io_getbyte
-                pop     hl
-                jr      c,bld_end           ; the file ends early
-                ld      b,a
-                ld      a,(BSV_FL)
-                and     2
-                ld      a,b
-                jr      z,bld_ram
-                call    $004D               ; WRTVRM: ,S loads VRAM
-                db      $FE                 ; cp n: skips the RAM store
-bld_ram:
-                ld      (hl),a
-                ld      de,(SAVEND)
-                or      a
-                sbc     hl,de
-                add     hl,de
-                inc     hl
-                jr      nz,bld_lp
-bld_end:
-                jp      bin_end
 ; fdc_seek -- seek to track D, wait. Entered only by `call`.
 fdc_seek:
                 ; No seek when the head is already on track D: with verify, each seek's ID read

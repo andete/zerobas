@@ -167,7 +167,7 @@ DISK_BUILD      equ     1   ; D-FATENG Option 2: the shared FAT body
     IF (BDOS_DIRSEC - RDBLK_DONE) or (BDOS_DIROFF - RDBLK_DST)   ; S6e: never RECSIZE / CNT / BUFPOS (din_fill)
                 db      DISK_DIRSEC_DIROFF_MUST_ALIAS_DONE_DST_ONLY
     ENDIF
-    IF (RDBLK_DST + 2 - WRBLK_REQ) or (FREAD_LEFT - WRBLK_NEXTCLUS - 2) or (FREAD_OFF + 2 - FAT_PARITY)
+    IF RDBLK_DST + 2 - WRBLK_REQ
                 db      DISK_S6E_CELLS_OVERRUN_THEIR_NEIGHBOURS
     ENDIF
     IF WRBLK_RECSEC - WRBLK_REC - 3                     ; COPY_STAMP (= WRBLK_REC) is copy4-written: 4 B

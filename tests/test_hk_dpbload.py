@@ -49,6 +49,7 @@ FIRSTDATA = FIRSTROOT + ROOTSECS            # 14
 SPC = 2
 TOTSEC = 1440
 WRTVRM = 0x004D
+LDIRVM = 0x005C
 FILTAB_AT = 0xD300      # BASIC's file pointer table, above STKTOP; its first word is file 0's block
 BLOCK0 = 0xD310
 STKTOP = 0xD000
@@ -349,16 +350,24 @@ def main():
     ok_row("offset &HF000 wraps $C000 -> $B000", 0xC000, 0xC0FF, 0xC000, ofs=0xF000)
     ok_row("negative offset -&H100", 0xC100, 0xC1FF, 0xC100, ofs=-0x100)
 
-    # ,S: every byte through WRTVRM at the header's VRAM addresses (+ offset)
+    # ,S: the bytes through LDIRVM ($005C) at the header's VRAM addresses (+ offset), from a buffer in the free RAM
+    # above STREND (ram_room), as the CF-3300 reads them into its free RAM first (evidence/AE_loadregs.out)
     d = Disk()
     pat = bytes((i * 5 + 1) & 0xFF for i in range(256))
     d.add_file("V.BIN", header(0x1800, 0x18FF, 0x1800) + pat)
     m = machine(d)
-    log = m.record(WRTVRM, regs=("hl", "a"))
+    m.poke_w(m.addr("STREND"), 0xA000)
+    vram = {}
+
+    def ldirvm(mm):
+        src, dst, n = mm.cpu.hl, mm.cpu.de, mm.cpu.bc
+        for k in range(n):
+            vram[(dst + k) & 0x3FFF] = mm.mem[(src + k) & 0xFFFF]
+    m.trap(LDIRVM, ldirvm)
     out = bload(m, "V.BIN", ",S,256")
     check(out.get("end") == "stmt", f",S: the statement ends ({out})")
-    check([(e["hl"], e["a"]) for e in log] == [(0x1900 + i, pat[i]) for i in range(256)],
-          f",S: 256 WRTVRM calls at $1900.. with the file's bytes ({len(log)} made)")
+    check(bytes(vram.get(0x1900 + i, 0) for i in range(256)) == pat and len(vram) == 256,
+          f",S: the file's 256 bytes in VRAM at $1900.. ({len(vram)} written)")
     check(m.peek(0x1900, 256) == bytes(256), ",S: RAM at the VRAM addresses untouched")
 
     # a file across the page 1 / page 2 edge: the bytes from $8000 on land
@@ -394,13 +403,13 @@ def main():
     d.add_file("S.BIN", header(0xC000, 0xC00F, 0xC000) + bytes(range(1, 9)))
     m = fail_row("data cut short (8 of 16)", d, "S.BIN", {"end": "stmt", "hl": TEXT})
     check(m.peek(0xC000, 8) == bytes(range(1, 9)), "data cut short: the 8 bytes it had are stored")
-    # a read failure INSIDE the file: the statement ends there, the code left pending
+    # a read failure INSIDE the file: the statement's disk error, the file closed (both references print Disk
+    # offline for a disk ejected mid-BLOAD: evidence/AE_bloadeject_ref.out)
     d = Disk()
     d.add_file("R.BIN", header(0x9000, 0x9000 + 1999, 0x9000) + bytes(i & 0xFF | 1 for i in range(2000)))
     d.fail_read.add(FIRSTDATA + 1)           # the file's second sector
-    m = fail_row("eject mid-file", d, "R.BIN", {"end": "stmt", "hl": TEXT})
-    check(m.mem[m.sym["DISKOP_ERR"]] == 70 and m.mem[0x9000 + 600] == 0,
-          f"eject mid-file: 70 pending ({m.mem[m.sym['DISKOP_ERR']]}), nothing past the failed sector stored")
+    m = fail_row("eject mid-file", d, "R.BIN", {"end": "err", "a": 70})
+    check(word(m, "PTRFIL") == 0, "eject mid-file: the file is closed")
 
     if FAILS:
         print(f"\n{len(FAILS)} FAILED")

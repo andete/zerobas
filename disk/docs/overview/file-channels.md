@@ -93,22 +93,26 @@ Evidence: [AE_basbdos.out](https://github.com/andete/zerobas/blob/cbcbd13f1025/e
 [AE_printspeed.out](https://github.com/andete/zerobas/blob/f761e746141e/evidence/AE_printspeed.out) (the times, against the CF-3300).
 
 SAVE ([H.BINS](../hooks/H.BINS.md)) and BSAVE write through the same record, one byte at a time. LOAD
-([H.BINL](../hooks/H.BINL.md)) reads full sectors straight to their place in memory; BLOAD reads the file
-sector by sector through the buffer, then takes the bytes from it.
+([H.BINL](../hooks/H.BINL.md)) and BLOAD read as the CF-3300's Disk BASIC does: one RDBLK of the whole program or
+body straight to its place in memory (BLOAD's 7-byte header comes from the record the open read ahead); BLOAD ,S
+reads into the free RAM and copies it to VRAM ([the kernel calls](../../../evidence/AE_loadregs.out)).
 
 | Operation (first FDC command to last) | Ours | CF-3300 |
 |---|---|---|
 | SAVE, a 2 KB program | 3.2 s | 3.6 s |
 | 100 PRINT # of 18 bytes, then CLOSE | 2.3 s | 4.6 s |
 | BSAVE, 4 KB | 4.8 s | 3.6 s |
-| BLOAD, 4 KB | 2.5 s | 1.1 s |
+| BLOAD, 4 KB | 0.94 s | 0.94 s |
+| BLOAD ,S, 4 KB | 1.00 s | 1.21 s |
+| LOAD, a 3.5 KB program | 0.97 s | 1.18 - 1.38 s |
 
-BSAVE and BLOAD take one revolution (0.22 s) per data sector: their per-byte work takes longer than the gap
-before the next sector reaches the head. The CF-3300 takes the next sector as it passes.
+BSAVE takes one revolution (0.22 s) per data sector: its per-byte work takes longer than the gap before the next
+sector reaches the head. The CF-3300 takes the next sector as it passes.
 
 ## Evidence
 
-- [The speeds, with every FDC command's time](https://github.com/andete/zerobas/blob/a9f0e3e80b29/scratchpad/AE_chanspeed.out).
+- [The speeds, with every FDC command's time](https://github.com/andete/zerobas/blob/a9f0e3e80b29/scratchpad/AE_chanspeed.out);
+  [LOAD and BLOAD's](../../../evidence/AE_loadspeed.out).
 
 - [Every operation's hooks, on the NMS 1200](https://github.com/andete/zerobas/blob/81153c8e3088/scratchpad/AE_chanall_ref.out), [an ASCII LOAD](https://github.com/andete/zerobas/blob/bc5848571f60/scratchpad/AE_chanload1.out).
 - [The returns: the stack dropped, by slot index](https://github.com/andete/zerobas/blob/eeaeb8addf9f/scratchpad/AE_chanret_ref.out), [LOAD's exits](https://github.com/andete/zerobas/blob/273ca02d092a/scratchpad/AE_chanload_exits.out).

@@ -135,18 +135,6 @@ RDBLK_BUFPOS    equ     $F2D4   ; byte offset into SECTOR_BUF (word, 0..512)
 RDBLK_REQ       equ     $F2D6   ; records requested (HL on entry) (word)
 RDBLK_DONE      equ     $F2D8   ; records delivered so far (word; = HL on return)
 RDBLK_DST       equ     $F2DA   ; current DTA write pointer (word; from BDOS_DTA)
-; --- the tokenised-LOAD stream cursor, ALIASED ONTO THE RDBLK SCRATCH ---------
-; (disk/docs/overview/ram-sharing.md) basic/fatio-body.inc is assembled into this ROM too, and its cursor needs 6 bytes of state that
-; survive the DSKIO CALSLT (which clobbers every register). A tokenised LOAD / BLOAD is a
-; zerobas-BASIC host operation that reaches the disk through DSKIO, so it cannot be inside a BDOS $27
-; call: the same time-division as BOOT_SV_A8/BOOT_SV_SEC over RRND_RECSEC/RRND_CLUSSEC further down,
-; at no new page-3 RAM.
-; Written as aliases, not literals, so they cannot drift from the cells they share if the RDBLK block
-; moves. The cursor is per call (ASCII LOAD / MERGE read through channel #0; tokenised LOAD and BLOAD
-; use it within their one hook call), so it takes the CF-3300's free kernel working cells $F2E6-$F2EB,
-; between WRBLK_NEXTCLUS and FAT_PARITY (disk/disk.asm asserts).
-FREAD_OFF       equ     $F2EA   ; byte index within FAT_DBUF (0..512) (word)
-FREAD_LEFT      equ     $F2E6   ; file bytes undelivered (4-byte LE) (4 B)
 ; page-1 transfer bounce scratch (a3 §8.35; free page-3 RAM after RDBLK_DST)
 P1_DEST         equ     $F2F7   ; the sector's own buffer while dskio moves it (dskio_route); blit1's byte (2 B)
 ; XFER: where the transfer block (xb_blk, disk/kernel-dirsearch.asm) runs for a buffer in pages 0-1: the start of

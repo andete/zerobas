@@ -445,19 +445,7 @@ df_out:
                 call    CHPUT
                 jp      dbf_out             ; pop bc / de / hl, ret
 
-; hd_last / hd_end -- hdl_direct's tail: the last partial sector through FAT_DBUF, then VARTAB := the
-; program's end (DE) and ms_binl's exit.
-hd_last:        ld      hl,(FREAD_LEFT)
-                ld      a,h
-                or      l
-                jr      z,hd_end
-                push    de                  ; the partial sector: through the buffer
-                call    fat_read_file_sector
-                pop     de
-                jr      c,hd_end
-                ld      hl,FAT_DBUF
-                ld      bc,(FREAD_LEFT)
-                ldir
+; hd_end -- ms_binl's tail: VARTAB := the program's end (DE), the lines relinked, then the statement's end.
 hd_end:         ld      (VARTAB),de         ; the program's end
                 ld      de,(TXTTAB)         ; MS-BASIC's relink ($4253, through CALBAS) from TXTTAB, as the NMS
                 ld      ix,$4253            ; 1200's LOAD: a file saved with other line links (another TXTTAB)

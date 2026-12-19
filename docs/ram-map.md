@@ -34,7 +34,7 @@ names the other component's BUFFER this address falls within. That
 second one is the question a per-component map cannot answer.
 
 * **basic** — 32 declared addresses in this project's own workspace `$E000..$F37F` (31 with a machine-readable width), plus **470** in the MSX standard work area at or above `$F380`.
-* **disk** — 120 declared addresses in this project's own workspace `$E000..$F37F` (115 with a machine-readable width), plus **101** in the MSX standard work area at or above `$F380`.
+* **disk** — 118 declared addresses in this project's own workspace `$E000..$F37F` (113 with a machine-readable width), plus **101** in the MSX standard work area at or above `$F380`.
 
 ## This project's own workspace (`$E000..$F37F`)
 
@@ -145,8 +145,6 @@ second one is the question a per-component map cannot answer.
 | `$F2E0` | 2 B | `disk` | `WRBLK_PREVCLUS` | cluster before the current step's advance/allocate (word); |  |
 | `$F2E2` | 2 B | `disk` | `WRBLK_KEEPCNT` | shrink path: clusters-to-keep walk countdown (word) |  |
 | `$F2E4` | 2 B | `disk` | `WRBLK_NEXTCLUS` | shrink path: next cluster to free, saved across the |  |
-| `$F2E6` | 4 B | `disk` | `FREAD_LEFT` | file bytes undelivered (4-byte LE) (4 B) |  |
-| `$F2EA` | 2 B | `disk` | `FREAD_OFF` | byte index within FAT_DBUF (0..512) (word) |  |
 | `$F2EC` | 1 B | `disk` | `FAT_PARITY` | nonzero = odd cluster, 0 = even (FAT12 nibble pack; fat_write_fat_entry's) (1 B) |  |
 | `$F2ED` | 2 B | `disk` | `DIR_TAG` | (2 B, word) |  |
 | `$F2F1` | 2 B | `disk` | `FAT_NAMEPTR` | -> 11-byte search name (word) |  |

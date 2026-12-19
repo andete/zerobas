@@ -80,7 +80,7 @@ one of those two is wrong.
 
 | # | site | on a `fat_find` miss | measured reference | verdict |
 |---|---|---|---|---|
-| 1 | [`basic/fatio-body.inc@25b0b1e:30`](../basic/fatio-body.inc) `fat_io_open` (OPEN FOR INPUT, LOAD, RUN, MERGE, BLOAD) | Cy=1 → error | refuses | ✅ correct |
+| 1 | [`basic/fatio-body.inc@25b0b1e:30`](https://github.com/andete/zerobas/blob/25b0b1e8f1a5/basic/fatio-body.inc) `fat_io_open` (OPEN FOR INPUT, LOAD, RUN, MERGE, BLOAD) | Cy=1 → error | refuses | ✅ correct |
 | 2 | [`fat-delete-body.inc fat_delete`](../basic/fat-delete-body.inc) `KILL` | Cy=1 → error | refuses | ✅ correct |
 | 3 | [`basic/files.asm@4c2831f:1331`](../basic/files.asm) `NAME`'s old file | Cy=1 → error | refuses | ✅ correct |
 | 4 | [`cload.asm autoexec_run`](../basic/cload.asm) cassette-side find | Cy=1 → error | — | ✅ correct |

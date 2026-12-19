@@ -97,7 +97,7 @@ DEPS  := basic/interp.asm basic/initext.asm basic/islands.asm basic/title.asm ba
          basic/tokenise.inc basic/detok.inc basic/pu-render.inc \
          basic/fat-prim-body.inc basic/fat-delete-body.inc \
          basic/casmatch-body.inc basic/cal-refill-body.inc basic/cascap-body.inc basic/cascut-body.inc \
-         basic/fcbname-body.inc basic/bload-body.inc basic/fatio-body.inc \
+         basic/fcbname-body.inc basic/bload-body.inc \
          basic/sv-bsvcas.inc basic/sv-tsb.inc \
          basic/sv-tputw.inc basic/sv-tne.inc \
          basic/readdata-body.inc basic/tokskip-body.inc \
@@ -121,7 +121,7 @@ DISK_PARTS := disk/equates.inc disk/init.asm disk/pageenv.asm disk/driver.asm \
               disk/kernel-hooks.asm disk/kernel-filecmd.asm disk/kernel-dskfmt.asm disk/kernel-errtext.asm disk/kernel-binio.asm \
               disk/kernel-dirsearch.asm disk/kernel-sysstmt.asm \
               disk/runtime.asm \
-              basic/fat-prim-body.inc basic/fat-delete-body.inc basic/fatio-body.inc
+              basic/fat-prim-body.inc basic/fat-delete-body.inc
 # A bare `make` builds `all`, wherever that rule sits: it moved below the (since
 # retired) SUB2_ROM's definition (2026-10-13), and the first rule in the file would
 # otherwise win.
@@ -230,7 +230,7 @@ SUB_PARTS := sub/equates.inc sub/deftype.asm sub/tkfloat.asm sub/mathwrap.asm su
              basic/tokpay-body.inc \
              sub/fcbname.asm basic/fcbname-body.inc \
              sub/deffn.asm \
-             sub/bload.asm basic/bload-body.inc basic/fatio-body.inc basic/pdfcb-body.inc basic/cascap-body.inc basic/cascut-body.inc \
+             sub/bload.asm basic/bload-body.inc basic/pdfcb-body.inc basic/cascap-body.inc basic/cascut-body.inc \
              sub/save.asm basic/sv-bsvcas.inc \
              basic/sv-tsb.inc basic/sv-tputw.inc basic/sv-tne.inc \
              sub/circleparse.asm sub/errmsg.asm sub/lineno.asm sub/readline.asm sub/cursor.asm \

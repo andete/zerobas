@@ -1,0 +1,18 @@
+# command: python3 evidence/loadspeed_probe.py
+# describe: cbios-disk-rom-4-226-g94b59e8a9-dirty
+# machines: National_CF-3300
+# roms: basic-reloc.rom=385101d6 cbios_logo_msx1-repacked.rom=136c3565 cbios_main_msx1_eu-pristine.rom=149d6848 cbios_main_msx1_eu-repacked.rom=49f51922 disk.rom=a8e0f478 sub.rom=7d3d550b zerobas-main-eu.rom=938d4b3e
+# AFTER D-BASDUP slice 5a (LOAD / BLOAD on RDBLK). BEFORE (evidence/AE_chanspeed.out, the FAT byte stream):
+# BLOAD 4 KB 2.54 s against the CF-3300's 1.08 s. [V 184 254] and LIST 440-450 show the bytes and the program.
+== CF-3300
+   files: B4K.BIN 4103, P.BAS 3558
+   screen: [V 184  254 ] | Ok | FOR T=0 TO 2500:NEXT:POKE&HD000,3:LOAD"P | .BAS" | Ok | POKE&HD000,0:LIST 440-450 | 440 PRINT "SSSSSSSSSSSSSSSSSSSSSSSSSSSSS | SSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS | S" | 450 PRINT "TTTTTTTTTTTTTTTTTTTTTTTTTTTTT | TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT | T" | Ok | color   auto    goto    list    run
+  BLOAD 4 KB      21 commands (14 reads), 0.94 s first to last
+  BLOAD 4 KB ,S   22 commands (14 reads), 1.21 s first to last
+  LOAD 3.5 KB     20 commands (12 reads), 1.38 s first to last
+== zerobas
+   files: B4K.BIN 4103, P.BAS 3558
+   screen: [V 184  254 ] | ZB | FOR T=0 TO 2500:NEXT:POKE&HD000,3:LOAD"P | .BAS" | ZB | POKE&HD000,0:LIST 440-450 | 440 PRINT "SSSSSSSSSSSSSSSSSSSSSSSSSSSSS | SSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS | S" | 450 PRINT "TTTTTTTTTTTTTTTTTTTTTTTTTTTTT | TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT | T" | ZB | color   auto    goto    list    run
+  BLOAD 4 KB      15 commands (14 reads), 0.94 s first to last
+  BLOAD 4 KB ,S   16 commands (14 reads), 1.00 s first to last
+  LOAD 3.5 KB     14 commands (12 reads), 0.97 s first to last

@@ -33,7 +33,7 @@ pasmo 0.5.3 or later. The result is exactly 16,384 bytes. It needs 19 files and 
 | Files | What they are |
 |---|---|
 | `disk/disk.asm` and its parts in `disk/` | the ROM's source |
-| `basic/fat-prim-body.inc`, `basic/fat-delete-body.inc`, `basic/fatio-body.inc` | the FAT engine ([The FAT engine](overview/fat-engine.md)); they live under `basic/` but are assembled only into this ROM |
+| `basic/fat-prim-body.inc`, `basic/fat-delete-body.inc` | the FAT engine ([The FAT engine](overview/fat-engine.md)); they live under `basic/` but are assembled only into this ROM |
 | `disk/basic-resident-abi.inc` | the addresses of zerobas BASIC's routines and cells the disk ROM may use; take the committed copy as it is |
 
 ## The slot

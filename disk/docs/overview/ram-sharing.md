@@ -17,19 +17,11 @@ ROM; the disk ROM imports them. Every other main-ROM cell the disk code touches 
 Two cells whose users can never run at once may share an address, and say so where they are declared:
 `FILES_ENTIDX` sits on `IN_RDLEN`, because a directory listing and a file read cannot overlap.
 
-## The read cursor
+## The BDOS write cells
 
-`fat_io_getbyte` keeps its state in RAM, because every DSKIO is an inter-slot call that clobbers the registers:
-
-| Cell | Holds |
-|---|---|
-| `FREAD_LEFT` (4 bytes) | the file bytes not yet delivered |
-| `FREAD_OFF` (2 bytes) | the index in the data buffer |
-
-They sit on the scratch cells of BDOS RDBLK ($27). That is safe: a tokenised LOAD or a BLOAD reaches the disk
-through one hook call, so it cannot run inside an RDBLK, and every other user seeds the cells before reading
-them. The BDOS write cells (`BDOS_WRCLUS` and its neighbours) overlay the same block by the same rule.
-[disk/disk.asm](../../disk.asm) asserts both overlays at build time.
+The BDOS write cells (`BDOS_WRCLUS` and its neighbours) sit on the scratch cells of BDOS RDBLK ($27): a write and
+a block read never run at once, and every user seeds the cells before reading them.
+[disk/disk.asm](../../disk.asm) asserts the overlay at build time.
 
 ## The two sector buffers
 

@@ -54,6 +54,6 @@
         bisected.
       🏁 DONE WHEN: every gate above is green and a FULL gate passes.
       ✅ **DONE (2026-12-11).** FULL on 7cd673d0e: 303/305, the two reds the known differences Joost left for the
-        release, now filed and pinned in their gates: [D-BLOADSPEED](../open/D-BLOADSPEED.md) (loaddi green; BLOAD and BSAVE
+        release, now filed and pinned in their gates: [D-BLOADSPEED](D-BLOADSPEED.md) (loaddi green; BLOAD and BSAVE
         still one revolution per sector), [D-DISKFULLSTAMP](../open/D-DISKFULLSTAMP.md) (diskfull's FILED rows),
         [D-LPTFIELD](../open/D-LPTFIELD.md) (lof's KNOWN_DIVERGE). The RAM atlas re-measured (7cd673d0e).
