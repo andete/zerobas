@@ -115,7 +115,7 @@ The CF-3300 boots with VERIFY on: each of its writes is followed by a read of th
 
 - [The speeds, with every FDC command's time](https://github.com/andete/zerobas/blob/a9f0e3e80b29/scratchpad/AE_chanspeed.out);
   [LOAD and BLOAD's](https://github.com/andete/zerobas/blob/5379f3899cd6/evidence/AE_loadspeed.out),
-  [SAVE and BSAVE's](../../../evidence/AE_savespeed.out).
+  [SAVE and BSAVE's](https://github.com/andete/zerobas/blob/59b41eec9dc1/evidence/AE_savespeed.out).
 
 - [Every operation's hooks, on the NMS 1200](https://github.com/andete/zerobas/blob/81153c8e3088/scratchpad/AE_chanall_ref.out), [an ASCII LOAD](https://github.com/andete/zerobas/blob/bc5848571f60/scratchpad/AE_chanload1.out).
 - [The returns: the stack dropped, by slot index](https://github.com/andete/zerobas/blob/eeaeb8addf9f/scratchpad/AE_chanret_ref.out), [LOAD's exits](https://github.com/andete/zerobas/blob/273ca02d092a/scratchpad/AE_chanload_exits.out).

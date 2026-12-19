@@ -33,8 +33,8 @@ None measured.
 ([WRBLK](../bdos/WRBLK.md)), the $FF marker alone, then the whole text straight from TXTTAB; then FCLOSE.
 
 A SAVE that fills the disk raises 66 (Disk full) and leaves the file holding only the $FF, on both
-([the files left](../../../evidence/AE_diskfullstamp.out)). A 3.5 KB SAVE takes 1.80 s, the CF-3300's 3.60 s
-([the times](../../../evidence/AE_savespeed.out)).
+([the files left](https://github.com/andete/zerobas/blob/59b41eec9dc1/evidence/AE_diskfullstamp.out)). A 3.5 KB SAVE takes 1.80 s, the CF-3300's 3.60 s
+([the times](https://github.com/andete/zerobas/blob/59b41eec9dc1/evidence/AE_savespeed.out)).
 
 ## Differences
 
