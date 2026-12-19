@@ -25,7 +25,9 @@
         🐛 On the way: fat_find's found exit leaves BC = 0 (copy4), so the resume rebuilds B from the offset.
         🔀 A behaviour change: FMAKE over an existing file now always reuses that file's own slot; before, a
         deleted slot earlier in the root took the new entry and left the old one beside it (read from the old
-        code; no row measured it).
+        code). ✅ Measured by the companion DOS project (2026-12-19, its run fmkslot_20261219.out): the CF-3300,
+        the VG-8020 + HBD-F1 and the NMS 8250 all keep the old file's own slot and leave the freed one free; so
+        does this build.
         Room 553 -> 470 B (83 B; a first version with its own FDEL walk cost 112).
         🧪 ctlout's ctrlstop row went red on this build: our `^C` fell in the 40th column and wrapped ("OVER^" /
         "C"), which the classifier did not see; still STOPPED, a line off from before (the walk's timing moved).
