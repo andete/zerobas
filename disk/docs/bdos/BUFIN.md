@@ -85,9 +85,9 @@ Raw logs: one hex record per call (A, F, HL, the key buffer pointers, the cursor
 - Started at another column: [NMS 1200](https://github.com/andete/zerobas/blob/cac1876a3bf7/scratchpad/XBCON3_run1.out) · [CF-3300](https://github.com/andete/zerobas/blob/cac1876a3bf7/scratchpad/XBCON3_run2.out) · [probe](https://github.com/andete/zerobas/blob/62bf6fe9a651/probes/bios/spec/xbcon3.asm)
 - [Each editing key on the CF-3300](https://github.com/andete/zerobas/blob/a89a93d15194/scratchpad/AE_bufinctl_keys.out): `AB`, the key, `CD`, and the line read after.
 - [Each key on both machines](https://github.com/andete/zerobas/blob/4c723b2d7ba6/scratchpad/AE_bufctl_probe1.out).
-- The template keys, CF-3300 against ours, one row per key sequence: [AE_buftmpl.out](https://github.com/andete/zerobas/blob/4a8fc9202b5a/evidence/AE_buftmpl.out),
+- The template keys, CF-3300 against ours, one row per key sequence: [AE_buftmpl.out](https://github.com/andete/zerobas/blob/2b9f57e0f599/evidence/AE_buftmpl.out),
   [AE_buftmpl_qrqs.out](https://github.com/andete/zerobas/blob/d1857e722561/evidence/AE_buftmpl_qrqs.out) (SELECT / CLS over a repeated character, BS, UP) ·
-  [probe](https://github.com/andete/zerobas/blob/d1857e722561/evidence/buftmpl_probe.py). Where the reference builds the line (write watchpoints on the buffer
+  [probe](https://github.com/andete/zerobas/blob/2b9f57e0f599/evidence/buftmpl_probe.py). Where the reference builds the line (write watchpoints on the buffer
   and on $F459, registers only): [AE_buftmpl_watch.out](https://github.com/andete/zerobas/blob/534c8e81154b/evidence/AE_buftmpl_watch.out).
 
 ## Not yet measured
