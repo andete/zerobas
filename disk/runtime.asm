@@ -466,63 +466,6 @@ dos_handoff_keep:
                                             ; was before (disk/kernel-date.asm)
 
 
-; FDC window $7F80-$7FBF: the National WD2793 registers ($7FB8-$7FBF, equates.inc) are
-; memory-mapped and mirrored x8 across the whole window, so NOTHING -- executable or data
-; read through the page -- may land there: it reads back as register values. The window is
-; dead $00 pad, and the IF guard below turns code growing into it into a loud build error (a
-; bare negative `ds` only warns).
-; frl_cache -- a random channel's chain walk starts where the last one ended, as an MSX-DOS
-; FCB keeps it: +28..29 the last cluster accessed, +30..31 its index in the chain (the
-; kernel's BDOS seek, ws_cid, uses the same two fields; dout_open zeroes them, and cluster 0
-; is never a data cluster, so 0 = no cache). Saves frnd_locate (disk/kernel.asm) walking from
-; the file's first cluster on every PUT / GET.
-; In: GP_CLIDX = the record's cluster index. Out: Z + HL = the cluster to walk from,
-; GP_CLIDX = the steps left (a hit: the record at or past the cached index); NZ = walk from
-; the first cluster. +28..29 is zeroed either way and only frl_done sets it again, so a walk
-; that fails leaves no stale cache.
-; Evidence: evidence/fdcput128_zb.out.
-frl_cache:
-                ld      c, (ix+30)
-                ld      b, (ix+31)          ; BC = the cached index
-                ld      e, (ix+28)
-                ld      d, (ix+29)          ; DE = the cached cluster
-                ld      hl, 0
-                call    set_c28             ; +28/29 := 0 (HL reloaded below)
-                ld      hl, (GP_CLIDX)
-                call    set_c30
-                ld      a, d
-                or      e
-                jr      z, frc_miss         ; nothing cached
-                sbc     hl, bc              ; (CF = 0) the steps from the cache
-                jr      c, frc_miss         ; the record lies before it
-                ld      (GP_CLIDX), hl
-                ex      de, hl              ; HL = the cached cluster
-                xor     a                   ; Z: a hit
-                ret
-frc_miss:
-                or      1                   ; NZ: from the first cluster
-                ret
-; frnd_pass_len -- BC := min(GP_LEFT, 512 - GP_WITHIN), and GP_LEFT -= BC: the bytes of the
-; record that fit in the sector this pass holds. Clobbers A, DE, HL. GP_WITHIN is 0..511, so
-; 512 - WITHIN cannot borrow; one store tail serves both arms (n into DE, GP_LEFT := 0).
-frnd_pass_len:
-                ld      hl, 512
-                ld      de, (GP_WITHIN)
-                or      a
-                sbc     hl, de              ; HL = room in the sector (1..512); CF = 0
-                ex      de, hl
-                ld      hl, (GP_LEFT)
-                sbc     hl, de              ; left - room
-                jr      nc, fpl_split       ; left >= room: this pass takes the room
-                add     hl, de              ; the rest fits: n = left, none over
-                ex      de, hl              ; DE = n
-                ld      hl, 0               ; GP_LEFT := 0
-fpl_split:
-                ld      (GP_LEFT), hl
-                ld      b, d
-                ld      c, e
-                ld      hl, (GP_WITHIN)
-                jp      fre_mbuf            ; HL += FAT_MBUF (disk/fat.asm)
 ; wrseq_wr_writeback -- the FCB (IX) after a WRITTEN sequential record (wrseq_body calls this
 ; only on A=$00; spec-diskbasic-option-closure.md item 5). Fully register-transparent:
 ; preserves AF/BC/DE/HL so wrseq_body returns bdos_seqwrite's exact registers (the kernel
@@ -758,7 +701,6 @@ bdd_drop:                                   ; drop the saved inputs, nothing els
                 inc     sp
                 inc     sp
                 ret
-disk_crlf:      db      13,10,0             ; (also the hand-over's CR LF, hrunc_tail)
 
                 ds      $7FC0 - $, $00      ; FDC_WIN_HI: skip OVER the dead FDC window
 ; fw_done -- fren_wild's end (disk/kernel.asm): [idx][cnt] and the frame dropped; A =

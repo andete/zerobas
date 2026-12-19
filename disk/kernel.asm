@@ -7,39 +7,6 @@
 ; CLEAN-ROOM: every constant, address and algorithm here traces to a public source
 ; or a black-box oracle probe; nothing is derived from disassembly. See zerobas's disk/PROVENANCE.md.
 
-; --- MSX-DOS-1 kernel continuation entry: $50A9 ($4000 + $10A9; a3 §8.26/§8.27) -
-; w50a9_stub (below) is the entry the relocated kernel CALLs right after publishing its BDOS vector.
-; Black-box contract (oracle: disk_probe_dosboot_50a9.py):
-;   side effect : W50A9_WRKB ($F242) := $00
-;   returns     : A=$00, F=$42 (Z+N) ; DE=IX=$F1AA ; HL=$F359 ; BC, IY preserved
-; `sub a` yields exactly A=$00 / F=$42 (Z|N); the loads after it keep the flags. Inputs are ignored.
-; frl_ext: extend frnd_locate's chain. Marks and links only dirty the FAT image in RAM; the FAT
-; is written at the channel's CLOSE, as the CF-3300 writes none before CLOSE
-; (evidence/recslow_fdc.out). Claims nothing unless every cluster fits (frl_fits), as the
-; CF-3300 (evidence/AE_putfull.out). No chain read past the first new cluster: a fresh
-; cluster's successor is the chain's end.
-; in: GP_CLUS = the chain's last cluster, GP_CLIDX = clusters still to add - 1.
-frl_ext:
-                call    frl_fits
-                ret     c                   ; disk full (66 pending), nothing claimed
-frl_xlp:
-                ld      hl, (GP_CLUS)       ; from the chain's last cluster
-                call    alloc_link          ; HL = the new cluster, linked (in the image)
-                ret     c                   ; disk full (66 pending) / drive B's write failed
-                ld      (GP_CLUS), hl
-                ld      hl, (GP_CLIDX)
-                ld      a, h
-                or      l
-                dec     hl                  ; (`dec` / `ld` keep Z)
-                ld      (GP_CLIDX), hl
-                jr      nz, frl_xlp
-frl_done:
-                ld      hl, (GP_CLUS)
-                call    set_c28
-                ld      a, (GP_SECINCL)
-                call    clus_sec            ; (its adds cannot carry: CF = 0)
-                ld      (GP_PHYS), de
-                ret
 ; dskchg_body: the window test (60 interrupts) is dsk_aged, shared with mnt_keep (fat_mount's
 ; skip).
 dskchg_body:
@@ -122,13 +89,12 @@ fmt_word:       db      "FORMAT",0
 hsy_name:       db      "SYSTEM",0          ; (the 0 ends sys_stmt's whole-name compare)
 ; mnt_find: IX = an FCB: fat_mount, then fat_find its name (+1). Found: returns, HL = the entry, Cy = 0.
 ; Unreadable or not found: DROPS its return address and goes to fren_miss (A = $FF, Cy = 1), so the
-; caller's own caller gets that answer; nothing else may be on the stack. mf_find skips the mount.
+; caller's own caller gets that answer; nothing else may be on the stack.
 mnt_find:
                 push    ix
                 pop     de
                 call    fat_mount
                 jr      c, mf_miss
-mf_find:
                 call    ff_ix               ; the 8.3 name at IX+1
                 ret     nc
 mf_miss:

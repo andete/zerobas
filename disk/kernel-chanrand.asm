@@ -186,6 +186,41 @@ dnb_z:
                 ld      a, $1A
                 jp      dnb_ok
 dke_bad:        db      "Bad ", 0           ; hk_errp's prefix for 60..63 (disk/kernel-errtext.asm)
+; mdg_xfer -- ms_dget's transfer (disk/fat.asm), through the kernel's block I/O as the CF-3300's Disk BASIC
+; does it: the FCB's record size := the file's LEN, its random record already n - 1 (mdg_have), the DTA :=
+; the record (block+9), then one record by WRBLK (PUT, the hook's C = $06) or RDBLK (GET, $91; bit 7 in
+; GP_FLAGS). A refusal raises the pending disk error, else Disk full (PUT) or Input past end (GET: nothing
+; at the record; a record that runs past the end comes back padded, as RDBLK pads it).
+; Evidence: evidence/AE_basbdos_regs.out (record size 32, RR = n - 1, HL = 1).
+mdg_xfer:
+                call    dc_ok               ; nothing pending
+                ld      hl,(GP_RECLEN)
+                ld      (ix+14),l
+                ld      (ix+15),h           ; the record size := LEN
+                call    rnd_rec             ; HL = the record
+                ld      (DOS_DTAPTR),hl
+                push    ix
+                pop     de
+                ld      hl,1
+                ld      a,(GP_FLAGS)
+                push    ix
+                rla                         ; CF = GET
+                jr      c,mdg_get
+                call    wrblk_body          ; A = 0 written, 1 full, 2 I/O
+                ld      c,66                ; Disk full
+                jr      mdg_fin
+mdg_get:
+                call    k47b2_body          ; A = 0 read, 1 nothing there
+                ld      c,55                ; Input past end
+mdg_fin:
+                pop     ix                  ; (RDBLK leaves IX on the DPB)
+                or      a
+                jp      z,mdg_ok
+                ld      a,(DISKOP_ERR)
+                or      a
+                jr      nz,mdg_raise        ; a disk error is pending
+                ld      a,c
+mdg_raise:      jp      hk_err_exit
                 ds      $5C11 - $, $00
 ; k_5C11 -- a CF-3300 disk-kernel address that software calls: ROBOCOP.DSK's boot code CALSLTs $5C11
 ; (IY $87) with A $F1, BC 0, DE $8780, HL $8680. There it returns with no effect our own calls
@@ -194,21 +229,7 @@ dke_bad:        db      "Bad ", 0           ; hk_errp's prefix for 60..63 (disk/
 ; Evidence: evidence/k5c11_run2.out, disk/docs/fixed/5C11.md.
 k_5C11:         ret
 
-; mdg_xfer -- ms_dget's transfer (disk/fat.asm): the verb from the hook's C (in GP_FLAGS: bit 7 set for
-; GET's $91, clear for PUT's $06), the record moved, the exit.
-mdg_xfer:
-                ld      a,(GP_FLAGS)
-                rlca                        ; CF = GET
-                sbc     a,a
-                inc     a                   ; 0 GET, 1 PUT
-                ld      (GP_FLAGS),a        ; 1 = PUT extends the chain
-                jr      z,mdg_get
-                call    fat_rand_put
-                jr      mdg_fin
-mdg_get:
-                call    fat_rand_get
-mdg_fin:
-                jp      c,hkd_chk         ; the pending code (70 with the disk out)
+mdg_ok:
                 call    rnd_loc             ; done: LOC := n
                 xor     a
                 ld      h,a
@@ -279,43 +300,6 @@ msr_nx:
                 inc     b
                 jr      msr_lp
 
-
-; frnd_calc -- split the record's offset into GP_SEC (the file sector) and GP_WITHIN
-; (the offset in it): offset = k * reclen (frnd_off; CF = 1 past 2^24, which no
-; disk holds -- PUT's Disk full, GET's Input past end), reclen = GP_RECLEN (OPEN's LEN=, 1..256,
-; set by ms_dget) -- and arm the pass cursor: GP_SRC := the record (block+9, rnd_rec), GP_LEFT := its
-; length. IX = the row.
-;   out: A:HL = the offset (GET's EOF bound reads it). Clobbers BC, DE.
-frnd_calc:
-                ld      de, (GP_RECLEN)
-                ld      (GP_LEFT), de       ; the pass cursor: all of the record...
-                call    rnd_rec
-                ld      (GP_SRC), hl        ; ...from its first byte (block+9)
-                call    frnd_off            ; A:HL = k * reclen
-                ret     c                   ; past any disk
-                ld      c, a
-                ld      e, l
-                ld      a, h
-                and     1
-                ld      d, a
-                ld      (GP_WITHIN), de     ; offset & 511
-                ld      e, h
-                ld      d, c
-                srl     d
-                rr      e
-                ld      (GP_SEC), de        ; offset >> 9: 16 bits on any disk that holds it
-                ld      a, c
-                or      a                   ; CF = 0
-                ret
-
-
-; ===== the DOS date, kept as the CF-3300 keeps it ====
-; DATE_DAYS ($F33B) is a day count since 1980-01-01 (a Tuesday): 1461 from boot
-; (1984-01-01). Measured on the CF-3300 (black-box oracle): SDATE stores
-; 1980-01-01 .. 2099-12-31 with real month lengths and leap years (A = 0) and
-; rejects anything else with A = $FF, leaving the count alone; GDATE returns it
-; with the day of week; every file stamp is it. Over 1980..2099 every fourth year
-; is a leap year, exactly.
 
 ; sdate_body -- in: HL = year, D = month, E = day; out: A = 0 stored / $FF not.
 ; $F306 is left as the dispatcher set it: A is the result, mirrored into L.

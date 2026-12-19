@@ -465,19 +465,6 @@ bm_zero:
                                             ; $6F (DOS 2's _DOSVER), $7F, $FF all measured
                                             ; Evidence: evidence/AE_f37d_high.out.
 cinl_bs:        db      8, " ", 8, 0        ; BackSpace's un-echo (conin_line_body, disk/runtime.asm)
-; frl_fits: are GP_CLIDX + 1 clusters free? CF = no, with ERR 66 pending (fac_full's). Counts with
-; fcf_count over the RAM image, without a mount: frnd_locate has walked that image already
-; (fat_count_upto's mount fails where nothing is mounted; tests/test_rand_extend.py sets the image
-; up by hand). Clobbers AF, BC, DE, HL.
-frl_fits:
-                ld      bc, (GP_CLIDX)
-                inc     bc
-                call    fcf_count           ; DE = the free clusters, counted up to BC (kept)
-                ex      de, hl
-                or      a
-                sbc     hl, bc              ; CF iff free < needed
-                ret     nc
-                jp      fac_full
                 ds      $543C - $, $00  ; entry at $543C
 k_543C:
                 jp      const_body      ; $543C: BDOS $0B CONST canonical entry

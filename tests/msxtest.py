@@ -358,7 +358,7 @@ class Machine:
         # (dskio_calslt, B sectors), not through read_sector. A test that serves the
         # disk through a read_sector trap serves those reads too: one call of its fn
         # per sector, DE / HL stepped as the driver steps them. `setdefault`: a test
-        # that traps dskio_calslt itself (test_rand_extend) keeps its own.
+        # that traps dskio_calslt itself keeps its own.
         if name_or_addr == "read_sector" and "img_load" in self.sym:
             self.traps.setdefault(self.sym["dskio_calslt"], self._multi_read)
 

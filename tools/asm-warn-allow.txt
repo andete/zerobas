@@ -37,7 +37,6 @@ disk init.asm unused boot_sig_ok
 disk init.asm unused build_resident
 disk init.asm unused build_wa_table
 disk init.asm unused k_4025
-disk kernel-basent.asm unused frnd_update_size
 disk kernel-basent.asm unused hsy_boot
 disk kernel-basent.asm unused mb_5e10
 disk kernel-chanout.asm unused close_size_upd
@@ -65,7 +64,6 @@ disk kernel-dirsearch.asm unused bsw_m34_needclus
 disk kernel-dirsearch.asm unused bsw_ok
 disk kernel-dirsearch.asm unused wrrnd_zero
 disk kernel-errtext.asm unused dxe_wrap
-disk kernel-errtext.asm unused fill_rec
 disk kernel-errtext.asm unused hke_last
 disk kernel-errtext.asm unused hrunc_tail
 disk kernel-errtext.asm unused k_782B
@@ -300,3 +298,7 @@ sub sub/sub.asm unused sub_p0_table
 sub sub/sub.asm unused sub_p1_table
 sub sub/tapeprog.asm unused ctp_begin
 sub tkfloat.asm unused tkf_emit_int_bc
+disk kernel-console.asm unused k_535D
+disk kernel-console.asm unused ctl_echo
+disk basic/fat-prim-body.inc unused attr_hl
+disk pageenv.asm unused bdd_call

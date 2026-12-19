@@ -789,22 +789,6 @@ rnd_cmp:
                 pop     hl
                 ret
 
-; frg_eofchk (fat_rand_get's tail): frnd_locate's carry is both "past the chain" and a chain-walk read that
-; failed. A failed DSKIO leaves its code in DISKOP_ERR and every successful one clears it, so a pending code
-; is the failure.
-frg_eofchk:
-                ld      a, (DISKOP_ERR)
-                or      a
-                scf
-                ret     nz                  ; a read failure
-                                            ; a clean end: the record is spaces, CF = 0 (FCH_RECMAX of it,
-                                            ; as hk_frnd's own fill: a 512 B fill would run into the next block)
-; fill_rec -- the record (rnd_rec, FCH_RECMAX bytes) := spaces, CF = 0 (fill_sp).
-; IX = the row. Clobbers BC, DE, HL. GET's clean end only: the reference never clears the record.
-fill_rec:
-                call    rnd_rec
-                ld      bc, FCH_RECMAX-1
-                jp      fill_sp
 ; srd_pos -- SEQREAD's first act (wrseq_rd, IX = the FCB). The CF-3300 reads the record the FCB names,
 ; EX * 128 + CR: after RDRND RR 6 (CR 6) it reads record 6 and leaves CR 7. Also seeds BDOS_DTA.
 ; Positioned per call from the FCB, as RDBLK: O = R x 128; O at or past the size is end of file with nothing
@@ -926,50 +910,6 @@ choice:
 ; --- the RANDOM record engine's chain walk (own code) ---
 ; IX = the channel's row.
 
-; frnd_locate -- GP_PHYS := the absolute sector of file sector GP_SEC, walking the
-; chain from the row's first cluster -- and, if GP_FLAGS is 1 (PUT), extending it.
-; CF = 1: past the end (GET) or disk full / I/O (the code pending).
-; GP_SEC is divided by sectors-per-cluster in 16 bits: a low-byte divide walks a record at or past 128 KB into
-; the file (GP_SEC >= 256 on 512 B sectors) to the wrong cluster.
-frnd_locate:
-                ld      hl, (GP_SEC)
-                ld      a, (FAT_SECPERCLUS)
-                dec     a
-                and     l
-                ld      (GP_SECINCL), a     ; the sector within the cluster (spc is a power of two)
-                call    spc_div             ; HL = the cluster's index in the chain
-                ld      (GP_CLIDX), hl
-                call    frl_cache           ; Z = start from the row's last
-                jr      z, frl_have         ; cluster (HL), GP_CLIDX the steps left
-                ld      l, (ix+DOUT_FIRST)
-                ld      h, (ix+DOUT_FIRST+1)
-                ld      a, h
-                or      l
-                jr      nz, frl_have
-                call    frl_alloc           ; an empty file: its first cluster
-                ret     c
-                call    set_hl_first
-frl_have:
-                ld      (GP_CLUS), hl
-                ld      hl, (GP_CLIDX)
-                ld      a, h
-                or      l
-                jp      z, frl_done
-                dec     hl
-                ld      (GP_CLIDX), hl      ; one step fewer to walk
-                ld      hl, (GP_CLUS)
-                call    fnc_eoc             ; HL = the next cluster, from the image (no read to fail); Cy: the end
-                jr      nc, frl_have        ; a real cluster
-                ; the chain ends: extend it by GP_CLIDX + 1 clusters. Every mark and link dirties the RAM
-                ; image only and the FAT goes out at the channel's CLOSE (img_flush), as the CF-3300 issues no
-                ; FDC command before CLOSE. No chain read after the first new cluster: a fresh cluster's
-                ; successor is the end of the chain.
-                ; Evidence: evidence/recslow_fdc.out.
-                ld      a, (GP_FLAGS)
-                or      a
-                scf
-                ret     z                   ; GET: past the end
-                jp      frl_ext             ; PUT: frl_ext (disk/kernel.asm)
 ; cr_dir -- close_read's write of a written file's entry: its size and first cluster, from the FCB. The
 ; CF-3300 writes the entry at FCLOSE only. Reached only for a file the SEQUENTIAL writer did not write
 ; (bdos_close sends that one to its own path): WRBLK keeps +16 / +26 current (wrblk_fcb_keep), WRRND +16

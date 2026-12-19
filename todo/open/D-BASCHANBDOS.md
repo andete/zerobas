@@ -29,5 +29,19 @@
         through k47b2_nextbyte is gone. 24 B freed. The same suites pass. INPUT$'s time is unchanged (39.8 s): the
         cost is per byte, not per fill -- H.INDS runs once per byte and each entry finds the row again (dout_blk's
         subtract-37 loop) before the peek / take: a speed item of its own.
-      ➡️ NEXT: slice 2, GET / PUT through RDBLK / WRBLK (record size := LEN, RR := the record - 1, HL = 1), which
-        retires fat_rand_get / put, frnd_*, frl_* (GET is 6.7x the CF-3300's time today); then OPEN / CLOSE.
+      ✅ **SLICE 2 (2026-12-19): GET / PUT are RDBLK / WRBLK.** mdg_xfer sets the record size to LEN (RR is
+        already n - 1, mdg_have), the DTA to the record, and calls k47b2_body / wrblk_body for one record; a
+        refusal raises the pending disk error, else 55 (GET) / 66 (PUT). The private random-record engine is gone
+        (fat_rand_get / put, frnd_calc / off / locate / update_size / pass_len, frl_*, rnd_rd / step, fill_*,
+        mul_reclen: ~470 B). tests/test_rand_straddle / rand_extend / open_len tested that engine's internals;
+        tests/test_blk_records.py carries their guards onto the kernel functions (each LEN's offset on the disk,
+        straddling records, past 128 KB, GET at the end of a file over 64 KB). Suites: Disk BASIC acceptance
+        35/35, unit 110, recbig 25/25, lof, append, asavechan, seqmix, seqwmode, copy, dosbasic,
+        fat_error_disposition, boot5e10 pass.
+        Times (AE_printspeed.out): PUT x100 3.64 -> 5.24 s (CF-3300 4.15 s), GET x100 21.7 s (3.3 s): the held
+        sector went with the old engine; RDBLK / WRBLK read a sector per call -- filed as D-BLKSECCACHE.
+      🐛 **Found on the way:** boot5e10-acceptance was red since D-WPDEL (97eaf3dc7): moving disk_crlf took
+        disk_banner's terminator (the banner ran on into whatever followed). disk_crlf is back after the banner.
+        And asm-warn-check was red in CI on seven unused names; fixed (fall-through names kept with allow entries).
+      ➡️ NEXT: retire RND_HSEC (only ever 0 now: rh_flush / rh_check are no-ops); then OPEN / CLOSE through
+        FMAKE / FOPEN / FCLOSE; then D-BUFINTEMPLATE on the freed room.

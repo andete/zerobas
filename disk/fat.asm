@@ -125,25 +125,6 @@ dsm_bump:
                 ret
                 ds      $46C8 - $, $00      ; pad up to the $46C8 entry
                 ret                         ; $46C8: a COMMAND.COM-load kernel entry, no body: returns at once
-; frl_alloc -- GET (GP_FLAGS 0): CF = 1, past the end. PUT: a new cluster in HL
-; (marked end-of-chain), CF = 1 disk full (66 pending) / I/O.
-frl_alloc:
-                ld      a, (GP_FLAGS)
-                or      a
-                scf
-                ret     z
-                call    frl_fits            ; an empty file: GP_CLIDX + 1 = every cluster the
-                ret     c                   ; record needs; none claimed unless all fit
-                ld      hl, (GP_CLUS)       ; from the chain's last cluster
-                jp      fat_alloc_cluster
-
-; bdos_seqwrite ($15) -- write the next 128-byte record from the DTA into the file.
-;   out: A = $00 ok / $01 disk full / $FF error
-; Records are buffered into SECTOR_BUF at offset BDOS_WRBUFLEN from BDOS_DTA; each full
-; 512-byte buffer is flushed to the file's current data sector (allocating or extending the
-; cluster chain as needed) and the buffer resets. BDOS_WRBYTES accumulates the true byte
-; count for Close to stamp into the dir entry. The body is bdos_seqwrite_body (disk/kernel.asm).
-
 ; rnd_parse -- the record number's domain, as the CF-3300 for PUT and GET alike: the value is
 ; TRUNCATED toward zero (1.99 -> 1, 65536.5 -> 65536); 1 .. 2^32-1 is that record (4294967296
 ; is Overflow; 1E9 is a record, and Disk full); -32767..-1 WRAP to n + 65536 (-1 -> 65535);
@@ -490,34 +471,6 @@ fx_out:
                 ret
 ; the RANDOM record reader (disk/kernel-chanrand.asm ms_dget)
 ; IX = the channel's FCB row.
-
-; fat_rand_get -- read record GP_RECNO into the record (block+9 [0..reclen)).
-; A record that starts at or past EOF is `Input past end` (55); one that starts
-; inside and ends past is accepted. The bound compares the whole 24-bit offset
-; with the 32-bit size. Two passes, as fat_rand_put.
-;   in:  GP_RECNO, GP_FLAGS = 0 (ms_dget), IX = the row
-;   out: CF = 0 read (a second sector past the chain: the record is spaces);
-;        CF = 1 a read failed (the code is pending, ms_dget raises it)
-fat_rand_get:
-                call    frnd_calc           ; A:HL = the offset; the pass cursor
-                jr      c, frg_past         ; past any disk
-                call    rnd_cmp
-                jr      c, frg_pass         ; starts before EOF
-frg_past:
-                ld      a, 55
-                jp      hdg_raise           ; starts at or past EOF
-frg_pass:
-                call    frnd_locate
-                jp      c, frg_eofchk       ; past the chain -- or a FAILED READ
-                call    rnd_rd
-                ret     c
-                call    frnd_pass_len       ; BC = this sector's share
-                ld      de, (GP_SRC)        ; the record, advanced per pass
-                ldir
-                ld      (GP_SRC), de
-                call    rnd_step
-                jr      nz, frg_pass
-                ret                         ; CF = 0
 
 ; INPUT channels: the same FCB row as OUTPUT / RANDOM, read here
 ; (disk/docs/overview/file-channels.md; the cell use is the CF-3300's)

@@ -534,107 +534,6 @@ img_base:
 ; --- the RANDOM record writer (own code) ---
 ; IX = the channel's FCB row throughout.
 
-; fat_rand_put -- write the record (block+9 [0..reclen)) as record GP_RECNO: a
-; read-modify-write of each sector it touches, the chain extended as needed, the
-; size grown to recno * reclen. No directory write: the CF-3300
-; leaves the entry alone until CLOSE (hk_chclose stamps it, once).
-; A record that crosses a sector boundary is written in two passes.
-;   in:  GP_RECNO, GP_FLAGS = 1 (ms_dget), IX = the row
-;   out: CF = 0 written; CF = 1 disk full / I/O (the code pending in DISKOP_ERR)
-; Evidence: tests/test_rand_straddle.py.
-fat_rand_put:
-                call    frnd_calc           ; GP_SEC, GP_WITHIN, GP_RECLEN, the cursor
-                jp      c, fac_full         ; past any disk: Disk full, nothing touched
-frp_pass:
-                call    frnd_locate         ; GP_PHYS, the chain extended
-                ret     c
-                ; did the file already have this sector? GP_SEC * 512 < size, asked of
-                ; the row's size directly: it does not move until the record is
-                ; written (frnd_update_size), so it is still the OLD size here.
-                ld      hl, (GP_SEC)
-                ld      a, h
-                ld      h, l
-                ld      l, 0
-                sla     h
-                rla                         ; A:HL = GP_SEC << 9
-                call    rnd_cmp
-                jr      c, frp_readold      ; yes: read it first
-                call    rh_flush            ; a held sector out first --
-                ret     c                   ; fill_sec is about to overwrite FAT_MBUF
-                ld      hl, FAT_MBUF
-                call    fill_sec            ; past the old end: start from spaces
-                jr      frp_overlay
-frp_readold:
-                call    rnd_rd
-                ret     c
-frp_overlay:
-                call    frnd_pass_len       ; BC = what fits in this sector
-                ex      de, hl              ; DE = FAT_MBUF + within
-                ld      hl, (GP_SRC)        ; the record, advanced per pass
-                ldir
-                ld      (GP_SRC), hl
-                ; the sector is HELD in FAT_MBUF, not written -- as the CF-3300, which writes a data
-                ; sector once per 512 B the records fill and at CLOSE (docs/spec-diskwcache.md).
-                ; read_sector writes it before any other read, and serves a re-read
-                ; of it (the next PUT / GET in the same sector) from the buffer.
-                ; Evidence: evidence/fdcput_cf.out.
-                ld      hl, (GP_PHYS)
-                ld      (RND_HSEC), hl
-                call    rnd_step
-                jr      nz, frp_pass        ; the record's second sector
-                ; falls into frnd_update_size
-
-; frnd_update_size -- size := max(size, recno * reclen), 32 bits, in the row
-; (+16..19), where H.LOF reads it: a RANDOM PUT moves LOF live, before the directory knows.
-; CF = 0.
-frnd_update_size:
-                call    frnd_off            ; A:HL = k * reclen (CF = 0: it was
-                ld      de, (GP_RECLEN)     ; checked before the write)
-                add     hl, de
-                adc     a, 0                ; A:HL = (k + 1) * reclen
-                call    rnd_cmp
-                ccf                         ; (CF must come back 0: ms_dget reads
-                ret     nc                  ;  CF = 1 as a failed write) -- the file
-                                            ;  already reaches past it
-                ld      (ix+16), l
-                ld      (ix+17), h
-                ld      (ix+18), a
-                xor     a                   ; CF = 0, A = 0
-                ld      (ix+19), a          ; the zero from A
-                ret
-
-; rnd_rd -- FAT_MBUF := sector GP_PHYS. CF = the read failed.
-rnd_rd:
-                ld      de, (GP_PHYS)
-                jp      rs_mbuf
-
-; rnd_step -- the next pass of a straddling record: Z = the record is done; else
-; GP_WITHIN := 0, GP_SEC += 1, NZ. CF = 0 either way.
-rnd_step:
-                ld      hl, (GP_LEFT)
-                ld      a, h
-                or      l
-                ret     z
-                ld      hl, 0
-                ld      (GP_WITHIN), hl
-                ld      hl, (GP_SEC)
-                inc     hl
-                ld      (GP_SEC), hl        ; (inc hl leaves the flags: NZ)
-                ret
-
-; fill_sec -- 512 bytes at HL := spaces. fill_sp -- BC+1 bytes at HL := spaces.
-; CF = 0. Clobbers BC, DE, HL.
-fill_sec:
-                ld      bc, 511
-fill_sp:
-                ld      (hl), ' '
-                ld      d, h
-                ld      e, l
-                inc     de
-                ldir
-                or      a
-                ret
-
 ; f83_end -- A = (HL); Z at the closing `"` or a NUL.
 f83_end:
                 ld      a, (hl)
@@ -656,6 +555,10 @@ ldir_11:
                 ld      bc,11
                 ldir
                 ret
+; udb_sng -- DAC := the single at DAC: MS-BASIC's $46FF through CALBAS (ms_udbl, disk/kernel-rdblk.asm).
+udb_sng:
+                ld      ix,$46FF
+                jp      hkd_calbas
                 ds      $607B - $, $00
                 ret                     ; $607B: BDOS callback (spec §5.2)
 

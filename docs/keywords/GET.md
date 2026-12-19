@@ -128,7 +128,7 @@ started to work (*What we found*).
   2026-10-15, found while moving `GET` into the disk ROM): the cluster walk
   used only the low byte of the sector number. On the same day: **a `GET` past
   the end of a file over 64 KB returned a blank record** instead of `Input past
-  end`. Both are covered by `tests/test_rand_straddle.py`.
+  end`. Both are covered by `tests/test_blk_records.py` (GET is RDBLK since D-BASCHANBDOS).
 - **A `GET` without a record number always read record 1** (fixed
   2026-10-09, D-RECAUTO): the CF-3300 reads the record after the last one read
   or written. Found while writing these pages

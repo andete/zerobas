@@ -33,30 +33,6 @@ boot_callc:
 
 ; --- random record multiply for hk_dget (own code) ---
 
-; mul_reclen -- A:HL := HL * GP_RECLEN, a 24-bit product (k = HL is 0..65535, reclen 1..256). reclen == 256
-; is k << 8, moved by bytes; reclen < 256 is 8 MSB-first steps with k in BC and the product doubling in
-; A:HL. Clobbers BC, DE.
-mul_reclen:
-                ld      b, h
-                ld      c, l                ; BC = k
-                ld      de, (GP_RECLEN)
-                ld      a, d
-                or      a
-                jr      z, mr_lt256
-                ld      a, b                ; reclen == 256: A:HL = k << 8
-                ld      h, c
-                ld      l, e                ; E = 0 here (DE = 256)
-                ret
-mr_lt256:                                   ; D = 0; E = reclen (1..255)
-                ld      a, e
-                ld      h, d
-                ld      l, d
-                ld      e, d                ; DE:HL = 0
-                call    wmr_byte            ; DE:HL = reclen x k (WRBLK's RR x RS step); its CF is 1
-                ld      a, e
-                or      a                   ; CF = 0: frnd_off's k < 2^16 exit returns it
-                ret
-
 ; bsr_have -- the record to the DTA: SEQREAD's and RDRND's, after srd_pos set the sector and RECIDX.
 bsr_have:
                 ; n = real bytes this record = min(RECSIZE, BYTESLEFT).
@@ -206,36 +182,6 @@ ff_ix:
                 jp      fat_find
                 ds      $5552 - $, $00
 k_5552:         jp      sdate_body
-
-; --- MSX-DOS-1 kernel GTIME/STIME/VERIFY entries: $55DB/$55E6/$55FF ----
-; BDOS GTIME ($2C) / STIME ($2D) / VERIFY ($2E) call these page-1 entries. The bodies (gtime_body/stime_body/
-; verify_body) reproduce the pinned oracle contracts (tier2-m22-cpmver-spec.md §5.1); none clear $F306: every
-; exit HL is the kernel's own H:=B,L:=A mirror (§5.2).
-; Sources: published GTIME/STIME/VERIFY contracts (map.grauw.nl, MSX2 TH §BDOS) + the black-box-pinned
-; oracle register buffer; no stock code decoded.
-; frnd_off -- A:HL := k * GP_RECLEN, k the row's +33..36 (= n - 1 during the I/O, rnd_loc);
-; CF = 1 when the product passes 2^24. k's low word goes through mul_reclen (exact: < 2^24); its
-; third byte adds k2 * reclen into A, which must not carry. IX = the row. Clobbers BC, DE.
-frnd_off:
-                ld      a, (ix+36)
-                or      a
-                scf
-                ret     nz                  ; k >= 2^24
-                call    get_rr
-                call    mul_reclen          ; A:HL = k[0..15] * reclen
-                ld      b, (ix+35)
-                inc     b
-                dec     b
-                ret     z                   ; k < 2^16: done (CF = 0, mul_reclen's)
-                ld      de, (GP_RECLEN)
-                dec     d
-                scf
-                ret     z                   ; reclen 256 and k >= 2^16: past 2^24
-fof_add:
-                add     a, e
-                ret     c                   ; past 2^24
-                djnz    fof_add
-                ret                         ; CF = 0
 
 ; rnd_tab -- HL = DE + 2*A. Clobbers A.
 rnd_tab:

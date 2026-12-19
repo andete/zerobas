@@ -273,7 +273,7 @@ emulator-free `unit-test` — except the host position twin).
   range → `Syntax error`. `oo_parse_reclen` ([files.asm](../../../basic/files.asm)) parses the
   `$FF $92` LEN token + validates; per-channel `FCH_RECLENS` (default 256); `frnd_calc`
   generalized to `byteoffset=(N-1)*r → GP_SEC/GP_WITHIN` + `mul_reclen`/`load_reclen`
-  ([field.asm](../../../basic/field.asm)). Gates: host [test_open_len.py](../../../tests/test_open_len.py)
+  ([field.asm](../../../basic/field.asm)). Gates: host test_open_len.py (retired with the record engine it tested; its guard is now [test_blk_records.py](../../../tests/test_blk_records.py))
   (geometry r=256/128/64/1 + parse/rejection; `make unit-test` 37/37) + CF-3300 differential
   [disk_probe_openlen.py](../../../probes/disk/disk_probe_openlen.py) (`OPEN(LEN=)` cell in
   `make diskbasic-acceptance`, LEN=128 4-record round-trip byte-identical). Device channels

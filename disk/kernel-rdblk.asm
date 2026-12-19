@@ -325,7 +325,8 @@ disk_show_banner:
                 call    hke_pr              ; CHPUT, 0-terminated
                 jp      wfk_pops            ; pop hl / de / bc / af, ret
 disk_banner:
-                db      "ZB Disk BASIC 1.0"  ; both hosts print it
+                db      "ZB Disk BASIC 1.0"  ; both hosts print it; disk_crlf below ends it
+disk_crlf:      db      13,10,0             ; (also the hand-over's CR LF, hrunc_tail): keep it right after the banner
 ; u32_dbl -- DAC := DE:HL, unsigned, as a double (DE x 65536 + HL), through the NMS 1200's entries: $46FF (an unsigned
 ; word to a single, through CALBAS), $325C (DAC x the single BC:DE, a double), $3042 (to a double), $269A (DAC += ARG).
 ; Evidence: evidence/AE_nmscalbas_ref.out (LOF and LOC on the NMS 1200).
@@ -344,9 +345,6 @@ u32_dbl:
                 call    udb_sng             ; DAC := the low word
                 call    $3042
                 jp      $269A               ; DAC += ARG
-udb_sng:
-                ld      ix,$46FF
-                jp      hkd_calbas
 
 ; ms_mks / ms_mkd -- H.MKS / H.MKD: the argument as a single through the Math-Pack's FRCSNG ($2FB2), then the
 ; string of its packed bytes. A double is the single with four zero mantissa bytes appended, exact in this BCD

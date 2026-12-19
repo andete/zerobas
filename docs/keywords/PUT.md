@@ -157,7 +157,7 @@ Run on the CF-3300 and on zerobas on 2026-10-09; both print exactly this
 - **Records 128 KB or more into a file were written to the wrong place**
   (fixed 2026-10-15, found while moving `PUT` into the disk ROM): the cluster
   walk used only the low byte of the sector number. Covered by
-  `tests/test_rand_straddle.py`.
+  `tests/test_blk_records.py` (PUT is WRBLK since D-BASCHANBDOS).
 - **A `PUT` without a record number always wrote record 1** (fixed
   2026-10-09, D-RECAUTO), so a program writing its records in order kept only
   the last; the CF-3300 writes the record after the last one read or written.
@@ -179,13 +179,12 @@ Run on the CF-3300 and on zerobas on 2026-10-09; both print exactly this
 ## Where it lives
 
 `ex_put` in [basic/field.asm](../../basic/field.asm) parses `#n` and checks
-the channel; the record number and the record engine are the disk ROM's
-(`hk_dget` in [disk/kernel.asm](../../disk/kernel.asm), since S10.D; the
-record number's range is `rnd_parse` in [disk/fat.asm](../../disk/fat.asm)); the
-directory entry is written by `CLOSE` (`hk_chclose`, same file). The sector a
-`PUT` leaves unwritten is tracked by `RND_HSEC` and written by `rh_check` /
-`rh_flush` ([disk/driver.asm](../../disk/driver.asm), [disk/fat.asm](../../disk/fat.asm)) before any other
-sector is read.
+the channel; the record number is the disk ROM's (`ms_dget` in [disk/fat.asm](../../disk/fat.asm),
+its range `rnd_parse`), and the record goes out through the MSX-DOS kernel's random block write, as
+the CF-3300's Disk BASIC does it: `mdg_xfer` ([disk/kernel-chanrand.asm](../../disk/kernel-chanrand.asm))
+sets the record size to the file's `LEN`, the random record to the record number - 1, the DTA to the
+record, and calls WRBLK for one record ([evidence/AE_basbdos_regs.out](../../evidence/AE_basbdos_regs.out)).
+The directory entry is written by `CLOSE`.
 
 ## Related concepts
 
@@ -196,8 +195,10 @@ sector is read.
 - `make kwsweep` — the everyday row (`puthash`) and the error rows.
 - `make diskbasic-acceptance` — the random-file round trips.
 - `make putdir-acceptance` — when the directory entry changes (at `CLOSE`).
-- `tests/test_rand_straddle.py` (in `make unit-test`) — the record's last
-  sector held until it is needed; sixteen `PUT`s into one sector and a `GET`
-  of one of them with no disk reads or writes, then one write.
+- `tests/test_blk_records.py` (in `make unit-test`) — each record at its own
+  offset on the disk for `LEN` 1 to 256, records that straddle two sectors,
+  records past 128 KB, and `GET` at the end of a file over 64 KB.
+- Not covered now: a `PUT` costs a sector read and write of its own (WRBLK's),
+  where the CF-3300 holds the sector between `PUT`s; filed as D-BLKSECCACHE.
 - `make recbig-acceptance` — the record number's range: fractions, 32768 to
   65535, negative numbers, −32768, 0, a string, and `LOC` afterwards.

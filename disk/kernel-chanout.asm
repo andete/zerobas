@@ -22,7 +22,6 @@
 ; derived from the random record (dwr_secidx).
 ; Evidence: evidence/AE_bfiles_fcb.out, evidence/s10b_wip_measure.out.
 DOUT_FIRST      equ     26              ; the file's first cluster (0 = none yet)
-DOUT_CLUS       equ     28              ; the cluster being filled; +30 = its index in the chain
 ; Interrupts are on at entry (`ei`). The driver restores the caller's state around each sector op,
 ; so the keyboard is scanned between sector ops. Safe: the interrupt's work is the BIOS's own, in page 0.
 

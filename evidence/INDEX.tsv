@@ -730,7 +730,7 @@ evidence/AE_pin7d2f_after.out	7ffc85c4e759	dosref_probe.py			stated	file
 evidence/AE_placer_apply.out	85ca6645056b				unknown	
 evidence/AE_posd_cell.out	db881ab5f1b9				unknown	
 evidence/AE_printcol_ref.out	1080e365032f				unknown	
-evidence/AE_printspeed.out	a6afbfa802e4	evidence/printspeed_probe.py	slice1b > evidence/AE_printspeed.out	National_CF-3300	stated	file
+evidence/AE_printspeed.out	a6afbfa802e4	evidence/printspeed_probe.py	slice2 > evidence/AE_printspeed.out	National_CF-3300	stated	file
 evidence/AE_prnflag.out	4c723b2d7ba6				unknown	
 evidence/AE_putfull.out	ce3d89b6b6d1				unknown	
 evidence/AE_putfull_fix.out	84c0159dba10				unknown	
