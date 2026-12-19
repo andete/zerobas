@@ -10,3 +10,8 @@
       ➕ 2026-12-18 (companion DOS project, cmd_progenv): CONST (0Bh) through $F37D returns BC 0B0B / HL C924 on ours
         against 3C0B / 3C00 on the NMS 8250; through $0005 they agree.
 
+      ⚖️ **JOOST 2026-12-19: leave it.** Measured (docs/bdos/CONIN.md's XN / XN2 / XN3 run files): after a $F37D call
+        both references leave H = B = the low byte of the console entry reached ($3C CONST, $45 CONIN, $54 DIRIO,
+        $4E / $62 for 08h / 07h, $A7 CONOUT), L = A, C = the function, and F as each function's last instruction
+        left it (CONST: $42 with A 0, $AC with A $FF). Undefined working registers, no program found that reads them;
+        matching F would mean copying each function's final instructions.
