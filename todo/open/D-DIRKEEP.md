@@ -10,12 +10,24 @@
         straight from the kept sector (`W0/8`); a 3 s pause before CLOSE -> still no read (the write path makes no
         media check); FILES, 3 s, FILES -> a second full mount. The CF-3300's extra `R` after each `W` is its VERIFY.
         Ours reads R0/8 at every directory operation: CLOSE `R0/8 W0/8`, FILES twice -> three R0/8 (mount + 2).
-      🧭 **DESIGN (not started):** the tag set by rs_mbuf after a good read of a root sector and by fdir_wrback after a
-        good write; rs_mbuf skips the read on a hit. Cleared by: any DSKIO through the page-1 bounce (driver.asm's
+      📏 **THE RULE (2026-12-19, evidence/AE_dirtag.out, both references the same):** every root-sector read checks
+        one held-sector tag, searches and entry writes alike. A 7-sector root (100 host-made entries): FILES leaves 13
+        held; OPEN F40 (entry in 9) then reads 7, 8, 9, and its second pass 7, 8, 9 again (9 held, 7 a miss); CLOSE
+        right after writes 9 unread; but OPEN F40 + PRINT#, FILES, CLOSE reads 9 before the write (13 was held). The
+        directory came out whole on both (106 entries, F40's size right). AE_closedir's rows agree (FILES twice: one
+        R0/8; KILL after OPEN: no read).
+      📏 **NO REFERENCE ADDRESS TO COPY:** no cell in $C000-$FFFF ends each phase on the held sector's number (or its
+        root-relative index): the references keep the tag in the RAM their disk ROM allocates below HIMEM, which ours
+        does not have. FAT_DIRSEC cannot double as the tag (fat_dir_start / dir_nextsec move it before the read; the
+        mount, BUFIN and SFIRST write FAT_MBUF without touching it). So a 2-byte cell of ours: Joost's choice.
+      🧭 **DESIGN (not started):** one check in the root-sector read: rs_mbuf's root callers (dir_ldm, fr_entry,
+        fat_dir_patch) skip the read when the tag names the sector; set after a good read or write of a root sector
+        (fws_mbuf from fdir_wrback / fw_lp's write). Cleared by: any DSKIO through the page-1 bounce (driver.asm's
         dskio_route paths fill FAT_MBUF), fat_mount's media / FAT reads (they land in FAT_MBUF), img_inval (swap,
         FORMAT, DSKO$), a failed write after a patch (fat_dir_patch patches FAT_MBUF before fdir_wrback), and every
         code that writes FAT_MBUF's memory for itself -- SFIRST's page-1 scratch (dsm_p1_pre, its other half), the
         entry builder (kernel-dirsearch.asm), BUFIN's cells at FAT_MBUF + 1.. (kernel-basent.asm, kernel-errtext.asm,
-        runtime.asm). List every writer again before the first edit (the flagged-overlap rule).
-      ➡️ NEXT: Joost's RAM cell; then the design above, with the probe's nine phases as the gate (ours should read R0/8
-        once per mount).
+        runtime.asm). List every writer again before the first edit (the flagged-overlap rule). fr_entry's own
+        FAT_DIRSEC skip then goes (the tag covers it).
+      ➡️ NEXT: Joost's 2-byte RAM cell; then the design above, gated by both probes (AE_closedir: ours reads R0/8 once
+        per mount; AE_dirtag: ours reads what the references read).

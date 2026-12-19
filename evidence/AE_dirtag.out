@@ -1,0 +1,25 @@
+# command: python3 -u evidence/dirtag_probe.py > evidence/AE_dirtag.out
+# describe: cbios-disk-rom-4-207-g1731d4633
+# machines: National_CF-3300
+== CF-3300: root entries 106, F40 size [4], F1..F100 all present: True
+== CF-3300: finished=True
+  phase 1 FDC: R0/2 R0/2 R0/3 R0/4 R0/8 R0/9 R0/1 R0/2 R0/3 R0/4 R0/5
+  phase 2 FDC: R0/8 R0/9 R0/1 R0/8 R0/9 R0/1
+  phase 3 FDC: W1/2 R1/2 W0/1 R0/1 W0/2 W0/3 W0/4 R0/2 R0/3 R0/4 W0/5 W0/6 W0/7 R0/5 R0/6 R0/7
+  phase 4 FDC: R0/2 R0/2 R0/3 R0/4 R0/8 R0/9 R0/1 R0/8 R0/9 R0/1 R1/2
+  phase 5 FDC: R0/8 R0/9 R0/1 R0/2 R0/3 R0/4 R0/5
+  phase 6 FDC: W1/2 R1/2 R0/1 W0/1 R0/1
+  candidates (13 after FILES, 9 after OPEN, 9 or untouched at CLOSE): none
+  phase 1 cells ending on 13 (absolute): DB38->-/- DB47->-/11 DB4E->-/- DB54->-/12 DB5A->-/- DB63->7/8 DB6B->-/- DB70->12/- F2B8->13/- F30B->-/- F3DC->-/- F3DD->-/- F661->-/- FC9E->-/-
+  phase 1 cells ending on 6 (root-relative): DB6C->-/- DB73->-/- DB78->-/- EC0F->6/- F245->-/- FBB2->-/- FBB3->-/- FBB4->-/- FBB5->-/- FBB6->-/- FBB7->-/- FBB8->-/- FBB9->-/- FBBA->-/- FBBB->-/- FBBC->-/- FBBD->-/- FBBE->-/- FBBF->-/- FBC0->-/- FBC1->-/- FBC2->-/- FBC3->-/-
+== VG-8020+NMS1200: root entries 106, F40 size [4], F1..F100 all present: True
+== VG-8020+NMS1200: finished=True
+  phase 1 FDC: R0/2 R0/2 R0/3 R0/4 R0/8 R0/9 R0/1 R0/2 R0/3 R0/4 R0/5
+  phase 2 FDC: R0/8 R0/9 R0/1 R0/8 R0/9 R0/1
+  phase 3 FDC: W1/2 W0/1 W0/2 W0/3 W0/4 W0/5 W0/6 W0/7
+  phase 4 FDC: R0/2 R0/2 R0/3 R0/4 R0/8 R0/9 R0/1 R0/8 R0/9 R0/1 R1/2
+  phase 5 FDC: R0/8 R0/9 R0/1 R0/2 R0/3 R0/4 R0/5
+  phase 6 FDC: W1/2 R0/1 W0/1
+  candidates (13 after FILES, 9 after OPEN, 9 or untouched at CLOSE): none
+  phase 1 cells ending on 13 (absolute): DB3C->-/- DB4C->-/- DB5C->12/- DB65->7/8 DB6D->-/- DB72->-/- F2B8->13/- F30B->-/- F3DC->-/- F3DD->-/- F661->-/- FC9E->-/-
+  phase 1 cells ending on 6 (root-relative): DB42->-/- DB6E->-/- DB75->-/- DB7A->-/- EC11->6/- F245->-/- FBB2->-/- FBB3->-/- FBB4->-/- FBB5->-/- FBB6->-/- FBB7->-/- FBB8->-/- FBB9->-/- FBBA->-/- FBBB->-/- FBBC->-/- FBBD->-/- FBBE->-/- FBBF->-/- FBC0->-/- FBC1->-/- FBC2->-/- FBC3->-/- FCA2->-/-

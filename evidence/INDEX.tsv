@@ -166,7 +166,7 @@ evidence/AE_claimuse_hbd.out	fe6b8326b81d				unknown
 evidence/AE_claimuse_zb.out	fe6b8326b81d				unknown	
 evidence/AE_claimuse_zb2.out	fe6b8326b81d				unknown	
 evidence/AE_closeall.out	ca9ac3f265be	closeall_probe.py			inferred	cite:todo/open/D-LOADCLOSE.md
-evidence/AE_closedir.out		evidence/closedir_probe.py	> evidence/AE_closedir.out	National_CF-3300	stated	file
+evidence/AE_closedir.out	fb5b9e841408	evidence/closedir_probe.py	> evidence/AE_closedir.out	National_CF-3300	stated	file
 evidence/AE_clsall.out	aeb64a4c0a75	scratchpad/clsall_probe.py			stated	file
 evidence/AE_cnvchr_live.out	922574771051				unknown	
 evidence/AE_comload.out	5d8888c9b238	comload_probe.py			inferred	cite:todo/done/D-COMLOAD.md
@@ -225,6 +225,7 @@ evidence/AE_dh2_BDOSXC.out	321488ad0a16	build_bdosxc_disk.py			stated	file
 evidence/AE_dh2_BDOSXK.out	321488ad0a16	build_bdosxk_disk.py			stated	file
 evidence/AE_dh2_dosmode3.out	321488ad0a16				unknown	
 evidence/AE_dim_bisect.out	01ff87cb2a3d	evidence/autodim_edge_probe.py			inferred	cite:basic/sysvars.inc
+evidence/AE_dirtag.out		evidence/dirtag_probe.py	> evidence/AE_dirtag.out	National_CF-3300	stated	file
 evidence/AE_disk_perhook.out	26adfa877475				unknown	
 evidence/AE_disk_reach.out	26adfa877475				unknown	
 evidence/AE_disk_sizemap.out	26adfa877475				unknown	
@@ -2416,7 +2417,7 @@ evidence/cloadverr_knife.py	66f4b6d3eb86				n/a
 evidence/cloadverr_probe.py	66f4b6d3eb86				n/a	
 evidence/cloadverr_run.out	66f4b6d3eb86	cloadverr_probe.py			inferred	cite:todo/open/X-ERR-VERIFY-AND-BRK-MSG-ARE.md
 evidence/closeall_probe.py	ca9ac3f265be				n/a	
-evidence/closedir_probe.py					n/a	
+evidence/closedir_probe.py	fb5b9e841408				n/a	
 evidence/closesweep.py	02dfc1b69228				n/a	
 evidence/clrarm_probe.py	95c57252e727				n/a	
 evidence/clrfix_before.out	649b548c265f				unknown	
@@ -2656,6 +2657,7 @@ evidence/dimedge_scan.py	14428e411109				n/a
 evidence/dimedge_scan_131e.out	14428e411109	evidence/dimedge_scan.py			inferred	name
 evidence/dimedge_scan_131o.out	14428e411109	evidence/dimedge_scan.py			inferred	name
 evidence/dimedge_scan_pre.out	14428e411109	evidence/dimedge_scan.py			inferred	name
+evidence/dirtag_probe.py					n/a	
 evidence/disjoint_scout.py	572250ba5e29				n/a	
 evidence/disk-carve-scout-2026-12-08.md	a4fdeb91d66c				n/a	
 evidence/disk-rom-budget.md	26adfa877475				n/a	
