@@ -1,6 +1,6 @@
 # Copyright (c) 2026 Joost Yervante Damad
 # SPDX-License-Identifier: BSD-2-Clause
-# command: python3 -u evidence/blkseccache_fdc_probe.py [--grow] > evidence/AE_blkseccache_fdc.out
+# command: python3 -u evidence/blkseccache_fdc_probe.py [--grow | --put1] > evidence/AE_blkseccache_fdc.out
 """D-BLKSECCACHE, measure first: the FDC commands that GET and PUT issue, record by record -- 16 GETs of
 LEN 32 records (sequential, then the same record again), then 16 PUTs, on the CF-3300 and on zerobas.
 recslow_fdc_probe.py's apparatus: a write watchpoint on the WD2793 command register, phase marker in
@@ -8,6 +8,8 @@ $D000 (POKE), each command with the track / sector registers. Clean-room: I/O re
 work-area RAM; no ROM byte is read.
 --grow: printspeed_probe.py's put100 instead -- OPEN a new file, PUT 1..100 (LEN 32: the file grows to 7
 sectors), CLOSE.
+--put1: the same on ONE line, as printspeed_probe.py types it, with each command's emulated time: where the
+time between the commands goes.
 """
 import collections, os, sys
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -33,6 +35,11 @@ if "--grow" in sys.argv:
              'POKE &HD000,3:CLOSE 1:POKE &HD000,0',
              'PRINT "[DONE]"']
     PHASES = {1: "OPEN a new file", 2: "PUT 1..100 (growing)", 3: "CLOSE"}
+if "--put1" in sys.argv:
+    LINES = ['POKE &HD000,1:OPEN "R.DAT" AS 1 LEN=32:FIELD 1,32 AS A$:POKE &HD000,2:FOR I=1 TO 100:LSET A$="X":'
+             'PUT 1,I:NEXT:POKE &HD000,3:CLOSE 1:POKE &HD000,4:POKE &HD000,0',
+             'PRINT "[DONE]"']
+    PHASES = {1: "OPEN a new file", 2: "PUT 1..100 (growing)", 3: "CLOSE", 4: "end"}
 
 
 def kind(b):
@@ -48,8 +55,12 @@ for side, m in (("CF-3300", "National_CF-3300"), ("zerobas", "C-BIOS_MSX1_EU_REP
     shutil.copyfile(os.path.join(REPO, "disk", "test720.dsk"), dsk)
     pro = (f"set __cf [open {{{log}}} w]",
            "proc __fdc {} { set p [debug read memory 0xD000]; if {$p != 0} "
-           "{ puts $::__cf [format {%d:%02X:%d:%d} $p $::wp_last_value "
-           "[debug read memory 0x7FB9] [debug read memory 0x7FBA]]; flush $::__cf } }",
+           "{ puts $::__cf [format {%d:%02X:%d:%d:%.4f} $p $::wp_last_value "
+           "[debug read memory 0x7FB9] [debug read memory 0x7FBA] [machine_info time]]; flush $::__cf } }",
+           "proc __mk {} { set p [debug read memory 0xD000]; if {$p != $::__lp} "
+           "{ set ::__lp $p; puts $::__cf [format {M:%d:%.4f} $p [machine_info time]]; flush $::__cf } }",
+           "set ::__lp 0",
+           "debug set_watchpoint write_mem 0xD000 {} { __mk }",
            "debug set_watchpoint write_mem 0x7FB8 {} { __fdc }")
     scr = omsx_repl.run_cases(m, [("direct", LINES)], batch=False, diska=dsk, boot=14.0,
                               reset=("", "SCREEN 0:WIDTH 40", "POKE &HD000,0"), step=4.0,
@@ -57,8 +68,16 @@ for side, m in (("CF-3300", "National_CF-3300"), ("zerobas", "C-BIOS_MSX1_EU_REP
     v = open(log).read().split() if os.path.exists(log) else []
     print(f"== {side}: finished={'[DONE]' in (scr or '')}", flush=True)
     by = collections.defaultdict(list)
+    marks = [x for x in v if x.startswith("M:")]
+    v = [x for x in v if not x.startswith("M:")]
+    if "--put1" in sys.argv:
+        t0 = float(marks[0].split(":")[2]) if marks else 0.0
+        print("  marks: " + " ".join(f"{m.split(':')[1]}@{float(m.split(':')[2]) - t0:.3f}" for m in marks))
+        print("  commands (s after mark 1): " + " ".join(
+            f"{'R' if (int(x.split(':')[1], 16) & 0xE0) == 0x80 else 'W' if (int(x.split(':')[1], 16) & 0xE0) == 0xA0 else 's'}"
+            f"{x.split(':')[3]}@{float(x.split(':')[4]) - t0:.3f}" for x in v))
     for x in v:
-        p, b, trk, sec = x.split(":")
+        p, b, trk, sec, _t = x.split(":")
         k = kind(int(b, 16))
         if k in ("READ", "WRITE"):
             by[int(p)].append(f"{k[0]}{trk}/{sec}")

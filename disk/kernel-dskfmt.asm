@@ -490,15 +490,11 @@ ldi2:
                                             ; no `inc` / `ld` / `ldi` after it touches Cy
 ; img_flush -- the FAT write-back, as the CF-3300. When the image is dirty (IMG_ST bit 7): for
 ; each FAT copy k < NUMFATS, its SECPERFAT sectors written from the image to FATSTART +
-; k * SECPERFAT, then read back -- read only, nothing compared or kept: the FDC's CRC / RNF is
-; the check -- then bit 7 cleared. The CF-3300 issues `W2 W3 W4 R2 R3 R4 W5 W6 W7 R5 R6 R7`
-; after the directory sector (evidence/AE_fatdest.out, a 720 KB COPY). Clean: nothing at all, A / F only.
-; The read-back lands in SECTOR_BUF (read_sector_nh), not FAT_MBUF: at every
-; call site FAT_MBUF may still be live -- the directory sector close_read / hkc_fin patch again
-; after fat_dir_update,
-; the DSKI$ / DSKO$ buffer (DSKBUF_PTR) -- while SECTOR_BUF holds nothing across these points
-; (a write's data is on disk already, and every transfer clears SEQREAD's tag, dbt_clr). A
-; failure -- the write or the read-back -- returns Cy = 1 with A / DISKOP_ERR the code
+; k * SECPERFAT, then bit 7 cleared. Read back only with VERIFY on, and then by DSKIO itself, a sector
+; at a time (dskio_verify): with VERIFY off both references write the copies and read nothing back; with
+; it on they read each copy back after it (`W2 W3 W4 R2 R3 R4 W5 W6 W7 R5 R6 R7`, evidence/AE_fatdest.out,
+; a 720 KB COPY; evidence/AE_verifydefault.out) -- the same reads, in another order. Clean: nothing at all, A / F only.
+; A failure -- the write or VERIFY's read-back -- returns Cy = 1 with A / DISKOP_ERR the code
 ; (dc_result; under MSX-DOS bdos_dskio has run DISKVE's handler first). Bit 7 is cleared BEFORE the
 ; write, as the CF-3300: once its FAT write has been tried, whatever the answer, nothing is pending --
 ; after an Abort its $50A9 writes nothing (evidence/AE_wpabort_after.out, AE_wpover.out). The failed
@@ -516,15 +512,13 @@ img_flush:
                 ld      b, a                ; B = sectors per copy (1..3: img_load's refusal)
                 ld      hl, FAT_IMG         ; the whole image
                 ld      de, 0               ; from the FAT's first sector
-                scf                         ; read each copy back
                 jp      img_wr              ; Cy = 0 written (img_wr's `or a`), Cy = 1 failed
 ; img_wr -- B image sectors from HL to FAT sector DE (0-based within a copy) of every FAT
-; copy, one sector command each (fatprim_write_sector), and, when Cy = 1 on entry, each copy's sectors read back
-; at once after it into SECTOR_BUF (read_sector_nh), discarded. Used by img_flush (the whole image, read back) and
-; drive B's write-through (fwe_b: an entry's one or two sectors, no read-back).
+; copy, one sector command each (fatprim_write_sector). Used by img_flush (the whole image) and drive B's
+; write-through (fwe_b: an entry's one or two sectors).
 ;   out: Cy = 0 done; Cy = 1 a transfer failed (A = the code, dc_result). Trashes AF, BC, DE, HL.
 img_wr:
-                push    af                  ; [Cy = read back]
+                push    af                  ; (iw_fail's frame)
                 push    hl
                 ld      hl, (FAT_FATSTART)
                 add     hl, de
@@ -535,7 +529,7 @@ img_wr:
 iw_copy:
                 push    bc
                 push    de
-                push    hl                  ; [read back] [BC] [DE] [HL]: this copy's start
+                push    hl                  ; [AF] [BC] [DE] [HL]: this copy's start
 iw_w:
                 push    bc
                 push    de
@@ -552,26 +546,6 @@ iw_w:
                 pop     hl
                 pop     de
                 pop     bc
-                pop     af
-                push    af
-                jr      nc, iw_next         ; no read-back (drive B's write-through)
-                push    bc
-                push    de
-                push    hl
-iw_r:
-                push    bc
-                push    de
-                ld      hl, SECTOR_BUF
-                call    read_sector_nh      ; read only: nothing compared, nothing kept
-                pop     de
-                pop     bc
-                jp      c, iw_fail
-                inc     de
-                djnz    iw_r
-                pop     hl
-                pop     de
-                pop     bc
-iw_next:
                 push    hl
                 ld      hl, (FAT_SECPERFAT)
                 add     hl, de

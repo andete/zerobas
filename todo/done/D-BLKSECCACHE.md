@@ -1,4 +1,4 @@
-- [ ] **D-BLKSECCACHE — RDBLK / WRBLK keep the last sector, as the CF-3300: GET and PUT at its speed**
+- [x] **D-BLKSECCACHE — RDBLK / WRBLK keep the last sector, as the CF-3300: GET and PUT at its speed**
       🎚️ TIER 3 — speed (the charter's "incl. speed"); Disk BASIC's GET / PUT and MSX-DOS programs alike.
       🤖 **AUTONOMOUS** — measure first, then the kernel's block I/O.
 
@@ -23,6 +23,11 @@
         unused, folded into fat_count_free.
         The time is unchanged (put100 is one line: no 2-second gap, no re-mount): 262 frames at 50 Hz = 5.24 s
         against the CF-3300's 249 at 60 Hz = 4.15 s, with near-equal FDC commands.
-      ➡️ NEXT: where PUT's 1.1 s goes with the FDC counts equal -- the per-call CPU cost (BASIC's PUT path, WRBLK's
-        setup) or revolutions lost between commands (time the commands, the CF-3300's as a black box); and
-        CLOSE's read-back (the CF-3300 reads its last data sector back after writing it).
+      ✅ **CLOSED (2026-12-19):** PUT's gap was a TIME artefact. TIME barely ticks on the CF-3300 during its
+        transfers; in wall time (openMSX machine_info time, evidence/AE_printspeed.out) ours is faster: put100 4.43 s
+        against 8.01 s, get100 2.69 against 3.93, write16k 27.6 against 35.4. CLOSE's data read-back is VERIFY:
+        the CF-3300 boots with it on, the VG-8020 + NMS 1200 with it off (we keep off, the style-split rule), and with
+        it off neither reference reads anything back, the FAT included (evidence/AE_verifydefault.out). img_flush now
+        writes the FAT copies only, and VERIFY's per-sector read-back (dskio_verify) covers them when it is on.
+        Left over, filed: D-WRPASTEOF (a sector past the end is written without a pre-read), D-INPUTSPEED
+        (INPUT$ of 16 KB: 33.3 s against 26.8).

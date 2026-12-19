@@ -123,16 +123,15 @@ def run():
 
     r = save(14000)
     fatw = [sec for k, sec in r["log"] if k == "W" and FAT0 <= sec < FAT0 + NFATS * FATSECS]
-    # the FAT is written ONCE, whole, at the end -- after the entry (the CF-3300's order: data,
-    # directory, FAT copy 1 + read back, copy 2 + read back)
-    tail = r["log"][-13:]
-    want_tail = [("W", ROOT0)] + [("W", 1), ("W", 2), ("W", 3), ("R", 1), ("R", 2), ("R", 3),
-                                  ("W", 4), ("W", 5), ("W", 6), ("R", 4), ("R", 5), ("R", 6)]
+    # the FAT is written ONCE, whole, at the end -- after the entry (the references' order: data,
+    # directory, FAT copy 1, copy 2; read back only with VERIFY on, by DSKIO, evidence/AE_verifydefault.out)
+    tail = r["log"][-7:]
+    want_tail = [("W", ROOT0)] + [("W", 1), ("W", 2), ("W", 3), ("W", 4), ("W", 5), ("W", 6)]
     check("plain: a 14 KB SAVE", r["out"] == {} and r["ok"] and r["copies"]
           and len(r["chain"]) == 14 and fatw == [1, 2, 3, 4, 5, 6] and tail == want_tail and r["clean"],
           f"exit {r['out']}, content {r['ok']}, chain {len(r['chain'])} (want 14), "
           f"copies equal {r['copies']}, FAT writes {fatw} (want each copy once, whole), "
-          f"the end {tail} (want the entry, then copy 1 + read back, copy 2 + read back), "
+          f"the end {tail} (want the entry, then copy 1, copy 2), "
           f"clean after {r['clean']}, {len(r['log'])} sector commands")
     r = save(14000, preused=334)
     check("cross: the chain crosses FAT sectors 1 / 2", r["out"] == {} and r["ok"]
