@@ -63,18 +63,52 @@ hk_name:
                 jr      c,hkn_open
                 call    ff_name             ; locate the old file: FWR_DIRSEC / DIROFF
                 jp      c,hkn_nf
+                ; The rename is the kernel's FREN, as the CF-3300's NAME enters SFIRST and then FREN
+                ; (evidence/AE_basdup.out). Its FCB is built on the stack: +0 the drive (0, the one the parse
+                ; selected), +1 the old name, +17 the new one, both upper case as the entries are.
+                pop     bc                  ; BC = the new name's text
+                ld      hl,-28
+                add     hl,sp
+                ld      sp,hl               ; [FCB]
+                ex      de,hl               ; DE = the FCB
+                push    bc                  ; [text][FCB]
+                xor     a
+                ld      (de),a              ; +0
+                inc     de
+                ld      hl,DISK_FCB_NAME
+                call    cpy_up11            ; +1..11 the old name
                 pop     hl                  ; the new name's text
                 call    fb_fname            ; -> DISK_FCB_NAME (may raise); HL past it
-                push    hl                  ; the slot: the cursor
-                ; A new name that already exists is 65 `File already exists` (CF-3300). new_taken's fat_find
-; records its hit in FWR_DIRSEC/DIROFF, where hkn_stamp writes, so the old file's location is kept
-; across it.
-; Evidence: evidence/t6enum_b8_zb.out.
-                call    new_taken           ; CF clear = the new name is taken
-                jr      nc,hkn_exists
-                call    hkn_stamp
-                jr      c,hkn_io
-                ld      a,1                 ; renamed
+                push    hl                  ; [cursor][FCB]
+                ld      hl,2+17
+                add     hl,sp
+                ex      de,hl
+                ld      hl,DISK_FCB_NAME
+                call    cpy_up11            ; +17..27 the new name
+                ld      hl,2
+                add     hl,sp
+                ex      de,hl               ; DE = the FCB
+                call    fren_wild           ; A 0 renamed; $FF Cy none, $FF NC the new name exists; 2 I/O
+                ld      b,a
+                sbc     a,a
+                ld      c,a                 ; C = $FF: Cy
+                pop     de                  ; the cursor
+                ld      hl,28
+                add     hl,sp
+                ld      sp,hl               ; the FCB let go
+                push    de                  ; hkn_done's slot
+                ld      a,b
+                or      a
+                ld      a,1
+                jr      z,hkn_done          ; renamed
+                ld      a,b
+                cp      2
+                jr      z,hkn_done          ; I/O: the pending disk code
+                ; A new name that already exists is 65 `File already exists` (CF-3300).
+                ; Evidence: evidence/t6enum_b8_zb.out.
+                inc     c
+                jr      nz,hkn_exists
+                xor     a                   ; none renamed (a hidden file FREN skips): File not found
                 jr      hkn_done
 hkn_open:                                   ; shared by KILL's and COPY's open arms
                 ld      a,64                ; `File still open`

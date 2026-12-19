@@ -26,15 +26,14 @@ The file keeps its place in the directory, so it keeps its place in the FILES li
 
 ## Our implementation
 
-`hk_name` in [disk/kernel-filecmd.asm](../../kernel-filecmd.asm).
-
-## Differences from the reference
-
-On a write-protected disk the references raise 68 (Disk write protected); ours raises error 0. Tracked as D-NAMEWP.
+`hk_name` in [disk/kernel-filecmd.asm](../../kernel-filecmd.asm). It looks the old name up, then renames through the
+kernel's [FREN](../bdos/FREN.md), as the CF-3300's NAME enters SFIRST and then FREN. FREN's FCB is built on the stack
+(the old name at +1, the new one at +17, both upper case), so a `?` follows FREN's rule: the file keeps its own
+character there. FREN's two $FF answers tell a new name that exists (65) from no file renamed (53).
 
 ## Evidence
 
-[the NAME page, with its measurements](https://github.com/andete/zerobas/blob/62bf6fe9a651/docs/keywords/NAME.md)
+[the kernel calls per statement](../../../evidence/AE_basdup.out) · [a write-protected disk](../../../evidence/namewp_probe.py) · [the NAME page, with its measurements](https://github.com/andete/zerobas/blob/62bf6fe9a651/docs/keywords/NAME.md)
 
 ## Not yet measured
 

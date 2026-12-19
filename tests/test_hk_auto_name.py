@@ -89,6 +89,9 @@ class Disk:
 
 def machine(disk, text=b""):
     m = Machine(DISK_ROM, DISK_SYM, rom_base=DISK_BASE)
+    # Under BASIC page 0 is the BIOS (slot 0): the kernel's FCB calls (NAME's FREN) read the slot register
+    # to tell BASIC from MSX-DOS.
+    m.cpu.io_in = lambda port: 0xF0 if port & 0xFF == 0xA8 else 0xFF
     s = m.sym
 
     def read_sector(mm):
@@ -202,7 +205,10 @@ def name_row(label, entries, text, want_status, want_err=None, fail=(),
     m.trap("fb_fname", fb_fname)
     m.trap("fb_stmt_end", stmt_end)
     m.trap("hk_err_exit", err_exit)
-    m.call("hk_name", hl=TEXT)
+    # BASIC's own stack, below the disk work area: the harness's default ($F380) is inside the system area, where
+    # NAME's FREN FCB (28 B on the stack) and FREN's frame would overwrite the mount's cells ($F340-$F355).
+    m.cpu.sp = 0xD000
+    m.call("hk_name", hl=TEXT, keep_sp=True)
     want = {1: "next statement", 0: 53, 4: 2}.get(want_status, want_err)
     check(out.get("end") == want, f"name {label}: ends {out.get('end')!r} (want {want!r}; old status {want_status})")
     for i in range(len(entries)):

@@ -512,31 +512,6 @@ dta_set:
 ; file: the last record is 92 real bytes + 36 bytes of $00 (with the DTA pre-filled with $FF
 ; the tail still returns $00, so MSX-DOS zero-fills), code $00; the following read returns
 ; $01. The CP/M FCB sequential-I/O record model (MSX2 TH) supplies the record framing.
-; --- hkn_stamp: overwrite the located dir entry's 8.3 name, IN THIS ROM ------
-; The dir-entry layout is FAT12's published one (the 8.3 name is the entry's first 11 bytes
-; -- docs/archive/disk/spec-diskbasic-verbs.md, DIRENT_* in disk/equates.inc); read_sector /
-; write_sector take DE = logical sector, HL = buffer (basic/fat-prim-body.inc).
-; Clean-room: our own FAT12 engine throughout; no reference ROM byte is read.
-;
-;   in : FWR_DIRSEC / FWR_DIROFF -- where this ROM's fat_find found the old entry
-;        (hk_name); DISK_FCB_NAME -- the new 8.3 name
-;   out: CF = 0 stamped, CF = 1 a DSKIO failure (DISKOP_ERR carries the code)
-; The bare FWR_DIRSEC / FWR_DIROFF are this ROM's own cells (BDOS_DIRSEC / BDOS_DIROFF, not
-; main's aliased imports). The buffer is FAT_MBUF, where fat_find left the sector: the tag
-; (DIR_TAG) usually spares the read, as both references spare it.
-; Evidence: probes/disk/disk_probe_bdos.py, tools/gen_resident_abi.py.
-hkn_stamp:
-                ld      de,(FWR_DIRSEC)
-                call    rs_mbuf
-                ret     c
-                ld      hl,FAT_MBUF
-                ld      de,(FWR_DIROFF)
-                add     hl,de               ; HL -> the entry in the buffer
-                ex      de,hl               ; DE -> its 11-byte name field
-                ld      hl,DISK_FCB_NAME    ; source = the new 8.3 name, typed case:
-                call    cpy_up11            ; the entry is upper case
-                ld      de,(FWR_DIRSEC)
-                jp      fws_mbuf            ; its CF is our answer
 ; fmt_sec -- one sector of the track: sync, the ID mark ($F5 writes A1), C H R (set per
 ; track by fmt_track) N = 2, the CRC ($F7), gap 2, sync, the data mark, 512 fill bytes, the
 ; CRC, gap 3. 14 runs; read by address (dskfmt_body).

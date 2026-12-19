@@ -24,4 +24,10 @@
       ✅ **SLICE 1 (2026-12-19): KILL and COPY's old-destination removal are FDEL.** fat_delete gone (the chain freer
         stays in basic/fat-delete-body.inc for FDEL and FMAKE). KILL keeps its own mount first: FDEL answers a failed
         mount as no match, and KILL must say Disk offline. Room 510 -> 547 B. Suites green (25), tests 111.
-      ➡️ NEXT: slice 2, NAME on SFIRST + FREN.
+      ✅ **SLICE 2 (2026-12-19): NAME is a lookup, then FREN.** FREN's FCB is built on the stack (no new RAM): +1
+        the old name, +17 the new, both upper case. hkn_stamp and new_taken gone. Room 547 -> 548 B only: the
+        stack FCB and the answer mapping cost what the private stamp saved; the gain is one rename engine, with
+        FREN's wildcard rule. S15_wildnames (NAME with `?` / `*`) SAME as the CF-3300; namewp 68 on all four.
+        tests/test_hk_auto_name.py now runs NAME on a BASIC-like stack ($D000): the harness default ($F380) let
+        the frames overwrite the mount's cells at $F340-$F355.
+      ➡️ NEXT: slice 3, DSKF on GETALLOC.

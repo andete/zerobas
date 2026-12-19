@@ -113,20 +113,6 @@ ms_row:
                 push    hl
                 pop     ix
                 ret
-; new_taken -- is DISK_FCB_NAME (the NEW name) already in the directory? fat_find,
-; with FWR_DIRSEC / FWR_DIROFF (the OLD entry, which a rename then rewrites) kept.
-; Out: CF clear = taken; HL clobbered (POP and LD (nn),HL touch no flag).
-new_taken:
-                ld      hl, (FWR_DIRSEC)
-                push    hl
-                ld      hl, (FWR_DIROFF)
-                push    hl
-                call    ff_name
-                pop     hl
-                ld      (FWR_DIROFF), hl
-                pop     hl
-                ld      (FWR_DIRSEC), hl
-                ret
 ; bsv_chk -- BSAVE's range check, before the file is made: an end below the start, or a RAM save that starts
 ; below $8000 (a ,S save of VRAM may start anywhere), is Illegal function call, as the CF-3300 and the NMS 1200
 ; answer (evidence/AE_namescout.out). Returns when the range is good.
