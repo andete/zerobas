@@ -1412,8 +1412,8 @@ clr_f306:
 ; AF/BC/DE/HL, so IX (the FCB pointer, loaded once at entry) survives this extra call and
 ; is re-derived into DE for the real old-name find.
 ; fr_entry -- HL = a root-directory entry index -> HL = that entry in FAT_DBUF (its sector
-; read, FAT_DIRSEC = it; the read is skipped when FAT_DIRSEC already names it -- fat_find
-; and this keep the two together); Cy = past the root, or the read failed. Clobbers A, BC, DE.
+; read, FAT_DIRSEC = it; rs_mbuf skips the read when FAT_MBUF holds it, DIR_TAG); Cy = past the
+; root, or the read failed. Clobbers A, BC, DE.
 fr_entry:
                 push    hl
                 ld      b, 4
@@ -1428,13 +1428,9 @@ fre_shr:
                 scf
                 sbc     hl, de              ; Cy: past the root (sector >= FAT_FIRSTDATA)
                 jp      c, sh_no            ; pop hl / scf / ret (disk/kernel-sysstmt.asm; out of jr reach)
-                ld      hl, (FAT_DIRSEC)
-                sbc     hl, de              ; (Cy = 0: the `jr c` above)
-                jr      z, fre_have         ; already in FAT_MBUF
                 ld      (FAT_DIRSEC), de
-                call    rs_mbuf
+                call    rs_mbuf             ; (skipped when FAT_MBUF holds it: DIR_TAG)
                 jp      c, sh_no            ; pop hl / scf / ret (disk/kernel-sysstmt.asm; out of jr reach)
-fre_have:
                 pop     hl
                 ld      a, l
                 and     15

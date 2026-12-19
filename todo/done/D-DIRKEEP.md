@@ -1,6 +1,7 @@
-- [ ] **D-DIRKEEP — the directory sector kept from mount to mount, as both references: no re-read per operation**
+- [x] **D-DIRKEEP — the directory sector kept from mount to mount, as both references: no re-read per operation**
       🎚️ TIER 3 — speed (one disk revolution per CLOSE, FILES, KILL, NAME, OPEN after the first; BASIC and BDOS alike).
-      🙋 **NEEDS-JOOST** — a RAM cell (2 B, the tag "FAT_MBUF holds root sector N, clean"). FAT_DIRSEC cannot carry it:
+      ⚖️ **JOOST 2026-12-19: the cell is $F2ED-$F2EE** (listed free; on the references only their own disk ROM writes
+        there). Asked for: a RAM cell (2 B, the tag "FAT_MBUF holds root sector N, clean"). FAT_DIRSEC cannot carry it:
         it is also the root scan's cursor (dir_nextsec steps it before the read, and a scan that ends leaves it naming a
         sector it never read), and every operation resets it.
 
@@ -31,3 +32,19 @@
         FAT_DIRSEC skip then goes (the tag covers it).
       ➡️ NEXT: Joost's 2-byte RAM cell; then the design above, gated by both probes (AE_closedir: ours reads R0/8 once
         per mount; AE_dirtag: ours reads what the references read).
+      ✅ **DONE (2026-12-19).** DIR_TAG ($F2ED) names the sector FAT_MBUF holds as read; rs_mbuf (moved to
+        disk/kernel-errtext.asm) skips the read on a hit while the mount is kept (IMG_ST bit 0, which a full mount, a
+        swap, FORMAT, DSKO$, the $4010 writes and a failed transfer clear; the full mount reads sector 1 through
+        rs_mbuf before img_load sets the bit again). dtag_clr at every other writer of FAT_MBUF: the $4010 bounce,
+        CON's line cells, SFIRST's device entry and scratch half (dsm_p1_post), DSKI$ (the buffer is FWBUF),
+        fat_media's BPB fields, a failed write from it (fws_mbuf), and WRBLK's product (WRBLK_MULACC = WBUF + 500:
+        the first suite run caught it as two BDOSXG directory-image differences). KILL and NAME now patch the entry
+        in FAT_MBUF (fat_find left it there) instead of re-reading it into the data buffer; fr_entry's own
+        FAT_DIRSEC compare is gone.
+        AFTER (evidence/AE_closedir.out, AE_dirtag.out): CLOSE writes the held sector unread, FILES twice reads it
+        once, KILL after OPEN reads nothing, a CLOSE after FILES reads its sector then writes -- each as the
+        references; the 106-entry directory intact. tests/test_dir_tag.py (mutation-checked); tests 111/111,
+        diskbasic acceptance, BDOS acceptance, the disk and console probes, FORMAT, spec-live green.
+        Left as found (old ROM the same): doubled commands from the Lost Data re-issue; one extra W0/8 in closedir
+        phase 4; the R1/2 data pre-read at dirtag phase 6's CLOSE; our OPEN searches once where the references
+        search twice. SNEXT still reads per call (dsm_p1_pre's scratch half): DIR gains nothing yet.

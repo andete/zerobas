@@ -497,6 +497,7 @@ dev_seek:
                 scf
                 ret
 dsk_con:
+                call    dtag_clr            ; CON's line lives in FAT_MBUF
                 ld      (FAT_MBUF + 1), a   ; no line held
                 ld      hl, 512
                 ld      (RDBLK_BUFPOS), hl

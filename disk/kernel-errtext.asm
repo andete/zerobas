@@ -876,6 +876,7 @@ wrblk_finish:                              ; shared tail: dispatcher-flag rule, 
 ; keys, then an LF stored after the CR (dnb echoes it when it is delivered): +1 = keys + 2. Out: E = 0,
 ; HL = BDOS_BYTESLEFT + 3 := $80.
 dnb_line:
+                call    dtag_clr            ; the line goes over FAT_MBUF
                 ld      de, FAT_MBUF
                 ld      a, 125
                 ld      (de), a
@@ -944,6 +945,42 @@ fcb_rs:
 ; and fat_mount selects it. Across drives that is the swap prompt; on one logical drive the mount is kept, silent.
 hkc_other:      call    hkc_xch
                 jp      fat_mount
+; rs_mbuf -- logical sector DE into FAT_MBUF, the metadata buffer (directory sectors, the mount's
+; sector 1). The read is skipped when FAT_MBUF holds that sector already (DIR_TAG) and the mount is
+; kept (IMG_ST bit 0): a full mount, a swap, FORMAT, DSKO$ and the $4010 writes clear the bit, and the
+; full mount reads sector 1 through here before img_load sets it again, so a tag from another disk
+; never survives. Both references skip the same reads.
+; Out: Cy = 0, A = 0 held or read; Cy = 1 the read failed (A = the DSKIO code), no tag.
+; Evidence: evidence/AE_dirtag.out, evidence/AE_closedir.out.
+rs_mbuf:
+                ld      a, (IMG_ST)
+                rrca
+                jr      nc, rsm_rd          ; no kept mount: read
+                ld      hl, (DIR_TAG)
+                or      a
+                sbc     hl, de
+                jr      nz, rsm_rd
+                xor     a                   ; held: A = 0, Cy = 0, as a read's success
+                ret
+rsm_rd:
+                ld      (DIR_TAG), de
+                ld      hl, FAT_MBUF
+                call    read_sector
+                ret     nc
+; dtag_clr -- FAT_MBUF holds no disk sector any more (DIR_TAG := $FFxx). Keeps every register and flag.
+dtag_clr:
+                push    hl
+                ld      hl, DIR_TAG + 1
+                ld      (hl), $FF
+                pop     hl
+                ret
+; dw_char -- one byte of a device write (dw_con, disk/kernel.asm): E to the screen when the device in
+; P1_DEST + 1 is CON (0), else to the printer. BC, DE, HL kept by both.
+dw_char:
+                ld      a, (P1_DEST + 1)
+                or      a
+                jp      z, conout_body
+                jp      lstout_body
                 ds      $782B - $, $00
 ; --- contract bodies (stubs; filled in milestone 4; added as each veneer lands) ---
 ; k_47B2 -- faithful Random Block Read (tier2-m31-rdblk-randrecord-spec.md §3). The kernel's $27 RDBLK

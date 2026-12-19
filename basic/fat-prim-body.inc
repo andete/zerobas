@@ -33,6 +33,20 @@
 ; (FAT_DBUF). fatprim_write_sector: write HL's sector to DE (named so, because
 ; disk/kernel.asm has a write_sector of its own).
 ; Evidence: evidence/verbclock_run.out.
+    IF DISK_BUILD
+; In disk.rom FAT_MBUF is tagged (DIR_TAG, disk/equates.inc): rs_mbuf (disk/kernel-errtext.asm) skips
+; the read of the sector it already holds, and a failed write through it leaves no tag (it may follow
+; a patch, so the buffer is no longer the disk's sector).
+fws_mbuf:
+                ld      hl, FAT_MBUF
+                call    fatprim_write_sector
+                ret     nc
+                jp      dtag_clr
+fatprim_write_sector:
+                xor     a               ; drive 0 (ignored)
+                scf                     ; Cy = 1 = WRITE direction (MSX2 TH DSKIO)
+                jr      rw_go           ; (ld bc leaves Cy alone)
+    ELSE
 fws_mbuf:
                 ld      hl, FAT_MBUF
 fatprim_write_sector:
@@ -42,6 +56,7 @@ fatprim_write_sector:
 rs_mbuf:
                 ld      hl, FAT_MBUF    ; the metadata buffer
                 jr      read_sector
+    ENDIF
 rs_dbuf:
                 ld      hl, FAT_DBUF    ; the data buffer; falls into read_sector
 ; read_sector — read one logical sector into a buffer.

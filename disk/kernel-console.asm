@@ -42,6 +42,7 @@ hk_dski:
                 jp      nz, hkd_syn
                 call    hkd_chr             ; past `)`
                 push    hl
+                call    dtag_clr            ; the buffer is FAT_MBUF (FWBUF), the reference's own geometry
                 ld      hl, (DSKBUF_PTR)    ; HL = the buffer, DE = the sector
                 call    read_sector
                 call    hkd_chk             ; a failure raises its code
@@ -264,6 +265,7 @@ skip_as:
 ; word; no dskio runs during the fill). The CF-3300 put the entry at $4200 in that case, zerobas $FF.
 ;   pre:  in HL = the matched entry (kept)     post: clobbers A, BC, DE, HL
 dsm_p1_post:
+                call    dtag_clr            ; the found FCB was built in FAT_MBUF's other half
                 ld      hl, (DOS_DTAPTR)    ; the scratch
                 ld      de, (P1_DEST)       ; the real DTA
                 ld      (DOS_DTAPTR), de

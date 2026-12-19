@@ -28,15 +28,26 @@ fdl_marked:
                 ; --- mark the directory entry deleted ($E5) and write it back ---
                 ld      de, (FWR_DIRSEC)
                 push    de                  ; sector kept on the stack; the offset is added through BC
+    IF DISK_BUILD
+                call    rs_mbuf             ; the sector fat_find left in FAT_MBUF: no second read
+    ELSE
                 call    rs_dbuf             ; (fatprim_write_sector sets B / C itself)
+    ENDIF
                 pop     de
                 ret     c
                 ld      hl, (FWR_DIROFF)
+    IF DISK_BUILD
+                ld      bc, FAT_MBUF
+                add     hl, bc
+                ld      (hl), $E5           ; deleted-entry marker
+                call    fws_mbuf            ; Cy from the write; a failed one leaves FAT_MBUF untagged
+    ELSE
                 ld      bc, FAT_DBUF
                 add     hl, bc
                 ld      (hl), $E5           ; deleted-entry marker
                 ld      hl, FAT_DBUF
                 call    fatprim_write_sector ; Cy from the write (fat-prim-body.inc)
+    ENDIF
                 call    nc, ffr_first       ; only then the chain freed: a refused directory write leaves
                 jr      fdu_flush           ; the FAT image as it was; ret c / jp img_flush -- the freed
                                             ; chain goes out after the entry (the CF-3300's order)

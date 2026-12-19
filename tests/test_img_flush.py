@@ -135,12 +135,14 @@ def run():
           f"drive A patches: {log} (want []), IMG_ST ${img_st():02X} (want $81), image 5->{ent(img(), 5)}")
     check(ent(on_disk(1), 5) == 0, "... and the disk's FAT untouched")
 
-    # 3. the CF's order at a CLOSE: the entry, then copy 1, then copy 2
+    # 3. the CF's order at a CLOSE: the entry, then copy 1, then copy 2. Sector 7 is still in FAT_MBUF
+    # from case 1 and the mount is kept, so it is written unread, as both references write a held
+    # directory sector (evidence/AE_dirtag.out).
     m.poke(s["SECTOR_BUF"], b"\xA5" * 512)
     cpu = call("fat_dir_update")
     mbuf = bytes(m.mem[s["FAT_MBUF"]:s["FAT_MBUF"] + 512])
-    check(not carry(cpu) and log == [("R", 7), ("W", 7)] + FLUSH,
-          f"dirty fat_dir_update: {log} (want R7 W7, then {FLUSH})")
+    check(not carry(cpu) and log == [("W", 7)] + FLUSH,
+          f"dirty fat_dir_update: {log} (want W7 unread: the sector held, then {FLUSH})")
     check(img_st() == 0x01 and on_disk(1) == img() and on_disk(4) == img(),
           f"... IMG_ST ${img_st():02X} (want $01: clean), both copies == the image")
     check(mbuf == bytes(d["disk"][7]) and mbuf[26] == 5,

@@ -583,8 +583,7 @@ fw_q1:
                 add     hl, sp
                 call    ldir_11
                 ld      de, (FAT_DIRSEC)
-                ld      hl, FAT_MBUF
-                call    write_sector
+                call    fws_mbuf            ; (a failed write leaves FAT_MBUF untagged)
                 jr      c, fw_io
                 pop     hl
                 pop     de

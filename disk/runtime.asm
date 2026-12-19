@@ -661,13 +661,6 @@ dnb:
 dnb_ok:
                 or      a                   ; Cy = 0
                 ret
-; dw_char -- one byte of a device write (dw_con, disk/kernel.asm): E to the screen when the device in
-; P1_DEST + 1 is CON (0), else to the printer. BC, DE, HL kept by both.
-dw_char:
-                ld      a, (P1_DEST + 1)
-                or      a
-                jp      z, conout_body
-                jp      lstout_body
 bb_gtime:
                 ld      hl, 0               ; no clock: 00:00:00.00 (gtime_body's zeros)
 ; --- gtime_body - the $55DB GTIME canonical entry (M22a) -------------------------

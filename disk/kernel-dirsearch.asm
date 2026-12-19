@@ -159,6 +159,7 @@ sf_dev:
                 add     a, $FA
                 push    af                  ; the device code
                 push    hl
+                call    dtag_clr            ; the entry is built over FAT_MBUF
                 ld      hl, FAT_MBUF
                 ld      de, FAT_MBUF + 1
                 ld      bc, 31
@@ -371,6 +372,7 @@ dskio_route:
                 ld      iy, FDC_STATUS + $4000
                 ret
 drt_bnc:
+                call    dtag_clr            ; the bounce overwrites FAT_MBUF
                 push    hl
                 ld      hl, FAT_MBUF
                 ld      (FDC_DEST), hl

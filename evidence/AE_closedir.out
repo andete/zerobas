@@ -31,3 +31,15 @@
   7 FILES,3 s,FILES R0/2 R0/2 R0/3 R0/4 R0/8 R0/2 R0/2 R0/3 R0/4 R0/8
   8 KILL between   R0/2 R0/2 R0/3 R0/4 R0/4 R0/8 W0/8 R0/8 R0/8 W0/8 W0/2 W0/3 W0/4 W0/5 W0/6 W0/7 R0/8 W1/2 R0/8 W0/8 W0/2 W0/3 W0/4 W0/5 W0/6 W0/7
   9 DSKF between   R0/2 R0/2 R0/3 R0/4 R0/8 W0/8 W2/7 W2/7 R0/8 W0/8 W0/2 W0/3 W0/4 W0/4 W0/5 W0/6 W0/7
+
+# AFTER D-DIRKEEP (513637729 + the DIR_TAG change; python3 -u evidence/closedir_probe.py, zerobas rows; the references' rows unchanged):
+== zerobas: finished=True
+  1 one line       R0/2 R0/2 R0/3 R0/4 R0/4 R0/8 W0/8 W1/2 W0/8 W0/2 W0/2 W0/2 W0/3 W0/4 W0/5 W0/6 W0/7
+  2 3 s pause      R0/2 R0/2 R0/3 R0/4 R0/8 W0/8 W1/4 W0/8 W0/2 W0/3 W0/4 W0/5 W0/6 W0/7
+  3 FILES between  R0/2 R0/2 R0/3 R0/4 R0/4 R0/8 W0/8 W1/6 W0/8 W0/2 W0/2 W0/2 W0/3 W0/4 W0/5 W0/6 W0/7
+  4 another file   R0/2 R0/2 R0/3 R0/4 R0/8 W0/8 W0/8 W0/8 W1/8 W0/8 W0/2 W0/3 W0/4 W0/5 W0/6 W0/6 W0/7 W2/1 W0/8 W0/2 W0/3 W0/4 W0/5 W0/6 W0/7
+  5 2 KB of data   R0/2 R0/2 R0/3 R0/4 R0/8 W0/8 W2/3 W2/4 W2/5 W2/6 W0/8 W0/2 W0/3 W0/4 W0/5 W0/6 W0/7
+  6 FILES twice    R0/2 R0/2 R0/3 R0/4 R0/8
+  7 FILES,3 s,FILES R0/2 R0/2 R0/3 R0/4 R0/8 R0/2 R0/2 R0/3 R0/4 R0/8
+  8 KILL between   R0/2 R0/2 R0/3 R0/4 R0/8 W0/8 W0/8 W0/2 W0/3 W0/4 W0/5 W0/6 W0/7 W1/2 W0/8 W0/2 W0/3 W0/4 W0/5 W0/6 W0/7
+  9 DSKF between   R0/2 R0/2 R0/3 R0/4 R0/8 W0/8 W2/7 W0/8 W0/2 W0/3 W0/4 W0/5 W0/6 W0/7

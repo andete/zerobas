@@ -411,9 +411,6 @@ fat_geom_read:
 ; rd_mbuf: read logical sector DE into FAT_MBUF (fat_geom_read's sector).
 rd_mbuf:
                 jp      rs_mbuf
-; wsb_hl: write SECTOR_BUF to logical sector DE (hkn_stamp's tail: FAT_DBUF is SECTOR_BUF).
-wsb_hl:
-                ld      hl, SECTOR_BUF
 ; write_sector -- one sector from HL to logical sector DE of drive A. 📍 D-DISKROOM (2026-11-25): moved here from
 ; the $5E10..$5FE5 region (disk/kernel.asm), which needed the bytes for bt_keep's HIMEM reset; 10 B -> 8 B.
 write_sector:
@@ -428,6 +425,7 @@ fgr_media:
 ; written (own choice: no media ID, so the boot sector's BPB is the only clue).
 ; Trashes AF, BC, DE, HL.
 fat_media:
+                call    dtag_clr            ; the BPB fields may be written over FAT_MBUF
                 ld      a, (FAT_MBUF)
                 ld      hl, FAT_MBUF + 11
                 sub     $F8
@@ -609,6 +607,7 @@ bd_step7:
 ; Evidence: evidence/seqmix_run3.out.
 wrblk_mul_rr_rs:
                 call    wmr_core
+                call    dtag_clr            ; the product goes over FAT_MBUF's tail
                 ld      (WRBLK_MULACC), hl
                 ld      (WRBLK_MULACC + 2), de
                 ret

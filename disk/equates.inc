@@ -302,7 +302,12 @@ BDOS_SRCHIDX    equ     $F2FE   ; runtime dir-search cursor (word)
 DOS_DTAPTR      equ     $F23D   ; disk work-area current-DTA cache (word, LE)
 ; FAT12 working scratch (transient within a single call)
 FAT_PARITY      equ     $F2EC   ; nonzero = odd cluster, 0 = even (FAT12 nibble pack; fat_write_fat_entry's) (1 B)
-; An FAT entry is addressed in the image, FAT_IMG + cluster * 3 / 2; $F2ED-$F2F0 are free.
+; An FAT entry is addressed in the image, FAT_IMG + cluster * 3 / 2; $F2EF-$F2F0 are free.
+; DIR_TAG -- the logical sector FAT_MBUF holds as read from the disk, so a root-directory read of the same
+; sector is skipped, as both references skip it; $FFxx = none. Set by rs_mbuf; cleared by every other
+; writer of FAT_MBUF and a failed read or write through it; trusted only while IMG_ST bit 0 holds.
+; Evidence: evidence/AE_dirtag.out, evidence/AE_closedir.out.
+DIR_TAG         equ     $F2ED   ; (2 B, word)
 ; FAT_IMG -- the mounted disk's whole FAT (copy 0), read by fat_mount (img_load) at every mount: the CF-3300's
 ; drive-A image place, sized for its largest FAT, 3 sectors. A FAT over 3 sectors is refused
 ; at the mount (the CF never reads one). Every FAT read and patch is here. A patch marks drive A's image dirty
@@ -501,11 +506,9 @@ WRBLK_CURSEC    equ     $F2CB   ; word: sector-in-file the iterator currently si
 ; FAT allocator: allocation starts from the caller's last cluster, as the CF-3300's,
 ; so there is no allocation-hint cell (fat_alloc_cluster is reached from
 ; WRBLK/WRSEQ/create-then-write).
-; The one-shot RR*RS size multiply (wrblk_mul_rr_rs) runs AFTER fat_find's SECTOR_BUF
-; scan and BEFORE fat_dir_update's own WBUF read/write -- no fat_alloc_cluster/
-; fat_write_fat_entry call happens during the multiply itself, so WBUF's tail is safe,
-; transient scratch for it (WBUF is a full 512-byte sector buffer with ample unused
-; tail at any instant it is not mid-I/O).
+; The one-shot RR*RS size multiply (wrblk_mul_rr_rs) keeps its product in WBUF's tail: no
+; fat_alloc_cluster / fat_write_fat_entry call happens during the multiply, and the multiply
+; drops the held-sector tag first (dtag_clr), so the next directory read of that sector reads it.
 WRBLK_MULACC    equ     WBUF + 500  ; 32-bit product accumulator (LE)
 
 ; FCB / directory-entry field offsets (Microsoft FAT spec §3.4; MSX2 TH FCB).

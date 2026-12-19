@@ -522,21 +522,21 @@ dta_set:
 ;        (hk_name); DISK_FCB_NAME -- the new 8.3 name
 ;   out: CF = 0 stamped, CF = 1 a DSKIO failure (DISKOP_ERR carries the code)
 ; The bare FWR_DIRSEC / FWR_DIROFF are this ROM's own cells (BDOS_DIRSEC / BDOS_DIROFF, not
-; main's aliased imports), and the buffer is FAT_DBUF, never FSECTOR_BUF: the wrong spelling
-; assembles cleanly and reads or writes the wrong place.
+; main's aliased imports). The buffer is FAT_MBUF, where fat_find left the sector: the tag
+; (DIR_TAG) usually spares the read, as both references spare it.
 ; Evidence: probes/disk/disk_probe_bdos.py, tools/gen_resident_abi.py.
 hkn_stamp:
                 ld      de,(FWR_DIRSEC)
-                call    rs_dbuf
+                call    rs_mbuf
                 ret     c
-                ld      hl,FAT_DBUF
+                ld      hl,FAT_MBUF
                 ld      de,(FWR_DIROFF)
                 add     hl,de               ; HL -> the entry in the buffer
                 ex      de,hl               ; DE -> its 11-byte name field
                 ld      hl,DISK_FCB_NAME    ; source = the new 8.3 name, typed case:
                 call    cpy_up11            ; the entry is upper case
                 ld      de,(FWR_DIRSEC)
-                jp      wsb_hl              ; HL = FAT_DBUF, write_sector: its CF is our answer
+                jp      fws_mbuf            ; its CF is our answer
 ; fmt_sec -- one sector of the track: sync, the ID mark ($F5 writes A1), C H R (set per
 ; track by fmt_track) N = 2, the CRC ($F7), gap 2, sync, the data mark, 512 fill bytes, the
 ; CRC, gap 3. 14 runs; read by address (dskfmt_body).

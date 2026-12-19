@@ -22,7 +22,8 @@ LINES = ['FOR T=0 TO 2500:NEXT',
          'POKE &HD000,1:FILES:POKE &HD000,2:OPEN "F40.DAT" FOR APPEND AS 1:POKE &HD000,3:CLOSE 1:POKE &HD000,0',
          'POKE &HD000,4:OPEN "F40.DAT" FOR APPEND AS 1:PRINT#1,"Z":POKE &HD000,5:FILES:POKE &HD000,6:CLOSE 1:POKE &HD000,0',
          'CLS:PRINT "[DONE]"']
-for side, m, base in (("CF-3300", "National_CF-3300", 0x7FB8), ("VG-8020+NMS1200", "Philips_VG_8020_NMS1200", 0x7FF8)):
+for side, m, base in (("CF-3300", "National_CF-3300", 0x7FB8), ("VG-8020+NMS1200", "Philips_VG_8020_NMS1200", 0x7FF8),
+                      ("zerobas", os.environ.get("ZEROBAS_BASIC_MACHINE", "C-BIOS_MSX1_EU_REPACK_DISK"), 0x7FB8)):
     log = probe_tmp.tmp(f"dirtag_{m}.txt")
     if os.path.exists(log):
         os.unlink(log)
