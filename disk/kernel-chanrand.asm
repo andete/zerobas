@@ -205,6 +205,45 @@ fmt_basic:
                 ld      c,l
                 pop     hl
                 jp      fmt_dlg
+; din_fetch -- A = an INPUT channel's next record byte, +6 moved onto it; at the record's last index (255, or
+; (size - 1) mod 256 once the random record has reached the size: the file's last record) the next record is
+; loaded first (din_fill, disk/fat.asm). CF = none (the end, a failed read). In HL = the block's +3 (din_peek's
+; lookup, so a byte costs one). IX = the row. Clobbers BC, DE, HL.
+; +6 is the index of the last byte fetched, as on the CF-3300.
+din_fetch:
+                inc     hl
+                inc     hl
+                inc     hl                  ; HL = +6, the index
+                call    rr_at_size          ; Z = the file's last record (kernel-errtext.asm)
+                ld      c, 255
+                jr      nz, dft_cmp
+                ld      c, (ix+16)
+                dec     c                   ; its last index: (size - 1) mod 256
+dft_cmp:
+                ld      a, (hl)
+                cp      c
+                jr      z, dft_fill
+                inc     a
+                ld      (hl), a
+dft_get:
+                inc     hl
+                inc     hl
+                inc     hl                  ; HL = +9, the record
+                add     a, l
+                ld      l, a
+                jr      nc, dft_nc
+                inc     h
+dft_nc:
+                ld      a, (hl)
+                or      a                   ; CF clear
+                ret
+dft_fill:
+                push    hl
+                call    din_fill            ; the next record, +6 = 0
+                pop     hl
+                ret     c
+                xor     a                   ; index 0
+                jr      dft_get
                 ds      $5C11 - $, $00
 ; k_5C11 -- a CF-3300 disk-kernel address that software calls: ROBOCOP.DSK's boot code CALSLTs $5C11
 ; (IY $87) with A $F1, BC 0, DE $8780, HL $8680. There it returns with no effect our own calls

@@ -506,9 +506,11 @@ ch_dropall:
 ms_inds:
                 ei                          ; a refill is sector I/O
                 call    ms_row
-                call    din_peek
-                call    nc,din_take
-                jr      nc,msi_out
+                call    din_peek            ; HL = the held byte's cell
+                jr      c,msi_z
+                ld      (hl),0              ; consumed (din_take's work, without a second lookup)
+                jr      msi_out
+msi_z:
                 ld      a,$1A
                 scf
 msi_out:

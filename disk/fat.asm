@@ -499,14 +499,15 @@ din_open_fcb:
                                             ; 255 retries the fill)
 ; din_peek -- A = the row's next byte, NOT consumed, CF clear; CF set when there
 ; is none (the end, a failed read) or it is a Ctrl-Z (which stays held, so a second
-; read still meets it). IX = the row (kept). Clobbers BC, DE, HL.
+; read still meets it). IX = the row (kept). Out HL = the held byte's cell (block+3), so a caller consumes
+; it with ld (hl),0 and no second lookup of the block. Clobbers BC, DE.
 din_peek:
                 call    din_held            ; HL = &block+3
                 ld      a, (hl)
                 or      a
                 jr      nz, dpk_have        ; a byte is held
                 push    hl
-                call    din_fetch           ; A = the next byte, CF = none
+                call    din_fetch           ; A = the next byte, CF = none (from the block at HL)
                 pop     hl
                 ret     c
                 ld      (hl), a             ; held ($00 stays "none": a NUL read ahead is lost, as the CF-3300)
@@ -539,10 +540,10 @@ din_take:
 
 ; din_held -- HL = &block+3, the read-ahead byte. Clobbers A.
 din_held:
-                call    dout_pos
-                dec     hl
-                dec     hl
-                dec     hl
+                call    dout_blk
+                inc     hl
+                inc     hl
+                inc     hl
                 ret
 
 ; (din_fetch: disk/pageenv.asm; rr_at_size: kernel-errtext.asm)
