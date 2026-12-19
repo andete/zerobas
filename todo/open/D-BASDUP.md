@@ -21,4 +21,7 @@
       ⚠️ Speed is the bar where it applies: LOAD's direct full-sector reads are fast; an RDBLK LOAD must still
         match the CF-3300's time (D-BLOADSPEED, D-INPUTSPEED). The CF-3300's few RDBLK calls per LOAD say it reads
         in large blocks, not per sector.
-      ➡️ NEXT: slice 1, KILL on FDEL.
+      ✅ **SLICE 1 (2026-12-19): KILL and COPY's old-destination removal are FDEL.** fat_delete gone (the chain freer
+        stays in basic/fat-delete-body.inc for FDEL and FMAKE). KILL keeps its own mount first: FDEL answers a failed
+        mount as no match, and KILL must say Disk offline. Room 510 -> 547 B. Suites green (25), tests 111.
+      ➡️ NEXT: slice 2, NAME on SFIRST + FREN.

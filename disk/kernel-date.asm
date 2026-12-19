@@ -458,7 +458,8 @@ hkc_rdd:        push    hl                  ; [the end of what was read]
                 ld      a,(FWR_BYTES+3)
                 or      a
                 jr      z,hkc_made
-                call    fat_delete          ; an old destination; Cy = 1 "none" is fine
+                ld      de,DISK_FCB_NAME-1
+                call    fdel_body           ; an old destination (FDEL); none is fine
                 ld      hl,DISK_FCB_NAME
                 call    fat_dir_create
                 jr      c,hkc_e2

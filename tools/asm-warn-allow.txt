@@ -4,7 +4,6 @@
 # (make deadcode). The list only shrinks: asm-warn-check refuses an entry that no longer warns. A new warning is
 # fixed, or added here with a reason in the commit.
 # Since 2026-12-09 an unused EQU in an .inc file is accepted without an entry (tools/asm_warnings.py).
-disk basic/fat-delete-body.inc unused fdl_marked
 disk basic/fat-prim-body.inc unused dc_result
 disk driver.asm unused close_read
 disk driver.asm unused fdc_restore

@@ -20,7 +20,8 @@ hk_kill:
                 ; name (may raise 13 / 56 / 62); hkn_done ends the statement.
                 call    fb_fname            ; DISK_FCB_NAME; HL = the text past the name
                 push    hl                  ; hkn_done's slot: the cursor
-                ; Runs on this ROM's fat_mount / fat_delete; the buffer is `FAT_DBUF`, not `FSECTOR_BUF`.
+                ; The delete is the kernel's FDEL, as the CF-3300's KILL (evidence/AE_basdup.out). The mount
+                ; first keeps a disk-offline KILL answering `Disk offline`: FDEL answers a failed mount as no match.
                 call    fat_mount
                 ld      a,2                 ; mount / DSKIO error -> disk_error
                 jr      c,hkk_done
@@ -28,24 +29,16 @@ hk_kill:
 ; output or input, live or saved channel, and through a wildcard (CF-3300). Returned as DISKOP_ERR + status 2.
                 call    hkk_open_check      ; CF=1: an open file matches the pattern
                 jr      c,hkn_open          ; File still open: NAME's arm
-                ld      c,0                 ; C = deleted-any flag
-hkk_loop:
-                push    bc
-                call    fat_delete          ; frees + $E5-marks the first match
-                pop     bc
-                jr      c,hkk_end           ; no (further) match -> stop
-                ld      c,1                 ; deleted at least one
-                jr      hkk_loop
-hkk_end:
-                ld      a,c
+                ld      de,DISK_FCB_NAME-1  ; the drive byte, then the name: all FDEL reads
+                call    fdel_body           ; every match: A = 0 deleted, $FF none, 2 an I/O error
+                inc     a                   ; -> 1 / 0 / 3
+                cp      3
+                jr      nz,hkk_done
+                dec     a                   ; the I/O error: 2
 hkk_done:
                 ; The disposition goes to hkn_done in A and is decoded there. DISKOP_STATUS is shared with main's
 ; FAT primitives, so it is not pre-set (NAME would answer `Syntax error` at an empty drive).
                 jr      hkn_done            ; 0 none matched / 1 deleted / 2 mount error or open file
-
-; fat_delete answers Cy = 1 for not found, mount and I-O error alike, so a DSKIO failure after the
-; mount would read as ERR 53. hk_kill mounts separately first, which keeps a disk-offline KILL
-; answering `Disk offline`.
 
 ; --- hk_name: NAME's body, run in the disk ROM (MSX2 TH hook; disk/docs/hooks/H.NAME.md) ---
 ;

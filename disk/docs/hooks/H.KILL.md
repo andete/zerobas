@@ -27,11 +27,13 @@ The name may contain `?` and `*`; every match is deleted. The disk ends byte for
 
 ## Our implementation
 
-`hk_kill` in [disk/kernel-filecmd.asm](../../kernel-filecmd.asm).
+`hk_kill` in [disk/kernel-filecmd.asm](../../kernel-filecmd.asm). After the open-file check it deletes through the
+kernel's [FDEL](../bdos/FDEL.md), every match of a wildcard in one call, as the CF-3300's KILL enters FDEL and nothing
+else. It mounts first, so a missing disk answers `Disk offline`: FDEL alone would read that as no match.
 
 ## Evidence
 
-[the KILL page, with its measurements](https://github.com/andete/zerobas/blob/62bf6fe9a651/docs/keywords/KILL.md) · [a write-protected disk](https://github.com/andete/zerobas/blob/db54050efffc/scratchpad/AE_openfailclose.out)
+[the KILL page, with its measurements](https://github.com/andete/zerobas/blob/62bf6fe9a651/docs/keywords/KILL.md) · [a write-protected disk](https://github.com/andete/zerobas/blob/db54050efffc/scratchpad/AE_openfailclose.out) · [the kernel calls per statement](../../../evidence/AE_basdup.out)
 
 ## Not yet measured
 

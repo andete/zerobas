@@ -203,11 +203,10 @@ st_de:
                 ; resolves any path containing "/" from the repo root, so a "../" path would silently drop
                 ; the body from the disk closure.
                 include "basic/fat-prim-body.inc"
-                ; --- fat_delete, for the KILL loop below ----------------
-                ; (disk/docs/overview/fat-engine.md) Its callees (fat_mount, fat_find, fat_next_cluster, fat_write_fat_entry,
-                ; read_sector, fatprim_write_sector) are all in the block above.
+                ; --- the chain freer: ff_free, ffr_first, fat_free_chain -------
+                ; (disk/docs/overview/fat-engine.md) Its callees (fat_find, fat_next_cluster, fwfe_zero) are in
+                ; the block above.
                 include "basic/fat-delete-body.inc"
-
                 ; --- the FAT STREAM layer, the primitives' caller ----
                 ; (disk/docs/overview/fat-engine.md) The tokenised LOAD loop calls fat_io_getbyte once per
                 ; byte, and an inter-slot crossing per byte costs 1.72x the whole load, so the stream layer

@@ -41,7 +41,8 @@ A hidden, system or directory entry is deleted only when the drive byte has bit 
 ## Our implementation
 
 `fdel_body` in [disk/kernel-dirsearch.asm](../../kernel-dirsearch.asm). It marks and writes the entry, then frees
-the clusters in the RAM FAT image and writes that. BASIC's KILL (`fat_delete`) keeps the same order.
+the clusters in the RAM FAT image and writes that. BASIC's KILL and COPY's removal of an old destination call it too,
+as the CF-3300's Disk BASIC calls its FDEL ([the kernel calls per statement](../../../evidence/AE_basdup.out)).
 
 **Kernel entry:** $436C, the page-1 address the MSX-DOS kernel calls for this function; it stays fixed ([index by address](../index-by-address.md)).
 
