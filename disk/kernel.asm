@@ -221,26 +221,22 @@ set_hl_first:                               ; (dk_clus: HL = FWR_FIRST)
                 ret
 
 ; ms_bins -- H.BINS, SAVE tokenised. Contract: disk/docs/hooks/H.BINS.md. The file is $FF, then the text from
-; TXTTAB up to VARTAB (its $0000 end link included). HL kept.
+; TXTTAB up to VARTAB (its $0000 end link included): two WRBLKs, as the CF-3300's. On a full disk the marker's
+; write has stamped a 1-byte file, as the CF-3300's (evidence/AE_diskfullstamp.out). HL kept.
 ms_bins:
                 ei
                 push    hl
                 ld      hl,(PTRFIL)
                 call    ms_row
                 ld      a,$FF               ; the tokenised file's marker
-                ld      hl,(TXTTAB)
-msb_lp:
-                push    hl
                 call    dout_put
-                pop     hl
-                ld      de,(VARTAB)
+                call    wr_head             ; the marker alone, one WRBLK
+                ld      de,(TXTTAB)
+                ld      hl,(VARTAB)
                 or      a
                 sbc     hl,de
-                add     hl,de
-                ld      a,(hl)
-                inc     hl
-                jr      c,msb_lp
-                call    msc_fin
+                call    wr_blk              ; the text, one WRBLK straight from TXTTAB
+                call    msc_ent
                 call    ms_close
                 pop     hl
                 jp      ms_iy2              ; BASIC's return word: past its own code for a device it lacks

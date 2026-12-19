@@ -232,18 +232,22 @@ dout_put:
 dout_write:
                 push    hl                  ; [the count]
                 call    rnd_rec             ; HL = the record (dout_pos +3)
-                ld      (DOS_DTAPTR), hl
+                ex      de, hl
                 pop     hl
+; wr_blk -- the same write from DE instead of the record: SAVE's text and BSAVE's RAM go out in one WRBLK each,
+; as the CF-3300's (evidence/AE_basdup.out: SAVE 2 WRBLKs, the marker then the text).
+wr_blk:
+                ld      (DOS_DTAPTR), de
                 push    ix
                 pop     de
                 call    wrblk_body          ; A = 0 written, 1 full (nothing written), 2 I/O; IX = the FCB
                 or      a
                 ret     z
                 dec     a
-                jr      nz, dwr_fail        ; I/O: the driver's code is pending
+                jp      nz, dwr_fail        ; I/O: the driver's code is pending
                 ld      a, 66               ; Disk full
                 ld      (DISKOP_ERR), a
-                jr      dwr_fail
+                jp      dwr_fail
 dwr_szcmp:                                  ; (wrrnd_extend's compare too: A:HL = the new size, A = 0)
                 ld      c, a                ; C:HL = the random record
                 ld      e, (ix+16)
@@ -300,23 +304,6 @@ wrblk_fcbstate:
                 ld      (BDOS_DIRSEC), de
                 ld      (BDOS_DIROFF), hl
                 ret                         ; CF = 0: hl_x32 of an index below 16 does not carry
-; dwr_fail -- a record write failed. SAVE ,A's file (FCB #0) on a full disk keeps what is already on it:
-; the CF-3300 stamps the file with the records that fit (measured), from FCB #0, whose size is the records
-; written. Any other failure raises with the chain kept: the file is still open.
-; Evidence: evidence/savefull_run.out.
-dwr_fail:
-                ld      a,(DISKOP_ERR)
-                cp      66
-                scf                         ; (hkd_chk raises when CF = 1)
-                jp      nz,hkd_chk
-                call    dout_slot0
-                push    ix
-                pop     de
-                or      a
-                sbc     hl,de
-                call    z,bdos_close        ; FCB #0 only, not a numbered file (DE = it; its DSKIO clears the code)
-                ld      a,66
-                jp      hk_err_exit
 
 root_pos_ix:
                 ld      a, (ix+25)
@@ -566,7 +553,6 @@ msc_out:
                 call    ms_row
                 ld      a,$1A               ; CP/M text EOF
                 call    dout_put
-msc_fin:
                 call    dout_part           ; the partial last record (none: the Ctrl-Z filled it)
                 jr      msc_ent
 msc_rnd:

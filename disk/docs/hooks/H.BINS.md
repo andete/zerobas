@@ -29,12 +29,16 @@ None measured.
 
 ## Our implementation
 
-`ms_bins` in [disk/kernel-hooks.asm](../../kernel-hooks.asm).
+`ms_bins` in [disk/kernel.asm](../../kernel.asm). As the CF-3300's Disk BASIC: two random block writes
+([WRBLK](../bdos/WRBLK.md)), the $FF marker alone, then the whole text straight from TXTTAB; then FCLOSE.
+
+A SAVE that fills the disk raises 66 (Disk full) and leaves the file holding only the $FF, on both
+([the files left](../../../evidence/AE_diskfullstamp.out)). A 3.5 KB SAVE takes 1.80 s, the CF-3300's 3.60 s
+([the times](../../../evidence/AE_savespeed.out)).
 
 ## Differences
 
-- A SAVE that fills the disk: both raise 66 (Disk full), but the CF-3300's file then holds only the $FF, ours the
-  first 1 KB of the program. Tracked as D-DISKFULLSTAMP.
+None measured.
 
 ## Evidence
 

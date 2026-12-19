@@ -6,7 +6,7 @@ technical rulings) are in [docs/roadmap.md](docs/roadmap.md); the history in [to
 archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `python3 tools/todo_items.py --new` /
 `--close`; cite an item by its file, never by a line of this page.
 
-## Open (185)
+## Open (184)
 
 ### TIER 1 (17)
 
@@ -49,9 +49,8 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [ ] **D-CBIOS033PIN — Move the C-BIOS pin from c0c0b31 (prepare-0.33) to the 0.33 release (980fd2c)** -> [D-CBIOS033PIN](todo/open/D-CBIOS033PIN.md) <!-- item:open/D-CBIOS033PIN -->
 - [ ] **D-STRPTRDAC — The reference keeps the current string result at DAC+2; zerobas keeps STRPTR apart** -> [D-STRPTRDAC](todo/open/D-STRPTRDAC.md) <!-- item:open/D-STRPTRDAC -->
 
-### TIER 5 (8)
+### TIER 5 (7)
 
-- [ ] **D-DISKFULLSTAMP — A BSAVE / SAVE that fills the disk leaves 1 KB of data; the CF-3300 leaves the header** -> [D-DISKFULLSTAMP](todo/open/D-DISKFULLSTAMP.md) <!-- item:open/D-DISKFULLSTAMP -->
 - [ ] **LOAD has cells of its own and the reference's loop is per sector; the built slice is the wrong shape** -> [X-STEP-9-RE-OPENED-WITH-AN](todo/open/X-STEP-9-RE-OPENED-WITH-AN.md) <!-- item:open/X-STEP-9-RE-OPENED-WITH-AN -->
 - [ ] **D-ASCTAPESPD — An ASCII BASIC tape's load (RUN"CAS:") and SAVE ,A against the VG-8020's speed** -> [D-ASCTAPESPD](todo/open/D-ASCTAPESPD.md) <!-- item:open/D-ASCTAPESPD -->
 - [ ] **There is no single RAM map, and that makes every RAM question expensive** -> [X-THERE-IS-NO-SINGLE-RAM-MAP](todo/open/X-THERE-IS-NO-SINGLE-RAM-MAP.md) <!-- item:open/X-THERE-IS-NO-SINGLE-RAM-MAP -->
@@ -223,8 +222,9 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [ ] **Standing budget: spend up to 20 B of main page 1 on a measured divergence without asking** -> [X-STANDING-BUDGET-JOOST-2026-09-09](todo/open/X-STANDING-BUDGET-JOOST-2026-09-09.md) <!-- item:open/X-STANDING-BUDGET-JOOST-2026-09-09 -->
 - [ ] **The negative-EXP deviation is wider than §12.9 recorded, and it is deliberate** -> [X-THE-NEGATIVE-EXP-DEVIATION-IS-WIDER](todo/open/X-THE-NEGATIVE-EXP-DEVIATION-IS-WIDER.md) <!-- item:open/X-THE-NEGATIVE-EXP-DEVIATION-IS-WIDER -->
 
-## Done (212)
+## Done (213)
 
+- [x] **D-DISKFULLSTAMP — A BSAVE / SAVE that fills the disk leaves 1 KB of data; the CF-3300 leaves the header** -> [D-DISKFULLSTAMP](todo/done/D-DISKFULLSTAMP.md) <!-- item:done/D-DISKFULLSTAMP -->
 - [x] **D-BLOADSPEED — BLOAD about 2.4x and BSAVE about 1.3x slower than the CF-3300: one revolution per sector** -> [D-BLOADSPEED](todo/done/D-BLOADSPEED.md) <!-- item:done/D-BLOADSPEED -->
 - [x] **D-DIRZERODISK — FILES / DIR on an unformatted (all-zero) disk say File not found; the references a disk error** -> [D-DIRZERODISK](todo/done/D-DIRZERODISK.md) <!-- item:done/D-DIRZERODISK -->
 - [x] **D-DIRKEEP — the directory sector kept from mount to mount, as both references: no re-read per operation** -> [D-DIRKEEP](todo/done/D-DIRKEEP.md) <!-- item:done/D-DIRKEEP -->

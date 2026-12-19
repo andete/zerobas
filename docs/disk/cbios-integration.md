@@ -215,11 +215,10 @@ and entries):
   FIELD / LSET / RSET, LOAD / SAVE / MERGE, BSAVE / BLOAD, KILL / NAME / COPY, FILES, DSKF, DSKI$ / DSKO$, the
   disk error texts 60-71);
 - CALL SYSTEM writes and closes the open files first; a channel writes each sector once, whole; LOAD and BLOAD
-  read with the kernel's RDBLK, as the CF-3300's Disk BASIC.
+  read with the kernel's RDBLK, SAVE and BSAVE write with its WRBLK, as the CF-3300's Disk BASIC (each faster than
+  the CF-3300's).
 
-Known differences, all Disk BASIC: BSAVE about 1.3x slower than the CF-3300; the file a BSAVE / SAVE leaves on a full disk
-([D-DISKFULLSTAMP](../../todo/open/D-DISKFULLSTAMP.md)); FIELD on `LPT:`'s error number
-([D-LPTFIELD](../../todo/open/D-LPTFIELD.md)).
+Known differences, all Disk BASIC: FIELD on `LPT:`'s error number ([D-LPTFIELD](../../todo/open/D-LPTFIELD.md)).
 
 ## Since cbios-disk-rom-1
 

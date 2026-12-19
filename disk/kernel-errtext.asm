@@ -490,6 +490,45 @@ dsel_keep:
 hkn_nf:
                 xor     a                   ; 0 = old file not found -> ERR 53
                 jp      hkn_done
+; (BSAVE and BLOAD's H.PARD divert, disk/kernel-binio.asm.)
+; mpd_div -- A = the drive. When BASIC's slot 3 is the word BSAVE's or BLOAD's name parse returns to (the call,
+; not the statement: a THEN clause or a nested call is told apart as on the reference), it := BSV_STUB, a CALLF
+; to bsv_go. Called from ms_pard with one word pushed (so the handler's entry SP is 8 above this routine's
+; after its two pushes). HL, DE kept.
+; Evidence: evidence/AE_pardret_ref.out, evidence/AE_pardcaller_ref.out.
+mpd_div:
+                push    hl
+                push    de
+                ld      (BSV_DRV),a
+                ld      hl,8+6+6+1          ; the handler's entry SP, the inter-slot frame, slots 0..2, high byte
+                ld      a,(HOOK_SLOT)
+                rla
+                jr      nc,mdv_n
+                ld      l,8+14+6+1          ; the frame of an expanded slot
+mdv_n:
+                add     hl,sp
+                ld      a,(hl)
+                cp      HO_BSAVE_RET >> 8   ; BLOAD's word has the same high byte
+                jr      nz,mdv_out
+                dec     hl
+                ld      a,(hl)
+                sub     HO_BLOAD_RET & $FF  ; BLOAD: 0
+                jr      z,mdv_ok
+                cp      (HO_BSAVE_RET - HO_BLOAD_RET) & $FF
+                jr      nz,mdv_out          ; BSAVE: $CC, bit 7 set and bits 0, 1 (,R ,S) clear
+mdv_ok:
+                ld      (BSV_FL),a
+                ld      de,BSV_STUB
+                ld      (hl),e
+                inc     hl
+                ld      (hl),d
+                ex      de,hl
+                ld      de,bsv_go
+                call    install_hook        ; RST 30h / this ROM's slot / bsv_go / RET
+mdv_out:
+                pop     de
+                pop     hl
+                ret
                 ds      $75A5 - $, $00
                 ret                     ; $75A5: a kernel entry with no body: returns at once
 

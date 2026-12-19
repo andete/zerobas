@@ -138,6 +138,43 @@ toupper_cmp:
                 call    toupper
                 cp      c
                 ret
+; (The record writes' failure, disk/kernel-chanout.asm.)
+; dwr_fail -- a record write failed. A file of FCB #0 (SAVE, BSAVE) on a full disk keeps what is already on
+; it, and what its record still holds is written first: the CF-3300 stamps SAVE ,A's file with the records that
+; fit, SAVE's with its marker alone, BSAVE's with its header and a Ctrl-Z. Any other failure raises with the
+; chain kept: the file is still open.
+; Evidence: evidence/savefull_run.out, evidence/AE_diskfullstamp.out.
+dwr_fail:
+                ld      a,(DISKOP_ERR)
+                cp      66
+                scf                         ; (hkd_chk raises when CF = 1)
+                jp      nz,hkd_chk
+                call    dout_slot0
+                push    ix
+                pop     de
+                or      a
+                sbc     hl,de
+                jr      nz,dwf_66           ; FCB #0 only, not a numbered file
+                call    dout_pos
+                ld      a,(hl)
+                ld      (hl),0              ; emptied first: a write that fails again lands here with nothing
+                or      a
+                ld      l,a
+                ld      h,0
+                call    nz,dout_write       ; what the record holds: BSAVE's Ctrl-Z (wr_head)
+                push    ix
+                pop     de
+                call    bdos_close          ; (its DSKIO clears the code)
+dwf_66:
+                ld      a,66
+                jp      hk_err_exit
+; wr_head -- SAVE's marker, BSAVE's marker and header: the record's bytes out in one WRBLK, the record emptied
+; for the block write that follows. IX = the row. Clobbers A, DE, HL.
+wr_head:
+                call    dout_part
+                call    dout_pos
+                ld      (hl),0
+                ret
                 ds      $5E10 - $, $00
 ; $5E10 is an entry point mb.dsk's boot code calls; on the VG-8020 + NMS 1200 it starts BASIC and
 ; AUTOEXEC.BAS runs without a date question. It falls into basent_body, the boot-loader restart,
@@ -223,30 +260,11 @@ bt_boot:
                 ld      hl, ($4002)         ; the main ROM's cartridge INIT
                 jp      (hl)
 basent_tramp_end:
-; stmt_hdl -- the ROM header's STATEMENT handler ($4004): a BASIC's CALL, the CF-3300's way. PROCNM = the name,
-; 0-terminated, HL = the text after it; out CF = 0 done (HL kept), CF = 1 not ours.
-; FORMAT here; any other name goes to sys_stmt (CALL SYSTEM).
-stmt_hdl:
-                push    hl
-                ld      de,fmt_word
-                call    nm_cmp
-                jp      nz,sys_stmt         ; (which answers CF = 1 for any other name)
-                ld      hl,innoe_hold       ; keys through our own CHGET body
-                call    fmt_basic
-                pop     hl
-                or      a                   ; done, even if the format failed
-                ret
-; fmt_basic -- the dialogue from BASIC (HL = the key routine): the work area is ram_room's.
-fmt_basic:
-                push    hl
-                call    ram_room            ; none: DSKFMT answers 14
-                ld      b,h
-                ld      c,l
-                pop     hl
-                jp      fmt_dlg
-; bld_vram -- BLOAD ,S: HL bytes to VRAM from DE. As the CF-3300 (evidence/AE_loadregs.out: one RDBLK of the
-; whole length into the free RAM, then the copy), each pass reads as much as ram_room holds in ONE RDBLK and copies
-; it by LDIRVM; with under 256 B free, the record's 256 B. SAVEND, spent after the header, keeps the VRAM address.
+; bld_vram -- BLOAD ,S and BSAVE ,S: HL bytes between VRAM at DE and the file. As the CF-3300 (evidence/
+; AE_loadregs.out: BLOAD ,S is one RDBLK of the whole length into the free RAM, then the copy; evidence/
+; AE_savespeed.out: its BSAVE ,S writes 4 KB in 5 sector commands), each pass moves as much as ram_room holds: one
+; RDBLK then LDIRVM, or LDIRMV then one WRBLK; with under 256 B free, through the record's 256 B. SAVEND, spent
+; after the header, keeps the VRAM address.
 bld_vram:
                 ld      (SAVEND),de
 bv_lp:
@@ -272,6 +290,9 @@ bv_buf:
                 ld      h,b
                 ld      l,c                 ; HL = the bytes left, all of them
 bv_n:
+                ld      a,(BSV_FL)
+                rla
+                jr      c,bv_wr             ; BSAVE
                 call    rd_blk              ; HL = the bytes read
                 call    rd_chk
                 ld      b,h
@@ -284,6 +305,7 @@ bv_n:
                 push    bc
                 call    $005C               ; LDIRVM: BC bytes HL -> VRAM DE
                 pop     bc
+bv_adv:
                 ld      hl,(SAVEND)
                 add     hl,bc
                 ld      (SAVEND),hl
@@ -291,6 +313,18 @@ bv_n:
                 or      a
                 sbc     hl,bc               ; the bytes left
                 jr      bv_lp
+bv_wr:
+                ld      b,h
+                ld      c,l
+                push    bc                  ; [left] [buffer] [count]
+                ld      hl,(SAVEND)
+                call    $0059               ; LDIRMV: BC bytes VRAM HL -> DE
+                pop     hl
+                pop     de
+                push    hl                  ; [left] [count]
+                call    wr_blk              ; raises on a failed write
+                pop     bc
+                jr      bv_adv
 bv_done:
                 pop     hl
 bld_end:

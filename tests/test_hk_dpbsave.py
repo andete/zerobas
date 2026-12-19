@@ -14,7 +14,7 @@ What is asserted:
     directory size, its cluster chain and the 0821h date (DATE_DAYS = 1461, the boot
     value, as on the CF-3300); the exec address defaults to start; the statement ends
     on the text past the arguments, the file closed;
-  * `,S`: the header verbatim, the data read through RDVRM;
+  * `,S`: the header verbatim, the data copied by LDIRMV into the free RAM, then written;
   * fewer than two addresses is a Syntax error (2) and creates nothing;
   * errors leave through hk_err_exit: no disk 70 with nothing written, write protect
     68, a disk too small for the image 66 with the records that fit kept (the CF-3300
@@ -33,7 +33,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import test_hk_dpbload as D  # noqa: E402  (the FAT12 model, the hook exits and the disk build)
 
-RDVRM = 0x004A
+LDIRMV = 0x0059
 TEXT = D.TEXT
 check = D.check
 
@@ -65,7 +65,12 @@ def ok_row(label, start, end, exec_=None, vram=False):
     m = machine(d)
     pat = bytes((i * 7 + 3) & 0xFF for i in range(n))
     if vram:
-        m.trap(RDVRM, lambda mm: setattr(mm.cpu, "a", (mm.cpu.hl * 5 + 1) & 0xFF))
+        m.poke_w(m.addr("STREND"), 0xA000)    # ram_room's buffer: the free RAM above the arrays
+
+        def ldirmv(mm):                         # VRAM byte v reads (v * 5 + 1)
+            for k in range(mm.cpu.bc):
+                mm.mem[(mm.cpu.de + k) & 0xFFFF] = ((mm.cpu.hl + k) * 5 + 1) & 0xFF
+        m.trap(LDIRMV, ldirmv)
         pat = bytes(((start + i) * 5 + 1) & 0xFF for i in range(n))
     out, tlen = bsave(m, "T.BIN", start, end, exec_, vram, None if vram else pat)
     check(out == {"end": "stmt", "hl": TEXT + tlen}, f"{label}: the statement ends past its arguments ({out})")
@@ -113,16 +118,15 @@ def main():
     out, _ = bsave(m, "T.BIN", 0xC000, 0xC00F, data=b"\x00" * 16)
     check(out == {"end": "err", "a": 68}, f"write protect: exit {out} (want error 68)")
 
-    # disk full (one free cluster = 1024 B, image 7 + 2000 B): 66, and the records
-    # that fit stay on the disk, as the CF-3300 stamps the file
+    # disk full (one free cluster = 1024 B, image 7 + 2000 B): 66, and the file is its header and a Ctrl-Z,
+    # as the CF-3300 stamps it (evidence/AE_diskfullstamp.out, row bstamp)
     d = D.Disk(writable=True, free=1)
     m = machine(d)
     out, _ = bsave(m, "F.BIN", 0x9000, 0x9000 + 1999, data=bytes(2000))
     check(out == {"end": "err", "a": 66}, f"disk full: exit {out} (want error 66)")
     body, _ = d.read_file("F.BIN")
-    want = D.header(0x9000, 0x9000 + 1999, 0x9000) + bytes(2000)
-    check(body == want[:1024], f"disk full: the 1024 B that fit are kept ({len(body or b'')} B, "
-                               f"{'the image prefix' if body == want[:len(body or b'')] else 'DIFFERENT'})")
+    want = D.header(0x9000, 0x9000 + 1999, 0x9000) + b"\x1a"
+    check(body == want, f"disk full: the header and $1A are kept ({(body or b'').hex(' ')})")
 
     # exactly fits: one free cluster, 7 + 1017 = 1024 B
     d = D.Disk(writable=True, free=1)

@@ -17,12 +17,6 @@ that a program could see are listed first.
   answers Illegal function call (D-SYSLATE).
 - **A cartridge that claims RAM before the disk ROM:** the CF-3300 moves its drive-A DPB down; ours keeps it
   at $F195 (D-DPBMOVE).
-- **BSAVE takes longer:** a 4 KB BSAVE 4.8 s (the CF-3300 3.6 s). Ours writes one data sector per disk
-  revolution; the CF-3300 writes the next sector as it passes. SAVE, LOAD, BLOAD and PRINT # are as fast as the
-  CF-3300 or faster.
-- **A BSAVE or SAVE that fills the disk** raises Disk full on both, but leaves a different file: the CF-3300's
-  holds only the header (BSAVE's 7 bytes and $1A, a SAVE's $FF); ours holds the first 1 KB of the data
-  (D-DISKFULLSTAMP).
 
 ## Per entry
 
@@ -46,14 +40,12 @@ that a program could see are listed first.
 - **[WRZER](../bdos/WRZER.md):** 
   - Ours leaves +14 as it was (D-FSIZERS).
   - Below the end ours keeps +28 / +30; growing with a gap it points them at the record's cluster, where the references point at the one the zero fill ended in (D-WRZEREXT).
-- **[H.BINS](../hooks/H.BINS.md):** A SAVE that fills the disk leaves 1 KB of the program in the file; the CF-3300 leaves only the $FF. Tracked as D-DISKFULLSTAMP.
 - **[H.BINL](../hooks/H.BINL.md):** For LOAD ,R ours goes through RUN, which closes the other open files; the NMS 1200 keeps them open. The word the reference returns through is not one BASIC pushed, and no word of BASIC's stack runs the program, so ours cannot copy that path.
 - **[H.DSKI](../hooks/H.DSKI.md):** A sector far past the end of the disk: the CF-3300 raises no error, ours raises 69 (Disk I/O error).
 - **[H.FIELD](../hooks/H.FIELD.md):** FIELD on a file opened to `LPT:`: the reference raises 5 (Illegal function call), ours 61 (Bad file mode). Tracked as D-LPTFIELD.
 - **[H.MKD](../hooks/H.MKD.md):** `S$=MKD$` with no parenthesis: ours raises 24 (Missing operand), the references 2 (Syntax error). Tracked as D-MKNOPAREN.
 - **[H.MKI](../hooks/H.MKI.md):** `S$=MKI$` with no parenthesis: ours raises 24 (Missing operand), the references 2 (Syntax error). Tracked as D-MKNOPAREN.
 - **[H.MKS](../hooks/H.MKS.md):** `S$=MKS$` with no parenthesis: ours raises 24 (Missing operand), the references 2 (Syntax error). Tracked as D-MKNOPAREN.
-- **[H.PARD](../hooks/H.PARD.md):** BSAVE: one data sector per disk revolution, slower than the CF-3300; a BSAVE that fills the disk leaves 1 KB of data where the CF-3300 leaves the header (D-DISKFULLSTAMP).
 - **[H.NAME](../hooks/H.NAME.md):** On a write-protected disk the references raise 68 (Disk write protected); ours raises error 0. Tracked as D-NAMEWP.
 
 **See also:** [Index by address](../index-by-address.md) · the README's reference pages

@@ -40,10 +40,12 @@ name parse returns into the disk ROM, which then reads the statement's arguments
 
 ## Differences
 
-- BSAVE writes one data sector per disk revolution; the CF-3300 writes the next sector as it passes: a 4 KB BSAVE
-  takes 4.8 s (3.6 s). BLOAD is as fast as the CF-3300's ([the times](https://github.com/andete/zerobas/blob/5379f3899cd6/evidence/AE_loadspeed.out)).
-- A BSAVE that fills the disk: both raise 66 (Disk full), but the CF-3300's file holds only the 7-byte header and
-  $1A, ours the first 1 KB of the data. Tracked as D-DISKFULLSTAMP.
+None measured. BSAVE writes its header in one WRBLK and the RAM in a second, straight from the start address;
+BSAVE ,S copies VRAM into the free RAM first, as BLOAD ,S reads through it. A 4 KB BSAVE takes 2.26 s (the
+CF-3300 4.23 s), BSAVE ,S 1.79 s (4.00 s) ([the times](../../../evidence/AE_savespeed.out)); BLOAD is as fast as
+the CF-3300's ([the times](https://github.com/andete/zerobas/blob/5379f3899cd6/evidence/AE_loadspeed.out)). A BSAVE that
+fills the disk raises 66 (Disk full) and leaves the 7-byte header and $1A, on both
+([the files left](../../../evidence/AE_diskfullstamp.out)).
 
 ## Evidence
 

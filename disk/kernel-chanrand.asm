@@ -183,6 +183,28 @@ mdg_fin:
                 jr      nz,mdg_raise        ; a disk error is pending
                 ld      a,c
 mdg_raise:      jp      hk_err_exit
+; (The ROM header's CALL handler, disk/kernel-basent.asm.)
+; stmt_hdl -- the ROM header's STATEMENT handler ($4004): a BASIC's CALL, the CF-3300's way. PROCNM = the name,
+; 0-terminated, HL = the text after it; out CF = 0 done (HL kept), CF = 1 not ours.
+; FORMAT here; any other name goes to sys_stmt (CALL SYSTEM).
+stmt_hdl:
+                push    hl
+                ld      de,fmt_word
+                call    nm_cmp
+                jp      nz,sys_stmt         ; (which answers CF = 1 for any other name)
+                ld      hl,innoe_hold       ; keys through our own CHGET body
+                call    fmt_basic
+                pop     hl
+                or      a                   ; done, even if the format failed
+                ret
+; fmt_basic -- the dialogue from BASIC (HL = the key routine): the work area is ram_room's.
+fmt_basic:
+                push    hl
+                call    ram_room            ; none: DSKFMT answers 14
+                ld      b,h
+                ld      c,l
+                pop     hl
+                jp      fmt_dlg
                 ds      $5C11 - $, $00
 ; k_5C11 -- a CF-3300 disk-kernel address that software calls: ROBOCOP.DSK's boot code CALSLTs $5C11
 ; (IY $87) with A $F1, BC 0, DE $8780, HL $8680. There it returns with no effect our own calls

@@ -194,11 +194,9 @@ def verdict(name, scr):
     return v
 
 
-# Filed divergences, (CF-3300 size, ours) of the file left behind: the CF-3300 writes only the header (BSAVE's 7
-# bytes and $1A, a SAVE's $FF) when the image does not fit; ours writes the first cluster of data. D-DISKFULLSTAMP
-# (todo/open/D-DISKFULLSTAMP.md), left for the disk ROM's room. Everything else in the row must still match, and
-# any other pair of sizes (the fix included) trips the gate, so the entry goes when the fix lands.
-FILED = {"bstamp": (8, 1024), "sstamp": (1, 1024)}
+# Filed divergences, (CF-3300 size, ours) of the file left behind. None: BSAVE leaves its 7-byte header and $1A,
+# a tokenised SAVE its $FF, on both (D-DISKFULLSTAMP, closed).
+FILED = {}
 
 
 def main():

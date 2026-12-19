@@ -53,5 +53,13 @@
         sectors in place, several to a DSKIO call. Room 529 -> 580 B.
         ⏱️ evidence/AE_loadspeed.out (first FDC command to last): BLOAD 4 KB 0.94 s = the CF-3300's 0.94 s (was 2.54
         s against 1.08, D-BLOADSPEED); BLOAD ,S 1.00 s (CF 1.21); LOAD 3.5 KB 0.97 s (CF 1.18 - 1.38).
-      ➡️ NEXT: slice 5b, SAVE / BSAVE on FMAKE / WRBLK / FCLOSE (the CF-3300: tokenised 2 WRBLKs, BSAVE 8 -- 7
-        header bytes and the body); then slice 6, COPY.
+      ✅ **SLICE 5b (2026-12-19): SAVE and BSAVE write with WRBLK.** SAVE: the $FF through the record in one WRBLK
+        (wr_head), then ONE WRBLK of the text from TXTTAB (the CF-3300's 2). BSAVE: marker and header in one WRBLK,
+        then ONE WRBLK of the RAM from the start (the CF-3300 writes the header a byte at a time: 8); ,S shares
+        BLOAD ,S's loop (bld_vram): LDIRMV into ram_room's buffer, then one WRBLK a pass. The per-byte ,S loop is
+        gone. Closes D-DISKFULLSTAMP on the way: the full disk's file is now the CF-3300's in all four faces
+        (evidence/AE_diskfullstamp.out; BSAVE's $1A waits in the emptied record and dwr_fail writes what it holds).
+        Room 580 -> 518 B (mpd_div and the CALL handler moved to regions with room).
+        ⏱️ evidence/AE_savespeed.out (VRAM marker; the CF-3300 runs VERIFY on): BSAVE 4 KB 2.26 s (CF 4.23); BSAVE ,S
+        1.79 s (CF 4.00; ours per-byte before: 3.19); SAVE 3.5 KB 1.80 s (CF 3.60).
+      ➡️ NEXT: slice 6, COPY.
