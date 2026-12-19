@@ -36,7 +36,10 @@ The DTA is left alone.
 ## Our implementation
 
 `snext_body` in [disk/kernel-dirsearch.asm](../../kernel-dirsearch.asm). The search position is kept in the
-disk ROM's own RAM (`BDOS_SRCHIDX`), not in the FCB.
+disk ROM's own RAM (`BDOS_SRCHIDX`), not in the FCB. The found entry is written straight into the DTA, so the root
+sector stays held ([the held sector](../overview/fat-engine.md)) and a walk reads each sector once; only a DTA in page 1
+goes through a scratch in the directory buffer, which gives the held sector up. BASIC's FILES searches with SFIRST and
+SNEXT too.
 
 **Kernel entry:** $5006, the page-1 address the MSX-DOS kernel calls for this function; it stays fixed ([index by address](../index-by-address.md)).
 

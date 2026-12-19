@@ -318,5 +318,12 @@
       (4) **the float core** -- 14 digits at one per byte (18 B per number) where
           the reference packs 8 B; the largest and riskiest (every numeric
           keyword and the speed tier): a written spec before any code.
+      🅿️ **PARKED (Joost 2026-12-19, "just park it as a todo for later"): a duplicate-engine survey of BIOS +
+          BASIC**, the method that gave the disk ROM its spare room (D-BASDUP: Disk BASIC's statements folded onto
+          the kernel's FCB functions, one engine per job, measured on the CF-3300 first). Context: the disk ROM is
+          complete with ~540 B free; BASIC was 21 681 B on 2026-12-19 against the ~16 KB a real MSX1 gives it.
+          First step when picked up: list which routine does each job (number formatting and conversion, the
+          parser's blank-skip / name-read loops, the deliberate cross-area copies from romsize_report.md) and
+          how the VG-8020 splits them; price each merge before carving.
       The cheap sub-ROM table wins in the report (packed constants -600..-700 B,
       keyword table -160..-320 B, KEY defaults -90 B) Joost "cares about less".

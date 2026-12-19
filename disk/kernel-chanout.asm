@@ -157,6 +157,51 @@ df_first:
                 ret     z                   ; already at the start of a row
                 jp      df_crlf             ; mid-row -> a new line first
 
+; --- hkk_open_check: does an open disk file match DISK_FCB_NAME? (oracle: evidence/killopen_probe.py) ---
+; Walks BASIC's file blocks 1..MAXFIL (FILTAB); for each open one on a disk device (+0 the mode, +4 the
+; device, a negative one being BASIC's own CAS / CRT / GRP / LPT) it matches the FCB's name against the
+; pattern with fat_find's name_cmp, so `KILL "K*.TXT"` sees an open K1.TXT as the reference does.
+;   out: CF=1 a match is open; CF=0 none. Clobbers everything.
+hkk_open_check:
+                ld      de,DISK_FCB_NAME
+; hoc_name -- the same for the pattern at DE (COPY's source).
+hoc_name:
+                ld      a,(MAXFIL)
+                or      a
+                ret     z                   ; no file numbers (CF=0)
+                ld      b,a
+hoc_lp:
+                push    bc
+                push    de                  ; [the pattern] (ft_blk and dout_row clobber DE)
+                ld      a,b
+                call    ft_blk              ; (disk/kernel-chanout.asm; B kept)
+                ex      de,hl               ; DE = file B's block
+                ld      a,(de)
+                or      a
+                jr      z,hoc_nx            ; closed
+                ld      hl,4
+                add     hl,de
+                bit     7,(hl)
+                jr      nz,hoc_nx           ; not a disk file
+                ld      a,b
+                call    dout_row            ; HL = its FCB row
+                inc     hl                  ; the FCB's name
+                pop     de
+                push    de
+                call    hoc_cmp             ; Z = it matches the pattern
+                jr      z,hoc_hit
+hoc_nx:
+                pop     de
+                pop     bc
+                djnz    hoc_lp
+                and     a                   ; none open (CF=0)
+                ret
+hoc_hit:
+                pop     de
+                pop     bc
+                scf
+                ret
+
 
 ; dout_put -- store A in the record at the position; write the record when it is full. The position has
 ; already wrapped to 0 when that write runs, so a full record whose write fails is dropped and the next

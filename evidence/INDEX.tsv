@@ -52,7 +52,7 @@ evidence/AE_banner_zbext.out	beef64203958				unknown
 evidence/AE_basbdos.out	cbcbd13f1025	evidence/basbdos_probe.py		National_CF-3300	stated	file
 evidence/AE_basbdos_regs.out	867ba1198182	evidence/basbdos_regs_probe.py	> evidence/AE_basbdos_regs.out	National_CF-3300	stated	file
 evidence/AE_basctlc_fns.out	227888223244	evidence/basctlc_probe.py	> evidence/AE_basctlc_fns.out		stated	file
-evidence/AE_basdup.out		evidence/basdup_probe.py	> evidence/AE_basdup.out	National_CF-3300	stated	file
+evidence/AE_basdup.out	c7609149464b	evidence/basdup_probe.py	> evidence/AE_basdup.out	National_CF-3300	stated	file
 evidence/AE_basfcbhid.out	ea33ef396a2b	evidence/basfcbhid_probe.py	> evidence/AE_basfcbhid.out		stated	file
 evidence/AE_bfiles.out	a3593daa3fce	bfiles_probe.py			inferred	cite:todo/done/D-COPYSLOW.md
 evidence/AE_bfiles_app2.out	ae350f3711bd	bfiles_probe.py			inferred	cite:todo/done/D-COPYSLOW.md
@@ -410,6 +410,7 @@ evidence/AE_fdcseq_xgs2.out	3e14548993ad				unknown
 evidence/AE_fdcwindow_kw.out	620189ee71a7				unknown	
 evidence/AE_fiel_ref.out	6d7be189a979	scratchpad/xchanload.py		REF_VG_8020_NMS_1200	stated	file
 evidence/AE_fielhl_ref.out	d891a8f604c5	scratchpad/xchanload.py			stated	file
+evidence/AE_filesdev.out		evidence/filesdev_probe.py	> evidence/AE_filesdev.out	National_CF-3300	stated	file
 evidence/AE_filo_ref.out	81801632947e				unknown	
 evidence/AE_fix3_before.out	3f50cef97800				unknown	
 evidence/AE_fix3_close_after.out	b51907e14cfe				unknown	
@@ -2073,7 +2074,7 @@ evidence/barerun_after.out	766948424b0c				unknown
 evidence/basbdos_probe.py	cbcbd13f1025				n/a	
 evidence/basbdos_regs_probe.py	867ba1198182				n/a	
 evidence/basctlc_probe.py	227888223244				n/a	
-evidence/basdup_probe.py					n/a	
+evidence/basdup_probe.py	c7609149464b				n/a	
 evidence/basent_autoexec.out	f067c19c4b61				unknown	
 evidence/basent_hooks.out	f067c19c4b61				unknown	
 evidence/basent_ref1.out	f067c19c4b61				unknown	
@@ -3026,6 +3027,7 @@ evidence/filedrow_slice2.out	06f571a97999				unknown
 evidence/filedrow_slice3.out	06f571a97999				unknown	
 evidence/filedrow_slice4.out	06f571a97999				unknown	
 evidence/filesbare_after.out	5e532aaf0213				unknown	
+evidence/filesdev_probe.py					n/a	
 evidence/filesei_probe.py	285b80e91a12				n/a	
 evidence/filesguard2_knife.py	95834e5f95d8				n/a	
 evidence/filesguard_knife.py	41e4bd2283ff				n/a	

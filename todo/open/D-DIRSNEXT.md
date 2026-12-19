@@ -8,6 +8,10 @@
         SNEXT reads its sector again. D-DIRKEEP's hold therefore does not reach DIR.
       🔮 **UNMEASURED:** that the references read each root sector once per DIR (their tag would hold across SNEXT
         calls, as it holds across CLOSE / FILES / KILL in evidence/AE_dirtag.out).
+      🔧 **DESIGN APPLIED (2026-12-19, with D-BASDUP slice 4):** dsm_p1_pre / post fill a DTA outside page 1 in place
+        and keep DIR_TAG; only a page-1 DTA still uses the FAT_MBUF scratch. BASIC's FILES (on SFIRST / SNEXT now)
+        reads each root sector once, as the CF-3300's FILES does (evidence/AE_dirtag.out). Still unmeasured: the
+        references' DIR (COMMAND.COM's DTA is $0080, not page 1, so ours now reads once there too).
       ➡️ NEXT: log the FDC commands of `DIR` on a disk with a two-sector root (the CF-3300, the VG-8020 + NMS 1200,
         ours; the MSX-DOS boot disk is local only, so the run file holds the FDC lines, no listing). If the
         references read once: move the found-FCB scratch out of FAT_MBUF (a place they use: measure, RAM is

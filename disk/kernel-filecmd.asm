@@ -288,16 +288,14 @@ hkf_run:
                 ld      a,(DISKOP_STATUS)
                 jr      hkc_done            ; (-> hkn_done) 0 none -> 53 / 1 -> the next statement / 2 -> the pending code
 
-; --- hkf_body: the root-directory walk and the 8.3 emit (disk/docs/hooks/H.FILE.md) ---
+; --- hkf_body: the directory search and the 8.3 emit (disk/docs/hooks/H.FILE.md) ---
 ;
 ;   in   DISKOP_OP = DISKOP_SEL_FILES | DISKOP_SEL_LFILES (op AND sink AND
 ;        layout); FILES_HASPAT = 1 if DISK_FCB_NAME holds an 8.3 wildcard
 ;   out  DISKOP_STATUS = 0 nothing matched / 1 ok / 2 mount or DSKIO error
 ;
 ; DISKOP_STATUS is working state here: no call-back happens after `hkf_run`, so no FAT-primitive
-; shim writes the cell during the walk. df_end reads it back to know whether anything was emitted.
-;
-; The sector buffer is `FAT_DBUF`, not `FSECTOR_BUF` (the per-ROM name).
+; shim writes the cell during the walk. The end reads it back to know whether anything was emitted.
 ;
 ; Interrupts: the hook is entered with them off and nothing here turns them on; read_sector is
 ; a plain local `call dskio`.
@@ -305,48 +303,55 @@ hkf_run:
 ; Evidence.
 ; Evidence: evidence/filesei_probe.py.
 hkf_body:
-                ; Seed the matched-any flag at "nothing matched": df_do_emit sets it to 1 at the first emit, so a
+                ; Seed the matched-any flag at "nothing matched": df_first sets it to 1 at the first emit, so a
 ; listing that emits nothing raises ERR 53 with or without a filespec (the CF-3300 answers
 ; `File not found` to a bare FILES over an empty volume too).
+                ; The search is the kernel's SFIRST / SNEXT, as the CF-3300's FILES (evidence/AE_basdup.out): the
+                ; volume label, hidden and system files are not found, and a device name is (FILES "CON" lists
+                ; CON on both references; evidence/AE_filesdev.out). The search FCB is the parse's name block
+                ; (its drive byte is not read under BASIC); the DTA it fills (33 B) is a frame on the stack, and
+                ; the DTA pointer is put back after.
                 xor     a
                 ld      (DISKOP_STATUS),a
-                call    fat_mount
-                jp      c,hkf_io
-                call    srch_top            ; the search cursor := entry 0, no root sector held
-df_entloop:
-                call    srch_entry          ; HL -> the cursor's entry (fr_entry, through FAT_MBUF)
-                jr      c,df_cy             ; past the root, or the read failed
-                ld      a,(hl)
-                or      a
-                jr      z,df_end            ; $00 = first free slot -> end of dir
-                cp      $E5
-                jr      z,df_nextent        ; deleted entry
-                push    hl
-                ld      de,11
-                add     hl,de
-                ld      a,(hl)              ; attribute byte (+11)
-                pop     hl
-                call    attr_a              ; volume-label | sub-dir | hidden | system -> skip
-                jr      nz,df_nextent
+                ld      (DISKOP_ERR),a      ; a failed read leaves its code; the end of the root none
                 ld      a,(FILES_HASPAT)
                 or      a
-                jr      z,df_do_emit        ; bare listing -> everything
-                push    hl                  ; name_cmp advances HL by 11
-                ld      de,DISK_FCB_NAME
-                call    name_cmp            ; DE=pattern, HL=entry
-                pop     hl                  ; restore entry ptr (flags preserved)
-                jr      nz,df_nextent       ; no match -> skip
-df_do_emit:
+                jr      nz,hfb_pat
+                ld      hl,DISK_FCB_NAME    ; a bare FILES: every name
+                ld      b,11
+                ld      a,'?'
+hfb_q:
+                ld      (hl),a
+                inc     hl
+                djnz    hfb_q
+hfb_pat:
+                ld      hl,(DOS_DTAPTR)
+                push    hl                  ; [DTA]
+                ld      hl,-33
+                add     hl,sp
+                ld      sp,hl               ; [found 33][DTA]
+                ld      (DOS_DTAPTR),hl     ; the found FCB lands in the frame
+                ld      de,DISK_FCB_NAME-1
+                call    sfirst_body
+hfb_lp:
+                or      a
+                jr      nz,hfb_end          ; no more
+                ld      hl,1
+                add     hl,sp               ; HL = the found name (the DTA's +1)
                 call    df_first            ; the first entry starts a fresh row
                 call    df_emit
-df_nextent:
-                call    dsm_bump            ; the cursor += 1
-                jr      df_entloop
-df_cy:
-                ld      a,(DISKOP_ERR)      ; a failed read left its code; past the root, none
+                ld      de,DISK_FCB_NAME-1
+                call    snext_body
+                jr      hfb_lp
+hfb_end:
+                ld      hl,33
+                add     hl,sp
+                ld      sp,hl
+                pop     hl
+                ld      (DOS_DTAPTR),hl     ; the DTA as it was
+                ld      a,(DISKOP_ERR)
                 or      a
                 jp      nz,hkf_io
-df_end:
                 ; The screen form leaves the cursor where the last entry ended (CF-3300, measured); the printer form
 ; puts the head column back to 0, but only when something was emitted: on no match both machines
 ; print `File not found`, send nothing, and leave the head parked.
@@ -566,47 +571,3 @@ br6_end:
 ; Evidence: probes/disk/dskchg.asm, probes/disk/rndfcb.asm, evidence/bisect_A_inpquote.out,
 ;   evidence/diskngram.py, evidence/dskchg_stock2.out, evidence/rndfcb_stock.out.
 
-; --- hkk_open_check: does an open disk file match DISK_FCB_NAME? (oracle: evidence/killopen_probe.py) ---
-; Walks BASIC's file blocks 1..MAXFIL (FILTAB); for each open one on a disk device (+0 the mode, +4 the
-; device, a negative one being BASIC's own CAS / CRT / GRP / LPT) it matches the FCB's name against the
-; pattern with fat_find's name_cmp, so `KILL "K*.TXT"` sees an open K1.TXT as the reference does.
-;   out: CF=1 a match is open; CF=0 none. Clobbers everything.
-hkk_open_check:
-                ld      de,DISK_FCB_NAME
-; hoc_name -- the same for the pattern at DE (COPY's source).
-hoc_name:
-                ld      a,(MAXFIL)
-                or      a
-                ret     z                   ; no file numbers (CF=0)
-                ld      b,a
-hoc_lp:
-                push    bc
-                push    de                  ; [the pattern] (ft_blk and dout_row clobber DE)
-                ld      a,b
-                call    ft_blk              ; (disk/kernel-chanout.asm; B kept)
-                ex      de,hl               ; DE = file B's block
-                ld      a,(de)
-                or      a
-                jr      z,hoc_nx            ; closed
-                ld      hl,4
-                add     hl,de
-                bit     7,(hl)
-                jr      nz,hoc_nx           ; not a disk file
-                ld      a,b
-                call    dout_row            ; HL = its FCB row
-                inc     hl                  ; the FCB's name
-                pop     de
-                push    de
-                call    hoc_cmp             ; Z = it matches the pattern
-                jr      z,hoc_hit
-hoc_nx:
-                pop     de
-                pop     bc
-                djnz    hoc_lp
-                and     a                   ; none open (CF=0)
-                ret
-hoc_hit:
-                pop     de
-                pop     bc
-                scf
-                ret

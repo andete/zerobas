@@ -33,4 +33,12 @@
       ✅ **SLICE 3 (2026-12-19): DSKF is GETALLOC.** hk_dskf stores getalloc_body's HL; fat_count_free and
         fcf_zero gone (they already shared fcf_count). Room 548 -> 562 B. Suites green (25), tests 111,
         kwt3_dskfchk (drive boundary) and dskib_probe (B: prompt, DSKF on B:) same as the CF-3300.
-      ➡️ NEXT: slice 4, FILES on SFIRST / SNEXT (meets D-DIRSNEXT).
+      ✅ **SLICE 4 (2026-12-19): FILES is SFIRST / SNEXT.** The search FCB is DISK_FCB (all `?` for a bare FILES),
+        the DTA 33 B on the stack, DOS_DTAPTR put back. 🐛 Fixed by it: FILES "CON" / "NUL.TXT" / "PRN" said
+        File not found; both references list the device (evidence/AE_filesdev.out; measured first). SNEXT now fills
+        a non-page-1 DTA in place and keeps the held root sector (D-DIRSNEXT's design): FILES still reads each root
+        sector once (dirtag / closedir probes). Room 562 -> 541 B: the frame and the DTA juggling cost 21 B more
+        than the old private walk (a first cut cost 42; the parse's name block as the FCB halved it). Moved for
+        room: hkk_open_check to kernel-chanout, login_body to driver.asm. Suites green (26), tests 111 (test_attrhid
+        now calls attr_hl), the FILES probes and S15 the same.
+      ➡️ NEXT: slice 5, SAVE / LOAD / BSAVE / BLOAD on FMAKE / FOPEN / WRBLK / RDBLK / FCLOSE (speed is the bar).

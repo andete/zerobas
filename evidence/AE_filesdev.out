@@ -1,0 +1,77 @@
+# command: python3 -u evidence/filesdev_probe.py > evidence/AE_filesdev.out
+== CF-3300
+# describe: cbios-disk-rom-4-221-ga0a4668e1-dirty
+# machines: National_CF-3300
+  1 FILES "CON":PRINT "[A]"
+      | CON          [A]
+      | Ok
+  2 FILES "NUL.TXT":PRINT "[B]"
+      | NUL          [B]
+      | Ok
+  3 FILES "PRN":PRINT "[C]"
+      | PRN          [C]
+      | Ok
+  4 FILES "C?N":PRINT "[D]"
+      | File not found
+      | Ok
+  5 FILES:PRINT "[E]"
+      | TEST    .BIN HI      .TXT PROG    .BIN
+      | PROG    .BAS PROG2   .BAS PROG3   .BAS
+      | PLAIN   .TXT [E]
+      | Ok
+  6 FILES "*.*":PRINT "[F]"
+      | TEST    .BIN HI      .TXT PROG    .BIN
+      | PROG    .BAS PROG2   .BAS PROG3   .BAS
+      | PLAIN   .TXT [F]
+      | Ok
+== VG-8020+NMS1200
+  1 FILES "CON":PRINT "[A]"
+      | CON          [A]
+      | Ok
+  2 FILES "NUL.TXT":PRINT "[B]"
+      | NUL          [B]
+      | Ok
+  3 FILES "PRN":PRINT "[C]"
+      | PRN          [C]
+      | Ok
+  4 FILES "C?N":PRINT "[D]"
+      | File not found
+      | Ok
+  5 FILES:PRINT "[E]"
+      | TEST    .BIN HI      .TXT PROG    .BIN
+      | PROG    .BAS PROG2   .BAS PROG3   .BAS
+      | PLAIN   .TXT [E]
+      | Ok
+  6 FILES "*.*":PRINT "[F]"
+      | TEST    .BIN HI      .TXT PROG    .BIN
+      | PROG    .BAS PROG2   .BAS PROG3   .BAS
+      | PLAIN   .TXT [F]
+      | Ok
+== zerobas
+  1 FILES "CON":PRINT "[A]"
+      | CON          [A]
+      | ZB
+  2 FILES "NUL.TXT":PRINT "[B]"
+      | NUL          [B]
+      | ZB
+  3 FILES "PRN":PRINT "[C]"
+      | PRN          [C]
+      | ZB
+  4 FILES "C?N":PRINT "[D]"
+      | File not found
+      | ZB
+  5 FILES:PRINT "[E]"
+      | TEST    .BIN HI      .TXT PROG    .BIN
+      | PROG    .BAS PROG2   .BAS PROG3   .BAS
+      | PLAIN   .TXT [E]
+      | ZB
+  6 FILES "*.*":PRINT "[F]"
+      | TEST    .BIN HI      .TXT PROG    .BIN
+      | PROG    .BAS PROG2   .BAS PROG3   .BAS
+      | PLAIN   .TXT [F]
+      | ZB
+refcache: 12 hit, 6 miss, 6 stored
+
+# BEFORE (zerobas a0a4668e1, the same probe earlier today): FILES "CON", "NUL.TXT" and "PRN" said File not found
+# (FILES walked the directory itself). AFTER (FILES on SFIRST / SNEXT, whose SFIRST answers a device name): the rows
+# above, as both references.

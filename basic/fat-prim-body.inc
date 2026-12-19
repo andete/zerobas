@@ -354,17 +354,16 @@ nc_wild:
                 inc     hl                  ; 16-bit inc: leaves flags intact
                 inc     de
                 djnz    nc_loop             ; a match: falls into attr_hl with HL = the attribute
-; attr_hl / attr_a -- whether a directory entry's attribute (at HL, or in A) is a file the operation sees: Z yes,
+; attr_hl -- whether a directory entry's attribute (at HL) is a file the operation sees: Z yes,
 ; NZ skip. A volume label (08h) never; a hidden (02h), system (04h) or directory (10h) entry only when the FCB's
 ; drive byte had bit 7 (DK_FCB_DRV bit 7, kept by fcb_drv under MSX-DOS). Disk BASIC's names never set it. Read-only
 ; (01h) is no barrier. As the CF-3300: FOPEN, FDEL, FREN and SFIRST pass such entries by with the drive byte
 ; 00h-02h and find them with 80h (FOPEN opens a directory entry then); FMAKE then makes a second entry of the name;
-; Disk BASIC's FILES, OPEN, KILL and NAME do not see them. COMMAND.COM's DIR searches with 80h and leaves hidden /
+; Disk BASIC's FILES, OPEN, KILL and NAME (all through those calls) do not see them. COMMAND.COM's DIR searches with 80h and leaves hidden /
 ; system entries out itself. Trashes A.
 ; Evidence: evidence/AE_fcbhid.out, evidence/AE_basfcbhid.out.
 attr_hl:
                 ld      a, (hl)
-attr_a:
                 and     $1E
                 ret     z                   ; a plain file (read-only and archive bits ignored)
                 and     $08

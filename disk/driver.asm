@@ -549,6 +549,20 @@ ms_close:
                 ld      l,a
                 ld      (PTRFIL),hl
                 ret
+; login_body -- BDOS $18 LOGIN: the online-drive bitmap, (1 << DRVCNT) - 1 (disk/kernel.asm, $504E).
+login_body:
+                ld      a, (DRVCNT)         ; DRVCNT = $F347 = logical-drive count
+                ld      b, a                ; B := DRVCNT (loop counter, temporarily)
+                ld      hl, 1
+                or      a
+                jr      z, login_bits_done  ; DRVCNT=0 -> bitmap 0 (defensive)
+login_shift:
+                add     hl, hl
+                djnz    login_shift
+login_bits_done:
+                dec     hl
+                ld      a, l                ; A := (1<<DRVCNT)-1 (fits one byte for DRVCNT<8)
+                ret                         ; B = 0 (LOGIN exit contract): the djnz's, or the jr z's
                 ds      $4558 - $, $00      ; anchor the canonical address
                 ret                         ; $4558: a COMMAND.COM-load kernel entry, no body: returns at once
 ; fmt_key / fmt_echo -- FORMAT's key read / echo.
