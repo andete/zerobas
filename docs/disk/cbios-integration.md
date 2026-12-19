@@ -5,11 +5,12 @@ SPDX-License-Identifier: BSD-2-Clause
 
 # Carrying zerobas's disk ROM in C-BIOS
 
-> **Status (2026-12-12):** ready for MSX-DOS 1 on a C-BIOS with no BASIC. Disk BASIC runs with zerobas BASIC as
+> **Status (2026-12-19):** ready for MSX-DOS 1 on a C-BIOS with no BASIC. Disk BASIC runs with zerobas BASIC as
 > host, and since cbios-disk-rom-3 under MS-BASIC too (the Philips VG-8020, the NMS 1200's machine).
 > The hand-off is a git TAG on the ready commit (Joost, 2026-12-02): `cbios-disk-rom-1`, `cbios-disk-rom-2`
 > (2026-12-03), `cbios-disk-rom-3` (2026-12-11, the changes under "Since cbios-disk-rom-2" below), then
-> `cbios-disk-rom-4` (2026-12-12, "Since cbios-disk-rom-3"). The disk ROM's own work goes on after it.
+> `cbios-disk-rom-4` (2026-12-12, "Since cbios-disk-rom-3"), then `cbios-disk-rom-5` (2026-12-19, "Since
+> cbios-disk-rom-4"). The disk ROM's own work goes on after it.
 > Since 2026-11-27: the RAM layout is the CF-3300's (D-COPYSLOW), and Ctrl-C / Ctrl-S during output, WRBLK with a
 > zero count, and a B: named at A> behave as on the CF-3300 (all gated). Upstream submission is Joost's call, made
 > together, not this page's. Readiness in detail: [port-readiness.md](port-readiness.md).
@@ -171,6 +172,58 @@ the one its FORMAT writes) in a 720 KB FAT12 image (Joost, 2026-12-02: "Recipe, 
 The pin moves only by hand: install the new C-BIOS with `--cbios <checkout>`, run `make nobasic-all-acceptance`, and
 update the pin's revision and hashes in the same commit.
 
+## Since cbios-disk-rom-4
+
+Each measured against the CF-3300 (or both references) and gated; the item files hold the evidence. The build is
+25 files now: basic/fatio-body.inc is gone, its work done by the kernel's calls ([D-BASDUP](../../todo/done/D-BASDUP.md)).
+What a BASIC-less C-BIOS meets:
+
+- **The host:** the WD2793 must answer in page 2 too ("Slot" above). Every C-BIOS _DISK config already maps it there.
+- **RAM:** nothing new from the host. Drive B's FAT image has its own span, $DF94-$E593, inside the claim, as the
+  CF-3300 ([D-DRVBIMAGE](../../todo/done/D-DRVBIMAGE.md)); CONST's held key sits at $F336 / $F337 in the fixed work
+  area, as the CF-3300 ([D-F37DCONHOLD](../../todo/done/D-F37DCONHOLD.md)).
+- **Speed:** whole-sector writes go out in runs, one DSKIO per run of sectors that follow each other on the disk
+  ([D-COPYRUNWRITES](../../todo/done/D-COPYRUNWRITES.md)), and the motor stays on between transfers until H.TIMI
+  turns it off: COPY of a 32 KB file at A> takes 17.8 s, 16.8 s on C-BIOS MSX1 EU (the CF-3300 21.8 s)
+  ([D-COPYMOTOR](../../todo/done/D-COPYMOTOR.md), [AE_copy_close.out](../../evidence/copyruns/AE_copy_close.out)).
+  RDBLK / WRBLK keep their last sector ([D-BLKSECCACHE](../../todo/done/D-BLKSECCACHE.md)); the root sector a
+  lookup ends in is kept from call to call ([D-DIRKEEP](../../todo/done/D-DIRKEEP.md),
+  [D-DIRKEEPDOS](../../todo/done/D-DIRKEEPDOS.md)); SNEXT reads no sector it holds
+  ([D-DIRSNEXT](../../todo/done/D-DIRSNEXT.md)); FMAKE and FDEL walk the root once
+  ([D-DOSWALKS](../../todo/done/D-DOSWALKS.md)).
+- **Console (BDOS):** BUFIN keeps the last line as a template and treats ^J as the references
+  ([D-BUFINTEMPLATE](../../todo/done/D-BUFINTEMPLATE.md), [D-BUFINCTLJ](../../todo/done/D-BUFINCTLJ.md)); Ctrl-C
+  breaks at CONIN and during 09h output, through BREAKV ([D-CONINCTLC](../../todo/done/D-CONINCTLC.md),
+  [D-OUTCTLC](../../todo/done/D-OUTCTLC.md), [D-CTLCBREAKV](../../todo/done/D-CTLCBREAKV.md)).
+- **FCB calls:** CON / NUL / PRN and the other device names open the device ([D-FCBDEVNAMES](../../todo/done/D-FCBDEVNAMES.md),
+  [D-DEVPRNOUT](../../todo/done/D-DEVPRNOUT.md), [D-DEVRECCOUNT](../../todo/done/D-DEVRECCOUNT.md)); hidden and system
+  files are skipped ([D-FCBHIDDEN](../../todo/done/D-FCBHIDDEN.md)); FMAKE over an existing file frees its clusters
+  ([D-FMAKEFREE](../../todo/done/D-FMAKEFREE.md)); SFIRST's entry names the FCB's drive
+  ([D-SFIRSTDRIVE](../../todo/done/D-SFIRSTDRIVE.md)); a write past the file's end fills the new sector as the
+  references ([D-WRBLKGAP](../../todo/done/D-WRBLKGAP.md), [D-WRPASTEOF](../../todo/done/D-WRPASTEOF.md)).
+- **Disk errors:** the handler is entered through $F36B with page 1 on RAM and left through $F368, as the CF-3300,
+  so a handler that switches page 1 itself comes back ([D-DISKVEWINDOW](../../todo/done/D-DISKVEWINDOW.md));
+  a retry's code and the blank line before a repeated question as the CF-3300
+  ([D-DISKVERETRY](../../todo/done/D-DISKVERETRY.md), [D-DISKVEBLANK](../../todo/done/D-DISKVEBLANK.md)); Abort on a
+  write-protected disk asks once ([D-WPABORT2](../../todo/done/D-WPABORT2.md), [D-WPDEL](../../todo/done/D-WPDEL.md),
+  [D-WPFATONCE](../../todo/done/D-WPFATONCE.md)); DIR on an all-zero disk raises the disk error
+  ([D-DIRZERODOS](../../todo/done/D-DIRZERODOS.md), [D-ZEROCMD](../../todo/done/D-ZEROCMD.md)).
+- **Entries:** $5604 and $402D, which MSXDOS.SYS calls, and ALLOC's IX / IY as the references
+  ([D-DOSDEFACTO](../../todo/done/D-DOSDEFACTO.md)); FORMAT's keys ([D-FMTKEYS](../../todo/done/D-FMTKEYS.md),
+  [D-FMTBADCHOICE](../../todo/done/D-FMTBADCHOICE.md)).
+
+What only Disk BASIC meets: every file statement runs on the kernel's FCB calls, as the CF-3300's Disk BASIC
+([D-BASCHANBDOS](../../todo/done/D-BASCHANBDOS.md), [D-BASDUP](../../todo/done/D-BASDUP.md)); BLOAD and INPUT$
+at the CF-3300's speed ([D-BLOADSPEED](../../todo/done/D-BLOADSPEED.md),
+[D-INPUTSPEED](../../todo/done/D-INPUTSPEED.md)); CALL FORMAT writes ([D-CALLFORMAT](../../todo/done/D-CALLFORMAT.md));
+a full disk, an ejected disk and a one-drive `COPY "A:X" TO "B:Y"` as the CF-3300
+([D-DISKFULLSTAMP](../../todo/done/D-DISKFULLSTAMP.md), [D-EJECTOPEN](../../todo/done/D-EJECTOPEN.md),
+[D-DSKIBCOPY](../../todo/done/D-DSKIBCOPY.md)).
+
+Known differences: as under cbios-disk-rom-4. One BIOS-side gap is C-BIOS's own: CHGET draws no cursor while it
+waits, so MSX-DOS's prompts show none ([D-DOSCURSOR](../../todo/done/D-DOSCURSOR.md); fixed in zerobas's repack as
+cbios-repack/chget-cursor.patch).
+
 ## Since cbios-disk-rom-3
 
 Each measured against the CF-3300 (or both references) and gated; the item files hold the evidence. What a
@@ -178,12 +231,9 @@ BASIC-less C-BIOS meets:
 
 - **Speed:** a read of whole sectors goes to the drive as one DSKIO per run of consecutive sectors, and a transfer
   into pages 0-1 under MSX-DOS switches page 1 with ENASLT instead of bouncing every sector through page 3. COPY of a
-  32 KB file at A> takes 17.8 s, 16.8 s on C-BIOS MSX1 EU (the CF-3300 21.8 s; cbios-disk-rom-3 took 33.0 s)
-  ([D-COPYMOTOR](../../todo/done/D-COPYMOTOR.md), [AE_copy_close.out](../../evidence/copyruns/AE_copy_close.out)). Whole-sector writes go out in runs too, one DSKIO per run of
-  sectors that follow each other on the disk ([D-COPYRUNWRITES](../../todo/done/D-COPYRUNWRITES.md)).
+  32 KB file at A> took 23.5 s at cbios-disk-rom-4 (the CF-3300 21.8 s; cbios-disk-rom-3 took 33.0 s).
 - **RAM:** the transfer code is copied per call to $F0C5-$F154, inside the disk ROM's own claim; the page-1 mover
   (42 B) sits at $F1D9 in the fixed work area; one more fixed word, $F1BD-$F1BE, just below the motor's count.
-- **The host:** the WD2793 must answer in page 2 too ("Slot" above). Every C-BIOS _DISK config already maps it there.
 - **BIOS entries:** the boot date question reads its line with INLIN ($00B1) into BUF ($F55E), as the BIOS's own
   screen editor; CTRL-STOP leaves the date as it is.
 
