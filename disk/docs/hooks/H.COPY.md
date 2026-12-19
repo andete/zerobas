@@ -18,12 +18,12 @@ The copy goes through BASIC's free RAM, from the end of the arrays (STREND) up t
 stack (STKTOP), as on the CF-3300. Each pass reads as much of the source as fits, then writes it.
 
 It runs on the MSX-DOS kernel's calls, as the CF-3300's Disk BASIC does ([its calls, with their
-registers](../../../evidence/AE_copyregs.out)): [SFIRST](../bdos/SFIRST.md) finds the source, and the entry it
+registers](https://github.com/andete/zerobas/blob/1708e515147b/evidence/AE_copyregs.out)): [SFIRST](../bdos/SFIRST.md) finds the source, and the entry it
 returns is opened in place ([FOPEN](../bdos/FOPEN.md)); [FMAKE](../bdos/FMAKE.md) makes the destination (an old one
 is made again); then [RDBLK](../bdos/RDBLK.md) of the buffer's size and [WRBLK](../bdos/WRBLK.md) of what it read,
 pass by pass; the source's date and time go into the destination's FCB, [FCLOSE](../bdos/FCLOSE.md) writes the
 entry; [SNEXT](../bdos/SNEXT.md) finds the next match. A 4 KB COPY takes 1.98 s, the CF-3300's 4.59 s; a 30 KB one
-6.80 s (14.20 s) ([the times](../../../evidence/AE_copyspeed.out)).
+6.80 s (14.20 s) ([the times](https://github.com/andete/zerobas/blob/1708e515147b/evidence/AE_copyspeed.out)).
 
 ```mermaid
 sequenceDiagram
@@ -63,8 +63,8 @@ name on the other drive is not a copy onto itself.
 
 [the COPY page, with its measurements](https://github.com/andete/zerobas/blob/62bf6fe9a651/docs/keywords/COPY.md)
 
-- [the swap prompts by file size](https://github.com/andete/zerobas/blob/ef4c28522804/evidence/AE_copyab_swaps.out) and [with two diskettes](../../../evidence/AE_copyab2_twodisks.out)
-- [device names](../../../evidence/AE_copydev.out)
+- [the swap prompts by file size](https://github.com/andete/zerobas/blob/ef4c28522804/evidence/AE_copyab_swaps.out) and [with two diskettes](https://github.com/andete/zerobas/blob/1708e515147b/evidence/AE_copyab2_twodisks.out)
+- [device names](https://github.com/andete/zerobas/blob/1708e515147b/evidence/AE_copydev.out)
 - [where the CF-3300 keeps the buffer](https://github.com/andete/zerobas/blob/9757c52bc11e/evidence/AE_copyram_cf.out)
 
 ## Not yet measured
