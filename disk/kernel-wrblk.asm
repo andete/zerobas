@@ -388,10 +388,26 @@ wroe_read:
                 ld      a, h
                 and     1
                 or      l
-                jp      nz, fat_read_file_sector ; starts mid-sector: read it
+                jr      nz, wroe_part       ; starts mid-sector: read it unless past the end
                 ld      a, (WRBLK_CNT + 1)
                 cp      2
-                jp      c, fat_read_file_sector ; under 512 bytes left: read it
+                jr      nc, frs_inc         ; a whole sector: nothing to read
+wroe_part:
+                ld      a, (WRBLK_REC + 1)
+                and     $FE
+                ld      b, a                ; the sector's start, bits 8..15
+                ld      hl, (FAT_FILESIZE)
+                xor     a
+                sub     l                   ; (its bits 0..7 are 0)
+                ld      a, b
+                sbc     a, h
+                ld      a, (WRBLK_REC + 2)
+                ld      hl, FAT_FILESIZE + 2
+                sbc     a, (hl)             ; Cy: the sector starts below the size
+                jp      c, fat_read_file_sector ; it holds the file's bytes: read it
+                call    dbuf_flush          ; past the end: not read, as both references (evidence/AE_verifydefault.out);
+                call    dbt_clr             ; the held sector goes out as the read would send it, and SECTOR_BUF names none
+                jr      frs_inc
 ; frs_inc: FAT_CLUSSEC += 1, Cy kept. Also the tail of frs_to in disk.rom (basic/fat-prim-body.inc): every disk.rom
 ; caller of fat_read_file_sector / frs_to tests Cy alone.
 frs_inc:

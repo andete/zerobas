@@ -17,8 +17,11 @@ Cases (record size 1, so RR is the byte offset; one sector a cluster):
   (3) 724 B at offset 300 (to the end of sector 1): sector 0 is read (its
       first 300 bytes kept), sector 1 is not.
   (4) 600 B at offset 0 of an empty file: sector 0 whole (no read), sector 1
-      freshly allocated and PARTLY written -- read as before, its tail the
-      disk's bytes.
+      freshly allocated and PARTLY written -- not read either: it lies past the
+      file's end, and both references write such a sector without reading it
+      (evidence/AE_verifydefault.out). Its tail is whatever the buffer held.
+  (5) 100 B at offset 300 of a 300-byte file: the sector holds the file's
+      bytes, so it is read first and its first 300 bytes kept.
 
 Harness: tests/test_wrblk_body_e2e.py's Disk / Machine (read_sector and
 write_sector mocked against an in-memory image), the calls counted here.
@@ -138,15 +141,23 @@ def run():
     check(got[:300] == bytes([0xAA] * 300), "(3) sector 0's first 300 bytes keep the disk's")
     check(got[300:] == pat[:724], "(3) the 724 bytes landed")
 
-    # (4) a freshly allocated sector PARTLY written keeps today's read
+    # (4) a freshly allocated sector PARTLY written: past the end, not read
     disk = Disk("DATA.BIN", first_cluster=0, size=0)
     a, log = write(disk, 0, 600, pat)
     ch = chain_of(disk)
     check(a == 0 and len(ch) == 2, f"(4) empty file, 600 B: A={a}, chain {ch}")
-    check(log["r"] == [sec_of(ch[1])], f"(4) only the partly written new sector read (got {log['r']})")
-    tail = bytes(disk.data[(ch[1] - 2) * SECSIZE:(ch[1] - 1) * SECSIZE])
-    check(tail[:88] == pat[512:600] and tail[88:] == bytes([0xAA] * 424),
-          "(4) its unwritten 424 bytes are the disk's")
+    check(log["r"] == [], f"(4) no data read: both sectors lie past the end (got {log['r']})")
+    got = bytes(disk.data[(ch[0] - 2) * SECSIZE:(ch[0] - 1) * SECSIZE]) + \
+        bytes(disk.data[(ch[1] - 2) * SECSIZE:(ch[1] - 1) * SECSIZE])
+    check(got[:600] == pat[:600], "(4) the 600 bytes landed")
+
+    # (5) the file's last, part-filled sector: it holds the file's bytes, so it is read
+    disk = Disk("DATA.BIN", first_cluster=5, size=300, chain_links=[(5, EOC)])
+    a, log = write(disk, 300, 100, pat)
+    check(a == 0 and log["r"] == [sec_of(5)], f"(5) 100 B at 300 of a 300-byte file: A={a}, read {log['r']}")
+    sec = bytes(disk.data[base:base + SECSIZE])
+    check(sec[:300] == bytes([0xAA] * 300) and sec[300:400] == pat[:100],
+          "(5) its first 300 bytes keep the disk's, the 100 landed")
 
     print()
     print("ALL PASS — D-COPYSLOW whole-sector WRBLK skips its pre-read"

@@ -1,14 +1,15 @@
 # command: python3 -u evidence/printspeed_probe.py > evidence/AE_printspeed.out
-# Ours earlier (TIME): before D-BASCHANBDOS (867ba1198) write16k 27.50 s, read16k 39.84 s, put100 3.24 s, get100 21.94 s; slice 2 (95239e38d) 28.12 / 39.82 / 5.24 / 21.72; D-BLKSECCACHE GET fix (2f4dacac1) 28.03 / 32.8 / 4.61 / 2.66.
+# Ours earlier (TIME): before D-BASCHANBDOS (867ba1198) write16k 27.50 s, read16k 39.84 s, put100 3.24 s, get100 21.94 s; slice 2 (95239e38d) 28.12 / 39.82 / 5.24 / 21.72; D-BLKSECCACHE GET fix (2f4dacac1) 28.03 / 32.8 / 4.61 / 2.66; wall at 4ab8e636b 27.63 / 33.31 / 4.43 / 2.69.
+# Below: after D-WRPASTEOF (no pre-read of a sector past the end).
 # TIME barely ticks on the CF-3300 during its transfers (interrupts masked): the wall column (openMSX machine_info time) is the comparison. The CF-3300 boots with VERIFY on (a read-back per written sector: its write16k / put100 walls include it), evidence/AE_verifydefault.out.
-# describe: cbios-disk-rom-4-196-gc8e71a73a-dirty
+# describe: cbios-disk-rom-4-198-gf349b9a91-dirty
 # machines: National_CF-3300
-# roms: basic-reloc.rom=385101d6 cbios_logo_msx1-repacked.rom=136c3565 cbios_main_msx1_eu-pristine.rom=149d6848 cbios_main_msx1_eu-repacked.rom=49f51922 disk.rom=e9ab34db sub.rom=7d3d550b zerobas-main-eu.rom=938d4b3e
+# roms: basic-reloc.rom=385101d6 cbios_logo_msx1-repacked.rom=136c3565 cbios_main_msx1_eu-pristine.rom=149d6848 cbios_main_msx1_eu-repacked.rom=49f51922 disk.rom=42a2f5fa sub.rom=7d3d550b zerobas-main-eu.rom=938d4b3e
          CF write16k    1585 frames =  26.42 s TIME, wall  35.41 s
          CF read16k     1461 frames =  24.35 s TIME, wall  26.83 s
          CF put100       247 frames =   4.12 s TIME, wall   8.01 s
          CF get100       198 frames =   3.30 s TIME, wall   3.93 s
-         ZB write16k    1386 frames =  27.72 s TIME, wall  27.63 s
-         ZB read16k     1670 frames =  33.40 s TIME, wall  33.31 s
-         ZB put100       222 frames =   4.44 s TIME, wall   4.43 s
-         ZB get100       133 frames =   2.66 s TIME, wall   2.69 s
+         ZB write16k    1365 frames =  27.30 s TIME, wall  27.23 s
+         ZB read16k     1660 frames =  33.20 s TIME, wall  33.11 s
+         ZB put100       162 frames =   3.24 s TIME, wall   3.23 s
+         ZB get100       122 frames =   2.44 s TIME, wall   2.48 s

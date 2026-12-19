@@ -1168,7 +1168,7 @@ evidence/AE_verify1.out	ea2f89bd83ca	probes/disk/disk_probe_verify.py			inferred
 evidence/AE_verify2.out	ea2f89bd83ca				unknown	
 evidence/AE_verify3.out	90a00b6aa5cc	probes/disk/disk_probe_verify.py			stated	file
 evidence/AE_verify4.out	90a00b6aa5cc	probes/disk/disk_probe_verify.py			stated	file
-evidence/AE_verifydefault.out	12258dce97df	evidence/verifydefault_probe.py	> evidence/AE_verifydefault.out	National_CF-3300	stated	file
+evidence/AE_verifydefault.out	4ab8e636b581	evidence/verifydefault_probe.py	> evidence/AE_verifydefault.out	National_CF-3300	stated	file
 evidence/AE_verifyflag.out	90a00b6aa5cc	verifyflag_find.py			inferred	cite:todo/done/D-VERIFYREAD.md
 evidence/AE_vg802020_boot.out	d64fe7b428d2				unknown	
 evidence/AE_wasize.md	bcc0c3bbc1f2				n/a	
@@ -4755,7 +4755,7 @@ evidence/verbclock_probe.py	ed41b306d34c				n/a
 evidence/verbclock_run.out	ed41b306d34c	evidence/xslot_abi.py			inferred	cite:disk/kernel-console.asm
 evidence/verbclock_run2.out	ed41b306d34c				unknown	
 evidence/verbpartition.py	9b989be00ee3				n/a	
-evidence/verifydefault_probe.py	12258dce97df				n/a	
+evidence/verifydefault_probe.py	4ab8e636b581				n/a	
 evidence/verifyflag_find.py	90a00b6aa5cc				n/a	
 evidence/vleermuis/LICENSE	c9771f29c866				unknown	
 evidence/vleermuis/README.md	c9771f29c866				n/a	

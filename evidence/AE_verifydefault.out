@@ -29,3 +29,19 @@
   1 as booted          W=12 read back within 3 commands= 0  R0/2 R0/2 R0/3 R0/4 R0/8 W0/8 R1/2 W1/2 R1/3 W1/3 R1/4 R1/4 W1/4 R1/5 W1/5 R0/8 W0/8 W0/2 W0/3 W0/4 W0/5 W0/6 W0/7
   2 after VERIFY E=0   W=12 read back within 3 commands= 0  R0/2 R0/2 R0/3 R0/3 R0/4 R0/8 W0/8 R1/6 W1/6 R1/7 W1/7 R1/8 W1/8 R1/9 W1/9 R0/8 W0/8 W0/2 W0/3 W0/4 W0/5 W0/6 W0/7
   3 after VERIFY E=1   W=12 read back within 3 commands=12  R0/2 R0/2 R0/3 R0/4 R0/8 W0/8 R0/8 R2/1 W2/1 R2/1 R2/2 W2/2 R2/2 R2/3 W2/3 R2/3 R2/4 W2/4 R2/4 R0/8 W0/8 R0/8 W0/2 R0/2 W0/3 R0/3 W0/4 R0/4 W0/5 R0/5 W0/6 R0/6 W0/7 R0/7 R0/7
+
+# AFTER D-WRPASTEOF: a part-written sector past the file's end is written without a pre-read (the repeated W0/8 in phase 3 is fdc_xfer's Lost Data re-issue under an interrupt window: one command, timing).
+# describe: cbios-disk-rom-4-198-gf349b9a91-dirty
+# machines: National_CF-3300
+== CF-3300: finished=True
+  1 as booted          W=12 read back within 3 commands=12  R0/2 R0/2 R0/3 R0/4 R0/8 W0/8 R0/8 W1/2 R1/2 W1/3 R1/3 W1/4 R1/4 W1/5 R1/5 W0/8 R0/8 W0/2 W0/3 W0/4 R0/2 R0/3 R0/4 W0/5 W0/6 W0/7 R0/5 R0/6 R0/7
+  2 after VERIFY E=0   W=12 read back within 3 commands= 0  R0/2 R0/2 R0/3 R0/4 R0/8 W0/8 W1/6 W1/7 W1/8 W1/9 W0/8 W0/2 W0/3 W0/4 W0/5 W0/6 W0/7
+  3 after VERIFY E=1   W=12 read back within 3 commands=12  R0/2 R0/2 R0/3 R0/4 R0/8 W0/8 R0/8 W2/1 R2/1 W2/2 R2/2 W2/3 R2/3 W2/4 R2/4 W0/8 R0/8 W0/2 W0/3 W0/4 R0/2 R0/3 R0/4 W0/5 W0/6 W0/7 R0/5 R0/6 R0/7
+== VG-8020+NMS1200: finished=True
+  1 as booted          W=12 read back within 3 commands= 0  R0/2 R0/2 R0/3 R0/4 R0/8 W0/8 W1/2 W1/3 W1/4 W1/5 W0/8 W0/2 W0/3 W0/4 W0/5 W0/6 W0/7
+  2 after VERIFY E=0   W=12 read back within 3 commands= 0  R0/2 R0/2 R0/3 R0/4 R0/8 W0/8 W1/6 W1/7 W1/8 W1/9 W0/8 W0/2 W0/3 W0/4 W0/5 W0/6 W0/7
+  3 after VERIFY E=1   W=12 read back within 3 commands=12  R0/2 R0/2 R0/3 R0/4 R0/8 W0/8 R0/8 W2/1 R2/1 W2/2 R2/2 W2/3 R2/3 W2/4 R2/4 W0/8 R0/8 W0/2 W0/3 W0/4 R0/2 R0/3 R0/4 W0/5 W0/6 W0/7 R0/5 R0/6 R0/7
+== zerobas: finished=True
+  1 as booted          W=12 read back within 3 commands= 0  R0/2 R0/2 R0/3 R0/4 R0/8 W0/8 W1/2 W1/3 W1/4 W1/5 R0/8 W0/8 W0/2 W0/3 W0/4 W0/5 W0/6 W0/7
+  2 after VERIFY E=0   W=12 read back within 3 commands= 0  R0/2 R0/2 R0/3 R0/4 R0/8 W0/8 W1/6 W1/7 W1/8 W1/9 R0/8 W0/8 W0/2 W0/3 W0/4 W0/5 W0/6 W0/7
+  3 after VERIFY E=1   W=14 read back within 3 commands=14  R0/2 R0/2 R0/3 R0/4 R0/8 W0/8 W0/8 W0/8 R0/8 W2/1 R2/1 R2/1 W2/2 R2/2 W2/3 R2/3 W2/4 R2/4 R0/8 W0/8 R0/8 W0/2 R0/2 W0/3 R0/3 W0/4 R0/4 W0/5 R0/5 W0/6 R0/6 W0/7 R0/7 R0/7
