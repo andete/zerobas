@@ -501,9 +501,9 @@ ldi2:
 ; k * SECPERFAT, then read back -- read only, nothing compared or kept: the FDC's CRC / RNF is
 ; the check -- then bit 7 cleared. The CF-3300 issues `W2 W3 W4 R2 R3 R4 W5 W6 W7 R5 R6 R7`
 ; after the directory sector (evidence/AE_fatdest.out, a 720 KB COPY). Clean: nothing at all, A / F only.
-; The read-back lands in SECTOR_BUF (read_sector_nh: no PUT-cache check), not FAT_MBUF: at every
+; The read-back lands in SECTOR_BUF (read_sector_nh), not FAT_MBUF: at every
 ; call site FAT_MBUF may still be live -- the directory sector close_read / hkc_fin patch again
-; after fat_dir_update, a PUT's held data sector (RND_HSEC, written at CLOSE or the next read),
+; after fat_dir_update,
 ; the DSKI$ / DSKO$ buffer (DSKBUF_PTR) -- while SECTOR_BUF holds nothing across these points
 ; (a write's data is on disk already, and every transfer clears SEQREAD's tag, dbt_clr). A
 ; failure -- the write or the read-back -- returns Cy = 1 with A / DISKOP_ERR the code

@@ -432,16 +432,6 @@ FWR_DIROFF      equ     BDOS_DIROFF     ; dir entry's offset within it
 ; Placed at the CF-3300's directory / FAT sector buffer (its DRVTBL +9 publishes
 ; it; DSKBUF_PTR, which points here, reads the CF's own $EB95).
 WBUF            equ     $EB95   ; write-back FAT/dir sector buffer ($EB95..$ED94) = main FWBUF
-; RND_HSEC, DBUF_DIRTY and DSK_STAMP sit at $EFEC-$EFF1, between the BDOS file cells
-; (ending at FILES_ENTIDX $EFEB) and P1_BLIT ($EFFE), in
-; the CF-3300's media-check buffer span ($EF95..), where zerobas keeps no buffer and no
-; zerobas scenario of the RAM atlas writes (docs/ram-atlas.md, $EFB6-$EFFD).
-; RND_HSEC -- the data sector a
-; random-file PUT left in FAT_MBUF UNWRITTEN, 0 = none (sector 0 is the boot sector,
-; never a record's). read_sector serves a re-read of it from the buffer and writes it
-; out before any other read; rh_flush writes it on demand. Zeroed by INIT.
-; (disk/docs/overview/ram-sharing.md)
-RND_HSEC        equ     $EFEC   ; (2) word
 ; "Not yet on disk" is IMG_ST bit 7 for the whole image, written back by img_flush at an
 ; operation's end; nothing defers or holds.
 ; DBUF_DIRTY -- the data sector a sequential write
@@ -459,8 +449,7 @@ BSV_STUB        equ     $EFF4   ; the CALLF stub to bsv_go the name's parse retu
 BSV_ARG         equ     $EFF4   ; over the spent stub: the addresses as given -- BSAVE start, end, exec;
                                 ; BLOAD offset (6 B)
 ; JIFFY at the last sector command (fdc_prep sets it every
-; time); DSKCHG's clock -- "unchanged" only within ~2 s of it. It must not share
-; RND_HSEC's cell: every sector command would write JIFFY into the held-sector tag.
+; time); DSKCHG's clock -- "unchanged" only within ~2 s of it.
 ; basic/sysvars.inc holds the same address under the same name.
 DSK_STAMP       equ     $F31B   ; (2)
 

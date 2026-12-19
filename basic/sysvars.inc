@@ -1837,8 +1837,8 @@ EOC             equ     $0FFF   ; end-of-chain marker we write (Microsoft FAT §
 ; zerobas-disk's SECTOR_BUF and WBUF are these two buffers: disk/disk.asm asserts
 ; SECTOR_BUF = FSECTOR_BUF and WBUF = FWBUF at build time. That is safe because
 ; no channel's data is held in either buffer between crossings: each disk.rom
-; handler fills what it needs from the channel's FCB row, and a random PUT's held
-; sector is tagged by RND_HSEC and checked before every engine read. No channel's
+; handler fills what it needs from the channel's FCB row (WRSEQ's held sector is
+; tagged by DBUF_DIRTY and checked before every sector read). No channel's
 ; record is held in FSECTOR_BUF (RANDOM's lives at its block's +9, like every other
 ; mode's). A new crossing that can reach a buffer must take the full gate. BDOS
 ; ($F37D) and PHYDIO called from a user's machine code while a file is open are

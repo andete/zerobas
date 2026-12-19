@@ -876,7 +876,6 @@ wrblk_finish:                              ; shared tail: dispatcher-flag rule, 
 ; keys, then an LF stored after the CR (dnb echoes it when it is delivered): +1 = keys + 2. Out: E = 0,
 ; HL = BDOS_BYTESLEFT + 3 := $80.
 dnb_line:
-                call    rh_flush            ; under BASIC, a held PUT sector is FAT_MBUF's: out first
                 ld      de, FAT_MBUF
                 ld      a, 125
                 ld      (de), a

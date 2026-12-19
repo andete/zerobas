@@ -43,5 +43,8 @@
       🐛 **Found on the way:** boot5e10-acceptance was red since D-WPDEL (97eaf3dc7): moving disk_crlf took
         disk_banner's terminator (the banner ran on into whatever followed). disk_crlf is back after the banner.
         And asm-warn-check was red in CI on seven unused names; fixed (fall-through names kept with allow entries).
-      ➡️ NEXT: retire RND_HSEC (only ever 0 now: rh_flush / rh_check are no-ops); then OPEN / CLOSE through
+      ✅ **RND_HSEC retired (2026-12-19):** with PUT on WRBLK nothing held a sector in FAT_MBUF any more;
+        rh_check (every read_sector's first call), rh_flush and its three callers went (padend_7FC0 155 -> 158 B,
+        plus a call per sector read). WRSEQ's held sector (DBUF_DIRTY, as the CF-3300's) is the only one left.
+      ➡️ NEXT: OPEN / CLOSE through
         FMAKE / FOPEN / FCLOSE; then D-BUFINTEMPLATE on the freed room.

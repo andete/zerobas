@@ -100,11 +100,11 @@ DISK_BUILD      equ     1   ; D-FATENG Option 2: the shared FAT body
                 ; under main's TXTMAX_NODISK -- program RAM on a diskless machine,
                 ; where no disk ROM runs -- and so under EVERY basic-core cell. It
                 ; overlapped the persistent DRAW cells until then (D-DSCALEDISK).
-    IF RND_HSEC + 2 > TXTMAX_NODISK                 ; (FAT_DEFER / FAT_ALLOCHINT until D-COPYSLOW step 3 S3 / S5)
+    IF DSK_STAMP + 2 > TXTMAX_NODISK
                 db      DISK_CELL_BLOCK_ABOVE_THE_DISKLESS_CEILING
     ENDIF
     ; D-COPYSLOW step 3 S1 (2026-12-01): the FAT image ends where WBUF begins (3 sectors, the CF-3300's span), and
-    ; the cells that left it -- RND_HSEC .. FAT_ALLOCHINT -- sit between the B5 cells and P1_BLIT (asserted below
+    ; the cells that left it -- sit between the B5 cells and P1_BLIT (asserted below
     ; the includes, where P1_BLIT is known). (FAT_FCACHE's assert went with the cell.)
     IF FAT_IMG + 3 * 512 - WBUF
                 db      DISK_FAT_IMAGE_IS_NOT_THREE_SECTORS_BELOW_WBUF
@@ -156,11 +156,6 @@ DISK_BUILD      equ     1   ; D-FATENG Option 2: the shared FAT body
     ENDIF
     IF XFER + (xb_end - xb_blk) > $F155                 ; the transfer block within its declared $F0C5..$F154
                 db      DISK_XFER_BLOCK_PAST_F154
-    ENDIF
-    ; RND_HSEC is read by every read_sector, under MSX-DOS too: the block copied over it made the next read write
-    ; FAT_MBUF to a garbage sector.
-    IF RND_HSEC + 2 > XFER && RND_HSEC < XFER + (xb_end - xb_blk)
-                db      DISK_XFER_BLOCK_OVER_RND_HSEC
     ENDIF
     IF (DBUF_DIRTY < $F1AA + 19) or (DBUF_DIRTY + 2 > MOTOR_CNT)  ; past drive B's DPB, below the motor count
                 db      DISK_DBUF_DIRTY_OUTSIDE_F1BD_F1BE

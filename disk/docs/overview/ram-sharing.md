@@ -42,8 +42,9 @@ The 3-sector FAT image lies directly below `WBUF`, at the CF-3300's addresses. S
 safe because:
 
 - no open file keeps data in either buffer between two hook calls; each handler fills what it needs;
-- the one exception, a random file's PUT, may leave its last sector unwritten in `WBUF`, tagged by `RND_HSEC`;
-  every sector read checks the tag first and writes the held sector out before it reuses the buffer;
+- the one exception, a sequential write (WRSEQ), may leave its last sector unwritten in `SECTOR_BUF`, tagged by
+  `DBUF_DIRTY`, as the CF-3300 does; every sector read checks the tag first and writes the held sector out before
+  it reuses the buffer;
 - the cassette buffers lie inside the disk buffers, and a cassette load does no disk I/O.
 
 Not covered: BDOS ($F37D) or PHYDIO called from machine code while a BASIC file is open.

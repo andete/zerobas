@@ -454,40 +454,6 @@ wrseq_rd:                                   ; $4775: BDOS $14 SEQREAD
                 call    fcb_setrec          ; CR / EX := R + 1
                 xor     a                   ; A = $00 delivered
                 ret
-; rh_check -- read_sector's first act (basic/fat-prim-body.inc). The sector a PUT left
-; unwritten in FAT_MBUF (RND_HSEC) is either the one being read INTO FAT_MBUF -- then the
-; buffer already holds it and read_sector returns at once, CF = 0 -- or it is written out
-; first (rh_flush, fat.asm) and the read goes on. A failed write returns read_sector's CF / A
-; to its caller.
-;   in DE = the sector, HL = the destination. Keeps DE, HL.
-rh_check:
-                push    hl
-                ld      hl, (RND_HSEC)
-                ld      a, h
-                or      l
-                jr      z, rhc_go           ; nothing held
-                sbc     hl, de              ; (CF = 0)
-                jr      nz, rhc_flush       ; another sector
-                pop     hl
-                push    hl
-                ld      a, h
-                cp      high FAT_MBUF
-                jr      nz, rhc_flush
-                ld      a, l
-                cp      low FAT_MBUF
-                jr      nz, rhc_flush
-                pop     hl                  ; a HIT: FAT_MBUF holds it already
-                xor     a                   ; CF = 0, A = 0 (DSKIO's success)
-                jr      rhc_drop            ; past read_sector itself (inc sp keeps the flags)
-rhc_flush:
-                call    rh_flush
-rhc_go:
-                pop     hl
-                ret     nc                  ; on to the read
-rhc_drop:
-                inc     sp
-                inc     sp                  ; a failed write: read_sector's caller
-                ret                         ; gets its CF and A
 ; CALBAS helpers for hk_dski / hk_dsko
 hkd_frm:                                    ; FRMEVL ($4C64) at HL (fb_fstr's too)
                 ld      ix, $4C64

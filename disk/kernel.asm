@@ -281,12 +281,11 @@ fmt_bnone:
 fmt_bfcb:
                 db      0, "MSXDOS  SYS"
 FMT_BOOTLEN     equ     $ - fmt_boot
-; rh_init: INIT's half of the put cache (disk/init.asm's init_p2 calls it): no sector held. Keeps A
-; (INIT's 0 is still needed after the call). After FMT_BOOTLEN: not part of the boot template.
+; rh_init: INIT (disk/init.asm's init_p2): no WRSEQ sector held. Keeps A (INIT's 0 is still needed after
+; the call). After FMT_BOOTLEN: not part of the boot template.
 rh_init:
                 ld      hl, 0
-                ld      (RND_HSEC), hl
-                ld      (DBUF_DIRTY), hl    ; no WRSEQ sector held
+                ld      (DBUF_DIRTY), hl
                 ret
 ; dpb_boot_b: INIT, right after drive A's GETDPB: drive B's DPB at $F1AA from the same mount -- the
 ; CF-3300 has both DPBs built at boot (dpbb_probe.py: B = A's fields, +0 = 1). One physical drive, so B
@@ -563,7 +562,6 @@ bd_step7:
 ; wrblk_mul_rr_rs: its contract is at wmr_core.
 ; Evidence: evidence/seqmix_run3.out.
 wrblk_mul_rr_rs:
-                call    rh_flush            ; WRBLK_MUL* are WBUF+500..511: the put cache is flushed first
                 call    wmr_core
                 ld      (WRBLK_MULACC), hl
                 ld      (WRBLK_MULACC + 2), de

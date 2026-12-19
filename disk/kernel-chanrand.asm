@@ -70,27 +70,6 @@ kr_clip:
                 ret     nc
                 ld      b, a
                 ret
-; rh_flush -- write the sector a PUT left in FAT_MBUF (RND_HSEC) and forget it. CF / A as
-; fatprim_write_sector's (the tag is cleared either way: a failed write is reported once, not
-; retried at every read after). Keeps BC, DE.
-rh_flush:
-                ld      hl, (RND_HSEC)
-                ld      a, h
-                or      l
-                ret     z                   ; nothing held (CF = 0)
-                ei                          ; the write's rotational wait runs with the ISR, as the PUT
-                                            ; that left it did: this runs inside whatever hook reads
-                                            ; next, and a hook arrives masked. Only with a sector held:
-                                            ; BDOS / DOS paths never hold one, and return above.
-                push    bc
-                push    de
-                ex      de, hl              ; DE = the held sector
-                ld      hl, 0
-                ld      (RND_HSEC), hl
-                call    fws_mbuf
-                pop     de
-                pop     bc
-                ret
 ; swr_pos -- SEQWRITE positions itself from ITS FCB on every call, as WRBLK does
 ; (bdos_seqwrite_body ran wrblk_fcbstate just before: FAT_FIRSTCLUS / FAT_FILESIZE from
 ; +26 / +16..19). WRFIRST := +26, WRBYTES := the size, WRBLK_CURSEC := n, the sector the

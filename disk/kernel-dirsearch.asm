@@ -159,7 +159,6 @@ sf_dev:
                 add     a, $FA
                 push    af                  ; the device code
                 push    hl
-                call    rh_flush            ; under BASIC, a held PUT sector is FAT_MBUF's: out first
                 ld      hl, FAT_MBUF
                 ld      de, FAT_MBUF + 1
                 ld      bc, 31

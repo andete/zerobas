@@ -34,7 +34,7 @@ names the other component's BUFFER this address falls within. That
 second one is the question a per-component map cannot answer.
 
 * **basic** — 32 declared addresses in this project's own workspace `$E000..$F37F` (31 with a machine-readable width), plus **470** in the MSX standard work area at or above `$F380`.
-* **disk** — 120 declared addresses in this project's own workspace `$E000..$F37F` (115 with a machine-readable width), plus **101** in the MSX standard work area at or above `$F380`.
+* **disk** — 119 declared addresses in this project's own workspace `$E000..$F37F` (114 with a machine-readable width), plus **101** in the MSX standard work area at or above `$F380`.
 
 ## This project's own workspace (`$E000..$F37F`)
 
@@ -81,7 +81,6 @@ second one is the question a per-component map cannot answer.
 | `$EFE8` | 2 B | `disk` | `DSV_END` | DISK-ONLY: SAVE/BSAVE: last source byte addr, inclusive (2) |  |
 | `$EFEB` | 1 B | `basic` | `FILES_ENTIDX` | DISK-ONLY: FILES: dir entry index 0..15 within a sector (1) |  |
 | `$EFEB` | 1 B | `disk` | `FILES_ENTIDX` | DISK-ONLY: FILES: dir entry index 0..15 within a sector (1) |  |
-| `$EFEC` | 2 B | `disk` | `RND_HSEC` | (2) word |  |
 | `$EFF2` | 1 B | `disk` | `BSV_DRV` | the drive, 0 = the default (1 B) |  |
 | `$EFF3` | 1 B | `disk` | `BSV_FL` | bit 0 = ,R; bit 1 = ,S; bit 7 = BSAVE, else BLOAD (1 B) |  |
 | `$EFF4` | 6 B | `disk` | `BSV_ARG/BSV_STUB` | over the spent stub: the addresses as given -- BSAVE start, end, exec; |  |

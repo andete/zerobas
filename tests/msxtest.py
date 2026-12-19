@@ -349,8 +349,8 @@ class Machine:
         """Replace a routine: when execution reaches it, run fn(self) then RET."""
         a = name_or_addr if isinstance(name_or_addr, int) else self.sym[name_or_addr]
         self.traps[a] = fn
-        # read_sector has a second entry past its PUT-cache check (frs_to's); a
-        # test that replaces the routine replaces both doors.
+        # read_sector has a second name (read_sector_nh, frs_to's); a test that
+        # replaces the routine replaces it under both.
         for alias in self.TRAP_ALIASES.get(name_or_addr, ()):
             if alias in self.sym:
                 self.traps[self.sym[alias]] = fn

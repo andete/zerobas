@@ -48,8 +48,7 @@ rs_dbuf:
 ;   in:  DE = logical sector number, HL = buffer
 ;   out: Cy = 0 ok, Cy = 1 error (A = DSKIO error code)
 read_sector:
-                call    rh_check        ; a held PUT sector is served or written out first (disk/driver.asm)
-read_sector_nh:                         ; entry past the check (frs_to uses it)
+read_sector_nh:                         ; (frs_to's name for the same entry)
                 call    dbuf_chk        ; WRSEQ's held sector: served, or written first
                 xor     a               ; drive 0 (ignored); also Cy = 0 = read
 rw_go:
@@ -475,14 +474,6 @@ frs_to:
                 call    frs_head
                 pop     hl                  ; the destination (flags kept)
                 ret     c                   ; no data cluster: end of file
-                ; A file's data sector is read past rh_check: the check's fast path
-                ; costs enough to lose disk revolutions in LOAD's per-sector loop.
-                ; Safe because the held sector lives in FAT_MBUF and this reads into
-                ; FAT_DBUF or LOAD's program area; FAT_MBUF readers (GET, the
-                ; directory) still pass the check, so the hold is flushed before
-                ; FAT_MBUF is reused. The one read it skips -- the held sector itself
-                ; into another buffer -- needs one file open twice, which BASIC
-                ; refuses ("File already open").
                 ; Evidence: evidence/loadhold_bisect.out.
                 call    read_sector_nh
                 ret     c
