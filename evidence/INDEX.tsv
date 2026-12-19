@@ -49,7 +49,8 @@ evidence/AE_banner_target_cf2000.out	52b007d2e17e				unknown
 evidence/AE_banner_target_nms8250.out	52b007d2e17e				unknown	
 evidence/AE_banner_target_ref.out	52b007d2e17e				unknown	
 evidence/AE_banner_zbext.out	beef64203958				unknown	
-evidence/AE_basbdos.out		evidence/basbdos_probe.py		National_CF-3300	stated	file
+evidence/AE_basbdos.out	cbcbd13f1025	evidence/basbdos_probe.py		National_CF-3300	stated	file
+evidence/AE_basbdos_regs.out		evidence/basbdos_regs_probe.py	> evidence/AE_basbdos_regs.out	National_CF-3300	stated	file
 evidence/AE_basctlc_fns.out	227888223244	evidence/basctlc_probe.py	> evidence/AE_basctlc_fns.out		stated	file
 evidence/AE_basfcbhid.out	ea33ef396a2b	evidence/basfcbhid_probe.py	> evidence/AE_basfcbhid.out		stated	file
 evidence/AE_bfiles.out	a3593daa3fce	bfiles_probe.py			inferred	cite:todo/done/D-COPYSLOW.md
@@ -2060,7 +2061,8 @@ evidence/banner_knife.py	e87596449460				n/a
 evidence/bareform_probe.py	d893b02db755				n/a	
 evidence/barerun.out	766948424b0c				unknown	
 evidence/barerun_after.out	766948424b0c				unknown	
-evidence/basbdos_probe.py					n/a	
+evidence/basbdos_probe.py	cbcbd13f1025				n/a	
+evidence/basbdos_regs_probe.py					n/a	
 evidence/basctlc_probe.py	227888223244				n/a	
 evidence/basent_autoexec.out	f067c19c4b61				unknown	
 evidence/basent_hooks.out	f067c19c4b61				unknown	
