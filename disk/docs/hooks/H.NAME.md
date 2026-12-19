@@ -33,7 +33,7 @@ character there. FREN's two $FF answers tell a new name that exists (65) from no
 
 ## Evidence
 
-[the kernel calls per statement](../../../evidence/AE_basdup.out) · [a write-protected disk](../../../evidence/namewp_probe.py) · [the NAME page, with its measurements](https://github.com/andete/zerobas/blob/62bf6fe9a651/docs/keywords/NAME.md)
+[the kernel calls per statement](https://github.com/andete/zerobas/blob/c7609149464b/evidence/AE_basdup.out) · [a write-protected disk](https://github.com/andete/zerobas/blob/62bf6fe9a651/evidence/namewp_probe.py) · [the NAME page, with its measurements](https://github.com/andete/zerobas/blob/62bf6fe9a651/docs/keywords/NAME.md)
 
 ## Not yet measured
 

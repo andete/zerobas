@@ -36,7 +36,7 @@ A hidden, system or directory entry is renamed only when the drive byte has bit 
 ## Our implementation
 
 `fren_wild` in [disk/kernel-wrblk.asm](../../kernel-wrblk.asm). BASIC's NAME calls it too, as the CF-3300's Disk BASIC
-calls its FREN ([the kernel calls per statement](../../../evidence/AE_basdup.out)). It goes through the directory once, by entry,
+calls its FREN ([the kernel calls per statement](https://github.com/andete/zerobas/blob/c7609149464b/evidence/AE_basdup.out)). It goes through the directory once, by entry,
 so a renamed file that still matches the old name is not renamed twice.
 
 **Kernel entry:** $4392, the page-1 address the MSX-DOS kernel calls for this function; it stays fixed ([index by address](../index-by-address.md)).
