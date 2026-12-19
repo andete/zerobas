@@ -24,7 +24,7 @@ Closes a file: the last data, the directory entry, the block freed.
 
 An output file gets its closing Ctrl-Z, its partial last record and its directory entry (size, first cluster, date); a random file its entry if it was written since the open. The entry is written by the kernel's [FCLOSE](../bdos/FCLOSE.md), as on the CF-3300, so a file only read, or a device, writes nothing. A file killed or renamed while it was open closes without a
 word, as on the CF-3300: FCLOSE finds another name in the entry and writes nothing
-([the case](../../../probes/disk/disk_probe_namecase.py)). If writing an output file's last data or entry fails (a full disk, a write-protected
+([the case](https://github.com/andete/zerobas/blob/62bf6fe9a651/probes/disk/disk_probe_namecase.py)). If writing an output file's last data or entry fails (a full disk, a write-protected
 one), the error is raised with the file left open as a **random** file (+0 = 4): PRINT # to it is then Bad file
 mode, and the next CLOSE writes only its entry, so it stays on the disk with length 0. The NMS 1200 and the
 CF-3300 both do this.
