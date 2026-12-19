@@ -1,0 +1,41 @@
+# command: python3 evidence/ejecthold_probe.py
+# describe: cbios-disk-rom-4-223-gec7faffdf-dirty
+# machines: National_CF-3300
+# roms: basic-reloc.rom=385101d6 cbios_logo_msx1-repacked.rom=136c3565 cbios_main_msx1_eu-pristine.rom=149d6848 cbios_main_msx1_eu-repacked.rom=49f51922 disk.rom=fc92fd84 sub.rom=7d3d550b zerobas-main-eu.rom=938d4b3e
+# BEFORE the fix (cbios-disk-rom-4-223-gec7faffdf) every row was the same except phase 3's OPEN of HAVE.TXT after
+# the eject: no error on ours (the failed read-ahead stayed pending), Disk offline [E 70 80] on both references.
+# Read: both references trust the held root sector after an eject for ~60 interrupts after the last sector
+# command (phases 1, 2, 4, 6, 7: no FDC command, the old directory's answer), as ours.
+== CF-3300: finished=True
+   screen: [E 53  30 ] | TEST    .BIN HI      .TXT PROG    .BIN | PROG    .BAS PROG2   .BAS PROG3   .BAS | HAVE    .TXT | TEST    .BIN HI      .TXT PROG    .BIN | PROG    .BAS PROG2   .BAS PROG3   .BAS | HAVE    .TXT [E 53  70 ] | [E 70  80 ] | [E 53  100 ] | [E 53  110 ] | [E 53  130 ] | [E 70  140 ] | [E 53  160 ] | [E 53  170 ] | [P 6  19 ][E 53  160 ] | [E 53  170 ] | [P 7  48 ][E 53  160 ] | [E 70  170 ] | [P 8  87 ][E 53  160 ] | [E 70  170 ] | [P 9  138 ][DONE] | Ok | color   auto    goto    list    run
+  1 miss,ej,miss     R0/2 I R0/2 R0/3 R0/4 I R0/8 I EJECT
+  2 FILES,ej,FILES   R0/2 I R0/2 R0/3 R0/4 I R0/8 I EJECT
+  3 miss,ej,exists   R0/2 I R0/2 R0/3 R0/4 I R0/8 I EJECT S R1/2 I
+  4 KILL,ej,KILL     S R0/2 I R0/2 R0/3 R0/4 I R0/8 I EJECT
+  5 miss,ej,3 s,miss R0/2 I R0/2 R0/3 R0/4 I R0/8 I EJECT R0/2 I
+  6 miss,ej,200,miss R0/2 I R0/2 R0/3 R0/4 I R0/8 I EJECT
+  7 miss,ej,500,miss R0/2 I R0/2 R0/3 R0/4 I R0/8 I EJECT
+  8 miss,ej,900,miss R0/2 I R0/2 R0/3 R0/4 I R0/8 I EJECT R0/2 I
+  9 miss,ej,1400,miss R0/2 I R0/2 R0/3 R0/4 I R0/8 I EJECT R0/2 I
+== VG-8020+NMS1200: finished=True
+   screen: [E 53  30 ] | TEST    .BIN HI      .TXT PROG    .BIN | PROG    .BAS PROG2   .BAS PROG3   .BAS | HAVE    .TXT | TEST    .BIN HI      .TXT PROG    .BIN | PROG    .BAS PROG2   .BAS PROG3   .BAS | HAVE    .TXT [E 53  70 ] | [E 70  80 ] | [E 53  100 ] | [E 53  110 ] | [E 53  130 ] | [E 70  140 ] | [E 53  160 ] | [E 53  170 ] | [P 6  16 ][E 53  160 ] | [E 53  170 ] | [P 7  40 ][E 53  160 ] | [E 70  170 ] | [P 8  71 ][E 53  160 ] | [E 70  170 ] | [P 9  114 ][DONE] | Ok | color   auto    goto    list    run
+  1 miss,ej,miss     R0/2 I R0/2 R0/3 R0/4 I R0/8 I EJECT
+  2 FILES,ej,FILES   R0/2 I R0/2 R0/3 R0/4 I R0/8 I EJECT
+  3 miss,ej,exists   R0/2 I R0/2 R0/3 R0/4 I R0/8 I EJECT S R1/2 R1/2 S S R1/2 R1/2 S S R1/2 R1/2 S S R1/2 R1/2 S S R1/2 R1/2 S S R1/2 I
+  4 KILL,ej,KILL     S R0/2 I R0/2 R0/3 R0/4 I R0/8 I EJECT
+  5 miss,ej,3 s,miss R0/2 I R0/2 R0/3 R0/4 I R0/8 I EJECT R0/2 R0/2 ? ? ? ? ? S S R0/2 R0/2 ? ? ? ? ? S S R0/2 R0/2 ? ? ? ? ? S S R0/2 R0/2 ? ? ? ? ? S S R0/2 R0/2 ? ? ? ? ? S S R0/2 I
+  6 miss,ej,200,miss R0/2 I R0/2 R0/3 R0/4 I R0/8 I EJECT
+  7 miss,ej,500,miss R0/2 I R0/2 R0/3 R0/4 I R0/8 I EJECT
+  8 miss,ej,900,miss R0/2 I R0/2 R0/3 R0/4 I R0/8 I EJECT R0/2 R0/2 ? ? ? ? ? S S R0/2 R0/2 ? ? ? ? ? S S R0/2 R0/2 ? ? ? ? ? S S R0/2 R0/2 ? ? ? ? ? S S R0/2 R0/2 ? ? ? ? ? S S R0/2 I
+  9 miss,ej,1400,miss R0/2 I R0/2 R0/3 R0/4 I R0/8 I EJECT R0/2 R0/2 ? ? ? ? ? S S R0/2 R0/2 ? ? ? ? ? S S R0/2 R0/2 ? ? ? ? ? S S R0/2 R0/2 ? ? ? ? ? S S R0/2 R0/2 ? ? ? ? ? S S R0/2 I
+== zerobas: finished=True
+   screen: [E 53  30 ] | TEST    .BIN HI      .TXT PROG    .BIN | PROG    .BAS PROG2   .BAS PROG3   .BAS | HAVE    .TXT | TEST    .BIN HI      .TXT PROG    .BIN | PROG    .BAS PROG2   .BAS PROG3   .BAS | HAVE    .TXT [E 53  70 ] | [E 70  80 ] | [E 53  100 ] | [E 53  110 ] | [E 53  130 ] | [E 70  140 ] | [E 53  160 ] | [E 53  170 ] | [P 6  11 ][E 53  160 ] | [E 53  170 ] | [P 7  31 ][E 53  160 ] | [E 70  170 ] | [P 8  58 ][E 53  160 ] | [E 70  170 ] | [P 9  90 ][DONE] | ZB | color   auto    goto    list    run
+  1 miss,ej,miss     R0/2 R0/2 R0/3 R0/4 R0/8 EJECT
+  2 FILES,ej,FILES   R0/2 R0/2 R0/3 R0/4 R0/4 R0/8 EJECT
+  3 miss,ej,exists   R0/2 R0/2 R0/3 R0/4 R0/8 EJECT S R1/2 S S R1/2
+  4 KILL,ej,KILL     S R0/2 R0/2 R0/3 R0/4 R0/8 EJECT
+  5 miss,ej,3 s,miss R0/2 R0/2 R0/2 R0/3 R0/4 R0/8 EJECT R0/2 S R0/2
+  6 miss,ej,200,miss R0/2 R0/2 R0/3 R0/4 R0/8 EJECT
+  7 miss,ej,500,miss R0/2 R0/2 R0/3 R0/4 R0/8 EJECT
+  8 miss,ej,900,miss R0/2 R0/2 R0/3 R0/4 R0/8 EJECT R0/2 S R0/2
+  9 miss,ej,1400,miss R0/2 R0/2 R0/3 R0/4 R0/8 EJECT R0/2 S R0/2

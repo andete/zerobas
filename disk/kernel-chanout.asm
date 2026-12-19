@@ -468,6 +468,9 @@ msn_in:
                 call    msn_fopen
                 jr      nz,msn_nf
                 call    din_open_fcb        ; +3 := the first byte (FOPEN filled the size and the chain)
+                ld      a,(DISKOP_ERR)      ; a failed read-ahead is the OPEN's error, as the CF-3300's
+                or      a                   ; (an empty file or a Ctrl-Z first also sets CF: no error)
+                jr      nz,msn_io
                 call    din_held
                 ld      b,(hl)
                 ld      a,b
