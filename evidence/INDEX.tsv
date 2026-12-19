@@ -181,11 +181,11 @@ evidence/AE_concol_cap2.out	70f2575be2db				unknown
 evidence/AE_concol_diskcorpus.out	5d295b775647				unknown	
 evidence/AE_copyab2_twodisks.out	9757c52bc11e	evidence/copyab2_probe.py	1 8 64 100 > evidence/AE_copyab2_twodisks.out		stated	file
 evidence/AE_copyab_swaps.out	ef4c28522804	evidence/copyab_probe.py	1 8 32 64 100 120		stated	file
-evidence/AE_copydev.out		evidence/copydev_probe.py		National_CF-3300	stated	file
+evidence/AE_copydev.out	1708e515147b	evidence/copydev_probe.py		National_CF-3300	stated	file
 evidence/AE_copymotor.out	cccb729e7547	scratchpad/copytime_probe.py			stated	file
 evidence/AE_copynoto.out	76396df6e716				unknown	
 evidence/AE_copyram_cf.out	9757c52bc11e	evidence/copyram_probe.py	100 > evidence/AE_copyram_cf.out		stated	file
-evidence/AE_copyregs.out		evidence/copyregs_probe.py	> evidence/AE_copyregs.out	National_CF-3300	stated	file
+evidence/AE_copyregs.out	1708e515147b	evidence/copyregs_probe.py	> evidence/AE_copyregs.out	National_CF-3300	stated	file
 evidence/AE_copyslots.out	09e6555721c2	scratchpad/copytime_probe.py			stated	file
 evidence/AE_copyslots_nms.out	c2c109e9ea42			Philips_VG_8020	unknown	
 evidence/AE_copyslow_aprime.out	d378568caf4b				unknown	
@@ -195,7 +195,7 @@ evidence/AE_copyslow_fatpaths2.out	d378568caf4b				unknown
 evidence/AE_copyslow_fdc32.out	ffe8e25341b7				unknown	
 evidence/AE_copyslow_fdc32_fix.out	ffe8e25341b7				unknown	
 evidence/AE_copyslow_secs.out	ffe8e25341b7				unknown	
-evidence/AE_copyspeed.out		evidence/copyspeed_probe.py		National_CF-3300	stated	file
+evidence/AE_copyspeed.out	1708e515147b	evidence/copyspeed_probe.py		National_CF-3300	stated	file
 evidence/AE_copytime128.out	aa55a225417a				unknown	
 evidence/AE_copytime128_cf.out	e92c696c042e				unknown	
 evidence/AE_copytime128_s6b.out	e92c696c042e				unknown	
@@ -229,6 +229,7 @@ evidence/AE_dh2_BDOSXC.out	321488ad0a16	build_bdosxc_disk.py			stated	file
 evidence/AE_dh2_BDOSXK.out	321488ad0a16	build_bdosxk_disk.py			stated	file
 evidence/AE_dh2_dosmode3.out	321488ad0a16				unknown	
 evidence/AE_dim_bisect.out	01ff87cb2a3d	evidence/autodim_edge_probe.py			inferred	cite:basic/sysvars.inc
+evidence/AE_dirsnext.out		evidence/dirsnext_probe.py	> evidence/AE_dirsnext.out	National_CF-3300,Philips_VG_8020_HBDF1,C-BIOS_MSX1_EU_REPACK_DISK	stated	file
 evidence/AE_dirtag.out	513637729315	evidence/dirtag_probe.py	> evidence/AE_dirtag.out	National_CF-3300	stated	file
 evidence/AE_disk_perhook.out	26adfa877475				unknown	
 evidence/AE_disk_reach.out	26adfa877475				unknown	
@@ -2474,7 +2475,7 @@ evidence/copyab2_probe.py	9757c52bc11e				n/a
 evidence/copyab_probe.py	ef4c28522804				n/a	
 evidence/copyall_cmp.out	e866d632a4a1	copyall_cmp.py			inferred	cite:docs/TODO-done.md
 evidence/copyall_zb.out	e866d632a4a1				unknown	
-evidence/copydev_probe.py					n/a	
+evidence/copydev_probe.py	1708e515147b				n/a	
 evidence/copymulti_probe.py	1ecac26f86c2				n/a	
 evidence/copymulti_run1.out	1ecac26f86c2				unknown	
 evidence/copymulti_run2.out	1ecac26f86c2				unknown	
@@ -2482,7 +2483,7 @@ evidence/copymulti_run3.out	1ecac26f86c2				unknown
 evidence/copymulti_run4.out	1ecac26f86c2				unknown	
 evidence/copynameopen_run.out	2ef751fc36cb	evidence/killopen_probe.py			inferred	cite:tools/kwerrset.py
 evidence/copyram_probe.py	9757c52bc11e				n/a	
-evidence/copyregs_probe.py					n/a	
+evidence/copyregs_probe.py	1708e515147b				n/a	
 evidence/copyruns/AE_copy_close.out	32ce5b2a33bd	evidence/copytime_probe.py	MSXBUNSE.ROM National_CF-3300 National_CF-3300_ZEROBASDISK C-BIOS_MSX1_EU_REPACK_DISK		stated	file
 evidence/copyruns/AE_copy_dta.out	790ba79920b8				unknown	
 evidence/copyruns/AE_copy_persector.out	790ba79920b8				unknown	
@@ -2501,7 +2502,7 @@ evidence/copyslow_fcb0_plan.md	ca9ac3f265be				n/a
 evidence/copyslow_fcbstate_plan.md	2ba23840dcc7				n/a	
 evidence/copyslow_overlay_plan.md	2c3e6aeb8e99				n/a	
 evidence/copyslow_s6e_overlay.md	aaa14267bc1f				n/a	
-evidence/copyspeed_probe.py					n/a	
+evidence/copyspeed_probe.py	1708e515147b				n/a	
 evidence/copytime_probe.py	aa55a225417a				n/a	
 evidence/copyverb_probe.py	3faaed1d7140				n/a	
 evidence/copywild_kwtime.out	caae71d36a4c	tools/install-repack-machine.py	--merged build/zerobas-main-eu.rom --disk-rom build/disk.rom \	C-BIOS_MSX1_EU_REPACK_DISK	stated	file
@@ -2673,6 +2674,7 @@ evidence/dimedge_scan.py	14428e411109				n/a
 evidence/dimedge_scan_131e.out	14428e411109	evidence/dimedge_scan.py			inferred	name
 evidence/dimedge_scan_131o.out	14428e411109	evidence/dimedge_scan.py			inferred	name
 evidence/dimedge_scan_pre.out	14428e411109	evidence/dimedge_scan.py			inferred	name
+evidence/dirsnext_probe.py					n/a	
 evidence/dirtag_probe.py	513637729315				n/a	
 evidence/disjoint_scout.py	572250ba5e29				n/a	
 evidence/disk-carve-scout-2026-12-08.md	a4fdeb91d66c				n/a	

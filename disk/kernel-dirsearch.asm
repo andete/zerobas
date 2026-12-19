@@ -117,8 +117,21 @@ snext_body:
                 call    fcb_drv             ; the search's drive (SNEXT's DE is the search FCB, as SFIRST's)
                 inc     de                  ; DE -> the 11-byte 8.3 pattern (FCB+1)
                 ld      (FAT_NAMEPTR), de   ; dirscan_match compares against this
-                call    fat_mount           ; (re)parse BPB -> FAT_FIRSTROOT/FAT_FIRSTDATA
+                ld      hl, (BDOS_SRCHIDX)  ; 0: SFIRST (sf_dev), which mounts as any call: past the 1 s
+                ld      a, h                ; window the CF-3300 reads the media sector and the FAT again
+                or      l
+                jr      z, snx_full
+                ld      a, (DK_FCB_DRV)     ; SNEXT: the drive select first (the swap prompt, as fat_mount's)
+                call    dsel_bdos
+                ld      a, (IMG_ST)         ; then a mount SFIRST left loaded is kept, however old: the CF-3300
+                rrca                        ; and the VG-8020 read no media sector between a DIR's root sectors,
+                jr      nc, snx_full        ; 2.7 s apart (evidence/AE_dirsnext.out)
+                call    dpb_geo             ; the geometry cells from the DPB, Cy = 0
+                jr      snx_go
+snx_full:
+                call    fat_mount           ; no image: the full mount
                 jr      c, ds_none          ; disk error -> no entry
+snx_go:
                 ld      hl, 0
                 ld      (FAT_DIRSEC), hl    ; no root sector held: fr_entry reads the first one
                 ; fall through: BDOS_SRCHIDX already points at the next entry.
@@ -126,8 +139,8 @@ snext_body:
 ; dirscan_match: walk the root dir from BDOS_SRCHIDX; on the first entry matching the pattern (name_cmp,
 ; `?` = any) copy its drive byte + 32-byte image to the DTA, set BDOS_SRCHIDX := match-index + 1, return
 ; A=$00. On a $00 end-mark, past the root, or a read error, return A=$FF. Each entry comes from fr_entry by
-; its index, which reads a root sector only when it changes; FAT_DIRSEC is cleared first (snext_body), so a
-; sector is never trusted across calls (§4.3/§4.4).
+; its index, which reads a root sector only when it changes; FAT_DIRSEC is cleared first (snext_body); a
+; sector held across calls is served by the read cache's tag (DIR_TAG), as the references read it once.
 dirscan_match:
                 call    srch_entry          ; HL = the entry in FAT_MBUF; Cy: past the root, or the read failed
                 jr      c, ds_none

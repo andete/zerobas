@@ -6,7 +6,7 @@ technical rulings) are in [docs/roadmap.md](docs/roadmap.md); the history in [to
 archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `python3 tools/todo_items.py --new` /
 `--close`; cite an item by its file, never by a line of this page.
 
-## Open (185)
+## Open (184)
 
 ### TIER 1 (17)
 
@@ -34,10 +34,9 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [ ] **D-SPACETOOL — Z80 space tooling over pasmo: the placer, then one space scout over every image** -> [D-SPACETOOL](todo/open/D-SPACETOOL.md) <!-- item:open/D-SPACETOOL -->
 - [ ] **D-BASCHANBDOS — Disk BASIC's file channels as FCB clients of the kernel, as the CF-3300's** -> [D-BASCHANBDOS](todo/open/D-BASCHANBDOS.md) <!-- item:open/D-BASCHANBDOS -->
 
-### TIER 3 (4)
+### TIER 3 (3)
 
 - [ ] **D-INPUTSPEED — INPUT$ from a disk file at the CF-3300's speed** -> [D-INPUTSPEED](todo/open/D-INPUTSPEED.md) <!-- item:open/D-INPUTSPEED -->
-- [ ] **D-DIRSNEXT — SNEXT reads the root sector at every call: MSX-DOS DIR re-reads per entry** -> [D-DIRSNEXT](todo/open/D-DIRSNEXT.md) <!-- item:open/D-DIRSNEXT -->
 - [ ] **D-DIRKEEPDOS — Under MSX-DOS the references drop the held root sector within ~21 interrupts; ours keeps it** -> [D-DIRKEEPDOS](todo/open/D-DIRKEEPDOS.md) <!-- item:open/D-DIRKEEPDOS -->
 - [ ] **D-DIRZERODOS — MSX-DOS DIR on an all-zero disk: ours says File not found, the references raise a disk error** -> [D-DIRZERODOS](todo/open/D-DIRZERODOS.md) <!-- item:open/D-DIRZERODOS -->
 
@@ -223,8 +222,9 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [ ] **Standing budget: spend up to 20 B of main page 1 on a measured divergence without asking** -> [X-STANDING-BUDGET-JOOST-2026-09-09](todo/open/X-STANDING-BUDGET-JOOST-2026-09-09.md) <!-- item:open/X-STANDING-BUDGET-JOOST-2026-09-09 -->
 - [ ] **The negative-EXP deviation is wider than §12.9 recorded, and it is deliberate** -> [X-THE-NEGATIVE-EXP-DEVIATION-IS-WIDER](todo/open/X-THE-NEGATIVE-EXP-DEVIATION-IS-WIDER.md) <!-- item:open/X-THE-NEGATIVE-EXP-DEVIATION-IS-WIDER -->
 
-## Done (214)
+## Done (215)
 
+- [x] **D-DIRSNEXT — SNEXT reads the root sector at every call: MSX-DOS DIR re-reads per entry** -> [D-DIRSNEXT](todo/done/D-DIRSNEXT.md) <!-- item:done/D-DIRSNEXT -->
 - [x] **D-BASDUP — BASIC statements that still run an engine beside the kernel's: FILES, KILL, NAME, SAVE / LOAD, COPY** -> [D-BASDUP](todo/done/D-BASDUP.md) <!-- item:done/D-BASDUP -->
 - [x] **D-DISKFULLSTAMP — A BSAVE / SAVE that fills the disk leaves 1 KB of data; the CF-3300 leaves the header** -> [D-DISKFULLSTAMP](todo/done/D-DISKFULLSTAMP.md) <!-- item:done/D-DISKFULLSTAMP -->
 - [x] **D-BLOADSPEED — BLOAD about 2.4x and BSAVE about 1.3x slower than the CF-3300: one revolution per sector** -> [D-BLOADSPEED](todo/done/D-BLOADSPEED.md) <!-- item:done/D-BLOADSPEED -->
