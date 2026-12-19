@@ -6,7 +6,7 @@ technical rulings) are in [docs/roadmap.md](docs/roadmap.md); the history in [to
 archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `python3 tools/todo_items.py --new` /
 `--close`; cite an item by its file, never by a line of this page.
 
-## Open (185)
+## Open (184)
 
 ### TIER 1 (17)
 
@@ -59,7 +59,7 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [ ] **D-LOOPPROF — Where a plain statement's time goes: five measured levers** -> [D-LOOPPROF](todo/open/D-LOOPPROF.md) <!-- item:open/D-LOOPPROF -->
 - [ ] **D-GOSUBT5 — GOSUB's keyword-alone time regressed from 0.78x to 1.1x the VG-8020's** -> [D-GOSUBT5](todo/open/D-GOSUBT5.md) <!-- item:open/D-GOSUBT5 -->
 
-### TIER 6 (97)
+### TIER 6 (96)
 
 - [ ] **D-DATEDEL — DEL in the boot date prompt: C-BIOS's INLIN deletes where the references' does not** -> [D-DATEDEL](todo/open/D-DATEDEL.md) <!-- item:open/D-DATEDEL -->
 - [ ] **D-LPTFIELD — FIELD on a file opened to LPT: raises 61 (Bad file mode); the reference 5** -> [D-LPTFIELD](todo/open/D-LPTFIELD.md) <!-- item:open/D-LPTFIELD -->
@@ -115,7 +115,6 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [ ] **D-FCBEXTENT — Sequential writes ignore the FCB's extent and record; FOPEN opens any extent** -> [D-FCBEXTENT](todo/open/D-FCBEXTENT.md) <!-- item:open/D-FCBEXTENT -->
 - [ ] **D-FSIZERS — FSIZE leaves the FCB's +14; both references clear it (and keep +15)** -> [D-FSIZERS](todo/open/D-FSIZERS.md) <!-- item:open/D-FSIZERS -->
 - [ ] **D-WRZEREXT — WRZER past 16 KB leaves +12 0 and RR's low byte in +32; references split RR** -> [D-WRZEREXT](todo/open/D-WRZEREXT.md) <!-- item:open/D-WRZEREXT -->
-- [ ] **D-WRBLKGAP — WRBLK past the end: the new-cluster sector keeps disk bytes; references use DOS buffer** -> [D-WRBLKGAP](todo/open/D-WRBLKGAP.md) <!-- item:open/D-WRBLKGAP -->
 - [ ] **D-F37DDTA — The DTA cell starts at $0080 and DSKRST does not reset it; the references differ on both** -> [D-F37DDTA](todo/open/D-F37DDTA.md) <!-- item:open/D-F37DDTA -->
 - [ ] **D-F37DREGS — The $F37D BDOS returns other working registers than both references** -> [D-F37DREGS](todo/open/D-F37DREGS.md) <!-- item:open/D-F37DREGS -->
 - [ ] **D-F37DSETDTAA — $F37D SETDTA returns A = $E1 (references $08); interrupt state after a call differs** -> [D-F37DSETDTAA](todo/open/D-F37DSETDTAA.md) <!-- item:open/D-F37DSETDTAA -->
@@ -223,8 +222,9 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [ ] **Standing budget: spend up to 20 B of main page 1 on a measured divergence without asking** -> [X-STANDING-BUDGET-JOOST-2026-09-09](todo/open/X-STANDING-BUDGET-JOOST-2026-09-09.md) <!-- item:open/X-STANDING-BUDGET-JOOST-2026-09-09 -->
 - [ ] **The negative-EXP deviation is wider than §12.9 recorded, and it is deliberate** -> [X-THE-NEGATIVE-EXP-DEVIATION-IS-WIDER](todo/open/X-THE-NEGATIVE-EXP-DEVIATION-IS-WIDER.md) <!-- item:open/X-THE-NEGATIVE-EXP-DEVIATION-IS-WIDER -->
 
-## Done (207)
+## Done (208)
 
+- [x] **D-WRBLKGAP — WRBLK past the end: the new-cluster sector keeps disk bytes; references use DOS buffer** -> [D-WRBLKGAP](todo/done/D-WRBLKGAP.md) <!-- item:done/D-WRBLKGAP -->
 - [x] **D-FMTKEYS — CALL FORMAT's keys: the references re-ask the drive and answer Bad parameter; zerobas does not** -> [D-FMTKEYS](todo/done/D-FMTKEYS.md) <!-- item:done/D-FMTKEYS -->
 - [x] **D-WRPASTEOF — a written sector that lies past the file's end is not read first, as both references** -> [D-WRPASTEOF](todo/done/D-WRPASTEOF.md) <!-- item:done/D-WRPASTEOF -->
 - [x] **D-BLKSECCACHE — RDBLK / WRBLK keep the last sector, as the CF-3300: GET and PUT at its speed** -> [D-BLKSECCACHE](todo/done/D-BLKSECCACHE.md) <!-- item:done/D-BLKSECCACHE -->

@@ -1,4 +1,4 @@
-- [ ] **D-WRBLKGAP — WRBLK past the end: the new-cluster sector keeps disk bytes; references use DOS buffer**
+- [x] **D-WRBLKGAP — WRBLK past the end: the new-cluster sector keeps disk bytes; references use DOS buffer**
       🎚️ TIER 6 — every edge (filed 2026-11-22).
       🤖 **AUTONOMOUS** — docs/bdos/BLOCKS.md R-BK-ROUND5 (evidence/XBBLK5_run1.out, run2.out XK5 10 / 15): WRBLK
       1 x 1 at RR 2000 on an 896-byte file through $F37D; read back, the VG-8020 + NMS 1200 and the CF-3300 both show
@@ -14,3 +14,6 @@
         read of that freshly claimed sector (R79/6, [`AE_fdcseq_partial_hold.out`](../../evidence/AE_fdcseq_partial_hold.out)) -- wroe_read reads a sector the call
         starts mid-way or ends short of, a cluster wroe_ext just claimed included. The same rule as the bytes above:
         the references build that sector from the DOS buffer, not from the disk, so one fix answers both.
+      ✅ **FIXED by D-WRPASTEOF (2026-12-19, f761e7461):** a part-written sector past the file's end is no longer read;
+        it is built from the data buffer, as the references. spec-live: R-BK-ROUND5 and R-BK-ROUND6 hold on zerobas
+        (docs/bdos/BLOCKS.md's run files refreshed). Its FDC face went with it (no read of the freshly claimed sector).
