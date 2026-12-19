@@ -83,9 +83,9 @@ flowchart LR
     E["CLOSE"] --> F["WRBLK: the rest"] --> G["directory entry"] --> H["FAT"]
 ```
 
-Evidence: [AE_basbdos.out](../../../evidence/AE_basbdos.out) (the kernel entries the CF-3300's Disk BASIC enters),
-[AE_basbdos_regs.out](../../../evidence/AE_basbdos_regs.out) (their registers and the FCB), and
-[AE_printspeed.out](../../../evidence/AE_printspeed.out) (the times, against the CF-3300).
+Evidence: [AE_basbdos.out](https://github.com/andete/zerobas/blob/cbcbd13f1025/evidence/AE_basbdos.out) (the kernel entries the CF-3300's Disk BASIC enters),
+[AE_basbdos_regs.out](https://github.com/andete/zerobas/blob/867ba1198182/evidence/AE_basbdos_regs.out) (their registers and the FCB), and
+[AE_printspeed.out](https://github.com/andete/zerobas/blob/a6afbfa802e4/evidence/AE_printspeed.out) (the times, against the CF-3300).
 
 SAVE ([H.BINS](../hooks/H.BINS.md)) and BSAVE write through the same record, one byte at a time. LOAD
 ([H.BINL](../hooks/H.BINL.md)) reads full sectors straight to their place in memory; BLOAD reads the file
