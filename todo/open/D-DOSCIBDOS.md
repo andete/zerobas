@@ -1,6 +1,6 @@
 - [ ] **D-DOSCIBDOS — The BDOS exercisers on zerobas-dos: 1 row differs between the CF-3300 and ours (1.0.1)**
       🎚️ TIER 2 — bdos-cfhost-acceptance cannot join CI's zerobas-dos suites (D-DOSCI) until the rows agree.
-      🤖 **AUTONOMOUS** — the DEVNX rows are fixed (Joost's option 1); the rest is autonomous.
+      🙋 **NEEDS-JOOST** — BDOSXS: match the CF-3300's stale directory buffer after a program's own DSKCHG, or not.
       (Filed 2026-12-20 from D-DOSCI.)
 
       📏 **MEASURED (evidence/AE_dosci_bdos.out):** disk_bdos_acceptance on three DOS disks, the CF-3300 against
@@ -40,6 +40,13 @@
         alone) whatever C and $F306 hold (evidence/C54_run.out: the program calls $5454 through CALSLT with each mix);
         ours took it as DIRIO's only when the caller's return address was Microsoft's dispatcher ($D88A). 54/56 on
         zerobas-dos's disk; left BDOSXS (and LOWSTK, which cannot run there).
+      🔎 **BDOSXS FOUND (2026-12-20, evidence/XSWAP_cf.out):** a CF-3300 quirk, not a DOS difference. The program calls
+        DSKCHG itself after the swap (B = 0 back, "unknown"); the CF-3300's kernel DSKCHG at the next SFIRST then says
+        unchanged, and the search starts in root sector 7 still buffered from the OLD disk (no read of it). On
+        Microsoft's disk that sector is full, so sectors 8 and 9 come from the new disk, where SWAPPED.TXT lies: both
+        agree by luck. On zerobas-dos's disk SWAPPED.TXT is in sector 7: the CF-3300 does not find it, ours does.
+        Without the program's DSKCHG calls both machines agree byte for byte. Ours is the more correct (the new
+        disk's directory); matching means keeping a stale directory sector across a program's DSKCHG. 🙋 Joost.
       📝 **To file:** the DPB's +19/+20 (the FAT buffer pointer): the CF-3300 $E595, ours $FFFF.
       ➡️ **NEXT (1.0.1):** on zerobas-dos's disk, gate DE as the FCB + 37 and leave IX / IY / F out after FCB
         functions (a ZEROBAS_DOS_DISK-aware excuse in disk_bdos_acceptance), then read each row still left: one that

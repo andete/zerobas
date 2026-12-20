@@ -1457,7 +1457,7 @@ evidence/BSYS_review1.md	c0c2b4df06c9				n/a
 evidence/BSYS_review2.md	5bbbc7bdf792				n/a	
 evidence/BV2_run1.out	438b38f502a0				unknown	
 evidence/BV2_run2.out	438b38f502a0				unknown	
-evidence/C54_run.out		probes/disk/build_devnx_disk.py	--asm c54.asm --dos-disk <DOS disk> --out <dsk>; each machine boots <dsk>; $0210..$0216 read at the anchor (scratch dump script)		stated	file
+evidence/C54_run.out	3f67bf183eb7	probes/disk/build_devnx_disk.py	--asm c54.asm --dos-disk <DOS disk> --out <dsk>; each machine boots <dsk>; $0210..$0216 read at the anchor (scratch dump script)		stated	file
 evidence/CAL_k4.out	702b31a1831f				unknown	
 evidence/CASTRACE_LEAD_run1.out	fbeed94545fe				unknown	
 evidence/CASTRACE_LEAD_run3.out	fbeed94545fe				unknown	
@@ -1966,6 +1966,7 @@ evidence/XSET_run4.out	a32159bf71a4				unknown
 evidence/XSND1B_run1.out	f00952b914b5				unknown	
 evidence/XSND1_run4.out	95dacfcc44ac				unknown	
 evidence/XSPR_run3.out	caa62a620bcd				unknown	
+evidence/XSWAP_cf.out		probes/disk/build_bdosxs_disk.py	--dos-disk <DOS disk> --out <dsk>; each machine boots <dsk>, the harness swaps drive A to <dsk>.swap.dsk at 30 s and types a key at 33 s; breakpoints at the published DSKIO ($4010) and DSKCHG ($4013) entries, and at DSKCHG's return address, log the registers from 29 s on (scratch script). 'without t		stated	file
 evidence/XSYNCHR2_run1.out	70d442d6d087				unknown	
 evidence/XSYNCHR_run1.out	70d442d6d087				unknown	
 evidence/XS_ours.out	b411d11e06c7				unknown	
