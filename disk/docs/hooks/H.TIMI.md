@@ -52,7 +52,10 @@ None.
 ## Our implementation
 
 INIT copies the cell's five bytes to `TIMI_SAVE` ($F1C0..$F1C4) and then claims it (`hook_tab`'s H_TIMI row,
-[disk/kernel-rdblk.asm](../../kernel-rdblk.asm)). `ms_timi` in [disk/kernel-hooks.asm](../../kernel-hooks.asm) counts
+[disk/kernel-rdblk.asm](../../kernel-rdblk.asm)). An INIT that finds its own claim there leaves `TIMI_SAVE` as it is: BASENT
+from a running program keeps the hooks and then reruns every cartridge INIT (MemMan's installer does this on a machine with
+no mapper), and a copy of the claim would make `ms_timi` run itself ([TIMIRERUN_run.out](https://github.com/andete/zerobas/blob/96c68a2926ca/evidence/TIMIRERUN_run.out)).
+`ms_timi` in [disk/kernel-errtext.asm](../../kernel-errtext.asm) counts
 `MOTOR_CNT` ($F1BF, the CF-3300's cell) down and calls MTOFF at 0, then jumps to `TIMI_SAVE`. `fdc_prep` clears the
 count when the motor starts and DSKIO's end loads 120, the CF-3300's constant (2.0 s at 60 Hz, 2.4 s at 50 Hz), in
 [disk/driver.asm](../../driver.asm). FORMAT's error exit still turns the motor off at once.
