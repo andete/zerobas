@@ -1,0 +1,17 @@
+# command: make bdos-nobasic-acceptance ONLY=LOWSTK   (first with disk/runtime.asm + disk/init.asm at 23cd6a557, then with the fix)
+# D-BREGSSTOP: the $0038 handler on its own stack. ours = CBIOS2_CUR_MSX1_EU_NOBASIC_DISK, stock = National_CF-3300, Microsoft MSX-DOS 1.03 boot disk.
+
+## before the fix (handler on the interrupted stack)
+ZEROBAS_OURS_MACHINE=CBIOS2_CUR_MSX1_EU_NOBASIC_DISK python3 probes/disk/disk_bdos_acceptance.py --only 'LOWSTK'
+===== LOWSTK (build_devnx_disk.py) =====
+  FAIL  LOWSTK capture 0x0210:0xD: MISALIGNED — a side never reached the anchor (fix --arm/--nth)  [ours  miss class: LOGICAL — ran its full emulated timeline and genuinely never hit the anchor — a real anchor/keys/--nth defect]
+*** MISALIGNED — diff NOT meaningful ***
+===== BDOSX acceptance: 0/1 gated differentials converged (0 screen skipped) =====
+  - LOWSTK capture 0x0210:0xD: MISALIGNED — a side never reached the anchor (fix --arm/--nth)  [ours  miss class: LOGICAL — ran its full emulated timeline and genuinely never hit the anchor — a real anchor/keys/--nth defect]
+
+## with the fix
+ZEROBAS_OURS_MACHINE=CBIOS2_CUR_MSX1_EU_NOBASIC_DISK python3 probes/disk/disk_bdos_acceptance.py --only 'LOWSTK'
+===== LOWSTK (build_devnx_disk.py) =====
+  PASS  LOWSTK capture 0x0210:0xD: 0-byte-diff (anchor t=8.7 ≥ keys-at; stock 16.2 s, ours 8.7 s)
+===== BDOSX acceptance: 1/1 gated differentials converged (0 screen skipped) =====
+ALL CONVERGED — the BDOS surface still matches the stock oracle byte-for-byte.

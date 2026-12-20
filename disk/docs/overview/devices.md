@@ -85,7 +85,7 @@ Measured on the CF-3300, against our ROM:
 - [SFIRST and SNEXT on device names](https://github.com/andete/zerobas/blob/a00370a80ee9/evidence/DEVNX3_run1.out)
 - [The calls COMMAND.COM makes for `COPY CON X`](https://github.com/andete/zerobas/blob/a00370a80ee9/evidence/COPYCON_bdoswatch.out)
 - The DOS session's `COPY HELLO.TXT CON`, `COPY HELLO.TXT NUL` and `COPY CON TYPED.TXT` rows
-  ([disk_probe_dossession.py](https://github.com/andete/zerobas/blob/58079a1e20f8/probes/disk/disk_probe_dossession.py)): the same screens and the same file.
+  ([disk_probe_dossession.py](https://github.com/andete/zerobas/blob/f3d49df46631/probes/disk/disk_probe_dossession.py)): the same screens and the same file.
 
 **See also:** [The FCB, the DTA and the extent](fcb.md) · [FOPEN](../bdos/FOPEN.md) · [SFIRST](../bdos/SFIRST.md) ·
 [RDBLK](../bdos/RDBLK.md) · [WRBLK](../bdos/WRBLK.md)

@@ -43,6 +43,11 @@ disk ROM's own dispatcher, so the disk ROM need not be switched in.
   ($0024, MSX-DOS's own service) as the CF-3300's do ([PG0SVC_run.out](https://github.com/andete/zerobas/blob/d2a2e7fc2587/evidence/PG0SVC_run.out)).
 - **The slot routines in page 0.** RDSLT ($000C), WRSLT ($0014), CALSLT ($001C), ENASLT ($0024) and the
   `RST $30` call answer as on the CF-3300; ours hand each call to the main BIOS's own routine.
+- **Interrupts on any stack.** Page 0's $0038 jumps to the disk ROM's handler, copied to $DDAE. It saves the
+  program's SP and runs on its own stack, growing down from $DDAE into the work area [$4030](../fixed/4030.md)
+  returns: the range the CF-3300 and the VG-8020 + HBD-F1 write there while MSX-DOS runs ([RAM atlas](https://github.com/andete/zerobas/blob/62bf6fe9a651/docs/ram-atlas.md)). A program may keep its stack in page 0 or 1,
+  which the handler pages away: the main BIOS into page 0 for KEYINT, the disk ROM into page 1 for H.TIMI (the bdos suite's LOWSTK row). zerobas-dos's MSXDOS.SYS
+  installs its own handler.
 - **A sector for page 1.** A read whose destination is in page 1 lands in the RAM there, not in the ROM
   ([the driver](hardware-and-driver.md#a-destination-in-page-1)).
 

@@ -159,13 +159,10 @@ WA_CHAIN        equ     $F756   ; base of the inter-slot scratch chain (was WA_S
 ; main-ROM calls.
 CONOUT_CHAR     equ     WA_CHAIN + (wa_seg_end_tmpl - wa_seg_rom_tmpl)  ; CONOUT: saved char (1 B)
 PG_SV_A8        equ     CONOUT_CHAR + 1                              ; shared: saved $A8 config (1 B)
-; A private interrupt stack (tier2-a2b-spec.md), so int_h_body is non-destructive when an interrupt
-; fires with a corrupt caller SP (a primary derail): int_h saves the caller SP, runs on its own
-; 48-byte stack, then restores. INT_SP_SAVE sits above the stack top so an overflow cannot clobber the
-; saved SP. Region PG_SV_A8+1 .. INT_SP_SAVE+1; own-choice free page-3 RAM. The ld (nn),sp / ld
-; sp,(nn) save-restore is own design, no oracle bytes (clean-room).
-INT_STK_TOP     equ     PG_SV_A8 + 1 + 48                           ; SP top; 48-byte stack grows down
-INT_SP_SAVE     equ     INT_STK_TOP                                 ; caller SP saved above the stack top (word)
+; The $0038 handler (int_h_hiram_tmpl) saves the caller's SP here and runs on its own stack: a program may
+; keep its stack in page 0 or 1, which the handler's page switches unmap. The cell keeps its old place after
+; PG_SV_A8; the 48 bytes below it are unused.
+INT_SP_SAVE     equ     PG_SV_A8 + 1 + 48                           ; caller SP during the handler (word)
 ; conin_line_body scratch (tier2-conin-spec.md v3), right after INT_SP_SAVE; dead during the DOS phase
 ; like the other inter-slot scratch. CONIN_BUF keeps the caller's DE (the buffer base: the template, and where the
 ; line goes at Enter); ED_TLEN the template's length (BS stops at its start). The rest of the state is in registers.
@@ -178,6 +175,11 @@ ED_TLEN         equ     CONIN_BUF + 2                               ; BUFIN: the
 ; not how), above MSXDOS.SYS's landing and COMMAND.COM's stack, observed $FF and untouched across the
 ; whole boot.
 INT_H_HIRAM     equ     $DDAE
+; The handler's stack grows down from the handler itself into the work area $4030 returns (GETWRK_AREA,
+; $DD0E..), as on the references: during MSX-DOS both write $DD62..$DDAD from the main ROM, the disk ROM
+; and RAM (docs/ram-atlas.md, writer and moment only), and no machine writes $DCB5..$DD61 below it.
+; KEYINT, H.KEYI and H.TIMI (the disk ROM through RST 30) run on it.
+INT_STK_TOP     equ     INT_H_HIRAM
 SLTTBL          equ     $FCC5   ; SLTTBL base: per-primary mirror of the secondary-slot regs
 
 ; --- MSX-DOS-1 "get work area" return ($4030; a3 §8.13) ---------------------

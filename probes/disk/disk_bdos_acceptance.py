@@ -72,6 +72,9 @@ EXERCISERS = [
     # DIRIO54: the $5454 entry called directly with E = $FF reads a key (or 0) whatever C holds, a ^C with
     # no BREAK; BDOS $02 with E = $FF prints it.
     ("DIRIO54", "build_devnx_disk.py", ("--asm", "dirio54.asm")),
+    # LOWSTK: a program's own stack in page 0, 1 and 2 while interrupts arrive in its code (MSX-DOS's $0038 handler
+    # pages the main BIOS into page 0, and H.TIMI the disk ROM into page 1): the canary and SP back intact.
+    ("LOWSTK", "build_devnx_disk.py", ("--asm", "lowstk.asm")),
     # ALLOCIXIY (D-DOSDEFACTO): BDOS $1B for the current drive, A: and B:, through $0005 and $F37D: every register,
     # IX (the drive's DPB) and IY (its FAT) included, and the DPB's and FAT's first bytes.
     ("ALLOCIXIY", "build_devnx_disk.py", ("--asm", "allocixiy.asm")),

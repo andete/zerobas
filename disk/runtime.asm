@@ -317,7 +317,12 @@ ed_skip1:
 ec1_full:       pop     af
                 scf
                 ret
+; The interrupted stack can be anywhere, page 0 or 1 included (a program's own stack in its image): the
+; bridge pages the main BIOS into page 0 and KEYINT's H.TIMI pages the disk ROM into page 1, either of which
+; would unmap it. So the handler runs on its own stack and puts the caller's SP back before returning.
 int_h_hiram_tmpl:
+                ld      (INT_SP_SAVE), sp
+                ld      sp, INT_STK_TOP
                 push    af
                 push    bc
                 push    de
@@ -332,6 +337,7 @@ int_h_hiram_tmpl:
                 pop     de
                 pop     bc
                 pop     af
+                ld      sp, (INT_SP_SAVE)
                 ei
                 ret
 ; br_mainin / br_p0in -- the page-0 switch, in RAM or from this ROM: the main BIOS (br_mainin) or the slot in C (br_p0in, ENASLT's

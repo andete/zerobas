@@ -102,6 +102,7 @@ PLANS = {
     "holdcell.asm": ("--settle 40", "0x02FF:0x301"),
     "k5604b.asm": ("--settle 40", "0x0410:0x601"),
     "k5604c.asm": ("--settle 40", "0x0410:0x601"),
+    "lowstk.asm": ("--settle 40", "0x0210:0xD"),
     "allocixiy.asm": ("--settle 70 --keys2 '" + " " * 60 + "' --keys2-at 20", "0x0210:0x71"),
 }
 
