@@ -9,7 +9,12 @@
       📏 **WHAT 1.11 DOES DIFFERENTLY (the companion project's measurements, CF-3300 / VG-8020 + HBD-F1 /
         NMS 8250 / 8255):** COPY onto itself refused; a single-file COPY keeps the source's date; 0-byte files
         copied; DATE's bare Enter after "Invalid date" ends it; MODE 80 on MSX2; at the prompt no 0Eh before
-        19h, and three 06h (direct console read) calls before a program or batch file starts.
+        19h. Corrected 12-20: the three 06h calls are console OUTPUT
+        (ESC y 5, cursor on) before a .COM starts, none before a .BAT; ESC x 5 after a (re)start. A command typed
+        WITH an extension (NAME.COM, NAME.BAT) is "Bad command or file name" in 1.11 with no search (NAME. still
+        runs): any suite script that types NAME.COM must drop the extension. More prompt-text changes in its
+        run cmd111_ext.out and its 12-20 note (blank line only after output, no CR LF after "Bad command",
+        PAUSE reads with 08h, DIR writes ESC A after a wrapped row).
       ➡️ **TO DO:** the dossession, ctlout, dosdrvbx and fmtdos suites with this disk on the CF-3300 and ours
-        (one parameter: the boot disk), compared as with 1.08; the three 06h reads are console code the 1.08
+        (one parameter: the boot disk), compared as with 1.08; the 06h cursor writes and DIR's ESC A are console code the 1.08
         sessions never reach. A 360 KB single-sided disk is new for those suites too.
