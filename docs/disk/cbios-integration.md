@@ -10,8 +10,8 @@ SPDX-License-Identifier: BSD-2-Clause
 > The hand-off is a git TAG on the ready commit (Joost, 2026-12-02): `cbios-disk-rom-1`, `cbios-disk-rom-2`
 > (2026-12-03), `cbios-disk-rom-3` (2026-12-11, the changes under "Since cbios-disk-rom-2" below), then
 > `cbios-disk-rom-4` (2026-12-12, "Since cbios-disk-rom-3"), then `cbios-disk-rom-5` (2026-12-19, "Since
-> cbios-disk-rom-4"), then `cbios-disk-rom-6` (2026-12-20, "Since cbios-disk-rom-5"). The disk ROM's own work
-> goes on after it.
+> cbios-disk-rom-4"), then `cbios-disk-rom-6` (2026-12-20, "Since cbios-disk-rom-5"), then `cbios-disk-rom-7`
+> (2026-12-20, "Since cbios-disk-rom-6"). The disk ROM's own work goes on after it.
 > Since 2026-11-27: the RAM layout is the CF-3300's (D-COPYSLOW), and Ctrl-C / Ctrl-S during output, WRBLK with a
 > zero count, and a B: named at A> behave as on the CF-3300 (all gated). Upstream submission is Joost's call, made
 > together, not this page's. Readiness in detail: [port-readiness.md](port-readiness.md).
@@ -173,6 +173,19 @@ the one its FORMAT writes) in a 720 KB FAT12 image (Joost, 2026-12-02: "Recipe, 
 
 The pin moves only by hand: install the new C-BIOS with `--cbios <checkout>`, run `make nobasic-all-acceptance`, and
 update the pin's revision and hashes in the same commit.
+
+## Since cbios-disk-rom-6
+
+One fix, found by C-BIOS while accepting rom-6: under MS-BASIC, FILES and LFILES kept their selector in $FCAC and
+their result in $FCAE, which Microsoft's BIOS owns as KANAST and FLBMEM. After FILES KANAST was 02, so on a
+Japanese MSX2 (the Canon V-25) every typed key came out as kana. Both now live in the disk ROM's own claim
+([D-FCACKANAST](../../todo/done/D-FCACKANAST.md)). A write audit of every system-area cell the disk interface
+writes during a Disk BASIC run, ours against the Sony HBD-F1 on the VG-8020 and the V-25
+([AE_sysvarwrites.out](../../evidence/AE_sysvarwrites.out)), found no other statement leaving a host cell
+changed. Still written by ours alone: $FC9A (RTYCNT), the disk-error code ([D-RTYCNTERR](../../todo/open/D-RTYCNTERR.md)).
+Nothing changes on C-BIOS's own configs, which have no kana.
+
+Known differences: as under cbios-disk-rom-4.
 
 ## Since cbios-disk-rom-5
 
