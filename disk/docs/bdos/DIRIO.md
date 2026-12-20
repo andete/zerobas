@@ -30,8 +30,10 @@ buffer, with no echo; A = 0 when there is neither.
 ## The $5454 entry
 
 $5454 is DIRIO for every caller, whatever C holds: E = $FF reads a key (or 0) without waiting, echo or a
-Ctrl-C check, so a ^C typed comes back as 3 with no BREAK; any other E is written. [CONOUT](CONOUT.md) has
-its own entry, $53A7, and prints $FF like any character.
+Ctrl-C check, so a ^C typed comes back as 3 with no BREAK; any other E is written raw, the column count left
+alone whatever C and $F306 hold (a program calling $5454 itself through CALSLT, and MSX-DOS's own sign-on, get the
+same; [C54_run.out](../../../evidence/C54_run.out)). [CONOUT](CONOUT.md) has its own entry, $53A7, and prints $FF
+like any character.
 
 ## The DOS's held key
 

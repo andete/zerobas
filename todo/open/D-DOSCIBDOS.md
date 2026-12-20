@@ -1,4 +1,4 @@
-- [ ] **D-DOSCIBDOS — The BDOS exercisers on zerobas-dos: 3 rows differ between the CF-3300 and ours (1.0.1)**
+- [ ] **D-DOSCIBDOS — The BDOS exercisers on zerobas-dos: 1 row differs between the CF-3300 and ours (1.0.1)**
       🎚️ TIER 2 — bdos-cfhost-acceptance cannot join CI's zerobas-dos suites (D-DOSCI) until the rows agree.
       🤖 **AUTONOMOUS** — the DEVNX rows are fixed (Joost's option 1); the rest is autonomous.
       (Filed 2026-12-20 from D-DOSCI.)
@@ -36,6 +36,10 @@
         DE 0, HL 1, F 0 (evidence/SETRND_exit.out); ours cleared $F306 and set A = L = $25, which was Microsoft's
         dispatcher A seen through its "$F306 still set: HL := B, A" rule. 51/55 on zerobas-dos's disk; left BDOSXS,
         BDOSXM, BDOSXL (and LOWSTK, which cannot run there).
+      ✅ **BDOSXL + BDOSXM FIXED (2026-12-20):** output through $5454 is raw on the CF-3300 (the column at $F237 left
+        alone) whatever C and $F306 hold (evidence/C54_run.out: the program calls $5454 through CALSLT with each mix);
+        ours took it as DIRIO's only when the caller's return address was Microsoft's dispatcher ($D88A). 54/56 on
+        zerobas-dos's disk; left BDOSXS (and LOWSTK, which cannot run there).
       📝 **To file:** the DPB's +19/+20 (the FAT buffer pointer): the CF-3300 $E595, ours $FFFF.
       ➡️ **NEXT (1.0.1):** on zerobas-dos's disk, gate DE as the FCB + 37 and leave IX / IY / F out after FCB
         functions (a ZEROBAS_DOS_DISK-aware excuse in disk_bdos_acceptance), then read each row still left: one that

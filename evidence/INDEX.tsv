@@ -1457,6 +1457,7 @@ evidence/BSYS_review1.md	c0c2b4df06c9				n/a
 evidence/BSYS_review2.md	5bbbc7bdf792				n/a	
 evidence/BV2_run1.out	438b38f502a0				unknown	
 evidence/BV2_run2.out	438b38f502a0				unknown	
+evidence/C54_run.out		probes/disk/build_devnx_disk.py	--asm c54.asm --dos-disk <DOS disk> --out <dsk>; each machine boots <dsk>; $0210..$0216 read at the anchor (scratch dump script)		stated	file
 evidence/CAL_k4.out	702b31a1831f				unknown	
 evidence/CASTRACE_LEAD_run1.out	fbeed94545fe				unknown	
 evidence/CASTRACE_LEAD_run3.out	fbeed94545fe				unknown	
@@ -1647,7 +1648,7 @@ evidence/S3_run2.out	ba9ec9e7c4d9				unknown
 evidence/S3_run4.out	ba9ec9e7c4d9				unknown	
 evidence/S3_run5.out	ba9ec9e7c4d9				unknown	
 evidence/S6_tape_parked.ses	0353918fa9b8				unknown	
-evidence/SETRND_exit.out		probes/disk/build_bdosx_disk.py	--dos-disk <DOS disk> --out <dsk>; then each machine boots <dsk> with a breakpoint at the disk ROM's fixed SETRND entry $50C8 logging the registers and ($F306), and one at the return address (the stack's top word) logging them again (scratch script); registers and a work-area cell only		stated	file
+evidence/SETRND_exit.out	9ac9c3fe0e7e	probes/disk/build_bdosx_disk.py	--dos-disk <DOS disk> --out <dsk>; then each machine boots <dsk> with a breakpoint at the disk ROM's fixed SETRND entry $50C8 logging the registers and ($F306), and one at the return address (the stack's top word) logging them again (scratch script); registers and a work-area cell only		stated	file
 evidence/SMX_d3_400b.out	4eb6be1bf26d	build_dosl_disk.py			stated	file
 evidence/SMX_knife.out	4eb6be1bf26d				unknown	
 evidence/STRPTR_run1.out	43fcb49d71b3				unknown	

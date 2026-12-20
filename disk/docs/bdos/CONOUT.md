@@ -58,7 +58,7 @@ None.
 `bb_conout` in [disk/fat.asm](../../fat.asm); the console checks in `co_ctl`, [disk/kernel.asm](../../kernel.asm).
 The checks run for MSX-DOS programs, not for BASIC's calls through $F37D.
 
-**Kernel entry:** $53A7 and $5454, the page-1 address the MSX-DOS kernel calls for this function; it stays fixed ([index by address](../index-by-address.md)).
+**Kernel entry:** $53A7, the page-1 address the MSX-DOS kernel calls for this function ($5454 is [DIRIO](DIRIO.md)'s: raw output); it stays fixed ([index by address](../index-by-address.md)).
 
 ## Evidence
 

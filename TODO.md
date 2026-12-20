@@ -35,7 +35,7 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [ ] **D-COMMAND111 — Run the MSX-DOS session suites with COMMAND.COM 1.11 too, beside 1.08** -> [D-COMMAND111](todo/open/D-COMMAND111.md) <!-- item:open/D-COMMAND111 -->
 - [ ] **D-ATLASQUOTES — The RAM atlas's file-statement keys were never typed: a bare " ends the Tcl string** -> [D-ATLASQUOTES](todo/open/D-ATLASQUOTES.md) <!-- item:open/D-ATLASQUOTES -->
 - [ ] **D-RTYCNTERR — Under MS-BASIC the disk ROM keeps its disk-error code in $FC9A (RTYCNT)** -> [D-RTYCNTERR](todo/open/D-RTYCNTERR.md) <!-- item:open/D-RTYCNTERR -->
-- [ ] **D-DOSCIBDOS — The BDOS exercisers on zerobas-dos: 3 rows differ between the CF-3300 and ours (1.0.1)** -> [D-DOSCIBDOS](todo/open/D-DOSCIBDOS.md) <!-- item:open/D-DOSCIBDOS -->
+- [ ] **D-DOSCIBDOS — The BDOS exercisers on zerobas-dos: 1 row differs between the CF-3300 and ours (1.0.1)** -> [D-DOSCIBDOS](todo/open/D-DOSCIBDOS.md) <!-- item:open/D-DOSCIBDOS -->
 
 ### TIER 3 (1)
 

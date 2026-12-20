@@ -33,17 +33,15 @@
 ; to both callers (black-box: the $7922-entry call sequence spells the sign-on text in E).
 ; CLEAN-ROOM: E=char is the MSX-DOS BDOS CONOUT (func 2) ABI convention; no oracle bytes.
 ;
-; $5454 is the canonical BDOS $06 DIRIO entry (BDOS $02 CONOUT comes in at $53A7). The DIRIO output
-; through the kernel's common BDOS dispatch (return address $D88A, C = $06) is written raw; other
-; output gets the console checks, the printer echo, TAB expansion and the column count. C holds the
-; function code only on dispatched calls; direct callers (COMMAND.COM's column-padding loop, the early
-; $0320 sign-on) can leave anything in C. So the return address is peeked first, without disturbing
-; the stack, and C is trusted only when it is $D88A.
+; $5454 is the canonical BDOS $06 DIRIO entry (BDOS $02 CONOUT comes in at $53A7). Output through it is raw: the
+; console column ($F237) is left alone whatever C and $F306 hold, for the DOS's DIRIO calls and for direct callers
+; such as the early sign-on alike (evidence/C54_run.out). Output through conout_body gets the console checks, the
+; printer echo, TAB expansion and the column count.
 ; The caller's AF is pushed first, before anything touches flags: callers rely on their entry
 ; flags surviving the call (the kernel path tests them for line-wrap bookkeeping).
 ; dirio54 -- the $5454 entry: E = $FF reads a key (or 0) without waiting, echo or a ^C check, for every
-; caller and whatever C holds, as on the references; any other E falls into conout_body with the
-; caller's AF and return address untouched. BDOS $02 at $53A7 still prints $FF.
+; caller and whatever C holds, as on the references; any other E is written raw (conout_dirio_out).
+; BDOS $02 at $53A7 still prints $FF.
 ; Evidence: evidence/DIRIO54_run.out.
 c54_in:
                 pop     af
@@ -53,24 +51,8 @@ dirio54:
                 ld      a, e
                 inc     a
                 jr      z, c54_in
-                pop     af
-conout_body:
-                push    af                  ; preserve caller AF/flags before any check
-                push    hl                  ; HL scratch for the return-address peek
-                ld      hl, 4
-                add     hl, sp              ; HL -> caller's return address (2 pushes = +4)
-                ld      a, (hl)
-                cp      $8A
-                jr      nz, conout_not_dispatch
-                inc     hl
-                ld      a, (hl)
-                cp      $D8
-                jr      nz, conout_not_dispatch
-                ; ret == $D88A: C holds the BDOS func code here (§4.7).
-                ld      a, c
-                cp      $06
-                jr      nz, conout_not_dispatch
-                jp      conout_dirio_out    ; DIRIO's output: raw (E = $FF never gets here: the $5454 entry reads)
+                push    hl
+                jp      conout_dirio_out    ; (disk/kernel-dskfmt.asm) pops HL, then AF
 ; --- dirio_in_body - the $5454/$06 DIRIO input direction (M22a) ------------------
 ; Non-blocking read: CHSNS ($009C); if a key is queued, CHGET ($009F) it (no echo, per the
 ; published DIRIO contract) and return A=char; else A=$00. B/C/D/E survive (§5.3); HL is
@@ -94,8 +76,9 @@ dirioin_done:
 ; TAB expansion and the $F237 logical-column bookkeeping. The per-char emit
 ; (conout_emit_e) sits above the FDC window and is reached by absolute call.
 ; Contract: char in E, A := E.
+conout_body:
+                push    af                  ; preserve caller AF/flags before any check
 conout_not_dispatch:
-                pop     hl                  ; restore caller's HL; caller AF stays on the stack
                 call    co_ctl              ; a pending ^C / ^S under MSX-DOS (disk/kernel.asm)
 cnd_echo:
                 ld      a, (PRN_ECHO)       ; Ctrl-P's printer echo: the char to the

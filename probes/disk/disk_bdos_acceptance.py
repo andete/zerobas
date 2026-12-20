@@ -78,6 +78,9 @@ EXERCISERS = [
     # DLOC: a device FCB's +25 after each kind of directory call -- the index where the last search stopped, carried
     # between calls (FOPEN found / missing, SFIRST, SNEXT, FMAKE, FCLOSE, FDEL).
     ("DLOC", "build_devnx_disk.py", ("--asm", "dloc.asm")),
+    # C54: $5454's output leaves the console column ($F237) alone whatever C and $F306 hold (the program calls the
+    # entry itself through CALSLT, each mix of C and $F306).
+    ("C54", "build_devnx_disk.py", ("--asm", "c54.asm")),
     # ALLOCIXIY (D-DOSDEFACTO): BDOS $1B for the current drive, A: and B:, through $0005 and $F37D: every register,
     # IX (the drive's DPB) and IY (its FAT) included, and the DPB's and FAT's first bytes.
     ("ALLOCIXIY", "build_devnx_disk.py", ("--asm", "allocixiy.asm")),

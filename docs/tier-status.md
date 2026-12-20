@@ -547,7 +547,7 @@ A keyword's LEVEL is its highest UNBROKEN run of proven rungs from T1: `T1✓ T2
 | — | TIER 2 | 🤖 | 1.11 is what MSX2 machines, external drives and the companion DOS project use. | T-BF7C9D |
 | — | TIER 2 | 🤖 | docs/ram-atlas.md's "B" moment misses every disk statement on every machine. | T-C09EC1 |
 | — | TIER 2 | 🔭 | no misbehaviour measured, but the cell is the host's, not ours. | T-B33352 |
-| — | TIER 2 | 🤖 | bdos-cfhost-acceptance cannot join CI's zerobas-dos suites (D-DOSCI) until the rows agree. | T-FB7642 |
+| — | TIER 2 | 🤖 | bdos-cfhost-acceptance cannot join CI's zerobas-dos suites (D-DOSCI) until the rows agree. | T-8ED1F9 |
 | — | TIER 3 | 🔭 | a simplification on zerobas-dos's side; it would also put the handler on CI's path. | T-952EBB |
 | — | TIER 4 | 🤖 | RAM usage: this item is the measurement the RAM rung is | T-B1FFA5 |
 | — | TIER 4 | 🤖 | RAM usage (VG-8020): no program run differs, but a program or extension ROM that PEEKs / uses a | T-967BCE |

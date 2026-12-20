@@ -1,0 +1,23 @@
+# command: python3 probes/disk/build_devnx_disk.py --asm c54.asm --dos-disk <DOS disk> --out <dsk>; each machine boots <dsk>; $0210..$0216 read at the anchor (scratch dump script)
+# D-DOSCIBDOS: ($F237) after CR + "XYZ" through the fixed entry $5454 called by CALSLT; cases C = $06 / $80 / $02, each with $F306 = 1 and 0; then $A5.
+# The CF-3300 leaves the column at 0 in every case: $5454's output is raw whatever C and $F306 hold. Ours before the change: 03 in every case.
+# Also: the $5454 hits while BDOSXL runs on the CF-3300 (registers and $F306 at the entry, counted): both DOSes call $5454 only for DIRIO (C = $06, $F306 = 1), $53A7 for CONOUT (C = $02); Microsoft's sign-on calls $5454 directly with C = $80, $F306 = 0.
+
+Microsoft MSX-DOS 1.03 on National_CF-3300: 00 00 00 00 00 00 A5
+Microsoft MSX-DOS 1.03 on C-BIOS_MSX1_EU_REPACK_DISK: 00 00 00 00 00 00 A5
+zerobas-dos 1.0.1 on National_CF-3300: 00 00 00 00 00 00 A5
+zerobas-dos 1.0.1 on C-BIOS_MSX1_EU_REPACK_DISK: 00 00 00 00 00 00 A5
+Ours before the change (both DOSes): 03 03 03 03 03 03 A5
+
+## $5454 / $53A7 hits over the BDOSXL run, Microsoft MSX-DOS 1.03, National_CF-3300
+53A7 C=02 ret=D88A F306=01 E=chr x1168
+53A7 C=02 ret=D88A F306=01 E=ctl x250
+5454 C=06 ret=D88A F306=01 E=chr x29
+5454 C=06 ret=D88A F306=01 E=ctl x10
+5454 C=80 ret=0320 F306=00 E=chr x47
+5454 C=80 ret=0320 F306=00 E=ctl x6
+## $5454 / $53A7 hits over the BDOSXL run, zerobas-dos 1.0.1, National_CF-3300
+53A7 C=02 ret=D75D F306=01 E=chr x1168
+53A7 C=02 ret=D75D F306=01 E=ctl x250
+5454 C=06 ret=D75D F306=01 E=chr x29
+5454 C=06 ret=D75D F306=01 E=ctl x10
