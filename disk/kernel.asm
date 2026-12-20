@@ -295,6 +295,7 @@ ff_resume:
 ; ff_endslot -- fat_find's end mark: a free slot too (ff_slot), then the not-found exit (disk/fat.asm ff_endmark).
 ff_endslot:
                 call    ff_slot
+                call    dl_here             ; the search stopped at the end mark
                 jp      ff_endmark
                 ds      $4E4B - $, $00  ; the $4E4B kernel veneer
                 ret                     ; $4E4B: a COMMAND.COM-load kernel entry, no body: returns at once
@@ -934,7 +935,7 @@ mna_rr:
                 ld      l,h
                 ld      h,e
                 call    hl_shr1             ; HL = the record's sector in the file
-                ld      a,(FAT_SECPERCLUS)
+                call    spc_a
                 dec     a
                 and     l
                 ld      (FWR_SECIDX),a      ; its sector in the cluster (a power-of-two count)

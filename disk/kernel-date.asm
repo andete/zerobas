@@ -212,6 +212,24 @@ dta_rec_w:
                 call    z, dbuf_flush
                 pop     hl
                 jp      dta_rec
+; dl_here -- DIR_LAST := the index of the directory entry at HL (in FAT_MBUF, sector FAT_DIRSEC): where a search
+; stopped, carried between calls as the CF-3300 carries it (evidence/DLOC_run.out). Keeps every register.
+dl_here:
+                push    af
+                push    bc
+                push    de
+                push    hl
+                ld      de, FAT_MBUF
+                or      a
+                sbc     hl, de              ; HL = the entry's byte offset
+                ld      de, (FAT_DIRSEC)
+                call    dir_index
+                ld      (DIR_LAST), a
+                pop     hl
+                pop     de
+                pop     bc
+                pop     af
+                ret
                 ds      $55DB - $, $00  ; pad to the $55DB GTIME entry
 k_55DB:
                 jp      gtime_body      ; BDOS $2C GTIME entry

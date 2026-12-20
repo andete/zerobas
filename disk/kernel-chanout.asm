@@ -278,7 +278,7 @@ clus_sec:
                 ex      de, hl              ; DE = cluster - 2 (a data cluster is >= 2)
                 ld      l, a
                 ld      h, 0                ; HL = the sector in the cluster
-                ld      a, (FAT_SECPERCLUS)
+                call    spc_a
                 ld      b, a
 cs_mul:
                 add     hl, de

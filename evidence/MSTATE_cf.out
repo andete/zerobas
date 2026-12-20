@@ -1,0 +1,43 @@
+# command: scratch mount-state script (Disk BASIC on empty720.dsk; diska swapped by the harness): $E590-$E598, drive A's DPB ($F195, 21 B) and $F2B8 read after each step, values only
+# D-DOSCIBDOS: the CF-3300 keeps no mount flag in $E594 or the DPB; $F2B8 (the carried directory index) is $FF after a failed mount / an empty drive and the end mark's index (0 on this empty disk) after a good FILES.
+
+## National_CF-3300
+S0 boot, date answered, BASIC prompt
+  E590: FF FF FF FF 00 F9 FF FF 00   F2B8: 00 
+  DPB: 00 F9 00 02 0F 04 01 02 01 00 02 70 0E 00 CA 02 03 07 00 95 E5 
+S1 FILES on a good disk
+  E590: FF FF FF FF 00 F9 FF FF 00   F2B8: 00 
+  DPB: 00 F9 00 02 0F 04 01 02 01 00 02 70 0E 00 CA 02 03 07 00 95 E5 
+S2 FILES on an all-zero disk (failed mount)
+  E590: FF FF FF FF 00 F9 FF FF 00   F2B8: FF 
+  DPB: 00 F9 00 02 0F 04 01 02 01 00 02 70 0E 00 CA 02 03 07 00 95 E5 
+S3 FILES on the good disk again
+  E590: FF FF FF FF 00 F9 FF FF 00   F2B8: 00 
+  DPB: 00 F9 00 02 0F 04 01 02 01 00 02 70 0E 00 CA 02 03 07 00 95 E5 
+S4 FILES, no disk
+  E590: FF FF FF FF 00 F9 FF FF 00   F2B8: FF 
+  DPB: 00 F9 00 02 0F 04 01 02 01 00 02 70 0E 00 CA 02 03 07 00 95 E5 
+S5 FILES on the good disk again
+  E590: FF FF FF FF 00 F9 FF FF 00   F2B8: 00 
+  DPB: 00 F9 00 02 0F 04 01 02 01 00 02 70 0E 00 CA 02 03 07 00 95 E5 
+
+## C-BIOS_MSX1_EU_REPACK_DISK (this tree, after the change)
+S0 boot, date answered, BASIC prompt
+  E590: FF FF FF FF 01 F9 FF FF 00   F2B8: 00 
+  DPB: 00 F9 00 02 0F 04 01 02 01 00 02 70 0E 00 CA 02 03 07 00 FF FF 
+S1 FILES on a good disk
+  E590: FF FF FF FF 01 F9 FF FF 00   F2B8: 00 
+  DPB: 00 F9 00 02 0F 04 01 02 01 00 02 70 0E 00 CA 02 03 07 00 FF FF 
+S2 FILES on an all-zero disk (failed mount)
+  E590: FF FF FF FF 00 F9 FF FF 00   F2B8: FF 
+  DPB: 00 F9 00 02 0F 04 01 02 01 00 02 70 0E 00 CA 02 03 07 00 FF FF 
+S3 FILES on the good disk again
+  E590: FF FF FF FF 01 F9 FF FF 00   F2B8: 00 
+  DPB: 00 F9 00 02 0F 04 01 02 01 00 02 70 0E 00 CA 02 03 07 00 FF FF 
+S4 FILES, no disk
+  E590: FF FF FF FF 00 F9 FF FF 00   F2B8: FF 
+  DPB: 00 F9 00 02 0F 04 01 02 01 00 02 70 0E 00 CA 02 03 07 00 FF FF 
+S5 FILES on the good disk again
+  E590: FF FF FF FF 01 F9 FF FF 00   F2B8: 00 
+  DPB: 00 F9 00 02 0F 04 01 02 01 00 02 70 0E 00 CA 02 03 07 00 FF FF 
+

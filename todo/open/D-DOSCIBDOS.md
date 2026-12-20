@@ -1,6 +1,6 @@
-- [ ] **D-DOSCIBDOS — The BDOS exercisers on zerobas-dos: 8 of 53 rows differ between the CF-3300 and ours (1.0.1)**
+- [ ] **D-DOSCIBDOS — The BDOS exercisers on zerobas-dos: 4 rows differ between the CF-3300 and ours (1.0.1)**
       🎚️ TIER 2 — bdos-cfhost-acceptance cannot join CI's zerobas-dos suites (D-DOSCI) until the rows agree.
-      🙋 **NEEDS-JOOST** — the DEVNX rows need one RAM byte (the carried directory index); the rest is autonomous.
+      🤖 **AUTONOMOUS** — the DEVNX rows are fixed (Joost's option 1); the rest is autonomous.
       (Filed 2026-12-20 from D-DOSCI.)
 
       📏 **MEASURED (evidence/AE_dosci_bdos.out):** disk_bdos_acceptance on three DOS disks, the CF-3300 against
@@ -24,6 +24,15 @@
         miss and after FDEL; FCLOSE and a device open leave it. $2B was DEVNX.COM's own index on the Microsoft test
         disk. The CF-3300 keeps it at $F2B8, which is our FAT_SECPERCLUS: placing our one byte is 🙋 Joost's.
         Not yet measured: FREN, FSIZE, BASIC's searches, a root with no $00 entry.
+      ✅ **FIXED (2026-12-20, Joost's option 1):** $F2B8 is DIR_LAST, the carried index, in the CF-3300's cell; sectors
+        per cluster has no cell of its own any more: it is read from the DPB's cluster mask, as on the CF-3300 (the
+        reference keeps it nowhere else). The CF-3300 keeps no mount flag (evidence/MSTATE_cf.out: $E594 and the DPB
+        unchanged across mounts; $F2B8 = $FF after a failed mount or an empty drive), and drive B reads no FAT after a
+        swap away and back (evidence/RDBLKB_cf.out), so the remount test is: A, its image not valid; B, DIR_LAST $FF.
+        DLOC is byte-identical on both disk layouts and gates in the BDOS suite (55/55 on REPACK and NOBASIC). On
+        zerobas-dos's disk DEVNX, DEVNX2, DEVNX4 and DEVNX5 now agree: 50/55, left BDOSX, BDOSXS, BDOSXM, BDOSXL
+        and LOWSTK (zerobas-dos installs its own $0038 handler, so the row never reaches its anchor there).
+      📝 **To file:** the DPB's +19/+20 (the FAT buffer pointer): the CF-3300 $E595, ours $FFFF.
       ➡️ **NEXT (1.0.1):** on zerobas-dos's disk, gate DE as the FCB + 37 and leave IX / IY / F out after FCB
         functions (a ZEROBAS_DOS_DISK-aware excuse in disk_bdos_acceptance), then read each row still left: one that
         differs in A or in memory the program owns is ours or theirs to find. When all agree, record and add

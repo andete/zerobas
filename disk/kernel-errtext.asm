@@ -303,7 +303,8 @@ fmt_err:
                 ret
 ; --- the MSX-DOS devices in FCB calls: CON, AUX, NUL, LST, PRN ---
 ; The CF-3300 (the oracle, read as a black box) opens a device name in FOPEN / FMAKE whatever the extension and drive (CON.TXT, B:CON): A 0, FCB
-; +20..21 the date, +24 $F8 + the device (CON $FF, AUX $FE, NUL $FD, LST $FC, PRN $FB), +25 $2B, the rest of
+; +20..21 the date, +24 $F8 + the device (CON $FF, AUX $FE, NUL $FD, LST $FC, PRN $FB), +25 the carried
+; directory index (DIR_LAST: where the last search stopped, evidence/DLOC_run.out), the rest of
 ; +14..31 zero, no disk access and no file made. A write to a device FCB answers A 0 and HL the count; CON
 ; prints the DTA up to a ^Z, the other devices take the data here. FCLOSE answers 0 (close_read: +24's $C0).
 ; Evidence: evidence/DEVNX_run1.out, evidence/DEVNX2_run1.out.
@@ -352,7 +353,8 @@ dev_open:
                 pop     af
                 ld      (hl), a
                 inc     hl
-                ld      (hl), $2B
+                ld      a, (DIR_LAST)
+                ld      (hl), a             ; +25: the carried index, left as it is
                 ld      hl, 0
                 jr      dw_done
 ; dev_wrseq / dev_wr128 / dev_wr -- a record write's first act (WRSEQ; WRRND and WRZER; WRBLK): IX := DE, the
@@ -563,23 +565,16 @@ fmake_fcb_fill:
                 inc     hl
                 push    hl
                 call    dir_index_fwr
+                ld      (DIR_LAST), a       ; the new entry is where the search stopped (DLOC step 6)
                 pop     hl
                 ld      (hl), a             ; +25
                 ret
 
-; fcb_dirloc -- FOPEN's FCB +25 := the found entry's index (as the CF-3300). Register-only:
-; FWR_DIRSEC/DIROFF are an open-for-write file's, and must survive an FOPEN.
-;   in: HL = the entry fat_find matched (in SECTOR_BUF), FAT_DIRSEC, IX = the
-;   FCB; out: HL kept; trashes A, BC, DE
+; fcb_dirloc -- FOPEN's FCB +25 := the found entry's index (as the CF-3300): DIR_LAST, which fat_find's
+; found exit has just set (dl_here). IX = the FCB; trashes A.
 fcb_dirloc:
-                push    hl
-                ld      de, FAT_MBUF        ; fat_find's directory buffer
-                or      a
-                sbc     hl, de              ; HL = the entry's byte offset
-                ld      de, (FAT_DIRSEC)
-                call    dir_index
+                ld      a, (DIR_LAST)
                 ld      (ix+25), a
-                pop     hl
                 ret
 
 ; dir_index_fwr -- dir_index of the entry an open-for-write file located
@@ -633,7 +628,7 @@ wrblk_seek:
                 ld      h, b
                 ld      l, c
 ws_hl:                                      ; (k47b2_at: HL = the sector, out DE = ci)
-                ld      a, (FAT_SECPERCLUS)
+                call    spc_a
                 dec     a
                 and     l
                 ld      (WRBLK_RECSEC), a   ; the sector-in-cluster (spc is a power of two)
@@ -661,7 +656,7 @@ ws_walk:
                 jr      nc, ws_ok           ; < $0FF8: a real link
                 pop     hl                  ; the chain ENDS after this cluster
                 ld      (FAT_CURCLUS), hl
-                ld      a, (FAT_SECPERCLUS)
+                call    spc_a
                 ld      (FAT_CLUSSEC), a    ; exhausted: the next step extends
                 dec     de                  ; steps = (DE-1) x spc + sector-in-cluster + 1
                 ld      hl, 0
@@ -719,9 +714,9 @@ set_c28:
                 ret
 
 ; spc_div -- HL = a sector's index in the file -> HL = its cluster's index in the
-; chain (FAT_SECPERCLUS is a power of two). Out A = 0, Cy = 1.
+; chain (sectors per cluster is a power of two). Out A = 0, Cy = 1.
 spc_div:
-                ld      a, (FAT_SECPERCLUS)
+                call    spc_a
 spd_lp:
                 srl     a
                 ret     c

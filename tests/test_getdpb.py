@@ -65,7 +65,7 @@ def mock_fat_mount(m):
     m.poke(sb + 21, MEDIA)                 # BPB media descriptor
     m.poke_w(sb + 11, SECSIZE)             # BPB bytes-per-sector
     m.poke_w(sb + 17, ROOTENT)             # BPB root-entry count
-    m.poke(m.addr("FAT_SECPERCLUS"), SECPERCLUS)
+    m.poke(sb + 13, SECPERCLUS)            # BPB sectors per cluster (dpb_fill reads it from the BPB)
     m.poke_w(m.addr("FAT_FATSTART"), FATSTART)
     m.poke_w(m.addr("FAT_FIRSTROOT"), FIRSTROOT)
     m.poke_w(m.addr("FAT_FIRSTDATA"), FIRSTDATA)

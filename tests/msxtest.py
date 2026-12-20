@@ -344,6 +344,12 @@ class Machine:
         self.mem[a] = v & 0xFF
         self.mem[a + 1] = (v >> 8) & 0xFF
 
+    def seed_spc(self, spc, drv=0):
+        """disk.rom: sectors per cluster lives in the drive's DPB (cluster mask +6 = spc - 1), as INIT and a mount
+        leave it: DPBLIST -> $F195 (drive A), drive B 21 bytes above."""
+        self.poke_w(0xF355, 0xF195)
+        self.poke(0xF195 + 21 * drv + 6, bytes([(spc - 1) & 0xFF]))
+
     # --- dependency / BIOS traps -----------------------------------------
     def trap(self, name_or_addr, fn):
         """Replace a routine: when execution reaches it, run fn(self) then RET."""

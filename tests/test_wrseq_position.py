@@ -85,7 +85,7 @@ def run():
         m.poke_w(m.addr("BDOS_WRCLUS"), CUR_CLUS)
         m.poke_w(m.addr("BDOS_WRFIRST"), FIRST_CLUS)
         m.poke(m.addr("BDOS_WRBYTES"), struct.pack("<I", wrbytes))
-        m.poke(m.addr("FAT_SECPERCLUS"), bytes([SECPERCLUS]))
+        m.seed_spc(SECPERCLUS)
         m.poke_w(m.addr("WRBLK_CURSEC"), (k - 1) // RECPERSEC)
 
         # register-transparency sentinels (the property BDOSX3/BDOSX4 rely on)

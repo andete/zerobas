@@ -52,7 +52,7 @@ def image(fat_media, bpb):
 def expect(spc, spf, rootn, total):
     root = 1 + 2 * spf
     data = root + rootn * 32 // 512
-    return {"FAT_SECPERCLUS": spc, "FAT_FATSTART": 1, "FAT_NUMFATS": 2,
+    return {"SPC": spc, "FAT_FATSTART": 1, "FAT_NUMFATS": 2,
             "FAT_SECPERFAT": spf, "FAT_FIRSTROOT": root, "FAT_FIRSTDATA": data,
             "FAT_TOTCLUS": (total - data) // spc + 2}
 
@@ -60,6 +60,7 @@ def expect(spc, spf, rootn, total):
 def run():
     build()
     m = Machine(ROM, SYM, rom_base=DISK_BASE)
+    m.poke_w(0xF355, 0xF195)            # DPBLIST -> drive A's DPB, as INIT leaves it (the mount fills it)
     fails = 0
     reads = []
 
@@ -82,7 +83,8 @@ def run():
 
     def geometry():
         g = {}
-        for k in ("FAT_SECPERCLUS", "FAT_NUMFATS", "FAT_SECPERFAT"):
+        g["SPC"] = m.mem[0xF195 + 6] + 1    # sectors per cluster: drive A's DPB cluster mask + 1 (no cell)
+        for k in ("FAT_NUMFATS", "FAT_SECPERFAT"):
             g[k] = m.mem[m.addr(k)]
         for k in ("FAT_FATSTART", "FAT_FIRSTROOT", "FAT_FIRSTDATA", "FAT_TOTCLUS"):
             a = m.addr(k)

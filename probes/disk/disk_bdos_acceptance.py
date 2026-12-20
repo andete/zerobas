@@ -75,6 +75,9 @@ EXERCISERS = [
     # LOWSTK: a program's own stack in page 0, 1 and 2 while interrupts arrive in its code (MSX-DOS's $0038 handler
     # pages the main BIOS into page 0, and H.TIMI the disk ROM into page 1): the canary and SP back intact.
     ("LOWSTK", "build_devnx_disk.py", ("--asm", "lowstk.asm")),
+    # DLOC: a device FCB's +25 after each kind of directory call -- the index where the last search stopped, carried
+    # between calls (FOPEN found / missing, SFIRST, SNEXT, FMAKE, FCLOSE, FDEL).
+    ("DLOC", "build_devnx_disk.py", ("--asm", "dloc.asm")),
     # ALLOCIXIY (D-DOSDEFACTO): BDOS $1B for the current drive, A: and B:, through $0005 and $F37D: every register,
     # IX (the drive's DPB) and IY (its FAT) included, and the DPB's and FAT's first bytes.
     ("ALLOCIXIY", "build_devnx_disk.py", ("--asm", "allocixiy.asm")),

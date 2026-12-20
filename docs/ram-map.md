@@ -120,7 +120,7 @@ second one is the question a per-component map cannot answer.
 | `$F242` | 1 B | `disk` | `W50A9_WRKB` | the one work-area cell $50A9 clears (semantic: black-box) (1 B) |  |
 | `$F247` | 1 B | `disk` | `CURDRV_CELL` | current-drive index ($00=A:); read by $50C4 (M18) (1 B) |  |
 | `$F24E` |  | `disk` | `RES_STUBS` | no-op segment-hook stub table base (§8.29) |  |
-| `$F2B8` | 1 B | `disk` | `FAT_SECPERCLUS/RES_STUBS_END` | one past the last stub ($F2B7); $F2B8+ = kernel data (§8.61) |  |
+| `$F2B8` | 1 B | `disk` | `DIR_LAST/RES_STUBS_END` | one past the last stub ($F2B7); $F2B8+ = kernel data (§8.61) |  |
 | `$F2B9` | 2 B | `disk` | `FAT_FATSTART` | first FAT sector (= reserved sectors) (word) |  |
 | `$F2BB` | 2 B | `disk` | `FAT_FIRSTROOT` | first root-directory sector (word) |  |
 | `$F2BD` | 2 B | `disk` | `FAT_TOTCLUS` | total clusters + 2, from fat_mount (word) |  |

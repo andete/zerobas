@@ -1506,7 +1506,7 @@ evidence/DK_ours.out	19e695795081				unknown
 evidence/DK_ours2.out	19e695795081				unknown	
 evidence/DK_run4.out	19e695795081	build_bdosx2_disk.py			stated	file
 evidence/DK_stock.out	19e695795081				unknown	
-evidence/DLOC_run.out		probes/disk/build_devnx_disk.py	--asm dloc.asm --dos-disk <disk> --out <dsk>; then each machine boots <dsk> and $0310..$032E (DLOC.COM's own output block) is read at 30 s (scratch dump script, values of the program's own RAM only)		stated	file
+evidence/DLOC_run.out	ba5a079e0bc3	probes/disk/build_devnx_disk.py	--asm dloc.asm --dos-disk <disk> --out <dsk>; then each machine boots <dsk> and $0310..$032E (DLOC.COM's own output block) is read at 30 s (scratch dump script, values of the program's own RAM only)		stated	file
 evidence/DOSCURSOR_cbdos.out	da31b0d69f3c	probes/disk/disk_probe_diff.py	screen --machine ours --diska ~/Documents/msx/msx/disks/test.dsk --settle 60	ours	stated	file
 evidence/DOSCURSOR_cf3300.out	da31b0d69f3c	probes/disk/disk_probe_diff.py	screen --machine both --diska ~/Documents/msx/msx/disks/test.dsk --settle 60	both	stated	file
 evidence/DOSCURSOR_repack.out	da31b0d69f3c	probes/disk/disk_probe_diff.py	screen --machine ours --diska ~/Documents/msx/msx/disks/test.dsk --settle 60	ours	stated	file
@@ -1594,6 +1594,7 @@ evidence/LP_base.out	8b1d19816e24	evidence/loopprof_host.py			inferred	cite:todo
 evidence/LP_flags.out	63ae81040d4c				unknown	
 evidence/LP_run1.out	63ae81040d4c				unknown	
 evidence/LT_outdlp.out	63ae81040d4c				unknown	
+evidence/MSTATE_cf.out		scratch mount-state script (Disk BASIC on empty720.dsk; diska swapped by the harness): $E590-$E598, drive A's DPB ($F195, 21 B) and $F2B8 read after each step, values only			stated	file
 evidence/NB_after.out	2436f7dbc675				unknown	
 evidence/NL_after.out	b1facf9ce9cf				unknown	
 evidence/ODL_k5.out	df76ec94d5bf				unknown	
@@ -1608,6 +1609,7 @@ evidence/PHYDIO_review1.md	bdc7b881c196				n/a
 evidence/PHYDIO_review3.md	f5b62e04bbf1				n/a	
 evidence/PHYDIO_review4.md	6a5788ca2d95				n/a	
 evidence/PLAYLONG_run1.out	06b43d371893	probes/basic/basic_probe_strtms.py			inferred	cite:sub/playparse.asm
+evidence/RDBLKB_cf.out		probes/disk/build_devnx_disk.py	--asm rdblkb.asm --dos-disk <Microsoft MSX-DOS 1.03 + COMMAND 1.11 disk> --out <dsk>; then the CF-3300 boots <dsk> with a breakpoint at the published DSKIO entry $4010 logging its registers (scratch script), spaces typed every 1.5 s for the swap prompts		stated	file
 evidence/README.md	62bf6fe9a651				n/a	
 evidence/REFWRITES_union.out	06b43d371893				unknown	
 evidence/REVIEW-m2-gCONV1.md	4734b19d274b				n/a	

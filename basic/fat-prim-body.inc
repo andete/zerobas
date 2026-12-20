@@ -135,7 +135,11 @@ fat_mount:
                 call    mnt_keep        ; drive select; Cy = 0: kept, the cells refilled
                 jr      nc, fm_keep
                 call    fat_geom_read   ; FAT_MBUF = BPB fields (disk/fat.asm)
+    IF DISK_BUILD
+                jp      c, fat_mount_bad    ; no media / unreadable: DIR_LAST := $FF too (evidence/MSTATE_cf.out)
+    ELSE
                 ret     c
+    ENDIF
                 ; require 512 bytes per sector ($0200 LE) — matches FAT_MBUF
                 ld      hl, (FAT_MBUF + BPB_BYTSPERSEC)
                 ld      a, h
@@ -143,7 +147,11 @@ fat_mount:
                 or      l
                 jr      nz, il_bad          ; must be $0200 = 512
                 ld      a, (FAT_MBUF + BPB_SECPERCLUS)
+    IF DISK_BUILD
+                                            ; (disk.rom: no copy; the DPB's mask holds it, spc_a)
+    ELSE
                 ld      (FAT_SECPERCLUS), a
+    ENDIF
                 ld      c, a                ; C = SPC for fm_div (nothing below touches C, hl_x32 included)
                 ld      hl, (FAT_MBUF + BPB_RSVDSECCNT)
                 ld      (FAT_FATSTART), hl  ; first FAT sector = reserved sectors
@@ -249,8 +257,13 @@ il_kept:
                 ret
 fat_mount_bad:
                 push    af
+    IF DISK_BUILD
+                ld      a, $FF              ; the carried directory index: $FF after a failed mount, as the CF-3300
+                ld      (DIR_LAST), a       ; (evidence/MSTATE_cf.out); drive B's mount test reads it (mnt_if)
+    ELSE
                 xor     a
                 ld      (FAT_SECPERCLUS), a ; "not mounted"
+    ENDIF
                 pop     af
                 scf
                 ret
@@ -313,6 +326,9 @@ dir_ldm:
 ff_found:
                 pop     hl                  ; HL = directory entry
                 pop     bc
+    IF DISK_BUILD
+                call    dl_here             ; the search stopped here (disk/kernel-errtext.asm)
+    ENDIF
                 ; record the entry's location (sector + byte offset) for fat_delete.
                 ; FWR_DIRSEC/FWR_DIROFF are write-side scratch the read path ignores
                 ; and the write path re-sets, so reusing them here is safe.
@@ -511,10 +527,18 @@ fat_read_file_sector:
 ; when this one is used up; out DE = the absolute sector, Cy = 1 when FAT_CURCLUS is
 ; no data cluster (free, end of chain). One unsigned compare covers both cluster bounds.
 frs_head:
+    IF DISK_BUILD
+                call    spc_a
+                dec     a
+                ld      hl, FAT_CLUSSEC
+                cp      (hl)                ; Cy iff the sector index >= sectors per cluster
+                call    c, fat_advance      ; current cluster exhausted -> next
+    ELSE
                 ld      a, (FAT_CLUSSEC)
                 ld      hl, FAT_SECPERCLUS
                 cp      (hl)
                 call    nc, fat_advance     ; current cluster exhausted -> next
+    ENDIF
                 ; data clusters are 2..$0FF7: cluster - 2 < $0FF6, unsigned
     IF DISK_BUILD
                 call    hl_cur_isdata       ; (disk/kernel.asm)
@@ -746,7 +770,11 @@ ffds_nopad:
                 ld      a, h
                 or      l
                 jr      z, ffds_alloc       ; no cluster yet -> allocate the first
+    IF DISK_BUILD
+                call    spc_a
+    ELSE
                 ld      a, (FAT_SECPERCLUS)
+    ENDIF
                 ld      d, a
                 ld      a, (FWR_SECIDX)
                 cp      d

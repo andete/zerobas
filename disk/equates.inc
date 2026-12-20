@@ -228,13 +228,13 @@ FDC_TRY         equ     $F31A   ; read attempt counter (1 B)
 SECTOR_BUF      equ     $ED95   ; 512-byte sector buffer ($ED95..$EF94) = main FSECTOR_BUF
 
 ; --- FAT12 geometry + iterator state (disk/PROVENANCE.md §Scratch RAM) ------
-; The 7 geometry cells are the engine's decoded copy, re-derived by fat_mount at
-; the start of every file operation -- per-call cells, in the CF-3300's kernel
-; working cells $F2B8-$F2C3 (MSXDOS.SYS writes only $F304-$F308 there, measured).
-; Keep this order: fatfits' `ld hl, (FAT_SECPERCLUS)` reads two adjacent bytes.
-; Filled by fat_mount from the on-disk BPB; the file iterator walks the cluster
-; chain using them. Own-choice free page-3 RAM.
-FAT_SECPERCLUS  equ     $F2B8   ; sectors per cluster (byte)
+; DIR_LAST is the CF-3300's own cell for it: the directory index where the last search stopped, carried between
+; calls (a device FCB's +25 is it), $FF after a failed mount (evidence/DLOC_run.out, evidence/MSTATE_cf.out).
+; The geometry cells after it are the engine's decoded copy, re-derived by fat_mount at the start of every file
+; operation -- per-call cells, in the CF-3300's kernel working cells $F2B9-$F2C3. Sectors per cluster has no
+; cell: the DPB's cluster mask holds it, as on the CF-3300 (spc_a). Filled by fat_mount from the on-disk BPB;
+; the file iterator walks the cluster chain using them. Own-choice free page-3 RAM.
+DIR_LAST        equ     $F2B8   ; the carried directory index (byte)
 FAT_FATSTART    equ     $F2B9   ; first FAT sector (= reserved sectors) (word)
 FAT_FIRSTROOT   equ     $F2BB   ; first root-directory sector (word)
 FAT_TOTCLUS     equ     $F2BD   ; total clusters + 2, from fat_mount (word)

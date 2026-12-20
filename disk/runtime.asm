@@ -679,6 +679,19 @@ gtime_body:
                 ld      d, a
                 ld      e, a
                 ret
+; spc_a -- A := the mounted drive's sectors per cluster: its DPB's cluster mask (+6) + 1, where the CF-3300 keeps
+; it (no cell of its own). Keeps BC, DE, HL; trashes F.
+spc_a:
+                push    hl
+                push    de
+                call    dpb_ptr
+                ld      de, 6
+                add     hl, de
+                ld      a, (hl)
+                inc     a
+                pop     de
+                pop     hl
+                ret
                 IF ($ > FDC_WIN_LO)
 CODE_RUNS_INTO_THE_FDC_WINDOW: equ code_below_the_window_must_end_at_FDC_WIN_LO
                 ENDIF
@@ -709,7 +722,7 @@ bdos_dskio:
                 jr      nc, bdd_drop
                 push    af
                 ; A failed transfer (a disk taken out, write-protected, unreadable): the next mount loads in full, not the 2-second skip.
-                ; IMG_ST only: FAT_SECPERCLUS stays, since an Ignore lets the operation carry on with its geometry. A dirty image (bit 7)
+                ; IMG_ST only: the geometry stays, since an Ignore lets the operation carry on with its geometry. A dirty image (bit 7)
                 ; stays dirty (a failed data or directory write leaves the FAT changes pending, as the CF-3300's $50A9 writes them),
                 ; and the full mount keeps it rather than read the disk's older FAT over it. A failed FAT write itself has cleared
                 ; bit 7 first (img_flush).

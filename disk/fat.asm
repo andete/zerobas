@@ -1183,7 +1183,7 @@ lc_one:
 ; reference ROM's code was never read). See disk/PROVENANCE.md §DPB.
 ;
 ; fat_mount already parses the BPB into scratch (FAT_FATSTART / FAT_FIRSTROOT /
-; FAT_FIRSTDATA / FAT_SECPERCLUS / FAT_NUMFATS / FAT_SECPERFAT) and leaves the
+; FAT_FIRSTDATA / FAT_NUMFATS / FAT_SECPERFAT) and leaves the
 ; boot sector in FAT_MBUF, so dpb_fill reuses those and reads the remaining raw BPB
 ; fields (media, sector size, root-entry count) from FAT_MBUF.
 ; GETDPB is the disk driver's $4016 entry (disk/init.asm), reached by MSX-DOS and by
@@ -1239,7 +1239,7 @@ dpb_fill:
                 ; +7 cluster shift = (one-bits in cluster mask) + 1 (Nextor §4.5.3);
                 ;    for a power-of-two secPerClus this equals log2(secPerClus)+1.
                 ;    720 KB: secPerClus = 2 -> mask = 1, shift = 2 (CF-3300: 01 02).
-                ld      a, (FAT_SECPERCLUS) ; our own BPB-derived value (fat_mount)
+                ld      a, (FAT_MBUF + BPB_SECPERCLUS) ; the BPB's (fat_mount left it in FAT_MBUF)
                 dec     a
                 ld      (hl), a             ; +6 cluster mask = secPerClus - 1
                 ld      c, a                ; C = cluster mask (count its one-bits)

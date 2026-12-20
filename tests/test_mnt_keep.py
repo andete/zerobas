@@ -25,7 +25,7 @@ DISK_BASE = 0x4000
 ROM = tp("zb_mntkeep_ut.rom")
 SYM = tp("zb_mntkeep_ut.sym")
 DPB_A = 0xF195                         # drive A's DPB, the CF-3300's place (DPBLIST's word)
-GEO = ("FAT_SECPERCLUS", 12)           # $F2B8..$F2C3: the 7 geometry cells, contiguous
+GEO = ("FAT_FATSTART", 11)             # $F2B9..$F2C3: the geometry cells, contiguous
 FULL = [1, 1, 2, 3]                    # media sector 1, then the image: FAT sectors 1..3 (720 KB)
 
 
@@ -172,7 +172,7 @@ def run():
     check(first == FULL and reads == [] and img_st() == 1,
           f"... back to A: reads {first} (want {FULL}), then {reads} (want [])")
 
-    # 7. a failed transfer (bdos_dskio's error path) clears IMG_ST, FAT_SECPERCLUS left
+    # 7. a failed transfer (bdos_dskio's error path) clears IMG_ST, the geometry left
     m.poke(s["DK_FCB_DRV"], 0)
     clock(5000, 5000)
     m.new_disk()
@@ -182,8 +182,8 @@ def run():
     m.poke(s["DISKVE"] + 1, 0)          # no handler: BASIC's route
     m.call("bdos_dskio", a=0, b=1, c=0, de=20, hl=0xC000, f=0x00)
     m.traps.pop(s["dskio"])
-    check(img_st() == 0 and m.mem[s["FAT_SECPERCLUS"]] == 2,
-          f"a failed DSKIO: IMG_ST {img_st()} (want 0), FAT_SECPERCLUS {m.mem[s['FAT_SECPERCLUS']]} (want 2, kept)")
+    check(img_st() == 0 and m.mem[s["FAT_NUMFATS"]] == 2,
+          f"a failed DSKIO: IMG_ST {img_st()} (want 0), FAT_NUMFATS {m.mem[s['FAT_NUMFATS']]} (want 2, kept)")
 
     # 8. mnt_if (wrblk_fcbstate / k47b2_at): geometry there + A's image valid -> no mount, even past 2 s (the
     #    old rule); invalidated -> a mount (full); drive B -> the old rule (no mount while the geometry is there)
@@ -202,7 +202,11 @@ def run():
     m.poke(s["DSK_CURDRV"], 1)
     reads.clear()
     cpu = m.call("mnt_if")
-    check(not carry(cpu) and reads == [], f"mnt_if on drive B, geometry there: reads {reads} (want [])")
+    check(not carry(cpu) and reads == [], f"mnt_if on drive B, the last mount good: reads {reads} (want [])")
+    m.poke(s["DIR_LAST"], 0xFF)         # the last mount failed: B mounts again
+    reads.clear()
+    m.call("mnt_if")
+    check(reads != [], f"mnt_if on drive B after a failed mount (DIR_LAST $FF): reads {reads} (want a mount)")
     m.poke(s["DSK_CURDRV"], 0)
 
     print()

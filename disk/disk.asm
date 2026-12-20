@@ -76,7 +76,7 @@ DISK_BUILD      equ     1   ; D-FATENG Option 2: the shared FAT body
                 include "basic-resident-abi.inc"
                 ; Both ROMs share one buffer pair. The two maps are separate assembly
                 ; units, so the equality is asserted here, where both names are in
-                ; scope. The cell block sits above the buffers, from FAT_SECPERCLUS
+                ; scope. The cell block sits above the buffers, from DIR_LAST
                 ; (its lowest cell) up, and must stay clear of them.
     IF SECTOR_BUF - FSECTOR_BUF
                 db      DISK_SECTOR_BUF_IS_NOT_MAIN_FSECTOR_BUF
@@ -84,7 +84,7 @@ DISK_BUILD      equ     1   ; D-FATENG Option 2: the shared FAT body
     IF WBUF - FWBUF
                 db      DISK_WBUF_IS_NOT_MAIN_FWBUF
     ENDIF
-    IF FAT_SECPERCLUS < WBUF + 512
+    IF DIR_LAST < WBUF + 512
                 db      DISK_CELL_BLOCK_OVERRAN_INTO_THE_SHARED_BUFFER
     ENDIF
     ; The CF-3300's two buffers, in its order: WBUF the directory / FAT sector at $EB95, SECTOR_BUF the file

@@ -30,6 +30,7 @@ SYM = tp("zb_fcbdev_ut.sym")
 FCB = 0xC000
 DTA = 0x9000
 DATE = 0x5A21
+DIR_LAST_SEED = 0x2B                   # the carried directory index a device open copies to +25 (DLOC)
 DEVICES = {"CON": 0xFF, "AUX": 0xFE, "NUL": 0xFD, "LST": 0xFC, "PRN": 0xFB}
 DISK_DOORS = ("fat_mount", "mnt_find", "mnt_if", "dskio", "read_sector", "write_sector",
               "cr_chkdir_f", "fat_dir_create", "wrblk_fcbstate", "rrnd_position")
@@ -60,6 +61,7 @@ class Run:
         self.prn = []
         self.m.trap("lstout_body", lambda mm: self.prn.append(mm.cpu.e))
         self.m.poke_w(self.m.sym["DOS_DTAPTR"], DTA)
+        self.m.poke(self.m.sym["DIR_LAST"], DIR_LAST_SEED)
 
     def _door(self, name):
         def hit(mm):
@@ -99,7 +101,7 @@ def run():
                 r.fcb(fcb_bytes(dev, ext, drive))
                 cpu = r.call(entry, hl=0x1234)
                 f = r.m.peek(FCB, 37)
-                want = bytes(6) + (DATE).to_bytes(2, "little") + bytes(2) + bytes([code, 0x2B]) + bytes(6)
+                want = bytes(6) + (DATE).to_bytes(2, "little") + bytes(2) + bytes([code, DIR_LAST_SEED]) + bytes(6)
                 ok = (cpu.a == 0 and not r.disk and f[14:32] == want
                       and f[1:12] == (dev.ljust(8) + ext).encode())
                 check(ok, f"{entry} {dev}.{ext.strip() or '-'} drive {drive}: A {cpu.a:02X}, disk {r.disk}, "

@@ -222,7 +222,7 @@ kw_left:
                 ret     c
                 ld      a, (FAT_CLUSSEC)
                 ld      b, a
-                ld      a, (FAT_SECPERCLUS)
+                call    spc_a
                 sub     b
                 ld      b, a                ; B = the run: the rest of this cluster
                 ld      hl, (FAT_CURCLUS)
@@ -239,7 +239,7 @@ kw_run:
                 ex      de, hl              ; HL = it
                 pop     de
                 jr      nz, kw_go
-                ld      a, (FAT_SECPERCLUS)
+                call    spc_a
                 add     a, b
                 ld      b, a
                 jr      kw_run

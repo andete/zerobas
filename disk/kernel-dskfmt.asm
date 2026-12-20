@@ -435,22 +435,16 @@ mk_full:
                 res     0, (hl)             ; kept across the full mount (the CF-3300 reads the media
                 scf                         ; sector and keeps it); img_load skips its read then
                 ret
-; dpb_geo -- the 7 geometry cells from the current drive's DPB (dpb_fill's encoding, which a full
-; mount wrote from the same cells): SPC = +6 + 1, FATSTART +8, NUMFATS +10, FIRSTDATA +12,
+; dpb_geo -- the geometry cells from the current drive's DPB (dpb_fill's encoding, which a full
+; mount wrote from the same cells): FATSTART +8, NUMFATS +10, FIRSTDATA +12,
 ; TOTCLUS = +14 + 1, SECPERFAT +16 (a byte: img_load refuses more than 3), FIRSTROOT +17. The
 ; cells are per-call and INIT's stack runs above them, so they are refilled, not trusted.
 ; Out: Cy = 0. Trashes AF, BC, DE, HL.
 dpb_geo:
                 call    dpb_ptr             ; HL = DPB +0 (DSK_CURDRV's: A's or B's)
-                ld      de, 6
-                add     hl, de              ; +6 cluster mask
-                ld      a, (hl)
-                inc     a
-                ld      de, FAT_SECPERCLUS
-                ld      (de), a
-                inc     de                  ; DE = FAT_FATSTART
-                inc     hl
-                inc     hl                  ; +8
+                ld      de, 8
+                add     hl, de              ; +8 (sectors per cluster stays in the DPB's +6: spc_a)
+                ld      de, FAT_FATSTART
                 call    ldi2                ; FATSTART; HL = +10
                 ld      a, (hl)             ; NUMFATS, stored after FIRSTDATA: DE ends on it
                 inc     hl
@@ -546,24 +540,26 @@ iw_w:
                 pop     af
                 or      a                   ; Cy = 0
                 ret
-; mnt_if -- the mount test wrblk_fcbstate and k47b2_at both make: mount only when the geometry
-; has never been read (FAT_SECPERCLUS = 0; RDBLK's own rule), or when the drive is A and its image
-; is not valid -- so a swap, FORMAT, WRABS, DSKO$, an outside write or a failed transfer between
-; two RDBLK / WRBLK calls costs a mount (which then loads in full) instead of a write-back from a
-; FAT image that is not the disk's. Drive B keeps the old rule (no image of its own). Within the
-; window fat_mount's own skip (mnt_keep) still reads nothing. Past 2 s with a valid image the old
-; rule holds too: no mount (the CF's media check there is not modelled).
+; mnt_if -- the mount test wrblk_fcbstate and k47b2_at both make. Drive A: mount when its image is not valid
+; (IMG_ST bit 0) -- so a swap, FORMAT, WRABS, DSKO$, an outside write or a failed transfer between two RDBLK /
+; WRBLK calls costs a mount (which then loads in full) instead of a write-back from a FAT image that is not the
+; disk's; a failed mount clears the bit too. Drive B: mount only after a failed mount (DIR_LAST = $FF): the
+; CF-3300 reads no FAT for an RDBLK on B after a swap away and back (evidence/RDBLKB_cf.out). Within the window
+; fat_mount's own skip (mnt_keep) still reads nothing. Past 2 s with a valid image: no mount (the CF's media
+; check there is not modelled).
 ;   out  Cy = 1 the mount failed (fat_mount's); Cy = 0 mounted or kept. Trashes what fat_mount does.
 mnt_if:
-                ld      a, (FAT_SECPERCLUS)
-                or      a
-                jr      z, mi_mount         ; never mounted (A = 0, Z, Cy = 0: as at the end)
                 ld      a, (DSK_CURDRV)
                 or      a
-                ret     nz                  ; B: the old rule (Cy = 0)
+                jr      nz, mi_b
                 ld      a, (IMG_ST)
                 and     1
                 ret     nz                  ; A's image valid: kept (Cy = 0)
+                jr      mi_mount
+mi_b:
+                ld      a, (DIR_LAST)
+                inc     a
+                ret     nz                  ; B: kept unless the last mount failed (Cy = 0 from the `or a`)
 mi_mount:
                 jp      fat_mount
 ; dbuf_chk / dbuf_flush / wrseq_flush -- a BDOS WRSEQ's sector is held in FAT_DBUF ($ED95) --

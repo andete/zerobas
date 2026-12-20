@@ -206,7 +206,7 @@ wrblk_fits:
                 ld      h, a
                 call    hl_shr1             ; HL = its sector in the file
 wf_sec:                                     ; in: HL = the last sector in the file -- wzp_grow's entry
-                ld      a, (FAT_SECPERCLUS)
+                call    spc_a
                 ld      e, a
                 ld      d, 0
                 ld      b, d
@@ -371,7 +371,7 @@ wroe_have_valid:
                 ; The sector is computed and read by the shared body (basic/fat-prim-body.inc frs_sector: firstData + (cluster-2) *
                 ; secPerClus + clussec; SECTOR_BUF and FAT_DBUF are one address in the disk build,
                 ; evidence/diskcarve_dupspan.out), entered at its top: the cluster is
-                ; valid and FAT_CLUSSEC < FAT_SECPERCLUS here. wroe_read reads only when the pass leaves some of the
+                ; valid and FAT_CLUSSEC < sectors per cluster here. wroe_read reads only when the pass leaves some of the
                 ; sector's bytes unwritten.
 ; wroe_read: the last step of wrblk_read_or_extend_sector. A whole-sector write skips its pre-read: when the pass
 ; starts on a sector boundary (WRBLK_REC AND 511 = 0) with at least 512 bytes still to write (WRBLK_CNT >= 512), every
@@ -638,7 +638,7 @@ wrblk_shrink:
                 ld      h, a                ; HL = (target_size+511) >> 8
                 call    hl_shr1             ; HL = (target_size+511) >> 9 = keep_sectors
                 ; keep_clusters = ceil(keep_sectors / SECPERCLUS), repeated subtraction
-                ld      a, (FAT_SECPERCLUS)
+                call    spc_a
                 ld      c, a
                 ld      b, 0                ; BC = SECPERCLUS
                 add     hl, bc

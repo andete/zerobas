@@ -47,7 +47,7 @@
 ; CLEAN-ROOM: our own FAT scan (fat_mount + fcf_count over the image) + the published GETALLOC A/BC/DE/HL
 ; contract (map.grauw.nl MSX-DOS BDOS functions) + the black-box-pinned $F306 dispatcher-flag semantics (no
 ; stock code decoded).
-;   out (success): A=(FAT_SECPERCLUS) BC=$0200 DE=total data clusters
+;   out (success): A=sectors per cluster BC=$0200 DE=total data clusters
 ;                  HL=free-cluster count ; ($F306):=$00
 ;                  IX = the drive's DPB ($F195 A:, $F1AA B:, as the CF-3300), IY = its FAT image
 ;                  ($E595 A:, $DF94 B:, as the CF-3300; img_base)
@@ -77,7 +77,7 @@ ga_mnt:
                 dec     de
                 dec     de                       ; DE := total data clusters (final)
                 call     clr_f306   ; clear the dispatcher's HL-passthrough flag
-                ld      a, (FAT_SECPERCLUS)      ; A := sectors/cluster (final)
+                call    spc_a         ; A := sectors/cluster (final)
                 pop     ix                       ; IX := the drive's DPB
                 jr      ga_bc
 ga_fail:
@@ -146,16 +146,27 @@ dirscan_match:
                 jr      c, ds_none
                 ld      a, (hl)
                 or      a
-                jr      z, ds_none          ; $00 = end of directory -> exhausted
+                jr      z, dsm_end          ; $00 = end of directory -> exhausted
                 cp      $E5
                 jr      z, dsm_skip         ; deleted entry -> skip
                 push    hl                  ; Z if the 8.3 name matches the pattern and attr_hl lets the entry
                 call    nc_ptr              ; by: the volume label is not a file (the CF-3300's SFIRST
                 pop     hl                  ; "????????.???" skips it), nor a hidden / system one unless the
-                jr      z, dsm_found        ; FCB asked for them
+                jr      z, dsm_hit          ; FCB asked for them
 dsm_skip:
                 call    dsm_bump            ; BDOS_SRCHIDX += 1 (advance past this one)
                 jr      dirscan_match
+dsm_end:
+                call    dsm_last            ; the end mark: the search stopped there (FILES on an empty disk:
+                jr      ds_none             ; $00, evidence/MSTATE_cf.out)
+dsm_hit:
+                call    dsm_last            ; a real entry matched: the search stopped there (DLOC steps 4, 5);
+                jr      dsm_found           ; sf_dev's made-up device entry does not pass here
+; dsm_last -- DIR_LAST := the scan cursor's entry. Trashes A.
+dsm_last:
+                ld      a, (BDOS_SRCHIDX)
+                ld      (DIR_LAST), a
+                ret
 ; sf_dev -- SFIRST's first act: the scan cursor := entry 0. A device name (dev_name: CON, AUX, NUL, LST, PRN,
 ; whatever the extension) is found here, as the CF-3300 finds it: A 0 and the DTA from a made-up entry -- the
 ; name, a blank extension, the device code where the attribute goes (the DTA's +13), today's date, zeros --
@@ -425,10 +436,11 @@ bdos_seqwrite_body:
                 ld      a, h
                 or      l
                 jr      z, bsw_first        ; no cluster yet (fresh file)
-                ld      a, (BDOS_WRSECIDX)
-                ld      hl, FAT_SECPERCLUS
+                call    spc_a
+                dec     a
+                ld      hl, BDOS_WRSECIDX
                 cp      (hl)
-                jr      c, bsw_m34_buffer   ; room in current cluster -> no new one
+                jr      nc, bsw_m34_buffer  ; sector index < sectors per cluster: room in the current cluster
 bsw_m34_needclus:
                 call    fat_have_free_cluster ; Cy=0 a $000 cluster exists; Cy=1 none
                 jr      nc, bsw_m34_buffer
