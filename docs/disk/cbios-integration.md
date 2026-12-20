@@ -5,12 +5,13 @@ SPDX-License-Identifier: BSD-2-Clause
 
 # Carrying zerobas's disk ROM in C-BIOS
 
-> **Status (2026-12-19):** ready for MSX-DOS 1 on a C-BIOS with no BASIC. Disk BASIC runs with zerobas BASIC as
+> **Status (2026-12-20):** ready for MSX-DOS 1 on a C-BIOS with no BASIC. Disk BASIC runs with zerobas BASIC as
 > host, and since cbios-disk-rom-3 under MS-BASIC too (the Philips VG-8020, the NMS 1200's machine).
 > The hand-off is a git TAG on the ready commit (Joost, 2026-12-02): `cbios-disk-rom-1`, `cbios-disk-rom-2`
 > (2026-12-03), `cbios-disk-rom-3` (2026-12-11, the changes under "Since cbios-disk-rom-2" below), then
 > `cbios-disk-rom-4` (2026-12-12, "Since cbios-disk-rom-3"), then `cbios-disk-rom-5` (2026-12-19, "Since
-> cbios-disk-rom-4"). The disk ROM's own work goes on after it.
+> cbios-disk-rom-4"), then `cbios-disk-rom-6` (2026-12-20, "Since cbios-disk-rom-5"). The disk ROM's own work
+> goes on after it.
 > Since 2026-11-27: the RAM layout is the CF-3300's (D-COPYSLOW), and Ctrl-C / Ctrl-S during output, WRBLK with a
 > zero count, and a B: named at A> behave as on the CF-3300 (all gated). Upstream submission is Joost's call, made
 > together, not this page's. Readiness in detail: [port-readiness.md](port-readiness.md).
@@ -40,7 +41,7 @@ block in a subslot of slot 3 it leaves free. Measured and gated on all 12 of C-B
 | MSX2 | international, EU, JP, BR | 3-1 (3-0 sub ROM, 3-2 RAM) | EU in the battery, all in the daily sweeps |
 | MSX2+ | international, EU, JP, BR | 3-3 (3-1 is the music ROM) | EU in the battery, all in the daily sweeps |
 
-The ROM takes its own slot byte from A at INIT (host item 5 below) and the RAM's subslot from page 3, and publishes
+The ROM takes its own slot byte from C at INIT (host item 5 below) and the RAM's subslot from page 3, and publishes
 its slot (DRVTBL, SLTWRK). Before D-DISKMSX2HOST it assumed MSX1's layout (RAM in subslot 0, itself in subslot 1):
 MSX2 restarted at MSX-DOS, MSX2+ never reached the BDOS.
 
@@ -97,8 +98,9 @@ All five items are measured; [disk-rom-host.md](../concepts/disk-rom-host.md) gi
 3. **H.RUNC ($FECB) is called** once, after the cartridge scan. The disk ROM finishes its set-up there: the second
    HIMEM step, the buffers and the MSX-DOS boot.
 4. The main-ROM word at **$7D2F** is a routine the disk ROM CALSLTs from H.RUNC to set up the text screen.
-5. The cartridge scan calls INIT with **the ROM's slot byte in A** (the CF-3300's scan passes A = $87 for 3-1). The
-   disk ROM reads it as its first instruction (`disk/init.asm`).
+5. The cartridge scan calls INIT with **the ROM's slot byte in C**, as every BIOS scan measured does (the CF-3300's
+   passes C = $87 for 3-1; C-BIOS's leaves it in A, C and IYH alike). Before cbios-disk-rom-6 the disk ROM read A,
+   which Microsoft's MSX2 BIOS leaves at $3F ("Since cbios-disk-rom-5").
 
 A C-BIOS checkout from 0.32 on meets all five (gated at fac3f41). openMSX's bundled C-BIOS 0.29 does not: it
 predates the disk-host work and reports "No cartridge found".
@@ -171,6 +173,21 @@ the one its FORMAT writes) in a 720 KB FAT12 image (Joost, 2026-12-02: "Recipe, 
 
 The pin moves only by hand: install the new C-BIOS with `--cbios <checkout>`, run `make nobasic-all-acceptance`, and
 update the pin's revision and hashes in the same commit.
+
+## Since cbios-disk-rom-5
+
+One fix, for a host C-BIOS does not ship but its users run the ROM on: as a cartridge on an MSX2 with Microsoft's
+BIOS (the Canon V-25, the Panasonic FS-A1, the Philips NMS 8220) the disk ROM took slot $3F and installed nothing.
+Its INIT read the slot from A; those BIOSes leave A = $3F and the slot in C. Measured at the ROM's INIT entry on
+eight hosts, C is the slot on every BIOS scan, neither A nor IYH is; the ROM now reads C
+([D-INITSLOT](../../todo/done/D-INITSLOT.md), [AE_initslot.out](../../evidence/AE_initslot.out): the slot right in
+DRVTBL and HIMEM $DF93 on all eight, MSX-DOS to A> on the V-25, FS-A1 and NMS 8220). C-BIOS's own scans pass the
+slot in A, C and IYH alike, so nothing changes on C-BIOS's configs.
+
+The companion DOS project's COMMAND.COM 1.11 run (its reference moved from 1.08 to Tim Paterson's 1.11) found no
+disk-ROM difference.
+
+Known differences: as under cbios-disk-rom-4.
 
 ## Since cbios-disk-rom-4
 
