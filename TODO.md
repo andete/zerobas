@@ -6,7 +6,7 @@ technical rulings) are in [docs/roadmap.md](docs/roadmap.md); the history in [to
 archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `python3 tools/todo_items.py --new` /
 `--close`; cite an item by its file, never by a line of this page.
 
-## Open (185)
+## Open (186)
 
 ### TIER 1 (17)
 
@@ -36,6 +36,10 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [ ] **D-ATLASQUOTES — The RAM atlas's file-statement keys were never typed: a bare " ends the Tcl string** -> [D-ATLASQUOTES](todo/open/D-ATLASQUOTES.md) <!-- item:open/D-ATLASQUOTES -->
 - [ ] **D-RTYCNTERR — Under MS-BASIC the disk ROM keeps its disk-error code in $FC9A (RTYCNT)** -> [D-RTYCNTERR](todo/open/D-RTYCNTERR.md) <!-- item:open/D-RTYCNTERR -->
 - [ ] **D-DOSCIBDOS — The BDOS exercisers on zerobas-dos: 8 of 53 rows differ between the CF-3300 and ours (1.0.1)** -> [D-DOSCIBDOS](todo/open/D-DOSCIBDOS.md) <!-- item:open/D-DOSCIBDOS -->
+
+### TIER 3 (1)
+
+- [ ] **D-DOSSHAREISR — Could zerobas-dos use the disk ROM's $0038 handler instead of its own?** -> [D-DOSSHAREISR](todo/open/D-DOSSHAREISR.md) <!-- item:open/D-DOSSHAREISR -->
 
 ### TIER 4 (7)
 
