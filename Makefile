@@ -3140,8 +3140,9 @@ ctlout-acceptance: repack-machine
 
 # --- zerobas-dos-acceptance: the MSX-DOS suites on zerobas-dos's boot disk, which holds no Microsoft code (D-DOSCI) ---
 # zerobas-dos (https://github.com/andete/zerobas-dos, BSD-2-Clause) is an open-source MSXDOS.SYS and COMMAND.COM.
-# build/zerobas-dos-720k.dsk is its release image, fetched and hash-checked against tools/zerobas-dos.pin. The five
-# suites boot it on the CF-3300 and on zerobas; their CF-3300 answers on this disk are recorded in tests/recorded/, so
+# build/zerobas-dos-720k.dsk is its release image, fetched and hash-checked against tools/zerobas-dos.pin. The six
+# suites (the BDOS exercisers last) boot it on the CF-3300 and on zerobas; their CF-3300 answers on this disk are
+# recorded in tests/recorded/, so
 # CI runs them with ZEROBAS_RECORDED=replay. The same suites on Microsoft's MSX-DOS stay in tests/morning-local.txt.
 # Re-record (CF-3300 needed): ZEROBAS_RECORDED=record make zerobas-dos-acceptance
 .PHONY: zerobas-dos-disk zerobas-dos-acceptance
@@ -3155,6 +3156,7 @@ zerobas-dos-acceptance: repack-machine $(ZEROBAS_DOS_DSK)
 	ZEROBAS_DOS_DISK=$(abspath $(ZEROBAS_DOS_DSK)) python3 -u probes/disk/disk_probe_ctlout.py
 	ZEROBAS_DOS_DISK=$(abspath $(ZEROBAS_DOS_DSK)) ZEROBAS_OURS_MACHINE=$(REPACK_MACHINE) python3 -u probes/disk/fmtdos_acceptance.py
 	ZEROBAS_DOS_DISK=$(abspath $(ZEROBAS_DOS_DSK)) ZEROBAS_OURS_MACHINE=$(REPACK_MACHINE) python3 -u probes/disk/dskfmt_acceptance.py
+	ZEROBAS_DOS_DISK=$(abspath $(ZEROBAS_DOS_DSK)) ZEROBAS_OURS_MACHINE=$(REPACK_MACHINE) ZEROBAS_RECORDED_SUITE=zerobas-dos-bdos python3 -u probes/disk/disk_bdos_acceptance.py
 
 # --- biosvdp-acceptance: the VDP's own R0..R7 after the BIOS mode / screen entries (D-BIOSCONTRACT2) ---
 # biosregs / biosmode compared only the RAM shadows; this reads the chip (openMSX `vdpreg`).

@@ -1,6 +1,6 @@
-- [ ] **D-DOSCIBDOS — The BDOS exercisers on zerobas-dos: 1 row differs between the CF-3300 and ours (1.0.1)**
+- [x] **D-DOSCIBDOS — The BDOS exercisers on zerobas-dos: every row agrees or is excused, and runs in CI (1.0.1)**
       🎚️ TIER 2 — bdos-cfhost-acceptance cannot join CI's zerobas-dos suites (D-DOSCI) until the rows agree.
-      🙋 **NEEDS-JOOST** — BDOSXS: match the CF-3300's stale directory buffer after a program's own DSKCHG, or not.
+      ✅ **DONE (2026-12-20)** — Joost ruled to keep ours on BDOSXS.
       (Filed 2026-12-20 from D-DOSCI.)
 
       📏 **MEASURED (evidence/AE_dosci_bdos.out):** disk_bdos_acceptance on three DOS disks, the CF-3300 against
@@ -47,7 +47,12 @@
         agree by luck. On zerobas-dos's disk SWAPPED.TXT is in sector 7: the CF-3300 does not find it, ours does.
         Without the program's DSKCHG calls both machines agree byte for byte. Ours is the more correct (the new
         disk's directory); matching means keeping a stale directory sector across a program's DSKCHG. 🙋 Joost.
-      📝 **To file:** the DPB's +19/+20 (the FAT buffer pointer): the CF-3300 $E595, ours $FFFF.
+      ✅ **CLOSED (2026-12-20):** BDOSXS kept as ours (Joost): its 18 bytes are excused on zerobas-dos's disk only, each
+        pinned to ours (ZDOS_ALLOWLIST in disk_bdos_acceptance); LOWSTK is skipped there (ZDOS_SKIP). The suite is
+        recorded on zerobas-dos's disk (tests/recorded/zerobas-dos-bdos.json, 55/55, 2 skipped) and is the sixth suite
+        of `make zerobas-dos-acceptance`, replayed in CI. The recorded layer now keeps a launch's printer log
+        (OmsxRun.side_outs) and writes a replay back into a read-only image. zerobas-dos told (inbox note
+        2026-12-20-bdos-rows-agree-and-setrnd-a). Filed: D-DPBFATPTR (the DPB's +19/+20).
       ➡️ **NEXT (1.0.1):** on zerobas-dos's disk, gate DE as the FCB + 37 and leave IX / IY / F out after FCB
         functions (a ZEROBAS_DOS_DISK-aware excuse in disk_bdos_acceptance), then read each row still left: one that
         differs in A or in memory the program owns is ours or theirs to find. When all agree, record and add

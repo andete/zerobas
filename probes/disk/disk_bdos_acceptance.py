@@ -267,6 +267,37 @@ def _flag_val(argv: list[str], flag: str, default, cast):
     return default
 
 
+# Rows that differ on zerobas-dos's boot disk only (ZEROBAS_DOS_DISK names build/zerobas-dos-*.dsk), Joost's ruling:
+# ours is kept. BDOSXS: after the swap the program calls DSKCHG itself; the CF-3300 then searches a root sector still
+# buffered from the old disk and misses SWAPPED.TXT, which on this disk lies in that sector; ours reads the new disk
+# (evidence/XSWAP_cf.out). The DTA keeps the first disk's entry on the CF-3300 and gets SWAPPED.TXT's on ours.
+ZDOS_ALLOWLIST = {
+    "BDOSXS": {
+        0x0348: (0x00, "SFIRST SWAPPED.TXT after the swap: stock FF (a stale root sector), ours 00 (found)"),
+        0x0371: (0x53, "the DTA's name: the first disk's on stock, SWAPPED.TXT on ours"),
+        0x0372: (0x57, "the DTA's name: the first disk's on stock, SWAPPED.TXT on ours"),
+        0x0373: (0x41, "the DTA's name: the first disk's on stock, SWAPPED.TXT on ours"),
+        0x0374: (0x50, "the DTA's name: the first disk's on stock, SWAPPED.TXT on ours"),
+        0x0375: (0x50, "the DTA's name: the first disk's on stock, SWAPPED.TXT on ours"),
+        0x0376: (0x45, "the DTA's name: the first disk's on stock, SWAPPED.TXT on ours"),
+        0x0377: (0x44, "the DTA's name: the first disk's on stock, SWAPPED.TXT on ours"),
+        0x0379: (0x54, "the DTA's name: the first disk's on stock, SWAPPED.TXT on ours"),
+        0x037A: (0x58, "the DTA's name: the first disk's on stock, SWAPPED.TXT on ours"),
+        0x037B: (0x54, "the DTA's name: the first disk's on stock, SWAPPED.TXT on ours"),
+        0x037F: (0x01, "the DTA's entry: the first disk's on stock, SWAPPED.TXT's on ours"),
+        0x0388: (0x00, "the DTA's entry: the first disk's on stock, SWAPPED.TXT's on ours"),
+        0x0389: (0x00, "the DTA's entry: the first disk's on stock, SWAPPED.TXT's on ours"),
+        0x038A: (0x00, "the DTA's entry: the first disk's on stock, SWAPPED.TXT's on ours"),
+        0x038B: (0x0C, "the DTA's entry: the first disk's on stock, SWAPPED.TXT's on ours"),
+        0x038D: (0x11, "the DTA's entry: the first disk's on stock, SWAPPED.TXT's on ours"),
+        0x038E: (0x00, "the DTA's entry: the first disk's on stock, SWAPPED.TXT's on ours"),
+    },
+}
+# Rows that cannot run on zerobas-dos's boot disk: LOWSTK measures the disk ROM's $0038 handler, which zerobas-dos
+# replaces with its own (the row never reaches its anchor there).
+ZDOS_SKIP = {"LOWSTK": "zerobas-dos installs its own $0038 handler"}
+ZDOS_DISK = False
+
 # Documented / contract-undefined divergences, excused by exact address per exerciser.
 # A diff at an allowlisted byte is cited and excused; a diff at any other byte fails, and
 # so does a diff region too large to enumerate (the probe caps its per-byte dump), so the
@@ -398,7 +429,7 @@ def gate(name: str, mode: str, rc: int, out: str, argv: list[str]) -> tuple[bool
             # capped its dump (printed < total), the unseen bytes cannot be shown excusable,
             # so the diff stands.
             printed = [int(a, 16) for a in re.findall(r"^\s*([0-9A-Fa-f]{4}): stock=", out, re.M)]
-            allow = ALLOWLIST.get(name, {})
+            allow = {**ALLOWLIST.get(name, {}), **(ZDOS_ALLOWLIST.get(name, {}) if ZDOS_DISK else {})}
             if len(printed) < nbytes:
                 return False, (f"BYTE DIFF ({nbytes} byte(s); only {len(printed)} enumerated by the "
                                f"probe — too large to allowlist-verify, treated as real; regs: {regs})")
@@ -521,6 +552,8 @@ def main() -> int:
     unknown = sorted(wanted - {e[0] for e in EXERCISERS}) if wanted else []
     if unknown:
         sys.exit(f"--only: no exerciser named {', '.join(unknown)}")
+    global ZDOS_DISK
+    ZDOS_DISK = os.path.basename(args.dos_disk).startswith("zerobas-dos")
     total = passed = failed = skipped = 0
     failures = []
 
@@ -528,6 +561,10 @@ def main() -> int:
         if wanted and name not in wanted:
             continue
         print(f"\n===== {name} ({script}) =====")
+        if ZDOS_DISK and name in ZDOS_SKIP:
+            print(f"  SKIP  {name} (on zerobas-dos's disk: {ZDOS_SKIP[name]})")
+            skipped += 1
+            continue
         try:
             cmds, _ = build_and_plan(name, script, dos_copy, tuple(extra[0]) if extra else ())
         except RuntimeError as e:
@@ -576,7 +613,7 @@ def main() -> int:
         return 0
 
     print(f"\n===== BDOSX acceptance: {passed}/{total} gated differentials converged "
-          f"({skipped} screen skipped) =====")
+          f"({skipped} skipped) =====")
     if failed:
         print("DIVERGENCE — the BDOS surface no longer matches stock:")
         for f in failures:

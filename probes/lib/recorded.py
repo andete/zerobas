@@ -80,6 +80,7 @@ from __future__ import annotations
 import base64
 import json
 import os
+import stat
 import re
 import sys
 import threading
@@ -548,8 +549,14 @@ def run_direct(cmd, outs, run, *, inouts=(), media=(), ok=None, optional=()):
             f"{' '.join(parts['argv'])[:200]}).\n  record it with:  ZEROBAS_RECORDED=record "
             f"{' '.join(sys.argv)}")
     for p, blob in zip(files, e["outs"]):
+        # a launch may mount a read-only image: write the recorded bytes and keep the file's mode, as replay_media
+        fmode = os.stat(p).st_mode if os.path.exists(p) else None
+        if fmode is not None and not fmode & stat.S_IWUSR:
+            os.chmod(p, fmode | stat.S_IWUSR)
         with open(p, "wb") as fh:
             fh.write(zlib.decompress(base64.b64decode(blob)))
+        if fmode is not None:
+            os.chmod(p, stat.S_IMODE(fmode))
     return True, None
 
 

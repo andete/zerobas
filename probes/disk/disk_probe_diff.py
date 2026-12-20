@@ -423,6 +423,8 @@ def mode_capture(args) -> int:
         """Returns (records, run) — the run carries HOW it ended (omsx_session §4.1c)."""
         run = _runner(machine, args.diska, args.symfile)
         who = "ours" if machine == OURS_MACHINE else "stock"
+        if plogs:
+            run.side_outs = [plogs[who]]
         swap = ""
         if getattr(args, "swap_image", "") == "eject":   # D-DISKCONTRACT gap 2: empty the drive, no image
             swap = "eject"

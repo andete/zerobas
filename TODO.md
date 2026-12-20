@@ -35,7 +35,7 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [ ] **D-COMMAND111 — Run the MSX-DOS session suites with COMMAND.COM 1.11 too, beside 1.08** -> [D-COMMAND111](todo/open/D-COMMAND111.md) <!-- item:open/D-COMMAND111 -->
 - [ ] **D-ATLASQUOTES — The RAM atlas's file-statement keys were never typed: a bare " ends the Tcl string** -> [D-ATLASQUOTES](todo/open/D-ATLASQUOTES.md) <!-- item:open/D-ATLASQUOTES -->
 - [ ] **D-RTYCNTERR — Under MS-BASIC the disk ROM keeps its disk-error code in $FC9A (RTYCNT)** -> [D-RTYCNTERR](todo/open/D-RTYCNTERR.md) <!-- item:open/D-RTYCNTERR -->
-- [ ] **D-DOSCIBDOS — The BDOS exercisers on zerobas-dos: 1 row differs between the CF-3300 and ours (1.0.1)** -> [D-DOSCIBDOS](todo/open/D-DOSCIBDOS.md) <!-- item:open/D-DOSCIBDOS -->
+- [ ] **D-DPBFATPTR — The DPB's +19/+20 (the FAT buffer's address): the CF-3300 $E595, ours $FFFF** -> [D-DPBFATPTR](todo/open/D-DPBFATPTR.md) <!-- item:open/D-DPBFATPTR -->
 
 ### TIER 3 (1)
 
@@ -224,8 +224,9 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [ ] **Standing budget: spend up to 20 B of main page 1 on a measured divergence without asking** -> [X-STANDING-BUDGET-JOOST-2026-09-09](todo/open/X-STANDING-BUDGET-JOOST-2026-09-09.md) <!-- item:open/X-STANDING-BUDGET-JOOST-2026-09-09 -->
 - [ ] **The negative-EXP deviation is wider than §12.9 recorded, and it is deliberate** -> [X-THE-NEGATIVE-EXP-DEVIATION-IS-WIDER](todo/open/X-THE-NEGATIVE-EXP-DEVIATION-IS-WIDER.md) <!-- item:open/X-THE-NEGATIVE-EXP-DEVIATION-IS-WIDER -->
 
-## Done (226)
+## Done (227)
 
+- [x] **D-DOSCIBDOS — The BDOS exercisers on zerobas-dos: every row agrees or is excused, and runs in CI (1.0.1)** -> [D-DOSCIBDOS](todo/done/D-DOSCIBDOS.md) <!-- item:done/D-DOSCIBDOS -->
 - [x] **D-BREGSSTOP — Under Microsoft's MSXDOS.SYS on a C-BIOS host a program's FCB run never returns** -> [D-BREGSSTOP](todo/done/D-BREGSSTOP.md) <!-- item:done/D-BREGSSTOP -->
 - [x] **D-FCACKANAST — FILES wrote $FCAC (KANAST) and $FCAE (FLBMEM) under MS-BASIC: a Japanese MSX2 typed kana** -> [D-FCACKANAST](todo/done/D-FCACKANAST.md) <!-- item:done/D-FCACKANAST -->
 - [x] **D-DOSWALKS — FMAKE and FDEL walk the root directory twice; both references walk it once** -> [D-DOSWALKS](todo/done/D-DOSWALKS.md) <!-- item:done/D-DOSWALKS -->

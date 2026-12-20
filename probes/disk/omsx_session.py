@@ -228,6 +228,9 @@ class OmsxRun:
                  symfile: str = "build/disk.omsx.sym", openmsx: str = DEFAULT_OPENMSX,
                  allow_disasm: bool | None = None):
         self.machine = machine
+        # Files a launch writes that its caller reads afterwards (a printer log): in a recorded mode they are stored
+        # with the launch's answer and written back on replay, beside the job's own output.
+        self.side_outs: list[str] = []
         self.diska = diska
         self.symfile = symfile
         self.openmsx = openmsx
@@ -315,7 +318,8 @@ after time {settle + safety:.4f} {{ emit "TIMEOUT-SAFETY"; exit }}
             # A reference machine's run is recorded into tests/recorded/ or replayed from there (probes/lib/recorded.py);
             # a killed run is never recorded. Outside a recorded mode every run boots, as it always did.
             import probe_refcache
-            served, _ = probe_refcache.cached_run(cmd, [out], spawn, inouts=[diska_mount] if diska_mount else [],
+            served, _ = probe_refcache.cached_run(cmd, [out] + self.side_outs, spawn,
+                                                  inouts=[diska_mount] if diska_mount else [],
                                                   ok=lambda v: v is None)
             if served:
                 self.last_killed, self.last_kill_reason, self.last_zombie = False, None, False
