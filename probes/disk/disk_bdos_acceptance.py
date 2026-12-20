@@ -493,7 +493,7 @@ def main() -> int:
     ap.add_argument("--dos-disk", default=DEFAULT_DOS_DISK,
                     help="source MSX-DOS 1 disk the exercisers run from (default: test.dsk)")
     ap.add_argument("--only", action="append",
-                    help="run only this exerciser (repeatable), e.g. --only BDOSX3")
+                    help="run only these exercisers (repeatable, or comma-separated), e.g. --only BDOSX3")
     ap.add_argument("--with-screen", action="store_true",
                     help="also run the (non-gated) screen probes")
     ap.add_argument("--list", action="store_true",
@@ -511,7 +511,10 @@ def main() -> int:
     dos_copy = probe_tmp.tmp("acc_src.dsk")
     shutil.copyfile(args.dos_disk, dos_copy)
 
-    wanted = {n.upper() for n in args.only} if args.only else None
+    wanted = {n.strip().upper() for o in args.only for n in o.split(",") if n.strip()} if args.only else None
+    unknown = sorted(wanted - {e[0] for e in EXERCISERS}) if wanted else []
+    if unknown:
+        sys.exit(f"--only: no exerciser named {', '.join(unknown)}")
     total = passed = failed = skipped = 0
     failures = []
 

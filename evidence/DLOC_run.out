@@ -1,0 +1,13 @@
+# command: python3 probes/disk/build_devnx_disk.py --asm dloc.asm --dos-disk <disk> --out <dsk>; then each machine boots <dsk> and $0310..$032E (DLOC.COM's own output block) is read at 30 s (scratch dump script, values of the program's own RAM only)
+# D-DOSCIBDOS / D-DEVDIRLOC: a device FCB's +25 after each step. Per step: the step's A, the step's FCB +25 (EE = not read), CON's +25.
+# Steps: 1 start, 2 FOPEN COMMAND.COM, 3 FOPEN missing, 4 SFIRST ????????.???, 5 SNEXT, 6 FMAKE, 7 FCLOSE, 8 FDEL, 9 FOPEN MSXDOS.SYS, 10 CON twice.
+# Disk 1: Microsoft MSX-DOS 1.03 + COMMAND 1.11 (DLOC.COM at root index 43, the directory's end at 65 after FMAKE's entry 45 is freed).
+# Disk 2: Microsoft MSXDOS.SYS + zerobas-dos COMMAND.COM on zerobas-dos's image (DLOC.COM at 2, end at 4).
+# These are each image's SECOND run: the first run's FMAKE entry, deleted by its FDEL, is left as a deleted entry, so
+# disk 2's directory ends at 5 here (the first run read 04 after the missing FOPEN: its end was 4). A miss stops at
+# the first $00 entry, not at the first free one (FMAKE still takes the deleted entry 4).
+
+disk 2 National_CF-3300: EE EE 02 00 01 01 FF 00 05 00 EE 00 00 EE 01 00 04 04 00 04 04 00 EE 05 00 00 00 EE EE 00 A5
+disk 1 National_CF-3300: EE EE 2B 00 06 06 FF 00 41 00 EE 01 00 EE 02 00 2D 2D 00 2D 2D 00 EE 41 00 07 07 EE EE 07 A5
+disk 1 C-BIOS_MSX1_EU_REPACK_DISK: EE EE 2B 00 06 2B FF 00 2B 00 EE 2B 00 EE 2B 00 2D 2B 00 2D 2B 00 EE 2B 00 07 2B EE EE 2B A5
+disk 2 C-BIOS_MSX1_EU_REPACK_DISK: EE EE 2B 00 01 2B FF 00 2B 00 EE 2B 00 EE 2B 00 04 2B 00 04 2B 00 EE 2B 00 00 2B EE EE 2B A5

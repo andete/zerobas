@@ -1,6 +1,6 @@
 - [ ] **D-DOSCIBDOS — The BDOS exercisers on zerobas-dos: 8 of 53 rows differ between the CF-3300 and ours (1.0.1)**
       🎚️ TIER 2 — bdos-cfhost-acceptance cannot join CI's zerobas-dos suites (D-DOSCI) until the rows agree.
-      🤖 **AUTONOMOUS** — zerobas-dos answered (1.0.1); what is left is deciding which registers the rows gate on its disk.
+      🙋 **NEEDS-JOOST** — the DEVNX rows need one RAM byte (the carried directory index); the rest is autonomous.
       (Filed 2026-12-20 from D-DOSCI.)
 
       📏 **MEASURED (evidence/AE_dosci_bdos.out):** disk_bdos_acceptance on three DOS disks, the CF-3300 against
@@ -17,6 +17,13 @@
         as Microsoft's; DE = the FCB + 37 for every FCB function (Microsoft's: + 32 / 33 / 36 / 37 / 15 by function),
         declined for room; SETRND's A declined; IX, IY and F follow the disk ROM under Microsoft's MSXDOS.SYS too.
         Left: BDOSX, DEVNX, DEVNX2, DEVNX4, DEVNX5, BDOSXS, BDOSXM, BDOSXL.
+      🔎 **FOUND (2026-12-20):** the DEVNX / DEVNX2 / DEVNX4 / DEVNX5 bytes ($02 on the CF-3300, $2B ours) are a gap
+        in OUR disk ROM, shown up by zerobas-dos's disk layout: a device FCB's +25 is not the constant $2B we write
+        but the directory index where the disk ROM's last search stopped, carried between calls (DLOC.COM,
+        evidence/DLOC_run.out): the found entry (FOPEN, SFIRST, SNEXT), the new one (FMAKE), the first $00 entry on a
+        miss and after FDEL; FCLOSE and a device open leave it. $2B was DEVNX.COM's own index on the Microsoft test
+        disk. The CF-3300 keeps it at $F2B8, which is our FAT_SECPERCLUS: placing our one byte is 🙋 Joost's.
+        Not yet measured: FREN, FSIZE, BASIC's searches, a root with no $00 entry.
       ➡️ **NEXT (1.0.1):** on zerobas-dos's disk, gate DE as the FCB + 37 and leave IX / IY / F out after FCB
         functions (a ZEROBAS_DOS_DISK-aware excuse in disk_bdos_acceptance), then read each row still left: one that
         differs in A or in memory the program owns is ours or theirs to find. When all agree, record and add
