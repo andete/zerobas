@@ -1,0 +1,29 @@
+# command: python3 probes/disk/build_devnx_disk.py --asm wseqheld.asm --dos-disk build/zerobas-dos-720k.dsk --out <dsk>; each machine boots <dsk>; $0400..$07EA read at the anchor (scratch dump script): the work area $F195-$F37F after FMAKE + one WRSEQ record (held) and after FCLOSE. The CF-3300's DSKIO ($4010, published) writes logged too.
+# D-DPBFATPTR: the CF-3300 marks a held data sector with one byte, $F242 = 01 (00 once written); the sector is $F23F-$F240 ($0022, kept after the write), $F241 the drive. Ours keeps the sector number at $F1BD (DBUF_DIRTY), drive B's DPB +19..20 on the CF-3300.
+
+## National_CF-3300: work-area cells that differ, held -> closed
+  F1BF: held 77 -> closed 78
+  F1C0: held 3B -> closed 3C
+  F242: held 01 -> closed 00
+  $F23C..$F244 held:   00 80 02 22 00 00 01 95 F1
+  $F23C..$F244 closed: 00 80 02 22 00 00 00 95 F1
+## C-BIOS_MSX1_EU_REPACK_DISK: work-area cells that differ, held -> closed
+  F1BD: held 22 -> closed 00
+  F1BF: held 76 -> closed 77
+  F240: held 00 -> closed FF
+  F2F8: held EB -> closed E9
+  F316: held 08 -> closed 07
+  F319: held ED -> closed EB
+  F31B: held 98 -> closed 9A
+  F31D: held 00 -> closed 0C
+  F31F: held 00 -> closed 80
+  $F23C..$F244 held:   00 80 02 22 00 FF 00 FF FF
+  $F23C..$F244 closed: 00 80 02 22 FF FF 00 FF FF
+## National_CF-3300: DSKIO writes from FMAKE to the end
+t=12.113 wr=1 A=00 B=03 C=F9 DE=0001
+t=12.905 wr=1 A=00 B=03 C=F9 DE=0004
+t=13.770 wr=1 A=00 B=01 C=F9 DE=0007
+t=14.206 wr=1 A=00 B=01 C=F9 DE=0022
+t=14.590 wr=1 A=00 B=01 C=F9 DE=0007
+t=14.989 wr=1 A=00 B=03 C=F9 DE=0001
+t=15.706 wr=1 A=00 B=03 C=F9 DE=0004

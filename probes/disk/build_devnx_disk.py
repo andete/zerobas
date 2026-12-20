@@ -105,6 +105,7 @@ PLANS = {
     "rdblkb.asm": ("--settle 60 --keys2 '" + " " * 40 + "' --keys2-at 8", "0x0210:0x5"),
     "dloc.asm": ("--settle 40", "0x0310:0x1F"),
     "c54.asm": ("--settle 40", "0x0210:0x7"),
+    "wseqheld.asm": ("--settle 40", "0x0400:0x3EB"),
     "lowstk.asm": ("--settle 40", "0x0210:0xD"),
     "allocixiy.asm": ("--settle 70 --keys2 '" + " " * 60 + "' --keys2-at 20", "0x0210:0x71"),
 }

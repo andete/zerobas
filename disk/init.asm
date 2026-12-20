@@ -424,9 +424,9 @@ sr_store:
                 ld      (RAMAD0 + 2), hl    ; pages 2 and 3
                 ; --- the $F348 DRVTBL +1..+15 on every host -----------------------
                 ; The CF-3300's own values: +1 the reserved top, +3 the $4030 work area, +5 / +7 / +9
-                ; its three buffers ($EF95 / $ED95 / $EB95), +11 0, +15 $AA. zerobas keeps no buffer
+                ; its three buffers ($EF95 / $ED95 / $EB95), +11 0. zerobas keeps no buffer
                 ; at $EF95, so +5 is 0; +7 / +9 are SECTOR_BUF / WBUF (+9 is DSKBUF_PTR; H.RUNC sets
-                ; it to the same WBUF). +13 is ig_dpb's.
+                ; it to the same WBUF). +13 and +15 (the DPB list: drive A's, drive B's) are ig_dpb's.
                 push    de                  ; D: the $F368 table's gate
                 ld      bc, (CLAIM_D)       ; CLAIM_D is DRVTBL+3 -- the LDIR below writes it
                 push    bc
@@ -434,8 +434,6 @@ sr_store:
                 ld      de, DRVTBL + 1
                 ld      bc, 12              ; +1..+12 (+13 is the DPB pointer)
                 ldir
-                ld      a, $AA              ; +15 sentinel (the CF-3300's)
-                ld      (DRVTBL + 15), a
                 ; +3 and +1 follow a foreign claim of N bytes, as the CF-3300's $F34B does ($DD0E -
                 ; N).
                 ; Evidence: evidence/AE_wasize.md.
@@ -531,7 +529,7 @@ RES_STUBS_END   equ     $F2B8   ; one past the last stub ($F2B7); $F2B8+ = kerne
 DRVA_DPB        equ     $F195   ; drive-A DPB base (id byte + 18-byte DPB, §8.30)
 DRVTBL          equ     $F348   ; MSX-DOS-1 disk-driver table, $F348..$F357 (§8.22;
                                 ; the builder below writes +0 byte, +1/+3/+5/+7/+9/
-                                ; +11/+13 words and a +15 sentinel -- 16 B in all)
+                                ; +11 words; ig_dpb the +13/+15 DPB list -- 17 B in all)
 DRVCNT          equ     $F347   ; DRVTBL-1: logical-drive count ($02); read by $50D5 (M17) (1 B)
 CURDRV_CELL     equ     $F247   ; current-drive index ($00=A:); read by $50C4 (M18) (1 B)
 RES_PRINT       equ     $F1C9   ; resident $-string print routine the kernel CALLs (§8.28)
@@ -545,7 +543,7 @@ drvtbl_tmpl:
                 dw      WBUF                ; +9  the directory / FAT buffer, $EB95 (= DSKBUF_PTR)
                 dw      0                   ; +11 unused (stock = $0000)
                 ; +13 is not copied: it is $F355, the drive-A DPB pointer, published by init_gate's
-                ; ig_dpb (the stock's +13 = $F195). +15's sentinel is written after the copy.
+                ; ig_dpb (the stock's +13 = $F195), and so is +15, drive B's ($F1AA).
 ; (wa_stub is page0_ram_out's RET, above.)
 
 ; res_print_tmpl is in kernel.asm and installed via install_res_print.

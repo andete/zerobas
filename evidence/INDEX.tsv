@@ -1517,6 +1517,7 @@ evidence/DOSCURSOR_usr_csrsw0_stock.out	baee7fa3cb2e	probes/disk/disk_probe_diff
 evidence/DOSCURSOR_usr_csrsw1_ours.out	baee7fa3cb2e	probes/disk/disk_probe_diff.py	screen --machine ours --diska disk/test720.dsk --settle 45 --keys ' ' --keys-at 10 --keys2 'DEFUSR=159:POKE -855,1:CLS:A=USR(0) ' --keys2-at 18	ours	stated	file
 evidence/DOSCURSOR_usr_csrsw1_stock.out	baee7fa3cb2e	probes/disk/disk_probe_diff.py	screen --machine stock --diska disk/test720.dsk --settle 45 --keys ' ' --keys-at 10 --keys2 'DEFUSR=159:POKE -855,1:CLS:A=USR(0) ' --keys2-at 18	stock	stated	file
 evidence/DOSSESSION_devnames.out	f3e7c3a4a27a	probes/disk/disk_probe_dossession.py			stated	file
+evidence/DPBFATPTR_cf.out		Disk BASIC on disk/empty720.dsk (scratch script): drive A's DPB +19..20 ($F1A8), drive B's ($F1BD) and the DPB list $F355 / $F357 read after each step (boot; prompt; FILES; FILES "B:" with the swap prompt answered; FILES "A:"), and every RAM write to those bytes logged with its time and the writer's			stated	file
 evidence/DSKERR_ownhandler.out	58079a1e20f8	probes/disk/build_bdosxv_disk.py	--via-bdos SEG --dos-disk <an MSX-DOS 1 disk>		stated	file
 evidence/DVE_abort_ours.out	0b10c29a588e				unknown	
 evidence/DVE_retry.out	0b10c29a588e				unknown	
@@ -1659,6 +1660,7 @@ evidence/WRRND_fdc.out	dcc8889702c2	evidence/wrrnd_fdc_trace.py	--dos-disk <an M
 evidence/WR_journal1.out	91a81107e43c				unknown	
 evidence/WR_journal12.out	91a81107e43c				unknown	
 evidence/WR_svs2.out	91a81107e43c	tools/install-repack-machine.py	--merged build/zerobas-main-eu.rom --disk-rom build/disk.rom \	C-BIOS_MSX1_EU_REPACK_DISK	stated	file
+evidence/WSEQHELD_cf.out		probes/disk/build_devnx_disk.py	--asm wseqheld.asm --dos-disk build/zerobas-dos-720k.dsk --out <dsk>; each machine boots <dsk>; $0400..$07EA read at the anchor (scratch dump script): the work area $F195-$F37F after FMAKE + one WRSEQ record (held) and after FCLOSE. The CF-3300's DSKIO ($4010, published) writes logged too.		stated	file
 evidence/XB2_ours.out	79a36ccc05fc				unknown	
 evidence/XB2_stock.out	79a36ccc05fc				unknown	
 evidence/XB5_cf.out	132bba7703e8	probes/disk/disk_probe_dosdate.py			inferred	cite:disk/driver.asm
@@ -1966,7 +1968,7 @@ evidence/XSET_run4.out	a32159bf71a4				unknown
 evidence/XSND1B_run1.out	f00952b914b5				unknown	
 evidence/XSND1_run4.out	95dacfcc44ac				unknown	
 evidence/XSPR_run3.out	caa62a620bcd				unknown	
-evidence/XSWAP_cf.out		probes/disk/build_bdosxs_disk.py	--dos-disk <DOS disk> --out <dsk>; each machine boots <dsk>, the harness swaps drive A to <dsk>.swap.dsk at 30 s and types a key at 33 s; breakpoints at the published DSKIO ($4010) and DSKCHG ($4013) entries, and at DSKCHG's return address, log the registers from 29 s on (scratch script). 'without t		stated	file
+evidence/XSWAP_cf.out	71044cfffce8	probes/disk/build_bdosxs_disk.py	--dos-disk <DOS disk> --out <dsk>; each machine boots <dsk>, the harness swaps drive A to <dsk>.swap.dsk at 30 s and types a key at 33 s; breakpoints at the published DSKIO ($4010) and DSKCHG ($4013) entries, and at DSKCHG's return address, log the registers from 29 s on (scratch script). 'without t		stated	file
 evidence/XSYNCHR2_run1.out	70d442d6d087				unknown	
 evidence/XSYNCHR_run1.out	70d442d6d087				unknown	
 evidence/XS_ours.out	b411d11e06c7				unknown	
