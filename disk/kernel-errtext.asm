@@ -939,6 +939,24 @@ choice:
                 ret
 
 
+; ms_timi -- H.TIMI: the drive motor's switch-off. DSKIO's end loads MOTOR_CNT and the motor's start clears it
+; (fdc_prep); each interrupt counts it down, and the one that reaches 0 turns the motor off (mtoff), one write,
+; as the CF-3300 does 2.0 s after its last command. Then whatever held H.TIMI before this ROM claimed it runs
+; (TIMI_SAVE), with A and every register as the interrupt passed them.
+; Evidence: evidence/AE_motorram.out.
+ms_timi:
+                push    af
+                push    hl
+                ld      hl, MOTOR_CNT
+                ld      a, (hl)
+                or      a
+                jr      z, mt_chain         ; nothing counting
+                dec     (hl)
+                call    z, mtoff
+mt_chain:
+                pop     hl
+                pop     af
+                jp      TIMI_SAVE
                 ds      $77B8 - $, $00
                 ret                     ; $77B8: a kernel entry with no body: returns at once
 ; --- the RANDOM record engine's chain walk (own code) ---

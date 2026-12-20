@@ -1,0 +1,9 @@
+# command: for img in no-waste.dsk modedit.dsk; for M in National_CF-3300 C-BIOS_MSX1_EU_REPACK_DISK: openmsx -machine $M -diska <img copy> -script probes/disk/timirerun.tcl (ZB=1 on the repack machine)
+# Both AUTOEXECs BLOAD MemMan's installer, which calls the disk ROM's $4022 on a machine with no mapper. Before the fix, zerobas's
+# rerun INIT copied H.TIMI -- already F7 87 <ms_timi> -- into TIMI_SAVE, so ms_timi chained to itself: the first interrupt after
+# the restart recursed (RST $30 -> trampoline -> ms_timi -> TIMI_SAVE -> RST $30 ..., SP down $0E a round) until SP reached $F3xx,
+# and the screen kept the installer's line. Now TIMI_SAVE keeps what the first INIT found ($C9, power-on), as each line shows.
+National_CF-3300+no-waste.dsk 30 s: H.TIMI=F7 87 2B 78 C9 SP=DB83 MemMan-no-segment-line=yes prompt-or-keyline-last=yes
+C-BIOS_MSX1_EU_REPACK_DISK+no-waste.dsk 30 s: H.TIMI=F7 87 A0 77 C9 TIMI_SAVE=C9 C9 C9 C9 C9 SP=DB91 MemMan-no-segment-line=yes prompt-or-keyline-last=yes
+National_CF-3300+modedit.dsk 30 s: H.TIMI=F7 87 2B 78 C9 SP=DB8B MemMan-no-segment-line=yes prompt-or-keyline-last=no
+C-BIOS_MSX1_EU_REPACK_DISK+modedit.dsk 30 s: H.TIMI=F7 87 A0 77 C9 TIMI_SAVE=C9 C9 C9 C9 C9 SP=DB91 MemMan-no-segment-line=yes prompt-or-keyline-last=yes

@@ -442,3 +442,36 @@
             (returns at its end? on CALL's error?) -- measure on the VG-8020 before changing ours. A turbo R title.
           UR-1.dsk -- no NEWSTT call (an empty breakpoint log); the MSX2 demo ruled out of scope (above, 2026-11-07),
             whose run depends on an address H.READ's HL points at -- any code shift moves it.
+      📏 **RE-RUN 2026-12-20** (zerobas against the 11-13 reference, 144 images): BOTH-RUN 97, FILES-DIFF 7, FILES-EMPTY 2,
+        FILES-SAME 11, UNSETTLED 17, ZB-NOBOOT 1, ZB-ONLY 8 (11-13: 97 / 8 / 2 / 10 / 19 / 1 / 6). Better: SNATCHE1-3
+        UNSETTLED -> BOTH-RUN, calculus and facdemo3 ZB-ONLY -> FILES-SAME. Worse, each to be read: Fdd21.dsk BOTH-RUN ->
+        ZB-NOBOOT; FSA1GT2 and SirDan BOTH-RUN -> UNSETTLED; modedit FILES-SAME -> ZB-ONLY; no-waste FILES-DIFF -> ZB-ONLY;
+        Seedofda and TestameB UNSETTLED -> ZB-ONLY; UR-1 ZB-NOBOOT -> UNSETTLED (the MSX2 demo, out of scope).
+      - [x] **Fdd21.dsk: BOTH-RUN -> ZB-NOBOOT (reset about every 3.2 s)** -- ✅ **FIXED in C-BIOS's RAM probe**
+            (cbios-repack/chkram-keep.patch; [CHKRAMKEEP_run.out](../../evidence/CHKRAMKEEP_run.out)). The loader reads its
+            program to $B000 with DSKIO (both machines alike), then jumps to $7000 and runs up through the empty RAM: each
+            $FF is RST $38, so the ISR runs once per byte (a breakpoint at $0038: the interrupted PC climbs $7001, $7002, ...
+            on both machines). C-BIOS's chkram had left $F0 at every RAM page start; at $8100 that is RET P, which popped
+            $FFF0 and ran into C-BIOS's zeroed $FFxx, then $0000. The CF-3300 and VG-8020 leave those cells $FF. Now ours
+            reaches $B000 and sits in SCREEN 3 as the CF-3300 does. ❓ Why it ran on 11-13 is not known: v0.31's chkram
+            has the same probe, so the rebase is not it.
+      - [x] **modedit.dsk FILES-SAME -> ZB-ONLY, no-waste.dsk FILES-DIFF -> ZB-ONLY: one bug, a regression of D-MOTORTIMI**
+            -- ✅ **FIXED** ([TIMIRERUN_run.out](../../evidence/TIMIRERUN_run.out)). Both AUTOEXECs BLOAD MemMan's installer,
+            which calls $4022 on a machine with no mapper. BASENT from a running program keeps the hooks, then main reruns
+            every cartridge INIT; since the motor's switch-off chains H.TIMI (8c847a42b), that INIT copied H.TIMI -- its own
+            claim by then -- into TIMI_SAVE, and the first interrupt after the restart recursed through ms_timi until SP
+            reached $F3xx. INIT now leaves TIMI_SAVE alone when H.TIMI already names ms_timi. Both disks print MemMan's
+            "No free segment" line after the restart, as the CF-3300 does. (openMSX's get_screen throws on the cursor cell
+            the repack machine shows at that prompt; the probe reads the name table from VRAM.)
+      - [x] **SirDan.dsk BOTH-RUN -> UNSETTLED: the program's own fault, which the CF-3300 survives by its ROM's bytes** --
+            🔭 NOT FIXABLE CLEAN-ROOM (read 2026-12-20). The program runs with all four pages in RAM and its own $0038 handler,
+            stack at $235C in page 0. Its handler switches pages 0 / 1 to the BIOS and calls H.TIMI there (SP $2342): the
+            RST $30's return address goes onto ROM and is lost, so CALLF takes its inline bytes from whatever the BIOS ROM
+            holds at $2340. Both machines take this path once (a breakpoint at H.TIMI with SP < $4000: CF-3300 36.879 s,
+            ours 21.170 s); neither comes back to the program's return address $DCA7. Ours lands on $00F8 and resets; the
+            CF-3300 carries on (CURLIN 170, SCREEN 3) on what its own ROM bytes there make of it. Matching that would mean
+            reading reference ROM bytes. Before D-MOTORTIMI our H.TIMI was RET, so the call did nothing: the 11-13 BOTH-RUN.
+      - [x] The rest of the 12-20 re-run, each already understood: FSA1GT2 BOTH-RUN -> UNSETTLED is the turbo R disk whose
+            loader CALLs NEWSTT (above, 12-03); TestameB UNSETTLED -> ZB-ONLY is a disk the CF-3300 crashes on (10-23);
+            Seedofda UNSETTLED -> ZB-ONLY: the CF-3300 sits at its boot banner (CURLIN 0); ours ends in SCREEN 1 with a full
+            name table (not read further: the reference shows no program to compare with).

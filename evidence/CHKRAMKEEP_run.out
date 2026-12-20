@@ -1,0 +1,15 @@
+# command: for M in National_CF-3300 Philips_VG_8020 C-BIOS_MSX1_EU_REPACK_DISK: openmsx -machine $M -script probes/disk/chkramkeep.tcl (DISK=0); then CF-3300 and the repack machine with -diska Fdd21.dsk (DISK=1)
+# The repack machine is this tree's (cbios-repack/chkram-keep.patch applied). Before the patch it read F0 in every cell
+# and Fdd21.dsk reset about every 3.2 s: its loader runs up through the empty RAM below $B000 (each $FF is RST $38),
+# and the $F0 C-BIOS left at $8100 is RET P, which popped $FFF0 and ran into C-BIOS's zeroed $FFxx.
+National_CF-3300 at 1 s, $8000 / $8800 / ... / $F000: FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF 
+Philips_VG_8020 at 1 s, $8000 / $8800 / ... / $F000: FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF 
+C-BIOS_MSX1_EU_REPACK_DISK at 1 s, $8000 / $8800 / ... / $F000: FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF 
+National_CF-3300+Fdd21 at 1 s, $8000 / $8800 / ... / $F000: FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF 
+National_CF-3300+Fdd21 loader reaches $B000 at 11.84 s
+National_CF-3300+Fdd21 20 s: SCRMOD=3 resets=0
+National_CF-3300+Fdd21 45 s: SCRMOD=3 resets=0
+C-BIOS_MSX1_EU_REPACK_DISK+Fdd21 at 1 s, $8000 / $8800 / ... / $F000: FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF 
+C-BIOS_MSX1_EU_REPACK_DISK+Fdd21 loader reaches $B000 at 4.91 s
+C-BIOS_MSX1_EU_REPACK_DISK+Fdd21 20 s: SCRMOD=3 resets=0
+C-BIOS_MSX1_EU_REPACK_DISK+Fdd21 45 s: SCRMOD=3 resets=0

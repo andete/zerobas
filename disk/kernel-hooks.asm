@@ -127,11 +127,22 @@ install_basic_hooks:
                 call    layout_rebuild
                 ld      hl, FWBUF           ; publish the DSKI$/DSKO$ buffer at the
                 ld      (DSKBUF_PTR), hl    ; cell the MSX idiom PEEKs (disk/docs/hooks/H.DSKI.md)
-                ld      hl, H_TIMI          ; H.TIMI as found: ms_timi ends by running it
+                ; H.TIMI as found: ms_timi ends by running it. A rerun of this INIT (BASENT from a running program keeps
+                ; the hooks, then main reruns every cartridge INIT) finds its own claim there, and TIMI_SAVE still holds
+                ; the earlier one: copying ms_timi over it would make ms_timi chain to itself (MemMan's installer, which
+                ; calls $4022 on a machine with no mapper, then never got past its first interrupt).
+                ; Evidence: evidence/TIMIRERUN_run.out.
+                ld      hl, (H_TIMI + 2)
+                ld      de, ms_timi
+                or      a
+                sbc     hl, de
+                jr      z, ibh_timi_kept
+                ld      hl, H_TIMI
                 ld      de, TIMI_SAVE
                 ld      bc, 5
                 ldir
-                ld      c, 5                ; (B = 0 after the ldir)
+ibh_timi_kept:
+                ld      bc, 5
                 ld      hl, posd_bytes      ; H.POSD's bytes, then the hook table behind them
                 ld      de, H_POSD
                 ldir                        ; HL = hook_tab
@@ -158,24 +169,6 @@ ibh_lp:
                 call    install_hook
                 pop     hl
                 jr      ibh_lp
-; ms_timi -- H.TIMI: the drive motor's switch-off. DSKIO's end loads MOTOR_CNT and the motor's start clears it
-; (fdc_prep); each interrupt counts it down, and the one that reaches 0 turns the motor off (mtoff), one write,
-; as the CF-3300 does 2.0 s after its last command. Then whatever held H.TIMI before this ROM claimed it runs
-; (TIMI_SAVE), with A and every register as the interrupt passed them.
-; Evidence: evidence/AE_motorram.out.
-ms_timi:
-                push    af
-                push    hl
-                ld      hl, MOTOR_CNT
-                ld      a, (hl)
-                or      a
-                jr      z, mt_chain         ; nothing counting
-                dec     (hl)
-                call    z, mtoff
-mt_chain:
-                pop     hl
-                pop     af
-                jp      TIMI_SAVE
 ; sw_put -- our SLTWRK page-1 entry := DE (A = our slot byte, F000SSPP). The decline at N > NMAX
 ; writes it too, as the CF-3300 does.
 sw_put:

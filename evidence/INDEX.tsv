@@ -1464,7 +1464,8 @@ evidence/CASTRACE_LEAD_run3.out	fbeed94545fe				unknown
 evidence/CASTRACE_LEAD_run4.out	fbeed94545fe	evidence/castrace_lead.py			inferred	cite:todo/open/D-TAPEPHASE.md
 evidence/CB_knife.out	3bede087ec4e				unknown	
 evidence/CB_run2.out	3bede087ec4e				unknown	
-evidence/CFNODISK_run.out		openMSX, no disk: National_CF-3300 and National_CF-3300_ZEROBASDISK; Tcl reads $F323-$F326 (DISKVE, BREAKV), HIMEM,			stated	file
+evidence/CFNODISK_run.out	bbc989d7e14a	openMSX, no disk: National_CF-3300 and National_CF-3300_ZEROBASDISK; Tcl reads $F323-$F326 (DISKVE, BREAKV), HIMEM,			stated	file
+evidence/CHKRAMKEEP_run.out		probes/disk/chkramkeep.tcl	(DISK=0); then CF-3300 and the repack machine with -diska Fdd21.dsk (DISK=1)		stated	file
 evidence/CK_run1.out	29c6bd334ff4				unknown	
 evidence/CK_run2.out	29c6bd334ff4				unknown	
 evidence/CK_run3.out	29c6bd334ff4				unknown	
@@ -1656,6 +1657,7 @@ evidence/SMX_d3_400b.out	4eb6be1bf26d	build_dosl_disk.py			stated	file
 evidence/SMX_knife.out	4eb6be1bf26d				unknown	
 evidence/STRPTR_run1.out	43fcb49d71b3				unknown	
 evidence/SW_run1.out	2ea04302bfe3				unknown	
+evidence/TIMIRERUN_run.out		probes/disk/timirerun.tcl	(ZB=1 on the repack machine)		stated	file
 evidence/WPCOPY_screens1.out	f839d9a8941c	(a copy of an MSX-DOS 1 disk with AUTOEXEC.BAT = "MODE 32 / COPY AUTOEXEC.BAT X.TXT / VER", made read-only)		both	stated	file
 evidence/WPCOPY_screens2.out	58079a1e20f8	(a copy of an MSX-DOS 1 disk with AUTOEXEC.BAT = "MODE 32 / COPY AUTOEXEC.BAT X.TXT / VER", made read-only)		ours	stated	file
 evidence/WRRND_fdc.out	dcc8889702c2	evidence/wrrnd_fdc_trace.py	--dos-disk <an MSX-DOS 1 disk> --machine National_CF-3300	National_CF-3300,National_CF-3300_ZEROBASDISK	stated	file
