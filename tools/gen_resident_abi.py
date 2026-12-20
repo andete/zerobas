@@ -120,12 +120,15 @@ REQUIRED_DISK_RAM = [
     "FN_RESUME",                # main stages the statement cursor here for the
                                 # handler, and fname_expr overwrites it with the
                                 # resume point: one cell, both ways
-    "DISKOP_STATUS",            # the dirverb tenant's disposition, which main's
-                                # kill_status decodes after the hook
     "DISK_FCB_NAME",            # the one 8.3 name field, which NAME fills
                                 # twice: old to look up, then new to stamp
     "FILES_HASPAT",             # 1 = a filespec pattern is staged,
                                 # 0 = list the whole directory
+    "FILES_HIT",                # the same cell once the listing has read it:
+                                # what matched (0 / 1) or a disk error (2)
+    "FILES_OP",                 # FILES / LFILES, the listing's selector. Both are
+                                # the disk ROM's own cells: under MS-BASIC the
+                                # system variables belong to the host
     "FAC",                      # the packed float accumulator
     "FPERR",                    # the evaluator's deferred error;
                                 # hk_dskf counts nothing while one is pending
@@ -147,7 +150,6 @@ REQUIRED_DISK_RAM = [
     # means a repack that moves the text ceiling cannot leave the loader's bounds
     # check reading the old one, and a hand-copied constant drifts silently
     # where a generated one cannot.
-    "DISKOP_OP",                # the hook's verb selector (FOPEN_SEL aliases it)
     "DISKOP_ERR",               # the ERR code of the last DSKIO failure. disk.rom's
                                 # FAT engine reaches the drive locally, so it must
                                 # map and publish this itself: main's `disk_error`
@@ -203,12 +205,6 @@ REQUIRED_DISK_RAM = [
     "COPY_LEFT",                # bytes still to copy (4-byte LE)
     # FILES/LFILES' walk and emit run in disk.rom
     # (docs/disk/disk-code-home.md §3). FILES_HASPAT is published above.
-    # FILES_ENTIDX is an aliased cell on purpose. basic/sysvars.inc puts
-    # IN_RDLEN on the same address ($E0FC) because a directory listing and a file
-    # read are mutually exclusive. Publishing the address unchanged keeps that
-    # exclusion: the walk is the only writer of this name and cannot overlap a
-    # read. A disk-local twin would be a second cell and would silently retire it.
-    "FILES_ENTIDX",             # dir entry index 0..15 within the current sector
     "LPTPOS",                   # printer head column: LFILES zeroes it at the end
                                 # of a listing that emitted something
     # KILL walks the channel table to refuse an OPEN file (64). Read only. The

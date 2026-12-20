@@ -34,7 +34,7 @@ names the other component's BUFFER this address falls within. That
 second one is the question a per-component map cannot answer.
 
 * **basic** — 32 declared addresses in this project's own workspace `$E000..$F37F` (31 with a machine-readable width), plus **470** in the MSX standard work area at or above `$F380`.
-* **disk** — 118 declared addresses in this project's own workspace `$E000..$F37F` (113 with a machine-readable width), plus **101** in the MSX standard work area at or above `$F380`.
+* **disk** — 118 declared addresses in this project's own workspace `$E000..$F37F` (113 with a machine-readable width), plus **99** in the MSX standard work area at or above `$F380`.
 
 ## This project's own workspace (`$E000..$F37F`)
 
@@ -79,8 +79,8 @@ second one is the question a per-component map cannot answer.
 | `$EFE6` | 2 B | `disk` | `DSV_PTR` | DISK-ONLY: SAVE: current source byte pointer (2) |  |
 | `$EFE8` | 2 B | `basic` | `DSV_END` | DISK-ONLY: SAVE/BSAVE: last source byte addr, inclusive (2) |  |
 | `$EFE8` | 2 B | `disk` | `DSV_END` | DISK-ONLY: SAVE/BSAVE: last source byte addr, inclusive (2) |  |
-| `$EFEB` | 1 B | `basic` | `FILES_ENTIDX` | DISK-ONLY: FILES: dir entry index 0..15 within a sector (1) |  |
-| `$EFEB` | 1 B | `disk` | `FILES_ENTIDX` | DISK-ONLY: FILES: dir entry index 0..15 within a sector (1) |  |
+| `$EFEB` | 1 B | `basic` | `FILES_OP` | DISK-ONLY: FILES: DISKOP_SEL_FILES / DISKOP_SEL_LFILES, from hkf_run to the end (1) |  |
+| `$EFEB` | 1 B | `disk` | `FILES_OP` | DISK-ONLY: FILES: DISKOP_SEL_FILES / DISKOP_SEL_LFILES, from hkf_run to the end (1) |  |
 | `$EFF2` | 1 B | `disk` | `BSV_DRV` | the drive, 0 = the default (1 B) |  |
 | `$EFF3` | 1 B | `disk` | `BSV_FL` | bit 0 = ,R; bit 1 = ,S; bit 7 = BSAVE, else BLOAD (1 B) |  |
 | `$EFF4` | 6 B | `disk` | `BSV_ARG/BSV_STUB` | over the spent stub: the addresses as given -- BSAVE start, end, exec; |  |
@@ -102,8 +102,8 @@ second one is the question a per-component map cannot answer.
 | `$F088` | 1 B | `disk` | `GP_FLAGS` | DISK-ONLY: bit0 = extend (PUT allocates; GET does not) (1) |  |
 | `$F09A` | 2 B | `basic` | `GP_RECLEN` | DISK-ONLY: active channel's record length (word), loaded per calc |  |
 | `$F09A` | 2 B | `disk` | `GP_RECLEN` | DISK-ONLY: active channel's record length (word), loaded per calc |  |
-| `$F09D` | 1 B | `basic` | `FILES_HASPAT` | DISK-ONLY: FILES: 1 = a filespec pattern is in DISK_FCB_NAME (1) |  |
-| `$F09D` | 1 B | `disk` | `FILES_HASPAT` | DISK-ONLY: FILES: 1 = a filespec pattern is in DISK_FCB_NAME (1) |  |
+| `$F09D` | 1 B | `basic` | `FILES_HASPAT/FILES_HIT` | DISK-ONLY: FILES: 1 = a filespec pattern is in DISK_FCB_NAME (1) |  |
+| `$F09D` | 1 B | `disk` | `FILES_HASPAT/FILES_HIT` | DISK-ONLY: FILES: 1 = a filespec pattern is in DISK_FCB_NAME (1) |  |
 | `$F0A0` | 37 B | `disk` | `SLOT6_CTRL` | CTRL boot: disk file #6's FCB, $F0A0..$F0C4 |  |
 | `$F0C5` | 144 B | `disk` | `XFER` | the transfer block's copy (xb_inst), per call: $F0C5..$F154, in the per-call transfer area |  |
 | `$F195` | 18 B | `disk` | `DRVA_DPB/INIT_HIMEM` | INIT's (first) claim: the CF-3300's HIMEM at its H.RUNC entry, |  |
@@ -672,10 +672,8 @@ extents the standard already fixes would be noise, not rigour.
 | `$FCA8` | 1 B | `basic` | `INSFLG` | published insert-mode flag: $FF on, 0 off (1 B) |  |
 | `$FCA9` |  | `basic` | `CSRSW` | cursor display: 0 = off, 1 = on |  |
 | `$FCAC` | 1 B | `basic` | `DISKOP_OP` | main -> tenant: DISKOP_SEL_* primitive selector (1) |  |
-| `$FCAC` | 1 B | `disk` | `DISKOP_OP` | main -> tenant: DISKOP_SEL_* primitive selector (1) |  |
 | `$FCAD` | 1 B | `basic` | `ERRMARK` | error landmark marker byte (1 B) |  |
 | `$FCAE` | 1 B | `basic` | `AUDIO_STATUS/BN_STAT/CM_STATUS/DEFT_STATUS/DISKOP_STATUS/LE_STATUS` | $FCAE tenant->main: 0 ok / nonzero ERR code |  |
-| `$FCAE` | 1 B | `disk` | `DISKOP_STATUS` | tenant -> main: the disposition (1 B) |  |
 | `$FCAF` |  | `basic` | `SCRMOD` | current screen mode (0..3) |  |
 | `$FCB2` | 1 B | `basic` | `GFX_B` | PAINT's border colour (the reference's BRDATR), range-checked against the mode's |  |
 | `$FCB3` | 2 B | `basic` | `GXPOS` | pending plot X (int16 LE) |  |

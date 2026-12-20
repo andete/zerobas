@@ -1772,10 +1772,10 @@ TSV_NAME        equ     CAS_WANT ; tape save: 6-char filename buffer (space-padd
 SSE_OUT         equ     TSV_PTR ; tenant -> main: next statement's start, or
                                 ; $0000 if the erroring line's own link was
                                 ; $0000 (degenerate -- nothing to resume to) (2)
-; Disk BASIC FILES scratch; dead outside a FILES listing. The dir-walk position
-; lives in fat.asm's FAT_DIRSEC/FAT_DIRREM; only the per-sector entry index needs
-; a home that survives the CHPUT register clobber.
-FILES_ENTIDX    equ     $EFEB   ; DISK-ONLY: FILES: dir entry index 0..15 within a sector (1)
+; Disk BASIC FILES scratch; dead outside a FILES listing. The disk ROM's own cell, inside
+; its claim: under MS-BASIC the selector must not sit in a system variable ($FCAC is
+; KANAST under Microsoft's BIOS, and a Japanese MSX typed kana after FILES).
+FILES_OP        equ     $EFEB   ; DISK-ONLY: FILES: DISKOP_SEL_FILES / DISKOP_SEL_LFILES, from hkf_run to the end (1)
 ; Sequential file-channel state: a single open channel (one global FREAD_*/FWR_*
 ; state). FCH_NUM/FCH_MODE persist across statements (OPEN ... : LINE INPUT ... :
 ; CLOSE); FCH_RDMODE + IN_RDLEN are transient within one read statement.
@@ -1785,8 +1785,6 @@ FCH_MODE        equ     $F73B   ; open mode: 0=none, 1=INPUT, 2=OUTPUT (1)
                                 ; before every read; no mirror, no clears (files.asm oo_setmode)
 FCH_RDMODE      equ     $F6A6   ; current read: 0=INPUT# (stop at ','/CR), 1=LINE (1)
                                 ; FLKINP, the reference's "a READ or INPUT statement is being executed"
-; The read-length counter overlays FILES_ENTIDX: FILES and a file read never run at
-; the same instant, and the entry index is dead outside do_files.
 IN_RDLEN        equ     WSTX + 1   ; INPUT#/LINE INPUT#: bytes stored so far (1)
                                 ; INPUT # / LINE INPUT # stage at most STRSCR+255 = $F65D
 ; Disk BSAVE on-disk binary-file header (MSX-BASIC file formats): 7 bytes, then raw
@@ -2423,6 +2421,8 @@ GP_RECNO        equ     $EFCB   ; DISK-ONLY: 4 B ($EFCB..$EFCE): GET / PUT's rec
                                 ; Written by disk.rom's rnd_parse / hk_dget, read nowhere else.
 GP_RECLEN       equ     $F09A   ; DISK-ONLY: active channel's record length (word), loaded per calc
 FILES_HASPAT    equ     $F09D   ; DISK-ONLY: FILES: 1 = a filespec pattern is in DISK_FCB_NAME (1)
+FILES_HIT       equ     FILES_HASPAT ; DISK-ONLY: FILES: 0 none matched / 1 some / 2 a disk error; the
+                                ; listing reads the pattern flag first, then the cell holds this (1)
 ; --- Tier-3 cassette name-matching (CLOAD"name" / LOAD"CAS:name" / RUN"CAS:" /
 ; MERGE"CAS:"): tape/docs/spec-cas-tier3-cload.md Item A.
 ; Live only during a cassette program open (cas_open_match): the requested name, the

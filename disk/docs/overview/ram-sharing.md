@@ -14,8 +14,12 @@ is safe. Where the cells are is [The work area](work-area.md).
 ROM; the disk ROM imports them. Every other main-ROM cell the disk code touches is generated into
 [disk/basic-resident-abi.inc](../../basic-resident-abi.inc), so none is declared twice by hand.
 
-Two cells whose users can never run at once may share an address, and say so where they are declared:
-`FILES_ENTIDX` sits on `IN_RDLEN`, because a directory listing and a file read cannot overlap.
+Under MS-BASIC the system variables belong to the host, so the disk ROM keeps its own state in its own work
+area: FILES's selector (`FILES_OP`) and its result (`FILES_HIT`) are there, not in $FCAC / $FCAE, which are
+KANAST and FLBMEM under Microsoft's BIOS (a Japanese MSX typed kana after FILES while the selector sat in $FCAC).
+
+Two uses that can never run at once may share an address, and say so where they are declared: `FILES_HIT` sits on
+`FILES_HASPAT`, because the listing reads the pattern flag before it records what matched.
 
 ## The BDOS write cells
 
