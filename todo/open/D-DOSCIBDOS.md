@@ -1,6 +1,6 @@
-- [ ] **D-DOSCIBDOS — The BDOS exercisers on zerobas-dos: 21 of 52 rows differ between the CF-3300 and ours**
+- [ ] **D-DOSCIBDOS — The BDOS exercisers on zerobas-dos: 8 of 53 rows differ between the CF-3300 and ours (1.0.1)**
       🎚️ TIER 2 — bdos-cfhost-acceptance cannot join CI's zerobas-dos suites (D-DOSCI) until the rows agree.
-      ⛔ **BLOCKED** — on zerobas-dos: both causes are its files differing from Microsoft's (reported 2026-12-20).
+      🤖 **AUTONOMOUS** — zerobas-dos answered (1.0.1); what is left is deciding which registers the rows gate on its disk.
       (Filed 2026-12-20 from D-DOSCI.)
 
       📏 **MEASURED (evidence/AE_dosci_bdos.out):** disk_bdos_acceptance on three DOS disks, the CF-3300 against
@@ -13,6 +13,14 @@
         Microsoft's MSXDOS.SYS they are the same on both machines (00 00 01 C0). The 5 rows left with Microsoft's
         MSXDOS.SYS (DEVNX, DEVNX2, DEVNX4, DEVNX5, BDOSXS: IX and a few bytes) follow zerobas-dos's COMMAND.COM,
         not COMMAND 1.11.
-      ➡️ **NEXT:** when zerobas-dos answers, re-run on its new release (`make zerobas-dos-disk` after the pin
+      📏 **zerobas-dos 1.0.1 (same evidence file):** 45/53. Its answer: after an FCB function BC = 0 and HL = 0, A
+        as Microsoft's; DE = the FCB + 37 for every FCB function (Microsoft's: + 32 / 33 / 36 / 37 / 15 by function),
+        declined for room; SETRND's A declined; IX, IY and F follow the disk ROM under Microsoft's MSXDOS.SYS too.
+        Left: BDOSX, DEVNX, DEVNX2, DEVNX4, DEVNX5, BDOSXS, BDOSXM, BDOSXL.
+      ➡️ **NEXT (1.0.1):** on zerobas-dos's disk, gate DE as the FCB + 37 and leave IX / IY / F out after FCB
+        functions (a ZEROBAS_DOS_DISK-aware excuse in disk_bdos_acceptance), then read each row still left: one that
+        differs in A or in memory the program owns is ours or theirs to find. When all agree, record and add
+        bdos-cfhost-acceptance to zerobas-dos-acceptance.
+      ➡️ **EARLIER NEXT:** when zerobas-dos answers, re-run on its new release (`make zerobas-dos-disk` after the pin
         moves). Rows that agree: record them and add bdos-cfhost-acceptance to zerobas-dos-acceptance. A row that
         still differs with zerobas-dos matching Microsoft is ours.

@@ -48,3 +48,14 @@
   head stock: 16 00 00 00 01 C0 00 00 15 01 00 00 01 C1 00 01 15 01 00 00 01 C1 00 01 ...
   head ours : 16 00 00 00 01 C0 00 00 15 01 00 00 01 C1 00 01 15 01 00 00 01 C1 00 01 ...
   memory 0x01c5+128: 0 of 128 bytes differ
+
+## zerobas-dos 1.0.1 (2026-12-20: BC / HL after an FCB function as Microsoft's; DE = FCB + 37 for every FCB function)
+===== BDOSX acceptance: 45/53 gated differentials converged (1 screen skipped) =====
+  - BDOSX capture 0x0300:0x180: BYTE DIFF (2 UNEXCUSED: 0361, 0367; regs: AF)
+  - DEVNX capture 0x0310:0x4c6: BYTE DIFF (6 UNEXCUSED: 0349, 036E, 0393, 03B8, 03DD, 0402; 5 allowlisted; regs: IX)
+  - DEVNX2 capture 0x0310:0x4b1: BYTE DIFF (5 UNEXCUSED: 0349, 036E, 0393, 03B8, 03DD; 4 allowlisted; regs: IX)
+  - DEVNX4 capture 0x0210:0x36: BYTE DIFF (1 UNEXCUSED: 023A; regs: AF, IX, IY)
+  - DEVNX5 capture 0x0210:0xF9: BYTE DIFF (9 UNEXCUSED: 023D, 0255, 026D, 0285, 029D, 02B5, 02CD, 02E5 (+1 more); regs: AF, IX, IY)
+  - BDOSXS capture 0x0340:0x51: BYTE DIFF (18 UNEXCUSED: 0348, 0371, 0372, 0373, 0374, 0375, 0376, 0377 (+10 more); regs: AF, HL, IX, IY)
+  - BDOSXM capture 0x0340:0x141f: BYTE DIFF (235 byte(s); only 48 enumerated by the probe — too large to allowlist-verify, treated as real; regs: NONE)
+  - BDOSXL capture 0x0a10:0x135: BYTE DIFF (8 UNEXCUSED: 0A12, 0A9F, 0AA1, 0AA3, 0AA7, 0AA9, 0ABD, 0B43; regs: NONE)

@@ -6,9 +6,9 @@ technical rulings) are in [docs/roadmap.md](docs/roadmap.md); the history in [to
 archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `python3 tools/todo_items.py --new` /
 `--close`; cite an item by its file, never by a line of this page.
 
-## Open (185)
+## Open (186)
 
-### TIER 1 (17)
+### TIER 1 (18)
 
 - [ ] **D-BD2FRAGILE — Boulder Dash II is fragile to low-region changes that preserve every value** -> [D-BD2FRAGILE](todo/open/D-BD2FRAGILE.md) <!-- item:open/D-BD2FRAGILE -->
 - [ ] **D-PROGLADDER — The program ladder: whole 1980s-style BASIC programs as integration tests** -> [D-PROGLADDER](todo/open/D-PROGLADDER.md) <!-- item:open/D-PROGLADDER -->
@@ -27,6 +27,7 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [ ] **D-KWSPEC — Elephant / goldfish spec pages for the BASIC keywords** -> [D-KWSPEC](todo/open/D-KWSPEC.md) <!-- item:open/D-KWSPEC -->
 - [ ] **D-CARTCLAIM — A cartridge's HIMEM claim is lost at boot: zerobas BASIC puts HIMEM back to $F380** -> [D-CARTCLAIM](todo/open/D-CARTCLAIM.md) <!-- item:open/D-CARTCLAIM -->
 - [ ] **D-BOTTOMIGN — zerobas BASIC ignores BOTTOM: a cartridge's work area sits inside the program text** -> [D-BOTTOMIGN](todo/open/D-BOTTOMIGN.md) <!-- item:open/D-BOTTOMIGN -->
+- [ ] **D-BREGSSTOP — Under Microsoft's MSXDOS.SYS on a C-BIOS host a program's FCB run never returns** -> [D-BREGSSTOP](todo/open/D-BREGSSTOP.md) <!-- item:open/D-BREGSSTOP -->
 
 ### TIER 2 (6)
 
@@ -35,7 +36,7 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [ ] **D-COMMAND111 — Run the MSX-DOS session suites with COMMAND.COM 1.11 too, beside 1.08** -> [D-COMMAND111](todo/open/D-COMMAND111.md) <!-- item:open/D-COMMAND111 -->
 - [ ] **D-ATLASQUOTES — The RAM atlas's file-statement keys were never typed: a bare " ends the Tcl string** -> [D-ATLASQUOTES](todo/open/D-ATLASQUOTES.md) <!-- item:open/D-ATLASQUOTES -->
 - [ ] **D-RTYCNTERR — Under MS-BASIC the disk ROM keeps its disk-error code in $FC9A (RTYCNT)** -> [D-RTYCNTERR](todo/open/D-RTYCNTERR.md) <!-- item:open/D-RTYCNTERR -->
-- [ ] **D-DOSCIBDOS — The BDOS exercisers on zerobas-dos: 21 of 52 rows differ between the CF-3300 and ours** -> [D-DOSCIBDOS](todo/open/D-DOSCIBDOS.md) <!-- item:open/D-DOSCIBDOS -->
+- [ ] **D-DOSCIBDOS — The BDOS exercisers on zerobas-dos: 8 of 53 rows differ between the CF-3300 and ours (1.0.1)** -> [D-DOSCIBDOS](todo/open/D-DOSCIBDOS.md) <!-- item:open/D-DOSCIBDOS -->
 
 ### TIER 4 (7)
 

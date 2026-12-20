@@ -250,7 +250,7 @@ evidence/AE_disknum_head.out	dcd806c8b8e2				unknown
 evidence/AE_dmkerr.out	3d259b85c042				unknown	
 evidence/AE_door.out	9d6fb2206523	door_probe.py			inferred	cite:todo/done/D-COPYSLOW.md
 evidence/AE_dos_session.out	f0dac4beebad				unknown	
-evidence/AE_dosci_bdos.out		probes/disk/disk_bdos_acceptance.py		both	stated	file
+evidence/AE_dosci_bdos.out	f3d49df46631	probes/disk/disk_bdos_acceptance.py		both	stated	file
 evidence/AE_dosctl2.out	ea2f89bd83ca	probes/disk/disk_probe_dosctl.py			inferred	cite:todo/done/D-BUFINCTL.md
 evidence/AE_dosctl_pause.out	190bff6d699b	probes/disk/disk_probe_dosctl.py	(run before the KNOWN pins; the printer log's dumps left out)		stated	file
 evidence/AE_dosctlc_fns.out	227888223244	evidence/dosctlc_probe.py	> evidence/AE_dosctlc_fns.out		stated	file
