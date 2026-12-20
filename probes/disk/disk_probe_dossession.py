@@ -34,10 +34,12 @@ sys.path.insert(0, os.path.join(REPO, "probes", "lib"))
 sys.path.insert(0, os.path.join(REPO, "probes", "disk"))
 import omsx_preflight                               # noqa: E402
 import probe_tmp                                    # noqa: E402
+import probe_refcache                               # noqa: E402
 from disk_probe_bdos import fat12_add               # noqa: E402  (reuse, don't duplicate)
 
 OMSX = omsx_preflight.find_omsx()
-DOS = sys.argv[1] if len(sys.argv) > 1 else os.path.expanduser("~/Documents/msx/msx/disks/test.dsk")
+from omsx_session import dos_disk                   # noqa: E402
+DOS = sys.argv[1] if len(sys.argv) > 1 else dos_disk()
 MACHINES = (("CF", "National_CF-3300"), ("ZB", "C-BIOS_MSX1_EU_REPACK_DISK"))
 # 💽 docs/disk/port-readiness.md gap 3 (2026-11-26): DOSSESSION_ZB_MACHINE swaps zerobas's side for another host --
 # CBIOS2_CUR_MSX1_EU_NOBASIC_DISK (tools/install_cbios_msx2.py) is the C-BIOS port's: a C-BIOS checkout's own build,
@@ -55,6 +57,9 @@ HELLO = b"HELLO FROM THE SESSION\r\nSECOND LINE\r\n\x1a"
 #   ld hl,$4000 / ld (hl),$A5 / ld c,$0C / call $F37D / ld a,($4000) / cp $A5 / ld de,ok / jr z,+3 / ld de,bad /
 #   ld c,9 / call 5 / ret / ok: "P1 RAM KEPT$" / bad: "P1 RAM LOST$"
 P1TEST = bytes.fromhex("21004036A50E0CCD7DF33A0040FEA5111D012803112901" "0E09CD0500C9") + b"P1 RAM KEPT$P1 RAM LOST$"
+# The big COPY's source: 56 KB of a pattern that does not repeat within 256 bytes, so COMMAND.COM's copy buffer runs
+# through pages 1 and 2 of the TPA and a byte landing in the wrong place shows in the copy's sha1.
+BIGSRC = bytes((n * 7 + (n >> 8)) & 0xFF for n in range(56 * 1024))
 
 # (tag, the line typed -- None: nothing, wait only -- and the seconds to wait after it)
 SESSION = [
@@ -95,7 +100,7 @@ SESSION = [
     # back only when its subslot was 0), and no row reached past the 16 KB of page 0. The copy's bytes are checked
     # against the source too (BIGCOPY below), so both machines going wrong the same way cannot pass.
     ("p1ram", "P1TEST", 5),
-    ("bigcopy", "COPY MSXBUNSE.ROM BIG.ROM", 150),
+    ("bigcopy", "COPY BIGSRC.DAT BIG.ROM", 150),
     ("bigdir", "DIR BIG.ROM", 6),
     # D-DOSSESSION (a), 2026-11-25: BASIC typed at A> hands over to Disk BASIC (BASENT). Its screen differs by
     # design (zerobas's banner and "ZB" prompt, basic/repl.asm), so the row after it is compared by its VALUES:
@@ -221,21 +226,28 @@ def run(machine):
     img = bytearray(open(DOS, "rb").read())
     fat12_add(img, "HELLO", "TXT", HELLO)
     fat12_add(img, "P1TEST", "COM", P1TEST)
+    fat12_add(img, "BIGSRC", "DAT", BIGSRC)
     _date(img, b"HELLO   TXT", HELLO_DATE)
     open(dsk, "wb").write(img)
     if os.path.exists(out):
         os.unlink(out)
     script = probe_tmp.tmp(f"dossession_{machine}.tcl")
     open(script, "w").write(tcl(out))
-    proc = subprocess.Popen(omsx_preflight.guarded(
-        [OMSX, "-machine", machine, "-diska", dsk, "-command",
-         "set renderer none; set sound_driver null", "-script", script]),
-        stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True)
-    deadline = time.time() + 300
-    while proc.poll() is None and time.time() < deadline:
-        time.sleep(0.2)
-    if proc.poll() is None:
-        os.killpg(os.getpgid(proc.pid), signal.SIGTERM)
+    cmd = [OMSX, "-machine", machine, "-diska", dsk, "-command",
+           "set renderer none; set sound_driver null", "-script", script]
+
+    def spawn():
+        proc = subprocess.Popen(omsx_preflight.guarded(cmd), stdout=subprocess.DEVNULL,
+                                stderr=subprocess.DEVNULL, start_new_session=True)
+        deadline = time.time() + 300
+        while proc.poll() is None and time.time() < deadline:
+            time.sleep(0.2)
+        if proc.poll() is None:
+            os.killpg(os.getpgid(proc.pid), signal.SIGTERM)
+            return "TIMEOUT"
+        return None
+    # A reference machine's session can be recorded into tests/recorded/ and replayed from there (probes/lib/recorded.py)
+    probe_refcache.cached_run(cmd, [out], spawn, inouts=[dsk], ok=lambda v: v is None)
     lines = open(out).read().splitlines() if os.path.exists(out) else []
     return lines, disk_listing(bytearray(open(dsk, "rb").read()))
 
@@ -324,8 +336,8 @@ def main():
     # BIGCOPY: the copy holds the source's bytes, on each machine (not only the same bytes as the reference)
     for side, lst in (("CF", cfl), ("ZB", zbl)):
         sha = {e.split()[0]: (e.split()[2], e.split()[-1]) for e in lst}
-        ok = "BIG.ROM" in sha and sha.get("BIG.ROM") == sha.get("MSXBUNSE.ROM")
-        print(f"ROW {'bigbytes':9s} {side} BIG.ROM {sha.get('BIG.ROM')} vs MSXBUNSE.ROM {sha.get('MSXBUNSE.ROM')}"
+        ok = "BIG.ROM" in sha and sha.get("BIG.ROM") == sha.get("BIGSRC.DAT")
+        print(f"ROW {'bigbytes':9s} {side} BIG.ROM {sha.get('BIG.ROM')} vs BIGSRC.DAT {sha.get('BIGSRC.DAT')}"
               f"  {'SAME' if ok else 'DIFFERS'}")
         if not ok:
             (blind if side == "CF" else bad).append("bigbytes")

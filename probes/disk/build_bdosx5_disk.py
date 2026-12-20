@@ -8,7 +8,7 @@ cases" #3).
 
 Assembles bdosx5.asm, injects BDOSX5.COM into a copy of a DOS disk, then fills
 the ROOT DIRECTORY to its BPB entry count by injecting tiny 1-byte dummy files
-under distinct 8.3 names ("DIRFIL00.TMP", "DIRFIL01.TMP", ...) via the SAME
+under distinct 8.3 names ("DIRF0000.TMP", "DIRF0001.TMP", ...) via the SAME
 fat12_add injector the other BDOSX builders use, until it raises
 SystemExit("root directory full") -- at which point every root-dir slot is
 occupied by a live entry. We catch that exception to know the fixture is
@@ -92,8 +92,8 @@ def fill_root_dir(img: bytearray) -> int:
     free slot left. Returns the number of dummies actually added."""
     added = 0
     while True:
-        # 8-char numbered scheme: "DIRFILnn" (nn = 00..99), ext "TMP".
-        name8 = f"DIRFIL{added:02d}"
+        # 8-char numbered scheme: "DIRFnnnn" (nnnn = 0000..9999), ext "TMP": a DOS disk with few files needs more than 100.
+        name8 = f"DIRF{added:04d}"
         if len(name8) > 8:
             sys.exit(f"dummy-name counter overflowed 8.3 (added={added})")
         try:

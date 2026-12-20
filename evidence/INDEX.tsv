@@ -250,6 +250,7 @@ evidence/AE_disknum_head.out	dcd806c8b8e2				unknown
 evidence/AE_dmkerr.out	3d259b85c042				unknown	
 evidence/AE_door.out	9d6fb2206523	door_probe.py			inferred	cite:todo/done/D-COPYSLOW.md
 evidence/AE_dos_session.out	f0dac4beebad				unknown	
+evidence/AE_dosci_bdos.out		probes/disk/disk_bdos_acceptance.py		both	stated	file
 evidence/AE_dosctl2.out	ea2f89bd83ca	probes/disk/disk_probe_dosctl.py			inferred	cite:todo/done/D-BUFINCTL.md
 evidence/AE_dosctl_pause.out	190bff6d699b	probes/disk/disk_probe_dosctl.py	(run before the KNOWN pins; the printer log's dumps left out)		stated	file
 evidence/AE_dosctlc_fns.out	227888223244	evidence/dosctlc_probe.py	> evidence/AE_dosctlc_fns.out		stated	file
@@ -963,7 +964,7 @@ evidence/AE_swcr_basic_wait_cur.out	4e3790544355	probes/disk/disk_probe_diff.py	
 evidence/AE_swcr_basiconly_scr.out	1eb6ddb5d945				unknown	
 evidence/AE_swcr_dos_fix_scr.out	5aaec1391e7c				unknown	
 evidence/AE_sweeps_1204.out	7710d4ac02bc	probes/basic/basic_probe_clear.py			stated	file
-evidence/AE_sysvarwrites.out		evidence/sysvarwrites_probe.py	> evidence/AE_sysvarwrites.out		stated	file
+evidence/AE_sysvarwrites.out	427bce54c8ec	evidence/sysvarwrites_probe.py	> evidence/AE_sysvarwrites.out		stated	file
 evidence/AE_tapoutei.out	4e91832bfeca				unknown	
 evidence/AE_trall/b1text.out	23f4e97d2359				unknown	
 evidence/AE_trall/b2vdp.out	23f4e97d2359				unknown	
@@ -4621,7 +4622,7 @@ evidence/synchr_probe.py	b48a85e68d5b				n/a
 evidence/sysdata_diff.py	5281be5fc615				n/a	
 evidence/syslate_cf.out	c4b6e58abb17				unknown	
 evidence/sysvar_addr_probe.py	5ed2347e69fb				n/a	
-evidence/sysvarwrites_probe.py					n/a	
+evidence/sysvarwrites_probe.py	427bce54c8ec				n/a	
 evidence/t6enum_b10.out	7813db7c4480	evidence/t6enum_probe.py			inferred	cite:tools/kwerrset.py
 evidence/t6enum_b2.out	0bbb86bedfe2	evidence/t6enum_probe.py			inferred	cite:tools/kwerrset.py
 evidence/t6enum_b3.out	eb6f4940d49b	t6enum_probe.py			inferred	cite:todo/open/D-KWPROVEN-2.md

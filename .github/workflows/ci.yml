@@ -18,6 +18,10 @@
 # stamp against -- see tools/build_patches.py) and the openMSX oracle probes (need
 # your own reference ROMs). Those are validated locally.
 #
+# MSX-DOS: the suites that boot MSX-DOS run here on zerobas-dos's boot disk (an open-source MSXDOS.SYS and
+# COMMAND.COM, fetched from its pinned release: tools/zerobas-dos.pin), against recorded CF-3300 answers. On
+# Microsoft's MSX-DOS they run locally only (tests/morning-local.txt).
+#
 # Scope: Linux + Windows. macOS is built locally by the author (and the hosted macOS
 # runners bill at 10x on a private repo), so it is not a CI job; its toolchain is
 # nonetheless verified (pasmo 0.5.5 builds from source on macOS).
@@ -258,7 +262,7 @@ jobs:
           bloadofs-acceptance recbig-acceptance wszero-acceptance casrbrk-acceptance string-acceptance \
           missing-acceptance \
           input-devices-acceptance geteject-acceptance play-trace-acceptance diskascii-acceptance \
-          boot5e10-acceptance fat-error-acceptance diskbasic-acceptance CBIOS=../cbios
+          boot5e10-acceptance fat-error-acceptance diskbasic-acceptance zerobas-dos-acceptance CBIOS=../cbios
 
   # Windows and macOS prove that zerobas BUILDS on their toolchains; the tests run once, on Linux (the `linux`
   # and `recorded-a` / `recorded-b` jobs), so a push does not pay for the same tests three times.

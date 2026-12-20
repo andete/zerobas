@@ -790,6 +790,10 @@ _NONDET = (
     ("glob", re.compile(r"(^|[\s\[;{])glob\s")),
     ("env()", re.compile(r"\benv\(")),
 )
+# The one wall-clock callback that is allowed: omsx_session's liveness heartbeat re-arming itself. zb_beat writes
+# "<beat> <emulated time>" to its own file, which the harness reads to tell a stalled emulator from a slow one; it
+# never emits and no output is read from that file, so it cannot change what a launch measures.
+_BEAT = re.compile(r"\bafter\s+realtime\s+[0-9.]+\s+zb_beat\b")
 _PATH_RE = re.compile(r"(/[^\s{}\"'\[\];]+)")
 # openMSX reads $OPENMSX_USER_DATA as its user share dir when set.
 OMSX_USER_SHARE = (os.environ.get("OPENMSX_USER_DATA")
@@ -918,6 +922,7 @@ def direct_inputs(cmd, outs, inouts=(), media=()):
     commands = [argv[j + 1] for j, a in enumerate(argv)
                 if a == "-command" and j + 1 < len(argv)]
     for t in texts + commands:
+        t = _BEAT.sub("", t)
         for why, rx in _NONDET:
             if rx.search(t):
                 return None, f"the Tcl reads the host ({why})"
@@ -1648,12 +1653,16 @@ def _selftest() -> int:
         for body, why in (("set t [clock seconds]\n", "clock"),
                           ("set r [expr {rand()}]\n", "rand"),
                           ("after realtime 1 {exit}\n", "after realtime"),
+                          ("after realtime 1 {exit}\nafter realtime 1 zb_beat\n", "after realtime beside zb_beat"),
                           ("exec ls\n", "exec"), ("set g [glob /tmp/*]\n", "glob"),
                           ("puts $env(HOME)\n", "env")):
             c6, o6 = launch("f", tcl_body=body)
             k6, r6 = direct_key(c6, [o6])
             arm(f"KD5 a Tcl that reads the host ({why}) is UNCACHEABLE",
                 k6 is None, r6 or "")
+        c6, o6 = launch("f", tcl_body="proc zb_beat {} { after realtime 0.5 zb_beat }\nzb_beat\n")
+        k6, r6 = direct_key(c6, [o6])
+        arm("KD5b the liveness heartbeat's re-arm alone stays CACHEABLE (control)", k6 is not None, r6 or "")
         # KD-R: the real zerobas machines. A repo-built ROM named by a relative
         # or missing path hashes as ABSENT, so zerobas's key would not move with
         # the build: the wrong hit this cache must never make.

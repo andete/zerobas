@@ -1,0 +1,14 @@
+# The MSX-DOS 1 boot disk the CI-run MSX-DOS suites boot: zerobas-dos (https://github.com/andete/zerobas-dos,
+# BSD-2-Clause), its release zip and the 720 KB image inside it. tools/fetch_zerobas_dos.py downloads the zip, checks
+# both hashes and writes the image to build/zerobas-dos-720k.dsk; a hash that does not match is an error, never a
+# fallback. Moving the pin moves every recorded answer made on this disk (tests/recorded/): re-record them in the
+# same commit.
+version 1.0
+url https://github.com/andete/zerobas-dos/releases/download/v1.0/zerobas-dos-msxdos1-1.0.zip
+zip_sha256 f1d6bbca188bef6fce573df98d4057c4328d8816eb162015fe0a3748ae9b9868
+member zerobas-dos-msxdos1-1.0/zerobas-dos-msxdos1-1.0-720k.dsk
+dsk_sha1 d09b416bb3a3644807b3761103617e78942f28fd
+# The two files on it. probes/lib/recorded.py refuses to store a disk image whose MSXDOS.SYS or COMMAND.COM is not
+# one of these, so no other DOS's files can reach the published recordings.
+sys_sha1 2f39a008145e60c7dd9e6e301105a23bf7d470bc
+com_sha1 237a597d354cb03340818cef7c6b9acff82c181c

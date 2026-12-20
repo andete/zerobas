@@ -48,12 +48,12 @@ _zbs.path.insert(0, _zbo.path.join(_zbo.path.dirname(
 import omsx_preflight  # noqa: E402
 import probe_tmp  # noqa: E402  (D-REFUSALREGS (4): the kept images under the project's temp root)
 _zbs.path.insert(0, _zbo.path.dirname(_zbo.path.abspath(__file__)))
-from omsx_session import STOCK_MACHINE  # noqa: E402
+from omsx_session import STOCK_MACHINE, dos_disk  # noqa: E402
 
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(HERE))
-DEFAULT_DOS_DISK = os.path.expanduser("~/Documents/msx/msx/disks/test.dsk")
+DEFAULT_DOS_DISK = dos_disk()
 
 # name -> build script [, extra build args]; each emits the disk_probe_diff.py command(s) to replay.
 EXERCISERS = [

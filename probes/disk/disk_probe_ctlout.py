@@ -30,6 +30,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path[:0] = [HERE, os.path.join(os.path.dirname(HERE), "lib")]
 import disk_probe_dossession as D  # noqa: E402
 import omsx_preflight  # noqa: E402
+import probe_refcache  # noqa: E402
 from disk_probe_bdos import fat12_add  # noqa: E402
 
 AT = 8.0
@@ -54,7 +55,7 @@ D.SESSION = [("boot", None, 14), ("date", "", 5), ("mode", "MODE 40", 4), ("long
 def run(machine, inject):
     td = tempfile.mkdtemp(prefix="ctlout_")
     dsk = os.path.join(td, "d.dsk")
-    img = bytearray(open(os.path.expanduser("~/Documents/msx/msx/disks/test.dsk"), "rb").read())
+    img = bytearray(open(D.DOS, "rb").read())
     fat12_add(img, "BIG", "TXT", TEXT)
     open(dsk, "wb").write(img)
     out = os.path.join(td, "o.txt")
@@ -64,9 +65,18 @@ def run(machine, inject):
     tcl = tcl.replace(a, a + "\n  if {$tag eq \"long\"} { " + inject + " }")
     sf = os.path.join(td, "s.tcl")
     open(sf, "w").write(tcl)
-    subprocess.run(omsx_preflight.guarded(["openmsx", "-machine", machine, "-diska", dsk, "-command",
-                                           "set renderer none; set sound_driver null", "-script", sf]),
-                   stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=900)
+    cmd = ["openmsx", "-machine", machine, "-diska", dsk, "-command",
+           "set renderer none; set sound_driver null", "-script", sf]
+
+    def spawn():
+        try:
+            subprocess.run(omsx_preflight.guarded(cmd), stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+                           timeout=900)
+        except subprocess.TimeoutExpired:
+            return "TIMEOUT"
+        return None
+    # A reference machine's run can be recorded into tests/recorded/ and replayed from there (probes/lib/recorded.py)
+    probe_refcache.cached_run(cmd, [out], spawn, media=[dsk], ok=lambda v: v is None)
     lines = open(out).read().splitlines() if os.path.exists(out) else []
     shot = D.render(lines).get("long")
     return shot[1] if shot else None

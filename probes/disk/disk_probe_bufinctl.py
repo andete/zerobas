@@ -37,7 +37,8 @@ import probe_refcache  # noqa: E402
 import probe_tmp  # noqa: E402
 
 OMSX = omsx_preflight.find_omsx()
-DOS = os.path.expanduser("~/Documents/msx/msx/disks/test.dsk")
+from omsx_session import dos_disk  # noqa: E402
+DOS = dos_disk()
 MACHINES = (("CF", "National_CF-3300"), ("ZB", os.environ.get("BUFINCTL_ZB_MACHINE")
                                          or "C-BIOS_MSX1_EU_REPACK_DISK"))
 # XX is Ctrl-X twice: the second ^X is the key the first one drops

@@ -332,6 +332,48 @@ def _pack_bytes(path):
         return None
 
 
+def _dos_files_ok(paths) -> None:
+    """Refuse to record a run that starts from another DOS's disk. tests/recorded/ is in the public repository, and a
+    recorded run can store the disk image it wrote back: a disk image the run is given whose root directory holds an
+    MSXDOS.SYS or a COMMAND.COM other than zerobas-dos's pinned pair (tools/zerobas-dos.pin) stops the recording before
+    the machine boots. The disk is checked as the run receives it; what the run writes over it later (a FORMAT) is
+    the machine's own output."""
+    import hashlib
+    import struct
+    pin = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))),
+                       "tools", "zerobas-dos.pin")
+    want = {}
+    for ln in open(pin, encoding="utf-8"):
+        if ln.startswith(("sys_sha1 ", "com_sha1 ")):
+            k, v = ln.split()
+            want[b"MSXDOS  SYS" if k == "sys_sha1" else b"COMMAND COM"] = v
+    for p in paths:
+        if not (isinstance(p, str) and os.path.isfile(p)) or os.path.getsize(p) not in (368640, 737280):
+            continue
+        b = open(p, "rb").read()
+        bps, spc, res, nf, rde = struct.unpack_from("<HBHBH", b, 11)
+        spf = struct.unpack_from("<H", b, 22)[0]
+        if not bps or not spc:
+            continue
+        root, cl = (res + nf * spf) * bps, bps * spc
+        data, fat = root + rde * 32, res * bps
+        for i in range(rde):
+            e = b[root + 32 * i:root + 32 * i + 32]
+            if e[0] == 0:
+                break
+            if e[0] == 0xE5 or e[:11] not in want:
+                continue
+            c, n, body = struct.unpack_from("<H", e, 26)[0], struct.unpack_from("<I", e, 28)[0], b""
+            while 2 <= c < 0xFF8 and len(body) < n:
+                body += b[data + (c - 2) * cl:data + (c - 1) * cl]
+                v = struct.unpack_from("<H", b, fat + c * 3 // 2)[0]
+                c = (v >> 4) if c & 1 else (v & 0xFFF)
+            if hashlib.sha1(body[:n]).hexdigest() != want[e[:11]]:
+                raise SystemExit(f"recorded: NOT RECORDED: {p} holds a {e[:8].decode().strip()}."
+                                 f"{e[8:11].decode()} that is not zerobas-dos's (tools/zerobas-dos.pin). Record "
+                                 f"MSX-DOS runs on build/zerobas-dos-720k.dsk only")
+
+
 def run(machine, cases, params, settle, live):
     """Serve, record or verify one reference call. `live` runs the machine for real."""
     name = suite()
@@ -342,6 +384,7 @@ def run(machine, cases, params, settle, live):
         return _verify(machine, cases, params, settle, live, name, key, ktext, sides)
     if mode() == "record":
         before = rc.media_snapshot(params)
+        _dos_files_ok([v[0] for v in before.values()])
         result = live()
         entry = {"cases": key["cases"], "params": key["params"], "result": rc._enc(result)}
         if not rc.storable(result):
@@ -469,6 +512,7 @@ def run_direct(cmd, outs, run, *, inouts=(), media=(), ok=None, optional=()):
                 break
         return False, value
     if mode() == "record":
+        _dos_files_ok(list(inouts))
         for p in outs:
             try:
                 os.unlink(p)

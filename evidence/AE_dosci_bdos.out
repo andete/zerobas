@@ -1,0 +1,50 @@
+# command: ZEROBAS_OURS_MACHINE=C-BIOS_MSX1_EU_REPACK_DISK ZEROBAS_DOS_DISK=<disk> python3 probes/disk/disk_bdos_acceptance.py
+#   for <disk> = build/zerobas-dos-720k.dsk (zerobas-dos 1.0), the same disk with Microsoft's MSXDOS.SYS 1.03 in place
+#   of zerobas-dos's (built locally, not kept), and Microsoft's MSX-DOS 1.03 with COMMAND.COM 1.11; then one row,
+#   python3 probes/disk/disk_probe_diff.py capture --at 0x0159 --arm-check-val 0x01 --settle 90 --machine both \
+#     --mem 0x01c5:0x80 --diska <BDOSX4 disk built from each>   (2026-12-20, zerobas dc659e84c + this change)
+
+## zerobas-dos 1.0 (MSXDOS.SYS and COMMAND.COM)
+===== BDOSX acceptance: 31/52 gated differentials converged (1 screen skipped) =====
+  - BDOSX capture 0x0300:0x180: BYTE DIFF (21 UNEXCUSED: 0343, 0344, 034A, 034B, 034D, 034E, 0353, 0354 (+13 more); regs: AF, BC, DE)
+  - DEVNX capture 0x0310:0x4c6: BYTE DIFF (6 UNEXCUSED: 0349, 036E, 0393, 03B8, 03DD, 0402; 5 allowlisted; regs: IX)
+  - DEVNX2 capture 0x0310:0x4b1: BYTE DIFF (5 UNEXCUSED: 0349, 036E, 0393, 03B8, 03DD; 4 allowlisted; regs: DE, IX)
+  - DEVNX4 capture 0x0210:0x36: BYTE DIFF (1 UNEXCUSED: 023A; regs: AF, BC, DE, IX, IY)
+  - DEVNX5 capture 0x0210:0xF9: BYTE DIFF (11 UNEXCUSED: 0211, 0229, 023D, 0255, 026D, 0285, 029D, 02B5 (+3 more); regs: AF, IX, IY)
+  - BDOSX3 capture 0x03b0:0x125: BYTE DIFF (59 byte(s); only 48 enumerated by the probe — too large to allowlist-verify, treated as real; regs: IY)
+  - BDOSX4 capture 0x01c5:0x80: BYTE DIFF (44 UNEXCUSED: 01C7, 01C8, 01C9, 01CA, 01CB, 01D0, 01D1, 01D2 (+36 more); regs: AF, BC, DE, IY)
+  - BDOSXS capture 0x0340:0x51: BYTE DIFF (18 UNEXCUSED: 0348, 0371, 0372, 0373, 0374, 0375, 0376, 0377 (+10 more); regs: AF, BC, DE, HL, IX, IY)
+  - BDOSXE capture 0x023d:0x52: BYTE DIFF (5 UNEXCUSED: 023F, 0240, 0241, 0242, 0243; regs: AF, IY)
+  - BDOSXE-R capture 0x023d:0x52: BYTE DIFF (5 UNEXCUSED: 023F, 0240, 0241, 0242, 0243; regs: AF, IY)
+  - BDOSXW capture 0x02ec:0x5a: BYTE DIFF (10 UNEXCUSED: 02EE, 02EF, 02F1, 02F2, 02F7, 02F9, 02FE, 02FF (+2 more); regs: AF, IY)
+  - BDOSXM capture 0x0340:0x141f: BYTE DIFF (235 byte(s); only 48 enumerated by the probe — too large to allowlist-verify, treated as real; regs: AF)
+  - BDOSXG-TWICE capture 0x029d:0x46: BYTE DIFF (12 UNEXCUSED: 029F, 02A0, 02A1, 02A2, 02A3, 02A8, 02A9, 02AA (+4 more); regs: IY)
+  - BDOSXG-WRBLK capture 0x029d:0x46: BYTE DIFF (10 UNEXCUSED: 029F, 02A0, 02A1, 02A2, 02A3, 02A8, 02A9, 02AA (+2 more); regs: AF, IY)
+  - BDOSXG-WRRND capture 0x029d:0x46: BYTE DIFF (10 UNEXCUSED: 029F, 02A0, 02A1, 02A2, 02A3, 02A8, 02A9, 02AA (+2 more); regs: AF, IY)
+  - BDOSXG-GROW capture 0x029d:0x46: BYTE DIFF (10 UNEXCUSED: 029F, 02A0, 02A1, 02A2, 02A3, 02A8, 02A9, 02AA (+2 more); regs: AF, IY)
+  - BDOSXL capture 0x0a10:0x135: BYTE DIFF (8 UNEXCUSED: 0A12, 0A9F, 0AA1, 0AA3, 0AA7, 0AA9, 0ABD, 0B43; regs: AF)
+  - BDOSX5: build error
+  - BDOSX6 capture 0x0207:0x69: BYTE DIFF (13 UNEXCUSED: 022E, 022F, 0231, 0232, 023F, 0240, 0241, 0247 (+5 more); regs: BC, DE, HL, IY)
+  - BDOSX7 capture 0x01b8:0x65: BYTE DIFF (12 UNEXCUSED: 01DF, 01E0, 01E1, 01E2, 01E7, 01E8, 01EA, 01EB (+4 more); 2 allowlisted; regs: BC, DE, HL, IY)
+  - BDOSX8 capture 0x01ab:0xca: BYTE DIFF (30 UNEXCUSED: 01D2, 01D3, 01D4, 01D5, 01D6, 01DB, 01DD, 01E3 (+22 more); regs: BC, IY)
+  - BDOSX9 capture 0x0400:0x118: BYTE DIFF (20 UNEXCUSED: 0422, 0423, 0424, 0425, 0426, 042A, 042B, 042C (+12 more); regs: IY)
+
+## Microsoft MSXDOS.SYS 1.03 + zerobas-dos COMMAND.COM (BDOSX5 builds after its dummy names were widened)
+===== BDOSX acceptance: 48/53 gated differentials converged (1 screen skipped) =====
+  - DEVNX capture 0x0310:0x4c6: BYTE DIFF (6 UNEXCUSED: 0349, 036E, 0393, 03B8, 03DD, 0402; 5 allowlisted; regs: IX)
+  - DEVNX2 capture 0x0310:0x4b1: BYTE DIFF (5 UNEXCUSED: 0349, 036E, 0393, 03B8, 03DD; 4 allowlisted; regs: IX)
+  - DEVNX4 capture 0x0210:0x36: BYTE DIFF (1 UNEXCUSED: 023A; regs: AF, IX)
+  - DEVNX5 capture 0x0210:0xF9: BYTE DIFF (9 UNEXCUSED: 023D, 0255, 026D, 0285, 029D, 02B5, 02CD, 02E5 (+1 more); regs: AF, IX)
+  - BDOSXS capture 0x0340:0x51: BYTE DIFF (15 UNEXCUSED: 0348, 0371, 0372, 0373, 0374, 0375, 0376, 0377 (+7 more); regs: AF, HL, IX, IY)
+
+## Microsoft MSX-DOS 1.03 + COMMAND.COM 1.11
+===== BDOSX acceptance: 53/53 gated differentials converged (1 screen skipped) =====
+
+## BDOSX4 (FMAKE, then 12 WRSEQ on a full disk, FCLOSE): records of 8 bytes, fn A B C D E H L
+## zerobas-dos 1.0 on both machines
+  head stock: 16 00 FF FA DC 7A FF 00 15 01 00 00 00 00 00 01 15 01 00 00 00 00 00 01 ...
+  head ours : 16 00 00 07 05 00 00 00 15 01 00 01 02 CB 00 01 15 01 00 01 02 CB 00 01 ...
+## Microsoft MSXDOS.SYS 1.03 + zerobas-dos COMMAND.COM on both machines
+  head stock: 16 00 00 00 01 C0 00 00 15 01 00 00 01 C1 00 01 15 01 00 00 01 C1 00 01 ...
+  head ours : 16 00 00 00 01 C0 00 00 15 01 00 00 01 C1 00 01 15 01 00 00 01 C1 00 01 ...
+  memory 0x01c5+128: 0 of 128 bytes differ

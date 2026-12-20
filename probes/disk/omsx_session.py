@@ -39,6 +39,7 @@ import os as _zbo, sys as _zbs  # noqa: E402
 _zbs.path.insert(0, _zbo.path.join(_zbo.path.dirname(
     _zbo.path.dirname(_zbo.path.abspath(__file__))), "lib"))
 import omsx_preflight  # noqa: E402
+import probe_tmp  # noqa: E402,F401  (temp files under the probe temp root, so a recorded run keys by content)
 
 DEFAULT_OPENMSX = omsx_preflight.find_omsx()
 # "ours" = our disk ROM under a host BIOS. Default host is the CF-3300 (the oracle:
@@ -50,6 +51,29 @@ DEFAULT_OPENMSX = omsx_preflight.find_omsx()
 # fixed stock oracle).
 OURS_MACHINE = os.environ.get("ZEROBAS_OURS_MACHINE", "National_CF-3300_ZEROBASDISK")
 STOCK_MACHINE = "National_CF-3300"
+
+# The MSX-DOS 1 disk the DOS-booting probes copy and boot. Locally that is Microsoft's MSX-DOS 1.03 (test.dsk);
+# ZEROBAS_DOS_DISK names another, such as zerobas-dos's boot disk (`make zerobas-dos-disk`), which holds no Microsoft
+# code and is the one CI boots.
+DOS_DISK = os.environ.get("ZEROBAS_DOS_DISK") or os.path.expanduser("~/Documents/msx/msx/disks/test.dsk")
+
+
+def dos_disk() -> str:
+    """DOS_DISK, refused when answers are being recorded on any disk but the pinned zerobas-dos image: a recorded run
+    can store the disk image it wrote back, and tests/recorded/ is published, so Microsoft's DOS files must never
+    reach it."""
+    import recorded
+    if recorded.mode() == "record":
+        import hashlib
+        pin = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))),
+                           "tools", "zerobas-dos.pin")
+        want = [ln.split()[1] for ln in open(pin) if ln.startswith("dsk_sha1 ")][0]
+        got = hashlib.sha1(open(DOS_DISK, "rb").read()).hexdigest() if os.path.isfile(DOS_DISK) else "absent"
+        if got != want:
+            raise SystemExit(f"recorded: answers on an MSX-DOS disk are recorded only on zerobas-dos's boot disk "
+                             f"(tools/zerobas-dos.pin, SHA-1 {want}); {DOS_DISK} is {got}. "
+                             f"Run `make zerobas-dos-disk` and set ZEROBAS_DOS_DISK=build/zerobas-dos-720k.dsk")
+    return DOS_DISK
 
 # Liveness heartbeat (docs/spec-rdblk-anchor-flake.md §4.1). HB_INTERVAL is HOST
 # seconds between beats; STALL_TIMEOUT is how long the beat may stand still before we
@@ -281,9 +305,23 @@ after time {settle + safety:.4f} {{ emit "TIMEOUT-SAFETY"; exit }}
         cmd = [self.openmsx, "-machine", self.machine, "-script", tcl_path]
         if diska_mount:
             cmd += ["-diska", diska_mount]
-        proc = subprocess.Popen(omsx_preflight.guarded(cmd), stdout=subprocess.DEVNULL,
-                                stderr=subprocess.DEVNULL, start_new_session=True)
-        self._wait(proc, timeout, stall_timeout, hbfile)
+        def spawn():
+            proc = subprocess.Popen(omsx_preflight.guarded(cmd), stdout=subprocess.DEVNULL,
+                                    stderr=subprocess.DEVNULL, start_new_session=True)
+            self._wait(proc, timeout, stall_timeout, hbfile)
+            return self.last_kill_reason
+        import recorded
+        if recorded.mode():
+            # A reference machine's run is recorded into tests/recorded/ or replayed from there (probes/lib/recorded.py);
+            # a killed run is never recorded. Outside a recorded mode every run boots, as it always did.
+            import probe_refcache
+            served, _ = probe_refcache.cached_run(cmd, [out], spawn, inouts=[diska_mount] if diska_mount else [],
+                                                  ok=lambda v: v is None)
+            if served:
+                self.last_killed, self.last_kill_reason, self.last_zombie = False, None, False
+                self.last_rc, self.last_wall = 0, 0.0
+        else:
+            spawn()
         lines: list[str] = []
         if os.path.exists(out):
             lines = [l for l in open(out).read().splitlines() if l.strip()]

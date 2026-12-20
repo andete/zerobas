@@ -32,6 +32,7 @@ sys.path.insert(0, HERE)
 sys.path.insert(0, os.path.join(os.path.dirname(HERE), "lib"))
 from disk_bdos_acceptance import DEFAULT_DOS_DISK  # noqa: E402
 import probe_tmp  # noqa: E402
+import recorded  # noqa: E402
 
 CODES = 0x0400
 SECTOR0 = 0x04C0
@@ -53,7 +54,7 @@ def run_choice(c: int, dos_disk: str, work: str) -> bool:
                           "--at", done, "--arm-addr", done, "--arm-check-addr", hex(MARK),
                           "--arm-check-val", "0xA5", "--settle", "300", "--machine", "both",
                           "--mem", f"{CODES:#06x}:0x10C0", "--diska", dsk],
-                         capture_output=True, text=True)
+                         capture_output=True, text=True, env=recorded.child_env())
     txt = cap.stdout + cap.stderr
     if "ALIGNED: both hit" not in txt:
         print(f"  FAIL  choice {c}: a side never reached `done` -- NOTHING WAS MEASURED\n{txt[-1500:]}")
