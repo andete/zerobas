@@ -117,7 +117,9 @@ cr_copy2:                                   ; (cr_copy1's second half, disk/kern
                 jp      fat_dir_patch       ; patch only: close_read writes once (fdu_write)
 ; bb_setrnd -- SETRND from $F37D: the same RR; A = L = $12 there, on all three references
 bb_setrnd:
+                push    de
                 call    setrnd_body
+                pop     ix                  ; the FCB
                 ld      a, (ix+14)
                 rrca
                 and     $80

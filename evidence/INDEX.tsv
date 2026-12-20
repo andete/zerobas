@@ -1594,7 +1594,7 @@ evidence/LP_base.out	8b1d19816e24	evidence/loopprof_host.py			inferred	cite:todo
 evidence/LP_flags.out	63ae81040d4c				unknown	
 evidence/LP_run1.out	63ae81040d4c				unknown	
 evidence/LT_outdlp.out	63ae81040d4c				unknown	
-evidence/MSTATE_cf.out		scratch mount-state script (Disk BASIC on empty720.dsk; diska swapped by the harness): $E590-$E598, drive A's DPB ($F195, 21 B) and $F2B8 read after each step, values only			stated	file
+evidence/MSTATE_cf.out	c78828a2d01d	scratch mount-state script (Disk BASIC on empty720.dsk; diska swapped by the harness): $E590-$E598, drive A's DPB ($F195, 21 B) and $F2B8 read after each step, values only			stated	file
 evidence/NB_after.out	2436f7dbc675				unknown	
 evidence/NL_after.out	b1facf9ce9cf				unknown	
 evidence/ODL_k5.out	df76ec94d5bf				unknown	
@@ -1609,7 +1609,7 @@ evidence/PHYDIO_review1.md	bdc7b881c196				n/a
 evidence/PHYDIO_review3.md	f5b62e04bbf1				n/a	
 evidence/PHYDIO_review4.md	6a5788ca2d95				n/a	
 evidence/PLAYLONG_run1.out	06b43d371893	probes/basic/basic_probe_strtms.py			inferred	cite:sub/playparse.asm
-evidence/RDBLKB_cf.out		probes/disk/build_devnx_disk.py	--asm rdblkb.asm --dos-disk <Microsoft MSX-DOS 1.03 + COMMAND 1.11 disk> --out <dsk>; then the CF-3300 boots <dsk> with a breakpoint at the published DSKIO entry $4010 logging its registers (scratch script), spaces typed every 1.5 s for the swap prompts		stated	file
+evidence/RDBLKB_cf.out	c78828a2d01d	probes/disk/build_devnx_disk.py	--asm rdblkb.asm --dos-disk <Microsoft MSX-DOS 1.03 + COMMAND 1.11 disk> --out <dsk>; then the CF-3300 boots <dsk> with a breakpoint at the published DSKIO entry $4010 logging its registers (scratch script), spaces typed every 1.5 s for the swap prompts		stated	file
 evidence/README.md	62bf6fe9a651				n/a	
 evidence/REFWRITES_union.out	06b43d371893				unknown	
 evidence/REVIEW-m2-gCONV1.md	4734b19d274b				n/a	
@@ -1647,6 +1647,7 @@ evidence/S3_run2.out	ba9ec9e7c4d9				unknown
 evidence/S3_run4.out	ba9ec9e7c4d9				unknown	
 evidence/S3_run5.out	ba9ec9e7c4d9				unknown	
 evidence/S6_tape_parked.ses	0353918fa9b8				unknown	
+evidence/SETRND_exit.out		probes/disk/build_bdosx_disk.py	--dos-disk <DOS disk> --out <dsk>; then each machine boots <dsk> with a breakpoint at the disk ROM's fixed SETRND entry $50C8 logging the registers and ($F306), and one at the return address (the stack's top word) logging them again (scratch script); registers and a work-area cell only		stated	file
 evidence/SMX_d3_400b.out	4eb6be1bf26d	build_dosl_disk.py			stated	file
 evidence/SMX_knife.out	4eb6be1bf26d				unknown	
 evidence/STRPTR_run1.out	43fcb49d71b3				unknown	

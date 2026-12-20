@@ -131,25 +131,36 @@ hkd_num:
 ; RR := 1 + (RS >> 1) x 65536: r0 = 1, r1 = 0, r2..r3 = RS / 2 (only RS's low byte counts, r3 = 0), whatever EX (+12),
 ; CR (+32), +13, +24 or the previous RR, and after any sequential reads. It does not compute the current record (the
 ; CP/M rule).
-; Entry DE = the FCB (the kernel's copy). Exit A = L = $25, H = 0 (the CF-3300's, through MSX-DOS: the dispatcher's
-; value passed through), $F306 cleared.
-; Evidence: evidence/setrnd_probe.py.
+; Entry DE = the FCB (the kernel's copy). Exit as the CF-3300's at its return address, under both Microsoft's and
+; zerobas-dos's MSXDOS.SYS: A as it came in (the $25 a program sees under Microsoft's is its dispatcher's A), F 0,
+; BC 2, DE 0, HL 1, IX and IY kept; $F306 left as it is (a DOS that finds it still set returns HL := B, A).
+; Evidence: evidence/setrnd_probe.py, evidence/SETRND_exit.out.
 setrnd_body:
-                push    de
-                pop     ix
+                push    af                  ; the entry A
                 ; r2 = RS's low byte / 2 and r3 = 0, not the 16-bit RS / 2: on the CF-3300 RS = $0181 / $0200 / $0400 / $1234 / $FFFF give
                 ; r2 = $40 / 0 / 0 / $1A / $7F and r3 = 0 every time.
                 ; Evidence: evidence/setrnd_rs_probe.py.
-                ld      a, (ix+14)
+                ld      hl, 14
+                add     hl, de
+                ld      a, (hl)
                 srl     a                   ; A = RS's low byte / 2
-                ld      (ix+35), a          ; r2
-                ld      hl, 1
-                call    set_rr              ; r0 = 1, r1 = 0
-                call    clr_f306            ; dispatcher-flag rule (A = 0)
-                ; +36 is left alone, as on both references through $F37D and on the CF-3300 through $0005
-                ld      h, a                ; H = $00
-                ld      a, $25              ; A = L = $25 (MSX-DOS's, measured)
-                ld      l, a
+                ld      hl, 33
+                add     hl, de
+                ld      (hl), 1             ; r0 = 1
+                inc     hl
+                ld      (hl), 0             ; r1 = 0
+                inc     hl
+                ld      (hl), a             ; r2
+                ; $F306 is left as it is, and +36 too, as on the CF-3300 (evidence/SETRND_exit.out)
+                xor     a
+                ld      d, a
+                ld      e, a                ; DE = 0
+                inc     a                   ; F = 0
+                ld      h, d
+                ld      l, a                ; HL = 1
+                pop     bc
+                ld      a, b                ; the entry A
+                ld      bc, 2
                 ret
 
 ; --- hk_dskf: DSKF's body, run in the disk ROM ------------------------------

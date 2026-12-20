@@ -14,10 +14,12 @@ In CP/M, SETRND turns the sequential position into a random record number. MSX-D
 | | In | Out |
 |---|---|---|
 | C | $24 | — |
-| DE | an open [FCB](../overview/fcb.md) | kept |
+| DE | an open [FCB](../overview/fcb.md) | 0 |
 | FCB +33..+35 | — | 1 + (record size ÷ 2) × 65536 |
 | FCB +36 | — | left |
-| A | — | $12 (from $F37D) |
+| A | — | $12 (from $F37D); at the kernel entry, as it came in |
+| BC, HL, F | — | at the kernel entry: 2, 1, 0 |
+| $F306 | — | left as it is |
 
 ## Behaviour
 
@@ -27,6 +29,11 @@ an empty file and on a 6-record one. A program that uses SETRND the CP/M way, to
 was reading sequentially, gets record 1.
 
 The DTA is left alone.
+
+At the kernel entry ($50C8) SETRND keeps A as the DOS passed it in, and it leaves $F306 (the DOS's
+"function still running" flag) set. A DOS that finds the flag still set hands the program HL = B, A, so a
+program sees L = A: $25 under Microsoft's MSXDOS.SYS, whose dispatcher enters with A = $25, and 0 under
+zerobas-dos's (evidence/SETRND_exit.out, measured on the CF-3300 under both).
 
 ## Errors
 

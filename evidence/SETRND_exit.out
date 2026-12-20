@@ -1,0 +1,20 @@
+# command: python3 probes/disk/build_bdosx_disk.py --dos-disk <DOS disk> --out <dsk>; then each machine boots <dsk> with a breakpoint at the disk ROM's fixed SETRND entry $50C8 logging the registers and ($F306), and one at the return address (the stack's top word) logging them again (scratch script); registers and a work-area cell only
+# D-DOSCIBDOS: the CF-3300's SETRND keeps A as it came in, returns F 0, BC 2, DE 0, HL 1, IX/IY kept, and leaves $F306 set; a DOS that finds $F306 still set returns HL := B, A (so a program sees L = A).
+# <DOS disk>: Microsoft's MSX-DOS 1.03 + COMMAND 1.11 (not in the repo), and build/zerobas-dos-720k.dsk.
+
+## Microsoft MSX-DOS 1.03 on National_CF-3300
+ENTRY t=16.600 AF=2500 BC=0000 DE=DA40 HL=0000 IX=0358 IY=DA40 SP=DBFE F306=01
+  ret=D88A
+EXIT t=16.600 AF=2500 BC=0002 DE=0000 HL=0001 IX=0358 IY=DA40 SP=DC00 F306=01
+## Microsoft MSX-DOS 1.03 on C-BIOS_MSX1_EU_REPACK_DISK
+ENTRY t=8.075 AF=2500 BC=0000 DE=DA40 HL=0000 IX=0358 IY=DA40 SP=DBFE F306=01
+  ret=D88A
+EXIT t=8.075 AF=2500 BC=0002 DE=0000 HL=0001 IX=0358 IY=DA40 SP=DC00 F306=01
+## zerobas-dos 1.0.1 on National_CF-3300
+ENTRY t=12.318 AF=0044 BC=0000 DE=DC5B HL=0000 IX=0358 IY=DC5B SP=DBFA F306=01
+  ret=D74B
+EXIT t=12.318 AF=0000 BC=0002 DE=0000 HL=0001 IX=0358 IY=DC5B SP=DBFC F306=01
+## zerobas-dos 1.0.1 on C-BIOS_MSX1_EU_REPACK_DISK
+ENTRY t=6.391 AF=0044 BC=0000 DE=DC5B HL=0000 IX=0358 IY=DA40 SP=DBFA F306=01
+  ret=D74B
+EXIT t=6.391 AF=0000 BC=0002 DE=0000 HL=0001 IX=0358 IY=DA40 SP=DBFC F306=01

@@ -1,4 +1,4 @@
-- [ ] **D-DOSCIBDOS — The BDOS exercisers on zerobas-dos: 4 rows differ between the CF-3300 and ours (1.0.1)**
+- [ ] **D-DOSCIBDOS — The BDOS exercisers on zerobas-dos: 3 rows differ between the CF-3300 and ours (1.0.1)**
       🎚️ TIER 2 — bdos-cfhost-acceptance cannot join CI's zerobas-dos suites (D-DOSCI) until the rows agree.
       🤖 **AUTONOMOUS** — the DEVNX rows are fixed (Joost's option 1); the rest is autonomous.
       (Filed 2026-12-20 from D-DOSCI.)
@@ -32,6 +32,10 @@
         DLOC is byte-identical on both disk layouts and gates in the BDOS suite (55/55 on REPACK and NOBASIC). On
         zerobas-dos's disk DEVNX, DEVNX2, DEVNX4 and DEVNX5 now agree: 50/55, left BDOSX, BDOSXS, BDOSXM, BDOSXL
         and LOWSTK (zerobas-dos installs its own $0038 handler, so the row never reaches its anchor there).
+      ✅ **BDOSX FIXED (2026-12-20):** the CF-3300's SETRND keeps A as it came in, leaves $F306 set, and exits BC 2,
+        DE 0, HL 1, F 0 (evidence/SETRND_exit.out); ours cleared $F306 and set A = L = $25, which was Microsoft's
+        dispatcher A seen through its "$F306 still set: HL := B, A" rule. 51/55 on zerobas-dos's disk; left BDOSXS,
+        BDOSXM, BDOSXL (and LOWSTK, which cannot run there).
       📝 **To file:** the DPB's +19/+20 (the FAT buffer pointer): the CF-3300 $E595, ours $FFFF.
       ➡️ **NEXT (1.0.1):** on zerobas-dos's disk, gate DE as the FCB + 37 and leave IX / IY / F out after FCB
         functions (a ZEROBAS_DOS_DISK-aware excuse in disk_bdos_acceptance), then read each row still left: one that
