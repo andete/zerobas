@@ -3138,6 +3138,19 @@ dosdrvbx-acceptance: repack-machine
 ctlout-acceptance: repack-machine
 	python3 -u probes/disk/disk_probe_ctlout.py
 
+# --- command111-acceptance: the MSX-DOS session suites with COMMAND.COM 1.11 (D-COMMAND111) ---
+# MSX-DOS 1.03 with Tim Paterson's COMMAND.COM 1.11, a 360 KB single-sided disk: the version MSX2 machines,
+# external drives and zerobas-dos measure against. Microsoft's files: local only, like test.dsk, never in the repo.
+# fmtdos formats the boot disk, so it takes the choices this medium is: 1 (1 side) and 3 (1 side, double track).
+CMD111_DSK ?= $(HOME)/Documents/msx/msx/disks/msxdos103-cmd111tp.dsk
+.PHONY: command111-acceptance
+command111-acceptance: repack-machine
+	@test -f "$(CMD111_DSK)" || { echo "command111-acceptance: no COMMAND 1.11 disk at $(CMD111_DSK) (set CMD111_DSK)"; exit 2; }
+	ZEROBAS_DOS_DISK="$(CMD111_DSK)" python3 -u probes/disk/disk_probe_dossession.py "$(CMD111_DSK)"
+	ZEROBAS_DOS_DISK="$(CMD111_DSK)" python3 -u probes/disk/disk_probe_ctlout.py
+	ZEROBAS_DOS_DISK="$(CMD111_DSK)" python3 -u probes/disk/disk_probe_dosdrvbx.py
+	ZEROBAS_OURS_MACHINE=$(REPACK_MACHINE) python3 -u probes/disk/fmtdos_acceptance.py --dos-disk "$(CMD111_DSK)" --choices 1,3
+
 # --- zerobas-dos-acceptance: the MSX-DOS suites on zerobas-dos's boot disk, which holds no Microsoft code (D-DOSCI) ---
 # zerobas-dos (https://github.com/andete/zerobas-dos, BSD-2-Clause) is an open-source MSXDOS.SYS and COMMAND.COM.
 # build/zerobas-dos-720k.dsk is its release image, fetched and hash-checked against tools/zerobas-dos.pin. The six

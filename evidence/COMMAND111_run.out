@@ -1,0 +1,61 @@
+# command: make command111-acceptance   (CMD111_DSK = MSX-DOS 1.03 + COMMAND.COM 1.11, Tim Paterson's, SHA-1 af5f2ef3...; local only)
+# D-COMMAND111: the four MSX-DOS session suites with COMMAND 1.11 on the CF-3300 and ours. Verdict lines only:
+# the screens and DIR listings of a Microsoft disk stay out of the repo.
+ROW boot      '(wait)'                                 differs (the start-up screen: scored by dosmode-acceptance)
+ROW date      ''                                       differs (the start-up screen: scored by dosmode-acceptance)
+ROW mode      'MODE 40'                                SAME
+ROW dir       'DIR'                                    SAME
+ROW dirw      'DIR /W'                                 SAME
+ROW type      'TYPE HELLO.TXT'                         SAME
+ROW copy      'COPY HELLO.TXT COPY1.TXT'               SAME
+ROW dircopy   'DIR COPY1.TXT'                          SAME
+ROW ren       'REN COPY1.TXT COPY2.TXT'                SAME
+ROW dirren    'DIR COPY?.TXT'                          SAME
+ROW concat    'COPY HELLO.TXT+HELLO.TXT CAT.TXT'       SAME
+ROW typecat   'TYPE CAT.TXT'                           SAME
+ROW copyconout 'COPY HELLO.TXT CON'                     SAME
+ROW copynul   'COPY HELLO.TXT NUL'                     SAME
+ROW copyconin 'COPY CON TYPED.TXT'                     SAME
+ROW conline   'TYPED LINE ONE'                         SAME
+ROW conend    '^Z'                                     SAME
+ROW typetyped 'TYPE TYPED.TXT'                         SAME
+ROW del       'DEL COPY2.TXT'                          SAME
+ROW dirdel    'DIR COPY?.TXT'                          SAME
+ROW delnone   'DEL NOSUCH.TXT'                         SAME
+ROW typenone  'TYPE NOSUCH.TXT'                        SAME
+ROW verify    'VERIFY ON'                              SAME
+ROW datecmd   'DATE'                                   SAME
+ROW dateset   '87-11-23'                               SAME
+ROW rem       'REM A REMARK'                           SAME
+ROW bad       'NOSUCHCMD'                              SAME
+ROW p1ram     'P1TEST'                                 SAME
+ROW bigcopy   'COPY BIGSRC.DAT BIG.ROM'                SAME
+ROW bigdir    'DIR BIG.ROM'                            SAME
+ROW basic     'BASIC'                                  printed (Disk BASIC's banner: zerobas's own by design; the next row is scored)
+ROW basicmem  'PRINT "M";HEX$(PEEK(&HFC4A)+256*PEEK(&HFC4B));FRE(0);FRE("")' SAME (values ['DE77', '23430', '200'])
+ROW disk      (the directory and file bytes after)     SAME
+ROW bigbytes  CF BIG.ROM ('size=57344', 'sha1=b54642001399') vs BIGSRC.DAT ('size=57344', 'sha1=b54642001399')  SAME
+ROW bigbytes  ZB BIG.ROM ('size=57344', 'sha1=b54642001399') vs BIGSRC.DAT ('size=57344', 'sha1=b54642001399')  SAME
+PASS: MSX-DOS commands typed at A> (31/31)
+SAME     ctrlc   CF STOPPED      ZB STOPPED
+SAME     ctrlsx  CF FULL-CLEAN   ZB FULL-CLEAN
+SAME     letter  CF FULL-X       ZB FULL-X
+SAME     stop    CF FULL-CLEAN   ZB FULL-CLEAN
+SAME     stopx   CF FULL-X       ZB FULL-X
+SAME     ctrlstop CF STOPPED      ZB STOPPED
+ctlout: every row SAME
+SAME     dira   CF LISTING    ZB LISTING
+SAME     dirb   CF PROMPT-B   ZB PROMPT-B
+SAME     keyb   CF LISTING    ZB LISTING
+SAME     dira2  CF PROMPT-A   ZB PROMPT-A
+SAME     keya   CF LISTING    ZB LISTING
+dosdrvbx: every row SAME
+  PASS  boot  National_CF-3300               date prompt at t=11.5
+  PASS  boot  C-BIOS_MSX1_EU_REPACK_DISK     date prompt at t=4.3
+  PASS  format c1 National_CF-3300            prompts seen 6/6, Format complete at t=59.3
+  PASS  format c1 C-BIOS_MSX1_EU_REPACK_DISK  prompts seen 6/6, Format complete at t=24.8
+  PASS  format: the two formatted images are identical outside the boot code
+  PASS  format c3 National_CF-3300            prompts seen 6/6, Format complete at t=104.3
+  PASS  format c3 C-BIOS_MSX1_EU_REPACK_DISK  prompts seen 6/6, Format complete at t=40.5
+  PASS  format: the two formatted images are identical outside the boot code
+===== fmtdos-acceptance: 3/3 rows PASS =====

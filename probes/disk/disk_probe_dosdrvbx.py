@@ -39,7 +39,7 @@ MACHINES = (("CF", "National_CF-3300"), ("ZB", os.environ.get("DOSSESSION_ZB_MAC
 def run(machine):
     td = tempfile.mkdtemp(prefix="dosdrvbx_")
     dsk = os.path.join(td, "d.dsk")
-    subprocess.run(["cp", os.path.expanduser("~/Documents/msx/msx/disks/test.dsk"), dsk], check=True)
+    subprocess.run(["cp", D.DOS, dsk], check=True)      # the session's DOS disk (ZEROBAS_DOS_DISK picks another)
     out = os.path.join(td, "o.txt")
     tcl = D.tcl(out)
     b = "{" + " ".join(D.NO_PROMPT) + "}"
@@ -63,7 +63,7 @@ def classify(shot):
         return "PROMPT-B"
     if "Insert diskette for drive A:" in tail:
         return "PROMPT-A"
-    if "MSXBUDIC" in tail and rows and rows[-1] == "A>":
+    if "bytes free" in tail and rows and rows[-1] == "A>":     # DIR's summary, under 1.08 and 1.11 alike
         return "LISTING"
     return "OTHER: " + " / ".join(rows[-3:])
 

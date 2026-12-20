@@ -23,6 +23,7 @@ dosctl-acceptance        # MSX-DOS console control keys on the CF-3300
 bufinctl-acceptance      # MSX-DOS buffered input, needs an MSX-DOS disk
 dosmode-acceptance       # MSX-DOS session on the CF-3300
 dossession-acceptance    # MSX-DOS commands typed at A>
+command111-acceptance    # the MSX-DOS session suites with COMMAND.COM 1.11 (Microsoft's, local only), not recordable
 bdosunop-acceptance      # MSX-DOS BDOS on the test disk
 bdosf37d-acceptance      # MSX-DOS BDOS entry on a disk, two geometries
 seqwmode-acceptance      # MSX-DOS sequential write on the test disk
