@@ -177,6 +177,11 @@ imf_clean:
                 ld      a, $FF
                 ret
 
+; ff_endslot -- fat_find's end mark: a free slot too (ff_slot), then the not-found exit (disk/fat.asm ff_endmark).
+ff_endslot:
+                call    ff_slot
+                call    dl_here             ; the search stopped at the end mark
+                jp      ff_endmark
                 ds      $4720 - $, $00      ; pad up to the canonical entry
 k_4720:         jp      wrabs_body          ; $4720: BDOS $30 WRABS canonical entry
 ; rnd_parse's float half.

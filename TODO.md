@@ -6,7 +6,7 @@ technical rulings) are in [docs/roadmap.md](docs/roadmap.md); the history in [to
 archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `python3 tools/todo_items.py --new` /
 `--close`; cite an item by its file, never by a line of this page.
 
-## Open (186)
+## Open (185)
 
 ### TIER 1 (17)
 
@@ -28,14 +28,13 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [ ] **D-CARTCLAIM — A cartridge's HIMEM claim is lost at boot: zerobas BASIC puts HIMEM back to $F380** -> [D-CARTCLAIM](todo/open/D-CARTCLAIM.md) <!-- item:open/D-CARTCLAIM -->
 - [ ] **D-BOTTOMIGN — zerobas BASIC ignores BOTTOM: a cartridge's work area sits inside the program text** -> [D-BOTTOMIGN](todo/open/D-BOTTOMIGN.md) <!-- item:open/D-BOTTOMIGN -->
 
-### TIER 2 (6)
+### TIER 2 (5)
 
 - [ ] **D-TESTSTRATEGY — Formalise the test strategy at a high level, then optimise the whole test system** -> [D-TESTSTRATEGY](todo/open/D-TESTSTRATEGY.md) <!-- item:open/D-TESTSTRATEGY -->
 - [ ] **D-SPACETOOL — Z80 space tooling over pasmo: the placer, then one space scout over every image** -> [D-SPACETOOL](todo/open/D-SPACETOOL.md) <!-- item:open/D-SPACETOOL -->
 - [ ] **D-COMMAND111 — Run the MSX-DOS session suites with COMMAND.COM 1.11 too, beside 1.08** -> [D-COMMAND111](todo/open/D-COMMAND111.md) <!-- item:open/D-COMMAND111 -->
 - [ ] **D-ATLASQUOTES — The RAM atlas's file-statement keys were never typed: a bare " ends the Tcl string** -> [D-ATLASQUOTES](todo/open/D-ATLASQUOTES.md) <!-- item:open/D-ATLASQUOTES -->
 - [ ] **D-RTYCNTERR — Under MS-BASIC the disk ROM keeps its disk-error code in $FC9A (RTYCNT)** -> [D-RTYCNTERR](todo/open/D-RTYCNTERR.md) <!-- item:open/D-RTYCNTERR -->
-- [ ] **D-DPBFATPTR — The DPB's +19/+20 (the FAT buffer's address): the CF-3300 $E595, ours $FFFF** -> [D-DPBFATPTR](todo/open/D-DPBFATPTR.md) <!-- item:open/D-DPBFATPTR -->
 
 ### TIER 3 (1)
 
@@ -224,8 +223,9 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [ ] **Standing budget: spend up to 20 B of main page 1 on a measured divergence without asking** -> [X-STANDING-BUDGET-JOOST-2026-09-09](todo/open/X-STANDING-BUDGET-JOOST-2026-09-09.md) <!-- item:open/X-STANDING-BUDGET-JOOST-2026-09-09 -->
 - [ ] **The negative-EXP deviation is wider than §12.9 recorded, and it is deliberate** -> [X-THE-NEGATIVE-EXP-DEVIATION-IS-WIDER](todo/open/X-THE-NEGATIVE-EXP-DEVIATION-IS-WIDER.md) <!-- item:open/X-THE-NEGATIVE-EXP-DEVIATION-IS-WIDER -->
 
-## Done (227)
+## Done (228)
 
+- [x] **D-DPBFATPTR — The DPB's +19/+20 (the FAT buffer's address): the CF-3300 $E595, ours $FFFF** -> [D-DPBFATPTR](todo/done/D-DPBFATPTR.md) <!-- item:done/D-DPBFATPTR -->
 - [x] **D-DOSCIBDOS — The BDOS exercisers on zerobas-dos: every row agrees or is excused, and runs in CI (1.0.1)** -> [D-DOSCIBDOS](todo/done/D-DOSCIBDOS.md) <!-- item:done/D-DOSCIBDOS -->
 - [x] **D-BREGSSTOP — Under Microsoft's MSXDOS.SYS on a C-BIOS host a program's FCB run never returns** -> [D-BREGSSTOP](todo/done/D-BREGSSTOP.md) <!-- item:done/D-BREGSSTOP -->
 - [x] **D-FCACKANAST — FILES wrote $FCAC (KANAST) and $FCAE (FLBMEM) under MS-BASIC: a Japanese MSX2 typed kana** -> [D-FCACKANAST](todo/done/D-FCACKANAST.md) <!-- item:done/D-FCACKANAST -->

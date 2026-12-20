@@ -563,7 +563,7 @@ mi_b:
 mi_mount:
                 jp      fat_mount
 ; dbuf_chk / dbuf_flush / wrseq_flush -- a BDOS WRSEQ's sector is held in FAT_DBUF ($ED95) --
-; DBUF_DIRTY names it -- and written when a write leaves it, at FCLOSE, DSKRST (img_flush), a WRBLK
+; DBUF_HELD / DBUF_TAG name it -- and written when a write leaves it, at FCLOSE, DSKRST (img_flush), a WRBLK
 ; of that whole sector (wh_pre drops it), or when a read needs FAT_DBUF for another sector. WRBLK holds
 ; its part-written sectors and WRRND its record's sector the same way. As the CF-3300
 ; (evidence/AE_wpfile_*.out): one data buffer for all files; directory work and RDABS leave it.
@@ -576,11 +576,11 @@ dbuf_chk:
                 cp      high FAT_DBUF
                 ret     nz
                 push    hl
-                ld      hl, (DBUF_DIRTY)
-                ld      a, h
-                or      l
-                jr      z, dck_go           ; nothing held
-                sbc     hl, de              ; (Cy = 0)
+                ld      a, (DBUF_HELD)
+                dec     a
+                jr      nz, dck_go          ; nothing held
+                ld      hl, (DBUF_TAG)
+                sbc     hl, de              ; (Cy = 0: the `cp` found it equal; `dec` keeps it)
                 jr      nz, dck_flush       ; another sector
                 pop     hl
                 pop     af                  ; read_sector_nh's return: the buffer holds it already
@@ -588,17 +588,17 @@ dbuf_chk:
                 ret
 dck_flush:
                 pop     hl                  ; dbuf_flush keeps HL / DE: the same exit
-; dbuf_flush -- write the held sector, if any (DBUF_DIRTY := 0 first; a failed write is dropped -- the call that
+; dbuf_flush -- write the held sector, if any (DBUF_HELD := 0 first; a failed write is dropped -- the call that
 ; needed the buffer goes on, as after Ignore). Keeps DE, HL; clobbers AF, BC.
 dbuf_flush:
                 push    hl
                 push    de
                 push    bc                  ; WRBLK's loop keeps its chunk in BC across it
-                ld      de, (DBUF_DIRTY)
-                ld      a, d
-                or      e
-                jr      z, dbf_out
-                call    dbuf_drop           ; DBUF_DIRTY := 0 (HL kept; reloaded below)
+                ld      a, (DBUF_HELD)
+                dec     a
+                jr      nz, dbf_out
+                ld      de, (DBUF_TAG)
+                call    dbuf_drop           ; DBUF_HELD := 0 (HL kept; reloaded below)
                 ld      hl, FAT_DBUF
                 call    write_sector
 dbf_out:

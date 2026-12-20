@@ -48,8 +48,8 @@ ig_dpb:
                 dec     hl
 igd_put:
                 ld      (DPBLIST), hl
-                ; Drive A's DPB +19..20 names its FAT buffer, and the list's next word is drive B's DPB, 21 bytes on:
-                ; both written here once, disk or not, as the CF-3300's INIT does (evidence/DPBFATPTR_cf.out).
+                ; Each DPB's +19..20 names its drive's FAT buffer, and the list's next word is drive B's DPB, 21 bytes
+                ; on: all written here once, disk or not, as the CF-3300's INIT does (evidence/DPBFATPTR_cf.out).
                 ld      de, 19
                 add     hl, de
                 ld      (hl), low FAT_IMG
@@ -57,6 +57,11 @@ igd_put:
                 ld      (hl), high FAT_IMG
                 inc     hl
                 ld      (DPBLIST + 2), hl
+                ld      de, 19
+                add     hl, de
+                ld      (hl), low FAT_IMG_B
+                inc     hl
+                ld      (hl), high FAT_IMG_B
                 pop     hl
                 ret
 k56_sep:                                    ; $5604's ten: '"' '.', then the eight shared

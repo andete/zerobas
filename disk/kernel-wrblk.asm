@@ -135,7 +135,7 @@ wl_part:
                 call    dta_chunk           ; SECTOR_BUF + within := the caller's bytes
                 ld      (BDOS_DTA), hl
                 call    rrnd_sector         ; DE = absolute logical sector to persist (Cy = 0: clus_sec's add)
-                ld      (DBUF_DIRTY), de    ; held: a partly written sector waits (dbuf_chk writes it when another is read, FCLOSE's img_flush at the latest)
+                call    dbuf_hold           ; held: a partly written sector waits (dbuf_chk writes it when another is read, FCLOSE's img_flush at the latest)
                 pop     bc
 wl_adv:
                 ld      hl, (WRBLK_REC)
@@ -380,7 +380,7 @@ wroe_have_valid:
 ; sector included (its bytes outside the record stay whatever the disk held). The test is the TARGET's, so a walk of
 ; several steps (an empty file's head walk, an extension's gap) skips the reads of the sectors it passes too. SECTOR_BUF
 ; and DBUF_TAG are left as they are; wrblk_body fills SECTOR_BUF from the DTA (dta_chunk) and writes it (a whole sector
-; in the call, a part-written one held in DBUF_DIRTY); the write's DSKIO clears the tag (dbt_clr) before any transfer,
+; in the call, a part-written one held, dbuf_hold); the write's DSKIO clears the tag (dbt_clr) before any transfer,
 ; so no stale tag outlives the copy.
 ; Out: Cy = 0 positioned (skip), or fat_read_file_sector's.
 wroe_read:

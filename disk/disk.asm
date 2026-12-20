@@ -154,9 +154,6 @@ DISK_BUILD      equ     1   ; D-FATENG Option 2: the shared FAT body
     IF XFER + (xb_end - xb_blk) > $F155                 ; the transfer block within its declared $F0C5..$F154
                 db      DISK_XFER_BLOCK_PAST_F154
     ENDIF
-    IF (DBUF_DIRTY < $F1AA + 19) or (DBUF_DIRTY + 2 > MOTOR_CNT)  ; past drive B's DPB, below the motor count
-                db      DISK_DBUF_DIRTY_OUTSIDE_F1BD_F1BE
-    ENDIF
     ; (FAT_B1 - FAT_B0 = 1, fnc_combine's: gone with both cells, D-COPYSLOW step 3 S1.)
     IF (BDOS_WRCLUS - RDBLK_RECSIZE) or (BDOS_WRBYTES + 4 - BDOS_DIRSEC)  ; S6e: the writer block over RDBLK's
                 db      DISK_WRITER_BLOCK_MUST_OVERLAY_THE_RDBLK_BLOCK

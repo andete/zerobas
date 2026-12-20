@@ -571,7 +571,7 @@ wrrnd_body:
                 call    hl_shr1             ; HL = BDOS_RECIDX * 128
                 call    dta_rec             ; the caller's record -> its place in SECTOR_BUF
                 call    frs_head            ; DE = the sector (srd_pos found it: Cy = 0)
-                ld      (DBUF_DIRTY), de    ; held
+                call    dbuf_hold           ; held
                 push    ix
                 pop     hl
                 call    fcb_mark_written    ; +20..23 date/time, +24's 40h cleared

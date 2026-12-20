@@ -804,21 +804,13 @@ ffds_haveclus:
                 ld      a, (FWR_SECIDX)
                 call    clus_sec            ; DE = sector
     ENDIF
-                ; WRSEQ (wrseq_flush) marks DBUF_DIRTY $FFFF: HOLD the sector instead of
-                ; writing it (as the CF-3300 does), and the buffer's tag names it (srd_load
-                ; serves it from there)
-                ld      hl, (DBUF_DIRTY)
-                inc     hl
-                ld      a, h
-                or      l
+                ; WRSEQ (wrseq_flush) sets DBUF_HELD $FF: HOLD the sector instead of writing it
+                ; (as the CF-3300 does); the buffer's header names it (srd_load serves it from there)
+                ld      a, (DBUF_HELD)
+                inc     a
                 jr      nz, ffds_wr
-                ld      (DBUF_DIRTY), de
-    IF DISK_BUILD
-                call    srd_tag             ; (disk/pageenv.asm)
-    ELSE
-                ld      (DBUF_TAG), de
-    ENDIF
-                jr      ffds_inc            ; (Cy = 0: the `or`)
+                call    dbuf_hold           ; (disk/driver.asm; Cy = 0)
+                jr      ffds_inc
 ffds_wr:
                 ld      hl, FAT_DBUF
                 call    fatprim_write_sector

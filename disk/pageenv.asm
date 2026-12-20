@@ -158,6 +158,16 @@ fdx_end:
                 call    img_flush
                 jp      c, fren_ioerr       ; clr_f306, CF, A = 2
                 jp      fw_hl0              ; $F306 := 0, A = HL = 0
+; dbuf_hold -- the sector DE, written into FAT_DBUF, is held there unwritten: the buffer's header names it (the
+; tag, the drive) and DBUF_HELD := 1, as the CF-3300 (evidence/WSEQHELD_cf.out). Out: Cy = 0; A trashed.
+dbuf_hold:
+                ld      (DBUF_TAG), de
+                ld      a, (DSK_CURDRV)
+                ld      (DBUF_DRV), a
+                ld      a, 1
+                ld      (DBUF_HELD), a
+                or      a
+                ret
                 ds      $41EF - $, $00      ; pad
 k_41EF:                                     ; $41EF: BDOS $0C CPMVER canonical entry
 ; cpmver_body -- BDOS $0C CPMVER. Entered only by `jp` from the BDOS dispatch.

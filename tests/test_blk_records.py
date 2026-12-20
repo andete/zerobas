@@ -32,19 +32,20 @@ DTA_W, DTA_R = 0xC000, 0xC400
 
 
 def held_reads(m, disk):
-    dirty, dbuf = m.addr("DBUF_DIRTY"), m.addr("FAT_DBUF")
+    flag, tag, dbuf = m.addr("DBUF_HELD"), m.addr("DBUF_TAG"), m.addr("FAT_DBUF")
 
     def read_sector(mm):
-        mm.poke(m.addr("DBUF_TAG") + 1, b"\xFF")   # dskio's dbt_clr: every transfer clears the buffer's tag
-        held = mm.peek(dirty, 2)
-        held = held[0] | held[1] << 8
-        if held and mm.cpu.hl == dbuf:
+        if mm.peek(flag, 1)[0] == 1 and mm.cpu.hl == dbuf:
+            held = mm.peek(tag, 2)
+            held = held[0] | held[1] << 8
             if held == mm.cpu.de:
                 mm.cpu.f &= ~0x01        # the buffer holds it already
                 return
             buf, off = disk.region(held)
             buf[off:off + E.SECSIZE] = bytes(mm.peek(dbuf, E.SECSIZE))
-            mm.poke(dirty, bytes(2))
+            mm.poke(flag, b"\x00")
+        if mm.peek(flag, 1)[0] != 1:
+            mm.poke(tag + 1, b"\xFF")   # dskio's dbt_clr: a transfer clears the tag unless a sector is held
         buf, off = disk.region(mm.cpu.de)
         mm.poke(mm.cpu.hl, bytes(buf[off:off + E.SECSIZE]))
         mm.cpu.f &= ~0x01

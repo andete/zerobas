@@ -1,6 +1,6 @@
-- [ ] **D-DPBFATPTR — The DPB's +19/+20 (the FAT buffer's address): the CF-3300 $E595, ours $FFFF**
+- [x] **D-DPBFATPTR — The DPB's +19/+20 (the FAT buffer's address): the CF-3300 $E595, ours $FFFF**
       🎚️ TIER 2 — a DPB word a program can read (GETDPB copies +1..+18 only, but the DPB itself is at $F195 / DPBLIST).
-      🙋 **NEEDS-JOOST** — drive B's word needs DBUF_DIRTY moved off $F1BD (RAM placement); drive A's is done.
+      ✅ **DONE (2026-12-20)** — Joost: follow the reference's buffer header.
       (Filed 2026-12-20, from D-DOSCIBDOS's mount-state snapshots.)
 
       📏 **SEEN (evidence/MSTATE_cf.out):** drive A's DPB +19/+20 reads 95 E5 on the CF-3300 throughout, FF FF on ours.
@@ -17,5 +17,11 @@
         The CF-3300 keeps the held state as a buffer header (evidence/WSEQHELD_cf.out): $F23F-$F240 the data
         buffer's sector (our DBUF_TAG's cell, kept after the write), $F241 the drive, $F242 = 1 while held (our
         W50A9_WRKB, which $50A9 clears). 🙋 Joost: follow that layout, or move DBUF_DIRTY elsewhere.
-      ➡️ **THEN (old plan):** write FAT_IMG / FAT_IMG_B there at the same moment, if the reading supports it; gate it with a DPB
+      ✅ **FIXED (2026-12-20, Joost: follow the reference):** the held write sector is kept as the CF-3300 keeps it,
+        in its data buffer's header -- DBUF_TAG $F23F the sector, DBUF_DRV $F241 the drive, DBUF_HELD $F242 = 1
+        while held (dbuf_hold); the tag survives transfers while a sector is held. DBUF_DIRTY is gone, so drive B's
+        +19..20 = $DF94 is written too: all four DPB values and the held header ($F23C-$F242) match the CF-3300.
+        Left, noted: after the write ours clears the tag's high byte, the CF-3300 keeps the tag; $F243-$F244 reads
+        $F195 on the CF-3300, $FFFF on ours.
+      ➡️ **(old plan):** write FAT_IMG / FAT_IMG_B there at the same moment, if the reading supports it; gate it with a DPB
         row in the BDOS suite.

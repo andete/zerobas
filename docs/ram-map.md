@@ -108,7 +108,6 @@ second one is the question a per-component map cannot answer.
 | `$F0C5` | 144 B | `disk` | `XFER` | the transfer block's copy (xb_inst), per call: $F0C5..$F154, in the per-call transfer area |  |
 | `$F195` | 18 B | `disk` | `DRVA_DPB/INIT_HIMEM` | INIT's (first) claim: the CF-3300's HIMEM at its H.RUNC entry, |  |
 | `$F1AA` |  | `disk` | `W50A9_RET_DE` | DE (= IX) on return: disk work-area pointer |  |
-| `$F1BD` | 2 B | `disk` | `DBUF_DIRTY` | (2) word |  |
 | `$F1BF` | 1 B | `disk` | `MOTOR_CNT` | (1 B) interrupts left until the motor goes off, 0 = none counting (ms_timi); |  |
 | `$F1C0` | 5 B | `disk` | `TIMI_SAVE` | (5 B) H.TIMI as found before this ROM claimed it; ms_timi ends there |  |
 | `$F1C9` |  | `disk` | `RES_PRINT` | resident $-string print routine the kernel CALLs (§8.28) |  |
@@ -117,7 +116,8 @@ second one is the question a per-component map cannot answer.
 | `$F23C` | 1 B | `disk` | `VERIFY_F` | (1 B) a fixed-area byte nothing else writes. BDOS VERIFY: 0 off, else on -- verify_body stores E, INIT clears it, |  |
 | `$F23D` | 2 B | `disk` | `DOS_DTAPTR` | disk work-area current-DTA cache (word, LE) |  |
 | `$F23F` | 2 B | `disk` | `DBUF_TAG` | the logical sector SECTOR_BUF holds, set only by SEQREAD's |  |
-| `$F242` | 1 B | `disk` | `W50A9_WRKB` | the one work-area cell $50A9 clears (semantic: black-box) (1 B) |  |
+| `$F241` | 1 B | `disk` | `DBUF_DRV` | (1 B) the drive of the sector DBUF_TAG names |  |
+| `$F242` | 1 B | `disk` | `DBUF_HELD` | (1 B) 1 = held unwritten; $FF = WRSEQ asks ffds_haveclus to hold; else 0 |  |
 | `$F247` | 1 B | `disk` | `CURDRV_CELL` | current-drive index ($00=A:); read by $50C4 (M18) (1 B) |  |
 | `$F24E` |  | `disk` | `RES_STUBS` | no-op segment-hook stub table base (§8.29) |  |
 | `$F2B8` | 1 B | `disk` | `DIR_LAST/RES_STUBS_END` | one past the last stub ($F2B7); $F2B8+ = kernel data (§8.61) |  |

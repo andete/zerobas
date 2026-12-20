@@ -205,7 +205,6 @@ GETWRK_AREA     equ     $DD0E   ; MSX-DOS work-area base returned by $4030 (the 
 ; IY preserved. The returned pointers address the disk work area the kernel/disk-ROM already built;
 ; this entry only hands them back. We reproduce the observed contract with our own code; the stock's
 ; $472D body is never disassembled.
-W50A9_WRKB      equ     $F242   ; the one work-area cell $50A9 clears (semantic: black-box) (1 B)
 W50A9_RET_DE    equ     $F1AA   ; DE (= IX) on return: disk work-area pointer
 W50A9_RET_HL    equ     $F359   ; HL on return: disk work-area pointer (DRVTBL+$11 region)
 ; --- $F348 DRVTBL: the disk-driver table MSXDOS.SYS dispatches through (§8.22) ---

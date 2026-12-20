@@ -77,9 +77,13 @@ wh_pre:
                 push    hl
                 push    bc
                 call    rrnd_sector         ; DE = the target
-                ld      hl, (DBUF_DIRTY)
+                ld      a, (DBUF_HELD)
+                dec     a                   ; (Cy kept)
+                ld      hl, (DBUF_TAG)
+                jr      nz, whp_fl
                 sbc     hl, de
                 call    z, dbuf_drop        ; the target itself: dropped (then dbuf_flush finds nothing)
+whp_fl:
                 call    dbuf_flush          ; another one: written (keeps BC, DE, HL)
                 pop     bc
                 pop     hl
@@ -303,11 +307,6 @@ ff_resume:
                 push    bc
                 push    hl
                 jp      ff_skip
-; ff_endslot -- fat_find's end mark: a free slot too (ff_slot), then the not-found exit (disk/fat.asm ff_endmark).
-ff_endslot:
-                call    ff_slot
-                call    dl_here             ; the search stopped at the end mark
-                jp      ff_endmark
                 ds      $4E4B - $, $00  ; the $4E4B kernel veneer
                 ret                     ; $4E4B: a COMMAND.COM-load kernel entry, no body: returns at once
 ; --- the $F37D door: a 5-byte CALLF at $F331, as on the CF-3300 (oracle: evidence/door_probe.py; MSX2 TH CALLF) ---
@@ -374,8 +373,8 @@ FMT_BOOTLEN     equ     $ - fmt_boot
 ; rh_init: INIT (disk/init.asm's init_p2): no WRSEQ sector held. Keeps A (INIT's 0 is still needed after
 ; the call). After FMT_BOOTLEN: not part of the boot template.
 rh_init:
-                ld      hl, 0
-                ld      (DBUF_DIRTY), hl
+                ld      hl, DBUF_HELD
+                ld      (hl), 0
                 ret
 ; dpb_boot_b: INIT, right after drive A's GETDPB: drive B's DPB at $F1AA from the same mount -- the
 ; CF-3300 has both DPBs built at boot (dpbb_probe.py: B = A's fields, +0 = 1). One physical drive, so B
@@ -386,10 +385,14 @@ dpb_boot_b:
                 call    dpb_mnt             ; dpb_ptr -> $F1AA, +0 = 1, the encoding; A = 0 back
                 ld      (DSK_CURDRV), a
                 ret
-; dbt_clr: the data buffer's tag := nothing ($FFxx: no logical sector reaches it). The tag names the sector
-; SECTOR_BUF holds for fat_read_file_sector (RDBLK, SEQREAD, LOAD's last sector): called by dskio at every
-; transfer, and by bb_mark, which overwrites SECTOR_BUF with the BASIC-entry trampoline. Trashes A.
+; dbt_clr: the data buffer's tag := nothing ($FFxx: no logical sector reaches it), unless a sector is held there
+; (DBUF_HELD 1: a read into the buffer writes it first, dbuf_chk). The tag names the sector SECTOR_BUF holds for
+; fat_read_file_sector (RDBLK, SEQREAD, LOAD's last sector): called by dskio at every transfer, and by bb_mark,
+; which overwrites SECTOR_BUF with the BASIC-entry trampoline. Trashes AF.
 dbt_clr:
+                ld      a, (DBUF_HELD)
+                dec     a
+                ret     z
                 ld      a, $FF
                 ld      (DBUF_TAG + 1), a
                 ret
@@ -839,7 +842,7 @@ w50a9_stub:
                 call    imf_clean       ; BC kept; A = $FF
                 ld      (DOS_F346), a   ; MSX-DOS has been booted: the CF-3300 reads 255 after it (evidence/f346_run.out)
                 sub     a               ; A=$00, F=$42 (Z+N) -- the exact exit AF
-                ld      (W50A9_WRKB), a ; $F242 := $00  (the only persistent write)
+                ld      (DBUF_HELD), a  ; nothing held (imf_clean wrote it)
                 ld      hl, DOS_SIG     ; MSXDOS.SYS is running: mark MSX-DOS as
                 ld      (BASENT_REQ), hl ; booted (our own cell, not the contract's)
                 ld      de, W50A9_RET_DE ; DE = $F1AA

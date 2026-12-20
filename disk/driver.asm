@@ -371,17 +371,20 @@ f83_tab:
 f83_out:
                 pop     hl
                 ret
-; wrseq_flush -- WRSEQ's fat_flush_data_sector, held: DBUF_DIRTY $FFFF asks ffds_haveclus to keep the sector.
-; Cy = 1 comes only from before that point (no cluster: disk full / the FAT entry), with $FFFF left -- then
-; nothing is held and the tag is stale. Cy kept (dbt_clr and the stores keep the flags); A is bsw_full's to set.
+; wrseq_flush -- WRSEQ's fat_flush_data_sector, held: DBUF_HELD $FF asks ffds_haveclus to keep the sector.
+; Cy = 1 comes only from before that point (no cluster: disk full / the FAT entry), with $FF left -- then
+; nothing is held and the tag is stale. Cy kept; A is bsw_full's to set.
 wrseq_flush:
-                ld      hl, $FFFF
-                ld      (DBUF_DIRTY), hl
+                ld      hl, DBUF_HELD
+                ld      (hl), $FF
                 call    fat_flush_data_sector
                 ret     nc
-                ld      hl, 0
-                ld      (DBUF_DIRTY), hl
-                jp      dbt_clr
+                ld      hl, DBUF_HELD
+                ld      (hl), 0
+                push    af
+                call    dbt_clr
+                pop     af
+                ret
 ; rp_rom -- RES_PRINT's loop ($F1C9's RAM part jumps here with the disk ROM in page 1, kernel-errtext.asm): each byte
 ; of the '$'-terminated string at DE through conout_body, which keeps DE but takes the byte in E.
 rp_rom:
@@ -745,8 +748,7 @@ fdc_seekrdy:
 ; unclosed file's last sector is lost there, as ruled). HL kept.
 dbuf_drop:
                 xor     a
-                ld      (DBUF_DIRTY), a
-                ld      (DBUF_DIRTY+1), a
+                ld      (DBUF_HELD), a
                 ret
                 ds      $461D - $, $00      ; pad up to the pinned $461D FMAKE-worker entry
 k_461D:                                     ; $461D: BDOS $16 FMAKE canonical entry

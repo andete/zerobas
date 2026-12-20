@@ -440,13 +440,14 @@ FWR_DIROFF      equ     BDOS_DIROFF     ; dir entry's offset within it
 WBUF            equ     $EB95   ; write-back FAT/dir sector buffer ($EB95..$ED94) = main FWBUF
 ; "Not yet on disk" is IMG_ST bit 7 for the whole image, written back by img_flush at an
 ; operation's end; nothing defers or holds.
-; DBUF_DIRTY -- the data sector a sequential write
-; (BDOS WRSEQ) left in FAT_DBUF ($ED95) UNWRITTEN, 0 = none (a data sector is never sector 0). The CF-3300 keeps
-; it there until a WRSEQ moves to another sector, any FCLOSE, DSKRST or WRBLK writes it; directory work and RDABS
-; leave it. Zeroed by INIT (rh_init). It lives where both references keep a word they carry across BDOS calls,
-; above drive B's DPB: $EF95-$F194 is the per-call transfer area (disk/docs/overview/ram-sharing.md).
-; Evidence: evidence/AE_wpfile_flushpts.out, evidence/AE_pagecase_persist.out.
-DBUF_DIRTY      equ     $F1BD   ; (2) word
+; The data buffer's header, the CF-3300's (evidence/WSEQHELD_cf.out): DBUF_TAG names the sector FAT_DBUF ($ED95)
+; holds, DBUF_DRV its drive, DBUF_HELD = 1 while that sector is written there but not yet on the disk (a WRSEQ,
+; WRRND or part-sector WRBLK record). The CF-3300 keeps it held until a write moves to another sector, or FCLOSE,
+; DSKRST or a WRBLK of it writes it; directory work and RDABS leave it. dbuf_hold sets all three; INIT (rh_init)
+; and $50A9 clear DBUF_HELD.
+; Evidence: evidence/AE_wpfile_flushpts.out.
+DBUF_DRV        equ     $F241   ; (1 B) the drive of the sector DBUF_TAG names
+DBUF_HELD       equ     $F242   ; (1 B) 1 = held unwritten; $FF = WRSEQ asks ffds_haveclus to hold; else 0
 ; BSAVE / BLOAD (disk/kernel-binio.asm): H.PARD sends the statement back to this ROM after the name.
 BSV_DRV         equ     $EFF2   ; the drive, 0 = the default (1 B)
 BSV_FL          equ     $EFF3   ; bit 0 = ,R; bit 1 = ,S; bit 7 = BSAVE, else BLOAD (1 B)
