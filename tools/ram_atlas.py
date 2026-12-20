@@ -46,7 +46,7 @@ LO, HI = 0xD000, 0xFFFF
 JSON = os.path.join(ROOT, "evidence", "ramatlas.json")
 DOC = os.path.join(ROOT, "docs", "ram-atlas.md")
 DOSDISK = os.path.expanduser("~/Documents/msx/msx/disks/test.dsk")
-DATADISK = os.path.join(ROOT, "disk", "test720.dsk")
+DATADISK = os.path.join(ROOT, "disk", "empty720.dsk")   # no MSXDOS.SYS: boots straight to Disk BASIC
 MOMENTS = ["boot", "INIT", "H.RUNC", "MSX-DOS", "BASIC"]
 
 # (tag, machine, extension, is a reference)
@@ -62,9 +62,11 @@ PROG = r'10 A$=STRING$(50,65):B$=A$+A$:DIM C(20):FOR I=1 TO 20:C(I)=I:NEXT:GOSUB
 FILEOPS = r'OPEN"Y.TXT"FOR OUTPUT AS 1:PRINT#1,"A":CLOSE\rFILES\r'
 # scenario: (disk, seconds, [(time, keys)], the time of the BASIC marker or None)
 SCENARIOS = {
-    "dos": (DOSDISK, 70, [(16, r"\r"), (21, r"DIR MSXDOS.SYS\r"), (26, r"COPY MSXDOS.SYS X.SYS\r"),
-                          (32, r"BASIC\r"), (44, FILEOPS), (52, PROG)], 32),
-    "basic": (DATADISK, 45, [(10, r"\r"), (16, FILEOPS), (24, PROG)], 10),
+    # BASIC at 40 s: the CF-3300's COPY (VERIFY on from its boot) is still writing at 32 s and eats the keys
+    "dos": (DOSDISK, 76, [(16, r"\r"), (21, r"DIR MSXDOS.SYS\r"), (26, r"COPY MSXDOS.SYS X.SYS\r"),
+                          (40, r"BASIC\r"), (50, FILEOPS), (58, PROG)], 40),
+    # Enter at 12.5 s: the VG-8020 + HBD-F1 asks for the date with no MSX-DOS on the disk, from ~10.7 s
+    "basic": (DATADISK, 45, [(12.5, r"\r"), (16, FILEOPS), (24, PROG)], 12.5),
     "plain": (None, 30, [(10, PROG)], 8),
 }
 
@@ -106,9 +108,16 @@ after time @SECS@ {
 """
 
 
+def has_file(dsk, name):
+    """The 8.3 name is in the root directory (sectors 7-13 of a 720 KB disk; 5-11 of a 360 KB one: both read)."""
+    d = open(dsk, "rb").read()
+    return any(d[i:i + 11] == name for i in range(5 * 512, 14 * 512, 32))
+
+
 def run_one(tag, machine, ext, scen):
     disk, secs, keys, mark = SCENARIOS[scen]
-    keytcl = "\n".join(f'after time {t} {{ type "{k}" }}' for t, k in keys)
+    # a bare " would end the Tcl string (FILEOPS holds them): escaped, as evidence/sysvarwrites_probe.py does
+    keytcl = "\n".join(f'after time {t} {{ type "{k.replace(chr(34), chr(92) + chr(34))}" }}' for t, k in keys)
     tcl = TCL.replace("@LO@", f"0x{LO:04X}").replace("@HI@", f"0x{HI:04X}").replace("@KEYS@", keytcl)
     tcl = tcl.replace("@MARK@", str(mark if mark else secs + 1)).replace("@SECS@", str(secs))
     path = probe_tmp.tmp(f"ramatlas_{tag}_{scen}.tcl")
@@ -126,6 +135,8 @@ def run_one(tag, machine, ext, scen):
                    stderr=subprocess.DEVNULL, timeout=1800)
     if not os.path.exists(log):
         raise SystemExit(f"ram_atlas: NO READING from {tag} {scen} -- refusing to write a partial atlas")
+    if disk and FILEOPS in [k for _, k in keys] and not has_file(dsk, b"Y       TXT"):
+        raise SystemExit(f"ram_atlas: {tag} {scen}: no Y.TXT on the disk -- the typed file steps never ran")
     out = {}
     for ln in open(log):
         a, m, w = ln.split()
