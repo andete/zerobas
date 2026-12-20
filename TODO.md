@@ -6,7 +6,7 @@ technical rulings) are in [docs/roadmap.md](docs/roadmap.md); the history in [to
 archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `python3 tools/todo_items.py --new` /
 `--close`; cite an item by its file, never by a line of this page.
 
-## Open (185)
+## Open (184)
 
 ### TIER 1 (17)
 
@@ -38,7 +38,7 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 
 - [ ] **D-DOSSHAREISR — Could zerobas-dos use the disk ROM's $0038 handler instead of its own?** -> [D-DOSSHAREISR](todo/open/D-DOSSHAREISR.md) <!-- item:open/D-DOSSHAREISR -->
 
-### TIER 4 (9)
+### TIER 4 (8)
 
 - [ ] **Compare RAM usage against the reference, cell by cell, over the whole RAM map** -> [X-COMPARE-RAM-USAGE-AGAINST-THE-REFERENCE](todo/open/X-COMPARE-RAM-USAGE-AGAINST-THE-REFERENCE.md) <!-- item:open/X-COMPARE-RAM-USAGE-AGAINST-THE-REFERENCE -->
 - [ ] **D-BOOTCELLS — After power-on, FRETOP and about 20 more system cells differ from the VG-8020's** -> [D-BOOTCELLS](todo/open/D-BOOTCELLS.md) <!-- item:open/D-BOOTCELLS -->
@@ -46,7 +46,6 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [ ] **D-RAMATLAS — A generated, measured atlas of high RAM ($D000-$FFFF): who claims and writes each range** -> [D-RAMATLAS](todo/open/D-RAMATLAS.md) <!-- item:open/D-RAMATLAS -->
 - [ ] **D-CBIOS033PIN — Move the C-BIOS pin from c0c0b31 (prepare-0.33) to the 0.33 release (980fd2c)** -> [D-CBIOS033PIN](todo/open/D-CBIOS033PIN.md) <!-- item:open/D-CBIOS033PIN -->
 - [ ] **D-STRPTRDAC — The reference keeps the current string result at DAC+2; zerobas keeps STRPTR apart** -> [D-STRPTRDAC](todo/open/D-STRPTRDAC.md) <!-- item:open/D-STRPTRDAC -->
-- [ ] **D-CFNODISKHIMEM — The CF-3300 with our disk ROM and no disk keeps HIMEM $F380; its own ROM lowers it** -> [D-CFNODISKHIMEM](todo/open/D-CFNODISKHIMEM.md) <!-- item:open/D-CFNODISKHIMEM -->
 - [ ] **D-FILECELLS — Disk BASIC's file statements keep their per-call state in other cells than both references** -> [D-FILECELLS](todo/open/D-FILECELLS.md) <!-- item:open/D-FILECELLS -->
 - [ ] **D-FMTSS — A two-sided FORMAT on a single-sided image: the CF-3300 says "Disk error", ours "Format complete"** -> [D-FMTSS](todo/open/D-FMTSS.md) <!-- item:open/D-FMTSS -->
 
@@ -223,8 +222,9 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [ ] **Standing budget: spend up to 20 B of main page 1 on a measured divergence without asking** -> [X-STANDING-BUDGET-JOOST-2026-09-09](todo/open/X-STANDING-BUDGET-JOOST-2026-09-09.md) <!-- item:open/X-STANDING-BUDGET-JOOST-2026-09-09 -->
 - [ ] **The negative-EXP deviation is wider than §12.9 recorded, and it is deliberate** -> [X-THE-NEGATIVE-EXP-DEVIATION-IS-WIDER](todo/open/X-THE-NEGATIVE-EXP-DEVIATION-IS-WIDER.md) <!-- item:open/X-THE-NEGATIVE-EXP-DEVIATION-IS-WIDER -->
 
-## Done (230)
+## Done (231)
 
+- [x] **D-CFNODISKHIMEM — The CF-3300 with our disk ROM and no disk keeps HIMEM $F380; its own ROM lowers it** -> [D-CFNODISKHIMEM](todo/done/D-CFNODISKHIMEM.md) <!-- item:done/D-CFNODISKHIMEM -->
 - [x] **D-COMMAND111 — Run the MSX-DOS session suites with COMMAND.COM 1.11 too, beside 1.08** -> [D-COMMAND111](todo/done/D-COMMAND111.md) <!-- item:done/D-COMMAND111 -->
 - [x] **D-ATLASQUOTES — The RAM atlas's file-statement keys were never typed: a bare " ends the Tcl string** -> [D-ATLASQUOTES](todo/done/D-ATLASQUOTES.md) <!-- item:done/D-ATLASQUOTES -->
 - [x] **D-DPBFATPTR — The DPB's +19/+20 (the FAT buffer's address): the CF-3300 $E595, ours $FFFF** -> [D-DPBFATPTR](todo/done/D-DPBFATPTR.md) <!-- item:done/D-DPBFATPTR -->

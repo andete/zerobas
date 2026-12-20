@@ -75,6 +75,13 @@ init:
                 ; --- capture this ROM's slot byte (A on INIT entry; see header) ---
                 ; Do this FIRST, before anything clobbers A.
                 ld      (HOOK_SLOT), a      ; HOOK_SLOT = our slot byte (e.g. $87 = 3-1)
+                ; DISKVE and BREAKV := 0 before the first disk read (set_ramad's GETDPB): no disk-error handler
+                ; under BASIC, bdos_dskio's key. The CF-3300's INIT zeroes the four cells, and its BIOS leaves $FF
+                ; in all RAM, so a set high byte would send that read's error to a handler at $FFFF.
+                ; Evidence: evidence/CFNODISK_run.out.
+                ld      hl, 0
+                ld      (DISKVE), hl
+                ld      (BREAKV), hl
 
                 ; --- install the hooks this ROM claims -------------------------
                 ; Each is the standard 5-byte CALLF stub `F7 <slot> <lo> <hi> C9`
@@ -120,8 +127,6 @@ install_basic_hooks:
                 call    layout_rebuild
                 ld      hl, FWBUF           ; publish the DSKI$/DSKO$ buffer at the
                 ld      (DSKBUF_PTR), hl    ; cell the MSX idiom PEEKs (disk/docs/hooks/H.DSKI.md)
-                xor     a                   ; no disk-error handler under BASIC:
-                ld      (DISKVE + 1), a     ; bdos_dskio's key
                 ld      hl, H_TIMI          ; H.TIMI as found: ms_timi ends by running it
                 ld      de, TIMI_SAVE
                 ld      bc, 5

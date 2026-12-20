@@ -1464,6 +1464,7 @@ evidence/CASTRACE_LEAD_run3.out	fbeed94545fe				unknown
 evidence/CASTRACE_LEAD_run4.out	fbeed94545fe	evidence/castrace_lead.py			inferred	cite:todo/open/D-TAPEPHASE.md
 evidence/CB_knife.out	3bede087ec4e				unknown	
 evidence/CB_run2.out	3bede087ec4e				unknown	
+evidence/CFNODISK_run.out		openMSX, no disk: National_CF-3300 and National_CF-3300_ZEROBASDISK; Tcl reads $F323-$F326 (DISKVE, BREAKV), HIMEM,			stated	file
 evidence/CK_run1.out	29c6bd334ff4				unknown	
 evidence/CK_run2.out	29c6bd334ff4				unknown	
 evidence/CK_run3.out	29c6bd334ff4				unknown	
@@ -1471,7 +1472,7 @@ evidence/CK_run4.out	29c6bd334ff4				unknown
 evidence/CL_run1.out	034987983f3d				unknown	
 evidence/CL_run3.out	034987983f3d				unknown	
 evidence/CL_run4.out	034987983f3d				unknown	
-evidence/COMMAND111_run.out		make command111-acceptance	(CMD111_DSK = MSX-DOS 1.03 + COMMAND.COM 1.11, Tim Paterson's, SHA-1 af5f2ef3...; local only)		stated	file
+evidence/COMMAND111_run.out	1eb3b9876bc6	make command111-acceptance	(CMD111_DSK = MSX-DOS 1.03 + COMMAND.COM 1.11, Tim Paterson's, SHA-1 af5f2ef3...; local only)		stated	file
 evidence/COPYCON_bdoswatch.out	a00370a80ee9	probes/disk/disk_probe_bdoswatch.py	'COPY CON TYPED.TXT|TYPED LINE ONE|^Z' TYPED		stated	file
 evidence/CRLF5183_regs.out	20c9e09c6237	(a copy of an MSX-DOS 1 disk with AUTOEXEC.BAT = "MODE 32 / COPY AUTOEXEC.BAT X.TXT / VER", made read-only; R typed at 25 s, I at 40 s)		both	stated	file
 evidence/CR_gate.out	634bab2230b1				unknown	

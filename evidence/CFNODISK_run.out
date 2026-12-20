@@ -1,0 +1,32 @@
+# command: openMSX, no disk: National_CF-3300 and National_CF-3300_ZEROBASDISK; Tcl reads $F323-$F326 (DISKVE, BREAKV), HIMEM,
+#          DRVTBL and the text screen at fixed times, a write watchpoint on $F323-$F326 (address, value, time, writer page@slot),
+#          and on ours (our own ROM) breakpoints at bdd_hand and after its handler call. Then python3 -u evidence/initslot_probe.py.
+# D-CFNODISKHIMEM: the CF-3300's BIOS leaves $FF in all RAM; its disk ROM's INIT zeroes $F323-$F326 at 3.80 s, before
+# any disk read. Ours did not write them, so its INIT's first read (set_ramad's GETDPB, no disk: not ready) found
+# DISKVE's high byte $FF -- "a handler is set" -- and called a handler at $FFFF, which answered Abort; Abort jumps to
+# $0000, which at power-on is the BIOS's reset. The machine reset in a loop (4243 bdd_hand calls in 15 s), the banner
+# on screen for ever, HIMEM $F380. C-BIOS's hosts zero RAM, so they never met it.
+
+== before (cbios-disk-rom-7 + D-DPBFATPTR): the stock CF-3300's writes, no disk
+   F323..F326 := 00 then FF   t=0.366  page 0 @ 0     (the BIOS's RAM test)
+   F323..F326 := 00           t=3.801  page 1 @ 3-1   (its disk ROM's INIT)
+   F323 := 5B33, F325 := 5E46 t=9.42   page 1 @ 3-1   (its H.RUNC: DISKVE / BREAKV set)
+   National_CF-3300 t=10        HIMEM DF93  "Enter date" on screen
+   National_CF-3300_ZEROBASDISK HIMEM F380 at 10, 20, 30, 45 s; DISKVE / BREAKV FFFF, never written; banner on screen;
+                                PC in fdc_settle / xb_go; bdd_hand's handler answered C = 02 (Abort)
+
+== after (INIT zeroes DISKVE and BREAKV first)
+   National_CF-3300             t=10/20/30  HIMEM DF93 DISKVE 5B33 BREAKV 5E46 DRVTBL 87 00  "Enter date (年-月-日):"
+   National_CF-3300_ZEROBASDISK t=10/20/30  HIMEM DF93 DISKVE 0000 BREAKV 0000 DRVTBL 87 00  "Enter date (M-D-Y):"
+   (DISKVE 0 under BASIC is ours by design: no disk-error handler there; the prompt's wording is the ruled locale split.)
+
+== evidence/initslot_probe.py after the fix, part 1: no disk, 20 s
+Canon_V-25                         INIT A=3F C=01 IYH=01 | DRVTBL 02 01 HIMEM DF93
+Panasonic_FS-A1                    INIT A=3F C=01 IYH=01 | DRVTBL 02 01 HIMEM DF93
+Philips_NMS_8220                   INIT A=3F C=01 IYH=01 | DRVTBL 02 01 HIMEM DF93
+Philips_VG_8020                    INIT A=01 C=01 IYH=01 | DRVTBL 02 01 HIMEM DF93
+National_CF-3300_ZEROBASDISK       INIT A=87 C=87 IYH=03 | DRVTBL 02 87 HIMEM DF93
+C-BIOS_MSX1_EU_REPACK_DISK         INIT A=87 C=87 IYH=87 | DRVTBL 02 87 HIMEM DF93
+CBIOS2_CUR_MSX2_EU_NOBASIC_DISK    INIT A=87 C=87 IYH=87 | DRVTBL 02 87 HIMEM DF93
+CBIOS2_CUR_MSX2P_EU_NOBASIC_DISK   INIT A=8F C=8F IYH=8F | DRVTBL 02 8F HIMEM DF93
+
