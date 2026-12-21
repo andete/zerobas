@@ -118,7 +118,7 @@ SUBROM_IDX_PING         equ     0
 ; index 18 = fcbname_tenant: build_83_name (basic/bload.asm; see
 ; docs/spec-basic-interrupt-traps.md §10.4). Page 1 because a page-1 tenant cannot reach
 ; the resident upcase, so sub/fcbname.asm inlines a clone. Marshals HL/CF via
-; BN_PTR/BN_STAT. Main-ROM stub: basic/bload.asm `build_83_name` (repack branch). Reached
+; BN_PTR/BN_STAT. Main-ROM stub: basic/bload.asm `build_83_name`. Reached
 ; sub-side by label (sub_p1_table `jp fcbname_tenant`); only the stub computes
 ; IX = SUBROM_ENTRY_BASE_P1 + 3*SUBROM_IDX_FCBNAME.
 ; (SUBROM_IDX_FCBNAME: defined in basic/sysvars.inc)

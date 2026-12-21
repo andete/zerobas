@@ -5,8 +5,8 @@
 array slice behaves byte-for-byte like the stock VG-8020 across the §4.1
 characterization matrix.
 
-Reference: stock Philips_VG_8020 (real MSX-BASIC 1.0). zerobas: the repack build
-(zerobas_MSX1_EU_DISK; arrays are repack-only). Both are driven through the
+Reference: stock Philips_VG_8020 (real MSX-BASIC 1.0). zerobas: zerobas's build
+(zerobas_MSX1_EU_DISK). Both are driven through the
 KEYBUF-injection REPL harness (omsx_repl); each case compares the printed value
 span or the error-message tail. Observed outputs only, no ROM disassembly.
 
@@ -698,7 +698,7 @@ ZBVAL_EXPECT = {
     # succeed.
     "scalar.collision.gc.ok": " 250 / 12345 ",
     # §13a stale-array-element-address rows (zb-only, see the CASES comments
-    # above); observed on the repack build via probes/lib/omsx_repl.py.
+    # above); observed on zerobas's build via probes/lib/omsx_repl.py.
     "scalar.varptr.elem": "-1 ",
     "scalar.varptr.neighbor": " 22 ",
     "strarr.varptr.neighbor": "world",
@@ -716,7 +716,7 @@ ZB_SYNTAX_ERROR = "Syntax error"
 
 # §7 D-2: zb raises this where the reference succeeds (the memory cost of the
 # slice-3 element format). Reference wording, matched against zb's own tail
-# (observed on the repack build, DIM S$(1000)).
+# (observed on zerobas's build, DIM S$(1000)).
 ZB_OOM = "Out of memory"
 
 # Crunch-identity rows (§2): the exact stored-line token bytes. Checked both ways

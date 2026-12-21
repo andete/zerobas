@@ -9,8 +9,7 @@ routines (docs/spec-basic-subrom-mathpack.md §4; sub/lineedit.asm's vars_reset
 call, docs/spec-eviction-g4-space.md §4). Their absolute addresses live in
 build/basic-reloc.sym and shift whenever the page-0 low region changes (any
 edit to basic/float-arith.asm / basic/str-engine.asm / basic/input.asm /
-basic/subromcall.asm / basic/arrays.asm, all assembled below $4000 in the
-repack build). This tool re-extracts exactly the routines the sub-ROM needs
+basic/subromcall.asm / basic/arrays.asm, all assembled below $4000). This tool re-extracts exactly the routines the sub-ROM needs
 from a fresh build/basic-reloc.sym and emits pasmo equates the sub-ROM build
 includes, so a page-0-low shift cannot leave a stale sub.rom calling wrong
 addresses.
@@ -149,9 +148,9 @@ REQUIRED_DISK_RAM = [
                                 # read-only from the disk side
     # The tokenised LOAD loop runs in disk.rom and writes main's program area
     # directly (docs/disk/disk-code-home.md §2); these are what it
-    # touches. TXTBASE/TXTMAX are repack-dependent constants, not sysvars:
+    # touches. TXTBASE/TXTMAX are layout-dependent constants, not sysvars:
     # publishing them here rather than re-declaring them in disk/equates.inc
-    # means a repack that moves the text ceiling cannot leave the loader's bounds
+    # means a layout change that moves the text ceiling cannot leave the loader's bounds
     # check reading the old one, and a hand-copied constant drifts silently
     # where a generated one cannot.
     "DISKOP_ERR",               # the ERR code of the last DSKIO failure. disk.rom's

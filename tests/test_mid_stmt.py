@@ -1,6 +1,6 @@
 # Copyright (c) 2026 Joost Yervante Damad
 # SPDX-License-Identifier: BSD-2-Clause
-"""Unit test: MID$ statement — MID$(A$,n[,m])=B$ (repack build only),
+"""Unit test: MID$ statement — MID$(A$,n[,m])=B$,
 docs/spec-basic-mid-statement.md.
 
 Exercises the in-RAM overwrite math (compute k = min(m|Lb, Lb, La-n+1); copy in
@@ -63,7 +63,7 @@ def run():
     m.poke_w(s["ARYTAB"], 0x9002)
     m.poke(0x9002, b"\x00\x00")
     # Arrays slice-4a (docs/spec-basic-arrays-slice4a-string-heap.md §2/§5):
-    # a repack-build string VALUE lives in the compacting heap; the STRTAB slot
+    # a string VALUE lives in the compacting heap; the STRTAB slot
     # holds a [len:1][ptr:2] descriptor. heap_reset seeds FRETOP (empty heap) +
     # TEMPTOP (empty temp stack) as a real cold boot does, so str_set_key's
     # heap_alloc has somewhere to put A$'s body.

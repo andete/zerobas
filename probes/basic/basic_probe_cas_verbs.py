@@ -26,7 +26,7 @@ cal_getbyte/cal_refill, cas_wbyte/cas_flush_block — so the tests prove the *wi
     since zerobas's subset has no BASIC-level string-length assert). A 2nd read past
     the data hits the Ctrl-Z EOF -> empty string.
 
-Typed harness on the repack machine (zerobas_MSX1_EU_DISK), which carries
+Typed harness on zerobas's machine (zerobas_MSX1_EU_DISK), which carries
 the merged main ROM in slot 0 and its own <CassettePort/>, so no cartridge is
 inserted.
 """
@@ -61,7 +61,7 @@ _zbs.path.insert(0, _zbo.path.join(_zbo.path.dirname(
 import omsx_preflight  # noqa: E402
 
 OMSX = omsx_preflight.find_omsx()
-# The zerobas side runs on the REPACK machine, which carries the merged main ROM
+# The zerobas side runs on zerobas's machine, which carries the merged main ROM
 # in slot 0 and ships its own <CassettePort/>.
 ZB_MACHINE = os.environ.get("ZEROBAS_BASIC_MACHINE") or "zerobas_MSX1_EU_DISK"
 TXTBASE = 0x8001
@@ -83,7 +83,7 @@ def run_typed(cas_path: str, type_cmds: list[tuple[float, str]],
     at emulator keyboard speed; the test then just types RUN). Returns
     (hex_at_cap_addr, witness_byte_or_None).
 
-    machine defaults to ZB_MACHINE (the repack machine, which bakes in the merged
+    machine defaults to ZB_MACHINE (zerobas's machine, which bakes in the merged
     ROM as its slot-0 primary AND ships a <CassettePort/>, so only
     `-cassetteplayer` is passed).
     """

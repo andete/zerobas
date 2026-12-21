@@ -1,6 +1,6 @@
 # Copyright (c) 2026 Joost Yervante Damad
 # SPDX-License-Identifier: BSD-2-Clause
-"""Unit test: BASIC arrays, split design (repack build only): sub/arrays.asm
+"""Unit test: BASIC arrays, split design: sub/arrays.asm
 (the sub-ROM page-0 tenant half) and basic/sysvars.inc's ARY_* param block.
 
 sub/arrays.asm and basic/sysvars.inc ARY_OP..ARY_ERR (the split contract). Cases: ary_find stride

@@ -4,7 +4,7 @@
 
 """Functional string-engine probe (string-engine arc S5).
 
-Boots the merged repack build (relocated BASIC + string engine) as a real MSX main
+Boots the merged build (relocated BASIC + string engine) as a real MSX main
 ROM and drives its live REPL, asserting the eight string verbs and `+` concatenation
 produce the right *screen* output end-to-end -- the behavioural complement to the
 byte-level crunch differential (basic_probe_crunch.py --zb-machine). Where the crunch
@@ -16,8 +16,7 @@ output token (e.g. `[HEL]`) is unambiguous even when the result is a substring o
 echoed source (LEFT$("HELLO",3) -> HEL, a prefix of the echoed "HELLO"). Cases are
 typed in small batches that fit the 40x24 screen, then the VRAM text is scanned once.
 
-Repack-only by construction: the lean 16 KB basic.rom emits these keywords as verbatim
-ASCII and has no engine, so this runs against zerobas_MSX1_EU_DISK (installed by
+This runs against zerobas_MSX1_EU_DISK (installed by
 `make machines`); override with --machine / $ZEROBAS_BASIC_MACHINE.
 
     python3 probes/basic/basic_probe_string.py
@@ -34,8 +33,8 @@ REPO = os.path.dirname(os.path.dirname(HERE))
 sys.path.insert(0, os.path.join(REPO, "probes", "lib"))
 import omsx_repl  # noqa: E402  typing-free KEYBUF-injection REPL driver
 
-# The repack acceptance target (merged main ROM + zerobas-disk); same machine the
-# repack crunch differential and diskbasic-acceptance boot. $ZEROBAS_BASIC_MACHINE
+# zerobas's disk machine (merged main ROM + zerobas-disk); same machine the
+# crunch differential and diskbasic-acceptance boot. $ZEROBAS_BASIC_MACHINE
 # lets the Makefile point the whole string gate at one machine.
 MACHINE = os.environ.get("ZEROBAS_BASIC_MACHINE", "zerobas_MSX1_EU_DISK")
 COLS, ROWS = 40, 24
@@ -91,7 +90,7 @@ CASES = [
     ("hex.depth9",   'A$="X":B$=MID$(A$,1)+(MID$(A$,1)+(MID$(A$,1)+(MID$(A$,1)+(MID$(A$,1)+(MID$(A$,1)+(MID$(A$,1)+(MID$(A$,1)+(MID$(A$,1)+(HEX$(1)))))))))):PRINT "[";LEN(B$);"]"', r"\[\s*10\s*\]"),
     ("hex.depth10",  'A$="X":B$=MID$(A$,1)+(MID$(A$,1)+(MID$(A$,1)+(MID$(A$,1)+(MID$(A$,1)+(MID$(A$,1)+(MID$(A$,1)+(MID$(A$,1)+(MID$(A$,1)+(MID$(A$,1)+(HEX$(1))))))))))):PRINT "[";LEN(B$);"]"', r"String formula too complex"),
     # string-functions slice (spec-basic-string-functions.md §5) -- HEX$/OCT$/
-    # SPACE$/STRING$/INSTR live on the repack build.
+    # SPACE$/STRING$/INSTR live on zerobas's build.
     ("HEX$",          'PRINT "[";HEX$(255);"]"',               r"\[FF\]"),
     ("OCT$",          'PRINT "[";OCT$(8);"]"',                 r"\[10\]"),
     ("SPACE$",        'PRINT "[";SPACE$(3);"]"',                r"\[   \]"),
@@ -112,7 +111,7 @@ def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__,
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--machine", default=MACHINE,
-                    help="repack machine (default $ZEROBAS_BASIC_MACHINE or "
+                    help="zerobas machine (default $ZEROBAS_BASIC_MACHINE or "
                          "zerobas_MSX1_EU_DISK)")
     ap.add_argument("--only", help="run only cases whose label contains this substring")
     ap.add_argument("--boot-per-case", dest="boot_per_case", action="store_true",
@@ -146,7 +145,7 @@ def main() -> int:
                 if row:
                     print(f"        | {row}")
 
-    print("\nALL PASS -- string engine executes correctly on the repack build"
+    print("\nALL PASS -- string engine executes correctly on zerobas's build"
           if ok else "\nSOME FAILED")
     return 0 if ok else 1
 

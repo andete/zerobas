@@ -2514,7 +2514,7 @@ eon_goto:
                 jr      nc,eon_notfound
                 jr      goto_take_bc        ; BC = target; arm GOTOTGT/GOTOFLAG
 
-; eon_gosub (repack: via gosub_push, sharing gosub_stk_over)
+; eon_gosub (via gosub_push, sharing gosub_stk_over)
 eon_notfound:                               ; eon_seek_nth found no Nth entry.
                                             ; Z = the list legitimately ran out;
                                             ; NZ = the sought position held

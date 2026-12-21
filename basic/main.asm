@@ -6,7 +6,7 @@
 ; A clean-room MSX1 BASIC, assembled as one contiguous slot-0 image that starts at
 ; BASIC_ORG in the reclaimed page-0 low region and runs through page 1 (to $7FFF).
 ; `pasmo basic/main.asm` is the whole interpreter build, and the merged main ROM
-; (dist/zerobas-main-eu.ips/.bps) is this image spliced into a repacked C-BIOS. This file
+; (dist/zerobas-main-eu.ips/.bps) is this image spliced into C-BIOS. This file
 ; holds BASIC_ORG, the SUB_BUILD switch, a few small routines in the
 ; low region, and the include list that fixes the order of every other file in
 ; basic/. See README.md and PROVENANCE.md.
@@ -24,11 +24,9 @@
 ; ===========================================================================
 
 ; --- image base --------------------------------------------------------------
-; The C-BIOS repack (docs/spec-cbios-repack-tooling.md) reclaims the end of page 0
-; contiguous below page 1 (from BASIC_ORG up), so BASIC is one image that ends at
-; $7FFF. The interpreter is label-based (docs/cbios-repack-ws2-audit.md), so this
-; org is the only base-dependent site in the source. It is a constant, not a
-; variant selector.
+; C-BIOS's code ends below BASIC_ORG in page 0, so BASIC is one image from BASIC_ORG
+; up to $7FFF. The interpreter is label-based, so this org is the only base-dependent
+; site in the source. It is a constant, not a variant selector.
 ;
 ; Defined before sysvars.inc, which sites the string-engine RAM layout (STRMAX /
 ; STRSCR / the temp ring; see docs/spec-basic-string-engine.md §5).

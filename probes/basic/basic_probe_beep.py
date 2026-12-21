@@ -5,7 +5,7 @@
 (audio arc, close-out; docs/spec-basic-audio-beep.md).
 
 BEEP is a discrete, fire-once tone on PSG channel A. For each case we boot both the
-reference (Philips VG-8020) and the zerobas repack build, sample the 14 PSG registers
+reference (Philips VG-8020) and zerobas, sample the 14 PSG registers
 every VBLANK (VDP.IRQvertical raised edge; probes/lib/psgtrace.py) across the beep, and
 collapse the trace into the (R0, R1, R7, R8) transition sequence -- the tone-A period,
 the mixer, and the channel-A amplitude, the four registers BEEP touches. The onset frame
@@ -30,7 +30,7 @@ import psgtrace  # noqa: E402
 
 REF_MACHINE = "Philips_VG_8020"
 ZB_MACHINE = os.environ.get("ZEROBAS_BASIC_MACHINE", "zerobas_MSX1_EU_DISK")
-# (type-delay, arm) seconds: the repack machine boots slower than the real VG-8020.
+# (type-delay, arm) seconds: zerobas's machine boots slower than the real VG-8020.
 BOOT = {REF_MACHINE: (5.0, 5.05)}
 DEFAULT_BOOT = (9.0, 9.1)
 
@@ -45,7 +45,7 @@ def beep_transitions(machine, stmt, n=700):
     any prior direct PSG write (e.g. `sound 8,10` sets R8 without touching the mixer),
     so the comparison is the beep transient alone and never races on whether a VBLANK
     happened to sample a pre-beep SOUND state (which the faster VG-8020 trace may miss
-    but the slower repack trace may catch)."""
+    but the slower zerobas trace may catch)."""
     tp, arm = BOOT.get(machine, DEFAULT_BOOT)
     out = f"/tmp/beeptrace_{abs(hash((machine, stmt)))}.txt"
     psgtrace.trace(machine, stmt, out, n=n, tp=tp, arm=arm, deadline=max(45, tp + 40))

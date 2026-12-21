@@ -15,7 +15,7 @@
 ;
 ; Marshalling: build_83_name takes HL in and returns HL (advanced) + CF (reject).
 ; subrom_call clobbers all registers and forces CF=0 on return, so both outputs
-; ride through RAM. The resident stub (basic/bload.asm `build_83_name`, repack
+; ride through RAM. The resident stub (basic/bload.asm `build_83_name`,
 ; branch) stores HL -> BN_PTR before the call; this tenant reads BN_PTR into HL,
 ; runs the body, writes the advanced HL back to BN_PTR and the CF result to
 ; BN_STAT (0 = success / 1 = reject); the stub reloads HL <- BN_PTR and `rra`s

@@ -728,7 +728,7 @@ def run_group(side, only, kind, group, out):
     if cfg["diska"]:
         # A /tmp copy, never the committed image: a probe that hands openMSX the
         # repo's own .dsk is one bug away from mutating a committed artifact. The
-        # CF-3300 and the repack machine both boot into Disk BASIC with a drive
+        # CF-3300 and zerobas's machine both boot into Disk BASIC with a drive
         # attached; the tape verbs under test are main-ROM verbs either way.
         if not os.path.exists(TEST_DSK):
             for label, *_ in rows:

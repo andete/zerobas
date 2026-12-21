@@ -4,7 +4,7 @@
 ; detok.inc — the LIST / ASCII-SAVE detokeniser body (token stream -> source text).
 ; ===========================================================================
 ; Shared body of basic/list.asm's detokeniser, kept separate so its placement can be
-; chosen per build (docs/spec-basic-subrom-wave3-detok.md). In the repack build it
+; chosen per build (docs/spec-basic-subrom-wave3-detok.md). In zerobas's build it
 ; lives in sub-ROM page 0 (sub/detok.asm), where `pchar`/`print_string` append to
 ; DETOKBUF, `div10` is a sub-local clone and `kwtable` is the co-located sub copy.
 ; The resident `detok` is a subrom_call stub that drains DETOKBUF through the real
@@ -12,7 +12,7 @@
 ;
 ; The body only issues `call pchar` / `jp print_string` / `call div10` /
 ; `ld ix,kwtable`; each build binds those four symbols. `ln_div_entry` lives here
-; too (used by detok_dec); the repack build keeps a separate resident copy for
+; too (used by detok_dec); zerobas's build keeps a separate resident copy for
 ; list_num and program.asm's line-number printing.
 ;
 ; Clean-room: original code (the reverse of this project's own tokeniser). No
@@ -532,7 +532,7 @@ detok_op:
                 jr      z,dop_div
                 cp      IDIV_TOKEN          ; '\'
                 jr      z,dop_idiv
-                cp      POW_TOKEN           ; '^' (repack build only: docs/spec-basic-mathpack-
+                cp      POW_TOKEN           ; '^' (docs/spec-basic-mathpack-
                 jr      z,dop_pow           ; slice2.md §13.3)
                 cp      GT_TOKEN            ; '>'
                 jr      z,dop_gt

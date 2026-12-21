@@ -267,8 +267,8 @@ extents the standard already fixes would be noise, not rigour.
 | `$F41F` |  | `basic` | `BROM_TEXT/TOKBUF` | 2 B: the cartridge's TEXT word (high 0 = none) |  |
 | `$F421` | 1 B | `basic` | `BROM_SLOT` | 1 B: its slot id |  |
 | `$F459` | 255 B | `disk` | `ED_LINE` | BUFIN builds the line here (in KBUF, idle under MSX-DOS), as the CF-3300 (evidence/AE_buftmpl_watch.out); 255 B max, to BUF $F55E |  |
-| `$F55E` |  | `basic` | `LINEBUF/STRSCR` | repack: ASCII input line = the reference's BUF (LINEMAX B) (1 B) |  |
-| `$F55E` |  | `disk` | `BD_LINE/BUF/LINEBUF/STRSCR` | repack: ASCII input line = the reference's BUF (LINEMAX B) (1 B) |  |
+| `$F55E` |  | `basic` | `LINEBUF/STRSCR` | ASCII input line = the reference's BUF (LINEMAX B) (1 B) |  |
+| `$F55E` |  | `disk` | `BD_LINE/BUF/LINEBUF/STRSCR` | ASCII input line = the reference's BUF (LINEMAX B) (1 B) |  |
 | `$F567` |  | `basic` | `FOR_CUR/GFX_DEXP/PU_FDESC` | [len][ptr] copy for a format that cannot move (3) |  |
 | `$F56A` |  | `basic` | `FOR_LIM/PU_COMMAS/PU_WP` | pu_fmt_int scratch write pointer (2) -- ALIASED by |  |
 | `$F56B` | 1 B | `basic` | `PU_DEC` | PRINT USING `.`: decimal places requested (D-PUDOT) (1) |  |

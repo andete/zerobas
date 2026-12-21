@@ -1998,7 +1998,7 @@ vptr_arr:
                                             ; error (eva_deferred convention; the
                                             ; statement aborts at check_expr_errors)
 vptr_none:
-                jp      ret_de0     ; repack: FPERR already set on every path
+                jp      ret_de0     ; FPERR already set on every path
                                             ; that reaches here (an ary_op0_resolve
                                             ; error), so return the deferred 0 -- no
                                             ; ')' check (it could only raise a masking

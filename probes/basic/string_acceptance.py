@@ -5,7 +5,7 @@
 """string-acceptance -- the standing gate for the string engine (arc S5; string
 comparison S3; string functions S3; INKEY$ S3; MID$ statement S3).
 
-Runs all six halves against the merged repack build (relocated BASIC + string
+Runs all six halves against the merged build (relocated BASIC + string
 engine) and reports one PASS/FAIL:
 
   1. CRUNCH    (basic_probe_crunch.py --zb-machine) -- the string keywords
@@ -32,7 +32,7 @@ engine) and reports one PASS/FAIL:
      the wording divergence; spec-basic-mid-statement.md + spec-basic-str-domain.md).
 
 Together: the keywords crunch like a real MSX ROM *and* execute correctly on the
-build we actually ship. Heavy + oracle-dependent (boots openMSX, needs the repack
+build we actually ship. Heavy + oracle-dependent (boots openMSX, needs the zerobas
 machine from `make machines` and your VG-8020 reference ROM); NOT part of the
 emulator-free `unit-test`. Driven by the Makefile `string-acceptance` target.
 
@@ -58,7 +58,7 @@ STRCMP = os.path.join(HERE, "basic_probe_str_cmp.py")
 STRFN = os.path.join(HERE, "basic_probe_str_fn.py")
 INKEY = os.path.join(HERE, "basic_probe_inkey.py")
 MIDSTMT = os.path.join(HERE, "basic_probe_mid_stmt.py")
-REPACK_MACHINE = "zerobas_MSX1_EU_DISK"
+ZB_MACHINE = "zerobas_MSX1_EU_DISK"
 REF_MACHINE = "Philips_VG_8020"
 
 
@@ -72,27 +72,27 @@ def run(label, argv):
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__,
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--machine", default=REPACK_MACHINE,
-                    help=f"repack acceptance machine (default {REPACK_MACHINE})")
+    ap.add_argument("--machine", default=ZB_MACHINE,
+                    help=f"zerobas machine (default {ZB_MACHINE})")
     ap.add_argument("--ref", default=REF_MACHINE,
                     help=f"reference-BASIC oracle machine (default {REF_MACHINE})")
     ap.add_argument("--full", action="store_true",
-                    help="also re-run the full crunch corpus on the repack build "
+                    help="also re-run the full crunch corpus on zerobas's build "
                          "(exhaustive relocated-kwtable proof; many boots)")
     args = ap.parse_args()
 
-    crunch_ok = run("CRUNCH (8 string keywords, repack vs VG-8020 + §4 table)",
+    crunch_ok = run("CRUNCH (8 string keywords, zerobas vs VG-8020 + §4 table)",
                     [CRUNCH, "--machine", args.ref, "--zb-machine", args.machine]
                     + (["--full"] if args.full else []))
-    exec_ok = run("EXECUTE (verbs + concat, live on the repack build)",
+    exec_ok = run("EXECUTE (verbs + concat, live on zerobas's build)",
                   [STRING, "--machine", args.machine])
-    cmp_ok = run("COMPARE (6 relational operators on strings, repack vs VG-8020)",
+    cmp_ok = run("COMPARE (6 relational operators on strings, zerobas vs VG-8020)",
                  [STRCMP, "--machine", args.ref, "--zb-machine", args.machine])
-    fn_ok = run("FUNCTIONS (HEX$/OCT$/SPACE$/STRING$/INSTR, repack vs VG-8020)",
+    fn_ok = run("FUNCTIONS (HEX$/OCT$/SPACE$/STRING$/INSTR, zerobas vs VG-8020)",
                 [STRFN, "--machine", args.ref, "--zb-machine", args.machine])
-    inkey_ok = run("INKEY$ (keyboard read, empty + injected key, repack vs VG-8020)",
+    inkey_ok = run("INKEY$ (keyboard read, empty + injected key, zerobas vs VG-8020)",
                    [INKEY, "--machine", args.ref, "--zb-machine", args.machine])
-    mid_ok = run("MID$ STATEMENT (in-place overwrite MID$(A$,n,m)=B$, repack vs VG-8020)",
+    mid_ok = run("MID$ STATEMENT (in-place overwrite MID$(A$,n,m)=B$, zerobas vs VG-8020)",
                  [MIDSTMT, "--machine", args.ref, "--zb-machine", args.machine])
 
     ok = crunch_ok and exec_ok and cmp_ok and fn_ok and inkey_ok and mid_ok

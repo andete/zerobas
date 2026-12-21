@@ -108,7 +108,7 @@ contract, no disasm) so the ROM tokenises it with no matrix scan — determinist
   the prompt strings live in one place, `omsx_repl.PROMPTS`).
 
 **Batched delivery is now the default for a whole matrix** (since `5cde8a8` fixed
-`NEW`/`CLEAR` to reset variables + DEFtbl on the repack build — `omsx_repl.py
+`NEW`/`CLEAR` to reset variables + DEFtbl on zerobas's build — `omsx_repl.py
 --selftest <machine>` reports `batching AVAILABLE`). A gate that boots openMSX
 once per case pays the ~0.4 s boot ×N; batching amortises it to one boot for the
 whole matrix (~20× on the float gate). Two entry points build the pattern:

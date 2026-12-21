@@ -1903,7 +1903,7 @@ ccmp_float:
                 ret
 
 ; =============================================================================
-; Signed \ and MOD (repack build only)
+; Signed \ and MOD
 ; =============================================================================
 
 ; --- sdivmod_zerocheck: DE=dividend, BC=divisor -> divisor-0 shared gate. --

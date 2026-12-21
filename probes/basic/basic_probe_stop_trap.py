@@ -4,7 +4,7 @@
 """STOP interrupt-trap acceptance — slice T1 (docs/spec-traps-t1-stop-reslice.md §9.2/§12).
 
 Differential of `ON STOP GOSUB` / `STOP ON|OFF|STOP` against the reference oracle
-Philips VG-8020, alongside the relocated repack build (zerobas_MSX1_EU_DISK,
+Philips VG-8020, alongside zerobas (zerobas_MSX1_EU_DISK,
 overridable via $ZEROBAS_BASIC_MACHINE). Both machines carry BASIC in-ROM, so each
 case is `-machine <name>` only, one boot per case.
 
@@ -428,7 +428,7 @@ def main() -> int:
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--machine", default=REF_MACHINE, help="reference oracle machine")
     ap.add_argument("--zb-machine", dest="zb_machine", default=ZB_MACHINE,
-                    help="zerobas repack machine")
+                    help="zerobas machine")
     ap.add_argument("--only", help="run only cases whose label contains this substring")
     ap.add_argument("--ref-only", action="store_true", help="oracle-lock only")
     ap.add_argument("--trials", type=int, default=2, help="repeats per case (robustness)")

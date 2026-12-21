@@ -37,16 +37,16 @@ CLEARPOOL       equ     1
 G8_RESIDENT     equ     1
 
 ; --- TRAPS_T3: the KEY-trap build gate --------------------------------------
-; A gate rather than a bare `equ`: the parse surface (ex_on_key/ex_key_stmt, in
-; basic/trapstmt.asm) exists only in the repack build, while its two call sites (ex_on's
-; peek in program.asm, ex_key's peek in sub/scrstmt.asm scr_key) are always-assembled
-; page-1 code, so a bare `IF TRAPS_T3` there would reference symbols the disabled
+; A gate rather than a bare `equ`: with the switch off (tools/check_switch_builds.py) the parse
+; surface (ex_on_key/ex_key_stmt, in basic/trapstmt.asm) is left out, while its two call sites
+; (ex_on's peek in program.asm, ex_key's peek in sub/scrstmt.asm scr_key) are always-assembled
+; page-1 code, so a bare `IF TRAPS_T3` there would reference symbols the switched-off
 ; build never assembles. The flag gates that peek and main's ex_on_key stub
 ; (program.asm).
 TRAPS_T3        equ     1
 
 ; --- TRAPS_T4: the SPRITE-trap build gate (docs/spec-traps-t4-sprite.md §7) --
-; Gated for TRAPS_T3's reason: the poll stanza is repack-only while its call sites
+; Gated for TRAPS_T3's reason: the poll stanza is switchable while its call sites
 ; (ex_on's sibling peek, ex_sprite in graphics.asm) are always-assembled page-1 code.
 TRAPS_T4        equ     1
 
@@ -59,7 +59,7 @@ TRAPS_T5        equ     1
 ; Input devices (docs/spec-basic-input-devices.md §3): STICK/STRIG are $FF-prefixed
 ; FUNCTION tokens (selector byte after PEEK_PREFIX), dispatched through expr.asm's
 ; ev_f_ff, so they need no statement token. I1_RESIDENT gates them. PDL ($A4) and PAD
-; ($A5) ride the same repack-only gate as I2_RESIDENT: thin wrappers over the
+; ($A5) ride the I2_RESIDENT gate: thin wrappers over the
 ; C-BIOS's GTPDL/GTPAD.
 I1_RESIDENT     equ     1
 I2_RESIDENT     equ     1

@@ -5,7 +5,7 @@
 """Graphics G1 floor gate — proves the SCREEN-2 geometry engine's architecture.
 
 docs/spec-basic-graphics-g1.md §7. Runs on the shipped merged machine
-(zerobas_MSX1_EU_DISK: merged repack main ROM in slot 0, zerobas-disk in
+(zerobas_MSX1_EU_DISK: merged main ROM in slot 0, zerobas-disk in
 3-1, zerobas-sub in 3-2). The sub-ROM's $0038 (sub_isr, through the BIOS's CLPRIM) lets
 a page-0 tenant run EI.
 

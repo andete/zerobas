@@ -155,8 +155,7 @@ EXPECTED = [
     ('BASE_TOKEN', 'ex_base_assign'),
     ('TIME_TOKEN', 'ex_time_assign'),
     # --- the MISSING class (docs/spec-basic-missing-class.md) ----------------
-    # New statements, not in the old chain, so not recoverable from it. Repack
-    # only, with the rest of the class.
+    # New statements, not in the old chain, so not recoverable from it.
     ('MOTOR_TOKEN', 'ex_motor'),
     ('TRON_TOKEN', 'ex_tron'),
     ('TROFF_TOKEN', 'ex_troff'),

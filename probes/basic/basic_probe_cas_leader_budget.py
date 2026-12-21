@@ -42,7 +42,7 @@ IT IS A THRESHOLD, NOT A BUILD PROPERTY. `store_line`'s insert walk is O(lines)
 per line, so the per-block window cost GROWS with the program already stored --
 which is why `--lines` is the interesting knob and why a green multi-block case
 only proves the fixture was small enough. Measured 2026-07-26: lean cart 20.1 ->
-36.7 ms/line, failing at block 4 of a 90-line program; repack ~2x that per line
+36.7 ms/line, failing at block 4 of a 90-line program; zerobas ~2x that per line
 (23.58 ms in the tokenise CALSLT alone), failing at block 2 of 40 lines.
 
     python3 probes/basic/basic_probe_cas_leader_budget.py --lines 40 --symbols

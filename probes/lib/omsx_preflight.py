@@ -14,7 +14,7 @@ Two cases seen in this tree:
     was deleted, and 32 of 42 gate cases came back `ERR 2`, the signature of
     `INTERVAL` not existing, on a complete implementation.
   * A corpus script ran `rm -rf build && make basic-reloc` and then a probe,
-    before any target had rebuilt the merged repack ROM the machine XML points
+    before any target had rebuilt the merged main ROM the machine XML points
     at. Every row read `<none>` and the gate reported 55 red rows including its
     own controls (docs/spec-basic-dotgaps.md s9.2).
 

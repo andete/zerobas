@@ -151,7 +151,7 @@ def main(argv) -> int:
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--install", action="store_true", help="also copy into openMSX")
     ap.add_argument("--user", default=None, help="openMSX user folder")
-    ap.add_argument("--logo", default=None, help="the C-BIOS logo ROM (default: the repacked one, which holds the boot banner)")
+    ap.add_argument("--logo", default=None, help="the C-BIOS logo ROM (default: the one built with the main ROM, which holds the boot banner)")
     ap.add_argument("--selftest", action="store_true")
     a = ap.parse_args(argv)
     if a.selftest:

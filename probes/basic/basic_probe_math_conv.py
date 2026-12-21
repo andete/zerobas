@@ -37,7 +37,7 @@ Two independent checks, both against the Philips VG-8020 black-box oracle:
    RAW line for a stateful case) and captures the SCREEN 0 bracket span + the
    tail (same technique as basic_probe_float_arith.py). Characterisation mode
    (default) prints the reference's exact output; --zb-machine also runs
-   zerobas (repack build) and asserts equality -- EXCEPT every pure `sqr(x)`
+   zerobas and asserts equality -- EXCEPT every pure `sqr(x)`
    call (SQR_BROAD_XS, ~100 inputs: the 72-input characterization battery +
    ~30 fresh draws spanning every magnitude/decimal shape), which asserts
    zerobas == truth_sqrt14(x) instead of zerobas == reference.
@@ -1285,7 +1285,7 @@ POW_TRUTH_ROWS["-2^.5"] = ("2", "0.5", pow_frac_cap("2", "0.5"), True)
 #     §14.8): pinned to CAPTURED-ZEROBAS (TAN_KNOWN map), NOT truth -- the
 #     near-pi/2 pole and the large-x reduction-accuracy falloff are
 #     documented deviations (the SQR_KNOWN_FLOOR precedent), captured live
-#     against the repack build (this probe's own characterization pass,
+#     against zerobas's build (this probe's own characterization pass,
 #     2026-07-14) rather than asserted against an independent truth oracle
 #     that would need its own (unverified) modelling choices at these
 #     magnitudes.
@@ -1340,7 +1340,7 @@ for _x in TRIG_FLOOR_XS:
     EXPRS = EXPRS + [f"{_fn}({_x})" for _fn in ("sin", "cos", "tan")]
 EXPRS = EXPRS + [f"tan({_x})" for _x in TAN_NEARPI2_XS]
 # Filled from this probe's own --zb-machine characterization run against the
-# repack build (2026-07-14) -- captured-zerobas values, asserted verbatim
+# zerobas (2026-07-14) -- captured-zerobas values, asserted verbatim
 # (never re-derived, never asserted against the reference or a truth
 # oracle): a regression pin, not a correctness proof, per §14.8's own
 # framing ("pin to captured-zerobas ... NOT truth").
@@ -1621,7 +1621,7 @@ def main() -> int:
     ap.add_argument("--machine", default=REF_MACHINE,
                     help=f"reference oracle machine (default {REF_MACHINE})")
     ap.add_argument("--zb-machine", dest="zb_machine",
-                    help="differential mode: also run this repack machine and "
+                    help="differential mode: also run this zerobas machine and "
                          "assert span/tail equality")
     ap.add_argument("--only", help="substring filter on the expression")
     ap.add_argument("--boot-per-case", dest="boot_per_case", action="store_true",

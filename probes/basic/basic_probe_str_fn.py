@@ -15,8 +15,8 @@ Two halves, modelled on basic_probe_str_cmp.py:
    the public MSX-BASIC contract (spec §2) -- the expected value is DERIVED, not
    assumed, exactly like str_cmp's `expected_bits`.
 
-2. ZEROBAS DIFFERENTIAL. Runs the IDENTICAL line on the repack machine
-   (zerobas_MSX1_EU_DISK -- the string engine is repack-only) and asserts
+2. ZEROBAS DIFFERENTIAL. Runs the IDENTICAL line on zerobas's machine
+   (zerobas_MSX1_EU_DISK) and asserts
    zerobas's result equals the reference's.
 
 SPACE$/STRING$ lengths up to STRMAX=255 (basic/sysvars.inc `STRMAX`, the byte
@@ -78,7 +78,7 @@ ZB_MACHINE = os.environ.get("ZEROBAS_BASIC_MACHINE", "zerobas_MSX1_EU_DISK")
 COLS, ROWS = 40, 24
 NLEN = COLS * ROWS
 
-# Arrays slice-4a: the repack build's string length limit is now STRMAX=255
+# Arrays slice-4a: zerobas's build's string length limit is now STRMAX=255
 # (heap-backed strings, basic/sysvars.inc), same as real hardware's own byte-
 # length ceiling -- so the old 64-char own-design clamp is retired, and
 # SPACE$(100)/STRING$(100,c) now yield the full 100 on BOTH machines (no
@@ -206,7 +206,7 @@ def run_line(machine, cart, line, **_):
 # printed brackets wrap across multiple physical VRAM rows. A naive
 # concatenation of full 40-byte rows was tried and rejected: EVERY row (even
 # the boot banner, unrelated to any PRINT) carries a constant per-machine
-# left margin (2 columns on the reference, 1 on the repack machine), and rows
+# left margin (2 columns on the reference, 1 on zerobas's machine), and rows
 # that wrap mid-message also reserve one trailing "avoid a phantom blank
 # line" column that's NEVER part of the printed content -- both artifacts are
 # indistinguishable from genuine SPACE$ output (which is ALSO literal 0x20
@@ -221,7 +221,7 @@ def run_line(machine, cart, line, **_):
 # calibrated once from a run of a KNOWN length chosen to force at least one
 # wrap, then subtracted back out of the real (unknown-until-measured) run.
 # Verified against LEN(STRING$(100,"Z"))=100: this method reproduces exactly 100
-# on the reference and on the repack machine.
+# on the reference and on zerobas's machine.
 CALIB_N = 50  # comfortably forces >=1 wrap on both machines' row widths
 
 
@@ -296,7 +296,7 @@ def main() -> int:
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--machine", default=REF_MACHINE, help="reference machine (built-in BASIC oracle)")
     ap.add_argument("--zb-machine", dest="zb_machine", default=ZB_MACHINE,
-                    help="zerobas repack machine (string engine is repack-only)")
+                    help="zerobas machine")
     ap.add_argument("--only", help="run only cases whose label contains this substring")
     ap.add_argument("--ref-only", action="store_true",
                     help="skip the zerobas side (oracle-lock only)")

@@ -135,7 +135,7 @@ def main() -> int:
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--machine", default=REF_MACHINE, help="reference oracle machine")
     ap.add_argument("--zb-machine", dest="zb_machine", default=ZB_MACHINE,
-                    help="zerobas repack machine")
+                    help="zerobas machine")
     ap.add_argument("--only", help="run only cases whose label contains this substring")
     ap.add_argument("--ref-only", action="store_true", help="oracle-lock only")
     ap.add_argument("--boot-per-case", dest="boot_per_case", action="store_true")

@@ -31,7 +31,7 @@ Group 2c is re-pointed at the refusal below.
 Three test groups:
 
  1. Differential — HIMEM ($FC4A, 2 bytes LE) after `CLEAR 200,&HD000`:
-      reference Philips VG-8020  vs  zerobas (the repack machine).
+      reference Philips VG-8020  vs  zerobas (zerobas's machine).
       Both must store 0x00D0 (LE: 00 D0).
 
  2. Functional (zerobas only) — all four CLEAR forms parse correctly and let
@@ -77,7 +77,7 @@ if not (os.path.sep in OMSX and os.path.isfile(OMSX)):
 
 # Machines
 REF_MACHINE  = "Philips_VG_8020"   # real built-in MSX-BASIC (no --cart)
-# ⚠️ zerobas now runs on the REPACK machine, which carries the merged main ROM in
+# ⚠️ zerobas now runs on zerobas's machine, which carries the merged main ROM in
 # slot 0 -- there is no cartridge to insert. It used to be C-BIOS_MSX1 (or the
 # VG-8020) with the retired lean 16 KB cart in a slot; that build is gone
 # (RETIRE THE LEAN 16 KB CART S3, docs/archive/spec-lean-retire-s3-gates.md).

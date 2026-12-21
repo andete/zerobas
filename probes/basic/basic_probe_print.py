@@ -74,7 +74,7 @@ def run_line(zb, line, base=6.0, tail=8.0):
     pair boots a zerobas machine of its own instead. The cart form is the more controlled
     comparison -- both sides are then the identical VG-8020 and differ only in the
     cartridge -- but it only exists for the LEAN 16 KB build, which is a cartridge. The
-    repack build is a slot-0 32 KB main ROM, so it can only be compared machine-to-machine
+    zerobas is a slot-0 32 KB main ROM, so it can only be compared machine-to-machine
     (S2 of RETIRE THE LEAN 16 KB CART, docs/archive/spec-lean-retire-s2-switch.md)."""
     out_fd, out_path = tempfile.mkstemp(suffix=".txt", prefix="print_cap_")
     os.close(out_fd)
@@ -178,7 +178,7 @@ def main() -> int:
                       help="zerobas openMSX machine (e.g. zerobas_MSX1_EU_DISK)")
     side.add_argument("--cart", metavar="ROM",
                       help="zerobas cartridge inserted into the reference machine "
-                           "(LEAN 16 KB build only -- the repack build is a slot-0 "
+                           "(LEAN 16 KB build only -- zerobas's build is a slot-0 "
                            "main ROM, not a cartridge)")
     args = ap.parse_args()
     zb = ("machine", args.zb_machine) if args.zb_machine else ("cart", args.cart)
@@ -218,7 +218,7 @@ def main() -> int:
     #
     # This was a REPORTED-ONLY "documented divergence" for the lean 16 KB build, whose
     # print_comma_zone tracked the zone width but not the width-wrap and so kept tabbing
-    # on one line. ⚠️ IT IS NO LONGER A DIVERGENCE: measured 2026-07-29 on the repack
+    # on one line. ⚠️ IT IS NO LONGER A DIVERGENCE: measured 2026-07-29 on zerobas
     # build, zerobas wraps the third zone exactly as the reference does, and the stale
     # note printed "divergence present as documented: NO (re-check)" -- a readout still
     # describing a build the project had stopped shipping. Promoted to a real assertion
@@ -233,7 +233,7 @@ def main() -> int:
     print(f"    zerobas  : {zb_blk}")
     check(f"{wrap_line!r}  ref==zerobas (comma width-wrap)", ref_blk == zb_blk,
           "" if ref_blk == zb_blk else
-          "— the RETIRED lean build does not width-wrap; on the repack build this "
+          "— the RETIRED lean build does not width-wrap; on zerobas's build this "
           "converges")
 
     print("\nALL PASS" if ok else "\nSOME FAILED")

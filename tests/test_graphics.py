@@ -1274,7 +1274,7 @@ def run():
           f"sanity: the real (correct) painted set is small/finite ({len(want_b)} "
           f"pts) vs the naive explosion's {BUDGET}+ pushes above")
 
-    # --- resident leaf (repack build, rom_base=$2812) ---
+    # --- resident leaf (resident) ---
     build_reloc()
     mr = Machine(RES_ROM, RES_SYM, rom_base=MAIN_BASE)
     for x, y, want in RANGE_CASES:

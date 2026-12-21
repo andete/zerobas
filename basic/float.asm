@@ -1,4 +1,4 @@
-; float.asm — math float pack: resident half (repack build only, included inside
+; float.asm — math float pack: resident half (included inside
 ; basic/main.asm). See docs/concepts/numbers.md.
 ;
 ; The float literal crunch (tk_float) lives in the sub-ROM (sub/tkfloat.asm), reached by an

@@ -3,7 +3,7 @@
 # SPDX-License-Identifier: BSD-2-Clause
 """FAT-primitive error-disposition gate: the path `diskbasic-acceptance` misses.
 
-The repack build reaches every FAT12 primitive through resident shims that bounce
+zerobas's build reaches every FAT12 primitive through resident shims that bounce
 into the sub-ROM tenant (`fatprim_bounce`, basic/fat.asm) and marshal the
 primitive's disposition back over the DISKOP result block: Cy=1 on a tenant
 error, Cy=0 on success.  Neutering the error tail (`scf` -> `or a`) left

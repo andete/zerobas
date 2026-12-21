@@ -1,8 +1,7 @@
 # Copyright (c) 2026 Joost Yervante Damad
 # SPDX-License-Identifier: BSD-2-Clause
 """Unit test: the interrupt-trap dispatch state machine (basic/traps.asm), no
-emulator paging: a flat host Z80 image of the repack build (rom_base=$2812, so the
-repack-only trap code is present).
+emulator paging: a flat host Z80 image of zerobas's main ROM.
 
 These are the §9.1 host tests of docs/spec-traps-t1-stop-reslice.md: the tri-state,
 auto-STOP, PENDING latch and GSP-match service-stack logic. They poke

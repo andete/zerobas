@@ -11,7 +11,7 @@ fund a LOW-REGION need: free page 1 first, then promote low-region content into
 the space (docs/archive/spec-traps-t3-key.md §7.4).
 
 Promotion is nearly free -- same ROM, same slot, ordinary in-slot calls, and the
-interpreter is 100% label-based (docs/cbios-repack-ws2-audit.md) -- but it is not
+interpreter is 100% label-based -- but it is not
 unconditional. Two callers CANNOT see main page 1, so anything they reach is
 PINNED to the low region:
 

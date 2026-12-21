@@ -1061,7 +1061,7 @@ def verdict(ref_cls: str, ref_txt: str, zb_cls: str, zb_txt: str,
 
 
 def _rom_fingerprint() -> str:
-    """Hash the ROMs the repack machine actually loads, so a report can never be
+    """Hash the ROMs zerobas's machine actually loads, so a report can never be
     silently attributed to a different build. The machine XML points straight at
     build/*.rom in the project tree, so a concurrent `make` in another session
     changes the measurement target mid-flight — this is the tripwire for that."""
@@ -1093,7 +1093,7 @@ def main() -> int:
                          f"{DISK_MACHINE}); the default VG-8020 has no disk ROM, "
                          "so Disk-BASIC verbs would compare machines, not languages")
     ap.add_argument("--zb-machine", dest="zb_machine", required=True,
-                    help="repack machine with BASIC baked into slot 0")
+                    help="zerobas machine with BASIC baked into slot 0")
     ap.add_argument("--only", help="comma-separated word keys to run")
     ap.add_argument("--layer", choices=("crunch", "support", "both"), default="both")
     ap.add_argument("--boot-per-case", dest="boot_per_case", action="store_true",

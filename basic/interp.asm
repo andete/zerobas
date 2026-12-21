@@ -707,7 +707,7 @@ ex_let:
                 or      a
                 jr      nz,ex_let_str       ; string variable -> string assignment
                 call    var_name_key        ; BC = key, HL past the name; (VARTYPE) =
-                                            ; the resolved type (F3, repack only)
+                                            ; the resolved type (F3)
                 ld      a,(hl)
                 cp      '('
                 ; Evidence: docs/archive/spec-basic-arrays.md §9.4, §10.

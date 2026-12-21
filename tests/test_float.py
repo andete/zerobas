@@ -1,7 +1,7 @@
 # Copyright (c) 2026 Joost Yervante Damad
 # SPDX-License-Identifier: BSD-2-Clause
 """Unit test: math float pack slice F1 -- literal crunch + PRINT formatter
-(repack build only), docs/concepts/numbers.md.
+docs/concepts/numbers.md.
 
 Mirrors tests/test_mid_stmt.py's pattern: assembles basic/main-reloc.asm
 (ROM_BASE=$2812; the lean 16 KB build has no float pack, gated out byte-

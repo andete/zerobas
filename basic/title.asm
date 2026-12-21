@@ -13,7 +13,7 @@
 ; The body (show_title + banner_text) lives in basic/title-body.inc, which
 ; sub/title.asm includes.
 
-; --- repack: show_title is a sub-ROM PAGE-1 tenant --------------------------
+; --- show_title is a sub-ROM PAGE-1 tenant ----------------------------------
 ; docs/spec-basic-input-devices.md §9.5.
 ;
 ; No arguments, no return value, no RAM state, so this stub is the whole

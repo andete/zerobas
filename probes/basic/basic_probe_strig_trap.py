@@ -4,7 +4,7 @@
 """STRIG interrupt-trap acceptance — slice T2 (docs/spec-traps-t2-strig.md).
 
 Differential of `ON STRIG GOSUB` / `STRIG(n) ON|OFF|STOP` against the reference
-oracle Philips VG-8020, alongside the relocated repack build
+oracle Philips VG-8020, alongside zerobas
 (zerobas_MSX1_EU_DISK, overridable via $ZEROBAS_BASIC_MACHINE). Both carry
 BASIC in ROM, so each case is `-machine <name>` only: one boot per case.
 

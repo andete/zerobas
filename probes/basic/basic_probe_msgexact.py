@@ -584,7 +584,7 @@ def measure_verify(*, machine: str = VERIFY_MACHINE, omsx: str | None = None,
             [(10, f"POKE&H{WITNESS:04X},&H99")], TXTBASE)))
     out = os.path.join(tmp, "cap.txt")
     # Timings are the VG-8020's, not basic_probe_cas_verify.py's: that probe types
-    # at 6.0 s on the REPACK machine, which on the VG-8020 is before the prompt
+    # at 6.0 s on zerobas's machine, which on the VG-8020 is before the prompt
     # (omsx_repl.SIDES gives it boot=8.0). Everything is pushed past the real boot.
     typed = [(12.0, f"10 POKE&H{WITNESS:04X},&H98"), (15.0, "\r"),
              (18.0, "CLOAD?"), (20.0, "\r")]

@@ -5,7 +5,7 @@
 ; ===========================================================================
 ; Shared, byte-identical, between the (retired) lean 16 KB cart, inline, and the
 ; sub-ROM page-1 tenant (sub/fcbname.asm, SUBROM_IDX_FCBNAME; see
-; docs/spec-basic-interrupt-traps.md §10.4). The repack main ROM does not include this
+; docs/spec-basic-interrupt-traps.md §10.4). The main ROM does not include this
 ; body: it carries only the resident marshalling shim (basic/bload.asm IF branch), which
 ; stores the source pointer to BN_PTR, subrom_calls the tenant, and reloads BN_PTR /
 ; converts BN_STAT back to CF.

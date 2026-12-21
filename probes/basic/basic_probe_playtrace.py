@@ -30,7 +30,7 @@ import psgtrace  # noqa: E402
 
 REF_MACHINE = "Philips_VG_8020"
 ZB_MACHINE = os.environ.get("ZEROBAS_BASIC_MACHINE", "zerobas_MSX1_EU_DISK")
-# (type-delay, arm) seconds: the repack machine boots slower than the real VG-8020.
+# (type-delay, arm) seconds: zerobas's machine boots slower than the real VG-8020.
 BOOT = {REF_MACHINE: (5.0, 5.6)}
 DEFAULT_BOOT = (9.0, 9.6)
 

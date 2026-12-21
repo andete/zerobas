@@ -88,7 +88,7 @@ def main():
     # Compared: the sixteen PSG registers, port $AA, and (D-GICINIQ, 2026-11-14, gap 9) the
     # exit registers: both references leave INITIO's F $54, A $FF, E $0B (initio_cf.out)
     # and GICINI's every register as it found them; C-BIOS's differed until
-    # cbios-repack #27 and bios_gicini.
+    # C-BIOS's bios_gicini.
     bad = blind = 0
     for kk, mix, entry in ((0, 0xB8, INITIO), (100, 0x92, INITIO), (100, 0x92, GICINI)):
         got = {side: read(m, kk, mix, entry) for side, m in MACHINES}

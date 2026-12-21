@@ -76,14 +76,14 @@ GP_RECLEN equ 0F09AH   ; DISK-ONLY: active channel's record length (word), loade
 GP_SRC equ 0EFC7H   ; DISK-ONLY: pass cursor into FSECTOR_BUF (2)
 GP_LEFT equ 0EFC9H   ; DISK-ONLY: record bytes still to move (2 B)
 FCH_RDMODE equ 0F6A6H   ; current read: 0=INPUT# (stop at ','/CR), 1=LINE (1)
-STRMAX equ 000FFH   ; repack build: string heap
+STRMAX equ 000FFH   ; string heap
 LRSET_JUST equ 0EFD1H   ; DISK-ONLY: LSET/RSET: the verb's token, bit 0 = right-justify (1)
 MIDS_DEST equ 0F65EH   ; MID$ statement: the target descriptor's address (2 B)
 EQ_TOKEN equ 000EFH   ; '='
 FLD_CUROFF equ 0EFCFH   ; DISK-ONLY: FIELD: the next field's first byte, in the channel's record at block+9 (2)
 FLD_END equ 0F019H   ; DISK-ONLY: FIELD: the end of the channel's record, block+9+reclen -- ERR 50's bound (2)
 RVDESC equ 0F698H   ; [len:1][ptr:2] scratch descriptor (3 B)
-LINEBUF equ 0F55EH   ; repack: ASCII input line = the reference's BUF (LINEMAX B) (1 B)
+LINEBUF equ 0F55EH   ; ASCII input line = the reference's BUF (LINEMAX B) (1 B)
 SUBROM_ENTRY_BASE_P1 equ 04010H   ; sub-ROM page-1 jp-table base (the disk $4010 DSKIO convention)
 SUBROM_IDX_FORMAT equ 0000AH   ; format_tenant (sub/format.asm): CALL FORMAT's sector-build/write bulk
 

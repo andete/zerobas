@@ -253,7 +253,7 @@ ROWS = {
                                  ("init32", 0x006F, 0x1122, "", ":END"),
                                  ("inigrp", 0x0072, 0x1122, "", ":END"),
                                  ("inimlt", 0x0075, 0x1122, "", ":END"))},
-    # CLRSPR / INIT32 / INIGRP and sprite attributes (D-BIOSCONTRACT (d), cbios-repack's
+    # CLRSPR / INIT32 / INIGRP and sprite attributes (D-BIOSCONTRACT (d), C-BIOS's
     # clrspr_attr): every attribute byte pre-set $5A in SCREEN 1; after the call each
     # sprite's X is KEPT (Y $D1, pattern = its number -- x4 at size 16 --, colour =
     # FORCLR), patterns cleared. Cells only: DE is a side value (the VG-8020 keeps D).

@@ -740,7 +740,7 @@ atexit.register(report)
 #
 # The key:
 #   * machine_identity(the -machine argument): XML + every ROM it names, by
-#     content. For the REPACK machines the XML names build/*.rom by absolute
+#     content. For zerobas's machines the XML names build/*.rom by absolute
 #     path (tools/install_machines.py), so a rebuild changes the key; the
 #     selftest arm KD-R checks that every repo-built filename is absolute and
 #     present, because a relative or missing one hashes as "ABSENT" and would
@@ -1576,7 +1576,7 @@ def _selftest() -> int:
 
     # --- the direct-launch key (cached_run) ---------------------------------
     # Pure key arithmetic plus a fake `run`, no emulator, except KD-R, which
-    # reads the real installed REPACK machine XML.
+    # reads the real installed zerobas machine XML.
     global _machine_xml, _hit_preflight, VERIFY, ENABLED, REFS
     saved_mx, saved_hp = _machine_xml, _hit_preflight
     saved_root, saved_v, saved_en, saved_refs = ROOT, VERIFY, ENABLED, REFS
@@ -1746,13 +1746,13 @@ def _selftest() -> int:
             STATS["verify_bad"] == vb + 1)
         # --- `refs` mode: references replayed, zerobas measured ----------------
         VERIFY = False
-        arm("KS1 the real machines classify: REPACK_NODISK/_DISK are zerobas, "
+        arm("KS1 the real machines classify: zerobas_MSX1_EU/_DISK are zerobas, "
             "the VG-8020 and CF-3300 are references",
             is_subject("zerobas_MSX1_EU")
             and is_subject("zerobas_MSX1_EU_DISK")
             and not is_subject("Philips_VG_8020")
             and not is_subject("National_CF-3300"))
-        arm("KS2 name and bytes DISAGREE -> zerobas, both ways round (a REPACK "
+        arm("KS2 name and bytes DISAGREE -> zerobas, both ways round (a zerobas "
             "name over foreign ROMs; a reference name over a repo-built ROM)",
             is_subject("zerobas_PLANT")
             and is_subject("Fake_Ref_With_Repo_Rom")

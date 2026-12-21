@@ -11,7 +11,7 @@
 ; The keyboard forms `INPUT ["prompt"{;|,}] var[,var...]` and
 ; `LINE INPUT ["prompt";] A$`. The FILE forms (`INPUT #n`, `LINE INPUT #n`) live in
 ; basic/files.asm, which reaches `input_console` from `input_common` through a gated
-; `jp nz,input_console` (repack build only). Spec: docs/spec-basic-input.md.
+; `jp nz,input_console`. Spec: docs/spec-basic-input.md.
 ;
 ; Mostly composition of existing routines:
 ;   read_line (repl.asm)              keyboard -> LINEBUF, 0-terminated ASCII

@@ -168,7 +168,7 @@ The six published entries, then every PINNED address in `disk/*.asm` -- the refe
 
 ## Entry points — the main BIOS calls
 
-The published MSX1 BIOS jump table (C-BIOS's on both targets, patched by cbios-repack where a row differs). Exercised = a gate whose script (or a probe source it runs) names the entry or its address in code. Every BASIC program calls dozens of these INDIRECTLY; a row here counts only a DIRECT witness. Exercised is not same.
+The published MSX1 BIOS jump table (C-BIOS's on both targets, patched by cbios/). Exercised = a gate whose script (or a probe source it runs) names the entry or its address in code. Every BASIC program calls dozens of these INDIRECTLY; a row here counts only a DIRECT witness. Exercised is not same.
 
 **105 of 108** have a direct witness and are not stubs; **3 are RULED** not to need one (CHKRAM, NMI, FORMAT); **0 are NOT MEASURED**; **0 are STUBS** -- C-BIOS's stub body still in our built main ROM (`tools/stub_scan.py`: `push hl / push af / ld hl,name / call print_debug`, or a bare `ret`), a TIER 1 failure whatever names it (D-BIOSRUNG). 0 of the stubs ARE named by a gate, whose row therefore cannot tell the stub from the entry: none.
 

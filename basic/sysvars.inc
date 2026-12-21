@@ -654,7 +654,7 @@ GFX_REL         equ     $F6F5   ; parse_coord: 1 = STEP (relative) coordinate, 0
 ; SPRITE$) touches them. The Bresenham cells are not there: DRAW reads an INPUT$
 ; argument IN PLACE in STRSCR. So "BUF is dead during the statement" is load-bearing
 ; for the BUF-overlaid cells; the guards at the end of this file pin the layout half.
-LINEBUF         equ     $F55E   ; repack: ASCII input line = the reference's BUF (LINEMAX B) (1 B)
+LINEBUF         equ     $F55E   ; ASCII input line = the reference's BUF (LINEMAX B) (1 B)
 BUFTX           equ     LINEBUF + 9         ; NOT-A-CELL: $F567, the statement-exclusive host (57 B)
 WSTX            equ     LINEBUF + 256   ; NOT-A-CELL: $F65E, the statement-exclusive slot (2 B)
 GFX_X1          equ     $F70A   ; LINE endpoint 1 X (int16 LE) -- resident marshals, tenant reads
@@ -747,7 +747,7 @@ GFX_CPHASE      equ     $F3F5   ; CIRCLE-parse co-routine phase (sub/circleparse
                                 ; the right point after each resident eval-bounce
                                 ; (0=centre 1=r 2=c 3=start 4=end 5=aspect). (1)
 ; G7 sprites (docs/spec-basic-graphics-g7.md §8). Table bases + the VDP register
-; mirror the sprite size lives in; the parameter block itself is in the repack-only
+; mirror the sprite size lives in; the parameter block itself is in the
 ; window next to GFX_VBUF.
 GFX_SPAT_BASE   equ     $3800   ; SCREEN 1/2 sprite PATTERN generator table base
 GFX_SATR_BASE   equ     $1B00   ; SCREEN 1/2 sprite ATTRIBUTE table base (4 B per plane)
@@ -826,7 +826,7 @@ TKRTOK          equ     $F6EC   ; tokeniser: &H/&O constant token to emit, $0C/$
 ; building uses NUMBUF).
 MIDS_DEST       equ     WSTX    ; MID$ statement: the target descriptor's address (2 B)
                                 ; held across MID$'s / LSET's RHS: WSTX, which no expression reaches
-; Console INPUT (repack build only): the LINEBUF read cursor for linebuf_getbyte (2 B)
+; Console INPUT: the LINEBUF read cursor for linebuf_getbyte (2 B)
 ; (basic/input.asm). A 16-bit POINTER: LINEBUF ($F55E) crosses $F600, so a single low
 ; byte under `ld h,high LINEBUF` would not reach it.
 INP_CURSOR      equ     $F956    ; console INPUT LINEBUF read pointer (2 B)
@@ -1068,9 +1068,9 @@ PLN_PTR         equ     $F7B2   ; 2 B: LINEBUF pointer at the body (HL)
 ; --- Phase 1: minimal string-variable store (own-design; see PROVENANCE.md) --
 ; String variables are keyed by the same 2-character name as numeric ones and live in the unified scalar chain
 ; [PRGEND+2, ARYTAB) beside the numeric scalars (basic/vars.asm str_get_key/str_set_key over sub/arrays.asm
-; scv_find/scv_alloc). STRMAX is a repack-wide knob, consulted by string-heap body allocation.
+; scv_find/scv_alloc). STRMAX is a build-wide knob, consulted by string-heap body allocation.
 ; Evidence: docs/spec-basic-arrays-slice4c-string-scalar-unification.md §5.
-STRMAX          equ     255     ; repack build: string heap
+STRMAX          equ     255     ; string heap
 
 ; There is no stored expression value-type cell: the reference's VALTYP ($F663) reads a constant $03 at every point a
 ; PEEK can run, and USR passes its integer argument in HL and leaves DAC/VALTYP untouched (the reference passes it
@@ -1119,7 +1119,7 @@ CRT_MODE        equ     6       ; FCH_MODES value: channel open to the CRT: scre
 CAS_OUT_MODE    equ     7       ; FCH_MODES value: OPEN"CAS:" FOR OUTPUT (PRINT# -> tape sink)
 CAS_IN_MODE     equ     8       ; FCH_MODES value: OPEN"CAS:" FOR INPUT (INPUT# <- tape source)
 GRP_MODE        equ     9       ; FCH_MODES value: OPEN"GRP:" (PRINT# -> the graphics screen)
-; --- repack build: string HEAP RAM (arrays slice-4a, spec-basic-arrays- -----
+; --- string HEAP RAM (arrays slice-4a, spec-basic-arrays- -----
 ; The string heap occupies [FRETOP,C) and grows down from the ceiling C. FRETOP is its own literal cell and the
 ; published FRETOP: an allocation pointer, which falls by the string's length on both references and zerobas (their
 ; absolute values differ because their string spaces begin in different places). The equ chain below is the
@@ -2694,7 +2694,7 @@ DATAPTR         equ     $F6C8   ; next unread DATA item (ASCII) in the program (
 DATALINE        equ     $F6A3   ; link-field of the line holding DATAPTR (2)
 RESTORE_LINE    equ     $F6A1   ; link-field a READ seeks DATA from when unpositioned (2)
 
-; --- Math float pack, slice F1 RAM (repack build only) ----------------------
+; --- Math float pack, slice F1 RAM ----------------------
 ; Own-choice RAM for the float pack: transient scratch, dead between uses.
 FACTYP          equ     $F663   ; 2=int / 4=single / 8=double (1)
                                   ; the reference's VALTYP (the same 2/4/8 code; = VALTYP_PUB)
@@ -2800,7 +2800,7 @@ FOSIGCOUNT      equ     $F804   ; significant digit count = s, trailing zeros
 ; tkf_go_int / tkf_single / tkf_double tails.
 TKSRCSAVE       equ     $F84B   ; (2)
 
-; --- Math float pack, slice F2 RAM (repack build only) ----------------------
+; --- Math float pack, slice F2 RAM ----------------------
 ; docs/mathpack.md. F2's BCD arithmetic core works over UNPACKED digit
 ; arrays (one decimal digit value 0-9 per byte, not the packed-BCD FAC/TKDIG convention),
 ; deliberately separate scratch from TKDIG/FOUTBUF (tokeniser/formatter).
@@ -2914,14 +2914,14 @@ CLPRIM          equ     $F38C   ; MSX work area: the BIOS's RAM inter-slot call 
 SUB_INT_DELTA   equ     $FD0D   ; self-test tenant result: JIFFY ticks observed under EI (1)
                                 ; Own cell in slot 0's SLTWRK beside SUB_PING ($FD0C); the reference never writes
                                 ; $FCC9-$FFFE
-; --- Math pack slice 2e RND_SEED (repack build only, docs/spec-basic- -------
+; --- Math pack slice 2e RND_SEED (docs/spec-basic- -------
 ; mathpack-slice2.md §15.3. The RND generator's persistent 14-digit LCG state, packed BCD (2 digits/byte,
 ; MSD-first, the nibble convention of arga_pack_fac's FAC-mantissa packing), 7 bytes. It must survive
 ; arbitrary statements between calls, so it cannot reuse transient math scratch. It is the published RNDX+1
 ; (below). Reset to packed(S0) by clear_vars (basic/vars.asm): NEW / CLEAR / RUN and cold boot.
 ; Evidence: evidence/rndx_probe.py.
 RND_SEED        equ     RNDX+1  ; packed BCD, MSD-first, 7 bytes ($F858..$F85E)
-; --- Math float pack, slice F3 S3a RAM (repack build only) ------------------
+; --- Math float pack, slice F3 S3a RAM ------------------
 ; docs/concepts/variables.md.
 VARTYPE         equ     $F87C   ; var_name_key: the resolved type (2/4/8) of the just-parsed name's suffix
                                 ; (unsuffixed -> the per-letter default type, DEFTBL). Read by ev_f_var/
@@ -2934,7 +2934,7 @@ VS_INT_VAL      equ     $F801   ; var_store_fac (vars.asm): the coerced int16 va
                                 ; stashed across the var_alloc_or_find call that clobbers DE, so the int
                                 ; write-back sees the value and not leftover VAREND. DAC tail, over
                                 ; TKFLAGS / TKPC (2)
-; --- Math float pack, slice F3 S3b RAM (repack build only) ------------------
+; --- Math float pack, slice F3 S3b RAM ------------------
 ; docs/concepts/variables.md. The per-letter DEFTBL: a 26-byte map (index name0-'A', A..Z)
 ; holding the default type of an unsuffixed name starting with that letter: 2 int / 4 single / 8 double /
 ; 3 string (DEFTBL_STR). Written by DEFINT/DEFSNG/DEFDBL/DEFSTR ranges (ex_deftype, usr.asm); read by
@@ -2962,13 +2962,13 @@ VS_INT_VAL      equ     $F801   ; var_store_fac (vars.asm): the coerced int16 va
 ; symmetrically by sub/deftype.asm's write.
 DEFTBL_STR      equ     3       ; an unsuffixed name of this letter is a string
                                 ; var. A namespace-P code: never hand it to the chain (ARY_TYPE) or to a `ldir` count.
-; --- Math pack slice 1a RAM (repack build only) ------------------------------
+; --- Math pack slice 1a RAM ------------------------------
 ; docs/spec-basic-math-pack.md §9.2.
 MC_TYPE         equ     $F803   ; evmc_sub1 (expr.asm): the operand's FACTYP (4/8), stashed across fp_sub's
                                 ; forced-double round_and_finalize so INT's post-truncate -1 adjustment (negative
                                 ; operand, spec §9.2) can re-round the exact result back to single when the original
                                 ; argument was single. DAC tail, over TKLEAD (1)
-; --- Math pack slice 1b RAM (repack build only) ------------------------------
+; --- Math pack slice 1b RAM ------------------------------
 ; docs/spec-basic-math-pack.md §10.4. fp_sqrt (sub/sub.asm, a sub-ROM page-1 tenant; this RAM stays
 ; resident, mapped from either page) needs two persistent FPNUM-shaped operands across its Heron loop: the
 ; iterate (y) and the efficiency-normalized argument (x') must survive many fp_add/fp_div calls that clobber
@@ -2999,7 +2999,7 @@ SQRT_R          equ     FOUTBUF ; final-correction high-precision residual scrat
 SQRT_POW10      equ     MW_HOST + 38   ; final decision loop: 1 = SQRT_Y is exactly a power of 10 (its
                                 ; "step down" needs the next decade's finer ulp, see fsqn_down_check), 0
                                 ; otherwise. The last byte of the math host block (1)
-; --- Math pack slice 2a RAM (repack build only) ------------------------------
+; --- Math pack slice 2a RAM ------------------------------
 ; docs/mathpack.md §2. fp_atan (sub/fp_atan.asm) claims no RAM of its own: it reuses the SQR
 ; scratch cells as generic math scratch (SQR and ATN never run concurrently). Pure aliases, renamed for
 ; the generic role.
@@ -3027,7 +3027,7 @@ HORNER_CNT      equ     FOUTBUF+18  ; fp_poly_horner's remaining-term loop count
                                 ; dead trailing bytes (1)
 HORNER_PTR      equ     FOUTBUF+19  ; fp_poly_horner's advancing coeff-table read pointer
                                 ; (ends at FOUTBUF+20, inside the same region; HL is clobbered by the same calls) (2)
-; --- Math pack slice 2b RAM (repack build only, docs/spec-basic-mathpack- --
+; --- Math pack slice 2b RAM (docs/spec-basic-mathpack- --
 ; slice2.md §12.6. fp_exp/fp_log's n8/e' (16-bit signed int) and m/j (1 byte) scratch: two more aliases over
 ; the SQR cells (SQR/ATN/EXP/LOG never run concurrently).
 MATH_N          equ     SQRT_K  ; fp_exp's n8/n or fp_log's e' (whole routine) -- signed int16,
@@ -3035,7 +3035,7 @@ MATH_N          equ     SQRT_K  ; fp_exp's n8/n or fp_log's e' (whole routine) -
                                 ; MATH_SIGN+MATH_RECIP taken together as one word (2)
 MATH_J          equ     SQRT_POW10  ; fp_exp's m (0..7) or fp_log's j (0..8), 1 byte; alias of fp_atan's
                                 ; MATH_BREAK ($F194) (1)
-; --- Math pack slice 2e RAM (repack build only, docs/spec-basic-mathpack- ---
+; --- Math pack slice 2e RAM (docs/spec-basic-mathpack- ---
 ; slice2.md §15.2/§15.4. fp_rnd's own transient working cells, aliases over dead scratch. SQR/ATN/EXP/LOG/
 ; POW/SIN/COS/TAN/RND never run concurrently, and fp_rnd calls none of fp_add/fp_sub/fp_mul/fp_div/
 ; fp_poly_horner, so no callee clobbers these cells either.
@@ -3121,7 +3121,7 @@ SUBROM_IDX_DIRVERB   equ 13     ; dirverb_tenant (sub/dirverb.asm): the director
                                 ; selector-dispatched (DISKOP_OP picks KILL's delete loop vs NAME's dir-entry
                                 ; stamp); calls the fatprim primitives (fat_delete / read_sector /
                                 ; fatprim_write_sector) sub-locally; a pure RAM+BIOS(CALSLT) leaf. Main-ROM
-                                ; heads: the repack `ELSE` branches of do_kill/do_name (basic/files.asm).
+                                ; heads: the `ELSE` branches of do_kill/do_name (basic/files.asm).
 SUBROM_IDX_PLAY_PARSE equ 14    ; play_parse_tenant (sub/playparse.asm): the PLAY MML parser, a pure RAM
                                 ; leaf: reads the per-voice (ptr,len) from the VCBs + AUDIO_VMASK, parses each
                                 ; MML string into its VOICxQ ring buffer, sets MUSICF last. Only ex_play
@@ -3170,7 +3170,7 @@ SUBROM_IDX_TITLE     equ 17     ; title_tenant (sub/title.asm): the startup head
 SUBROM_IDX_FCBNAME   equ 18     ; fcbname_tenant (sub/fcbname.asm): the disk 8.3-FCB-name builder
                                 ; build_83_name. page 1 (the page-0 table is full to the $0038 vector); a pure RAM
                                 ; leaf with an inlined upcase clone. Marshals HL/CF via BN_PTR/BN_STAT. Only
-                                ; basic/bload.asm `build_83_name` (repack branch) computes IX =
+                                ; basic/bload.asm `build_83_name` computes IX =
                                 ; SUBROM_ENTRY_BASE_P1 + 3*SUBROM_IDX_FCBNAME.
 SUBROM_IDX_CIRCLEPARSE equ 19  ; circleparse_tenant (sub/circleparse.asm): CIRCLE's whole grammar walk +
                                 ; angle/aspect float math, as an eval-bounce co-routine. page 1 (reaches the

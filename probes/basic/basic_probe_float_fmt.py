@@ -13,7 +13,7 @@ runtime, and zerobas F1 ships the trivial sign flip so negative display is
 provable).
 
 Characterisation mode (default): print the reference's exact output per case.
-Differential mode (--zb-machine): also run zerobas (repack build) and assert
+Differential mode (--zb-machine): also run zerobas and assert
 byte-equal spans.
 
 Clean-room: observed outputs only; the reference ROM is a black box.
@@ -69,7 +69,7 @@ def main() -> int:
     ap.add_argument("--machine", default=REF_MACHINE,
                     help=f"reference oracle machine (default {REF_MACHINE})")
     ap.add_argument("--zb-machine", dest="zb_machine",
-                    help="differential mode: also run this repack machine and "
+                    help="differential mode: also run this zerobas machine and "
                          "assert span equality")
     ap.add_argument("--only", help="substring filter on the literal")
     ap.add_argument("--boot-per-case", dest="boot_per_case", action="store_true",

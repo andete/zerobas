@@ -359,7 +359,7 @@ sil_no:
                 or      a                   ; CF clear
                 ret
 
-; --- sub-local keyword table (duplicate of the resident repack copy) ---------
+; --- sub-local keyword table (duplicate of the resident copy) ---------
 ; Assembled from the same basic/kwtable.inc as the resident copy, so the two are
 ; byte-identical by construction; tools/check_reloc.py asserts it.
                 include "basic/kwtable.inc"
@@ -625,7 +625,7 @@ sub_p1_ping:
 ;        the callee runs takes main's $0038 with main in both pages; one while
 ;        THIS page runs takes main's $0038 too, whose work is all in page 0.
 ;   stack: 6 B for the call (its call, the old $A8, clprim's call).
-; Main is slot 0, unexpanded on both repack machines, so "page 1 := main" is
+; Main is slot 0, unexpanded on both zerobas machines, so "page 1 := main" is
 ; clearing bits 2-3 of the primary register.
 p1cb:
                 ex      af,af'              ; the caller's AF -> AF' (the callee gets it)

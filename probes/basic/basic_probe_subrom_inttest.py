@@ -5,7 +5,7 @@
 """Interrupt-trampoline gate for zerobas-sub — a page-0 tenant that runs EI.
 
 Proves the whole trampoline path end-to-end on the REAL merged machine
-(zerobas_MSX1_EU_DISK: merged repack main ROM in slot 0, zerobas-disk in
+(zerobas_MSX1_EU_DISK: merged main ROM in slot 0, zerobas-disk in
 3-1, zerobas-sub in 3-2). On boot, init_ext_roms records the sub-ROM slot and
 records the sub-ROM slot. (Since D-SCANRSAVE, 2026-11-20, nothing is installed: the sub-ROM's
 $0038 goes to sub_isr, which uses the BIOS's own CLPRIM.) So by the time we inject, the path is
@@ -92,7 +92,7 @@ REPO = os.path.dirname(os.path.dirname(HERE))
 OMSX = omsx_preflight.find_omsx()
 # The shipped merged machine (tools/install_machines.py --sub-rom); the
 # Makefile gate depends on `machines` so it is present. Overridable to match
-# the repack-acceptance machine-remap convention.
+# the acceptance gates' machine convention.
 MACHINE = os.environ.get("ZEROBAS_SUBROM_INTTEST_MACHINE", "zerobas_MSX1_EU_DISK")
 
 def _sub_sym(name):

@@ -108,7 +108,7 @@ if not (os.path.sep in OMSX and os.path.isfile(OMSX)):
 
 # Machines
 REF_MACHINE = "Philips_VG_8020"   # real built-in MSX-BASIC
-# ⚠️ zerobas now runs on the REPACK machine, which carries the merged main ROM in
+# ⚠️ zerobas now runs on zerobas's machine, which carries the merged main ROM in
 # slot 0 -- there is no cartridge to insert. It used to be C-BIOS_MSX1 (or the
 # VG-8020) with the retired lean 16 KB cart in a slot; that build is gone
 # (RETIRE THE LEAN 16 KB CART S3, docs/archive/spec-lean-retire-s3-gates.md).
@@ -389,7 +389,7 @@ def main() -> int:
           if ref_snaps[12345] else "no data")
 
     # ------------------------------------------------------------------ #
-    # zerobas side (the repack machine)                                   #
+    # zerobas side (zerobas's machine)                                   #
     # We expect: arg in HL, VALTYP ($F663) not set to 2 by zerobas.       #
     # ------------------------------------------------------------------ #
     print(f"\n=== zerobas ({ZB_MACHINE}) ===")

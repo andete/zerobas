@@ -9,16 +9,9 @@
 # `make` (the default `all` goal) builds everything that needs NO EXTERNAL CHECKOUT:
 #   - build/disk.rom, build/sub.rom                (the disk-interface and sub ROMs)
 #
-# THE SHIPPED BASIC IS build/zerobas-main-eu.rom -- the merged main ROM: zerobas's C-BIOS
-# (cbios/, its own copy of the C-BIOS source, cbios/UPSTREAM) + relocated BASIC $2765-$7FFF.
-# `make dist` packages it for openMSX. No external checkout: everything builds from this tree.
-#
-# Until 2026-07-29 the shipped BASIC was zerobas-msx1.ips/.bps, a page-1 splice
-# carrying the LEAN 16 KB build. That build is retired (RETIRE THE LEAN 16 KB CART,
-# docs/archive/spec-lean-retire-s2-switch.md): it was not a smaller build of the same BASIC but
-# one missing seven source files -- no strings, no INPUT, no floats, no arrays, no error
-# codes, no KEY traps. Cost of the switch: the repack rewrites C-BIOS's page-0 layout and
-# is EU-ONLY, where the lean splice was region-universal (see TODO: regionalise).
+# THE SHIPPED BASIC IS build/zerobas-main-eu.rom -- the merged main ROM: one assembly of zerobas's C-BIOS
+# (cbios/, its own copy of the C-BIOS source, cbios/UPSTREAM) with BASIC from BASIC_ORG up to $7FFF. MSX1 EU
+# only for now (docs/variants.md). `make dist` packages it for openMSX. Everything builds from this tree.
 #
 # `make machines` is separate because openMSX machine configs are not portable
 # files — they embed absolute paths to your openMSX ROMs and this repo — so they
@@ -133,91 +126,11 @@ DISK_ROM := $(BUILD)/disk.rom
 # half that decides whether anyone acts on it.
 DISK_SYM := $(BUILD)/disk.sym
 
-# zerobas-sub: the built-in MSX2-style sub-ROM, a standalone 32 KB ROM spanning
-# BOTH pages of an internal expanded subslot (slot 3-2 on the merged machine).
-# Ships as a plain .rom like disk.rom (no IPS, no C-BIOS interaction). S2a is the
-# empty skeleton (CD header + one round-trip ping per page); real tenants arrive
-# with the eviction session. See docs/spec-basic-subrom.md.
+# zerobas-sub: BASIC's 32 KB sub-ROM, both pages of slot 3-2 (docs/spec-basic-subrom.md). A plain ROM like
+# disk.rom. SUB_PARTS is every file sub/sub.asm assembles, tenant bodies and the basic/*.inc bodies they share
+# with the main ROM: a file missing from it lets an edit ship a stale sub.rom (tools/check_rom_parts.py guards
+# the list).
 SUB_SRC   := sub/sub.asm
-#
-# ⚠️ NAMING NOTE, so the entries below read right: several of them identify a
-# shared `.inc` as "the lean cart's inline copy". That is PROVENANCE, not a live
-# build fact -- the lean 16 KB cart is RETIRED (2026-07-29, docs/spec-lean-
-# retire-s3-gates.md) and every one of those `.inc` files now has exactly ONE
-# home. The phrase survives because it is still the clearest way to say WHICH
-# body a file was carved out of. The staleness hazard each entry warns about is
-# unrelated to the cart and is entirely current: a sub include missing from
-# SUB_PARTS silently ships a STALE sub.rom.
-#
-# basic/kwtable.inc: sub/sub.asm includes it (the sole resident copy, wave 3 --
-# see check_kwtable_identity.py); missing this prerequisite let a kwtable-only
-# edit silently ship a STALE sub.rom (caught 2026-07-12, math pack slice 1a: a
-# new keyword crunched fine on the reference but parsed as a bare variable on
-# zerobas because sub.rom hadn't picked up the new kwtable.inc entries).
-# sub/fp_sqrt.asm + sub/basic-resident-abi.inc (subrom-mathpack arc): the SQR
-# tenant body + its GENERATED resident-ABI import (tools/gen_resident_abi.py,
-# rule below) -- same staleness hazard as kwtable.inc above, same fix (a real
-# prerequisite so a stale sub.rom cannot silently ship).
-# sub/fp_atan.asm + sub/math-coeffs.inc (math pack slice 2a, docs/mathpack.md
-# §3): the ATN tenant body + its GENERATED FPNUM coefficient
-# table (tools/gen_math_coeffs.py, rule below) -- same staleness hazard, same fix.
-# sub/fp_exp.asm + sub/fp_log.asm (math pack slice 2b, docs/spec-basic-mathpack-
-# slice2.md §12): the EXP/LOG tenant bodies -- same staleness hazard, same fix
-# (math-coeffs.inc already listed above covers their shared coefficient tables).
-# sub/fp_pow.asm (math pack slice 2c, docs/mathpack.md §5):
-# the `^` tenant body -- same staleness hazard, same fix. Also adds
-# basic/tokenise.inc + basic/detok.inc (the sub-ROM's own tokeniser/detok
-# copies, sub/sub.asm/sub/detok.asm) -- see the DEPS comment above for why.
-# sub/fp_sin.asm (math pack slice 2d, docs/mathpack.md §6):
-# the SIN/COS/TAN tenant body (shared sincos_kernel) -- same staleness hazard,
-# same fix.
-# sub/fp_rnd.asm (math pack slice 2e, docs/mathpack.md §7):
-# the LAST page-1 tenant, RND(x) -- same staleness hazard, same fix.
-# sub/arrays.asm (the array engine; its header says why it is a sub-ROM tenant):
-# the numeric-array engine tenant (page-0, SUBROM_IDX_ARY) -- same staleness
-# hazard, same fix.
-# sub/strheap.asm (arrays slice-4a string-heap tenant) + sub/detok.asm (the
-# wave-3 detokeniser tenant body): BOTH were MISSING here since their
-# introduction -- an edit to either silently shipped a STALE sub.rom (caught
-# 2026-07-17, slice-4c adversarial review: a revert-and-observe experiment on
-# sub/strheap.asm did not rebuild sub.rom, so the machine probes ran the
-# reverted GC walk after the source was restored). Same staleness hazard as
-# kwtable.inc above, same fix (real prerequisites).
-# sub/errtrap.asm (scan_stmt_end, error-handling S2b RESUME NEXT, docs/spec-
-# basic-error-handling-s2b-packet.md §5.5): same staleness hazard, same fix
-# (a sub include missing from SUB_PARTS
-# silently ships a STALE sub.rom).
-# sub/fatprim.asm + basic/fat-prim-body.inc + basic/fat-delete-body.inc
-# (FAT12 primitive/sector-layer eviction, docs/spec-evict-diskfile-cluster.md
-# §11, Phase 1): the tenant body + its two shared .inc files (the lean cart's
-# inline copies) -- same staleness hazard, same fix.
-# sub/dirverb.asm -- DELETED 2026-10-15 (D-DSKLOCAL) -- (KILL/NAME directory-verb I/O bodies, docs/spec-evict-
-# diskfile-cluster.md §12, Phase 2): a self-contained tenant (no new .inc -- it
-# reuses fatprim's already-listed primitive bodies sub-locally); until the lean
-# cart retired it kept its verb-body copies inline in basic/files.asm -- same
-# staleness hazard, same fix.
-# sub/randio.asm + basic/randio-body.inc + basic/fld-fill-body.inc -- DELETED
-# 2026-10-15 (S10.D): the fat_rand_* random-access record engine runs in disk.rom
-# (disk/kernel.asm, hk_frnd / hk_dget), not in a sub-ROM tenant.
-# sub/lineedit.asm + (numbered-line editor TXTTAB-
-# memmove engine, docs/spec-eviction-g4-space.md §4, carve #2 of the
-# G4-space eviction slice): the tenant body + its shared .inc file (the lean
-# cart's inline copy, basic/program.asm) -- same staleness hazard, same fix.
-# sub/casmatch.asm + basic/casmatch-body.inc + basic/cal-refill-body.inc
-# (cassette Tier-3 name-match/data-skip engine, docs/spec-eviction-g5-
-# space.md, the G5-space eviction slice): the tenant body + its two shared
-# .inc files (the lean cart's inline copies, basic/cload.asm) -- same
-# staleness hazard, same fix.
-# sub/save.asm + basic/sv-*.inc (the SAVE/BSAVE/CSAVE WRITE engines,
-# docs/decision-fund-time-and-t5.md D-FUND-1, the TIME+T5 funding carve): the
-# tenant body and its TAPE engine bodies -- same staleness hazard, same fix.
-# (sub/fldlook.asm, the FIELDed-variable READ hook's pure-RAM half -- the D-CLP
-# funding carve -- is GONE since D-FLDDESC, 2026-10-17: a FIELDed variable's own
-# descriptor points into its record, so there is nothing to look up.)
-# sub/fcbname.asm + basic/fcbname-body.inc (disk 8.3-FCB-name builder
-# build_83_name, docs/spec-basic-interrupt-traps.md §10.4, the interrupt-traps
-# T1 funding carve): the tenant body + its shared .inc file (the lean cart's
-# inline copy, basic/bload.asm) -- same staleness hazard, same fix.
 SUB_PARTS := sub/equates.inc sub/deftype.asm sub/tkfloat.asm sub/mathwrap.asm sub/fp_sqrt.asm sub/fp_atan.asm \
              sub/fp_exp.asm sub/fp_log.asm sub/fp_pow.asm sub/fp_sin.asm \
              sub/fp_rnd.asm sub/arrays.asm sub/strheap.asm sub/detok.asm \
@@ -246,9 +159,7 @@ SUB_PARTS := sub/equates.inc sub/deftype.asm sub/tkfloat.asm sub/mathwrap.asm su
              sub/filestmt.asm
 SUB_ROM   := $(BUILD)/sub.rom
 
-# Default goal: everything buildable with pasmo + python3 + openMSX's bundled ROMs.
-# The BASIC image itself is $(RELOC_ROM) (a proof/staging target) and $(MAIN_ROM)
-# (the shipped merge, needs a C-BIOS checkout), so neither is here.
+# Default goal: the three ROMs, built with pasmo + python3 from this tree alone.
 # 🔴 `all` IS DECLARED AFTER $(SUB_ROM) (below), NOT HERE: make expands a rule's
 # prerequisites when it READS the rule. When SUB2_ROM was defined 33 lines later,
 # `all` depended on an EMPTY name and a fresh `make` never built sub2.rom --
@@ -258,11 +169,6 @@ SUB_ROM   := $(BUILD)/sub.rom
 
 $(BUILD):
 	mkdir -p $(BUILD)
-
-# NOTE: there is no `build/basic.rom` rule any more. It built the lean 16 KB
-# page-1-only cartridge, retired in full on 2026-07-29 (RETIRE THE LEAN 16 KB
-# CART, docs/archive/spec-lean-retire-s3-gates.md) together with the 284 `IF ROM_BASE`
-# gates that selected it. $(SRC) now assembles the one $2781-based image.
 
 $(DISK_ROM): $(DISK_SRC) $(DISK_PARTS) disk/basic-resident-abi.inc | $(BUILD)
 	$(PASMO) $(PASMOFLAGS) -I disk --bin $(DISK_SRC) $(DISK_ROM) $(DISK_SYM) > $(BUILD)/disk.asmlog 2>&1 || { cat $(BUILD)/disk.asmlog; exit 1; }
@@ -292,20 +198,12 @@ sub: $(SUB_ROM)
 # slot 3-3, sub2/sub2.asm, $(BUILD)/sub2.rom -- is RETIRED by D-SUB2RETIRE step 2f,
 # 2026-11-04: every tenant moved to main or zerobas-sub (steps 1, 2a-2e), and the
 # ROM, its `sub2` target and slot 3-3 in the machine configs went with it.)
-all: $(DISK_ROM) $(SUB_ROM)
+all: $(MAIN_ROM) $(DISK_ROM) $(SUB_ROM)
 
-# --- Relocated BASIC proof (cbios-repack arc, WS-2 / S3) -----------------------
-# $(RELOC_SYM)/$(RELOC_ROM) get their OWN file rule here (depending ONLY on the
-# BASIC sources, NEVER on $(SUB_ROM)) so sub/basic-resident-abi.inc below can
-# depend on $(RELOC_SYM) without creating a BUILD-GRAPH CYCLE: $(SUB_ROM)
-# depends on the .inc (via SUB_PARTS), the .inc depends on $(RELOC_SYM) -- so
-# $(RELOC_SYM) must never depend back on $(SUB_ROM), directly or through the
-# old phony `basic-reloc` (which used to build RELOC_SYM itself while ALSO
-# depending on $(SUB_ROM) for its own cross-checks -- that shape is exactly
-# the cycle this split avoids; same class of fix as the earlier $(MAIN_ROM)
-# real-file-rule change). The `basic-reloc` PHONY target (further down) still
-# depends on $(RELOC_SYM)/$(SUB_ROM) for ITS OWN cross-checks, which is fine --
-# phony targets are never anyone else's prerequisite.
+# --- BASIC's part of the main ROM --------------------------------------------------
+# The chain is one way: $(SUB_ROM) and $(DISK_ROM) include resident-ABI files generated from $(RELOC_SYM),
+# which comes from $(MAIN_ROM), so $(MAIN_ROM) must never depend on either of them (a build-graph cycle).
+# The phony `basic-reloc` checks all three and is no one's prerequisite.
 RELOC_ROM := $(BUILD)/basic-reloc.rom
 RELOC_SYM := $(BUILD)/basic-reloc.sym
 # The merged main ROM (tools/build_main.py).
@@ -390,14 +288,10 @@ subrom-closure-check: sub/basic-resident-abi.inc $(RELOC_SYM) $(SUB_ROM)
 	python3 tools/check_tenant_closure.py --page0 $(SUB_SYM) sub/sub.asm
 	python3 tools/check_tenant_closure.py --page1 $(SUB_SYM) sub/sub.asm
 
-# Assemble the $2781-based image ($(SRC)) and prove it lands the "AB" header at
-# $4000 and spans the region it claims. This is a proof/staging target only --
-# deliberately NOT in `all`; the merged main-ROM splice that ships it is WS-3 (S4).
-# See docs/cbios-repack-ws2-audit.md.
-# NOTE: this used to also build the lean basic.rom, for check_reloc.py's 4th check
-# (a frozen-baseline pin, the ONLY reader of that argument). S2 deleted the check;
-# S3 deleted the build. Checks 1-3 read only $(RELOC_ROM), the wall readout only
-# $(RELOC_SYM).
+# The layout of the merged main ROM and the walls of all three ROMs: BASIC's part of the main ROM
+# ($(RELOC_ROM) / $(RELOC_SYM), cut from the merged build by tools/build_main.py) lands its "AB" header at
+# $4000 and stays inside its region; the island plan, the sub-ROM's and disk ROM's free room, the kwtable
+# copies and the resident-ABI includes agree with the build.
 basic-reloc: $(RELOC_SYM) $(RELOC_ROM) $(SUB_ROM) $(DISK_ROM)
 	python3 tools/check_reloc.py $(RELOC_ROM) $(RELOC_SYM)
 	python3 tools/pin_plan.py --holes --rom $(RELOC_ROM)
@@ -816,7 +710,7 @@ coverage:
 #
 # ⚠️ basic_probe_print.py used to run zerobas as `--cart build/basic.rom` on the SAME
 # Philips VG-8020 as the reference, so the two sides differed only in the inserted
-# cartridge. The repack build is a slot-0 32 KB main ROM, not a cartridge, so retiring
+# cartridge. zerobas's build is a slot-0 32 KB main ROM, not a cartridge, so retiring
 # lean (S2, docs/archive/spec-lean-retire-s2-switch.md) makes this a machine-to-machine
 # comparison -- C-BIOS + TMS9929A vs the VG-8020 -- which is the same footing the other
 # 61 probes in probes/basic/ already stand on, but IS a real reduction in control. This
@@ -894,13 +788,8 @@ fmtdos-acceptance: machines $(DISK_TEST_DSK)
 # + your CF-3300 reference ROMs); NOT part of the emulator-free `unit-test`. Scope with
 # `make diskbasic-acceptance ONLY=FIELD`. See docs/archive/disk/diskbasic-acceptance-spec.md.
 #
-# ⚠️ THE MACHINE IS NAMED HERE, NOT IN THE PROBES (S1 of RETIRE THE LEAN 16 KB CART,
-# docs/archive/spec-lean-retire-s1-explicit-machine.md). This target used to set NO env var and
-# ride 33 probes' hardcoded lean literals — so what it measured was decided by 33 files
-# rather than by the caller. Now the gate states its subject, and --expect-build makes
-# the runner REFUSE to run if the named machine is not that build.
-#
-# The runner refuses to start if the machine does not resolve or is not the --expect-build named here.
+# The machine is named here, not in the probes: every probe reads $ZEROBAS_BASIC_MACHINE and has no default.
+# The runner refuses to start if the machine does not resolve or does not run this tree's main ROM.
 #
 # There is no BDOS twin: the BDOS gate exercises the disk ROM under the real CF-3300 BIOS.
 
@@ -945,7 +834,7 @@ nameord-acceptance: machines
 # Both divergences are PINNED BY FACE: a fix that lands makes this gate RED and
 # tells you to delete the pin, which is the only way a closed divergence cannot
 # rot into a silently-carried one. ONE REFERENCE (Disk BASIC; a diskless VG-8020
-# cannot express these verbs). Repack-only; oracle-dependent.
+# cannot express these verbs). Oracle-dependent.
 asciidigit-acceptance: machines $(DISK_TEST_DSK)
 	python3 probes/basic/basic_probe_asciidigit.py --gate
 
@@ -976,18 +865,18 @@ foreignbasic-acceptance: $(DISK_ROM) $(DISK_TEST_DSK)
 DISKBASIC_DOS_VERBS := GET(RDBLK),PUT(WRBLK)
 diskbasic-acceptance: $(DISK_ROM) $(DISK_TEST_DSK) machines
 	python3 probes/disk/diskbasic_acceptance.py \
-	        --machine $(MACHINE_DISK) --expect-build repack \
+	        --machine $(MACHINE_DISK) \
 	        $(if $(ONLY),--only '$(ONLY)',--skip '$(DISKBASIC_DOS_VERBS)')
 
 # The two Disk-BASIC verbs whose round trip boots the MSX-DOS disk (BDOS RDBLK / WRBLK), on both machines:
 # local until that disk can be public.
 diskbasic-dos-acceptance: $(DISK_ROM) $(DISK_TEST_DSK) machines
 	python3 probes/disk/diskbasic_acceptance.py \
-	        --machine $(MACHINE_DISK) --expect-build repack --only '$(DISKBASIC_DOS_VERBS)'
+	        --machine $(MACHINE_DISK) --only '$(DISKBASIC_DOS_VERBS)'
 
 # --- FAT-primitive ERROR-disposition gate (the half diskbasic-acceptance misses) --
 # The 34 verbs above are oracle differentials over the SUCCESS path. They stay
-# 34/34 GREEN with the repack shim layer's error tail deliberately neutered
+# 34/34 GREEN with the shim layer's error tail deliberately neutered
 # (`scf` -> `or a` in fatprim_bounce, basic/fat.asm) -- proved by experiment on
 # 2026-07-27 during the shim collapse. This gate measures the other disposition:
 # seven verbs at a nonexistent filename, each of which must reach STATUS != 0 in
@@ -1047,9 +936,8 @@ temp-root-check:
 	python3 tools/check_temp_root.py --selftest
 	python3 tools/check_temp_root.py
 
-# D-UNTRACKED (2026-10-17): every file the build reads -- each repack patch in
-# PATCHES, each `include` of a tracked source -- is tracked by git. cdaff14a
-# registered a new patch without committing it: every local gate was green (they
+# D-UNTRACKED (2026-10-17): every file the build reads -- each `include` of a
+# tracked source -- is tracked by git. cdaff14a once registered a new build input without committing it: every local gate was green (they
 # build the working tree) and CI, a fresh checkout, was red for eight commits.
 tracked-inputs-check:
 	python3 tools/check_tracked_inputs.py --selftest
@@ -1187,7 +1075,7 @@ graphics-floor-teeth: $(MAIN_ROM) $(DISK_ROM) $(SUB_ROM)
 # pattern AND colour planes back, and asserts byte-identical results -- the colour
 # plane is where the 8-pixel colour clash lives (a pattern-only check would pass a
 # wrong-attribute plot). Phase B differentials the clip/error/POINT/STEP behaviour.
-# Repack-only + oracle-dependent (boots openMSX; needs your VG-8020 reference ROM);
+# Oracle-dependent (boots openMSX; needs your VG-8020 reference ROM);
 # NOT part of the emulator-free `unit-test`.
 graphics-acceptance: machines
 	python3 probes/basic/basic_probe_graphics.py
@@ -1217,7 +1105,7 @@ dexp5-pin: machines
 # and it works), while a carelessly written execute-only case called TAB( present --
 # `PRINT TAB(99999)` raises ERR 6 on BOTH sides, for structurally different reasons.
 # Non-zero exit means the APPARATUS failed (control group, or the ROMs changed
-# mid-run), not that coverage regressed. Repack-only + oracle-dependent (boots
+# mid-run), not that coverage regressed. Oracle-dependent (boots
 # openMSX; needs your VG-8020 reference ROM); NOT part of `unit-test`.
 # ⚠️ NEEDS $(DISK_TEST_DSK) since D-KWDISK (2026-09-12): the Disk-BASIC rows mount
 # a WRITABLE PRIVATE COPY of the test image on BOTH sides, and `diskdep-check`
@@ -1274,7 +1162,7 @@ kwram: machines $(DISK_TEST_DSK)
 # The denominator is generated from zerobas's C-BIOS copy's systemvars.asm
 # (cbios/src/systemvars.asm), admissible for published sysvar
 # addresses per docs/allowed-sources.md "Tooling / project-internal" -- a GENERATOR ONLY; every verdict comes
-# from measurement. Repack-only + oracle-dependent (boots openMSX; needs your
+# from measurement. Oracle-dependent (boots openMSX; needs your
 # VG-8020 and CF-3300 reference ROMs); NOT part of the emulator-free `unit-test`.
 sysvarsweep: machines $(DISK_TEST_DSK)
 	python3 probes/basic/basic_probe_sysvarsweep.py \
@@ -1313,7 +1201,7 @@ logicops-acceptance: machines
 # zerobas 39, D-CUR-2), and comparing absolute columns across two text widths
 # measures that instead of TAB(/SPC(.
 #
-# Repack-only + oracle-dependent (boots openMSX; needs your VG-8020 reference
+# Oracle-dependent (boots openMSX; needs your VG-8020 reference
 # ROM); NOT part of `unit-test`.
 cursor-characterize: machines
 	python3 probes/basic/basic_probe_cursor.py \
@@ -1444,7 +1332,7 @@ errtxt60-acceptance: machines $(DISK_TEST_DSK)
 # Rows that measure the reference evaluator's own 6-byte-per-level stack frame,
 # and absolute FRE values, are reported but NEVER gated.
 #
-# Repack-only + oracle-dependent (boots openMSX; needs your VG-8020 reference
+# Oracle-dependent (boots openMSX; needs your VG-8020 reference
 # ROM); NOT part of `unit-test`.
 binfre-characterize: machines
 	python3 probes/basic/basic_probe_binfre.py \
@@ -1475,7 +1363,7 @@ binfre-acceptance: machines
 # MOTOR's effect is the cassette RELAY, which a name-table scrape cannot see: the
 # `motor` battery measures the LANGUAGE SURFACE only and says so on every row.
 #
-# Repack-only + oracle-dependent (boots openMSX; needs your VG-8020 reference
+# Oracle-dependent (boots openMSX; needs your VG-8020 reference
 # ROM); NOT part of `unit-test`.
 # BOOTPC=1 forces boot-per-case. The reference-only rows are the ones that need
 # it: run_differential SELF-HEALS a disagreeing two-sided row by re-running it
@@ -1493,17 +1381,17 @@ missing-acceptance: machines
 	        $(if $(BOOTPC),--boot-per-case,)
 
 # --- Standing string-engine acceptance gate (string-engine arc S5; compare S3) -----
-# The three-part proof of the Phase-3 string engine on the merged repack build. CRUNCH:
+# The three-part proof of the Phase-3 string engine on the merged build. CRUNCH:
 # the 8 string keywords (LEN/LEFT$/RIGHT$/MID$/CHR$/ASC/STR$/VAL) tokenise byte-for-byte
 # like the VG-8020 reference AND match the §4 captured $FF-suffixes. EXECUTE: the verbs
 # and `+` concatenation produce the right screen output live on the relocated build.
 # COMPARE: the six relational operators on string operands (=/<>/</>/<=/>=) match the
 # VG-8020 reference (reference-lock + zerobas==reference; spec-basic-string-compare.md).
 # The lean build never tokenises these keywords (verbatim ASCII) and has no engine, so
-# this gate is repack-only -- it boots zerobas_MSX1_EU_DISK (from machines).
+# this gate boots zerobas_MSX1_EU_DISK (from machines).
 # HEAVY + oracle-dependent like the other acceptance gates (boots openMSX; needs your
 # VG-8020 reference ROM); NOT part of the emulator-free `unit-test`. `make string-acceptance
-# FULL=1` also re-runs the whole crunch corpus on the repack build (relocated-kwtable proof).
+# FULL=1` also re-runs the whole crunch corpus on zerobas's build (relocated-kwtable proof).
 string-acceptance: $(DISK_ROM) machines
 	python3 probes/basic/string_acceptance.py $(if $(FULL),--full,)
 
@@ -1513,11 +1401,11 @@ string-acceptance: $(DISK_ROM) machines
 # KEYBOARD -- types a small program, RUNs it, then delivers the INPUT *response* as a
 # separate keystroke burst after the prompt appears (spec §6 harness wrinkle). Two
 # halves: reference-lock each case on the VG-8020 (numeric/string/multi-var/LINE INPUT/
-# prompt separator/?redo/?extra), then assert zerobas==reference on the repack build.
+# prompt separator/?redo/?extra), then assert zerobas==reference on zerobas's build.
 # The ?redo/?extra wording is now the reference's verbatim `?Redo from start` /
 # `?Extra ignored` (D-MSGEXACT withdrew the D-2 own-lowercase convention); these cases
 # still differential the final VALUE rather than the message, which is what makes them
-# robust -- basic_probe_msgexact.py is where the TEXT is asserted. Console INPUT is repack-only, so this boots
+# robust -- basic_probe_msgexact.py is where the TEXT is asserted. This boots
 # zerobas_MSX1_EU_DISK. HEAVY + oracle-dependent (needs your VG-8020 reference
 # ROM); NOT part of the emulator-free `unit-test`. Scope with `make input-acceptance
 # ONLY=numeric`.
@@ -1531,7 +1419,7 @@ input-acceptance: $(DISK_ROM) machines
 # phase with teeth, since with nothing plugged an idle read and a stubbed
 # constant 0 are indistinguishable. Phase C drives openMSX's keymatrixdown (the
 # REPL driver's KEYBUF injection bypasses the matrix that STICK/STRIG scan) and
-# runs boot-per-case. Repack-only; HEAVY + oracle-dependent (needs your VG-8020
+# runs boot-per-case. HEAVY + oracle-dependent (needs your VG-8020
 # reference ROM); NOT part of the emulator-free `unit-test`.
 input-devices-acceptance: $(DISK_ROM) machines
 	python3 probes/basic/basic_probe_input_devices.py $(if $(ONLY),--only '$(ONLY)',)
@@ -1543,7 +1431,7 @@ input-devices-acceptance: $(DISK_ROM) machines
 # PRINT A: A==1 iff the run aborted, ==2 iff it wrongly continued) across all ten
 # fatal error types; FAMILY B -- run-mode " in <line>" reporting (the D-2 fix),
 # structure asserted on both machines (wording stays house-style, D-2, so the
-# text itself is NOT compared). Repack-only; HEAVY + oracle-dependent (boots
+# text itself is NOT compared). HEAVY + oracle-dependent (boots
 # openMSX per case; needs your VG-8020 reference ROM); NOT part of the
 # emulator-free `unit-test`. Scope one case with `make error-acceptance ONLY=divzero`.
 error-acceptance: $(DISK_ROM) machines
@@ -1556,7 +1444,7 @@ error-acceptance: $(DISK_ROM) machines
 # <line>; nested-error forced abort (inner message); ON ERROR GOTO 0 disable;
 # ON ERROR GOTO <undefined>; RESUME without error (ERR 22); ERROR n regression;
 # and the §7 reset-scope cases (UNVERIFIED pin -- straight differential, no
-# hardcoded expectation). Repack-only; HEAVY + oracle-dependent, same shape as
+# hardcoded expectation). HEAVY + oracle-dependent, same shape as
 # error-acceptance above. Scope one case with `make error-trap-acceptance
 # ONLY=resume_next`.
 error-trap-acceptance: $(DISK_ROM) machines
@@ -1567,7 +1455,7 @@ error-trap-acceptance: $(DISK_ROM) machines
 # a Ctrl-STOP TAP during a FOR delay must FIRE the handler (A), an armed-but-not-
 # enabled or STOP-OFF trap must NOT (B/B2), all matching the reference bit-for-bit.
 # The discriminating regime is a released TAP during a delay, not a held key in a
-# tight loop (both break there). Repack-only; HEAVY + oracle-dependent (boots
+# tight loop (both break there). HEAVY + oracle-dependent (boots
 # openMSX per case; needs the VG-8020 reference machine). The emulator-free fast
 # layer is tests/test_traps.py under `unit-test`. Scope with `make stop-trap-
 # acceptance ONLY=B2_stop_off`; `TRIALS=n` sets the robustness repeat count.
@@ -1579,7 +1467,7 @@ stop-trap-acceptance: $(DISK_ROM) machines
 # VG-8020 differential for `ON STRIG GOSUB` / `STRIG(n) ON|OFF|STOP`. Trigger 0 is
 # pressed through the keyboard matrix (row 8 bit 0 IS trigger 0); triggers 1..4 are
 # driven by the PSG port-A-output + R14-latch injection (spec §7.3), which needs the
-# repack machine's <ignorePortDirections>false</> (D-T2-6) -- so this target depends
+# zerobas machine's <ignorePortDirections>false</> (D-T2-6) -- so this target depends
 # on machines like the rest. Scope with `make strig-trap-acceptance ONLY=B_`.
 strig-trap-acceptance: $(DISK_ROM) machines
 	python3 probes/basic/basic_probe_strig_trap.py $(if $(ONLY),--only '$(ONLY)',)
@@ -1587,8 +1475,8 @@ strig-trap-acceptance: $(DISK_ROM) machines
 # --- KEY interrupt-trap gate (docs/concepts/interrupts-and-traps.md) -----------
 # VG-8020 differential for `ON KEY GOSUB` / `KEY(n) ON|OFF|STOP`. Function keys are
 # pressed straight through the matrix (row 6 bits 5/6/7 = F1..F3, row 7 bits 0/1 =
-# F4/F5, + row 6 bit 0 SHIFT for F6..F10). Needs the repack machine because the
-# event source is the repacked C-BIOS's keyboard scan (FNKFLG / TRPTBL / ONGSBF,
+# F4/F5, + row 6 bit 0 SHIFT for F6..F10). Needs zerobas's machine because the
+# event source is C-BIOS's keyboard scan (FNKFLG / TRPTBL / ONGSBF,
 # D-KEYTRAPREF: C-BIOS fff98e8 does it, the base since D-CBIOS032). Scope with `make key-trap-acceptance ONLY=A_`.
 # `make key-trap-acceptance CALIBRATE=1` re-measures the two machines' loop rates,
 # which is what the iteration-count observation windows are sized from -- the spec
@@ -1602,7 +1490,7 @@ key-trap-acceptance: $(DISK_ROM) machines
 # of the trap arc. THE ONLY GATE IN THE ARC THAT DRIVES NO INPUT DEVICE: the event
 # is a VDP sprite collision the BASIC program causes itself, so every case is just
 # `-machine <name>` plus a program -- no key matrix (T1/T3), no PSG injection (T2),
-# no C-BIOS hook (T3). Repack-only (the poll is low-region repack code).
+# no C-BIOS hook (T3).
 # Fire COUNTS are asserted per machine, never across the two: a count is a function
 # of how many frames fit in the window and the machines run BASIC ~7x apart. The
 # cross-machine assertions are the error surface, the STATFL readings, and the
@@ -1651,7 +1539,7 @@ interval-trap-acceptance: $(DISK_ROM) machines
 #   single pool whose NEXT search stops at the first non-FOR frame closes all
 #   three, so they are the arc's behavioural acceptance.
 #
-# Repack-only; oracle-dependent. `make stackpool-acceptance ONLY=himem` to scope.
+# Oracle-dependent. `make stackpool-acceptance ONLY=himem` to scope.
 stackpool-acceptance: machines
 	python3 probes/basic/basic_probe_stackpool.py --gate \
 	        --zb-machine $(MACHINE_DISK) $(if $(ONLY),--only '$(ONLY)',)
@@ -1684,7 +1572,7 @@ ctlcross-acceptance: machines
 # any verdict: a row reading 0 because the trap never armed is a different fact
 # from one reading 0 because the trap DIED. `--selftest` drives that arm, the
 # typed-echo fence trap and the drift split with no emulator.
-# Repack-only; oracle-dependent. `make trapsvc-acceptance ONLY=resume` to scope.
+# Oracle-dependent. `make trapsvc-acceptance ONLY=resume` to scope.
 trapsvc-acceptance: machines
 	python3 probes/basic/basic_probe_trapsvc.py --gate \
 	        --zb-machine $(MACHINE_DISK) $(if $(ONLY),--only '$(ONLY)',)
@@ -1708,8 +1596,8 @@ trapsvc-acceptance: machines
 # blank on zerobas only, which looks exactly like the corruption this hunts.
 # biosregs-acceptance  D-BIOSREGS (2026-10-16): what CALATR / CALPAT / LDIRMV / LDIRVM
 #   / DCOMPR leave in A / BC / DE / HL (flags not compared). Demonia's call-by-call
-#   comparison found four C-BIOS contracts that were not the VG-8020's (cbios-repack
-#   patches 9 and 10). VG-8020 differential, compared as text. Repack-only;
+#   comparison found four C-BIOS contracts that were not the VG-8020's (fixed in
+#   C-BIOS since). VG-8020 differential, compared as text;
 #   oracle-dependent.
 biosregs-acceptance: machines
 	python3 probes/basic/basic_probe_biosregs.py
@@ -1718,7 +1606,7 @@ biosregs-acceptance: machines
 #   main BIOS -- every rung in probes/bios/biosl/, VG-8020 against zerobas on the
 #   NODISK row and VG-8020 + NMS 1200 against zerobas on the disk row; the capture
 #   block and VRAM compared, excused bytes pinned to OUR value (biosl_run.py ALLOW).
-#   Repack-only; oracle-dependent.
+#   Oracle-dependent.
 # D-INITSLOT (2026-11-11): the cartridge search keeps the slot ID across a cartridge's INIT
 # (initslot-keep, now in C-BIOS): with a ROM in slot 1 whose INIT returns and one in
 # slot 2, both INITs run -- the VG-8020, the NMS 8250 and both zerobas machines; stock
@@ -1742,7 +1630,7 @@ ctllim-acceptance: machines
 #
 # THE CLOCK GROUP IS A PER-MACHINE PROPERTY, NEVER AN EQUALITY: the tick rate
 # belongs to the host BIOS/VDP and BASIC runs ~3x apart on the two machines
-# (measured: 789 jiffies per 3000 iterations on the repack build vs 240 on the
+# (measured: 789 jiffies per 3000 iterations on zerobas's build vs 240 on the
 # VG-8020). It asserts advances / monotonic / wraps, per machine.
 #
 # EVERY TIME-READING CASE IS PHASE-SHIFTED AND REDUCED. A single reading of TIME
@@ -1758,7 +1646,7 @@ time-acceptance: $(DISK_ROM) machines
 # (ERR 6) / Illegal function call (ERR 5), not silently coerce. ASSERTED cases gate
 # the landed stages (A1 = OUT + address-domain regression guards); PENDING cases are
 # reported as a straight differential until their stage (A2 PEEK/INP, B STRING$/
-# SPACE$/ON/WIDTH/VPOKE-VRAM) lands. Repack-only; oracle-dependent.
+# SPACE$/ON/WIDTH/VPOKE-VRAM) lands. Oracle-dependent.
 intarg-acceptance: $(DISK_ROM) machines
 	python3 probes/basic/basic_probe_intarg.py $(if $(ONLY),--only '$(ONLY)',)
 
@@ -1780,7 +1668,7 @@ intarg-acceptance: $(DISK_ROM) machines
 # fre_abort_low (basic/arrays.asm), rebuilding from clean and re-running takes it
 # from 23/23 to 6/23. The 6 survivors are the right ones -- ctl_value, ctl_abort,
 # boot_first, tenant_ary, tenant_after and run_suffix all raise at the STATEMENT
-# HANDLER's own depth, where the abort was always correct. Repack-only;
+# HANDLER's own depth, where the abort was always correct;
 # oracle-dependent.
 abort-acceptance: $(DISK_ROM) machines
 	python3 probes/basic/basic_probe_abort_depth.py --gate \
@@ -1805,7 +1693,7 @@ abort-acceptance: $(DISK_ROM) machines
 # carried in A$ -- the two machines boot at different widths and a wrapped echo
 # breaks the screen_tail readout SILENTLY. The probe's docstring carries these.
 #
-# Repack-only; oracle-dependent. `make str-domain-acceptance ONLY=mid` to scope;
+# Oracle-dependent. `make str-domain-acceptance ONLY=mid` to scope;
 # BOOTPC=1 forces boot-per-case (the default already self-heals any disagreeing
 # row boot-per-case, so the verdicts already equal a boot-per-case run).
 str-domain-characterize: machines
@@ -1867,7 +1755,7 @@ str-domain-acceptance: machines
 #
 # ⚠️ The in-domain rows are NOT padding, for the same reason str-domain's are not.
 #
-# Repack-only; oracle-dependent. `make width-acceptance ONLY=dfe-` to scope one
+# Oracle-dependent. `make width-acceptance ONLY=dfe-` to scope one
 # battery, `SIDES=cf3300,zb` to scope the machines. Boot-per-case always (a WIDTH
 # row leaves the machine unusable by construction).
 width-characterize: machines $(DISK_TEST_DSK)
@@ -1926,7 +1814,7 @@ width-acceptance: machines $(DISK_TEST_DSK)
 # <none> ON THE REFERENCE, several then scoring PASS against a zerobas <none>.
 # Every case is a list of short lines with the PRINT last.
 #
-# Repack-only; oracle-dependent. Boot-per-case by default: a case's CLEAR
+# Oracle-dependent. Boot-per-case by default: a case's CLEAR
 # resizes the pool PERSISTENTLY, so it leaks into every follower, and the reset
 # that would undo it is the very thing under measurement.
 clearpool-characterize: machines
@@ -1959,7 +1847,7 @@ clearpool-acceptance: machines
 # ⚠️ NO LINE MAY REACH 40 CHARACTERS (the wrapped-echo fault); the probe enforces
 # it before an emulator boots.
 #
-# Repack-only; oracle-dependent. Boot-per-case by default: a case that succeeds in
+# Oracle-dependent. Boot-per-case by default: a case that succeeds in
 # dimensioning leaves the array behind, and a follower's own DIM then reports
 # `Redimensioned array` instead of what it measures.
 arrdim-characterize: machines
@@ -1992,7 +1880,7 @@ arrdim-acceptance: machines
 # echo at or past it WRAPS and can never be matched, and both sides then read
 # `<none>` and score PASS. The probe enforces this before an emulator boots.
 #
-# Repack-only; oracle-dependent. Boot-per-case: the `corrupt` battery deliberately
+# Oracle-dependent. Boot-per-case: the `corrupt` battery deliberately
 # damages RAM, so a shared boot would carry that damage into every later row.
 linemax-characterize: machines
 	python3 probes/basic/basic_probe_linemax.py \
@@ -2939,7 +2827,7 @@ strout-acceptance: machines
 	ZEROBAS_BASIC_MACHINE=$(MACHINE_DISK) python3 probes/disk/disk_probe_strout.py
 
 # --- lstout-acceptance: BDOS $05 LSTOUT reaches the printer (D-ENTRYTIERS, 2026-11-08) ---
-# disk_probe_lstout_cbios.py boots MSX-DOS on the repack machine with an openMSX printer
+# disk_probe_lstout_cbios.py boots MSX-DOS on zerobas's machine with an openMSX printer
 # logger plugged in, runs LSTOUTX.COM from AUTOEXEC.BAT (5 x BDOS $05) and asserts the
 # printer received exactly 'LP!\r\n'. It sat in the reach allowlist as "archived"; the
 # entry table (tools/entry_table.py) therefore counted LSTOUT NOT MEASURED. Re-run green
@@ -4300,7 +4188,7 @@ injector-check:
 # COLD-BOOT STATE (FSP/GSP were initialised only by run_prog), so in a batched
 # run the first case that RUNs a stored program initialises them for the whole
 # boot and every later direct-mode case passes -- a green gate over a live bug.
-# Consequently this target is SLOW (80 openMSX boots). Repack-only;
+# Consequently this target is SLOW (80 openMSX boots);
 # oracle-dependent (needs the VG-8020 reference machine).
 direct-ctrl-acceptance: $(DISK_ROM) machines
 	python3 probes/basic/basic_probe_direct_ctrl.py $(if $(ONLY),--groups $(ONLY),)
@@ -4310,7 +4198,7 @@ direct-ctrl-acceptance: $(DISK_ROM) machines
 # range + the D-F2-2 byte coercion (14..255 -> ERR 5, >int16 -> ERR 6); (2) the PSG
 # REGISTER WRITE — `SOUND reg,value` then read the openMSX "PSG regs" debuggable and
 # compare the written register's byte (register 7's top-2-bit I/O mask included).
-# Repack-only; HEAVY + oracle-dependent (boots openMSX per case; needs your VG-8020
+# HEAVY + oracle-dependent (boots openMSX per case; needs your VG-8020
 # reference ROM). The emulator-free fast layer is tests/test_sound.py under
 # `unit-test`. Scope one case with `make sound-acceptance ONLY=r7_ff`.
 sound-acceptance: $(DISK_ROM) machines
@@ -4322,7 +4210,7 @@ sound-acceptance: $(DISK_ROM) machines
 # -> parser-tenant path the host layer cannot, and locked the '&'-unsupported /
 # bare-comma-Syntax-error / numeric-Type-mismatch facts against the reference) plus a
 # zerobas MUSICF integration self-check (present voices marked active, PLAY returns).
-# Repack-only; HEAVY + oracle-dependent (boots openMSX per case; the differential half
+# HEAVY + oracle-dependent (boots openMSX per case; the differential half
 # needs your VG-8020 reference ROM). The emulator-free fast layer is
 # tests/test_play_parse.py under `unit-test`. Scope one case with `make play-acceptance
 # ONLY=badcmd`; pass `--no-ref` (edit the recipe) for the zerobas-only self-check.
@@ -4335,7 +4223,7 @@ play-acceptance: $(DISK_ROM) machines
 # seam) reproduces the reference's live drain: note tone periods (the black-box
 # 96-note table), frame durations (12000//tl floor), rests (amp 0, period kept),
 # dots, envelope (R11/12/13 + amp $10|vol), 3-voice independent drain, R7 never
-# touched, and a DI-safety liveness case (PLAY then a tight SIN loop). Repack-only;
+# touched, and a DI-safety liveness case (PLAY then a tight SIN loop). 
 # HEAVY + oracle-dependent (boots openMSX twice per case; needs your VG-8020 ROM).
 # The emulator-free fast layer is tests/test_play_frame_sim.py under `unit-test`.
 # Scope one case with `make play-trace-acceptance ONLY=env`.
@@ -4348,7 +4236,7 @@ play-trace-acceptance: $(DISK_ROM) machines
 # byte-identical to the reference -- ON = tone-A period 85 / mixer $be / vol 7, OFF =
 # amp 0 / mixer wiped to the default $b8. The `sound 7,190:beep` / `sound 8,10:beep`
 # cases prove the restore is dynamic (not a hardcoded $b8) and R8 is zeroed not
-# restored. Repack-only; HEAVY + oracle-dependent (boots openMSX per case; needs your
+# restored. HEAVY + oracle-dependent (boots openMSX per case; needs your
 # VG-8020 reference ROM). The emulator-free fast layer is tests/test_beep.py under
 # `unit-test`. Scope one case with `make beep-acceptance ONLY=r7dyn`.
 beep-acceptance: $(DISK_ROM) machines
@@ -4363,7 +4251,7 @@ beep-acceptance: $(DISK_ROM) machines
 # and ARITH (basic_probe_float_arith.py -- + - * / relationals, promotion,
 # rounding ties, overflow/underflow walls, signed \/MOD, the two float->int
 # conversion domains, IF truthiness; ~150 cases, the F2 slice's gate).
-# Grows a half per slice (F3 vars next). Repack-only; HEAVY +
+# Grows a half per slice (F3 vars next). HEAVY +
 # oracle-dependent (boots openMSX per case; needs your VG-8020 reference ROM);
 # NOT part of the emulator-free `unit-test` (tests/test_float.py is the fast
 # layer under it). Scope one case with `make float-acceptance ONLY=9999995`.
@@ -4384,7 +4272,7 @@ float-acceptance: $(DISK_ROM) machines
 # are the PROOF the tenant migration is correct (algorithm unchanged, only its
 # home moved), so `subrom-abi-check` runs first: a stale resident-ABI import
 # would otherwise surface as a confusing SQR value mismatch instead of a clear
-# staleness error. Repack-only; HEAVY + oracle-dependent (boots openMSX; needs
+# staleness error. HEAVY + oracle-dependent (boots openMSX; needs
 # your VG-8020 reference ROM); NOT part of the emulator-free `unit-test`. Scope
 # with `make math-acceptance ONLY=cint`.
 math-acceptance: $(DISK_ROM) machines subrom-abi-check
@@ -4396,7 +4284,7 @@ math-acceptance: $(DISK_ROM) machines subrom-abi-check
 # adversarial regression the literal-only first cut missed (variable/nested/FOR-
 # loop subscripts -- the showstopper the review caught). The array *engine* is a
 # page-0 sub-ROM tenant (sub/arrays.asm), so these byte-identical outputs also
-# prove the split's ABI wiring. Repack-only; HEAVY + oracle-dependent (boots
+# prove the split's ABI wiring. HEAVY + oracle-dependent (boots
 # openMSX; needs your VG-8020 reference ROM, reachable via OPENMSX=); NOT part of
 # the emulator-free `unit-test` (tests/test_arrays.py is the fast layer under it).
 array-acceptance: $(DISK_ROM) $(SUB_ROM) machines

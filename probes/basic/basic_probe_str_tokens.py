@@ -15,7 +15,7 @@ MSX2 TH Table 2.20 contiguous function table; this confirms them by observation.
 See docs/spec-basic-string-engine.md §4.
 
 The zerobas-SIDE differential (proving zerobas crunches these identically) runs on
-the repack build in S5 — the byte-full lean build never tokenises them.
+zerobas's build in S5 — the byte-full lean build never tokenises them.
 
     python3 probes/basic/basic_probe_str_tokens.py
 """

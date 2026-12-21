@@ -8,7 +8,7 @@
 ;   0: choice $01, BC $2000, HL $8400
 ;   1: choice $01, BC $2000, HL $8010
 ;   2: choice $81, BC $2000, HL $8000
-; ⚠️ Run 2: $81 moved LAST. Made as the very first call on the repack machine it read all
+; ⚠️ Run 2: $81 moved LAST. Made as the very first call on zerobas's machine it read all
 ; zeros -- no exit of dskfmt_body gives that, and made second it answers as the CF-3300 (AE_xdfmt3_first.out); run 1
 ; (XDFMT3_run1.out) had it first.
 ;

@@ -17,7 +17,7 @@ rots too.
 The re-site drops the breakpoint entirely. The subject was never the address
 -- it is the 12 FCB bytes at DISK_FCB ($E0DB) after the parse -- and those
 persist in RAM after the statement completes (the failed find of a nonexistent
-file does not wipe them). So: boot the REPACK machine (sub-ROM present), type
+file does not wipe them). So: boot zerobas's machine (sub-ROM present), type
 each BLOAD of a nonexistent file through the omsx_repl harness (its delivery
 is echo-paced -- event-synced by construction, docs/dev-workflow.md), and
 capture ("mem_abs", [(DISK_FCB, 12)]) once the line has run.
@@ -32,7 +32,7 @@ Cases (unchanged from the original -- the expectations were never the rot):
   BLOAD"B:NO.TXT"     -> drive 2 (B), name "NO      TXT"
 (Names changed to files NOT on test720.dsk so the load FAILS cleanly after the
 parse and no fixture bytes move; the original TEST.BIN/HI.TXT would LOAD on
-the repack machine, which the old diskless design never had to think about.)
+zerobas's machine, which the old diskless design never had to think about.)
 
 Strictly an observation of zerobas's own scratch RAM; no ROM is read or
 disassembled.

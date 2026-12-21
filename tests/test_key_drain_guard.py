@@ -4,7 +4,7 @@
 """D-LATCH2 (docs/spec-probe-latch2.md) -- the injector's two standing rules.
 
 Pure host Python: no emulator, no ROM. `make latch-check` proves both rules on
-the machine, but it needs openMSX and a built repack machine; these rows need
+the machine, but it needs openMSX and a built zerobas machine; these rows need
 neither and cannot go silent. They pin the two invariants that two slices' worth
 of measurement bought:
 

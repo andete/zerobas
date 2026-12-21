@@ -5,7 +5,7 @@
 
 docs/spec-traps-t4-sprite.md §1 and §8. This is the probe that produced every
 reading in §1; it runs as a straight REPORTING differential between the reference
-oracle (Philips VG-8020) and the relocated repack build. ~~It is deliberately NOT
+oracle (Philips VG-8020) and zerobas. ~~It is deliberately NOT
 yet wired to a `make` target, so the asserting gate `make sprite-trap-acceptance`
 still has to be built from these cases and the reference values in the spec.~~
 
@@ -236,7 +236,7 @@ def run_emu(machine, prog, *, frames=300, boot=8.0, step=3.0,
     program's progress.
 
     THE SYNC WINDOW RUNS FIRST, AND THAT ORDER IS LOAD-BEARING. A handler that
-    costs more than a frame STARVES THE MAIN PROGRAM COMPLETELY on the repack
+    costs more than a frame STARVES THE MAIN PROGRAM COMPLETELY on zerobas
     build: a fresh collision has always latched again by the time the handler
     RETURNs, so the pending trap fires at the same statement boundary forever and
     the interrupted statement never runs. Measured, with the T4 handler: the
@@ -250,7 +250,7 @@ def run_emu(machine, prog, *, frames=300, boot=8.0, step=3.0,
     instrument -- applied to the window boundaries as well as to the readings.
 
     Both anchors are plain RAM on BOTH machines, so this needs no symbol table and
-    runs identically on the VG-8020 and the repack build."""
+    runs identically on the VG-8020 and zerobas's build."""
     out_fd, out_path = tempfile.mkstemp(suffix=".txt", prefix="spremu_")
     os.close(out_fd)
     lines = [
@@ -529,7 +529,7 @@ CASES["V2_statfl_src_miss"] = [ONERR] + CLR + SETUP + MISS + _SRC_TAIL
 # AND THE UNDERLYING QUANTITY IS NOT 1.0 ON ZEROBAS, so no amount of fixing the
 # counters rescues the old form. Measured between fires (the T5 technique -- the
 # handler stamps JIFFY itself, so the main loop is out of the measurement): the
-# period is 1.500 jiffies/fire on the repack build against 1.000 on the VG-8020,
+# period is 1.500 jiffies/fire on zerobas's build against 1.000 on the VG-8020,
 # identically on a control built from the pre-TIME commit e3a2135.
 #
 # WHAT 1.5 IS: THE HANDLER'S OWN COST, NOT A LOST FIRE. Emulator-level counting

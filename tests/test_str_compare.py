@@ -1,7 +1,7 @@
 # Copyright (c) 2026 Joost Yervante Damad
 # SPDX-License-Identifier: BSD-2-Clause
 """Unit test: string-compare S2 -- the six relational operators on two string
-operands, plus the D-2 type-mismatch abort (repack build only).
+operands, plus the D-2 type-mismatch abort.
 
 Covers three layers:
   1. str_cmp_bits (basic/str-engine.asm) directly -- the unsigned-byte comparator's
@@ -21,7 +21,7 @@ Covers three layers:
 
 Like test_str_engine/test_str_verbs this builds basic/main-reloc.asm (ROM_BASE=
 $2812) -- the lean 16 KB build has no string engine / no comparator and would fail
-these by design (the whole feature is repack-only, spec-basic-string-compare.md).
+these by design (spec-basic-string-compare.md).
 
 Oracle basis:
 - Comparison semantics (unsigned byte-by-byte, shorter-is-less, case-sensitive,
@@ -89,7 +89,7 @@ def run():
     m.poke_w(s["ARYTAB"], 0x9002)
     m.poke(0x9002, b"\x00\x00")
     # Arrays slice-4a (docs/spec-basic-arrays-slice4a-string-heap.md §2/§5): a
-    # repack-build string VALUE lives in the compacting heap; a descriptor is
+    # string VALUE lives in the compacting heap; a descriptor is
     # [len:1][ptr:2] (the comparator dereferences ptr on both sides). heap_reset
     # seeds FRETOP (empty heap) + TEMPTOP (empty temp stack) as a real cold boot
     # does, so str_eval's operand snapshots have somewhere to allocate -- without
@@ -331,7 +331,7 @@ def run():
         # TYPED, keyed on (name, resolved type) with variable-width entries: an
         # unsuffixed name like T/U/V/R defaults to DOUBLE. var_get_key still
         # exists (byte-identical, lean-build-only int accessor) but no longer
-        # matches the repack build's actual storage shape, so probing it directly
+        # matches zerobas's build's actual storage shape, so probing it directly
         # here would misread past the [type] byte this slice inserted. Read
         # through var_load_fac instead (BC=key, A=8=double), which returns the
         # variable's int16 fast-path value exactly like every other float-aware

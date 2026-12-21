@@ -4,7 +4,7 @@
 """KEY interrupt-trap acceptance (docs/concepts/interrupts-and-traps.md).
 
 Differential of `ON KEY GOSUB` / `KEY(n) ON|OFF|STOP` against the reference oracle
-Philips VG-8020, alongside the relocated repack build
+Philips VG-8020, alongside zerobas
 (zerobas_MSX1_EU_DISK, overridable via $ZEROBAS_BASIC_MACHINE). Both carry
 BASIC in ROM, so each case is `-machine <name>` only: one boot per case.
 

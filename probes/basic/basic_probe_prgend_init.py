@@ -21,8 +21,8 @@ rewrites PRGEND); read HIMEM back. FIXED => HIMEM survives ($F380). BUGGY =>
 $0000. Non-vacuous: re-adding the `clear_vars` vars_reset call turns it red
 (confirmed: pre-fix this probe reads HIMEM=$0000).
 
-Repack-only (clear_vars/vars_reset are IF ROM_BASE < $4000). Runs the installed
-repack machine; run `make machines` first. Reads addresses from
+Runs the installed
+zerobas machine; run `make machines` first. Reads addresses from
 build/basic-reloc.sym so it survives relayout.
 """
 import os

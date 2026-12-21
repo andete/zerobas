@@ -591,7 +591,7 @@ ROWS: list[tuple[str, str, str | None, str, str]] = [
     # which is why this counts as a second form rather than a second sample of the
     # first.
     # Both cells are set by the row itself (`WIDTH 37` first), so the reading cannot
-    # depend on a boot default: the VG-8020 and this repack do not agree on which mode
+    # depend on a boot default: the VG-8020 and zerobas do not agree on which mode
     # they start in, and a row that read an untouched LINL40 would measure the boot and
     # report it as WIDTH.
     ("widthkw_b", 'width 29',

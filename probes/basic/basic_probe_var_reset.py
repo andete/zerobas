@@ -17,8 +17,8 @@ LAST line prints the read-back value with the `[...]` bracket convention
 value must come back as if the variable were never assigned — 0 for a fresh
 numeric, the default (all-double) DEFtbl type after NEW/CLEAR.
 
-Differential mode (--zb-machine): also run zerobas (repack build) and assert
-span equality (REF_MACHINE Philips_VG_8020 vs the repack disk machine).
+Differential mode (--zb-machine): also run zerobas and assert
+span equality (REF_MACHINE Philips_VG_8020 vs zerobas's disk machine).
 
 Clean-room: observed outputs only; the reference ROM is a black box.
 """
@@ -100,7 +100,7 @@ def main() -> int:
     ap.add_argument("--machine", default=REF_MACHINE,
                     help=f"reference oracle machine (default {REF_MACHINE})")
     ap.add_argument("--zb-machine", dest="zb_machine",
-                    help="differential mode: also run this repack machine and "
+                    help="differential mode: also run this zerobas machine and "
                          "assert span equality")
     ap.add_argument("--only", help="substring filter on the case label")
     args = ap.parse_args()

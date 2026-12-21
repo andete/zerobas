@@ -122,7 +122,7 @@ lean ROM has 0 B (stays untouched). Estimate: F1 ≈ 1.3 KB (conversion +
 formatter), F2 ≈ 1.5 KB (BCD add/sub/mul/div + promotion + signed-int
 migration), F3 ≈ 0.6 KB → ≈ 3.4 KB total. **Inside the window but tight**;
 each slice's S3 re-measures, and the fallback lever is the next repack tranche
-(see [cbios-repack-space-analysis.md](../cbios-repack-space-analysis.md)) —
+(see [cbios-repack-space-analysis.md](cbios-repack-space-analysis.md)) —
 NOT squeezing correctness.
 
 RAM: FAC+ARG+NUMTYP ≈ 20 B in the `$E0xx` scratch page (free cells exist).

@@ -2,7 +2,7 @@
 # Copyright (c) 2026 Joost Yervante Damad
 # SPDX-License-Identifier: BSD-2-Clause
 """D-OPENGRP gate: `OPEN "GRP:"` -- text on the graphics screen -- against the
-VG-8020, on BOTH repack machines. `make opengrp-acceptance`.
+VG-8020, on both zerobas machines. `make opengrp-acceptance`.
 
 The rule (TODO.md D-OPENGRP, measured in five rounds, evidence/opengrp*_probe):
 PRINT # draws each byte's font glyph at the graphic cursor, every 1 bit set

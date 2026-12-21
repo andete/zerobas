@@ -26,12 +26,12 @@ compared in FULL instead of truncated at the first embedded zero.
 Two zerobas targets:
   * `--cart build/basic.rom` -- the lean 16 KB cartridge on the reference machine
     (the original mode; runs LINES + CRUNCH_ONLY).
-  * `--zb-machine zerobas_MSX1_EU_DISK` -- the merged repack build, whose BASIC
+  * `--zb-machine zerobas_MSX1_EU_DISK` -- the merged build, whose BASIC
     is baked into slot 0 (no cart). This mode ADDS the string-engine keywords
     (LEN/LEFT$/RIGHT$/MID$/CHR$/ASC/STR$/VAL) plus the string-functions slice
     (HEX$/OCT$/SPACE$ -- $FF-prefixed; STRING$/INSTR -- bare single-byte
     tokens): the lean build emits them as verbatim ASCII (they never tokenise),
-    so only the repack build can be proven to crunch them byte-for-byte like
+    so only zerobas's build can be proven to crunch them byte-for-byte like
     the VG-8020 -- AND against the §4 captured token bytes
     (docs/spec-basic-string-engine.md, docs/spec-basic-string-functions.md).
     This is the crunch half of `string-acceptance`.
@@ -160,7 +160,7 @@ CRUNCH_ONLY = [
 
 # String-engine keywords (repack-only; --zb-machine). Each is a $FF-prefixed function
 # token from the same contiguous MSX-BASIC function table as LEN/STR$/VAL; the lean
-# build keeps them verbatim ASCII, so they are proven only against the repack build.
+# build keeps them verbatim ASCII, so they are proven only against zerobas's build.
 # EXPECT is the §4 captured $FF-suffix (docs/spec-basic-string-engine.md) -- the crunch
 # is checked BOTH ways: zerobas == VG-8020 reference, and the suffix == the table.
 # bload LEADS (freeze at TAPION with the line crunched; the body never executes).
@@ -267,11 +267,11 @@ def main() -> int:
     grp = ap.add_mutually_exclusive_group(required=True)
     grp.add_argument("--cart", help="lean zerobas basic.rom (cartridge on --machine)")
     grp.add_argument("--zb-machine", dest="zb_machine",
-                     help="repack machine with BASIC baked into slot 0 (no cart); "
+                     help="zerobas machine with BASIC baked into slot 0 (no cart); "
                           "runs the string-engine keywords")
     ap.add_argument("--full", action="store_true",
                     help="repack mode: also re-run the full LINES+CRUNCH_ONLY corpus on "
-                         "the repack build (the exhaustive relocated-kwtable proof). "
+                         "zerobas's build (the exhaustive relocated-kwtable proof). "
                          "Default repack run is just the string keywords.")
     ap.add_argument("--boot-per-case", dest="boot_per_case", action="store_true",
                     help="isolate each case in its own boot instead of the default "
@@ -283,7 +283,7 @@ def main() -> int:
     # distinct handling. The full corpus runs on the lean cart always; on the
     # repack build only with --full (its cases are the relocated-kwtable proof,
     # not the gate). The string keywords run repack-only (the lean build keeps
-    # them verbatim ASCII, so only the repack build can crunch them).
+    # them verbatim ASCII, so only zerobas's build can crunch them).
     tests: list[tuple[str, int | None, int | None]] = []
     if not args.zb_machine or args.full:
         tests += [(body, None, None) for body in LINES + CRUNCH_ONLY]

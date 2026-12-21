@@ -139,7 +139,7 @@ import omsx_repl  # noqa: E402
 # --- the swept span ----------------------------------------------------------
 # $F380 is where the published MSX work area starts; C-BIOS's own table runs to
 # $FFFA. $FFFF is excluded: with an expanded slot it is the secondary-slot-select
-# register, not RAM. zerobas's repack machine expands slot 3 (zerobas-disk in
+# register, not RAM. zerobas's zerobas machine expands slot 3 (zerobas-disk in
 # 3-1, zerobas-sub in 3-2) and the VG-8020 does not, so including it would
 # manufacture a three-way divergence from a hardware difference. The same shape
 # as the link word probes/basic/basic_probe_lnblank.py@2e00cd9:60 has to drop.

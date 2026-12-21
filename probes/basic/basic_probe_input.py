@@ -25,8 +25,8 @@ Two halves, modelled on basic_probe_str_cmp.py:
    numeric field or too-many values re-prompts/continues to the corrected value).
    Expected values are DERIVED from the contract.
 
-2. ZEROBAS DIFFERENTIAL. Runs the IDENTICAL case on the repack machine
-   (zerobas_MSX1_EU_DISK -- console INPUT is repack-only) and asserts zerobas's
+2. ZEROBAS DIFFERENTIAL. Runs the IDENTICAL case on zerobas's machine
+   (zerobas_MSX1_EU_DISK) and asserts zerobas's
    result equals the reference's. The ?redo / ?extra *wording* differs (zerobas's own
    lowercase "?Redo from start" / "?Extra ignored"; spec D-2), so those cases assert
    the same FINAL VALUE (both machines re-prompt / continue to it), not the message --
@@ -129,7 +129,7 @@ def main() -> int:
     ap.add_argument("--machine", default=REF_MACHINE,
                     help="reference machine (built-in BASIC oracle)")
     ap.add_argument("--zb-machine", dest="zb_machine", default=ZB_MACHINE,
-                    help="zerobas repack machine (console INPUT is repack-only)")
+                    help="zerobas machine")
     ap.add_argument("--only", help="run only cases whose label contains this substring")
     ap.add_argument("--ref-only", action="store_true",
                     help="skip the zerobas side (oracle-lock only)")

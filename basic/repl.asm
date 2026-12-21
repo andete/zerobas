@@ -173,7 +173,7 @@ rl_entry:
 rl_col0:
                 ld      (RL_COL0),a
                 ; The bottom row's two LINTTB entries are left as they are, as the
-                ; VG-8020 does (docs/bios/PINLIN.md R-L-INSLT); the repack's scroll
+                ; VG-8020 does (docs/bios/PINLIN.md R-L-INSLT); C-BIOS's scroll
                 ; moves the whole table and marks its new row $AF.
                 ; Evidence: evidence/XLIN5_run3.out.
 rl_wait:
@@ -238,7 +238,7 @@ rl_break:                                   ; Ctrl-STOP while a line is read:
 ; abort two or three prompt lines). Clobbers AF.
 ; rl_release_kil: when Ctrl-STOP is still held as a line read begins (the press
 ; that just broke the program), wait it out and empty the keyboard buffer: the
-; press queued ^C (cbios-repack patch 15), and the VG-8020 leaves the buffer empty
+; press queued ^C (as C-BIOS does), and the VG-8020 leaves the buffer empty
 ; after a break. Not held: return at once, keeping any typeahead. (Our break is
 ; seen in the matrix before the keyboard scan queues the ^C, so the break itself
 ; cannot empty it.)

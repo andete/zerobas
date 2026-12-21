@@ -23,7 +23,7 @@ here leave the program empty -> no `A=` marker -> rejected).
 
 Characterisation mode (default, reference only): print each literal's crunched
 bytes.  Differential mode (--zb-machine, F1 acceptance): also crunch on the
-zerobas repack build and assert the bytes are identical.
+zerobas and assert the bytes are identical.
 
 Clean-room: observed outputs only; the reference ROM is a black box. No
 disassembly. See the clean-room firewall (CONTRIBUTING.md).
@@ -100,7 +100,7 @@ def crunched(raw: str | None) -> bytes | None:
     literal's terminator IS its first 0x00 unless the value embeds one, and the
     embedded-zero cases are what test_float.py locks byte-for-byte.) It also makes
     the check immune to the cold-boot ambient RAM past the terminator (which
-    differs between a real VG-8020 and the C-BIOS repack)."""
+    differs between a real VG-8020 and C-BIOS)."""
     if not raw:
         return None
     b = bytes.fromhex(raw)
@@ -128,7 +128,7 @@ def main() -> int:
     ap.add_argument("--machine", default=REF_MACHINE,
                     help=f"reference oracle machine (default {REF_MACHINE})")
     ap.add_argument("--zb-machine", dest="zb_machine",
-                    help="differential mode: also crunch on this repack machine "
+                    help="differential mode: also crunch on this zerobas machine "
                          "(BASIC in slot 0) and assert byte equality")
     ap.add_argument("--only", help="substring filter on the literal")
     ap.add_argument("--boot-per-case", dest="boot_per_case", action="store_true",

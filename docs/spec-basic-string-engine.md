@@ -18,7 +18,7 @@ see §8); S5 wired the standing `make string-acceptance` gate; **S6 closed out**
 docs + TODO/memory). The merged main ROM boots + **ships** the engine
 (`zerobas-main-eu.ips`/`.bps`); the byte-full lean `basic.rom` is unchanged.
 First feature of Phase 3, consuming the ~5.5 KB reclaimed by the C-BIOS repack arc
-([`spec-cbios-repack-tooling.md`](spec-cbios-repack-tooling.md)). This is the *how* +
+([`spec-cbios-repack-tooling.md`](archive/spec-cbios-repack-tooling.md)). This is the *how* +
 *decisions*; it follows the same shape as the repack spec.
 
 ## 1. Goal & scope

@@ -3,7 +3,7 @@
 """basic_org -- the relocated BASIC image's base address, read from basic/main.asm's BASIC_ORG.
 
 One definition for every tool that needs it (D-CBIOS032, 2026-11-22: the base moved from $2781 to $2BAF when the
-repack was rebased on C-BIOS fff98e8, and seven tools had $2781 written into them).
+main ROM was rebased on C-BIOS fff98e8, and seven tools had $2781 written into them).
 
     from basic_org import BASIC_ORG
 """

@@ -2,25 +2,14 @@
 # Copyright (c) 2026 Joost Yervante Damad
 # SPDX-License-Identifier: BSD-2-Clause
 
-"""Verify the relocated BASIC image (cbios-repack arc -> string-engine arc S3).
+"""Verify BASIC's part of the merged main ROM (build/basic-reloc.rom, cut from the merged build).
 
-The image (basic/main.asm, org $2781) spans $2781-$7FFF, with the string engine
-and its keyword table in the reclaimed low region $2781-$3FFF (string-engine arc,
-spec §5b). Until 2026-07-29 a second, page-1-only "lean" build existed that could
-not fit them; it is retired (docs/archive/spec-lean-retire-s3-gates.md), along with this
-file's 4th check, which pinned that build to a frozen baseline.
+BASIC is one image from BASIC_ORG (basic/main.asm, read through tools/basic_org.py) up to $7FFF. This gate checks:
 
-The original WS-2/S3 gate asserted the reloc page-1 body was byte-identical to the
-shipping basic.rom — a pure-RELOCATION property that only held while the low region
-was empty $00 pad. Once the string engine grows into the low region and widens
-STRMAX (repack build), the reloc page-1 body legitimately DIFFERS from lean, so that
-assertion is superseded (spec §5b). The durable guarantees this gate enforces:
-
-  1. the relocated image spans $2781-$7FFF exactly (22655 bytes),
-  2. the "AB" cartridge header is pinned at $4000 (C-BIOS boots via the page-1
+  1. the image spans BASIC_ORG-$7FFF exactly,
+  2. the "AB" cartridge header is pinned at $4000 (C-BIOS boots BASIC via the page-1
      cartridge scan; page 0 is never scanned), and
-  3. the reclaimed low region $2781-$3FFF is OCCUPIED (not all $00) — i.e. the
-     string engine actually landed there, the point of the re-layout.
+  3. the low region BASIC_ORG-$3FFF is OCCUPIED (not all $00): BASIC's code really sits below page 1.
 
     python3 tools/check_reloc.py build/basic-reloc.rom build/basic-reloc.sym
 
@@ -69,7 +58,7 @@ def load_syms(path):
 LOW = BASIC_ORG
 HDR = 0x4000
 TOP = 0x8000
-SIZE = TOP - LOW  # 22655
+SIZE = TOP - LOW
 
 
 def main() -> int:
@@ -79,19 +68,18 @@ def main() -> int:
     off = HDR - LOW  # header offset within the relocated image
     errs = []
     if len(reloc) != SIZE:
-        errs.append(f"reloc size {len(reloc)} != {SIZE} ($2781-$7FFF)")
+        errs.append(f"reloc size {len(reloc)} != {SIZE} (${LOW:04X}-$7FFF)")
     if reloc[off:off + 2] != b"AB":
         errs.append(f'"AB" header not at $4000 (offset {off:#x}): {reloc[off:off+2]!r}')
     if set(reloc[:off]) in ({0}, set()):
-        errs.append("reclaimed low region $2781-$3FFF is empty ($00) — the string "
-                    "engine did not land there (expected occupied per spec §5b)")
+        errs.append(f"low region ${LOW:04X}-$3FFF is empty ($00): BASIC's code did not land below page 1")
     if errs:
         for e in errs:
             print("FAIL:", e, file=sys.stderr)
         return 1
     used = max((i for i, b in enumerate(reloc[:off]) if b != 0), default=-1) + 1
     print(f"OK: relocated image {len(reloc)} B, header @ $4000, low region "
-          f"$2781-$3FFF holds {used} B of string engine")
+          f"${LOW:04X}-$3FFF holds {used} B")
 
     # The wall readout. Both labels are REQUIRED to be present: a missing one used
     # to print nothing and still exit 0, which is a wall measurement that silently

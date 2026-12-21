@@ -2035,7 +2035,7 @@ the phase narrative above still have somewhere to land.
 <!-- TODO.md@12f23e9d:2749-2760 -->
 **Precondition solved — BASIC ROM space (the C-BIOS repack arc, ✅ 2026-07-10).** The
 page-1 `basic.rom` was byte-full at 16 KB, so any Phase-3 feature would have hit a hard
-wall. The repack arc ([`docs/spec-cbios-repack-tooling.md`](../../docs/spec-cbios-repack-tooling.md))
+wall. The repack arc ([`docs/spec-cbios-repack-tooling.md`](../../docs/archive/spec-cbios-repack-tooling.md))
 broke it: dropping C-BIOS's dead ROM-BASIC placeholder frees `$2812–$3FFF` in page 0,
 contiguous below page 1, so the relocated BASIC grows to a **`$2812–$7FFF` ≈ 21.5 KB**
 window (+37 %). Ships as one merged 32 KB main ROM

@@ -122,7 +122,7 @@ def main() -> int:
 
     # Gate 1a: the resident copy must be gone.
     if "kwtable" in reloc_sym:
-        print("FAIL: a resident `kwtable` still exists in the repack main ROM — wave 3 "
+        print("FAIL: a resident `kwtable` still exists in the main ROM — wave 3 "
               "should have dropped it (both readers are sub-side now)", file=sys.stderr)
         return 1
 
@@ -156,7 +156,7 @@ def main() -> int:
     # Gate 1a': the resident copy is gone in bytes, not merely in symbols.
     n_reloc = reloc.count(bytes(b))
     if n_reloc != 0:
-        print(f"FAIL: the `kwtable` bytes occur {n_reloc} time(s) in the repack main "
+        print(f"FAIL: the `kwtable` bytes occur {n_reloc} time(s) in the main "
               f"ROM even though no `kwtable` symbol does — a resident copy is back "
               f"under another name (or no name at all)", file=sys.stderr)
         return 1

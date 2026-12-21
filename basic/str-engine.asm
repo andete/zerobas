@@ -713,7 +713,7 @@ sct_ae_set:
                 jr      sct_cont            ; consume whatever is still pending
 
 ; ===========================================================================
-; The core string VERBS (repack build only): LEN/ASC/VAL (string->number) and
+; The core string VERBS: LEN/ASC/VAL (string->number) and
 ; CHR$/STR$/LEFT$/RIGHT$/MID$ (->string). Their keyword tokens are crunched and
 ; LIST-detokenised via kwtable.inc; these are the handlers.
 ;
@@ -933,7 +933,7 @@ sas_decline:
 
 ; --- CHR$/STR$/LEFT$/RIGHT$/MID$: string-VALUED $FF functions ---------------
 ; Reached from str_eval_maybe_mki (basic/strvar.asm) via `jp str_func_ff` on a
-; non-MKI$ $FF token (repack build only). Entered with HL on the selector byte,
+; non-MKI$ $FF token. Entered with HL on the selector byte,
 ; A = that byte, in a string context. On success each pushes its result as a new
 ; temp-descriptor entry, points STRPTR at it, and joins str_eval_ok (VALTYP=1, CF
 ; set, HL past the call). A malformed call or a non-string $FF token falls to
@@ -1233,7 +1233,7 @@ str_lr_count:
                 ret
                 include "basic/pubent-frcsng.inc"
 ; ===========================================================================
-; MID$ statement (repack build only): MID$(A$,n[,m])=B$ overwrites a substring
+; MID$ statement: MID$(A$,n[,m])=B$ overwrites a substring
 ; of A$ in place (docs/spec-basic-mid-statement.md). The function MID$(a$,p,n) is
 ; str_fn_mid above. Dispatched from exec_stmt (basic/interp.asm) when a statement
 ; begins with the MID$ function token $FF $83.
@@ -1460,7 +1460,7 @@ ems_err_pop1:
                 jp      stmt_error
 
 ; ===========================================================================
-; String functions (repack build only): HEX$/OCT$/SPACE$ (Group A, $FF-
+; String functions: HEX$/OCT$/SPACE$ (Group A, $FF-
 ; prefixed), STRING$ ($E3, Group B) and INSTR ($E5, Group C), per
 ; docs/spec-basic-string-functions.md. Group A mirrors CHR$/STR$ above (reached
 ; via str_func_ff); Group B/C are single-byte reserved-word tokens dispatched
@@ -1771,7 +1771,7 @@ ems_fallback:
                 jp      exp_num
 
 ; ===========================================================================
-; String compare (repack build only): the six relational operators on two string
+; String compare: the six relational operators on two string
 ; operands (spec-basic-string-compare.md). ev_rel (expr.asm) factors a comparison
 ; into "requested bits" (relop_bit + the compound-form merge) AND'd against an
 ; "actual bit" (1=less/2=equal/4=greater) from the two operands, as cmp16_bits
@@ -1808,7 +1808,7 @@ rp_yes:
 ; landmark, ev_f_err's convention) plus the type fault (FPERR=10), and yields 0
 ; (false). This does not abort the line itself: ev_rel has no mid-expression
 ; unwind, so the real abort happens at the statement boundary, once eval()
-; returns, via the repack-gated post-eval check in ex_if / the numeric-assignment /
+; returns, via the post-eval check in ex_if / the numeric-assignment /
 ; PRINT-item drivers jumping to type_mismatch_error (interp.asm).
 ;
 ; Of two pending faults, the one that happened first is reported

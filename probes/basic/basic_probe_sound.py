@@ -19,7 +19,7 @@ the reference ROM is a black box — CONTRIBUTING.md clean-room firewall):
      value byte; register 7 (mixer) keeps its top two I/O-direction bits from the
      current R7 and takes only bits 0..5 from the value (R7' = (curR7 & C0) |
      (val & 3F)). Only the WRITTEN register is compared — the untouched envelope
-     registers differ at boot between C-BIOS-repack and the real BIOS (a GICINI
+     registers differ at boot between C-BIOS and the real BIOS (a GICINI
      boot-state difference, not a SOUND defect), so a full-block compare would
      false-fail.
 
@@ -42,12 +42,12 @@ REF_MACHINE = "Philips_VG_8020"
 ZB_MACHINE = os.environ.get("ZEROBAS_BASIC_MACHINE", "zerobas_MSX1_EU_DISK")
 OMSX_RUN = os.path.join(os.path.dirname(__file__), "..", "lib", "omsx_run.py")
 
-# The repack machine boots slower (disk ROM scan + zerobas init) than the real
+# The zerobas machine boots slower (disk ROM scan + zerobas init) than the real
 # VG-8020, so its keyboard injection must land later. Pair delay/time per machine.
 BOOT = {  # machine -> (type_delay, run_time) seconds of emulated time
     REF_MACHINE: (4.0, 7.0),
 }
-DEFAULT_BOOT = (9.0, 13.0)  # repack / anything else
+DEFAULT_BOOT = (9.0, 13.0)  # zerobas / anything else
 
 # --- ERROR SURFACE (differential; want == reference == zerobas) ----------------
 ERR_CASES = [

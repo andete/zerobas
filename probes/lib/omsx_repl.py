@@ -184,7 +184,7 @@ def is_break(line) -> bool:
     echoed and nothing can appear in an alphabet."""
     return isinstance(line, str) and line.startswith(BREAK_PREFIX)
 
-# SCREEN 0 name table (both Philips_VG_8020 and the repack disk machine boot
+# SCREEN 0 name table (both Philips_VG_8020 and zerobas's disk machine boot
 # 40-column text; a stock SCREEN-1 machine would need 0x1800/768/32 instead).
 SCR_ADDR = 0x0000
 COLS, ROWS = 40, 24
@@ -1104,7 +1104,7 @@ def _run_batch(machine: str, cases: list[tuple[str, list[str]]], *,
 
     Boot `machine` once and drive `cases` (each `(mode, lines)`), returning one
     capture per case (or None where that case's capture is missing). `reset`
-    injects the given lines before each case; on the repack build NEW/CLEAR do
+    injects the given lines before each case; on zerobas's build NEW/CLEAR do
     reset variables and the DEF table, so `reset=("NEW",)` is a valid cheap
     inter-case reset there. Prefer run_case unless a probe has validated its
     reset. mode "direct": inject each line verbatim (<=39 chars). mode "stored":
@@ -1188,7 +1188,7 @@ def _run_batch(machine: str, cases: list[tuple[str, list[str]]], *,
         if cassette_mount:
             # The command-line form, which is not the same as the Tcl one. A tape
             # mounted from a `prologue` with `cassetteplayer <file>` is read by
-            # zerobas's repack machine and by neither reference: VG-8020 and CF-3300,
+            # zerobas's zerobas machine and by neither reference: VG-8020 and CF-3300,
             # `CLOAD` and `LOAD"CAS:"`, on a clean-room `.cas` and on a WAV zerobas
             # recorded itself, all silent (evidence/kwdrain_casoracle*.out). Every
             # cassette probe in this tree passes `-cassetteplayer` here instead; this is
@@ -1889,7 +1889,7 @@ def _run_cases_impl(machine: str, cases: list[tuple[str, list[str]]], *,
       batch=True (default): one boot for the whole matrix, `reset` injected
         before each case (see run_batch). This amortises the ~0.5s openMSX boot
         across every case -> ~20x faster than boot-per-case on a large matrix.
-        Safe because NEW/CLEAR reset variables + DEFtbl on the repack build
+        Safe because NEW/CLEAR reset variables + DEFtbl on zerobas's build
         (`omsx_repl --selftest` reports "batching AVAILABLE"). Pick `reset` per
         matrix: ("CLS",) when no case sets a variable; ("NEW", "CLS") when cases
         assign typed vars / DEF defaults that must not leak between cases.

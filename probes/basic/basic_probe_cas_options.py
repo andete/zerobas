@@ -25,7 +25,7 @@
            must select 2400 baud exactly as CSAVE"P",2 does -- the do_csave comma
            route into csav_noname + csav_speed. Recorded and decoded like Item 2.
 
-Typed harness on the repack machine (zerobas_MSX1_EU_DISK), which carries
+Typed harness on zerobas's machine (zerobas_MSX1_EU_DISK), which carries
 the merged main ROM in slot 0 and its own <CassettePort/> (tape has no AUTOEXEC
 path). Clean-room: our own program, our own cas codec; the
 reference ROM is never read.
@@ -61,7 +61,7 @@ _zbs.path.insert(0, _zbo.path.join(_zbo.path.dirname(
 import omsx_preflight  # noqa: E402
 
 OMSX = omsx_preflight.find_omsx()
-# The zerobas side runs on the REPACK machine, which carries the merged main ROM
+# The zerobas side runs on zerobas's machine, which carries the merged main ROM
 # in slot 0 and ships its own <CassettePort/>.
 ZB_MACHINE = os.environ.get("ZEROBAS_BASIC_MACHINE") or "zerobas_MSX1_EU_DISK"
 TXTBASE = 0x8001

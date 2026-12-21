@@ -28,7 +28,7 @@ Only reference machines are affected. A zerobas machine (probe_refcache.is_subje
 is always booted, in every mode: what is under test is never replayed. The one
 refinement is in replay: a machine whose XML is not installed cannot be classified
 by its ROM bytes, and is_subject calls that a subject; here it counts as a reference
-unless its name is a zerobas repack, since not having the reference installed is
+unless its name is a zerobas machine's, since not having the reference installed is
 exactly the case replay exists for.
 
 The file, tests/recorded/<suite>.json, one per suite (the calling script's basename,
@@ -852,7 +852,7 @@ def selftest() -> int:
         arm("with no recorded mode the helper's environment is the caller's own",
             "ZEROBAS_RECORDED_SUITE" not in child_env())
         arm("unset switch is mode ''", mode() == "")
-        arm("a zerobas repack is never a reference", not is_reference("zerobas_MSX1_EU"))
+        arm("a zerobas machine is never a reference", not is_reference("zerobas_MSX1_EU"))
     finally:
         DIR = saved
         os.environ.pop("ZEROBAS_RECORDED", None)

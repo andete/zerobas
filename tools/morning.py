@@ -11,7 +11,7 @@ GitHub CI of every push (builds, the static tier, and the recorded suites replay
 one, which has what GitHub lacks: the reference machines, the tape corpus and an MSX-DOS disk.
 
 What it does, in order:
-  1. builds the ROMs, the repacked machine and the test disks;
+  1. builds the ROMs, installs the machines and builds the test disks;
   2. the suites of .github/workflows/ci.yml's recorded-a / recorded-b steps with ZEROBAS_RECORDED=verify: each
      reference machine is booted for real and its answer compared with the recorded one (probes/lib/recorded.py).
      A DIFFERS is red; a NOT RECORDED is listed;

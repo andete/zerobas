@@ -5,7 +5,7 @@
 
 docs/spec-traps-t5-interval.md §1. Produced every reading in that §1. Runs as a
 ASSERTING differential between the reference oracle (Philips VG-8020) and the
-relocated repack build -- `make interval-trap-acceptance`. `--report` drops back
+zerobas -- `make interval-trap-acceptance`. `--report` drops back
 to the characterization mode that produced spec §1.
 
 WHY THIS SLICE EXISTS AT ALL: see docs/spec-basic-interrupt-traps.md §0. The arc
@@ -280,7 +280,7 @@ CASES = {
     # frames if it rounds and 120 if it truncates, which no window count could
     # separate from ordinary cadence noise.
     # ⚠️ WAS 2.7. The truncate-vs-round question is real, but at n=2 the handler
-    # costs MORE than the period on the repack build, so the measured gap is
+    # costs MORE than the period on zerobas's build, so the measured gap is
     # handler-limited (2.3) and resolves nothing -- a case that cannot separate
     # its two hypotheses on one of the two machines is not a differential. The
     # same question at n=20.7 is 20 (truncate) against 21 (round), five per cent
@@ -386,7 +386,7 @@ CASES = {
     # question no other case can: is the next period counted from the FIRE
     # (gap == 100) or from the RETURN (gap == 100 + 58)?
     # ⚠️ WAS n=100, which fits the ~58-frame burn on the VG-8020 and NOT the
-    # ~174 frames the same loop costs on the repack build -- so the slow side
+    # ~174 frames the same loop costs on zerobas's build -- so the slow side
     # starved and answered nothing. n=300 fits on both, and the question is
     # unchanged: gap == 300 means the period is counted from the FIRE, gap ==
     # 300 + handler means it is counted from RETURN.

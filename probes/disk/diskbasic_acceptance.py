@@ -27,12 +27,8 @@ VACUITY GUARDS (the BDOS-gate lesson — a gate that can't go red is not a gate)
   2. For a `live` probe, the run output MUST show the CF-3300 differential actually
      ran (the reference machine name appears in the probe's report); if it doesn't,
      the cell FAILS as VACUOUS even on exit 0.
-  Guards 1+2 protect the ORACLE side. Guards 3-5 are the ZEROBAS-side analogue
-  (docs/archive/spec-lean-retire-s1-explicit-machine.md): the machine must RESOLVE, must be
-  a zerobas machine at all, and must be the BUILD THE CALLER INTENDED (--expect-build).
-  Guard 5 is what keeps `diskbasic-acceptance` and `-repack` from silently becoming
-  the same test: point both at one machine and one of them dies instead of both
-  printing 34/34.
+  Guards 1+2 protect the ORACLE side. Guards 3-4 are the ZEROBAS-side analogue: the
+  machine must RESOLVE and must be a zerobas machine running this tree's main ROM.
 
 HEAVY / oracle-dependent: boots openMSX (one or both machines) per probe, so it
 needs the installed oracle machines (`make machines`), the seed FAT12 image
@@ -41,7 +37,7 @@ probes under probes/README.md. NOT part of the emulator-free `make unit-test`.
 Clean-room: stock is a black box; the probes + this runner are our own code.
 
 Usage:
-  python3 probes/disk/diskbasic_acceptance.py --machine M --expect-build lean|repack
+  python3 probes/disk/diskbasic_acceptance.py --machine M
                                               [--only FIELD] [--skip FIELD] [--list] [--timeout S]
 Exit: 0 = every gated probe converged; 1 = a divergence / probe error / vacuity.
 """
@@ -150,7 +146,7 @@ def _check_machine_wiring() -> None:
     boot the National_CF-3300 disk-ROM machine — build-invariant w.r.t. the BASIC build,
     correctly NOT overridden). A newly-added probe that forgets the env wrap fails here.
 
-    Used to run only when the env var was set, i.e. only on the repack gate; both gates
+    Used to run only when the env var was set, i.e. only on one gate; every gate
     now name their machine, so it runs on BOTH."""
     ENV = "ZEROBAS_BASIC_MACHINE"
     DISK_ROM_DELEGATORS = ("disk_probe_diff", "omsx_session")
@@ -169,25 +165,10 @@ def _check_machine_wiring() -> None:
                    f"(vacuity guard §3.1.6).")
 
 
-# --- zerobas-side machine provenance (vacuity guards 3-5) ---------------------
-# The artifacts that IDENTIFY a zerobas machine config. A lean machine boots stock
-# C-BIOS with build/basic.rom spliced in as a page-1 IPS patch; a repack machine either
-# points slot 0 straight at the merged main ROM (the dev machine that
-# tools/install_machines.py writes) or applies the merged ROM as an IPS to
-# openMSX's own stock C-BIOS EU (the RELEASE machine that
-# tools/install_machines.py writes). Nothing else in the tree writes any of these
-# references, so the config alone says which BUILD the machine runs.
-#
-# ⚠️ LEAN_MARK IS DELIBERATELY KEPT after the lean build's retirement (S2,
-# docs/archive/spec-lean-retire-s2-switch.md). Nothing passes --expect-build lean any more, and
-# zerobas-msx1.ips is deleted from the tree -- but any dev box that ran `make machines`
-# before 2026-07-29 still has *_BASIC_DISK configs naming it. Dropping the lean branch
-# would reclassify those as "unknown" and lose the one thing worth saying about them:
-# that they are the RETIRED build. This is the guard that PROVES lean retired; deleting
-# it because lean retired is the mistake.
-LEAN_MARK    = os.path.join(ROOT, "zerobas-msx1.ips")              # <ips> patch entry
-REPACK_MARKS = (os.path.join(ROOT, "build", "zerobas-main-eu.rom"),  # slot-0 <filename>
-                os.path.join(ROOT, "dist", "zerobas-main-eu.ips"))  # <ips> patch entry
+# --- zerobas-side machine provenance (vacuity guards 3-4) ---------------------
+# A zerobas machine names this tree's merged main ROM in slot 0 (tools/install_machines.py writes it by absolute
+# path); nothing else does, so the config alone says the machine runs the build under test.
+MAIN_ROM = os.path.join(ROOT, "build", "zerobas-main-eu.rom")
 
 
 def _machine_xml(machine: str) -> str:
@@ -208,57 +189,27 @@ def _machine_xml(machine: str) -> str:
                "$ZEROBAS_BASIC_MACHINE (vacuity guard §3.1.3).")
 
 
-def _check_machine_provenance(machine: str, expect: str) -> None:
-    """Guards §3.1.4 + §3.1.5: the machine must BE a zerobas machine, and must be the
-    BUILD the caller asked for.
+def _check_machine_provenance(machine: str) -> None:
+    """Guard §3.1.4: the machine must BE a zerobas machine running this tree's main ROM. Pointed at stock C-BIOS,
+    every probe would report nothing and the run would read as a mass functional failure rather than as a wiring
+    error.
 
-    §3.1.4 catches "pointed at stock C-BIOS": every probe then reports nothing and the
-    run reads as a mass functional failure rather than as a wiring error.
-    §3.1.5 catches a gate measuring a build its caller did not name. It was written for
-    the lean/repack pair, where repointing one gate would have made both the SAME test,
-    both still printing 34/34 with the lean column silently gone. Lean is now retired and
-    only the repack gate remains — so what §3.1.5 catches today is a STALE lean machine
-    left on a dev box by a pre-2026-07-29 `make machines`, which would otherwise boot a
-    build the project no longer ships.
-
-    Deliberately NOT a timestamp check: an mtime guard would fire on byte-correct
-    machines (measured for the lean pair in S1 §1.3(b)). Freshness is Make's job — the
-    gate depends on `machines`, which rebuilds the merged ROM from source."""
+    Deliberately NOT a timestamp check: an mtime guard would fire on byte-correct machines. Freshness is Make's
+    job: the gate depends on `machines`, which rebuilds the merged ROM from source."""
     xml = _machine_xml(machine)
     text = open(xml, encoding="utf-8", errors="replace").read()
-
-    refs = re.findall(r"<(?:filename|ips|bps)>([^<]+)</(?:filename|ips|bps)>", text)
-    abs_refs = {os.path.abspath(r) for r in refs}
-    kind = ("lean"   if LEAN_MARK in abs_refs else
-            "repack" if abs_refs & set(REPACK_MARKS) else
-            "unknown")
-
-    if kind == "unknown":
-        sys.exit(f"machine error: {machine!r} ({xml}) references NO zerobas artifact "
-                 f"— it is not a zerobas machine, so every probe would boot a BASIC "
-                 f"we did not build.\nExpected one of:\n  - "
-                 + "\n  - ".join([f"{LEAN_MARK} (lean, RETIRED)"]
-                                 + [f"{m} (repack)" for m in REPACK_MARKS])
-                 + "\n(vacuity guard §3.1.4).")
-
+    refs = re.findall(r"<filename>([^<]+)</filename>", text)
+    if MAIN_ROM not in {os.path.abspath(r) for r in refs}:
+        sys.exit(f"machine error: {machine!r} ({xml}) does not name {MAIN_ROM} -- it is not a zerobas machine, so "
+                 f"every probe would boot a BASIC we did not build (vacuity guard §3.1.4).")
     # A config naming a deleted build/ artifact boots into an unrelated-looking failure.
     missing = [r for r in refs
                if os.path.abspath(r).startswith(ROOT + os.sep) and not os.path.isfile(r)]
     if missing:
         sys.exit(f"machine error: {machine!r} ({xml}) references repo artifacts that do "
                  f"not exist:\n  - " + "\n  - ".join(missing)
-                 + "\nRebuild them (`make all` / `make machines`) (guard §3.1.4).")
-
-    if kind != expect:
-        extra = ("\nThe LEAN build is RETIRED (docs/archive/spec-lean-retire-s2-switch.md) — this "
-                 "is a stale machine from a `make machines` run before 2026-07-29. "
-                 "Re-run `make machines`." if kind == "lean" else
-                 "\nThe lean and repack gates must not collapse into the same test — one "
-                 "of them would vanish while both still printed N/N.")
-        sys.exit(f"machine error: --expect-build {expect}, but {machine!r} ({xml}) is a "
-                 f"{kind.upper()} machine." + extra + " (vacuity guard §3.1.5).")
-
-    print(f"[runner] zerobas machine: {machine}  build={kind}  ({xml})")
+                 + "\nRebuild them (`make machines`) (guard §3.1.4).")
+    print(f"[runner] zerobas machine: {machine}  ({xml})")
 
 
 def run_probe(script: str, extra: list[str], env: dict, timeout: float) -> tuple[int, str]:
@@ -307,9 +258,7 @@ def main() -> int:
     ap.add_argument("--machine", default=os.environ.get("ZEROBAS_BASIC_MACHINE"),
                     help="zerobas machine the whole corpus boots (default "
                          "$ZEROBAS_BASIC_MACHINE). There is NO built-in default: the "
-                         "caller states which build is under test.")
-    ap.add_argument("--expect-build", choices=("lean", "repack"),
-                    help="assert --machine really IS this build (vacuity guard §3.1.5)")
+                         "caller states which machine is under test.")
     args = ap.parse_args()
 
     _check_registry()
@@ -327,11 +276,7 @@ def main() -> int:
                  "$ZEROBAS_BASIC_MACHINE. There is deliberately no default — a "
                  "hardcoded one silently decides which BUILD this gate measures "
                  "(docs/archive/spec-lean-retire-s1-explicit-machine.md).")
-    if not args.expect_build:
-        sys.exit(f"--expect-build is required: state whether {args.machine!r} is the "
-                 f"'lean' or the 'repack' build, so the two gates cannot silently "
-                 f"collapse into the same test (vacuity guard §3.1.5).")
-    _check_machine_provenance(args.machine, args.expect_build)
+    _check_machine_provenance(args.machine)
 
     # /tmp copy so the artifact probes can't mutate the committed seed image.
     # The machine goes into the CHILD env: every probe reads it, none defaults.

@@ -60,7 +60,7 @@
 ; Only the two tape engines are the sub-ROM's: tokenised SAVE and BSAVE to disk
 ; are the disk ROM's (H.NULO + H.BINS, and H.PARD). The four write engines (BSAVE disk, BSAVE tape, SAVE disk, the
 ; shared cassette tokenised writer) live in a sub-ROM page-1 tenant (sub/save.asm,
-; SUBROM_IDX_SAVE) in the repack build, which frees main page 1.
+; SUBROM_IDX_SAVE) in zerobas's build, which frees main page 1.
 ;
 ; What does not move: every one of these verbs parses with `eval` and `str_eval`,
 ; which are main page 1 and so switched out while a page-1 tenant runs. The parse
@@ -71,7 +71,7 @@
 ; The `,A` ASCII paths also stay: they drive list_walk/pchar, i.e. the page-0
 ; detokeniser tenant, which a page-1 tenant cannot reach.
 ;
-; Each engine's repack-build stub re-declares the same entry label the resident
+; Each engine's main-ROM stub re-declares the same entry label the resident
 ; parse reaches by `jr`/fall-through.
 ;
 ; Disk write errors raise through disk_error, not load_error: disk_error raises
@@ -190,7 +190,7 @@ cas_fb_lp:
 ; included by sub/save.asm.)
 ; ===========================================================================
 ; sv_tenant -- the one marshalling stub the tape engines are reached through
-; (repack). Reached through p0cb from sub/loadsave.asm's ls_sv_tenant (CSAVE and
+;. Reached through p0cb from sub/loadsave.asm's ls_sv_tenant (CSAVE and
 ; the tape BSAVE); it returns on success, and the tenant then hands main's bp_ret
 ; back as the continuation.
 ;   in: A = SV_OP_* engine selector. Everything else is already in RAM.

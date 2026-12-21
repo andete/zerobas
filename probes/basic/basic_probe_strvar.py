@@ -43,7 +43,7 @@ import probe_refcache  # noqa: E402,F401  D-REFBYPASS: owns the tally the omsx_r
 
 
 OMSX_RUN = os.path.join(_os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))), "lib", "omsx_run.py")
-# ⚠️ zerobas now runs on the REPACK machine, which carries the merged main ROM in
+# ⚠️ zerobas now runs on zerobas's machine, which carries the merged main ROM in
 # slot 0 -- there is no cartridge to insert. It used to be C-BIOS_MSX1 (or the
 # VG-8020) with the retired lean 16 KB cart in a slot; that build is gone
 # (RETIRE THE LEAN 16 KB CART S3, docs/archive/spec-lean-retire-s3-gates.md).

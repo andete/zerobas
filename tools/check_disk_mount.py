@@ -69,7 +69,7 @@ ALLOW = {
         "a drive verb AND a launcher, into this file; it starts no machine",
     "xfbhook.py":
         "D-FOREIGNBASIC (2026-12-03): its own cartridge claims the Disk BASIC hooks on a DISKLESS Philips VG-8020 "
-        "(or zerobas's REPACK_NODISK) -- no disk ROM present is the method: the drive verbs it types reach OUR "
+        "(or zerobas_MSX1_EU) -- no disk ROM present is the method: the drive verbs it types reach OUR "
         "handlers, never a drive",
     "filesguard2_knife.py":
         "the literal is the knife's own VERDICT MESSAGE ('...every plain LFILES "

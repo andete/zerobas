@@ -1,8 +1,8 @@
 # Copyright (c) 2026 Joost Yervante Damad
 # SPDX-License-Identifier: BSD-2-Clause
-"""Unit test: console INPUT / LINE INPUT — the BIOS-independent core (repack build).
+"""Unit test: console INPUT / LINE INPUT — the BIOS-independent core.
 
-basic/input.asm's console handler is assembled ONLY in the repack build
+basic/input.asm's console handler is assembled ONLY in zerobas's build
 (ROM_BASE < $4000), so this builds basic/main-reloc.asm (ROM_BASE=$2812) and loads it
 at that base — the lean build has no console INPUT by design.
 

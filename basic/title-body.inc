@@ -4,7 +4,7 @@
 ; title-body.inc — the startup-header body, shared by both builds.
 ; ===========================================================================
 ; Shared by two builds: the retired lean 16 KB cart (included from
-; basic/title.asm) and the repack build (included by sub/title.asm as the
+; basic/title.asm) and zerobas's build (included by sub/title.asm as the
 ; sub-ROM page-1 tenant SUBROM_IDX_TITLE; docs/spec-basic-input-devices.md §9.5).
 ; Same shape as casmatch-body.inc and cal-refill-body.inc.
 ;

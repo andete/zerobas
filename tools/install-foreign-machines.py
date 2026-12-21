@@ -11,9 +11,9 @@ change the harness fingerprint and discard every cached reference reading. So th
 
   ZB_FOREIGN_VG_8020     the Philips VG-8020 (its own MSX BASIC 1.0) + zerobas-disk (--disk-rom) in external slot 1
   REF_VG_8020_NMS_1200   the Philips VG-8020 + the Philips NMS 1200 (the reference disk interface) in external slot 1
-  ZB_NMS_1200            the other direction: zerobas's diskless repack machine (zerobas_MSX1_EU, from
+  ZB_NMS_1200            the other direction: zerobas's diskless zerobas machine (zerobas_MSX1_EU, from
                          `make machines`) + the NMS 1200 in its external slot 1; skipped when that machine is
-                         not installed. Re-run after repacking: it copies the machine's config, ROM paths included.
+                         not installed. Re-run after a rebuild: it copies the machine's config, ROM paths included.
 
 Both are openMSX's own VG-8020 config with the extension's device element put in primary slot 1 -- the empty
 `<primary external="true" slot="1"/>` that `-ext` fills on that machine (the attribute dropped: openMSX refuses a

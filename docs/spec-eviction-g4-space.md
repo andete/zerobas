@@ -10,7 +10,7 @@ as recommended.** A prerequisite slice for
 The repacked main ROM is one contiguous slot-0 image `$2812–$8000`; `$8000` is the hard
 program-RAM ceiling (`TXTTAB`), immovable without breaking the MSX memory map. We are
 **already at the achievable repack boundary** `ROM_BASE=$2812` — the **Tier-A "relocate
-above-font content" plan is confirmed impossible** ([cbios-repack-space-analysis.md "Approach 1 — Repack: ~6 KB contiguous, the escalation"](cbios-repack-space-analysis.md)
+above-font content" plan is confirmed impossible** ([cbios-repack-space-analysis.md "Approach 1 — Repack: ~6 KB contiguous, the escalation"](archive/cbios-repack-space-analysis.md)
 own 2026-07-10 correction; the pre-font gaps hold ≤~590 B fragmented, the keep-content is
 1107 B). The only clean hole below `$2812` is gap2 = 245 B.
 

@@ -4,7 +4,7 @@
 # z80flow annotations for the C-BIOS part of zerobas's merged main ROM
 # (build/zerobas-main-eu.rom, $0000..$2780). Used by the whole-image pass only.
 #
-# There is no symbol file for the repacked C-BIOS bytes, so addresses are
+# There is no symbol file for C-BIOS bytes, so addresses are
 # hex. Each annotation names the C-BIOS source it rests on
 # (C-BIOS commit c0c0b31's src/, BSD licensed; each by its label) and how the address was
 # matched to it. The tool re-checks every table target decodes as code.

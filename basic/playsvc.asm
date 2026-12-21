@@ -2,7 +2,7 @@
 ; SPDX-License-Identifier: BSD-2-Clause
 
 ; playsvc.asm -- the background music player's model, and its one remaining routine
-; here: psv_flush (resets the PLAY state after BEEP, a break or an abort). The per-frame player is the repacked
+; here: psv_flush (resets the PLAY state after BEEP, a break or an abort). The per-frame player is
 ; C-BIOS's own, draining the queues from its timer interrupt. The text below is the
 ; model of the former player, play_service, kept as the record of the black-box
 ; measurements.

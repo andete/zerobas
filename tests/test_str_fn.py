@@ -1,6 +1,6 @@
 # Copyright (c) 2026 Joost Yervante Damad
 # SPDX-License-Identifier: BSD-2-Clause
-"""Unit test: string-functions S2 — HEX$/OCT$/SPACE$/STRING$/INSTR (repack
+"""Unit test: string-functions S2 — HEX$/OCT$/SPACE$/STRING$/INSTR (
 build only), docs/spec-basic-string-functions.md.
 
 Covers all three integration shapes (spec §3):
@@ -67,7 +67,7 @@ def run():
     m.poke_w(s["ARYTAB"], 0x9002)
     m.poke(0x9002, b"\x00\x00")
     # Arrays slice-4a (docs/spec-basic-arrays-slice4a-string-heap.md §2/§5):
-    # a repack-build string VALUE lives in the compacting heap and a descriptor
+    # a string VALUE lives in the compacting heap and a descriptor
     # is [len:1][ptr:2]. heap_reset seeds FRETOP (empty heap) + TEMPTOP (empty
     # temp-descriptor stack) exactly as a real cold boot does, so the string
     # functions have somewhere to allocate their result bodies.
@@ -84,7 +84,7 @@ def run():
     m.call("heap_reset")
     STRPTR = s["STRPTR"]
     ERRMARK = s["ERRMARK"]
-    STRMAX = s["STRMAX"]     # 255 in the repack build (slice-4a widened 64->255)
+    STRMAX = s["STRMAX"]     # 255 in zerobas's build (slice-4a widened 64->255)
     TEMPBASE = s["TEMPBASE"]
     TEMPPOOL = s["TEMPPOOL"]    # empty pool: TEMPPT = TEMPPOOL (grows UP)
     TEMPPT = s["TEMPPT"]

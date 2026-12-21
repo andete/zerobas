@@ -33,8 +33,8 @@ querying the reference.
 
 Characterisation mode (default): print the reference's exact output per case,
 plus a self-check against the spec-documented value where one is pinned.
-Differential mode (--zb-machine): also run zerobas (repack build) and assert
-span/tail equality (REF_MACHINE Philips_VG_8020 vs the repack disk machine).
+Differential mode (--zb-machine): also run zerobas and assert
+span/tail equality (REF_MACHINE Philips_VG_8020 vs zerobas's disk machine).
 
 Clean-room: observed outputs only; the reference ROM is a black box.
 """
@@ -356,7 +356,7 @@ def main() -> int:
     ap.add_argument("--machine", default=REF_MACHINE,
                     help=f"reference oracle machine (default {REF_MACHINE})")
     ap.add_argument("--zb-machine", dest="zb_machine",
-                    help="differential mode: also run this repack machine and "
+                    help="differential mode: also run this zerobas machine and "
                          "assert span/tail equality")
     ap.add_argument("--only", help="substring filter on the case label")
     ap.add_argument("--boot-per-case", dest="boot_per_case", action="store_true",

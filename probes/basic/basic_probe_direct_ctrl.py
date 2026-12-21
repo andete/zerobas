@@ -8,7 +8,7 @@ zerobas's FOR/NEXT and GOSUB/RETURN have always been gated through STORED
 programs (basic_probe_loops.py types numbered lines and `RUN`s them; every
 trap/graphics acceptance case has the same shape). Nothing exercised the SAME
 statements typed at the prompt. On 2026-07-26 a direct-mode `FOR I=1 TO 7:NEXT`
-was found to raise "Out of memory" on the repack build while the VG-8020 runs it
+was found to raise "Out of memory" on zerobas's build while the VG-8020 runs it
 -- a whole execution MODE with zero coverage, in verbs that had 100% gate marks.
 
 MECHANISM (measured, not inferred): `GSP` ($E041) and `FSP` ($E043), the GOSUB

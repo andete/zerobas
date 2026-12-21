@@ -92,7 +92,7 @@ point into it are checked by `make todo-citation-check`.
       `zerobas-main-eu.ips`/`.bps` and went 38/38 both times. Unit
       `patch-freshness-check` (`tools/check_patch_freshness.py`) is now in
       `make gates`; spec
-      [`docs/spec-patch-freshness-gate.md`](spec-patch-freshness-gate.md),
+      [`docs/spec-patch-freshness-gate.md`](archive/spec-patch-freshness-gate.md),
       falsified 7/7 by `evidence/patchfresh_falsify.py`.
       🔴 **THE OBVIOUS CHECK IS STRUCTURALLY BLIND TO THE FILED DEFECT.**
       `build_patches.py --main` writes the pair IN PLACE at the repo root and

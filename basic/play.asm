@@ -11,7 +11,7 @@
 ; this resident stub only evaluates the up-to-three string arguments and marshals
 ; each voice's (body pointer, length) into that voice's VCB, then hands off with a
 ; single subrom_call. The tenant parses each string into its VOICxQ ring buffer and
-; sets MUSICF last. The queued music is played by the repacked C-BIOS's own player
+; sets MUSICF last. The queued music is played by C-BIOS's own player
 ; from the timer interrupt.
 ;
 ; Each voice's MML (ptr,len) goes into the MSX VCB fields VCXPTR/VCXLEN
@@ -25,8 +25,8 @@
 ; is the public MSX-BASIC language reference; the work-area layout is the MSX2
 ; Technical Handbook (also reserved by our target C-BIOS). No disassembly.
 ;
-; Entry: ex_play, HL on the PLAY token. Repack-only (the tenant it drives is page-1,
-; which only the repack build reaches).
+; Entry: ex_play, HL on the PLAY token. (The tenant it drives is page-1,
+; which only zerobas's build reaches).
 ex_play:
                 inc     hl                  ; past the PLAY token
 ; pl_args -- PLAY's body, HL at the first argument. Also entered from the pinned

@@ -3008,7 +3008,7 @@ def run_side(side, cases, repeat, echo, saymode=False, isolate=False):
     cfg = dict(SIDES[side])
     diska = cfg.pop("diska")
     # A `dsk` row needs a disk on whichever side runs it. The CF-3300 always
-    # has one; zerobas' repack machine carries the disk ROM but no image, and
+    # has one; zerobas' zerobas machine carries the disk ROM but no image, and
     # giving it one per group rather than in SIDES keeps every other zb row in
     # the boot environment its value was pinned in.
     if dev == "disk" and not diska:

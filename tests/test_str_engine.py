@@ -1,9 +1,9 @@
 # Copyright (c) 2026 Joost Yervante Damad
 # SPDX-License-Identifier: BSD-2-Clause
-"""Unit test: string engine S3 — `+` concatenation spine (repack build only).
+"""Unit test: string engine S3 — `+` concatenation spine.
 
 The string engine (basic/str-engine.asm + the concat-aware str_eval wrapper in
-basic/strvar.asm) is assembled ONLY in the repack build (ROM_BASE < $4000), where the
+basic/strvar.asm) is assembled ONLY in zerobas's build (ROM_BASE < $4000), where the
 reclaimed low region holds it and STRMAX widens to 255. So this test builds
 basic/main-reloc.asm (ROM_BASE=$2812) and loads it at that base — the lean build has
 no concat and would fail these cases by design.
@@ -78,7 +78,7 @@ def run():
     m.poke_w(s["POOLSIZE"], 4096)
     m.call("heap_reset")
 
-    STRMAX = s["STRMAX"]        # 255 in the repack build (slice-4a widened 64->255)
+    STRMAX = s["STRMAX"]        # 255 in zerobas's build (slice-4a widened 64->255)
     FPERR = s["FPERR"]          # D-STRLONG: the deferred-error cell str_concat_tail
     FPERR_STRLONG = s["FPERR_STRLONG"]      # arms when a fold exceeds STRMAX
     STRPTR = s["STRPTR"]
@@ -156,11 +156,11 @@ def run():
         print(f"{'PASS' if ok else 'FAIL'}  {label}: CF={int(carry(cpu))} "
               f"len={dlen} bytes={dbytes!r} @{loc}")
 
-    print(f"# repack build: STRMAX={STRMAX}, temp stack [{TEMPPOOL:#06x},{TEMPBASE:#06x})")
-    # STRMAX must be the widened repack value (slice-4a: 64 -> 255).
+    print(f"# STRMAX={STRMAX}, temp stack [{TEMPPOOL:#06x},{TEMPBASE:#06x})")
+    # STRMAX must be the widened value (slice-4a: 64 -> 255).
     ok_max = (STRMAX == 255)
     fails += not ok_max
-    print(f"{'PASS' if ok_max else 'FAIL'}  STRMAX widened to 255 in the repack build")
+    print(f"{'PASS' if ok_max else 'FAIL'}  STRMAX widened to 255 in zerobas's build")
 
     # 1) binary literal concat -> result on the temp stack
     check('"AB"+"CD"', *eval_expr('"AB"+"CD"'), b"ABCD", want_temp=True)

@@ -1,6 +1,6 @@
 # Copyright (c) 2026 Joost Yervante Damad
 # SPDX-License-Identifier: BSD-2-Clause
-"""Unit test: string engine S4 — the core string VERBS (repack build only).
+"""Unit test: string engine S4 — the core string VERBS.
 
 Covers the eight S4 handlers (basic/str-engine.asm) wired through the gated
 evaluator / PRINT / str_eval hooks:
@@ -18,7 +18,7 @@ Oracle basis:
   VAL leading-parse, STR$ leading blank for non-negatives) — public MSX-BASIC
   language reference. Divergences (integer-only VAL, CHR$ low-byte, STRMAX clamp,
   N=3 temp-ring depth) are own-design (docs/spec-basic-string-engine.md §3/§4/§6).
-- Tokeniser crunches the keywords to $FF <selector> in the repack kwtable (S2/S3).
+- Tokeniser crunches the keywords to $FF <selector> in the kwtable (S2/S3).
 """
 
 import os
@@ -61,7 +61,7 @@ def run():
     m.poke_w(s["ARYTAB"], 0x9002)
     m.poke(0x9002, b"\x00\x00")
     # Arrays slice-4a (docs/spec-basic-arrays-slice4a-string-heap.md §2/§5):
-    # in the repack build a string VALUE lives in the compacting heap and a
+    # in zerobas's build a string VALUE lives in the compacting heap and a
     # descriptor is [len:1][ptr:2]. heap_reset seeds FRETOP = min(HIMEM,TXTMAX)
     # (an empty heap) and TEMPTOP = TEMPBASE (an empty temp-descriptor stack),
     # exactly as clear_vars/NEW/RUN do at a real cold boot. Without it a fresh

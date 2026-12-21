@@ -37,7 +37,7 @@ def main():
     text = open(sys.argv[1]).read()
     ref, zb = block(text, "ref"), block(text, "ours")
     print("XCHPUT (probes/bios/spec/xchput.asm), the CHPUT matrix, run through probes/bios/biosl_run.py on the")
-    print("NODISK row: the Philips VG-8020 (the main-BIOS reference) against zerobas (C-BIOS repack). CHPUT is")
+    print("NODISK row: the Philips VG-8020 (the main-BIOS reference) against zerobas (C-BIOS). CHPUT is")
     print("called DIRECTLY by the cartridge. SCREEN 0, width 40 (LINL40 := 40, INITXT, CLS at INIT).")
     print("Before every case: CHPUT 'x' 'x', CR, ESC Y row 10 col 19 (0-based), 'P' 'Q' 'R', ESC Y row 10 col 20:")
     print("the cursor on the Q (CSRY 11, CSRX 21, 1-based); cells = row 10, columns 19 / 20 / 21 (P Q R before).")

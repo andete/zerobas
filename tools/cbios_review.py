@@ -9,7 +9,7 @@ play_trace. The reference side stays each page's committed VG-8020 measurement; 
 the page's probes are also run on the NMS 8250, and each differing field is classed: does the NMS 8250 (and does
 zerobas) side with the VG-8020 or with the candidate?
 
-The test machines copy zerobas's repack machines (slot layout unchanged, so every probe runs as it is): the
+The test machines copy zerobas's machines (slot layout unchanged, so every probe runs as it is): the
 candidate's main + logo ROM in slot 0, RAM in 3-0, and for the disk row zerobas's own disk ROM in 3-1 (no sub ROM,
 no BASIC). They are written to ~/.openMSX/share/machines as CBIOSREV_<TAG>_NODISK / _DISK and removed by `clean`.
 
@@ -80,7 +80,7 @@ def cmd_machines(a):
     s = re.sub(r'<secondary slot="2">.*?</secondary>', '<secondary slot="2"/>', s, flags=re.S)
     s = re.sub(r"<code>[^<]*</code>", f"<code>C-BIOS review {a.tag} + zerobas disk ROM</code>", s)
     if any(os.path.join(ROOT, "build", f) in s for f in ("zerobas-main-eu.rom", "disk.rom", "sub.rom")):
-        sys.exit("FAIL: a zerobas build path is left in the machine (the repack machine's layout changed?)")
+        sys.exit("FAIL: a zerobas build path is left in the machine (zerobas's machine's layout changed?)")
     open(os.path.join(MACHINES, mname(a.tag, "DISK") + ".xml"), "w").write(s)
     n = re.sub(r'<secondary slot="1">.*?</secondary>', '<secondary slot="1"/>', s, flags=re.S)
     open(os.path.join(MACHINES, mname(a.tag, "NODISK") + ".xml"), "w").write(n)

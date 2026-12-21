@@ -12,8 +12,8 @@ sibling in the string engine). Two halves, modelled on basic_probe_str_fn.py:
    Philips VG-8020's built-in MSX-BASIC (no cartridge) and asserts its own screen
    output matches the §2 contract value, DERIVED in Python (never assumed).
 
-2. ZEROBAS DIFFERENTIAL. Runs the IDENTICAL line on the repack machine
-   (zerobas_MSX1_EU_DISK -- the string engine is repack-only) and asserts
+2. ZEROBAS DIFFERENTIAL. Runs the IDENTICAL line on zerobas's machine
+   (zerobas_MSX1_EU_DISK) and asserts
    zerobas's result equals the reference's.
 
 Each overwrite is `A$="...":MID$(...)=B$:PRINT"[";A$;"]"`, so the mutated A$ prints
@@ -111,7 +111,7 @@ def main() -> int:
     ap.add_argument("--machine", default=REF_MACHINE,
                     help="reference machine (built-in BASIC oracle)")
     ap.add_argument("--zb-machine", dest="zb_machine", default=ZB_MACHINE,
-                    help="zerobas repack machine (string engine is repack-only)")
+                    help="zerobas machine")
     ap.add_argument("--only", help="run only cases whose label contains this substring")
     ap.add_argument("--ref-only", action="store_true", help="skip the zerobas side")
     ap.add_argument("--boot-per-case", dest="boot_per_case", action="store_true",

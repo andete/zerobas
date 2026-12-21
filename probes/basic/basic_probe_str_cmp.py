@@ -16,8 +16,8 @@ Two halves, per spec-basic-string-compare.md §5:
    expected values are DERIVED from the contract, not assumed; this locks the
    real hardware's behaviour in before any zerobas comparison.
 
-2. ZEROBAS DIFFERENTIAL. Runs the IDENTICAL line on the repack machine
-   (zerobas_MSX1_EU_DISK -- the string engine is repack-only, spec §1) and
+2. ZEROBAS DIFFERENTIAL. Runs the IDENTICAL line on zerobas's machine
+   (zerobas_MSX1_EU_DISK, spec §1) and
    asserts zerobas's six results equal the reference's.
 
 Battery: equal, prefix-shorter (both directions), case, first-diff-byte (both
@@ -196,7 +196,7 @@ def main() -> int:
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--machine", default=REF_MACHINE, help="reference machine (built-in BASIC oracle)")
     ap.add_argument("--zb-machine", dest="zb_machine", default=ZB_MACHINE,
-                    help="zerobas repack machine (string engine is repack-only)")
+                    help="zerobas machine")
     ap.add_argument("--only", help="run only cases whose label contains this substring")
     ap.add_argument("--ref-only", action="store_true",
                     help="skip the zerobas side (oracle-lock only)")

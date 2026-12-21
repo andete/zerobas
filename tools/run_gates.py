@@ -558,7 +558,7 @@ def main():
                 except OSError:
                     pass
         # A restored plant is not a restored tree. The selftests put the bytes back but the mtime
-        # moves, so both repack ROMs are stale when this phase ends, and the pool's first units would
+        # moves, so the built ROMs are stale when this phase ends, and the pool's first units would
         # race the rebuild their own prerequisites trigger. A probe that reaches its preflight inside
         # that window refuses with "NOTHING WAS MEASURED", scores rc=2 and passes on the serial retry:
         # a real defect wearing a flake's clothes. Rebuilding here costs one relink, once.

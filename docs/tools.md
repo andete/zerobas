@@ -41,7 +41,7 @@ Run by a gate unit (a make target in the static tier, in ci.yml or in tests/morn
 - [check_probe_preflight.py](../tools/check_probe_preflight.py) -- Every openMSX launch in this tree goes through the preflight. *make `preflight-check`*
 - [check_probe_reach.py](../tools/check_probe_reach.py) -- Probe-reach-check — which probes does no `make` target ever run? *make `probe-reach-check`*
 - [check_ram_claims.py](../tools/check_ram_claims.py) -- Ram-claim-check: a RAM "this window is FREE" claim may not contain a name. *make `ram-claim-check`*
-- [check_reloc.py](../tools/check_reloc.py) -- Verify the relocated BASIC image (cbios-repack arc -> string-engine arc S3). *make `basic-reloc`*
+- [check_reloc.py](../tools/check_reloc.py) -- Verify BASIC's part of the merged main ROM (build/basic-reloc.rom, cut from the merged build). *make `basic-reloc`*
 - [check_report_shape.py](../tools/check_report_shape.py) -- One report-row grammar on every exit path of a probe. *make `rowshape-check`*
 - [check_resident_abi.py](../tools/check_resident_abi.py) -- STRONG consistency gate for the sub-ROM resident-ABI import (subrom-mathpack arc, spec §4/§8 sign-off). *make `basic-reloc`, `diskrom-abi-check`, `subrom-abi-check`*
 - [check_rom_parts.py](../tools/check_rom_parts.py) -- Every file a ROM INCLUDES must be a prerequisite of that ROM. *make `rom-parts-check`*

@@ -465,8 +465,8 @@ def fmt_disk_markdown():
 
 # ---------------------------------------------------------------------------
 # The main BIOS calls -- the published MSX1 BIOS jump table
-# (MSX2 Technical Handbook ch. 2; names as published). C-BIOS's, patched by
-# cbios-repack where a row differs. Exercised = a gate-reached script names the
+# (MSX2 Technical Handbook ch. 2; names as published). C-BIOS's, from
+# cbios/ (fixes are edits there). Exercised = a gate-reached script names the
 # entry or its address in code; the same "exercised is not same" rule.
 # ---------------------------------------------------------------------------
 BIOS = [(0x0000, "CHKRAM"), (0x0008, "SYNCHR"), (0x000C, "RDSLT"), (0x0010, "CHRGTR"),
@@ -569,7 +569,7 @@ def fmt_bios_markdown():
     blind = [r for r in stubs if r["gates"]]
     out = ["## Entry points — the main BIOS calls", "",
            "The published MSX1 BIOS jump table (C-BIOS's on both targets, patched by "
-           "cbios-repack where a row differs). Exercised = a gate whose script (or a probe "
+           "cbios/). Exercised = a gate whose script (or a probe "
            "source it runs) names the entry or its address in code. Every BASIC program "
            "calls dozens of these INDIRECTLY; a row here counts only a DIRECT witness. "
            "Exercised is not same.", "",
