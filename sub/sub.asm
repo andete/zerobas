@@ -108,9 +108,6 @@ sub_isr:                                ; entered from $0038, interrupts off (th
                 pop     af
                 ei
                 reti
-    IF $ > $0038
-                db      SUB_P0_ISR_OVERRAN_0038__SHRINK_SUB_ISR
-    ENDIF
                 ds      $0038 - $, $FF
                 jp      sub_isr                 ; $0038
 
@@ -132,9 +129,6 @@ sub_isr:                                ; entered from $0038, interrupts off (th
 ; (docs/spec-rom-region-p0base.md §5.2 K2).
     IF SUBROM_ENTRY_BASE_P0 <= $003A
                 db      SUB_P0_BASE_BELOW_0038_VECTOR__TABLE_WOULD_CLOBBER_IT
-    ENDIF
-    IF $ > SUBROM_ENTRY_BASE_P0
-                db      SUB_P0_HEADER_OVERRAN_ITS_BASE__TABLE_WOULD_DRIFT
     ENDIF
                 ds      SUBROM_ENTRY_BASE_P0 - $, $FF   ; $003B..$003F: dead pad
 sub_p0_table:

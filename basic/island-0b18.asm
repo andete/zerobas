@@ -4,9 +4,6 @@
 ; island-0b18.asm -- island 3: BASIC code in C-BIOS's padding before its ISR tail pin at $0D01.
 ; CLEAN-ROOM: original code, placed in C-BIOS's padding (see basic/islands.asm).
 
-    IF $ > $0B18
-                db      CBIOS_CODE_RUNS_PAST_THE_ISLAND_START_0B18
-    ENDIF
                 ds      $0B18 - $          ; the island's start: the addresses the layout was measured on
 
 ; C-BIOS src/main.asm pads `ds $0D01 - $` from the end of debug.asm up to its

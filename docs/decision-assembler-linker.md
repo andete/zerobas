@@ -7,7 +7,8 @@ SPDX-License-Identifier: BSD-2-Clause
 
 Status: **decided 2026-12-07: stay on pasmo, build the placer.** Joost asked for "a short pro - con study of using
 an assembler with linker vs sticking to pasmo" and, on reading it: "yes, go with the recommendation". The strict
-check is done (`make asm-strict-check`, tools/check_asm_strict.py); D-SPACETOOL step 2 is next.
+check was done (`make asm-strict-check`); since 2026-12-21 zerobas's pasmo fork makes those failures errors
+(`make pasmo-fork`, `--no-overwrite`). D-SPACETOOL step 2 is next.
 
 ## The problem
 

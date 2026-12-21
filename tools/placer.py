@@ -34,11 +34,28 @@ import collections
 import json
 import os
 import re
+import subprocess
 import sys
+import tempfile
 
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-sys.path.insert(0, os.path.join(REPO, "tools"))
-import check_asm_strict as cas   # noqa: E402
+sys.path.insert(0, os.path.join(REPO, "probes", "lib"))
+import probe_tmp                       # noqa: E402,F401 -- one temp root
+PASMO = os.environ.get("PASMO", "pasmo")
+REC = re.compile(r"^([0-9A-F]{4}):([0-9A-F]*)(?:\t(.*))?$")   # one record of pasmo's -d trace
+
+
+def trace(args, src, cwd):
+    """pasmo -d over src; returns (last pass's lines, the image pasmo wrote, rc)."""
+    with tempfile.TemporaryDirectory() as td:
+        out = os.path.join(td, "img.bin")
+        r = subprocess.run([PASMO, "-d", *args, src, out], cwd=cwd, capture_output=True, text=True)
+        img = open(out, "rb").read() if os.path.exists(out) else b""
+    lines = r.stdout.splitlines()
+    # every pass prints the same opening lines; the last pass starts at the last place they recur
+    head = lines[:40]
+    starts = [i for i in range(len(lines)) if lines[i:i + len(head)] == head]
+    return lines[starts[-1]:] if starts else [], img, r.returncode
 
 IMG, SYM = "build/disk.rom", "build/disk.sym"
 EXPECT = os.path.join(REPO, "scratch", "placer_expect.json")
@@ -60,7 +77,7 @@ OPMAP = {"db": "DEFB", "defb": "DEFB", "defm": "DEFB", "dw": "DEFW", "defw": "DE
 # ---------------------------------------------------------------- the trace and the cut
 
 def records():
-    lines, img, rc = cas.trace(["-I", "disk", "--bin"], "disk/disk.asm", REPO)
+    lines, img, rc = trace(["-I", "disk", "--bin"], "disk/disk.asm", REPO)
     if rc or img != open(os.path.join(REPO, IMG), "rb").read():
         sys.exit(f"REFUSING: the trace did not rebuild {IMG} byte for byte -- run `make -s all` first")
     recs, labels, incs = [], collections.defaultdict(list), ["disk/disk.asm"]
@@ -69,7 +86,7 @@ def records():
         if mi:
             incs.append(mi.group(1) if "/" in mi.group(1) else "disk/" + mi.group(1))
             continue
-        m = cas.REC.match(ln)
+        m = REC.match(ln)
         if not m:
             continue
         a, hexb, what = int(m.group(1), 16), m.group(2), (m.group(3) or "").strip()

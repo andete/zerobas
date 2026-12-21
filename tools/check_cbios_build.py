@@ -4,9 +4,10 @@
 """Build every ROM C-BIOS's Makefile lists (`ROMS`) from a fresh copy of cbios/ and check each one.
 
 zerobas builds only some of these ROMs itself, but cbios/ is the copy C-BIOS takes fixes from, so
-every variant must still build. pasmo exits 0 when a `ds $X - $` pad goes negative: it warns
-"64KB limit passed" and writes an empty ROM. So a build counts as good only if no such warning
-appeared and each ROM has its full size (32 KB for a main ROM, 16 KB for the others).
+every variant must still build. It builds with the pasmo and flags zerobas's own ROMs use ($PASMO,
+$PASMOFLAGS from the Makefile): with zerobas's pasmo fork a negative `ds` or an address emitted twice
+fails the build. Stock pasmo exits 0 on a negative `ds` and writes an empty ROM, so each ROM must
+also have its full size (32 KB for a main ROM, 16 KB for the others).
 
 The copy is fresh (a new temporary directory, without cbios/derived) so every ROM is assembled
 and every warning is seen. The disk ROM is not in `ROMS`; zerobas's own is disk/. The variants with a
@@ -42,13 +43,12 @@ def main() -> int:
         work = os.path.join(tmp, "cbios")
         shutil.copytree(CBIOS, work, ignore=shutil.ignore_patterns("derived"))
         targets = [f"derived/bin/cbios_{r}.rom" for r in roms]
-        p = subprocess.run(["make", "-C", work, *targets], capture_output=True, text=True)
+        pasmo = " ".join([os.environ.get("PASMO", "pasmo"), *os.environ.get("PASMOFLAGS", "").split()])
+        p = subprocess.run(["make", "-C", work, "PASMO=" + pasmo, *targets], capture_output=True, text=True)
         out = p.stdout + p.stderr
         if p.returncode != 0:
             bad.append(f"make exited {p.returncode}")
-        for line in out.splitlines():
-            if "64KB limit passed" in line:
-                bad.append(line.replace(work, "cbios").strip())
+            bad += [line.replace(work, "cbios").strip() for line in out.splitlines() if "ERROR" in line][:5]
         for r, t in zip(roms, targets):
             path = os.path.join(work, t)
             want = 32768 if r.startswith("main_") else 16384
@@ -60,7 +60,7 @@ def main() -> int:
         for b in sorted(set(bad)):
             print("  " + b)
         return 1
-    print(f"check_cbios_build: OK, {len(roms)} ROMs built at full size, no address overrun")
+    print(f"check_cbios_build: OK, {len(roms)} ROMs built at full size")
     return 0
 
 

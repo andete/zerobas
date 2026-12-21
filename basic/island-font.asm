@@ -151,9 +151,6 @@ sfm_count:
                 ld      b,h
                 ld      c,l                 ; BC = temp addr      stack: [cursor]
                 jr      str_slice_done      ; slice and publish
-    IF $ > $1AF5
-                db      ISLAND1_OVERRAN_1AF5
-    ENDIF
                 ds      $1AF5 - $           ; try_init_slot and the tenants start at $1AF5
 
 ; try_init_slot -- boot-time: does the slot in A carry an "AB" ROM, and if so

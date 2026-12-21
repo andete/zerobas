@@ -40,9 +40,14 @@ def binary(sha: str) -> str:
 
 def build(sha: str, out: str) -> None:
     with tempfile.TemporaryDirectory() as tmp:
-        src = os.path.join(tmp, "pasmo")
-        subprocess.run(["git", "clone", "-q", URL, src], check=True)
-        subprocess.run(["git", "-C", src, "checkout", "-q", sha], check=True)
+        repo, src, tar = os.path.join(tmp, "repo"), os.path.join(tmp, "pasmo"), os.path.join(tmp, "pasmo.tar")
+        subprocess.run(["git", "clone", "-q", "--no-checkout", URL, repo], check=True)
+        # `git archive`, not a checkout: a checkout dates every file now, in no fixed order, so make may
+        # find configure.ac newer than its outputs and rerun aclocal / automake (absent on a CI runner).
+        # The archive gives every file the commit's time, and the committed configure is used as is.
+        subprocess.run(["git", "-C", repo, "archive", "--format=tar", "-o", tar, sha], check=True)
+        os.makedirs(src)
+        subprocess.run(["tar", "-xf", tar, "-C", src], check=True)
         subprocess.run(["sh", "./configure", "-q"], cwd=src, check=True)
         subprocess.run(["make", "-s"], cwd=src, check=True)
         os.makedirs(os.path.dirname(out), exist_ok=True)

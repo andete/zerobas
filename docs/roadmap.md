@@ -135,7 +135,7 @@ costs a question.
 - *(Joost 2026-12-07)* **Stay on pasmo; build our own placer** (*"yes, go with the recommendation"*, of
   [decision-assembler-linker.md](decision-assembler-linker.md)). No switch to another assembler; topic-ordered source
   comes from a placer that writes `org` addresses (D-SPACETOOL design A). Revisit only if D-SPACETOOL step 2 shows a
-  placer over pasmo cannot work. pasmo's silent failures are errors: `make asm-strict-check`.
+  placer over pasmo cannot work. pasmo's silent failures are errors in zerobas's pasmo fork (`make pasmo-fork`, `--no-overwrite`).
 - *(Joost 2026-12-05 / 12-08)* **About 1,000 lines per source file, comments included, as a guide** (*"poor
   form"* above it; *"the 1000 line is not a hard rule"*). Splits follow the file's own topics (*"it should be
   logical splits"*); a cohesive file somewhat over stays whole. A listed long file may not grow (D-FILESIZE).

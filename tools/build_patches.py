@@ -43,10 +43,10 @@ def run(cmd, **kw):
     subprocess.run(omsx_preflight.guarded(cmd), check=True, **kw)
 
 
-def assemble(src: str, out: str, sym: str, size: int) -> None:
+def assemble(src: str, out: str, sym: str) -> None:
     """pasmo from the repo root (BASIC's includes are repo-relative), with C-BIOS's include paths.
-    Stock pasmo exits 0 when a fixed-address pad goes negative and writes a short image, so the
-    image's size is checked too (zerobas's pasmo fork makes that an error)."""
+    An overrun (a negative pad, an address emitted twice) is the fork's error to raise: the gates
+    build with it."""
     cmd = [PASMO, *PASMOFLAGS, "-I", os.path.join("cbios", "src"), "-I", os.path.join("cbios", "derived", "asm"),
            src, out, sym]
     print("  " + " ".join(cmd))
@@ -54,8 +54,6 @@ def assemble(src: str, out: str, sym: str, size: int) -> None:
     text = p.stdout + p.stderr
     if p.returncode != 0:
         sys.exit(f"{text}\nbuild_patches: pasmo failed on {src}")
-    if os.path.getsize(out) != size:
-        sys.exit(f"build_patches: {out} is {os.path.getsize(out)} bytes, want {size}")
 
 
 def basic_org() -> int:
@@ -79,10 +77,10 @@ def build_main(out_dir=None):
     # C-BIOS's generated version line (derived/asm/version.asm, from cbios/version.txt).
     run(["make", "-s", "-C", CBIOS, os.path.join("derived", "asm", "version.asm")])
     print("assembling C-BIOS with BASIC merged in...")
-    assemble(os.path.join("cbios", "src", "main_msx1_eu_basic.asm"), merged, sym, 0x8000)
+    assemble(os.path.join("cbios", "src", "main_msx1_eu_basic.asm"), merged, sym)
     with tempfile.TemporaryDirectory() as work:
         assemble(os.path.join("cbios", "src", "logo_msx1_basic.asm"), logo,
-                 os.path.join(work, "logo.sym"), 0x4000)
+                 os.path.join(work, "logo.sym"))
     # The C-BIOS addresses BASIC calls when assembled on its own come from this build's symbol table.
     # In the repo build it rewrites basic/cbios-abi.inc (a change shows in `git status`); a side build
     # (out_dir) only checks, so it never writes a tracked file.

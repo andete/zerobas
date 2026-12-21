@@ -4,9 +4,6 @@
 ; island-0160.asm -- island 2: BASIC code in C-BIOS's padding before its jump table ($0160..$01FF).
 ; CLEAN-ROOM: original code, placed in C-BIOS's padding (see basic/islands.asm).
 
-    IF $ > $0160
-                db      CBIOS_CODE_RUNS_PAST_THE_ISLAND_START_0160
-    ENDIF
                 ds      $0160 - $          ; the island's start: the addresses the layout was measured on
 
 
