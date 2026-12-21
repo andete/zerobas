@@ -45,8 +45,8 @@ surface.
 
 **279 named entries spanning `$F380`–`$FFFA`**, generated from
 `~/projects/cbios/src/systemvars.asm` in the pinned repack checkout
-([`../cbios-repack/README.md`](../cbios-repack/README.md), tag
-`v0.29-3-gb5ad9cb`). [`allowed-sources.md "Tooling / project-internal"`](allowed-sources.md) rates
+(then tag `v0.29-3-gb5ad9cb`; today the tree's own copy,
+[`../cbios/UPSTREAM`](../cbios/UPSTREAM)). [`allowed-sources.md "Tooling / project-internal"`](allowed-sources.md) rates
 C-BIOS source **B / Conditional**, usable *"for facts (published sysvar addresses
 / memory map) only"* — an address table is that fact and nothing else.
 Corroborating source of the same facts: the **MSX Technical Data Book** ch. 2

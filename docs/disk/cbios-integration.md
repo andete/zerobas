@@ -252,7 +252,7 @@ a full disk, an ejected disk and a one-drive `COPY "A:X" TO "B:Y"` as the CF-330
 
 Known differences: as under cbios-disk-rom-4. One BIOS-side gap is C-BIOS's own: CHGET draws no cursor while it
 waits, so MSX-DOS's prompts show none ([D-DOSCURSOR](../../todo/done/D-DOSCURSOR.md); fixed in zerobas's repack as
-cbios-repack/chget-cursor.patch).
+chget-cursor, now in C-BIOS).
 
 ## Since cbios-disk-rom-3
 

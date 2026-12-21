@@ -20,7 +20,7 @@ they were before.
 It leaves the VDP writing after the filled span: a byte written to port $98 right after it lands at
 HL + BC.
 
-zerobas does the same, F kept (D-VRAMF, 2026-11-20, cbios-repack/vdp-calls.patch).
+zerobas does the same, F kept (D-VRAMF, 2026-11-20, vdp-calls, now in C-BIOS).
 
 ## The specification
 

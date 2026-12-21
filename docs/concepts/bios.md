@@ -71,9 +71,9 @@ Panasonic CF-3300 is a second reading.
 
 ## How zerobas does it
 
-zerobas runs C-BIOS, repacked and patched for this project. The patches are in `cbios-repack/`,
-and their provenance is in [cbios-repack-provenance.md](../cbios-repack-provenance.md). A difference a
-call's page finds becomes a TODO item, fixed as a patch and then pinned by the page's own rules.
+zerobas runs C-BIOS, its own copy of the source in [cbios/](../../cbios/) (base: [cbios/UPSTREAM](../../cbios/UPSTREAM)),
+with provenance in [cbios-repack-provenance.md](../cbios-repack-provenance.md). A difference a
+call's page finds becomes a TODO item, fixed in that copy, offered to C-BIOS and pinned by the page's own rules.
 
 ## Related pages
 

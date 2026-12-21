@@ -1425,7 +1425,7 @@ blds-acceptance: repack-machine
 	python3 probes/basic/basic_probe_blds.py --gate
 
 # D-SDSBOOT (2026-11-07): RDSLT / WRSLT / ENASLT leave the CF-3300's exit registers
-# (cbios-repack/rdslt-regs.patch); a disk's boot code reads them.
+# (rdslt-regs, now in C-BIOS); a disk's boot code reads them.
 slotregs-acceptance: repack-machine
 	python3 probes/basic/basic_probe_slotregs.py --gate
 
@@ -1775,7 +1775,7 @@ biosregs-acceptance: repack-machine
 #   block and VRAM compared, excused bytes pinned to OUR value (biosl_run.py ALLOW).
 #   Repack-only; oracle-dependent.
 # D-INITSLOT (2026-11-11): the cartridge search keeps the slot ID across a cartridge's INIT
-# (cbios-repack/initslot-keep.patch): with a ROM in slot 1 whose INIT returns and one in
+# (initslot-keep, now in C-BIOS): with a ROM in slot 1 whose INIT returns and one in
 # slot 2, both INITs run -- the VG-8020, the NMS 8250 and both zerobas machines; stock
 # C-BIOS (the control) skips slot 2.
 initslot-acceptance: repack-machine
@@ -2547,7 +2547,7 @@ pulong-acceptance: repack-machine
 
 # --- rg7-acceptance: VDP register 7 after COLOR, per screen mode (D-RG7) ------
 # SCREEN 0's background is register 7's low nibble: FORCLR*16+BAKCLR there, BDRCLR
-# alone in SCREEN 1..3 (cbios-repack/vdp-reg7.patch).
+# alone in SCREEN 1..3 (vdp-reg7, now in C-BIOS).
 rg7-acceptance: repack-machine
 	python3 probes/basic/basic_probe_rg7.py
 
@@ -3448,7 +3448,7 @@ diskascii-acceptance: repack-machine $(DISK_TEST_DSK)
 	exit $$rc
 
 # --- ctrlkeys-acceptance: a CTRL key reads as its control code (D-CTRLKEYS) -------
-# cbios-repack/ctrl-keys.patch: CTRL-E read 101 (`e`) where the VG-8020 reads 5.
+# ctrl-keys, now in C-BIOS: CTRL-E read 101 (`e`) where the VG-8020 reads 5.
 # Ten keys through INPUT$, plus CTRL over all 48 keys of matrix rows 0-5, against
 # the VG-8020. Runs the DISKLESS machine (the keyboard is the same main ROM).
 ctrlkeys-acceptance: repack-machine

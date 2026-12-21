@@ -35,7 +35,7 @@ bottom row the reference reads `3 2 0 175 1` for the last five rows (the
 `a` row continues), zerobas read `1 1 1 1 24` (the mark was dropped). The
 reader's echo path writes that one mark when a typed character wraps on the
 bottom row; for program output it is FIXED in C-BIOS itself since 2026-10-06
-(D-LINTTBWRAP, cbios-repack/linttb-scroll.patch: the scroll's delete-line
+(D-LINTTBWRAP, linttb-scroll, now in C-BIOS: the scroll's delete-line
 cleared the bottom line before moving LINTTB up, and moved one entry too few).
 Gate row `x.botwrap` below. A first
 reading of this case was taken INSIDE a `PRINT` that had scrolled the screen

@@ -6,7 +6,7 @@
 🏗️ Joost, 2026-10-13: the primary use is openMSX, and the download ships the
 READY-MADE main ROM ("I think using the ready made Rom makes more sense"), so it
 works whatever C-BIOS a given openMSX release bundles. C-BIOS's BSD-2 notice
-travels with it (cbios-repack/LICENSE.C-BIOS).
+travels with it (LICENSE.C-BIOS).
 
 The layout is openMSX's own for its C-BIOS machines -- flat machine files next
 to a folder of ROMs, referenced by RELATIVE filename, so it works from any
@@ -96,7 +96,7 @@ def build(logo: str | None = None) -> str:
         shutil.copyfile(src, os.path.join(rom_dir, n))
     shutil.copyfile(logo or irm.find_logo(), os.path.join(rom_dir, "cbios_logo_msx1.rom"))
     shutil.copyfile(os.path.join(ROOT, "LICENSE"), os.path.join(rom_dir, "LICENSE"))
-    shutil.copyfile(os.path.join(ROOT, "cbios-repack", "LICENSE.C-BIOS"),
+    shutil.copyfile(os.path.join(ROOT, "LICENSE.C-BIOS"),
                     os.path.join(rom_dir, "LICENSE.C-BIOS"))
     rev = os.popen(f"git -C {ROOT} describe --always --dirty 2>/dev/null").read().strip()
     open(os.path.join(rom_dir, "README.txt"), "w").write(README.format(rev=rev or "?"))

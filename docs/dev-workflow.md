@@ -172,7 +172,7 @@ make install    # make + make machines
 Build artifacts (the ROMs) land in the gitignored `build/` dir, never the repo
 root — so a stale copy can't linger where a probe or installer would pick it up.
 The main ROM builds from this tree alone: C-BIOS from zerobas's copy in `cbios/`
-(cbios/UPSTREAM, cbios-repack/README.md).
+(cbios/UPSTREAM).
 
 The openMSX machine configs are a separate `make machines` target, not part of
 `make`: they embed absolute paths to your openMSX ROMs + this repo, so they're an

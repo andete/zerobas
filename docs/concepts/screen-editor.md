@@ -290,11 +290,8 @@ the published ones: `CSRY`/`CSRX` (`$F3DC`/`$F3DD`), `LINLEN` (`$F3B0`),
 `CRTCNT` (`$F3B1`), `LINTTB` (`$FBB2`), `INSFLG` (`$FCA8`) and `SCRMOD`
 (`$FCAF`).
 
-Four fixes live in the C-BIOS patch set rather than in zerobas:
-[ins-del-keys.patch](../../cbios-repack/ins-del-keys.patch),
-[home-key.patch](../../cbios-repack/home-key.patch),
-[ctrl-keys.patch](../../cbios-repack/ctrl-keys.patch) and
-[linttb-scroll.patch](../../cbios-repack/linttb-scroll.patch). The design notes
+Four fixes live in C-BIOS rather than in zerobas's BASIC: the INS / DEL keys, HOME, the CTRL keys and the
+LINTTB scroll, all now C-BIOS's own code ([cbios/src](../../cbios/src)). The design notes
 are in [spec-basic-screditor.md](../spec-basic-screditor.md); where they
 disagree with this page, this page is current.
 

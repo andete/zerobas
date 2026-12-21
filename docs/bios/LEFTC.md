@@ -16,7 +16,7 @@ from $80 it becomes $01 with CLOC - 8; in SCREEN 3 the mask flips, and from $F0 
 It checks no edge. A is the new mask, F an AND's flags on it; the rest is kept.
 
 zerobas does all of it the same, a SCREEN 3 mask that is not a block's included (D-MOVEMASK,
-2026-11-19: cbios-repack/movemask.patch tests CMASK's bit 7).
+2026-11-19, now in C-BIOS: it tests CMASK's bit 7).
 
 ## The specification
 

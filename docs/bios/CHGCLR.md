@@ -22,7 +22,7 @@ SPDX-License-Identifier: BSD-2-Clause
 Colours over 15 are used as they are, and FORCLR is shifted, not rotated ($1F with BAKCLR 0 gives
 $F0). It writes nothing else and returns with interrupts **on**.
 
-zerobas sets the same registers and VRAM, SCRMOD $81 and $FF included (D-CHGCLRMODE, 2026-11-20, cbios-repack/vdp-calls.patch). It
+zerobas sets the same registers and VRAM, SCRMOD $81 and $FF included (D-CHGCLRMODE, 2026-11-20, vdp-calls, now in C-BIOS). It
 returns other registers: DE on every path, F on the SCREEN 0 / 1 paths and where the entry
 carry is set, A and HL outside SCREEN 0 / 1 (below).
 

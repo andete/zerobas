@@ -19,7 +19,7 @@ interrupts **on**, whatever they were before.
 It leaves the VDP reading the byte after the last one copied (a read of port $98 right after it
 returns the byte at HL + BC). The source VRAM is not changed.
 
-zerobas does the same, F included (D-VRAMF, 2026-11-20, cbios-repack/vdp-calls.patch).
+zerobas does the same, F included (D-VRAMF, 2026-11-20, vdp-calls, now in C-BIOS).
 
 ## The specification
 

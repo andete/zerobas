@@ -15,7 +15,7 @@ leave D = the primary slot register at entry, E = the byte, and for a primary sl
 B = the slot shifted to the page, C = the page's mask; for an expanded slot B = the
 primary slot register, C = the slot shifted to page 3. WRSLT's A = the primary slot
 register. C-BIOS kept BC and returned D = the slot ID (fixed by
-cbios-repack/rdslt-regs.patch). A disk's boot code reads them (SDSNAT1C).
+rdslt-regs, now in C-BIOS). A disk's boot code reads them (SDSNAT1C).
 
 --gate: on every row zerobas's F, B, C, D and HL equal the CF-3300's, and A / E too
 where they are not a byte of memory the two machines hold differently (`byte` rows).

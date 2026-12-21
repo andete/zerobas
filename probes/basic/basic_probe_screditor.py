@@ -64,7 +64,7 @@ CASES = [
     ("x.vpoke",   ['10 WIDTH 40:CLS:LOCATE 0,5:PRINT"' + PAY + '":FORI=0TO39:VPOKE160+I,39:NEXT:END', 'RUN', HOME + DOWN * 5, 'PRINT"[x.vpoke";A;"]"']),
     # D-LINTTBWRAP (2026-10-06): the same re-entry when the PRINT wrapped on the
     # BOTTOM row and so scrolled -- C-BIOS's scroll dropped the wrapped row's
-    # "continues" mark (cbios-repack/linttb-scroll.patch). Rows from the cursor
+    # "continues" mark (linttb-scroll, now in C-BIOS). Rows from the cursor
     # up: the prompt, the wrap's second row, its first; Enter on the first must
     # read both (A=1 ... :A=A+1 -> 2), not the first alone (A=1 -> 1).
     ("x.botwrap", ['10 CLS:FOR I=1 TO 30:PRINT:NEXT:PRINT"A=1";SPC(34);":A=A+1";:END', 'RUN', UP * 3, 'PRINT"[x.botwrap";A;"]"']),

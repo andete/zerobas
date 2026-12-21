@@ -26,7 +26,7 @@
 ;
 ; The tenant runs through CALSLT into page 1 with slot-0 page 0 still mapped, so it
 ; uses the BIOS's own cursor family (READC / NSETCX / RIGHTC / LEFTC -- the
-; graphics-cursor span, cbios-repack/graphics-cursor.patch) instead of a copy.
+; graphics-cursor span, cbios/src) instead of a copy.
 ; In: C = the op (0 SCANR, 1 SCANL).
 ;
 ; Clean-room: own design from the black-box measurements above (registers, work-area

@@ -8,8 +8,8 @@ WHY THIS EXISTS. Demonia loaded on zerobas once its BASIC-ROM tape entries were
 pinned (D-BASICINT2), and then played a different attract demo and RESET after
 ~3 minutes. Every one of its ~8000 calls into the BIOS was logged on both machines
 with the registers going in and coming out (addresses and registers only), and the
-two streams parted at four C-BIOS contracts, fixed in cbios-repack/calpat-de.patch
-and cbios-repack/bios-regs.patch:
+two streams parted at four C-BIOS contracts, fixed by the calpat-de and bios-regs
+fixes, now in C-BIOS:
   CALATR ($0087)  the VG-8020 KEEPS A; C-BIOS returned 4*A -- Demonia reuses A as
                   its next sprite number, and wrote the wrong sprites
   CALPAT ($0084)  DE = the pattern offset; C-BIOS left PATBAS
@@ -19,7 +19,7 @@ and cbios-repack/bios-regs.patch:
   DCOMPR ($0020)  A = H - D, or L - E when H = D; C-BIOS left H (or L)
   $0D12           (D-BIOSINT, 2026-10-17) the reference BIOS's internal keyboard
                   scan, which Buzz Off and Shark Hunter CALL; C-BIOS had its reset
-                  there (cbios-repack/bios-keyscan.patch). It scans the matrix, then
+                  there (bios-keyscan, now in C-BIOS). It scans the matrix, then
                   returns A = low(PUTPNT) - low(GETPNT) (unwrapped), HL = GETPNT,
                   DE = KEYBUF, BC = $00FF, and keeps IX (evidence/biosint_probe.py
                   also has a held key, IY and the alternate set). The kscan rows set
@@ -119,7 +119,7 @@ ROWS = {
     "kscan": prog(0x0D12, 0xFE, bc=0x1002, de=0, hl=0xFBFE, buf=(0xFBF6, 0xFBF6)),  # empty
     "kscan3": prog(0x0D12, 0xFE, bc=0x1002, de=0, hl=0xFBFE, buf=(0xFBF0, 0xFBF3)),
     "kscanw": prog(0x0D12, 0xFE, bc=0x1002, de=0, hl=0xFBFE, buf=(0xFC15, 0xFBF2)),  # wrapped
-    # D-BIOSCONTRACT (2026-11-08, cbios-repack/graphics-cursor.patch): SCALXY clips X to
+    # D-BIOSCONTRACT (2026-11-08, graphics-cursor, now in C-BIOS): SCALXY clips X to
     # 0..255 and Y to 0..191 (negatives to 0), divides both by 4 in SCREEN 3, A = $80
     # only when nothing was clipped; C-BIOS returned GRPACX / GRPACY untouched.
     "sxy2over": prog(0x010E, 0, bc=300, de=200, before="SCREEN 2", after="SCREEN 0"),
@@ -237,7 +237,7 @@ ROWS = {
     "inifnk": prog(0x003E, 0, before="FOR I=0 TO 15:POKE &HF87F+I,0:POKE &HF90F+I,0:NEXT",
                    after='S=0:FOR I=0 TO 159:S=S+PEEK(&HF87F+I)*(I+1):NEXT:'
                          'PRINT "[C";S;"]":END'),
-    # the screen-mode setters (D-BIOSCONTRACT (c), cbios-repack/graphics-cursor.patch's
+    # the screen-mode setters (D-BIOSCONTRACT (c), now in C-BIOS's
     # settxt): RG0SAV..RG7SAV and SCRMOD read before SCREEN 0 restores. SCREEN 0 holds
     # RG3 / RG5 / RG6 = 0 as on the VG-8020 (C-BIOS kept the previous mode's).
     # DISSCR / ENASCR / WRTVDP whole; the mode setters' HL / DE are side values (`END`).

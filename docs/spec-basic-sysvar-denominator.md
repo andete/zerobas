@@ -73,7 +73,7 @@ and cannot report "but the value exists at `$E1C5`". §9 is where that goes.
 **Source: `~/projects/cbios/src/systemvars.asm`** (outside this repo — by decision
 D1 no C-BIOS bytes live here), the pinned
 C-BIOS checkout the repack build already depends on
-([`../cbios-repack/README.md`](../cbios-repack/README.md), tag `v0.29-3-gb5ad9cb`).
+(then tag `v0.29-3-gb5ad9cb`; today the tree's own copy, [`../cbios/UPSTREAM`](../cbios/UPSTREAM)).
 
 Admissibility is not a judgement call here — it is already written down.
 [`allowed-sources.md "Tooling / project-internal"`](allowed-sources.md) rates **C-BIOS source B /

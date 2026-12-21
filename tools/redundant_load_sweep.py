@@ -121,8 +121,7 @@ def region_of(lines, i, syms):
 
 def scan_files():
     pats = ['basic/*.asm', 'basic/*.inc', 'sub/*.asm', 'sub/*.inc',
-            'disk/*.asm', 'disk/*.inc', 'tape/*.asm', 'tape/*.inc',
-            'cbios-repack/*.asm', 'cbios-repack/*.inc']
+            'disk/*.asm', 'disk/*.inc', 'tape/*.asm', 'tape/*.inc']
     out = []
     for p in pats:
         out.extend(glob.glob(p))

@@ -19,7 +19,7 @@ the entry HL + BC. IX and IY are kept. It returns with interrupts **on**, whatev
 It leaves the VDP writing after the copied span: a byte written to port $98 right after it lands at
 DE + BC. The source RAM is not changed.
 
-zerobas does the same, F included (D-VRAMF, 2026-11-20, cbios-repack/vdp-calls.patch).
+zerobas does the same, F included (D-VRAMF, 2026-11-20, vdp-calls, now in C-BIOS).
 
 ## The specification
 

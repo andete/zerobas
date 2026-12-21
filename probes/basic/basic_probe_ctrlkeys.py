@@ -3,7 +3,7 @@
 # SPDX-License-Identifier: BSD-2-Clause
 """ctrlkeys-acceptance (D-CTRLKEYS) -- the code a program reads for a CTRL key.
 
-Until cbios-repack/ctrl-keys.patch (2026-10-05), C-BIOS's key decode ignored
+Until the ctrl-keys fix (2026-10-05, now in C-BIOS), C-BIOS's key decode ignored
 CTRL: CTRL-E read 101 (`e`) where the VG-8020 reads 5, so neither a program nor
 the screen editor could see a CTRL key. Two readings, VG-8020 against ours:
 

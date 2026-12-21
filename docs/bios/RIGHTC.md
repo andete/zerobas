@@ -17,7 +17,7 @@ the mask flips between $F0 and $0F, and from $0F CLOC moves on 8. It checks no e
 mask, F an AND's flags on it; the other registers, the interrupt state and the other cells are kept.
 
 zerobas does all of it the same, a SCREEN 3 mask that is not a block's included (D-MOVEMASK,
-2026-11-19: cbios-repack/movemask.patch tests CMASK's bit 7).
+2026-11-19, now in C-BIOS: it tests CMASK's bit 7).
 
 ## The specification
 

@@ -8,9 +8,8 @@
 ; (ISCNTC / CKCNTC), st_start (STRTMS's body) and the nsx_* loop of NSETCX,
 ; isflio (ISFLIO). The comment blocks for INIFNK, ERAFNK, DSPFNK, BEEP, BREAKX,
 ; PNTINI, SCANL / SCANR, PUTQ, PINLIN / INLIN / QINLIN, CLRSPR, MAPXYC, SCALXY and
-; NSETCX record what each entry must do; their code is not in this file (the
-; repacked C-BIOS supplies most of those bodies; see basic/cbios-abi.inc and
-; cbios-repack/).
+; NSETCX record what each entry must do; their code is not in this file (C-BIOS
+; supplies most of those bodies, cbios/src).
 ; ERAFNK / DSPFNK: measured on the Philips VG-8020, called directly: ERAFNK sets
 ; CNSDFG ($F3DE) to 0 and blanks the function-key row; DSPFNK sets it to $FF and
 ; paints the row; in a graphics mode only the cells change (VRAM untouched). HL / BC

@@ -29,7 +29,7 @@ interface both say so (DRVTBL 0, H.PHYD a bare RET), whatever cartridge is plugg
 slot H.PHYD calls.
 
 zerobas's DSKIO answers as the CF-3300's does, registers and HL included, and its PHYDIO hands HL back as
-entered (a C-BIOS repack patch, `cbios-repack/phydio-keep-hl.patch`). Where the two interfaces part (C $3C after a
+entered (zerobas's edit to C-BIOS, cbios/src/main.asm phydio). Where the two interfaces part (C $3C after a
 good transfer on the CF-3300, $32 on the NMS 1200) zerobas follows the CF-3300.
 
 **A third interface.** Every rule here holds on the NMS 8250's built-in drive too (MSX2, the Philips-style FDC;

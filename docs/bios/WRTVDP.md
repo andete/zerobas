@@ -18,7 +18,7 @@ the bits each register has (R#2's low four, for example).
 It returns with A = B, B = 0, C kept and F $A0 or $A4 (P/V set when C OR $80 has an even number of 1
 bits), and with interrupts **on**, whatever they were before. DE, HL, IX and IY are kept.
 
-zerobas does all of it the same, C $80 and $FF included (D-WRTVDPC, 2026-11-20, cbios-repack/vdp-calls.patch: C kept, B stored at
+zerobas does all of it the same, C $80 and $FF included (D-WRTVDPC, 2026-11-20, vdp-calls, now in C-BIOS: C kept, B stored at
 RG0SAV + C).
 
 ## The specification

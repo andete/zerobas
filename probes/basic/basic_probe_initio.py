@@ -15,7 +15,7 @@ Black box: registers and I/O ports only.
 
 Found 2026-11-13 (initio_run1..3.out, the CF-3300 agreeing, initio_cf.out): both references
 write PSG register 15 := $CF and register 11 := $0B; C-BIOS wrote $8F and left 11. Fixed by
-cbios-repack/initio.patch (D-INITIO); after: initio_run4.out.
+the initio fix, now in C-BIOS (D-INITIO); after: initio_run4.out.
 """
 import os
 import re

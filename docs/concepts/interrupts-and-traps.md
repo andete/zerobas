@@ -320,8 +320,8 @@ entry that is on gets its event bit, and when it is neither stopped nor in its
 handler `ONGSBF` is set too. The `KEY` trap's event comes from the keyboard scan
 itself: the repacked C-BIOS checks `FNKFLG`, `CURLIN` and the key's `TRPTBL`
 entry before typing a function key (C-BIOS took zerobas's proposal as its
-commit fff98e8). The others are zerobas's repack patch `traps-bios.patch`
-([cbios-repack/README.md](../../cbios-repack/README.md)), measured on the
+commit fff98e8). The others came from zerobas's `traps-bios.patch`, now C-BIOS's own
+([cbios/src](../../cbios/src)), measured on the
 VG-8020 ([AE_trapref.out](../../evidence/AE_trapref.out) ..
 [AE_trapref3.out](../../evidence/AE_trapref3.out)) and written as a C-BIOS
 change. None of it touches page 1, so a sub-ROM routine holding that part of

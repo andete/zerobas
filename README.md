@@ -25,9 +25,9 @@ until a charter raise.
 
 zerobas is a **separate project** from the open BIOS it runs on (C-BIOS). It holds
 its own copy of the C-BIOS source in [`cbios/`](cbios/) (BSD-2-Clause, its notice in
-[`cbios-repack/LICENSE.C-BIOS`](cbios-repack/LICENSE.C-BIOS)), based on a named C-BIOS
+[`LICENSE.C-BIOS`](LICENSE.C-BIOS)), based on a named C-BIOS
 release ([`cbios/UPSTREAM`](cbios/UPSTREAM)) and edited in place where zerobas needs a
-BIOS change ([`cbios-repack/README.md`](cbios-repack/README.md) lists the edits); those
+BIOS change (`git diff` against that release lists the edits); those
 edits go back to C-BIOS.
 
 The other direction is open: C-BIOS takes zerobas code under zerobas's BSD-2
@@ -189,7 +189,7 @@ firewall above).
 
 The shipped main ROM carries **compiled C-BIOS bytes**, built from [`cbios/`](cbios/).
 C-BIOS's own BSD-2 notice therefore travels with it —
-[`cbios-repack/LICENSE.C-BIOS`](cbios-repack/LICENSE.C-BIOS).
+[`LICENSE.C-BIOS`](LICENSE.C-BIOS).
 
 ## Build
 
@@ -353,7 +353,6 @@ zerobas/
 ├── sub/                    # the sub-ROM (slot 3-2): heap, graphics, PLAY, ... tenants
 ├── disk/                   # the disk-interface ROM (slot 3-1): Disk BASIC, FAT12, BDOS
 ├── cbios/                  # zerobas's copy of the C-BIOS source (BSD-2), edited in place
-├── cbios-repack/           # the list of zerobas's C-BIOS edits + C-BIOS's licence notice
 ├── probes/                 # the black-box oracle harness (openMSX) and its probes
 ├── tests/                  # emulator-free unit tests (`make unit-test`)
 ├── tools/                  # build, patching, gate and measurement tools

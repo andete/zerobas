@@ -69,6 +69,12 @@
         Found by check_switch_builds: with any switch off ms_dadd (under BASICINT_PINS) was missing for C-BIOS's
         dadd_slot; an ELSE arm defines it. Next, step 5b: cbios-repack/ goes (licence to the top level, the
         how-to into cbios/UPSTREAM, the edit table dropped, links repointed at the source); then patch-era names.
+      📍 2026-12-21, step 5b: ✅ cbios-repack/ is gone (Joost: "why is this still needed at all?"). C-BIOS's
+        licence is LICENSE.C-BIOS at the top (make_dist ships it); cbios/UPSTREAM says how to follow C-BIOS and give
+        back, and that MERGED_BASIC marks the edits that only make room for BASIC; the edit table is dropped
+        (`git diff` against the base is the list). Live mentions of retired patches say "now in C-BIOS" (every patch
+        outside the carried set was retired because C-BIOS took it) or name the C-BIOS source of a carried edit.
+        Left as history: dated specs, evidence scripts, done-item notes. Next, 5c: patch-era names.
       Disk ROM (Joost 2026-12-21, asked whether disk/ moves into cbios/src/disk): *"Disk has been made from scratch
         in zerobas. It makes sense it owns it."* So disk/ stays zerobas's own tree; C-BIOS keeps taking it by tag
         (cbios-disk-rom-N) into its src/disk, and cbios/ here leaves src/disk out.

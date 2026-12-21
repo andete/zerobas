@@ -18,7 +18,7 @@ It returns the size in A and the offset in DE. BC, IX, IY and the interrupt stat
 Its F: H, C and bits 5 / 3 from the addition; Z set exactly for 8 x 8 sprites; S and P/V clear,
 whatever F was on entry.
 
-zerobas does the same, F included (D-CALPATF, 2026-11-20, cbios-repack/vdp-calls.patch).
+zerobas does the same, F included (D-CALPATF, 2026-11-20, vdp-calls, now in C-BIOS).
 
 ## The specification
 

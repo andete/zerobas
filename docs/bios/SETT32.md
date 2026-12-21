@@ -21,8 +21,8 @@ It leaves SCRMOD and the cells alone, returns A = the new RG6SAV, F = $00, BC = 
 interrupts **on**.
 
 zerobas programs the VDP the same and leaves VRAM, SCRMOD and the interrupts as the VG-8020 does.
-It stores the same shadow bytes (D-SETSHADOW, 2026-11-20, cbios-repack/vdp-calls.patch); and it returns the same registers
-(D-SETREGS, 2026-11-20, cbios-repack/setregs-order.patch).
+It stores the same shadow bytes (D-SETSHADOW, 2026-11-20, vdp-calls, now in C-BIOS); and it returns the same registers
+(D-SETREGS, 2026-11-20, setregs-order, now in C-BIOS).
 
 ## The specification
 

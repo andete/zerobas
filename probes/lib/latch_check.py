@@ -95,7 +95,7 @@ TARGET = '10 PRINT"ABCDEFG"'         # stored line 10; a mangle rejects it outri
 
 # --- the second window (docs/spec-probe-latch2.md) --------------------------
 # chget_char, past chget_wait and its cursor wait loop. The code waits in D instead of on the
-# stack (cbios-repack/chget-ei.patch):
+# stack (chget-ei, now in C-BIOS):
 #   +0 ld d,(hl) / +1 inc hl / ld a,l / cp $18 / jr nz /
 #   +7 ld hl,KEYBUF / +10 ld (GETPNT),hl / +13 ld a,d / pop de / pop hl / ei / ret
 # The window runs from just after the read to the store. docs/spec-probe-latch2.md

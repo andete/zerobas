@@ -9,7 +9,7 @@ zerobas's main ROM (`build/zerobas-main-eu.rom`) is C-BIOS with zerobas's reloca
 it. Since 2026-12-21 (Joost: the build change before the MSX2 work, D-CBIOSVENDOR) zerobas holds **its own
 copy of the C-BIOS source** in [`../cbios/`](../cbios/), based on an upstream release
 ([`../cbios/UPSTREAM`](../cbios/UPSTREAM): C-BIOS 0.35, `fde59b7`) and edited in place
-([`../cbios-repack/README.md`](../cbios-repack/README.md) lists the edits).
+(`git diff` against that release lists the edits).
 
 ## What the firewall is about
 
@@ -21,7 +21,7 @@ C-BIOS is **not** that reference. It is a peer clean-room BIOS under BSD-2-Claus
 [`allowed-sources.md`](allowed-sources.md), and zerobas is its staging area: BIOS fixes are made here, then
 C-BIOS takes them. Holding its source does not cross the firewall:
 
-- **Licence.** C-BIOS's BSD-2-Clause notice is [`../cbios-repack/LICENSE.C-BIOS`](../cbios-repack/LICENSE.C-BIOS)
+- **Licence.** C-BIOS's BSD-2-Clause notice is [`../LICENSE.C-BIOS`](../LICENSE.C-BIOS)
   and ships with every package that carries the compiled ROM (tools/make_dist.py copies it). The copy keeps
   C-BIOS's own file headers and copyright holders; zerobas's edits are BSD-2-Clause too.
 - **What C-BIOS's source may be used for.** Building it, editing it, and naming its labels (the merge reads

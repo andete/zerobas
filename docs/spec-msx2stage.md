@@ -12,7 +12,7 @@ them yet.
 - **MSX1 repack.** `tools/build_repacked_cbios.py` applies `cbios-repack/*.patch` to the pinned C-BIOS commit
   (`c0c0b31`) in a throwaway worktree. It builds `cbios_main_msx1_eu.rom`, checks both sha1 pins, and copies the
   ROM and its symbol table. `tools/build_mainrom.py` then splices BASIC and the tape into it. No C-BIOS byte
-  lives in the repository ([cbios-repack/README.md](../cbios-repack/README.md)).
+  lived in the repository then.
 - **MSX2 / MSX2+ machines from a checkout.** `tools/install_cbios_msx2.py --cbios <checkout> --tag T` copies
   openMSX's bundled C-BIOS machine configs and points them at a checkout's `derived/bin` ROMs, under the name
   `CBIOS2_<T>_<VARIANT>`.

@@ -84,7 +84,7 @@ $11B3                C9            ret
 ```
 
 > **Since D-CHGETEI (2026-11-18)** the tail is different bytes with the same window.
-> cbios-repack/chget-ei.patch keeps the code in D instead of on the stack, so that CHGET
+> The chget-ei fix (now in C-BIOS) keeps the code in D instead of on the stack, so that CHGET
 > returns with interrupts enabled and the flags of its `cp $18`. The window is now
 > `ld d,(hl)` / **`inc hl`** (first fatal) / ... / **`ld hl,KEYBUF`** (+7) /
 > **`ld (GETPNT),hl`** (+10, last fatal) / `ld a,d` (+13, safe), one byte earlier than

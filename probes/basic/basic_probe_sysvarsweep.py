@@ -111,8 +111,7 @@ whose delivery cannot be verified on a side yields no reading on that side.
 
 Denominator source (a generator only; every verdict comes from measurement)
 ===========================================================================
-~/projects/cbios/src/systemvars.asm from the pinned repack checkout
-(cbios-repack/README.md, tag v0.29-3-gb5ad9cb). docs/allowed-sources.md
+cbios/src/systemvars.asm, zerobas's copy of C-BIOS (cbios/UPSTREAM). docs/allowed-sources.md
 "Tooling / project-internal" rates C-BIOS source B / Conditional, usable "for
 facts (published sysvar addresses / memory map) only"; an address table is that
 fact and nothing else. Corroborating source of the same facts: the MSX Technical
@@ -428,8 +427,8 @@ def load_table(path: str):
     if not os.path.exists(path):
         raise SystemExit(
             f"sysvarsweep: no C-BIOS table at {path}\n"
-            "  the denominator comes from the pinned repack checkout "
-            "(cbios-repack/README.md); point CBIOS=<path> at it.")
+            "  the denominator comes from zerobas's C-BIOS copy (cbios/); "
+            "point CBIOS=<path> at a C-BIOS tree.")
     out = []
     for m in re.finditer(
             # The trailing-comment alternative is needed: anchoring on a bare

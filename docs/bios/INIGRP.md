@@ -22,8 +22,8 @@ SPDX-License-Identifier: BSD-2-Clause
 
 It returns with interrupts **on**.
 
-zerobas writes the same VRAM, overlapping tables included (D-INIGRPORDER, 2026-11-20, cbios-repack/setregs-order.patch), programs the VDP and stores RG0SAV and
-the shadow bytes the same (D-SETSHADOW, 2026-11-20, cbios-repack/vdp-calls.patch); it returns other DE and HL (below).
+zerobas writes the same VRAM, overlapping tables included (D-INIGRPORDER, 2026-11-20, setregs-order, now in C-BIOS), programs the VDP and stores RG0SAV and
+the shadow bytes the same (D-SETSHADOW, 2026-11-20, vdp-calls, now in C-BIOS); it returns other DE and HL (below).
 
 ## The specification
 

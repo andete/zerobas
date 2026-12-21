@@ -156,7 +156,7 @@ Measured 2026-11-23 on the HB-F900 and NMS 8250 (MSX2) and the FS-A1WSX (MSX2+):
 
 ## Open (not measured)
 
-- **[A]** HL on return in SCREEN 2: the cases do not capture it. The VG-8020's ERAFNK keeps it (biosregs-acceptance row era2, which caught C-BIOS's HL = a return address during the D-CBIOS032 rebase; fixed by cbios-repack/regs-leftovers.patch). biosregs pins it, not this page.
+- **[A]** HL on return in SCREEN 2: the cases do not capture it. The VG-8020's ERAFNK keeps it (biosregs-acceptance row era2, which caught C-BIOS's HL = a return address during the D-CBIOS032 rebase; fixed by regs-leftovers, now in C-BIOS). biosregs pins it, not this page.
 
 - **[A]** The key line with a key HELD (SHIFT: the VG-8020 should then show keys 6–10).
 - **[A]** Widths below 28 or above 40, CRTCNT other than 13 and 24.

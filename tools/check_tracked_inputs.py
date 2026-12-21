@@ -4,7 +4,7 @@
 """check_tracked_inputs -- every file the BUILD reads is tracked by git.
 
 WHY THIS EXISTS (D-UNTRACKED, 2026-10-17). D-BIOSINT (cdaff14a) added
-cbios-repack/bios-keyscan.patch to tools/build_repacked_cbios.py's PATCHES and pinned
+bios-keyscan, now in C-BIOS to tools/build_repacked_cbios.py's PATCHES and pinned
 the sha1 it produces -- but never committed the file. Every local build and every gate
 battery was green, because every one of them builds the WORKING TREE, where the file
 existed; CI, which builds a fresh checkout, was red for eight commits (macOS: `can't

@@ -81,8 +81,8 @@ source ([cbios/](../../cbios/UPSTREAM)) and merges BASIC above it into one main 
 - puts more BASIC code into three runs of padding inside C-BIOS ("islands",
   [basic/island-font.asm](../../basic/island-font.asm), [basic/island-0160.asm](../../basic/island-0160.asm),
   [basic/island-0b18.asm](../../basic/island-0b18.asm));
-- changes C-BIOS in a few places: small source patches in
-  [cbios-repack/](../../cbios-repack/README.md) (the INS, DEL, HOME and CTRL
+- changes C-BIOS in a few places, in its copy of the source,
+  [cbios/](../../cbios/UPSTREAM) (the INS, DEL, HOME and CTRL
   keys, a scroll fix, one new hook, the registers five BIOS routines return,
   the reference's keyboard-scan entry at `&H0D12`), and a few bytes overwritten directly
   (the `RST $10` and `RST $18` vectors, and the cursor column `TTYPOS`, which
@@ -118,8 +118,7 @@ there, where C-BIOS returned 4 × `A`; `CALPAT` (`&H0084`) returns the pattern's
 offset in `DE`; `LDIRMV` (`&H0059`) returns `DE` just past the copied bytes and
 `BC` = 0; `LDIRVM` (`&H005C`) returns `BC` = 0; and `DCOMPR` (`RST &H20`)
 returns `A` = `H` − `D` (or `L` − `E`). zerobas's C-BIOS patches now give the
-VG-8020's values ([cbios-repack/](../../cbios-repack/README.md), patches 9 and
-10). Flags are not matched: neither machine documents them.
+VG-8020's values ([cbios/src](../../cbios/src)). Flags are not matched: neither machine documents them.
 
 Some programs also call addresses inside the reference BIOS that no document
 publishes. Joost's ruling of 2026-10-16: zerobas provides such an entry at its

@@ -47,7 +47,7 @@ Whether a PLAY after INITIO sounds the same on both is not measured here.
 ## The specification
 
 Reference: the Philips VG-8020's main BIOS. Ours: the C-BIOS repack, whose INITIO writes R15 and R11 and
-then runs GICINI's teardown (cbios-repack/initio.patch, initio-gicini.patch).
+then runs GICINI's teardown (the initio and initio-gicini fixes, now in C-BIOS).
 
 **Evidence.** **[XI7 n]**: case `n` of round 7's XINITIO7 probe, run 1,
 [`evidence/XINITIO7_run1.out`](../../evidence/XINITIO7_run1.out). `probes/bios/spec/xinitio7.asm` makes

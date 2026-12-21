@@ -6,12 +6,7 @@
 # link is refused as stale, so fixing a link means deleting its line.
 
 docs/archive/spec-lean-retire-s3-gates.md: ../README.md  # ambiguous: the repo README or docs/archive/README.md
-docs/concepts/screen-editor.md: ../../cbios-repack/ctrl-keys.patch  # a source file that was deleted or never existed under this path; no deleting commit found
-docs/concepts/screen-editor.md: ../../cbios-repack/home-key.patch  # a source file that was deleted or never existed under this path; no deleting commit found
-docs/concepts/screen-editor.md: ../../cbios-repack/ins-del-keys.patch  # a source file that was deleted or never existed under this path; no deleting commit found
-docs/concepts/screen-editor.md: ../../cbios-repack/linttb-scroll.patch  # a source file that was deleted or never existed under this path; no deleting commit found
 docs/keywords/BSAVE.md: ../../basic/sv-bsvdisk.inc  # a source file that was deleted or never existed under this path; no deleting commit found
-docs/keywords/COLOR.md: ../../cbios-repack/vdp-reg7.patch  # a source file that was deleted or never existed under this path; no deleting commit found
 docs/keywords/LOAD.md: ../../sub/loadwalk.asm  # a source file that was deleted or never existed under this path; no deleting commit found
 docs/keywords/LSET.md: ../../sub/lrsetst.asm  # a source file that was deleted or never existed under this path; no deleting commit found
 docs/keywords/RSET.md: ../../sub/lrsetst.asm  # a source file that was deleted or never existed under this path; no deleting commit found

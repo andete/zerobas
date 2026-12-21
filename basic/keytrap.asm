@@ -7,8 +7,8 @@
 ; published cells: FNKFLG(n) non-zero and a program running -> not typed; its
 ; TRPTBL entry ON -> the event bit (bit 2), and not STOPped -> ONGSBF := 1
 ; (measured on the VG-8020: evidence/keytrapref_vg2.out ..
-; keytrapref_vg5.out). The repack's C-BIOS does exactly that (cbios-repack/
-; fff98e8, C-BIOS's own), so BASIC keeps only its own half: KEY(n) writes FNKFLG
+; keytrapref_vg5.out). C-BIOS does exactly that (cbios/src),
+; so BASIC keeps only its own half: KEY(n) writes FNKFLG
 ; (basic/trapstmt.asm), the table is the reference's TRPTBL layout (ZTRAP, basic/
 ; sysvars.inc), TRAPPEND is ONGSBF, and check_traps scans it descending.
 ;
