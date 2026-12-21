@@ -6,7 +6,8 @@
 
 zerobas holds and edits C-BIOS's source in place (cbios/, BSD-2-Clause; cbios/UPSTREAM names the upstream
 commit it is based on and how to follow C-BIOS and give changes back). This builds the MSX1 EU main ROM and
-the MSX1 logo ROM from it with C-BIOS's own Makefile, checks their sha1 against the pins below (pasmo
+the MSX1 logo ROM from it with C-BIOS's own Makefile, as the variants that carry a merged BASIC
+(main_msx1_eu_basic / logo_msx1_basic: MERGED_BASIC in cbios/src/main.asm), checks their sha1 against the pins below (pasmo
 determinism: the same source gives the same bytes on every host), and copies them and the main ROM's symbol
 table next to OUT.
 
@@ -31,10 +32,10 @@ REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 CBIOS = os.path.join(REPO, "cbios")
 # The pins: a change under cbios/ moves them (the build says the new value). cbios/UPSTREAM's base is C-BIOS
 # 0.35 (fde59b7); the copy carries zerobas's edits (cbios-repack/README.md lists them).
-REPACKED_SHA1 = "437c5b781e3b40fb1c5969fe7f41f340ee87830a"   # cbios_main_msx1_eu.rom, 2026-12-21
-LOGO_SHA1 = "10a0143abdf0cd82795cee2116b1689ba7692e38"       # cbios_logo_msx1.rom, 2026-12-21
-ROM_REL = os.path.join("derived", "bin", "cbios_main_msx1_eu.rom")
-LOGO_REL = os.path.join("derived", "bin", "cbios_logo_msx1.rom")
+REPACKED_SHA1 = "437c5b781e3b40fb1c5969fe7f41f340ee87830a"   # cbios_main_msx1_eu_basic.rom, 2026-12-21
+LOGO_SHA1 = "10a0143abdf0cd82795cee2116b1689ba7692e38"       # cbios_logo_msx1_basic.rom, 2026-12-21
+ROM_REL = os.path.join("derived", "bin", "cbios_main_msx1_eu_basic.rom")
+LOGO_REL = os.path.join("derived", "bin", "cbios_logo_msx1_basic.rom")
 
 
 def logo_path(main_out: str) -> str:

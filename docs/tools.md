@@ -14,7 +14,7 @@ Run by a gate unit (a make target in the static tier, in ci.yml or in tests/morn
 - [check_alias_order.py](../tools/check_alias_order.py) -- No `equ` whose value pasmo 0.5.3 cannot know yet is USED above its own line. *make `alias-order-check`*
 - [check_asm_strict.py](../tools/check_asm_strict.py) -- Turn pasmo's silent failures into errors. *make `asm-strict-check`; called by `tools/placer.py`*
 - [check_build_asserts.py](../tools/check_build_asserts.py) -- Build-assert-check — an ALIGNMENT assert over a moving symbol is a landmine. *make `build-assert-check`*
-- [check_cbios_build.py](../tools/check_cbios_build.py) -- Build every ROM C-BIOS's Makefile lists (`ROMS`) from a fresh copy of cbios/ and check each one. *make `cbios-build-check`*
+- [check_cbios_build.py](../tools/check_cbios_build.py) -- Build every ROM C-BIOS's Makefile lists (`ROMS`, and `ROMS_MERGED`) from a fresh copy of cbios/ and check each one. *make `cbios-build-check`*
 - [check_chokepoints.py](../tools/check_chokepoints.py) -- Where a shared helper exists, a hand-rolled copy is a bug. *make `chokepoint-check`*
 - [check_citation_paths.py](../tools/check_citation_paths.py) -- A committed doc or source comment may not cite a `evidence/` path the repo does not contain. *make `basic-reloc`, `citation-check`; called by `tools/precommit_bookkeeping.py`*
 - [check_dead_aliases.py](../tools/check_dead_aliases.py) -- An unreferenced `equ` alias of a code label is dead code. *make `dead-alias-check`; called by `tools/check_selftests.py`*

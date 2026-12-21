@@ -20,6 +20,13 @@ gate, move the base line in `cbios/UPSTREAM`.
 
 Each is in `cbios/` now; the names are the patch files they were until 2026-12-21.
 
+The edits that only make room for the merged BASIC (1, 2, 3, 5, 6) sit behind the `MERGED_BASIC` build switch
+(cbios/src/main.asm). zerobas builds the two variants that define it, `main_msx1_eu_basic` and `logo_msx1_basic`
+(`make -C cbios merged`); every other ROM C-BIOS's Makefile builds from `cbios/` has the switch off, and is C-BIOS
+0.35 plus the fixes below (9, 10, 11) and two moves that change no behaviour (INLIN's `"? "` prompt follows the
+`$269A` slot; the logo ROM search is a subroutine, `logo_find`). Checked 2026-12-21: with those fixes and moves taken
+out again, the switch-off ROMs are byte-identical to 0.35's.
+
 | # | Edit (was the patch) | Effect |
 |---|---|---|
 | 1 | `eu-drop-statements.patch` | Drops the cartridge statements (`CALL ...`; `include "statements.asm"`): zerobas's BASIC is the only BASIC. |

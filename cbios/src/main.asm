@@ -43,6 +43,15 @@ SP_REGS:        equ     $E002
 
 COMPILE_FONT:   equ     YES
 
+; MERGED_BASIC is defined by a variant that carries a BASIC merged into this ROM
+; (main_msx1_eu_basic.asm). Such a ROM leaves out what the BASIC replaces, and on
+; MSX1 moves the boot banner into the logo ROM to make room.
+        IFDEF MERGED_BASIC
+BANNER_IN_LOGO: equ     VDP = TMS99X8
+        ELSE
+BANNER_IN_LOGO: equ     0
+        ENDIF
+
 ;---------------------
 ; Jump table
 ;---------------------
@@ -66,7 +75,11 @@ vdp_dw:         db      VDP_DATA        ; VDP write port
 
 ; $0008 SYNCHR
                 ds      $0008 - $
-                ret                     ; zerobas cbios-repack (D-CBIOS032): zerobas's (body cut, D-CBIOSDEAD)
+        IFDEF MERGED_BASIC
+                ret                     ; the merged BASIC overlays this vector
+        ELSE
+                jp      synchr
+        ENDIF
 
 ; $000C RDSLT   Read memory from an optional slot
                 ds      $000C - $
@@ -74,7 +87,11 @@ vdp_dw:         db      VDP_DATA        ; VDP write port
 
 ; $0010 CHRGTR
                 ds      $0010 - $
-                ret                     ; zerobas cbios-repack (D-CBIOS032): zerobas's (body cut, D-CBIOSDEAD)
+        IFDEF MERGED_BASIC
+                ret                     ; the merged BASIC overlays this vector
+        ELSE
+                jp      chrgtr
+        ENDIF
 
 ; $0014 WRSLT   Write memory to an optional slot
                 ds      $0014 - $
@@ -82,7 +99,11 @@ vdp_dw:         db      VDP_DATA        ; VDP write port
 
 ; $0018 OUTDO
                 ds      $0018 - $
-                ret                     ; zerobas cbios-repack (D-CBIOS032): zerobas's (body cut, D-CBIOSDEAD)
+        IFDEF MERGED_BASIC
+                ret                     ; the merged BASIC overlays this vector
+        ELSE
+                jp      outdo
+        ENDIF
 
 ; $001C CALSLT   inter slot call routine
                 ds      $001C - $
@@ -98,7 +119,11 @@ vdp_dw:         db      VDP_DATA        ; VDP write port
 
 ; $0028 GETYPR
                 ds      $0028 - $
-                ret                     ; zerobas cbios-repack (D-CBIOS032): zerobas's (body cut, D-CBIOSDEAD)
+        IFDEF MERGED_BASIC
+                ret                     ; the merged BASIC overlays this vector
+        ELSE
+                jp      getypr
+        ENDIF
 
 ; $002B IDBYT1
                 ds      $002B - $
@@ -322,11 +347,19 @@ romid:
 
 ; $00BA ISCNTC
                 ds      $00BA - $
-                ret                     ; zerobas cbios-repack (D-CBIOS032): zerobas's (body cut, D-CBIOSDEAD)
+        IFDEF MERGED_BASIC
+                ret                     ; the merged BASIC overlays this vector
+        ELSE
+                jp      iscntc
+        ENDIF
 
 ; $00BD CKCNTC
                 ds      $00BD - $
-                ret                     ; zerobas cbios-repack (D-CBIOS032): zerobas's (body cut, D-CBIOSDEAD)
+        IFDEF MERGED_BASIC
+                ret                     ; the merged BASIC overlays this vector
+        ELSE
+                jp      iscntc
+        ENDIF
 
 ; $00C0 BEEP
                 ds      $00C0 - $
@@ -514,7 +547,11 @@ romid:
 
 ; $014A ISFLIO
                 ds      $014A - $
-                ret                     ; zerobas cbios-repack (D-CBIOS032): zerobas's (body cut, D-CBIOSDEAD)
+        IFDEF MERGED_BASIC
+                ret                     ; the merged BASIC overlays this vector
+        ELSE
+                jp      isflio
+        ENDIF
 
 ; $014D OUTDLP
                 ds      $014D - $
@@ -534,7 +571,11 @@ romid:
 
 ; $0159 CALBAS  Call BASIC interpreter
                 ds      $0159 - $
-                ret                     ; zerobas cbios-repack (D-CBIOS032): zerobas's (body cut, D-CBIOSDEAD)
+        IFDEF MERGED_BASIC
+                ret                     ; the merged BASIC overlays this vector
+        ELSE
+                jp      calbas
+        ENDIF
 
 
         IF VDP = TMS99X8
@@ -1002,7 +1043,7 @@ logo_none:
                 ld      (BAKCLR),a
                 ld      (BDRCLR),a
                 call    init32
-        IF VDP != TMS99X8
+        IF BANNER_IN_LOGO = 0
                 ld      hl,str_proginfo
                 call    prn_text
         ENDIF
@@ -1061,7 +1102,7 @@ vramsize_done:
                 call    extrom
         ENDIF
 
-        IF VDP = TMS99X8
+        IF BANNER_IN_LOGO
                 ; The banner lives in the logo ROM (logo_info, logo.asm), which has
                 ; room for it; without a logo ROM there is no banner.
                 call    logo_find
@@ -1759,8 +1800,56 @@ curs2hl_mult_skip:
 ; Remark   : On a mismatch it is a Syntax error: H.ERRO is called with
 ;            E = 2, as BASIC does; without BASIC to go back to, C-BIOS then
 ;            stops with an error screen.
-; zerobas cbios-repack (D-CBIOS032): SYNCHR / CHRGTR -- zerobas overlays the vector with its own body and
-; nothing in the merged ROM reaches C-BIOS's (zerobas evidence/cbios_reach.py), so it is cut.
+; A merged BASIC brings its own body for this vector; the merged ROM reaches none of
+; this one, so it is left out.
+        IFNDEF MERGED_BASIC
+synchr:
+                ld      a,(hl)
+                ex      (sp),hl
+                cp      (hl)            ; the inline byte
+                inc     hl              ; return past it
+                ex      (sp),hl
+                jr      nz,synchr_error
+                                        ; on into CHRGTR
+;-------------------------------------
+; $0010 CHRGTR
+; Function : Steps to the next character of a program text and returns it,
+;            skipping spaces, TABs and LFs
+; Input    : HL - the current character
+; Output   : HL - the next character (spaces, TABs and LFs skipped)
+;            A  - that character
+;            F  - Z at the end of a statement (00 or ':'), C on a digit;
+;                 from ':' up a compare's flags with ':', 00 an OR's, else
+;                 a decrement's flags
+; Registers: AF, HL
+; Remark   : The numeric-constant tokens ($0B-$1F) of BASIC's text are
+;            returned as plain characters: C-BIOS has no BASIC.
+chrgtr:
+                call    H_CHRG
+chrgtr_lp:
+                inc     hl
+                ld      a,(hl)
+                cp      ':'
+                ret     nc              ; ':' and up
+                or      a
+                ret     z               ; 00: the end of the line
+                cp      ' '
+                jr      z,chrgtr_lp
+                sub     9
+                cp      2
+                jr      c,chrgtr_lp     ; TAB and LF
+                sub     '0'-9           ; A = the character - '0'
+                sub     $CF             ; A = the character + 1, C: a digit
+                dec     a
+                ret
+
+synchr_error:
+                ld      e,2             ; Syntax error
+                call    H_ERRO
+                ld      de,str_syntax_error
+                jp      print_error
+
+        ENDIF
 
 ;--------------------------------
 ; $0020 DCOMPR
@@ -1788,8 +1877,23 @@ dcompr:
 ;       high    low     low     float   4
 ; Output   : A  - VALTYP - 3; F as OR A on it, with C when VALTYP < 8
 ; Registers: AF
-; zerobas cbios-repack (D-CBIOS032): GETYPR -- zerobas overlays the vector with its own body and
-; nothing in the merged ROM reaches C-BIOS's (zerobas evidence/cbios_reach.py), so it is cut.
+; A merged BASIC brings its own body for this vector; the merged ROM reaches none of
+; this one, so it is left out.
+        IFNDEF MERGED_BASIC
+getypr:
+                ld      a,(VALTYP)
+                cp      8
+                jr      nc,getypr_dbl
+                sub     3
+                or      a
+                scf
+                ret
+getypr_dbl:
+                sub     3
+                or      a
+                ret
+
+        ENDIF
 
 ;--------------------------------
 ; $0030 CALLF
@@ -1953,8 +2057,22 @@ chget_nowrap:
 ; Remark   : H_OUTD comes first (disk BASIC's file output hooks in there)
 ; Registers: F; A too for a graphic character to a printer that is not
 ;            an MSX printer (see OUTDLP)
-; zerobas cbios-repack (D-CBIOS032): OUTDO -- zerobas overlays the vector with its own body and
-; nothing in the merged ROM reaches C-BIOS's (zerobas evidence/cbios_reach.py), so it is cut.
+; A merged BASIC brings its own body for this vector; the merged ROM reaches none of
+; this one, so it is left out.
+        IFNDEF MERGED_BASIC
+outdo:
+                push    af
+                call    H_OUTD
+                ld      a,(PRTFLG)
+                or      a
+                jr      nz,outdo_lpt
+                pop     af
+                jp      chput
+outdo_lpt:
+                pop     af
+                ; on to OUTDLP
+
+        ENDIF
 
 ;--------------------------------
 ; $014D OUTDLP
@@ -2140,8 +2258,15 @@ breakx:
 ;           the answer with no break pending: A = 0, Z, H and P/V set, and
 ;           interrupts on.
 ; Registers: AF
-; zerobas cbios-repack (D-CBIOS032): ISCNTC / CKCNTC -- zerobas overlays the vector with its own body and
-; nothing in the merged ROM reaches C-BIOS's (zerobas evidence/cbios_reach.py), so it is cut.
+; A merged BASIC brings its own body for this vector; the merged ROM reaches none of
+; this one, so it is left out.
+        IFNDEF MERGED_BASIC
+iscntc:
+                and     0
+                ei
+                ret
+
+        ENDIF
 
 ;--------------------------------
 ; $00C6 POSIT
@@ -2570,8 +2695,19 @@ format:
 ;            F  - Z set if not taking place
 ; Registers: AF
 ; TODO: call H_ISFL
-; zerobas cbios-repack (D-CBIOS032): ISFLIO -- zerobas overlays the vector with its own body and
-; nothing in the merged ROM reaches C-BIOS's (zerobas evidence/cbios_reach.py), so it is cut.
+; A merged BASIC brings its own body for this vector; the merged ROM reaches none of
+; this one, so it is left out.
+        IFNDEF MERGED_BASIC
+isflio:
+;                call    H_ISFL
+                push    hl
+                ld      hl,(PTRFIL)
+                ld      a,h
+                or      l               ; both bytes of the pointer
+                pop     hl
+                ret
+
+        ENDIF
 
 ;--------------------------------
 ; $00D5 GTSTCK
@@ -3366,8 +3502,14 @@ hang_up_mode:
 ; Input    : IX - the address to call
 ; Output   : Depends on the called routine
 ; Registers: Depends on the called routine, and IY
-; zerobas cbios-repack (D-CBIOS032): CALBAS -- zerobas overlays the vector with its own body and
-; nothing in the merged ROM reaches C-BIOS's (zerobas evidence/cbios_reach.py), so it is cut.
+; A merged BASIC brings its own body for this vector; the merged ROM reaches none of
+; this one, so it is left out.
+        IFNDEF MERGED_BASIC
+calbas:
+                ld      iy,(EXPTBL-1)   ; IYH: the main ROM's slot
+                jp      calslt
+
+        ENDIF
 
         IF MODEL_MSX != MODEL_MSX1
 ;--------------------------------
@@ -3501,7 +3643,7 @@ vram_clear_lp:  xor     a
 ; system messages
 ;---------------------------------
 
-        IF VDP = TMS99X8
+        IF BANNER_IN_LOGO
 LOGO_INFO:      equ     $BF80           ; logo_info in the logo ROM (logo.asm)
         ELSE
 str_proginfo:
@@ -3518,6 +3660,12 @@ str_slot:
                 ;       [01234567890123456789012345678]
                 db      "Init ROM in slot: ",$00
 
+        IFNDEF MERGED_BASIC
+str_basic:
+                ;       [01234567890123456789012345678]
+                db      "Cannot execute a BASIC ROM.",$0D,$0A,$00
+        ENDIF
+
 
 ;-------------------------------------
 ; error messages
@@ -3528,16 +3676,28 @@ str_memory_err:
                 db      "MEMORY NOT FOUND.",$00
 
 
-; zerobas repack (C3-CBIOS-TAIL-STRINGS): str_basic ("Cannot execute a BASIC
-; ROM.", 30 B) and str_nocart ("No cartridge found. ...", 143 B) are reclaimed.
-; On the merged machine the boot scan reaches zerobas-BASIC (slot 0, page 1)
-; FIRST and its INIT never returns, so run_basic_roms (the only str_basic site)
-; and the nothing-booted tail of the boot path (the only str_nocart site) never
-; execute. Both labels alias str_error_prompt so those two dead print sites
-; still assemble at the same size; the 173 B of text move the scan-code tables
-; and what follows down, and zerobas's BASIC_ORG follows the new end.
+; With a merged BASIC the boot scan starts BASIC first and its INIT never returns,
+; so the "cannot execute a BASIC ROM" and "no cartridge" messages never print: their
+; labels alias another string and the text is left out.
+        IFDEF MERGED_BASIC
 str_basic:      equ     str_error_prompt
 str_nocart:     equ     str_error_prompt
+        ELSE
+str_syntax_error:
+                db      "SYNTAX.",$00
+
+str_nocart:
+                ;       [01234567890123456789012345678]
+                db      $0D,$0A,$0D,$0A
+                db      "No cartridge found.",$0D,$0A
+                db      $0D,$0A
+                db      "This version of C-BIOS can",$0D,$0A
+                db      "only start cartridges.",$0D,$0A
+                db      "Please restart your MSX",$0D,$0A
+                db      "(emulator) with a cartridge",$0D,$0A
+                db      "inserted.",$00
+
+        ENDIF
 
 ;-------------------------------------
 ; scan code tables
@@ -3569,12 +3729,10 @@ vdp_bios:
                 db      $00,$80,$70,$81,$00,$82,$01,$84
                 db      $F5,$87,$00,$40
 
-; zerobas repack (WS-1): statements.asm is C-BIOS's placeholder for a ROM BASIC
-; that this ROM does not ship (multiple/rombas/rombas_niy + the runloop/statement
-; dispatch tables). It has zero references from anywhere else in the source, so
-; removing it is behaviour-neutral and frees $2812-$3A70 in page 0 (contiguous
-; with page 1) for the zerobas BASIC image. See zerobas docs/spec-cbios-repack-tooling.md.
-;                include "statements.asm"
+; C-BIOS's placeholder for a ROM BASIC; a merged BASIC takes its place.
+        IFNDEF MERGED_BASIC
+                include "statements.asm"
+        ENDIF
 
 ; FM Music Macro is calling the routine(seems to display message).
 ; in : HL(an address of string with null termination)

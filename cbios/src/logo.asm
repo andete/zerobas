@@ -1328,8 +1328,8 @@ msx2logodata_1:
 ;
         ENDIF
 ;
-        IF VDP = TMS99X8
-; The boot banner. The main ROM prints it through logo_info, at a fixed address,
+        IFDEF MERGED_BASIC
+; The boot banner, for a main ROM with a merged BASIC. It prints it through logo_info, at a fixed address,
 ; because its own page 0 has no room for the text.
                 ds      $bf80 - $,$ff
 logo_info:

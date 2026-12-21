@@ -15,6 +15,11 @@
         2. A build switch (`IF BASIC`) around zerobas's room-making edits in cbios/src (eu-drop-statements,
            eu-drop-dead-strings, dead-bodies-main, banner-in-logo, dadd-slot): with it off, cbios/ builds plain C-BIOS,
            so the whole cbios/ difference from upstream is something C-BIOS can take.
+           ✅ 2026-12-21: `MERGED_BASIC`, defined only by two new variants (cbios/src/main_msx1_eu_basic.asm,
+           logo_msx1_basic.asm; `make -C cbios merged`, outside `all` and `dist`). Switch on: byte-identical to the
+           pinned ROMs (zerobas's machine unchanged). Switch off, with the three fixes and two neutral moves reverted
+           in a scratch copy: byte-identical to C-BIOS 0.35 on every variant compared (MSX1 EU/JP/BR, MSX2 EU,
+           MSX2+ JP, both logos, sub).
         3. basic/ stays at the top level; C-BIOS's main_*.asm includes it behind the switch. Fixed addresses by
            `org` / `ds $X - $`, each guarded so an overrun fails the build. Retires split_islands, build_mainrom's
            overlay and PATCH_SPEC, cbios-abi.inc / gen_cbios_abi and the basic-reloc image as a separate step.

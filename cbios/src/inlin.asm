@@ -248,9 +248,8 @@ inlin_eol_next:
 
 ; MS-BASIC keeps its double-precision add at $269A, and a disk ROM calls it there
 ; directly. These three bytes are that address; a BASIC merged into this ROM
-; overlays them with a jump to its own add. Only the MSX1 ROM carries a merged
-; BASIC; on MSX2 the code before this point already runs past $269A.
-        IF MODEL_MSX = MODEL_MSX1
+; overlays them with a jump to its own add.
+        IFDEF MERGED_BASIC
                 ds      $269A - $
 dadd_slot:
                 ret

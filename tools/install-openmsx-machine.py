@@ -72,7 +72,7 @@ LOGO_ROM = os.path.join(REPO, "build", "cbios_logo_msx1-repacked.rom")
 DISK_ROM = os.path.join(REPO, "build", "disk.rom")
 SUB_ROM = os.path.join(REPO, "build", "sub.rom")
 # The merged ROM is EU-only by construction: tools/build_repacked_cbios.py builds
-# cbios/'s derived/bin/cbios_main_msx1_eu.rom (with the EU statements dropped).
+# cbios/'s derived/bin/cbios_main_msx1_eu_basic.rom (the EU main ROM with MERGED_BASIC).
 # The retired lean splice was region-universal; regionalising the repack is its own
 # TODO entry.
 MAIN_REGION = "C-BIOS_MSX1_EU"
