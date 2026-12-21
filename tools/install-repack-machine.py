@@ -54,7 +54,7 @@ MACHINE_NODISK = "C-BIOS_MSX1_EU_REPACK_NODISK"
 
 
 def find_logo() -> str:
-    """The repacked logo ROM (tools/build_repacked_cbios.py builds it with the main ROM). It carries the boot
+    """The repacked logo ROM (tools/build_patches.py builds it with the main ROM). It carries the boot
     banner the merged main ROM prints through it, so the stock logo ROM no longer pairs with this main ROM."""
     p = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "build",
                      "cbios_logo_msx1-repacked.rom")

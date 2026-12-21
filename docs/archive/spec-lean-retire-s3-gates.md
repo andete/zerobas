@@ -240,7 +240,7 @@ consolidation.
   [[carve-scout-before-proposing]]'s "a candidate's risk is which GATE it sits under" now
   reads off `SUB_BUILD` and region alone.
 * [`tools/check_reloc.py@19e8bfd:7`](../../tools/check_reloc.py) and
-  [`tools/build_mainrom.py@19e8bfd:47`](../../tools/build_mainrom.py) — docstring/comment references
+  [`tools/build_mainrom.py@19e8bfd:47`](https://github.com/andete/zerobas/blob/03ebe31d7cf0/tools/build_mainrom.py) — docstring/comment references
   to `basic/main-reloc.asm, ROM_BASE=$2812`. One line each.
 * [`tools/overlay_page1.py`](../../tools/overlay_page1.py) — its docstring describes the retired
   page-1 lean splice as its purpose. It is **still live** (`build_mainrom.py` imports

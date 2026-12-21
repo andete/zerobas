@@ -24,7 +24,7 @@
 ;
 
 ; MERGED_BASIC: see src/main.asm. zerobas builds its MSX1 machine from this
-; variant and its partner (main_msx1_eu_basic).
+; variant and its partner (main_msx1_eu_basic); C-BIOS's Makefile does not build it.
 MERGED_BASIC:   equ     1
                 include "logo_msx1.asm"
 

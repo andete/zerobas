@@ -24,8 +24,13 @@
 ;
 
 ; MERGED_BASIC: see src/main.asm. zerobas builds its MSX1 machine from this
-; variant and its partner (logo_msx1_basic).
+; variant and its partner (logo_msx1_basic); C-BIOS's Makefile does not build it.
 MERGED_BASIC:   equ     1
                 include "main_msx1_eu.asm"
+
+; The BASIC, from the end of C-BIOS's page-0 code to $7FFF, plus its pieces in
+; C-BIOS's padding. Its include paths are relative to the zerobas tree, which
+; assembles this file (tools/build_patches.py).
+                include "basic/main.asm"
 
 ; vim:ts=8:expandtab:filetype=z8a:syntax=z8a:

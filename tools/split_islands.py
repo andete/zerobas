@@ -11,22 +11,22 @@ WHY. `basic/main.asm` may place code in C-BIOS's own alignment padding (islands
 below $2781, e.g. `org $1ACF` before the font pinned at $1BBF). pasmo `--bin`
 emits ONE image from the lowest address used to the highest, zero-filling the
 gap -- so with an island the image no longer starts at $2781, and every consumer
-that assumes it does (build_mainrom.py, the wall readouts, check_reloc, the
+that assumes it does (the wall readouts, check_reloc, the
 mappers) would silently read shifted bytes. The image always ENDS at $7FFF, so
 its base is 0x8000 - len; this cuts it back into the two shapes those consumers
 already expect and never touches them.
 
 usage: split_islands.py <full.bin> <out basic-reloc.rom> <out islands.bin>
   islands.bin is always exactly $2781 bytes ($0000-$2780), zero where no island
-  is; build_mainrom.py overlays its NON-ZERO bytes, refusing any outside the
-  approved ranges or onto a non-zero C-BIOS byte.
+  is. (The merged main ROM is one assembly, tools/build_patches.py; this split serves the layout
+  tools that read BASIC assembled on its own.)
 """
 import os
 import re
 import sys
 
 # BASIC_BASE is basic/main.asm's BASIC_ORG, read from the source (D-CBIOS032: it moved with the C-BIOS rebase,
-# $2781 -> $2BAF; one definition, so this split and tools/build_mainrom.py cannot disagree with the assembly).
+# $2781 -> $2BAF; one definition, so this split cannot disagree with the assembly).
 _ORG = re.search(r"^BASIC_ORG:\s+equ\s+\$([0-9A-Fa-f]+)", open(os.path.join(os.path.dirname(os.path.dirname(
     os.path.abspath(__file__))), "basic", "main.asm")).read(), re.M)
 BASIC_BASE, TOP = int(_ORG.group(1), 16), 0x8000

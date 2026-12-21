@@ -714,8 +714,8 @@ diskdep-selftest:
 	python3 tools/check_disk_deps.py --selftest
 
 # --- The merged main ROM ---------------------------------------------------------
-# The 32 KB slot-0 main ROM: zerobas's C-BIOS (cbios/, built by tools/build_repacked_cbios.py)
-# + relocated BASIC ($2765-$7FFF) and its islands in C-BIOS's padding.
+# The 32 KB slot-0 main ROM: one assembly of C-BIOS's source (cbios/) with BASIC included
+# (cbios/src/main_msx1_eu_basic.asm, tools/build_patches.py).
 # CBIOS (an upstream C-BIOS checkout) is still read by the C-BIOS comparison targets below
 # (the CBIOS2_* machines, z80flow's contract diff); the main ROM does not use it.
 CBIOS ?= ~/projects/cbios
@@ -723,8 +723,7 @@ MAIN_ROM   := $(BUILD)/zerobas-main-eu.rom
 CBIOS_SRC  := $(shell git ls-files cbios/src cbios/Makefile 2>/dev/null)
 # Real file rule so `repack-machine` (and every *-acceptance gate that depends on
 # it) rebuilds the merged main ROM when any BASIC or C-BIOS source changes.
-$(MAIN_ROM): $(SRC) $(DEPS) $(CBIOS_SRC) \
-             tools/build_patches.py tools/build_mainrom.py tools/build_repacked_cbios.py | $(BUILD)
+$(MAIN_ROM): $(SRC) $(DEPS) $(CBIOS_SRC) tools/build_patches.py tools/gen_cbios_abi.py | $(BUILD)
 	python3 tools/build_patches.py --main
 repack-main: $(MAIN_ROM)
 repack-boot: repack-main $(SUB_ROM)

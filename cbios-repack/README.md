@@ -2,14 +2,14 @@
 
 zerobas holds its own copy of the C-BIOS source in [`../cbios/`](../cbios/) (BSD-2-Clause:
 [`LICENSE.C-BIOS`](LICENSE.C-BIOS), which travels with the compiled main ROM). The copy is based on the upstream
-commit [`../cbios/UPSTREAM`](../cbios/UPSTREAM) names and edited in place;
-[`tools/build_repacked_cbios.py`](../tools/build_repacked_cbios.py) builds it and pins the result's sha1.
+commit [`../cbios/UPSTREAM`](../cbios/UPSTREAM) names and edited in place. zerobas's main ROM is one assembly of
+it with BASIC included ([`tools/build_patches.py`](../tools/build_patches.py) assembles
+`cbios/src/main_msx1_eu_basic.asm`); `make cbios-build-check` builds every other C-BIOS variant from it.
 
-## Base and pins
+## Base
 
 - Base: C-BIOS **0.35**, `fde59b7` (2026-12-20), without `src/disk/` (C-BIOS's copy of zerobas's own disk ROM).
   Until 2026-12-21 the edits were patch files applied to a C-BIOS checkout at `c0c0b31`; their history is in git.
-- Built (`cbios_main_msx1_eu.rom` / `cbios_logo_msx1.rom`): the sha1s pinned in `tools/build_repacked_cbios.py`.
 
 **Giving an edit back:** `git diff` of `cbios/` against the base commit's tree (in a C-BIOS checkout:
 `git diff fde59b7 -- . ':!src/disk'` against this directory) is the change set; an inbox item explains each one.
@@ -44,7 +44,6 @@ out again, the switch-off ROMs are byte-identical to 0.35's.
 The merge also labels C-BIOS's padding up to the font (`pad_font`, src/main.asm): BASIC's island 1 starts there
 (`CBIOS_PAD_FONT`, basic/cbios-abi.inc), so a C-BIOS whose code before the font grows moves the island with it.
 
-zerobas overlays a few more bytes at merge time (tools/build_mainrom.py PATCH_SPEC, guarded by C-BIOS's own
-labels): the RST $08 / $10 / $18 / $28 vectors and ISCNTC / CKCNTC / ISFLIO / OUTDLP / CALBAS / SETC's slots point at
+BASIC's own pieces in the same assembly (basic/islands.asm `org`s back over C-BIOS's bytes): the RST $08 / $10 / $18 / $28 vectors and ISCNTC / CKCNTC / ISFLIO / OUTDLP / CALBAS / SETC's slots point at
 zerobas's bodies, `dadd_slot` ($269A) jumps to zerobas's DADD, and CHPUT's TTYPOS store (chput+27) keeps BASIC's
 0-based column.

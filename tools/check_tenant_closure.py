@@ -721,7 +721,7 @@ _RST = re.compile(r'^\s*(?:[A-Za-z_]\w*:)?\s*rst\b\s*([^;]*)', re.I)
 
 
 # Lever A: main's RST vectors are its own routines (basic/islands.asm,
-# repointed by tools/build_mainrom.py PATCH_RANGES), so an `rst` in main is a
+# repointed by basic/islands.asm), so an `rst` in main is a
 # call and the walk must follow it. `rst $18` is the one that matters: outdo
 # jumps to `pchar` in main page 1, so a low-region routine a page-1 tenant
 # calls back into must not use it; without this edge the default walk would

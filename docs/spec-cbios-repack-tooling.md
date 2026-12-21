@@ -133,10 +133,10 @@ Reuse the standing harness — this arc must not regress it:
    this landing to assemble-clean). Gate met: unit-test 38/38; shipping ROM unchanged.
 4. **S4 — WS-3 tooling + deferred boot.** ✅ DONE (2026-07-10). Built the merged
    main-ROM path end to end:
-   - [`build_repacked_cbios.py`](../tools/build_repacked_cbios.py) — applies the D1 patch
+   - [`build_repacked_cbios.py`](https://github.com/andete/zerobas/blob/03ebe31d7cf0/tools/build_repacked_cbios.py) — applies the D1 patch
      to the pinned tag in a throwaway worktree, rebuilds, verifies sha1 (`edb08440…`
      repacked, `baf2e9c6…` pristine). No C-BIOS bytes in-repo.
-   - [`build_mainrom.py`](../tools/build_mainrom.py) — merges repacked C-BIOS + relocated
+   - [`build_mainrom.py`](https://github.com/andete/zerobas/blob/03ebe31d7cf0/tools/build_mainrom.py) — merges repacked C-BIOS + relocated
      BASIC (`$2812–$7FFF`) + tape (`$3A72`, D5), reusing `overlay_page1`'s ref-safety
      check (the 67 overwritten C-BIOS bytes are all unreferenced) and asserting the tape
      body region is free.

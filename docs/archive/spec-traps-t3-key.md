@@ -202,7 +202,7 @@ a real MSX does, since there BASIC *is* the BIOS and its KEY trap sits inside th
 [`cbios-repack/eu-drop-statements.patch`](https://github.com/andete/zerobas/blob/37279b7396b0/cbios-repack/eu-drop-statements.patch): a
 tracked BSD-2-Clause patch describing edits to BSD-licensed C-BIOS **source**, applied to a
 **pinned tag** in a throwaway worktree at build time and **sha1-verified**
-([`tools/build_repacked_cbios.py`](../../tools/build_repacked_cbios.py)); **no C-BIOS bytes
+([`tools/build_repacked_cbios.py`](https://github.com/andete/zerobas/blob/03ebe31d7cf0/tools/build_repacked_cbios.py)); **no C-BIOS bytes
 live in the zerobas repo** (decision D1). C-BIOS source is a *build input*, not a stock
 reference ROM, so reading it does not touch the no-disassembly rule
 (*no reference rom disasm*).
@@ -650,7 +650,7 @@ in `bload_tenant`, the `SUB_BUILD` handoff stub, and the resident `,R` jump.
 > The probe first **timed out**, and it was written up as "no installed machine
 > carries both the carved build and a working tape device — bare C-BIOS's
 > `TAPION`/`TAPIN` are stubs." **That is false:**
-> [`tools/build_mainrom.py`](../../tools/build_mainrom.py) overlays the zerobas-tape
+> [`tools/build_mainrom.py`](https://github.com/andete/zerobas/blob/03ebe31d7cf0/tools/build_mainrom.py) overlays the zerobas-tape
 > completions (cassette vectors `$00E2–$00F6`, bodies at `$09EE`) into the merged
 > repack ROM — the machine has a working cassette device.
 >
@@ -822,7 +822,7 @@ The slice does not fit, so it must not break the build for everyone else:
 **Landed and verified regardless of funding:** the C-BIOS side is complete and
 reproducible — [`cbios-repack/key-trap-hook.patch`](https://github.com/andete/zerobas/blob/fc3534508b66/cbios-repack/key-trap-hook.patch)
 applies to the pinned tag, assembles clean, and
-[`tools/build_repacked_cbios.py`](../../tools/build_repacked_cbios.py) now applies both
+[`tools/build_repacked_cbios.py`](https://github.com/andete/zerobas/blob/03ebe31d7cf0/tools/build_repacked_cbios.py) now applies both
 patches in order and verifies the new pin `557aed9352cf8367eabb9a3cc081c83252579ab9`.
 
 ---

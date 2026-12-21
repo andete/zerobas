@@ -3734,6 +3734,10 @@ vdp_bios:
                 include "statements.asm"
         ENDIF
 
+; With a merged BASIC, the BASIC occupies the rest of the ROM (the variant that
+; defines MERGED_BASIC includes it after this file): it brings its own entries at
+; the fixed addresses below.
+        IFNDEF MERGED_BASIC
 ; FM Music Macro is calling the routine(seems to display message).
 ; in : HL(an address of string with null termination)
                 ds      $6678 - $
@@ -3805,5 +3809,6 @@ unk7E14_text:   db      "unknown@7E14",0
                 ret
 
                 ds      $8000 - $
+        ENDIF
 
 ; vim:ts=8:expandtab:filetype=z8a:syntax=z8a:

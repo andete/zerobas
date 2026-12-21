@@ -32,6 +32,12 @@
         has a CAS_VERIFY constant); basic/cbios-labels.inc names C-BIOS's labels for the merged build. Found on the
         way: BASIC_ORG $2B51 overwrote 11 bytes of C-BIOS's vdp_bios table (print_error's VDP setup) since step 2 of
         D-CBIOSVENDOR; now $2B5C, ms_todbl moved before $4000 for room. A single assembly's guard catches this class.
+      📍 2026-12-21, step 3a: the main ROM is ONE assembly (cbios/src/main_msx1_eu_basic.asm includes basic/main.asm
+        after C-BIOS; tools/build_patches.py), byte-identical to the two-step merge it replaces; build_mainrom.py and
+        build_repacked_cbios.py (and the C-BIOS sha1 pins) are retired. BASIC assembled alone still feeds the layout
+        tools (basic-reloc.rom / .sym) and is checked equal to the merged ROM from BASIC_ORG up. ⚠️ Until 3b, the
+        islands and vector slots `org` back over C-BIOS's bytes with no check that they land on padding or on the
+        slot bytes expected (build_mainrom's refusals): 3b makes each an include at its place in C-BIOS's source.
       Disk ROM (Joost 2026-12-21, asked whether disk/ moves into cbios/src/disk): *"Disk has been made from scratch
         in zerobas. It makes sense it owns it."* So disk/ stays zerobas's own tree; C-BIOS keeps taking it by tag
         (cbios-disk-rom-N) into its src/disk, and cbios/ here leaves src/disk out.

@@ -97,7 +97,7 @@ Measured, and this is the real price:
 * **Region coverage 4 → 1.** The lean IPS is a page-1 splice and is region-universal:
   `make machines` writes 12 machines across `cbios_main_msx1{,_br,_eu,_jp}.rom`. The
   repack rewrites the C-BIOS page-0 layout and is **EU-only by construction** —
-  [`tools/build_repacked_cbios.py@4c2831f:37`](../../tools/build_repacked_cbios.py) applies
+  [`tools/build_repacked_cbios.py@4c2831f:37`](https://github.com/andete/zerobas/blob/03ebe31d7cf0/tools/build_repacked_cbios.py) applies
   `cbios-repack/eu-drop-statements.patch` and reads `derived/bin/cbios_main_msx1_eu.rom`.
   Regionalising it is separate work, not part of this slice.
 * **The machine needs a second artifact.** The repack build calls page-0 and page-1

@@ -97,7 +97,7 @@ def main() -> int:
     # any zerobas machine that carries BASIC in ROM instead of on a cart -- notably
     # C-BIOS_MSX1_EU_REPACK_DISK. The run then TIMED OUT waiting for a breakpoint
     # that could never fire, and the timeout was briefly mis-read as "this machine
-    # has no working cassette device" (it has: tools/build_mainrom.py overlays the
+    # has no working cassette device" (it has: the merged build places the
     # zerobas-tape completions at $00E2-$00F6 + $09EE into the merged ROM). A
     # control run reproducing the SAME failure on an older build made the wrong
     # explanation look confirmed -- a control that fails must be FIXED, not

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # Copyright (c) 2026 Joost Yervante Damad
 # SPDX-License-Identifier: BSD-2-Clause
-"""Build every ROM C-BIOS's Makefile lists (`ROMS`, and `ROMS_MERGED`) from a fresh copy of cbios/ and check each one.
+"""Build every ROM C-BIOS's Makefile lists (`ROMS`) from a fresh copy of cbios/ and check each one.
 
 zerobas builds only some of these ROMs itself, but cbios/ is the copy C-BIOS takes fixes from, so
 every variant must still build. pasmo exits 0 when a `ds $X - $` pad goes negative: it warns
@@ -9,7 +9,8 @@ every variant must still build. pasmo exits 0 when a `ds $X - $` pad goes negati
 appeared and each ROM has its full size (32 KB for a main ROM, 16 KB for the others).
 
 The copy is fresh (a new temporary directory, without cbios/derived) so every ROM is assembled
-and every warning is seen. The disk ROM is not in `ROMS`; zerobas's own is disk/.
+and every warning is seen. The disk ROM is not in `ROMS`; zerobas's own is disk/. The variants with a
+merged BASIC (main_msx1_eu_basic, logo_msx1_basic) are zerobas's main-ROM build (tools/build_patches.py).
 
 Usage: check_cbios_build.py      exit 0 if every ROM is good, 1 otherwise.
 """
@@ -27,15 +28,11 @@ import probe_tmp                       # noqa: E402,F401 -- one temp root
 
 
 def rom_list(makefile: str) -> list:
-    """C-BIOS's ROMS, then ROMS_MERGED (the variants zerobas builds with a merged BASIC)."""
     text = open(makefile).read().replace("\\\n", " ")
-    roms = []
-    for var in ("ROMS", "ROMS_MERGED"):
-        m = re.search(rf"^{var}:=(.*)$", text, re.M)
-        if not m:
-            sys.exit(f"check_cbios_build: no {var}:= line in {makefile}")
-        roms += m.group(1).split()
-    return roms
+    m = re.search(r"^ROMS:=(.*)$", text, re.M)
+    if not m:
+        sys.exit(f"check_cbios_build: no ROMS:= line in {makefile}")
+    return m.group(1).split()
 
 
 def main() -> int:

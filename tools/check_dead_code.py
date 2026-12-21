@@ -974,7 +974,7 @@ def main(argv):
     # below; until then the arm is belt-and-braces.
     tools_arm = set(m.nodes) & external_names(['tools'])
     # (14) C-BIOS patch roots: basic/islands.asm places `calls` into C-BIOS's own
-    # code through tools/build_mainrom.py PATCH_RANGES, so C-BIOS, not any main
+    # code (basic/islands.asm), so C-BIOS, not any main
     # label, enters them. Like `init`, a declared root, asserted to resolve.
     for _root in PATCH_ROOTS:
         if _root not in m.nodes:

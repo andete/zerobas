@@ -17,23 +17,17 @@ ROMS:=main_msx1 main_msx1_eu main_msx1_jp main_msx1_br \
 	logo_msx2+ music basic
 ROMS_FULLPATH:=$(ROMS:%=derived/bin/cbios_%.rom)
 
-# Variants with a BASIC merged into the main ROM (MERGED_BASIC in src/main.asm):
-# zerobas builds them with `make merged`; they are not part of `all` or `dist`.
-ROMS_MERGED:=main_msx1_eu_basic logo_msx1_basic
-ROMS_MERGED_FULLPATH:=$(ROMS_MERGED:%=derived/bin/cbios_%.rom)
-
 # If needed override location of pasmo.
 PASMO=pasmo
 
 # Mark all logical targets as such.
-.PHONY: all merged dist clean list_stub
+.PHONY: all dist clean list_stub
 
 all: $(ROMS_FULLPATH)
-merged: $(ROMS_MERGED_FULLPATH)
 
 ifeq ($(Z80_ASSEMBLER),sjasm)
 # Workaround for SjASM producing output file even if assembly failed.
-.DELETE_ON_ERROR: $(ROMS_FULLPATH) $(ROMS_MERGED_FULLPATH)
+.DELETE_ON_ERROR: $(ROMS_FULLPATH)
 endif
 
 ifeq ($(Z80_ASSEMBLER),z80-as)
@@ -53,7 +47,7 @@ $(VERSION_FILE): version.txt
 	@mkdir -p $(@D)
 	@echo '  db $(TITLE)' > $@
 
-$(ROMS_FULLPATH) $(ROMS_MERGED_FULLPATH): derived/bin/cbios_%.rom: vdep/%.asm
+$(ROMS_FULLPATH): derived/bin/cbios_%.rom: vdep/%.asm
 	@echo "Assembling: $(<:vdep/%=$(ASMDIR)/%)"
 	@mkdir -p $(@D)
 	@mkdir -p derived/lst
@@ -88,7 +82,7 @@ derived/bin/cbios_disk.rom: $(wildcard src/disk/* src/disk/basic/*)
 ifeq ($(filter clean,$(MAKECMDGOALS)),)
 
 # Include main dependency files.
--include $(ROMS:%=derived/dep/%.dep) $(ROMS_MERGED:%=derived/dep/%.dep)
+-include $(ROMS:%=derived/dep/%.dep)
 
 GENERATED_FILES:=$(VERSION_FILE)
 GENERATED_DEPS:=$(GENERATED_FILES:derived/asm/%.asm=derived/dep/%.dep)

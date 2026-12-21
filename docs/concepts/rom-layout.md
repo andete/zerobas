@@ -309,10 +309,11 @@ never for the code it points at. The allowed sources are listed in the
 
 ## How zerobas does it
 
-The main image is one assembly, [basic/main.asm](../../basic/main.asm): the
-low-region files, the `"AB"` header, page 1, then the islands, which
-`tools/build_mainrom.py` lays into C-BIOS's padding, refusing any byte outside
-the ranges it allows.
+The main ROM is one assembly: C-BIOS's source with BASIC included
+([cbios/src/main_msx1_eu_basic.asm](../../cbios/src/main_msx1_eu_basic.asm)).
+BASIC's part, [basic/main.asm](../../basic/main.asm), holds the low-region
+files, the `"AB"` header, page 1, then the islands, which `org` back into
+C-BIOS's padding; each island checks it stays inside its gap.
 
 A tenant call is `subrom_call` in
 [basic/subromcall.asm](../../basic/subromcall.asm): the index becomes an
