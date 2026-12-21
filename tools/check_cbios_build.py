@@ -11,7 +11,7 @@ also have its full size (32 KB for a main ROM, 16 KB for the others).
 
 The copy is fresh (a new temporary directory, without cbios/derived) so every ROM is assembled
 and every warning is seen. The disk ROM is not in `ROMS`; zerobas's own is disk/. The variants with a
-merged BASIC (main_msx1_eu_basic, logo_msx1_basic) are zerobas's main-ROM build (tools/build_patches.py).
+merged BASIC (main_msx1_eu_basic, logo_msx1_basic) are zerobas's main-ROM build (tools/build_main.py).
 
 Usage: check_cbios_build.py      exit 0 if every ROM is good, 1 otherwise.
 """

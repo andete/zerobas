@@ -35,7 +35,7 @@
         way: BASIC_ORG $2B51 overwrote 11 bytes of C-BIOS's vdp_bios table (print_error's VDP setup) since step 2 of
         D-CBIOSVENDOR; now $2B5C, ms_todbl moved before $4000 for room. A single assembly's guard catches this class.
       📍 2026-12-21, step 3a: the main ROM is ONE assembly (cbios/src/main_msx1_eu_basic.asm includes basic/main.asm
-        after C-BIOS; tools/build_patches.py), byte-identical to the two-step merge it replaces; build_mainrom.py and
+        after C-BIOS; tools/build_main.py), byte-identical to the two-step merge it replaces; build_mainrom.py and
         build_repacked_cbios.py (and the C-BIOS sha1 pins) are retired. BASIC assembled alone still feeds the layout
         tools (basic-reloc.rom / .sym) and is checked equal to the merged ROM from BASIC_ORG up. ⚠️ Until 3b, the
         islands and vector slots `org` back over C-BIOS's bytes with no check that they land on padding or on the
@@ -51,7 +51,7 @@
         byte-identical. Left for step 4: BASIC assembled alone (basic-reloc, islands.asm's orgs and vector copies,
         split_islands, cbios-abi.inc) until the layout tools read the merged build; check_switch_builds flips the
         switches in that standalone build.
-      📍 2026-12-21, step 4: ✅ the layout tools read the merged build. build_patches writes build/basic-reloc.rom
+      📍 2026-12-21, step 4: ✅ the layout tools read the merged build. build_main writes build/basic-reloc.rom
         (the merged ROM from BASIC_ORG up), build/basic-reloc.sym (the merged symbol table: every BASIC name, same
         values, plus C-BIOS's 616 labels) and build/main.asmlog; no tool needed a change for the extra names (battery).
         asm_warnings takes C-BIOS's own unused names as C-BIOS's. Retired: split_islands.py, the standalone
@@ -65,7 +65,7 @@
         tests' older trees still build BASIC alone (msxtest.image_base). pin_plan, check_switch_builds and
         probes/disk/bas_tokenise assemble the merged ROM; check_dead_code walks it, BASIC's files only, and takes
         every BASIC label C-BIOS's source names as a root. Retired: basic/islands.asm, basic/cbios-abi.inc,
-        basic/cbios-labels.inc, tools/gen_cbios_abi.py (and cbios-abi-check), build_patches' standalone check.
+        basic/cbios-labels.inc, tools/gen_cbios_abi.py (and cbios-abi-check), build_main' standalone check.
         Found by check_switch_builds: with any switch off ms_dadd (under BASICINT_PINS) was missing for C-BIOS's
         dadd_slot; an ELSE arm defines it. Next, step 5b: cbios-repack/ goes (licence to the top level, the
         how-to into cbios/UPSTREAM, the edit table dropped, links repointed at the source); then patch-era names.
@@ -75,6 +75,9 @@
         (`git diff` against the base is the list). Live mentions of retired patches say "now in C-BIOS" (every patch
         outside the carried set was retired because C-BIOS took it) or name the C-BIOS source of a carried edit.
         Left as history: dated specs, evidence scripts, done-item notes. Next, 5c: patch-era names.
+      📍 2026-12-21, step 5c: ✅ tools/build_patches.py is tools/build_main.py (it builds no patches);
+        docs/cbios-repack-provenance.md is docs/cbios-provenance.md. The make targets keep their names
+        (repack-main, repack-machine, ...): asked Joost.
       Disk ROM (Joost 2026-12-21, asked whether disk/ moves into cbios/src/disk): *"Disk has been made from scratch
         in zerobas. It makes sense it owns it."* So disk/ stays zerobas's own tree; C-BIOS keeps taking it by tag
         (cbios-disk-rom-N) into its src/disk, and cbios/ here leaves src/disk out.

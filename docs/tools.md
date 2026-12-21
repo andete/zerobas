@@ -82,7 +82,7 @@ Run by a gate unit (a make target in the static tier, in ci.yml or in tests/morn
 
 Run by a make target that is not a gate unit.
 
-- [build_patches.py](../tools/build_patches.py) -- Build the merged main ROM, build/zerobas-main-eu.rom — portable, no shell required. *make `$(MAIN_ROM)`, `$(RELOC_ROM)`*
+- [build_main.py](../tools/build_main.py) -- Build the merged main ROM, build/zerobas-main-eu.rom — portable, no shell required. *make `$(MAIN_ROM)`, `$(RELOC_ROM)`*
 - [check_layout_invariant.py](../tools/check_layout_invariant.py) -- The invariant a LAYOUT PASS is allowed to preserve. *make `layout-invariant`, `layout-invariant-record`, `layout-invariant-selftest`*
 - [disk_rom_map.py](../tools/disk_rom_map.py) -- Where the disk ROM's free space actually is. *make `diskmap`*
 - [fetch_zerobas_dos.py](../tools/fetch_zerobas_dos.py) -- Fetch the pinned zerobas-dos boot disk (tools/zerobas-dos.pin) to build/zerobas-dos-720k.dsk. *make `$(ZEROBAS_DOS_DSK)`*

@@ -18,7 +18,7 @@ a machine with an empty 3-2 never reaches the prompt at all (measured,
 docs/archive/spec-lean-retire-s2-switch.md §2.1), so --sub-rom defaults ON.
 
 ⚠️ EU ONLY. The repack rewrites C-BIOS's page-0 layout and is built for the EU ROM
-(tools/build_patches.py). Until 2026-07-29 this installed a region-universal
+(tools/build_main.py). Until 2026-07-29 this installed a region-universal
 page-1 splice (zerobas-msx1.ips) carrying the LEAN 16 KB build, giving _BASIC machines
 for all four MSX1 C-BIOS regions; lean is retired (RETIRE THE LEAN 16 KB CART,
 docs/archive/spec-lean-retire-s2-switch.md) and regionalising the repack is its own TODO
@@ -71,7 +71,7 @@ MAIN_ROM = os.path.join(REPO, "build", "zerobas-main-eu.rom")
 LOGO_ROM = os.path.join(REPO, "build", "cbios_logo_msx1-repacked.rom")
 DISK_ROM = os.path.join(REPO, "build", "disk.rom")
 SUB_ROM = os.path.join(REPO, "build", "sub.rom")
-# The merged ROM is EU-only by construction: tools/build_patches.py assembles
+# The merged ROM is EU-only by construction: tools/build_main.py assembles
 # cbios/src/main_msx1_eu_basic.asm (the EU main ROM with MERGED_BASIC).
 # The retired lean splice was region-universal; regionalising the repack is its own
 # TODO entry.

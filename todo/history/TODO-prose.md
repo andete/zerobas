@@ -2041,7 +2041,7 @@ contiguous below page 1, so the relocated BASIC grows to a **`$2812–$7FFF` ≈
 window (+37 %). Ships as one merged 32 KB main ROM
 ([`dist/zerobas-main-eu.ips`](https://github.com/andete/zerobas/blob/37279b7396b0/dist/zerobas-main-eu.ips)/`.bps`, boots end to end via `make
 repack-boot`) with the firewall proven in
-[`docs/cbios-repack-provenance.md`](../../docs/cbios-repack-provenance.md). Shipping `basic.rom`
+[`docs/cbios-provenance.md`](../../docs/cbios-provenance.md). Shipping `basic.rom`
 + the page-1/tape patches are untouched (`ROM_BASE` defaults to `$4000`); the grown image
 is the reloc build. Non-EU variants (br/jp) are a documented later add.
 

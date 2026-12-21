@@ -105,7 +105,7 @@ The rules are checked against every case ([docs/spec-method.md](../spec-method.m
 ## How zerobas does it
 
 The graphics calls are C-BIOS's, in the main ROM
-([cbios-repack-provenance.md](../cbios-repack-provenance.md)).
+([cbios-provenance.md](../cbios-provenance.md)).
 
 ## Related pages
 

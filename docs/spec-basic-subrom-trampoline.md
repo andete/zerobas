@@ -97,7 +97,7 @@ directions:
 
 Firewall: this reads only slot **registers** and our own bytes; **no C-BIOS code
 is read, decoded, or relocated** — identical stance to the 163 disk CALSLT sites
-and to `page0_ram_in`. (`cbios-repack-provenance.md`, main-spec §3g.)
+and to `page0_ram_in`. (`cbios-provenance.md`, main-spec §3g.)
 
 ### 1.4 Reaching the real ISR — `call $0038`, a published contract
 

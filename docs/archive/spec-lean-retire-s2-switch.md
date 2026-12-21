@@ -71,7 +71,7 @@ This is the fact the shipped-artifact decision turns on, and it was not on recor
 
 The lean pair patches **openMSX's own bundled C-BIOS ROM**. The repack pair is built by
 diffing the merged ROM against a `pristine` C-BIOS built from a pinned tag in the user's
-own checkout ([`tools/build_patches.py build_tape`](../../tools/build_patches.py)) — which reads
+own checkout ([`tools/build_patches.py build_tape`](../../tools/build_main.py)) — which reads
 as "end users need a C-BIOS checkout too." **They do not.** Measured directly:
 
 ```

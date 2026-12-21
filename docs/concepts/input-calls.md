@@ -82,7 +82,7 @@ disk interface. The rules are checked against every case ([docs/spec-method.md](
 ## How zerobas does it
 
 The input calls are C-BIOS's, in the main ROM
-([cbios-repack-provenance.md](../cbios-repack-provenance.md)); SNSMAT, KILBUF, CHGCAP, GTSTCK and GTTRIG carry
+([cbios-provenance.md](../cbios-provenance.md)); SNSMAT, KILBUF, CHGCAP, GTSTCK and GTTRIG carry
 zerobas's repack patch for their measured contracts (input-calls, now in C-BIOS).
 
 ## Related pages

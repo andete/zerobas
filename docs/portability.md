@@ -43,7 +43,7 @@ The original blockers were hardcoded macOS paths and a `/bin/sh` dependency.
    macOS-only candidate lists that used to be copied across several scripts are gone.
 
 2. **The patch build is now Python, not shell —
-   [`../tools/build_patches.py`](../tools/build_patches.py).** It replaces the two
+   [`../tools/build_main.py`](../tools/build_main.py).** It replaces the two
    `build-patches.sh` scripts (deleted), so the patch build runs with no shell on any
    OS. Verified to reproduce all four committed `.ips/.bps` patches byte-for-byte. The
    `Makefile`s call it directly; pass `STOCK=<rom>` or let it auto-detect.

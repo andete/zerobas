@@ -4,7 +4,7 @@
 """stub_scan -- which published MSX1 BIOS entries are still C-BIOS STUBS in OUR main ROM
 (D-BIOSRUNG, 2026-11-12).
 
-zerobas's main BIOS is C-BIOS, from its copy in cbios/ with BASIC merged in (tools/build_patches.py).
+zerobas's main BIOS is C-BIOS, from its copy in cbios/ with BASIC merged in (tools/build_main.py).
 C-BIOS leaves some entries as stubs, and a stub is still a stub here unless we replaced
 it. The entry table (tools/entry_table.py) only said "exercised" -- a gate names the
 entry -- so a stub called by a row that cannot tell it from the real thing read as

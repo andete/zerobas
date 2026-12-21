@@ -7,7 +7,7 @@ title + `ZB` prompt + live `PRINT`), and ships as `zerobas-main-eu.ips`/`.bps` (
 byte-exact round-trip). WS-2 proved the relocation is safe (audit:
 [`cbios-repack-ws2-audit.md`](cbios-repack-ws2-audit.md) — only base-dependent site is
 `org`). S5 close-out done: provenance write-up
-[`cbios-repack-provenance.md`](cbios-repack-provenance.md) (patch-vs-merge firewall,
+[`cbios-provenance.md`](cbios-provenance.md) (patch-vs-merge firewall,
 proven against the shipped IPS) + `zerobas-main-eu.ips`/`.bps` committed. Implementation spec for the arc
 the user selected after zerobas reached its concluded state. Grounded in the sizing
 analysis [`cbios-repack-space-analysis.md`](cbios-repack-space-analysis.md); this
@@ -86,7 +86,7 @@ emits one patch:
 - [`overlay_page1.py`](../tools/overlay_page1.py) hardcodes `PAGE1=0x4000` /
   `len(basic)==0x4000` / a page-1-only splice → generalize to a **parameterized boundary
   + variable BASIC size** onto the *repacked* base.
-- [`build_patches.py`](../tools/build_patches.py) gains the combined-main-ROM path; the
+- [`build_main.py`](../tools/build_main.py) gains the combined-main-ROM path; the
   separate `tape/zerobas-tape-msx1.ips@b9fe47e1a` deliverable folds into an internal build stage
   (retain an **optional tape-only target** — D4).
 - **Sources stay split (D4):** `basic/` and `tape/` remain distinct components with their
@@ -140,7 +140,7 @@ Reuse the standing harness — this arc must not regress it:
      BASIC (`$2812–$7FFF`) + tape (`$3A72`, D5), reusing `overlay_page1`'s ref-safety
      check (the 67 overwritten C-BIOS bytes are all unreferenced) and asserting the tape
      body region is free.
-   - [`build_patches.py --main`](../tools/build_patches.py) — emits `zerobas-main-eu.ips`
+   - [`build_main.py --main`](../tools/build_main.py) — emits `zerobas-main-eu.ips`
      / `.bps` (diff vs the pristine stock from the same tag). Verified IPS(pristine) and
      BPS(pristine) both reconstruct the merged image **byte-for-byte**.
    - **Boot gate** [`basic_probe_repack_boot.py`](../probes/basic/basic_probe_repack_boot.py)
@@ -151,7 +151,7 @@ Reuse the standing harness — this arc must not regress it:
      builds unchanged; unit-test 38/38. `repack-main`/`repack-boot` kept out of `all`
      (they need the external C-BIOS checkout).
 5. **S5 (done) — close-out:** provenance write-up (patch-vs-merge firewall for the merged
-   IPS/BPS — [`cbios-repack-provenance.md`](cbios-repack-provenance.md), proven against the
+   IPS/BPS — [`cbios-provenance.md`](cbios-provenance.md), proven against the
    committed IPS: 0 C-BIOS-leak bytes, payload is our bytes or `$00`, `IPS(pristine)`
    reconstructs the merged image byte-exact), `zerobas-main-eu.ips`/`.bps` committed
    (tracked like `zerobas-msx1.ips`), PROVENANCE/README indexes updated, TODO + memory

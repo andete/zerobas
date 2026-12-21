@@ -413,7 +413,7 @@ condition it was testing.** Only running the gate found it.
 
 Late in the slice the E-matrix's **clean-tree** run refused on E9/E10 with
 `STALE build/zerobas-main-eu.rom`. The tree was not clean: two minutes earlier
-`tools/build_patches.py` and `tools/build_repacked_cbios.py` had been edited, and
+`tools/build_main.py` and `tools/build_repacked_cbios.py` had been edited, and
 both are prerequisites of `$(MAIN_ROM)` ([`Makefile $(MAIN_ROM)`](../Makefile)). The
 merged ROM genuinely was out of date, and `make -q` said so.
 

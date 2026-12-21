@@ -15,7 +15,7 @@
 #     first 761 commits; see docs/spec-audit-citations-gate.md.
 #
 # What does NOT run: the tape .ips/.bps patch build (needs a stock C-BIOS main ROM to
-# stamp against -- see tools/build_patches.py) and the openMSX oracle probes (need
+# stamp against -- see tools/build_main.py) and the openMSX oracle probes (need
 # your own reference ROMs). Those are validated locally.
 #
 # MSX-DOS: the suites that boot MSX-DOS run here on zerobas-dos's boot disk (an open-source MSXDOS.SYS and
@@ -96,7 +96,7 @@ jobs:
 
       - name: Smoke-import host tooling
         run: |
-          python3 tools/build_patches.py --help > /dev/null
+          python3 tools/build_main.py --help > /dev/null
           python3 tools/install-openmsx-machine.py --help > /dev/null
           python3 -c "import sys; sys.path.insert(0, 'tools'); import openmsx_paths; print('openmsx_paths OK')"
 
@@ -134,7 +134,7 @@ jobs:
       # zerobas's pasmo fork (github.com/andete/pasmo): pasmo 0.5.5 with stricter errors and no new syntax.
       # Built once per pinned commit (tools/pasmo-fork.pin, `make pasmo-fork`) and cached, outside the checkout. pin-check and asm-warn-check read
       # pasmo's listing and warnings, whose format moved after 0.5.3; the fork keeps 0.5.5's. The strict
-      # build: an address emitted twice is an error (PASMOFLAGS, read by the Makefile and build_patches).
+      # build: an address emitted twice is an error (PASMOFLAGS, read by the Makefile and build_main).
       - name: Cache the pasmo fork
         id: pasmo-fork
         uses: actions/cache@v4
@@ -390,7 +390,7 @@ jobs:
 
       - name: Smoke-import host tooling
         run: |
-          python3 tools/build_patches.py --help > /dev/null
+          python3 tools/build_main.py --help > /dev/null
           python3 tools/install-openmsx-machine.py --help > /dev/null
           python3 -c "import sys; sys.path.insert(0, 'tools'); import openmsx_paths; print('openmsx_paths OK')"
 

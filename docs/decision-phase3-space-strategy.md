@@ -170,7 +170,7 @@ Two sub-cases with very different prices:
   shipped IPS **carry C-BIOS code bytes** (target ≠ source at the new
   offsets). BSD-legal with attribution, but it kills the proven
   "**0 C-BIOS-leak bytes**" output-firewall property of
-  [`cbios-repack-provenance.md`](cbios-repack-provenance.md) and the
+  [`cbios-provenance.md`](cbios-provenance.md) and the
   self-boot-by-construction argument (every reachable byte identical to
   stock). Verification burden becomes per-cut behavioural re-validation.
 - **Recommendation: reject the relocation tranche outright**; keep

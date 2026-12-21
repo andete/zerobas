@@ -414,7 +414,7 @@ space and lands a stack byte in the result cell.
 * **`tools/build_patches.py@fd58b3a:125`'s `pad_rom` call is unreachable** —
   `ensure_basic_rom()` is called only by `_build_page1_retired()`, which nothing
   calls, since `build_page1()` `sys.exit`s (lean retirement, 2026-07-29). Left
-  alone, filed: it is a `build_patches.py` question, not a gate question.
+  alone, filed: it is a `build_main.py` question, not a gate question.
 * **`check_reloc.py`'s three content checks were not touched.** They already
   judge exactly (size `== 22510`, `"AB"` at `$4000`, low region not all-`$00`) —
   measured, not assumed, in §1.

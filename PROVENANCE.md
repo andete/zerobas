@@ -14,7 +14,7 @@ The merged main ROM (`build/zerobas-main-eu.rom`) is built *on top of* C-BIOS, f
 zerobas's own copy of the C-BIOS source in [`cbios/`](cbios/) (BSD-2-Clause, a peer
 clean-room implementation, not a reference ROM; since 2026-12-21, Joost's decision --
 before that, patch files against a C-BIOS checkout). Its firewall is in
-[`docs/cbios-repack-provenance.md`](docs/cbios-repack-provenance.md).
+[`docs/cbios-provenance.md`](docs/cbios-provenance.md).
 
 ## The two states
 

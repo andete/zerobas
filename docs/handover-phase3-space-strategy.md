@@ -135,8 +135,8 @@ Phase-3 endgame; or (b) once, then (d)).
 2. `docs/cbios-repack-space-analysis.md` (Approach 0/1, Tier A/B/C, the
    WS-1 correction) + `docs/spec-cbios-repack-tooling.md` §6 (D1–D5 incl.
    the D5 revision note) + §8 (WS-1 outcome).
-3. `docs/cbios-repack-provenance.md` (what the merged ROM is, firewall).
-4. `tools/build_mainrom.py`, `tools/build_patches.py`,
+3. `docs/cbios-provenance.md` (what the merged ROM is, firewall).
+4. `tools/build_mainrom.py`, `tools/build_main.py`,
    `tools/build_repacked_cbios.py`, `basic/main.asm` (reloc layout),
    `Makefile` (targets: repack-main/-boot/-machine, patches).
 5. TODO.md Phase-3 sections (size the remaining roadmap from these).

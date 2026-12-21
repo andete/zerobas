@@ -274,7 +274,7 @@ below are **vacuous**, so the two dispositions are distinguishable in a log:
 `1` = a real error-disposition regression, `2` = the instrument was not
 functioning and the run measured nothing.
 
-### 3.3 DELETED: unreachable dead code in `tools/build_patches.py`
+### 3.3 DELETED: unreachable dead code in `tools/build_main.py`
 
 `ensure_basic_rom()` (line 116) is called from exactly one place,
 `_build_page1_retired()` (line 153), which has **zero callers** — `build_page1()`
@@ -331,7 +331,7 @@ Exact values, from the `fd58b3a` clean baseline above.
 
 ⚠️ **The dead-code seed counts are a prediction about my own prose.**
 `check_dead_code.py` scans `tools/` and `sub/` comments for `external_names`, so
-deleting 25 lines of `tools/build_patches.py` and adding a docstring to a `probes/`
+deleting 25 lines of `tools/build_main.py` and adding a docstring to a `probes/`
 file must leave main at **285** and sub at **102**. Any movement is a finding about
 this slice's writing, not about the ROM.
 
@@ -348,7 +348,7 @@ Every knife names the gate **by the file it runs**, not by a plausible target na
 | **S2** | insert 4 bytes before `disk/fat.asm@a405560:838` `ds $4C29 - $` (1 B slack) → negative `ds` | pasmo warns at **exit 0**, writes **0 bytes**; `pad_rom` refuses EMPTY, rc 2. **Run 2:** still rc 2, artifact absent |
 | **S3** | delete `disk/kernel.asm sfirst` `ds $5006 - $, $00` → `snext` displaced, image **still 16384** | `pad_rom` **GREEN** (the producer cannot see it) → `make bdos-acceptance` **RED** on the SNEXT/DIR differentials. This is the knife that decides §3.1 |
 | **K2** | keep the new control's emission and call site, gut only its judgement (`good = True`) | `make fat-error-acceptance` **rc 0 on an all-`$00` disk.rom** — i.e. reproduces §2.2 exactly. Proves the new row's PASS comes from its assertion, not its presence |
-| **K3** | delete `tools/build_patches.py`'s deleted functions' *callers* — n/a | no knife: the deletion is proved by `make release` + `make patches` still building, plus the grep in §3.3 |
+| **K3** | delete `tools/build_main.py`'s deleted functions' *callers* — n/a | no knife: the deletion is proved by `make release` + `make patches` still building, plus the grep in §3.3 |
 
 ### 5.1 Stated coverage limit, before running
 
@@ -372,7 +372,7 @@ Three changes, none of them the gate the residual asked for:
   measurements.
 * **`probes/disk/disk_probe_fat_error_disposition.py`** — one PRECONDITION row,
   exit code 2 for "not measured". §6.3.
-* **`tools/build_patches.py`** — 25 lines of unreachable dead code deleted. §3.3.
+* **`tools/build_main.py`** — 25 lines of unreachable dead code deleted. §3.3.
 
 ### 6.1 GREEN, scored — every §4 prediction hit exactly
 

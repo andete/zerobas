@@ -531,7 +531,7 @@ entry-table version byte for forward-compat, but S1 does not require one.)
 
 - **`zerobas-sub` is pure zerobas bytes**, ships as a plain `.rom` like disk.rom
   — no C-BIOS interaction, no IPS splice, no relocation of stock code. The
-  output firewall (`0 C-BIOS-leak bytes`, [`cbios-repack-provenance.md`](cbios-repack-provenance.md))
+  output firewall (`0 C-BIOS-leak bytes`, [`cbios-provenance.md`](cbios-provenance.md))
   is *trivially* preserved for the sub-ROM itself.
 - The **boot-scan additions** in `initext.asm` (page-0 `CD` RDSLTs, EXBRSA
   write) read only our own bytes and cite only already-allowed sources (§3g).

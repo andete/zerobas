@@ -308,14 +308,14 @@ all: $(DISK_ROM) $(SUB_ROM)
 # phony targets are never anyone else's prerequisite.
 RELOC_ROM := $(BUILD)/basic-reloc.rom
 RELOC_SYM := $(BUILD)/basic-reloc.sym
-# The merged main ROM (tools/build_patches.py).
+# The merged main ROM (tools/build_main.py).
 MAIN_ROM   := $(BUILD)/zerobas-main-eu.rom
-# BASIC's part of the merged main ROM, for the layout tools: build_patches.py writes both files
+# BASIC's part of the merged main ROM, for the layout tools: build_main.py writes both files
 # (and build/main.asmlog) with $(MAIN_ROM). No-op followers, the pattern GNU make 3.81 needs.
 $(RELOC_SYM): $(MAIN_ROM)
 	@python3 tools/asm_warnings.py --show main $(BUILD)/main.asmlog
 $(RELOC_ROM): $(MAIN_ROM)
-	@: # written by tools/build_patches.py
+	@: # written by tools/build_main.py
 
 # --- Resident-ABI import (subrom-mathpack arc, spec §4) ------------------------
 # fp_sqrt (sub/fp_sqrt.asm, the first page-1 tenant) calls back into 9 main-ROM
@@ -714,15 +714,15 @@ diskdep-selftest:
 
 # --- The merged main ROM ---------------------------------------------------------
 # The 32 KB slot-0 main ROM: one assembly of C-BIOS's source (cbios/) with BASIC included
-# (cbios/src/main_msx1_eu_basic.asm, tools/build_patches.py).
+# (cbios/src/main_msx1_eu_basic.asm, tools/build_main.py).
 # CBIOS (an upstream C-BIOS checkout) is still read by the C-BIOS comparison targets below
 # (the CBIOS2_* machines, z80flow's contract diff); the main ROM does not use it.
 CBIOS ?= ~/projects/cbios
 CBIOS_SRC  := $(shell git ls-files cbios/src cbios/Makefile 2>/dev/null)
 # Real file rule so `repack-machine` (and every *-acceptance gate that depends on
 # it) rebuilds the merged main ROM when any BASIC or C-BIOS source changes.
-$(MAIN_ROM): $(SRC) $(DEPS) $(CBIOS_SRC) tools/build_patches.py | $(BUILD)
-	PASMO="$(PASMO)" PASMOFLAGS="$(PASMOFLAGS)" python3 tools/build_patches.py --main
+$(MAIN_ROM): $(SRC) $(DEPS) $(CBIOS_SRC) tools/build_main.py | $(BUILD)
+	PASMO="$(PASMO)" PASMOFLAGS="$(PASMOFLAGS)" python3 tools/build_main.py --main
 repack-main: $(MAIN_ROM)
 repack-boot: repack-main $(SUB_ROM)
 	python3 probes/basic/basic_probe_repack_boot.py

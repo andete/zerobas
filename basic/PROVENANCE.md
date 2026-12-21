@@ -3250,7 +3250,7 @@ and floats in VAL/STR$.
 
 **Repack-only, quarantined by construction.** The whole engine is assembled ONLY in
 the repack build (`IF ROM_BASE < $4000`), into the page-0 low region `$2812-$3FFF`
-freed by the C-BIOS repack (see the cbios-repack provenance + `docs/cbios-repack-provenance.md`).
+freed by the C-BIOS repack (see the cbios-repack provenance + `docs/cbios-provenance.md`).
 The byte-full lean `basic.rom` (default `ROM_BASE=$4000`) is **unchanged** — it keeps
 the minimal string-VALUE layer, and every page-1 hook below is a gated near-zero-byte
 branch that folds back to the lean `str_eval` path, so the lean image stays

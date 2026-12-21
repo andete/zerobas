@@ -25,13 +25,13 @@ which is the normal way to keep a scratchpad out of a commit.
 This is the load-bearing design decision, and the obvious check is **structurally
 blind to the filed defect**.
 
-`build_patches.py --main` writes the pair **in place at the repo root**, and
+`build_main.py --main` writes the pair **in place at the repo root**, and
 `$(MAIN_ROM)` is a real file rule every gate depends on. So by the time any
 battery finishes, the **working copy** of the pair has already been refreshed. A
 check that compared the working copy against the sources would have been green on
 both of D-EVFERR's commits — the defect lives only in what was **committed**.
 
-So the check regenerates through `build_patches.py`'s own code path (a new
+So the check regenerates through `build_main.py`'s own code path (a new
 `--out-dir`, redirecting the intermediate ROMs **and** the pair, so nothing
 writes `build/` and the unit is safe in a parallel battery) and compares against
 **both** the working copy and `HEAD`.

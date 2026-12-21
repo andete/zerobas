@@ -45,7 +45,7 @@ merged_basic_pad_font   MACRO
 
 ; The BASIC, from the end of C-BIOS's page-0 code to $7FFF, plus its pieces in
 ; C-BIOS's padding. Its include paths are relative to the zerobas tree, which
-; assembles this file (tools/build_patches.py).
+; assembles this file (tools/build_main.py).
                 include "basic/main.asm"
 
 ; vim:ts=8:expandtab:filetype=z8a:syntax=z8a:

@@ -8,11 +8,11 @@ One assembly: C-BIOS's source in cbios/ with BASIC included (cbios/src/main_msx1
 MERGED_BASIC; cbios/src/main.asm includes basic/main.asm in place of its page-1 tail). The logo ROM that
 goes with it is cbios/src/logo_msx1_basic.asm. The ROM itself is the deliverable (make dist ships it).
 
-The tools that read BASIC's layout still take build/basic-reloc.rom and its symbol table from BASIC
-assembled on its own; this build checks that those bytes are exactly the merged ROM's from BASIC_ORG up.
+For the tools that read BASIC's layout it also writes BASIC's part of the build: build/basic-reloc.rom
+(the merged ROM from BASIC_ORG up), build/basic-reloc.sym (the merged symbol table) and build/main.asmlog.
 
-    python3 tools/build_patches.py --main               # the merged main ROM
-    python3 tools/build_patches.py --main --out-dir D   # the same, every output under D
+    python3 tools/build_main.py --main               # the merged main ROM
+    python3 tools/build_main.py --main --out-dir D   # the same, every output under D
 """
 from __future__ import annotations
 
@@ -31,11 +31,9 @@ _zbs.path.insert(0, _zbo.path.join(_zbo.path.dirname(
 import omsx_preflight  # noqa: E402
 
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-TOOLS = os.path.join(REPO, "tools")
 CBIOS = os.path.join(REPO, "cbios")
 PASMO = os.environ.get("PASMO", "pasmo")
 PASMOFLAGS = os.environ.get("PASMOFLAGS", "").split()   # e.g. --no-overwrite with zerobas's pasmo fork
-PY = sys.executable  # this interpreter -- avoids assuming `python3` on PATH (Windows)
 
 
 def run(cmd, **kw):
@@ -54,7 +52,7 @@ def assemble(src: str, out: str, sym: str) -> str:
     p = subprocess.run(omsx_preflight.guarded(cmd), cwd=REPO, capture_output=True, text=True)
     text = p.stdout + p.stderr
     if p.returncode != 0:
-        sys.exit(f"{text}\nbuild_patches: pasmo failed on {src}")
+        sys.exit(f"{text}\nbuild_main: pasmo failed on {src}")
     return text
 
 

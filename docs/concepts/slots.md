@@ -123,7 +123,7 @@ never through the call under test. The rules are checked against every case on t
 ## How zerobas does it
 
 The slot calls are C-BIOS's, in the main ROM, patched where a page found a difference
-([cbios-repack-provenance.md](../cbios-repack-provenance.md)).
+([cbios-provenance.md](../cbios-provenance.md)).
 
 ## Related pages
 

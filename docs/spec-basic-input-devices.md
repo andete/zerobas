@@ -238,7 +238,7 @@ The cost of the choice, stated plainly: I2 becomes a **two-component** slice
 (`tape/` for the routines + their provenance rows and scope entry, `basic/` for
 the wrapper), so it carries the tape component's build/verify wiring — the IPS
 must be re-forged and the `$00DB`/`$00DE` vector rewrites added to the three
-patched regions, which `tools/build_patches.py` verifies across all C-BIOS main
+patched regions, which `tools/build_main.py` verifies across all C-BIOS main
 ROMs. That is real extra work; it is worth it for a fix that is correct rather
 than merely local. *(C-BIOS has since taken the tape routines into its own source
 tree under zerobas's BSD-2 licence; zerobas still ships them as the patch. See
@@ -555,7 +555,7 @@ to page-**0** tenants. The other precondition held: `init_ext_roms`, which sets
 3. ~~Scout and land the carve~~ — **✅ DONE (cdb6130): +71 B, page-1 free now
    88 B.** The byte budget is in hand; I2 fits with 33 B to spare.
 4. ~~The two `tape/` routines + provenance/scope + IPS/BPS re-forge~~ — **✅ DONE.**
-   GTPDL/GTPAD in `tape.asm`; `$00DB`/`$00DE` added to `build_patches.py` forge,
+   GTPDL/GTPAD in `tape.asm`; `$00DB`/`$00DE` added to `build_main.py` forge,
    `build_mainrom.py` overlay, and both `verify_all_variants` assertions
    (`b[0xDB]==b[0xDE]==$C3` confirmed across all **12** C-BIOS main ROMs).
 5. ~~The BASIC-side wrappers; host unit tests~~ — **✅ DONE.** Two `ev_f_ff`
