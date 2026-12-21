@@ -69,7 +69,7 @@ set ::out [open "{SNAP}" w]
 after time {14 + 4 * len(PROG):.1f} {{type "RUN\\r"}}
 proc snap {{n}} {{
   set s ""; for {{set i 0}} {{$i < 40}} {{incr i}} {{ append s [format %c [debug read VRAM $i]] }}
-  puts $::out "[format %.1f [expr {{[clock milliseconds]/1000.0}}]] |$s|"; flush $::out
+  puts $::out "#[expr {{50-$n}}] |$s|"; flush $::out
   if {{$n > 0}} {{ after realtime 0.5 [list snap [expr {{$n-1}}]] }} else {{
     # the whole screen once at the end: a run whose program never started must
     # show WHY, not just an unchanged row 0
@@ -100,9 +100,12 @@ try:
     raise_()
     t0 = time.time()
     while not (os.path.exists(SNAP) and os.path.getsize(SNAP) > 10):
-        time.sleep(0.2)
+        time.sleep(0.05)
         if time.time() - t0 > 60:
             break
+    # openMSX's Tcl has no `clock` (openMSX 22, Tcl 9), so each snapshot carries its index; its wall
+    # time is when the first one appeared plus 0.5 s (`after realtime 0.5`) per index.
+    t_snap0 = time.time()
     time.sleep(1.5)                     # let the BASIC loop start
     fd = rigfw._open(port)
     log = []
@@ -124,6 +127,10 @@ finally:
         p.terminate()
 print("\n".join(log))
 print("---")
-print(open(SNAP).read().rstrip())
+for line in open(SNAP).read().rstrip().splitlines():
+    if line.startswith("#"):
+        i, rest = line[1:].split(" ", 1)
+        line = f"{t_snap0 + 0.5 * int(i):.1f} {rest}"
+    print(line)
 after = open(os.path.expanduser("~/.openMSX/share/settings.xml"), "rb").read()
 print("settings.xml", "UNCHANGED" if before == after else "CHANGED")

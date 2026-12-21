@@ -4337,6 +4337,8 @@ evidence/rigcap_rerun.out	3f478c37a27b				unknown
 evidence/rigfw_mouse_probe.py	684828410291				n/a	
 evidence/rigfw_window_probe.py	df970b0a71c3				n/a	
 evidence/rigfw_window_touchpad_run.out	df970b0a71c3	probes/lib/rigfw.py			inferred	name
+evidence/rigfw_window_touchpad_vg_1221.out		evidence/rigfw_window_probe.py	touchpad Philips_VG_8020		stated	file
+evidence/rigfw_window_touchpad_zb_1221.out		evidence/rigfw_window_probe.py	touchpad C-BIOS_MSX1_EU_REPACK_NODISK		stated	file
 evidence/rigfw_window_touchpad_zb_after_run.out	601a44c9fdc4	probes/lib/rigfw.py			inferred	name
 evidence/rmeasure_gc.out	50cc4868b7b0				unknown	
 evidence/rmeasure_run.out	50cc4868b7b0				unknown	
