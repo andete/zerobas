@@ -2,8 +2,9 @@
 # Copyright (c) 2026 Joost Yervante Damad
 # SPDX-License-Identifier: BSD-2-Clause
 """docs/bios/PHYDIO.md's EXECUTABLE RULES (docs/spec-method.md §3a): PHYDIO ($0144) -- probes/bios/spec/xdsk1.asm
-(round 1, cases 00-10, evidence/XDSK1_run2.out) and xdsk2.asm (round 2, cases 11-19, evidence/XDSK2_run1.out),
-both rows: N (no disk interface: H.PHYD a bare RET) and D (the VG-8020 + NMS 1200 against zerobas's disk build).
+to xdsk6.asm (rounds 1-6, cases 00-73), rows N (the VG-8020 with no disk interface: H.PHYD a bare RET, against
+zerobas's diskless build) and C (the CF-3300 against zerobas's disk build); rows D (the VG-8020 + NMS 1200) and E
+(the NMS 8250) are reference-only.
 Each probe's header lists its cases (read here); the 14-byte record is A, F, B, C, D, E, H, L, the interrupt state
 after, the 16-bit sum of the 1 KB buffer, the buffer's bytes +0 and +512, a pad.
 
@@ -20,8 +21,7 @@ sys.path.insert(0, os.path.join(ROOT, "tools"))
 from spec_rules import Rule  # noqa: E402
 
 PAGE = "docs/bios/PHYDIO.md"
-RUNS = [("xdsk1.asm", "XDSK1_run1203.out"), ("xdsk2.asm", "XDSK2_run1203.out"), ("xdsk3.asm", "XDSK3_run1203.out"),
-        ("xdsk4.asm", "XDSK4_run1203.out"), ("xdsk5.asm", "XDSK5_run1203.out"), ("xdsk6.asm", "XDSK6_wrap.out")]
+RUNS = [(f"xdsk{n}.asm", f"XDSK{n}_run1221.out") for n in range(1, 7)]
 REC = 14
 SECTORS = 1440
 # THE GEOMETRY the media byte names (sides, sectors per track, tracks) -- the standard 3.5" formats; round 4 (XDSK4)
@@ -60,8 +60,10 @@ def _cases():
         src = open(os.path.join(HERE, asm)).read()
         head = src[:src.index("; Drive A is a fresh copy")]
         rows = CASE.findall(head)
-        for row, tag, rf in (("nodisk", "N", run), ("disk", "D", run),
-                             ("nms8250", "E", f"{asm[:-4].upper()}_nms8250.out")):
+        for row, tag, rf in (("nodisk", "N", run), ("cf3300", "C", f"{asm[:-4].upper()}_cf3300.out"),
+                             ("disk", "D", run), ("nms8250", "E", f"{asm[:-4].upper()}_nms8250.out")):
+            # C: the CF-3300 against zerobas's disk build, the row zerobas follows where the interfaces part (the disk
+            # build follows the CF-3300 but for style). D (the VG-8020's NMS 1200) and E are reference-only rows.
             # E: the NMS 8250's built-in drive (D-DISKFORCBIOS (b), 2026-11-22), a reference-only row -- does the
             # rule hold on another interface? (XDSK3's run there needed `@timeout 600`: case 31, sector $F000,
             # outlasts 60 emulated seconds on that drive; the run's header names xdsk3.asm.)
@@ -73,7 +75,7 @@ def _cases():
                 b += bytes(max(0, REC * len(rows) - len(b)))
                 for i, (num, title, a, f, bb, c, de, hl, ei, kind) in enumerate(rows):
                     r = b[REC * i: REC * (i + 1)]
-                    out.append((who, NS(src="XP", id=f"XP {tag}{num}", row=tag, ref_only=(tag == "E"),
+                    out.append((who, NS(src="XP", id=f"XP {tag}{num}", row=tag, ref_only=(tag in "DE"),
                                         num=int(num), title=title,
                                         ain=int(a), fin=int(f, 16), bin=int(bb), cin=int(c, 16), dein=int(de),
                                         hlin=int(hl, 16), ein=ei == "ei", kind=kind,
@@ -97,6 +99,13 @@ def count(c):
     return c.bin or 256
 
 
+def geom(c):
+    """the GEOMETRY case c's media byte names on its interface: the CF-3300 (row C) gives $FF 80 tracks -- it reads
+    $FF sector 700 (track 43, case 49) and refuses 1439 (track 89, case 22) -- where the NMS 1200 gives 40"""
+    sides, spt, trk = GEOM[c.cin]
+    return (sides, spt, 80 if c.row == "C" else trk)
+
+
 def media_ok(c):
     # measured accepted: $F8 $F9 $FA $FF; refused $00 $32 $80 $F0 $F7. The NMS 8250 (row E) refuses $FF too (cases
     # 12, 22, 41, 49, 63, 70) -- as its GETDPB does (docs/disk/GETDPB.md R-GD-REFUSE)
@@ -104,23 +113,29 @@ def media_ok(c):
 
 
 def regs(c, good):
-    """(C, DE) as returned: row D C $32 after a good transfer, 0 after a failure, DE = the entry A / F; row E (the
-    NMS 8250) C $3C / 0 and DE a working value of its own (not compared)"""
+    """(C, DE) as returned: row C C $3C after a good transfer, 0 after a failure, DE = the entry A / F; row D the
+    same with C $32; row E (the NMS 8250) C $3C / 0 and DE a working value of its own (not compared)"""
     if c.row == "E":
         return ((0x3C if good else 0), c.de)
-    return ((0x32 if good else 0), (c.ain << 8) | c.fin)
+    return (((0x32 if c.row == "D" else 0x3C) if good else 0), (c.ain << 8) | c.fin)
+
+
+def wpast_b(c):
+    """B after a write past the disk: the count as entered on the CF-3300 (row C), the sectors not written on the
+    NMS 1200 and the NMS 8250"""
+    return count(c) if c.row == "C" else count(c) - nok(c)
 
 
 def place(c, n):
     """sector n under case c's media byte: (track, side, sector), from the side-and-track count kept in 8 bits"""
-    sides, spt, _ = GEOM[c.cin]
+    sides, spt, _ = geom(c)
     n &= 0xFFFF
     q = (n // spt) & 0xFF
     return (q // sides, q % sides, n % spt)
 
 
 def sec_ok(c, n):
-    return place(c, n)[0] < GEOM[c.cin][2]
+    return place(c, n)[0] < geom(c)[2]
 
 
 def image_index(c, n):
@@ -146,7 +161,7 @@ def far(c):
     """in range by the track rule, yet past the disk's size: the track number wrapped ($FFFE, $FFFF, $1200)"""
     if not media_ok(c):
         return False
-    sides, spt, trk = GEOM[c.cin]
+    sides, spt, trk = geom(c)
     return in_range(c) and c.dein + count(c) > sides * spt * trk
 
 
@@ -184,7 +199,7 @@ def got(c):
     return (c.sum, c.b0, c.b512)
 
 
-D = lambda c: c.row in "DE"                                # noqa: E731
+D = lambda c: c.row in "CDE"                                # noqa: E731
 
 
 def first_e(c):
@@ -200,10 +215,10 @@ RULES = [
          and got(c) == summ(fill(c.kind))),
     Rule("R-PD-READ", S1, "A read (carry clear) with an accepted media byte ($F8, $F9, $FA, $FF measured; $FF not on the NMS 8250, R-PD-MEDIA) and the "
          "sectors within the disk its GEOMETRY names ($F9 2 sides x 9 sectors x 80 tracks, $F8 1 x 9 x 80, $FA 1 x 8 x "
-         "80, $FF 2 x 8 x 40) puts sectors DE, DE + 1, ... in that order (case 43: the FAT second) into memory from HL "
+         "80, $FF 2 x 8 x 80 on the CF-3300, 2 x 8 x 40 on the NMS 1200) puts sectors DE, DE + 1, ... in that order (case 43: the FAT second) into memory from HL "
          "($A400 and $8000 measured), each from the place the geometry gives it ($F8 sector 9 is track 1: the image's "
          "sector 18; $FF sector 8 is side 1: image 9) and returns "
-         "A 0, F $42, B 0, C $32, D 0 (the entry A, 0 in every case), E = the entry F, HL as entered. Cases 07 and 24 "
+         "A 0, F $42, B 0, C $3C ($32 on the NMS 1200), D 0 (the entry A, 0 in every case), E = the entry F, HL as entered. Cases 07 and 24 "
          "read back what cases "
          "06 and 23 wrote. On the NMS 8250 (row E) C is $3C and DE a working value; its one exception is "
          "R-PD-FIRSTE.", lambda c: OK_READ(c) and not far(c) and not first_e(c),
@@ -211,14 +226,14 @@ RULES = [
          and got(c) == summ(buffer_after(c, count(c)))),
     Rule("R-PD-WRITE", S1, "A write (carry set) of sectors within the disk writes them (cases 07 and 10 read case 06's "
          "pattern back from 1439, 57 case 55's -- taken from HL $A500 -- from 8, 67 case 66's), entered with interrupts "
-         "on or off, and returns as a read does: A 0, F $42, B 0, C $32, D / E the entry A / F, HL as "
+         "on or off, and returns as a read does: A 0, F $42, B 0, C $3C ($32), D / E the entry A / F, HL as "
          "entered; the buffer is not changed.",
          lambda c: D(c) and write(c) and media_ok(c) and in_range(c),
          lambda c: (c.a, c.f, c.b, (c.c, c.de), c.hl) == (0, 0x42, 0, regs(c, True), c.hlin)
          and got(c) == summ(fill(c.kind))),
     Rule("R-PD-PAST", S1, "A read that reaches a sector whose TRACK is at or past the media's track count -- the track "
          "from the side-and-track count sector / (sectors per track) kept in 8 BITS (sector 1440 with $F9, 720 with "
-         "$F8, 700 and 1439 with $FF; $F000: 6826 = 170, track 85; $F9 3780: 420 = 164, track 82; $F8 1152: 128, "
+         "$F8, 1439 with $FF and on the NMS 1200 700 too; $F000: 6826 = 170, track 85; $F9 3780: 420 = 164, track 82; $F8 1152: 128, "
          "track 128) -- reads the sectors before it, then stops: A 2, F $41, B = the sectors not read, C 0, D / "
          "E the entry A / F (E $5A in case 27), HL as entered ($A400, $8000). B 0 counts as 256 (case 04: one sector "
          "read from 1439, B $FF left: the count runs down from 0 in 8 bits -- how far it can run is not "
@@ -229,13 +244,13 @@ RULES = [
                                                            c.hlin)
          and got(c) == summ(buffer_after(c, nok(c)))),
     Rule("R-PD-WPAST", S1, "A write that runs past the last sector writes the sectors before it (case 23: 2 from 1439 "
-         "writes 1439 -- case 24 reads it back -- and stops at 1440; case 64, 3 from 1439, leaves B 2), then stops: A 8, F $11, B = the sectors not written, C 0, D / E the entry A / F "
+         "writes 1439 -- case 24 reads it back -- and stops at 1440; case 64, 3 from 1439, leaves B 2), then stops: A 8, F $11, B = the count as entered on the CF-3300 (the sectors not written on the NMS 1200 and NMS 8250), C 0, D / E the entry A / F "
          "(E $FF in case 29), HL as entered; the buffer is not changed.",
          lambda c: D(c) and write(c) and media_ok(c) and not in_range(c),
-         lambda c: (c.a, c.f, c.b, (c.c, c.de), c.hl) == (8, 0x11, count(c) - nok(c), regs(c, False), c.hlin)
+         lambda c: (c.a, c.f, c.b, (c.c, c.de), c.hl) == (8, 0x11, wpast_b(c), regs(c, False), c.hlin)
          and got(c) == summ(fill(c.kind))),
     Rule("R-PD-FFFF", S1, "A sector number past the disk whose side-and-track count WRAPS (8 bits) back onto it is NOT "
-         "refused: it returns as a good read (A 0, F $42, B 0, C $32, D / E the entry A / F, HL as entered). $F9 "
+         "refused: it returns as a good read (A 0, F $42, B 0, C $3C ($32), D / E the entry A / F, HL as entered). $F9 "
          "sector $1200 (count 512 = 0) and $0900 (256 = 0) read the BOOT sector; $FFFE / $FFFF (7281 = 113: track 56, "
          "side 1) read a zero sector (which one is not separated).", lambda c: OK_READ(c) and far(c),
          lambda c: (c.a, c.f, c.b, (c.c, c.de), c.hl) == (0, 0x42, 0, regs(c, True), c.hlin)
@@ -257,6 +272,6 @@ RULES = [
          lambda c: (c.a, c.f, c.b, (c.c, c.de), c.hl) == (0, 0x42, 0, regs(c, True), c.hlin)
          and got(c) == summ(bytearray(sector(0)) + fill(c.kind)[512:])),
     Rule("R-PD-DI", S1, "With a disk interface, the interrupt state after the call is the INTERFACE's, whether they "
-         "were on or off before it: OFF on the VG-8020's NMS 1200, ON on the NMS 8250 (row E) -- a caller cannot "
+         "were on or off before it: OFF on the CF-3300 and the VG-8020's NMS 1200, ON on the NMS 8250 (row E) -- a caller cannot "
          "count on either.", D, lambda c: c.iff == (1 if c.row == "E" else 0)),
 ]

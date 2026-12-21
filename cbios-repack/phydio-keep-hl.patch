@@ -1,0 +1,15 @@
+--- a/src/main.asm
++++ b/src/main.asm
+@@ -2563,8 +2563,12 @@
+ ; Changes:   all
+ ; Remark:    Before the call is called, the Z-flag must be reset, and the
+ ;            execution address which was in HL must be at the last stack address
++; HL comes back as entered, as on the National CF-3300 and the Philips VG-8020:
++; the disk ROM's DSKIO returns HL at the last sector it attempted.
+ phydio:
++                push    hl
+                 call    H_PHYD
++                pop     hl
+                 ret
+ 
+ ;--------------------------------

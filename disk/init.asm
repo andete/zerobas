@@ -22,7 +22,7 @@
 ; Six JPs at fixed offsets from the ROM base, 3 bytes each, called by the BIOS disk subsystem. The
 ; `ds` is a compile-time assert that the header above is exactly 16 bytes.
                 ds      $4010 - $, $00
-                jp      dskio_ext       ; +$10  sector read/write    ($4010) -- a write invalidates
+                jp      dskio_phy       ; +$10  sector read/write    ($4010) -- a write invalidates
                                         ; the FAT image first
                 jp      dskchg_body          ; +$13  disk-change status   ($4013)
                 jp      gdp_ext         ; +$16  build DPB from BPB   ($4016)

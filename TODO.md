@@ -6,7 +6,7 @@ technical rulings) are in [docs/roadmap.md](docs/roadmap.md); the history in [to
 archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `python3 tools/todo_items.py --new` /
 `--close`; cite an item by its file, never by a line of this page.
 
-## Open (184)
+## Open (181)
 
 ### TIER 1 (17)
 
@@ -60,7 +60,7 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [ ] **D-GOSUBT5 — GOSUB's keyword-alone time regressed from 0.78x to 1.1x the VG-8020's** -> [D-GOSUBT5](todo/open/D-GOSUBT5.md) <!-- item:open/D-GOSUBT5 -->
 - [ ] **D-CBIOSVENDOR — C-BIOS's source in zerobas instead of eight repack patches; retire the IPS / BPS files** -> [D-CBIOSVENDOR](todo/open/D-CBIOSVENDOR.md) <!-- item:open/D-CBIOSVENDOR -->
 
-### TIER 6 (96)
+### TIER 6 (93)
 
 - [ ] **D-DATEDEL — DEL in the boot date prompt: C-BIOS's INLIN deletes where the references' does not** -> [D-DATEDEL](todo/open/D-DATEDEL.md) <!-- item:open/D-DATEDEL -->
 - [ ] **D-LPTFIELD — FIELD on a file opened to LPT: raises 61 (Bad file mode); the reference 5** -> [D-LPTFIELD](todo/open/D-LPTFIELD.md) <!-- item:open/D-LPTFIELD -->
@@ -110,8 +110,6 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [ ] **D-VCBLAYOUT — PLAY's voice-block bytes: zerobas's own layout, not the reference's** -> [D-VCBLAYOUT](todo/open/D-VCBLAYOUT.md) <!-- item:open/D-VCBLAYOUT -->
 - [ ] **D-INITIORACE — A frame interrupt pending at INITIO's entry plays a stale queued note on references** -> [D-INITIORACE](todo/open/D-INITIORACE.md) <!-- item:open/D-INITIORACE -->
 - [ ] **D-CALSLTIY — IY in a CALLF target (and in a target in an expanded slot) differs from the references'** -> [D-CALSLTIY](todo/open/D-CALSLTIY.md) <!-- item:open/D-CALSLTIY -->
-- [ ] **D-PHYDIOREGS — PHYDIO / DSKIO return other F, C, DE and HL on zerobas** -> [D-PHYDIOREGS](todo/open/D-PHYDIOREGS.md) <!-- item:open/D-PHYDIOREGS -->
-- [ ] **D-PHYDIOB0 — PHYDIO with B 0 transfers nothing on zerobas; the reference reads 256 sectors** -> [D-PHYDIOB0](todo/open/D-PHYDIOB0.md) <!-- item:open/D-PHYDIOB0 -->
 - [ ] **D-GETDPBMEDIA — GETDPB reads the disk for its DPB; the reference builds it from the media byte in B** -> [D-GETDPBMEDIA](todo/open/D-GETDPBMEDIA.md) <!-- item:open/D-GETDPBMEDIA -->
 - [ ] **D-FCBEXTENT — Sequential writes ignore the FCB's extent and record; FOPEN opens any extent** -> [D-FCBEXTENT](todo/open/D-FCBEXTENT.md) <!-- item:open/D-FCBEXTENT -->
 - [ ] **D-FSIZERS — FSIZE leaves the FCB's +14; both references clear it (and keep +15)** -> [D-FSIZERS](todo/open/D-FSIZERS.md) <!-- item:open/D-FSIZERS -->
@@ -122,7 +120,6 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [ ] **D-DSKFMTREGS — DSKFMT returns other working registers than the CF-3300's (the disks are the same)** -> [D-DSKFMTREGS](todo/open/D-DSKFMTREGS.md) <!-- item:open/D-DSKFMTREGS -->
 - [ ] **D-DSKCHGTIME — DSKCHG's unchanged window is about 3 s here, under 2 s on the reference** -> [D-DSKCHGTIME](todo/open/D-DSKCHGTIME.md) <!-- item:open/D-DSKCHGTIME -->
 - [ ] **D-DSKCHGREGS — DSKCHG's unknown answer returns working values; the reference returns the media byte** -> [D-DSKCHGREGS](todo/open/D-DSKCHGREGS.md) <!-- item:open/D-DSKCHGREGS -->
-- [ ] **D-PHYDIOGEOM — A $FF disk has 80 tracks in zerobas's DSKIO; the reference's has 40** -> [D-PHYDIOGEOM](todo/open/D-PHYDIOGEOM.md) <!-- item:open/D-PHYDIOGEOM -->
 - [ ] **D-SCANKSKIP — A SCANR that ends in its skip keeps K; zerobas stores the skip's HL 0** -> [D-SCANKSKIP](todo/open/D-SCANKSKIP.md) <!-- item:open/D-SCANKSKIP -->
 - [ ] **D-TAPEPHASE — Our tape cycles start high; the VG-8020's start low (the signal is inverted)** -> [D-TAPEPHASE](todo/open/D-TAPEPHASE.md) <!-- item:open/D-TAPEPHASE -->
 - [ ] **D-TAPOUTEI — TAPOUT leaves interrupts off; the references keep the entry state** -> [D-TAPOUTEI](todo/open/D-TAPOUTEI.md) <!-- item:open/D-TAPOUTEI -->
@@ -222,8 +219,11 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [ ] **Standing budget: spend up to 20 B of main page 1 on a measured divergence without asking** -> [X-STANDING-BUDGET-JOOST-2026-09-09](todo/open/X-STANDING-BUDGET-JOOST-2026-09-09.md) <!-- item:open/X-STANDING-BUDGET-JOOST-2026-09-09 -->
 - [ ] **The negative-EXP deviation is wider than §12.9 recorded, and it is deliberate** -> [X-THE-NEGATIVE-EXP-DEVIATION-IS-WIDER](todo/open/X-THE-NEGATIVE-EXP-DEVIATION-IS-WIDER.md) <!-- item:open/X-THE-NEGATIVE-EXP-DEVIATION-IS-WIDER -->
 
-## Done (231)
+## Done (234)
 
+- [x] **D-PHYDIOREGS — PHYDIO / DSKIO return other F, C, DE and HL on zerobas** -> [D-PHYDIOREGS](todo/done/D-PHYDIOREGS.md) <!-- item:done/D-PHYDIOREGS -->
+- [x] **D-PHYDIOB0 — PHYDIO with B 0 transfers nothing on zerobas; the reference reads 256 sectors** -> [D-PHYDIOB0](todo/done/D-PHYDIOB0.md) <!-- item:done/D-PHYDIOB0 -->
+- [x] **D-PHYDIOGEOM — A $FF disk has 80 tracks in zerobas's DSKIO; the reference's has 40** -> [D-PHYDIOGEOM](todo/done/D-PHYDIOGEOM.md) <!-- item:done/D-PHYDIOGEOM -->
 - [x] **D-CFNODISKHIMEM — The CF-3300 with our disk ROM and no disk keeps HIMEM $F380; its own ROM lowers it** -> [D-CFNODISKHIMEM](todo/done/D-CFNODISKHIMEM.md) <!-- item:done/D-CFNODISKHIMEM -->
 - [x] **D-COMMAND111 — Run the MSX-DOS session suites with COMMAND.COM 1.11 too, beside 1.08** -> [D-COMMAND111](todo/done/D-COMMAND111.md) <!-- item:done/D-COMMAND111 -->
 - [x] **D-ATLASQUOTES — The RAM atlas's file-statement keys were never typed: a bare " ends the Tcl string** -> [D-ATLASQUOTES](todo/done/D-ATLASQUOTES.md) <!-- item:done/D-ATLASQUOTES -->

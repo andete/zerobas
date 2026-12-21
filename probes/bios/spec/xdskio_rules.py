@@ -3,9 +3,9 @@
 # SPDX-License-Identifier: BSD-2-Clause
 """docs/disk/DSKIO.md's EXECUTABLE RULES (docs/spec-method.md §3a): the disk ROM's DSKIO ($4010) called DIRECTLY
 (CALSLT into the interface's slot), from the XDSKIO1 probe -- XDSK1's eleven PHYDIO cases (probes/bios/spec/xdsk1.asm)
-with the call replaced -- on the disk row (evidence/XDSKIO1_run1.out, the VG-8020 + NMS 1200) and the CF-3300 row
-(XDSKIO1_run2.out). The expected values are the SAME reference's answers to the same inputs through PHYDIO ($0144):
-XDSK1_run2.out (the VG-8020 + NMS 1200, docs/bios/PHYDIO.md's round 1) and XDSK1_cf3300.out (the CF-3300)."""
+with the call replaced -- on the disk row (evidence/XDSKIO1_run1221.out, the VG-8020 + NMS 1200) and the CF-3300 row
+(XDSKIO1_cf1221.out). The expected values are the SAME reference's answers to the same inputs through PHYDIO ($0144):
+XDSK1_run1221.out (the VG-8020 + NMS 1200, docs/bios/PHYDIO.md's round 1) and XDSK1_cf3300.out (the CF-3300)."""
 import os
 import re
 import sys
@@ -23,13 +23,15 @@ CASE = re.compile(r";\s+(\d\d): (.*?): A (\d), F \$([0-9A-F]{2}), B (\d+), C \$(
 OUTS = ["a", "f", "b", "c", "de", "hl", "iff", "sum", "b0", "b512"]
 OUTPUTS = {"XI": OUTS, "XI2": OUTS, "XT": ["drvtbl", "hphyd"]}
 # per round: (the probe, its source tag, [(row tag, DSKIO run, the section's row name, PHYDIO run, its row name)])
+# C: the CF-3300, the row zerobas's disk build is judged on (it follows the CF-3300 where the interfaces part: C $3C
+# after a good transfer where the NMS 1200 gives $32). D (the VG-8020 + NMS 1200) is reference-only, as N.
 # N: the NMS 8250's built-in drive (MSX2, the Philips-style FDC; D-DISKFORCBIOS (b), 2026-11-22) -- a third
 # interface, asking which rules are the interface's and which every DSKIO keeps.
-ROUNDS = [("xdskio1.asm", "XI", [("D", "XDSKIO1_run1.out", "disk", "XDSK1_run2.out", "disk"),
-                                 ("C", "XDSKIO1_run2.out", "cf3300", "XDSK1_cf3300.out", "cf3300"),
+ROUNDS = [("xdskio1.asm", "XI", [("D", "XDSKIO1_run1221.out", "disk", "XDSK1_run1221.out", "disk"),
+                                 ("C", "XDSKIO1_cf1221.out", "cf3300", "XDSK1_cf3300.out", "cf3300"),
                                  ("N", "XDSKIO1_run3.out", "nms8250", "XDSK1_nms8250.out", "nms8250")]),
-          ("xdskio2.asm", "XI2", [("D", "XDSKIO2_run1.out", "disk", "XDSKIO2P_run1.out", "disk"),
-                                   ("C", "XDSKIO2_run2.out", "cf3300", "XDSKIO2P_run2.out", "cf3300"),
+          ("xdskio2.asm", "XI2", [("D", "XDSKIO2_run1221.out", "disk", "XDSKIO2P_run1221.out", "disk"),
+                                   ("C", "XDSKIO2_cf1221.out", "cf3300", "XDSKIO2P_cf1221.out", "cf3300"),
                                    ("N", "XDSKIO2_run3.out", "nms8250", "XDSKIO2P_run3.out", "nms8250")])]
 
 
@@ -60,7 +62,7 @@ def cases():
             for who, key in (("ref", "ref"), ("zb", "ours")):
                 b = _recs(sec, key, len(rows))
                 for i, (num, title, a, f, bb, c, de, hl, ei, kind) in enumerate(rows):
-                    d[who].append(NS(src=stag, id=f"{stag} {tag}{num}", row=tag, ref_only=(tag == "N"), num=int(num), title=title,
+                    d[who].append(NS(src=stag, id=f"{stag} {tag}{num}", row=tag, ref_only=(tag in "DN"), num=int(num), title=title,
                                      bin=int(bb), hlin=int(hl, 16), phy=_vals(phy[REC * i: REC * (i + 1)]),
                                      **_vals(b[REC * i: REC * (i + 1)])))
     t = drvtbl_cases()

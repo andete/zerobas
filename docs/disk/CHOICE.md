@@ -24,7 +24,7 @@ Called with CALSLT into the disk interface's slot:
   $28, BC $0022, HL $F1C1 in every case measured) are recorded, not checked -- declared by interface.
 
 zerobas's CHOICE answers a page-1 pointer and keeps the rest; its MTOFF answers as the CF-3300's (its
-disk ROM is a CF-3300-style interface). Only the set-up read's working registers differ (D-PHYDIOREGS).
+disk ROM is a CF-3300-style interface), and so does the set-up read since D-PHYDIOREGS.
 
 **A third interface.** On the NMS 8250's built-in drive (rows N, evidence/XCHOICE1_run3.out,
 XCHOICE2_run3.out) CHOICE answers as on the others (HL a pointer into the disk ROM, AF / BC / DE kept), MTOFF
@@ -82,7 +82,7 @@ Declared UNSTABLE on the reference itself (1 cases: XH2 N03): b, c, de, hl, iff 
 
 | TODO item | rules zerobas fails |
 |---|---|
-| **D-PHYDIOREGS** (the set-up read's working F and HL; B and DE agree) | R-CH-READ |
+| none (D-PHYDIOREGS, the set-up read's registers, fixed 2026-12-21) | -- |
 
 ## On later generations (MSX2, MSX2+)
 

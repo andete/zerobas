@@ -182,6 +182,19 @@ ff_endslot:
                 call    ff_slot
                 call    dl_here             ; the search stopped at the end mark
                 jp      ff_endmark
+; db_more -- dxe_go's second run of 128 (DE + 128, the entry C and direction), or the first run's failure (db_fail).
+db_more:
+                jp      c, db_fail
+                ld      a, 128
+                add     a, e
+                ld      e, a
+                adc     a, d
+                sub     e
+                ld      d, a                ; DE + 128
+                pop     bc
+                ld      b, 128
+                pop     af
+                jp      dskio               ; its B left is the whole count's
                 ds      $4720 - $, $00      ; pad up to the canonical entry
 k_4720:         jp      wrabs_body          ; $4720: BDOS $30 WRABS canonical entry
 ; rnd_parse's float half.

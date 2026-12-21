@@ -726,7 +726,23 @@ bdd_drop:                                   ; drop the saved inputs, nothing els
                 inc     sp
                 inc     sp
                 ret
-
+; dxe_go -- dskio_ext's last step. B 0 counts as 256, as on both references (the count runs down from 0 in 8 bits:
+; one sector read from 1439, then error 2 with B $FF): two runs of 128, the second from DE + 128 with the same HL
+; (128 x 512 is 64 KB). Our own engine calls dskio directly, where B 0 transfers nothing.
+; Evidence: evidence/XDSK1_cf3300.out (case 04), docs/bios/PHYDIO.md R-PD-PAST.
+dxe_go:
+                inc     b
+                dec     b                   ; (the carry, the direction, kept)
+                jp      nz, dskio
+                push    af
+                push    bc
+                push    de
+                push    hl
+                ld      b, 128
+                call    dskio
+                pop     hl
+                pop     de
+                jp      db_more
                 ds      $7FC0 - $, $00      ; FDC_WIN_HI: skip OVER the dead FDC window
 ; fw_done -- fren_wild's end (disk/kernel.asm): [idx][cnt] and the frame dropped; A =
 ; $FF when nothing was renamed, else 0.

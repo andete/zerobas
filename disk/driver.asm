@@ -602,6 +602,24 @@ fgr_fail:
 fmt_key:
                 ld      hl,(FDC_DEST)
                 jp      (hl)
+; dp_out -- dskio_phy's tail: D = A, the entry HL advanced to the last sector attempted, the entry A / F in DE.
+dp_out:
+                ld      d, a
+                ld      a, h
+                sub     b                   ; the count less B
+                bit     0, e                ; the carry, in the F to return
+                jr      nz, dp_hl
+                dec     a
+dp_hl:
+                add     a, a                ; 512 x (attempted - 1), its high byte
+                push    de
+                pop     hl                  ; HL = the A / F to return
+                pop     de                  ; DE = the entry A / F
+                ex      (sp), hl            ; HL = the entry HL
+                add     a, h
+                ld      h, a
+                pop     af
+                ret
 ; --- MSX-DOS-1 kernel FCLOSE-finaliser entry: $456F (disk/docs/bdos/FCLOSE.md, Kernel entry) ---
 ; The RAM kernel implements the FCB write tier (FMAKE/WRSEQ/FCLOSE) itself and calls three
 ; page-1 canonical worker entries for it. This one, the FCLOSE finaliser, runs our own

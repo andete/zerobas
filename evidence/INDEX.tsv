@@ -1465,7 +1465,7 @@ evidence/CASTRACE_LEAD_run4.out	fbeed94545fe	evidence/castrace_lead.py			inferre
 evidence/CB_knife.out	3bede087ec4e				unknown	
 evidence/CB_run2.out	3bede087ec4e				unknown	
 evidence/CFNODISK_run.out	bbc989d7e14a	openMSX, no disk: National_CF-3300 and National_CF-3300_ZEROBASDISK; Tcl reads $F323-$F326 (DISKVE, BREAKV), HIMEM,			stated	file
-evidence/CHKRAMKEEP_run.out		probes/disk/chkramkeep.tcl	(DISK=0); then CF-3300 and the repack machine with -diska Fdd21.dsk (DISK=1)		stated	file
+evidence/CHKRAMKEEP_run.out	96c68a2926ca	probes/disk/chkramkeep.tcl	(DISK=0); then CF-3300 and the repack machine with -diska Fdd21.dsk (DISK=1)		stated	file
 evidence/CK_run1.out	29c6bd334ff4				unknown	
 evidence/CK_run2.out	29c6bd334ff4				unknown	
 evidence/CK_run3.out	29c6bd334ff4				unknown	
@@ -1657,7 +1657,7 @@ evidence/SMX_d3_400b.out	4eb6be1bf26d	build_dosl_disk.py			stated	file
 evidence/SMX_knife.out	4eb6be1bf26d				unknown	
 evidence/STRPTR_run1.out	43fcb49d71b3				unknown	
 evidence/SW_run1.out	2ea04302bfe3				unknown	
-evidence/TIMIRERUN_run.out		probes/disk/timirerun.tcl	(ZB=1 on the repack machine)		stated	file
+evidence/TIMIRERUN_run.out	96c68a2926ca	probes/disk/timirerun.tcl	(ZB=1 on the repack machine)		stated	file
 evidence/WPCOPY_screens1.out	f839d9a8941c	(a copy of an MSX-DOS 1 disk with AUTOEXEC.BAT = "MODE 32 / COPY AUTOEXEC.BAT X.TXT / VER", made read-only)		both	stated	file
 evidence/WPCOPY_screens2.out	58079a1e20f8	(a copy of an MSX-DOS 1 disk with AUTOEXEC.BAT = "MODE 32 / COPY AUTOEXEC.BAT X.TXT / VER", made read-only)		ours	stated	file
 evidence/WRRND_fdc.out	dcc8889702c2	evidence/wrrnd_fdc_trace.py	--dos-disk <an MSX-DOS 1 disk> --machine National_CF-3300	National_CF-3300,National_CF-3300_ZEROBASDISK	stated	file
@@ -1809,36 +1809,53 @@ evidence/XDFMT2_run1.out	ef5e9cb34bf6				unknown
 evidence/XDFMT3_run1.out	99e34be703a2				unknown	
 evidence/XDFMT3_run2.out	9e9ccbd39b53				unknown	
 evidence/XDRVTBL_run1.out	2100fd867b9b				unknown	
-evidence/XDSK1_cf3300.out	58f9bf139587				unknown	
+evidence/XDSK1_cf3300.out	58f9bf139587	probes/bios/biosl_run.py	probes/bios/spec/xdsk1.asm --row cf3300	National_CF-3300,C-BIOS_MSX1_EU_REPACK_DISK	stated	file
 evidence/XDSK1_nms8250.out	77d3567ab770				unknown	
 evidence/XDSK1_run1203.out	b676406cebae				unknown	
+evidence/XDSK1_run1221.out		probes/bios/biosl_run.py	probes/bios/spec/xdsk1.asm --row both	Philips_VG_8020,C-BIOS_MSX1_EU_REPACK_NODISK,Philips_VG_8020_NMS1200,C-BIOS_MSX1_EU_REPACK_DISK	stated	file
 evidence/XDSK1_run2.out	bdc7b881c196				unknown	
+evidence/XDSK2_cf3300.out		probes/bios/biosl_run.py	probes/bios/spec/xdsk2.asm --row cf3300	National_CF-3300,C-BIOS_MSX1_EU_REPACK_DISK	stated	file
 evidence/XDSK2_nms8250.out	77d3567ab770				unknown	
 evidence/XDSK2_run1.out	bdc7b881c196				unknown	
 evidence/XDSK2_run1203.out	b676406cebae				unknown	
+evidence/XDSK2_run1221.out		probes/bios/biosl_run.py	probes/bios/spec/xdsk2.asm --row both	Philips_VG_8020,C-BIOS_MSX1_EU_REPACK_NODISK,Philips_VG_8020_NMS1200,C-BIOS_MSX1_EU_REPACK_DISK	stated	file
+evidence/XDSK3_cf3300.out		probes/bios/biosl_run.py	probes/bios/spec/xdsk3.asm --row cf3300	National_CF-3300,C-BIOS_MSX1_EU_REPACK_DISK	stated	file
 evidence/XDSK3_nms8250.out	77d3567ab770				unknown	
 evidence/XDSK3_nms8250_b.out	77d3567ab770				unknown	
 evidence/XDSK3_run1.out	f6ccb87cc3ed				unknown	
 evidence/XDSK3_run1203.out	b676406cebae				unknown	
+evidence/XDSK3_run1221.out		probes/bios/biosl_run.py	probes/bios/spec/xdsk3.asm --row both	Philips_VG_8020,C-BIOS_MSX1_EU_REPACK_NODISK,Philips_VG_8020_NMS1200,C-BIOS_MSX1_EU_REPACK_DISK	stated	file
 evidence/XDSK3_run2.out	f6ccb87cc3ed				unknown	
+evidence/XDSK4_cf3300.out		probes/bios/biosl_run.py	probes/bios/spec/xdsk4.asm --row cf3300	National_CF-3300,C-BIOS_MSX1_EU_REPACK_DISK	stated	file
 evidence/XDSK4_nms8250.out	77d3567ab770				unknown	
 evidence/XDSK4_run1.out	9d4b2d060d7a				unknown	
 evidence/XDSK4_run1203.out	b676406cebae				unknown	
+evidence/XDSK4_run1221.out		probes/bios/biosl_run.py	probes/bios/spec/xdsk4.asm --row both	Philips_VG_8020,C-BIOS_MSX1_EU_REPACK_NODISK,Philips_VG_8020_NMS1200,C-BIOS_MSX1_EU_REPACK_DISK	stated	file
+evidence/XDSK5_cf3300.out		probes/bios/biosl_run.py	probes/bios/spec/xdsk5.asm --row cf3300	National_CF-3300,C-BIOS_MSX1_EU_REPACK_DISK	stated	file
 evidence/XDSK5_nms8250.out	77d3567ab770				unknown	
 evidence/XDSK5_run1.out	f5b62e04bbf1				unknown	
 evidence/XDSK5_run1203.out	b676406cebae				unknown	
+evidence/XDSK5_run1221.out		probes/bios/biosl_run.py	probes/bios/spec/xdsk5.asm --row both	Philips_VG_8020,C-BIOS_MSX1_EU_REPACK_NODISK,Philips_VG_8020_NMS1200,C-BIOS_MSX1_EU_REPACK_DISK	stated	file
 evidence/XDSK5_run2.out	f5b62e04bbf1				unknown	
+evidence/XDSK6_cf3300.out		probes/bios/biosl_run.py	probes/bios/spec/xdsk6.asm --row cf3300	National_CF-3300,C-BIOS_MSX1_EU_REPACK_DISK	stated	file
 evidence/XDSK6_nms8250.out	77d3567ab770				unknown	
 evidence/XDSK6_run1.out	6a5788ca2d95				unknown	
 evidence/XDSK6_run1203.out	b676406cebae				unknown	
+evidence/XDSK6_run1221.out		probes/bios/biosl_run.py	probes/bios/spec/xdsk6.asm --row both	Philips_VG_8020,C-BIOS_MSX1_EU_REPACK_NODISK,Philips_VG_8020_NMS1200,C-BIOS_MSX1_EU_REPACK_DISK	stated	file
 evidence/XDSK6_wrap.out	939532d29355				unknown	
+evidence/XDSKIO1_cf1221.out		probes/bios/biosl_run.py	probes/bios/spec/xdskio1.asm --row cf3300	National_CF-3300,C-BIOS_MSX1_EU_REPACK_DISK	stated	file
 evidence/XDSKIO1_run1.out	58f9bf139587				unknown	
+evidence/XDSKIO1_run1221.out		probes/bios/biosl_run.py	probes/bios/spec/xdskio1.asm --row both	Philips_VG_8020,C-BIOS_MSX1_EU_REPACK_NODISK,Philips_VG_8020_NMS1200,C-BIOS_MSX1_EU_REPACK_DISK	stated	file
 evidence/XDSKIO1_run2.out	58f9bf139587				unknown	
 evidence/XDSKIO1_run3.out	77d3567ab770				unknown	
+evidence/XDSKIO2P_cf1221.out		probes/bios/biosl_run.py	probes/bios/spec/xdskio2p.asm --row cf3300	National_CF-3300,C-BIOS_MSX1_EU_REPACK_DISK	stated	file
 evidence/XDSKIO2P_run1.out	474edce9e86d				unknown	
+evidence/XDSKIO2P_run1221.out		probes/bios/biosl_run.py	probes/bios/spec/xdskio2p.asm --row both	Philips_VG_8020,C-BIOS_MSX1_EU_REPACK_NODISK,Philips_VG_8020_NMS1200,C-BIOS_MSX1_EU_REPACK_DISK	stated	file
 evidence/XDSKIO2P_run2.out	474edce9e86d				unknown	
 evidence/XDSKIO2P_run3.out	77d3567ab770				unknown	
+evidence/XDSKIO2_cf1221.out		probes/bios/biosl_run.py	probes/bios/spec/xdskio2.asm --row cf3300	National_CF-3300,C-BIOS_MSX1_EU_REPACK_DISK	stated	file
 evidence/XDSKIO2_run1.out	474edce9e86d				unknown	
+evidence/XDSKIO2_run1221.out		probes/bios/biosl_run.py	probes/bios/spec/xdskio2.asm --row both	Philips_VG_8020,C-BIOS_MSX1_EU_REPACK_NODISK,Philips_VG_8020_NMS1200,C-BIOS_MSX1_EU_REPACK_DISK	stated	file
 evidence/XDSKIO2_run2.out	474edce9e86d				unknown	
 evidence/XDSKIO2_run3.out	77d3567ab770				unknown	
 evidence/XE2_ign_stock.out	457a2efb3b52				unknown	

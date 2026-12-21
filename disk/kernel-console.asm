@@ -458,6 +458,25 @@ bm_zero:
                 ret                         ; (Z / P set, F $44) as the CF-3300; $31, $40, $5F,
                                             ; $6F (DOS 2's _DOSVER), $7F, $FF all measured
                                             ; Evidence: evidence/AE_f37d_high.out.
+; dp_err -- dskio_phy's F for a failure code A: 2 (past the disk) $41, 8 (a write past it) $11, 12 (a media byte
+; not taken) $89, as both references. A write past the disk also leaves B = the count as entered (H), as the
+; CF-3300 does after writing the sectors before the end (the VG-8020's NMS 1200 leaves the sectors not written).
+; The other codes were not measured: the carry alone. Out: E = F.
+dp_err:
+                ld      e, $41
+                cp      2
+                ret     z
+                ld      e, $11
+                cp      8
+                jr      nz, dpe_12
+                ld      b, h
+                ret
+dpe_12:
+                ld      e, $89
+                cp      12
+                ret     z
+                ld      e, $01
+                ret
                 ds      $543C - $, $00  ; entry at $543C
 k_543C:
                 jp      const_body      ; $543C: BDOS $0B CONST canonical entry

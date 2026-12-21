@@ -18,7 +18,7 @@ against the shipped IPS) is [`../docs/cbios-repack-provenance.md`](../docs/cbios
   keeps that branch fast-forward only). Rebased 2026-11-22 (D-CBIOS032) from tag `v0.31` onto fff98e8, and
   2026-11-23 (D-CBIOSC0C0) onto c0c0b31.
 - Stock `cbios_main_msx1_eu.rom` sha1 `e21fc321623187ee101feaa57b9dd5206b9e1f44`
-- Repacked (the nine patches below, in order): sha1 `7c1e0ae4d2e907ca0ebaa012cb9b47c2c650b3fd`; the logo ROM built
+- Repacked (the ten patches below, in order): sha1 `39f4ba3b75aef63c53c309361dc70ade12414a93`; the logo ROM built
   with it (`cbios_logo_msx1.rom`, shipped in place of the stock one): sha1 `41bb59ac438ee04b84fbba1d4d374f0c9be85085`
   (tools/build_repacked_cbios.py pins both)
 
@@ -46,6 +46,7 @@ Applied **in order** by [`tools/build_repacked_cbios.py`](../tools/build_repacke
 | 7 | `traps-bios.patch` | BASIC's interrupt traps the reference's way, in `keyint` where C-BIOS had `TODO: Check sprite collision, Update INTCNT`: SPRITE (entry 11) in every frame STATFL has the collision bit, INTERVAL (entry 17) when INTCNT runs out (INTCNT counts every frame and starts over from INTVAL), STRIG 0-4 (entries 12-16) on a trigger's press edge in TRGFLG, each through `trap_event`, the rule `put_key_fnk` already had (bit 0 set -> bit 2; bit 1 also clear -> ONGSBF := 1), which the KEY trap now shares. Measured on the VG-8020, work-area RAM only (zerobas evidence/AE_trapref.out .. AE_trapref3.out). BASIC then writes no hook: H.TIMI stays free for extensions. +63 B before the font pad. |
 | 8 | `chget-cursor.patch` | CHGET shows the cursor while it waits when CSRSW = 0, and not when CSRSW = 1, as the National CF-3300 does (zerobas evidence/DOSCURSOR_*.out: MSX-DOS's prompts, and BASIC's `DEFUSR=159` / `USR` with CSRSW 0 and 1; work area and VRAM only). The wait moves into `chget_key` at the end of the pad before `$0D01`, which the islands leave free; CHGET itself gets 11 B shorter. The cursor is chput's own (`chput_draw_cursor` / `chput_undraw_cursor`: its show / hide past the CSRSW = 1 test). |
 | 9 | `chkram-keep.patch` | The boot's RAM probe (`chkram`) gives every byte it tests its own value back: it stores the byte's complement (every bit must flip), compares, and stores the complement again. C-BIOS's left `$F0` at the start of every RAM page; the National CF-3300 and Philips VG-8020 leave RAM as it powered up (zerobas evidence/CHKRAMKEEP_run.out, work-area RAM only). A disk boot loader that runs up through the empty RAM below its code (Fdd21.dsk: each `$FF` is RST `$38`) hit the `$F0` at `$8100`, a RET P, and reset. 3 B shorter. |
+| 10 | `phydio-keep-hl.patch` | PHYDIO (`$0144`) saves HL around its `H.PHYD` call and returns it as entered, as the National CF-3300 and Philips VG-8020 do. Their disk ROM's DSKIO, called directly at `$4010`, returns HL at the last sector it attempted (the buffer + 512 x (sectors attempted - 1)); PHYDIO hands back the caller's HL (zerobas docs/disk/DSKIO.md R-DI-HL, docs/bios/PHYDIO.md). 2 B longer. |
 
 zerobas overlays a few more bytes at merge time (tools/build_mainrom.py PATCH_SPEC, guarded by C-BIOS's own
 labels): the RST $08 / $10 / $18 / $28 vectors and ISCNTC / CKCNTC / ISFLIO / OUTDLP / CALBAS / SETC's slots point at
@@ -57,9 +58,9 @@ zerobas's bodies, `dadd_slot` ($269A) jumps to zerobas's DADD, and CHPUT's TTYPO
 ```sh
 git -C ~/projects/cbios worktree add /tmp/cbios-repro c0c0b31
 cd /tmp/cbios-repro
-for p in eu-drop-statements eu-drop-dead-strings dead-bodies-main callf-frame banner-in-logo dadd-slot traps-bios chget-cursor chkram-keep; do
+for p in eu-drop-statements eu-drop-dead-strings dead-bodies-main callf-frame banner-in-logo dadd-slot traps-bios chget-cursor chkram-keep phydio-keep-hl; do
   git apply /path/to/zerobas/cbios-repack/$p.patch
 done
 make derived/bin/cbios_main_msx1_eu.rom derived/bin/cbios_logo_msx1.rom
-shasum derived/bin/cbios_main_msx1_eu.rom derived/bin/cbios_logo_msx1.rom   # -> 7c1e0ae4d2..., 41bb59ac43...
+shasum derived/bin/cbios_main_msx1_eu.rom derived/bin/cbios_logo_msx1.rom   # -> 39f4ba3b75..., 41bb59ac43...
 ```

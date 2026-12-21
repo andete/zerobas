@@ -28,8 +28,9 @@ A program finds the interface through DRVTBL ($FB21 the drive count, $FB22 the s
 interface both say so (DRVTBL 0, H.PHYD a bare RET), whatever cartridge is plugged in; with one, $FB22 is the
 slot H.PHYD calls.
 
-zerobas's DSKIO does what its PHYDIO does: the transfer agrees with the references except past the end
-(D-PHYDIOPAST, D-PHYDIOB0); its working registers, HL included, differ (D-PHYDIOREGS).
+zerobas's DSKIO answers as the CF-3300's does, registers and HL included, and its PHYDIO hands HL back as
+entered (a C-BIOS repack patch, `cbios-repack/phydio-keep-hl.patch`). Where the two interfaces part (C $3C after a
+good transfer on the CF-3300, $32 on the NMS 1200) zerobas follows the CF-3300.
 
 **A third interface.** Every rule here holds on the NMS 8250's built-in drive too (MSX2, the Philips-style FDC;
 rows N, evidence/XDSKIO1_run3.out, XDSKIO2_run3.out against its own PHYDIO, XDSK1_nms8250.out,
@@ -38,7 +39,17 @@ XDSKIO2P_run3.out): a direct DSKIO answers as that machine's PHYDIO does, whatev
 ## The specification
 
 References: the Philips VG-8020 with an NMS 1200 disk interface (row `D`) AND the National CF-3300
-(row `C`). Ours: zerobas's disk build.
+(row `C`). Ours: zerobas's disk build, judged on row `C`; rows `D` and `N` are reference-only (each rule is checked
+on them, zerobas is not judged there).
+
+**Re-run 2026-12-21** after D-PHYDIOREGS (the reference's readings are the same as the runs below; the tables are
+rendered from these): XDSKIO1 [`evidence/XDSKIO1_run1221.out`](../../evidence/XDSKIO1_run1221.out) (`--row both`)
+and [`evidence/XDSKIO1_cf1221.out`](../../evidence/XDSKIO1_cf1221.out) (`--row cf3300`), XDSKIO2
+[`evidence/XDSKIO2_run1221.out`](../../evidence/XDSKIO2_run1221.out),
+[`evidence/XDSKIO2_cf1221.out`](../../evidence/XDSKIO2_cf1221.out), XDSKIO2P
+[`evidence/XDSKIO2P_run1221.out`](../../evidence/XDSKIO2P_run1221.out),
+[`evidence/XDSKIO2P_cf1221.out`](../../evidence/XDSKIO2P_cf1221.out), and PHYDIO's round 1
+[`evidence/XDSK1_run1221.out`](../../evidence/XDSK1_run1221.out). Every CF-3300 run is ALL SAME.
 
 **Evidence.** **[XI rNN]**: case `NN` on row `r` of the XDSKIO1 probe -- run 1
 ([`evidence/XDSKIO1_run1.out`](../../evidence/XDSKIO1_run1.out), `--row both`: the disk section),
@@ -78,9 +89,9 @@ values.
 
 | rule | cases | reference | zerobas |
 |---|---|---|---|
-| **R-DI-SAME** Called directly (CALSLT to $4010 in the interface's slot) with PHYDIO's inputs -- A the drive, the carry write / read, B the count, C the media byte, DE the first sector, HL the buffer -- DSKIO does what PHYDIO ($0144) does on the same machine, case for case: A (the error code), the carry, B (the sectors NOT done: 0 after a whole transfer, the count left after an error), the interrupt state after, and every byte moved (the buffer's sum, +0 and +512) -- reads, a write, past the end, B 0, the media $F8, a buffer at $8000. PHYDIO is DSKIO behind H.PHYD; nothing on its way in changes the transfer. | 51 | ✓ | ✗ 10: XI D03, XI D04, XI D10, XI C03, XI C04, XI C10 … (+4) |
-| **R-DI-REGS** The rest of F, and C and DE, are PHYDIO's too on both references (working values, as PHYDIO leaves them on that machine). | 51 | ✓ | ✗ 34: XI D00, XI D01, XI D02, XI D03, XI D04, XI D05 … (+28) |
-| **R-DI-HL** HL is where the two differ: DSKIO returns HL = the address the LAST sector it attempted went (or was to go) into -- the buffer + 512 x (the sectors attempted - 1), a failed sector counting as attempted: B 3 read whole, + $400; B 3 from 1438 (two read, the third past the end), + $400; B 2 from past the end, + 0; B 0 from 1439 (one read, the second past), + $200; from $8000 and from $A401 alike. PHYDIO returns HL as entered. | 51 | ✓ | ✗ 26: XI D00, XI D01, XI D02, XI D04, XI D05, XI D06 … (+20) |
+| **R-DI-SAME** Called directly (CALSLT to $4010 in the interface's slot) with PHYDIO's inputs -- A the drive, the carry write / read, B the count, C the media byte, DE the first sector, HL the buffer -- DSKIO does what PHYDIO ($0144) does on the same machine, case for case: A (the error code), the carry, B (the sectors NOT done: 0 after a whole transfer, the count left after an error), the interrupt state after, and every byte moved (the buffer's sum, +0 and +512) -- reads, a write, past the end, B 0, the media $F8, a buffer at $8000. PHYDIO is DSKIO behind H.PHYD; nothing on its way in changes the transfer. | 51 | ✓ | ✓ |
+| **R-DI-REGS** The rest of F, and C and DE, are PHYDIO's too on both references (working values, as PHYDIO leaves them on that machine). | 51 | ✓ | ✓ |
+| **R-DI-HL** HL is where the two differ: DSKIO returns HL = the address the LAST sector it attempted went (or was to go) into -- the buffer + 512 x (the sectors attempted - 1), a failed sector counting as attempted: B 3 read whole, + $400; B 3 from 1438 (two read, the third past the end), + $400; B 2 from past the end, + 0; B 0 from 1439 (one read, the second past), + $200; from $8000 and from $A401 alike. PHYDIO returns HL as entered. | 51 | ✓ | ✓ |
 
 #### 2. Finding the interface
 
@@ -94,9 +105,7 @@ values.
 
 | TODO item | rules zerobas fails |
 |---|---|
-| **D-PHYDIOPAST** (a read past the last sector returns error 8, not 2) | R-DI-SAME |
-| **D-PHYDIOB0** (B 0 transfers nothing; the references read one sector, then B $FF) | R-DI-SAME |
-| **D-PHYDIOREGS** (other working F, C, DE and HL) | R-DI-REGS, R-DI-HL |
+| none: on row C every rule holds | -- |
 
 ## On later generations (MSX2, MSX2+)
 

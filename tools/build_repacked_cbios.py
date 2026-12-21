@@ -71,11 +71,14 @@ PATCHES = [
     # D-DISKRUN: chkram puts each probed byte back, as the CF-3300 and VG-8020 leave RAM as it powered up
     # (a disk boot loader, Fdd21.dsk, runs up through the empty RAM below its code: evidence/CHKRAMKEEP_run.out).
     os.path.join(REPO, "cbios-repack", "chkram-keep.patch"),
+    # D-PHYDIOREGS: PHYDIO returns HL as entered, as the CF-3300 and VG-8020 do, where their disk ROM's DSKIO
+    # called directly returns HL at the last sector attempted (docs/disk/DSKIO.md R-DI-HL, docs/bios/PHYDIO.md).
+    os.path.join(REPO, "cbios-repack", "phydio-keep-hl.patch"),
 ]
 
 PINNED_TAG = "c0c0b31"   # C-BIOS prepare-0.33 (not master; kept fast-forward only): fff98e8 + the four zerobas fixes
 PRISTINE_SHA1 = "e21fc321623187ee101feaa57b9dd5206b9e1f44"
-REPACKED_SHA1 = "7c1e0ae4d2e907ca0ebaa012cb9b47c2c650b3fd"   # c0c0b31 + 9 patches, 2026-12-20
+REPACKED_SHA1 = "39f4ba3b75aef63c53c309361dc70ade12414a93"   # c0c0b31 + 10 patches, 2026-12-21
 LOGO_SHA1 = "41bb59ac438ee04b84fbba1d4d374f0c9be85085"       # the logo ROM, the same 7 patches
 ROM_REL = os.path.join("derived", "bin", "cbios_main_msx1_eu.rom")
 LOGO_REL = os.path.join("derived", "bin", "cbios_logo_msx1.rom")

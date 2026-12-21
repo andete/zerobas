@@ -559,6 +559,17 @@ img_base:
                 ret     z
                 ld      de, FAT_IMG_B
                 ret
+; db_fail -- the first run of 128 failed: A the code, Cy, B = its sectors left + the second run's 128.
+db_fail:
+                ld      h, a
+                pop     de
+                pop     de                  ; the saved BC / AF dropped
+                ld      a, b
+                add     a, 128
+                ld      b, a
+                ld      a, h
+                scf
+                ret
                 ds      $5FE5 - $, $00
                 ret                     ; $5FE5: a kernel entry with no body: returns at once
 ; --- the RANDOM record writer (own code) ---

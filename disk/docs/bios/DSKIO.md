@@ -16,9 +16,9 @@ BIOS's PHYDIO goes through the hook H.PHYD to it, and the BDOS calls it for ever
 |---|---|---|
 | A | the drive: 0 = A: | 0 done · an error code |
 | carry | clear = read, set = write | clear done · set failed |
-| B | the number of sectors | the sectors **not** transferred (0 when all were) |
-| C | the media byte: the disk's format | — |
-| DE | the first sector | — |
+| B | the number of sectors (0 = 256) | the sectors **not** transferred (0 when all were) |
+| C | the media byte: the disk's format | $3C done · 0 failed (the NMS 1200: $32 done) |
+| DE | the first sector | the entry A and F |
 | HL | the buffer | the address the last sector attempted went to (see below) |
 
 ## Behaviour
@@ -34,7 +34,7 @@ sectors per track), then the side, then the sector.
 | $FC | 1 × 9 × 40 |
 | $FD | 2 × 9 × 40 |
 | $FE | 1 × 8 × 40 |
-| $FF | 2 × 8 × 40 |
+| $FF | 2 × 8 × 40 (80 on the CF-3300, and ours) |
 
 Sectors go in order across sides and tracks. A called directly, DSKIO answers exactly as PHYDIO does on the
 same machine, but for HL: DSKIO returns the buffer + 512 × (sectors attempted − 1), a failed sector
@@ -42,14 +42,15 @@ counting, where PHYDIO returns HL as entered. Interrupts are off after the call.
 
 ## Errors
 
-The carry is set, A holds the code, and B the sectors not transferred.
+The carry is set, A holds the code, B the sectors not transferred, and F is set by the code: $41 for 2, $11 for 8,
+$89 for 12. A good transfer leaves F $42.
 
 | Code | Meaning | When |
 |---|---|---|
 | 0 | write-protected | a write to a protected disk; nothing written |
 | 2 | not ready | no disk; a **read** of a sector that is not on the disk (past the end, or not found on its track: measured on the CF-3300) |
 | 4 | data error | the sector's CRC does not match |
-| 8 | record not found | a **write** of a sector that is not on the disk; the sectors before it are written |
+| 8 | record not found | a **write** of a sector that is not on the disk; the sectors before it are written (the CF-3300 then leaves B the count as asked, the NMS 1200 the sectors not written) |
 | 12 | other | a media byte below $F8; refused before any sector |
 
 A transfer whose last sector does not fit in 16 bits is refused before any sector with code 2, B as asked:
@@ -59,13 +60,15 @@ Under MSX-DOS these reach the program's disk-error handler (DISKVE).
 
 ## Our implementation
 
-`dskio_ext` in [disk/kernel-errtext.asm](../../kernel-errtext.asm) (the $4010 entry) and the driver in
-[disk/driver.asm](../../driver.asm): `dskio_next` per sector, `dr_err` for the error codes.
+`dskio_phy` in [disk/kernel-errtext.asm](../../kernel-errtext.asm) (the $4010 entry: the registers on the way out,
+with `dp_out` in [disk/driver.asm](../../driver.asm) and `dp_err` in
+[disk/kernel-console.asm](../../kernel-console.asm)) calls `dskio_ext` (the media and 16-bit checks; B 0 as two runs of
+128, `dxe_go` in [disk/runtime.asm](../../runtime.asm)) and the driver in [disk/driver.asm](../../driver.asm):
+`dskio_next` per sector, `dr_err` for the error codes. C-BIOS's PHYDIO keeps HL around the hook (a repack patch).
 
 ## Differences from the reference
 
-- B = 0: the references read 256 sectors; ours transfers nothing. Tracked as D-PHYDIOB0.
-- The working registers (F, HL and the rest) differ. Tracked as D-PHYDIOREGS.
+None: ours answers as the CF-3300's does in every measured case, registers included.
 
 ## Evidence
 

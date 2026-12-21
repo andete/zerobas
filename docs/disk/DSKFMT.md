@@ -67,7 +67,6 @@ first 4 bytes -- never the boot code, which comes from the disk ROM.
 | TODO item | rules zerobas fails |
 |---|---|
 | **D-DSKFMTREGS** (a format returns F $44 / $00, C $05 / $00, DE $0000 / $0100, HL $000E -- working values; a refusal F $89 (choices 0, $FF), $49 (5), $09 (6-8, $80), $0D ($81; the CF-3300's $87)) | R-DF-OKREGS, R-DF-BADF |
-| **D-PHYDIOREGS** (the read-back's F $44: PHYDIO's own difference) | R-DF-READBACK |
 
 ## On later generations (MSX2, MSX2+)
 

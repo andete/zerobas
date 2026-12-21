@@ -251,7 +251,7 @@ dxe_wrap:
                 pop     hl
                 jp      c, dxw_bad
                 pop     af
-                jp      dskio
+                jp      dxe_go
 ; ms_getp -- H.GETP. Contract: disk/docs/hooks/H.GETP.md.
 ms_getp:
                 dec     hl
@@ -1033,6 +1033,25 @@ dw_char:
                 or      a
                 jp      z, conout_body
                 jp      lstout_body
+; dskio_phy -- the $4010 DSKIO entry, and H.PHYD's through it: dskio_ext, then the registers the CF-3300's DSKIO
+; leaves (the VG-8020's NMS 1200 the same but C $32 on a good transfer). DE = the entry A / F; a good transfer A 0,
+; F $42, B 0, C $3C; a failure C 0, B the sectors not transferred, and F (and for a write past the disk B) by the
+; code (dp_err). HL = the buffer + 512 x (the sectors attempted - 1), a failed sector counting: the count less B,
+; plus the carry (docs/disk/DSKIO.md R-DI-HL; PHYDIO in the main BIOS keeps HL as entered).
+; Our own engine calls dskio directly and keeps its working registers.
+; Evidence: evidence/XDSK1_cf3300.out .. XDSK6_cf3300.out (all 73 cases the same), docs/bios/PHYDIO.md.
+dskio_phy:
+                push    hl
+                push    af
+                push    bc
+                call    dskio_ext           ; A = the code, Cy = failed, B = the sectors left
+                pop     hl                  ; H = the entry B (dp_err, dp_out)
+                ld      c, $3C
+                ld      e, $42
+                jp      nc, dp_out
+                ld      c, 0
+                call    dp_err
+                jp      dp_out
                 ds      $782B - $, $00
 ; --- contract bodies (stubs; filled in milestone 4; added as each veneer lands) ---
 ; k_47B2 -- faithful Random Block Read (tier2-m31-rdblk-randrecord-spec.md §3). The kernel's $27 RDBLK
