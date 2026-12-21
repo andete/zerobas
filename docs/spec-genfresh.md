@@ -53,7 +53,7 @@ than of a hand-written list:
 | artifact | before |
 |---|---|
 | `dist/zerobas-main-eu.ips` / `.bps` | covered (deliverable `main`) |
-| `tape/zerobas-tape-msx1.ips` / `.bps` | covered (deliverable `tape`) |
+| `tape/zerobas-tape-msx1.ips@b9fe47e1a` / `.bps` | covered (deliverable `tape`) |
 | `sub/basic-resident-abi.inc` | **not covered — and stale in HEAD** |
 | `sub/math-coeffs.inc` | not covered (fresh, as it happened) |
 
@@ -90,8 +90,8 @@ No synthetic plant was needed: the stale file *was* the red state.
 ```
 [main]   dist/zerobas-main-eu.ips        fresh in the tree and at HEAD (201df9c2, 23028 B)
 [main]   dist/zerobas-main-eu.bps        fresh in the tree and at HEAD (6c214dae, 23539 B)
-[tape]   tape/zerobas-tape-msx1.ips fresh in the tree and at HEAD (8e5e8140, 719 B)
-[tape]   tape/zerobas-tape-msx1.bps fresh in the tree and at HEAD (e01bdde6, 744 B)
+[tape]   tape/zerobas-tape-msx1.ips@b9fe47e1a fresh in the tree and at HEAD (8e5e8140, 719 B)
+[tape]   tape/zerobas-tape-msx1.bps@b9fe47e1a fresh in the tree and at HEAD (e01bdde6, 744 B)
 [abi]    FAIL sub/basic-resident-abi.inc: STALE IN THE LAST COMMIT.
 [coeffs] sub/math-coeffs.inc        fresh in the tree and at HEAD (ee9cc853, 22417 B)
 rc=1

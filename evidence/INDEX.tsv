@@ -966,7 +966,7 @@ evidence/AE_swcr_dos_fix_scr.out	5aaec1391e7c				unknown
 evidence/AE_sweeps_1204.out	7710d4ac02bc	probes/basic/basic_probe_clear.py			stated	file
 evidence/AE_sysvarwrites.out	427bce54c8ec	evidence/sysvarwrites_probe.py	> evidence/AE_sysvarwrites.out		stated	file
 evidence/AE_tapoutei.out	4e91832bfeca				unknown	
-evidence/AE_tapoutei_035.out		probes/bios/biosl_run.py	evidence/xtapei.asm --row nodisk	Philips_VG_8020,C-BIOS_MSX1_EU_REPACK_NODISK	stated	file
+evidence/AE_tapoutei_035.out	b9fe47e1a6c2	probes/bios/biosl_run.py	evidence/xtapei.asm --row nodisk	Philips_VG_8020,C-BIOS_MSX1_EU_REPACK_NODISK	stated	file
 evidence/AE_trall/b1text.out	23f4e97d2359				unknown	
 evidence/AE_trall/b2vdp.out	23f4e97d2359				unknown	
 evidence/AE_trall/b3int.out	23f4e97d2359				unknown	
@@ -4677,7 +4677,7 @@ evidence/tanbig_bisect.out	06c9da120848				unknown
 evidence/tanbig_model.py	b1aa6a99b6ed				n/a	
 evidence/tanbig_run.out	06c9da120848	tanbig_probe.py			inferred	cite:docs/TODO-done.md
 evidence/tanbig_signs.out	5d4f0867a454				unknown	
-evidence/tapdiff_break3.out	e3d4a1d9075e	probes/tape/bios_probe_tapdiff.py			inferred	cite:tape/tape.asm
+evidence/tapdiff_break3.out	e3d4a1d9075e				unknown	
 evidence/tapecorpus_bloadstk.out	24205b17f952				unknown	
 evidence/tapecorpus_clmlst.out	7fa701ffbb3b				unknown	
 evidence/tapecorpus_grpbase.out	646f97dd32a6				unknown	

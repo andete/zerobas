@@ -21,7 +21,7 @@ for m in ("Philips_VG_8020", "C-BIOS_MSX1_EU_REPACK_DISK"):
     tmp = tempfile.mkdtemp(prefix="cloadverr_")
     cas = os.path.join(tmp, "v_diff.cas")
     open(cas, "wb").write(V.build_cas_basic("V", V.prog(V.RAN)))
-    scr, _ = V.run_typed_scr(None, cas, V.type_prog(0x98) +
+    scr, _ = V.run_typed_scr(cas, V.type_prog(0x98) +
                              [(12.0, "CLOAD?"), (14.0, "\r"),
                               (34.0, 'PRINT "E";ERR'), (36.0, "\r")], cap_time=40.0)
     print(f"{m:28s} ...{scr[-120:].strip()}", flush=True)

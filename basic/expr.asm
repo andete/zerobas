@@ -1432,8 +1432,7 @@ ctl_get:
     IF I2_RESIDENT
 ; --- PDL(n) / PAD(n): analog input devices ------------------------------
 ; Evidence: docs/spec-basic-input-devices.md §9.
-; Thin wrappers over GTPDL ($00DE) / GTPAD ($00DB), which the zerobas-tape page-0
-; patch supplies. Placed here at the ev_f_ff tail because inserting them among
+; Thin wrappers over C-BIOS's GTPDL ($00DE) / GTPAD ($00DB). Placed here at the ev_f_ff tail because inserting them among
 ; the other bodies would split forward jr's. Entered with E = the range-checked
 ; index. Both BIOS entries are documented "Registers: All", so IX (the evaluator's
 ; token cursor) is guarded across the call, as STICK/STRIG do; and because that

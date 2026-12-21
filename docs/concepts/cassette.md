@@ -49,7 +49,7 @@ needs no setting. The MSX BIOS entries are `TAPION`
 (`&H00E1`, start reading and lock onto a leader), `TAPIN` (`&H00E4`, one
 byte), `TAPIOF` (`&H00E7`), `TAPOON` (`&H00EA`, start writing with a leader),
 `TAPOUT` (`&H00ED`), `TAPOOF` (`&H00F0`) and `STMOTR` (`&H00F3`)
-([spec-cassette.md](../../tape/docs/spec-cassette.md)).
+([spec-cassette.md](../archive/tape/docs/spec-cassette.md)).
 
 ### The motor
 
@@ -209,7 +209,7 @@ Not compared, or not measured:
   which that key no longer breaks. A short press reads the same on both.
 - **`SCREEN ,,,2`.** On the reference it copies the 2400-baud timing table
   into the work area's active cassette slots
-  ([spec-cassette.md](../../tape/docs/spec-cassette.md), Phase 3); zerobas's
+  ([spec-cassette.md](../archive/tape/docs/spec-cassette.md), Phase 3); zerobas's
   `SCREEN` checks the argument and otherwise ignores it. No row compares the
   rate of a save that follows.
 - **`LOAD "CAS:"` and a tokenised program.** Joost ruled on 2026-09-27 to keep
@@ -349,7 +349,7 @@ Not compared, or not measured:
 ## How zerobas does it
 
 The open C-BIOS stubs the cassette read and write entries; zerobas provides
-all seven in [tape/tape.asm](../../tape/tape.asm). `tapion` waits for a real
+all seven in [tape/tape.asm@b9fe47e1a](https://github.com/andete/zerobas/blob/b9fe47e1a6c2/tape/tape.asm). `tapion` waits for a real
 edge, skips the motor's spin-up noise, measures 16 leader half-periods and
 sets the 0/1 threshold (`LOWLIM`, `&HFCA4`) at 1.75 times the short one;
 then it skips one wave cycle and requires 64 more cycles in a row, each
@@ -436,5 +436,5 @@ openMSX:
   `make savetail-acceptance` — the option and tail errors on tape.
 - `make kwsweep` — `CLOAD` against a prepared tape and `CSAVE` onto a blank
   one, compared byte for byte; `make missing-acceptance` — `MOTOR`.
-- `make test` in `tape/` — the signal layer, written and read back at both
-  rates ([tape-regression.md](../../tape/docs/tape-regression.md)).
+- `make tapebios-acceptance` — the six cassette BIOS entries called directly, against
+  the VG-8020.

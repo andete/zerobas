@@ -8,7 +8,7 @@ project's own black-box oracle observations**. No disassembly consulted. See
 This is the implementer-facing artefact. It pins the **contracts** (register I/O,
 side effects, error semantics) for each entry point and records what the oracle has
 confirmed so far versus what still needs Phase 1+ signal capture. The implementation
-lives alongside this spec in the same component ([`../tape.asm`](../tape.asm)) — and
+lives alongside this spec in the same component ([`../tape.asm`](https://github.com/andete/zerobas/blob/b9fe47e1a6c2/tape/tape.asm)) — and
 this spec is itself a first-class deliverable: a clean-provenance behavioural
 reference for the seven entry points, usable independently of zerobas's code.
 
@@ -50,7 +50,7 @@ reference for the seven entry points, usable independently of zerobas's code.
   a short re-sync between header and data blocks. **Oracle-confirmed:** the long
   header is a continuous high-frequency tone (99.8% of half-periods in the capture).
 - **Block layout** (header + data, `0xD0`×10 binary file-type marker) is characterised
-  in the BASIC project's [`spec-bload-r.md`](../../basic/docs/spec-bload-r.md);
+  in the BASIC project's [`spec-bload-r.md`](../../../../basic/docs/spec-bload-r.md);
   this project owns the layer that turns those bytes into edges and back.
 
 ### Relevant work-area sysvars (addresses from MAP/TH; to wire up)
@@ -189,7 +189,7 @@ pairing). On the audio tape the block boundary is the leader tone — the 8-byte
 
 **Real-audio validation (first light).** Tested against genuine analog tape
 captures (a local tape directory, 2400-baud game tapes; catalogued by
-[`cassette-tool/cas_identify.py`](../cassette-tool/README.md)):
+[`cassette-tool/cas_identify.py`](../cassette-tool-README.md)):
 
 - ✅ The BIOS read path reads **both blocks of a real capture exactly** at 2400
   baud from real analog audio — header (`EA`×10 + `"hero  "`) *and* the data block
@@ -213,7 +213,7 @@ degradation-tolerance envelope in [`feasibility.md`](feasibility.md); and the
 host-side `cas_decode`/`cas_identify` limits the full-corpus scan surfaced
 (outlier-fragile baud auto-threshold; binary load/exec extraction that assumes
 the data block is adjacent to the header — see
-[`cassette-tool/README.md`](../cassette-tool/README.md)).
+[`cassette-tool/README.md`](../cassette-tool-README.md)).
 
 ## Provenance log
 
@@ -252,7 +252,7 @@ release.
 ## Determinism
 
 openMSX captures are deterministic per
-[`docs/openmsx-harness.md`](../../docs/openmsx-harness.md); with mounted tape
+[`docs/openmsx-harness.md`](../../../openmsx-harness.md); with mounted tape
 media the read/write paths run under throttle-off and are expected to reproduce
 byte-identically run to run — to be confirmed when Phase 1 capture exists.
 

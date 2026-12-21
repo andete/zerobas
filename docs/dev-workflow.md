@@ -161,7 +161,7 @@ alive.
 ## Build
 
 ```sh
-make            # build/disk.rom + build/sub.rom + tape/zerobas-tape-msx1.ips/.bps
+make            # build/disk.rom + build/sub.rom
 make disk       # just build/disk.rom
 make repack-main  # the main ROM, build/zerobas-main-eu.rom (C-BIOS from cbios/ + BASIC)
 make release    # make + the main ROM + the disk extension
@@ -172,8 +172,7 @@ make install    # make + make machines
 Build artifacts (the ROMs) land in the gitignored `build/` dir, never the repo
 root — so a stale copy can't linger where a probe or installer would pick it up.
 The main ROM builds from this tree alone: C-BIOS from zerobas's copy in `cbios/`
-(cbios/UPSTREAM, cbios-repack/README.md). The tape patch target still needs a stock
-C-BIOS ROM (auto-detected from openMSX, or `STOCK=<path>`).
+(cbios/UPSTREAM, cbios-repack/README.md).
 
 The openMSX machine configs are a separate `make machines` target, not part of
 `make`: they embed absolute paths to your openMSX ROMs + this repo, so they're an
@@ -400,7 +399,7 @@ probes/
   lib/cas_encode.py                      # build_cas() — make a .cas payload
   basic/basic_probe_*.py                 # differential + functional probes
   disk/disk_probe_*.py                   # zerobas-disk vs CF-3300 / MSX-DOS 1
-  tape/bios_probe_*.py                   # cbios-tape cassette path
+  tape/bios_probe_*.py                   # the cassette BIOS entries
 ```
 
 ### omsx_repl.py — the typing-free REPL driver (use for VRAM-scraping probes)

@@ -57,7 +57,7 @@ Four more, in the order asked:
 |---|---|
 | `docs/` | 189 |
 | `disk/docs/` | 72 |
-| `tape/docs/` | 9 |
+| `docs/archive/tape/docs/` | 9 |
 | `basic/docs/` | 8 |
 | | **278**, **85 912** lines |
 

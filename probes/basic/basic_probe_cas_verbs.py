@@ -28,10 +28,7 @@ cal_getbyte/cal_refill, cas_wbyte/cas_flush_block — so the tests prove the *wi
 
 Typed harness on the repack machine (C-BIOS_MSX1_EU_REPACK_DISK), which carries
 the merged main ROM in slot 0 and its own <CassettePort/>, so no cartridge is
-inserted. Until 2026-07-29 this ran the retired lean 16 KB cart as a `-cart` on
-C-BIOS_MSX1_EU_TAPE (docs/archive/spec-lean-retire-s3-gates.md); that rig is still
-selectable with --machine C-BIOS_MSX1_EU_TAPE + --cart, and is the only mode
-in which --cart means anything.
+inserted.
 """
 from __future__ import annotations
 
@@ -64,14 +61,8 @@ _zbs.path.insert(0, _zbo.path.join(_zbo.path.dirname(
 import omsx_preflight  # noqa: E402
 
 OMSX = omsx_preflight.find_omsx()
-MACHINE_TAPE = "C-BIOS_MSX1_EU_TAPE"
 # The zerobas side runs on the REPACK machine, which carries the merged main ROM
-# in slot 0 and ships its own <CassettePort/>. It used to be MACHINE_TAPE below --
-# stock C-BIOS plus the tape patch -- with the retired lean 16 KB cart inserted as
-# a cartridge (RETIRE THE LEAN 16 KB CART S3, docs/archive/spec-lean-retire-s3-gates.md).
-# MACHINE_TAPE is kept because it is still a real rig: stock BIOS + open cassette
-# stack, selectable via --machine / ZEROBAS_BASIC_MACHINE, and the only mode in
-# which a `-cart` is passed at all.
+# in slot 0 and ships its own <CassettePort/>.
 ZB_MACHINE = os.environ.get("ZEROBAS_BASIC_MACHINE") or "C-BIOS_MSX1_EU_REPACK_DISK"
 TXTBASE = 0x8001
 WITNESS = 0xD0FF
@@ -79,7 +70,7 @@ POISON = 0x11
 RAN = 0x99
 
 
-def run_typed(cart: str, cas_path: str, type_cmds: list[tuple[float, str]],
+def run_typed(cas_path: str, type_cmds: list[tuple[float, str]],
               cap_addr: int, cap_len: int,
               cap_time: float, timeout: float = 120.0,
               poison_witness: bool = False,
@@ -93,9 +84,8 @@ def run_typed(cart: str, cas_path: str, type_cmds: list[tuple[float, str]],
     (hex_at_cap_addr, witness_byte_or_None).
 
     machine defaults to ZB_MACHINE (the repack machine, which bakes in the merged
-    ROM as its slot-0 primary AND ships a <CassettePort/>, so `cart` is unused and
-    no `-cart` flag is passed -- only `-cassetteplayer`). Set it to MACHINE_TAPE to
-    run the stock-BIOS rig instead, which DOES need a `cart`.
+    ROM as its slot-0 primary AND ships a <CassettePort/>, so only
+    `-cassetteplayer` is passed).
     """
     out = tempfile.mktemp(suffix=".txt", prefix="casverb_")
     lines = [
@@ -127,10 +117,8 @@ def run_typed(cart: str, cas_path: str, type_cmds: list[tuple[float, str]],
     if os.path.exists(out):
         os.unlink(out)
     zb_machine = machine or ZB_MACHINE
-    cmd = [OMSX, "-machine", zb_machine]
-    if zb_machine == MACHINE_TAPE:
-        cmd += ["-cart", cart]          # stock-BIOS rig: the ROM IS the cartridge
-    cmd += ["-cassetteplayer", cas_path, "-script", tcl_path]
+    cmd = [OMSX, "-machine", zb_machine,
+           "-cassetteplayer", cas_path, "-script", tcl_path]
     proc = subprocess.Popen(omsx_preflight.guarded(cmd), stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
                             start_new_session=True)
     deadline = time.time() + timeout
@@ -154,30 +142,30 @@ def check(label: str, cond: bool, detail: str = "") -> bool:
     return cond
 
 
-def test_run_cas(cart: str, tmp: str) -> bool:
+def test_run_cas(tmp: str) -> bool:
     """RUN"CAS:" of a tokenised cassette program runs it (witness $D0FF -> $99)."""
     print('RUN"CAS:" (tokenised program):')
     prog = make_multiline_program([(10, f"POKE&H{WITNESS:04X},&H{RAN:02X}")], TXTBASE)
     cas = os.path.join(tmp, "run_tok.cas")
     open(cas, "wb").write(build_cas_basic("RUNT", prog))
-    _, wit = run_typed(cart, cas, [(6.0, 'RUN"CAS:"'), (8.0, "\r")],
+    _, wit = run_typed(cas, [(6.0, 'RUN"CAS:"'), (8.0, "\r")],
                        TXTBASE, 6, cap_time=34.0, poison_witness=True)
     return check(f'RUN"CAS:" ran tokenised program: (${WITNESS:04X})='
                  f'${wit if wit is not None else 0:02X} (expect ${RAN:02X})', wit == RAN)
 
 
-def test_run_cas_ascii(cart: str, tmp: str) -> bool:
+def test_run_cas_ascii(tmp: str) -> bool:
     """RUN"CAS:" of an ASCII ($EA) cassette program runs it too (3-way dispatch)."""
     print('RUN"CAS:" (ASCII program):')
     cas = os.path.join(tmp, "run_asc.cas")
     open(cas, "wb").write(build_ascii_cas("RUNA", [f"10 POKE&H{WITNESS:04X},&H{RAN:02X}"]))
-    _, wit = run_typed(cart, cas, [(6.0, 'RUN"CAS:"'), (8.0, "\r")],
+    _, wit = run_typed(cas, [(6.0, 'RUN"CAS:"'), (8.0, "\r")],
                        TXTBASE, 6, cap_time=34.0, poison_witness=True)
     return check(f'RUN"CAS:" ran ASCII program: (${WITNESS:04X})='
                  f'${wit if wit is not None else 0:02X} (expect ${RAN:02X})', wit == RAN)
 
 
-def test_merge_cas(cart: str, tmp: str) -> bool:
+def test_merge_cas(tmp: str) -> bool:
     """MERGE"CAS:" inserts an ASCII cassette line into the current program."""
     print('MERGE"CAS:" (insert line 20 into a typed 10+30 program):')
     cas = os.path.join(tmp, "merge.cas")
@@ -188,14 +176,14 @@ def test_merge_cas(cart: str, tmp: str) -> bool:
         (9.0,  "30 C=3"), (10.5, "\r"),
         (12.0, 'MERGE"CAS:"'), (14.0, "\r"),
     ]
-    mem, _ = run_typed(cart, cas, cmds, TXTBASE, len(expect) + 4,
+    mem, _ = run_typed(cas, cmds, TXTBASE, len(expect) + 4,
                        cap_time=40.0, timeout=110.0)
     ok = mem is not None and mem.startswith(expect.hex())
     return check("MERGE\"CAS:\" merged {10,20,30} byte-identically", ok,
                  f"expect: {expect.hex()}\n        got:    {mem}")
 
 
-def test_open_cas_output(cart: str, tmp: str) -> bool:
+def test_open_cas_output(tmp: str) -> bool:
     """OPEN"CAS:D"FOR OUTPUT + PRINT# writes an $EA data file (header + lines + EOF)."""
     print('OPEN"CAS:" FOR OUTPUT (PRINT# -> $EA cassette data file):')
     wav = os.path.join(tmp, "open_out.wav")
@@ -206,7 +194,7 @@ def test_open_cas_output(cart: str, tmp: str) -> bool:
         (13.0, 'PRINT#1,"WORLD"'),            (14.5, "\r"),
         (16.0, 'CLOSE'),                      (17.5, "\r"),
     ]
-    run_save(cart, cmds, wav, cap_time=60.0)
+    run_save(cmds, wav, cap_time=60.0)
     data, _ = decode_file(wav, verbose=False)
     print(f"        WAV decode: {len(data)} bytes")
     hdr = bytes([0xEA] * 10) + b"D     "
@@ -221,7 +209,7 @@ def test_open_cas_output(cart: str, tmp: str) -> bool:
     return ok
 
 
-def _write_cas_data(cart: str, wav: str, name: str, lines: list[str]) -> None:
+def _write_cas_data(wav: str, name: str, lines: list[str]) -> None:
     """Session 1: direct-mode OPEN"CAS:name"FOR OUTPUT + a PRINT# per line + CLOSE,
     recording the tape to `wav`."""
     cmds = [(6.0, f'OPEN"CAS:{name}"FOR OUTPUT AS#1'), (8.0, "\r")]
@@ -230,7 +218,7 @@ def _write_cas_data(cart: str, wav: str, name: str, lines: list[str]) -> None:
         cmds += [(t, f'PRINT#1,"{ln}"'), (t + 1.5, "\r")]
         t += 3.0
     cmds += [(t, 'CLOSE'), (t + 1.5, "\r")]
-    run_save(cart, cmds, wav, cap_time=t + 45.0)
+    run_save(cmds, wav, cap_time=t + 45.0)
 
 
 # STRSCR = the string-input scratch descriptor ([len:1][bytes]) that read_into_strscr
@@ -261,38 +249,38 @@ def _sym(name):
 STRSCR = _sym("STRSCR")
 
 
-def test_open_cas_roundtrip(cart: str, tmp: str) -> bool:
+def test_open_cas_roundtrip(tmp: str) -> bool:
     """Round-trip: OPEN OUTPUT/PRINT# writes "HELLOWORLD"; a RUN then OPENs it FOR
     INPUT and LINE INPUT#s it — the bytes land in STRSCR as [len=10]"HELLOWORLD"."""
     print('OPEN"CAS:" round-trip (OUTPUT/PRINT# "HELLOWORLD" -> INPUT/LINE INPUT#):')
     wav = os.path.join(tmp, "open_rt.wav")
-    _write_cas_data(cart, wav, "R", ["HELLOWORLD"])
+    _write_cas_data(wav, "R", ["HELLOWORLD"])
     # Stored program (short typed lines so the ROM maintains VARTAB); RUN then read.
     r_cmds = [
         (6.0,  '10 OPEN"CAS:"FOR INPUT AS#1'), (8.0,  "\r"),
         (10.0, '20 LINE INPUT#1,A$'),          (11.5, "\r"),
         (13.0, 'RUN'),                         (14.5, "\r"),
     ]
-    mem, _ = run_typed(cart, wav, r_cmds, STRSCR, 11, cap_time=34.0, timeout=110.0)
+    mem, _ = run_typed(wav, r_cmds, STRSCR, 11, cap_time=34.0, timeout=110.0)
     want = (bytes([10]) + b"HELLOWORLD").hex()
     ok = mem == want
     return check('LINE INPUT#1 read back "HELLOWORLD" (len 10) byte-identically',
                  ok, f"expect {want}, got {mem}")
 
 
-def test_open_cas_eof(cart: str, tmp: str) -> bool:
+def test_open_cas_eof(tmp: str) -> bool:
     """A 2nd LINE INPUT# past the single data line hits the Ctrl-Z EOF and yields an
     empty string — STRSCR length 0 — proving cas_in_getbyte terminates the read."""
     print('OPEN"CAS:" Ctrl-Z EOF (2nd LINE INPUT# past the data -> empty):')
     wav = os.path.join(tmp, "open_eof.wav")
-    _write_cas_data(cart, wav, "E", ["ONE"])
+    _write_cas_data(wav, "E", ["ONE"])
     r_cmds = [
         (6.0,  '10 OPEN"CAS:"FOR INPUT AS#1'), (8.0,  "\r"),
         (10.0, '20 LINE INPUT#1,A$'),          (11.5, "\r"),  # reads "ONE"
         (14.0, '30 LINE INPUT#1,B$'),          (15.5, "\r"),  # hits Ctrl-Z EOF -> ""
         (18.0, 'RUN'),                         (19.5, "\r"),
     ]
-    mem, _ = run_typed(cart, wav, r_cmds, STRSCR, 1, cap_time=42.0, timeout=120.0)
+    mem, _ = run_typed(wav, r_cmds, STRSCR, 1, cap_time=42.0, timeout=120.0)
     ok = mem == "00"
     return check("2nd LINE INPUT# at Ctrl-Z EOF yields an empty string (STRSCR len 0)",
                  ok, f"expect 00, got {mem}")
@@ -301,20 +289,18 @@ def test_open_cas_eof(cart: str, tmp: str) -> bool:
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__,
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--cart", default=None,
-                    help="only used with --machine %s" % MACHINE_TAPE)
     ap.add_argument("--machine", default=None,
                     help="zerobas machine (default %s)" % ZB_MACHINE)
     args = ap.parse_args()
 
     tmp = tempfile.mkdtemp(prefix="casverb_")
     ok = True
-    ok &= test_run_cas(args.cart, tmp)
-    ok &= test_run_cas_ascii(args.cart, tmp)
-    ok &= test_merge_cas(args.cart, tmp)
-    ok &= test_open_cas_output(args.cart, tmp)
-    ok &= test_open_cas_roundtrip(args.cart, tmp)
-    ok &= test_open_cas_eof(args.cart, tmp)
+    ok &= test_run_cas(tmp)
+    ok &= test_run_cas_ascii(tmp)
+    ok &= test_merge_cas(tmp)
+    ok &= test_open_cas_output(tmp)
+    ok &= test_open_cas_roundtrip(tmp)
+    ok &= test_open_cas_eof(tmp)
     shutil.rmtree(tmp, ignore_errors=True)
     print("CAS-verbs:", "PASS" if ok else "FAIL")
     return 0 if ok else 1

@@ -66,7 +66,7 @@ Hold your contribution to the same standard as the existing tree:
 ## The two-role discipline
 
 The firewall is easiest to keep if you separate, in time and inputs, the two roles
-(see [`tape/docs/clean-room-policy.md`](tape/docs/clean-room-policy.md)):
+(see [`tape/docs/clean-room-policy.md`](docs/archive/tape/docs/clean-room-policy.md)):
 
 - **Spec author** — observes the oracle (decoded bytes, captured edges, port states) and
   writes the behavioural spec from allowed sources. May see oracle *outputs*; may **not**

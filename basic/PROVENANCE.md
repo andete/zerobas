@@ -682,7 +682,7 @@ all 5 forms PASS) before the crunch probe was restored to pristine.
 file is TWO tape blocks (so two TAPION calls, one per block tone): a header block
 (10× file-id + 6-char name) and a data block. The file-id selects the kind —
 `$D0` binary (BLOAD), **`$D3` tokenised BASIC (here)**, `$EA` ASCII (MSX2 TH,
-cassette file format; `$D3` cross-checked against `tape/cassette-tool/cas_identify.py`
+cassette file format; `$D3` cross-checked against `tape/cassette-tool/cas_identify.py@b9fe47e1a`
 and a real VG-8020 CSAVE recording). The data block omits the binary's 6-byte
 address header; it is the program-area image: a chain of
 `[link:2 LE][lineno:2 LE][tokens…][00]` lines ending in a `$0000` link word — the
@@ -745,7 +745,7 @@ data / statements regression probes and `basic_probe_bload.py` all stay PASS.
 | `CLOAD` statement token | `$9B` | oracle-confirmed byte-identical via `basic_probe_crunch.py`; cross-checks MSX2 TH Table 2.20 | sourced |
 | `LOAD` statement token | `$B5` | oracle-confirmed byte-identical via `basic_probe_crunch.py`; cross-checks MSX2 TH Table 2.20 | sourced |
 | Quoted filename kept verbatim after the token (like BLOAD's `"CAS:"`) | — | oracle (`cload"name"`/`load"cas:name"` crunch) | sourced |
-| Tokenised-BASIC cassette file id | `$D3` (×10) | MSX2 TH cassette file format; cross-checks `tape/cassette-tool/cas_identify.py` + a real VG-8020 CSAVE recording | sourced |
+| Tokenised-BASIC cassette file id | `$D3` (×10) | MSX2 TH cassette file format; cross-checks `tape/cassette-tool/cas_identify.py@b9fe47e1a` + a real VG-8020 CSAVE recording | sourced |
 | Two-block layout (header block + data block ⇒ two TAPION) | — | MSX2 TH cassette file format; reference VG-8020 loads our two-block `.cas` correctly (oracle) | sourced |
 | Data block = program-area line-link image, ends in `$0000` link | — | program.asm line-link layout (already sourced/oracle); reference-load oracle confirms the loaded image byte-for-byte | sourced |
 | Read stops at the `$0000` end-link (never reads past it) | — | own code; the `$0000` link is the program terminator — reading past it would run into trailing carrier/silence and time out in `TAPIN` | sourced |
@@ -1997,7 +1997,7 @@ The WRITE complement of *§Phase 1 cassette load* (CLOAD/LOAD"CAS:"). `CSAVE"nam
 `BSAVE"CAS:name",start,end[,exec]` (binary)
 write a real cassette file through the zerobas-tape **write** signal layer
 (`TAPOON $00EA` / `TAPOUT $00ED` / `TAPOOF $00F0`, already implemented in
-`tape/tape.asm`, reached via the cassette BIOS vectors). Same two-block cassette
+`tape/tape.asm@b9fe47e1a`, reached via the cassette BIOS vectors). Same two-block cassette
 file layout the read side consumes and that `cas_encode.py` (`build_cas` /
 `build_cas_basic`) documents:
 
@@ -2019,7 +2019,7 @@ holds the parsed name — the same discipline `disk_putword` uses on the disk si
 | Item | Value | Source (allowed) | Status |
 |------|-------|------------------|--------|
 | `CSAVE` statement token | `$9A` | OBSERVED from the Philips VG-8020 crunch buffer (`basic_probe_crunch.py`, scratch line, restored to pristine); cross-checks MSX2 TH Table 2.20 (adjacent to `CLOAD $9B`) | sourced |
-| `TAPOON`/`TAPOUT`/`TAPOOF` write entries | `$00EA`/`$00ED`/`$00F0` | MSX2 TH cassette BIOS entry table; our own `tape/tape.asm` contracts | sourced |
+| `TAPOON`/`TAPOUT`/`TAPOOF` write entries | `$00EA`/`$00ED`/`$00F0` | MSX2 TH cassette BIOS entry table; our own `tape/tape.asm@b9fe47e1a` contracts | sourced |
 | Header block = file-type id ×10 + 6-char name; data block = payload | `$D3`/`$D0` | MSX2 TH cassette file format; cross-checks `cas_encode.py` + a real VG-8020 recording (oracle) | sourced |
 | tokenised data block = `TXTBASE..PRGEND+1` line-link image (ends in `$0000`) | — | program.asm line-link layout (already sourced); identical to the disk/tape read image | sourced |
 | binary data block = `start`/`end`/`exec` (LE) + `RAM[start..end]` | — | MSX-BASIC binary cassette format (already sourced, §disk BLOAD execute) | sourced |

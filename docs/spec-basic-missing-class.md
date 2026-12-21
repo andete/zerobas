@@ -296,9 +296,9 @@ already proven repack-only in the crunch probe.
 
 ### 6.2 `MOTOR` — a parse and a `call`
 
-[`tape/tape.asm@5b45ec9:175`](../tape/tape.asm) already implements **`STMOTR`
+[`tape/tape.asm@b9fe47e1a@5b45ec9:175`](https://github.com/andete/zerobas/blob/b9fe47e1a6c2/tape/tape.asm) already implements **`STMOTR`
 (`$00F3`)** with the MSX convention (`A=0` stop, `A=$FF` toggle, otherwise
-start), and `tape/tape.asm` is a dependency of the merged repack ROM, so the
+start), and `tape/tape.asm@b9fe47e1a` is a dependency of the merged repack ROM, so the
 entry is present on the target machine. The three forms map 1:1:
 
 | BASIC | `A` |

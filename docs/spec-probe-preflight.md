@@ -61,7 +61,7 @@ slice.
 
 * `repack-machine: $(MAIN_ROM) $(DISK_ROM) $(SUB_ROM)`
   ([`Makefile repack-machine`](../Makefile)) is correct.
-* `$(MAIN_ROM)` has a real file rule on `$(SRC) $(DEPS) tape/tape.asm`
+* `$(MAIN_ROM)` has a real file rule on `$(SRC) $(DEPS) tape/tape.asm@b9fe47e1a`
   ([`Makefile $(MAIN_ROM)`](../Makefile)) — a `basic/*.asm` edit does retrigger the
   merged ROM.
 * `tools/install-repack-machine.py` validates `isfile` at **install** time

@@ -6,7 +6,7 @@ value blocks release. This file is the index; each component keeps its own log:
 
 - [`basic/PROVENANCE.md`](basic/PROVENANCE.md) — the BASIC interpreter (tokeniser,
   REPL, statements, expression evaluator, `BLOAD"CAS:",R`).
-- [`tape/PROVENANCE.md`](tape/PROVENANCE.md) — the cassette device half
+- [`docs/archive/tape/PROVENANCE.md`](docs/archive/tape/PROVENANCE.md) — the cassette device half
   (`TAPION`/`TAPIN`/`TAPIOF`, waveform timing).
 - [`disk/PROVENANCE.md`](disk/PROVENANCE.md) — the disk component (FDC, FAT).
 

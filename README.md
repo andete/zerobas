@@ -5,7 +5,7 @@ interpreter, the cassette layer, and the disk interface — derived only from pu
 interfaces and this project's own black-box observation of real machines, never from
 disassembly of the original ROMs. The components mirror the hardware they replace:
 [`basic/`](basic/) (the interpreter, built into a C-BIOS main-ROM image) with its
-sub-ROM [`sub/`](sub/), [`tape/`](tape/) (the cassette BIOS layer), and
+sub-ROM [`sub/`](sub/), [`tape/`](https://github.com/andete/zerobas/blob/b9fe47e1a6c2/tape) (the cassette BIOS layer), and
 [`disk/`](disk/) (a disk-interface ROM with its own Disk BASIC and file layer).
 
 It has **two co-equal goals**: producing the clean-room *implementations*, and —
@@ -74,7 +74,7 @@ an allowed source.** This is not a guideline — it is the load-bearing property
 that makes the code distributable.
 
 - **[`PROVENANCE.md`](PROVENANCE.md)** — the provenance index, pointing at one
-  log per component ([`basic/`](basic/PROVENANCE.md), [`tape/`](tape/PROVENANCE.md),
+  log per component ([`basic/`](basic/PROVENANCE.md), [`tape/`](docs/archive/tape/PROVENANCE.md),
   [`disk/`](disk/PROVENANCE.md)). Each log has one row per item, marked `sourced`
   (traced to an allowed source) or `quarantined` (no allowed source; stubbed or
   derived, never copied).
@@ -148,7 +148,7 @@ A few consequences worth stating plainly:
   transparency convention — a record that an AI assisted — **not** a legal
   co-authorship or rights claim.
 - **The provenance firewall applies to the AI too.** The
-  [clean-room rules](tape/docs/clean-room-policy.md) bind every contributor *and
+  [clean-room rules](docs/archive/tape/docs/clean-room-policy.md) bind every contributor *and
   every tool or model*: no MSX-BASIC / GW-BASIC / BASIC-80 source, and no
   reference BIOS/BASIC ROM disassembly, is ever read by a human or fed into a
   model. AI context is restricted to the same allowed sources, behavioural specs,
@@ -207,7 +207,7 @@ Prerequisites:
 | **Windows** | `python3` from python.org, plus `pasmo` + `make` (via [MSYS2](https://www.msys2.org/), Git Bash, or WSL — the build needs a Unix-style `make`) |
 
 ```sh
-make            # build/disk.rom, build/sub.rom, tape/zerobas-tape-msx1.ips/.bps
+make            # build/disk.rom, build/sub.rom
 make release    # + the main ROM, build/zerobas-main-eu.rom, and the disk extension
 make unit-test  # emulator-free Z80 unit tests (no openMSX, no reference ROMs)
 make install-openmsx  # build the openMSX package and copy it into openMSX (see below)
@@ -216,10 +216,7 @@ make machines   # the older machine configs on openMSX's C-BIOS machines (see be
 make install    # make + make machines
 ```
 
-The tape patch needs a stock C-BIOS main ROM to stamp/verify against;
-`tools/build_patches.py` auto-detects openMSX's bundled copy (Linux / macOS /
-Windows install locations), or pass `STOCK=<path>`. ROMs land in the gitignored
-`build/`; the cassette patch's `.ips/.bps` are tracked in tape/.
+ROMs land in the gitignored `build/`.
 
 ## How it runs: next to the BIOS
 
@@ -249,7 +246,7 @@ nothing points back into this checkout. See [QUICKSTART.md](QUICKSTART.md).
 `make machines` installs the older configs, openMSX's own C-BIOS machines with the
 main ROM and its logo ROM replaced by the built ones — a `C-BIOS_MSX1_EU_BASIC` (no disk) and a
 `C-BIOS_MSX1_EU_BASIC_DISK` (+ zerobas-disk in slot 3-1), each with zerobas-sub in
-slot 3-2, plus a `*_TAPE` machine per C-BIOS region:
+slot 3-2:
 
 ```sh
 make machines                                        # -> C-BIOS_MSX1_EU_BASIC[_DISK]
@@ -355,7 +352,6 @@ zerobas/
 │   └── PROVENANCE.md
 ├── sub/                    # the sub-ROM (slot 3-2): heap, graphics, PLAY, ... tenants
 ├── disk/                   # the disk-interface ROM (slot 3-1): Disk BASIC, FAT12, BDOS
-├── tape/                   # the cassette BIOS layer
 ├── cbios/                  # zerobas's copy of the C-BIOS source (BSD-2), edited in place
 ├── cbios-repack/           # the list of zerobas's C-BIOS edits + C-BIOS's licence notice
 ├── probes/                 # the black-box oracle harness (openMSX) and its probes

@@ -61,7 +61,7 @@ author, a deleted one exists for no one.
 | **measured here (every committed `.md`)** | **238** | **27** |
 
 🔴 **THE FILED DENOMINATOR WAS A SCOPE CLAIM.** It swept `docs/**` and missed
-`disk/docs/` and `tape/docs/` — 6 further `GONE` paths and 4 untracked ones lived
+`disk/docs/` and `docs/archive/tape/docs/` — 6 further `GONE` paths and 4 untracked ones lived
 there. The rule was right; the corpus was hand-listed. The gate's corpus is
 `git ls-files '*.md'`, so it cannot be narrower than the repo.
 

@@ -62,7 +62,7 @@ nothing on the C-BIOS target until this fills it in.
 | Data latch port | `$91` (write, 8-bit) | MSX2 Tech Handbook Ch.5a §4.1 "Printer interface" | sourced |
 | Status port | `$90` read, **bit 1** = status, 0 = READY / 1 = BUSY | MSX2 Tech Handbook Ch.5a §4.1 (table: "0: Printer READY / 1: Printer BUSY") | sourced |
 | Strobe | `$90` write, **bit 0** = STROBE\*, active-low (assert with 0, release with 1) | MSX2 Tech Handbook Ch.5a §4.1 (table: "STROBE\* (send data when '0')") | sourced |
-| On-the-wire per char | READ `$90` → WRITE `$91` → WRITE `$90` `$00` → WRITE `$90` `$FF` | project black-box oracle [`docs/archive/disk/tier2-lstout-characterisation.md`](../docs/archive/disk/tier2-lstout-characterisation.md) §3.2 (whole-byte `$00`/`$FF` strobe writes), cross-checked against the MSX2 TH spec above | sourced |
+| On-the-wire per char | READ `$90` → WRITE `$91` → WRITE `$90` `$00` → WRITE `$90` `$FF` | project black-box oracle [`docs/archive/disk/tier2-lstout-characterisation.md`](../disk/tier2-lstout-characterisation.md) §3.2 (whole-byte `$00`/`$FF` strobe writes), cross-checked against the MSX2 TH spec above | sourced |
 
 ## Hardware ports and bit assignments
 
@@ -84,7 +84,7 @@ nothing on the C-BIOS target until this fills it in.
 The two general-I/O ports (PSG registers 14 read / 15 write) carry the joystick
 connectors' terminals. GTPDL times a paddle's one-shot; GTPAD clocks a touch
 panel's NEC µPD7001 serial ADC. The full characterization record is
-[`../evidence/i2_input_notes.md`](../evidence/i2_input_notes.md); the probes
+[`../evidence/i2_input_notes.md`](../../../evidence/i2_input_notes.md); the probes
 are `i2_char.py` / `i2_pinmap.py` / `i2_frame.py`.
 
 | Item | Value | Source (allowed) | Status |
@@ -182,7 +182,7 @@ until the recording round-trips through the host decoder and against the oracle.
 
 ## Audit
 
-Before release, every constant and table in [`tape.asm`](tape.asm) must map
+Before release, every constant and table in [`tape.asm`](https://github.com/andete/zerobas/blob/b9fe47e1a6c2/tape/tape.asm) must map
 to a `sourced` row above or be `quarantined` with a round-trip justification. The
 quarantined rows split into two kinds, **neither copied from a reference ROM**:
 

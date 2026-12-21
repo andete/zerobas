@@ -197,7 +197,7 @@ The first draft of this spec had `PAD`/`PDL` read the PSG *from inside
 `basic.rom`*, working around the stubs. That is the wrong placement. The right
 fix is to **complete the two stubbed BIOS entries** in the zerobas-tape page-0
 patch, which is exactly the component that exists for this
-([`../tape/DESIGN.md`](../tape/DESIGN.md) "Scope"). All three admission criteria
+([`../tape/DESIGN.md`](archive/tape/DESIGN.md) "Scope"). All three admission criteria
 hold, and not marginally:
 
 | criterion | `GTPAD` `$00DB` / `GTPDL` `$00DE` |
@@ -242,7 +242,7 @@ patched regions, which `tools/build_patches.py` verifies across all C-BIOS main
 ROMs. That is real extra work; it is worth it for a fix that is correct rather
 than merely local. *(C-BIOS has since taken the tape routines into its own source
 tree under zerobas's BSD-2 licence; zerobas still ships them as the patch. See
-[`../tape/DESIGN.md`](../tape/DESIGN.md).)*
+[`../tape/DESIGN.md`](archive/tape/DESIGN.md).)*
 
 ## 7. Space — the binding constraint
 
@@ -640,7 +640,7 @@ to page-**0** tenants. The other precondition held: `init_ext_roms`, which sets
   a differential that has teeth, and the "green gate ≠ validated behaviour"
   caveat now applies only to the channel address (D-I-7), not to the verb.
   *Recommend: accept, with the narrow D-I-7 deviation documented in
-  `tape/PROVENANCE.md`.*
+  `docs/archive/tape/PROVENANCE.md`.*
 
 ### 10b. I1 decisions (settled, 2026-07-23)
 
@@ -696,6 +696,6 @@ to page-**0** tenants. The other precondition held: `init_ext_roms`, which sets
    spec's §7 rewritten as-built.
 
 I2 additionally: characterize the pluggables → write the `tape/` routines with
-their `tape/PROVENANCE.md` rows and `tape/DESIGN.md` scope entry → re-forge the
+their `docs/archive/tape/PROVENANCE.md` rows and `docs/archive/tape/DESIGN.md` scope entry → re-forge the
 IPS/BPS with the two new vector regions → verify across all C-BIOS main ROMs →
 then the BASIC-side wrapper.

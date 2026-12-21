@@ -61,7 +61,6 @@ GROUPS = [
         "test_list", "test_screen", "test_vdpio", "test_poke", "test_usr",
         "test_program", "test_control_flow", "test_repl", "test_statements",
     ], "basic/main.asm", 0x4000),
-    ("tape", ["test_tape"], "tape/tape.asm", 0x00E1),
     ("disk", ["test_getdpb", "test_gdate", "test_fat_next_cluster",
               "test_fat_write_fat_entry", "test_fat_find",
               "test_fat_alloc_cluster", "test_fat_dir_create",

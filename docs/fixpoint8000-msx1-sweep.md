@@ -99,7 +99,7 @@ negation. Every shift in the tree was read; the subject of each is named below.
 | `sub/graphics.asm g8_wrshifted` | `g8_wrshifted`: VRAM base address `>> B` for a VDP register | no — VRAM addresses are `$0000..$3FFF` | not a candidate; no negate feeds it |
 | `sub/playparse.asm pgf_dot` | `PLAY` dotted-note addend, seeded from `12000/tl` (always positive) | no | not a candidate |
 | `sub/tkfloat.asm tkf_emit_mantissa` | `srl b` — digit count `PC/2`, 8-bit | n/a | not a 16-bit shift |
-| `tape/tape.asm tapion_avg` | tape amplitude `7*sum/16`, sum of unsigned samples | no | not a candidate |
+| `tape/tape.asm@b9fe47e1a tapion_avg` | tape amplitude `7*sum/16`, sum of unsigned samples | no | not a candidate |
 | `basic/fat-prim-body.inc fat_next_cluster, 362` | `cluster >> 1` (FAT12 `cluster*3/2`) | no — cluster numbers are unsigned | not a candidate |
 | `disk/fat.asm@15b53bf:1165` | `ceil(filesize/128)` record count | no | not a candidate |
 | `disk/kernel.asm@15b53bf:475, 1820, 2371` | `cluster >> 1` | no | not a candidate |

@@ -31,10 +31,7 @@ Three assertions:
 
 Typed harness on the repack machine (C-BIOS_MSX1_EU_REPACK_DISK), which carries
 the merged main ROM in slot 0 and its own <CassettePort/>, so no cartridge is
-inserted. Until 2026-07-29 this ran the retired lean 16 KB cart as a `-cart` on
-C-BIOS_MSX1_EU_TAPE (docs/archive/spec-lean-retire-s3-gates.md); that rig is still
-selectable with --machine C-BIOS_MSX1_EU_TAPE + --cart, and is the only mode
-in which --cart means anything.
+inserted.
 reference ROM is never read, and reading the ASCII *data* bytes of a real .cas
 is not a ROM read.
 """
@@ -68,14 +65,8 @@ _zbs.path.insert(0, _zbo.path.join(_zbo.path.dirname(
 import omsx_preflight  # noqa: E402
 
 OMSX = omsx_preflight.find_omsx()
-MACHINE_TAPE = "C-BIOS_MSX1_EU_TAPE"
 # The zerobas side runs on the REPACK machine, which carries the merged main ROM
-# in slot 0 and ships its own <CassettePort/>. It used to be MACHINE_TAPE below --
-# stock C-BIOS plus the tape patch -- with the retired lean 16 KB cart inserted as
-# a cartridge (RETIRE THE LEAN 16 KB CART S3, docs/archive/spec-lean-retire-s3-gates.md).
-# MACHINE_TAPE is kept because it is still a real rig: stock BIOS + open cassette
-# stack, selectable via --machine / ZEROBAS_BASIC_MACHINE, and the only mode in
-# which a `-cart` is passed at all.
+# in slot 0 and ships its own <CassettePort/>.
 ZB_MACHINE = os.environ.get("ZEROBAS_BASIC_MACHINE") or "C-BIOS_MSX1_EU_REPACK_DISK"
 TXTBASE = 0x8001
 ASCII_ID = 0xEA
@@ -118,7 +109,7 @@ def build_ascii_cas(name: str, source_lines: list[str]) -> bytes:
     return bytes(buf)
 
 
-def load_capture_txt(cart: str, cas_path: str, nbytes: int, verb: str,
+def load_capture_txt(cas_path: str, nbytes: int, verb: str,
                      cap_time: float = 35.0, timeout: float = 120.0) -> str | None:
     """Mount `cas_path`, type `verb` + ENTER, capture `nbytes` from TXTBASE as hex."""
     out = tempfile.mktemp(suffix=".txt", prefix="casascii_")
@@ -140,9 +131,7 @@ after time {cap_time} {{ __cap }}
     open(tcl_path, "w").write(tcl)
     if os.path.exists(out):
         os.unlink(out)
-    cmd = [OMSX, "-machine", ZB_MACHINE]
-    cmd += (["-cart", cart] if ZB_MACHINE == MACHINE_TAPE else [])
-    cmd += [
+    cmd = [OMSX, "-machine", ZB_MACHINE,
            "-cassetteplayer", cas_path, "-script", tcl_path]
     proc = subprocess.Popen(omsx_preflight.guarded(cmd), stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
                             start_new_session=True)
@@ -162,9 +151,7 @@ after time {cap_time} {{ __cap }}
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__,
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--cart", default=None,
-                    help="only used with the %s rig" % MACHINE_TAPE)
-    args = ap.parse_args()
+    ap.parse_args()
 
     ok = True
     tmp = tempfile.mkdtemp(prefix="casascii_")
@@ -179,7 +166,7 @@ def main() -> int:
         cas = os.path.join(tmp, "HARDBOIL.CAS")
         shutil.copy(src, cas)
         expect = make_multiline_program(HARDBOIL_LINES, TXTBASE)
-        got = load_capture_txt(args.cart, cas, len(expect) + 8, 'LOAD"CAS:"')
+        got = load_capture_txt(cas, len(expect) + 8, 'LOAD"CAS:"')
         c1 = got is not None and got.startswith(expect.hex())
         ok &= c1
         print(f"  [{'PASS' if c1 else 'FAIL'}] LOAD\"CAS:\" of a real 5-line ASCII "
@@ -196,7 +183,7 @@ def main() -> int:
     cas = os.path.join(tmp, "big.cas")
     open(cas, "wb").write(build_ascii_cas("BIG", big_src))
     expect = make_multiline_program(big_lines, TXTBASE)
-    got = load_capture_txt(args.cart, cas, len(expect) + 8, 'LOAD"CAS:"',
+    got = load_capture_txt(cas, len(expect) + 8, 'LOAD"CAS:"',
                            cap_time=45.0)
     c2 = got is not None and got.startswith(expect.hex())
     ok &= c2
@@ -212,7 +199,7 @@ def main() -> int:
     prog = make_multiline_program(tok_lines, TXTBASE)
     cas = os.path.join(tmp, "tok.cas")
     open(cas, "wb").write(build_cas_basic("TOK", prog))
-    got = load_capture_txt(args.cart, cas, len(prog) + 4, "CLOAD")
+    got = load_capture_txt(cas, len(prog) + 4, "CLOAD")
     c3 = got is not None and got.startswith(prog.hex())
     ok &= c3
     print(f"  [{'PASS' if c3 else 'FAIL'}] tokenised 3-line CLOAD unchanged")
@@ -283,7 +270,7 @@ def main() -> int:
     cas = os.path.join(tmp, "complex4.cas")
     open(cas, "wb").write(build_ascii_cas("CPLX4", complex_src))
     expect = make_multiline_program(complex_lines, TXTBASE)
-    got = load_capture_txt(args.cart, cas, len(expect) + 8, 'LOAD"CAS:"',
+    got = load_capture_txt(cas, len(expect) + 8, 'LOAD"CAS:"',
                            cap_time=60.0)
     c4 = got is not None and got.startswith(expect.hex())
     ok &= c4

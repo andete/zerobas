@@ -33,7 +33,7 @@ not the implementation.**
 
 This repo (`zerobas-tape`) holds the **feasibility note, the behavioural spec, and the
 implementation**. The validation harness — openMSX probes, `omsx_run.py` — lives
-here in [`probes/`](../../probes); only the proprietary oracle captures stay
+here in [`probes/`](../../../../probes); only the proprietary oracle captures stay
 local-only (private workbench).
 
 ## What the probes already established
@@ -70,7 +70,7 @@ The cassette format is documented and small:
 - **Block structure.** A recording is a long **leader tone** (~2s of the high
   frequency for phase lock), then framed bytes. The header/data block split and the
   `0xD0`×10 binary file-type marker are already characterised in the BASIC project's
-  [`spec-bload-r.md`](../../basic/docs/spec-bload-r.md); this project owns the
+  [`spec-bload-r.md`](../../../../basic/docs/spec-bload-r.md); this project owns the
   layer *below* that — turning those bytes into edges and back.
 
 ## Three things that decide it
@@ -101,7 +101,7 @@ Memory diffs aren't enough; we need the signal. Three oracle tiers, cheapest fir
    untestable. The read direction (mount a known-good `.cas`, decode via `TAPIN`) is
    Phase 2.
 2. **Cross-check against the `.cas` codec.** The host-side encode/decode in the companion
-   [`cassette-tool/`](../cassette-tool/README.md) is an independent
+   [`cassette-tool/`](../cassette-tool-README.md) is an independent
    second implementation of the same format: bytes our on-MSX code writes must match
    what the host tool encodes, and vice-versa. Two implementations agreeing on the
    format is strong evidence neither copied the original.
@@ -125,7 +125,7 @@ read path is robust:
    patch + stray very-long half + chatter) broke `TAPION`'s re-lock on the second
    block. Fixed by skipping the transient and waiting out flat patches while
    measuring the leader; see [`spec-cassette.md`](spec-cassette.md) (TAPION).
-2. **A degradation generator — built.** [`cassette-tool/degrade_wav.py`](../cassette-tool/README.md)
+2. **A degradation generator — built.** [`cassette-tool/degrade_wav.py`](../cassette-tool-README.md)
    applies parameterised, *still-in-spec* impairments (speed error, wow/flutter,
    low-pass, DC bias/duty skew, gain, additive noise) and `tolerance_sweep.py` maps
    the pass/fail envelope. **First finding:** the read path is very tolerant of
@@ -152,7 +152,7 @@ Each phase ships something useful and stands alone.
   1213/2393 Hz). C-BIOS writes nothing (carry=error) — the negative control. This
   establishes the *oracle* the implementer's write code must match. (The clean-room
   implementation `.asm` itself was the next step and now lives in this component,
-  [`../tape.asm`](../tape.asm).)
+  [`../tape.asm`](https://github.com/andete/zerobas/blob/b9fe47e1a6c2/tape/tape.asm).)
 - **Phase 2 — Read path: read one byte.** **Done.** `TAPION` (leader detect +
   auto-baud threshold via `LOWLIM`) and `TAPIN` (start-bit hunt + half-period
   classification, LSB-first) are implemented in `tape.asm` and **close the loop**:

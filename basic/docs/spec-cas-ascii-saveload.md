@@ -17,7 +17,7 @@ counterpart to the disk ASCII arc
 ([`spec-ascii-saveload.md`](spec-ascii-saveload.md), IMPLEMENTED 2026-07-07), which
 explicitly deferred cassette ASCII as "a tracked follow-on" (its §7 decision 1). This is
 the "last open follow-on" named in the disk close-out and in the tape option-surface
-audit ([`../../tape/docs/cas-device-option-surface.md`](../../tape/docs/cas-device-option-surface.md)
+audit ([`../../tape/docs/cas-device-option-surface.md`](../../docs/archive/tape/docs/cas-device-option-surface.md)
 Tier 2). Model per [[opus-vs-sonnet-model-split]]: signed-off spec → Sonnet
 implementation, with the §7 round-trip as the acceptance test.
 
@@ -306,7 +306,7 @@ format, driven by the §7 round-trip + codec differential as acceptance.
   reuses `cas_write_ea_header`/`cas_ascii_finish`/`cas_wbyte` (OUTPUT) and
   `cas_ascii_setup`/`cal_getbyte` (INPUT, via a `cas_in_getbyte` Ctrl-Z→EOF wrapper).
   The MSX2 TH confirms a sequential data file is the same `$EA` ASCII cassette format.
-  See [`../../tape/docs/cas-device-option-surface.md`](../../tape/docs/cas-device-option-surface.md)
+  See [`../../tape/docs/cas-device-option-surface.md`](../../docs/archive/tape/docs/cas-device-option-surface.md)
   §2 + Tier-2. `MERGE"CAS:"`/`RUN"CAS:"` also done there.
 - No change to the tokenised cassette SAVE/LOAD paths, the (de)tokeniser, the disk ASCII
   paths, or the tape signal layer (TAPOON/TAPOUT/TAPION/TAPIN).

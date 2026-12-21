@@ -100,7 +100,7 @@ the other does not. Nothing a program can observe through `FRE` differs.
 `ex_motor` in [basic/missing.asm](../../basic/missing.asm) reads the form with
 the shared `onoff_decode` in [basic/program.asm](../../basic/program.asm) and
 calls the BIOS entry `STMOTR`, which `stmotr` in
-[tape/tape.asm](../../tape/tape.asm) provides.
+[tape/tape.asm@b9fe47e1a](https://github.com/andete/zerobas/blob/b9fe47e1a6c2/tape/tape.asm) provides.
 
 ## Related concepts
 

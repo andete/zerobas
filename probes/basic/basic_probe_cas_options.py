@@ -25,8 +25,9 @@
            must select 2400 baud exactly as CSAVE"P",2 does -- the do_csave comma
            route into csav_noname + csav_speed. Recorded and decoded like Item 2.
 
-Typed harness on C-BIOS_MSX1_EU_TAPE --cart (the established cassette-probe method;
-tape has no AUTOEXEC path). Clean-room: our own program, our own cas codec; the
+Typed harness on the repack machine (C-BIOS_MSX1_EU_REPACK_DISK), which carries
+the merged main ROM in slot 0 and its own <CassettePort/> (tape has no AUTOEXEC
+path). Clean-room: our own program, our own cas codec; the
 reference ROM is never read.
 """
 from __future__ import annotations
@@ -60,14 +61,8 @@ _zbs.path.insert(0, _zbo.path.join(_zbo.path.dirname(
 import omsx_preflight  # noqa: E402
 
 OMSX = omsx_preflight.find_omsx()
-MACHINE_TAPE = "C-BIOS_MSX1_EU_TAPE"
 # The zerobas side runs on the REPACK machine, which carries the merged main ROM
-# in slot 0 and ships its own <CassettePort/>. It used to be MACHINE_TAPE below --
-# stock C-BIOS plus the tape patch -- with the retired lean 16 KB cart inserted as
-# a cartridge (RETIRE THE LEAN 16 KB CART S3, docs/archive/spec-lean-retire-s3-gates.md).
-# MACHINE_TAPE is kept because it is still a real rig: stock BIOS + open cassette
-# stack, selectable via --machine / ZEROBAS_BASIC_MACHINE, and the only mode in
-# which a `-cart` is passed at all.
+# in slot 0 and ships its own <CassettePort/>.
 ZB_MACHINE = os.environ.get("ZEROBAS_BASIC_MACHINE") or "C-BIOS_MSX1_EU_REPACK_DISK"
 TXTBASE = 0x8001
 WITNESS = 0xD0FF
@@ -75,7 +70,7 @@ POISON = 0x11
 RAN = 0x99
 
 
-def load_and_capture(cart: str, cas_path: str, verb: str,
+def load_and_capture(cas_path: str, verb: str,
                      cap_time: float = 34.0, timeout: float = 100.0):
     """Poison $D0FF, mount cas, type `verb`, capture the witness + TXTBASE image."""
     out = tempfile.mktemp(suffix=".txt", prefix="casopt_")
@@ -99,9 +94,7 @@ after time {cap_time} {{ __cap }}
     open(tcl_path, "w").write(tcl)
     if os.path.exists(out):
         os.unlink(out)
-    cmd = [OMSX, "-machine", ZB_MACHINE]
-    cmd += (["-cart", cart] if ZB_MACHINE == MACHINE_TAPE else [])
-    cmd += [
+    cmd = [OMSX, "-machine", ZB_MACHINE,
            "-cassetteplayer", cas_path, "-script", tcl_path]
     proc = subprocess.Popen(omsx_preflight.guarded(cmd), stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
                             start_new_session=True)
@@ -124,9 +117,7 @@ after time {cap_time} {{ __cap }}
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__,
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--cart", default=None,
-                    help="only used with the %s rig" % MACHINE_TAPE)
-    args = ap.parse_args()
+    ap.parse_args()
 
     ok = True
     tmp = tempfile.mkdtemp(prefix="casopt_")
@@ -137,13 +128,13 @@ def main() -> int:
     open(cas, "wb").write(build_cas_basic("PROG", prog))
 
     print("Item 1 — LOAD\"CAS:\",R load-and-run:")
-    wit_r, txt_r = load_and_capture(args.cart, cas, 'LOAD"CAS:",R')
+    wit_r, txt_r = load_and_capture(cas, 'LOAD"CAS:",R')
     c1 = wit_r == RAN
     ok &= c1
     print(f"  [{'PASS' if c1 else 'FAIL'}] LOAD\"CAS:\",R RAN the program: "
           f"(${WITNESS:04X})=${wit_r if wit_r is not None else 0:02X} (expect ${RAN:02X})")
 
-    wit_n, txt_n = load_and_capture(args.cart, cas, 'LOAD"CAS:"')
+    wit_n, txt_n = load_and_capture(cas, 'LOAD"CAS:"')
     loaded = txt_n not in (None, "000000000000") and txt_n == txt_r
     notrun = wit_n == POISON
     ok &= loaded and notrun
@@ -159,8 +150,8 @@ def main() -> int:
     wav2 = tempfile.mkstemp(suffix=".wav", prefix="casopt_s2_", dir=tmp)[1]
     csave1 = [(6.0, "10 PRINT1"), (7.5, "\r"), (9.0, 'CSAVE"P",1'), (10.5, "\r")]
     csave2 = [(6.0, "10 PRINT1"), (7.5, "\r"), (9.0, 'CSAVE"P",2'), (10.5, "\r")]
-    run_save(args.cart, csave1, wav1, cap_time=50.0)
-    run_save(args.cart, csave2, wav2, cap_time=50.0)
+    run_save(csave1, wav1, cap_time=50.0)
+    run_save(csave2, wav2, cap_time=50.0)
     _, i1 = decode_file(wav1)
     _, i2 = decode_file(wav2)
     f1 = i1.get("short_freq_hz")
@@ -179,7 +170,7 @@ def main() -> int:
     print('Item 3 — no-name CSAVE,speed honours the baud:')
     wav3 = tempfile.mkstemp(suffix=".wav", prefix="casopt_s3_", dir=tmp)[1]
     csave3 = [(6.0, "10 PRINT1"), (7.5, "\r"), (9.0, 'CSAVE,2'), (10.5, "\r")]
-    run_save(args.cart, csave3, wav3, cap_time=50.0)
+    run_save(csave3, wav3, cap_time=50.0)
     _, i3 = decode_file(wav3)
     f3 = i3.get("short_freq_hz")
     c3 = (f3 is not None and f3 > 3600)

@@ -5,7 +5,7 @@
       - End of tape with no file found and no Ctrl-STOP: zerobas's `TAPION`
         gives up after a run of silence (`CAS_FLATMAX`); the reference may wait.
       - `SCREEN ,,,2` (cassette baud): the reference copies the 2400-baud table
-        into the work area (tape/docs/spec-cassette.md); zerobas checks the
+        into the work area (docs/archive/tape/docs/spec-cassette.md); zerobas checks the
         argument and ignores it — compare a following `CSAVE`'s recording.
       - File names longer than six characters: zerobas truncates; the
         references are unmeasured.
@@ -36,3 +36,5 @@
         disk filling mid-extension (TOT=14: 12 clusters, 66, both copies equal). frl_alloc /
         frnd_next moved to disk/fat.asm's $46CB fill for room. ➡️ The rest: the CF-3300
         writes nothing before CLOSE (spec-diskwcache.md W3b, parked).
+      📍 **2026-12-21 (tape layer retired, Joost):** tape/tape.asm is gone; the cassette BIOS is C-BIOS's
+        (cbios/src/tape.asm, the routines C-BIOS took over from zerobas). A fix lands there, in zerobas's C-BIOS copy.

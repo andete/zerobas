@@ -234,7 +234,7 @@ All three are cited as the apparatus behind landed specs:
 
 * `basic/PROVENANCE.md "Phase 3: input devices, I1 — STICK(n) / STRIG(n) (basic/expr.asm, basic/kwtable.inc, basic/sysvars.inc)"` and `docs/spec-basic-input-devices.md "zerobas BASIC — input devices: STICK / STRIG / PAD / PDL"` cite
   `i1_input_char2.py`;
-* `docs/spec-basic-input-devices.md "9. I2 — PDL(n) / PAD(n), specified"` and `tape/PROVENANCE.md "Joystick-port analog inputs — GTPDL (paddle) and GTPAD (touch panel)"` cite
+* `docs/spec-basic-input-devices.md "9. I2 — PDL(n) / PAD(n), specified"` and `docs/archive/tape/PROVENANCE.md "Joystick-port analog inputs — GTPDL (paddle) and GTPAD (touch panel)"` cite
   `i2_frame.py`;
 * `docs/spec-basic-graphics-g4.md "5. Arcs — start/end angle + negative-angle spokes (measured §11.4) — crux 3"` and `tests/test_graphics.py run` cite
   `g4_hang_probe.py`.

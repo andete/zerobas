@@ -243,7 +243,7 @@ unit-test vs what could not be verified.
   `disk/PROVENANCE.md`. Probes: `probes/disk/`.
 - **basic** — `basic/PROVENANCE.md`; probes `probes/basic/`. Much is locked into
   `make unit-test`, so its full-verify back half is cheaper than disk's.
-- **tape** — `tape/PROVENANCE.md`; probes `probes/tape/`. Smallest surface
+- **tape** — `docs/archive/tape/PROVENANCE.md`; probes `probes/tape/`. Smallest surface
   (a C-BIOS patch, not a slot ROM).
 
 ---
@@ -716,7 +716,7 @@ Whole-component, no incident — establishing the public-release baseline. Surfa
 ### 2026-06-24 — tape, paper trail — ✅ CLEAN (at `d160f8c`)
 
 Whole-component, no incident. Smallest surface (a C-BIOS cassette patch); has its
-own `tape/docs/clean-room-policy.md` and a `PROVENANCE.md §Audit`.
+own `docs/archive/tape/docs/clean-room-policy.md` and a `PROVENANCE.md §Audit`.
 
 - **Forbidden-source citations:** **zero** (no mention at all).
 - **Highest-risk spot-read — the waveform timing constants:** **all derived or
@@ -741,13 +741,13 @@ shake out the unexercised process. Phase A re-confirmed the paper-trail structur
 - **Phase B host half — `make unit-test` (`tests/test_tape.py`): ALL PASS**
   *(amended 2026-06-24 — this layer was run as part of the suite but under-credited in
   the original entry; the brief says to prefer the host harness for host-locked hops).*
-  The emulator-free Z80 test of `tape/tape.asm` independently locks in the **same
+  The emulator-free Z80 test of `tape/tape.asm@b9fe47e1a` independently locks in the **same
   quarantined FSK timing constants** at the host level (`test_cas_half_counts`,
   `test_tapout_cycle_count` over `CAS_HHALF/LHALF/HHALF24/LHALF24`) plus the TAPOUT
   tone sequence, TAPOON header, TAPOOF flush, TAPION lock/calibrate, TAPIN decode, and
   the motor/PPI/PSG contracts. So the timing constants have **two** independent
   correctness layers: this host test *and* the openMSX round-trip below.
-- **Phase B emulator half — Tier-1 deterministic regression** (`tape/tools/run_tape_regression.py`,
+- **Phase B emulator half — Tier-1 deterministic regression** (`tape/tools/run_tape_regression.py@b9fe47e1a`,
   openMSX-driven, self-authored content): **6/6 PASS.** Critically, *round-trip
   write→read @1200 and @2400 are byte-identical* — this is the oracle guarantee the
   **quarantined FSK timing constants** (`CAS_HHALF`/`LHALF`(`24`), the auto-baud lock,
@@ -763,7 +763,7 @@ shake out the unexercised process. Phase A re-confirmed the paper-trail structur
      since-deleted agent worktree (`.claude/worktrees/agent-…/tape/zerobas-tape-msx1.ips`),
      so the machine didn't boot and the 2 open-stack tests failed. Root cause: the
      config was generated *inside* a temporary agent worktree pre-migration. Fixed
-     install-locally (repointed at the committed `tape/zerobas-tape-msx1.ips`); re-run
+     install-locally (repointed at the committed `tape/zerobas-tape-msx1.ips@b9fe47e1a`); re-run
      then 6/6. The committed patch was always fine — this is an install-local artifact,
      not a repo defect.
   2. *Tooling gap* — **RESOLVED.** `tools/install-openmsx-machine.py` now emits a
@@ -773,7 +773,7 @@ shake out the unexercised process. Phase A re-confirmed the paper-trail structur
      (now retired). This also severs a latent dependency: the pre-existing `*_TAPE`
      machines used by the round-trip tiers were stale, externally-generated artifacts
      whose IPS pointed at the separate `cbios-tape` repo (byte-identical to the committed
-     `tape/zerobas-tape-msx1.ips`, so they passed by luck); they are now regenerated from
+     `tape/zerobas-tape-msx1.ips@b9fe47e1a`, so they passed by luck); they are now regenerated from
      the committed patch. The full tape regression is 6/6 from a clean `make machines`
      with no manual XML editing.
   3. *Self-verify limit (RESOLVED same day)* — two PROVENANCE rows cited

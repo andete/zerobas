@@ -26,7 +26,7 @@ conflate because both have clean provenance:
 | Genre | What it is | Examples | Is it the deliverable? |
 |-------|-----------|----------|:----------------------:|
 | **Process / notebook** | the investigative trail — hypotheses, reversals, dated entries, "commit pending" | `docs/archive/disk/provider-oracle-scope.md` (the `§8.x` series), `PROVENANCE.md` logs, the probe corpus | **No** — necessary scaffolding (provenance + reproducibility), not the product |
-| **Product / spec** | the distilled, standalone "here is how this *actually behaves*" reference | `tape/docs/spec-cassette.md`, `basic/docs/spec-*.md` | **Yes** — this is what [`MISSION.md`](../MISSION.md) names as the goal |
+| **Product / spec** | the distilled, standalone "here is how this *actually behaves*" reference | `docs/archive/tape/docs/spec-cassette.md`, `basic/docs/spec-*.md` | **Yes** — this is what [`MISSION.md`](../MISSION.md) names as the goal |
 
 The notebook is not waste — it is the provenance trail and must be kept. But the
 **deliverable is the spec extracted *from* the notebook**, and producing the

@@ -8,7 +8,7 @@ SPDX-License-Identifier: BSD-2-Clause
 **Status: BOTH ITEMS IMPLEMENTED + GATED (2026-07-09) — tape/CAS Tier-3 COMPLETE.**
 Item B (`CLOAD?` verify) landed in `basic/cload.asm` (`do_cload` PRINT_TOKEN detection +
 `cas_put` compare-mode + `ctp_verify_done` + `verify_error`); gate
-[basic_probe_cas_verify.py](../../probes/basic/basic_probe_cas_verify.py) (4/4: Ok /
+[basic_probe_cas_verify.py](../../../../probes/basic/basic_probe_cas_verify.py) (4/4: Ok /
 mismatch / non-destructive / ASCII-reject). No-regression: cas_match 6/6, cas_ascii/
 cas_verbs/cas_options/tape_save, diskbasic-acceptance 34/34, unit-test 38/38. **Build note:
 the BASIC ROM page is now byte-exactly full (code ends at `$8000`)** — Item B needed a
@@ -19,8 +19,8 @@ All four open decisions resolved (see end); decision #1 oracle-confirmed on the 
 CF-3300. Item A (name-matching) landed in `basic/cload.asm` (`cas_open_match` /
 `cas_skip_data` / `cas_capture_name`), threaded through `do_cload` / `do_load` / `do_run`
 (cload.asm) and `merge_cas` / `oo_dev_cas` (files.asm); gate
-[basic_probe_cas_match.py](../../probes/basic/basic_probe_cas_match.py) (6/6), oracle
-evidence [basic_probe_cas_match_cf3300.py](../../probes/basic/basic_probe_cas_match_cf3300.py);
+[basic_probe_cas_match.py](../../../../probes/basic/basic_probe_cas_match.py) (6/6), oracle
+evidence [basic_probe_cas_match_cf3300.py](../../../../probes/basic/basic_probe_cas_match_cf3300.py);
 no-regression cas_ascii/cas_verbs/cas_options/tape_save + diskbasic-acceptance 34/34 +
 unit-test 38/38. Companion to the sweep
 [cas-device-option-surface.md](cas-device-option-surface.md) §4 "Tier 3" and the Tier-1
@@ -33,7 +33,7 @@ Scope confirmed by the user 2026-07-09: **both** Tier-3 items.
 Handbook; MSX-BASIC reference) plus this project's own code. No reference ROM read
 ([no-reference-rom-disasm](../../README.md)). The cassette block layout ($D3/$EA header =
 10× id + 6-char name; data blocks) is the already-cited MSX2 TH cassette chapter, as used
-by [cload.asm](../../basic/cload.asm) and [cas_encode.py](../../probes/lib/cas_encode.py).
+by [cload.asm](../../../../basic/cload.asm) and [cas_encode.py](../../../../probes/lib/cas_encode.py).
 
 ---
 
@@ -44,7 +44,7 @@ The `CLOAD` row of the option matrix
 
 1. **`CLOAD"name"` / `LOAD"CAS:name"` — the name is parsed-past and *ignored*.** We open
    the **next** tape file regardless. This is an own-design simplification (no tape
-   catalogue — [basic/cload.asm@ea49f56:36](../../basic/cload.asm)); Tier 3 turns it into real
+   catalogue — [basic/cload.asm@ea49f56:36](../../../../basic/cload.asm)); Tier 3 turns it into real
    **name-matching** (skip non-matching files until the named one, or "file not found").
 2. **`CLOAD?` verify — not implemented at all.** The compare-after-read form.
 
@@ -64,11 +64,11 @@ compares the 6-byte field). If the named file is never found before the tape run
 is a load failure (the tape stalls on silence → our existing `load_error`, see §A.4).
 
 ### Current behaviour (the gap)
-`do_tape_prog` ([basic/cascap-body.inc `ccn_lp`](../../basic/cascap-body.inc)) reads header byte 0, then **skips
+`do_tape_prog` ([basic/cascap-body.inc `ccn_lp`](../../../../basic/cascap-body.inc)) reads header byte 0, then **skips
 the remaining 15 header bytes** (`ctp_skip_hdr`) — the 6-char name (header bytes 10–15) is
 discarded. The callers likewise discard the name: `do_cload`'s `skip_quoted`
-([basic/cascap-body.inc `cas_capture_name`](../../basic/cascap-body.inc)) and `do_load`'s `do_load_fn`
-([basic/cload.asm@4c2831f:112](../../basic/cload.asm)) both advance HL past the quoted string without
+([basic/cascap-body.inc `cas_capture_name`](../../../../basic/cascap-body.inc)) and `do_load`'s `do_load_fn`
+([basic/cload.asm@4c2831f:112](../../../../basic/cload.asm)) both advance HL past the quoted string without
 capturing it. So every caller loads whatever file comes next.
 
 ### Contract to implement
@@ -104,7 +104,7 @@ capturing it. So every caller loads whatever file comes next.
    Then loop to the next header (`TAPION` for the next header block).
 5. **Not-found termination.** If the tape runs out before a match, the next `TAPION`/`TAPIN`
    stalls on silence and returns CF (the same real-tape end condition the whole reader is
-   built around, [basic/casmatch-body.inc `com_next`](../../basic/casmatch-body.inc)) → `load_error`. We do **not** invent
+   built around, [basic/casmatch-body.inc `com_next`](../../../../basic/casmatch-body.inc)) → `load_error`. We do **not** invent
    a catalogue-backed "file not found"; the walls behave as tape always has.
 
 ### Design
@@ -146,7 +146,7 @@ Two findings:
 2. **The stock CF-3300 does REAL name-matching** — `CLOAD"xyz"` against a tape holding only
    `abc` loads *nothing* (it does not fall back to "load next"). So Item A's matching is
    **more** oracle-faithful than our current "accept-and-discard the name, load next"
-   shortcut ([basic/cload.asm@ea49f56:36](../../basic/cload.asm)); implementing it aligns us *toward* the
+   shortcut ([basic/cload.asm@ea49f56:36](../../../../basic/cload.asm)); implementing it aligns us *toward* the
    oracle, not away.
 
 (Aside, also observed: on the MSX1 CF-3300, `LOAD"CAS:name"` itself is a no-op — `CLOAD` is
@@ -159,7 +159,7 @@ collision-safe filenames — macOS's case-insensitive FS silently merges `abc`/`
 (cost a false "inconclusive" during characterization).
 
 ### Acceptance (gate)
-New cells in [basic_probe_cas_verbs.py](../../probes/basic/basic_probe_cas_verbs.py) (or a
+New cells in [basic_probe_cas_verbs.py](../../../../probes/basic/basic_probe_cas_verbs.py) (or a
 dedicated `basic_probe_cas_match.py`) driven on `C-BIOS_MSX1_EU_TAPE --cart build/basic.rom`:
 - **A1 — skip-and-match (tokenised).** Fixture `build_cas_basic("AAA", progA) +
   build_cas_basic("BBB", progB)`; `CLOAD"BBB"` loads progB (witness distinguishes A vs B),
@@ -184,9 +184,9 @@ program currently in memory, **without altering memory**. Identical → `Ok`; an
 
 ### Current behaviour (the gap)
 Not implemented. `CLOAD?` tokenises to `CLOAD_TOKEN` + `PRINT_TOKEN` (`?` abbreviates PRINT,
-[basic/tokenise.inc `tk_notkw`](../../basic/tokenise.inc)). `do_cload` today only handles bare / quoted-name
+[basic/tokenise.inc `tk_notkw`](../../../../basic/tokenise.inc)). `do_cload` today only handles bare / quoted-name
 forms; a leading `PRINT_TOKEN` falls into `load_error` (`jp nz,load_error`,
-[basic/cload.asm@4c2831f:66](../../basic/cload.asm)).
+[basic/cload.asm@4c2831f:66](../../../../basic/cload.asm)).
 
 ### Contract to implement
 1. **Recognise the verify form in `do_cload`.** After `skip_spaces`, if `(HL) ==
@@ -240,7 +240,7 @@ verify use case (confirming a same-length `CSAVE` round-trip). Documented limita
 
 ### §B.4 New error string
 Add `err_verify: db "Verify error",13,10,0` and a `load_verify_error` entry that prints it
-(mirroring `load_error`/`err_prog_mem` in [cload.asm](../../basic/cload.asm)). "Verify
+(mirroring `load_error`/`err_prog_mem` in [cload.asm](../../../../basic/cload.asm)). "Verify
 error" is the standard MSX-BASIC message (MSX-BASIC reference error table — published
 user-facing text, not ROM code).
 
@@ -261,7 +261,7 @@ Cells alongside Item A's:
 ## Gates summary
 
 Both items land standing cells so they cannot silently regress (the disk-arc lesson). Target
-runner: extend [basic_probe_cas_verbs.py](../../probes/basic/basic_probe_cas_verbs.py) (it
+runner: extend [basic_probe_cas_verbs.py](../../../../probes/basic/basic_probe_cas_verbs.py) (it
 already builds tape fixtures and drives the typed C-BIOS tape harness) or a sibling
 `basic_probe_cas_match.py`; register in the tape/BASIC acceptance net so
 `diskbasic-acceptance` / `make -C tape test` guard it. No-regression guard: the existing
@@ -289,8 +289,8 @@ suffices, no IPS reinstall ([ips-rebuild-after-basic-change](../../README.md)).
 its gate).**
 
 ## Provenance
-Drafted 2026-07-09 from the sweep + static read of [cload.asm](../../basic/cload.asm),
-[interp.asm](../../basic/interp.asm), [sysvars.inc](../../basic/sysvars.inc), and
-[cas_encode.py](../../probes/lib/cas_encode.py). Published user-syntax for `CLOAD"name"` /
+Drafted 2026-07-09 from the sweep + static read of [cload.asm](../../../../basic/cload.asm),
+[interp.asm](../../../../basic/interp.asm), [sysvars.inc](../../../../basic/sysvars.inc), and
+[cas_encode.py](../../../../probes/lib/cas_encode.py). Published user-syntax for `CLOAD"name"` /
 `CLOAD?` and the "Verify error" message is the MSX-BASIC reference; the cassette block
 layout is the MSX2 Technical Handbook. No reference ROM read.

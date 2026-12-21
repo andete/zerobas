@@ -8,9 +8,6 @@
 #
 # `make` (the default `all` goal) builds everything that needs NO EXTERNAL CHECKOUT:
 #   - build/disk.rom, build/sub.rom                (the disk-interface and sub ROMs)
-#   - tape/zerobas-tape-msx1.ips/.bps              (page-0 cassette patch)
-# The .ips/.bps patches need a stock C-BIOS main ROM to stamp/verify against;
-# tools/build_patches.py auto-detects openMSX's bundled copy or takes STOCK=<path>.
 #
 # THE SHIPPED BASIC IS build/zerobas-main-eu.rom -- the merged main ROM: zerobas's C-BIOS
 # (cbios/, its own copy of the C-BIOS source, cbios/UPSTREAM) + relocated BASIC $2765-$7FFF.
@@ -41,8 +38,7 @@
 .DELETE_ON_ERROR:
 
 # Build artifacts (ROMs) go under build/ -- a gitignored scratch dir -- so a
-# stale copy never lingers in the repo root where tools/probes pick it up. The
-# tracked tape patch (tape/zerobas-tape-msx1.ips/.bps) lives in tape/.
+# stale copy never lingers in the repo root where tools/probes pick it up.
 BUILD := build
 
 PASMO ?= pasmo
@@ -241,9 +237,6 @@ SUB_PARTS := sub/equates.inc sub/deftype.asm sub/tkfloat.asm sub/mathwrap.asm su
              sub/filestmt.asm
 SUB_ROM   := $(BUILD)/sub.rom
 
-# Tracked patch deliverables (regenerable; live at their committed paths).
-TAPE_PATCHES := tape/zerobas-tape-msx1.ips tape/zerobas-tape-msx1.bps
-
 # Default goal: everything buildable with pasmo + python3 + openMSX's bundled ROMs.
 # The BASIC image itself is $(RELOC_ROM) (a proof/staging target) and $(MAIN_ROM)
 # (the shipped merge, needs a C-BIOS checkout), so neither is here.
@@ -290,7 +283,7 @@ sub: $(SUB_ROM)
 # slot 3-3, sub2/sub2.asm, $(BUILD)/sub2.rom -- is RETIRED by D-SUB2RETIRE step 2f,
 # 2026-11-04: every tenant moved to main or zerobas-sub (steps 1, 2a-2e), and the
 # ROM, its `sub2` target and slot 3-3 in the machine configs went with it.)
-all: $(DISK_ROM) $(SUB_ROM) $(TAPE_PATCHES)
+all: $(DISK_ROM) $(SUB_ROM)
 
 # --- Relocated BASIC proof (cbios-repack arc, WS-2 / S3) -----------------------
 # $(RELOC_SYM)/$(RELOC_ROM) get their OWN file rule here (depending ONLY on the
@@ -752,24 +745,14 @@ DISK_EXT_DIR := $(BUILD)/disk-ext
 disk-ext: $(DISK_ROM) tools/make_disk_extension.py
 	python3 tools/make_disk_extension.py $(DISK_ROM) $(DISK_EXT_DIR)
 
-# --- Page-0 cassette patch (assembled from tape/tape.asm; its own sub-make) ----
-tape/zerobas-tape-msx1.ips: tape/tape.asm tools/build_patches.py tools/openmsx_paths.py \
-                            tools/rom_patch.py
-	$(MAKE) -C tape patches STOCK=$(STOCK)
-tape/zerobas-tape-msx1.bps: tape/zerobas-tape-msx1.ips
-	@: # produced by the tape sub-make above
-
-tape-patches: $(TAPE_PATCHES)
-
 # --- openMSX machine configs (INSTALL, not a portable build output) ------------
 # Generate the release machines into your openMSX user dir: an EU _BASIC (the merged
 # main ROM, build/zerobas-main-eu.rom) and _BASIC_DISK (+ zerobas-disk
-# in slot 3-1), each with zerobas-sub in slot 3-2. Plus a region-universal _TAPE per C-BIOS
-# MSX1 region (stock C-BIOS + the cassette patch only; no zerobas BASIC).
+# in slot 3-1), each with zerobas-sub in slot 3-2.
 # The _ZEROBASDISK provider-oracle is a TEST machine, kept out of the release set
 # (see machines-oracle). Configs embed absolute paths, so this is install-local.
 #
-machines: $(TAPE_PATCHES) $(MAIN_ROM) $(DISK_ROM) $(SUB_ROM)
+machines: $(MAIN_ROM) $(DISK_ROM) $(SUB_ROM)
 	python3 tools/install-openmsx-machine.py --main-rom $(MAIN_ROM) --disk-rom $(DISK_ROM) --sub-rom $(SUB_ROM)
 
 # --- the openMSX download (Joost, 2026-10-13) -----------------------------------
@@ -787,7 +770,7 @@ install-openmsx: all $(MAIN_ROM) $(DISK_TEST_DSK)
 
 # Test-only: also write the Tier-1 provider-oracle machine (real CF-3300 BIOS +
 # zerobas-disk swapped into slot 3-1). Not a user-facing release config.
-machines-oracle: $(TAPE_PATCHES) $(DISK_ROM) $(SUB_ROM)
+machines-oracle: $(DISK_ROM) $(SUB_ROM)
 	python3 tools/install-openmsx-machine.py --disk-rom $(DISK_ROM) --sub-rom $(SUB_ROM) \
 	  --real-bios-disk
 
@@ -4821,7 +4804,7 @@ banner-acceptance: repack-machine
 clean:
 	rm -rf $(BUILD) cbios/derived
 
-.PHONY: all disk disk-ext sub tape-patches machines machines-oracle install dist install-openmsx tiers \
+.PHONY: all disk disk-ext sub machines machines-oracle install dist install-openmsx tiers \
         test-dsk unit-test coverage probe bdos-acceptance bdos-cfhost-acceptance diskbasic-acceptance \
         bdos-cbios-selfcheck audit-citations basic-reloc deadcode repack-main repack-boot \
         repack-machine diskbasic-acceptance-repack string-acceptance time-acceptance \

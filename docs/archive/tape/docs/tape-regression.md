@@ -2,7 +2,7 @@
 
 A regression net for the full open cassette stack — **zerobas** (clean-room
 BASIC) + **stock C-BIOS** + the **cbios-tape** IPS — driven headlessly through
-openMSX (see [`openmsx-harness.md`](../../docs/openmsx-harness.md)). It exists to guard the
+openMSX (see [`openmsx-harness.md`](../../../openmsx-harness.md)). It exists to guard the
 3744-baud read-margin fix and the 1200/2400 paths against regression, and to
 cross-validate the read path against real-world tapes.
 

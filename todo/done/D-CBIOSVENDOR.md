@@ -1,4 +1,4 @@
-- [ ] **D-CBIOSVENDOR — C-BIOS's source in zerobas instead of eight repack patches; retire the IPS / BPS files**
+- [x] **D-CBIOSVENDOR — C-BIOS's source in zerobas instead of eight repack patches; retire the IPS / BPS files**
       🎚️ TIER 1 — Joost 2026-12-21: the next focus, before the MSX2 and higher BIOS calls (D-MSX2STAGE).
       🤖 **AUTONOMOUS** — unparked by Joost 2026-12-21: *"the next focus should be the build change (how we integrate
         C-BIOS) and then test and complete the msx2 and higher bios calls"*. That is also his word that zerobas holds and
@@ -19,7 +19,7 @@
           rewrites from a patch);
         - BIOS layout and BASIC's islands change in one commit, gated together; CI no longer clones C-BIOS.
       🗑️ **ALSO RETIRE (Joost: "not convinced the ips bps patches are of use for anyone"):** dist/zerobas-main-eu.ips
-        / .bps and tape/zerobas-tape-msx1.ips. Only zerobas's own tools read them: the openMSX installer loads the
+        / .bps and tape/zerobas-tape-msx1.ips@b9fe47e1a. Only zerobas's own tools read them: the openMSX installer loads the
         IPS as a load-time patch, make_dist rebuilds the ROM from it, precommit regenerates both and
         check_patch_freshness checks them. The installer would copy the built ROM instead, as make_dist ships.
       ➡️ **WHEN UNPARKED:** copy C-BIOS dc19880 (or newer) in; apply the eight cbios-repack patches with `-3`
@@ -35,4 +35,7 @@
         tools/check_patch_freshness.py are gone; the installer, make_dist and CI use build/zerobas-main-eu.rom;
         CI no longer clones C-BIOS. 0.35 moved the font padding: C-BIOS labels it `pad_font` and island 1 orgs
         there (CBIOS_PAD_FONT); BASIC_ORG moved to $2B51 (vdp_bios + 1). latch-check follows 0.35's chget.
-      ➡️ **LEFT:** the tape IPS (tape/zerobas-tape-msx1.ips / .bps and the *_TAPE machines), a separate step.
+      ✅ **STEP 3 (2026-12-21): the tape layer is retired (Joost: "Retire the whole layer").** tape/tape.asm@b9fe47e1a,
+        its IPS / BPS, the tape regression runner, the cassette tools, tests/test_tape.py, tools/rom_patch.py, the
+        _TAPE machines and the probes' `_TAPE` / `--cart` rig are gone; the docs are in docs/archive/tape/. The
+        cassette BIOS is C-BIOS's (cbios/src/tape.asm).

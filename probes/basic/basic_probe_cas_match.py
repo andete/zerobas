@@ -19,22 +19,15 @@ RUN"CAS:name" both finds AND runs, so it witnesses matching in one step.
 
 Typed harness on the repack machine (C-BIOS_MSX1_EU_REPACK_DISK), which carries
 the merged main ROM in slot 0 and its own <CassettePort/>, so no cartridge is
-inserted. Until 2026-07-29 this ran the retired lean 16 KB cart as a `-cart` on
-C-BIOS_MSX1_EU_TAPE (docs/archive/spec-lean-retire-s3-gates.md); that rig is still
-selectable with --machine C-BIOS_MSX1_EU_TAPE + --cart, and is the only mode
-in which --cart means anything.
-our own cas codec / tokeniser; the reference ROM is never read. NB fixture .cas
-files are named by test id (not by the tape-internal name) so macOS's case-
-insensitive FS can't merge an "abc"/"ABC" pair (see the tape memory note).
+inserted. $ZEROBAS_BASIC_MACHINE selects another built-in-ROM machine (the
+shared mechanism, basic_probe_cas_verbs.py). On the repack build cas_open_match +
+cas_skip_data are a sub-ROM page-1 tenant (SUBROM_IDX_CASMATCH,
+docs/spec-eviction-g5-space.md), so this probe exercises that tenant.
 
-$ZEROBAS_BASIC_MACHINE override (docs/spec-eviction-g5-space.md): cas_open_match
-+ cas_skip_data are a sub-ROM page-1 tenant (SUBROM_IDX_CASMATCH) on the repack
-build, unlike the lean cart where they stay inline -- so the lean run above never
-exercises the tenant. Setting ZEROBAS_BASIC_MACHINE=C-BIOS_MSX1_EU_REPACK_DISK
-(the shared constant/mechanism, basic_probe_cas_verbs.py; installed by `make
-repack-machine`) switches the harness to that machine instead: it already bakes
-in the merged ROM (+ the sub-ROM in slot 3-2) as its own slot-0 primary AND ships
-a <CassettePort/>, so `--cart` is simply unused there (run_typed's own machine
+Clean-room: our own cas codec / tokeniser; the reference ROM is never read. NB
+fixture .cas files are named by test id (not by the tape-internal name) so
+macOS's case-insensitive FS can't merge an "abc"/"ABC" pair (see the tape memory
+note).
 """
 from __future__ import annotations
 
@@ -62,15 +55,8 @@ from cas_encode import build_cas_basic, build_cas_basic_nopad  # noqa: E402
 from bas_tokenise import make_multiline_program         # noqa: E402
 from basic_probe_cas_ascii import build_ascii_cas       # noqa: E402
 from basic_probe_cas_verbs import (                     # noqa: E402
-    run_typed, check, MACHINE_TAPE, TXTBASE, WITNESS, POISON)
+    run_typed, check, TXTBASE, WITNESS, POISON)
 
-OMSX = omsx_preflight.find_omsx()
-# 🗄️ DEFAULT_CART is GONE (D-PROBEREACH3, 2026-08-31). It named
-# `build/basic.rom` -- the lean 16 KB cart retired by
-# docs/archive/spec-lean-retire-s1..s3, for which the Makefile says there is no rule
-# any more -- and after `--cart` stopped defaulting to it, nothing referenced
-# it. A dead constant naming a retired artifact is the same rot this slice is
-# clearing; pass `--cart` explicitly with the MACHINE_TAPE rig instead.
 ZB_MACHINE = os.environ.get("ZEROBAS_BASIC_MACHINE") or "C-BIOS_MSX1_EU_REPACK_DISK"
 
 WA = 0xA1   # witness for file "AAA" / first file
@@ -115,57 +101,57 @@ def two_asc_tape(tmp: str, tag: str) -> str:
     return p
 
 
-def run_cmd(cart, cas, cmd, cap_time=40.0):
+def run_cmd(cas, cmd, cap_time=40.0):
     """Type `cmd` + Enter, return the witness byte (poisoned to POISON first)."""
-    _, wit = run_typed(cart, cas, [(6.0, cmd), (8.0, "\r")],
+    _, wit = run_typed(cas, [(6.0, cmd), (8.0, "\r")],
                        TXTBASE, 6, cap_time=cap_time, poison_witness=True,
                        machine=ZB_MACHINE)
     return wit
 
 
-def test_skip_match_tok(cart, tmp):
+def test_skip_match_tok(tmp):
     print('RUN"CAS:BBB" on [AAA,BBB] tokenised -> skips AAA, runs BBB:')
     cas = two_tok_tape(tmp, "a1")
-    wit = run_cmd(cart, cas, 'RUN"CAS:BBB"')
+    wit = run_cmd(cas, 'RUN"CAS:BBB"')
     return check(f'  witness=${wit if wit else 0:02X} (expect ${WB:02X}, not ${WA:02X})',
                  wit == WB)
 
 
-def test_skip_match_asc(cart, tmp):
+def test_skip_match_asc(tmp):
     print('RUN"CAS:BBB" on [AAA,BBB] ASCII -> skips AAA (multi-block), runs BBB:')
     cas = two_asc_tape(tmp, "a2")
-    wit = run_cmd(cart, cas, 'RUN"CAS:BBB"')
+    wit = run_cmd(cas, 'RUN"CAS:BBB"')
     return check(f'  witness=${wit if wit else 0:02X} (expect ${WB:02X})', wit == WB)
 
 
-def test_mixed_skip(cart, tmp):
+def test_mixed_skip(tmp):
     print('RUN"CAS:BBB" on [AAA ASCII, BBB tokenised] -> id-dispatched skip:')
     cas = os.path.join(tmp, "a3.cas")
     open(cas, "wb").write(build_ascii_cas("AAA", asc(WA)) + build_cas_basic("BBB", tok(WB)))
-    wit = run_cmd(cart, cas, 'RUN"CAS:BBB"')
+    wit = run_cmd(cas, 'RUN"CAS:BBB"')
     return check(f'  witness=${wit if wit else 0:02X} (expect ${WB:02X})', wit == WB)
 
 
-def test_bare_no_regression(cart, tmp):
+def test_bare_no_regression(tmp):
     print('bare CLOAD + RUN on [AAA,BBB] -> loads the FIRST file (unchanged):')
     cas = two_tok_tape(tmp, "a4")
-    _, wit = run_typed(cart, cas, [(6.0, "CLOAD"), (8.0, "\r"), (20.0, "RUN"), (21.0, "\r")],
+    _, wit = run_typed(cas, [(6.0, "CLOAD"), (8.0, "\r"), (20.0, "RUN"), (21.0, "\r")],
                        TXTBASE, 6, cap_time=34.0, poison_witness=True, machine=ZB_MACHINE)
     return check(f'  witness=${wit if wit else 0:02X} (expect ${WA:02X})', wit == WA)
 
 
-def test_not_found(cart, tmp):
+def test_not_found(tmp):
     print('RUN"CAS:ZZZ" on [AAA,BBB] -> not found, nothing runs (no hang):')
     cas = two_tok_tape(tmp, "a5")
-    wit = run_cmd(cart, cas, 'RUN"CAS:ZZZ"', cap_time=50.0)
+    wit = run_cmd(cas, 'RUN"CAS:ZZZ"', cap_time=50.0)
     return check(f'  witness=${wit if wit else 0:02X} (expect poison ${POISON:02X})',
                  wit == POISON)
 
 
-def test_case_sensitive(cart, tmp):
+def test_case_sensitive(tmp):
     print('RUN"CAS:bbb" on [AAA,BBB] -> case-sensitive, "bbb" != "BBB", not found:')
     cas = two_tok_tape(tmp, "a6")
-    wit = run_cmd(cart, cas, 'RUN"CAS:bbb"', cap_time=50.0)
+    wit = run_cmd(cas, 'RUN"CAS:bbb"', cap_time=50.0)
     return check(f'  witness=${wit if wit else 0:02X} (expect poison ${POISON:02X} '
                  f'-- matches the CF-3300)', wit == POISON)
 
@@ -173,28 +159,14 @@ def test_case_sensitive(cart, tmp):
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__,
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
-    # 🔴 NO DEFAULT CART, AND THE CHECK ONLY FIRES WHEN ONE IS GIVEN. `--cart`
-    # used to default to `build/basic.rom` -- the lean 16 KB cart retired by
-    # docs/archive/spec-lean-retire-s1..s3, which the Makefile says has no rule any more
-    # -- so this probe REFUSED at startup on a cartridge that, by this file's own
-    # header, "is simply unused" on the default repack rig. It only means
-    # anything with --machine C-BIOS_MSX1_EU_TAPE. Same half-finished migration
-    # as basic_probe_cas_verify (D-PROBEREACH3): the retirement landed in the
-    # prose and not in the code, and nothing noticed because no `make` target
-    # runs either probe.
-    ap.add_argument("--cart", default=None,
-                    help="only used with the %s rig" % MACHINE_TAPE)
-    args = ap.parse_args()
-    if args.cart and not os.path.exists(args.cart):
-        print(f"cart not found: {args.cart}")
-        return 2
+    ap.parse_args()
     print(f"(machine={ZB_MACHINE})")
     tmp = tempfile.mkdtemp(prefix="cas_match_")
     tests = [test_skip_match_tok, test_skip_match_asc, test_mixed_skip,
              test_bare_no_regression, test_not_found, test_case_sensitive]
     ok = True
     for t in tests:
-        ok = t(args.cart, tmp) and ok
+        ok = t(tmp) and ok
     print("\n" + ("ALL PASS -- cassette name-matching finds the named file, skips "
                   "earlier files, is case-sensitive, and fails cleanly when absent"
                   if ok else "FAIL -- see per-case results above"))

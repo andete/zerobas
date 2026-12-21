@@ -22,23 +22,7 @@ docs/archive/spec-lean-retire-s2-switch.md §2.1), so --sub-rom defaults ON.
 page-1 splice (zerobas-msx1.ips) carrying the LEAN 16 KB build, giving _BASIC machines
 for all four MSX1 C-BIOS regions; lean is retired (RETIRE THE LEAN 16 KB CART,
 docs/archive/spec-lean-retire-s2-switch.md) and regionalising the repack is its own TODO
-entry. The _TAPE machines below carry no BASIC and stay region-universal.
-
-It also writes a "<name>_TAPE" machine for EVERY stock MSX1 C-BIOS machine (all four
-regions): the same stock C-BIOS with ONLY the zerobas-tape cassette patch applied (no
-zerobas-BASIC patch), leaving the external cartridge slots free. C-BIOS boots to its
-no-cart screen. Stock C-BIOS already ships a <CassettePort/>, so the _TAPE machine
-needs nothing but the patch.
-
-⚠️ THESE MACHINES NO LONGER CARRY A zerobas BASIC, AND NOTHING INSERTS ONE. They used
-to be driven with `-cart build/basic.rom`, the lean 16 KB build, which is retired and
-unbuildable (docs/archive/spec-lean-retire-s3-gates.md). The cassette corpus
-(probes/basic/basic_probe_cas_*.py, _tape_save, _bload_openstack) now runs on the
-REPACK machine, which bakes the merged main ROM into slot 0 and has its own
-<CassettePort/>; those probes still accept `--machine C-BIOS_MSX1_EU_TAPE` if you want
-the stock-BIOS rig, but you must supply your own `--cart`. _TAPE machines are kept
-because tape/tools/run_tape_regression.py and the bios_probe_* carts (which build
-their own Z80 probe ROMs) need a stock BIOS with a cassette port.
+entry.
 
 With `--disk-rom`, it ALSO writes a "C-BIOS_MSX1_EU_BASIC_DISK" variant:
 the same patch, plus slot 3 expanded so that slot 3-1 holds the standalone
@@ -85,13 +69,12 @@ REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 # The merged main ROM (make repack-main) and the logo ROM built with it.
 MAIN_ROM = os.path.join(REPO, "build", "zerobas-main-eu.rom")
 LOGO_ROM = os.path.join(REPO, "build", "cbios_logo_msx1-repacked.rom")
-TAPE_IPS = os.path.join(REPO, "tape", "zerobas-tape-msx1.ips")
 DISK_ROM = os.path.join(REPO, "build", "disk.rom")
 SUB_ROM = os.path.join(REPO, "build", "sub.rom")
 # The merged ROM is EU-only by construction: tools/build_repacked_cbios.py builds
 # cbios/'s derived/bin/cbios_main_msx1_eu.rom (with the EU statements dropped).
 # The retired lean splice was region-universal; regionalising the repack is its own
-# TODO entry. _TAPE machines are unaffected and stay region-universal.
+# TODO entry.
 MAIN_REGION = "C-BIOS_MSX1_EU"
 
 
@@ -353,8 +336,6 @@ def main():
     for rom in (main_rom, LOGO_ROM):
         if not os.path.isfile(rom):
             sys.exit(f"error: {rom} not found (build it: make repack-main)")
-    if not os.path.isfile(TAPE_IPS):
-        sys.exit(f"error: tape patch not found: {TAPE_IPS} (run `make -C tape` first)")
 
     sub_rom = os.path.abspath(args.sub_rom)
     if not os.path.isfile(sub_rom):
@@ -394,7 +375,6 @@ def main():
     print(f"source machines : {share_machines}")
     print(f"install into    : {user_machines}")
     print(f"main ROM        : {main_rom}  ({MAIN_REGION} only)")
-    print(f"tape patch      : {TAPE_IPS}  (all regions, _TAPE machines)")
     if sub_rom:
         print(f"sub ROM         : {sub_rom}")
     if disk_rom:
@@ -404,19 +384,6 @@ def main():
     for src in stock:
         base = os.path.splitext(os.path.basename(src))[0]      # C-BIOS_MSX1_EU
         stock_text = open(src).read()
-        # _TAPE: stock C-BIOS + ONLY the tape patch (no zerobas patch), cart slots
-        # free -- the open-stack / round-trip tape regression runs on this. Region-
-        # universal: it carries no BASIC, so the repack's EU-only-ness does not apply.
-        tout = os.path.join(user_machines, f"{base}_TAPE.xml")
-        ttext = retitle(patch_config(stock_text, share_machines, [TAPE_IPS]),
-                        f"tape (C-BIOS {stock_code(stock_text)})",
-                        "Test rig: stock C-BIOS with only zerobas's cassette "
-                        "patch -- no BASIC.")
-        if args.dry_run:
-            print(f"would write {os.path.basename(tout)}")
-        else:
-            openmsx_paths.publish(tout, ttext)
-            print(f"wrote {base}_TAPE   (-> machine \"{base}_TAPE\")")
         # The BASIC machines exist for the ONE region the repack is built for.
         if base != MAIN_REGION:
             continue
@@ -446,7 +413,7 @@ def main():
                 openmsx_paths.publish(dout, dtext)
                 print(f"wrote {base}_BASIC_DISK  (-> machine \"{base}_BASIC_DISK\")")
     # A silent zero-BASIC-machine run is the vacuity failure here: openMSX renaming or
-    # dropping its EU C-BIOS machine would leave _TAPE machines written and no BASIC at
+    # dropping its EU C-BIOS machine would leave no BASIC machine at
     # all, which reads as "installed fine" (S1's §3.1.3-§3.1.6 lesson, one layer up).
     if not seen_region:
         sys.exit(f"error: no {MAIN_REGION} machine among the C-BIOS MSX1 configs in "
@@ -472,6 +439,16 @@ def main():
         print("warning: these installed machines still reference the RETIRED lean build")
         print("         (zerobas-msx1.ips, deleted from the tree) and will not boot:")
         for name in stale:
+            print(f"           {name}")
+        print(f"         remove them from {user_machines} when convenient.")
+    # The same for the _TAPE machines (stock C-BIOS + zerobas's cassette patch): the patch is retired.
+    stale_tape = [os.path.splitext(os.path.basename(p))[0]
+                  for p in sorted(glob.glob(os.path.join(user_machines, "C-BIOS_MSX1*_TAPE.xml")))]
+    if stale_tape:
+        print()
+        print("warning: these installed machines use the RETIRED cassette patch")
+        print("         (zerobas-tape-msx1.ips, deleted from the tree) and will not boot:")
+        for name in stale_tape:
             print(f"           {name}")
         print(f"         remove them from {user_machines} when convenient.")
     # --- pluggable zerobas-disk extension (cross-host BIOS-independence) ------

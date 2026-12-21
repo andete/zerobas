@@ -12,15 +12,15 @@ tape.
 
 | Tool | Status | What it does |
 |------|--------|--------------|
-| [`degrade_wav.py`](degrade_wav.py) | ✅ | Apply parameterised, in-spec tape degradations to a cassette WAV (speed error, wow/flutter, low-pass edge rounding, DC bias / duty skew, gain, additive noise) |
-| [`tolerance_sweep.py`](tolerance_sweep.py) | ✅ | Sweep one degradation parameter and report the decode pass/fail envelope, via a caller-supplied `--decode {wav}` command (decoupled from any specific decoder) |
-| [`cas_identify.py`](cas_identify.py) | ✅ | Decode a WAV and report the MSX files in it (type marker, filename, binary load/exec addresses) — catalogues real captures and gives the byte-level reference for read-path checks |
+| [`degrade_wav.py`](https://github.com/andete/zerobas/blob/b9fe47e1a6c2/tape/cassette-tool/degrade_wav.py) | ✅ | Apply parameterised, in-spec tape degradations to a cassette WAV (speed error, wow/flutter, low-pass edge rounding, DC bias / duty skew, gain, additive noise) |
+| [`tolerance_sweep.py`](https://github.com/andete/zerobas/blob/b9fe47e1a6c2/tape/cassette-tool/tolerance_sweep.py) | ✅ | Sweep one degradation parameter and report the decode pass/fail envelope, via a caller-supplied `--decode {wav}` command (decoupled from any specific decoder) |
+| [`cas_identify.py`](https://github.com/andete/zerobas/blob/b9fe47e1a6c2/tape/cassette-tool/cas_identify.py) | ✅ | Decode a WAV and report the MSX files in it (type marker, filename, binary load/exec addresses) — catalogues real captures and gives the byte-level reference for read-path checks |
 
 Both are stdlib-only (no numpy/scipy), matching the rest of the repo's tooling.
 
 > **Read-back harness.** Steps that *read a WAV back through the BIOS* —
 > `omsx_run.py` and the `bios_probe_tap*.py` probes referenced below — live here in
-> this repo, under [`probes/`](../../probes) (`probes/lib/` and `probes/tape/`),
+> this repo, under [`probes/`](../../../probes) (`probes/lib/` and `probes/tape/`),
 > which drives openMSX headlessly. These host-side audio tools (and the vendored
 > `cas_decode.py`) are self-contained here; the read-back step just points
 > `--decode` at that harness.
@@ -105,7 +105,7 @@ point of the scan.
   "skip 8 / measure 16" `TAPION` either timed out on or averaged into the
   threshold. Synthetic tapes hid it (no real motor spin-up). The fix makes
   `TAPION` skip the transient and wait out flat patches while measuring the
-  leader; see [`docs/spec-cassette.md`](../docs/spec-cassette.md).
+  leader; see [`docs/spec-cassette.md`](docs/spec-cassette.md).
   This is the headline case of a real-audio bug the synthetic round-trips could
   not surface.
 

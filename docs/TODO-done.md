@@ -8893,8 +8893,8 @@ directory timestamps, the intentional GETDPB stub).
 The cassette signal layer C-BIOS lacks: `TAPION`/`TAPIN`/`TAPIOF` (read) and
 `TAPOON`/`TAPOUT`/`TAPOOF` (write) — FSK leader detect + auto-baud + byte framing
 and the write waveform, at 1200 and 2400 baud, round-trip validated on MSX1 /
-MSX2 / MSX2+. See [`tape/DESIGN.md`](../tape/DESIGN.md) and
-[`tape/PROVENANCE.md`](../tape/PROVENANCE.md). The **interpreter** side is now at full
+MSX2 / MSX2+. See [`tape/DESIGN.md`](archive/tape/DESIGN.md) and
+[`tape/PROVENANCE.md`](archive/tape/PROVENANCE.md). The **interpreter** side is now at full
 parity — `BLOAD"CAS:",R`, `CLOAD` and `LOAD"CAS:"` load and `CSAVE`/`SAVE"CAS:"`/
 `BSAVE"CAS:"` save on-device. (The CLOAD on-device fix turned out to be a
 `basic/cload.asm` link-word register clobber, not a tape change; tape SAVE writes

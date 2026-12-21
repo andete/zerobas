@@ -10,7 +10,7 @@ proven on the C-BIOS target:
 
 - **Item 1 — `LOAD"CAS:",R`** ✅ load-and-run + hygiene. `LOAD"CAS:",R` runs the loaded
   program (witness $99); `LOAD"CAS:"` loads but does not run; junk flag → clean error.
-  Gate: [basic_probe_cas_options.py](../../probes/basic/basic_probe_cas_options.py).
+  Gate: [basic_probe_cas_options.py](../../../../probes/basic/basic_probe_cas_options.py).
 - **Item 2 — `CSAVE"P",speed`** ✅ honoured. `CSAVE"P",1`→1200 baud (~2400 Hz high tone),
   `CSAVE"P",2`→2400 baud (~4800 Hz); malformed → Syntax error. The speed is `eval`-ed
   (a tokenised `1`/`2` is an integer token, not ASCII). As-built departure from the
@@ -24,7 +24,7 @@ proven on the C-BIOS target:
   (printer, physically verified via the openMSX printer logger) / CHPUT (screen); no
   fat.asm context; `CLOSE#1,#2` list closes both. No-regression: `diskbasic-acceptance`
   33/33 (disk channels untouched). Gate:
-  [disk_probe_open_device.py](../../probes/disk/disk_probe_open_device.py) (registered in
+  [disk_probe_open_device.py](../../../../probes/disk/disk_probe_open_device.py) (registered in
   `make diskbasic-acceptance` as `OPEN(LPT/CRT)`).
 
 The design/contract sections below are retained as the as-built record. Tier 2 (tape
@@ -40,7 +40,7 @@ after Tier 1 lands and we reassess.
 Technical Handbook; MSX-BASIC reference) plus this project's own code. No reference ROM
 read ([no-reference-rom-disasm](../../README.md)). BIOS entry-point contracts (`LPTOUT`
 `$00A5`, `CHPUT` `$00A2`) are from map.grauw.nl / the TH, already cited where implemented
-([tape.asm `tapoof_lp`](../tape.asm)).
+([tape.asm `tapoof_lp`](https://github.com/andete/zerobas/blob/b9fe47e1a6c2/tape/tape.asm)).
 
 ---
 
@@ -50,10 +50,10 @@ read ([no-reference-rom-disasm](../../README.md)). BIOS entry-point contracts (`
 with `,R`, run it after loading (standard MSX; identical to the disk and to
 `BLOAD"CAS:",R`, which already honours `,R`).
 
-**Current behaviour (the gap).** `dl_is_cas` ([basic/cload.asm@4c2831f:110](../../basic/cload.asm))
+**Current behaviour (the gap).** `dl_is_cas` ([basic/cload.asm@4c2831f:110](../../../../basic/cload.asm))
 skips past the filename to the closing quote and jumps to `do_tape_prog`, **never parsing
 `,R`** — so `LOAD"CAS:x",R` loads but does not run. Asymmetric with `BLOAD"CAS:",R`
-([bload.asm](../../basic/bload.asm) `is_tape` → `parse_close_run`).
+([bload.asm](../../../../basic/bload.asm) `is_tape` → `parse_close_run`).
 
 **Contract to implement.**
 - After the closing `"`, parse an optional `,R` exactly as the disk branch does
@@ -80,7 +80,7 @@ e.g. the program prints); `LOAD"CAS:"` (no `,R`) loads and returns to the prompt
 (2400 baud) selects the write rate for this save (MSX-BASIC reference; the same 1200/2400
 the signal layer already round-trips, [spec-cassette.md](spec-cassette.md) "dual baud").
 
-**Current behaviour (the gap).** `do_csave` ([save.asm](../../basic/save.asm)) parses the
+**Current behaviour (the gap).** `do_csave` ([save.asm](../../../../basic/save.asm)) parses the
 name then jumps straight to `tape_save_basic` — **`,speed` is not parsed**; the baud comes
 solely from the active work-area word the system's `SCREEN,,,baud` set. A typed
 `CSAVE"f",2` leaves `,2` unconsumed (junk → whatever the statement terminator does).
@@ -115,12 +115,12 @@ error`. Gate cell reuses the tape round-trip probe with a speed assertion.
 `PRINT#n,…` / `PRINT#n,USING` then stream to the device. `LPT:` = printer, `CRT:` = screen
 (MSX-BASIC reference device-name table). Both are output-only (INPUT from `LPT:`/`CRT:` is
 an error). Their sinks already exist: `LPTOUT` `$00A5` (A = char, preserves A,
-[tape.asm `tapoof_lp`](../tape.asm)) and `CHPUT` `$00A2` (A = char).
+[tape.asm `tapoof_lp`](https://github.com/andete/zerobas/blob/b9fe47e1a6c2/tape/tape.asm)) and `CHPUT` `$00A2` (A = char).
 
-**Current behaviour (the gap).** `do_open` ([files.asm `df_notfound`](../../basic/files.asm))
+**Current behaviour (the gap).** `do_open` ([files.asm `df_notfound`](../../../../basic/files.asm))
 calls `parse_disk_fcb` **unconditionally** — no device-prefix dispatch — so `OPEN"LPT:"`
 tries to open a colon-bearing disk file and fails. There is no per-channel notion of a
-device (non-disk) channel; `pchar` ([print.asm `pn_tail`](../../basic/print.asm)) routes only
+device (non-disk) channel; `pchar` ([print.asm `pn_tail`](../../../../basic/print.asm)) routes only
 screen (`PRDEST=0` → `CHPUT`) vs disk file (`PRDEST=1` → `fat_io_putbyte`).
 
 **Contract to implement.**
@@ -137,7 +137,7 @@ screen (`PRDEST=0` → `CHPUT`) vs disk file (`PRDEST=1` → `fat_io_putbyte`).
    (`FCH_MODES[ch]=2`, `FCH_DEVS[ch]=type`); **skip all fat.asm I/O** (no `fch_claim`, no
    `fat_io_open`, no context block — device channels own no 512-byte buffer). `LEN=` is
    rejected on a device channel.
-4. **PRINT# routing.** In the `PRINT#` selection ([print.asm `ex_print`](../../basic/print.asm)),
+4. **PRINT# routing.** In the `PRINT#` selection ([print.asm `ex_print`](../../../../basic/print.asm)),
    before `fch_select`, test `FCH_DEVS[ch]`: if nonzero it is a device channel — set
    `PRDEST=1` and a new mirror `PRDEV` = the device type, and **do not** call `fch_select`
    (no context load — there is none); just set the `FCH_MODE` mirror to 2. If zero, the

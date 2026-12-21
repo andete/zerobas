@@ -8,7 +8,7 @@ mostly a *repack*.** Deferred by decision; recorded so the budget isn't re-deriv
 
 ## Why this is clean-room-legal
 
-C-BIOS is BSD 2-clause and an **allowed source** (tape/DESIGN.md "Allowed sources").
+C-BIOS is BSD 2-clause and an **allowed source** (docs/archive/tape/DESIGN.md "Allowed sources").
 Reading, forking, and redistributing it (with attribution) is permitted — unlike the
 stock MSX ROM, which is forbidden ([[no-reference-rom-disasm]]). This analysis was
 done on the C-BIOS **source** at `~/projects/cbios` (v0.29, `git describe`

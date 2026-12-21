@@ -27,7 +27,6 @@ CHSNS           equ     $009C   ; test the keyboard buffer -> Z if empty, NZ if 
 CHGET           equ     $009F   ; wait for a character from the keyboard -> A
 CHPUT           equ     $00A2   ; output the character in A at the cursor
 LPTOUT          equ     $00A5   ; print the character in A to the printer (Centronics);
-                                ; supplied by zerobas-tape on the C-BIOS target
 CLS             equ     $00C3   ; clear the screen; zero flag must be set on entry
 ERAFNK          equ     $00CC   ; erase the function-key display line (KEY OFF)
 DSPFNK          equ     $00CF   ; display the function-key line (KEY ON)
@@ -52,8 +51,8 @@ KILBUF          equ     $0156   ; empty the keyboard buffer
 ; Evidence: evidence/i1_input_notes.md.
 GTSTCK          equ     $00D5   ; A = device (0 cursors, 1/2 joystick port) -> A = 0..8
 GTTRIG          equ     $00D8   ; A = trigger (0 space, 1..4 buttons) -> A = $00 or $FF
-GTPAD           equ     $00DB   ; A = 4*device+sub -> A = touch-panel read (zerobas-tape)
-GTPDL           equ     $00DE   ; A = paddle 1..12 -> A = 0..255 dial (zerobas-tape)
+GTPAD           equ     $00DB   ; A = 4*device+sub -> A = touch-panel read
+GTPDL           equ     $00DE   ; A = paddle 1..12 -> A = 0..255 dial
 
 ; --- VDP VRAM access BIOS entry points (VPOKE / VPEEK) ---------------------
 ; Source: MSX Assembly Page BIOS call list / MSX2 Technical Handbook, VDP I/O.
@@ -147,7 +146,7 @@ TAPOUT          equ     $00ED   ; write one byte (A); all registers clobbered; C
 TAPOOF          equ     $00F0   ; flush carrier + motor off
 
 ; Cassette-write baud selection work area (MSX2 TH cassette chapter; addresses
-; also in tape/PROVENANCE.md + tape/docs/spec-cassette.md). Choosing a baud copies a
+; also in docs/archive/tape/PROVENANCE.md + docs/archive/tape/docs/spec-cassette.md). Choosing a baud copies a
 ; reference LOW-signal-length word, CS120 (1200) or CS240 (2400), into the active
 ; slot; the tape write path's cas_baud reads the active slot to pick the rate.
 ; CSAVE"n",speed does that same copy.
@@ -155,9 +154,9 @@ CS120_LOW       equ     $F3FC   ; 1200-baud reference low-signal length word
 CS240_LOW       equ     $F401   ; 2400-baud reference low-signal length word
 ACT_LOW         equ     $F406   ; active low-signal length word (the live baud)
 ; Reference low-signal-length values, the ones the VG-8020 holds (captured black-box
-; from work-area RAM; SCREEN,,,1 -> active LOW = 53 5C, SCREEN,,,2 -> 25 2D). Nothing
-; seeds CS120/CS240 on C-BIOS + zerobas-tape (they stay 0), so CSAVE"n",speed seeds
-; the tables itself before selecting. cas_baud only compares the active word to these
+; from work-area RAM; SCREEN,,,1 -> active LOW = 53 5C, SCREEN,,,2 -> 25 2D).
+; CSAVE"n",speed seeds CS120/CS240 itself before selecting, so it does not rely on the
+; BIOS having seeded them (C-BIOS does, at boot). cas_baud only compares the active word to these
 ; for equality, so they need only be distinct.
 ; Evidence: probes/tape/cas_baud_oracle.py.
 CAS_LOW_1200    equ     $5C53   ; CS120 active-LOW word (bytes 53 5C)
@@ -466,7 +465,7 @@ TRAPS_T5        equ     1
 ; FUNCTION tokens (selector byte after PEEK_PREFIX), dispatched through expr.asm's
 ; ev_f_ff, so they need no statement token. I1_RESIDENT gates them. PDL ($A4) and PAD
 ; ($A5) ride the same repack-only gate as I2_RESIDENT: thin wrappers over the
-; zerobas-tape GTPDL/GTPAD BIOS completions.
+; C-BIOS's GTPDL/GTPAD.
 I1_RESIDENT     equ     1
 I2_RESIDENT     equ     1
 STICK_TOKEN     equ     $A2     ; STICK(n) -> 0..8 direction (0 = centred)
@@ -1574,7 +1573,7 @@ TRON_TOKEN      equ     $A2     ; TRON       (== STICK_TOKEN's byte, other names
 TROFF_TOKEN     equ     $A3     ; TROFF      (== STRIG_TOKEN's byte, other namespace)
 MOTOR_TOKEN     equ     $CE     ; MOTOR | MOTOR ON | MOTOR OFF
 STMOTR          equ     $00F3   ; BIOS: cassette motor. A=0 stop, $FF toggle,
-                                ; else start (tape/tape.asm implements it).
+                                ; else start.
 ; RESUME (docs/spec-basic-error-handling-s2b-packet.md §2): `resume next` -> A7 20 83,
 ; `resume 0` -> A7 20 0E 00 00.
 RESUME_TOKEN    equ     $A7     ; RESUME / RESUME 0 / RESUME NEXT / RESUME <line>
@@ -2424,7 +2423,7 @@ FILES_HASPAT    equ     $F09D   ; DISK-ONLY: FILES: 1 = a filespec pattern is in
 FILES_HIT       equ     FILES_HASPAT ; DISK-ONLY: FILES: 0 none matched / 1 some / 2 a disk error; the
                                 ; listing reads the pattern flag first, then the cell holds this (1)
 ; --- Tier-3 cassette name-matching (CLOAD"name" / LOAD"CAS:name" / RUN"CAS:" /
-; MERGE"CAS:"): tape/docs/spec-cas-tier3-cload.md Item A.
+; MERGE"CAS:"): docs/archive/tape/docs/spec-cas-tier3-cload.md Item A.
 ; Live only during a cassette program open (cas_open_match): the requested name, the
 ; name read from each candidate header, and the matched file-type id for the caller's
 ; dispatch. The compare is byte-exact and case-sensitive, as on the National_CF-3300

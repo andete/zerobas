@@ -7,7 +7,7 @@ r"""Oracle probe: how a real MSX (VG-8020) holds the cassette write-baud state.
 Clean-room oracle observation for zerobas-tape. Drives the Philips VG-8020 as a
 BLACK BOX -- boots its MSX-BASIC, sets the cassette baud the documented way
 (`SCREEN [,,,baud]`), and reads back the *work-area RAM* (a side-effect / output),
-never any ROM code. See tape/docs/clean-room-policy.md.
+never any ROM code. See docs/archive/tape/docs/clean-room-policy.md.
 
 What it established:
 

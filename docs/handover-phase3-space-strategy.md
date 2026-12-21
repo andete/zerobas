@@ -66,7 +66,7 @@ into gap-1's remainder and gap-2 (~575 B today). Build machinery:
 `build_mainrom.py` overlays + `check_reloc.py` + lean-identity guards all
 need rework. **Companion move (user suggestion, 2026-07-11): fold the tape
 code into the main assembly** — once multi-region exists, the merged build
-should simply compile `tape/tape.asm` in (dropping the tape-IPS layout
+should simply compile `tape/tape.asm@b9fe47e1a` in (dropping the tape-IPS layout
 coupling for the MERGED artifact); the standalone tape IPS keeps its own
 org build (it remains a first-class deliverable per the component-split
 decision — do NOT drop it without asking). Note: folding tape in frees

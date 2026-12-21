@@ -135,7 +135,7 @@ def build_cas_basic_nopad(name: str, program: bytes) -> bytes:
     (evidence/csavetail_probe.out) -- so NEITHER builder is faithful: this one
     is 7 short, `build_cas_basic` 9 long. On the faithful tape zerobas's
     `CLOAD"ZR"` DID fail where both references load (TAPION locked inside the
-    seven bytes; fixed in tape/tape.asm). Both references HANG loading a file
+    seven bytes; fixed in tape/tape.asm@b9fe47e1a). Both references HANG loading a file
     built by THIS function (they never return to `Ok`), so it is only a shape
     for a file that is SKIPPED, and even then not a real one.
     👉 USE `build_cas_basic_csave` FOR A TAPE A MACHINE COULD HAVE WRITTEN.

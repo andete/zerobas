@@ -9,7 +9,7 @@ This is the **detailed, per-document** companion to the allowed-sources policy i
 [`../README.md`](../README.md) (the firewall: the governing test + the category
 list) and the per-component logs ([`../disk/PROVENANCE.md`](../disk/PROVENANCE.md),
 [`../basic/PROVENANCE.md`](../basic/PROVENANCE.md),
-[`../tape/PROVENANCE.md`](../tape/PROVENANCE.md)). The README states the rules; this
+[`../tape/PROVENANCE.md`](archive/tape/PROVENANCE.md)). The README states the rules; this
 file rates the concrete documents and maps each to the **MSX generation(s)** it serves.
 
 ## The one governing test

@@ -54,7 +54,7 @@ code distributable.
   oracle observation) or `quarantined` (no copied source; derived from the
   documented format + CPU clock, justified by oracle round-trip, never lifted from
   a reference ROM).
-- **Inline citations** — non-obvious values in [`tape.asm`](tape.asm) name
+- **Inline citations** — non-obvious values in [`tape.asm`](https://github.com/andete/zerobas/blob/b9fe47e1a6c2/tape/tape.asm) name
   their basis in a comment (e.g. `; CAS-in is PSG R14 bit 7`, the FSK derivation).
 
 **Allowed sources:** the MSX2 Technical Handbook, the MSX Assembly Page
@@ -173,7 +173,7 @@ degradation-tolerance envelope.
 ## Validation
 
 The openMSX probe harness lives here in this repo, under
-[`probes/`](../probes) (`probes/tape/bios_probe_tap*.py`); only the proprietary
+[`probes/`](../../../probes) (`probes/tape/bios_probe_tap*.py`); only the proprietary
 oracle WAV captures stay local-only. The probes boot a stock C-BIOS ROM with this
 patch applied on load and exercise the routines — a write cart records CAS-out to a
 `.wav`, a read cart reads it back, and the bytes must match. See

@@ -2,10 +2,10 @@
 
 The cassette implementation and its patch build live **here** in this repo
 (`tape.asm`, `make` → the `.ips`/`.bps`). The **validation harness** — the openMSX
-probes — also lives here, in [`probes/`](../../probes)
+probes — also lives here, in [`probes/`](../../../../probes)
 (`probes/lib/omsx_run.py`, `probes/tape/bios_probe_tap*.py`); only the proprietary
 oracle WAV captures stay local-only (never committed; see
-[`PUBLISHING.md`](../../PUBLISHING.md)). The legal reasoning is in
+[`PUBLISHING.md`](../../../../PUBLISHING.md)). The legal reasoning is in
 [`feasibility.md`](feasibility.md) and [`clean-room-policy.md`](clean-room-policy.md).
 
 ## Where the build lives
@@ -39,7 +39,7 @@ python3 probes/lib/omsx_run.py --machine C-BIOS_MSX1_EU_TAPE --cart /tmp/sentine
 
 1. **Edit** the routines in `tape.asm` (this repo).
 2. **Build:** `make` (regenerates the IPS the machine loads).
-3. **Test** with `--machine C-BIOS_MSX1_EU_TAPE`, using the probe harness in [`probes/`](../../probes):
+3. **Test** with `--machine C-BIOS_MSX1_EU_TAPE`, using the probe harness in [`probes/`](../../../../probes):
    - *write path:* a `bios_probe_tap*.py` write cart + `omsx_run.py --record` →
      `probes/lib/cas_decode.py`, comparing the decoded bytes to the **VG-8020
      oracle** capture (must round-trip identically — see

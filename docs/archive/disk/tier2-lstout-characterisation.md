@@ -104,7 +104,7 @@ unit-test 19/19; probe smoke (DSKIO/BASIC/tape) green.
 > hang) but nothing printed. **RESOLVED:** the zerobas-tape page-0 patch now
 > supplies a real LPTOUT (`$00A5`) — poll printer-status `$90`, write data `$91`,
 > pulse the active-low strobe `$90` `$00`/`$FF`, the protocol pinned in §3.2 (see
-> [tape/tape.asm](../../../tape/tape.asm) `lptout`, [[cbios-lptout-followup]]). Zero
+> [tape/tape.asm](https://github.com/andete/zerobas/blob/b9fe47e1a6c2/tape/tape.asm) `lptout`, [[cbios-lptout-followup]]). Zero
 > change to zerobas-disk — `lstout_body` still just delegates. **Verified
 > end-to-end on the C-BIOS target:** [`disk_probe_lstout_cbios.py`](../../../probes/disk/disk_probe_lstout_cbios.py)
 > boots C-BIOS + our disk ROM to MSX-DOS, runs `LSTOUTX.COM` (5× BDOS `$05`),

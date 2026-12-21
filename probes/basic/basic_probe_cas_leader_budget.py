@@ -26,9 +26,9 @@ WHAT IT MEASURES, AND WHY IT IS TRUSTWORTHY
     byte-level timestamps (probes/lib/cas_decode.py primitives) and the leader is
     the measured gap between one block's last byte and the next block's first.
   * The SPEND comes from the BIOS tape entries -- TAPION ($00E1) / TAPIN ($00E4)
-    -- which sit at the SAME addresses on the lean cart and on a merged/repack
-    machine. One harness, no symbol file, both sides directly comparable.
-  * Both sides run the SAME cached WAV, so the read path is the only variable.
+    -- fixed page-0 addresses, so no symbol file is needed.
+  * A run can reuse a cached WAV (--wav), so the read path is the only variable
+    between runs.
 
   ⚠️ openMSX breakpoints are ADDRESS-ONLY. The sub-ROM shares page-1 addresses
   with resident BASIC, so a bp on a page-1 address MUST carry `[pc_in_slot 0]`
@@ -45,9 +45,7 @@ only proves the fixture was small enough. Measured 2026-07-26: lean cart 20.1 ->
 36.7 ms/line, failing at block 4 of a 90-line program; repack ~2x that per line
 (23.58 ms in the tokenise CALSLT alone), failing at block 2 of 40 lines.
 
-    python3 probes/basic/basic_probe_cas_leader_budget.py --lines 90
-    python3 probes/basic/basic_probe_cas_leader_budget.py \\
-        --machine C-BIOS_MSX1_EU_REPACK_DISK --lines 40 --symbols
+    python3 probes/basic/basic_probe_cas_leader_budget.py --lines 40 --symbols
 
 Exit status is about the MEASUREMENT, not about the bug: 0 when every block was
 measured, 1 when the instrument could not get a reading (no trace, no capture).
@@ -82,7 +80,6 @@ _zbs.path.insert(0, _zbo.path.join(_zbo.path.dirname(
 import omsx_preflight  # noqa: E402
 
 OMSX = TS.OMSX
-MACHINE_TAPE = TS.MACHINE_TAPE
 TXTBASE = TS.TXTBASE
 
 TAPION, TAPIN, TAPIOF = 0x00E1, 0x00E4, 0x00E7
@@ -145,7 +142,7 @@ def wav_timeline(path: str, gap_s: float = 0.05):
 # The spend: trace the BIOS tape calls through a real LOAD"CAS:"
 # ---------------------------------------------------------------------------
 
-def trace_load(machine: str, cart: str, wav: str, want_len: int,
+def trace_load(machine: str, wav: str, want_len: int,
                symbols: str | None, main_slot: str, cap_time: float,
                timeout: float):
     """Run LOAD"CAS:" under breakpoints; return (events, program image).
@@ -155,7 +152,7 @@ def trace_load(machine: str, cart: str, wav: str, want_len: int,
     qualified to primary slot `main_slot` -- on a merged machine the sub-ROM
     lives at the SAME page-1 addresses, so an unqualified bp measures the wrong
     ROM. `main_slot="any"` drops the qualifier, which is correct ONLY on a
-    machine with no sub-ROM (the lean cart)."""
+    machine with no sub-ROM."""
     log_fd, log_path = tempfile.mkstemp(suffix=".log", prefix="casbudget_")
     os.close(log_fd)
     out_fd, out_path = tempfile.mkstemp(suffix=".txt", prefix="casbudget_")
@@ -206,10 +203,8 @@ after time {cap_time} {{ __cap }}
     fd, tcl_path = tempfile.mkstemp(suffix=".tcl", prefix="casbudget_")
     os.write(fd, tcl.encode()); os.close(fd)
 
-    args = [OMSX, "-machine", machine]
-    if machine == MACHINE_TAPE:
-        args += ["-cart", cart]
-    args += ["-cassetteplayer", wav, "-command", "set renderer none; set sound_driver null",
+    args = [OMSX, "-machine", machine,
+            "-cassetteplayer", wav, "-command", "set renderer none; set sound_driver null",
              "-script", tcl_path]
     try:
         proc = subprocess.Popen(omsx_preflight.guarded(args), stdout=subprocess.DEVNULL,
@@ -347,49 +342,30 @@ def main() -> int:
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--lines", type=int, default=40,
                     help="lines in the generated program (default 40; the "
-                         "threshold knob -- 90 breaks the lean cart too)")
-    ap.add_argument("--cart", default=None,
-                    help="zerobas basic.rom (ignored when --machine names a "
-                         "machine whose built-in ROM is already zerobas)")
+                         "threshold knob)")
     ap.add_argument("--machine", default=None,
-                    help=f"run the zerobas side on this machine instead of the "
-                         f"lean cart on {MACHINE_TAPE}; also $ZEROBAS_BASIC_MACHINE")
+                    help="run the zerobas side on this machine (default "
+                         "C-BIOS_MSX1_EU_REPACK_DISK; its built-in ROM must be "
+                         "zerobas); also $ZEROBAS_BASIC_MACHINE")
     ap.add_argument("--symbols", nargs="?", const="build/basic-reloc.sym",
                     help="add slot-qualified page-1 attribution breakpoints from "
                          "this pasmo .sym (default build/basic-reloc.sym)")
     ap.add_argument("--main-slot", default=None,
                     help="primary slot holding zerobas BASIC, for the --symbols "
-                         "breakpoints (default: 0 on a merged machine, 'any' on "
-                         "the lean cart machine, which has no sub-ROM to confuse "
-                         "an address-only breakpoint)")
+                         "breakpoints (default 0; 'any' drops the slot qualifier, "
+                         "correct only on a machine with no sub-ROM)")
     ap.add_argument("--wav", help="reuse a previously recorded WAV (skips SAVE)")
     ap.add_argument("--keep-wav", help="write the recorded WAV here and keep it")
     args = ap.parse_args()
 
-    machine = args.machine or os.environ.get("ZEROBAS_BASIC_MACHINE") or MACHINE_TAPE
+    machine = (args.machine or os.environ.get("ZEROBAS_BASIC_MACHINE")
+               or "C-BIOS_MSX1_EU_REPACK_DISK")
     TS.ZB_MACHINE = machine
-    # 🔴 THE TAPE RIG NEEDS A CART, AND THE LEAN ONE IS RETIRED. This probe's
-    # default machine is MACHINE_TAPE, which carries no BASIC -- so without
-    # `--cart` it used to hand openMSX a literal `None` and the preflight
-    # reported `MISSING None`, an accurate refusal with a useless name in it.
-    # The cart it was written for is `build/basic.rom`, removed by
-    # docs/archive/spec-lean-retire-s1..s3 ("there is no `build/basic.rom` rule any
-    # more"), so a bare run can no longer work at all and should say WHY.
-    # Found 2026-08-31 by D-PROBEREACH4, the third probe with this shape after
-    # basic_probe_cas_verify and basic_probe_cas_match -- all three invisible
-    # because no `make` target runs them.
-    if machine == MACHINE_TAPE and not args.cart:
-        print(f"no cart for {machine}: that rig carries no BASIC, so it needs "
-              f"--cart. The lean 16 KB cart this probe was written for is "
-              f"RETIRED (docs/archive/spec-lean-retire-s1..s3); pass a cartridge "
-              f"explicitly, or --machine C-BIOS_MSX1_EU_REPACK_DISK to run "
-              f"against the merged build instead.")
-        return 2
-    # The qualifier exists to keep the sub-ROM out of page-1 breakpoints; the
-    # lean cart machine has no sub-ROM (and its cart is not in slot 0 anyway).
-    main_slot = args.main_slot or ("any" if machine == MACHINE_TAPE else "0")
+    # Slot 0 keeps the sub-ROM, which shares page-1 addresses, out of the
+    # page-1 breakpoints.
+    main_slot = args.main_slot or "0"
     print(f"cassette leader-budget probe: {args.lines} lines on {machine}"
-          + (f"  -cart {args.cart}" if machine == MACHINE_TAPE else "  (built-in ROM)"))
+          "  (built-in ROM)")
 
     program = TS.build_program_n(args.lines)
     want = TS.expected_relinked_image(program)
@@ -408,7 +384,7 @@ def main() -> int:
                      f"[binary decode hex {program.hex()}]")]
         cmds = [(7.0, 'save"CAS:MB",A'), (9.0, "\r")]
         secs = 30.0 + 0.9 * args.lines
-        TS.run_save(args.cart, cmds, wav, cap_time=secs, timeout=2.5 * secs,
+        TS.run_save(cmds, wav, cap_time=secs, timeout=2.5 * secs,
                     pre_cmds=pre)
         if not os.path.exists(wav) or os.path.getsize(wav) == 0:
             print("!! no WAV recorded -- the SAVE side failed, nothing to time")
@@ -417,7 +393,7 @@ def main() -> int:
     try:
         blocks, _ = wav_timeline(wav)
         cap = 20.0 + 4.0 * max(1, len([b for b in blocks if b[0] > 16]))
-        events, got = trace_load(machine, args.cart, wav, len(want),
+        events, got = trace_load(machine, wav, len(want),
                                  args.symbols, main_slot,
                                  cap_time=cap, timeout=3.0 * cap)
         ok = report(blocks, events, got, want, bool(args.symbols))

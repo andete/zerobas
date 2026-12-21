@@ -58,7 +58,7 @@ Gating checks (a finding => exit 1):
 Advisory check (reported, does not affect exit code):
 
   3. Section-citation presence — disk.asm uses inline `; --- name (§cite) ---`
-     section headers; basic/tape instead cite per-feature PROVENANCE.md sections,
+     section headers; basic instead cites per-feature PROVENANCE.md sections,
      so this convention is disk-only (measured: the same rule over basic + sub
      would report 348 headers against disk's 3). Headers here without an inline
      citation are surfaced as review candidates for the human auditor (some, e.g.
@@ -73,7 +73,7 @@ collapsed below its floor). 1 says the tree regressed, 2 says nothing below it
 was measured at all.
 
 Usage:
-  python3 tools/audit_citations.py [target ...]   # default: disk basic tape
+  python3 tools/audit_citations.py [target ...]   # default: disk basic
 """
 
 import hashlib
@@ -105,16 +105,15 @@ TARGETS = {
     # sub-ROM, so it belongs to this target rather than one of its own).
     "basic": _glob(("basic", "*.asm"), ("basic", "*.inc"),
                    ("sub", "*.asm"), ("sub", "*.inc")),
-    "tape": ["tape/tape.asm"],
 }
 # Components whose section headers carry inline citations (advisory check 3).
 INLINE_CITE_TARGETS = {"disk"}
 
 # Vacuity floor. A glob that stops matching (a renamed directory, a moved tree, a
 # typo) produces fewer findings, i.e. it reads as success. These are hard minima,
-# under the current counts (8 / 107 / 1) so ordinary file churn does not trip
+# under the current counts (8 / 107) so ordinary file churn does not trip
 # them; a collapsed list exits 2.
-MIN_FILES = {"disk": 6, "basic": 100, "tape": 1}
+MIN_FILES = {"disk": 6, "basic": 100}
 
 # --- check 4: private-reference scan (the public/provenance line) ---------------
 # A public finding must resolve to a public artifact, so a citation that dead-ends
@@ -744,7 +743,7 @@ def selftest_table_failures():
 
 
 def main(argv):
-    targets = argv[1:] or ["disk", "basic", "tape"]
+    targets = argv[1:] or ["disk", "basic"]
     unknown = [t for t in targets if t not in TARGETS]
     if unknown:
         print(f"unknown target(s): {', '.join(unknown)}", file=sys.stderr)

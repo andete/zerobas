@@ -6,7 +6,7 @@ SPDX-License-Identifier: BSD-2-Clause
 # CAS: & non-disk-device option-surface audit
 
 **What this is.** The tape/device counterpart of the disk-side
-[diskbasic-option-surface.md](../../docs/archive/disk/diskbasic-option-surface.md): a standing
+[diskbasic-option-surface.md](../../disk/diskbasic-option-surface.md): a standing
 sweep of every BASIC statement form that names the **cassette device (`CAS:`)** or another
 **non-disk character device** (`LPT:` printer, `CRT:` screen, `GRP:` graphics, `COM:`
 serial), against its documented option/parameter surface. It answers the question the
@@ -43,13 +43,13 @@ and `tape/tape.asm` (the device layer). No reference/stock ROM was read or disas
   its device form*.
 - **Implemented (the "is"):** the argument parsers in `basic/*.asm`, read statically
   (2026-07-08 sweep), plus the device dispatch sites (`dev_cas` compare in
-  [bload.asm](../../basic/bload.asm)/[cload.asm](../../basic/cload.asm)/[save.asm](../../basic/save.asm)).
+  [bload.asm](../../../../basic/bload.asm)/[cload.asm](../../../../basic/cload.asm)/[save.asm](../../../../basic/save.asm)).
 - **In scope:** every BASIC statement form that carries a device name — the `CAS:`
   cassette forms and the `LPT:`/`CRT:`/`GRP:`/`COM:` character-device channels — plus the
   page-0 BIOS device entry points the tape component's scope admits
   ([DESIGN.md](../DESIGN.md) "Scope": `AUXIN`/`AUXOUT`).
 - **Boundary with the loader-stub charter.** BASIC today is **game-loader-scoped**
-  ([TODO.md](../../TODO.md)). Some device options below need language machinery outside
+  ([TODO.md](../../../../TODO.md)). Some device options below need language machinery outside
   that charter (numeric `INPUT#`, a graphics engine for `GRP:`, serial hardware for
   `COM:`). Those are recorded and flagged *out-of-charter*, not queued for closure — the
   closable set is the CAS: statement options and the two cheap BIOS-backed channels
@@ -65,15 +65,15 @@ Evidence is `file:line` in `basic/`.
 
 | Verb (CAS: form) | Documented option surface | Status | Evidence / note |
 |---|---|:--:|---|
-| `BLOAD"CAS:name"` | `[,R]` | ✅ | `,R` load-and-run parsed via `parse_close_run` ([bload.asm](../../basic/bload.asm) `is_tape`); `,S` VRAM-from-tape cleanly rejected |
-| `BSAVE"CAS:name"` | `,start,end[,exec]` | ✅ | full binary header+data block ([basic/save.asm@4c2831f:144](../../basic/save.asm) `bsv_is_cas`); `,S` VRAM-to-tape rejected (disk-only) |
-| `CLOAD` | `["name"]` / `CLOAD?["name"]` | ✅ | bare + quoted-name load ✅; **name HONOURED** — `cas_open_match` finds the named file (case-sensitive, CF-3300-confirmed), skipping earlier files (Item A); **`CLOAD?` verify ✅** — compare-mode reader (`cas_put`) reports `Verify error`, non-destructively (Item B, 2026-07-09; [cload.asm](../../basic/cload.asm)) |
-| `CSAVE` | `["name"][,speed]` | ◐ | name ✅ (6-char, space-pad); **`,speed` (1=1200 / 2=2400) not parsed** — jumps straight to `tape_save_basic` ([save.asm](../../basic/save.asm) `do_csave`); baud instead comes from `SCREEN,,,baud` |
-| `LOAD"CAS:name"` | `[,R]` | ◐ | loads a tokenised program ✅; **`,R` parsed-past and ignored** — `dl_is_cas` skips to the closing quote and jumps to `do_tape_prog`, never checks `,R` ([basic/cload.asm@4c2831f:110](../../basic/cload.asm)). Asymmetric with `BLOAD"CAS:",R` which *does* honour it |
-| `SAVE"CAS:name"` | `[,A]` | ✅ | tokenised save ✅; **`,A` ASCII save ✅** (`cas_ascii_save`, [save.asm](../../basic/save.asm)) — `$EA` header + 256-byte blocks, buffer-then-flush tape sink (M2, 2026-07-08) |
-| `RUN"CAS:name"` | `[,R]` | ✅ | `do_run` now has a `CAS:` branch (dev_cmp, [cload.asm](../../basic/cload.asm) `do_run`) → `do_tape_prog` (tokenised OR $EA ASCII) → `run_prog` (2026-07-08) |
-| `MERGE"CAS:name"` | (ASCII) | ✅ | `ex_merge` `CAS:` branch → `merge_cas` ([files.asm](../../basic/files.asm)): $EA reader (cas_ascii_setup/drive) into the current program, NO new_prog (2026-07-08) |
-| `OPEN"CAS:name" FOR INPUT\|OUTPUT AS #n` | sequential tape channel | ✅ | `do_open` `CAS:` dispatch → `oo_dev_cas` ([files.asm](../../basic/files.asm)): OUTPUT writes the $EA header + `PRINT#` buffers via `cas_wbyte`, CLOSE flushes; INPUT primes block 1 + `INPUT#`/`LINE INPUT#` read via `cas_in_getbyte` (Ctrl-Z EOF). No fat.asm ctx (like LPT/CRT) — not interleavable with a disk file channel (shared $E600 buffer) (2026-07-08) |
+| `BLOAD"CAS:name"` | `[,R]` | ✅ | `,R` load-and-run parsed via `parse_close_run` ([bload.asm](../../../../basic/bload.asm) `is_tape`); `,S` VRAM-from-tape cleanly rejected |
+| `BSAVE"CAS:name"` | `,start,end[,exec]` | ✅ | full binary header+data block ([basic/save.asm@4c2831f:144](../../../../basic/save.asm) `bsv_is_cas`); `,S` VRAM-to-tape rejected (disk-only) |
+| `CLOAD` | `["name"]` / `CLOAD?["name"]` | ✅ | bare + quoted-name load ✅; **name HONOURED** — `cas_open_match` finds the named file (case-sensitive, CF-3300-confirmed), skipping earlier files (Item A); **`CLOAD?` verify ✅** — compare-mode reader (`cas_put`) reports `Verify error`, non-destructively (Item B, 2026-07-09; [cload.asm](../../../../basic/cload.asm)) |
+| `CSAVE` | `["name"][,speed]` | ◐ | name ✅ (6-char, space-pad); **`,speed` (1=1200 / 2=2400) not parsed** — jumps straight to `tape_save_basic` ([save.asm](../../../../basic/save.asm) `do_csave`); baud instead comes from `SCREEN,,,baud` |
+| `LOAD"CAS:name"` | `[,R]` | ◐ | loads a tokenised program ✅; **`,R` parsed-past and ignored** — `dl_is_cas` skips to the closing quote and jumps to `do_tape_prog`, never checks `,R` ([basic/cload.asm@4c2831f:110](../../../../basic/cload.asm)). Asymmetric with `BLOAD"CAS:",R` which *does* honour it |
+| `SAVE"CAS:name"` | `[,A]` | ✅ | tokenised save ✅; **`,A` ASCII save ✅** (`cas_ascii_save`, [save.asm](../../../../basic/save.asm)) — `$EA` header + 256-byte blocks, buffer-then-flush tape sink (M2, 2026-07-08) |
+| `RUN"CAS:name"` | `[,R]` | ✅ | `do_run` now has a `CAS:` branch (dev_cmp, [cload.asm](../../../../basic/cload.asm) `do_run`) → `do_tape_prog` (tokenised OR $EA ASCII) → `run_prog` (2026-07-08) |
+| `MERGE"CAS:name"` | (ASCII) | ✅ | `ex_merge` `CAS:` branch → `merge_cas` ([files.asm](../../../../basic/files.asm)): $EA reader (cas_ascii_setup/drive) into the current program, NO new_prog (2026-07-08) |
+| `OPEN"CAS:name" FOR INPUT\|OUTPUT AS #n` | sequential tape channel | ✅ | `do_open` `CAS:` dispatch → `oo_dev_cas` ([files.asm](../../../../basic/files.asm)): OUTPUT writes the $EA header + `PRINT#` buffers via `cas_wbyte`, CLOSE flushes; INPUT primes block 1 + `INPUT#`/`LINE INPUT#` read via `cas_in_getbyte` (Ctrl-Z EOF). No fat.asm ctx (like LPT/CRT) — not interleavable with a disk file channel (shared $E600 buffer) (2026-07-08) |
 
 **Cross-cutting theme.** The two `◐` "parsed-past and ignored" rows (`LOAD"CAS:",R`,
 `CSAVE",speed"`, `CLOAD "name"`) are the same **silent-drop** class the disk audit's
@@ -92,7 +92,7 @@ invalid, colon-bearing) disk filename.
 
 | Device | Statement forms | Status | Backing available? | Disposition |
 |---|---|:--:|---|---|
-| `LPT:` | `OPEN"LPT:" FOR OUTPUT AS #n` → `PRINT#` to printer | ✗ | **yes** — `LPTOUT` (`$00A5`) is implemented in this component ([cbios-lptout-followup](../../tape/tape.asm)); `LPRINT`/BDOS `$05` already print | **closable** (cheap: route the channel sink to LPTOUT) |
+| `LPT:` | `OPEN"LPT:" FOR OUTPUT AS #n` → `PRINT#` to printer | ✗ | **yes** — `LPTOUT` (`$00A5`) is implemented in this component ([cbios-lptout-followup](https://github.com/andete/zerobas/blob/b9fe47e1a6c2/tape/tape.asm)); `LPRINT`/BDOS `$05` already print | **closable** (cheap: route the channel sink to LPTOUT) |
 | `CRT:` | `OPEN"CRT:" FOR OUTPUT AS #n` → `PRINT#` to screen | ✗ | **yes** — `CHPUT` (`$00A2`) | **closable** (cheap: route the channel sink to CHPUT/the print sink) |
 | `GRP:` | `OPEN"GRP:"` → graphics text | ✗ | no — needs the graphics/`DRAW` engine | **out-of-charter** (Phase 3 graphics) |
 | `COM:` | `OPEN"COM:"` → RS-232 | ✗ | no — no serial hardware modelled, no oracle | **out-of-scope** (no hardware target) |
@@ -123,7 +123,7 @@ for the signal, they are **deferred, not closable** — admit them only if a con
   (the oracle-sourced 1200/2400 words) in **`TAPOON`'s `cas_seed`** — a seed-if-zero, the
   same job a real MSX main-BIOS cold-init does — so the whole write stack has valid
   reference tables regardless of caller; `csav_speed` then only sets the active word.
-  Gate: [basic_probe_cas_options.py](../../probes/basic/basic_probe_cas_options.py) (its
+  Gate: [basic_probe_cas_options.py](../../../../probes/basic/basic_probe_cas_options.py) (its
   `,2 → 2400` case is direct evidence `cas_seed` fired: with BASIC no longer seeding,
   the active 2400-word can only match a `cas_seed`-populated CS240).
 - **`LPT:` and `CRT:` OPEN channels.** ✅ New `do_open` device-prefix dispatch
@@ -131,7 +131,7 @@ for the signal, they are **deferred, not closable** — admit them only if a con
   (`LPT_MODE`/`CRT_MODE`) with no fat.asm context, a `PRDEV` sink selector in `pchar`
   (→ `LPTOUT`/`CHPUT`), and `CLOSE` skips the flush/`fch_select` for device channels.
   Printer output physically verified via the openMSX logger. Gate:
-  [disk_probe_open_device.py](../../probes/disk/disk_probe_open_device.py) (`OPEN(LPT/CRT)`
+  [disk_probe_open_device.py](../../../../probes/disk/disk_probe_open_device.py) (`OPEN(LPT/CRT)`
   in `make diskbasic-acceptance`); no-regression on disk channels: 33/33 unchanged.
 
 **Tier 2 — real, in-charter, larger.**
@@ -145,7 +145,7 @@ for the signal, they are **deferred, not closable** — admit them only if a con
   `RUN"CAS:"`. The tape analogue of the disk ASCII-save arc (the "last open follow-on" the
   disk close-out already named). Reuses the disk ASCII detokeniser/reader (`ascii_read_lines`,
   the `pchar`/`PRDEST` sink) over the tape byte layer instead of the disk one. **Spec
-  (signed off):** [spec-cas-ascii-saveload.md](../../basic/docs/spec-cas-ascii-saveload.md)
+  (signed off):** [spec-cas-ascii-saveload.md](../../../../basic/docs/spec-cas-ascii-saveload.md)
   — format pinned (D1 → interop-faithful 256-byte blocks, `$EA` header, Ctrl-Z EOF, CR+LF;
   §0.1).
   - ✅ **M1 — ASCII `CLOAD` / `LOAD"CAS:"`** (2026-07-08). The byte-0 header check in
@@ -155,7 +155,7 @@ for the signal, they are **deferred, not closable** — admit them only if a con
     tape byte source that serves from a 256-byte `CAL_BUF` block buffer (`cal_getbyte`/
     `cal_refill`), refilled by a tight `TAPIN*256` loop at each block boundary — so
     tokenising never happens between two `TAPIN`s (which would desync the real-time read).
-    Gate: [basic_probe_cas_ascii.py](../../probes/basic/basic_probe_cas_ascii.py) — real
+    Gate: [basic_probe_cas_ascii.py](../../../../probes/basic/basic_probe_cas_ascii.py) — real
     5-line tape oracle (`HARDBOIL.CAS`), a >256-byte 2-block synthetic, and a tokenised
     no-regression case.
   - ✅ **M2 — ASCII `SAVE"CAS:name",A`** (2026-07-08). `sav_is_cas` accepts `,A` →
@@ -167,14 +167,14 @@ for the signal, they are **deferred, not closable** — admit them only if a con
     byte-perfect WAV that **would not load back** (the detok work between `TAPOUT`s
     stamped non-uniform inter-byte gaps that desync the real-time read — `TAPIN` failed
     after 3 bytes). EOF `$1A` + `$1A`-pad the final block. Gate: the three `M2 oracle:`
-    cells of [basic_probe_tape_save.py](../../probes/basic/basic_probe_tape_save.py)
+    cells of [basic_probe_tape_save.py](../../../../probes/basic/basic_probe_tape_save.py)
     (format, single-block round-trip, injected >256-byte multi-block round-trip).
   - ✅ **`RUN"CAS:"` + `MERGE"CAS:"`** (2026-07-08). `do_run` gains a `CAS:` branch →
     `do_tape_prog` → `run_prog` (loads tokenised OR $EA, then runs); `ex_merge` gains a
     `CAS:` branch → `merge_cas`, reusing the M1 reader (cas_ascii_setup/drive) WITHOUT
     `new_prog` so lines merge into the current program. Refactored `cas_ascii_load` into
     `cas_ascii_setup`+`cas_ascii_drive` to share. Gate:
-    [basic_probe_cas_verbs.py](../../probes/basic/basic_probe_cas_verbs.py).
+    [basic_probe_cas_verbs.py](../../../../probes/basic/basic_probe_cas_verbs.py).
   - ✅ **`OPEN"CAS:name" FOR OUTPUT|INPUT AS #n`** (2026-07-08). Cassette SEQUENTIAL data
     channels (§2 below). `do_open` `CAS:` dispatch → `oo_dev_cas`; new FCH_MODES values
     `CAS_OUT_MODE`/`CAS_IN_MODE` (device channels like LPT/CRT — no fat.asm ctx). OUTPUT
@@ -186,7 +186,7 @@ for the signal, they are **deferred, not closable** — admit them only if a con
     2026-07-08). A cassette channel must not be interleaved with a disk file channel
     (shared $E600 buffer); EOF()/LOF() on a cassette channel are unsupported (no file
     length). Gate: the OPEN cells of
-    [basic_probe_cas_verbs.py](../../probes/basic/basic_probe_cas_verbs.py).
+    [basic_probe_cas_verbs.py](../../../../probes/basic/basic_probe_cas_verbs.py).
   - ⏳ still open: `CLOAD?` verify, `CLOAD"name"` matching (Tier-3 below).
 
 **Tier 3 — quality-of-life.**
@@ -194,19 +194,19 @@ for the signal, they are **deferred, not closable** — admit them only if a con
 - ✅ **No-name `CSAVE,speed`** (2026-07-08). `CSAVE,2` (no filename, just a speed) now
   honours the baud like `CSAVE"n",2` — a comma route in `do_csave` into `csav_noname`,
   which fills the 6-space name and then runs `csav_speed`. Gate: Item 3 of
-  [basic_probe_cas_options.py](../../probes/basic/basic_probe_cas_options.py)
+  [basic_probe_cas_options.py](../../../../probes/basic/basic_probe_cas_options.py)
   (`CSAVE,2` → 2400-baud regime).
 - ✅ **`CLOAD"name"` / `LOAD"CAS:name"` / `RUN"CAS:"` / `MERGE"CAS:"` name-matching**
   (Tier-3 Item A, 2026-07-09). The shared reader now exposes each header's 6-char name
-  (`cas_open_match`, [cload.asm](../../basic/cload.asm)) and compares it BYTE-EXACT /
+  (`cas_open_match`, [cload.asm](../../../../basic/cload.asm)) and compares it BYTE-EXACT /
   case-sensitive — **oracle-confirmed on the stock National_CF-3300** (the CF-3300 does
   real name-matching too, so this aligns us toward the oracle;
   [spec-cas-tier3-cload.md](spec-cas-tier3-cload.md) §A.5, evidence probe
-  [basic_probe_cas_match_cf3300.py](../../probes/basic/basic_probe_cas_match_cf3300.py)).
+  [basic_probe_cas_match_cf3300.py](../../../../probes/basic/basic_probe_cas_match_cf3300.py)).
   A non-matching file's data is consumed (`cas_skip_data`: tokenised `$0000`-link chain
   or `$EA` 256-byte-blocks-to-Ctrl-Z) and the next header tried; running out of tape →
   clean `load_error`. Gate:
-  [basic_probe_cas_match.py](../../probes/basic/basic_probe_cas_match.py) (skip+match for
+  [basic_probe_cas_match.py](../../../../probes/basic/basic_probe_cas_match.py) (skip+match for
   tokenised/ASCII/mixed, bare-form no-regression, not-found, case-sensitive). No
   regression: cas_ascii/cas_verbs/cas_options/tape_save, diskbasic-acceptance 34/34,
   unit-test 38/38.
@@ -216,7 +216,7 @@ for the signal, they are **deferred, not closable** — admit them only if a con
   the in-memory program at `CLPTR` (no store) and sets `CAS_VMIS`, so memory is NEVER
   mutated. Identical → silent `Ok`; any byte difference → `Verify error`. Scope:
   tokenised (`$D3`) only — `$EA` ASCII under `CLOAD?` → `load error`. Gate:
-  [basic_probe_cas_verify.py](../../probes/basic/basic_probe_cas_verify.py) (Ok / mismatch
+  [basic_probe_cas_verify.py](../../../../probes/basic/basic_probe_cas_verify.py) (Ok / mismatch
   / non-destructive / ASCII-reject). **This closes the entire `CLOAD` grammar and the
   tape/CAS Tier-3.** (Note: the BASIC ROM page is now byte-exactly full — code ends at
   `$8000`; Item B required a size-reclaim pass, and the one dropped nicety is exact-prefix
@@ -247,5 +247,5 @@ Sweep performed 2026-07-08 by static read of `basic/*.asm` (statement parsers) a
 `tape/tape.asm` (device layer), cross-checked against published MSX-BASIC user-syntax. No
 reference ROM read. Companion documents: [spec-cassette.md](spec-cassette.md) (the seven
 entry-point contracts), [tape-regression.md](tape-regression.md) (the read/write gate),
-[diskbasic-option-surface.md](../../docs/archive/disk/diskbasic-option-surface.md) (the disk-side
+[diskbasic-option-surface.md](../../disk/diskbasic-option-surface.md) (the disk-side
 audit this parallels).

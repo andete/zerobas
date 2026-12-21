@@ -24,7 +24,7 @@ disk-ROM behaviour here was obtained **black-box** (breakpoint on the documented
 ([`../../README.md`](../../../README.md), clean-room).
 
 > **Scope.** The **disk** verb surface only. Cassette verbs (`CSAVE`/`CLOAD`) belong
-> to the tape stack ([`../../tape/docs/spec-cassette.md`](../../../tape/docs/spec-cassette.md)).
+> to the tape stack ([`../../tape/docs/spec-cassette.md`](../tape/docs/spec-cassette.md)).
 > `CALL SYSTEM` (exit to MSX-DOS) is out of scope. `LOC`, `DSKI$`, `DSKO$`
 > (direct-sector access) are **not implemented** (no token defined) — §7.
 >

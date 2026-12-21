@@ -192,7 +192,7 @@ def _tape_fixture() -> str:
     # tape the VG-8020 never returned from `CLOAD"ZR"` (`Found:ZR` and no `Ok`,
     # even at 200 s) and these rows agreed anyway, both sides being read
     # mid-search; on the faithful tape zerobas read `load error`, which
-    # tape/tape.asm (CAS_SKIP) now handles.
+    # tape/tape.asm@b9fe47e1a (CAS_SKIP) now handles.
     fh.write(cas_encode.build_cas_basic_csave(TAPE_NAME, TAPE_PROGRAM)
              + cas_encode.build_cas_basic_csave(TAPE_NAME2, TAPE_PROGRAM2))
     fh.close()
@@ -371,7 +371,7 @@ _RIG_TAG = "NEEDS-RIG:"
 #
 # A carried window verdict does not expire with the ROM, since pad is a leaf
 # command. The file records beside the verdict a digest of `gtpad`'s own
-# instructions (tape/tape.asm, comments and blanks stripped); a mismatch warns,
+# instructions (C-BIOS's, cbios/src/main.asm, comments and blanks stripped); a mismatch warns,
 # to re-measure windowed, without dropping the verdict.
 _WIN_TAG = "NEEDS-WINDOW:"
 WIN_CARRY = _os.path.join(_os.path.dirname(_os.path.dirname(_os.path.dirname(
@@ -387,18 +387,19 @@ def _win_state(note: str) -> str | None:
 
 
 def _gtpad_digest() -> str:
-    """sha1[:12] of gtpad's instructions: tape/tape.asm from `gtpad:` up to
-    `tape_end:`, each line's comment cut and whitespace collapsed, blanks
-    dropped -- so a comment edit is not a code change, and any instruction is."""
+    """sha1[:12] of gtpad's instructions: cbios/src/main.asm from `gtpad:` up to the
+    first label not named gtpad*, each line's comment cut and whitespace collapsed,
+    blanks dropped -- so a comment edit is not a code change, and any instruction is."""
     import hashlib
     path = _os.path.join(_os.path.dirname(_os.path.dirname(_os.path.dirname(
-        _os.path.abspath(__file__)))), "tape", "tape.asm")
+        _os.path.abspath(__file__)))), "cbios", "src", "main.asm")
     keep, on = [], False
     for line in open(path, encoding="utf-8", errors="replace"):
         code = " ".join(line.split(";")[0].split())
-        if code.startswith("gtpad:"):
+        label = code.split(":")[0] if code and not line[0].isspace() and ":" in code else None
+        if label == "gtpad":
             on = True
-        elif code.startswith("tape_end:"):
+        elif on and label and not label.startswith("gtpad"):
             break
         if on and code:
             keep.append(code)

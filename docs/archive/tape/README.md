@@ -1,3 +1,8 @@
+> **RETIRED 2026-12-21** (Joost; D-CBIOSVENDOR): zerobas's own cassette BIOS (`tape/tape.asm`, shipped as an IPS / BPS
+> patch on stock C-BIOS, with `_TAPE` openMSX machines) is gone. C-BIOS took the cassette work over, and the main ROM
+> uses C-BIOS's cassette BIOS (cbios/src/tape.asm). These pages are kept as history; the code is in git history
+> (e.g. `tape/tape.asm@b9fe47e1a`).
+
 # tape — zerobas-tape C-BIOS page-0 completion patch
 
 **Makes cassette loading/saving — and printer output — work in openMSX's free C-BIOS.**
@@ -44,5 +49,5 @@ committed and what the installer uses; rebuild only if you change `tape.asm`.
 - **[PROVENANCE.md](PROVENANCE.md)** — every constant traced to an allowed source
 - **[docs/spec-cassette.md](docs/spec-cassette.md)** — full behavioural spec of the
   seven entry points, derived by black-box oracle observation
-- **[cassette-tool/](cassette-tool/README.md)** — host-side WAV/CAS analysis tools
+- **[cassette-tool/](cassette-tool-README.md)** — host-side WAV/CAS analysis tools
   for stress-testing and cataloguing real tape captures

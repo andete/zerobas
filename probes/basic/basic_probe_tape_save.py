@@ -20,11 +20,12 @@ Validates all three cassette write verbs on zerobas, three oracle dimensions:
   2. REFERENCE LOAD: the Philips VG-8020 can CLOAD / BLOAD a tape zerobas wrote
      (the recorded WAV) and recover the correct program / binary image.
 
-  3. SELF ROUND-TRIP: zerobas CSAVE then CLOAD (on the same C-BIOS_MSX1_EU_TAPE
-     + zerobas-cart machine) returns the identical program; BSAVE then BLOAD
-     returns the identical binary bytes. No global machine reinstalled.
+  3. SELF ROUND-TRIP: zerobas CSAVE then CLOAD (on the same machine) returns
+     the identical program; BSAVE then BLOAD returns the identical binary bytes.
+     No global machine reinstalled.
 
-Machine for write + self round-trip: C-BIOS_MSX1_EU_TAPE --cart basic.rom.
+Machine for write + self round-trip: C-BIOS_MSX1_EU_REPACK_DISK (zerobas is its
+built-in ROM; --machine or $ZEROBAS_BASIC_MACHINE picks another such machine).
 Machine for reference-load check: Philips_VG_8020 (built-in BASIC; tape works).
 
 Clean-room: inputs / outputs only. No disassembly; the reference ROM is a black
@@ -63,30 +64,17 @@ OMSX = omsx_preflight.find_omsx()
 if not (os.path.sep in OMSX and os.path.isfile(OMSX)):
     OMSX = "openmsx"
 
-MACHINE_TAPE = "C-BIOS_MSX1_EU_TAPE"
 MACHINE_REF  = "Philips_VG_8020"
 
-# THE ZEROBAS SIDE IS SELECTABLE, and that is not a convenience. The default is
-# the lean 16 KB cart on the tape machine; `--machine <name>` (or
-# $ZEROBAS_BASIC_MACHINE) instead runs the same corpus on a machine whose BUILT-IN
-# ROM is zerobas -- e.g. C-BIOS_MSX1_EU_REPACK_DISK, which carries the merged
-# repack ROM (tape completions overlaid by tools/build_mainrom.py) and the sub-ROM
-# in 3-2, and whose <CassettePort/> is right there in the generated XML.
-# Without this the SAVE-family carve (docs/decision-fund-time-and-t5.md) would be
-# unverifiable on the side it actually changes: the lean cart is byte-frozen, so
-# the default run is a REGRESSION CONTROL, not a test of the tenant.
-# ⚠️ A machine whose ROM is built in takes NO `-cart`; deriving that from the
-# machine name rather than from a flag is the fix basic_probe_bload.py needed
-# after `repl = args.repl or bool(args.cart)` typed with the wrong machine's
-# timing and produced a wrong "unverifiable" verdict.
+# The zerobas side runs on a machine whose BUILT-IN ROM is zerobas: by default
+# C-BIOS_MSX1_EU_REPACK_DISK, which carries the merged main ROM in slot 0 and the
+# sub-ROM in 3-2, and whose <CassettePort/> is in the generated XML.
+# `--machine <name>` (or $ZEROBAS_BASIC_MACHINE) picks another such machine.
 ZB_MACHINE = os.environ.get("ZEROBAS_BASIC_MACHINE") or "C-BIOS_MSX1_EU_REPACK_DISK"
 
 
-def zb_args(cart):
-    """openMSX args selecting the zerobas-under-test: the cart on the lean tape
-    machine, nothing extra when zerobas IS the machine's built-in ROM."""
-    if ZB_MACHINE == MACHINE_TAPE:
-        return ["-machine", MACHINE_TAPE, "-cart", cart]
+def zb_args():
+    """openMSX args selecting the zerobas-under-test machine."""
     return ["-machine", ZB_MACHINE]
 
 # Program-area sysvars (zerobas + MSX shared).
@@ -153,12 +141,12 @@ def expected_relinked_image(program: bytes) -> bytes:
 # openMSX session: run zerobas, type commands, record tape to WAV, capture RAM
 # ---------------------------------------------------------------------------
 
-def run_save(cart: str, type_cmds: list[tuple[float, str]],
+def run_save(type_cmds: list[tuple[float, str]],
              record_wav: str,
              cap_addr: int | None = None, cap_len: int = 0,
              cap_time: float = 45.0, timeout: float = 120.0,
              pre_cmds: list[tuple[float, str]] | None = None) -> bytes | None:
-    """Boot zerobas on MACHINE_TAPE, type commands, record tape.
+    """Boot zerobas on ZB_MACHINE, type commands, record tape.
 
     pre_cmds are raw Tcl statements scheduled with `after time` BEFORE the typed
     commands (used to `debug write_block` a program image into RAM, so a >256-byte
@@ -202,7 +190,7 @@ def run_save(cart: str, type_cmds: list[tuple[float, str]],
     os.write(fd, tcl.encode())
     os.close(fd)
 
-    cmd = [OMSX] + zb_args(cart) + [
+    cmd = [OMSX] + zb_args() + [
            "-command", "set renderer none; set sound_driver null", "-script", tcl_path]
     try:
         proc = subprocess.Popen(omsx_preflight.guarded(cmd), stdout=subprocess.DEVNULL,
@@ -227,10 +215,10 @@ def run_save(cart: str, type_cmds: list[tuple[float, str]],
     return result
 
 
-def run_load_zerobas(cart: str, cas_path: str, verb: str,
+def run_load_zerobas(cas_path: str, verb: str,
                      cap_addr: int, cap_len: int,
                      cap_time: float = 30.0, timeout: float = 90.0) -> bytes | None:
-    """Boot zerobas on MACHINE_TAPE with cas_path as input; type verb (CLOAD or BLOAD"CAS:").
+    """Boot zerobas on ZB_MACHINE with cas_path as input; type verb (CLOAD or BLOAD"CAS:").
 
     Returns bytes at cap_addr (length cap_len) after cap_time.
     """
@@ -261,7 +249,7 @@ def run_load_zerobas(cart: str, cas_path: str, verb: str,
     os.write(fd, tcl.encode())
     os.close(fd)
 
-    cmd = [OMSX] + zb_args(cart) + [
+    cmd = [OMSX] + zb_args() + [
            "-cassetteplayer", cas_path,
            "-command", "set renderer none; set sound_driver null", "-script", tcl_path]
     try:
@@ -376,7 +364,7 @@ def find_subseq(data: list[int], needle: list[int]) -> bool:
 # Test: CSAVE format oracle
 # ---------------------------------------------------------------------------
 
-def test_csave_format(cart: str, program: bytes) -> bool:
+def test_csave_format(program: bytes) -> bool:
     """CSAVE"TEST" emits two correct cassette blocks (10x$D3 + "TEST  " + image)."""
     print("== oracle 1: CSAVE format (header + program image bytes in WAV) ==")
 
@@ -398,7 +386,7 @@ def test_csave_format(cart: str, program: bytes) -> bool:
             (12.0, 'csave"TEST"'),
             (14.0, "\r"),
         ]
-        run_save(cart, cmds, wav_path, cap_time=50.0)
+        run_save(cmds, wav_path, cap_time=50.0)
 
         if not os.path.exists(wav_path) or os.path.getsize(wav_path) == 0:
             return check("CSAVE format: WAV was written", False,
@@ -430,7 +418,7 @@ def test_csave_format(cart: str, program: bytes) -> bool:
 # Test: SAVE"CAS:" format oracle
 # ---------------------------------------------------------------------------
 
-def test_save_cas_format(cart: str, program: bytes) -> bool:
+def test_save_cas_format(program: bytes) -> bool:
     """SAVE\"CAS:PROG\" emits an ASCII ($EA) tape -- NOT CSAVE's format.
 
     ✅ D-CASSAVE (docs/spec-basic-cassave.md, reading
@@ -468,7 +456,7 @@ def test_save_cas_format(cart: str, program: bytes) -> bool:
             (12.0, 'save"CAS:PROG"'),
             (14.0, "\r"),
         ]
-        run_save(cart, cmds, wav_path, cap_time=50.0)
+        run_save(cmds, wav_path, cap_time=50.0)
 
         if not os.path.exists(wav_path) or os.path.getsize(wav_path) == 0:
             return check("SAVE\"CAS:\" format: WAV written", False,
@@ -497,7 +485,7 @@ def test_save_cas_format(cart: str, program: bytes) -> bool:
 # Test: BSAVE"CAS:" format oracle
 # ---------------------------------------------------------------------------
 
-def test_bsave_cas_format(cart: str) -> bool:
+def test_bsave_cas_format() -> bool:
     """BSAVE\"CAS:BIN\",start,end emits binary cassette format."""
     print("\n== oracle 1c: BSAVE\"CAS:\" format (10x$D0 + name + addresses + data) ==")
 
@@ -525,7 +513,7 @@ def test_bsave_cas_format(cart: str) -> bool:
         cmds.append((t, f'BSAVE"CAS:BIN",&H{BSAVE_START:04X},&H{BSAVE_END:04X}'))
         t += 1.5
         cmds.append((t, "\r"))
-        run_save(cart, cmds, wav_path, cap_time=t + 50.0)
+        run_save(cmds, wav_path, cap_time=t + 50.0)
 
         if not os.path.exists(wav_path) or os.path.getsize(wav_path) == 0:
             return check("BSAVE\"CAS:\" format: WAV written", False,
@@ -558,7 +546,7 @@ def test_bsave_cas_format(cart: str) -> bool:
 # Test: reference VG-8020 loads a .cas built from the same bytes zerobas emits
 # ---------------------------------------------------------------------------
 
-def test_ref_load_csave(cart: str, program: bytes) -> bool:
+def test_ref_load_csave(program: bytes) -> bool:
     """VG-8020 can CLOAD a .cas file built from the same bytes zerobas CSAVE emits.
 
     Oracle 1 proves zerobas CSAVE writes the correct byte content to WAV.
@@ -594,7 +582,7 @@ def test_ref_load_csave(cart: str, program: bytes) -> bool:
 # Test: self round-trip CSAVE → CLOAD
 # ---------------------------------------------------------------------------
 
-def test_roundtrip_csave(cart: str, program: bytes) -> bool:
+def test_roundtrip_csave(program: bytes) -> bool:
     """zerobas CSAVE then zerobas CLOAD returns identical program image."""
     print("\n== oracle 3a: self round-trip CSAVE -> CLOAD ==")
 
@@ -612,13 +600,13 @@ def test_roundtrip_csave(cart: str, program: bytes) -> bool:
             (12.0, 'csave"RT"'),
             (14.0, "\r"),
         ]
-        run_save(cart, cmds, wav_path, cap_time=50.0)
+        run_save(cmds, wav_path, cap_time=50.0)
 
         if not os.path.exists(wav_path) or os.path.getsize(wav_path) == 0:
             return check("self rt CSAVE: WAV written", False, "WAV missing or empty")
 
         # Step 2: CLOAD from the WAV using zerobas.
-        got = run_load_zerobas(cart, wav_path, "cload", TXTBASE, len(want),
+        got = run_load_zerobas(wav_path, "cload", TXTBASE, len(want),
                                cap_time=35.0, timeout=90.0)
         ok = got is not None and got == want
         return check("self rt: zerobas CSAVE -> CLOAD produces identical program",
@@ -634,7 +622,7 @@ def test_roundtrip_csave(cart: str, program: bytes) -> bool:
 # Test: self round-trip BSAVE"CAS:" → BLOAD"CAS:"
 # ---------------------------------------------------------------------------
 
-def test_roundtrip_bsave(cart: str) -> bool:
+def test_roundtrip_bsave() -> bool:
     """zerobas BSAVE\"CAS:\" then BLOAD\"CAS:\" returns identical bytes."""
     print("\n== oracle 3b: self round-trip BSAVE\"CAS:\" -> BLOAD\"CAS:\" ==")
 
@@ -654,7 +642,7 @@ def test_roundtrip_bsave(cart: str) -> bool:
         cmds.append((t, f'BSAVE"CAS:BIN",&H{BSAVE_START:04X},&H{BSAVE_END:04X}'))
         t += 1.5
         cmds.append((t, "\r"))
-        run_save(cart, cmds, wav_path, cap_time=t + 50.0)
+        run_save(cmds, wav_path, cap_time=t + 50.0)
 
         if not os.path.exists(wav_path) or os.path.getsize(wav_path) == 0:
             return check("self rt BSAVE\"CAS:\": WAV written", False,
@@ -665,7 +653,7 @@ def test_roundtrip_bsave(cart: str) -> bool:
         # For simplicity: the BLOAD session starts fresh (cold boot zeros RAM),
         # so we don't need to zero it explicitly (RAM starts at 0 on C-BIOS cold).
         bload_verb = 'BLOAD"CAS:"'
-        got = run_load_zerobas(cart, wav_path, bload_verb,
+        got = run_load_zerobas(wav_path, bload_verb,
                                BSAVE_START, len(want),
                                cap_time=35.0, timeout=90.0)
         ok = got is not None and got == want
@@ -697,7 +685,7 @@ def build_program_n(nlines: int) -> bytes:
     return bytes(prog)
 
 
-def test_ascii_save_format(cart: str, program: bytes) -> bool:
+def test_ascii_save_format(program: bytes) -> bool:
     """SAVE"CAS:AF",A emits a $EA-header ASCII file with a Ctrl-Z EOF.
 
     The M2-specific facts: the file-type block is 10x $EA (ASCII), not $D3
@@ -720,7 +708,7 @@ def test_ascii_save_format(cart: str, program: bytes) -> bool:
             (12.0, 'save"CAS:AF",A'),
             (14.0, "\r"),
         ]
-        run_save(cart, cmds, wav_path, cap_time=55.0)
+        run_save(cmds, wav_path, cap_time=55.0)
 
         if not os.path.exists(wav_path) or os.path.getsize(wav_path) == 0:
             return check("ASCII SAVE: WAV written", False, "WAV file missing or empty")
@@ -742,7 +730,7 @@ def test_ascii_save_format(cart: str, program: bytes) -> bool:
             os.unlink(wav_path)
 
 
-def test_roundtrip_ascii(cart: str, program: bytes) -> bool:
+def test_roundtrip_ascii(program: bytes) -> bool:
     """zerobas SAVE"CAS:",A then LOAD"CAS:" returns the identical program image."""
     print("\n== M2 oracle: self round-trip SAVE\"CAS:RA\",A -> LOAD\"CAS:\" ==")
 
@@ -759,11 +747,11 @@ def test_roundtrip_ascii(cart: str, program: bytes) -> bool:
             (12.0, 'save"CAS:RA",A'),
             (14.0, "\r"),
         ]
-        run_save(cart, cmds, wav_path, cap_time=55.0)
+        run_save(cmds, wav_path, cap_time=55.0)
         if not os.path.exists(wav_path) or os.path.getsize(wav_path) == 0:
             return check("ASCII round-trip: WAV written", False, "WAV missing or empty")
 
-        got = run_load_zerobas(cart, wav_path, 'load"CAS:"', TXTBASE, len(want),
+        got = run_load_zerobas(wav_path, 'load"CAS:"', TXTBASE, len(want),
                                cap_time=35.0, timeout=90.0)
         ok = got is not None and got == want
         return check("self rt: SAVE\"CAS:\",A -> LOAD\"CAS:\" identical program",
@@ -775,7 +763,7 @@ def test_roundtrip_ascii(cart: str, program: bytes) -> bool:
             os.unlink(wav_path)
 
 
-def test_roundtrip_ascii_multiblock(cart: str) -> bool:
+def test_roundtrip_ascii_multiblock() -> bool:
     """>256-byte ASCII SAVE spans multiple 256-byte tape blocks and reloads exactly.
 
     A big program is injected into RAM at TXTBASE via `debug write_block` (typing a
@@ -802,7 +790,7 @@ def test_roundtrip_ascii_multiblock(cart: str) -> bool:
             (7.0,  'save"CAS:MB",A'),
             (9.0,  "\r"),
         ]
-        run_save(cart, cmds, wav_path, cap_time=65.0, timeout=140.0, pre_cmds=pre)
+        run_save(cmds, wav_path, cap_time=65.0, timeout=140.0, pre_cmds=pre)
         if not os.path.exists(wav_path) or os.path.getsize(wav_path) == 0:
             return check("multi-block: WAV written", False, "WAV missing or empty")
 
@@ -810,7 +798,7 @@ def test_roundtrip_ascii_multiblock(cart: str) -> bool:
         print(f"        WAV decode: {len(data)} bytes "
               f"(single block would be ~{16 + 256}; 2 blocks ~{16 + 512})")
 
-        got = run_load_zerobas(cart, wav_path, 'load"CAS:"', TXTBASE, len(want),
+        got = run_load_zerobas(wav_path, 'load"CAS:"', TXTBASE, len(want),
                                cap_time=45.0, timeout=140.0)
         ok = True
         # Coarse multi-block signal: >1 data block's worth of payload was written.
@@ -835,33 +823,29 @@ def test_roundtrip_ascii_multiblock(cart: str) -> bool:
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__,
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--cart", default=None,
-                    help="zerobas basic.rom path (ignored when --machine names a "
-                         "machine whose built-in ROM is already zerobas)")
     ap.add_argument("--machine", default=None,
-                    help="run the zerobas side on this machine instead of the lean "
-                         "cart (e.g. C-BIOS_MSX1_EU_REPACK_DISK). Also settable via "
-                         "$ZEROBAS_BASIC_MACHINE.")
+                    help="run the zerobas side on this machine (default "
+                         "C-BIOS_MSX1_EU_REPACK_DISK; its built-in ROM must be "
+                         "zerobas). Also settable via $ZEROBAS_BASIC_MACHINE.")
     args = ap.parse_args()
     global ZB_MACHINE
     if args.machine:
         ZB_MACHINE = args.machine
-    print(f"zerobas side: {ZB_MACHINE}"
-          + (f"  -cart {args.cart}" if ZB_MACHINE == MACHINE_TAPE else "  (built-in ROM)"))
+    print(f"zerobas side: {ZB_MACHINE}  (built-in ROM)")
 
     program = build_program()
     ok = True
 
-    ok &= test_csave_format(args.cart, program)
-    ok &= test_save_cas_format(args.cart, program)
-    ok &= test_bsave_cas_format(args.cart)
-    ok &= test_ref_load_csave(args.cart, program)
-    ok &= test_roundtrip_csave(args.cart, program)
-    ok &= test_roundtrip_bsave(args.cart)
+    ok &= test_csave_format(program)
+    ok &= test_save_cas_format(program)
+    ok &= test_bsave_cas_format()
+    ok &= test_ref_load_csave(program)
+    ok &= test_roundtrip_csave(program)
+    ok &= test_roundtrip_bsave()
     # M2: cassette ASCII SAVE (SAVE"CAS:",A)
-    ok &= test_ascii_save_format(args.cart, program)
-    ok &= test_roundtrip_ascii(args.cart, program)
-    ok &= test_roundtrip_ascii_multiblock(args.cart)
+    ok &= test_ascii_save_format(program)
+    ok &= test_roundtrip_ascii(program)
+    ok &= test_roundtrip_ascii_multiblock()
 
     print("\nALL PASS" if ok else "\nSOME FAILED")
     return 0 if ok else 1

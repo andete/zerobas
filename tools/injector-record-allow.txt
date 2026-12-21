@@ -21,7 +21,7 @@
 #
 # A provenance record is a statement about WHAT WAS RUN. Rewriting the injector
 # inside one makes the file no longer that, and deleting the three would break
-# six citations across basic/PROVENANCE.md, tape/PROVENANCE.md,
+# six citations across basic/PROVENANCE.md, docs/archive/tape/PROVENANCE.md,
 # docs/spec-basic-input-devices.md, docs/spec-basic-graphics-g4.md and
 # tests/test_graphics.py. So the body is acknowledged and BOUNDED rather than
 # repaired — the second bound being that no scanned file may import these
@@ -43,4 +43,4 @@ evidence/g4_hang_probe.py 49bf0185661f G4 hang characterization (907d5b6, 2026-0
 
 evidence/i1_input_char2.py 508918c38319 I1 live key-matrix characterization (8409408, 2026-07-23, untouched since). Composes the same body; its own docstring explains why it had to bypass the shared driver (a matrix read cannot be exercised through the keyboard buffer at all). Cited by basic/PROVENANCE.md "Phase 3: input devices, I1 — STICK(n) / STRIG(n) (basic/expr.asm, basic/kwtable.inc, basic/sysvars.inc)" and docs/spec-basic-input-devices.md "zerobas BASIC — input devices: STICK / STRIG / PAD / PDL".
 
-evidence/i2_frame.py 0369d442f0fd I2 Z80-speed bit-bang harness (559e15d, 2026-07-23; untouched since but for the 2026-11-22 relicence SPDX line). Its __key is the pre-D-LATCH body character-for-character modulo whitespace and decimal-vs-symbolic addresses — the same body probes/lib/latch_check.py freezes as OLD_KEY and `make latch-check` row A requires to MANGLE. Cited by docs/spec-basic-input-devices.md "9. I2 — PDL(n) / PAD(n), specified" and tape/PROVENANCE.md "Joystick-port analog inputs — GTPDL (paddle) and GTPAD (touch panel)".
+evidence/i2_frame.py 0369d442f0fd I2 Z80-speed bit-bang harness (559e15d, 2026-07-23; untouched since but for the 2026-11-22 relicence SPDX line). Its __key is the pre-D-LATCH body character-for-character modulo whitespace and decimal-vs-symbolic addresses — the same body probes/lib/latch_check.py freezes as OLD_KEY and `make latch-check` row A requires to MANGLE. Cited by docs/spec-basic-input-devices.md "9. I2 — PDL(n) / PAD(n), specified" and docs/archive/tape/PROVENANCE.md "Joystick-port analog inputs — GTPDL (paddle) and GTPAD (touch panel)".

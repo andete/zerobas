@@ -468,7 +468,7 @@
       The loader calls TAPION while the previous file is still playing: the
       VG-8020 waited for the next leader and read 641 bytes; zerobas returned in
       ~27 ms with a long-half LOWLIM and the next TAPIN set carry. Our TAPION
-      (tape/tape.asm) accepted ANY 256+16 carrier halves without a flat.
+      (tape/tape.asm@b9fe47e1a) accepted ANY 256+16 carrier halves without a flat.
       🔮 "LOWLIM / WINWID values" (forcing the VG-8020's 13 / 10 after the
       loader's TAPION): MISS -- same `Load error`.
       🔧 After LOWLIM, `tapion_verify` requires CAS_VERIFY (128) half-periods in
@@ -673,3 +673,5 @@
       undocumented addresses and support them."* -> filed as **D-BASICINT**
       (below): characterise each address BLACK-BOX on the VG-8020, implement it
       at the same address.
+      📍 **2026-12-21 (tape layer retired, Joost):** tape/tape.asm is gone; the cassette BIOS is C-BIOS's
+        (cbios/src/tape.asm, the routines C-BIOS took over from zerobas). A fix lands there, in zerobas's C-BIOS copy.

@@ -35,7 +35,7 @@ result buffer. A bare `rc=0` scores the generator, not the finding.
 ## 3. What was actually measured: seven facts, re-proved on the reference
 
 Minted, booted on the **Philips VG-8020**, result buffer read back, scored
-against [tape/docs/spec-cassette.md](../tape/docs/spec-cassette.md):
+against [docs/archive/tape/docs/spec-cassette.md](archive/tape/docs/spec-cassette.md):
 
 | probe | measured today | the recorded fact | |
 |---|---|---|---|
@@ -53,7 +53,7 @@ missing file. It printed `MATCH -- full two-block file round-trip closed`.
 
 ## 4. `bios_probe_casin` printed the opposite of its own finding, and exited 0
 
-The recorded fact ([tape/docs/tape-internals.md "2. The hardware model"](../tape/docs/tape-internals.md)):
+The recorded fact ([docs/archive/tape/docs/tape-internals.md "2. The hardware model"](archive/tape/docs/tape-internals.md)):
 
 > PPI-B bit 7 sits *static* while PSG R14 bit 7 carries the FSK transitions.
 

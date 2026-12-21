@@ -193,7 +193,7 @@
             shape ([`savecas_len_csave.out`](../../evidence/savecas_len_csave.out), [`savecas_len_bsave.out`](../../evidence/savecas_len_bsave.out)), and a DIRECT TAPOON + TAPOUT x 64
             from our own code: the VG-8020's signal starts **0.567 s after the motor**, ours at
             once ([`tapoon_delay_run1.out`](../../evidence/tapoon_delay_run1.out)) -- TAPOON's motor spin-up, a BIOS behaviour. ✅ **D-TAPOONDLY:**
-            tape/tape.asm's TAPOON waits 0.567 s, motor on, before the leader (13 B; the tape bodies
+            tape/tape.asm@b9fe47e1a's TAPOON waits 0.567 s, motor on, before the leader (13 B; the tape bodies
             had 36 B to $0D01). A first count assumed 26 T a pass and gave 0.654 s -- the MSX's M1
             wait state makes it 30 ([`savecas_len_after.out`](../../evidence/savecas_len_after.out)). After: the leader starts at 0.567 s on
             both ([`savecas_len_after2.out`](../../evidence/savecas_len_after2.out)); ten tape gates green (tapebios, cassave, caswbrk, casrbrk,
@@ -205,7 +205,7 @@
             ([`header_cell.out`](../../evidence/header_cell.out)): at 2400 ours was HALF the reference's leader. zerobas also held the
             whole cassette table at $F3FC as 15 zero bytes where both references hold CS120 /
             CS240 / the active copy from power-on ([`cstables.out`](../../evidence/cstables.out)). Fixed: TAPOON computes the leader
-            from the resolved baud (15 / 31 x 256 or x 1024; tape/tape.asm, tape bodies to $0CF2).
+            from the resolved baud (15 / 31 x 256 or x 1024; tape/tape.asm@b9fe47e1a, tape bodies to $0CF2).
             (The 15-byte table seed was TRIED and taken out -- the item below.) After: 15360 / 3840 at 1200
             ([`leader_count_run2.out`](../../evidence/leader_count_run2.out)), 31743 / 7935 at 2400 on both ([`leader_count_2400b.out`](../../evidence/leader_count_2400b.out), the active
             entry POKEd from CS240). 🔴 It exposed a hole in D-TAPEBIOS's brk_release: BREAKX
@@ -305,7 +305,7 @@
             page 1 6 B free, 2026-11-14). casbaud-acceptance gained the three mid-line rows: 7 / 7
             ([`CR_gate.out`](../../evidence/CR_gate.out)); KNIFED -> CSAVE / BSAVE rows DIVERGE, SAVE's stays SAME ([`CR_knife.out`](../../evidence/CR_knife.out)).
       - [ ] **The 2400-baud high tone is 5013 Hz here, 4811 Hz on the VG-8020** -- 🎚️ TIER 6 —
-            [`leader_count_2400b.out`](../../evidence/leader_count_2400b.out); CAS_HHALF24 (tape/tape.asm) was never measured against an oracle,
+            [`leader_count_2400b.out`](../../evidence/leader_count_2400b.out); CAS_HHALF24 (tape/tape.asm@b9fe47e1a) was never measured against an oracle,
             as its own comment says. The 1200 tones are 2390 / 2393 Hz.
       ➡️ NEXT sessions: more disk (the CF-3300 via `# @DISK`). NOT a break inside a scrolling LIST
       (2026-11-07): the screen after the break shows WHERE LIST was cut, which is each

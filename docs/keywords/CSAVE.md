@@ -122,7 +122,7 @@ that long does not break it here. A short press gives the same screen on both.
   the error faces. It then calls back into main's `sv_tenant`
   ([basic/save.asm](../../basic/save.asm)), which hands the write to the
   sub-ROM's save tenant ([sub/save.asm](../../sub/save.asm)).
-- The tape signal: [tape/tape.asm](../../tape/tape.asm).
+- The tape signal: [tape/tape.asm@b9fe47e1a](https://github.com/andete/zerobas/blob/b9fe47e1a6c2/tape/tape.asm).
 - The format work: [cassave-msx1-characterization.md](../cassave-msx1-characterization.md).
 
 ## Related concepts

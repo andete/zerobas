@@ -76,7 +76,7 @@ deferred D-KW-2 lever.
 
 ## 3. `MOTOR` is nearly free, and its open question is already answerable
 
-[`tape/tape.asm@de310ed:175`](../tape/tape.asm) already implements **`STMOTR`
+[`tape/tape.asm@b9fe47e1a@de310ed:175`](https://github.com/andete/zerobas/blob/b9fe47e1a6c2/tape/tape.asm) already implements **`STMOTR`
 (`$00F3`)** with the MSX convention — `A=0` stop, `A=$FF` toggle, otherwise
 start — because C-BIOS ships no motor routine and the tape patch had to supply
 one. That maps 1:1 onto the three measured forms:

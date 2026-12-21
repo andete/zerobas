@@ -7,6 +7,8 @@
       next block's bytes; zerobas raises 19 at the block's end (row `stop`). With
       no cassette the VG-8020's $72E9 waits (Ctrl-STOP ends it, row `break`);
       zerobas's raises 19 at once (row `notape`). Both are zerobas's own TAPION /
-      TAPIN (tape/tape.asm) against the reference's: whether its TAPIN rides over
+      TAPIN (tape/tape.asm@b9fe47e1a) against the reference's: whether its TAPIN rides over
       a leader, and how long its TAPION waits on silence (cassette.md already
       lists the silence case as not compared).
+      📍 **2026-12-21 (tape layer retired, Joost):** tape/tape.asm is gone; the cassette BIOS is C-BIOS's
+        (cbios/src/tape.asm, the routines C-BIOS took over from zerobas). A fix lands there, in zerobas's C-BIOS copy.

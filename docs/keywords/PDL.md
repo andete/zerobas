@@ -99,7 +99,7 @@ because its telling row needs a paddle plugged in.
 
 - `ev_ff_pdl` in [basic/expr.asm](../../basic/expr.asm) checks the argument
   (`ev_ff_ckpdl`) and calls the BIOS entry `GTPDL`.
-- `gtpdl` in [tape/tape.asm](../../tape/tape.asm) is zerobas's own version of
+- `gtpdl` in [tape/tape.asm@b9fe47e1a](https://github.com/andete/zerobas/blob/b9fe47e1a6c2/tape/tape.asm) is zerobas's own version of
   that BIOS routine.
 - Design notes: [spec-basic-input-devices.md](../spec-basic-input-devices.md)
   §9.

@@ -9,17 +9,17 @@ its kernel func-5 worker $5465 (`lstout_body`) calls main-BIOS LPTOUT $00A5 with
 char in A, and inherits whatever the host BIOS does (the two-interface rule). On the
 CF-3300 oracle $00A5 was always real, so LSTOUT was testable there and is a standing
 bdos-acceptance guard. But on the actual **C-BIOS target** $00A5 was a stub, so list
-output silently no-op'd and the full path could NOT be exercised end to end. As of
-2026-07-07 the zerobas-tape patch supplies a real C-BIOS LPTOUT ($00A5), so the whole
-chain now works on the target -- and this probe pins that:
+output silently no-op'd and the full path could NOT be exercised end to end. C-BIOS
+now has a real LPTOUT ($00A5), so the whole chain works on the target -- and this
+probe pins that:
 
     MSX-DOS (booted under C-BIOS + our disk ROM)
       -> LSTOUTX.COM: 5x BDOS $05 LSTOUT (E=char)
         -> disk-ROM kernel func-5 worker $5465 lstout_body (A=char)
-          -> C-BIOS LPTOUT $00A5  (the zerobas-tape routine)
+          -> C-BIOS LPTOUT $00A5
             -> poll $90 / latch $91 / strobe -> openMSX printer `logger`
 
-WHAT IT ASSERTS. It boots C-BIOS_MSX1_EU_BASIC_DISK (C-BIOS + zerobas-tape[LPTOUT] +
+WHAT IT ASSERTS. It boots C-BIOS_MSX1_EU_BASIC_DISK (zerobas's main ROM on C-BIOS +
 zerobas-disk in slot 3-1) with a FAT12 DOS disk carrying LSTOUTX.COM and an openMSX
 `logger` plugged into the printer port, launches LSTOUTX at the A> prompt, and
 asserts the printer log contains exactly the LSTOUTX signature `LP!\r\n`
@@ -35,8 +35,8 @@ empty. An empty log now means either LPTOUT ($00A5) or the cold-boot fix regress
 
 PREREQUISITES.
   * openMSX with the C-BIOS_MSX1_EU_BASIC_DISK machine installed:
-      python3 tools/install-openmsx-machine.py --disk-rom build/disk.rom
-    (needs build/disk.rom + the freshly-built tape/zerobas-tape-msx1.ips).
+      make machines
+    (needs build/disk.rom and the main ROM).
   * pasmo on PATH (to assemble lstoutx.asm).
   * A real MSX-DOS 1 disk to inject LSTOUTX.COM into (the FAT12/COMMAND.COM host);
     default ~/Documents/msx/msx/disks/test.dsk (see msxdos-oracle-disk).

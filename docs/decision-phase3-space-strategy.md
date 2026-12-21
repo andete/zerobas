@@ -129,7 +129,7 @@ Mechanism: restructure the merged-build assembly from the contiguous
 `org $2812` image into a sparse `org $0000` 32 KB image using the same
 `ds $xxxx-$` region-padding idiom C-BIOS itself uses, one `IF`-guarded
 region per gap (each with its own overrun guard, like the existing `$4000`/
-`$8000` guards). `tape/tape.asm` folds in as the `$09EE` region tenant
+`$8000` guards). `tape/tape.asm@b9fe47e1a` folds in as the `$09EE` region tenant
 (merged build only — the standalone tape IPS keeps its own org build, per
 the component-split decision). `build_mainrom.py` generalises from
 fixed-constant splices to "overlay every non-zero byte, assert the repacked

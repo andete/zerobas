@@ -45,7 +45,7 @@ that reason recorded anywhere?**
 |---|---|---|
 | `disk` | `disk/*.asm` + `disk/*.inc` | 7 + 1 = **8** |
 | `basic` | `basic/*.asm` + the single hand-listed `basic/sysvars.inc` | 39 + 1 = **40** |
-| `tape` | the hand-listed `tape/tape.asm` | **1** |
+| `tape` | the hand-listed `tape/tape.asm@b9fe47e1a` | **1** |
 | | **scanned total** | **49** |
 
 First-party `.asm`/`.inc` in the tree, excluding `build/` and `scratchpad/`:

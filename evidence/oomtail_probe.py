@@ -109,7 +109,7 @@ def run_cas():
     # ~17 KB at openMSX's 3744-baud synthesis is ~50 emulated s of tape, and
     # the bound fires ~15 KB in -- the capture must sit past THAT, not past the
     # typing.
-    scr, _ = run_typed_scr(None, big, [(6.0, "CLOAD"), (8.0, "\r")],
+    scr, _ = run_typed_scr(big, [(6.0, "CLOAD"), (8.0, "\r")],
                            cap_time=100.0, timeout=180.0)
     low = scr.lower()
     # 🔴 REQUIRE THE Found: LINE TOO. The first cut scored "out of memory"
@@ -125,7 +125,7 @@ def run_cas():
     # 🔴 at (6.0, cap 40) this row twice captured the C-BIOS BOOT SCREEN while
     # the identical rig one call earlier read BASIC text -- boot-time jitter on
     # a freshly killed emulator. Type later, capture later.
-    scr, _ = run_typed_scr(None, small, [(10.0, "CLOAD"), (12.0, "\r")],
+    scr, _ = run_typed_scr(small, [(10.0, "CLOAD"), (12.0, "\r")],
                            cap_time=60.0, timeout=140.0)
     low = scr.lower()
     # 🟢 the control: the tape is Found and NEITHER the overflow message nor

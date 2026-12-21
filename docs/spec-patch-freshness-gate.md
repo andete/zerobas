@@ -113,7 +113,7 @@ patch length unchanged. Ids are now `sha256[:8]`, the project's convention.
 
 ## 5. What it does not do
 
-* It does not check the **tape** pair (`tape/zerobas-tape-msx1.ips/.bps`).
+* It does not check the **tape** pair (`tape/zerobas-tape-msx1.ips@b9fe47e1a/.bps`).
   Measured incidentally while working here: regenerating it is reproducible and
   it is currently fresh — but it is unguarded, and the same rule would cover it.
 * It does not verify the patch **applies** to a stock ROM; `rom_patch.py`

@@ -87,7 +87,7 @@ emits one patch:
   `len(basic)==0x4000` / a page-1-only splice → generalize to a **parameterized boundary
   + variable BASIC size** onto the *repacked* base.
 - [`build_patches.py`](../tools/build_patches.py) gains the combined-main-ROM path; the
-  separate `tape/zerobas-tape-msx1.ips` deliverable folds into an internal build stage
+  separate `tape/zerobas-tape-msx1.ips@b9fe47e1a` deliverable folds into an internal build stage
   (retain an **optional tape-only target** — D4).
 - **Sources stay split (D4):** `basic/` and `tape/` remain distinct components with their
   own provenance; only the build *output* merges. `disk.rom` is unaffected (slot-3-1

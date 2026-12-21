@@ -26,7 +26,7 @@ The firewall that keeps the *code* distributable is exactly what makes the
 *documentation* publishable. Datasheet- and oracle-derived facts have clean
 provenance, so the artefacts the work throws off — the [`PROVENANCE.md`](PROVENANCE.md)
 logs, the differential oracle probes, the behavioural specs
-([`tape/docs/spec-cassette.md`](tape/docs/spec-cassette.md)), the characterisation
+([`docs/archive/tape/docs/spec-cassette.md`](docs/archive/tape/docs/spec-cassette.md)), the characterisation
 notes ([`docs/archive/disk/provider-oracle-scope.md`](docs/archive/disk/provider-oracle-scope.md)),
 the rated catalogue ([`docs/allowed-sources.md`](docs/allowed-sources.md)), the host
 unit-test harness — are themselves safe for the community to build on. Naming
@@ -78,8 +78,9 @@ cleanly documented negative result is still a contribution.
 
 ## Scope and boundaries
 
-- **MSX1 today.** Three components mirror the hardware they replace: `basic/` (a 16 KB
-  cartridge ROM), `tape/` (a C-BIOS cassette patch), `disk/` (a disk-interface ROM).
+- **MSX1 today.** The components mirror the hardware they replace: `basic/` (BASIC, merged
+  into the main ROM above zerobas's C-BIOS, with its sub-ROM in `sub/`) and `disk/` (a
+  disk-interface ROM). The cassette BIOS is C-BIOS's own.
 - **BASIC targets faithful, full MSX1 BASIC** — a clean-room reimplementation of the
   real MSX1 MSX-BASIC language, reference-compatible where clean-room-achievable.
   (Phase 1 was *game-loader-scoped* — just enough to boot disk/tape game loader stubs;

@@ -54,7 +54,7 @@
 ; chapter (the same source as the BINARY_ID/BASIC_ID constants in sysvars.inc);
 ; cross-checked by cas_encode.py (our own code). CSAVE token $9A checked on
 ; the reference machines as a black box. TAPOON/TAPOUT/TAPOOF contracts from
-; tape/tape.asm (our own code). No disassembly. See basic/PROVENANCE.md.
+; C-BIOS's cassette BIOS (cbios/src/tape.asm, routines zerobas wrote). No disassembly. See basic/PROVENANCE.md.
 
 ; ===========================================================================
 ; Only the two tape engines are the sub-ROM's: tokenised SAVE and BSAVE to disk

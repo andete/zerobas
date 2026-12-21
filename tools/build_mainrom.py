@@ -4,25 +4,17 @@
 
 """Build the merged zerobas main ROM: one 32 KB slot-0 image with the MSX BIOS-low + BASIC-high layout.
 
-Splices three components into the combined image:
+Splices two components into the combined image:
 
-  1. the repacked C-BIOS (page 0 BIOS, its dead ROM-BASIC placeholder dropped so the
+  1. zerobas's C-BIOS (page 0 BIOS, its dead ROM-BASIC placeholder dropped so the
      space below page 1 is free and contiguous) -- the base,
   2. the relocated BASIC (from BASIC_BASE to $7FFF, basic/main.asm; "AB" header pinned at
-     $4000, the reclaimed low region reserved $00),
-  3. optionally the zerobas-tape page-0 completions (LPTOUT vector $00A5, GTPAD/GTPDL
-     vectors $00DB/$00DE, cassette vectors $00E2-$00F6, routine bodies $09EE-tape_end;
-     the $00DB/$00DE vectors repoint C-BIOS's GTPAD/GTPDL debug stubs; tape/tape.asm
-     FREE_ORG gives the body address).
+     $4000, the reclaimed low region reserved $00), and its islands, laid into C-BIOS's padding.
 
-Tape lands last. It never conflicts with BASIC: BASIC's reserved low region is $00, and
-the vector regions are below BASIC's base.
+Safety: reuses overlay_page1's ref check -- if BASIC would clobber any C-BIOS byte that
+a direct CALL/JP targets, stop.
 
-Safety: reuses overlay_page1's ref check -- if BASIC would clobber any repacked byte that
-a direct CALL/JP targets, stop. Asserts the tape body region is free ($00) in the
-repacked base before writing.
-
-    python3 tools/build_mainrom.py REPACKED.rom BASIC_RELOC.rom TAPE.bin TAPE.sym OUT.rom
+    python3 tools/build_mainrom.py CBIOS.rom BASIC_RELOC.rom OUT.rom [ISLANDS.bin]
 """
 from __future__ import annotations
 
@@ -33,31 +25,16 @@ import sys
 from overlay_page1 import refs_into, spans
 
 
-def sym_value(sym_path: str, label: str) -> int:
-    """Read one label's address from a pasmo .sym file (`LABEL\tEQU\tXXXXH`)."""
-    for line in open(sym_path):
-        parts = line.replace(":", " ").split()
-        if parts and parts[0] == label:
-            return int(parts[-1].rstrip("Hh"), 16)
-    raise SystemExit(f"label {label!r} not found in {sym_path}")
-
 # relocated BASIC low boundary: basic/main.asm's BASIC_ORG, read from the source
 # (tools/split_islands.py reads it the same way).
 BASIC_BASE = int(re.search(r"^BASIC_ORG:\s+equ\s+\$([0-9A-Fa-f]+)", open(os.path.join(os.path.dirname(
     os.path.dirname(os.path.abspath(__file__))), "basic", "main.asm")).read(), re.M).group(1), 16)
 TOP = 0x8000
-TAPE_BIN_BASE = 0x00A5
-LPTOUT_VEC = (0x00A5, 0x00A8)      # C3 JP vector, target repointed to LPTOUT body
-PAD_PDL_VECS = (0x00DB, 0x00E1)    # GTPAD ($00DB) + GTPDL ($00DE) JP vectors,
-                                   # repointed off the C-BIOS debug stubs to our bodies
-CASSETTE_VECS = (0x00E2, 0x00F6)   # seven cassette vector targets
 # C-BIOS's own alignment padding that BASIC islands may occupy -- each a `ds <pin> - $` in
 # the C-BIOS source: one pads to $0200, one to the font at $1BBF. An island byte anywhere
 # else, or onto a non-zero C-BIOS byte, refuses the build. Island 1 starts after the last
 # C-BIOS key table patch, which sits before the pad; island 3 is the gap before the
 # pinned compat tail at $0D01 (basic/islands.asm).
-# ISLAND4_LO is the tape's cap: C-BIOS's compat tail.
-ISLAND4_LO = 0x0D01
 ISLAND_RANGES = ((0x0160, 0x0200), None, (0x0B18, 0x0D01))   # island 2 the font pad (from C-BIOS's pad_font, main()), island 3 the gap before the $0D01 pin
 # ...and the PATCHES: non-padding bytes BASIC may overwrite, each only while the base still
 # holds the exact bytes named here (a C-BIOS change refuses, loudly).
@@ -127,9 +104,6 @@ def resolve_patch_ranges(sym):
 PATCH_RANGES = None   # resolved in main() from the repacked ROM's symbol table
 
 
-TAPE_BODY_LO = 0x09EE              # routine bodies; hi = tape_end (arg); must equal tape/tape.asm FREE_ORG
-
-
 def overlay_islands(merged: bytearray, islands: bytes) -> int:
     """Overlay the non-zero island bytes; refuse any outside ISLAND_RANGES or onto
     a non-zero byte of the base. Returns the byte count placed."""
@@ -163,8 +137,7 @@ def overlay_islands(merged: bytearray, islands: bytes) -> int:
     return placed
 
 
-def build(repacked: bytes, basic: bytes, tape: bytes, tape_end: int,
-          islands: bytes = None) -> bytes:
+def build(repacked: bytes, basic: bytes, islands: bytes = None) -> bytes:
     if len(repacked) != TOP:
         sys.exit(f"repacked C-BIOS: expected 32 KB, got {len(repacked)}")
     if len(basic) != TOP - BASIC_BASE:
@@ -197,38 +170,15 @@ def build(repacked: bytes, basic: bytes, tape: bytes, tape_end: int,
                  "CALL/JP -- relocate it before BASIC can take this region.")
     merged[BASIC_BASE:TOP] = basic
 
-    # 2) overlay tape -- none when `tape` is None: C-BIOS has its own cassette BIOS.
-    if tape is None:
-        if islands is not None:
-            n = overlay_islands(merged, islands)
-            print(f"islands: {n} B placed in C-BIOS padding")
-        print(f"OK: merged main ROM -- repacked C-BIOS + BASIC(${BASIC_BASE:04X}-$7FFF)")
-        return bytes(merged)
-    # Tape overlay, for a build that passes one. The body region must be free in the repacked
-    # base and end before ISLAND4_LO, the compat tail: the island overlay skips $00 bytes and refuses only a
-    # non-zero island byte on a non-zero base byte, so a tape grown past that cap would
-    # silently replace a table's $00 entries.
-    if tape_end > ISLAND4_LO:
-        sys.exit(f"error: tape ends at ${tape_end:04X}, past island 4 (${ISLAND4_LO:04X}) "
-                 f"-- move island 4's contents (basic/islands.asm) before growing the tape")
-    body = merged[TAPE_BODY_LO:tape_end]
-    if any(x != 0 for x in body):
-        bad = TAPE_BODY_LO + next(i for i, x in enumerate(body) if x)
-        sys.exit(f"error: tape body region ${TAPE_BODY_LO:04X}-${tape_end:04X} not free "
-                 f"(non-zero at ${bad:04X}) in the merged base")
-    for lo, hi in (LPTOUT_VEC, PAD_PDL_VECS, CASSETTE_VECS, (TAPE_BODY_LO, tape_end)):
-        merged[lo:hi] = tape[lo - TAPE_BIN_BASE:hi - TAPE_BIN_BASE]
-
     if islands is not None:
         n = overlay_islands(merged, islands)
         print(f"islands: {n} B placed in C-BIOS padding")
-    print(f"OK: merged main ROM -- repacked C-BIOS + BASIC(${BASIC_BASE:04X}-$7FFF) "
-          f"+ tape(${TAPE_BODY_LO:04X}-${tape_end:04X})")
+    print(f"OK: merged main ROM -- C-BIOS + BASIC(${BASIC_BASE:04X}-$7FFF)")
     return bytes(merged)
 
 
 def main() -> int:
-    if len(sys.argv) not in (6, 7):
+    if len(sys.argv) not in (4, 5):
         sys.exit(__doc__)
     repacked = open(sys.argv[1], "rb").read()
     global PATCH_RANGES, ISLAND_RANGES
@@ -238,11 +188,9 @@ def main() -> int:
         sys.exit("C-BIOS has no label 'pad_font' (cbios/src/main.asm, before `ds $1bbf - $`)")
     ISLAND_RANGES = (ISLAND_RANGES[0], (sym["pad_font"], 0x1BBF), ISLAND_RANGES[2])
     basic = open(sys.argv[2], "rb").read()
-    tape = None if sys.argv[3] == "-" else open(sys.argv[3], "rb").read()
-    tape_end = None if sys.argv[4] == "-" else sym_value(sys.argv[4], "tape_end")
-    out = sys.argv[5]
-    islands = open(sys.argv[6], "rb").read() if len(sys.argv) == 7 else None
-    merged = build(repacked, basic, tape, tape_end, islands)
+    out = sys.argv[3]
+    islands = open(sys.argv[4], "rb").read() if len(sys.argv) == 5 else None
+    merged = build(repacked, basic, islands)
     open(out, "wb").write(merged)
     print(f"wrote {out}: {len(merged)} bytes")
     return 0

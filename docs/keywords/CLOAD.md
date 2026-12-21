@@ -144,7 +144,7 @@ None known.
 - The name match, the type filter and the `Found:` / `Skip :` rows:
   [basic/casmatch-body.inc](../../basic/casmatch-body.inc), a sub-ROM tenant;
   skipping a file's data is `cas_skip_data` there.
-- The tape signal itself: [tape/tape.asm](../../tape/tape.asm).
+- The tape signal itself: [tape/tape.asm@b9fe47e1a](https://github.com/andete/zerobas/blob/b9fe47e1a6c2/tape/tape.asm).
 
 ## Related concepts
 

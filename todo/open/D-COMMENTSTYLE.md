@@ -82,14 +82,14 @@
       📝 basic/vars.asm (2026-12-08): 1,346 -> 931 lines, comment-only 848 -> 437; every ROM byte-identical,
         `make unit-test` and the citation audit green. Three comments now match the code: a DEFSTR letter yields 3
         (DEFTBL_STR), var_store_fac's full pool raises out of memory, and clear_vars's header lists what it resets
-        and sits on clear_vars, not rnd_reset. Next by comment-only lines: sub/sub.asm, basic/main.asm, tape/tape.asm.
+        and sits on clear_vars, not rnd_reset. Next by comment-only lines: sub/sub.asm, basic/main.asm, tape/tape.asm@b9fe47e1a.
       📝 sub/sub.asm (2026-12-08): 1,072 -> 653 lines, comment-only 785 -> 371; every ROM byte-identical,
         `make unit-test`, the citation audit and tools/check_sub_walls.py green.
       📝 basic/main.asm (2026-12-08): 955 -> 613 lines, comment-only 631 -> 302; every ROM byte-identical,
         `make unit-test` and the citation audit green. Seven orphan headers went (bios_cls, bios_gicini, scan_k and
         others: no such label exists any more). Residual: tools/gen_cbios_abi.py still writes "basic/main.asm
         bios_cls / bios_gicini" into basic/cbios-abi.inc; those routines are gone.
-      📝 tape/tape.asm (2026-12-08): 1,199 -> 1,058 lines, comment-only 581 -> 441; every ROM byte-identical,
+      📝 tape/tape.asm@b9fe47e1a (2026-12-08): 1,199 -> 1,058 lines, comment-only 581 -> 441; every ROM byte-identical,
         `make unit-test` and the citation audit green. The first drafts dropped the provenance sentences (TH
         figures, the uPD7001 datasheet, "no reference ROM was read", the black-box sources); they went back in, and
         the brief now says: keep every statement of where a fact came from, in short form.
