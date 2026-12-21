@@ -40,7 +40,7 @@ SUB_BUILD       equ     0
                 include "basic/sysvars.inc"
                 include "basic/aliases-early.inc"   ; before any use
 
-    IFDEF MERGED_BASIC
+    IF DEFINED MERGED_BASIC
     IF $ > BASIC_ORG
                 db      CBIOS_CODE_RUNS_PAST_BASIC_ORG__MOVE_BASIC_ORG_UP
     ENDIF
@@ -664,6 +664,6 @@ __MEAS_PAGE1_END:
 ; source places each island at its padding site (cbios/src/main_msx1_eu_basic.asm);
 ; assembled on its own, BASIC puts them at the same addresses here. Must come last:
 ; it moves `org` below BASIC_ORG; tools/split_islands.py cuts it out.
-        IFNDEF MERGED_BASIC
+        IF NOT DEFINED MERGED_BASIC
                 include "basic/islands.asm"
         ENDIF

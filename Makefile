@@ -41,12 +41,20 @@
 # stale copy never lingers in the repo root where tools/probes pick it up.
 BUILD := build
 
-PASMO ?= pasmo
+# pasmo: zerobas's pinned pasmo fork once `make pasmo-fork` has built it (tools/pasmo_fork.py: the
+# commit tools/pasmo-fork.pin names, cached per commit outside the tree), else the stock `pasmo` on PATH.
+# PASMO=... on the command line or in the environment overrides both.
+PASMO_FORK_PIN := $(shell cat tools/pasmo-fork.pin 2>/dev/null)
+PASMO_FORK := $(wildcard $(or $(XDG_CACHE_HOME),$(HOME)/.cache)/zerobas/pasmo-$(PASMO_FORK_PIN)/pasmo)
+PASMO ?= $(if $(PASMO_FORK),$(PASMO_FORK),pasmo)
+# Extra flags for every ROM's assembly. Empty for stock pasmo; CI's strict build sets
+# --no-overwrite with zerobas's pasmo fork (an address emitted twice is an error).
+PASMOFLAGS ?=
 # pasmo 0.5.3 or newer: the version every Linux distribution packages (Debian /
 # Ubuntu 0.5.3-7). D-PASMO053 (2026-10-11): the sources had grown IFNDEF guards and
 # a `--equ` override that 0.5.3 rejects ("Macro name expected" -- a tester's build);
 # they are gone, and the images assemble BYTE-IDENTICAL under 0.5.3 and 0.5.5.
-# Keep it that way: no IFDEF / IFNDEF, no `--equ` -- CI's Linux job assembles with
+# Keep it that way: no IFDEF / IFNDEF (`IF DEFINED x` is 0.5.3's), no `--equ` -- CI's Linux job assembles with
 # the distribution's 0.5.3. Checked here, at parse time, so a too-old pasmo gets a
 # sentence, not a line number. Silent when pasmo is absent or its banner does not
 # parse: then the first assembler call fails on its own.
@@ -256,7 +264,7 @@ $(BUILD):
 # gates that selected it. $(SRC) now assembles the one $2781-based image.
 
 $(DISK_ROM): $(DISK_SRC) $(DISK_PARTS) disk/basic-resident-abi.inc | $(BUILD)
-	$(PASMO) -I disk --bin $(DISK_SRC) $(DISK_ROM) $(DISK_SYM) > $(BUILD)/disk.asmlog 2>&1 || { cat $(BUILD)/disk.asmlog; exit 1; }
+	$(PASMO) $(PASMOFLAGS) -I disk --bin $(DISK_SRC) $(DISK_ROM) $(DISK_SYM) > $(BUILD)/disk.asmlog 2>&1 || { cat $(BUILD)/disk.asmlog; exit 1; }
 	@python3 tools/asm_warnings.py --show disk $(BUILD)/disk.asmlog
 	python3 tools/pad_rom.py $(DISK_ROM) 16384
 
@@ -273,7 +281,7 @@ disk-standalone-check: $(DISK_ROM)
 # the source spans $0000-$7FFF so pad_rom just asserts the 32 KB size.
 SUB_SYM   := $(BUILD)/sub.sym
 $(SUB_ROM): $(SUB_SRC) $(SUB_PARTS) | $(BUILD)
-	$(PASMO) -I sub --bin $(SUB_SRC) $(SUB_ROM) $(SUB_SYM) > $(BUILD)/sub.asmlog 2>&1 || { cat $(BUILD)/sub.asmlog; exit 1; }
+	$(PASMO) $(PASMOFLAGS) -I sub --bin $(SUB_SRC) $(SUB_ROM) $(SUB_SYM) > $(BUILD)/sub.asmlog 2>&1 || { cat $(BUILD)/sub.asmlog; exit 1; }
 	@python3 tools/asm_warnings.py --show sub $(BUILD)/sub.asmlog
 	python3 tools/pad_rom.py $(SUB_ROM) 32768
 
@@ -302,7 +310,7 @@ RELOC_SYM := $(BUILD)/basic-reloc.sym
 RELOC_FULL := $(BUILD)/basic-full.bin
 ISLANDS    := $(BUILD)/basic-islands.bin
 $(RELOC_SYM): $(SRC) $(DEPS) tools/split_islands.py | $(BUILD)
-	$(PASMO) --bin $(SRC) $(RELOC_FULL) $(RELOC_SYM) > $(BUILD)/main.asmlog 2>&1 || { cat $(BUILD)/main.asmlog; exit 1; }
+	$(PASMO) $(PASMOFLAGS) --bin $(SRC) $(RELOC_FULL) $(RELOC_SYM) > $(BUILD)/main.asmlog 2>&1 || { cat $(BUILD)/main.asmlog; exit 1; }
 	@python3 tools/asm_warnings.py --show main $(BUILD)/main.asmlog
 	python3 tools/split_islands.py $(RELOC_FULL) $(RELOC_ROM) $(ISLANDS)
 # Grouped-target workaround (GNU make 3.81 has no `&:`): $(RELOC_SYM)'s recipe
@@ -613,6 +621,11 @@ rigstick-probe: rigstick
 ram-map-doc:
 	python3 tools/ram_map.py --doc
 
+# --- pasmo-fork: build the pinned pasmo fork into its cache directory ---------
+.PHONY: pasmo-fork
+pasmo-fork:
+	python3 tools/pasmo_fork.py
+
 # --- D-DEFFN §4.5: an ALIGNMENT assert over a MOVING symbol is a landmine ------
 # `wall-assertion-check` and `ram-claim-check` police FIGURES; this polices the
 # `IF <cond> / db UNDEFINED_SYMBOL / ENDIF` asserts themselves. Two shapes look
@@ -724,7 +737,7 @@ CBIOS_SRC  := $(shell git ls-files cbios/src cbios/Makefile 2>/dev/null)
 # Real file rule so `repack-machine` (and every *-acceptance gate that depends on
 # it) rebuilds the merged main ROM when any BASIC or C-BIOS source changes.
 $(MAIN_ROM): $(SRC) $(DEPS) $(CBIOS_SRC) tools/build_patches.py tools/gen_cbios_abi.py | $(BUILD)
-	python3 tools/build_patches.py --main
+	PASMO="$(PASMO)" PASMOFLAGS="$(PASMOFLAGS)" python3 tools/build_patches.py --main
 repack-main: $(MAIN_ROM)
 repack-boot: repack-main $(SUB_ROM)
 	python3 probes/basic/basic_probe_repack_boot.py

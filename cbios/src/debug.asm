@@ -51,7 +51,7 @@ print_debug_asciiz:
 
 ; The hex printers serve debug output the merged ROM never reaches; a ROM with a
 ; merged BASIC leaves them out.
-        IFNDEF MERGED_BASIC
+        IF NOT DEFINED MERGED_BASIC
 ;--------------------------------
 ; Print nibble in hexidecimal format as part of an existing line.
 ; Input:   A = nibble to print (bit 7-4 are ignored)

@@ -46,7 +46,7 @@ COMPILE_FONT:   equ     YES
 ; MERGED_BASIC is defined by a variant that carries a BASIC merged into this ROM
 ; (main_msx1_eu_basic.asm). Such a ROM leaves out what the BASIC replaces, and on
 ; MSX1 moves the boot banner into the logo ROM to make room.
-        IFDEF MERGED_BASIC
+        IF DEFINED MERGED_BASIC
 BANNER_IN_LOGO: equ     VDP = TMS99X8
         ELSE
 BANNER_IN_LOGO: equ     0
@@ -467,7 +467,7 @@ romid:
 
 ; $0120 SETC
                 ds      $0120 - $
-        IFDEF MERGED_BASIC
+        IF DEFINED MERGED_BASIC
                 jp      bios_setc       ; the merged BASIC's: SETC as the VG-8020
         ELSE
                 jp      setc
@@ -531,7 +531,7 @@ romid:
 
 ; $014D OUTDLP
                 ds      $014D - $
-        IFDEF MERGED_BASIC
+        IF DEFINED MERGED_BASIC
                 jp      bios_outdlp     ; the merged BASIC's: a failed print is its Device I/O error
         ELSE
                 jp      outdlp
@@ -634,7 +634,7 @@ romid:
 
 ; -------------------
 
-        IFDEF MERGED_BASIC
+        IF DEFINED MERGED_BASIC
                 merged_basic_pad_0200   ; the merged BASIC's code in this padding
         ENDIF
                 ds      $0200 - $
@@ -943,7 +943,7 @@ gtpad_out:
 ; The game "Hacker" jumps directly to this location($0D02).
 ; Star force calls $0D0E.
 
-        IFDEF MERGED_BASIC
+        IF DEFINED MERGED_BASIC
                 merged_basic_pad_0d01   ; the merged BASIC's code in this padding
         ENDIF
                 ds      $0D01 - $
@@ -1784,7 +1784,7 @@ curs2hl_mult_skip:
 ;            stops with an error screen.
 ; A merged BASIC brings its own body for this vector; the merged ROM reaches none of
 ; this one, so it is left out.
-        IFNDEF MERGED_BASIC
+        IF NOT DEFINED MERGED_BASIC
 synchr:
                 ld      a,(hl)
                 ex      (sp),hl
@@ -1861,7 +1861,7 @@ dcompr:
 ; Registers: AF
 ; A merged BASIC brings its own body for this vector; the merged ROM reaches none of
 ; this one, so it is left out.
-        IFNDEF MERGED_BASIC
+        IF NOT DEFINED MERGED_BASIC
 getypr:
                 ld      a,(VALTYP)
                 cp      8
@@ -2041,7 +2041,7 @@ chget_nowrap:
 ;            an MSX printer (see OUTDLP)
 ; A merged BASIC brings its own body for this vector; the merged ROM reaches none of
 ; this one, so it is left out.
-        IFNDEF MERGED_BASIC
+        IF NOT DEFINED MERGED_BASIC
 outdo:
                 push    af
                 call    H_OUTD
@@ -2242,7 +2242,7 @@ breakx:
 ; Registers: AF
 ; A merged BASIC brings its own body for this vector; the merged ROM reaches none of
 ; this one, so it is left out.
-        IFNDEF MERGED_BASIC
+        IF NOT DEFINED MERGED_BASIC
 iscntc:
                 and     0
                 ei
@@ -2679,7 +2679,7 @@ format:
 ; TODO: call H_ISFL
 ; A merged BASIC brings its own body for this vector; the merged ROM reaches none of
 ; this one, so it is left out.
-        IFNDEF MERGED_BASIC
+        IF NOT DEFINED MERGED_BASIC
 isflio:
 ;                call    H_ISFL
                 push    hl
@@ -3486,7 +3486,7 @@ hang_up_mode:
 ; Registers: Depends on the called routine, and IY
 ; A merged BASIC brings its own body for this vector; the merged ROM reaches none of
 ; this one, so it is left out.
-        IFNDEF MERGED_BASIC
+        IF NOT DEFINED MERGED_BASIC
 calbas:
                 ld      iy,(EXPTBL-1)   ; IYH: the main ROM's slot
                 jp      calslt
@@ -3594,7 +3594,7 @@ lp_strprn:
 
 ; The padding up to the font: zerobas's BASIC places code here (its basic/islands.asm).
 pad_font:
-        IFDEF MERGED_BASIC
+        IF DEFINED MERGED_BASIC
                 merged_basic_pad_font   ; the merged BASIC's code in this padding
         ENDIF
                 ds      $1bbf - $
@@ -3645,7 +3645,7 @@ str_slot:
                 ;       [01234567890123456789012345678]
                 db      "Init ROM in slot: ",$00
 
-        IFNDEF MERGED_BASIC
+        IF NOT DEFINED MERGED_BASIC
 str_basic:
                 ;       [01234567890123456789012345678]
                 db      "Cannot execute a BASIC ROM.",$0D,$0A,$00
@@ -3664,7 +3664,7 @@ str_memory_err:
 ; With a merged BASIC the boot scan starts BASIC first and its INIT never returns,
 ; so the "cannot execute a BASIC ROM" and "no cartridge" messages never print: their
 ; labels alias another string and the text is left out.
-        IFDEF MERGED_BASIC
+        IF DEFINED MERGED_BASIC
 str_basic:      equ     str_error_prompt
 str_nocart:     equ     str_error_prompt
         ELSE
@@ -3715,14 +3715,14 @@ vdp_bios:
                 db      $F5,$87,$00,$40
 
 ; C-BIOS's placeholder for a ROM BASIC; a merged BASIC takes its place.
-        IFNDEF MERGED_BASIC
+        IF NOT DEFINED MERGED_BASIC
                 include "statements.asm"
         ENDIF
 
 ; With a merged BASIC, the BASIC occupies the rest of the ROM (the variant that
 ; defines MERGED_BASIC includes it after this file): it brings its own entries at
 ; the fixed addresses below.
-        IFNDEF MERGED_BASIC
+        IF NOT DEFINED MERGED_BASIC
 ; FM Music Macro is calling the routine(seems to display message).
 ; in : HL(an address of string with null termination)
                 ds      $6678 - $

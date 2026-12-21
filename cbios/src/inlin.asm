@@ -248,7 +248,7 @@ inlin_eol_next:
 
 ; MS-BASIC keeps its double-precision add at $269A, and a disk ROM calls it there
 ; directly. A BASIC merged into this ROM brings that add (ms_dadd); this is its entry.
-        IFDEF MERGED_BASIC
+        IF DEFINED MERGED_BASIC
                 ds      $269A - $
 dadd_slot:
                 jp      ms_dadd

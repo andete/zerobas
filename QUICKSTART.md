@@ -41,6 +41,10 @@ You need `make`, `python3`, the [pasmo](https://pasmo.speccy.org/) Z80 assembler
 | **macOS** | `make` and `python3` come with the Xcode command-line tools; pasmo built from [source](https://pasmo.speccy.org/) |
 | **Windows** | `python3` from python.org; `make` and `pasmo` through [MSYS2](https://www.msys2.org/), Git Bash or WSL |
 
+Optional: `make pasmo-fork` builds zerobas's [pasmo fork](https://github.com/andete/pasmo) (pasmo 0.5.5
+with stricter errors, same syntax) at the commit zerobas pins; the build then uses it instead of the
+pasmo on your PATH. It needs `git` and a C++ compiler.
+
 ```sh
 git clone https://github.com/andete/zerobas.git
 cd zerobas

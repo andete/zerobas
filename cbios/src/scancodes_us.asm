@@ -42,7 +42,7 @@ scode_tbl_shift:
 
 ; GRAPH and CODE tables: nothing in C-BIOS reads them yet (GRAPH and CODE characters
 ; are not decoded), so a ROM with a merged BASIC leaves them out for room.
-        IFNDEF MERGED_BASIC
+        IF NOT DEFINED MERGED_BASIC
 scode_tbl_graph:
                 db      $09,$AC,$AB,$BA,$EF,$BD,$F4,$FB ;00
                 db      $EC,$07,$17,$F1,$1E,$01,$0D,$06 ;01

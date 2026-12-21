@@ -29,7 +29,7 @@
 VDP:            equ     TMS99X8
 MODEL_MSX:      equ     MODEL_MSX1
 
-        IFDEF MERGED_BASIC
+        IF DEFINED MERGED_BASIC
 ; The banner's locale lines (logo_info, logo.asm) are those of main_msx1_eu.asm.
 LOCALE_CHSET:   equ     LOCAL_CHSET_US
 LOCALE_CHSET_VAR: equ   LOCAL_CHSET_VAR_NONE

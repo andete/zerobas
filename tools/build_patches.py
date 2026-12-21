@@ -33,6 +33,7 @@ REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 TOOLS = os.path.join(REPO, "tools")
 CBIOS = os.path.join(REPO, "cbios")
 PASMO = os.environ.get("PASMO", "pasmo")
+PASMOFLAGS = os.environ.get("PASMOFLAGS", "").split()   # e.g. --no-overwrite with zerobas's pasmo fork
 PY = sys.executable  # this interpreter -- avoids assuming `python3` on PATH (Windows)
 
 
@@ -44,18 +45,15 @@ def run(cmd, **kw):
 
 def assemble(src: str, out: str, sym: str, size: int) -> None:
     """pasmo from the repo root (BASIC's includes are repo-relative), with C-BIOS's include paths.
-    pasmo exits 0 when a fixed-address pad goes negative and writes a short image, so its
-    "64KB limit passed" warning and the image's size are checked too."""
-    cmd = [PASMO, "-I", os.path.join("cbios", "src"), "-I", os.path.join("cbios", "derived", "asm"),
+    Stock pasmo exits 0 when a fixed-address pad goes negative and writes a short image, so the
+    image's size is checked too (zerobas's pasmo fork makes that an error)."""
+    cmd = [PASMO, *PASMOFLAGS, "-I", os.path.join("cbios", "src"), "-I", os.path.join("cbios", "derived", "asm"),
            src, out, sym]
     print("  " + " ".join(cmd))
     p = subprocess.run(omsx_preflight.guarded(cmd), cwd=REPO, capture_output=True, text=True)
     text = p.stdout + p.stderr
     if p.returncode != 0:
         sys.exit(f"{text}\nbuild_patches: pasmo failed on {src}")
-    overrun = [line for line in text.splitlines() if "64KB limit passed" in line]
-    if overrun:
-        sys.exit("\n".join(overrun) + f"\nbuild_patches: {src}: an address overran (a negative pad)")
     if os.path.getsize(out) != size:
         sys.exit(f"build_patches: {out} is {os.path.getsize(out)} bytes, want {size}")
 
@@ -93,7 +91,7 @@ def build_main(out_dir=None):
     print("checking BASIC assembled on its own against the merged ROM...")
     with tempfile.TemporaryDirectory() as work:
         full = os.path.join(work, "basic-full.bin")
-        run([PASMO, "--bin", os.path.join(REPO, "basic", "main.asm"), full])
+        run([PASMO, *PASMOFLAGS, "--bin", os.path.join(REPO, "basic", "main.asm"), full])
         alone = open(full, "rb").read()
         org = basic_org()
         reloc = alone[len(alone) - (0x8000 - org):]

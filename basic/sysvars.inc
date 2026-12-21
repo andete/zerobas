@@ -16,11 +16,11 @@
 ; merged build C-BIOS has already included them; BASIC assembled on its own and the sub-ROM
 ; include the same files here.
 ; BASIC's build switches; the merged build includes them before C-BIOS (its islands test them).
-        IFNDEF MERGED_BASIC
+        IF NOT DEFINED MERGED_BASIC
                 include "basic/switches.inc"
         ENDIF
 
-        IFNDEF MERGED_BASIC
+        IF NOT DEFINED MERGED_BASIC
                 include "cbios/src/hardware.asm"
                 include "cbios/src/systemvars.asm"
                 include "cbios/src/hooks.asm"
@@ -2248,7 +2248,7 @@ H_LOF           equ     $FE9E   ; LOF of the file at the block HL, into DAC
 ; Evidence: evidence/intflg_isr_run6.out.
 ; CBIOS_BREAKX / CBIOS_CLS / CBIOS_GICINI / CBIOS_TUPC / CBIOS_TDOWNC / CBIOS_NSETCX: the C-BIOS bodies BASIC calls,
 ; GENERATED from the repacked C-BIOS's symbol table (tools/gen_cbios_abi.py, `make cbios-abi-check`)
-        IFDEF MERGED_BASIC
+        IF DEFINED MERGED_BASIC
                 include "basic/cbios-labels.inc"
         ELSE
                 include "basic/cbios-abi.inc"

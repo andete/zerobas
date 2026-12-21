@@ -1328,7 +1328,7 @@ msx2logodata_1:
 ;
         ENDIF
 ;
-        IFDEF MERGED_BASIC
+        IF DEFINED MERGED_BASIC
 ; The boot banner, for a main ROM with a merged BASIC. It prints it through logo_info, at a fixed address,
 ; because its own page 0 has no room for the text.
                 ds      $bf80 - $,$ff
