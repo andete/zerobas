@@ -211,7 +211,7 @@ reference ROM, so reading it does not touch the no-disassembly rule
 put BASIC policy inside the BIOS and force a re-pin on every semantic change. Instead it
 adds **one 5-byte RAM hook**, exactly like `H.TIMI`, and all policy stays in zerobas:
 
-- **Insertion point:** `put_key_fnk` (`cbios/src/main.asm:2830`), reached with
+- **Insertion point:** `put_key_fnk` (C-BIOS `src/main.asm`), reached with
   **A = the function-key index 0–4**, immediately *before* the `FNKSTR` expansion loop.
 - **Contract:** call the hook with A = index; **CF=1 ⇒ swallow this delivery entirely**
   (skip the expansion), CF=0 ⇒ expand as now. Default vector = `ret` with CF clear, so

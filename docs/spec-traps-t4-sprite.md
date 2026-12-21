@@ -242,7 +242,7 @@ answered, and the answer is forced.
 
 **Option (b) — a direct `in a,($99)` in `event_poll` — is impossible by
 construction on this target.** C-BIOS's `$0038` handler
-([`cbios/src/main.asm:2634-2636`](https://github.com/cbios/cbios), pinned tag)
+(C-BIOS `src/main.asm` `keyint`, [github.com/cbios/cbios](https://github.com/cbios/cbios))
 reads the status register and latches it *before* dispatching the hook:
 
 ```

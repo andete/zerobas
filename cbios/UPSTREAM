@@ -1,0 +1,9 @@
+C-BIOS source, a plain copy held and edited by zerobas (BSD-2-Clause, see doc/ and ../cbios-repack/LICENSE.C-BIOS).
+
+base: fde59b7  (C-BIOS 0.35, "Release 0.35 on 2026-12-20")
+
+Not copied: src/disk/ -- C-BIOS's copy of zerobas's own disk ROM; zerobas builds it from ../disk/.
+
+Following C-BIOS: in a C-BIOS checkout, `git diff <base>..<new> -- . ':!src/disk'`, applied here with
+`git apply -3 --directory=cbios`, then this base line moves to <new>.
+Giving back: `git diff` of this directory against the base commit's tree is the change set C-BIOS takes.

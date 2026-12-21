@@ -78,7 +78,7 @@ FAR_CALLS = {
 
 # The slot primitives the BIOS copies into page-3 work area RAM at boot
 # (RDPRIM/WRPRIM/CLPRIM, documented MSX system work area). Effects from the
-# C-BIOS source, src/slot.asm:412 m_rdprim..m_cl_jp (BSD): RDPRIM `out
+# C-BIOS source, src/slot.asm m_rdprim..m_cl_jp (BSD): RDPRIM `out
 # (A8),a / ld e,(hl) / ld a,d / out (A8),a / ret`; WRPRIM `... ld (hl),e
 # ...`; CLPRIM `out (A8),a / ex af,af' / call (ix) / ex af,af' / pop af /
 # out (A8),a / ex af,af' / ret` -- it pops the AF word its caller pushed
