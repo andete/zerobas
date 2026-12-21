@@ -30,7 +30,7 @@ instead of trapping it.
 ## 2. The measurement — 10 cases, both machines, boot-per-case
 
 Driven through [`probes/lib/omsx_repl.py`](../probes/lib/omsx_repl.py) (KEYBUF
-injection), reference = Philips VG-8020, subject = `C-BIOS_MSX1_EU_REPACK_DISK`
+injection), reference = Philips VG-8020, subject = `zerobas_MSX1_EU_DISK`
 at `6d2569b`. Two readout shapes:
 
 * **re-entry** — after the run under test, a direct `GOTO 200` into

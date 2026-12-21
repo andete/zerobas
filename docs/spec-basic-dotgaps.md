@@ -207,7 +207,7 @@ what it cost was the measurement.
 
 🎯 **ADMITTED TO THIS LIST 2026-08-03 BY D-DELIVER:
 [`graphics-acceptance`](spec-probe-delivery.md) — 290 rows, 2 m 58 s, on
-`repack-machine`.** It is NOT part of the D-DOTGAPS run recorded above (it was
+`machines`.** It is NOT part of the D-DOTGAPS run recorded above (it was
 not a corpus member then); this note is where the standing list gains it, since
 this table is what later slices copy. It sat outside every corpus list, went red
 at an unknown date and stayed red across at least two slices — *a gate nobody
@@ -216,7 +216,7 @@ apparatus artefact, not a ROM defect
 ([`docs/spec-probe-delivery.md`](spec-probe-delivery.md) §2).
 
 🎯 **ADMITTED 2026-08-04 BY D-LATCH: [`latch-check`](spec-probe-latch.md) — nine
-boots, ~40 s, on `repack-machine`.** It forces the batched-injection race onto
+boots, ~40 s, on `machines`.** It forces the batched-injection race onto
 its own trigger with a CPU breakpoint and scores the shipped injector against the
 frozen pre-fix one. It is admitted for a reason no other member has: D-LATCH
 *removed* the fault the two delivery oracles watch for, and cross-oracle
@@ -230,8 +230,8 @@ APPARATUS, NOT THE BUILD.** It ran first in the corpus script, after
 `rm -rf build && make basic-reloc` — which rebuilds the relocated image but not
 the merged repack ROM the installed machine points at. Every row read `<none>`
 against a machine whose ROM file did not exist. Re-run after any
-`repack-machine` target it is 55/55. [[stale-machine-reads-as-unimplemented]],
-and the reason the corpus script now runs a `repack-machine` target first.
+`machines` target it is 55/55. [[stale-machine-reads-as-unimplemented]],
+and the reason the corpus script now runs a `machines` target first.
 
 🎯 **CLOSED 2026-08-03 BY D-PREFLIGHT**
 ([`docs/spec-probe-preflight.md`](spec-probe-preflight.md)). Ordering discipline
@@ -242,7 +242,7 @@ checks every repo-built ROM it names for existence and `make -q` freshness, and
 measuring. Knifed against this exact incident: `rm build/zerobas-main-eu.rom` now
 gives exit 2 and **zero rows** rather than 55 red. `basic_probe_msgexact.py` also
 finally has make targets (`msgexact-gate` / `msgexact-relock`), both on
-`repack-machine`, so the ordering that produced this is not expressible.
+`machines`, so the ordering that produced this is not expressible.
 
 ### 9.3 Knives
 

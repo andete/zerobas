@@ -147,7 +147,7 @@ decides, and every alias below carries a verdict line from it.
 
 ## 5. Gates
 
-Run clean → `make repack-machine` → probe, every `rc=` read individually — no
+Run clean → `make machines` → probe, every `rc=` read individually — no
 pipe and no `&&` chain, because `make` exits 2 for any failed recipe.
 
 **Static (12):** `unit-test` · `deadcode` · `audit-citations` ·

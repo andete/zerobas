@@ -5,8 +5,8 @@ r"""D-NODISK — a DISKLESS zerobas, scored against a diskless MSX.
 
 🧭 STANDING DECISION (Joost, 2026-09-03): *"the diskless zerobas should be an
 official build target and any disk related thing should be validated on both."*
-`C-BIOS_MSX1_EU_REPACK_NODISK` is that target — the same merged main ROM and
-sub-ROM with slot 3-1 empty, installed by `make repack-machine` alongside the
+`zerobas_MSX1_EU` is that target — the same merged main ROM and
+sub-ROM with slot 3-1 empty, installed by `make machines` alongside the
 disk machine so neither can go stale against the other.
 
 THE ORACLE IS THE PHILIPS VG-8020, and for once that needs no argument: it *is*
@@ -49,8 +49,8 @@ import omsx_repl                                                  # noqa: E402
 SIDES = {
     "vg8020":    ("Philips_VG_8020", 8.0, ("NEW",)),          # THE ORACLE
     "zb-disk":   (os.environ.get("ZEROBAS_BASIC_MACHINE",
-                                 "C-BIOS_MSX1_EU_REPACK_DISK"), 8.0, ("NEW",)),
-    "zb-nodisk": ("C-BIOS_MSX1_EU_REPACK_NODISK", 8.0, ("NEW",)),
+                                 "zerobas_MSX1_EU_DISK"), 8.0, ("NEW",)),
+    "zb-nodisk": ("zerobas_MSX1_EU", 8.0, ("NEW",)),
 }
 
 CASES = [

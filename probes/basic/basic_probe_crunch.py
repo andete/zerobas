@@ -26,7 +26,7 @@ compared in FULL instead of truncated at the first embedded zero.
 Two zerobas targets:
   * `--cart build/basic.rom` -- the lean 16 KB cartridge on the reference machine
     (the original mode; runs LINES + CRUNCH_ONLY).
-  * `--zb-machine C-BIOS_MSX1_EU_REPACK_DISK` -- the merged repack build, whose BASIC
+  * `--zb-machine zerobas_MSX1_EU_DISK` -- the merged repack build, whose BASIC
     is baked into slot 0 (no cart). This mode ADDS the string-engine keywords
     (LEN/LEFT$/RIGHT$/MID$/CHR$/ASC/STR$/VAL) plus the string-functions slice
     (HEX$/OCT$/SPACE$ -- $FF-prefixed; STRING$/INSTR -- bare single-byte

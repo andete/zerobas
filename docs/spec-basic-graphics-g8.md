@@ -93,7 +93,7 @@ attribute, 4 sprite pattern generator; group `n \ 5` is the screen mode the slot
 describes.
 
 Power-on table, **identical on the VG-8020 and on our own
-`C-BIOS_MSX1_EU_REPACK_DISK` build in SCREEN 0/1/2**:
+`zerobas_MSX1_EU_DISK` build in SCREEN 0/1/2**:
 
 ```
 BASE(0..4)    0000 0000 0800 0000 0000     group 0 -> SCREEN 0

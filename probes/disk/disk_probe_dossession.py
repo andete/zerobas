@@ -40,13 +40,14 @@ from disk_probe_bdos import fat12_add               # noqa: E402  (reuse, don't 
 OMSX = omsx_preflight.find_omsx()
 from omsx_session import dos_disk                   # noqa: E402
 DOS = sys.argv[1] if len(sys.argv) > 1 else dos_disk()
-MACHINES = (("CF", "National_CF-3300"), ("ZB", "C-BIOS_MSX1_EU_REPACK_DISK"))
-# 💽 docs/disk/port-readiness.md gap 3 (2026-11-26): DOSSESSION_ZB_MACHINE swaps zerobas's side for another host --
-# CBIOS2_CUR_MSX1_EU_NOBASIC_DISK (tools/install_cbios_msx2.py) is the C-BIOS port's: a C-BIOS checkout's own build,
-# no BASIC at all, zerobas's disk ROM in slot 3-1 (`make nobasic-dossession`).
+MACHINES = (("CF", "National_CF-3300"), ("ZB", "zerobas_MSX1_EU_DISK"))
+# DOSSESSION_ZB_MACHINE swaps zerobas's side for another host --
+# zerobas_CBIOS_MSX1_EU_DISK (`make machines`) is C-BIOS built from cbios/,
+# no BASIC at all, zerobas's disk ROM in slot 3-1 (`make nobasic-all-acceptance` runs it with every staging host).
 if os.environ.get("DOSSESSION_ZB_MACHINE"):
     MACHINES = (MACHINES[0], ("ZB", os.environ["DOSSESSION_ZB_MACHINE"]))
-NOBASIC_HOST = "NOBASIC" in MACHINES[1][1]
+# zerobas_CBIOS_* is C-BIOS alone (docs/variants.md): no BASIC behind the BASIC command
+NOBASIC_HOST = MACHINES[1][1].startswith("zerobas_CBIOS_")
 HELLO = b"HELLO FROM THE SESSION\r\nSECOND LINE\r\n\x1a"
 # D-DISKMSX2HOST (2026-11-27): P1TEST.COM, our own 53 bytes -- keeps a byte in page 1 of the TPA across a call of
 # the disk ROM's BDOS entry $F37D (an MSX-DOS program calling it, page 0 = RAM: the br_bdos bridge) and says

@@ -73,7 +73,7 @@ import omsx_repl                                                 # noqa: E402
 import probe_report                                              # noqa: E402
 
 ZB_MACHINE = os.environ.get("ZEROBAS_BASIC_MACHINE",
-                            "C-BIOS_MSX1_EU_REPACK_DISK")
+                            "zerobas_MSX1_EU_DISK")
 REPO = os.path.dirname(os.path.dirname(os.path.dirname(
     os.path.abspath(__file__))))
 TEST_DSK = os.path.join(REPO, "disk", "test720.dsk")
@@ -331,7 +331,7 @@ def main() -> int:
               "             the list abbreviates. Red here means a red m.two "
               "is about\n"
               "             NESTING, not about the comma.\n"
-              "    Check build/*.rom, `make repack-machine` and the injector "
+              "    Check build/*.rom, `make machines` and the injector "
               "(`make\n"
               "    latch-check`), THEN re-read the rows. Exit 2 (not 1) = the "
               "instrument\n"

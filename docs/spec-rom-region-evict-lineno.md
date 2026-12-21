@@ -398,7 +398,7 @@ the six reds mean "the corpus resolves this rule" rather than "the ROM changed".
 
 ## 6. Corpus
 
-Sequential, never two emulator gates at once; `make repack-machine` after the ROM
+Sequential, never two emulator gates at once; `make machines` after the ROM
 change ([[stale-machine-reads-as-unimplemented]]); every wall read from a cold
 tree.
 

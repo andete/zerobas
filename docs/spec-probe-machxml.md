@@ -5,7 +5,7 @@ SPDX-License-Identifier: BSD-2-Clause
 # D-MACHXML — the machine config was published by TRUNCATING it, and 112 targets read it
 
 Status: **✅ FIXED.** 2026-08-26, on `26e1d7e`. One-line publish change in
-`tools/install-repack-machine.py`, no ROM byte moved.
+`tools/install_machines.py`, no ROM byte moved.
 
 ---
 
@@ -24,7 +24,7 @@ quoted text below is the record, not the file):
 
 > *openMSX terminated ON ITS OWN (exit 1) after 0s wall, before its scheduled
 > capture; the run wrote 0 line(s). emulator said: Fatal error: …Loading of
-> hardware configuration failed: `C-BIOS_MSX1_EU_REPACK_DISK.xml`: Document
+> hardware configuration failed: `zerobas_MSX1_EU_DISK.xml`: Document
 > doesn't contain mandatory root Element*
 
 🎯 **BEFORE THAT WORK THIS ROW PRINTED A BARE `<NO CAPTURE>`, THE RUNNER RETRIED
@@ -37,7 +37,7 @@ is that sentence being cashed.
 
 ## 2. The mechanism, read from the source
 
-`tools/install-repack-machine.py` published with:
+`tools/install_machines.py` published with:
 
 ```python
 open(out, "w").write(cfg)
@@ -48,7 +48,7 @@ the duration of that gap the shared path holds an **empty file** — and openMSX
 reads its machine config at start, so an emulator launching inside the window
 dies before executing one instruction.
 
-**The exposure is not incidental: `repack-machine` is a prerequisite of 112
+**The exposure is not incidental: `machines` is a prerequisite of 112
 Makefile targets**, and `make gates` runs its units in parallel. Every unit can
 re-publish the file every other unit is about to read.
 
@@ -91,17 +91,17 @@ os.replace(tmp, out)
 `os.replace` is atomic on POSIX within a filesystem, and the temp sits in the
 **same directory** so it always is one. The pid keeps two concurrent installers
 from sharing a temp — they may both write, and whichever lands last wins with a
-**whole** file, which is all any reader needs. Verified: `make repack-machine`
+**whole** file, which is all any reader needs. Verified: `make machines`
 from clean publishes a file that parses, and leaves **no `.tmp` behind**.
 
 ---
 
 ## 5. The siblings — measured off the hot path, not assumed
 
-`tools/install-openmsx-machine.py` has **five** writes of the same shape into the
+`tools/install_machines.py` has **five** writes of the same shape into the
 same shared tree. They are **not** fixed here, and the reason is a measurement
 rather than a judgement: they are reached only from `machines` /
-`machines-oracle`, and the Makefile says of that target, in its own comment,
+`machines`, and the Makefile says of that target, in its own comment,
 *"`machines` is the RELEASE-INSTALL path, **not a gate path**"*. Nothing runs
 them 112-deep in parallel. Filed.
 

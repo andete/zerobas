@@ -12,7 +12,7 @@ emulator suites are not here: ci.yml replays the recorded ones, tests/morning-lo
 
 Parallel running is safe because the harness is (the emulated-time watchdog in probes/lib/omsx_repl.py and the
 temp-path isolation in tests/_tmp.py -- docs/spec-probe-emutime-watchdog.md). The warm-up builds every shared
-artifact (ROMs, reloc sym/rom, the resident-ABI include, the test disk, the repack-machine stamp) first, so in
+artifact (ROMs, reloc sym/rom, the resident-ABI include, the test disk, the machines stamp) first, so in
 the parallel phase every unit's file prerequisites are up to date and `make <unit>` runs only its check: no
 build/ writes and no races over build artifacts.
 
@@ -46,7 +46,7 @@ import omsx_preflight              # noqa: E402  (path set above)
 import probe_tmp                   # noqa: E402  -- ROOT for the flake keeper
 OUT = "scratch/gate_logs"
 
-WARM = ["repack-machine", "basic-reloc", "subrom-abi-check", "disk/test720.dsk", "disk/empty720.dsk"]
+WARM = ["machines", "basic-reloc", "subrom-abi-check", "disk/test720.dsk", "disk/empty720.dsk"]
 
 # The static units: what a unit reads is tracked files and the built ROMs, and it boots no machine for a suite.
 # Read today's figures from a run log (the tier is dominated by spec-live, unit-test and selftest-check, which boot

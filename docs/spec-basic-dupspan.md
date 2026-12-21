@@ -176,7 +176,7 @@ is claimed on the assembler alone. **8 ERR-5 sites, 7 of them reachable.**
 
 ### 4.1 The gates, at this commit
 
-Clean → `make repack-machine` → probe. All thirteen emulator batteries and every
+Clean → `make machines` → probe. All thirteen emulator batteries and every
 static gate green, none of them moved by the carve:
 
 | gate | result |

@@ -22,7 +22,7 @@ import probe_refcache                               # noqa: E402  D-REFBYPASS
 import omsx_repl                                    # noqa: E402
 import probe_tmp                                    # noqa: E402
 
-MACHINES = ("Philips_VG_8020", "C-BIOS_MSX1_EU_REPACK_NODISK", "C-BIOS_MSX1_EU_REPACK_DISK")
+MACHINES = ("Philips_VG_8020", "zerobas_MSX1_EU", "zerobas_MSX1_EU_DISK")
 OMSX = omsx_preflight.find_omsx()
 WANT = "<< 2 AB 1.5 >>"
 TCL = r"""

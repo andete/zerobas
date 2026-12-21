@@ -56,8 +56,7 @@ ONLY black-box (boot + observe RAM / read the .dsk it wrote -- never disassemble
 
 Prerequisites (CURRENT zerobas tree):
   * `make all` (build/basic.rom + build/disk.rom under test), then
-    `python3 tools/install-openmsx-machine.py --disk-rom build/disk.rom --real-bios-disk`
-    (or `make machines-oracle`) so C-BIOS_MSX1_EU_BASIC_DISK reflects the build
+    `make machines` so zerobas_MSX1_EU_DISK reflects the build
     under test and National_CF-3300 is available.
 
     python3 probes/disk/disk_probe_save_bas.py

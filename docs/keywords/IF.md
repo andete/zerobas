@@ -95,7 +95,7 @@ Run on the VG-8020 and on zerobas on 2026-10-09; both print exactly this
 ## The specification
 
 Reference: the Philips VG-8020's MSX BASIC. Ours: zerobas on the diskless machine
-(`C-BIOS_MSX1_EU_REPACK_NODISK`).
+(`zerobas_MSX1_EU`).
 
 **How to read the rules below.** Every rule is a sentence AND a check
 ([`probes/basic/spec/if_rules.py`](../../probes/basic/spec/if_rules.py), model in

@@ -340,7 +340,7 @@ that needs BASIC's evaluator calls back into slot 0 through `calbak`
 ## Tests that cover it
 
 - `make basic-reloc` — the five walls, the `"AB"` header, tenant closures.
-- `make repack-boot` — a cold boot of the merged machine.
+- `make boot-check` — a cold boot of the merged machine.
 - `make resetboot-acceptance` — a reset, idle and with a program stored,
   then a line through the sub-ROM; the VG-8020 as the control.
 - `make patch-freshness-check` — the shipped patch matches the sources.

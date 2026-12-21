@@ -34,8 +34,8 @@ REPO = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)
 sys.path.insert(0, os.path.join(REPO, "probes", "lib"))
 import omsx_repl                                   # noqa: E402
 
-TAPE = ("Philips_VG_8020", os.environ.get("ZEROBAS_NODISK_MACHINE", "C-BIOS_MSX1_EU_REPACK_NODISK"))
-DISK = ("National_CF-3300", os.environ.get("ZEROBAS_BASIC_MACHINE", "C-BIOS_MSX1_EU_REPACK_DISK"))
+TAPE = ("Philips_VG_8020", os.environ.get("ZEROBAS_NODISK_MACHINE", "zerobas_MSX1_EU"))
+DISK = ("National_CF-3300", os.environ.get("ZEROBAS_BASIC_MACHINE", "zerobas_MSX1_EU_DISK"))
 ON_DISK = {"dcasrand", "dcasapp"}      # the cassette's refusals on the DISK machine too
 CASES = {
     "out": 'OPEN "X" FOR OUTPUT AS #1:PRINT #1,"A":CLOSE',

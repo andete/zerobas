@@ -36,7 +36,7 @@ the FPERR=4 the empty-parens gate had set:
 | empty | `PRINT LOG(1,2)` | `Syntax error` | `illegal function call` |
 | empty | `PRINT SQR()` | `Syntax error` | `syntax error` (SQR(0) in-domain — OK by luck) |
 
-(All BEFORE values captured live on VG-8020 reference / C-BIOS_MSX1_EU_REPACK_DISK
+(All BEFORE values captured live on VG-8020 reference / zerobas_MSX1_EU_DISK
 zerobas, 2026-07-14, `probes/lib/omsx_repl.py`; no ROM disasm.)
 
 ### 1.1 Root cause (two chokepoints)

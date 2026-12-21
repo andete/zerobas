@@ -130,7 +130,7 @@ def path_of(name: str) -> str:
 def is_reference(machine: str, cart=None) -> bool:
     """cart: one file, or a list of the launch's input files (a zerobas ROM among them
     makes the launch a subject whatever its machine)"""
-    if machine.startswith("C-BIOS_MSX1_EU_REPACK"):
+    if machine.startswith("zerobas_"):
         return False
     if rc._machine_xml(machine) is None:
         return mode() == "replay"
@@ -852,7 +852,7 @@ def selftest() -> int:
         arm("with no recorded mode the helper's environment is the caller's own",
             "ZEROBAS_RECORDED_SUITE" not in child_env())
         arm("unset switch is mode ''", mode() == "")
-        arm("a zerobas repack is never a reference", not is_reference("C-BIOS_MSX1_EU_REPACK_NODISK"))
+        arm("a zerobas repack is never a reference", not is_reference("zerobas_MSX1_EU"))
     finally:
         DIR = saved
         os.environ.pop("ZEROBAS_RECORDED", None)

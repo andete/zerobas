@@ -42,7 +42,7 @@ def prog(k, expr):
 
 def main():
     got = {}
-    for m in ("Philips_VG_8020", "C-BIOS_MSX1_EU_REPACK_NODISK"):
+    for m in ("Philips_VG_8020", "zerobas_MSX1_EU"):
         raws = omsx_repl.run_cases(m, [("direct", prog(k, e)) for _n, k, e in ROWS], batch=False,
                                    reset=("CLS",), boot=8.0, capture="screen")
         for (n, _k, _e), r in zip(ROWS, raws):
@@ -51,12 +51,12 @@ def main():
                  if '"' not in x and re.fullmatch(r"[\s\d.E+-]+", x)]
             got[(m, n)] = " ".join(v[-1].split()) if v else "NO READING"
     for n, _k, _e in ROWS:
-        a, b = got[("Philips_VG_8020", n)], got[("C-BIOS_MSX1_EU_REPACK_NODISK", n)]
+        a, b = got[("Philips_VG_8020", n)], got[("zerobas_MSX1_EU", n)]
         print(f"{n:4} VG=[{a}] ZB=[{b}] {'SAME' if a == b else 'DIFF'}", flush=True)
     if any(got[("Philips_VG_8020", n)] == "NO READING" for n, _k, _e in ROWS):
         print("INSTRUMENT FAULT: the VG-8020 gave no reading")
         return 2
-    bad = [n for n, _k, _e in ROWS if got[("Philips_VG_8020", n)] != got[("C-BIOS_MSX1_EU_REPACK_NODISK", n)]]
+    bad = [n for n, _k, _e in ROWS if got[("Philips_VG_8020", n)] != got[("zerobas_MSX1_EU", n)]]
     print(f"{'PASS' if not bad else 'FAIL'}: deep expressions at the memory edge "
           f"({len(ROWS) - len(bad)}/{len(ROWS)})")
     return 1 if bad else 0

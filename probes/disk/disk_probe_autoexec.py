@@ -18,7 +18,7 @@ each built as a fresh /tmp FAT12 image (tools/make_test_dsk.py's Fat12Image):
 
   1. POSITIVE (ours): a disk whose only file is a tokenised AUTOEXEC.BAS =
      `10 POKE &HD005,165`. Poison $D005=$11 before boot; after settling it must
-     read back $A5 (165) on our C-BIOS_MSX1_EU_BASIC_DISK machine -> the feature
+     read back $A5 (165) on our zerobas_MSX1_EU_DISK machine -> the feature
      fires on cold start.
   2. DIFFERENTIAL (stock): the SAME disk booted on the real National_CF-3300
      reference must ALSO leave $D005=$A5 -- ours matches the documented stock
@@ -35,8 +35,7 @@ the committed disk/test720.dsk is never touched.
 
 Prerequisites (CURRENT zerobas tree):
   * `make all` (build/basic.rom under test) then
-    `python3 tools/install-openmsx-machine.py --disk-rom build/disk.rom --real-bios-disk`
-    (or `make machines-oracle`) so C-BIOS_MSX1_EU_BASIC_DISK reflects the build
+    `make machines` so zerobas_MSX1_EU_DISK reflects the build
     under test and National_CF-3300 is available (bundled openMSX machine + your
     own CF-3300 reference ROMs in ~/.openMSX/share/systemroms).
 

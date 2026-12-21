@@ -278,7 +278,7 @@ Recommended handling:
   find was that thirteen copies of that glue were byte-identical. **Read the code
   before believing the scout** — the scout answers a legality question, not a value
   question.
-* ⚠️ **`diskbasic-acceptance-repack` stays 34/34 green with the FAT error tail
+* ⚠️ **`diskbasic-acceptance` stays 34/34 green with the FAT error tail
   deliberately broken.** All 34 oracle differentials exercise the success path only.
   Found by falsification during the carve, not by inspection; closed with
   `make fat-error-acceptance`. Whenever a change lands under a gate, ask what the

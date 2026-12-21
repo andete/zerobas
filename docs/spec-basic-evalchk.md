@@ -671,7 +671,7 @@ their subject is the trapped-readout apparatus, which this slice does not touch.
 
 ### 10.7 Corpus
 
-Sequentially from clean (`rm -rf build` + `make repack-machine`, **bash** —
+Sequentially from clean (`rm -rf build` + `make machines`, **bash** —
 `zsh` does not word-split `make $t`), **35 targets, all rc=0, 20 min 55 s wall**
 (1255 s): the 33 of [`spec-basic-fldwidth.md`](spec-basic-fldwidth.md) §10.7 —
 `unit-test` **59** · `audit-citations` CLEAN (**768** swept, basic **201**) ·
@@ -699,7 +699,7 @@ THAN THE LAST ONE.** A runner rebuilt from D-FLDWIDTH's 33 omits
 `width-acceptance` — the gate this slice moves — and `clearpool-acceptance`,
 whose verb this slice edits. That is the standing warning applied, not restated.
 
-⚠️ `latch-check` still has **no `repack-machine` prerequisite**, so the script
+⚠️ `latch-check` still has **no `machines` prerequisite**, so the script
 builds explicitly before the loop; and `lnblank-acceptance` **defaults to
 `REPEAT=1`**, so the `REPEAT=2` is passed by hand.
 

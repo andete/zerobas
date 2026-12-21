@@ -38,7 +38,7 @@ import os, subprocess, sys
 
 HERE = os.path.dirname(os.path.dirname(os.path.dirname(
     os.path.abspath(__file__))))
-MACH = "C-BIOS_MSX1_EU_REPACK_DISK"
+MACH = "zerobas_MSX1_EU_DISK"
 
 # A long BOOT makes the timeline take many WALL seconds under throttle-off
 # (~0.003 s wall per emulated s), so a watchdog has something to fire during.

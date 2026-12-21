@@ -27,7 +27,7 @@ import omsx_preflight  # noqa: E402
 import probe_tmp  # noqa: E402
 from disk_probe_bdos import fat12_add  # noqa: E402
 
-machines = sys.argv[1:] or [os.environ.get("ZEROBAS_BASIC_MACHINE", "C-BIOS_MSX1_EU_REPACK_DISK")]
+machines = sys.argv[1:] or [os.environ.get("ZEROBAS_BASIC_MACHINE", "zerobas_MSX1_EU_DISK")]
 PIN = [11, 12, 13]
 rc = 0
 LINES = ['10 KILL "B.DAT"', '20 OPEN "C.DAT" FOR APPEND AS #1',

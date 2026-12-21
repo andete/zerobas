@@ -31,7 +31,7 @@ REPO = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)
 sys.path.insert(0, os.path.join(REPO, "probes", "lib"))
 import omsx_repl  # noqa: E402
 
-MACHINES = (("VG", "Philips_VG_8020"), ("ZB", "C-BIOS_MSX1_EU_REPACK_NODISK"))
+MACHINES = (("VG", "Philips_VG_8020"), ("ZB", "zerobas_MSX1_EU"))
 FILVRM, WRTVRM, LDIRVM, LDIRMV, CLRSPR, CHGCLR = 0x0056, 0x004D, 0x005C, 0x0059, 0x0069, 0x0062
 SETRD, SETWRT = 0x0050, 0x0053
 

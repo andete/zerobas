@@ -14,7 +14,7 @@ SPDX-License-Identifier: BSD-2-Clause
 > (2026-12-20, "Since cbios-disk-rom-6"). The disk ROM's own work goes on after it.
 > Since 2026-11-27: the RAM layout is the CF-3300's (D-COPYSLOW), and Ctrl-C / Ctrl-S during output, WRBLK with a
 > zero count, and a B: named at A> behave as on the CF-3300 (all gated). Upstream submission is Joost's call, made
-> together, not this page's. Readiness in detail: [port-readiness.md](port-readiness.md).
+> together, not this page's.
 
 ## What it is
 
@@ -29,6 +29,21 @@ WD2793** whose registers sit at $7FB8-$7FBF and are mirrored across $7F80-$7FBF,
 - Disk BASIC's hooks, when zerobas BASIC is the host (see below).
 
 The reference for its behaviour is the National CF-3300.
+
+## What it promises a host
+
+On C-BIOS **without a BASIC**, the disk ROM:
+
+| # | promise | gate |
+|---|---|---|
+| 1 | boots MSX-DOS 1 and runs MSX-DOS programs as the CF-3300 does, on every C-BIOS config | `make nobasic-all-acceptance` (the typed session on all 12 `zerobas_CBIOS_*_DISK` hosts), `make dossession-acceptance` |
+| 2 | offers the published entries ([DSKIO](DSKIO.md), [DSKCHG](DSKCHG.md), [GETDPB](GETDPB.md), [CHOICE](CHOICE.md), [DSKFMT](DSKFMT.md), MTOFF) and the MSX-DOS 1 BDOS with the CF-3300's observable behaviour | `make bdos-acceptance`, `make bdos-nobasic-acceptance`, `make bdos-cbios-selfcheck` |
+| 3 | depends on nothing of zerobas's main ROM: the six routines Disk BASIC names there are reached only from Disk BASIC's hooks, which a BASIC-less host never runs | `make nobasic-all-acceptance` (`disk_probe_nobasicreach.py`: breakpoints on every such transfer and hook handler) |
+| 4 | uses only the RAM it claims (INIT, then H.RUNC, as the CF-3300), wherever the host put that claim, for a foreign claim of up to 473 B | `make diskguard-acceptance`; [disk-rom-host.md](../concepts/disk-rom-host.md), [ram-atlas.md](../ram-atlas.md) |
+| 5 | builds on its own, from its sources and the committed ABI include | `make disk-standalone-check` |
+
+What the host must provide in return is [below](#what-the-host-must-provide); where it still differs from the
+CF-3300 is [Known differences](#known-differences-from-the-cf-3300).
 
 ## Slot
 
@@ -163,7 +178,7 @@ the one its FORMAT writes) in a 720 KB FAT12 image (Joost, 2026-12-02: "Recipe, 
 
 | target | what it holds |
 |---|---|
-| `make nobasic-all-acceptance` | Runs on the pinned C-BIOS hosts (`tools/cbios-nobasic.pin`), all 12 C-BIOS configs (daily sweeps). The no-BASIC MSX-DOS session must read as on the CF-3300, and every run must show no disk-ROM path reaching zerobas's main ROM |
+| `make nobasic-all-acceptance` | Runs on the C-BIOS staging hosts (`zerobas_CBIOS_*_DISK`: C-BIOS built from cbios/, no BASIC), all 12 C-BIOS configs (daily sweeps). The no-BASIC MSX-DOS session must read as on the CF-3300, and every run must show no disk-ROM path reaching zerobas's main ROM |
 | `make disk-standalone-check` | The standalone build above |
 | `make bdos-acceptance`, `make bdos-cbios-selfcheck` | The BDOS surface |
 | `make dossession-acceptance` | An MSX-DOS session against the CF-3300 |

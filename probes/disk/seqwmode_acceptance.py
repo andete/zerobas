@@ -105,7 +105,7 @@ def run(machine):
 
 def main() -> int:
     machine = "National_CF-3300" if "--cf" in sys.argv else os.environ.get(
-        "ZEROBAS_BASIC_MACHINE", "C-BIOS_MSX1_EU_REPACK_DISK")
+        "ZEROBAS_BASIC_MACHINE", "zerobas_MSX1_EU_DISK")
     got = run(machine)
     print(f"== {machine}")
     if not got:

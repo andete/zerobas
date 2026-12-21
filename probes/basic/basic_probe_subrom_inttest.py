@@ -5,7 +5,7 @@
 """Interrupt-trampoline gate for zerobas-sub — a page-0 tenant that runs EI.
 
 Proves the whole trampoline path end-to-end on the REAL merged machine
-(C-BIOS_MSX1_EU_REPACK_DISK: merged repack main ROM in slot 0, zerobas-disk in
+(zerobas_MSX1_EU_DISK: merged repack main ROM in slot 0, zerobas-disk in
 3-1, zerobas-sub in 3-2). On boot, init_ext_roms records the sub-ROM slot and
 records the sub-ROM slot. (Since D-SCANRSAVE, 2026-11-20, nothing is installed: the sub-ROM's
 $0038 goes to sub_isr, which uses the BIOS's own CLPRIM.) So by the time we inject, the path is
@@ -66,7 +66,7 @@ through the whole address space and overwrites the result cell. The 57 was a STA
 BYTE, not a timer reading — which is why zeroing $C100 before the run does not save
 this, and why the readout cannot be trusted to be self-evidently broken.
 
-Needs the merged machine installed (make repack-machine) and openMSX. Run:
+Needs the merged machine installed (make machines) and openMSX. Run:
 
     python3 probes/basic/basic_probe_subrom_inttest.py
 """
@@ -90,10 +90,10 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(os.path.dirname(HERE))
 
 OMSX = omsx_preflight.find_omsx()
-# The shipped merged machine (tools/install-repack-machine.py --sub-rom); the
-# Makefile gate depends on `repack-machine` so it is present. Overridable to match
+# The shipped merged machine (tools/install_machines.py --sub-rom); the
+# Makefile gate depends on `machines` so it is present. Overridable to match
 # the repack-acceptance machine-remap convention.
-MACHINE = os.environ.get("ZEROBAS_SUBROM_INTTEST_MACHINE", "C-BIOS_MSX1_EU_REPACK_DISK")
+MACHINE = os.environ.get("ZEROBAS_SUBROM_INTTEST_MACHINE", "zerobas_MSX1_EU_DISK")
 
 def _sub_sym(name):
     """D-WSZERO slice 7 (2026-10-14): SUB_INT_DELTA moved twice ($F14D, then $F167 --

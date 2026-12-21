@@ -731,7 +731,7 @@ D-TGTSPC's K-TS4 lesson applied rather than restated.
 
 ### 10.7 Corpus
 
-Sequentially from clean (`rm -rf build` + `make repack-machine`, **bash** —
+Sequentially from clean (`rm -rf build` + `make machines`, **bash** —
 `zsh` does not word-split `make $t`), **33 targets, all rc=0, 17 min 06 s wall**
 (1026 s): the 32 of [`spec-basic-namspc.md`](spec-basic-namspc.md) §10.7 —
 `unit-test` **59** · `audit-citations` CLEAN (**766** swept, basic **201**) ·
@@ -751,7 +751,7 @@ Sequentially from clean (`rm -rf build` + `make repack-machine`, **bash** —
 **`namspc-acceptance` 58/58 (0 deferred)** — **plus `fldwidth-acceptance`
 40/40 (2 deferred, 42 cases)**.
 
-⚠️ `latch-check` still has **no `repack-machine` prerequisite**, so the script
+⚠️ `latch-check` still has **no `machines` prerequisite**, so the script
 builds explicitly before the loop; and `lnblank-acceptance` **defaults to
 `REPEAT=1`**, so the `REPEAT=2` is passed by hand
 ([[pin-fired-inside-its-own-slice]]).

@@ -77,9 +77,14 @@
         Left as history: dated specs, evidence scripts, done-item notes. Next, 5c: patch-era names.
       📍 2026-12-21, step 5c: ✅ tools/build_patches.py is tools/build_main.py (it builds no patches);
         docs/cbios-repack-provenance.md is docs/cbios-provenance.md. The make targets keep their names
-        (repack-main, repack-machine, ...): asked Joost.
+        (repack-main, machines, ...): asked Joost.
       Disk ROM (Joost 2026-12-21, asked whether disk/ moves into cbios/src/disk): *"Disk has been made from scratch
         in zerobas. It makes sense it owns it."* So disk/ stays zerobas's own tree; C-BIOS keeps taking it by tag
         (cbios-disk-rom-N) into its src/disk, and cbios/ here leaves src/disk out.
       Variants: every C-BIOS variant builds from cbios/ (step 1); BASIC merges into MSX1 only. BASIC on MSX2 is a
       later item (D-MSX2STAGE's scope is BIOS calls, "basic comes later").
+      ✅ **Step 6, the variants (Joost 2026-12-21, docs/variants.md):** one installer, tools/install_machines.py, one
+        table: the product zerobas_MSX1_EU[_DISK], 24 C-BIOS staging machines zerobas_CBIOS_<GEN>[_<REGION>][_DISK]
+        built from cbios/, the CF-3300 rig and the zerobas-disk extension; `make machines` installs them all. The
+        three old installers, tools/cbios-nobasic.pin, the repack-* targets and the two probe-only machines are gone;
+        docs/disk/port-readiness.md folded into cbios-integration.md. Leftover wording: D-LIVEDOCSWEEP.

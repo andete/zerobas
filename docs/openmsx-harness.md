@@ -80,7 +80,7 @@ the symptom is a silent hang/timeout with the line sitting unentered on screen
 
   ```sh
   CR=$(printf '\r')
-  python3 probes/lib/omsx_run.py --machine C-BIOS_MSX1_EU_BASIC --cassette x.cas \
+  python3 probes/lib/omsx_run.py --machine zerobas_MSX1_EU --cassette x.cas \
       --type 'bload"cas:",r' --type-delay 10 \
       --type "$CR"          --type-delay 14 \
       --time 22 --mem ... --out cap.txt
@@ -130,9 +130,9 @@ families are in use across the current probe set (verify the live list with
 | `C-BIOS_MSX1[_EU]_TAPE` / `_BASIC` | `make machines` (this repo; C-BIOS + zerobas/tape IPS) | `probes/tape/*` (realtape, the open-stack/tapfile paths) + `basic_probe_*_ondevice`/openstack |
 | `C-BIOS_MSX1[_EU]_BASIC_DISK` | `make machines` | `probes/disk/*` zerobas-side (our DSKIO/BDOS/Disk-BASIC) |
 | `National_CF-3300` | **user-supplied** proprietary CF-3300 BIOS | `probes/disk/*` reference side (`--ref-machine`) + the `disk_probe_dosboot_*` stock-oracle baseline |
-| `National_CF-3300_ZEROBASDISK` | `make machines-oracle` (real CF-3300 BIOS + zerobas-disk in slot 3-1) | the Tier-1 `disk_probe_dosboot_*` provider-oracle runs |
+| `National_CF-3300_ZEROBASDISK` | `make machines` (real CF-3300 BIOS + zerobas-disk in slot 3-1) | the Tier-1 `disk_probe_dosboot_*` provider-oracle runs |
 
-So `make machines` + `make machines-oracle` plus your own `Philips_VG_8020` and
+So `make machines` + `make machines` plus your own `Philips_VG_8020` and
 `National_CF-3300` ROMs (already-installed openMSX reference ROMs) cover the whole
 set. The VG-8020 needs nothing installed; the CF-3300 BIOS is the one proprietary
 oracle you must supply. openMSX version in use: **21.0**. (`probes/README.md`

@@ -26,7 +26,7 @@ import omsx_repl  # noqa: E402
 import probe_tmp  # noqa: E402
 from basic_probe_editverb import prn_reading  # noqa: E402
 
-MACHINES = (("VG", "Philips_VG_8020"), ("ZB", "C-BIOS_MSX1_EU_REPACK_DISK"))
+MACHINES = (("VG", "Philips_VG_8020"), ("ZB", "zerobas_MSX1_EU_DISK"))
 
 
 def code(table, entry=0x014D, prtflg=None):

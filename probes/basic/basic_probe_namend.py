@@ -28,7 +28,7 @@ import omsx_repl                                                  # noqa: E402
 
 SIDES = {
     "vg8020":    ("Philips_VG_8020", 8.0, ("NEW",)),
-    "zb-nodisk": ("C-BIOS_MSX1_EU_REPACK_NODISK", 8.0, ("NEW",)),
+    "zb-nodisk": ("zerobas_MSX1_EU", 8.0, ("NEW",)),
 }
 CASES = [
     ("n.as5",    'NAME"X.DAT"AS 5',    "THE SUBJECT: new-name fault vs no-disk"),

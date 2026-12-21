@@ -14,7 +14,7 @@ unit-test (`tests/test_mid_stmt.py`) covers the overwrite math. S3 added the six
 error divergence — reference *Illegal function call* vs our `syntax error`, both abort the
 line); provenance in [`../basic/PROVENANCE.md`](../basic/PROVENANCE.md) → "Phase 3: MID$
 statement". Repack-only, lean `basic.rom` byte-identical; unit-test 43/43, string-acceptance
-PASS, diskbasic-acceptance-repack 34/34. User-selected 2026-07-10 as the next Phase-3 session
+PASS, diskbasic-acceptance 34/34. User-selected 2026-07-10 as the next Phase-3 session
 item, from the standing string-engine deferral list
 ([`spec-basic-string-engine.md`](spec-basic-string-engine.md) §1 "Out of scope":
 "`MID$` as an assignment *statement*"; [`spec-basic-string-functions.md`](spec-basic-string-functions.md)

@@ -3,7 +3,7 @@
 # D-STRPAREN — `(A$)` in every string context, and the rule a two-row filing claimed
 
 Measured 2026-08-21, **three sides** (Philips VG-8020, National CF-3300, zerobas
-`C-BIOS_MSX1_EU_REPACK_DISK`). ⚠️ **No disk anywhere**, so unlike the filename
+`zerobas_MSX1_EU_DISK`). ⚠️ **No disk anywhere**, so unlike the filename
 battery this grew out of, every row here has **two references** — and they agree
 on all fourteen.
 

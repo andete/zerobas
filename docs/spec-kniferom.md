@@ -47,7 +47,7 @@ guarded"*.
 
 | rule | live result | verdict |
 |---|---|---|
-| "invokes `repack-machine`" | reddened `machxml_repro.py` | **false positive** — a race reproducer that rebuilds but cuts nothing |
+| "invokes `machines`" | reddened `machxml_repro.py` | **false positive** — a race reproducer that rebuilds but cuts nothing |
 | "…and matches a write-back shape" | 0 violations, **14 real runners silently excused** | **false negative — worse** |
 | "…and cuts a `basic/`/`sub/` path, or is named `*knife*`" | 46 policed, 3 correctly excluded | ✅ |
 

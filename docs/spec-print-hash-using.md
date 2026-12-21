@@ -5,7 +5,7 @@ length→ldir-count window. All gates green; lean 16 KB `basic.rom` byte-identic
 
 The fix confirmed the root cause below exactly. Empirical verification: emit-time
 `PU_FMTLEN` now 3 (was 255); `disk_probe_printusing_file.py` PASS (byte-identical to
-CF-3300) 10/10 stable; `diskbasic-acceptance-repack` 34/34; lean disk 34/34;
+CF-3300) 10/10 stable; `diskbasic-acceptance` 34/34; lean disk 34/34;
 `basic_probe_printusing.py` (screen) still green; unit 46/46; string / array (150) /
 float / math / input / error acceptance all PASS. Actual fix was slightly different
 from proposal step 1 (see "As landed" below): the corrupted quantity was **A (the copy
@@ -21,12 +21,12 @@ records the file form as deferred ([basic/printusing.asm@16686d3:25](../basic/pr
 and [basic/PROVENANCE.md "file channel — sequential write (OPEN FOR OUTPUT / PRINT# / CLOSE) (basic/files.asm, basic/print.asm, basic/interp.asm, basic/repl.asm, basic/strvar.asm, basic/sysvars.inc)"](../basic/PROVENANCE.md) calls it "a later item." So
 the dispatch is wired but the feature is unfinished, and it emits corruption.
 
-`probes/disk/disk_probe_printusing_file.py` (in the `diskbasic-acceptance-repack`
+`probes/disk/disk_probe_printusing_file.py` (in the `diskbasic-acceptance`
 gate, currently 33/34) correctly detects this. It is **not** a harness flake — two
 earlier diagnoses (including mine) wrongly labelled it an injection race; the
 empirical disproof is below.
 
-## Observed behaviour (repack, C-BIOS_MSX1_EU_REPACK_DISK, black-box)
+## Observed behaviour (repack, zerobas_MSX1_EU_DISK, black-box)
 
 Program (direct mode, `a$="cat"`):
 
@@ -98,7 +98,7 @@ Watchpoint evidence:
 `FMTLEN pc=0x5457 val=0xFF` (the 255-byte `ldir` overrunning `PU_FMTLEN`).
 
 **Gate (all green):** `disk_probe_printusing_file.py` PASS (byte-identical to CF-3300)
-10/10; `basic_probe_printusing.py` green; `diskbasic-acceptance-repack` 34/34; lean disk
+10/10; `basic_probe_printusing.py` green; `diskbasic-acceptance` 34/34; lean disk
 34/34; `tools/check_reloc.py` lean byte-identical; unit 46/46; string/array/float/math/
 input/error acceptance all PASS.
 

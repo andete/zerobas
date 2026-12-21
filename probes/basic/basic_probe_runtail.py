@@ -91,7 +91,7 @@ import probe_report                                              # noqa: E402
 import probe_tmp                                                 # noqa: E402
 
 ZB_MACHINE = os.environ.get("ZEROBAS_BASIC_MACHINE",
-                            "C-BIOS_MSX1_EU_REPACK_DISK")
+                            "zerobas_MSX1_EU_DISK")
 TEST_DSK = os.environ.get("ZEROBAS_TEST_DSK", "disk/test720.dsk")
 
 # `missmsg` is the ONE string normalised per side -- see the docstring.
@@ -321,7 +321,7 @@ def main() -> int:
               "build/disk.rom. These\n"
               "    controls are the positive text that says a program REACHED "
               "the screen.\n"
-              "    Check build/disk.rom, `make repack-machine` and the mounted "
+              "    Check build/disk.rom, `make machines` and the mounted "
               "image, THEN\n"
               "    re-read the rows. Exit 2 (not 1) = the instrument was "
               "broken, NOT a\n"

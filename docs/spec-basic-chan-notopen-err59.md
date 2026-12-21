@@ -258,7 +258,7 @@ and states which half of it each one wants.
 
 ## 8. Gates to RUN (not assume)
 
-`make repack-machine`, then clean `rm -rf build && make basic-reloc` (HARD
+`make machines`, then clean `rm -rf build && make basic-reloc` (HARD
 dead-code gate, **0 dead in BOTH builds**), then:
 
 `make unit-test` 55/55 · `make lof-acceptance` **25 cases / 3 filed

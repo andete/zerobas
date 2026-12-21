@@ -293,7 +293,7 @@ Final: **page-1 free 6 B → 17 B**, low region unchanged at 19 B, lean
 
 `make input-devices-acceptance`
 ([`../probes/basic/basic_probe_input_devices.py`](../probes/basic/basic_probe_input_devices.py)),
-differential VG-8020 vs `C-BIOS_MSX1_EU_REPACK_DISK`, **31/31 PASS**:
+differential VG-8020 vs `zerobas_MSX1_EU_DISK`, **31/31 PASS**:
 
 * **Phase A — grammar, errors, coercion (22 cases).** The §3 table plus the §4
   discriminators, each trapped by `ON ERROR` and compared on the error NUMBER.

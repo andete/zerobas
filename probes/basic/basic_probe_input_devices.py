@@ -5,7 +5,7 @@
 (docs/spec-basic-input-devices.md §8, slice I1).
 
 Three phases, each run on BOTH the Philips VG-8020 reference and the merged
-zerobas machine (C-BIOS_MSX1_EU_REPACK_DISK), asserting identical results:
+zerobas machine (zerobas_MSX1_EU_DISK), asserting identical results:
 
   PHASE A -- grammar and the error surface. Every shape from spec §3 plus the §4
     coercion discriminators, as trapped `ON ERROR` cases comparing the error
@@ -32,7 +32,7 @@ zerobas machine (C-BIOS_MSX1_EU_REPACK_DISK), asserting identical results:
     literals in EXPECT are documentation, and a mismatch there is reported
     separately from a machine-vs-machine divergence.
 
-Needs the merged machine installed (make repack-machine) + openMSX.
+Needs the merged machine installed (make machines) + openMSX.
 
     make input-devices-acceptance
         # or: python3 probes/basic/basic_probe_input_devices.py
@@ -49,7 +49,7 @@ sys.path.insert(0, os.path.join(REPO, "probes", "lib"))
 import omsx_repl  # noqa: E402
 
 REF = os.environ.get("ZEROBAS_REF_MACHINE", "Philips_VG_8020")
-ZB = os.environ.get("ZEROBAS_SUBROM_INTTEST_MACHINE", "C-BIOS_MSX1_EU_REPACK_DISK")
+ZB = os.environ.get("ZEROBAS_SUBROM_INTTEST_MACHINE", "zerobas_MSX1_EU_DISK")
 
 
 def trapped(body: str, tag: str) -> list[str]:

@@ -51,7 +51,7 @@ touches a committed image -- every part operates on a fresh /tmp copy of the see
 Prerequisites:
   * openMSX with the CF-3300 ROMs installed (you provide ROMs you may use).
   * zerobas-disk's `*_BASIC_DISK` machine installed FROM THE BUILD UNDER TEST
-    (`python3 tools/install-openmsx-machine.py --disk-rom disk.rom`).
+    (`make machines`).
   * a PLAIN MSX-DOS 1 system disk that boots to `A>` (MSXDOS.SYS + COMMAND.COM,
     not a game/menu disk). Pass it with --dos-disk; it is the FAT12 seed too.
 

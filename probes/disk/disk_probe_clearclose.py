@@ -64,7 +64,7 @@ def prog(name, body):
 def main():
     out = {}
     for tag, machine in (("CF-3300", "National_CF-3300"),
-                         ("OURS", os.environ.get("ZEROBAS_BASIC_MACHINE", "C-BIOS_MSX1_EU_REPACK_DISK"))):
+                         ("OURS", os.environ.get("ZEROBAS_BASIC_MACHINE", "zerobas_MSX1_EU_DISK"))):
         for case, (name, body) in CASES.items():
             dsk = probe_tmp.tmp(f"clearclose_{case}_{tag}.dsk")
             shutil.copyfile(os.path.join(REPO, "disk", "test720.dsk"), dsk)

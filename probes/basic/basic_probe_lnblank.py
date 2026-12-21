@@ -68,7 +68,7 @@ TXTTAB = 0xF676          # sysvar: pointer to the BASIC text base (all machines)
 SRC_DSK = os.path.join(os.path.dirname(os.path.dirname(
     os.path.dirname(os.path.abspath(__file__)))), "disk", "test720.dsk")
 
-ZB_MACHINE = os.environ.get("ZEROBAS_BASIC_MACHINE", "C-BIOS_MSX1_EU_REPACK_DISK")
+ZB_MACHINE = os.environ.get("ZEROBAS_BASIC_MACHINE", "zerobas_MSX1_EU_DISK")
 
 # side -> how to drive it. `reset` is emitted before every case.
 #

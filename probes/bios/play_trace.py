@@ -4,7 +4,7 @@
 """play_trace -- the background music player, black-box: probes/bios/play/xplay1.asm on each machine named, every
 PSG write and every frame logged, printed as one line per frame per scenario.
 
-    python3 -u probes/bios/play_trace.py [MACHINE ...]      (default: Philips_VG_8020, C-BIOS_MSX1_EU_REPACK_NODISK)
+    python3 -u probes/bios/play_trace.py [MACHINE ...]      (default: Philips_VG_8020, zerobas_MSX1_EU)
     python3 -u probes/bios/play_trace.py --compare A B      exit 1 when A's and B's traces differ (scenario by scenario)
 
 A frame line: `f<k>  [MUSICF PLYCNT | words A B C | put/get A B C]  writes`. The state is read when the VDP raises
@@ -108,7 +108,7 @@ def main(argv):
     td = tempfile.mkdtemp(prefix="play_trace_")
     rom = build(td)
     cmp = argv[:1] == ["--compare"]
-    ms = (argv[1:] if cmp else argv) or ["Philips_VG_8020", "C-BIOS_MSX1_EU_REPACK_NODISK"]
+    ms = (argv[1:] if cmp else argv) or ["Philips_VG_8020", "zerobas_MSX1_EU"]
     res = {}
     for m in ms:
         lines = run(m, rom, td)

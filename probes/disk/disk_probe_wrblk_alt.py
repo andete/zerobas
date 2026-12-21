@@ -19,7 +19,7 @@ chain -- NOT cluster numbers: the stock allocator is tail-relative and ours is
 lowest-free, an accepted cosmetic divergence (roundtrip's del_realloc case), and
 two files growing in turn are exactly where the numbers interleave differently.
 
-  ZEROBAS_BASIC_MACHINE=C-BIOS_MSX1_EU_REPACK_DISK \\
+  ZEROBAS_BASIC_MACHINE=zerobas_MSX1_EU_DISK \\
       python3 probes/disk/disk_probe_wrblk_alt.py
 Exit 0 when both machines produce the expected two files; 1 otherwise.
 """

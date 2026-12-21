@@ -193,7 +193,7 @@ abort with the *inner* message; `ON ERROR GOTO 0` disables (falls back to S1 abo
 `ERROR n` for a representative ERR code; `RESUME without error` (22). **Standing gates
 that must stay green** (S2 touches shared error tails + the tokeniser): `unit-test`,
 `array-acceptance` (150), `input`/`string`/`float`/`math`-acceptance, `diskbasic-
-acceptance` (34 lean + 34 repack), the tape battery, `repack-boot`, **lean `basic.rom`
+acceptance` (34 lean + 34 repack), the tape battery, `boot-check`, **lean `basic.rom`
 byte-identity**, and the S1 `error-acceptance` families A/B (untrapped abort + ` in N`
 must be unchanged when no handler is set).
 

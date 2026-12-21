@@ -250,7 +250,7 @@ LOG_MAX_ULP = 4
 # precedent): fail if fewer than this many pure EXP/LOG inputs are exactly
 # == truth, catching a uniform ulp degradation the per-input bound alone
 # would miss. MEASURED on THIS probe's own (smaller) hardware battery
-# 2026-07-13 (VG-8020 reference / C-BIOS_MSX1_EU_REPACK_DISK zerobas):
+# 2026-07-13 (VG-8020 reference / zerobas_MSX1_EU_DISK zerobas):
 # EXP 24/32 correctly-rounded (worst 1 ulp); LOG 26/35 correctly-rounded
 # (worst 2 ulp) -- both comfortably inside their §12.1 sim-predicted
 # envelopes (92.0%/87.3% on the sim's own much larger ~4000-input battery).

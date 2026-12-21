@@ -21,7 +21,7 @@ arrays diff** — a pre-existing bug in `basic/str-engine.asm` `str_concat_tail`
 
 ## 1. The bug
 
-REPRO (differential, VG-8020 reference vs the `C-BIOS_MSX1_EU_REPACK_DISK` repack
+REPRO (differential, VG-8020 reference vs the `zerobas_MSX1_EU_DISK` repack
 build, via `probes/lib/omsx_repl.py`):
 
 ```

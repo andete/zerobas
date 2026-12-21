@@ -24,7 +24,7 @@ no raiser, so `ERROR 21` also prints the wrong text.
 ## 2. The measurement — VG-8020, boot-per-case, 2026-07-31
 
 Two rounds through [`probes/lib/omsx_repl.py`](../probes/lib/omsx_repl.py),
-reference = Philips VG-8020, subject = `C-BIOS_MSX1_EU_REPACK_DISK` at `5c300c7`.
+reference = Philips VG-8020, subject = `zerobas_MSX1_EU_DISK` at `5c300c7`.
 Handler is line 100 throughout; `E` is `20 B=SQR(-1)` with `10 ON ERROR GOTO 100`.
 
 | # | shape | reference | zerobas @ `5c300c7` | |
@@ -219,7 +219,7 @@ as-run totals for every gate.
 
 ### 4.1 Falsification — by DELETING the code under test, each paired
 
-Six builds, each `rm -rf build && make repack-machine && <probe>` **chained with
+Six builds, each `rm -rf build && make machines && <probe>` **chained with
 `&&`** (a build that fails to assemble while the probe runs anyway reads as a
 behavioural finding — D-ONEFLG §5.1, D-CONTR §3.5).
 
@@ -246,7 +246,7 @@ both-red.
 
 ### 4.2 Falsification — AS-RUN, seven builds, and THREE of the predictions above were wrong
 
-Each build `rm -rf build && make repack-machine && <probe> --only e21`, chained
+Each build `rm -rf build && make machines && <probe> --only e21`, chained
 with `&&`; sources restored from a pristine copy between runs. **24 rows (12 × 2
 machines) is the denominator; the "red" column is the zerobas side.**
 

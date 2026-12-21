@@ -31,7 +31,7 @@ def main():
     ref = run_programs.run(run_programs.REF, "nodev", text)
     print(f"{run_programs.REF:30} {ref[0]}  {ref[1].strip()!r}")
     bad = 0
-    for m in ["C-BIOS_MSX1_EU_REPACK_NODISK"]:
+    for m in ["zerobas_MSX1_EU"]:
         zb = run_programs.run(m, "nodev", text)
         ok = zb[1] == ref[1] and ref[1].count("[") == 11
         bad += not ok

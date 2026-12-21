@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # Copyright (c) 2026 Joost Yervante Damad
 # SPDX-License-Identifier: BSD-2-Clause
-"""D-ENDCLOSE (docs/disk/port-readiness.md gap 5): DOES `END` CLOSE AN OPEN FILE? A disk file and `CRT:`, on the
+"""D-ENDCLOSE (docs/disk/cbios-integration.md): DOES `END` CLOSE AN OPEN FILE? A disk file and `CRT:`, on the
 VG-8020 + Sony HBD-F1, the National CF-3300 and zerobas.
 
 Joost 2026-11-25: "yes, measure that". kstop.py's goldfish pass found the VG-8020 answering `File not OPEN` to a
@@ -37,7 +37,7 @@ import openmsx_paths  # noqa: E402
 import probe_tmp  # noqa: E402
 
 VG_HBD = "Philips_VG_8020_HBDF1"
-MACHINES = (("VG", VG_HBD), ("CF", "National_CF-3300"), ("ZB", "C-BIOS_MSX1_EU_REPACK_DISK"))
+MACHINES = (("VG", VG_HBD), ("CF", "National_CF-3300"), ("ZB", "zerobas_MSX1_EU_DISK"))
 DEVICES = (("disk", "T.TXT"), ("crt", "CRT:"))
 
 

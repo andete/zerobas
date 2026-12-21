@@ -26,7 +26,7 @@ import cas_encode                                  # noqa: E402
 import probe_tmp                                   # noqa: E402
 
 REF = "Philips_VG_8020"
-OURS = os.environ.get("ZEROBAS_NODISK_MACHINE", "C-BIOS_MSX1_EU_REPACK_NODISK")
+OURS = os.environ.get("ZEROBAS_NODISK_MACHINE", "zerobas_MSX1_EU")
 TAIL = ['40 PRINT"[N";1;"]":END', '90 PRINT"[E";ERR;ERL;"]":END', "RUN", "@WAIT60"]
 CASES = {
     "ctl": ["NEW", "10 ON ERROR GOTO 90", '20 OPEN"CAS:D"FOR INPUT AS#1',

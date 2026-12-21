@@ -1439,7 +1439,7 @@ def screen_stream(txt: str, linlen: int) -> str | None:
 
     Neither the margin nor the width may be hard-coded; the machines disagree on
     both (spec §2.1): `Philips_VG_8020` indents every row by 2 and runs a
-    37-column window, `C-BIOS_MSX1_EU_REPACK_DISK` indents by 1 and runs 39. A row
+    37-column window, `zerobas_MSX1_EU_DISK` indents by 1 and runs 39. A row
     is `[margin][linlen columns][pad]` and a line too long for the window resumes
     at the margin of the next row, so slicing each row to the window and
     concatenating rejoins what wrapping split. The margin is measured per
@@ -1801,7 +1801,7 @@ def run_cases(machine: str, cases: list[tuple[str, list[str]]], **kw):
         # applied at the `Popen` call inside `_run_cases_impl`, so it only runs when the
         # emulator launches, and a served hit returns before that. Without a guard here
         # the refcache silently disables it: with a warm store and a ROM that no longer
-        # matches its sources (a failed `make repack-machine` leaves the previous ROM in
+        # matches its sources (a failed `make machines` leaves the previous ROM in
         # place, so the cache's ROM-identity key is unchanged), a probe prints a
         # complete, plausible table and says nothing.
         #

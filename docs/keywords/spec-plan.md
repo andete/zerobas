@@ -104,8 +104,8 @@ injection, delivery verified, one boot per probe group), so a case is exactly wh
 | **media** | the tape and disk images after the statement | `cas_encode` / `cas_decode`; a private copy of `disk/test720.dsk` | files, disk |
 
 The pilot's probe, [probes/basic/spec/kslice.py](../../probes/basic/spec/kslice.py), is the RAM-record harness's
-first instance. It boots the VG-8020 and zerobas's diskless machine (`C-BIOS_MSX1_EU_REPACK_NODISK`); a disk
-region's probe boots the CF-3300 and `C-BIOS_MSX1_EU_REPACK_DISK` instead, as the example check does.
+first instance. It boots the VG-8020 and zerobas's diskless machine (`zerobas_MSX1_EU`); a disk
+region's probe boots the CF-3300 and `zerobas_MSX1_EU_DISK` instead, as the example check does.
 
 ## 4. The page: today's user page, plus the specification
 

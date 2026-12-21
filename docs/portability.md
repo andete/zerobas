@@ -49,7 +49,7 @@ The original blockers were hardcoded macOS paths and a `/bin/sh` dependency.
    `Makefile`s call it directly; pass `STOCK=<rom>` or let it auto-detect.
 
 3. **The machine installer
-   ([`../tools/install-openmsx-machine.py`](../tools/install-openmsx-machine.py))** now
+   ([`../tools/install_machines.py`](../tools/install_machines.py))** now
    imports the shared discovery, gaining Windows `share`/user-dir support.
 
 4. **The openMSX probes are PATH-first.** Every probe now resolves the emulator via

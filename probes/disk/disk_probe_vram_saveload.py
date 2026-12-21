@@ -56,8 +56,8 @@ grammar is the published MSX-BASIC syntax (spec-diskbasic-option-closure.md §1)
 National_CF-3300 is exercised ONLY black-box (boot + observe RAM / read the .dsk it
 wrote -- never disassembled).
 
-Prerequisites (CURRENT zerobas tree): `make all` then `make machines-oracle` so
-C-BIOS_MSX1_EU_BASIC_DISK reflects the build under test and National_CF-3300 is
+Prerequisites (CURRENT zerobas tree): `make all` then `make machines` so
+zerobas_MSX1_EU_DISK reflects the build under test and National_CF-3300 is
 available.
 
     python3 probes/disk/disk_probe_vram_saveload.py

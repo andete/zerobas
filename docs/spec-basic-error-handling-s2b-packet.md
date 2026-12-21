@@ -527,7 +527,7 @@ screen). Oracle = the S1 §3 / S2 §6 transcript, plus:
 **Standing gates that must stay green** (S2b touches the shared error path, the run
 loop's hot statement dispatch, and the tokeniser): `unit-test`, `array-acceptance` (150),
 `input`/`string`/`float`/`math`-acceptance, `diskbasic-acceptance` (34 lean + 34 repack),
-the tape battery, `repack-boot`, **lean `basic.rom` byte-identity**, and the S1/S2a
+the tape battery, `boot-check`, **lean `basic.rom` byte-identity**, and the S1/S2a
 `error-acceptance` families A/B/C (untrapped abort + ` in N` + ERR/ERL persistence must
 be unchanged when no handler is set). **DoD includes RUNNING these** (not just building
 green — [[gate-during-implementation]]).

@@ -71,7 +71,7 @@ import sys
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", ".."))
 from probes.lib import omsx_repl, probe_report          # noqa: E402
 
-ZB_MACHINE = "C-BIOS_MSX1_EU_REPACK_DISK"
+ZB_MACHINE = "zerobas_MSX1_EU_DISK"
 
 SIDES = {
     "vg8020": dict(machine="Philips_VG_8020", boot=8.0, step=2.5,
@@ -272,7 +272,7 @@ def main() -> int:
               "    the rule is wrong. (A control failing on `zb` is NOT this: "
               "that is an\n"
               "    ordinary divergence and IS scored.) Check build/*.rom, `make "
-              "repack-machine`\n"
+              "machines`\n"
               "    and `make latch-check`, THEN re-read the rows. Exit 2 (not "
               "1) = the\n"
               "    instrument was broken, NOT a regression.")

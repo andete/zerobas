@@ -438,12 +438,12 @@ statement of the filed residual than *"it needs a reading"*, and it is what
 
 ### 6.6 ⚠️ One apparatus refusal, by a guard this project already had
 
-`make latch-check` has no `repack-machine` prerequisite, so running the corpus
+`make latch-check` has no `machines` prerequisite, so running the corpus
 straight after `rm -rf build` hit `omsx_preflight`:
 `APPARATUS FAILURE — NOTHING WAS MEASURED`, naming both missing ROMs and the fix,
 at **exit 2**. Correct behaviour and no wrong reading — a probe booted against
 that machine would have reported the absence of the ROM as the absence of the
-feature. Re-run after `make repack-machine`: **16/16**. Recorded because it is
+feature. Re-run after `make machines`: **16/16**. Recorded because it is
 the third slice running in which a preflight/stale-artifact guard fired during
 routine work ([[stale-machine-reads-as-unimplemented]]).
 

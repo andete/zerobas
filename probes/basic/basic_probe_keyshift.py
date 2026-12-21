@@ -23,7 +23,7 @@ import probe_refcache                               # noqa: E402  D-REFBYPASS
 import omsx_repl                                    # noqa: E402
 import probe_tmp                                    # noqa: E402
 
-REF, ZB = "Philips_VG_8020", "C-BIOS_MSX1_EU_REPACK_NODISK"
+REF, ZB = "Philips_VG_8020", "zerobas_MSX1_EU"
 OMSX = omsx_preflight.find_omsx()
 CASES = {"prompt": None, "inputs": "10 A$=INPUT$(1)", "input": "10 INPUT A",
          "lineinput": "10 LINE INPUT A$", "inkey": "10 A$=INKEY$:GOTO 10",

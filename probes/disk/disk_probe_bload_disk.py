@@ -34,13 +34,13 @@ has no landmark, so it syncs on time after the load is guaranteed complete.
 
 Prerequisites:
   * openMSX, and the combined machine installed from the CURRENT zerobas tree
-    (`python3 tools/install-openmsx-machine.py --disk-rom disk.rom`) so slot 0's
+    (`make machines`) so slot 0's
     zerobas IPS and slot 3-1's disk.rom reflect the build under test;
   * disk/test720.dsk regenerated from the current tree
     (`python3 tools/make_test_dsk.py`).
 
     python3 probes/disk/disk_probe_bload_disk.py
-    python3 probes/disk/disk_probe_bload_disk.py --machine C-BIOS_MSX1_EU_BASIC_DISK
+    python3 probes/disk/disk_probe_bload_disk.py --machine zerobas_MSX1_EU_DISK
 """
 from __future__ import annotations
 

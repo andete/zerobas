@@ -169,7 +169,7 @@ Run ALL of these; do not declare done on a green assemble alone:
   `ERROR 5` → `illegal function call`; `PRINT ERR` after a trapped-less error via `ERROR n`;
   `ERL` in run vs direct (65535). Extend `probes/basic/basic_probe_error*.py`.
 - `make array-acceptance` (150), `input`/`string`/`float`/`math`-acceptance,
-  `diskbasic-acceptance` (34 lean + 34 repack), the tape battery, `repack-boot`.
+  `diskbasic-acceptance` (34 lean + 34 repack), the tape battery, `boot-check`.
 - **lean `basic.rom` SHA byte-identical** (shasum, don't assume) — every S2a byte is behind
   `IF ROM_BASE < $4000`.
 - If a sub tenant was added: `check_tenant_closure` + `check_resident_abi` green; re-run the

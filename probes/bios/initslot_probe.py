@@ -24,8 +24,8 @@ import omsx_preflight  # noqa: E402
 import probe_refcache  # noqa: E402
 
 OMSX = omsx_preflight.find_omsx()
-MUST = ["Philips_VG_8020", "Philips_NMS_8250", "C-BIOS_MSX1_EU_REPACK_NODISK",
-        "C-BIOS_MSX1_EU_REPACK_DISK"]
+MUST = ["Philips_VG_8020", "Philips_NMS_8250", "zerobas_MSX1_EU",
+        "zerobas_MSX1_EU_DISK"]
 CONTROL = "C-BIOS_MSX1_EU"
 
 

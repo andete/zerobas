@@ -36,7 +36,7 @@ TEST.BIN / HI.TXT / PROG.BIN / PROG.BAS files.
 Prerequisites:
   * openMSX with the CF-3300 ROMs installed (you provide ROMs you may use).
   * zerobas-disk's `*_BASIC_DISK` machine installed FROM THE BUILD UNDER TEST
-    (`python3 tools/install-openmsx-machine.py --disk-rom disk.rom`).
+    (`make machines`).
   * the test image `disk/test720.dsk` (`make test-dsk`) as the seed.
 
     python3 probes/disk/disk_probe_write.py \\

@@ -2,8 +2,8 @@
 
 Companion to [`docs/spec-probe-delivery.md`](spec-probe-delivery.md). Everything
 below was measured on `4243343` (tree clean, `make -q build/zerobas-main-eu.rom`
-exit 0, `make repack-machine` run first). Reference `Philips_VG_8020`, subject
-`C-BIOS_MSX1_EU_REPACK_DISK`.
+exit 0, `make machines` run first). Reference `Philips_VG_8020`, subject
+`zerobas_MSX1_EU_DISK`.
 
 ---
 
@@ -163,7 +163,7 @@ A deliberate type-ahead differential: type a line *while* a program prints
 
 | machine | silent loop | printing loop |
 |---|---|---|
-| `C-BIOS_MSX1_EU_REPACK_DISK` | typed line survives and executes | survives |
+| `zerobas_MSX1_EU_DISK` | typed line survives and executes | survives |
 | `Philips_VG_8020` | survives | survives |
 
 So zerobas does **not** systematically drop type-ahead, and the loss is not the

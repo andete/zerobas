@@ -69,7 +69,7 @@ TEST DISK SAFETY: a FRESH /tmp image built by this probe; disk/test720.dsk is
 never touched. Clean-room: `.bas` source is our own program, tokenised by our own
 ROM; the disk image is built per the public FAT12 spec.
 
-Prerequisites: `make all` then `make machines-oracle` so C-BIOS_MSX1_EU_BASIC_DISK
+Prerequisites: `make all` then `make machines` so zerobas_MSX1_EU_DISK
 reflects the build under test.
 
     python3 probes/disk/disk_probe_option_hygiene.py

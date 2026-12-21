@@ -30,7 +30,7 @@ needs a reading, and that reading opens the `load error` wording divergence for
 
 ## 2. The measurement this rests on, taken BEFORE the design
 
-Scouted on `C-BIOS_MSX1_EU_REPACK_DISK` with **no `-diska` at all**:
+Scouted on `zerobas_MSX1_EU_DISK` with **no `-diska` at all**:
 
 | typed | empty drive | mounted (the existing row) |
 |---|---|---|

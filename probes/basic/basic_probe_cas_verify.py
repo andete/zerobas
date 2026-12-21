@@ -21,7 +21,7 @@ Cases (typed harness; the outcome is the ON-SCREEN message, read from VRAM):
   B4 ASCII skip   : CLOAD? an $EA ASCII tape -> neither "load error" nor a
                     verdict: the file is stepped over and the search goes on.
 
-Typed harness on the repack machine (C-BIOS_MSX1_EU_REPACK_DISK), which carries
+Typed harness on the repack machine (zerobas_MSX1_EU_DISK), which carries
 the merged main ROM in slot 0 and its own <CassettePort/>, so no cartridge is
 inserted.
 """
@@ -56,7 +56,7 @@ import omsx_preflight  # noqa: E402
 OMSX = omsx_preflight.find_omsx()
 # The zerobas side runs on the REPACK machine, which carries the merged main ROM
 # in slot 0 and ships its own <CassettePort/>.
-ZB_MACHINE = os.environ.get("ZEROBAS_BASIC_MACHINE") or "C-BIOS_MSX1_EU_REPACK_DISK"
+ZB_MACHINE = os.environ.get("ZEROBAS_BASIC_MACHINE") or "zerobas_MSX1_EU_DISK"
 TXTBASE = 0x8001
 WITNESS = 0xD0FF
 RAN = 0x99

@@ -33,7 +33,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(HERE)))
 sys.path.insert(0, os.path.join(ROOT, "probes", "lib"))
 
-REF, ZB = "Philips_VG_8020", "C-BIOS_MSX1_EU_REPACK_NODISK"
+REF, ZB = "Philips_VG_8020", "zerobas_MSX1_EU"
 BASE = 0xC000
 DONE, END = 0x5A, 0xC3
 
@@ -62,7 +62,7 @@ def data(n0, values):
     return out
 
 
-DISK_REF, DISK_ZB = "National_CF-3300", "C-BIOS_MSX1_EU_REPACK_DISK"
+DISK_REF, DISK_ZB = "National_CF-3300", "zerobas_MSX1_EU_DISK"
 DISK_TOP = 0xDE00          # a disk machine's records end below the disk ROM's claimed RAM (HIMEM $DE77 on both)
 
 

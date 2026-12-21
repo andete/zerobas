@@ -245,7 +245,7 @@ falsification of that half specifically.
 
 ### 6.3 Corpus
 
-Sequentially from clean (`rm -rf build`, then `repack-machine` **first** —
+Sequentially from clean (`rm -rf build`, then `machines` **first** —
 `latch-check` has no such prerequisite and would otherwise boot a machine config
 pointing at ROMs that do not exist; **bash**, since `zsh` does not word-split
 `make $t`). The corpus of record is D-SCRERR's lineage plus
@@ -1042,7 +1042,7 @@ denominator the fix itself shrank is how a fix flatters itself).
 Nothing was re-scored to improve the column. Of the 13 that diverged, 11 are
 fixed and 2 are deferred with their reason and their rows.
 
-**Corpus: 21 targets from clean (`rm -rf build`, `repack-machine` first, bash),
+**Corpus: 21 targets from clean (`rm -rf build`, `machines` first, bash),
 every one rc=0, 927 s.** `unit-test` **59** · `audit-citations` CLEAN (**790**
 files) · `preflight-check` **95 guarded / 0 unguarded** · `injector-check`
 **355** files · `rowshape-check` **26** probes · `deadcode` **0/0 main, 0/0 sub
@@ -1318,7 +1318,7 @@ said to have been scored at all.
 **Walls: low region 14 B · page 1 73 B · sub p0 3604 B · sub p1 1483 B**, all
 four printed by `make basic-reloc` on the final tree.
 
-**Corpus: 21 targets from clean (`rm -rf build`, `repack-machine` first, bash),
+**Corpus: 21 targets from clean (`rm -rf build`, `machines` first, bash),
 every one rc=0, 945 s.** ROMs `04100bfe / 3740108c / 2c630d3d / 6addbc28`.
 `unit-test` **59** · `audit-citations` CLEAN (**790** files) · `preflight-check`
 **181 spawn sites, 95 require a guard, 95 guarded / 0 unguarded** ·

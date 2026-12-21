@@ -40,7 +40,7 @@ byte-identical; `check_reloc`/`check_kwtable_identity`/`check_resident_abi`/
 → `pchar`, all sub-local); `unit-test` 46/46; PRINT USING **screen** differential byte-identical
 to VG-8020; PRINT# USING **file** differential byte-identical to CF-3300 (guards 003ff70 +
 PRDEST); `string`/`input`/`float`/`math`-acceptance ALL PASS; `array-acceptance` 150/150;
-`diskbasic-acceptance` 34 lean + 34 repack. **`repack-boot` "live PRINT 12+34" FAILS, but
+`diskbasic-acceptance` 34 lean + 34 repack. **`boot-check` "live PRINT 12+34" FAILS, but
 PRE-EXISTING** — it fails identically on clean `main` (cold-boot title passes; the ROM boots
 and every other BASIC gate runs PRINT fine); a matrix-typing timing issue in that gate on
 this host, unrelated to the eviction. Follow-up DONE (commit 2838ea5):
@@ -151,7 +151,7 @@ assumed).
   guards the 003ff70 fix + PRDEST routing). Both must stay byte-identical to the oracle.
 - `string-acceptance` (the STR$ integer path through the resident `pu_fmt_int`).
 - Standing set: `unit-test`, `array-acceptance` (150), `input`/`float`/`math`-acceptance,
-  `diskbasic-acceptance` (34 lean + 34 repack), `repack-boot`.
+  `diskbasic-acceptance` (34 lean + 34 repack), `boot-check`.
 - The recurring lesson applies: a green assemble that was never RUN can be catastrophic — RUN
   the suites; the PRINT USING differential is the load-bearing empirical check here.
 

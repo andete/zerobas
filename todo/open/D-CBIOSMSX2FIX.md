@@ -5,7 +5,7 @@
       zerobas as a staging area for fixes for the msx2 and higher bios calls, basic comes later".** This item is the
       list that staging area works through, once D-MSX2STAGE's split exists.
       ⛔ BLOCKED: postponed until zerobas takes on MSX2 / MSX2+ (Joost). Then, the way the MSX1 fixes went: patches against C-BIOS's MSX2 / MSX2+ sources built in a /tmp
-      worktree, installed as their own openMSX machines (tools/install_cbios_msx2.py --tag FIX), each re-measured with
+      worktree, installed as their own openMSX machines (tools/install_machines.py --tag FIX), each re-measured with
       the D-MSX2SPEC probes until it matches the HB-F900 / NMS 8250 / FS-A1WSX, then offered to C-BIOS. The C-BIOS
       session has the list with a HOLD on it (inbox 2026-11-23-zerobas-msx2-subrom-findings.md): do not let it start
       on them first. The wrong results, each on its docs/msx2 page's "Differences": REDCLK's block selection, TRIGHT /

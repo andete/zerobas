@@ -238,11 +238,10 @@ def install(before=None):
     machine, and an install that silently did not happen reports exactly like a
     keyword with nothing to find. `knife_guard.hashes()` is the shared
     implementation the tree already uses for this, and `knife-guard-check` refuses
-    a runner that invokes repack-machine without it -- it refused THIS one, and was
+    a runner that invokes machines without it -- it refused THIS one, and was
     right [[a-knife-can-be-inert-because-the-build-did-not-happen]]."""
-    subprocess.run([sys.executable, os.path.join(ROOT, "tools", "install-repack-machine.py"),
-                    "--merged", ROM, "--disk-rom", os.path.join(ROOT, "build", "disk.rom"),
-                    "--sub-rom", os.path.join(ROOT, "build", "sub.rom")],
+    subprocess.run([sys.executable, os.path.join(ROOT, "tools", "install_machines.py"),
+                    "--only", "zerobas_MSX1_EU,zerobas_MSX1_EU_DISK"],
                    check=True, capture_output=True)
     after = knife_guard.hashes()
     if before is not None and not knife_guard.moved(before, after):
@@ -254,7 +253,7 @@ SWEEP_PIN = os.path.join(ROOT, "build", "kwsweep-verdicts.json")
 
 def run_row(row):
     r = subprocess.run([sys.executable, os.path.join(ROOT, "probes", "basic", "basic_probe_kwsweep.py"),
-                        "--zb-machine", "C-BIOS_MSX1_EU_REPACK_DISK", "--only", row],
+                        "--zb-machine", "zerobas_MSX1_EU_DISK", "--only", row],
                        capture_output=True, text=True)
     for line in r.stdout.split("\n"):
         # 🔴 EXTRA TOO (2026-09-25): the sweep's classifier can return it (the
@@ -796,9 +795,9 @@ for _p in (ROM,) + tuple(os.path.join(ROOT, "build", n)
         os.remove(_p)
     except OSError:
         pass
-subprocess.run(["make", "repack-machine"], cwd=ROOT, check=True, capture_output=True)
+subprocess.run(["make", "machines"], cwd=ROOT, check=True, capture_output=True)
 if not os.path.exists(ROM):
-    sys.exit("knife: `make repack-machine` did not produce %s -- nothing was measured" % ROM)
+    sys.exit("knife: `make machines` did not produce %s -- nothing was measured" % ROM)
 FNMODE = "--fn" in sys.argv
 if FNMODE:
     sys.argv = [a for a in sys.argv if a != "--fn"]
@@ -931,10 +930,10 @@ def _restore_sweep_pin():
 def _force_clean_rom():
     """🔴 A KNIFE'S WRITE DEFEATS `make`'s UP-TO-DATE CHECK, and that is worse than
     it sounds. Writing build/zerobas-main-eu.rom makes the artifact NEWER than its
-    sources, so a later `make repack-machine` does nothing and the tree keeps a
+    sources, so a later `make machines` does nothing and the tree keeps a
     KNIFED machine while every command reports success. Measured 2026-09-13: after
     an interrupted run the installed main ROM was 63721706 where a clean build
-    gives e3dbed36, and `make repack-machine` would not replace it. The battery's
+    gives e3dbed36, and `make machines` would not replace it. The battery's
     own fingerprint line was the only thing that showed it.
     So the ROM is DELETED and rebuilt at exit -- once per session, not per cut --
     and the machine re-installed from those canonical bytes."""
@@ -942,7 +941,7 @@ def _force_clean_rom():
         os.remove(ROM)
     except OSError:
         pass
-    subprocess.run(["make", "repack-machine"], cwd=ROOT, capture_output=True)
+    subprocess.run(["make", "machines"], cwd=ROOT, capture_output=True)
 
 dead = syms()["stmt_error"]
 print("knife: statement handlers -> stmt_error $%04X; a row still SUPPORTED is BLIND\n" % dead)

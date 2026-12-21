@@ -43,7 +43,7 @@ def main():
     bad, blind = [], []
     for name in only:
         got = {}
-        for side, m in (("CF", "National_CF-3300"), ("ZB", "C-BIOS_MSX1_EU_REPACK_DISK")):
+        for side, m in (("CF", "National_CF-3300"), ("ZB", "zerobas_MSX1_EU_DISK")):
             dsk = probe_tmp.tmp(f"filesbare_{name}_{m}.dsk")
             shutil.copyfile(os.path.join(REPO, "disk", "test720.dsk"), dsk)
             got[side] = rows(omsx_repl.run_cases(m, [("direct", lines(SPECS[name]))], batch=False,

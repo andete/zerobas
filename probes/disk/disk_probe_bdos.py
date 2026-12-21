@@ -54,7 +54,7 @@ this project's own clean code.
 Prerequisites:
   * openMSX with the CF-3300 ROMs installed (you provide ROMs you may use).
   * zerobas-disk's `*_BASIC_DISK` machine installed
-    (`python3 tools/install-openmsx-machine.py --disk-rom disk.rom`).
+    (`make machines`).
   * a PLAIN MSX-DOS 1 system disk that boots to the `A>` prompt (MSXDOS.SYS +
     COMMAND.COM, NOT a game/menu disk that auto-runs something else). Pass it
     with --dos-disk.

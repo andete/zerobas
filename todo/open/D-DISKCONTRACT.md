@@ -132,7 +132,7 @@
            reach proof only (disk_probe_nobasichosts.py `main`); nobasicreach checks that no breakpoint fires, not results
            (probes/disk/disk_probe_nobasicreach.py@519cb2e:16-18); the 30/30 BDOS diff there was by hand (evidence/AE_nobasic_bdos.out);
            bdos-cbios-selfcheck defaults to a BASIC host and is in no battery. Cheapest: bdos-acceptance with
-           ZEROBAS_OURS_MACHINE=CBIOS2_CUR_MSX1_EU_NOBASIC_DISK as a gate; a NOBASIC row in biosl_run for xdskio* / xdent*.
+           ZEROBAS_OURS_MACHINE=zerobas_CBIOS_MSX1_EU_DISK as a gate; a NOBASIC row in biosl_run for xdskio* / xdent*.
         2. Disk errors through the BDOS: only Ignore is gated (BDOSXE); Retry / Abort by hand; an EMPTY drive through
            the BDOS, write-protect on WRSEQ / WRBLK / FCLOSE unmeasured; CRC / seek / RNF at no level (DSKIO.md "Open (not measured)").
         3. DSKIO direct: write-protect / not-ready / wrong media on a WRITE, multi-sector writes inside the disk
@@ -155,13 +155,13 @@
         8 CLOSED (D-FULLWRITE, D-DSKFMTWP fixed; D-DSKIOMEDIA pinned); 9 open (low). 10's fixes today: D-BDOSCARRY,
         D-FMAKERS, D-SETRNDR36 CLOSED, D-FSIZERS' FSIZE half, D-DSKFMTHIGH found to be the probe's; new: D-REFUSALREGS.
       ✅ **GAP 1 CLOSED (2026-12-02): `make bdos-nobasic-acceptance`** -- bdos-acceptance with OURS = the pinned
-        CBIOS2_CUR_MSX1_EU_NOBASIC_DISK (this tree's disk ROM, installed by `install_cbios_msx2.py --pinned`): **32/32
+        zerobas_CBIOS_MSX1_EU_DISK (this tree's disk ROM, installed by `make machines`): **32/32
         gated differentials converged** against the CF-3300 ([AE_g1_bdos_nobasic.out](../../evidence/AE_g1_bdos_nobasic.out); 🔮 "the same as on the BASIC host":
         HIT). In tools/gate_wt.py's EXCLUDED5 (after every FULL battery; it needs the DOS disk, as bdos-acceptance) and
         tools/battery-exclusions.txt. disk_bdos_acceptance now prints the OURS machine first, so a log names the host it
         measured. Left of gap 1: a NOBASIC zerobas row in biosl_run for the xdskio* / xdent* spec probes.
       ✅ **GAP 1's REMAINDER, 2026-12-02: `biosl_run.py --row cf3300nb`** (the CF-3300 vs the pinned
-        CBIOS2_CUR_MSX1_EU_NOBASIC_DISK, installed by the row first). Its first run (xdskio1) found the port's host
+        zerobas_CBIOS_MSX1_EU_DISK, installed by the row first). Its first run (xdskio1) found the port's host
         SKIPPING every DSKIO call -- C-BIOS calls a cartridge's H.STKE before H.RUNC, and our drives came up only in
         phase 2 -> D-STKEDRV, fixed the same day: ours now reads byte-identical across the two hosts. The 54 xdskio1
         differences against the CF-3300 on BOTH rows are gap 4's ([`AE_g1r_xdskio1_cf.out`](../../evidence/AE_g1r_xdskio1_cf.out)): DSKIO / DSKCHG / GETDPB

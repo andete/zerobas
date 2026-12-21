@@ -39,7 +39,7 @@ CASES = {
     # control: no error at all
     "ctrl":   ['20 LPRINT "A[";:LPRINT "Z"'],
 }
-SIDES = {"vg8020": ("Philips_VG_8020", 8.0), "zb": ("C-BIOS_MSX1_EU_REPACK_NODISK", 8.0)}
+SIDES = {"vg8020": ("Philips_VG_8020", 8.0), "zb": ("zerobas_MSX1_EU", 8.0)}
 
 
 def main():

@@ -34,8 +34,8 @@ sys.path.insert(0, os.path.join(REPO, "probes", "lib"))
 import omsx_repl                                   # noqa: E402
 import probe_tmp                                   # noqa: E402
 
-DISK = ("National_CF-3300", os.environ.get("ZEROBAS_BASIC_MACHINE", "C-BIOS_MSX1_EU_REPACK_DISK"))
-TAPE = ("Philips_VG_8020", "C-BIOS_MSX1_EU_REPACK_NODISK")
+DISK = ("National_CF-3300", os.environ.get("ZEROBAS_BASIC_MACHINE", "zerobas_MSX1_EU_DISK"))
+TAPE = ("Philips_VG_8020", "zerobas_MSX1_EU")
 OPEN1 = 'OPEN "I.TXT" FOR OUTPUT AS #1:PRINT #1,"ABC":CLOSE:OPEN "I.TXT" FOR INPUT AS #1'
 CASES = {"con_0": (DISK, ("REM", "A$=INPUT$(0)")), "con_256": (DISK, ("REM", "A$=INPUT$(256)")),
          "con_neg": (DISK, ("REM", "A$=INPUT$(-1)")),

@@ -3,7 +3,7 @@
 # SPDX-License-Identifier: BSD-2-Clause
 r"""Scratch probes that type a drive verb must mount a disk.
 
-Booting `C-BIOS_MSX1_EU_REPACK_DISK` without `diska=` makes
+Booting `zerobas_MSX1_EU_DISK` without `diska=` makes
 `OPEN"TS.TXT"FOR OUTPUT AS #1` answer ERR 59, which is exactly what a
 channel-ceiling violation looks like. An apparatus fault reads as a language
 rule, so a probe that hits it reports a BASIC finding that does not exist.

@@ -571,7 +571,7 @@ reading before they were caught. Recorded because each is reusable.
    actually `build/` having been cleaned: the installed machine config embeds
    **absolute paths** into `build/`, so a `rm -rf build` leaves a config that
    still resolves, still boots, and produces nothing. The tell is that the
-   failure was *total* — a trivial `PRINT 1+1` failed too. `make repack-machine`
+   failure was *total* — a trivial `PRINT 1+1` failed too. `make machines`
    (not `make install`, which does not build the merged repack ROM) restores it.
    Same family as `stale-machine-reads-as-unimplemented`, one
    step worse: there the machine answered from stale code, here it did not

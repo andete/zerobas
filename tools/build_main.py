@@ -64,7 +64,7 @@ def basic_org() -> int:
 
 def build_main(out_dir=None):
     """The merged main ROM and its logo ROM -> build/zerobas-main-eu.rom (+ .sym),
-    build/cbios_logo_msx1-repacked.rom; and BASIC's part of it for the layout tools:
+    build/cbios_logo_msx1_basic.rom; and BASIC's part of it for the layout tools:
     build/basic-reloc.rom (the ROM from BASIC_ORG up), build/basic-reloc.sym (the merged symbol
     table: BASIC's names plus C-BIOS's) and build/main.asmlog (pasmo's warnings).
 
@@ -74,7 +74,7 @@ def build_main(out_dir=None):
     os.makedirs(build, exist_ok=True)
     merged = os.path.join(build, "zerobas-main-eu.rom")
     sym = os.path.join(build, "zerobas-main-eu.sym")
-    logo = os.path.join(build, "cbios_logo_msx1-repacked.rom")
+    logo = os.path.join(build, "cbios_logo_msx1_basic.rom")
 
     # C-BIOS's generated version line (derived/asm/version.asm, from cbios/version.txt).
     run(["make", "-s", "-C", CBIOS, os.path.join("derived", "asm", "version.asm")])

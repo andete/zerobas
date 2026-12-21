@@ -26,7 +26,7 @@ import omsx_preflight                              # noqa: E402  the spawn guard
 import probe_refcache                              # noqa: E402  D-REFBYPASS: the reference store
 
 REF = "Philips_VG_8020"
-ZB = os.environ.get("ZEROBAS_BASIC_MACHINE", "C-BIOS_MSX1_EU_REPACK_NODISK")
+ZB = os.environ.get("ZEROBAS_BASIC_MACHINE", "zerobas_MSX1_EU")
 KEYS = {"CTRL-A": "\\x01", "CTRL-B": "\\x02", "CTRL-E": "\\x05", "CTRL-F": "\\x06",
         "TAB": "\\x09", "CTRL-N": "\\x0e", "CTRL-U": "\\x15", "CTRL-Z": "\\x1a",
         "ESC": "\\x1b", "plain e": "e"}

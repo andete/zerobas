@@ -92,5 +92,5 @@ The tree is reverted and page 1 is back to **89 B**, verified by rebuild. Applyi
 is one command:
 
 ```bash
-git apply evidence/playfn_impl.patch && make repack-machine
+git apply evidence/playfn_impl.patch && make machines
 ```

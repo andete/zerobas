@@ -437,7 +437,7 @@ cannot reject the rival hypothesis is not a tolerance.*
 ⚠️ **One apparatus fault cost a whole round and is worth naming: a STALE
 MACHINE.** A mass of 32 cases came back `ERR 2` — the exact signature of
 `INTERVAL` not existing — after an unrelated detour had repointed
-`C-BIOS_MSX1_EU_REPACK_DISK` at a worktree ROM that was then deleted. The probe
+`zerobas_MSX1_EU_DISK` at a worktree ROM that was then deleted. The probe
 names its machine by NAME and cannot see which ROM that name resolves to, so a
 correct implementation read as completely unimplemented. **After any
 `install-*-machine.py` detour, reinstall before trusting a reading** — this is

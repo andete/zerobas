@@ -269,7 +269,7 @@ Compare zerobas-repack == VG-8020 for each.
 ### 9.3 Standing sweep + byte-identity
 
 `make basic-reloc` (lean byte-identity + `--page1`/`--page0` tenant closure), `unit-test`,
-`diskbasic-acceptance-repack`, `string`, `play-trace-acceptance` (event_poll untouched but
+`diskbasic-acceptance`, `string`, `play-trace-acceptance` (event_poll untouched but
 re-prove no regression), and the reloc/lean gate — then commit.
 
 ---

@@ -2,7 +2,7 @@
 
 Instrument: [`probes/basic/basic_probe_width.py`](../probes/basic/basic_probe_width.py),
 boot-per-case, reference `Philips_VG_8020` against
-`C-BIOS_MSX1_EU_REPACK_DISK`. Baseline measured on a clean-built `92d3592`:
+`zerobas_MSX1_EU_DISK`. Baseline measured on a clean-built `92d3592`:
 **36/62 rows agree, 26 diverge.** A second run added 14 gap rows (§6).
 
 This closes the question

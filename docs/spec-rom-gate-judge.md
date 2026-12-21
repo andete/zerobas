@@ -67,9 +67,9 @@ Two further facts fell out of the same sweep:
   SOURCE reader, correctly classified, and cannot score a build artifact.
 
 Outside `basic-reloc`, `build/sub.rom` reaches the emulator corpus verbatim:
-`tools/install-repack-machine.py` writes its **absolute path** into
-`~/.openMSX/share/machines/C-BIOS_MSX1_EU_REPACK_DISK.xml`, so every
-`repack-machine` gate executes the exact bytes on disk. Those gates read content
+`tools/install_machines.py` writes its **absolute path** into
+`~/.openMSX/share/machines/zerobas_MSX1_EU_DISK.xml`, so every
+`machines` gate executes the exact bytes on disk. Those gates read content
 by **running** it — which is a different instrument with a different blind spot,
 measured in §2.2.
 

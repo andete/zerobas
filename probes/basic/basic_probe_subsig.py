@@ -26,9 +26,9 @@ sys.path.insert(0, os.path.join(REPO, "probes", "lib"))
 import omsx_repl                                   # noqa: E402
 
 PAIRS = (("VG-8020", "Philips_VG_8020",
-          os.environ.get("ZEROBAS_NODISK_MACHINE", "C-BIOS_MSX1_EU_REPACK_NODISK")),
+          os.environ.get("ZEROBAS_NODISK_MACHINE", "zerobas_MSX1_EU")),
          ("CF-3300", "National_CF-3300",
-          os.environ.get("ZEROBAS_MACHINE", "C-BIOS_MSX1_EU_REPACK_DISK")))
+          os.environ.get("ZEROBAS_MACHINE", "zerobas_MSX1_EU_DISK")))
 CASES = {
     "faf8": 'PRINT"[R";PEEK(&HFAF8);"]"',
     "p1": 'PRINT"[R";SQR(16);"]"',

@@ -33,7 +33,7 @@ STEPS = [("dira", "DIR MSX*.*"), ("dirb", "DIR B:MSX*.*"), ("keyb", ""), ("dira2
 STABLE = ["dirb", "dira2"]          # steps that end at the swap prompt, not at A>: the screen still is enough
 WANT = {"dira": "LISTING", "dirb": "PROMPT-B", "keyb": "LISTING", "dira2": "PROMPT-A", "keya": "LISTING"}
 D.SESSION = [("boot", None, 14), ("date", "", 5), ("mode", "MODE 40", 4)] + [(t, x, 3) for t, x in STEPS]
-MACHINES = (("CF", "National_CF-3300"), ("ZB", os.environ.get("DOSSESSION_ZB_MACHINE") or "C-BIOS_MSX1_EU_REPACK_DISK"))
+MACHINES = (("CF", "National_CF-3300"), ("ZB", os.environ.get("DOSSESSION_ZB_MACHINE") or "zerobas_MSX1_EU_DISK"))
 
 
 def run(machine):

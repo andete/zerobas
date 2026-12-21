@@ -168,7 +168,7 @@ def tap_lines(name):
     return lines + (["@WAIT15", "@BREAK", "@WAIT5"] if name == "tap_brk" else [])
 
 
-MACHINES = (("VG", "Philips_VG_8020"), ("ZB", "C-BIOS_MSX1_EU_REPACK_NODISK"))
+MACHINES = (("VG", "Philips_VG_8020"), ("ZB", "zerobas_MSX1_EU"))
 
 
 def screen_rows(scr):

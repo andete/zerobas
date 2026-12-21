@@ -29,7 +29,7 @@ sys.path.insert(0, os.path.join(REPO, "probes", "lib"))
 import omsx_preflight, probe_refcache, probe_tmp
 
 OMSX = omsx_preflight.find_omsx()
-SIDES = {"cf": "National_CF-3300", "zb": "C-BIOS_MSX1_EU_REPACK_DISK"}
+SIDES = {"cf": "National_CF-3300", "zb": "zerobas_MSX1_EU_DISK"}
 # (name, prep lines 20-49, the verb on line 60) -- the eject happens at line 50
 CASES = {
     "get":    (['20 OPEN "R.DAT" AS 1 LEN=128:FIELD 1,128 AS F$',

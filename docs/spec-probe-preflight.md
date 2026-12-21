@@ -24,12 +24,12 @@ python3 probes/basic/basic_probe_msgexact.py --gate
 `make basic-reloc` builds `build/basic-reloc.rom` and `build/sub.rom`; it does
 **not** build `build/zerobas-main-eu.rom`, the merged repack main ROM. The
 installed machine XML
-(`~/.openMSX/share/machines/C-BIOS_MSX1_EU_REPACK_DISK.xml`) carries **absolute
+(`~/.openMSX/share/machines/zerobas_MSX1_EU_DISK.xml`) carries **absolute
 paths** into `build/`, so it pointed at a file `rm -rf build` had deleted.
 
 openMSX started anyway. Every row read `<none>`. The gate reported **55 red rows
 including its own controls** — indistinguishable at a glance from a catastrophic
-regression. Re-run after any `repack-machine` target: 55/55 green.
+regression. Re-run after any `machines` target: 55/55 green.
 
 This is [[stale-machine-reads-as-unimplemented]] arriving through a new door, and
 it is the **second** time the class has bitten: `$(MAIN_ROM)` got a real file
@@ -38,13 +38,13 @@ rule in an earlier slice for exactly this reason
 
 ### 1.1 Why the probe cannot see it
 
-A probe names its machine as a **string** (`-machine C-BIOS_MSX1_EU_REPACK_DISK`)
+A probe names its machine as a **string** (`-machine zerobas_MSX1_EU_DISK`)
 and has no visibility into which files that name resolves to. Every failure mode
 below produces output that looks like a *result*:
 
 | gap | state | how it reads |
 |---|---|---|
-| **G1** — no make target | 94 of 146 probes are run by hand; nothing forces `repack-machine` | whatever the machine happens to be |
+| **G1** — no make target | 94 of 146 probes are run by hand; nothing forces `machines` | whatever the machine happens to be |
 | **G2** — machine outlives its ROMs | `rm -rf build` leaves the XML in place | uniform `<none>` / uniform `ERR n` |
 | **G3** — machine silently older than sources | nothing deleted, the ROM is just stale | the *previous* build's behaviour, reported as this one's |
 
@@ -59,12 +59,12 @@ slice.
 
 ## 2. What already worked, and is left alone
 
-* `repack-machine: $(MAIN_ROM) $(DISK_ROM) $(SUB_ROM)`
-  ([`Makefile repack-machine`](../Makefile)) is correct.
+* `machines: $(MAIN_ROM) $(DISK_ROM) $(SUB_ROM)`
+  ([`Makefile machines`](../Makefile)) is correct.
 * `$(MAIN_ROM)` has a real file rule on `$(SRC) $(DEPS) tape/tape.asm@b9fe47e1a`
   ([`Makefile $(MAIN_ROM)`](../Makefile)) — a `basic/*.asm` edit does retrigger the
   merged ROM.
-* `tools/install-repack-machine.py` validates `isfile` at **install** time
+* `tools/install_machines.py` validates `isfile` at **install** time
   (`main`). Install time is not measure time; that is the whole gap.
 
 ---
@@ -131,7 +131,7 @@ The brief proposed "no ROM older than the newest file under `basic/ sub/ disk/
 tape/`". That rule is **wrong**, and measurably so: `build/disk.rom` depends on
 `disk/` only ([`Makefile $(DISK_ROM)`](../Makefile)), and `build/sub.rom` on `sub/`
 only ([`Makefile $(SUB_ROM)`](../Makefile)). Edit `basic/list.asm`, run
-`make repack-machine` — the correct, complete build for a BASIC slice — and both
+`make machines` — the correct, complete build for a BASIC slice — and both
 are now older than the newest source under those four directories. The guard
 would refuse **every ordinary slice**, and the first thing anyone would do is
 switch it off.
@@ -195,10 +195,10 @@ Every row exits **non-zero with zero rows measured** — *not* with red rows.
 
 | id | knife | predicted exactly |
 |---|---|---|
-| **K1** | `rm build/zerobas-main-eu.rom`, then `msgexact --gate` | `APPARATUS FAILURE`, names `build/zerobas-main-eu.rom`, reason `MISSING`, fix `make repack-machine`; exit 2; **0 rows**, not 55 red |
+| **K1** | `rm build/zerobas-main-eu.rom`, then `msgexact --gate` | `APPARATUS FAILURE`, names `build/zerobas-main-eu.rom`, reason `MISSING`, fix `make machines`; exit 2; **0 rows**, not 55 red |
 | **K2** | `touch -t 202001010000 build/disk.rom` | reason `STALE` naming `build/disk.rom` (`make -q` exit 1) |
 | **K3** | tie `build/sub.rom`'s mtime to a `sub/` source | reason `MTIME-TIED` naming both. ⚠️ `make -q build/sub.rom` still exits **0** here — this row is what proves check 3 is not a duplicate of check 2 |
-| **K4** | move `C-BIOS_MSX1_EU_REPACK_DISK.xml` aside | `APPARATUS FAILURE: machine not found`, exit 2 |
+| **K4** | move `zerobas_MSX1_EU_DISK.xml` aside | `APPARATUS FAILURE: machine not found`, exit 2 |
 | **K5** | with K1 in force, run the **reference-only** side | **GREEN** — the paired control that says the guard is scoped, not blanket |
 | **K6** | knife the guard itself: make `guard_cmd` ignore `-machine` | K1 goes **GREEN again** (55 red rows return) while `check_probe_preflight` still reports 0 unguarded — proves K1's redness comes from the guard and that the coverage gate alone cannot see a gutted guard |
 
@@ -231,14 +231,14 @@ other three funnel through it; that has to be measured, not reasoned
 
 `basic_probe_msgexact.py` is named in the standing corpus list and is one of the
 94 with no target — which is how it came to be run by hand, before any
-`repack-machine`. It gets `make msgexact-gate` / `make msgexact-relock`, both
-depending on `repack-machine`, so the ordering that produced the incident is not
+`machines`. It gets `make msgexact-gate` / `make msgexact-relock`, both
+depending on `machines`, so the ordering that produced the incident is not
 expressible.
 
 ⚠️ **A make target is not a substitute for the preflight.** It fixes the *one*
 path someone remembers to use; the preflight covers the path they type by hand.
 
-### 5.2 `install-repack-machine.py` writes XML that is not well-formed
+### 5.2 `tools/install_machines.py` writes XML that is not well-formed
 
 Found while building the parser: the PSG comment contains a literal `--`, which
 is illegal inside an XML comment. `xml.etree.ElementTree` refuses the whole file
@@ -256,8 +256,8 @@ valid either way.
 | [`probes/lib/omsx_preflight.py`](../probes/lib/omsx_preflight.py) | the guard: `guarded(argv)` / `guard_cmd(argv)` / `preflight(machine)` + a `-v` CLI that prints the per-file denominator |
 | [`tools/check_probe_preflight.py`](../tools/check_probe_preflight.py) | the coverage gate: 178 spawn sites classified, 0 unguarded |
 | 90 probe/tool files | argv wrapped in `omsx_preflight.guarded(...)`, one import each |
-| [`Makefile`](../Makefile) | `msgexact-gate`, `msgexact-relock` (both on `repack-machine`), `preflight-check` |
-| [`tools/install-repack-machine.py`](../tools/install-repack-machine.py) | the illegal `--` inside an XML comment (§5.2) |
+| [`Makefile`](../Makefile) | `msgexact-gate`, `msgexact-relock` (both on `machines`), `preflight-check` |
+| [`tools/install_machines.py`](../tools/install_machines.py) | the illegal `--` inside an XML comment (§5.2) |
 
 ---
 
@@ -277,7 +277,7 @@ valid either way.
 
 | id | knife | measured |
 |---|---|---|
-| **K1** | `rm build/zerobas-main-eu.rom`, then `msgexact --gate` | ✅ exact — `APPARATUS FAILURE`, `MISSING build/zerobas-main-eu.rom`, `FIX: make repack-machine`, **exit 2, zero rows** |
+| **K1** | `rm build/zerobas-main-eu.rom`, then `msgexact --gate` | ✅ exact — `APPARATUS FAILURE`, `MISSING build/zerobas-main-eu.rom`, `FIX: make machines`, **exit 2, zero rows** |
 | **K2** | `touch -t 202001010000 build/disk.rom` | ✅ exact — `STALE build/disk.rom`, `make -q` exit 1 |
 | **K3** | tie `build/sub.rom` to a `sub/` source | 🔴 **REFUTED — the check it tested cannot exist. §8.2** |
 | **K4** | machine XML moved aside | ✅ exact — `NO-MACHINE`, exit 2 |

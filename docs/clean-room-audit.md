@@ -458,7 +458,7 @@ DIVERGENCE" verdict. **Green baseline: 6/6 gated differentials converge** (BDOSX
 mem `0x0300`/`0x0400` ×0x180, BDOSX2 `0x0340`×0x70, BDOSX3 `0x03b0`×0x125 +
 `0x04d5`×0x380, BDOSX0 callseq `0x0005`). Clean-room: stock is a black box; the
 exercisers + runner are our own BSD-2-Clause code, diffed against the oracle. Oracle-
-dependent (needs `make machines-oracle` + CF-3300 reference ROMs), so it stays out
+dependent (needs `make machines` + CF-3300 reference ROMs), so it stays out
 of the emulator-free `make unit-test`. This is the "proven every release" backstop
 the surface-coverage scoreboard needed.
 
@@ -766,7 +766,7 @@ shake out the unexercised process. Phase A re-confirmed the paper-trail structur
      install-locally (repointed at the committed `tape/zerobas-tape-msx1.ips@b9fe47e1a`); re-run
      then 6/6. The committed patch was always fine — this is an install-local artifact,
      not a repo defect.
-  2. *Tooling gap* — **RESOLVED.** `tools/install-openmsx-machine.py` now emits a
+  2. *Tooling gap* — **RESOLVED.** `tools/install_machines.py` now emits a
      `<name>_TAPE` machine (stock C-BIOS + tape patch only, cart slots free) for each
      region as part of `make machines`, and the open-stack probes default to the
      regional `C-BIOS_MSX1_EU_TAPE` instead of the bespoke, never-generated `C-BIOS_tape`

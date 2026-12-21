@@ -216,8 +216,8 @@ fill it.
   not move at all, so this host-adaptivity is not even exercised by the arc —
   RAM keeps `$83`; the property is noted only because it means the disk side is
   robust regardless.
-- **Machine tooling** ([install-openmsx-machine.py](../tools/install-openmsx-machine.py)
-  `expand_slot3`, [install-repack-machine.py](../tools/install-repack-machine.py)):
+- **Machine tooling** ([tools/install_machines.py](../tools/install_machines.py)
+  `expand_slot3`, [tools/install_machines.py](../tools/install_machines.py)):
   today lay slot 3 as `3-0 = 64 KB RAM, 3-1 = zerobas-disk, 3-2/3-3 empty`.
   S2 adds the sub-ROM in the empty **3-2** (`3-0 = RAM, 3-1 = disk, 3-2 =
   zerobas-sub, 3-3 = empty`); the RAM and disk blocks are unchanged.
@@ -235,7 +235,7 @@ fill it.
   moved.
 - **Gates that must stay green after every slice**: crunch probe
   (byte-identical), string-acceptance (6), input-acceptance (8),
-  float-acceptance (3 halves), diskbasic-acceptance-repack (34), the BDOS
+  float-acceptance (3 halves), diskbasic-acceptance (34), the BDOS
   battery, `bdos-cbios-selfcheck` (10), unit-test (44),
   lean-`basic.rom`-byte-identical. Under the amendment the RAM move is gone, so
   the disk/BDOS gates and the selfcheck are **not** at risk (§3e) — S2 re-runs
@@ -375,7 +375,7 @@ risk (R1) — no longer exists.
 S2's machine-config work is now purely *additive*: `expand_slot3` and the repack
 machine gain a 3-2 sub-ROM block while their 3-0 RAM / 3-1 disk blocks are
 byte-for-byte as today. The disk gates (bdos-acceptance, diskbasic-acceptance,
-diskbasic-acceptance-repack, bdos-cbios-selfcheck) must still be **run** as a
+diskbasic-acceptance, bdos-cbios-selfcheck) must still be **run** as a
 regression check — merely adding a device to a new subslot must not perturb
 them — but any change there would be a *regression to fix*, not an expected
 re-baseline. (Historical note: the original signed-off spec put the sub-ROM in

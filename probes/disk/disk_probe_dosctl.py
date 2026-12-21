@@ -3,7 +3,7 @@
 # SPDX-License-Identifier: BSD-2-Clause
 """D-DISKCONTRACT gap 5: THE CONSOLE'S CONTROL KEYS AT A> -- Ctrl-C and Ctrl-P, against the CF-3300.
 
-docs/disk/port-readiness.md gap 4. Under MSX-DOS 1 the console's line input (BUFIN) and its output belong to the disk
+docs/disk/cbios-integration.md. Under MSX-DOS 1 the console's line input (BUFIN) and its output belong to the disk
 ROM's BDOS, so what Ctrl-C and Ctrl-P do at the prompt is its contract. Both machines boot the reference DOS disk
 (dossession's harness, HELLO.TXT added) with the printer plugged (openMSX's printer logger), and at A>:
 
@@ -54,7 +54,7 @@ DS.SESSION = [
 ]
 NOPROMPT = {"partial", "ctrlp", "ctrlp2", "mkbat", "batline", "batend", "pause", "pausec"}
 MACHINES = (("CF", "National_CF-3300"), ("ZB", os.environ.get("DOSSESSION_ZB_MACHINE")
-                                         or "C-BIOS_MSX1_EU_REPACK_DISK"))
+                                         or "zerobas_MSX1_EU_DISK"))
 # D-BUFINCTL (measured 2026-11-26, evidence/AE_dosctl2.out): zerobas's line input stored Ctrl-C and Ctrl-P as
 # characters; FIXED the same day (evidence/AE_bufctl_dosctl4.out) -- every row SAME, the four pins dropped.
 # (A pin set here again would be a new KNOWN difference: its rows must DIVERGE.)

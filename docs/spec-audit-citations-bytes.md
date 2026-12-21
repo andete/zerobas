@@ -494,7 +494,7 @@ five right** ([[filed-justification-is-a-claim]]).
 
 ### 6.4 Corpus — ALL GREEN, sequential, from the clean tree
 
-`basic-reloc` · `repack-machine` · `unit-test` · `audit-citations` ·
+`basic-reloc` · `machines` · `unit-test` · `audit-citations` ·
 `preflight-check` · `injector-check` · `latch-check` · `dexp5-pin` ·
 `linemax-acceptance` · `lnblank-acceptance REPEAT=2` · `subrom-acceptance` ·
 `subrom-inttest` · `graphics-floor-acceptance` · `graphics-acceptance` · `probe` ·

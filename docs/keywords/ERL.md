@@ -77,7 +77,7 @@ line 40 after the bad `GOTO` on line 30.
 ## The specification
 
 Reference: the Philips VG-8020's MSX BASIC. Ours: zerobas on the diskless machine
-(`C-BIOS_MSX1_EU_REPACK_NODISK`).
+(`zerobas_MSX1_EU`).
 
 **How to read the rules below.** Every rule is a sentence AND a check
 ([`probes/basic/spec/erl_rules.py`](../../probes/basic/spec/erl_rules.py), loader in

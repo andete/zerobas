@@ -719,7 +719,7 @@ Sequentially from clean (`rm -rf build`, bash), **26 targets, all rc=0**:
 13/13**. Plus `lvsites-characterize` **8/10** (not a gate).
 
 ⚠️ `latch-check` exited **2** the first time and it was the RUNNER, not the tree:
-it is the one target in the list with no `repack-machine` prerequisite, and it
+it is the one target in the list with no `machines` prerequisite, and it
 was invoked immediately after `rm -rf build`, so `omsx_preflight` correctly
 refused to measure against ROMs that did not exist. Re-run after a build: 16/16.
 Recorded because that is the exit-2-is-the-instrument rule firing on my own

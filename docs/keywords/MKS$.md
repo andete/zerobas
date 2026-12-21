@@ -88,8 +88,8 @@ Run on the CF-3300 and on zerobas on 2026-10-09; both print exactly this
 ## The specification
 
 Reference: the National CF-3300's Disk BASIC, against zerobas on the disk machine
-(`C-BIOS_MSX1_EU_REPACK_DISK`); and, for the diskless rules, the Philips VG-8020's MSX BASIC against zerobas
-on the diskless machine (`C-BIOS_MSX1_EU_REPACK_NODISK`).
+(`zerobas_MSX1_EU_DISK`); and, for the diskless rules, the Philips VG-8020's MSX BASIC against zerobas
+on the diskless machine (`zerobas_MSX1_EU`).
 
 **How to read the rules below.** Every rule is a sentence AND a check
 ([`probes/basic/spec/mks_s_rules.py`](../../probes/basic/spec/mks_s_rules.py), model in

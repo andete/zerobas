@@ -445,7 +445,7 @@ asserted it had changed the file before its result was read.
 
 ### 6.4 Corpus — 19/19, all rc 0
 
-`basic-reloc` · `repack-machine` · `unit-test` **58/58** · `audit-citations`
+`basic-reloc` · `machines` · `unit-test` **58/58** · `audit-citations`
 (699 swept, self-tests 10/10 11/11 12/12 14/14, 4 advisory acknowledged, re-run
 after the `TODO.md` edit) · `preflight-check` **95 guarded / 0 unguarded** ·
 `injector-check` **325 files, 3 records, 0 offenders, self-test 4/4** ·

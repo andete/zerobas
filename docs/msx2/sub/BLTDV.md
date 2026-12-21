@@ -77,7 +77,7 @@ not the whole VRAM, ACPAGE / DPPAGE, R#46 or the time taken.
 
 ## Differences from the reference
 
-C-BIOS's MSX2 / MSX2+ builds (CBIOS2_CUR_*) have no disk ROM and their machines no drive; C-BIOS's sub-ROM entry
+C-BIOS's MSX2 / MSX2+ builds (zerobas_CBIOS_*) have no disk ROM and their machines no drive; C-BIOS's sub-ROM entry
 is a stub that returns at once, and calling it is safe. Measured there with no disk mounted (every case of [XD
 0-34] on all three C-BIOS builds):
 

@@ -39,7 +39,7 @@ import cas_encode                                  # noqa: E402
 import probe_tmp                                   # noqa: E402
 
 REF = "Philips_VG_8020"
-OURS = os.environ.get("ZEROBAS_NODISK_MACHINE", "C-BIOS_MSX1_EU_REPACK_NODISK")
+OURS = os.environ.get("ZEROBAS_NODISK_MACHINE", "zerobas_MSX1_EU")
 # "10 END" at the text base $8001: link $8007, line 10, END ($81), 00; then $0000
 PROG = bytes([0x07, 0x80, 0x0A, 0x00, 0x81, 0x00, 0x00, 0x00])
 # 🔴 build_cas_basic_csave, NOT build_cas_basic: the latter pads SIXTEEN $00

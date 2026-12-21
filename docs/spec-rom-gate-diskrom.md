@@ -6,7 +6,7 @@ sites** — the padding shape whose overrun D-P0BASE proved is silent. Predecess
 [docs/spec-rom-gate-judge.md](spec-rom-gate-judge.md),
 [docs/spec-rom-region-p0base.md](spec-rom-region-p0base.md) §6.3.
 
-Baseline for every figure here: `rm -rf build && make all && make repack-machine`
+Baseline for every figure here: `rm -rf build && make all && make machines`
 at `fd58b3a`. `sha256(build/disk.rom) = 2c630d3d…33c27`,
 `sha256(build/sub.rom) = b2935188…97e5e`,
 `sha256(build/basic-reloc.rom) = 3f1cd586…594af`.
@@ -31,7 +31,7 @@ The handed-over framing carried four claims. Checked before any change:
 
 | filed claim | measured |
 |---|---|
-| "`build/disk.rom` has **no content-reading gate at all**" | **half true, and the half that is true does not matter.** No *host-side* tool reads its bytes and judges them (§1). But `install-repack-machine.py` writes its absolute path into the machine XML, so **four gate families execute all 16384 bytes**, and they catch **6 of 6** corruptions (§2.1) |
+| "`build/disk.rom` has **no content-reading gate at all**" | **half true, and the half that is true does not matter.** No *host-side* tool reads its bytes and judges them (§1). But `tools/install_machines.py` writes its absolute path into the machine XML, so **four gate families execute all 16384 bytes**, and they catch **6 of 6** corruptions (§2.1) |
 | "68 of 74 `ds <fixed> - $` sites are under `disk/`" | **confirmed exactly** — 74 directives in 8 files (7 further matches are comment text), 68 under `disk/`. But the count was never the risk: **all 68 have positive slack, minimum 1 B**, and a pad is *self-anchoring* — the canonical entry cannot drift from body growth (§1.3) |
 | "the padding shape whose overrun D-P0BASE proved is silent" | **not silent here.** An overrun at any of the 68 gives pasmo a negative `ds` → 0 bytes → `pad_rom.py` refuses → `.DELETE_ON_ERROR:` removes the artifact. Falsified on the **disk** rule specifically, twice each (§2.3) |
 | "is the length half already closed?" | **yes, and re-measured on the disk build rather than inherited**: `build/disk.rom: 16384 bytes (exact -- the assembler wrote the whole image)`, zero slack for `--pad` to absorb |
@@ -53,13 +53,13 @@ and `tests/`, classified by what it actually opens.
 | reader | reads ROM **BYTES** | judges them |
 |---|---|---|
 | `tools/pad_rom.py` (Makefile `$(DISK_ROM)`) | **length only** | **YES** — exact 16384, refuses SHORT and EMPTY |
-| `tools/install-repack-machine.py` | no — `os.path.abspath` into the machine XML | — |
-| `tools/install-openmsx-machine.py` | no — path + `os.path.isfile` | — |
+| `tools/install_machines.py` | no — `os.path.abspath` into the machine XML | — |
+| `tools/install_machines.py` | no — path + `os.path.isfile` | — |
 | `probes/basic/basic_probe_kwsweep.py _rom_fingerprint` | **all 16384**, `sha256[probes/basic/basic_probe_kwsweep.py@4c2831f:12]` | **NO** — a report fingerprint, printed so a concurrent `make` cannot silently re-target a measurement |
 | `tests/test_getdpb.py` and every other `tests/test_*.py` | no — **re-assembles `disk/disk.asm` into `/tmp`** | (SOURCE reader) |
 | `probes/disk/wrblk_perf.py` | no — re-assembles, optionally at a git ref | (SOURCE reader) |
 | `probes/disk/disk_probe_diskrom_crossvendor.py` | other vendors' ROMs, not ours | — |
-| everything else in `probes/disk/` | no — the string is in a *docstring* telling you to run `install-openmsx-machine.py` | — |
+| everything else in `probes/disk/` | no — the string is in a *docstring* telling you to run `tools/install_machines.py` | — |
 
 **Host-side content-readers of `build/disk.rom` that JUDGE: zero.** The filed
 claim is correct as stated. One reader consumes 100 % of the image and only
@@ -70,9 +70,9 @@ content reader at 3.2 % — and §2 is where it stops mattering.
 
 ### 1.2 The instrument that does exist: the emulator
 
-`tools/install-repack-machine.py config` writes `build/disk.rom`'s **absolute path**
-into `~/.openMSX/share/machines/C-BIOS_MSX1_EU_REPACK_DISK.xml`, slot 3-1. Every
-gate whose Makefile line carries `repack-machine` therefore executes the exact
+`tools/install_machines.py config` writes `build/disk.rom`'s **absolute path**
+into `~/.openMSX/share/machines/zerobas_MSX1_EU_DISK.xml`, slot 3-1. Every
+gate whose Makefile line carries `machines` therefore executes the exact
 bytes on disk. Four families read it by **running** it:
 
 * `make probe` — `disk_probe_dskio.py`, the `$4010` DSKIO differential vs CF-3300

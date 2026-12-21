@@ -229,7 +229,7 @@ consolidation.
 
 ### 3.4 Tools
 
-* [`tools/install-openmsx-machine.py@19e8bfd:35-37`](../../tools/install-openmsx-machine.py) — the
+* [`tools/install-openmsx-machine.py@19e8bfd:35-37`](https://github.com/andete/zerobas/blob/f4f23d2df/tools/install-openmsx-machine.py) — the
   `_TAPE` docstring still tells the reader to insert `build/basic.rom`. Rewritten to name
   the ported corpus and the repack machine. The `_TAPE` machines themselves **stay** — they
   carry only the tape patch and `bios_probe_realtape.py` + the tape regression need them.

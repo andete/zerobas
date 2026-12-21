@@ -6,7 +6,7 @@ SPDX-License-Identifier: BSD-2-Clause
 
 **Measured 2026-07-29** on the stock `Philips_VG_8020` (real MSX-BASIC 1.0) via the
 KEYBUF REPL driver, boot-per-case, against
-`C-BIOS_MSX1_EU_REPACK_DISK` at `75e9628`. Probe
+`zerobas_MSX1_EU_DISK` at `75e9628`. Probe
 [`probes/basic/basic_probe_arrdim.py`](../probes/basic/basic_probe_arrdim.py),
 `make arrdim-characterize`. Observed outputs only — no ROM disassembly
 ([`PROVENANCE.md`](../PROVENANCE.md)).

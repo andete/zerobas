@@ -118,7 +118,7 @@ measuring in front of the decision is done.
 `_run_cases_impl`. A fully-cached `run_cases` returns before that — so **the
 refcache silently disabled the staleness guard.**
 
-**It bit twice in ten minutes.** A `make repack-machine` failed on an assembler
+**It bit twice in ten minutes.** A `make machines` failed on an assembler
 error; pasmo fails cleanly, leaving the *previous* ROM in place; the cache hit
 every row because it keys on the ROM's identity, which had not changed; and the
 probe printed a complete, self-consistent, entirely plausible table of the edit

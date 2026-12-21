@@ -64,7 +64,7 @@ user folder. If openMSX keeps that folder somewhere else:
 Start openMSX and choose a zerobas machine in its **Machine** menu:
 
 - **zerobas_MSX1** — BASIC
-- **zerobas_MSX1_disk** — BASIC with a disk drive; insert a disk image as
+- **zerobas_MSX1_EU_DISK** — BASIC with a disk drive; insert a disk image as
   drive A from the **Media** menu (`test720.dsk`, in the download and in
   `disk/` after a build, has a few files on it)
 
@@ -75,7 +75,7 @@ openmsx -machine zerobas_MSX1
 ```
 
 ```sh
-openmsx -machine zerobas_MSX1_disk -diska test720.dsk
+openmsx -machine zerobas_MSX1_EU_DISK -diska test720.dsk
 ```
 
 The prompt is `ZB` where a real MSX says `Ok`. Try:

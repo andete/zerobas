@@ -194,7 +194,7 @@ Net: the crunch reverts to its original, simpler jp-threaded form. Only the
    literals byte-identical), `make input-acceptance` (8) — all tokenise-path.
 4. **`make subrom-acceptance`** — discovery + ABI round-trip still green with the
    new page-0 entry.
-5. **`diskbasic-acceptance-repack` 34/34**, LIST/detok unaffected (proves the
+5. **`diskbasic-acceptance` 34/34**, LIST/detok unaffected (proves the
    resident `kwtable`/detok path is untouched), ASCII LOAD/MERGE tokenise correct.
 6. **Host `make unit-test`** — every tokenise-path test (~11+) rerouted through the
    separate-machine RAM-shuttle bridge (auto-installed when `subrom_call` present).

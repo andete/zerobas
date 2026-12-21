@@ -11,8 +11,8 @@ change the harness fingerprint and discard every cached reference reading. So th
 
   ZB_FOREIGN_VG_8020     the Philips VG-8020 (its own MSX BASIC 1.0) + zerobas-disk (--disk-rom) in external slot 1
   REF_VG_8020_NMS_1200   the Philips VG-8020 + the Philips NMS 1200 (the reference disk interface) in external slot 1
-  ZB_NMS_1200            the other direction: zerobas's diskless repack machine (C-BIOS_MSX1_EU_REPACK_NODISK, from
-                         `make repack-machine`) + the NMS 1200 in its external slot 1; skipped when that machine is
+  ZB_NMS_1200            the other direction: zerobas's diskless repack machine (zerobas_MSX1_EU, from
+                         `make machines`) + the NMS 1200 in its external slot 1; skipped when that machine is
                          not installed. Re-run after repacking: it copies the machine's config, ROM paths included.
 
 Both are openMSX's own VG-8020 config with the extension's device element put in primary slot 1 -- the empty
@@ -36,7 +36,7 @@ import openmsx_paths  # noqa: E402
 
 ZB = "ZB_FOREIGN_VG_8020"
 ZBNMS = "ZB_NMS_1200"
-NODISK = "C-BIOS_MSX1_EU_REPACK_NODISK"
+NODISK = "zerobas_MSX1_EU"
 REF = "REF_VG_8020_NMS_1200"
 SLOT = '<primary external="true" slot="1"/>'
 
@@ -82,12 +82,12 @@ def main() -> int:
     if os.path.isfile(nodisk):
         cfgs[ZBNMS] = compose(open(nodisk).read(), ext_device(nms), ZBNMS)
     else:
-        print(f"skipped {ZBNMS}: {NODISK} is not installed (make repack-machine)")
+        print(f"skipped {ZBNMS}: {NODISK} is not installed (make machines)")
     if a.dry_run:
         for n, c in cfgs.items():
             print(f"=== {n}\n{c}")
         return 0
-    # the same rule as install-repack-machine.py: a linked worktree installs into its OWN share
+    # the same rule as tools/install_machines.py: a linked worktree installs into its OWN share
     here = os.path.dirname(HERE)
     if not os.environ.get("OPENMSX_USER_DATA") and os.path.isfile(os.path.join(here, ".git")):
         sys.exit(f"install-foreign-machines: {here} is a linked worktree and OPENMSX_USER_DATA is not set -- "

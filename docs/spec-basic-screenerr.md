@@ -194,7 +194,7 @@ row landed.)
 
 ### 6.3 Corpus
 
-Sequentially from clean (`rm -rf build`, then `repack-machine` **first** — D-PENDERR
+Sequentially from clean (`rm -rf build`, then `machines` **first** — D-PENDERR
 §10.4's lesson: `latch-check` has no such prerequisite and would otherwise boot a
 machine config pointing at ROMs that do not exist). **43 targets**: D-STMTPEND's
 40 plus `screenerr-acceptance` (new), `graphics-acceptance` and

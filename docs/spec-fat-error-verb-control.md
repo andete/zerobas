@@ -204,7 +204,7 @@ un-wire it.
 ### 5.4 The zero-ROM-bytes check
 
 Before scoring the corpus, `rm -rf build && make basic-reloc && make
-repack-machine` and compare all four hashes against §3.2. Equality is what
+machines` and compare all four hashes against §3.2. Equality is what
 licenses skipping the emulator gates in §3; it is checked, not assumed.
 
 ---
@@ -240,7 +240,7 @@ The first knife pass scored **K-FE1 CUT in round 1 (rc 2) and MISS in round 2
 The cause is `[[make-mtime-race-skips-subrom]]`: **GNU make 3.81 compares mtimes
 at one-second granularity**, so an edit-then-build completing inside one tick is
 silently skipped. Round 2's `sub/dirverb.asm` write landed in the same second as
-the previous build's output, `make repack-machine` **exited 0 having rebuilt
+the previous build's output, `make machines` **exited 0 having rebuilt
 nothing**, and the probe scored against the **pre-cut** `sub.rom`.
 
 🔴 **The runner's "a failed build ABORTS" guard is the wrong guard.** The build

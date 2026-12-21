@@ -150,7 +150,7 @@ from bas_tokenise import make_multiline_program                  # noqa: E402
 import cas_decode                                                # noqa: E402
 
 ZB_MACHINE = os.environ.get("ZEROBAS_BASIC_MACHINE",
-                            "C-BIOS_MSX1_EU_REPACK_DISK")
+                            "zerobas_MSX1_EU_DISK")
 TEST_DSK = os.environ.get("ZEROBAS_TEST_DSK", "disk/test720.dsk")
 
 # `failmsg` is the one string normalised per side -- see the docstring.
@@ -880,7 +880,7 @@ def main() -> int:
               "build/disk.rom. These\n"
               "    controls are the positive text that says a program REACHED "
               "the screen.\n"
-              "    Check build/*.rom, `make repack-machine` and the cassette "
+              "    Check build/*.rom, `make machines` and the cassette "
               "fixture, THEN\n"
               "    re-read the rows. Exit 2 (not 1) = the instrument was "
               "broken, NOT a\n"

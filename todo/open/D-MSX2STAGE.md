@@ -24,3 +24,8 @@
         The first three steps are identities (empty patch set = stock), then D-CBIOSMSX2FIX one patch at a time.
         ❓ FOR JOOST: the five questions in its §4 (shared pin, shipping, the disk ROM on the ZB machines, the gate's
         place, turbo R). Not built until he has read it.
+      🔁 **The build half is done by the single tree (2026-12-21):** cbios/ builds every C-BIOS main ROM, and `make
+        machines` installs each as zerobas_CBIOS_<GEN>_<REGION>[_DISK] ([docs/variants.md](../../docs/variants.md)).
+        What remains: rewrite the spec for that, point biosl_run's msx2 rows at the staging machines (done: msx2eu /
+        msx2jp / msx2p now name zerobas_CBIOS_MSX2_EU / _MSX2_JP / _MSX2+_JP), a pinned `msx2stage-acceptance`, and
+        the §4 questions that still apply.

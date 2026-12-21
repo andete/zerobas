@@ -43,7 +43,7 @@ import omsx_repl                                    # noqa: E402
 import probe_tmp                                    # noqa: E402
 
 SIDES = [("CF", "National_CF-3300", ("", "SCREEN 0", "CLOSE", "NEW", "CLS")),
-         ("ZB", "C-BIOS_MSX1_EU_REPACK_DISK", ("CLOSE", "NEW", "CLS"))]
+         ("ZB", "zerobas_MSX1_EU_DISK", ("CLOSE", "NEW", "CLS"))]
 PAD = ["%d REM %s" % (n, "X" * 200) for n in range(2, 12)]      # ~2 KB
 PROG = ['1 PRINT"@K";TIME:END'] + PAD
 THRESHOLD = 8

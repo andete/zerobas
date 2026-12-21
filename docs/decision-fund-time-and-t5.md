@@ -211,7 +211,7 @@ what kept the lean cart byte-frozen through a five-way split.
 | gate | result |
 |---|---|
 | `make basic-reloc` (5 closure/identity checks) | green |
-| `make diskbasic-acceptance-repack` vs the CF-3300 oracle | **34/34**, incl. SAVE/BSAVE, SAVE(ASCII), BSAVE(.bas), BSAVE/BLOAD(VRAM) |
+| `make diskbasic-acceptance` vs the CF-3300 oracle | **34/34**, incl. SAVE/BSAVE, SAVE(ASCII), BSAVE(.bas), BSAVE/BLOAD(VRAM) |
 | `basic_probe_tape_save.py` — lean cart (regression control) | 16/16 |
 | `basic_probe_tape_save.py --machine …REPACK_DISK` | 15/16 |
 | `make unit-test` | 52/52 |

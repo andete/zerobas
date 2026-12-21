@@ -58,7 +58,7 @@ import omsx_repl                                                 # noqa: E402
 import probe_report                                              # noqa: E402
 
 ZB_MACHINE = os.environ.get("ZEROBAS_BASIC_MACHINE",
-                            "C-BIOS_MSX1_EU_REPACK_DISK")
+                            "zerobas_MSX1_EU_DISK")
 REPO = os.path.dirname(os.path.dirname(os.path.dirname(
     os.path.abspath(__file__))))
 TEST_DSK = os.path.join(REPO, "disk", "test720.dsk")
@@ -227,7 +227,7 @@ def main() -> int:
               "machine that\n"
               "    ran no program at all produces identically on all three "
               "sides. Check\n"
-              "    build/*.rom, `make repack-machine` and the mounted image, "
+              "    build/*.rom, `make machines` and the mounted image, "
               "THEN re-read\n"
               "    the rows. Exit 2 (not 1) = the instrument was broken, NOT a "
               "regression.")

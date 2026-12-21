@@ -40,7 +40,7 @@ import probe_tmp                                   # noqa: E402
 from cas_decode import decode_file                 # noqa: E402
 
 REF = "Philips_VG_8020"
-OURS = os.environ.get("ZEROBAS_NODISK_MACHINE", "C-BIOS_MSX1_EU_REPACK_NODISK")
+OURS = os.environ.get("ZEROBAS_NODISK_MACHINE", "zerobas_MSX1_EU")
 N = 64
 # the published cassette entries (and the two helpers the break rows use)
 TAPION, TAPIN, TAPIOF, TAPOON, TAPOUT, TAPOOF = 0x00E1, 0x00E4, 0x00E7, 0x00EA, 0x00ED, 0x00F0

@@ -97,7 +97,7 @@ jobs:
       - name: Smoke-import host tooling
         run: |
           python3 tools/build_main.py --help > /dev/null
-          python3 tools/install-openmsx-machine.py --help > /dev/null
+          python3 tools/install_machines.py --help > /dev/null
           python3 -c "import sys; sys.path.insert(0, 'tools'); import openmsx_paths; print('openmsx_paths OK')"
 
       - name: Clean-room mechanical floor
@@ -156,7 +156,7 @@ jobs:
       - name: Build and install the zerobas machines
         run: |
           mkdir -p ~/.openMSX/share/machines   # the installer writes into openMSX's user folder; a fresh runner has none yet
-          make repack-machine disk/test720.dsk disk/empty720.dsk
+          make machines disk/test720.dsk disk/empty720.dsk
         env:
           PASMOFLAGS: --no-overwrite
 
@@ -209,7 +209,7 @@ jobs:
       - name: Build and install the zerobas machines
         run: |
           mkdir -p ~/.openMSX/share/machines   # the installer writes into openMSX's user folder; a fresh runner has none yet
-          make repack-machine disk/test720.dsk disk/empty720.dsk
+          make machines disk/test720.dsk disk/empty720.dsk
 
       # One make, four jobs at a time (the runner has four cores): the first half of the recorded and zerobas-only suites (replay: no reference ROM is booted).
       # -k runs the rest after a red; --output-sync keeps each suite's output together in the log.
@@ -277,7 +277,7 @@ jobs:
       - name: Build and install the zerobas machines
         run: |
           mkdir -p ~/.openMSX/share/machines   # the installer writes into openMSX's user folder; a fresh runner has none yet
-          make repack-machine disk/test720.dsk disk/empty720.dsk
+          make machines disk/test720.dsk disk/empty720.dsk
 
       # One make, four jobs at a time (the runner has four cores): the second half (replay: no reference ROM is booted).
       # -k runs the rest after a red; --output-sync keeps each suite's output together in the log.
@@ -290,7 +290,7 @@ jobs:
           prnumwrap-acceptance officialcell-acceptance catusr-acceptance lpterrnl-acceptance filesnl-acceptance \
           dskmsg-acceptance forvar-acceptance nxlist-acceptance casprdir-acceptance banner-acceptance \
           txtceil-acceptance keystr-acceptance dskio-acceptance screditor-acceptance parennest-acceptance \
-          subrom-acceptance cas-ascii-acceptance seqmix-acceptance synchr-acceptance slotregs-acceptance \
+          boot-check subrom-acceptance cas-ascii-acceptance seqmix-acceptance synchr-acceptance slotregs-acceptance \
           fnram-acceptance fcb0-acceptance asavedev-acceptance rg7-acceptance ampb-acceptance \
           bloadrtail-acceptance resnext-acceptance casbrk-acceptance castype-acceptance dimedge-acceptance \
           nodiskverbs-acceptance tapionlead-acceptance casbin-acceptance locarg-acceptance dskib-acceptance \
@@ -391,7 +391,7 @@ jobs:
       - name: Smoke-import host tooling
         run: |
           python3 tools/build_main.py --help > /dev/null
-          python3 tools/install-openmsx-machine.py --help > /dev/null
+          python3 tools/install_machines.py --help > /dev/null
           python3 -c "import sys; sys.path.insert(0, 'tools'); import openmsx_paths; print('openmsx_paths OK')"
 
   # 🍎 macOS (Joost, 2026-10-13: "yes, add the mac job"). Free since the repo went

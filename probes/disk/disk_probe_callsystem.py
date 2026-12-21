@@ -70,7 +70,7 @@ def main():
     # D-CALLSTMT (2026-11-14): the ZB side may be another machine -- the CF-3300's own
     # BASIC with OUR disk ROM (National_CF-3300_ZEROBASDISK), where CALL reaches the
     # disk ROM's STATEMENT handler instead of zerobas-BASIC's hooks.
-    ap.add_argument("--zb-machine", default="C-BIOS_MSX1_EU_REPACK_DISK")
+    ap.add_argument("--zb-machine", default="zerobas_MSX1_EU_DISK")
     ap.add_argument("only", nargs="*")
     args = ap.parse_args()
     only = args.only or list(ROWS)

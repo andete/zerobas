@@ -8,7 +8,7 @@ SPDX-License-Identifier: BSD-2-Clause
 **Status:** **RE-PINNED 2026-07-27** against a clean-built HEAD · probe
 [`probes/basic/basic_probe_kwsweep.py`](../probes/basic/basic_probe_kwsweep.py) ·
 gate `make kwsweep` · reference Philips VG-8020 · zerobas
-`C-BIOS_MSX1_EU_REPACK_DISK` at `zerobas-main-eu.rom=4ea7a29918df`
+`zerobas_MSX1_EU_DISK` at `zerobas-main-eu.rom=4ea7a29918df`
 (`sub.rom=77c6ac54b405`, `disk.rom=2c630d3dfeec`), `git=e9843c4`
 
 > **The ROM hash is the pin, not the git rev** — and the previous pin is the

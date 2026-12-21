@@ -20,7 +20,7 @@ import cas_encode                                  # noqa: E402
 import probe_tmp                                   # noqa: E402
 
 REF = "Philips_VG_8020"
-OURS = os.environ.get("ZEROBAS_NODISK_MACHINE", "C-BIOS_MSX1_EU_REPACK_NODISK")
+OURS = os.environ.get("ZEROBAS_NODISK_MACHINE", "zerobas_MSX1_EU")
 TAPE = cas_encode.build_cas("X", 0xC000, 0xC000, bytes(range(256)) * 16)
 PEEKS = 'PRINT"[P";PEEK(&HC005);PEEK(&HC015);"]"'
 CASES = {

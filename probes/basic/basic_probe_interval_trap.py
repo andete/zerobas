@@ -74,7 +74,7 @@ if not (os.path.sep in OMSX and os.path.isfile(OMSX)):
     OMSX = "openmsx"
 
 REF_MACHINE = "Philips_VG_8020"
-ZB_MACHINE = os.environ.get("ZEROBAS_BASIC_MACHINE", "C-BIOS_MSX1_EU_REPACK_DISK")
+ZB_MACHINE = os.environ.get("ZEROBAS_BASIC_MACHINE", "zerobas_MSX1_EU_DISK")
 
 BASE = 0xD000     # D000 cnt  D001 who  D002 err  D003 done
                   # D004/5 J1 (JIFFY at fire #1)   D006/7 J2 (JIFFY at fire #1+SPAN)

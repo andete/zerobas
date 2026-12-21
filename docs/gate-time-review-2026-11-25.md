@@ -110,7 +110,7 @@ Savings are per FULL run unless marked. "unit-s ÷ 8" is the FULL conversion.
   Verify: on 10 past probe-only commits, compare the full spec-live verdict with the scoped one; then
   plant a regression in an untouched page's probe and confirm the planner selects it.
 - *Dedupe `disk` and `cf3300` rows.* Both rows boot zerobas on the same machine
-  (`C-BIOS_MSX1_EU_REPACK_DISK`, [probes/bios/biosl_run.py@99f3a9c:159-160](../probes/bios/biosl_run.py)) with the same
+  (`zerobas_MSX1_EU_DISK`, [probes/bios/biosl_run.py@99f3a9c:159-160](../probes/bios/biosl_run.py)) with the same
   `.asm` and `disk=True` ([spec_live.py `zb_reading`](../tools/spec_live.py)); only the *reference*
   differs, and the reference is not re-run. 38 of the 218 BIOS rows are such repeats: 76 of 348
   worker-seconds in the log (22% of the BIOS half). Memoise on (asm, zerobas machine, disk).
@@ -265,8 +265,8 @@ too high re-creates the starvation flakes. Verify: A/B three batteries each way 
 retry count and stall-kill lines; record CPU per unit with `os.wait4` rusage in `sh()`
 ([run_gates.py `restorable_snapshot`](../tools/run_gates.py)) so later decisions use CPU-seconds.
 
-**B5. `repack-machine` as a stamp file.** It is PHONY, so each unit that names it re-runs
-`install-repack-machine.py` twice ([Makefile `repack-machine`](../Makefile)). 246 of the 301 listed units
+**B5. `machines` as a stamp file.** It is PHONY, so each unit that names it re-runs
+`tools/install_machines.py` twice ([Makefile `machines`](../Makefile)). 246 of the 301 listed units
 name it now; the run_gates docstring still says 24 ([tools/run_gates.py@99f3a9c:15-20](../tools/run_gates.py)).
 Saving: about 0.15–0.3 s × ~230 units = 35–70 unit-s, 5–9 s FULL, and about 460 concurrent XML
 re-publishes fewer. Risk: a stale machine XML after an installer change; make the stamp depend on the
@@ -298,7 +298,7 @@ earlier wake). Verify: `omsx-diag-teeth` and the watchdog selftests.
 | W6 | spec-live runs six probes' screen cases serially after its own pool | [spec_live.py `kw_assemble`](../tools/spec_live.py) | ~300 s of its 441 |
 | W7 | spec-live measures zerobas twice for `disk` and `cf3300` rows of one `.asm` | [probes/bios/biosl_run.py@99f3a9c:159-160](../probes/bios/biosl_run.py), [spec_live.py `zb_reading`](../tools/spec_live.py) | 38 redundant boots |
 | W8 | post-mutator rebuild triggered by mtimes of files whose bytes were restored | [run_gates.py `main`](../tools/run_gates.py) | 10 s per run |
-| W9 | `repack-machine` PHONY; docstring says 24 dependants, there are 246 | [Makefile `repack-machine`](../Makefile), [tools/run_gates.py@99f3a9c:15-20](../tools/run_gates.py) | 2 python launches per unit |
+| W9 | `machines` PHONY; docstring says 24 dependants, there are 246 | [Makefile `machines`](../Makefile), [tools/run_gates.py@99f3a9c:15-20](../tools/run_gates.py) | 2 python launches per unit |
 | W10 | banner prints "lineerr in 8 shards" when lineerr is a daily suite not in the run | [run_gates.py `main`](../tools/run_gates.py) | cosmetic, but it misdescribes the run |
 | W11 | excluded-five run serially after FULL with no timing; includes the twin of a daily suite | pick_gates.py `selftest` | unmeasured serial wall, ~134 s documented for one |
 | W12 | any edit to `omsx_repl.py`, `omsx_run.py` or `omsx_preflight.py`, comments included, expires every reference entry | [probes/lib/probe_refcache.py@99f3a9c:304-333](../probes/lib/probe_refcache.py) | 3 edits in 14 days, each making the next battery re-measure ~2,200 reference calls; by design, noted only so the cost is known |

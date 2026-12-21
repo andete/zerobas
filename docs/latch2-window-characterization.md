@@ -2,8 +2,8 @@
 
 Companion to [`docs/spec-probe-latch2.md`](spec-probe-latch2.md). Everything
 below was measured on `53825bf` (tree clean, `make -q build/zerobas-main-eu.rom`
-exit 0, `make repack-machine` run first). Subject
-`C-BIOS_MSX1_EU_REPACK_DISK`. The reference is **not driven** — see §11.
+exit 0, `make machines` run first). Subject
+`zerobas_MSX1_EU_DISK`. The reference is **not driven** — see §11.
 
 ---
 

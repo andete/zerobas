@@ -33,8 +33,8 @@ REPO = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)
 sys.path.insert(0, os.path.join(REPO, "probes", "lib"))
 import omsx_repl                                   # noqa: E402
 
-TAPE = ("Philips_VG_8020", os.environ.get("ZEROBAS_NODISK_MACHINE", "C-BIOS_MSX1_EU_REPACK_NODISK"))
-DISK = ("National_CF-3300", os.environ.get("ZEROBAS_BASIC_MACHINE", "C-BIOS_MSX1_EU_REPACK_DISK"))
+TAPE = ("Philips_VG_8020", os.environ.get("ZEROBAS_NODISK_MACHINE", "zerobas_MSX1_EU"))
+DISK = ("National_CF-3300", os.environ.get("ZEROBAS_BASIC_MACHINE", "zerobas_MSX1_EU_DISK"))
 ON_DISK = {"dbsaves", "dbsavesbig", "dbsavebig", "dbsavestr"}
 CASES = {
     "bsaves": 'BSAVE "CAS:X",&HC000,&HC010,S',

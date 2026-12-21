@@ -4,11 +4,8 @@
 
 """S2a boot gate for zerobas-sub — the built-in sub-ROM's discovery + two-page ABI.
 
-Proves the S2a skeleton end-to-end WITHOUT any main-ROM change (the main-ROM
-discovery + dispatch land in the eviction session, S2b). Boots a minimal C-BIOS
-MSX1 with slot 3 expanded so that 3-0 = RAM, 3-2 = zerobas-sub (build/sub.rom,
-the 32 KB two-page skeleton). No cartridge, no zerobas-BASIC, no disk — C-BIOS
-just needs to bring RAM up and expose CALSLT at $001C.
+Boots zerobas_MSX1_EU (slot 3 expanded: 3-0 = RAM, 3-2 = zerobas-sub, build/sub.rom); the probe needs only RAM
+up and CALSLT at $001C, and drives the sub-ROM directly rather than through BASIC.
 
 Then it injects a 44-byte Z80 stub into RAM ($C000) and redirects the CPU to it.
 The stub does the two CALSLTs the sub-ROM ABI defines (spec §3c), each under DI:
@@ -30,14 +27,12 @@ page-selectively — i.e. the container is correctly placed in 3-2 and the
 opposite-island two-page ABI works. This is a STRONGER proof than reading the
 ZB/S1 marker bytes (it proves executability, not just presence).
 
-Needs build/sub.rom (make sub) and openMSX's bundled C-BIOS MSX1 ROMs. Installs a
-throwaway machine into the openMSX user dir.
+Needs the machines `make machines` installs.
 
     python3 probes/basic/basic_probe_subrom_boot.py
 """
 from __future__ import annotations
 
-import glob
 import re
 import os
 import signal
@@ -49,7 +44,6 @@ import time
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(os.path.dirname(HERE))
 sys.path.insert(0, os.path.join(REPO, "tools"))
-import openmsx_paths  # noqa: E402
 
 # --- zerobas: the openMSX preflight guard (probes/lib) ---
 import os as _zbo, sys as _zbs  # noqa: E402
@@ -73,7 +67,7 @@ PING_CELL = _sub_sym("SUB_PING")
 
 SUB_ROM = os.path.join(REPO, "build", "sub.rom")
 OMSX = omsx_preflight.find_omsx()
-MACHINE = "ZEROBAS_SUBROM_PROBE"
+MACHINE = "zerobas_MSX1_EU"
 
 # The dual-CALSLT stub (assembled from the .asm in this file's docstring; bytes
 # verified with pasmo). Loaded at $C000; halt sentinel at $C02B. Results land at
@@ -99,66 +93,6 @@ STUB_BYTES = bytes([
 ])
 assert len(STUB_BYTES) == 44, f"stub size changed: {len(STUB_BYTES)}"
 EXPECT_P0, EXPECT_P1 = 0xC0, 0xC1
-
-
-def find_rom(pattern: str) -> str:
-    base = os.path.dirname(openmsx_paths.find_share())
-    hits = glob.glob(os.path.join(base, "**", pattern), recursive=True)
-    for share in getattr(openmsx_paths, "SHARE_CANDIDATES", []):
-        hits += glob.glob(os.path.join(share, "**", pattern), recursive=True)
-    if not hits:
-        sys.exit(f"{pattern} not found in any openMSX share dir")
-    # Prefer the EU region to match the project's primary machine.
-    eu = [h for h in hits if "_eu" in os.path.basename(h)]
-    return (eu or hits)[0]
-
-
-def install_machine() -> None:
-    """Minimal C-BIOS MSX1: main ROM in slot 0, slot 3 expanded (3-0 = 64 KB RAM,
-    3-2 = zerobas-sub). Mirrors the slot-map amendment (RAM 3-0, sub 3-2)."""
-    main = find_rom("cbios_main_msx1*.rom")
-    logo = find_rom("cbios_logo_msx1.rom")
-    mdir = os.path.join(openmsx_paths.find_user_share(), "machines")
-    os.makedirs(mdir, exist_ok=True)
-    cfg = f"""<?xml version="1.0" ?>
-<!DOCTYPE msxconfig SYSTEM 'msxconfig2.dtd'>
-<msxconfig>
-  <info><manufacturer>zerobas</manufacturer><code>subrom S2a probe</code>
-    <type>MSX</type></info>
-  <CassettePort/>
-  <devices>
-    <primary slot="0">
-      <ROM id="C-BIOS Main ROM"><mem base="0x0000" size="0x8000"/>
-        <rom><filename>{main}</filename></rom></ROM>
-      <ROM id="C-BIOS Logo ROM"><mem base="0x8000" size="0x4000"/>
-        <rom><filename>{logo}</filename></rom></ROM>
-    </primary>
-    <primary external="true" slot="1"/>
-    <primary external="true" slot="2"/>
-    <primary slot="3">
-      <secondary slot="0">
-        <RAM id="Main RAM"><mem base="0x0000" size="0x10000"/></RAM>
-      </secondary>
-      <secondary slot="1"/>
-      <secondary slot="2">
-        <ROM id="zerobas-sub ROM"><mem base="0x0000" size="0x8000"/>
-          <rom><filename>{SUB_ROM}</filename></rom></ROM>
-      </secondary>
-      <secondary slot="3"/>
-    </primary>
-    <PPI id="ppi"><io base="0xA8" num="4"/><sound><volume>16000</volume></sound>
-      <key_ghosting>false</key_ghosting><keyboard_type>int</keyboard_type>
-      <has_keypad>false</has_keypad><code_kana_locks>false</code_kana_locks>
-      <graph_locks>false</graph_locks></PPI>
-    <VDP id="VDP"><io base="0x98" num="2" type="O"/><io base="0x98" num="2" type="I"/>
-      <version>TMS9929A</version><vram>16</vram></VDP>
-    <PSG id="PSG"><type>YM2149</type><io base="0xA0" num="4" type="IO"/>
-      <sound><volume>21000</volume></sound></PSG>
-    <PrinterPort id="Printer Port"><io base="0x90" num="2"/></PrinterPort>
-  </devices>
-</msxconfig>
-"""
-    open(os.path.join(mdir, MACHINE + ".xml"), "w").write(cfg)
 
 
 def run() -> dict | None:
@@ -225,7 +159,6 @@ def run() -> dict | None:
 def main() -> int:
     if not os.path.isfile(SUB_ROM):
         sys.exit(f"missing {SUB_ROM}\n  build it: make sub")
-    install_machine()
     res = run()
     if res is None:
         print("subrom boot gate: FAIL (no capture)")

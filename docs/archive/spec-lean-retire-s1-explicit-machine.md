@@ -197,7 +197,7 @@ a config the tree no longer describes.
 
 ### 2.4 Doc debt fixed in passing
 
-[`tools/install-repack-machine.py@f486594:22`](../../tools/install-repack-machine.py) documents
+[`tools/install-repack-machine.py@f486594:22`](https://github.com/andete/zerobas/blob/f4f23d2df/tools/install-repack-machine.py) documents
 `ZEROBAS_MACHINE_MAP=…` as the way to point the runner at the repack machine. **Grep
 finds that name in exactly one place in the tree: that docstring.** The mechanism does
 not exist; the real one is `ZEROBAS_BASIC_MACHINE`. One-line correction.

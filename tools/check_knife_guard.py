@@ -34,7 +34,8 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "probes", "lib"))
 import probe_tmp                       # noqa: E402,F401 -- sets tempfile.tempdir
 # the selftest's scratch dir would otherwise escape /tmp/zerobas
-BUILDS = re.compile(r"repack-machine")
+# a `make machines` call (in a shell line or an argv list), or the target's name in older records
+BUILDS = re.compile(r"repack-machine|\bmake\b[^\n]{0,40}\bmachines\b|[\"']machines[\"']")
 SHARED = re.compile(r"^\s*import\s+knife_guard\b", re.M)
 # 🔴 WHAT A KNIFE CUTS IS THE SIGNATURE -- a path under basic/ or sub/.
 # The first rule policed anything that rebuilt, and reddened a race REPRODUCER
@@ -63,7 +64,7 @@ def audit(paths):
             continue
         rel = os.path.relpath(p, ROOT)
         # 🔴 BUILDING IS NOT CUTTING. The first cut of this rule policed anything
-        # that invoked `repack-machine` and reddened `machxml_repro.py` -- a race
+        # that invoked `machines` and reddened `machxml_repro.py` -- a race
         # REPRODUCER that rebuilds but never touches a source file, so there is
         # no cut for a hash to witness. A gate that reddens a file for which its
         # own claim is meaningless teaches people to ignore it.
@@ -83,11 +84,11 @@ def main(argv):
                                     + [os.path.join(ROOT, "probes", "basic", "kwknife.py")])
     shared = sum(1 for _, h in guarded if h == "shared")
     print(f"check_knife_guard — {len(guarded) + len(unguarded)} runner(s) invoke "
-          f"repack-machine; {len(guarded)} can prove the cut landed "
+          f"machines; {len(guarded)} can prove the cut landed "
           f"({shared} via knife_guard, {len(guarded) - shared} own)")
     for rel, _ in unguarded:
         print(f"  RED   {rel}")
-        print(f"        invokes repack-machine but never hashes the built images, so "
+        print(f"        invokes machines but never hashes the built images, so "
               f"an INERT cut would report as 'moved 0 rows'")
     if other:
         print(f"  (not policed: {len(other)} file(s) rebuild but cut nothing — "
@@ -113,12 +114,12 @@ def selftest():
     bad = os.path.join(d, "c_knives.py")
     unrelated = os.path.join(d, "d_probe.py")
     CUT = "open('basic/interp.asm', 'w')\n"
-    open(good_shared, "w").write("import knife_guard\nsh('make repack-machine')\n" + CUT)
-    open(good_own, "w").write("import hashlib\nsh('make repack-machine')\n" + CUT)
-    open(bad, "w").write("sh('make repack-machine')   # no evidence at all\n" + CUT)
+    open(good_shared, "w").write("import knife_guard\nsh('make machines')\n" + CUT)
+    open(good_own, "w").write("import hashlib\nsh('make machines')\n" + CUT)
+    open(bad, "w").write("sh('make machines')   # no evidence at all\n" + CUT)
     open(unrelated, "w").write("print('I never build anything')\n")
     builds_no_cut = os.path.join(d, "e_repro.py")
-    open(builds_no_cut, "w").write("sh('make repack-machine')  # a reproducer, cuts nothing\n")
+    open(builds_no_cut, "w").write("sh('make machines')  # a reproducer, cuts nothing\n")
     g, u, o = audit([good_shared, good_own, bad, unrelated, builds_no_cut])
     arm("S1 a runner importing knife_guard is GREEN",
         ("a_knives.py", "shared") in [(os.path.basename(r), h) for r, h in g])

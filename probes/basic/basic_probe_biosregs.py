@@ -43,7 +43,7 @@ REPO = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)
 sys.path.insert(0, os.path.join(REPO, "probes", "lib"))
 import omsx_repl  # noqa: E402
 
-MACHINES = (("VG", "Philips_VG_8020"), ("ZB", "C-BIOS_MSX1_EU_REPACK_NODISK"))
+MACHINES = (("VG", "Philips_VG_8020"), ("ZB", "zerobas_MSX1_EU"))
 
 
 def stub(addr, a, bc, de, hl, buf=None, ix=None):

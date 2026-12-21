@@ -22,7 +22,7 @@ REPO = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)
 sys.path.insert(0, os.path.join(REPO, "probes", "lib"))
 import omsx_repl  # noqa: E402
 
-MACHINES = (("VG", "Philips_VG_8020"), ("ZB", "C-BIOS_MSX1_EU_REPACK_NODISK"))
+MACHINES = (("VG", "Philips_VG_8020"), ("ZB", "zerobas_MSX1_EU"))
 ACT = "FOR I=&HF406 TO &HF40A:PRINT RIGHT$(\"0\"+HEX$(PEEK(I)),2);:NEXT"
 PROG = ["NEW",
         f'10 PRINT "[B";:{ACT}:PRINT "]"',

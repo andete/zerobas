@@ -23,7 +23,7 @@ import omsx_repl                                    # noqa: E402
 
 TYPED = ['"AB"CD', '"AB"  ', '"AB" ,CD', '"AB",CD', '"AB" CD', '"AB""', '"AB']
 PROG = ["NEW", "10 INPUT A$", '20 PRINT CHR$(91);A$;"|";LEN(A$);CHR$(93):END', "RUN"]
-SIDES = (("VG", "Philips_VG_8020"), ("ZB", "C-BIOS_MSX1_EU_REPACK_NODISK"))
+SIDES = (("VG", "Philips_VG_8020"), ("ZB", "zerobas_MSX1_EU"))
 
 
 def reading(raw):

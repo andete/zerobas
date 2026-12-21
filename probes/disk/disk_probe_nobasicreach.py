@@ -13,8 +13,8 @@ own code, so any transfer there is a fault. This probe arms a breakpoint on
     IX; continuations go back in DE) -- found by scanning our OWN image;
   * every Disk BASIC hook handler (hk_*), install_basic_hooks and bb_term (BDOS $00's row);
 
-each firing only while page 1 is the disk ROM's slot (3-1), and runs on CBIOS2_CUR_MSX1_EU_NOBASIC_DISK (installed
-from tools/cbios-nobasic.pin by the make target): (a) the no-BASIC MSX-DOS session (disk_probe_dossession's), and
+each firing only while page 1 is the disk ROM's slot (3-1), and runs on zerobas_CBIOS_MSX1_EU_DISK (C-BIOS
+built from cbios/, installed by `make machines`): (a) the no-BASIC MSX-DOS session (disk_probe_dossession's), and
 (b) every BDOS exerciser disk of bdos-acceptance, booted and left to run 50 s.
 
 Verdict: GREEN when no breakpoint fires except install_basic_hooks (it installs and returns -- the hooks are never
@@ -38,9 +38,13 @@ sys.path.insert(0, os.path.join(REPO, "probes", "disk"))
 sys.path.insert(0, os.path.join(REPO, "probes", "lib"))
 import omsx_preflight  # noqa: E402
 import probe_tmp  # noqa: E402
+import probe_refcache  # noqa: E402
+# The readings here are breakpoint hits written to a log the launch does not declare: only a real run produces them,
+# so no launch of this probe is served from (or stored into) the response cache, whatever ZEROBAS_REFCACHE says.
+probe_refcache.ENABLED = False
 
-MACHINE = os.environ.get("NOBASICREACH_MACHINE", "CBIOS2_CUR_MSX1_EU_NOBASIC_DISK")
-# the disk ROM's subslot: 3-1 on MSX1 / MSX2 hosts, 3-3 on MSX2+ (D-DISKMSX2HOST; install_cbios_msx2 prints it)
+MACHINE = os.environ.get("NOBASICREACH_MACHINE", "zerobas_CBIOS_MSX1_EU_DISK")
+# the disk ROM's subslot: 3-1 on MSX1 / MSX2 hosts, 3-3 on MSX2+ (D-DISKMSX2HOST; tools/install_machines.py prints it)
 SLOT = tuple(int(x) for x in os.environ.get("NOBASICREACH_SLOT", "3-1").split("-"))
 ENTRIES = ("install_basic_hooks", "bb_term")     # armed (with every hk_*)
 ALLOWED = ("install_basic_hooks", "bb_term")     # may fire; kept apart from ENTRIES so a knife narrowing it stays armed

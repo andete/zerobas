@@ -13,7 +13,7 @@ PRINT-lead cases fold into `string-acceptance`'s **compare** half (no new half).
 extended provenance ([`../basic/PROVENANCE.md`](../basic/PROVENANCE.md) → "Phase 3: string
 comparison" → the PRINT-lead reroute subsection) and closed the docs/TODO/memory.
 Repack-only, lean `basic.rom` byte-identical (pinned sha256 `e21f61fe…`); unit-test 43/43,
-string-acceptance PASS (6 halves), diskbasic-acceptance-repack 34/34, audit-citations
+string-acceptance PASS (6 halves), diskbasic-acceptance 34/34, audit-citations
 clean. This document is the *how* + *decisions*, same shape as the engine / compare /
 functions / inkey / mid-statement specs.
 **Repack-only**, like the whole string engine — the lean `basic.rom` stays byte-for-byte
@@ -185,7 +185,7 @@ byte). Lean `basic.rom` unchanged by construction.
 ## 6. Test plan / acceptance
 
 - **Standing gates unchanged & green:** lean `basic.rom` byte-identical (pinned sha256
-  `e21f61fe…`); `unit-test`; `diskbasic-acceptance-repack` 34/34; `repack-boot` PASS;
+  `e21f61fe…`); `unit-test`; `diskbasic-acceptance` 34/34; `boot-check` PASS;
   `audit-citations` clean; `$8000` overflow guard.
 - **`make string-acceptance`** — the **COMPARE** half (`basic_probe_str_cmp.py`) grows the
   unparenthesized PRINT-lead cases. The gate already asserts reference-lock + zerobas ==

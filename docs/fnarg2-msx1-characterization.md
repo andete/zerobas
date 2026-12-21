@@ -3,7 +3,7 @@
 # D-FNARG2 — the four filename verbs D-FNARG's rule claimed and never drove
 
 Measured 2026-08-20, two sides (National CF-3300, zerobas
-`C-BIOS_MSX1_EU_REPACK_DISK`). A diskless VG-8020 cannot express the question
+`zerobas_MSX1_EU_DISK`). A diskless VG-8020 cannot express the question
 and is recorded `<NO DISK ON THIS SIDE>` rather than scored.
 
 Apparatus: eight new `f.*` rows in

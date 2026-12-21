@@ -38,7 +38,7 @@ ROWS = {
                                 'RESTORE:FOR I=0 TO 16:READ B:POKE &HD000+I,B:NEXT:DEFUSR=&HD000:A=USR(0):FILES"*.TXT"',
                                 "DATA " + FMAKE]),
 }
-SIDES = (("CF", "National_CF-3300"), ("ZB", "C-BIOS_MSX1_EU_REPACK_DISK"))
+SIDES = (("CF", "National_CF-3300"), ("ZB", "zerobas_MSX1_EU_DISK"))
 
 
 def reading(scr, lines):

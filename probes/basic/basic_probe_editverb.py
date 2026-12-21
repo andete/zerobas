@@ -49,7 +49,7 @@ import omsx_repl                                                 # noqa: E402
 import probe_tmp                                                 # noqa: E402
 
 ZB_MACHINE = os.environ.get("ZEROBAS_BASIC_MACHINE",
-                            "C-BIOS_MSX1_EU_REPACK_DISK")
+                            "zerobas_MSX1_EU_DISK")
 
 # ⚠️ The CF-3300 boots Disk BASIC in SCREEN 1 (32 columns, name table $1800),
 # so the SCREEN-0 scrape reads the pattern generator unless the case puts it

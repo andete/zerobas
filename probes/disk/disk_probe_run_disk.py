@@ -38,12 +38,12 @@ there is no clean instruction landmark; we sync on time after the load+run is
 guaranteed complete (identical technique to disk_probe_load_disk.py).
 
 Prerequisites (CURRENT zerobas tree):
-  * python3 tools/install-openmsx-machine.py --disk-rom disk.rom   (slot 0 IPS +
+  * make machines   (slot 0 IPS +
     slot 3-1 disk.rom reflect the build under test);
   * python3 tools/make_test_dsk.py                                 (PROG.BAS);
 
     python3 probes/disk/disk_probe_run_disk.py
-    python3 probes/disk/disk_probe_run_disk.py --machine C-BIOS_MSX1_EU_BASIC_DISK
+    python3 probes/disk/disk_probe_run_disk.py --machine zerobas_MSX1_EU_DISK
 """
 from __future__ import annotations
 

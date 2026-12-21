@@ -96,7 +96,7 @@ REPO = os.path.dirname(os.path.dirname(os.path.dirname(
     os.path.abspath(__file__))))
 TEST_DSK = os.path.join(REPO, "disk", "test720.dsk")
 ZB_MACHINE = os.environ.get("ZEROBAS_BASIC_MACHINE",
-                            "C-BIOS_MSX1_EU_REPACK_DISK")
+                            "zerobas_MSX1_EU_DISK")
 
 # ⚠️ `diska` is a /tmp COPY, never the committed image: nothing here writes to a
 # disk, but a probe that hands openMSX the repo's own .dsk is one bug away from
@@ -562,7 +562,7 @@ def main() -> int:
               "that is an\n"
               "    ordinary divergence and IS scored.) Check build/*.rom, "
               "`make\n"
-              "    repack-machine` and `make latch-check`, THEN re-read the "
+              "    machines` and `make latch-check`, THEN re-read the "
               "rows. Exit 2 (not\n"
               "    1) = the instrument was broken, NOT a regression.")
         for lab, _bat, _m, _l, _s, _sd in present:

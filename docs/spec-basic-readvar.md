@@ -504,7 +504,7 @@ knives were scored against.) The whole corpus was re-run from clean.
 ### 10.7 Corpus list, for the next slice
 
 `unit-test` · `audit-citations` · `preflight-check` · `injector-check` ·
-`rowshape-check` · `latch-check` (after `make repack-machine`) · `deadcode` ·
+`rowshape-check` · `latch-check` (after `make machines`) · `deadcode` ·
 `lnblank-acceptance REPEAT=2` · `lnblank-say-acceptance` · `logicops-acceptance` ·
 `float-acceptance` · `linemax-acceptance` · `dexp5-pin` · `editverb-acceptance`
 (61/61) · `lptverb-acceptance` (44/44) · `dskmsg-acceptance` (5/5) ·

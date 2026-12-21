@@ -35,7 +35,7 @@ VACUITY GUARDS (the BDOS-gate lesson — a gate that can't go red is not a gate)
   printing 34/34.
 
 HEAVY / oracle-dependent: boots openMSX (one or both machines) per probe, so it
-needs the installed oracle machines (`make machines-oracle`), the seed FAT12 image
+needs the installed oracle machines (`make machines`), the seed FAT12 image
 (`make test-dsk`), and your own CF-3300 reference ROMs — exactly like the other
 probes under probes/README.md. NOT part of the emulator-free `make unit-test`.
 Clean-room: stock is a black box; the probes + this runner are our own code.
@@ -173,9 +173,9 @@ def _check_machine_wiring() -> None:
 # The artifacts that IDENTIFY a zerobas machine config. A lean machine boots stock
 # C-BIOS with build/basic.rom spliced in as a page-1 IPS patch; a repack machine either
 # points slot 0 straight at the merged main ROM (the dev machine that
-# tools/install-repack-machine.py writes) or applies the merged ROM as an IPS to
+# tools/install_machines.py writes) or applies the merged ROM as an IPS to
 # openMSX's own stock C-BIOS EU (the RELEASE machine that
-# tools/install-openmsx-machine.py writes). Nothing else in the tree writes any of these
+# tools/install_machines.py writes). Nothing else in the tree writes any of these
 # references, so the config alone says which BUILD the machine runs.
 #
 # ⚠️ LEAN_MARK IS DELIBERATELY KEPT after the lean build's retirement (S2,
@@ -204,7 +204,7 @@ def _machine_xml(machine: str) -> str:
             return cand
     sys.exit(f"machine error: openMSX machine {machine!r} does not resolve — no "
              f"{machine}.xml in any of:\n  - " + "\n  - ".join(searched)
-             + "\nInstall it (`make machines` / `make repack-machine`) or fix "
+             + "\nInstall it (`make machines`) or fix "
                "$ZEROBAS_BASIC_MACHINE (vacuity guard §3.1.3).")
 
 
@@ -223,7 +223,7 @@ def _check_machine_provenance(machine: str, expect: str) -> None:
 
     Deliberately NOT a timestamp check: an mtime guard would fire on byte-correct
     machines (measured for the lean pair in S1 §1.3(b)). Freshness is Make's job — the
-    gate depends on `repack-machine`, which rebuilds the merged ROM from source."""
+    gate depends on `machines`, which rebuilds the merged ROM from source."""
     xml = _machine_xml(machine)
     text = open(xml, encoding="utf-8", errors="replace").read()
 
@@ -247,7 +247,7 @@ def _check_machine_provenance(machine: str, expect: str) -> None:
     if missing:
         sys.exit(f"machine error: {machine!r} ({xml}) references repo artifacts that do "
                  f"not exist:\n  - " + "\n  - ".join(missing)
-                 + "\nRebuild them (`make all` / `make repack-machine`) (guard §3.1.4).")
+                 + "\nRebuild them (`make all` / `make machines`) (guard §3.1.4).")
 
     if kind != expect:
         extra = ("\nThe LEAN build is RETIRED (docs/archive/spec-lean-retire-s2-switch.md) — this "

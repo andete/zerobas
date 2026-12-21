@@ -61,7 +61,7 @@ def entries(path):
 
 def main():
     rows = {}
-    ours = os.environ.get("ZEROBAS_BASIC_MACHINE", "C-BIOS_MSX1_EU_REPACK_DISK")
+    ours = os.environ.get("ZEROBAS_BASIC_MACHINE", "zerobas_MSX1_EU_DISK")
     for tag, machine in (("CF-3300", "National_CF-3300"), ("OURS", ours)):
         dsk = probe_tmp.tmp(f"savedate_{tag}.dsk")
         shutil.copyfile(os.path.join(REPO, "disk", "test720.dsk"), dsk)

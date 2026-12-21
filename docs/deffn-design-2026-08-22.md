@@ -340,7 +340,7 @@ NAME survives because the two are different CLAIMS"*).
 
 ## 8a. What the row set says about zerobas TODAY
 
-`make deffn-acceptance` at `84e080c` (clean → `make repack-machine` → probe),
+`make deffn-acceptance` at `84e080c` (clean → `make machines` → probe),
 82 rows + 3 claim rows:
 
     ROWS: 85 printed, 80 scored — 67 of 69 DEF FN rows still divergent;

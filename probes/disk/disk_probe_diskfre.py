@@ -29,7 +29,7 @@ ROWS = [("boot", ['X=0:X=FRE(0):PRINT"[v";X;"]"']),
 def main():
     got = {}
     for label, m in (("CF-3300", "National_CF-3300"),
-                     ("OURS", os.environ.get("ZEROBAS_BASIC_MACHINE", "C-BIOS_MSX1_EU_REPACK_DISK"))):
+                     ("OURS", os.environ.get("ZEROBAS_BASIC_MACHINE", "zerobas_MSX1_EU_DISK"))):
         for n, lines in ROWS:
             dsk = probe_tmp.tmp(f"diskfre_{label}_{n}.dsk")
             shutil.copyfile(os.path.join(REPO, "disk", "test720.dsk"), dsk)

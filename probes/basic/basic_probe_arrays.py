@@ -6,7 +6,7 @@ array slice behaves byte-for-byte like the stock VG-8020 across the §4.1
 characterization matrix.
 
 Reference: stock Philips_VG_8020 (real MSX-BASIC 1.0). zerobas: the repack build
-(C-BIOS_MSX1_EU_REPACK_DISK; arrays are repack-only). Both are driven through the
+(zerobas_MSX1_EU_DISK; arrays are repack-only). Both are driven through the
 KEYBUF-injection REPL harness (omsx_repl); each case compares the printed value
 span or the error-message tail. Observed outputs only, no ROM disassembly.
 
@@ -22,7 +22,7 @@ sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "lib"))
 import omsx_repl as R  # noqa: E402
 
 REF = "Philips_VG_8020"
-ZB = os.environ.get("ZEROBAS_BASIC_MACHINE", "C-BIOS_MSX1_EU_REPACK_DISK")
+ZB = os.environ.get("ZEROBAS_BASIC_MACHINE", "zerobas_MSX1_EU_DISK")
 OMSX = os.environ.get("OPENMSX")  # None -> find_omsx default (must resolve REF)
 
 # Each case: (label, mode, lines, kind). kind "value" compares the [..] span;

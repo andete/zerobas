@@ -291,7 +291,7 @@ success when the apparatus is simply broken.
 
 ## 8. Gates — RUN
 
-Clean `rm -rf build && make basic-reloc`, then `make repack-machine`, then the
+Clean `rm -rf build && make basic-reloc`, then `make machines`, then the
 standing set. No two emulator gates ran concurrently; no rebuild while a
 differential was running.
 

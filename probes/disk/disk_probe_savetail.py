@@ -29,8 +29,8 @@ sys.path.insert(0, os.path.join(REPO, "probes", "lib"))
 import omsx_repl                                   # noqa: E402
 import probe_tmp                                   # noqa: E402
 
-DISK = ("National_CF-3300", os.environ.get("ZEROBAS_BASIC_MACHINE", "C-BIOS_MSX1_EU_REPACK_DISK"))
-TAPE = ("Philips_VG_8020", "C-BIOS_MSX1_EU_REPACK_NODISK")
+DISK = ("National_CF-3300", os.environ.get("ZEROBAS_BASIC_MACHINE", "zerobas_MSX1_EU_DISK"))
+TAPE = ("Philips_VG_8020", "zerobas_MSX1_EU")
 CASES = {"disk_b": (DISK, '"X.BAS",B'), "disk_a1": (DISK, '"X.BAS",A,1'), "disk_a": (DISK, '"X.BAS",A'),
          "disk_acolon": (DISK, '"X.BAS",A:PRINT"[X]"'),
          "cas_b": (TAPE, '"CAS:X",B'), "cas_a1": (TAPE, '"CAS:X",A,1')}

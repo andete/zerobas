@@ -18,7 +18,6 @@ probes/basic/basic_probe_playtrace.py:"/tmp/playtrace_r7_{abs(hash((machine, stm
 probes/basic/basic_probe_playtrace.py:"/tmp/playtrace_{abs(hash((machine, stmt, voice)))}.txt"
 probes/basic/basic_probe_printusing.py:"/tmp/zpu.txt"
 probes/basic/basic_probe_printusing.py:"/tmp/zpu_ref.txt"
-probes/basic/basic_probe_repack_boot.py:"/tmp/repack_boot_{settle}.txt"
 probes/disk/bas_tokenise.py:"/tmp/zerobas_basic_bastok.rom"
 probes/disk/bas_tokenise.py:"/tmp/zerobas_basic_bastok.sym"
 probes/disk/build_bdosx0_disk.py:"/tmp/zerobas_bdosx0.dsk"

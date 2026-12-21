@@ -238,32 +238,31 @@ boot-vector patch is needed**; the cartridge header does double duty.
 **The openMSX package** (2026-10-13) is what users get: `make install-openmsx`
 (or the `zerobas-openmsx.zip` the CI publishes on the
 [nightly release](https://github.com/andete/zerobas/releases/tag/nightly)) puts two
-machines, `zerobas_MSX1` and `zerobas_MSX1_disk`, and their ROMs into openMSX's
+machines, `zerobas_MSX1` and `zerobas_MSX1_EU_DISK`, and their ROMs into openMSX's
 user folder. It ships the ready-made main ROM (C-BIOS's BSD-2 notice beside it), and
 the machines are the ones the test battery runs on, with ROMs by relative path, so
 nothing points back into this checkout. See [QUICKSTART.md](QUICKSTART.md).
 
 `make machines` installs the older configs, openMSX's own C-BIOS machines with the
-main ROM and its logo ROM replaced by the built ones — a `C-BIOS_MSX1_EU_BASIC` (no disk) and a
-`C-BIOS_MSX1_EU_BASIC_DISK` (+ zerobas-disk in slot 3-1), each with zerobas-sub in
+main ROM and its logo ROM replaced by the built ones — a `zerobas_MSX1_EU` (no disk) and a
+`zerobas_MSX1_EU_DISK` (+ zerobas-disk in slot 3-1), each with zerobas-sub in
 slot 3-2:
 
 ```sh
-make machines                                        # -> C-BIOS_MSX1_EU_BASIC[_DISK]
-openmsx -machine C-BIOS_MSX1_EU_BASIC                # boots straight to the ZB prompt
-openmsx -machine C-BIOS_MSX1_EU_BASIC_DISK -diska disk/test720.dsk   # + disk
+make machines                                        # -> zerobas_MSX1_EU[_DISK]
+openmsx -machine zerobas_MSX1_EU                # boots straight to the ZB prompt
+openmsx -machine zerobas_MSX1_EU_DISK -diska disk/test720.dsk   # + disk
 ```
 
-For development, `make repack-machine` installs the two machines the test battery
-uses, built from your working tree: `C-BIOS_MSX1_EU_REPACK_DISK` and
-`C-BIOS_MSX1_EU_REPACK_NODISK`.
+For development, `make machines` installs the two machines the test battery
+uses, built from your working tree: `zerobas_MSX1_EU_DISK` and
+`zerobas_MSX1_EU`.
 
 These configs embed absolute paths to your openMSX ROMs and this repo, so they're
 an install (regenerated per environment), not a portable file — which is why
-`make machines` is separate from `make`. (zerobas is MSX1 BASIC, so only the MSX1
-C-BIOS variants are targeted. The
-`National_CF-3300_ZEROBASDISK` provider-oracle is a test machine — `make
-machines-oracle` — not part of the release set.)
+`make machines` is separate from `make`. Which machines it writes, and why, is
+[docs/variants.md](docs/variants.md): the product (`zerobas_MSX1_EU`, `zerobas_MSX1_EU_DISK`),
+the C-BIOS staging machines (`zerobas_CBIOS_*`), and the `National_CF-3300_ZEROBASDISK` test rig.
 
 ## What works
 
@@ -321,7 +320,7 @@ VG-8020 and a National CF-3300 in openMSX next to zerobas, type the same BASIC i
 both, and compare what comes back — screen text, error code and line, RAM, VRAM.
 
 ```sh
-make repack-machine   # build + install the two machines the probes use
+make machines   # build + install the two machines the probes use
 make gates-fast       # the static tier: bookkeeping, generators, unit tests
 make morning          # the morning run: reference machines, local suites, knives
 make kwsweep          # every MSX1 keyword's forms, reference vs zerobas

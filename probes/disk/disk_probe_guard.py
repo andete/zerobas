@@ -55,7 +55,7 @@ OMSX = omsx_preflight.find_omsx()
 DOS = os.path.expanduser("~/Documents/msx/msx/disks/test.dsk")
 DATA = os.path.join(ROOT, "disk", "test720.dsk")
 MACHINES = (("CF", "National_CF-3300"), ("ZB", os.environ.get("DISKGUARD_ZB_MACHINE")
-                                         or "C-BIOS_MSX1_EU_REPACK_DISK"))
+                                         or "zerobas_MSX1_EU_DISK"))
 NMAX = 473
 NS = (0, 16, 300, 439, 456, NMAX, NMAX + 1)
 

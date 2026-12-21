@@ -8,7 +8,7 @@ into the sub-ROM tenant (`fatprim_bounce`, basic/fat.asm) and marshal the
 primitive's disposition back over the DISKOP result block: Cy=1 on a tenant
 error, Cy=0 on success.  Neutering the error tail (`scf` -> `or a`) left
 
-    make diskbasic-acceptance-repack   ->  34/34 CONVERGED, with the error
+    make diskbasic-acceptance   ->  34/34 CONVERGED, with the error
                                            disposition provably broken.
 
 All 34 oracle-differential verbs exercise the success path only.  A gate that
@@ -417,7 +417,7 @@ def main() -> int:
     # rows themselves are untouched: this probe already satisfied I1 and I2.
     nrows = 0
     ap = argparse.ArgumentParser()
-    ap.add_argument("--machine", default="C-BIOS_MSX1_EU_REPACK_DISK")
+    ap.add_argument("--machine", default="zerobas_MSX1_EU_DISK")
     ap.add_argument("--diska", default=None,
                     help="disk image; default = a /tmp COPY of disk/test720.dsk")
     ap.add_argument("--boot-per-case", action="store_true",
@@ -494,7 +494,7 @@ def main() -> int:
               f"(measured:\n"
               f"    an all-$00 build/disk.rom scored 8/8 here). Check "
               f"build/disk.rom, the\n"
-              f"    mounted image, and `make repack-machine`, THEN re-read the "
+              f"    mounted image, and `make machines`, THEN re-read the "
               f"rows.\n"
               f"    Exit 2 (not 1) = the instrument was broken, NOT an "
               f"error-disposition regression.")

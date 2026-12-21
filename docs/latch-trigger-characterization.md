@@ -2,8 +2,8 @@
 
 Companion to [`docs/spec-probe-latch.md`](spec-probe-latch.md). Everything below
 was measured on `121b05b` (tree clean, `make -q build/zerobas-main-eu.rom` exit 0,
-`make repack-machine` run first). Reference `Philips_VG_8020`, subject
-`C-BIOS_MSX1_EU_REPACK_DISK`.
+`make machines` run first). Reference `Philips_VG_8020`, subject
+`zerobas_MSX1_EU_DISK`.
 
 ---
 

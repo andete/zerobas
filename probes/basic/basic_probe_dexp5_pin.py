@@ -49,7 +49,7 @@ sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "lib"))
 import omsx_repl  # noqa: E402
 
 REF_MACHINE = "Philips_VG_8020"
-ZB_MACHINE = os.environ.get("ZEROBAS_BASIC_MACHINE", "C-BIOS_MSX1_EU_REPACK_DISK")
+ZB_MACHINE = os.environ.get("ZEROBAS_BASIC_MACHINE", "zerobas_MSX1_EU_DISK")
 
 # (label, statement, reader) -- `reader` is the MEASURED attribution above, not a
 # reading of the source.

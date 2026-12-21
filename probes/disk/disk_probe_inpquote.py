@@ -33,7 +33,7 @@ FILE = [("num", '5'), ("lead", '"  AB"'), ("trail", '"AB  "'), ("embed", '"A B"'
         ("qjunk", Q + '+"AB"+' + Q + '+"CD"'), ("qjunkc", Q + '+"AB"+' + Q + '+"CD,EF"'),
         ("qopen", Q + '+"AB,CD"'), ("qmid", '"A"+' + Q + '+"B"+' + Q),
         ("qlead", '"  "+' + Q + '+"AB"+' + Q)]
-SIDES = (("CF", "National_CF-3300"), ("ZB", "C-BIOS_MSX1_EU_REPACK_DISK"))
+SIDES = (("CF", "National_CF-3300"), ("ZB", "zerobas_MSX1_EU_DISK"))
 
 
 def program(w):

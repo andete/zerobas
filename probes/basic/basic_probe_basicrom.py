@@ -41,7 +41,7 @@ import omsx_repl  # noqa: E402
 import bas_tokenise  # noqa: E402
 
 REF = "Philips_VG_8020"
-OURS = ("C-BIOS_MSX1_EU_REPACK_NODISK", "C-BIOS_MSX1_EU_REPACK_DISK")
+OURS = ("zerobas_MSX1_EU", "zerobas_MSX1_EU_DISK")
 TEXT = 0x8010
 
 BOOT = [(5, "M=PEEK(&HFCAF):W=PEEK(&HF3B0):SCREEN 0"),

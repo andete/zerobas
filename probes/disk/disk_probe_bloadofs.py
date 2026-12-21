@@ -36,8 +36,8 @@ sys.path.insert(0, os.path.join(REPO, "probes", "lib"))
 import omsx_repl                                   # noqa: E402
 import probe_tmp                                   # noqa: E402
 
-DISK = ("National_CF-3300", os.environ.get("ZEROBAS_BASIC_MACHINE", "C-BIOS_MSX1_EU_REPACK_DISK"))
-TAPE = ("Philips_VG_8020", "C-BIOS_MSX1_EU_REPACK_NODISK")   # the diskless target
+DISK = ("National_CF-3300", os.environ.get("ZEROBAS_BASIC_MACHINE", "zerobas_MSX1_EU_DISK"))
+TAPE = ("Philips_VG_8020", "zerobas_MSX1_EU")   # the diskless target
 NODISK = {"nd_str"}             # rows booted on TAPE, with no disk
 SAVE16 = ["11 FOR I=0 TO 15:POKE &HC000+I,I+1:NEXT", '12 BSAVE "T.BIN",&HC000,&HC00F',
           "13 FOR I=0 TO 15:POKE &HC000+I,0:POKE &HD000+I,0:POKE &HB000+I,0:NEXT"]

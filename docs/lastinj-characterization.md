@@ -2,7 +2,7 @@
 
 Companion to [`docs/spec-probe-lastinj.md`](spec-probe-lastinj.md). Everything
 below was measured on `76ea851` (tree clean, `make -q build/zerobas-main-eu.rom`
-exit 0, `make repack-machine` run first). Subject `C-BIOS_MSX1_EU_REPACK_DISK`,
+exit 0, `make machines` run first). Subject `zerobas_MSX1_EU_DISK`,
 references `Philips_VG_8020` / `National_CF-3300`. No two emulator gates run
 concurrently.
 
@@ -286,7 +286,7 @@ measurement.**
 | | |
 |---|---|
 | estimate on file (D-LATCH §4bis.5, `TODO.md`, `Makefile lnblank-echo`) | **~3.5–4 h** |
-| measured, wall clock, `make repack-machine` included | **8 min 58 s** (07:54:20 → 08:03:18) |
+| measured, wall clock, `make machines` included | **8 min 58 s** (07:54:20 → 08:03:18) |
 
 204 rows × 3 sides, boot-per-case — about 0.9 s per boot, which is what an
 unthrottled `renderer none` openMSX costs on this host, and exactly what

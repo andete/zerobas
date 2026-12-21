@@ -275,7 +275,7 @@ instructions are emitted **in the same order**. Neither routine is entered by
 fallthrough (`spr_parse_index` ends in `ret`; `g8_int_result` ends in `jp`), so
 the bracket is safe.
 
-> **The proof is the hash.** Clean `rm -rf build && make repack-machine` after all
+> **The proof is the hash.** Clean `rm -rf build && make machines` after all
 > three fixes: `7942cc20` / `34bb8554` / `031184d9` — the same three the arc
 > shipped. Not one byte moved.
 

@@ -33,7 +33,7 @@ import omsx_repl                                   # noqa: E402
 import probe_tmp                                   # noqa: E402
 
 REF = "Philips_VG_8020"
-OURS = os.environ.get("ZEROBAS_NODISK_MACHINE", "C-BIOS_MSX1_EU_REPACK_NODISK")
+OURS = os.environ.get("ZEROBAS_NODISK_MACHINE", "zerobas_MSX1_EU")
 BRK = ["@WAIT12", "@BREAK", "@WAIT12"]
 REMS = [f"{n} REM " + "X" * 200 for n in range(1, 9)]
 HANDLER = '90 PRINT"[E";ERR;ERL;"]":END'

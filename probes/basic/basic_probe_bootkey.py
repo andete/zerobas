@@ -12,8 +12,8 @@ records when the first one shows. A row passes when the gap is <= LIMIT.
 
   vg8020   Philips_VG_8020               the reference -- the CONTROL: if it
                                          fails, the tap/poll apparatus is broken
-  nodisk   C-BIOS_MSX1_EU_REPACK_NODISK  zerobas, no disk ROM
-  disk     C-BIOS_MSX1_EU_REPACK_DISK    zerobas with its disk ROM
+  nodisk   zerobas_MSX1_EU  zerobas, no disk ROM
+  disk     zerobas_MSX1_EU_DISK    zerobas with its disk ROM
 
 Prints `ROW <name> gap=<s> <PASS|FAIL>`. Exit 0 all pass; 1 a zerobas row
 fails; 2 the control failed or a machine gave no reading.
@@ -27,8 +27,8 @@ import probe_refcache                               # noqa: E402  D-REFBYPASS
 import probe_tmp                                    # noqa: E402
 
 LIMIT = 0.3
-ROWS = (("vg8020", "Philips_VG_8020"), ("nodisk", "C-BIOS_MSX1_EU_REPACK_NODISK"),
-        ("disk", "C-BIOS_MSX1_EU_REPACK_DISK"))
+ROWS = (("vg8020", "Philips_VG_8020"), ("nodisk", "zerobas_MSX1_EU"),
+        ("disk", "zerobas_MSX1_EU_DISK"))
 
 OMSX = omsx_preflight.find_omsx()
 

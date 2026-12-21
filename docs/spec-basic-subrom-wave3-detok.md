@@ -175,7 +175,7 @@ be a fixed `equ` (repack-only). Candidates:
 
 1. **`kwtable` single-copy assert** — resident copy is *gone*; only the sub copy
    remains; both `match_kw` and `detok_*` resolve to it.
-2. **`diskbasic-acceptance-repack` 34/34** — LIST + ASCII SAVE (`SAVE",A"`) output
+2. **`diskbasic-acceptance` 34/34** — LIST + ASCII SAVE (`SAVE",A"`) output
    byte-identical.
 3. **`string-acceptance` / `float-acceptance` / `subrom-acceptance`** still green.
 4. **Page-1 relief measured** (`__MEAS_*`): detok-core body − drain stub, plus the

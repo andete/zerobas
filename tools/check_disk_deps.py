@@ -181,21 +181,21 @@ def denominator_fault(rows) -> str:
 # of the Makefile text, never to the tree.
 SELFTEST = [
     ("dep stripped from a target",
-     lambda mk: mk.replace("stmtpend-acceptance: repack-machine $(DISK_TEST_DSK)",
-                           "stmtpend-acceptance: repack-machine"),
+     lambda mk: mk.replace("stmtpend-acceptance: machines $(DISK_TEST_DSK)",
+                           "stmtpend-acceptance: machines"),
      "stmtpend-acceptance"),
     ("dep stripped from the OTHER half of a pair",
-     lambda mk: mk.replace("dskmsg-characterize: repack-machine $(DISK_TEST_DSK)",
-                           "dskmsg-characterize: repack-machine"),
+     lambda mk: mk.replace("dskmsg-characterize: machines $(DISK_TEST_DSK)",
+                           "dskmsg-characterize: machines"),
      "dskmsg-characterize"),
     ("dep stripped from a disk-side target",
      lambda mk: mk.replace("diskbasic-acceptance: $(DISK_ROM) $(DISK_TEST_DSK) "
-                           "repack-machine",
-                           "diskbasic-acceptance: $(DISK_ROM) repack-machine"),
+                           "machines",
+                           "diskbasic-acceptance: $(DISK_ROM) machines"),
      "diskbasic-acceptance"),
     ("dep spelled as a literal path, which `make test-dsk` does not rebuild",
-     lambda mk: mk.replace("namspc-acceptance: repack-machine $(DISK_TEST_DSK)",
-                           "namspc-acceptance: repack-machine disk/test720.dsk"),
+     lambda mk: mk.replace("namspc-acceptance: machines $(DISK_TEST_DSK)",
+                           "namspc-acceptance: machines disk/test720.dsk"),
      "namspc-acceptance"),
 ]
 

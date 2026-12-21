@@ -4,7 +4,7 @@
 
 """omsx_preflight -- refuse to measure a machine whose ROMs are missing or stale.
 
-A probe names its openMSX machine as a string (`-machine C-BIOS_MSX1_EU_REPACK_DISK`)
+A probe names its openMSX machine as a string (`-machine zerobas_MSX1_EU_DISK`)
 and cannot see which files that name resolves to. If the machine XML points at a
 ROM that was deleted, or built before the sources it should contain, the probe
 boots anyway and reports the absence of the ROM as the absence of the feature.
@@ -71,7 +71,7 @@ Why `make -q` and not an mtime sweep
 "No ROM older than the newest file under basic/ sub/ disk/ tape/" is wrong and
 would refuse every ordinary slice. `build/disk.rom` depends on `disk/` only and
 `build/sub.rom` on `sub/` only, so editing `basic/list.asm` and running
-`make repack-machine` (the correct, complete build for a BASIC slice) leaves
+`make machines` (the correct, complete build for a BASIC slice) leaves
 both older than the newest source under those four directories. `make -q` asks
 the authority instead: the Makefile already holds the per-artifact dependency
 map, and a second copy here would drift.
@@ -179,7 +179,7 @@ def xml_filenames(path: str) -> list[str]:
     """The <filename> texts of a machine config.
 
     Textual rather than `xml.etree`: the config
-    `tools/install-repack-machine.py` writes can carry a literal `--` inside an
+    `tools/install_machines.py` writes can carry a literal `--` inside an
     XML comment, which is illegal and makes ElementTree refuse the whole file,
     though openMSX's parser tolerates it. A guard that cannot read the config it
     vouches for fails open, so comments are stripped and the elements read
@@ -248,7 +248,7 @@ def _fail(machine: str, xml: str | None, faults: list[tuple[str, str, str]]) -> 
         out.append(f"  {'':<11} {detail}")
     out += [
         "",
-        "  FIX: make repack-machine        (rebuilds the ROMs AND reinstalls the",
+        "  FIX: make machines        (rebuilds the ROMs AND reinstalls the",
         "                                   machine config that points at them)",
         "",
         "  A probe booted against this machine would report the absence of the",
@@ -422,7 +422,7 @@ AUTORUN_FIX = (
 # the prompt, e.g. evidence/nodiskhimem_probe.py). A `reset` re-arms it (an
 # execution trace, as UNARM_HOOK's): the machine boots again with the drive still
 # empty and asks again (resetboot-acceptance).
-DATE_ANSWER_MACHINES = ("C-BIOS_MSX1_EU_REPACK_DISK", "National_CF-3300_ZEROBASDISK")
+DATE_ANSWER_MACHINES = ("zerobas_MSX1_EU_DISK", "National_CF-3300_ZEROBASDISK")
 DATE_ANSWER = (
     "proc ::__zb_dateans {n} { if {$n <= 0} return; "
     "if {[debug read memory 0xFCAF] == 0} {set b [expr {[debug read memory 0xF3B3] + 256*[debug read memory 0xF3B4]}]; set w 40} "
@@ -480,13 +480,13 @@ def _selftest() -> int:
         ("not an openMSX launch (no -machine): untouched",
          ["python3", "x.py"], ["python3", "x.py"]),
         ("D-NODISKHIMEM: our DISK machine with no -diska gets the date answer",
-         ["om", "-machine", "C-BIOS_MSX1_EU_REPACK_DISK", "-script", "x"],
+         ["om", "-machine", "zerobas_MSX1_EU_DISK", "-script", "x"],
          ["om", "-command", NO_SAVE, "-command", UNARM_HOOK, "-command", DATE_ANSWER,
-          "-machine", "C-BIOS_MSX1_EU_REPACK_DISK", "-script", "x"]),
+          "-machine", "zerobas_MSX1_EU_DISK", "-script", "x"]),
         ("...but not with a disk in (-diska): that runner answers the prompt its disk brings",
-         ["om", "-machine", "C-BIOS_MSX1_EU_REPACK_DISK", "-diska", "d.dsk"],
+         ["om", "-machine", "zerobas_MSX1_EU_DISK", "-diska", "d.dsk"],
          ["om", "-command", NO_SAVE, "-command", UNARM_HOOK,
-          "-machine", "C-BIOS_MSX1_EU_REPACK_DISK", "-diska", "d.dsk"]),
+          "-machine", "zerobas_MSX1_EU_DISK", "-diska", "d.dsk"]),
         ("...and not on a reference (its prompt is the runner's business)",
          ["om", "-machine", "National_CF-3300"],
          ["om", "-command", NO_SAVE, "-command", UNARM_HOOK, "-machine", "National_CF-3300"]),

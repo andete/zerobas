@@ -88,7 +88,7 @@ came back with the zb column **entirely `None`** — no capture on any row. Caus
 rebuilds neither `build/disk.rom` nor `build/zerobas-main-eu.rom`, and the
 installed machine XML names both by absolute path, so the machine was dangling.
 Caught only by `ctl_syntax`. **Order matters: clean wall measurement, THEN
-`make repack-machine`, THEN any probe.**
+`make machines`, THEN any probe.**
 
 ### 2b. What the neighbour measurement CHANGED about the design
 
@@ -577,7 +577,7 @@ here (out of scope); flagged, not claimed.
 
 ## 8. Gates to RUN (not assume)
 
-`make repack-machine`, then clean `rm -rf build && make basic-reloc` (HARD
+`make machines`, then clean `rm -rf build && make basic-reloc` (HARD
 dead-code gate, **0 dead in BOTH builds**), then:
 
 `make unit-test` 55/55 · `make lof-acceptance` **41 cases / 1 filed
@@ -715,7 +715,7 @@ K0 is the one whose green means nothing, so its witness list is the whole test.
 
 ## 11. Build order — each stage measured before the next spends it
 
-1. **Carve** (§2d) → clean `rm -rf build && make basic-reloc`, `make repack-machine`,
+1. **Carve** (§2d) → clean `rm -rf build && make basic-reloc`, `make machines`,
    `diskbasic-acceptance` + `bdos-acceptance` + `lof-acceptance` unchanged. **K0.**
 2. **Not-open column** (§3.1–3.3 first halves) → measure → new `closed_*`/`trap_*`
    rows go green. **K1.**
@@ -723,7 +723,7 @@ K0 is the one whose green means nothing, so its witness list is the whole test.
    green. **K2.**
 4. Full gate set (§8), then commit.
 
-⚠️ `make repack-machine` after EVERY ROM change and before EVERY probe — §2a's
+⚠️ `make machines` after EVERY ROM change and before EVERY probe — §2a's
 apparatus note. And never rebuild while a differential is running.
 
 

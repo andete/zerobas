@@ -37,7 +37,7 @@ if os.path.dirname(os.path.abspath(__file__)) not in sys.path:   # appended: nev
     sys.path.append(os.path.dirname(os.path.abspath(__file__)))
 import probe_tmp  # noqa: E402,F401 -- one temp root for the selftest's scratch files
 
-# The images a `repack-machine` produces. build/disk.rom is included on purpose:
+# The images a `machines` produces. build/disk.rom is included on purpose:
 # the machine config names four ROMs (tools/gate_wt.py).
 IMAGES = ("build/zerobas-main-eu.rom", "build/sub.rom", "build/disk.rom",
           "build/basic-reloc.rom")
@@ -124,7 +124,7 @@ def build(log: str, before: str | None = None, *, clean: bool = False):
     if clean:
         subprocess.call(["rm", "-rf", "build"])
     with open(log, "w") as fh:
-        rc = subprocess.call(["make", "repack-machine"], stdout=fh, stderr=subprocess.STDOUT)
+        rc = subprocess.call(["make", "machines"], stdout=fh, stderr=subprocess.STDOUT)
     after = hashes()
     # probe_refcache memoises each machine's identity per process (_MACHINE_ID); a
     # knife measuring in-process before and after a rebuild would keep the cut

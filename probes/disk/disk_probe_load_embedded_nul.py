@@ -37,11 +37,11 @@ Strictly black-box: type a line into the REPL and observe RAM. No ROM is read or
 disassembled.
 
 Prerequisites (CURRENT zerobas tree):
-  * python3 tools/install-openmsx-machine.py --disk-rom disk.rom
+  * make machines
   * python3 tools/make_test_dsk.py        (builds PROG2.BAS into test720.dsk)
 
     python3 probes/disk/disk_probe_load_embedded_nul.py
-    python3 probes/disk/disk_probe_load_embedded_nul.py --machine C-BIOS_MSX1_EU_BASIC_DISK
+    python3 probes/disk/disk_probe_load_embedded_nul.py --machine zerobas_MSX1_EU_DISK
 """
 from __future__ import annotations
 

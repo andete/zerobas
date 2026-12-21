@@ -213,8 +213,8 @@ an existing token equate (an S2 check).
   `STRMAX` clamp, and the `INSTR` search (found / not-found / empty / start-offset).
 - **Gates that must stay green:** lean `basic.rom` byte-identical; unit-test (current 41 +
   new); `string-acceptance` PASS (crunch + execute + compare, now incl. these five);
-  `diskbasic-acceptance-repack` 34/34 (shared factor/`str_eval` path unregressed);
-  `repack-boot` PASS; audit-citations clean. Refresh the shipping
+  `diskbasic-acceptance` 34/34 (shared factor/`str_eval` path unregressed);
+  `boot-check` PASS; audit-citations clean. Refresh the shipping
   `zerobas-main-eu.ips`/`.bps` in S3.
 
 ## 6. Decisions — to settle at sign-off
@@ -279,10 +279,10 @@ an existing token equate (an S2 check).
    **Opus review found + fixed one defect:** STRING$ silently clamped a negative count to
    STRMAX instead of erroring (SPACE$ already guarded it) — now `bit 7,d / jp nz,str_eval_no`,
    consistent with SPACE$ and D-3. Gates: **lean byte-identical**, **unit-test 42/42**,
-   `make basic-reloc` OK, **`repack-boot` PASS**, **`diskbasic-acceptance-repack` 34/34**.
+   `make basic-reloc` OK, **`boot-check` PASS**, **`diskbasic-acceptance` 34/34**.
 
    **Harness hardening (side-deliverable, required to keep the gate honest).** Adding INSTR
-   dropped `diskbasic-acceptance-repack` to 33/34 on the `OPEN LEN=` cell — a **false
+   dropped `diskbasic-acceptance` to 33/34 on the `OPEN LEN=` cell — a **false
    failure**. Root cause (proven by bisect + a merged-ROM byte diff): the ROM is correct
    (every diff is a valid relocation); the cell's REPL driver typed whole lines via openMSX's
    `type`, whose keyboard-MATRIX scan alignment is timing-fragile. One extra `match_kw` scan
@@ -308,8 +308,8 @@ an existing token equate (an S2 check).
    shipping `zerobas-main-eu.ips`/`.bps`; added the provenance section
    ([`../basic/PROVENANCE.md`](../basic/PROVENANCE.md) → "Phase 3: string functions"); this
    spec → IMPLEMENTED & SHIPPED; TODO + memory updated. Gates: **string-acceptance PASS**
-   (4 halves), lean byte-identical, unit-test 42/42, `diskbasic-acceptance-repack` 34/34,
-   `repack-boot` PASS, audit-citations clean.
+   (4 halves), lean byte-identical, unit-test 42/42, `diskbasic-acceptance` 34/34,
+   `boot-check` PASS, audit-citations clean.
 
 Small and self-contained like the compare slice, but with one genuinely new structural
 element: two of the five verbs are **single-byte** tokens, so the slice adds `str_eval`

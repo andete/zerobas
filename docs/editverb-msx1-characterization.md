@@ -80,7 +80,7 @@ row that separates them drives the sink through a path that already ships:
 OPEN"LPT:" FOR OUTPUT AS #1 : PRINT#1,"CTL" : CLOSE#1
 ```
 
-Measured on `C-BIOS_MSX1_EU_REPACK_DISK` at `0b31baa`, log reads `'CTL\r\n'`.
+Measured on `zerobas_MSX1_EU_DISK` at `0b31baa`, log reads `'CTL\r\n'`.
 
 ⇒ zerobas's `pchar`→`pch_lpt`→`LPTOUT` path **works today**; every empty
 `llt-` reading is therefore attributable to `LLIST` alone. This control is row

@@ -213,8 +213,8 @@ says it is.
 
 ## 4. Predicted RED and GREEN sets — fixed before the change
 
-Baseline, on the unchanged tree at `121b05b`, `make repack-machine` run first.
-Reference `Philips_VG_8020`, subject `C-BIOS_MSX1_EU_REPACK_DISK`.
+Baseline, on the unchanged tree at `121b05b`, `make machines` run first.
+Reference `Philips_VG_8020`, subject `zerobas_MSX1_EU_DISK`.
 
 ### 4.1 The biconditional — predicted before running any of these
 
@@ -365,7 +365,7 @@ argument that it is safe. Filed in `TODO.md`.
 ## 5. The gate
 
 [`probes/lib/latch_check.py`](../probes/lib/latch_check.py), `make latch-check`.
-Nine boots, ~40 s, on the `repack-machine` prerequisite every emulator gate
+Nine boots, ~40 s, on the `machines` prerequisite every emulator gate
 already needs.
 
 * It derives `chget` from the **published** `CHGET $009F` jump-table entry and

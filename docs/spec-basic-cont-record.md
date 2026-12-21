@@ -44,7 +44,7 @@ what a reader consults before touching this code. §6 replaces it.
 Three rounds, 34 boots, `omsx_repl.run_case` boot-per-case, echo-anchored tail
 readout, bracket-delimited values (the same apparatus as
 `basic_probe_abort_depth.py`). Reference = `Philips_VG_8020`, subject =
-`C-BIOS_MSX1_EU_REPACK_DISK`. Raw logs are throwaway; every row below is
+`zerobas_MSX1_EU_DISK`. Raw logs are throwaway; every row below is
 promoted into the standing gate in §5, so nothing here has to be re-derived.
 
 ### 2.1 Which stops record — and where the resume point points
@@ -453,7 +453,7 @@ All run against the final build, sequentially, one emulator gate at a time.
 ⚠️ Build and probe are chained with `&&` — a build that failed to assemble once
 let a probe run on the stale machine and produced five red rows of pure noise
 (TODO.md, D-ONEFLG). It paid off immediately here: §3.7's `jr`-out-of-range
-build failed and nothing ran. `make repack-machine` after every `basic/` change.
+build failed and nothing ran. `make machines` after every `basic/` change.
 
 ### 5.5 🔴 `make unit-test` went RED — and the defect was in the TEST
 

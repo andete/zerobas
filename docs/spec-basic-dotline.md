@@ -317,7 +317,7 @@ the pre-cut baseline before concluding anything** — "the cut did nothing" and
 an mtime — to the second.**
 
 Knife K2 deleted 6 bytes from [`sub/lineedit.asm`](../sub/lineedit.asm) and
-`make basic-reloc && make repack-machine` produced **byte-identical ROMs**.
+`make basic-reloc && make machines` produced **byte-identical ROMs**.
 `sub/lineedit.asm` **is** in the Makefile's `SUB_PARTS` (line 183) — the
 dependency is declared and correct. It was skipped anyway: the file and
 `build/sub.rom` both carried mtime `21:53:19`, and `make` treats an equal

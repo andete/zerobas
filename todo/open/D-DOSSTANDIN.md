@@ -3,7 +3,7 @@
       which no correct MSXDOS.SYS makes; the published calls agree with the CF-3300 (filed 2026-12-03): the boot's published contract -- MSXDOS.SYS loaded at $0100 and entered
       (MSX2 TH ch.3 1.3) -- with a program that calls before it builds a page 0 of its own.
       🤖 **AUTONOMOUS** — reported 2026-12-03 (measured outside this repo): on a copy of an
-      MSX-DOS 1 disk whose MSXDOS.SYS is replaced by a small program assembled for $0100, on C-BIOS_MSX1_EU_REPACK_DISK:
+      MSX-DOS 1 disk whose MSXDOS.SYS is replaced by a small program assembled for $0100, on zerobas_MSX1_EU_DISK:
       (1) zerobas loads it at $0100 and enters it, but a breakpoint on $0100 fired every ~3.5 s, 7 times in 25 s (the
       CF-3300: once); (2) the program's first call resets the machine and it boots again -- RDSLT ($000C, a byte of page
       3's RAM slot) in one order, CALL $F37D (C = $0C) in the other. On the CF-3300, the VG-8020 + HBD-F1 and the NMS 8250
@@ -23,7 +23,7 @@
         236 "entries" from garbage). **NOT REPRODUCED for `$F37D` and RDSLT:** zerobas enters it ONCE, and both calls
         return as on the CF-3300 ($F37D C = $0C: A = $22, HL = $0022; RDSLT: A = $5A), page 0 = RAM 3-0 on both. Entry
         state the same but DE (zerobas 1, CF 0) and F ($44 / $42) -- the report's own residual. Hypothesis for the
-        reports (UNMEASURED): "C-BIOS_MSX1_EU_REPACK_DISK as installed" is the machine this repo's `make repack-machine`
+        reports (UNMEASURED): "zerobas_MSX1_EU_DISK as installed" is the machine this repo's `make machines`
         re-installs many times a day, so a run can meet a half-built ROM of a slice in progress.
         🔍 **`CALL $0005` (C = $0C) is not finished on EITHER machine at 25 s:** page 3 = slot 1 (an empty slot) on both,
         so the markers read $FF; page 0 differs -- zerobas slot 0 (the BIOS ROM), the CF-3300 RAM 3-0. The report says

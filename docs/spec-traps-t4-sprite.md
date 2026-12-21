@@ -644,6 +644,6 @@ cross-machine equalities (`EXPECT[...][EQ]`).
 ---
 
 *Characterization rounds 1–6 were run 2026-07-25 against `Philips_VG_8020` and
-`C-BIOS_MSX1_EU_REPACK_DISK`; all cases `done`-gated, all controls discriminating.
+`zerobas_MSX1_EU_DISK`; all cases `done`-gated, all controls discriminating.
 Clean-room: observed I/O only, plus C-BIOS **source** (a build input) for the ISR
 ordering in §2.*

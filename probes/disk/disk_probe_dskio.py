@@ -9,7 +9,7 @@ observed results byte-for-byte:
 
   * the reference  -- openMSX's `National_CF-3300` (its proprietary disk ROM)
   * zerobas-disk   -- our clean-room disk ROM in slot 3-1 (a `*_BASIC_DISK`
-                      machine from zerobas-disk's install-openmsx-machine.py)
+                      machine from zerobas-disk's tools/install_machines.py)
 
 CLEAN-ROOM DISCIPLINE. The reference disk ROM is used ONLY as a black box. The
 probe calls its DSKIO entry at the standard offset $4010 (MSX2 Technical
@@ -37,7 +37,7 @@ Prerequisites:
   * openMSX with the CF-3300 ROMs installed (you provide ROMs you may use;
     this script never fetches them).
   * zerobas-disk's `*_BASIC_DISK` machine installed
-    (`python3 tools/install-openmsx-machine.py --disk-rom disk.rom`).
+    (`make machines`).
   * the test image `disk/test720.dsk` (`make test-dsk`).
 
     python3 probes/disk/disk_probe_dskio.py \\

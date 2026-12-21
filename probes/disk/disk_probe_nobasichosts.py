@@ -4,10 +4,10 @@
 """nobasic-all-acceptance: zerobas's disk ROM on C-BIOS hosts with NO BASIC (C-BIOS integration
 step 3; D-DISKMSX2HOST, 2026-11-27: one ROM for every C-BIOS config family).
 
-    disk_probe_nobasichosts.py [VARIANT ...]      (default: all 12 -- tools/install_cbios_msx2.NOBASIC)
+    disk_probe_nobasichosts.py [VARIANT ...]      (default: all 12, e.g. MSX1_EU, MSX2, MSX2+_JP)
 
-Installs CBIOS2_CUR_<VARIANT>_NOBASIC_DISK for each variant from tools/cbios-nobasic.pin (C-BIOS's ROMs by SHA-1, this
-tree's build/disk.rom in the subslot the config leaves free -- the installer prints which), then per variant runs:
+Installs zerobas_CBIOS_<VARIANT>_DISK for each variant (tools/install_machines.py: C-BIOS built from cbios/, no BASIC,
+this tree's build/disk.rom in the subslot the config leaves free -- the installer prints which), then per variant runs:
   * disk_probe_dossession -- the typed MSX-DOS session against the CF-3300 (21 rows + the disk image);
   * disk_probe_nobasicreach -- no disk-ROM path enters zerobas's main ROM, every run witnessed booting our ROM and
     reaching its BDOS (the variant's disk subslot).
@@ -25,7 +25,7 @@ import sys
 REPO = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 sys.path.insert(0, os.path.join(REPO, "tools"))
 ALL = ["MSX1_EU", "MSX1", "MSX1_JP", "MSX1_BR", "MSX2", "MSX2_EU", "MSX2_JP", "MSX2_BR",
-       "MSX2P", "MSX2P_EU", "MSX2P_JP", "MSX2P_BR"]
+       "MSX2+", "MSX2+_EU", "MSX2+_JP", "MSX2+_BR"]
 
 
 def done(p):
@@ -43,20 +43,21 @@ def main():
     if bad_v:
         print(f"nobasichosts: unknown variant(s) {bad_v}")
         return 2
-    rc, out = done(subprocess.run(["python3", "tools/install_cbios_msx2.py", "--pinned", "--variants", ",".join(vs)],
+    names = ",".join(f"zerobas_CBIOS_{v}_DISK" for v in vs)
+    rc, out = done(subprocess.run(["python3", "tools/install_machines.py", "--only", names],
                                   env=dict(os.environ), **KW))
     print(out.strip())
     if rc:
-        print("nobasichosts: INSTRUMENT FAULT -- the pinned install refused")
+        print("nobasichosts: INSTRUMENT FAULT -- the install refused")
         return 2
-    sub = dict(re.findall(r"installed: CBIOS2_CUR_(\S+)_NOBASIC_DISK\s+\(disk in (3-\d)", out))
+    sub = dict(re.findall(r"installed: zerobas_CBIOS_(\S+)_DISK\s+\(disk in (3-\d)", out))
     red, fault = [], []
     for v in vs:
         if v not in sub:
             print(f"=== {v}: no subslot reported by the installer")
             fault.append(v)
             continue
-        m = f"CBIOS2_CUR_{v}_NOBASIC_DISK"
+        m = f"zerobas_CBIOS_{v}_DISK"
         env = dict(os.environ, DOSSESSION_ZB_MACHINE=m, NOBASICREACH_MACHINE=m, NOBASICREACH_SLOT=sub[v])
         r1, o1 = done(subprocess.run(["python3", "-u", "probes/disk/disk_probe_dossession.py"], env=env, **KW))
         r2, o2 = done(subprocess.run(["python3", "-u", "probes/disk/disk_probe_nobasicreach.py"], env=env, **KW))

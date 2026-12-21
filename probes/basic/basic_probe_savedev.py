@@ -23,8 +23,8 @@ sys.path.insert(0, os.path.join(REPO, "probes", "programs"))
 import run_programs                                  # noqa: E402
 
 DEVS = ['"LPT:"', '"CRT:"', '"GRP:"']
-PAIRS = [(False, run_programs.REF, "C-BIOS_MSX1_EU_REPACK_NODISK"),
-         (True, run_programs.DISK_REF, "C-BIOS_MSX1_EU_REPACK_DISK")]
+PAIRS = [(False, run_programs.REF, "zerobas_MSX1_EU"),
+         (True, run_programs.DISK_REF, "zerobas_MSX1_EU_DISK")]
 
 
 def prog(dev, disk):

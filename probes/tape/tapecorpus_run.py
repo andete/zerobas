@@ -40,7 +40,7 @@ import omsx_preflight  # noqa: E402
 import probe_refcache  # noqa: E402
 
 OMSX = omsx_preflight.find_omsx()
-REF, ZB = "Philips_VG_8020", "C-BIOS_MSX1_EU_REPACK_NODISK"
+REF, ZB = "Philips_VG_8020", "zerobas_MSX1_EU"
 PICK = os.path.join(HERE, "tapecorpus_pick.list")
 
 

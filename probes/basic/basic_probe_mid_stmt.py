@@ -13,7 +13,7 @@ sibling in the string engine). Two halves, modelled on basic_probe_str_fn.py:
    output matches the §2 contract value, DERIVED in Python (never assumed).
 
 2. ZEROBAS DIFFERENTIAL. Runs the IDENTICAL line on the repack machine
-   (C-BIOS_MSX1_EU_REPACK_DISK -- the string engine is repack-only) and asserts
+   (zerobas_MSX1_EU_DISK -- the string engine is repack-only) and asserts
    zerobas's result equals the reference's.
 
 Each overwrite is `A$="...":MID$(...)=B$:PRINT"[";A$;"]"`, so the mutated A$ prints
@@ -49,7 +49,7 @@ sys.path.insert(0, os.path.join(REPO, "probes", "lib"))
 import omsx_repl  # noqa: E402  typing-free KEYBUF-injection REPL driver
 
 REF_MACHINE = "Philips_VG_8020"
-ZB_MACHINE = os.environ.get("ZEROBAS_BASIC_MACHINE", "C-BIOS_MSX1_EU_REPACK_DISK")
+ZB_MACHINE = os.environ.get("ZEROBAS_BASIC_MACHINE", "zerobas_MSX1_EU_DISK")
 COLS, ROWS = 40, 24
 NLEN = COLS * ROWS
 

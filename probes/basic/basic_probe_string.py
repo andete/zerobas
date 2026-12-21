@@ -17,8 +17,8 @@ echoed source (LEFT$("HELLO",3) -> HEL, a prefix of the echoed "HELLO"). Cases a
 typed in small batches that fit the 40x24 screen, then the VRAM text is scanned once.
 
 Repack-only by construction: the lean 16 KB basic.rom emits these keywords as verbatim
-ASCII and has no engine, so this runs against C-BIOS_MSX1_EU_REPACK_DISK (installed by
-`make repack-machine`); override with --machine / $ZEROBAS_BASIC_MACHINE.
+ASCII and has no engine, so this runs against zerobas_MSX1_EU_DISK (installed by
+`make machines`); override with --machine / $ZEROBAS_BASIC_MACHINE.
 
     python3 probes/basic/basic_probe_string.py
 """
@@ -35,9 +35,9 @@ sys.path.insert(0, os.path.join(REPO, "probes", "lib"))
 import omsx_repl  # noqa: E402  typing-free KEYBUF-injection REPL driver
 
 # The repack acceptance target (merged main ROM + zerobas-disk); same machine the
-# repack crunch differential and diskbasic-acceptance-repack boot. $ZEROBAS_BASIC_MACHINE
+# repack crunch differential and diskbasic-acceptance boot. $ZEROBAS_BASIC_MACHINE
 # lets the Makefile point the whole string gate at one machine.
-MACHINE = os.environ.get("ZEROBAS_BASIC_MACHINE", "C-BIOS_MSX1_EU_REPACK_DISK")
+MACHINE = os.environ.get("ZEROBAS_BASIC_MACHINE", "zerobas_MSX1_EU_DISK")
 COLS, ROWS = 40, 24
 NLEN = COLS * ROWS
 
@@ -113,7 +113,7 @@ def main() -> int:
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--machine", default=MACHINE,
                     help="repack machine (default $ZEROBAS_BASIC_MACHINE or "
-                         "C-BIOS_MSX1_EU_REPACK_DISK)")
+                         "zerobas_MSX1_EU_DISK)")
     ap.add_argument("--only", help="run only cases whose label contains this substring")
     ap.add_argument("--boot-per-case", dest="boot_per_case", action="store_true",
                     help="isolate each case in its own boot instead of the default "

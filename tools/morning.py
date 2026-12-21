@@ -326,7 +326,7 @@ def sweeps_due(p) -> list[str]:
 def describe(p, a) -> list[str]:
     nci, nloc = len(p["ci"]), len(p["local"])
     out = [f"morning plan ({'linked worktree: private openMSX home' if is_linked_worktree() else 'main checkout: normal share'})",
-           "  1. build: make -s repack-machine basic-reloc test-dsk",
+           "  1. build: make -s machines basic-reloc test-dsk",
            f"  2. {nci} CI suite(s) verified against tests/recorded (ZEROBAS_RECORDED=verify), {a.jobs} at a time",
            f"  3. {nloc} local suite(s) live (tests/morning-local.txt), in the same pool"]
     if nci <= 8:
@@ -411,7 +411,7 @@ def main() -> int:
         say(ln)
 
     # 1. build
-    rc, secs = run_logged(["make", "-s", "repack-machine", "basic-reloc", "test-dsk"], env,
+    rc, secs = run_logged(["make", "-s", "machines", "basic-reloc", "test-dsk"], env,
                           os.path.join(log_dir, "_build.log"))
     build = f"build: rc={rc} ({secs:.0f} s)"
     say(build)

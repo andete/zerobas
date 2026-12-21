@@ -597,7 +597,7 @@ false green into §2.6's measurement and a filed residual.
 
 ### 6.3 Corpus — 19/19, sequential, each log captured whole
 
-`basic-reloc` · `repack-machine` · `unit-test` (**58** files) · `audit-citations`
+`basic-reloc` · `machines` · `unit-test` (**58** files) · `audit-citations`
 (rc 0) · `preflight-check` · `injector-check` · `latch-check` · `dexp5-pin` ·
 `linemax-acceptance` · `lnblank-acceptance REPEAT=2` · `subrom-acceptance` ·
 `subrom-inttest` · `graphics-floor-acceptance` · `graphics-acceptance` · `probe` ·

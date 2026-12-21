@@ -26,7 +26,7 @@ sys.path.insert(0, os.path.join(ROOT, "probes", "lib"))
 import omsx_repl  # noqa: E402
 
 RUN = "KSP_run1.out"
-MACHINES = (("ref", "Philips_VG_8020"), ("zb", "C-BIOS_MSX1_EU_REPACK_NODISK"))
+MACHINES = (("ref", "Philips_VG_8020"), ("zb", "zerobas_MSX1_EU"))
 
 # (keyword, the typed lines after NEW / CLS, what it separates)
 FX = [

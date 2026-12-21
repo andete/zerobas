@@ -9,7 +9,7 @@ our disk ROM's whole MSX-DOS-1 BDOS surface is 0-byte-identical to the stock ora
 but ONLY on the CF-3300 host (`National_CF-3300_ZEROBASDISK`), because a *differential*
 needs a genuine stock reference to diff against, and C-BIOS has none. That left a real
 blind spot: nothing exercised the disk ROM's MSX-DOS boot + BDOS calls on the actual
-**C-BIOS target** (`C-BIOS_MSX1_EU_BASIC_DISK`), the machine we actually ship for. The
+**C-BIOS target** (`zerobas_MSX1_EU_DISK`), the machine we actually ship for. The
 two-interface rule ASSUMED disk-ROM<->main-BIOS is BIOS-agnostic, so CF-3300-only was
 deemed enough for the DOS layer. The `$F340` cold/warm-boot bug
 (tier2-cbios-dosboot-autoexec-f340.md) falsified that assumption: a genuinely
@@ -42,14 +42,14 @@ reaches the anchor and the region reports MISALIGNED here (this gate is also tha
 standing regression guard, alongside disk_probe_lstout_cbios.py).
 
 HEAVY / oracle-dependent: boots openMSX twice per region (both hosts). Needs the installed
-machines (`make machines-oracle` + the C-BIOS+disk machine from
-tools/install-openmsx-machine.py) and a real MSX-DOS 1 disk (msxdos-oracle-disk). Not part
+machines (`make machines` + the C-BIOS+disk machine from
+tools/install_machines.py) and a real MSX-DOS 1 disk (msxdos-oracle-disk). Not part
 of the emulator-free `make unit-test`. Clean-room: our own ROM under two host BIOSes; no
 reference code is decoded (DATA/register capture only, same class as the differential).
 
 Usage:
   python3 probes/disk/disk_bdos_cbios_selfcheck.py [--dos-disk test.dsk]
-        [--cbios-machine C-BIOS_MSX1_EU_BASIC_DISK] [--only BDOSX3] [--list]
+        [--cbios-machine zerobas_MSX1_EU_DISK] [--only BDOSX3] [--list]
 Exit: 0 = every region byte-identical across hosts; 1 = a divergence / build/probe error.
 """
 from __future__ import annotations
@@ -65,7 +65,7 @@ import sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(HERE))
 DEFAULT_DOS_DISK = os.path.expanduser("~/Documents/msx/msx/disks/test.dsk")
-DEFAULT_CBIOS = "C-BIOS_MSX1_EU_BASIC_DISK"
+DEFAULT_CBIOS = "zerobas_MSX1_EU_DISK"
 
 # Reuse the exerciser list + build->plan harvesting from the differential gate, so the
 # two gates can never drift on which exercisers / anchors they cover.

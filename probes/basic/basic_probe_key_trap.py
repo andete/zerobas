@@ -5,7 +5,7 @@
 
 Differential of `ON KEY GOSUB` / `KEY(n) ON|OFF|STOP` against the reference oracle
 Philips VG-8020, alongside the relocated repack build
-(C-BIOS_MSX1_EU_REPACK_DISK, overridable via $ZEROBAS_BASIC_MACHINE). Both carry
+(zerobas_MSX1_EU_DISK, overridable via $ZEROBAS_BASIC_MACHINE). Both carry
 BASIC in ROM, so each case is `-machine <name>` only: one boot per case.
 
 WHAT MAKES T3 DIFFERENT FROM THE T1/T2 GATES, and what the apparatus must do
@@ -87,7 +87,7 @@ if not (os.path.sep in OMSX and os.path.isfile(OMSX)):
     OMSX = "openmsx"
 
 REF_MACHINE = "Philips_VG_8020"
-ZB_MACHINE = os.environ.get("ZEROBAS_BASIC_MACHINE", "C-BIOS_MSX1_EU_REPACK_DISK")
+ZB_MACHINE = os.environ.get("ZEROBAS_BASIC_MACHINE", "zerobas_MSX1_EU_DISK")
 
 CNT, WHO, ERRC, DONE, AUX = 0xD000, 0xD001, 0xD002, 0xD003, 0xD004
 

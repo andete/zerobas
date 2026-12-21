@@ -76,7 +76,7 @@ from omsx_run import find_omsx                       # noqa: E402
 import omsx_preflight                                # noqa: E402
 import omsx_repl as R                                # noqa: E402
 
-MACHINE = "C-BIOS_MSX1_EU_REPACK_DISK"
+MACHINE = "zerobas_MSX1_EU_DISK"
 CHGET_ENTRY = 0x009F                 # published MSX BIOS jump table
 CHSNS_ENTRY = 0x009C                 # where the REPL now waits
 # chsns = ei (1) + push hl (1) -> its latch pair. CHSNS answers A = PUTPNT - GETPNT,
@@ -359,7 +359,7 @@ def address(entry: int = CHGET_ENTRY, wait_off: int = WAIT_OFF,
     got = _run(R.key_proc(), None, "CLS", entry, wait_off)  # locate only
     if not got:
         raise SystemExit("latch-check: CANNOT JUDGE -- no output from openMSX "
-                         f"(machine {MACHINE} missing? run `make repack-machine`)")
+                         f"(machine {MACHINE} missing? run `make machines`)")
     if got.get("entry") != "195":                 # $C3 = jp
         raise SystemExit(f"latch-check: CANNOT JUDGE -- {entry:#06x} holds "
                          f"opcode {got.get('entry')}, not a `jp`")

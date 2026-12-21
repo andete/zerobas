@@ -113,10 +113,10 @@ RAM. Fall back to Option B if page-0 is too tight.
 ## 5. Test plan (Definition of Done)
 
 1. **The clean repro sweep goes GREEN across the whole band.** Repack-only `defs N,0` at `ier_done`
-   (inside `IF ROM_BASE < $4000`), oracle `make diskbasic-acceptance-repack ONLY=FILES`. Pre-fix:
+   (inside `IF ROM_BASE < $4000`), oracle `make diskbasic-acceptance ONLY=FILES`. Pre-fix:
    N∈[4,135] FAIL. Post-fix: **all N (0…150) PASS**. This is the load-bearing gate — a green build
    at N=0 alone is NOT sufficient (the whole arc's recurring lesson).
-2. `make diskbasic-acceptance-repack` (full 34) and `make string-acceptance` GREEN at N=0 **and** at
+2. `make diskbasic-acceptance` (full 34) and `make string-acceptance` GREEN at N=0 **and** at
    a mid-band N (e.g. 74) — proving the guard, not luck, fixes it.
 3. `make unit-test` GREEN (host Z80 layer).
 4. **PLAY still works:** an audio trace case (existing `play-trace-acceptance`) confirms byte-identical

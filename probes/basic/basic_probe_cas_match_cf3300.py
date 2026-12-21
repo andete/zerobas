@@ -28,7 +28,7 @@ Bonus observed: an absent name loads nothing (the CF-3300 does real name-matchin
 so Tier-3 aligns us TOWARD the oracle); and LOAD"CAS:" is a no-op on MSX1 stock
 (CLOAD is the working stock cassette-load verb).
 
-Prerequisites: `make machines-oracle` (installs National_CF-3300 with YOUR own
+Prerequisites: `make machines` (installs National_CF-3300 with YOUR own
 CF-3300 reference BIOS in ~/.openMSX/share/systemroms). Oracle-dependent + HEAVY;
 NOT part of the emulator-free unit-test. Fixtures are named by unique index, NOT
 by the case-varying tape name — macOS's case-insensitive FS silently merges

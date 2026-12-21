@@ -41,7 +41,7 @@ sys.path.insert(0, os.path.join(REPO, "probes", "lib"))
 import omsx_repl  # noqa: E402
 
 REF = "Philips_VG_8020"
-OURS = ("C-BIOS_MSX1_EU_REPACK_NODISK", "C-BIOS_MSX1_EU_REPACK_DISK")
+OURS = ("zerobas_MSX1_EU", "zerobas_MSX1_EU_DISK")
 CUR = ('510 T$=T$+MID$(STR$(PEEK(&HFCB7)+256*PEEK(&HFCB8)),2)+","+'
        'MID$(STR$(PEEK(&HFCB9)+256*PEEK(&HFCBA)),2)+" ":RETURN')
 OUT = ['70 SCREEN 0:PRINT"<";T$;">":END', '90 SCREEN 0:PRINT"<E";ERR;ERL;">":END']

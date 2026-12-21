@@ -33,7 +33,7 @@ engine) and reports one PASS/FAIL:
 
 Together: the keywords crunch like a real MSX ROM *and* execute correctly on the
 build we actually ship. Heavy + oracle-dependent (boots openMSX, needs the repack
-machine from `make repack-machine` and your VG-8020 reference ROM); NOT part of the
+machine from `make machines` and your VG-8020 reference ROM); NOT part of the
 emulator-free `unit-test`. Driven by the Makefile `string-acceptance` target.
 
     python3 probes/basic/string_acceptance.py
@@ -58,7 +58,7 @@ STRCMP = os.path.join(HERE, "basic_probe_str_cmp.py")
 STRFN = os.path.join(HERE, "basic_probe_str_fn.py")
 INKEY = os.path.join(HERE, "basic_probe_inkey.py")
 MIDSTMT = os.path.join(HERE, "basic_probe_mid_stmt.py")
-REPACK_MACHINE = "C-BIOS_MSX1_EU_REPACK_DISK"
+REPACK_MACHINE = "zerobas_MSX1_EU_DISK"
 REF_MACHINE = "Philips_VG_8020"
 
 

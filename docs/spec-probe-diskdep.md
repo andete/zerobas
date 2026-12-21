@@ -65,7 +65,7 @@ would have been visible from the return code.
   `build/zerobas-main-eu.rom` and `build/disk.rom`, not the disk. They refused
   because the **ROMs** were missing. Two of sixteen readings were void, and the
   tally would have been 16/16 either way. The whole roster was re-run after
-  `make repack-machine`; only then did `msgexact` show its actual mechanism (a
+  `make machines`; only then did `msgexact` show its actual mechanism (a
   copy traceback).
 * **`diskbasic_acceptance` refused three times before it measured anything** —
   once for a missing `--machine`, once for a missing `--expect-build`, once

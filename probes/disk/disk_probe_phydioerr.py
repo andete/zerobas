@@ -34,7 +34,7 @@ import omsx_repl  # noqa: E402
 import probe_tmp  # noqa: E402
 
 REF = "National_CF-3300"
-OURS = os.environ.get("ZEROBAS_BASIC_MACHINE", "C-BIOS_MSX1_EU_REPACK_DISK")
+OURS = os.environ.get("ZEROBAS_BASIC_MACHINE", "zerobas_MSX1_EU_DISK")
 PHYDIO = 0x0144
 FIXTURE = os.path.join(REPO, "disk", "test720.dsk")
 # name -> (write?, sector, disk: "rw" / "ro" / None)

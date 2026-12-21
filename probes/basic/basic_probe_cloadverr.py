@@ -31,7 +31,7 @@ import probe_refcache                       # noqa: E402  D-REFBYPASS: the refer
 
 OMSX = omsx_preflight.find_omsx()
 TXTBASE, WITNESS = 0x8001, 0xD0FF
-MACHINES = (("VG", "Philips_VG_8020"), ("ZB", "C-BIOS_MSX1_EU_REPACK_DISK"))
+MACHINES = (("VG", "Philips_VG_8020"), ("ZB", "zerobas_MSX1_EU_DISK"))
 KEYS = [(6.0, f"10 POKE&H{WITNESS:04X},&H98"), (9.0, "\r"),          # memory POKEs $98
         (12.0, "CLOAD?"), (14.0, "\r"), (34.0, 'PRINT "E";ERR'), (36.0, "\r")]
 

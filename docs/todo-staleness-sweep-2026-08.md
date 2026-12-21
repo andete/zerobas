@@ -74,7 +74,7 @@ where the reference swaps"*). It has the right shape and it is stale (§3.7).
 
 ## 2. Apparatus
 
-* `rm -rf build && make repack-machine` from clean. **All four ROM hashes reproduce
+* `rm -rf build && make machines` from clean. **All four ROM hashes reproduce
   `e2810c6` exactly** — `basic-reloc 06a235e1`, `sub accce5a1`, `disk 2c630d3d`,
   `zerobas-main-eu a7ede5ed` — so every reading below is of the shipped tree and
   not of a stale or half-built one.
@@ -87,7 +87,7 @@ where the reference swaps"*). It has the right shape and it is stale (§3.7).
   |---|---|---|---|---|---|
   | `vg8020` | `Philips_VG_8020` | 8.0 | 2.5 | `NEW`,`CLS` | — (diskless) |
   | `cf3300` | `National_CF-3300` | 14.0 | 4.5 | ``,`SCREEN 0`,`NEW`,`CLS` | fresh /tmp copy of `disk/test720.dsk` |
-  | `zb` | `C-BIOS_MSX1_EU_REPACK_DISK` | 8.0 | 2.5 | `NEW`,`CLS` | likewise |
+  | `zb` | `zerobas_MSX1_EU_DISK` | 8.0 | 2.5 | `NEW`,`CLS` | likewise |
 
 * **Boot-per-case throughout.** Several rows resize the string pool or lower HIMEM
   (`CLEAR n,himem`), which persists and would decide the next case's reading.

@@ -530,7 +530,7 @@ wall-assertion-check:
 # the flood went 29.742824 (2026-08-25) -> 30.922748, +4.0%, with nothing
 # watching. ~13 s; the mark stopwatch is exact and repeats bit-identically, which
 # is what makes a 3% margin legitimate rather than optimistic.
-perf-pin-check: repack-machine
+perf-pin-check: machines
 	python3 tools/check_perf_pins.py
 
 # --- D-RAMCLAIM: a RAM free-space claim may not contain a NAME ----------------
@@ -667,7 +667,7 @@ needle-case-check:
 # 🔴 c.fits IS NOT DECORATION: a one-sided invariant is trivially satisfied by a
 # machine that stores NOTHING, so a bound that over-refused would read green
 # without it. ~4 boots.
-txtceil-acceptance: repack-machine
+txtceil-acceptance: machines
 	python3 probes/basic/basic_probe_txtceil.py --gate $(if $(ONLY),--only '$(ONLY)',)
 
 # --- WALL LITERALS OUTSIDE TODO.md (docs/spec-wall-literals.md, D-WALLIT) -----
@@ -676,7 +676,7 @@ txtceil-acceptance: repack-machine
 # instead, and nobody reads it -- that is how `LOW_CEILING = 0x3FE5` sat 65 B
 # stale under a comment naming the label the build measures (D-DUPSPAN2 §5.2).
 # Needs the sym files, so it depends on the build; without them it SKIPS loudly.
-wall-literal-check: repack-machine
+wall-literal-check: machines
 	python3 tools/check_wall_literals.py
 
 # --- HOOK-EQUATE AGREEMENT gate (D-DSKOHOOK) ---------------------------------
@@ -715,17 +715,16 @@ diskdep-selftest:
 # --- The merged main ROM ---------------------------------------------------------
 # The 32 KB slot-0 main ROM: one assembly of C-BIOS's source (cbios/) with BASIC included
 # (cbios/src/main_msx1_eu_basic.asm, tools/build_main.py).
-# CBIOS (an upstream C-BIOS checkout) is still read by the C-BIOS comparison targets below
-# (the CBIOS2_* machines, z80flow's contract diff); the main ROM does not use it.
+# CBIOS (an upstream C-BIOS checkout) is read only by z80flow's contract diff; nothing else builds from it.
 CBIOS ?= ~/projects/cbios
 CBIOS_SRC  := $(shell git ls-files cbios/src cbios/Makefile 2>/dev/null)
-# Real file rule so `repack-machine` (and every *-acceptance gate that depends on
+# Real file rule so `machines` (and every *-acceptance gate that depends on
 # it) rebuilds the merged main ROM when any BASIC or C-BIOS source changes.
 $(MAIN_ROM): $(SRC) $(DEPS) $(CBIOS_SRC) tools/build_main.py | $(BUILD)
 	PASMO="$(PASMO)" PASMOFLAGS="$(PASMOFLAGS)" python3 tools/build_main.py --main
-repack-main: $(MAIN_ROM)
-repack-boot: repack-main $(SUB_ROM)
-	python3 probes/basic/basic_probe_repack_boot.py
+# The product machine boots to the ZB prompt and runs a statement.
+boot-check: machines
+	python3 probes/basic/basic_probe_boot.py
 
 # --- RETIRED: the slot-0 page-1 BASIC patch (lean build/basic.rom into stock C-BIOS) ---
 # zerobas-msx1.ips/.bps were the shipped BASIC deliverable until 2026-07-29. They carried
@@ -742,20 +741,27 @@ DISK_EXT_DIR := $(BUILD)/disk-ext
 disk-ext: $(DISK_ROM) tools/make_disk_extension.py
 	python3 tools/make_disk_extension.py $(DISK_ROM) $(DISK_EXT_DIR)
 
-# --- openMSX machine configs (INSTALL, not a portable build output) ------------
-# Generate the release machines into your openMSX user dir: an EU _BASIC (the merged
-# main ROM, build/zerobas-main-eu.rom) and _BASIC_DISK (+ zerobas-disk
-# in slot 3-1), each with zerobas-sub in slot 3-2.
-# The _ZEROBASDISK provider-oracle is a TEST machine, kept out of the release set
-# (see machines-oracle). Configs embed absolute paths, so this is install-local.
-#
-machines: $(MAIN_ROM) $(DISK_ROM) $(SUB_ROM)
-	python3 tools/install-openmsx-machine.py --main-rom $(MAIN_ROM) --disk-rom $(DISK_ROM) --sub-rom $(SUB_ROM)
+# --- openMSX machines (docs/variants.md) ----------------------------------------
+# Every variant, one installer: the product (zerobas_MSX1_EU, zerobas_MSX1_EU_DISK), C-BIOS staging
+# (zerobas_CBIOS_<GEN>[_<REGION>][_DISK], C-BIOS's 12 main ROMs built from cbios/), the CF-3300 rig and the
+# zerobas-disk extension. A stamp: it reinstalls when a ROM or the installer changes.
+MACHINE_DISK   := zerobas_MSX1_EU_DISK
+MACHINE_NODISK := zerobas_MSX1_EU
+CBIOS_ROMS := $(addprefix cbios/derived/bin/,$(shell python3 -c "import sys; sys.path.insert(0, 'tools'); \
+                import install_machines as m; print(' '.join(m.CBIOS_ROMS))"))
+$(BUILD)/cbios-roms.stamp: $(CBIOS_SRC) | $(BUILD)
+	$(MAKE) -C cbios PASMO="$(PASMO)" $(CBIOS_ROMS:cbios/%=%)
+	@touch $@
+machines: $(BUILD)/machines.stamp
+$(BUILD)/machines.stamp: $(MAIN_ROM) $(DISK_ROM) $(SUB_ROM) $(BUILD)/cbios-roms.stamp tools/install_machines.py \
+                         tools/openmsx_paths.py
+	python3 tools/install_machines.py
+	@touch $@
 
 # --- the openMSX download (Joost, 2026-10-13) -----------------------------------
 # "the primary use is with openMSX": a ready-to-unzip package with the
 # READY-MADE main ROM ("using the ready made Rom makes more sense") and the GATED
-# machine definition (tools/install-repack-machine.py), ROMs by relative path.
+# machine definitions (tools/install_machines.py), ROMs by relative path.
 # `dist` writes build/dist/ and build/zerobas-openmsx.zip (CI publishes the zip
 # on the rolling `nightly` release); `install-openmsx` also copies it into
 # openMSX's user folder -- QUICKSTART.md's build-it-yourself path.
@@ -764,12 +770,6 @@ dist: all $(MAIN_ROM) $(DISK_TEST_DSK)
 
 install-openmsx: all $(MAIN_ROM) $(DISK_TEST_DSK)
 	python3 tools/make_dist.py --install $(if $(LOGO),--logo $(LOGO),)
-
-# Test-only: also write the Tier-1 provider-oracle machine (real CF-3300 BIOS +
-# zerobas-disk swapped into slot 3-1). Not a user-facing release config.
-machines-oracle: $(DISK_ROM) $(SUB_ROM)
-	python3 tools/install-openmsx-machine.py --disk-rom $(DISK_ROM) --sub-rom $(SUB_ROM) \
-	  --real-bios-disk
 
 # Build everything portable, then install the openMSX machine configs.
 install: all machines
@@ -809,7 +809,7 @@ coverage:
 
 # Heavy openMSX oracle probes (the reproduction half of the mission; see
 # probes/README.md). Unlike unit-test these BOOT openMSX and need the installed
-# machines (`make machines-oracle`) plus YOUR own reference ROMs (VG-8020,
+# machines (`make machines`) plus YOUR own reference ROMs (VG-8020,
 # CF-3300) — those are never shipped. `probe` smoke-runs one probe per component.
 # Both zerobas-side probes name their machine here rather than defaulting to one: no probe
 # picks the build under test any more (docs/archive/spec-lean-retire-s1-explicit-machine.md).
@@ -821,44 +821,43 @@ coverage:
 # comparison -- C-BIOS + TMS9929A vs the VG-8020 -- which is the same footing the other
 # 61 probes in probes/basic/ already stand on, but IS a real reduction in control. This
 # is a smoke target; the verb's locked coverage lives in tests/ and the acceptance gates.
-probe: $(DISK_ROM) $(DISK_TEST_DSK) repack-machine
+probe: $(DISK_ROM) $(DISK_TEST_DSK) machines
 	cp $(DISK_TEST_DSK) /tmp/zerobas-probe.dsk
 	python3 probes/disk/disk_probe_dskio.py --dsk /tmp/zerobas-probe.dsk \
-	        --our-machine $(REPACK_MACHINE)
-	python3 probes/basic/basic_probe_print.py --zb-machine $(REPACK_MACHINE)
+	        --our-machine $(MACHINE_DISK)
+	python3 probes/basic/basic_probe_print.py --zb-machine $(MACHINE_DISK)
 	python3 probes/tape/bios_probe_tapwrite.py --out /tmp/zerobas-tapwrite.rom
 	@echo "probe smoke OK (disk + basic + tape)"
 
 # Standing BDOS acceptance gate: replays the BDOSX/2/3/0 exercisers and asserts
 # each still converges 0-byte-identical to the stock oracle (turns the one-shot
 # M19-M26 differentials into a re-runnable regression gate). HEAVY + oracle-
-# dependent like `probe` (needs `make machines-oracle` + your CF-3300 reference
+# dependent like `probe` (needs `make machines` + your CF-3300 reference
 # ROMs); NOT part of the emulator-free `unit-test`. `make bdos-acceptance ONLY=BDOSX3`
 # scopes it to one exerciser.
-# D-DISKCONTRACT gap 1 (2026-11-17): "ours" is the SHIPPED machine ($(REPACK_MACHINE)): the
+# D-DISKCONTRACT gap 1 (2026-11-17): "ours" is the SHIPPED machine ($(MACHINE_DISK)): the
 # probes' default host is our disk.rom under the CF-3300's own BIOS (omsx_session.py's
 # OURS_MACHINE), so the C-BIOS seams were never compared. Measured first: 25 / 25 converge
 # there (evidence/DKC_bdos_cbios.out). The CF-3300-host run stays as bdos-cfhost-acceptance
 # (the disk ROM as a cartridge under a real MSX's BIOS).
-bdos-acceptance: $(DISK_ROM) repack-machine
-	ZEROBAS_OURS_MACHINE=$(REPACK_MACHINE) python3 probes/disk/disk_bdos_acceptance.py $(if $(ONLY),--only '$(ONLY)',)
+bdos-acceptance: $(DISK_ROM) machines
+	ZEROBAS_OURS_MACHINE=$(MACHINE_DISK) python3 probes/disk/disk_bdos_acceptance.py $(if $(ONLY),--only '$(ONLY)',)
 
 # --- bdos-nobasic-acceptance: bdos-acceptance with OURS = the C-BIOS port's host, NO BASIC (D-DISKCONTRACT gap 1) ---
-# The pinned CBIOS2_CUR_MSX1_EU_NOBASIC_DISK (tools/cbios-nobasic.pin) with THIS tree's disk ROM: every BDOS exerciser's
+# zerobas_CBIOS_MSX1_EU_DISK (C-BIOS from cbios/, no BASIC) with THIS tree's disk ROM: every BDOS exerciser's
 # result diffed against the CF-3300 there, as bdos-acceptance does on the zerobas-BASIC host. Needs the DOS disk, so
 # it is in tests/morning-local.txt: the morning run runs it live.
-bdos-nobasic-acceptance: $(DISK_ROM)
-	python3 tools/install_cbios_msx2.py --pinned --variants MSX1_EU
-	ZEROBAS_OURS_MACHINE=CBIOS2_CUR_MSX1_EU_NOBASIC_DISK python3 probes/disk/disk_bdos_acceptance.py $(if $(ONLY),--only '$(ONLY)',)
+bdos-nobasic-acceptance: $(DISK_ROM) machines
+	ZEROBAS_OURS_MACHINE=zerobas_CBIOS_MSX1_EU_DISK python3 probes/disk/disk_bdos_acceptance.py $(if $(ONLY),--only '$(ONLY)',)
 
 # --- phydioerr-acceptance: PHYDIO's DSKIO error paths and a write vs the CF-3300 (D-DISKCONTRACT gaps 2 / 3) ---
-phydioerr-acceptance: repack-machine $(DISK_TEST_DSK)
-	ZEROBAS_BASIC_MACHINE=$(REPACK_MACHINE) python3 -u probes/disk/disk_probe_phydioerr.py
+phydioerr-acceptance: machines $(DISK_TEST_DSK)
+	ZEROBAS_BASIC_MACHINE=$(MACHINE_DISK) python3 -u probes/disk/disk_probe_phydioerr.py
 
 # --- bdosf37d-acceptance: the BDOS through $F37D (a ROM program's entry) vs the CF-3300 (D-DISKCONTRACT gap 4) ---
-bdosf37d-acceptance: repack-machine
-	ZEROBAS_BASIC_MACHINE=$(REPACK_MACHINE) python3 -u probes/disk/bdosf37d_acceptance.py
-	ZB_GEOMETRY=360 ZEROBAS_BASIC_MACHINE=$(REPACK_MACHINE) python3 -u probes/disk/bdosf37d_acceptance.py   # 1DD, media $F8 (gap 13)
+bdosf37d-acceptance: machines
+	ZEROBAS_BASIC_MACHINE=$(MACHINE_DISK) python3 -u probes/disk/bdosf37d_acceptance.py
+	ZB_GEOMETRY=360 ZEROBAS_BASIC_MACHINE=$(MACHINE_DISK) python3 -u probes/disk/bdosf37d_acceptance.py   # 1DD, media $F8 (gap 13)
 
 bdos-cfhost-acceptance: $(DISK_ROM)
 	python3 probes/disk/disk_bdos_acceptance.py $(if $(ONLY),--only '$(ONLY)',)
@@ -867,8 +866,8 @@ bdos-cfhost-acceptance: $(DISK_ROM)
 # the boot CODE is our own loader) and the disk it makes works -- MSX-DOS's BDOS writes
 # a record to it and reads it back, both machines. CHOICES=1,4 for a short run (choice
 # 4 takes the CF-3300 ~3 minutes).
-dskfmt-acceptance: repack-machine
-	ZEROBAS_OURS_MACHINE=$(REPACK_MACHINE) python3 probes/disk/dskfmt_acceptance.py $(if $(CHOICES),--choices '$(CHOICES)',)
+dskfmt-acceptance: machines
+	ZEROBAS_OURS_MACHINE=$(MACHINE_DISK) python3 probes/disk/dskfmt_acceptance.py $(if $(CHOICES),--choices '$(CHOICES)',)
 
 # --- bdosunop-acceptance: FCLOSE / SEQREAD of an FCB never opened (D-BDOSUNOP) ---
 # The CF-3300 closes only an FCB whose root index holds an entry with its NAME
@@ -876,7 +875,7 @@ dskfmt-acceptance: repack-machine
 # and no file is open for write after a cold boot. Ours zeroed AUTOEXEC.BAS's
 # cluster and size when a never-opened FCB was closed. CF-3300 vs ours: every
 # A, every FCB afterwards and root entries 0..1 of the disk.
-bdosunop-acceptance: repack-machine $(DISK_TEST_DSK)
+bdosunop-acceptance: machines $(DISK_TEST_DSK)
 	python3 -u probes/disk/bdosunop_acceptance.py
 
 # --- fmtdos-acceptance: D-DSKFMT from MSX-DOS (D-FMTFILL) ---------------------
@@ -885,13 +884,13 @@ bdosunop-acceptance: repack-machine $(DISK_TEST_DSK)
 # both (outside the boot code): the BPB, FATs, root, logical 0..13 zeroed and
 # every data sector $40. Needs the DOS disk (as bdos-acceptance); CHOICES=1,4
 # by default. It is in tests/morning-local.txt: the morning run runs it live.
-fmtdos-acceptance: repack-machine $(DISK_TEST_DSK)
-	ZEROBAS_OURS_MACHINE=$(REPACK_MACHINE) python3 -u probes/disk/fmtdos_acceptance.py $(if $(CHOICES),--choices '$(CHOICES)',)
+fmtdos-acceptance: machines $(DISK_TEST_DSK)
+	ZEROBAS_OURS_MACHINE=$(MACHINE_DISK) python3 -u probes/disk/fmtdos_acceptance.py $(if $(CHOICES),--choices '$(CHOICES)',)
 
 # Standing Disk-BASIC acceptance gate: the BASIC-side counterpart of bdos-acceptance.
 # Replays the self-asserting disk_probe_* differentials over the Disk-BASIC verb
 # surface (FILES/OPEN/FIELD/GET/PUT/SAVE/LOAD/...) and asserts each still converges to
-# the oracle. HEAVY + oracle-dependent (needs `make machines-oracle` + the seed image
+# the oracle. HEAVY + oracle-dependent (needs `make machines` + the seed image
 # + your CF-3300 reference ROMs); NOT part of the emulator-free `unit-test`. Scope with
 # `make diskbasic-acceptance ONLY=FIELD`. See docs/archive/disk/diskbasic-acceptance-spec.md.
 #
@@ -901,57 +900,13 @@ fmtdos-acceptance: repack-machine $(DISK_TEST_DSK)
 # rather than by the caller. Now the gate states its subject, and --expect-build makes
 # the runner REFUSE to run if the named machine is not that build.
 #
-# ⚠️ THIS GATE MEASURES THE REPACK BUILD since 2026-07-29 (S2 of RETIRE THE LEAN 16 KB
-# CART, docs/archive/spec-lean-retire-s2-switch.md). It used to run the SAME 34-probe corpus on
-# the lean 16 KB basic.rom, with `diskbasic-acceptance-repack` as its repack twin; zerobas
-# no longer builds or ships lean, so the twin IS the gate now and the lean column is gone.
-# No coverage was lost -- all 34 already passed on repack (S1 §5). The alias below keeps
-# the old target name working for one arc.
+# The runner refuses to start if the machine does not resolve or is not the --expect-build named here.
 #
-# The merged repack ROM (build/zerobas-main-eu.rom — relocated BASIC $2781-$7FFF,
-# STRMAX=64, concat-aware str_eval, relocated kwtable) runs against the SAME CF-3300
-# oracle. Mechanism: an EXTRA machine file (repack-machine) plus the probes' MANDATORY
-# machine name — every probe's zerobas-BASIC machine reads $ZEROBAS_BASIC_MACHINE and has
-# no fallback, so naming it here points the whole corpus at the repack machine while the
-# CF-3300 oracle side is untouched. The runner refuses to start (vacuity guards
-# §3.1.3-§3.1.6) if the machine does not resolve, is not a zerobas machine, is not the
-# --expect-build named here, or if any registry probe fails to honour the env var.
-#
-# ⚠️ `--expect-build lean` and the runner's `lean` classification are DELIBERATELY KEPT
-# (probes/disk/diskbasic_acceptance.py §3.1.4/§3.1.5) even though nothing passes them any
-# more. They are what makes "this gate got pointed back at a lean machine" a loud death.
-# Deleting the classification because lean retired would delete the guard that PROVES it
-# retired -- and a machine named *_BASIC_DISK still resolves on any dev box that ran
-# `make machines` before this change.
-#
-# `repack-machine` is a prerequisite so a basic/ edit rebuilds the merged ROM and
-# reinstalls the config first.
-#
-# There is deliberately NO bdos-acceptance-repack: the BDOS gate exercises the disk ROM
-# (build/disk.rom) under the real CF-3300 BIOS — the string-engine arc does not touch the
-# disk ROM, so BDOS behaviour was identical across the lean and repack BASIC builds.
-REPACK_MACHINE  := C-BIOS_MSX1_EU_REPACK_DISK
-# ⏱ B5 (2026-11-25, gate_time_review): A STAMP, NOT A RE-RUN. `repack-machine` names no file, so each of the ~246
-# units that depend on it re-ran the installer twice (two python starts, two machine-XML re-publishes). The stamp
-# re-installs when a ROM or the installer changes; the battery's `rm -rf build` clears it, and a probe's preflight
-# still refuses a machine whose ROM is not the build's.
-repack-machine: $(BUILD)/repack-machine.stamp
+# There is no BDOS twin: the BDOS gate exercises the disk ROM under the real CF-3300 BIOS.
 
-$(BUILD)/repack-machine.stamp: $(MAIN_ROM) $(DISK_ROM) $(SUB_ROM) tools/install-repack-machine.py \
-                               tools/openmsx_paths.py
-	python3 tools/install-repack-machine.py --merged $(MAIN_ROM) --disk-rom $(DISK_ROM) \
-	  --sub-rom $(SUB_ROM)
-	python3 tools/install-repack-machine.py --merged $(MAIN_ROM) --sub-rom $(SUB_ROM) \
-	  --no-disk
-	@touch $@
-
-# --- the DISKLESS target (Joost, 2026-09-03) --------------------------------
-# "it should also be possible to ship zerobas without a disk ROM ... any disk
-# related thing should be validated on both". C-BIOS_MSX1_EU_REPACK_NODISK is the
-# same merged main ROM and sub-ROM with slot 3-1 EMPTY -- the hardware shape of
-# the Philips VG-8020 oracle -- so `nodisk-acceptance` can score a diskless
-# zerobas against the machine it is meant to be faithful to. It is installed by
-# `repack-machine` above so no probe can ever run against a stale copy of it.
+# --- the diskless target ------------------------------------------------------
+# $(MACHINE_NODISK) is the product without a disk ROM: the hardware shape of the Philips VG-8020
+# reference, so `nodisk-acceptance` scores a diskless zerobas against the machine it is meant to match.
 # D-PUGATE: the PRINT USING format-specifier surface, 67 rows with an oracle.
 # ⚠️ THIS ONE SCORES ZEROBAS AGAINST PINNED REFERENCE ANSWERS rather than
 # re-booting both references: with the refcache off that would be ~140 extra
@@ -968,10 +923,10 @@ $(BUILD)/repack-machine.stamp: $(MAIN_ROM) $(DISK_ROM) $(SUB_ROM) tools/install-
 # target whose oracle (VG-8020) has no drive either.
 # D-NAMEGATE: the NAME operand rows, with their FACES pinned. $(DISK_TEST_DSK)
 # because it drives a scratch copy of test720.dsk.
-namegate-acceptance: repack-machine $(DISK_TEST_DSK)
+namegate-acceptance: machines $(DISK_TEST_DSK)
 	python3 probes/basic/basic_probe_namegate.py
 
-nameord-acceptance: repack-machine
+nameord-acceptance: machines
 	python3 probes/basic/basic_probe_namend.py
 
 # --- D-ASCIIDIGIT: the ASCII-digit evaluator gap, held on TWO verbs -----------
@@ -991,22 +946,22 @@ nameord-acceptance: repack-machine
 # tells you to delete the pin, which is the only way a closed divergence cannot
 # rot into a silently-carried one. ONE REFERENCE (Disk BASIC; a diskless VG-8020
 # cannot express these verbs). Repack-only; oracle-dependent.
-asciidigit-acceptance: repack-machine $(DISK_TEST_DSK)
+asciidigit-acceptance: machines $(DISK_TEST_DSK)
 	python3 probes/basic/basic_probe_asciidigit.py --gate
 
-catterm-acceptance: repack-machine
+catterm-acceptance: machines
 	python3 probes/basic/basic_probe_catterm.py
 
 # ⚠️ $(DISK_TEST_DSK): catusr imports basic_probe_runtail, which names the image.
 # diskdep-check found this the moment the probe became a make target -- as a
 # scratchpad file the dependency was real and invisible.
-catusr-acceptance: repack-machine $(DISK_TEST_DSK)
+catusr-acceptance: machines $(DISK_TEST_DSK)
 	python3 probes/basic/basic_probe_catusr.py
 
-pusing-acceptance: repack-machine
+pusing-acceptance: machines
 	python3 probes/basic/basic_probe_pusing.py --gate
 
-nodisk-acceptance: repack-machine
+nodisk-acceptance: machines
 	python3 probes/basic/basic_probe_nodisk.py --gate
 
 # D-FOREIGNBASIC (2026-12-04): zerobas's disk ROM under the VG-8020's OWN BASIC, screen for screen against the
@@ -1019,20 +974,16 @@ foreignbasic-acceptance: $(DISK_ROM) $(DISK_TEST_DSK)
 # The Disk-BASIC verbs, every one but the two that boot the MSX-DOS disk; their CF-3300 answers are
 # recorded in tests/recorded/, so this runs on GitHub. ONLY= picks verbs and then nothing is left out.
 DISKBASIC_DOS_VERBS := GET(RDBLK),PUT(WRBLK)
-diskbasic-acceptance: $(DISK_ROM) $(DISK_TEST_DSK) repack-machine
+diskbasic-acceptance: $(DISK_ROM) $(DISK_TEST_DSK) machines
 	python3 probes/disk/diskbasic_acceptance.py \
-	        --machine $(REPACK_MACHINE) --expect-build repack \
+	        --machine $(MACHINE_DISK) --expect-build repack \
 	        $(if $(ONLY),--only '$(ONLY)',--skip '$(DISKBASIC_DOS_VERBS)')
 
 # The two Disk-BASIC verbs whose round trip boots the MSX-DOS disk (BDOS RDBLK / WRBLK), on both machines:
 # local until that disk can be public.
-diskbasic-dos-acceptance: $(DISK_ROM) $(DISK_TEST_DSK) repack-machine
+diskbasic-dos-acceptance: $(DISK_ROM) $(DISK_TEST_DSK) machines
 	python3 probes/disk/diskbasic_acceptance.py \
-	        --machine $(REPACK_MACHINE) --expect-build repack --only '$(DISKBASIC_DOS_VERBS)'
-
-# Deprecated alias, kept for one arc so existing docs/muscle memory keep working.
-# The lean column it used to be distinguished from no longer exists.
-diskbasic-acceptance-repack: diskbasic-acceptance
+	        --machine $(MACHINE_DISK) --expect-build repack --only '$(DISKBASIC_DOS_VERBS)'
 
 # --- FAT-primitive ERROR-disposition gate (the half diskbasic-acceptance misses) --
 # The 34 verbs above are oracle differentials over the SUCCESS path. They stay
@@ -1046,19 +997,14 @@ diskbasic-acceptance-repack: diskbasic-acceptance
 # `load error` on purpose: that wording is a DOCUMENTED divergence from the
 # reference's "File not found", so an oracle differential here would fail on the
 # divergence instead of on the disposition under test.
-fat-error-acceptance: $(DISK_ROM) repack-machine $(DISK_TEST_DSK)
+fat-error-acceptance: $(DISK_ROM) machines $(DISK_TEST_DSK)
 	python3 probes/disk/disk_probe_fat_error_disposition.py \
-	        --machine $(REPACK_MACHINE)
+	        --machine $(MACHINE_DISK)
 
-# --- Standing sub-ROM boot gate (zerobas-sub arc, S2a) -------------------------
-# Proves the built-in sub-ROM's discovery + two-page CALSLT ABI end-to-end with
-# NO main-ROM change (the main-ROM boot-scan + dispatch land in the eviction
-# session, S2b). Boots a minimal C-BIOS MSX1 with slot 3 expanded (3-0 = RAM,
-# 3-2 = build/sub.rom), injects a 44-byte stub, and CALSLTs each page's entry
-# ($0010 page 0 -> tag $C0, $4010 page 1 -> tag $C1). HEAVY (boots openMSX) but
-# needs only openMSX's bundled C-BIOS ROMs -- NOT the merged main ROM, reference
-# ROMs, or a disk image. NOT part of the emulator-free `unit-test`.
-subrom-acceptance: $(SUB_ROM)
+# --- subrom-acceptance: the sub-ROM's two-page CALSLT ABI ------------------------
+# Boots zerobas_MSX1_EU (3-0 = RAM, 3-2 = build/sub.rom), injects a 44-byte stub, and CALSLTs each page's entry
+# (page 0 -> tag $C0, $4010 page 1 -> tag $C1). Boots openMSX; needs no reference ROM or disk image.
+subrom-acceptance: machines
 	python3 probes/basic/basic_probe_subrom_boot.py
 
 # --- Interrupt-trampoline gate (subrom trampoline slice) -----------------------
@@ -1066,9 +1012,9 @@ subrom-acceptance: $(SUB_ROM)
 # the page-0 interrupt path (sub/sub.asm sub_isr -> CLPRIM -> sub_isr_main; D-SCANRSAVE), then the
 # probe CALSLTs the self-test tenant (index 3), which spins under EI and returns the
 # JIFFY delta serviced through the sub-ROM's own $0038. Asserts delta >= 1. Depends
-# on repack-machine (the C-BIOS_MSX1_EU_REPACK_DISK machine with the sub-ROM in 3-2).
+# on machines (the zerobas_MSX1_EU_DISK machine with the sub-ROM in 3-2).
 # docs/spec-basic-subrom-trampoline.md.
-subrom-inttest: repack-machine
+subrom-inttest: machines
 	python3 probes/basic/basic_probe_subrom_inttest.py
 
 # --- Graphics G1 floor gate (graphics arc, docs/spec-basic-graphics-g1.md) -----
@@ -1079,7 +1025,7 @@ subrom-inttest: repack-machine
 # (interrupts serviced mid-draw) AND mismatch=0 (the address-latch race is closed).
 # The teeth check `make graphics-floor-teeth` rebuilds the sub-ROM with the guard
 # stripped (GFX_UNGUARDED = 1, an edited equates.inc -- D-PASMO053) and asserts the gate then FAILs.
-graphics-floor-acceptance: repack-machine
+graphics-floor-acceptance: machines
 	python3 probes/basic/basic_probe_graphics_floor.py
 
 # WIRING FIX (G7, 2026-07-22): this rule used to export ZB_GFX_UNGUARDED=1 and
@@ -1217,7 +1163,7 @@ selftest-check:
 # Five cases: a GREEN control that must print NOTHING, and four forced failures
 # (stall watchdog, abscap backstop, a CRASH, a graceful SIGTERM) that must each
 # be named DIFFERENTLY. ~40 s, needs a quiet host.
-omsx-diag-teeth: repack-machine
+omsx-diag-teeth: machines
 	python3 probes/lib/omsx_missing_teeth.py
 
 graphics-floor-teeth: $(MAIN_ROM) $(DISK_ROM) $(SUB_ROM)
@@ -1231,10 +1177,9 @@ graphics-floor-teeth: $(MAIN_ROM) $(DISK_ROM) $(SUB_ROM)
 	$(PASMO) -I $(BUILD)/unguarded-inc -I sub --bin $(SUB_SRC) $(BUILD)/sub-unguarded.rom
 	python3 tools/pad_rom.py $(BUILD)/sub-unguarded.rom 32768
 	! cmp -s $(BUILD)/sub-unguarded.rom $(SUB_ROM)
-	python3 tools/install-repack-machine.py --merged $(MAIN_ROM) --disk-rom $(DISK_ROM) \
-	  --sub-rom $(BUILD)/sub-unguarded.rom
+	python3 tools/install_machines.py --only $(MACHINE_DISK) --sub-rom $(BUILD)/sub-unguarded.rom
 	python3 probes/basic/basic_probe_graphics_floor.py --expect-fail; st=$$?; \
-	  $(MAKE) --no-print-directory repack-machine >/dev/null; exit $$st
+	  python3 tools/install_machines.py --only $(MACHINE_DISK) >/dev/null; exit $$st
 
 # --- Graphics G2 acceptance (PSET/PRESET/POINT VG-8020 differential) ----------
 # The load-bearing gate for the pixel op (docs/spec-basic-graphics-g2.md §8): draws
@@ -1244,7 +1189,7 @@ graphics-floor-teeth: $(MAIN_ROM) $(DISK_ROM) $(SUB_ROM)
 # wrong-attribute plot). Phase B differentials the clip/error/POINT/STEP behaviour.
 # Repack-only + oracle-dependent (boots openMSX; needs your VG-8020 reference ROM);
 # NOT part of the emulator-free `unit-test`.
-graphics-acceptance: repack-machine
+graphics-acceptance: machines
 	python3 probes/basic/basic_probe_graphics.py
 
 # --- dexp==5 bound-table acceptance (D-PINDATA) --------------------------------
@@ -1257,7 +1202,7 @@ graphics-acceptance: repack-machine
 # Falsified: a five-byte edit to tkf_ref32767 (3,2,7,6,7 -> 9,9,9,9,9) moves five
 # rows, so it is a gate that has been shown to MOVE.
 # docs/spec-rom-region-promote-input.md §5.
-dexp5-pin: repack-machine
+dexp5-pin: machines
 	python3 probes/basic/basic_probe_dexp5_pin.py
 
 # --- Keyword-completeness SWEEP (the coverage denominator, NOT a pass/fail gate) ---
@@ -1279,9 +1224,9 @@ dexp5-pin: repack-machine
 # refuses a target that names the image without declaring it -- it is generated,
 # not tracked. Without it every disk verb measured an EMPTY drive, which is how
 # `DSKF(0)` came to be filed as reading 0 "exactly like a stub".
-kwsweep: repack-machine $(DISK_TEST_DSK)
+kwsweep: machines $(DISK_TEST_DSK)
 	python3 probes/basic/basic_probe_kwsweep.py \
-	        --zb-machine $(REPACK_MACHINE) $(if $(ONLY),--only '$(ONLY)',)
+	        --zb-machine $(MACHINE_DISK) $(if $(ONLY),--only '$(ONLY)',)
 
 # --- kwtime: the T2/T5 row type (D-KWPROVEN, Joost 2026-09-24) -----------------
 # Each keyword's kwsweep test program, TIMED on the VG-8020 and here between two
@@ -1290,9 +1235,9 @@ kwsweep: repack-machine $(DISK_TEST_DSK)
 # which tools/tier_table.py joins with kwsweep's pin. ~30 s. The --negative run
 # FIRST pads zerobas's side with a delay loop and must read every row SLOW -- a
 # live control that the ratio and the bar do what the sheet will claim.
-kwtime: repack-machine $(DISK_TEST_DSK)
-	python3 probes/basic/basic_probe_kwtime.py --negative --zb-machine $(REPACK_MACHINE)
-	python3 probes/basic/basic_probe_kwtime.py --zb-machine $(REPACK_MACHINE)
+kwtime: machines $(DISK_TEST_DSK)
+	python3 probes/basic/basic_probe_kwtime.py --negative --zb-machine $(MACHINE_DISK)
+	python3 probes/basic/basic_probe_kwtime.py --zb-machine $(MACHINE_DISK)
 
 # --- kwram: the T4 row type (D-KWPROVEN; row type ruled by Joost 2026-09-30) -----
 # Each keyword's kwsweep test program run inside a RAM write-watch window on the
@@ -1304,10 +1249,10 @@ kwtime: repack-machine $(DISK_TEST_DSK)
 # --negative run (a documented cell planted on zerobas's side of every row must
 # FAIL (b)) come first. The reference side is replayed from the probe cache when
 # the same group was measured before (Joost 2026-09-30).
-kwram: repack-machine $(DISK_TEST_DSK)
+kwram: machines $(DISK_TEST_DSK)
 	python3 probes/basic/basic_probe_kwram.py --selftest
-	python3 probes/basic/basic_probe_kwram.py --negative --zb-machine $(REPACK_MACHINE)
-	python3 probes/basic/basic_probe_kwram.py --zb-machine $(REPACK_MACHINE)
+	python3 probes/basic/basic_probe_kwram.py --negative --zb-machine $(MACHINE_DISK)
+	python3 probes/basic/basic_probe_kwram.py --zb-machine $(MACHINE_DISK)
 
 # --- System-variable SWEEP (the MSX work-area denominator, NOT a pass/fail gate) ---
 # The same shape as `kwsweep`, for the other surface that had no denominator: every
@@ -1331,9 +1276,9 @@ kwram: repack-machine $(DISK_TEST_DSK)
 # addresses per docs/allowed-sources.md "Tooling / project-internal" -- a GENERATOR ONLY; every verdict comes
 # from measurement. Repack-only + oracle-dependent (boots openMSX; needs your
 # VG-8020 and CF-3300 reference ROMs); NOT part of the emulator-free `unit-test`.
-sysvarsweep: repack-machine $(DISK_TEST_DSK)
+sysvarsweep: machines $(DISK_TEST_DSK)
 	python3 probes/basic/basic_probe_sysvarsweep.py \
-	        --zb-machine $(REPACK_MACHINE) --cbios cbios/src/systemvars.asm \
+	        --zb-machine $(MACHINE_DISK) --cbios cbios/src/systemvars.asm \
 	        $(if $(ONLY),--only '$(ONLY)',) $(if $(SIDES),--sides '$(SIDES)',)
 
 # --- Logical-operator characterization + gate (AND/OR/XOR/EQV/IMP/NOT) ------------
@@ -1352,13 +1297,13 @@ sysvarsweep: repack-machine $(DISK_TEST_DSK)
 #
 # Oracle-dependent (boots
 # openMSX; needs your VG-8020 reference ROM); NOT part of `unit-test`.
-logicops-characterize: repack-machine
+logicops-characterize: machines
 	python3 probes/basic/basic_probe_logicops.py \
-	        --zb-machine $(REPACK_MACHINE) $(if $(ONLY),--only '$(ONLY)',)
+	        --zb-machine $(MACHINE_DISK) $(if $(ONLY),--only '$(ONLY)',)
 
-logicops-acceptance: repack-machine
+logicops-acceptance: machines
 	python3 probes/basic/basic_probe_logicops.py --gate \
-	        --zb-machine $(REPACK_MACHINE) $(if $(ONLY),--only '$(ONLY)',)
+	        --zb-machine $(MACHINE_DISK) $(if $(ONLY),--only '$(ONLY)',)
 
 # --- Cursor / PRINT-positioning characterization (CSRLIN, POS, TAB(, SPC() -------
 # The measurement behind docs/cursor-vg8020-characterization.md. Values via the
@@ -1370,13 +1315,13 @@ logicops-acceptance: repack-machine
 #
 # Repack-only + oracle-dependent (boots openMSX; needs your VG-8020 reference
 # ROM); NOT part of `unit-test`.
-cursor-characterize: repack-machine
+cursor-characterize: machines
 	python3 probes/basic/basic_probe_cursor.py \
-	        --zb-machine $(REPACK_MACHINE) $(if $(ONLY),--only '$(ONLY)',)
+	        --zb-machine $(MACHINE_DISK) $(if $(ONLY),--only '$(ONLY)',)
 
-cursor-acceptance: repack-machine
+cursor-acceptance: machines
 	python3 probes/basic/basic_probe_cursor.py --gate \
-	        --zb-machine $(REPACK_MACHINE) $(if $(ONLY),--only '$(ONLY)',)
+	        --zb-machine $(MACHINE_DISK) $(if $(ONLY),--only '$(ONLY)',)
 
 # --- D-CURGEO: the block cursor's NAME TABLE after a POKEd TXTNAM / T32NAM -------
 # Measured 2026-11-04: POKE TXTNAM ($F3B3) to $1000 in SCREEN 0, or T32NAM ($F3BD)
@@ -1386,105 +1331,105 @@ cursor-acceptance: repack-machine
 # stray $FF in an undisplayed table). Six rows x four sides (both references, the
 # DISK and NODISK zerobas); the CF-3300 needs a FAT12 disk in A, as lvfix's does.
 #   make curgeo-characterize ONLY=s0.poke SIDES=zb,vg8020
-curgeo-characterize: repack-machine $(DISK_TEST_DSK)
+curgeo-characterize: machines $(DISK_TEST_DSK)
 	python3 probes/basic/basic_probe_curgeo.py \
 	        $(if $(ONLY),--only $(ONLY),) $(if $(SIDES),--sides $(SIDES),)
 
-curgeo-acceptance: repack-machine $(DISK_TEST_DSK)
+curgeo-acceptance: machines $(DISK_TEST_DSK)
 	python3 probes/basic/basic_probe_curgeo.py --gate \
 	        $(if $(ONLY),--only $(ONLY),) $(if $(SIDES),--sides $(SIDES),)
 
 # D-EXPWRAP (2026-11-04): an exponent whose digits run past 9999 (`1E65540`)
 # is Overflow on the VG-8020; the tokeniser's x10 accumulator used to wrap.
-expwrap-acceptance: repack-machine $(DISK_TEST_DSK)
+expwrap-acceptance: machines $(DISK_TEST_DSK)
 	python3 probes/basic/basic_probe_expwrap.py --gate \
 	        $(if $(ONLY),--only $(ONLY),) $(if $(SIDES),--sides $(SIDES),)
 
 # D-INPQUOTE2 console half (2026-11-05): junk after a typed closing quote is ?Redo.
-inpredo-acceptance: repack-machine
+inpredo-acceptance: machines
 	python3 probes/basic/basic_probe_inpredo.py
 
 # D-INPQUOTE2 (2026-11-05): a STRING INPUT # field's quotes, and what it leaves.
-inpquote-acceptance: repack-machine $(DISK_TEST_DSK)
+inpquote-acceptance: machines $(DISK_TEST_DSK)
 	python3 probes/disk/disk_probe_inpquote.py $(ONLY)
 
 # D-LPTERRNL (2026-11-05): an error ends a partial printer line, trapped or not.
-lpterrnl-acceptance: repack-machine
+lpterrnl-acceptance: machines
 	python3 probes/basic/basic_probe_lpterrnl.py --gate
 
 # D-TRAPSTMT (2026-11-05): a trap is dispatched at a statement boundary.
-trapstmt-acceptance: repack-machine
+trapstmt-acceptance: machines
 	python3 probes/basic/basic_probe_trapstmt.py --gate
 
 # D-INPQUOTE2 (2026-11-07): INPUT # from TAPE -- what follows a closing quote, an unclosed one.
-casquote-acceptance: repack-machine
+casquote-acceptance: machines
 	python3 probes/basic/basic_probe_casquote.py
 
 # D-BLDS (2026-11-07): on tape `BLOAD "CAS:X",S` takes S as the offset expression.
-blds-acceptance: repack-machine
+blds-acceptance: machines
 	python3 probes/basic/basic_probe_blds.py --gate
 
 # D-SDSBOOT (2026-11-07): RDSLT / WRSLT / ENASLT leave the CF-3300's exit registers
 # (rdslt-regs, now in C-BIOS); a disk's boot code reads them.
-slotregs-acceptance: repack-machine
+slotregs-acceptance: machines
 	python3 probes/basic/basic_probe_slotregs.py --gate
 
 # D-FNRAM (2026-11-07): what a DEF FN call costs in FRE(0) -- the body, a nested call,
 # and the actuals parked while the rest are read -- is the VG-8020's.
-fnram-acceptance: repack-machine
+fnram-acceptance: machines
 	python3 probes/basic/basic_probe_fnram.py --gate
 
 # D-BIOSRUNG (2026-11-12): ISCNTC / CKCNTC are the VG-8020's, not C-BIOS's stub --
 # CTRL-STOP pending breaks, STOP pending waits for a second press, BASROM != 0 returns,
 # A = INTFLG; and BASIC consumes INTFLG when it handles the key itself.
-iscntc-acceptance: repack-machine
+iscntc-acceptance: machines
 	python3 probes/basic/basic_probe_iscntc.py --gate
 
 # D-BIOSRUNG (2026-11-12): OUTDLP sends to the printer with TAB expanded to the next
 # multiple of 8 of LPTPOS, as the VG-8020 (openMSX's printer logger as the readout).
-outdlp-acceptance: repack-machine
+outdlp-acceptance: machines
 	python3 probes/basic/basic_probe_outdlp.py --gate
 
 # D-BIOSRUNG (2026-11-12): PNTINI / SCANR / SCANL (C-BIOS's were bare `ret`s) as the
 # VG-8020 -- the count, the skip count, the cursor, BDRATR and the painted VRAM, SCREEN 2
 # and 3 (sub/paintbios.asm behind the page-0 stub in basic/biosfnk.asm).
-paintbios-acceptance: repack-machine
+paintbios-acceptance: machines
 	python3 probes/basic/basic_probe_paintbios.py --gate
 
 # D-BIOSRUNG / STRTMS (2026-11-12): STRTMS starts what PUTQ queued only when PLYCNT >= 1
 # (MUSICF := 7, PLYCNT - 1); PUTQ pre-increments; PLYCNT counts PLAY statements queued
 # and not yet started -- all as the VG-8020.
-strtms-acceptance: repack-machine
+strtms-acceptance: machines
 	python3 probes/basic/basic_probe_strtms.py --gate
 
 # D-CATALIAS (2026-11-13): V$=V$+<computed> reaches the VG-8020's string-space capacity
 # (100 / 94 / 80, was 66) through an indirect variable slot -- with its safety rows.
-catalias-acceptance: repack-machine
+catalias-acceptance: machines
 	python3 probes/basic/basic_probe_catalias.py --gate
 
 # D-SYNCHR (2026-11-07): RST 08h SYNCHR is the published entry, not C-BIOS's debug stub,
 # and RST 10h CHRGTR leaves the reference's exact flags.
-synchr-acceptance: repack-machine
+synchr-acceptance: machines
 	python3 probes/basic/basic_probe_synchr.py --gate
 
 # D-USRDEF (2026-11-04): an unset USR is Illegal function call (USRTAB = $475A).
-usrdef-acceptance: repack-machine
+usrdef-acceptance: machines
 	python3 probes/basic/basic_probe_usrdef.py --gate
 
 # D-TANBIG (2026-11-04): SIN / COS / TAN reduce the angle the VG-8020's way.
-tanbig-acceptance: repack-machine $(DISK_TEST_DSK)
+tanbig-acceptance: machines $(DISK_TEST_DSK)
 	python3 probes/basic/basic_probe_tanbig.py --gate \
 	        $(if $(ONLY),--only $(ONLY),) $(if $(SIDES),--sides $(SIDES),)
 
 # D-POSDUMMY (2026-11-04): POS / LPOS take a dummy of either type (VG-8020).
-posdummy-acceptance: repack-machine $(DISK_TEST_DSK)
+posdummy-acceptance: machines $(DISK_TEST_DSK)
 	python3 probes/basic/basic_probe_posdummy.py --gate \
 	        $(if $(ONLY),--only $(ONLY),) $(if $(SIDES),--sides $(SIDES),)
 
 # D-NODISKERRTXT (2026-11-04): ERROR 60.. -- disk texts only with a disk ROM.
 # (NOT nodiskerr-acceptance: that is D-DISKERR's, below -- a same-named target
 # silently overrode it once, caught by the run's unit accounting.)
-errtxt60-acceptance: repack-machine $(DISK_TEST_DSK)
+errtxt60-acceptance: machines $(DISK_TEST_DSK)
 	python3 probes/basic/basic_probe_errtxt60.py --gate
 
 # --- BIN$ / FRE characterization (the last two SILENT-GAP words) ---------------
@@ -1501,13 +1446,13 @@ errtxt60-acceptance: repack-machine $(DISK_TEST_DSK)
 #
 # Repack-only + oracle-dependent (boots openMSX; needs your VG-8020 reference
 # ROM); NOT part of `unit-test`.
-binfre-characterize: repack-machine
+binfre-characterize: machines
 	python3 probes/basic/basic_probe_binfre.py \
-	        --zb-machine $(REPACK_MACHINE) $(if $(ONLY),--only '$(ONLY)',)
+	        --zb-machine $(MACHINE_DISK) $(if $(ONLY),--only '$(ONLY)',)
 
-binfre-acceptance: repack-machine
+binfre-acceptance: machines
 	python3 probes/basic/basic_probe_binfre.py --gate \
-	        --zb-machine $(REPACK_MACHINE) $(if $(ONLY),--only '$(ONLY)',)
+	        --zb-machine $(MACHINE_DISK) $(if $(ONLY),--only '$(ONLY)',)
 
 # --- MISSING class: LOCATE / SWAP / TRON / TROFF / MOTOR ----------------------
 # The measurement behind docs/missing-vg8020-characterization.md. With the
@@ -1537,14 +1482,14 @@ binfre-acceptance: repack-machine
 # boot-per-case, so calibration verdicts already equal a boot-per-case run -- but
 # a reference-only row is delivered BATCHED and nothing re-checks it. Every
 # number the spec is built on was confirmed with BOOTPC=1.
-missing-characterize: repack-machine
+missing-characterize: machines
 	python3 probes/basic/basic_probe_missing.py \
-	        --zb-machine $(REPACK_MACHINE) $(if $(ONLY),--only '$(ONLY)',) \
+	        --zb-machine $(MACHINE_DISK) $(if $(ONLY),--only '$(ONLY)',) \
 	        $(if $(BOOTPC),--boot-per-case,)
 
-missing-acceptance: repack-machine
+missing-acceptance: machines
 	python3 probes/basic/basic_probe_missing.py --gate \
-	        --zb-machine $(REPACK_MACHINE) $(if $(ONLY),--only '$(ONLY)',) \
+	        --zb-machine $(MACHINE_DISK) $(if $(ONLY),--only '$(ONLY)',) \
 	        $(if $(BOOTPC),--boot-per-case,)
 
 # --- Standing string-engine acceptance gate (string-engine arc S5; compare S3) -----
@@ -1555,11 +1500,11 @@ missing-acceptance: repack-machine
 # COMPARE: the six relational operators on string operands (=/<>/</>/<=/>=) match the
 # VG-8020 reference (reference-lock + zerobas==reference; spec-basic-string-compare.md).
 # The lean build never tokenises these keywords (verbatim ASCII) and has no engine, so
-# this gate is repack-only -- it boots C-BIOS_MSX1_EU_REPACK_DISK (from repack-machine).
+# this gate is repack-only -- it boots zerobas_MSX1_EU_DISK (from machines).
 # HEAVY + oracle-dependent like the other acceptance gates (boots openMSX; needs your
 # VG-8020 reference ROM); NOT part of the emulator-free `unit-test`. `make string-acceptance
 # FULL=1` also re-runs the whole crunch corpus on the repack build (relocated-kwtable proof).
-string-acceptance: $(DISK_ROM) repack-machine
+string-acceptance: $(DISK_ROM) machines
 	python3 probes/basic/string_acceptance.py $(if $(FULL),--full,)
 
 # --- Standing console-INPUT acceptance gate (input slice S3) ------------------------
@@ -1573,10 +1518,10 @@ string-acceptance: $(DISK_ROM) repack-machine
 # `?Extra ignored` (D-MSGEXACT withdrew the D-2 own-lowercase convention); these cases
 # still differential the final VALUE rather than the message, which is what makes them
 # robust -- basic_probe_msgexact.py is where the TEXT is asserted. Console INPUT is repack-only, so this boots
-# C-BIOS_MSX1_EU_REPACK_DISK. HEAVY + oracle-dependent (needs your VG-8020 reference
+# zerobas_MSX1_EU_DISK. HEAVY + oracle-dependent (needs your VG-8020 reference
 # ROM); NOT part of the emulator-free `unit-test`. Scope with `make input-acceptance
 # ONLY=numeric`.
-input-acceptance: $(DISK_ROM) repack-machine
+input-acceptance: $(DISK_ROM) machines
 	python3 probes/basic/basic_probe_input.py $(if $(ONLY),--only '$(ONLY)',)
 
 # --- Input-devices acceptance gate (input devices, slice I1) ------------------
@@ -1588,7 +1533,7 @@ input-acceptance: $(DISK_ROM) repack-machine
 # REPL driver's KEYBUF injection bypasses the matrix that STICK/STRIG scan) and
 # runs boot-per-case. Repack-only; HEAVY + oracle-dependent (needs your VG-8020
 # reference ROM); NOT part of the emulator-free `unit-test`.
-input-devices-acceptance: $(DISK_ROM) repack-machine
+input-devices-acceptance: $(DISK_ROM) machines
 	python3 probes/basic/basic_probe_input_devices.py $(if $(ONLY),--only '$(ONLY)',)
 
 # --- Error-handling acceptance gate (error-handling arc, S1) -------------------
@@ -1601,7 +1546,7 @@ input-devices-acceptance: $(DISK_ROM) repack-machine
 # text itself is NOT compared). Repack-only; HEAVY + oracle-dependent (boots
 # openMSX per case; needs your VG-8020 reference ROM); NOT part of the
 # emulator-free `unit-test`. Scope one case with `make error-acceptance ONLY=divzero`.
-error-acceptance: $(DISK_ROM) repack-machine
+error-acceptance: $(DISK_ROM) machines
 	python3 probes/basic/error_acceptance.py $(if $(ONLY),--only '$(ONLY)',)
 
 # --- Error-handling trap/RESUME acceptance gate (error-handling arc, S2b) -----
@@ -1614,7 +1559,7 @@ error-acceptance: $(DISK_ROM) repack-machine
 # hardcoded expectation). Repack-only; HEAVY + oracle-dependent, same shape as
 # error-acceptance above. Scope one case with `make error-trap-acceptance
 # ONLY=resume_next`.
-error-trap-acceptance: $(DISK_ROM) repack-machine
+error-trap-acceptance: $(DISK_ROM) machines
 	python3 probes/basic/basic_probe_error_trap.py $(if $(ONLY),--only '$(ONLY)',)
 
 # --- STOP interrupt-trap gate (interrupt-traps T1 -- docs/spec-traps-t1-stop-
@@ -1626,7 +1571,7 @@ error-trap-acceptance: $(DISK_ROM) repack-machine
 # openMSX per case; needs the VG-8020 reference machine). The emulator-free fast
 # layer is tests/test_traps.py under `unit-test`. Scope with `make stop-trap-
 # acceptance ONLY=B2_stop_off`; `TRIALS=n` sets the robustness repeat count.
-stop-trap-acceptance: $(DISK_ROM) repack-machine
+stop-trap-acceptance: $(DISK_ROM) machines
 	python3 probes/basic/basic_probe_stop_trap.py $(if $(ONLY),--only '$(ONLY)',) \
 	  $(if $(TRIALS),--trials $(TRIALS),)
 
@@ -1635,8 +1580,8 @@ stop-trap-acceptance: $(DISK_ROM) repack-machine
 # pressed through the keyboard matrix (row 8 bit 0 IS trigger 0); triggers 1..4 are
 # driven by the PSG port-A-output + R14-latch injection (spec §7.3), which needs the
 # repack machine's <ignorePortDirections>false</> (D-T2-6) -- so this target depends
-# on repack-machine like the rest. Scope with `make strig-trap-acceptance ONLY=B_`.
-strig-trap-acceptance: $(DISK_ROM) repack-machine
+# on machines like the rest. Scope with `make strig-trap-acceptance ONLY=B_`.
+strig-trap-acceptance: $(DISK_ROM) machines
 	python3 probes/basic/basic_probe_strig_trap.py $(if $(ONLY),--only '$(ONLY)',)
 
 # --- KEY interrupt-trap gate (docs/concepts/interrupts-and-traps.md) -----------
@@ -1648,7 +1593,7 @@ strig-trap-acceptance: $(DISK_ROM) repack-machine
 # `make key-trap-acceptance CALIBRATE=1` re-measures the two machines' loop rates,
 # which is what the iteration-count observation windows are sized from -- the spec
 # requires calibrating them rather than assuming (§1.0).
-key-trap-acceptance: $(DISK_ROM) repack-machine
+key-trap-acceptance: $(DISK_ROM) machines
 	python3 probes/basic/basic_probe_key_trap.py $(if $(ONLY),--only '$(ONLY)',) \
 	  $(if $(CALIBRATE),--calibrate,)
 
@@ -1669,7 +1614,7 @@ key-trap-acceptance: $(DISK_ROM) repack-machine
 # `REPORT=1` prints the raw
 # readings without asserting (characterization mode). FRAMES=n sets the ISR ticks
 # per cadence window (default 300; measured identical at 120/300/600).
-sprite-trap-acceptance: $(DISK_ROM) repack-machine
+sprite-trap-acceptance: $(DISK_ROM) machines
 	python3 probes/basic/basic_probe_sprite_trap.py $(if $(ONLY),--only '$(ONLY)',) \
 	  $(if $(REPORT),--report,) $(if $(FRAMES),--frames $(FRAMES),)
 
@@ -1681,7 +1626,7 @@ sprite-trap-acceptance: $(DISK_ROM) repack-machine
 # no-fire cases and latch-release counts are equality differentials; anything that
 # is a period is a per-machine predicate with the span's own jitter as tolerance.
 # `REPORT=1` prints readings without asserting; scope with ONLY=<substring>.
-interval-trap-acceptance: $(DISK_ROM) repack-machine
+interval-trap-acceptance: $(DISK_ROM) machines
 	python3 probes/basic/basic_probe_interval_trap.py \
 	  $(if $(ONLY),--only '$(ONLY)',) $(if $(REPORT),--report,)
 
@@ -1707,17 +1652,17 @@ interval-trap-acceptance: $(DISK_ROM) repack-machine
 #   three, so they are the arc's behavioural acceptance.
 #
 # Repack-only; oracle-dependent. `make stackpool-acceptance ONLY=himem` to scope.
-stackpool-acceptance: repack-machine
+stackpool-acceptance: machines
 	python3 probes/basic/basic_probe_stackpool.py --gate \
-	        --zb-machine $(REPACK_MACHINE) $(if $(ONLY),--only '$(ONLY)',)
+	        --zb-machine $(MACHINE_DISK) $(if $(ONLY),--only '$(ONLY)',)
 
-trapdepth-acceptance: repack-machine
+trapdepth-acceptance: machines
 	python3 probes/basic/basic_probe_trapdepth.py --gate \
-	        --zb-machine $(REPACK_MACHINE) $(if $(ONLY),--only '$(ONLY)',)
+	        --zb-machine $(MACHINE_DISK) $(if $(ONLY),--only '$(ONLY)',)
 
-ctlcross-acceptance: repack-machine
+ctlcross-acceptance: machines
 	python3 probes/basic/basic_probe_ctlcross.py --gate \
-	        --zb-machine $(REPACK_MACHINE) $(if $(ONLY),--only '$(ONLY)',)
+	        --zb-machine $(MACHINE_DISK) $(if $(ONLY),--only '$(ONLY)',)
 
 # --- D-TRAPSVC: the trap-abandonment semantics, gated at last -----------------
 # "Does leaving a trap handler WITHOUT its RETURN kill that trap?" -- YES, on all
@@ -1740,9 +1685,9 @@ ctlcross-acceptance: repack-machine
 # from one reading 0 because the trap DIED. `--selftest` drives that arm, the
 # typed-echo fence trap and the drift split with no emulator.
 # Repack-only; oracle-dependent. `make trapsvc-acceptance ONLY=resume` to scope.
-trapsvc-acceptance: repack-machine
+trapsvc-acceptance: machines
 	python3 probes/basic/basic_probe_trapsvc.py --gate \
-	        --zb-machine $(REPACK_MACHINE) $(if $(ONLY),--only '$(ONLY)',)
+	        --zb-machine $(MACHINE_DISK) $(if $(ONLY),--only '$(ONLY)',)
 
 # --- D-CTLLIM: the pool's collision floor is a STORED derivation ---------------
 # docs/control-stack.md §6 shipped `CTLLIM` (= ARYEND+2) as a CACHE, against
@@ -1766,7 +1711,7 @@ trapsvc-acceptance: repack-machine
 #   comparison found four C-BIOS contracts that were not the VG-8020's (cbios-repack
 #   patches 9 and 10). VG-8020 differential, compared as text. Repack-only;
 #   oracle-dependent.
-biosregs-acceptance: repack-machine
+biosregs-acceptance: machines
 	python3 probes/basic/basic_probe_biosregs.py
 
 # biosl-acceptance  D-BIOSLADDER (Joost 2026-11-10): our own ROM cartridges on the
@@ -1778,15 +1723,15 @@ biosregs-acceptance: repack-machine
 # (initslot-keep, now in C-BIOS): with a ROM in slot 1 whose INIT returns and one in
 # slot 2, both INITs run -- the VG-8020, the NMS 8250 and both zerobas machines; stock
 # C-BIOS (the control) skips slot 2.
-initslot-acceptance: repack-machine
+initslot-acceptance: machines
 	python3 probes/bios/initslot_probe.py
 
-biosl-acceptance: repack-machine
+biosl-acceptance: machines
 	python3 -u probes/bios/biosl_run.py --all
 
-ctllim-acceptance: repack-machine
+ctllim-acceptance: machines
 	python3 probes/basic/basic_probe_ctllim.py --gate \
-	        --zb-machine $(REPACK_MACHINE) $(if $(ONLY),--only '$(ONLY)',)
+	        --zb-machine $(MACHINE_DISK) $(if $(ONLY),--only '$(ONLY)',)
 
 # --- TIME / TIME=n acceptance gate (docs/spec-basic-time.md) -------------------
 # VG-8020 differential, BOTH sides asserted against the SAME pinned reference
@@ -1804,7 +1749,7 @@ ctllim-acceptance: repack-machine
 # after an assignment is not a measurement: JIFFY ticks in between, and in a
 # BATCHED run that phase is DETERMINISTIC, so repetition does not average it out.
 # Scope with `make time-acceptance ONLY=w` (crwek groups); PHASES=n to widen.
-time-acceptance: $(DISK_ROM) repack-machine
+time-acceptance: $(DISK_ROM) machines
 	python3 probes/basic/basic_probe_time.py --mode differential \
 	  $(if $(ONLY),--groups $(ONLY),) $(if $(PHASES),--phases $(PHASES),)
 
@@ -1814,7 +1759,7 @@ time-acceptance: $(DISK_ROM) repack-machine
 # the landed stages (A1 = OUT + address-domain regression guards); PENDING cases are
 # reported as a straight differential until their stage (A2 PEEK/INP, B STRING$/
 # SPACE$/ON/WIDTH/VPOKE-VRAM) lands. Repack-only; oracle-dependent.
-intarg-acceptance: $(DISK_ROM) repack-machine
+intarg-acceptance: $(DISK_ROM) machines
 	python3 probes/basic/basic_probe_intarg.py $(if $(ONLY),--only '$(ONLY)',)
 
 # --- D-CUR-D UNTRAPPED-abort gate (docs/spec-basic-abort-depth.md §6) ---------
@@ -1837,9 +1782,9 @@ intarg-acceptance: $(DISK_ROM) repack-machine
 # boot_first, tenant_ary, tenant_after and run_suffix all raise at the STATEMENT
 # HANDLER's own depth, where the abort was always correct. Repack-only;
 # oracle-dependent.
-abort-acceptance: $(DISK_ROM) repack-machine
+abort-acceptance: $(DISK_ROM) machines
 	python3 probes/basic/basic_probe_abort_depth.py --gate \
-	        --zb-machine $(REPACK_MACHINE) $(if $(ONLY),--only '$(ONLY)',)
+	        --zb-machine $(MACHINE_DISK) $(if $(ONLY),--only '$(ONLY)',)
 
 # --- D-MISS-2 string-ARGUMENT-DOMAIN gate (docs/spec-basic-str-domain.md §6) --
 # CHR$/LEFT$/RIGHT$/MID$/INSTR accept out-of-range arguments silently and compute
@@ -1863,14 +1808,14 @@ abort-acceptance: $(DISK_ROM) repack-machine
 # Repack-only; oracle-dependent. `make str-domain-acceptance ONLY=mid` to scope;
 # BOOTPC=1 forces boot-per-case (the default already self-heals any disagreeing
 # row boot-per-case, so the verdicts already equal a boot-per-case run).
-str-domain-characterize: repack-machine
+str-domain-characterize: machines
 	python3 probes/basic/basic_probe_str_domain.py \
-	        --zb-machine $(REPACK_MACHINE) $(if $(ONLY),--only '$(ONLY)',) \
+	        --zb-machine $(MACHINE_DISK) $(if $(ONLY),--only '$(ONLY)',) \
 	        $(if $(BOOTPC),--boot-per-case,)
 
-str-domain-acceptance: repack-machine
+str-domain-acceptance: machines
 	python3 probes/basic/basic_probe_str_domain.py --gate \
-	        --zb-machine $(REPACK_MACHINE) $(if $(ONLY),--only '$(ONLY)',) \
+	        --zb-machine $(MACHINE_DISK) $(if $(ONLY),--only '$(ONLY)',) \
 	        $(if $(BOOTPC),--boot-per-case,)
 
 # --- WIDTH valid-domain gate (docs/spec-basic-width-domain.md, D-WID; -----------
@@ -1925,14 +1870,14 @@ str-domain-acceptance: repack-machine
 # Repack-only; oracle-dependent. `make width-acceptance ONLY=dfe-` to scope one
 # battery, `SIDES=cf3300,zb` to scope the machines. Boot-per-case always (a WIDTH
 # row leaves the machine unusable by construction).
-width-characterize: repack-machine $(DISK_TEST_DSK)
+width-characterize: machines $(DISK_TEST_DSK)
 	python3 probes/basic/basic_probe_width.py \
-	        --zb-machine $(REPACK_MACHINE) $(if $(ONLY),--only '$(ONLY)',) \
+	        --zb-machine $(MACHINE_DISK) $(if $(ONLY),--only '$(ONLY)',) \
 	        $(if $(SIDES),--sides '$(SIDES)',)
 
-width-acceptance: repack-machine $(DISK_TEST_DSK)
+width-acceptance: machines $(DISK_TEST_DSK)
 	python3 probes/basic/basic_probe_width.py --gate \
-	        --zb-machine $(REPACK_MACHINE) $(if $(ONLY),--only '$(ONLY)',) \
+	        --zb-machine $(MACHINE_DISK) $(if $(ONLY),--only '$(ONLY)',) \
 	        $(if $(SIDES),--sides '$(SIDES)',)
 
 # --- CLEAR string-pool partition (docs/spec-basic-clearpool.md, D-CLP) --------
@@ -1984,14 +1929,14 @@ width-acceptance: repack-machine $(DISK_TEST_DSK)
 # Repack-only; oracle-dependent. Boot-per-case by default: a case's CLEAR
 # resizes the pool PERSISTENTLY, so it leaks into every follower, and the reset
 # that would undo it is the very thing under measurement.
-clearpool-characterize: repack-machine
+clearpool-characterize: machines
 	python3 probes/basic/basic_probe_clearpool.py \
-	        --zb-machine $(REPACK_MACHINE) $(if $(ONLY),--only '$(ONLY)',) \
+	        --zb-machine $(MACHINE_DISK) $(if $(ONLY),--only '$(ONLY)',) \
 	        $(if $(BATCH),--batch,)
 
-clearpool-acceptance: repack-machine
+clearpool-acceptance: machines
 	python3 probes/basic/basic_probe_clearpool.py --gate \
-	        --zb-machine $(REPACK_MACHINE) $(if $(ONLY),--only '$(ONLY)',) \
+	        --zb-machine $(MACHINE_DISK) $(if $(ONLY),--only '$(ONLY)',) \
 	        $(if $(BATCH),--batch,)
 
 # --- D-ARR-B: where the reference BOUNDS A DIMENSION (arrays arc, reopened) ----
@@ -2017,14 +1962,14 @@ clearpool-acceptance: repack-machine
 # Repack-only; oracle-dependent. Boot-per-case by default: a case that succeeds in
 # dimensioning leaves the array behind, and a follower's own DIM then reports
 # `Redimensioned array` instead of what it measures.
-arrdim-characterize: repack-machine
+arrdim-characterize: machines
 	python3 probes/basic/basic_probe_arrdim.py \
-	        --zb-machine $(REPACK_MACHINE) $(if $(ONLY),--only '$(ONLY)',) \
+	        --zb-machine $(MACHINE_DISK) $(if $(ONLY),--only '$(ONLY)',) \
 	        $(if $(BATCH),--batch,)
 
-arrdim-acceptance: repack-machine
+arrdim-acceptance: machines
 	python3 probes/basic/basic_probe_arrdim.py --gate \
-	        --zb-machine $(REPACK_MACHINE) $(if $(ONLY),--only '$(ONLY)',) \
+	        --zb-machine $(MACHINE_DISK) $(if $(ONLY),--only '$(ONLY)',) \
 	        $(if $(BATCH),--batch,)
 
 # --- D-LINEMAX: the input line AND the crunched line -------------------------
@@ -2049,14 +1994,14 @@ arrdim-acceptance: repack-machine
 #
 # Repack-only; oracle-dependent. Boot-per-case: the `corrupt` battery deliberately
 # damages RAM, so a shared boot would carry that damage into every later row.
-linemax-characterize: repack-machine
+linemax-characterize: machines
 	python3 probes/basic/basic_probe_linemax.py \
-	        --zb-machine $(REPACK_MACHINE) $(if $(ONLY),--only '$(ONLY)',) \
+	        --zb-machine $(MACHINE_DISK) $(if $(ONLY),--only '$(ONLY)',) \
 	        $(if $(CAS),--cas,)
 
-linemax-acceptance: repack-machine
+linemax-acceptance: machines
 	python3 probes/basic/basic_probe_linemax.py --gate \
-	        --zb-machine $(REPACK_MACHINE) $(if $(ONLY),--only '$(ONLY)',) \
+	        --zb-machine $(MACHINE_DISK) $(if $(ONLY),--only '$(ONLY)',) \
 	        $(if $(CAS),--cas,)
 
 # --- D-LNBLANK: a blank INSIDE a line number ---------------------------------
@@ -2115,17 +2060,17 @@ linemax-acceptance: repack-machine
 # boot per case (`err-ctl` reads ERRCODE state `err-over` leaves behind), so this
 # target now pays ~40 extra boots per side. `run_side` splits the selection so
 # only the say rows pay it; the other 518 stay batched.
-lnblank-characterize: repack-machine $(DISK_TEST_DSK)
+lnblank-characterize: machines $(DISK_TEST_DSK)
 	python3 probes/basic/basic_probe_lnblank.py \
 	        $(if $(SIDES),--sides '$(SIDES)',) \
 	        $(if $(ONLY),--only '$(ONLY)',) $(if $(REPEAT),--repeat $(REPEAT),)
 
-lnblank-acceptance: repack-machine $(DISK_TEST_DSK)
+lnblank-acceptance: machines $(DISK_TEST_DSK)
 	python3 probes/basic/basic_probe_lnblank.py --gate \
 	        --sides $(if $(SIDES),'$(SIDES)',vg8020,cf3300,zb) \
 	        $(if $(ONLY),--only '$(ONLY)',) --repeat $(if $(REPEAT),$(REPEAT),1)
 
-lnblank-echo: repack-machine $(DISK_TEST_DSK)
+lnblank-echo: machines $(DISK_TEST_DSK)
 	python3 probes/basic/basic_probe_lnblank.py --echo --repeat 1 \
 	        --sides $(if $(SIDES),'$(SIDES)',vg8020,cf3300,zb) \
 	        $(if $(ONLY),--only '$(ONLY)',)
@@ -2189,7 +2134,7 @@ lnblank-echo: repack-machine $(DISK_TEST_DSK)
 # need HARDWARE: `cld`/`csv` mount or record a cassette, `dsk` needs a disk.
 #
 # 🔴 THE "~1.5-2 h ON TOP OF ~2 h" THAT USED TO BE WRITTEN HERE WAS WRONG BY ~25x.
-# MEASURED 2026-08-04 (D-LASTINJ): the whole 204-row three-side walk, `repack-machine`
+# MEASURED 2026-08-04 (D-LASTINJ): the whole 204-row three-side walk, `machines`
 # included, takes **8 min 58 s** -- 612 boot-per-case runs at ~0.9 s each, which is
 # what an unthrottled `renderer none` openMSX costs.
 # The old figure predates the harness dropping sleep-polling, and it
@@ -2204,7 +2149,7 @@ lnblank-echo: repack-machine $(DISK_TEST_DSK)
 # the run entirely. Two kinds, per row, with per-row reasons -- before D-DOTGAPS
 # SIDE_LOCK held one global string, which is precisely why a cf3300-only reading
 # had to live in a document instead of in a gate.
-lnblank-say-acceptance: repack-machine $(DISK_TEST_DSK)
+lnblank-say-acceptance: machines $(DISK_TEST_DSK)
 	python3 probes/basic/basic_probe_lnblank.py --gate --say \
 	        --sides $(if $(SIDES),'$(SIDES)',vg8020,cf3300,zb) \
 	        --only $(if $(ONLY),'$(ONLY)',lnrd-,kwgd-,lnrt-,dlt-,lst-,lse-,cln-,cle-,clp-,cld-,csv-,dsk-,crf-) --repeat $(if $(REPEAT),$(REPEAT),1)
@@ -2243,7 +2188,7 @@ lnblank-say-acceptance: repack-machine $(DISK_TEST_DSK)
 # date prompt and sets SCREEN 0. Without it every CF-3300 row read `<NO ECHO>`
 # while the other two sides agreed -- an apparatus failure shaped exactly like
 # one machine disagreeing.
-editverb-acceptance: repack-machine
+editverb-acceptance: machines
 	python3 probes/basic/basic_probe_editverb.py --gate \
 	        --sides $(if $(SIDES),'$(SIDES)',vg8020,cf3300,zb) \
 	        $(if $(ONLY),--only '$(ONLY)',) --repeat $(if $(REPEAT),$(REPEAT),1)
@@ -2273,7 +2218,7 @@ editverb-acceptance: repack-machine
 # boot-per-case, after which every later delta is silently wrong. And the printer
 # COLUMN survives a case, so a batched `lps-init` ("a fresh head is at 0") reads
 # whatever the previous case left. Deterministic, so --repeat cannot catch it.
-lptverb-characterize: repack-machine $(DISK_TEST_DSK)
+lptverb-characterize: machines $(DISK_TEST_DSK)
 	python3 probes/basic/basic_probe_lptverb.py \
 	        --sides $(if $(SIDES),'$(SIDES)',vg8020,cf3300,zb) \
 	        $(if $(ONLY),--only '$(ONLY)',) --repeat $(if $(REPEAT),$(REPEAT),1)
@@ -2296,7 +2241,7 @@ lptverb-characterize: repack-machine $(DISK_TEST_DSK)
 # answers `<NO DISK FIXTURE>` for a missing one, which the gate scores as a
 # divergence rather than as agreement -- loud, but the loudness is a fallback,
 # not the plan. `lptverb-acceptance` used to name neither.
-lptverb-acceptance: repack-machine $(DISK_TEST_DSK) $(DISK_EMPTY_DSK)
+lptverb-acceptance: machines $(DISK_TEST_DSK) $(DISK_EMPTY_DSK)
 	python3 probes/basic/basic_probe_lptverb.py --gate \
 	        --sides $(if $(SIDES),'$(SIDES)',vg8020,cf3300,zb) \
 	        $(if $(ONLY),--only '$(ONLY)',) \
@@ -2319,12 +2264,12 @@ lptverb-acceptance: repack-machine $(DISK_TEST_DSK) $(DISK_EMPTY_DSK)
 # that renames nothing scoring GREEN on both other controls, on `dsk-namenone`
 # itself, and on all 8 rows of `fat-error-acceptance`
 # (docs/spec-basic-dkname.md §6.4).
-dskmsg-characterize: repack-machine $(DISK_TEST_DSK)
+dskmsg-characterize: machines $(DISK_TEST_DSK)
 	python3 probes/basic/basic_probe_dskmsg.py \
 	        --sides $(if $(SIDES),'$(SIDES)',cf3300,zb) \
 	        $(if $(ONLY),--only '$(ONLY)',)
 
-dskmsg-acceptance: repack-machine $(DISK_TEST_DSK)
+dskmsg-acceptance: machines $(DISK_TEST_DSK)
 	python3 probes/basic/basic_probe_dskmsg.py --gate \
 	        --sides $(if $(SIDES),'$(SIDES)',cf3300,zb) \
 	        $(if $(ONLY),--only '$(ONLY)',) \
@@ -2347,12 +2292,12 @@ dskmsg-acceptance: repack-machine $(DISK_TEST_DSK)
 # `bare-run`, `load-plain:listing`) require program output / a listing in the
 # agreed reading and the probe exits 2 -- not 1 -- when one fails. Knife K-DONE
 # (spec §5) is the build that proves they are load-bearing.
-runtail-characterize: repack-machine $(DISK_TEST_DSK)
+runtail-characterize: machines $(DISK_TEST_DSK)
 	python3 probes/basic/basic_probe_runtail.py \
 	        --sides $(if $(SIDES),'$(SIDES)',cf3300,zb) \
 	        $(if $(ONLY),--only '$(ONLY)',)
 
-runtail-acceptance: repack-machine $(DISK_TEST_DSK)
+runtail-acceptance: machines $(DISK_TEST_DSK)
 	python3 probes/basic/basic_probe_runtail.py --gate \
 	        --sides $(if $(SIDES),'$(SIDES)',cf3300,zb) \
 	        $(if $(ONLY),--only '$(ONLY)',) \
@@ -2370,7 +2315,7 @@ runtail-acceptance: repack-machine $(DISK_TEST_DSK)
 # 🎯 The LETTERS are the reading (`ABC` / `BC` / `C`): an ERR column cannot tell
 # "started at the top" from "started where it was asked".
 # NO DISK, no cassette — five boots of the plain machine.
-runline-acceptance: repack-machine
+runline-acceptance: machines
 	python3 probes/basic/basic_probe_runline.py
 
 # --- KEY n,"str" / KEY LIST / the function-key defaults (D-KEYSTR) -------------
@@ -2378,7 +2323,7 @@ runline-acceptance: repack-machine
 # string, and KEY LIST after a cold boot / a plant / a 20-char store / an empty
 # store. Expectations are the two references' measured faces (they agree on
 # every row; F6 ships the VG-8020 value by the standing style ruling).
-keystr-acceptance: repack-machine
+keystr-acceptance: machines
 	python3 probes/basic/basic_probe_keystr.py
 
 # --- what a machine prints AFTER RUN"CAS:x" / LOAD"CAS:x",R -------------------
@@ -2449,18 +2394,18 @@ keystr-acceptance: repack-machine
 # TRUNCATES the file at every boot, so two rows sharing a run would both read one
 # recording. HEAVY + oracle-dependent (needs your CF-3300 reference ROMs); NOT
 # part of the emulator-free `unit-test`.
-cassave-characterize: repack-machine $(DISK_TEST_DSK)
+cassave-characterize: machines $(DISK_TEST_DSK)
 	python3 probes/basic/basic_probe_cassave.py \
 	        --sides $(if $(SIDES),'$(SIDES)',vg8020,cf3300,zb) \
 	        $(if $(ONLY),--only '$(ONLY)',)
 
-cassave-acceptance: repack-machine $(DISK_TEST_DSK)
+cassave-acceptance: machines $(DISK_TEST_DSK)
 	python3 probes/basic/basic_probe_cassave.py --gate \
 	        --sides $(if $(SIDES),'$(SIDES)',vg8020,cf3300,zb) \
 	        $(if $(ONLY),--only '$(ONLY)',) \
 	        --repeat $(if $(REPEAT),$(REPEAT),1)
 
-castail-characterize: repack-machine $(DISK_TEST_DSK)
+castail-characterize: machines $(DISK_TEST_DSK)
 	python3 probes/basic/basic_probe_castail.py \
 	        --sides $(if $(SIDES),'$(SIDES)',vg8020,cf3300,zb) \
 	        $(if $(ONLY),--only '$(ONLY)',)
@@ -2470,7 +2415,7 @@ castail-characterize: repack-machine $(DISK_TEST_DSK)
 # assertion went red unseen: the tape PLAYED ON while BASIC tokenised, until a
 # block took longer than the next leader (cal_refill never stopped the motor).
 # A gate is what keeps a fixed timing bug fixed.
-cas-ascii-acceptance: repack-machine
+cas-ascii-acceptance: machines
 	python3 probes/basic/basic_probe_cas_ascii.py
 
 # --- eofcas-acceptance: EOF() on a tape channel (D-EOFCAS, 2026-09-30) --------
@@ -2478,153 +2423,153 @@ cas-ascii-acceptance: repack-machine
 # remains, -1 after the last line) and was ERR 5 here. Same program on both
 # machines (AUTOEXEC.BAS + an $EA tape), RAM read back; three tapes, two of them
 # putting the last LF on the tape buffer's LAST byte.
-eofcas-acceptance: repack-machine
+eofcas-acceptance: machines
 	python3 probes/basic/basic_probe_eofcas.py
 
 # --- casprdir-acceptance: a tape channel used against its direction (D-CASPRDIR) --
 # PRINT# to a CAS: channel open FOR INPUT, INPUT# from one open FOR OUTPUT, and
 # a LINE INPUT# control, under ON ERROR: the VG-8020 raises 52 in the line; ours
 # printed `load error` (untrappable) for the first. Tape built by cas_encode.
-casprdir-acceptance: repack-machine
+casprdir-acceptance: machines
 	python3 probes/basic/basic_probe_casprdir.py
 
 # --- casbrk-acceptance: a tape search broken with Ctrl-STOP is 19 (D-CASBRK) -----
 # LOAD typed (the message), and LOAD / CLOAD / RUN / OPEN FOR INPUT / MERGE "CAS:"
 # under ON ERROR (19 in 20 on the VG-8020; ours ran on, or raised a stale 255).
-casbrk-acceptance: repack-machine
+casbrk-acceptance: machines
 	python3 probes/basic/basic_probe_casbrk.py
 
 # --- castype-acceptance: a tape search filters by file type (D-CASTYPE) ---------
 # Tapes holding X twice (tokenised + ASCII, both orders, CSAVE-faithful): LOAD /
 # RUN / MERGE / OPEN "CAS:" take the ASCII X, CLOAD the tokenised one, the other
 # type stepped over silently; MERGE / OPEN of a lone tokenised X search on (19).
-castype-acceptance: repack-machine
+castype-acceptance: machines
 	python3 probes/basic/basic_probe_castype.py
 
 # --- casbin-acceptance: binary files in a tape search (D-CASBIN) ----------------
 # BLOAD"CAS:X" searches by name and type (it took the FIRST file: a binary Y was
 # loaded for X); LOAD / CLOAD step over a binary file; the diskless BLOAD"X".
-casbin-acceptance: repack-machine
+casbin-acceptance: machines
 	python3 probes/basic/basic_probe_casbin.py
 
 # --- fcbhdr-acceptance: the FCB header a program PEEKs through VARPTR(#n) -------
 # Mode +0, device +4, position +6 after OPEN, for CRT: / LPT: / CAS: (VG-8020)
 # and disk OUTPUT / INPUT / APPEND / RANDOM (CF-3300) -- D-FCBHDR.
-fcbhdr-acceptance: repack-machine $(DISK_TEST_DSK)
+fcbhdr-acceptance: machines $(DISK_TEST_DSK)
 	python3 probes/basic/basic_probe_fcbhdr.py
 
 # --- readflt-acceptance: READ of a numeric DATA item (D-READFLT) --------------
 # `DATA 1.5` / `2E3` / `40000` read as on the VG-8020 (they were Syntax error /
 # -25536); Overflow, Syntax error, &H/&B, blanks, a refused item stays unread.
-readflt-acceptance: repack-machine
+readflt-acceptance: machines
 	python3 probes/basic/basic_probe_readflt.py
 
 # --- recauto-acceptance: GET # / PUT # with no record number (D-RECAUTO) ------
 # A bare GET/PUT takes the NEXT record (LOC + 1) on the CF-3300; zerobas always
 # used record 1, so records written in order kept only the last.
-recauto-acceptance: repack-machine $(DISK_TEST_DSK)
+recauto-acceptance: machines $(DISK_TEST_DSK)
 	python3 probes/disk/disk_probe_recauto.py
 
 # --- recbig-acceptance: GET # / PUT #'s record-number domain (D-RECBIG) ---------
 # Truncated; 1..65535; -32767..-1 wrap to n + 65536; -32768.. Overflow; 0 Illegal
 # function call; LOC unsigned -- as on the CF-3300. (65536 and up: the kept
 # divergence, the record is 16-bit here; not a row.)
-recbig-acceptance: repack-machine $(DISK_TEST_DSK)
+recbig-acceptance: machines $(DISK_TEST_DSK)
 	python3 probes/disk/disk_probe_recbig.py
 
 # --- ampb-acceptance: `&B` binary numbers read when the line runs (D-AMPB) ----
 # `PRINT &B101` is 5 on the VG-8020 (the crunch keeps `&B…` as text there too);
 # it was Syntax error here. Value, bare `&B`, stop at a non-binary byte, Overflow.
-ampb-acceptance: repack-machine
+ampb-acceptance: machines
 	python3 probes/basic/basic_probe_ampb.py
 
 # --- pulong-acceptance: PRINT USING formats past 32 chars (D-PULONG, D-PUWIDE) --
 # The format is read in place, as on the VG-8020 (it was copied into 32 B and cut),
 # literal runs longer than the render window come out whole, and a numeric field
 # over 24 wide is ERR 5 as there.
-pulong-acceptance: repack-machine
+pulong-acceptance: machines
 	python3 probes/basic/basic_probe_pulong.py
 
 # --- rg7-acceptance: VDP register 7 after COLOR, per screen mode (D-RG7) ------
 # SCREEN 0's background is register 7's low nibble: FORCLR*16+BAKCLR there, BDRCLR
 # alone in SCREEN 1..3 (vdp-reg7, now in C-BIOS).
-rg7-acceptance: repack-machine
+rg7-acceptance: machines
 	python3 probes/basic/basic_probe_rg7.py
 
 # --- bloadrtail-acceptance: the rest of the line after BLOAD"CAS:",R (D-BLOADRTAIL)
 # `,R` CALLS the program; when it returns the line runs on (our own synthetic tapes).
-bloadrtail-acceptance: repack-machine
+bloadrtail-acceptance: machines
 	python3 probes/basic/basic_probe_bloadrtail.py
 
 # --- diskfre-acceptance: the disk machine's free RAM is the CF-3300's (D-DISKHIMEM) ---
 # Joost's RAM priority 2 (2026-10-16). FRE(0) at boot / MAXFILES 0 and 2 / CLEAR 200,
 # and HIMEM, on the CF-3300 and zerobas DISK; zerobas had 517 B more until its boot
 # HIMEM stopped following TXTMAX (disk/kernel-rdblk.asm install_basic_hooks).
-diskfre-acceptance: repack-machine $(DISK_TEST_DSK)
+diskfre-acceptance: machines $(DISK_TEST_DSK)
 	python3 probes/disk/disk_probe_diskfre.py
 
 # --- deepexpr-acceptance: deep expressions at the memory edge (D-DEEPEXPR) ----------
 # A canary array element last in memory, ~200 B left: 40 parens, 120 unary +, 20 nested
 # LEFT$, a first-touch array inside parens -- the VG-8020 refuses (7) or completes with
 # the canary intact; zerobas overwrote it or crashed until the 2026-10-20 guards.
-deepexpr-acceptance: repack-machine
+deepexpr-acceptance: machines
 	python3 probes/basic/basic_probe_deepexpr.py
 
 # --- tapionlead-acceptance: TAPION called while data is playing (D-TAPLEAD) ------
 # A machine-code loader re-calls TAPION before the previous file's data has ended;
 # it must wait for a real leader (our own synthetic two-file tape + our own routine).
-tapionlead-acceptance: repack-machine
+tapionlead-acceptance: machines
 	python3 probes/basic/basic_probe_tapionlead.py
 
 # --- basicint-acceptance: the undocumented BASIC entries games jump to (D-BASICINT)
 # $73AC (RUN), $6CF3 (BLOAD,R's continuation), $3297 (pop hl / ret), at their FIXED
 # addresses, driven by OUR OWN code on OUR OWN tape through BLOAD"CAS:",R. The pins'
 # bytes and pads are `pin-check`'s; this is their behaviour against the VG-8020.
-basicint-acceptance: repack-machine
+basicint-acceptance: machines
 	python3 probes/basic/basic_probe_basicint.py
 
 # --- wszero-acceptance: a load over $E98A-$F37F, then BASIC (D-WSZERO) ----------
 # A program owns HIMEM..$F37F after CLEAR n,&Hxxxx; zerobas's own state there must
 # go (TIER 1). Rows that still fail are PINNED and must keep failing until fixed.
-wszero-acceptance: repack-machine
+wszero-acceptance: machines
 	python3 probes/basic/basic_probe_wszero.py
 
 # --- filesnl-acceptance: the cursor after FILES (D-FILESNL) --------------------
 # The CF-3300 ends a FULL row of the listing at once, so a PRINT after FILES
 # starts on its own row; a partly filled row keeps the cursor on it, on both.
-filesnl-acceptance: repack-machine $(DISK_TEST_DSK)
+filesnl-acceptance: machines $(DISK_TEST_DSK)
 	python3 probes/disk/disk_probe_filesnl.py
 
 # --- dskib-acceptance: the single drive's A:/B: swap prompt (D-DSKIB) ---------------
 # One physical drive, two logical ones: addressing the other prints `Insert diskette
 # for drive B:` / `and strike a key when ready` and waits for a key, as on the CF-3300.
-dskib-acceptance: repack-machine $(DISK_TEST_DSK)
+dskib-acceptance: machines $(DISK_TEST_DSK)
 	python3 probes/disk/disk_probe_dskib.py
 
 # --- diskguard-acceptance: a foreign HIMEM claim of N bytes before the disk ROM (D-DISKROMHOST 4(d) scheme D) ---
 # probes/disk/claimonce.asm claims N once; zerobas vs the CF-3300 at N = 0/16/300/439 (SAME: HIMEM at INIT,
 # MSX-DOS, A> and Disk BASIC, $0006, FRE, DSKF, SLTWRK) and N = 440 (KNOWN: zerobas declines, the CF installs).
-diskguard-acceptance: repack-machine $(DISK_TEST_DSK)
+diskguard-acceptance: machines $(DISK_TEST_DSK)
 	python3 -u probes/disk/disk_probe_guard.py
 
 # --- boot5e10-acceptance: a boot code calling the disk ROM's fixed $5E10 (D-DISKRUN) ---
 # mb.dsk's boot code does; the VG-8020 + NMS 1200 starts BASIC and runs AUTOEXEC.BAS
 # with no date question (Joost 2026-10-27: match the NMS 1200). Our own disk, our own
 # boot code `CALL $5E10` and AUTOEXEC.BAS; zerobas pins $5E10 to basent_body.
-boot5e10-acceptance: repack-machine $(DISK_TEST_DSK)
+boot5e10-acceptance: machines $(DISK_TEST_DSK)
 	python3 probes/disk/disk_probe_5e10.py
 
 # --- namecase-acceptance: a disk name keeps its typed case for the open check (OPEN twice) ---
 # The CF-3300 compares the TYPED name, case-sensitively, when OPEN / KILL / NAME / COPY
 # ask whether a file is open; what reaches the disk is upper case (Joost 2026-10-27:
 # an exact match, no more RAM than the reference).
-namecase-acceptance: repack-machine $(DISK_TEST_DSK)
+namecase-acceptance: machines $(DISK_TEST_DSK)
 	python3 probes/disk/disk_probe_namecase.py
 
 # --- cloadverr-acceptance: a CLOAD? mismatch is ERROR 20 (the err_verify item) ---------
 # `Verify error` and ERR = 20 afterwards, as on the VG-8020 (Joost 2026-10-27: measure
 # first, then decide). Launches its own openMSX -- never pkill (a parallel battery).
-cloadverr-acceptance: repack-machine
+cloadverr-acceptance: machines
 	python3 probes/basic/basic_probe_cloadverr.py
 
 # --- programs-acceptance: the program ladder (D-PROGLADDER) -----------------------
@@ -2632,167 +2577,167 @@ cloadverr-acceptance: repack-machine
 # ASCII tape on the VG-8020 and on both zerobas targets; the LPRINT checkpoints
 # and the final screen must match, with no more frame-interrupt gaps than the
 # reference (D-GCDI).
-programs-acceptance: repack-machine
+programs-acceptance: machines
 	python3 -u probes/programs/run_programs.py --gaps
 
 # --- sessions-acceptance: typed sessions (D-SESSIONS) -----------------------------
 # Lines TYPED at the prompt one at a time (probes/sessions/S<n>_*.ses) -- AUTO,
 # RENUM, DELETE, LIST, retyping a line, STOP / CONT -- on the VG-8020 and on both
 # zerobas targets; the text screen after every step and the printer log must match.
-sessions-acceptance: repack-machine
+sessions-acceptance: machines
 	python3 -u probes/programs/run_sessions.py
 
 # --- gcdi-acceptance: string work keeps the frame interrupt (D-GCDI) -------------
 # A string GC under the sub-ROM tenants' DI missed VBLANKs: TIME ran slow and typed
 # keys were lost. JIFFY watchpoint gaps + a line typed during the churn, vs the VG-8020.
-gcdi-acceptance: repack-machine
+gcdi-acceptance: machines
 	python3 -u probes/basic/basic_probe_gcdi.py
 
 # --- catcopy-acceptance: INSTR does not copy an operand it only reads (D-CATCOPY) --
 # A temp (`T$+" "`) or a variable as INSTR's argument with less free string space
 # than its length: the VG-8020 searches it in place.
-catcopy-acceptance: repack-machine
+catcopy-acceptance: machines
 	python3 -u probes/basic/basic_probe_catcopy.py
 
 # --- nodev-acceptance: no disk, a name with a ':' is Bad file name (D-NODEV) --------
-nodev-acceptance: repack-machine
+nodev-acceptance: machines
 	python3 -u probes/basic/basic_probe_nodev.py
 
 # --- savedev-acceptance: SAVE to LPT: / CRT: / GRP: (D-SAVEDEV) --------------------
 # The run ends, then LPT: lists to the printer, CRT: to the screen; GRP: is 5 in 65535.
-savedev-acceptance: repack-machine $(DISK_TEST_DSK)
+savedev-acceptance: machines $(DISK_TEST_DSK)
 	python3 -u probes/basic/basic_probe_savedev.py
 
 # --- pustardol-acceptance: PRINT USING "**$" floats the dollar (D-PUSTARDOL) --------
-pustardol-acceptance: repack-machine
+pustardol-acceptance: machines
 	python3 -u probes/basic/basic_probe_pustardol.py
 
 # --- putiny-acceptance: PRINT USING fixed fields with E-form values (D-PUTINY) -------
 # A small value rounds into the places (COS(PI/2) is -0.00000); a large one is
 # `% ` + PRINT's E text, whatever the field. Both targets vs the VG-8020.
-putiny-acceptance: repack-machine
+putiny-acceptance: machines
 	python3 -u probes/basic/basic_probe_putiny.py
 
 # --- puneglead-acceptance: a sign with no room takes the `0` (D-PUNEGLEAD) -----------
 # `#.##`;-.5 is `-.50`; `+.##` and `$$.##` are fields; after a leading `+` a
 # trailing sign is a literal. Both targets vs the VG-8020.
-puneglead-acceptance: repack-machine
+puneglead-acceptance: machines
 	python3 -u probes/basic/basic_probe_puneglead.py
 
 # --- usrstr-acceptance: USR with a string argument (D-USRSTR) ------------------------
 # DAC+2 = the string's own descriptor, VALTYP 3; a string result in a numeric
 # place is 13. Both targets vs the VG-8020.
-usrstr-acceptance: repack-machine
+usrstr-acceptance: machines
 	python3 -u probes/basic/basic_probe_usrstr.py
 
 # --- fullclash-acceptance: the SCREEN 2 full-byte colour clash (D-FULLCLASH) ---------
 # A pixel that would fill its 8-pixel byte in another colour becomes the byte's
 # background; the others keep theirs. Both targets vs the VG-8020.
-fullclash-acceptance: repack-machine
+fullclash-acceptance: machines
 	python3 -u probes/basic/basic_probe_fullclash.py
 
 # --- playeq-acceptance: PLAY's =name; (D-PLAYEQ) ------------------------------------
 # T V N O L S M R take a variable, cut as CINT cuts. Both targets vs the VG-8020.
-playeq-acceptance: repack-machine
+playeq-acceptance: machines
 	python3 -u probes/basic/basic_probe_playeq.py
 
 # --- inputcont-acceptance: INPUT's ?? continuation and redo prompt (D-INPUTCONT) ------
 # Too few values: `?? ` and the rest; a ?Redo re-runs the statement, prompt and
 # all. Both targets vs the VG-8020.
-inputcont-acceptance: repack-machine
+inputcont-acceptance: machines
 	python3 -u probes/basic/basic_probe_inputcont.py
 
 # --- postty-acceptance: POS(0) is BASIC's print column (D-POSTTY) -------------------
 # CLS and SCREEN home the cursor and keep POS(0); WIDTH resets it. Both targets
 # vs the VG-8020.
-postty-acceptance: repack-machine
+postty-acceptance: machines
 	python3 -u probes/basic/basic_probe_postty.py
 
 # --- playarr-acceptance: PLAY's =name; with an array element (D-PLAYEQARR) ----------
 # Subscripts are numbers or plain variables; 2 / 9 / 13 / 0 as on the VG-8020.
-playarr-acceptance: repack-machine
+playarr-acceptance: machines
 	python3 -u probes/basic/basic_probe_playarr.py
 
 # --- prstr2x-acceptance: a PRINT string item with a relop after it is read once (D-PRSTR2X)
 # INKEY$ / INPUT$(1) compared inline consume one key, not two; string relops,
 # AND / OR and a plain numeric variable. Both targets vs the VG-8020.
-prstr2x-acceptance: repack-machine
+prstr2x-acceptance: machines
 	python3 -u probes/basic/basic_probe_prstr2x.py
 
 # --- pustype-acceptance: PRINT USING with a value of the wrong type (D-PUSTYPE) ---
 # Value kinds, field kinds and RESUME NEXT after an end-of-line error; vs the VG-8020.
-pustype-acceptance: repack-machine
+pustype-acceptance: machines
 	python3 -u probes/basic/basic_probe_pustype.py
 
 # --- concat3-acceptance: the free string space a `+` chain needs (D-CONCAT3) ---
 # The 3-term threshold and six chain shapes, both targets vs the VG-8020.
-concat3-acceptance: repack-machine
+concat3-acceptance: machines
 	python3 -u probes/basic/basic_probe_concat3.py
 
 # --- playqueue-acceptance: PLAY appends, blocks when full, syncs voices (D-PLAYQUEUE)
 # Queue bytes per MML element, a pending M across PLAY / BEEP, the block points'
 # spacing and the sync. Both targets vs the VG-8020.
-playqueue-acceptance: repack-machine
+playqueue-acceptance: machines
 	python3 -u probes/basic/basic_probe_playqueue.py
 
 # --- relspace-acceptance: a space after <= / >= / <> before a string (D-RELSPACE) ---
 # Seven comparisons, one per row, and an IF; both targets vs the VG-8020.
-relspace-acceptance: repack-machine
+relspace-acceptance: machines
 	python3 -u probes/basic/basic_probe_relspace.py
 
 # --- argspace-acceptance: a space before a string function's string argument (D-ARGSPACE) ---
 # STRING$ / LEFT$ / MID$ / RIGHT$ / SPRITE$= with a space after ( , or =; both
 # targets vs the VG-8020.
-argspace-acceptance: repack-machine
+argspace-acceptance: machines
 	python3 -u probes/basic/basic_probe_argspace.py
 
 # --- resnextend-acceptance: RESUME NEXT after the last statement ends the run (D-RESNEXTDIRECT)
 # The last program line, and a direct line with ON ERROR still set. Both
 # targets vs the VG-8020.
-resnextend-acceptance: repack-machine
+resnextend-acceptance: machines
 	python3 -u probes/basic/basic_probe_resnextend.py
 
 # --- prstrfn-acceptance: every string item prints as one (D-PRSTRFN) ------------
 # INPUT$ / SPRITE$ as bare PRINT items; an operator after a string function is
 # Type mismatch before anything prints. Both targets vs the VG-8020.
-prstrfn-acceptance: repack-machine
+prstrfn-acceptance: machines
 	python3 -u probes/basic/basic_probe_prstrfn.py
 
 # --- keyrepaint-acceptance: KEY n,"..." repaints the shown key row (D-KEYREPAINT) --
 # SCREEN 0 / 1 with the row on, KEY OFF, SCREEN 2 (no paint). Both targets vs
 # the VG-8020.
-keyrepaint-acceptance: repack-machine
+keyrepaint-acceptance: machines
 	python3 -u probes/basic/basic_probe_keyrepaint.py
 
 # --- filesbare-acceptance: FILES with a blank or drive-only pattern (D-FILESBARE)
 # `FILES " "` / `"A:"` / `"a:"` / `"A: "` list the disk on the CF-3300; `""` is
 # 56 and `"Q:"` 62 there too.
-filesbare-acceptance: repack-machine $(DISK_TEST_DSK)
+filesbare-acceptance: machines $(DISK_TEST_DSK)
 	python3 probes/disk/disk_probe_filesbare.py
 
 # --- callsystem-acceptance: CALL SYSTEM, back to MSX-DOS (D-CALLSYSTEM) -------
 # Illegal function call after a data-disk boot; after a DOS boot a WARM return to
 # A> with the open files closed. Uses the BDOS gates' MSX-DOS disk (refuses
 # without it, like bdos-acceptance).
-callsystem-acceptance: repack-machine $(DISK_TEST_DSK)
+callsystem-acceptance: machines $(DISK_TEST_DSK)
 	python3 probes/disk/disk_probe_callsystem.py
 
 # --- resnext-acceptance: RESUME NEXT past a statement holding numbers (D-RESNEXTOVF)
 # The next-statement scan read a constant's value bytes as text ($00 = end of
 # line, $3A = ':'); after `PRINT 1E62*9:PRINT "A"` it skipped A.
-resnext-acceptance: repack-machine
+resnext-acceptance: machines
 	python3 probes/basic/basic_probe_resnext.py
 
 # --- readerl-acceptance: a refused DATA item's error names the DATA line (D-READERL)
 # ERL, `Syntax error in <line>` and LIST . all name it on the VG-8020, in a program
 # and from a READ typed at the prompt; RESUME NEXT still resumes after the READ.
-readerl-acceptance: repack-machine
+readerl-acceptance: machines
 	python3 probes/basic/basic_probe_readerl.py
 
 # --- dosmode-acceptance: MODE 40 / MODE 32 at MSX-DOS's A> (D-DOSMODE40) ----
 # COMMAND.COM calls INITXT/INIT32 through CALSLT; page 0 is DOS's RAM, so the
 # call must page the BIOS in. Uses the BDOS gates' MSX-DOS disk.
-dosmode-acceptance: repack-machine
+dosmode-acceptance: machines
 	python3 probes/disk/disk_probe_dosmode.py
 
 # --- dossession-acceptance: MSX-DOS commands typed at A> (D-DOSSESSION) -------
@@ -2800,48 +2745,38 @@ dosmode-acceptance: repack-machine
 # CF-3300 and zerobas: the screen after each, the disk's directory and files
 # after the session. Found D-COPYDATE (COPY keeps the source's date: FCLOSE
 # writes the FCB's date). Uses the BDOS gates' MSX-DOS disk.
-dossession-acceptance: repack-machine
+dossession-acceptance: machines
 	python3 probes/disk/disk_probe_dossession.py
 
 # --- verifyread-acceptance: what VERIFY ON adds to a write -- the FDC's commands (D-DISKCONTRACT gap 12) ---
 # The CF-3300 reads back every written sector; zerobas does not (D-VERIFYREAD), pinned at both exact values.
-verifyread-acceptance: repack-machine
+verifyread-acceptance: machines
 	python3 probes/disk/disk_probe_verify.py
 
 # --- dosctl-acceptance: Ctrl-C / Ctrl-P at A> against the CF-3300 (D-DISKCONTRACT gap 5; D-BUFINCTL fixed) ---
-dosctl-acceptance: repack-machine
+dosctl-acceptance: machines
 	python3 probes/disk/disk_probe_dosctl.py
 
 # --- f37dterm-acceptance: BDOS $00 through $F37D ends the BASIC program, as the CF-3300 (D-F37DTERM; the same
 # line's rest still runs -- D-F37DTERMLINE, pinned) ---
-f37dterm-acceptance: repack-machine $(DISK_TEST_DSK)
+f37dterm-acceptance: machines $(DISK_TEST_DSK)
 	python3 probes/disk/disk_probe_f37dterm.py
 
 # --- bufinctl-acceptance: every line-editing key's effect on a BDOS $0A line under MSX-DOS (D-BUFINCTL) ---
 # BUFINX.COM's buffer and the printer log, one key between `AB` and `CD`, CF-3300 vs zerobas.
-bufinctl-acceptance: repack-machine
+bufinctl-acceptance: machines
 	python3 probes/disk/disk_probe_bufinctl.py
 
 # --- endclose-acceptance: END closes open files on both references, disk and CRT: (D-ENDCLOSE pinned) ---
-endclose-acceptance: repack-machine $(DISK_TEST_DSK)
+endclose-acceptance: machines $(DISK_TEST_DSK)
 	python3 probes/disk/disk_probe_endclose.py
 
-# --- nobasic-dossession-acceptance: the SAME session on the C-BIOS port's host (docs/disk/port-readiness.md gap 3) ---
-# A C-BIOS checkout's OWN MSX1 build with NO BASIC, zerobas's disk ROM in slot 3-1. Needs a built checkout:
-#   make nobasic-dossession-acceptance CBIOS=~/projects/cbios
-# Not in a run (tests/manual-suites.txt): it measures a C-BIOS checkout's state, not only this tree.
-nobasic-dossession-acceptance: $(DISK_ROM)
-	@test -n "$(CBIOS)" || { echo "nobasic-dossession-acceptance: set CBIOS=<a built C-BIOS checkout>"; exit 2; }
-	python3 tools/install_cbios_msx2.py --cbios $(CBIOS)
-	DOSSESSION_ZB_MACHINE=CBIOS2_CUR_MSX1_EU_NOBASIC_DISK python3 probes/disk/disk_probe_dossession.py
-
 # --- nobasic-all-acceptance: the C-BIOS port's host, PINNED (C-BIOS integration step 3, Joost 2026-11-27) ---
-# CBIOS2_CUR_<variant>_NOBASIC_DISK installed from tools/cbios-nobasic.pin (no checkout needed; a missing or moved
-# C-BIOS copy is an instrument fault, exit 2) with THIS tree's disk ROM, then: the no-BASIC MSX-DOS session against
+# zerobas_CBIOS_<variant>_DISK (C-BIOS from cbios/, no BASIC) with THIS tree's disk ROM: the no-BASIC MSX-DOS session against
 # the CF-3300 (disk_probe_dossession), and the reach proof -- no disk-ROM path enters zerobas's main ROM, every run
 # witnessed booting our ROM and reaching its BDOS (probes/disk/disk_probe_nobasicreach.py). All 12 config variants
 # (MSX1 / MSX2 / MSX2+ x international, EU, JP, BR); one variant: `python3 -u probes/disk/disk_probe_nobasichosts.py MSX1_EU`.
-nobasic-all-acceptance: $(DISK_ROM)
+nobasic-all-acceptance: $(DISK_ROM) machines
 	python3 -u probes/disk/disk_probe_nobasichosts.py
 
 # --- ram-atlas: the high-RAM atlas (D-RAMATLAS) ---------------------------------
@@ -2851,25 +2786,25 @@ nobasic-all-acceptance: $(DISK_ROM)
 # re-measures everything and renders the page; `python3 -u tools/ram_atlas.py
 # --check` re-measures zerobas's three runs (~10 s) and says whether they differ
 # from the stored JSON.
-ram-atlas: repack-machine
+ram-atlas: machines
 	python3 -u tools/ram_atlas.py --run
 	python3 tools/ram_atlas.py --render
 
 # --- bootkeys-acceptance: SHIFT held at power-on keeps Disk BASIC out (D-BOOTKEYS)
 # The key is pressed from power-on in a Tcl prologue; DSKF(0) answers or is ERR 5.
-bootkeys-acceptance: repack-machine $(DISK_TEST_DSK)
+bootkeys-acceptance: machines $(DISK_TEST_DSK)
 	python3 probes/disk/disk_probe_bootkeys.py
 
 # --- fcb0-acceptance: channel 0's FCB and the blocks' order (D-FCBSHAPE) -----
 # VARPTR(#0) answers at every MAXFILES; the blocks sit table-#0-#1.. bottom-up,
 # 265 apart. Every row is a RELATION: the machines' bases differ.
-fcb0-acceptance: repack-machine
+fcb0-acceptance: machines
 	python3 probes/basic/basic_probe_fcb0.py
 
 # --- prec-acceptance: arithmetic precedence and associativity (D-DIMRESERVE S2)
 # The arithmetic levels are a precedence climber since 2026-10-10; same-level
 # chains, ^ chains and mixed levels against the VG-8020.
-prec-acceptance: repack-machine
+prec-acceptance: machines
 	python3 probes/basic/basic_probe_prec.py
 
 # --- dimedge-acceptance: how close to the end of memory DIM and the line store
@@ -2877,27 +2812,27 @@ prec-acceptance: repack-machine
 # VG-8020's to the byte (store-13 stored, store-14 refused, both machines); the
 # DIM edge is STK_EDGE_RESERVE, the floor zerobas's own stack sets, and its ~30 B
 # residual against the reference is pinned (dim-120, dim-136 KNOWN_DIVERGE).
-dimedge-acceptance: repack-machine
+dimedge-acceptance: machines
 	python3 probes/basic/basic_probe_dimedge.py
 
 # --- loaddi-acceptance: the clock runs while LOAD reads the disk (D-LOADDI)
 # disk.rom's LOAD hook arrives through CALSLT (which returns DI) and the FDC
 # driver keeps the caller's state per sector, so the whole load ran masked:
 # TIME stood still and the keyboard was not scanned. The CF-3300 keeps ~50 %.
-loaddi-acceptance: repack-machine $(DISK_TEST_DSK)
+loaddi-acceptance: machines $(DISK_TEST_DSK)
 	python3 probes/disk/disk_probe_loaddi.py
 
 # --- fdcdi-acceptance: keys typed during long disk work are kept (D-FDCDI)
 # The wait for a sector's first byte opens interrupt windows (disk/fat.asm
 # fdc_fdrq, disk/kernel-dirsearch.asm fdc_read_data_body); a line typed 3 / 5 / 8 s into a
 # 4200 B PRINT# + CLOSE must arrive whole.
-fdcdi-acceptance: repack-machine $(DISK_TEST_DSK)
+fdcdi-acceptance: machines $(DISK_TEST_DSK)
 	python3 probes/disk/disk_probe_fdcdi.py
 
 # --- geteject-acceptance: GET with the disk gone raises 70, as on the CF-3300
 # (D-GETEJECT, D-LOADERRRET's GET site): the chain walk's failed read used to
 # be taken for end-of-file and the record answered blank.
-geteject-acceptance: repack-machine $(DISK_TEST_DSK)
+geteject-acceptance: machines $(DISK_TEST_DSK)
 	python3 probes/disk/disk_probe_geteject.py
 
 # --- caswbrk-acceptance: a tape WRITE broken with Ctrl-STOP is 19 (D-CASWBRK) ----
@@ -2905,50 +2840,50 @@ geteject-acceptance: repack-machine $(DISK_TEST_DSK)
 # their data under ON ERROR (19 in 15 on the VG-8020; ours wrote on to the end);
 # a break in the header leader is no error on both; the key that broke the write
 # does not also break the handler.
-caswbrk-acceptance: repack-machine
+caswbrk-acceptance: machines
 	python3 probes/basic/basic_probe_caswbrk.py
 
 # --- casrbrk-acceptance: a tape READ broken with Ctrl-STOP is 19 (D-CASRBRK) -----
 # BLOAD / LOAD / CLOAD / MERGE / LINE INPUT # "CAS:" broken in the header leader
 # and in the data: 19 on the VG-8020 (LOAD / CLOAD / MERGE untrapped -- the
 # program is gone); ours read on, or (BLOAD in its header) loaded to garbage.
-casrbrk-acceptance: repack-machine
+casrbrk-acceptance: machines
 	python3 probes/basic/basic_probe_casrbrk.py
 
 # --- subsig-acceptance: our sub ROM's own "ZB" marker; EXBRSA left 0 (D-SUBSIG) --
 # PEEK(&HFAF8) after boot against both MSX1 references (0; ours wrote 139), with a
 # page-0 and a page-1 tenant as the controls a scan that finds nothing would fail.
-subsig-acceptance: repack-machine
+subsig-acceptance: machines
 	python3 probes/basic/basic_probe_subsig.py
 
 # --- casdirect-acceptance: a numberless line in an ASCII program is 57 (D-CASDIRECT)
 # LOAD / MERGE from tape (VG-8020) and disk (CF-3300), typed and under ON ERROR,
 # and a BSAVE binary LOADed: `Direct statement in file`, no line, no handler.
-casdirect-acceptance: repack-machine $(DISK_TEST_DSK)
+casdirect-acceptance: machines $(DISK_TEST_DSK)
 	python3 probes/basic/basic_probe_casdirect.py
 
 # --- keyshift-acceptance: the key line shows F6..F10 while SHIFT is held, whenever
 # BASIC asks the keyboard (D-KEYSHIFT, Joost's report): prompt, INPUT, LINE INPUT,
 # INPUT$, INKEY$; not a busy loop; nothing under KEY OFF -- against the VG-8020.
-keyshift-acceptance: repack-machine
+keyshift-acceptance: machines
 	python3 -u probes/basic/basic_probe_keyshift.py
 
 # --- basicrom-acceptance: a BASIC-program cartridge runs at boot; $0D line pointers
 # are followed (D-BASICROM, reported by Vampier). OUR OWN cartridges, built per run
 # to the published header format -- never a third-party image (Joost, 2026-10-12).
-basicrom-acceptance: repack-machine
+basicrom-acceptance: machines
 	python3 -u probes/basic/basic_probe_basicrom.py
 
 # --- officialcell-acceptance: jobs kept in the OFFICIAL work-area cell (D-OFFICIAL)
 # Joost's rule (2026-10-13): an invented RAM cell gives way to the official one
 # for the same job. TRCFLG / MAXFIL against the VG-8020; DATPTR reported.
-officialcell-acceptance: repack-machine
+officialcell-acceptance: machines
 	python3 -u probes/basic/basic_probe_officialcell.py
 
 # --- instr128-acceptance: INSTR over strings of 128+ characters (D-INSTR128)
 # max_start was sign-tested, so every haystack of 128+ read 0; 11 rows against
 # the VG-8020 on both machines, incl. a 255-long no-match that must END.
-instr128-acceptance: repack-machine
+instr128-acceptance: machines
 	python3 -u probes/basic/basic_probe_instr128.py
 
 # --- opengrp-acceptance: OPEN "GRP:" -- text on the graphics screen (D-OPENGRP,
@@ -2956,7 +2891,7 @@ instr128-acceptance: repack-machine
 # edges, codes 0..255, the CHR$(1) header, SCREEN 3, the comma zone, the
 # channel's errors and header, and the dot-by-dot PSET comparison. The font is
 # never compared across machines (zerobas draws C-BIOS's).
-opengrp-acceptance: repack-machine
+opengrp-acceptance: machines
 	python3 -u probes/basic/basic_probe_opengrp.py
 
 # (sub2-acceptance -- D-SUB2 b's four-island ping by injection and D-P0CB slice A's
@@ -2966,42 +2901,42 @@ opengrp-acceptance: repack-machine
 # --- resetboot-acceptance: after a RESET the machine boots into BASIC and BASIC
 # works (D-RESETBOOT, Joost's report). RAM survives a reset; a stale SUBSLOT_OK
 # hung INIT. The VG-8020 is the control; both builds, idle and with a program.
-resetboot-acceptance: repack-machine
+resetboot-acceptance: machines
 	python3 -u probes/basic/basic_probe_resetboot.py
 
 # --- listflt-acceptance: LIST / ASCII SAVE spell a float literal as the references
 # do (D-LISTFLT, reported by Vampier). 24 literals against the VG-8020, and a
 # SAVE ,A / LOAD / LIST / RUN round trip on disk against the CF-3300.
-listflt-acceptance: repack-machine
+listflt-acceptance: machines
 	python3 -u probes/basic/basic_probe_listflt.py
 
 # --- autorun-acceptance: openMSX's tape autorun runs every tape type (D-AUTORUN)
 # It waits on H.READ then H.MAIN; zerobas called neither. ASCII, binary and
 # tokenised tapes, the VG-8020 as the control, both builds.
-autorun-acceptance: repack-machine
+autorun-acceptance: machines
 	python3 -u probes/basic/basic_probe_autorun.py
 
 # --- bootkey-acceptance: the first key after power-on is taken at once (D-BOOTSCAN)
 # C-BIOS leaves the key-scan countdown SCNCNT at $FF; zerobas took its first key
 # 2.5 s after the prompt. The VG-8020 row is the control.
-bootkey-acceptance: repack-machine
+bootkey-acceptance: machines
 	python3 probes/basic/basic_probe_bootkey.py
 
 # --- putdir-acceptance: a RANDOM file's entry changes at CLOSE, not per PUT ----
 # PUT then no CLOSE leaves the on-disk entry at 0 on the CF-3300 (D-LOF §4c);
 # ours stamped it at every PUT (D-PUTDIR). Read from the image.
-putdir-acceptance: repack-machine $(DISK_TEST_DSK)
-	ZEROBAS_BASIC_MACHINE=$(REPACK_MACHINE) python3 probes/disk/disk_probe_putdir.py
+putdir-acceptance: machines $(DISK_TEST_DSK)
+	ZEROBAS_BASIC_MACHINE=$(MACHINE_DISK) python3 probes/disk/disk_probe_putdir.py
 
 # --- dosbasic-acceptance: A>BASIC reaches disk BASIC, the DOS date with it (D-DOSBASIC) ------
 # zerobas had its own banner at $4022, the standard BASENT entry MSX-DOS's BASIC calls.
-dosbasic-acceptance: repack-machine
-	ZEROBAS_BASIC_MACHINE=$(REPACK_MACHINE) python3 probes/disk/disk_probe_dosbasic.py
+dosbasic-acceptance: machines
+	ZEROBAS_BASIC_MACHINE=$(MACHINE_DISK) python3 probes/disk/disk_probe_dosbasic.py
 
 # --- strout-acceptance: BDOS $09 STROUT prints, as on the CF-3300 (D-STROUT) ----------
 # RES_PRINT ($F1C9) lived below the RAMAD $FF gate, so the C-BIOS target never had it.
-strout-acceptance: repack-machine
-	ZEROBAS_BASIC_MACHINE=$(REPACK_MACHINE) python3 probes/disk/disk_probe_strout.py
+strout-acceptance: machines
+	ZEROBAS_BASIC_MACHINE=$(MACHINE_DISK) python3 probes/disk/disk_probe_strout.py
 
 # --- lstout-acceptance: BDOS $05 LSTOUT reaches the printer (D-ENTRYTIERS, 2026-11-08) ---
 # disk_probe_lstout_cbios.py boots MSX-DOS on the repack machine with an openMSX printer
@@ -3009,63 +2944,63 @@ strout-acceptance: repack-machine
 # printer received exactly 'LP!\r\n'. It sat in the reach allowlist as "archived"; the
 # entry table (tools/entry_table.py) therefore counted LSTOUT NOT MEASURED. Re-run green
 # on 2026-11-08 (evidence/lstout_1108.out), now a gate.
-lstout-acceptance: repack-machine
-	python3 probes/disk/disk_probe_lstout_cbios.py --machine $(REPACK_MACHINE)
+lstout-acceptance: machines
+	python3 probes/disk/disk_probe_lstout_cbios.py --machine $(MACHINE_DISK)
 
 # --- dosdate-acceptance: DOS dates as the CF-3300 (D-CLOSESTAMP, D-DOSDATE) -----
 # FCLOSE re-dating a WRRND-written file, and SDATE moving GDATE and the file stamp.
 # In the battery since both landed (2026-10-01).
-dosdate-acceptance: repack-machine
-	ZEROBAS_BASIC_MACHINE=$(REPACK_MACHINE) python3 probes/disk/disk_probe_dosdate.py
+dosdate-acceptance: machines
+	ZEROBAS_BASIC_MACHINE=$(MACHINE_DISK) python3 probes/disk/disk_probe_dosdate.py
 
 # --- p1dta-acceptance: an MSX-DOS program's RDBLK into a page-1 DTA (D-P1DOS) -----
 # Our own .COM reads one record of our own file to $4000 under MSX-DOS; the RAM
 # there must hold it on both machines (zerobas wrote into its disk ROM, 2026-10-22).
-p1dta-acceptance: repack-machine
-	ZEROBAS_BASIC_MACHINE=$(REPACK_MACHINE) python3 probes/disk/disk_probe_p1dta.py
+p1dta-acceptance: machines
+	ZEROBAS_BASIC_MACHINE=$(MACHINE_DISK) python3 probes/disk/disk_probe_p1dta.py
 
 # --- p1multi-acceptance: a 2-sector DSKIO read from page 1 into page 2 (D-ROBOREG) ------
 # Our own USR routine reads sectors S, S+1 into $7E00 through DSKIO: the second must be at
 # $8000 on both machines. D-DSKFMT carve 16 sent it to the bounce buffer + 512 (2026-11-10).
-p1multi-acceptance: repack-machine $(DISK_TEST_DSK)
-	ZEROBAS_BASIC_MACHINE=$(REPACK_MACHINE) python3 probes/disk/disk_probe_p1multi.py
+p1multi-acceptance: machines $(DISK_TEST_DSK)
+	ZEROBAS_BASIC_MACHINE=$(MACHINE_DISK) python3 probes/disk/disk_probe_p1multi.py
 
 # --- fdcmasked-acceptance: no FDC operation of a disk program starts masked (D-FDCMASKED) --
 # A breakpoint at our fdc_di_save reads the CPU's IFF over every `# @DISK` program of
 # probes/programs; any IFF 0 fails (hk_ochk / hk_srcfind lost their `ei` until D-FWDWIN:
 # 9 masked in L5_files -- the knife, evidence/FM_knife.out). Zerobas only: the count
 # is of OUR driver's entries.
-fdcmasked-acceptance: repack-machine
-	ZEROBAS_BASIC_MACHINE=$(REPACK_MACHINE) python3 -u probes/disk/disk_probe_fdcmasked.py
+fdcmasked-acceptance: machines
+	ZEROBAS_BASIC_MACHINE=$(MACHINE_DISK) python3 -u probes/disk/disk_probe_fdcmasked.py
 
 # --- seqmix-acceptance: a SEQWRITE file with another file read between (D-SEQMIX) -------
 # Through BASIC's $F37D BDOS: FMAKE A, SEQWRITE, an RDBLK / SEQREAD of B, SEQWRITE,
 # FCLOSE both, read back. Pinned to the CF-3300's readings (2026-11-14); the bug left
 # B's sector in A (RDBLK) or A empty with B's entry overwritten (SEQREAD) -- the knife,
 # evidence/SMX_knife.out.
-seqmix-acceptance: repack-machine
-	ZEROBAS_BASIC_MACHINE=$(REPACK_MACHINE) python3 -u probes/disk/disk_probe_seqmix.py
+seqmix-acceptance: machines
+	ZEROBAS_BASIC_MACHINE=$(MACHINE_DISK) python3 -u probes/disk/disk_probe_seqmix.py
 
 # --- allocorder-acceptance: a file's next cluster on a FRAGMENTED disk (D-COPYSLOW step 3 S5 / Q4) ---
 # The CF-3300 extends a file past its OWN last cluster (KILL B, APPEND C: C 11 -> 12 -> 13, B's freed 10 left
 # behind); a first-free-from-2 order gives 11 -> 10. Pinned to the CF's chain (evidence/AE_m5_alloc.out).
-allocorder-acceptance: repack-machine $(DISK_TEST_DSK)
-	ZEROBAS_BASIC_MACHINE=$(REPACK_MACHINE) python3 -u probes/disk/allocorder_acceptance.py
+allocorder-acceptance: machines $(DISK_TEST_DSK)
+	ZEROBAS_BASIC_MACHINE=$(MACHINE_DISK) python3 -u probes/disk/allocorder_acceptance.py
 
 # --- seqwmode-acceptance: SEQWRITE on an FOPEN'd FCB, at the FCB's record (D-COPYSLOW 2.4b-2 S4) ---
 # Through BASIC's $F37D BDOS: the CF-3300 writes with no FMAKE, at EX * 128 + CR, keeping the size for a
 # record inside the file. Pinned to its lines (evidence/AE_s4wrmode.out, 2026-11-30).
-seqwmode-acceptance: repack-machine $(DISK_TEST_DSK)
-	ZEROBAS_BASIC_MACHINE=$(REPACK_MACHINE) python3 -u probes/disk/seqwmode_acceptance.py
+seqwmode-acceptance: machines $(DISK_TEST_DSK)
+	ZEROBAS_BASIC_MACHINE=$(MACHINE_DISK) python3 -u probes/disk/seqwmode_acceptance.py
 
 # --- dosdrvbx-acceptance: DIR B: / DIR A: named at A> on a one-drive machine -- the swap prompts, against the CF-3300 (D-DOSDRVBX) ---
 .PHONY: dosdrvbx-acceptance
-dosdrvbx-acceptance: repack-machine
+dosdrvbx-acceptance: machines
 	python3 -u probes/disk/disk_probe_dosdrvbx.py
 
 # --- ctlout-acceptance: Ctrl-C / Ctrl-S typed while MSX-DOS prints (`TYPE`), against the CF-3300 (D-CTLOUTPUT) ---
 .PHONY: ctlout-acceptance
-ctlout-acceptance: repack-machine
+ctlout-acceptance: machines
 	python3 -u probes/disk/disk_probe_ctlout.py
 
 # --- command111-acceptance: the MSX-DOS session suites with COMMAND.COM 1.11 (D-COMMAND111) ---
@@ -3074,12 +3009,12 @@ ctlout-acceptance: repack-machine
 # fmtdos formats the boot disk, so it takes the choices this medium is: 1 (1 side) and 3 (1 side, double track).
 CMD111_DSK ?= $(HOME)/Documents/msx/msx/disks/msxdos103-cmd111tp.dsk
 .PHONY: command111-acceptance
-command111-acceptance: repack-machine $(DISK_TEST_DSK)
+command111-acceptance: machines $(DISK_TEST_DSK)
 	@test -f "$(CMD111_DSK)" || { echo "command111-acceptance: no COMMAND 1.11 disk at $(CMD111_DSK) (set CMD111_DSK)"; exit 2; }
 	ZEROBAS_DOS_DISK="$(CMD111_DSK)" python3 -u probes/disk/disk_probe_dossession.py "$(CMD111_DSK)"
 	ZEROBAS_DOS_DISK="$(CMD111_DSK)" python3 -u probes/disk/disk_probe_ctlout.py
 	ZEROBAS_DOS_DISK="$(CMD111_DSK)" python3 -u probes/disk/disk_probe_dosdrvbx.py
-	ZEROBAS_OURS_MACHINE=$(REPACK_MACHINE) python3 -u probes/disk/fmtdos_acceptance.py --dos-disk "$(CMD111_DSK)" --choices 1,3
+	ZEROBAS_OURS_MACHINE=$(MACHINE_DISK) python3 -u probes/disk/fmtdos_acceptance.py --dos-disk "$(CMD111_DSK)" --choices 1,3
 
 # --- zerobas-dos-acceptance: the MSX-DOS suites on zerobas-dos's boot disk, which holds no Microsoft code (D-DOSCI) ---
 # zerobas-dos (https://github.com/andete/zerobas-dos, BSD-2-Clause) is an open-source MSXDOS.SYS and COMMAND.COM.
@@ -3093,69 +3028,69 @@ ZEROBAS_DOS_DSK := build/zerobas-dos-720k.dsk
 zerobas-dos-disk: $(ZEROBAS_DOS_DSK)
 $(ZEROBAS_DOS_DSK): tools/zerobas-dos.pin tools/fetch_zerobas_dos.py
 	python3 tools/fetch_zerobas_dos.py $@
-zerobas-dos-acceptance: repack-machine $(ZEROBAS_DOS_DSK) $(DISK_TEST_DSK)
+zerobas-dos-acceptance: machines $(ZEROBAS_DOS_DSK) $(DISK_TEST_DSK)
 	ZEROBAS_DOS_DISK=$(abspath $(ZEROBAS_DOS_DSK)) python3 -u probes/disk/disk_probe_dossession.py
 	ZEROBAS_DOS_DISK=$(abspath $(ZEROBAS_DOS_DSK)) python3 -u probes/disk/disk_probe_bufinctl.py
 	ZEROBAS_DOS_DISK=$(abspath $(ZEROBAS_DOS_DSK)) python3 -u probes/disk/disk_probe_ctlout.py
-	ZEROBAS_DOS_DISK=$(abspath $(ZEROBAS_DOS_DSK)) ZEROBAS_OURS_MACHINE=$(REPACK_MACHINE) python3 -u probes/disk/fmtdos_acceptance.py
-	ZEROBAS_DOS_DISK=$(abspath $(ZEROBAS_DOS_DSK)) ZEROBAS_OURS_MACHINE=$(REPACK_MACHINE) python3 -u probes/disk/dskfmt_acceptance.py
-	ZEROBAS_DOS_DISK=$(abspath $(ZEROBAS_DOS_DSK)) ZEROBAS_OURS_MACHINE=$(REPACK_MACHINE) ZEROBAS_RECORDED_SUITE=zerobas-dos-bdos python3 -u probes/disk/disk_bdos_acceptance.py
+	ZEROBAS_DOS_DISK=$(abspath $(ZEROBAS_DOS_DSK)) ZEROBAS_OURS_MACHINE=$(MACHINE_DISK) python3 -u probes/disk/fmtdos_acceptance.py
+	ZEROBAS_DOS_DISK=$(abspath $(ZEROBAS_DOS_DSK)) ZEROBAS_OURS_MACHINE=$(MACHINE_DISK) python3 -u probes/disk/dskfmt_acceptance.py
+	ZEROBAS_DOS_DISK=$(abspath $(ZEROBAS_DOS_DSK)) ZEROBAS_OURS_MACHINE=$(MACHINE_DISK) ZEROBAS_RECORDED_SUITE=zerobas-dos-bdos python3 -u probes/disk/disk_bdos_acceptance.py
 
 # --- biosvdp-acceptance: the VDP's own R0..R7 after the BIOS mode / screen entries (D-BIOSCONTRACT2) ---
 # biosregs / biosmode compared only the RAM shadows; this reads the chip (openMSX `vdpreg`).
-biosvdp-acceptance: repack-machine
+biosvdp-acceptance: machines
 	python3 -u probes/basic/basic_probe_biosvdp.py
 
 # --- biosq-acceptance: LFTQ / PUTQ / GETVCP / GETVC2 out of the idle state (D-BIOSCONTRACT2 gap 8) ---
-biosq-acceptance: repack-machine
+biosq-acceptance: machines
 	python3 -u probes/basic/basic_probe_biosq.py
 
 # --- biosclr-acceptance: the VRAM INITXT / INIT32 / INIGRP / INIMLT and CLS leave (D-INITKEYS) ---
-biosclr-acceptance: repack-machine
+biosclr-acceptance: machines
 	python3 -u probes/basic/basic_probe_biosclr.py
 
 # --- grphed-acceptance: GRPHED ($FCA6) after the screen entries (D-GRPHEDCLS) ---
 # the text-mode clear ends a pending CNVCHR graphic header on the VG-8020; nothing else does.
-grphed-acceptance: repack-machine
+grphed-acceptance: machines
 	python3 -u probes/basic/basic_probe_grphed.py
 
 # --- casbaud-acceptance: the active cassette set after SCREEN ,,,n / CSAVE ,n (D-CASBAUD) ---
 # The VG-8020 copies the whole 5-byte CS120 / CS240 set into $F406; zerobas ignored SCREEN's
 # fourth argument and set CSAVE's LOW word alone (the knife: evidence/CB_knife.out).
-casbaud-acceptance: repack-machine
+casbaud-acceptance: machines
 	python3 -u probes/basic/basic_probe_casbaud.py
 
 # --- biosflags-acceptance: BIOS entries whose published OUTPUT is a flag (D-SCALXYF) ------
 # DCOMPR / CHRGTR / GETYPR / CHSNS / BREAKX / LPTSTT / SCALXY, F masked to the documented
 # bits, VG-8020 against zerobas (biosregs compares A / BC / DE / HL only).
-biosflags-acceptance: repack-machine
+biosflags-acceptance: machines
 	python3 probes/basic/basic_probe_biosflags.py
 
 # --- biosmode-acceptance: the screen-mode BIOS entries' WORK-AREA answer (D-GRPBASE) -------
 # INITXT .. INIMLT, SETTXT .. SETMLT, CHGMOD 0..3: what each call changes in $F3B0..$F3E6,
 # NAMBAS..ATRBAS, SCRMOD / OLDSCR, VG-8020 against zerobas (state already apart is listed).
-biosmode-acceptance: repack-machine
+biosmode-acceptance: machines
 	python3 probes/basic/basic_probe_biosmode.py
 
 # --- biostext-acceptance: the text-output BIOS entries' WORK-AREA answer (D-ENTRYTIERS) ----
 # CHPUT (a character + six control codes), POSIT, CLS, ERAFNK, DSPFNK, KILBUF: what each call
 # changes in the screen block, the key-buffer pointers and LINTTB (as zero / non-zero).
-biostext-acceptance: repack-machine
+biostext-acceptance: machines
 	python3 probes/basic/basic_probe_biostext.py
 
 # --- clmlst-acceptance: CLMLST / CLIKSW as BASIC keeps them (D-CLMLST) -----------------
-clmlst-acceptance: repack-machine
+clmlst-acceptance: machines
 	python3 probes/basic/basic_probe_clmlst.py
 
 # --- biosvram-acceptance: BIOS entries that answer in VRAM (D-ENTRYTIERS step 3) ---------
 # FILVRM / WRTVRM / LDIRVM / LDIRMV / CLRSPR / CHGCLR, the windows read back with our own
 # port code, VG-8020 against zerobas.
-biosvram-acceptance: repack-machine
+biosvram-acceptance: machines
 	python3 probes/basic/basic_probe_biosvram.py
 
 # --- initio-acceptance: INITIO ($003B) called directly, its PSG / port $AA (D-INITIO) --------
 # Both references write PSG 15 := $CF and 11 := $0B; GICINI ($0090) is the control.
-initio-acceptance: repack-machine
+initio-acceptance: machines
 	python3 probes/basic/basic_probe_initio.py
 
 # --- tapebios-acceptance: the six cassette BIOS entries called DIRECTLY (D-TAPEBIOS) ------
@@ -3163,32 +3098,32 @@ initio-acceptance: repack-machine
 # against zerobas: a write decoded from the recording, a read of the VG-8020's recording,
 # a .cas of our own read at openMSX's 3744 baud (the reference's fastest), and Ctrl-STOP
 # during TAPION / TAPIN / TAPOUT (Cy, INTFLG, the key still down on return).
-tapebios-acceptance: repack-machine
+tapebios-acceptance: machines
 	python3 probes/tape/bios_probe_tapdiff.py
 
 # --- drvinf-acceptance: DRVINF ($FB21 / $FB22) as Disk BASIC reads it (D-DRVCOUNT) -------
 # The drive count must be the CF-3300's: main's DISKSLOT_OK `inc` made it 3 (2026-11-13).
-drvinf-acceptance: repack-machine $(DISK_TEST_DSK)
-	ZEROBAS_BASIC_MACHINE=$(REPACK_MACHINE) python3 probes/disk/disk_probe_drvinf.py
+drvinf-acceptance: machines $(DISK_TEST_DSK)
+	ZEROBAS_BASIC_MACHINE=$(MACHINE_DISK) python3 probes/disk/disk_probe_drvinf.py
 
 # --- p1vec-acceptance: a DOS program's page 1, and the page-0 slot entries (D-TPAP1) ----
 # Our own .COM stores into page 1 and calls RDSLT / WRSLT / CALSLT / CALLF / ENASLT from
 # the TPA; every answer must equal the CF-3300's (zerobas ran the TPA with the disk ROM
 # in page 1 and died in CALLF, 2026-10-23).
-p1vec-acceptance: repack-machine
-	ZEROBAS_BASIC_MACHINE=$(REPACK_MACHINE) python3 probes/disk/disk_probe_p1vec.py
+p1vec-acceptance: machines
+	ZEROBAS_BASIC_MACHINE=$(MACHINE_DISK) python3 probes/disk/disk_probe_p1vec.py
 
 # --- bootenv-acceptance: what a boot code gets at step 7, before MSXDOS.SYS (D-BOOTREGS) ---
 # Our own boot sector records DE / HL at the step-7 call and CALLFs a page-0 target with
 # slot $80 and $00; every answer must equal the CF-3300's (frayd1.dsk relies on both).
-bootenv-acceptance: repack-machine
-	ZEROBAS_BASIC_MACHINE=$(REPACK_MACHINE) python3 probes/disk/disk_probe_bootenv.py
+bootenv-acceptance: machines
+	ZEROBAS_BASIC_MACHINE=$(MACHINE_DISK) python3 probes/disk/disk_probe_bootenv.py
 
 # --- savedate-acceptance: disk BASIC stamps the directory as the CF-3300 (D-WRBLKSEEK (b))
 # Joost 2026-10-01 "Stamp as 3300": SAVE, SAVE ,A and OPEN FOR OUTPUT each stamp
 # date 0821h (1984-01-01), time 0, at the same directory index as the CF-3300.
-savedate-acceptance: repack-machine $(DISK_TEST_DSK)
-	ZEROBAS_BASIC_MACHINE=$(REPACK_MACHINE) python3 probes/disk/disk_probe_savedate.py
+savedate-acceptance: machines $(DISK_TEST_DSK)
+	ZEROBAS_BASIC_MACHINE=$(MACHINE_DISK) python3 probes/disk/disk_probe_savedate.py
 
 # --- diskfull-acceptance: a full disk is Disk full (ERR 66), as the CF-3300 (D-DISKFULL)
 # CLOSE (the channel stays open, a second CLOSE frees it), SAVE and PRINT#, each
@@ -3196,92 +3131,92 @@ savedate-acceptance: repack-machine $(DISK_TEST_DSK)
 # before the fix; the verdict is a summary line, so a hang fails by the window.
 # PRINT#'s I is pinned at 12 on both sides: the CF-3300 fails at its first 256 B
 # record write and ours writes the 256 B record too.
-diskfull-acceptance: repack-machine $(DISK_TEST_DSK)
-	ZEROBAS_BASIC_MACHINE=$(REPACK_MACHINE) python3 probes/disk/disk_probe_diskfull.py
+diskfull-acceptance: machines $(DISK_TEST_DSK)
+	ZEROBAS_BASIC_MACHINE=$(MACHINE_DISK) python3 probes/disk/disk_probe_diskfull.py
 
 # --- asavechan-acceptance: a disk write beside an open OUTPUT channel (D-ASAVECHAN)
 # SAVE ,A / BSAVE / SAVE between two PRINT#1s: P1.TXT must come back whole, as on the
 # CF-3300. Main's SAVE ,A and the BSAVE tenant used to stream through the live
 # channel's engine globals and silently emptied it.
-asavechan-acceptance: repack-machine $(DISK_TEST_DSK)
-	ZEROBAS_BASIC_MACHINE=$(REPACK_MACHINE) python3 probes/disk/disk_probe_asavechan.py
+asavechan-acceptance: machines $(DISK_TEST_DSK)
+	ZEROBAS_BASIC_MACHINE=$(MACHINE_DISK) python3 probes/disk/disk_probe_asavechan.py
 
 # --- nohash-acceptance: the optional `#` of a file number (D-INPUTDNOHASH) ------
 # INPUT$(n,1), INPUT$(n, #1), CLOSE 1, FIELD/GET/PUT 1, OPEN ... AS 1 (+ AS 1+1,
 # AS 12 -> 52, AS 1 LEN=8): each against the CF-3300. `AS 1` stores the 1 as an
 # ASCII digit, so its rows also gate the evaluator's ASCII-number arm (D-ASCIINUM).
-nohash-acceptance: repack-machine $(DISK_TEST_DSK)
-	ZEROBAS_BASIC_MACHINE=$(REPACK_MACHINE) python3 probes/disk/disk_probe_nohash.py
+nohash-acceptance: machines $(DISK_TEST_DSK)
+	ZEROBAS_BASIC_MACHINE=$(MACHINE_DISK) python3 probes/disk/disk_probe_nohash.py
 
 # --- dout-acceptance: a disk file open FOR OUTPUT is disk.rom's (S10.B) ---------
 # LOF/LOC across 256 B records, two OUTPUT channels alternating, OUTPUT beside
 # APPEND and beside INPUT, OPEN/KILL/NAME of an open file (54/64/64), an empty
 # file, exactly 256 B, truncation: each against the CF-3300.
-dout-acceptance: repack-machine $(DISK_TEST_DSK)
-	ZEROBAS_BASIC_MACHINE=$(REPACK_MACHINE) python3 probes/disk/disk_probe_dout.py
+dout-acceptance: machines $(DISK_TEST_DSK)
+	ZEROBAS_BASIC_MACHINE=$(MACHINE_DISK) python3 probes/disk/disk_probe_dout.py
 
 # --- asavedev-acceptance: SAVE ,A's file is disk.rom's (S10 increment 3) -------
 # SAVE"Q.BAS",A read back from the image, every byte against the CF-3300: a
 # one-line program, ~2 KB over two clusters, and the save after a PRINT# to a
 # CRT: channel (D-ASAVEDEV: the listing went to the screen, Q.BAS 0 B).
-asavedev-acceptance: repack-machine $(DISK_TEST_DSK)
-	ZEROBAS_BASIC_MACHINE=$(REPACK_MACHINE) python3 probes/disk/disk_probe_asavedev.py
+asavedev-acceptance: machines $(DISK_TEST_DSK)
+	ZEROBAS_BASIC_MACHINE=$(MACHINE_DISK) python3 probes/disk/disk_probe_asavedev.py
 
 # --- savetail-acceptance: SAVE's bad option tail is a trappable 2 (D-SAVETAIL) --
 # `SAVE "X.BAS",B` / `,A,1` (CF-3300) and `SAVE "CAS:X",B` / `,A,1` (VG-8020)
 # read `2 in 30` under ON ERROR; ours aborted with `load error`. Plus the
 # `,A` control (a SAVE inside a program returns to the prompt on both).
-savetail-acceptance: repack-machine $(DISK_TEST_DSK)
-	ZEROBAS_BASIC_MACHINE=$(REPACK_MACHINE) python3 probes/disk/disk_probe_savetail.py
+savetail-acceptance: machines $(DISK_TEST_DSK)
+	ZEROBAS_BASIC_MACHINE=$(MACHINE_DISK) python3 probes/disk/disk_probe_savetail.py
 
 # --- loadtail-acceptance: LOAD / RUN's bad option tail is a trappable 2 (D-LOADTAIL)
 # `LOAD "X.BAS",Q` / `,S` / `RUN "A",5` (CF-3300) and `LOAD "CAS:X",Q` /
 # `RUN "CAS:X",5` (VG-8020) read `2 in 30` under ON ERROR; ours printed `load
 # error` and ran on (and took `,S` as an option). Plus the `,R` 53 control.
-loadtail-acceptance: repack-machine $(DISK_TEST_DSK)
-	ZEROBAS_BASIC_MACHINE=$(REPACK_MACHINE) python3 probes/disk/disk_probe_loadtail.py
+loadtail-acceptance: machines $(DISK_TEST_DSK)
+	ZEROBAS_BASIC_MACHINE=$(MACHINE_DISK) python3 probes/disk/disk_probe_loadtail.py
 
 # --- inputdn-acceptance: INPUT$'s count outside 1..255 is 5, at the read (D-INPUTDN)
 # INPUT$(0) / (256) / (-1) on the console, (0,#1) / (256,#1) on an OPEN channel
 # (CF-3300) and INPUT$(0) on the diskless VG-8020 read `5 in 30`; a CLOSED
 # channel is 59 first, and INPUT$(2,#1) reads `AB` -- the two controls.
-inputdn-acceptance: repack-machine $(DISK_TEST_DSK)
-	ZEROBAS_BASIC_MACHINE=$(REPACK_MACHINE) python3 probes/disk/disk_probe_inputdn.py
+inputdn-acceptance: machines $(DISK_TEST_DSK)
+	ZEROBAS_BASIC_MACHINE=$(MACHINE_DISK) python3 probes/disk/disk_probe_inputdn.py
 
 # --- bloadofs-acceptance: BLOAD's `,offset` (D-BLOADOFS) -----------------------
 # A RAM load relocated by &H1000, `,R,&H1000` running the relocated exec, a 16-bit
 # wrap, `,S,&H100` into VRAM, a decimal 61440 (an ADDRESS, not an int16), 70000
 # (6), "A" (13), a missing file with a string offset (13: parsed first), `,Q`=0.
-bloadofs-acceptance: repack-machine $(DISK_TEST_DSK)
-	ZEROBAS_BASIC_MACHINE=$(REPACK_MACHINE) python3 probes/disk/disk_probe_bloadofs.py
+bloadofs-acceptance: machines $(DISK_TEST_DSK)
+	ZEROBAS_BASIC_MACHINE=$(MACHINE_DISK) python3 probes/disk/disk_probe_bloadofs.py
 
 # --- nodiskopen-acceptance: a diskless OPEN is the cassette's (D-NODISKOPEN) -----
 # On the VG-8020 with no disk a device-less name opens the cassette (a second
 # cassette OPEN beside it is 52, as for "CAS:"), a drive name is 56, and the
 # cassette refuses RANDOM and APPEND with 56 -- the last two on the CF-3300 too.
-nodiskopen-acceptance: repack-machine $(DISK_TEST_DSK)
-	ZEROBAS_BASIC_MACHINE=$(REPACK_MACHINE) python3 probes/basic/basic_probe_nodiskopen.py
+nodiskopen-acceptance: machines $(DISK_TEST_DSK)
+	ZEROBAS_BASIC_MACHINE=$(MACHINE_DISK) python3 probes/basic/basic_probe_nodiskopen.py
 
 # --- bsavevar-acceptance: BSAVE's exec is an expression (D-BSAVEVAR) -----------
 # A variable exec (`,Q`) is its value on the CF-3300 and, to tape, on the
 # diskless VG-8020; `,SX` is 2 -- an S there is always the VRAM flag -- and
 # creates nothing; a literal exec is the control.
-bsavevar-acceptance: repack-machine $(DISK_TEST_DSK)
-	ZEROBAS_BASIC_MACHINE=$(REPACK_MACHINE) python3 probes/disk/disk_probe_bsavevar.py
+bsavevar-acceptance: machines $(DISK_TEST_DSK)
+	ZEROBAS_BASIC_MACHINE=$(MACHINE_DISK) python3 probes/disk/disk_probe_bsavevar.py
 
 # --- tapetail-acceptance: the cassette save verbs' bad tails (D-TAPETAIL) ------
 # On the diskless VG-8020: `SAVE "CAS:X" Q` 2, `CSAVE "X",3` 5, `CSAVE "X",1,2` 2;
 # a tape BSAVE's 4th argument is the exec VARIABLE even when it is S (S=70000 is
 # 6 on the VG-8020 and the CF-3300); a disk BSAVE's exec is typed (70000 6, "A"
 # 13, the file not created). Ours printed `load error` for the tape ones.
-tapetail-acceptance: repack-machine $(DISK_TEST_DSK)
-	ZEROBAS_BASIC_MACHINE=$(REPACK_MACHINE) python3 probes/basic/basic_probe_tapetail.py
+tapetail-acceptance: machines $(DISK_TEST_DSK)
+	ZEROBAS_BASIC_MACHINE=$(MACHINE_DISK) python3 probes/basic/basic_probe_tapetail.py
 
 # --- nodiskverbs-acceptance: the file verbs on the diskless target (D-NODISKVERBS)
 # VG-8020 with no disk: `SAVE "X"` / `SAVE "CAS:X"` save to tape and END the run,
 # `BSAVE "X",..` saves; LOAD / MERGE / BLOAD / RUN / SAVE / BSAVE of `"A:X"` are 56;
 # `KILL "A:X"` 5. Ours printed `load error` / 5 and ran on after a tape SAVE.
-nodiskverbs-acceptance: repack-machine
+nodiskverbs-acceptance: machines
 	python3 probes/basic/basic_probe_nodiskverbs.py
 
 # --- readref-acceptance: a READ string points at the program text (D-READREF) ---
@@ -3289,22 +3224,22 @@ nodiskverbs-acceptance: repack-machine
 # out of string space); MID$ copies such a string out before writing (the program
 # is untouched, LIST shows it); its copy-out's no-room is 14 on the MID$ line;
 # LSET/RSET on one are 5; an edit clears the variables. VG-8020, diskless.
-readref-acceptance: repack-machine
+readref-acceptance: machines
 	python3 probes/basic/basic_probe_readref.py
 
 # --- litref-acceptance: a program literal points at the program text (D-LITREF)
 # 9 x 40-char literals into A$() / one into a scalar / A$=B$ with B$ READ from
 # DATA leave FRE("") at 200; a DIRECT-mode literal and a computed string are still
 # copied (197); MID$ on a literal-assigned string leaves the program line alone.
-litref-acceptance: repack-machine
+litref-acceptance: machines
 	python3 probes/basic/basic_probe_litref.py
 
 # --- clearclose-acceptance: an accepted CLEAR closes every file (D-CLEARCLOSE) --
 # CLEAR 500 / bare CLEAR / CLEAR 200,&HE000 -> the next PRINT# is 59 and the file
 # holds what was written plus its Ctrl-Z; a REJECTED CLEAR (ERR 5 / 7) leaves it
 # open; a PARKED second channel closes whole. Each against the CF-3300.
-clearclose-acceptance: repack-machine $(DISK_TEST_DSK)
-	ZEROBAS_BASIC_MACHINE=$(REPACK_MACHINE) python3 probes/disk/disk_probe_clearclose.py
+clearclose-acceptance: machines $(DISK_TEST_DSK)
+	ZEROBAS_BASIC_MACHINE=$(MACHINE_DISK) python3 probes/disk/disk_probe_clearclose.py
 
 # --- wrblkalt-acceptance: two FCBs, RS = 1, alternating WRBLK (D-WRBLKRS) ------
 # The BDOSX RAM gate is BLIND to disk writes; this reads the persisted artifact.
@@ -3320,8 +3255,8 @@ clearclose-acceptance: repack-machine $(DISK_TEST_DSK)
 # --wseek adds a 32 KB file WRITTEN in 256 B WRBLKs (D-WRBLKSEEK): byte-exact on
 # both, ours within 10x (it was 59x, now ~9x), its FCB compared outside the named set.
 # --end 600: ours takes ~390 emulated s for the five phases, plus boot.
-wrblkalt-acceptance: repack-machine
-	ZEROBAS_BASIC_MACHINE=$(REPACK_MACHINE) python3 probes/disk/disk_probe_wrblk_alt.py --read --rnd --seek --wseek --end 600
+wrblkalt-acceptance: machines
+	ZEROBAS_BASIC_MACHINE=$(MACHINE_DISK) python3 probes/disk/disk_probe_wrblk_alt.py --read --rnd --seek --wseek --end 600
 
 # --- wprotect-acceptance: disk WRITE errors reach BASIC (D-WPROTECT, D-SAVEOPEN) --
 # 🔴 zerobas reported NO disk write error at all until 2026-09-28: the driver's
@@ -3330,10 +3265,10 @@ wrblkalt-acceptance: repack-machine
 # nothing and answered OK (its selector was overwritten by the gate's flush).
 # kwsweep cannot hold these rows: it runs on ONE writable image, and write
 # protect needs a read-only one per case. The probe makes a private read-only copy.
-wprotect-acceptance: repack-machine $(DISK_TEST_DSK)
+wprotect-acceptance: machines $(DISK_TEST_DSK)
 	python3 -u probes/basic/basic_probe_wprotect.py
 
-castail-acceptance: repack-machine $(DISK_TEST_DSK)
+castail-acceptance: machines $(DISK_TEST_DSK)
 	python3 probes/basic/basic_probe_castail.py --gate \
 	        --sides $(if $(SIDES),'$(SIDES)',vg8020,cf3300,zb) \
 	        $(if $(ONLY),--only '$(ONLY)',) \
@@ -3359,8 +3294,8 @@ castail-acceptance: repack-machine $(DISK_TEST_DSK)
 # probe's own harness control fails toward "pass" without the guard.
 # `--line-delay` (default 4.5) exists so the guard can be shown to CUT: at 3.1 the
 # CF-3300 turns `PRINT LOF(1)` into `RIT OF1)`, on BOTH machines at once.
-chancost-characterize: repack-machine $(DISK_TEST_DSK)
-	ZEROBAS_BASIC_MACHINE=$(REPACK_MACHINE) \
+chancost-characterize: machines $(DISK_TEST_DSK)
+	ZEROBAS_BASIC_MACHINE=$(MACHINE_DISK) \
 	  python3 probes/disk/diskbasic_probe_chancost.py \
 	        $(if $(ONLY),--only '$(ONLY)',) $(if $(SIDE),--side $(SIDE),) \
 	        $(if $(V),-v,)
@@ -3384,32 +3319,32 @@ chancost-characterize: repack-machine $(DISK_TEST_DSK)
 # The cadence is 14.0 s AND every row is echo-guarded: a typed line that is not
 # on screen returns MANGLED, which is fatal with or without --gate (two mangled
 # sides would otherwise compare equal and print `agree`).
-lof-characterize: repack-machine $(DISK_TEST_DSK)
-	ZEROBAS_BASIC_MACHINE=$(REPACK_MACHINE) \
+lof-characterize: machines $(DISK_TEST_DSK)
+	ZEROBAS_BASIC_MACHINE=$(MACHINE_DISK) \
 	  python3 probes/disk/diskbasic_probe_lof.py \
 	        $(if $(ONLY),--only '$(ONLY)',) $(if $(SIDE),--side $(SIDE),) \
 	        $(if $(V),-v,)
 
 # `lof-acceptance` adds --gate: oracle drift on the reference column, or any
 # divergence not in the probe's KNOWN_DIVERGE allowlist, fails the run.
-lof-acceptance: repack-machine $(DISK_TEST_DSK)
-	ZEROBAS_BASIC_MACHINE=$(REPACK_MACHINE) \
+lof-acceptance: machines $(DISK_TEST_DSK)
+	ZEROBAS_BASIC_MACHINE=$(MACHINE_DISK) \
 	  python3 probes/disk/diskbasic_probe_lof.py --gate \
 	        $(if $(ONLY),--only '$(ONLY)',) $(if $(V),-v,)
 
 # --- LOC(#n): record number on a RANDOM channel, file size on a sequential one,
 # PER CHANNEL (D-LOC). The rows are D-LOCSEM's CF-3300 measurements plus the
 # two-channel row the shape exists for. Each row mounts its own fixture copy.
-loc-acceptance: repack-machine $(DISK_TEST_DSK)
-	ZEROBAS_BASIC_MACHINE=$(REPACK_MACHINE) python3 probes/disk/diskbasic_probe_loc.py
+loc-acceptance: machines $(DISK_TEST_DSK)
+	ZEROBAS_BASIC_MACHINE=$(MACHINE_DISK) python3 probes/disk/diskbasic_probe_loc.py
 
 # --- D-DSKIO: DSKI$ / DSKO$ direct sector access (docs/spec-basic-dskio.md) ----
-dskio-acceptance: repack-machine $(DISK_TEST_DSK)
-	ZEROBAS_BASIC_MACHINE=$(REPACK_MACHINE) python3 probes/disk/diskbasic_probe_dskio.py
+dskio-acceptance: machines $(DISK_TEST_DSK)
+	ZEROBAS_BASIC_MACHINE=$(MACHINE_DISK) python3 probes/disk/diskbasic_probe_dskio.py
 
 # --- D-COPY: COPY "src" TO "dst" (docs/spec-basic-copy.md) ------------------------
-copy-acceptance: repack-machine $(DISK_TEST_DSK)
-	ZEROBAS_BASIC_MACHINE=$(REPACK_MACHINE) python3 probes/disk/diskbasic_probe_copy.py
+copy-acceptance: machines $(DISK_TEST_DSK)
+	ZEROBAS_BASIC_MACHINE=$(MACHINE_DISK) python3 probes/disk/diskbasic_probe_copy.py
 
 # --- diskascii-acceptance: MERGE + ASCII LOAD + ASCII SAVE, the three verbs the
 # --- battery could not see (docs/disk/disk-code-home.md §6) -----
@@ -3433,12 +3368,12 @@ copy-acceptance: repack-machine $(DISK_TEST_DSK)
 # it still reported all three as "no make target runs it". The target worked and
 # the gate could not see it. A path a gate has to EXECUTE the Makefile to learn
 # is a path that gate does not know about.
-diskascii-acceptance: repack-machine $(DISK_TEST_DSK)
+diskascii-acceptance: machines $(DISK_TEST_DSK)
 	@rc=0; for p in probes/disk/disk_probe_merge.py \
 	                probes/disk/disk_probe_load_ascii.py \
 	                probes/disk/disk_probe_save_ascii.py; do \
 	  echo "=== $$p ==="; \
-	  ZEROBAS_BASIC_MACHINE=$(REPACK_MACHINE) python3 $$p || rc=1; \
+	  ZEROBAS_BASIC_MACHINE=$(MACHINE_DISK) python3 $$p || rc=1; \
 	done; \
 	if [ $$rc -ne 0 ]; then \
 	  echo "🔴 diskascii-acceptance: at least one of MERGE / ASCII LOAD / ASCII SAVE is RED"; \
@@ -3451,33 +3386,33 @@ diskascii-acceptance: repack-machine $(DISK_TEST_DSK)
 # ctrl-keys, now in C-BIOS: CTRL-E read 101 (`e`) where the VG-8020 reads 5.
 # Ten keys through INPUT$, plus CTRL over all 48 keys of matrix rows 0-5, against
 # the VG-8020. Runs the DISKLESS machine (the keyboard is the same main ROM).
-ctrlkeys-acceptance: repack-machine
+ctrlkeys-acceptance: machines
 	python3 probes/basic/basic_probe_ctrlkeys.py
 
 # --- prnumwrap-acceptance: a PRINT number that does not fit moves whole (D-PRNUMWRAP)
 # basic/print.asm pnum_fit: ours split ` 601` at the line edge (`6`|`01`) where
 # the VG-8020 moves it to the next line whole. Seven rows (n33 fits exactly; a
 # string does NOT move), against the VG-8020, on the DISKLESS machine.
-prnumwrap-acceptance: repack-machine
+prnumwrap-acceptance: machines
 	python3 probes/basic/basic_probe_prnumwrap.py
 
 # --- D-SCREDIT: the screen editor's happy path (docs/spec-basic-screditor.md) ------
-screditor-acceptance: repack-machine
-	ZEROBAS_BASIC_MACHINE=$(REPACK_MACHINE) python3 probes/basic/basic_probe_screditor.py
+screditor-acceptance: machines
+	ZEROBAS_BASIC_MACHINE=$(MACHINE_DISK) python3 probes/basic/basic_probe_screditor.py
 
 # --- D-PARENNEST: how deep may an ordinary expression nest? The TIER 1 stack
 # defect's own gate -- green with nine faces PINNED, and D-SPMERGE flips them.
-parennest-acceptance: repack-machine
-	ZEROBAS_BASIC_MACHINE=$(REPACK_MACHINE) python3 probes/basic/basic_probe_parennest.py
+parennest-acceptance: machines
+	ZEROBAS_BASIC_MACHINE=$(MACHINE_DISK) python3 probes/basic/basic_probe_parennest.py
 
 # --- D-DISKERR: an empty drive is ERR 70 (docs/spec-basic-diskerr.md) ---------------
 # D-COPYSLOW step 1 (2026-11-28): a FAILING CLOSE then a second CLOSE -- write-protected and full disks,
 # against the CF-3300 (the channel turns RANDOM; the second CLOSE writes the entry only).
-closefail-acceptance: repack-machine $(DISK_TEST_DSK)
-	ZEROBAS_BASIC_MACHINE=$(REPACK_MACHINE) python3 probes/disk/disk_probe_closefail.py
+closefail-acceptance: machines $(DISK_TEST_DSK)
+	ZEROBAS_BASIC_MACHINE=$(MACHINE_DISK) python3 probes/disk/disk_probe_closefail.py
 
-nodiskerr-acceptance: repack-machine $(DISK_TEST_DSK)
-	ZEROBAS_BASIC_MACHINE=$(REPACK_MACHINE) python3 probes/disk/diskbasic_probe_nodiskerr.py
+nodiskerr-acceptance: machines $(DISK_TEST_DSK)
+	ZEROBAS_BASIC_MACHINE=$(MACHINE_DISK) python3 probes/disk/diskbasic_probe_nodiskerr.py
 
 # --- D-BADFNUM: the REJECTED-channel-number grid ------------------------------
 # docs/spec-basic-badfnum-channel-class.md. 12 channel-taking verbs x 5 channel
@@ -3487,8 +3422,8 @@ nodiskerr-acceptance: repack-machine $(DISK_TEST_DSK)
 # three verbs, read a uniform rule, and would have shipped `OPEN … AS #256` wrong
 # -- OPEN being the one verb that already followed a different rule at channel 0.
 # Scope with `make badfnum-characterize ONLY=clo_c2,opn_c256`.
-badfnum-characterize: repack-machine $(DISK_TEST_DSK)
-	ZEROBAS_BASIC_MACHINE=$(REPACK_MACHINE) \
+badfnum-characterize: machines $(DISK_TEST_DSK)
+	ZEROBAS_BASIC_MACHINE=$(MACHINE_DISK) \
 	  python3 probes/disk/diskbasic_probe_badfnum.py \
 	        $(if $(ONLY),--only '$(ONLY)',) $(if $(SIDE),--side $(SIDE),) \
 	        $(if $(V),-v,)
@@ -3496,8 +3431,8 @@ badfnum-characterize: repack-machine $(DISK_TEST_DSK)
 # `--gate`: oracle drift on the reference column, any divergence not in the
 # probe's (currently EMPTY, and asserted so) KNOWN_DIVERGE, a mangled row, or a
 # case with no oracle lock at all -- any of them fails the run.
-badfnum-acceptance: repack-machine $(DISK_TEST_DSK)
-	ZEROBAS_BASIC_MACHINE=$(REPACK_MACHINE) \
+badfnum-acceptance: machines $(DISK_TEST_DSK)
+	ZEROBAS_BASIC_MACHINE=$(MACHINE_DISK) \
 	  python3 probes/disk/diskbasic_probe_badfnum.py --gate \
 	        $(if $(ONLY),--only '$(ONLY)',) $(if $(V),-v,)
 
@@ -3513,13 +3448,13 @@ badfnum-acceptance: repack-machine $(DISK_TEST_DSK)
 # build/basic-reloc.rom but NOT build/zerobas-main-eu.rom, the merged ROM the
 # machine XML's absolute paths point at. All 55 rows read `<none>` and the gate
 # reported 55 red INCLUDING ITS OWN CONTROLS (docs/spec-basic-dotgaps.md §9.2).
-# Depending on `repack-machine` makes that ordering inexpressible here.
+# Depending on `machines` makes that ordering inexpressible here.
 # ⚠️ A make target only fixes the path someone remembers to use; the preflight in
 # probes/lib/omsx_preflight.py covers the one they type by hand.
-msgexact-gate: repack-machine $(DISK_TEST_DSK)
+msgexact-gate: machines $(DISK_TEST_DSK)
 	python3 probes/basic/basic_probe_msgexact.py --gate $(if $(V),--walk verify,)
 
-msgexact-relock: repack-machine $(DISK_TEST_DSK)
+msgexact-relock: machines $(DISK_TEST_DSK)
 	python3 probes/basic/basic_probe_msgexact.py --relock
 
 # --- COVERAGE of the openMSX preflight (docs/spec-probe-preflight.md §3.5) -----
@@ -3569,7 +3504,7 @@ rowshape-check:
 # this target characterises and the table lives in
 # docs/readvar-msx1-characterization.md.
 #   make readvar-characterize ONLY=b.trailsp,b.qspace   # scope to rows
-readvar-characterize: repack-machine $(DISK_TEST_DSK)
+readvar-characterize: machines $(DISK_TEST_DSK)
 	python3 probes/basic/basic_probe_readvar.py \
 	        $(if $(ONLY),--only $(ONLY),) $(if $(SIDES),--sides $(SIDES),)
 
@@ -3589,7 +3524,7 @@ readvar-characterize: repack-machine $(DISK_TEST_DSK)
 # no program prints no bracket on ANY side -- three sides agreeing on nothing is
 # perfect agreement about nothing (`make fat-error-acceptance` once scored 8/8
 # against an all-$00 disk.rom). 24 cases x 3 sides.
-readvar-acceptance: repack-machine $(DISK_TEST_DSK)
+readvar-acceptance: machines $(DISK_TEST_DSK)
 	python3 probes/basic/basic_probe_readvar.py --gate \
 	        $(if $(ONLY),--only $(ONLY),) $(if $(SIDES),--sides $(SIDES),)
 
@@ -3619,11 +3554,11 @@ readvar-acceptance: repack-machine $(DISK_TEST_DSK)
 # ⚠️ $(DISK_TEST_DSK) IS A REAL DEPENDENCY SINCE D-ARYSITE, not decoration: the
 # four `i.oos*file*` rows read HI.TXT off it, and without the image they would
 # read `<NO OUTPUT>` on every side and AGREE.
-inputary-characterize: repack-machine $(DISK_TEST_DSK)
+inputary-characterize: machines $(DISK_TEST_DSK)
 	python3 probes/basic/basic_probe_inputary.py \
 	        $(if $(ONLY),--only $(ONLY),) $(if $(SIDES),--sides $(SIDES),)
 
-inputary-acceptance: repack-machine $(DISK_TEST_DSK)
+inputary-acceptance: machines $(DISK_TEST_DSK)
 	python3 probes/basic/basic_probe_inputary.py --gate \
 	        $(if $(ONLY),--only $(ONLY),) $(if $(SIDES),--sides $(SIDES),)
 
@@ -3656,11 +3591,11 @@ inputary-acceptance: repack-machine $(DISK_TEST_DSK)
 # is a missing PARSE and not a missing store.
 # Table: docs/arylv-msx1-scout.md.
 #   make arylv-characterize ONLY=f.ary            # scope to rows
-arylv-characterize: repack-machine $(DISK_TEST_DSK)
+arylv-characterize: machines $(DISK_TEST_DSK)
 	python3 probes/basic/basic_probe_arylv.py \
 	        $(if $(ONLY),--only $(ONLY),) $(if $(SIDES),--sides $(SIDES),)
 
-arylv-acceptance: repack-machine $(DISK_TEST_DSK)
+arylv-acceptance: machines $(DISK_TEST_DSK)
 	python3 probes/basic/basic_probe_arylv.py --gate \
 	        $(if $(ONLY),--only $(ONLY),) $(if $(SIDES),--sides $(SIDES),)
 
@@ -3685,7 +3620,7 @@ arylv-acceptance: repack-machine $(DISK_TEST_DSK)
 # target parse, or a fixture that never mounted/opened/wrote. Controls exit 2.
 # Table: docs/lvsites-msx1-characterization.md.
 #   make lvsites-characterize ONLY=d.ary          # scope to rows
-lvsites-characterize: repack-machine $(DISK_TEST_DSK)
+lvsites-characterize: machines $(DISK_TEST_DSK)
 	python3 probes/basic/basic_probe_lvsites.py \
 	        $(if $(ONLY),--only $(ONLY),) $(if $(SIDES),--sides $(SIDES),)
 
@@ -3705,11 +3640,11 @@ lvsites-characterize: repack-machine $(DISK_TEST_DSK)
 # 🎯 m.arydrift / m.ctldrift exist because K-LV5 was DRAFTED BEFORE the row set
 # was frozen: cutting the arrays-§13a correction reddens NO row without them.
 #   make lvfix-characterize ONLY=m.ary SIDES=zb      # scope rows / sides
-lvfix-characterize: repack-machine $(DISK_TEST_DSK)
+lvfix-characterize: machines $(DISK_TEST_DSK)
 	python3 probes/basic/basic_probe_lvfix.py \
 	        $(if $(ONLY),--only $(ONLY),) $(if $(SIDES),--sides $(SIDES),)
 
-lvfix-acceptance: repack-machine $(DISK_TEST_DSK)
+lvfix-acceptance: machines $(DISK_TEST_DSK)
 	python3 probes/basic/basic_probe_lvfix.py --gate \
 	        $(if $(ONLY),--only $(ONLY),) $(if $(SIDES),--sides $(SIDES),)
 
@@ -3732,11 +3667,11 @@ lvfix-acceptance: repack-machine $(DISK_TEST_DSK)
 # WRONG key still agree with each other, so the discriminator reddens no row.
 # ⚠️ A CONTROL PER ARM (d.ctl for FIELD, s.fld for FIELDed LSET), not per site.
 #   make fldary-characterize ONLY=s.fldary2 SIDES=zb    # scope rows / sides
-fldary-characterize: repack-machine $(DISK_TEST_DSK)
+fldary-characterize: machines $(DISK_TEST_DSK)
 	python3 probes/basic/basic_probe_fldary.py \
 	        $(if $(ONLY),--only $(ONLY),) $(if $(SIDES),--sides $(SIDES),)
 
-fldary-acceptance: repack-machine $(DISK_TEST_DSK)
+fldary-acceptance: machines $(DISK_TEST_DSK)
 	python3 probes/basic/basic_probe_fldary.py --gate \
 	        $(if $(ONLY),--only $(ONLY),) $(if $(SIDES),--sides $(SIDES),)
 
@@ -3765,7 +3700,7 @@ fldary-acceptance: repack-machine $(DISK_TEST_DSK)
 # the question). Not upgraded.
 # ⚠️ A CONTROL PER ARM: n.fldctl (FIELDed), n.ctl (non-FIELDed), e.ctl (ERASE).
 #   make lrvar-characterize ONLY=n.arysep SIDES=zb      # scope rows / sides
-lrvar-characterize: repack-machine $(DISK_TEST_DSK)
+lrvar-characterize: machines $(DISK_TEST_DSK)
 	python3 probes/basic/basic_probe_lrvar.py \
 	        $(if $(ONLY),--only $(ONLY),) $(if $(SIDES),--sides $(SIDES),)
 
@@ -3777,10 +3712,10 @@ lrvar-characterize: repack-machine $(DISK_TEST_DSK)
 # and the review found a real defect there (a false outer IF caught by a nested
 # IF's ELSE). Rows: nesting depth 0/1/2, ELSE binding, the GOTO form, REM and `'`
 # swallowing an ELSE, string-condition type errors, float truthiness.
-ifsem-characterize: repack-machine
+ifsem-characterize: machines
 	python3 probes/basic/basic_probe_ifsem.py $(if $(SIDES),$(SIDES),)
 
-ifsem-acceptance: repack-machine
+ifsem-acceptance: machines
 	python3 probes/basic/basic_probe_ifsem.py --gate $(if $(SIDES),$(SIDES),)
 
 # --- D-GICINI: the abort seam must STOP THE MUSIC (docs/spec-basic-gicini.md) --
@@ -3790,10 +3725,10 @@ ifsem-acceptance: repack-machine
 # row reads MUSICF. `--gate` scores the rows AND the PSG amplitude trace, whose
 # own control (a program that never aborts) must read NON-ZERO or the trace is
 # not looking at music and its verdict says nothing.
-gicini-acceptance: repack-machine
+gicini-acceptance: machines
 	python3 probes/basic/basic_probe_gicini.py --gate $(if $(SIDES),--sides $(SIDES),)
 
-lrvar-acceptance: repack-machine $(DISK_TEST_DSK)
+lrvar-acceptance: machines $(DISK_TEST_DSK)
 	python3 probes/basic/basic_probe_lrvar.py --gate \
 	        $(if $(ONLY),--only $(ONLY),) $(if $(SIDES),--sides $(SIDES),)
 
@@ -3811,11 +3746,11 @@ lrvar-acceptance: repack-machine $(DISK_TEST_DSK)
 # break: c.for (the shape ex_for handles), c.next (the NAMED match, a separate
 # parse), c.let (the 2-char name STORE a fix reuses).
 #   make forvar-characterize ONLY=n.xtype SIDES=zb      # scope rows / sides
-forvar-characterize: repack-machine $(DISK_TEST_DSK)
+forvar-characterize: machines $(DISK_TEST_DSK)
 	python3 probes/basic/basic_probe_forvar.py \
 	        $(if $(ONLY),--only $(ONLY),) $(if $(SIDES),--sides $(SIDES),)
 
-forvar-acceptance: repack-machine $(DISK_TEST_DSK)
+forvar-acceptance: machines $(DISK_TEST_DSK)
 	python3 probes/basic/basic_probe_forvar.py --gate \
 	        $(if $(ONLY),--only $(ONLY),) $(if $(SIDES),--sides $(SIDES),)
 
@@ -3834,11 +3769,11 @@ forvar-acceptance: repack-machine $(DISK_TEST_DSK)
 # 🔴 n.num is a NEGATIVE control: `NEXT 1` is Syntax error on BOTH references
 # and must STAY so.
 #   make nxlist-characterize ONLY=m.count SIDES=zb      # scope rows / sides
-nxlist-characterize: repack-machine $(DISK_TEST_DSK)
+nxlist-characterize: machines $(DISK_TEST_DSK)
 	python3 probes/basic/basic_probe_nxlist.py \
 	        $(if $(ONLY),--only $(ONLY),) $(if $(SIDES),--sides $(SIDES),)
 
-nxlist-acceptance: repack-machine $(DISK_TEST_DSK)
+nxlist-acceptance: machines $(DISK_TEST_DSK)
 	python3 probes/basic/basic_probe_nxlist.py --gate \
 	        $(if $(ONLY),--only $(ONLY),) $(if $(SIDES),--sides $(SIDES),)
 
@@ -3856,11 +3791,11 @@ nxlist-acceptance: repack-machine $(DISK_TEST_DSK)
 # references, and the danger of teaching ex_next to resolve a subscript is that
 # the same reach lands in ex_for.
 #   make nxary-characterize ONLY=a.autodim SIDES=zb      # scope rows / sides
-nxary-characterize: repack-machine $(DISK_TEST_DSK)
+nxary-characterize: machines $(DISK_TEST_DSK)
 	python3 probes/basic/basic_probe_nxary.py \
 	        $(if $(ONLY),--only $(ONLY),) $(if $(SIDES),--sides $(SIDES),)
 
-nxary-acceptance: repack-machine $(DISK_TEST_DSK)
+nxary-acceptance: machines $(DISK_TEST_DSK)
 	python3 probes/basic/basic_probe_nxary.py --gate \
 	        $(if $(ONLY),--only $(ONLY),) $(if $(SIDES),--sides $(SIDES),)
 
@@ -3883,11 +3818,11 @@ nxary-acceptance: repack-machine $(DISK_TEST_DSK)
 # ⚠️ ORACLE STRENGTH IS NOT UNIFORM: the INPUT#n / FIELD / LSET rows are Disk
 # BASIC and rest on the CF-3300 alone. The probe says so per row.
 #   make tgtspc-characterize ONLY=m.trail SIDES=zb      # scope rows / sides
-tgtspc-characterize: repack-machine $(DISK_TEST_DSK)
+tgtspc-characterize: machines $(DISK_TEST_DSK)
 	python3 probes/basic/basic_probe_tgtspc.py \
 	        $(if $(ONLY),--only $(ONLY),) $(if $(SIDES),--sides $(SIDES),)
 
-tgtspc-acceptance: repack-machine $(DISK_TEST_DSK)
+tgtspc-acceptance: machines $(DISK_TEST_DSK)
 	python3 probes/basic/basic_probe_tgtspc.py --gate \
 	        $(if $(ONLY),--only $(ONLY),) $(if $(SIDES),--sides $(SIDES),)
 
@@ -3912,7 +3847,7 @@ tgtspc-acceptance: repack-machine $(DISK_TEST_DSK)
 # many. ⚠️ z.fldvar / z.fldstr are DEFERRED -- `ex_field` never type-checks its
 # width, which z.fldstr measures with NO SPACE IN IT AT ALL.
 #   make namspc-characterize ONLY=r.name SIDES=zb      # scope rows / sides
-namspc-characterize: repack-machine $(DISK_TEST_DSK)
+namspc-characterize: machines $(DISK_TEST_DSK)
 	python3 probes/basic/basic_probe_namspc.py \
 	        $(if $(ONLY),--only $(ONLY),) $(if $(SIDES),--sides $(SIDES),)
 
@@ -3930,7 +3865,7 @@ namspc-characterize: repack-machine $(DISK_TEST_DSK)
 # belongs to the OTHER kind of probe, the kind that hands the path straight to
 # openMSX (`inputary` is one, and its note is accurate). See TODO.md for the
 # machine-produced split of all 35 probes that name that image.
-namspc-acceptance: repack-machine $(DISK_TEST_DSK)
+namspc-acceptance: machines $(DISK_TEST_DSK)
 	python3 probes/basic/basic_probe_namspc.py --gate \
 	        $(if $(ONLY),--only $(ONLY),) $(if $(SIDES),--sides $(SIDES),)
 
@@ -3943,7 +3878,7 @@ namspc-acceptance: repack-machine $(DISK_TEST_DSK)
 # ⚠️ The eleven divergent rows are DEFERRED (printed, never scored): a known
 # divergence that gates turns the battery red forever instead of measuring. The
 # three CONTROLS are gated, which is what makes the eleven a reading.
-strparen-acceptance: repack-machine
+strparen-acceptance: machines
 	python3 probes/basic/basic_probe_strparen.py --gate \
 	        $(if $(ONLY),--only $(ONLY),) $(if $(SIDES),--sides $(SIDES),)
 
@@ -3968,11 +3903,11 @@ strparen-acceptance: repack-machine
 # ⏸ d.sum / d.sum1 are DEFERRED -- the RECORD-LENGTH rule (ERR 50) is a
 # separate rule, priced at ~27 B against a 6 B wall and declined with numbers.
 #   make fldwidth-characterize ONLY=d.big SIDES=zb      # scope rows / sides
-fldwidth-characterize: repack-machine $(DISK_TEST_DSK)
+fldwidth-characterize: machines $(DISK_TEST_DSK)
 	python3 probes/basic/basic_probe_fldwidth.py \
 	        $(if $(ONLY),--only $(ONLY),) $(if $(SIDES),--sides $(SIDES),)
 
-fldwidth-acceptance: repack-machine $(DISK_TEST_DSK)
+fldwidth-acceptance: machines $(DISK_TEST_DSK)
 	python3 probes/basic/basic_probe_fldwidth.py --gate \
 	        $(if $(ONLY),--only $(ONLY),) $(if $(SIDES),--sides $(SIDES),)
 
@@ -3998,11 +3933,11 @@ fldwidth-acceptance: repack-machine $(DISK_TEST_DSK)
 # is EMPTY. They failed in OPPOSITE directions, which is what said a constant
 # would not do -- knife K-LA3 falsifies the constant live.
 #   make onerr0-characterize ONLY=r.reexec SIDES=zb      # scope rows / sides
-onerr0-characterize: repack-machine $(DISK_TEST_DSK)
+onerr0-characterize: machines $(DISK_TEST_DSK)
 	python3 probes/basic/basic_probe_onerr0.py \
 	        $(if $(ONLY),--only $(ONLY),) $(if $(SIDES),--sides $(SIDES),)
 
-onerr0-acceptance: repack-machine $(DISK_TEST_DSK)
+onerr0-acceptance: machines $(DISK_TEST_DSK)
 	python3 probes/basic/basic_probe_onerr0.py --gate \
 	        $(if $(ONLY),--only $(ONLY),) $(if $(SIDES),--sides $(SIDES),)
 
@@ -4029,11 +3964,11 @@ onerr0-acceptance: repack-machine $(DISK_TEST_DSK)
 # after the carve alike. The order is `check_expr_errors`', shared with four
 # other callers, and it does not move until each has a row of its own.
 #   make locarg-characterize ONLY=t.c.ovdiv SIDES=zb     # scope rows / sides
-locarg-characterize: repack-machine $(DISK_TEST_DSK)
+locarg-characterize: machines $(DISK_TEST_DSK)
 	python3 probes/basic/basic_probe_locarg.py \
 	        $(if $(ONLY),--only $(ONLY),) $(if $(SIDES),--sides $(SIDES),)
 
-locarg-acceptance: repack-machine $(DISK_TEST_DSK)
+locarg-acceptance: machines $(DISK_TEST_DSK)
 	python3 probes/basic/basic_probe_locarg.py --gate \
 	        $(if $(ONLY),--only $(ONLY),) $(if $(SIDES),--sides $(SIDES),)
 
@@ -4062,11 +3997,11 @@ locarg-acceptance: repack-machine $(DISK_TEST_DSK)
 # pending FPERR with the deferred syntax error. +6 B for half of it, which is the
 # low region's entire remaining budget; its own slice. See TODO.md.
 #   make tmfp-characterize ONLY=o.w.fp SIDES=zb          # scope rows / sides
-tmfp-characterize: repack-machine $(DISK_TEST_DSK)
+tmfp-characterize: machines $(DISK_TEST_DSK)
 	python3 probes/basic/basic_probe_tmfp.py \
 	        $(if $(ONLY),--only $(ONLY),) $(if $(SIDES),--sides $(SIDES),)
 
-tmfp-acceptance: repack-machine $(DISK_TEST_DSK)
+tmfp-acceptance: machines $(DISK_TEST_DSK)
 	python3 probes/basic/basic_probe_tmfp.py --gate \
 	        $(if $(ONLY),--only $(ONLY),) $(if $(SIDES),--sides $(SIDES),)
 
@@ -4083,7 +4018,7 @@ tmfp-acceptance: repack-machine $(DISK_TEST_DSK)
 # tenants that raise into the cell through the resident ABI, the three readers
 # widened from "is a TYPE fault pending" to "is anything pending", and the
 # `r.hex` family that D-TMFP deferred. 61 rows x 3 sides, ~9 min.
-penderr-acceptance: repack-machine $(DISK_TEST_DSK)
+penderr-acceptance: machines $(DISK_TEST_DSK)
 	python3 probes/basic/basic_probe_penderr.py --gate \
 	        $(if $(ONLY),--only $(ONLY),) $(if $(SIDES),--sides $(SIDES),)
 
@@ -4118,11 +4053,11 @@ penderr-acceptance: repack-machine $(DISK_TEST_DSK)
 # assumed, 2026-08-21 -- but a target that only builds its fixture by luck is a
 # fixture that is not built.
 # 60 rows x 3 sides (58 before D-COLDROW), ~15 min.
-stmtpend-characterize: repack-machine $(DISK_TEST_DSK)
+stmtpend-characterize: machines $(DISK_TEST_DSK)
 	python3 probes/basic/basic_probe_stmtpend.py \
 	        $(if $(ONLY),--only $(ONLY),) $(if $(SIDES),--sides $(SIDES),)
 
-stmtpend-acceptance: repack-machine $(DISK_TEST_DSK)
+stmtpend-acceptance: machines $(DISK_TEST_DSK)
 	python3 probes/basic/basic_probe_stmtpend.py --gate \
 	        $(if $(ONLY),--only $(ONLY),) $(if $(SIDES),--sides $(SIDES),)
 
@@ -4149,11 +4084,11 @@ stmtpend-acceptance: repack-machine $(DISK_TEST_DSK)
 # over a `SCREEN 1` seed. Scraping the screen for a row whose subject IS the
 # screen mode is how `u.scr.dz` came to be deferred rather than scored.
 # 59 rows x 3 sides, ~17 min.
-screenerr-characterize: repack-machine $(DISK_TEST_DSK)
+screenerr-characterize: machines $(DISK_TEST_DSK)
 	python3 probes/basic/basic_probe_screenerr.py \
 	        $(if $(ONLY),--only $(ONLY),) $(if $(SIDES),--sides $(SIDES),)
 
-screenerr-acceptance: repack-machine $(DISK_TEST_DSK)
+screenerr-acceptance: machines $(DISK_TEST_DSK)
 	python3 probes/basic/basic_probe_screenerr.py --gate \
 	        $(if $(ONLY),--only $(ONLY),) $(if $(SIDES),--sides $(SIDES),)
 
@@ -4242,7 +4177,7 @@ screenerr-acceptance: repack-machine $(DISK_TEST_DSK)
 # earlier session's estimate and misattributed to this one gate. An estimate
 # copied forward is indistinguishable from a reading once it is in the tree --
 # the same fault as a prediction copied into the result column.
-lineerr-characterize: repack-machine $(DISK_TEST_DSK)
+lineerr-characterize: machines $(DISK_TEST_DSK)
 	python3 probes/basic/basic_probe_lineerr.py \
 	        $(if $(ONLY),--only $(ONLY),) $(if $(SIDES),--sides $(SIDES),)
 
@@ -4256,7 +4191,7 @@ lineerr-characterize: repack-machine $(DISK_TEST_DSK)
 # --strict (D-DEFFNVAR, 2026-10-23): --gate alone fails only on the controls; a
 # divergent SUBJECT row printed DIFF and the target stayed green -- the "until the
 # verb ships" setting, left on after DEF FN shipped (2026-08-23).
-deffn-acceptance: repack-machine
+deffn-acceptance: machines
 	python3 probes/basic/basic_probe_deffn.py --gate --strict \
 	        $(if $(ONLY),--only $(ONLY),) $(if $(SIDES),--sides $(SIDES),)
 
@@ -4288,7 +4223,7 @@ probe-sides-selftest:
 switch-build-check:
 	python3 tools/check_switch_builds.py
 
-lineerr-acceptance: repack-machine $(DISK_TEST_DSK)
+lineerr-acceptance: machines $(DISK_TEST_DSK)
 	python3 probes/basic/basic_probe_lineerr.py --gate \
 	        $(if $(ONLY),--only $(ONLY),) $(if $(SIDES),--sides $(SIDES),)
 
@@ -4304,16 +4239,16 @@ lineerr-acceptance: repack-machine $(DISK_TEST_DSK)
 # D-ECHO's only positive control -- goes silent forever. Nine boots, ~40 s.
 # SUBJECT-ONLY (the reference is not driven, see the module docstring). Exits
 # NON-ZERO if it cannot identify the trigger.
-# 🔴 `repack-machine` IS A PREREQUISITE, NOT A SENTENCE. This line used to read
-# "Needs `make repack-machine`" in prose with an EMPTY prerequisite list -- so a
+# 🔴 `machines` IS A PREREQUISITE, NOT A SENTENCE. This line used to read
+# "Needs `make machines`" in prose with an EMPTY prerequisite list -- so a
 # hand-rolled battery running it straight after `rm -rf build` got the preflight
 # refusal ("a probe booted against this machine would report the absence of the
 # ROM as the absence of the FEATURE") and `make` exited 2. Every other
 # emulator-driving target self-heals through its own prerequisite; this was the
 # only one where the rule lived in a comment. `run_gates.py` builds
-# repack-machine in its WARM set, so this adds no work to the run and
+# machines in its WARM set, so this adds no work to the run and
 # cannot rebuild mid-run.
-latch-check: repack-machine
+latch-check: machines
 	python3 probes/lib/latch_check.py
 
 # Every ROM in C-BIOS's own list builds from cbios/, at full size and with no
@@ -4367,7 +4302,7 @@ injector-check:
 # boot and every later direct-mode case passes -- a green gate over a live bug.
 # Consequently this target is SLOW (80 openMSX boots). Repack-only;
 # oracle-dependent (needs the VG-8020 reference machine).
-direct-ctrl-acceptance: $(DISK_ROM) repack-machine
+direct-ctrl-acceptance: $(DISK_ROM) machines
 	python3 probes/basic/basic_probe_direct_ctrl.py $(if $(ONLY),--groups $(ONLY),)
 
 # --- SOUND acceptance gate (audio arc, Slice 1 — docs/spec-basic-audio-play.md)
@@ -4378,7 +4313,7 @@ direct-ctrl-acceptance: $(DISK_ROM) repack-machine
 # Repack-only; HEAVY + oracle-dependent (boots openMSX per case; needs your VG-8020
 # reference ROM). The emulator-free fast layer is tests/test_sound.py under
 # `unit-test`. Scope one case with `make sound-acceptance ONLY=r7_ff`.
-sound-acceptance: $(DISK_ROM) repack-machine
+sound-acceptance: $(DISK_ROM) machines
 	python3 probes/basic/basic_probe_sound.py $(if $(ONLY),--only '$(ONLY)',)
 
 # --- Standing PLAY acceptance gate (audio arc, Slice 2a) ----------------------
@@ -4391,7 +4326,7 @@ sound-acceptance: $(DISK_ROM) repack-machine
 # needs your VG-8020 reference ROM). The emulator-free fast layer is
 # tests/test_play_parse.py under `unit-test`. Scope one case with `make play-acceptance
 # ONLY=badcmd`; pass `--no-ref` (edit the recipe) for the zerobas-only self-check.
-play-acceptance: $(DISK_ROM) repack-machine
+play-acceptance: $(DISK_ROM) machines
 	python3 probes/basic/basic_probe_play.py $(if $(ONLY),--only '$(ONLY)',)
 
 # --- Standing PLAY live-servicer trace gate (audio arc, Slice 3) ---------------
@@ -4404,7 +4339,7 @@ play-acceptance: $(DISK_ROM) repack-machine
 # HEAVY + oracle-dependent (boots openMSX twice per case; needs your VG-8020 ROM).
 # The emulator-free fast layer is tests/test_play_frame_sim.py under `unit-test`.
 # Scope one case with `make play-trace-acceptance ONLY=env`.
-play-trace-acceptance: $(DISK_ROM) repack-machine
+play-trace-acceptance: $(DISK_ROM) machines
 	python3 probes/basic/basic_probe_playtrace.py $(if $(ONLY),--only '$(ONLY)',)
 
 # --- Standing BEEP acceptance gate (audio arc, close-out) ---------------------
@@ -4416,7 +4351,7 @@ play-trace-acceptance: $(DISK_ROM) repack-machine
 # restored. Repack-only; HEAVY + oracle-dependent (boots openMSX per case; needs your
 # VG-8020 reference ROM). The emulator-free fast layer is tests/test_beep.py under
 # `unit-test`. Scope one case with `make beep-acceptance ONLY=r7dyn`.
-beep-acceptance: $(DISK_ROM) repack-machine
+beep-acceptance: $(DISK_ROM) machines
 	python3 probes/basic/basic_probe_beep.py $(if $(ONLY),--only '$(ONLY)',)
 
 # --- Standing float-pack acceptance gate (float arc, F1 S3 + F2 S2) -----------
@@ -4432,12 +4367,12 @@ beep-acceptance: $(DISK_ROM) repack-machine
 # oracle-dependent (boots openMSX per case; needs your VG-8020 reference ROM);
 # NOT part of the emulator-free `unit-test` (tests/test_float.py is the fast
 # layer under it). Scope one case with `make float-acceptance ONLY=9999995`.
-float-acceptance: $(DISK_ROM) repack-machine
-	python3 probes/basic/basic_probe_floatlit.py --zb-machine C-BIOS_MSX1_EU_REPACK_DISK $(if $(ONLY),--only '$(ONLY)',)
-	python3 probes/basic/basic_probe_float_fmt.py --zb-machine C-BIOS_MSX1_EU_REPACK_DISK $(if $(ONLY),--only '$(ONLY)',)
-	python3 probes/basic/basic_probe_float_arith.py --zb-machine C-BIOS_MSX1_EU_REPACK_DISK $(if $(ONLY),--only '$(ONLY)',)
-	python3 probes/basic/basic_probe_float_vars.py --zb-machine C-BIOS_MSX1_EU_REPACK_DISK $(if $(ONLY),--only '$(ONLY)',)
-	python3 probes/basic/basic_probe_var_reset.py --zb-machine C-BIOS_MSX1_EU_REPACK_DISK $(if $(ONLY),--only '$(ONLY)',)
+float-acceptance: $(DISK_ROM) machines
+	python3 probes/basic/basic_probe_floatlit.py --zb-machine zerobas_MSX1_EU_DISK $(if $(ONLY),--only '$(ONLY)',)
+	python3 probes/basic/basic_probe_float_fmt.py --zb-machine zerobas_MSX1_EU_DISK $(if $(ONLY),--only '$(ONLY)',)
+	python3 probes/basic/basic_probe_float_arith.py --zb-machine zerobas_MSX1_EU_DISK $(if $(ONLY),--only '$(ONLY)',)
+	python3 probes/basic/basic_probe_float_vars.py --zb-machine zerobas_MSX1_EU_DISK $(if $(ONLY),--only '$(ONLY)',)
+	python3 probes/basic/basic_probe_var_reset.py --zb-machine zerobas_MSX1_EU_DISK $(if $(ONLY),--only '$(ONLY)',)
 
 # --- Standing math-pack acceptance gate (math pack slice 1a + SQR/1b) ----------
 # ABS/SGN/INT/FIX/CINT/CSNG/CDBL/SQR (docs/spec-basic-math-pack.md §9.4/§10.4):
@@ -4452,8 +4387,8 @@ float-acceptance: $(DISK_ROM) repack-machine
 # staleness error. Repack-only; HEAVY + oracle-dependent (boots openMSX; needs
 # your VG-8020 reference ROM); NOT part of the emulator-free `unit-test`. Scope
 # with `make math-acceptance ONLY=cint`.
-math-acceptance: $(DISK_ROM) repack-machine subrom-abi-check
-	python3 probes/basic/basic_probe_math_conv.py --zb-machine C-BIOS_MSX1_EU_REPACK_DISK $(if $(ONLY),--only '$(ONLY)',)
+math-acceptance: $(DISK_ROM) machines subrom-abi-check
+	python3 probes/basic/basic_probe_math_conv.py --zb-machine zerobas_MSX1_EU_DISK $(if $(ONLY),--only '$(ONLY)',)
 
 # --- Standing arrays acceptance gate (arrays arc, slice 1 -- numeric arrays) ---
 # DIM + subscript rvalue/lvalue for numeric arrays (docs/keywords/DIM.md).
@@ -4464,7 +4399,7 @@ math-acceptance: $(DISK_ROM) repack-machine subrom-abi-check
 # prove the split's ABI wiring. Repack-only; HEAVY + oracle-dependent (boots
 # openMSX; needs your VG-8020 reference ROM, reachable via OPENMSX=); NOT part of
 # the emulator-free `unit-test` (tests/test_arrays.py is the fast layer under it).
-array-acceptance: $(DISK_ROM) $(SUB_ROM) repack-machine
+array-acceptance: $(DISK_ROM) $(SUB_ROM) machines
 	python3 probes/basic/basic_probe_arrays.py
 
 # Standing C-BIOS self-consistency gate: closes the coverage gap that `bdos-acceptance`
@@ -4474,7 +4409,7 @@ array-acceptance: $(DISK_ROM) $(SUB_ROM) repack-machine
 # re-captures the SAME BDOSX anchors on BOTH the CF-3300 and the C-BIOS target and asserts
 # the buffers are byte-identical, proving the BDOS surface is BIOS-independent (so what
 # bdos-acceptance proved against stock also holds on C-BIOS). HEAVY + oracle-dependent
-# (boots openMSX on both hosts; needs `make machines-oracle` + the installed C-BIOS+disk
+# (boots openMSX on both hosts; needs `make machines` + the installed C-BIOS+disk
 # machine). Scope with `make bdos-cbios-selfcheck ONLY=BDOSX3`. Spec:
 # docs/archive/disk/tier2-cbios-bdos-selfcheck-spec.md.
 bdos-cbios-selfcheck: $(DISK_ROM)
@@ -4651,7 +4586,7 @@ asm-warn-check: $(RELOC_SYM) $(DISK_ROM) $(SUB_ROM)
 # rules zerobas fails are exactly the rules its "Differences from the reference" table names: a new
 # failure is a REGRESSION, a listed rule that now holds a STALE PAGE. ~8 s (zerobas's boots only).
 # SPEC_LIVE_MODS: only those rules modules (`make spec-live SPEC_LIVE_MODS=...`); empty = every page
-spec-live: repack-machine
+spec-live: machines
 	python3 -u tools/spec_live.py $(SPEC_LIVE_MODS)
 
 spec-rules-check:
@@ -4800,17 +4735,17 @@ chokepoint-check:
 # header is above the prompt, with the program's own marker as the control that
 # separates "header gone" (RED) from "never booted" (rc 2).
 # Knife: evidence/banner_knife.py. One boot, ~15 s.
-banner-acceptance: repack-machine
+banner-acceptance: machines
 	python3 probes/basic/basic_probe_banner.py --gate
 
 # clean removes the gitignored build artifacts only (and cbios/derived/).
 clean:
 	rm -rf $(BUILD) cbios/derived
 
-.PHONY: all disk disk-ext sub machines machines-oracle install dist install-openmsx tiers \
+.PHONY: all disk disk-ext sub machines install dist install-openmsx tiers \
         test-dsk unit-test coverage probe bdos-acceptance bdos-cfhost-acceptance diskbasic-acceptance \
-        bdos-cbios-selfcheck audit-citations basic-reloc deadcode repack-main repack-boot \
-        repack-machine diskbasic-acceptance-repack string-acceptance time-acceptance \
+        bdos-cbios-selfcheck audit-citations basic-reloc deadcode boot-check \
+        string-acceptance time-acceptance \
         battery-membership-check fixture-integrity-check diskmap ram-claim-check \
         ram-map-check ram-map-doc pin-check \
         rigstick rigstick-selftest rigstick-probe \

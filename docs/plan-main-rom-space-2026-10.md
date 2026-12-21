@@ -140,7 +140,7 @@ and R5 (§4) are still open.
 
 | # | slice | main B | slice-specific conditions (from the refuter) |
 |---|---|---|---|
-| A1 | **C3** dead C-BIOS strings, lower `BASIC_ORG` | 173 | Sweep the base literal in `probes/disk/bas_tokenise.py@9034bc7:53` (and teach `check_wall_literals` the alias). Run `make repack-boot` (cold boot + `PRINT 12+34`) and `make patches` / `patch-freshness-check`. |
+| A1 | **C3** dead C-BIOS strings, lower `BASIC_ORG` | 173 | Sweep the base literal in `probes/disk/bas_tokenise.py@9034bc7:53` (and teach `check_wall_literals` the alias). Run `make boot-check` (cold boot + `PRINT 12+34`) and `make patches` / `patch-freshness-check`. |
 | A2 | **DT-3** data into islands | 124 | Watch the rows: Break in N, RENUM, FORMAT menu, LOG, the `$FF` function arg table. Watch that island data is invisible to a page-0 tenant (none reads it today: assert that). |
 | A3 | **DT-2** error tables into islands | 63 | Run `switch-build-check` (CLEARPOOL=0). Any ERROR n / FPERR raise row. |
 | A4 | **C2-GAP1** islands 3/4 | 53 | `tools/build_mainrom.py` must REFUSE `tape_end > $0CC9` and island-4 top > `TAPE_BODY_LO`; the non-zero-overlap check alone misses zero bytes. Record that it takes C-BIOS's "wrong jumper" NOP slide at `$0CC9–$0CF1`. Fix `basic/keytrap.asm@9034bc7:51`, `main.asm __MEAS_LOW_END`, `rom-region-structure-review.md "0.1 Three apparatus errors found and fixed *during* the review"`, TODO lever-B note. |

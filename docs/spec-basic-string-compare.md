@@ -169,8 +169,8 @@ inside the evaluator.
   1/2/4 output for the §2 cases + the compound-form merge + type-mismatch.
 - **Gates that must stay green:** lean `basic.rom` byte-identical; unit-test (current 40
   + new); `string-acceptance` PASS (crunch + execute, now incl. comparison);
-  `diskbasic-acceptance-repack` 34/34 (shared `ev_rel`/`eval` path unregressed);
-  `repack-boot` PASS; audit-citations clean.
+  `diskbasic-acceptance` 34/34 (shared `ev_rel`/`eval` path unregressed);
+  `boot-check` PASS; audit-citations clean.
 
 ## 6. Decisions (all SETTLED at sign-off)
 
@@ -196,7 +196,7 @@ inside the evaluator.
    `TMISMATCH` marker set by the comparator + the repack-gated post-`eval` check in `ex_if`
    / the numeric-assignment / `PRINT`-item drivers + the `type_mismatch_error` printer).
    Host unit tests. Gates: lean byte-identical, unit-test green, `basic-reloc` OK,
-   `repack-boot` PASS.
+   `boot-check` PASS.
 3. **S3 — acceptance + close-out.** ✅ (2026-07-10.) Added a third **COMPARE** half to
    `string-acceptance` (`string_acceptance.py` now runs `basic_probe_str_cmp.py`:
    reference-lock + zerobas==reference on the six operators) — gate re-run **PASS** (crunch +

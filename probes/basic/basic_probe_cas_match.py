@@ -17,7 +17,7 @@ images. A matched program POKEs a distinct witness byte, so the witness proves
 WHICH file loaded (i.e. that the right one was found and earlier ones skipped).
 RUN"CAS:name" both finds AND runs, so it witnesses matching in one step.
 
-Typed harness on the repack machine (C-BIOS_MSX1_EU_REPACK_DISK), which carries
+Typed harness on the repack machine (zerobas_MSX1_EU_DISK), which carries
 the merged main ROM in slot 0 and its own <CassettePort/>, so no cartridge is
 inserted. $ZEROBAS_BASIC_MACHINE selects another built-in-ROM machine (the
 shared mechanism, basic_probe_cas_verbs.py). On the repack build cas_open_match +
@@ -57,7 +57,7 @@ from basic_probe_cas_ascii import build_ascii_cas       # noqa: E402
 from basic_probe_cas_verbs import (                     # noqa: E402
     run_typed, check, TXTBASE, WITNESS, POISON)
 
-ZB_MACHINE = os.environ.get("ZEROBAS_BASIC_MACHINE") or "C-BIOS_MSX1_EU_REPACK_DISK"
+ZB_MACHINE = os.environ.get("ZEROBAS_BASIC_MACHINE") or "zerobas_MSX1_EU_DISK"
 
 WA = 0xA1   # witness for file "AAA" / first file
 WB = 0xB2   # witness for file "BBB" / second file

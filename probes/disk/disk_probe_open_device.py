@@ -31,7 +31,7 @@ Two independent assertions:
   * printer log == "LP!\r\n"  -> the LPT: channel's bytes physically reached the
     printer through pchar's PRDEV=1 -> LPTOUT sink. This is the LPT: gate.
 
-Requires C-BIOS_MSX1_EU_BASIC_DISK (C-BIOS with its LPTOUT + zerobas-disk +
+Requires zerobas_MSX1_EU_DISK (C-BIOS with its LPTOUT + zerobas-disk +
 zerobas BASIC), the same machine disk_probe_lstout_cbios.py uses. Offline +
 deterministic; no keystrokes, no screen scrape. A fresh /tmp image; the committed
 disk images are never touched.

@@ -1,6 +1,11 @@
 # Spec — staging C-BIOS's MSX2 / MSX2+ BIOS-call fixes in zerobas (D-MSX2STAGE)
 
-**Status: DESIGN, for Joost's review before anything is built (2026-12-08).** Nothing here changes the MSX1 build.
+**Status: SUPERSEDED in its build half, to be rewritten under [D-MSX2STAGE](../todo/open/D-MSX2STAGE.md).** Since
+the single tree ([docs/variants.md](variants.md)), zerobas builds every C-BIOS main ROM, MSX2 and MSX2+ included, from
+its own cbios/ and installs each as `zerobas_CBIOS_<GEN>_<REGION>[_DISK]` (`make machines`): §2's steps 1-4 (a
+generation parameter, patch directories, a pinned worktree, `--from-build`) are no longer needed, and the tools §1
+names are gone. A fix to C-BIOS is an edit under cbios/src/. The measurement half (§2 steps 5-6, the open questions)
+still stands.
 
 Joost, 2026-12-03: *"the prime goal is be able to use zerobas as a staging area for fixes for the msx2 and higher
 bios calls, basic comes later."* So this page designs a build that produces **C-BIOS's own MSX2 / MSX2+ ROMs with

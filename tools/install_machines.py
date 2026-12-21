@@ -1,0 +1,280 @@
+#!/usr/bin/env python3
+# Copyright (c) 2026 Joost Yervante Damad
+# SPDX-License-Identifier: BSD-2-Clause
+"""install_machines -- write every zerobas variant (docs/variants.md) as an openMSX machine.
+
+One table, one tool (`make machines` runs it):
+
+  zerobas_MSX1_EU, zerobas_MSX1_EU_DISK
+      the product: the merged main ROM (C-BIOS + zerobas's BASIC) and its logo ROM in slot 0, RAM in 3-0,
+      zerobas's disk ROM in 3-1 (the _DISK one), zerobas's sub-ROM in 3-2. Shipped, gated, probed.
+  zerobas_CBIOS_<GEN>[_<REGION>], zerobas_CBIOS_<GEN>[_<REGION>]_DISK
+      C-BIOS staging: C-BIOS alone, built from cbios/, for each of C-BIOS's 12 main ROMs (openMSX's bundled
+      C-BIOS configs give the hardware); the _DISK one adds zerobas's disk ROM in the first free subslot of
+      slot 3 (MSX1 / MSX2: 3-1; MSX2+: 3-3). The one without a disk keeps that subslot empty, so the disk ROM
+      can come in as `-ext zerobas-disk`.
+  National_CF-3300_ZEROBASDISK
+      a differential rig, not a variant: the CF-3300 reference with its disk ROM swapped for zerobas's.
+  extensions/zerobas-disk
+      zerobas's disk ROM as a cartridge, for any machine (`-ext zerobas-disk`).
+
+Machines go to the share openMSX reads ($OPENMSX_USER_DATA when set: a worktree's private share). They name
+this tree's ROMs by absolute path (build/, cbios/derived/bin/): every one of them measures this tree's build,
+and the response cache knows them as the subject by those paths as well as by the `zerobas_` prefix.
+
+    python3 tools/install_machines.py [--dry-run] [--only NAME[,NAME...]] [--sub-rom ROM]
+"""
+from __future__ import annotations
+
+import argparse
+import glob
+import os
+import re
+import sys
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.join(ROOT, "tools"))
+import openmsx_paths  # noqa: E402
+
+BUILD = os.path.join(ROOT, "build")
+MAIN_ROM = os.path.join(BUILD, "zerobas-main-eu.rom")
+LOGO_ROM = os.path.join(BUILD, "cbios_logo_msx1_basic.rom")
+SUB_ROM = os.path.join(BUILD, "sub.rom")
+DISK_ROM = os.path.join(BUILD, "disk.rom")
+CBIOS_BIN = os.path.join(ROOT, "cbios", "derived", "bin")
+
+# C-BIOS's main ROMs: (generation, region) -> openMSX's bundled config for it
+STAGING = [(g, r) for g in ("MSX1", "MSX2", "MSX2+") for r in ("", "EU", "JP", "BR")]
+# the ROM files the staging machines need from cbios/derived/bin (`make machines` builds them)
+CBIOS_ROMS = ([f"cbios_main_{g.lower()}{'_' + r.lower() if r else ''}.rom" for g, r in STAGING]
+              + ["cbios_logo_msx1.rom", "cbios_logo_msx2.rom", "cbios_logo_msx2+.rom", "cbios_sub.rom",
+                 "cbios_music.rom"])
+
+
+def staging_name(gen: str, region: str, disk: bool) -> str:
+    return "zerobas_CBIOS_" + gen + ("_" + region if region else "") + ("_DISK" if disk else "")
+
+
+def bundled_name(gen: str, region: str) -> str:
+    return "C-BIOS_" + gen + ("_" + region if region else "")
+
+
+def disk_block(sub: int, disk_rom: str) -> str:
+    return ('      <secondary slot="%d">\n'
+            '        <WD2793 id="zerobas-disk FDC">\n'
+            '          <connectionstyle>National</connectionstyle>\n'
+            '          <drives>1</drives>\n'
+            '          <rom>\n'
+            '            <filename>%s</filename>\n'
+            '          </rom>\n'
+            '          <mem base="0x4000" size="0x8000"/>\n'
+            '        </WD2793>\n'
+            '      </secondary>') % (sub, disk_rom)
+
+
+def product(disk: bool, main_rom: str = MAIN_ROM, logo_rom: str = LOGO_ROM, sub_rom: str = SUB_ROM,
+            disk_rom: str = DISK_ROM) -> str:
+    """zerobas_MSX1_EU[_DISK]: the hardware of C-BIOS's MSX1 EU machine, slot 3 expanded, and the VG-8020's
+    PSG model (the reference: port-direction bits honoured, which also lets a probe press joystick
+    triggers 1..4 the scriptable way; zerobas's ROM never sets them)."""
+    code, desc = (("zerobas MSX1 EU, disk", "zerobas, the clean-room MSX1 BASIC, on C-BIOS, with zerobas's "
+                   "Disk BASIC and one disk drive.") if disk else
+                  ("zerobas MSX1 EU", "zerobas, the clean-room MSX1 BASIC, on C-BIOS: an MSX1 with no disk "
+                   "drive."))
+    slot1 = disk_block(1, disk_rom) if disk else '      <secondary slot="1"/>'
+    # no double hyphen inside an XML comment: a conforming reader refuses the file
+    return f"""<?xml version="1.0" ?>
+<!DOCTYPE msxconfig SYSTEM 'msxconfig2.dtd'>
+<msxconfig>
+  <info>
+    <manufacturer>zerobas</manufacturer>
+    <code>{code}</code>
+    <release_year>2026</release_year>
+    <description>{desc}</description>
+    <type>MSX</type>
+    <region>eu</region>
+  </info>
+  <CassettePort/>
+  <devices>
+    <primary slot="0">
+      <ROM id="C-BIOS Main ROM"><mem base="0x0000" size="0x8000"/>
+        <rom><filename>{main_rom}</filename></rom></ROM>
+      <ROM id="C-BIOS Logo ROM"><mem base="0x8000" size="0x4000"/>
+        <rom><filename>{logo_rom}</filename></rom></ROM>
+    </primary>
+    <primary external="true" slot="1"/>
+    <primary external="true" slot="2"/>
+    <primary slot="3">
+      <secondary slot="0">
+        <RAM id="Main RAM"><mem base="0x0000" size="0x10000"/></RAM>
+      </secondary>
+{slot1}
+      <secondary slot="2">
+        <ROM id="zerobas-sub ROM"><mem base="0x0000" size="0x8000"/>
+          <rom><filename>{sub_rom}</filename></rom></ROM>
+      </secondary>
+      <secondary slot="3"/>
+    </primary>
+    <PPI id="ppi"><io base="0xA8" num="4"/><sound><volume>16000</volume></sound>
+      <key_ghosting>false</key_ghosting><keyboard_type>int</keyboard_type>
+      <has_keypad>false</has_keypad><code_kana_locks>false</code_kana_locks>
+      <graph_locks>false</graph_locks></PPI>
+    <VDP id="VDP"><io base="0x98" num="2" type="O"/><io base="0x98" num="2" type="I"/>
+      <version>TMS9929A</version><vram>16</vram></VDP>
+    <PSG id="PSG"><type>YM2149</type><io base="0xA0" num="4" type="IO"/>
+      <sound><volume>21000</volume></sound>
+      <ignorePortDirections>false</ignorePortDirections></PSG>
+    <PrinterPort id="Printer Port"><io base="0x90" num="2"/></PrinterPort>
+  </devices>
+</msxconfig>
+"""
+
+
+def retitle(xml: str, code: str, description: str) -> str:
+    head, sep, rest = xml.partition("</info>")
+    for tag, value in (("manufacturer", "zerobas"), ("code", code), ("description", description)):
+        head, n = re.subn(rf"<{tag}>[^<]*</{tag}>", f"<{tag}>{value}</{tag}>", head, count=1)
+        if n != 1:
+            raise SystemExit(f"install_machines: no <{tag}> in a bundled C-BIOS config's <info>")
+    return head + sep + rest
+
+
+def staging(bundled: str, gen: str, region: str) -> tuple[str, str, int]:
+    """(the machine without a disk, the one with it, the disk's subslot) from a bundled C-BIOS config"""
+    xml = open(bundled).read()
+    xml = re.sub(r"\s*<sha1>[0-9a-f]+</sha1>", "", xml)
+
+    def repoint(m):
+        f = os.path.basename(m.group(1))
+        if f not in CBIOS_ROMS:
+            raise SystemExit(f"install_machines: {os.path.basename(bundled)} wants {f}, which is not among "
+                             f"the C-BIOS ROMs this tool installs (CBIOS_ROMS)")
+        return f"<filename>{os.path.join(CBIOS_BIN, f)}</filename>"
+    xml = re.sub(r"<filename>([^<]+)</filename>", repoint, xml)
+    label = f"C-BIOS {gen}{' ' + region if region else ''}"
+    xml = retitle(xml, f"{label} (zerobas staging)",
+                  f"{label}, built from zerobas's copy of the C-BIOS source; no BASIC.")
+    slot3 = re.search(r'([ \t]*)<primary slot="3">.*?</primary>', xml, re.DOTALL)
+    body = slot3.group(0)
+    if "<secondary" not in body:
+        # MSX1: slot 3 is plain RAM -- expand it: RAM in 3-0, the disk in 3-1
+        ram = re.search(r"<RAM\b.*?</RAM>", body, re.DOTALL).group(0)
+        body = ('    <primary slot="3">\n      <secondary slot="0">\n        ' + ram
+                + '\n      </secondary>\n%DISK%\n    </primary>')
+        sub = 1
+    else:
+        # MSX2 / MSX2+: already expanded -- the first subslot the config leaves out, in subslot order
+        used = {int(n) for n in re.findall(r'<secondary slot="(\d)"', body)}
+        sub = next(n for n in (1, 2, 3) if n not in used)
+        nxt = re.search(r'^[ \t]*<secondary slot="[%d-3]"' % (sub + 1), body, re.M) if sub < 3 else None
+        at = nxt.start() if nxt else body.rindex("\n", 0, body.rindex("</primary>")) + 1
+        body = body[:at] + "%DISK%\n" + body[at:]
+    with_disk = xml[:slot3.start()] + body.replace("%DISK%", disk_block(sub, DISK_ROM)) + xml[slot3.end():]
+    bare = xml[:slot3.start()] + body.replace("%DISK%", f'      <secondary slot="{sub}"/>') + xml[slot3.end():]
+    return bare, with_disk, sub
+
+
+def cf3300_rig(share_machines: str) -> str:
+    """the CF-3300 reference, its built-in disk ROM swapped for zerobas's (the BIOS keeps its sha1)"""
+    xml = open(os.path.join(share_machines, "National_CF-3300.xml")).read()
+    xml = re.sub(r"(<filename>)([^</]+)(</filename>)",
+                 lambda m: m.group(1) + os.path.join(share_machines, m.group(2)) + m.group(3), xml)
+    xml, n = re.subn(r"(<WD2793\b[^>]*>.*?)<rom>\s*<filename>[^<]*</filename>\s*(?:<sha1>[^<]*</sha1>\s*)?</rom>",
+                     lambda m: m.group(1) + f"<rom>\n            <filename>{DISK_ROM}</filename>\n          </rom>",
+                     xml, flags=re.DOTALL)
+    if n != 1:
+        raise SystemExit(f"install_machines: expected one WD2793 disk ROM in National_CF-3300, found {n}")
+    return xml
+
+
+def disk_extension() -> str:
+    return ('<?xml version="1.0" ?>\n'
+            "<!DOCTYPE msxconfig SYSTEM 'msxconfig2.dtd'>\n"
+            "<msxconfig>\n"
+            "  <info>\n"
+            "    <name>zerobas-disk</name>\n"
+            "    <manufacturer>zerobas</manufacturer>\n"
+            "    <code>zerobas-disk</code>\n"
+            "    <release_year>2026</release_year>\n"
+            "    <description>zerobas's disk interface (National-style WD2793) as a cartridge.</description>\n"
+            "    <type>external disk interface</type>\n"
+            "  </info>\n"
+            "  <devices>\n"
+            '    <primary slot="any">\n'
+            '      <secondary slot="any">\n'
+            + disk_block(0, DISK_ROM).split("\n", 1)[1].rsplit("\n", 1)[0] + "\n"
+            "      </secondary>\n"
+            "    </primary>\n"
+            "  </devices>\n"
+            "</msxconfig>\n")
+
+
+# names older trees installed; reported, never deleted (removing files from someone's openMSX folder is not
+# this tool's call)
+STALE = ("C-BIOS_MSX1*_BASIC*.xml", "C-BIOS_MSX1*_REPACK_*.xml", "C-BIOS_MSX1*_TAPE.xml", "CBIOS2_*.xml",
+         "ZEROBAS_MAIN_EU_PROBE.xml", "ZEROBAS_SUBROM_PROBE.xml")
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--dry-run", action="store_true", help="list what would be written")
+    ap.add_argument("--only", help="comma-separated machine names (default: every one)")
+    ap.add_argument("--sub-rom", default=SUB_ROM, help="the sub-ROM the product machines carry (a gate's "
+                    "variant of it; default build/sub.rom)")
+    a = ap.parse_args()
+    only = set(a.only.split(",")) if a.only else None
+
+    if not os.environ.get("OPENMSX_USER_DATA") and os.path.isfile(os.path.join(ROOT, ".git")):
+        sys.exit(f"install_machines: {ROOT} is a linked worktree and OPENMSX_USER_DATA is not set -- run it "
+                 "through tools/agent_wt.py NAME -- make machines, never into ~/.openMSX")
+    share_machines = os.path.join(openmsx_paths.find_share(), "machines")
+    user_share = openmsx_paths.find_user_share()
+    machines = os.path.join(user_share, "machines")
+
+    out: dict[str, str] = {}
+    notes: dict[str, str] = {}
+    sub_rom = os.path.abspath(a.sub_rom)
+    out["zerobas_MSX1_EU"] = product(False, sub_rom=sub_rom)
+    out["zerobas_MSX1_EU_DISK"] = product(True, sub_rom=sub_rom)
+    for gen, region in STAGING:
+        bare, with_disk, sub = staging(os.path.join(share_machines, bundled_name(gen, region) + ".xml"),
+                                       gen, region)
+        out[staging_name(gen, region, False)] = bare
+        out[staging_name(gen, region, True)] = with_disk
+        notes[staging_name(gen, region, True)] = f"disk in 3-{sub}"
+    out["National_CF-3300_ZEROBASDISK"] = cf3300_rig(share_machines)
+    if only:
+        unknown = only - set(out)
+        if unknown:
+            ap.error(f"unknown machine(s): {', '.join(sorted(unknown))}")
+        out = {k: v for k, v in out.items() if k in only}
+
+    need = [p for p in (MAIN_ROM, LOGO_ROM, sub_rom, DISK_ROM) if not os.path.isfile(p)]
+    need += [os.path.join(CBIOS_BIN, f) for f in CBIOS_ROMS if not os.path.isfile(os.path.join(CBIOS_BIN, f))]
+    if need and not a.dry_run:
+        sys.exit("install_machines: not built (make machines builds them): " + ", ".join(need))
+    if a.dry_run:
+        for name in out:
+            print(f"would write {name}")
+        return 0
+
+    os.makedirs(machines, exist_ok=True)
+    for name, xml in out.items():
+        openmsx_paths.publish(os.path.join(machines, name + ".xml"), xml)
+        print(f"installed: {name}" + (f"  ({notes[name]})" if name in notes else ""))
+    if not only:
+        ext = os.path.join(user_share, "extensions")
+        os.makedirs(ext, exist_ok=True)
+        openmsx_paths.publish(os.path.join(ext, "zerobas-disk.xml"), disk_extension())
+        print("installed: extension zerobas-disk")
+    stale = sorted({os.path.basename(p)[:-4] for pat in STALE for p in glob.glob(os.path.join(machines, pat))})
+    if stale:
+        print(f"\nnot written by this tree any more (remove them from {machines} when convenient):")
+        for s in stale:
+            print(f"  {s}")
+    print(f"\n{len(out)} machine(s) in {machines}")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

@@ -25,7 +25,7 @@ import probe_tmp                                    # noqa: E402
 import cas_encode                                   # noqa: E402
 
 MACHINES = tuple(os.environ.get("AUTORUN_MACHINES", "Philips_VG_8020,"
-                 "C-BIOS_MSX1_EU_REPACK_NODISK,C-BIOS_MSX1_EU_REPACK_DISK").split(","))
+                 "zerobas_MSX1_EU,zerobas_MSX1_EU_DISK").split(","))
 OMSX = omsx_preflight.find_omsx()
 LIMIT = 90.0
 

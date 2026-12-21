@@ -47,7 +47,7 @@ _REPO = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__
 sys.path.insert(0, os.path.join(_REPO, "probes", "lib"))
 import omsx_repl                                                  # noqa: E402
 
-ZB = os.environ.get("ZEROBAS_BASIC_MACHINE", "C-BIOS_MSX1_EU_REPACK_DISK")
+ZB = os.environ.get("ZEROBAS_BASIC_MACHINE", "zerobas_MSX1_EU_DISK")
 REPO = _REPO
 # ⚠️ A COPY, NOT THE TRACKED IMAGE. `NAME"HI.TXT"AS 5` asks the machine to
 # RENAME a real directory entry; if any side gets further than expected it

@@ -34,7 +34,7 @@ import omsx_preflight  # noqa: E402
 import probe_refcache  # noqa: E402
 
 OMSX = omsx_preflight.find_omsx()
-REF, ZB = "National_CF-3300", "C-BIOS_MSX1_EU_REPACK_DISK"
+REF, ZB = "National_CF-3300", "zerobas_MSX1_EU_DISK"
 EXTS = (".dsk", ".di1", ".di2", ".xsa")
 
 

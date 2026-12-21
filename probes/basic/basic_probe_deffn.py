@@ -57,7 +57,7 @@ import omsx_repl                                                  # noqa: E402
 import probe_report                                               # noqa: E402
 import probe_signal                                               # noqa: E402
 
-ZB_M = os.environ.get("ZEROBAS_BASIC_MACHINE", "C-BIOS_MSX1_EU_REPACK_DISK")
+ZB_M = os.environ.get("ZEROBAS_BASIC_MACHINE", "zerobas_MSX1_EU_DISK")
 SIDES = {
     "vg8020": dict(machine="Philips_VG_8020", boot=8.0, reset=("NEW",)),
     "cf3300": dict(machine="National_CF-3300", boot=14.0,

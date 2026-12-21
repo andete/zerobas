@@ -235,7 +235,7 @@ went red at a date nobody can name — it took D-PREFLIGHT running it as an
 unrelated blast-radius check to notice at all — *a gate nobody runs is not a
 gate*
 ([[expkw-marker-not-marker-slice]]). Cost: **3 m 20 s**, sequential, on the same
-`repack-machine` prerequisite every other emulator gate already needs.
+`machines` prerequisite every other emulator gate already needs.
 
 ⚠️ It is the **only** corpus member that was ever red at admission, so its
 admission is conditional on §4.1 coming back 290/290.

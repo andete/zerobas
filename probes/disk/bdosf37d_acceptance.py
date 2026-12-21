@@ -32,7 +32,7 @@ from disk_probe_bdos import fat12_add  # noqa: E402
 
 OMSX = omsx_preflight.find_omsx()
 MACHINES = {"cf": "National_CF-3300",
-            "zb": os.environ.get("ZEROBAS_BASIC_MACHINE", "C-BIOS_MSX1_EU_REPACK_DISK")}
+            "zb": os.environ.get("ZEROBAS_BASIC_MACHINE", "zerobas_MSX1_EU_DISK")}
 # name -> (address, the 8.3 name, a rename target at +17 or None, RR (+33..35))
 FCBS = {"S": (0xC020, "SECOND  DAT", None, 1),          # OPEN / FSIZE / SETRND / RDRND
         "W": (0xC050, "????????DAT", None, 0),          # SFIRST / SNEXT pattern

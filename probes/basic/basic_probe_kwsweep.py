@@ -46,7 +46,7 @@ ROM is a black box. The candidate word list is a generator only — every verdic
 comes from measurement. See the clean-room firewall (CONTRIBUTING.md).
 
 USAGE
-    python3 probes/basic/basic_probe_kwsweep.py --zb-machine C-BIOS_MSX1_EU_REPACK_DISK
+    python3 probes/basic/basic_probe_kwsweep.py --zb-machine zerobas_MSX1_EU_DISK
     ... --only tab,spc,locate      # a subset, by word key
     ... --layer crunch|support     # one layer only
     ... --boot-per-case            # isolation escape hatch
@@ -83,7 +83,7 @@ MACHINE = "Philips_VG_8020"
 # A disk-equipped reference, for the rows whose verbs live in Disk BASIC
 # (NEEDS-DISK: rows take their reference capture from it). The default
 # reference is a diskless VG-8020 while the zerobas side is
-# C-BIOS_MSX1_EU_REPACK_DISK, so every MK$/CV/Disk-BASIC row would compare "no
+# zerobas_MSX1_EU_DISK, so every MK$/CV/Disk-BASIC row would compare "no
 # disk ROM" against "disk ROM" and attribute the difference to zerobas.
 #
 # Its capture is readable thanks to MACH_BOOT / MACH_RESET_PRE below (a 14 s

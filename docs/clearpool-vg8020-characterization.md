@@ -2,7 +2,7 @@
 
 Instrument: [`probes/basic/basic_probe_clearpool.py`](../probes/basic/basic_probe_clearpool.py),
 boot-per-case, reference `Philips_VG_8020` against
-`C-BIOS_MSX1_EU_REPACK_DISK`, measured on a clean-built `a6323b9`.
+`zerobas_MSX1_EU_DISK`, measured on a clean-built `a6323b9`.
 **6/51 gated rows agreed, 45 diverged**, plus 2 reported-never-gated.
 
 ✅ **The slice LANDED 2026-07-29 at 51/51 gated** (6 reported-never-gated) —

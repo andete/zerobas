@@ -257,7 +257,7 @@ It is the one gate in the battery with **no prerequisites at all** (`Makefile`
 built the merged ROM, and it refused: *"a probe booted against this machine
 would report the absence of the ROM as the absence of the FEATURE."* Re-run with
 the ROMs present: **16/16**. 🎯 The gate did exactly the right thing, and the
-lesson is about the DRIVER: `repack-machine` must be first in any hand-rolled
+lesson is about the DRIVER: `machines` must be first in any hand-rolled
 battery, because most acceptance targets self-heal via their prerequisites and
 this one cannot.
 

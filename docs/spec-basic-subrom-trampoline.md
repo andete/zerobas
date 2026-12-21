@@ -272,7 +272,7 @@ CALSLTs `$0010 + 3*3`, and asserts:
 1. **`subrom-inttest`** (new) — delta ≥ 1, no storm, clean return.
 2. **`subrom-acceptance`** — the S2a ping + tokenise/detok dispatch still round-trip.
 3. **`string` / `float` / `input` acceptance** — unchanged (short tenants stay DI).
-4. **`diskbasic-acceptance-repack` 34/34** — the disk `H.TIMI` hook, if any, still
+4. **`diskbasic-acceptance` 34/34** — the disk `H.TIMI` hook, if any, still
    fires correctly with the trampoline installed (R-T2).
 5. **`unit-test`** — host suite green (the separate-machine bridge is unaffected;
    the trampoline is boot/interrupt infra, not on any host-tested compute path).

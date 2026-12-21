@@ -44,7 +44,7 @@ sys.path.insert(0, os.path.join(ROOT, "probes", "lib"))
 import omsx_repl                                                  # noqa: E402
 import probe_report                                               # noqa: E402
 
-ZB_M = os.environ.get("ZEROBAS_BASIC_MACHINE", "C-BIOS_MSX1_EU_REPACK_DISK")
+ZB_M = os.environ.get("ZEROBAS_BASIC_MACHINE", "zerobas_MSX1_EU_DISK")
 # 🔴 D-RAMSHIFT (2026-10-13): PRGEND and POOLSIZE are zerobas's OWN cells, and
 # the workspace moves (RAM-usage work); they were copied here as 0xE026 / 0xE232
 # and read 65535 after the move. They come from the build's symbol table now;

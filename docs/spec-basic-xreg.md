@@ -155,7 +155,7 @@ denominator instead of a shrug.**
 
 ## 6. Gates
 
-Clean → `make repack-machine` → probe, every `rc=` read one at a time.
+Clean → `make machines` → probe, every `rc=` read one at a time.
 
 **Static (12):** `unit-test` · `deadcode` · `audit-citations` ·
 `wall-assertion-check` · `redundant-load-check` · `rowshape-check` ·

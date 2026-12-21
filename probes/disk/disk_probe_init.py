@@ -39,7 +39,7 @@ disk/disk.asm changes that, update below.
 Prerequisites:
   * openMSX.
   * The combined machine installed from the CURRENT zerobas tree
-    (`python3 tools/install-openmsx-machine.py --disk-rom disk.rom`), so its
+    (`make machines`), so its
     slot-0 zerobas IPS reflects the INIT scan under test. Pass a different
     machine name with --machine (e.g. a temporary one) if needed.
 

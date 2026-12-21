@@ -38,7 +38,7 @@ _REPO = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__
 sys.path.insert(0, os.path.join(_REPO, "probes", "lib"))
 import omsx_repl                                                  # noqa: E402
 
-ZB = os.environ.get("ZEROBAS_BASIC_MACHINE", "C-BIOS_MSX1_EU_REPACK_DISK")
+ZB = os.environ.get("ZEROBAS_BASIC_MACHINE", "zerobas_MSX1_EU_DISK")
 _SRC = os.path.join(_REPO, "disk", "test720.dsk")
 SIDES = {"cf3300": ("National_CF-3300", 14.0), "zb": (ZB, 8.0)}
 

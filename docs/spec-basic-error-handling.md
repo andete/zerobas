@@ -401,7 +401,7 @@ differential asserts behaviour, house-style text differs by design). Cases:
 Standing gates that must stay green (S1 touches the shared error tails): `unit-test`,
 `array-acceptance` (150), `input-acceptance` (16), `string-acceptance`,
 `float-acceptance`, `math-acceptance`, `diskbasic-acceptance` (34), the tape battery,
-`repack-boot`, and **lean `basic.rom` byte-identity** (the lean build must stay pinned;
+`boot-check`, and **lean `basic.rom` byte-identity** (the lean build must stay pinned;
 if S1 needs new code that doesn't fit the lean 16 KB, the mechanism lives repack-only
 like the arrays/float/string engines — see §8).
 

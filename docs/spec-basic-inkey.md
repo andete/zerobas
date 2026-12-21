@@ -13,7 +13,7 @@ hooks; the first live run caught the `PRINT INKEY$`→`type mismatch` gap (missi
 **INKEY$** half to `make string-acceptance` (the first keyboard-injection acceptance —
 empty-path + injected-key, differential vs VG-8020); provenance in
 [`../basic/PROVENANCE.md`](../basic/PROVENANCE.md) → "Phase 3: INKEY$". Repack-only, lean
-`basic.rom` byte-identical; unit-test 42/42, string-acceptance PASS, diskbasic-acceptance-repack
+`basic.rom` byte-identical; unit-test 42/42, string-acceptance PASS, diskbasic-acceptance
 34/34. User-selected 2026-07-10 as the next Phase-3 session item, from the standing string-engine deferral list
 ([`spec-basic-string-engine.md`](spec-basic-string-engine.md) §1 "Out of scope";
 [`spec-basic-string-functions.md`](spec-basic-string-functions.md) §1 "Out of scope":

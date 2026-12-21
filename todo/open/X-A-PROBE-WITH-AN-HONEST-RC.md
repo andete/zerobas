@@ -36,7 +36,7 @@
       and is now **REPAIRED and ALL PASS** — half of the S3 lean-cart retirement
       had landed in the prose and not in the code, and nothing noticed because no
       target runs it; **3 genuinely preflight-refuse**, and for those the
-      preflight's own advice ("FIX: make repack-machine") cannot help.
+      preflight's own advice ("FIX: make machines") cannot help.
       🗄️ Original wording: they default to `build/basic.rom`,
       the LEAN CART that `docs/archive/spec-lean-retire-s1..s3` removed — the Makefile
       says "there is no `build/basic.rom` rule any more". Run bare they REFUSE at

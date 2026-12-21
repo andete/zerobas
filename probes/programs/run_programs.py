@@ -56,11 +56,11 @@ from omsx_repl import key_proc                       # noqa: E402
 
 OMSX = omsx_preflight.find_omsx()
 REF = "Philips_VG_8020"
-ZB = ["C-BIOS_MSX1_EU_REPACK_NODISK", "C-BIOS_MSX1_EU_REPACK_DISK"]
+ZB = ["zerobas_MSX1_EU", "zerobas_MSX1_EU_DISK"]
 # a program whose line 1 says `@DISK` needs a drive: the CF-3300 is the reference
 # and only the DISK target runs, each with its own copy of disk/empty720.dsk (no MSX-DOS on it, so both boot to BASIC)
 DISK_REF = "National_CF-3300"
-DISK_ZB = ["C-BIOS_MSX1_EU_REPACK_DISK"]
+DISK_ZB = ["zerobas_MSX1_EU_DISK"]
 LIMIT = 900.0      # emulated seconds
 KEEP = None        # --keep DIR: copy each run's printer log and screen there
 

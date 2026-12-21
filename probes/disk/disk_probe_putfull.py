@@ -14,7 +14,7 @@ prompt (disk_probe_filewrite's run / build_tcl, so the same timing and the same 
 The screens are printed; both written images are compared with probes/disk/img_cmp.py (the original, the
 CF-3300's, zerobas's). A leak shows as FAT entries only zerobas set, and as a smaller DSKF.
 
-    python3 probes/disk/disk_probe_putfull.py --machine C-BIOS_MSX1_EU_REPACK_DISK [--free 2] [--keep DIR]
+    python3 probes/disk/disk_probe_putfull.py --machine zerobas_MSX1_EU_DISK [--free 2] [--keep DIR]
 """
 import argparse
 import os

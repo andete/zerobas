@@ -24,7 +24,7 @@ Not "what the brief listed" — the tree, swept.
 |---|---|---|---|
 | 1 | `$(ROM)` = `build/basic.rom` is in the default goal `all` | [`Makefile@4cdb69b:180`](../../Makefile) | build |
 | 2 | `zerobas-msx1.ips` / `.bps` built from `$(ROM)`, tracked at root, in `all` | [`Makefile@4cdb69b:176`](../../Makefile), [`basic-reloc`](../../Makefile) | **ship** |
-| 3 | `machines` → 12 release machines carrying the lean IPS | [`Makefile basic-reloc`](../../Makefile), [`tools/install-openmsx-machine.py@4c2831f:72`](../../tools/install-openmsx-machine.py) | **ship** |
+| 3 | `machines` → 12 release machines carrying the lean IPS | [`Makefile basic-reloc`](../../Makefile), [`tools/install-openmsx-machine.py@4c2831f:72`](https://github.com/andete/zerobas/blob/f4f23d2df/tools/install-openmsx-machine.py) | **ship** |
 | 4 | `install` = `all` + `machines` — the user-facing install path is lean | [`Makefile zerobas-main-eu.ips`](../../Makefile) | **ship** |
 | 5 | `diskbasic-acceptance` — the 34/34 lean acceptance column | [`Makefile unit-test`](../../Makefile) | gate |
 | 6 | `check_reloc.py` check #4 (frozen `LEAN_SHA256`); `basic-reloc` takes `$(ROM)` | [`tools/check_reloc.py main`](../../tools/check_reloc.py), [`Makefile sub/basic-resident-abi.inc`](../../Makefile) | gate |
@@ -49,7 +49,7 @@ literals against **1** `C-BIOS_MSX1_EU_BASIC`.
 ⚠️ The lean cart is a **cartridge**; the repack build is a **slot-0 32 KB main ROM**.
 There is no "swap the cart" port. But the repack machine already declares
 `<CassettePort/>` and the merged ROM already bakes in `tape/tape.asm`
-([`Makefile subrom-abi-check`](../../Makefile), [`tools/install-repack-machine.py config`](../../tools/install-repack-machine.py)),
+([`Makefile subrom-abi-check`](../../Makefile), [`tools/install-repack-machine.py config`](https://github.com/andete/zerobas/blob/f4f23d2df/tools/install-repack-machine.py)),
 so the cassette corpus *can* move to the repack machine — it just is not a one-line move.
 
 ### 1.2 Two consumers that must be retired TOGETHER
@@ -103,7 +103,7 @@ Measured, and this is the real price:
 * **The machine needs a second artifact.** The repack build calls page-0 and page-1
   tenants in the sub-ROM (`fp_sqrt`…`fp_rnd`, `format_tenant`, detok/arrays/strheap/
   printusing), which the machine places in slot 3-2 from `build/sub.rom`
-  ([`tools/install-repack-machine.py sub_secondary`](../../tools/install-repack-machine.py)). Lean needs
+  ([`tools/install-repack-machine.py sub_secondary`](https://github.com/andete/zerobas/blob/f4f23d2df/tools/install-repack-machine.py)). Lean needs
   no sub-ROM.
 
   🔴 **MEASURED, and the tenant-map reading UNDERSTATED it** (F8, §5). I wrote this as
@@ -113,7 +113,7 @@ Measured, and this is the real price:
   not a per-verb dependency.
 
   Two consequences, both taken: `--sub-rom` **defaults ON** in
-  [`install-openmsx-machine.py`](../../tools/install-openmsx-machine.py) and a missing file is a
+  [`install-openmsx-machine.py`](https://github.com/andete/zerobas/blob/f4f23d2df/tools/install-openmsx-machine.py) and a missing file is a
   hard error, rather than the opt-in-plus-warning the first cut had — the installer must
   not be able to quietly write an unbootable release machine. And this is another instance
   of the standing lesson: **a claim read off the source is a hypothesis until something

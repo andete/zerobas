@@ -163,7 +163,7 @@ alive.
 ```sh
 make            # build/disk.rom + build/sub.rom
 make disk       # just build/disk.rom
-make repack-main  # the main ROM, build/zerobas-main-eu.rom (C-BIOS from cbios/ + BASIC)
+make build/zerobas-main-eu.rom  # the main ROM, build/zerobas-main-eu.rom (C-BIOS from cbios/ + BASIC)
 make release    # make + the main ROM + the disk extension
 make machines   # install openMSX configs into ~/.openMSX (separate: see below)
 make install    # make + make machines
@@ -178,7 +178,7 @@ The openMSX machine configs are a separate `make machines` target, not part of
 `make`: they embed absolute paths to your openMSX ROMs + this repo, so they're an
 install regenerated per environment, not a portable artifact. `make machines`
 writes, per C-BIOS MSX1 region, a `*_BASIC` and a `*_BASIC_DISK`; the
-`*_ZEROBASDISK` provider-oracle is a test machine (`make machines-oracle`), not a
+`*_ZEROBASDISK` provider-oracle is a test machine (`make machines`), not a
 release config.
 
 Assembler is pasmo. A linter hook auto-adds SPDX / copyright headers to new
@@ -413,7 +413,7 @@ is timing-fragile (leading key doubles; Enter swallowed mid-type — the F3 S3b
 ROM tokenises it with no matrix scan — deterministic, no per-char schedule.
 
 ```sh
-python3 probes/lib/omsx_repl.py --selftest C-BIOS_MSX1_EU_REPACK_DISK   # + Philips_VG_8020
+python3 probes/lib/omsx_repl.py --selftest zerobas_MSX1_EU_DISK   # + Philips_VG_8020
 ```
 
 - `run_case(machine, "direct", [line])` — one direct line (auto-chunked past the
@@ -430,7 +430,7 @@ python3 probes/lib/omsx_repl.py --selftest C-BIOS_MSX1_EU_REPACK_DISK   # + Phil
 ### Byte-identical crunch probe (run after ANY tokeniser change)
 
 ```sh
-python3 probes/basic/basic_probe_crunch.py --zb-machine C-BIOS_MSX1_EU_REPACK_DISK
+python3 probes/basic/basic_probe_crunch.py --zb-machine zerobas_MSX1_EU_DISK
 # want: "ALL PASS — crunch is byte-identical"
 ```
 
@@ -443,7 +443,7 @@ body; `bload` leads) — **then restore the probe to pristine before finishing**
 those test-line edits are scratch, never committed.
 
 Other regression probes (same shape, all on the repack machine — run
-`make repack-machine` first): `basic_probe_statements.py`, `basic_probe_list.py`,
+`make machines` first): `basic_probe_statements.py`, `basic_probe_list.py`,
 `basic_probe_strvar.py`, `basic_probe_cas_verbs.py`. The stored-program control-flow
 and DATA/READ rows moved to `tests/test_control_flow.py`, which runs against the
 shipped image with no emulator (RETIRE THE LEAN 16 KB CART S3,
@@ -452,7 +452,7 @@ shipped image with no emulator (RETIRE THE LEAN 16 KB CART S3,
 ### omsx_run.py — the headless driver
 
 ```sh
-python3 probes/lib/omsx_run.py --machine C-BIOS_MSX1_EU_REPACK_DISK \
+python3 probes/lib/omsx_run.py --machine zerobas_MSX1_EU_DISK \
     --type 'PRINT 12*12\r' --type-delay 8 \
     --bp 0x7FF0 --reg PC --mem memory:0xE000:4 --out cap.txt
 ```

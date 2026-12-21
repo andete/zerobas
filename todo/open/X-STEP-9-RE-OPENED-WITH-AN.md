@@ -441,7 +441,7 @@
       foreign cartridge's own Disk BASIC claims the hooks and runs — §0.0's point
       (3), reached for free rather than defended.
       ⚠️ **AND THAT COMBO IS UNTESTED.** `nodisk-acceptance` runs
-      `C-BIOS_MSX1_EU_REPACK_NODISK`, whose slot 3-1 is EMPTY (verified in the
+      `zerobas_MSX1_EU`, whose slot 3-1 is EMPTY (verified in the
       machine XML). "No disk ROM at all" and "somebody else's disk ROM" are
       different machines and only the first is covered. The rig is that same
       machine with a foreign ROM in 3-1 — `nms8250_disk.rom`, `nms8245_disk.rom`,

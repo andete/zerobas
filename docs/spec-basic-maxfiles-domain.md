@@ -187,8 +187,8 @@ Probe-only change → `make chancost-characterize` (39 + 9 = **48 cases**, 0
 mangled, 0 oracle drift, 0 unfiled divergence, `KNOWN_DIVERGE` EMPTY).
 
 If `basic/` is touched: clean `rm -rf build && make basic-reloc` (dead-code
-**0/0 both builds**) → `make repack-machine` → the full corpus listed in the
-session brief. ⚠️ Clean measure **before** `repack-machine`, or the probe reads
+**0/0 both builds**) → `make machines` → the full corpus listed in the
+session brief. ⚠️ Clean measure **before** `machines`, or the probe reads
 the zb column as `None`.
 
 ## 6. Sign-off questions

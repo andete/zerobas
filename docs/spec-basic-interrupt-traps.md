@@ -517,7 +517,7 @@ now lives in the page-1 tenant `fcbname_tenant` (`SUBROM_IDX_FCBNAME=18`,
 resident stub is `basic/bload.asm`'s repack branch. **Measured page-1 free rose
 37 B → 155 B** (~118 B net freed, matching the projection) — enough to keep the trap
 dispatch RESIDENT (no dispatch tenant). Gates: `make basic-reloc` (lean byte-identity
-+ `--page1` closure with 19 tenants), `unit-test` 51/51, `diskbasic-acceptance-repack`
++ `--page1` closure with 19 tenants), `unit-test` 51/51, `diskbasic-acceptance`
 34/34 (NAME / FILES(wild) / KILL(wild) / LOAD / SAVE / BLOAD exercise the tenant +
 the `bn_star_*` wildcard path on the live merged machine). One implementation note vs
 the plan below: the body calls `fcb_upcase` (not `upcase`) — a zero-byte EQU onto the

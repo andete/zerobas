@@ -22,7 +22,7 @@ sys.path.insert(0, os.path.join(REPO, "probes", "basic"))
 import omsx_repl  # noqa: E402
 from basic_probe_biosregs import stub  # noqa: E402  (the same USR caller)
 
-MACHINES = (("VG", "Philips_VG_8020"), ("ZB", "C-BIOS_MSX1_EU_REPACK_NODISK"))
+MACHINES = (("VG", "Philips_VG_8020"), ("ZB", "zerobas_MSX1_EU"))
 # name -> (entry, A, BC, a BASIC prelude). FORCLR / BAKCLR / BDRCLR = $F3E9..$F3EB.
 COLORS = "POKE &HF3E9,4:POKE &HF3EA,1:POKE &HF3EB,6"
 ROWS = {

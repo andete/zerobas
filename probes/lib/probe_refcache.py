@@ -137,14 +137,14 @@ def is_subject(machine: str, files=()) -> bool:
     """True iff this launch measures zerobas, i.e. must never be replayed in
     `refs` mode.
 
-    By bytes first: the machine XML names a ROM built in this repo (the repack
-    installer writes build/*.rom by absolute path), or an inserted file
-    (`files`: a -cart, a cart= argument) is one. By name second: the
-    C-BIOS_MSX1_EU_REPACK* prefix. The two must agree; when they do not, the
+    By bytes first: the machine XML names a ROM built in this repo
+    (tools/install_machines.py writes this tree's ROMs by absolute path), or an
+    inserted file (`files`: a -cart, a cart= argument) is one. By name second:
+    the zerobas_ prefix every machine of this tree carries. The two must agree; when they do not, the
     answer is subject (measure) -- a wrong "reference" verdict replays the thing
     under test, a wrong "subject" verdict only costs a boot. An XML that cannot
     be resolved is a subject for the same reason."""
-    by_name = machine.startswith("C-BIOS_MSX1_EU_REPACK")
+    by_name = machine.startswith("zerobas_")
     if any(f and _repo_rom(str(f)) for f in files):
         return True
     if machine not in _SUBJECT:
@@ -741,7 +741,7 @@ atexit.register(report)
 # The key:
 #   * machine_identity(the -machine argument): XML + every ROM it names, by
 #     content. For the REPACK machines the XML names build/*.rom by absolute
-#     path (tools/install-repack-machine.py), so a rebuild changes the key; the
+#     path (tools/install_machines.py), so a rebuild changes the key; the
 #     selftest arm KD-R checks that every repo-built filename is absolute and
 #     present, because a relative or missing one hashes as "ABSENT" and would
 #     make zerobas's key build-independent -- the one wrong hit that matters.
@@ -1596,7 +1596,7 @@ def _selftest() -> int:
         open(rxml, "w").write(
             f"<msxconfig><filename>{os.path.join(REPO, 'build', 'zerobas-main-eu.rom')}"
             f"</filename></msxconfig>")
-        plants = {"Fake_Direct": mxml, "C-BIOS_MSX1_EU_REPACK_PLANT": zxml,
+        plants = {"Fake_Direct": mxml, "zerobas_PLANT": zxml,
                   "Fake_Ref_With_Repo_Rom": rxml}
         _machine_xml = lambda m: plants.get(m) or saved_mx(m)  # noqa: E731
         _hit_preflight = lambda cmd: None                                   # noqa: E731
@@ -1667,10 +1667,10 @@ def _selftest() -> int:
         # or missing path hashes as ABSENT, so zerobas's key would not move with
         # the build: the wrong hit this cache must never make.
         repo = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-        for m in ("C-BIOS_MSX1_EU_REPACK_NODISK", "C-BIOS_MSX1_EU_REPACK_DISK"):
+        for m in ("zerobas_MSX1_EU", "zerobas_MSX1_EU_DISK"):
             x = saved_mx(m)
             if x is None:
-                print(f"SKIP  KD-R {m}: not installed (make repack-machine)")
+                print(f"SKIP  KD-R {m}: not installed (make machines)")
                 continue
             body = open(x, encoding="utf-8", errors="replace").read()
             names = re.findall(r"<filename>\s*([^<]*?)\s*</filename>", body)
@@ -1748,20 +1748,20 @@ def _selftest() -> int:
         VERIFY = False
         arm("KS1 the real machines classify: REPACK_NODISK/_DISK are zerobas, "
             "the VG-8020 and CF-3300 are references",
-            is_subject("C-BIOS_MSX1_EU_REPACK_NODISK")
-            and is_subject("C-BIOS_MSX1_EU_REPACK_DISK")
+            is_subject("zerobas_MSX1_EU")
+            and is_subject("zerobas_MSX1_EU_DISK")
             and not is_subject("Philips_VG_8020")
             and not is_subject("National_CF-3300"))
         arm("KS2 name and bytes DISAGREE -> zerobas, both ways round (a REPACK "
             "name over foreign ROMs; a reference name over a repo-built ROM)",
-            is_subject("C-BIOS_MSX1_EU_REPACK_PLANT")
+            is_subject("zerobas_PLANT")
             and is_subject("Fake_Ref_With_Repo_Rom")
             and not is_subject("Fake_Direct"))
         arm("KS3 a repo-built ROM inserted as a cart makes a REFERENCE machine's "
             "launch a zerobas measurement",
             is_subject("Philips_VG_8020", [os.path.join(REPO, "build", "x.rom")]))
         # a zerobas launch whose entry IS in the store (stored in mode 1) ...
-        cz2 = [a.replace("Fake_Direct", "C-BIOS_MSX1_EU_REPACK_PLANT") for a in ca]
+        cz2 = [a.replace("Fake_Direct", "zerobas_PLANT") for a in ca]
         _OCCURRENCE.clear()
         cached_run(cz2, [oa], fake_run(oa, b"OLD ZEROBAS READING\n"))
         kz, _ = direct_key(cz2, [oa])
@@ -1785,7 +1785,7 @@ def _selftest() -> int:
             "control: without it KS5 passes on a mode that serves nothing)",
             served == (True, None) and len(calls) == n1)
         try:
-            refuse_subject_hit("C-BIOS_MSX1_EU_REPACK_PLANT")
+            refuse_subject_hit("zerobas_PLANT")
             died = False
         except SystemExit:
             died = True
@@ -1871,7 +1871,7 @@ def _selftest() -> int:
     try:
         import inspect
         import omsx_repl
-        ZM = "C-BIOS_MSX1_EU_REPACK_NODISK"
+        ZM = "zerobas_MSX1_EU"
         CASE = [("direct", ["NEW", 'PRINT "REFSONLY"'])]
         KW = dict(batch=False, boot=8.0, step=8.0, cap_gap=10.0, timeout=300.0)
         b = inspect.signature(omsx_repl._run_cases_impl).bind(ZM, CASE, **KW)

@@ -28,8 +28,8 @@ from make_test_dsk import Fat12Image, make_bsave_file   # noqa: E402
 
 VG = "Philips_VG_8020"
 CF = "National_CF-3300"
-ZBN = os.environ.get("ZEROBAS_NODISK_MACHINE", "C-BIOS_MSX1_EU_REPACK_NODISK")
-ZBD = os.environ.get("ZEROBAS_MACHINE", "C-BIOS_MSX1_EU_REPACK_DISK")
+ZBN = os.environ.get("ZEROBAS_NODISK_MACHINE", "zerobas_MSX1_EU")
+ZBD = os.environ.get("ZEROBAS_MACHINE", "zerobas_MSX1_EU_DISK")
 TEXT = '10 PRINT"A"\nPRINT"B"\n30 PRINT"C"\n'
 HANDLER = '90 PRINT"[E";ERR;ERL;"]":END'
 

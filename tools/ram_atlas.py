@@ -54,8 +54,8 @@ MACHINES = [
     ("VG", "Philips_VG_8020", None, True),
     ("VGHBD", "Philips_VG_8020", "Sony_HBD-F1", True),
     ("CF", "National_CF-3300", None, True),
-    ("ZBND", "C-BIOS_MSX1_EU_REPACK_NODISK", None, False),
-    ("ZBD", "C-BIOS_MSX1_EU_REPACK_DISK", None, False),
+    ("ZBND", "zerobas_MSX1_EU", None, False),
+    ("ZBD", "zerobas_MSX1_EU_DISK", None, False),
 ]
 DISKLESS = {"VG", "ZBND"}
 PROG = r'10 A$=STRING$(50,65):B$=A$+A$:DIM C(20):FOR I=1 TO 20:C(I)=I:NEXT:GOSUB 30\r20 END\r30 RETURN\rRUN\r'

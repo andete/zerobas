@@ -25,7 +25,7 @@ import diskcorpus_run as D                          # noqa: E402  (screen_text)
 CODE = bytes([0xCD, 0x10, 0x5E,                     # CALL $5E10
               0xC9])                                # RET (the CF-3300 never returns)
 MACHINES = {"EU": ("Philips_VG_8020", ["-ext", "Philips_NMS_1200"]),
-            "ZB": ("C-BIOS_MSX1_EU_REPACK_DISK", [])}
+            "ZB": ("zerobas_MSX1_EU_DISK", [])}
 
 
 def image(dst):

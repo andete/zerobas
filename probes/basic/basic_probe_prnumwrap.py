@@ -27,7 +27,7 @@ sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(
 import omsx_repl                                   # noqa: E402
 
 REF = "Philips_VG_8020"
-ZB = os.environ.get("ZEROBAS_BASIC_MACHINE", "C-BIOS_MSX1_EU_REPACK_NODISK")
+ZB = os.environ.get("ZEROBAS_BASIC_MACHINE", "zerobas_MSX1_EU")
 CASES = [("n35", 35, "601"), ("n30", 30, "12345678"), ("n36", 36, "7"),
          ("n33", 33, "601"), ("flt", 35, "1.5"), ("neg", 35, "-42"), ("str", 36, '"AB"')]
 

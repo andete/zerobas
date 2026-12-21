@@ -687,7 +687,7 @@ Sequentially from clean (`rm -rf build`, **bash** — `zsh` does not word-split
 `fldary-acceptance` · `lrvar-acceptance` · **`forvar-acceptance` 33/33** ·
 **`nxlist-acceptance` 25/25**.
 
-⚠️ `latch-check` still has **no `repack-machine` prerequisite**, so the script
+⚠️ `latch-check` still has **no `machines` prerequisite**, so the script
 builds explicitly before the loop rather than letting the first target do it.
 
 ### 10.8 The fix, as a program

@@ -107,7 +107,7 @@ SRC_DSK = os.path.join(os.path.dirname(os.path.dirname(
 # direction for a guard to break in.
 MACHINES = {
     "ref": ("National_CF-3300", True, 12.0, ""),
-    "zb":  (os.environ.get("ZEROBAS_BASIC_MACHINE", "C-BIOS_MSX1_EU_REPACK_DISK"),
+    "zb":  (os.environ.get("ZEROBAS_BASIC_MACHINE", "zerobas_MSX1_EU_DISK"),
             False, 8.0, ""),  # `ZB` ends its row, like `Ok`
 }
 

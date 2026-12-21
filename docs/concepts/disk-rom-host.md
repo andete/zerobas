@@ -6,7 +6,7 @@ SPDX-License-Identifier: BSD-2-Clause
 # Hosting a stock disk ROM — what the main BIOS and BASIC owe a disk interface cartridge
 
 > **Status (2026-11-24, D-NMSHOST):** measured with the Philips NMS 1200 and Sony HBD-F1 disk cartridges on the
-> Philips VG-8020 (the reference) and on zerobas without its own disk ROM (`C-BIOS_MSX1_EU_REPACK_NODISK`). Items 1-3
+> Philips VG-8020 (the reference) and on zerobas without its own disk ROM (`zerobas_MSX1_EU`). Items 1-3
 > met: the NMS 1200's INIT ends on zerobas byte-identical to the reference, and with the HBD-F1 zerobas boots
 > MSX-DOS 1.03 to COMMAND.COM's date prompt as the VG-8020 does. Item 4 (the screen DOS starts on) met with a locale-driven pin.
 > Not covered: what follows the NMS 1200's date prompt (Disk BASIC, which calls MS-BASIC internals). This page is the

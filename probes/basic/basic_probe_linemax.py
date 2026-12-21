@@ -72,7 +72,7 @@ sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "lib"))
 import omsx_repl  # noqa: E402
 
 REF_MACHINE = "Philips_VG_8020"
-ZB_MACHINE = os.environ.get("ZEROBAS_BASIC_MACHINE", "C-BIOS_MSX1_EU_REPACK_DISK")
+ZB_MACHINE = os.environ.get("ZEROBAS_BASIC_MACHINE", "zerobas_MSX1_EU_DISK")
 
 # ⚠️ THE APPARATUS HAD THE ANSWER HARD-CODED, AND IT WAS A GUESS.
 # omsx_repl.MAX_BUF is 250, commented "MSX line-input buffer (BUF/LINBUF) holds
@@ -218,7 +218,7 @@ CASES += [_bnd_case(m) for m in (0, 1, 2, 4, 6, 7, 8, 9, 10)]
 # with no float literals anywhere.
 #
 # This battery is what decides whether the §2 defect is repack-only. It is asked
-# of the LEAN cart (`--zb-machine C-BIOS_MSX1_EU_BASIC`) as well as the repack
+# of the LEAN cart (`--zb-machine zerobas_MSX1_EU`) as well as the repack
 # build, because the two crunch it differently and only one of them was suspected.
 def _lnum_case(k):
     return (f"lnum-{k}", "tok", ["20 ONAGOTO1" + ",1" * k])

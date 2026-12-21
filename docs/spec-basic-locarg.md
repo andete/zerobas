@@ -387,7 +387,7 @@ pending numeric one. Deferred here with its denominator named, because
 
 ### 10.6 Corpus
 
-Sequentially from clean (`rm -rf build` + `make repack-machine`, **bash** —
+Sequentially from clean (`rm -rf build` + `make machines`, **bash** —
 `zsh` does not word-split `make $t`), **37 targets, all rc=0, 24 min 15 s wall**:
 the 35 of [`spec-basic-evalchk.md`](spec-basic-evalchk.md) §10.7 plus the two
 gates this slice moves — **`locarg-acceptance` (new)** and `missing-acceptance`,

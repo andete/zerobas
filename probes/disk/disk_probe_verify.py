@@ -3,7 +3,7 @@
 # SPDX-License-Identifier: BSD-2-Clause
 """D-DISKCONTRACT gap 12: WHAT VERIFY ($2E) DOES TO A WRITE -- the FDC's command stream, VERIFY OFF and ON.
 
-docs/disk/port-readiness.md gap 4. VERIFY is a BDOS switch; what it changes (if anything) is what the disk ROM sends
+docs/disk/cbios-integration.md. VERIFY is a BDOS switch; what it changes (if anything) is what the disk ROM sends
 the controller when it writes. Both machines boot the reference DOS disk (dossession's: MSX-DOS 1.03 / COMMAND 1.08,
 HELLO.TXT added) and type, at A>:
 
@@ -47,7 +47,7 @@ DS.SESSION = [
     ("copyon", "COPY HELLO.TXT V2.TXT", 8),
 ]
 MACHINES = (("CF", "National_CF-3300"), ("ZB", os.environ.get("DOSSESSION_ZB_MACHINE")
-                                         or "C-BIOS_MSX1_EU_REPACK_DISK"))
+                                         or "zerobas_MSX1_EU_DISK"))
 
 
 def kind(b):

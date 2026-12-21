@@ -626,7 +626,7 @@ established and the source reading did not.
 
 ### 10.7 Corpus
 
-Sequentially from clean (`rm -rf build` + `make repack-machine`, **bash** —
+Sequentially from clean (`rm -rf build` + `make machines`, **bash** —
 `zsh` does not word-split `make $t`), **32 targets, all rc=0, 19 min 12 s wall**
 (276 s + 876 s; the run was split across two invocations because the shell
 harness caps a single foreground command at 10 min — same build, no rebuild
@@ -647,7 +647,7 @@ between them): the 31 of [`spec-basic-tgtspc.md`](spec-basic-tgtspc.md) §10.7 �
 `nxary-acceptance` **22/22** · **`tgtspc-acceptance` 28/28** — **plus
 `namspc-acceptance` 56/56**.
 
-⚠️ `latch-check` still has **no `repack-machine` prerequisite**, so the script
+⚠️ `latch-check` still has **no `machines` prerequisite**, so the script
 builds explicitly before the loop; and `lnblank-acceptance` **defaults to
 `REPEAT=1`**, so the `REPEAT=2` is passed by hand
 ([[pin-fired-inside-its-own-slice]]).

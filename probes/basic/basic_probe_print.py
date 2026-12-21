@@ -175,7 +175,7 @@ def main() -> int:
     # default is what silently decides which BUILD a gate measures (S1, S2).
     side = ap.add_mutually_exclusive_group(required=True)
     side.add_argument("--zb-machine", metavar="NAME",
-                      help="zerobas openMSX machine (e.g. C-BIOS_MSX1_EU_REPACK_DISK)")
+                      help="zerobas openMSX machine (e.g. zerobas_MSX1_EU_DISK)")
     side.add_argument("--cart", metavar="ROM",
                       help="zerobas cartridge inserted into the reference machine "
                            "(LEAN 16 KB build only -- the repack build is a slot-0 "

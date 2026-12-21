@@ -13,7 +13,7 @@ machine architecture. Next step: the sub-ROM arc S1 spec, its own session.
 Deliverable of the deep-think session commissioned by
 [`handover-phase3-space-strategy.md`](handover-phase3-space-strategy.md).
 Every number below is **measured** on the post-F2 tree (commit `ba90d1d`,
-fresh `make` + `make basic-reloc` + `make repack-main` artifacts) or on the
+fresh `make` + `make basic-reloc` + `make build/zerobas-main-eu.rom` artifacts) or on the
 pinned C-BIOS checkout — sources noted per table. No implementation was done;
 per the spec-before-implementation rule, nothing here is a green light until
 signed off.
@@ -141,7 +141,7 @@ lean-identity check unchanged.
 - **Firewall:** unchanged — payload bytes are still ours-or-`$00`.
 - **Artifacts:** merged ROM internal layout only; lean + tape IPS untouched.
 - **Gates:** one full repack-side sweep after the rework (repack-boot,
-  diskbasic-acceptance-repack 34, string 6, input 8, float 3 halves,
+  diskbasic-acceptance 34, string 6, input 8, float 3 halves,
   tape battery for the fold-in, unit-test, lean hash). No new standing gate
   beyond the manifest check.
 - **Cost:** ~1–2 sessions of build-machinery work.
@@ -159,7 +159,7 @@ Two sub-cases with very different prices:
   firewall (a zeroed byte is `$00` in the IPS). Measured inventory: the
   "No cartridge found / …restart with a cartridge inserted" block
   `$2633–$26BD` ≈ 139 B (dead — the merged ROM's boot scan always finds our
-  in-ROM `AB` header, proven by `make repack-boot`), "Cannot execute a BASIC
+  in-ROM `AB` header, proven by `make boot-check`), "Cannot execute a BASIC
   ROM." ≈ 27 B, `debug.asm` helpers ≈ 60 B code, plus any BIOS routine
   proven unreachable (per-routine verify-on-execute, expensive). Realistic:
   **~0.2–0.5 KB, arriving as FRAGMENTS inside live BIOS** — they do not move
@@ -425,7 +425,7 @@ fake-EXTROM `ret` in C-BIOS MSX1).
 
 The RAM slot id changes `$83`→`$8F` everywhere it is derived
 (`set_ramad`, `page0_ram_in/out` are host-adaptive by design — verify, not
-assume). Machine configs regenerate (`install-openmsx-machine.py`
+assume). Machine configs regenerate (`tools/install_machines.py`
 `expand_slot3`, the repack machine); the full disk gate suite re-runs, and
 **`bdos-cbios-selfcheck` may need re-baselining** if any captured anchor
 embeds the RAM slot id (the CF-3300 oracle machine keeps its real layout,

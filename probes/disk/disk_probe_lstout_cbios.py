@@ -19,7 +19,7 @@ probe pins that:
           -> C-BIOS LPTOUT $00A5
             -> poll $90 / latch $91 / strobe -> openMSX printer `logger`
 
-WHAT IT ASSERTS. It boots C-BIOS_MSX1_EU_BASIC_DISK (zerobas's main ROM on C-BIOS +
+WHAT IT ASSERTS. It boots zerobas_MSX1_EU_DISK (zerobas's main ROM on C-BIOS +
 zerobas-disk in slot 3-1) with a FAT12 DOS disk carrying LSTOUTX.COM and an openMSX
 `logger` plugged into the printer port, launches LSTOUTX at the A> prompt, and
 asserts the printer log contains exactly the LSTOUTX signature `LP!\r\n`
@@ -34,7 +34,7 @@ under the C-BIOS DOS boot (COMMAND.COM warm-started), so this probe's log would 
 empty. An empty log now means either LPTOUT ($00A5) or the cold-boot fix regressed.
 
 PREREQUISITES.
-  * openMSX with the C-BIOS_MSX1_EU_BASIC_DISK machine installed:
+  * openMSX with the zerobas_MSX1_EU_DISK machine installed:
       make machines
     (needs build/disk.rom and the main ROM).
   * pasmo on PATH (to assemble lstoutx.asm).
@@ -42,7 +42,7 @@ PREREQUISITES.
     default ~/Documents/msx/msx/disks/test.dsk (see msxdos-oracle-disk).
 
     python3 probes/disk/disk_probe_lstout_cbios.py
-    python3 probes/disk/disk_probe_lstout_cbios.py --machine C-BIOS_MSX1_EU_BASIC_DISK
+    python3 probes/disk/disk_probe_lstout_cbios.py --machine zerobas_MSX1_EU_DISK
 """
 from __future__ import annotations
 
@@ -66,7 +66,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(os.path.dirname(HERE))
 OMSX = omsx_preflight.find_omsx()
 LSTOUTX_ASM = os.path.join(HERE, "lstoutx.asm")
-DEFAULT_MACHINE = "C-BIOS_MSX1_EU_BASIC_DISK"
+DEFAULT_MACHINE = "zerobas_MSX1_EU_DISK"
 DEFAULT_DOS_DISK = os.path.expanduser("~/Documents/msx/msx/disks/test.dsk")
 
 # LSTOUTX sends 'L' 'P' '!' CR LF to the list device, each via its own BDOS $05

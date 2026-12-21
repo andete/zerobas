@@ -47,7 +47,7 @@ exactly what produced two days of wrong conclusions about `PUT`
 * 🔴 **AND THE CLOCK IS THE SAME.** The obvious dissolution is that the two
   machines are clocked differently — that would produce exactly this and mean
   nothing. Checked: neither `National_CF-3300.xml` nor
-  `C-BIOS_MSX1_EU_REPACK_DISK.xml` carries a clock-frequency tag and both are
+  `zerobas_MSX1_EU_DISK.xml` carries a clock-frequency tag and both are
   `<type>MSX`, so openMSX runs both at the standard 3.58 MHz Z80.
   [[apparatus-is-part-of-the-measurement]]
 

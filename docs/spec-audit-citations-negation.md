@@ -472,7 +472,7 @@ its subject is green.
 ### 6.3 Corpus
 
 **19/19 green**, sequential, one at a time, each log captured whole with
-`> file 2>&1`, from `rm -rf build`. `basic-reloc` · `repack-machine` ·
+`> file 2>&1`, from `rm -rf build`. `basic-reloc` · `machines` ·
 `unit-test` · `audit-citations` · `preflight-check` · `injector-check` ·
 `latch-check` · `dexp5-pin` · `linemax-acceptance` · `lnblank-acceptance
 REPEAT=2` · `subrom-acceptance` · `subrom-inttest` · `graphics-floor-acceptance`

@@ -31,8 +31,8 @@ import omsx_repl                                   # noqa: E402
 import probe_tmp                                   # noqa: E402
 from make_test_dsk import Fat12Image               # noqa: E402
 
-VG, ZBN = "Philips_VG_8020", "C-BIOS_MSX1_EU_REPACK_NODISK"
-CF, ZBD = "National_CF-3300", "C-BIOS_MSX1_EU_REPACK_DISK"
+VG, ZBN = "Philips_VG_8020", "zerobas_MSX1_EU"
+CF, ZBD = "National_CF-3300", "zerobas_MSX1_EU_DISK"
 ROUNDS = (["0.123456789", "1.5", "0.5", "1E10", "1.5#", "1.5!", "123456789",
            "3.14159265358979", "1.5D3", "2E-5", "12345678", "40000"],
           ["1.5D20", "1E20", "1.5E-10", "0.05", "1234567", "123456", "0.0",

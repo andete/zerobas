@@ -1,0 +1,62 @@
+# Variants: what zerobas builds and runs
+
+A *variant* is one machine zerobas builds: which BIOS, which BASIC, which disk ROM, in
+which slots. Shipped machines, gated machines and the machines probes run are all variants; names follow from
+this definition, not the other way round.
+
+## The dimensions
+
+| Dimension | Values | Built from |
+|---|---|---|
+| Generation | MSX1, MSX2, MSX2+ (turbo R: C-BIOS has no build yet) | [`cbios/`](../cbios/) |
+| Region | international, EU, JP, BR (C-BIOS's four) | `cbios/src/main_<gen>[_<region>].asm` |
+| BASIC | zerobas's, or none (C-BIOS alone) | [`basic/`](../basic/) merged into the main ROM; [`sub/`](../sub/) |
+| Disk | none, or zerobas's disk ROM | [`disk/`](../disk/) |
+
+The sub-ROM is not a free dimension: it follows from generation and BASIC (below).
+
+## Slot maps
+
+| Slot | MSX1 + zerobas BASIC | MSX1, C-BIOS alone | MSX2, C-BIOS alone | MSX2+, C-BIOS alone |
+|---|---|---|---|---|
+| 0 | main ROM (C-BIOS + BASIC), logo ROM | main ROM, logo ROM | main ROM, logo ROM | main ROM, logo ROM |
+| 3-0 | RAM | RAM | C-BIOS sub-ROM (extended BIOS) | C-BIOS sub-ROM |
+| 3-1 | zerobas disk ROM (`_DISK`) | zerobas disk ROM (`_DISK`) | zerobas disk ROM (`_DISK`) | MSX-MUSIC |
+| 3-2 | zerobas sub-ROM (BASIC's tenants) | -- | RAM (memory mapper) | RAM (memory mapper) |
+| 3-3 | -- | -- | -- | zerobas disk ROM (`_DISK`) |
+
+The disk ROM takes the first subslot of slot 3 the C-BIOS config leaves free. The machine without a disk keeps
+that subslot empty, so `-ext zerobas-disk` can put it there.
+
+## The machines
+
+One table in [tools/install_machines.py](../tools/install_machines.py); `make machines` builds the ROMs (C-BIOS's
+from `cbios/`) and installs every row. Probes and gates run these machines only: no machine exists just for a probe.
+
+| Machine(s) | Content | Shipped | Used by |
+|---|---|---|---|
+| `zerobas_MSX1_EU`, `zerobas_MSX1_EU_DISK` | the product: MSX1 EU + zerobas BASIC, without / with disk | yes ([make_dist.py](../tools/make_dist.py), README) | every BASIC and Disk BASIC gate |
+| `zerobas_CBIOS_<GEN>[_<REGION>]`, `..._DISK` (24) | C-BIOS staging: C-BIOS alone, each of its 12 main ROMs, without / with zerobas's disk ROM | no | the BIOS-call rows (D-MSX2STAGE, D-MSX2SPEC), the disk ROM on a host without zerobas's BASIC (`nobasic-*-acceptance`, `bdos-nobasic-acceptance`) |
+| `National_CF-3300_ZEROBASDISK` | a rig: the CF-3300 reference with its disk ROM swapped for zerobas's | no | disk differentials |
+| extension `zerobas-disk` | zerobas's disk ROM as a cartridge (`-ext zerobas-disk`) | no | any machine |
+
+Machine settings:
+
+- The product machines take the PSG model of the VG-8020 reference (`ignorePortDirections` false: R7's
+  port-direction bits honoured), which also lets a probe press joystick triggers 1..4 the scriptable way.
+- The staging machines copy the hardware of openMSX's bundled C-BIOS config for the same ROM; only the ROM files
+  and the disk subslot differ.
+
+References are not variants: openMSX's own configs of the Philips VG-8020 and National CF-3300 (MSX1),
+Philips NMS 8250, Sony HB-F900, Panasonic FS-A1WSX (MSX2 / MSX2+), Panasonic FS-A1GT / FS-A1ST (turbo R).
+Turbo R has no variant until C-BIOS has a build.
+
+## Decisions (Joost 2026-12-21)
+
+1. **BASIC is zerobas's only**: "basic is not ready at all to be included in c-bios". The variants with BASIC
+   are zerobas's machines, MSX1 EU for now; C-BIOS gets BIOS fixes, not BASIC.
+2. **Names**: `zerobas_<GEN>_<REGION>[_DISK]` for the product (`zerobas_MSX1_EU`, `zerobas_MSX1_EU_DISK`);
+   `zerobas_CBIOS_<GEN>[_<REGION>][_DISK]` for C-BIOS staging (`zerobas_CBIOS_MSX2+_JP_DISK`). The `zerobas_`
+   prefix keeps them apart from openMSX's bundled `C-BIOS_*` machines.
+3. **Every staging variant is installed**: C-BIOS's 12 main ROMs, each without and with the disk ROM.
+4. **Open**: where zerobas's sub-ROM goes on a future MSX2 + BASIC variant (slot 3-0 holds C-BIOS's sub-ROM).

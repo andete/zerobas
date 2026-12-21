@@ -121,7 +121,7 @@ Per machine: one ready-prompt snapshot at t=BOOT, then for each case compare the
 RAW capture of COLD (`boot=BOOT`, exactly what `run_cases`/`run_case` does) vs
 RESTORE (`state_load`, `boot=0.0`). Cases span the readouts real gates take: a
 text/error screen, a POINT-into-text draw, and two raw-VRAM SCREEN-2 draws
-(a circle and a filled PAINT). Subject (`C-BIOS_MSX1_EU_REPACK_DISK`) + both
+(a circle and a filled PAINT). Subject (`zerobas_MSX1_EU_DISK`) + both
 oracles (`Philips_VG_8020`, `National_CF-3300`).
 
 🔴 **A 0-DIFF TALLY IS VACUOUS WITHOUT TEETH.** The gate also asserts, within each

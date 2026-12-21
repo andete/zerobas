@@ -83,7 +83,7 @@ sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "lib"))
 import omsx_repl  # noqa: E402
 
 REF_MACHINE = "Philips_VG_8020"
-ZB_MACHINE = os.environ.get("ZEROBAS_BASIC_MACHINE", "C-BIOS_MSX1_EU_REPACK_DISK")
+ZB_MACHINE = os.environ.get("ZEROBAS_BASIC_MACHINE", "zerobas_MSX1_EU_DISK")
 
 # The longest line whose echo is still matchable. NOT `omsx_repl.COLS` (40): a
 # line wraps at `LINLEN`, and the reference boots at 37 where zerobas boots at 39

@@ -44,7 +44,7 @@ REPO = os.path.dirname(os.path.dirname(HERE))
 sys.path.insert(0, os.path.join(REPO, "probes", "lib"))
 import omsx_repl  # noqa: E402
 
-REF, ZB = "National_CF-3300", "C-BIOS_MSX1_EU_REPACK_DISK"
+REF, ZB = "National_CF-3300", "zerobas_MSX1_EU_DISK"
 FIXTURE = os.path.join(REPO, "disk", "test720.dsk")
 TAIL = ['90 PRINT"[";ERR;ERL;"]":END', "RUN"]
 OPN = '20 OPEN "HI.TXT" FOR INPUT AS #1'

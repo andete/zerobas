@@ -39,7 +39,7 @@ def main():
     only = sys.argv[1:] or list(CASES)
     lines = [f'PRINT "[";{CASES[n]};"]"' for n in only]
     got = {}
-    for side, m in (("VG", "Philips_VG_8020"), ("ZB", "C-BIOS_MSX1_EU_REPACK_NODISK")):
+    for side, m in (("VG", "Philips_VG_8020"), ("ZB", "zerobas_MSX1_EU")):
         out = omsx_repl.run_cases(m, [("direct", [ln]) for ln in lines], batch=True,
                                   reset=("CLS",), step=2.5)
         got[side] = [rows(o) for o in out]

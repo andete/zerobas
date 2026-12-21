@@ -51,7 +51,7 @@ CASES = {
     "onoffstop": "10 ON INTERVAL=50 GOSUB 100:INTERVAL ON:INTERVAL OFF:INTERVAL STOP:T=TIME:H=-1\n"
                  "20 IF TIME-T<120 THEN 20\n30 A=0:INTERVAL ON:A=1:A=2:B=A",
 }
-MACHINES = ["Philips_VG_8020", "C-BIOS_MSX1_EU_REPACK_NODISK"]
+MACHINES = ["Philips_VG_8020", "zerobas_MSX1_EU"]
 
 
 def main():

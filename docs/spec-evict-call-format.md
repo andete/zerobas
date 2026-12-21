@@ -63,7 +63,7 @@ escape. Verified: 158 routines across all 11 page-1 tenants, no escapes. Wired i
 (round-trip file) PASS; `array-acceptance` 150/150; `input-acceptance` 16/16;
 `string-acceptance`/`float-acceptance`/`math-acceptance` ALL PASS;
 `check_reloc`/`check_kwtable_identity`/`check_resident_abi`/`check_tenant_closure`
-(default + `--page0` + new `--page1`) all OK. `repack-boot`'s "live PRINT" sub-check
+(default + `--page0` + new `--page1`) all OK. `boot-check`'s "live PRINT" sub-check
 FAILS, but confirmed PRE-EXISTING (identical failure reproduced on a clean
 `7270bf8` worktree, before this eviction touched anything) — the same host
 matrix-typing timing flake documented in the printusing landing (commit c3fc2d8).

@@ -91,7 +91,7 @@ import probe_tmp                                                 # noqa: E402
 import probe_signal                                              # noqa: E402
 
 ZB_MACHINE = os.environ.get("ZEROBAS_BASIC_MACHINE",
-                            "C-BIOS_MSX1_EU_REPACK_DISK")
+                            "zerobas_MSX1_EU_DISK")
 REPO = os.path.dirname(os.path.dirname(os.path.dirname(
     os.path.abspath(__file__))))
 TEST_DSK = os.path.join(REPO, "disk", "test720.dsk")
@@ -530,7 +530,7 @@ def main() -> int:
               "    (report it, score nothing); red on zb is an ordinary "
               "divergence that\n"
               "    belongs in the row set, not in the control set.\n"
-              "    Check build/*.rom, `make repack-machine` and `make "
+              "    Check build/*.rom, `make machines` and `make "
               "latch-check`, THEN\n"
               "    re-read the rows. Exit 2 (not 1) = the instrument was "
               "broken.")

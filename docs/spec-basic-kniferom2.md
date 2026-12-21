@@ -67,7 +67,7 @@ The four exemptions are not a heuristic's leftovers. `prologue`, `seedhole2` and
 🔴 **And "mentions a build path" is not "builds".** All three sweep knives read
 `build/*.sym`, so a hint list containing `build/` counted them as ROM-building
 and demanded a hash they have nothing to hash. The check now requires an actual
-`make repack-machine` / `make basic-reloc` invocation.
+`make machines` / `make basic-reloc` invocation.
 
 ## 4. The one real fix
 

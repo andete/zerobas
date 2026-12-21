@@ -8,7 +8,7 @@ The Phase-1.5 standardization makes zerobas-disk a STANDARD slot disk ROM driven
 through the $4010 DSKIO entry, so the BASIC host should not matter. This probe proves
 it on a real, non-C-BIOS, non-Japanese BIOS: the same zerobas program runs on
 
-  * C-BIOS  — machine C-BIOS_MSX1_EU_BASIC_DISK (zerobas baked in, zerobas-disk slot 3-1)
+  * C-BIOS  — machine zerobas_MSX1_EU_DISK (zerobas baked in, zerobas-disk slot 3-1)
   * Philips — machine Philips_VG_8020 (a REAL MSX1 BIOS) + the zerobas-BASIC cartridge
               + the pluggable `zerobas-disk` extension
 
@@ -138,7 +138,7 @@ def run(extra_args, out):
 
 def main() -> int:
     argparse.ArgumentParser().parse_args()
-    cbios = ["-machine", "C-BIOS_MSX1_EU_BASIC_DISK"]
+    cbios = ["-machine", "zerobas_MSX1_EU_DISK"]
     philips = ["-machine", "Philips_VG_8020", "-cart", CART, "-ext", "zerobas-disk"]
 
     c_rt, c_files = run(cbios, "/tmp/zxb_cbios.txt")

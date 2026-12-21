@@ -181,7 +181,7 @@ EXEMPT = {
 # seedprose_knives.py says so in its own header: "No ROM is built." They read
 # `build/*.sym` but never run make, so mentioning a build path is not building:
 # require an actual invocation.
-_BUILD_TARGETS = ('repack-machine', 'basic-reloc')
+_BUILD_TARGETS = ('machines', 'basic-reloc')
 
 
 def builds_a_rom(src):

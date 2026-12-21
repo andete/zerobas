@@ -12,10 +12,10 @@ Not by looking for it. A probe refused to run:
 ```
 STALE   build/zerobas-main-eu.rom
         `make -q ...` says it is out of date w.r.t. its sources
-FIX: make repack-machine
+FIX: make machines
 ```
 
-`make clean && make repack-machine` then reproduced `sub/basic-resident-abi.inc`
+`make clean && make machines` then reproduced `sub/basic-resident-abi.inc`
 **byte for byte identical to the dirty working copy** — which is the whole
 finding in one step: the working tree was right and **HEAD was wrong**.
 

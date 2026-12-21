@@ -158,7 +158,7 @@ What changed:
   `cached_run`), and in `basic_probe_kwram.py`, which keeps its own cache path.
 - **"Zerobas" is decided by bytes first** (`probe_refcache.is_subject`): the
   machine XML names a ROM built in this repo, or a repo-built ROM is inserted
-  (a cart). The `C-BIOS_MSX1_EU_REPACK*` name is a second check. When the two
+  (a cart). The `zerobas_` name prefix is a second check. When the two
   disagree, or the XML cannot be resolved, the machine is treated as **zerobas**:
   a wrong "subject" verdict costs a boot, while a wrong "reference" verdict
   would replay the build under test.
@@ -177,7 +177,7 @@ subject, not that it boots the references. Every zerobas reading in a battery is
 still taken live on that run. Selftest arms KS1–KS9 check this: KS5 shows a
 zerobas launch is not served even when a matching entry exists, KS6 is the green
 control (a reference launch *is* served), and KS9 does it end to end through
-`run_cases` on the real `C-BIOS_MSX1_EU_REPACK_NODISK` with a lie planted under
+`run_cases` on the real `zerobas_MSX1_EU` with a lie planted under
 its exact key. The 14-day expiry and `verify` remain the bound on a bad
 *reference* reading.
 

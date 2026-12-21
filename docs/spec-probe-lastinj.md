@@ -165,7 +165,7 @@ source is touched and no ROM is rebuilt.
 ## 4. Predicted RED and GREEN sets — fixed before the change
 
 Baseline: `76ea851`, tree clean, `make -q build/zerobas-main-eu.rom` **exit 0**,
-`make repack-machine` run first. Subject `C-BIOS_MSX1_EU_REPACK_DISK`, references
+`make machines` run first. Subject `zerobas_MSX1_EU_DISK`, references
 `Philips_VG_8020` / `National_CF-3300`. No two emulator gates run concurrently.
 
 ### 4.1 Item A — the blast-radius run

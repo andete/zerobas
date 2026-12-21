@@ -814,7 +814,7 @@ Sequentially from clean (`rm -rf build`, **bash** — `zsh` does not word-split
 `lvsites-characterize` **10/10** (not a gate).
 
 ⚠️ `latch-check` is still the one target in the list with **no
-`repack-machine` prerequisite**, so the script builds explicitly before the loop
+`machines` prerequisite**, so the script builds explicitly before the loop
 rather than letting the first target do it. D-FLDARY's run hit the exit-2 that
 omission causes and recorded it; this one avoids it by construction, which is the
 right disposition for a known apparatus trap.

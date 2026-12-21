@@ -42,7 +42,7 @@ import omsx_preflight                               # noqa: E402
 import probe_tmp                                    # noqa: E402
 
 SRC = os.path.expanduser("~/Documents/msx/msx/disks/test.dsk")
-OURS = os.environ.get("ZEROBAS_BASIC_MACHINE", "C-BIOS_MSX1_EU_REPACK_DISK")
+OURS = os.environ.get("ZEROBAS_BASIC_MACHINE", "zerobas_MSX1_EU_DISK")
 CASES = {
     "wp": [("mf", "MAXFILES=1"), ("o1", 'OPEN "F1.TXT" FOR OUTPUT AS #1'), ("p1", 'PRINT #1,"B"'),
            ("c1", "CLOSE"), ("c2", "CLOSE")],

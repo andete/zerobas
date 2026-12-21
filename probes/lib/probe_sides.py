@@ -48,9 +48,9 @@ MACHINES: dict[str, dict] = {
     "cf3300": dict(machine="National_CF-3300", boot=14.0,
                    reset=("", "SCREEN 0", "NEW"), disk=True, role="reference"),
     "zb": dict(machine=os.environ.get("ZEROBAS_BASIC_MACHINE",
-                                      "C-BIOS_MSX1_EU_REPACK_DISK"),
+                                      "zerobas_MSX1_EU_DISK"),
                boot=10.0, reset=("NEW",), disk=True, role="subject"),
-    "zb_nodisk": dict(machine="C-BIOS_MSX1_EU_REPACK_NODISK", boot=10.0,
+    "zb_nodisk": dict(machine="zerobas_MSX1_EU", boot=10.0,
                       reset=("NEW",), disk=False, role="subject"),
 }
 

@@ -2,8 +2,8 @@
 
 Companion to [`docs/spec-probe-echo.md`](spec-probe-echo.md). Everything below
 was measured on `5c96a0a` (tree clean, `make -q build/zerobas-main-eu.rom` exit 0,
-`make repack-machine` run first). Reference `Philips_VG_8020`, subject
-`C-BIOS_MSX1_EU_REPACK_DISK`.
+`make machines` run first). Reference `Philips_VG_8020`, subject
+`zerobas_MSX1_EU_DISK`.
 
 ---
 
@@ -12,7 +12,7 @@ was measured on `5c96a0a` (tree clean, `make -q build/zerobas-main-eu.rom` exit 
 Injecting through the real `_tcl` timeline and reading `SCRMOD` (`$FCAF`),
 `LINLEN` (`$F3B0`) and the SCREEN-0 name table after every slot:
 
-| | `Philips_VG_8020` | `C-BIOS_MSX1_EU_REPACK_DISK` |
+| | `Philips_VG_8020` | `zerobas_MSX1_EU_DISK` |
 |---|---|---|
 | left margin of every row | **2** | **1** |
 | `LINLEN` | **37** | **39** |

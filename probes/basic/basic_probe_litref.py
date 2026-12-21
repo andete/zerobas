@@ -25,7 +25,7 @@ REPO = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)
 sys.path.insert(0, os.path.join(REPO, "probes", "lib"))
 import omsx_repl                                   # noqa: E402
 
-REF, OURS = "Philips_VG_8020", os.environ.get("ZEROBAS_NODISK_MACHINE", "C-BIOS_MSX1_EU_REPACK_NODISK")
+REF, OURS = "Philips_VG_8020", os.environ.get("ZEROBAS_NODISK_MACHINE", "zerobas_MSX1_EU")
 R40 = "A" * 40
 CASES = {
     "aryl": [f'10 DIM A$(9):FOR I=1 TO 9:A$(I)="{R40}":NEXT', '20 PRINT"[OK";FRE("");"]":END', "RUN"],

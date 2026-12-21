@@ -203,7 +203,7 @@ itself; it is the side that ran `fld_find`.
 **Measured, from clean: page-1 free 3 B → 41 B. The carve returned 38 B**
 (60 B of body out, 22 B of stub back), against D-CLP's 22 B requirement.
 Lean `basic.rom` byte-identical; all three closure gates green; `unit-test`
-53/53; `diskbasic-acceptance-repack` **32/34, the same two failures the HEAD
+53/53; `diskbasic-acceptance` **32/34, the same two failures the HEAD
 baseline has** (`GET(RDBLK)`, `CALL FORMAT` — both reproduced on `2a29b66`
 with the carve stashed, so neither is this change; `CALL FORMAT` reads its BPB
 as all-`$E5` on both the 720K and 360K menus, which is its own item).

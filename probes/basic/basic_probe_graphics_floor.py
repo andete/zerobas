@@ -5,7 +5,7 @@
 """Graphics G1 floor gate — proves the SCREEN-2 geometry engine's architecture.
 
 docs/spec-basic-graphics-g1.md §7. Runs on the shipped merged machine
-(C-BIOS_MSX1_EU_REPACK_DISK: merged repack main ROM in slot 0, zerobas-disk in
+(zerobas_MSX1_EU_DISK: merged repack main ROM in slot 0, zerobas-disk in
 3-1, zerobas-sub in 3-2). The sub-ROM's $0038 (sub_isr, through the BIOS's CLPRIM) lets
 a page-0 tenant run EI.
 
@@ -36,7 +36,7 @@ sub-ROM built WITHOUT the guard (pasmo --equ GFX_UNGUARDED=1, installed into the
 machine first). There the racing ISR MUST corrupt the latch, so bad > 0 — proving
 a PASS above is a real result, not a test that cannot fail.
 
-Needs the merged machine installed (make repack-machine) and openMSX. Run:
+Needs the merged machine installed (make machines) and openMSX. Run:
 
     python3 probes/basic/basic_probe_graphics_floor.py
 """
@@ -61,7 +61,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(os.path.dirname(HERE))
 
 OMSX = omsx_preflight.find_omsx()
-MACHINE = os.environ.get("ZEROBAS_SUBROM_INTTEST_MACHINE", "C-BIOS_MSX1_EU_REPACK_DISK")
+MACHINE = os.environ.get("ZEROBAS_SUBROM_INTTEST_MACHINE", "zerobas_MSX1_EU_DISK")
 
 # The CALSLT stub. Loaded at $C000; halt sentinel at $C00E. Index 8 lives at
 # page-0 entry $0040 + 3*8 = $0058. Results are written by the tenant itself into

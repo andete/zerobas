@@ -188,7 +188,7 @@ each is chosen to produce a reading the other cannot.
 
 ### 5.1 Result — five knives, and one that corrected the spec
 
-Each knife was built (`make basic-reloc` + `make repack-machine`, dead-code 0/0
+Each knife was built (`make basic-reloc` + `make machines`, dead-code 0/0
 every time) and measured against the VG-8020, then reverted.
 
 | # | measured | control that stayed GREEN |

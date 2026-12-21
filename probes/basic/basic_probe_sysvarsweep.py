@@ -125,7 +125,7 @@ the named ones. Names are an interpretation layer applied afterwards, so a
 divergent byte with no name survives.
 
 USAGE
-    python3 probes/basic/basic_probe_sysvarsweep.py --zb-machine C-BIOS_MSX1_EU_REPACK_DISK
+    python3 probes/basic/basic_probe_sysvarsweep.py --zb-machine zerobas_MSX1_EU_DISK
     ... --only s0-boot,s1-err       # a subset, by state key
     ... --repeat 2                  # DEFAULT and mandatory (see VOLATILE)
     ... --named-only                # report only the C-BIOS-named entries
@@ -148,7 +148,7 @@ WORK_LEN = WORK_HI - WORK_LO + 1
 
 SRC_DSK = os.path.join(os.path.dirname(os.path.dirname(
     os.path.dirname(os.path.abspath(__file__)))), "disk", "test720.dsk")
-ZB_MACHINE = os.environ.get("ZEROBAS_BASIC_MACHINE", "C-BIOS_MSX1_EU_REPACK_DISK")
+ZB_MACHINE = os.environ.get("ZEROBAS_BASIC_MACHINE", "zerobas_MSX1_EU_DISK")
 CBIOS_SRC = os.path.expanduser(
     os.environ.get("CBIOS", os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(
         os.path.abspath(__file__)))), "cbios"))) + "/src/systemvars.asm"

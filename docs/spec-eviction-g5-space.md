@@ -48,8 +48,8 @@ deficit → fits with margin. **No DRY retrofit** (G2–G4 code untouched).
 - `probes/basic/basic_probe_cas_match.py` exercises exactly this code (tokenised
   skip, ASCII multi-block skip through the `cal_refill` copy, mixed-format,
   bare-CLOAD regression, not-found, case-sensitivity). It hardcodes the lean cart —
-  **add the `$ZEROBAS_BASIC_MACHINE` override** (the `diskbasic-acceptance-repack`
-  mechanism) pointing at `C-BIOS_MSX1_EU_REPACK_DISK` so it hits the tenant (the
+  **add the `$ZEROBAS_BASIC_MACHINE` override** (the `diskbasic-acceptance`
+  mechanism) pointing at `zerobas_MSX1_EU_DISK` so it hits the tenant (the
   constant is shared in `probes/basic/basic_probe_cas_verbs.py@4c2831f:67`).
 - Lean-cart **sha byte-identity** + `check_reloc.py`; `check_tenant_closure.py
   --page1`; `make unit-test`; Makefile **`SUB_PARTS`+`DEPS`** wiring (the

@@ -4,7 +4,7 @@
 """STOP interrupt-trap acceptance — slice T1 (docs/spec-traps-t1-stop-reslice.md §9.2/§12).
 
 Differential of `ON STOP GOSUB` / `STOP ON|OFF|STOP` against the reference oracle
-Philips VG-8020, alongside the relocated repack build (C-BIOS_MSX1_EU_REPACK_DISK,
+Philips VG-8020, alongside the relocated repack build (zerobas_MSX1_EU_DISK,
 overridable via $ZEROBAS_BASIC_MACHINE). Both machines carry BASIC in-ROM, so each
 case is `-machine <name>` only, one boot per case.
 
@@ -143,7 +143,7 @@ if not (os.path.sep in OMSX and os.path.isfile(OMSX)):
     OMSX = "openmsx"
 
 REF_MACHINE = "Philips_VG_8020"
-ZB_MACHINE = os.environ.get("ZEROBAS_BASIC_MACHINE", "C-BIOS_MSX1_EU_REPACK_DISK")
+ZB_MACHINE = os.environ.get("ZEROBAS_BASIC_MACHINE", "zerobas_MSX1_EU_DISK")
 
 FLAG = 0xD000    # handler sentinel: 0 = never ran; 1 = fired (2 = handler completed body)
 RAN = 0xD002     # 1 = the arming statements all executed; 2 = fell past the poll loop

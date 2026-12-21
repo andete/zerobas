@@ -3,7 +3,7 @@
 # D-ARYOOS — a string ARRAY-ELEMENT store that will not fit says `Out of string space`
 
 Measured 2026-08-20 on **three sides**: Philips VG-8020, National CF-3300, zerobas
-(`C-BIOS_MSX1_EU_REPACK_DISK`). Closes the `TODO.md` residual *“`ex_let_arr_str`
+(`zerobas_MSX1_EU_DISK`). Closes the `TODO.md` residual *“`ex_let_arr_str`
 SWALLOWS AN OUT-OF-STRING-SPACE AND THE PROGRAM RUNS ON”*, filed 2026-08-08.
 
 Apparatus: [`probes/basic/basic_probe_clearpool.py`](../probes/basic/basic_probe_clearpool.py)

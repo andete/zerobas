@@ -52,7 +52,7 @@ call, with `A` = the error code.
 ## 2. The measured surface
 
 Untrapped (**no `ON ERROR` armed**), direct mode, boot-per-case, screen scraped
-from VRAM. `ref` = `Philips_VG_8020`, `zb` = `C-BIOS_MSX1_EU_REPACK_DISK` built
+from VRAM. `ref` = `Philips_VG_8020`, `zb` = `zerobas_MSX1_EU_DISK` built
 from `73b4842`.
 
 | case | reference | zerobas |

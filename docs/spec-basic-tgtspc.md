@@ -513,7 +513,7 @@ Sequentially from clean (`rm -rf build`, **bash** — `zsh` does not word-split
 `forvar-acceptance` 33/33 · `nxlist-acceptance` 25/25 — **plus
 `nxary-acceptance` 22/22**, **plus `tgtspc-acceptance` 26/26**.
 
-⚠️ `latch-check` still has **no `repack-machine` prerequisite**, so the script
+⚠️ `latch-check` still has **no `machines` prerequisite**, so the script
 builds explicitly before the loop; and `lnblank-acceptance` **defaults to
 `REPEAT=1`**, so the `REPEAT=2` is passed by hand
 ([[pin-fired-inside-its-own-slice]]).

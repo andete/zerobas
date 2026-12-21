@@ -402,7 +402,7 @@ rule**: `width-acceptance` **94/94**, `locarg-acceptance` **45/45**, and
 
 🔴 **`latch-check` EXITED 2 IN THE CORPUS RUN, AND IT WAS THE DRIVER'S FAULT, NOT
 THE TREE'S.** The corpus script does `rm -rf build` and then runs the six
-emulator-free targets first; `latch-check` has no `repack-machine` prerequisite,
+emulator-free targets first; `latch-check` has no `machines` prerequisite,
 so it booted a machine config pointing at three ROMs that did not exist yet.
 `omsx_preflight` refused rather than measured — *"a probe booted against this
 machine would report the absence of the ROM as the absence of the FEATURE"* — and

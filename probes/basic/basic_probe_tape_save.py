@@ -24,7 +24,7 @@ Validates all three cassette write verbs on zerobas, three oracle dimensions:
      the identical program; BSAVE then BLOAD returns the identical binary bytes.
      No global machine reinstalled.
 
-Machine for write + self round-trip: C-BIOS_MSX1_EU_REPACK_DISK (zerobas is its
+Machine for write + self round-trip: zerobas_MSX1_EU_DISK (zerobas is its
 built-in ROM; --machine or $ZEROBAS_BASIC_MACHINE picks another such machine).
 Machine for reference-load check: Philips_VG_8020 (built-in BASIC; tape works).
 
@@ -67,10 +67,10 @@ if not (os.path.sep in OMSX and os.path.isfile(OMSX)):
 MACHINE_REF  = "Philips_VG_8020"
 
 # The zerobas side runs on a machine whose BUILT-IN ROM is zerobas: by default
-# C-BIOS_MSX1_EU_REPACK_DISK, which carries the merged main ROM in slot 0 and the
+# zerobas_MSX1_EU_DISK, which carries the merged main ROM in slot 0 and the
 # sub-ROM in 3-2, and whose <CassettePort/> is in the generated XML.
 # `--machine <name>` (or $ZEROBAS_BASIC_MACHINE) picks another such machine.
-ZB_MACHINE = os.environ.get("ZEROBAS_BASIC_MACHINE") or "C-BIOS_MSX1_EU_REPACK_DISK"
+ZB_MACHINE = os.environ.get("ZEROBAS_BASIC_MACHINE") or "zerobas_MSX1_EU_DISK"
 
 
 def zb_args():
@@ -825,7 +825,7 @@ def main() -> int:
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--machine", default=None,
                     help="run the zerobas side on this machine (default "
-                         "C-BIOS_MSX1_EU_REPACK_DISK; its built-in ROM must be "
+                         "zerobas_MSX1_EU_DISK; its built-in ROM must be "
                          "zerobas). Also settable via $ZEROBAS_BASIC_MACHINE.")
     args = ap.parse_args()
     global ZB_MACHINE

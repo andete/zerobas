@@ -345,7 +345,7 @@ def main() -> int:
                          "threshold knob)")
     ap.add_argument("--machine", default=None,
                     help="run the zerobas side on this machine (default "
-                         "C-BIOS_MSX1_EU_REPACK_DISK; its built-in ROM must be "
+                         "zerobas_MSX1_EU_DISK; its built-in ROM must be "
                          "zerobas); also $ZEROBAS_BASIC_MACHINE")
     ap.add_argument("--symbols", nargs="?", const="build/basic-reloc.sym",
                     help="add slot-qualified page-1 attribution breakpoints from "
@@ -359,7 +359,7 @@ def main() -> int:
     args = ap.parse_args()
 
     machine = (args.machine or os.environ.get("ZEROBAS_BASIC_MACHINE")
-               or "C-BIOS_MSX1_EU_REPACK_DISK")
+               or "zerobas_MSX1_EU_DISK")
     TS.ZB_MACHINE = machine
     # Slot 0 keeps the sub-ROM, which shares page-1 addresses, out of the
     # page-1 breakpoints.

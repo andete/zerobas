@@ -147,7 +147,7 @@
       🧭 JOOST 2026-11-25 on (d): "guard first" -- a few bytes in INIT that check the claim landed where the fixed
       work-area addresses assume, and decline to install (rather than corrupt another cartridge's RAM) when it did
       not. The full base-addressed rewrite (~2.5 KB, estimated) stays filed for later.
-      📋 The readiness map for the C-BIOS port: [docs/disk/port-readiness.md](../../docs/disk/port-readiness.md) (2026-11-25):
+      📋 The readiness map for the C-BIOS port: [docs/disk/port-readiness.md](https://github.com/andete/zerobas/blob/f4f23d2df/docs/disk/port-readiness.md) (2026-11-25):
       the disk ROM has 0 B usable, so the guard needs room carved first.
       ✅ STEP 4 (d), THE GUARD (2026-11-25). disk/kernel-basent.asm init_gate: after the SHIFT test, HIMEM is compared with
       $F380; any other value means a cartridge scanned before us claimed RAM, and INIT declines exactly as SHIFT held

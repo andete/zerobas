@@ -40,7 +40,7 @@ OMSX = omsx_preflight.find_omsx()
 from omsx_session import dos_disk  # noqa: E402
 DOS = dos_disk()
 MACHINES = (("CF", "National_CF-3300"), ("ZB", os.environ.get("BUFINCTL_ZB_MACHINE")
-                                         or "C-BIOS_MSX1_EU_REPACK_DISK"))
+                                         or "zerobas_MSX1_EU_DISK"))
 # XX is Ctrl-X twice: the second ^X is the key the first one drops
 KEYS = ("X", "XX", "E", "S", "R", "N", "U", "ESC", "H", "P", "C")
 

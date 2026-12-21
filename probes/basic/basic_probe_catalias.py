@@ -100,7 +100,7 @@ def main():
     args = [a for a in sys.argv[1:] if a != "--gate"]
     names = args or list(ROWS)
     got = {}
-    for side, mach in (("VG", "Philips_VG_8020"), ("ZB", "C-BIOS_MSX1_EU_REPACK_NODISK")):
+    for side, mach in (("VG", "Philips_VG_8020"), ("ZB", "zerobas_MSX1_EU")):
         raws = omsx_repl.run_cases(mach, [("stored", ROWS[n]) for n in names],
                                    batch=False, run_gap=12.0)
         for n, raw in zip(names, raws):

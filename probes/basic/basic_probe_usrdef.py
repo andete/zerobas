@@ -30,7 +30,7 @@ CASES = {"tab": 'FOR I=0 TO 9:PRINT HEX$(PEEK(&HF39A+2*I)+256*PEEK(&HF39B+2*I));
          "dset": "DEFUSR=0:PRINT PEEK(&HF39A);PEEK(&HF39B)",
          "clr": "CLEAR:PRINT HEX$(PEEK(&HF39A)+256*PEEK(&HF39B))",
          "new": "NEW"}
-MACHINES = ["Philips_VG_8020", "C-BIOS_MSX1_EU_REPACK_NODISK"]
+MACHINES = ["Philips_VG_8020", "zerobas_MSX1_EU"]
 
 
 def main():

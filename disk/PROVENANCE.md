@@ -151,7 +151,7 @@ byte is captured from **register A on INIT entry** (the first thing INIT does:
 | Hook target | $4010 = our DSKIO ($4000 + standard +$10 offset) | MSX2 TH, disk ROM interface | sourced |
 | Own slot byte source | register A on INIT entry (`LD (HOOK_SLOT),A` first) = $87 (3-1) | MSX2 TH cartridge-ROM INIT convention; established by black-box oracle (CF-3300 INIT trace A=$87) + our own `basic/initext.asm` scan (oracle-confirmed A=$87); coupling documented above | sourced |
 | `HOOK_SLOT` scratch byte | $E55D (1 B) | own choice (free page-3 RAM after FAT_SECPERFAT word $E55B-$E55C, before WBUF $E560) | sourced |
-| End-to-end provider read | `CALL $FFA7` (installed hook) → CALLF → our DSKIO reads boot sector byte-identical to disk | own black-box test (C-BIOS_MSX1_EU_BASIC_DISK) | sourced |
+| End-to-end provider read | `CALL $FFA7` (installed hook) → CALLF → our DSKIO reads boot sector byte-identical to disk | own black-box test (zerobas_MSX1_EU_DISK) | sourced |
 | BIOS PHYDIO entry | $0144 | MSX Assembly Page BIOS map (map.grauw.nl/resources/msxbios.php); MSX2 TH BIOS jump table — NOT disassembly | sourced |
 | Tier-1 organic provider oracle | real CF-3300 BIOS boot scan installs `H.PHYD = F7 87 10 40 C9`; real BIOS PHYDIO ($0144) routes *through* $FFA7 (BP-hit confirmed) into our DSKIO; sector 0 byte-identical, CY=0; CY=1 write+readback round trip; no probe-injected hook | own black-box test (`National_CF-3300_ZEROBASDISK` + `disk_probe_provider_phydio.py`) | sourced |
 | SYSTEM sysvar | $F37D | MSX2 TH, work area; C-BIOS `systemvars.asm` | sourced |
@@ -247,7 +247,7 @@ HL = $C0FF the CF-3300 reference wrote the media byte at $C100. The DPB's BASE+0
 > GETDPB ($4016) with A=0, B=C=$F9, HL=$C0FF (slot byte $87), and read the
 > resulting DPB bytes out of RAM. The reference returned **carry=0** and DPB =
 > `f9 00 02 0f 04 01 02 01 00 02 70 0e 00 ca 02 03 07 00`. Running the SAME stub
-> against `C-BIOS_MSX1_EU_BASIC_DISK` (zerobas-disk in slot 3-1) returned the
+> against `zerobas_MSX1_EU_DISK` (zerobas-disk in slot 3-1) returned the
 > **byte-identical** 18-field result. This is a clean oracle use: only the
 > reference's *output bytes* were observed; its code (slot 3-1 $4000-$7FFF) was
 > never read or disassembled. The `+14..15 = $02CA` value is what corrected the

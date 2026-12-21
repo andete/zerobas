@@ -228,7 +228,7 @@ line, which is exactly the green-hidden bug the T1 B2 differential caught.
   implementation time** rather than deciding here. Provisional: parse-as-you-go (write
   listed slots, empty ⇒ 0, leave absent trailing slots untouched).
 - **D-T2-6 — the acceptance machine now models PSG port directions like the oracle**
-  (§7.3). `tools/install-repack-machine.py` emits
+  (§7.3). `tools/install_machines.py` emits
   `<ignorePortDirections>false</ignorePortDirections>`, matching `Philips_VG_8020.xml`;
   openMSX's default is `true`. *Landed as a harness fix* — it removes an asymmetry that
   had nothing to do with our ROM (which never writes R7's direction bits — the

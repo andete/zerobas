@@ -94,7 +94,7 @@ if not (os.path.sep in OMSX and os.path.isfile(OMSX)):
     OMSX = "openmsx"
 
 REF_MACHINE = "Philips_VG_8020"
-ZB_MACHINE = os.environ.get("ZEROBAS_BASIC_MACHINE", "C-BIOS_MSX1_EU_REPACK_DISK")
+ZB_MACHINE = os.environ.get("ZEROBAS_BASIC_MACHINE", "zerobas_MSX1_EU_DISK")
 
 BASE = 0xD000          # $D000 cnt, D001 who, D002 err, D003 done, D004..6 aux
 NBYTES = 16            # D008/9 J1, D00A/B J2 (the F_cadence_period stamp pair),

@@ -289,7 +289,7 @@ doing anything at all.
 
 ### 6.0 Result — five knives, five distinct witnesses
 
-Each knife was built (`make basic-reloc` + `make repack-machine`, dead-code gate
+Each knife was built (`make basic-reloc` + `make machines`, dead-code gate
 0/0 every time) and measured against the VG-8020, then reverted.
 
 | # | measured | control that stayed GREEN |

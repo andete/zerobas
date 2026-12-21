@@ -30,7 +30,7 @@ REPO = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)
 sys.path.insert(0, os.path.join(REPO, "probes", "lib"))
 import omsx_repl  # noqa: E402
 
-MACHINES = (("VG", "Philips_VG_8020"), ("ZB", "C-BIOS_MSX1_EU_REPACK_NODISK"))
+MACHINES = (("VG", "Philips_VG_8020"), ("ZB", "zerobas_MSX1_EU"))
 # $F3B0..$F3E6 (the screen block, CSRY / CSRX / CNSDFG), PUTPNT / GETPNT ($F3F8..$F3FB),
 # LINTTB ($FBB2, 24 B), SCRMOD / OLDSCR
 RANGES = [(0xF3B0, 55), (0xF3F8, 4), (0xFBB2, 24), (0xFCAF, 2)]

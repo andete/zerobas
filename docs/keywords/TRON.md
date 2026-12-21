@@ -80,7 +80,7 @@ Line 10 is not traced, line 30 is jumped over, line 40 runs once while 50 and
 ## The specification
 
 Reference: the Philips VG-8020's MSX BASIC. Ours: zerobas on the diskless machine
-(`C-BIOS_MSX1_EU_REPACK_NODISK`).
+(`zerobas_MSX1_EU`).
 
 **How to read the rules below.** Every rule is a sentence AND a check
 ([`probes/basic/spec/tron_rules.py`](../../probes/basic/spec/tron_rules.py), loader in

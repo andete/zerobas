@@ -465,7 +465,7 @@ two standing rows confirmed BY NAME (`ifc.instr.zero`, `ifc.instr.neg` — the
 pre-existing capitalisation divergence).
 
 The original list, for reference:
-`make repack-machine`, then clean `rm -rf build && make basic-reloc` (dead-code
+`make machines`, then clean `rm -rf build && make basic-reloc` (dead-code
 gate, 0 dead in BOTH builds), then `make unit-test` 55/55 · the new
 `make badfnum-acceptance` · `make lof-acceptance` 41 cases / 0 unfiled ·
 `make chancost-characterize` 39 / allowlist empty · `make diskbasic-acceptance`
@@ -476,6 +476,6 @@ gate, 0 dead in BOTH builds), then `make unit-test` 55/55 · the new
 `make array-acceptance` 149/151 (the two standing rows confirmed BY NAME:
 `ifc.instr.zero`, `ifc.instr.neg`).
 
-⚠️ Order: clean measure → `make repack-machine` → probe. `rm -rf build &&
+⚠️ Order: clean measure → `make machines` → probe. `rm -rf build &&
 make basic-reloc` rebuilds neither `build/disk.rom` nor
 `build/zerobas-main-eu.rom`, and the machine XML names both by absolute path.

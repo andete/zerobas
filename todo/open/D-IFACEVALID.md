@@ -128,7 +128,7 @@
            that shows X; one that does not is measured or deleted.
         6. **C-BIOS:** C-BIOS has no BASIC, so none of the above runs there; what a C-BIOS machine uses is the
            MSX-DOS boot, DSKIO and the BDOS. The release build boots MSX-DOS on a C-BIOS machine and passes the
-           BDOS acceptance there: `make bdos-nobasic-acceptance` (the pinned CBIOS2_CUR_MSX1_EU_NOBASIC_DISK) on the
+           BDOS acceptance there: `make bdos-nobasic-acceptance` (the pinned zerobas_CBIOS_MSX1_EU_DISK) on the
            shipped cartridge, plus one run with the cartridge inserted as the extension a user would install.
       📏 **PHASE A, CHECK 1 (2026-12-09):** over all 112 cells, ours claims 33, every one also claimed by the
         reference; the reference's other three: $FEAD H.BAKU (claimed since, D-FOREIGNCHAN),
@@ -169,7 +169,7 @@
         build/disk-ext/zerobas-disk.rom + .xml, an openMSX extension) boots MSX-DOS and lists the disk on the C-BIOS
         checkout build with no disk of its own ([`AE_cbios_ext.out`](../../evidence/AE_cbios_ext.out)). The stock
         openMSX C-BIOS 0.29 refuses any non-cartridge ROM, so the release needs the current C-BIOS. Its disk-less
-        machine, CBIOS2_CUR_MSX1_EU_NOBASIC, is installed beside the _DISK one by tools/install_cbios_msx2.py.
+        machine, zerobas_CBIOS_MSX1_EU, is installed beside the _DISK one by tools/install_machines.py.
       📏 **PHASE A, CHECK 5 (2026-12-09):** a keyword scan finds ~624 lines stating a reference behaviour with no
         evidence path beside them, most `as the CF-3300` / `measured` comments in disk/*.asm
         ([`AE_uncitedclaims.out`](../../evidence/AE_uncitedclaims.out), approximate). ➡️ Not a release blocker:

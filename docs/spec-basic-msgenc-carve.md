@@ -222,7 +222,7 @@ mis-costings, §4–§5 are arithmetic and must be replaced by a measurement:
    `ds $4000 - $` pad slides page 1 down with it and `__MEAS_PAGE1_END` then
    measures page 1 *plus* the low region. This apparatus bug read 77 B where the
    truth was 45 B (filechan §5c).
-5. Never rebuild while a differential is running; `make repack-machine` before
+5. Never rebuild while a differential is running; `make machines` before
    any probe, or you measure a stale ROM.
 
 ## 7. The gate
@@ -308,7 +308,7 @@ entries (`print_msg` / `print_msg_stopcr`), replacing `print_string_stopcr`.
 ### What was RUN, not just built
 
 ⚠️ The recurring trap in this project is "builds green but was NEVER RUN". Every
-gate below was executed against a freshly installed `make repack-machine`:
+gate below was executed against a freshly installed `make machines`:
 
 | gate | result |
 |---|---|

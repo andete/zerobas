@@ -5,7 +5,7 @@
 graphics statements (docs/spec-basic-graphics-g2.md §8).
 
 Each phase runs on both the Philips VG-8020 reference and the merged zerobas machine
-(C-BIOS_MSX1_EU_REPACK_DISK) and asserts byte/text-identical results.
+(zerobas_MSX1_EU_DISK) and asserts byte/text-identical results.
 
   Phase A -- pixel plane differential (the colour clash lives here). Each case runs
     `COLOR 15,4,7 : SCREEN 2` (the §11.3 pinned post-CLS state: every colour byte
@@ -23,7 +23,7 @@ Each phase runs on both the Philips VG-8020 reference and the merged zerobas mac
     and its numeric answer are compared, trailing prompt text ignored.
 
 Phase A boots per case (the GOTO-self loop blocks KEYBUF, so batching cannot
-advance). Needs the merged machine installed (make repack-machine) + openMSX.
+advance). Needs the merged machine installed (make machines) + openMSX.
 
     make graphics-acceptance      # or: python3 probes/basic/basic_probe_graphics.py
 """
@@ -40,7 +40,7 @@ import omsx_repl  # noqa: E402
 import probe_signal  # noqa: E402
 
 REF = os.environ.get("ZEROBAS_REF_MACHINE", "Philips_VG_8020")
-ZB = os.environ.get("ZEROBAS_SUBROM_INTTEST_MACHINE", "C-BIOS_MSX1_EU_REPACK_DISK")
+ZB = os.environ.get("ZEROBAS_SUBROM_INTTEST_MACHINE", "zerobas_MSX1_EU_DISK")
 
 INIT = "COLOR15,4,7:SCREEN2"          # §11.3 state: colour plane = $04 (fg0|bg4)
 

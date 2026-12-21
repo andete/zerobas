@@ -65,7 +65,7 @@ def main():
     bad, blind = [], []
     for name in only:
         got = {}
-        for side, m in (("VG", "Philips_VG_8020"), ("ZB", "C-BIOS_MSX1_EU_REPACK_NODISK")):
+        for side, m in (("VG", "Philips_VG_8020"), ("ZB", "zerobas_MSX1_EU")):
             got[side] = rows(omsx_repl.run_cases(m, [("direct", CASES[name])], batch=False,
                                                  reset=("", "SCREEN 0:WIDTH 40"),
                                                  step=3.0)[0])

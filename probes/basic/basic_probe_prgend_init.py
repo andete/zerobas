@@ -22,7 +22,7 @@ $0000. Non-vacuous: re-adding the `clear_vars` vars_reset call turns it red
 (confirmed: pre-fix this probe reads HIMEM=$0000).
 
 Repack-only (clear_vars/vars_reset are IF ROM_BASE < $4000). Runs the installed
-repack machine; run `make repack-machine` first. Reads addresses from
+repack machine; run `make machines` first. Reads addresses from
 build/basic-reloc.sym so it survives relayout.
 """
 import os
@@ -39,7 +39,7 @@ import omsx_preflight  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 SYM = os.path.join(ROOT, "build", "basic-reloc.sym")
-MACHINE = os.environ.get("ZEROBAS_BASIC_MACHINE", "C-BIOS_MSX1_EU_REPACK_DISK")
+MACHINE = os.environ.get("ZEROBAS_BASIC_MACHINE", "zerobas_MSX1_EU_DISK")
 
 # Fixed system-var addresses (basic/sysvars.inc; RAM, mapping-independent).
 PRGEND = None     # zerobas's own cell: read from SYM in main() (D-RAMSHIFT moved it)

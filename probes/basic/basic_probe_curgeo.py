@@ -57,9 +57,9 @@ SIDES = {
     "vg8020": dict(machine="Philips_VG_8020", boot=8.0, pre=(), diska=False),
     "cf3300": dict(machine="National_CF-3300", boot=14.0, pre=("",),
                    diska=True),
-    "zb":     dict(machine="C-BIOS_MSX1_EU_REPACK_DISK", boot=10.0,
+    "zb":     dict(machine="zerobas_MSX1_EU_DISK", boot=10.0,
                    pre=("",), diska=True),
-    "zbnd":   dict(machine="C-BIOS_MSX1_EU_REPACK_NODISK", boot=10.0,
+    "zbnd":   dict(machine="zerobas_MSX1_EU", boot=10.0,
                    pre=(), diska=False),
 }
 REFS = ("vg8020", "cf3300")

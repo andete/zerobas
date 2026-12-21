@@ -107,7 +107,7 @@ import probe_tmp                                                 # noqa: E402
 from basic_probe_lptverb import reading                          # noqa: E402
 
 ZB_MACHINE = os.environ.get("ZEROBAS_BASIC_MACHINE",
-                            "C-BIOS_MSX1_EU_REPACK_DISK")
+                            "zerobas_MSX1_EU_DISK")
 TEST_DSK = os.environ.get("ZEROBAS_TEST_DSK", "disk/test720.dsk")
 
 SIDES = {
@@ -427,7 +427,7 @@ def main() -> int:
               "    produces one for free -- `make fat-error-acceptance` scored "
               "8/8 on an\n"
               "    all-$00 build/disk.rom. Check build/disk.rom, "
-              "`make repack-machine`, and\n"
+              "`make machines`, and\n"
               "    the mounted image, THEN re-read the rows.\n"
               "    Exit 2 (not 1) = the instrument was broken, NOT a message "
               "regression.")

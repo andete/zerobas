@@ -98,7 +98,7 @@ import omsx_preflight  # noqa: E402
 
 OMSX = omsx_preflight.find_omsx()
 
-ZB_MACHINE = os.environ.get("ZEROBAS_BASIC_MACHINE", "C-BIOS_MSX1_EU_REPACK_DISK")
+ZB_MACHINE = os.environ.get("ZEROBAS_BASIC_MACHINE", "zerobas_MSX1_EU_DISK")
 SRC_DSK = os.path.join(REPO, "disk", "test720.dsk")
 
 # side -> how to drive it. Mirrors basic_probe_lnblank.py's SIDES. The CF-3300's

@@ -38,8 +38,8 @@ TEST_DSK = os.path.join(REPO, "disk", "test720.dsk")
 
 SIDES = {
     "vg8020": dict(machine="Philips_VG_8020", diska=False),
-    "zb": dict(machine="C-BIOS_MSX1_EU_REPACK_DISK", diska=True),
-    "zbnd": dict(machine="C-BIOS_MSX1_EU_REPACK_NODISK", diska=False),
+    "zb": dict(machine="zerobas_MSX1_EU_DISK", diska=True),
+    "zbnd": dict(machine="zerobas_MSX1_EU", diska=False),
 }
 REF = "vg8020"
 

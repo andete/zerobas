@@ -21,7 +21,7 @@ REPO = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)
 sys.path.insert(0, os.path.join(REPO, "probes", "lib"))
 import omsx_repl  # noqa: E402
 
-MACHINES = (("VG", "Philips_VG_8020"), ("ZB", "C-BIOS_MSX1_EU_REPACK_NODISK"))
+MACHINES = (("VG", "Philips_VG_8020"), ("ZB", "zerobas_MSX1_EU"))
 PROG = ["NEW",
         "10 A=PEEK(&HF3B2):B=PEEK(&HF3DB):WIDTH 32:C=PEEK(&HF3B2):WIDTH 20:D=PEEK(&HF3B2)",
         "20 SCREEN 1:E=PEEK(&HF3B2):SCREEN 0:WIDTH 37:F=PEEK(&HF3B2):WIDTH 40:G=PEEK(&HF3B2)",

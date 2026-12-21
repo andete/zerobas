@@ -12,7 +12,7 @@ The exerciser is probes/disk/dosdate.asm:
 Reads its result record from RAM after the run (our own program's data) and
 the two directory entries from the disk image.
 
-  ZEROBAS_BASIC_MACHINE=C-BIOS_MSX1_EU_REPACK_DISK python3 probes/disk/disk_probe_dosdate.py
+  ZEROBAS_BASIC_MACHINE=zerobas_MSX1_EU_DISK python3 probes/disk/disk_probe_dosdate.py
 Exit 0 when the two machines agree on every reading; 1 otherwise.
 """
 from __future__ import annotations

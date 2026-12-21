@@ -3,7 +3,7 @@
 Notebook for [`spec-basic-screenerr.md`](spec-basic-screenerr.md). Probe:
 [`probes/basic/basic_probe_screenerr.py`](../probes/basic/basic_probe_screenerr.py),
 gate `make screenerr-acceptance`. Sides: Philips VG-8020, National CF-3300,
-zerobas on `C-BIOS_MSX1_EU_REPACK_DISK`. Both reference ROMs are black boxes.
+zerobas on `zerobas_MSX1_EU_DISK`. Both reference ROMs are black boxes.
 
 ## 1. 🔴 The instrument had to change before anything could be measured
 

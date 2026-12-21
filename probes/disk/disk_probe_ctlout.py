@@ -48,7 +48,7 @@ ROWS = {
     "ctrlstop": (f"after time {AT} {{{CSTOP}}}", "STOPPED"),
 }
 TEXT = b"".join(b"LINE %03d THE QUICK BROWN FOX JUMPS OVER\r\n" % i for i in range(200)) + b"\x1a"
-MACHINES = (("CF", "National_CF-3300"), ("ZB", os.environ.get("DOSSESSION_ZB_MACHINE") or "C-BIOS_MSX1_EU_REPACK_DISK"))
+MACHINES = (("CF", "National_CF-3300"), ("ZB", os.environ.get("DOSSESSION_ZB_MACHINE") or "zerobas_MSX1_EU_DISK"))
 D.SESSION = [("boot", None, 14), ("date", "", 5), ("mode", "MODE 40", 4), ("long", "TYPE BIG.TXT", 1)]
 
 

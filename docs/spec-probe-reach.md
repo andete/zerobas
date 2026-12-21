@@ -87,7 +87,7 @@ runs the probe. It is now green over four cases asserting `CLOAD?` verify
 behaviour.
 
 ⚠️ **And the preflight's advice is wrong for these**: it says *"FIX: make
-repack-machine"*, which cannot help — the Makefile says *"there is no
+machines"*, which cannot help — the Makefile says *"there is no
 `build/basic.rom` rule any more."*
 
 ⚠️ **The first count was 2, and it was wrong**: grepping `build/basic.rom` misses
@@ -144,7 +144,7 @@ literal `None` for its cart, so the preflight said `MISSING None` — accurate a
 useless. After `cas_verify` and `cas_match`, that is three probes with the same
 half-finished lean-cart migration, all invisible because unreached. Its refusal
 now names the cause, and **the fix its message suggests was verified**:
-`--machine C-BIOS_MSX1_EU_REPACK_DISK` runs it green.
+`--machine zerobas_MSX1_EU_DISK` runs it green.
 
 ⚠️ **Only `probes/basic/` has been run.** The other 78 entries (disk, tape, lib)
 are pinned but UNVERIFIED — their reasons say so rather than implying a verdict.

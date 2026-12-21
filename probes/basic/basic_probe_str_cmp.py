@@ -17,7 +17,7 @@ Two halves, per spec-basic-string-compare.md §5:
    real hardware's behaviour in before any zerobas comparison.
 
 2. ZEROBAS DIFFERENTIAL. Runs the IDENTICAL line on the repack machine
-   (C-BIOS_MSX1_EU_REPACK_DISK -- the string engine is repack-only, spec §1) and
+   (zerobas_MSX1_EU_DISK -- the string engine is repack-only, spec §1) and
    asserts zerobas's six results equal the reference's.
 
 Battery: equal, prefix-shorter (both directions), case, first-diff-byte (both
@@ -56,7 +56,7 @@ sys.path.insert(0, os.path.join(REPO, "probes", "lib"))
 import omsx_repl  # noqa: E402  typing-free KEYBUF-injection REPL driver
 
 REF_MACHINE = "Philips_VG_8020"    # reference: built-in MSX-BASIC, no cartridge
-ZB_MACHINE = os.environ.get("ZEROBAS_BASIC_MACHINE", "C-BIOS_MSX1_EU_REPACK_DISK")
+ZB_MACHINE = os.environ.get("ZEROBAS_BASIC_MACHINE", "zerobas_MSX1_EU_DISK")
 COLS, ROWS = 40, 24
 NLEN = COLS * ROWS
 

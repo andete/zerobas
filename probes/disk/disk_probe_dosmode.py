@@ -129,7 +129,7 @@ def main():
         return 2
     got = {side: render(run(m, e)) for side, m, e in (("CF", "National_CF-3300", None),
                                                        ("VG", "Philips_VG_8020", "Sony_HBD-F1"),
-                                                       ("ZB", "C-BIOS_MSX1_EU_REPACK_DISK", None))}
+                                                       ("ZB", "zerobas_MSX1_EU_DISK", None))}
     bad, blind = [], []
     for tag, _, _ in STEPS:
         cf, zb = got["CF"].get(tag), got["ZB"].get(tag)

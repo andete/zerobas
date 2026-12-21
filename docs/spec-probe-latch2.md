@@ -208,7 +208,7 @@ it at an exact value rather than asserting it.
 
 ## 5. Predicted RED and GREEN — fixed at exact values before the change
 
-Subject `C-BIOS_MSX1_EU_REPACK_DISK`, `make repack-machine` run first, tree clean
+Subject `zerobas_MSX1_EU_DISK`, `make machines` run first, tree clean
 at `53825bf`, `make -q build/zerobas-main-eu.rom` exit 0. Predecessor 10 spaces,
 payload `54321 PRINT"X"`. **Reference machine not driven** — locating the same
 boundary in it would need a disassembly this project does not do; its role stays

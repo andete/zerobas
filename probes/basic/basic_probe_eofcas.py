@@ -40,7 +40,7 @@ from basic_probe_cas_ascii import build_ascii_cas                  # noqa: E402
 
 OMSX = omsx_preflight.find_omsx()
 BASE = 0xD005
-ZB = "C-BIOS_MSX1_EU_REPACK_DISK"
+ZB = "zerobas_MSX1_EU_DISK"
 
 
 def P(off, val):

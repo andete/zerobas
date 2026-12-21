@@ -190,7 +190,7 @@ Required: **39 cases · 0 oracle drift · 0 unfiled divergence · `KNOWN_DIVERGE
 EMPTY · 0 mangled · both machines per-channel/linear/ceiling 15.**
 
 No `rm -rf build` and no wall measurement: no ROM byte moves. `make
-chancost-characterize` already depends on `repack-machine`, so the installed
+chancost-characterize` already depends on `machines`, so the installed
 machine is current when the probe runs.
 
 ## 7.1 BEYOND THE SIGNED-OFF SCOPE — found by the gate this item installed

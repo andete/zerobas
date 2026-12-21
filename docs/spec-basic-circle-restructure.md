@@ -132,7 +132,7 @@ correctly left `cpt_at_aspect` in place.
 ## 5. Gates
 
 `evidence/circtc_gates.out` + `circtc_gates/*.log`, the 38-gate battery from
-`rm -rf build`, `repack-machine` first. `graphics-acceptance` and the
+`rm -rf build`, `machines` first. `graphics-acceptance` and the
 D-CIRCMISS / D-PAINTBORD rows inside `lineerr-acceptance` are the load-bearing
 ones — a fix inside a grammar walk is exactly the shape whose blast radius a
 purpose-built probe's denominator does not describe.

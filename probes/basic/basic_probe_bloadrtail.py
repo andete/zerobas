@@ -69,7 +69,7 @@ def main():
         path = os.path.join(tmp, f"{name}.cas")
         open(path, "wb").write(TAPES[tape])
         got = {}
-        for side, m in (("VG", "Philips_VG_8020"), ("ZB", "C-BIOS_MSX1_EU_REPACK_NODISK")):
+        for side, m in (("VG", "Philips_VG_8020"), ("ZB", "zerobas_MSX1_EU")):
             got[side] = rows(omsx_repl.run_cases(m, [("direct", lines)], batch=False,
                                                  reset=("", "SCREEN 0:WIDTH 40"), step=3.0,
                                                  run_gap=30.0, cassette=path)[0])

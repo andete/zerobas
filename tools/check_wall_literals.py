@@ -154,7 +154,7 @@ def check(root, verbose=False):
             tables[tag] = load_syms(p)
     if missing:
         print("GATE-SKIPPED: check_wall_literals.py: no sym file(s) yet: "
-              + ", ".join(missing) + " -- build first (`make repack-machine`). "
+              + ", ".join(missing) + " -- build first (`make machines`). "
               "This is a SKIP, not a pass: nothing was compared.")
         return 0
 

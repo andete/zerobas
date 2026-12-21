@@ -39,7 +39,7 @@ import probe_refcache  # noqa: E402,F401  D-REFBYPASS: owns the tally the omsx_r
 import recorded  # noqa: E402  hands the omsx_run.py children the recorded mode and the suite name
 
 REF_MACHINE = "Philips_VG_8020"
-ZB_MACHINE = os.environ.get("ZEROBAS_BASIC_MACHINE", "C-BIOS_MSX1_EU_REPACK_DISK")
+ZB_MACHINE = os.environ.get("ZEROBAS_BASIC_MACHINE", "zerobas_MSX1_EU_DISK")
 OMSX_RUN = os.path.join(os.path.dirname(__file__), "..", "lib", "omsx_run.py")
 
 # The repack machine boots slower (disk ROM scan + zerobas init) than the real

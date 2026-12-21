@@ -30,7 +30,7 @@ REPO = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)
 sys.path.insert(0, os.path.join(REPO, "probes", "lib"))
 import omsx_repl  # noqa: E402
 
-MACHINES = (("VG", "Philips_VG_8020"), ("ZB", "C-BIOS_MSX1_EU_REPACK_NODISK"))
+MACHINES = (("VG", "Philips_VG_8020"), ("ZB", "zerobas_MSX1_EU"))
 RANGES = [(0xF3B0, 55), (0xF922, 8), (0xFCAF, 2)]
 ADDRS = [a + i for a, n in RANGES for i in range(n)]
 ENTRIES = {"initxt": (0x006C, 0), "init32": (0x006F, 0), "inigrp": (0x0072, 0),

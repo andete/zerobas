@@ -71,7 +71,7 @@ Instrument with a **repack-only** page-1 shift and a bas_tokenise-free oracle:
   bas_tokenise.py`'s `pasmo --bin basic/main.asm` exit 1 and fails ~5 acceptance cases as a
   pure **build artifact** unrelated to the runtime crash (this artifact is what inflated the
   first span's "34/34 → 3/34").
-- Oracle: `make diskbasic-acceptance-repack ONLY=FILES` (a live case, no `bas_tokenise`).
+- Oracle: `make diskbasic-acceptance ONLY=FILES` (a live case, no `bas_tokenise`).
   Exit 0 / "1/1 verbs converged" = clean boot; "0/1" + garbage VRAM = the crash.
 - Result: **N=0 → PASS. Band N∈[4,135] → FAIL (garbage boot). N≥136 → PASS again.**
   A ~132-byte-wide bounded window (single-byte edges are fuzzy — downstream landing chaos);
@@ -123,7 +123,7 @@ span doesn't re-walk it.
   Now `push af` first, `pop af` on all paths. (Kept in traps.asm; inert while unwired.)
 
 ## Symptom
-Full wiring → merged C-BIOS machine crashes at BOOT: `diskbasic-acceptance-repack`
+Full wiring → merged C-BIOS machine crashes at BOOT: `diskbasic-acceptance`
 34/34 → 3/34, `string-acceptance` fails, FILES/`?1234` print full-screen garbage.
 Consistent across repeated runs (verified ×3 each way).
 
@@ -185,7 +185,7 @@ step.
 A separate read-only source+binary audit confirmed all the eliminations above and added:
 
 - **openMSX RAM default is the smoking gun.** The repack machine XML
-  (`~/.openMSX/share/machines/C-BIOS_MSX1_EU_REPACK_DISK.xml`) has **no `<initialContent>`**
+  (`~/.openMSX/share/machines/zerobas_MSX1_EU_DISK.xml`) has **no `<initialContent>`**
   → power-on RAM is openMSX's default fill (`$FF`). The "`$FF` works / `$00` breaks / but
   no zerobas code reads the region" signature is the exact fingerprint of a
   **read-uninitialized-RAM access masked by `$FF`** — and since it is in NO zerobas source

@@ -170,7 +170,7 @@ size-neutral cuts, each with a row set predicted before the run
 
 a paintmiss_gates.sh battery wrapper (gitignored, not in the repo — its RESULT
 is, at `evidence/paintmiss_gates.out`), from
-`rm -rf build`. ⚠️ **`repack-machine` is FIRST on purpose**: `latch-check`
+`rm -rf build`. ⚠️ **`machines` is FIRST on purpose**: `latch-check`
 (Makefile `latch-check`) is the one gate with no prerequisites and refuses on an empty
 `build/`, which makes `make` exit 2.
 

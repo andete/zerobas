@@ -32,7 +32,7 @@ Full detail in the characterisation doc; the load-bearing readings.
 
 ### 2.1 🔴 The two machines do not share screen geometry
 
-| | `Philips_VG_8020` | `C-BIOS_MSX1_EU_REPACK_DISK` |
+| | `Philips_VG_8020` | `zerobas_MSX1_EU_DISK` |
 |---|---|---|
 | left margin of every row | **2** | **1** |
 | `LINLEN` (`$F3B0`) | **37** | **39** |

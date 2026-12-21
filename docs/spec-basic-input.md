@@ -156,8 +156,8 @@ No new token. No kwtable change. Lean `basic.rom` byte-identical.
 ## 6. Test plan / acceptance
 
 - **Standing gates unchanged & green:** lean byte-identical; `unit-test`; `string-acceptance`
-  PASS; `diskbasic-acceptance-repack` 34/34 (the file `INPUT#`/`LINE INPUT#` path shares
-  `read_into_strscr` — must stay unregressed); `repack-boot` PASS; `audit-citations` clean.
+  PASS; `diskbasic-acceptance` 34/34 (the file `INPUT#`/`LINE INPUT#` path shares
+  `read_into_strscr` — must stay unregressed); `boot-check` PASS; `audit-citations` clean.
 - **New `input` acceptance** (folded into `string-acceptance` as a 7th half, or a standalone
   `make input-acceptance` — S2 decides): `basic_probe_input.py` types keys via openMSX and
   differentials against the VG-8020: `INPUT A` (numeric), `INPUT A$` (string with spaces/

@@ -73,7 +73,7 @@ def main():
     bad, blind = [], []
     for name in only:
         got = {}
-        for side, m in (("CF", "National_CF-3300"), ("ZB", "C-BIOS_MSX1_EU_REPACK_DISK")):
+        for side, m in (("CF", "National_CF-3300"), ("ZB", "zerobas_MSX1_EU_DISK")):
             dsk = probe_tmp.tmp(f"recbig_{name.replace('.', 'p')}_{m}.dsk".replace("!", "s"))
             shutil.copyfile(os.path.join(REPO, "disk", "test720.dsk"), dsk)
             # 150 s of emulated time: extending a fresh file to 65535 one-byte

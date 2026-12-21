@@ -7,7 +7,7 @@ What the morning run (tools/morning.py) and the agent worktrees (tools/agent_wt.
 command line.
 
 Why a worktree gets a private share: the installed openMSX machines name one checkout's build/*.rom by absolute
-path, so a plain `make` in another checkout would change what a running probe booted, and `make repack-machine`
+path, so a plain `make` in another checkout would change what a running probe booted, and `make machines`
 rewrites the shared machine XMLs. openMSX reads `$OPENMSX_USER_DATA` as its user share dir (machines, extensions,
 settings.xml, systemroms), so such a worktree gets machines of its own under the same names
 (tools/openmsx_paths.find_user_share and every site that uses it).

@@ -47,7 +47,7 @@ SIDES = {
     "vg8020": ("Philips_VG_8020", 8.0, ("NEW",)),
     "cf3300": ("National_CF-3300", 14.0, ("", "SCREEN 0", "NEW")),
     "zb": (os.environ.get("ZEROBAS_BASIC_MACHINE",
-                          "C-BIOS_MSX1_EU_REPACK_DISK"), 8.0, ("NEW",)),
+                          "zerobas_MSX1_EU_DISK"), 8.0, ("NEW",)),
 }
 
 CASES = [

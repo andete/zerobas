@@ -23,7 +23,7 @@ no BASIC). They are written to ~/.openMSX/share/machines as CBIOSREV_<TAG>_NODIS
     python3 -u tools/cbios_review.py clean    --tag rc2        # removes the two machine files
 
 Everything lands in build/cbios_review/<TAG>/ (ignored): roms/, live_zerobas/, live_cand/, live_nms/, spec.json,
-nms.json, fields.out, ladder.out, initslot.out, playtrace.out. zerobas's side needs a fresh `make repack-machine`.
+nms.json, fields.out, ladder.out, initslot.out, playtrace.out. zerobas's side needs a fresh `make machines`.
 CLEAN-ROOM: only the probes' own captures are read, as in spec_live.
 """
 import argparse
@@ -72,7 +72,7 @@ def cmd_machines(a):
     for f in ("cbios_main_msx1_eu.rom", "cbios_logo_msx1.rom"):
         shutil.copy(os.path.join(bin_, f), rd)
     shutil.copy(os.path.join(ROOT, "build", "disk.rom"), os.path.join(rd, "zerobas_disk.rom"))
-    src = open(os.path.join(MACHINES, "C-BIOS_MSX1_EU_REPACK_DISK.xml")).read()
+    src = open(os.path.join(MACHINES, "zerobas_MSX1_EU_DISK.xml")).read()
     s = src.replace(os.path.join(ROOT, "build", "zerobas-main-eu.rom"), os.path.join(rd, "cbios_main_msx1_eu.rom"))
     s = re.sub(r"<filename>[^<]*cbios_logo_msx1\.rom</filename>",
                f"<filename>{os.path.join(rd, 'cbios_logo_msx1.rom')}</filename>", s)
@@ -110,8 +110,8 @@ def modules(names):
 
 def cmd_spec(a):
     od = out_dir(a.tag)
-    sides = {"zerobas": {"nodisk": "C-BIOS_MSX1_EU_REPACK_NODISK", "disk": "C-BIOS_MSX1_EU_REPACK_DISK",
-                         "cf3300": "C-BIOS_MSX1_EU_REPACK_DISK"},
+    sides = {"zerobas": {"nodisk": "zerobas_MSX1_EU", "disk": "zerobas_MSX1_EU_DISK",
+                         "cf3300": "zerobas_MSX1_EU_DISK"},
              "cand": {"nodisk": mname(a.tag, "NODISK"), "disk": mname(a.tag, "DISK"),
                       "cf3300": mname(a.tag, "DISK")}}
     orig = dict(biosl_run.ROWS)

@@ -48,7 +48,7 @@ SIDES = {
     "cf3300": dict(machine="National_CF-3300", boot=14.0, step=4.5,
                    reset=("", "SCREEN 0", "NEW")),
     "zb":     dict(machine=os.environ.get("ZEROBAS_BASIC_MACHINE",
-                                          "C-BIOS_MSX1_EU_REPACK_DISK"),
+                                          "zerobas_MSX1_EU_DISK"),
                    boot=8.0, step=2.5, reset=("NEW",)),
 }
 POKES = ['POKE-12288,33:POKE-12287,16',

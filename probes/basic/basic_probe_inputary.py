@@ -64,7 +64,7 @@ import omsx_repl                                                 # noqa: E402
 import probe_report                                              # noqa: E402
 
 ZB_MACHINE = os.environ.get("ZEROBAS_BASIC_MACHINE",
-                            "C-BIOS_MSX1_EU_REPACK_DISK")
+                            "zerobas_MSX1_EU_DISK")
 REPO = os.path.dirname(os.path.dirname(os.path.dirname(
     os.path.abspath(__file__))))
 TEST_DSK = os.path.join(REPO, "disk", "test720.dsk")
@@ -289,7 +289,7 @@ def main() -> int:
               "    response never arrives the read never completes, nothing is "
               "printed, and\n"
               "    all three sides agree on NOTHING. Check build/*.rom, `make "
-              "repack-machine`\n"
+              "machines`\n"
               "    and the injector (`make latch-check`), THEN re-read the "
               "rows. Exit 2 (not\n"
               "    1) = the instrument was broken, NOT a regression.")

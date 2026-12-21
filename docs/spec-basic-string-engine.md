@@ -281,14 +281,14 @@ byte-identity instead of page-1 equality.
    is documented in-file. Proof: [`tests/test_str_verbs.py`](../tests/test_str_verbs.py) — 34
    cases incl. the spec nest `LEFT$(A$+B$,3)`, VAL leading-parse/sign, MID$ optional-arg +
    clamps, and verb⊕concat composition. Gates: lean byte-identical, unit-test 40/40,
-   `make basic-reloc` OK, `diskbasic-acceptance-repack` 34/34 (shared PRINT parse unregressed),
-   `repack-boot` PASS, `audit-citations` clean (also attested the `main-reloc.asm` header).
+   `make basic-reloc` OK, `diskbasic-acceptance` 34/34 (shared PRINT parse unregressed),
+   `boot-check` PASS, `audit-citations` clean (also attested the `main-reloc.asm` header).
 5. **S5 — repack machine + `string-acceptance` gate** (D-D). **Machine + acceptance
    corpus PULLED FORWARD (2026-07-10, commits 24ff24e + 4f90b53):** the gated repack disk
-   machine `C-BIOS_MSX1_EU_REPACK_DISK` (merged main ROM + zerobas-disk) is installed by
-   [`tools/install-repack-machine.py`](../tools/install-repack-machine.py), and the FULL
+   machine `zerobas_MSX1_EU_DISK` (merged main ROM + zerobas-disk) is installed by
+   [`tools/install_machines.py`](../tools/install_machines.py), and the FULL
    Disk-BASIC acceptance corpus now runs on the relocated BASIC build via
-   the probes' now-optional machine arg — `make diskbasic-acceptance-repack` → **34/34
+   the probes' now-optional machine arg — `make diskbasic-acceptance` → **34/34
    verbs converge vs CF-3300**, trustworthy. Each disk probe's zerobas machine default reads
    `$ZEROBAS_BASIC_MACHINE` (fallback = its lean literal, so lean is unchanged); the target
    sets it to the repack machine. A completeness guard in `diskbasic_acceptance.py` refuses
@@ -315,7 +315,7 @@ byte-identity instead of page-1 equality.
    literal keeps the fast char-by-char path so a literal longer than STRMAX still prints in
    full). Repack-gated → **lean `basic.rom` byte-identical**; shipping `zerobas-main-eu.ips`/`.bps`
    refreshed. Gates: `string-acceptance` PASS (8 crunch + 14 execute), lean byte-identical,
-   unit-test 40/40, `diskbasic-acceptance-repack` 34/34 (shared PRINT parse unregressed),
+   unit-test 40/40, `diskbasic-acceptance` 34/34 (shared PRINT parse unregressed),
    audit-citations clean. (No `bdos-acceptance-repack`: the BDOS gate exercises the disk ROM,
    which the string arc does not touch.)
 6. **S6 — close-out.** ✅ (2026-07-10.) Provenance: [`../basic/PROVENANCE.md`](../basic/PROVENANCE.md)
@@ -332,4 +332,4 @@ construction); unit-test 40/40; bdos-acceptance 12/12; diskbasic-acceptance 34/3
 bdos-cbios-selfcheck 10/10; the `$8000` overflow guard stays green in the lean build;
 + new (S5, wired): `make string-acceptance` — `basic_probe_crunch.py --zb-machine` covers
 the 8 keywords (byte-identical crunch + §4 suffix) and `basic_probe_string.py` proves they
-execute correctly, both on the repack machine; `diskbasic-acceptance-repack` 34/34.
+execute correctly, both on the repack machine; `diskbasic-acceptance` 34/34.

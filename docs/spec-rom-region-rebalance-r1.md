@@ -104,7 +104,7 @@ find out why rather than adjusting the expectation.
 ## 4. Gates
 
 Run from clean (`rm -rf build` first — a warm `build/` has misreported a wall by
-69 B before, [[measure-the-wall-from-clean]]), and `make repack-machine` after the
+69 B before, [[measure-the-wall-from-clean]]), and `make machines` after the
 `basic/` change before any probe/acceptance run.
 
 | gate | expected |

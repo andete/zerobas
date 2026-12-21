@@ -81,7 +81,7 @@ REF_MACHINE  = "Philips_VG_8020"   # real built-in MSX-BASIC (no --cart)
 # slot 0 -- there is no cartridge to insert. It used to be C-BIOS_MSX1 (or the
 # VG-8020) with the retired lean 16 KB cart in a slot; that build is gone
 # (RETIRE THE LEAN 16 KB CART S3, docs/archive/spec-lean-retire-s3-gates.md).
-ZB_MACHINE   = "C-BIOS_MSX1_EU_REPACK_DISK"
+ZB_MACHINE   = "zerobas_MSX1_EU_DISK"
 
 # Sysvar addresses
 # HIMEM: $FC4A — C-BIOS system variables (BSD-2-Clause) / MSX2 Technical

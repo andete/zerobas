@@ -78,7 +78,7 @@ import probe_tmp                                                 # noqa: E402
 import cas_decode                                                # noqa: E402
 
 ZB_MACHINE = os.environ.get("ZEROBAS_BASIC_MACHINE",
-                            "C-BIOS_MSX1_EU_REPACK_DISK")
+                            "zerobas_MSX1_EU_DISK")
 TEST_DSK = os.environ.get("ZEROBAS_TEST_DSK", "disk/test720.dsk")
 
 SIDES = {
@@ -298,7 +298,7 @@ def main() -> int:
               "`:alive`\n"
               "    controls the proof the verb returned. Check build/*.rom, "
               "`make\n"
-              "    repack-machine`, and that openMSX can WRITE the recording "
+              "    machines`, and that openMSX can WRITE the recording "
               "path. Exit 2\n"
               "    (not 1) = the instrument was broken, NOT a regression.")
         for lab in present:

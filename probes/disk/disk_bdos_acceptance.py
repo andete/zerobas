@@ -22,7 +22,7 @@ emits, and executes them. Assertion style by probe mode:
     (skipped unless --with-screen).
 
 Heavy and oracle-dependent: boots openMSX for both machines per probe, so it needs
-the installed oracle machines (`make machines-oracle`) and your own CF-3300
+the installed oracle machines (`make machines`) and your own CF-3300
 reference ROMs, like the other probes under probes/README.md. Not part of the fast
 emulator-free `make unit-test`. Clean-room: stock is a black box; the exercisers and
 this runner are our own code, diffed against the stock oracle.

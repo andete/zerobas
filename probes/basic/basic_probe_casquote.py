@@ -20,7 +20,7 @@ ROWS = [("plain", 'AB\nNX'), ("quoted", '"  AB  "\nNX'), ("qcomma", '"A,B"\nNX')
         ("qmid", 'A"B"\nNX'), ("qlead", '  "AB"\nNX'), ("qsp", '"AB"  ,CD\nNX')]
 SHOW = ('B$="":FOR I=1 TO LEN(A$):C$=MID$(A$,I,1):IF C$=" " THEN C$="_" ELSE IF C$=CHR$(34) THEN C$="#"',
         'B$=B$+C$:NEXT')
-SIDES = (("VG", "Philips_VG_8020"), ("ZB", "C-BIOS_MSX1_EU_REPACK_NODISK"))
+SIDES = (("VG", "Philips_VG_8020"), ("ZB", "zerobas_MSX1_EU"))
 
 def program():
     return ["NEW", "10 ON ERROR GOTO 90",

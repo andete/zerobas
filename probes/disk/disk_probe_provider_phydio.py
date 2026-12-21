@@ -45,7 +45,7 @@ Prerequisites:
   * openMSX with the genuine CF-3300 ROMs installed (cf-3300_basic-bios1.rom +
     cf-3300_disk.rom in your systemroms; you provide ROMs you may use).
   * the Tier-1 machine installed from the CURRENT zerobas tree:
-        python3 tools/install-openmsx-machine.py --real-bios-disk --disk-rom disk.rom
+        make machines
     which writes National_CF-3300_ZEROBASDISK (real CF-3300 BIOS, zerobas-disk in
     slot 3-1).
   * a FAT12 image (zerobas disk/test720.dsk; `make test-dsk`).

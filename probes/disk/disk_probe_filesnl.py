@@ -50,7 +50,7 @@ def main():
     for name in only:
         reset, lines = CASES[name]
         got = {}
-        for side, m in (("CF", "National_CF-3300"), ("ZB", "C-BIOS_MSX1_EU_REPACK_DISK")):
+        for side, m in (("CF", "National_CF-3300"), ("ZB", "zerobas_MSX1_EU_DISK")):
             dsk = probe_tmp.tmp(f"filesnl_{name}_{m}.dsk")
             shutil.copyfile(os.path.join(REPO, "disk", "test720.dsk"), dsk)
             got[side] = rows(omsx_repl.run_cases(m, [("direct", lines)], batch=False, diska=dsk,

@@ -3,7 +3,7 @@
 # D-LOADERR — `load error` is printed, not raised, at six verbs
 
 Measured 2026-08-20, two sides (National CF-3300, zerobas
-`C-BIOS_MSX1_EU_REPACK_DISK`); a diskless VG-8020 cannot express any of it.
+`zerobas_MSX1_EU_DISK`); a diskless VG-8020 cannot express any of it.
 Completes the class D-DSKMSG §4.2 and D-DKNAME §3.4/§6.5 both stopped at —
 *"that reading opens the whole `load error` wording divergence for
 `LOAD`/`RUN`/`BLOAD`/`OPEN`/`APPEND`/`MERGE` — six verbs nothing has

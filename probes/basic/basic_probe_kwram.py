@@ -525,7 +525,7 @@ def selftest():
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--zb-machine", default=os.environ.get(
-        "ZEROBAS_BASIC_MACHINE", "C-BIOS_MSX1_EU_REPACK_DISK"))
+        "ZEROBAS_BASIC_MACHINE", "zerobas_MSX1_EU_DISK"))
     ap.add_argument("--only", default="")
     ap.add_argument("--negative", action="store_true")
     ap.add_argument("--selftest", action="store_true")

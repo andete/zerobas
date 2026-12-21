@@ -389,7 +389,7 @@ time, every log captured whole (never tailed):
 `basic-reloc` low **23 B** / page 1 **94 B** / sub p0 **3869** / sub p1 **1824** ·
 🔴 *the sub p1 figure is wrong — measured **1821** on rebuild; see §4.2's correction
 row and [`spec-subwall-readout.md`](spec-subwall-readout.md) §3.4* ·
-`repack-machine` OK ·
+`machines` OK ·
 **`unit-test` ALL 58 test files PASSED**, `test_stmt_dispatch.py` **78 table
 entries, 78 dispatch OK** ·
 **`audit-citations` CLEAN — 702 files swept**, rule self-test **10/10**, listing
@@ -476,7 +476,7 @@ as [[content-check-cannot-answer-a-length-question]]: the assertion was about a
 quantity the instrument was never wired to.
 
 ⚠️ `make` alone does **not** build `zerobas-main-eu.rom`; that hash comes from
-`make repack-machine`. A run that skips it scores three images and reports four.
+`make machines`. A run that skips it scores three images and reports four.
 
 ---
 

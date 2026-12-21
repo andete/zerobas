@@ -128,7 +128,7 @@ entries is the [inventory](../index.md).
 ## Shared measurement fixtures (for the call pages' matrices)
 
 - **Apparatus.** Probes run under openMSX, on the references and on the subject (C-BIOS's MSX2 /
-  MSX2+ configs, `tools/install_cbios_msx2.py`). They may read the RTC, PSG and VDP registers through
+  MSX2+ configs, `tools/install_machines.py`). They may read the RTC, PSG and VDP registers through
   the emulator's debugger as well as through the ports (allowed; ROM bytes are not). Time is measured
   as emulated time (CPU cycles), not frames, so the NMS 8250's 50 Hz and the others' 60 Hz do not
   enter a duration. What openMSX does not model is named on the page that would need it (the RTC's

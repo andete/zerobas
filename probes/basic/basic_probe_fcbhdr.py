@@ -36,8 +36,8 @@ import cas_encode                                  # noqa: E402
 import probe_tmp                                   # noqa: E402
 
 VG, CF = "Philips_VG_8020", "National_CF-3300"
-OURS_ND = os.environ.get("ZEROBAS_NODISK_MACHINE", "C-BIOS_MSX1_EU_REPACK_NODISK")
-OURS_D = os.environ.get("ZEROBAS_BASIC_MACHINE", "C-BIOS_MSX1_EU_REPACK_DISK")
+OURS_ND = os.environ.get("ZEROBAS_NODISK_MACHINE", "zerobas_MSX1_EU")
+OURS_D = os.environ.get("ZEROBAS_BASIC_MACHINE", "zerobas_MSX1_EU_DISK")
 HDR = 'F=VARPTR(#1):PRINT"<";PEEK(F);",";PEEK(F+4);",";PEEK(F+6);">"'
 # name -> (diskless?, lines)
 CASES = {

@@ -72,7 +72,7 @@ import omsx_repl                                                 # noqa: E402
 import probe_tmp                                                 # noqa: E402
 
 ZB_MACHINE = os.environ.get("ZEROBAS_BASIC_MACHINE",
-                            "C-BIOS_MSX1_EU_REPACK_DISK")
+                            "zerobas_MSX1_EU_DISK")
 TEST_DSK = os.environ.get("ZEROBAS_TEST_DSK", "disk/test720.dsk")
 # The empty-directory fixture (docs/spec-basic-dskmsg.md §3):
 # `python3 tools/make_test_dsk.py --empty`. Same geometry, no files.

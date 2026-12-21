@@ -67,7 +67,7 @@ OMSX_RUN = os.path.join(_os.path.dirname(_os.path.dirname(_os.path.abspath(__fil
 TAPION, TAPIN, TAPIOF = 0x00E1, 0x00E4, 0x00E7
 SYNC = bytes([0x1F, 0xA6, 0xDE, 0xBA, 0xCC, 0x13, 0x7D, 0x74])  # .cas block marker
 NH, ND = 16, 32                       # header bytes, then data-block start bytes
-CAS_MACHINE = "C-BIOS_MSX1_EU_REPACK_NODISK"   # zerobas's machine: C-BIOS's cassette BIOS, a free cart slot
+CAS_MACHINE = "zerobas_MSX1_EU"   # zerobas's machine: C-BIOS's cassette BIOS, a free cart slot
 
 
 # ---- read cart: lock + 16 TAPIN, re-lock + 32 TAPIN, carries recorded ----------
