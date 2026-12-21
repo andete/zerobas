@@ -8,7 +8,7 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 
 ## Open (181)
 
-### TIER 1 (17)
+### TIER 1 (18)
 
 - [ ] **D-BD2FRAGILE — Boulder Dash II is fragile to low-region changes that preserve every value** -> [D-BD2FRAGILE](todo/open/D-BD2FRAGILE.md) <!-- item:open/D-BD2FRAGILE -->
 - [ ] **D-PROGLADDER — The program ladder: whole 1980s-style BASIC programs as integration tests** -> [D-PROGLADDER](todo/open/D-PROGLADDER.md) <!-- item:open/D-PROGLADDER -->
@@ -27,6 +27,7 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [ ] **D-KWSPEC — Elephant / goldfish spec pages for the BASIC keywords** -> [D-KWSPEC](todo/open/D-KWSPEC.md) <!-- item:open/D-KWSPEC -->
 - [ ] **D-CARTCLAIM — A cartridge's HIMEM claim is lost at boot: zerobas BASIC puts HIMEM back to $F380** -> [D-CARTCLAIM](todo/open/D-CARTCLAIM.md) <!-- item:open/D-CARTCLAIM -->
 - [ ] **D-BOTTOMIGN — zerobas BASIC ignores BOTTOM: a cartridge's work area sits inside the program text** -> [D-BOTTOMIGN](todo/open/D-BOTTOMIGN.md) <!-- item:open/D-BOTTOMIGN -->
+- [ ] **D-CBIOSVENDOR — C-BIOS's source in zerobas instead of eight repack patches; retire the IPS / BPS files** -> [D-CBIOSVENDOR](todo/open/D-CBIOSVENDOR.md) <!-- item:open/D-CBIOSVENDOR -->
 
 ### TIER 2 (3)
 
@@ -49,7 +50,7 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [ ] **D-FILECELLS — Disk BASIC's file statements keep their per-call state in other cells than both references** -> [D-FILECELLS](todo/open/D-FILECELLS.md) <!-- item:open/D-FILECELLS -->
 - [ ] **D-FMTSS — A two-sided FORMAT on a single-sided image: the CF-3300 says "Disk error", ours "Format complete"** -> [D-FMTSS](todo/open/D-FMTSS.md) <!-- item:open/D-FMTSS -->
 
-### TIER 5 (8)
+### TIER 5 (7)
 
 - [ ] **LOAD has cells of its own and the reference's loop is per sector; the built slice is the wrong shape** -> [X-STEP-9-RE-OPENED-WITH-AN](todo/open/X-STEP-9-RE-OPENED-WITH-AN.md) <!-- item:open/X-STEP-9-RE-OPENED-WITH-AN -->
 - [ ] **D-ASCTAPESPD — An ASCII BASIC tape's load (RUN"CAS:") and SAVE ,A against the VG-8020's speed** -> [D-ASCTAPESPD](todo/open/D-ASCTAPESPD.md) <!-- item:open/D-ASCTAPESPD -->
@@ -58,7 +59,6 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [ ] **D-PLAYLONGTIME — A ring-filling PLAY returns 14-15 jiffies earlier than on the VG-8020** -> [D-PLAYLONGTIME](todo/open/D-PLAYLONGTIME.md) <!-- item:open/D-PLAYLONGTIME -->
 - [ ] **D-LOOPPROF — Where a plain statement's time goes: five measured levers** -> [D-LOOPPROF](todo/open/D-LOOPPROF.md) <!-- item:open/D-LOOPPROF -->
 - [ ] **D-GOSUBT5 — GOSUB's keyword-alone time regressed from 0.78x to 1.1x the VG-8020's** -> [D-GOSUBT5](todo/open/D-GOSUBT5.md) <!-- item:open/D-GOSUBT5 -->
-- [ ] **D-CBIOSVENDOR — C-BIOS's source in zerobas instead of eight repack patches; retire the IPS / BPS files** -> [D-CBIOSVENDOR](todo/open/D-CBIOSVENDOR.md) <!-- item:open/D-CBIOSVENDOR -->
 
 ### TIER 6 (93)
 

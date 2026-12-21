@@ -1,7 +1,12 @@
 - [ ] **D-MSX2STAGE — Split the build so zerobas can stage C-BIOS's MSX2 / MSX2+ / turbo R BIOS-call fixes**
       🎚️ TIER 1 — Joost 2026-12-03: the second of his two next big targets, after D-FOREIGNBASIC.
-      ⛔ **BLOCKED** — Joost 2026-12-08: "this can wait for later". The design is written (below, docs/spec-msx2stage.md);
-      nothing is built and its five questions stay open until he picks it up again.
+      🤖 **AUTONOMOUS** — after D-CBIOSVENDOR. Joost 2026-12-21: *"the next focus should be the build change (how we
+        integrate C-BIOS) and then test and complete the msx2 and higher bios calls"*. Answers to the design's §4:
+        (1) the pin and (2) shipping are settled by D-CBIOSVENDOR (one C-BIOS copy, based on 0.35; IPS / BPS retired);
+        (3) **the ZB machines carry zerobas's disk ROM** (the MSX2 rows double as a disk-host check); (4)
+        **msx2stage-acceptance joins the gate battery once it has rows**; (5) **turbo R alongside MSX2**: the build
+        split plans a turbo R C-BIOS machine from the start. (Blocked 2026-12-08 to 2026-12-21: "this can wait for
+        later".)
       🧭 **JOOST 2026-12-03:** "consider splitting zerobas's build so it can also do msx2, msx2+ and turbor" -- and, asked
       for the scope: **"the prime goal is be able to use zerobas as a staging area for fixes for the msx2 and higher bios
       calls, basic comes later."** So: no MSX2 BASIC in this item.

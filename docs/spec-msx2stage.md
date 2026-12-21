@@ -62,6 +62,12 @@ turbo R target first, so they are question 5 below, not part of the first build.
 
 ## 4. Questions for Joost
 
+**Answered 2026-12-21.** (1) and (2) are settled by D-CBIOSVENDOR: zerobas holds one copy of C-BIOS's source,
+based on 0.35 (fde59b7), and the IPS / BPS patches are retired. (3) Yes: the ZB machines carry zerobas's disk ROM.
+(4) `msx2stage-acceptance` joins the gate battery once it has rows. (5) Turbo R alongside MSX2: the split plans a
+turbo R C-BIOS machine from the start. The patch-set parts of §2 (`cbios-repack/msx2/*.patch`) become edits to the
+copy. The questions as asked:
+
 1. **The pin.** The MSX2 ROMs build from the same commit (`c0c0b31`) as MSX1, so one bump moves both. Or should
    MSX2 track C-BIOS's newer `prepare-0.33` head on its own pin?
 2. **Shipping.** Is the staging build internal only, or does it ship MSX2 IPS / BPS patches the way the MSX1

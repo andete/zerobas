@@ -1,7 +1,11 @@
 - [ ] **D-CBIOSVENDOR — C-BIOS's source in zerobas instead of eight repack patches; retire the IPS / BPS files**
-      🎚️ TIER 5 — process: how zerobas carries its BIOS changes (no behaviour change).
-      🙋 **NEEDS-JOOST** — parked: Joost picks it up again.
-      🅿️ **PARKED BY JOOST, 2026-12-19 (*"let me come back to that later, file it, but parked"*).** Do not start.
+      🎚️ TIER 1 — Joost 2026-12-21: the next focus, before the MSX2 and higher BIOS calls (D-MSX2STAGE).
+      🤖 **AUTONOMOUS** — unparked by Joost 2026-12-21: *"the next focus should be the build change (how we integrate
+        C-BIOS) and then test and complete the msx2 and higher bios calls"*. That is also his word that zerobas holds and
+        edits its own copy of C-BIOS's source (the copy is zerobas's; still never commit in ~/projects/cbios).
+      📌 **JOOST 2026-12-21: the copy starts from C-BIOS 0.35 (fde59b7, released 2026-12-20)**, not the repack's
+        c0c0b31: the ten cbios-repack patches are ported onto 0.35 once, in place.
+      (Parked 2026-12-19 to 2026-12-21: *"let me come back to that later, file it, but parked"*.)
       (Filed 2026-12-19 after the cbios-disk-rom-5 hand-off, which found the C-BIOS pin a1be29b stale.)
 
       📍 **WHY (Joost):** a patch makes optimisations harder (each one a diff on top of diffs against C-BIOS's
