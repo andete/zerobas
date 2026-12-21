@@ -35,13 +35,5 @@ ms_ld_arg:
                 ld      hl,ARGA
                 jp      widen_fac_to
 
-; $3042: DAC becomes a double by zeroing its last four bytes; VALTYP 8, A = 8. Measured: a single,
-; a double and an integer in DAC alike keep DAC+0..3 and lose DAC+4..7.
-ms_todbl:
-                ld      hl,0
-                ld      (DAC+4),hl
-                ld      (DAC+6),hl
-                ld      a,8
-                ld      (VALTYP_PUB),a
-                ret
+; ms_todbl sits in basic/main.asm, before the $4000 header, for room.
     ENDIF

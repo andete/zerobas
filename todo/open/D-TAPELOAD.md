@@ -471,7 +471,7 @@
       (tape/tape.asm@b9fe47e1a) accepted ANY 256+16 carrier halves without a flat.
       🔮 "LOWLIM / WINWID values" (forcing the VG-8020's 13 / 10 after the
       loader's TAPION): MISS -- same `Load error`.
-      🔧 After LOWLIM, `tapion_verify` requires CAS_VERIFY (128) half-periods in
+      🔧 After LOWLIM, `tapion_verify` requires CASVFY (128) half-periods in
       a row that are all SHORT; a long half or a flat relocks. Data cannot hold
       that (every byte has a long start bit; the longest run of shorts is ~40);
       a leader has thousands. 14 B in the C-BIOS page-0 tape block, which ran 10 B
@@ -510,7 +510,7 @@
       TAPION the VG-8020 leaves LOWLIM / WINWID 13 / 10, zerobas its own 21 and
       never writes WINWID.
       ✅ **RESIDUAL FIXED (2026-10-15): TAPION'S VERIFY CHECKS FULL CYCLES, BOTH
-      WAYS.** After the measure, one settle CYCLE is discarded, then CAS_VERIFY / 2
+      WAYS.** After the measure, one settle CYCLE is discarded, then CASVFY / 2
       (64) cycles must each satisfy cycle*2 < LOWLIM (< 1.75 x the average cycle:
       a 0-bit is data) AND cycle*4 >= LOWLIM (>= 0.875 x: a 1-bit cycle in a lock
       that averaged LONG halves is data). A ratio window, so scale-free on openMSX

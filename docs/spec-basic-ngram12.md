@@ -34,7 +34,7 @@ not a shared tail costing a jump per site — it is an `equ` alias costing
 dpl_done        equ     load_commit_prog
 ```
 
-`do_tape_prog` falls through into the body from its `CAS_VERIFY` test, so it
+`do_tape_prog` falls through into the body from its `CASVFY` test, so it
 needs no jump either. The gross saving is the full 22 B.
 
 ## 2. −22, then +1: the `jr` that no longer reached
@@ -55,7 +55,7 @@ not a surprise, and the comment at the site now records why the jump is long.
 ## 3. Why the dup-span sweep never found it
 
 `tools/dupspan_indep.py` compares whole LABEL BLOCKS. Here only one of the two
-blocks is the run: `ctp_done` opens with `call TAPIOF`, a `CAS_VERIFY` test and
+blocks is the run: `ctp_done` opens with `call TAPIOF`, a `CASVFY` test and
 a conditional exit, and *then* runs the ten instructions. A sweep keyed on label
 blocks sees a 14-instruction block and a 10-instruction block and reports no
 match — which is exactly the hole recorded as *a span is byte-identical without

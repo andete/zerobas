@@ -58,7 +58,7 @@ accept a bare string variable", which is exactly the cheap wrong fix D-FNEXPR's
 ## 2. The change
 
 ```
-do_run:         xor  a / ld (CAS_VERIFY),a
+do_run:         xor  a / ld (CASVFY),a
                 call skip_spaces        ; A = first non-space byte
                 or   a       / jr z,dr_stored      ; bare RUN
                 cp   COLON   / jr z,dr_stored      ; RUN : ...

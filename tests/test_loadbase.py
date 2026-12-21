@@ -147,7 +147,7 @@ def run():
         m.trap("load_commit_prog", lambda mach: None)
         m.poke_w(TXTTAB_CELL, at)           # as the cold start (or a POKE) left it
         feeder(m, image(base))
-        m.poke(s["CAS_VERIFY"], b"\x00")
+        m.poke(s["CASVFY"], b"\x00")
         m.poke_w(s["CLINK"], TXTBASE)       # stale: the loader's own start must set it
         if guarded(lambda: sub_call(m, "ctp_begin"), f"CLOAD {tag}"):
             end = m.mem[s["CLPTR"]] | m.mem[s["CLPTR"] + 1] << 8

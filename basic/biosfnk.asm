@@ -52,7 +52,6 @@ bios_calbas:
 ; as the GRP: channel's pending header and CNVCHR's, so a PRINT # to GRP in between
 ; consumes it.
 ; Evidence: evidence/OUTDLPHOLD_run1.out, evidence/outdlp_probe.py.
-NTMSXP          equ     $F417
 bios_outdlp:
                 push    hl
                 push    af                  ; A / F as on entry (a TAB returns them)

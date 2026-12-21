@@ -179,7 +179,7 @@ ctps_tok:
 
 ctp_done:
                 call    TAPIOF              ; motor off (program fully read)
-                ld      a,(CAS_VERIFY)
+                ld      a,(CASVFY)
                 or      a
                 jr      nz,ctp_verify_done  ; CLOAD? -> report, memory not mutated
                 ; the commit (end marker, PRGEND, relink, H.STKE). CF clear.
@@ -205,7 +205,7 @@ ctp_verify_error:
 
 ctp_oom:
                 call    TAPIOF              ; stop the motor before reporting
-                ld      a,(CAS_VERIFY)
+                ld      a,(CASVFY)
                 or      a
                 jr      nz,ctp_verify_error ; CLOAD? overrun = mismatch, memory not wiped
                 ; CF set, an empty program, "Out of memory" (shared with disk LOAD)
@@ -213,14 +213,14 @@ ctp_oom:
                 jp      p1cb
 
 ; --- cas_put: store or compare one program byte at CLPTR, advance CLPTR -------
-; CAS_VERIFY = 0: store A. CAS_VERIFY = 1 (CLOAD?): compare A with the byte in memory
+; CASVFY = 0: store A. CASVFY = 1 (CLOAD?): compare A with the byte in memory
 ; and set the sticky CAS_VMIS on a difference, writing nothing. CLPTR advances either
 ; way.
 ;   in: A = the byte read from tape. Preserves B, DE; clobbers A, C, HL.
 cas_put:
                 ld      c,a                 ; C = the byte
                 ld      hl,(CLPTR)
-                ld      a,(CAS_VERIFY)
+                ld      a,(CASVFY)
                 or      a
                 ld      a,c                 ; A = the byte back
                 jr      nz,cput_cmp

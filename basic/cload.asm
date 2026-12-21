@@ -41,7 +41,7 @@
 ;   LINENO_TOKEN   -> RUN <lineno> ($0E + 16-bit value): dr_lineno
 ;   anything else  -> RUN <name>: sub/loadsave.asm's ls_run loads as LOAD <name> does,
 ;                     minus ,R, and runs at top level (it returns run_prog_top as the
-;                     continuation). It clears CAS_VERIFY.
+;                     continuation). It clears CASVFY.
 ; Bare RUN and RUN <lineno> load nothing and stay here.
 ;
 ; The name is a string expression (docs/spec-basic-fnrun.md). The stored bytes after

@@ -686,7 +686,7 @@ SPDX-License-Identifier: BSD-2-Clause
 | `$F860-$F863` | 4 |   | I:D H:D B:D | I:D H:D B:D | I:D H:D B:D | I:D H:D B:D |   | I:D H:D B:MD | I:D H:D B:MD | FILTAB, NULBUF |
 | `$F864-$F865` | 2 |   | B:MD | B:MD | B:MD | B:MD |   | B:MD | B:MD | PRDEST/PTRFIL, PTRFIL |
 | `$F866-$F870` | 11 |   | B:M | B:M | B:MD | B:MD |   | B:M | B:M | CAS_WANT/FILNAM/TSV_NAME, SCAN_K, CAS_WANT_ON, FILNAM |
-| `$F871-$F87B` | 11 |   |   |   |   |   |   |   |   | CAS_HDRNAME, CAS_HDRID, CAS_VERIFY, CAS_VMIS |
+| `$F871-$F87B` | 11 |   |   |   |   |   |   |   |   | CAS_HDRNAME, CAS_HDRID, CASVFY, CAS_VMIS |
 | `$F87C-$F87C` | 1 |   | B:M | B:M | B:M | B:M |   |   |   | VARTYPE |
 | `$F87D-$F87E` | 2 |   |   |   |   |   |   |   |   | TSV_END, SAVEND |
 | `$F87F-$F91E` | 160 |   |   |   |   |   | b:S | b:S B:S | b:S | FNKSTR |

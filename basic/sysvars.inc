@@ -5,11 +5,17 @@
 ; the MSX work-area cells, zerobas's own RAM cells and their layout, token and error
 ; codes, sub-ROM tenant indices, and build switches (CLEARPOOL, SWAP_RESIDENT and
 ; others). It contains almost no code; the few `db` lines are assembly-time checks.
-; It includes basic/cbios-abi.inc.
+; It includes basic/cbios-abi.inc (or, inside C-BIOS's build, basic/cbios-labels.inc) and,
+; when BASIC is assembled on its own, basic/sysvars-msx.inc.
 ;
 ; CLEAN-ROOM: every address below is traced to an allowed source (see
 ; PROVENANCE.md). No value is taken from any MSX-BASIC / GW-BASIC disassembly
 ; or from a reference ROM disassembly.
+
+; The standard MSX names C-BIOS defines too: only when BASIC is assembled on its own.
+        IFNDEF MERGED_BASIC
+                include "basic/sysvars-msx.inc"
+        ENDIF
 
 ; --- Screen / console BIOS entry points ------------------------------------
 ; Source: MSX Assembly Page BIOS call list / MSX2 Technical Handbook.
@@ -30,13 +36,6 @@ LPTOUT          equ     $00A5   ; print the character in A to the printer (Centr
 CLS             equ     $00C3   ; clear the screen; zero flag must be set on entry
 ERAFNK          equ     $00CC   ; erase the function-key display line (KEY OFF)
 DSPFNK          equ     $00CF   ; display the function-key line (KEY ON)
-CSRX            equ     $F3DD   ; cursor column (1-based); C-BIOS sysvars / PRINT comma zones
-CSRY            equ     $F3DC   ; cursor row (1-based); the CSRLIN pseudo-variable reads it
-CRTCNT          equ     $F3B1   ; number of text rows on the screen (MSX work area)
-SCNCNT          equ     $F3F6   ; key-scan countdown: the interrupt scans the keyboard when it reaches 0 (MSX work area)
-NAMBAS          equ     $F922   ; name-table base of the current text mode (MSX work area)
-LINTTB          equ     $FBB2   ; per-row continuation table, one byte per row: 0 = the row
-                                ; continues onto the next (MSX work area; C-BIOS keeps it)
 ; BREAKX tests Ctrl-STOP by scanning keyboard matrix row 6 directly (no side effects,
 ; no ISR dependency); CF set on return = held. Source: MSX Assembly Page BIOS call
 ; list / MSX2 Technical Handbook; behaves as the VG-8020 on C-BIOS_MSX1.
@@ -57,7 +56,6 @@ GTPDL           equ     $00DE   ; A = paddle 1..12 -> A = 0..255 dial
 ; --- VDP VRAM access BIOS entry points (VPOKE / VPEEK) ---------------------
 ; Source: MSX Assembly Page BIOS call list / MSX2 Technical Handbook, VDP I/O.
 WRTVRM          equ     $004D   ; write A to VRAM address HL (VPOKE)
-INSFLG          equ     $FCA8   ; published insert-mode flag: $FF on, 0 off (1 B)
 RDVRM           equ     $004A   ; read VRAM address HL -> A (VPEEK)
 
 ; --- Graphics arc (SCREEN 2 geometry engine; docs/spec-basic-graphics.md) ----
@@ -65,10 +63,6 @@ RDVRM           equ     $004A   ; read VRAM address HL -> A (VPEEK)
 ; with the BIOS paged out so it cannot CALSLT WRTVRM, and a pixel engine must not
 ; pay a CALSLT per byte anyway. The ports are the fixed MSX VDP hardware contract
 ; (TMS9918A datasheet).
-VDP_DATA        equ     $98     ; VDP VRAM data port (write = store+autoinc; read = fetch+autoinc)
-VDP_ADDR        equ     $99     ; VDP address/register port; READ = status S#0 (the ISR reads
-                                ; this every VBLANK, which resets the addr latch flip-flop --
-                                ; the race the 2-byte-latch DI guard closes)
 ; SCREEN 2 (GRAPHIC-2) VRAM base tables (black-box, as BASE(10..14) reads them): pattern
 ; generator @ $0000, color @ $2000. (docs/spec-basic-graphics.md §11.2)
 ; Pixel byte addr = (y>>3)*256 + (x>>3)*8 + (y&7); color byte = pattern + $2000.
@@ -77,19 +71,10 @@ GFX_COLOR_OFST  equ     $2000   ; color-plane offset from the pattern byte (fg|b
 ; Graphics work-area cells, at the published MSX2-TH work-area addresses.
 ; GXPOS/GYPOS = pending pixel target; GRPACX/GRPACY = the last-referenced point for
 ; LINE -(x,y)/STEP; CLOC/CMASK = computed VRAM addr+mask.
-GXPOS           equ     $FCB3   ; pending plot X (int16 LE)
-GYPOS           equ     $FCB5   ; pending plot Y (int16 LE)
-GRPACX          equ     $FCB7   ; last-referenced point X (int16 LE)
-GRPACY          equ     $FCB9   ; last-referenced point Y (int16 LE)
-CLOC            equ     $F92A   ; computed VRAM byte address of the current pixel (2)
-GRPCGP          equ     $F3CB   ; SCREEN 2's pattern table VRAM address (2)
-MLTCGP          equ     $F3D5   ; SCREEN 3's pattern table VRAM address (2)
-CMASK           equ     $F92C   ; MSB-first bit mask of the current pixel (1)
 ; ATRBYT: the shared graphics attribute (published work-area cell). Every graphics
 ; statement given an explicit colour stamps it, every colourless one stamps FORCLR,
 ; and DRAW reads it (writing only on `C n`). So `LINE ..,4 : DRAW"BM..R8"` draws in 4
 ; while `DRAW"C6.." : LINE ..` (colourless) draws in FORCLR. (docs/spec-basic-graphics-g6.md §6)
-ATRBYT          equ     $F3F2   ; current graphics attribute / plot colour (1)
 ; Graphics floor self-test results (probe-only; docs/spec-basic-graphics-g1.md §5): the self-test tenant
 ; (SUBROM_IDX_GRAPHICS, GFX_OP=0) is never invoked by BASIC, only by a probe that
 ; reads these two bytes after the CALSLT. They live in BUF (statement-only), so a
@@ -104,7 +89,6 @@ GFX_BAD         equ     $F5F9   ; VRAM read-back mismatch count (1)
 ; AF/BC/DE and preserves HL/IX/IY; CALSLT performs the inter-slot call.
 RDSLT           equ     $000C   ; A = byte at (slot=A, addr=HL); reads any slot
 CALSLT          equ     $001C   ; inter-slot call (slot=IYh, addr=IX)
-EXPTBL          equ     $FCC1   ; expanded-slot flags, 1 byte/primary, bit7 = expanded
 PSLTREG         equ     $A8     ; I/O port: primary slot select (page-1 field = bits 3-2)
 
 ; --- Screen work-area system variables (C-BIOS; allowed) -------------------
@@ -112,26 +96,8 @@ PSLTREG         equ     $A8     ; I/O port: primary slot select (page-1 field = 
 ; Technical Handbook work-area appendix / MSX Assembly Page. CHGCLR reads the
 ; three colour bytes; CHGMOD/INITXT read the per-mode line lengths; SCRMOD holds
 ; the current screen mode (CHGMOD writes it).
-LINL40          equ     $F3AE   ; text columns for SCREEN 0 (WIDTH default)
-LINL32          equ     $F3AF   ; text columns for SCREEN 1 (WIDTH default)
-LINLEN          equ     $F3B0   ; current line length (active width)
 SNSMAT          equ     $0141   ; BIOS: A = keyboard row A's bits (0 = down) -- published (MSX2 TH)
-CLMLST          equ     $F3B2   ; PRINT's last comma-zone column: LINLEN - LINLEN MOD 14 - 14,
-                                ; floored at 0 (kept by SCREEN / WIDTH, 14 at boot)
-CURLIN          equ     $F41C   ; the published current line NUMBER, $FFFF in direct mode;
-                                ; a program can PEEK it. zerobas's own run loop keeps
-                                ; CURLINE (a link-field POINTER, $E038); this copy is
-                                ; written at the prompt and at program end, which is
-                                ; also kwtime's "the program ended" signal.
-FORCLR          equ     $F3E9   ; foreground colour
-BAKCLR          equ     $F3EA   ; background colour
-BDRCLR          equ     $F3EB   ; border colour
-SCRMOD          equ     $FCAF   ; current screen mode (0..3)
 ; PUBLISHED screen-table bases (MSX work area; C-BIOS maintains all four):
-TXTNAM          equ     $F3B3   ; SCREEN 0 name table base (2 B)
-TXTCGP          equ     $F3B7   ; SCREEN 0 pattern generator base (2 B)
-T32NAM          equ     $F3BD   ; SCREEN 1 name table base (2 B)
-T32CGP          equ     $F3C1   ; SCREEN 1 pattern generator base (2 B)
 
 ; --- Cassette BIOS entry points -------------------------------------------
 ; Source: MSX Assembly Page BIOS call list / MSX2 Technical Handbook,
@@ -380,11 +346,9 @@ G7_RESIDENT     equ     1
 ; is stored RAW: `SCREEN ,,0` leaves 0, `,,1` leaves 1 and `,,2` leaves 2, so the
 ; handler writes it through without normalising. (MSX2 TH work-area table)
 ; Evidence: evidence/clicksw_probe.py.
-CLIKSW          equ     $F3DB   ; keyboard click: 0 = off, nonzero = on (1)
 ; The cursor-display switch, LOCATE's third argument (published work-area cell, measured on both references). It is
 ; NORMALISED, unlike CLIKSW: `LOCATE ,,0` -> 0, `,,1` -> 1, `,,2` -> 1.
 ; Evidence: evidence/csrsw_probe.py.
-CSRSW           equ     $FCA9   ; cursor display: 0 = off, 1 = on
 ; --- D-CLP: the CLEAR string-pool partition (docs/spec-basic-clearpool.md) ---
 ; What the flag gates, main-ROM side:
 ;     basic/clear.asm   the CLEAR <n> domain check + the POOLSIZE store
@@ -619,8 +583,6 @@ GFX_WE_O        equ     $F5E2   ; wedge END boundary: octant 0..7 (1)
 GFX_WRAPF       equ     $F5E3   ; wedge wraps 0: pair S > pair E lexicographically (1)
 ; PAINT: GFX_OP=5, GFX_C the fill colour, GFX_B (below) the border, the start point in
 ; GXPOS/GYPOS. The span stack is not a cell: it grows below SP (see GFX_POVF).
-CSAVEA          equ     $F942   ; published: SCANR's run start, the CLOC of its first pixel (2 B)
-CSAVEM          equ     $F944   ; published: SCANR's run start, its CMASK (1 B)
 GFX_B           equ     $FCB2   ; PAINT's border colour (the reference's BRDATR), range-checked against the mode's
                                 ; domain before it is stored: 0..255 in SCREEN 2,
                                 ; 0..15 in MULTICOLOUR, else ERR 5. 1 B, the LOW byte:
@@ -640,19 +602,12 @@ GFX_CPHASE      equ     $F3F5   ; CIRCLE-parse co-routine phase (sub/circleparse
 ; window next to GFX_VBUF.
 GFX_SPAT_BASE   equ     $3800   ; SCREEN 1/2 sprite PATTERN generator table base
 GFX_SATR_BASE   equ     $1B00   ; SCREEN 1/2 sprite ATTRIBUTE table base (4 B per plane)
-PATBAS          equ     $F926   ; the sprite pattern table's VRAM address (2)
-ATRBAS          equ     $F928   ; the sprite attribute table's VRAM address (2)
-RG1SAV          equ     $F3E0   ; VDP register 1 mirror; bits 1..0 = SCREEN's sprite-size
-                                ; argument (bit1 = 16x16, bit0 = magnify), which
-                                ; PERSISTS across later SCREEN statements
 ; VDP(n) / BASE(n) (docs/spec-basic-graphics-g8.md). The TMS9918's registers are
 ; write-only, so every MSX reads them back through RAM mirrors: RG0SAV..RG7SAV are
 ; what `VDP(0..7)` returns, and STATFL (the frame ISR's status copy) is what `VDP(8)`
 ; returns, not a live port read. BASETAB is the 20-word per-mode table-base map
 ; `BASE(n)` reads and `BASE(n)=` writes; the C-BIOS runtime maintains it as the
 ; reference does in every mode.
-RG0SAV          equ     $F3DF   ; VDP register 0..7 mirrors ($F3DF..$F3E6); RG1SAV = +1
-STATFL          equ     $F3E7   ; VDP status-register copy kept by the frame ISR
 BASETAB         equ     $F3B3   ; BASE(0..19): 20 LE words, 4 groups of 5 (name, colour,
                                 ; pattern generator, sprite attribute, sprite pattern),
                                 ; group g describing SCREEN g
@@ -716,8 +671,6 @@ TKRTOK          equ     $F6EC   ; tokeniser: &H/&O constant token to emit, $0C/$
 ; prompt on. Every NUMBUF user formats a 16-bit integer and consumes it at once
 ; (printed, copied to a heap string or to LINEBUF); none runs while a float's FOUTBUF
 ; text or the SQRT_R / HORNER_* scratch on FOUTBUF is live.
-ASPCT1          equ     $F40B   ; published: the aspect ratio's 1st word -- $100 at the prompt (2)
-ASPCT2          equ     $F40D   ; published: the aspect ratio's 2nd word -- $100 at the prompt (2)
 ; MID$-statement: the destination variable's descriptor address, stashed for one
 ; MID$(A$,n,m)=B$ so the token cursor can stay in HL through the argument parse. It
 ; must survive the RHS evaluation, so it does not alias NUMBUF (HEX$/OCT$ digit
@@ -762,7 +715,9 @@ LINENO_ACC_STOP equ     (LINENO_CEIL/10)+1
 ; The two IF checks below assert that gap and the end of BUF.
 ; Evidence: evidence/tokovf_probe.out.
 TOKBUF          equ     $F41F   ; crunch buffer = the reference's KBUF (318 B)
-KBFMIN          equ     TOKBUF-1 ; a `:`, the byte before the direct-mode statement that SAVTXT names (1)
+    IF KBFMIN != TOKBUF-1
+                db      KBFMIN_MUST_BE_THE_BYTE_BEFORE_TOKBUF
+    ENDIF
 TOKBUFSZ        equ     576     ; the reach of one over-long pass (into BUFMIN/BUF, above)
     IF LINEBUF - TOKBUF != 319
                 db      TOKBUF_LINEBUF_GAP_NOT_319__THE_NO_SECOND_BOUND_PROOF_IS_VOID
@@ -786,9 +741,6 @@ TOKMAX_BODY     equ     314     ; logical ceiling: a longer body is refused (ERR
 ; ARYTAB is an equate; VARTAB is stored by vars_reset (at every path that moves PRGEND: RUN, NEW, CLEAR, MAXFILES,
 ; a program edit) and STREND by strheap_ctllim.
 ; Evidence: probes/basic/basic_probe_sysvarsweep.py, evidence/ptrchain_probe.py.
-VARTAB          equ     $F6C2   ; published: variable-table base = (PRGEND)+2 (2 B)
-ARYTAB          equ     $F6C4   ; published: scalar-region end == array base (2 B)
-STREND          equ     $F6C6   ; published: array-region end = ARYEND (2 B)
 DIRECTF         equ     $F73C   ; 1 = executing a direct-mode line, 0 = running a (1 B)
                                 ; stored program. Read by fre_abort_low for the run-mode " in <line>" suffix; written (run_prog/ex_cont 0,
                                 ; dispatch_line 1) before any statement runs, so it needs no cold-boot init.
@@ -797,18 +749,10 @@ DIRECTF         equ     $F73C   ; 1 = executing a direct-mode line, 0 = running 
 ; Evidence: docs/sysvar-rehoming-decisions.md §3; docs/spec-basic-error-handling-s2b-packet.md §3.
 ; every reset through it abandons the running statement (unwind)
 ; z80flow: stack-anchor unwind
-SAVSTK          equ     $F6B1   ; 2 B: SP anchor for the trap unwind (the reference's SAVSTK)
-                                ; Written by run_prog / dispatch_line's direct-exec path before any statement runs; raise_error's trap
-                                ; branch does `ld sp,(SAVSTK)` to drop to a clean run-loop depth before jumping to the handler line, since the
-                                ; trap fires from arbitrary call depth. No cold init: written before read.
 ; --- Re-homing decision (docs/sysvar-rehoming-decisions.md) ---------------------
 ; ERRFLG / ERRLIN are the published ERR / ERL variables, at their published addresses. `ERR` reads $F414, so
 ; POKE &HF414 is visible to it: the cell must be the published one, not a mirror.
 ; Evidence: docs/spec-basic-error-handling.md §5.5.
-ERRFLG          equ     $F414   ; 1 B: last error's MSX ERR code (0 = none yet).
-                                ; Set by raise_error; read by the ERR function.
-ERRLIN          equ     $F6B3   ; 2 B: last error's line number, or 65535 if it
-                                ; happened in direct mode. Set by record_errline; read by the ERL function.
 ; --- `.`, the current-line pseudo-line-number --------------------------------
 ; The line `.` names in LIST / DELETE (and AUTO / RENUM / EDIT). `.` is not crunched: it reaches every statement as
 ; the literal $2E, so it is resolved sub-side in ldr_num, where le_delrange and le_lstrange both read a line number.
@@ -824,36 +768,14 @@ ERRLIN          equ     $F6B3   ; 2 B: last error's line number, or 65535 if it
 ;   (d) RESUME, any form, records the line it is in.
 ; Not writers: RUN, STOP/break, CONT, CLEAR, NEW, the DELETE verb, a direct-mode statement, GOTO, GOSUB, ON ERROR
 ; GOTO, a direct-mode error, a tokenised SAVE. NEW does not reset it: do not add a zero to new_prog.
-DOT             equ     $F6B5   ; 2 B: the line `.` names. Cold value 0 (init).
-                                ; Published address and name.
 ; ONELIN moves when a handler is armed (not only when one fires), unlike ONEFLG / ERRFLG / ERRLIN.
 ; Evidence: docs/spec-basic-oneflg-reset-scope.md.
-ONELIN          equ     $F6B9   ; 2 B: ON ERROR handler line's LINK address (the
-                                ; find_line_bc / GOTOTGT-shaped value, not the token body); 0 = no handler armed. Written by ex_on_error;
-                                ; read by raise_error's trap decision.
-                                ; A handler is disarmed exactly when the variable table is cleared: RUN, NEW, CLEAR (direct-mode and in-run, so
-                                ; MAXFILES too) and every program edit. The zero is in vars_reset (basic/arrays.asm), which all of those funnel
-                                ; through, plus init for cold boot; not clear_vars, which a program edit never reaches.
 ; ONEFLG stores $FF (the reference's value, not 1) inside a handler; its readers test it with `or a`.
-ONEFLG          equ     $F6BB   ; 1 B: $FF = currently inside a handler (no RESUME
-                                ; yet) -- a second error while set is a forced abort with the inner message (real-MSX nested-error semantics,
-                                ; via raise_error_forced / rerr_report).
-                                ; Unlike ONELIN's re-entry hooks, it is also cleared on the way out:
-                                ;   * any abort, run-mode and direct-mode, even while a run is only suspended (fre_abort_low, basic/arrays.asm);
-                                ;   * any run termination: END (ex_end) and running off the end of the program.
-                                ; It is kept across a STOP/Ctrl-STOP suspension, so CONT can resume inside the handler and its RESUME still works;
-                                ; clearing it anywhere that also catches a STOP breaks that.
-                                ; Evidence: probes/basic/basic_probe_error_trap.py.
 ERRRESUME       equ     $F73E   ; 2 B: the erroring statement's CURLINE (link address), captured at trap time
                                 ; Read by the RESUME family. No cold init: the trap writes it before RESUME can read it (ONEFLG=0 guards a
                                 ; premature read via "RESUME without error", ERR 22).
 ERRRESUME_TXT   equ     $F6B7   ; 2 B: the erroring statement's start (stmt_start of SAVTXT);
                                 ; the reference's ERRTXT, the same job (RESUME's text pointer).
-SAVTXT          equ     $F6AF   ; 2 B: the current statement, as MS-BASIC keeps it: the `:` before it (es_sep), or
-                                ; the line before's end byte at a line's start (rp_exec, savtxt_of); a THEN / ELSE clause
-                                ; keeps its IF's. A disk ROM finds the statement's token from it; main's readers step past
-                                ; it (stmt_start). The only source for the erroring statement's start (raise_error fires
-                                ; from arbitrary call depth). No cold init: written before any raise_error reads it.
 ; The event-trap table ZTRAP is the published TRPTBL ($FC4C-$FC99, 78 B, 3 B an entry) in the reference's layout and
 ; bits; C-BIOS's interrupt and keyboard scan raise SPRITE, INTERVAL, STRIG and KEY events in it, BASIC the rest. The
 ; dispatch bookkeeping (TRAPSVC) sits in its unused tail, one contiguous block with it because trap_init zero-fills
@@ -881,14 +803,9 @@ ZTS_STOP        equ     2       ; STOP: bit 1, added to the state (from ON: 3, t
 ZTS_SERVICING   equ     3       ; auto-suspended while its handler runs
 ZTS_STATE_MASK  equ     3       ; bits 1-0
 ZTS_PENDING     equ     $04     ; bit 2 = an event occurred, awaiting dispatch
-INTVAL          equ     $FCA0   ; 2 B, published: the INTERVAL period in frames (ON INTERVAL=n)
-INTCNT          equ     $FCA2   ; 2 B, published: the interrupt's count to the next INTERVAL event; it counts every
-                                ; frame and starts over from INTVAL at 0 (C-BIOS keyint)
 TRAPPEND        equ     $FBD8   ; 1 B = ONGSBF, the published "a trap is pending" cell: 1 = an event came in on an entry that
                                 ; is ON (the BIOS sets it, or BASIC for STOP and at ON / RETURN). Gates the run-loop check_traps;
                                 ; cleared once nothing is firable.
-FNKFLG          equ     $FBCE   ; 10 B, published: FNKFLG(n) = 1 while KEY(n) is ON, else 0 (OFF and
-                                ; STOP). The BIOS scan diverts F-key n while it is non-zero and a program runs; cleared with ONGSBF at RUN.
 TRAPSVC         equ     $FC87   ; 1 B: count of live SERVICING entries == depth of the
                                 ; service stack. Gates ex_return's re-enable hook (0 = no added cost on a normal RETURN).
 ; The service record lives in the control pool (TSP), pushed right after its GOSUB frame so it sits directly below
@@ -937,9 +854,6 @@ CON_LASTROW     equ     23      ; 0-based; CSRY is 1-based, so CSRY max = 24
 ; both states), so KEY ON / KEY OFF write it (sck_on / sck_off, sub/scrstmt.asm) rather than read it; a program
 ; PEEKing $F3DE sees the MSX-correct value. It is a reserved work-area cell, not a new RAM byte.
 ; Evidence: evidence/cnsdfg_probe.py.
-CNSDFG          equ     $F3DE   ; function-key display flag: $FF = shown, 0 = hidden
-TTYPOS          equ     $F661   ; BASIC's 0-based print column (1)
-FNKSWI          equ     $FBCD   ; function-key set shown: 1 = F1..F5 (1)
 ; The two bounds the clamp picks between: 22 with the function-key line painted, 23 without. `LOCATE 0,23` then
 ; `CSRLIN` reads 22 under `KEY ON` and 23 under `KEY OFF`; it clamps rather than raising, the column survives the
 ; clamp, and scrolling honours the same bound. `CON_LASTROW - 1` is the KEY ON value, written out rather than named
@@ -1029,6 +943,9 @@ STRPTR          equ     $FD0E   ; pointer to the [len][bytes] descriptor (2 byte
 PRDEST          equ     $F864   ; PRINT destination: 0=screen, 1=file channel (1)
                                 ; PTRFIL's low byte, the reference's own "output goes to a file" cell (C-BIOS's ISFLIO tests it); the high
                                 ; byte is never written.
+    IF PTRFIL != PRDEST
+                db      PTRFIL_MUST_BE_PRDEST
+    ENDIF
 ; When PRDEST=1, PRDEV selects which sink pchar uses: 0 = disk file (fat_io_putbyte), 1 = LPT printer (LPTOUT),
 ; 2 = CRT screen (CHPUT). Set by PRINT#'s channel classify; read only while PRDEST=1, so its staleness between
 ; statements is harmless. A device channel (LPT:/CRT:) stores FCH_MODES[ch]=LPT_MODE/CRT_MODE and owns no fat.asm
@@ -1064,11 +981,6 @@ GRP_MODE        equ     9       ; FCH_MODES value: OPEN"GRP:" (PRINT# -> the gra
 ; absolute values differ because their string spaces begin in different places). The equ chain below is the
 ; authority for addresses. (docs/sysvar-rehoming-decisions.md §3)
 ; Evidence: tools/ws_shift.py.
-FRETOP          equ     $F69B               ; heap low boundary; heap occupies (2 B)
-                                            ; [FRETOP,C), grows DOWN as strings alloc. Reset to the ceiling C at cold start / NEW / RUN / CLEAR (heap_reset,
-                                            ; str-engine.asm), called from clear_vars and from vars_reset (basic/arrays.asm), so it also runs on a bare relink
-                                            ; (store_line edit / CLOAD without a full clear_vars): the scalar descriptors are wiped by the same call, so nothing
-                                            ; valid can still reference the heap after it runs, and reclaiming it there is correct.
 RVDESC          equ     $F698               ; [len:1][ptr:2] scratch descriptor (3 B)
                                             ; the reference's DSCTMP; TEMPBASE is the temp pool's exclusive top, never a slot. For a value whose body is not
                                             ; in the heap (a token-stream literal / STRSCR): excluded from GC roots by construction (ptr never lands in
@@ -1091,7 +1003,6 @@ STRSCR          equ     LINEBUF             ; = BUF ($F55E): [len][bytes:STRMAX]
 ; reference's: TEMPPT points at the next free slot (TEMPPOOL when empty); a push takes the slot at TEMPPT and
 ; advances it by 3; the newest entry is TEMPPT-3; the GC walks [TEMPPOOL, TEMPPT). Reset at every statement
 ; boundary (exec_stmt) and at cold start.
-TEMPPT          equ     $F678               ; published cursor: next free slot (2 B)
 ; The pool is the published TEMPST: 10 descriptors of 3 B at $F67A..$F697, the same [len][ptr] entry format. The
 ; VG-8020 takes 10 pending temporaries and raises `String formula too complex` at the 11th (nested
 ; `MID$(A$,1)+(...)`), with no limit on flat chains, LEN sums, PRINT items or comparisons; zerobas releases consumed
@@ -1335,7 +1246,6 @@ GFX_PPITCH      equ     $F5B7           ; $F5B7: 1 or 4, live only inside a PAIN
 ; (basic/docs/spec-bload-r.md §4); the line-link layout is MSX2 Technical
 ; Handbook / MSX Assembly Page (allowed), the same provenance as the BIOS and
 ; token constants used elsewhere here.
-TXTTAB          equ     $F676   ; sysvar: pointer to the BASIC text base
 TXTBASE         equ     $8001   ; text base (oracle: TXTTAB value after boot)
 ; --- The page-2 buffer window, $B700..$BFFF (D-LINEMAX §3) ------------------
 ; No buffers live here any more: TOKBUF and LINEBUF moved to page 3 and DETOKBUF
@@ -1483,7 +1393,6 @@ ARY_ERR         equ     $F6F9   ; [tenant return] 0 ok; 1 Subscript-oor; (1 B)
 ; may use".
 ; Source: C-BIOS system variables (BSD 2-clause; address $FC4A), cross-checked
 ; against the MSX2 Technical Handbook work-area appendix / MSX Assembly Page.
-HIMEM           equ     $FC4A   ; highest RAM address BASIC may use (2 bytes)
 ; --- D-HIMRANGE: CLEAR memory-ceiling range-check bounds --------------------
 ; The <memory-top> argument's accepted band, measured identical on the VG-8020 and
 ; the CF-3300 (docs/spec-basic-himdom.md §5/§6). value > CLR_HIMEM_TOP or < $8000
@@ -1506,9 +1415,6 @@ CLR_HIMEM_MARGIN equ    680
 ; USRTAB: the 10 DEF USR vectors (USR0..USR9), 2 bytes each, $F39A..$F3AD.
 ; Source: C-BIOS system variables (BSD 2-clause). On C-BIOS (no BASIC) this is
 ; unused work-area RAM, so DEF USR writing it is safe and observable.
-USRTAB          equ     $F39A   ; 20 B total, 10 USR jump vectors of 2 B each.
-                                ; The total leads: ram_map reads the first width it
-                                ; finds, and "2 bytes each" first would print 2.
 SL_NUM          equ     $F6F2   ; store_line: target line number (2)
 SL_SLOT         equ     $F6F4   ; store_line: insertion slot address (2)
 SL_SIZE         equ     $F6F6   ; store_line: new line size in bytes (2)
@@ -1701,8 +1607,6 @@ DISK_FCB_NAME   equ     DISK_FCB + 1    ; DISK-ONLY: +1..+11: 8.3 name field (11
 ; across slots (basic/fat.asm dskio_calslt). Unambiguous because the machine has
 ; exactly one external AB ROM. DISKSLOT_OK nonzero = a slot was recorded. (PROVENANCE.md §disk-ROM slot capture)
 DISKSLOT        equ     $FB22   ; disk ROM slot id for CALSLT (1)
-PROCNM          equ     $FD89   ; PUBLISHED: a CALL statement's name, 0-terminated, for an expansion ROM (16)
-                                ; the reference's DRVINF+1 (the interface's slot)
 DISKSLOT_OK     equ     $FB21   ; nonzero = DISKSLOT valid (1 B; the disk ROM's drive count once INIT ran)
                                 ; the reference's DRVINF (drive count; every reader tests nonzero)
 ; BSAVE/BLOAD ",S" VRAM select; dead outside a BSAVE/BLOAD. 1 = ",S" was given: the
@@ -1751,6 +1655,9 @@ TSV_END         equ     $F87D   ; tape save: last source-byte address, inclusive
 TSV_CNT         equ     $F5FC   ; tape save: loop counter (1)
                                 ; in BUF
 CAS_WANT        equ     $F866   ; requested 6-char tape name, space-padded (6) -- FILNAM+0
+    IF FILNAM != CAS_WANT
+                db      FILNAM_MUST_BE_CAS_WANT
+    ENDIF
 SCAN_K          equ     CAS_WANT+1 ; SCANR's last SCREEN 2 run (2), FILNAM+1 $F867 as the VG-8020 keeps it
 TSV_NAME        equ     CAS_WANT ; tape save: 6-char filename buffer (space-padded), FILNAM $F866..$F86B
                                 ; Not in BUFTX: fname_expr stages the whole name string at
@@ -2092,10 +1999,6 @@ RL_AUTO         equ     $F732           ; read_line: 1 = AUTO's polling mode (1)
 ; Zeroed on CR ($0D). A lone LF is unmeasured: LF is simply not counted as an
 ; advance here (zero-on-CR-only and zero-on-CR-or-LF agree after CR/LF).
 ; LPTPOS is the reference's cell (C-BIOS's LPTOUT zeroes it on an abort, as the reference).
-LPTPOS          equ     $F415           ; printer head column, 0-based (1)
-PRTFLG          equ     $F416           ; the published "output to the printer" flag: OUTDO
-                                        ; reads it; zerobas's own LPRINT uses
-                                        ; PRDEST / PRDEV and leaves it 0
 
 ; --- Cassette name-match/skip tenant ABI (SUBROM_IDX_CASMATCH, docs/spec-
 ; eviction-g5-space.md): reuses the SAME DISKOP_STATUS RAM cell, ANOTHER
@@ -2126,19 +2029,6 @@ BN_STAT         equ     DISKOP_STATUS   ; tenant -> main: 0 ok / 1 reject (-> CF
 ; published-contract layout, also reserved by C-BIOS, which inits QUETAB at boot
 ; but never drains it). A program that PEEKs MUSICF / QUETAB / a VCB sees
 ; reference-compatible values. The queue packet bytes are own-design.
-QUETAB          equ     $F959   ; 4 x 6-byte ring descriptors (3 voice + 1 RS232)
-QUEUES          equ     $F3F3   ; (2) the queue table's address: QUETAB as the boot leaves it
-VOICAQ          equ     $F975   ; voice-0 packet buffer (128 B)
-VOICBQ          equ     $F9F5   ; voice-1 packet buffer (128 B)
-VOICCQ          equ     $FA75   ; voice-2 packet buffer (128 B)
-VOICEN          equ     $FB38   ; voice currently being parsed (0..2)
-MCLPTR          equ     $FB3C   ; address of the MML string being parsed (source cursor)
-QUEUEN          equ     $FB3E   ; active queue # scratch (0..2)
-MUSICF          equ     $FB3F   ; bitmask: bit v = voice v queue active (SET LAST)
-PLYCNT          equ     $FB40   ; count of PLAY statements parsed, not yet executed
-VCBA            equ     $FB41   ; Voice Control Block, voice 0 (37 B)
-VCBB            equ     $FB66   ; Voice Control Block, voice 1
-VCBC            equ     $FB8B   ; Voice Control Block, voice 2
 VCB_STRIDE      equ     VCBB - VCBA         ; $25 = 37 B between voice blocks
 ; QUETAB per-voice ring descriptor field offsets (base = QUETAB + 6*voice):
 QD_PUT          equ     0       ; put (write) position within the buffer
@@ -2179,14 +2069,6 @@ VCX_ROOM        equ     36      ; free ring bytes left in this window
 ; printed, H.MAIN before every line is read. openMSX's tape autorun waits on both.
 ; Unclaimed (a bare RET) on all four machines.
 ; Evidence: evidence/autorun_cell_probe.out, evidence/autorun_order_probe.out.
-H_READ          equ     $FF07   ; prompt printed ("Ok" / ZB)
-H_STKE          equ     $FEDA   ; BASIC reset its stack (MSX2 TH hook list)
-MEMSIZ          equ     $F672   ; MS-BASIC: top of string space = HIMEM - ((MAXF+1)*267 + 2), kept live (heap_cells) (2)
-STKTOP          equ     $F674   ; MS-BASIC: top of BASIC's stack = MEMSIZ - POOLSIZE = the varceil, kept live (sh_ctl_reset) (2)
-FILTAB          equ     $F860   ; MS-BASIC: file-table pointer = MEMSIZ + 2; its next word (NULBUF) FILTAB + 2*(MAXF+1) + 9, kept live (heap_cells) (4)
-H_RUNC          equ     $FECB   ; BASIC clears its program state: NEW / a typed line / RUN / the cold start
-H_MAIN          equ     $FF0C   ; about to read a line at command level
-H_TIMI          equ     $FD9F   ; timer-interrupt hook, 5-byte inter-slot call area
 ; --- BASIC-extension hooks the DISK ROM claims (D-MKHOOK) -------------------
 ; docs/archive/spec-basic-nodisk.md. On real MSX the main ROM owns the disk keywords' table
 ; and the disk ROM supplies their implementation through these, which is why a
@@ -2194,86 +2076,39 @@ H_TIMI          equ     $FD9F   ; timer-interrupt hook, 5-byte inter-slot call a
 ; Unclaimed, the slot is C-BIOS's `ret` (its hook-area init $C9-fills
 ; $FD9A..$FFE7) and leaves CF as the caller set it, so "CF=0 -> no disk ROM" is a
 ; sound test.
-H_DSKF          equ     $FE12   ; DSKF handler
 H_MKI           equ     $FE30   ; MKI$ handler (disk/kernel-date.asm hk_mki)
 H_MKS           equ     $FE35   ; MKS$ handler
 H_MKD           equ     $FE3A   ; MKD$ handler
-H_CVI           equ     $FE3F   ; CVI handler
-H_CVS           equ     $FE44   ; CVS handler
-H_CVD           equ     $FE49   ; CVD handler
-H_NAME          equ     $FDF9   ; NAME handler
-H_KILL          equ     $FDFE   ; KILL handler
 ; field.asm's three verbs; addresses measured on the CF-3300 by un-claiming each
 ; cell and seeing which verb starts answering ERR 5 (consecutive, 5 apart).
 ; Evidence: evidence/hookid_probe.py.
-H_LSET          equ     $FE21   ; LSET handler
-H_RSET          equ     $FE26   ; RSET handler
 H_FIELD         equ     $FE2B   ; FIELD handler
-H_FILE          equ     $FE7B
 ; GET / PUT's record I/O. $FE80 is the cell the CF-3300's disk ROM claims and its
 ; main ROM enters once per GET / PUT, after its own "File not OPEN" check. Our
 ; contract: A = 0 GET / 1 PUT, C = the channel, FN_RESUME = the cursor past `#n`;
 ; the handler (disk/kernel-chanrand.asm hk_dget) parses `,r` itself, as there.
 ; Evidence: evidence/getputhook_run.out.
-H_DGET          equ     $FE80   ; GET / PUT handler
 ; MS-BASIC's channel hooks, called as BASIC calls them (docs/archive/disk/disk-basic-hooks.md)
-H_NOFO          equ     $FE58   ; OPEN's mode known: C = the mode, A = the file number, HL = the text after `AS n`
-H_NULO          equ     $FE5D   ; open the file at the block HL: A = the drive, E = the mode, FILNAM = the name
-H_NTFL          equ     $FE62   ; close the file at the block HL (= PTRFIL)
-H_INDS          equ     $FE8A   ; the next byte of the input file at the block HL; BASIC pushed HL, DE, BC
-H_BAKU          equ     $FEAD   ; give one byte (C) back to the input file at the block HL
-H_EOF           equ     $FEA3   ; EOF of the file at the block HL, into DAC
 H_LOF           equ     $FE9E   ; LOF of the file at the block HL, into DAC
-H_LOC           equ     $FE99   ; LOC of the file at the block HL, into DAC
-H_FILO          equ     $FE85   ; one byte to the output file at the block HL; BASIC pushed HL, DE, BC, AF (the byte)
-H_PARD          equ     $FEB2   ; a file name's device prefix: HL = the name, A = E = its length
-H_NODE          equ     $FEB7   ; the device of a name without one: A = $FF in, the device out
-H_POSD          equ     $FEBC   ; a name that starts with `*`: a disk ROM goes on at $6F1D, else Bad file name
-H_MERG          equ     $FE67   ; LOAD / RUN / MERGE's name parsed: A = D = the drive, E = 1, HL = the text past it
-H_SAVE          equ     $FE6C   ; SAVE's name parsed: as H_MERG
-H_BINS          equ     $FE71   ; SAVE of the program tokenised, to the file at PTRFIL that NULO opened ($80)
-H_BINL          equ     $FE76   ; a tokenised program from the file at PTRFIL, opened by NULO; never returns
-FILNAM          equ     CAS_WANT ; MS-BASIC: the 11-byte name BASIC parsed (8.3, blank-padded)
-PTRFIL          equ     PRDEST  ; MS-BASIC: the block of the file in use (2), 0 = none
 
-H_DSKO          equ     $FDEF   ; DSKO$ handler -- the CF-3300 claims $FDEF and does
-                                ; NOT claim $FDF4 (un-claiming $FDEF on it flips
-                                ; `DSKO$ 0,0` from ERR 70 to ERR 5; un-claiming
-                                ; $FDF4 changes nothing; docs/archive/disk/expansion-protocol.md
-                                ; section 2). Our disk ROM claims whatever this equate
-                                ; says, so a wrong address would read `ok` on every
-                                ; nodisk side yet leave a foreign disk ROM's DSKO$
-                                ; consulting an unclaimed cell.
-                                ; The other six verb hooks were verified the same way:
-                                ; FILE $FE7B, KILL $FDFE, NAME $FDF9, COPY $FE08,
-                                ; DSKI $FE17, DSKF $FE12.
-H_DSKI          equ     $FE17   ; DSKI$ handler
-H_COPY          equ     $FE08   ; COPY handler (the standard slot)
 ; H_ERRP: the errmsg tenant offers a code it does not host to this cell with A = ERR;
 ; the disk ROM claims it and prints the disk codes (68..70) it hosts, CF=1 when it did.
-H_ERRP          equ     $FEFD   ; error-print hook
-H_ERRO          equ     $FFB1   ; PUBLISHED error hook: called on EVERY
-                                ; error, before ERR is stored, with E = the code; the code
-                                ; is RE-READ from E afterwards, so a hook may rewrite it.
-                                ; RET by default.
 ; NEWKEY ($FBE5): the published MSX key-matrix work area, 11 rows, ACTIVE LOW
 ; (0 = pressed; C-BIOS seeds it $FF at boot). Row 6 bit 0 is SHIFT. The KEY trap
 ; itself needs no hook: the BIOS keyboard scan diverts a trapped function key on
 ; the published cells (docs/concepts/interrupts-and-traps.md).
 ; Evidence: evidence/herro2_run.out.
-NEWKEY          equ     $FBE5   ; key matrix snapshot, 11 B (row 6 bit 0 = SHIFT)
 ; INTFLG / BASROM -- published work-area cells ISCNTC reads.
 ; INTFLG is a latch the keyboard interrupt sets, on both machines: 4 = STOP, 3 =
 ; CTRL-STOP, still set ten frames after the release.
 ; Evidence: evidence/intflg_isr_run6.out.
-INTFLG          equ     $FC9B   ; STOP / CTRL-STOP latch (1)
-OLDKEY          equ     $FBDA   ; the key matrix as of the last scan, 11 B, active low (1)
-PUTPNT          equ     $F3F8   ; the key buffer's put pointer (2)
-GETPNT          equ     $F3FA   ; the key buffer's get pointer (2)
 ; CBIOS_BREAKX / CBIOS_CLS / CBIOS_GICINI / CBIOS_TUPC / CBIOS_TDOWNC / CBIOS_NSETCX: the C-BIOS bodies BASIC calls,
 ; GENERATED from the repacked C-BIOS's symbol table (tools/gen_cbios_abi.py, `make cbios-abi-check`)
+        IFDEF MERGED_BASIC
+                include "basic/cbios-labels.inc"
+        ELSE
                 include "basic/cbios-abi.inc"
-BASROM          equ     $FBB1   ; != 0: a protected ROM BASIC, not breakable (1)
+        ENDIF
 ; PLAY parse defaults (cold-boot seed; TEMPOX==0 is the "not seeded" sentinel,
 ; reliable because C-BIOS zeroes $F380.. at boot):
 PLAY_DEF_OCTAVE equ     4
@@ -2435,11 +2270,11 @@ CAS_HDRNAME     equ     $F871   ; 6-char name read from the current tape header 
 CAS_HDRID       equ     $F877   ; file-type id byte read from the current header (1) -- FILNM2+6
 ; --- Tier-3 CLOAD? verify (Item B): compare a tokenised tape program against the
 ; in-memory program without mutating it; "Verify error" on any difference. With
-; CAS_VERIFY=1 the tokenised reader compares each byte it would store against the
+; CASVFY=1 the tokenised reader compares each byte it would store against the
 ; in-memory program at CLPTR (which walks TXTBASE.. in lock-step, so it is the
 ; comparand cursor), setting the sticky CAS_VMIS on a difference. Tokenised ($D3)
 ; programs only.
-CAS_VERIFY      equ     $F878   ; 1 = CLOAD? compare-mode (no store) (1) -- FILNM2+7
+CASVFY      equ     $F878   ; 1 = CLOAD? compare-mode (no store) (1) -- FILNM2+7
 CAS_VMIS        equ     $F879   ; sticky: 1 = a verify mismatch was seen (1) -- FILNM2+8
 ; --- Cassette ASCII load 256-byte block buffer (cload.asm cal_getbyte) -------
 ; (The cassette ASCII block buffers are gone: tape I/O goes through the channel's own
@@ -2601,7 +2436,6 @@ RL_HL           equ     $FAFE   ; main -> tenant: the write cursor (LINEBUF, or 
 RL_STAT         equ     $F7AB   ; tenant -> main: 0 = Enter, $FF = Ctrl-STOP / Ctrl-C (1)
 RL_ROW0         equ     $FB00   ; the row where input began (1-based; 0 once scrolled off) (1)
 RL_COL0         equ     $FB01   ; the column where input began, after any prompt (1)
-AUTFLG          equ     $F6AA   ; the standard AUTO-mode flag: with it set INLIN reads the line from column 1 (zerobas's BASIC never sets it) (1)
 RL_LAST         equ     $F7AE   ; the logical line's last row at Enter (1)
 RL_KEY          equ     $F7AF   ; main -> tenant: the key CHGET returned (main waits in CHGET, as before) (1)
 ; The MSX ERR code of the LAST DSKIO failure, mapped by dskio_calslt (2 not ready -> 70,
@@ -2737,13 +2571,15 @@ TKOVF           equ     $F7C5   ; tokeniser reject code, 0 = ok (1 B)
 ; addressed on its own (push_lhs_frame, widen_fac_to), so nothing depends on FAC
 ; sitting after FACTYP/TKOVF.
 FAC             equ     $F7F6   ; float accumulator = DAC: value bytes as tokenised (8)
+    IF DAC != FAC
+                db      DAC_MUST_BE_FAC
+    ENDIF
 ; The published accumulator and type byte, as USR machine code sees them
 ; (probes/basic/basic_probe_usr.py): an integer argument at DAC+2..3 with VALTYP 2, a
 ; float as the whole DAC with VALTYP 4/8, HL = DAC and A = VALTYP on entry; the RESULT is
 ; read back from DAC per VALTYP. zerobas's own private `VALTYP` ($E0C8) is a different
 ; variable (numeric vs string), hence the _PUB name.
 ; Evidence: evidence/usrdac_probe.py.
-DAC             equ     FAC     ; published decimal accumulator (FAC lives there)
 VALTYP_PUB      equ     $F663   ; published value type: 2 int / 4 single / 8 double (1)
 ; MS-BASIC's second math-pack operand, where a disk ROM hands one to the math entries
 ; (basic/mathpub.asm). Our float scratch (MUL_PP, FP_OPMODE, WSRC ...) shares these bytes:
@@ -2758,7 +2594,6 @@ MSARG           equ     $F847   ; published ARG (8)
 ; The math aliases on FOUTBUF (SQRT_R, HORNER_CNT, HORNER_PTR) move with it -- the
 ; reference also uses FBUFFR as scratch during SIN. (docs/spec-basic-addr29.md)
 ; Evidence: evidence/fbuffr_probe.py, evidence/fbuffr_run.out.
-FBUFFR          equ     $F7C5   ; published: number-conversion buffer (43 B)
 ; PLAY X (docs/spec-basic-audio-play.md §7.12): the MML tenant's SP at the voice-parse
 ; call, so an error exit from any X nesting depth drops the saved source cursors in one
 ; `ld sp,(nn)`, and depth 0 is "SP is back here".
@@ -2777,8 +2612,6 @@ PLY_XSP         equ     $F82A   ; PLAY X: saved SP at pt_voice's call (2)
 ; Neither the Z flag (a runtime error's unwind returns with incidental flags) nor a plain
 ; CLEAR in the silent exit works: AUTO's and cassette LOAD/MERGE's nested stores cleared it.
 ; Evidence: evidence/okstore_probe.py.
-H_CHRG          equ     $FF48   ; published hook CHRGTR calls first (MSX2 TH hook table)
-H_OUTD          equ     $FEE4   ; published hook OUTDO calls first (MSX2 TH hook table)
 PRMWANT         equ     $F73D   ; nonzero = print the prompt (1)
 FOUTBUF         equ     FBUFFR+1 ; flt_out formatter output scratch (24)
 NUMBUF          equ     FOUTBUF ; PRINT / STR$ / LIST / HEX$: integer-format scratch (8 of its 24 B, 0-term)
@@ -2934,13 +2767,11 @@ ZB_HOST         equ     $FD09   ; (2 B) ZB_HOST_SIG while zerobas BASIC hosts th
                                 ; page-0 entry (MSX2 TH ch.5 sec.7: a ROM's own work cell), written by boot_wa before the cartridge scan
 ZB_HOST_SIG     equ     $425A   ; NOT-A-CELL: "ZB", little-endian
 SUBSLOT2        equ     $FD0B   ; unused: formerly the retired second sub ROM's slot id; no code reads or writes it (1 B)
-GRPHED          equ     $FCA6   ; published: 1 = the previous character was a graphic header (1 B)
 GRP_HDR         equ     GRPHED  ; 1 = a CHR$(1) header is pending on the GRP: channel (the next byte draws
                                 ; glyph byte-64), or held back by OUTDLP for a non-MSX printer. Cleared by OPEN
                                 ; "GRP:"; sub/grpprt.asm and bios_outdlp keep it. One flag, shared with CHPUT's
                                 ; CNVCHR, as on the VG-8020 and CF-3300 (1 B)
                                 ; Evidence: evidence/GRPHDR_run1.out.
-CGPNT           equ     $F91F   ; published: the font's slot (1 B) then address (2 B)
 CLPRIM          equ     $F38C   ; MSX work area: the BIOS's RAM inter-slot call primitive, copied there at boot;
                                 ; page-0 call-backs from the sub ROM into main go through it (14)
 SUB_INT_DELTA   equ     $FD0D   ; self-test tenant result: JIFFY ticks observed under EI (1)
@@ -2952,7 +2783,6 @@ SUB_INT_DELTA   equ     $FD0D   ; self-test tenant result: JIFFY ticks observed 
 ; arbitrary statements between calls, so it cannot reuse transient math scratch. It is the published RNDX+1
 ; (below). Reset to packed(S0) by clear_vars (basic/vars.asm): NEW / CLEAR / RUN and cold boot.
 ; Evidence: evidence/rndx_probe.py.
-RNDX            equ     $F857   ; published 8 B seed; byte 0 reads 00 (1)
 RND_SEED        equ     RNDX+1  ; packed BCD, MSD-first, 7 bytes ($F858..$F85E)
 ; --- Math float pack, slice F3 S3a RAM (repack build only) ------------------
 ; docs/concepts/variables.md.
@@ -2975,8 +2805,6 @@ VS_INT_VAL      equ     $F801   ; var_store_fac (vars.asm): the coerced int16 va
 ; clear_vars at INIT/RUN.
 ; It sits at the published address and uses the references' encoding (a float type code), so
 ; PEEK($F6CA + letter) reads a variable's default type. (docs/spec-basic-deftbl-strcode.md)
-DEFTBL          equ     $F6CA   ; per-letter default-type map, A..Z (26) --
-                                ; the published address ($F6CA..$F6E3)
 ; --- DEFTBL_STR: the DEFtbl's STRING code (namespace P) ----------------------
 ; Two namespaces share these numbers:
 ;   P (published, here)  the DEFTBL's float type code: 2 int / 3 string /
@@ -3096,7 +2924,6 @@ RND_CARRY       equ     MULPROD+18  ; multiply-add loop: running BCD carry, shar
                                 ; start of each) (1)
 RND_K           equ     MULPROD+19  ; output normalisation: count of leading zero digits in the
                                 ; post-advance state (0..14; 14 means S=0, the all-zero guard) (1)
-JIFFY           equ     $FC9E   ; MSX software clock, bumped by the timer ISR (MSX2 TH work area)
 ; Sub-ROM dispatch ABI. The three FRAME ops ride in the DEF FN tenant (sub/deffn.asm, page 0), dispatched
 ; on L: they touch nothing but page-3 RAM. They are op codes a tenant reads, so every build needs them.
 FNF_SAVE        equ $F0     ; L: allocate a pool frame, copy the FN_BASE prefix into it
@@ -3266,7 +3093,6 @@ SUBROM_IDX_PAINT     equ 35     ; paint_tenant (sub/paintbios.asm): the BIOS's P
 ; real MSX2 SUB-ROM, ours is its own (marker "ZB"), and both MSX1 references leave it 0. Our dispatch reads
 ; SUBSLOT. Kept as a documented address (MSX2 TH work-area map).
 ; Evidence: evidence/subsig_probe.out.
-EXBRSA          equ     $FAF8
 
 ; --- D-MSGENC: error-message phrase escapes -- RETIRED BY DT-6 ----------------
 ; The error-message phrase escapes no longer exist: every message is plain text, and only MSGESC_SUB (below)

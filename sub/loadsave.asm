@@ -83,11 +83,11 @@ ls_tenant:                                  ; C = the token (A = the slot id)
 ; A tokenised or ASCII program from disk or tape, then RUN at TOP LEVEL
 ; A tokenised or ASCII program from disk or tape, then RUN at top level. A load that
 ; FAILED has already reported and runs NOTHING. The `,R` tail is accepted and harmless
-; (ls_pcr_load); running is implicit. CAS_VERIFY is cleared here: only the tape reader
+; (ls_pcr_load); running is implicit. CASVFY is cleared here: only the tape reader
 ; reads it, and bare RUN / RUN <line> load nothing.
 ls_run:                                     ; HL on the first non-space byte
                 xor     a
-                ld      (CAS_VERIFY),a      ; RUN"CAS:" is a real load, never verify
+                ld      (CASVFY),a      ; RUN"CAS:" is a real load, never verify
                 call    ls_fname_dev        ; Z = "CAS:" (HL past it), else the disk
                 jr      z,lrn_cas
                 call    ls_fcb_merg         ; DISK_FCB, H.PARD / NODE / MERG; HL resumes in the text
@@ -118,7 +118,7 @@ ls_run_top:                                 ; main's `jp run_prog_top`: a CONTIN
 ls_load:
                 inc     hl                  ; past the LOAD token (main's ex_load)
                 xor     a
-                ld      (CAS_VERIFY),a      ; LOAD is a real load, never CLOAD? verify
+                ld      (CASVFY),a      ; LOAD is a real load, never CLOAD? verify
                 call    ls_fname_dev
                 jr      nz,lld_disk         ; no "CAS:" prefix -> disk (HL restored)
                 ld      ix,p0_cas_capture_cut
@@ -154,14 +154,14 @@ ls_ret:                                     ; main's handler `ret` (bp_ret is on
 ls_cload:
                 inc     hl                  ; past the CLOAD token (main's ex_cload)
                 xor     a
-                ld      (CAS_VERIFY),a      ; default: a real load (not CLOAD?)
+                ld      (CASVFY),a      ; default: a real load (not CLOAD?)
                 ld      ix,p0_skip_spaces
                 call    p1cb
                 cp      PRINT_TOKEN         ; CLOAD? -> compare-mode verify
                 jr      nz,lcl_name
                 inc     hl                  ; past the '?' (PRINT_TOKEN)
                 ld      a,1
-                ld      (CAS_VERIFY),a      ; compare, do not store
+                ld      (CASVFY),a      ; compare, do not store
                 xor     a
                 ld      (CAS_VMIS),a        ; fresh verify (no mismatch yet)
                 ld      ix,p0_skip_spaces

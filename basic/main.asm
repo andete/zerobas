@@ -32,7 +32,7 @@
 ;
 ; Defined before sysvars.inc, which sites the string-engine RAM layout (STRMAX /
 ; STRSCR / the temp ring; see docs/spec-basic-string-engine.md §5).
-BASIC_ORG:      equ     $2B51   ; end of C-BIOS's page 0 plus the repack patches (vdp_bios + 1)
+BASIC_ORG:      equ     $2B5C   ; the end of C-BIOS's page-0 code: past vdp_bios, its 12-byte VDP table
 
 ; SUB_BUILD distinguishes this main-ROM assembly from sub/sub.asm, which shares
 ; several body .inc files with it (bload-body.inc's ,R handoff differs by side).
@@ -40,6 +40,11 @@ SUB_BUILD       equ     0
                 include "basic/sysvars.inc"
                 include "basic/aliases-early.inc"   ; before any use
 
+    IFDEF MERGED_BASIC
+    IF $ > BASIC_ORG
+                db      CBIOS_CODE_RUNS_PAST_BASIC_ORG__MOVE_BASIC_ORG_UP
+    ENDIF
+    ENDIF
                 org     BASIC_ORG
 
 ; --- reclaimed low region (BASIC_ORG-$3FFF) ------------------------------------
@@ -323,6 +328,19 @@ filtab_fill:
 str_heap_oom_error:
                 ld      a,FPERR_STROOM
                 jp      raise_now
+
+; --- ms_todbl (basic/pubent-math.inc's; it sits here for room) -------------------
+    IF BASICINT_PINS
+; $3042: DAC becomes a double by zeroing its last four bytes; VALTYP 8, A = 8. Measured: a single,
+; a double and an integer in DAC alike keep DAC+0..3 and lose DAC+4..7.
+ms_todbl:
+                ld      hl,0
+                ld      (DAC+4),hl
+                ld      (DAC+6),hl
+                ld      a,8
+                ld      (VALTYP_PUB),a
+                ret
+    ENDIF
 
 ; Low-region overflow guard: the tenants must not reach the $4000 header. An
 ; overrun would make the `ds` below negative (pasmo warns and emits nothing), so
