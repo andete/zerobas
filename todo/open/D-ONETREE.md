@@ -51,6 +51,15 @@
         byte-identical. Left for step 4: BASIC assembled alone (basic-reloc, islands.asm's orgs and vector copies,
         split_islands, cbios-abi.inc) until the layout tools read the merged build; check_switch_builds flips the
         switches in that standalone build.
+      📍 2026-12-21, step 4: ✅ the layout tools read the merged build. build_patches writes build/basic-reloc.rom
+        (the merged ROM from BASIC_ORG up), build/basic-reloc.sym (the merged symbol table: every BASIC name, same
+        values, plus C-BIOS's 616 labels) and build/main.asmlog; no tool needed a change for the extra names (battery).
+        asm_warnings takes C-BIOS's own unused names as C-BIOS's. Retired: split_islands.py, the standalone
+        basic-reloc assembly. z80flow's program_zerobas.py: BASIC_ORG / island ranges corrected, and it refuses a build
+        whose BASIC_ORG or pad_font moved. Still standalone: BASIC assembled alone is what the emulator-free unit tests
+        (tests/) run, checked equal to the merged ROM's BASIC; it keeps basic/islands.asm's orgs, cbios-abi.inc /
+        gen_cbios_abi and check_switch_builds' build. Moving the tests onto the merged ROM (real C-BIOS under them)
+        retires those; that is step 5's first part.
       Disk ROM (Joost 2026-12-21, asked whether disk/ moves into cbios/src/disk): *"Disk has been made from scratch
         in zerobas. It makes sense it owns it."* So disk/ stays zerobas's own tree; C-BIOS keeps taking it by tag
         (cbios-disk-rom-N) into its src/disk, and cbios/ here leaves src/disk out.

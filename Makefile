@@ -308,17 +308,14 @@ all: $(DISK_ROM) $(SUB_ROM)
 # phony targets are never anyone else's prerequisite.
 RELOC_ROM := $(BUILD)/basic-reloc.rom
 RELOC_SYM := $(BUILD)/basic-reloc.sym
-RELOC_FULL := $(BUILD)/basic-full.bin
-ISLANDS    := $(BUILD)/basic-islands.bin
-$(RELOC_SYM): $(SRC) $(DEPS) tools/split_islands.py | $(BUILD)
-	$(PASMO) $(PASMOFLAGS) --bin $(SRC) $(RELOC_FULL) $(RELOC_SYM) > $(BUILD)/main.asmlog 2>&1 || { cat $(BUILD)/main.asmlog; exit 1; }
+# The merged main ROM (tools/build_patches.py).
+MAIN_ROM   := $(BUILD)/zerobas-main-eu.rom
+# BASIC's part of the merged main ROM, for the layout tools: build_patches.py writes both files
+# (and build/main.asmlog) with $(MAIN_ROM). No-op followers, the pattern GNU make 3.81 needs.
+$(RELOC_SYM): $(MAIN_ROM)
 	@python3 tools/asm_warnings.py --show main $(BUILD)/main.asmlog
-	python3 tools/split_islands.py $(RELOC_FULL) $(RELOC_ROM) $(ISLANDS)
-# Grouped-target workaround (GNU make 3.81 has no `&:`): $(RELOC_SYM)'s recipe
-# above produces BOTH files; this is a no-op follower, same pattern as the
-# tape sub-make's .ips/.bps pair below.
-$(RELOC_ROM): $(RELOC_SYM)
-	@: # produced by the pasmo run above
+$(RELOC_ROM): $(MAIN_ROM)
+	@: # written by tools/build_patches.py
 
 # --- Resident-ABI import (subrom-mathpack arc, spec §4) ------------------------
 # fp_sqrt (sub/fp_sqrt.asm, the first page-1 tenant) calls back into 9 main-ROM
@@ -726,7 +723,6 @@ diskdep-selftest:
 # CBIOS (an upstream C-BIOS checkout) is still read by the C-BIOS comparison targets below
 # (the CBIOS2_* machines, z80flow's contract diff); the main ROM does not use it.
 CBIOS ?= ~/projects/cbios
-MAIN_ROM   := $(BUILD)/zerobas-main-eu.rom
 CBIOS_SRC  := $(shell git ls-files cbios/src cbios/Makefile 2>/dev/null)
 # Real file rule so `repack-machine` (and every *-acceptance gate that depends on
 # it) rebuilds the merged main ROM when any BASIC or C-BIOS source changes.

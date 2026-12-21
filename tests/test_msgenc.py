@@ -72,12 +72,11 @@ def build():
     if r.returncode != 0:
         sys.stderr.write(r.stdout + r.stderr)
         raise SystemExit("pasmo failed")
-    # The image may start below the BASIC origin (C-BIOS-padding islands); cut
-    # it with the build's own splitter so LOW-based offsets hold.
-    sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(
-        os.path.abspath(__file__))), "tools"))
-    from split_islands import split
-    return split(open(ROM, "rb").read())[0], load_syms(SYM)
+    # The image may start below the BASIC origin (the islands in C-BIOS's padding); keep
+    # BASIC_ORG..$7FFF so LOW-based offsets hold.
+    syms = load_syms(SYM)
+    full = open(ROM, "rb").read()
+    return full[len(full) - (0x8000 - syms["BASIC_ORG"]):], syms
 
 
 def load_syms(path):

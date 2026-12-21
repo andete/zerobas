@@ -176,7 +176,6 @@ main basic/interp.asm unused readyr
 main basic/island-0b18.asm unused BGP_MAPXYC
 main basic/island-0b18.asm unused BGP_RIGHTC
 main basic/island-0b18.asm unused BGP_TDOWNC
-main basic/islands.asm unused cbios_chput_ttypos
 main basic/island-0160.asm unused rn_undefined
 main basic/island-0160.asm unused st_go
 main basic/island-0b18.asm unused sub_isr_main

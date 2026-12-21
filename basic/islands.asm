@@ -11,8 +11,8 @@
 ; In the merged build C-BIOS's source expands each island at its padding site
 ; (cbios/src/main_msx1_eu_basic.asm), so C-BIOS's following `ds` refuses an island
 ; that overruns. Assembled on its own, BASIC places them here at the same
-; addresses, with C-BIOS's vector slots that name BASIC's entries, so the layout
-; tools see the same symbols; tools/split_islands.py cuts these bytes out.
+; addresses, with C-BIOS's vector slots that name BASIC's entries, so the unit
+; tests (tests/) run the same code.
 ; CLEAN-ROOM: original code. The ranges come from the C-BIOS SOURCE -- a
 ; BSD-2 peer implementation this project already patches (cbios-repack/,
 ; docs/allowed-sources.md grade B) -- never from a reference ROM. No disassembly.

@@ -5,9 +5,9 @@
 
 Facts taken from zerobas's source comments / build tool, not inferred:
   * the merged main ROM is build/zerobas-main-eu.rom at $0000; zerobas code is
-    $2781..$7FFF, the cartridge header $4000..$400F is data;
-  * page-0 "islands" of zerobas code inside the C-BIOS image
-    (tools/build_mainrom.py ISLAND_RANGES);
+    BASIC_ORG..$7FFF, the cartridge header $4000..$400F is data;
+  * page-0 "islands" of zerobas code inside C-BIOS's padding (basic/islands.asm):
+    pad_font..$1BBE, $0160..$01FF, $0B18..$0D00;
   * sr_inl0/sr_inl1/sc_inl0/sc_inl1 take ONE inline byte after their call
     (basic/subromcall.asm, D-STUBINL) -- used only to CROSS-CHECK the inference;
   * subrom_call / sc_call and the four inline stubs are the
@@ -21,9 +21,10 @@ from . import annotate, inline, platform_msx
 from .decode import ALLF, REAL
 from .program import FarCall, Opaque, Program, load_pasmo_sym
 
-ZEROBAS_LO, ZEROBAS_HI = 0x2781, 0x7FFF
+ZEROBAS_LO, ZEROBAS_HI = 0x2B5C, 0x7FFF          # BASIC_ORG: build() refuses a build where it moved
 HEADER = (0x4000, 0x400F)
-ISLAND_RANGES = ((0x0160, 0x0200), (0x199C, 0x1BBF), (0x0794, 0x09EE))   # = tools/build_mainrom.py's (repack #51)
+PAD_FONT = 0x1A55                                 # C-BIOS's pad_font: build() refuses if it moved
+ISLAND_RANGES = ((0x0160, 0x0200), (PAD_FONT, 0x1BBF), (0x0B18, 0x0D01))   # basic/islands.asm
 INLINE_STUBS = {"sr_inl0": 1, "sr_inl1": 1, "sc_inl0": 1, "sc_inl1": 1}
 SUBROM_WRAPPERS = ["subrom_call", "sc_call", "sr_slot",
                    "sr_inl0", "sr_inl1", "sc_inl0", "sc_inl1"]
@@ -56,6 +57,11 @@ def build(zerobas_dir, whole_image=False, hooks="practice", with_subroms=True, m
     sym_path = os.path.join(zerobas_dir, "build", "basic-reloc.sym")
     rom = open(rom_path, "rb").read()
     syms = load_pasmo_sym(sym_path)
+    have = dict(syms)
+    for name, want in (("BASIC_ORG", ZEROBAS_LO), ("pad_font", PAD_FONT)):
+        if have.get(name) != want:
+            raise SystemExit(f"program_zerobas: {name} is {have.get(name)!r} in {sym_path}, this adapter says "
+                             f"${want:04X}: update ZEROBAS_LO / ISLAND_RANGES")
     p = Program("zerobas main ROM, whole image" if whole_image else "zerobas main ROM, zerobas code only")
     p.add_image(0x0000, rom, "zerobas-main-eu.rom")
     p.inputs = {"rom": rom_path, "sym": sym_path, "rom_len": len(rom)}
@@ -66,7 +72,7 @@ def build(zerobas_dir, whole_image=False, hooks="practice", with_subroms=True, m
     for name, v in syms:
         byname[name] = v
         if v >= ZEROBAS_LO or (v < ZEROBAS_LO and not name.isupper()):
-            # upper-case names below $2781 are constants or BIOS EQUs; the
+            # upper-case names below BASIC_ORG are constants or BIOS EQUs; the
             # platform names the BIOS entries itself
             p.add_label(v, name)
         if ZEROBAS_LO <= v <= ZEROBAS_HI and not (HEADER[0] <= v <= HEADER[1]):

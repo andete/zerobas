@@ -19,6 +19,7 @@ from __future__ import annotations
 import argparse
 import os
 import re
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -43,7 +44,7 @@ def run(cmd, **kw):
     subprocess.run(omsx_preflight.guarded(cmd), check=True, **kw)
 
 
-def assemble(src: str, out: str, sym: str) -> None:
+def assemble(src: str, out: str, sym: str) -> str:
     """pasmo from the repo root (BASIC's includes are repo-relative), with C-BIOS's include paths.
     An overrun (a negative pad, an address emitted twice) is the fork's error to raise: the gates
     build with it."""
@@ -54,6 +55,7 @@ def assemble(src: str, out: str, sym: str) -> None:
     text = p.stdout + p.stderr
     if p.returncode != 0:
         sys.exit(f"{text}\nbuild_patches: pasmo failed on {src}")
+    return text
 
 
 def basic_org() -> int:
@@ -64,7 +66,9 @@ def basic_org() -> int:
 
 def build_main(out_dir=None):
     """The merged main ROM and its logo ROM -> build/zerobas-main-eu.rom (+ .sym),
-    build/cbios_logo_msx1-repacked.rom.
+    build/cbios_logo_msx1-repacked.rom; and BASIC's part of it for the layout tools:
+    build/basic-reloc.rom (the ROM from BASIC_ORG up), build/basic-reloc.sym (the merged symbol
+    table: BASIC's names plus C-BIOS's) and build/main.asmlog (pasmo's warnings).
 
     `out_dir` redirects EVERY output under one directory, so a side build never writes build/ (which
     races a parallel gate battery) and never rewrites a tracked file."""
@@ -77,7 +81,13 @@ def build_main(out_dir=None):
     # C-BIOS's generated version line (derived/asm/version.asm, from cbios/version.txt).
     run(["make", "-s", "-C", CBIOS, os.path.join("derived", "asm", "version.asm")])
     print("assembling C-BIOS with BASIC merged in...")
-    assemble(os.path.join("cbios", "src", "main_msx1_eu_basic.asm"), merged, sym)
+    log = assemble(os.path.join("cbios", "src", "main_msx1_eu_basic.asm"), merged, sym)
+    org = basic_org()
+    with open(os.path.join(build, "basic-reloc.rom"), "wb") as fh:
+        fh.write(open(merged, "rb").read()[org:])
+    shutil.copyfile(sym, os.path.join(build, "basic-reloc.sym"))
+    with open(os.path.join(build, "main.asmlog"), "w") as fh:
+        fh.write(log)
     with tempfile.TemporaryDirectory() as work:
         assemble(os.path.join("cbios", "src", "logo_msx1_basic.asm"), logo,
                  os.path.join(work, "logo.sym"))
@@ -86,12 +96,13 @@ def build_main(out_dir=None):
     # (out_dir) only checks, so it never writes a tracked file.
     run([PY, os.path.join(TOOLS, "gen_cbios_abi.py"), "--sym", sym] + (["--check"] if out_dir else []))
 
+    # BASIC assembled on its own is what the emulator-free unit tests (tests/) run; it must stay the
+    # merged ROM's BASIC.
     print("checking BASIC assembled on its own against the merged ROM...")
     with tempfile.TemporaryDirectory() as work:
         full = os.path.join(work, "basic-full.bin")
         run([PASMO, *PASMOFLAGS, "--bin", os.path.join(REPO, "basic", "main.asm"), full])
         alone = open(full, "rb").read()
-        org = basic_org()
         reloc = alone[len(alone) - (0x8000 - org):]
         if reloc != open(merged, "rb").read()[org:]:
             sys.exit(f"build_patches: BASIC assembled on its own differs from the merged ROM's "

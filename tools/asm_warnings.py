@@ -17,7 +17,8 @@ A warning's key is (image, file as pasmo prints it, kind, symbol): `unused` for 
 other warning (e.g. "looks like a non existent instruction") has no key and can never be accepted. Unused symbols in
 the GENERATED import tables are accepted by file: an import table lists more than one image uses. So is an unused
 EQU defined in an .inc file (Joost 2026-12-09): a shared include defines names for every image that reads it, and one
-image not using a name is no finding; C-BIOS's definition files (CBIOS_DEFS) count as such includes. A label or a `ds` in an .inc still needs its entry.
+image not using a name is no finding; C-BIOS's definition files (CBIOS_DEFS) count as such includes, and C-BIOS's
+own sources' unused names are C-BIOS's (cbios_own). A label or a `ds` in an .inc still needs its entry.
 """
 import os
 import re
@@ -50,9 +51,15 @@ def inc_equs(image, f):
     return set()
 
 
+def cbios_own(f):
+    """a C-BIOS source as pasmo names it inside the merged build: a bare file name (zerobas's carry their
+    directory, basic/x.asm) of a file in cbios/src. Its unused names are C-BIOS's, as in C-BIOS's own build."""
+    return "/" not in f and os.path.isfile(os.path.join(ROOT, "cbios", "src", f))
+
+
 def auto_ok(k):
-    """an unused-name warning nobody has to list: a generated import table's, or an .inc file's EQU"""
-    return k[2] == "unused" and (k[1] in GENERATED or k[3] in inc_equs(k[0], k[1]))
+    """an unused-name warning nobody has to list: a generated import table's, an .inc file's EQU, or C-BIOS's own"""
+    return k[2] == "unused" and (k[1] in GENERATED or k[3] in inc_equs(k[0], k[1]) or cbios_own(k[1]))
 
 
 PASS3 = re.compile(r"^WARNING: Switching to 3 pass mode on line \d+ of file (\S+)$")
