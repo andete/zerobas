@@ -171,10 +171,11 @@ ROWS = {
     # CF-3300.
     "cf3300nb": ("National_CF-3300", "zerobas_CBIOS_MSX1_EU_DISK"),
     # D-MSX2SPEC (Joost 2026-11-23): the MSX2 / MSX2+ references -- openMSX's generic machines -- against C-BIOS's
-    # MSX2 / MSX2+ builds from cbios/ (`make machines`). Only on request.
-    "msx2eu": ("Philips_NMS_8250", "zerobas_CBIOS_MSX2_EU"),
-    "msx2jp": ("Sony_HB-F900", "zerobas_CBIOS_MSX2_JP"),
-    "msx2p": ("Panasonic_FS-A1WSX", "zerobas_CBIOS_MSX2+_JP"),
+    # MSX2 / MSX2+ builds from cbios/ with zerobas's disk ROM, as the references have a drive (Joost 2026-12-21;
+    # `make machines`). Gated by msx2stage-acceptance.
+    "msx2eu": ("Philips_NMS_8250", "zerobas_CBIOS_MSX2_EU_DISK"),
+    "msx2jp": ("Sony_HB-F900", "zerobas_CBIOS_MSX2_JP_DISK"),
+    "msx2p": ("Panasonic_FS-A1WSX", "zerobas_CBIOS_MSX2+_JP_DISK"),
     # D-TRSPEC (2026-11-23): the turbo R. C-BIOS has no turbo R build, so the second machine is the OTHER turbo R
     # reference: the row's diff is a reference-vs-reference comparison (FS-A1GT = "ref", FS-A1ST = "ours").
     "turbor": ("Panasonic_FS-A1GT", "Panasonic_FS-A1ST"),

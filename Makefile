@@ -1617,6 +1617,14 @@ initslot-acceptance: machines
 biosl-acceptance: machines
 	python3 -u probes/bios/biosl_run.py --all
 
+# msx2stage-acceptance (D-MSX2STAGE): every MSX2 spec probe on the NMS 8250, HB-F900 and FS-A1WSX against C-BIOS
+# built from cbios/ (zerobas_CBIOS_MSX2_*_DISK, with zerobas's disk ROM), each row's state (SAME / DIFFERS / no reading)
+# pinned in tests/msx2stage-pin.txt. A fix in cbios/src turns its rows SAME: move them with `--update` in the same
+# commit. References replay from tests/recorded/; ~20 s.
+msx2stage-acceptance: machines
+	python3 probes/bios/msx2stage_acceptance.py --selftest
+	python3 probes/bios/msx2stage_acceptance.py $(if $(ONLY),--only '$(ONLY)',)
+
 ctllim-acceptance: machines
 	python3 probes/basic/basic_probe_ctllim.py --gate \
 	        --zb-machine $(MACHINE_DISK) $(if $(ONLY),--only '$(ONLY)',)

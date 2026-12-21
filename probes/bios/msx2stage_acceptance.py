@@ -1,0 +1,176 @@
+#!/usr/bin/env python3
+# Copyright (c) 2026 Joost Yervante Damad
+# SPDX-License-Identifier: BSD-2-Clause
+# CLEAN-ROOM: runs our own probe cartridges on the references and on C-BIOS built from this tree; compares the
+# capture bytes the probes write to RAM. No reference ROM byte is read.
+"""msx2stage-acceptance: C-BIOS's MSX2 / MSX2+ BIOS calls against the references, pinned (D-MSX2STAGE).
+
+Every MSX2 spec probe (probes/bios/spec/x*.asm whose header names a docs/msx2/ page) runs through
+probes/bios/biosl_run.py on its three rows: msx2eu (Philips NMS 8250 vs zerobas_CBIOS_MSX2_EU_DISK), msx2jp (Sony
+HB-F900 vs zerobas_CBIOS_MSX2_JP_DISK) and msx2p (Panasonic FS-A1WSX vs zerobas_CBIOS_MSX2+_JP_DISK): each
+reference has a drive, so each staging machine carries zerobas's disk ROM. The staging machines run
+C-BIOS built from cbios/, so a fix there is measured here in the same commit.
+
+Each (probe, row) has one state:
+  SAME              every capture byte agrees (allowlisted bytes excused)
+  DIFFERS           some capture byte differs: an open item of D-CBIOSMSX2FIX
+  OURS-NO-READING   the probe never finished on C-BIOS (a hang or a crash: also an open item)
+  REF-NO-READING    the probe never finished on the reference (the probe does not apply there)
+The states are pinned in tests/msx2stage-pin.txt. A row whose state changes turns the gate RED: SAME -> anything
+is a regression; anything -> SAME is a fix landing, to be moved into the pin (--update) in the commit that made
+it. Byte counts are not pinned: some probes read the time of day.
+
+    python3 probes/bios/msx2stage_acceptance.py [--update] [--only PROBE[,PROBE...]] [--jobs N]
+
+Exit: 0 every row as pinned; 1 a row changed; 2 an instrument fault (a probe printed no verdict for a row).
+"""
+from __future__ import annotations
+
+import argparse
+import concurrent.futures
+import os
+import re
+import subprocess
+import sys
+
+REPO = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+SPEC = os.path.join(REPO, "probes", "bios", "spec")
+PIN = os.path.join(REPO, "tests", "msx2stage-pin.txt")
+ROWS = ("msx2eu", "msx2jp", "msx2p")
+# probes that need a harness of their own around biosl_run (a prepared disk image), so they are run by it
+OWN_HARNESS = {"xsubbltd": "needs the disk image evidence/xsubbltd.py builds"}
+STATES = ("SAME", "DIFFERS", "OURS-NO-READING", "REF-NO-READING")
+
+
+def probes() -> list[str]:
+    out = []
+    for f in sorted(os.listdir(SPEC)):
+        if not f.endswith(".asm") or f[:-4] in OWN_HARNESS:
+            continue
+        head = open(os.path.join(SPEC, f), encoding="utf-8", errors="replace").read(4000)
+        if "docs/msx2/" in head:
+            out.append(f[:-4])
+    return out
+
+
+def verdicts(text: str) -> dict[str, str]:
+    """the state of each row from one biosl_run output"""
+    out = {}
+    for block in re.split(r"^(?====== probes/)", text, flags=re.M):
+        m = re.match(r"===== \S+ (\w+): ", block)
+        if not m or m.group(1) not in ROWS:
+            continue
+        nr = re.search(r"NO READING: DONE never set on ([^(]+)\(", block)
+        if nr:
+            sides = {s.strip() for s in nr.group(1).split(",")}
+            out[m.group(1)] = "REF-NO-READING" if "ref" in sides else "OURS-NO-READING"
+        elif re.search(r"^  DIFF \(", block, re.M):
+            out[m.group(1)] = "DIFFERS"
+        elif re.search(r"^  SAME \(", block, re.M):
+            out[m.group(1)] = "SAME"
+    return out
+
+
+def run(probe: str) -> tuple[str, dict[str, str], str]:
+    env = dict(os.environ)
+    # references come from tests/recorded/ (biosl_run's recorded answers); C-BIOS is measured on every run
+    env.setdefault("ZEROBAS_RECORDED", "replay")
+    env.setdefault("ZEROBAS_REFCACHE", "refs")
+    p = subprocess.run([sys.executable, "-u", os.path.join(REPO, "probes", "bios", "biosl_run.py"),
+                        f"probes/bios/spec/{probe}.asm", "--row", "msx2all"],
+                       cwd=REPO, env=env, capture_output=True, text=True, timeout=900)
+    return probe, verdicts(p.stdout + p.stderr), p.stdout + p.stderr
+
+
+def read_pin() -> dict[tuple[str, str], str]:
+    pin = {}
+    if os.path.exists(PIN):
+        for ln in open(PIN, encoding="utf-8"):
+            ln = ln.split("#", 1)[0].strip()
+            if ln:
+                probe, row, state = ln.split()
+                pin[(probe, row)] = state
+    return pin
+
+
+def write_pin(got: dict[tuple[str, str], str]) -> None:
+    with open(PIN, "w", encoding="utf-8") as f:
+        f.write("# msx2stage-acceptance's pin (probes/bios/msx2stage_acceptance.py --update): the state of every MSX2\n"
+                "# spec probe on each row. DIFFERS / OURS-NO-READING rows are D-CBIOSMSX2FIX's open list.\n")
+        for (probe, row), state in sorted(got.items()):
+            f.write(f"{probe} {row} {state}\n")
+
+
+def selftest() -> int:
+    sample = ("===== probes/bios/spec/xa.asm msx2eu: A vs B =====\n  SAME (2 allowlisted)\n"
+              "===== probes/bios/spec/xa.asm msx2jp: A vs B =====\n  DIFF (3 unexcused byte(s)):\n"
+              "===== probes/bios/spec/xa.asm msx2p: A vs B =====\n  NO READING: DONE never set on ours (ref 165, ours 0)\n"
+              "  DIFF (30 unexcused byte(s)):\n===== biosl: NO READING =====\n")
+    got = verdicts(sample)
+    want = {"msx2eu": "SAME", "msx2jp": "DIFFERS", "msx2p": "OURS-NO-READING"}
+    ref = verdicts("===== probes/bios/spec/xa.asm msx2eu: A vs B =====\n"
+                   "  NO READING: DONE never set on ref (ref 0, ours 165)\n")
+    ok = got == want and ref == {"msx2eu": "REF-NO-READING"}
+    print(f"msx2stage selftest: {'PASS' if ok else 'FAIL'} {got} {ref}")
+    return 0 if ok else 1
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--update", action="store_true", help="write the measured states as the new pin")
+    ap.add_argument("--only", help="comma-separated probe names (e.g. xclk,xmode)")
+    ap.add_argument("--jobs", type=int, default=4)
+    ap.add_argument("--selftest", action="store_true")
+    a = ap.parse_args()
+    if a.selftest:
+        return selftest()
+    todo = probes()
+    if a.only:
+        want = set(a.only.split(","))
+        unknown = want - set(todo)
+        if unknown:
+            ap.error(f"not an MSX2 spec probe here: {', '.join(sorted(unknown))}")
+        todo = [p for p in todo if p in want]
+
+    got: dict[tuple[str, str], str] = {}
+    faults = []
+    with concurrent.futures.ThreadPoolExecutor(max_workers=a.jobs) as pool:
+        for probe, v, out in pool.map(run, todo):
+            for row in ROWS:
+                if row in v:
+                    got[(probe, row)] = v[row]
+                else:
+                    faults.append(f"{probe} {row}: no verdict\n" + "\n".join("    | " + ln for ln in out.splitlines()[-8:]))
+
+    pin = read_pin()
+    if a.update:
+        if faults:
+            print("\n".join(faults))
+            print("msx2stage: INSTRUMENT FAULT -- not writing a pin with holes")
+            return 2
+        merged = dict(pin) if a.only else {}
+        merged.update(got)
+        write_pin(merged)
+        print(f"msx2stage: pin written, {len(merged)} rows")
+        return 0
+
+    changed = []
+    for key, state in sorted(got.items()):
+        was = pin.get(key)
+        if was != state:
+            kind = ("FIXED (move it in the pin: --update)" if state == "SAME" else
+                    "REGRESSION" if was == "SAME" else "NEW ROW" if was is None else "CHANGED")
+            changed.append(f"  {key[0]} {key[1]}: pinned {was}, now {state} -- {kind}")
+    count = {s: sum(1 for v in got.values() if v == s) for s in STATES}
+    print(f"msx2stage: {len(got)} rows -- " + ", ".join(f"{n} {s}" for s, n in count.items()))
+    if faults:
+        print("\n".join(faults))
+    if changed:
+        print("\n".join(changed))
+    verdict = 2 if faults else 1 if changed else 0
+    print(f"msx2stage: {('GREEN -- every row as pinned', 'RED -- a row changed', 'INSTRUMENT FAULT')[verdict]}")
+    return verdict
+
+
+if __name__ == "__main__":
+    sys.exit(main())

@@ -1,4 +1,4 @@
-- [ ] **D-MSX2STAGE — Split the build so zerobas can stage C-BIOS's MSX2 / MSX2+ / turbo R BIOS-call fixes**
+- [x] **D-MSX2STAGE — Split the build so zerobas can stage C-BIOS's MSX2 / MSX2+ / turbo R BIOS-call fixes**
       🎚️ TIER 1 — Joost 2026-12-03: the second of his two next big targets, after D-FOREIGNBASIC.
       🤖 **AUTONOMOUS** — after D-ONETREE (Joost 2026-12-21: the single source tree first). Joost 2026-12-21: *"the next focus should be the build change (how we
         integrate C-BIOS) and then test and complete the msx2 and higher bios calls"*. Answers to the design's §4:
@@ -29,3 +29,9 @@
         What remains: rewrite the spec for that, point biosl_run's msx2 rows at the staging machines (done: msx2eu /
         msx2jp / msx2p now name zerobas_CBIOS_MSX2_EU / _MSX2_JP / _MSX2+_JP), a pinned `msx2stage-acceptance`, and
         the §4 questions that still apply.
+      ✅ **DONE 2026-12-21:** [docs/spec-msx2stage.md](../../docs/spec-msx2stage.md) rewritten for the single tree;
+        biosl_run's msx2eu / msx2jp / msx2p rows run on zerobas_CBIOS_MSX2_EU_DISK / _MSX2_JP_DISK / _MSX2+_JP_DISK
+        (answer 3: with the disk ROM); `make msx2stage-acceptance` pins every MSX2 spec probe's state on the three
+        rows (tests/msx2stage-pin.txt: 9 SAME, 174 DIFFERS, 4 OURS-NO-READING, 5 REF-NO-READING), references
+        recorded in tests/recorded/biosl_run.json, in CI (answer 4). The fixes: D-CBIOSMSX2FIX. Turbo R (answer 5):
+        D-CBIOSTURBOR.

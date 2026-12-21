@@ -1,69 +1,42 @@
 # Spec — staging C-BIOS's MSX2 / MSX2+ BIOS-call fixes in zerobas (D-MSX2STAGE)
 
-**Status: SUPERSEDED in its build half, to be rewritten under [D-MSX2STAGE](../todo/open/D-MSX2STAGE.md).** Since
-the single tree ([docs/variants.md](variants.md)), zerobas builds every C-BIOS main ROM, MSX2 and MSX2+ included, from
-its own cbios/ and installs each as `zerobas_CBIOS_<GEN>_<REGION>[_DISK]` (`make machines`): §2's steps 1-4 (a
-generation parameter, patch directories, a pinned worktree, `--from-build`) are no longer needed, and the tools §1
-names are gone. A fix to C-BIOS is an edit under cbios/src/. The measurement half (§2 steps 5-6, the open questions)
-still stands.
+**Status: BUILT (2026-12-21).** Joost, 2026-12-03: *"the prime goal is be able to use zerobas as a staging area for
+fixes for the msx2 and higher bios calls, basic comes later."* No zerobas BASIC runs on these machines.
 
-Joost, 2026-12-03: *"the prime goal is be able to use zerobas as a staging area for fixes for the msx2 and higher
-bios calls, basic comes later."* So this page designs a build that produces **C-BIOS's own MSX2 / MSX2+ ROMs with
-zerobas's patches applied**, as openMSX machines the existing MSX2 spec rows can measure. No zerobas BASIC runs on
-them yet.
+## 1. The staging area
 
-## 1. What exists
+- **The source.** zerobas holds one copy of C-BIOS's source, [cbios/](../cbios/) (based on 0.35, cbios/UPSTREAM).
+  A fix to an MSX2 / MSX2+ BIOS call is an edit under `cbios/src/`.
+- **The machines.** `make machines` builds every C-BIOS main ROM from that copy and installs each as
+  `zerobas_CBIOS_<GEN>_<REGION>[_DISK]` ([variants.md](variants.md)). The rows below use `zerobas_CBIOS_MSX2_EU_DISK`,
+  `zerobas_CBIOS_MSX2_JP_DISK` and `zerobas_CBIOS_MSX2+_JP_DISK`: each reference has a drive, so each staging
+  machine carries zerobas's disk ROM (Joost 2026-12-21).
+- **The measurements.** The MSX2 spec probes (`probes/bios/spec/x*.asm` whose header names a [docs/msx2/](msx2/index.md)
+  page) run through `probes/bios/biosl_run.py --row msx2eu|msx2jp|msx2p`: the Philips NMS 8250, the Sony HB-F900 and
+  the Panasonic FS-A1WSX against the matching staging machine, capture byte by capture byte.
+- **The gate.** `make msx2stage-acceptance` ([probes/bios/msx2stage_acceptance.py](../probes/bios/msx2stage_acceptance.py))
+  runs every such probe on its three rows and compares each row's state with
+  [tests/msx2stage-pin.txt](../tests/msx2stage-pin.txt): SAME, DIFFERS, OURS-NO-READING (the probe never finished on
+  C-BIOS) or REF-NO-READING (it never finished on the reference). A changed state turns it red: SAME to anything
+  else is a regression; anything to SAME is a fix landing, moved into the pin with `--update` in the commit that
+  made it. Byte counts are not pinned (some probes read the time of day). The references replay from
+  tests/recorded/biosl_run.json; the gate takes about 20 s and runs in CI. `xsubbltd` needs a disk image its own
+  harness builds, so it stays outside.
+- **The work list.** Every DIFFERS / OURS-NO-READING row is an open item of
+  [D-CBIOSMSX2FIX](../todo/open/D-CBIOSMSX2FIX.md); each row's docs/msx2 page says what differs.
 
-- **MSX1 repack.** `tools/build_repacked_cbios.py` applies `cbios-repack/*.patch` to the pinned C-BIOS commit
-  (`c0c0b31`) in a throwaway worktree. It builds `cbios_main_msx1_eu.rom`, checks both sha1 pins, and copies the
-  ROM and its symbol table. `tools/build_mainrom.py` then splices BASIC and the tape into it. No C-BIOS byte
-  lived in the repository then.
-- **MSX2 / MSX2+ machines from a checkout.** `tools/install_cbios_msx2.py --cbios <checkout> --tag T` copies
-  openMSX's bundled C-BIOS machine configs and points them at a checkout's `derived/bin` ROMs, under the name
-  `CBIOS2_<T>_<VARIANT>`.
-- **The measurements.** `probes/bios/biosl_run.py --row msx2eu|msx2jp|msx2p|msx2all` runs the BIOS-call rows
-  against the Philips NMS 8250, the Sony HB-F900 and the Panasonic FS-A1WSX. The rows' pages are
-  [docs/msx2/](msx2/index.md).
-- **The work list.** [todo/open/D-CBIOSMSX2FIX.md](../todo/open/D-CBIOSMSX2FIX.md) lists every wrong result.
-  Examples: REDCLK's block selection, the TRIGHT / TLEFTC / DSPFNK / DOGRPH / SCANR / SCANL no-ops, CHGCLR's
-  masks, WRTVDP's register copies, SETPAG, and SCREEN 2 drawn as multicolour.
-- **The precedent.** The MSX1 fixes were staged exactly this way: a patch in `cbios-repack/`, the result measured
-  against the VG-8020 and CF-3300, then offered to C-BIOS. C-BIOS took every MSX1 behaviour fix by c0c0b31.
-  `callf-frame.patch` (D-CBIOSCALLF) is the one still carried.
+## 2. The state on 2026-12-21
 
-## 2. The split
+192 rows (64 probes x 3): 9 SAME, 174 DIFFERS, 4 OURS-NO-READING (`xf4reset` on all three, `xmode2` on MSX2 EU),
+5 REF-NO-READING (`xchkslz0` / `xchkslzd` / `xrdres` on some references: to be looked at, the probe or the row).
 
-1. **A generation parameter, `GEN`**, defaulting to `msx1`. `make` with no `GEN` builds exactly today's images; a
-   gate checks their sha1s.
-2. **One patch directory per generation:** `cbios-repack/` stays MSX1, and `cbios-repack/msx2/` holds the MSX2 /
-   MSX2+ patches. The MSX2+ ROMs share most sources with MSX2 (the sub ROM's bodies), so a fix to a shared body is
-   one patch serving both. A patch that only one generation needs is named for it.
-3. **`build_repacked_cbios.py --gen msx2`** builds, in the same pinned worktree, the MSX2 EU / MSX2 JP / MSX2+ JP
-   main and sub ROMs (the set `install_cbios_msx2.py` already knows), with `cbios-repack/msx2/*.patch` applied.
-   It pins each ROM's sha1 as the MSX1 build does. Output: `build/msx2/<variant>/{main,sub,...}.rom`.
-4. **`install_cbios_msx2.py --from-build build/msx2 --tag ZB`** installs them as `CBIOS2_ZB_<VARIANT>`. This is the
-   same config surgery as today, with the ROM source being the patched build instead of a checkout.
-5. **`biosl_run.py` gains rows `zbmsx2eu` / `zbmsx2jp` / `zbmsx2p`**: the same references against
-   `CBIOS2_ZB_*`. A fix is done when its row turns SAME. Today's `msx2*` rows stay, measuring the unpatched
-   checkout, so each patch's effect is a before / after pair.
-6. **A gate, `msx2stage-acceptance`.** It runs the `zbmsx2*` rows, scored against a pin of the rows that agree.
-   A row that newly agrees turns it red until the pin is updated, as `foreignbasic-acceptance` does with its
-   OPEN set. Then the list in D-CBIOSMSX2FIX shrinks visibly.
+## 3. The order
 
-Turbo R: C-BIOS has no turbo R build (its machine configs stop at MSX2+; `install_cbios_msx2.py` lists no turbo R
-variant). D-TRSPEC measures the turbo R calls against the Panasonic FS-A1GT. Their fixes would need a C-BIOS
-turbo R target first, so they are question 5 below, not part of the first build.
-
-## 3. The order, once approved
-
-1. The parameter and the MSX1 identity check, with no behaviour change.
-2. `--gen msx2` builds with an EMPTY `cbios-repack/msx2/`. Its sha1s must equal the stock checkout's build at the
-   pin: an empty patch set is an identity.
-3. The ZB machines and rows. With no patches they must read exactly as today's `msx2*` rows: a row that differs
-   is an instrument fault.
-4. The first fix: the smallest row in D-CBIOSMSX2FIX (a no-op call, e.g. TRIGHT). Patch, re-measure, gate.
-5. Then the list, one patch per fix, each offered to C-BIOS when it is SAME on all three references. Per the
-   inbox HOLD, the C-BIOS session does not start on these first.
+1. One fix at a time, smallest first (a no-op call such as TRIGHT): edit `cbios/src`, `make machines`, run the gate
+   (`make msx2stage-acceptance ONLY=<probe>`), move the rows that turn SAME into the pin, commit.
+2. A fix is offered to C-BIOS when its rows are SAME on all three references (zerobas is C-BIOS's staging area;
+   the hand-off is Joost's).
+3. Turbo R alongside (answer 5 below): C-BIOS has no turbo R build yet, so it starts with one.
 
 ## 4. Questions for Joost
 
