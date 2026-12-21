@@ -61,7 +61,9 @@ def prog_f(addr, a=0, bc=0x1122, de=0x3344, hl=0x5566, before="", after=""):
 def code(table, strtms=True, voices=(0,), plycnt=None, musicf=None):
     # the table is PUTQ'd onto each queue in `voices` in turn; voices B / C get only
     # the table's last byte (the FF end marker) when listed as -1 / -2
-    c, tbl = [], 0xD000 + 96
+    # ei / halt first: the code then starts right after an interrupt and is done long before
+    # the next, so no interrupt (and no music-player step) falls between STRTMS and the reads
+    c, tbl = [0xFB, 0x76], 0xD000 + 96
     for v in voices:
         q, t, n = (v, tbl, len(table)) if v >= 0 else (-v, tbl + len(table) - 1, 1)
         lp = len(c) + 5

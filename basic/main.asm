@@ -32,7 +32,7 @@
 ;
 ; Defined before sysvars.inc, which sites the string-engine RAM layout (STRMAX /
 ; STRSCR / the temp ring; see docs/spec-basic-string-engine.md §5).
-BASIC_ORG:      equ     $2B4F   ; end of C-BIOS's page 0 plus the repack patches (vdp_bios + 1)
+BASIC_ORG:      equ     $2B51   ; end of C-BIOS's page 0 plus the repack patches (vdp_bios + 1)
 
 ; SUB_BUILD distinguishes this main-ROM assembly from sub/sub.asm, which shares
 ; several body .inc files with it (bload-body.inc's ,R handoff differs by side).

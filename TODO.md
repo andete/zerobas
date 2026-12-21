@@ -6,7 +6,7 @@ technical rulings) are in [docs/roadmap.md](docs/roadmap.md); the history in [to
 archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `python3 tools/todo_items.py --new` /
 `--close`; cite an item by its file, never by a line of this page.
 
-## Open (181)
+## Open (179)
 
 ### TIER 1 (18)
 
@@ -39,13 +39,12 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 
 - [ ] **D-DOSSHAREISR — Could zerobas-dos use the disk ROM's $0038 handler instead of its own?** -> [D-DOSSHAREISR](todo/open/D-DOSSHAREISR.md) <!-- item:open/D-DOSSHAREISR -->
 
-### TIER 4 (8)
+### TIER 4 (7)
 
 - [ ] **Compare RAM usage against the reference, cell by cell, over the whole RAM map** -> [X-COMPARE-RAM-USAGE-AGAINST-THE-REFERENCE](todo/open/X-COMPARE-RAM-USAGE-AGAINST-THE-REFERENCE.md) <!-- item:open/X-COMPARE-RAM-USAGE-AGAINST-THE-REFERENCE -->
 - [ ] **D-BOOTCELLS — After power-on, FRETOP and about 20 more system cells differ from the VG-8020's** -> [D-BOOTCELLS](todo/open/D-BOOTCELLS.md) <!-- item:open/D-BOOTCELLS -->
 - [ ] **D-OWNCELLS — zerobas keeps 29 bytes of its state in bytes MSX1 leaves undefined; references read 0** -> [D-OWNCELLS](todo/open/D-OWNCELLS.md) <!-- item:open/D-OWNCELLS -->
 - [ ] **D-RAMATLAS — A generated, measured atlas of high RAM ($D000-$FFFF): who claims and writes each range** -> [D-RAMATLAS](todo/open/D-RAMATLAS.md) <!-- item:open/D-RAMATLAS -->
-- [ ] **D-CBIOS033PIN — Move the C-BIOS pin from c0c0b31 (prepare-0.33) to the 0.33 release (980fd2c)** -> [D-CBIOS033PIN](todo/open/D-CBIOS033PIN.md) <!-- item:open/D-CBIOS033PIN -->
 - [ ] **D-STRPTRDAC — The reference keeps the current string result at DAC+2; zerobas keeps STRPTR apart** -> [D-STRPTRDAC](todo/open/D-STRPTRDAC.md) <!-- item:open/D-STRPTRDAC -->
 - [ ] **D-FILECELLS — Disk BASIC's file statements keep their per-call state in other cells than both references** -> [D-FILECELLS](todo/open/D-FILECELLS.md) <!-- item:open/D-FILECELLS -->
 - [ ] **D-FMTSS — A two-sided FORMAT on a single-sided image: the CF-3300 says "Disk error", ours "Format complete"** -> [D-FMTSS](todo/open/D-FMTSS.md) <!-- item:open/D-FMTSS -->
@@ -60,7 +59,7 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [ ] **D-LOOPPROF — Where a plain statement's time goes: five measured levers** -> [D-LOOPPROF](todo/open/D-LOOPPROF.md) <!-- item:open/D-LOOPPROF -->
 - [ ] **D-GOSUBT5 — GOSUB's keyword-alone time regressed from 0.78x to 1.1x the VG-8020's** -> [D-GOSUBT5](todo/open/D-GOSUBT5.md) <!-- item:open/D-GOSUBT5 -->
 
-### TIER 6 (93)
+### TIER 6 (92)
 
 - [ ] **D-DATEDEL — DEL in the boot date prompt: C-BIOS's INLIN deletes where the references' does not** -> [D-DATEDEL](todo/open/D-DATEDEL.md) <!-- item:open/D-DATEDEL -->
 - [ ] **D-LPTFIELD — FIELD on a file opened to LPT: raises 61 (Bad file mode); the reference 5** -> [D-LPTFIELD](todo/open/D-LPTFIELD.md) <!-- item:open/D-LPTFIELD -->
@@ -122,7 +121,6 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [ ] **D-DSKCHGREGS — DSKCHG's unknown answer returns working values; the reference returns the media byte** -> [D-DSKCHGREGS](todo/open/D-DSKCHGREGS.md) <!-- item:open/D-DSKCHGREGS -->
 - [ ] **D-SCANKSKIP — A SCANR that ends in its skip keeps K; zerobas stores the skip's HL 0** -> [D-SCANKSKIP](todo/open/D-SCANKSKIP.md) <!-- item:open/D-SCANKSKIP -->
 - [ ] **D-TAPEPHASE — Our tape cycles start high; the VG-8020's start low (the signal is inverted)** -> [D-TAPEPHASE](todo/open/D-TAPEPHASE.md) <!-- item:open/D-TAPEPHASE -->
-- [ ] **D-TAPOUTEI — TAPOUT leaves interrupts off; the references keep the entry state** -> [D-TAPOUTEI](todo/open/D-TAPOUTEI.md) <!-- item:open/D-TAPOUTEI -->
 - [ ] **D-SELECTKEY — The SELECT key delivers nothing; the references deliver $18** -> [D-SELECTKEY](todo/open/D-SELECTKEY.md) <!-- item:open/D-SELECTKEY -->
 - [ ] **D-GRPPRTSETC — GRPPRT draws each set glyph bit as one SETC; GRPPRT.md R-GP-VRAM says otherwise** -> [D-GRPPRTSETC](todo/open/D-GRPPRTSETC.md) <!-- item:open/D-GRPPRTSETC -->
 - [ ] **D-C032TEXT — Text facts to check: FSTPOS on scroll, BUFMIN, LINL40 / LINL32 at start, CLS sizes** -> [D-C032TEXT](todo/open/D-C032TEXT.md) <!-- item:open/D-C032TEXT -->
@@ -219,8 +217,10 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [ ] **Standing budget: spend up to 20 B of main page 1 on a measured divergence without asking** -> [X-STANDING-BUDGET-JOOST-2026-09-09](todo/open/X-STANDING-BUDGET-JOOST-2026-09-09.md) <!-- item:open/X-STANDING-BUDGET-JOOST-2026-09-09 -->
 - [ ] **The negative-EXP deviation is wider than §12.9 recorded, and it is deliberate** -> [X-THE-NEGATIVE-EXP-DEVIATION-IS-WIDER](todo/open/X-THE-NEGATIVE-EXP-DEVIATION-IS-WIDER.md) <!-- item:open/X-THE-NEGATIVE-EXP-DEVIATION-IS-WIDER -->
 
-## Done (234)
+## Done (236)
 
+- [x] **D-TAPOUTEI — TAPOUT leaves interrupts off; the references keep the entry state** -> [D-TAPOUTEI](todo/done/D-TAPOUTEI.md) <!-- item:done/D-TAPOUTEI -->
+- [x] **D-CBIOS033PIN — Move the C-BIOS pin from c0c0b31 (prepare-0.33) to the 0.33 release (980fd2c)** -> [D-CBIOS033PIN](todo/done/D-CBIOS033PIN.md) <!-- item:done/D-CBIOS033PIN -->
 - [x] **D-PHYDIOREGS — PHYDIO / DSKIO return other F, C, DE and HL on zerobas** -> [D-PHYDIOREGS](todo/done/D-PHYDIOREGS.md) <!-- item:done/D-PHYDIOREGS -->
 - [x] **D-PHYDIOB0 — PHYDIO with B 0 transfers nothing on zerobas; the reference reads 256 sectors** -> [D-PHYDIOB0](todo/done/D-PHYDIOB0.md) <!-- item:done/D-PHYDIOB0 -->
 - [x] **D-PHYDIOGEOM — A $FF disk has 80 tracks in zerobas's DSKIO; the reference's has 40** -> [D-PHYDIOGEOM](todo/done/D-PHYDIOGEOM.md) <!-- item:done/D-PHYDIOGEOM -->

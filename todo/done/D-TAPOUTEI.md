@@ -1,4 +1,4 @@
-- [ ] **D-TAPOUTEI — TAPOUT leaves interrupts off; the references keep the entry state**
+- [x] **D-TAPOUTEI — TAPOUT leaves interrupts off; the references keep the entry state**
       🎚️ TIER 6 — every edge (filed 2026-11-21).
       🤖 **AUTONOMOUS** — From the C-BIOS 0.32 port's measurements (Joost, 2026-11-21; headless openMSX, BIOS calls made directly, VG-8020 = NMS 8250 unless noted). Check zerobas against them first.
       The VG-8020's and NMS 8250's TAPOUT: DI in -> DI out, EI in -> EI out. zerobas's leaves interrupts off. A spec page
@@ -13,3 +13,8 @@
         both; **EI in -> 1 on the VG-8020, 0 on zerobas** ([`AE_tapoutei.out`](../../evidence/AE_tapoutei.out), records 14 / 15; predicted: hit). TAPOUT's carry
         and A agree. ➡️ The fix is C-BIOS's (src/tape.asm tapout: `di` on entry, no `ei` back): handed to the C-BIOS side
         (its inbox, 2026-12-03); zerobas takes it with the next pin.
+      ✅ **FIXED 2026-12-21 with D-CBIOSVENDOR:** C-BIOS took the fix (fce9d53, "TAPOUT returns with interrupts on or
+        off as they were on entry"), and zerobas's C-BIOS copy is 0.35, which has it. Re-run on the merged ROM:
+        [`AE_tapoutei_035.out`](../../evidence/AE_tapoutei_035.out): EI in -> 1 on both machines now (the interrupt
+        state after the EI-in TAPOUT; it was 0 on zerobas in AE_tapoutei.out). The bytes still differing are each machine's own
+        tape round trip, as before.

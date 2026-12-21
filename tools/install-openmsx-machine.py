@@ -4,13 +4,12 @@
 
 """Install zerobas-equipped C-BIOS machines into your openMSX user folder.
 
-This writes a "C-BIOS_MSX1_EU_BASIC" machine that is byte-for-byte the stock EU
-machine with ONE load-time patch on its main ROM: dist/zerobas-main-eu.ips, the merged
-repack main ROM (repacked C-BIOS + the relocated BASIC spanning $2781-$7FFF + the
-cassette patch, all in one image). C-BIOS's cold-boot cartridge scan finds zerobas's
-"AB" header at $4000 and calls it, so the machine boots straight to the zerobas
-prompt with no cartridge inserted, and the baked-in tape code fills in C-BIOS's
-failing cassette stubs so `BLOAD"CAS:",R` completes.
+This writes a "C-BIOS_MSX1_EU_BASIC" machine: the stock EU machine with its main ROM
+replaced by build/zerobas-main-eu.rom (--main-rom), the merged main ROM -- zerobas's
+C-BIOS (cbios/) + the relocated BASIC spanning $2765-$7FFF, one image -- and its logo ROM
+by the one built beside it (it prints the boot banner the main ROM hands it). C-BIOS's
+cold-boot cartridge scan finds zerobas's "AB" header at $4000 and calls it, so the
+machine boots straight to the zerobas prompt with no cartridge inserted.
 
 Slot 3 is expanded so that 3-2 holds zerobas-sub (--sub-rom): the relocated BASIC
 calls sub-ROM tenants for floats, CALL FORMAT, detokenising, arrays, the string
@@ -83,23 +82,21 @@ import argparse, glob, os, re, sys
 import openmsx_paths  # shared cross-platform share/user dir discovery
 
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-# The shipped BASIC patch: the merged repack main ROM, diffed against a pristine
-# C-BIOS EU built from the pinned tag -- which is byte-identical to openMSX's own
-# bundled cbios_main_msx1_eu.rom, so this applies with no C-BIOS checkout
-# (measured, docs/archive/spec-lean-retire-s2-switch.md §2).
-MAIN_IPS = os.path.join(REPO, "dist", "zerobas-main-eu.ips")
+# The merged main ROM (make repack-main) and the logo ROM built with it.
+MAIN_ROM = os.path.join(REPO, "build", "zerobas-main-eu.rom")
+LOGO_ROM = os.path.join(REPO, "build", "cbios_logo_msx1-repacked.rom")
 TAPE_IPS = os.path.join(REPO, "tape", "zerobas-tape-msx1.ips")
 DISK_ROM = os.path.join(REPO, "build", "disk.rom")
 SUB_ROM = os.path.join(REPO, "build", "sub.rom")
-# The repack is EU-only by construction: tools/build_repacked_cbios.py applies
-# cbios-repack/eu-drop-statements.patch and reads derived/bin/cbios_main_msx1_eu.rom.
+# The merged ROM is EU-only by construction: tools/build_repacked_cbios.py builds
+# cbios/'s derived/bin/cbios_main_msx1_eu.rom (with the EU statements dropped).
 # The retired lean splice was region-universal; regionalising the repack is its own
 # TODO entry. _TAPE machines are unaffected and stay region-universal.
 MAIN_REGION = "C-BIOS_MSX1_EU"
 
 
 def patch_config(text: str, share_machines: str, ips_list) -> str:
-    """Make every bare ROM <filename> absolute, then add the .ips files as
+    """Make every bare ROM <filename> absolute, then add the .ips files (if any) as
     load-time patches on the main ROM (filename cbios_main_msx1*.rom). The
     patches are applied in the given order; they touch disjoint ROM regions."""
     def absolutize(m):
@@ -108,6 +105,8 @@ def patch_config(text: str, share_machines: str, ips_list) -> str:
             return m.group(0)
         return f"{m.group(1)}{os.path.join(share_machines, name)}{m.group(3)}"
     text = re.sub(r"(<filename>)([^<]+)(</filename>)", absolutize, text)
+    if not ips_list:
+        return text
 
     # Inject <patches> right after the main ROM's (now absolute) filename line.
     pat = re.compile(r"^([ \t]*)<filename>([^<]*cbios_main_msx1[^<]*)</filename>\s*$",
@@ -123,6 +122,17 @@ def patch_config(text: str, share_machines: str, ips_list) -> str:
     if n != 1:
         raise RuntimeError(f"expected exactly one main-ROM filename, found {n}")
     return text
+
+
+def own_roms_config(text: str, share_machines: str, main_rom: str, logo_rom: str) -> str:
+    """The stock machine with its main and logo ROMs replaced by zerobas's (absolute paths, no <sha1>:
+    the stock hashes name other bytes), every other ROM <filename> made absolute."""
+    for stem, path in (("cbios_main_msx1", main_rom), ("cbios_logo_msx1", logo_rom)):
+        pat = re.compile(r"(<sha1>[0-9a-f]+</sha1>\s*)?<filename>" + stem + r"[^<]*</filename>")
+        text, n = pat.subn(f"<filename>{path}</filename>", text)
+        if n != 1:
+            raise RuntimeError(f"expected exactly one {stem} ROM in the stock machine, found {n}")
+    return patch_config(text, share_machines, [])
 
 
 def retitle(text: str, code: str, description: str) -> str:
@@ -330,6 +340,8 @@ def main():
     # NOT opt-in, unlike --disk-rom: a _BASIC machine with an empty slot 3-2 does not
     # boot at all -- measured, docs/archive/spec-lean-retire-s2-switch.md §2.1. Defaulting it ON
     # means the installer cannot quietly write an unbootable release machine.
+    ap.add_argument("--main-rom", default=MAIN_ROM, metavar="ROM",
+                    help="the merged main ROM (default build/zerobas-main-eu.rom)")
     ap.add_argument("--sub-rom", default=SUB_ROM, metavar="ROM",
                     help=f"zerobas-sub ROM for slot 3-2 (default: {SUB_ROM}). The "
                          "relocated BASIC calls its tenants during startup; a machine "
@@ -337,16 +349,12 @@ def main():
     ap.add_argument("--dry-run", action="store_true", help="print, don't write")
     args = ap.parse_args()
 
-    if not os.path.isfile(MAIN_IPS):
-        sys.exit(f"error: shipped BASIC patch not found: {MAIN_IPS}\n"
-                 f"       it is a TRACKED deliverable; regenerate it with "
-                 f"`make release` (needs CBIOS=<c-bios checkout>).")
+    main_rom = os.path.abspath(args.main_rom)
+    for rom in (main_rom, LOGO_ROM):
+        if not os.path.isfile(rom):
+            sys.exit(f"error: {rom} not found (build it: make repack-main)")
     if not os.path.isfile(TAPE_IPS):
         sys.exit(f"error: tape patch not found: {TAPE_IPS} (run `make -C tape` first)")
-    # ONE patch for the BASIC machines: the merged repack main ROM already bakes in
-    # tape/tape.asm, so applying the tape patch on top would double-patch page 0.
-    # (The retired lean splice touched page 1 only and needed the tape patch beside it.)
-    ips_list = [MAIN_IPS]
 
     sub_rom = os.path.abspath(args.sub_rom)
     if not os.path.isfile(sub_rom):
@@ -385,7 +393,7 @@ def main():
 
     print(f"source machines : {share_machines}")
     print(f"install into    : {user_machines}")
-    print(f"zerobas patch   : {MAIN_IPS}  ({MAIN_REGION} only)")
+    print(f"main ROM        : {main_rom}  ({MAIN_REGION} only)")
     print(f"tape patch      : {TAPE_IPS}  (all regions, _TAPE machines)")
     if sub_rom:
         print(f"sub ROM         : {sub_rom}")
@@ -415,7 +423,7 @@ def main():
         seen_region = True
         out = os.path.join(user_machines, f"{base}_BASIC.xml")
         # Slot 3 is expanded even with no disk, because the sub-ROM lives in 3-2.
-        out_text = retitle(expand_slot3(patch_config(stock_text, share_machines, ips_list),
+        out_text = retitle(expand_slot3(own_roms_config(stock_text, share_machines, main_rom, LOGO_ROM),
                                         "", sub_rom),
                            f"BASIC (C-BIOS {stock_code(stock_text)})",
                            "zerobas, the clean-room MSX1 BASIC, on C-BIOS: an "
@@ -427,7 +435,7 @@ def main():
             print(f"wrote {base}_BASIC   (-> machine \"{base}_BASIC\")")
         if disk_rom:
             dout = os.path.join(user_machines, f"{base}_BASIC_DISK.xml")
-            dtext = retitle(expand_slot3(patch_config(stock_text, share_machines, ips_list),
+            dtext = retitle(expand_slot3(own_roms_config(stock_text, share_machines, main_rom, LOGO_ROM),
                                          disk_rom, sub_rom),
                             f"Disk BASIC (C-BIOS {stock_code(stock_text)})",
                             "zerobas, the clean-room MSX1 BASIC, on C-BIOS, with "

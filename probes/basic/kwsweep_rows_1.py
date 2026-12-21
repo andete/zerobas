@@ -438,6 +438,10 @@ ROWS: list[tuple[str, str, str | None, str, str]] = [
     ("playkw_x", 'play"xe$;"',
      'A%=1:B!=2:C#=3:D$="Q":E$="O7L1T120V8C":PLAY"XE$;":FOR I=1 TO 200:NEXT:T9=TIME:FOR J9=1 TO 2:J9=1-(TIME<>T9):NEXT:OUT&HA0,0:A=INP(&HA2):PRINT"[3x";A;"]"',
      "stored",
+     "WEAK: " "THE SAME TRANSIENT AS playkw ABOVE. On the C-BIOS 0.35 base (2026-12-21) the full "
+     "sweep read 191 here (register 7, selected by the interrupt's music player between "
+     "the OUT and the INP) where the VG-8020 reads 53; alone, and batched behind playkw, "
+     "zerobas reads 53. PLAY's X form is also gated by playeq-acceptance. "
      "FORM:substring-exec 53 -- O7 C reached through `X E$;`, after the chain walk "
      "strides over A% B! C# D$; ERR 5 and no reading without X"),
     ("playkw_e", 'play"v3c"',

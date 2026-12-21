@@ -1,5 +1,8 @@
 # The shipped BASIC deliverable must match the sources committed beside it
 
+> **RETIRED 2026-12-21** (D-CBIOSVENDOR): the main ROM no longer ships as an IPS / BPS pair, so there is no
+> committed deliverable to go stale; `tools/check_patch_freshness.py` and its unit are gone. Kept as history.
+
 **D-PATCHFRESH, 2026-08-26.** Gate: `tools/check_patch_freshness.py`, unit
 `patch-freshness-check` in `make gates`. Falsification:
 `evidence/patchfresh_falsify.py`, 7 arms. Battery **39/39 green, wall 438 s**

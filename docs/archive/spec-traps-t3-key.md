@@ -199,7 +199,7 @@ cost of rewiring zerobas's readers. **The decision is to patch C-BIOS** — whic
 a real MSX does, since there BASIC *is* the BIOS and its KEY trap sits inside the scan.
 
 **This is an established, audited mechanism, not a new one.** zerobas already ships
-[`cbios-repack/eu-drop-statements.patch`](../../cbios-repack/eu-drop-statements.patch): a
+[`cbios-repack/eu-drop-statements.patch`](https://github.com/andete/zerobas/blob/37279b7396b0/cbios-repack/eu-drop-statements.patch): a
 tracked BSD-2-Clause patch describing edits to BSD-licensed C-BIOS **source**, applied to a
 **pinned tag** in a throwaway worktree at build time and **sha1-verified**
 ([`tools/build_repacked_cbios.py`](../../tools/build_repacked_cbios.py)); **no C-BIOS bytes

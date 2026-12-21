@@ -79,8 +79,9 @@ REPO = os.path.dirname(HERE)
 
 # Everything in the repository except generated output and tool state. Shaped
 # after audit_citations.SWEEP_SKIP, minus `scratchpad`: three unseen injector
-# bodies were found there.
-SKIP_DIRS = {"build", ".git", ".claude", ".vscode", "__pycache__", "node_modules"}
+# bodies were found there. `cbios` is C-BIOS's own source tree, whose tools are
+# its build helpers (Python 2), never a probe.
+SKIP_DIRS = {"build", ".git", ".claude", ".vscode", "__pycache__", "node_modules", "cbios"}
 
 # The walk floor: a shrunken walk must not read as a clean tree. PINNED catches
 # the loss of probes/lib/, but deleting probes/disk/ or tests/ would otherwise

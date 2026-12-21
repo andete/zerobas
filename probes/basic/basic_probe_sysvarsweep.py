@@ -151,7 +151,8 @@ SRC_DSK = os.path.join(os.path.dirname(os.path.dirname(
     os.path.dirname(os.path.abspath(__file__)))), "disk", "test720.dsk")
 ZB_MACHINE = os.environ.get("ZEROBAS_BASIC_MACHINE", "C-BIOS_MSX1_EU_REPACK_DISK")
 CBIOS_SRC = os.path.expanduser(
-    os.environ.get("CBIOS", "~/projects/cbios")) + "/src/systemvars.asm"
+    os.environ.get("CBIOS", os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(
+        os.path.abspath(__file__)))), "cbios"))) + "/src/systemvars.asm"
 
 # side -> how to drive it. Taken from probes/basic/basic_probe_lnblank.py@2e00cd9:88
 # (same sides, same cadences). The CF-3300's 4.5 s step is measured: shorter

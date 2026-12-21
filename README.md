@@ -23,11 +23,12 @@ write). Post-MSX1 axes (MSX2 / 2+ / Turbo-R, and extension hardware such as the 
 and Konami SCC/SCC+) are catalogued in [`TODO.md`](TODO.md) but remain out of charter
 until a charter raise.
 
-zerobas is a **separate project** from the open BIOS it runs on (C-BIOS). It
-copies no C-BIOS code: it ships as a **patch** against a stock C-BIOS ROM, and the
-few edits it needs inside C-BIOS itself are kept as small, reviewable patch files
-against a pinned C-BIOS tag ([`cbios-repack/`](cbios-repack/)), whose BSD-2 notice
-travels with the result.
+zerobas is a **separate project** from the open BIOS it runs on (C-BIOS). It holds
+its own copy of the C-BIOS source in [`cbios/`](cbios/) (BSD-2-Clause, its notice in
+[`cbios-repack/LICENSE.C-BIOS`](cbios-repack/LICENSE.C-BIOS)), based on a named C-BIOS
+release ([`cbios/UPSTREAM`](cbios/UPSTREAM)) and edited in place where zerobas needs a
+BIOS change ([`cbios-repack/README.md`](cbios-repack/README.md) lists the edits); those
+edits go back to C-BIOS.
 
 The other direction is open: C-BIOS takes zerobas code under zerobas's BSD-2
 licence. Its disk ROM is built from a tagged zerobas release, and its tape and PLAY
@@ -186,11 +187,9 @@ interoperates with: **C-BIOS** keeps its own BSD-2-Clause notice and copyright h
 combines with them at runtime only and copies no code from either (see the provenance
 firewall above).
 
-The shipped patches (`dist/zerobas-main-eu.ips` / `.bps`) do carry **compiled C-BIOS bytes**:
-the repack edits C-BIOS source ([`cbios-repack/`](cbios-repack/)) and the result is part
-of the patched image. C-BIOS's own BSD-2 notice therefore travels with them —
-[`cbios-repack/LICENSE.C-BIOS`](cbios-repack/LICENSE.C-BIOS), verbatim from the pinned
-C-BIOS tag.
+The shipped main ROM carries **compiled C-BIOS bytes**, built from [`cbios/`](cbios/).
+C-BIOS's own BSD-2 notice therefore travels with it —
+[`cbios-repack/LICENSE.C-BIOS`](cbios-repack/LICENSE.C-BIOS).
 
 ## Build
 
@@ -208,43 +207,36 @@ Prerequisites:
 | **Windows** | `python3` from python.org, plus `pasmo` + `make` (via [MSYS2](https://www.msys2.org/), Git Bash, or WSL — the build needs a Unix-style `make`) |
 
 ```sh
-make            # everything needing no C-BIOS checkout: build/disk.rom,
-                #   build/sub.rom, tape/zerobas-tape-msx1.ips/.bps
-make release    # + regenerate the shipped BASIC patch (needs CBIOS=<checkout>)
+make            # build/disk.rom, build/sub.rom, tape/zerobas-tape-msx1.ips/.bps
+make release    # + the main ROM, build/zerobas-main-eu.rom, and the disk extension
 make unit-test  # emulator-free Z80 unit tests (no openMSX, no reference ROMs)
 make install-openmsx  # build the openMSX package and copy it into openMSX (see below)
 make dist       # just the package: build/dist/ + build/zerobas-openmsx.zip
-make machines   # the older load-time-patch machine configs (see below)
+make machines   # the older machine configs on openMSX's C-BIOS machines (see below)
 make install    # make + make machines
 ```
 
 The tape patch needs a stock C-BIOS main ROM to stamp/verify against;
 `tools/build_patches.py` auto-detects openMSX's bundled copy (Linux / macOS /
 Windows install locations), or pass `STOCK=<path>`. ROMs land in the gitignored
-`build/`; the `.ips/.bps` patches are tracked (dist/ for BASIC, tape/ for the cassette patch).
+`build/`; the cassette patch's `.ips/.bps` are tracked in tape/.
 
-## How it runs: patched in next to the BIOS
+## How it runs: next to the BIOS
 
 On a real machine BASIC sits in **slot 0 page 1 (`$4000-$7FFF`), right next to the
 BIOS in page 0**, as one ROM. C-BIOS has no BASIC, so it leaves that space free —
 which is exactly the space zerobas is built for, and then some: zerobas also
-reclaims `$2781-$3FFF` from C-BIOS's page 0, so the shipped image spans
-`$2781-$7FFF`. Code that does not fit there lives in a **sub-ROM** in slot 3-2
+reclaims the end of C-BIOS's page 0 (from `BASIC_ORG` in basic/main.asm), so the
+image spans from there to `$7FFF`. Code that does not fit there lives in a **sub-ROM** in slot 3-2
 ([`sub/`](sub/)), and Disk BASIC in its own **disk ROM** in slot 3-1
 ([`disk/`](disk/)) — the same places a real MSX keeps them.
 
-zerobas therefore ships as a **patch** against a stock C-BIOS main ROM: C-BIOS and
-zerobas stay separate trees and are combined only at apply-time. C-BIOS's cold-boot cartridge scan reaches its own
+The main ROM, `build/zerobas-main-eu.rom`, is zerobas's C-BIOS with BASIC merged in above
+it. C-BIOS's cold-boot cartridge scan reaches its own
 slot-0 page 1, finds zerobas's "AB" header at `$4000`, and calls INIT — so **no
 boot-vector patch is needed**; the cartridge header does double duty.
 
-`make release` builds that pair (`dist/zerobas-main-eu.ips/.bps`) by diffing the merged
-image against a pristine C-BIOS built from a pinned tag, so **regenerating** it needs
-a C-BIOS checkout (`CBIOS=<path>`). **Applying** it does not: that pristine ROM is
-byte-identical to openMSX's own bundled `cbios_main_msx1_eu.rom`.
-
-⚠️ **EU only.** The repack rewrites C-BIOS's page-0 layout, so the shipped patch
-targets the EU C-BIOS ROM.
+⚠️ **EU only.** The main ROM is built on C-BIOS's EU MSX1 ROM.
 
 **The openMSX package** (2026-10-13) is what users get: `make install-openmsx`
 (or the `zerobas-openmsx.zip` the CI publishes on the
@@ -254,8 +246,8 @@ user folder. It ships the ready-made main ROM (C-BIOS's BSD-2 notice beside it),
 the machines are the ones the test battery runs on, with ROMs by relative path, so
 nothing points back into this checkout. See [QUICKSTART.md](QUICKSTART.md).
 
-`make machines` installs the older configs, which point at openMSX's own C-BIOS
-and apply the patch at load time — a `C-BIOS_MSX1_EU_BASIC` (no disk) and a
+`make machines` installs the older configs, openMSX's own C-BIOS machines with the
+main ROM and its logo ROM replaced by the built ones — a `C-BIOS_MSX1_EU_BASIC` (no disk) and a
 `C-BIOS_MSX1_EU_BASIC_DISK` (+ zerobas-disk in slot 3-1), each with zerobas-sub in
 slot 3-2, plus a `*_TAPE` machine per C-BIOS region:
 
@@ -272,8 +264,7 @@ uses, built from your working tree: `C-BIOS_MSX1_EU_REPACK_DISK` and
 These configs embed absolute paths to your openMSX ROMs and this repo, so they're
 an install (regenerated per environment), not a portable file — which is why
 `make machines` is separate from `make`. (zerobas is MSX1 BASIC, so only the MSX1
-C-BIOS variants are targeted. The BPS is CRC-locked to one stock ROM and fails
-cleanly on a mismatch; the IPS is universal and is what the configs use. The
+C-BIOS variants are targeted. The
 `National_CF-3300_ZEROBASDISK` provider-oracle is a test machine — `make
 machines-oracle` — not part of the release set.)
 
@@ -356,7 +347,6 @@ zerobas/
 ├── README.md, MISSION.md, PROVENANCE.md, CONTRIBUTING.md, PUBLISHING.md, LICENSE
 ├── TODO.md                 # every open item, by priority tier
 ├── Makefile                # `make` -> deliverables; `make machines`; `make gates-fast`
-├── dist/zerobas-main-eu.ips/.bps  # the shipped BASIC: a patch against stock C-BIOS (EU)
 ├── basic/                  # the interpreter (relocated into the main ROM image)
 │   ├── main.asm            # the image: includes + layout
 │   ├── interp.asm          # tokeniser + statement executor
@@ -366,7 +356,8 @@ zerobas/
 ├── sub/                    # the sub-ROM (slot 3-2): heap, graphics, PLAY, ... tenants
 ├── disk/                   # the disk-interface ROM (slot 3-1): Disk BASIC, FAT12, BDOS
 ├── tape/                   # the cassette BIOS layer
-├── cbios-repack/           # our patches to C-BIOS source + its licence notice
+├── cbios/                  # zerobas's copy of the C-BIOS source (BSD-2), edited in place
+├── cbios-repack/           # the list of zerobas's C-BIOS edits + C-BIOS's licence notice
 ├── probes/                 # the black-box oracle harness (openMSX) and its probes
 ├── tests/                  # emulator-free unit tests (`make unit-test`)
 ├── tools/                  # build, patching, gate and measurement tools

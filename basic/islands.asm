@@ -19,9 +19,9 @@
 ; sub-ROM or disk.rom ABIs, and not needed while page 0 is switched away from
 ; the main slot (a sub-ROM PAGE-0 tenant cannot reach it).
 ; ===========================================================================
-; --- island 1: before the font ($1A11..$1BBE) ---
+; --- island 1: before the font (C-BIOS's pad_font..$1BBE) ---
 ; Code BASIC reaches only with its own page 0 mapped, then the tenants from $1AF5.
-                org     $1A11
+                org     CBIOS_PAD_FONT
 ; --- ems_print: PRINT's string-item tail (basic/print.asm) ----------------------
 ; exps_print lands here. It prints the string str_eval just read (the operand start
 ; is still pushed).

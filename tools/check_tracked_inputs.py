@@ -11,7 +11,9 @@ existed; CI, which builds a fresh checkout, was red for eight commits (macOS: `c
 open patch`). Nothing in the battery compared the tree with what a clone gets.
 
 What it checks, against `git ls-files`:
-  1. every patch in tools/build_repacked_cbios.py's PATCHES is tracked;
+  1. every file of zerobas's C-BIOS copy that its build reads (cbios/src/, cbios/Makefile, cbios/tools/)
+     is tracked: C-BIOS's Makefile assembles whatever src/ holds, so a new file left out
+     of the commit builds locally and fails in a clone;
   2. every `include "X"` in a TRACKED .asm / .inc under basic/ sub/ disk/ tape/
      names a tracked file (X resolved from the repo root, as pasmo is run, beside the
      including file, or under sub/ -- the Makefile assembles both sub ROMs with
@@ -43,9 +45,12 @@ def tracked_files() -> set[str]:
 
 
 def patches() -> list[str]:
-    sys.path.insert(0, os.path.join(REPO, "tools"))
-    import build_repacked_cbios as b          # noqa: E402  (its module scope has no side effects)
-    return [os.path.relpath(p, REPO) for p in b.PATCHES]
+    """The C-BIOS copy's build inputs on disk (its derived/ output excluded)."""
+    out = [os.path.join("cbios", "Makefile")]
+    for top in ("src", "tools"):
+        for d, _, fs in os.walk(os.path.join(REPO, "cbios", top)):
+            out += [os.path.relpath(os.path.join(d, f), REPO) for f in fs if not f.startswith(".")]
+    return sorted(out)
 
 
 def includes(tracked: set[str], read=None) -> list[tuple[str, int, str]]:
@@ -78,7 +83,7 @@ def check(tracked: set[str], pats: list[str], incs, exists) -> list[str]:
     bad = []
     for p in pats:
         if p not in tracked:
-            bad.append(f"PATCHES names {p}, which git does not track"
+            bad.append(f"the C-BIOS build reads {p}, which git does not track"
                        + ("" if exists(p) else " (and it does not exist)"))
     for src, n, inc in incs:
         if inc.startswith(GENERATED):
@@ -106,10 +111,10 @@ def selftest() -> int:
     hit = len(r) == 1 and "basic/c.inc" in r[0]
     ok &= hit
     print(f"  SELFTEST {'PASS' if hit else 'FAIL'}  NEGATIVE: an untracked include beside its includer is RED: {r}")
-    r = check(good, ["cbios-repack/x.patch"], includes(good, read), exists)
-    hit = len(r) == 1 and "x.patch" in r[0]
+    r = check(good, ["cbios/src/x.asm"], includes(good, read), exists)
+    hit = len(r) == 1 and "x.asm" in r[0]
     ok &= hit
-    print(f"  SELFTEST {'PASS' if hit else 'FAIL'}  NEGATIVE: an untracked PATCHES entry is RED: {r}")
+    print(f"  SELFTEST {'PASS' if hit else 'FAIL'}  NEGATIVE: an untracked C-BIOS source is RED: {r}")
     return 0 if ok else 1
 
 
@@ -123,7 +128,7 @@ def main() -> int:
     bad = check(tracked, pats, incs, exists)
     for b in bad:
         print(f"🔴 {b}")
-    print(f"tracked-inputs: {len(pats)} patches, {len(incs)} include lines in tracked sources -- "
+    print(f"tracked-inputs: {len(pats)} C-BIOS build inputs, {len(incs)} include lines in tracked sources -- "
           f"{'OK, all tracked' if not bad else f'{len(bad)} UNTRACKED or missing'}")
     return 1 if bad else 0
 

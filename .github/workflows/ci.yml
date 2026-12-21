@@ -14,7 +14,7 @@
 #     read-only). It is here because "run it on demand" left it RED for 268 of its
 #     first 761 commits; see docs/spec-audit-citations-gate.md.
 #
-# What does NOT run: the .ips/.bps patch build (needs a stock C-BIOS main ROM to
+# What does NOT run: the tape .ips/.bps patch build (needs a stock C-BIOS main ROM to
 # stamp against -- see tools/build_patches.py) and the openMSX oracle probes (need
 # your own reference ROMs). Those are validated locally.
 #
@@ -133,27 +133,21 @@ jobs:
           tar -C /tmp -xzf /tmp/pasmo.tgz && (cd /tmp/pasmo-0.5.5 && ./configure -q && make -s && sudo make -s install)
           pasmo 2>&1 | head -1
 
-      - name: C-BIOS at the pinned revision
-        run: |
-          git clone -q https://github.com/cbios/cbios.git ../cbios
-          rev=$(python3 -c "import sys; sys.path.insert(0, 'tools'); import build_repacked_cbios as b; print(b.PINNED_TAG)")
-          git -C ../cbios checkout -q "$rev"
-
       - name: Build and install the zerobas machines
         run: |
           mkdir -p ~/.openMSX/share/machines   # the installer writes into openMSX's user folder; a fresh runner has none yet
-          make repack-machine disk/test720.dsk disk/empty720.dsk CBIOS=../cbios
+          make repack-machine disk/test720.dsk disk/empty720.dsk
 
       # The static tier: every check that reads only the repository and zerobas's own builds. Left out here,
       # run by the morning run instead (tools/morning.py): the tier sheet check (it reads the keyword sweeps'
-      # pins, which only the morning run measures); refcache-check (it boots a reference);
-      # patch-freshness-check (the tape patch is built against a stock ROM); and the RDPSG / WRTPSG spec pages,
+      # pins, which only the morning run measures); refcache-check (it boots a reference); and the RDPSG / WRTPSG
+      # spec pages,
       # whose port A reading differs on this runner's older openMSX.
       - name: static tier
         run: |
-          SPEC_LIVE_SKIP=xrdpsg_rules.py,xwrtpsg_rules.py CBIOS=$(cd ../cbios && pwd) \
+          SPEC_LIVE_SKIP=xrdpsg_rules.py,xwrtpsg_rules.py \
           python3 -u tools/run_gates.py --jobs 4 \
-            --exclude tiers-md-check,refcache-check,patch-freshness-check
+            --exclude tiers-md-check,refcache-check
 
   recorded-a:
     if: ${{ github.event_name != 'workflow_dispatch' || inputs.target == 'both' || inputs.target == 'linux' }}
@@ -168,16 +162,10 @@ jobs:
       - name: Install pasmo and openMSX
         run: sudo apt-get update && sudo apt-get install -y pasmo openmsx && openmsx -v | head -1
 
-      - name: C-BIOS at the pinned revision
-        run: |
-          git clone -q https://github.com/cbios/cbios.git ../cbios
-          rev=$(python3 -c "import sys; sys.path.insert(0, 'tools'); import build_repacked_cbios as b; print(b.PINNED_TAG)")
-          git -C ../cbios checkout -q "$rev"
-
       - name: Build and install the zerobas machines
         run: |
           mkdir -p ~/.openMSX/share/machines   # the installer writes into openMSX's user folder; a fresh runner has none yet
-          make repack-machine disk/test720.dsk disk/empty720.dsk CBIOS=../cbios
+          make repack-machine disk/test720.dsk disk/empty720.dsk
 
       # One make, four jobs at a time (the runner has four cores): the first half of the recorded and zerobas-only suites (replay: no reference ROM is booted).
       # -k runs the rest after a red; --output-sync keeps each suite's output together in the log.
@@ -207,7 +195,7 @@ jobs:
           basicint-acceptance loaddi-acceptance caswbrk-acceptance opengrp-acceptance instr128-acceptance \
           phydioerr-acceptance \
           gicini-acceptance sound-acceptance beep-acceptance input-acceptance biosl-acceptance \
-          initslot-acceptance CBIOS=../cbios
+          initslot-acceptance
 
   recorded-b:
     if: ${{ github.event_name != 'workflow_dispatch' || inputs.target == 'both' || inputs.target == 'linux' }}
@@ -222,16 +210,10 @@ jobs:
       - name: Install pasmo and openMSX
         run: sudo apt-get update && sudo apt-get install -y pasmo openmsx && openmsx -v | head -1
 
-      - name: C-BIOS at the pinned revision
-        run: |
-          git clone -q https://github.com/cbios/cbios.git ../cbios
-          rev=$(python3 -c "import sys; sys.path.insert(0, 'tools'); import build_repacked_cbios as b; print(b.PINNED_TAG)")
-          git -C ../cbios checkout -q "$rev"
-
       - name: Build and install the zerobas machines
         run: |
           mkdir -p ~/.openMSX/share/machines   # the installer writes into openMSX's user folder; a fresh runner has none yet
-          make repack-machine disk/test720.dsk disk/empty720.dsk CBIOS=../cbios
+          make repack-machine disk/test720.dsk disk/empty720.dsk
 
       # One make, four jobs at a time (the runner has four cores): the second half (replay: no reference ROM is booted).
       # -k runs the rest after a red; --output-sync keeps each suite's output together in the log.
@@ -262,7 +244,7 @@ jobs:
           bloadofs-acceptance recbig-acceptance wszero-acceptance casrbrk-acceptance string-acceptance \
           missing-acceptance \
           input-devices-acceptance geteject-acceptance play-trace-acceptance diskascii-acceptance \
-          boot5e10-acceptance fat-error-acceptance diskbasic-acceptance zerobas-dos-acceptance CBIOS=../cbios
+          boot5e10-acceptance fat-error-acceptance diskbasic-acceptance zerobas-dos-acceptance
 
   # Windows and macOS prove that zerobas BUILDS on their toolchains; the tests run once, on Linux (the `linux`
   # and `recorded-a` / `recorded-b` jobs), so a push does not pay for the same tests three times.
@@ -408,23 +390,15 @@ jobs:
       - name: The openMSX package, end to end
         run: |
           python3 tools/make_dist.py --selftest
-          git clone -q https://github.com/cbios/cbios.git ../cbios
-          rev=$(python3 -c "import sys; sys.path.insert(0, 'tools'); import build_repacked_cbios as b; print(b.PINNED_TAG)")
-          git -C ../cbios checkout -q "$rev"
-          make -C ../cbios derived/bin/cbios_logo_msx1.rom
-          make build/zerobas-main-eu.rom CBIOS=../cbios
-          make dist LOGO=../cbios/derived/bin/cbios_logo_msx1.rom
+          make dist
           unzip -l build/zerobas-openmsx.zip
-          git diff --exit-code -- dist/zerobas-main-eu.ips dist/zerobas-main-eu.bps
 
   # 📦 THE openMSX DOWNLOAD (Joost, 2026-10-13: "the primary use is with openMSX",
   # shipping "the ready made Rom"). Every push to main that passes the Linux job
   # rebuilds build/zerobas-openmsx.zip (tools/make_dist.py: the gated machine
   # definition, ROMs by relative path) and replaces it on the rolling `nightly`
-  # pre-release. The main ROM needs C-BIOS at the PINNED revision
-  # (tools/build_repacked_cbios.py PINNED_TAG); its logo ROM comes from the same
-  # build, as there is no openMSX here. ⚠️ What "nightly" vouches for is what
-  # this workflow runs -- the build and the unit tests. The differential battery
+  # pre-release. The main ROM and its logo ROM build from zerobas's own C-BIOS copy
+  # (cbios/). ⚠️ What "nightly" vouches for is what this workflow runs -- the build and the unit tests. The differential battery
   # against the reference machines needs proprietary ROMs and runs locally.
   nightly:
     needs: linux
@@ -445,21 +419,10 @@ jobs:
       - name: Install pasmo
         run: sudo apt-get update && sudo apt-get install -y pasmo
 
-      - name: C-BIOS at the pinned revision
-        run: |
-          git clone -q https://github.com/cbios/cbios.git ../cbios
-          rev=$(python3 -c "import sys; sys.path.insert(0, 'tools'); import build_repacked_cbios as b; print(b.PINNED_TAG)")
-          git -C ../cbios checkout -q "$rev"
-          make -C ../cbios derived/bin/cbios_logo_msx1.rom
-
       - name: Build the ROMs and the openMSX package
         run: |
-          make all disk/test720.dsk
-          make build/zerobas-main-eu.rom CBIOS=../cbios
-          python3 tools/make_dist.py --logo ../cbios/derived/bin/cbios_logo_msx1.rom
-
-      - name: The shipped patch matches this build
-        run: git diff --exit-code -- dist/zerobas-main-eu.ips dist/zerobas-main-eu.bps
+          make all disk/test720.dsk build/zerobas-main-eu.rom
+          python3 tools/make_dist.py
 
       - name: Publish to the nightly release
         env:

@@ -298,3 +298,5 @@ disk kernel-console.asm unused ctl_echo
 disk basic/fat-prim-body.inc unused attr_hl
 disk pageenv.asm unused bdd_call
 disk basic/fat-prim-body.inc unused fat_dir_create
+disk runtime.asm unused conout_not_dispatch
+disk kernel-errtext.asm unused srd_tag

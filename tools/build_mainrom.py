@@ -58,7 +58,7 @@ CASSETTE_VECS = (0x00E2, 0x00F6)   # seven cassette vector targets
 # pinned compat tail at $0D01 (basic/islands.asm).
 # ISLAND4_LO is the tape's cap: C-BIOS's compat tail.
 ISLAND4_LO = 0x0D01
-ISLAND_RANGES = ((0x0160, 0x0200), (0x1A11, 0x1BBF), (0x0B18, 0x0D01))   # island 2 the font pad, island 3 the gap before the $0D01 pin
+ISLAND_RANGES = ((0x0160, 0x0200), None, (0x0B18, 0x0D01))   # island 2 the font pad (from C-BIOS's pad_font, main()), island 3 the gap before the $0D01 pin
 # ...and the PATCHES: non-padding bytes BASIC may overwrite, each only while the base still
 # holds the exact bytes named here (a C-BIOS change refuses, loudly).
 # The guards are stated by C-BIOS's own labels and resolved from the repacked build's symbol
@@ -231,8 +231,12 @@ def main() -> int:
     if len(sys.argv) not in (6, 7):
         sys.exit(__doc__)
     repacked = open(sys.argv[1], "rb").read()
-    global PATCH_RANGES
-    PATCH_RANGES = resolve_patch_ranges(load_cbios_sym(os.path.splitext(sys.argv[1])[0] + ".sym"))
+    global PATCH_RANGES, ISLAND_RANGES
+    sym = load_cbios_sym(os.path.splitext(sys.argv[1])[0] + ".sym")
+    PATCH_RANGES = resolve_patch_ranges(sym)
+    if "pad_font" not in sym:
+        sys.exit("C-BIOS has no label 'pad_font' (cbios/src/main.asm, before `ds $1bbf - $`)")
+    ISLAND_RANGES = (ISLAND_RANGES[0], (sym["pad_font"], 0x1BBF), ISLAND_RANGES[2])
     basic = open(sys.argv[2], "rb").read()
     tape = None if sys.argv[3] == "-" else open(sys.argv[3], "rb").read()
     tape_end = None if sys.argv[4] == "-" else sym_value(sys.argv[4], "tape_end")

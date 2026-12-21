@@ -38,8 +38,6 @@ pinlin:
 ; Function : Prints "? " and reads a line, as INLIN
 ; Output   : See PINLIN
 ; Registers: All
-qinlin_prompt:
-                db      "? ",0
 qinlin:
                 call    H_QINL
                 ld      hl,qinlin_prompt
@@ -247,6 +245,17 @@ inlin_eol_next:
                 jr      nz,inlin_eol_lp
                 ld      (CSRY),bc
                 jr      inlin_cursor
+
+; MS-BASIC keeps its double-precision add at $269A, and a disk ROM calls it there
+; directly. These three bytes are that address; a BASIC merged into this ROM
+; overlays them with a jump to its own add.
+                ds      $269A - $
+dadd_slot:
+                ret
+                ds      2
+
+qinlin_prompt:
+                db      "? ",0
 
 ; CTRL+F: to the start of the next word, over the whole screen. Words are
 ; runs of letters and digits.

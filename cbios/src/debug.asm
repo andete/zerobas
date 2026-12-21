@@ -49,44 +49,5 @@ print_debug_asciiz:
                 out     (DBG_DATA),a
                 jr      print_debug_asciiz
 
-;--------------------------------
-; Print nibble in hexidecimal format as part of an existing line.
-; Input:   A = nibble to print (bit 7-4 are ignored)
-; Changes: AF
-print_debug_hexnibble:
-                and     $0F
-                cp      10
-                jr      nc,print_debug_hexnibble_letter
-                add     a,'0'
-                out     (DBG_DATA),a
-                ret
-print_debug_hexnibble_letter:
-                add     a,'A' - 10
-                out     (DBG_DATA),a
-                ret
-
-;--------------------------------
-; Print byte in hexidecimal format as part of an existing line.
-; Input:   A = byte to print
-; Changes: AF
-print_debug_hexbyte:
-                push    af
-                rrca
-                rrca
-                rrca
-                rrca
-                call    print_debug_hexnibble
-                pop     af
-                call    print_debug_hexnibble
-                ret
-
-;--------------------------------
-; Print word in hexidecimal format as part of an existing line.
-; Input:   HL = word to print
-; Changes: HL, AF
-print_debug_hexword:
-                ld      a,h
-                call    print_debug_hexbyte
-                ld      a,l
-                call    print_debug_hexbyte
-                ret
+; zerobas cbios-repack (D-CBIOS032): print_debug_hexnibble / _hexbyte / _hexword are cut --
+; only the disk ROM's debug paths call them, and the main ROM reaches none (evidence/cbios_reach.py).

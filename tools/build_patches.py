@@ -2,7 +2,7 @@
 # Copyright (c) 2026 Joost Yervante Damad
 # SPDX-License-Identifier: BSD-2-Clause
 
-"""Build the zerobas ROM patches (IPS + BPS) — portable, no shell required.
+"""Build the merged main ROM and the tape patch (IPS + BPS) — portable, no shell required.
 
 This replaces the old `build-patches.sh` + `tape/build-patches.sh` so the patch
 build runs identically on Linux, macOS, and Windows (the shell scripts were /bin/sh
@@ -24,13 +24,13 @@ it explicitly, or it is auto-detected from your openMSX install. The IPS is
 universal; the BPS is CRC-locked to that exact stock ROM and fails cleanly on a
 mismatch.
 
-  main (--main)    the merged repack main ROM (D4): repacked C-BIOS + relocated
-                   BASIC ($2765-$7FFF) + tape, diffed vs pristine stock built from
-                   the pinned tag -> dist/zerobas-main-eu.ips / .bps.
+  main (--main)    the merged main ROM, build/zerobas-main-eu.rom: zerobas's C-BIOS
+                   (cbios/) + relocated BASIC ($2765-$7FFF). No patch: the ROM itself
+                   is the deliverable (make dist ships it).
 
     python3 tools/build_patches.py [STOCK_ROM]          # page-1 BASIC patch
     python3 tools/build_patches.py --tape [STOCK_ROM]   # cassette patch
-    python3 tools/build_patches.py --main               # merged repack main ROM
+    python3 tools/build_patches.py --main               # the merged main ROM
 """
 from __future__ import annotations
 
@@ -201,32 +201,20 @@ def build_tape(explicit_stock, out_dir=None):
     print("done.")
 
 
-def build_main(cbios_checkout, out_dir=None):
-    """Merged main-ROM patch (cbios-repack arc, WS-3 / D4): repacked C-BIOS +
-    relocated BASIC ($2765-$7FFF) + tape, diffed vs the PRISTINE stock built from
-    the same pinned tag -> one dist/zerobas-main-eu.ips/.bps. The repacked + pristine
-    ROMs are built reproducibly from the user's C-BIOS checkout (no C-BIOS bytes
-    in-repo, D1).
+def build_main(out_dir=None):
+    """The merged main ROM: zerobas's C-BIOS (cbios/, tools/build_repacked_cbios.py) + relocated BASIC
+    ($2765-$7FFF) and its islands in C-BIOS's padding -> build/zerobas-main-eu.rom.
 
-    `out_dir` redirects EVERY output — the intermediate ROMs as well as the patch
-    pair — under one directory, so a freshness check can regenerate the shipped
-    deliverable through this exact code path without touching either the tracked
-    files or `build/`. It must be all-or-nothing: redirecting only the patches
-    would still write `build/`, which races a parallel gate battery
-    (tools/check_patch_freshness.py, docs/spec-patch-freshness-gate.md)."""
-    patch = os.path.join(TOOLS, "rom_patch.py")
+    `out_dir` redirects EVERY output, the intermediate ROMs included, under one directory, so a side build
+    never writes build/ (which races a parallel gate battery) and never rewrites a tracked file."""
     build = out_dir if out_dir else os.path.join(REPO, "build")
-    dest = out_dir if out_dir else os.path.join(REPO, "dist")
-    os.makedirs(dest, exist_ok=True)
     os.makedirs(build, exist_ok=True)
     repacked = os.path.join(build, "cbios_main_msx1_eu-repacked.rom")
-    pristine = os.path.join(build, "cbios_main_msx1_eu-pristine.rom")
     reloc = os.path.join(build, "basic-reloc.rom")
     merged = os.path.join(build, "zerobas-main-eu.rom")
 
-    print("building repacked + pristine C-BIOS from the pinned tag...")
-    run([PY, os.path.join(TOOLS, "build_repacked_cbios.py"),
-         "--cbios", cbios_checkout, "-o", repacked, "--pristine", pristine])
+    print("building C-BIOS from cbios/...")
+    run([PY, os.path.join(TOOLS, "build_repacked_cbios.py"), "-o", repacked])
     # D-CBIOSSYM: the C-BIOS addresses BASIC calls come from THIS build's symbol table, before BASIC is
     # assembled. In the repo build it rewrites basic/cbios-abi.inc (a change shows in `git status`); a side
     # build (out_dir, the freshness gate) only checks, so it never writes a tracked file.
@@ -245,9 +233,6 @@ def build_main(cbios_checkout, out_dir=None):
         print("merging the main ROM...")
         run([PY, os.path.join(TOOLS, "build_mainrom.py"),
              repacked, reloc, "-", "-", merged, islands])
-    print("making patches (vs pristine stock)...")
-    run([PY, patch, "make", pristine, merged, os.path.join(dest, "zerobas-main-eu.ips")])
-    run([PY, patch, "make", pristine, merged, os.path.join(dest, "zerobas-main-eu.bps")])
     print("done.")
 
 
@@ -258,9 +243,7 @@ def main() -> int:
     mode.add_argument("--tape", action="store_true",
                       help="build the cassette-BIOS patch instead of the page-1 patch")
     mode.add_argument("--main", action="store_true",
-                      help="build the merged repack main-ROM patch (cbios-repack arc)")
-    ap.add_argument("--cbios", default="~/projects/cbios",
-                    help="C-BIOS checkout for --main (default ~/projects/cbios)")
+                      help="build the merged main ROM (build/zerobas-main-eu.rom)")
     ap.add_argument("--out-dir",
                     help="--main / --tape: write the patch pair (and, for "
                          "--main, the intermediate ROMs) under this directory "
@@ -270,7 +253,7 @@ def main() -> int:
                     help="stock C-BIOS main ROM (auto-detected from openMSX if omitted)")
     args = ap.parse_args()
     if args.main:
-        build_main(args.cbios, args.out_dir)
+        build_main(args.out_dir)
     elif args.tape:
         build_tape(args.stock, args.out_dir)
     elif args.out_dir:

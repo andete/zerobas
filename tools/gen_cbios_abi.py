@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # Copyright (c) 2026 Joost Yervante Damad
 # SPDX-License-Identifier: BSD-2-Clause
-"""gen_cbios_abi -- the C-BIOS addresses zerobas's BASIC calls, from the repacked C-BIOS's own symbol table.
+"""gen_cbios_abi -- the C-BIOS addresses zerobas's BASIC uses, from its C-BIOS build's own symbol table (cbios/).
 
 D-CBIOSSYM (2026-11-22, for D-CBIOS032's rebase): BASIC calls a few C-BIOS bodies directly (its own wrappers fall
 through to them), and these addresses were hand-written `equ`s pinned by tools/build_mainrom.py's old vector bytes.
@@ -34,6 +34,7 @@ ABI = [
     ("CBIOS_TDOWNC", "tdownc", "C-BIOS's TDOWNC body (basic/biosfnk.asm bios_tdownc, every case but the edge)"),
     ("CBIOS_NSETCX", "nsetcx", "C-BIOS's NSETCX body (basic/biosfnk.asm bios_nsetcx)"),
     ("CBIOS_CHPUT", "chput", "C-BIOS's CHPUT: the TTYPOS store at +27 is patched (basic/islands.asm)"),
+    ("CBIOS_PAD_FONT", "pad_font", "the start of C-BIOS's padding up to the font: island 1 (basic/islands.asm)"),
 ]
 
 

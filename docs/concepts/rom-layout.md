@@ -68,12 +68,12 @@ subslot that carries `"ZB"`, so a second one would have been taken for the first
 ([`sub2b_knife.out`](../../evidence/sub2b_knife.out)). The boot scan no longer
 looks for `"Z2"`.
 
-### C-BIOS, and zerobas as a patch next to it
+### C-BIOS, and zerobas next to it
 
 C-BIOS is an open BIOS with no BASIC; it leaves page 1 of slot 0 empty, which
-is where a real MSX keeps BASIC. zerobas ships as a patch against a stock
-C-BIOS ROM (`dist/zerobas-main-eu.ips` / `.bps`), never as a copy of it, so the two
-stay separate trees ([README](../../README.md), *How it runs*). The patch:
+is where a real MSX keeps BASIC. zerobas builds C-BIOS from its own copy of the
+source ([cbios/](../../cbios/UPSTREAM)) and merges BASIC above it into one main ROM
+([README](../../README.md), *How it runs*). The merge:
 
 - puts the interpreter at `$2781`–`$7FFF`. The part below `$4000` was C-BIOS's
   own, freed by removing its placeholder BASIC code and two boot messages
@@ -312,8 +312,7 @@ never for the code it points at. The allowed sources are listed in the
 The main image is one assembly, [basic/main.asm](../../basic/main.asm): the
 low-region files, the `"AB"` header, page 1, then the islands, which
 `tools/build_mainrom.py` lays into C-BIOS's padding, refusing any byte outside
-the ranges it allows. The patch is that merged ROM's difference from a stock
-C-BIOS built from a pinned tag.
+the ranges it allows.
 
 A tenant call is `subrom_call` in
 [basic/subromcall.asm](../../basic/subromcall.asm): the index becomes an

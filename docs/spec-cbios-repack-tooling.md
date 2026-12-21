@@ -57,7 +57,7 @@ placeholder for a ROM BASIC it never ships, with **zero references** from anywhe
 So the planned above-font relocation was **unnecessary**: comment out `include
 "statements.asm"` in `src/main.asm`; the jump table (`$0000–$01B7`) and `B_Font`/`CGTABL`
 stay untouched. Page-0 ceiling drops to `$2811`. Captured as the D1 tracked patch
-[`../cbios-repack/eu-drop-statements.patch`](../cbios-repack/eu-drop-statements.patch)
+[`../cbios-repack/eu-drop-statements.patch`](https://github.com/andete/zerobas/blob/37279b7396b0/cbios-repack/eu-drop-statements.patch)
 (no C-BIOS bytes in-repo); reproducible pinned-tag + patch → sha1 `edb08440…`.
 
 ### WS-2 — BASIC org relocation (16 KB → ~21.5 KB)
@@ -239,7 +239,7 @@ The spike both simplified WS-1 and corrected the budget:
   statement dispatch tables). Grep proved **zero references** from anywhere else in the
   source (verify-on-execute, done *before* removal), so the planned "relocate live
   content below the font" is unnecessary — just comment out the `include`. Captured as
-  [`../cbios-repack/eu-drop-statements.patch`](../cbios-repack/eu-drop-statements.patch).
+  [`../cbios-repack/eu-drop-statements.patch`](https://github.com/andete/zerobas/blob/37279b7396b0/cbios-repack/eu-drop-statements.patch).
 - **Proven surgical + reproducible.** Rebuilt `main_msx1_eu` vs pristine stock: exactly
   **363 differing bytes, all `$3193–$3A70`, all zeroed** (the dead code); jump table,
   font, `CGTABL`(→`$1BBF`), and the whole page-1 region byte-identical. Pinned tag +

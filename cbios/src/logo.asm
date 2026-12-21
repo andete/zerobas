@@ -1328,4 +1328,24 @@ msx2logodata_1:
 ;
         ENDIF
 ;
+        IF VDP = TMS99X8
+; The boot banner. The main ROM prints it through logo_info, at a fixed address,
+; because its own page 0 has no room for the text.
+                ds      $bf80 - $,$ff
+logo_info:
+                ld      hl,logo_proginfo
+logo_info_lp:
+                ld      a,(hl)
+                or      a
+                ret     z
+                call    $a2             ; CHPUT
+                inc     hl
+                jr      logo_info_lp
+logo_proginfo:
+                ;       [01234567890123456789012345678]
+                include "../derived/asm/version.asm"
+                db      $0D,$0A
+                include "locale.asm"
+                db      $0D,$0A,$0D,$0A,$00
+        ENDIF
                 ds      $c000 - $,$ff

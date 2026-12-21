@@ -10,11 +10,11 @@ value blocks release. This file is the index; each component keeps its own log:
   (`TAPION`/`TAPIN`/`TAPIOF`, waveform timing).
 - [`disk/PROVENANCE.md`](disk/PROVENANCE.md) — the disk component (FDC, FAT).
 
-The merged repack main ROM ([`dist/zerobas-main-eu.ips`](dist/zerobas-main-eu.ips)/`.bps`)
-is built *on top of* C-BIOS bytes, so its firewall is argued separately in
-[`docs/cbios-repack-provenance.md`](docs/cbios-repack-provenance.md): no C-BIOS
-bytes enter the repo (D1 tracked patch) and the shipped patch payload carries only
-our bytes or `$00` (proven against the committed IPS).
+The merged main ROM (`build/zerobas-main-eu.rom`) is built *on top of* C-BIOS, from
+zerobas's own copy of the C-BIOS source in [`cbios/`](cbios/) (BSD-2-Clause, a peer
+clean-room implementation, not a reference ROM; since 2026-12-21, Joost's decision --
+before that, patch files against a C-BIOS checkout). Its firewall is in
+[`docs/cbios-repack-provenance.md`](docs/cbios-repack-provenance.md).
 
 ## The two states
 

@@ -813,6 +813,7 @@ SKIP_EXEC = {k for k, _, ex, _, _ in SWEEP if ex is None}
 # batches and not in others, so its agreeing is not a stale pin.
 SUPPORT_DIVERGENT_PINNED: dict[str, str] = {
     "playkw": "a PSG register race in the full sweep (see the row's WEAK note)",
+    "playkw_x": "the same PSG register race as playkw (see the row's WEAK note)",
 }
 
 CRUNCH_DIFF_PINNED = {

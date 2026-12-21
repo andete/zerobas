@@ -28,3 +28,11 @@
         README's shipping / provenance sections and cbios-repack/README.md; the FULL gate. Needs Joost's word
         that zerobas may hold and edit C-BIOS code (today: never commit in ~/projects/cbios -- unchanged, the
         copy is zerobas's).
+      ✅ **STEP 1 (2026-12-21):** cbios/ = C-BIOS 0.35 (fde59b7) without src/disk, unedited; cbios/UPSTREAM.
+      ✅ **STEP 2 (2026-12-21):** the main ROM builds from cbios/. The seven patches 0.35 does not already contain
+        are edits in cbios/src now (callf-frame, traps-bios and chget-cursor are upstream since 0.34/0.35); the
+        patch files are gone, cbios-repack/README.md lists the edits. dist/zerobas-main-eu.ips / .bps and
+        tools/check_patch_freshness.py are gone; the installer, make_dist and CI use build/zerobas-main-eu.rom;
+        CI no longer clones C-BIOS. 0.35 moved the font padding: C-BIOS labels it `pad_font` and island 1 orgs
+        there (CBIOS_PAD_FONT); BASIC_ORG moved to $2B51 (vdp_bios + 1). latch-check follows 0.35's chget.
+      ➡️ **LEFT:** the tape IPS (tape/zerobas-tape-msx1.ips / .bps and the *_TAPE machines), a separate step.

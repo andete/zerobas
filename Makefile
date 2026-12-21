@@ -12,14 +12,9 @@
 # The .ips/.bps patches need a stock C-BIOS main ROM to stamp/verify against;
 # tools/build_patches.py auto-detects openMSX's bundled copy or takes STOCK=<path>.
 #
-# THE SHIPPED BASIC IS dist/zerobas-main-eu.ips/.bps -- the merged repack main ROM
-# (repacked C-BIOS EU + relocated BASIC $2781-$7FFF + tape), tracked in dist/.
-# It is NOT in `all` because REGENERATING it needs a C-BIOS source checkout
-# (CBIOS=<path>); `make release` does that, and is the maintainer's step before
-# committing the pair. APPLYING it needs no checkout at all -- the pristine ROM the
-# patch is diffed against is byte-identical to openMSX's own bundled
-# cbios_main_msx1_eu.rom (measured, docs/archive/spec-lean-retire-s2-switch.md §2), so a user
-# with openMSX can install straight from the tracked patch.
+# THE SHIPPED BASIC IS build/zerobas-main-eu.rom -- the merged main ROM: zerobas's C-BIOS
+# (cbios/, its own copy of the C-BIOS source, cbios/UPSTREAM) + relocated BASIC $2765-$7FFF.
+# `make dist` packages it for openMSX. No external checkout: everything builds from this tree.
 #
 # Until 2026-07-29 the shipped BASIC was zerobas-msx1.ips/.bps, a page-1 splice
 # carrying the LEAN 16 KB build. That build is retired (RETIRE THE LEAN 16 KB CART,
@@ -47,7 +42,7 @@
 
 # Build artifacts (ROMs) go under build/ -- a gitignored scratch dir -- so a
 # stale copy never lingers in the repo root where tools/probes pick it up. The
-# tracked patch deliverables (dist/zerobas-main-eu.ips/.bps) live in dist/.
+# tracked tape patch (tape/zerobas-tape-msx1.ips/.bps) lives in tape/.
 BUILD := build
 
 PASMO ?= pasmo
@@ -247,8 +242,6 @@ SUB_PARTS := sub/equates.inc sub/deftype.asm sub/tkfloat.asm sub/mathwrap.asm su
 SUB_ROM   := $(BUILD)/sub.rom
 
 # Tracked patch deliverables (regenerable; live at their committed paths).
-# The BASIC pair is $(MAIN_PATCHES) further down -- it needs a C-BIOS checkout to
-# regenerate, so it is in `release`, not `all` (see the header).
 TAPE_PATCHES := tape/zerobas-tape-msx1.ips tape/zerobas-tape-msx1.bps
 
 # Default goal: everything buildable with pasmo + python3 + openMSX's bundled ROMs.
@@ -321,7 +314,7 @@ $(RELOC_SYM): $(SRC) $(DEPS) tools/split_islands.py | $(BUILD)
 	python3 tools/split_islands.py $(RELOC_FULL) $(RELOC_ROM) $(ISLANDS)
 # Grouped-target workaround (GNU make 3.81 has no `&:`): $(RELOC_SYM)'s recipe
 # above produces BOTH files; this is a no-op follower, same pattern as the
-# dist/zerobas-main-eu.ips/.bps pair below.
+# tape sub-make's .ips/.bps pair below.
 $(RELOC_ROM): $(RELOC_SYM)
 	@: # produced by the pasmo run above
 
@@ -727,25 +720,19 @@ diskdep-check:
 diskdep-selftest:
 	python3 tools/check_disk_deps.py --selftest
 
-# --- Merged repack main ROM (WS-3 / D4) ---------------------------------------
-# The 32 KB slot-0 "main ROM": repacked C-BIOS + relocated BASIC ($2781-$7FFF) +
-# tape, built reproducibly from the user's C-BIOS checkout (CBIOS=<path>; no
-# C-BIOS bytes in-repo). NOT in `all` -- it needs that external checkout. The
-# patch pair diffs the merged image vs the pristine stock from the same pinned tag.
+# --- The merged main ROM ---------------------------------------------------------
+# The 32 KB slot-0 main ROM: zerobas's C-BIOS (cbios/, built by tools/build_repacked_cbios.py)
+# + relocated BASIC ($2765-$7FFF) and its islands in C-BIOS's padding.
+# CBIOS (an upstream C-BIOS checkout) is still read by the C-BIOS comparison targets below
+# (the CBIOS2_* machines, z80flow's contract diff); the main ROM does not use it.
 CBIOS ?= ~/projects/cbios
 MAIN_ROM   := $(BUILD)/zerobas-main-eu.rom
-MAIN_PATCHES := dist/zerobas-main-eu.ips dist/zerobas-main-eu.bps
+CBIOS_SRC  := $(shell git ls-files cbios/src cbios/Makefile 2>/dev/null)
 # Real file rule so `repack-machine` (and every *-acceptance gate that depends on
-# it) rebuilds the merged main ROM when any BASIC source changes — previously
-# $(MAIN_ROM) had no rule, so a stale zerobas-main-eu.rom was silently reinstalled
-# after a basic/*.asm edit and gates tested STALE BASIC.
-# $(DEPS) already lists float-arith.asm/expr.asm/sysvars.inc, so float/math slices
-# now retrigger correctly. `repack-main` stays a phony alias for existing callers.
-# C3 (2026-10-04): the C-BIOS repack patches are prerequisites too -- a patch
-# edited alone used to leave the merged ROM (and the shipped .ips/.bps) stale.
-$(MAIN_ROM): $(SRC) $(DEPS) tape/tape.asm $(wildcard cbios-repack/*.patch) \
+# it) rebuilds the merged main ROM when any BASIC or C-BIOS source changes.
+$(MAIN_ROM): $(SRC) $(DEPS) $(CBIOS_SRC) \
              tools/build_patches.py tools/build_mainrom.py tools/build_repacked_cbios.py | $(BUILD)
-	python3 tools/build_patches.py --main --cbios $(CBIOS)
+	python3 tools/build_patches.py --main
 repack-main: $(MAIN_ROM)
 repack-boot: repack-main $(SUB_ROM)
 	python3 probes/basic/basic_probe_repack_boot.py
@@ -753,44 +740,17 @@ repack-boot: repack-main $(SUB_ROM)
 # --- RETIRED: the slot-0 page-1 BASIC patch (lean build/basic.rom into stock C-BIOS) ---
 # zerobas-msx1.ips/.bps were the shipped BASIC deliverable until 2026-07-29. They carried
 # the LEAN 16 KB build, which is retired (RETIRE THE LEAN 16 KB CART, S2 --
-# docs/archive/spec-lean-retire-s2-switch.md); the shipped pair is now $(MAIN_PATCHES), the merged
-# repack main ROM. Both files are deleted from the tree. If a lean build is ever wanted
+# docs/archive/spec-lean-retire-s2-switch.md); the merged main ROM replaced it. Both files are deleted from the tree. If a lean build is ever wanted
 # again it gets CHERRY-PICKED from the finished zerobas build rather than co-maintained
 # here (user direction, 2026-07-29), so there is nothing to keep alive.
 
-# --- The shipped BASIC patch pair (merged repack main ROM) ---------------------
-# build_patches.py --main emits BOTH .ips and .bps in one run, as a side effect of the
-# $(MAIN_ROM) rule above; express that with no-op followers (GNU make 3.81 has no grouped
-# targets), same pattern as $(RELOC_ROM). Regenerating needs CBIOS=<checkout>.
-dist/zerobas-main-eu.ips: $(MAIN_ROM)
-	@: # produced by the build_patches.py --main run above
-dist/zerobas-main-eu.bps: $(MAIN_ROM)
-	@: # produced by the build_patches.py --main run above
-
-# Regenerate the tracked shipped pair from source. The maintainer's step before
-# committing a basic/ change -- NOT a prerequisite of `machines`, which must stay
-# usable without a C-BIOS checkout (docs/archive/spec-lean-retire-s2-switch.md §4.4).
-release: all $(MAIN_PATCHES) disk-ext
+# The release step: everything, the merged main ROM and the disk extension.
+release: all $(MAIN_ROM) disk-ext
 
 # The disk ROM as an openMSX extension cartridge (any MSX1 BIOS, C-BIOS included): the ROM and its config.
 DISK_EXT_DIR := $(BUILD)/disk-ext
 disk-ext: $(DISK_ROM) tools/make_disk_extension.py
 	python3 tools/make_disk_extension.py $(DISK_ROM) $(DISK_EXT_DIR)
-
-patches: $(MAIN_PATCHES)
-
-# The shipped pair must match the sources committed beside it. D-EVFERR shipped
-# two ROM-moving commits without regenerating it and the whole battery went 38/38
-# green BOTH times -- `git add <paths>` instead of `git add -A` is all it takes.
-# ⚠️ IT REGENERATES; it does not look at the tree. $(MAIN_ROM)'s file rule
-# rewrites the pair IN PLACE, so by the time any battery finishes the WORKING
-# COPY is already fresh and the defect only survives in what was COMMITTED.
-# Hermetic (its own temp dir -- no build/ writes, so it is parallel-battery safe)
-# and SKIPS, never passes, with no C-BIOS checkout: tools/run_gates.py reads the
-# GATE-SKIPPED sentinel and counts the unit as skipped.
-# ~5 s. Spec: docs/spec-patch-freshness-gate.md.
-patch-freshness-check:
-	python3 tools/check_patch_freshness.py --cbios $(CBIOS)
 
 # --- Page-0 cassette patch (assembled from tape/tape.asm; its own sub-make) ----
 tape/zerobas-tape-msx1.ips: tape/tape.asm tools/build_patches.py tools/openmsx_paths.py \
@@ -803,22 +763,14 @@ tape-patches: $(TAPE_PATCHES)
 
 # --- openMSX machine configs (INSTALL, not a portable build output) ------------
 # Generate the release machines into your openMSX user dir: an EU _BASIC (the merged
-# repack main ROM as an IPS on openMSX's own stock C-BIOS) and _BASIC_DISK (+ zerobas-disk
+# main ROM, build/zerobas-main-eu.rom) and _BASIC_DISK (+ zerobas-disk
 # in slot 3-1), each with zerobas-sub in slot 3-2. Plus a region-universal _TAPE per C-BIOS
 # MSX1 region (stock C-BIOS + the cassette patch only; no zerobas BASIC).
 # The _ZEROBASDISK provider-oracle is a TEST machine, kept out of the release set
 # (see machines-oracle). Configs embed absolute paths, so this is install-local.
 #
-# ⚠️ DELIBERATELY NOT a prerequisite on $(MAIN_PATCHES): that would drag in $(MAIN_ROM),
-# and with it CBIOS=<checkout> -- destroying the property that makes the repack pair
-# shippable at all, that APPLYING it needs no C-BIOS checkout
-# (docs/archive/spec-lean-retire-s2-switch.md §2, §4.4 refinement 2). The installer instead dies
-# loudly if the tracked patch is absent. Regenerating it is `make release`.
-# The gates' freshness is covered separately, by $(MAIN_ROM)'s real file rule via
-# `repack-machine` -- `machines` is the
-# RELEASE-INSTALL path, not a gate path.
-machines: $(TAPE_PATCHES) $(DISK_ROM) $(SUB_ROM)
-	python3 tools/install-openmsx-machine.py --disk-rom $(DISK_ROM) --sub-rom $(SUB_ROM)
+machines: $(TAPE_PATCHES) $(MAIN_ROM) $(DISK_ROM) $(SUB_ROM)
+	python3 tools/install-openmsx-machine.py --main-rom $(MAIN_ROM) --disk-rom $(DISK_ROM) --sub-rom $(SUB_ROM)
 
 # --- the openMSX download (Joost, 2026-10-13) -----------------------------------
 # "the primary use is with openMSX": a ready-to-unzip package with the
@@ -826,13 +778,11 @@ machines: $(TAPE_PATCHES) $(DISK_ROM) $(SUB_ROM)
 # machine definition (tools/install-repack-machine.py), ROMs by relative path.
 # `dist` writes build/dist/ and build/zerobas-openmsx.zip (CI publishes the zip
 # on the rolling `nightly` release); `install-openmsx` also copies it into
-# openMSX's user folder -- QUICKSTART.md's build-it-yourself path. Without a
-# C-BIOS checkout the main ROM is the tracked patch applied to openMSX's own
-# C-BIOS, checked against the .bps's CRCs (tools/make_dist.py).
-dist: all $(DISK_TEST_DSK)
+# openMSX's user folder -- QUICKSTART.md's build-it-yourself path.
+dist: all $(MAIN_ROM) $(DISK_TEST_DSK)
 	python3 tools/make_dist.py $(if $(LOGO),--logo $(LOGO),)
 
-install-openmsx: all $(DISK_TEST_DSK)
+install-openmsx: all $(MAIN_ROM) $(DISK_TEST_DSK)
 	python3 tools/make_dist.py --install $(if $(LOGO),--logo $(LOGO),)
 
 # Test-only: also write the Tier-1 provider-oracle machine (real CF-3300 BIOS +
@@ -1396,14 +1346,14 @@ kwram: repack-machine $(DISK_TEST_DSK)
 # ⚠️ --repeat is REFUSED below 2: it IS the volatility control, and the repeats are
 # JITTERED because openMSX is deterministic -- an unjittered repeat reports ZERO
 # volatile bytes in the whole work area, JIFFY included.
-# The denominator is generated from the pinned C-BIOS checkout's systemvars.asm
-# (CBIOS=<path>, default ~/projects/cbios), admissible for published sysvar
+# The denominator is generated from zerobas's C-BIOS copy's systemvars.asm
+# (cbios/src/systemvars.asm), admissible for published sysvar
 # addresses per docs/allowed-sources.md "Tooling / project-internal" -- a GENERATOR ONLY; every verdict comes
 # from measurement. Repack-only + oracle-dependent (boots openMSX; needs your
 # VG-8020 and CF-3300 reference ROMs); NOT part of the emulator-free `unit-test`.
 sysvarsweep: repack-machine $(DISK_TEST_DSK)
 	python3 probes/basic/basic_probe_sysvarsweep.py \
-	        --zb-machine $(REPACK_MACHINE) --cbios $(CBIOS)/src/systemvars.asm \
+	        --zb-machine $(REPACK_MACHINE) --cbios cbios/src/systemvars.asm \
 	        $(if $(ONLY),--only '$(ONLY)',) $(if $(SIDES),--sides '$(SIDES)',)
 
 # --- Logical-operator characterization + gate (AND/OR/XOR/EQV/IMP/NOT) ------------
@@ -3144,7 +3094,7 @@ ctlout-acceptance: repack-machine
 # fmtdos formats the boot disk, so it takes the choices this medium is: 1 (1 side) and 3 (1 side, double track).
 CMD111_DSK ?= $(HOME)/Documents/msx/msx/disks/msxdos103-cmd111tp.dsk
 .PHONY: command111-acceptance
-command111-acceptance: repack-machine
+command111-acceptance: repack-machine $(DISK_TEST_DSK)
 	@test -f "$(CMD111_DSK)" || { echo "command111-acceptance: no COMMAND 1.11 disk at $(CMD111_DSK) (set CMD111_DSK)"; exit 2; }
 	ZEROBAS_DOS_DISK="$(CMD111_DSK)" python3 -u probes/disk/disk_probe_dossession.py "$(CMD111_DSK)"
 	ZEROBAS_DOS_DISK="$(CMD111_DSK)" python3 -u probes/disk/disk_probe_ctlout.py
@@ -3163,7 +3113,7 @@ ZEROBAS_DOS_DSK := build/zerobas-dos-720k.dsk
 zerobas-dos-disk: $(ZEROBAS_DOS_DSK)
 $(ZEROBAS_DOS_DSK): tools/zerobas-dos.pin tools/fetch_zerobas_dos.py
 	python3 tools/fetch_zerobas_dos.py $@
-zerobas-dos-acceptance: repack-machine $(ZEROBAS_DOS_DSK)
+zerobas-dos-acceptance: repack-machine $(ZEROBAS_DOS_DSK) $(DISK_TEST_DSK)
 	ZEROBAS_DOS_DISK=$(abspath $(ZEROBAS_DOS_DSK)) python3 -u probes/disk/disk_probe_dossession.py
 	ZEROBAS_DOS_DISK=$(abspath $(ZEROBAS_DOS_DSK)) python3 -u probes/disk/disk_probe_bufinctl.py
 	ZEROBAS_DOS_DISK=$(abspath $(ZEROBAS_DOS_DSK)) python3 -u probes/disk/disk_probe_ctlout.py
@@ -4867,12 +4817,11 @@ chokepoint-check:
 banner-acceptance: repack-machine
 	python3 probes/basic/basic_probe_banner.py --gate
 
-# clean removes the gitignored build artifacts only. The tracked patch
-# deliverables are left in place (use `make patches` to regenerate them).
+# clean removes the gitignored build artifacts only (and cbios/derived/).
 clean:
-	rm -rf $(BUILD)
+	rm -rf $(BUILD) cbios/derived
 
-.PHONY: all disk disk-ext sub patches tape-patches machines machines-oracle install dist install-openmsx tiers \
+.PHONY: all disk disk-ext sub tape-patches machines machines-oracle install dist install-openmsx tiers \
         test-dsk unit-test coverage probe bdos-acceptance bdos-cfhost-acceptance diskbasic-acceptance \
         bdos-cbios-selfcheck audit-citations basic-reloc deadcode repack-main repack-boot \
         repack-machine diskbasic-acceptance-repack string-acceptance time-acceptance \
@@ -4928,7 +4877,7 @@ clean:
         omsx-diag-teeth temp-root-check tracked-inputs-check shared-body-check probe-reach-check citation-check line-citation-check inputs-unchanged-check todo-marker-check todo-items-check evidence-index-check deferral-pin-check error-alphabet-check filed-pin-check disk-mount-check \
         tool-index tool-index-check disk-docs-links-check asm-warn-check \
         chokepoint-check banner-acceptance wall-literal-check hook-equate-check asm-strict-check \
-        patch-freshness-check tiers-md tiers-md-check gates-fast clean
+        tiers-md tiers-md-check gates-fast clean
 
 # --- the three runs of the test apparatus --------------------------------------
 # 1. the pre-commit hook (tools/precommit_bookkeeping.py), on every commit;

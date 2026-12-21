@@ -66,7 +66,7 @@ vdp_dw:         db      VDP_DATA        ; VDP write port
 
 ; $0008 SYNCHR
                 ds      $0008 - $
-                jp      synchr
+                ret                     ; zerobas cbios-repack (D-CBIOS032): zerobas's (body cut, D-CBIOSDEAD)
 
 ; $000C RDSLT   Read memory from an optional slot
                 ds      $000C - $
@@ -74,7 +74,7 @@ vdp_dw:         db      VDP_DATA        ; VDP write port
 
 ; $0010 CHRGTR
                 ds      $0010 - $
-                jp      chrgtr
+                ret                     ; zerobas cbios-repack (D-CBIOS032): zerobas's (body cut, D-CBIOSDEAD)
 
 ; $0014 WRSLT   Write memory to an optional slot
                 ds      $0014 - $
@@ -82,7 +82,7 @@ vdp_dw:         db      VDP_DATA        ; VDP write port
 
 ; $0018 OUTDO
                 ds      $0018 - $
-                jp      outdo
+                ret                     ; zerobas cbios-repack (D-CBIOS032): zerobas's (body cut, D-CBIOSDEAD)
 
 ; $001C CALSLT   inter slot call routine
                 ds      $001C - $
@@ -98,7 +98,7 @@ vdp_dw:         db      VDP_DATA        ; VDP write port
 
 ; $0028 GETYPR
                 ds      $0028 - $
-                jp      getypr
+                ret                     ; zerobas cbios-repack (D-CBIOS032): zerobas's (body cut, D-CBIOSDEAD)
 
 ; $002B IDBYT1
                 ds      $002B - $
@@ -322,11 +322,11 @@ romid:
 
 ; $00BA ISCNTC
                 ds      $00BA - $
-                jp      iscntc
+                ret                     ; zerobas cbios-repack (D-CBIOS032): zerobas's (body cut, D-CBIOSDEAD)
 
 ; $00BD CKCNTC
                 ds      $00BD - $
-                jp      iscntc
+                ret                     ; zerobas cbios-repack (D-CBIOS032): zerobas's (body cut, D-CBIOSDEAD)
 
 ; $00C0 BEEP
                 ds      $00C0 - $
@@ -514,7 +514,7 @@ romid:
 
 ; $014A ISFLIO
                 ds      $014A - $
-                jp      isflio
+                ret                     ; zerobas cbios-repack (D-CBIOS032): zerobas's (body cut, D-CBIOSDEAD)
 
 ; $014D OUTDLP
                 ds      $014D - $
@@ -534,7 +534,7 @@ romid:
 
 ; $0159 CALBAS  Call BASIC interpreter
                 ds      $0159 - $
-                jp      calbas
+                ret                     ; zerobas cbios-repack (D-CBIOS032): zerobas's (body cut, D-CBIOSDEAD)
 
 
         IF VDP = TMS99X8
@@ -673,15 +673,18 @@ chkram_sslot:
                 ; Find the longest contiguous memory area for this slot
                 ; configuration.  Note that there is always ROM in pages
                 ; 1 and 0.
+                ; Each probed byte must take its own complement (every bit
+                ; flips) and then gets its value back, as on the National
+                ; CF-3300 and the Philips VG-8020, whose RAM keeps its power-on
+                ; contents through the boot: a disk boot loader may run through it.
                 ld      hl,$FF00
 chkram_find:
-                ld      a,$0F
-                ld      (hl),a
-                cp      (hl)
-                jr      nz,chkram_find_end
+                ld      a,(hl)
                 cpl
                 ld      (hl),a
                 cp      (hl)
+                cpl                     ; (CPL keeps Z)
+                ld      (hl),a
                 jr      nz,chkram_find_end
                 dec     h
                 jr      chkram_find
@@ -998,24 +1001,8 @@ chkram_done:
                 call    initio
                 call    inifnk
 
-                ld      b,15
-                ld      de,logo_ident
-                ld      hl,$8000
-logo_check:
-                push    bc
-                push    hl
-                push    de
-                ld      a,(EXPTBL)
-                call    rdslt
-                pop     hl
-                pop     de
-                pop     bc
-                cp      (hl)
+                call    logo_find
                 jr      nz,logo_none
-                ex      de,hl
-                inc     de
-                inc     hl
-                djnz    logo_check
 
                 ld      ix,$8010
                 ld      iy,(EXPTBL -1)
@@ -1027,8 +1014,10 @@ logo_none:
                 ld      (BAKCLR),a
                 ld      (BDRCLR),a
                 call    init32
+        IF VDP != TMS99X8
                 ld      hl,str_proginfo
                 call    prn_text
+        ENDIF
 
 logo_done:
         IF VDP != TMS99X8
@@ -1084,8 +1073,17 @@ vramsize_done:
                 call    extrom
         ENDIF
 
+        IF VDP = TMS99X8
+                ; The banner lives in the logo ROM (logo_info, logo.asm), which has
+                ; room for it; without a logo ROM there is no banner.
+                call    logo_find
+                ld      ix,LOGO_INFO
+                ld      iy,(EXPTBL -1)
+                call    z,calslt
+        ELSE
                 ld      hl,str_proginfo
                 call    prn_text
+        ENDIF
 
                 call    search_roms
                 call    H_STKE
@@ -1110,6 +1108,28 @@ vramsize_done:
                 call    prn_text
 
                 jp      hang_up_mode
+
+; Z if the logo ROM is in slot 0, page 2 (its first 15 bytes are logo_ident).
+logo_find:
+                ld      b,15
+                ld      de,logo_ident
+                ld      hl,$8000
+logo_check:
+                push    bc
+                push    hl
+                push    de
+                ld      a,(EXPTBL)
+                call    rdslt
+                pop     hl
+                pop     de
+                pop     bc
+                cp      (hl)
+                ret     nz
+                ex      de,hl
+                inc     de
+                inc     hl
+                djnz    logo_check
+                ret
 
 logo_ident:
                 db      "C-BIOS Logo ROM"
@@ -1751,51 +1771,8 @@ curs2hl_mult_skip:
 ; Remark   : On a mismatch it is a Syntax error: H.ERRO is called with
 ;            E = 2, as BASIC does; without BASIC to go back to, C-BIOS then
 ;            stops with an error screen.
-synchr:
-                ld      a,(hl)
-                ex      (sp),hl
-                cp      (hl)            ; the inline byte
-                inc     hl              ; return past it
-                ex      (sp),hl
-                jr      nz,synchr_error
-                                        ; on into CHRGTR
-;-------------------------------------
-; $0010 CHRGTR
-; Function : Steps to the next character of a program text and returns it,
-;            skipping spaces, TABs and LFs
-; Input    : HL - the current character
-; Output   : HL - the next character (spaces, TABs and LFs skipped)
-;            A  - that character
-;            F  - Z at the end of a statement (00 or ':'), C on a digit;
-;                 from ':' up a compare's flags with ':', 00 an OR's, else
-;                 a decrement's flags
-; Registers: AF, HL
-; Remark   : The numeric-constant tokens ($0B-$1F) of BASIC's text are
-;            returned as plain characters: C-BIOS has no BASIC.
-chrgtr:
-                call    H_CHRG
-chrgtr_lp:
-                inc     hl
-                ld      a,(hl)
-                cp      ':'
-                ret     nc              ; ':' and up
-                or      a
-                ret     z               ; 00: the end of the line
-                cp      ' '
-                jr      z,chrgtr_lp
-                sub     9
-                cp      2
-                jr      c,chrgtr_lp     ; TAB and LF
-                sub     '0'-9           ; A = the character - '0'
-                sub     $CF             ; A = the character + 1, C: a digit
-                dec     a
-                ret
-
-synchr_error:
-                ld      e,2             ; Syntax error
-                call    H_ERRO
-                ld      de,str_syntax_error
-                jp      print_error
+; zerobas cbios-repack (D-CBIOS032): SYNCHR / CHRGTR -- zerobas overlays the vector with its own body and
+; nothing in the merged ROM reaches C-BIOS's (zerobas evidence/cbios_reach.py), so it is cut.
 
 ;--------------------------------
 ; $0020 DCOMPR
@@ -1823,18 +1800,8 @@ dcompr:
 ;       high    low     low     float   4
 ; Output   : A  - VALTYP - 3; F as OR A on it, with C when VALTYP < 8
 ; Registers: AF
-getypr:
-                ld      a,(VALTYP)
-                cp      8
-                jr      nc,getypr_dbl
-                sub     3
-                or      a
-                scf
-                ret
-getypr_dbl:
-                sub     3
-                or      a
-                ret
+; zerobas cbios-repack (D-CBIOS032): GETYPR -- zerobas overlays the vector with its own body and
+; nothing in the merged ROM reaches C-BIOS's (zerobas evidence/cbios_reach.py), so it is cut.
 
 ;--------------------------------
 ; $0030 CALLF
@@ -1998,17 +1965,8 @@ chget_nowrap:
 ; Remark   : H_OUTD comes first (disk BASIC's file output hooks in there)
 ; Registers: F; A too for a graphic character to a printer that is not
 ;            an MSX printer (see OUTDLP)
-outdo:
-                push    af
-                call    H_OUTD
-                ld      a,(PRTFLG)
-                or      a
-                jr      nz,outdo_lpt
-                pop     af
-                jp      chput
-outdo_lpt:
-                pop     af
-                ; on to OUTDLP
+; zerobas cbios-repack (D-CBIOS032): OUTDO -- zerobas overlays the vector with its own body and
+; nothing in the merged ROM reaches C-BIOS's (zerobas evidence/cbios_reach.py), so it is cut.
 
 ;--------------------------------
 ; $014D OUTDLP
@@ -2194,10 +2152,8 @@ breakx:
 ;           the answer with no break pending: A = 0, Z, H and P/V set, and
 ;           interrupts on.
 ; Registers: AF
-iscntc:
-                and     0
-                ei
-                ret
+; zerobas cbios-repack (D-CBIOS032): ISCNTC / CKCNTC -- zerobas overlays the vector with its own body and
+; nothing in the merged ROM reaches C-BIOS's (zerobas evidence/cbios_reach.py), so it is cut.
 
 ;--------------------------------
 ; $00C6 POSIT
@@ -2600,8 +2556,12 @@ snsmat:
 ; Changes:   all
 ; Remark:    Before the call is called, the Z-flag must be reset, and the
 ;            execution address which was in HL must be at the last stack address
+; HL comes back as entered, as on the National CF-3300 and the Philips VG-8020:
+; the disk ROM's DSKIO returns HL at the last sector it attempted.
 phydio:
+                push    hl
                 call    H_PHYD
+                pop     hl
                 ret
 
 ;--------------------------------
@@ -2622,14 +2582,8 @@ format:
 ;            F  - Z set if not taking place
 ; Registers: AF
 ; TODO: call H_ISFL
-isflio:
-;                call    H_ISFL
-                push    hl
-                ld      hl,(PTRFIL)
-                ld      a,h
-                or      l               ; both bytes of the pointer
-                pop     hl
-                ret
+; zerobas cbios-repack (D-CBIOS032): ISFLIO -- zerobas overlays the vector with its own body and
+; nothing in the merged ROM reaches C-BIOS's (zerobas evidence/cbios_reach.py), so it is cut.
 
 ;--------------------------------
 ; $00D5 GTSTCK
@@ -3424,9 +3378,8 @@ hang_up_mode:
 ; Input    : IX - the address to call
 ; Output   : Depends on the called routine
 ; Registers: Depends on the called routine, and IY
-calbas:
-                ld      iy,(EXPTBL-1)   ; IYH: the main ROM's slot
-                jp      calslt
+; zerobas cbios-repack (D-CBIOS032): CALBAS -- zerobas overlays the vector with its own body and
+; nothing in the merged ROM reaches C-BIOS's (zerobas evidence/cbios_reach.py), so it is cut.
 
         IF MODEL_MSX != MODEL_MSX1
 ;--------------------------------
@@ -3527,6 +3480,8 @@ lp_strprn:
 
                 jp      hang_up_mode
 
+; The padding up to the font: zerobas's BASIC places code here (its basic/islands.asm).
+pad_font:
                 ds      $1bbf - $
                 include "font.asm"
 ;
@@ -3558,6 +3513,9 @@ vram_clear_lp:  xor     a
 ; system messages
 ;---------------------------------
 
+        IF VDP = TMS99X8
+LOGO_INFO:      equ     $BF80           ; logo_info in the logo ROM (logo.asm)
+        ELSE
 str_proginfo:
                 ;       [01234567890123456789012345678]
                 ;db     "C-BIOS 1.23   cbios.github.io"
@@ -3566,14 +3524,12 @@ str_proginfo:
                 include "locale.asm"
                 db      $0D,$0A,$0D,$0A,$00
 str_proginfo_length:    equ     $ - str_proginfo
+        ENDIF
 
 str_slot:
                 ;       [01234567890123456789012345678]
                 db      "Init ROM in slot: ",$00
 
-str_basic:
-                ;       [01234567890123456789012345678]
-                db      "Cannot execute a BASIC ROM.",$0D,$0A,$00
 
 ;-------------------------------------
 ; error messages
@@ -3583,19 +3539,17 @@ str_error_prompt:
 str_memory_err:
                 db      "MEMORY NOT FOUND.",$00
 
-str_syntax_error:
-                db      "SYNTAX.",$00
 
-str_nocart:
-                ;       [01234567890123456789012345678]
-                db      $0D,$0A,$0D,$0A
-                db      "No cartridge found.",$0D,$0A
-                db      $0D,$0A
-                db      "This version of C-BIOS can",$0D,$0A
-                db      "only start cartridges.",$0D,$0A
-                db      "Please restart your MSX",$0D,$0A
-                db      "(emulator) with a cartridge",$0D,$0A
-                db      "inserted.",$00
+; zerobas repack (C3-CBIOS-TAIL-STRINGS): str_basic ("Cannot execute a BASIC
+; ROM.", 30 B) and str_nocart ("No cartridge found. ...", 143 B) are reclaimed.
+; On the merged machine the boot scan reaches zerobas-BASIC (slot 0, page 1)
+; FIRST and its INIT never returns, so run_basic_roms (the only str_basic site)
+; and the nothing-booted tail of the boot path (the only str_nocart site) never
+; execute. Both labels alias str_error_prompt so those two dead print sites
+; still assemble at the same size; the 173 B of text move the scan-code tables
+; and what follows down, and zerobas's BASIC_ORG follows the new end.
+str_basic:      equ     str_error_prompt
+str_nocart:     equ     str_error_prompt
 
 ;-------------------------------------
 ; scan code tables
@@ -3627,7 +3581,12 @@ vdp_bios:
                 db      $00,$80,$70,$81,$00,$82,$01,$84
                 db      $F5,$87,$00,$40
 
-                include "statements.asm"
+; zerobas repack (WS-1): statements.asm is C-BIOS's placeholder for a ROM BASIC
+; that this ROM does not ship (multiple/rombas/rombas_niy + the runloop/statement
+; dispatch tables). It has zero references from anywhere else in the source, so
+; removing it is behaviour-neutral and frees $2812-$3A70 in page 0 (contiguous
+; with page 1) for the zerobas BASIC image. See zerobas docs/spec-cbios-repack-tooling.md.
+;                include "statements.asm"
 
 ; FM Music Macro is calling the routine(seems to display message).
 ; in : HL(an address of string with null termination)

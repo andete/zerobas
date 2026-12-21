@@ -22,12 +22,8 @@ The machine definition is the GATED one (tools/install-repack-machine.py
 install-openmsx-machine.py's. (sub2.rom shipped here, in 3-3, from D-SUB2 until
 D-SUB2RETIRE step 2f, 2026-11-04 retired it.)
 
-THE MAIN ROM: build/zerobas-main-eu.rom when it exists (a build with a C-BIOS
-checkout, CBIOS=<path>, or CI). Otherwise it is made here from the TRACKED patch
-and openMSX's own bundled C-BIOS EU ROM -- what openMSX would do at load time --
-and checked against the tracked .bps, which records the CRC32 of the C-BIOS it
-expects and of the ROM it must produce: a different C-BIOS is REFUSED, never
-patched into a plausible-looking wrong ROM.
+THE MAIN ROM: build/zerobas-main-eu.rom (make repack-main: zerobas's C-BIOS, cbios/, +
+the relocated BASIC), with the logo ROM built beside it.
 
     python3 tools/make_dist.py                 # -> build/dist/ + build/zerobas-openmsx.zip
     python3 tools/make_dist.py --install       # ...and copy into openMSX's user share
@@ -39,10 +35,8 @@ import argparse
 import importlib.util
 import os
 import shutil
-import struct
 import sys
 import zipfile
-import zlib
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
@@ -52,8 +46,6 @@ import openmsx_paths  # noqa: E402
 BUILD = os.path.join(ROOT, "build")
 DIST = os.path.join(BUILD, "dist")
 ZIP = os.path.join(BUILD, "zerobas-openmsx.zip")
-IPS = os.path.join(ROOT, "dist", "zerobas-main-eu.ips")
-BPS = os.path.join(ROOT, "dist", "zerobas-main-eu.bps")
 MACHINES = (("zerobas_MSX1", False, "zerobas MSX1 BASIC"),
             ("zerobas_MSX1_disk", True, "zerobas MSX1 BASIC with a disk drive"))
 
@@ -64,55 +56,6 @@ def _irm():
     m = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(m)
     return m
-
-
-def apply_ips(base: bytes, patch: bytes) -> bytes:
-    """The IPS format: 'PATCH', records [offset:3][size:2][data] or an RLE record
-    (size 0: [count:2][byte]), 'EOF', an optional 3-byte truncation length."""
-    if patch[:5] != b"PATCH":
-        raise ValueError("not an IPS patch")
-    out, i = bytearray(base), 5
-    while patch[i:i + 3] != b"EOF":
-        off = int.from_bytes(patch[i:i + 3], "big")
-        size = int.from_bytes(patch[i + 3:i + 5], "big")
-        i += 5
-        if size:
-            data = patch[i:i + size]
-            i += size
-        else:
-            n = int.from_bytes(patch[i:i + 2], "big")
-            data = patch[i + 2:i + 3] * n
-            i += 3
-        if off + len(data) > len(out):
-            out.extend(b"\0" * (off + len(data) - len(out)))
-        out[off:off + len(data)] = data
-    tail = patch[i + 3:]
-    if len(tail) == 3:
-        del out[int.from_bytes(tail, "big"):]
-    return bytes(out)
-
-
-def bps_crcs(bps: bytes):
-    """(source CRC32, target CRC32) from a BPS patch's 12-byte footer."""
-    if bps[:4] != b"BPS1":
-        raise ValueError("not a BPS patch")
-    src, dst, _ = struct.unpack("<III", bps[-12:])
-    return src, dst
-
-
-def main_rom_from_patch(stock_path: str) -> bytes:
-    base = open(stock_path, "rb").read()
-    want_src, want_dst = bps_crcs(open(BPS, "rb").read())
-    if zlib.crc32(base) != want_src:
-        sys.exit(f"REFUSED: {stock_path} is not the C-BIOS release zerobas's patch was "
-                 f"made from (CRC32 {zlib.crc32(base):08x}, the patch expects "
-                 f"{want_src:08x}). Build the main ROM from a C-BIOS checkout instead: "
-                 f"`make build/zerobas-main-eu.rom CBIOS=<path>`.")
-    rom = apply_ips(base, open(IPS, "rb").read())
-    if zlib.crc32(rom) != want_dst:
-        sys.exit(f"REFUSED: the patched ROM's CRC32 {zlib.crc32(rom):08x} is not the "
-                 f"{want_dst:08x} the .bps records -- the tracked .ips and .bps disagree.")
-    return rom
 
 
 README = """zerobas for openMSX
@@ -143,15 +86,9 @@ def build(logo: str | None = None) -> str:
     shutil.rmtree(DIST, ignore_errors=True)
     os.makedirs(rom_dir)
     merged = os.path.join(BUILD, "zerobas-main-eu.rom")
-    if os.path.isfile(merged):
-        main_rom, how = open(merged, "rb").read(), "build/zerobas-main-eu.rom"
-    else:
-        stock = openmsx_paths.find_cbios_rom(["cbios_main_msx1_eu.rom"])
-        if not stock:
-            sys.exit("no build/zerobas-main-eu.rom and no openMSX C-BIOS to patch: "
-                     "install openMSX, or build with CBIOS=<checkout>")
-        main_rom, how = main_rom_from_patch(stock), f"the tracked patch on {stock}"
-    open(os.path.join(rom_dir, "zerobas-main-eu.rom"), "wb").write(main_rom)
+    if not os.path.isfile(merged):
+        sys.exit("missing build/zerobas-main-eu.rom -- run `make repack-main` first")
+    shutil.copyfile(merged, os.path.join(rom_dir, "zerobas-main-eu.rom"))
     for n in ("sub.rom", "disk.rom"):
         src = os.path.join(BUILD, n)
         if not os.path.isfile(src):
@@ -184,7 +121,6 @@ def build(logo: str | None = None) -> str:
             for f in sorted(fs):
                 p = os.path.join(d, f)
                 z.write(p, os.path.relpath(p, DIST))
-    print(f"main ROM from {how}")
     print(f"wrote {os.path.relpath(DIST, ROOT)}/ and {os.path.relpath(ZIP, ROOT)}")
     return DIST
 
@@ -209,25 +145,11 @@ def selftest() -> int:
         nonlocal ok
         print(f"{'PASS' if cond else 'FAIL'}  {name}")
         ok = ok and bool(cond)
-    base = bytes(range(16))
-    p = b"PATCH" + (3).to_bytes(3, "big") + (2).to_bytes(2, "big") + b"\xAA\xBB" \
-        + (10).to_bytes(3, "big") + (0).to_bytes(2, "big") + (3).to_bytes(2, "big") + b"\xCC" + b"EOF"
-    r = apply_ips(base, p)
-    arm("D1 an IPS data record and an RLE record land where they say",
-        r[3:5] == b"\xAA\xBB" and r[10:13] == b"\xCC" * 3 and r[:3] == base[:3]
-        and len(r) == 16)
-    arm("D1 NEGATIVE: a non-IPS patch is refused", _raises(lambda: apply_ips(base, b"XX")))
-    if os.path.isfile(IPS) and os.path.isfile(BPS):
-        src, dst = bps_crcs(open(BPS, "rb").read())
-        arm("D2 the tracked .bps names a source and a target CRC", src and dst and src != dst)
-        stock = openmsx_paths.find_cbios_rom(["cbios_main_msx1_eu.rom"])
-        if stock and zlib.crc32(open(stock, "rb").read()) == src:
-            rom = main_rom_from_patch(stock)
-            arm("D3 the tracked .ips on openMSX's C-BIOS gives the .bps's target", zlib.crc32(rom) == dst)
-            merged = os.path.join(BUILD, "zerobas-main-eu.rom")
-            if os.path.isfile(merged):
-                arm("D3 ...which is byte-identical to the built merged ROM",
-                    rom == open(merged, "rb").read())
+    cfg = _irm().config("zerobas/m.rom", "zerobas/l.rom", "zerobas/d.rom", "zerobas/s.rom")
+    arm("D1 the gated machine definition still has the <code> line build() renames",
+        cfg.count("<code>repack disk (acceptance)</code>") == 1)
+    arm("D1 ...and names the ROMs by the relative paths it was given",
+        all(f"zerobas/{n}.rom" in cfg for n in "mlds"))
     print("selftest:", "GREEN" if ok else "🔴 RED")
     return 0 if ok else 2
 

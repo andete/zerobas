@@ -161,23 +161,19 @@ alive.
 ## Build
 
 ```sh
-make            # everything needing no C-BIOS checkout: build/disk.rom +
-                #   build/sub.rom + tape/zerobas-tape-msx1.ips/.bps
+make            # build/disk.rom + build/sub.rom + tape/zerobas-tape-msx1.ips/.bps
 make disk       # just build/disk.rom
-make patches    # just the shipped BASIC .ips/.bps (needs CBIOS=<checkout>)
-make release    # make + make patches
+make repack-main  # the main ROM, build/zerobas-main-eu.rom (C-BIOS from cbios/ + BASIC)
+make release    # make + the main ROM + the disk extension
 make machines   # install openMSX configs into ~/.openMSX (separate: see below)
 make install    # make + make machines
 ```
 
 Build artifacts (the ROMs) land in the gitignored `build/` dir, never the repo
 root — so a stale copy can't linger where a probe or installer would pick it up.
-The tracked `dist/zerobas-main-eu.ips/.bps` deliverables live in dist/. REGENERATING
-them needs a C-BIOS source checkout (`CBIOS=<path>`), which is why they are in
-`make release` and not `make`; APPLYING them needs nothing but openMSX (the pristine
-ROM they are diffed against is byte-identical to openMSX's own bundled
-`cbios_main_msx1_eu.rom`). The tape patch target still just needs a stock C-BIOS ROM
-(auto-detected from openMSX, or `STOCK=<path>`).
+The main ROM builds from this tree alone: C-BIOS from zerobas's copy in `cbios/`
+(cbios/UPSTREAM, cbios-repack/README.md). The tape patch target still needs a stock
+C-BIOS ROM (auto-detected from openMSX, or `STOCK=<path>`).
 
 The openMSX machine configs are a separate `make machines` target, not part of
 `make`: they embed absolute paths to your openMSX ROMs + this repo, so they're an
