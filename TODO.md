@@ -6,9 +6,9 @@ technical rulings) are in [docs/roadmap.md](docs/roadmap.md); the history in [to
 archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `python3 tools/todo_items.py --new` /
 `--close`; cite an item by its file, never by a line of this page.
 
-## Open (178)
+## Open (179)
 
-### TIER 1 (17)
+### TIER 1 (18)
 
 - [ ] **D-BD2FRAGILE — Boulder Dash II is fragile to low-region changes that preserve every value** -> [D-BD2FRAGILE](todo/open/D-BD2FRAGILE.md) <!-- item:open/D-BD2FRAGILE -->
 - [ ] **D-PROGLADDER — The program ladder: whole 1980s-style BASIC programs as integration tests** -> [D-PROGLADDER](todo/open/D-PROGLADDER.md) <!-- item:open/D-PROGLADDER -->
@@ -27,6 +27,7 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [ ] **D-KWSPEC — Elephant / goldfish spec pages for the BASIC keywords** -> [D-KWSPEC](todo/open/D-KWSPEC.md) <!-- item:open/D-KWSPEC -->
 - [ ] **D-CARTCLAIM — A cartridge's HIMEM claim is lost at boot: zerobas BASIC puts HIMEM back to $F380** -> [D-CARTCLAIM](todo/open/D-CARTCLAIM.md) <!-- item:open/D-CARTCLAIM -->
 - [ ] **D-BOTTOMIGN — zerobas BASIC ignores BOTTOM: a cartridge's work area sits inside the program text** -> [D-BOTTOMIGN](todo/open/D-BOTTOMIGN.md) <!-- item:open/D-BOTTOMIGN -->
+- [ ] **D-ONETREE — One source tree: BASIC assembles inside C-BIOS's build; the overlay merge is retired** -> [D-ONETREE](todo/open/D-ONETREE.md) <!-- item:open/D-ONETREE -->
 
 ### TIER 2 (3)
 

@@ -1,0 +1,28 @@
+- [ ] **D-ONETREE — One source tree: BASIC assembles inside C-BIOS's build; the overlay merge is retired**
+      🎚️ TIER 1 — Joost 2026-12-21, before D-MSX2STAGE (so MSX2 is not built on the overlay machinery).
+      🤖 **AUTONOMOUS** — step by step, each step green before the next.
+      🧭 **JOOST 2026-12-21** (asked whether the integrated build matched his picture): *"I had assumed we'd end up with
+        a full single source tree. Porting fixes back to C-BIOS would perhaps be a bit more involved, but it'll simplify
+        zerobas significantly"*; cleanup of the patch-era names: yes; variants: *"the same set of variants as C-BIOS"*;
+        a new C-BIOS release *"should provide minimal if any changes as we use zerobas as the staging area"*.
+      Today the main ROM is two assemblies stitched by bytes: C-BIOS built by its own Makefile and checked against a
+      sha1 pin (tools/build_repacked_cbios.py), BASIC assembled alone against a generated ABI include
+      (basic/cbios-abi.inc), then tools/split_islands.py and tools/build_mainrom.py lay BASIC over $2B51 up, put its
+      overflow into C-BIOS's padding (islands) and patch vectors and slots (PATCH_SPEC).
+      Plan (agreed 2026-12-21):
+        1. Build guard: every ROM in C-BIOS's `ROMS` builds from cbios/ at full size, no "64KB limit passed"
+           (tools/check_cbios_build.py, `make cbios-build-check`, in the static battery and so in CI). ✅ 2026-12-21.
+        2. A build switch (`IF BASIC`) around zerobas's room-making edits in cbios/src (eu-drop-statements,
+           eu-drop-dead-strings, dead-bodies-main, banner-in-logo, dadd-slot): with it off, cbios/ builds plain C-BIOS,
+           so the whole cbios/ difference from upstream is something C-BIOS can take.
+        3. basic/ stays at the top level; C-BIOS's main_*.asm includes it behind the switch. Fixed addresses by
+           `org` / `ds $X - $`, each guarded so an overrun fails the build. Retires split_islands, build_mainrom's
+           overlay and PATCH_SPEC, cbios-abi.inc / gen_cbios_abi and the basic-reloc image as a separate step.
+        4. Move the tooling that reads the merged layout: the wall (`make basic-reloc`), kwknife, latch_check,
+           symbol readers, z80flow's program_zerobas.py (its ISLAND_RANGES are stale already).
+        5. Cleanup: the sha1 pin goes (the build check plus the recorded tests cover it); cbios-repack/ becomes a
+           list of give-backs still in flight, under a plain name.
+      Open question for Joost at step 3: C-BIOS's own disk ROM (src/disk) is zerobas's disk ROM, taken over by tag
+      (cbios-disk-rom-N). Does disk/ move into cbios/src/disk in the same tree?
+      Variants: every C-BIOS variant builds from cbios/ (step 1); BASIC merges into MSX1 only. BASIC on MSX2 is a
+      later item (D-MSX2STAGE's scope is BIOS calls, "basic comes later").

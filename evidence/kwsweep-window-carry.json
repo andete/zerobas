@@ -2,9 +2,9 @@
  "note": "kwsweep NEEDS-WINDOW: verdicts -- input that reaches openMSX only through its focused WINDOW (the touchpad's pen and switch are host mouse events), which kwsweep's headless battery cannot drive. Each row CARRIES the verdict of a real windowed measurement and does not expire with the ROM (Joost 2026-09-28: 'pad is very much a leaf command'). code_digest is basic_probe_kwsweep._gtpad_digest() of the gtpad that was measured; kwsweep WARNS when it no longer matches. Written by hand from the cited windowed runs, which are the only way to produce one.",
  "rows": {
   "pad_win_switch": {
-   "code_digest": "ce0861820a6e",
+   "code_digest": "b8c033f489b4",
    "measured": "2026-12-21",
-   "source": "evidence/rigfw_window_touchpad_vg_1221.out (VG-8020: PAD(3) -1 while mouse button 2 held, 0 otherwise) vs evidence/rigfw_window_touchpad_zb_1221.out (zerobas on C-BIOS 0.35's GTPAD: the same)",
+   "source": "evidence/rigfw_window_touchpad_vg_1221.out (VG-8020: PAD(3) -1 while mouse button 2 held, 0 otherwise) vs evidence/rigfw_window_touchpad_zb_fix.out (zerobas with the fixed GTPAD touch read: the same)",
    "verdict": "SUPPORTED"
   }
  }

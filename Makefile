@@ -4319,6 +4319,12 @@ lineerr-acceptance: repack-machine $(DISK_TEST_DSK)
 latch-check: repack-machine
 	python3 probes/lib/latch_check.py
 
+# Every ROM in C-BIOS's own list builds from cbios/, at full size and with no
+# address overrun (pasmo writes an empty ROM, exit 0, when a fixed-address pad
+# goes negative). Builds in a fresh temporary copy; reads no built ROM.
+cbios-build-check:
+	python3 tools/check_cbios_build.py
+
 # --- ONE type-ahead injector in the tree (docs/spec-probe-lastinj.md §3.4) ----
 # The DENOMINATOR behind latch-check, not a duplicate of it. `latch-check` proves
 # the SHIPPED injector is race-free; this proves nothing else in the tree ships a
@@ -4855,7 +4861,7 @@ clean:
         lineerr-characterize lineerr-acceptance \
         lof-characterize lof-acceptance \
         badfnum-characterize badfnum-acceptance \
-        deffn-acceptance deffn-selftest probe-sides-selftest switch-build-check \
+        deffn-acceptance deffn-selftest probe-sides-selftest switch-build-check cbios-build-check \
         msgexact-gate msgexact-relock preflight-check latch-check injector-check \
         omsx-diag-teeth temp-root-check tracked-inputs-check shared-body-check probe-reach-check citation-check line-citation-check inputs-unchanged-check todo-marker-check todo-items-check evidence-index-check deferral-pin-check error-alphabet-check filed-pin-check disk-mount-check \
         tool-index tool-index-check disk-docs-links-check asm-warn-check \

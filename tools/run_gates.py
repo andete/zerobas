@@ -58,7 +58,7 @@ temp-root-check tracked-inputs-check line-citation-check inputs-unchanged-check 
 filed-pin-check disk-mount-check bios-spec-index-check kw-spec-index-check tool-index-check disk-docs-links-check doc-link-check asm-warn-check spec-rules-check spec-live
 shared-body-check probe-reach-check battery-membership-check fixture-integrity-check
 hook-equate-check asm-strict-check
-preflight-check latch-check diskdep-check switch-build-check
+preflight-check latch-check diskdep-check switch-build-check cbios-build-check
 refcache-check knife-guard-check knife-rom-guard-check
 selftest-check
 deffn-selftest

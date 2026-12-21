@@ -56,7 +56,7 @@ tracked-inputs-check line-citation-check todo-marker-check todo-items-check defe
 chokepoint-check wall-literal-check filed-pin-check disk-mount-check bios-spec-index-check kw-spec-index-check
 tool-index-check disk-docs-links-check doc-link-check asm-warn-check
 spec-rules-check spec-live shared-body-check probe-reach-check battery-membership-check fixture-integrity-check
-hook-equate-check preflight-check latch-check diskdep-check switch-build-check patch-freshness-check refcache-check
+hook-equate-check preflight-check latch-check diskdep-check switch-build-check cbios-build-check patch-freshness-check refcache-check
 knife-guard-check knife-rom-guard-check selftest-check deffn-selftest probe-sides-selftest z80flow-selftest
 tiers-md-check inputs-unchanged-check evidence-index-check""".split())
 
