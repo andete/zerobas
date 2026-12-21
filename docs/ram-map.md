@@ -263,7 +263,7 @@ extents the standard already fixes would be noise, not rigour.
 | `$F41B` | 1 B | `basic` | `GFX_VLEN` | $F41B: the entry size the tenant read back (1) |  |
 | `$F41C` |  | `basic` | `CURLIN` | the published current line NUMBER, $FFFF in direct mode; |  |
 | `$F41C` |  | `disk` | `CURLIN` | PUBLISHED (MSX2 TH): the line being run, $FFFF in direct mode |  |
-| `$F41E` | 1 B | `basic` | `KBFMIN` | TOKBUF-1 (checked in basic/sysvars.inc); a `:`, the byte before the direct-mode statement that SAVTXT names (1) |  |
+| `$F41E` | 1 B | `basic` | `KBFMIN` | TOKBUF-1; a `:`, the byte before the direct-mode statement that SAVTXT names (1) |  |
 | `$F41F` |  | `basic` | `BROM_TEXT/TOKBUF` | 2 B: the cartridge's TEXT word (high 0 = none) |  |
 | `$F421` | 1 B | `basic` | `BROM_SLOT` | 1 B: its slot id |  |
 | `$F459` | 255 B | `disk` | `ED_LINE` | BUFIN builds the line here (in KBUF, idle under MSX-DOS), as the CF-3300 (evidence/AE_buftmpl_watch.out); 255 B max, to BUF $F55E |  |
@@ -533,7 +533,7 @@ extents the standard already fixes would be noise, not rigour.
 | `$F7E9` | 1 B | `basic` | `FPD_SLOT` | fp_div: low byte of the next quotient digit's ARGA slot (1) |  |
 | `$F7ED` | 8 B | `basic` | `LHS_FAC` | ...and the LHS operand's raw FAC bytes (8) |  |
 | `$F7F5` | 1 B | `basic` | `LHS_FACTYP` | ev_e/ev_t binary-op sites: the LHS operand's FACTYP, |  |
-| `$F7F6` | 8 B | `basic` | `DAC/FAC` | = FAC (checked in basic/sysvars.inc); published decimal accumulator (FAC lives there) |  |
+| `$F7F6` | 8 B | `basic` | `DAC/FAC` | = FAC; published decimal accumulator (FAC lives there) |  |
 | `$F7F6` | 8 B | `disk` | `FAC` | float accumulator = DAC: value bytes as tokenised (8) |  |
 | `$F7FE` | 1 B | `basic` | `CVT_MODE/TKNZPOS` | domain_convert_core: 0 = the strict signed domain, |  |
 | `$F7FF` | 1 B | `basic` | `TKDCOUNT/USRC_TYPE` | classification digit count = D, saturating (1) |  |
@@ -583,9 +583,9 @@ extents the standard already fixes would be noise, not rigour.
 | `$F860` | 2 B | `basic` | `FILTAB` | MS-BASIC: file-table pointer = MEMSIZ + 2; its next word (NULBUF) FILTAB + 2*(MAXF+1) + 9, kept live (heap_cells) (4) |  |
 | `$F860` | 2 B | `disk` | `FILTAB` | PUBLISHED: -> the file pointer table (its next word: NULBUF) |  |
 | `$F862` |  | `disk` | `NULBUF` | PUBLISHED: -> file #0's buffer |  |
-| `$F864` | 1 B | `basic` | `PRDEST/PTRFIL` | = PRDEST (checked in basic/sysvars.inc); MS-BASIC: the block of the file in use (2), 0 = none |  |
+| `$F864` | 1 B | `basic` | `PRDEST/PTRFIL` | = PRDEST; MS-BASIC: the block of the file in use (2), 0 = none |  |
 | `$F864` |  | `disk` | `PTRFIL` | PUBLISHED: -> the block of the file in use, 0 = none |  |
-| `$F866` | 6 B | `basic` | `CAS_WANT/FILNAM/TSV_NAME` | = CAS_WANT (checked in basic/sysvars.inc); MS-BASIC: the 11-byte name BASIC parsed (8.3, blank-padded) |  |
+| `$F866` | 6 B | `basic` | `CAS_WANT/FILNAM/TSV_NAME` | = CAS_WANT; MS-BASIC: the 11-byte name BASIC parsed (8.3, blank-padded) |  |
 | `$F866` | 11 B | `disk` | `FILNAM` | PUBLISHED: the 11-byte name BASIC parsed (8.3, blank-padded) |  |
 | `$F867` |  | `basic` | `SCAN_K` | SCANR's last SCREEN 2 run (2), FILNAM+1 $F867 as the VG-8020 keeps it | `disk` FILNAM |
 | `$F86C` | 1 B | `basic` | `CAS_WANT_ON` | FILNAM+6; bit 0: 1 = match CAS_WANT, 0 = next file (bare form); bit 7: CLOAD = want $D3; bit 6: BLOAD = $D0; neither = $EA (1) | `disk` FILNAM |

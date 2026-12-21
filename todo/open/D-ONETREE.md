@@ -27,8 +27,10 @@
            symbol readers, z80flow's program_zerobas.py (its ISLAND_RANGES are stale already).
         5. Cleanup: the sha1 pin goes (the build check plus the recorded tests cover it); cbios-repack/ becomes a
            list of give-backs still in flight, under a plain name.
-      📍 2026-12-21, step 3 groundwork: BASIC's copies of the 139 standard MSX names C-BIOS also defines moved to
-        basic/sysvars-msx.inc (included only when BASIC assembles alone); BASIC's CAS_VERIFY cell is CASVFY (C-BIOS
+      📍 2026-12-21, step 3 groundwork: the 139 standard MSX names BASIC and C-BIOS both defined are C-BIOS's
+        alone (Joost: no needless duplication): BASIC assembled alone and the sub-ROM include cbios/src/hardware.asm,
+        systemvars.asm and hooks.asm; BASIC's notes on those cells stay as `; NAME: note` comments in basic/sysvars.inc,
+        which tools/ram_map.py reads with C-BIOS's address (docs/ram-map.md keeps every row); BASIC's CAS_VERIFY cell is CASVFY (C-BIOS
         has a CAS_VERIFY constant); basic/cbios-labels.inc names C-BIOS's labels for the merged build. Found on the
         way: BASIC_ORG $2B51 overwrote 11 bytes of C-BIOS's vdp_bios table (print_error's VDP setup) since step 2 of
         D-CBIOSVENDOR; now $2B5C, ms_todbl moved before $4000 for room. A single assembly's guard catches this class.

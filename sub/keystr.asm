@@ -22,7 +22,7 @@
 ; Page-0 clean: RAM in, RAM out; its only call is the sub-local pchar (the
 ; DETOKBUF appender). Clobbers everything (tenant convention).
 ; Evidence: evidence/keydef_probe.py.
-FNKSTR          equ     $F87F               ; measured base
+; FNKSTR: measured base
 ; --- the function-key line ---------------------------------------------------
 ; Layout as measured, read back as text (a count cannot give column positions):
 ;   "  color  auto   goto   list   run       "   KEY ON, the defaults

@@ -17,7 +17,7 @@ A warning's key is (image, file as pasmo prints it, kind, symbol): `unused` for 
 other warning (e.g. "looks like a non existent instruction") has no key and can never be accepted. Unused symbols in
 the GENERATED import tables are accepted by file: an import table lists more than one image uses. So is an unused
 EQU defined in an .inc file (Joost 2026-12-09): a shared include defines names for every image that reads it, and one
-image not using a name is no finding. A label or a `ds` in an .inc still needs its entry.
+image not using a name is no finding; C-BIOS's definition files (CBIOS_DEFS) count as such includes. A label or a `ds` in an .inc still needs its entry.
 """
 import os
 import re
@@ -33,9 +33,14 @@ IMAGE_DIR = {"main": "basic", "disk": "disk", "sub": "sub"}
 _equs = {}
 
 
+# C-BIOS's definition files (work area, hooks, I/O ports): shared includes of the same kind as an .inc.
+CBIOS_DEFS = {"cbios/src/hardware.asm", "cbios/src/systemvars.asm", "cbios/src/hooks.asm"}
+
+
 def inc_equs(image, f):
-    """the names an .inc file defines with EQU; pasmo prints the file relative to the image's directory or ROOT"""
-    if not f.endswith(".inc"):
+    """the names an .inc file (or one of C-BIOS's definition files) defines with EQU; pasmo prints the file
+    relative to the image's directory or ROOT"""
+    if not f.endswith(".inc") and f not in CBIOS_DEFS:
         return set()
     for path in (os.path.join(ROOT, IMAGE_DIR.get(image, ""), f), os.path.join(ROOT, f)):
         if os.path.isfile(path):

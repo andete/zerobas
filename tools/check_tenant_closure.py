@@ -79,7 +79,8 @@ PAGE1 = 0x4000
 LOWREGION = BASIC_ORG  # main page-0 low region starts here; below it is BIOS
 
 _SYM = re.compile(r'^(\S+)\s+EQU\s+([0-9A-Fa-f]+)H', re.IGNORECASE)
-_LBL = re.compile(r'^([A-Za-z_]\w*):')
+# A code label; `NAME: equ` (C-BIOS's style for constants and RAM cells) is not one.
+_LBL = re.compile(r'^([A-Za-z_]\w*):(?!\s*(?:equ|defl)\b)', re.IGNORECASE)
 # `name equ other` with a bare identifier on the right: an alias, not a
 # constant (see sub_local_aliases).
 _ALIAS = re.compile(r'^([A-Za-z_]\w*)\s+equ\s+([A-Za-z_]\w*)\s*$', re.I)

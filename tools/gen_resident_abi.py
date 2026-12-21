@@ -28,8 +28,12 @@ from __future__ import annotations
 
 import collections
 import glob
+import os
 import re
 import sys
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import ram_map  # noqa: E402
 
 # The resident-ABI surface the sub-ROM's page-1 tenants need: compute-only
 # leaves, all page-0-resident (docs/spec-basic-subrom-mathpack.md §4). The
@@ -670,6 +674,7 @@ def _scrape_origin():
     """name -> the source comment on its `equ` line. First declaration wins,
     matching the assembler's own view."""
     out = {}
+    cbios = ram_map.cbios_defs()
     for pat in ORIGIN_TREES:
         for p in sorted(glob.glob(pat)):
             try:
@@ -680,6 +685,11 @@ def _scrape_origin():
                 m = _ORIGIN_EQU.match(ln.rstrip("\n"))
                 if m:
                     out.setdefault(m.group(1), m.group(2))
+                    continue
+                # BASIC's note on a cell C-BIOS defines: `; NAME: note` (tools/ram_map.py NOTE).
+                n = ram_map.NOTE.match(ln.rstrip("\n"))
+                if n and n.group(2) and n.group(1) in cbios:
+                    out.setdefault(n.group(1), n.group(2).strip())
     return out
 
 

@@ -285,18 +285,56 @@ def continuation(lines, i):
     return out
 
 
+# BASIC's notes on the standard cells C-BIOS defines (basic/sysvars.inc): `; NAME: note`, NAME one
+# C-BIOS defines, continued on lines `;    ...`; the first note for a name counts. The address is C-BIOS's definition (cbios/src/hardware.asm, systemvars.asm,
+# hooks.asm), the purpose and width BASIC's note.
+NOTE = re.compile(r"^;\s*([A-Za-z_][A-Za-z0-9_]*):(?:\s+(.*))?$")
+NOTE_CONT = re.compile(r"^;\s{4}(.*)$")
+CBIOS_DEFS = ("cbios/src/hardware.asm", "cbios/src/systemvars.asm", "cbios/src/hooks.asm")
+
+
+def cbios_defs() -> dict:
+    out = {}
+    for p in CBIOS_DEFS:
+        try:
+            lines = open(p).readlines()
+        except OSError:
+            continue
+        for ln in lines:
+            m = re.match(r"^([A-Za-z_][A-Za-z0-9_]*):?\s+equ\s+(\S+)", ln, re.IGNORECASE)
+            if m:
+                out[m.group(1)] = m.group(2)
+    return out
+
+
 def parse(paths, joint: bool = True):
     """name -> (expr, file, line, comment); plus the intra-component clashes.
 
     `joint` appends the declaration's continuation comment lines to its comment,
     which is where this tree usually spells the width. False is arm A8's control."""
     raw, clash = {}, {}
+    defs = None
     for p in paths:
         try:
             lines = open(p).readlines()
         except OSError:
             continue
         for i, ln in enumerate(lines, 1):
+            note = NOTE.match(ln.rstrip("\n"))
+            if note:
+                if defs is None:
+                    defs = cbios_defs()
+                n = note.group(1)
+                if n in defs and n not in raw:
+                    c = note.group(2) or ""
+                    if joint:
+                        for nxt in lines[i:]:
+                            mc = NOTE_CONT.match(nxt.rstrip("\n"))
+                            if not mc:
+                                break
+                            c += " " + mc.group(1)
+                    raw[n] = (defs[n], p, i, c)
+                continue
             m = EQU.match(ln.rstrip("\n"))
             if not m:
                 continue
