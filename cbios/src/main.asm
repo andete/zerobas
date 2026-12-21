@@ -75,11 +75,7 @@ vdp_dw:         db      VDP_DATA        ; VDP write port
 
 ; $0008 SYNCHR
                 ds      $0008 - $
-        IFDEF MERGED_BASIC
-                ret                     ; the merged BASIC overlays this vector
-        ELSE
                 jp      synchr
-        ENDIF
 
 ; $000C RDSLT   Read memory from an optional slot
                 ds      $000C - $
@@ -87,11 +83,7 @@ vdp_dw:         db      VDP_DATA        ; VDP write port
 
 ; $0010 CHRGTR
                 ds      $0010 - $
-        IFDEF MERGED_BASIC
-                ret                     ; the merged BASIC overlays this vector
-        ELSE
                 jp      chrgtr
-        ENDIF
 
 ; $0014 WRSLT   Write memory to an optional slot
                 ds      $0014 - $
@@ -99,11 +91,7 @@ vdp_dw:         db      VDP_DATA        ; VDP write port
 
 ; $0018 OUTDO
                 ds      $0018 - $
-        IFDEF MERGED_BASIC
-                ret                     ; the merged BASIC overlays this vector
-        ELSE
                 jp      outdo
-        ENDIF
 
 ; $001C CALSLT   inter slot call routine
                 ds      $001C - $
@@ -119,11 +107,7 @@ vdp_dw:         db      VDP_DATA        ; VDP write port
 
 ; $0028 GETYPR
                 ds      $0028 - $
-        IFDEF MERGED_BASIC
-                ret                     ; the merged BASIC overlays this vector
-        ELSE
                 jp      getypr
-        ENDIF
 
 ; $002B IDBYT1
                 ds      $002B - $
@@ -347,19 +331,11 @@ romid:
 
 ; $00BA ISCNTC
                 ds      $00BA - $
-        IFDEF MERGED_BASIC
-                ret                     ; the merged BASIC overlays this vector
-        ELSE
                 jp      iscntc
-        ENDIF
 
 ; $00BD CKCNTC
                 ds      $00BD - $
-        IFDEF MERGED_BASIC
-                ret                     ; the merged BASIC overlays this vector
-        ELSE
                 jp      iscntc
-        ENDIF
 
 ; $00C0 BEEP
                 ds      $00C0 - $
@@ -491,7 +467,11 @@ romid:
 
 ; $0120 SETC
                 ds      $0120 - $
+        IFDEF MERGED_BASIC
+                jp      bios_setc       ; the merged BASIC's: SETC as the VG-8020
+        ELSE
                 jp      setc
+        ENDIF
 
 ; $0123 NSETCX
                 ds      $0123 - $
@@ -547,15 +527,15 @@ romid:
 
 ; $014A ISFLIO
                 ds      $014A - $
-        IFDEF MERGED_BASIC
-                ret                     ; the merged BASIC overlays this vector
-        ELSE
                 jp      isflio
-        ENDIF
 
 ; $014D OUTDLP
                 ds      $014D - $
+        IFDEF MERGED_BASIC
+                jp      bios_outdlp     ; the merged BASIC's: a failed print is its Device I/O error
+        ELSE
                 jp      outdlp
+        ENDIF
 
 ; $0150 GETVCP
                 ds      $0150 - $
@@ -571,11 +551,7 @@ romid:
 
 ; $0159 CALBAS  Call BASIC interpreter
                 ds      $0159 - $
-        IFDEF MERGED_BASIC
-                ret                     ; the merged BASIC overlays this vector
-        ELSE
                 jp      calbas
-        ENDIF
 
 
         IF VDP = TMS99X8
@@ -658,6 +634,9 @@ romid:
 
 ; -------------------
 
+        IFDEF MERGED_BASIC
+                merged_basic_pad_0200   ; the merged BASIC's code in this padding
+        ENDIF
                 ds      $0200 - $
 
                 include "util.asm"
@@ -964,6 +943,9 @@ gtpad_out:
 ; The game "Hacker" jumps directly to this location($0D02).
 ; Star force calls $0D0E.
 
+        IFDEF MERGED_BASIC
+                merged_basic_pad_0d01   ; the merged BASIC's code in this padding
+        ENDIF
                 ds      $0D01 - $
 ; for all wrong jumper,put RET instruction there
                 ret
@@ -3612,6 +3594,9 @@ lp_strprn:
 
 ; The padding up to the font: zerobas's BASIC places code here (its basic/islands.asm).
 pad_font:
+        IFDEF MERGED_BASIC
+                merged_basic_pad_font   ; the merged BASIC's code in this padding
+        ENDIF
                 ds      $1bbf - $
                 include "font.asm"
 ;

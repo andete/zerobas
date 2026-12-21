@@ -45,7 +45,12 @@ chput:
                 push    af
                 call    chput_decode_char
                 call    chput_restore_cursor
+        IFDEF MERGED_BASIC
+cbios_chput_ttypos:
+                call    ttypos_col              ; the merged BASIC's TTYPOS: its 0-based column
+        ELSE
                 ld      a,(CSRX)                ; CSRX -> TTYPOS
+        ENDIF
                 ld      (TTYPOS),a
 chput_exit:
                 pop     af

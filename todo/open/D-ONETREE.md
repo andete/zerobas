@@ -40,6 +40,17 @@
         tools (basic-reloc.rom / .sym) and is checked equal to the merged ROM from BASIC_ORG up. ⚠️ Until 3b, the
         islands and vector slots `org` back over C-BIOS's bytes with no check that they land on padding or on the
         slot bytes expected (build_mainrom's refusals): 3b makes each an include at its place in C-BIOS's source.
+      📍 2026-12-21, step 3b: ✅ no byte is written twice. C-BIOS's vector table is upstream's again for the vectors
+        whose bodies MERGED_BASIC leaves out (SYNCHR, CHRGTR, OUTDO, GETYPR, ISCNTC/CKCNTC, ISFLIO, CALBAS): BASIC's
+        entries carry C-BIOS's names (bios_iscntc/isflio/calbas renamed). SETC / OUTDLP (C-BIOS calls its own bodies),
+        dadd_slot ($269A, `jp ms_dadd`) and CHPUT's TTYPOS read are IFDEF lines in C-BIOS's source. The three islands
+        are files (basic/island-font.asm, island-0160.asm, island-0b18.asm) that C-BIOS's padding sites expand through
+        macros the variant defines (C-BIOS's dependency scan reads every literal include line, so C-BIOS's source names
+        no zerobas path); an overrun turns C-BIOS's following `ds` negative, which the build refuses. BASIC's build
+        switches moved to basic/switches.inc, included before C-BIOS (pasmo refuses an IF on a later symbol). ROM
+        byte-identical. Left for step 4: BASIC assembled alone (basic-reloc, islands.asm's orgs and vector copies,
+        split_islands, cbios-abi.inc) until the layout tools read the merged build; check_switch_builds flips the
+        switches in that standalone build.
       Disk ROM (Joost 2026-12-21, asked whether disk/ moves into cbios/src/disk): *"Disk has been made from scratch
         in zerobas. It makes sense it owns it."* So disk/ stays zerobas's own tree; C-BIOS keeps taking it by tag
         (cbios-disk-rom-N) into its src/disk, and cbios/ here leaves src/disk out.

@@ -4,9 +4,9 @@
 ; biosfnk.asm -- BIOS entry points whose bodies replace C-BIOS's stubs or skeletons.
 ; Included from float-arith.asm into the page-0 pad in front of the fixed $3283
 ; pin, so everything here is main page 0 and must fit that pad. Real code here:
-; bios_calbas (CALBAS), bios_outdlp and its odl_* helpers (OUTDLP), bios_iscntc
+; calbas (CALBAS), bios_outdlp and its odl_* helpers (OUTDLP), iscntc
 ; (ISCNTC / CKCNTC), st_start (STRTMS's body) and the nsx_* loop of NSETCX,
-; bios_isflio (ISFLIO). The comment blocks for INIFNK, ERAFNK, DSPFNK, BEEP, BREAKX,
+; isflio (ISFLIO). The comment blocks for INIFNK, ERAFNK, DSPFNK, BEEP, BREAKX,
 ; PNTINI, SCANL / SCANR, PUTQ, PINLIN / INLIN / QINLIN, CLRSPR, MAPXYC, SCALXY and
 ; NSETCX record what each entry must do; their code is not in this file (the
 ; repacked C-BIOS supplies most of those bodies; see basic/cbios-abi.inc and
@@ -34,7 +34,7 @@
 ; into the main ROM's slot (EXPTBL's byte, slot 0 here). IYH := that byte, then CALSLT.
 ; Evidence: evidence/biossweep_b5.out, evidence/biossweep_fnk.out, evidence/calbas_run.out,
 ;   evidence/fnksb_probe.py.
-bios_calbas:
+calbas:
                 ld      iy,(EXPTBL - 1)     ; IYH = EXPTBL[0]: the main ROM's slot
                 jp      CALSLT
 
@@ -147,7 +147,7 @@ odl_tlp:
 ; BC / DE / HL kept. The rare two (a break, a wait) need BASIC and live in page 1
 ; beside inp_break (basic/input.asm); this front is page 0.
 ; Evidence: evidence/BL_lptintflg.out, evidence/iscntc_probe.py.
-bios_iscntc:
+iscntc:
                 ld      a,(BASROM)
                 or      a
                 ret     nz                  ; a protected ROM BASIC: A = BASROM
@@ -265,12 +265,12 @@ nsx_full:
                 pop     hl
                 jr      nsx_end
 
-; bios_isflio -- ISFLIO ($014A): the VG-8020 returns A = PTRFIL ($F864)'s two bytes
+; isflio -- ISFLIO ($014A): the VG-8020 returns A = PTRFIL ($F864)'s two bytes
 ; ORed -- non-zero exactly when a file is the I/O target -- with that OR's flags,
 ; BC / DE / HL kept (docs/bios/ISFLIO.md R-IF-A / R-IF-F / R-IF-KEEP). C-BIOS's
 ; looked at the low byte only, so a file whose FCB sits at $xx00 read as "no file".
 ; Page 0: a caller's page 1 may be RAM.
-bios_isflio:
+isflio:
                 push    hl
                 ld      hl,(PRDEST)         ; PTRFIL, both bytes (zerobas writes only the low one)
                 ld      a,h

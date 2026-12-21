@@ -209,7 +209,7 @@ inp_readline:
 ; The break is taken at the INPUT statement's own start (SAVTXT), and from any depth
 ; the way the error funnel leaves: SP back to the run loop's anchor (SAVSTK, set in
 ; program and direct mode), do_break's record and message, then the anchor's `ret`.
-; isc_slow -- ISCNTC / CKCNTC with INTFLG != 0 (the page-0 front is bios_iscntc,
+; isc_slow -- ISCNTC / CKCNTC with INTFLG != 0 (the page-0 front is iscntc,
 ; basic/biosfnk.asm). 3 -> the break, through inp_break below (`Break in <line>` with
 ; SAVTXT, as the VG-8020 does at the USR line). 4 -> STOP's pause: first wait for the
 ; key UP (NEWKEY row 7, STOP = bit 4; INTFLG re-latches every frame it is down, and

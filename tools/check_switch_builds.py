@@ -37,7 +37,7 @@ WHAT THIS ASKS, AND WHAT IT DELIBERATELY DOES NOT
   * One switch at a time. Combinations are 2^6 and the failure this exists to
     catch is per-switch.
 
-⚠️ IT MUTATES `basic/sysvars.inc` AND RESTORES IT. The swap is an ASSERTED
+⚠️ IT MUTATES `basic/switches.inc` AND RESTORES IT. The swap is an ASSERTED
 string replacement (a restore that silently no-ops leaves the tree scaffolded
 and every later reading is a lie), the restore runs in a `finally`, and the
 final byte-identity check is an assert, not a hope. It writes only into
@@ -53,7 +53,7 @@ import subprocess
 import sys
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-SYSVARS = ROOT / "basic/sysvars.inc"
+SYSVARS = ROOT / "basic/switches.inc"
 MAIN_SRC = ROOT / "basic/main.asm"
 OUT = ROOT / "build/switchcheck"
 PASMO = "pasmo"
@@ -161,7 +161,7 @@ def swap(name: str, frm: str, to: str) -> None:
     new = f"{name:<15} equ     {to}"
     if s.count(old) != 1:
         raise SystemExit(
-            f"REFUSING: basic/sysvars.inc has {s.count(old)} copies of "
+            f"REFUSING: basic/switches.inc has {s.count(old)} copies of "
             f"{old!r} — the switch is not written the way this tool expects, "
             f"and a swap that matches nothing is a check that measures nothing")
     SYSVARS.write_text(s.replace(old, new, 1))
@@ -222,7 +222,7 @@ def main() -> int:
                   + (f"\n        {err}" if rc else ""), flush=True)
     finally:
         SYSVARS.write_text(orig)
-        assert SYSVARS.read_text() == orig, "basic/sysvars.inc was not restored!"
+        assert SYSVARS.read_text() == orig, "basic/switches.inc was not restored!"
         # 🔴 AND PUT THE MTIME BACK, WHICH IS THE OPPOSITE OF THE KNIFE RULE AND
         # DELIBERATELY SO. A knife must NEVER preserve mtime (make then rebuilds
         # nothing and the next gate scores the previous knife's ROM). This is not

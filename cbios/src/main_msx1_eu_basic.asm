@@ -26,6 +26,21 @@
 ; MERGED_BASIC: see src/main.asm. zerobas builds its MSX1 machine from this
 ; variant and its partner (logo_msx1_basic); C-BIOS's Makefile does not build it.
 MERGED_BASIC:   equ     1
+
+; The BASIC's build switches, before C-BIOS: its code in C-BIOS's padding tests them.
+                include "basic/switches.inc"
+
+; The BASIC's code in C-BIOS's padding: src/main.asm expands each macro at its site.
+merged_basic_pad_0200   MACRO
+                include "basic/island-0160.asm"
+                ENDM
+merged_basic_pad_0d01   MACRO
+                include "basic/island-0b18.asm"
+                ENDM
+merged_basic_pad_font   MACRO
+                include "basic/island-font.asm"
+                ENDM
+
                 include "main_msx1_eu.asm"
 
 ; The BASIC, from the end of C-BIOS's page-0 code to $7FFF, plus its pieces in

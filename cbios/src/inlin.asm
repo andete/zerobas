@@ -247,13 +247,11 @@ inlin_eol_next:
                 jr      inlin_cursor
 
 ; MS-BASIC keeps its double-precision add at $269A, and a disk ROM calls it there
-; directly. These three bytes are that address; a BASIC merged into this ROM
-; overlays them with a jump to its own add.
+; directly. A BASIC merged into this ROM brings that add (ms_dadd); this is its entry.
         IFDEF MERGED_BASIC
                 ds      $269A - $
 dadd_slot:
-                ret
-                ds      2
+                jp      ms_dadd
         ENDIF
 
 qinlin_prompt:

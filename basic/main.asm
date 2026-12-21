@@ -660,6 +660,10 @@ __MEAS_PAGE1_END:
                 ds      $8000 - $, $00
 
 
-; Lever B: BASIC code in C-BIOS's own padding (page 0, same slot). Must come last:
+; BASIC code in C-BIOS's own padding (page 0, same slot). In the merged build C-BIOS's
+; source places each island at its padding site (cbios/src/main_msx1_eu_basic.asm);
+; assembled on its own, BASIC puts them at the same addresses here. Must come last:
 ; it moves `org` below BASIC_ORG; tools/split_islands.py cuts it out.
+        IFNDEF MERGED_BASIC
                 include "basic/islands.asm"
+        ENDIF
