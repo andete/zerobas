@@ -372,7 +372,7 @@ EVIDENCE = {
     # names the branch taken, so a state that arrived and did not trap is caught;
     # a plain "an error / no error" guard would pass s6 and s7 on a machine that
     # ran neither handler. Matched lowercase because zerobas prints its messages
-    # lowercase (basic/islands.asm `brk_msg` `db "break",0`).
+    # lowercase (basic/island-font.asm `brk_msg` `db "break",0`).
     "s6-armed":   lambda t: "break in 20" in t.lower(),
     "s7-fired":   lambda t: "break in 100" in t.lower(),
     # The string pair proves its own payload length reached the heap: a dropped

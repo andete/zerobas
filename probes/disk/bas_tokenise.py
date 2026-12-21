@@ -39,7 +39,6 @@ from __future__ import annotations
 
 import os
 import struct
-import subprocess
 import sys
 
 _HERE = os.path.dirname(os.path.abspath(__file__))
@@ -48,9 +47,8 @@ _TESTS = os.path.join(_ROOT, "tests")
 if _TESTS not in sys.path:
     sys.path.insert(0, _TESTS)
 
-from msxtest import Machine  # noqa: E402  (path set up above)
+from msxtest import MAIN_BASE, Machine, assemble_main  # noqa: E402  (path set up above)
 
-BASIC_BASE = 0x2781   # basic/main.asm's org (BASIC_ORG; $2812 before C3)
 ROM_PATH = "/tmp/zerobas_basic_bastok.rom"
 SYM_PATH = "/tmp/zerobas_basic_bastok.sym"
 SRC_ADDR = 0xC000     # scratch: ASCII source line (free RAM in the host model)
@@ -59,18 +57,9 @@ DST_ADDR = 0xC100     # scratch: token output buffer
 BASIC_DISK_ID = 0xFF  # basic/sysvars.inc: on-disk tokenised-BASIC marker byte
 
 
-def build_rom(src: str | None = None) -> None:
-    """Assemble basic/main.asm (pasmo) so `Tokeniser` below has a fresh ROM.
-
-    pasmo resolves `include` paths (e.g. main.asm's `include "basic/sysvars.inc"`)
-    relative to the process CWD, not to the source file -- so the assemble only
-    succeeds when CWD is the repo root. Callers invoked from elsewhere (notably
-    `make -C tape test`, which runs the regression with CWD=tape/) would otherwise
-    get `File 'basic/sysvars.inc' not found` and a non-zero pasmo exit. Pin the
-    build's CWD to `_ROOT` so this helper is CWD-independent for every probe."""
-    src = src or os.path.join(_ROOT, "basic", "main.asm")
-    subprocess.run(["pasmo", "--bin", src, ROM_PATH, SYM_PATH], check=True,
-                   capture_output=True, cwd=_ROOT)
+def build_rom() -> None:
+    """Assemble the merged main ROM (msxtest.assemble_main) so `Tokeniser` below has a fresh one."""
+    assemble_main(ROM_PATH, SYM_PATH)
 
 
 class Tokeniser:
@@ -84,7 +73,7 @@ class Tokeniser:
         # tokeniser for the disk corpus's .BAS fixtures, so until 2026-07-29 those
         # fixtures were crunched by the LEAN tokeniser. The base is named at the call
         # site now (docs/archive/spec-lean-retire-s3-gates.md §5, F-U).
-        self.m = Machine(ROM_PATH, SYM_PATH, rom_base=BASIC_BASE)
+        self.m = Machine(ROM_PATH, SYM_PATH, rom_base=MAIN_BASE)
 
     def crunch(self, body_text: str) -> bytes:
         """Tokenise one statement BODY (no line number) -> bytes INCLUDING the

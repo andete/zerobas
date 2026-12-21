@@ -50,7 +50,7 @@ IMAGES = ("build/zerobas-main-eu.rom", "build/sub.rom", "build/disk.rom",
 SCOPE_FILES = ("probes/basic/basic_probe_kwsweep.py", "probes/basic/kwknife.py", "basic/kwtable.inc")
 SCOPE_GLOBS = ("probes/basic/kwsweep_rows_*.py",)    # the sweep's rows, which basic_probe_kwsweep.py imports
 SCOPE_BLOCKS = (("basic/field.asm", "stmt_table:", "STMT_TABLE_ROWS"),
-                ("basic/islands.asm", "ev_ff_argtab:", "ev_ff_argtab_len"))
+                ("basic/island-0160.asm", "ev_ff_argtab:", "ev_ff_argtab_len"))
 
 
 def code_text(src: str, python: bool) -> str:

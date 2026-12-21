@@ -31,9 +31,8 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 sys.path.insert(0, HERE)
 
-from msxtest import Machine  # noqa: E402
+from msxtest import MAIN_BASE, Machine, assemble_main  # noqa: E402
 
-BASIC_BASE = 0x2781
 MAIN_ROM, MAIN_SYM = tp("zb_frelive_main.rom"), tp("zb_frelive_main.sym")
 SUB2_ROM, SUB2_SYM = tp("zb_frelive_sub2.rom"), tp("zb_frelive_sub2.sym")
 SRC, DST = 0xC000, 0xC100          # tokeniser in/out (main machine)
@@ -132,8 +131,7 @@ def mark_of(t, nth):
 
 
 def build():
-    subprocess.run(["pasmo", "--bin", os.path.join(ROOT, "basic", "main.asm"), MAIN_ROM, MAIN_SYM],
-                   check=True, capture_output=True, cwd=ROOT)
+    assemble_main(MAIN_ROM, MAIN_SYM)
     # D-SUB2RETIRE (2026-11-03): frelive_tenant moved to sub page 1 (SUBROM_IDX_FRELIVE)
     subprocess.run(["pasmo", "-I", "sub", "--bin", "sub/sub.asm", SUB2_ROM, SUB2_SYM],
                    check=True, capture_output=True, cwd=ROOT)
@@ -141,7 +139,7 @@ def build():
 
 def run():
     build()
-    main = Machine(MAIN_ROM, MAIN_SYM, rom_base=BASIC_BASE)
+    main = Machine(MAIN_ROM, MAIN_SYM, rom_base=MAIN_BASE)
     sub2 = Machine(SUB2_ROM, SUB2_SYM, rom_base=0x0000)
     s = sub2.sym
     fails = 0

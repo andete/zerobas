@@ -54,7 +54,6 @@ import sys
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 SYSVARS = ROOT / "basic/switches.inc"
-MAIN_SRC = ROOT / "basic/main.asm"
 OUT = ROOT / "build/switchcheck"
 PASMO = "pasmo"
 
@@ -78,7 +77,7 @@ SWITCHES = {
     "CLEARPOOL": ("basic", "sub"),
 }
 
-SRC = {"basic": (ROOT / "basic/main.asm", []),
+SRC = {"basic": (ROOT / "cbios/src/main_msx1_eu_basic.asm", ["-I", "cbios/src", "-I", "cbios/derived/asm"]),
        "sub": (ROOT / "sub/sub.asm", ["-I", "sub"])}
 
 # 🔴 ASSEMBLING IS THE EASY HALF. The failure CLEARPOOL was filed for is an
@@ -140,9 +139,7 @@ def postcheck(name: str, tag: str) -> tuple[bool, str]:
                        f"BASIC_ORG in the sym file -- an offset from a DEFAULT "
                        f"is not a reading")
     rom = (OUT / f"{tag}-basic.rom").read_bytes()
-    # 🏝️ MAKING ROOM lever B (2026-09-25): basic/islands.asm puts code BELOW
-    # BASIC_ORG, and pasmo's image then starts at the lowest org -- it always
-    # ENDS at $7FFF, so its true base is read from its own length.
+    # The image always ends at $7FFF; the merged main ROM is the whole 32 KB from $0000.
     base = min(org, 0x8000 - len(rom))
     off = tbl - base + (idx - 1)                # FPERR codes are 1-based
     if not (0 <= off < len(rom)):

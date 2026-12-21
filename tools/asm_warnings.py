@@ -27,7 +27,7 @@ import sys
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 ALLOW = os.path.join(ROOT, "tools", "asm-warn-allow.txt")
 IMAGES = ("main", "disk", "sub")
-GENERATED = {"basic-resident-abi.inc", "basic/cbios-abi.inc", "math-coeffs.inc"}
+GENERATED = {"basic-resident-abi.inc", "math-coeffs.inc"}
 UNUSED = re.compile(r"^WARNING: Var (\S+) is never used on line \d+ of file (\S+)$")
 EQU = re.compile(r"^\s*([A-Za-z_.][\w.]*)\s*:?\s+equ\b", re.I)
 IMAGE_DIR = {"main": "basic", "disk": "disk", "sub": "sub"}
@@ -121,7 +121,7 @@ def selftest():
 
     log = ("WARNING: Var FOO is never used on line 3 of file a.asm\n"
            "WARNING: Switching to 3 pass mode on line 9 of file equates.inc\n"
-           "WARNING: Var BAR is never used on line 4 of file basic/cbios-abi.inc\n")
+           "WARNING: Var BAR is never used on line 4 of file math-coeffs.inc\n")
     allow = {("main", "a.asm", "unused", "FOO"), ("main", "equates.inc", "3pass", "-")}
     arm("S1 an accepted log is clean", check({"main": log}, allow) == [])
     arm("S2 a new unused symbol is red", check({"main": log + "WARNING: Var NEW is never used on line 1 of file "
@@ -130,7 +130,7 @@ def selftest():
         check({"main": log + "WARNING: looks like a non existent instruction on line 5 of file a.asm\n"}, allow))
     arm("S4 a stale allow entry is red", check({"main": log}, allow | {("main", "a.asm", "unused", "GONE")}) != [])
     arm("S5 NEGATIVE: the same symbol in another image is not accepted",
-        check({"disk": log.replace("cbios-abi", "x")}, allow) != [])
+        check({"disk": log.replace("math-coeffs", "x")}, allow) != [])
     arm("S6 a generated import table's unused symbol is accepted by file",
         unaccepted(warnings("main", log), allow) == [])
     arm("S7 line numbers do not matter", check({"main": log.replace("line 3", "line 300")}, allow) == [])

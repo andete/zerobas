@@ -894,7 +894,7 @@ fp_runtime_error:
                 add     hl,de
                 ld      a,(hl)              ; A = MSX ERR code
                 jr      raise_error
-; fperr_to_err is in basic/islands.asm, reached only by the absolute
+; fperr_to_err is in basic/catalias.asm, reached only by the absolute
 ; `ld hl,fperr_to_err` above.
 ; The text of err_fp_divzero is sub-ROM-hosted (ERRFLG = 11): fperr_to_err ->
 ; raise_error -> err_msgtab entry 11 (err_subhosted).
@@ -983,7 +983,7 @@ rerr_msg:                                  ; a label, zero bytes: `ON ERROR GOTO
                                            ; to $FF (>= N, so it too falls to unprintable)
                 cp      ERR_MSGTAB_N       ; index >= N  <=>  code 0 (via $FF) or code > N
                                            ; (N derived from the table in
-                                           ; basic/islands.asm)
+                                           ; basic/missing.asm)
                 jr      nc,rerr_unprintable
                 add     a,a                ; *2 (word table)
                 ld      e,a

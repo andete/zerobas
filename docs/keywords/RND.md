@@ -314,7 +314,7 @@ of its own.
 
 - Main ROM: dispatched by `evmc_total_scan` in
   [basic/expr.asm](../../basic/expr.asm) through `evmc_total_tab` in
-  [basic/islands.asm](../../basic/islands.asm). `clear_vars` in
+  [basic/island-0160.asm](../../basic/island-0160.asm). `clear_vars` in
   [basic/vars.asm](../../basic/vars.asm) resets the state on `RUN`, `NEW` and
   `CLEAR`.
 - Sub-ROM: `fp_rnd` in [sub/fp_rnd.asm](../../sub/fp_rnd.asm) steps,

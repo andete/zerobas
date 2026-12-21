@@ -26,19 +26,17 @@ documented in clear.asm / screen.asm, not the ROM's own output.
 
 import os
 from _tmp import tp
-import subprocess
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 sys.path.insert(0, HERE)
 
-from msxtest import Machine  # noqa: E402
+from msxtest import MAIN_BASE, Machine, assemble_main  # noqa: E402
 
 # The image under test is loaded at its ORG. Named here, not defaulted, so a
 # test cannot silently run against another build
 # (docs/archive/spec-lean-retire-s3-gates.md §5, F-U).
-BASIC_BASE = 0x2781
 
 ROM = tp("zb_stmt.rom")
 SYM = tp("zb_stmt.sym")
@@ -47,9 +45,7 @@ TOKB = 0xC100
 
 
 def build():
-    src = os.path.join(ROOT, "basic", "main.asm")
-    subprocess.run(["pasmo", "--bin", src, ROM, SYM], check=True,
-                   capture_output=True)
+    assemble_main(ROM, SYM)
 
 
 def run_prog_cap(m, lines):
@@ -118,36 +114,36 @@ def run():
     # erases the program and stops. This row pins the printing half only; the
     # erase is a machine-level assertion, since run_prog runs a program poked
     # in directly.
-    check('PRINT then NEW', run_prog_cap(Machine(ROM, SYM, rom_base=BASIC_BASE),
+    check('PRINT then NEW', run_prog_cap(Machine(ROM, SYM, rom_base=MAIN_BASE),
                                          [(10, 'PRINT "A":NEW')]),
           b"A\r\n")
 
     # --- PRINT (ex_print): documented MSX integer format + separators --------
     # Non-negative number: leading space (sign slot) + digits + trailing space.
-    check("PRINT 42", run_prog_cap(Machine(ROM, SYM, rom_base=BASIC_BASE), [(10, "PRINT 42")]),
+    check("PRINT 42", run_prog_cap(Machine(ROM, SYM, rom_base=MAIN_BASE), [(10, "PRINT 42")]),
           b" 42 \r\n")
     # String literal printed verbatim, then CR/LF.
-    check('PRINT "HI"', run_prog_cap(Machine(ROM, SYM, rom_base=BASIC_BASE), [(10, 'PRINT "HI"')]),
+    check('PRINT "HI"', run_prog_cap(Machine(ROM, SYM, rom_base=MAIN_BASE), [(10, 'PRINT "HI"')]),
           b"HI\r\n")
     # ';' joins with no extra spacing (each number keeps its own framing).
     # Items after the first numeric one must still print (exp_num guards the
     # token cursor against print_number's HL clobber).
-    check("PRINT 1;2", run_prog_cap(Machine(ROM, SYM, rom_base=BASIC_BASE), [(10, "PRINT 1;2")]),
+    check("PRINT 1;2", run_prog_cap(Machine(ROM, SYM, rom_base=MAIN_BASE), [(10, "PRINT 1;2")]),
           b" 1  2 \r\n")
-    check("PRINT 1;2;3", run_prog_cap(Machine(ROM, SYM, rom_base=BASIC_BASE), [(10, "PRINT 1;2;3")]),
+    check("PRINT 1;2;3", run_prog_cap(Machine(ROM, SYM, rom_base=MAIN_BASE), [(10, "PRINT 1;2;3")]),
           b" 1  2  3 \r\n")
     # number followed by a string literal (cursor survives the number -> string).
-    check('PRINT 7;"HI"', run_prog_cap(Machine(ROM, SYM, rom_base=BASIC_BASE), [(10, 'PRINT 7;"HI"')]),
+    check('PRINT 7;"HI"', run_prog_cap(Machine(ROM, SYM, rom_base=MAIN_BASE), [(10, 'PRINT 7;"HI"')]),
           b" 7 HI\r\n")
     # Trailing ';' suppresses the closing newline.
-    check('PRINT "X";', run_prog_cap(Machine(ROM, SYM, rom_base=BASIC_BASE), [(10, 'PRINT "X";')]),
+    check('PRINT "X";', run_prog_cap(Machine(ROM, SYM, rom_base=MAIN_BASE), [(10, 'PRINT "X";')]),
           b"X")
     # Bare PRINT prints an empty line.
-    check("PRINT (bare)", run_prog_cap(Machine(ROM, SYM, rom_base=BASIC_BASE), [(10, "PRINT")]),
+    check("PRINT (bare)", run_prog_cap(Machine(ROM, SYM, rom_base=MAIN_BASE), [(10, "PRINT")]),
           b"\r\n")
 
     # --- GOTO (ex_goto, bare statement form) ---------------------------------
-    m = Machine(ROM, SYM, rom_base=BASIC_BASE)
+    m = Machine(ROM, SYM, rom_base=MAIN_BASE)
     run_prog_cap(m, [(10, "GOTO 30"), (20, "A=1"), (30, "A=2")])
     check("GOTO skips line 20 (A)", var(m, "A"), 2)
 
@@ -155,13 +151,13 @@ def run():
     # `CLEAR ,himem` (string space omitted) is a Syntax error on the VG-8020
     # and the CF-3300 (docs/spec-basic-clrfix.md), so it must not set HIMEM;
     # the second argument is tested with the legal two-argument form.
-    m = Machine(ROM, SYM, rom_base=BASIC_BASE)
+    m = Machine(ROM, SYM, rom_base=MAIN_BASE)
     run_prog_cap(m, [(10, "CLEAR 200,&HABCD")])
     himem = m.mem[m.sym["HIMEM"]] | (m.mem[m.sym["HIMEM"] + 1] << 8)
     check("CLEAR 200,&HABCD sets HIMEM", himem, 0xABCD)
 
     # The refusal is pinned too: HIMEM must be untouched.
-    m = Machine(ROM, SYM, rom_base=BASIC_BASE)
+    m = Machine(ROM, SYM, rom_base=MAIN_BASE)
     m.mem[m.sym["HIMEM"]] = 0x34
     m.mem[m.sym["HIMEM"] + 1] = 0x12
     run_prog_cap(m, [(10, "CLEAR ,&HABCD")])
@@ -169,7 +165,7 @@ def run():
     check("CLEAR ,&HABCD leaves HIMEM alone (Syntax error)", himem, 0x1234)
 
     # --- WIDTH n (ex_width sets LINLEN) --------------------------------------
-    m = Machine(ROM, SYM, rom_base=BASIC_BASE)
+    m = Machine(ROM, SYM, rom_base=MAIN_BASE)
     run_prog_cap(m, [(10, "WIDTH 32")])
     check("WIDTH 32 sets LINLEN", m.mem[m.sym["LINLEN"]], 32)
 
@@ -185,7 +181,7 @@ def run():
         pass
 
     def edit_machine():
-        m1 = Machine(ROM, SYM, rom_base=BASIC_BASE)
+        m1 = Machine(ROM, SYM, rom_base=MAIN_BASE)
 
         def raise_trap(mm):
             raise Raised(mm.cpu.a)
@@ -240,7 +236,7 @@ def run():
     # witness is VARPTR, which finds and never creates: VARPTR(X) inside X's own
     # right side is Illegal function call unless X already exists.
     def run1(lines):
-        m1 = Machine(ROM, SYM, rom_base=BASIC_BASE)
+        m1 = Machine(ROM, SYM, rom_base=MAIN_BASE)
         m1.poke_w(m1.sym["POOLSIZE"], 200)    # the cold-boot string space (init)
         return run_prog_cap(m1, lines)
 
@@ -275,7 +271,7 @@ def run():
     # An existing target is untouched: same entry, same address, the store
     # lands in it, and the chain holds one entry per name in creation order
     # (X then P, 11 B each), never a second X.
-    m = Machine(ROM, SYM, rom_base=BASIC_BASE)
+    m = Machine(ROM, SYM, rom_base=MAIN_BASE)
     out = run_prog_cap(m, [(10, "X=5:P=VARPTR(X):X=X+1:X%=2:X%=X%*3"),
                            (20, "PRINT X;VARPTR(X)=P;X%")])
     check("existing targets: value, address, int", out, b" 6 -1  6 \r\n")

@@ -5,17 +5,17 @@
 ; the MSX work-area cells, zerobas's own RAM cells and their layout, token and error
 ; codes, sub-ROM tenant indices, and build switches (CLEARPOOL, SWAP_RESIDENT and
 ; others). It contains almost no code; the few `db` lines are assembly-time checks.
-; It includes basic/cbios-abi.inc (or, inside C-BIOS's build, basic/cbios-labels.inc) and,
-; when BASIC is assembled on its own, C-BIOS's hardware.asm / systemvars.asm / hooks.asm.
+; For the sub-ROM it also includes BASIC's switches and C-BIOS's hardware.asm / systemvars.asm /
+; hooks.asm, which the merged main ROM has already included.
 ;
 ; CLEAN-ROOM: every address below is traced to an allowed source (see
 ; PROVENANCE.md). No value is taken from any MSX-BASIC / GW-BASIC disassembly
 ; or from a reference ROM disassembly.
 
 ; The standard MSX names (work area, hooks, I/O ports) are C-BIOS's definitions. Inside the
-; merged build C-BIOS has already included them; BASIC assembled on its own and the sub-ROM
-; include the same files here.
-; BASIC's build switches; the merged build includes them before C-BIOS (its islands test them).
+; merged build C-BIOS has already included them; the sub-ROM includes the same files here.
+; BASIC's build switches; the merged build includes them before C-BIOS (its islands test them), the
+; sub-ROM here.
         IF NOT DEFINED MERGED_BASIC
                 include "basic/switches.inc"
         ENDIF
@@ -2246,13 +2246,6 @@ H_LOF           equ     $FE9E   ; LOF of the file at the block HL, into DAC
 ; INTFLG is a latch the keyboard interrupt sets, on both machines: 4 = STOP, 3 =
 ; CTRL-STOP, still set ten frames after the release.
 ; Evidence: evidence/intflg_isr_run6.out.
-; CBIOS_BREAKX / CBIOS_CLS / CBIOS_GICINI / CBIOS_TUPC / CBIOS_TDOWNC / CBIOS_NSETCX: the C-BIOS bodies BASIC calls,
-; GENERATED from the repacked C-BIOS's symbol table (tools/gen_cbios_abi.py, `make cbios-abi-check`)
-        IF DEFINED MERGED_BASIC
-                include "basic/cbios-labels.inc"
-        ELSE
-                include "basic/cbios-abi.inc"
-        ENDIF
 ; PLAY parse defaults (cold-boot seed; TEMPOX==0 is the "not seeded" sentinel,
 ; reliable because C-BIOS zeroes $F380.. at boot):
 PLAY_DEF_OCTAVE equ     4

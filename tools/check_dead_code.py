@@ -178,16 +178,25 @@ def _resolve(arg, build):
     return os.path.join('sub', arg) if build == 'sub' else arg
 
 
+MAIN_TOP = "cbios/src/main_msx1_eu_basic.asm"
+
 class Spans:
     """The span model for one build."""
 
-    def __init__(self, top, build):
+    def __init__(self, top, build, only=None):
         self.build = build
         self.nodes = {}          # name -> code lines
         self.owner = {}          # name -> defining file
         self.seq = {}            # file -> ordered span names (prologue first)
         self.first_label = {}    # file -> its first label
-        files = [f for f in ctc.collect_sources(top) if os.path.exists(f)]
+        walked = [f for f in ctc.collect_sources(top) if os.path.exists(f)]
+        files = [f for f in walked if only is None or f.startswith(only)]
+        # identifiers the rest of the assembly (C-BIOS's own source, in the merged main ROM) names
+        self.outside_refs = set()
+        for f in walked:
+            if f not in files:
+                for ln in open(f):
+                    self.outside_refs.update(re.findall(r"[A-Za-z_]\w*", ln.split(';', 1)[0]))
         if not files:
             sys.exit(f"FAIL: {top} pulled in no readable sources")
         self.files = files
@@ -411,7 +420,7 @@ class Spans:
                     if t.group(0) in self.nodes:
                         link(name, t.group(0), 'mention')
                 # (13) An `rst` is a call: main's RST 10h/18h vectors are its own
-                # `chrgtr`/`outdo` (basic/islands.asm), which no identifier names
+                # `chrgtr`/`outdo` (basic/island-0160.asm), which no identifier names
                 # at a call site. Without this edge `outdo` read as live only
                 # through a tools/ mention, which the standing control refuses.
                 r = ctc._RST.match(line)
@@ -740,8 +749,8 @@ def disk_abi_seeds(spans):
     return code | callback, len(callback)
 
 
-# fix (14): labels on the stubs basic/islands.asm patches into C-BIOS's code
-PATCH_ROOTS = ('cbios_chput_ttypos',)
+# fix (14): BASIC labels C-BIOS's own code calls in the merged build (cbios/src/chput.asm)
+PATCH_ROOTS = ('ttypos_col',)
 # (15) Pinned entries: the labels at tools/pin_plan.py's fixed addresses are
 # entered by other people's code (a program that CALLs $73E5 or jumps to $3297
 # because the reference has an entry there), so no main label reaches them, and
@@ -937,7 +946,8 @@ def main(argv):
     disk_sym = ctc.load_syms(args[3])
 
     builds = {}
-    m = Spans('basic/main.asm', 'main')
+    # the merged main ROM's own top, BASIC's files only (C-BIOS's are not this check's subject)
+    m = Spans(MAIN_TOP, 'main', only='basic/')
     s = Spans('sub/sub.asm', 'sub')
     d = Spans('disk/disk.asm', 'disk')
     if 'init' not in m.nodes:
@@ -973,8 +983,8 @@ def main(argv):
     # weight". When it does, build the real model for the specific names named
     # below; until then the arm is belt-and-braces.
     tools_arm = set(m.nodes) & external_names(['tools'])
-    # (14) C-BIOS patch roots: basic/islands.asm places `calls` into C-BIOS's own
-    # code (basic/islands.asm), so C-BIOS, not any main
+    # (14) C-BIOS patch roots: BASIC's `call`s inside C-BIOS's own code
+    # (cbios/src/chput.asm), so C-BIOS, not any main
     # label, enters them. Like `init`, a declared root, asserted to resolve.
     for _root in PATCH_ROOTS:
         if _root not in m.nodes:
@@ -984,7 +994,9 @@ def main(argv):
         if _root not in m.nodes:
             sys.exit(f"FAIL: pin root {_root!r} is not a main label -- a rename "
                      f"would silently drop a pinned entry (fix 15)")
-    abi = abi | set(PATCH_ROOTS) | set(PIN_ROOTS)
+    # BASIC labels C-BIOS's own source names (its vector table's `jp iscntc`, CHPUT's
+    # `call ttypos_col`): C-BIOS enters them
+    abi = abi | set(PATCH_ROOTS) | set(PIN_ROOTS) | (m.outside_refs & set(m.nodes))
     m_seeds = {'init'} | abi | dabi | tools_arm
     m_seeds |= {n for n in m.nodes if n.startswith(PROLOGUE)}
     m_seeds |= pad_pinned(m)

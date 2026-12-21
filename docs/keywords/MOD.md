@@ -190,7 +190,7 @@ zerobas does not.
 ## Where it lives
 
 The operator-precedence loop in [basic/expr.asm](../../basic/expr.asm) looks
-the token up in `cl_lvtab` ([basic/islands.asm](../../basic/islands.asm)); the
+the token up in `cl_lvtab` ([basic/island-0160.asm](../../basic/island-0160.asm)); the
 remainder is `signed_mod_de_bc` and the integer conversion
 `fac_to_int_strict_reset`, both in
 [basic/float-arith.asm](../../basic/float-arith.asm).

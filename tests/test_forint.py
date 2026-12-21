@@ -46,6 +46,7 @@ ROOT = os.path.dirname(HERE)
 sys.path.insert(0, HERE)
 
 import msxtest  # noqa: E402
+from msxtest import assemble_main  # noqa: E402
 from test_forfast import Runner, prog, loop, CORPUS, rand_corpus  # noqa: E402
 
 BASE_SHA = "508043a2"          # the tree before D-FORINT
@@ -56,8 +57,7 @@ OLD_SUB, OLD_SUBSYM = os.path.join(OLD_DIR, "sub.rom"), os.path.join(OLD_DIR, "s
 
 
 def build():
-    subprocess.run(["pasmo", "--bin", os.path.join(ROOT, "basic", "main.asm"),
-                    NEW_ROM, NEW_SYM], check=True, capture_output=True, cwd=ROOT)
+    assemble_main(NEW_ROM, NEW_SYM)
     tree = os.environ.get("FORINT_OLD_DIR")
     if not tree:
         tree = OLD_DIR

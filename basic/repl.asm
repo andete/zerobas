@@ -195,7 +195,7 @@ rl_poll:                                    ; an AUTO session may not block
                 jr      z,rl_poll
 rl_get:
                 call    zb_chget            ; the wait is here, in main, inside CHGET
-                                            ; (zb_chget, islands.asm)
+                                            ; (zb_chget, basic/island-0160.asm)
                 push    af
                 ld      e,0
                 call    rl_cursor           ; cursor down before the tenant edits
@@ -286,4 +286,4 @@ txt_mode:
 ; The prompt text stays `ZB` (the identity marker); the layout is the
 ; reference's -- `Ok` sits alone on its row and the typed line starts at column 0
 ; of the next, so a typed line wraps at the same column as on the reference.
-; prompt_text is pure data in basic/islands.asm, read only by absolute `ld`.
+; prompt_text is pure data in basic/island-0160.asm, read only by absolute `ld`.

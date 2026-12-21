@@ -721,8 +721,8 @@ def check_page1(argv, seeds=None) -> int:
 _RST = re.compile(r'^\s*(?:[A-Za-z_]\w*:)?\s*rst\b\s*([^;]*)', re.I)
 
 
-# Lever A: main's RST vectors are its own routines (basic/islands.asm,
-# repointed by basic/islands.asm), so an `rst` in main is a
+# Lever A: main's RST vectors are its own routines (basic/island-0160.asm,
+# repointed by basic/island-0160.asm), so an `rst` in main is a
 # call and the walk must follow it. `rst $18` is the one that matters: outdo
 # jumps to `pchar` in main page 1, so a low-region routine a page-1 tenant
 # calls back into must not use it; without this edge the default walk would
@@ -751,7 +751,7 @@ def rst_target(arg: str) -> str:
 def rst_sites(files):
     """Every `rst` instruction in the sub build's sources, as (file, line, arg).
 
-    Lever A: main's `rst $10` is CHRGTR, and it lands in basic/islands.asm
+    Lever A: main's `rst $10` is CHRGTR, and it lands in basic/island-0160.asm
     through the $0010 vector of slot-0 page 0. The call-graph walk never sees
     an `rst` (its target is a number, not a label), so a tenant that used one
     would pass silently, and a page-0 tenant's `rst $10` reaches the sub-ROM's
@@ -907,7 +907,7 @@ def _run_page(argv, page) -> int:
     if rst:
         print("FAIL: `rst` in the sub build -- a page-0 tenant's rst lands in the "
               "SUB-ROM's own vector, not main's (main `rst $10` is CHRGTR, "
-              "basic/islands.asm). Use a `call`:", file=sys.stderr)
+              "basic/island-0160.asm). Use a `call`:", file=sys.stderr)
         for f, i, arg in rst:
             print(f"  {f}:{i}  rst {arg}", file=sys.stderr)
         return 1

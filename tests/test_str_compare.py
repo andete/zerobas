@@ -46,18 +46,16 @@ so the full behaviour is exercised here; the openMSX probe
 
 import os
 from _tmp import tp
-import subprocess
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 sys.path.insert(0, HERE)
 
-from msxtest import Machine  # noqa: E402
+from msxtest import MAIN_BASE, Machine, assemble_main  # noqa: E402
 
 ROM = tp("zb_strcmp.rom")
 SYM = tp("zb_strcmp.sym")
-RELOC_BASE = 0x2781
 
 SRC = 0xC000       # ASCII expression / line-body source
 TOKBUF = 0xC100    # crunched-token buffer
@@ -70,13 +68,12 @@ BODY = 0xC600      # body the SETSRC descriptor points at (set_var)
 
 
 def build():
-    src = os.path.join(ROOT, "basic", "main.asm")
-    subprocess.run(["pasmo", "--bin", src, ROM, SYM], check=True, capture_output=True)
+    assemble_main(ROM, SYM)
 
 
 def run():
     build()
-    m = Machine(ROM, SYM, rom_base=RELOC_BASE)
+    m = Machine(ROM, SYM, rom_base=MAIN_BASE)
     s = m.sym
     # Arrays slice-4b (docs/spec-basic-arrays-slice4b-scalar-reloc.md §2/Q3):
     # string-heap ops derive their array-region ceiling via ARYTAB (was
@@ -284,7 +281,7 @@ def run():
 
     def run_prog_cap(lines):
         """Store + RUN a small program, capturing CHPUT; screen BIOS stubbed out."""
-        mm = Machine(ROM, SYM, rom_base=RELOC_BASE)
+        mm = Machine(ROM, SYM, rom_base=MAIN_BASE)
         # D-CLP: same cold-boot stand-in as the main machine above -- this helper
         # builds its OWN Machine and reaches heap_reset through run_prog's
         # clear_vars, which does not (and must not) touch POOLSIZE. Left at 0 the

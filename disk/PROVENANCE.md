@@ -127,7 +127,7 @@ byte is captured from **register A on INIT entry** (the first thing INIT does:
   here purely by **black-box oracle**: a trace of the CF-3300 BIOS calling its
   disk INIT observed **A = C = $87** (= slot 3-1) on entry — no community-wiki
   source is relied on.
-* zerobas-BASIC's own slot scan (`basic/islands.asm`) leaves the slot
+* zerobas-BASIC's own slot scan (`basic/island-font.asm` try_init_slot) leaves the slot
   byte in **A** (and, since the MSX2 fix, **C**) at the CALSLT to this INIT: it does `ld a,(SCAN_SLOT)` right
   before loading IY/IX and calling CALSLT, and CALSLT passes AF through to the
   target. **Black-box confirmed:** at our INIT entry A = `$87` on every
@@ -139,7 +139,7 @@ byte is captured from **register A on INIT entry** (the first thing INIT does:
 > never installed. IYH is not it either: the CF-3300's scan leaves IYH = `$03` for
 > slot 3-1. C is the slot on every BIOS scan measured (MSX2 `$01`, VG-8020 `$01`,
 > CF-3300 `$87`, C-BIOS MSX1 / MSX2 / MSX2+ `$87` / `$87` / `$8F`), and
-> `basic/islands.asm` now leaves it there too (`ld c,a` before its CALSLT). Registers
+> `basic/island-font.asm` now leaves it there too (`ld c,a` before its CALSLT). Registers
 > at our own INIT entry only (evidence/AE_initslot.out). The DISKSLOT sysvar (set by
 > `initext.asm` *after* the CALSLT returns) is NOT available *during* INIT, so it
 > cannot be used here.

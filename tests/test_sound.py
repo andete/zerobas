@@ -26,24 +26,21 @@ digit 0..9 -> $11+n; 10..255 -> $0F <byte>; ',' -> $2C; 0x00 line terminator.
 
 import os
 from _tmp import tp
-import subprocess
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 sys.path.insert(0, HERE)
 
-from msxtest import Machine  # noqa: E402
+from msxtest import MAIN_BASE, Machine, assemble_main  # noqa: E402
 
 ROM = tp("zb_sound.rom")
 SYM = tp("zb_sound.sym")
-RELOC_BASE = 0x2781
 BUF = 0xC000   # scratch token buffer (free RAM)
 
 
 def build():
-    src = os.path.join(ROOT, "basic", "main.asm")
-    subprocess.run(["pasmo", "--bin", src, ROM, SYM], check=True, capture_output=True)
+    assemble_main(ROM, SYM)
 
 
 def enc(v):
@@ -68,7 +65,7 @@ def run():
     def sound_outs(reg, val, cur_r7=0xB8):
         """Run ex_sound for `SOUND reg,val`; return the (port,val) OUT log. io_in
         returns cur_r7 for the register-7 read-back."""
-        m = Machine(ROM, SYM, rom_base=RELOC_BASE)
+        m = Machine(ROM, SYM, rom_base=MAIN_BASE)
         SOUND_TOKEN = m.sym["SOUND_TOKEN"] if "SOUND_TOKEN" in m.sym else 0xC4
         m.poke(BUF, bytes([SOUND_TOKEN]) + enc(reg) + b"," + enc(val) + b"\x00")
         m.poke(m.sym["FPERR"], b"\x00")       # exec_stmt clears it per statement; we call direct

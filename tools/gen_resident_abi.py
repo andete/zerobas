@@ -78,7 +78,7 @@ REQUIRED_SUB = [
     # music is idle (basic/biosfnk.asm).
     "st_go",
     # The sub ROM's page-0 interrupt handler (sub/sub.asm sub_isr) reaches the
-    # real ISR through CLPRIM at this main page-0 helper (basic/islands.asm).
+    # real ISR through CLPRIM at this main page-0 helper (basic/island-0b18.asm).
     "sub_isr_main",
     # The paint tenant's border test, in main's low region.
     "scan_isbd",

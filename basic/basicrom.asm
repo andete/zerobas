@@ -17,7 +17,7 @@
 ; black-box measurement. No reference ROM byte read. See basic/PROVENANCE.md.
 
 ; --- try_text_slot: is the slot just scanned a page-2 TEXT cartridge? --------
-; Called first by try_init_slot (basic/islands.asm) for every scanned slot,
+; Called first by try_init_slot (basic/island-font.asm) for every scanned slot,
 ; expanded or not. in: A = the slot id. Records the first slot whose $8000
 ; holds `AB` with a non-zero TEXT (BROM_SLOT / BROM_TEXT). init_ext_roms clears
 ; BROM_TEXT+1 before the scan; a TEXT is always $8000.., so a high byte of 0 means

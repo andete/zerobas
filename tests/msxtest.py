@@ -104,6 +104,27 @@ def load_symbols(path):
 
 BASIC_IMAGE_BASE = 0x2781   # basic/main.asm BASIC_ORG (islands may sit lower)
 
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+MAIN_BASE = 0x0000   # the merged main ROM is the whole 32 KB from $0000
+
+
+def image_base(rom_path):
+    """Where an image loads: the merged main ROM (exactly 32 KB) at $0000; BASIC assembled on its own
+    (an older tree's build) at BASIC_IMAGE_BASE, which Machine moves down when the image carries islands."""
+    return MAIN_BASE if os.path.getsize(rom_path) == 0x8000 else BASIC_IMAGE_BASE
+
+
+def assemble_main(rom, sym):
+    """Assemble the merged main ROM -- C-BIOS's source with BASIC included
+    (cbios/src/main_msx1_eu_basic.asm), as the build makes it -- into `rom` / `sym`.
+    Load it with Machine(rom, sym, rom_base=MAIN_BASE): BASIC runs on the real C-BIOS."""
+    ver = os.path.join(ROOT, "cbios", "derived", "asm", "version.asm")
+    if not os.path.exists(ver):   # C-BIOS's generated version line, made once by any build
+        subprocess.run(["make", "-s", "-C", os.path.join(ROOT, "cbios"), "derived/asm/version.asm"],
+                       check=True, capture_output=True)
+    subprocess.run([os.environ.get("PASMO", "pasmo"), "-I", "cbios/src", "-I", "cbios/derived/asm",
+                    "cbios/src/main_msx1_eu_basic.asm", rom, sym], cwd=ROOT, check=True, capture_output=True)
+
 
 class Machine:
     # rom_base is mandatory and has no default: a default of $4000 (the lean 16 KB
@@ -115,8 +136,8 @@ class Machine:
         self.mem = bytearray(0x10000)
         with open(rom_path, "rb") as fh:
             rom = fh.read()
-        # basic/main.asm may place code in C-BIOS's padding below $2812
-        # (basic/islands.asm), and pasmo --bin emits one image from the lowest org,
+        # An older tree's BASIC, assembled on its own, may place code in C-BIOS's padding
+        # below its BASIC_ORG, and pasmo --bin emits one image from the lowest org,
         # so a self-assembled BASIC image can be longer than $8000 - $2812. It
         # always ends at $7FFF, so its base is read from its own length. This
         # applies only when the caller named the BASIC base and the image cannot
@@ -197,7 +218,7 @@ class Machine:
         """Fill the hook table $FD9A..$FFC9 with RET, as the BIOS does at boot.
 
         `rst $10` is CHRGTR, which calls H.CHRG ($FF48) first
-        (basic/islands.asm). These tests never boot, so the hook would be $00 and
+        (basic/island-0160.asm). These tests never boot, so the hook would be $00 and
         every `rst $10` would slide through NOPs off the top of memory. Only for
         an image that has the entry, so other ROMs are unaffected."""
         if "chrgtr" not in self.sym:

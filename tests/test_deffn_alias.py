@@ -61,7 +61,7 @@ ROWS = [
 
 
 def machine():
-    m = Machine(T.ROM, T.SYM, rom_base=T.BASIC_BASE)
+    m = Machine(T.ROM, T.SYM, rom_base=T.MAIN_BASE)
     # an FN call slides the stack inside the tenant (fnf_save): the bridge must
     # hand back the tenant's SP, as CALSLT does (tests/msxtest.py)
     m.bridge_keeps_tenant_sp = True

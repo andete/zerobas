@@ -15,7 +15,7 @@ are **worth**.
 
 | site | what it is |
 |---|---|
-| [`basic/islands.asm try_init_slot`](../basic/islands.asm) | `IYh` = slot id for `CALSLT` |
+| [`basic/island-font.asm try_init_slot`](../basic/island-font.asm) | `IYh` = slot id for `CALSLT` |
 | [`basic/subromcall.asm subrom_call`](../basic/subromcall.asm) | `IYh` = sub-ROM slot id (`CALSLT` ABI) |
 | [`disk/driver.asm write_sector`](../disk/driver.asm) | `IYh` = disk-ROM slot id |
 

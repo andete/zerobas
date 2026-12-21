@@ -164,7 +164,8 @@ def unlisted_ds_pins() -> list[str]:
                     out.append(f"${m.group(1).upper()} (basic/{f})")
     return out
 
-SRC = "basic/main.asm"
+SRC = "cbios/src/main_msx1_eu_basic.asm"   # the merged main ROM: C-BIOS with BASIC included
+INCS = ("-I", "cbios/src", "-I", "cbios/derived/asm")
 BASE, TOP = BASIC_ORG, 0x8000
 REGIONS = (("low", BASIC_ORG, 0x4000, "__MEAS_LOW_END"),
            ("page1", 0x4000, 0x8000, "__MEAS_PAGE1_END"))
@@ -227,7 +228,7 @@ ADDR_RE = re.compile(r"^([0-9A-F]{4}):([0-9A-F]*)\s*(.*)$")
 def run_pasmo(tmpdir: str) -> tuple[list[str], bytes]:
     full = os.path.join(tmpdir, "full.bin")
     sym = os.path.join(tmpdir, "full.sym")
-    p = subprocess.run(["pasmo", "-d", "--bin", SRC, full, sym], cwd=ROOT,
+    p = subprocess.run(["pasmo", "-d", *INCS, "--bin", SRC, full, sym], cwd=ROOT,
                        capture_output=True, text=True)
     if p.returncode != 0:
         sys.exit(f"pin_plan: pasmo -d failed (rc {p.returncode}):\n{p.stderr[-2000:]}")

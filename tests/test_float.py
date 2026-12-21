@@ -38,11 +38,10 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 sys.path.insert(0, HERE)
 
-from msxtest import Machine  # noqa: E402
+from msxtest import MAIN_BASE, Machine, assemble_main  # noqa: E402
 
 ROM = tp("zb_float.rom")
 SYM = tp("zb_float.sym")
-RELOC_BASE = 0x2781
 
 # The float PRINT formatter (flt_out) was evicted to the sub-ROM (subrom S2b):
 # it now lives in build/sub.rom's page 0 and ends in `ret` (writing FOUTBUF in
@@ -56,8 +55,7 @@ TOKBUF = 0xC100    # crunch destination
 
 
 def build():
-    src = os.path.join(ROOT, "basic", "main.asm")
-    subprocess.run(["pasmo", "--bin", src, ROM, SYM], check=True, capture_output=True)
+    assemble_main(ROM, SYM)
     # sub.rom (formatter tenant); -I sub for its includes, cwd=ROOT for basic/sysvars.inc
     subprocess.run(["pasmo", "-I", "sub", "--bin", "sub/sub.asm", SUB_ROM, SUB_SYM],
                    check=True, capture_output=True, cwd=ROOT)
@@ -529,7 +527,7 @@ def _poke_fac_from_decimal(m, s, value):
 
 def run():
     build()
-    m = Machine(ROM, SYM, rom_base=RELOC_BASE)
+    m = Machine(ROM, SYM, rom_base=MAIN_BASE)
     m.trap_raise_now()   # D-DEFERRSTUDY: routines are called, not run (msxtest)
     s = m.sym
     FAC = s["FAC"]

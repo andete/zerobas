@@ -22,8 +22,8 @@ in (`db "Verify",1,0`) and the control-byte check fails.
 import os
 import re
 from _tmp import tp
-import subprocess
 import sys
+from msxtest import assemble_main
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
@@ -67,16 +67,10 @@ ALIASES = {
 
 
 def build():
-    r = subprocess.run(["pasmo", "--bin", "basic/main.asm", ROM, SYM],
-                       cwd=ROOT, capture_output=True, text=True)
-    if r.returncode != 0:
-        sys.stderr.write(r.stdout + r.stderr)
-        raise SystemExit("pasmo failed")
-    # The image may start below the BASIC origin (the islands in C-BIOS's padding); keep
-    # BASIC_ORG..$7FFF so LOW-based offsets hold.
+    assemble_main(ROM, SYM)
+    # the merged main ROM from BASIC_ORG up, so LOW-based offsets hold
     syms = load_syms(SYM)
-    full = open(ROM, "rb").read()
-    return full[len(full) - (0x8000 - syms["BASIC_ORG"]):], syms
+    return open(ROM, "rb").read()[syms["BASIC_ORG"]:], syms
 
 
 def load_syms(path):

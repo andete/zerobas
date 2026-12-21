@@ -166,14 +166,12 @@ iscntc:
 ; DE, HL and the interrupt state kept (docs/bios/PNTINI.md R-PI-BDR / R-PI-AF /
 ; R-PI-KEEP).
 
-; GRPPRT ($008D): basic/islands.asm bios_grpprt (island 3).
-
 ; STRTMS ($0099): measured on the VG-8020. PLYCNT counts PLAY statements queued and
 ; not yet started; STRTMS with MUSICF != 0 or PLYCNT = 0 does nothing, else st_go:
 ; PLYCNT - 1 and MUSICF := 7 -- all three voices fetch on. The same code is PLAY's
 ; start (st_go, from the parser tenant, sub/playparse.asm) and the servicer's sync,
 ; where every voice has reached its end marker (basic/playsvc.asm). st_go sits in
-; island 1 (basic/islands.asm).
+; island 1 (basic/island-0160.asm).
 ; Registers as the VG-8020's (docs/bios/STRTMS.md R-ST-REGS): playing -- A = MUSICF,
 ; F its OR flags, HL kept; nothing waiting -- A 0, F $44, HL = PLYCNT ($FB40); started
 ; -- A 7, F the flags DEC leaves on PLYCNT (st_go's), HL 1, and each voice's first

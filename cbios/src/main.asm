@@ -3592,7 +3592,7 @@ lp_strprn:
 
                 jp      hang_up_mode
 
-; The padding up to the font: zerobas's BASIC places code here (its basic/islands.asm).
+; The padding up to the font: zerobas's BASIC places code here (its basic/island-font.asm).
 pad_font:
         IF DEFINED MERGED_BASIC
                 merged_basic_pad_font   ; the merged BASIC's code in this padding

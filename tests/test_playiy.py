@@ -17,7 +17,6 @@ by a stub that does what a CALSLT may do to IY: anything.
 """
 
 import os
-import subprocess
 import sys
 from _tmp import tp
 
@@ -25,20 +24,18 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 sys.path.insert(0, HERE)
 
-from msxtest import Machine  # noqa: E402
+from msxtest import MAIN_BASE, Machine, assemble_main  # noqa: E402
 
-BASIC_BASE = 0x2781
 MAIN_ROM, MAIN_SYM = tp("zb_playiy_main.rom"), tp("zb_playiy_main.sym")
 
 
 def build():
-    subprocess.run(["pasmo", "--bin", os.path.join(ROOT, "basic", "main.asm"), MAIN_ROM, MAIN_SYM],
-                   check=True, capture_output=True, cwd=ROOT)
+    assemble_main(MAIN_ROM, MAIN_SYM)
 
 
 def run():
     build()
-    m = Machine(MAIN_ROM, MAIN_SYM, rom_base=BASIC_BASE)
+    m = Machine(MAIN_ROM, MAIN_SYM, rom_base=MAIN_BASE)
     s = m.sym
     del m.traps[s["subrom_call"]]          # the REAL sr_slot, not the bridge
     fails = 0

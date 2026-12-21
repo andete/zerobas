@@ -213,7 +213,7 @@ The one rung not yet proven is **RAM usage**: `SIN` uses the same amount of free
 - Main ROM: the five math functions with no error of their own (`ATN`, `SIN`,
   `COS`, `TAN`, `RND`) are dispatched by `evmc_total_scan` in
   [basic/expr.asm](../../basic/expr.asm) through the small table
-  `evmc_total_tab` in [basic/islands.asm](../../basic/islands.asm).
+  `evmc_total_tab` in [basic/island-0160.asm](../../basic/island-0160.asm).
 - Sub-ROM: `fp_sin` in [sub/fp_sin.asm](../../sub/fp_sin.asm). One shared
   routine, `sn_kernel`, turns a number of turns into a sine with this
   project's own polynomials, after `tn_turns` has reduced the angle the

@@ -190,7 +190,7 @@ zerobas does not.
 ## Where it lives
 
 The operator-precedence loop in [basic/expr.asm](../../basic/expr.asm) looks
-the token up in `cl_lvtab` ([basic/islands.asm](../../basic/islands.asm)); the leaf `lg_eqv`
+the token up in `cl_lvtab` ([basic/island-0160.asm](../../basic/island-0160.asm)); the leaf `lg_eqv`
 (`xor`, then complement) does the work.
 
 ## Related concepts

@@ -40,10 +40,8 @@ SUB_BUILD       equ     0
                 include "basic/sysvars.inc"
                 include "basic/aliases-early.inc"   ; before any use
 
-    IF DEFINED MERGED_BASIC
     IF $ > BASIC_ORG
                 db      CBIOS_CODE_RUNS_PAST_BASIC_ORG__MOVE_BASIC_ORG_UP
-    ENDIF
     ENDIF
                 org     BASIC_ORG
 
@@ -655,15 +653,7 @@ dski_hook:
 __MEAS_PAGE1_END:
 
 ; --- pad to the $8000 page ceiling -----------------------------------------
-; Fill with $00 (not $FF): empty C-BIOS page 1 is $00, so when this image is shipped
-; as a slot-0 page-1 patch (build-patches.sh) the diff carries only real code.
+; The rest of page 1 is $00.
                 ds      $8000 - $, $00
 
 
-; BASIC code in C-BIOS's own padding (page 0, same slot). In the merged build C-BIOS's
-; source places each island at its padding site (cbios/src/main_msx1_eu_basic.asm);
-; assembled on its own, BASIC puts them at the same addresses here. Must come last:
-; it moves `org` below BASIC_ORG.
-        IF NOT DEFINED MERGED_BASIC
-                include "basic/islands.asm"
-        ENDIF

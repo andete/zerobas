@@ -102,7 +102,7 @@ argument into `ARGA`. `evmc_dispatch` guards `IX`, calls the tenant at `SUBROM_E
 - `evmc_exp`: a coarse magnitude test, `dexp >= 4` (`|x| >= 1000`). A positive argument is `Overflow` at once, a negative
   one returns 0 with no error. Otherwise the tenant runs. This guarantees the tenant's `|x| < 1000` precondition.
 - `ATN`, `SIN`, `COS`, `TAN` and `RND` are total (no domain check) and have no stub of their own. `evmc_total_scan`
-  matches the selector in `evmc_total_tab` ([basic/islands.asm](../basic/islands.asm), rows of token and entry-low
+  matches the selector in `evmc_total_tab` ([basic/island-0160.asm](../basic/island-0160.asm), rows of token and entry-low
   byte, `EVMC_TOTAL_N` = 5) and dispatches. A build guard requires all five entries to share one 256-byte page.
 - `SQR`, `EXP` and `LOG` have their own arms in `ev_ff_mathconv`; the other five fall through to the table scan.
 

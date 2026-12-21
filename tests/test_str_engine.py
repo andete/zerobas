@@ -27,18 +27,16 @@ Oracle basis:
 
 import os
 from _tmp import tp
-import subprocess
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 sys.path.insert(0, HERE)
 
-from msxtest import Machine, carry  # noqa: E402
+from msxtest import MAIN_BASE, Machine, assemble_main, carry  # noqa: E402
 
 ROM = tp("zb_strengine.rom")
 SYM = tp("zb_strengine.sym")
-RELOC_BASE = 0x2781
 
 SRC     = 0xC000   # ASCII expression source
 TOKBUF  = 0xC100   # crunched-token buffer
@@ -47,13 +45,12 @@ BODY    = 0xC500   # scratch body the SETSRC descriptor points at (slice-4a heap
 
 
 def build():
-    src = os.path.join(ROOT, "basic", "main.asm")
-    subprocess.run(["pasmo", "--bin", src, ROM, SYM], check=True, capture_output=True)
+    assemble_main(ROM, SYM)
 
 
 def run():
     build()
-    m = Machine(ROM, SYM, rom_base=RELOC_BASE)
+    m = Machine(ROM, SYM, rom_base=MAIN_BASE)
     s = m.sym
     # Arrays slice-4a/4b (docs/spec-basic-arrays-slice4a-string-heap.md §2/§5/§6,
     # spec-basic-arrays-slice4b-scalar-reloc.md §2/Q3): the fixed STRTMP N=3 ring

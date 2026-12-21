@@ -6,7 +6,7 @@
 Facts taken from zerobas's source comments / build tool, not inferred:
   * the merged main ROM is build/zerobas-main-eu.rom at $0000; zerobas code is
     BASIC_ORG..$7FFF, the cartridge header $4000..$400F is data;
-  * page-0 "islands" of zerobas code inside C-BIOS's padding (basic/islands.asm):
+  * page-0 "islands" of zerobas code inside C-BIOS's padding (basic/island-*.asm):
     pad_font..$1BBE, $0160..$01FF, $0B18..$0D00;
   * sr_inl0/sr_inl1/sc_inl0/sc_inl1 take ONE inline byte after their call
     (basic/subromcall.asm, D-STUBINL) -- used only to CROSS-CHECK the inference;
@@ -24,7 +24,7 @@ from .program import FarCall, Opaque, Program, load_pasmo_sym
 ZEROBAS_LO, ZEROBAS_HI = 0x2B5C, 0x7FFF          # BASIC_ORG: build() refuses a build where it moved
 HEADER = (0x4000, 0x400F)
 PAD_FONT = 0x1A55                                 # C-BIOS's pad_font: build() refuses if it moved
-ISLAND_RANGES = ((0x0160, 0x0200), (PAD_FONT, 0x1BBF), (0x0B18, 0x0D01))   # basic/islands.asm
+ISLAND_RANGES = ((0x0160, 0x0200), (PAD_FONT, 0x1BBF), (0x0B18, 0x0D01))   # basic/island-*.asm
 INLINE_STUBS = {"sr_inl0": 1, "sr_inl1": 1, "sc_inl0": 1, "sc_inl1": 1}
 SUBROM_WRAPPERS = ["subrom_call", "sc_call", "sr_slot",
                    "sr_inl0", "sr_inl1", "sc_inl0", "sc_inl1"]

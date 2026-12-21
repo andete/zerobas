@@ -24,7 +24,7 @@ PINNED to the low region:
   * THE $0038 ISR PATH. The interrupt handler can land while a page-1 tenant owns
     page 1, so any main code the ISR reaches must also stay < $4000. The interrupt
     work itself (music, traps, keyboard) is C-BIOS's; BASIC's only code on the path
-    is sub_isr_main (basic/islands.asm), the sub ROM's $0038 forwarding to it, so
+    is sub_isr_main (basic/island-0b18.asm), the sub ROM's $0038 forwarding to it, so
     that is the seed and its closure is pinned.
 
 Everything else in the low region is promotable, and promotion is monotonically

@@ -386,7 +386,7 @@ cl_rel_mm:
                 jp      cl_after_rel        ; ...and the relational level is over
 
 ; cl_lvtab (the code of each binary operator by token - GT_TOKEN) is pure data read only
-; by `ld hl,cl_lvtab`; it lives in basic/islands.asm.
+; by `ld hl,cl_lvtab`; it lives in basic/island-0160.asm.
 ; cl_leaf (each operator's leaf by id) is pure data read only by `ld hl,cl_leaf-6`; it
 ; lives in basic/field.asm.
 
@@ -895,7 +895,7 @@ ev_f_ff:
                 jr      z,ev_ff_arg
                 jp      ev_ff_mathconv      ; ABS/SGN/INT/FIX/CINT/CSNG/CDBL, else
                                             ; LEN/ASC/VAL (string->number), else ev_f_err
-; ev_ff_argtab (+ ev_ff_argtab_len): pure data in basic/islands.asm.
+; ev_ff_argtab (+ ev_ff_argtab_len): pure data in basic/island-0160.asm.
 ev_ff_arg:
                 ld      c,a                 ; C = selector (survives the parse)
                 call    ixsp_paren_req
@@ -1536,7 +1536,7 @@ evmc_ts_hit:
                 ret     nz                  ; malformed/empty arg -> deferred syntax
                 jp      evmc_dispatch
 
-; evmc_total_tab (db token, entry-low rows) lives in basic/islands.asm.
+; evmc_total_tab (db token, entry-low rows) lives in basic/island-0160.asm.
 
 ; Guard: the table stores one byte per entry, so all five entries must share
 ; SUBROM_ENTRY_BASE_P1's 256-byte page. RND has the largest index, so checking it

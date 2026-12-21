@@ -64,7 +64,7 @@ sltwrk_pub:
                 call    sw_put
                 pop     af
 ; INIT: A = this ROM's slot byte, which init_gate (disk/kernel-basent.asm) takes from C, where every
-; BIOS boot scan measured and zerobas BASIC's own (basic/islands.asm) leave it. It is read as the FIRST
+; BIOS boot scan measured and zerobas BASIC's own (basic/island-font.asm) leave it. It is read as the FIRST
 ; thing INIT does, before anything clobbers it.
 ;
 ; Sources: SYSTEM $F37D — MSX2 TH, work area; C-BIOS systemvars.asm. HPHYD $FFA7,

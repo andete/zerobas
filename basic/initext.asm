@@ -2,7 +2,7 @@
 ; SPDX-License-Identifier: BSD-2-Clause
 
 ; initext.asm -- documentation of the extension-ROM boot scan. This file holds no
-; code: init_ext_roms and rdslt_scan are in basic/islands.asm. It records why
+; code: init_ext_roms and rdslt_scan are in basic/island-font.asm. It records why
 ; zerobas's own INIT has to initialise the extension ROMs (e.g. zerobas-disk)
 ; itself, before entering the REPL.
 ;
@@ -33,7 +33,7 @@
 
 ; init_ext_roms: run the remaining boot-scan INITs. Called from `init` just
 ; before `repl`. Clobbers AF/BC/DE/HL/IX/IY (pre-REPL, nothing live).
-; init_ext_roms + rdslt_scan are in basic/islands.asm, beside try_init_slot.
+; init_ext_roms + rdslt_scan are in basic/island-font.asm, beside try_init_slot.
 ; `call init_ext_roms` is in basic/interp.asm, `call rdslt_scan` in
 ; basic/subrom-boot.asm.
 

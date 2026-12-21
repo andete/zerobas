@@ -750,7 +750,7 @@ def plant_logtab(tok):
 
     Since D-EVALSLOPE (2026-10-20) the evaluator is ONE climber, and every binary
     operator ($EE `>` .. $FC `\\`) is found by an INDEXED read of `cl_lvtab`
-    (basic/islands.asm): one byte per token, `token - $EE`, holding the operator's
+    (basic/island-0160.asm): one byte per token, `token - $EE`, holding the operator's
     precedence code; 0 means "not an operator", so the expression ENDS at the
     token. That byte is what the parser reads, so it is the cut -- the same "patch
     what the comparison reads" idea as every other shape here. (Until then it was

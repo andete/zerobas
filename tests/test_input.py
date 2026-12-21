@@ -39,28 +39,25 @@ Oracle basis (independently derivable, never the ROM's own output):
 
 import os
 from _tmp import tp
-import subprocess
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 sys.path.insert(0, HERE)
 
-from msxtest import Machine, carry, zero  # noqa: E402
+from msxtest import MAIN_BASE, Machine, assemble_main, carry, zero  # noqa: E402
 
 ROM = tp("zb_input.rom")
 SYM = tp("zb_input.sym")
-RELOC_BASE = 0x2781
 
 
 def build():
-    src = os.path.join(ROOT, "basic", "main.asm")
-    subprocess.run(["pasmo", "--bin", src, ROM, SYM], check=True, capture_output=True)
+    assemble_main(ROM, SYM)
 
 
 def run():
     build()
-    m = Machine(ROM, SYM, rom_base=RELOC_BASE)
+    m = Machine(ROM, SYM, rom_base=MAIN_BASE)
     s = m.sym
 
     STRSCR = s["STRSCR"]

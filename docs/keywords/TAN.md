@@ -224,7 +224,7 @@ The one rung not yet proven is **RAM usage**: `TAN` uses the same amount of free
 
 - Main ROM: dispatched by `evmc_total_scan` in
   [basic/expr.asm](../../basic/expr.asm) through `evmc_total_tab` in
-  [basic/islands.asm](../../basic/islands.asm).
+  [basic/island-0160.asm](../../basic/island-0160.asm).
 - Sub-ROM: `fp_tan` in [sub/fp_sin.asm](../../sub/fp_sin.asm) divides the sine
   by the cosine, each from its own run of the shared `sn_kernel`.
 - The design notes are in

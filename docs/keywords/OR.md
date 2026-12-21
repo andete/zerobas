@@ -170,7 +170,7 @@ the [`AND`](AND.md#what-we-found-and-how) page. In short:
 ## Where it lives
 
 The operator-precedence loop in [basic/expr.asm](../../basic/expr.asm) looks
-the token up in `cl_lvtab` ([basic/islands.asm](../../basic/islands.asm)); the leaf `lg_or` does
+the token up in `cl_lvtab` ([basic/island-0160.asm](../../basic/island-0160.asm)); the leaf `lg_or` does
 the work.
 
 ## Related concepts

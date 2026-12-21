@@ -78,8 +78,9 @@ source ([cbios/](../../cbios/UPSTREAM)) and merges BASIC above it into one main 
 - puts the interpreter at `$2781`–`$7FFF`. The part below `$4000` was C-BIOS's
   own, freed by removing its placeholder BASIC code and two boot messages
   zerobas can never print;
-- puts more BASIC code into four runs of padding inside C-BIOS ("islands",
-  [basic/islands.asm](../../basic/islands.asm));
+- puts more BASIC code into three runs of padding inside C-BIOS ("islands",
+  [basic/island-font.asm](../../basic/island-font.asm), [basic/island-0160.asm](../../basic/island-0160.asm),
+  [basic/island-0b18.asm](../../basic/island-0b18.asm));
 - changes C-BIOS in a few places: small source patches in
   [cbios-repack/](../../cbios-repack/README.md) (the INS, DEL, HOME and CTRL
   keys, a scroll fix, one new hook, the registers five BIOS routines return,

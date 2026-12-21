@@ -91,22 +91,6 @@ def build_main(out_dir=None):
     with tempfile.TemporaryDirectory() as work:
         assemble(os.path.join("cbios", "src", "logo_msx1_basic.asm"), logo,
                  os.path.join(work, "logo.sym"))
-    # The C-BIOS addresses BASIC calls when assembled on its own come from this build's symbol table.
-    # In the repo build it rewrites basic/cbios-abi.inc (a change shows in `git status`); a side build
-    # (out_dir) only checks, so it never writes a tracked file.
-    run([PY, os.path.join(TOOLS, "gen_cbios_abi.py"), "--sym", sym] + (["--check"] if out_dir else []))
-
-    # BASIC assembled on its own is what the emulator-free unit tests (tests/) run; it must stay the
-    # merged ROM's BASIC.
-    print("checking BASIC assembled on its own against the merged ROM...")
-    with tempfile.TemporaryDirectory() as work:
-        full = os.path.join(work, "basic-full.bin")
-        run([PASMO, *PASMOFLAGS, "--bin", os.path.join(REPO, "basic", "main.asm"), full])
-        alone = open(full, "rb").read()
-        reloc = alone[len(alone) - (0x8000 - org):]
-        if reloc != open(merged, "rb").read()[org:]:
-            sys.exit(f"build_patches: BASIC assembled on its own differs from the merged ROM's "
-                     f"${org:04X}-$7FFF")
     print("done.")
 
 

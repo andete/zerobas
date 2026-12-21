@@ -34,7 +34,6 @@ basic/fat-prim-body.inc), public FAT geometry.
 """
 
 import os
-import subprocess
 import sys
 
 from _tmp import tp
@@ -43,7 +42,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 sys.path.insert(0, HERE)
 
-from msxtest import Machine, carry  # noqa: E402
+from msxtest import MAIN_BASE, Machine, assemble_main, carry  # noqa: E402
 import test_hk_dpbload as D  # noqa: E402  (the FAT12 model, the hook exits and the disk build)
 
 CHAN = 1
@@ -51,14 +50,12 @@ BLOCK = D.BLOCK0 + 0x110        # channel 1's 265 B block
 BLOCK2 = BLOCK + 0x110          # channel 2's
 BC_, DE_, HL_ = 0x1111, 0x2222, 0x3333      # the words BASIC pushed under a hook's frame
 MAIN_ROM, MAIN_SYM = tp("seqin_main.rom"), tp("seqin_main.sym")
-MAIN_BASE = 0x2781
 H_INDS, H_BAKU = 0xFE8A, 0xFEAD
 
 
 def build():
     D.build()
-    subprocess.run(["pasmo", "--bin", "basic/main.asm", MAIN_ROM, MAIN_SYM],
-                   check=True, capture_output=True, cwd=ROOT)
+    assemble_main(MAIN_ROM, MAIN_SYM)
 
 
 class Rig:

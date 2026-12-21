@@ -26,7 +26,7 @@ control (D-ECHO §3.5) and it fires exactly when the race does. Removing the
 fault without replacing that control lets a guard go green while measuring
 nothing.
 
-zerobas's own call sites now wait in `zb_chget` (basic/islands.asm): CHSNS in a
+zerobas's own call sites now wait in `zb_chget` (basic/island-0160.asm): CHSNS in a
 loop, then CHGET only once a key is already waiting. So the REPL no longer sits
 in `chget_wait` while a line is injected; the same latch pair (ld hl,(GETPNT) /
 ld de,(PUTPNT)) is now the one inside C-BIOS `chsns` ($009C), and there it is

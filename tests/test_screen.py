@@ -38,20 +38,18 @@ Sysvar addresses (sysvars.inc; used verbatim via m.sym):
 
 import os
 from _tmp import tp
-import subprocess
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 sys.path.insert(0, HERE)
 
-from msxtest import Machine  # noqa: E402
+from msxtest import MAIN_BASE, Machine, assemble_main  # noqa: E402
 
 # The image under test is loaded at its ORG. Named here rather than
 # defaulted: msxtest.Machine's old default was $4000, the retired lean
 # cart's org, so a BASIC test that omitted it silently tested the lean
 # build (docs/archive/spec-lean-retire-s3-gates.md §5, F-U).
-BASIC_BASE = 0x2781
 
 ROM = tp("zb_io.rom")
 SYM = tp("zb_io.sym")
@@ -59,9 +57,7 @@ BUF = 0xC000   # scratch token buffer
 
 
 def build():
-    src = os.path.join(ROOT, "basic", "main.asm")
-    subprocess.run(["pasmo", "--bin", src, ROM, SYM], check=True,
-                   capture_output=True)
+    assemble_main(ROM, SYM)
 
 
 def hex_tok(v):
@@ -101,7 +97,7 @@ def _stop_at(log):
 
 def run():
     build()
-    m = Machine(ROM, SYM, rom_base=BASIC_BASE)
+    m = Machine(ROM, SYM, rom_base=MAIN_BASE)
     s = m.sym
     # 🚚 D-P0CB slice D (2026-10-24): SCREEN / COLOR / WIDTH / KEY run in a
     # sub-ROM tenant (sub/scrstmt.asm; zerobas-sub's page 1 since D-SUB2RETIRE

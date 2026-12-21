@@ -35,18 +35,16 @@ Three rows, and all three are load-bearing:
 
 import os
 from _tmp import tp
-import subprocess
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 sys.path.insert(0, HERE)
 
-from msxtest import Machine, StackLost  # noqa: E402
+from msxtest import MAIN_BASE, Machine, StackLost, assemble_main  # noqa: E402
 
 # The shipped image at its ORG, named here rather than defaulted -- msxtest's old
 # default was $4000, the retired lean cart's org (docs/archive/spec-lean-retire-s3-gates.md §5).
-BASIC_BASE = 0x2781
 ROM = tp("zb_hguard.rom")
 SYM = tp("zb_hguard.sym")
 CODE = 0xC000    # scratch: hand-assembled Z80 for the synthetic rows
@@ -57,12 +55,11 @@ HARNESS_SP = 0xF380   # msxtest.Machine.call's own stack base
 
 
 def build():
-    subprocess.run(["pasmo", "--bin", os.path.join(ROOT, "basic", "main.asm"),
-                    ROM, SYM], check=True, capture_output=True)
+    assemble_main(ROM, SYM)
 
 
 def machine():
-    return Machine(ROM, SYM, rom_base=BASIC_BASE)
+    return Machine(ROM, SYM, rom_base=MAIN_BASE)
 
 
 def report(ok, label, detail):

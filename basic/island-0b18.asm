@@ -2,7 +2,7 @@
 ; SPDX-License-Identifier: BSD-2-Clause
 
 ; island-0b18.asm -- island 3: BASIC code in C-BIOS's padding before its ISR tail pin at $0D01.
-; CLEAN-ROOM: original code, placed in C-BIOS's padding (see basic/islands.asm).
+; CLEAN-ROOM: original code, placed in C-BIOS's padding (cbios/src/main_msx1_eu_basic.asm places it).
 
                 ds      $0B18 - $          ; the island's start: the addresses the layout was measured on
 

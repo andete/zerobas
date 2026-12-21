@@ -85,7 +85,7 @@ SRC   := basic/main.asm
 # the committed sources reproduces the committed patch bytes exactly, so nothing
 # shipped stale; `make deps-check` now proves the list instead of trusting it.
 # Same class as the sub-ROM's SUB_PARTS, third occurrence.
-DEPS  := basic/interp.asm basic/initext.asm basic/islands.asm basic/title.asm basic/repl.asm \
+DEPS  := basic/interp.asm basic/initext.asm basic/title.asm basic/repl.asm \
          basic/grpdev.asm basic/basicrom.asm \
          basic/vars.asm basic/strvar.asm basic/str-engine.asm basic/expr.asm basic/poke.asm basic/catalias.asm basic/vdpio.asm \
          basic/clear.asm basic/usr.asm basic/time.asm basic/print.asm basic/screen.asm basic/list.asm \
@@ -104,7 +104,7 @@ DEPS  := basic/interp.asm basic/initext.asm basic/islands.asm basic/title.asm ba
          basic/deffn.asm basic/keytrap.asm basic/playsvc.asm basic/subrom-boot.asm \
          basic/pdfcb-body.inc basic/title-body.inc \
          basic/kwtable.inc basic/pubent-frcsng.inc basic/pubent-math.inc basic/pubent-getbyt.inc basic/pubent-ptrget.inc basic/pubent-readyr.inc basic/mschan.inc basic/mschan-in.inc basic/mschan-len.inc basic/nisrc.inc \
-         basic/sysvars.inc basic/switches.inc cbios/src/hardware.asm cbios/src/systemvars.asm cbios/src/hooks.asm basic/cbios-abi.inc basic/cbios-labels.inc basic/aliases-early.inc
+         basic/sysvars.inc basic/switches.inc cbios/src/hardware.asm cbios/src/systemvars.asm cbios/src/hooks.asm basic/aliases-early.inc
 
 # zerobas-disk: a standalone 16 KB disk-interface ROM (not an IPS patch). Lives
 # in internal slot 3-1; built with the same pasmo + pad_rom flow as the BASIC image.
@@ -237,7 +237,7 @@ SUB_PARTS := sub/equates.inc sub/deftype.asm sub/tkfloat.asm sub/mathwrap.asm su
              sub/readdata.asm basic/readdata-body.inc basic/tokskip-body.inc \
              sub/keystr.asm sub/title.asm basic/title-body.inc \
              sub/playparse.asm sub/graphics.asm \
-             sub/math-coeffs.inc basic/sysvars.inc basic/switches.inc cbios/src/hardware.asm cbios/src/systemvars.asm cbios/src/hooks.asm basic/cbios-abi.inc basic/cbios-labels.inc basic/kwtable.inc \
+             sub/math-coeffs.inc basic/sysvars.inc basic/switches.inc cbios/src/hardware.asm cbios/src/systemvars.asm cbios/src/hooks.asm basic/kwtable.inc \
              basic/tokenise.inc basic/detok.inc \
              sub/basic-resident-abi.inc \
              sub/grpprt.asm sub/edctrl.asm sub/frelive.asm \
@@ -367,11 +367,6 @@ rom-parts-check:
 
 subrom-abi-check: sub/basic-resident-abi.inc $(RELOC_SYM)
 	python3 tools/check_resident_abi.py $(RELOC_SYM) sub/basic-resident-abi.inc
-
-# D-CBIOSSYM (2026-11-22, for D-CBIOS032): the C-BIOS bodies BASIC calls, generated from the repacked C-BIOS's
-# symbol table (written next to it by the main-ROM build) -- stale = a C-BIOS change moved them.
-cbios-abi-check: basic/cbios-abi.inc $(MAIN_ROM)
-	python3 tools/gen_cbios_abi.py --check
 
 # --- Standing closure gates for sub-ROM tenants (both page directions) ---------
 # CALSLT switches only the called page, so the two flavours have OPPOSITE
@@ -726,7 +721,7 @@ CBIOS ?= ~/projects/cbios
 CBIOS_SRC  := $(shell git ls-files cbios/src cbios/Makefile 2>/dev/null)
 # Real file rule so `repack-machine` (and every *-acceptance gate that depends on
 # it) rebuilds the merged main ROM when any BASIC or C-BIOS source changes.
-$(MAIN_ROM): $(SRC) $(DEPS) $(CBIOS_SRC) tools/build_patches.py tools/gen_cbios_abi.py | $(BUILD)
+$(MAIN_ROM): $(SRC) $(DEPS) $(CBIOS_SRC) tools/build_patches.py | $(BUILD)
 	PASMO="$(PASMO)" PASMOFLAGS="$(PASMOFLAGS)" python3 tools/build_patches.py --main
 repack-main: $(MAIN_ROM)
 repack-boot: repack-main $(SUB_ROM)

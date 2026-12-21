@@ -18,7 +18,7 @@ Swept `basic/*.asm` + `basic/sysvars.inc` for every numeric literal in the
 | Category | Sites | Verdict |
 |---|---|---|
 | **`org $4000`** (`basic/main.asm@f242fa1:23`) | 1 | **The only self-referential absolute address.** This is what changes. |
-| External-cartridge `"AB"` header scan `$4000–$4003` (`basic/islands.asm try_init_slot`) | 4 | **Stays `$4000`.** Scans *other* slots (e.g. zerobas-disk) whose headers are in their own page 1. Not a self-reference. |
+| External-cartridge `"AB"` header scan `$4000–$4003` (`basic/island-font.asm try_init_slot`) | 4 | **Stays `$4000`.** Scans *other* slots (e.g. zerobas-disk) whose headers are in their own page 1. Not a self-reference. |
 | Cross-slot DSKIO ABI offset `DSKIO_ENTRY = $4010` (`sysvars.inc DSKIO_ENTRY`, used `basic/fat.asm@b8a33fa:66`) | 1 | **Stays `$4010`.** Fixed disk-cartridge interface offset (ROM base + `$10`), not zerobas's own address. |
 | Cassette timing constants `CAS_LOW_1200 = $5C53`, `CAS_LOW_2400 = $2D25` (`sysvars.inc CAS_LOW_1200`, `basic/save.asm@d2bd790:491`) | 3 | **Not addresses** — FSK low-signal-length words. |
 | Comments citing `$4010`/`$4000`/`$8000` | ~18 | Prose, no code effect. |

@@ -26,23 +26,20 @@ Oracle: the design contract above, not the ROM's own output.
 
 import os
 from _tmp import tp
-import subprocess
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 sys.path.insert(0, HERE)
 
-from msxtest import Machine  # noqa: E402
+from msxtest import MAIN_BASE, Machine, assemble_main  # noqa: E402
 
-BASIC_BASE = 0x2781
 ROM = tp("zb_ctlreloc.rom")
 SYM = tp("zb_ctlreloc.sym")
 
 
 def build():
-    src = os.path.join(ROOT, "basic", "main.asm")
-    subprocess.run(["pasmo", "--bin", src, ROM, SYM], check=True, capture_output=True)
+    assemble_main(ROM, SYM)
 
 
 def check(fails, label, got, want):
@@ -109,7 +106,7 @@ def run():
                       ("no-op path (SP above the frontier)", test_noop),
                       ("refusal at the floor", test_refuse)):
         print(f"=== {title} ===")
-        fails = fn(Machine(ROM, SYM, rom_base=BASIC_BASE), fails)
+        fails = fn(Machine(ROM, SYM, rom_base=MAIN_BASE), fails)
         print()
     print("ALL PASS — ctl_alloc relocates the live block per spec §9.2"
           if not fails else f"{fails} FAILED")

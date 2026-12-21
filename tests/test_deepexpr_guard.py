@@ -44,13 +44,12 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 sys.path.insert(0, HERE)
 
-from msxtest import Machine, carry, zero  # noqa: E402
+from msxtest import MAIN_BASE, Machine, assemble_main, carry, zero  # noqa: E402
 
 ROM = tp("zb_deepexpr.rom")
 SYM = tp("zb_deepexpr.sym")
 SUB_ROM = tp("zb_deepexpr_sub.rom")
 SUB_SYM = tp("zb_deepexpr_sub.sym")
-RELOC_BASE = 0x2781
 
 SRC = 0xC000       # ASCII expression source
 TOKBUF = 0xC100    # crunched-token buffer (256 B cleared per case)
@@ -61,8 +60,7 @@ SP_SITE = 0xF380   # Machine.call's SP before it pushes the return sentinel
 
 
 def build():
-    subprocess.run(["pasmo", "--bin", os.path.join(ROOT, "basic", "main.asm"), ROM, SYM],
-                   check=True, capture_output=True)
+    assemble_main(ROM, SYM)
     subprocess.run(["pasmo", "-I", os.path.join(ROOT, "sub"), "--bin",
                     os.path.join(ROOT, "sub", "sub.asm"), SUB_ROM, SUB_SYM],
                    check=True, capture_output=True, cwd=ROOT)
@@ -84,7 +82,7 @@ def track_min_sp(m):
 
 def run():
     build()
-    m = Machine(ROM, SYM, rom_base=RELOC_BASE)
+    m = Machine(ROM, SYM, rom_base=MAIN_BASE)
     s = m.sym
     # The string-heap scaffold test_str_engine.py uses: a program end, an empty
     # variable chain, a CLEAR 4096-sized pool, a cold heap.

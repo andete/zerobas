@@ -110,7 +110,7 @@ list — that is KEY/STRIG).
 
 ### 5.2 `STOP ON | OFF | STOP` vs bare `STOP` (the break) — extend `ex_stop`
 
-`ex_stop` (`basic/islands.asm brk_msg`) is currently `inc hl / jp do_break`. New:
+`ex_stop` (`basic/island-font.asm brk_msg`) is currently `inc hl / jp do_break`. New:
 ```
 ex_stop:        inc     hl                  ; past STOP token
                 call    skip_spaces

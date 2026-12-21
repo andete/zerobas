@@ -56,14 +56,14 @@ ROOT = os.path.dirname(HERE)
 sys.path.insert(0, HERE)
 
 import msxtest  # noqa: E402
-from msxtest import Machine  # noqa: E402
+from msxtest import MAIN_BASE, Machine, assemble_main  # noqa: E402
 from z80 import Z80  # noqa: E402
 from test_paintcell import _timing  # noqa: E402
 
 getcontext().prec = 60
 
 BASE_SHA = "1f6e53a3"          # the tree before the change
-BASE = 0x2781
+BASE = 0x2781                 # the old tree's BASIC, assembled on its own
 NEW_ROM, NEW_SYM = tp("zb_fpdiv_new.rom"), tp("zb_fpdiv_new.sym")
 OLD_DIR = tp("zb_fpdiv_old")
 OLD_ROM, OLD_SYM = os.path.join(OLD_DIR, "old.rom"), os.path.join(OLD_DIR, "old.sym")
@@ -74,8 +74,7 @@ JUNK = (0xF7C5, 0xF858)        # FBUFFR..KEYARG: every float scratch cell, garba
 
 
 def build():
-    subprocess.run(["pasmo", "--bin", os.path.join(ROOT, "basic", "main.asm"),
-                    NEW_ROM, NEW_SYM], check=True, capture_output=True, cwd=ROOT)
+    assemble_main(NEW_ROM, NEW_SYM)
     tree = os.environ.get("FPDIV_OLD_DIR")
     if not tree:
         tree = OLD_DIR
@@ -102,7 +101,7 @@ def machines():
     msxtest._SUB_CACHE.update(bytes=old_sub, sym=msxtest.load_symbols(OLD_SUBSYM))
     old = Machine(OLD_ROM, OLD_SYM, BASE)
     msxtest._SUB_CACHE.clear()                 # the new one assembles the tree's
-    new = Machine(NEW_ROM, NEW_SYM, BASE)
+    new = Machine(NEW_ROM, NEW_SYM, MAIN_BASE)
     new.trap_raise_now()   # routines are called, not run (msxtest)
     return old, new
 

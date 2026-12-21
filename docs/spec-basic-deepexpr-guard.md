@@ -461,7 +461,7 @@ The three precedence layers (`ev_logic` → `ev_not` → `ev_rel` → `ev_e` →
 are ONE loop in `basic/expr.asm` with an operator stack on the machine stack: the
 caller pushes a sentinel word whose code is the loosest level it accepts, the loop
 calls `ev_f` for an operand and looks the next token up in `cl_lvtab` (one indexed
-read, `basic/islands.asm`), then shifts (the lhs, for `+ − * / ^` and the
+read, `basic/island-0160.asm`), then shifts (the lhs, for `+ − * / ^` and the
 relationals its FACTYP+FAC frame, under a one-word entry) or reduces (the leaf from
 `cl_leaf`, `basic/field.asm`) until the sentinel says the operator is the caller's.
 NOT is a prefix entry with its own inline stack test (`cl_not`, stk_guard's floor

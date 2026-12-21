@@ -76,7 +76,7 @@ DISK_BUILD      equ     0   ; 1 only in disk.rom, where DSKIO is LOCAL
 ; --- the page-0 interrupt entry: $0038 -> sub_isr ----------------------------------
 ; While a page-0 tenant runs EI, an IRQ lands on THIS ROM's $0038. sub_isr maps main's
 ; page 0 back through the BIOS's RAM inter-slot primitive CLPRIM ($F38C, via p0cb
-; below), runs the real ISR there (sub_isr_main, basic/islands.asm: `call $0038 / di /
+; below), runs the real ISR there (sub_isr_main, basic/island-0b18.asm: `call $0038 / di /
 ; ret`; the DI makes CLPRIM switch this ROM back with interrupts OFF;
 ; docs/spec-basic-subrom-trampoline.md §1.4a), puts slot 3's
 ; secondary register back as the interrupt found it (CLPRIM restores only the primary;

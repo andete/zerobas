@@ -40,6 +40,7 @@ ROOT = os.path.dirname(HERE)
 sys.path.insert(0, HERE)
 
 import z80                              # noqa: E402
+import msxtest                          # noqa: E402
 from msxtest import load_symbols        # noqa: E402
 
 # --- instrument: log each executed opcode address (no z80.py change) ---------
@@ -55,12 +56,15 @@ def _traced_step(self):
 z80.Z80.step = _traced_step
 
 # --- test groups: (label, modules, source, load-base) ------------------------
+# The BASIC tests run the merged main ROM (msxtest.assemble_main); its BASIC part is
+# measured, from BASIC_ORG up.
+MERGED = "cbios/src/main_msx1_eu_basic.asm"
 GROUPS = [
     ("BASIC", [
         "test_tokenise", "test_expr", "test_vars", "test_strvar", "test_print",
         "test_list", "test_screen", "test_vdpio", "test_poke", "test_usr",
         "test_program", "test_control_flow", "test_repl", "test_statements",
-    ], "basic/main.asm", 0x4000),
+    ], MERGED, 0x0000),
     ("disk", ["test_getdpb", "test_gdate", "test_fat_next_cluster",
               "test_fat_write_fat_entry", "test_fat_find",
               "test_fat_alloc_cluster", "test_fat_dir_create",
@@ -181,12 +185,17 @@ def measure(label, mods, src, base):
     # The source may be split across included parts (disk/*.asm, basic/*.asm)
     # resolved relative to its own directory, so -I that directory — matching how
     # each test_*.py assembles its own ROM. Harmless for single-file sources.
-    src_dir = os.path.dirname(os.path.join(ROOT, src))
-    subprocess.run(["pasmo", "-I", src_dir, "--bin", os.path.join(ROOT, src),
-                    rom_path, sym],
-                   check=True, capture_output=True)
+    if src == MERGED:
+        msxtest.assemble_main(rom_path, sym)
+    else:
+        src_dir = os.path.dirname(os.path.join(ROOT, src))
+        subprocess.run(["pasmo", "-I", src_dir, "--bin", os.path.join(ROOT, src),
+                        rom_path, sym],
+                       check=True, capture_output=True)
     rom = open(rom_path, "rb").read()
     lo, hi = code_extent(rom_path, base)
+    if src == MERGED:
+        lo = msxtest.load_symbols(sym)["BASIC_ORG"]
     regs = regions(sym, lo, hi)
 
     # Bucket executed opcode addresses into their regions.

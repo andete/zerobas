@@ -122,7 +122,7 @@ STUBINL_P1H     equ     high SUBROM_ENTRY_BASE_P1
                 db      STUBINL_P0_HIGH_BYTE_NOT_ZERO__sc_inl0_HARDCODES_IT
                 ENDIF
 
-; zks_p2 -- the low-region tail of the function-key repaint (basic/islands.asm
+; zks_p2 -- the low-region tail of the function-key repaint (basic/island-0160.asm
 ; zks_paint pushed BC DE HL IX): the keystr tenant's paint, then restore.
 zks_p2:
                 ld      a,KEYOP_FNKPAINT
@@ -203,7 +203,7 @@ stp_lp:
 
 ; ===========================================================================
 ; The page-0 interrupt path (docs/spec-basic-subrom-trampoline.md): the sub ROM's own
-; $0038 -> sub/sub.asm sub_isr -> the BIOS's CLPRIM ($F38C) -> basic/islands.asm
+; $0038 -> sub/sub.asm sub_isr -> the BIOS's CLPRIM ($F38C) -> basic/island-0b18.asm
 ; sub_isr_main (the real ISR, then DI). The reference machine keeps PAINT / CIRCLE /
 ; SCANR scratch at $F92D-$F958, so no RAM stub is copied here at boot.
 

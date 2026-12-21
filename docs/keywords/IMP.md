@@ -192,7 +192,7 @@ zerobas does not.
 ## Where it lives
 
 The operator-precedence loop in [basic/expr.asm](../../basic/expr.asm) looks
-the token up in `cl_lvtab` ([basic/islands.asm](../../basic/islands.asm)), where
+the token up in `cl_lvtab` ([basic/island-0160.asm](../../basic/island-0160.asm)), where
 `IMP` has the loosest level; the leaf `lg_imp` (complement, then `or`) does the work.
 
 ## Related concepts

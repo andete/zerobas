@@ -60,6 +60,15 @@
         (tests/) run, checked equal to the merged ROM's BASIC; it keeps basic/islands.asm's orgs, cbios-abi.inc /
         gen_cbios_abi and check_switch_builds' build. Moving the tests onto the merged ROM (real C-BIOS under them)
         retires those; that is step 5's first part.
+      📍 2026-12-21, step 5a: ✅ BASIC is assembled only inside C-BIOS. The unit tests run the merged main ROM
+        (tests/msxtest.py assemble_main, loaded at $0000: real C-BIOS under every routine; 110/110); the speed
+        tests' older trees still build BASIC alone (msxtest.image_base). pin_plan, check_switch_builds and
+        probes/disk/bas_tokenise assemble the merged ROM; check_dead_code walks it, BASIC's files only, and takes
+        every BASIC label C-BIOS's source names as a root. Retired: basic/islands.asm, basic/cbios-abi.inc,
+        basic/cbios-labels.inc, tools/gen_cbios_abi.py (and cbios-abi-check), build_patches' standalone check.
+        Found by check_switch_builds: with any switch off ms_dadd (under BASICINT_PINS) was missing for C-BIOS's
+        dadd_slot; an ELSE arm defines it. Next, step 5b: cbios-repack/ goes (licence to the top level, the
+        how-to into cbios/UPSTREAM, the edit table dropped, links repointed at the source); then patch-era names.
       Disk ROM (Joost 2026-12-21, asked whether disk/ moves into cbios/src/disk): *"Disk has been made from scratch
         in zerobas. It makes sense it owns it."* So disk/ stays zerobas's own tree; C-BIOS keeps taking it by tag
         (cbios-disk-rom-N) into its src/disk, and cbios/ here leaves src/disk out.

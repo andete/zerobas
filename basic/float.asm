@@ -16,7 +16,7 @@
 ; Byte-identical to the copy in sub/tkfloat.asm; float-arith.asm's domain_convert_core
 ; (dcc_bound5) reads it, which avoids a cross-ROM reference. Unpacked digits, one per byte
 ; (MSX2 TH number format; oracle-pinned bounds). tkf_ref32767 / tkf_ref65535 / tkf_ref32768
-; are in basic/islands.asm.
+; are in basic/island-font.asm.
 
 ; =============================================================================
 ; flt_fmt: FAC/FACTYP -> FOUTBUF; returns HL = FOUTBUF, the 0-terminated text.

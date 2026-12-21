@@ -28,7 +28,7 @@ reachable by `CONT` in new ways.
 zerobas today records at exactly one stop — `do_break` (`STOP` / Ctrl-STOP) —
 and *consumes* the point on use. Everything else answers `can't continue`.
 
-The header comment on `ex_stop` (`basic/islands.asm in_msg`) asserts the
+The header comment on `ex_stop` (`basic/island-font.asm in_msg`) asserts the
 opposite **as fact**:
 
 > *"(END does not: it ends the run with no resume point, so CONT after END is
@@ -489,7 +489,7 @@ green row that had agreed for the wrong reason for its whole life, and it took a
 
 ## 6. Doc debt this slice pays
 
-1. **`ex_stop`'s header** (`basic/islands.asm in_msg`) — delete the false
+1. **`ex_stop`'s header** (`basic/island-font.asm in_msg`) — delete the false
    parenthetical about `END`; state the §1 rule and name this spec.
 2. **`ex_cont`'s header** (`basic/program.asm print_msg`) — *"CONT consumes the
    resume point (CONTVALID -> 0) so a second bare CONT does not re-resume a run

@@ -8,7 +8,7 @@
 ; evidence/AE_nmscalbas_ref.out).
 
     IF BASICINT_PINS
-; DADD ($269A; the jump there is in basic/islands.asm): DAC := DAC + ARG, both doubles; VALTYP 8.
+; DADD ($269A; the jump there is C-BIOS's dadd_slot, cbios/src/inlin.asm): DAC := DAC + ARG, both doubles; VALTYP 8.
 ; The NMS 1200's LOF and LOC call it.
 ms_dadd:
                 call    ms_ld_arg
@@ -36,4 +36,8 @@ ms_ld_arg:
                 jp      widen_fac_to
 
 ; ms_todbl sits in basic/main.asm, before the $4000 header, for room.
+    ELSE
+; Without the pins there are no math-pack entries, but C-BIOS's dadd_slot ($269A, cbios/src/inlin.asm)
+; still jumps here in the merged ROM: such a build is never shipped, so DADD resets.
+ms_dadd         equ     $0000
     ENDIF

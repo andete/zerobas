@@ -27,7 +27,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 sys.path.insert(0, HERE)
 
-from msxtest import Machine, carry, load_symbols  # noqa: E402
+from msxtest import MAIN_BASE, Machine, assemble_main, carry, load_symbols  # noqa: E402
 
 decimal.getcontext().prec = 40
 D = decimal.Decimal
@@ -259,7 +259,7 @@ def make_p1_tenant_machine():
     page-1 CALSLT sees it. The tenant's cpt_boundary_prep can then call
     fp_cmp/fp_mul/... and read its own GFX_*_PI constants. Returns
     (machine, sub_symbols)."""
-    m = Machine(RES_ROM, RES_SYM, rom_base=RELOC_BASE)
+    m = Machine(RES_ROM, RES_SYM, rom_base=MAIN_BASE)
     sub_bytes = open(SUB_ROM, "rb").read()
     m.mem[0x4000:0x8000] = sub_bytes[0x4000:0x8000]   # overlay the sub tenant page 1
     return m, load_symbols(SUB_SYM)
@@ -322,7 +322,6 @@ SUB_ROM = tp("zb_graphics_sub.rom")
 SUB_SYM = tp("zb_graphics_sub.sym")
 RES_ROM = tp("zb_graphics_res.rom")
 RES_SYM = tp("zb_graphics_res.sym")
-RELOC_BASE = 0x2781
 
 # --- gfx_calc_addr (G1): (x,y) -> (pattern byte addr, MSB-first mask) ---------
 ADDR_CASES = [
@@ -641,9 +640,7 @@ def build_sub():
 
 
 def build_reloc():
-    subprocess.run(["pasmo", "--bin",
-                    os.path.join(ROOT, "basic", "main.asm"), RES_ROM, RES_SYM],
-                   check=True, capture_output=True, cwd=ROOT)
+    assemble_main(RES_ROM, RES_SYM)
 
 
 
@@ -1279,7 +1276,7 @@ def run():
 
     # --- resident leaf (repack build, rom_base=$2812) ---
     build_reloc()
-    mr = Machine(RES_ROM, RES_SYM, rom_base=RELOC_BASE)
+    mr = Machine(RES_ROM, RES_SYM, rom_base=MAIN_BASE)
     for x, y, want in RANGE_CASES:
         cpu = mr.call("gfx_in_range", b=(x >> 8) & 0xFF, c=x & 0xFF,
                       d=(y >> 8) & 0xFF, e=y & 0xFF)

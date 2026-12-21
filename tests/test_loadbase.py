@@ -36,10 +36,9 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 sys.path.insert(0, HERE)
 
-from msxtest import Machine, _build_subrom  # noqa: E402
+from msxtest import MAIN_BASE, Machine, _build_subrom, assemble_main  # noqa: E402
 import test_hk_dpbload as D  # noqa: E402  (the FAT12 model and the disk build)
 
-BASIC_BASE = 0x2781
 MAIN_ROM, MAIN_SYM = tp("zb_loadbase_main.rom"), tp("zb_loadbase_main.sym")
 SUB_ROM, SUB_SYM = tp("zb_loadbase_sub.rom"), tp("zb_loadbase_sub.sym")
 TXTBASE = 0x8001
@@ -75,8 +74,7 @@ def stored(base):
 
 
 def build():
-    subprocess.run(["pasmo", "--bin", os.path.join(ROOT, "basic", "main.asm"), MAIN_ROM, MAIN_SYM],
-                   check=True, capture_output=True, cwd=ROOT)
+    assemble_main(MAIN_ROM, MAIN_SYM)
     subprocess.run(["pasmo", "-I", "sub", "--bin", "sub/sub.asm", SUB_ROM, SUB_SYM],
                    check=True, capture_output=True, cwd=ROOT)
     D.build()
@@ -142,7 +140,7 @@ def run():
         # --- CLOAD / LOAD: ctp_line (sub/tapeprog.asm) -----------------------
         # The read ends at ctp_done, whose tail is main's load_commit_prog
         # through p1cb: trapped there, so CLPTR is what the loop left.
-        m = Machine(MAIN_ROM, MAIN_SYM, rom_base=BASIC_BASE)
+        m = Machine(MAIN_ROM, MAIN_SYM, rom_base=MAIN_BASE)
         s = m.sym
         m.trap("load_commit_prog", lambda mach: None)
         m.poke_w(TXTTAB_CELL, at)           # as the cold start (or a POKE) left it
@@ -179,7 +177,7 @@ def run():
                   f"tape skip {tag}: {len(used)} B consumed (want {len(image(base))}, CF clear)")
 
     # --- NEW keeps a moved TXTTAB ------------------------------
-    m = Machine(MAIN_ROM, MAIN_SYM, rom_base=BASIC_BASE)
+    m = Machine(MAIN_ROM, MAIN_SYM, rom_base=MAIN_BASE)
     s = m.sym
     m.poke_w(TXTTAB_CELL, 0xC001)
     m.poke(0xC001, b"\x55\x55")

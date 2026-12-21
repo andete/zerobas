@@ -19,7 +19,6 @@ key in BC and the type in A, as the tenant's find-or-insert expects.
 Clean-room: our own routines and layouts only.
 """
 import os
-import subprocess
 import sys
 
 from _tmp import tp
@@ -28,22 +27,20 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 sys.path.insert(0, HERE)
 
-from msxtest import Machine, carry  # noqa: E402
+from msxtest import MAIN_BASE, Machine, assemble_main, carry  # noqa: E402
 
-BASIC_BASE = 0x2781
 ROM, SYM = tp("zb_ary_fast.rom"), tp("zb_ary_fast.sym")
 CHAIN = 0xA000
 IDXW = 0xC100       # the parsed subscript word(s), as apsub_close leaves them
 
 
 def build():
-    subprocess.run(["pasmo", "--bin", os.path.join(ROOT, "basic", "main.asm"), ROM, SYM],
-                   check=True, capture_output=True)
+    assemble_main(ROM, SYM)
 
 
 def run():
     build()
-    m = Machine(ROM, SYM, rom_base=BASIC_BASE)
+    m = Machine(ROM, SYM, rom_base=MAIN_BASE)
     s = m.sym
     fails = 0
 

@@ -34,7 +34,6 @@ D-FORFAST to run F1 against that build instead of the steered one.
 
 import os
 import random
-import subprocess
 import sys
 from decimal import Decimal as D
 
@@ -44,21 +43,19 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 sys.path.insert(0, HERE)
 
-from msxtest import Machine  # noqa: E402
+from msxtest import Machine, assemble_main, image_base  # noqa: E402
 from z80 import Z80  # noqa: E402
 from test_paintcell import _timing  # noqa: E402
 
 ROM = tp("zb_forfast.rom")
 SYM = tp("zb_forfast.sym")
-BASIC_BASE = 0x2781
 SRC, TOKB = 0xC000, 0xC100
 POOL_TOP, POOL_FLOOR = 0xD000, 0x9000
 VARTAB, STREND = 0xF6C2, 0xF6C6
 
 
 def build():
-    subprocess.run(["pasmo", "--bin", os.path.join(ROOT, "basic", "main.asm"), ROM, SYM],
-                   check=True, capture_output=True)
+    assemble_main(ROM, SYM)
 
 
 # --- T-state accounting across the main CPU AND the sub-ROM bridge islands ------
@@ -82,7 +79,7 @@ class Runner:
     """One image, with the per-statement snapshot hook and optional steering."""
 
     def __init__(self, rom, sym, steer_slow=False):
-        self.m = Machine(rom, sym, rom_base=BASIC_BASE)
+        self.m = Machine(rom, sym, rom_base=image_base(rom))
         m, s = self.m, self.m.sym
         self.s = s
         self.out = []

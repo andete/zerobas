@@ -17,18 +17,16 @@ GSP matches the service record re-enables the trap to ON.
 
 import os
 from _tmp import tp
-import subprocess
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 sys.path.insert(0, HERE)
 
-from msxtest import Machine, carry  # noqa: E402
+from msxtest import MAIN_BASE, Machine, assemble_main, carry  # noqa: E402
 
 RES_ROM = tp("zb_traps_reloc.rom")
 RES_SYM = tp("zb_traps_reloc.sym")
-RELOC_BASE = 0x2781
 
 # trap state-byte encoding (basic/sysvars.inc)
 ZTS_OFF, ZTS_ON, ZTS_STOP, ZTS_SERVICING = 0, 1, 2, 3
@@ -39,9 +37,7 @@ ENTSZ = 3
 
 
 def build():
-    subprocess.run(["pasmo", "--bin",
-                    os.path.join(ROOT, "basic", "main.asm"), RES_ROM, RES_SYM],
-                   check=True, capture_output=True, cwd=ROOT)
+    assemble_main(RES_ROM, RES_SYM)
 
 
 def check(fails, label, got, want):
@@ -76,7 +72,7 @@ def t_set_state(fails):
     """The statements' states in the reference's bits (evidence/AE_trapref2.out):
     OFF -> 00 (the event forgotten); ON -> 01 with the event kept; STOP adds bit 1 and
     keeps bit 0 and the event, so STOP after ON is 03."""
-    m = Machine(RES_ROM, RES_SYM, rom_base=RELOC_BASE)
+    m = Machine(RES_ROM, RES_SYM, rom_base=MAIN_BASE)
     e = stop_entry(m)
     cases = (
         ("OFF->ON keeps the event", ZTS_OFF | ZTS_PENDING, ZTS_ON, ZTS_ON | ZTS_PENDING),
@@ -129,7 +125,7 @@ def seed_record(m, idx, rec=0x7B00, prev=POOL_TOP):
 
 
 def t_check_traps_fire(fails):
-    m = Machine(RES_ROM, RES_SYM, rom_base=RELOC_BASE)
+    m = Machine(RES_ROM, RES_SYM, rom_base=MAIN_BASE)
     reset_traps(m)
     e = stop_entry(m)
     HANDLER = 0x5AA5          # arbitrary "line link" -- check_traps only stores it
@@ -196,7 +192,7 @@ def t_check_traps_fire(fails):
 
 
 def t_check_traps_nofire(fails):
-    m = Machine(RES_ROM, RES_SYM, rom_base=RELOC_BASE)
+    m = Machine(RES_ROM, RES_SYM, rom_base=MAIN_BASE)
     HANDLER = 0x5AA5
     for label, state, handler, pending in [
         ("OFF",        ZTS_OFF,       HANDLER, True),
@@ -218,7 +214,7 @@ def t_check_traps_nofire(fails):
 
 
 def t_trap_return_check(fails):
-    m = Machine(RES_ROM, RES_SYM, rom_base=RELOC_BASE)
+    m = Machine(RES_ROM, RES_SYM, rom_base=MAIN_BASE)
     e = stop_entry(m)
 
     reset_traps(m)

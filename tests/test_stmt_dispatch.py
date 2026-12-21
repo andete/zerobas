@@ -41,14 +41,13 @@ Run:  python3 tests/test_stmt_dispatch.py     (or `make unit-test`)
 
 import os
 from _tmp import tp
-import subprocess
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 sys.path.insert(0, HERE)
 
-from msxtest import Machine  # noqa: E402
+from msxtest import MAIN_BASE, Machine, assemble_main  # noqa: E402
 
 # --- the independent expectation ------------------------------------------
 # Recovered mechanically from the old `cp`/`jp z` chain (pairing each
@@ -187,13 +186,6 @@ EXPECTED = [
 
 
 BUF = 0xC000            # the statement buffer exec_stmt is pointed at
-RELOC_BASE = 0x2781
-
-
-def build(src_name, rom, sym):
-    src = os.path.join(ROOT, "basic", src_name)
-    subprocess.run(["pasmo", "--bin", src, rom, sym], check=True,
-                   capture_output=True)
 
 
 # The table is indexed: one `dw handler` per keyword statement token, in token
@@ -229,9 +221,9 @@ def handler_names(m):
     return byaddr
 
 
-def check_build(src_name, tag, rom_base):
+def check_build(tag, rom_base):
     rom, sym = tp(f"zb_disp_{tag}.rom"), tp(f"zb_disp_{tag}.sym")
-    build(src_name, rom, sym)
+    assemble_main(rom, sym)
     m = Machine(rom, sym, rom_base=rom_base)
     table = read_table(m)
     names = handler_names(m)
@@ -383,9 +375,8 @@ def check_build(src_name, tag, rom_base):
 
 def main():
     total_fail = []
-    for src_name, tag, base, label in (
-            ("main.asm", "reloc", RELOC_BASE, "the BASIC image"),):
-        table, fails = check_build(src_name, tag, base)
+    for tag, base, label in (("main", MAIN_BASE, "the main ROM"),):
+        table, fails = check_build(tag, base)
         print(f"{label}: {len(table)} table entries, "
               f"{len(table) - len([f for f in fails if 'token $' in f])} dispatch OK")
         for f in fails:

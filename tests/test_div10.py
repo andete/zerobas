@@ -17,19 +17,18 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 sys.path.insert(0, HERE)
 
-from msxtest import Machine  # noqa: E402
+from msxtest import MAIN_BASE, Machine, assemble_main  # noqa: E402
 
 MAIN_ROM, MAIN_SYM = tp("zb_div10.rom"), tp("zb_div10.sym")
 SUB_ROM, SUB_SYM = tp("zb_div10_sub.rom"), tp("zb_div10_sub.sym")
 
 
 def run():
-    subprocess.run(["pasmo", "--bin", os.path.join(ROOT, "basic", "main.asm"), MAIN_ROM, MAIN_SYM],
-                   check=True, capture_output=True)
+    assemble_main(MAIN_ROM, MAIN_SYM)
     subprocess.run(["pasmo", "-I", "sub", "--bin", "sub/sub.asm", SUB_ROM, SUB_SYM],
                    check=True, capture_output=True, cwd=ROOT)
     fails = 0
-    for label, m in (("main", Machine(MAIN_ROM, MAIN_SYM, rom_base=0x2781)),
+    for label, m in (("main", Machine(MAIN_ROM, MAIN_SYM, rom_base=MAIN_BASE)),
                      ("sub ", Machine(SUB_ROM, SUB_SYM, rom_base=0x0000))):
         bad = []
         for n in range(65536):
