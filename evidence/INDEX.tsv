@@ -10,7 +10,7 @@ evidence/AE_1b_cf2000type_ref2.out	58b6870acace			National_CF-2000	unknown
 evidence/AE_1b_vg.out	58b6870acace				unknown	
 evidence/AE_1b_vgtype_after.out	58b6870acace			Philips_VG_8020	unknown	
 evidence/AE_1b_zb_after.out	58b6870acace			C-BIOS_MSX1_EU_REPACK_DISK	unknown	
-evidence/AE_abireach2.out	3b52250c55f0	disk_bdos_cbios_selfcheck.py			inferred	cite:docs/disk/port-readiness.md
+evidence/AE_abireach2.out	3b52250c55f0				unknown	
 evidence/AE_apA_apply.md	a89a93d15194				n/a	
 evidence/AE_apA_diskcorpus.out	a89a93d15194				unknown	
 evidence/AE_apA_youm_zb.out	6fc519f4d19d				unknown	
@@ -78,8 +78,8 @@ evidence/AE_binl_ref.out	eeaeb8addf9f				unknown
 evidence/AE_bins_ref.out	59d780f1c62c				unknown	
 evidence/AE_biosfmt_cf.out	18f67abce59c				unknown	
 evidence/AE_biosfmt_nobasic.out	18f67abce59c				unknown	
-evidence/AE_biosformat1.out	3b52250c55f0	disk_bdos_cbios_selfcheck.py			inferred	cite:docs/disk/port-readiness.md
-evidence/AE_biosformat_knife.out	3b52250c55f0	disk_bdos_cbios_selfcheck.py			inferred	cite:docs/disk/port-readiness.md
+evidence/AE_biosformat1.out	3b52250c55f0				unknown	
+evidence/AE_biosformat_knife.out	3b52250c55f0				unknown	
 evidence/AE_biosregs_pool.out	5646895d3e85				unknown	
 evidence/AE_blkio_1202.out	5ff35ed1aff2	make wrblkalt-acceptance			inferred	cite:todo/done/D-BLKIOPERCALL.md
 evidence/AE_blkio_fix.out	c0409c5c83ce				unknown	
@@ -145,7 +145,7 @@ evidence/AE_cbios_review_d23.out	cac1876a3bf7				unknown
 evidence/AE_cbios_review_v032.out	7821dfcfcde3				unknown	
 evidence/AE_cbiosd23_vs_zerobas.out	cac1876a3bf7	tools/cbios_review.py			stated	file
 evidence/AE_cfcells.out	b177b417e176	cfcells_probe.py			inferred	cite:todo/done/D-COPYSLOW.md
-evidence/AE_ch_gatewt.out	4587184701aa	make repack-machine	test-dsk	test-dsk	stated	file
+evidence/AE_ch_gatewt.out	4587184701aa	scratchpad/kwknife.py		test-dsk	stated	file
 evidence/AE_chanall_ref.out	81153c8e3088	evidence/xchanload.py			inferred	cite:todo/done/D-FOREIGNCHAN.md
 evidence/AE_chanload1.out	bc5848571f60				unknown	
 evidence/AE_chanload_exits.out	273ca02d092a				unknown	
@@ -446,7 +446,7 @@ evidence/AE_fw_wrblk_img.out	2abd7d3f3874				unknown
 evidence/AE_fw_wrrnd.out	2abd7d3f3874				unknown	
 evidence/AE_fw_wrrnd_img.out	2abd7d3f3874				unknown	
 evidence/AE_g1_bdos_nobasic.out	519cb2e6dcbb	build_bdosx_disk.py			stated	file
-evidence/AE_g1_gatewt.out	519cb2e6dcbb	make repack-machine	test-dsk	test-dsk	stated	file
+evidence/AE_g1_gatewt.out	519cb2e6dcbb	tools/run_gates.py	--full	test-dsk	stated	file
 evidence/AE_g1_nobasic_dossession.out	519cb2e6dcbb				unknown	
 evidence/AE_g1r_xdskio1_cf.out	7f5dbf5b91ed				unknown	
 evidence/AE_g1r_xdskio1_nb.out	7f5dbf5b91ed				unknown	
@@ -709,8 +709,8 @@ evidence/AE_nmshost_sysdata.out	5281be5fc615				unknown
 evidence/AE_nmsram_ref.out	d6b09a6f9d86				unknown	
 evidence/AE_nobasic_acc.out	da7e0f9d7658	tools/install_cbios_msx2.py	--pinned		stated	file
 evidence/AE_nobasic_bdos.out	8cd4a11235e0	build_bdosx_disk.py			stated	file
-evidence/AE_nobasic_dossession.out	8cd4a11235e0	tools/install_cbios_msx2.py			inferred	cite:docs/disk/port-readiness.md
-evidence/AE_nobasic_knife.out	da7e0f9d7658	disk_bdos_cbios_selfcheck.py			inferred	cite:docs/disk/port-readiness.md
+evidence/AE_nobasic_dossession.out	8cd4a11235e0				unknown	
+evidence/AE_nobasic_knife.out	da7e0f9d7658				unknown	
 evidence/AE_nodiskhimem1.out	5605618a5cd5	nodiskhimem_probe.py			inferred	cite:todo/done/D-NODISKHIMEM.md
 evidence/AE_nodiskhimem_after.out	5e7f3aaad2f1				unknown	
 evidence/AE_nodiskhimem_fix1.out	5605618a5cd5	nodiskhimem_probe.py			inferred	cite:todo/done/D-NODISKHIMEM.md
@@ -767,7 +767,7 @@ evidence/AE_readtab_load_after.out	6e6e1323afe3				unknown
 evidence/AE_readtab_prefix.out	6e6e1323afe3				unknown	
 evidence/AE_reread_C.md	6fc519f4d19d				n/a	
 evidence/AE_reread_D.md	6fc519f4d19d				n/a	
-evidence/AE_rerunred_1a.out	22c7d929158f	make repack-machine	test-dsk	test-dsk	stated	file
+evidence/AE_rerunred_1a.out	22c7d929158f	make todo-marker-check		test-dsk	stated	file
 evidence/AE_room_diskcorpus.out	99f3a9c69648				unknown	
 evidence/AE_room_dosbasic.out	99f3a9c69648				unknown	
 evidence/AE_room_full.out	99f3a9c69648				unknown	
@@ -782,7 +782,7 @@ evidence/AE_rr3_ctlc.out	d065b93a8edb				unknown
 evidence/AE_rr_bdos-acceptance.out	7c0a873cf872	build_bdosx_disk.py			stated	file
 evidence/AE_rr_diskbasic-acceptance.out	739c432695bd				unknown	
 evidence/AE_rr_dossession-acceptance.out	7c0a873cf872				unknown	
-evidence/AE_rr_gatewt.out	739c432695bd	make repack-machine	test-dsk	test-dsk	stated	file
+evidence/AE_rr_gatewt.out	739c432695bd	scratchpad/kwknife.py		test-dsk	stated	file
 evidence/AE_rr_grow.out	7c0a873cf872				unknown	
 evidence/AE_rr_nodisk-acceptance.out	739c432695bd				unknown	
 evidence/AE_rr_programs-acceptance.out	739c432695bd				unknown	
@@ -800,7 +800,7 @@ evidence/AE_s1_diskbasic-acceptance.out	1af6b5d6131e				unknown
 evidence/AE_s1_dosmode-acceptance.out	1af6b5d6131e				unknown	
 evidence/AE_s1_dossession-acceptance.out	1af6b5d6131e				unknown	
 evidence/AE_s1_fat-error-acceptance.out	1af6b5d6131e				unknown	
-evidence/AE_s1_gatewt.out	1af6b5d6131e	make repack-machine	test-dsk	test-dsk	stated	file
+evidence/AE_s1_gatewt.out	1af6b5d6131e	scratchpad/kwknife.py		test-dsk	stated	file
 evidence/AE_s1_ramatlas.out	1af6b5d6131e	tools/ram_atlas.py			stated	file
 evidence/AE_s1_ramatlas2.out	1af6b5d6131e				unknown	
 evidence/AE_s1_rammap.out	1af6b5d6131e				unknown	
@@ -1181,6 +1181,7 @@ evidence/AE_trapref.out	9d869f12ac3b	trapref_probe.py			stated	file
 evidence/AE_trapref2.out	63abf3585482	trapref_probe.py			stated	file
 evidence/AE_trapref3.out	4a7643ed0c65	trapref_probe.py			stated	file
 evidence/AE_trapref4.out	a5b211e8474f	trapref_probe.py			stated	file
+evidence/AE_tright_tleftc_cbios.out		probes/bios/biosl_run.py	probes/bios/spec/{xsubmv,xsubmv2}.asm --row msx2all, each decoded with evidence/{xsubmv,xsubmv2}_decode.py --side ref / --side ours, the TRIGHT / TLEFTC lines diffed	Philips_NMS_8250,zerobas_CBIOS_MSX2_EU_DISK,Sony_HB-F900,zerobas_CBIOS_MSX2_JP_DISK,Panasonic_FS-A1WSX,zerobas_CBIOS_MSX2+_JP_DISK	stated	file
 evidence/AE_trnew_recheck.out	482a8ca9664a	trnew_recheck.py			inferred	cite:docs/bdos/SYSTEM.md
 evidence/AE_trtap_decoded.out	482a8ca9664a				unknown	
 evidence/AE_uncitedclaims.out	38f459be88a2				unknown	
@@ -1213,8 +1214,8 @@ evidence/AE_wpfb_diskbasic-acceptance.out	273b5557b10a				unknown
 evidence/AE_wpfb_diskcorpus.out	c6a5369f70ad				unknown	
 evidence/AE_wpfb_dosdate-acceptance.out	273b5557b10a				unknown	
 evidence/AE_wpfb_dossession-acceptance.out	273b5557b10a				unknown	
-evidence/AE_wpfb_gatewt.out	273b5557b10a	make repack-machine	test-dsk	test-dsk	stated	file
-evidence/AE_wpfb_gatewt2.out	273b5557b10a	make repack-machine	test-dsk	test-dsk	stated	file
+evidence/AE_wpfb_gatewt.out	273b5557b10a	scratchpad/kwknife.py		test-dsk	stated	file
+evidence/AE_wpfb_gatewt2.out	273b5557b10a	scratchpad/kwknife.py		test-dsk	stated	file
 evidence/AE_wpfb_ramatlas.out	273b5557b10a	tools/ram_atlas.py			stated	file
 evidence/AE_wpfb_ramatlas2.out	273b5557b10a				unknown	
 evidence/AE_wpfb_unit-test.out	273b5557b10a	test_arrays.py			stated	file
@@ -1253,7 +1254,7 @@ evidence/AE_wps4v_diskbasic-acceptance.out	90858b699f51				unknown
 evidence/AE_wps4v_dosdate-acceptance.out	90858b699f51				unknown	
 evidence/AE_wps4v_dossession-acceptance.out	90858b699f51				unknown	
 evidence/AE_wps4v_fat-error-acceptance.out	90858b699f51				unknown	
-evidence/AE_wps4v_gatewt.out	e35d030bc157	make repack-machine	test-dsk	test-dsk	stated	file
+evidence/AE_wps4v_gatewt.out	e35d030bc157	scratchpad/kwknife.py		test-dsk	stated	file
 evidence/AE_wps4v_nobasic-acceptance.out	90858b699f51				unknown	
 evidence/AE_wps4v_p1dta-acceptance.out	90858b699f51				unknown	
 evidence/AE_wps4v_p1multi-acceptance.out	90858b699f51				unknown	
@@ -4138,7 +4139,7 @@ evidence/plotclip_knife.out	582e1e7c09ff	evidence/plotclip_knife.py			inferred	n
 evidence/plotclip_knife.py	582e1e7c09ff				n/a	
 evidence/plycnt_probe.py	ea2a3eadef76				n/a	
 evidence/plycnt_run.out	ea2a3eadef76	probes/bios/play_trace.py			inferred	cite:sub/playparse.asm
-evidence/plycnt_run2.out	ea2a3eadef76	make repack-machine	(rebuilds the ROMs AND reinstalls the		stated	file
+evidence/plycnt_run2.out	ea2a3eadef76				unknown	
 evidence/plycnt_run3.out	ea2a3eadef76				unknown	
 evidence/plycnt_run5.out	232a6e25544a				unknown	
 evidence/plycnt_run7.out	232a6e25544a				unknown	
@@ -4185,7 +4186,7 @@ evidence/psetplot_knife.out	7d7545677fff	evidence/psetplot_knife.py			inferred	n
 evidence/psetplot_knife.py	7d7545677fff				n/a	
 evidence/psgenv_probe.py	90f52ad74c8d				n/a	
 evidence/psgenv_run.out	90f52ad74c8d	psgenv_probe.py			inferred	cite:todo/done/D-DSKIOCYL.md
-evidence/psgenv_run2.out	24667db22c02	make repack-machine	(rebuilds the ROMs AND reinstalls the		stated	file
+evidence/psgenv_run2.out	24667db22c02				unknown	
 evidence/psgenv_run3.out	24667db22c02				unknown	
 evidence/ptrchain_after.out	19adc6aea4d9				unknown	
 evidence/ptrchain_probe.py	19adc6aea4d9				n/a	
@@ -4340,7 +4341,7 @@ evidence/rigfw_window_touchpad_run.out	df970b0a71c3	probes/lib/rigfw.py			inferr
 evidence/rigfw_window_touchpad_vg_1221.out	4cf52cc313fb	evidence/rigfw_window_probe.py	touchpad Philips_VG_8020		stated	file
 evidence/rigfw_window_touchpad_zb_1221.out	4cf52cc313fb	evidence/rigfw_window_probe.py	touchpad C-BIOS_MSX1_EU_REPACK_NODISK		stated	file
 evidence/rigfw_window_touchpad_zb_after_run.out	601a44c9fdc4	probes/lib/rigfw.py			inferred	name
-evidence/rigfw_window_touchpad_zb_fix.out		evidence/rigfw_window_probe.py	touchpad C-BIOS_MSX1_EU_REPACK_NODISK		stated	file
+evidence/rigfw_window_touchpad_zb_fix.out	312987abd960	evidence/rigfw_window_probe.py	touchpad C-BIOS_MSX1_EU_REPACK_NODISK		stated	file
 evidence/rmeasure_gc.out	50cc4868b7b0				unknown	
 evidence/rmeasure_run.out	50cc4868b7b0				unknown	
 evidence/rndex_edit.py	02edbcd072ee				n/a	

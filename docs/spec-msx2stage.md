@@ -17,9 +17,11 @@ fixes for the msx2 and higher bios calls, basic comes later."* No zerobas BASIC 
 - **The gate.** `make msx2stage-acceptance` ([probes/bios/msx2stage_acceptance.py](../probes/bios/msx2stage_acceptance.py))
   runs every such probe on its three rows and compares each row's state with
   [tests/msx2stage-pin.txt](../tests/msx2stage-pin.txt): SAME, DIFFERS, OURS-NO-READING (the probe never finished on
-  C-BIOS) or REF-NO-READING (it never finished on the reference). A changed state turns it red: SAME to anything
-  else is a regression; anything to SAME is a fix landing, moved into the pin with `--update` in the commit that
-  made it. Byte counts are not pinned (some probes read the time of day). The references replay from
+  C-BIOS) or REF-NO-READING (it never finished on the reference); DIFFERS carries the number of differing capture
+  bytes, so a fix to one of several calls in a probe shows. A changed state turns it red: SAME to anything else is
+  a regression; anything to SAME, or fewer differing bytes, is a fix landing, moved into the pin with `--update` in
+  the commit that made it. Two probes that go through the clock chip (`xclk`, `xsubscr`) pin DIFFERS without a
+  count: theirs moves from run to run. The references replay from
   tests/recorded/biosl_run.json; the gate takes about 20 s and runs in CI. `xsubbltd` needs a disk image its own
   harness builds, so it stays outside.
 - **The work list.** Every DIFFERS / OURS-NO-READING row is an open item of

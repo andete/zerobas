@@ -1,0 +1,9 @@
+# command: ZEROBAS_REFCACHE=refs ZEROBAS_RECORDED=replay probes/bios/biosl_run.py probes/bios/spec/{xsubmv,xsubmv2}.asm --row msx2all, each decoded with evidence/{xsubmv,xsubmv2}_decode.py --side ref / --side ours, the TRIGHT / TLEFTC lines diffed
+# describe: cbios-disk-rom-7-44-g2495d2726 + the cbios/src/sub.asm change of this commit
+# machines: Philips_NMS_8250,zerobas_CBIOS_MSX2_EU_DISK,Sony_HB-F900,zerobas_CBIOS_MSX2_JP_DISK,Panasonic_FS-A1WSX,zerobas_CBIOS_MSX2+_JP_DISK
+# TRIGHT / TLEFTC in cbios/src/sub.asm against the NMS 8250, HB-F900 and FS-A1WSX (msx2stage rows msx2eu / msx2jp / msx2p).
+# Every TRIGHT / TLEFTC record of probes/bios/spec/xsubmv.asm and xsubmv2.asm, decoded per side by evidence/xsubmv_decode.py / xsubmv2_decode.py.
+## mv1: 96 TRIGHT/TLEFTC records over the three rows, 0 differ
+## mv2: 75 TRIGHT/TLEFTC records over the three rows, 1 differ
+<    8 S2 -   x252 y 20 TRIGHT 02F4/F0 -> 02F4/0F  A=0F F=1C C=0  R9=00 AP=0 BC=B0C1 DE=D0E1 HL=4A5B IFF2=0
+>    8 S2 -   x252 y 20 TRIGHT 02F4/F0 -> 02F4/0F  A=0F F=1C C=0  R9=00 AP=0 BC=B0C1 DE=D0E1 HL=4A5B IFF2=1

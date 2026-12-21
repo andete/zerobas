@@ -13,12 +13,13 @@ C-BIOS built from cbios/, so a fix there is measured here in the same commit.
 
 Each (probe, row) has one state:
   SAME              every capture byte agrees (allowlisted bytes excused)
-  DIFFERS           some capture byte differs: an open item of D-CBIOSMSX2FIX
+  DIFFERS:N         N capture bytes differ: an open item of D-CBIOSMSX2FIX. A fix that leaves other calls of the
+                    same probe differing shows as a smaller N. Probes listed in VOLATILE pin DIFFERS without N.
   OURS-NO-READING   the probe never finished on C-BIOS (a hang or a crash: also an open item)
   REF-NO-READING    the probe never finished on the reference (the probe does not apply there)
 The states are pinned in tests/msx2stage-pin.txt. A row whose state changes turns the gate RED: SAME -> anything
-is a regression; anything -> SAME is a fix landing, to be moved into the pin (--update) in the commit that made
-it. Byte counts are not pinned: some probes read the time of day.
+is a regression; anything -> SAME, or a smaller N, is a fix landing, to be moved into the pin (--update) in the
+commit that made it.
 
     python3 probes/bios/msx2stage_acceptance.py [--update] [--only PROBE[,PROBE...]] [--jobs N]
 
@@ -40,6 +41,16 @@ ROWS = ("msx2eu", "msx2jp", "msx2p")
 # probes that need a harness of their own around biosl_run (a prepared disk image), so they are run by it
 OWN_HARNESS = {"xsubbltd": "needs the disk image evidence/xsubbltd.py builds"}
 STATES = ("SAME", "DIFFERS", "OURS-NO-READING", "REF-NO-READING")
+# probes whose differing-byte count changes from run to run on an unchanged ROM: pinned by state only
+VOLATILE = {
+    "xclk": "reads the clock chip, which follows the host's time of day",
+    "xsubscr": "goes through the clock chip; on the HB-F900 row the count moved 2944 / 2872 / 2944 on one ROM",
+}
+
+
+def probe_of(block: str) -> str:
+    m = re.match(r"===== \S*?(\w+)\.asm ", block)
+    return m.group(1) if m else ""
 
 
 def probes() -> list[str]:
@@ -65,7 +76,8 @@ def verdicts(text: str) -> dict[str, str]:
             sides = {s.strip() for s in nr.group(1).split(",")}
             out[m.group(1)] = "REF-NO-READING" if "ref" in sides else "OURS-NO-READING"
         elif re.search(r"^  DIFF \(", block, re.M):
-            out[m.group(1)] = "DIFFERS"
+            n = re.search(r"^  DIFF \((\d+) unexcused", block, re.M).group(1)
+            out[m.group(1)] = "DIFFERS" if probe_of(block) in VOLATILE else f"DIFFERS:{n}"
         elif re.search(r"^  SAME \(", block, re.M):
             out[m.group(1)] = "SAME"
     return out
@@ -80,6 +92,11 @@ def run(probe: str) -> tuple[str, dict[str, str], str]:
                         f"probes/bios/spec/{probe}.asm", "--row", "msx2all"],
                        cwd=REPO, env=env, capture_output=True, text=True, timeout=900)
     return probe, verdicts(p.stdout + p.stderr), p.stdout + p.stderr
+
+
+def fewer(was: str, now: str) -> bool:
+    a, b = was.split(":"), now.split(":")
+    return a[0] == b[0] == "DIFFERS" and len(a) == len(b) == 2 and int(b[1]) < int(a[1])
 
 
 def read_pin() -> dict[tuple[str, str], str]:
@@ -107,10 +124,12 @@ def selftest() -> int:
               "===== probes/bios/spec/xa.asm msx2p: A vs B =====\n  NO READING: DONE never set on ours (ref 165, ours 0)\n"
               "  DIFF (30 unexcused byte(s)):\n===== biosl: NO READING =====\n")
     got = verdicts(sample)
-    want = {"msx2eu": "SAME", "msx2jp": "DIFFERS", "msx2p": "OURS-NO-READING"}
+    want = {"msx2eu": "SAME", "msx2jp": "DIFFERS:3", "msx2p": "OURS-NO-READING"}
     ref = verdicts("===== probes/bios/spec/xa.asm msx2eu: A vs B =====\n"
                    "  NO READING: DONE never set on ref (ref 0, ours 165)\n")
-    ok = got == want and ref == {"msx2eu": "REF-NO-READING"}
+    vol = verdicts("===== probes/bios/spec/xclk.asm msx2eu: A vs B =====\n  DIFF (9 unexcused byte(s)):\n")
+    ok = (got == want and ref == {"msx2eu": "REF-NO-READING"} and vol == {"msx2eu": "DIFFERS"}
+          and fewer("DIFFERS:9", "DIFFERS:3") and not fewer("DIFFERS:3", "DIFFERS:9"))
     print(f"msx2stage selftest: {'PASS' if ok else 'FAIL'} {got} {ref}")
     return 0 if ok else 1
 
@@ -159,9 +178,10 @@ def main() -> int:
         was = pin.get(key)
         if was != state:
             kind = ("FIXED (move it in the pin: --update)" if state == "SAME" else
-                    "REGRESSION" if was == "SAME" else "NEW ROW" if was is None else "CHANGED")
+                    "REGRESSION" if was == "SAME" else "NEW ROW" if was is None else
+                    "FEWER BYTES DIFFER (move it in the pin: --update)" if fewer(was, state) else "CHANGED")
             changed.append(f"  {key[0]} {key[1]}: pinned {was}, now {state} -- {kind}")
-    count = {s: sum(1 for v in got.values() if v == s) for s in STATES}
+    count = {s: sum(1 for v in got.values() if v.split(":")[0] == s) for s in STATES}
     print(f"msx2stage: {len(got)} rows -- " + ", ".join(f"{n} {s}" for s, n in count.items()))
     if faults:
         print("\n".join(faults))

@@ -470,6 +470,11 @@ def main():
             pass
     os.system(f"rm -rf {OUT} build")
     os.makedirs(OUT, exist_ok=True)
+    # The pins go back at once, so a run that stops early (a failed warm-up) does not lose them.
+    for _p in SWEEP_PINS:
+        if _p in kept_pins:
+            os.makedirs(os.path.dirname(_p), exist_ok=True)
+            open(_p, "wb").write(kept_pins[_p])
     print(f"=== warm-up (serial build of shared artifacts) ===", flush=True)
     t0 = time.time()
     t_start = t0                # the run's start; ttot is measured from here
@@ -510,13 +515,9 @@ def main():
               "every run and never replayed (docs/spec-refcache.md §6) ===",
               flush=True)
 
-    # tiers-md-check reads the sweeps' pins, which the wipe took. With the pins on record they go back (the
-    # check then compares the committed sheet against the last measurement and says which build it describes);
-    # with none the check is left out rather than made to refuse.
-    for _p in SWEEP_PINS:
-        if _p in kept_pins:
-            os.makedirs(os.path.dirname(_p), exist_ok=True)
-            open(_p, "wb").write(kept_pins[_p])
+    # tiers-md-check reads the sweeps' pins, put back after the wipe above (the check then compares the committed
+    # sheet against the last measurement and says which build it describes); with none the check is left out
+    # rather than made to refuse.
     if SWEEP_PINS[0] not in kept_pins:
         excl.add("tiers-md-check")
         print("=== no keyword sweep pin is on record (the morning run measures it): "

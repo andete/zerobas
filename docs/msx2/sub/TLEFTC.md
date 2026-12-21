@@ -80,8 +80,10 @@ SPDX-License-Identifier: BSD-2-Clause
 
 ## Differences from the reference
 
-C-BIOS's MSX2 / MSX2+ builds (the subject) do NOTHING here: CLOC / CMASK unchanged, A as the caller left it
-($A7), the carry never set, in every case and mode ([AE_xsubmv_msx2.out](../../../evidence/AE_xsubmv_msx2.out), [AE_xsubmv2_msx2.out](../../../evidence/AE_xsubmv2_msx2.out)).
+None measured: C-BIOS's MSX2 / MSX2+ builds (cbios/src/sub.asm, the subject) agree with all three references on
+every TLEFTC record of both probes. The one differing line is HB-F900 b8's IFF2 = 0, the interrupt-timing reading
+described under Registers ([AE_tright_tleftc_cbios.out](../../../evidence/AE_tright_tleftc_cbios.out);
+gated by `make msx2stage-acceptance`).
 
 ## On the turbo R
 

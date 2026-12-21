@@ -7,8 +7,10 @@
       📏 **The open list is the gate's pin** (tests/msx2stage-pin.txt): every DIFFERS / OURS-NO-READING row. The way:
         edit cbios/src, `make machines`, `make msx2stage-acceptance ONLY=<probe>`, move the rows that turn SAME into
         the pin (`--update`), commit; offer a fix to C-BIOS when it is SAME on all three references. The C-BIOS
-        session has the list with a HOLD on it: do not let it start on them first. The wrong results, each on its docs/msx2 page's "Differences": REDCLK's block selection, TRIGHT /
-      TLEFTC / DSPFNK / DOGRPH / SCANR / SCANL no-ops, NVBXLN's figure, BLTMV's last dot, GRPPRT's CR and wrap, CLS's
+        session has the list with a HOLD on it: do not let it start on them first. The wrong results, each on its docs/msx2 page's "Differences": REDCLK's block selection, DSPFNK / DOGRPH / SCANR / SCANL no-ops, NVBXLN's figure, BLTMV's last dot, GRPPRT's CR and wrap, CLS's
       fill bytes, CHGCLR's masks, WRTVDP's R#9 and R#25-27 copies, SETPAG's R#6, SCREEN 2 as multicolour (SETC /
       SCALXY / RIGHTC / LEFTC / TDOWNC), the sub-ROM NRDVRM / NWRVRM page rule in SCREEN 0-4, interrupts after CHGMOD
       / INIT* / CLS.
+      ✅ TRIGHT / TLEFTC (2026-12-21): written in cbios/src/sub.asm from their pages; every record agrees but HB-F900
+        b8's IFF2 timing reading ([evidence/AE_tright_tleftc_cbios.out](../../evidence/AE_tright_tleftc_cbios.out)); xsubmv 123 -> 27
+        and xsubmv2 105 -> 24 differing bytes (what is left there: RIGHTC / LEFTC in SCREEN 2, TDOWNC's stop).

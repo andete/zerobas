@@ -567,39 +567,86 @@ mapxyc:
 
 ;-------------------------------------
 ; $00A1 TRIGHT
-; Function : Moves pixel to the right
-; Input    : X-position in CLOC
-;            Yposition in CMASK
-; Output   : New X-position in CLOC
-;            New Y-position in CMASK
-;            C-flag set if border of screen is reached
+; Function : Moves the graphics cursor one multicolour cell half to the right,
+;            stopping at the right edge of a 256-byte row. The same in every
+;            screen mode (SCRMOD is not read).
+; Input    : CLOC, CMASK
+; Output   : CMASK bit 7 set: CMASK = $0F, CLOC kept.
+;            Otherwise, when CLOC's low byte is $F8 or more: the stop, CLOC and
+;            CMASK kept, A = $F8, C-flag set.
+;            Otherwise CLOC + 8, CMASK = $F0.
+;            On a move A = CMASK and F = the flags of "and a", C-flag clear.
 ; Registers: AF
-; Remark   : SCREEN 3 only
 tright:
-                push    hl
-                push    af
-                ld      hl,tright_text
-                call    print_debug
-                pop     af
-                pop     hl
+                ld      a,(CMASK)
+                add     a,a
+                ld      a,$0F
+                jr      c,tright_set
+                ld      a,(CLOC)
+                and     $F8
+                cp      $F8
+                scf
+                ret     z
+                ld      a,(CLOC)
+                add     a,8
+                ld      (CLOC),a
+                ld      a,$F0
+tright_set:
+                ld      (CMASK),a
+                and     a
                 ret
-tright_text:    db      "TRIGHT",0
 
 ;-------------------------------------
 ; $00A9 TLEFTC
-; Function : Moves pixel to the left
-; Input    : See TRIGHT
-; Output   : See TRIGHT
+; Function : Moves the graphics cursor one step to the left, stopping at the
+;            left edge.
+; Input    : CLOC, CMASK, SCRMOD
+; Output   : SCREEN 5 and up: CLOC is the X. CLOC 0 is the stop (A = $FF,
+;            C-flag set); otherwise CLOC - 1, CMASK kept, A = the new CLOC's
+;            high byte and F = the flags of "or a".
+;            Lower modes, the multicolour step: CMASK bit 7 clear gives
+;            CMASK = $F0, CLOC kept; bit 7 set gives CLOC - 8 and CMASK = $0F,
+;            or the stop (A = 0, C-flag set) when CLOC's low byte is below 8.
+;            On a multicolour move A = CMASK and F = the flags of "and a".
+;            Every move clears the C-flag.
 ; Registers: AF
 tleftc:
+                ld      a,(SCRMOD)
+                cp      5
+                jr      c,tleftc_cell
                 push    hl
-                push    af
-                ld      hl,tleftc_text
-                call    print_debug
-                pop     af
+                ld      hl,(CLOC)
+                ld      a,h
+                or      l
+                jr      z,tleftc_xstop
+                dec     hl
+                ld      (CLOC),hl
+                ld      a,h
                 pop     hl
+                or      a
                 ret
-tleftc_text:    db      "TRIGHT",0
+tleftc_xstop:
+                pop     hl
+                dec     a
+                or      a
+                scf
+                ret
+tleftc_cell:
+                ld      a,(CMASK)
+                add     a,a
+                ld      a,$F0
+                jr      nc,tright_set
+                ld      a,(CLOC)
+                cp      8
+                jr      c,tleftc_cstop
+                sub     8
+                ld      (CLOC),a
+                ld      a,$0F
+                jr      tright_set
+tleftc_cstop:
+                xor     a
+                scf
+                ret
 
 ;-------------------------------------
 ; $00C9 NVBXLN
