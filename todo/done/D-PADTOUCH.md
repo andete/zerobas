@@ -1,4 +1,4 @@
-- [ ] **D-PADTOUCH — Touch pad: C-BIOS's GTPAD freezes the position at first touch; PAD(0) stays -1 after pen-up**
+- [x] **D-PADTOUCH — Touch pad: C-BIOS's GTPAD freezes the position at first touch; PAD(0) stays -1 after pen-up**
       🎚️ TIER 6 — every edge (filed 2026-12-21); no title known to need it.
       🤖 **AUTONOMOUS** — measured with the rig (rigfw board as the host mouse, windowed openMSX,
         evidence/rigfw_window_probe.py touchpad), same script on both machines, 2026-12-21:
@@ -12,3 +12,11 @@
       (cbios/src/main.asm `gtpad`) had no windowed run until this one.
       ➡️ Fix in cbios/src (zerobas's C-BIOS copy), re-run both machines windowed (Joost's rule: the probe takes the
         host screen; ask first), then an inbox item for C-BIOS.
+      ✅ FIXED 2026-12-21: GTPAD's touch read rewritten in cbios/src/main.asm (`gtpad_sense`, `gtpad_frame_si`;
+        11 B shorter): sense pin 1 with CS high, then three conversions with SI set before each (discard, X, Y),
+        with a bounded end-of-conversion wait. Windowed rig run after
+        ([`rigfw_window_touchpad_zb_fix.out`](../../evidence/rigfw_window_touchpad_zb_fix.out)): touch -> -1 at 4,5,
+        moves -> 40,29 then 8,8, pen up -> PAD(0) 0 with the position kept, switch unchanged -- the VG-8020's shape
+        (VG-8020 8,8 -> 44,32 -> 12,10: the same steps, +36,+24 then -32,-22 against our -32,-21; the start
+        differs by 4,3, not isolated -- the earlier runs' starts differed too, the pointer's place at launch being one candidate).
+        Edit 11 in cbios-repack/README.md; inbox item for C-BIOS filed.

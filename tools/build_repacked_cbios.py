@@ -31,7 +31,7 @@ REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 CBIOS = os.path.join(REPO, "cbios")
 # The pins: a change under cbios/ moves them (the build says the new value). cbios/UPSTREAM's base is C-BIOS
 # 0.35 (fde59b7); the copy carries zerobas's edits (cbios-repack/README.md lists them).
-REPACKED_SHA1 = "3b8223fcabfdeb61486bccd44c9b647a36f7906b"   # cbios_main_msx1_eu.rom, 2026-12-21
+REPACKED_SHA1 = "437c5b781e3b40fb1c5969fe7f41f340ee87830a"   # cbios_main_msx1_eu.rom, 2026-12-21
 LOGO_SHA1 = "10a0143abdf0cd82795cee2116b1689ba7692e38"       # cbios_logo_msx1.rom, 2026-12-21
 ROM_REL = os.path.join("derived", "bin", "cbios_main_msx1_eu.rom")
 LOGO_REL = os.path.join("derived", "bin", "cbios_logo_msx1.rom")
