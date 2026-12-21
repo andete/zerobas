@@ -27,7 +27,8 @@
            symbol readers, z80flow's program_zerobas.py (its ISLAND_RANGES are stale already).
         5. Cleanup: the sha1 pin goes (the build check plus the recorded tests cover it); cbios-repack/ becomes a
            list of give-backs still in flight, under a plain name.
-      Open question for Joost at step 3: C-BIOS's own disk ROM (src/disk) is zerobas's disk ROM, taken over by tag
-      (cbios-disk-rom-N). Does disk/ move into cbios/src/disk in the same tree?
+      Disk ROM (Joost 2026-12-21, asked whether disk/ moves into cbios/src/disk): *"Disk has been made from scratch
+        in zerobas. It makes sense it owns it."* So disk/ stays zerobas's own tree; C-BIOS keeps taking it by tag
+        (cbios-disk-rom-N) into its src/disk, and cbios/ here leaves src/disk out.
       Variants: every C-BIOS variant builds from cbios/ (step 1); BASIC merges into MSX1 only. BASIC on MSX2 is a
       later item (D-MSX2STAGE's scope is BIOS calls, "basic comes later").
