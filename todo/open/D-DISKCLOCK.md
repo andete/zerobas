@@ -4,4 +4,14 @@
       On our MSX2 and MSX2+ machines the disk ROM asks the date at start-up, and GDATE and GTIME do not follow the clock. The three
       MSX2 references never ask. They give the clock chip's date and time in GDATE and GTIME, and in the files they write
       (docs/bdos/SYSTEM.md, "With a clock chip"). The CF-3300, our MSX1 reference, has no clock chip and asks.
-      Open: how the references' disk ROMs decide that there is a clock chip.
+      📏 SCOUTED 2026-12-22 ([`AE_xdiskclock.out`](../../evidence/AE_xdiskclock.out), the clock chip's port accesses during start-up):
+        - The five disk ROMs measured test for the chip, the MSX1 ones too. In block 2 they write a changed value to register 0 and read
+          it back, and put the old value back each time. If the first try fails, they stop there and ask the date.
+        - With a clock chip added, the CF-3300 and the VG-8020 with an HBD-F1 pass the test and read registers 0-12 of the time block. The
+          VG-8020's screen then goes to BASIC without the question. So the chip decides, not the MSX generation.
+        - Size, from an assembled sketch: 217 B without the calls to it: test 52, date at start-up 65 (with the shared reading code), GTIME
+          15, SDATE and STIME 60, the time in file stamps 25. The disk ROM has 93 B free, in 5 runs, so about 150 B have to be found.
+        - The start-up part alone (no question, files get the right date but time 0) is 117 B of these.
+        - RAM: $F338 already holds what COMMAND.COM looks at before it asks the date, so no new cell should be needed. To be measured.
+      ❓ FOR JOOST: the whole of it, or only the start-up part? Recommended: the whole, as every reference does it, after finding the room by
+        sharing code. The start-up part alone would still give time 0 in GTIME and in files.
