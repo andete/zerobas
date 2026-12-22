@@ -41,7 +41,7 @@ free for programs.
 
 | region | starts at (published cell) | grows | VG-8020 | zerobas |
 |---|---|---|---|---|
-| program text | `TXTTAB` `$F676` | up | `$8001` | `$8001` |
+| program text | `TXTTAB` `$F676` | up | `BOTTOM` + 1: `$8001`, higher when a cartridge raised `BOTTOM` | the same address |
 | simple variables | `VARTAB` `$F6C2` | up | after the program | the same address |
 | arrays | `ARYTAB` `$F6C4` | up | after the variables | the same address |
 | free memory | `STREND` `$F6C6` | — | end of the arrays | the same address |

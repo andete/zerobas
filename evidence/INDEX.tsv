@@ -132,8 +132,8 @@ evidence/AE_carry_fdel2.out	f73a2d35808f				unknown
 evidence/AE_carry_sfirst.out	f73a2d35808f				unknown	
 evidence/AE_carry_sfirst2.out	f73a2d35808f				unknown	
 evidence/AE_cartsurvey1.out	96459bf2d01b				unknown	
-evidence/AE_cartsurvey2.out	96459bf2d01b	evidence/cartsurvey.py			inferred	cite:todo/done/D-NODISKHIMEM.md
-evidence/AE_cartsurvey3.out	96459bf2d01b	evidence/cartsurvey.py			inferred	cite:todo/open/D-BOTTOMIGN.md
+evidence/AE_cartsurvey2.out	96459bf2d01b	evidence/cartsurvey.py			inferred	cite:todo/done/D-BOTTOMIGN.md
+evidence/AE_cartsurvey3.out	96459bf2d01b	evidence/cartsurvey.py			inferred	cite:todo/done/D-BOTTOMIGN.md
 evidence/AE_carve4_walls.out	e4f566bfd23f	make basic-reloc	`)		stated	file
 evidence/AE_casnum.out	c6f1e4bc89cc				unknown	
 evidence/AE_casnum_fix.out	7d5922cde541	evidence/xcasnum.py			inferred	cite:todo/done/D-FOREIGNCHAN.md
@@ -161,7 +161,7 @@ evidence/AE_chuckie_layout.out	8725182eeab1				unknown
 evidence/AE_claim473_1.out	1847a8949e86	evidence/claimuse_probe.py			inferred	cite:disk/equates.inc
 evidence/AE_claim473_guard1.out	1847a8949e86				unknown	
 evidence/AE_claim_dpb.out	1847a8949e86	evidence/claim_ix_probe.py			inferred	cite:todo/open/D-DPBMOVE.md
-evidence/AE_claimconv.out	30affa6cf754	evidence/claimconv_probe.py			inferred	cite:todo/done/D-DISKROMHOST.md
+evidence/AE_claimconv.out	30affa6cf754	evidence/claimconv_probe.py			inferred	cite:todo/done/D-BOTTOMIGN.md
 evidence/AE_claimuse_cf.out	fe6b8326b81d				unknown	
 evidence/AE_claimuse_hbd.out	fe6b8326b81d				unknown	
 evidence/AE_claimuse_zb.out	fe6b8326b81d				unknown	
@@ -773,7 +773,7 @@ evidence/AE_room_diskcorpus.out	99f3a9c69648				unknown
 evidence/AE_room_dosbasic.out	99f3a9c69648				unknown	
 evidence/AE_room_full.out	99f3a9c69648				unknown	
 evidence/AE_room_full2.out	99f3a9c69648	tools/pick_gates.py	--run --handoff		stated	file
-evidence/AE_room_guard.out	99f3a9c69648	probes/disk/disk_probe_guard.py			inferred	cite:todo/open/D-CARTCLAIM.md
+evidence/AE_room_guard.out	99f3a9c69648	probes/disk/disk_probe_guard.py			inferred	cite:todo/done/D-CARTCLAIM.md
 evidence/AE_rowrite.out	c8fef5d8f938	evidence/rowrite_probe.py	> evidence/AE_rowrite.out		stated	file
 evidence/AE_rr2_apply1.out	d065b93a8edb				unknown	
 evidence/AE_rr2_candidates.md	d065b93a8edb				n/a	

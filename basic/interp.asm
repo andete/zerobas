@@ -90,10 +90,6 @@ init:
     ENDIF
                 call    clear_usrtab        ; zero the DEF USR vectors
                 call    init_filechan       ; no open channel; PRINT dest = screen
-                ld      hl,TXTBASE          ; new_prog keeps the base it finds; the cold
-                ld      (TXTTAB),hl         ; start is where $8001 is chosen
-                call    new_prog_quiet      ; empty stored program; no H.STKE yet -- it
-                                            ; comes after the banner
                 xor     a
                 ld      (BROM_TEXT+1),a     ; no TEXT cartridge yet (the scan sets it; RAM
                                             ; survives a reset)
@@ -136,6 +132,12 @@ init:
                 ; Stack position as on the VG-8020 (measured there).
                 call    layout_from_himem
                 ld      sp,hl
+                call    init_ext_roms       ; run the boot-scan INITs C-BIOS skips
+                ; The program starts above BOTTOM, which a cartridge's INIT raises to keep RAM for itself.
+                ; Evidence: probes/basic/basic_probe_cartclaim.py.
+                ld      hl,(BOTTOM)
+                ld      (hl),0              ; the 0 before the first line
+                inc     hl
                 jr      ie_go               ; (over ERROR's pinned entry)
                 ; ERROR, MS-BASIC's published error entry: E = the code, page 1 =
                 ; BASIC. A Disk BASIC handler raises its errors through it.
@@ -145,7 +147,9 @@ init:
                 ds      $406F - $, $00
 error_ent:      jp      zb_error            ; $406F
 ie_go:
-                call    init_ext_roms       ; run the boot-scan INITs C-BIOS skips
+                ld      (TXTTAB),hl         ; new_prog keeps the base it finds
+                call    new_prog_quiet      ; empty stored program; no H.STKE yet -- it
+                                            ; comes after the banner
                 call    hrunc               ; the cold start's H.RUNC, after the scan (as the VG-8020)
                 ; A disk ROM that lowered HIMEM rebuilt the layout through H.RUNC,
                 ; or did not: STKTOP not below HIMEM any more -> rebuild it here.
@@ -162,18 +166,11 @@ ie_go:
                 ; CSP=0 "not live" sentinel, and the pool top comes from
                 ; `strheap_varceil()` in the tenant. Later resets (NEW / RUN /
                 ; CLEAR) go through clear_vars with the scan long done.
-                ; The published HIMEM is zerobas's own ceiling (everything from
-                ; TXTMAX up is zerobas's: the LIST buffer and the $E000 workspace),
-                ; so a program siting machine code under PEEK(&HFC4A) cannot
-                ; overwrite the interpreter. Readers take min(HIMEM, TXTMAX), so
-                ; this changes no answer. Cold boot only: NEW/RUN keep it, as the
-                ; reference does. A HIMEM a disk ROM has already lowered (its INIT
-                ; runs in the slot scan, before this) is kept: storing TXTMAX
-                ; unconditionally would hand that RAM back to BASIC. C-BIOS leaves
-                ; $F380, above TXTMAX, so a diskless boot reads TXTMAX; the high
-                ; bytes decide ($DC.. vs $E0..). The same test picks the text
-                ; ceiling TXTCEIL: the disk build's TXTMAX if a disk ROM lowered
-                ; HIMEM, otherwise the diskless one.
+                ; HIMEM stays as the start-up left it: $F380 from C-BIOS, or lower when
+                ; a disk ROM or a cartridge keeps RAM for itself. init_ceil only picks the
+                ; text ceiling TXTCEIL, by HIMEM's high byte: the disk build's TXTMAX if a
+                ; disk ROM lowered it, otherwise the diskless one. Readers take
+                ; min(HIMEM, TXTCEIL).
                 ; Evidence: evidence/himem_probe.py.
                 jp      boot_main           ; no disk ROM took the hand-over: main's own start
                 include "basic/pubent-readyr.inc"

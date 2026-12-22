@@ -26,8 +26,9 @@ row). Past NMAX the two 20 s readings (HIMEM and $0006 at A>) are left out: the 
 $F1BF - N, $0006 garbage, AE_claim473_guard1.out), a transient. Instrument checks: up to NMAX the CF-3300 must
 install and read HIMEM $F195 - N at its H.RUNC entry; past NMAX it must DECLINE with HIMEM $F380 - N there (the
 claimer claimed exactly N), else exit 2. The 474 rows are KNOWN: the disk ROM declines as the CF-3300 does (FB21,
-HIMEM at H.RUNC, SLTWRK all SAME), but zerobas BASIC then puts HIMEM back to $F380 (D-CARTCLAIM, a BASIC item), so
-HIMEM@BASIC and FRE differ -- the row FAILS if anything else differs, or if it turns SAME (drop the pin then).
+HIMEM at H.RUNC and at the prompt, SLTWRK all SAME), but with no disk ROM to rebuild it the CF-3300 leaves MEMSIZ and
+STKTOP under the old HIMEM ($F168 / $F0A0) until the next `CLEAR n`, where zerobas lays them out under the claim at once
+(cartclaim-acceptance) -- so MEMSIZ, STKTOP and FRE differ, and the row FAILS if anything else does.
 
 Clean room: typed keys in; only RAM cells out -- published work-area cells, MSX-DOS's $0006 and the two POKEd
 words, read from the RAM slot RAMAD0 ($F341) names. Breakpoints sit on RAM addresses only (the H.RUNC hook $FECB,
@@ -239,12 +240,12 @@ def main():
                 same = cf == zb
                 if n > NMAX:
                     diff = sorted(k for k in cf if cf[k] != zb.get(k))
-                    v = ("KNOWN" if diff and set(diff) <= {"HIMEM@BASIC", "FRE"} and zb.get("HIMEM@BASIC") == "F380"
-                         else "BROKEN-PIN")
+                    v = ("KNOWN" if diff and set(diff) <= {"FRE", "MEMSIZ", "STKTOP"}
+                         and str(zb.get("MEMSIZ")) == f"{0xF168 - n:04X}" else "BROKEN-PIN")
                     if v != "KNOWN":
                         bad.append(tag)
                     print(f"ROW {tag} {v:10s} CF=[{show(cf)}]\n{'':16s} ZB=[{show(zb)}]\n{'':16s} (the disk ROM "
-                          f"declines as the CF-3300; zerobas BASIC restores HIMEM $F380 -- D-CARTCLAIM; differs: "
+                          f"declines as the CF-3300; zerobas lays out below the claim at once; differs: "
                           f"{', '.join(diff) or '-'})", flush=True)
                     continue
                 if not same:
@@ -258,7 +259,7 @@ def main():
         print(f"\nINSTRUMENT FAULT: {', '.join(fault)}")
         return 2
     print(f"\ndiskguard: {'RED' if bad else 'GREEN'}" + (f" -- {', '.join(bad)}" if bad else
-          f" ({len(NS) * 2} rows: {len(NS) * 2 - 2} SAME as the CF-3300, 2 KNOWN at N={NMAX + 1} -- D-CARTCLAIM)"))
+          f" ({len(NS) * 2} rows: {len(NS) * 2 - 2} SAME as the CF-3300, 2 KNOWN at N={NMAX + 1})"))
     return 1 if bad else 0
 
 

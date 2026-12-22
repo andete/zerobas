@@ -5,7 +5,7 @@ SPDX-License-Identifier: BSD-2-Clause
 # Spec — evict the PRINT USING render engine to the sub-ROM
 
 Status: **SIGNED OFF 2026-07-18** (user, this session; user implements directly). The first eviction commissioned directly to free
-main-window space (staging B of the signed-off [decision-phase3-space-strategy.md](decision-phase3-space-strategy.md)).
+main-window space (staging B of the signed-off [decision-phase3-space-strategy.md](archive/decision-phase3-space-strategy.md)).
 Its purpose is to unblock **error-handling S2a** (needs ~230 B of slot-0 window; measured
 overrun ~143 B low + ~85 B page-1 over the current 3 B / 5 B free — see
 [spec-basic-error-handling-s2a-packet.md](spec-basic-error-handling-s2a-packet.md) and the

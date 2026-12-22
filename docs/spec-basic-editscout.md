@@ -6,7 +6,7 @@
 Reference: `Philips_VG_8020`. ⚠️ `National_CF-3300` NOT run — one reference only.
 
 [`TODO.md`](../TODO.md) files the screen-editor REPL as open, and
-[`docs/decision-phase3-space-strategy.md`](decision-phase3-space-strategy.md)
+[`docs/archive/decision-phase3-space-strategy.md`](archive/decision-phase3-space-strategy.md)
 §3 prices it at **0.6–0.9 KB, classified "in-window"**. Main page 1 has 89 B free
 (measured, `make basic-reloc`), so on that classification it is hard-blocked.
 **That classification was signed off 2026-07-11, before the sub-ROM tenant

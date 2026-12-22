@@ -19,7 +19,7 @@ sub-ROM to make room for slice 4, and does slice 4 net cost or free main-ROM
 space?"** Per the spec-before-implementation rule, nothing here is a green light
 until signed off.
 
-Builds on [`decision-phase3-space-strategy.md`](decision-phase3-space-strategy.md)
+Builds on [`decision-phase3-space-strategy.md`](archive/decision-phase3-space-strategy.md)
 (the ext-/sub-ROM strategy of record) and
 [`subrom-tenant-playbook.md`](subrom-tenant-playbook.md) (the tenant recipe).
 Every number is **measured** on the current tree (commit `8b4f2ee`,

@@ -141,8 +141,7 @@ A cartridge initialised before the disk ROM may claim N bytes under HIMEM:
 - **Up to 473 B:** the disk ROM installs, and every published number moves by N, as on the CF-3300 (473 is the
   CF-3300's own limit; D-CLAIM473, 2026-11-27 -- until then zerobas stopped at 439).
 - **Over 473 B:** the disk ROM declines to install, as the CF-3300 does: no drive, and BASIC keeps all but the
-  cartridge's claim. (zerobas BASIC then puts HIMEM back to $F380 -- D-CARTCLAIM, a BASIC-side item, pinned in
-  `make diskguard-acceptance`; it does not concern a BASIC-less C-BIOS.)
+  cartridge's claim (`make diskguard-acceptance`).
 - The drive-A DPB's address is published at **$F355** ($F195 with no claim, as on the CF-3300). With a claim the
   CF-3300 moves its DPB down by N; zerobas keeps it at $F195 ($F194 at exactly 473), so at N > 0 the address differs
   -- $F355 always says where it is. Filed for later (D-CLAIM473, option 2).
@@ -353,8 +352,7 @@ There are also BASIC-side differences, which a BASIC-less C-BIOS never meets:
 
 - END keeps disk files open ([D-ENDCLOSE](../../todo/open/D-ENDCLOSE.md));
 - the rest of the calling line after BDOS $00 through $F37D
-  ([D-F37DTERMLINE](../../todo/open/D-F37DTERMLINE.md));
-- BOTTOM is ignored ([D-BOTTOMIGN](../../todo/open/D-BOTTOMIGN.md)).
+  ([D-F37DTERMLINE](../../todo/open/D-F37DTERMLINE.md)).
 
 The real-disk corpus (`probes/disk/diskcorpus_run.py`) is the broader check: 143 images, most of which run on both
 zerobas and the CF-3300.

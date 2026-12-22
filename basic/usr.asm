@@ -35,10 +35,8 @@
 ; Called from init.
 ; Evidence: probes/basic/basic_probe_usr.py, evidence/usrdac_probe.py, evidence/usrdef_run.out.
 clear_usrtab:
-                ; The 0 before the first line and the `:` before the direct-mode buffer: the bytes
+                ; The `:` before the direct-mode buffer: with the 0 before the first line (interp.asm) the bytes
                 ; SAVTXT names at a line's start, as MS-BASIC keeps it (basic/field.asm savtxt_of).
-                xor     a
-                ld      (TXTBASE-1),a
                 ld      a,':'
                 ld      (KBFMIN),a
                 ; FN_FEND is the "an FN call is in progress" gate every scalar

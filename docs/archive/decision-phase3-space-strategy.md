@@ -170,7 +170,7 @@ Two sub-cases with very different prices:
   shipped IPS **carry C-BIOS code bytes** (target ≠ source at the new
   offsets). BSD-legal with attribution, but it kills the proven
   "**0 C-BIOS-leak bytes**" output-firewall property of
-  [`cbios-provenance.md`](cbios-provenance.md) and the
+  [`cbios-provenance.md`](../cbios-provenance.md) and the
   self-boot-by-construction argument (every reachable byte identical to
   stock). Verification burden becomes per-cut behavioural re-validation.
 - **Recommendation: reject the relocation tranche outright**; keep
@@ -269,7 +269,7 @@ cadence):
 
 1. **S1 — sub-ROM arc spec** (naming, slot choice, entry-table ABI,
    presence/absence semantics, real-hardware stance) → sign-off.
-   **→ DONE + SIGNED OFF 2026-07-11:** [`spec-basic-subrom.md`](spec-basic-subrom.md).
+   **→ DONE + SIGNED OFF 2026-07-11:** [`spec-basic-subrom.md`](../spec-basic-subrom.md).
    Component `zerobas-sub`; **32 KB, both pages** of slot 3-0 (page-1 island
    reserved up front); dual entry tables `$0010`/`$4010`; `CD`/EXBRSA discovery
    via `init_ext_roms`; absence → "Illegal function call". S2 (skeleton +

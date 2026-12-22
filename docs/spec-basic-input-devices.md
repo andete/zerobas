@@ -230,7 +230,7 @@ Three further arguments for this placement, beyond it being the documented home:
    body cost moves off the constrained budget onto an unconstrained one.
 
 This was in fact anticipated by the project's own space strategy:
-[`decision-phase3-space-strategy.md "3b. The blocks (calibrated ranges)"`](decision-phase3-space-strategy.md)
+[`decision-phase3-space-strategy.md "3b. The blocks (calibrated ranges)"`](archive/decision-phase3-space-strategy.md)
 sizes input devices as "thin wrappers **(+ possible tape-component BIOS
 completions)**". This spec now takes that option.
 

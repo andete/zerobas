@@ -5,7 +5,7 @@
 """Standing closure gates for sub-ROM tenants, both page directions.
 
 CALSLT switches only the called page, so the two tenant flavours have opposite
-visibility (docs/decision-phase3-space-strategy.md §8d, subrom-tenant-playbook §2):
+visibility (docs/archive/decision-phase3-space-strategy.md §8d, subrom-tenant-playbook §2):
 
   * Page-1 tenant (e.g. fp_sqrt) runs with main-ROM page 1 switched out, so every
     main routine it (transitively) calls must live in the page-0 low region

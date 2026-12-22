@@ -602,12 +602,11 @@ init_ceil:
                 ld      de,(HIMEM)
                 ld      a,d
                 cp      high TXTMAX
-                jr      nc,bh_store         ; HIMEM not lowered: the diskless ceiling
+                jr      nc,bh_store         ; no disk ROM lowered HIMEM: the diskless ceiling
                 ld      hl,TXTMAX           ; a disk ROM lowered it: the disk ceiling
 bh_store:
-                ld      (TXTCEIL),hl        ; (`ld` leaves the flags: CF still says)
-                jp      nc,bh_himem         ; NC: HIMEM := the ceiling
-                ex      de,hl               ; C: keep the HIMEM the disk ROM lowered
+                ld      (TXTCEIL),hl
+                ex      de,hl               ; HIMEM as it is: $F380, or what a disk ROM or a cartridge left
                 jp      bh_himem
 ; zb_frmevl -- FRMEVL ($4C64) for code outside BASIC: HL = the text in; out: HL past the expression,
 ; the value in DAC typed by VALTYP ($F663 = FACTYP) in the reference's shapes. A string: DAC+2 = its

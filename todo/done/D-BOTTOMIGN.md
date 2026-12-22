@@ -1,4 +1,4 @@
-- [ ] **D-BOTTOMIGN — zerobas BASIC ignores BOTTOM: a cartridge's work area sits inside the program text**
+- [x] **D-BOTTOMIGN — zerobas BASIC ignores BOTTOM: a cartridge's work area sits inside the program text**
       🎚️ TIER 1 — happy path: the PUBLISHED way for a cartridge to get more than 2 bytes of RAM (MSX2 Technical Handbook
       ch.5 §7: store BOTTOM, $FC48, in its SLTWRK entry and raise BOTTOM by what it needs) is lost on zerobas -- the first
       program line typed overwrites that work area.
@@ -17,3 +17,5 @@
       on either machine -- they cannot show this bug and are not hurt by it. A real-product test needs an RS-232
       cartridge (buffers at CALL COMINI): the Sony HBI-232, or the generic rs232 ROM in the version openMSX's config
       names (sha1 47c78981...; the copy on hand is another version and openMSX refuses it, [AE_cartsurvey1.out](../../evidence/AE_cartsurvey1.out)).
+      ✅ DONE 2026-12-22 (with D-CARTCLAIM): after the cartridge scan the program starts at BOTTOM + 1, with the 0 before it at BOTTOM. `make cartclaim-acceptance`: a cartridge that lowers HIMEM, raises BOTTOM, does both or
+        neither, then a typed program; all eight rows agree with the VG-8020 (no disk ROM) and the CF-3300 (disk ROM).

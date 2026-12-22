@@ -2664,6 +2664,10 @@ f37dterm-acceptance: machines $(DISK_TEST_DSK)
 bufinctl-acceptance: machines
 	python3 probes/disk/disk_probe_bufinctl.py
 
+# --- cartclaim-acceptance: RAM a cartridge reserves through HIMEM or BOTTOM stays its own under BASIC ---
+cartclaim-acceptance: machines $(DISK_TEST_DSK)
+	python3 probes/basic/basic_probe_cartclaim.py
+
 # --- endclose-acceptance: END closes open files on both references, disk and CRT: (D-ENDCLOSE pinned) ---
 endclose-acceptance: machines $(DISK_TEST_DSK)
 	python3 probes/disk/disk_probe_endclose.py

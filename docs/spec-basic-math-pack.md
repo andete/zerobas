@@ -29,7 +29,7 @@ The math pack is the set of BASIC intrinsic math functions not yet implemented
 `SQR SIN COS TAN ATN EXP LOG` (transcendental) · `^` (exponentiation operator) ·
 `ABS SGN INT FIX` · `CINT CSNG CDBL` (type conversion) · `RND` (pseudo-random).
 
-Estimated 2.5–4 KB total ([decision-phase3-space-strategy.md](decision-phase3-space-strategy.md) §94).
+Estimated 2.5–4 KB total ([decision-phase3-space-strategy.md](archive/decision-phase3-space-strategy.md) §94).
 This doc covers **placement (final)** + the **slice-1 cut**. Slice 2 (the
 coefficient-heavy transcendentals) gets its own spec once slice 1 lands.
 

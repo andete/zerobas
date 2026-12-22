@@ -128,7 +128,7 @@ reuses *"Illegal function call"*; D-1…D-11 otherwise as proposed).
 This is S1
 (spec + sign-off) of the sub-ROM arc — step 1 of the concrete sequence in the
 signed-off
-[`decision-phase3-space-strategy.md`](decision-phase3-space-strategy.md) §6,
+[`decision-phase3-space-strategy.md`](archive/decision-phase3-space-strategy.md) §6,
 under the Q1 user direction recorded in that doc's §8 (a **built-in
 MSX2-style sub-ROM in slot 3-0** of the virtual zerobas machine, not a
 cartridge). Per the spec-before-implementation rule ([[spec-before-implementation]])
