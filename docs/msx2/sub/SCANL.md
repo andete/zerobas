@@ -11,10 +11,11 @@ SPDX-License-Identifier: BSD-2-Clause
 ## Summary
 
 `SCANL` is the sub-ROM's counterpart of the main ROM's [SCANL](../../bios/SCANL.md) ($012F), PAINT's left-hand
-scan. Measured in SCREEN 8: from the pixel left of the current position it finds the border to the left with the
-VDP's SRCH command, then fills from the pixel after the border rightwards up to (not including) the start with HMMV in
-ATRBYT. On MSX1, in SCREEN 2, the paint is joined to the run the last [SCANR](SCANR.md) found; whether the bitmap
-modes carry such a join is open.
+scan. In SCREEN 5-8, from the pixel left of the current position it finds the border to the left with the
+VDP's SRCH command, then fills from the pixel after the border rightwards up to (not including) the start in ATRBYT by
+one command, unless all of it has that colour already. C says whether it painted. SCREEN 2-4 follow the same rules
+pixel by pixel on the multicolour grid. The MSX1 call's join with the run the last [SCANR](SCANR.md) found is in none
+of these modes.
 
 ## The specification
 
@@ -22,8 +23,8 @@ modes carry such a join is open.
 - No published entry at $00C5 [P TH A1 SUB-ROM, by absence]; the entry is callable [M xsubscan, SCREEN 8].
 - In: CLOC / CMASK, BRDATR ($FCB2, [P TH A4]), ATRBYT; B and DE are not read [M, see Measured]. Out: HL the count,
   DE and CLOC the leftmost painted X, CMASK the Y; the run painted in ATRBYT [M].
-- The join with SCANR's run: MSX1 SCREEN 2 keeps SCANR's length in RAM (measured on the MSX1 page);
-  in SCREEN 5-8, the same cell, another, or none [A].
+- There is no join with SCANR's run: SCANL right after SCANR paints only its own pixels, in SCREEN 8 and SCREEN 2 [M C
+  36, 49].
 - The scan by SRCH, the paint by HMMV [M, the port log; the commands P TH 4 §6.5.4, §6.5.10]; HMMV takes no logical
   operation, so LOGOPR plays no part in SCREEN 8 [the command's definition, P; SL-07 open].
 
@@ -42,9 +43,28 @@ OUT to $99 / $9B logged in xsubscan2):
   (leftwards, EQ set), S#8 / S#9 read; then **HMMV with DX = the border + 1 (31), NX 29, NY 1, CLR = ATRBYT, ARG $00:
   the paint runs RIGHTWARDS** from the leftmost pixel. Each command after a wait for CE.
 
+**Measured** [M] (the same on all three references). `C n` = [xsubscan3.asm](../../../probes/bios/spec/xsubscan3.asm) case n
+([evidence/AE_xsubscan3_msx2_decoded.out](../../../evidence/AE_xsubscan3_msx2_decoded.out)):
+- **An already painted run is not painted again:** the second SRCH looks for a pixel that is not ATRBYT, and when there
+  is none before the run's left end no paint command is sent [M C 26, 32]. One such pixel is enough to paint all of
+  the run [M C 27-30].
+- **C = $FF when it painted, $00 when it did not** [M C 26-40].
+- **The edge.** With no border pixel to the left the run goes down to X 0 and CLOC = DE = 0 [M C 31, 34, 40]. If all
+  of that is ATRBYT, DE comes back $0054, not 0 [M C 32]; CLOC is 0. With the start at X 0 nothing is sent to the VDP:
+  HL 0, DE and the cells kept [M C 33, 52]. A border pixel right beside the start: HL 0, CLOC and DE = the start
+  [M C 35].
+- **The page** is ACPAGE [M C 37, 39, 40]; **the paint command** is HMMV ($C0) in SCREEN 8, LMMV ($80) in SCREEN 5 and 7
+  [M C 27, 39, 40]; LOGOPR plays no part in SCREEN 8 [M C 37].
+- **SCREEN 2 and 4** use the multicolour grid [M C 48-51, 54, 55]: each pixel that is not ATRBYT is read, changed and
+  written back; C = $01 if any was, else $00; DE is kept; CLOC / CMASK end on the leftmost pixel of the run.
+- **Scratch:** A, F and B.
+
 ## Differences from the reference
 
-C-BIOS's MSX2 / MSX2+ builds do nothing here: no VDP command, HL garbage, no paint [[evidence/AE_xsubscan_msx2.out](../../../evidence/AE_xsubscan_msx2.out); [evidence/AE_xsubscan2_msx2.out](../../../evidence/AE_xsubscan2_msx2.out) cases 10, 11, 13, 15].
+None measured beyond scratch registers: C-BIOS's MSX2 / MSX2+ builds (the subject, cbios/src/sub.asm) send the VDP the
+same bytes and return the same C, DE, HL and cells in all 58 cases of xsubscan3, on all three rows
+([evidence/AE_xsubscan3_msx2.out](../../../evidence/AE_xsubscan3_msx2.out); gated by `make msx2stage-acceptance`). In
+xsubscan and xsubscan2 A and F differ, and the number of busy-wait polls.
 
 ## On the turbo R
 
@@ -58,17 +78,9 @@ Every case runs on all three references; each machine's result is recorded on it
 
 | case | inputs | state | what it separates | HB-F900 | NMS 8250 | FS-A1WSX |
 |---|---|---|---|---|---|---|
-| SL-00 | — | SCREEN 5, MAPXYC (30, 10) | a callable entry vs not (SCREEN 8: callable) | S8: callable | S8: callable | S8: callable |
-| SL-01 | — | a border at X 12, the run 13-29 | HL, CLOC / CMASK, the painted span (SCREEN 8: start pixel excluded; HL, DE, CLOC = the leftmost) | S8 | S8 | S8 |
-| SL-02 | — | no border to the left | the run to X 0 | — | — | — |
-| SL-03 | SCANR first (run length K), then SCANL | SCREEN 5 | painted HL + K (joined) vs HL only | — | — | — |
-| SL-04 | SCANR first, then the cell SR-15 found holding the run length overwritten with another K | SCREEN 5 | where the join's K is read from (located by the RAM diff, not assumed) | — | — | — |
-| SL-05 | B 0 vs 1, DE garbage | the same | B and DE unused as inputs (DE is an output: the leftmost X) (SCREEN 8: both unused) | S8 | S8 | S8 |
 | SL-06 | — | BRDATR vs ATRBYT vs $F3F3 as the border; a non-border non-zero pixel in the run | the border cell (SCREEN 8: $07 pixels are painted over -- not "non-zero" or "not the start colour") | S8 part | S8 part | S8 part |
 | SL-07 | — | [LG] | LOGOPR applied | — | — | — |
-| SL-08 | — | odd / even X at both run ends | per-pixel vs byte-wise paint | — | — | — |
 | SL-09 | — | S#8 / S#9, R#44 garbage | SRCH used vs CPU scan (SCREEN 8: SRCH, port log) | S8: SRCH | S8: SRCH | S8: SRCH |
-| SL-10 | — | [PG] | the page scanned and painted | — | — | — |
 | SL-11 | garbage in all registers; DI / EI | SCREEN 5 | registers left; interrupts after | — | — | — |
 | SL-12 | — | SCRMOD 2, 3, 4 with [MD]; 6, 7, 8; 10-12 (FS-A1WSX only) | per-mode colour width; the MSX1 rules; the YJK modes | — | — | — |
 | SL-13 | — | SCREEN 2 with R#25 CMD set and clear | SRCH outside 5-8 on the V9958 -- per machine (on the V9938 there is no R#25: the MSX2 rows are the baseline) | — | — | — |
@@ -82,4 +94,4 @@ Every case runs on all three references; each machine's result is recorded on it
 
 ## Tests that cover it
 
-None yet.
+`make msx2stage-acceptance` (xsubscan, xsubscan2, xsubscan3).

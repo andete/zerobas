@@ -25,7 +25,7 @@ address). It says nothing about whether an implemented body matches the referenc
 **Counts.** Main ROM: 12 entries, 10 MSX2 + 2 MSX2+; C-BIOS has all 12 (RDRES / WRRES in its MSX2+
 build only). Sub-ROM: 88 addresses, all MSX2 (none added by the MSX2+) — 67 BIOS calls, 20 BASIC
 statement internals and 1 reserved entry. Of the 67 calls, 43 are in the handbook (36 in App. 1, 7 in
-App. 3) and 24 only in MAP. C-BIOS: 50 implemented, 2 partial, 10 stub, 5 missing (DELLNO,
+App. 3) and 24 only in MAP. C-BIOS: 52 implemented, 10 stub, 5 missing (DELLNO,
 INSLNO, PUTVRM, KYKLOK, PUTCHR); the 20 BASIC internals and RESVI are missing too. Turbo R entries
 (CHGCPU, GETCPU, PCMPLY, PCMREC): out of scope.
 
@@ -69,8 +69,8 @@ INSLNO, PUTVRM, KYKLOK, PUTCHR); the 20 BASIC internals and RESVI are missing to
 | $00B5 | DOWNC | sub | MSX2 | implemented | MAP only | [sub/DOWNC.md](sub/DOWNC.md) |  |
 | $00B9 | TUPC | sub | MSX2 | implemented | MAP only | [sub/TUPC.md](sub/TUPC.md) |  |
 | $00BD | UPC | sub | MSX2 | implemented | MAP only | [sub/UPC.md](sub/UPC.md) |  |
-| $00C1 | SCANR | sub | MSX2 | partial | MAP only | [sub/SCANR.md](sub/SCANR.md) | C-BIOS: SCREEN 5-8 stubbed |
-| $00C5 | SCANL | sub | MSX2 | partial | MAP only | [sub/SCANL.md](sub/SCANL.md) | C-BIOS: SCREEN 5-8 stubbed |
+| $00C1 | SCANR | sub | MSX2 | implemented | MAP only | [sub/SCANR.md](sub/SCANR.md) |  |
+| $00C5 | SCANL | sub | MSX2 | implemented | MAP only | [sub/SCANL.md](sub/SCANL.md) |  |
 | $00C9 | NVBXLN | sub | MSX2 | implemented | TH App. 1 | [sub/NVBXLN.md](sub/NVBXLN.md) |  |
 | $00CD | NVBXFL | sub | MSX2 | implemented | TH App. 1 | [sub/NVBXFL.md](sub/NVBXFL.md) |  |
 | $00D1 | CHGMOD | sub | MSX2 | implemented | TH App. 1 | [sub/CHGMOD.md](sub/CHGMOD.md) |  |

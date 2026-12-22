@@ -158,6 +158,9 @@ ALLOW = {
         0xE002: (0x0A, "CSRY at INIT: where the boot banner left the cursor (VG-8020 "
                        "row 15, ours 10) -- presentational, a cartridge's CLS hides it"),
     },
+    "xsubscan": {
+        0xC1C4: (0x55, "F after sub-ROM SCANR with DE $FFFF: scratch (docs/msx2/sub/SCANR.md)"),
+    },
     # docs/msx2/sub/DSPFNK.md: A and F after the text-mode cases. The handbook publishes the call's registers as
     # all destroyed, so what the references leave there is not a contract; C-BIOS's own value is pinned.
     "xsubfnk": {

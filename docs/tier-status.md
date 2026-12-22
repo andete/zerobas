@@ -270,7 +270,7 @@ The published MSX1 BIOS jump table (C-BIOS's on both targets, patched by cbios/)
 | $0123 | NSETCX | exercised | yes | L3 full contract | SCREEN 2 and 3 compared | `biosregs-acceptance` |
 | $0126 | GTASPC | exercised | yes | L3 full contract | — | `biosregs-acceptance` |
 | $0129 | PNTINI | exercised | yes | L3 full contract | — | `paintbios-acceptance` |
-| $012C | SCANR | exercised | yes | L3 full contract | — | `paintbios-acceptance` |
+| $012C | SCANR | exercised | yes | L3 full contract | — | `biosl-acceptance`, `msx2stage-acceptance`, `paintbios-acceptance` |
 | $012F | SCANL | exercised | yes | L3 full contract | — | `paintbios-acceptance` |
 | $0132 | CHGCAP | exercised | yes | L3 full contract | — | `biosregs-acceptance` |
 | $0135 | CHGSND | exercised | yes | L3 full contract | — | `biosregs-acceptance` |

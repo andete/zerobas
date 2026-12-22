@@ -7,7 +7,7 @@
       📏 **The open list is the gate's pin** (tests/msx2stage-pin.txt): every DIFFERS / OURS-NO-READING row. The way:
         edit cbios/src, `make machines`, `make msx2stage-acceptance ONLY=<probe>`, move the rows that turn SAME into
         the pin (`--update`), commit; offer a fix to C-BIOS when it is SAME on all three references. The C-BIOS
-        session has the list with a HOLD on it: do not let it start on them first. The wrong results, each on its docs/msx2 page's "Differences": REDCLK's block selection, SCANR / SCANL no-ops, NVBXLN's figure, BLTMV's last dot, GRPPRT's CR and wrap, CLS's
+        session has the list with a HOLD on it: do not let it start on them first. The wrong results, each on its docs/msx2 page's "Differences": REDCLK's block selection, NVBXLN's figure, BLTMV's last dot, GRPPRT's CR and wrap, CLS's
       fill bytes, CHGCLR's masks, WRTVDP's R#9 and R#25-27 copies, SETPAG's R#6, SCREEN 2 as multicolour (SETC /
       RIGHTC / LEFTC / TDOWNC), the sub-ROM NRDVRM / NWRVRM page rule in SCREEN 0-4, interrupts after CHGMOD
       / INIT* / CLS.
@@ -20,3 +20,8 @@
         agree), then written in cbios/src/sub.asm; xdogrph SAME on all three rows
         ([evidence/AE_xdogrph_msx2.out](../../evidence/AE_xdogrph_msx2.out)). SCALXY divides by 4 in SCREEN 2 and 4 too; F's
         bits 7 and 6 in SCREEN 5-8 still differ (no rule known).
+      ✅ SCANR / SCANL (2026-12-22): the open cases measured first (xsubscan3, 58 cases, the references agree), then
+        written in cbios/src/sub.asm for SCREEN 2-8; xsubscan and xsubscan3 SAME on all three rows
+        ([evidence/AE_xsubscan3_msx2.out](../../evidence/AE_xsubscan3_msx2.out)). xsubscan2 stays DIFFERS: A / F and its log's
+        busy-wait polls. The MAIN ROM's SCANR / SCANL ($012C / $012F) still print a debug message in SCREEN 5-8 on
+        MSX2: whether the references' main entries forward there is SR-16 / SL-15 on the pages, not measured yet.

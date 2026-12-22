@@ -11,9 +11,10 @@ SPDX-License-Identifier: BSD-2-Clause
 ## Summary
 
 `SCANR` is the sub-ROM's counterpart of the main ROM's [SCANR](../../bios/SCANR.md) ($012C), PAINT's right-hand
-scan. Measured in SCREEN 8: from the current position (CLOC / CMASK) it skips border-colour pixels, counting DE down,
-then finds the next border pixel to the right with the VDP's SRCH command and fills the run between with HMMV in
-ATRBYT. Unlike the MSX1 call it paints whatever B holds. The other modes, the page and LOGOPR's part are open.
+scan. In SCREEN 5-8, from the current position (CLOC / CMASK) it skips border-colour pixels, counting DE down,
+then finds the next border pixel to the right with the VDP's SRCH command and fills the run between in ATRBYT by one
+command, unless all of it has that colour already. C says whether it painted. SCREEN 2-4 follow the same rules pixel by
+pixel on the multicolour grid. Unlike the MSX1 call it paints whatever B holds.
 
 ## The specification
 
@@ -25,7 +26,7 @@ ATRBYT. Unlike the MSX1 call it paints whatever B holds. The other modes, the pa
   [M]; [P TH A4] calls CSAVEA / CSAVEM a reservation area.
 - The scan: SRCH [M, the port log; the command P TH 4 §6.5.10]. The paint: HMMV [M; the command P TH 4 §6.5.4],
   which takes no logical operation, so LOGOPR plays no part in SCREEN 8 [the command's definition, P; SR-06 open].
-- The right edge: X 255 (SCREEN 5 / 8) or 511 (6 / 7) [A]; MSX1: interrupts on after [A here].
+- The right edge: X 255 (SCREEN 5 / 8) or 511 (6 / 7) [M]; interrupts on after [M].
 
 **Measured** [M] (the same on all three references; SCREEN 8, line 50 $00 with the border $0F at X 30 and 100
 unless named, the start (60, 50) set by MAPXYC, ATRBYT $05, CSAVEA / CSAVEM preset to $1357 / $2468 in xsubscan2;
@@ -40,19 +41,40 @@ every OUT to $99 / $9B logged in xsubscan2):
   CSAVEA 63, CLOC 100 [M xsubscan2 case 5]. With DE 3 or 2 it returns HL 0, DE 0, CLOC / CMASK and CSAVEA / CSAVEM
   unchanged, nothing painted [M cases 3, 4]; so does DE 0 on one border pixel [M case 14] and DE 0 on none [M xsubscan
   op 0]. With no border pixel at the start, DE 2, $7FFF and $8000 paint the run and come back unchanged [M xsubscan2
-  cases 6-8] -- DE is not signed -- while DE $FFFF returns at once with DE 0 [M xsubscan op 4]. A rule that fits
-  every case: return (HL 0, DE 0) when DE <= the number of border pixels skipped, or when start X + DE passes 65535;
-  otherwise DE -= the number skipped. The second clause rests on the one DE $FFFF case (SR-17).
+  cases 6-8] -- DE is not signed -- while DE $FFFF returns at once with DE 0 [M xsubscan op 4]. The rule:
+  return (HL 0, DE 0) when DE <= the number of border pixels skipped, or when start X + DE passes 65535; otherwise
+  DE -= the number skipped [M C 13-16: from X 60 DE $FFC4 returns at once and $FFC3 runs; from X 0 DE $FFFF runs].
 - **The commands** [M xsubscan2, the logs]: a SRCH from the start (R#32-R#35 = CLOC, CMASK) for BRDATR with ARG $02
   (EQ set, rightwards), then S#8 / S#9 read; if the skip did not exhaust DE, a SRCH for BRDATR with ARG $00 (EQ clear)
   from the first non-border pixel, S#8 / S#9 read; a SRCH for ATRBYT with ARG $02 from the same pixel, S#8 / S#9 read;
   then HMMV with DX / DY = the first non-border pixel, NX = the run, NY 1, CLR = ATRBYT, ARG $00 (the paint runs
-  rightwards); each command after a wait for CE. What the third SRCH decides is open (SR-18).
+  rightwards); each command after a wait for CE. The third SRCH decides whether to paint (C 0-8 below).
+
+**Measured** [M] (the same on all three references). `C n` = [xsubscan3.asm](../../../probes/bios/spec/xsubscan3.asm) case n
+([evidence/AE_xsubscan3_msx2_decoded.out](../../../evidence/AE_xsubscan3_msx2_decoded.out)):
+- **An already painted run is not painted again.** The third SRCH looks for a pixel that is not ATRBYT; when there is
+  none before the run's end, no paint command is sent [M C 0, 7, 17]. One such pixel anywhere in the run is enough to
+  paint all of it [M C 1-4]. HL, DE and the cells are the same either way.
+- **C = $FF when it painted, $00 when it did not** (nothing to paint, or no run) [M C 0-25].
+- **The edge.** With no border pixel to the right the run includes the row's last pixel and CLOC is that pixel: X 255
+  [M C 6-8, 11], 511 in SCREEN 6 [M C 23]. A border pixel at X 255 ends the run at 254 with CLOC 255 [M C 10]. When
+  the skip reaches the edge: HL 0, DE 0, the cells kept [M C 9, 12].
+- **The page** is ACPAGE, for the scans and the paint [M C 18, 21, 25].
+- **The paint command** is HMMV ($C0) in SCREEN 8 and LMMV ($80) in SCREEN 5-7, so odd ends are exact; LOGOPR plays no
+  part in either [M C 19, 21-25, 53].
+- **SCREEN 2, 3 and 4** use the multicolour grid (64 blocks a row, CLOC / CMASK as [MAPXYC](MAPXYC.md) leaves them)
+  [M C 41-47, 56, 57]: each border pixel skipped counts DE down first, so DE 0 becomes $FFFF and goes on [M C 57], where
+  SCREEN 8 returns; the call ends with HL 0 when DE reaches 0 [M C 43] or, with DE 0, at the row's end [M C 56], CLOC
+  then being the last pixel looked at. In the run each pixel that is not ATRBYT is read, changed and written back;
+  C = $01 if any was, else $00 [M C 41, 45].
+- **Scratch:** A, F and B. DE and HL are results.
 
 ## Differences from the reference
 
-C-BIOS's MSX2 / MSX2+ builds (the subject) do nothing here: no VDP command, HL garbage ($D800), DE, CLOC and CSAVEA /
-CSAVEM unchanged, no paint [[evidence/AE_xsubscan_msx2.out](../../../evidence/AE_xsubscan_msx2.out); [evidence/AE_xsubscan2_msx2.out](../../../evidence/AE_xsubscan2_msx2.out) every case].
+None measured beyond scratch registers: C-BIOS's MSX2 / MSX2+ builds (the subject, cbios/src/sub.asm) send the VDP the
+same bytes and return the same C, DE, HL and cells in all 58 cases of xsubscan3, on all three rows
+([evidence/AE_xsubscan3_msx2.out](../../../evidence/AE_xsubscan3_msx2.out); gated by `make msx2stage-acceptance`). In
+xsubscan and xsubscan2 A and F differ, and the number of busy-wait polls.
 
 ## On the turbo R
 
@@ -66,25 +88,14 @@ Every case runs on all three references; each machine's result is recorded on it
 
 | case | inputs | state | what it separates | HB-F900 | NMS 8250 | FS-A1WSX |
 |---|---|---|---|---|---|---|
-| SR-00 | B 0, DE 0 | SCREEN 5, MAPXYC (10, 10) | a callable entry vs not (SCREEN 8: callable) | S8: callable | S8: callable | S8: callable |
-| SR-01 | B 1, DE 5 | SCREEN 5, a row: 3 border pixels, a 20-pixel run, a border | skip, count, paint; HL, DE, CLOC / CMASK, CSAVEA / CSAVEM (SCREEN 8 measured, xsubscan2 case 5) | S8 | S8 | S8 |
-| SR-02 | B 0, B 1, B $80 at DE 1 | the same | paint gated by B as a whole byte vs one bit vs always (SCREEN 8: always) | S8: always | S8: always | S8: always |
-| SR-03 | DE 2 with 3 border pixels first; DE 0 starting on a border pixel; DE $FFFF | SCREEN 5 | the skip exhausted on a border pixel; DE 0; DE counted down past 0 (SCREEN 8: HL 0, DE 0, nothing painted) | S8 | S8 | S8 |
-| SR-04 | B 1 | no border to the right | the run ends at X 255 / 511 (SCREEN 5 / 7) | — | — | — |
 | SR-05 | B 1 | BRDATR 9 vs ATRBYT 9 vs $F3F3 9 (one at a time); a non-border non-zero pixel in the run | which cell is the border (SCREEN 8: a $07 pixel in the run, and a run of $07, are painted over -- the stop is not "non-zero" or "not the start colour") | S8 part | S8 part | S8 part |
-| SR-06 | B 1 | [LG] | LOGOPR applied to the painted run | — | — | — |
-| SR-07 | B 1 | run starting / ending on odd X | per-pixel paint vs byte-wise | — | — | — |
 | SR-08 | B 1 | S#8 / S#9 garbage, R#44 garbage | SRCH used vs CPU scan (SCREEN 8: SRCH, port log) | S8: SRCH | S8: SRCH | S8: SRCH |
-| SR-09 | B 1 | [PG] | the page scanned and the page painted | — | — | — |
-| SR-10 | B 1 | SCREEN 6 (2-bit), 8 (BRDATR $C3) | the colour width compared | — | — | — |
 | SR-11 | garbage in all registers; DI / EI | SCREEN 5 | registers left; interrupts after | — | — | — |
 | SR-12 | — | SCRMOD 2, 3, 4 with [MD]; 10-12 (FS-A1WSX only) | the MSX1 rules through the sub-ROM; the YJK modes | — | — | — |
 | SR-13 | B 1 | SCREEN 2 with R#25 CMD set and clear | SRCH outside 5-8 on the V9958 -- per machine (on the V9938 there is no R#25: the MSX2 rows are the baseline) | — | — | — |
 | SR-14 | B 1 | a long LMMV running at entry; [SN] | waits for CE; S#2 on return; command residue and count (SCREEN 8: SRCH x 3 + HMMV, a CE wait before each) | S8: count | S8: count | S8: count |
 | SR-15 | B 1 | [SN] whole-RAM diff | every cell written: the run's start (CSAVEA / CSAVEM?) and length (the cell SCANL's join reads) | — | — | — |
 | SR-16 | the SR-01 inputs | SCREEN 5, called at the main-ROM SCANR ($012C) | the main entry forwards in SCREEN 5-8 | — | — | — |
-| SR-17 | DE $FFC4 and $FFC3 from start X 60 (60 + DE = $10000 and $FFFF); DE $FFFF from start X 0 | SCREEN 8, no border at the start | the DE clause: "start X + DE passes 65535" vs "DE $FFFF only" vs another bound | — | — | — |
-| SR-18 | B 1, DE 1 | SCREEN 8, part of the run (or all of it) already ATRBYT | what the third SRCH (for ATRBYT) decides: HL, the HMMV's DX / NX, CLOC | — | — | — |
 
 ## Related pages
 
@@ -93,4 +104,4 @@ Every case runs on all three references; each machine's result is recorded on it
 
 ## Tests that cover it
 
-None yet.
+`make msx2stage-acceptance` (xsubscan, xsubscan2, xsubscan3).
