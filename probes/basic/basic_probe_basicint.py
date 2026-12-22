@@ -31,8 +31,9 @@ same `,R` return chain. Each row prints ONLY what its routine controls:
   play_ok / play_e5 / play_e13 (D-AVTAK, 2026-10-15): $73E5 is the reference's
            PLAY body, which A View to a Kill CALLs. OUR code, run by USR, calls
            it with HL at a tokenised text it POKEd ("ABC" / "HELLO" / 7); the row
-           is the outcome ([OK] + PLAY(0..3), or [E n] under ON ERROR) and the HL
-           it returns. ("AB" is NOT a row: the reference reports voice 2 busy
+           is the outcome ([OK] + PLAY(0..3) after an interrupt or two, which empty
+           the queue of a voice with nothing to play, or [E n] under ON ERROR) and
+           the HL it returns. ("AB" is NOT a row: the reference reports voice 2 busy
            after a direct call, which a plain PLAY "AB" does not -- recorded in
            TODO D-AVTAK, not chased.)
   rvt64    (D-VARTABADOPT, 2026-10-15) OUR ,R code moves VARTAB +64 and RETURNS;
@@ -143,7 +144,7 @@ def play_lines(name):
             "10 FOR I=0 TO %d:READ B:POKE &HD000+I,B:NEXT" % (len(code) - 1),
             "20 FOR I=0 TO %d:READ B:POKE &HD200+I,B:NEXT:POKE &HD180,0:POKE &HD181,0" % (len(text) - 1),
             '30 ON ERROR GOTO 50:DEFUSR=&HD000:X=USR(0)',
-            '40 PRINT"[OK";PLAY(0);PLAY(1);PLAY(2);PLAY(3);"]":GOTO 60',
+            '40 FOR I=1 TO 20:NEXT:PRINT"[OK";PLAY(0);PLAY(1);PLAY(2);PLAY(3);"]":GOTO 60',
             '50 PRINT"[E";ERR;"]":RESUME 60',
             '60 PRINT"[HL";PEEK(&HD180);PEEK(&HD181);"]":END',
             "70 DATA " + ",".join(str(b) for b in code),

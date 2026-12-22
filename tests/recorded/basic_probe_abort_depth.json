@@ -442,6 +442,24 @@
     "result":[
      "  Ok                                      10 STOP                                 20 PRINT \"[\";2;\"]\"                      RUN                                     Break in 10                             Ok                                      CONT                                    [ 2 ]                                   Ok                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      color  auto   goto   list   run       "
     ]
+   },
+   {
+    "cases":[
+     ["direct",["CLS","CLEAR 10:PRINT \"[\";STRING$(50,\"A\");\"]\""]]
+    ],
+    "params":{"batch":false,"boot":8.0,"cap_gap":2.5,"capture":"screen","cart":null,"cassette":null,"diska":null,"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":[],"run_gap":null,"sentinel":null,"sentinel_capture":false,"step":2.5,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     "  Ok                                      CLEAR 10:PRINT \"[\";STRING$(50,\"A\");\"]   \"                                       [                                       Out of string space                     Ok                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              color  auto   goto   list   run       "
+    ]
+   },
+   {
+    "cases":[
+     ["direct",["CLS","10 CLEAR 10:ON ERROR GOTO 40","20 PRINT \"[\";STRING$(50,\"A\");\"]\"","40 PRINT \"[\";ERR;LEFT$(\"AB\",1);\"]\":END","RUN"]]
+    ],
+    "params":{"batch":false,"boot":8.0,"cap_gap":2.5,"capture":"screen","cart":null,"cassette":null,"diska":null,"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":[],"run_gap":null,"sentinel":null,"sentinel_capture":false,"step":2.5,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     "  Ok                                      10 CLEAR 10:ON ERROR GOTO 40            20 PRINT \"[\";STRING$(50,\"A\");\"]\"        40 PRINT \"[\";ERR;LEFT$(\"AB\",1);\"]\":EN   D                                       RUN                                     [[ 14 A]                                Ok                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              color  auto   goto   list   run       "
+    ]
    }
   ]
  }

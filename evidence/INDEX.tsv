@@ -2791,8 +2791,8 @@ evidence/dget_run.out	57b4558a624a				unknown
 evidence/dget_run2.out	57b4558a624a				unknown	
 evidence/dget_run3.out	57b4558a624a				unknown	
 evidence/dimbare_knives.py	81ac3f5228e7				n/a	
-evidence/dimedge2_probe.py	ef34bca74d0b				n/a	
-evidence/dimedge2_run.out	ef34bca74d0b	evidence/dimedge2_probe.py			stated	file
+evidence/dimedge2_probe.py	681ce39d2d6d				n/a	
+evidence/dimedge2_run.out	681ce39d2d6d	evidence/dimedge2_probe.py			stated	file
 evidence/dimedge_keyskip_screen.out	629d36b0671d				unknown	
 evidence/dimedge_ref_fine.out	062d35f0884a				unknown	
 evidence/dimedge_ref_raw.out	062d35f0884a				unknown	
@@ -4919,7 +4919,7 @@ evidence/varptrch_probe.py	00ee880b353d				n/a
 evidence/varptrch_run.out	00ee880b353d	evidence/varptrch_probe.py			inferred	cite:tools/kwerrset.py
 evidence/varptrn_probe.py	7e9742b28c80				n/a	
 evidence/vartab_knife.out	fb17b447a124				unknown	
-evidence/vartab_run.out	ef34bca74d0b	probes/basic/basic_probe_vartab.py	Philips_VG_8020		stated	file
+evidence/vartab_run.out	681ce39d2d6d	probes/basic/basic_probe_vartab.py	Philips_VG_8020		stated	file
 evidence/vdpdom_run.out	28aeb7b32b07				unknown	
 evidence/vdpie_probe.py	fa90dd8c412b				n/a	
 evidence/vectors_probe.py	d39fd5431955				n/a	
