@@ -45,9 +45,11 @@ mode is the open question. Shared facts: [the screen-modes page](../concepts/scr
 
 ## Differences from the reference
 
-C-BIOS's MSX2 / MSX2+ builds (the subject) do NOTHING here: no labels, no VRAM byte changed, CNSDFG left as it was
-(0, or $FF in F 11), interrupts left off when entered with DI ([evidence/AE_xsubfnk_msx2.out](../../../evidence/AE_xsubfnk_msx2.out), `--side ours`). Its F 12 row shows labels, but its CHGMOD drew them (CNSDFG was $FF from F 11
-when CHGMOD ran; the probe set CNSDFG := 0 after it): not the call.
+None measured: C-BIOS's MSX2 / MSX2+ builds (the subject; cbios/src/sub.asm calls the main ROM's DSPFNK through
+CALSLT and returns with interrupts on) agree with all three references on every case, VRAM, CNSDFG and IFF
+included ([evidence/AE_dspfnk_cbios.out](../../../evidence/AE_dspfnk_cbios.out); gated by `make
+msx2stage-acceptance`). A and F after the text-mode cases differ; the handbook publishes the registers as all
+destroyed, so biosl_run excuses them.
 
 ## On the turbo R
 

@@ -289,6 +289,7 @@ evidence/AE_dskiocyl2.out	578f094ea3bf	probes/disk/disk_bdos_acceptance.py	--onl
 evidence/AE_dskiocyl_calc.out	578f094ea3bf				unknown	
 evidence/AE_dskrst50.out	5a1375351179	evidence/dskrst50_probe.py	> evidence/AE_dskrst50.out		stated	file
 evidence/AE_dskrst_dta.out	81eb9336c11e				unknown	
+evidence/AE_dspfnk_cbios.out		probes/bios/biosl_run.py	probes/bios/spec/xsubfnk.asm --row msx2all	Philips_NMS_8250,zerobas_CBIOS_MSX2_EU_DISK,Sony_HB-F900,zerobas_CBIOS_MSX2_JP_DISK,Panasonic_FS-A1WSX,zerobas_CBIOS_MSX2+_JP_DISK	stated	file
 evidence/AE_edr3_bdos-acceptance.out	1217c559e5bf	build_bdosx_disk.py			stated	file
 evidence/AE_edr3_bdos-cfhost-acceptance.out	1217c559e5bf	build_bdosx_disk.py			stated	file
 evidence/AE_edr3_bdos-nobasic-acceptance.out	1217c559e5bf	build_bdosx_disk.py			stated	file
@@ -1181,7 +1182,7 @@ evidence/AE_trapref.out	9d869f12ac3b	trapref_probe.py			stated	file
 evidence/AE_trapref2.out	63abf3585482	trapref_probe.py			stated	file
 evidence/AE_trapref3.out	4a7643ed0c65	trapref_probe.py			stated	file
 evidence/AE_trapref4.out	a5b211e8474f	trapref_probe.py			stated	file
-evidence/AE_tright_tleftc_cbios.out		probes/bios/biosl_run.py	probes/bios/spec/{xsubmv,xsubmv2}.asm --row msx2all, each decoded with evidence/{xsubmv,xsubmv2}_decode.py --side ref / --side ours, the TRIGHT / TLEFTC lines diffed	Philips_NMS_8250,zerobas_CBIOS_MSX2_EU_DISK,Sony_HB-F900,zerobas_CBIOS_MSX2_JP_DISK,Panasonic_FS-A1WSX,zerobas_CBIOS_MSX2+_JP_DISK	stated	file
+evidence/AE_tright_tleftc_cbios.out	da7bddf12114	probes/bios/biosl_run.py	probes/bios/spec/{xsubmv,xsubmv2}.asm --row msx2all, each decoded with evidence/{xsubmv,xsubmv2}_decode.py --side ref / --side ours, the TRIGHT / TLEFTC lines diffed	Philips_NMS_8250,zerobas_CBIOS_MSX2_EU_DISK,Sony_HB-F900,zerobas_CBIOS_MSX2_JP_DISK,Panasonic_FS-A1WSX,zerobas_CBIOS_MSX2+_JP_DISK	stated	file
 evidence/AE_trnew_recheck.out	482a8ca9664a	trnew_recheck.py			inferred	cite:docs/bdos/SYSTEM.md
 evidence/AE_trtap_decoded.out	482a8ca9664a				unknown	
 evidence/AE_uncitedclaims.out	38f459be88a2				unknown	

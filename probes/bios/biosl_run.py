@@ -137,6 +137,7 @@ DONE, CAP, CAPLEN, KEYREADY = 0xE000, 0xE001, 0xFF, 0xE100
 # Excused bytes, per rung, on both rows: address -> (OUR pinned value, why). A byte
 # here is excused only while ours still reads the pinned value -- the reference's is
 # free -- so a fix (or a regression) of ours shows up as a diff again.
+_DSPFNK_AF = "A / F after sub-ROM DSPFNK: registers published as destroyed (Registers: all)"
 ALLOW = {
     "b5sound": {
         0xE010: (0x8F, "R15 at INIT: bit 6 is the joystick-port select, left by the last "
@@ -156,6 +157,22 @@ ALLOW = {
     "b1text": {
         0xE002: (0x0A, "CSRY at INIT: where the boot banner left the cursor (VG-8020 "
                        "row 15, ours 10) -- presentational, a cartridge's CLS hides it"),
+    },
+    # docs/msx2/sub/DSPFNK.md: A and F after the text-mode cases. The handbook publishes the call's registers as
+    # all destroyed, so what the references leave there is not a contract; C-BIOS's own value is pinned.
+    "xsubfnk": {
+        0xC004: (0xCF, _DSPFNK_AF), 0xC005: (0x42, _DSPFNK_AF),  # case 0
+        0xC074: (0xCF, _DSPFNK_AF), 0xC075: (0x42, _DSPFNK_AF),  # case 1
+        0xC0E4: (0xCF, _DSPFNK_AF), 0xC0E5: (0x42, _DSPFNK_AF),  # case 2
+        0xC1C4: (0xCF, _DSPFNK_AF), 0xC1C5: (0x42, _DSPFNK_AF),  # case 4
+        0xC234: (0xCF, _DSPFNK_AF), 0xC235: (0x42, _DSPFNK_AF),  # case 5
+        0xC2A4: (0xCF, _DSPFNK_AF), 0xC2A5: (0x42, _DSPFNK_AF),  # case 6
+        0xC314: (0xCF, _DSPFNK_AF), 0xC315: (0x42, _DSPFNK_AF),  # case 7
+        0xC384: (0xCF, _DSPFNK_AF), 0xC385: (0x42, _DSPFNK_AF),  # case 8
+        0xC3F4: (0xCF, _DSPFNK_AF), 0xC3F5: (0x42, _DSPFNK_AF),  # case 9
+        0xC464: (0xCF, _DSPFNK_AF), 0xC465: (0x42, _DSPFNK_AF),  # case 10
+        0xC4D4: (0xCF, _DSPFNK_AF), 0xC4D5: (0x42, _DSPFNK_AF),  # case 11
+        0xC544: (0xCF, _DSPFNK_AF), 0xC545: (0x42, _DSPFNK_AF),  # case 12
     },
 }
 ROWS = {

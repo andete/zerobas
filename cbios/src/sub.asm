@@ -316,6 +316,9 @@ MODEL_MSX:      equ     MODEL_SUBROM
                 jp      clrtxt
 
 ; $011D DSPFNK
+                ds      $011D - $,$C9
+                ei
+                jp      dspfnk
 ; $0121 DELLNO
 ; $0125 INSLNO
 ; $0129 PUTVRM
@@ -564,6 +567,19 @@ mapxyc:
                 cp      5
                 jp      nc,mapxy_bitmap
                 jp      mapxy_sc3
+
+;-------------------------------------
+; $011D DSPFNK
+; Function : Turns the function key line on and draws it, as the main ROM's
+;            DSPFNK: the labels in SCREEN 0 and 1, only CNSDFG := $FF in
+;            SCREEN 2 and up. Returns with interrupts on.
+; Registers: All
+dspfnk:
+                ld      iy,(EXPTBL-1)
+                ld      ix,$00CF
+                call    calslt
+                ei
+                ret
 
 ;-------------------------------------
 ; $00A1 TRIGHT
