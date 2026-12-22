@@ -2664,11 +2664,6 @@ f37dterm-acceptance: machines $(DISK_TEST_DSK)
 bufinctl-acceptance: machines
 	python3 probes/disk/disk_probe_bufinctl.py
 
-# --- msxtr-acceptance: C-BIOS's turbo R calls against the FS-A1GT (docs/turbor), and the machine's start-up ---
-msxtr-acceptance: machines $(DISK_TEST_DSK)
-	python3 probes/bios/msxtr_acceptance.py --selftest
-	python3 probes/bios/msxtr_acceptance.py
-
 # --- cartclaim-acceptance: RAM a cartridge reserves through HIMEM or BOTTOM stays its own under BASIC ---
 cartclaim-acceptance: machines $(DISK_TEST_DSK)
 	python3 probes/basic/basic_probe_cartclaim.py
@@ -2938,6 +2933,11 @@ ZEROBAS_DOS_DSK := build/zerobas-dos-720k.dsk
 zerobas-dos-disk: $(ZEROBAS_DOS_DSK)
 $(ZEROBAS_DOS_DSK): tools/zerobas-dos.pin tools/fetch_zerobas_dos.py
 	python3 tools/fetch_zerobas_dos.py $@
+
+# --- msxtr-acceptance: C-BIOS's turbo R calls against the FS-A1GT (docs/turbor), and the machine's start-up ---
+msxtr-acceptance: machines $(ZEROBAS_DOS_DSK)
+	python3 probes/bios/msxtr_acceptance.py --selftest
+	python3 probes/bios/msxtr_acceptance.py
 zerobas-dos-acceptance: machines $(ZEROBAS_DOS_DSK) $(DISK_TEST_DSK)
 	ZEROBAS_DOS_DISK=$(abspath $(ZEROBAS_DOS_DSK)) python3 -u probes/disk/disk_probe_dossession.py
 	ZEROBAS_DOS_DISK=$(abspath $(ZEROBAS_DOS_DSK)) python3 -u probes/disk/disk_probe_bufinctl.py
