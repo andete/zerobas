@@ -7,7 +7,7 @@
       📏 **The open list is the gate's pin** (tests/msx2stage-pin.txt): every DIFFERS / OURS-NO-READING row. The way:
         edit cbios/src, `make machines`, `make msx2stage-acceptance ONLY=<probe>`, move the rows that turn SAME into
         the pin (`--update`), commit; offer a fix to C-BIOS when it is SAME on all three references. The C-BIOS
-        session has the list with a HOLD on it: do not let it start on them first. The wrong results, each on its docs/msx2 page's "Differences": GRPPRT's CR and wrap, CLS's
+        session has the list with a HOLD on it: do not let it start on them first. The wrong results, each on its docs/msx2 page's "Differences": CLS's
       fill bytes, CHGCLR's masks, WRTVDP's R#9 and R#25-27 copies, SETPAG's R#6, SCREEN 2 as multicolour (SETC /
       RIGHTC / LEFTC / TDOWNC), the sub-ROM NRDVRM / NWRVRM page rule in SCREEN 0-4, interrupts after CHGMOD
       / INIT* / CLS.
@@ -46,3 +46,6 @@
         size leaves the block alone. New probe xsubbvm, 33 cases, SAME on all three rows
         ([evidence/AE_xsubbvm_msx2.out](../../evidence/AE_xsubbvm_msx2.out)). What xsubblt still counts is scratch A / F
         and S#2 as the debugger saw it.
+      ✅ GRPPRT (2026-12-22): CR, control codes, the $01 prefix, the wrap and line feed, the edges, nothing drawn in SCREEN
+        2-4. New probe xsubgpp3 with a font of its own, 47 cases, SAME on all three rows
+        ([evidence/AE_xsubgpp3_msx2.out](../../evidence/AE_xsubgpp3_msx2.out)).

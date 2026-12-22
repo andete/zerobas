@@ -595,73 +595,163 @@ scalxy_sub_div:
 
 ;------------------------------
 ; $0089 GRPPRT
-; Function:  Places a character on graphic screen
-; Input:     A  - Character
-;            ATRBYT for attribute
+; Function:  Places a character on graphic screen, as an 8 x 8 cell at the
+;            graphics accumulator, and moves that on
+; Input:     A  - Character; 1 announces a graphic character, 13 starts a new
+;                 line, the other codes below 32 do nothing
+;            GRPACX, GRPACY for the position
+;            FORCLR, BAKCLR for the colours
 ;            LOGOPR for logical operator
-; NOTE: Currently MSX2 Graphical screens only
-; NOTE: It still lacks any clipping check
+; Output:    ATRBYT = FORCLR if a character was printed
+; Registers: F, IX
+; Remark:    The cell ends at the right edge and at line 211. From an
+;            accumulator outside the screen nothing is drawn or moved on. In
+;            SCREEN 2-4 nothing is drawn. Interrupts are on afterwards.
 grpprt_sub:
-                push    bc
-                push    de
                 push    hl
+                push    de
+                push    bc
+                push    af
 
+                push    iy
+                ld      iy,(EXPTBL-1)
+                ld      ix,$00AB        ; CNVCHR in the main ROM
+                call    calslt
+                pop     iy
+                jr      nc,grpsub_done  ; the 1 before a graphic character
+                jr      nz,grpsub_char  ; a graphic character
+                cp      13
+                jr      z,grpsub_line
+                cp      32
+                jr      c,grpsub_done
+grpsub_char:
                 call    getpat
-
                 ld      a,(FORCLR)
                 ld      (ATRBYT),a
 
+                ld      hl,(GRPACY)
+                ld      de,212
+                and     a
+                sbc     hl,de
+                jr      nc,grpsub_done
+                ld      a,l
+                neg                     ; the lines left above 212, or more
+                inc     h
+                jr      nz,grpsub_whole ; than 255 of them
+                cp      8
+                jr      c,grpsub_lines
+grpsub_whole:
+                ld      a,8
+grpsub_lines:
+                ld      b,a             ; B = the lines to draw
+                call    screen_width
                 ld      hl,(GRPACX)
-                ld      (DX),HL
+                and     a
+                sbc     hl,de
+                jr      nc,grpsub_done
+                ld      a,(SCRMOD)
+                cp      5
+                call    nc,grpsub_draw
+
+                ld      hl,(GRPACX)
                 ld      bc,8
                 add     hl,bc
                 ld      (GRPACX),hl
+                call    screen_width
+                and     a
+                sbc     hl,de
+                jr      c,grpsub_done
+grpsub_line:
+                ld      hl,0
+                ld      (GRPACX),hl
+                ld      hl,(GRPACY)
+                ld      de,8
+                add     hl,de
+                ld      de,212
+                and     a
+                sbc     hl,de
+                add     hl,de
+                jr      c,grpsub_down
+                ld      hl,0
+grpsub_down:
+                ld      (GRPACY),hl
+grpsub_done:
+                pop     af
+                pop     bc
+                pop     de
+                pop     hl
+                ei
+                ret
 
+; Draws the first B lines of the pattern in PATWRK.
+; Registers: AF, BC, DE, HL
+; Remark   : At the right edge the VDP goes on with the next line while the
+;            pattern's own line is not finished, so a clipped character's
+;            lines run into each other, as on the MSX2s measured.
+grpsub_draw:
+                ld      hl,(GRPACX)
+                ld      (DX),hl
                 ld      a,(ACPAGE)
                 ld      hl,(GRPACY)
                 ld      h,a
                 ld      (DY),hl
-
-                ld      (NX),bc
-                ld      (NY),bc
-
+                ld      hl,8
+                ld      (NX),hl
+                ld      l,b
+                ld      (NY),hl
+                xor     a
+                ld      (ARG_),a
                 ld      hl,PATWRK
-                rlc     (hl)
-                ld      a,(ATRBYT)
-                jr      c,grpprt_init
-                ld      a,(BAKCLR)
-grpprt_init:    ld      (CDUMMY),a
+                ld      d,(hl)
+                call    grpsub_dot
+                ld      (CDUMMY),a      ; the first pixel goes with the command
+                push    bc
+                push    hl
                 call    exec_cmd
-
                 ld      a,(LOGOPR)
                 and     15
-                or      $b0
+                or      $B0             ; LMMC
                 out     (c),a
-
-                ld      a,128+ 44
+                ld      a,128 + 44
                 out     (VDP_ADDR),a
-                ld      a,128+ 17
+                ld      a,128 + 17
                 out     (VDP_ADDR),a
                 ei
-
-                ld      b,8                     ; number of lines
-                ld      c,7                     ; number of pixels
-                ld      hl,PATWRK
-
-grpprt_loop:    rlc     (hl)
-                ld      a,(ATRBYT)
-                jr      c,grpprt_out
-                ld      a,(BAKCLR)
-grpprt_out:     out     (VDP_REGS),a            ; write pixel color
-                dec     c
-                jr      nz,grpprt_loop
-                inc     hl
-                ld      c,8                     ; number of pixels
-                djnz    grpprt_loop
-
                 pop     hl
-                pop     de
                 pop     bc
+                ld      e,8
+                jr      grpsub_sent
+grpsub_row:
+                ld      d,(hl)
+                ld      e,8
+grpsub_pixel:
+                call    grpsub_dot
+                out     (VDP_REGS),a
+grpsub_sent:
+                dec     e
+                jr      nz,grpsub_pixel
+                inc     hl
+                djnz    grpsub_row
+                ret
+
+; A = the colour of the next pixel of the pattern line D
+; Registers: AF, D
+grpsub_dot:
+                rlc     d
+                ld      a,(ATRBYT)
+                ret     c
+                ld      a,(BAKCLR)
+                ret
+
+; DE = the pixels of a line: 512 in SCREEN 6 and 7, else 256
+; Registers: AF, DE
+screen_width:
+                ld      de,256
+                ld      a,(SCRMOD)
+                and     6
+                cp      6
+                ret     nz
+                inc     d
                 ret
 
 ;-------------------------------------
@@ -1753,13 +1843,7 @@ bltvm_have:
 ; Registers: AF, DE
 bltvm_width:
                 push    hl
-                ld      de,256
-                ld      a,(SCRMOD)
-                and     6
-                cp      6
-                jr      nz,bltvm_width_x
-                inc     d                       ; SCREEN 6 and 7: 512
-bltvm_width_x:
+                call    screen_width
                 ld      hl,(DX)
                 ld      a,d
                 dec     a

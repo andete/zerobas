@@ -1,0 +1,860 @@
+# command: python3 probes/bios/biosl_run.py probes/bios/spec/xsubgpp3.asm --row msx2all
+# describe: cbios-disk-rom-7-54-gefa8eab42-dirty
+# machines: Philips_NMS_8250,zerobas_CBIOS_MSX2_EU_DISK,Sony_HB-F900,zerobas_CBIOS_MSX2_JP_DISK,Panasonic_FS-A1WSX,zerobas_CBIOS_MSX2+_JP_DISK
+# roms: basic-reloc.rom=5c0c990b cbios_logo_msx1_basic.rom=01d57821 disk.rom=f6c8c465 sub.rom=562a6dde zerobas-main-eu.rom=ac1accaa
+# decoded by evidence/xsubgpp3_decode.py --side ref
+# msx2eu: Philips_NMS_8250 vs zerobas_CBIOS_MSX2_EU_DISK ref
+  0 SCREEN 5 (10,20): A^=00 BC/DE/HL kept IFF=1 GRPAC=18,20 ATRBYT=09 GRPHED=00 GX,GY=100,100
+     row 20: .. 92 29 92 92 .. .. ..
+     row 21: .. 99 99 29 29 .. .. ..
+     row 22: .. 29 29 22 22 .. .. ..
+     row 23: .. 92 92 92 99 .. .. ..
+     row 24: .. 22 22 29 92 .. .. ..
+     row 25: .. 29 92 22 29 .. .. ..
+     row 26: .. 92 99 99 22 .. .. ..
+     row 27: .. 22 29 29 99 .. .. ..
+  1 SCREEN 5 X 11: A^=00 BC/DE/HL kept IFF=1 GRPAC=19,20 ATRBYT=09 GRPHED=00 GX,GY=100,100
+     row 20: .. 59 22 99 29 2a .. ..
+     row 21: .. 59 99 92 92 9a .. ..
+     row 22: .. 52 92 92 22 2a .. ..
+     row 23: .. 59 29 29 29 9a .. ..
+     row 24: .. 52 22 22 99 2a .. ..
+     row 25: .. 52 99 22 22 9a .. ..
+     row 26: .. 59 29 99 92 2a .. ..
+     row 27: .. 52 22 92 99 9a .. ..
+  2 SCREEN 6 (10,20), FORCLR 7: A^=00 BC/DE/HL kept IFF=1 GRPAC=18,20 ATRBYT=07 GRPHED=00 GX,GY=100,100
+     row 20: .. .. 5d 7d da .. .. ..
+     row 21: .. .. 5f f7 7a .. .. ..
+     row 22: .. .. 57 75 .. .. .. ..
+     row 23: .. .. 5d dd fa .. .. ..
+     row 24: .. .. 55 57 da .. .. ..
+     row 25: .. .. 57 d5 7a .. .. ..
+     row 26: .. .. 5d ff .. .. .. ..
+     row 27: .. .. 55 77 fa .. .. ..
+  3 SCREEN 6 X 11: A^=00 BC/DE/HL kept IFF=1 GRPAC=19,20 ATRBYT=02 GRPHED=00 GX,GY=100,100
+     row 20: .. .. .. .. 66 .. .. ..
+     row 21: .. .. .. a9 9a .. .. ..
+     row 22: .. .. 59 99 56 .. .. ..
+     row 23: .. .. .. 66 6a .. .. ..
+     row 24: .. .. 59 55 a6 .. .. ..
+     row 25: .. .. 59 a5 .. .. .. ..
+     row 26: .. .. .. 6a 96 .. .. ..
+     row 27: .. .. 59 59 aa .. .. ..
+  4 SCREEN 7 X 11: A^=00 BC/DE/HL kept IFF=1 GRPAC=19,20 ATRBYT=09 GRPHED=00 GX,GY=100,100
+     row 20: .. 59 22 99 29 2a .. ..
+     row 21: .. 59 99 92 92 9a .. ..
+     row 22: .. 52 92 92 22 2a .. ..
+     row 23: .. 59 29 29 29 9a .. ..
+     row 24: .. 52 22 22 99 2a .. ..
+     row 25: .. 52 99 22 22 9a .. ..
+     row 26: .. 59 29 99 92 2a .. ..
+     row 27: .. 52 22 92 99 9a .. ..
+  5 SCREEN 8 FORCLR $C3: A^=00 BC/DE/HL kept IFF=1 GRPAC=18,20 ATRBYT=C3 GRPHED=00 GX,GY=100,100
+     row 20: c3 1c 1c c3 c3 1c c3 1c
+     row 21: c3 c3 c3 c3 1c c3 1c c3
+     row 22: 1c c3 1c c3 1c 1c 1c 1c
+     row 23: c3 1c c3 1c c3 1c c3 c3
+     row 24: 1c 1c 1c 1c 1c c3 c3 1c
+     row 25: 1c c3 c3 1c 1c 1c 1c c3
+     row 26: c3 1c c3 c3 c3 c3 1c 1c
+     row 27: 1c 1c 1c c3 1c c3 c3 c3
+  6 SCREEN 5 FORCLR $C3: A^=00 BC/DE/HL kept IFF=1 GRPAC=18,20 ATRBYT=C3 GRPHED=00 GX,GY=100,100
+     row 20: .. 3c c3 3c 3c .. .. ..
+     row 21: .. 33 33 c3 c3 .. .. ..
+     row 22: .. c3 c3 cc cc .. .. ..
+     row 23: .. 3c 3c 3c 33 .. .. ..
+     row 24: .. cc cc c3 3c .. .. ..
+     row 25: .. c3 3c cc c3 .. .. ..
+     row 26: .. 3c 33 33 cc .. .. ..
+     row 27: .. cc c3 c3 33 .. .. ..
+  7 LOGOPR 3: A^=00 BC/DE/HL kept IFF=1 GRPAC=18,20 ATRBYT=09 GRPHED=00 GX,GY=100,100
+     row 20: .. c8 73 c8 c8 .. .. ..
+     row 21: .. c3 c3 73 73 .. .. ..
+     row 22: .. 73 73 78 78 .. .. ..
+     row 23: .. c8 c8 c8 c3 .. .. ..
+     row 24: .. 78 78 73 c8 .. .. ..
+     row 25: .. 73 c8 78 73 .. .. ..
+     row 26: .. c8 c3 c3 78 .. .. ..
+     row 27: .. 78 73 73 c3 .. .. ..
+  8 LOGOPR 8, BAKCLR 0: A^=00 BC/DE/HL kept IFF=1 GRPAC=18,20 ATRBYT=09 GRPHED=00 GX,GY=100,100
+     row 20: .. 9a 59 9a 9a .. .. ..
+     row 21: .. 99 99 59 59 .. .. ..
+     row 22: .. 59 59 .. .. .. .. ..
+     row 23: .. 9a 9a 9a 99 .. .. ..
+     row 24: .. .. .. 59 9a .. .. ..
+     row 25: .. 59 9a .. 59 .. .. ..
+     row 26: .. 9a 99 99 .. .. .. ..
+     row 27: .. .. 59 59 99 .. .. ..
+  9 LOGOPR 8, FORCLR 0: A^=00 BC/DE/HL kept IFF=1 GRPAC=18,20 ATRBYT=00 GRPHED=00 GX,GY=100,100
+     row 20: .. 52 2a 52 52 .. .. ..
+     row 21: .. .. .. 2a 2a .. .. ..
+     row 22: .. 2a 2a 22 22 .. .. ..
+     row 23: .. 52 52 52 .. .. .. ..
+     row 24: .. 22 22 2a 52 .. .. ..
+     row 25: .. 2a 52 22 2a .. .. ..
+     row 26: .. 52 .. .. 22 .. .. ..
+     row 27: .. 22 2a 2a .. .. .. ..
+  10 LOGOPR $13: A^=00 BC/DE/HL kept IFF=1 GRPAC=18,20 ATRBYT=09 GRPHED=00 GX,GY=100,100
+     row 20: .. c8 73 c8 c8 .. .. ..
+     row 21: .. c3 c3 73 73 .. .. ..
+     row 22: .. 73 73 78 78 .. .. ..
+     row 23: .. c8 c8 c8 c3 .. .. ..
+     row 24: .. 78 78 73 c8 .. .. ..
+     row 25: .. 73 c8 78 73 .. .. ..
+     row 26: .. c8 c3 c3 78 .. .. ..
+     row 27: .. 78 73 73 c3 .. .. ..
+  11 SCREEN 5 X 247: A^=00 BC/DE/HL kept IFF=1 GRPAC=255,20 ATRBYT=09 GRPHED=00 GX,GY=100,100
+     row 20: .. .. .. 59 22 99 29 2a
+     row 21: .. .. .. 59 99 92 92 9a
+     row 22: .. .. .. 52 92 92 22 2a
+     row 23: .. .. .. 59 29 29 29 9a
+     row 24: .. .. .. 52 22 22 99 2a
+     row 25: .. .. .. 52 99 22 22 9a
+     row 26: .. .. .. 59 29 99 92 2a
+     row 27: .. .. .. 52 22 92 99 9a
+  12 SCREEN 5 X 248: A^=00 BC/DE/HL kept IFF=1 GRPAC=0,28 ATRBYT=09 GRPHED=00 GX,GY=100,100
+     row 20: .. .. .. .. 92 29 92 92
+     row 21: .. .. .. .. 99 99 29 29
+     row 22: .. .. .. .. 29 29 22 22
+     row 23: .. .. .. .. 92 92 92 99
+     row 24: .. .. .. .. 22 22 29 92
+     row 25: .. .. .. .. 29 92 22 29
+     row 26: .. .. .. .. 92 99 99 22
+     row 27: .. .. .. .. 22 29 29 99
+  13 SCREEN 5 X 249: A^=00 BC/DE/HL kept IFF=1 GRPAC=0,28 ATRBYT=09 GRPHED=00 GX,GY=100,100
+     row 20: .. .. .. .. 59 22 99 29
+     row 21: .. .. .. .. 52 99 99 29
+     row 22: .. .. .. .. 52 92 92 92
+     row 23: .. .. .. .. 52 22 92 92
+     row 24: .. .. .. .. 59 29 92 22
+     row 25: .. .. .. .. 52 29 92 29
+     row 26: .. .. .. .. 59 22 22 99
+     row 27: .. .. .. .. 52 99 99 22
+  14 SCREEN 5 X 255: A^=00 BC/DE/HL kept IFF=1 GRPAC=0,28 ATRBYT=09 GRPHED=00 GX,GY=100,100
+     row 20: .. .. .. .. .. .. .. 59
+     row 21: .. .. .. .. .. .. .. 52
+     row 22: .. .. .. .. .. .. .. 52
+     row 23: .. .. .. .. .. .. .. 59
+     row 24: .. .. .. .. .. .. .. 59
+     row 25: .. .. .. .. .. .. .. 52
+     row 26: .. .. .. .. .. .. .. 59
+     row 27: .. .. .. .. .. .. .. 52
+  15 SCREEN 6 X 248: A^=00 BC/DE/HL kept IFF=1 GRPAC=256,20 ATRBYT=02 GRPHED=00 GX,GY=100,100
+     row 20: .. .. 96 99 .. .. .. ..
+     row 21: .. .. aa 66 .. .. .. ..
+     row 22: .. .. 66 55 .. .. .. ..
+     row 23: .. .. 99 9a .. .. .. ..
+     row 24: .. .. 55 69 .. .. .. ..
+     row 25: .. .. 69 56 .. .. .. ..
+     row 26: .. .. 9a a5 .. .. .. ..
+     row 27: .. .. 56 6a .. .. .. ..
+  16 SCREEN 6 X 503: A^=00 BC/DE/HL kept IFF=1 GRPAC=511,20 ATRBYT=02 GRPHED=00 GX,GY=100,100
+     row 20: .. .. .. .. .. .. .. 66
+     row 21: .. .. .. .. .. .. a9 9a
+     row 22: .. .. .. .. .. 59 99 56
+     row 23: .. .. .. .. .. .. 66 6a
+     row 24: .. .. .. .. .. 59 55 a6
+     row 25: .. .. .. .. .. 59 a5 ..
+     row 26: .. .. .. .. .. .. 6a 96
+     row 27: .. .. .. .. .. 59 59 aa
+  17 SCREEN 6 X 504: A^=00 BC/DE/HL kept IFF=1 GRPAC=0,28 ATRBYT=02 GRPHED=00 GX,GY=100,100
+     row 20: .. .. .. .. .. .. 96 99
+     row 21: .. .. .. .. .. .. aa 66
+     row 22: .. .. .. .. .. .. 66 55
+     row 23: .. .. .. .. .. .. 99 9a
+     row 24: .. .. .. .. .. .. 55 69
+     row 25: .. .. .. .. .. .. 69 56
+     row 26: .. .. .. .. .. .. 9a a5
+     row 27: .. .. .. .. .. .. 56 6a
+  18 SCREEN 6 X 506: A^=00 BC/DE/HL kept IFF=1 GRPAC=0,28 ATRBYT=02 GRPHED=00 GX,GY=100,100
+     row 20: .. .. .. .. .. .. 59 69
+     row 21: .. .. .. .. .. .. 59 aa
+     row 22: .. .. .. .. .. .. 56 66
+     row 23: .. .. .. .. .. .. 56 55
+     row 24: .. .. .. .. .. .. 59 99
+     row 25: .. .. .. .. .. .. .. 55
+     row 26: .. .. .. .. .. .. 56 96
+     row 27: .. .. .. .. .. .. 59 56
+  19 SCREEN 7 X 506: A^=00 BC/DE/HL kept IFF=1 GRPAC=0,28 ATRBYT=09 GRPHED=00 GX,GY=100,100
+     row 20: .. .. .. .. .. 92 29 92
+     row 21: .. .. .. .. .. 92 99 99
+     row 22: .. .. .. .. .. 29 29 29
+     row 23: .. .. .. .. .. 29 22 22
+     row 24: .. .. .. .. .. 92 92 92
+     row 25: .. .. .. .. .. 99 22 22
+     row 26: .. .. .. .. .. 29 92 29
+     row 27: .. .. .. .. .. 92 22 29
+  20 SCREEN 8 X 248: A^=00 BC/DE/HL kept IFF=1 GRPAC=0,28 ATRBYT=09 GRPHED=00 GX,GY=100,100
+     row 20: 09 02 02 09 09 02 09 02
+     row 21: 09 09 09 09 02 09 02 09
+     row 22: 02 09 02 09 02 02 02 02
+     row 23: 09 02 09 02 09 02 09 09
+     row 24: 02 02 02 02 02 09 09 02
+     row 25: 02 09 09 02 02 02 02 09
+     row 26: 09 02 09 09 09 09 02 02
+     row 27: 02 02 02 09 02 09 09 09
+  21 X 256: A^=00 BC/DE/HL kept IFF=1 GRPAC=256,20 ATRBYT=09 GRPHED=00 GX,GY=100,100
+  22 X -3: A^=00 BC/DE/HL kept IFF=1 GRPAC=65533,20 ATRBYT=09 GRPHED=00 GX,GY=100,100
+  23 Y 212: A^=00 BC/DE/HL kept IFF=1 GRPAC=10,212 ATRBYT=09 GRPHED=00 GX,GY=100,100
+  24 Y -3: A^=00 BC/DE/HL kept IFF=1 GRPAC=10,65533 ATRBYT=09 GRPHED=00 GX,GY=100,100
+  25 Y 207: A^=00 BC/DE/HL kept IFF=1 GRPAC=18,207 ATRBYT=09 GRPHED=00 GX,GY=100,100
+     row 207: .. 92 29 92 92 .. .. ..
+     row 208: .. 99 99 29 29 .. .. ..
+     row 209: .. 29 29 22 22 .. .. ..
+     row 210: .. 92 92 92 99 .. .. ..
+     row 211: .. 22 22 29 92 .. .. ..
+  26 (250,203): A^=00 BC/DE/HL kept IFF=1 GRPAC=0,211 ATRBYT=09 GRPHED=00 GX,GY=100,100
+     row 203: .. .. .. .. .. 92 29 92
+     row 204: .. .. .. .. .. 92 99 99
+     row 205: .. .. .. .. .. 29 29 29
+     row 206: .. .. .. .. .. 29 22 22
+     row 207: .. .. .. .. .. 92 92 92
+     row 208: .. .. .. .. .. 99 22 22
+     row 209: .. .. .. .. .. 29 92 29
+     row 210: .. .. .. .. .. 92 22 29
+  27 (250,204): A^=00 BC/DE/HL kept IFF=1 GRPAC=0,0 ATRBYT=09 GRPHED=00 GX,GY=100,100
+     row 204: .. .. .. .. .. 92 29 92
+     row 205: .. .. .. .. .. 92 99 99
+     row 206: .. .. .. .. .. 29 29 29
+     row 207: .. .. .. .. .. 29 22 22
+     row 208: .. .. .. .. .. 92 92 92
+     row 209: .. .. .. .. .. 99 22 22
+     row 210: .. .. .. .. .. 29 92 29
+     row 211: .. .. .. .. .. 92 22 29
+  28 CR at (10,20): A^=00 BC/DE/HL kept IFF=1 GRPAC=0,28 ATRBYT=0A GRPHED=00 GX,GY=100,100
+  29 CR at (10,204): A^=00 BC/DE/HL kept IFF=1 GRPAC=0,0 ATRBYT=0A GRPHED=00 GX,GY=100,100
+  30 LF: A^=00 BC/DE/HL kept IFF=1 GRPAC=10,20 ATRBYT=0A GRPHED=00 GX,GY=100,100
+  31 BS: A^=00 BC/DE/HL kept IFF=1 GRPAC=10,20 ATRBYT=0A GRPHED=00 GX,GY=100,100
+  32 $1F: A^=00 BC/DE/HL kept IFF=1 GRPAC=10,20 ATRBYT=0A GRPHED=00 GX,GY=100,100
+  33 $7F: A^=00 BC/DE/HL kept IFF=1 GRPAC=18,20 ATRBYT=09 GRPHED=00 GX,GY=100,100
+     row 20: .. 92 29 22 22 .. .. ..
+     row 21: .. 99 92 92 99 .. .. ..
+     row 22: .. 29 22 29 92 .. .. ..
+     row 23: .. 92 92 22 29 .. .. ..
+     row 24: .. 99 99 99 22 .. .. ..
+     row 25: .. 29 29 29 99 .. .. ..
+     row 26: .. 92 99 22 92 .. .. ..
+     row 27: .. 22 22 99 29 .. .. ..
+  34 $00: A^=00 BC/DE/HL kept IFF=1 GRPAC=10,20 ATRBYT=0A GRPHED=00 GX,GY=100,100
+  35 $01: A^=00 BC/DE/HL kept IFF=1 GRPAC=10,20 ATRBYT=0A GRPHED=01 GX,GY=100,100
+  36 $01 'A': A^=00 BC/DE/HL kept IFF=1 GRPAC=18,20 ATRBYT=09 GRPHED=00 GX,GY=100,100
+     row 20: .. 29 29 92 92 .. .. ..
+     row 21: .. 92 99 29 29 .. .. ..
+     row 22: .. 22 29 22 22 .. .. ..
+     row 23: .. 29 92 92 99 .. .. ..
+     row 24: .. 99 22 29 92 .. .. ..
+     row 25: .. 22 92 22 29 .. .. ..
+     row 26: .. 29 99 99 22 .. .. ..
+     row 27: .. 99 29 29 99 .. .. ..
+  37 $01 $0D: A^=00 BC/DE/HL kept IFF=1 GRPAC=0,28 ATRBYT=0A GRPHED=00 GX,GY=100,100
+  38 ACPAGE 1: A^=00 BC/DE/HL kept IFF=1 GRPAC=18,20 ATRBYT=09 GRPHED=00 GX,GY=100,100
+     row 276: .. 92 29 92 92 .. .. ..
+     row 277: .. 99 99 29 29 .. .. ..
+     row 278: .. 29 29 22 22 .. .. ..
+     row 279: .. 92 92 92 99 .. .. ..
+     row 280: .. 22 22 29 92 .. .. ..
+     row 281: .. 29 92 22 29 .. .. ..
+     row 282: .. 92 99 99 22 .. .. ..
+     row 283: .. 22 29 29 99 .. .. ..
+  39 192 lines, (250,183): A^=00 BC/DE/HL kept IFF=1 GRPAC=0,191 ATRBYT=09 GRPHED=00 GX,GY=100,100
+     row 183: .. .. .. .. .. 92 29 92
+     row 184: .. .. .. .. .. 92 99 99
+     row 185: .. .. .. .. .. 29 29 29
+     row 186: .. .. .. .. .. 29 22 22
+     row 187: .. .. .. .. .. 92 92 92
+     row 188: .. .. .. .. .. 99 22 22
+     row 189: .. .. .. .. .. 29 92 29
+     row 190: .. .. .. .. .. 92 22 29
+  40 192 lines, (250,184): A^=00 BC/DE/HL kept IFF=1 GRPAC=0,192 ATRBYT=09 GRPHED=00 GX,GY=100,100
+     row 184: .. .. .. .. .. 92 29 92
+     row 185: .. .. .. .. .. 92 99 99
+     row 186: .. .. .. .. .. 29 29 29
+     row 187: .. .. .. .. .. 29 22 22
+     row 188: .. .. .. .. .. 92 92 92
+     row 189: .. .. .. .. .. 99 22 22
+     row 190: .. .. .. .. .. 29 92 29
+     row 191: .. .. .. .. .. 92 22 29
+  41 192 lines, Y 187: A^=00 BC/DE/HL kept IFF=1 GRPAC=18,187 ATRBYT=09 GRPHED=00 GX,GY=100,100
+     row 187: .. 92 29 92 92 .. .. ..
+     row 188: .. 99 99 29 29 .. .. ..
+     row 189: .. 29 29 22 22 .. .. ..
+     row 190: .. 92 92 92 99 .. .. ..
+     row 191: .. 22 22 29 92 .. .. ..
+     row 192: .. 29 92 22 29 .. .. ..
+     row 193: .. 92 99 99 22 .. .. ..
+     row 194: .. 22 29 29 99 .. .. ..
+  42 SCREEN 2: A^=00 BC/DE/HL kept IFF=1 GRPAC=18,20 ATRBYT=09 GRPHED=00 GX,GY=100,100
+  43 SCREEN 2 X 250: A^=00 BC/DE/HL kept IFF=1 GRPAC=0,28 ATRBYT=09 GRPHED=00 GX,GY=100,100
+  44 SCREEN 2 CR: A^=00 BC/DE/HL kept IFF=1 GRPAC=0,28 ATRBYT=0A GRPHED=00 GX,GY=100,100
+  45 SCREEN 3: A^=00 BC/DE/HL kept IFF=1 GRPAC=18,20 ATRBYT=09 GRPHED=00 GX,GY=100,100
+  46 SCREEN 4: A^=00 BC/DE/HL kept IFF=1 GRPAC=18,20 ATRBYT=09 GRPHED=00 GX,GY=100,100
+# msx2jp: Sony_HB-F900 vs zerobas_CBIOS_MSX2_JP_DISK ref
+  0 SCREEN 5 (10,20): A^=00 BC/DE/HL kept IFF=1 GRPAC=18,20 ATRBYT=09 GRPHED=00 GX,GY=100,100
+     row 20: .. 92 29 92 92 .. .. ..
+     row 21: .. 99 99 29 29 .. .. ..
+     row 22: .. 29 29 22 22 .. .. ..
+     row 23: .. 92 92 92 99 .. .. ..
+     row 24: .. 22 22 29 92 .. .. ..
+     row 25: .. 29 92 22 29 .. .. ..
+     row 26: .. 92 99 99 22 .. .. ..
+     row 27: .. 22 29 29 99 .. .. ..
+  1 SCREEN 5 X 11: A^=00 BC/DE/HL kept IFF=1 GRPAC=19,20 ATRBYT=09 GRPHED=00 GX,GY=100,100
+     row 20: .. 59 22 99 29 2a .. ..
+     row 21: .. 59 99 92 92 9a .. ..
+     row 22: .. 52 92 92 22 2a .. ..
+     row 23: .. 59 29 29 29 9a .. ..
+     row 24: .. 52 22 22 99 2a .. ..
+     row 25: .. 52 99 22 22 9a .. ..
+     row 26: .. 59 29 99 92 2a .. ..
+     row 27: .. 52 22 92 99 9a .. ..
+  2 SCREEN 6 (10,20), FORCLR 7: A^=00 BC/DE/HL kept IFF=1 GRPAC=18,20 ATRBYT=07 GRPHED=00 GX,GY=100,100
+     row 20: .. .. 5d 7d da .. .. ..
+     row 21: .. .. 5f f7 7a .. .. ..
+     row 22: .. .. 57 75 .. .. .. ..
+     row 23: .. .. 5d dd fa .. .. ..
+     row 24: .. .. 55 57 da .. .. ..
+     row 25: .. .. 57 d5 7a .. .. ..
+     row 26: .. .. 5d ff .. .. .. ..
+     row 27: .. .. 55 77 fa .. .. ..
+  3 SCREEN 6 X 11: A^=00 BC/DE/HL kept IFF=1 GRPAC=19,20 ATRBYT=02 GRPHED=00 GX,GY=100,100
+     row 20: .. .. .. .. 66 .. .. ..
+     row 21: .. .. .. a9 9a .. .. ..
+     row 22: .. .. 59 99 56 .. .. ..
+     row 23: .. .. .. 66 6a .. .. ..
+     row 24: .. .. 59 55 a6 .. .. ..
+     row 25: .. .. 59 a5 .. .. .. ..
+     row 26: .. .. .. 6a 96 .. .. ..
+     row 27: .. .. 59 59 aa .. .. ..
+  4 SCREEN 7 X 11: A^=00 BC/DE/HL kept IFF=1 GRPAC=19,20 ATRBYT=09 GRPHED=00 GX,GY=100,100
+     row 20: .. 59 22 99 29 2a .. ..
+     row 21: .. 59 99 92 92 9a .. ..
+     row 22: .. 52 92 92 22 2a .. ..
+     row 23: .. 59 29 29 29 9a .. ..
+     row 24: .. 52 22 22 99 2a .. ..
+     row 25: .. 52 99 22 22 9a .. ..
+     row 26: .. 59 29 99 92 2a .. ..
+     row 27: .. 52 22 92 99 9a .. ..
+  5 SCREEN 8 FORCLR $C3: A^=00 BC/DE/HL kept IFF=1 GRPAC=18,20 ATRBYT=C3 GRPHED=00 GX,GY=100,100
+     row 20: c3 1c 1c c3 c3 1c c3 1c
+     row 21: c3 c3 c3 c3 1c c3 1c c3
+     row 22: 1c c3 1c c3 1c 1c 1c 1c
+     row 23: c3 1c c3 1c c3 1c c3 c3
+     row 24: 1c 1c 1c 1c 1c c3 c3 1c
+     row 25: 1c c3 c3 1c 1c 1c 1c c3
+     row 26: c3 1c c3 c3 c3 c3 1c 1c
+     row 27: 1c 1c 1c c3 1c c3 c3 c3
+  6 SCREEN 5 FORCLR $C3: A^=00 BC/DE/HL kept IFF=1 GRPAC=18,20 ATRBYT=C3 GRPHED=00 GX,GY=100,100
+     row 20: .. 3c c3 3c 3c .. .. ..
+     row 21: .. 33 33 c3 c3 .. .. ..
+     row 22: .. c3 c3 cc cc .. .. ..
+     row 23: .. 3c 3c 3c 33 .. .. ..
+     row 24: .. cc cc c3 3c .. .. ..
+     row 25: .. c3 3c cc c3 .. .. ..
+     row 26: .. 3c 33 33 cc .. .. ..
+     row 27: .. cc c3 c3 33 .. .. ..
+  7 LOGOPR 3: A^=00 BC/DE/HL kept IFF=1 GRPAC=18,20 ATRBYT=09 GRPHED=00 GX,GY=100,100
+     row 20: .. c8 73 c8 c8 .. .. ..
+     row 21: .. c3 c3 73 73 .. .. ..
+     row 22: .. 73 73 78 78 .. .. ..
+     row 23: .. c8 c8 c8 c3 .. .. ..
+     row 24: .. 78 78 73 c8 .. .. ..
+     row 25: .. 73 c8 78 73 .. .. ..
+     row 26: .. c8 c3 c3 78 .. .. ..
+     row 27: .. 78 73 73 c3 .. .. ..
+  8 LOGOPR 8, BAKCLR 0: A^=00 BC/DE/HL kept IFF=1 GRPAC=18,20 ATRBYT=09 GRPHED=00 GX,GY=100,100
+     row 20: .. 9a 59 9a 9a .. .. ..
+     row 21: .. 99 99 59 59 .. .. ..
+     row 22: .. 59 59 .. .. .. .. ..
+     row 23: .. 9a 9a 9a 99 .. .. ..
+     row 24: .. .. .. 59 9a .. .. ..
+     row 25: .. 59 9a .. 59 .. .. ..
+     row 26: .. 9a 99 99 .. .. .. ..
+     row 27: .. .. 59 59 99 .. .. ..
+  9 LOGOPR 8, FORCLR 0: A^=00 BC/DE/HL kept IFF=1 GRPAC=18,20 ATRBYT=00 GRPHED=00 GX,GY=100,100
+     row 20: .. 52 2a 52 52 .. .. ..
+     row 21: .. .. .. 2a 2a .. .. ..
+     row 22: .. 2a 2a 22 22 .. .. ..
+     row 23: .. 52 52 52 .. .. .. ..
+     row 24: .. 22 22 2a 52 .. .. ..
+     row 25: .. 2a 52 22 2a .. .. ..
+     row 26: .. 52 .. .. 22 .. .. ..
+     row 27: .. 22 2a 2a .. .. .. ..
+  10 LOGOPR $13: A^=00 BC/DE/HL kept IFF=1 GRPAC=18,20 ATRBYT=09 GRPHED=00 GX,GY=100,100
+     row 20: .. c8 73 c8 c8 .. .. ..
+     row 21: .. c3 c3 73 73 .. .. ..
+     row 22: .. 73 73 78 78 .. .. ..
+     row 23: .. c8 c8 c8 c3 .. .. ..
+     row 24: .. 78 78 73 c8 .. .. ..
+     row 25: .. 73 c8 78 73 .. .. ..
+     row 26: .. c8 c3 c3 78 .. .. ..
+     row 27: .. 78 73 73 c3 .. .. ..
+  11 SCREEN 5 X 247: A^=00 BC/DE/HL kept IFF=1 GRPAC=255,20 ATRBYT=09 GRPHED=00 GX,GY=100,100
+     row 20: .. .. .. 59 22 99 29 2a
+     row 21: .. .. .. 59 99 92 92 9a
+     row 22: .. .. .. 52 92 92 22 2a
+     row 23: .. .. .. 59 29 29 29 9a
+     row 24: .. .. .. 52 22 22 99 2a
+     row 25: .. .. .. 52 99 22 22 9a
+     row 26: .. .. .. 59 29 99 92 2a
+     row 27: .. .. .. 52 22 92 99 9a
+  12 SCREEN 5 X 248: A^=00 BC/DE/HL kept IFF=1 GRPAC=0,28 ATRBYT=09 GRPHED=00 GX,GY=100,100
+     row 20: .. .. .. .. 92 29 92 92
+     row 21: .. .. .. .. 99 99 29 29
+     row 22: .. .. .. .. 29 29 22 22
+     row 23: .. .. .. .. 92 92 92 99
+     row 24: .. .. .. .. 22 22 29 92
+     row 25: .. .. .. .. 29 92 22 29
+     row 26: .. .. .. .. 92 99 99 22
+     row 27: .. .. .. .. 22 29 29 99
+  13 SCREEN 5 X 249: A^=00 BC/DE/HL kept IFF=1 GRPAC=0,28 ATRBYT=09 GRPHED=00 GX,GY=100,100
+     row 20: .. .. .. .. 59 22 99 29
+     row 21: .. .. .. .. 52 99 99 29
+     row 22: .. .. .. .. 52 92 92 92
+     row 23: .. .. .. .. 52 22 92 92
+     row 24: .. .. .. .. 59 29 92 22
+     row 25: .. .. .. .. 52 29 92 29
+     row 26: .. .. .. .. 59 22 22 99
+     row 27: .. .. .. .. 52 99 99 22
+  14 SCREEN 5 X 255: A^=00 BC/DE/HL kept IFF=1 GRPAC=0,28 ATRBYT=09 GRPHED=00 GX,GY=100,100
+     row 20: .. .. .. .. .. .. .. 59
+     row 21: .. .. .. .. .. .. .. 52
+     row 22: .. .. .. .. .. .. .. 52
+     row 23: .. .. .. .. .. .. .. 59
+     row 24: .. .. .. .. .. .. .. 59
+     row 25: .. .. .. .. .. .. .. 52
+     row 26: .. .. .. .. .. .. .. 59
+     row 27: .. .. .. .. .. .. .. 52
+  15 SCREEN 6 X 248: A^=00 BC/DE/HL kept IFF=1 GRPAC=256,20 ATRBYT=02 GRPHED=00 GX,GY=100,100
+     row 20: .. .. 96 99 .. .. .. ..
+     row 21: .. .. aa 66 .. .. .. ..
+     row 22: .. .. 66 55 .. .. .. ..
+     row 23: .. .. 99 9a .. .. .. ..
+     row 24: .. .. 55 69 .. .. .. ..
+     row 25: .. .. 69 56 .. .. .. ..
+     row 26: .. .. 9a a5 .. .. .. ..
+     row 27: .. .. 56 6a .. .. .. ..
+  16 SCREEN 6 X 503: A^=00 BC/DE/HL kept IFF=1 GRPAC=511,20 ATRBYT=02 GRPHED=00 GX,GY=100,100
+     row 20: .. .. .. .. .. .. .. 66
+     row 21: .. .. .. .. .. .. a9 9a
+     row 22: .. .. .. .. .. 59 99 56
+     row 23: .. .. .. .. .. .. 66 6a
+     row 24: .. .. .. .. .. 59 55 a6
+     row 25: .. .. .. .. .. 59 a5 ..
+     row 26: .. .. .. .. .. .. 6a 96
+     row 27: .. .. .. .. .. 59 59 aa
+  17 SCREEN 6 X 504: A^=00 BC/DE/HL kept IFF=1 GRPAC=0,28 ATRBYT=02 GRPHED=00 GX,GY=100,100
+     row 20: .. .. .. .. .. .. 96 99
+     row 21: .. .. .. .. .. .. aa 66
+     row 22: .. .. .. .. .. .. 66 55
+     row 23: .. .. .. .. .. .. 99 9a
+     row 24: .. .. .. .. .. .. 55 69
+     row 25: .. .. .. .. .. .. 69 56
+     row 26: .. .. .. .. .. .. 9a a5
+     row 27: .. .. .. .. .. .. 56 6a
+  18 SCREEN 6 X 506: A^=00 BC/DE/HL kept IFF=1 GRPAC=0,28 ATRBYT=02 GRPHED=00 GX,GY=100,100
+     row 20: .. .. .. .. .. .. 59 69
+     row 21: .. .. .. .. .. .. 59 aa
+     row 22: .. .. .. .. .. .. 56 66
+     row 23: .. .. .. .. .. .. 56 55
+     row 24: .. .. .. .. .. .. 59 99
+     row 25: .. .. .. .. .. .. .. 55
+     row 26: .. .. .. .. .. .. 56 96
+     row 27: .. .. .. .. .. .. 59 56
+  19 SCREEN 7 X 506: A^=00 BC/DE/HL kept IFF=1 GRPAC=0,28 ATRBYT=09 GRPHED=00 GX,GY=100,100
+     row 20: .. .. .. .. .. 92 29 92
+     row 21: .. .. .. .. .. 92 99 99
+     row 22: .. .. .. .. .. 29 29 29
+     row 23: .. .. .. .. .. 29 22 22
+     row 24: .. .. .. .. .. 92 92 92
+     row 25: .. .. .. .. .. 99 22 22
+     row 26: .. .. .. .. .. 29 92 29
+     row 27: .. .. .. .. .. 92 22 29
+  20 SCREEN 8 X 248: A^=00 BC/DE/HL kept IFF=1 GRPAC=0,28 ATRBYT=09 GRPHED=00 GX,GY=100,100
+     row 20: 09 02 02 09 09 02 09 02
+     row 21: 09 09 09 09 02 09 02 09
+     row 22: 02 09 02 09 02 02 02 02
+     row 23: 09 02 09 02 09 02 09 09
+     row 24: 02 02 02 02 02 09 09 02
+     row 25: 02 09 09 02 02 02 02 09
+     row 26: 09 02 09 09 09 09 02 02
+     row 27: 02 02 02 09 02 09 09 09
+  21 X 256: A^=00 BC/DE/HL kept IFF=1 GRPAC=256,20 ATRBYT=09 GRPHED=00 GX,GY=100,100
+  22 X -3: A^=00 BC/DE/HL kept IFF=1 GRPAC=65533,20 ATRBYT=09 GRPHED=00 GX,GY=100,100
+  23 Y 212: A^=00 BC/DE/HL kept IFF=1 GRPAC=10,212 ATRBYT=09 GRPHED=00 GX,GY=100,100
+  24 Y -3: A^=00 BC/DE/HL kept IFF=1 GRPAC=10,65533 ATRBYT=09 GRPHED=00 GX,GY=100,100
+  25 Y 207: A^=00 BC/DE/HL kept IFF=1 GRPAC=18,207 ATRBYT=09 GRPHED=00 GX,GY=100,100
+     row 207: .. 92 29 92 92 .. .. ..
+     row 208: .. 99 99 29 29 .. .. ..
+     row 209: .. 29 29 22 22 .. .. ..
+     row 210: .. 92 92 92 99 .. .. ..
+     row 211: .. 22 22 29 92 .. .. ..
+  26 (250,203): A^=00 BC/DE/HL kept IFF=1 GRPAC=0,211 ATRBYT=09 GRPHED=00 GX,GY=100,100
+     row 203: .. .. .. .. .. 92 29 92
+     row 204: .. .. .. .. .. 92 99 99
+     row 205: .. .. .. .. .. 29 29 29
+     row 206: .. .. .. .. .. 29 22 22
+     row 207: .. .. .. .. .. 92 92 92
+     row 208: .. .. .. .. .. 99 22 22
+     row 209: .. .. .. .. .. 29 92 29
+     row 210: .. .. .. .. .. 92 22 29
+  27 (250,204): A^=00 BC/DE/HL kept IFF=1 GRPAC=0,0 ATRBYT=09 GRPHED=00 GX,GY=100,100
+     row 204: .. .. .. .. .. 92 29 92
+     row 205: .. .. .. .. .. 92 99 99
+     row 206: .. .. .. .. .. 29 29 29
+     row 207: .. .. .. .. .. 29 22 22
+     row 208: .. .. .. .. .. 92 92 92
+     row 209: .. .. .. .. .. 99 22 22
+     row 210: .. .. .. .. .. 29 92 29
+     row 211: .. .. .. .. .. 92 22 29
+  28 CR at (10,20): A^=00 BC/DE/HL kept IFF=1 GRPAC=0,28 ATRBYT=0A GRPHED=00 GX,GY=100,100
+  29 CR at (10,204): A^=00 BC/DE/HL kept IFF=1 GRPAC=0,0 ATRBYT=0A GRPHED=00 GX,GY=100,100
+  30 LF: A^=00 BC/DE/HL kept IFF=1 GRPAC=10,20 ATRBYT=0A GRPHED=00 GX,GY=100,100
+  31 BS: A^=00 BC/DE/HL kept IFF=1 GRPAC=10,20 ATRBYT=0A GRPHED=00 GX,GY=100,100
+  32 $1F: A^=00 BC/DE/HL kept IFF=1 GRPAC=10,20 ATRBYT=0A GRPHED=00 GX,GY=100,100
+  33 $7F: A^=00 BC/DE/HL kept IFF=1 GRPAC=18,20 ATRBYT=09 GRPHED=00 GX,GY=100,100
+     row 20: .. 92 29 22 22 .. .. ..
+     row 21: .. 99 92 92 99 .. .. ..
+     row 22: .. 29 22 29 92 .. .. ..
+     row 23: .. 92 92 22 29 .. .. ..
+     row 24: .. 99 99 99 22 .. .. ..
+     row 25: .. 29 29 29 99 .. .. ..
+     row 26: .. 92 99 22 92 .. .. ..
+     row 27: .. 22 22 99 29 .. .. ..
+  34 $00: A^=00 BC/DE/HL kept IFF=1 GRPAC=10,20 ATRBYT=0A GRPHED=00 GX,GY=100,100
+  35 $01: A^=00 BC/DE/HL kept IFF=1 GRPAC=10,20 ATRBYT=0A GRPHED=01 GX,GY=100,100
+  36 $01 'A': A^=00 BC/DE/HL kept IFF=1 GRPAC=18,20 ATRBYT=09 GRPHED=00 GX,GY=100,100
+     row 20: .. 29 29 92 92 .. .. ..
+     row 21: .. 92 99 29 29 .. .. ..
+     row 22: .. 22 29 22 22 .. .. ..
+     row 23: .. 29 92 92 99 .. .. ..
+     row 24: .. 99 22 29 92 .. .. ..
+     row 25: .. 22 92 22 29 .. .. ..
+     row 26: .. 29 99 99 22 .. .. ..
+     row 27: .. 99 29 29 99 .. .. ..
+  37 $01 $0D: A^=00 BC/DE/HL kept IFF=1 GRPAC=0,28 ATRBYT=0A GRPHED=00 GX,GY=100,100
+  38 ACPAGE 1: A^=00 BC/DE/HL kept IFF=1 GRPAC=18,20 ATRBYT=09 GRPHED=00 GX,GY=100,100
+     row 276: .. 92 29 92 92 .. .. ..
+     row 277: .. 99 99 29 29 .. .. ..
+     row 278: .. 29 29 22 22 .. .. ..
+     row 279: .. 92 92 92 99 .. .. ..
+     row 280: .. 22 22 29 92 .. .. ..
+     row 281: .. 29 92 22 29 .. .. ..
+     row 282: .. 92 99 99 22 .. .. ..
+     row 283: .. 22 29 29 99 .. .. ..
+  39 192 lines, (250,183): A^=00 BC/DE/HL kept IFF=1 GRPAC=0,191 ATRBYT=09 GRPHED=00 GX,GY=100,100
+     row 183: .. .. .. .. .. 92 29 92
+     row 184: .. .. .. .. .. 92 99 99
+     row 185: .. .. .. .. .. 29 29 29
+     row 186: .. .. .. .. .. 29 22 22
+     row 187: .. .. .. .. .. 92 92 92
+     row 188: .. .. .. .. .. 99 22 22
+     row 189: .. .. .. .. .. 29 92 29
+     row 190: .. .. .. .. .. 92 22 29
+  40 192 lines, (250,184): A^=00 BC/DE/HL kept IFF=1 GRPAC=0,192 ATRBYT=09 GRPHED=00 GX,GY=100,100
+     row 184: .. .. .. .. .. 92 29 92
+     row 185: .. .. .. .. .. 92 99 99
+     row 186: .. .. .. .. .. 29 29 29
+     row 187: .. .. .. .. .. 29 22 22
+     row 188: .. .. .. .. .. 92 92 92
+     row 189: .. .. .. .. .. 99 22 22
+     row 190: .. .. .. .. .. 29 92 29
+     row 191: .. .. .. .. .. 92 22 29
+  41 192 lines, Y 187: A^=00 BC/DE/HL kept IFF=1 GRPAC=18,187 ATRBYT=09 GRPHED=00 GX,GY=100,100
+     row 187: .. 92 29 92 92 .. .. ..
+     row 188: .. 99 99 29 29 .. .. ..
+     row 189: .. 29 29 22 22 .. .. ..
+     row 190: .. 92 92 92 99 .. .. ..
+     row 191: .. 22 22 29 92 .. .. ..
+     row 192: .. 29 92 22 29 .. .. ..
+     row 193: .. 92 99 99 22 .. .. ..
+     row 194: .. 22 29 29 99 .. .. ..
+  42 SCREEN 2: A^=00 BC/DE/HL kept IFF=1 GRPAC=18,20 ATRBYT=09 GRPHED=00 GX,GY=100,100
+  43 SCREEN 2 X 250: A^=00 BC/DE/HL kept IFF=1 GRPAC=0,28 ATRBYT=09 GRPHED=00 GX,GY=100,100
+  44 SCREEN 2 CR: A^=00 BC/DE/HL kept IFF=1 GRPAC=0,28 ATRBYT=0A GRPHED=00 GX,GY=100,100
+  45 SCREEN 3: A^=00 BC/DE/HL kept IFF=1 GRPAC=18,20 ATRBYT=09 GRPHED=00 GX,GY=100,100
+  46 SCREEN 4: A^=00 BC/DE/HL kept IFF=1 GRPAC=18,20 ATRBYT=09 GRPHED=00 GX,GY=100,100
+# msx2p: Panasonic_FS-A1WSX vs zerobas_CBIOS_MSX2+_JP_DISK ref
+  0 SCREEN 5 (10,20): A^=00 BC/DE/HL kept IFF=1 GRPAC=18,20 ATRBYT=09 GRPHED=00 GX,GY=100,100
+     row 20: .. 92 29 92 92 .. .. ..
+     row 21: .. 99 99 29 29 .. .. ..
+     row 22: .. 29 29 22 22 .. .. ..
+     row 23: .. 92 92 92 99 .. .. ..
+     row 24: .. 22 22 29 92 .. .. ..
+     row 25: .. 29 92 22 29 .. .. ..
+     row 26: .. 92 99 99 22 .. .. ..
+     row 27: .. 22 29 29 99 .. .. ..
+  1 SCREEN 5 X 11: A^=00 BC/DE/HL kept IFF=1 GRPAC=19,20 ATRBYT=09 GRPHED=00 GX,GY=100,100
+     row 20: .. 59 22 99 29 2a .. ..
+     row 21: .. 59 99 92 92 9a .. ..
+     row 22: .. 52 92 92 22 2a .. ..
+     row 23: .. 59 29 29 29 9a .. ..
+     row 24: .. 52 22 22 99 2a .. ..
+     row 25: .. 52 99 22 22 9a .. ..
+     row 26: .. 59 29 99 92 2a .. ..
+     row 27: .. 52 22 92 99 9a .. ..
+  2 SCREEN 6 (10,20), FORCLR 7: A^=00 BC/DE/HL kept IFF=1 GRPAC=18,20 ATRBYT=07 GRPHED=00 GX,GY=100,100
+     row 20: .. .. 5d 7d da .. .. ..
+     row 21: .. .. 5f f7 7a .. .. ..
+     row 22: .. .. 57 75 .. .. .. ..
+     row 23: .. .. 5d dd fa .. .. ..
+     row 24: .. .. 55 57 da .. .. ..
+     row 25: .. .. 57 d5 7a .. .. ..
+     row 26: .. .. 5d ff .. .. .. ..
+     row 27: .. .. 55 77 fa .. .. ..
+  3 SCREEN 6 X 11: A^=00 BC/DE/HL kept IFF=1 GRPAC=19,20 ATRBYT=02 GRPHED=00 GX,GY=100,100
+     row 20: .. .. .. .. 66 .. .. ..
+     row 21: .. .. .. a9 9a .. .. ..
+     row 22: .. .. 59 99 56 .. .. ..
+     row 23: .. .. .. 66 6a .. .. ..
+     row 24: .. .. 59 55 a6 .. .. ..
+     row 25: .. .. 59 a5 .. .. .. ..
+     row 26: .. .. .. 6a 96 .. .. ..
+     row 27: .. .. 59 59 aa .. .. ..
+  4 SCREEN 7 X 11: A^=00 BC/DE/HL kept IFF=1 GRPAC=19,20 ATRBYT=09 GRPHED=00 GX,GY=100,100
+     row 20: .. 59 22 99 29 2a .. ..
+     row 21: .. 59 99 92 92 9a .. ..
+     row 22: .. 52 92 92 22 2a .. ..
+     row 23: .. 59 29 29 29 9a .. ..
+     row 24: .. 52 22 22 99 2a .. ..
+     row 25: .. 52 99 22 22 9a .. ..
+     row 26: .. 59 29 99 92 2a .. ..
+     row 27: .. 52 22 92 99 9a .. ..
+  5 SCREEN 8 FORCLR $C3: A^=00 BC/DE/HL kept IFF=1 GRPAC=18,20 ATRBYT=C3 GRPHED=00 GX,GY=100,100
+     row 20: c3 1c 1c c3 c3 1c c3 1c
+     row 21: c3 c3 c3 c3 1c c3 1c c3
+     row 22: 1c c3 1c c3 1c 1c 1c 1c
+     row 23: c3 1c c3 1c c3 1c c3 c3
+     row 24: 1c 1c 1c 1c 1c c3 c3 1c
+     row 25: 1c c3 c3 1c 1c 1c 1c c3
+     row 26: c3 1c c3 c3 c3 c3 1c 1c
+     row 27: 1c 1c 1c c3 1c c3 c3 c3
+  6 SCREEN 5 FORCLR $C3: A^=00 BC/DE/HL kept IFF=1 GRPAC=18,20 ATRBYT=C3 GRPHED=00 GX,GY=100,100
+     row 20: .. 3c c3 3c 3c .. .. ..
+     row 21: .. 33 33 c3 c3 .. .. ..
+     row 22: .. c3 c3 cc cc .. .. ..
+     row 23: .. 3c 3c 3c 33 .. .. ..
+     row 24: .. cc cc c3 3c .. .. ..
+     row 25: .. c3 3c cc c3 .. .. ..
+     row 26: .. 3c 33 33 cc .. .. ..
+     row 27: .. cc c3 c3 33 .. .. ..
+  7 LOGOPR 3: A^=00 BC/DE/HL kept IFF=1 GRPAC=18,20 ATRBYT=09 GRPHED=00 GX,GY=100,100
+     row 20: .. c8 73 c8 c8 .. .. ..
+     row 21: .. c3 c3 73 73 .. .. ..
+     row 22: .. 73 73 78 78 .. .. ..
+     row 23: .. c8 c8 c8 c3 .. .. ..
+     row 24: .. 78 78 73 c8 .. .. ..
+     row 25: .. 73 c8 78 73 .. .. ..
+     row 26: .. c8 c3 c3 78 .. .. ..
+     row 27: .. 78 73 73 c3 .. .. ..
+  8 LOGOPR 8, BAKCLR 0: A^=00 BC/DE/HL kept IFF=1 GRPAC=18,20 ATRBYT=09 GRPHED=00 GX,GY=100,100
+     row 20: .. 9a 59 9a 9a .. .. ..
+     row 21: .. 99 99 59 59 .. .. ..
+     row 22: .. 59 59 .. .. .. .. ..
+     row 23: .. 9a 9a 9a 99 .. .. ..
+     row 24: .. .. .. 59 9a .. .. ..
+     row 25: .. 59 9a .. 59 .. .. ..
+     row 26: .. 9a 99 99 .. .. .. ..
+     row 27: .. .. 59 59 99 .. .. ..
+  9 LOGOPR 8, FORCLR 0: A^=00 BC/DE/HL kept IFF=1 GRPAC=18,20 ATRBYT=00 GRPHED=00 GX,GY=100,100
+     row 20: .. 52 2a 52 52 .. .. ..
+     row 21: .. .. .. 2a 2a .. .. ..
+     row 22: .. 2a 2a 22 22 .. .. ..
+     row 23: .. 52 52 52 .. .. .. ..
+     row 24: .. 22 22 2a 52 .. .. ..
+     row 25: .. 2a 52 22 2a .. .. ..
+     row 26: .. 52 .. .. 22 .. .. ..
+     row 27: .. 22 2a 2a .. .. .. ..
+  10 LOGOPR $13: A^=00 BC/DE/HL kept IFF=1 GRPAC=18,20 ATRBYT=09 GRPHED=00 GX,GY=100,100
+     row 20: .. c8 73 c8 c8 .. .. ..
+     row 21: .. c3 c3 73 73 .. .. ..
+     row 22: .. 73 73 78 78 .. .. ..
+     row 23: .. c8 c8 c8 c3 .. .. ..
+     row 24: .. 78 78 73 c8 .. .. ..
+     row 25: .. 73 c8 78 73 .. .. ..
+     row 26: .. c8 c3 c3 78 .. .. ..
+     row 27: .. 78 73 73 c3 .. .. ..
+  11 SCREEN 5 X 247: A^=00 BC/DE/HL kept IFF=1 GRPAC=255,20 ATRBYT=09 GRPHED=00 GX,GY=100,100
+     row 20: .. .. .. 59 22 99 29 2a
+     row 21: .. .. .. 59 99 92 92 9a
+     row 22: .. .. .. 52 92 92 22 2a
+     row 23: .. .. .. 59 29 29 29 9a
+     row 24: .. .. .. 52 22 22 99 2a
+     row 25: .. .. .. 52 99 22 22 9a
+     row 26: .. .. .. 59 29 99 92 2a
+     row 27: .. .. .. 52 22 92 99 9a
+  12 SCREEN 5 X 248: A^=00 BC/DE/HL kept IFF=1 GRPAC=0,28 ATRBYT=09 GRPHED=00 GX,GY=100,100
+     row 20: .. .. .. .. 92 29 92 92
+     row 21: .. .. .. .. 99 99 29 29
+     row 22: .. .. .. .. 29 29 22 22
+     row 23: .. .. .. .. 92 92 92 99
+     row 24: .. .. .. .. 22 22 29 92
+     row 25: .. .. .. .. 29 92 22 29
+     row 26: .. .. .. .. 92 99 99 22
+     row 27: .. .. .. .. 22 29 29 99
+  13 SCREEN 5 X 249: A^=00 BC/DE/HL kept IFF=1 GRPAC=0,28 ATRBYT=09 GRPHED=00 GX,GY=100,100
+     row 20: .. .. .. .. 59 22 99 29
+     row 21: .. .. .. .. 52 99 99 29
+     row 22: .. .. .. .. 52 92 92 92
+     row 23: .. .. .. .. 52 22 92 92
+     row 24: .. .. .. .. 59 29 92 22
+     row 25: .. .. .. .. 52 29 92 29
+     row 26: .. .. .. .. 59 22 22 99
+     row 27: .. .. .. .. 52 99 99 22
+  14 SCREEN 5 X 255: A^=00 BC/DE/HL kept IFF=1 GRPAC=0,28 ATRBYT=09 GRPHED=00 GX,GY=100,100
+     row 20: .. .. .. .. .. .. .. 59
+     row 21: .. .. .. .. .. .. .. 52
+     row 22: .. .. .. .. .. .. .. 52
+     row 23: .. .. .. .. .. .. .. 59
+     row 24: .. .. .. .. .. .. .. 59
+     row 25: .. .. .. .. .. .. .. 52
+     row 26: .. .. .. .. .. .. .. 59
+     row 27: .. .. .. .. .. .. .. 52
+  15 SCREEN 6 X 248: A^=00 BC/DE/HL kept IFF=1 GRPAC=256,20 ATRBYT=02 GRPHED=00 GX,GY=100,100
+     row 20: .. .. 96 99 .. .. .. ..
+     row 21: .. .. aa 66 .. .. .. ..
+     row 22: .. .. 66 55 .. .. .. ..
+     row 23: .. .. 99 9a .. .. .. ..
+     row 24: .. .. 55 69 .. .. .. ..
+     row 25: .. .. 69 56 .. .. .. ..
+     row 26: .. .. 9a a5 .. .. .. ..
+     row 27: .. .. 56 6a .. .. .. ..
+  16 SCREEN 6 X 503: A^=00 BC/DE/HL kept IFF=1 GRPAC=511,20 ATRBYT=02 GRPHED=00 GX,GY=100,100
+     row 20: .. .. .. .. .. .. .. 66
+     row 21: .. .. .. .. .. .. a9 9a
+     row 22: .. .. .. .. .. 59 99 56
+     row 23: .. .. .. .. .. .. 66 6a
+     row 24: .. .. .. .. .. 59 55 a6
+     row 25: .. .. .. .. .. 59 a5 ..
+     row 26: .. .. .. .. .. .. 6a 96
+     row 27: .. .. .. .. .. 59 59 aa
+  17 SCREEN 6 X 504: A^=00 BC/DE/HL kept IFF=1 GRPAC=0,28 ATRBYT=02 GRPHED=00 GX,GY=100,100
+     row 20: .. .. .. .. .. .. 96 99
+     row 21: .. .. .. .. .. .. aa 66
+     row 22: .. .. .. .. .. .. 66 55
+     row 23: .. .. .. .. .. .. 99 9a
+     row 24: .. .. .. .. .. .. 55 69
+     row 25: .. .. .. .. .. .. 69 56
+     row 26: .. .. .. .. .. .. 9a a5
+     row 27: .. .. .. .. .. .. 56 6a
+  18 SCREEN 6 X 506: A^=00 BC/DE/HL kept IFF=1 GRPAC=0,28 ATRBYT=02 GRPHED=00 GX,GY=100,100
+     row 20: .. .. .. .. .. .. 59 69
+     row 21: .. .. .. .. .. .. 59 aa
+     row 22: .. .. .. .. .. .. 56 66
+     row 23: .. .. .. .. .. .. 56 55
+     row 24: .. .. .. .. .. .. 59 99
+     row 25: .. .. .. .. .. .. .. 55
+     row 26: .. .. .. .. .. .. 56 96
+     row 27: .. .. .. .. .. .. 59 56
+  19 SCREEN 7 X 506: A^=00 BC/DE/HL kept IFF=1 GRPAC=0,28 ATRBYT=09 GRPHED=00 GX,GY=100,100
+     row 20: .. .. .. .. .. 92 29 92
+     row 21: .. .. .. .. .. 92 99 99
+     row 22: .. .. .. .. .. 29 29 29
+     row 23: .. .. .. .. .. 29 22 22
+     row 24: .. .. .. .. .. 92 92 92
+     row 25: .. .. .. .. .. 99 22 22
+     row 26: .. .. .. .. .. 29 92 29
+     row 27: .. .. .. .. .. 92 22 29
+  20 SCREEN 8 X 248: A^=00 BC/DE/HL kept IFF=1 GRPAC=0,28 ATRBYT=09 GRPHED=00 GX,GY=100,100
+     row 20: 09 02 02 09 09 02 09 02
+     row 21: 09 09 09 09 02 09 02 09
+     row 22: 02 09 02 09 02 02 02 02
+     row 23: 09 02 09 02 09 02 09 09
+     row 24: 02 02 02 02 02 09 09 02
+     row 25: 02 09 09 02 02 02 02 09
+     row 26: 09 02 09 09 09 09 02 02
+     row 27: 02 02 02 09 02 09 09 09
+  21 X 256: A^=00 BC/DE/HL kept IFF=1 GRPAC=256,20 ATRBYT=09 GRPHED=00 GX,GY=100,100
+  22 X -3: A^=00 BC/DE/HL kept IFF=1 GRPAC=65533,20 ATRBYT=09 GRPHED=00 GX,GY=100,100
+  23 Y 212: A^=00 BC/DE/HL kept IFF=1 GRPAC=10,212 ATRBYT=09 GRPHED=00 GX,GY=100,100
+  24 Y -3: A^=00 BC/DE/HL kept IFF=1 GRPAC=10,65533 ATRBYT=09 GRPHED=00 GX,GY=100,100
+  25 Y 207: A^=00 BC/DE/HL kept IFF=1 GRPAC=18,207 ATRBYT=09 GRPHED=00 GX,GY=100,100
+     row 207: .. 92 29 92 92 .. .. ..
+     row 208: .. 99 99 29 29 .. .. ..
+     row 209: .. 29 29 22 22 .. .. ..
+     row 210: .. 92 92 92 99 .. .. ..
+     row 211: .. 22 22 29 92 .. .. ..
+  26 (250,203): A^=00 BC/DE/HL kept IFF=1 GRPAC=0,211 ATRBYT=09 GRPHED=00 GX,GY=100,100
+     row 203: .. .. .. .. .. 92 29 92
+     row 204: .. .. .. .. .. 92 99 99
+     row 205: .. .. .. .. .. 29 29 29
+     row 206: .. .. .. .. .. 29 22 22
+     row 207: .. .. .. .. .. 92 92 92
+     row 208: .. .. .. .. .. 99 22 22
+     row 209: .. .. .. .. .. 29 92 29
+     row 210: .. .. .. .. .. 92 22 29
+  27 (250,204): A^=00 BC/DE/HL kept IFF=1 GRPAC=0,0 ATRBYT=09 GRPHED=00 GX,GY=100,100
+     row 204: .. .. .. .. .. 92 29 92
+     row 205: .. .. .. .. .. 92 99 99
+     row 206: .. .. .. .. .. 29 29 29
+     row 207: .. .. .. .. .. 29 22 22
+     row 208: .. .. .. .. .. 92 92 92
+     row 209: .. .. .. .. .. 99 22 22
+     row 210: .. .. .. .. .. 29 92 29
+     row 211: .. .. .. .. .. 92 22 29
+  28 CR at (10,20): A^=00 BC/DE/HL kept IFF=1 GRPAC=0,28 ATRBYT=0A GRPHED=00 GX,GY=100,100
+  29 CR at (10,204): A^=00 BC/DE/HL kept IFF=1 GRPAC=0,0 ATRBYT=0A GRPHED=00 GX,GY=100,100
+  30 LF: A^=00 BC/DE/HL kept IFF=1 GRPAC=10,20 ATRBYT=0A GRPHED=00 GX,GY=100,100
+  31 BS: A^=00 BC/DE/HL kept IFF=1 GRPAC=10,20 ATRBYT=0A GRPHED=00 GX,GY=100,100
+  32 $1F: A^=00 BC/DE/HL kept IFF=1 GRPAC=10,20 ATRBYT=0A GRPHED=00 GX,GY=100,100
+  33 $7F: A^=00 BC/DE/HL kept IFF=1 GRPAC=18,20 ATRBYT=09 GRPHED=00 GX,GY=100,100
+     row 20: .. 92 29 22 22 .. .. ..
+     row 21: .. 99 92 92 99 .. .. ..
+     row 22: .. 29 22 29 92 .. .. ..
+     row 23: .. 92 92 22 29 .. .. ..
+     row 24: .. 99 99 99 22 .. .. ..
+     row 25: .. 29 29 29 99 .. .. ..
+     row 26: .. 92 99 22 92 .. .. ..
+     row 27: .. 22 22 99 29 .. .. ..
+  34 $00: A^=00 BC/DE/HL kept IFF=1 GRPAC=10,20 ATRBYT=0A GRPHED=00 GX,GY=100,100
+  35 $01: A^=00 BC/DE/HL kept IFF=1 GRPAC=10,20 ATRBYT=0A GRPHED=01 GX,GY=100,100
+  36 $01 'A': A^=00 BC/DE/HL kept IFF=1 GRPAC=18,20 ATRBYT=09 GRPHED=00 GX,GY=100,100
+     row 20: .. 29 29 92 92 .. .. ..
+     row 21: .. 92 99 29 29 .. .. ..
+     row 22: .. 22 29 22 22 .. .. ..
+     row 23: .. 29 92 92 99 .. .. ..
+     row 24: .. 99 22 29 92 .. .. ..
+     row 25: .. 22 92 22 29 .. .. ..
+     row 26: .. 29 99 99 22 .. .. ..
+     row 27: .. 99 29 29 99 .. .. ..
+  37 $01 $0D: A^=00 BC/DE/HL kept IFF=1 GRPAC=0,28 ATRBYT=0A GRPHED=00 GX,GY=100,100
+  38 ACPAGE 1: A^=00 BC/DE/HL kept IFF=1 GRPAC=18,20 ATRBYT=09 GRPHED=00 GX,GY=100,100
+     row 276: .. 92 29 92 92 .. .. ..
+     row 277: .. 99 99 29 29 .. .. ..
+     row 278: .. 29 29 22 22 .. .. ..
+     row 279: .. 92 92 92 99 .. .. ..
+     row 280: .. 22 22 29 92 .. .. ..
+     row 281: .. 29 92 22 29 .. .. ..
+     row 282: .. 92 99 99 22 .. .. ..
+     row 283: .. 22 29 29 99 .. .. ..
+  39 192 lines, (250,183): A^=00 BC/DE/HL kept IFF=1 GRPAC=0,191 ATRBYT=09 GRPHED=00 GX,GY=100,100
+     row 183: .. .. .. .. .. 92 29 92
+     row 184: .. .. .. .. .. 92 99 99
+     row 185: .. .. .. .. .. 29 29 29
+     row 186: .. .. .. .. .. 29 22 22
+     row 187: .. .. .. .. .. 92 92 92
+     row 188: .. .. .. .. .. 99 22 22
+     row 189: .. .. .. .. .. 29 92 29
+     row 190: .. .. .. .. .. 92 22 29
+  40 192 lines, (250,184): A^=00 BC/DE/HL kept IFF=1 GRPAC=0,192 ATRBYT=09 GRPHED=00 GX,GY=100,100
+     row 184: .. .. .. .. .. 92 29 92
+     row 185: .. .. .. .. .. 92 99 99
+     row 186: .. .. .. .. .. 29 29 29
+     row 187: .. .. .. .. .. 29 22 22
+     row 188: .. .. .. .. .. 92 92 92
+     row 189: .. .. .. .. .. 99 22 22
+     row 190: .. .. .. .. .. 29 92 29
+     row 191: .. .. .. .. .. 92 22 29
+  41 192 lines, Y 187: A^=00 BC/DE/HL kept IFF=1 GRPAC=18,187 ATRBYT=09 GRPHED=00 GX,GY=100,100
+     row 187: .. 92 29 92 92 .. .. ..
+     row 188: .. 99 99 29 29 .. .. ..
+     row 189: .. 29 29 22 22 .. .. ..
+     row 190: .. 92 92 92 99 .. .. ..
+     row 191: .. 22 22 29 92 .. .. ..
+     row 192: .. 29 92 22 29 .. .. ..
+     row 193: .. 92 99 99 22 .. .. ..
+     row 194: .. 22 29 29 99 .. .. ..
+  42 SCREEN 2: A^=00 BC/DE/HL kept IFF=1 GRPAC=18,20 ATRBYT=09 GRPHED=00 GX,GY=100,100
+  43 SCREEN 2 X 250: A^=00 BC/DE/HL kept IFF=1 GRPAC=0,28 ATRBYT=09 GRPHED=00 GX,GY=100,100
+  44 SCREEN 2 CR: A^=00 BC/DE/HL kept IFF=1 GRPAC=0,28 ATRBYT=0A GRPHED=00 GX,GY=100,100
+  45 SCREEN 3: A^=00 BC/DE/HL kept IFF=1 GRPAC=18,20 ATRBYT=09 GRPHED=00 GX,GY=100,100
+  46 SCREEN 4: A^=00 BC/DE/HL kept IFF=1 GRPAC=18,20 ATRBYT=09 GRPHED=00 GX,GY=100,100
