@@ -22,15 +22,15 @@ Shared facts: [the screen-modes page](../concepts/screen-modes.md).
   [P App. 1, main-ROM CLS]. Whether the sub-ROM entry tests Z, [A].
 - Out: none; all registers may change [P App. 1, SUB-ROM CLSSUB]. (The main-ROM CLS lists only
   AF, BC, DE [P App. 1].)
-- Interrupts on return: [A].
+- Interrupts on return: see Measured.
 
 **Behaviour.**
-- SCREEN 0-3: as MSX1 [CLS](../../bios/CLS.md) (spaces + cursor home + key line; SCREEN 2 / 3 fills)
-  [A].
-- SCREEN 4: as SCREEN 2 [A].
-- SCREEN 5-8: fills the active page with BAKCLR [A]; which page (ACPAGE or DPPAGE), how many lines
-  (192, 212, or 256), whether by a VDP command (and what it leaves in R#32-R#46 and S#2), [A].
-- TEXT 2: blink table cleared or not [A].
+- SCREEN 0 / 1: the name table := spaces, the cursor home, LINTTB rebuilt, and the function key line drawn if it is on.
+  SCREEN 2 / 3 / 4: the pattern (and colour) tables filled; the cursor cells stay [M C 0-4, 42].
+- SCREEN 5-8: fills 212 lines of the page ACPAGE from BAKCLR, whatever R#9 and LOGOPR say [M C 5-8, 27-33].
+- SCRMOD above 8: as SCREEN 5 [M C 44-49].
+- TEXT 2: 24 rows of 80 spaces ($0000-$077F); the blink table is left where it was looked at ($0800-$08EF, four
+  8-byte samples) [M C 34, 35].
 
 **Measured** [M] (the same on all three references; FORCLR $3A, BDRCLR $F9, BAKCLR as said; per case three 16-byte
 windows preset $5A -- the ones read are named below):
@@ -51,12 +51,24 @@ windows preset $5A -- the ones read are named below):
 - Interrupts: SCREEN 2-8 return with them ON from a DI entry [XC 9-20]. SCREEN 0 KEEPS the entry state: off from a
   DI entry [XC 5, 6], on from an EI entry [XC 33]; SCREEN 1 returns off from a DI entry [XC 7, 8] (EI entry not run).
 
+`C n` = [xsubcls2.asm](../../../probes/bios/spec/xsubcls2.asm) case n, the same on all three references but for one byte
+([evidence/AE_xsubcls2_msx2_decoded.out](../../../evidence/AE_xsubcls2_msx2_decoded.out)):
+- **The fill bytes** above hold for more colours: BAKCLR $0F / $4A give $FF / $EE in SCREEN 5 and 7; $04 / $08 / $4A give
+  $55 / $AA / $FF in SCREEN 6 [M C 18-26]. SCREEN 4 is filled as SCREEN 2 [M C 4, 13].
+- **The page** is ACPAGE; DPPAGE does not count [M C 27-30].
+- **SCRMOD 9, 10, 12 and $FF** fill as SCREEN 5 does, 256 pixels wide: in SCREEN 7 only the left half of each line
+  [M C 44-48]. With the VDP in SCREEN 2 the tables' starts and ends stay [M C 49].
+- **The tables** come from NAMBAS (not TXTNAM), GRPCGP and MLTCGP [M C 38-41]; the 80-column size starts at LINLEN 41
+  [M C 36, 37].
+- **Interrupts:** SCREEN 0 and 1 keep the entry state, SCREEN 2 and up return with them on [M C 0-17]. With the key line
+  on, a DI entry in SCREEN 0 comes back with interrupts on from the two MSX2s and off from the FS-A1WSX [M C 42].
+
 ## Differences from the reference
 
-C-BIOS's MSX2 / MSX2+ builds (the subject) clear the same areas and take the mode from SCRMOD too, but: SCREEN 5 / 7
-with BAKCLR $C5 fill $55 (the references $DD), SCREEN 6 fills $A2 / $51 for $06 / $C5 and $51 / $A2 / $F3 for $01 /
-$02 / $03 (the references $FF / $FF and $55 / $AA / $FF); in SCREEN 0 / 1 they return with interrupts ON; other
-A / F ([evidence/AE_xsubcls_msx2.out](../../../evidence/AE_xsubcls_msx2.out)).
+C-BIOS's MSX2 / MSX2+ builds (the subject, cbios/src/sub.asm and video.asm) give the same VRAM, cells and interrupt state in
+all 51 cases of xsubcls2 on all three rows ([evidence/AE_xsubcls2_msx2.out](../../../evidence/AE_xsubcls2_msx2.out); gated
+by `make msx2stage-acceptance`), following the MSX2s where the FS-A1WSX differs (case 42). A and F come back with other
+values; the call publishes all registers as changed.
 
 ## On the turbo R
 
@@ -70,17 +82,10 @@ line and the lines 192-255 of each page).
 
 | case | inputs | state | what it separates | HB-F900 | NMS 8250 | FS-A1WSX |
 |---|---|---|---|---|---|---|
-| IE | the page's base case (its first row) | entered once with DI, once with EI | **decided for SCREEN 0** (DI -> off [XC 5, 6], EI -> on [XC 33]: kept); SCREEN 1 and 2-8 from an EI entry still open (DI entry gives off / on) | kept (S0) | kept (S0) | kept (S0) |
 | CL-Z | Z set / clear, A and carry set independently | SCREEN 0 and 5 | Z gate present in the sub-ROM entry or not | ? | ? | ? |
-| CL-0..8 | FORCLR $3A, BAKCLR $C5, BDRCLR $F9 | SCRMOD 0..8, VDP in that mode, VRAM garbage | per-mode fill: what, where -- **0-3, 5-8 decided** [XC 5-26]; SCREEN 4 open. Mode from SCRMOD vs the copies **decided: SCRMOD** [XC 36] | ? | ? | ? |
-| CL-OOR | — | SCRMOD 9, $FF | out-of-range rule | ? | ? | ? |
 | CL-YJK | BAKCLR $C5 | SCRMOD 10, 11, 12, VDP in that mode where the machine has it | fill byte in the YJK modes vs out of range | ? | ? | ? |
 | CL-BUSY | SCREEN 5, 8 | a long VDP command running (S#2 CE = 1) at entry | waits vs overwrites | ? | ? | ? |
-| CL-AC | SCREEN 7 ACPAGE 1 / DPPAGE 0; SCREEN 5 ACPAGE 3 / DPPAGE 2 and 2 / 1 | — | clears ACPAGE vs DPPAGE vs page 0 | ? | ? | ? |
-| CL-LN | SCREEN 5, 8 | R#9 bit 7 set / clear (copy ≠ VDP) | 192 vs 212 vs 256 lines | ? | ? | ? |
-| CL-BK | SCREEN 5, 6, 7, 8 | BAKCLR $06, $C5 (measured [XC 13-20]), $00-$03 in SCREEN 6 (measured [XC 23-26]); $0F, $FF still open | fill byte: nibble doubled vs 2-bit packed vs whole byte -- decided per mode (Measured); $0F / $FF only confirm | ✓ | ✓ | ✓ |
 | CL-80 | SCREEN 0, LINL40 80 | blink table garbage | 1920 / 2160 cells cleared; blink table cleared or not | ? | ? | ? |
-| CL-TBL | SCREEN 0, 1 | after INITXT / INIT32: TXTNAM / T32NAM, NAMBAS and RG2SAV / R#2 set to three different addresses | table from the cell vs NAMBAS vs R#2 | ? | ? | ? |
 | CL-SPR | SCREEN 5 | sprite tables at $7400-$7FFF garbage | sprite / palette tables beyond line 212 kept | ? | ? | ? |
 | CL-CMD | SCREEN 8, LOGOPR 0 (IMP) and 3 (XOR) | R#32-R#46 garbage; bitmap garbage | command registers after; LOGOPR used (XOR leaves garbage-dependent bytes) or not | ? | ? | ? |
 | CL-PAL | each | palette non-default | untouched | ? | ? | ? |
@@ -93,4 +98,4 @@ line and the lines 192-255 of each page).
 
 ## Tests that cover it
 
-none yet
+`make msx2stage-acceptance` (xsubcls, xsubcls2).

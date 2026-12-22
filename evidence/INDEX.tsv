@@ -1361,6 +1361,8 @@ evidence/AE_xsubbox3_msx2_decoded.out	e49927bd0481	probes/bios/biosl_run.py	prob
 evidence/AE_xsubbox_msx2.out	f1cd2865493d	xsubbox_decode.py			inferred	cite:docs/msx2/sub/DOGRPH.md
 evidence/AE_xsubbvm_msx2.out	efa8eab42629	probes/bios/biosl_run.py	probes/bios/spec/xsubbvm.asm --row msx2all	Philips_NMS_8250,zerobas_CBIOS_MSX2_EU_DISK,Sony_HB-F900,zerobas_CBIOS_MSX2_JP_DISK,Panasonic_FS-A1WSX,zerobas_CBIOS_MSX2+_JP_DISK	stated	file
 evidence/AE_xsubbvm_msx2_decoded.out	efa8eab42629	probes/bios/biosl_run.py	probes/bios/spec/xsubbvm.asm --row msx2all	Philips_NMS_8250,zerobas_CBIOS_MSX2_EU_DISK,Sony_HB-F900,zerobas_CBIOS_MSX2_JP_DISK,Panasonic_FS-A1WSX,zerobas_CBIOS_MSX2+_JP_DISK	stated	file
+evidence/AE_xsubcls2_msx2.out		probes/bios/biosl_run.py	probes/bios/spec/xsubcls2.asm --row msx2all	Philips_NMS_8250,zerobas_CBIOS_MSX2_EU_DISK,Sony_HB-F900,zerobas_CBIOS_MSX2_JP_DISK,Panasonic_FS-A1WSX,zerobas_CBIOS_MSX2+_JP_DISK	stated	file
+evidence/AE_xsubcls2_msx2_decoded.out		probes/bios/biosl_run.py	probes/bios/spec/xsubcls2.asm --row msx2all	Philips_NMS_8250,zerobas_CBIOS_MSX2_EU_DISK,Sony_HB-F900,zerobas_CBIOS_MSX2_JP_DISK,Panasonic_FS-A1WSX,zerobas_CBIOS_MSX2+_JP_DISK	stated	file
 evidence/AE_xsubcls_msx2.out	16e514d6926b	xsubcls_decode.py			inferred	cite:docs/msx2/sub/CHGCLR.md
 evidence/AE_xsubcls_msx2_decoded.out	1e276fee348e	xsubcls_decode.py			inferred	cite:docs/msx2/sub/CHGCLR.md
 evidence/AE_xsubctx_msx2.out	90477b9012d5	evidence/xsubctx_decode.py			inferred	cite:docs/msx2/sub/CLRTXT.md
@@ -1376,8 +1378,8 @@ evidence/AE_xsubgc2_msx2_decoded.out	9de2035b5c21	evidence/xsubgc_decode.py			in
 evidence/AE_xsubgc_msx2.out	7ac427205af5	evidence/xsubgc_decode.py			inferred	cite:docs/msx2/sub/MAPXYC.md
 evidence/AE_xsubgpp2_msx2.out	83078fa54643	xsubgpp_decode.py			inferred	cite:docs/msx2/sub/GRPPRT.md
 evidence/AE_xsubgpp2_msx2_decoded.out	83078fa54643	xsubgpp_decode.py			inferred	cite:docs/msx2/sub/GRPPRT.md
-evidence/AE_xsubgpp3_msx2.out		probes/bios/biosl_run.py	probes/bios/spec/xsubgpp3.asm --row msx2all	Philips_NMS_8250,zerobas_CBIOS_MSX2_EU_DISK,Sony_HB-F900,zerobas_CBIOS_MSX2_JP_DISK,Panasonic_FS-A1WSX,zerobas_CBIOS_MSX2+_JP_DISK	stated	file
-evidence/AE_xsubgpp3_msx2_decoded.out		probes/bios/biosl_run.py	probes/bios/spec/xsubgpp3.asm --row msx2all	Philips_NMS_8250,zerobas_CBIOS_MSX2_EU_DISK,Sony_HB-F900,zerobas_CBIOS_MSX2_JP_DISK,Panasonic_FS-A1WSX,zerobas_CBIOS_MSX2+_JP_DISK	stated	file
+evidence/AE_xsubgpp3_msx2.out	f654b8a71749	probes/bios/biosl_run.py	probes/bios/spec/xsubgpp3.asm --row msx2all	Philips_NMS_8250,zerobas_CBIOS_MSX2_EU_DISK,Sony_HB-F900,zerobas_CBIOS_MSX2_JP_DISK,Panasonic_FS-A1WSX,zerobas_CBIOS_MSX2+_JP_DISK	stated	file
+evidence/AE_xsubgpp3_msx2_decoded.out	f654b8a71749	probes/bios/biosl_run.py	probes/bios/spec/xsubgpp3.asm --row msx2all	Philips_NMS_8250,zerobas_CBIOS_MSX2_EU_DISK,Sony_HB-F900,zerobas_CBIOS_MSX2_JP_DISK,Panasonic_FS-A1WSX,zerobas_CBIOS_MSX2+_JP_DISK	stated	file
 evidence/AE_xsubgpp_msx2.out	c400fdafa163	xsubgpp_decode.py			inferred	cite:docs/msx2/sub/GRPPRT.md
 evidence/AE_xsubknj_msx2.out	ac6566b633ed	xsubknj_decode.py			inferred	cite:docs/msx2/sub/KNJPRT.md
 evidence/AE_xsubkyk2_msx2.out	9fa725e10924	evidence/xsubkyk_decode.py			inferred	cite:docs/msx2/sub/KYKLOK.md
@@ -5014,6 +5016,7 @@ evidence/xsubbox2_decode.py	646dd164f0ce				n/a
 evidence/xsubbox3_decode.py	e49927bd0481				n/a	
 evidence/xsubbox_decode.py	f1cd2865493d				n/a	
 evidence/xsubbvm_decode.py	efa8eab42629				n/a	
+evidence/xsubcls2_decode.py					n/a	
 evidence/xsubcls_decode.py	16e514d6926b				n/a	
 evidence/xsubctx_decode.py	90477b9012d5				n/a	
 evidence/xsubdln_decode.py	3af15e78ca73				n/a	
@@ -5022,7 +5025,7 @@ evidence/xsubfnk_decode.py	b6c652b30c4f				n/a
 evidence/xsubgc2_decode.py	9de2035b5c21				n/a	
 evidence/xsubgc_decode.py	7ac427205af5				n/a	
 evidence/xsubgpp2_decode.py	83078fa54643				n/a	
-evidence/xsubgpp3_decode.py					n/a	
+evidence/xsubgpp3_decode.py	f654b8a71749				n/a	
 evidence/xsubgpp_decode.py	c400fdafa163				n/a	
 evidence/xsubknj_decode.py	ac6566b633ed				n/a	
 evidence/xsubkyk_decode.py	9fa725e10924				n/a	

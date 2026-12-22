@@ -162,6 +162,10 @@ ALLOW = {
     "xsubscan": {
         0xC1C4: (0x55, "F after sub-ROM SCANR with DE $FFFF: scratch (docs/msx2/sub/SCANR.md)"),
     },
+    "xsubcls2": {
+        0xCA84: (0x01, "interrupts after sub-ROM CLS from a DI entry with the key line on: on with the MSX2s, off "
+                       "with the FS-A1WSX (docs/msx2/sub/CLS.md)"),
+    },
     # docs/msx2/sub/DSPFNK.md: A and F after the text-mode cases. The handbook publishes the call's registers as
     # all destroyed, so what the references leave there is not a contract; C-BIOS's own value is pinned.
     "xsubfnk": {
