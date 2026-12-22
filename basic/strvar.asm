@@ -1,104 +1,27 @@
 ; Copyright (c) 2026 Joost Yervante Damad
 ; SPDX-License-Identifier: BSD-2-Clause
 
-; strvar.asm -- the string-VALUE layer and string-operand dispatcher (own-design; see
-; PROVENANCE.md). Besides str_eval / str_eval_one / str_eval_ix, the file holds the
-; MKI$ / MKS$ / MKD$ builders (str_mkf), INPUT$ (str_inputd), DSKI$ (str_dski), and
-; two small routines, relink and trace_line.
+; strvar.asm -- the evaluator's string operands: a literal, a string variable or element,
+; INPUT$ (str_inputd), MKI$ / MKS$ / MKD$ (str_mkf) and DSKI$ (str_dski); also the two small
+; routines relink and trace_line.
 ;
-; The string-operand dispatcher: given a cursor, decide whether what it points at
-; is a string operand at all, and if so leave STRPTR on its [len][bytes]
-; descriptor. `str_eval_one` is the one-term half; `str_eval` chains
-; `str_concat_tail` so `+` terms append. Both DECLINE (CF clear) on a numeric
-; operand, and every caller keeps its own `jr c` / `jr nc` at the site.
-; The dispatch routes INKEY$ / STRING$ / INPUT$ / MKI$ / SPRITE$ / FN...$ / a
-; parenthesised subexpression / a `$` array element.
-;
-; A string VALUE is represented by a [len:1][bytes...] descriptor; STRPTR points
-; at it and VALTYP=1 flags "the current operand is a string". The variable store
-; (basic/vars.asm: str_find/str_get_key/str_set_key over STRTAB) holds the live
-; values; STRSCR is scratch for a literal lifted out of the token stream.
+; A string value is a [length][pointer] descriptor: STRPTR points at it and FACTYP is 3.
+; The variables are in basic/vars.asm, the string space in sub/strheap.asm.
 ;
 ; Clean-room: original code. String *semantics* are from the public MSX-BASIC
 ; language reference; the descriptor + store layout are zerobas' own design (the
 ; reference's heap layout is not reproduced -- ours is in sub/strheap.asm and is
 ; not a copy of it). No disassembly.
 
-; --- str_eval / str_eval_one: evaluate a string operand at (HL) -> descriptor -
-; str_eval_one evaluates ONE string operand: a '"'-quoted literal or a `$`-suffixed
-; variable name (the caller has already established it IS a string operand, e.g. via a
-; leading '"' or var_str_type).
-; out: STRPTR -> a [len][bytes] descriptor, VALTYP = 1, HL advanced past the operand.
-;      CF set on success; CF clear (and VALTYP untouched) if the operand is not a
-;      recognised string form (caller treats as error). Clobbers A, BC, DE, HL.
-;
-; str_eval is the public entry every caller uses: it folds any trailing `+ operand`
-; terms via str_concat_tail (basic/str-engine.asm, low region), so `A$+B$+C$` works
-; in every string context.
-; --- str_eval_ix: evaluate the string expression at the IX cursor -------------
-; Replaces the `push ix / pop hl / call str_eval` sequence at its callers.
-;
-; It is a tail jump, which makes it frame-neutral: `call str_eval_ix` pushes the
-; return to the site; the `jr` pushes nothing; `str_eval`'s own `ret` returns to the
-; site. The stack depth at `str_eval` is identical to the open-coded form, which
-; matters because `str_eval` declines (CF clear) as well as succeeding, and every
-; caller keeps its own `jr c` / `jr nc` at the site. An extra `call` here would
-; return one frame too shallow and the decline would stop declining.
-;   out: HL = advanced cursor, CF/STRPTR exactly as `str_eval` leaves them.
-str_eval_ix:
+; --- the string operands of ev_f (basic/expr.asm) -----------------------------
+; Each arm is entered with HL (and IX) on its token and leaves through str_eval_ok with
+; HL past the operand and STRPTR -> its descriptor. Clobbers A, BC, DE, HL.
+ev_f_lit:                                   ; a literal
                 push    ix
-                pop     hl                  ; HL = cursor
-                jr      str_eval            ; tail: CF, HL and STRPTR go to our caller
-
-str_eval:
-                call    str_eval_one
-                ret     nc                  ; not a string operand -> propagate
-                jp      str_concat_tail     ; low region: the `+ operand` terms
-str_eval_one:
-                ld      a,(hl)
-                ; A name goes straight to the `$` test: it is the commonest operand
-                ; (every numeric variable comes through here first).
-                cp      'Z'+1
-                jr      nc,seo_chain
-                cp      'A'
-                jr      nc,seo_name
-seo_chain:
-                cp      '"'
-                jp      z,str_eval_lit      ; in the low region (str-engine.asm), out of jr range
-                cp      '('                 ; a parenthesised STRING subexpression
-                jr      z,str_eval_paren    ; `(A$)`, `("Z")`, `(A$+"Z")`, `((A$))`
-                cp      INPUT_TOKEN         ; INPUT$(...) ? -> $85 ('INPUT') then '$'
-                jp      z,str_eval_maybe_inputd
-                cp      PEEK_PREFIX         ; $FF + selector -> a function token; MKI$ ?
-                jr      z,str_eval_maybe_mki
-                cp      STRING_TOKEN        ; $E3 -> STRING$(n,c) (single-byte reserved word)
-                jp      z,str_fn_string
-                cp      INKEY_TOKEN         ; $EC -> INKEY$ (no args; single-byte reserved word)
-                jp      z,str_fn_inkey
-                cp      DSKI_TOKEN          ; $EA -> DSKI$(d,s) (single-byte, value "")
-                jp      z,str_dski
-                cp      FN_TOKEN            ; $DE -> FN<name>$[(args)]
-                jp      z,str_ev_fn         ; declines a numeric FN, as
-                                            ; str_eval_paren declines `(A+1)`
-    IF G7_RESIDENT
-                cp      SPRITE_TOKEN        ; $C7 -> SPRITE$(n) (the `$` is
-                jp      z,ev_f_sprite       ; separate ASCII after the token)
-    ENDIF
-                cp      USR_TOKEN           ; a USR is a string iff its
-                jp      z,str_usr           ; routine leaves VALTYP 3 -- run it here
-                cp      PLUS_TOKEN          ; unary plus on a STRING is the
-                jp      z,str_eval_plus     ; identity on both references (`B$=+A$`
-                                            ; reads `X`, not Type mismatch). Last in
-                                            ; the chain: `+` is rare. Body is in the
-                                            ; low region.
-                call    is_letter           ; a `$`-suffixed variable?
-                jr      nc,str_eval_no
-seo_name:
-                call    var_str_type        ; A=1 / CF set iff a string name
-                jr      nc,str_eval_no      ; numeric name -> not a string operand
-                ; string variable: key it and point STRPTR at its stored value.
-                call    var_name_key        ; BC = key, HL past name + `$`
-seo_keyed:                                  ; keyed entry (also used by cl_opnd_lo)
+                pop     hl
+                jp      str_eval_lit        ; in the low region (str-engine.asm)
+; a string name, keyed by ev_f_name: BC = key, HL past the name
+ev_f_svar:
                 ld      a,(hl)
                 cp      '('
                 jp      z,str_eval_arr      ; string array-element rvalue (basic/arrays.asm;
@@ -113,74 +36,16 @@ seo_keyed:                                  ; keyed entry (also used by cl_opnd_
                 call    str_get_key         ; HL -> [len][ptr] descriptor
                 ld      (STRPTR),hl
                 pop     hl
-; str_eval_ok -- every string arm's success exit (A = 1, CF set). The variable arm
-; above falls into it.
+; str_eval_ok -- every string arm's exit: the operand is a string, IX past it.
 str_eval_ok:
-                ld      a,1
-                scf
-                ret
-; str_eval_lit (zero-copy literal-lift into RVDESC) is in the low region
-; (basic/str-engine.asm); str_eval_one reaches it by the jp above.
-; --- str_eval_paren: `( <string expression> )` -------------------------------
-; Spec docs/spec-basic-strparen.md, measured in
-; docs/strparen-msx1-characterization.md: `(A$)` is ordinary on both references.
-;
-; The `ret nc` is the whole design, not an error path. zerobas has a numeric `eval`
-; and a string `str_eval` and picks between them by peeking at the first byte; the
-; reference has one type-polymorphic evaluator. A leading `(` is the one operand
-; shape a peek cannot classify -- `(A$)` is a string and `(A+1)` is not, and only
-; evaluating the inside can say which. So this routine is TRIED and leaves no trace
-; when it declines: on anything that is not a string it restores HL and returns CF
-; clear, exactly as `str_eval_no` does, and the caller falls through to the numeric
-; path. That is what lets `basic/print.asm`'s item loop and `ev_rel` offer the
-; string path first without committing to it.
-;
-; The recursion is `str_eval`, not `str_eval_one`, so the `+` tail
-; (`str_concat_tail`) belongs inside the parentheses: `(A$+"Z")` works, and
-; `((A$))` falls out because the inner call re-enters here.
-; Stack cost per nesting level is 6 B: `push hl`, the call into str_eval and
-; str_eval's call of str_eval_one. ev_rel offers every operand to this probe before
-; the statement's first stk_guard has run, so each level asks stk_room first, through
-; sep_eval (basic/main.asm), and with no room Out of memory is raised. (Measured on the
-; VG-8020: ERR 7 for 40 nested parentheses with little stack left.)
-;
-; A `(` here is unambiguously a subexpression, never a subscript: `A$(1)` reaches
-; the variable arm via `is_letter`, which consumes the name first and only then
-; looks for `(`.
-;
-;   in:  HL -> the '('
-;   out: CF set  -> STRPTR = the value, HL past the ')'
-;        CF clear-> HL RESTORED to the '(', nothing else touched
-; Evidence: evidence/deepexpr_run.out.
-str_eval_paren:
-                push    hl                  ; the '(' -- restored if we decline
-                inc     hl
-                call    sep_eval            ; full string expression, `+` tail and all
-                                            ; (str_eval behind stk_room)
-                jr      nc,sep_decline      ; not a string inside -> hand it back
-                call    skip_spaces
-                cp      ')'
-                jr      nz,sep_decline      ; `(A$` unterminated -> decline, and the
-                                            ; caller's numeric path raises its own
-                                            ; Syntax error at the same cursor
-                inc     hl                  ; past the ')'
-                pop     af                  ; discard the saved cursor (keep HL)
-                scf
-                ret
-sep_decline:
-                ; No test row pins this restore: every current caller of `str_eval`
-                ; that falls back saves and restores its own operand start, or raises
-                ; regardless. It is kept because it costs nothing and makes the
-                ; contract above ("HL RESTORED to the '('") true for a future caller
-                ; that re-parses from HL.
-                pop     hl                  ; put the cursor back on the '('
-                ; fall through into str_eval_no
-str_eval_no:
-                or      a                   ; CF clear -> not a string operand
+                push    hl
+                pop     ix
+                ld      a,3
+                ld      (FACTYP),a
                 ret
 
 ; --- INPUT$(n[,[#]f]): read EXACTLY n raw bytes as a string ---------------------
-; Reached from str_eval when the operand is the INPUT token ($85). "INPUT$" crunches
+; Reached from ev_f when the operand is the INPUT token ($85). "INPUT$" crunches
 ; to INPUT ($85) + '$' ($24), not a dedicated token (oracle: VG-8020 + zerobas both
 ; emit $85 $24). The form without a channel reads the keyboard.
 ; Unlike INPUT#/LINE INPUT#, INPUT$ does no delimiter handling -- it takes n bytes
@@ -192,22 +57,10 @@ str_eval_no:
 ; on the stack too. The count is not a RAM cell, because INPUT$ can nest inside its
 ; own channel expression (`INPUT$(3,#VAL(INPUT$(1)))`). CF-3300-validated.
 ; --- MKI$(n): pack a 16-bit integer into a 2-byte little-endian string -----------
-; Reached from str_eval on a $FF function token. "MKI$" crunches to $FF $AE (oracle-
-; locked). MKI$(n) returns the 2-byte string [lo][hi] of n; the inverse is CVI
+; MKI$(n) returns the 2-byte string [lo][hi] of n; the inverse is CVI
 ; (basic/expr.asm). The numeric arg uses `eval` (saves/restores IX); the 2-byte
 ; result fills the STRSCR [len][bytes] descriptor (binary-safe: len-prefixed, so a
 ; $00 byte is fine). HL is guarded across the STRSCR write. CF-3300-validated.
-str_eval_maybe_mki:
-                inc     hl                  ; tentatively past $FF
-                ld      a,(hl)
-                cp      MKI_TOKEN           ; $AE -> MKI$  (2 bytes, integer)
-                jr      z,str_mki
-                cp      MKS_TOKEN           ; $AF -> MKS$  (4 bytes, single)
-                jr      z,str_mks
-                cp      MKD_TOKEN           ; $B0 -> MKD$  (8 bytes, double)
-                jr      z,str_mkd
-                jp      str_func_ff         ; CHR$/STR$/LEFT$/RIGHT$/MID$ (HL on selector)
-
 ; --- MKI$ / MKS$ / MKD$: the value's STORED BYTES, as a string ---------------
 ; docs/spec-basic-mksd.md. One body, parameterised by C = the byte count, because
 ; the three verbs differ only in how many bytes and what the argument is coerced to.
@@ -228,7 +81,7 @@ str_mkd:        ld      c,8
 str_mkf:
                 call    inc_skip_paren     ; past the name AND any spaces before '('
                                             ; (both references accept `LEFT$ ("AB",1)`)
-                jr      nz,str_eval_no
+                jp      nz,ev_f_empty
                 inc     hl
                 push    bc                  ; C (the width) across the argument eval
                 call    eval                ; DE = n if int; FAC/FACTYP otherwise
@@ -236,8 +89,7 @@ str_mkf:
                 ld      a,(hl)
                 cp      ')'
                 ; Anything but `)` here is `Syntax error` on the CF-3300 (`MKI$(1,1)`
-                ; reads (2, 20) there); str_eval_no would re-drive the whole thing
-                ; numerically and fail on the type instead.
+                ; reads (2, 20) there); not a type error.
                 ; Evidence: evidence/t6enum_b3.out.
                 jp      nz,stmt_error
                 inc     hl                  ; HL past ')'
@@ -249,7 +101,7 @@ str_mkf:
                 ; and leaves by the function exit, which drops the word under its call
                 ; frame and returns to the next one, with DAC+2 = the descriptor, VALTYP 3.
                 ; Unclaimed the cell is a bare `ret` and takes the word the exit would have
-                ; dropped: mkf_none, so a diskless zerobas declines with Illegal function
+                ; dropped: mkf_none, so a diskless zerobas raises Illegal function
                 ; call, as the reference does.
                 ; Evidence: docs/archive/disk/disk-basic-hooks.md, "The three exits", "A string result".
                 ld      a,(FACTYP)
@@ -294,13 +146,10 @@ str_eval_maybe_inputd:
                 inc     hl                  ; tentatively past the INPUT token
                 ld      a,(hl)
                 cp      '$'
-                jr      z,str_inputd
-                dec     hl                  ; not INPUT$ -> restore, not a string operand
-                jr      str_eval_no
-str_inputd:
+                jp      nz,ev_f_empty       ; INPUT alone: Syntax error
                 call    inc_skip_paren     ; past the name AND any spaces before '('
                                             ; (both references accept `LEFT$ ("AB",1)`)
-                jr      nz,str_eval_no
+                jp      nz,ev_f_empty
                 inc     hl
                 ; The count is a BYTE argument, typed at the eval -- a string is 13,
                 ; 70000 is 6, 256 / -1 are 5, all before the channel is looked at
@@ -317,7 +166,7 @@ str_inputd:
                 ; vector, so the console form points that vector at the keyboard and
                 ; joins at sid_read. No channel, so no fch_check or fch_select.
                 cp      ')'
-                jr      nz,sid_no
+                jp      nz,sid_no
                 inc     hl                  ; HL past ')'
                 push    hl                  ; guard the eval cursor; str_pub_ok pops
                 ld      hl,chget_getbyte
@@ -335,11 +184,11 @@ sid_fnum:
                 call    eval                ; DE = channel f; HL advanced
                 ld      a,(hl)
                 cp      ')'
-                jr      nz,sid_no
+                jp      nz,sid_no
                 inc     hl                  ; HL past ')'
                 call    fch_check           ; 5 / 59 / 52 for a bad channel. We are
                                             ; already past the ')', so this is a
-                                            ; raise, not a parse-level decline
+                                            ; raise, not a Syntax error
                 push    hl                  ; guard the eval cursor (fch_select + CALSLT)
                 ; Classify the channel BEFORE fch_select: a not-open (or device) slot
                 ; must not be selected (see fch_mode_class's header). Measured
@@ -405,11 +254,7 @@ sidr_lp:
                 inc     hl
                 djnz    sidr_lp
                 jp      sfi_done            ; pop the cursor, then str_eval_ok
-; sid_no: a decline after the count -- drop [n], then str_eval_no's exact exit
-; (A = the character, HL = the cursor; DE is dead on a decline).
-sid_no:
-                pop     de
-                jp      str_eval_no
+sid_no          equ     ev_f_empty          ; anything else after the count: Syntax error
 ; sidr_done: the STRSCR loop's tail, used by read_into_strscr's `ris_done` alias
 ; (basic/files.asm, INPUT # / LINE INPUT #).
 sidr_done:

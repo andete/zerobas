@@ -406,8 +406,7 @@ ev_f_arr:
 ; A string element is a 3-byte descriptor, stored like a string variable's. What is
 ; here is the glue at the two dispatch sites, reached from page-1 call sites through a
 ; `$`-name-followed-by-`(` peek (interp.asm's ex_let_str, basic/strvar.asm's
-; str_eval_one), both built on
-; ary_op0_resolve.
+; ev_f_svar), both built on ary_op0_resolve.
 ; =============================================================================
 
 ; --- ary_op0_resolve: BC=key, A=type, HL=cursor at '(' -> resolves an ------
@@ -452,12 +451,7 @@ ex_let_arr_str:
                 call    skip_eq             ; skip_spaces + cp EQ_TOKEN
                 jp      nz,elas_err
                 call    str_eval_next       ; past '=', STRPTR -> RHS
-                                            ; descriptor, HL advanced, CF=ok
-                jp      nc,elas_typecheck   ; not a string operand: a valid NUMERIC RHS
-                                            ; is Type mismatch, junk stays syntax
-                                            ; error (basic/missing.asm); [OFFSET] is
-                                            ; still on the stack and elas_typecheck
-                                            ; pops it
+                                            ; descriptor, HL advanced
                 call    ary_apply_offset_hl_sub ; pops [OFFSET]; HL=cursor
                                             ; PRESERVED (str_eval's own advance),
                                             ; DE = the CORRECTED elem_addr
@@ -469,52 +463,12 @@ ex_let_arr_str:
 ; elas_err lives in basic/vars.asm (page 1), reached via `jp` above (out of `jr` range); it
 ; discards exactly one stack word ([OFFSET]).
 
-; --- str_eval_arr: string array-element rvalue  S$(i[,j...]) ---------------
-; BC=key, HL=cursor at '(' on entry (reached from str_eval_one, basic/
-; strvar.asm, right after var_name_key; a `$` name followed by '(' is a
-; subscript: str_eval_one's variable case is reached only for a plain `$` name,
-; never a string function token). Resolves via ary_op0_resolve (type=1,
-; auto-dim on read), then sets STRPTR = elem_addr directly and joins
-; str_eval_ok: the element already is a valid [len][bytes] descriptor, so every
-; string consumer reads it in place (zero-copy, as an in-place STRTAB
-; descriptor). A subscript error raises inside ary_op0_resolve.
+; --- str_eval_arr: a string array element as an operand ---------------------
+; BC = key, HL = the cursor at `(` (from ev_f_svar, basic/strvar.asm). STRPTR := the element,
+; which is a descriptor already: every consumer reads it in place. A subscript error
+; raises inside ary_op0_resolve.
 str_eval_arr:
                 ld      a,DEFTBL_STR
                 call    ary_op0_resolve     ; HL=cursor, DE=elem_addr
                 ld      (STRPTR),de
                 jp      str_eval_ok
-
-; =============================================================================
-; DEFSTR/numeric type boundary (docs/spec-basic-deftbl-strcode.md §4)
-; =============================================================================
-; A DEFtbl code (namespace P: 2/3/4/8, sysvars.inc DEFTBL_STR) and a variable-
-; chain type code (namespace C: 2/4/8 numeric, 1 string) are different
-; alphabets that overlap on the numeric values. Passing a P code into a C
-; position unchecked works only while P's string code equals C's (both 1).
-; The checked crossing below: a STRING default is not a numeric type, and
-; reaching it with one is ERR 13, as both references answer (spec §3).
-;
-; Sited in the low region because its caller is in page 1 (the two are co-mapped
-; slot-0 pages, so a leaf like this moves between them freely and an ordinary
-; in-slot `call` reaches it).
-;
-; Raising from here is depth-independent: fre_abort_low resets SP from SAVSTK as
-; its first act (interp.asm ra_abort), so a caller with its text cursor still
-; pushed is safe. Same contract ex_for's `jp z,type_mismatch_error` relies on.
-;
-; Clobbers A and flags ONLY. BC/DE/HL survive, which ev_f_var needs (HL = the
-; advanced cursor).
-
-; --- check_vartype_num: (VARTYPE) must not be a string default ---------------
-; For ev_f_var (basic/expr.asm), a variable read in a NUMERIC context. Called
-; before the `cp '('` dispatch, so one check covers the scalar road and the
-; array-element road (ev_f_arr). It reads (VARTYPE) itself rather than taking
-; A, so page 1 pays 3 bytes for the guard instead of 6. var_name_key writes
-; DEFTBL_STR for a `$` name, so `B=1+A$` is Type mismatch rather than a silent
-; read of the numeric `A`.
-check_vartype_num:
-                ld      a,(VARTYPE)         ; var_name_key's resolved type
-                cp      DEFTBL_STR
-                jp      z,type_mismatch_error   ; ERR 13 -- a string default is not
-                                                ; a numeric type (both references)
-                ret

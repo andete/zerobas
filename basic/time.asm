@@ -38,7 +38,7 @@
 ; Entry: HL -> the TIME token (exec_stmt dispatched on it without consuming it,
 ; the VDP/BASE convention). Same shape as g8_assign minus the parenthesised
 ; index, with both error checks: the explicit end-of-statement test that
-; yields ERR 24, and str_eval_one's ERR 13 on a string operand.
+; yields ERR 24, and eval's ERR 13 on a string operand.
 ;
 ; ERR 24 ("Missing operand") is raised here on purpose: a bare `A=` or
 ; `POKE 100,` is accepted elsewhere where the reference says "Missing
@@ -52,8 +52,6 @@ ex_time_assign:
                 jr      z,tm_err24          ; `TIME=` at end of line -> Missing operand
                 cp      ':'
                 jr      z,tm_err24          ; `TIME=:PRINT 1` -> likewise
-                call    str_eval_one        ; CF=1 -> a STRING operand, HL past it
-                jr      c,tm_err13          ; `TIME="A"` -> Type mismatch
                 call    eval_addr           ; DE = value in the ADDRESS domain
                 ; --- the store, guarded --------------------------------------
                 ; `ld (JIFFY),de` is two byte writes and the timer ISR ticks
@@ -70,9 +68,6 @@ tm_err2:
                 ld      a,2                 ; Syntax error   (trappable, not stmt_error:
                 db      $01                 ; a program can ON ERROR its own bad TIME);
                                             ; ld bc,nn: steps over the next 2-byte load
-tm_err13:
-                ld      a,13                ; Type mismatch
-                db      $01                 ; ld bc,nn: steps over the next 2-byte load
 tm_err24:
                 ld      a,24                ; Missing operand
 tm_raise:

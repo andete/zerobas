@@ -32,7 +32,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 sys.path.insert(0, HERE)
 
-from msxtest import MAIN_BASE, Machine, assemble_main, carry  # noqa: E402
+from msxtest import MAIN_BASE, Machine, assemble_main  # noqa: E402
 
 ROM = tp("zb_strfn.rom")
 SYM = tp("zb_strfn.sym")
@@ -165,19 +165,19 @@ def run():
     def ck_str(label, res, want):
         nonlocal fails
         cpu, dlen, dbytes = res
-        ok = carry(cpu) and dbytes == want and dlen == len(want)
+        ok = m.raised == 0 and dbytes == want and dlen == len(want)
         fails += not ok
         print(f"{'PASS' if ok else 'FAIL'}  {label} = {dbytes!r} "
-              f"(want {want!r}) CF={int(carry(cpu))}")
+              f"(want {want!r}) ERR={m.raised}")
 
     def ck_str_err(label, res):
-        """A malformed/erroring string call -> CF clear (str_eval_no)."""
+        """A malformed or erroring string call raises."""
         nonlocal fails
         cpu, dlen, dbytes = res
-        ok = not carry(cpu)
+        ok = m.raised != 0
         fails += not ok
-        print(f"{'PASS' if ok else 'FAIL'}  {label} -> CF clear (rejected) "
-              f"CF={int(carry(cpu))}")
+        print(f"{'PASS' if ok else 'FAIL'}  {label} raises: "
+              f"ERR={m.raised}")
 
     print(f"# STRMAX = {STRMAX}")
 

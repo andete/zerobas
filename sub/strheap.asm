@@ -74,7 +74,7 @@ strheap_engine:
 she_dispatch:
                 ; Jump table on SH_OP. No handler reads HL / DE / BC on entry (each
                 ; loads its arguments from the block), so clobbering them is free.
-                ; Main writes ops 0..19 only; there is no range check.
+                ; Main writes ops 0..18 only; there is no range check.
                 push    hl
                 pop     iy                  ; IY = the parameter block (sh_go's HL)
                 ld      a,(iy+SHB_OP)
@@ -88,7 +88,7 @@ she_dispatch:
                 ld      h,(hl)
                 ld      l,a
                 ; HL = she_table[op]
-                ; z80flow: table she_table 20
+                ; z80flow: table she_table 19
                 jp      (hl)
 she_table:
                 dw      she_alloc           ; 0  ALLOC
@@ -101,7 +101,7 @@ she_table:
                 dw      sh_oct_build        ; 7  OCT$
                 dw      sh_fill             ; 8  FILL (STRING$ / SPACE$ / CHR$)
                 dw      sh_mid_store        ; 9  MID$()= (sets SH_ERR: 0 ok / 3 range)
-                dw      she_cmp_op          ; 10 CMP
+                dw      sh_val_scr          ; 10 VAL-parse the STRSCR field
                 dw      she_instr_op        ; 11 INSTR
                 dw      sh_var_store        ; 12 VAR_STORE
                 dw      sh_val_parse        ; 13 VAL
@@ -111,7 +111,6 @@ she_table:
                 dw      sh_ctl_reset        ; 16 derive the pool's top
                 dw      sh_free_vars        ; 17 FRE(n): free variable space
                 dw      sh_chan_addr        ; 18 file-channel block address
-                dw      sh_val_scr          ; 19 VAL-parse the STRSCR field
     ENDIF
 ; --- the parameter block -----------------------------------------------------
 ; basic/str-engine.asm's `sh_go` pushes BC, DE, HL and then a word whose high
@@ -122,8 +121,7 @@ she_table:
 ;   +2 SRC in / PTR out (HL)         +4 DEST / PTR2 / FILLBYTE (DE)
 ;   +6 NUM / P (BC)                  +8 sh_go's return address
 ;   +10 START, +11 COUNT (pushed by the caller before `call sh_go`: op 9)
-; VAL (ops 13 / 19) puts its int result at +4 and its type at +6, and CMP (op
-; 10) its relation bits in the ERR slot.
+; VAL (ops 13 / 10) puts its int result at +4 and its type at +6.
 ; IY is the block: heap_alloc saves it around its own frame, INSTR around b$.
 SHB_LEN         equ     0
 SHB_OP          equ     1
@@ -156,19 +154,6 @@ she_instr_op:
                 call    sh_instr_search     ; HL = the position
                 pop     iy
                 jr      she_put0            ; SH_PTR = HL, SH_ERR = 0
-she_cmp_op:
-                call    she_dest
-                ex      de,hl               ; DE = rhs
-                call    she_src             ; HL = lhs
-                call    sh_cmp_bits
-                ld      (iy+SHB_ERR),a      ; A = relation bits 1/2/4
-                ; Both operands are consumed (the answer is a number). Pop the right
-                ; (newer) then the left, each only if it is on top, so
-                ; `X=(MID$(A$,1)="X")+...` does not hold two temps per compare.
-                call    she_dest
-                call    sh_pop_top
-                call    she_src
-                jp      sh_pop_top
 ; she_seterr_ret: the shared `ld (iy+SHB_ERR),a / ret` tail; jump here.
 she_seterr_ret:
                 ld      (iy+SHB_ERR),a
@@ -1522,79 +1507,6 @@ smd_range:
 smd_ser:
                 jp      she_seterr_ret
 
-; --- sh_cmp_bits: op=10 handler -- the unsigned string comparator ------------
-; (reached from basic/str-engine.asm str_cmp_bits).
-; in: HL = lhs descriptor, DE = rhs descriptor. out: A = 1 (lhs<rhs) / 2 (equal)
-; / 4 (lhs>rhs), the encoding ev_rel_str intersects with its requested-bits mask.
-; Compares bytes by raw unsigned value; at the first differing byte the smaller
-; one's string is less; if all shared bytes match, the shorter string is less;
-; same length and all bytes equal -> equal. Clobbers A, B, C, D, E, H, L.
-sh_cmp_bits:
-                ld      a,(hl)              ; A = lhslen
-                ld      b,a                 ; B = lhslen (temp, for the tie-break)
-                ld      a,(de)              ; A = rhslen
-                cp      b
-                jr      z,scmp_tb_eq
-                jr      c,scmp_tb_gt        ; rhslen < lhslen -> lhs > rhs
-                ld      a,1                 ; rhslen > lhslen -> lhs < rhs
-                jr      scmp_tb_push
-scmp_tb_eq:
-                ld      a,2
-                jr      scmp_tb_push
-scmp_tb_gt:
-                ld      a,4
-scmp_tb_push:
-                push    af                  ; stash the tie-break bit
-                ld      a,(de)              ; A = rhslen
-                ld      c,a
-                ld      b,0                 ; BC = rhslen
-                ld      a,(hl)              ; A = lhslen
-                cp      c
-                jr      nc,scmp_minlen_c    ; lhslen >= rhslen -> min = rhslen(C)
-                ld      c,a                 ; else min = lhslen
-scmp_minlen_c:
-                ; C = minlen. Resolve both bodies (dereference [len][ptr]);
-                ; BC = minlen survives below.
-                inc     hl
-                ld      a,(hl)              ; lhs ptr-lo
-                inc     hl
-                ld      h,(hl)              ; lhs ptr-hi
-                ld      l,a                 ; HL = lhs body
-                ex      de,hl               ; DE = lhs body, HL = rhs desc
-                inc     hl
-                ld      a,(hl)              ; rhs ptr-lo
-                inc     hl
-                ld      h,(hl)              ; rhs ptr-hi
-                ld      l,a                 ; HL = rhs body
-                ex      de,hl               ; HL = lhs body, DE = rhs body
-                ld      a,c
-                or      a
-                jr      z,scmp_tie          ; minlen 0 -> nothing to compare
-scmp_loop:
-                ld      a,(de)              ; A = rhsbyte
-                cp      (hl)                ; vs lhsbyte (raw unsigned compare)
-                jr      z,scmp_eqbyte
-                jr      c,scmp_gt           ; rhsbyte < lhsbyte -> lhs > rhs
-                jr      scmp_lt             ; rhsbyte > lhsbyte -> lhs < rhs
-scmp_eqbyte:
-                inc     hl
-                inc     de
-                dec     bc
-                ld      a,b
-                or      c
-                jr      nz,scmp_loop
-scmp_tie:
-                pop     af                  ; A = the stashed tie-break bit
-                ret
-scmp_gt:
-                pop     af
-                ld      a,4
-                ret
-scmp_lt:
-                pop     af
-                ld      a,1
-                ret
-
 ; --- sh_instr_search: op=11 handler -- the INSTR search body ----------------
 ; (reached from basic/str-engine.asm instr_search, after a$/b$/p are parsed
 ; and snapshotted).
@@ -1742,7 +1654,7 @@ svs_put:                                    ; A = the length, DE = the body
 ; at (STRPTR)). Parses the leading number of (STRPTR)'s body: an integer ->
 ; SH_PTR (0 if no digits), anything else through tk_float, and `&H`/`&O`/`&B`
 ; literals, which can set SH_ERR. Clobbers A,B,C,D,E,H,L.
-; --- sh_val_scr: op=19 -- the same parse over STRSCR's field ------------------
+; --- sh_val_scr: op=10 -- the same parse over STRSCR's field ------------------
 ; INPUT's numeric targets (console and INPUT #) read the typed / file field into
 ; STRSCR = [len][bytes] and need VAL's reading of it. The field is not a string
 ; descriptor, so this entry decodes [len][bytes] itself and joins the body below.

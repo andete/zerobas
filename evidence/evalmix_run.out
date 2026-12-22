@@ -1,0 +1,518 @@
+# command: python3 -u probes/basic/basic_probe_evalmix.py Philips_VG_8020
+== Philips_VG_8020
+PRINT	"A"+1	E 13
+PRINT	1+"A"	E 13
+PRINT	"A"-1	E 13
+PRINT	"A"*1	E 13
+PRINT	1*"A"	E 13
+PRINT	"A"^2	E 13
+PRINT	2^"A"	E 13
+PRINT	"A"\\1	E 13
+PRINT	"A"MOD1	E 13
+PRINT	1MOD"A"	E 13
+PRINT	"A"AND1	E 13
+PRINT	1AND"A"	E 13
+PRINT	1OR"A"	E 13
+PRINT	"A"IMP1	E 13
+PRINT	NOT"A"	E 13
+PRINT	-"A"	E 13
+PRINT	+"A"	A
+PRINT	-A$	E 13
+PRINT	+A$	Q
+PRINT	--A$	E 13
+PRINT	"A"=1	E 13
+PRINT	1="A"	E 13
+PRINT	"A"="A"	-1
+PRINT	"A"="A"=-1	-1
+PRINT	"A"="B"-1	E 13
+PRINT	"A"="B"+1	E 13
+PRINT	"A"="B"*2	E 13
+PRINT	"A"="A"AND1	1
+PRINT	1+"A"="A"	E 13
+PRINT	2*"A"="A"	E 13
+PRINT	"A"+"B"="AB"	-1
+PRINT	"AB"="A"+"B"	-1
+PRINT	"AB"="A"+"B"=-1	-1
+PRINT	("A"="A")+1	0
+PRINT	("A")+1	E 13
+PRINT	("A")+"B"	AB
+PRINT	(("A"))="A"	-1
+PRINT	("A"+"B")="AB"	-1
+PRINT	"A"+1/0	E 13
+PRINT	1/0+"A"	E 11
+PRINT	"A"-1/0	E 13
+PRINT	"A"*(1/0)	E 13
+PRINT	"A"=1/0	E 11
+PRINT	1=("A"+1/0)	E 13
+PRINT	"A"AND1/0	E 13
+PRINT	1AND"A"+1/0	E 13
+PRINT	-("A"+1/0)	E 13
+PRINT	NOT("A"=1/0)	E 11
+PRINT	LEN("A"+1/0)	E 13
+PRINT	LEN(1+1/0)	E 11
+PRINT	LEN(1)	E 13
+PRINT	LEN("A"+"B")	2
+PRINT	LEN(("A"))	1
+PRINT	LEN("A"="B")	E 13
+PRINT	ASC(1)	E 13
+PRINT	VAL(1)	E 13
+PRINT	SQR("A")	E 13
+PRINT	SQR("4"+1)	E 13
+PRINT	ABS("A")	E 13
+PRINT	CHR$("A")	E 13
+PRINT	STR$("A")	E 13
+PRINT	STR$("A"="A")	-1
+PRINT	LEFT$(1,1)	E 13
+PRINT	LEFT$("AB","A")	E 13
+PRINT	LEFT$("AB"=1,1)	E 13
+PRINT	LEFT$(A$=A$,1)	E 13
+PRINT	INSTR("AB","B")	2
+PRINT	INSTR("AB",1)	E 13
+PRINT	INSTR(1,"AB",1)	E 13
+PRINT	INSTR(1)	E 2
+PRINT	STRING$(2,"A"="A")	E 5
+PRINT	STRING$(2,"AB")	AA
+PRINT	STRING$("A",2)	E 13
+PRINT	A$+B	E 13
+PRINT	B+A$	E 13
+PRINT	A$(1)+B	E 13
+PRINT	B+A$(1)	E 13
+PRINT	A$=B	E 13
+PRINT	B=A$	E 13
+PRINT	A$+	E 2
+PRINT	+A$+B$	QR
+PRINT	A$+B$+	E 2
+PRINT	A$+*B	E 2
+PRINT	A$*	E 13
+PRINT	A$=	E 2
+PRINT	=A$	E 2
+PRINT	(A$	E 2
+PRINT	(A$+	E 2
+PRINT	A$)	QE 2
+PRINT	(A$+1	E 13
+PRINT	A$ B$	QR
+PRINT	A$ 1	Q 1
+PRINT	"A""B"	AB
+PRINT	(A$)(B$)	QR
+PRINT	A$+-B$	E 13
+PRINT	A$+(B)	E 13
+PRINT	A$+NOT B	-3
+PRINT	A$>B$>1	0
+PRINT	A$>1>B$	E 13
+PRINT	1>2>A$	E 13
+PRINT	FNS$(1)	S 1
+PRINT	FNN(1)+"A"	E 13
+PRINT	"A"+FNN(1)	E 13
+PRINT	FNS$(1)+1	E 13
+PRINT	FNN("A")	E 13
+PRINT	FNS$("A")	E 13
+PRINT	FNN(1/0)	E 11
+PRINT	USR("A")+1	E 5
+PRINT	PEEK("A")	E 13
+PRINT	A("A")	E 13
+PRINT	A$("A")	E 13
+PRINT	A(1)+A$(1)	E 13
+PRINT	VARPTR(A$)+"A"	E 13
+PRINT	INKEY$+1	E 13
+PRINT	INKEY$=1	E 13
+PRINT	TIME+"A"	E 13
+PRINT	"A"+TIME	E 13
+PRINT	HEX$("A")	E 13
+PRINT	MID$("ABC","A")	E 13
+PRINT	MID$(1,1)	E 13
+PRINT	RIGHT$("A"+1,1)	E 13
+PRINT	1+NOT2	-2
+PRINT	1+NOT2+1	-3
+PRINT	2*NOT1	-4
+PRINT	1+2*NOT1	-3
+PRINT	-NOT1	2
+PRINT	NOT NOT1	1
+PRINT	A$+NOT B+1	-4
+PRINT	A$+NOTB+1/0	E 11
+PRINT	1-NOT"A"	E 13
+PRINT	2^NOT1	.25
+PRINT	"A"=NOT1	E 13
+PRINT	B=NOTB	0
+PRINT	FNT$(1)	E 13
+PRINT	FNU(1)	E 13
+PRINT	FNT$(1)+"A"	E 13
+PRINT	FNU(1)+1	E 13
+PRINT	((("A")))+("B")	AB
+PRINT	"A"+("B"="B")	E 13
+PRINT	("A"+"B"="AB")+1	0
+PRINT	"A"<"B"AND"C">"B"	-1
+PRINT	"A"<"B"+1=2	E 13
+PRINT	USR1("A")	E 5
+PRINT	("A"	E 2
+PRINT	"A")	AE 2
+PRINT	"A"=	E 2
+PRINT	"A"+	E 2
+PRINT	"A"+)	E 2
+PRINT	LEN"A"	E 2
+PRINT	LEN("A"	E 2
+PRINT	LEN("A",1)	E 2
+PRINT	LEFT$("AB"	E 2
+PRINT	LEFT$("AB")	E 2
+PRINT	LEFT$("AB",1	E 2
+PRINT	CHR$(65	E 2
+PRINT	CHR$65	E 2
+PRINT	MID$("AB")	E 2
+PRINT	STRING$(2)	E 2
+PRINT	HEX$(	E 2
+PRINT	VAL("1"+1)	E 13
+PRINT	FRE("A"="B")>0	-1
+PRINT	FRE("A"+1)	E 13
+PRINT	POS("A"+1)	E 13
+PRINT	POS("A"=1)	E 13
+PRINT	INSTR("A"="A","B","B")	E 5
+PRINT	INSTR(1,1,"B")	E 13
+PRINT	INSTR(1/0,"A")	E 11
+PRINT	FNV$("1")	1Q
+PRINT	FNV$("1")="1Q"	-1
+PRINT	FNW$("1","2")	121
+PRINT	FNX("a")	-1
+PRINT	FNX("b")	0
+PRINT	FNY$("1","2")	21
+PRINT	FNV$("1"+"2")+FNV$("3")	12Q3Q
+V=	"A"+1	E 13
+V=	1+"A"	E 13
+V=	"A"-1	E 13
+V=	"A"*1	E 13
+V=	1*"A"	E 13
+V=	"A"^2	E 13
+V=	2^"A"	E 13
+V=	"A"\\1	E 13
+V=	"A"MOD1	E 13
+V=	1MOD"A"	E 13
+V=	"A"AND1	E 13
+V=	1AND"A"	E 13
+V=	1OR"A"	E 13
+V=	"A"IMP1	E 13
+V=	NOT"A"	E 13
+V=	-"A"	E 13
+V=	+"A"	E 13
+V=	-A$	E 13
+V=	+A$	E 13
+V=	--A$	E 13
+V=	"A"=1	E 13
+V=	1="A"	E 13
+V=	"A"="A"	-1
+V=	"A"="A"=-1	-1
+V=	"A"="B"-1	E 13
+V=	"A"="B"+1	E 13
+V=	"A"="B"*2	E 13
+V=	"A"="A"AND1	1
+V=	1+"A"="A"	E 13
+V=	2*"A"="A"	E 13
+V=	"A"+"B"="AB"	-1
+V=	"AB"="A"+"B"	-1
+V=	"AB"="A"+"B"=-1	-1
+V=	("A"="A")+1	0
+V=	("A")+1	E 13
+V=	("A")+"B"	E 13
+V=	(("A"))="A"	-1
+V=	("A"+"B")="AB"	-1
+V=	"A"+1/0	E 13
+V=	1/0+"A"	E 11
+V=	"A"-1/0	E 13
+V=	"A"*(1/0)	E 13
+V=	"A"=1/0	E 11
+V=	1=("A"+1/0)	E 13
+V=	"A"AND1/0	E 13
+V=	1AND"A"+1/0	E 13
+V=	-("A"+1/0)	E 13
+V=	NOT("A"=1/0)	E 11
+V=	LEN("A"+1/0)	E 13
+V=	LEN(1+1/0)	E 11
+V=	LEN(1)	E 13
+V=	LEN("A"+"B")	2
+V=	LEN(("A"))	1
+V=	LEN("A"="B")	E 13
+V=	ASC(1)	E 13
+V=	VAL(1)	E 13
+V=	SQR("A")	E 13
+V=	SQR("4"+1)	E 13
+V=	ABS("A")	E 13
+V=	CHR$("A")	E 13
+V=	STR$("A")	E 13
+V=	STR$("A"="A")	E 13
+V=	LEFT$(1,1)	E 13
+V=	LEFT$("AB","A")	E 13
+V=	LEFT$("AB"=1,1)	E 13
+V=	LEFT$(A$=A$,1)	E 13
+V=	INSTR("AB","B")	2
+V=	INSTR("AB",1)	E 13
+V=	INSTR(1,"AB",1)	E 13
+V=	INSTR(1)	E 2
+V=	STRING$(2,"A"="A")	E 5
+V=	STRING$(2,"AB")	E 13
+V=	STRING$("A",2)	E 13
+V=	A$+B	E 13
+V=	B+A$	E 13
+V=	A$(1)+B	E 13
+V=	B+A$(1)	E 13
+V=	A$=B	E 13
+V=	B=A$	E 13
+V=	A$+	E 24
+V=	+A$+B$	E 13
+V=	A$+B$+	E 24
+V=	A$+*B	E 2
+V=	A$*	E 13
+V=	A$=	E 24
+V=	=A$	E 2
+V=	(A$	E 2
+V=	(A$+	E 24
+V=	A$)	E 13
+V=	(A$+1	E 13
+V=	A$ B$	E 13
+V=	A$ 1	E 13
+V=	"A""B"	E 13
+V=	(A$)(B$)	E 13
+V=	A$+-B$	E 13
+V=	A$+(B)	E 13
+V=	A$>B$>1	0
+V=	A$>1>B$	E 13
+V=	1>2>A$	E 13
+V=	FNS$(1)	E 13
+V=	FNN(1)+"A"	E 13
+V=	"A"+FNN(1)	E 13
+V=	FNS$(1)+1	E 13
+V=	FNN("A")	E 13
+V=	FNS$("A")	E 13
+V=	FNN(1/0)	E 11
+V=	USR("A")+1	E 5
+V=	PEEK("A")	E 13
+V=	A("A")	E 13
+V=	A$("A")	E 13
+V=	A(1)+A$(1)	E 13
+V=	VARPTR(A$)+"A"	E 13
+V=	INKEY$+1	E 13
+V=	INKEY$=1	E 13
+V=	TIME+"A"	E 13
+V=	"A"+TIME	E 13
+V=	HEX$("A")	E 13
+V=	MID$("ABC","A")	E 13
+V=	MID$(1,1)	E 13
+V=	RIGHT$("A"+1,1)	E 13
+V=	1+NOT2	-2
+V=	1+NOT2+1	-3
+V=	2*NOT1	-4
+V=	1+2*NOT1	-3
+V=	-NOT1	2
+V=	NOT NOT1	1
+V=	1-NOT"A"	E 13
+V=	2^NOT1	.25
+V=	"A"=NOT1	E 13
+V=	B=NOTB	0
+V=	FNT$(1)	E 13
+V=	FNU(1)	E 13
+V=	FNT$(1)+"A"	E 13
+V=	FNU(1)+1	E 13
+V=	((("A")))+("B")	E 13
+V=	"A"+("B"="B")	E 13
+V=	("A"+"B"="AB")+1	0
+V=	"A"<"B"AND"C">"B"	-1
+V=	"A"<"B"+1=2	E 13
+V=	USR1("A")	E 5
+V=	("A"	E 2
+V=	"A")	E 13
+V=	"A"=	E 24
+V=	"A"+	E 24
+V=	"A"+)	E 2
+V=	LEN"A"	E 2
+V=	LEN("A"	E 2
+V=	LEN("A",1)	E 2
+V=	LEFT$("AB"	E 2
+V=	LEFT$("AB")	E 2
+V=	LEFT$("AB",1	E 2
+V=	CHR$(65	E 2
+V=	CHR$65	E 2
+V=	MID$("AB")	E 2
+V=	STRING$(2)	E 2
+V=	HEX$(	E 24
+V=	VAL("1"+1)	E 13
+V=	FRE("A"="B")>0	-1
+V=	FRE("A"+1)	E 13
+V=	POS("A"+1)	E 13
+V=	POS("A"=1)	E 13
+V=	INSTR("A"="A","B","B")	E 5
+V=	INSTR(1,1,"B")	E 13
+V=	INSTR(1/0,"A")	E 11
+V=	FNV$("1")	E 13
+V=	FNV$("1")="1Q"	-1
+V=	FNW$("1","2")	E 13
+V=	FNX("a")	-1
+V=	FNX("b")	0
+V=	FNY$("1","2")	E 13
+V=	FNV$("1"+"2")+FNV$("3")	E 13
+V$=	"A"+1	E 13
+V$=	1+"A"	E 13
+V$=	"A"-1	E 13
+V$=	"A"*1	E 13
+V$=	1*"A"	E 13
+V$=	"A"^2	E 13
+V$=	2^"A"	E 13
+V$=	"A"\\1	E 13
+V$=	"A"MOD1	E 13
+V$=	1MOD"A"	E 13
+V$=	"A"AND1	E 13
+V$=	1AND"A"	E 13
+V$=	1OR"A"	E 13
+V$=	"A"IMP1	E 13
+V$=	NOT"A"	E 13
+V$=	-"A"	E 13
+V$=	+"A"	A
+V$=	-A$	E 13
+V$=	+A$	Q
+V$=	--A$	E 13
+V$=	"A"=1	E 13
+V$=	1="A"	E 13
+V$=	"A"="A"	E 13
+V$=	"A"="A"=-1	E 13
+V$=	"A"="B"-1	E 13
+V$=	"A"="B"+1	E 13
+V$=	"A"="B"*2	E 13
+V$=	"A"="A"AND1	E 13
+V$=	1+"A"="A"	E 13
+V$=	2*"A"="A"	E 13
+V$=	"A"+"B"="AB"	E 13
+V$=	"AB"="A"+"B"	E 13
+V$=	"AB"="A"+"B"=-1	E 13
+V$=	("A"="A")+1	E 13
+V$=	("A")+1	E 13
+V$=	("A")+"B"	AB
+V$=	(("A"))="A"	E 13
+V$=	("A"+"B")="AB"	E 13
+V$=	"A"+1/0	E 13
+V$=	1/0+"A"	E 11
+V$=	"A"-1/0	E 13
+V$=	"A"*(1/0)	E 13
+V$=	"A"=1/0	E 11
+V$=	1=("A"+1/0)	E 13
+V$=	"A"AND1/0	E 13
+V$=	1AND"A"+1/0	E 13
+V$=	-("A"+1/0)	E 13
+V$=	NOT("A"=1/0)	E 11
+V$=	LEN("A"+1/0)	E 13
+V$=	LEN(1+1/0)	E 11
+V$=	LEN(1)	E 13
+V$=	LEN("A"+"B")	E 13
+V$=	LEN(("A"))	E 13
+V$=	LEN("A"="B")	E 13
+V$=	ASC(1)	E 13
+V$=	VAL(1)	E 13
+V$=	SQR("A")	E 13
+V$=	SQR("4"+1)	E 13
+V$=	ABS("A")	E 13
+V$=	CHR$("A")	E 13
+V$=	STR$("A")	E 13
+V$=	STR$("A"="A")	-1
+V$=	LEFT$(1,1)	E 13
+V$=	LEFT$("AB","A")	E 13
+V$=	LEFT$("AB"=1,1)	E 13
+V$=	LEFT$(A$=A$,1)	E 13
+V$=	INSTR("AB","B")	E 13
+V$=	INSTR("AB",1)	E 13
+V$=	INSTR(1,"AB",1)	E 13
+V$=	INSTR(1)	E 2
+V$=	STRING$(2,"A"="A")	E 5
+V$=	STRING$(2,"AB")	AA
+V$=	STRING$("A",2)	E 13
+V$=	A$+B	E 13
+V$=	B+A$	E 13
+V$=	A$(1)+B	E 13
+V$=	B+A$(1)	E 13
+V$=	A$=B	E 13
+V$=	B=A$	E 13
+V$=	A$+	E 24
+V$=	+A$+B$	QR
+V$=	A$+B$+	E 24
+V$=	A$+*B	E 2
+V$=	A$*	E 13
+V$=	A$=	E 24
+V$=	=A$	E 2
+V$=	(A$	E 2
+V$=	(A$+	E 24
+V$=	A$)	E 2
+V$=	(A$+1	E 13
+V$=	A$ B$	E 2
+V$=	A$ 1	E 2
+V$=	"A""B"	E 2
+V$=	(A$)(B$)	E 2
+V$=	A$+-B$	E 13
+V$=	A$+(B)	E 13
+V$=	A$>B$>1	E 13
+V$=	A$>1>B$	E 13
+V$=	1>2>A$	E 13
+V$=	FNS$(1)	S 1
+V$=	FNN(1)+"A"	E 13
+V$=	"A"+FNN(1)	E 13
+V$=	FNS$(1)+1	E 13
+V$=	FNN("A")	E 13
+V$=	FNS$("A")	E 13
+V$=	FNN(1/0)	E 11
+V$=	USR("A")+1	E 5
+V$=	PEEK("A")	E 13
+V$=	A("A")	E 13
+V$=	A$("A")	E 13
+V$=	A(1)+A$(1)	E 13
+V$=	VARPTR(A$)+"A"	E 13
+V$=	INKEY$+1	E 13
+V$=	INKEY$=1	E 13
+V$=	TIME+"A"	E 13
+V$=	"A"+TIME	E 13
+V$=	HEX$("A")	E 13
+V$=	MID$("ABC","A")	E 13
+V$=	MID$(1,1)	E 13
+V$=	RIGHT$("A"+1,1)	E 13
+V$=	1+NOT2	E 13
+V$=	1+NOT2+1	E 13
+V$=	2*NOT1	E 13
+V$=	1+2*NOT1	E 13
+V$=	-NOT1	E 13
+V$=	NOT NOT1	E 13
+V$=	1-NOT"A"	E 13
+V$=	2^NOT1	E 13
+V$=	"A"=NOT1	E 13
+V$=	B=NOTB	E 13
+V$=	FNT$(1)	E 13
+V$=	FNU(1)	E 13
+V$=	FNT$(1)+"A"	E 13
+V$=	FNU(1)+1	E 13
+V$=	((("A")))+("B")	AB
+V$=	"A"+("B"="B")	E 13
+V$=	("A"+"B"="AB")+1	E 13
+V$=	"A"<"B"AND"C">"B"	E 13
+V$=	"A"<"B"+1=2	E 13
+V$=	USR1("A")	E 5
+V$=	("A"	E 2
+V$=	"A")	E 2
+V$=	"A"=	E 24
+V$=	"A"+	E 24
+V$=	"A"+)	E 2
+V$=	LEN"A"	E 2
+V$=	LEN("A"	E 2
+V$=	LEN("A",1)	E 2
+V$=	LEFT$("AB"	E 2
+V$=	LEFT$("AB")	E 2
+V$=	LEFT$("AB",1	E 2
+V$=	CHR$(65	E 2
+V$=	CHR$65	E 2
+V$=	MID$("AB")	E 2
+V$=	STRING$(2)	E 2
+V$=	HEX$(	E 24
+V$=	VAL("1"+1)	E 13
+V$=	FRE("A"="B")>0	E 13
+V$=	FRE("A"+1)	E 13
+V$=	POS("A"+1)	E 13
+V$=	POS("A"=1)	E 13
+V$=	INSTR("A"="A","B","B")	E 5
+V$=	INSTR(1,1,"B")	E 13
+V$=	INSTR(1/0,"A")	E 11
+V$=	FNV$("1")	1Q
+V$=	FNV$("1")="1Q"	E 13
+V$=	FNW$("1","2")	121
+V$=	FNX("a")	E 13
+V$=	FNX("b")	E 13
+V$=	FNY$("1","2")	21
+V$=	FNV$("1"+"2")+FNV$("3")	12Q3Q

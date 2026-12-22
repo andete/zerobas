@@ -13,8 +13,7 @@ SPDX-License-Identifier: BSD-2-Clause
 >
 > **Status (2026-10-09):** level 3 — happy path ✓ · reasonable time ✓ · common
 > errors ✓ · RAM usage not yet proven · every error ✓. One recorded
-> difference: the last printed digit of some roots (below); and the error
-> code of a malformed call. The bytes of `SQR(0%)` agree since D-SQRZERO.
+> difference: the last printed digit of some roots (below). The bytes of `SQR(0%)` agree since D-SQRZERO.
 > Speed is deliberately left out of these docs until on-par speed is
 > established for every keyword.
 
@@ -22,8 +21,7 @@ SPDX-License-Identifier: BSD-2-Clause
 
 `SQR(x)` returns the square root of `x`, which must not be negative.
 `SQR(9)` is 3. The answer has 14 significant digits. zerobas raises the same
-errors as the Philips VG-8020 in every case we have measured but one (a call
-both unclosed and given a string, below), and prints the same value except,
+errors as the Philips VG-8020 in every case we have measured, and prints the same value except,
 for some arguments, in the last digit — where zerobas is the one that is
 correctly rounded (one measured exception, `SQR(99.99998)`, where the two give
 the same digit and neither is).
@@ -59,8 +57,7 @@ One argument, always.
   (error 2).
 - **The argument is worked out first, the `)` checked next, the type last.**
   `SQR(1/0` (no `)`) is `Division by zero` (error 11), but `SQR("A"` and
-  `SQR("A",2)` are `Syntax error` on the VG-8020 -- and `Type mismatch` here
-  (see *Differences*).
+  `SQR("A",2)` are `Syntax error`.
 
 | you write | you get |
 |---|---|
@@ -161,7 +158,7 @@ R-SQR-ASSIGN reads every case that assigns R. The counts therefore add to more t
 | **R-SQR-TYPE** A string as the argument (a literal or a variable) is error 13 (Type mismatch), and so is assigning the result to a string variable: the result is a number. | 3 | ✓ | ✓ |
 | **R-SQR-OWNERR** An argument that fails to compute raises its own error (1/0: error 11). | 1 | ✓ | ✓ |
 | **R-SQR-SYNTAX** No argument, a second argument, no closing parenthesis, or the name without a parenthesis is error 2 (Syntax error); so are `PRINT SQR` and `SQR(1,2)`, the forms this page quotes. | 6 | ✓ | ✓ |
-| **R-SQR-ORDER** The argument is evaluated before the call's shape is checked, and its type after: SQR(1/0 (no `)`) and SQR(1/0,2) raise the argument's own error 11, but SQR("A" (no `)`) and SQR("A",2) are error 2 (Syntax error), not 13 -- the `)` is required before the string is refused. | 4 | ✓ | ✗ 2: KMA FY 29, KMA FY 31 |
+| **R-SQR-ORDER** The argument is evaluated before the call's shape is checked, and its type after: SQR(1/0 (no `)`) and SQR(1/0,2) raise the argument's own error 11, but SQR("A" (no `)`) and SQR("A",2) are error 2 (Syntax error), not 13 -- the `)` is required before the string is refused. | 4 | ✓ | ✓ |
 | **R-SQR-NEST** SQR nested 16 and 32 deep (SQR(SQR(...(1)...))) gives what the rules above give applied that many times, with no error. | 2 | ✓ | ✓ |
 | **R-SQR-FORMS** Spaces before the parenthesis and around the argument are allowed, and a literal's own type is the argument's: 2.5 and -2.5 are singles, 7 an integer, 7% / 2.5! / 2.5# what they say, &H8000 the integer -32768, -32768 a single (a minus on the single 32768), -0 the integer 0, 1/4 a double; SQR of SQR(2.25) is SQR of that result. Each gives what the rules above say for that type and value; so does SQR(-1E38), a single. These types are MEASURED: each literal alone, `R=<literal>` / `Q=USR(<literal>)`, gives that type and value on both machines (KMA FY 70-92; the loader refuses a run where it does not). | 14 | ✓ | ✓ |
 | **R-SQR-ASSIGN** `R=SQR(x)` with R a double stores the result's value -- an integer by its value, a single's own 4 bytes then four zero bytes, its exponent byte and digit bytes as they are (SQR's result is always a double: R holds its 8 bytes) -- and an error stores nothing (R keeps its sentinel). Read in every case that assigns R. | 169 | ✓ | ✓ |
@@ -183,8 +180,6 @@ R-SQR-ASSIGN reads every case that assigns R. The counts therefore add to more t
   correctly rounded and record the difference ([spec-basic-math-pack.md](../spec-basic-math-pack.md) §10.3.1). A
   program that prints such a root in full can show a different last digit, and one that compares it with `=`
   against a typed-in constant could branch differently.
-- **`SQR("A"` (no `)`) and `SQR("A",2)` are error 13 here, error 2 on the VG-8020** (rule R-SQR-ORDER, KMA FY 29, 31)
-  -- [D-ARGTYPEORDER](../../todo/open/D-ARGTYPEORDER.md).
 
 The one rung not yet proven is **RAM usage**: `SQR` uses the same amount of
 free memory on both machines, but the two write different work-area cells

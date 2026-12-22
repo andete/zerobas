@@ -93,27 +93,6 @@ cl_lvtab:
                 db      CL_IMP              ; $FA IMP
                 db      CL_MOD              ; $FB MOD
                 db      CL_IDIV             ; $FC integer division
-; The single-numeric-argument $FF selectors, for the cpir set test above. Order
-; is free.
-ev_ff_argtab:
-                db      PEEK_TOKEN          ; $97
-                db      VPEEK_TOKEN         ; $98
-                db      INP_TOKEN           ; $90
-                db      EOF_TOKEN           ; $AB
-                db      LOF_TOKEN           ; $AD
-                db      LOC_TOKEN           ; $AC
-                db      DSKF_TOKEN          ; $A6
-                db      POS_TOKEN           ; $91  (arg discarded)
-                db      LPOS_TOKEN          ; $9C  (arg discarded)
-    IF I1_RESIDENT
-                db      STICK_TOKEN         ; $A2
-                db      STRIG_TOKEN         ; $A3
-    ENDIF
-    IF I2_RESIDENT
-                db      PDL_TOKEN           ; $A4
-                db      PAD_TOKEN           ; $A5
-    ENDIF
-ev_ff_argtab_len equ    $ - ev_ff_argtab
 ; --- evmc_total_tab: <selector token>, <low byte of the sub-ROM entry> ------
 ; All five are compute-only tenants (they leave FAC correct but touch neither
 ; FACTYP nor DE), so evmc_dispatch does the shared FACTYP:=8 + flt_to_int16

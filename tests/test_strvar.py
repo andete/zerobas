@@ -28,7 +28,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 sys.path.insert(0, HERE)
 
-from msxtest import MAIN_BASE, Machine, assemble_main, carry  # noqa: E402
+from msxtest import MAIN_BASE, Machine, assemble_main  # noqa: E402
 
 ROM = tp("zb_vars.rom")
 SYM = tp("zb_vars.sym")
@@ -64,6 +64,8 @@ def run():
     SRCBODY = 0xC340           # the body it points at
 
     fails = 0
+    m.trap_raise_now()   # routines are called, not run (msxtest)
+    m.raised = 0
 
     def deref(addr):
         """A [len][ptr] descriptor at `addr` -> its bytes."""
@@ -145,7 +147,7 @@ def run():
     # Case 4: str_eval of a quoted literal "HELLO".
     # We place the operand `"HELLO"` as ASCII in TOKBUF (including quotes).
     # str_eval_lit reads past the opening '"', copies bytes into STRSCR as a
-    # [len][bytes] descriptor, and sets STRPTR = STRSCR, VALTYP = 1, CF = 1.
+    # [len][bytes] descriptor, and sets STRPTR = STRSCR, FACTYP = 3.
     # Oracle: strvar.asm str_eval_lit inline comments + STRSCR/STRPTR/VALTYP sysvars.
     # Expected: STRSCR[0] = 5, STRSCR[1..5] = b"HELLO".
     # ==================================================================
@@ -166,12 +168,12 @@ def run():
     #     does not make. Pinned to TOKBUF+1 so the no-copy property is what is
     #     actually gated.
     lit_ptr = m.mem[RVDESC + 1] | (m.mem[RVDESC + 2] << 8)
-    ok_eval = (carry(cpu_ev)
+    ok_eval = (m.raised == 0
                and val_strptr == RVDESC
                and lit_ptr == TOKBUF + 1
                and desc_len == 5 and desc_bytes == b"HELLO")
     fails += not ok_eval
-    print(f"{'PASS' if ok_eval else 'FAIL'}  str_eval '\"HELLO\"': CF={int(carry(cpu_ev))}, "
+    print(f"{'PASS' if ok_eval else 'FAIL'}  str_eval '\"HELLO\"': ERR={m.raised}, "
           f"STRPTR={val_strptr:#06x}(RVDESC), "
           f"body@{lit_ptr:#06x}(TOKBUF+1={TOKBUF+1:#06x}, no copy), "
           f"len={desc_len}, bytes={desc_bytes!r}")
@@ -180,7 +182,7 @@ def run():
     # Case 5: str_eval of a string variable (A$) after str_set_key.
     # We store "WORLD" under key ('A',0), then point str_eval at "A$\0".
     # str_eval detects is_letter+var_str_type → calls var_name_key (BC=key)
-    # → str_get_key (HL→descriptor in STRTAB) → STRPTR = that addr, VALTYP=1.
+    # → str_get_key (HL→descriptor in STRTAB) → STRPTR = that addr.
     # Oracle: strvar.asm str_eval variable path inline comments.
     # ==================================================================
     reset_strtab()
@@ -192,23 +194,20 @@ def run():
     cpu_vev = m.call("str_eval", hl=NAMEBUF)
     val_strptr2 = m.mem[STRPTR] | (m.mem[STRPTR + 1] << 8)
     desc_len2, desc_bytes2 = deref(val_strptr2)
-    ok_vev = (carry(cpu_vev)
+    ok_vev = (m.raised == 0
               and desc_len2 == len(WORLD) and desc_bytes2 == WORLD)
     fails += not ok_vev
-    print(f"{'PASS' if ok_vev else 'FAIL'}  str_eval A$='WORLD': CF={int(carry(cpu_vev))}, "
+    print(f"{'PASS' if ok_vev else 'FAIL'}  str_eval A$='WORLD': ERR={m.raised}, "
           f"len={desc_len2}, bytes={desc_bytes2!r}")
 
     # ==================================================================
-    # Case 6: str_eval of a non-string operand returns CF=0.
-    # A numeric name ("A" without $) → var_str_type returns 0 → str_eval_no
-    # → CF clear, VALTYP untouched. Oracle: strvar.asm str_eval_no "CF clear
-    # -> not a string operand".
+    # Case 6: str_eval of a number raises Type mismatch (13).
     # ==================================================================
     poke_name(m, NAMEBUF, "A")
     cpu_no = m.call("str_eval", hl=NAMEBUF)
-    ok_no = not carry(cpu_no)
+    ok_no = m.raised == 13
     fails += not ok_no
-    print(f"{'PASS' if ok_no else 'FAIL'}  str_eval non-string 'A': CF={int(carry(cpu_no))}")
+    print(f"{'PASS' if ok_no else 'FAIL'}  str_eval of the number A: Type mismatch: ERR={m.raised}")
 
     # ==================================================================
     # Case 7: print_strval emits the bytes of a literal "HELLO" via CHPUT.

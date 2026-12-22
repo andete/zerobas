@@ -574,7 +574,7 @@ FORMS: dict[str, tuple[tuple[str, ...], str]] = {
         "2026-09-16 (D-INPDCON) as a FOURTH ARL_GETBYTE source rather than a "
         "second copy of the read loop, str_inputd_read already consuming n bytes "
         "into STRSCR through that vector. It had been the LAST MISSING keyword in "
-        "the sweep -- str_inputd required `,#f` and fell to str_eval_no without "
+        "the sweep -- str_inputd required `,#f` and was a Syntax error without "
         "it. The CHANNEL form shipped long before but had NO ROW OF ITS OWN: it "
         "was exercised only inside printhash, as the instrument reading PRINT #'s "
         "bytes back, so it scored that verb and not this one.",

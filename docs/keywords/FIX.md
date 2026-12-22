@@ -12,9 +12,8 @@ SPDX-License-Identifier: BSD-2-Clause
 > Goldfish pass 1 (test writer) 2026-11-24: 9 findings, 9 measured (or checked on the run), 0 moved to open.
 >
 > **Status (2026-10-09):** level 3 — happy path ✓ · reasonable time ✓ · common
-> errors ✓ · RAM usage not yet proven · every error ✓. One difference:
-> the error code of a malformed call (below); a variable's bytes agree
-> since D-ZEROLET, a product's since D-ZEROMUL.
+> errors ✓ · RAM usage not yet proven · every error ✓. No difference found;
+> a variable's bytes agree since D-ZEROLET, a product's since D-ZEROMUL.
 > Speed is deliberately left out of these docs until on-par speed is
 > established for every keyword.
 
@@ -24,8 +23,7 @@ SPDX-License-Identifier: BSD-2-Clause
 `FIX(-1.7)` is −1. Its sibling [`INT`](INT.md) rounds down instead, so the two
 differ only for negative numbers with a fraction (`INT(-1.7)` is −2). zerobas
 gives the same values and errors as the Philips VG-8020 in every case we have
-measured, except the bytes a variable stores for a zero result and the error
-of a call that is both unclosed and given a string (below).
+measured.
 
 ## Syntax
 
@@ -58,8 +56,7 @@ One argument, always.
   (error 2).
 - **The argument is worked out first, the `)` checked next, the type last.**
   `FIX(1/0` (no `)`) is `Division by zero` (error 11), but `FIX("A"` and
-  `FIX("A",2)` are `Syntax error` on the VG-8020 -- and `Type mismatch` here
-  (see *Differences*).
+  `FIX("A",2)` are `Syntax error`.
 
 | you write | you get |
 |---|---|
@@ -158,7 +155,7 @@ loader refuses the run.
 | **R-FIX-TYPE** A string as the argument (a literal or a variable) is error 13 (Type mismatch), and so is assigning the result to a string variable: the result is a number. | 3 | ✓ | ✓ |
 | **R-FIX-OWNERR** An argument that fails to compute raises its own error (1/0: error 11). | 1 | ✓ | ✓ |
 | **R-FIX-SYNTAX** No argument, a second argument, no closing parenthesis, or the name without a parenthesis is error 2 (Syntax error); so are `PRINT FIX` and `FIX(1,2)`, the forms this page quotes. | 6 | ✓ | ✓ |
-| **R-FIX-ORDER** The argument is evaluated before the call's shape is checked, and its type after: FIX(1/0 (no `)`) and FIX(1/0,2) raise the argument's own error 11, but FIX("A" (no `)`) and FIX("A",2) are error 2 (Syntax error), not 13 -- the `)` is required before the string is refused. | 4 | ✓ | ✗ 2: KMA FY 22, KMA FY 24 |
+| **R-FIX-ORDER** The argument is evaluated before the call's shape is checked, and its type after: FIX(1/0 (no `)`) and FIX(1/0,2) raise the argument's own error 11, but FIX("A" (no `)`) and FIX("A",2) are error 2 (Syntax error), not 13 -- the `)` is required before the string is refused. | 4 | ✓ | ✓ |
 | **R-FIX-NEST** FIX nested 16 and 32 deep (FIX(FIX(...(-2.5)...))) gives what the rules above give applied that many times, with no error. | 2 | ✓ | ✓ |
 | **R-FIX-FORMS** Spaces before the parenthesis and around the argument are allowed, and a literal's own type is the argument's: 2.5 and -2.5 are singles, 7 an integer, 7% / 2.5! / 2.5# what they say, &H8000 the integer -32768, -32768 a single (a minus on the single 32768), -0 the integer 0, 1/4 a double; FIX of FIX(2.25) is FIX of that result. Each gives what the rules above say for that type and value; so does FIX(-1E38), a single. These types are MEASURED: each literal alone, `R=<literal>` / `Q=USR(<literal>)`, gives that type and value on both machines (KMA FY 70-92; the loader refuses a run where it does not). | 14 | ✓ | ✓ |
 | **R-FIX-ASSIGN** `R=FIX(x)` with R a double stores the result's value -- an integer by its value, a single's own 4 bytes then four zero bytes, its exponent byte and digit bytes as they are (so FIX(.5!)'s exponent-0 result keeps its digit bytes in R: 00 50 00 00 00 00 00 00) -- and an error stores nothing (R keeps its sentinel). Read in every case that assigns R. | 177 | ✓ | ✓ |
@@ -168,8 +165,7 @@ loader refuses the run.
 
 ## Differences from the reference
 
-- **`FIX("A"` (no `)`) and `FIX("A",2)` are error 13 here, error 2 on the VG-8020** (rule R-FIX-ORDER, KMA FY 22, 24)
-  -- [D-ARGTYPEORDER](../../todo/open/D-ARGTYPEORDER.md).
+None found by the spec probe.
 
 The one rung not yet proven is **RAM usage**: `FIX` uses the same amount of
 free memory on both machines, but the two write different work-area cells

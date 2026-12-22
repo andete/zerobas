@@ -43,147 +43,49 @@ def token_of(name):
 DEADTOK = 0xFE          # matches no kwtable entry, so a `cp` against it never fires
 
 
-def _string_selectors():
-    """Selectors whose kwtable entry names a STRING-returning function (`...$`).
-
-    These, and only these, dispatch through `basic/strvar.asm`, so these and only
-    these may be cut at a `jr z,str_*` site. Read from the two-byte crunch form
-    `db <n>,"NAME$",2,<prefix>,<TOKEN>` — the same rule `enumerate_fn_targets`
-    uses to decide a keyword is function-dispatched at all."""
-    eq = {}
-    for m in re.finditer(r"^(\w+)\s+equ\s+\$([0-9A-Fa-f]+)",
-                         io.open(os.path.join(ROOT, "basic", "sysvars.inc"),
-                                 encoding="utf-8").read(), re.M):
-        eq[m.group(1)] = int(m.group(2), 16)
-    out = set()
-    for m in re.finditer(r'db\s+\d+,"([^"]+)",2,\w+,(\w+)',
-                         io.open(os.path.join(ROOT, "basic", "kwtable.inc"),
-                                 encoding="utf-8").read()):
-        if m.group(1).endswith("$") and eq.get(m.group(2)) is not None:
-            out.add(eq[m.group(2)])
-    return out
+def plant_optab(tok, func):
+    """Cut an operand's row of `ev_optab` (basic/str-engine.asm): its handler becomes `ev_f_empty`,
+    the evaluator's own Syntax error. The table holds the $FF functions by their second byte, then the
+    tokens USR .. POINT; `func` says which of the two `tok` is, since the same byte names a statement too."""
+    s, idx = syms(), None
+    if func and 0x81 <= tok < 0xB1:
+        idx = tok - 0x81
+    elif not func and 0xDD <= tok <= 0xED:
+        idx = tok - 0xDD + 48
+    if idx is None:
+        return None, "no ev_optab row"
+    off, dead = s["ev_optab"] + 2 * idx, s["ev_f_empty"]
+    new = bytes([dead & 0xFF, dead >> 8])
+    rom = bytearray(io.open(ROM, "rb").read())
+    orig = bytes(rom[off:off + 2])
+    if orig == new:
+        return None, "the ev_optab row is no operand -- refusing"
+    rom[off:off + 2] = new
+    io.open(ROM, "wb").write(bytes(rom))
+    if io.open(ROM, "rb").read()[off:off + 2] != new:
+        sys.exit("knife: the ev_optab plant did NOT take -- nothing was measured")
+    return (off, orig), None
 
 
 def plant_fn(tok, kw=""):
-    """Cut a FUNCTION selector by changing the COMPARISON OPERAND, not the target.
-
-    🔴 THE STATEMENT CUT DOES NOT REACH THESE. `$FF`-prefixed selectors dispatch
-    through a `cp <TOK>` / `jp z,<handler>` chain in expr.asm (plus the
-    `ev_ff_argtab` cpir set), not through stmt_table — which is exactly why VDP,
-    BASE and MAX came back unconnected from the statement sweep: their ROWS use the
-    function form and the knife had cut the statement entry. The wrong path being
-    cut is not the row being blind.
-    🎯 PATCHING THE OPERAND rather than the jump target works for `jp z` and `jr z`
-    alike (a `jr` to the error tail would usually be out of range), and it fails
-    SAFELY: the selector simply never matches and the chain falls through to its own
-    error path.
-    ⚠️ AMBIGUITY IS REFUSED, NOT GUESSED: `FE <tok>` can occur by accident in data
-    or inside another instruction's operand, so a site counts only if a conditional
-    jump follows it, and the run stops unless EXACTLY ONE site qualifies."""
+    """Cut an operand token outside `ev_optab` (TIME, VDP, BASE, PLAY) by changing the operand of its
+    `cp <TOK>` / `jp z,<ev_* handler>` test: the token then never matches and the chain runs on into its own
+    error. A site counts only if that jump follows and its target is a named evaluator entry, and there must be
+    exactly one: the byte also occurs in the tokeniser, in data and in other operands."""
     rom = bytearray(io.open(ROM, "rb").read())
-    # 🔴 THE JUMP TARGET MUST RESOLVE TO A KNOWN `ev_*` SYMBOL. Matching `cp <tok>`
-    # followed by any conditional jump found 2-3 sites per keyword -- the token byte
-    # recurs in the tokeniser, the detokeniser and by coincidence inside other
-    # operands. Requiring the target to be a named evaluator entry cuts each to
-    # exactly one, and a keyword with NO such site is reported rather than guessed
-    # at (MAX has none: it is not dispatched this way at all).
     byaddr = {}
     for line in io.open(SYM, errors="replace"):
         m = re.match(r"(\w+)\s+EQU\s+0?([0-9A-Fa-f]+)H", line)
         if m:
             byaddr[int(m.group(2), 16)] = m.group(1)
-    # 🔪 THE THIRD CUT SHAPE (D-KWSTRCUT 2026-09-13), and it was NOT a mystery —
-    # `basic/sysvars.inc` (the `donothing` note) named it in prose written long before this knife
-    # existed: MKI$ is evaluated in `basic/strvar.asm` BECAUSE IT RETURNS A STRING.
-    # The site is real (`mkf_sel` in `basic/strvar.asm`), and TWO assumptions here hid it:
-    #   1. only `$CA` (`jp z,nn`) was matched, but the string chain is short enough
-    #      to use `jr z,d` ($28) — a RELATIVE target this code never resolved;
-    #   2. only an `ev_*` target was accepted, but the string evaluators are named
-    #      `str_*`.
-    # Both are widened, and NEITHER loosens the ambiguity rule: a site still counts
-    # only when a conditional jump follows AND its target resolves to a named
-    # evaluator entry, and the run still stops unless EXACTLY ONE site qualifies.
-    # 🔴 AND THE WIDENING IS NAMESPACE-GUARDED, BECAUSE THE FIRST ATTEMPT WAS NOT
-    # AND THAT WAS WORSE THAN THE GAP IT CLOSED. An MSX token byte lives in TWO
-    # namespaces: `$xx` as a statement token and `$FF $xx` as a function selector,
-    # and the same byte names DIFFERENT keywords in each. `basic/sysvars.inc` says
-    # so out loud in two places — `INPUT_TOKEN equ $85` beside `INT_TOKEN equ $85`,
-    # and `DEF_TOKEN equ $97 ; PEEK's $97 is the 2nd byte after $FF`. A raw
-    # `cp <tok>` byte search cannot tell them apart. Accepting `jr z` with any
-    # `ev_*`/`str_*` target handed INT the site belonging to INPUT$ in the STRING
-    # chain, and the run then reported INT as 🔴 BLIND — which does not merely miss,
-    # it DEFAMES a row that is fine. A false BLIND is worse than an honest refusal.
-    # So the new shape is admitted on the narrowest terms that still reach MKI$:
-    #   * `jp z` + `ev_*`  — unchanged, byte for byte, so no prior reading moves;
-    #   * `jr z` + `str_*` — ONLY for a keyword whose kwtable name ends in `$`,
-    #                        i.e. one that actually RETURNS a string and therefore
-    #                        actually dispatches through `basic/strvar.asm`.
-    # ⚠️ DERIVED FROM `kwtable.inc`, NOT FROM HOW THE CALLER SPELLED IT. The CLI
-    # takes the equate stem (`MKI`, because the equate is `MKI_TOKEN`) while the
-    # table holds the real name (`MKI$`), so testing the argument would have made
-    # the guard depend on which entry point was used — green from `--allfn`, a
-    # refusal from the command line, for the same keyword and the same ROM.
-    strok = tok in _string_selectors()
     hits = []
     for i in range(len(rom) - 4):
         if rom[i] != 0xFE or rom[i + 1] != tok:
             continue
-        op = rom[i + 2]
-        # ⚠️ THE OPCODE IS NOT THE GUARD — THE KEYWORD IS (D-KWSTRCUT2). Tying
-        # `str_*` to `jr z` alone looked conservative and was simply wrong about
-        # the code: `str_func_ff` (`str_func_ff` in basic/str-engine.asm) tests its selectors
-        # with the SAME `cp <TOK>` chain, reaching CHR$ and STR$ by `jr z` and
-        # LEFT$/RIGHT$/MID$/HEX$/OCT$/BIN$/SPACE$ by `jp z` — purely a matter of
-        # which targets sit within a relative jump's reach. So the five that got
-        # through were exactly the `jr z` ones and the seven that refused were
-        # exactly the `jp z` ones, and that had NOTHING to do with dispatch shape.
-        # The namespace collision is held off by `strok` (a string-returning
-        # selector, from kwtable.inc), which the opcode restriction never helped
-        # with: INT is not string-returning, so no `str_*` target is admitted for
-        # it under either opcode.
-        if op == 0xCA:                      # jp z,nn
-            tgt = rom[i + 3] | (rom[i + 4] << 8)
-        elif op == 0x28:                    # jr z,d (relative)
-            d = rom[i + 3]
-            tgt = (i + 4) + (d - 256 if d > 127 else d)
-        else:
-            continue
-        nm = byaddr.get(tgt, "")
-        # 🔴 `jr z` IS UNTIED FOR THE STRING CHAIN ONLY, AND PEEK IS WHY. Untying
-        # it for `ev_` targets too looked like symmetry and reintroduced the very
-        # false BLIND this guard exists to stop. PEEK ($97) has exactly ONE
-        # `cp`-site: a `jr z` to `ev_ff_ckaddr` — a SHARED ADDRESS-CHECK HELPER,
-        # not PEEK's own evaluator. Rejected, `plant_fn` declines and PEEK falls
-        # through to the `ev_ff_argtab` cpir cut, which IS its dispatch and cuts
-        # correctly. Accepted, the knife cuts the shared helper, PEEK keeps working,
-        # and the run calls the row BLIND. [[a-shared-tail-is-not-a-decision]]
-        # The expr.asm selector chain is a `jp z` chain BY CONSTRUCTION (this
-        # function's own opening note: a `jr` to the error tail would usually be out
-        # of range), so an `ev_` symbol reached by `jr z` is a helper, not a
-        # selector. `str_func_ff` genuinely uses BOTH, which is the whole asymmetry.
-        # 🔪 THE FOURTH CUT SHAPE (D-KWMATHCUT 2026-09-14), and like the third it
-        # was never a mystery -- `ev_ff_mathconv` (basic/expr.asm) dispatches
-        # the arithmetic conversions with the SAME `cp <TOK>` / `jp z,<target>`
-        # chain as every other selector, but its targets are named `evmc_*`, and
-        # `evmc_abs` does not start with `ev_`. One prefix, and ABS/SGN/INT/FIX/
-        # CINT/CSNG/CDBL/SQR/EXP/LOG had no cut at all.
-        # 🔴 AND THE NAMESPACE GUARD STILL HOLDS, WHICH IS WHY THIS IS SAFE TO
-        # WIDEN. `$86` really is in BOTH namespaces -- `ABS_TOKEN equ $86` and
-        # `DIM_TOKEN equ $86` sit 53 lines apart in sysvars.inc -- so a raw byte
-        # search cannot tell them apart. But DIM dispatches through stmt_table's
-        # `db token / dw handler` entry, NOT through a `cp $86` followed by a
-        # `jp z` to an `evmc_*` symbol, and the 23 `evmc_*` symbols exist ONLY in
-        # the math chain. The `jp z` restriction is kept for the same reason it was
-        # kept for `ev_`: the selector chain is a `jp z` chain by construction, so
-        # an `evmc_` symbol reached by `jr z` would be a helper, not a selector.
-        ok = ((nm.startswith("ev_") or nm.startswith("evmc_")) and op == 0xCA) \
-            or (strok and nm.startswith("str_"))
-        if ok:
+        if rom[i + 2] == 0xCA and byaddr.get(rom[i + 3] | (rom[i + 4] << 8), "").startswith("ev_"):
             hits.append(i)
     if len(hits) != 1:
-        shape = "ev_*/evmc_*" + ("/str_*" if strok else "")
-        return None, (f"{len(hits)} `cp ${tok:02X}` site(s) with a {shape} "
-                      f"target — refusing")
+        return None, f"{len(hits)} `cp ${tok:02X}` site(s) with an ev_* target -- refusing"
     off = hits[0] + 1
     orig = bytes(rom[off:off + 1])
     rom[off] = DEADTOK
@@ -485,15 +387,8 @@ def enumerate_targets():
     return out, i
 
 def enumerate_fn_targets():
-    """Every FUNCTION keyword (a 2-byte `$FF <sel>` token in kwtable.inc) paired
-    with the kwsweep row that claims it.
-
-    🔴 TWO DISPATCH SHAPES, TWO CUTS. Most selectors are tested by a `cp <SEL>` /
-    `jp z,<handler>` chain in expr.asm, which `plant_fn` cuts by changing the
-    comparison operand. The single-numeric-argument group instead lives in
-    `ev_ff_argtab` and is matched by `cpir` — there is no `cp` to patch, so the cut
-    is the TABLE BYTE itself. A keyword reachable by neither is reported, never
-    guessed at."""
+    """Every FUNCTION keyword (a 2-byte `$FF <sel>` token in kwtable.inc) paired with the kwsweep row that
+    claims it. A keyword no cut reaches is reported, never guessed at."""
     tg, _ = enumerate_targets()          # reuse the row mapping; ignore its stmt list
     sys.path.insert(0, os.path.join(ROOT, "tools"))
     sys.path.insert(0, os.path.join(ROOT, "probes", "basic"))
@@ -552,22 +447,9 @@ def enumerate_fn_targets():
     return out
 
 
-# 🔪 THE SEVENTH CUT SHAPE'S TABLE (D-KWSUFCUT 2026-09-16): keywords that have
-# NO TOKEN AT ALL and are dispatched by a SUFFIX CHARACTER.
-# 🔴 `INPUT$` IS THE WHOLE REASON. It was the last keyword `tier_table` held at
-# TIER 0 "not knife-proven CONNECTED" with BOTH its forms agreeing -- and it is
-# not merely uncut, it is structurally outside `enumerate_fn_targets`, which is
-# driven by `kwtable_keywords()`. MSX tokenises `INPUT` and `$` SEPARATELY, so
-# there is no `INPUT$` entry to enumerate and no token byte for any of the six
-# token-keyed shapes to compare against (`tools/kwforms.py` says so in its own
-# words). It is reached instead by a suffix test:
-#     str_eval_maybe_inputd:  inc hl / ld a,(hl) / cp '$' / jr z,str_inputd
-# 🎯 AND IT IS A DECLARED TABLE RATHER THAN A HEURISTIC, DELIBERATELY. Matching
-# "a `cp <printable>` inside a routine whose name contains the stem" would sweep
-# up `ex_input`, `input_common`, `str_inputd` and `str_inputd_read` as well --
-# the same substring trap `plant_cp_named` records for LEN, where a length EQUATE
-# ending in "len" nearly outranked the real site. Naming the routine is honest
-# about being a mapping; guessing at it would be a shape that can be wrong.
+# Keywords with no token of their own, found by a suffix character: INPUT$ is the token INPUT and a `$`,
+# told apart in str_eval_maybe_inputd. The routine is named here, not searched for: a search by name would
+# also match ex_input and input_common.
 SUFFIX_CUTS = {
     # keyword: (enclosing symbol, the suffix character its dispatch compares)
     "INPUT$": ("str_eval_maybe_inputd", ord("$")),
@@ -583,7 +465,7 @@ def plant_suffix(kw):
     sites all REFUSE; none of them guess.
     Patching the OPERAND rather than the jump fails safely: the suffix simply
     never matches and the caller falls to its own not-a-string-operand path,
-    which for `INPUT$` is `str_eval_no` -> Syntax error. That is exactly what a
+    which for `INPUT$` is a Syntax error. That is exactly what a
     row observing the keyword must notice."""
     ent = SUFFIX_CUTS.get(kw)
     if ent is None:
@@ -607,66 +489,6 @@ def plant_suffix(kw):
     return (off, orig), f"suffix `cp ${ch:02X}` in {name} at ${off:04X}"
 
 
-def plant_argtab(tok):
-    """Cut a cpir-dispatched selector by removing its byte from `ev_ff_argtab`."""
-    st = syms().get("ev_ff_argtab")
-    ln = syms().get("ev_ff_argtab_len")
-    if st is None or ln is None:
-        return None, "no ev_ff_argtab symbols"
-    rom = bytearray(io.open(ROM, "rb").read())
-    where = [st + i for i in range(ln) if rom[st + i] == tok]
-    if len(where) != 1:
-        return None, f"{len(where)} occurrence(s) in ev_ff_argtab — refusing"
-    off = where[0]
-    orig = bytes(rom[off:off + 1])
-    rom[off] = DEADTOK
-    io.open(ROM, "wb").write(bytes(rom))
-    if io.open(ROM, "rb").read()[off] != DEADTOK:
-        sys.exit("knife: the argtab plant did NOT take — nothing was measured")
-    return (off, orig), None
-
-
-def plant_totaltab(tok):
-    """🔪 THE FIFTH CUT SHAPE: the transcendentals' TOKEN-TABLE row (D-KWTOTALCUT
-    2026-09-14).
-
-    `ATN/SIN/COS/TAN/RND` have no `cp` arm of their own -- `ev_ff_mathconv`'s own
-    comment says so: *"they have no arm of their own: they fall into the table scan
-    below"*. `evmc_total_scan` walks `evmc_total_tab`, five rows of
-    `<selector token>, <low byte of the sub-ROM entry>`, and a miss falls through
-    to `ev_ff_strnum` and then `ev_f_err`.
-    🎯 SO THE CUT IS THE SAME IDEA AS EVERY OTHER ONE HERE: patch the byte the
-    comparison READS, never the target it jumps to. The row's token becomes
-    DEADTOK, the scan never matches, and the function fails through its own error
-    path -- no shared helper is disturbed and nothing else moves.
-    ⚠️ The row STRIDE is 2 and the table length is `EVMC_TOTAL_N`, taken from the
-    symbol rather than assumed, so a sixth row added later is cut correctly and a
-    table that moved is refused rather than mis-patched."""
-    st = syms().get("evmc_total_tab")
-    if st is None:
-        return None, "no evmc_total_tab symbol"
-    n = syms_equ().get("EVMC_TOTAL_N")
-    if n is None:
-        # the equate is an `equ` in expr.asm, not sysvars.inc -- read it there
-        m = re.search(r"^EVMC_TOTAL_N\s+equ\s+(\d+)",
-                      io.open(os.path.join(ROOT, "basic", "expr.asm"),
-                              encoding="utf-8").read(), re.M)
-        n = int(m.group(1)) if m else None
-    if not n:
-        return None, "no EVMC_TOTAL_N"
-    rom = bytearray(io.open(ROM, "rb").read())
-    where = [st + 2 * i for i in range(n) if rom[st + 2 * i] == tok]
-    if len(where) != 1:
-        return None, f"{len(where)} row(s) in evmc_total_tab — refusing"
-    off = where[0]
-    orig = bytes(rom[off:off + 1])
-    rom[off] = DEADTOK
-    io.open(ROM, "wb").write(bytes(rom))
-    if io.open(ROM, "rb").read()[off] != DEADTOK:
-        sys.exit("knife: the total-tab plant did NOT take — nothing was measured")
-    return (off, orig), None
-
-
 def _enclosing(off):
     """The name of the symbol the ROM offset `off` sits inside -- the greatest
     symbol address not past it. Used to decide whether a `cp <tok>` site BELONGS
@@ -679,72 +501,6 @@ def _enclosing(off):
             if best < a <= off:
                 best, bestn = a, m.group(1)
     return bestn
-
-
-def plant_cp_named(tok, kw):
-    """🔪 THE SIXTH CUT SHAPE: a `cp <tok>` whose ENCLOSING ROUTINE is named after
-    the keyword (D-KWOPCUT 2026-09-14).
-
-    🔴 THE EXISTING RULE IS "A CONDITIONAL JUMP MUST FOLLOW, AND ITS TARGET MUST
-    RESOLVE TO A NAMED EVALUATOR", and three real dispatch shapes satisfy neither
-    half:
-      * `MOD` is `cp MOD_TOKEN` / **`ret nz`** (basic/expr.asm, ev_mod_lp) -- no
-        jump at all;
-      * `NOT` is `cp NOT_TOKEN` / `jr z,ev_not_do` -- a `jr`, which the `ev_*` arm
-        deliberately refuses after the PEEK lesson;
-      * `ASC`/`LEN` are `jr z,ev_ff_asc` / `jr z,ev_ff_len` in `ev_ff_strnum`.
-    🎯 SO THE SITE IS IDENTIFIED BY WHERE IT LIVES INSTEAD OF WHERE IT GOES: the
-    enclosing symbol must NAME the keyword. `ev_mod_lp` names MOD, `ev_not` names
-    NOT, `ev_ff_strnum` does not name ASC -- but the JUMP TARGET does, so both are
-    accepted and either alone is enough.
-    🔴 AND THIS IS EXACTLY THE GUARD THE PEEK CASE NEEDED. PEEK's lone `jr z` goes
-    to `ev_ff_ckaddr`, a SHARED ADDRESS-CHECK HELPER, inside `ev_ff_arg` -- neither
-    name contains "peek", so this shape declines and PEEK still falls through to
-    the `ev_ff_argtab` cut that IS its dispatch. A shared tail is not a decision
-    [[a-shared-tail-is-not-a-decision]].
-    ⚠️ Tried LAST, after every narrower shape, so no existing reading can move."""
-    stem = kw.rstrip("$").lower()
-    if len(stem) < 2:
-        return None, "keyword stem too short to match a symbol"
-    rom = bytearray(io.open(ROM, "rb").read())
-    byaddr = {}
-    for line in io.open(SYM, errors="replace"):
-        m = re.match(r"(\w+)\s+EQU\s+0?([0-9A-Fa-f]+)H", line)
-        if m:
-            byaddr[int(m.group(2), 16)] = m.group(1)
-    hits = []
-    for i in range(len(rom) - 4):
-        if rom[i] != 0xFE or rom[i + 1] != tok:
-            continue
-        names = [_enclosing(i)]
-        op = rom[i + 2]
-        if op == 0xCA:
-            names.append(byaddr.get(rom[i + 3] | (rom[i + 4] << 8), ""))
-        elif op == 0x28:
-            d = rom[i + 3]
-            names.append(byaddr.get((i + 4) + (d - 256 if d > 127 else d), ""))
-        # 🔴 A JUMP TARGET NAMING THE KEYWORD OUTRANKS AN ENCLOSING SYMBOL THAT
-        # MERELY CONTAINS IT, and LEN is why. `$92`'s two candidate sites were the
-        # real one (`jr z,ev_ff_len`) and a byte coincidence sitting near
-        # `ev_ff_argtab_len` -- a LENGTH EQUATE, not a routine, whose name ends in
-        # "len" by pure English. Substring matching cannot tell those apart and
-        # correctly REFUSED rather than guess; ranking can, because only one of
-        # them is something the code JUMPS TO.
-        by_target = len(names) > 1 and names[1] and stem in names[1].lower()
-        if by_target or any(stem in n.lower() for n in names if n):
-            hits.append((i, by_target))
-    strong = [h for h in hits if h[1]]
-    hits = [h[0] for h in (strong or hits)]
-    if len(hits) != 1:
-        return None, (f"{len(hits)} `cp ${tok:02X}` site(s) named for {kw} "
-                      f"— refusing")
-    off = hits[0] + 1
-    orig = bytes(rom[off:off + 1])
-    rom[off] = DEADTOK
-    io.open(ROM, "wb").write(bytes(rom))
-    if io.open(ROM, "rb").read()[off] != DEADTOK:
-        sys.exit("knife: the named-cp plant did NOT take — nothing was measured")
-    return (off, orig), None
 
 
 def plant_logtab(tok):
@@ -947,6 +703,8 @@ def _force_clean_rom():
     subprocess.run(["make", "machines"], cwd=ROOT, capture_output=True)
 
 dead = syms()["stmt_error"]
+FUNCTIONS = set(re.findall(r'db\s+\d+,"([^"]+)",2,\w+,\w+',   # the keywords with a two-byte ($FF) token
+                           io.open(os.path.join(ROOT, "basic", "kwtable.inc"), encoding="utf-8").read()))
 print("knife: statement handlers -> stmt_error $%04X; a row still SUPPORTED is BLIND\n" % dead)
 for kw, row, tok in TARGETS:
     before = knife_guard.hashes()
@@ -956,24 +714,21 @@ for kw, row, tok in TARGETS:
         # compared against a ROM byte, and a shape that quietly treated None as 0
         # would cut whatever happens to hold a zero operand.
         res = None
-        why = why2 = why3 = why4 = why5 = why6 = "not tried"
+        why = []
         if tok is not None:
-            res, why = plant_fn(tok, kw)
-            if res is None:                  # no `cp` site: try the cpir table
-                res, why2 = plant_argtab(tok)
-            if res is None:                  # nor that: the transcendental table
-                res, why3 = plant_totaltab(tok)
-            if res is None:                  # nor that: the operator precedence table
-                res, why4 = plant_logtab(tok)
-            if res is None:                  # a `cp` site NAMED for the keyword
-                res, why5 = plant_cp_named(tok, kw)
+            func = kw in FUNCTIONS
+            for shape in (lambda: plant_optab(tok, func),
+                          lambda: plant_logtab(tok), lambda: plant_fn(tok, kw)):
+                res, no = shape()
+                if res is not None:
+                    break
+                why.append(no)
         else:
-            why = "no token -- every token-keyed shape skipped"
-        if res is None:                      # LAST: a SUFFIX-dispatched keyword
-            res, why6 = plant_suffix(kw)     # (no token at all -- see SUFFIX_CUTS)
+            why.append("no token")
+        if res is None:                      # last: a keyword found by its suffix (SUFFIX_CUTS)
+            res, no = plant_suffix(kw)
             if res is None:
-                print("  %-8s row %-10s %s / %s / %s / %s / %s / %s"
-                      % (kw, row, why, why2, why3, why4, why5, why6)); continue
+                print("  %-8s row %-10s %s" % (kw, row, " / ".join(why + [no]))); continue
         off, orig = res
     else:
         off, orig = plant(tok, dead)
@@ -982,12 +737,7 @@ for kw, row, tok in TARGETS:
         v = run_row(row)
     finally:
         rom = bytearray(io.open(ROM, "rb").read())
-        # 🔴 len(orig), NOT 2. The statement cut saves TWO bytes (the `dw`) and the
-        # function/argtab cuts save ONE, so a hard-coded 2 replaced two bytes with
-        # one -- SHORTENING the ROM and shifting every byte after it. Measured
-        # 2026-09-13: the first function sweep cut EOF on a clean ROM and every
-        # keyword after it was measured on a corrupted one, which is why PEEK was
-        # reported missing from ev_ff_argtab when it is that table's FIRST byte.
+        # len(orig): a cut is one byte or two.
         before_len = len(rom)
         rom[off:off + len(orig)] = orig
         assert len(rom) == before_len, "restore changed the ROM length"

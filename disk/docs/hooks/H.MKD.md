@@ -25,7 +25,7 @@ The string is built through BASIC's own entries, as on [how a hook works](../ove
 
 ## Differences from the reference
 
-`S$=MKD$` with no parenthesis: ours raises 24 (Missing operand), the references 2 (Syntax error). Tracked as D-MKNOPAREN.
+None found.
 
 ## Evidence
 

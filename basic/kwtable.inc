@@ -260,8 +260,7 @@ kwtable:
                 db      4,"HEX$",2,PEEK_PREFIX,HEXD_TOKEN    ; $FF $9B
                 db      4,"OCT$",2,PEEK_PREFIX,OCTD_TOKEN    ; $FF $9A
                 ; BIN$ / FRE: tokens measured off the VG-8020's own crunch output
-                ; (docs/kwsweep-msx1-coverage.md). FRE takes an argument of either type and has its own
-                ; arm in ev_f_ff instead of going through ev_ff_argtab.
+                ; (docs/kwsweep-msx1-coverage.md). FRE takes an argument of either type.
                 db      4,"BIN$",2,PEEK_PREFIX,BIND_TOKEN    ; $FF $9D
                 db      3,"FRE",2,PEEK_PREFIX,FRE_TOKEN      ; $FF $8F
                 db      6,"SPACE$",2,PEEK_PREFIX,SPACED_TOKEN; $FF $99

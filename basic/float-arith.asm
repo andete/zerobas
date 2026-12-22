@@ -1229,6 +1229,8 @@ fac_to_int_go:
                 ld      (CVT_MODE),a
                 call    factyp_is2
                 ret     z
+                cp      3
+                jp      z,type_mismatch_set
                 call    domain_convert_core
                 ret     nc
                 ld      a,6                 ; raised at once, before FACTYP := 2, so the
@@ -1400,6 +1402,8 @@ push_lhs_frame:
                 push    af                  ; ... under [FACTYP]
                 jp      (hl)                ; FACTYP is already 2
 plf_fac:
+                cp      3
+                jp      z,cl_lhs_str        ; a string (basic/expr.asm); HL = the return address
                 ex      de,hl               ; DE = the return address
                 cp      5
                 jr      c,plf_sgl           ; single: FAC+0..3 only
@@ -1431,7 +1435,7 @@ set_factyp_int_ret equ set_factyp2
 widen_lhs_operand:
                 ld      a,(LHS_FACTYP)
                 cp      2
-                jr      nz,widen_lhsframe_to
+                jp      nz,widen_lhsframe_to
                 ld      de,(FP_LHSVAL)
                 jr      widen_int_to
 

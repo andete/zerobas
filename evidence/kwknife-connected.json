@@ -1,6 +1,6 @@
 {
- "measured_rev": "cbios-disk-rom-7-117-g689d026c8-dirty",
- "rom_fingerprint": "b168bef2 11903ae6 135a21c4 ab75fb72",
+ "measured_rev": "cbios-disk-rom-7-121-g681ce39d2-dirty",
+ "rom_fingerprint": "36ea44bb 68fc2bdf 135a21c4 76399879",
  "rows": {
   "ABS": {
    "connected": true,
@@ -64,7 +64,7 @@
    },
    "row": "basekw",
    "subject": "BASE",
-   "verdict": "SUPPORTED",
+   "verdict": "MISSING",
    "weak": false
   },
   "BEEP": {
@@ -273,6 +273,7 @@
     "fn": "MISSING"
    },
    "row": "csrlind",
+   "subject": "CSRLIN",
    "verdict": "MISSING",
    "weak": false
   },
@@ -399,11 +400,11 @@
   "DSKF": {
    "connected": true,
    "modes": {
-    "fn": "DIVERGENT"
+    "fn": "MISSING"
    },
    "row": "dskf",
    "subject": "DSKF",
-   "verdict": "DIVERGENT",
+   "verdict": "MISSING",
    "weak": false
   },
   "DSKI": {
@@ -459,11 +460,11 @@
   "EOF": {
    "connected": true,
    "modes": {
-    "fn": "DIVERGENT"
+    "fn": "MISSING"
    },
    "row": "eof",
    "subject": "EOF",
-   "verdict": "DIVERGENT",
+   "verdict": "MISSING",
    "weak": false
   },
   "EQV": {
@@ -693,6 +694,7 @@
     "fn": "MISSING"
    },
    "row": "instr_b",
+   "subject": "INSTR",
    "verdict": "MISSING",
    "weak": false
   },
@@ -819,11 +821,11 @@
   "LOC": {
    "connected": true,
    "modes": {
-    "fn": "DIVERGENT"
+    "fn": "MISSING"
    },
    "row": "loc",
    "subject": "LOC",
-   "verdict": "DIVERGENT",
+   "verdict": "MISSING",
    "weak": false
   },
   "LOCATE": {
@@ -839,11 +841,11 @@
   "LOF": {
    "connected": true,
    "modes": {
-    "fn": "DIVERGENT"
+    "fn": "MISSING"
    },
    "row": "lof",
    "subject": "LOF",
-   "verdict": "DIVERGENT",
+   "verdict": "MISSING",
    "weak": false
   },
   "LOG": {
@@ -859,11 +861,11 @@
   "LPOS": {
    "connected": true,
    "modes": {
-    "fn": "DIVERGENT"
+    "fn": "MISSING"
    },
    "row": "lposkw",
    "subject": "LPOS",
-   "verdict": "DIVERGENT",
+   "verdict": "MISSING",
    "weak": false
   },
   "LPRINT": {
@@ -1066,13 +1068,13 @@
    "weak": false
   },
   "PAD": {
-   "connected": false,
+   "connected": true,
    "modes": {
-    "fn": "SUPPORTED"
+    "fn": "DIVERGENT"
    },
    "row": "padkw",
    "subject": "PAD",
-   "verdict": "SUPPORTED",
+   "verdict": "DIVERGENT",
    "weak": false
   },
   "PAINT": {
@@ -1088,11 +1090,11 @@
   "PDL": {
    "connected": true,
    "modes": {
-    "fn": "DIVERGENT"
+    "fn": "MISSING"
    },
    "row": "pdlkw",
    "subject": "PDL",
-   "verdict": "DIVERGENT",
+   "verdict": "MISSING",
    "weak": false
   },
   "PEEK": {
@@ -1121,6 +1123,7 @@
     "fn": "UNREADABLE"
    },
    "row": "pointkw_b",
+   "subject": "POINT",
    "verdict": "UNREADABLE",
    "weak": false
   },
@@ -1137,11 +1140,11 @@
   "POS": {
    "connected": true,
    "modes": {
-    "fn": "DIVERGENT"
+    "fn": "MISSING"
    },
    "row": "pos",
    "subject": "POS",
-   "verdict": "DIVERGENT",
+   "verdict": "MISSING",
    "weak": false
   },
   "PRESET": {
@@ -1452,7 +1455,7 @@
    },
    "row": "time",
    "subject": "TIME",
-   "verdict": "SUPPORTED",
+   "verdict": "MISSING",
    "weak": true
   },
   "TROFF": {
@@ -1501,6 +1504,7 @@
     "fn": "MISSING"
    },
    "row": "varptr_b",
+   "subject": "VARPTR",
    "verdict": "MISSING",
    "weak": false
   },
@@ -1512,7 +1516,7 @@
    },
    "row": "vdpkw",
    "subject": "VDP",
-   "verdict": "SUPPORTED",
+   "verdict": "MISSING",
    "weak": false
   },
   "VPEEK": {
@@ -1566,7 +1570,7 @@
    "weak": false
   }
  },
- "scope_fingerprint": "d46021e824b7",
+ "scope_fingerprint": "b3aece087ebb",
  "subjects": {
   "ABS": {
    "connected": true,
@@ -1600,9 +1604,9 @@
    }
   },
   "BASE": {
-   "connected": false,
+   "connected": true,
    "rows": {
-    "basekw": "SUPPORTED"
+    "basekw": "MISSING"
    }
   },
   "BEEP": {
@@ -1728,6 +1732,12 @@
     "csng": "MISSING"
    }
   },
+  "CSRLIN": {
+   "connected": true,
+   "rows": {
+    "csrlind": "MISSING"
+   }
+  },
   "CVD": {
    "connected": true,
    "rows": {
@@ -1811,7 +1821,7 @@
   "DSKF": {
    "connected": true,
    "rows": {
-    "dskf": "DIVERGENT"
+    "dskf": "MISSING"
    }
   },
   "DSKI$": {
@@ -1841,7 +1851,7 @@
   "EOF": {
    "connected": true,
    "rows": {
-    "eof": "DIVERGENT"
+    "eof": "MISSING"
    }
   },
   "EQV": {
@@ -1991,6 +2001,12 @@
     "t8inputconsole13": "DIVERGENT"
    }
   },
+  "INSTR": {
+   "connected": true,
+   "rows": {
+    "instr_b": "MISSING"
+   }
+  },
   "INT": {
    "connected": true,
    "rows": {
@@ -2078,7 +2094,7 @@
   "LOC": {
    "connected": true,
    "rows": {
-    "loc": "DIVERGENT"
+    "loc": "MISSING"
    }
   },
   "LOCATE": {
@@ -2090,7 +2106,7 @@
   "LOF": {
    "connected": true,
    "rows": {
-    "lof": "DIVERGENT"
+    "lof": "MISSING"
    }
   },
   "LOG": {
@@ -2102,7 +2118,7 @@
   "LPOS": {
    "connected": true,
    "rows": {
-    "lposkw": "DIVERGENT"
+    "lposkw": "MISSING"
    }
   },
   "LPRINT": {
@@ -2274,7 +2290,7 @@
    "connected": true,
    "rows": {
     "pad_plug": "DIVERGENT",
-    "padkw": "SUPPORTED"
+    "padkw": "DIVERGENT"
    }
   },
   "PAINT": {
@@ -2286,7 +2302,7 @@
   "PDL": {
    "connected": true,
    "rows": {
-    "pdlkw": "DIVERGENT"
+    "pdlkw": "MISSING"
    }
   },
   "PEEK": {
@@ -2302,6 +2318,12 @@
     "playkw": "MISSING"
    }
   },
+  "POINT": {
+   "connected": true,
+   "rows": {
+    "pointkw_b": "UNREADABLE"
+   }
+  },
   "POKE": {
    "connected": true,
    "rows": {
@@ -2311,7 +2333,7 @@
   "POS": {
    "connected": true,
    "rows": {
-    "pos": "DIVERGENT"
+    "pos": "MISSING"
    }
   },
   "PRESET": {
@@ -2526,9 +2548,9 @@
    }
   },
   "TIME": {
-   "connected": false,
+   "connected": true,
    "rows": {
-    "time": "SUPPORTED"
+    "time": "MISSING"
    }
   },
   "TROFF": {
@@ -2556,10 +2578,16 @@
     "valkw": "MISSING"
    }
   },
-  "VDP": {
-   "connected": false,
+  "VARPTR": {
+   "connected": true,
    "rows": {
-    "vdpkw": "SUPPORTED"
+    "varptr_b": "MISSING"
+   }
+  },
+  "VDP": {
+   "connected": true,
+   "rows": {
+    "vdpkw": "MISSING"
    }
   },
   "VPEEK": {
@@ -2593,5 +2621,5 @@
    }
   }
  },
- "written": "2026-12-22 22:55:51"
+ "written": "2026-12-23 00:49:03"
 }

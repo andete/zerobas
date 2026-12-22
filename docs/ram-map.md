@@ -380,8 +380,8 @@ extents the standard already fixes would be noise, not rigour.
 | `$F6A7` | 2 B | `basic` | `BL_PTR` | 2 B: main -> tenant, the token cursor after BLOAD (the reference's TEMP) |  |
 | `$F6A9` | 1 B | `basic` | `RDV_MODE` | $F6A9: main -> tenant MODE (1 B): |  |
 | `$F6AA` | 1 B | `basic` | `AUTFLG` | the standard AUTO-mode flag: with it set INLIN reads the line from column 1 (zerobas's BASIC never sets it) (1) |  |
-| `$F6AB` | 2 B | `basic` | `AU_NUM/RN_NEW/USRC_KEY` | AUTO: the line number being prompted (2) |  |
-| `$F6AD` | 2 B | `basic` | `AU_INC/RN_INC/USRC_AFTER` | USR cache: cursor after `USR(...)` (2) |  |
+| `$F6AB` | 2 B | `basic` | `AU_NUM/RN_NEW` | AUTO: the line number being prompted (2) |  |
+| `$F6AD` | 2 B | `basic` | `AU_INC/RN_INC` | AUTO: the increment (2) |  |
 | `$F6AF` | 2 B | `basic` | `SAVTXT` | 2 B: the current statement, as MS-BASIC keeps it: the `:` before it (es_sep), or |  |
 | `$F6B1` | 2 B | `basic` | `SAVSTK` | 2 B: SP anchor for the trap unwind (the reference's SAVSTK) |  |
 | `$F6B1` |  | `disk` | `SAVSTK` | PUBLISHED: BASIC's saved stack pointer |  |
@@ -530,7 +530,7 @@ extents the standard already fixes would be noise, not rigour.
 | `$F7F6` | 8 B | `basic` | `DAC/FAC` | = FAC; published decimal accumulator (FAC lives there) |  |
 | `$F7F6` | 8 B | `disk` | `FAC` | float accumulator = DAC: value bytes as tokenised (8) |  |
 | `$F7FE` | 1 B | `basic` | `CVT_MODE/TKNZPOS` | domain_convert_core: 0 = the strict signed domain, |  |
-| `$F7FF` | 1 B | `basic` | `TKDCOUNT/USRC_TYPE` | classification digit count = D, saturating (1) |  |
+| `$F7FF` | 1 B | `basic` | `TKDCOUNT` | classification digit count = D, saturating (1) |  |
 | `$F800` | 1 B | `basic` | `TKSTORED/VS_TARGET_TYPE` | var_store_fac/var_alloc_or_find (vars.asm): the target type parameter, |  |
 | `$F801` |  | `basic` | `TKFLAGS/VS_INT_VAL` | var_store_fac (vars.asm): the coerced int16 value (fac_to_int_strict's DE), |  |
 | `$F802` | 1 B | `basic` | `TKPC` | target precision digit count: 6 / 14 (1) |  |

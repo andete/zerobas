@@ -11,7 +11,7 @@ SPDX-License-Identifier: BSD-2-Clause
 > every recorded output is read by one. Goldfish pass 1 (2026-11-24) acted on ([the keyword plan](spec-plan.md)).
 >
 > **Status (2026-11-24):** level 3 — happy path ✓ · reasonable time ✓ · common
-> errors ✓ · RAM usage not yet proven · every error ✗ (`CINT("A"` is error 13 here, 2 there). One difference, found by the spec probe (below).
+> errors ✓ · RAM usage not yet proven · every error ✓. No difference found by the spec probe.
 > Speed is deliberately left out of these docs until on-par speed is
 > established for every keyword.
 
@@ -20,7 +20,7 @@ SPDX-License-Identifier: BSD-2-Clause
 `CINT(x)` turns a number into an integer, the 16-bit type that `A%` holds,
 range −32768 to 32767. On MSX it **truncates toward zero**: it drops the
 fraction and does not round. zerobas gives the same results as the Philips
-VG-8020; it differs only in one error code (below).
+VG-8020.
 
 ## Syntax
 
@@ -142,7 +142,7 @@ reference's cases: “rounded half away from zero” is FALSE on 39 of the 89 ca
 | **R-CINT-TYPE** A string as the argument (a literal or a variable) is error 13 (Type mismatch), and so is assigning the result to a string variable. | 3 | ✓ | ✓ |
 | **R-CINT-OWNERR** An argument that fails to compute raises its own error (1/0: error 11). | 1 | ✓ | ✓ |
 | **R-CINT-SYNTAX** No argument, a second argument, no closing parenthesis, or the name without a parenthesis is error 2 (Syntax error). | 4 | ✓ | ✓ |
-| **R-CINT-ORDER** The argument is evaluated first -- its own error wins: CINT(1/0 and CINT(1/0,2) are error 11 --, then the `)` is required, before the type is checked or the conversion done: CINT("A" and CINT("A",2) are error 2, not 13, and CINT(32768 is 2, not 6. | 5 | ✓ | ✗ 2: KCV FX 8, KCV FX 9 |
+| **R-CINT-ORDER** The argument is evaluated first -- its own error wins: CINT(1/0 and CINT(1/0,2) are error 11 --, then the `)` is required, before the type is checked or the conversion done: CINT("A" and CINT("A",2) are error 2, not 13, and CINT(32768 is 2, not 6. | 5 | ✓ | ✓ |
 | **R-CINT-FORMS** Spaces before the parenthesis and around the argument are allowed; a literal's own type is the argument's (2.5 a single, 7 an integer, &H8000 the integer -32768, -32768 a single, -0 the integer 0, 1/3 a double -- kmath's measured literal types); CINT(CINT(2.5)) is CINT of that result, and the literals 32767.5 and -32768.5 give 32767 and -32768. | 15 | ✓ | ✓ |
 | **R-CINT-ODD** A single or double whose exponent byte is 0 or &H80 with digit bytes 10 00 ... is 0. | 4 | ✓ | ✓ |
 
@@ -157,7 +157,7 @@ reference's cases: “rounded half away from zero” is FALSE on 39 of the 89 ca
 
 ## Differences from the reference
 
-- **`CINT("A"` (no `)`) and `CINT("A",2)` are error 13 here, error 2 on the VG-8020** (rule R-CINT-ORDER, KCV FX 8, 9) -- [D-ARGTYPEORDER](../../todo/open/D-ARGTYPEORDER.md). The reference requires the `)` before it refuses the string.
+None found by the spec probe.
 
 The one rung not yet proven is **RAM usage**: `CINT` uses the same amount of
 free memory on both machines, but the two write different sets of work-area
@@ -179,7 +179,7 @@ cells while doing it. Nothing a program can observe through `FRE` differs.
 
 ## What we found, and how
 
-- **The spec probe** (D-KWSPEC, 2026-11-24): truncation toward zero and the range checked after it hold on every measured argument, in every type (`CINT(32767.9)` 32767, `CINT(-32768.9)` -32768, `CINT(32768)` Overflow); rounding, floor and a range test before truncation are each refuted by the controls. One difference: `CINT("A"` shares D-ARGTYPEORDER.
+- **The spec probe** (D-KWSPEC, 2026-11-24): truncation toward zero and the range checked after it hold on every measured argument, in every type (`CINT(32767.9)` 32767, `CINT(-32768.9)` -32768, `CINT(32768)` Overflow); rounding, floor and a range test before truncation are each refuted by the controls. No difference.
 - **`CINT` does not round, and our own design said it did** (corrected
   2026-07-12, when `CINT` first shipped with the math pack). The design text,
   written from general BASIC knowledge, said "rounds half-up". Measuring the

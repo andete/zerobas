@@ -4,16 +4,6 @@
 ; island-font.asm -- island 1: BASIC code in C-BIOS's padding before the font (pad_font..$1BBE).
 ; CLEAN-ROOM: original code, placed in C-BIOS's padding (cbios/src/main_msx1_eu_basic.asm places it).
 
-; --- ems_print: PRINT's string-item tail (basic/print.asm) ----------------------
-; exps_print lands here. It prints the string str_eval just read (the operand start
-; is still pushed).
-ems_print:
-                pop     de                  ; drop the saved operand-start (balances
-                                            ; exps_print's push; str_eval already clobbers DE)
-                push    hl                  ; print_strval clobbers HL (token cursor)
-                call    print_strval_rel    ; print, then pop the item's temp
-                pop     hl
-                jp      exp_loop
 ; --- str_arg_open: the prologue LEFT$ / RIGHT$ / MID$ share ---
 ; The `(` test, both empty-argument tests, the source string, held while the numbers are
 ; evaluated (str_arg_hold), and the `,`.

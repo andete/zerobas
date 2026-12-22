@@ -1573,8 +1573,7 @@ RENUM_TOKEN     equ     $AA     ; RENUM [<new>][,[<old>][,<inc>]] (arms)
 ; only because the two namespaces are dispatched by different tables:
 ;   LPRINT $9D  (statement)  vs  BIND_TOKEN $9D  = BIN$, an $FF-prefixed FUNCTION
 ;   LPOS $FF,$9C (function)  vs  OUT_TOKEN  $9C  = OUT, a bare STATEMENT
-; LPOS joins the `ev_ff_argtab` / `ev_f_ff` chain in basic/expr.asm; LPRINT the
-; `stmt_table` in basic/interp.asm.
+; LPOS is in `ev_optab` (basic/str-engine.asm), LPRINT in `stmt_table` (basic/interp.asm).
 LPRINT_TOKEN    equ     $9D     ; LPRINT [<items>]      (statement; PRINT to LPT)
 LFILES_TOKEN    equ     $BB     ; LFILES ["<filespec>"] (statement; Disk BASIC)
 CLS_TOKEN       equ     $9F     ; CLS
@@ -2019,17 +2018,7 @@ RN_INC          equ     $F6AD           ; RENUM: increment (2)
 ; way out).
 AU_NUM          equ     RN_NEW          ; AUTO: the line number being prompted (2)
 AU_INC          equ     RN_INC          ; AUTO: the increment (2)
-; A sixth tenant of these cells: the one-shot USR result cache. A USR met by a
-; STRING probe runs its routine there (str_usr); a NUMBER result is parked for the
-; numeric re-parse of the same cursor, which must not run the routine again. Idle
-; between a decline and that re-parse: RENUM reads numbers with ldr_num, never
-; eval, and AUTO / RENUM both write their defaults on entry. Key = the cursor AT
-; the USR token; its HIGH byte is kept < $80 while idle (no text cursor is that
-; low): `repl` and raise_error clear it, and so does every hit.
-USRC_KEY        equ     RN_NEW          ; USR cache: cursor at the token (2)
-USRC_AFTER      equ     RN_INC          ; USR cache: cursor after `USR(...)` (2)
 TKDCOUNT        equ     $F7FF   ; classification digit count = D, saturating (1)
-USRC_TYPE       equ     TKDCOUNT        ; USR cache: the result's type 2/4/8 (1)
 ; read_line's mode flag. 0 = block in CHGET (the REPL); 1 = poll CHSNS and BREAKX
 ; (an AUTO session), because Ctrl-STOP is not a character and can never arrive
 ; through CHGET. Cleared at the top of `repl`, so a line that ERRORS out of an AUTO
@@ -2824,7 +2813,7 @@ VS_INT_VAL      equ     $F801   ; var_store_fac (vars.asm): the coerced int16 va
 ; width), so no map exists there. A P code must never reach the chain as a type or as an
 ; `ldir` count: DEFSTR I:FOR I=1 TO 3 would write a byte of FAC over a string entry's
 ; descriptor. Every P -> C crossing is checked:
-;   ev_f_var   -> check_vartype_num (basic/arrays.asm; covers ev_f_arr too)
+;   ev_f_name  -> ev_f_svar for a string name; the other names keep a number type
 ;   FOR/NEXT   -> ex_for's `cp DEFTBL_STR` (basic/program.asm), at parse time as the
 ;                 references do (`DEFSTR A` / `FOR AB=1 TO 3` is ERR 13)
 ;   var_name_key's vnk_dollar writes DEFTBL_STR for an explicit `$` suffix, so

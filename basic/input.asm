@@ -329,7 +329,7 @@ lgb_eof:
                 ret
 
 ; --- inp_num: the STRSCR field -> a NUMBER, strictly ---
-; Runs VAL's parse (sub-ROM op 19, over tk_float) on STRSCR's field; SH_SRC says
+; Runs VAL's parse (sub-ROM op 10, over tk_float) on STRSCR's field; SH_SRC says
 ; where the number ended. Only blanks may follow it (measured on the VG-8020): `1-2`
 ; and `&H1G` are ?Redo, while an empty field, `+`, `-` and `.` are 0 and `1 2` is 12.
 ; out: CF clear = a number: SH_LEN = 0 and DE = the int16, or SH_LEN = FACTYP
@@ -361,11 +361,11 @@ inm_ok:
                 ld      a,c                 ; A = the type, for inp_store (NC kept)
                 ret
 
-; inp_val: VAL's parse over the STRSCR field (sub op 19). Shared by console
+; inp_val: VAL's parse over the STRSCR field (sub op 10). Shared by console
 ; INPUT (inp_num, strict) and INPUT # (inp_numitem, lenient: the CF-3300 reads
 ; `12X` in a file as 12).
 inp_val:
-                ld      a,19
+                ld      a,10
                 jp      sh_go
 
 ;   inp_numitem: INPUT #'s NUMERIC target. Reached by `jp` from files.asm's
@@ -524,9 +524,8 @@ ms_strini_ent:                              ; $6627: STRINI
 ; out: ZF set iff both LHS_FACTYP and the current (rhs) FACTYP are int (==2); ZF
 ; clear otherwise (no caller reads A after a NZ: each branches to its float path).
 ; Clobbers A, HL (DE, BC preserved).
-; The NZ of a float LHS is `cp 5`'s: A < 5 (a single) jumps with NZ, A > 5 (a
-; double) falls through with it, and nothing below touches the flags. It holds
-; because no type is 5.
+; The NZ of any other pair is `cp 3`'s, which also refuses a string on the right:
+; Type mismatch. A string on the left never gets a frame (cl_lhs_str, basic/expr.asm).
 ; takes push_lhs_frame's typed frame (4 / 6 / 10 B) off the stack
 ; z80flow: stack-effect var
 pop_lhs_and_probe:
@@ -545,13 +544,18 @@ pop_lhs_and_probe:
                 ex      (sp),hl
                 ld      (LHS_FAC+2),hl
                 cp      5
-                jr      c,plap_ret          ; a single: done, NZ
+                jr      c,plap_rhs          ; a single: done
                 pop     hl
                 ex      (sp),hl
                 ld      (LHS_FAC+4),hl
                 pop     hl
                 ex      (sp),hl
-                ld      (LHS_FAC+6),hl      ; a double: NZ (A > 5)
+                ld      (LHS_FAC+6),hl      ; a double
+plap_rhs:
+                ld      a,(FACTYP)
+plap_rtyp:
+                cp      3                   ; NZ, unless the rhs is a string
+                jp      z,type_mismatch_set
 plap_ret:
                 ld      hl,(PLF_RA)         ; does not affect flags
                 ; the return address went through PLF_RA: a return to RA+0
@@ -562,7 +566,8 @@ plap_int:
                 ex      (sp),hl
                 ld      (FP_LHSVAL),hl
                 call    factyp_is2          ; ZF set iff the rhs is int16 too
-                jr      plap_ret
+                jr      z,plap_ret
+                jr      plap_rtyp
 
 ; --- mul16x16_32: HL(multiplicand, unsigned) * DE(multiplier, unsigned) ----
 ; -> 32-bit unsigned product in DE:HL (high:low). Classic shift-double-and-add

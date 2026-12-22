@@ -132,39 +132,12 @@ dfv_ary:
 ; The call
 ; ===========================================================================
 
-; --- ev_fn: the NUMERIC factor entry (basic/expr.asm ev_f, IX = cursor) -----
-; A `$` function reaching a numeric factor is Type mismatch; without the
-; pre-check the body would be evaluated as a string and the factor would return
-; whatever FAC held. var_str_type answers from the NAME alone and advances
-; nothing.
+; --- ev_fn: the operand entry (basic/expr.asm ev_f, IX = cursor) ------------
 ev_fn:
-                push    ix
-                pop     hl
-                rst    $10     
-                call    var_str_type        ; is the FN's own name a string name?
-                or      a
-                jp      nz,ev_f_tmm         ; Type mismatch, as a string variable in
-                                            ; a numeric factor
                 call    fn_call             ; IX = cursor in, HL = cursor out
                 push    hl
                 pop     ix
                 ret
-
-; --- str_ev_fn: the STRING operand entry (basic/strvar.asm str_eval_one) ----
-; HL -> the FN token. A numeric FN here is not an error: str_eval_one offers the
-; operand first and the callee declines what it cannot type, so HL is restored
-; and CF returned clear for the caller's numeric path.
-str_ev_fn:
-                push    hl
-                rst    $10     
-                call    var_str_type
-                or      a
-                pop     hl
-                jp      z,str_eval_no       ; numeric FN -> hand the operand back
-                push    hl
-                pop     ix
-                call    sef_fn              ; fn_call behind stk_room
-                jp      str_eval_ok         ; VALTYP=1 + CF set
 
 ; --- fn_call: evaluate FN<name>[(<args>)] ----------------------------------
 ; in:  IX -> the FN token.
@@ -230,8 +203,7 @@ fn_call:
 ; already a temp, the numeric case is sitting in DE).
 ;
 ; One evaluate request serves both the actuals and the body: main never decides
-; which expression it is looking at, only what came back. `str_eval` is offered
-; first and may decline, so the answer is $82 or $81 and every type rule (a
+; which expression it is looking at, only what came back: $82 or $81, and every type rule (a
 ; string actual in a numeric formal, a numeric body in a `$` function, both
 ; directions of ERR 13) is the tenant's.
 ;
@@ -292,14 +264,13 @@ fn_bod:
 ; --- request 1: evaluate the expression at FN_PTR --------------------------
 fn_ev:
                 ld      hl,(FN_PTR)
-                call    str_eval            ; offered first, allowed to decline
-                ld      a,$82
-                jr      c,fn_ev_x
-                call    eval
-                ld      a,$81
-fn_ev_x:
+                call    eval_any
                 ld      (FN_PTR),hl
-                ld      l,a                 ; the answer, straight into the phase
+                ld      a,(FACTYP)
+                cp      3
+                ld      l,$82               ; the answer, straight into the phase
+                jr      z,fn_lp
+                dec     l                   ; $81: a number
                 jr      fn_lp
 ; --- request 2: PARK the value on this routine's own stack ----------------
 ; No slot of the callee is open yet, so the NEXT actual is still read in the
@@ -377,6 +348,8 @@ fn_sn:
                 pop     hl
                 ld      (STRPTR),hl
                 ld      (TEMPPT),de         ; one past the result / the call's own
+                ld      a,3
+                ld      (FACTYP),a          ; the result is a string
                 jr      fn_fin
 ; --- request 4: coerce the result to the FN's own type, THEN leave ---------
 ; Into slot 0's value field: the body is done, nothing reads a formal again, and

@@ -12,9 +12,8 @@ SPDX-License-Identifier: BSD-2-Clause
 > (2026-11-24) acted on ([the keyword plan](spec-plan.md)).
 >
 > **Status (2026-11-24):** level 3 — happy path ✓ · reasonable time ✓ · common
-> errors ✓ · RAM usage not yet proven · every error ✗ (`RND("A"` is error 13 here, 2 there). Three
-> differences, found by the spec probe (below): the bytes of a zero result, the error of an unclosed call given a
-> string, and a sign-bit zero argument (only reachable by POKE).
+> errors ✓ · RAM usage not yet proven · every error ✓. Two
+> differences, found by the spec probe (below): the bytes of a zero result, and a sign-bit zero argument (only reachable by POKE).
 > Speed is deliberately left out of these docs until on-par speed is
 > established for every keyword.
 
@@ -200,7 +199,7 @@ string target refused before RND runs (1 of 1); the type checked before the `)` 
 | **R-RND-SIGN** What counts as negative is the sign BIT: a single 80 10 00 00 or a double 80 12 34 56 78 90 12 34 (exponent byte &H80) reseeds from its digit bytes (10 00 00 ..., 12 34 56 78 90 12 34); without the sign bit an exponent byte of 0 is a zero (00 10 00 00 and 00 12 34 ... repeat the last number). A sign-bit zero, 80 00 00 00, reseeds from m = 0: the state becomes C, 14389820420821 (KRN EDIT 15). | 5 | ✓ | ✗ 1: KRN EDIT 15 |
 | **R-RND-NESTED** An RND inside RND's argument runs first, and the outer call takes its result as any other argument: RND(RND(1)) steps twice, RND(RND(0)) once, and RND(-RND(1)) reseeds from the digits of the number RND(1) returned (normalised, R-RND-VALUE: after RND(-1), state 04389820420821, RND(-RND(0)) reseeds from 43898204208210, KRN EDIT 14); RND(-RND(0)) in state 0 is RND(-0), which repeats the 0. | 6 | ✓ | ✗ 1: KRN FX 59 |
 | **R-RND-ORDER** Two calls in one expression run left to right: RND(1)-RND(0) is exactly 0 (8 zero bytes) and steps once; RND(0)-RND(1) is the old number minus the new one, exactly. | 2 | ✓ | ✓ |
-| **R-RND-CHAIN** Every group's whole sequence -- each result's bytes and each RNDX -- follows from the start-up state 40649651372358 and the arguments alone, by R-RND-NEXT, R-RND-REPEAT, R-RND-SEED and R-RND-START, reading no measured state (SQ3: RND(-1) then 200 steps of RND(1)). | 573 | ✓ | ✗ 10: KRN SQ2 121, KRN FX 13, KRN FX 14, KRN FX 54, KRN FX 56, KRN FX 57 … (+4) |
+| **R-RND-CHAIN** Every group's whole sequence -- each result's bytes and each RNDX -- follows from the start-up state 40649651372358 and the arguments alone, by R-RND-NEXT, R-RND-REPEAT, R-RND-SEED and R-RND-START, reading no measured state (SQ3: RND(-1) then 200 steps of RND(1)). | 573 | ✓ | ✗ 8: KRN SQ2 121, KRN FX 54, KRN FX 56, KRN FX 57, KRN FX 58, KRN FX 59 … (+2) |
 
 #### 2. The result
 
@@ -222,7 +221,7 @@ string target refused before RND runs (1 of 1); the type checked before the `)` 
 | rule | cases | reference | zerobas |
 |---|---|---|---|
 | **R-RND-ERR** A string argument (`RND("A")`, `RND(S$)`) is error 13; no argument, an extra one (also after a negative first), no `)` (also after a negative first), the name alone, and `RANDOMIZE 1` (not MSX1 BASIC) are error 2; `RND(1/0)` and `RND(-1/0)` raise the argument's own 11. None of them assigns R or moves the state. | 11 | ✓ | ✓ |
-| **R-RND-CHECKS** The argument is worked out first, the `)` checked next, the type last: `RND(1/0` (no `)`) is error 11; `RND("A"` and `RND("A",2)` are error 2, not 13. | 3 | ✓ | ✗ 2: KRN FX 13, KRN FX 14 |
+| **R-RND-CHECKS** The argument is worked out first, the `)` checked next, the type last: `RND(1/0` (no `)`) is error 11; `RND("A"` and `RND("A",2)` are error 2, not 13. | 3 | ✓ | ✓ |
 | **R-RND-STRTARGET** `R$=RND(1)` is error 13 -- but RND has already run: the state steps, and R is not assigned. | 1 | ✓ | ✓ |
 | **R-RND-FORMS** A space before the parenthesis and spaces around the argument are allowed; a literal's own type is the argument's (R-RND-LIT), and each form does what R-RND-NEXT / -REPEAT / -SEED say for it. | 10 | ✓ | ✓ |
 | **R-RND-LIT** The literals' own types (apparatus, `Q=USR(x)` with no RND): -1 and &HFFFF the integer -1, &H8000 the integer -32768, -.001 / -1E9 / -32768 singles, -1/3 AND -1!/3 doubles (c0 33 33 33 33 33 33 33: `/` gives a double even from a single). | 8 | ✓ | ✓ |
@@ -235,8 +234,6 @@ string target refused before RND runs (1 of 1); the type checked before the `)` 
   reference returns 8 zero bytes; zerobas returns exponent 0 with leftover digit bytes (the reseed's argument
   digits, or other scratch). The value is 0 on both and RNDX agrees (rules R-RND-VALUE, -SEED, -REPEAT, -TYPE, -NESTED, -ASSIGN,
   -CHAIN; KRN SQ2 121, FX 54, 56-59).
-- **`RND("A"` and `RND("A",2)` are error 13 here, 2 on the reference** ([D-ARGTYPEORDER](../../todo/open/D-ARGTYPEORDER.md),
-  shared with the other maths functions): the reference requires the `)` before it refuses a string (rules R-RND-CHECKS, R-RND-CHAIN, KRN FX 13-14).
 
 - **A sign-bit zero argument** ([D-RNDNEGZERO](../../todo/open/D-RNDNEGZERO.md)): `RND` of a single POKEd to 80 00
   00 00 reseeds from m = 0 on the reference (the state becomes C, 14389820420821) and repeats the last number here,
@@ -284,7 +281,7 @@ of its own.
   sequence on the reference (zerobas too since D-RNDLINE's fix, 2026-11-24). `R$=RND(1)` steps the sequence before it reports `Type
   mismatch`. A single whose exponent byte is `&H80` (a zero with its sign bit set) RESEEDS from its digit bytes, while
   one with exponent byte 0 is a zero -- the sign bit decides, as for `SGN`. The zero result's bytes differ
-  (D-RNDZERO), and `RND("A"` shares D-ARGTYPEORDER.
+  (D-RNDZERO).
 - **The generator was recovered from the outside** (2026-07-14). Capturing
   consecutive values, restarts and edge cases on the VG-8020 was enough to
   pin down the formula and its three constants exactly; zerobas reproduces

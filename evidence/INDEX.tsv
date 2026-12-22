@@ -3000,6 +3000,7 @@ evidence/errsetgap_probe.out	ec3019d4b08d	evidence/errsetgap_probe.py			inferred
 evidence/errsetgap_probe.py	ec3019d4b08d				n/a	
 evidence/errtext6064_run.out	7d1e86fbcc71				unknown	
 evidence/evaldepth_probe.py	ef186d14ac75				n/a	
+evidence/evalmix_run.out		probes/basic/basic_probe_evalmix.py	Philips_VG_8020		stated	file
 evidence/evalslope_after.out	de3a0e508ef6	probes/basic/basic_probe_logicops.py			inferred	cite:basic/expr.asm
 evidence/evalslope_before.out	de3a0e508ef6				unknown	
 evidence/evalslope_probe.py	de3a0e508ef6				n/a	

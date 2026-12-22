@@ -27,7 +27,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 sys.path.insert(0, HERE)
 
-from msxtest import MAIN_BASE, Machine, assemble_main, carry  # noqa: E402
+from msxtest import MAIN_BASE, Machine, assemble_main  # noqa: E402
 
 ROM = tp("zb_strverbs.rom")
 SYM = tp("zb_strverbs.sym")
@@ -101,11 +101,14 @@ def run():
         m.empty_vars(0x9002)
         m.poke(0x9002, b"\x00\x00")
 
+    m.trap_raise_now()   # routines are called, not run (msxtest)
+
     def stmt_boundary():
         """Mirror exec_stmt (interp.asm): empty the temp-descriptor stack at
         each statement boundary so temps never accumulate across the many
         expressions this test evaluates directly (str_eval/eval bypass
         exec_stmt, which is where the ROM does this reset)."""
+        m.raised = 0
         m.poke_w(TEMPPT, TEMPPOOL)
 
     def set_var(name, value):
@@ -148,10 +151,10 @@ def run():
     def ck_str(label, res, want):
         nonlocal fails
         cpu, dlen, dbytes = res
-        ok = carry(cpu) and dbytes == want and dlen == len(want)
+        ok = m.raised == 0 and dbytes == want and dlen == len(want)
         fails += not ok
         print(f"{'PASS' if ok else 'FAIL'}  {label} = {dbytes!r} "
-              f"(want {want!r}) CF={int(carry(cpu))}")
+              f"(want {want!r}) ERR={m.raised}")
 
     print("# --- LEN / ASC / VAL (string -> number) ---")
     ck_num('LEN("HELLO")', num_expr('LEN("HELLO")'), 5)

@@ -303,6 +303,10 @@ def run():
         o_snaps = old.snaps
         n_out = new.run(lines)
         n_snaps = new.snaps
+        # A string value leaves FACTYP 3 (VALTYP, as MS-BASIC); the old image kept the
+        # last number's type there.
+        o_snaps = [o[:2] + (3,) + o[3:] if n[2] == 3 else o for o, n in zip(o_snaps, n_snaps)] \
+            + o_snaps[len(n_snaps):]
         same = o_out == n_out and o_snaps == n_snaps
         if name in changed:
             o_out = o_out.replace("R 14 ", "R 13 ")

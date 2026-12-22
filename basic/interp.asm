@@ -298,17 +298,10 @@ req_gosub:
 ; the MID$ statement (str-engine.asm) and INSTR's two string arguments
 ; (str-engine.asm).
 ;   in:  HL = ON the delimiter ('=' or ',') the caller has just matched.
-;   out: exactly str_eval's own contract -- STRPTR -> the descriptor, HL past the
-;        expression, CF set on success and CLEAR on a decline. Every caller keeps
-;        its own `jp/jr nc,<target>`, which is why this is a call and not a
-;        shared tail.
-; The tail is a `jp`, not a `call` + `ret`, so the stack depth at str_eval is
-; identical to the open-coded form (the caller's return address on top). That
-; matters for the sites that carry guard words ([p] and [p][aT] for INSTR): an
-; extra frame would land the decline one frame too shallow.
+;   out: as str_eval: STRPTR -> the descriptor, HL past the expression.
 str_eval_next:
                 rst    $10                ; past the delimiter
-                jp      str_eval            ; tail jump -- see the note above
+                jp      str_eval
 
 ; --- req_lineno: a line number is required at the cursor --------------------
 ; Shared by RESUME <line> (ex_resume, below), GOTO (ex_goto_at), GOSUB (ex_gosub,
@@ -704,7 +697,7 @@ ex_let_str:
                 call    str_eval_next       ; past '=', STRPTR -> RHS
                                             ; descriptor, HL advanced, CF=ok
     IF BASICINT_PINS
-                jr      els_pin             ; (flags kept)
+                jr      els_pin
 ; MS-BASIC's relink location: a disk ROM's BINL calls it (CALBAS) once the program is loaded and VARTAB (the
 ; end of the program + 2) set; main's end marker (PRGEND) follows VARTAB, then every line's link is rebuilt.
                 ds      $4253 - $, $00
@@ -716,9 +709,6 @@ ms_linker:                                  ; $4253
                 jp      relink
 els_pin:
     ENDIF
-                jp      nc,els_typecheck    ; not a string operand -> Type mismatch if
-                                            ; it is a valid numeric one, else syntax
-                                            ; error (basic/missing.asm)
                 ex      (sp),hl             ; HL = entry, [cursor] across the store
                 call    let_ref             ; a RHS in the program text is stored by
                                             ; reference, as on the VG-8020; anything
@@ -826,12 +816,6 @@ raise_error:
                 ; Evidence: evidence/deffn_knives.py.
                 ld      a,low FN_PAREA
                 ld      (FN_FEND),a
-                ld      (USRC_KEY+1),a      ; drop the USR cache: a probe whose
-                                            ; decline an error cut off must not
-                                            ; answer a later RESUME
-    IF (FN_PAREA & $FF) >= $80
-                db      USRC_KEY_CLEAR_NEEDS_A_HIGH_BYTE_BELOW_80
-    ENDIF
                 ; The FN frames live in the pool and nothing unwinds `fn_leave` on
                 ; this path, so they would stand until the next RUN/CLEAR and
                 ; FRE(0) would shrink after a trapped error. The tenant walks the

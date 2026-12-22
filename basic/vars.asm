@@ -249,7 +249,7 @@ tgt_parse:
                 ; (`MID$(A$ ,1,2)="XY"`, spec §4.3); the other callers skip spaces themselves.
                 ; It cannot move earlier: a space inside the name is is_ident_cont's job.
                 jr      z,tp_ary            ; Z = `(` follows the name: unambiguously
-                                            ; a subscript (ev_f_var and str_eval_one
+                                            ; a subscript (ev_f_name and ev_f_svar
                                             ; rely on the same disambiguation)
                 ld      de,0                ; 0 = "scalar; store through the key"
                 xor     a                   ; Z = ok

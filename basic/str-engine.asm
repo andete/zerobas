@@ -313,7 +313,7 @@ strscr_desc:
 ; over the literal's bytes in place in the tokenised line (zero-copy: a literal is
 ; never mutated, and its ptr sits outside [FRETOP,C) so it is never a GC root).
 ; Entered with HL on the opening quote; advances HL past the closing quote.
-; str_eval_one (strvar.asm) reaches it by jp; joins str_eval_ok on success.
+; ev_f_lit (strvar.asm) reaches it by jp; leaves through str_eval_ok.
 ; Clobbers A,B,DE,HL.
 ; Evidence: evidence/deepexpr_run.out.
 str_eval_lit:
@@ -496,62 +496,6 @@ str_resolve:
                 pop     de
                 ret
 
-; --- str_concat_tail: the `+ operand` terms after operand 1 ---
-; Entered by str_eval (basic/strvar.asm) after operand 1: HL = the cursor just past it,
-; STRPTR -> its descriptor, VALTYP = 1. Each `+` makes one new string of the value so far
-; and the next operand, as on the VG-8020. The value so far is held (str_hold) while the
-; operand is evaluated, so an operand that is itself an expression breaks nothing. With
-; no `+`, STRPTR stays at operand 1: nothing is copied.
-; out: STRPTR -> the result, VALTYP = 1, HL past the expression, CF set. Clobbers A, BC,
-; DE, HL, IX.
-str_concat_tail:
-                push    hl                  ; the cursor
-                call    skip_spaces
-                cp      PLUS_TOKEN
-                jr      z,sct_go
-                pop     hl                  ; the exact cursor back
-                scf
-                ret
-sct_go:
-                ex      (sp),hl             ; the cursor is at the `+` now
-sct_loop:
-                call    str_hold            ; HL = the word that keeps the value so far
-                ex      (sp),hl             ; [value]
-                rst     $10                 ; past the '+'
-                call    str_eval_one        ; STRPTR -> the operand, HL past it
-                jr      nc,sct_err2
-                ex      (sp),hl             ; [cursor]
-                call    str_resolve
-                ex      de,hl               ; DE = the value so far
-                ld      hl,(STRPTR)         ; HL = the operand
-                ld      a,2                 ; op 2 (JOIN)
-                call    str_op
-                pop     hl
-                call    skip_spaces
-                push    hl
-                cp      PLUS_TOKEN
-                jr      z,sct_loop
-                pop     hl
-                scf
-                ret
-sct_err2:
-                ; The operand is not a string. At the end of the statement it is missing;
-                ; else it is evaluated once, so that a fault of its own is the one
-                ; reported, and then it is a type mismatch.
-                ; Evidence: evidence/cattrail_probe.py.
-                ld      a,(hl)
-                or      a
-                jr      z,se2_miss          ; `A$+` at end of line
-                cp      COLON
-                jr      z,se2_miss          ; `A$+:...`
-str_notstr:                                 ; HL = an operand that is not a string
-                call    eval
-                ld      a,ERRNO_TYPEMM
-                jp      raise_now
-se2_miss:
-                ld      a,ERRNO_MISSOP
-                jp      raise_now
-
 ; ===========================================================================
 ; The core string VERBS: LEN/ASC/VAL (string->number) and
 ; CHR$/STR$/LEFT$/RIGHT$/MID$ (->string). Their keyword tokens are crunched and
@@ -566,72 +510,21 @@ se2_miss:
 
 ; --- helpers ---------------------------------------------------------------
 
-; --- LEN/ASC/VAL: string-argument functions in the NUMERIC evaluator -------
-; Reached from ev_f_ff (basic/expr.asm) via `jp ev_ff_strnum` on an unrecognised
-; $FF selector. Entered with IX on the selector byte. Each returns its numeric
-; result in DE (the factor convention), IX advanced past the call.
-ev_ff_strnum:
-                cp      LEN_TOKEN           ; $92 -> LEN(a$)
-                jr      z,ev_ff_len
-                cp      ASC_TOKEN           ; $95 -> ASC(a$)
-                jr      z,ev_ff_asc
-                cp      VAL_TOKEN           ; $94 -> VAL(a$)
-                jr      z,ev_ff_val
-                ; A $FF string-only token (LEFT$/RIGHT$/MID$ ...) where a numeric
-                ; factor is required. The fault is deferred, and the argument is
-                ; evaluated first: the reference reports what the argument raises,
-                ; and only a clean expression is a type mismatch
-                ; (`PRINT LEFT$(0*(1/0)+1)` is Division by zero; docs/spec-basic-lefttm.md). ev_f_raise is
-                ; first-error-wins, so the argument's own fault keeps the answer;
-                ; arming the mismatch before evaluating would block it.
-                call    ixsp_paren
-                jr      nz,evff_strnum_tm   ; malformed: no argument to evaluate
-                inc     ix
-                call    ev_e                ; the argument, numerically -- it arms its
-                                            ; OWN fault first if it has one
-evff_strnum_tm:
-                ld      e,ERRNO_TYPEMM      ; -> ERR 13, unless the argument beat us
-                jp      ev_f_raise
-
 ; ev_str_arg: parse "( <string-expr> )" from the IX token stream, leaving STRPTR ->
 ; the argument's descriptor and IX past ')'. Mirrors ev_ff_cvi's IX<->HL bridge.
 ; On a syntax/type error it does not return (deferred factor error). Entered with
 ; IX on the selector byte.
 ev_str_arg:
                 call    ixsp_open
-                ; Empty argument (LEN()/ASC()/VAL(), or a trailing ','): the
-                ; missing-operand syntax error
-                ; (docs/spec-basic-empty-expr-syntax-error.md).
-                cp      ')'
-                jr      z,esa_empty         ; Z still set: the jp below takes it
-                cp      ','
-esa_empty:
-                jp      z,ev_f_empty
-                call    str_eval_ix            ; STRPTR -> desc; HL advanced; CF=ok
-                ; A non-string argument (LEN(5), or a nested malformed string fn
-                ; whose str_eval exited NC) is a type mismatch, deferred after
-                ; evaluating the operand (esa_tmm).
-                jr      nc,esa_tmm          ; non-string: esa_tmm
-                push    hl
-                pop     ix                  ; IX = cursor past the string operand
+                call    ev_logic
                 call    evsp_close
                 inc     ix
+                call    str_only            ; a number is Type mismatch
                 jp      esa_release_int     ; pop the consumed arg temp, then
                                             ; flt_int_result: LEN/ASC/VAL return ints
                                             ; even when a float is nested in the string
                                             ; arg (clobbers A only, then ret to the
                                             ; caller)
-; --- a non-string argument is a type mismatch, but the operand's own fault outranks it ---
-; (docs/spec-basic-strtm.md.)
-; Evaluate the operand first, then defer: ev_f_raise is first-error-wins, so a
-; fault the operand raises (`LEN(0*(1/0)+1)` is Division by zero) keeps the
-; answer. There is no double evaluation: ev_str_arg is already on the numeric
-; evaluator's path, so nothing re-drives the operand afterwards.
-; HL is the cursor, still on the operand; `eval` takes it there and preserves IX.
-esa_tmm:
-                call    eval                ; the operand, numerically -- it arms its
-                                            ; OWN fault first if it has one
-                jp      ev_f_tmm            ; -> ERR 13, unless the operand beat us
 ev_ff_len:
                 call    ev_str_arg          ; STRPTR -> desc
                 ld      hl,(STRPTR)
@@ -709,46 +602,13 @@ ev_ff_val:
 ; numbers are evaluated, HL past it. An argument that is not a string is a type mismatch,
 ; or the fault it raises itself.
 str_arg_hold:
-                call    str_eval            ; STRPTR -> source; HL advanced; CF=ok
-                jp      nc,str_notstr
+                call    str_eval            ; STRPTR -> source; HL advanced
                 push    hl                  ; the cursor
                 call    str_hold            ; HL = the word that keeps it
                 ld      b,h
                 ld      c,l
                 pop     hl
                 ret
-
-; --- CHR$/STR$/LEFT$/RIGHT$/MID$: string-VALUED $FF functions ---------------
-; Reached from str_eval_maybe_mki (basic/strvar.asm) via `jp str_func_ff` on a
-; non-MKI$ $FF token. Entered with HL on the selector byte,
-; A = that byte, in a string context. On success each pushes its result as a new
-; temp-descriptor entry, points STRPTR at it, and joins str_eval_ok (VALTYP=1, CF
-; set, HL past the call). A malformed call or a non-string $FF token falls to
-; str_eval_no (CF clear): "not a string operand" (an error, or in the
-; numeric/PRINT path a retry as a numeric factor).
-str_func_ff:                                ; A = (HL): the sole caller's cp chain
-                                            ; (str_eval_maybe_mki) leaves it there
-                cp      CHRD_TOKEN          ; $96 -> CHR$
-                jr      z,str_fn_chr
-                cp      STRD_TOKEN          ; $93 -> STR$
-                jr      z,str_fn_str
-                cp      LEFTD_TOKEN         ; $81 -> LEFT$
-                jp      z,str_fn_left
-                cp      RIGHTD_TOKEN        ; $82 -> RIGHT$
-                jp      z,str_fn_right
-                cp      MIDD_TOKEN          ; $83 -> MID$
-                jp      z,str_fn_mid
-                cp      HEXD_TOKEN          ; $9B -> HEX$
-                jp      z,str_fn_hex
-                cp      OCTD_TOKEN          ; $9A -> OCT$
-                jp      z,str_fn_oct
-                cp      BIND_TOKEN          ; $9D -> BIN$
-                jp      z,str_fn_bin
-                cp      SPACED_TOKEN        ; $99 -> SPACE$
-                jp      z,str_fn_space
-                dec     hl                  ; restore HL to the $FF prefix
-                or      a                   ; = str_eval_no inlined: CF clear -> not a
-                ret                         ; string operand (A = token, NZ, as before)
 
 ; CHR$(n): a 1-byte string of the character code n, 0..255; eval_byte_arg raises
 ; Illegal function call outside that (Overflow for 32768). The reference
@@ -842,6 +702,121 @@ sfs_finish:
 str_arg_empty:
                 ld      a,2
                 jp      raise_now
+; --- ev_optab: the evaluator's operand tokens ---------------------------------
+; Read by ev_disp (basic/expr.asm): first the $FF functions by their second byte, then the
+; tokens USR .. POINT. Pure data.
+ev_optab:
+                dw      str_fn_left         ; $81 LEFT$
+                dw      str_fn_right        ; $82 RIGHT$
+                dw      str_fn_mid          ; $83 MID$
+                dw      evmc_sgn            ; $84 SGN
+                dw      evmc_int            ; $85 INT
+                dw      evmc_abs            ; $86 ABS
+                dw      evmc_sqr            ; $87 SQR
+                dw      evmc_total          ; $88 RND
+                dw      evmc_total          ; $89 SIN
+                dw      evmc_log            ; $8A LOG
+                dw      evmc_exp            ; $8B EXP
+                dw      evmc_total          ; $8C COS
+                dw      evmc_total          ; $8D TAN
+                dw      evmc_total          ; $8E ATN
+                dw      ev_ff_fre           ; $8F FRE
+                dw      ev_ff_arg           ; $90 INP
+                dw      ev_ff_posany        ; $91 POS
+                dw      ev_ff_len           ; $92 LEN
+                dw      str_fn_str          ; $93 STR$
+                dw      ev_ff_val           ; $94 VAL
+                dw      ev_ff_asc           ; $95 ASC
+                dw      str_fn_chr          ; $96 CHR$
+                dw      ev_ff_arg           ; $97 PEEK
+                dw      ev_ff_arg           ; $98 VPEEK
+                dw      str_fn_space        ; $99 SPACE$
+                dw      str_fn_oct          ; $9A OCT$
+                dw      str_fn_hex          ; $9B HEX$
+                dw      ev_ff_posany        ; $9C LPOS
+                dw      str_fn_bin          ; $9D BIN$
+                dw      evmc_cint           ; $9E CINT
+                dw      evmc_csng           ; $9F CSNG
+                dw      evmc_cdbl           ; $A0 CDBL
+                dw      evmc_fix            ; $A1 FIX
+                dw      ev_ff_arg           ; $A2 STICK
+                dw      ev_ff_arg           ; $A3 STRIG
+                dw      ev_ff_arg           ; $A4 PDL
+                dw      ev_ff_arg           ; $A5 PAD
+                dw      ev_ff_arg           ; $A6 DSKF
+                dw      ev_f_empty          ; $A7 no operand
+                dw      ev_ff_cvi           ; $A8 CVI
+                dw      ev_ff_cvs           ; $A9 CVS
+                dw      ev_ff_cvd           ; $AA CVD
+                dw      ev_ff_arg           ; $AB EOF
+                dw      ev_ff_arg           ; $AC LOC
+                dw      ev_ff_arg           ; $AD LOF
+                dw      str_mki             ; $AE MKI$
+                dw      str_mks             ; $AF MKS$
+                dw      str_mkd             ; $B0 MKD$
+EV_FF_N         equ     48                  ; the $FF functions
+                dw      ev_usr              ; $DD USR
+                dw      ev_fn               ; $DE FN
+                dw      ev_f_empty          ; $DF no operand
+                dw      evnf_not            ; $E0 NOT
+                dw      ev_f_erlfn          ; $E1 ERL
+                dw      ev_f_errfn          ; $E2 ERR
+                dw      str_fn_string       ; $E3 STRING$
+                dw      ev_f_empty          ; $E4 no operand
+                dw      ev_f_instr          ; $E5 INSTR
+                dw      ev_f_empty          ; $E6 no operand
+                dw      ev_f_varptr         ; $E7 VARPTR
+                dw      ev_f_csrlin         ; $E8 CSRLIN
+                dw      ev_f_attr           ; $E9 ATTR$: tokenised, then Illegal function call
+                dw      str_dski            ; $EA DSKI$
+                dw      ev_f_empty          ; $EB no operand
+                dw      str_fn_inkey        ; $EC INKEY$
+                dw      ev_f_point          ; $ED POINT
+; --- str_cmp_bits: compare two strings ----------------------------------------
+; in: HL = the left descriptor, DE = the right one. out: A = 1 (left < right), 2 (equal),
+; 4 (left > right), the encoding of cmp16_bits (basic/expr.asm). Unsigned bytes; when one
+; string is the other's beginning the shorter is less. BC is kept; clobbers DE, HL, F.
+str_cmp_bits:
+                push    bc
+                ld      b,(hl)              ; B = the left length
+                inc     hl
+                ld      a,(hl)
+                inc     hl
+                ld      h,(hl)
+                ld      l,a                 ; HL = the left bytes
+                ex      de,hl
+                ld      c,(hl)              ; C = the right length
+                inc     hl
+                ld      a,(hl)
+                inc     hl
+                ld      h,(hl)
+                ld      l,a                 ; HL = the right bytes, DE = the left ones
+                inc     b
+                inc     c
+scb_lp:
+                dec     b
+                jr      z,scb_left
+                dec     c
+                jr      z,scb_gt            ; only the right one ended
+                ld      a,(de)
+                cp      (hl)
+                inc     de
+                inc     hl
+                jr      z,scb_lp
+                jr      c,scb_lt
+scb_gt:
+                ld      a,4
+                pop     bc
+                ret
+scb_left:                                   ; the left one ended: the right one too?
+                dec     c
+                ld      a,2
+                jr      z,scb_done
+scb_lt:
+                ld      a,1
+scb_done:
+                pop     bc
+                ret
     IF BASICINT_PINS
 ; MS-BASIC's three moves by VALTYP, which a disk ROM calls directly in page 0 (the NMS 1200's CVI / CVS /
 ; CVD use $2F08, its MKI$ / MKS$ / MKD$ $2F10 and $2EF3). Each copies VALTYP bytes; "DAC" is DAC+2 for
@@ -1063,17 +1038,6 @@ ems_close:
                 jr      nz,ems_err_pop2
                 call    str_eval_next       ; past '=', STRPTR -> RHS
                                             ; B$; HL = post-B$ cursor, CF=ok
-                ; (docs/spec-basic-midop.md.) The declined RHS is not always a Syntax error: str_eval declines
-                ; both "nothing here" and "something that is not a string", and the
-                ; references answer 24 / 13 / 24:
-                ;   MID$(A$,2)=        -> 24   MID$(A$,2)=:  -> 24
-                ;   MID$(A$,2)=5       -> 13   MID$(A$,2)=+  -> 24
-                ; `+` is neither end-of-line nor ':', so an EOL test would answer 13
-                ; for it. The question is "can a factor start here", which
-                ; els_tc_common (basic/missing.asm) already answers: it evaluates the
-                ; operand numerically: a fault of its own is raised there, a clean
-                ; number is ERR 13, nothing at all is ERR 2. Each caller pops its own saved words and enters it.
-                jr      nc,ems_typecheck
                 ; --- compute + copy. HL = the continue cursor (keep it). ---
                 ; The range checks, the avail/cap derivation, k=min(cap,Lb) and the
                 ; byte overwrite are done by the sub-ROM tenant (sub/strheap.asm
@@ -1109,9 +1073,9 @@ ems_range:
                 jp      gb_illegal          ; Illegal function call
 ; --- req_comma: the argument separator this statement requires ---------------
 ; Replaces `call skip_spaces / cp ',' / jp nz,stmt_error / inc hl` at the sites
-; whose decline target is stmt_error: FIELD (exf_havech), INPUT# (inp_readvar),
+; that raise it as a Syntax error: FIELD (exf_havech), INPUT# (inp_readvar),
 ; SWAP (ex_swap) and SOUND (ex_sound). Only a shared destination can share a body;
-; a caller's own decline target keeps the check at the call site.
+; a caller with another error keeps the check at the call site.
 ;
 ; The extra return address costs nothing on the failing path: stmt_error never
 ; returns and both its arms reset SP. On success the `inc hl` is inside the
@@ -1204,16 +1168,6 @@ mo_oom:
                 pop     hl                  ; discard the text body -> stack balanced
                 ld      a,14                ; Out of string space
                 jp      raise_error         ; resets SP
-; ems_typecheck: the MID$ entry to els_tc_common's shared numeric-RHS typecheck.
-; It pops [n][m] and enters els_tc_common at statement-handler depth, as
-; els_typecheck pops its dest key and elas_typecheck pops [OFFSET].
-; The pops are deliberate: raise_error's `ld sp,(SAVSTK)` discards whatever is left
-; (files.asm dev_crt), but an older note claims the abort chain returns into the
-; caller (docs/spec-basic-abort-depth.md). Popping is correct under both readings.
-ems_typecheck:
-                pop     de                  ; discard m
-                pop     de                  ; discard n
-                jp      els_tc_common       ; -> 24 / 13 / 2, decided by eval
 ems_err_pop2:
                 pop     de                  ; discard m
 ems_err_pop1:
@@ -1223,9 +1177,8 @@ ems_err_pop1:
 ; ===========================================================================
 ; String functions: HEX$/OCT$/SPACE$ (Group A, $FF-
 ; prefixed), STRING$ ($E3, Group B) and INSTR ($E5, Group C), per
-; docs/spec-basic-string-functions.md. Group A mirrors CHR$/STR$ above (reached
-; via str_func_ff); Group B/C are single-byte reserved-word tokens dispatched
-; from str_eval (basic/strvar.asm) and ev_f (basic/expr.asm) respectively.
+; docs/spec-basic-string-functions.md. Group A mirrors CHR$/STR$ above; Group B/C
+; are single-byte reserved-word tokens. All are reached through ev_optab.
 ;
 ; Clean-room: original code. Verb semantics (unsigned-16 HEX$/OCT$ text, STRING$
 ; numeric-code-vs-string-first-byte dual form, INSTR 1-based search) are from the
@@ -1303,8 +1256,7 @@ str_fn_space:
 ; non-blocking: CHSNS ($009C) reports Z = buffer empty / NZ = a key waits; on a
 ; key, CHGET ($009F) consumes it (non-blocking because CHSNS just saw it). No
 ; arguments/parens: HL just steps past the INKEY_TOKEN. Control keys pass through
-; as their raw code. Entered from str_eval_one (basic/strvar.asm) with HL on the
-; INKEY_TOKEN ($EC).
+; as their raw code. Entered with HL on the INKEY_TOKEN ($EC).
 str_fn_inkey:
                 inc     hl                  ; past the INKEY_TOKEN; no args to parse
                 push    hl                  ; guard cursor                            [CURSOR]
@@ -1321,17 +1273,14 @@ sfi_done:                                   ; shared tail: drop to the pushed cu
                 pop     hl
                 jp      str_eval_ok
 sfi_empty:
-                xor     a
-                call    str_temp_alloc      ; A=0 -> HL=temp desc(len0,ptr0), DE=0
-                jp      str_pub_ok
+                ld      hl,STR_EMPTY        ; no key: the shared "", no temporary
+                ld      (STRPTR),hl
+                jr      sfi_done
 
 ; str_fn_string: STRING$(n,c) / STRING$(n,x$) -> n copies of a single fill byte.
-; n is a byte 0..255. The fill byte is resolved by probing the 2nd argument's type
-; with str_eval's CF: a string x$ contributes its first byte (empty x$ is Illegal
-; function call, after the `)` test); otherwise it is re-parsed numerically via
-; `eval` and the low byte is the character code. Entered from str_eval_one
-; (basic/strvar.asm) with HL on the STRING_TOKEN byte ($E3), a single-byte
-; reserved-word token (Group B), unlike the $FF-prefixed Group A verbs above.
+; n is a byte 0..255. The 2nd argument is either type: a string x$
+; contributes its first byte (empty x$ is Illegal function call, after the `)` test), a
+; number its low byte. Entered with HL on the STRING_TOKEN byte ($E3).
 ; Length is known upfront, so it allocates once and fills directly.
 str_fn_string:
                 call    inc_skip_paren     ; past the name and any spaces before '('
@@ -1343,12 +1292,12 @@ str_fn_string:
                 push    af                  ; guard the count                  [count]
                 call    skip_comma          ; Z iff ',' (skips spaces first)
                 jr      nz,sfg_reject1      ; unbalance-safe: pop [count] first
-                ; --- resolve the fill byte: probe for a string 2nd arg ---
-                call    str_eval_next       ; past ',' and any spaces; CF set
-                                            ; -> string 2nd arg; STRPTR->desc
-                jr      c,sfg_str2
-                ; numeric 2nd arg: re-parse via eval, checking the byte domain
-                call    eval_byte_arg       ; A = E = char code 0..255 (256.. ERR 5, >int16
+                inc     hl
+                call    eval_any            ; past ',': either type
+                ld      a,(FACTYP)
+                cp      3
+                jr      z,sfg_str2
+                call    get_byte_arg        ; A = E = char code 0..255 (256.. ERR 5, >int16
                                             ; ERR 6); HL advanced past it
 sfg_close:                                  ; E = fill byte, HL = cursor       [count]
                 call    skip_spaces         ; `STRING$(2,a$ )` (a numeric fill skipped them already)
@@ -1395,9 +1344,7 @@ sfg_str2_empty:
 ; with IX on the INSTR_TOKEN byte ($E5, single-byte reserved word -- Group C).
 ; Bridges IX<->HL like ev_str_arg/ev_ff_cvi.
 ;
-; The optional leading numeric p is told from the two-argument form by probing the
-; first argument's type via str_eval: CF set -> it is a$ (p defaults to 1); CF
-; clear -> it is the numeric p (reparse via `eval`, then ',' then str_eval for a$).
+; The first argument's type tells the forms apart: a string is a$ (p = 1), a number is p.
 ;
 ; a$ is held (str_hold) while b$ is evaluated. p<1 is a function
 ; error; the search itself (empty b$ / p past LEN(a$)) is instr_search's contract.
@@ -1407,37 +1354,20 @@ sfg_str2_empty:
 ev_f_instr:
                 call    ixsp_open
                                            ; INSTR without '(' -> deferred syntax error
-                call    str_eval_ix            ; CF set -> a$ (2-arg form); STRPTR->desc
-                jr      c,efi_have_a
-                ; --- not a string: the leading numeric p (3-arg form) ---
-                call    eval_pos_arg        ; DE = p, 1..255 (or aborts)
+                push    ix
+                pop     hl
+                call    eval_any
+                ld      a,(FACTYP)
+                cp      3
+                jr      z,efi_have_a        ; a$: the 2-argument form
+                call    get_byte_arg        ; DE = p, 1..255 (or aborts)
+                or      a
+                jp      z,gb_illegal
                 push    de                  ; guard p                             [p]
                 call    skip_comma
-                jp      nz,ev_f_empty       ; 3-arg form missing ',': ev_f_empty raises
-                                            ; and raise_error re-bases SP, so [p] needs
-                                            ; no discard. If ev_f_empty ever defers
-                                            ; again, the three INSTR sites that jump to
-                                            ; it with words pushed break.
-                call    str_eval_next       ; past ',', STRPTR -> a$;
-                                            ; HL advanced; CF=ok
-                jr      nc,efi_tm_p         ; a$ present but not a string
+                jp      nz,ev_f_empty       ; no ',': raises, SP is reset with it
+                call    str_eval_next       ; past ',', STRPTR -> a$
                 jr      efi_dup_a
-; --- an operand that is not a string is a Type mismatch (13) ----------------
-; (docs/spec-basic-instrtm.md.) A missing ',' is Syntax error (2) and a present
-; non-string operand is 13 on both references, so these tails are separate from the
-; missing-',' path. The raise comes after the operand is evaluated: ev_f_raise is
-; first-error-wins, so a fault the operand itself raises keeps the answer
-; (`INSTR("ABCDE",0*(1/0)+1)` is Division by zero on both references, not 13).
-; The discards use DE, not HL: HL is the cursor, still on the operand, and `eval`
-; needs it.
-efi_tm_pa:
-                pop     de                  ; discard [p]                         [a]
-efi_tm_p:
-                pop     de                  ; discard [a] (or [p], from efi_tm_p)  [ ]
-                call    eval                ; the operand, numerically -- it arms its
-                                            ; own fault first if it has one
-                ld      e,ERRNO_TYPEMM      ; -> ERR 13, unless the operand beat us
-                jp      ev_f_raise
 efi_have_a:
                 ld      de,1                ; default p = 1 (two-arg form)
                 push    de                  ; guard p                             [p]
@@ -1450,9 +1380,7 @@ efi_dup_a:
                 ex      de,hl               ; HL = cursor (restored)
                 call    skip_comma          ; Z iff ',' (skips spaces first)
                 jp      nz,ev_f_empty       ; malformed (raises; SP re-based, see above)
-                call    str_eval_next       ; past ',', STRPTR -> b$;
-                                            ; HL advanced; CF=ok
-                jr      nc,efi_tm_pa        ; b$ present but not a string
+                call    str_eval_next       ; past ',', STRPTR -> b$
                 ; Nothing is evaluated after b$, so its descriptor is used where it is.
                 call    skip_spaces         ; `INSTR(a$,b$ )` -- a space before ')'
                 cp      ')'
@@ -1470,14 +1398,6 @@ efi_dup_a:
                                             ; in via p or a nested STR$ arg (float.asm;
                                             ; clobbers A only, then ret to the caller)
 
-; --- ems_fallback: PRINT's string-item tail for a declined item (basic/print.asm) --
-; exps_fallback lands here: it hands the item to exp_num with the cursor str_eval restored.
-ems_fallback:
-                pop     hl                  ; balance the operand-start push (str_func_ff
-                                             ;  restores HL to the $FF on failure, so this
-                                             ;  is the same cursor exp_num sees un-gated)
-                jp      exp_num
-
 ; ===========================================================================
 ; String compare: the six relational operators on two string
 ; operands (spec-basic-string-compare.md). ev_rel (expr.asm) factors a comparison
@@ -1494,22 +1414,6 @@ ems_fallback:
 ; (matches cmp16_bits, expr.asm). No disassembly.
 ; ===========================================================================
 
-; --- relop_peek: is A a relational-operator token? --------------------------
-; in: A = the current token byte (caller peeks via `ld a,(hl)`; not consumed).
-; out: ZF=1 iff A is one of the three contiguous relop tokens GT_TOKEN ($EE) /
-;      EQ_TOKEN ($EF) / LT_TOKEN ($F0). ZF=0 otherwise. Does not touch
-;      HL/DE/BC/IX -- only A and flags.
-relop_peek:
-                sub     GT_TOKEN            ; A -= $EE (0/1/2 for the three relops)
-                cp      3                   ; CF=1 iff A(orig)-$EE < 3, i.e. in range
-                jr      c,rp_yes
-                or      1                   ; not in range -> force A nonzero -> ZF=0
-                ret
-rp_yes:
-                cp      a                   ; in range -> force ZF=1
-                ret
-
-
 ; --- type_mismatch_set: a string compared with a number, or a string with no relational
 ; operator after it, where a number is needed: Type mismatch. An operand's own fault was
 ; raised before (`WIDTH 0*(1/0)+(A$<5)` is Division by zero; docs/spec-basic-tmfp.md).
@@ -1517,72 +1421,6 @@ type_mismatch_set:
                 ld      a,ERRNO_TYPEMM      ; Type mismatch
                 jp      raise_now
 
-; --- ev_rel_str: the string-compare path of ev_rel --------------------------
-; Reached from expr.asm's cl_str (the relational climber) when the LHS of a
-; relational probes as a string operand (str_eval succeeded). Entered with
-; HL = cursor past the LHS operand, STRPTR -> the LHS descriptor.
-;
-; Holds the LHS (str_hold) while the RHS is evaluated. Reads the relop token(s) with
-; relop_bit + the
-; compound-form merge (<=/>=/<> fall out unchanged), evaluates the RHS via
-; str_eval, then compares with str_cmp_bits and joins the numeric path's convention
-; (`and c` -> -1/0).
-;
-; A bare string LHS with no following relop, or a non-string RHS (`A$ < 5`), is a
-; type mismatch.
-; out: DE = -1/0; ret. Clobbers A, BC, DE, HL (like the numeric ev_rel body).
-; str_hold / str_eval / str_cmp_bits can call the sub ROM, so they
-; clobber IX (and every register). The cursor is therefore carried on the
-; stack and reloaded into IX only for the relop reads and the final "IX = advanced
-; cursor" return contract.
-ev_rel_str:
-                ; HL = cursor past the LHS operand, STRPTR = LHS descriptor.
-                push    hl                  ; [cursor]
-                call    str_hold            ; HL = the word that keeps the LHS
-                pop     ix                  ; IX = cursor (for the relop reads)
-                push    hl                  ; [LHS] (HL is dead until str_eval_ix)
-                call    ev_sp
-                call    relop_bit
-                jr      nc,type_mismatch_set     ; bare string LHS, no relop -> type fault ([LHS])
-                ld      c,b                 ; C = requested relation bits
-                call    ixsp
-                call    relop_bit           ; a second relop? (<=, >=, <>)
-                jr      nc,ers_rhs
-                ld      a,c
-                or      b
-                ld      c,a                 ; merge the two relation bits
-                call    ixsp                ; past the second relop and the spaces after
-                                            ; it (str_eval_ix does not skip, so a bare
-                                            ; `inc ix` made `"A"<= "B"` a Type mismatch
-                                            ; where the VG-8020 answers -1). The
-                                            ; one-character path skips via the ixsp above.
-ers_rhs:
-                push    ix                  ; [LHS][cursor]
-                push    bc                  ; [LHS][cursor][bits]
-                call    str_eval_ix            ; STRPTR -> RHS desc; HL advanced; clobbers IX
-                pop     bc                  ; C = bits            [LHS][cursor]
-                jr      nc,type_mismatch_set ; RHS not a string -> type fault (`A$ < 5`)
-                ; HL = new cursor (past RHS). STRPTR = RHS descriptor.
-                pop     de                  ; drop the old cursor  [LHS]
-                ex      (sp),hl             ; HL = the LHS word    [newcursor] (str_cmp_bits
-                                            ; CALSLT clobbers IX)
-                call    str_resolve         ; HL = the LHS descriptor, where it is now
-                ld      de,(STRPTR)         ; DE = RHS descriptor addr
-                call    str_cmp_bits        ; A = actual bit (1/2/4); preserves BC (C=reqbits)
-                pop     ix                  ; IX = newcursor (ev_rel's "advanced cursor")
-                and     c                   ; intersect requested with actual
-                add     a,$FF               ; CF iff any requested bit matched
-                sbc     a,a                 ; $FF true / 0 false
-                ld      e,a
-                ld      d,a                 ; DE = -1 / 0
-                ; A string comparison's result is a number, so a chain that starts
-                ; with strings continues in the numeric loop: `"A" = "A" = -1` is
-                ; `("A" = "A") = -1` = -1. The tail call returns to expr.asm's
-                ; cl_str, which goes on at the relational level and looser;
-                ; its ev_sp rewrites A and F first.
-                jp      flt_int_result      ; the -1/0 result is an int even when a float
-                                            ; rode in via a nested STR$ operand (float.asm;
-                                            ; clobbers A only, preserves IX)
 ; --- DSKO$ d,s: write the sector buffer to sector s --------------------------
 ; (docs/spec-basic-dskio.md.)
 ; H.DSKO is called as MS-BASIC calls it (HL past DSKO$, A = its byte): the disk ROM

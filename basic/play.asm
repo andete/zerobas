@@ -63,9 +63,8 @@ pl_voice:
                                             ; measured 2 on both references at both
                                             ; entry conditions
                 push    de                  ; str_eval clobbers DE (the VCB slot)
-                call    str_eval            ; STRPTR -> [len][ptr]; VALTYP=1; CF=1 ok;
-                pop     de                  ;   HL advanced past the operand
-                jp      nc,pl_typeerr       ; not a string form (numeric) -> Type mismatch
+                call    str_eval            ; STRPTR -> [len][ptr], HL past the operand
+                pop     de
                 push    hl                  ; save the line cursor
                 ld      hl,(STRPTR)         ; HL = descriptor [len][ptr]
                 ld      bc,3                ; VCXLEN/VCXPTR have the SAME layout:
@@ -135,7 +134,6 @@ pld_done:
 ; Alias of identical code elsewhere; the name and every call site survive.
 ; Evidence: tools/dupspan_indep.py.
 pl_parse_err    equ     tm_raise
-pl_typeerr      equ     type_mismatch_error ; ERR 13 (interp.asm: `ld a,13 / jr raise_error`)
 ; pl_absent = gb_illegal: its equ is in basic/aliases-early.inc (pasmo 0.5.3).
 
 ; --- ev_f_play: the PLAY(n) FUNCTION ---------------------------------------

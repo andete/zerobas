@@ -107,17 +107,19 @@ usi_dflt:                                   ; shared: ev_usr_index's default arm
 usr_ret:
                 ; the result is DAC, typed by VALTYP
                 pop     ix                  ; restore the cursor
-ur_disp:
                 ld      a,(VALTYP_PUB)
-                cp      3                   ; a string result: FACTYP 3, DAC+2 the
-                ret     z                   ; descriptor -- the caller decides
-                                            ; (str_usr: the string; ev_usr_num: 13)
+                cp      3
+                jr      z,ur_str
                 cp      4
                 jp      z,fac_typ_int16     ; a float result is already in FAC (= DAC):
                 cp      8                   ; FACTYP := A, DE = the rounded int
                 jp      z,fac_typ_int16
                 ld      de,(DAC+2)          ; an integer result
                 jp      flt_int_result      ; FACTYP := 2
+ur_str:                                     ; a string result: DAC+2 = its descriptor
+                ld      hl,(DAC+2)
+                ld      (STRPTR),hl
+                ret
 
 ; FRMQNT ($542F), MS-BASIC's "evaluate an address" (MSX2 Technical Handbook, App. 2), for code outside BASIC:
 ; HL = the text; out: DE = the value as an address, -32768..65535 (65535 and -1 alike), HL past the expression.
@@ -134,76 +136,7 @@ zb_frmqnt:
 
 ; --- ev_usr: USR[n](arg) factor (called from expr.asm ev_f, IX = cursor) ----
 ; in:  IX -> the USR token. out: DE = result, IX advanced past ')'.
-; --- str_usr: a USR met by a STRING probe ----------------------------------
-; in: HL = cursor AT the USR token. The VG-8020 makes USR a string when the
-; routine leaves VALTYP 3 (`PRINT USR1("ABC")` prints ABC), and only the routine can
-; say so, so it runs here, once:
-;   a string -> CF set, STRPTR = its descriptor, HL past `USR(...)`;
-;   a number -> the cache [USRC_KEY = HL, USRC_AFTER, USRC_TYPE] and a decline
-;   (CF clear, HL as given); the numeric re-parse of this cursor reaches
-;   ev_usr, which takes the cached result instead of calling again.
-; Declines at once when the cache already names HL (`USR(USR(5))`'s outer fallback
-; probes the inner USR a second time). IX is the caller's: kept.
-str_usr:
-                ld      de,(USRC_KEY)
-                or      a
-                sbc     hl,de
-                add     hl,de               ; Z iff HL = the key (add keeps Z),
-                ret     z                   ; and CF clear: decline, cache kept
-                push    ix
-                push    hl                  ; [ix][key]
-                push    hl
-                pop     ix
-                call    set_factyp2         ; as `eval` would: usr_call reads FACTYP != 2
-                                            ; as "a float is already in DAC", so a stale
-                                            ; FACTYP must not survive
-                call    ev_usr              ; the routine runs; FACTYP 3 = a string
-                ld      a,(FACTYP)
-                cp      3
-                jr      z,su_str
-                ld      (USRC_TYPE),a
-                ld      (USRC_AFTER),ix
-                pop     hl                  ; HL = the key
-                ld      (USRC_KEY),hl       ; written LAST: now the cache is live
-                pop     ix
-                or      a                   ; CF clear: not a string operand
-                ret
-su_str:
-                ld      hl,(DAC+2)          ; the descriptor the routine left
-                ld      (STRPTR),hl
-                push    ix
-                pop     hl                  ; HL past `USR(...)`
-                pop     de                  ; drop the key
-                pop     ix
-                scf
-                ret
-
-; ev_usr_num: USR in a NUMBER's place. A string result is error 13, as on the VG-8020;
-; ev_usr itself hands a string back as FACTYP 3.
-ev_usr_num:
-                call    ev_usr
-                ld      a,(FACTYP)
-                cp      3
-                ret     nz
-                call    set_factyp2         ; a number-shaped 0 behind the error
-                jp      ev_f_tmm
-
 ev_usr:
-                ; Cache hit: str_usr already ran this USR for a string probe that then
-                ; declined; take its result once.
-                push    ix
-                pop     hl
-                ld      de,(USRC_KEY)
-                or      a
-                sbc     hl,de
-                jr      nz,evu_run
-                ld      ix,(USRC_AFTER)     ; past `USR(...)`
-                xor     a
-                ld      (USRC_KEY+1),a      ; consumed (high byte < $80)
-                ld      a,(USRC_TYPE)
-                ld      (VALTYP_PUB),a      ; eval reset FACTYP in the window
-                jp      ur_disp             ; the value is still in DAC
-evu_run:
                 inc     ix                  ; past USR token
                 call    ev_usr_index        ; A = index 0..9 (IX advanced)
                 push    af                  ; save index
@@ -211,38 +144,21 @@ evu_run:
                 cp      '('
                 jr      nz,ev_usr_err
                 inc     ix
-                ; --- a STRING argument ----------------------------------------
-                ; As on the VG-8020, `X=USR(S$)` passes DAC+2 = the string's [len][ptr]
-                ; descriptor (for a variable its own one) with VALTYP 3. Probe for a
-                ; string that is the whole argument; anything else (`USR("A"="B")`, a
-                ; number) goes the numeric way from the same start, IX restored, since
-                ; str_eval may decline with IX moved.
-                ; Evidence: evidence/usrstr_measure.out.
-                push    ix                  ; the argument's start
-                call    str_eval_ix         ; CF = a string, HL past it
-                jr      nc,evu_num
-                push    hl
-                pop     ix
-                call    ev_sp
-                cp      ')'
-                jr      nz,evu_num          ; more after it: not ours
-                inc     ix
-                pop     af                  ; drop the start
-                ld      hl,(STRPTR)
-                ld      (DAC+2),hl          ; the descriptor's address
-                ld      a,3
-                ld      (FACTYP),a          ; usr_call passes it on as VALTYP 3
-                pop     af                  ; A = index
-                jr      usr_call
-evu_num:
-                pop     ix                  ; back to the argument's start
-                call    ev_logic            ; DE = argument (full expression)
+                call    ev_logic            ; the argument, of either type
                 call    ev_sp
                 cp      ')'
                 jr      nz,ev_usr_err
                 inc     ix
-                ; The argument's type travels to the routine (FACTYP stands from
-                ; ev_logic); usr_ret decides the result's type from VALTYP.
+                ; The argument's type travels to the routine; usr_ret decides the result's
+                ; type from VALTYP. A string goes as DAC+2 = its [len][ptr] descriptor (for a
+                ; variable its own one), as on the VG-8020.
+                ; Evidence: evidence/usrstr_measure.out.
+                ld      a,(FACTYP)
+                cp      3
+                jr      nz,evu_go
+                ld      hl,(STRPTR)
+                ld      (DAC+2),hl
+evu_go:
                 pop     af                  ; A = index
                 jr      usr_call            ; perform the call (preserves IX) -> DE
 ev_usr_err:

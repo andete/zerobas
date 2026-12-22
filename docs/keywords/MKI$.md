@@ -12,7 +12,7 @@ SPDX-License-Identifier: BSD-2-Clause
 > Goldfish pass 1 (2026-11-24) acted on ([the keyword plan](spec-plan.md)).
 >
 > **Status (2026-11-24):** level 3 — happy path ✓ · reasonable time ✓ · common
-> errors ✓ · RAM usage not yet proven · every error ✗ (two error codes differ). 2 differences, found by the spec probe (below).
+> errors ✓ · RAM usage not yet proven · every error ✗ (one error code differs). 1 difference, found by the spec probe (below).
 > Speed is deliberately left out of these docs until on-par speed is
 > established for every keyword.
 
@@ -23,7 +23,7 @@ SPDX-License-Identifier: BSD-2-Clause
 random-access file record (with `FIELD` and `LSET`); [`CVI`](CVI.md) turns the
 two bytes back into the number. It is a Disk BASIC function, so the reference
 is the National CF-3300. zerobas gives the same bytes; it differs in an
-error code or two (below).
+error code (below).
 
 ## Syntax
 
@@ -138,7 +138,7 @@ reference's cases: “the number rounded half away from zero (not CINT's truncat
 | **R-MKI-FORMS** A space before the parenthesis is allowed, and a literal's own type is the argument's (7 and &H8000 integers, 2.5 and 40000 singles, 1/3 a double -- kmath's measured literal types); each gives what R-MKI-BYTES says for it. | 6 | ✓ | ✓ |
 | **R-MKI-OWNERR** An argument that fails to compute raises its own error (1/0: error 11) -- with or without Disk BASIC: the argument is evaluated first. | 2 | ✓ | ✓ |
 | **R-MKI-TYPE** A string as the argument, or the result assigned to a number variable, is error 13 (Type mismatch). | 2 | ✓ | ✓ |
-| **R-MKI-SYNTAX** No argument, a second argument, no closing parenthesis, or the name without a parenthesis is error 2 (Syntax error) -- with or without Disk BASIC. | 8 | ✓ | ✗ 2: KMC FX 5, KMC DFX 5 |
+| **R-MKI-SYNTAX** No argument, a second argument, no closing parenthesis, or the name without a parenthesis is error 2 (Syntax error) -- with or without Disk BASIC. | 8 | ✓ | ✓ |
 | **R-MKI-KEEPS** An error leaves the target variable as it was: S$ holding "XY" still holds it after `S$=MKI$(...)` fails (with or without Disk BASIC). | 2 | ✓ | ✓ |
 
 #### 3. Without Disk BASIC (the VG-8020)
@@ -157,7 +157,6 @@ reference's cases: “the number rounded half away from zero (not CINT's truncat
 
 ## Differences from the reference
 
-- **`S$=MKI$` (no parenthesis) is error 24 (Missing operand) here, error 2 on the CF-3300 and the VG-8020** ([D-MKNOPAREN](../../todo/open/D-MKNOPAREN.md); rule R-MKI-SYNTAX, KMC FX 5, DFX 5), on the disk and the diskless build alike.
 - **Without Disk BASIC, `MKI$("A")` is error 13 here, 5 on the VG-8020** ([D-DISKFNTYPE](../../todo/open/D-DISKFNTYPE.md); rule R-MKI-NODISK, KMC FX 0): the reference refuses every call with 5 before it looks at the argument's type.
 
 The one rung not yet proven is **RAM usage**: `MKI$` uses the same amount of
@@ -178,7 +177,7 @@ cells while doing it.
 
 ## What we found, and how
 
-- **The spec probe** (D-KWSPEC, 2026-11-24): MKI$ is CINT and then the integer's two bytes, low byte first: truncation toward zero, Overflow past the range (32768, 1E10). Without Disk BASIC every call whose argument computes is error 5, a wrong-type argument included. zerobas agrees on every value; its differences are error codes (below).
+- **The spec probe** (D-KWSPEC, 2026-11-24): MKI$ is CINT and then the integer's two bytes, low byte first: truncation toward zero, Overflow past the range (32768, 1E10). Without Disk BASIC every call whose argument computes is error 5, a wrong-type argument included. zerobas agrees on every value; its one difference is an error code (below).
 - **A diskless zerobas answered `MKI$`**, where a diskless MSX refuses with
   error 5 (fixed 2026-09-03, D-MKHOOK). On a real MSX the main ROM knows the
   keyword and the disk ROM supplies the function through a documented hook;

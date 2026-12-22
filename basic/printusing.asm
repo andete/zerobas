@@ -57,11 +57,8 @@ BACKSLASH       equ     $5C                 ; '\' (avoid the assembler's escape 
 ; values: `PRINT USING"##",5` is ERR 2, `PRINT USING"##";1,2` is fine.
 ex_print_using:
                 inc     hl                  ; past the USING token
-                ; The EOL/':' test comes first so that an NC from str_eval below can
-                ; only mean "present but not a string" (ERR 13).
                 call    req_operand         ; `PRINT USING` / `PRINT USING:` -> ERR 24
-                call    str_eval            ; STRPTR -> the format [len][bytes]
-                jp      nc,type_mismatch_error  ; `PRINT USING 5` -> ERR 13
+                call    str_eval            ; STRPTR -> the format; `PRINT USING 5` -> ERR 13
                 push    hl                  ; guard the token cursor
                 call    pu_hold_fmt         ; keep the format where it is
                 pop     hl                  ; HL = cursor past the format operand
@@ -307,16 +304,7 @@ pfi_done:
 ;   1 '&' whole, 2 '!' first char, 3 '\..\' fixed PU_W (left-justified, space-pad).
 ; pchar preserves all registers, so the B/C/HL loop counters survive each emit.
 pu_do_string:
-                call    str_eval            ; STRPTR -> the value [len][bytes]
-                jr      c,pus_isstr
-                ; a number in a string field is Type mismatch (13), but the value is
-                ; evaluated first so its own fault wins: `PRINT USING "!";1/0` is
-                ; Division by zero (11). str_eval declined with HL at the operand
-                ; (an absent one never reaches here: ERR 24 already).
-                ; Evidence: evidence/pustype2_measure.out.
-                call    eval                ; the one evaluation; a raise stops here
-                jp      type_mismatch_error
-pus_isstr:
+                call    str_eval            ; STRPTR -> the value; a number is ERR 13
                 push    hl                  ; guard the token cursor
                 ld      a,(PU_TYPE)
                 cp      1

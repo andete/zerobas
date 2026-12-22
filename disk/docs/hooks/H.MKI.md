@@ -26,7 +26,7 @@ A float argument is truncated toward zero first. The string is built through BAS
 
 ## Differences from the reference
 
-`S$=MKI$` with no parenthesis: ours raises 24 (Missing operand), the references 2 (Syntax error). Tracked as D-MKNOPAREN.
+None found.
 
 ## Evidence
 

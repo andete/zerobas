@@ -12,9 +12,9 @@ SPDX-License-Identifier: BSD-2-Clause
 > Goldfish pass 1 (test writer) 2026-11-24: 11 findings, 9 measured (or checked on the run), 0 moved to open; 2 were wording.
 >
 > **Status (2026-10-09):** level 3 — happy path ✓ · reasonable time ✓ · common
-> errors ✓ · RAM usage not yet proven · every error ✓. Two differences
-> found by the spec probe: one invisible to PRINT, one the error code of a
-> malformed call (below); a variable's bytes agree since D-ZEROLET.
+> errors ✓ · RAM usage not yet proven · every error ✓. One difference
+> found by the spec probe, invisible to PRINT (below); a variable's bytes agree
+> since D-ZEROLET.
 > Speed is deliberately left out of these docs until on-par speed is
 > established for every keyword.
 
@@ -23,8 +23,7 @@ SPDX-License-Identifier: BSD-2-Clause
 `ABS(x)` returns `x` without its sign: `ABS(-5)` is 5, `ABS(5)` is 5. It works
 on every numeric type and over the whole number range. zerobas gives the same
 value and the same errors as the Philips VG-8020 in every case we have measured,
-with two exceptions (below): the result's type at one edge, and the error of a
-call that is both unclosed and given a string.
+with one exception (below): the result's type at one edge.
 
 ## Syntax
 
@@ -54,8 +53,7 @@ One argument, always.
   (error 2).
 - **The argument is worked out first, the `)` checked next, the type last.**
   `ABS(1/0` (no `)`) is `Division by zero` (error 11), but `ABS("A"` and
-  `ABS("A",2)` are `Syntax error` on the VG-8020 -- and `Type mismatch` here
-  (see *Differences*).
+  `ABS("A",2)` are `Syntax error`.
 
 | you write | you get |
 |---|---|
@@ -151,7 +149,7 @@ loader refuses the run.
 | **R-ABS-TYPE** A string as the argument (a literal or a variable) is error 13 (Type mismatch), and so is assigning the result to a string variable: the result is a number. | 3 | ✓ | ✓ |
 | **R-ABS-OWNERR** An argument that fails to compute raises its own error (1/0: error 11). | 1 | ✓ | ✓ |
 | **R-ABS-SYNTAX** No argument, a second argument, no closing parenthesis, or the name without a parenthesis is error 2 (Syntax error); so are `PRINT ABS` and `ABS(1,2)`, the forms this page quotes. | 6 | ✓ | ✓ |
-| **R-ABS-ORDER** The argument is evaluated before the call's shape is checked, and its type after: ABS(1/0 (no `)`) and ABS(1/0,2) raise the argument's own error 11, but ABS("A" (no `)`) and ABS("A",2) are error 2 (Syntax error), not 13 -- the `)` is required before the string is refused. | 4 | ✓ | ✗ 2: KMA FY 1, KMA FY 3 |
+| **R-ABS-ORDER** The argument is evaluated before the call's shape is checked, and its type after: ABS(1/0 (no `)`) and ABS(1/0,2) raise the argument's own error 11, but ABS("A" (no `)`) and ABS("A",2) are error 2 (Syntax error), not 13 -- the `)` is required before the string is refused. | 4 | ✓ | ✓ |
 | **R-ABS-NEST** ABS nested 16 and 32 deep (ABS(ABS(...(-2.5)...))) gives what the rules above give applied that many times, with no error. | 2 | ✓ | ✓ |
 | **R-ABS-FORMS** Spaces before the parenthesis and around the argument are allowed, and a literal's own type is the argument's: 2.5 and -2.5 are singles, 7 an integer, 7% / 2.5! / 2.5# what they say, &H8000 the integer -32768, -32768 a single (a minus on the single 32768), -0 the integer 0, 1/4 a double; ABS of ABS(2.25) is ABS of that result. Each gives what the rules above say for that type and value; so does ABS(-1E38), a single. These types are MEASURED: each literal alone, `R=<literal>` / `Q=USR(<literal>)`, gives that type and value on both machines (KMA FY 70-92; the loader refuses a run where it does not). | 14 | ✓ | ✗ 1: KMA FX 16 |
 | **R-ABS-ASSIGN** `R=ABS(x)` with R a double stores the result's value -- an integer by its value, a single's own 4 bytes then four zero bytes, its exponent byte and digit bytes as they are (so ABS of the POKEd single 00 10 00 00 leaves R 00 10 00 00 00 00 00 00, KMA FX 21) -- and an error stores nothing (R keeps its sentinel). Read in every case that assigns R. | 169 | ✓ | ✓ |
@@ -164,9 +162,6 @@ loader refuses the run.
 - **`ABS(-32768%)` is a double here, a single on the VG-8020** (rule R-ABS-INT, KMA MI ABS -32768; R-ABS-FORMS, KMA
   FX 16 `ABS(&H8000)`) -- [D-ABSINTEDGE](../../todo/open/D-ABSINTEDGE.md). The value, 32768, is the same, so PRINT
   and arithmetic show nothing; a routine that reads the result's type does.
-- **`ABS("A"` (no `)`) and `ABS("A",2)` are error 13 here, error 2 on the VG-8020** (rule R-ABS-ORDER, KMA FY 1, 3)
-  -- [D-ARGTYPEORDER](../../todo/open/D-ARGTYPEORDER.md). The reference requires the `)` before it refuses the
-  string; the argument's own error (`ABS(1/0`, 11) wins on both.
 
 The one rung not yet proven is **RAM usage**: `ABS` uses the same amount of
 free memory on both machines, but the VG-8020 writes a few work-area cells

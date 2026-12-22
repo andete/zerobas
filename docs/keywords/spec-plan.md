@@ -371,7 +371,7 @@ against zerobas NODISK (MK / CV / FX). Run file [evidence/KMC_run1.out](../../ev
 DRAFT 1. Measured: MKI$ / MKS$ / MKD$ ARE CINT / CSNG / CDBL followed by the result's own bytes (so `MKS$(9.999995D62)`
 is Overflow -- the page had said MKS$ has no range error: refuted); CVI / CVS / CVD take the first 2 / 4 / 8 bytes of
 a string at least that long, raw; without Disk BASIC every call whose argument computes is error 5. zerobas agrees on
-every value; differences [D-MKNOPAREN](../../todo/open/D-MKNOPAREN.md) (`S$=MKI$` 24, not 2),
+every value; differences [D-MKNOPAREN](../../todo/done/D-MKNOPAREN.md) (`S$=MKI$` 24, not 2),
 [D-DISKFNTYPE](../../todo/open/D-DISKFNTYPE.md) (diskless: a wrong-type argument 13, not 5), and D-ZEROLET for CVS.
 **A probe pitfall, caught before any rule ran:** the empty source string's `FOR K=1 TO 0` loop ran its body ONCE (MSX
 BASIC's FOR, noted above), reading a byte that belonged to the next case and shifting every later DATA read; both

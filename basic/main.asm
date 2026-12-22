@@ -154,29 +154,6 @@ sh_go_g:
                 call    stk_room            ; keeps A (the op); no room: Out of memory is raised
                 jp      sh_go
 
-; --- str_eval_plus ------------------------------------------------------------
-; A leading `+` on a string operand is the identity on both references (`B$=+A$`
-; reads `X`). str_eval_one (basic/strvar.asm) jumps here on PLUS_TOKEN.
-;   in:  HL on the PLUS_TOKEN.
-;   out: as str_eval_one: CF set and HL past `+...+ operand` on success; CF clear
-;        and HL back ON THE FIRST `+` when the operand is not a string form.
-;        Clobbers DE (the saved cursor), as every other str_eval_one arm may.
-; A loop, not recursion: stack depth is constant in the number of `+`. The first
-; `+` is kept and restored on a decline, so `+++5` still hands its callers
-; (PAINT's colour arm, time.asm, str_concat_tail) the cursor they had. No stack
-; test is needed: the operand's own arm is guarded where it can recurse.
-str_eval_plus:
-                push    hl                  ; the first '+', restored on a decline
-seu_lp:
-                inc     hl                  ; past a '+'
-                ld      a,(hl)
-                cp      PLUS_TOKEN
-                jr      z,seu_lp            ; `+++A$`: every '+' is the identity
-                call    str_eval_one        ; the operand itself
-                pop     de                  ; DE = the first '+' (pop keeps CF)
-                ret     c                   ; a string operand -> HL is already past it
-                ex      de,hl               ; declined: the cursor goes back ON it
-                ret                         ; CF clear, exactly as str_eval_one left it
 ; nodisk_dev's tail (basic/str-engine.asm).
                 ; A `:` anywhere in the name is ERR 56, not just a drive's second-character
                 ; one, as the VG-8020 with no disk (a known device such as CAS:, LPT:, CRT:,
@@ -533,14 +510,6 @@ frg_pool:
 ; ===========================================================================
 
 
-; --- sef_fn: str_ev_fn's fn_call, behind stk_room ----------------------------
-; A string FN level costs a pool frame and ~10 B of stack; fnf_save's own
-; CTL_FRAME_MARGIN (256, below SP) normally refuses long before this does, so this
-; test is the second line. No room raises Out of memory.
-sef_fn:
-                call    stk_room
-                jp      fn_call             ; (no room: raised)
-
 ; --- fch_ctx_g: VARPTR(#n)'s fch_ctx_addr, behind stk_room --------------------
 ; fch_ctx_addr serves statement callers too (FIELD, file I/O, CLOAD, boot,
 ; disk.rom), so the test is at the one expression caller instead of in it. No room
@@ -551,7 +520,7 @@ fch_ctx_g:
 
 
 ; --- DSKI$(d,s): read sector s into the buffer; the VALUE is "" ------------------
-; Reached from str_eval_one on the single-byte DSKI_TOKEN; dsk_core is in the
+; Reached from ev_optab; dsk_core is in the
 ; low region (basic/str-engine.asm). The reference returns the empty string (its
 ; descriptor points at a ROM constant) and leaves the data in the buffer named by
 ; DSKBUF_PTR; this does the same with STRSCR at length 0.

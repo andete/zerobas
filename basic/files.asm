@@ -240,34 +240,11 @@ arl_getbyte:
                 ; every store to ARL_GETBYTE: the byte sources of ascii_read_lines
                 ; z80flow: targets dsk_agetbyte cal_getbyte linebuf_getbyte fat_io_seqbyte cas_in_getbyte chget_getbyte
                 jp      (hl)
-; --- sep_eval: str_eval_paren's recursion, behind stk_room ----------------------
-; in/out: as str_eval; without room it raises Out of memory. The `jp` keeps str_eval's
-; frame where the `call str_eval` it replaces put it: 6 B a level.
-sep_eval:
-                call    stk_room
-                jp      str_eval            ; (no room: raised)
 ; dev_cas -- the device name the "CAS:" tests compare against (dev_cmp's 0-terminated
 ; prefix: BLOAD, LOAD, RUN, SAVE, BSAVE, OPEN). Read by absolute address only
 ; (`ld de,dev_cas`). Evidence: spec-bload-r.md §5.
 dev_cas:
                 db      "CAS:",0
-; eval_slhs -- `eval` for an expression whose FIRST operand, a string, the caller
-; has already evaluated: STRPTR = it, HL = the relop after it. Joins ev_logic exactly
-; where its own string probe would: the sentinel, a [guard] for cl_str to drop, then
-; the relational level and looser (`INKEY$="A" AND X` too).
-; Evidence: evidence/catcopy_measure.out.
-eval_slhs:
-                push    ix
-                call    set_factyp2
-                call    evl_slhs
-                jp      eval_tail           ; basic/expr.asm: eval's own exit
-evl_slhs:
-                push    hl                  ; the cursor
-                ld      h,1
-                ex      (sp),hl             ; [sentinel]: ev_logic's, every level joins
-                push    hl                  ; [guard], dropped by cl_str
-                jp      cl_str
-
 ; MS-BASIC's file-name parse ($6A0E), which a disk ROM's FILES calls (CALBAS): the name is a string
 ; expression at HL; out as ms_fname (FILNAM, HL past the expression, A = D = the drive).
 ; Measured: evidence/AE_nmscalbas_ref.out.
@@ -296,20 +273,6 @@ vlf_found_int:
                 inc     hl
                 ld      d,(hl)
                 ret
-; --- ev_f_keyed: ev_f for a NUMERIC name cl_opnd_lo has already keyed ------------
-; In: BC = key, IX = past the name, VARTYPE numeric. ev_f's own guard first (it
-; leaves AS the factor on a refusal, so nothing may be pushed before it), then
-; ev_f_var's tail: `(` -> an array element, else the scalar (check_vartype_num is
-; moot: a string name never comes here).
-ev_f_keyed:
-                call    stk_guard           ; HL clobbered, BC kept
-                push    ix
-                pop     hl
-                ld      a,(hl)
-                cp      '('
-                jp      z,ev_f_arr
-                ld      a,(VARTYPE)     ; (falls into var_load_fac)
-
 ; --- var_load_fac: BC=key, A=type -> FAC set, FACTYP=type, DE=int16 fast ----
 ; path (same sticky-FACTYP + flt_int_result contract ev_f_float uses for
 ; literals). An unset variable reads back as 0 (MSX auto-init).
@@ -548,12 +511,30 @@ rlb_mark:                                   ; A = row (1-24): LINTTB[A] := $AF
 ev_f_nonlet_far:
                 cp      '&'                 ; `&B` stays TEXT in the line
                 jp      z,evnl_amp
-                cp      NOT_TOKEN
-                jp      nz,evnl_digits
+; The operand tokens that are not in ev_optab: HL on the token.
+                push    ix
+                pop     hl
+                cp      TIME_TOKEN          ; $CB -> TIME (JIFFY as an UNSIGNED word)
+                jp      z,ev_f_time
+                cp      INPUT_TOKEN         ; INPUT$: a `$` follows the token
+                jp      z,str_eval_maybe_inputd
+    IF G8_RESIDENT
+                cp      VDP_TOKEN           ; $C8 -> VDP(n) (graphics G8, graphics.asm)
+                jp      z,ev_f_vdp
+    ENDIF
+                cp      BASE_TOKEN          ; $C9 -> BASE(n) function
+                jp      z,ev_f_base
+                cp      PLAY_TOKEN          ; $C1 -> PLAY(n) background-queue status
+                jp      z,ev_f_play
+    IF G7_RESIDENT
+                cp      SPRITE_TOKEN        ; SPRITE$: a `$` follows the token
+                jp      z,ev_f_sprite
+    ENDIF
+                jp      evnl_digits
+evnf_not:
 ; NOT where an operand of another operator begins: `2*NOT 0`, `2+NOT 0=0`, `-NOT 0=1`. The VG-8020
 ; takes NOT there as at an expression's start (over a whole comparison-level expression) and its
-; result is the operand: -2, 2, 1. At an expression's start basic/expr.asm's cl_opnd_lo takes NOT
-; and never gets here.
+; result is the operand: -2, 2, 1.
 ; Evidence: evidence/KOP_run1.out.
                 inc     ix                  ; past NOT
                 call    evnf_rel            ; DE / FAC = the comparison-level operand
@@ -573,7 +554,7 @@ ev_f_nonlet_far:
 evnf_rel:
                 ld      h,CL_REL-1          ; a relational and tighter join
                 push    hl                  ; [sentinel]
-                jp      cl_opnd_lo          ; NOT and a string comparison may begin it
+                jp      cl_opnd
 
 ; init_ceil -- the start-up's second half, $7D31's routine: MS-BASIC's version line, which a disk ROM's
 ; hand-over calls (CALBAS) before its own banner. The text ceiling (the diskless one unless a disk ROM lowered
@@ -591,9 +572,8 @@ bh_store:
                 jp      bh_himem
 ; zb_frmevl -- FRMEVL ($4C64) for code outside BASIC: HL = the text in; out: HL past the expression,
 ; the value in DAC typed by VALTYP ($F663 = FACTYP) in the reference's shapes. A string: DAC+2 = its
-; [len][address] descriptor, VALTYP 3 (only when the string IS the expression: anything after it but an
-; end, as in `"A"="B"`, takes the numeric path from the start, as ev_usr does). A number: ev_logic's
-; FACTYP, an integer at DAC+2 with DAC+0..1 = 0, a float already the whole DAC (FAC is DAC, BCD).
+; [len][address] descriptor, VALTYP 3. An integer at DAC+2 with DAC+0..1 = 0; a float is already the whole
+; DAC (FAC is DAC, BCD). Any byte that continues no expression ends it (NAME's `AS`, COPY's `TO`).
 ; IX kept. Clobbers A, BC, DE.
 zb_frmevl:
                 push    ix
@@ -604,34 +584,18 @@ zb_frmevl:
                 jp      z,zf_missop         ; nothing there: Missing operand, as MS-BASIC's FRMEVL
                 cp      ':'                 ; (`KILL` alone: 24 on the CF-3300)
                 jp      z,zf_missop
-                push    ix                  ; the expression's start
-                call    str_eval_ix         ; CF = a string, HL past it
-                jr      nc,zf_num
-                push    hl
-                pop     ix
-                call    ev_sp               ; A = the byte after it
-                ; An OPERATOR after the string (GT_TOKEN $EE .. IDIV_TOKEN $FC: a comparison, arithmetic,
-                ; logic) goes the numeric way; ANY other byte ends the expression, as MS-BASIC's FRMEVL
-                ; stops there (NAME's `AS` and COPY's `TO` follow a name).
-                cp      GT_TOKEN
-                jr      c,zf_str
-                cp      IDIV_TOKEN + 1
-                jr      c,zf_num            ; an operator: a comparison or the like -- the numeric way
-zf_str:
-                pop     af                  ; drop the start
-                ld      de,(STRPTR)
-                ld      (DAC+2),de          ; the descriptor's address
-                ld      a,3
-                ld      (FACTYP),a          ; VALTYP 3
-                jr      zf_out
-zf_num:
-                pop     ix                  ; back to the start
-                call    set_factyp2         ; as eval: ev_logic writes FACTYP only for a non-integer
-                call    ev_logic            ; DE = the value, FACTYP its type
+                call    set_factyp2         ; as eval
+                call    ev_logic            ; DE / FAC / STRPTR = the value, FACTYP its type
                 call    factyp_is2          ; Z iff an integer
+                jr      z,zf_int
+                cp      3
                 jr      nz,zf_out           ; a float is already in DAC
+                ld      de,(STRPTR)
+                jr      zf_word
+zf_int:
                 ld      hl,0
                 ld      (DAC),hl
+zf_word:
                 ld      (DAC+2),de
 zf_out:
                 push    ix
@@ -882,8 +846,6 @@ pdfcb_resume:
 fname_expr:
                 call    skip_spaces         ; leading spaces are this routine's job
                 call    str_eval            ; STRPTR -> [len][ptr]; HL past the expr
-                jp      nc,els_tc_common    ; not a string: the operand's OWN fault wins,
-                                            ; else ERR 13 `Type mismatch`
                 ld      (FN_RESUME),hl      ; where the statement resumes
                 ld      hl,(STRPTR)
                 ld      a,(hl)              ; A = length

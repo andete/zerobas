@@ -14,7 +14,7 @@ guard.md §5.3). This file pins what that must and must not change:
   E2  every construct nested deep (each level PENDING while the next is parsed)
       still evaluates right -- the frames come back off the stack in order;
   E3  the stack each pending construct holds, as built: `(` 6 B, `1+(` 12,
-      `1 AND (` 10, `1<(` 12, `-(` 12, `NOT` 2, `NOT(` 8, `ABS(` 10 (the
+      `1 AND (` 10, `1<(` 12, `-(` 12, `NOT` 6, `NOT(` 12, `ABS(` 10 (the
       VG-8020's, spec-basic-frelive.md: 6, 16, 14, 18, 12, 6, 12, 16) -- and,
       since the typed-frame step (push_lhs_frame sizes the pending lhs by its
       type), `1.5+(` 14 and `1#+(` 18 (the VG-8020's 8 + width + `(`: 18, 22);
@@ -22,9 +22,7 @@ guard.md §5.3). This file pins what that must and must not change:
       relationals) nested with an int, a single, a double and a MIXED lhs
       (int16 lhs over a double rhs and back, int overflow promoting at depth),
       each value exact in BCD, read back from FAC whole;
-  E4  the NOT prefix's own stack test (cl_not) refuses exactly where stk_guard
-      would at the same SP, and a NOT chain at the edge defers ERR 7 without the
-      stack ever reaching STREND;
+  E4  a NOT chain at the edge raises ERR 7 without the stack ever reaching STREND;
   E5  near the edge every nested shape either completes with the right value or
       defers ERR 7 -- and never takes the stack to or below STREND.
 
@@ -265,8 +263,8 @@ def run():
         ("1.5<(",   lambda n: "1.5<(" * n + "1" + ")" * n,            14),
         ("1#<(",    lambda n: "1#<(" * n + "1" + ")" * n,             18),
         ("-(",      lambda n: "-(" * n + "1" + ")" * n,               12),
-        ("NOT",     lambda n: "NOT" * n + "0",                         2),
-        ("NOT(",    lambda n: "NOT(" * n + "0" + ")" * n,              8),
+        ("NOT",     lambda n: "NOT" * n + "0",                         6),
+        ("NOT(",    lambda n: "NOT(" * n + "0" + ")" * n,             12),
         ("ABS(",    lambda n: "ABS(" * n + "1" + ")" * n,             10),
     ]
     for name, mk, want in SHAPES:
@@ -274,38 +272,15 @@ def run():
         sl = {depths[1] - depths[0], depths[2] - depths[1]}
         check(f"{name:6s} holds {want} B per pending level", sl == {want}, f"slopes={sl}")
     _, _, low, _ = ev("1")
-    # 16, not 18, since D-TRAPCOST round 3 (2026-11-05): the deepest point was
-    # str_eval_one -> is_letter -> upcase, and is_letter no longer calls upcase.
-    check("a plain factor reaches 16 B under eval's entry", SP_ENTRY - low == 16,
+    check("a plain factor reaches 12 B under eval's entry", SP_ENTRY - low == 12,
           f"{SP_ENTRY - low}")
 
     # ------------------------------------------------------------------
-    print("# --- E4 the NOT prefix's stack test ---")
-    cl_not, oom_at = s["cl_not"], s["stk_oom"]
-    hits[cl_not] = []
-    hits[oom_at] = []
-    ev("NOT0")
-    sp_at = hits[cl_not][0]
-    # stk_guard called at site SP S tests 2 B under it (its return address):
-    # room iff STREND + R < S - 2. cl_not must refuse from exactly that STREND.
-    want_first = sp_at - 2 - R
-    first = None
-    for c in range(want_first - 8, want_first + 8):
-        hits[oom_at] = []
-        ev("NOT0", c)
-        if sp_at in hits[oom_at]:          # refused by cl_not itself, not by its operand
-            first = c
-            break
-    check(f"cl_not refuses from STREND ${want_first:04X}, stk_guard's floor at its SP",
-          first == want_first, f"first={first}")
-    hits[oom_at] = []
-    de, fe, low, end = ev("NOT0", want_first)
-    check("refused: ERR 7", fe == OOM, f"ERR={fe}")
-    del hits[cl_not], hits[oom_at]
+    print("# --- E4 a NOT chain at the edge ---")
     chain = "NOT" * 80 + "0"           # 241 source bytes: under the 255 line
     seen_ok = seen_oom = False
     bad = []
-    for c in range(SP_ENTRY - 300, EDGE_TOP, 8):
+    for c in range(SP_ENTRY - 700, EDGE_TOP, 8):
         de, fe, low, _ = ev(chain, c)
         if fe == 0:
             seen_ok = True

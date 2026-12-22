@@ -87,3 +87,31 @@
         - Gate: `make vartab-acceptance`, 57 programs against the VG-8020's recorded table;
           [`tests/test_arrays.py`](../../tests/test_arrays.py), random sequences against a model in Python.
       ➡️ **NEXT: STEP 4, one evaluator.**
+      📏 **STEP 4, one evaluator: how the VG-8020 does it, 2026-12-23** (about 170 expressions mixing strings and numbers, by typed BASIC):
+        - An operand is worked out once and carries its type; only then does anything ask whether it fits.
+        - A string on the left of any operator but `+` and a comparison is Type mismatch BEFORE the right side is looked at
+          (`"A"*(1/0)`, `"A" AND 1/0`).
+        - A string `+` takes ONE operand and joins at once, so `"A"+1/0` is Type mismatch; `1/0+"A"` is Division by zero.
+        - A comparison works out its whole right side first: `"A"=1/0` is Division by zero, `"A"="B"-1` Type mismatch.
+        - `LEN("A"="B")`, `LEFT$(A$=A$,1)`, `V$="A"="A"` are Type mismatch; `(A$` without its `)` is Syntax error.
+        - Ours, by trying each operand as a string and then again as a number: 16 of 121 differ in PRINT, 18 in `V=`, 40 in `V$=`.
+      🧩 **STEP 4, the design**:
+        - `ev_f` works out every kind of operand and leaves its type in VALTYP (2 / 3 / 4 / 8), a string as STRPTR. The string-only chain
+          (`str_eval_one`), its trying and declining, and the second pass over the same text go: 35 callers.
+        - The operator loop takes strings in two places: `+` joins at once, a comparison keeps the left string (`str_hold`) as its frame.
+          Every other operator, and the conversion to an integer, refuse type 3.
+        - `eval` = a number or Type mismatch; `str_eval` = a string or Type mismatch; `eval_any` = either, for PRINT, FN, USR, FRE, POS, FRMEVL.
+        - Then USR runs once by itself: its cache of the last result goes. PRINT's look-ahead for an operator after a string goes too.
+        - Gate to make: those expressions in PRINT, `V=` and `V$=` against the VG-8020's recorded answers.
+      ✅ **STEP 4, built 2026-12-23**: one evaluator, every operand worked out once, its type with it.
+        - *One table* (`ev_optab`, [`basic/str-engine.asm`](../../basic/str-engine.asm)): 48 functions and 17 other operand tokens go
+          straight to their routine. It replaces some 45 compare-and-jump pairs, two search tables and the string-only chain.
+        - *NOT* is an operand like any other; the operator loop's own copy is gone. It holds 6 bytes of stack each, as on the VG-8020.
+        - *Comparing strings* is a short loop in the main ROM instead of a call into the sub-ROM.
+        - Gone: trying an operand as a string first, reading the text a second time, USR's stored result, PRINT's look-ahead.
+        - Result: all 516 rows EQUAL to the VG-8020 (before: 95 differed). 1,240 source lines fewer; page 1 gained about 600 B on 2026-12-23.
+        - Ticks for 300 rounds, VG-8020 / before / now: `X=(((B)))` 43/57/37, `IF B$="Q"` 36/38/33, `IF INKEY$="A"` 33/46/42,
+          `X=FNA(2)` 107/158/144, `X=PEEK(1)` 39/54/50, `A$=CHR$(65)` 35/54/54, `A$=B$+C$` 45/64/67.
+        - Left: making a string (`CHR$`, `LEFT$`, `+`) takes about 1.5 times the VG-8020's time; each asks the sub-ROM for room.
+        - Gate: `make evalmix-acceptance`, the 516 rows against the VG-8020's recorded answers (25 s).
+      ➡️ **NEXT: STEP 5, packed numbers.**

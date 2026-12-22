@@ -129,8 +129,6 @@ exp_loop:
                 jr      z,exp_semi
                 cp      ','
                 jp      z,exp_comma
-                cp      '"'
-                jr      z,exp_str
                 ; TAB( and SPC( are PRINT-item dispatch, not $FF factors: they appear
                 ; here and nowhere in ev_f, so `X=TAB(5)` and `IF TAB(5)=0` are a
                 ; Syntax error with no extra code (the token falls off the end of
@@ -139,20 +137,16 @@ exp_loop:
                 jp      z,exp_tab
                 cp      SPC_TOKEN           ; $DF -> SPC(n): n spaces
                 jp      z,exp_spc
-                ; Every other item tries the string path first; str_eval_one
-                ; (basic/strvar.asm) does the classifying. It declines a non-string
-                ; with HL untouched and CF clear, and exps_fallback goes on to
-                ; exp_num with the same cursor. `(A$)` vs `(A+1)`, `FNA$` vs `FNA`
-                ; and `+A$` vs `+1` are decided by trying, because a peek cannot
-                ; tell them apart.
-                ; Evidence: evidence/prstrfn_measure.out, evidence/prstrfn_op_measure.out.
-                jr      exp_strvar
-exp_num:
-                call    eval                ; numeric expression -> DE = value
-exp_num_got:
-                call    factyp_is2          ; dispatch on FACTYP after eval
-                push    hl                  ; the formatters clobber the token cursor
+                call    eval_any            ; the item, a number or a string
+                call    factyp_is2
+                push    hl                  ; the token cursor
+                jr      z,exp_num_int
+                cp      3
                 jr      nz,exp_num_float
+                call    print_strval_rel    ; print, then pop the item's temp
+                pop     hl
+                jr      exp_loop
+exp_num_int:
                 call    pn_fmt              ; HL = NUMBUF, the text
                 jr      exp_num_put
 exp_num_float:
@@ -162,49 +156,6 @@ exp_num_put:
                 call    print_string        ; the rest of this one
                 pop     hl
                 jr      exp_loop
-; exp_num_slhs: an item that started as a string and has a relational operator after
-; it. eval_slhs carries on from the string in hand, so the string is not evaluated
-; a second time (`LPRINT INKEY$="C"` reads one key). Stack: [the item's START].
-; It sits behind an unconditional jump: placed where the numeric-variable test falls
-; through to exp_num, every `PRINT T` would be Type mismatch.
-; Evidence: evidence/inkeycmp_measure.out.
-exp_num_slhs:
-                pop     de                  ; drop the item's START
-                call    eval_slhs           ; the comparison and anything after it
-                jr      exp_num_got
-exp_strvar:
-                ; (docs/spec-basic-print-unparen-compare.md §3) Remember the operand
-                ; START before str_eval consumes it: if a
-                ; relational operator follows the string value, this item is the LHS
-                ; of an unparenthesized comparison (`PRINT A$="YES"`) and is
-                ; re-parsed from here rather than printed.
-                push    hl                  ; operand START (peek may reparse via eval)
-                call    str_eval            ; STRPTR -> the var's value, HL advanced
-                jp     nc,exps_fallback     ; defensive: not a string after all
-                call    skip_spaces
-                call    relop_peek          ; ZF=1 iff (HL) is a relop token
-                jr      nz,exps_notrel      ; no relop -> maybe an operator (below)
-                jr      exp_num_slhs        ; relop follows: compare with the
-                                            ; string already read
-; --- an operator after a string value is a Type mismatch ---------------------
-; Measured (docs/logicops-vg8020-characterization.md §6): the reference rejects
-; every operator here (`"A" AND 1`, and equally
-; `- * / ^ \ MOD` and the rest), raising the error before emitting the item.
-; Relationals ($EE/$EF/$F0) never arrive here: relop_peek above sent them back
-; through eval/ev_rel as comparisons. An operator at the start of an item is still
-; fine (`PRINT -1`).
-exps_notrel:
-                ld      a,(hl)              ; relop_peek clobbers A -- re-read
-                call    op_after_str_q      ; ZF=1 iff an operator token follows
-                jr      nz,exps_print
-                jp      type_mismatch_set
-; An alias across the low <-> page-1 boundary: byte-identical to ems_print and
-; position-independent. Entered by fallthrough, so it cannot become an `equ`.
-; Evidence: evidence/crossreg_probe.py, tools/dupspan_indep.py.
-exps_print:
-                jp      ems_print
-; An alias across the low <-> page-1 boundary, byte-identical to ems_fallback.
-exps_fallback   equ     ems_fallback
 exp_semi:
                 inc     hl                  ; ';' = no spacing
                 ; The item-list terminator both PRINT arms share: end of statement,
@@ -218,69 +169,6 @@ exp_stmt_end:
 exp_nl_stmt:
                 call    print_crlf
                 jp      exec_stmt           ; HL on ':' -> exec_stmt steps over it
-exp_str:
-                ; A literal followed by '+' is a string concat (`"a"+"b"`), and one
-                ; followed by a relop is the LHS of an unparenthesized comparison
-                ; (`PRINT "YES"=A$`). Both go through the concat-aware str_eval
-                ; (exp_strvar's body, which owns the relop_peek gate). A plain
-                ; literal keeps the fast char-by-char path below, so a literal longer
-                ; than STRMAX still prints in full.
-                call    str_lit_concat_q    ; ZF=1 if '+' or a relop follows the literal
-                jr      z,exp_strvar        ; HL still @ opening quote -> str_eval
-                inc     hl                  ; past the opening quote
-exp_str_lp:
-                ld      a,(hl)
-                or      a
-                jp      z,exp_loop          ; unterminated -> stop (back to loop -> EOL)
-                cp      '"'
-                jr      z,exp_str_close
-                rst     $18                 ; emit to screen or file (PRDEST)
-                inc     hl
-                jr      exp_str_lp
-exp_str_close:
-                inc     hl                  ; past the closing quote
-                jp      exp_loop
-; --- str_lit_concat_q: does '+' or a relop follow this string literal? --------
-; HL -> the opening '"' of a literal PRINT item. Scans past the closing quote and
-; the intervening spaces (as str_concat_tail does). HL is preserved.
-; out: ZF=1 iff an operator token ($F1..$FC) or a relop token ($EE/$EF/$F0) follows.
-str_lit_concat_q:
-                push    hl
-                inc     hl                  ; past the opening quote
-slcq_lp:
-                ld      a,(hl)
-                or      a
-                jr      z,slcq_no           ; unterminated (EOL) -> not a concat/compare
-                inc     hl
-                cp      '"'
-                jr      nz,slcq_lp          ; scan to the closing quote
-                call    skip_spaces         ; HL -> next non-space token
-                call    op_after_str_q      ; an OPERATOR ($F1..$FC) follows? ZF=1 if so.
-                jr      z,slcq_yes          ; (every operator after a literal must leave
-                ld      a,(hl)              ;  the fast path, so exps_notrel can reject
-                call    relop_peek          ;  it before the literal is emitted)
-slcq_yes:
-                pop     hl
-                ret
-slcq_no:
-                pop     hl
-                or      1                   ; A nonzero -> ZF=0 (not concat/compare)
-                ret
-
-; --- op_after_str_q: is A one of the contiguous operator tokens? -------------
-; $F1 '+' .. $FC '\' -- '+' '-' '*' '/' '^' AND OR XOR EQV IMP MOD '\'. Same
-; contract as relop_peek: A is the peeked token byte, ZF=1 iff it is in range, only
-; A and flags are touched. Relationals sit just below this range and are excluded:
-; they are a comparison to re-parse, not a type error.
-op_after_str_q:
-                sub     PLUS_TOKEN                  ; A -= $F1
-                cp      IDIV_TOKEN - PLUS_TOKEN + 1 ; in the 12-token block?
-                jr      c,oas_yes
-                or      1                   ; out of range -> A nonzero -> ZF=0
-                ret
-oas_yes:
-                cp      a                   ; in range -> force ZF=1
-                ret
 exp_comma:
                 inc     hl
                 call    print_comma_zone    ; pad to the next 14-column zone

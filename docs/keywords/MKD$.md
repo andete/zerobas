@@ -12,7 +12,7 @@ SPDX-License-Identifier: BSD-2-Clause
 > Goldfish pass 1 (2026-11-24) acted on ([the keyword plan](spec-plan.md)).
 >
 > **Status (2026-11-24):** level 3 — happy path ✓ · reasonable time ✓ · common
-> errors ✓ · RAM usage not yet proven · every error ✗ (two error codes differ). 2 differences, found by the spec probe (below).
+> errors ✓ · RAM usage not yet proven · every error ✗ (one error code differs). 1 difference, found by the spec probe (below).
 > Speed is deliberately left out of these docs until on-par speed is
 > established for every keyword.
 
@@ -23,7 +23,7 @@ exactly the eight bytes a double variable (`A#`) holds in memory. It is for
 putting a number into a random-access file record; [`CVD`](CVD.md) turns the
 bytes back into the number. It is a Disk BASIC function, so the reference is
 the National CF-3300. zerobas gives the same bytes; it differs in an
-error code or two (below). It works exactly like [`MKS$`](MKS$.md), with
+error code (below). It works exactly like [`MKS$`](MKS$.md), with
 eight bytes instead of four; read that page for the shared detail.
 
 ## Syntax
@@ -137,7 +137,7 @@ reference's cases: “every number's bytes as a double's -- an integer's two byt
 | **R-MKD-FORMS** A space before the parenthesis is allowed, and a literal's own type is the argument's (7 and &H8000 integers, 2.5 and 40000 singles, 1/3 a double -- kmath's measured literal types); each gives what R-MKD-BYTES says for it. | 6 | ✓ | ✓ |
 | **R-MKD-OWNERR** An argument that fails to compute raises its own error (1/0: error 11) -- with or without Disk BASIC: the argument is evaluated first. | 2 | ✓ | ✓ |
 | **R-MKD-TYPE** A string as the argument, or the result assigned to a number variable, is error 13 (Type mismatch). | 2 | ✓ | ✓ |
-| **R-MKD-SYNTAX** No argument, a second argument, no closing parenthesis, or the name without a parenthesis is error 2 (Syntax error) -- with or without Disk BASIC. | 8 | ✓ | ✗ 2: KMC FX 31, KMC DFX 31 |
+| **R-MKD-SYNTAX** No argument, a second argument, no closing parenthesis, or the name without a parenthesis is error 2 (Syntax error) -- with or without Disk BASIC. | 8 | ✓ | ✓ |
 
 #### 3. Without Disk BASIC (the VG-8020)
 
@@ -155,7 +155,6 @@ reference's cases: “every number's bytes as a double's -- an integer's two byt
 
 ## Differences from the reference
 
-- **`S$=MKD$` (no parenthesis) is error 24 (Missing operand) here, error 2 on the CF-3300 and the VG-8020** ([D-MKNOPAREN](../../todo/open/D-MKNOPAREN.md); rule R-MKD-SYNTAX, KMC FX 31, DFX 31), on the disk and the diskless build alike.
 - **Without Disk BASIC, `MKD$("A")` is error 13 here, 5 on the VG-8020** ([D-DISKFNTYPE](../../todo/open/D-DISKFNTYPE.md); rule R-MKD-NODISK, KMC FX 26): the reference refuses every call with 5 before it looks at the argument's type.
 
 The one rung not yet proven is **RAM usage**: `MKD$` uses the same amount of
@@ -176,7 +175,7 @@ cells while doing it.
 
 ## What we found, and how
 
-- **The spec probe** (D-KWSPEC, 2026-11-24): MKD$ is CDBL and then the double's eight bytes: an integer is converted (MKD$(1) is 41 10 00 ..., not 01 00 padded); a single's 4 bytes and four zero bytes are what CDBL gives. Without Disk BASIC every call whose argument computes is error 5, a wrong-type argument included. zerobas agrees on every value; its differences are error codes (below).
+- **The spec probe** (D-KWSPEC, 2026-11-24): MKD$ is CDBL and then the double's eight bytes: an integer is converted (MKD$(1) is 41 10 00 ..., not 01 00 padded); a single's 4 bytes and four zero bytes are what CDBL gives. Without Disk BASIC every call whose argument computes is error 5, a wrong-type argument included. zerobas agrees on every value; its one difference is an error code (below).
 - **`MKD$` was not a keyword at all** (fixed 2026-09-03, D-MKSD), like
   `MKS$`, `CVS` and `CVD`: `MKD$(1.5)` was read as an element of a string
   array and gave the empty string

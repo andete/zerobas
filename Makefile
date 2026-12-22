@@ -3799,6 +3799,11 @@ strparen-acceptance: machines
 strpeak-acceptance: machines
 	python3 -u probes/basic/basic_probe_strpeak.py --gate $(ONLY)
 
+# --- evalmix: expressions that mix strings and numbers give the VG-8020's value or its error -
+# 516 rows (PRINT, V= and V$=), recorded in evidence/evalmix_run.out.
+evalmix-acceptance: machines
+	python3 -u probes/basic/basic_probe_evalmix.py --gate
+
 # --- vartab: the table of variables and arrays is the VG-8020's, byte for byte -
 # 57 programs that make, use and erase variables and arrays; the bytes from VARTAB
 # to STREND are compared with the VG-8020's, recorded in evidence/vartab_run.out.

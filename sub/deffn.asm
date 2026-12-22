@@ -150,8 +150,8 @@ dfn_formal:
 
 ; --- dfn_actual: the actual came back -- type-check it, park it -------------
 ; One `evaluate` request serves both the actuals and the body, and both
-; directions of ERR 13 fall out of the answer alone. The servicer offers
-; `str_eval` first and lets it decline, so $82 means "the actual is a string"
+; directions of ERR 13 fall out of the answer alone. The servicer
+; evaluates either type, so $82 means "the actual is a string"
 ; and $81 "it is not"; a string actual in a numeric formal or a numeric one in
 ; a string formal is where that answer disagrees with FN_TYP.
 ; Two passes (docs/spec-deffn-alias.md §7): no slot of the callee is opened

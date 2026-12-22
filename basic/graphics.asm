@@ -334,9 +334,7 @@ gir_off:
 ; gfx_err5; the names stay so a distinct face can be given to either later.
 ; (gfx_err5 = gb_illegal, gfx_absent = gfx_err5: their equs are in
 ; basic/aliases-early.inc)
-; gfx_typeerr is an alias of pl_typeerr.
 ; Evidence: tools/dupspan_indep.py.
-gfx_typeerr     equ     pl_typeerr
 
 ; --- gfx_point_gate / gfx_mode_gate / gfx_work_area -------------------------
 ; (docs/spec-basic-lineerr.md.) The ordering rule:
@@ -570,9 +568,7 @@ ex_paint:
                 ; comma, not an omitted argument: `PAINT(50,50),` is ERR 24 (Missing
                 ; operand) and does not paint, as the VG-8020 and the CF-3300 (docs/spec-basic-paintmiss.md). The verb's own grammar swallows the comma,
                 ; so eval never sees it to raise ERR 24.
-                ; --- given C: a string operand (MSX2 tile$) -> ERR 13; else eval + range-check 0..15 ---
-                call    str_eval_one        ; CF=1 iff a string operand (HL past it)
-                jp      c,gfx_typeerr       ; a string colour operand -> Type mismatch
+                ; --- given C: eval (a string, MSX2's tile$, is ERR 13) + range-check 0..15 ---
                 call    gfx_eval_colour     ; ERR 6 if > int16, ERR 5 outside 0..15; GFX_C=value
                 call    skip_comma
                 jr      nz,ep_default_b     ; no ",B" -> B = C
@@ -652,15 +648,7 @@ ex_draw:
                 ; docs/spec-basic-lineerr.md §11.
                 call    skip_spaces         ; str_eval needs HL on the operand, not the space
                 call    gfx_mode_gate       ; mode gate, before the operand
-                call    str_eval            ; STRPTR -> [len][ptr]; CF=1 iff a string
-                ; str_eval declines both for "nothing here" and "not a string"; the references
-                ; answer 24 and 13: `DRAW`, `DRAW:`, `DRAW+` -> 24, `DRAW 5` -> 13 (in SCREEN 2;
-                ; SCREEN 0 is refused by the mode gate first). An EOL/':' peek would give 13
-                ; for a stray operator, so delegate to els_tc_common (basic/missing.asm):
-                ; it evaluates the operand numerically, which raises 24 or falls to 13. Nothing
-                ; is pushed here, so entering the common label directly is safe
-                ; (docs/spec-basic-drawop.md).
-                jp      nc,els_tc_common    ; 24 / 13, decided by eval
+                call    str_eval            ; STRPTR -> [len][ptr]
                 push    hl                  ; guard the statement cursor
                 call    gdw_hand_string     ; GFX_DVAL/GFX_DVLEN = the body + length
                 ld      a,(ATRBYT)
@@ -680,8 +668,7 @@ gdw_call:
                 dec     a                   ; (ld sets no flags; dec a sets Z)
                 jr      z,gdw_want_int
                 ; --- the tenant wants a STRING (the X command) ---
-                call    str_eval
-                jp      nc,gfx_typeerr      ; X of a numeric expression -> Type mismatch
+                call    str_eval            ; X of a numeric expression -> Type mismatch
                 call    gdw_hand_string
                 jr      gdw_resume
 gdw_want_int:
@@ -783,8 +770,7 @@ spr_assign:
                 call    skip_eq             ; skip_spaces + cp EQ_TOKEN
                 jp      nz,gfx_syntax       ; `SPRITE$(0)` with no `=` -> ERR 2
                 call    str_eval_next       ; past `=` and spaces (both references); STRPTR -> [len][ptr]
-                                            ; CF=1 iff a string
-                jp      nc,gfx_typeerr      ; SPRITE$(0)=5 -> ERR 13
+                                            ; (SPRITE$(0)=5 -> ERR 13)
                 push    hl                  ; guard the statement cursor
                 ld      hl,(STRPTR)         ; the [len][ptr] descriptor; the tenant
                 ld      (GFX_SDESC),hl      ; dereferences it (bodies live in page-3 RAM)
@@ -796,14 +782,14 @@ spr_stmt_done:
                 jp      pop_exec            ; pop hl + exec_stmt
 
 ; --- ev_f_sprite: SPRITE$(n) as a string FACTOR -----------------------------
-; Reached from str_eval_one (basic/strvar.asm) with HL ON the SPRITE token. The
+; Reached from ev_f_nonlet_far (basic/files.asm) with HL ON the SPRITE token. The
 ; result is EXACTLY the entry size the tenant reports -- never the length that was
 ; assigned (§3). Legal in every screen mode, SCREEN 0 included.
 ev_f_sprite:
                 inc     hl                  ; past the SPRITE token
                 ld      a,(hl)
                 cp      '$'
-                jp      nz,str_eval_no      ; not SPRITE$ -> not a string operand
+                jp      nz,ev_f_empty       ; not SPRITE$: Syntax error
                 inc     hl
                 call    spr_parse_index     ; GFX_SN = n; HL past ')'
                 push    hl                  ; guard the cursor across the read
@@ -973,7 +959,7 @@ g8_fn_byte:
 g8_int_result:
                 jp      evsgn_settype
 
-    ENDIF   ; G8_RESIDENT -- reopened after g8_num_operand below
+    ENDIF   ; G8_RESIDENT -- reopened after gfx_eval_int16 below
 
 ; --- g8_open_paren: HL at "(<expr>)" -> DE = value, HL past the ')' --------
 ; Shared by the function forms above, the assignment forms below and
@@ -984,7 +970,7 @@ g8_open_paren:
                 cp      '('
                 jp      nz,gfx_syntax
                 inc     hl
-                call    g8_num_operand      ; DE = n (ERR 13 on a string, ERR 6 > int16)
+                call    gfx_eval_int16      ; DE = n (ERR 13 on a string, ERR 6 > int16)
 ; close_paren = skip_spaces / cp ')' / jp nz,ERR 2 / inc hl; also called by pc_
 ; (graphics) and exp_pos_arg (print). raise_error resets SP, so raising one frame
 ; deeper is the same raise.
@@ -994,16 +980,6 @@ close_paren:
                 jp      nz,gfx_syntax
                 inc     hl
                 ret
-
-; --- g8_num_operand: eval a NUMERIC operand, ERR 13 on a string -----------
-; `VDP("A")=1` / `VDP(0)="A"` / `BASE(0)="A"` are Type mismatch on the references;
-; gfx_eval_int16 alone would silently take the string's numeric residue.
-; str_eval_one is the detector ex_paint uses (CF=1 = string operand, HL past it;
-; CF=0 leaves HL for eval).
-g8_num_operand:
-                call    str_eval_one
-                jp      c,gfx_typeerr
-                jp      gfx_eval_int16      ; tail call: its ret serves ours
 
     IF G8_RESIDENT
 
@@ -1030,7 +1006,7 @@ g8_assign:
                 jp      nz,gfx_syntax       ; `VDP(0)` alone / `VDP(0),1` -> ERR 2
                 rst    $10                  ; past '='; Z iff end of line or ':'
                 jr      z,g8_missing        ; `VDP(0)=` / `VDP(0)=:` -> ERR 24
-                call    g8_num_operand      ; DE = value (ERR 13 on a string)
+                call    gfx_eval_int16      ; DE = value (ERR 13 on a string)
                 ld      (GFX_G8V),de
                 call    skipsp_test
                 jr      z,g8_run

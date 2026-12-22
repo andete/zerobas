@@ -106,7 +106,6 @@ var_name_key     CLOBBER  returns A = the RESOLVED TYPE (VARTYPE), HL past the n
 # 🎯 THIS GATE CAUGHT IT IN THE SAME BATTERY AS THE FIX, which is the second time
 # that has happened to this file and the whole argument for a review list that
 # must KEEP MATCHING rather than merely suppress.
-check_vartype_num CLOBBER returns A = (VARTYPE)
 eval_byte_arg    CLOBBER  returns A = E, the evaluated byte
 eval_addr        CLOBBER  returns fac_to_int_addr's A (clobbered by the conversion), never the byte at HL (2026-10-31, D-REREAD batch 6)
 hkd_num          CLOBBER  returns DE = the number (FRMEVL through CALBAS, then fb_int); A is FACTYP (2) or the BCD conversion's arithmetic, never (HL) -- hkd_ds's load reads the char after the sector (disk/kernel.asm, D-FOREIGNBASIC slice B, 2026-12-05; dsk_core, its predecessor here, went with slice B)

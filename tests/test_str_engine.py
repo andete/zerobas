@@ -16,7 +16,7 @@ Oracle basis:
   (ERR 15), it does not truncate: this file asserted the truncation until
   2026-08-28 and the assertion was the divergence (D-STRLONG,
   docs/spec-basic-strlong.md; docs/spec-basic-string-engine.md §3).
-- str_eval contract: STRPTR -> [len][ptr], VALTYP=1, CF=1 on success (strvar.asm).
+- str_eval contract: STRPTR -> [len][ptr], a number raises Type mismatch (basic/expr.asm).
 - String home (arrays slice-4a, docs/spec-basic-arrays-slice4a-string-heap.md §3/§6/§7):
   the fixed STRTMP N=3 ring is retired. A CONCAT result is a temp-descriptor-stack
   entry ([TEMPPOOL,TEMPBASE)) owning a heap body; a single un-concatenated literal is
@@ -31,7 +31,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 sys.path.insert(0, HERE)
 
-from msxtest import MAIN_BASE, Machine, assemble_main, carry  # noqa: E402
+from msxtest import MAIN_BASE, Machine, assemble_main  # noqa: E402
 
 ROM = tp("zb_strengine.rom")
 SYM = tp("zb_strengine.sym")
@@ -145,14 +145,14 @@ def run():
 
     def check(label, cpu, ptr, dlen, dbytes, want_bytes, want_temp=None):
         nonlocal fails
-        ok = carry(cpu) and dbytes == want_bytes and dlen == len(want_bytes)
+        ok = m.raised == 0 and dbytes == want_bytes and dlen == len(want_bytes)
         if want_temp is True:
             ok = ok and in_temp(ptr)              # concat result -> temp stack
         elif want_temp is False:
             ok = ok and (ptr == RVDESC)           # single literal rvalue -> RVDESC
         fails += not ok
         loc = "temp" if in_temp(ptr) else ("RVDESC" if ptr == RVDESC else f"{ptr:#06x}")
-        print(f"{'PASS' if ok else 'FAIL'}  {label}: CF={int(carry(cpu))} "
+        print(f"{'PASS' if ok else 'FAIL'}  {label}: ERR={m.raised} "
               f"len={dlen} bytes={dbytes!r} @{loc}")
 
     print(f"# STRMAX={STRMAX}, temp stack [{TEMPPOOL:#06x},{TEMPBASE:#06x})")
@@ -186,7 +186,7 @@ def run():
     #    `200+200 chars clamps to 255` and PASSED -- the gate encoded the
     #    divergence. `X$=STRING$(200,"A") : PRINT LEN(X$+X$)` is
     #    `String too long` on both the VG-8020 and the CF-3300, so sh_append
-    #    answers the carry out of `add a,c` with SH_ERR=3 and str_concat_tail raises it.
+    #    answers the carry out of `add a,c` with SH_ERR=3 and str_op raises it.
     #    A$ itself must be untouched.
     reset_strtab()
     a200 = b"a" * 200
@@ -209,11 +209,11 @@ def run():
     b55 = b"b" * 55
     set_var("A", a200); set_var("B", b55)
     cpu, ptr, dlen, dbytes = eval_expr("A$+B$")
-    ok = (carry(cpu) and in_temp(ptr)
+    ok = (m.raised == 0 and in_temp(ptr)
           and dbytes == a200 + b55 and m.raised == 0)
     fails += not ok
     print(f"{'PASS' if ok else 'FAIL'}  exactly {STRMAX} chars is LEGAL: "
-          f"CF={int(carry(cpu))} len={dlen} ERR={m.raised} (want 0)")
+          f"ERR={m.raised} len={dlen} ERR={m.raised} (want 0)")
 
     # 7) empty operands
     check('""+"Z"', *eval_expr('""+"Z"'), b"Z", want_temp=True)

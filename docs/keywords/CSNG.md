@@ -11,7 +11,7 @@ SPDX-License-Identifier: BSD-2-Clause
 > every recorded output is read by one. Goldfish pass 1 (2026-11-24) acted on ([the keyword plan](spec-plan.md)).
 >
 > **Status (2026-11-24):** level 3 — happy path ✓ · reasonable time ✓ · common
-> errors ✓ · RAM usage not yet proven · every error ✗ (`CSNG("A"` is error 13 here, 2 there). Two differences, found by the spec probe (below).
+> errors ✓ · RAM usage not yet proven · every error ✓. One difference, found by the spec probe (below).
 > Speed is deliberately left out of these docs until on-par speed is
 > established for every keyword.
 
@@ -137,7 +137,7 @@ reference's cases: “the 7th digit and beyond dropped (truncation)” is FALSE 
 | **R-CSNG-TYPE** A string as the argument (a literal or a variable) is error 13 (Type mismatch), and so is assigning the result to a string variable. | 3 | ✓ | ✓ |
 | **R-CSNG-OWNERR** An argument that fails to compute raises its own error (1/0: error 11). | 1 | ✓ | ✓ |
 | **R-CSNG-SYNTAX** No argument, a second argument, no closing parenthesis, or the name without a parenthesis is error 2 (Syntax error). | 4 | ✓ | ✓ |
-| **R-CSNG-ORDER** The argument is evaluated first -- its own error wins: CSNG(1/0 and CSNG(1/0,2) are error 11 --, then the `)` is required, before the type is checked or the conversion done: CSNG("A" and CSNG("A",2) are error 2, not 13, and CSNG(9.999995D62 is 2, not 6. | 5 | ✓ | ✗ 2: KCV FX 33, KCV FX 34 |
+| **R-CSNG-ORDER** The argument is evaluated first -- its own error wins: CSNG(1/0 and CSNG(1/0,2) are error 11 --, then the `)` is required, before the type is checked or the conversion done: CSNG("A" and CSNG("A",2) are error 2, not 13, and CSNG(9.999995D62 is 2, not 6. | 5 | ✓ | ✓ |
 | **R-CSNG-FORMS** Spaces before the parenthesis and around the argument are allowed; a literal's own type is the argument's (2.5 a single, 7 an integer, &H8000 the integer -32768, -32768 a single, -0 the integer 0, 1/3 a double -- kmath's measured literal types); CSNG(CSNG(2.5)) is CSNG of that result. | 13 | ✓ | ✓ |
 | **R-CSNG-ODD** A single whose exponent byte is 0 or &H80 with digit bytes 10 00 00 is returned as it is -- 00 10 00 00 and 80 10 00 00, a single, not made a clean zero; such a double gives its first 4 bytes. | 4 | ✓ | ✗ 4: KCV FX 48, KCV FX 49, KCV FY 6, KCV FY 7 |
 
@@ -152,7 +152,6 @@ reference's cases: “the 7th digit and beyond dropped (truncation)” is FALSE 
 
 ## Differences from the reference
 
-- **`CSNG("A"` (no `)`) and `CSNG("A",2)` are error 13 here, error 2 on the VG-8020** (rule R-CSNG-ORDER, KCV FX 33, 34) -- [D-ARGTYPEORDER](../../todo/open/D-ARGTYPEORDER.md). The reference requires the `)` before it refuses the string.
 - **A POKEd zero single** ([D-CONVZERO](../../todo/open/D-CONVZERO.md)): `CSNG` of a single whose exponent byte is 0 or `&H80` with digit bytes left in it returns it unchanged on the reference and a clean zero here -- of type DOUBLE for 80 10 00 00 (rule R-CSNG-ODD, KCV FX 48, 49; a double such as that, KCV FY 6, 7). Only a POKE makes such a single.
 
 The one rung not yet proven is **RAM usage**: `CSNG` uses the same amount of

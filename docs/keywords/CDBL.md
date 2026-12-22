@@ -11,7 +11,7 @@ SPDX-License-Identifier: BSD-2-Clause
 > every recorded output is read by one. Goldfish pass 1 (2026-11-24) acted on ([the keyword plan](spec-plan.md)).
 >
 > **Status (2026-11-24):** level 3 — happy path ✓ · reasonable time ✓ · common
-> errors ✓ · RAM usage not yet proven · every error ✗ (`CDBL("A"` is error 13 here, 2 there). Two differences, found by the spec probe (below).
+> errors ✓ · RAM usage not yet proven · every error ✓. One difference, found by the spec probe (below).
 > Speed is deliberately left out of these docs until on-par speed is
 > established for every keyword.
 
@@ -136,7 +136,7 @@ reference's cases: “a single widened through binary floating point” is FALSE
 | **R-CDBL-TYPE** A string as the argument (a literal or a variable) is error 13 (Type mismatch), and so is assigning the result to a string variable. | 3 | ✓ | ✓ |
 | **R-CDBL-OWNERR** An argument that fails to compute raises its own error (1/0: error 11). | 1 | ✓ | ✓ |
 | **R-CDBL-SYNTAX** No argument, a second argument, no closing parenthesis, or the name without a parenthesis is error 2 (Syntax error). | 4 | ✓ | ✓ |
-| **R-CDBL-ORDER** The argument is evaluated first -- its own error wins: CDBL(1/0 and CDBL(1/0,2) are error 11 --, then the `)` is required, before the type is checked or the conversion done: CDBL("A" and CDBL("A",2) are error 2, not 13. | 4 | ✓ | ✗ 2: KCV FX 58, KCV FX 59 |
+| **R-CDBL-ORDER** The argument is evaluated first -- its own error wins: CDBL(1/0 and CDBL(1/0,2) are error 11 --, then the `)` is required, before the type is checked or the conversion done: CDBL("A" and CDBL("A",2) are error 2, not 13. | 4 | ✓ | ✓ |
 | **R-CDBL-FORMS** Spaces before the parenthesis and around the argument are allowed; a literal's own type is the argument's (2.5 a single, 7 an integer, &H8000 the integer -32768, -32768 a single, -0 the integer 0, 1/3 a double -- kmath's measured literal types); CDBL(CDBL(2.5)) is CDBL of that result. | 13 | ✓ | ✓ |
 | **R-CDBL-ODD** A single whose exponent byte is 0 or &H80 with digit bytes 10 00 00 is widened as any single: 00 10 00 00 00 00 00 00 and 80 10 00 00 00 00 00 00; such a double is returned as it is. | 4 | ✓ | ✗ 4: KCV FX 73, KCV FX 74, KCV FY 12, KCV FY 13 |
 
@@ -151,7 +151,6 @@ reference's cases: “a single widened through binary floating point” is FALSE
 
 ## Differences from the reference
 
-- **`CDBL("A"` (no `)`) and `CDBL("A",2)` are error 13 here, error 2 on the VG-8020** (rule R-CDBL-ORDER, KCV FX 58, 59) -- [D-ARGTYPEORDER](../../todo/open/D-ARGTYPEORDER.md). The reference requires the `)` before it refuses the string.
 - **A POKEd zero single** ([D-CONVZERO](../../todo/open/D-CONVZERO.md)): `CDBL` of a single whose exponent byte is 0 or `&H80` with digit bytes left in it is that single followed by four zero bytes on the reference and eight zero bytes here (rule R-CDBL-ODD, KCV FX 73, 74; a double such as that is returned as eight zero bytes too, KCV FY 12, 13). Only a POKE makes such a single.
 
 The one rung not yet proven is **RAM usage**: `CDBL` uses the same amount of
@@ -174,7 +173,7 @@ cells while doing it. Nothing a program can observe through `FRE` differs.
 
 ## What we found, and how
 
-- **The spec probe** (D-KWSPEC, 2026-11-24): a single is widened by its 6 decimal digits followed by 8 zeros (`CDBL` of a single holding .1 is .10000000000000) on every measured argument; a binary widening is refuted by the controls. One difference beyond D-ARGTYPEORDER: a POKEd zero single (D-CONVZERO).
+- **The spec probe** (D-KWSPEC, 2026-11-24): a single is widened by its 6 decimal digits followed by 8 zeros (`CDBL` of a single holding .1 is .10000000000000) on every measured argument; a binary widening is refuted by the controls. One difference: a POKEd zero single (D-CONVZERO).
 - **`CDBL` shipped on 2026-07-12** with the first slice of the math pack,
   reusing the float pack's existing widening rather than a routine of its
   own ([spec-basic-math-pack.md](../spec-basic-math-pack.md) §9).

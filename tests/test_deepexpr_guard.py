@@ -84,6 +84,7 @@ def run():
     m.empty_vars(0x9002)
     m.poke(0x9002, b"\x00\x00")
     m.poke_w(s["POOLSIZE"], 4096)
+    m.poke_w(s["STKTOP"], 0xD400)       # the string space: $D400-$E400, below the test's stack
     m.call("heap_reset")
 
     R = s["STK_EVAL_RESERVE"]
@@ -241,42 +242,41 @@ def run():
     print("# --- U4 the recursion arms raise ERR 7, stack above STREND ---")
     TIGHT = SP_SITE - 200      # the lb1 shape: ~200 B under the statement
     cpu, ptr = str_eval('((("X")))', LOOSE)
-    check('control: ((("X"))) is "X" with room', carry(cpu) and desc_bytes(ptr) == b"X")
+    check('control: ((("X"))) is "X" with room', m.raised == 0 and desc_bytes(ptr) == b"X")
     deep = "(" * 40 + '"X"' + ")" * 40
     cpu, _ = str_eval(deep, TIGHT)
     check("40-deep string paren at ~200 B: Out of memory, "
           f"stack never below STREND (lowest SP ${lo[0]:04X}, STREND ${TIGHT:04X})",
           m.raised == OOM and lo[0] > TIGHT,
-          f"CF={carry(cpu)} HL={cpu.hl:#06x} ERR={m.raised} lowSP={lo[0]:#06x}")
+          f"HL={cpu.hl:#06x} ERR={m.raised} lowSP={lo[0]:#06x}")
     cpu, ptr = str_eval('LEFT$(LEFT$("ABC",2),1)', LOOSE)
     check('control: LEFT$(LEFT$("ABC",2),1) is "A" with room',
-          carry(cpu) and desc_bytes(ptr) == b"A", f"got {desc_bytes(ptr)!r}")
+          m.raised == 0 and desc_bytes(ptr) == b"A", f"got {desc_bytes(ptr)!r}")
     nest = "LEFT$(" * 20 + '"ABC"' + ",3)" * 20       # row lb3's depth (SRC holds 256 B)
     cpu, _ = str_eval(nest, TIGHT)
     check("20-deep LEFT$ source nest at ~200 B: Out of memory, stack never below "
           f"STREND (lowest SP ${lo[0]:04X})",
           m.raised == OOM and lo[0] > TIGHT,
-          f"CF={carry(cpu)} ERR={m.raised} lowSP={lo[0]:#06x}")
+          f"ERR={m.raised} lowSP={lo[0]:#06x}")
     cpu, _ = str_eval("FNA$", SP_SITE)
     check("a string FN with no room: Out of memory",
-          m.raised == OOM, f"CF={carry(cpu)} HL={cpu.hl:#06x} ERR={m.raised}")
+          m.raised == OOM, f"HL={cpu.hl:#06x} ERR={m.raised}")
 
     # ------------------------------------------------------------------
     print("# --- U5 str_eval_plus is a loop ---")
     cpu, ptr = str_eval('+++"X"', LOOSE)
-    check('+++"X" is "X"', carry(cpu) and desc_bytes(ptr) == b"X")
+    check('+++"X" is "X"', m.raised == 0 and desc_bytes(ptr) == b"X")
     cpu, _ = str_eval("+++5", LOOSE)
-    check("+++5 declines with HL on the FIRST '+'", not carry(cpu) and cpu.hl == TOKBUF,
-          f"HL={cpu.hl:#06x}")
+    check("+++5 is a number: Type mismatch", m.raised == 13, f"ERR={m.raised}")
     str_eval('+"X"', LOOSE)
     one = lo[0]
     cpu, ptr = str_eval("+" * 100 + '"X"', LOOSE)
     check(f"the depth is the same for 1 and 100 '+' (lowest SP ${one:04X} / ${lo[0]:04X})",
-          carry(cpu) and desc_bytes(ptr) == b"X" and lo[0] == one)
+          m.raised == 0 and desc_bytes(ptr) == b"X" and lo[0] == one)
     cpu, ptr = str_eval("+" * 120 + '"X"', SP_SITE - 160)
     check("120 '+' at ~160 B: completes, nothing pending, stack above STREND (row lb2)",
-          carry(cpu) and desc_bytes(ptr) == b"X" and m.raised == 0
-          and lo[0] > SP_SITE - 160, f"CF={carry(cpu)} ERR={m.raised}")
+          m.raised == 0 and desc_bytes(ptr) == b"X" and m.raised == 0
+          and lo[0] > SP_SITE - 160, f"ERR={m.raised}")
 
     print(f"\n{'ALL PASS' if not fails else f'{fails} FAIL(S)'}")
     return fails

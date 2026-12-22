@@ -358,25 +358,6 @@ sw_absent:
                 jp      gb_illegal          ; ERR 5 (Illegal function call)
     ENDIF
 
-; --- els_typecheck: the string-lvalue RHS type check ------------------------
-; `A$=A` is Type mismatch, but an error of the right side's own comes first. The
-; VG-8020: `A$=)` is Syntax error, `A$=` and `A$=+` are Missing operand, `A$=1/0` is
-; Division by zero. So evaluate it as a numeric expression, which raises its own
-; error, and raise Type mismatch for a value it did produce.
-;
-; Two entries, because the two string-lvalue forms carry different stack frames:
-; the scalar path holds its saved dest key, the array-element path holds
-; ary_snapshot_offset's [OFFSET]. Each entry discards its own word and falls into the
-; common tail.
-elas_typecheck:                             ; Q$(0) = <non-string>
-                pop     de                  ; discard [OFFSET], as elas_err does
-                jr      els_tc_common
-els_typecheck:                              ; A$ = <non-string>
-                pop     bc                  ; drop the dest key
-els_tc_common:
-                call    eval                ; as a NUMERIC expression; raises its own error
-                jp      type_mismatch_error ; a numeric value -> ERR 13
-
 ; --- ex_tron / ex_troff: TRON | TROFF ---------------------------------------
 ; A one-byte flag and one hook. Neither takes an argument: `TRON 1` and `TROFF 1`
 ; are Syntax errors (measured) because the cursor is left on the argument and

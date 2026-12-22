@@ -1,4 +1,4 @@
-- [ ] **D-ARGTYPEORDER — `ABS("A"` without `)` is Syntax error on the VG-8020, Type mismatch here**
+- [x] **D-ARGTYPEORDER — `ABS("A"` without `)` is Syntax error on the VG-8020, Type mismatch here**
       🎚️ TIER 6 — a malformed call that is also wrongly typed; only the error code differs.
       🤖 **AUTONOMOUS** — measured by [`kmath.py`](../../probes/basic/spec/kmath.py) (group FY) ->
       [`KMA_run1.out`](../../evidence/KMA_run1.out). Rule R-*-ORDER on [ABS.md](../../docs/keywords/ABS.md),
@@ -16,3 +16,6 @@
       seems to come before the `)` test (not yet read). The acceptance is R-ABS-ORDER ... R-SQR-ORDER and the control
       "the argument's type checked before the `)` (13) -- zerobas's rule" in
       [`kmath_controls.py`](../../probes/basic/spec/kmath_controls.py).
+      ✅ **FIXED 2026-12-23** by the one evaluator (D-LOADERBASIC step 4): every function reads its argument, requires the `)`, then looks at the
+      type. The ORDER rules hold on ABS, SGN, INT, FIX, SQR, CINT, CSNG, CDBL and RND.
+      Checked live: `spec_live.py --keywords`.
