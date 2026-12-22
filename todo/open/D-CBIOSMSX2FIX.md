@@ -113,6 +113,8 @@
         valid, as measured on all three references ([evidence/AE_xclkboot_msx2.out](../../evidence/AE_xclkboot_msx2.out)); BEEP plays
         the sound SET BEEP stored, from both ROMs, with the same PSG writes. New probe xbeepq, SAME on all three rows.
         Still to do: apply the settings at start-up (with SDFSCR / SETSCR), PROMPT.
+      ✅ The MSX1 ROM holds MSX1 code only (2026-12-22): VDPSTA, CHKNEW and the 128 KB VRAM calls were in it, reached by nothing;
+        164 bytes are free below $0B18 now, 8 before. `make basic-reloc` checks it (tools/check_cbios_dead.py).
       Seen on the way:
       - xsubsc2's differing-byte count moves by up to 12 between runs of one build: its records hold clock-chip memory
         that earlier runs leave behind. The probe should set it first.

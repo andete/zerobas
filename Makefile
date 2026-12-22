@@ -305,6 +305,7 @@ basic-reloc: $(RELOC_SYM) $(RELOC_ROM) $(SUB_ROM) $(DISK_ROM)
 	python3 tools/check_tenant_closure.py --page0 $(SUB_SYM) sub/sub.asm
 	python3 tools/check_tenant_closure.py --page1 $(SUB_SYM) sub/sub.asm
 	python3 tools/check_dead_code.py $(RELOC_SYM) $(SUB_SYM) $(DISK_SYM)
+	python3 tools/check_cbios_dead.py
 	python3 tools/audit_citations.py
 	python3 tools/check_citation_paths.py
 

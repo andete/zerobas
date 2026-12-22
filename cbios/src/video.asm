@@ -1470,6 +1470,7 @@ grpprt_step:
                 ld      a,32
                 ret
 
+        IF VDP != TMS99X8
 ;--------------------------------
 ; 0165h CHKNEW
 ; Is the current screen mode a bitmap mode?
@@ -1480,7 +1481,6 @@ chknew:
                 cp      5
                 ret
 
-        IF VDP != TMS99X8
         IF MODEL_MSX != MODEL_SUBROM
 ; The published CHKNEW keeps A.
 chknew_entry:
@@ -1733,6 +1733,7 @@ nwrvrm:
 ; VDP routines which only exist in sub rom, but are useful for C-BIOS internal
 ; use as well:
 
+        IF VDP != TMS99X8
 ;-------------------------------------
 ; $0131(sub) VDPSTA
 ; Read VDP status register.
@@ -1756,6 +1757,7 @@ vdpsta:
                 ei
                 pop     af
                 ret
+        ENDIF
 
 
 ;--------------------
@@ -1775,8 +1777,10 @@ init_vdp:
                 call    wrtvdp
                 ld      bc,$0104        ; R#4
                 call    wrtvdp
+        IF VDP != TMS99X8
                 ld      bc,$0808        ; R#8
                 call    wrtvdp
+        ENDIF
 
                 ld      a,1
                 ld      (CSRY),a

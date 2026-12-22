@@ -2778,12 +2778,6 @@ sel_stc1:
                 and     a
                 ret
 
-joy_end:
-                ld      a,$00
-                pop     bc
-                and     a
-                ret
-
 joypos_joy_tbl:
                 ;         0   1   2   3   4   5   6   7
                 db      $00,$01,$05,$00,$07,$08,$06,$07

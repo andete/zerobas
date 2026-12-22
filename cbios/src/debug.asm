@@ -25,6 +25,8 @@
 ; THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 ;
 
+; A ROM with a merged BASIC never prints debug output and leaves this out.
+        IF NOT DEFINED MERGED_BASIC
 ;--------------------------------
 ; Print string to openMSX debug device as a separate line.
 ; Input:   HL = address of zero-terminated string
@@ -49,9 +51,6 @@ print_debug_asciiz:
                 out     (DBG_DATA),a
                 jr      print_debug_asciiz
 
-; The hex printers serve debug output the merged ROM never reaches; a ROM with a
-; merged BASIC leaves them out.
-        IF NOT DEFINED MERGED_BASIC
 ;--------------------------------
 ; Print nibble in hexidecimal format as part of an existing line.
 ; Input:   A = nibble to print (bit 7-4 are ignored)
