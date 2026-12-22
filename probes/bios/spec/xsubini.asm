@@ -371,7 +371,6 @@ v_same:
                 ld      a, c
                 or      a
                 jr      nz, v_rest
-v_first:
                 push    hl
                 ld      hl, (sum0)
                 ld      d, 0
@@ -380,20 +379,38 @@ v_first:
                 inc     hl
 v_nc:
                 add     hl, de
+                pop     de                      ; the address, mixed in: runs of one byte
+                ld      a, l                    ; would cancel out otherwise
+                xor     e
+                ld      l, a
+                ld      a, h
+                xor     d
+                ld      h, a
                 ld      (sum0), hl
-                pop     hl
+                ex      de, hl
                 jr      v_next
 v_rest:
                 push    hl
                 ld      hl, (sumn)
                 ld      d, 0
+                add     hl, hl
+                jr      nc, v_nr
+                inc     hl
+v_nr:
                 add     hl, de
+                pop     de                      ; the address, mixed in: runs of one byte
+                ld      a, l                    ; would cancel out otherwise
+                xor     e
+                ld      l, a
+                ld      a, h
+                xor     d
+                ld      h, a
                 ld      (sumn), hl
-                pop     hl
+                ex      de, hl
 v_next:
                 inc     hl
                 bit     6, h
-                jr      z, v_byte
+                jp      z, v_byte
                 pop     de
                 ld      hl, cnt
                 ldi
@@ -404,7 +421,7 @@ v_next:
                 inc     c                       ; LDI took 2 off C
                 ld      a, c
                 cp      8
-                jr      nz, v_block
+                jp      nz, v_block
                 pop     de
                 ld      hl, sum0
                 ld      bc, 4

@@ -1313,6 +1313,38 @@
     "outs":[
      "eNrt282O2zYQB/D7PoUfoAd+iZIOeyiSXtugAQr0KHFIZFt0UaALFHn7zp+SbEm2Kq8x+4GEE8jcjSj/RIriyIn58ZeffzpoX919+PHToausGkNPr6ZRyjulrLEBr8ZhR0i6CUmpyD9G1ahosSmJGOWUtn3Y1rDPtrHCvtn3YbsQEmzbCft234ftPfcB25UW9t2+D7vhMQDbN8J+te/DbjvuA7brJOz7pR/Yw89zH3bvQoLdemG/Xt5/l3zYgccA7M4I+81++2FHHgOw+1bYb2ftn26JLFe1tr6BDztGvgZs9yTsd6v22/P2w1YNZZucsN8vfWyDP7zm+ZdtYyjbsRf2w3n/D/Kp/2GbjrIdpe8/2r/+sC2fA+wkPf/HU/8Hm9Ll+Z94DqZsqy5qUT+d/MTBU6zCZnNemuZ/4jmYsm20rD92/ODHyz7shi8UbNsI+3r1/FEd+z+d5n9SLd8DsJ0T9q/I/7B7jAG2q17YvyL/ww48BmDXRti/Iv/DjjwGst0K++v8z/nY2+zTcf7F2FeU7U4J+36//bB1R9nua2G/Xvo05F/NcsiveP5l2zrKdojC/ir/o+2tWvqwXaRsx0rYb1c+4XkryzT5sH1D2U5B2O9O84/mc9A0lPP8A7vmDTafjBH1Z/l/y4fd8BiArWthP+z7sNvA9wDbphP2ad+H3fEYgG1J2I/7PuzAcwDsSgn7s/w/PfsMmffkwyZDGra3sr6ZPQZU7rIPO/IG2/fC/ir/H58B58//k9+/gG+W/T+dw9pPbvDrKOzbk3rs+9XzL2zlaLC9sO+2xv8s/7GtPWW7bYX9av/+g20aynYXhH2/78O2HWW7T8J+vfLjuQ+bPwNkm4yw3yzHP7LuevzDriJlm3OwrD/7/G/d+DS+8mFjgy3ud/vPf7A5B2c7SY+/ft+H3XLvw9Z2sMX8cMXnH4OxT9nmHCzrX5H/Yfd8DWBzDpb14/79B5s4C8KulLCf9vsfduQ5ALavZf0SJUqUKPG9hVGtVqkL+Od1z59xj7+r2e/Vhf3X1netLsfccIyk8VZt+xbHzGue19qt3lGf2dUx9oWOubU9blXHr95ja/817/He6ryX95iP29fsl/c8r7xBG8tTTYkSJUqUKFGiRIkSJUqUKFGiRIkSJUqUKFGixPcbw/cLn1/mbwzjf5oqrEz4VmtjHfT1tWXfBWuQT0cNq3HVZjmtGl7Wvu1q5nExfgf7UplXy9xY+yinVTn8vd4qX3FM5BWHymyVea3AWLt51ns3alhNpzZLcs+p7Ze180o57qmNMi+fPJ13P57nRqnH66Jp0TdvXmsaVXmVzG6ts1L/31HPOiM9lWMtfVPrwji2xnKsZeb3zHEc6KkcW5Ov7K0j8UXvIMG2P69VJUqUKFHi+rj77eOnX/XBNXeff/98+OMhpa/3iTPL4enr35Hu1eGf8Bgen+6VOTzGf/+MvPdiHL7wvocfvjw9/PVwH9rzP3f/Afhtzgk="
     ]
+   },
+   {
+    "argv":[
+     "-machine",
+     "Panasonic_FS-A1WSX",
+     "-cart",
+     "<MEDIA0>",
+     "-command",
+     "set renderer none; set sound_driver null",
+     "-script",
+     "<SCRIPT0>"
+    ],
+    "key":"d9f0a27be92551bc540828567e12626a42c0fc748299de75d481e5de5f099587",
+    "outs":[
+     "eNrtmMuO0zAUhvd9ijwAi+O7vegCMWxhBBISS8cXTUGMkBgJzdtjJ83k5jRJk5aNY6Vum7ZfzvH5bf99+PzpY4E4O3x4/1hoRjUABQAJAgCp0npMuQzPqzNcABIeUQm6+lh1SMrL2Htcdat6pkfN1XwADCpwUCmBhzfiCWjIj+9KieS1fItYiBiW8nGSr62+MV8GfjiB3JMPNd9AGz89812Hr0un4Gq+qvlNG/MF7fAZgAiXBO/WX/ydeB9G+lvz+f35Xnb4QYSR4fWQP+zj/dDzDe3Il/fkx/r3Pq1/79v6p2DFtvr3fqr+Az9Z/x2+drLE2+rfvx1jfrr+G3433wyB2Z+fHv8hPzn+pXJb+WRC/yShPyUovy5+opvW5ctY/3X94cDHvfWnU38EyY31B5P1B/X4N/x2/kuMP9VcXDn/+KZN8FHgozk+Q3hXfrX+eSwH+o9XZDf/vBT0dvnnpl9/scS4S8Wv6mlo5/wTK3t8YsI2wHf4lNtYk0CtE2g9v346nX8D/fwHfJxmOvEzaXlC/5IwZXaq//H6v2D+WVKPl/afNX9i/Zvhz/XVusHi6M/sfyfWv2H+q3VQGbz7/tsL3ueP89/wSybl/vpDqj/+o/k3fKOu4g37z7n5r+Gre85/a+r/dvPv5fqr6o4Jvf/8m/1n9p/Zf2b/mf1n9p/Zf2b/mf1n9p/Zf2b/mf1n9p+39Z/QhnY+Ev7Tx1xUMxEBY+le/hNDip+Mv+KHFwR5TrbuPzHUDS7z8ZDPLCG2ytm2/IcThV8nE/yx/2z4BpTxWO01/pZdjL/1n238TCAq9tL/TP67+mPn5RcIUWHjiY2z2m/W3+X4+X/mi8761+MPew6IM+P4zvyO/zBvfKQ0G/aRb0u92v8YtlD/GkSjf5Boo/6JXq3/Mz/qn5SwVX96tf4bftA/RmK3/5+EWKj/Nn5GKLF7/f+0WP9nfvysJJhE/XlD0Vb+TPw8yXe4jHzihN3KDw58kf6Ipm98Xmo97KP+kHSr/TcV9Vp23XH49vD4BRUI4cPX71+LHyfvX48qGNfi5fW3s0co/phn8/xyNLx4dn9/utejTx7FU7h2evf0cvp1Oho1bod/h3MB5w=="
+    ]
+   },
+   {
+    "argv":[
+     "-machine",
+     "Panasonic_FS-A1WSX",
+     "-cart",
+     "<MEDIA0>",
+     "-command",
+     "set renderer none; set sound_driver null",
+     "-script",
+     "<SCRIPT0>"
+    ],
+    "key":"f7c894fb30bcc4822b2aec3ff3a0ada01b18a5f42c7207f00e625f2d95915215",
+    "outs":[
+     "eNrtmt9umzAUxu/zFDzALo7t4z9c5GJad7tVqzRpl2BjNZtWTVqlqW8/GwJk1D6RUhihKoikzZeQXz4+G3PMzedPHwum5O7D+9uikghx6R4BtAbwHpj3wlcSDPCwMqk4AzBsVP1URYFKARPVsKvwAQARNlbHf7gBFtZBaf9mNrwFqMU6lN5W8nRtluP14clXS/Ei6O5d7X6nvMgIdRVeAKVBxZ0JFdBFSxSW3l9CnfAy0+3vmIdAylmK15zhxdq4yOuYjL+6fV6BF+bhRVCQ50VGqAvxhu+rCH95dDC0KJH0VxAqzctBMYSybx5jHqQTJG8pnL0CXpiHF3k84jleFIS6EK+31pPtzQMPRKcJ5SftLa9O+7N/eUU2Dza8SvFiVV0BL8zDi7H5t8c4xRv6h7y6EK+zNZUHHFqUT7Q3SahUfptoRLZ/kBSv0YK1vOWRt1yFF+bhRRx6gAQvSkJdiFchOsJfpXQcfAnf+DBUCURmTCgzulN9Ss2Md3TcFMhcHrpzKrc5XiFKrEXohdflhXl426+MQ0BI8aIm1AV5lcacv4b0t7zYX5XIAzfDGOviPPwvXpiHFw2Zh/LiPLyIl8hD1fvrdeiFeqLuikeYuvc3odLXQ5rKQ7+Fj6sUr8S6XJkX5uHFqj/iKV6sCXVBXlu6XB4a0l9/sb+GOl+QvE3AE7VemRfm4cWGzIO/OA8v4i1r1jznNRur75iNXW+a+cc7sPR4BzAcccF1vEob8gBDHuSo+qma4I1AYx4kZOpRmoxDXZVE/WxBXl4uwPssD7Wj8uAdlQe2fB621j9srF4NZL2aVOnx5JLzASz2sFl/j+pZf7FrTC/21/j6CurrM9SrzQbr60DW10l1nfp69FdgGIsJF/rMlL85dZpf28FwY2J9Z8LLeM/Lz/A6ZmXkPX1tm/X1rY3Pjv4S8wGkus58QPRXaA86JFQk/c2pify2Ie3yO+Ed86vONLdGMPk65gPMBucvgJy/INV15i+ivzKOwBgDlfQ3p07bGx7vf4gPZso75tfb/pdleKUpif53vusLnOd6SDnLXs/9Gpsb72zt/La1+sNbft/yu+H7Ca4vv5Wqmy3l12HTnt84vPm7gr9b6x+url7NUSfrUZcuu683t19YwRjf3X27K74fvH/aOwO6eHz61bg9FL/tg3143NdQPDR/fjRPe59civugHd7dPx5+Hva2fL7u/gKaP8LU"
+    ]
    }
   ],
   "Philips_NMS_8250":[
@@ -2610,6 +2642,38 @@
     "key":"f484cc1bc91e5470cb85900620475d8a84f869f4b49c738f5a9ed0e953f12838",
     "outs":[
      "eNrt28uO2zYUBuD9PIUfoAveREkLL4ok2yZogAJdSrwgkyCDAh2gmLfP+SnJutiqZOPMBQlPIHMmpvSJ1BEpJ+b7j398OEhb3L37/dOhKbToQw6vqhLCGiG00g6vyuANF2XlohCBfgyiEkFjExzRyzGu+7C1Ip9spZl9te3DNs5F2Lph9vW2D9ta6gOyC8nsm20fdkU5ANtWzH6x7cOuG+oDssvI7Nu578jDz1MfdmtchF1bZr+c33+XfNiOcgB2o5j9arv9sAPlAOy2ZvbrSfuHWyLJRSm1reDDDoGuAdmtZ/abRfv1efthi8on2xtmv5372Dq/e03jL9lK+WSHltl35/3fyWP/w1aNT3bgvv/89vWHrekcYEfu8T+M/e90jJfHf09jsE+2aIJk9ePoRwoaYgU2nealYfz3NAb7ZCvJ6/cd3/nhsg+7ogsFW1fMvlw8fxSn/o/j+O9FTfcAbGOY/R3zP+wWOUB20TL7O+Z/2I5yAHapmP0d8z/sQDmQ7JrZX87/NB9bnXx/Gn+R+8InuxHMvt1uP2zZ+GS3JbNfzn3fzb+SZJde8fxLtjY+2S4w+4v5H22vxdyHbYJPdiiY/XrhezxvJdkPPmxb+WRHx+w34/gj6Ryk78rp/AO7pA02nYxi9Sfz/5oPu6IcgC1LZt9t+7BrR/cA2aph9v22D7uhHICtPbMftn3YjsYA2IVg9ifz//Ds0828ow/bKy9hW83rq8ljQGEu+7ADbbBty+wv5v/TM+D0+X/w22fw1bz/h3NY+tF0fhmYfT2qp75fPP/CFsZ3tmX2zVr+T+Y/sqX1ya5rZr/Yvv9gq8onu3HMvt32YevGJ7uNzH658MO5D5s+AyTbK2a/muc/Zt1l/sMugk82zcG8/uTzvzb90/jCh40NNrvfbD//waY5ONmRO//abR92Tb0PW+rOZvPdjs8/Crnvk01zMK+/Y/6H3dI1gE1zMK8ftu8/2J5mQdiFYPbjdv/DDjQGwLYlr58jR44cOX61UKKWIjYO/7xu6TPu6Xcx+b248P7e+qaWeZ8b9uE0XqttP2POvOR5Ld3iDfWZXuyjn2mfW9tjFnXs4hhr7+85xlur81aOMc3bl+yXtzyuvEIb81NNjhw5cuTIkSNHjhw5cuTIkSNHjhw5cuTIkSPHrxvd9wuvL9M3hvE/TQVWJvystbEOen9t3qNgDfK4V7caV6yWw6rhee3brmbKi/472JfKtFrmxtonOS7K7u/lWvmCOZFWHAq1Vqa1An3t6qpjV6JbTSdWS2+uqW3ntdNKOeqplTItnxzPu+3Pc6WU/XWRftY3r15ryKq0Smaz1lkp/2+vq85IDmVfS97UOtfnVl/2tdT0njnlgRzKvjXpyt6aic96BzG2/bpW5ciRI0eO/XH31/tPf8qDqe4+//358PU+xqejMkIdHp/+Cf4oDv+6B/fweBTy8BD++xaejvFiHL7Qe/e/fXm8/35/dPX5n7sf1xfNpQ=="
+    ]
+   },
+   {
+    "argv":[
+     "-machine",
+     "Philips_NMS_8250",
+     "-cart",
+     "<MEDIA0>",
+     "-command",
+     "set renderer none; set sound_driver null",
+     "-script",
+     "<SCRIPT0>"
+    ],
+    "key":"53c51587c0b0d0783582f7da46a18f993982b264c0ff52cd60fb9791bae9dede",
+    "outs":[
+     "eNrtmMtu2zAQRff+Cn1AF8M3ufCiaLptgwYo0CXFB+IWNQo0QJG/LylZ0YuyLEt2NhQh05EcH3F475Djh69fPheIs92nj4+FZlQDUACQ4cSgStColCDCBVFfBBJeUbhefQx4uOq9xfG9xyUs7S1igQiatc2N+ZEST0ApvpRI3omPk3xt9Y35MvDDCeSefKj5Btrx0xPfdfi6dAqu5qua37QxX9AOnwGIcEvwht98T3wOI/2t+fz+fC87/GDCyPB6yB/28Xno6YE25Mt78qP+vU/73/tW/xSsWKd/76f0H/hJ/Xf42skSr9O/fzvG/LT+G3433gyB2Z6fnv8hPzn/pXJr+WTC/yThPyUov278RDety5dR/7X+cODj3vrT0R9BcqX+YFJ/UM9/w2/zX2L+qebiyvzjmzbBR4GP5vgM4U351frnsRz4P96R3fjzUtDbxZ+bvv6ixLhLjV/VaWjj+BMre3xiwjbAd/iU26hJoNYJtJxfv52Ov4F+/AM+ppnO+Jm0POF/SZgyG+l/vP5fkH8u0SPTozbgT6x/M/y5vlo3WJz9aT5u8894/zuIf7UOKrN4HZrnC97nj+Pf8Esm5fb+Q6o//6P8G/6jVvGK/edc/mv46p75b4n+b5d/z+uv0h0T+hb5N9efuf7M9WeuP3P9mevPXH/m+jPXn7n+zPVnrj9z/Znrz1vWn9AO7XQk6k8fY1FlIgLGXp3/h+rHkOInx1/xwx8EeU7W7j8x1A3O8/GQzywhtorZuviHE4VvJxP8cf3Z8A0o47Haav4tOzv+tv5sx88EomIr/8/Ev+s/dlp+gRAVNp7YOKv9av+dHz9/Z77orH89/rDngDgzjm/M79Qf5o2PlGbDPvJtqRfXP4Zd6H8NovE/SLTS/0Qv9v+JH/1PSljrP73Y/w0/+B8jsdnvT0Jc6P92/IxQYrf6/eli/5/48bOSYBL95w1Fa/kz4+dJvsNl5BMn7Fp+qMAv8h/R9I3PS62HffQfkm5x/U1FvZZdd+y+Pzx+QwVCePf046n4efD+dR80y4uX1z/O7qH4a47m+LK3ZXF0/365171PHsVzuHf48Pxy+H3YGzVuu/9RbgI7"
+    ]
+   },
+   {
+    "argv":[
+     "-machine",
+     "Philips_NMS_8250",
+     "-cart",
+     "<MEDIA0>",
+     "-command",
+     "set renderer none; set sound_driver null",
+     "-script",
+     "<SCRIPT0>"
+    ],
+    "key":"d04148cac636c274ede80e6feb0113a2b93f42d9e9a72ce5bef853906910645d",
+    "outs":[
+     "eNrtmt9umzAUxu/zFDzALo7t4z9c5GJad7tVqzRpl2BjNZtWTVqlqW8/GwJk1D6RUhihKoikzZeQXz4+G3PMzedPHwum5O7D+9uikghx6R4BtAbwHpj3wlcSDPCwMqk4AzBsVP1URYFKARPVsKvwAQARNlbHf7gBFtZBaf9mNrwFqMU6lN5W8nRtluP14clXS/Ei6O5d7X6nvMgIdRVeAKVBxZ0JFdBFSxSW3l9CnfAy0+3vmIdAylmK15zhxdq4yOuYjL+6fV6BF+bhRVCQ50VGqAvxhu+rCH95dDC0KJH0VxAqzctBMYSybx5jHqQTJG8pnL0CXpiHF3k84jleFIS6EK+31pPtzQMPRKcJ5SftLa9O+7N/eUU2Dza8SvFiVV0BL8zDi7H5t8c4xRv6h7y6EK+zNZUHHFqUT7Q3SahUfptoRLZ/kBSv0YK1vOWRt1yFF+bhRRx6gAQvSkJdiFchOsJfpXQcfAnf+DBUCURmTCgzulN9Ss2Md3TcFMhcHrpzKrc5XiFKrEXohdflhXl426+MQ0BI8aIm1AV5lcacv4b0t7zYX5XIAzfDGOviPPwvXpiHFw2Zh/LiPLyIl8hD1fvrdeiFeqLuikeYuvc3odLXQ5rKQ7+Fj6sUr8S6XJkX5uHFqj/iKV6sCXVBXlu6XB4a0l9/sb+GOl+QvE3AE7VemRfm4cWGzIO/OA8v4i1r1jznNRur75iNXW+a+cc7sPR4BzAcccF1vEob8gBDHuSo+qma4I1AYx4kZOpRmoxDXZVE/WxBXl4uwPssD7Wj8uAdlQe2fB621j9srF4NZL2aVOnx5JLzASz2sFl/j+pZf7FrTC/21/j6CurrM9SrzQbr60DW10l1nfp69FdgGIsJF/rMlL85dZpf28FwY2J9Z8LLeM/Lz/A6ZmXkPX1tm/X1rY3Pjv4S8wGkus58QPRXaA86JFQk/c2pify2Ie3yO+Ed86vONLdGMPk65gPMBucvgJy/INV15i+ivzKOwBgDlfQ3p07bGx7vf4gPZso75tfb/pdleKUpif53vusLnOd6SDnLXs/9Gpsb72zt/La1+sNbft/yu+H7Ca4vv5Wqmy3l12HTnt84vPm7gr9b6x+url7NUSfrUZcuu683t19YwRjf3X27K74fvH/aKwuqeHz61bg9FL/tg3143FtXPDR/fjRPe59civugHd7dPx5+Hva2fL7u/gKmNcMF"
     ]
    }
   ],
@@ -4170,6 +4234,38 @@
     "key":"ce17caf842a3b38ff9f02a06f4970e3ad431fa03ad6cd1ac02706317251b170d",
     "outs":[
      "eNrt28uO2zYUBuD9PIUfoAveREkLL4ok2yZogAJdSrwgkyCDAh2gmLfP+SnJutiqZOPMBQlPIHMmpvSJ1BEpJ+b7j398OEhb3L37/dOhKbToQw6vqhLCGiG00g6vyuANF2XlohCBfgyiEkFjExzRyzGu+7C1Ip9spZl9te3DNs5F2Lph9vW2D9ta6gOyC8nsm20fdkU5ANtWzH6x7cOuG+oDssvI7Nu578jDz1MfdmtchF1bZr+c33+XfNiOcgB2o5j9arv9sAPlAOy2ZvbrSfuHWyLJRSm1reDDDoGuAdmtZ/abRfv1efthi8on2xtmv5372Dq/e03jL9lK+WSHltl35/3fyWP/w1aNT3bgvv/89vWHrekcYEfu8T+M/e90jJfHf09jsE+2aIJk9ePoRwoaYgU2nealYfz3NAb7ZCvJ6/cd3/nhsg+7ogsFW1fMvlw8fxSn/o/j+O9FTfcAbGOY/R3zP+wWOUB20TL7O+Z/2I5yAHapmP0d8z/sQDmQ7JrZX87/NB9bnXx/Gn+R+8InuxHMvt1uP2zZ+GS3JbNfzn3fzb+SZJde8fxLtjY+2S4w+4v5H22vxdyHbYJPdiiY/XrhezxvJdkPPmxb+WRHx+w34/gj6Ryk78rp/AO7pA02nYxi9Sfz/5oPu6IcgC1LZt9t+7BrR/cA2aph9v22D7uhHICtPbMftn3YjsYA2IVg9ifz//Ds0828ow/bKy9hW83rq8ljQGEu+7ADbbBty+wv5v/TM+D0+X/w22fw1bz/h3NY+tF0fhmYfT2qp75fPP/CFsZ3tmX2zVr+T+Y/sqX1ya5rZr/Yvv9gq8onu3HMvt32YevGJ7uNzH658MO5D5s+AyTbK2a/muc/Zt1l/sMugk82zcG8/uTzvzb90/jCh40NNrvfbD//waY5ONmRO//abR92Tb0PW+rOZvPdjs8/Crnvk01zMK+/Y/6H3dI1gE1zMK8ftu8/2J5mQdiFYPbjdv/DDjQGwLYlr58jR44cOX61UKKWIjYO/7xu6TPu6Xcx+b248P7e+qaWeZ8b9uE0XqttP2POvOR5Ld3iDfWZXuyjn2mfW9tjFnXs4hhr7+85xlur81aOMc3bl+yXtzyuvEIb81NNjhw5cuTIkSNHjhw5cuTIkSNHjhw5cuTIkSPHrxvd9wuvL9M3hvE/TQVWJvystbEOen9t3qNgDfK4V7caV6yWw6rhee3brmbKi/472JfKtFrmxtonOS7K7u/lWvmCOZFWHAq1Vqa1An3t6qpjV6JbTSdWS2+uqW3ntdNKOeqplTItnxzPu+3Pc6WU/XWRftY3r15ryKq0Smaz1lkp/2+vq85IDmVfS97UOtfnVl/2tdT0njnlgRzKvjXpyt6aic96BzG2/bpW5ciRI0eO/XH31/tPf8qDqe4+//358PU+xqejCUIdHp/+Cf4oDv+6B/fweBTy8BD++xaejvFiHL7Qe/e/fXm8/35/dPX5n7sf6AjN2A=="
+    ]
+   },
+   {
+    "argv":[
+     "-machine",
+     "Sony_HB-F900",
+     "-cart",
+     "<MEDIA0>",
+     "-command",
+     "set renderer none; set sound_driver null",
+     "-script",
+     "<SCRIPT0>"
+    ],
+    "key":"75296c23587b6dfb9cac951de3fff304a5e707998a505e85e012b5c99624c0d2",
+    "outs":[
+     "eNrtmMtu2zAQRff+Cn1AF8M3ufCiaLptgwYo0CXFB+IWNQo0QJG/LylZ0YuyLEt2NhQh05EcH3F475Djh69fPheIs92nj4+FZlQDUACQ4cSgStColCDCBVFfBBJeUbhefQx4uOq9xfG9xyUs7S1igQiatc2N+ZEST0ApvpRI3omPk3xt9Y35MvDDCeSefKj5Btrx0xPfdfi6dAqu5qua37QxX9AOnwGIcEvwht98T3wOI/2t+fz+fC87/GDCyPB6yB/28Xno6YE25Mt78qP+vU/73/tW/xSsWKd/76f0H/hJ/Xf42skSr9O/fzvG/LT+G3433gyB2Z6fnv8hPzn/pXJr+WTC/yThPyUov278RDety5dR/7X+cODj3vrT0R9BcqX+YFJ/UM9/w2/zX2L+qebiyvzjmzbBR4GP5vgM4U351frnsRz4P96R3fjzUtDbxZ+bvv6ixLhLjV/VaWjj+BMre3xiwjbAd/iU26hJoNYJtJxfv52Ov4F+/AM+ppnO+Jm0POF/SZgyG+l/vP5fkH8u0SPTozbgT6x/M/y5vlo3WJz9aT5u8894/zuIf7UOKrN4HZrnC97nj+Pf8Esm5fb+Q6o//6P8G/6jVvGK/edc/mv46p75b4n+b5d/z+uv0h0T+hb5N9efuf7M9WeuP3P9mevPXH/m+jPXn7n+zPVnrj9z/Znrz1vWn9AO7XQk6k8fY1FlIgLGXp3/h+rHkOInx1/xwx8EeU7W7j8x1A3O8/GQzywhtorZuviHE4VvJxP8cf3Z8A0o47Haav4tOzv+tv5sx88EomIr/8/Ev+s/dlp+gRAVNp7YOKv9av+dHz9/Z77orH89/rDngDgzjm/M79Qf5o2PlGbDPvJtqRfXP4Zd6H8NovE/SLTS/0Qv9v+JH/1PSljrP73Y/w0/+B8jsdnvT0Jc6P92/IxQYrf6/eli/5/48bOSYBL95w1Fa/kz4+dJvsNl5BMn7Fp+qMAv8h/R9I3PS62HffQfkm5x/U1FvZZdd+y+Pzx+QwVCePf046n4efD+de8t8OLl9Y+zeyj+mqM5vuwtK47u3y8X7iaP4jncO3x4fjn8PuyNGrfdf2hnAnU="
+    ]
+   },
+   {
+    "argv":[
+     "-machine",
+     "Sony_HB-F900",
+     "-cart",
+     "<MEDIA0>",
+     "-command",
+     "set renderer none; set sound_driver null",
+     "-script",
+     "<SCRIPT0>"
+    ],
+    "key":"7c67c87663e2036cee245c82784b1f98db669d27b1ec5f2d9cb3eafbb669e199",
+    "outs":[
+     "eNrtmt9umzAUxu/zFDzALo7t4z9c5GJad7tVqzRpl2BjNZtWTVqlqW8/GwJk1D6RUhihKoikzZeQXz4+G3PMzedPHwum5O7D+9uikghx6R4BtAbwHpj3wlcSDPCwMqk4AzBsVP1URYFKARPVsKvwAQARNlbHf7gBFtZBaf9mNrwFqMU6lN5W8nRtluP14clXS/Ei6O5d7X6nvMgIdRVeAKVBxZ0JFdBFSxSW3l9CnfAy0+3vmIdAylmK15zhxdq4yOuYjL+6fV6BF+bhRVCQ50VGqAvxhu+rCH95dDC0KJH0VxAqzctBMYSybx5jHqQTJG8pnL0CXpiHF3k84jleFIS6EK+31pPtzQMPRKcJ5SftLa9O+7N/eUU2Dza8SvFiVV0BL8zDi7H5t8c4xRv6h7y6EK+zNZUHHFqUT7Q3SahUfptoRLZ/kBSv0YK1vOWRt1yFF+bhRRx6gAQvSkJdiFchOsJfpXQcfAnf+DBUCURmTCgzulN9Ss2Md3TcFMhcHrpzKrc5XiFKrEXohdflhXl426+MQ0BI8aIm1AV5lcacv4b0t7zYX5XIAzfDGOviPPwvXpiHFw2Zh/LiPLyIl8hD1fvrdeiFeqLuikeYuvc3odLXQ5rKQ7+Fj6sUr8S6XJkX5uHFqj/iKV6sCXVBXlu6XB4a0l9/sb+GOl+QvE3AE7VemRfm4cWGzIO/OA8v4i1r1jznNRur75iNXW+a+cc7sPR4BzAcccF1vEob8gBDHuSo+qma4I1AYx4kZOpRmoxDXZVE/WxBXl4uwPssD7Wj8uAdlQe2fB621j9srF4NZL2aVOnx5JLzASz2sFl/j+pZf7FrTC/21/j6CurrM9SrzQbr60DW10l1nfp69FdgGIsJF/rMlL85dZpf28FwY2J9Z8LLeM/Lz/A6ZmXkPX1tm/X1rY3Pjv4S8wGkus58QPRXaA86JFQk/c2pify2Ie3yO+Ed86vONLdGMPk65gPMBucvgJy/INV15i+ivzKOwBgDlfQ3p07bGx7vf4gPZso75tfb/pdleKUpif53vusLnOd6SDnLXs/9Gpsb72zt/La1+sNbft/yu+H7Ca4vv5Wqmy3l12HTnt84vPm7gr9b6x+url7NUSfrUZcuu683t19YwRjf3X27K74fvH/au5Cr4vHpV+P2UPy2D/bhcW918dD8+dE87X1yKe6Ddnh3/3j4edjb8vm6+wuZTcLT"
     ]
    }
   ]

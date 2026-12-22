@@ -55,19 +55,20 @@ the recording: [vdp-and-palette.md](../concepts/vdp-and-palette.md).
   ($1B80, $2880; $7400, $6C00); BC = $0020 (mode 1, 8 x 8), $0080 (mode 1, 16 x 16), $0000 (mode 2); D kept, E =
   FORCLR; IX (the entry address) and IY kept (AE_xspr2, AE_xspr3).
 
+**Round 4** [M] (2026-12-22, 58 cases over the sub-ROM's and the main ROM's entry,
+[xclrspr.asm](../../../probes/bios/spec/xclrspr.asm), [evidence/AE_xclrspr_msx2_decoded.out](../../../evidence/AE_xclrspr_msx2_decoded.out)):
+
+- All 512 bytes of the mode-2 colour table := FORCLR, the whole byte.
+- SCRMOD alone picks the sprite mode: 1-3 mode 1, 4 and up mode 2, 9 too. The register copies do not count.
+- SCREEN 0: the MSX2 machines write the patterns and the mode-1 attributes. The FS-A1WSX leaves VRAM alone.
+- The tables follow ACPAGE, in SCREEN 1 too, and are not cut to 14 bits (ATRBAS $C000, and $3F80 across $4000).
+- R#1 := RG1SAV, in SCREEN 0 of the FS-A1WSX too. R#8 is not changed.
+- Interrupts on after a DI and after an EI entry. A $40, F $00 in every case.
+- The main ROM's entry gives the same.
+
 ## Differences from the reference
 
-C-BIOS's MSX2 / MSX2+ builds write the same pattern and attribute bytes and the same mode-2 colour bytes for
-FORCLR $0F / $0A, and return the same BC, DE, HL, IX, IY ([AE_xspr2](../../../evidence/AE_xspr2_msx2.out),
-[AE_xspr3](../../../evidence/AE_xspr3_msx2.out)). They differ in:
-
-- **the mode-2 colour table with FORCLR $FF: C-BIOS writes $0F (the low nibble), the references $FF** (the
-  attribute's byte 3 is $FF on both) (AE_xspr3) -- a wrong result;
-- A / F on return: A $01, F $93 in mode 1; A = FORCLR AND $0F, F $42 in mode 2 (the references: A $40, F $00).
-
-## On the turbo R
-
-Measured 2026-11-23 (D-TRSPEC) on the FS-A1GT / FS-A1ST: every case gives the same bytes as on the FS-A1WSX, on both models [M] ([AE_trall/xspr2.out](../../../evidence/AE_trall/xspr2.out), [AE_trall/xspr3.out](../../../evidence/AE_trall/xspr3.out); overview: [turbor/remeasured.md](../../turbor/remeasured.md)).
+None known: C-BIOS agrees on every case of round 4, on all three machines.
 
 ## Open (not measured)
 
@@ -81,12 +82,6 @@ CS-11 (the cells, for the moved tables), CS-12 (FORCLR whole, in SCREEN 1 alone 
 
 | case | inputs | state | what it separates |
 |---|---|---|---|
-| CS-00 | SCRMOD 0 | default tables | anything written in a mode without sprites |
-| CS-05b | SCRMOD 5, 16 x 16 | the colour table preset, all 512 bytes read | planes 2-30 written like 0, 1, 31 vs a partial span |
-| CS-06 | SCRMOD 4 | RG0SAV / RG1SAV / R#8's copy hold SCREEN 1's mode bits | SCRMOD decides the sprite mode vs the register copies |
-| CS-07 | SCRMOD 1 | the copies hold SCREEN 4's mode bits | the converse of CS-06 |
-| CS-09 | SCRMOD 8 | ATRBAS $FA00, PATBAS $F000 | 16-bit bases used as is vs ANDed $3FFF (the MSX1 rule) |
-| CS-09b | SCRMOD 5 | ATRBAS $7F80 (plane 31's entry and the pattern span cross the 16 KB boundary at $8000) | the address counter carried past A14 vs wrapped |
 | CS-10 | SCRMOD 5, 7 | ACPAGE 1, DPPAGE 2, R#14 preset 6 | tables of page 0 vs active vs display page |
 | CS-11b | SCRMOD 5 | ATRBAS / PATBAS moved; the DEFAULT tables preset and read; RG5SAV, $FFEA (R#11), RG6SAV left at the defaults | the cells only vs the default tables written as well; the cells vs the register copies |
 | CS-13 | SCRMOD 5 | R#8 bit 1 set; RG1SAV ≠ R#1 | R#1 := RG1SAV (MSX1) still; R#8 touched |
@@ -103,4 +98,4 @@ the MSX1 call [CLRSPR $0069](../../bios/CLRSPR.md);
 
 ## Tests that cover it
 
-None yet.
+`make msx2stage-acceptance` (xspr2, xspr3, xclrspr).

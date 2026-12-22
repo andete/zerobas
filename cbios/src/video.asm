@@ -638,8 +638,21 @@ chgclr_r7:
 ; Input    : SCRMOD
 ; Registers: All
 clrspr:
+        IF CALL_SUB = YES
+                push    ix
+                ld      ix,$00F5
+                jp      subrom
+        ELSE
                 ld      a,(RG1SAV)      ; R#1 as RG1SAV says
                 call    wrtvdp_r1
+
+        IF VDP != TMS99X8
+                ; An MSX2+ leaves the sprites alone in SCREEN 0.
+                ld      a,(SCRMOD)
+                or      a
+                call    z,clrspr_plus
+                jr      z,clrspr_end
+        ENDIF
 
 ; Clear sprite pattern generator table first: where it overlaps the
 ; attribute table, the attributes stay.
@@ -648,28 +661,43 @@ clrspr:
                 xor     a
         IF VDP = TMS99X8
                 call    filvrm
-        ELSE
-                call    bigfil
-        ENDIF
-
-; Clear sprite attribute table, also in SCREEN 0.
-        IF VDP = TMS99X8
                 jp      clrspr_attr_spritemode1 ; MSX1: mode 1 for any SCRMOD
         ELSE
+                call    bigfil
+
+; Clear sprite attribute table, also in SCREEN 0.
                 call    clrspr_attr
 
 ; Clear sprite colour table.
                 ld      a,(SCRMOD)
                 cp      4               ; sprite mode 2?
-                ret     c
-        IF CALL_SUB = NO
-                jr      clrspr_col
+                call    nc,clrspr_col
+clrspr_end:
+                ld      a,$40
+                or      a
+                ret
+
+; Output : Z on an MSX2+
+; Changes: AF
+clrspr_plus:
+                push    hl
+                push    de
+                push    bc
+                ld      hl,$002D        ; main ROM: 2 and up is an MSX2+
+                ld      a,(EXPTBL)
+                call    rdslt
+                pop     bc
+                pop     de
+                pop     hl
+                cp      2
+                sbc     a,a             ; 0 on an MSX2+
+                ei
+                ret
 
 ;--------------------------------
 ; Set up the sprites of SCREEN 4-8: attributes, then colours.
 clrspr_spritemode2:
                 call    clrspr_attr_spritemode2
-        ENDIF
 
 ; Fill the sprite colour table, $200 bytes before ATRBAS, with FORCLR.
 clrspr_col:
@@ -678,12 +706,13 @@ clrspr_col:
                 dec     h               ; HL = (ATRBAS) - $200
                 ld      bc,32 * 16
                 ld      a,(FORCLR)
-                and     $0F
                 jp      bigfil
+        ENDIF
         ENDIF
 
 ;--------------------------------
 ; Clear sprite attribute table.
+        IF CALL_SUB = NO
         IF VDP != TMS99X8
 clrspr_attr:
                 ld      a,(SCRMOD)
@@ -742,6 +771,7 @@ clrspr_attr_8:
                 pop     de
                 ei
                 ret
+        ENDIF
 
 ;--------------------------------
 ; $006C INITXT
@@ -844,8 +874,9 @@ init_text_sub:
                 ; The registers first: from SCREEN 7 or 8 the VDP would put
                 ; the bytes at other places in its memory.
                 call    sett32
-        ENDIF
+        ELSE
                 call    chgclr
+        ENDIF
 
                 ld      hl,(T32NAM)
                 ld      (NAMBAS),hl
@@ -873,7 +904,8 @@ init_text_sub:
                 call    cls_screen1     ; MSX1: the names, then the sprites
                 call    clrspr_attr_spritemode1
         ELSE
-                call    clrspr_attr_spritemode1 ; MSX2: the other way round
+                call    clrspr_attr_spritemode1 ; MSX2: the other way round,
+                call    chgclr                  ; with FORCLR as it was
                 call    cls_screen1
         ENDIF
         IF MODEL_MSX = MODEL_SUBROM
@@ -901,8 +933,9 @@ inigrp:
                 ld      a,$02
                 ld      (SCRMOD),a
 
+        IF VDP = TMS99X8
                 call    chgclr
-        IF VDP != TMS99X8
+        ELSE
                 ; The registers first: from SCREEN 7 or 8 the VDP would put
                 ; the bytes at other places in its memory.
                 call    setgrp
@@ -943,6 +976,9 @@ inigrp_lp:
                 call    setgrp
         ENDIF
                 call    cls_screen2     ; the tables, then the sprites
+        IF VDP != TMS99X8
+                call    chgclr          ; the colour table takes BAKCLR as it was
+        ENDIF
                 call    clrspr_attr_spritemode1
                 jp      chgmod_finish
         ENDIF
@@ -965,8 +1001,9 @@ inimlt:
                 ld      a,$03
                 ld      (SCRMOD),a
 
+        IF VDP = TMS99X8
                 call    chgclr
-        IF VDP != TMS99X8
+        ELSE
                 ; The registers first: from SCREEN 7 or 8 the VDP would put
                 ; the bytes at other places in its memory.
                 call    setmlt
@@ -1018,6 +1055,9 @@ inimlt_loop3:
                 call    setmlt
         ENDIF
                 call    cls_screen3     ; the patterns, then the sprites
+        IF VDP != TMS99X8
+                call    chgclr          ; the patterns take BAKCLR as it was
+        ENDIF
                 call    clrspr_attr_spritemode1
                 jp      chgmod_finish
         ENDIF
@@ -1771,7 +1811,6 @@ init_sc4:
                 ld      a,$04
                 ld      (SCRMOD),a
 
-                call    chgclr
                 ld      hl,$1E00        ; past SCREEN 4's sprite colours
                 ld      (ATRBAS),hl
                 ld      a,4             ; the registers first, as in INIGRP
@@ -1798,6 +1837,7 @@ init_sc4_lp:
 
 
                 call    cls_screen2     ; the tables, then the sprites
+                call    chgclr          ; the colour table takes BAKCLR as it was
                 call    clrspr_spritemode2
                 jp      chgmod_finish
 

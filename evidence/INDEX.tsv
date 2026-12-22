@@ -1297,6 +1297,8 @@ evidence/AE_xchkslzd_msx2b.out	ee1e87b18af0				unknown
 evidence/AE_xclk2_msx2.out	e9709d0b13e7	probes/bios/biosl_run.py	probes/bios/spec/xclk2.asm --row msx2all	Philips_NMS_8250,zerobas_CBIOS_MSX2_EU_DISK,Sony_HB-F900,zerobas_CBIOS_MSX2_JP_DISK,Panasonic_FS-A1WSX,zerobas_CBIOS_MSX2+_JP_DISK	stated	file
 evidence/AE_xclk2_msx2_decoded.out	e9709d0b13e7	probes/bios/biosl_run.py	probes/bios/spec/xclk2.asm --row msx2all	Philips_NMS_8250,zerobas_CBIOS_MSX2_EU_DISK,Sony_HB-F900,zerobas_CBIOS_MSX2_JP_DISK,Panasonic_FS-A1WSX,zerobas_CBIOS_MSX2+_JP_DISK	stated	file
 evidence/AE_xclk_msx2.out	75abcffde4cb	xclk_decode.py			inferred	cite:docs/msx2/sub/REDCLK.md
+evidence/AE_xclrspr_msx2.out		probes/bios/biosl_run.py	probes/bios/spec/xclrspr.asm --row msx2all	Philips_NMS_8250,zerobas_CBIOS_MSX2_EU_DISK,Sony_HB-F900,zerobas_CBIOS_MSX2_JP_DISK,Panasonic_FS-A1WSX,zerobas_CBIOS_MSX2+_JP_DISK	stated	file
+evidence/AE_xclrspr_msx2_decoded.out		probes/bios/biosl_run.py	probes/bios/spec/xclrspr.asm --row msx2all	Philips_NMS_8250,zerobas_CBIOS_MSX2_EU_DISK,Sony_HB-F900,zerobas_CBIOS_MSX2_JP_DISK,Panasonic_FS-A1WSX,zerobas_CBIOS_MSX2+_JP_DISK	stated	file
 evidence/AE_xd_rdseq_fix.out	a664371722d1	tests/test_dosdrvbx.py			inferred	cite:todo/done/D-DOSDRVBX2.md
 evidence/AE_xd_rdseq_scr.out	a664371722d1				unknown	
 evidence/AE_xd_snext.out	5676597d7e2f				unknown	
@@ -1323,8 +1325,8 @@ evidence/AE_xmode2_msx2.out	b49d2b6771bb	evidence/xmode_decode.py			inferred	cit
 evidence/AE_xmode2_msx2_decoded.out	b49d2b6771bb	evidence/xmode_decode.py			inferred	cite:docs/msx2/sub/CHGMDP.md
 evidence/AE_xmode_msx2.out	821bce8c7070	evidence/xmode_decode.py			inferred	cite:docs/msx2/sub/CHGMDP.md
 evidence/AE_xmode_msx2_decoded.out	b49d2b6771bb	evidence/xmode_decode.py			inferred	cite:docs/msx2/sub/CHGMDP.md
-evidence/AE_xmscan_msx2.out		probes/bios/biosl_run.py	probes/bios/spec/xmscan.asm --row msx2all	Philips_NMS_8250,zerobas_CBIOS_MSX2_EU_DISK,Sony_HB-F900,zerobas_CBIOS_MSX2_JP_DISK,Panasonic_FS-A1WSX,zerobas_CBIOS_MSX2+_JP_DISK	stated	file
-evidence/AE_xmscan_msx2_decoded.out		probes/bios/biosl_run.py	probes/bios/spec/xmscan.asm --row msx2all	Philips_NMS_8250,zerobas_CBIOS_MSX2_EU_DISK,Sony_HB-F900,zerobas_CBIOS_MSX2_JP_DISK,Panasonic_FS-A1WSX,zerobas_CBIOS_MSX2+_JP_DISK	stated	file
+evidence/AE_xmscan_msx2.out	5e7ed5adcc29	probes/bios/biosl_run.py	probes/bios/spec/xmscan.asm --row msx2all	Philips_NMS_8250,zerobas_CBIOS_MSX2_EU_DISK,Sony_HB-F900,zerobas_CBIOS_MSX2_JP_DISK,Panasonic_FS-A1WSX,zerobas_CBIOS_MSX2+_JP_DISK	stated	file
+evidence/AE_xmscan_msx2_decoded.out	5e7ed5adcc29	probes/bios/biosl_run.py	probes/bios/spec/xmscan.asm --row msx2all	Philips_NMS_8250,zerobas_CBIOS_MSX2_EU_DISK,Sony_HB-F900,zerobas_CBIOS_MSX2_JP_DISK,Panasonic_FS-A1WSX,zerobas_CBIOS_MSX2+_JP_DISK	stated	file
 evidence/AE_xnvmain_msx2.out	1810a55baafd	probes/bios/biosl_run.py	probes/bios/spec/xnvmain.asm --row msx2all	Philips_NMS_8250,zerobas_CBIOS_MSX2_EU_DISK,Sony_HB-F900,zerobas_CBIOS_MSX2_JP_DISK,Panasonic_FS-A1WSX,zerobas_CBIOS_MSX2+_JP_DISK	stated	file
 evidence/AE_xnvmain_msx2_decoded.out	1810a55baafd	probes/bios/biosl_run.py	probes/bios/spec/xnvmain.asm --row msx2all	Philips_NMS_8250,zerobas_CBIOS_MSX2_EU_DISK,Sony_HB-F900,zerobas_CBIOS_MSX2_JP_DISK,Panasonic_FS-A1WSX,zerobas_CBIOS_MSX2+_JP_DISK	stated	file
 evidence/AE_xnvram_msx2.out	1810a55baafd	probes/bios/biosl_run.py	probes/bios/spec/xnvram.asm --row msx2all	Philips_NMS_8250,zerobas_CBIOS_MSX2_EU_DISK,Sony_HB-F900,zerobas_CBIOS_MSX2_JP_DISK,Panasonic_FS-A1WSX,zerobas_CBIOS_MSX2+_JP_DISK	stated	file
@@ -4989,6 +4991,7 @@ evidence/xchgstop.asm	3d09883081b1				n/a
 evidence/xchknew_decode.py	2ec1113fd42d				n/a	
 evidence/xclk2_decode.py	e9709d0b13e7				n/a	
 evidence/xclk_decode.py	75abcffde4cb				n/a	
+evidence/xclrspr_decode.py					n/a	
 evidence/xdfmt3_first.asm	0f1de6086048				n/a	
 evidence/xdisknum.py	dcd806c8b8e2				n/a	
 evidence/xdogrph_decode.py	3c7d7ad60d43				n/a	
@@ -5003,7 +5006,7 @@ evidence/xifacetrace.py	1ca6e6a9e3da				n/a
 evidence/xinpodd.asm	688d26f76a44				n/a	
 evidence/xmode2_decode.py	b49d2b6771bb				n/a	
 evidence/xmode_decode.py	821bce8c7070				n/a	
-evidence/xmscan_decode.py					n/a	
+evidence/xmscan_decode.py	5e7ed5adcc29				n/a	
 evidence/xnvram_decode.py	1810a55baafd				n/a	
 evidence/xp1nonexp.py	0e71aa94582e				n/a	
 evidence/xpcmcmp_decode.py	9f0536acb502				n/a	

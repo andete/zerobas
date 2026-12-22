@@ -98,6 +98,9 @@ held other values than the copies on entry.
 - TEXT 2 from LINL40 41 on (40: TEXT 1).
 - R#9 bit 7 := 1 for A 5-8 and 0 below, whatever the copy held. R#11 := 0 for A 1-3 from SCREEN 8.
 - A 0 and 1 draw the function key line when CNSDFG is on.
+- Colours above 15 ([xclrspr.asm](../../../probes/bios/spec/xclrspr.asm), [evidence/AE_xclrspr_msx2_decoded.out](../../../evidence/AE_xclrspr_msx2_decoded.out)): FORCLR and BAKCLR are cut to 4 bits
+  outside SCREEN 8, but A 1 writes the sprites' colour, A 2 and 4 the colour table and A 3 the patterns (BAKCLR * 16 OR
+  BAKCLR) before that, with the cells as they were. A 5-7 write everything after it.
 
 ## Differences from the reference
 
@@ -129,7 +132,6 @@ name / pattern tables get), and a whole work-area diff $F380-$FFFF.
 | CM-RX | A = 0..8 | R#15-R#19, R#23 and their copies garbage (copy ≠ VDP); on the FS-A1WSX also R#25-R#27 garbage, YJK / YAE bits set | each kept vs reset; YJK / YAE cleared for A = 0..8 | ? | ? | ? |
 | CM-BUSY | A = 0, 5 | a long VDP command running (S#2 CE = 1) at entry | waits for it vs aborts vs writes over it | ? | ? | ? |
 | CM-PAL | A = 0, 2, 4, 5, 8 | 16 non-default entries | palette untouched vs reset | untouched [M xmode2 0-8] | untouched | untouched |
-| CM-CLR | A = 5, 8 | BAKCLR $C5 (a high nibble) | the clear byte: BAKCLR AND $0F vs as is (only $05 / $0C measured) | ? | ? | ? |
 | CM-BYTE | A = 0..4 | VRAM $5A, read byte for byte | the value of every cleared name / pattern / colour byte (counts only measured) | ? | ? | ? |
 | CM-PREV | A = 2, 5 | entered from SCREEN 1; OLDSCR 6 with SCRMOD 0 | OLDSCR := previous SCRMOD vs previous text mode vs unchanged | unchanged by A 2-8 [M xmode2 1, 2, 30] | same | same |
 | CM-SPR | A = 4..8 | R#1 bit 1 (16 × 16) set / clear in RG1SAV | pattern numbers step 1 vs 4 in the parked sprites | 1 / 4 by RG1SAV bit 1 [M xmode2 0, 1, 7] | same | same |

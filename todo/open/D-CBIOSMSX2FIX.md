@@ -71,8 +71,12 @@
       ✅ The main ROM's SCANR / SCANL in SCREEN 5-8 (2026-12-22) printed a debug message; the references' give the sub-ROM's
         results, so C-BIOS forwards there. New probe xmscan, 48 cases, SAME on all three rows
         ([evidence/AE_xmscan_msx2.out](../../evidence/AE_xmscan_msx2.out)).
+      ✅ CLRSPR (2026-12-22), both entries: the whole FORCLR byte in the colour table, ACPAGE in SCREEN 1, nothing drawn in
+        SCREEN 0 on an MSX2+; and CHGMOD 1-4 fill with the colours as they were before the cut to 4 bits. New probe
+        xclrspr, 74 cases, SAME on all three rows ([evidence/AE_xclrspr_msx2.out](../../evidence/AE_xclrspr_msx2.out)).
+      ⚠️ A VRAM checksum that only rotates and adds cannot see which byte fills a long run. Mix the address in, as xclrspr and
+        xsubini do now.
       Seen on the way:
       - xsubsc2's differing-byte count moves by up to 12 between runs of one build: its records hold clock-chip memory
         that earlier runs leave behind. The probe should set it first.
-      - CLRSPR with FORCLR $FF: the references write $FF colour bytes, C-BIOS $0F. Not fixed.
       - The sub-ROM's CLRTXT is a stub that calls CLS. CHGMDP returns F $44, the references $10.
