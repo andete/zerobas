@@ -1,0 +1,52 @@
+# command: python3 -u evidence/phydrv_probe.py
+# describe: cbios-disk-rom-7-104-g9ab087c98-dirty
+# machines: National_CF-3300
+# roms: basic-reloc.rom=b44c390f cbios_logo_msx1_basic.rom=01d57821 disk.rom=b579fb15 sub.rom=f4c1224b zerobas-main-eu.rom=c4ccc72e
+a_b_a       CF-3300   disk as it was  D 0 W 0 A 0 C 0 | Insert diskette for drive B: | and strike a key when ready | D 1 W 0 A 0 C 0 | Insert diskette for drive A: | and strike a key when ready | D 0 W 0 A 0 C 0
+a_b_a       NMS 1200  disk as it was  D 0 W 0 A 0 C 0 | Insert diskette for drive B: | and strike a key when ready | D 1 W 0 A 0 C 0 | Insert diskette for drive A: | and strike a key when ready | D 0 W 0 A 0 C 0
+a_b_a       zerobas   disk as it was  ZB | D 0 W 0 A 0 C 0 | Insert diskette for drive B: | and strike a key when ready | D 1 W 0 A 0 C 0 | Insert diskette for drive A: | and strike a key when ready | D 0 W 0 A 0 C 0 | ZB
+b           CF-3300   disk as it was  Insert diskette for drive B: | and strike a key when ready | D 1 W 0 A 0 C 0
+b           NMS 1200  disk as it was  Insert diskette for drive B: | and strike a key when ready | D 1 W 0 A 0 C 0
+b           zerobas   disk as it was  ZB | Insert diskette for drive B: | and strike a key when ready | D 1 W 0 A 0 C 0 | ZB
+a_b_b       CF-3300   disk as it was  D 0 W 0 A 0 C 0 | Insert diskette for drive B: | and strike a key when ready | D 1 W 0 A 0 C 0 | D 1 W 0 A 0 C 0
+a_b_b       NMS 1200  disk as it was  D 0 W 0 A 0 C 0 | Insert diskette for drive B: | and strike a key when ready | D 1 W 0 A 0 C 0 | D 1 W 0 A 0 C 0
+a_b_b       zerobas   disk as it was  ZB | D 0 W 0 A 0 C 0 | Insert diskette for drive B: | and strike a key when ready | D 1 W 0 A 0 C 0 | D 1 W 0 A 0 C 0 | ZB
+c           CF-3300   disk as it was  Syntax error in 50
+c           NMS 1200  disk as it was  Syntax error in 50
+c           zerobas   disk as it was  ZB | D 2 W 0 A 12 C 255 | ZB
+w_b         CF-3300   disk as it was  D 0 W 0 A 0 C 0 | Insert diskette for drive B: | and strike a key when ready | D 1 W 1 A 0 C 0
+w_b         NMS 1200  disk as it was  D 0 W 0 A 0 C 0 | Insert diskette for drive B: | and strike a key when ready | D 1 W 1 A 0 C 0
+w_b         zerobas   disk as it was  ZB | D 0 W 0 A 0 C 0 | Insert diskette for drive B: | and strike a key when ready | D 1 W 1 A 0 C 0 | ZB
+w_c         CF-3300   disk as it was  Syntax error in 50
+w_c         NMS 1200  disk as it was  Syntax error in 50
+w_c         zerobas   disk as it was  ZB | D 2 W 1 A 12 C 255 | ZB
+filesb_a    CF-3300   disk as it was  Insert diskette for drive A: | and strike a key when ready | D 0 W 0 A 0 C 0
+filesb_a    NMS 1200  disk as it was  Insert diskette for drive A: | and strike a key when ready | D 0 W 0 A 0 C 0
+filesb_a    zerobas   disk as it was  ZB | Insert diskette for drive A: | and strike a key when ready | D 0 W 0 A 0 C 0 | ZB
+filesb_b    CF-3300   disk as it was  D 1 W 0 A 0 C 0
+filesb_b    NMS 1200  disk as it was  D 1 W 0 A 0 C 0
+filesb_b    zerobas   disk as it was  ZB | D 1 W 0 A 0 C 0 | ZB
+ahead_dskf  CF-3300   disk as it was  Insert diskette for drive B: | and strike a key when ready
+ahead_dskf  NMS 1200  disk as it was  Insert diskette for drive B: | and strike a key when ready
+ahead_dskf  zerobas   disk as it was  ZB | Insert diskette for drive B: | and strike a key when ready
+ahead_fmt   CF-3300   disk as it was  Drive name? (A,B)
+ahead_fmt   NMS 1200  disk as it was  Drive name? (A,B)
+ahead_fmt   zerobas   disk as it was  ZB | Drive name? (A,B)
+fmt_a1enter CF-3300   disk as it was  CALL FORMAT | Drive name? (A,B) A | 1 - 1 side | 2 - 2 sides | 3 - 1 side, double track | 4 - 2 sides,double track | ? 1 | Strike a key when ready
+fmt_a1enter NMS 1200  disk as it was  CALL FORMAT | Drive name? (A,B) A | 1 - Single sided, 80 tracks | 2 - Double sided, 80 tracks | ? 1 | Strike a key when ready
+fmt_a1enter zerobas   disk as it was  ZB | CALL FORMAT | Drive name? (A,B) A | 1 - 1 side | 2 - 2 sides | 3 - 1 side, double track | 4 - 2 sides,double track | ? 1 | and strike a key when ready
+chg_abba    CF-3300   disk as it was  D 0 A 249 B 0 | Insert diskette for drive A: | and strike a key when ready | D 1 A 249 B 0 | D 1 A 1 B 1 | Insert diskette for drive A: | and strike a key when ready | D 0 A 249 B 0
+chg_abba    NMS 1200  disk as it was  D 0 A 249 B 0 | Insert diskette for drive A: | and strike a key when ready | D 1 A 249 B 0 | D 1 A 1 B 1 | Insert diskette for drive A: | and strike a key when ready | D 0 A 249 B 0
+chg_abba    zerobas   disk as it was  ZB | D 0 A 249 B 0 | Insert diskette for drive B: | and strike a key when ready | D 1 A 249 B 0 | D 1 A 1 B 1 | Insert diskette for drive A: | and strike a key when ready | D 0 A 249 B 0 | ZB
+chg_c       CF-3300   disk as it was  D 2 A 12 B 1 | D 3 A 12 B 1
+chg_c       NMS 1200  disk as it was  D 2 A 12 B 1 | D 3 A 12 B 1
+chg_c       zerobas   disk as it was  ZB | D 2 A 12 B 1 | D 3 A 12 B 1 | ZB
+io_c        CF-3300   disk as it was  D 2 A 12 B 3 | D 0 A 0 B 0 | D 5 A 12 B 3
+io_c        NMS 1200  disk as it was  D 2 A 12 B 3 | D 0 A 0 B 0 | D 5 A 12 B 3
+io_c        zerobas   disk as it was  ZB | D 2 A 12 B 3 | D 0 A 0 B 0 | D 5 A 12 B 3 | ZB
+fmt_a       CF-3300   disk as it was  CALL FORMAT | Drive name? (A,B) A | 1 - 1 side | 2 - 2 sides | 3 - 1 side, double track | 4 - 2 sides,double track | ? 1 | Strike a key when ready | Insert diskette for drive A: | and strike a key when ready
+fmt_a       NMS 1200  disk as it was  CALL FORMAT | Drive name? (A,B) A | 1 - Single sided, 80 tracks | 2 - Double sided, 80 tracks | ? 1 | Strike a key when ready | Insert diskette for drive A: | and strike a key when ready
+fmt_a       zerobas   disk as it was  ZB | CALL FORMAT | Drive name? (A,B) A | 1 - 1 side | 2 - 2 sides | 3 - 1 side, double track | 4 - 2 sides,double track | ? 1 | and strike a key when ready | Insert diskette for drive A: | and strike a key when ready
+fmt_b       CF-3300   disk as it was  CALL FORMAT | Drive name? (A,B) B | 1 - 1 side | 2 - 2 sides | 3 - 1 side, double track | 4 - 2 sides,double track | ? 1 | Strike a key when ready | Insert diskette for drive B: | and strike a key when ready
+fmt_b       NMS 1200  disk as it was  CALL FORMAT | Drive name? (A,B) B | 1 - Single sided, 80 tracks | 2 - Double sided, 80 tracks | ? 1 | Strike a key when ready | Insert diskette for drive B: | and strike a key when ready
+fmt_b       zerobas   disk as it was  ZB | CALL FORMAT | Drive name? (A,B) B | 1 - 1 side | 2 - 2 sides | 3 - 1 side, double track | 4 - 2 sides,double track | ? 1 | and strike a key when ready | Insert diskette for drive B: | and strike a key when ready

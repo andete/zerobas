@@ -1,0 +1,89 @@
+# command: MODE=dos CASES='ahead1crx ahead1x b' python3 -u evidence/fmtkeys_probe.py
+=== ahead1crx CF  (steps reached: 4 of 4)
+   ENTER 4025 ret D080
+   RET4025 A 00 F 54
+   |  A>format
+   |  Drive name? (A,B) a
+   |
+   |  1 - 1 side
+   |  2 - 2 sides
+   |  3 - 1 side, double track
+   |  4 - 2 sides,double track
+   |
+   |  ? 1
+   |  Strike a key when ready
+   |  Format complete
+   |
+   |  A>
+=== ahead1crx VG  (steps reached: 4 of 4)
+   ENTER 4025 ret D080
+   RET4025 A 00 F 54
+   |  A>format
+   |  Drive name? (A,B) a
+   |
+   |  1 - Single sided, 80 tracks
+   |  2 - Double sided, 80 tracks
+   |  ? 1
+   |  Strike a key when ready
+   |  Format complete
+   |
+   |  A>x
+=== ahead1crx ZB  (steps reached: 4 of 4)
+   ENTER 4025 ret F392
+   |  A>format
+   |  Drive name? (A,B) a
+   |
+   |  1 - 1 side
+   |  2 - 2 sides
+   |  3 - 1 side, double track
+   |  4 - 2 sides,double track
+   |
+   |  ? 1
+   |  and strike a key when ready
+   |  Format complete
+   |
+   |  A>x
+=== ahead1x CF  (steps reached: 4 of 4)
+   ENTER 4025 ret D080
+   RET4025 A 00 F 54
+   |  A>format
+   |  Drive name? (A,B) a
+   |
+   |  1 - 1 side
+   |  2 - 2 sides
+   |  3 - 1 side, double track
+   |  4 - 2 sides,double track
+   |
+   |  ? 1
+   |  Strike a key when ready
+   |  Format complete
+   |
+   |  A>
+=== ahead1x VG  (steps reached: 4 of 4)
+   ENTER 4025 ret D080
+   RET4025 A 00 F 54
+   |  A>format
+   |  Drive name? (A,B) a
+   |
+   |  1 - Single sided, 80 tracks
+   |  2 - Double sided, 80 tracks
+   |  ? 1
+   |  Strike a key when ready
+   |  Format complete
+   |
+   |  A>
+=== ahead1x ZB  (steps reached: 4 of 4)
+   ENTER 4025 ret F392
+   |  A>format
+   |  Drive name? (A,B) a
+   |
+   |  1 - 1 side
+   |  2 - 2 sides
+   |  3 - 1 side, double track
+   |  4 - 2 sides,double track
+   |
+   |  ? 1
+   |  and strike a key when ready
+   |  Format complete
+   |
+   |  A>

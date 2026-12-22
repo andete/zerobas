@@ -5,7 +5,8 @@
 
     disk_probe_nobasicstart.py [MACHINE ...]
 
-Two starts per machine: drive A empty, and a disk whose boot sector returns. The disk ROM asks the date; RETURN is typed.
+Two starts per machine: drive A empty, and a disk whose boot sector returns. The disk ROM asks the date on a machine without a
+clock chip (MSX1) and reads the chip on one that has it; RETURN is typed.
 There is no BASIC to start, so H.RUNC must return, and C-BIOS then shows "No cartridge found."; the CPU must be in
 C-BIOS's ROM with its stack in RAM ten seconds later. Exit 0 when every start does, 1 otherwise, 2 without a reading.
 CLEAN-ROOM: our own ROMs and C-BIOS only; the screen, PC and SP are read.
@@ -81,7 +82,7 @@ def main():
             print(f"NO READING {name}")
             worst = 2
             continue
-        ok = all(r[:3])
+        ok = r[0] == ("MSX1" in m) and r[1] and r[2]     # the date is asked only without a clock chip
         print(f"{'ok  ' if ok else 'FAIL'} {name}: date question {r[0]}, message {r[1]}, CPU in the ROM {r[2]} ({r[3][2]})")
         if not ok:
             print("     the screen: " + " ".join(r[3][1].split())[:200])

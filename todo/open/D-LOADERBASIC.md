@@ -27,3 +27,6 @@
         - Parse a target and store into it: 447 B, with LET, READ / INPUT, FOR and arrays apart.
       ➡️ Per job: how the reference does it (its variable table's layout is published), one routine that serves all callers, what it deletes,
         what it costs in speed. The list goes to Joost before code changes.
+      📏 **THE PASS BY JOB, 2026-12-22** ([`loaderbasic_synergy.md`](../../evidence/loaderbasic_synergy.md)): 20 jobs ranked. Loader set about 17.0 KB (16.0 to 18.6),
+        estimated, against 16,315 B at $4000 and 20,330 B or more with the pieces below it. The full BASIC would gain about 4 KB. Waits
+        for Joost's decisions listed there before any code change.

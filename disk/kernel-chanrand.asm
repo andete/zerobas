@@ -208,18 +208,15 @@ stmt_hdl:
                 ld      de,fmt_word
                 call    nm_cmp
                 jp      nz,sys_stmt         ; (which answers CF = 1 for any other name)
-                ld      hl,innoe_hold       ; keys through our own CHGET body
                 call    fmt_basic
                 pop     hl
                 or      a                   ; done, even if the format failed
                 ret
-; fmt_basic -- the dialogue from BASIC (HL = the key routine): the work area is ram_room's.
+; fmt_basic -- the dialogue from BASIC: the work area is ram_room's.
 fmt_basic:
-                push    hl
                 call    ram_room            ; none: DSKFMT answers 14
                 ld      b,h
                 ld      c,l
-                pop     hl
                 jp      fmt_dlg
 ; din_fetch -- A = an INPUT channel's next record byte, +6 moved onto it; at the record's last index (255, or
 ; (size - 1) mod 256 once the random record has reached the size: the file's last record) the next record is

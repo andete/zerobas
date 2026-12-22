@@ -201,8 +201,7 @@ fr_put:
 fmt_head:
                 db      80, $4E, 12, $00, 3, $F6, 1, $FC, 50, $4E
 ; hk_format_gate -- H_FORM's row (hook_tab). H_FORM is CALL FORMAT under zerobas BASIC and the
-; BIOS's FORMAT ($0147). Under zerobas BASIC (its marker, ZB_HOST): hk_format, keys through main.
-; Any other host gets the dialogue with keys through our own CHGET body and the work area from
+; BIOS's FORMAT ($0147). The dialogue, with the work area from
 ; $8000: the CF-3300's BIOS FORMAT, measured from an MSX-DOS program, ran the same dialogue
 ; and wrote its track buffer at $8000-$98FF, returning A = 0, Cy = 0. Page 2 is RAM on every
 ; host that runs a program.
@@ -210,29 +209,27 @@ fmt_head:
 hk_format_gate:
                 ld      d,$80
                 db      $01
-; fmt_dos -- $4025, MSX-DOS's FORMAT: keys through our own CHGET body (page 0 is RAM there);
+; fmt_dos -- $4025, MSX-DOS's FORMAT:
 ; the work area is the TPA from $0100 (COMMAND.COM lives at its top).
 fmt_dos:
                 ld      d,$01
-                ld      hl,innoe_hold
                 ld      bc,$1E00
                 ld      e,c
-; fmt_dlg -- the dialogue, from either: HL = the key routine, DE / BC = the work area.
+; fmt_dlg -- the dialogue, from either: DE / BC = the work area.
 ; Keys as both references (evidence/AE_fmtkeys.out, MSX-DOS and CALL FORMAT alike): the drive key is echoed, and
 ; one that is not A or B (either case) asks again on a new line; a choice 1..9 is echoed (other keys ignored); the
-; key to start is not echoed. B: the swap prompt comes before the format (DSK_CURDRV := 1, so the format drops
-; B:'s FAT image). Ctrl-C at any of the three: CR LF, "Aborted", and the return as after a format (A = 0, Cy =
+; key to start is not echoed. Each through key_fresh. The swap prompt comes before
+; the format when the drive holds the other diskette, A: as well as B:. Ctrl-C at any of the three: CR LF, "Aborted", and the return as after a format (A = 0, Cy =
 ; 0) -- `A>` / `Ok` on the next line. The wording differs: "and strike a key when ready" is the ROM's own swap
 ; prompt, the CF-3300 says "Strike a key when ready" (Joost's ruling, 2026-11-10).
 ; Out: Cy / A as DSKFMT.
 fmt_dlg:
-                ld      (FDC_DEST),hl       ; (free until DSKFMT runs)
                 push    de
                 push    bc
 fd_drive:
                 ld      hl,fmt_t_drive
                 call    fmt_pr
-                call    fmt_key
+                call    key_fresh
                 cp      3
                 jr      z,fd_ab0            ; Ctrl-C
                 push    af
@@ -254,7 +251,7 @@ fd_drv:
 ; the menu still waits for the key; then dskfmt_body answers bad parameter (12) and nothing is formatted.
 ; Evidence: evidence/AE_fmtbad.out (MSX-DOS), evidence/AE_fmtbadbas.out (CALL FORMAT).
 fd_choice:
-                call    fmt_key
+                call    key_fresh
                 cp      3
                 jr      z,fd_ab1
                 cp      '1'
@@ -265,14 +262,14 @@ fd_choice:
                 call    fmt_echo
                 ld      hl,dsl_text_2 + 1   ; CR LF, "and strike a key when ready"
                 call    fmt_pr
-                call    fmt_key             ; not echoed
+                call    key_fresh             ; not echoed
                 cp      3
                 jr      z,fd_ab2
                 pop     bc                  ; B = the choice
                 pop     af                  ; A = the drive
                 push    bc
-                or      a
-                call    nz,fd_swap          ; B: its prompt first, as both references
+                inc     a
+                call    dsel_bdos           ; A: or B:, the swap prompt when the drive holds the other, as both references
                 call    dsb_nl
                 pop     af
                 sub     '0'                 ; A = the choice
@@ -289,14 +286,16 @@ fd_ab0:         pop     bc
                 pop     de
                 ld      hl,fmt_t_abort      ; A = 0, Cy = 0 (fmt_pr's end)
                 jr      fmt_pr
-; fd_swap -- B: chosen (A = 1): unless the drive holds B: already, its swap prompt and a key, as drv_select's.
-fd_swap:
-                ld      hl,DSK_CURDRV
-                cp      (hl)
+; key_fresh -- the key of FORMAT's questions and of the swap prompt -> A, no echo: a key the console already holds
+; (MSX-DOS: any output takes a waiting key into the hold), else the keyboard buffer is emptied (KILBUF) and the next
+; key typed is it, as on both references: an earlier key does not say "the diskette is in".
+; Keeps BC, DE, HL. Evidence: evidence/phydrv.out, evidence/AE_fmtkeys.out.
+key_fresh:
+                call    hold_get
                 ret     z
-                ld      (hl),a
-                call    dsl_say
-                jp      fmt_key_nl
+                call    bios_in
+                call    $0156               ; KILBUF
+                jp      dirio_chget
 ; fmt_pr -- print the 0-terminated string at HL (conout_emit_e: the BIOS paged in by
 ; itself, so from BASIC and from MSX-DOS alike). Out: CF = 0.
 fmt_pr:

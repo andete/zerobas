@@ -196,7 +196,7 @@ hkd_ds:
                 call    hkd_num             ; DE = the drive
                 call    hkd_drv
                 push    hl
-                call    drv_select          ; DSKI$ / DSKO$ go straight through DSKIO, past fat_mount
+                call    dsel_bdos           ; DSKI$ / DSKO$ go straight through DSKIO, past fat_mount
                 pop     hl
                 ld      a, (hl)
                 cp      ','
@@ -484,6 +484,8 @@ fcb_drv:
 ; path keeps it -- img_inval saves it; CHPUT, CHGET and innoe_body do not touch it.) Reached by `jp` from fcb_drv.
 dsel_keep:
                 ld      (DK_FCB_DRV), a
+; dsel_regs -- dsel_bdos with BC, DE and HL kept.
+dsel_regs:
                 push    hl
                 push    de
                 push    bc
@@ -1041,7 +1043,7 @@ dskio_phy:
                 push    hl
                 push    af
                 push    bc
-                call    dskio_ext           ; A = the code, Cy = failed, B = the sectors left
+                call    dio_drv             ; A = the code, Cy = failed, B = the sectors left
                 pop     hl                  ; H = the entry B (dp_err, dp_out)
                 ld      c, $3C
                 ld      e, $42

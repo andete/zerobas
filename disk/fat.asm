@@ -18,13 +18,13 @@
 
 ; --- BDOS WRITE calls (disk/PROVENANCE.md §BDOS interface, §FAT12 write-back) -
 
-; dsl_bcheck -- drv_select's B: arm (disk/kernel.asm): A := 1 when there are two logical
-; drives, else `Bad drive name`; one drive after a CTRL boot, as on the CF-3300.
+; dsl_bcheck -- E = the drive about to be selected, 0 / 1: `Bad drive name` when there are not that many logical
+; drives; one drive after a CTRL boot, as on the CF-3300. Clobbers A.
 ; Evidence: evidence/bootctrl_run.out.
 dsl_bcheck:
                 ld      a, (DRVCNT)
-                cp      2
-                ld      a, 1
+                dec     a
+                cp      e
                 ret     nc
                 ld      a, 62               ; Bad drive name
                 jp      hdg_raise           ; raises; never returns

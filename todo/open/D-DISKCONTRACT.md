@@ -250,4 +250,4 @@
         regional, so the gate compares text, not trailing blanks.
       📏 **GAP 5, DRIVE B, 2026-12-22: the direct calls measured** ([`AE_xdrvb.out`](../../evidence/AE_xdrvb.out)): GETDPB and SELDSK agree; DSKIO / DSKCHG
         on drive B ask for the swap there and not here -> D-DRVBDIRECT (tier 3); a drive past B is refused there -> D-DRVRANGE (tier 6).
-        Left of gap 5: DSKFMT with A = 1.
+        Left of gap 5: a direct DSKFMT call with D = 1 (the dialogue is measured, evidence/phydrv.out).

@@ -53,6 +53,10 @@
 ;                  ($E595 A:, $DF94 B:, as the CF-3300; img_base)
 ;   out (fail-safe): A=0 BC=$0200 DE=0 HL=0
 getalloc_body:
+                ld      a, (DRVCNT)
+                cp      e
+                sbc     a, a                     ; a drive the machine does not have: A = $FF, nothing read, as both
+                ret     c                        ; references (evidence/AE_xdrvb.out)
                 ; Under MSX-DOS the drive E names (0 the current, 1 A, 2 B) is the operation's: fat_mount selects
                 ; it (B's diskette is asked for on one drive, as the CF-3300 does), as fcb_drv does. Under BASIC
                 ; the cell is its parser's: left alone.

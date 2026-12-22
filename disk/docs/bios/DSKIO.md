@@ -14,7 +14,7 @@ BIOS's PHYDIO goes through the hook H.PHYD to it, and the BDOS calls it for ever
 
 | | In | Out |
 |---|---|---|
-| A | the drive: 0 = A: | 0 done · an error code |
+| A | the drive: 0 = A:, 1 = B: | 0 done · an error code |
 | carry | clear = read, set = write | clear done · set failed |
 | B | the number of sectors (0 = 256) | the sectors **not** transferred (0 when all were) |
 | C | the media byte: the disk's format | $3C done · 0 failed (the NMS 1200: $32 done) |
@@ -40,6 +40,11 @@ Sectors go in order across sides and tracks. A called directly, DSKIO answers ex
 same machine, but for HL: DSKIO returns the buffer + 512 × (sectors attempted − 1), a failed sector
 counting, where PHYDIO returns HL as entered. Interrupts are off after the call.
 
+On a machine with one drive, A: and B: are two disks in the same drive. A call for the one the drive does not hold
+prints "Insert diskette for drive B:" and "and strike a key when ready", waits for a key typed from then on, and
+carries on; the same drive again is silent. Evidence: [phydrv.out](../../../evidence/phydrv.out),
+[AE_xdrvb.out](../../../evidence/AE_xdrvb.out).
+
 ## Errors
 
 The carry is set, A holds the code, B the sectors not transferred, and F is set by the code: $41 for 2, $11 for 8,
@@ -52,6 +57,8 @@ $89 for 12. A good transfer leaves F $42.
 | 4 | data error | the sector's CRC does not match |
 | 8 | record not found | a **write** of a sector that is not on the disk; the sectors before it are written (the CF-3300 then leaves B the count as asked, the NMS 1200 the sectors not written) |
 | 12 | other | a media byte below $F8; refused before any sector |
+
+A drive the machine does not have is refused with code 12 before any sector, B as asked.
 
 A transfer whose last sector does not fit in 16 bits is refused before any sector with code 2, B as asked:
 2 sectors from $FFFF are refused, 1 from $FFFF is read.
@@ -83,7 +90,6 @@ Raw logs: one hex record per case (the registers after the call and the buffer b
 ## Not yet measured
 
 - HL after a multi-sector write.
-- A drive number other than 0.
 - A buffer in page 1, or across a page boundary.
 
 **See also:** [DSKIO](DSKIO.md) · [DSKCHG](DSKCHG.md) · [GETDPB](GETDPB.md) · [CHOICE](CHOICE.md) · [DSKFMT](DSKFMT.md) · [MTOFF](MTOFF.md)

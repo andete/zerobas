@@ -309,7 +309,7 @@ fdc_st_loop:
                 pop     bc
                 ret
 
-; drv_select's text (kernel.asm).
+; dsl_say's text (kernel.asm).
 dsl_text_1:     db      13,10,"Insert diskette for drive ",0
 dsl_text_2:     db      ":",13,10,"and strike a key when ready",0     ; the wait comes before the CR LF
 dsl_text_nl     equ     disk_crlf
@@ -610,10 +610,6 @@ cw_ten:
                 jp      clk_wr1
                 ds      $4558 - $, $00      ; anchor the canonical address
                 ret                         ; $4558: a COMMAND.COM-load kernel entry, no body: returns at once
-; fmt_key / fmt_echo -- FORMAT's key read / echo.
-fmt_key:
-                ld      hl,(FDC_DEST)
-                jp      (hl)
 ; dp_out -- dskio_phy's tail: D = A, the entry HL advanced to the last sector attempted, the entry A / F in DE.
 dp_out:
                 ld      d, a
@@ -741,7 +737,7 @@ swr_grow:
                 ld      (BDOS_WRBYTES + 1), hl
                 ret
 ; dpb_ptr -- HL = the mounted drive's DPB: drive A at (DPBLIST) ($F195), B 21 bytes above ($F1AA),
-; the CF-3300's two 21-byte DPBs. The drive is DSK_CURDRV (0 A:, 1 B:), set by dsel_bdos / drv_select
+; the CF-3300's two 21-byte DPBs. The drive is DSK_CURDRV (0 A:, 1 B:), set by dsel_drv
 ; from the operation's drive; not DK_FCB_DRV, whose numbering is 0 = default / 1 A: / 2 B:.
 ; Trashes F, DE.
 dpb_ptr:

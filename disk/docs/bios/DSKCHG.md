@@ -13,7 +13,7 @@ Answers whether the disk in a drive may have been changed, and when it reads the
 
 | | In | Out |
 |---|---|---|
-| A | the drive: 0 = A: | the disk's media byte, when it read |
+| A | the drive: 0 = A:, 1 = B: | the disk's media byte, when it read · the drive, when it answers "unchanged" |
 | B | — | 1 unchanged · 0 unknown · $FF changed |
 | C | the media byte the caller last saw | as entered |
 | HL | a DPB to fill | — |
@@ -39,10 +39,16 @@ from 64 on (at 60 Hz, about one second); the NMS 1200 reads from 56 on (at 50 Hz
 restarts the count: an "unchanged" answer, GETDPB and MTOFF do not. The DPB it fills is the one
 [GETDPB](GETDPB.md) gives for the disk's media byte.
 
+On a machine with one drive, A: and B: are two disks in the same drive. A call for the one the drive does not hold
+prints "Insert diskette for drive B:" and "and strike a key when ready", waits for a key typed from then on, and
+then reads the disk (B = 0, unknown); the same drive again is silent. Evidence: [phydrv.out](../../../evidence/phydrv.out),
+[AE_xdrvb.out](../../../evidence/AE_xdrvb.out).
+
 ## Errors
 
 | Condition | What happens |
 |---|---|
+| a drive the machine does not have | carry set, A = 12, B = 1 |
 | no disk in the drive | carry set, A = 2 (not ready), B = 1; the DPB untouched. The count is not restarted, so the next call tries again |
 
 ## Our implementation

@@ -135,8 +135,10 @@ R-PD-FIRSTE reproduces on the NMS 8250 (xdsk3 case 20 reads the boot sector agai
 
 ## Open (not measured)
 
-- **[A]** Drives other than A (not tried: the probe's interface has one drive, and drive B would be the
-  phantom drive asking for a disk -- an expectation, not a measurement); the media bytes other than
+- **[M]** Drive 1 (B:) on a one-drive machine asks for the disk swap when drive A was used last, and waits for a key
+  ([phydrv.out](../../evidence/phydrv.out)). With drive 2 (none) both references end the BASIC program with an error
+  and write nothing; ours returns carry and code 12, as DSKIO does.
+- **[A]** The media bytes other than
   those measured ($00 $32 $80 $F0 $F7 refused; $F8 $F9 $FA $FF taken); each geometry's last track
   exactly ($F8's 79 in / 80 past is measured; $FF tracks 0 and 1 in, 43 / 89 past; $FA sectors 0, 8, 9
   -- the 40 / 80 tracks for $FF / $FA rest on the formats); a write-protected disk; a disk that is not
