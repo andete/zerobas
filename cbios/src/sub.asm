@@ -333,7 +333,7 @@ MODEL_MSX:      equ     MODEL_SUBROM
 ; $0131 VDPSTA Read VDP status register.
                 ds      $0131 - $,$C9
                 ei
-                jp      vdpsta
+                jp      vdpsta_sub
 
 
 ; $0135 KYKLOK
@@ -3064,6 +3064,16 @@ bltdm:
 bltdm_text:     db      "BLTDM",0
 
 ;-------------------------------------
+; $0131 VDPSTA
+; Input:   A - status register
+; Output:  A - its value; interrupts off
+; Changes: F
+vdpsta_sub:
+                call    vdpsta
+                di
+                ret
+
+;-------------------------------------
 ; $01AD NEWPAD
 ; Function:  Reads a light pen, mouse or trackball; GTPAD calls it for 8-19
 ; Input:     A  - 8: light pen: not supported, $00
@@ -3073,7 +3083,8 @@ bltdm_text:     db      "BLTDM",0
 ;                 +1: X offset (XSAVE)
 ;                 +2: Y offset (YSAVE)
 ;                 +3: $00
-; Output:    A  - value
+;                 other numbers: as 12 + their low two bits, but 0 is +1
+; Output:    A  - value; interrupts on
 ; Registers: All
 ; Remark:    Each flip of pin 8 makes a mouse show the next 4 bits of its
 ;            offsets on pins 1-4: X high, X low, Y high, Y low, then a second
@@ -3082,18 +3093,25 @@ bltdm_text:     db      "BLTDM",0
 ;            first of the second round, is 7-9 only for a trackball.
 newpad:
                 ld      b,a
+                sub     8
+                ret     z               ; 8: no light pen: A = $00
+                sub     4
+                jr      z,newpad_fetch  ; 12
+                sub     4
+                jr      z,newpad_fetch  ; 16
+                ld      a,b             ; the others go by their low two bits
                 and     3
-                ld      hl,XSAVE
-                dec     a
-                jr      z,newpad_read   ; X
+                xor     3
+                ret     z               ; 11, 15, 19: A = $00
                 ld      hl,YSAVE
                 dec     a
                 jr      z,newpad_read   ; Y
-                dec     a
-                ret     z               ; 11, 15, 19: A = $00
-                ld      a,b
-                and     $14
-                ret     z               ; 8: no light pen: A = $00
+                ld      hl,XSAVE
+newpad_read:
+                ld      a,(hl)
+                ret
+
+newpad_fetch:
                 di
                 ld      a,15
                 out     (PSG_REGS),a
@@ -3152,9 +3170,7 @@ newpad_trackball:
 newpad_y:
                 ld      (YSAVE),a
                 ld      a,$FF
-                ret
-newpad_read:
-                ld      a,(hl)
+                ei
                 ret
 
 ; Flip the R15 bits in A, write R15, wait and read pins 1-4.

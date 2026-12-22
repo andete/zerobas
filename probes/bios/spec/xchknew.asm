@@ -17,7 +17,7 @@
 ; CLEAN-ROOM: 100% own code; published BIOS entries and work-area cells. No ROM byte read.
 ;
 ; @cap C000
-; @caplen 0500
+; @caplen 04B0
 ; @timeout 120
 
 CHGMOD  equ     $005F

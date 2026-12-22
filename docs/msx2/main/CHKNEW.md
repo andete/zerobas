@@ -40,8 +40,9 @@ SCREEN 1 give $93, A $05 over SCREEN 5 gives $42, as A $A7 does); BC, DE, HL, IX
 
 ## Differences from the reference
 
-C-BIOS's MSX2 / MSX2+ builds (the subject) give the same F in every case, but **return A = SCRMOD** where the
-references keep A [M 0-36] (with entry A $05 over SCREEN 5 the two coincide, case 35). A caller that relies on A surviving the call gets a different A on C-BIOS.
+None measured: C-BIOS's MSX2 / MSX2+ builds (the subject, cbios/src/video.asm) return the same A, F and other registers in all 37
+cases ([evidence/AE_xchknew_c.out](../../../evidence/AE_xchknew_c.out)). The recorded slot register differs, as the machines
+have their RAM in different slots.
 
 ## On the turbo R
 

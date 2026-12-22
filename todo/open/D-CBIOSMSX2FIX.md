@@ -106,6 +106,9 @@
         sprite colours no longer land in another page. New probe xacpg, 70 cases, SAME on all three rows
         ([evidence/AE_xacpg_msx2.out](../../evidence/AE_xacpg_msx2.out)); xbf and xnvmain are SAME now. The MSX1 ROM no longer
         carries these calls, which nothing there reached.
+      ✅ NEWPAD, VDPSTA, CHKNEW (2026-12-22): NEWPAD fetches a device for 12 and 16 only and returns with interrupts on; VDPSTA
+        returns with them off; CHKNEW keeps A. A and the interrupt state match in all 373 NEWPAD calls
+        ([evidence/AE_xsubpads_c.out](../../evidence/AE_xsubpads_c.out)); F and scratch registers stay different.
       Seen on the way:
       - xsubsc2's differing-byte count moves by up to 12 between runs of one build: its records hold clock-chip memory
         that earlier runs leave behind. The probe should set it first.

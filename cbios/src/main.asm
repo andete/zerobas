@@ -581,7 +581,7 @@ romid:
 
 ; $0165 CHKNEW   Is the current screen mode a bitmap mode?
                 ds      $0165 - $
-                jp      chknew
+                jp      chknew_entry
 
 ; $0168 EOL      Deletes to the end of the line
                 ds      $0168 - $

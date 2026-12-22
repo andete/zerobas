@@ -1481,6 +1481,19 @@ chknew:
                 ret
 
         IF VDP != TMS99X8
+        IF MODEL_MSX != MODEL_SUBROM
+; The published CHKNEW keeps A.
+chknew_entry:
+                push    bc
+                ld      b,a
+                call    chknew
+                ld      a,b
+                pop     bc
+                ret
+        ENDIF
+        ENDIF
+
+        IF VDP != TMS99X8
 ;--------------------------------
 ; 016Bh BIGFIL
 ; Fills VRAM with a fixed value.

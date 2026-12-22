@@ -49,8 +49,9 @@ first. IFF = 0 on return in all three.
 
 ## Differences from the reference
 
-C-BIOS's MSX2 / MSX2+ builds return the same status registers, with the same R#15 port sequence and STATFL left
-alone, but return with interrupts ON (IFF = 1; the references 0) ([evidence/AE_xwv_msx2.out](../../../evidence/AE_xwv_msx2.out)).
+None measured: C-BIOS's MSX2 / MSX2+ builds (the subject) return the same status registers, with the same R#15 port sequence,
+STATFL left alone and interrupts off ([evidence/AE_xwv_c.out](../../../evidence/AE_xwv_c.out)). F for A 1 differs ($40 against
+$60), which is not a constant of the call on the references either.
 
 ## On the turbo R
 

@@ -20,8 +20,7 @@ the [concept page](../concepts/clock-and-misc.md#other-devices-the-calls-in-this
 Measured: the three references agree on every call. The fetch (12 / 16) returns $FF whether or not anything is
 connected. The reads return the values of the LAST fetch, from either port; only functions 8, 11, 12 and 16 are
 special, and every other number 0-255 -- 9, 10, 20-23 and the out-of-range ones -- is a read chosen by its two low
-bits. C-BIOS's MSX2 builds select by the low five bits instead (fetching on 4, 20 and 24 and their aliases), and
-return with interrupts off after a fetch.
+bits.
 
 ## The specification
 
@@ -89,17 +88,10 @@ host input reaches a run, so they never move. "Empty" means nothing plugged: eve
 
 ## Differences from the reference
 
-C-BIOS's MSX2 / MSX2+ builds (the subject), all three rows:
-- **It selects by the low five bits, not two:** numbers whose low five bits are 4 or 12 fetch port 1 and 16,
-  20, 24 or 28 fetch port 2 (A $FF) -- so 4, 20, 24 and e.g. 36, 44, 48, $84 fetch where the references
-  read X; low five bits 0 or 8 return 0 (as 8) where the references read X (except 8 itself) [M PADS 1-256],
-  [M PAD 12], [M PADB 13-14], [M PADX 4, 8]. The other numbers read by their two low bits as the references do
-  (00 / 01 → 13's value, 10 → 14's, 11 → 0) [M PADS]. Its GTPAD 20-23 / 24 / 31 / $80 / $FF act as its NEWPAD
-  [M PADG].
-- **After a fetch (12 / 16 and the above) interrupts are left OFF**; the references leave them on [M PAD 4, 8],
-  [M PADS].
-- Registers and flags differ throughout (e.g. the reads return F $42, BC = function << 8 | $57, DE kept); A
-  agrees for 8-19 [M PAD], [M PADM], [M PADB].
+C-BIOS's MSX2 / MSX2+ builds (the subject, cbios/src/sub.asm) return the same A and the same interrupt state in all 373 calls of
+the six probes, on all three rows ([evidence/AE_xsubpad_c.out](../../../evidence/AE_xsubpad_c.out); every number 0-255:
+[evidence/AE_xsubpads_c.out](../../../evidence/AE_xsubpads_c.out)). F and the scratch BC, DE and HL differ, which the interface
+allows to change. A device in motion is not measured on either side.
 
 ## On the turbo R
 

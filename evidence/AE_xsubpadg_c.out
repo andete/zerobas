@@ -1,0 +1,178 @@
+# command: python3 probes/bios/biosl_run.py probes/bios/spec/xsubpadg.asm --row msx2all
+# describe: cbios-disk-rom-7-73-g1004bdba5-dirty
+# machines: Philips_NMS_8250,zerobas_CBIOS_MSX2_EU_DISK,Sony_HB-F900,zerobas_CBIOS_MSX2_JP_DISK,Panasonic_FS-A1WSX,zerobas_CBIOS_MSX2+_JP_DISK
+# roms: basic-reloc.rom=5c0c990b cbios_logo_msx1_basic.rom=01d57821 disk.rom=f6c8c465 sub.rom=562a6dde zerobas-main-eu.rom=75d9e7dc
+===== probes/bios/spec/xsubpadg.asm msx2eu: Philips_NMS_8250 vs zerobas_CBIOS_MSX2_EU_DISK =====
+  VDP R#1 at the dump: ref 96, ours 96
+  ref : jiffy=8a00 typed=0 scncnt=01 newkey=ffffffffffffffffffffff hkeyi,htimi=c9c9c9c9c9c9c9c9c9c9
+  ours: jiffy=ce00 typed=0 scncnt=01 newkey=ffffffffffffffffffffff hkeyi,htimi=c9c9c9c9c9c9c9c9c9c9
+  CAP ref : a5090c01ff1301018f1c0f1c0f1c0fee0000140101bb01018fff400f24df20ee0000150101bb01018fff400f24df20ee00001601014201018fff400f24df20ee00001701004401018fff400f24df20ee0000180101bb01018fff400f24df20ee00001f01004401018fff400f24df20ee0000800101bb01018fff400f24df20ee0000ff01004401018fff400f24df20ee
+  CAP ours: a5090c01ff1301018f8f000f10ffffee00001401010201018f57146824fefaee00001501010201018f57156824fefaee00001601014201018f5716682400fbee00001701004401018f571768249c36ee00001801010201018f57186824fefaee00001f01004401018f571f68249c36ee0000800101020101cf57806824fefaee0000ff01004401018f57ff68249c36ee
+  DIFF (51 unexcused byte(s)):
+  CAP C00A: ref=1C ours=8F
+  CAP C00B: ref=0F ours=00
+  CAP C00C: ref=1C ours=0F
+  CAP C00D: ref=0F ours=10
+  CAP C00E: ref=1C ours=FF
+  CAP C00F: ref=0F ours=FF
+  CAP C016: ref=BB ours=02
+  CAP C01A: ref=FF ours=57
+  CAP C01B: ref=40 ours=14
+  CAP C01C: ref=0F ours=68
+  CAP C01E: ref=DF ours=FE
+  CAP C01F: ref=20 ours=FA
+  CAP C026: ref=BB ours=02
+  CAP C02A: ref=FF ours=57
+  CAP C02B: ref=40 ours=15
+  CAP C02C: ref=0F ours=68
+  CAP C02E: ref=DF ours=FE
+  CAP C02F: ref=20 ours=FA
+  CAP C03A: ref=FF ours=57
+  CAP C03B: ref=40 ours=16
+  CAP C03C: ref=0F ours=68
+  CAP C03E: ref=DF ours=00
+  CAP C03F: ref=20 ours=FB
+  CAP C04A: ref=FF ours=57
+  CAP C04B: ref=40 ours=17
+  CAP C04C: ref=0F ours=68
+  CAP C04E: ref=DF ours=9C
+  CAP C04F: ref=20 ours=36
+  CAP C056: ref=BB ours=02
+  CAP C05A: ref=FF ours=57
+  CAP C05B: ref=40 ours=18
+  CAP C05C: ref=0F ours=68
+  CAP C05E: ref=DF ours=FE
+  CAP C05F: ref=20 ours=FA
+  CAP C06A: ref=FF ours=57
+  CAP C06B: ref=40 ours=1F
+  CAP C06C: ref=0F ours=68
+  CAP C06E: ref=DF ours=9C
+  CAP C06F: ref=20 ours=36
+  CAP C076: ref=BB ours=02
+  CAP C079: ref=8F ours=CF
+  CAP C07A: ref=FF ours=57
+  CAP C07B: ref=40 ours=80
+  CAP C07C: ref=0F ours=68
+  CAP C07E: ref=DF ours=FE
+  CAP C07F: ref=20 ours=FA
+  CAP C08A: ref=FF ours=57
+  CAP C08B: ref=40 ours=FF
+  CAP C08C: ref=0F ours=68
+  CAP C08E: ref=DF ours=9C
+  CAP C08F: ref=20 ours=36
+===== probes/bios/spec/xsubpadg.asm msx2jp: Sony_HB-F900 vs zerobas_CBIOS_MSX2_JP_DISK =====
+  VDP R#1 at the dump: ref 96, ours 96
+  ref : jiffy=8e00 typed=0 scncnt=01 newkey=ffffffffffffffffffffff hkeyi,htimi=c9c9c9c9c9c9c9c9c9c9
+  ours: jiffy=d700 typed=0 scncnt=02 newkey=ffffffffffffffffffffff hkeyi,htimi=c9c9c9c9c9c9c9c9c9c9
+  CAP ref : a5090c01ff1301018f1c0f1c0f1c0fee0000140101bb01018fff400f24df20ee0000150101bb01018fff400f24df20ee00001601014201018fff400f24df20ee00001701004401018fff400f24df20ee0000180101bb01018fff400f24df20ee00001f01004401018fff400f24df20ee0000800101bb01018fff400f24df20ee0000ff01004401018fff400f24df20ee
+  CAP ours: a5090c01ff1301018f8f000f10ffffee00001401010201018f57146824fefaee00001501010201018f57156824fefaee00001601014201018f5716682400fbee00001701004401018f571768249c36ee00001801010201018f57186824fefaee00001f01004401018f571f68249c36ee00008001010201018f57806824fefaee0000ff01004401018f57ff68249c36ee
+  DIFF (50 unexcused byte(s)):
+  CAP C00A: ref=1C ours=8F
+  CAP C00B: ref=0F ours=00
+  CAP C00C: ref=1C ours=0F
+  CAP C00D: ref=0F ours=10
+  CAP C00E: ref=1C ours=FF
+  CAP C00F: ref=0F ours=FF
+  CAP C016: ref=BB ours=02
+  CAP C01A: ref=FF ours=57
+  CAP C01B: ref=40 ours=14
+  CAP C01C: ref=0F ours=68
+  CAP C01E: ref=DF ours=FE
+  CAP C01F: ref=20 ours=FA
+  CAP C026: ref=BB ours=02
+  CAP C02A: ref=FF ours=57
+  CAP C02B: ref=40 ours=15
+  CAP C02C: ref=0F ours=68
+  CAP C02E: ref=DF ours=FE
+  CAP C02F: ref=20 ours=FA
+  CAP C03A: ref=FF ours=57
+  CAP C03B: ref=40 ours=16
+  CAP C03C: ref=0F ours=68
+  CAP C03E: ref=DF ours=00
+  CAP C03F: ref=20 ours=FB
+  CAP C04A: ref=FF ours=57
+  CAP C04B: ref=40 ours=17
+  CAP C04C: ref=0F ours=68
+  CAP C04E: ref=DF ours=9C
+  CAP C04F: ref=20 ours=36
+  CAP C056: ref=BB ours=02
+  CAP C05A: ref=FF ours=57
+  CAP C05B: ref=40 ours=18
+  CAP C05C: ref=0F ours=68
+  CAP C05E: ref=DF ours=FE
+  CAP C05F: ref=20 ours=FA
+  CAP C06A: ref=FF ours=57
+  CAP C06B: ref=40 ours=1F
+  CAP C06C: ref=0F ours=68
+  CAP C06E: ref=DF ours=9C
+  CAP C06F: ref=20 ours=36
+  CAP C076: ref=BB ours=02
+  CAP C07A: ref=FF ours=57
+  CAP C07B: ref=40 ours=80
+  CAP C07C: ref=0F ours=68
+  CAP C07E: ref=DF ours=FE
+  CAP C07F: ref=20 ours=FA
+  CAP C08A: ref=FF ours=57
+  CAP C08B: ref=40 ours=FF
+  CAP C08C: ref=0F ours=68
+  CAP C08E: ref=DF ours=9C
+  CAP C08F: ref=20 ours=36
+===== probes/bios/spec/xsubpadg.asm msx2p: Panasonic_FS-A1WSX vs zerobas_CBIOS_MSX2+_JP_DISK =====
+  VDP R#1 at the dump: ref 96, ours 96
+  ref : jiffy=3800 typed=0 scncnt=01 newkey=ffffffffffffffffffffff hkeyi,htimi=c9c9c9c9c9c9c9c9c9c9
+  ours: jiffy=d700 typed=0 scncnt=02 newkey=ffffffffffffffffffffff hkeyi,htimi=c9c9c9c9c9c9c9c9c9c9
+  CAP ref : a5090c01ff1301018f1c0f1c0f1c0fee0000140101bb01018fff400f24df20ee0000150101bb01018fff400f24df20ee00001601014201018fff400f24df20ee00001701004401018fff400f24df20ee0000180101bb01018fff400f24df20ee00001f01004401018fff400f24df20ee0000800101bb01018fff400f24df20ee0000ff01004401018fff400f24df20ee
+  CAP ours: a5090c01ff1301018f8f000f10ffffee00001401010201018f57146824fefaee00001501010201018f57156824fefaee00001601014201018f5716682400fbee00001701004401018f571768249c36ee00001801010201018f57186824fefaee00001f01004401018f571f68249c36ee00008001010201018f57806824fefaee0000ff01004401018f57ff68249c36ee
+  DIFF (50 unexcused byte(s)):
+  CAP C00A: ref=1C ours=8F
+  CAP C00B: ref=0F ours=00
+  CAP C00C: ref=1C ours=0F
+  CAP C00D: ref=0F ours=10
+  CAP C00E: ref=1C ours=FF
+  CAP C00F: ref=0F ours=FF
+  CAP C016: ref=BB ours=02
+  CAP C01A: ref=FF ours=57
+  CAP C01B: ref=40 ours=14
+  CAP C01C: ref=0F ours=68
+  CAP C01E: ref=DF ours=FE
+  CAP C01F: ref=20 ours=FA
+  CAP C026: ref=BB ours=02
+  CAP C02A: ref=FF ours=57
+  CAP C02B: ref=40 ours=15
+  CAP C02C: ref=0F ours=68
+  CAP C02E: ref=DF ours=FE
+  CAP C02F: ref=20 ours=FA
+  CAP C03A: ref=FF ours=57
+  CAP C03B: ref=40 ours=16
+  CAP C03C: ref=0F ours=68
+  CAP C03E: ref=DF ours=00
+  CAP C03F: ref=20 ours=FB
+  CAP C04A: ref=FF ours=57
+  CAP C04B: ref=40 ours=17
+  CAP C04C: ref=0F ours=68
+  CAP C04E: ref=DF ours=9C
+  CAP C04F: ref=20 ours=36
+  CAP C056: ref=BB ours=02
+  CAP C05A: ref=FF ours=57
+  CAP C05B: ref=40 ours=18
+  CAP C05C: ref=0F ours=68
+  CAP C05E: ref=DF ours=FE
+  CAP C05F: ref=20 ours=FA
+  CAP C06A: ref=FF ours=57
+  CAP C06B: ref=40 ours=1F
+  CAP C06C: ref=0F ours=68
+  CAP C06E: ref=DF ours=9C
+  CAP C06F: ref=20 ours=36
+  CAP C076: ref=BB ours=02
+  CAP C07A: ref=FF ours=57
+  CAP C07B: ref=40 ours=80
+  CAP C07C: ref=0F ours=68
+  CAP C07E: ref=DF ours=FE
+  CAP C07F: ref=20 ours=FA
+  CAP C08A: ref=FF ours=57
+  CAP C08B: ref=40 ours=FF
+  CAP C08C: ref=0F ours=68
+  CAP C08E: ref=DF ours=9C
+  CAP C08F: ref=20 ours=36
+===== biosl: DIVERGENCE =====
+refcache: REFS MODE (references replayed, zerobas measured), 0 REFERENCE reading(s) replayed, 0 reference miss, 3 zerobas reading(s) MEASURED, 0 zerobas replayed
