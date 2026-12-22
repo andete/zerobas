@@ -15,8 +15,7 @@ An entry at sub-ROM $0121, named DELLNO by the MSX Assembly Page's list only; th
 Handbook does not list it. In the text modes it deletes one screen row: the row given in L (counted
 from 1) disappears, the rows below it up to the last text row move up one, and the last text row is
 cleared to spaces. LINTTB moves with the rows, and the byte at $FBCA goes down by one. The cursor is not
-moved. The three references behave the same, except for the interrupt state on return. C-BIOS has no
-routine here: the call returns at once. Shared facts: [the screen-modes page](../concepts/screen-modes.md).
+moved. The three references behave the same, except for the interrupt state on return. Shared facts: [the screen-modes page](../concepts/screen-modes.md).
 
 ## The specification
 

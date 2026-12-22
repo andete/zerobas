@@ -17,7 +17,7 @@ table at the text position **column H, row L** (both counted from 1): VRAM addre
 (L − 1) × the row width + (H − 1) + the left margin LINLEN leaves; the row width is 32 outside
 SCREEN 0, and in SCREEN 0 follows LINLEN (80 above 40, else 40), not the VDP's 40 / 80-column mode. The cursor, the work
 area and every other VRAM byte are left alone. The three references agree on every measured
-output. C-BIOS has no entry here (its sub-ROM holds a bare `RET` at $0129).
+output.
 
 Shared facts — the screen state and NAMBAS / LINLEN: [the screen-modes page](../concepts/screen-modes.md);
 VRAM and R#14: [vdp-and-palette.md](../concepts/vdp-and-palette.md).

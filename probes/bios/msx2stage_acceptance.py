@@ -89,6 +89,14 @@ def verdicts(text: str) -> dict[str, str]:
     return out
 
 
+def block_of(text: str, row: str) -> list[str]:
+    """the lines of one row in one biosl_run output"""
+    for block in re.split(r"^(?====== )", text, flags=re.M):
+        if re.match(rf"===== \S+ {row}: ", block):
+            return block.splitlines()
+    return []
+
+
 def run(probe: str) -> tuple[str, dict[str, str], str]:
     env = dict(os.environ)
     # references come from tests/recorded/ (biosl_run's recorded answers); C-BIOS is measured on every run
@@ -159,9 +167,10 @@ def main() -> int:
         todo = [p for p in todo if p in want]
 
     got: dict[tuple[str, str], str] = {}
-    faults = []
+    faults, outputs = [], {}
     with concurrent.futures.ThreadPoolExecutor(max_workers=a.jobs) as pool:
         for probe, v, out in pool.map(run, todo):
+            outputs[probe] = out
             for row in ONLY_ROWS.get(probe, ROWS):
                 if row in v:
                     got[(probe, row)] = v[row]
@@ -193,6 +202,8 @@ def main() -> int:
         kind = ("FIXED (move it in the pin: --update)" if state == "SAME" else
                 "REGRESSION" if was == "SAME" else "NEW ROW" if was is None else "CHANGED")
         changed.append(f"  {key[0]} {key[1]}: pinned {was}, now {state} -- {kind}")
+        if state != "SAME":
+            changed += ["    | " + ln[:200] for ln in block_of(outputs[key[0]], key[1])[:40]]
     count = {s: sum(1 for v in got.values() if v.split(":")[0] == s) for s in STATES}
     print(f"msx2stage: {len(got)} rows -- " + ", ".join(f"{n} {s}" for s, n in count.items()))
     if faults:

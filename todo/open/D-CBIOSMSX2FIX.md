@@ -131,6 +131,9 @@
       ⚠️ biosl_run gave our MSX2 machines no disk, a rule from before they had a drive. An `@disk` probe there measured nothing.
       ✅ KNJPRT (2026-12-22), a stub until now: measured first in every screen mode, at the edges and for every row of codes, with our own
         test font in all six machines. All 96 cases match on the three rows; the MSX1 ROMs are unchanged.
+      ✅ RAM across a soft reset (2026-12-22): the start-up logo of the MSX2 and MSX2+ builds overwrote $C000-$EA7F, which all five
+        machines measured keep; it puts the RAM back now ([docs/msx2/concepts/start-up-ram.md](../../docs/msx2/concepts/start-up-ram.md)).
+        New probe xramkeep; xf4reset gives a reading now and differs in the boot time only.
       Seen on the way:
       - xsubsc2's differing-byte count moves by up to 12 between runs of one build: its records hold clock-chip memory
         that earlier runs leave behind. The probe should set it first.

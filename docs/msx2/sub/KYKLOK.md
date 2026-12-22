@@ -19,10 +19,7 @@ list it, so no published interface exists). The references **disagree**:
   is set, in which case it clears that bit, leaves KANAST alone and sets R15 bit 7. It reads no key:
   the key matrix, NEWKEY / OLDKEY, CAPST and A do not change the result.
 - On the European NMS 8250 it does **nothing observable**: no register, flag, work-area byte, PSG
-  register or PPI port changes, and interrupts stay off — in all 37 cases, the same as C-BIOS's bare
-  `RET` at this address.
-
-C-BIOS has no entry here (its sub-ROM holds `RET` at $0135).
+  register or PPI port changes, and interrupts stay off — in all 37 cases.
 
 ## The specification
 

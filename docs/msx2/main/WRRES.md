@@ -57,8 +57,8 @@ and after the call):
 C-BIOS's MSX2+ build (the subject) gives the same port value, A, F, registers and interrupt state in every case,
 cases 15-20 included [M]. Its MSX2 builds have no WRRES: C-BIOS's source assembles the $017D jump only for the V9958
 build [A, read in C-BIOS's `src/main.asm`, not run]. (The one byte that differs in every record is the probe's
-slot readout, ($FFFF) -- the machines' slot layouts, not WRRES.) The soft-reset chain gave no C-BIOS reading (see
-[RDRES](RDRES.md)).
+slot readout, ($FFFF) -- the machines' slot layouts, not WRRES.) The soft-reset chain gives the references'
+port values (see [RDRES](RDRES.md)).
 
 ## On the turbo R
 

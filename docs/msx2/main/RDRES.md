@@ -53,9 +53,8 @@ I/O map lists $F4 as reserved [P A6].
 
 C-BIOS's MSX2+ build (the subject) gives the same A, F, registers, port and interrupt state in every case, the
 round trip included [M]. Its MSX2 builds have no RDRES: C-BIOS's source assembles the $017A jump only for the V9958
-build [A, read in C-BIOS's `src/main.asm`, not run]. In the soft-reset chain C-BIOS's builds gave no reading (our
-cartridge's magic in page 3 RAM did not survive, or INIT was not reached again after JP $0000) -- a reset question,
-not RDRES's.
+build [A, read in C-BIOS's `src/main.asm`, not run]. In the soft-reset chain C-BIOS's builds give
+the references' port values at all three boots; only the time to reach the cartridge differs.
 
 ## On the turbo R
 

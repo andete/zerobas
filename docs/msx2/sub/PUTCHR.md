@@ -16,7 +16,7 @@ Handbook does not list it. Despite the name it draws nothing: on the HB-F900 and
 stores the character in A in the keyboard buffer (KEYBUF, $FBF0, 40 bytes) at PUTPNT ($F3F8) and
 advances PUTPNT, wrapping at the buffer's end and not advancing when the buffer is full, so that the
 next CHGET returns the character, as if it had been typed. On the NMS 8250 the call changes nothing
-at all. C-BIOS has no routine here: the call returns at once, which is what the NMS 8250 does.
+at all.
 
 ## The specification
 

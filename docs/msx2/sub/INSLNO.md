@@ -16,7 +16,7 @@ Handbook does not list it. In the text modes it inserts a blank screen row: the 
 (counted from 1) and the rows below it move down one, the last text row's old content is lost, and the
 given row is cleared to spaces. LINTTB moves with the rows, except that the last row's entry becomes
 $FB. The cursor is not moved. The three references behave the same, except for the interrupt state on
-return. C-BIOS has no routine here: the call returns at once. The counterpart is [DELLNO](DELLNO.md).
+return. The counterpart is [DELLNO](DELLNO.md).
 Shared facts: [the screen-modes page](../concepts/screen-modes.md).
 
 ## The specification

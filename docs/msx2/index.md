@@ -91,15 +91,15 @@ INSLNO, PUTVRM, KYKLOK, PUTCHR); the 20 BASIC internals and RESVI are missing to
 | $010D | NRDVRM | sub | MSX2 | implemented | TH App. 1 | [sub/NRDVRM.md](sub/NRDVRM.md) | the handbook calls it RDVRM |
 | $0111 | CHGCLR | sub | MSX2 | implemented | TH App. 1 | [sub/CHGCLR.md](sub/CHGCLR.md) |  |
 | $0115 | CLS | sub | MSX2 | implemented | TH App. 1 | [sub/CLS.md](sub/CLS.md) | the handbook spells it CLSSUB |
-| $0119 | CLRTXT | sub | MSX2 | stub | MAP only | [sub/CLRTXT.md](sub/CLRTXT.md) | C-BIOS: debug message, then CLS |
+| $0119 | CLRTXT | sub | MSX2 | implemented | MAP only | [sub/CLRTXT.md](sub/CLRTXT.md) |  |
 | $011D | DSPFNK | sub | MSX2 | implemented | TH App. 1 | [sub/DSPFNK.md](sub/DSPFNK.md) |  |
-| $0121 | DELLNO | sub | MSX2 | missing | MAP only | [sub/DELLNO.md](sub/DELLNO.md) |  |
-| $0125 | INSLNO | sub | MSX2 | missing | MAP only | [sub/INSLNO.md](sub/INSLNO.md) |  |
-| $0129 | PUTVRM | sub | MSX2 | missing | MAP only | [sub/PUTVRM.md](sub/PUTVRM.md) |  |
+| $0121 | DELLNO | sub | MSX2 | implemented | MAP only | [sub/DELLNO.md](sub/DELLNO.md) |  |
+| $0125 | INSLNO | sub | MSX2 | implemented | MAP only | [sub/INSLNO.md](sub/INSLNO.md) |  |
+| $0129 | PUTVRM | sub | MSX2 | implemented | MAP only | [sub/PUTVRM.md](sub/PUTVRM.md) |  |
 | $012D | WRTVDP | sub | MSX2 | implemented | TH App. 1 | [sub/WRTVDP.md](sub/WRTVDP.md) |  |
 | $0131 | VDPSTA | sub | MSX2 | implemented | TH App. 1 | [sub/VDPSTA.md](sub/VDPSTA.md) |  |
-| $0135 | KYKLOK | sub | MSX2 | missing | MAP only | [sub/KYKLOK.md](sub/KYKLOK.md) |  |
-| $0139 | PUTCHR | sub | MSX2 | missing | MAP only | [sub/PUTCHR.md](sub/PUTCHR.md) |  |
+| $0135 | KYKLOK | sub | MSX2 | implemented | MAP only | [sub/KYKLOK.md](sub/KYKLOK.md) |  |
+| $0139 | PUTCHR | sub | MSX2 | implemented | MAP only | [sub/PUTCHR.md](sub/PUTCHR.md) |  |
 | $013D | SETPAG | sub | MSX2 | implemented | TH App. 1 | [sub/SETPAG.md](sub/SETPAG.md) |  |
 | $0141 | INIPLT | sub | MSX2 | implemented | TH App. 1 | [sub/INIPLT.md](sub/INIPLT.md) |  |
 | $0145 | RSTPLT | sub | MSX2 | implemented | TH App. 1 | [sub/RSTPLT.md](sub/RSTPLT.md) |  |
