@@ -35,3 +35,7 @@
         up to $7FFF. A slower loader: NO, "I'd rather spend time finding a simpler and faster solution instead": the simple collector (550 B) and
         the plain NEXT (330 B) leave the total until such a design is found. Open with him: raising errors at once, one evaluator,
         packed numbers (he asked what the reference does).
+      🧭 **JOOST 2026-12-22, placement**: "placement below 4000 can have strategic advantage for e.g. a disk rom". The disk ROM and our sub-ROM both
+        run in $4000-$7FFF, so only code below $4000 stays callable beside them (the sub-ROM calls main at 122 places today). So the room
+        below goes FIRST to routines those two share with BASIC (numbers, strings, variable lookup), not to what is left over.
+        Limit: under MSX-DOS page 0 is RAM, so this holds only while BASIC runs.

@@ -34,7 +34,7 @@ Each gets its standard boot-sector parameters (the BPB: 512 bytes per sector, 2 
 entries and size) and a FAT that starts with the media byte, $FF, $FF.
 
 On a machine with one drive, a call for the drive that is not in asks for the disk swap first, as
-[DSKIO](DSKIO.md) does. Evidence: [phydrv.out](../../../evidence/phydrv.out).
+[DSKIO](DSKIO.md) does. Evidence: [phydrv.out](https://github.com/andete/zerobas/blob/57da02e4e87e/evidence/phydrv.out).
 
 ## Errors
 

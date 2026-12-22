@@ -42,7 +42,7 @@ counting, where PHYDIO returns HL as entered. Interrupts are off after the call.
 
 On a machine with one drive, A: and B: are two disks in the same drive. A call for the one the drive does not hold
 prints "Insert diskette for drive B:" and "and strike a key when ready", waits for a key typed from then on, and
-carries on; the same drive again is silent. Evidence: [phydrv.out](https://github.com/andete/zerobas/blob/e8fc197b0be7/evidence/phydrv.out),
+carries on; the same drive again is silent. Evidence: [phydrv.out](https://github.com/andete/zerobas/blob/57da02e4e87e/evidence/phydrv.out),
 [AE_xdrvb.out](https://github.com/andete/zerobas/blob/e8fc197b0be7/evidence/AE_xdrvb.out).
 
 ## Errors
