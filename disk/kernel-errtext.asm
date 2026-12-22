@@ -206,16 +206,16 @@ hkd_ds:
                 ld      a, (hl)
                 ret
 ; hkd_drv -- E = the drive (D = 0) into DK_FCB_DRV; else Illegal function call (not a byte) or Bad drive name
-; (3 and up), as on the CF-3300 for DSKF, DSKI$ and DSKO$. Out A = the drive.
+; (one the machine does not have), as on the CF-3300 for DSKF, DSKI$ and DSKO$. Out A = the drive.
 hkd_drv:
                 ld      a, d
                 or      a
                 ld      a, 5                ; (flags kept) not a byte: Illegal function call
                 jr      nz, hkd_raise
-                ld      a, e
-                cp      3                   ; 2 is B:, the swap prompt
+                ld      a, (DRVCNT)
+                cp      e                   ; (2 is B:, the swap prompt; 1 drive with CTRL held at power-on)
                 ld      a, 62               ; Bad drive name
-                jr      nc, hkd_raise
+                jr      c, hkd_raise
                 ld      a, e
                 ld      (DK_FCB_DRV), a
                 ret

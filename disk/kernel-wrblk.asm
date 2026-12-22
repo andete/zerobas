@@ -605,7 +605,6 @@ fw_io:
                 ld      sp, hl
 fren_ioerr:
                 call    fren_miss           ; clr_f306, Cy = 1 (A $FF, overwritten)
-hkc_io:                                     ; also hk_copy's mount / full / I-O status
                 ld      a, 2                ; generic FDC I/O error (fdc_read_data convention)
                 ret
 
