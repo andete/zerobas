@@ -80,6 +80,9 @@
       ✅ INIPLT, RSTPLT, GETPLT, SETPLT, CHGMDP (2026-12-22): SCREEN 0 at 40 columns used the 80-column palette table;
         GETPLT's second VRAM read came too soon and could return the first byte; numbers from $80 up wrapped. New probe
         xplt2, 113 cases, SAME on all three rows ([evidence/AE_xplt2_msx2.out](../../evidence/AE_xplt2_msx2.out)).
+      ✅ DELLNO and INSLNO (2026-12-22), missing until now, and the main ROM's EOL they end in: with H past the row's end EOL
+        cleared far too much, and in SCREEN 5-8 it followed ACPAGE. New probe xdlnm, 117 cases, SAME on all three rows
+        ([evidence/AE_xdlnm_msx2.out](../../evidence/AE_xdlnm_msx2.out)).
       ⚠️ A VRAM checksum that only rotates and adds cannot see which byte fills a long run. Mix the address in, as xclrspr and
         xsubini do now.
       Seen on the way:

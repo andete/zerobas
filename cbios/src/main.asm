@@ -3496,17 +3496,48 @@ calbas:
         IF MODEL_MSX != MODEL_MSX1
 ;--------------------------------
 ; $0168 EOL
-; Function : Deletes to the end of the line
+; Function : Deletes to the end of the line: spaces from the cell at (H, L) to
+;            the end of the text window, one cell if H is past it
 ; Input    : H  - x-coordinate of cursor
 ;            L  - y-coordinate of cursor
-; Registers: All
+; Output   : A = LINLEN, H = the column after the last cell cleared,
+;            DE = the first cell's offset from NAMBAS
+; Registers: AF, DE, H
+; Remark   : Writes to the first 16 KB of VRAM, also with ACPAGE not 0.
 eol:
+                push    bc
                 ld      de,(CSRY)
                 push    de
                 ld      (CSRY),hl
-                call    chput_esc_k ; clear till EOL
+                push    hl
+                ld      d,0
+                ld      e,l
+                ld      hl,LINTTB-1
+                add     hl,de
+                ld      (hl),$AF        ; a blanked row: not linked
+                call    curs2hl
+                pop     bc              ; B = column, C = row
                 pop     de
                 ld      (CSRY),de
+                call    setwrt
+                ld      e,c
+eol_loop:
+                ld      a,$20
+                out     (VDP_DATA),a
+                inc     b
+                ld      a,(LINLEN)
+                cp      b
+                jr      nc,eol_loop
+                push    af
+                ld      a,e
+                ld      de,(NAMBAS)
+                or      a
+                sbc     hl,de
+                ex      de,hl
+                ld      h,b
+                ld      l,a
+                pop     af
+                pop     bc
                 ret
         ENDIF
 

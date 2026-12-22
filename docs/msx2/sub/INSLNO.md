@@ -29,7 +29,7 @@ machine is named.
 
 **last** is the last text row, counted from 0: **CRTCNT − 1 + CNSDFG**, as a byte — CRTCNT − 1 with the key line
 off (CNSDFG 0), CRTCNT − 2 with it on (CNSDFG $FF) [M xsubdln 17, 25, 32], and CRTCNT with CNSDFG $01 (old row 23
-moves to row 24) [M xsubdln4 21]; not "CRTCNT − 2 for any non-zero CNSDFG". Only $00, $01 and $FF were measured.
+moves to row 24) [M xsubdln4 21]; not "CRTCNT − 2 for any non-zero CNSDFG". Round 5 has $02 and $80 too.
 
 **Interface.**
 - Not published: the handbook's sub-ROM listing goes from DSPFNK ($011D) to WRTVDP ($012D) [P App. 1, SUB-ROM].
@@ -61,9 +61,8 @@ moves to row 24) [M xsubdln4 21]; not "CRTCNT − 2 for any non-zero CNSDFG". On
 - **L > last + 1, unsigned** (L 25, 26, 128 and 255 at CRTCNT 24, L 21 and 22 at CRTCNT 20, L 24 with the key line
   on): nothing changes — VRAM, LINTTB and $FBCA as found [M xsubdln 24; xsubdln3 7-10; xsubdln4 18-20]. The test is
   on L itself, not on L − 1: L 0 is not early (below).
-- **L 0:** rows 1 .. last := the old rows 0 .. last − 1, and row 0 is NOT cleared (it keeps its old content, so
-  rows 0 and 1 are the same); DE comes back $27D8 = 255 × 40, the clear aimed at row 255, outside the 27 rows read
-  [M xsubdln3 11]. What it wrote there is not measured.
+- **L 0:** rows 1 .. last := the old rows 0 .. last − 1, and row 0 is NOT cleared (it gets row 255: round 5); DE comes back $27D8 = 255 × 40, the clear aimed at row 255, outside the 27 rows read
+  [M xsubdln3 11].
 - **The text window only:** with LINLEN below the screen width, only LINLEN cells of each row move or are
   cleared, from column ⌊(W − LINLEN + 1) / 2⌋; the columns outside keep their old content. Measured: LINLEN 37 →
   columns 2-38, LINLEN 30 → columns 5-34, SCREEN 1 LINLEN 29 → columns 2-30 [M xsubdln2 17, 18, 19]. At width 80 and
@@ -95,12 +94,22 @@ moves to row 24) [M xsubdln4 21]; not "CRTCNT − 2 for any non-zero CNSDFG". On
 - **Not changed:** CSRX, CSRY, CNSDFG, CRTCNT, LINLEN, SCRMOD; the key-line row (row 23 with CNSDFG $FF) is not
   redrawn [M xsubdln 17-33].
 
+**Round 5** [M] (2026-12-22, 117 cases over DELLNO, INSLNO and EOL with all 128 KB of VRAM checked,
+[xdlnm.asm](../../../probes/bios/spec/xdlnm.asm),
+[evidence/AE_xdlnm_msx2_decoded.out](../../../evidence/AE_xdlnm_msx2_decoded.out); all three references agree, but for the interrupt state above):
+
+- SCREEN 2 to 8 follow the text-mode rules, with a row width of 32 and LINLEN as it stands.
+- **The active page:** the rows are copied in the page ACPAGE names, at the full NAMBAS (past $4000 and $8000 too). The
+  blank row is written by EOL, always in the first 16 KB of VRAM: with ACPAGE not 0 the row that should be blank in the
+  active page keeps its old cells.
+- last = CRTCNT - 1 + CNSDFG holds for CNSDFG $02 and $80 and for CRTCNT 26 too; LINTTB is then moved past its end, over
+  $FBCA and on.
+- L 0 copies row 255 (offset 255 x W) to row 0 and $FBB1 to LINTTB[0], then blanks row 255 and sets $FBB1 to $AF. Round 3
+  read row 0 as kept: the two rows held the same bytes there.
+
 ## Differences from the reference
 
-C-BIOS's MSX2 / MSX2+ builds (the subject) have no routine at $0125: the address holds the RET filler of C-BIOS's
-`sub.asm`, and the call returns at once — nothing moves or is cleared, LINTTB stays as found, every register comes
-back as it went in (IX $0125), and the interrupt state is kept (off when entered with DI) [M xsubdln 17-33;
-xsubdln2 10-19; xsubdln3 6-11; xsubdln4 16-31].
+None known: C-BIOS agrees on every case of the last round, on all three machines, registers included.
 
 ## On the turbo R
 
@@ -108,9 +117,6 @@ Measured 2026-11-23 (D-TRSPEC) on the FS-A1GT / FS-A1ST: every byte a case write
 
 ## Open (not measured)
 
-- The graphic and bitmap modes (SCREEN 2-8).
-- CNSDFG values other than $00 / $01 / $FF; CRTCNT above 24.
-- The VRAM L 0 writes at offset $27D8.
 - Whether the moved rows are copied cell by cell from the row above at every LINLEN (only rows 4, 5 and 23 are
   dumped in full, at LINLEN 37, 30 and 29).
 - The FS-A1WSX's interrupt state after an insert (EXTROM's handling or the routine's).
@@ -123,4 +129,4 @@ the MSX1 [screen editor](../../concepts/screen-editor.md) and [CHPUT](../../bios
 
 ## Tests that cover it
 
-none yet
+`make msx2stage-acceptance` (xsubdln, xsubdln2, xsubdln3, xsubdln4, xdlnm).

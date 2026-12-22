@@ -28,8 +28,8 @@ machine is named.
 
 Below, **last** is the last text row, counted from 0: **CRTCNT − 1 + CNSDFG**, as a byte — CRTCNT − 1 with the key
 line off (CNSDFG 0), CRTCNT − 2 with it on (CNSDFG $FF) [M xsubdln 0, 8, 15], and CRTCNT with CNSDFG $01 (row 24 is
-the one cleared at CRTCNT 24) [M xsubdln4 5]. So the rule is not "CRTCNT − 2 for any non-zero CNSDFG". Only $00,
-$01 and $FF were measured.
+the one cleared at CRTCNT 24) [M xsubdln4 5]. So the rule is not "CRTCNT − 2 for any non-zero CNSDFG". Round 5 has
+$02 and $80 too.
 
 **Interface.**
 - Not published: the handbook's sub-ROM listing goes from DSPFNK ($011D) to WRTVDP ($012D) [P App. 1, SUB-ROM].
@@ -96,12 +96,21 @@ $01 and $FF were measured.
 - **Not changed:** CSRX, CSRY, CNSDFG, CRTCNT, LINLEN, SCRMOD; the key-line row (row 23 with CNSDFG $FF) is not
   redrawn [M xsubdln 0-16].
 
+**Round 5** [M] (2026-12-22, 117 cases over DELLNO, INSLNO and EOL with all 128 KB of VRAM checked,
+[xdlnm.asm](../../../probes/bios/spec/xdlnm.asm),
+[evidence/AE_xdlnm_msx2_decoded.out](../../../evidence/AE_xdlnm_msx2_decoded.out); all three references agree, but for the interrupt state above):
+
+- SCREEN 2 to 8 follow the text-mode rules, with a row width of 32 and LINLEN as it stands.
+- **The active page:** the rows are copied in the page ACPAGE names, at the full NAMBAS (past $4000 and $8000 too). The
+  blank row is written by EOL, always in the first 16 KB of VRAM: with ACPAGE not 0 the row that should be blank in the
+  active page keeps its old cells.
+- last = CRTCNT - 1 + CNSDFG holds for CNSDFG $02 and $80 and for CRTCNT 26 too; LINTTB is then moved past its end, over
+  $FBCA and on.
+- L 0 copies row 0 to row 255 (offset 255 x W) and LINTTB[0] to $FBB1, then does what L 1 does.
+
 ## Differences from the reference
 
-C-BIOS's MSX2 / MSX2+ builds (the subject) have no routine at $0121: the address holds the RET filler of C-BIOS's
-`sub.asm`, and the call returns at once — nothing moves or is cleared, LINTTB and $FBCA stay as found, every
-register comes back as it went in (IX $0121), and the interrupt state is kept (off when entered with DI) [M xsubdln
-0-16; xsubdln2 0-9; xsubdln3 0-5; xsubdln4 0-15].
+None known: C-BIOS agrees on every case of the last round, on all three machines, registers included.
 
 ## On the turbo R
 
@@ -109,9 +118,7 @@ Measured 2026-11-23 (D-TRSPEC) on the FS-A1GT / FS-A1ST: every byte a case write
 
 ## Open (not measured)
 
-- The graphic and bitmap modes (SCREEN 2-8): EOL and CLRTXT write text-mode cells there; DELLNO is not measured.
-- CNSDFG values other than $00 / $01 / $FF; CRTCNT above 24 (a 26.5-row R#9 screen).
-- What L 0 does past the checked rows, and what the early return's A is used for.
+- What the early return's A is used for.
 - Whether the moved rows are copied cell by cell from the row below at every LINLEN (the full-row check reads whole
   rows; only rows 4, 5 and 23 are dumped in full, at LINLEN 37, 30 and 29).
 - The FS-A1WSX's interrupt state: why the delete path ends with interrupts off there (EXTROM's own handling, or the
@@ -125,4 +132,4 @@ the MSX1 [screen editor](../../concepts/screen-editor.md) and [CHPUT](../../bios
 
 ## Tests that cover it
 
-none yet
+`make msx2stage-acceptance` (xsubdln, xsubdln2, xsubdln3, xsubdln4, xdlnm).

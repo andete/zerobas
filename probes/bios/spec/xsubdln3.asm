@@ -27,7 +27,7 @@
 ; CLEAN-ROOM: 100% own code; published BIOS entries and work-area cells, the VDP's published ports.
 ;
 ; @cap C000
-; @caplen 2000
+; @caplen F02
 ; @timeout 300
 
 CHGMOD  equ     $005F

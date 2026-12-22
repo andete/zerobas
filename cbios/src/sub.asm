@@ -312,8 +312,15 @@ MODEL_MSX:      equ     MODEL_SUBROM
                 ds      $011D - $,$C9
                 ei
                 jp      dspfnk
+
 ; $0121 DELLNO
+                ds      $0121 - $,$C9
+                jp      dellno
+
 ; $0125 INSLNO
+                ds      $0125 - $,$C9
+                jp      inslno
+
 ; $0129 PUTVRM
 
 ; $012D WRTVDP Write to VDP register.
@@ -1433,6 +1440,242 @@ clrtxt_on:
 clrtxt_end:
                 ld      a,0
                 and     a
+                ret
+
+;-------------------------------------
+; $0121 DELLNO
+; Function : Deletes a screen row: the rows below it move up, the bottom text
+;            row becomes blank. LINTTB moves along and FSTPOS goes down by one.
+; Input    : L - the row, counted from 1
+; Output   : As EOL for the bottom text row. With L below that row nothing is
+;            done and A = the bottom text row - L, C-flag set.
+; Registers: AF, BC, DE, HL, IX
+; Remark   : The bottom text row is CRTCNT + CNSDFG. Rows are copied in the
+;            active page; EOL blanks its row in the first 16 KB of VRAM.
+;            Interrupts are on afterwards, but on an MSX2+ as they were when
+;            a row was cleared.
+dellno:
+                call    line_count
+                jr      c,line_none
+                ld      e,a             ; the rows to move
+                call    line_exit
+                ld      a,e
+                or      a
+                jr      z,line_clear
+                push    hl
+                ld      h,0
+                ld      bc,LINTTB-1
+                add     hl,bc
+                ld      c,e
+                ld      b,0
+                ld      d,h
+                ld      e,l             ; DE = the row's entry in LINTTB
+                inc     hl
+                ldir
+                ld      hl,FSTPOS
+                dec     (hl)
+                pop     hl
+                ld      b,a
+                dec     l               ; rows from 0
+dellno_loop:
+                ld      e,l
+                inc     l
+                ld      d,l
+                call    line_copy
+                djnz    dellno_loop
+                inc     l
+line_moved:
+                ld      c,VDP_DATA      ; BC = $0098, as the MSX2s return it
+; Blanks row L with the main ROM's EOL.
+line_clear:
+                ld      h,1
+                push    iy
+                ld      iy,(EXPTBL-1)
+                ld      ix,$0168        ; EOL in the main ROM
+                call    calslt
+                pop     iy
+line_none:
+                ei
+                ret
+
+;-------------------------------------
+; $0125 INSLNO
+; Function : Inserts a blank screen row: the row and those below it move down,
+;            the bottom text row is lost. LINTTB moves along.
+; Input    : L - the row, counted from 1
+; Output   : As EOL for row L. With L below the bottom text row nothing is
+;            done and A = the bottom text row - L, H = the bottom text row,
+;            C-flag set.
+; Registers: AF, BC, DE, HL, IX
+; Remark   : As DELLNO's.
+inslno:
+                call    line_count
+                add     a,l             ; A = the bottom text row again
+                ld      h,a
+                sub     l
+                jr      c,line_none
+                ld      e,a             ; the rows to move
+                call    line_exit
+                ld      a,e
+                or      a
+                jr      z,line_clear
+                push    hl
+                ld      l,h
+                ld      h,0
+                ld      bc,LINTTB-1
+                add     hl,bc
+                push    hl
+                ld      c,e
+                ld      b,0
+                ld      d,h
+                ld      e,l             ; DE = the bottom text row's entry
+                dec     hl
+                lddr
+                pop     hl
+                ld      (hl),h          ; its line ends there: $FB
+                pop     hl
+                ld      b,a
+                push    hl
+                ld      l,h
+                dec     l               ; rows from 0
+inslno_loop:
+                ld      e,l
+                dec     l
+                ld      d,l
+                call    line_copy
+                djnz    inslno_loop
+                pop     hl
+                jr      line_moved
+
+; Output   : A = the rows below row L in the text area, C-flag: L is not in it
+; Changes  : AF
+line_count:
+                push    bc
+                ld      a,(CNSDFG)
+                ld      b,a
+                ld      a,(CRTCNT)
+                add     a,b
+                pop     bc
+                sub     l
+                ret
+
+; On an MSX2+ entered with interrupts off: makes the caller end with them off.
+; Changes  : AF, D, IX
+line_exit:
+                pop     ix
+                ld      a,i             ; P/V: interrupts on
+                jp      pe,line_exit_done
+                ld      a,i             ; again: an NMOS Z80 reads P/V 0 when
+                jp      pe,line_exit_done ; an interrupt comes during LD A,I
+                call    is_msx2plus
+                jr      nz,line_exit_done
+                push    hl
+                ld      hl,line_di
+                ex      (sp),hl         ; returned to after the caller's RET
+line_exit_done:
+                jp      (ix)
+line_di:
+                di
+                ret
+
+; Copies the text window of row D to row E (from 0), in the active page.
+; Changes  : AF, DE
+line_copy:
+                push    hl
+                push    bc
+                push    de
+                ld      a,d
+                call    line_addr
+                pop     de
+                push    hl
+                ld      a,e
+                call    line_addr
+                ex      de,hl           ; DE = to
+                pop     hl              ; HL = from
+                ld      a,(LINLEN)
+line_copy_part:
+                ld      b,40            ; LINWRK's size
+                cp      b
+                jr      nc,line_copy_size
+                ld      b,a
+line_copy_size:
+                sub     b
+                push    af              ; the cells after this part
+                push    de
+                push    hl
+                call    nsetrd
+                ld      c,VDP_DATA
+                ld      hl,LINWRK
+                push    hl
+                push    bc
+                ex      (sp),hl         ; time for the VDP
+                ex      (sp),hl
+line_copy_in:
+                ini
+                jp      nz,line_copy_in
+                pop     bc
+                ex      de,hl
+                call    nsetwr
+                pop     de              ; LINWRK
+                ex      de,hl
+line_copy_out:
+                outi
+                jp      nz,line_copy_out
+                ld      a,l
+                sub     LINWRK % 256
+                ld      c,a             ; BC = the part's size
+                pop     hl
+                pop     de
+                add     hl,bc
+                ex      de,hl
+                add     hl,bc
+                ex      de,hl
+                pop     af
+                jr      nz,line_copy_part
+                pop     bc
+                pop     hl
+                ret
+
+; Input    : A = a row, from 0
+; Output   : HL = the VRAM address of the text window's first cell in it
+; Changes  : AF, BC
+line_addr:
+                ld      bc,32
+                ld      l,a
+                ld      a,(SCRMOD)
+                or      a
+                jr      nz,line_addr_width
+                ld      c,40
+                ld      a,(LINLEN)
+                cp      41
+                jr      c,line_addr_width
+                ld      c,80
+line_addr_width:
+                ld      a,(LINLEN)
+                neg
+                add     a,c
+                inc     a
+                srl     a               ; the left margin, rounded up
+                push    de
+                ld      e,a
+                ld      d,b
+                ld      a,l
+                ld      hl,(NAMBAS)
+                add     hl,de
+                ex      de,hl
+                ld      l,c
+                ld      h,b
+                ld      b,8             ; HL = DE + A * HL
+                ex      de,hl
+line_addr_mult:
+                rrca
+                jr      nc,line_addr_skip
+                add     hl,de
+line_addr_skip:
+                sla     e
+                rl      d
+                djnz    line_addr_mult
+                pop     de
                 ret
 
 ;-------------------------------------

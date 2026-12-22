@@ -61,15 +61,18 @@ pattern, puts the cursor at (20, 10), CRTCNT 24, LINTTB[i] := $C0 + i; identical
   change").
 - **Interrupts are ON on return**, entered with interrupts off or on [M 0-30].
 
+**Round 3** [M] (2026-12-22, 117 cases over DELLNO, INSLNO and EOL with all 128 KB of VRAM checked,
+[xdlnm.asm](../../../probes/bios/spec/xdlnm.asm),
+[evidence/AE_xdlnm_msx2_decoded.out](../../../evidence/AE_xdlnm_msx2_decoded.out); all three references agree):
+
+- SCREEN 3, 4, 6 and 7 follow the same rule as SCREEN 2, 5 and 8.
+- **Always the first 16 KB of VRAM:** ACPAGE does not count, and the address wraps at $4000 (NAMBAS $7F00 in SCREEN 5
+  writes from $3F82).
+- L 0 does write at row 255, offset 255 x W + margin.
+
 ## Differences from the reference
 
-C-BIOS's MSX2 / MSX2+ builds (the subject):
-- **H past the row's end:** H 41 at width 40 -- C-BIOS clears the whole checked span, all 1080 cells of rows 0-26;
-  H 42 -- 255 cells from row 3 column 1; the references clear one cell in both [M 7, 29]. (H 0 and H 255 match.)
-- Registers on return differ (A $20, F $43, BC $0000, DE = CSRX / CSRY, HL = the first cell's address), which the
-  published "all registers change" allows [M 0-30].
-- Everything else above matches, including the graphic-mode offsets, the odd margins and the $FBB1 / $FBCA writes for
-  L 0 / L 25 [M 0-30].
+None known: C-BIOS agrees on every case of the last round, on all three machines, registers included.
 
 ## On the turbo R
 
@@ -77,10 +80,7 @@ Measured 2026-11-23 (D-TRSPEC) on the FS-A1GT / FS-A1ST: every byte a case write
 
 ## Open (not measured)
 
-- SCREEN 3, 4, 6, 7 (W = 32 and the base there are [A] from SCREEN 2 / 5 / 8); other H / L in graphic modes (one H, L
-  per LINLEN measured).
 - EL-13: the cursor shown (CSRSW) at the cleared position.
-- Whether L 0 really writes at offset $27DC (only DE says so: it is past the probe's span).
 - Stack depth and time.
 
 ## Related pages
@@ -90,4 +90,4 @@ Measured 2026-11-23 (D-TRSPEC) on the FS-A1GT / FS-A1ST: every byte a case write
 
 ## Tests that cover it
 
-None yet.
+`make msx2stage-acceptance` (xeol, xdlnm).
