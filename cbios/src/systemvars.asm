@@ -1156,7 +1156,7 @@ RG8SAV:         equ     $FFE7
 ; ----------------------
 
 ; FFF7: slot address of main-rom
-;?????:         equ     $FFF7
+MAINSLOT:       equ     $FFF7
 
 ; ------------------
 ; storage of VDP25-27

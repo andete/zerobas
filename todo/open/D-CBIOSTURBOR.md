@@ -31,6 +31,9 @@
         slot 0 expanded); a disk starts on the Z80. Fray's first screens are then the FS-A1GT's, and Seed of Dragon plays.
         Illusion City runs to its sound menu, but shows blocks for letters: the machine has no kanji font ROM, and the repo has
         no font to put there.
-      ⏭ LEFT: CALSLT into page 0 of 0-1, 0-2 or 0-3 (cbios/src/slot.asm's TODO; no program here needs it).
+      ✅ PART 5 2026-12-22: xwv read byte by byte. The start-up now writes the main ROM's slot, $80, to $FFF7, as the FS-A1GT does; the
+        rest of xwv is power-on cells and the tick a case falls on.
+      ⏭ LEFT: 24 of the 91 probes still have bytes that are wrong on the turbo R row and right on the MSX2+ row; not read one by one
+        yet (xsubbox2, xsubscan2, xsubkyk*, xsubpad*, xva16 first). CALSLT into page 0 of 0-1, 0-2 or 0-3 (cbios/src/slot.asm's TODO; no program here needs it).
         Whether the ROM's copy in RAM for DRAM mode is worth a machine with the turbo R's own memory chip (nothing a program
         reads shows it but the 64 KB that refuse writes). The recording rate has its own item, D-PCMRECRATE.

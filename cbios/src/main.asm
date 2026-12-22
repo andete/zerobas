@@ -1020,11 +1020,10 @@ chkram_done:
                 ld      sp,hl
 
                 call    init_ram
-        IF MODEL_MSX = MODEL_MSXTR
-                call    cpu_init
-        ENDIF
-
                 call    check_expanded
+        IF MODEL_MSX = MODEL_MSXTR
+                call    cpu_init        ; (reads EXPTBL)
+        ENDIF
         IF VDP != TMS99X8
                 call    chksubpos
         ENDIF

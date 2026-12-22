@@ -87,11 +87,11 @@ xknj2 msx2p SAME
 xmode msx2eu DIFFERS:90
 xmode msx2jp DIFFERS:168
 xmode msx2p DIFFERS:78
-xmode msxtr DIFFERS:104
+xmode msxtr DIFFERS:78
 xmode2 msx2eu DIFFERS:531
 xmode2 msx2jp DIFFERS:645
 xmode2 msx2p DIFFERS:529
-xmode2 msxtr DIFFERS:592
+xmode2 msxtr DIFFERS:559
 xmscan msx2eu SAME
 xmscan msx2jp SAME
 xmscan msx2p SAME
@@ -155,7 +155,7 @@ xsubbox msxtr DIFFERS:6
 xsubbox2 msx2eu DIFFERS:269
 xsubbox2 msx2jp DIFFERS:282
 xsubbox2 msx2p DIFFERS:120
-xsubbox2 msxtr DIFFERS:111
+xsubbox2 msxtr DIFFERS:130
 xsubbox3 msx2eu SAME
 xsubbox3 msx2jp SAME
 xsubbox3 msx2p SAME
@@ -327,7 +327,7 @@ xsubscan msxtr SAME
 xsubscan2 msx2eu DIFFERS:828
 xsubscan2 msx2jp DIFFERS:843
 xsubscan2 msx2p DIFFERS:828
-xsubscan2 msxtr DIFFERS:847
+xsubscan2 msxtr DIFFERS:844
 xsubscan3 msx2eu SAME
 xsubscan3 msx2jp SAME
 xsubscan3 msx2p SAME
@@ -339,7 +339,7 @@ xsubscr msxtr DIFFERS
 xsubset msx2eu DIFFERS:1491
 xsubset msx2jp DIFFERS:1452
 xsubset msx2p DIFFERS:1498
-xsubset msxtr DIFFERS:1502
+xsubset msxtr DIFFERS:1503
 xsubsm msx2eu SAME
 xsubsm msx2jp SAME
 xsubsm msx2p SAME
@@ -359,7 +359,7 @@ xva14 msxtr DIFFERS:88
 xva16 msx2eu DIFFERS:311
 xva16 msx2jp DIFFERS:252
 xva16 msx2p DIFFERS:1255
-xva16 msxtr DIFFERS:1479
+xva16 msxtr DIFFERS:805
 xva2 msx2eu DIFFERS:6
 xva2 msx2jp DIFFERS:5
 xva2 msx2p DIFFERS:11
@@ -371,7 +371,7 @@ xva3 msxtr DIFFERS:391
 xwv msx2eu DIFFERS:529
 xwv msx2jp DIFFERS:554
 xwv msx2p DIFFERS:585
-xwv msxtr DIFFERS:963
+xwv msxtr DIFFERS:920
 xwv2 msx2eu SAME
 xwv2 msx2jp SAME
 xwv2 msx2p SAME

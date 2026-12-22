@@ -1,6 +1,6 @@
 - [ ] **D-DISKCLOCK — The disk ROM does not use the MSX2 clock chip**
       🎚️ TIER 3 — filed 2026-12-22, seen while testing the BLT disk calls.
-      🔭 **SCOUT-THEN-ASK** — the disk ROM is the hard budget (93 B free): measure what it costs, then ask Joost.
+      🤖 **AUTONOMOUS** — Joost 2026-12-22 chose the full chip test, in the one shared disk ROM; the room (about 125 B) is to be found first.
       On our MSX2 and MSX2+ machines the disk ROM asks the date at start-up, and GDATE and GTIME do not follow the clock. The three
       MSX2 references never ask. They give the clock chip's date and time in GDATE and GTIME, and in the files they write
       (docs/bdos/SYSTEM.md, "With a clock chip"). The CF-3300, our MSX1 reference, has no clock chip and asks.
@@ -19,3 +19,5 @@
         the room is found or MSX2 disk support is wanted. The full chip test is the more faithful form.
         - Third form: clock support only in the disk ROM built for the MSX2 and later machines, so the MSX1 one keeps its room; that build
           is still about 125 B short (217 B against 93 free), and there are two disk ROMs to test.
+      🧭 **JOOST 2026-12-22:** "option A is the only good one indeed": test for the chip as the reference disk ROMs do, one disk ROM for
+        every machine. If the room cannot be found without losing something, ask first.
