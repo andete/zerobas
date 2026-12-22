@@ -118,7 +118,8 @@
         references in every case ([evidence/AE_xsubscr_c.out](../../evidence/AE_xsubscr_c.out),
         [evidence/AE_xsubpmt_c.out](../../evidence/AE_xsubpmt_c.out)). The start-up also sets VDP registers 20-22 (colour burst): a
         `ret` in front of that code had kept it from running.
-        Still to do: apply the settings at start-up.
+      ✅ The start-up applies the clock chip's settings (2026-12-22), at the moments measured on all three references: the screen adjust
+        before the cartridges, the rest after them ([evidence/AE_xbootset_msx2.out](../../evidence/AE_xbootset_msx2.out)).
       Seen on the way:
       - xsubsc2's differing-byte count moves by up to 12 between runs of one build: its records hold clock-chip memory
         that earlier runs leave behind. The probe should set it first.

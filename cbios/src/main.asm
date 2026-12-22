@@ -1085,10 +1085,28 @@ vramsize_done:
                 ld      (FORCLR),a
                 ld      a,29
                 ld      (LINL32),a
+        IF VDP != TMS99X8
+                ld      a,1
+                ld      (CLIKSW),a
+                ld      a,14
+                ld      (CLMLST),a
+        IF LOCALE_BASIC = LOCAL_BASIC_JP
+                ld      a,39
+                ld      (LINL40),a
+        ENDIF
+        ENDIF
                 call    init32
         IF VDP != TMS99X8
                 ld      ix,$0141 ; call INIPLT
                 call    extrom
+                call    clock_adjust
+        ENDIF
+
+        IF VDP != TMS99X8
+                ; The clock chip's other settings apply after the cartridges:
+                ; their INIT finds SCREEN 1 in the default colours.
+                call    search_roms
+                call    clock_screen
         ENDIF
 
         IF BANNER_IN_LOGO
@@ -1103,7 +1121,9 @@ vramsize_done:
                 call    prn_text
         ENDIF
 
+        IF VDP = TMS99X8
                 call    search_roms
+        ENDIF
                 call    H_STKE
                 call    run_basic_roms
 
@@ -3671,6 +3691,43 @@ init_clock_lp:
 init_clock_next:
                 djnz    init_clock_lp
                 ret
+
+; R#18 from the clock chip: adjust Y in the high nibble, X in the low one.
+clock_adjust:
+                ld      a,$0F           ; the copy of the palette pointer as the
+                ld      (RG8SAV+16-8),a ; palette's set-up leaves it
+                ld      c,$22
+                call    clock_read
+                rlca
+                rlca
+                rlca
+                rlca
+                ld      b,a
+                push    bc
+                ld      c,$21
+                call    clock_read
+                pop     bc
+                or      b
+                ld      b,a
+                ld      c,18
+                jp      wrtvdp
+
+; The clock chip's settings: screen, colours, key click, printer, cassette and
+; the function key line.
+clock_screen:
+                ld      ix,$0185        ; SDFSCR
+                call    extrom
+                ei
+                ld      c,$29
+                call    clock_read
+                rra
+                ret     nc
+                jp      dspfnk
+
+; Reads register C (block * 16 + register) of the clock chip's memory into A.
+clock_read:
+                ld      ix,$01F5        ; REDCLK
+                jp      extrom
 
 ; The ID, adjust X and Y, mode, width (low, high), foreground, background,
 ; border, switches (key line and click on), beep, title colour, and one more.

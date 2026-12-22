@@ -102,9 +102,16 @@ Case numbers `[M xsubscr n]` are the probe's case table (`cases` in the probe, `
 So SDFSCR on a fresh machine gives SCREEN 1 width 29 on the two Japanese machines and SCREEN 0 width 37 on the
 NMS 8250 [M xsubscr 0]. **The start-up writes them** [M] ([xclkboot_run.py](../../../evidence/xclkboot_run.py),
 [evidence/AE_xclkboot_msx2.out](../../../evidence/AE_xclkboot_msx2.out)): when register 0 is anything but $A (0, 5 and $F measured)
-all of block 2 gets the values above and block 3 becomes 0. With ID $A nothing is written, whatever block 3 holds, and the settings
-apply: mode, width, colours, key click and the screen adjust (R#18). The same on all three references; C-BIOS writes the same
-values at start-up, but does not apply the settings yet.
+all of block 2 gets the values above and block 3 becomes 0. With ID $A nothing is written, whatever block 3 holds.
+
+**When the start-up applies them** ([xbootset_run.py](../../../evidence/xbootset_run.py),
+[evidence/AE_xbootset_msx2.out](../../../evidence/AE_xbootset_msx2.out); four settings, the same on all three references) [M]:
+- a cartridge's INIT finds SCREEN 1, width 29, the region's default colours, CLIKSW 1 and no key line, whatever the chip holds. Only
+  the screen adjust is applied by then: R#18 = register 2 · 16 + register 1;
+- after the cartridges and before H.STKE come mode, width, colours, interlace, key click, printer, cassette speed and the key line.
+
+C-BIOS does the same. Its cursor row differs, because it prints other texts, and its last screen has no key line, because it has no
+BASIC.
 
 ## Differences from the reference
 
