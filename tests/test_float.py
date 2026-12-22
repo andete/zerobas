@@ -232,16 +232,15 @@ def run_f2(m, s, ck):
     ARGA = s["ARGA"]
     ARGB = s["ARGB"]
     FACTYP = s["FACTYP"]
-    FPERR = s["FPERR"]
 
     def do_op(routine, a, b):
         """poke ARGA<-a, ARGB<-b, call the BCD op, return (decoded FAC value
-        or None if FPERR set, FPERR byte)."""
+        or None if ERR set, ERR byte)."""
         poke_fpnum(m, ARGA, a)
         poke_fpnum(m, ARGB, b)
-        m.poke(FPERR, 0)
+        m.raised = 0
         m.call(routine)
-        err = m.peek(FPERR)[0]
+        err = m.raised
         if err:
             return None, err
         return decode_fac(m, s), err
@@ -261,7 +260,7 @@ def run_f2(m, s, ck):
     for routine, a, b, want in ADD_CASES:
         got, err = do_op(routine, a, b)
         ckf(f"{routine}({a},{b})", got, want)
-        ckf(f"{routine}({a},{b}) FPERR", err, 0)
+        ckf(f"{routine}({a},{b}) ERR", err, 0)
     # D-DBLNORM (2026-11-05): a ZERO operand returns the other one. A zero unpacked
     # with dexp 0 and the alignment shifted a small operand's digits to it: Y+0 with
     # Y = 1E-13 packed UNNORMALISED (FAC+1 = 0) and a 14-digit small operand lost its
@@ -310,7 +309,7 @@ def run_f2(m, s, ck):
 
     print("# --- F2: fp_add/fp_sub overflow (spec §10.2) ---")
     got, err = do_op("fp_add", D("9E+62"), D("9E+62"))
-    ckf("fp_add(9e62,9e62) FPERR=overflow", err, 1)
+    ckf("fp_add(9e62,9e62) ERR=overflow", err, 6)
 
     print("# --- F2: fp_mul (spec §10.2) ---")
     MUL_CASES = [
@@ -323,12 +322,12 @@ def run_f2(m, s, ck):
     for a, b, want in MUL_CASES:
         got, err = do_op("fp_mul", a, b)
         ckf(f"fp_mul({a},{b})", got, want)
-        ckf(f"fp_mul({a},{b}) FPERR", err, 0)
+        ckf(f"fp_mul({a},{b}) ERR", err, 0)
     got, err = do_op("fp_mul", D("2E+62"), D("4"))
-    ckf("fp_mul(2e62,4) FPERR=overflow (63+1=64, pre-check)", err, 1)
+    ckf("fp_mul(2e62,4) ERR=overflow (63+1=64, pre-check)", err, 6)
     got, err = do_op("fp_mul", D("1E-33"), D("1E-32"))
     ckf("fp_mul(1e-33,1e-32) -> 0 (underflow, silent)", got, D(0))
-    ckf("fp_mul(1e-33,1e-32) FPERR", err, 0)
+    ckf("fp_mul(1e-33,1e-32) ERR", err, 0)
 
     print("# --- F2: fp_div (spec §10.2) ---")
     DIV_CASES = [
@@ -341,14 +340,14 @@ def run_f2(m, s, ck):
     for a, b, want in DIV_CASES:
         got, err = do_op("fp_div", a, b)
         ckf(f"fp_div({a},{b})", got, want)
-        ckf(f"fp_div({a},{b}) FPERR", err, 0)
+        ckf(f"fp_div({a},{b}) ERR", err, 0)
     got, err = do_op("fp_div", D("2E+62"), D("0.4"))
-    ckf("fp_div(2e62,.4) FPERR=overflow (63-0+1=64, pre-check)", err, 1)
+    ckf("fp_div(2e62,.4) ERR=overflow (63-0+1=64, pre-check)", err, 6)
     got, err = do_op("fp_div", D("1"), D("0"))
-    ckf("fp_div(1,0) FPERR=division by zero", err, 2)
+    ckf("fp_div(1,0) ERR=division by zero", err, 11)
     got, err = do_op("fp_div", D("1E-40"), D("1E+30"))
     ckf("fp_div(1e-40,1e30) -> 0 (underflow, silent)", got, D(0))
-    ckf("fp_div(1e-40,1e30) FPERR", err, 0)
+    ckf("fp_div(1e-40,1e30) ERR", err, 0)
 
     print("# --- F2: fp_cmp (spec §10.1) ---")
     CMP_CASES = [
@@ -372,14 +371,14 @@ def run_f2(m, s, ck):
     ]
     for value, want in STRICT_CASES:
         _poke_fac_from_decimal(m, s, value)
-        m.poke(FPERR, 0)
+        m.raised = 0
         cpu = m.call("fac_to_int_strict")
-        err = m.peek(FPERR)[0]
+        err = m.raised
         if want is None:
-            ckf(f"fac_to_int_strict({value}) overflow", err, 1)
+            ckf(f"fac_to_int_strict({value}) overflow", err, 6)
         else:
             ckf(f"fac_to_int_strict({value})", cpu.de & 0xFFFF, want & 0xFFFF)
-            ckf(f"fac_to_int_strict({value}) FPERR", err, 0)
+            ckf(f"fac_to_int_strict({value}) ERR", err, 0)
 
     # D-TRAPCOST (2026-11-05): domain_convert_core reads a 1..4-digit integer part
     # straight from the packed bytes. Sweep that window and its edges in both
@@ -402,10 +401,10 @@ def run_f2(m, s, ck):
         for t in sweep:
             value = D(t)
             _poke_fac_from_decimal(m, s, value)
-            m.poke(FPERR, 0)
+            m.raised = 0
             cpu = m.call(conv)
-            if m.peek(FPERR)[0]:
-                bad.append((t, "FPERR"))
+            if m.raised:
+                bad.append((t, "ERR"))
             elif cpu.de & 0xFFFF != int(value) & 0xFFFF:
                 bad.append((t, cpu.de))
         ckf(f"{conv} truncation sweep ({len(sweep)} values, first bad {bad[:2]})", len(bad), 0)
@@ -419,47 +418,47 @@ def run_f2(m, s, ck):
     ]
     for value, want in ADDR_CASES:
         _poke_fac_from_decimal(m, s, value)
-        m.poke(FPERR, 0)
+        m.raised = 0
         cpu = m.call("fac_to_int_addr")
-        err = m.peek(FPERR)[0]
+        err = m.raised
         if want is None:
-            ckf(f"fac_to_int_addr({value}) overflow", err, 1)
+            ckf(f"fac_to_int_addr({value}) overflow", err, 6)
         else:
             ckf(f"fac_to_int_addr({value})", cpu.de & 0xFFFF, want & 0xFFFF)
-            ckf(f"fac_to_int_addr({value}) FPERR", err, 0)
+            ckf(f"fac_to_int_addr({value}) ERR", err, 0)
 
     print("# --- F2: signed \\ and MOD (spec §10.4, D-C migration) ---")
     SDIV_CASES = [
         (7, 2, 3), (-7, 2, -3), (7, -2, -3), (-7, -2, 3), (32767, -1, -32767),
     ]
     for a, b, want in SDIV_CASES:
-        m.poke(FPERR, 0)
+        m.raised = 0
         cpu = m.call("signed_div_de_bc", de=a & 0xFFFF, bc=b & 0xFFFF)
         ckf(f"signed_div_de_bc({a}\\{b})", to_signed(cpu.de), want)
-        ckf(f"signed_div_de_bc({a}\\{b}) FPERR", m.peek(FPERR)[0], 0)
+        ckf(f"signed_div_de_bc({a}\\{b}) ERR", m.raised, 0)
     SMOD_CASES = [
         (7, 2, 1), (-7, 2, -1), (7, -2, 1), (-7, -2, -1),
     ]
     for a, b, want in SMOD_CASES:
-        m.poke(FPERR, 0)
+        m.raised = 0
         cpu = m.call("signed_mod_de_bc", de=a & 0xFFFF, bc=b & 0xFFFF)
         ckf(f"signed_mod_de_bc({a} mod {b})", to_signed(cpu.de), want)
-        ckf(f"signed_mod_de_bc({a} mod {b}) FPERR", m.peek(FPERR)[0], 0)
+        ckf(f"signed_mod_de_bc({a} mod {b}) ERR", m.raised, 0)
     # div-by-zero
-    m.poke(FPERR, 0)
+    m.raised = 0
     cpu = m.call("signed_div_de_bc", de=1, bc=0)
-    ckf("signed_div_de_bc(1\\0) FPERR=division by zero", m.peek(FPERR)[0], 2)
+    ckf("signed_div_de_bc(1\\0) ERR=division by zero", m.raised, 11)
     # (No DE row: D-DEFERRSTUDY raises Division by zero AT ONCE, so the routine never
     # returns a value -- the "DE = 0" was the deferred tail's, penderr_de0's. msxtest's
-    # raise_now trap abandons the call and keeps the code, which the FPERR row reads.)
-    m.poke(FPERR, 0)
+    # raise_now trap abandons the call and keeps the code, which the ERR row reads.)
+    m.raised = 0
     cpu = m.call("signed_mod_de_bc", de=1, bc=0)
-    ckf("signed_mod_de_bc(1 mod 0) FPERR=division by zero", m.peek(FPERR)[0], 2)
+    ckf("signed_mod_de_bc(1 mod 0) ERR=division by zero", m.raised, 11)
     # the -32768\-1 escape quirk: true magnitude 32768 doesn't fit int16 ->
     # promoted to double (FAC=32768.0, FACTYP=8), DE = silent flt_to_int16
-    m.poke(FPERR, 0)
+    m.raised = 0
     cpu = m.call("signed_div_de_bc", de=(-32768) & 0xFFFF, bc=(-1) & 0xFFFF)
-    ckf("signed_div_de_bc(-32768\\-1) FPERR (no error, quirk)", m.peek(FPERR)[0], 0)
+    ckf("signed_div_de_bc(-32768\\-1) ERR (no error, quirk)", m.raised, 0)
     ckf("signed_div_de_bc(-32768\\-1) promotes to double", m.peek(FACTYP)[0], 8)
     ckf("signed_div_de_bc(-32768\\-1) FAC value", decode_fac(m, s), D(32768))
 
@@ -497,7 +496,7 @@ def run_f2(m, s, ck):
     for name, tokens, want in REL_CASES:
         m.poke(SRC2, tokens + b"\x00")
         m.poke(FACTYP, 2)
-        m.poke(FPERR, 0)
+        m.raised = 0
         cpu = m.call("eval", hl=SRC2)
         ckf(f"eval({name}) FACTYP int", m.peek(FACTYP)[0], 2)
         ckf(f"eval({name})", to_signed(cpu.de), want)
@@ -519,7 +518,7 @@ def _poke_fac_from_decimal(m, s, value):
     # so route through fp_add(ARGA,0) to get a clean packed FAC via the
     # already-verified pack path (round_and_finalize).
     poke_fpnum(m, s["ARGB"], D(0))
-    m.poke(s["FPERR"], 0)
+    m.raised = 0
     m.call("fp_add")
 
 
@@ -653,6 +652,20 @@ def run():
     cpu = m.call("eval", hl=SRC)
     ck("(1.5) keeps FACTYP=4 (parens preserve floatness)", m.peek(FACTYP)[0], 4)
     ck("(1.5) still yields the truncated int in DE", cpu.de, 1)
+
+    print("# --- a float function of a whole number, one and two digits: a double comes back ---")
+    import math
+    for fn, f in (("SQR", math.sqrt), ("EXP", math.exp), ("LOG", math.log), ("SIN", math.sin),
+                  ("COS", math.cos), ("TAN", math.tan), ("ATN", math.atan), ("CDBL", float)):
+        for n in (4, 25):
+            m.poke(SRC, f"{fn}({n})".encode() + b"\x00")
+            m.poke_w(s["TEMPPT"], s["TEMPPOOL"])
+            m.call("tokenise", hl=SRC, de=SRC + 0x100)
+            m.call("eval", hl=SRC + 0x100)
+            b = m.peek(s["FAC"], 8)
+            v = float("0." + b[1:].hex() + "e" + str((b[0] & 0x7F) - 64)) * (-1 if b[0] & 0x80 else 1)
+            ck(f"{fn}({n}) is a double, right to 11 digits",
+               (m.peek(FACTYP)[0], abs(v - f(n)) <= 1e-11 * abs(f(n))), (8, True))
 
     fails += run_f2(m, s, ck)
 

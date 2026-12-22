@@ -328,7 +328,7 @@ sw_typed:
                 or      a
                 ld      a,e                 ; A = type (both routines want it there)
                 jr      nz,sw_must_exist
-                call    vaof_oom            ; OOM raised inside; FPERR set by the engine
+                call    var_alloc_or_find            ; OOM raised inside; FPERR set by the engine
                 jr      sw_value
 sw_must_exist:
                 call    var_find_typed
@@ -344,7 +344,6 @@ sw_value:
 sw_array:
                 ld      a,e                 ; ary_op0_resolve wants the type in A;
                 call    ary_op0_resolve     ; returns BC = key, HL = cursor at '('
-                jp      nz,fp_runtime_error ; NZ: FPERR already mapped and set
                 ld      (SW_ADDR),de        ; Z: DE = element addr, HL past ')'
                 ret
 sw_absent:
@@ -413,7 +412,6 @@ els_tc_common:
                 xor     a
                 ld      (ERRMARK),a         ; clear the landmark so it can be read below
                 call    eval                ; parse as a NUMERIC expression
-                call    check_expr_errors   ; the RHS's own error wins, and aborts
                 ld      a,(ERRMARK)         ; ev_f_err's $DD -> no operand was parsed
                 or      a
                 jp      nz,stmt_error       ; -> syntax error

@@ -9,17 +9,17 @@ image before the slice (git BASE_SHA, main and sub-ROM both).
   V1  combine_add / combine_sub / combine_mul called on a pushed lhs frame
       (push_lhs_frame, exactly as the climber pushes it) and a live rhs, OLD image
       vs NEW image, on the same garbage-filled float scratch: FAC (8), FACTYP,
-      FPERR, registers A/F/BC/DE/HL on return, and EVERY RAM byte in $8000-$FFFF
+      the error number, registers A/F/BC/DE/HL on return, and EVERY RAM byte in $8000-$FFFF
       except the harness stack band and the float scratch the old BCD path writes
       and the new one does not (DEAD below, each named -- and every cell that DID
       differ is printed). Corpus: every type pairing (int16 / single / double) x
       + - * over hand values (0, +-1, +-32767, -32768, +-16384, 32768, sums and
       products crossing the int16 walls, fractions, values past int16, the int16
-      $8000 under '-'), a pre-set FPERR, and a seeded random corpus
+      $8000 under '-'), and a seeded random corpus
       (INTFAST_RANDOM, default 1500; INTFAST_FULL=1 runs 120000 across cores).
   V2  whole statements through the interpreter (tokenise / store_line /
       run_prog), old vs new: at EVERY statement boundary the variable region, FAC,
-      FACTYP, FPERR, CURLINE, CSP, and everything the program printed -- `A=I+7`,
+      FACTYP, CURLINE, CSP, and everything the program printed -- `A=I+7`,
       `A=I*7`, `B=A-I`, `A=I*7+J-3`, `A=I-J`, `A=1.5+I`, `A#=I#*J#`, suffixed
       literals, with I / J / A of every type (%, !, #, default, DEFINT / DEFSNG /
       DEFDBL) over the int16 walls, fractions and large values; and the timing
@@ -221,7 +221,7 @@ def cell_names(sym):
 class Pair:
     def __init__(self):
         self.old, self.new = machines()
-        for k in ("FAC", "FACTYP", "FPERR", "ARGA", "MULPROD", "LHS_FAC"):
+        for k in ("FAC", "FACTYP", "ARGA", "MULPROD", "LHS_FAC"):
             assert self.old.sym[k] == self.new.sym[k], k
         self.s = self.new.sym
         self.dead = dead_set(self.s)
@@ -247,10 +247,11 @@ class Pair:
         # And the CELL moved after it too (D-BOOTCELLS step 3, CONLO -> $FAFB), so each
         # tree's own TXTCEIL is masked.
         lay = {m.sym["TXTCEIL"] + k for m in (self.old, self.new) for k in (0, 1)}
+        lay.add(self.old.sym["FPERR"])      # the old image's error cell; the new one has none
         return [i for i in list(range(0x8000, lo)) + list(range(hi, 0x10000))
                 if a[i] != b[i] and not STUB <= i < STG + 32 and i not in lay]
 
-    def run(self, op, lhs, rhs, seed, fperr=0, plant=None):
+    def run(self, op, lhs, rhs, seed, plant=None):
         """-> (ok, old_state, new_state, detail, t_old, t_new, fast_taken)"""
         r = random.Random(seed)
         junk = bytes(r.randrange(256) for _ in range(JUNK[1] - JUNK[0]))
@@ -266,7 +267,7 @@ class Pair:
             m.mem[JUNK[0]:JUNK[1]] = junk
             m.poke(STUB, code)
             m.poke(STG, stg)
-            m.poke(m.sym["FPERR"], fperr)
+            m.clear_fault()
             _T.update(t=0, on=False, start=m.sym[LEAVES[op]], stop=ret_at)
             if m is self.new:
                 for k in self.fast_pcs:
@@ -281,7 +282,7 @@ class Pair:
                     plant(m)
             s = m.sym
             st = {"FAC": bytes(m.peek(s["FAC"], 8)), "FACTYP": m.peek(s["FACTYP"])[0],
-                  "FPERR": m.peek(s["FPERR"])[0],
+                  "ERR": m.fault(),
                   # DE only: A, F, BC and HL are clobbers in combine_*'s contract
                   # ("Clobbers A, B, C, D, E, H, L"; cl_after's ev_sp reloads A
                   # and F, it sets B and C, and pops HL). D-REREAD batches 3-4
@@ -293,13 +294,14 @@ class Pair:
         diff = self._ram_diff()
         live = [a for a in diff if a not in self.dead]
         self.seen_dead |= set(diff) - set(live)
-        if so.get("FPERR") and so.get("FPERR") == sn.get("FPERR"):
-            # D-DEFERRSTUDY family 2 (2026-10-28): the SAME fault on both sides, but the
-            # new image RAISES it at once (fp_mul_raise) -- no registers come back and
-            # VALTYP is the reference's; FAC and FPERR must still agree.
-            so = {k: v for k, v in so.items() if k not in ("FACTYP", "regs")}
-            sn = {k: v for k, v in sn.items() if k not in ("FACTYP", "regs")}
-            live = [x for x in live if x != self.new.sym["FACTYP"]]
+        if so["ERR"] and so["ERR"] == sn["ERR"]:
+            # The same error on both sides, but the new image raises it at once: no value
+            # comes back, so the error number is what is compared.
+            so, sn, live = {"ERR": so["ERR"]}, {"ERR": sn["ERR"]}, []
+            # the raise leaves other scratch behind: later rows start from equal RAM again
+            for x in diff:
+                if not (0xF200 <= x < 0xF380):
+                    self.new.mem[x] = self.old.mem[x]
         ok = so == sn and not live
         detail = "" if ok else (f"old={so} new={sn} live RAM diffs="
                                 f"{[hex(a) for a in live[:12]]}")
@@ -349,7 +351,7 @@ def hand_cases(values=HAND):
                 for lt in (2, 4, 8):
                     for rt in (2, 4, 8):
                         if fits(lt, a) and fits(rt, b):
-                            out.append((op, (lt, a), (rt, b), 0))
+                            out.append((op, (lt, a), (rt, b)))
     # the walls, pointed: sums and products that land on / just past +-32767/-32768
     walls = [("+", 32767, 1), ("+", 32766, 1), ("+", -32768, -1), ("+", -32767, -1),
              ("+", 16384, 16384), ("+", 16383, 16384), ("+", -16384, -16384),
@@ -365,12 +367,7 @@ def hand_cases(values=HAND):
     for op, a, b in walls:
         for lt in (2, 4, 8):
             for rt in (2, 4, 8):
-                out.append((op, (lt, str(a)), (rt, str(b)), 0))
-    for f in (1, 2, 6):                      # a pending FPERR survives the leaf
-        for op in "+-*":
-            out.append((op, (8, "33"), (2, "7"), f))
-            out.append((op, (4, "1.5"), (8, "7"), f))
-            out.append((op, (8, "30000"), (8, "30000"), f))
+                out.append((op, (lt, str(a)), (rt, str(b))))
     return out
 
 
@@ -402,7 +399,7 @@ def random_cases(seed, n):
             a = str(r.choice([1, -1]) * r.randint(1, 400))
             b = str(r.choice([1, -1]) * r.randint(1, 400))
         if fits(lt, a) and fits(rt, b):
-            out.append((op, (lt, a), (rt, b), 0))
+            out.append((op, (lt, a), (rt, b)))
     return out
 
 
@@ -413,8 +410,8 @@ def zero_product(op, lhs, rhs):
 
 def check(pair, cases, seed0, stats):
     fails = []
-    for k, (op, lhs, rhs, fperr) in enumerate(cases):
-        ok, so, sn, detail, to, tn, fast = pair.run(op, lhs, rhs, seed0 + k, fperr)
+    for k, (op, lhs, rhs) in enumerate(cases):
+        ok, so, sn, detail, to, tn, fast = pair.run(op, lhs, rhs, seed0 + k)
         want = expect_fast(op, lhs, rhs)
         key = ("int" if want is None else "fast" if want else
                "ovf" if exact16(lhs[1]) and exact16(rhs[1]) else "slow")
@@ -423,21 +420,21 @@ def check(pair, cases, seed0, stats):
         st[1] += to
         st[2] += tn
         stats["n"] = stats.get("n", 0) + 1
-        if zero_product(op, lhs, rhs) and fperr == 0:
+        if zero_product(op, lhs, rhs):
             # D-ZEROMUL: the old image is no oracle here -- the VG-8020's zero product keeps one
             # operand's digit bytes (evidence/KOP_run1.out, KOP ZM). The new one must be a
             # double zero (exponent byte 0) with no error, and never take the int path.
-            if sn["FAC"][0] != 0 or sn["FACTYP"] != 8 or sn["FPERR"] != 0 or fast:
+            if sn["FAC"][0] != 0 or sn["FACTYP"] != 8 or sn["ERR"] != 0 or fast:
                 fails.append(f"Z {lhs} {op} {rhs}: not a double zero off the int path: {sn}")
             continue
         if not ok:
-            fails.append(f"{lhs} {op} {rhs} FPERR0={fperr}: {detail}")
-        elif want is not None and fast != want and fperr == 0:
+            fails.append(f"{lhs} {op} {rhs}: {detail}")
+        elif want is not None and fast != want:
             fails.append(f"P {lhs} {op} {rhs}: fast path {'taken' if fast else 'NOT taken'}"
                          f", expected {'taken' if want else 'not'}")
         elif key == "slow" and pair.tried:
             fails.append(f"P {lhs} {op} {rhs}: a non-exact operand reached the int path")
-        if ok and fperr == 0 and want:
+        if ok and want:
             exp = D(int(D(lhs[1])) + int(D(rhs[1])) if op == "+" else
                     int(D(lhs[1])) - int(D(rhs[1])) if op == "-" else
                     int(D(lhs[1])) * int(D(rhs[1])))
@@ -539,7 +536,7 @@ class Runner:
                 if 0x41 <= region[k] <= 0x5A and ty in (4, 8) and region[k + 3] == 0 \
                         and k + 3 + ty <= end:
                     region[k + 4:k + 3 + ty] = bytes(ty - 1)
-        return (self.w(s["CURLINE"]), self.w(s["CSP"]), mem[s["FACTYP"]], mem[s["FPERR"]],
+        return (self.w(s["CURLINE"]), self.w(s["CSP"]), mem[s["FACTYP"]],
                 fac, bytes(region) if region is not None else b"?")
 
     def run(self, lines):
@@ -636,6 +633,10 @@ def v2_check(old, new, corpus):
     for label, lines in corpus:
         oo = old.run(lines)
         on = new.run(lines)
+        if label == "string operand":
+            # the new image raises Type mismatch at once: FAC and its type keep what they held
+            for r in (old, new):
+                r.snaps = [s[:2] + s[4:] for s in r.snaps]
         if oo != on or old.snaps != new.snaps:
             if oo != on:
                 bad.append(f"{label}: output old={oo!r} new={on!r}")

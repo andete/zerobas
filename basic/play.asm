@@ -91,7 +91,6 @@ pl_syntax:
                 jp      raise_error         ; via raise_error so ON ERROR can trap it (the
                                             ; VG-8020 traps this; stmt_error would not)
 pl_dispatch:
-                call    check_expr_errors   ; surface a deferred string error (FPERR/TMISMATCH)
                 xor     a
                 ld      (AUDIO_STATUS),a    ; a NEW PLAY (PLAY_MORE would continue one)
 pld_go:

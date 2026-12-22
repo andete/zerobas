@@ -42,12 +42,8 @@ import ram_map  # noqa: E402
 # relink-tail call (basic/arrays.asm). Never add a symbol here without updating
 # the spec and the calling tenant's own header comment that documents its exact
 # resident-ABI list.
-# penderr_set (docs/spec-basic-penderr.md §4) is the interpreter's single
-# set-if-empty writer for the pending-error cell FPERR. sub/fp_pow.asm and
-# sub/fp_exp.asm raise deferred codes into that cell from page-1 tenant code,
-# so they must use the same writer, or first-error-wins would not hold for
-# `x^y` and `EXP(x)`. It is page-0-resident (basic/str-engine.asm, low
-# region), which low_ceiling() enforces.
+# raise_now raises an error from inside a tenant: it maps main's page 1 back and never returns.
+# It is page-0-resident (basic/str-engine.asm, low region), which low_ceiling() enforces.
 REQUIRED_SUB = [
     "fp_add",
     "fp_sub",
@@ -60,7 +56,7 @@ REQUIRED_SUB = [
     "widen_uint_to",
     "flt_to_int16",
     "vars_reset",
-    "penderr_set",
+    "raise_now",
     # PRINT USING's numeric renderer (sub/punum.asm) formats the live value with
     # the main ROM's own float formatter, so `PRINT USING` and `PRINT` cannot
     # disagree about what a number looks like (basic/float.asm).
@@ -133,8 +129,6 @@ REQUIRED_DISK_RAM = [
                                 # the disk ROM's own cells: under MS-BASIC the
                                 # system variables belong to the host
     "FAC",                      # the packed float accumulator
-    "FPERR",                    # the evaluator's deferred error;
-                                # hk_dskf counts nothing while one is pending
     "FACTYP",                   # 2 / 4 / 8
     # disk/disk.asm asserts that this ROM's SECTOR_BUF is main's buffer.
     "FSECTOR_BUF",              # main's data sector buffer = this ROM's SECTOR_BUF
@@ -311,7 +305,7 @@ REQUIRED_DISK_CALLBACK: list[str] = [
     # hk_lrset parses LSET / RSET itself and calls back one helper at a time:
     "req_letter",               # the target must be a name (ERR 2)
     "var_str_type",             # A = 1 for a string target
-    "tgt_parse_req",            # BC = key, (TGT_ADDR), HL past the reference
+    "tgt_parse",            # BC = key, (TGT_ADDR), HL past the reference
     "tgt_desc",                 # HL = the target's descriptor / element offset
     "skip_eq",                  # A = the next non-space byte (Z does not cross)
     "req_operand",              # `LSET A$=` -> ERR 24
@@ -347,8 +341,6 @@ REQUIRED_DISK_CALLBACK: list[str] = [
     # the CF-3300's domain (truncated, 1..65535, negatives wrapping), which no
     # int16 converter can; eval_int16_checked stays for hk_dget's other user.
     "eval_int16_checked",
-    "check_expr_errors",        # a pending evaluator error (13, 11, ...) raised
-    # DSKI$ / DSKO$'s `d,s` is parsed in hk_dsk.
     "eval_byte_arg",            # the drive: A = E (0..255, else ERR 5)
     "skip_comma",               # A = the next non-blank byte (Z does not cross)
     # hk_dget makes its channel live with a plain store to FCH_ACTIVE, after the
@@ -417,6 +409,7 @@ REQUIRED_SUB2_P0CB: list[str] = [
     "p0_skipsp_test=skipsp_test",
     "p0_upcase=upcase",
     "p0_eval=eval",
+    "p0_raise_now=raise_now",
     "p0_eval_byte_arg=eval_byte_arg",
     "p0_stmt_bare_end=stmt_bare_end",
     "p0_mxf_require_end=mxf_require_end",
@@ -458,9 +451,6 @@ REQUIRED_SUB2_P0CB: list[str] = [
     "p0_cas_capture_name=cas_capture_name",
     "p0_cas_name_cut=cas_name_cut",
     "p0_req_comma=req_comma",
-    "p0_check_expr_errors=check_expr_errors",
-    # SCREEN / COLOR / WIDTH / KEY, sub/scrstmt.asm.
-    # CONTINUATION (returned in DE, never p0cb'd):
     "p0_key_drain=key_drain",         # KEY LIST / KEY n,"str": the print loop, in main
     # ordinary returning routines (CHGMOD / CHGCLR / ERAFNK / DSPFNK are the
     # BIOS's fixed jump-table addresses, from sysvars.inc -- not imports):

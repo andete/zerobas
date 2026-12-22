@@ -95,6 +95,11 @@ def main(argv):
         print(f"agent_wt: removed {wt}")
         return 0
     rev = opts[opts.index("--rev") + 1] if "--rev" in opts else "HEAD"
+    # resolved HERE: inside the instance `HEAD` is the instance's own, so --reset would keep an old revision
+    r = git("rev-parse", "--verify", rev + "^{commit}")
+    if r.returncode:
+        sys.exit(f"agent_wt: no such revision: {rev}")
+    rev = r.stdout.strip()
     wt, home, tmp = ensure(name, rev, "--reset" in opts, "--fresh" in opts)
     env = env_of(home, tmp)
     if "--env" in opts:

@@ -236,8 +236,8 @@ def main(argv):
             for _, ns in t["pops"]:
                 got |= set(ns)
         missing = want - got
-        # and the never-return set must contain the four documented raisers
-        wantnr = {"stmt_error", "fp_runtime_error", "gb_illegal", "els_tc_common"}
+        # and the never-return set must contain the documented raisers
+        wantnr = {"stmt_error", "raise_now", "gb_illegal", "els_tc_common"}
         missnr = wantnr - nr
         ok = not missing and not missnr
         print(f"selftest: tails={len(tails)} never-return={len(nr)}")

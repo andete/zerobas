@@ -342,8 +342,8 @@ fexp_dexp_gt4:
                 or      a
                 jr      nz,fexp_underflow
 fexp_overflow:
-                ld      a,1
-                call    penderr_set         ; (keeps every register and flag)
+                ld      a,6
+                jp      raise_now         ; (keeps every register and flag)
 fexp_underflow:                             ; overflow falls in: FAC := 0 too
                 ld      hl,FAC              ; all 8 bytes, as the reference's
                 ld      b,8                 ; flushed zero

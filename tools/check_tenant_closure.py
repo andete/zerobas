@@ -161,6 +161,11 @@ def sub_local_aliases(files, sub_local):
     return out
 
 
+# `out ($A8),a` before a jump, with at most one `ld r,r` between: the routine has just put main's page back
+# (raise_now), so where it jumps is mapped. Nothing further from the `out` is excused.
+_MAPS_BACK = re.compile(r"(?:^|\n)\s*out\s+\(\$A8\)\s*,\s*a\s*(?:\n\s*ld\s+[a-ehl]\s*,\s*[a-ehl]\s*)?$", re.I)
+
+
 def build_callgraph(files):
     """label -> set(transfer targets) using each routine's linear span: from its
     label through any fallthrough into later labels, up to and including the first
@@ -184,8 +189,9 @@ def build_callgraph(files):
             j = i
             while j < len(lines):
                 code = lines[j]
-                for x in _XFER.finditer(code):
-                    graph[name].add(x.group(1))
+                if not _MAPS_BACK.search("\n".join(lines[max(0, j - 2):j])):
+                    for x in _XFER.finditer(code):
+                        graph[name].add(x.group(1))
                 r = _RST.match(code)
                 if r:
                     graph[name].add(rst_target(r.group(1)))

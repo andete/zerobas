@@ -80,7 +80,6 @@ tgt_store_desc:                             ; RVDESC already filled
                 ; (FPERR is the signal).
                 ld      a,1
                 call    var_alloc_or_find
-                ret     nc
                 ld      de,3
                 add     hl,de
                 ex      de,hl               ; DE -> the scalar's descriptor

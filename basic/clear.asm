@@ -96,8 +96,6 @@ clr_himem:
                 ; -1 yet is accepted.
                 ; Evidence: evidence/himdom_probe.py.
                 call    eval_addr           ; DE = -32768..65535, FPERR=1 past it
-                call    fperr_test
-                jr      nz,clr_h_raise      ; >=65536: overflow pending -> ERR 6;
                                             ; skip the range check (DE is 0 here anyway)
                                             ; and HL is still the statement cursor.
 clr_chk:                                    ; both arms: [new] stacked, HL = cursor
@@ -105,7 +103,7 @@ clr_chk:                                    ; both arms: [new] stacked, HL = cur
                                             ; The statement must END here before the value
                 dec     hl                  ; is range-checked or acted on: `CLEAR 1,2,3` is
                 call    stmt_bare_end       ; ERR 2 (not 5), `CLEAR 200,&H8100,3` is 2 (not 7),
-                ld      a,4                 ; but an overflow still wins (`CLEAR 200,70000,3` = 6).
+                ld      a,2                 ; but an overflow still wins (`CLEAR 200,70000,3` = 6).
                 jr      nz,clr_h_set        ; FPERR 4 through clr_h_set leaves POOLSIZE alone.
                                             ; Evidence: evidence/clear3_run.out.
                 ld      hl,CLR_HIMEM_TOP    ; value > $F380 -> ERR 5. No `or a`: both
@@ -129,17 +127,15 @@ clr_floor:
                 sbc     hl,de               ; floor - value - 1: CF iff value >= floor
                 jr      c,clr_h_ok          ; value >= floor -> accepted
 clr_oom:
-                ld      a,6                 ; value < floor -> ERR 7 Out of memory
+                ld      a,7                 ; value < floor -> ERR 7 Out of memory
                 db      $21                 ; (fperr_to_err[6] = 7); ld hl,nn: steps over the
                                             ; next 2-byte load (HL is popped below)
 clr_h_ill:
-                ld      a,3                 ; ERR 5 Illegal function call
+                ld      a,5                 ; ERR 5 Illegal function call
 clr_h_set:                                  ; (fperr_to_err[3] = 5)
-                call    penderr_set         ; preserves DE and the pushed cursor
+                jp      raise_now         ; preserves DE and the pushed cursor
 clr_h_ok:
                 pop     hl
-clr_h_raise:                                ; [new] still stacked -- a raise re-bases SP
-                call    check_expr_errors   ; raise BEFORE any store and the wipe
                 ; An accepted CLEAR closes every file; a rejected one (ERR 5 / 7,
                 ; raised above) leaves them open. The channels close under the OLD
                 ; pool size and ceiling, since each channel's block is located from

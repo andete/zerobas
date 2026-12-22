@@ -330,8 +330,8 @@ fp_tan:
                 jp      z,fsc_trig_zero     ; SIN 0, COS not: SIN's zero
                 jp      fp_div              ; tail: FAC := SIN/COS
 ftn_ovf:
-                ld      a,1
-                ld      (FPERR),a           ; Overflow
+                ld      a,6
+                jp      raise_now           ; Overflow
                 ld      hl,FPNUM_SIZE
                 add     hl,sp
                 ld      sp,hl               ; release

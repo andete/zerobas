@@ -156,7 +156,7 @@ phf_snap:
                 call    str_snapshot_arg    ; HL = the owning temp entry
 phf_set:
                 ld      (PU_FMTD),hl
-                jp      check_expr_errors   ; a snapshot can run out of string space
+                ret
 
 ; pu_has_field -- CF set iff the format's PU_FMTLEN bytes contain a field char
 ; (#/!/&/\). Clobbers A, B, DE, HL.
@@ -220,7 +220,6 @@ pu_do_number:
                 ; (`PRINT USING "##";"AB"`) would otherwise surface at the next
                 ; statement boundary, naming the wrong line in ERL
                 ; Evidence: evidence/resnexteol_measure.out.
-                call    check_expr_errors
                 push    hl                  ; guard the token cursor
                 ; --- route by type ---------------------------------------------
                 ; An integer (FACTYP=2) takes the cheaper resident path. Anything
@@ -319,7 +318,6 @@ pu_do_string:
                 ; (an absent one never reaches here: ERR 24 already).
                 ; Evidence: evidence/pustype2_measure.out.
                 call    eval                ; the one evaluation; a raise stops here
-                call    check_expr_errors   ; a deferred fault of the value first
                 jp      type_mismatch_error
 pus_isstr:
                 push    hl                  ; guard the token cursor

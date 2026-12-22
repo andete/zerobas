@@ -226,7 +226,7 @@ aer_top:
 ; co-resident in this page-0 image, so these are in-page calls.
 ;
 ; heap_alloc may fail: ARY_ERR=5 then (its own code; ary_errmap maps 5 ->
-; FPERR_STROOM -> ERR 14 "Out of string space", which is what both references
+; ERRNO_STROOM -> ERR 14 "Out of string space", which is what both references
 ; answer).
 ; GC safety (§5.2(4)): heap_alloc(len) may itself trigger a GC, so the source
 ; descriptor is re-read via STRPTR (a stable sysvar address, never a bare body

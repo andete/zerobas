@@ -60,9 +60,9 @@ ex_for:
                 cp      DEFTBL_STR          ; `FOR A$=`, `DEFSTR A` / `FOR AB=`: ERR 13, not ERR 2, as both references
                 jp      z,type_mismatch_error ; (tested on the resolved type, not the `$` char)
                 push    hl                  ; [cursor]
-                call    vaof_oom            ; A = the type, BC = the key (for_name's out) -> HL = the
+                call    var_alloc_or_find            ; A = the type, BC = the key (for_name's out) -> HL = the
                                             ; variable's entry, created zero-valued if new, before the
-                                            ; start expression; Out of memory is raised inside (vaof_oom)
+                                            ; start expression; Out of memory is raised inside (var_alloc_or_find)
                 ex      (sp),hl             ; HL = cursor, [entry] across '=' + eval
                 call    skip_eq             ; '=' -> $EF
                 jp      nz,stmt_error
@@ -121,7 +121,6 @@ ef_nocache:
                 ; code below the $6CF3 pin and breaks machine-code programs that call into it.
                 ; for_alloc lives in front of the $72D4 pin (basic/field.asm).
                 ; Evidence: probes/basic/spec/kfor.py.
-                call    check_expr_errors_popbc
                 call    for_alloc           ; HL := FOR_FRAME, ctl_alloc (its carry out)
                 jp      c,ef_over           ; collided with the variable area
                 ex      de,hl               ; DE = the frame base (ldir destination)

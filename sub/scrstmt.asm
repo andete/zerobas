@@ -333,8 +333,6 @@ scc_bd:
 scc_apply:
                 ; Surface a deferred type mismatch before committing: `COLOR 7,"A"`
                 ; evals to 0 with TMISMATCH pending, which passes the 0..15 test.
-                ld      ix,p0_check_expr_errors
-                call    p1cb                ; TMISMATCH -> ERR 13, before any store
                 push    hl
                 ld      hl,(CLR_SAVE)       ; (main's clr_commit) publish the shadow:
                 ld      (FORCLR),hl         ; FORCLR+BAKCLR are adjacent
@@ -355,8 +353,6 @@ scc_apply:
 ; with a junk -1.
 scc_eval:
                 ld      ix,p0_eval
-                call    p1cb
-                ld      ix,p0_check_expr_errors
                 call    p1cb
                 ld      a,e                 ; 16..255 has a bit in $F0, and the
                 and     $F0                 ; high byte joins the test (256 has a

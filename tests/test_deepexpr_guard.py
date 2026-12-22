@@ -11,15 +11,12 @@ SP. This file drives each of those pieces on the host Z80, placing the "arrays"
 (CTLLIM) right under the stack the way tests/test_control_flow.py pokes the pool:
 
   U1  stk_room: its threshold equals stk_guard's to the byte, both sides of it;
-      registers preserved; FPERR 6 only on a refusal; first-error-wins.
-  U2  sh_go_g's skip contract: the tenant is NOT entered; A=6, NZ, CF clear,
-      HL=STR_EMPTY, DE=0, BC kept; a caller-pushed 4th word stays balanced.
-  U3  per caller: str_temp_alloc -> STR_EMPTY / DE=0 and ERR 7 (not 14); a
-      snapshot publishes STR_EMPTY (never the source); INSTR and FRE("") never
-      read STR_EMPTY's address as a number (P3); a string store with a fault
-      pending stores nothing and raises it (P2).
+      registers preserved; Out of memory only on a refusal.
+  U2  sh_go_g: with no room the tenant is NOT entered and Out of memory is raised.
+  U3  per caller: str_temp_alloc and a snapshot raise ERR 7 (not 14); INSTR and
+      FRE("") are right with room and raise without (P3).
   U4  the recursion arms: a 40-deep string paren, a 20-deep LEFT$ source nest and
-      a string FN decline with ERR 7 deferred and NEVER take the stack below
+      a string FN raise ERR 7 and NEVER take the stack below
       CTLLIM -- the property the canary rows measure on the machine.
   U5  the str_eval_plus loop: `+++"X"` is "X", `+++5` declines with the cursor on
       the first `+`, and the depth is the SAME for 1 and 100 `+`.
@@ -94,10 +91,10 @@ def run():
     m.call("heap_reset")
 
     R = s["STK_EVAL_RESERVE"]
-    CTLLIM, FPERR, STRPTR = s["CTLLIM"], s["FPERR"], s["STRPTR"]
+    CTLLIM, STRPTR = s["CTLLIM"], s["STRPTR"]
     TEMPPT, TEMPPOOL = s["TEMPPT"], s["TEMPPOOL"]
     STR_EMPTY = s["STR_EMPTY"]
-    OOM, STROOM = s["FPERR_OOM"], s["FPERR_STROOM"]
+    OOM, STROOM = s["ERRNO_OOM"], s["ERRNO_STROOM"]
     lo = track_min_sp(m)
     fails = 0
 
@@ -109,7 +106,7 @@ def run():
     def fresh(ctllim):
         """A statement boundary: no pending fault, an empty temp stack, and the
         'arrays' ending at ctllim."""
-        m.poke(FPERR, 0)
+        m.raised = 0
         m.poke(s["ERRMARK"], 0)
         m.poke_w(TEMPPT, TEMPPOOL)
         m.poke_w(CTLLIM, ctllim)
@@ -129,24 +126,17 @@ def run():
         tok(text)
         fresh(ctllim)
         m.poke_w(STRPTR, 0)
-        m.trap_raise_now()      # D-DEFERRSTUDY: a raise at the floor is CALLED here
-        try:
-            cpu = m.call("str_eval", hl=TOKBUF)
-        finally:
-            m.untrap_raise_now()   # statements elsewhere in this file must raise for real
+        cpu = m.call("str_eval", hl=TOKBUF)
         ptr = m.mem[STRPTR] | (m.mem[STRPTR + 1] << 8)
         return cpu, ptr
 
     def num_eval(text, ctllim):
         tok(text)
         fresh(ctllim)
-        m.trap_raise_now()      # D-DEFERRSTUDY family 3: the pending 7 is now RAISED
-        try:                    # at the floor (raise_now, pending-first) -- the code
-            cpu = m.call("eval", hl=TOKBUF)   # is kept and the call abandoned
-        finally:
-            m.untrap_raise_now()
+        cpu = m.call("eval", hl=TOKBUF)
         return cpu.de & 0xFFFF
 
+    m.trap_raise_now()      # routines are called, not run (msxtest)
     LOOSE = 0x9100          # CTLLIM far below the stack: every test passes
 
     # ------------------------------------------------------------------
@@ -164,7 +154,7 @@ def run():
         for c in range(SP_SITE - 200, SP_SITE - 60):
             fresh(c)
             cpu = m.call(STUB)
-            if m.mem[FPERR] == OOM:
+            if m.raised == OOM:
                 return c, cpu
         return None, None
 
@@ -179,17 +169,11 @@ def run():
         cpu = m.call(STUB, a=0x42, bc=0x9ABC, de=0x5678, hl=0x1234)
         kept = cpu.bc == 0x9ABC and cpu.de == 0x5678 and cpu.hl == 0x1234
         if want_ok:
-            check("one byte above it: CF set, A/BC/DE/HL kept, FPERR 0",
-                  carry(cpu) and kept and cpu.a == 0x42 and m.mem[FPERR] == 0,
-                  f"CF={carry(cpu)} A={cpu.a} FPERR={m.mem[FPERR]}")
+            check("one byte above it: CF set, A/BC/DE/HL kept, ERR 0",
+                  carry(cpu) and kept and cpu.a == 0x42 and m.raised == 0,
+                  f"CF={carry(cpu)} A={cpu.a} ERR={m.raised}")
         else:
-            check("at it: CF clear, A=6, BC/DE/HL kept, FPERR 6 (ERR 7)",
-                  not carry(cpu) and kept and cpu.a == OOM and m.mem[FPERR] == OOM,
-                  f"CF={carry(cpu)} A={cpu.a} FPERR={m.mem[FPERR]}")
-    fresh(t_room)
-    m.poke(FPERR, 4)
-    m.call(STUB)
-    check("a fault already pending (4) is kept: first error wins", m.mem[FPERR] == 4)
+            check("at it: Out of memory is raised", m.raised == OOM, f"ERR={m.raised}")
 
     # ------------------------------------------------------------------
     print("# --- U2 sh_go_g: the skip contract ---")
@@ -199,18 +183,8 @@ def run():
     m.trap("sc_call", lambda mm: entered.__setitem__(0, entered[0] + 1))
     fresh(SP_SITE)                     # nothing fits
     cpu = m.call("sh_go_g", a=3, bc=0x9ABC, de=0x5678, hl=0x1234)
-    check("refused: tenant not entered, A=6 NZ CF clear, HL=STR_EMPTY DE=0 BC kept, FPERR 6",
-          entered[0] == 0 and cpu.a == OOM and not zero(cpu) and not carry(cpu)
-          and cpu.hl == STR_EMPTY and cpu.de == 0 and cpu.bc == 0x9ABC
-          and m.mem[FPERR] == OOM,
-          f"entered={entered[0]} A={cpu.a} HL={cpu.hl:#06x} DE={cpu.de:#06x} BC={cpu.bc:#06x}")
-    a = s["sh_go_g"]
-    # ld bc,$1111 / push bc / ld a,5 / call sh_go_g / pop bc / ret -- op 5's pushed 4th word
-    m.poke(STUB, bytes([0x01, 0x11, 0x11, 0xC5, 0x3E, 0x05, 0xCD, a & 0xFF, a >> 8, 0xC1, 0xC9]))
-    fresh(SP_SITE)
-    cpu = m.call(STUB)
-    check("refused with a caller-pushed 4th word: the caller pops its own word back",
-          cpu.bc == 0x1111 and entered[0] == 0, f"BC={cpu.bc:#06x}")
+    check("refused: tenant not entered, Out of memory raised",
+          entered[0] == 0 and m.raised == OOM, f"entered={entered[0]} ERR={m.raised}")
     fresh(LOOSE)
     m.call("sh_go_g", a=3, hl=0)
     check("with room the tenant IS entered (once)", entered[0] == 1, f"entered={entered[0]}")
@@ -223,20 +197,15 @@ def run():
     print("# --- U3 the callers' publish rules (P1-P3) ---")
     fresh(SP_SITE)
     cpu = m.call("str_temp_alloc", a=5)
-    check("str_temp_alloc refused: HL=STR_EMPTY, DE=0, FPERR 6 -- ERR 7, not 14",
-          cpu.hl == STR_EMPTY and cpu.de == 0 and m.mem[FPERR] == OOM
-          and m.mem[FPERR] != STROOM and (m.mem[TEMPPT] | m.mem[TEMPPT + 1] << 8) == TEMPPOOL,
-          f"HL={cpu.hl:#06x} DE={cpu.de:#06x} FPERR={m.mem[FPERR]}")
+    check("str_temp_alloc refused: ERR 7, not 14, and no temporary is left",
+          m.raised == OOM and (m.mem[TEMPPT] | m.mem[TEMPPT + 1] << 8) == TEMPPOOL, f"ERR={m.raised}")
     m.poke(BODY, b"ABC")
     m.poke(SETSRC, bytes([3]))
     m.poke_w(SETSRC + 1, BODY)
     fresh(SP_SITE)
     m.poke_w(STRPTR, SETSRC)
     cpu = m.call("str_snapshot_to_temp")
-    sp = m.mem[STRPTR] | (m.mem[STRPTR + 1] << 8)
-    check("a refused snapshot publishes STR_EMPTY, never the SOURCE (P1)",
-          sp == STR_EMPTY and cpu.hl == STR_EMPTY and m.mem[FPERR] == OOM,
-          f"STRPTR={sp:#06x}")
+    check("a refused snapshot raises (P1)", m.raised == OOM, f"ERR={m.raised}")
 
     def sweep_num(text, want):
         """Every CTLLIM from tight to loose: the value is right with nothing
@@ -250,7 +219,7 @@ def run():
         # the case it is about, not a change in the case.
         for c in range(SP_SITE - 360, SP_SITE - 40, 3):
             v = num_eval(text, c)
-            e = m.mem[FPERR]
+            e = m.raised
             if e == 0:
                 seen_ok = True
                 if v != want:
@@ -272,62 +241,29 @@ def run():
     check(f'FRE(""): {fre_ref} with room, 0 or ERR 7 without, never {STR_EMPTY} (P3)',
           ok_ and oom_ and not bad, f"ok={ok_} oom={oom_} bad={bad[:3]}")
 
-    # P2: a string store with a fault pending stores nothing and raises it.
-    raised = []
-    m.trap("fp_runtime_error", lambda mm: raised.append(mm.mem[FPERR]))
-
-    def set_var(value, pending):
-        m.poke(BODY, value)
-        m.poke(SETSRC, bytes([len(value)]))
-        m.poke_w(SETSRC + 1, BODY)
-        fresh(LOOSE)
-        m.call("str_set_key", b=ord("K"), c=0, de=SETSRC)   # (creates K$ once)
-        m.poke(FPERR, pending)
-        m.poke_w(CTLLIM, LOOSE)
-
-    def get_k():
-        cpu = m.call("str_get_key", b=ord("K"), c=0)
-        return desc_bytes(cpu.hl)
-
-    m.poke(BODY, b"KEEP")
-    m.poke(SETSRC, bytes([4]))
-    m.poke_w(SETSRC + 1, BODY)
-    fresh(LOOSE)
-    m.call("str_set_key", b=ord("K"), c=0, de=SETSRC)
-    check('control: K$="KEEP" stores with nothing pending', get_k() == b"KEEP" and not raised)
-    m.poke(BODY, b"NEW")
-    m.poke(SETSRC, bytes([3]))
-    fresh(LOOSE)
-    m.poke(FPERR, OOM)
-    m.call("str_set_key", b=ord("K"), c=0, de=SETSRC)
-    check("with ERR 7 pending, K$=\"NEW\" stores nothing and raises the 7 (P2)",
-          get_k() == b"KEEP" and raised == [OOM], f"K$={get_k()!r} raised={raised}")
-    del m.traps[s["fp_runtime_error"]]
-
     # ------------------------------------------------------------------
-    print("# --- U4 the recursion arms decline, ERR 7 deferred, stack above CTLLIM ---")
+    print("# --- U4 the recursion arms raise ERR 7, stack above CTLLIM ---")
     TIGHT = SP_SITE - 200      # the lb1 shape: ~200 B under the statement
     cpu, ptr = str_eval('((("X")))', LOOSE)
     check('control: ((("X"))) is "X" with room', carry(cpu) and desc_bytes(ptr) == b"X")
     deep = "(" * 40 + '"X"' + ")" * 40
     cpu, _ = str_eval(deep, TIGHT)
-    check("40-deep string paren at ~200 B: CF clear, HL on the first '(', FPERR 6, "
+    check("40-deep string paren at ~200 B: Out of memory, "
           f"stack never below CTLLIM (lowest SP ${lo[0]:04X}, CTLLIM ${TIGHT:04X})",
-          not carry(cpu) and cpu.hl == TOKBUF and m.mem[FPERR] == OOM and lo[0] > TIGHT,
-          f"CF={carry(cpu)} HL={cpu.hl:#06x} FPERR={m.mem[FPERR]} lowSP={lo[0]:#06x}")
+          m.raised == OOM and lo[0] > TIGHT,
+          f"CF={carry(cpu)} HL={cpu.hl:#06x} ERR={m.raised} lowSP={lo[0]:#06x}")
     cpu, ptr = str_eval('LEFT$(LEFT$("ABC",2),1)', LOOSE)
     check('control: LEFT$(LEFT$("ABC",2),1) is "A" with room',
           carry(cpu) and desc_bytes(ptr) == b"A", f"got {desc_bytes(ptr)!r}")
     nest = "LEFT$(" * 20 + '"ABC"' + ",3)" * 20       # row lb3's depth (SRC holds 256 B)
     cpu, _ = str_eval(nest, TIGHT)
-    check("20-deep LEFT$ source nest at ~200 B: declines, FPERR 6, stack never below "
+    check("20-deep LEFT$ source nest at ~200 B: Out of memory, stack never below "
           f"CTLLIM (lowest SP ${lo[0]:04X})",
-          not carry(cpu) and m.mem[FPERR] == OOM and lo[0] > TIGHT,
-          f"CF={carry(cpu)} FPERR={m.mem[FPERR]} lowSP={lo[0]:#06x}")
+          m.raised == OOM and lo[0] > TIGHT,
+          f"CF={carry(cpu)} ERR={m.raised} lowSP={lo[0]:#06x}")
     cpu, _ = str_eval("FNA$", SP_SITE)
-    check("a string FN with no room: declines with HL on the FN token, FPERR 6",
-          not carry(cpu) and cpu.hl == TOKBUF and m.mem[TOKBUF] == s["FN_TOKEN"]
-          and m.mem[FPERR] == OOM, f"CF={carry(cpu)} HL={cpu.hl:#06x} FPERR={m.mem[FPERR]}")
+    check("a string FN with no room: Out of memory",
+          m.raised == OOM, f"CF={carry(cpu)} HL={cpu.hl:#06x} ERR={m.raised}")
 
     # ------------------------------------------------------------------
     print("# --- U5 str_eval_plus is a loop ---")
@@ -343,8 +279,8 @@ def run():
           carry(cpu) and desc_bytes(ptr) == b"X" and lo[0] == one)
     cpu, ptr = str_eval("+" * 120 + '"X"', SP_SITE - 160)
     check("120 '+' at ~160 B: completes, nothing pending, stack above CTLLIM (row lb2)",
-          carry(cpu) and desc_bytes(ptr) == b"X" and m.mem[FPERR] == 0
-          and lo[0] > SP_SITE - 160, f"CF={carry(cpu)} FPERR={m.mem[FPERR]}")
+          carry(cpu) and desc_bytes(ptr) == b"X" and m.raised == 0
+          and lo[0] > SP_SITE - 160, f"CF={carry(cpu)} ERR={m.raised}")
 
     # ------------------------------------------------------------------
     print("# --- U6 sp_ceil: an allocation's ceiling is also the live SP ---")

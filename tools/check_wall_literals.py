@@ -55,7 +55,7 @@ values are BOTH correct, and each is decided mechanically, not by name:
               value to check against (`SUB_BUILD` is 1 in sub, 0 in basic).
   CONDITIONAL the asm source defines the name more than once, under an assembler
               IF -- only one arm is live and the text carries both
-              (`FPERR_STROOM`/`FPERR_MISSOP` under `IF CLEARPOOL`).
+              (`ERRNO_STROOM` under `IF CLEARPOOL`).
   PUBLISHED   the probe means the PUBLISHED MSX work-area address while the ROM
               has an internal label of the same name. This is the two-namespaces
               hazard filed separately in the roadmap; it is listed by name in

@@ -14,7 +14,7 @@ guard.md §5.3). This file pins what that must and must not change:
   E2  every construct nested deep (each level PENDING while the next is parsed)
       still evaluates right -- the frames come back off the stack in order;
   E3  the stack each pending construct holds, as built: `(` 6 B, `1+(` 12,
-      `1 AND (` 10, `1<(` 12, `-(` 12, `NOT` 2, `NOT(` 8, `ABS(` 12 (the
+      `1 AND (` 10, `1<(` 12, `-(` 12, `NOT` 2, `NOT(` 8, `ABS(` 10 (the
       VG-8020's, spec-basic-frelive.md: 6, 16, 14, 18, 12, 6, 12, 16) -- and,
       since the typed-frame step (push_lhs_frame sizes the pending lhs by its
       type), `1.5+(` 14 and `1#+(` 18 (the VG-8020's 8 + width + `(`: 18, 22);
@@ -89,7 +89,7 @@ def run():
     m.poke_w(s["POOLSIZE"], 4096)
     m.call("heap_reset")
     R = s["STK_EVAL_RESERVE"]
-    CTLLIM, FPERR, OOM = s["CTLLIM"], s["FPERR"], s["FPERR_OOM"]
+    CTLLIM, OOM = s["CTLLIM"], s["ERRNO_OOM"]
     LOOSE = 0x9100
     # E4/E5 sweep CTLLIM up to here and no closer. Above it CTLLIM sits inside
     # the frames eval itself pushes before ANY guard has run (its cursor save,
@@ -133,13 +133,13 @@ def run():
         m.poke(SRC, text.encode("ascii") + b"\x00")
         m.mem[TOKBUF:TOKBUF + 256] = b"\x00" * 256
         m.call("tokenise", hl=SRC, de=TOKBUF)
-        m.poke(FPERR, 0)
+        m.raised = 0
         m.poke(s["ERRMARK"], 0)
         m.poke_w(s["TEMPPT"], s["TEMPPOOL"])
         m.poke_w(CTLLIM, ctllim)
         lo[0] = 0x10000
         cpu = m.call("eval", hl=TOKBUF)
-        return cpu.de & 0xFFFF, m.mem[FPERR], lo[0], cpu.hl - TOKBUF
+        return cpu.de & 0xFFFF, m.raised, lo[0], cpu.hl - TOKBUF
 
     # ------------------------------------------------------------------
     print("# --- E1 precedence / associativity, each row discriminating ---")
@@ -158,7 +158,7 @@ def run():
     ]
     for text, want in E1:
         de, fe, _, _ = ev(text)
-        check(f"{text} = {want}", de == w16(want) and fe == 0, f"DE={de:04X} FPERR={fe}")
+        check(f"{text} = {want}", de == w16(want) and fe == 0, f"DE={de:04X} ERR={fe}")
 
     # ------------------------------------------------------------------
     print("# --- E2 deep nesting: every level pending, then unwound in order ---")
@@ -191,7 +191,7 @@ def run():
     for text, want in E2:
         de, fe, _, _ = ev(text)
         check(f"{text[:28]}{'...' if len(text) > 28 else ''} = {want}",
-              de == w16(want) and fe == 0, f"DE={de:04X} FPERR={fe}")
+              de == w16(want) and fe == 0, f"DE={de:04X} ERR={fe}")
     # MOD nested with no zero divisor anywhere: 200MOD(201MOD(...(300)))
     text = mod_nest(10)
     de, fe, _, _ = ev(text)
@@ -247,7 +247,7 @@ def run():
         de, fe, _, _ = ev(text)
         got = D(w16(de) - (0x10000 if de & 0x8000 else 0)) if m.peek(FT)[0] == 2 else fac_value()
         check(f"{text[:34]}{'...' if len(text) > 34 else ''} = {want}",
-              got == want and fe == 0, f"got={got} FACTYP={m.peek(FT)[0]} FPERR={fe}")
+              got == want and fe == 0, f"got={got} FACTYP={m.peek(FT)[0]} ERR={fe}")
 
     # ------------------------------------------------------------------
     print("# --- E3 the stack per pending construct, as built ---")
@@ -267,7 +267,7 @@ def run():
         ("-(",      lambda n: "-(" * n + "1" + ")" * n,               12),
         ("NOT",     lambda n: "NOT" * n + "0",                         2),
         ("NOT(",    lambda n: "NOT(" * n + "0" + ")" * n,              8),
-        ("ABS(",    lambda n: "ABS(" * n + "1" + ")" * n,             12),
+        ("ABS(",    lambda n: "ABS(" * n + "1" + ")" * n,             10),
     ]
     for name, mk, want in SHAPES:
         depths = [SP_ENTRY - ev(mk(n))[2] for n in (6, 7, 8)]
@@ -300,8 +300,7 @@ def run():
           first == want_first, f"first={first}")
     hits[oom_at] = []
     de, fe, low, end = ev("NOT0", want_first)
-    check("refused: ERR 7 deferred, DE = 0, cursor still on the NOT",
-          fe == OOM and de == 0 and end == 0, f"FPERR={fe} DE={de:04X} end={end}")
+    check("refused: ERR 7", fe == OOM, f"ERR={fe}")
     del hits[cl_not], hits[oom_at]
     chain = "NOT" * 80 + "0"           # 241 source bytes: under the 255 line
     seen_ok = seen_oom = False

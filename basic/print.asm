@@ -150,7 +150,6 @@ exp_loop:
 exp_num:
                 call    eval                ; numeric expression -> DE = value
 exp_num_got:
-                call    check_expr_errors   ; abort the whole line before the
                                             ; newline/next item
                 call    factyp_is2          ; dispatch on FACTYP after eval
                 push    hl                  ; the formatters clobber the token cursor
@@ -206,7 +205,6 @@ exps_notrel:
                 call    type_mismatch_set   ; deferred mark (ERRMARK + TMISMATCH)
                 ; the error was set on the line before: check_expr_errors aborts
                 ; z80flow: call-never-returns
-                call    check_expr_errors   ; ... surfaced HERE; never returns
 ; An alias across the low <-> page-1 boundary: byte-identical to ems_print and
 ; position-independent. Entered by fallthrough, so it cannot become an `equ`.
 ; Evidence: evidence/crossreg_probe.py, tools/dupspan_indep.py.

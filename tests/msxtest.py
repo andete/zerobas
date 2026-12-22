@@ -131,6 +131,7 @@ class Machine:
     # an image at the wrong place. Name the base at the call site: MAIN_BASE the
     # main ROM, $4000 the disk ROM, $0000 the sub ROM.
     def __init__(self, rom_path, sym_path, rom_base):
+        self.raised = 0         # the ERR number trap_raise_now caught
         self.mem = bytearray(0x10000)
         with open(rom_path, "rb") as fh:
             rom = fh.read()
@@ -181,16 +182,28 @@ class Machine:
 
     def trap_raise_now(self):
         """Model raise_now (basic/str-engine.asm) for a routine CALLED as a subroutine.
-        A domain fault is raised at the point of detection and jumps into the error
-        funnel, so the callee never returns. This keeps the code in FPERR (first
-        error wins, as penderr_set) and abandons the whole call, so a row that
-        reads FPERR afterwards sees the code as under the deferred contract.
+        An error is raised where it is found and jumps into the error funnel, so the
+        callee never returns. This keeps the ERR number in `self.raised` and abandons
+        the whole call. The caller sets `raised` back to 0 between rows.
         Opt-in: a test that runs a whole program needs the raise to reach the real
-        error path (ON ERROR, the message); installing it everywhere broke
-        test_forint, test_deepexpr_guard and test_statements
-        (evidence/deferr1_unit.out)."""
-        if "raise_now" in self.sym and "FPERR" in self.sym:
+        error path (ON ERROR, the message)."""
+        if "raise_now" in self.sym:
             self.trap("raise_now", Machine._raise_now_trap)
+
+    # An older image, for the old-against-new tests: its error cell holds internal codes.
+    _OLD_CODES = {1: 6, 2: 11, 3: 5, 4: 2, 5: 9, 6: 7, 7: 10, 8: 5, 9: 16, 10: 13}
+
+    def fault(self):
+        """The ERR number the last call ended with, 0 for none, on an old or a new image."""
+        if "FPERR" in self.sym:
+            c = self.mem[self.sym["FPERR"]]
+            return self._OLD_CODES.get(c, c)
+        return self.raised
+
+    def clear_fault(self):
+        self.raised = 0
+        if "FPERR" in self.sym:
+            self.mem[self.sym["FPERR"]] = 0
 
     def untrap_raise_now(self):
         """Undo trap_raise_now(): a test that also RUNS PROGRAMS on the same Machine
@@ -200,9 +213,7 @@ class Machine:
 
     @staticmethod
     def _raise_now_trap(m):
-        fperr = m.sym["FPERR"]
-        if m.mem[fperr] == 0:
-            m.mem[fperr] = m.cpu.a
+        m.raised = m.cpu.a
         m.abort_call()
 
     def abort_call(self):
@@ -271,6 +282,8 @@ class Machine:
             propagates as the test trap's exception."""
             def p1cb(s1m):
                 c, r = s1m.cpu, mach.cpu
+                if c.ix == mach.sym.get("raise_now"):
+                    return raises(s1m)
                 sp_keep = r.sp
                 mach.mem[RAM_LO:0x10000] = s1m.mem[RAM_LO:0x10000]
                 r.a, r.f, r.bc, r.de, r.hl, r.ix, r.iy = c.a, c.f, c.bc, c.de, c.hl, c.ix, c.iy
@@ -286,6 +299,8 @@ class Machine:
             main's page 0 mapped back for one call through CLPRIM. Run as p1cb_for."""
             def p0cb(s0m):
                 c, r = s0m.cpu, mach.cpu
+                if c.ix == mach.sym.get("raise_now"):
+                    return raises(s0m)
                 sp_keep = r.sp
                 mach.mem[RAM_LO:0x10000] = s0m.mem[RAM_LO:0x10000]
                 r.a, r.f, r.bc, r.de, r.hl, r.ix, r.iy = c.a, c.f, c.bc, c.de, c.hl, c.ix, c.iy
@@ -296,8 +311,20 @@ class Machine:
                 r.sp = sp_keep
             return p0cb
 
+        def raises(sub):
+            """raise_now jumped to from inside a tenant: the tenant's run ends there and
+            main raises, as on the machine, where the jump maps main's page 1 back."""
+            sub.raised_a = sub.cpu.a
+            sub.abort_call()
+
+        def raise_in_main(mach, code, sp):
+            mach.cpu.sp = sp
+            mach.cpu.a = code
+            mach.cpu.push(mach.sym["raise_now"])    # where the trapped call "returns" to
+
         def bridge(mach):
             cpu = mach.cpu
+            raise_now = mach.sym.get("raise_now")
             if cpu.ix < 0x4000:
                 sub0.mem[RAM_LO:0x10000] = mach.mem[RAM_LO:0x10000]  # args/scratch in
                 # Main's page 1 stays mapped under a page-0 tenant on the machine
@@ -309,10 +336,13 @@ class Machine:
                     sub0.traps = {a: fn for a, fn in mach.traps.items()
                                   if 0x4000 <= a < 0x8000}
                     sub0.traps[sub_sym["p0cb"]] = p0cb_for(mach)
+                sub0.raised_a = 0
                 sub_sp = cpu.sp                    # p0cb's nested run moves mach's SP
                 sub0.cpu.sp = cpu.sp                                  # the CALLER's stack
                 sub0.call(cpu.ix, keep_sp=True, hl=cpu.hl, de=cpu.de, bc=cpu.bc)
                 copy_back(mach.mem, sub0.mem)                         # results back
+                if sub0.raised_a:
+                    return raise_in_main(mach, sub0.raised_a, sub_sp)
                 # Opt-in: the tenant's own SP comes back. The DEF FN tenant's
                 # FNF_SAVE slides the caller's stack down under a pool frame and
                 # returns on the slid stack, so restoring sub_sp would run the FN
@@ -336,10 +366,15 @@ class Machine:
                 sub1.traps = {a: fn for a, fn in mach.traps.items() if a < 0x4000}
                 if "p1cb" in sub_sym:              # the call back to main
                     sub1.traps[sub_sym["p1cb"]] = p1cb_for(mach)
+                if raise_now is not None:
+                    sub1.traps[raise_now] = raises
+                sub1.raised_a = 0
                 sub_sp = cpu.sp                    # p1cb's nested run moves mach's SP
                 sub1.cpu.sp = cpu.sp                                  # the CALLER's stack
                 sub1.call(cpu.ix, keep_sp=True, hl=cpu.hl, de=cpu.de, bc=cpu.bc)
                 copy_back(mach.mem, sub1.mem)                         # results back
+                if sub1.raised_a:
+                    return raise_in_main(mach, sub1.raised_a, sub_sp)
                 cpu.sp = sub_sp
                 res = sub1.cpu
             cpu.hl, cpu.de, cpu.bc, cpu.a = res.hl, res.de, res.bc, res.a

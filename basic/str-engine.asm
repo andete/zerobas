@@ -258,16 +258,6 @@ ctl_reset:
 ; caller's F, not the `or a` done here), so it is a drop-in for a bare
 ; `ld (FPERR),a`: sites that carry flags across the store (arrays.asm's
 ; ary_engine_call tail, str-engine's sct_ae_set `scf`) are unaffected.
-penderr_set:
-                push    af                  ; [the code + the CALLER's flags]
-                call    fperr_test
-                jr      nz,pes_pending      ; already pending: it came first, keep it
-                pop     af                  ; A = the code again, F = the caller's
-                ld      (FPERR),a
-                ret
-pes_pending:
-                pop     af
-                ret
 
 ; raise_now: A = an FPERR code -> raise it at once, but a code already pending wins
 ; (first-error-wins, as penderr_set); the immediate counterpart of `call penderr_set`.
@@ -282,8 +272,12 @@ raise_now_t:
                 ld      hl,FACTYP
                 ld      (hl),e              ; VALTYP as the reference has it
 raise_now:
-                call    penderr_set
-                jp      fp_runtime_error
+                ld      e,a
+                in      a,($A8)             ; a math tenant may be in page 1: main (slot 0) back. The
+                and     $F3                 ; stack is reset by the raise, so the tenant's frame is let go
+                out     ($A8),a
+                ld      a,e
+                jp      raise_error
 
 ; ===========================================================================
 ; Shared low-region helpers. Page 1 reaches them by ordinary in-slot call (page 1 and
@@ -486,17 +480,11 @@ str_temp_alloc:
                 ret     z                   ; Z: ok
                 cp      2
                 jr      z,sta_overflow
-                ld      a,FPERR_STROOM
-                call    penderr_set         ; heap-OOM code (sysvars.inc)
-                                            ; ERR 14 with the partition on, ERR 7 without.
-                                            ; The tenant still hands back a valid (neutralised) slot in HL.
-                jp      ret_de0
+                ld      a,ERRNO_STROOM
+                jp      raise_now         ; heap-OOM code (sysvars.inc)
 sta_overflow:
-                ld      a,9
-                call    penderr_set         ; "String formula too complex"
-                ld      hl,STR_EMPTY        ; no slot reserved: STR_EMPTY is a safe, never-a-GC-root
-                                            ; fallback
-                jp      ret_de0
+                ld      a,16
+                jp      raise_now         ; "String formula too complex"
 
 ; --- str_snapshot_to_temp: STRPTR -> some source descriptor (anywhere) -----
 ; push a new temp-stack entry owning a fresh heap-copied body, and repoint STRPTR at
@@ -565,8 +553,8 @@ sst_tail:                                   ; shx_finish is this decision (alias
                 jr      z,sst_ok
                 cp      2
                 jr      z,sst_overflow
-                ld      a,FPERR_STROOM
-                call    penderr_set         ; heap OOM (sysvars.inc)
+                ld      a,ERRNO_STROOM
+                jp      raise_now         ; heap OOM (sysvars.inc)
                 ; ...and falls through sst_ok into sh_publish
 sst_ok:
                 ; The canonical "publish SH_PTR as the result" tail. Reached by
@@ -577,11 +565,8 @@ sh_publish:                                 ; HL = the result descriptor (sh_go'
                 ld      (STRPTR),hl
                 ret
 sst_overflow:
-                ld      a,9
-                call    penderr_set         ; "String formula too complex"
-                ld      hl,STR_EMPTY
-                ld      (STRPTR),hl
-                ret
+                ld      a,16
+                jp      raise_now         ; "String formula too complex"
 
 ; ===========================================================================
 ; Concat spine (§7): a running-accumulator fold. Operand 1 becomes an owned temp R;
@@ -644,7 +629,6 @@ sct_loop:
                                             ; and loses to the 7 already pending; R is
                                             ; untouched
                 jr      nz,sct_append_err   ; heap OOM / overflow -> [R][cursor]
-sct_cont:
                 pop     hl                  ; HL = cursor            [R]
                 call    skip_spaces
                 cp      PLUS_TOKEN
@@ -678,17 +662,12 @@ sct_err2:
                 jr      z,se2_miss          ; `A$+:...`
                 call    eval                ; the one evaluation; HL advances past the operand
                                             ; ([R] stays under eval's own frame)
-                ld      a,10                ; type mismatch, unless the operand's
+                ld      a,13                ; type mismatch, unless the operand's
                 jr      se2_arm             ; own fault already holds FPERR
 se2_miss:
-                ld      a,FPERR_MISSOP      ; ERR 24
+                ld      a,ERRNO_MISSOP      ; ERR 24
 se2_arm:
-                call    penderr_set         ; first-error-wins
-                pop     de                  ; DE = R                 [op]
-                pop     bc                  ; [ ]
-                jp      se2_fin             ; basic/catalias.asm: STRPTR := R (an unresolved
-                                            ; variable slot made "" first), CF set -- the
-                                            ; partial result IS the value, no re-drive
+                jp      raise_now         ; first-error-wins
 sct_append_err:
                 ; SH_ERR = 1 (heap OOM), 2 (temp overflow) or 3 (combined length
                 ; over STRMAX). Result = R (the partial accumulator, still valid:
@@ -703,14 +682,13 @@ sct_append_err:
                 ; and the final cursor.
                 cp      2                   ; A = ERR (sh_go's); `ld` does not touch flags, so both
                                             ; branches below read THIS compare
-                ld      a,FPERR_STROOM      ; SH_ERR=1 -> heap OOM (sysvars.inc)
+                ld      a,ERRNO_STROOM      ; SH_ERR=1 -> heap OOM (sysvars.inc)
                 jr      c,sct_ae_set
-                ld      a,9                 ; SH_ERR=2 -> "String formula too complex"
+                ld      a,16                 ; SH_ERR=2 -> "String formula too complex"
                 jr      z,sct_ae_set
-                ld      a,FPERR_STRLONG     ; SH_ERR=3 -> ERR 15 "String too long"
+                ld      a,ERRNO_STRLONG     ; SH_ERR=3 -> ERR 15 "String too long"
 sct_ae_set:
-                call    penderr_set
-                jr      sct_cont            ; consume whatever is still pending
+                jp      raise_now
 
 ; ===========================================================================
 ; The core string VERBS: LEN/ASC/VAL (string->number) and
@@ -769,7 +747,7 @@ ev_ff_strnum:
                 call    ev_e                ; the argument, numerically -- it arms its
                                             ; OWN fault first if it has one
 evff_strnum_tm:
-                ld      e,FPERR_TYPEMM      ; -> ERR 13, unless the argument beat us
+                ld      e,ERRNO_TYPEMM      ; -> ERR 13, unless the argument beat us
                 jp      ev_f_defer
 
 ; ev_str_arg: parse "( <string-expr> )" from the IX token stream, leaving STRPTR ->
@@ -831,8 +809,8 @@ ev_ff_asc:
                 ld      a,(de)              ; first byte of the body
                 jp      ev_ret_e            ; DE = A (0..255)
 asc_empty:
-                ld      a,3                 ; FPERR 3, and VALTYP 3 (a string was the
-                ld      e,a                 ; last thing evaluated)
+                ld      a,5                 ; Illegal function call, VALTYP 3 (a string was the
+                ld      e,3                 ; last thing evaluated)
                 jp      raise_now_t
 ; `&B` binary literal. Both references crunch `&B101` as typed characters (no
 ; token; basic/PROVENANCE.md "&O / &B") and read them when the line runs: the number stops at the first byte
@@ -860,7 +838,7 @@ evnl_blp:
                 ld      e,a
                 jr      evnl_blp
 evnl_bovf:
-                ld      a,1                 ; Overflow at once, VALTYP 8 as on the
+                ld      a,6                 ; Overflow at once, VALTYP 8 as on the
                 jp      raise_now8          ; VG-8020
 ev_ff_val:
                 call    ev_str_arg          ; STRPTR -> the string-arg descriptor;
@@ -891,7 +869,7 @@ ev_ff_val:
 evv_refuse:
                 cp      5                   ; SH_ERR 4 -> syntax error, at once
                 jp      nz,ev_f_empty       ; SH_ERR 4 -> syntax error, deferred
-                ld      a,1                 ; SH_ERR 5 -> overflow, at once as on the
+                ld      a,6                 ; SH_ERR 5 -> overflow, at once as on the
                 jp      raise_now           ; VG-8020
 
 ; --- str_arg_snap: evaluate a string argument and own it ---
@@ -1059,11 +1037,9 @@ sfs_finish:
 ; the cursor does not land on the closing `)`, which is what sends `HEX$(...)`
 ; down this exit (docs/spec-basic-penderr.md section 8; docs/spec-basic-tmfp.md §8, defect 2).
 str_arg_empty:
-                ld      a,4
+                ld      a,2
 str_arg_err:                                ; A = the code: STRING$'s empty x$ (3) joins
-                call    penderr_set
-                or      a                   ; = str_eval_no inlined: CF clear,
-                ret                         ; not a string operand
+                jp      raise_now
     IF BASICINT_PINS
 ; MS-BASIC's three moves by VALTYP, which a disk ROM calls directly in page 0 (the NMS 1200's CVI / CVS /
 ; CVD use $2F08, its MKI$ / MKS$ / MKD$ $2F10 and $2EF3). Each copies VALTYP bytes; "DAC" is DAC+2 for
@@ -1131,7 +1107,6 @@ ex_wait:
                 ld      e,a                 ; E = the given xor
 wt_go:
                 pop     bc                  ; BC = port (C = the port number)
-                call    check_fperr_only    ; an out-of-domain port/mask/xor ->
                                             ; Overflow, exactly as do_out treats it
 wt_lp:
                 in      a,(c)
@@ -1659,7 +1634,7 @@ sfg_str2_empty:
                 cp      ')'
                 jr      nz,sfg_reject1      ; no `)`: Syntax error wins
                 pop     af                  ; discard [count]
-                ld      a,3                 ; Illegal function call (deferred)
+                ld      a,5                 ; Illegal function call (deferred)
                 jp      str_arg_err         ; penderr_set, then str_eval_no
 
 ; ev_f_instr: INSTR([p,]a$,b$) -> 1-based position of b$ within a$, searching
@@ -1713,7 +1688,7 @@ efi_tm_p:
                 pop     de                  ; discard [aT] (or [p], from efi_tm_p) [ ]
                 call    eval                ; the operand, numerically -- it arms its
                                             ; own fault first if it has one
-                ld      e,FPERR_TYPEMM      ; -> ERR 13, unless the operand beat us
+                ld      e,ERRNO_TYPEMM      ; -> ERR 13, unless the operand beat us
                 jp      ev_f_defer
 efi_have_a:
                 ld      de,1                ; default p = 1 (two-arg form)
@@ -1844,18 +1819,8 @@ rp_yes:
 ; the cursor probe read a malformed operand (docs/spec-basic-tmfp.md §4.3).
 ; out: DE = 0; A = 1; ret.
 type_mismatch_set:
-                ld      de,0                ; the hard 0, yielded on both paths below
-                call    fperr_test
-                ld      a,1                 ; A=1 on both paths; `ld a,n` does not touch
-                                            ; the flags, so the `ret nz` still tests FPERR
-                ret     nz                  ; a numeric fault is already pending, so it
-                                            ; happened first and is the one reported:
-                                            ; leave the cell alone
-                ld      a,FPERR_TYPEMM      ; the type fault is a pending-error code
-                ld      (FPERR),a           ; (fperr_to_err 10 -> ERR 13). Written direct,
-                                            ; not via penderr_set: FPERR is 0 on this
-                                            ; path (the `ret nz` above tested it).
-                jp      errmark_expr        ; expression-error marker (ev_f_err convention)
+                ld      a,ERRNO_TYPEMM      ; Type mismatch
+                jp      raise_now
 
 ; --- ev_rel_str: the string-compare path of ev_rel --------------------------
 ; Reached from expr.asm's cl_str (the relational climber) when the LHS of a

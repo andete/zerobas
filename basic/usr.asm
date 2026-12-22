@@ -77,7 +77,6 @@ ex_def:
                 jp     nz,ex_def_err
                 inc     hl                  ; POKE's address reader (-32768..65535, FPERR=1
                 call    eval_addr           ; past it) and its check, before the store:
-                call    check_fperr_only    ; `DEF USR=70000` is Overflow on the VG-8020
                 pop     af                  ; A = index
                 push    hl                  ; guard cursor across the store
                 call    usr_setslot         ; USRTAB[index] = DE
@@ -126,7 +125,6 @@ ur_disp:
                 ds      $542F - $, $00
 zb_frmqnt:
                 call    eval
-                call    check_expr_errors   ; a string or a pending error: raised
                 push    hl
                 call    fac_to_int_addr     ; DE = the address; outside the range: Overflow
                 pop     hl

@@ -15,7 +15,7 @@ auto-dim, DIM/store/load round-trip, ERASE, scalar relocation, string scalars.
     dispatch ABI, so no subrom_call/CALSLT bridging is needed.
   - ary_alloc/ary_resolve return A = the ARY_ERR code (0 ok; 1 Subscript-oor;
     2 Illegal-fn; 4 Out of memory), basic/sysvars.inc's numbering beside ARY_ERR. It is distinct from the
-    main-ROM FPERR numbers the glue (basic/arrays.asm ary_engine_call) maps it
+    ERR numbers the glue (basic/arrays.asm ary_engine_call) maps it
     to.
   - Their transient bookkeeping is a per-call hardware stack frame (IY-
     addressed), invisible here.
@@ -454,7 +454,7 @@ def run():
 
     # ==================================================================
     # Case 5: OOM disposition -- an allocation whose data would cross the
-    # ceiling (min(HIMEM,TXTMAX)) returns CF clear + A=4, not FPERR
+    # ceiling (min(HIMEM,TXTMAX)) returns CF clear + A=4, not an ERR number
     # (the tenant has no such concept; basic/arrays.asm ary_engine_call maps
     # it).
     # ==================================================================

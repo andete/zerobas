@@ -114,7 +114,6 @@ main basic/edscreen.asm unused rl_lastrow
 main basic/edscreen.asm unused rl_vpeek
 main basic/edscreen.asm unused rl_vpoke
 main basic/expr.asm unused basicint_4ef8
-main basic/expr.asm unused ev_f_err
 main basic/expr.asm unused ev_f_missop
 main basic/expr.asm unused ev_ff_pos
 main basic/expr.asm unused evmc_total_scan

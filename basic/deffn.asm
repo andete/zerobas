@@ -77,7 +77,6 @@ exdf_run:
                 ; so a bare `ret` would unwind to the run loop like an end-of-line
                 ; and the pending Out of memory would be reported against the
                 ; NEXT line. fp_runtime_error reloads FPERR itself.
-                jp      nc,fp_runtime_error ; out of memory: FPERR already set
                 inc     hl
                 inc     hl
                 inc     hl                  ; HL -> the value field
@@ -121,7 +120,7 @@ dfv_type:
                 ld      a,e
                 jr      z,dfv_ary           ; an array formal: resolved now
                 push    hl
-                call    vaof_oom            ; created zero-valued if new; Out of
+                call    var_alloc_or_find            ; created zero-valued if new; Out of
                 pop     hl                  ; memory raised inside (the raise resets SP)
 dfv_after:
                 call    skip_spaces         ; A = the character after the name
@@ -139,7 +138,6 @@ dfv_done:
                 jp      exec_stmt
 dfv_ary:
                 call    ary_op0_resolve     ; DIMs on first use, subscripts evaluated;
-                jp      nz,fp_runtime_error ; NZ: FPERR set (9, 11, ...); HL past `)`
                 jr      dfv_after
 
 ; ===========================================================================

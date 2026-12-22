@@ -157,11 +157,8 @@ sq_dev1a:
                 jr      z,sq_end            ; Ctrl-Z next: the soft end
                 jr      sq_byte
 sq_devifc:
-                ld      a,(FPERR)
-                or      a
-                jr      nz,sq_byte          ; a fault is already pending: it wins
-                ld      a,3                 ; FPERR 3 -> ERR 5, as ev_f_ifc
-                ld      (FPERR),a
+                ld      a,5                 ; Illegal function call
+                jp      raise_now
 sq_byte:                                    ; not at the end
                 ld      hl,SEQ_EOF
                 ld      (hl),0

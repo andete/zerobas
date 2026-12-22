@@ -8,13 +8,13 @@ fp_div: packed remainder/divisor, DAA subtraction over the divisor's own span, a
 one-digit-divisor binary shortcut) and must change nothing a caller can see:
 
   V1  fp_div called directly, OLD image vs NEW image, on the same RAM: FAC (8),
-      FACTYP, FPERR, ARGA (18), ARGB (18), registers A/F/BC/DE/HL, and every RAM
+      FACTYP, the error number, ARGA (18), ARGB (18), registers A/F/BC/DE/HL, and every RAM
       byte in $8000-$FFFF except the stack band and the cells the old code wrote
       as scratch and nobody reads after (dead_set, each named). The new one must
       also leave the tails of DIVPAD+8..14 (home of the tokeniser / fp_mul /
       combine guests) and DIVREM+12..14 exactly as it found them. Corpus: hand
       cases (the timing rows, exact vs repeating, x/x, x/1, 1/x, negatives, 0/x,
-      x/0, 0/0, FPERR already set), every pair of digit counts 1..14 x 1..14,
+      x/0, 0/0), every pair of digit counts 1..14 x 1..14,
       int/single/double-shaped operands, the exponent walls (pre-check 62/63/64
       and -62/-63/-64, the a<b shift, a rounding carry that crosses 63),
       unnormalised mantissas and a nonzero guard digit in the inputs (both
@@ -25,7 +25,7 @@ one-digit-divisor binary shortcut) and must change nothing a caller can see:
       pairing (token literals, negatives in parentheses), and SQR / EXP / LOG /
       ATN / `^` -- the sub-ROM math tenants that call fp_div (SIN / COS / TAN
       are not compared: their reduction changed on purpose) -- compared on FAC,
-      FACTYP, FPERR, DE and the same RAM window.
+      FACTYP, the error number, DE and the same RAM window.
   V3  the new quotient is the true quotient: for normalised inputs the decoded
       FAC equals the exact quotient truncated to 15 digits and rounded half-up
       (an oracle independent of both images).
@@ -239,7 +239,7 @@ class Pair:
         s = m.sym
         return {
             "FAC": bytes(m.peek(s["FAC"], 8)), "FACTYP": m.peek(s["FACTYP"])[0],
-            "FPERR": m.peek(s["FPERR"])[0], "DE": cpu.de,
+            "ERR": m.fault(), "DE": cpu.de,
         }
 
     def _ram_diff(self):
@@ -251,6 +251,7 @@ class Pair:
         # TXTMAX, and both TXTMAX and the cell itself moved after the old tree, so
         # each tree's own TXTCEIL is masked.
         lay = {m.sym["TXTCEIL"] + k for m in (self.old, self.new) for k in (0, 1)}
+        lay.add(self.old.sym["FPERR"])      # the old image's error cell; the new one has none
         return [i for i in list(range(0x8000, lo)) + list(range(hi, 0x10000))
                 if a[i] != b[i] and i not in lay]
 
@@ -288,17 +289,14 @@ class Pair:
             # makes the dead set a subset claim.
             live += [a for a in self.untouched
                      if self.new.mem[a] != self._junk[a - JUNK[0]]]
-        if so.get("FPERR") and so.get("FPERR") == sn.get("FPERR"):
-            # The same fault on both sides, but the new image raises it at once:
-            # it leaves VALTYP as the VG-8020 does (evidence/herro_run2.out) and
-            # returns no DE. Those two are the change itself; FAC and FPERR must
-            # still agree.
-            so = {k: v for k, v in so.items() if k not in ("FACTYP", "DE")}
-            sn = {k: v for k, v in sn.items() if k not in ("FACTYP", "DE")}
-            live = [x for x in live if x != self.new.sym["FACTYP"]]
-            # ...and the float scratch: an overflow found in a math tenant is
-            # raised before fac_dbl_int16 runs over it, so ARGB keeps what it held
-            live = [x for x in live if not JUNK[0] <= x < JUNK[1]]
+        if so["ERR"] and so["ERR"] == sn["ERR"]:
+            # The same error on both sides, but the new image raises it at once: no value
+            # comes back, so the error number is what is compared.
+            so, sn, live = {"ERR": so["ERR"]}, {"ERR": sn["ERR"]}, []
+            # the raise leaves other scratch behind: later rows start from equal RAM again
+            for x in diff:
+                if not (0xF200 <= x < 0xF380):
+                    self.new.mem[x] = self.old.mem[x]
         if zero_lead and so.get("FAC", b"x")[:1] == sn.get("FAC", b"y")[:1] == b"\0":
             so = dict(so, FAC=so["FAC"][:1])
             sn = dict(sn, FAC=sn["FAC"][:1])
@@ -311,12 +309,12 @@ class Pair:
         return ok, so, sn, detail, to, tn
 
 
-def div_setup(a, b, fperr=0):
+def div_setup(a, b):
     def setup(m):
         s = m.sym
         m.poke(s["ARGA"], rec_bytes(a))
         m.poke(s["ARGB"], rec_bytes(b))
-        m.poke(s["FPERR"], fperr)
+        m.clear_fault()
     return setup
 
 
@@ -341,7 +339,7 @@ def oracle(a, b):
     if e < -63:
         return D(0)                            # silent underflow
     if e > 63:
-        return None                            # (FPERR 1: not asked of the oracle)
+        return None                            # (Overflow: not asked of the oracle)
     v = D(m14).scaleb(e - 14)
     return -v if (a[0] ^ b[0]) & 0x80 else v
 
@@ -364,19 +362,18 @@ def hand_cases():
             "-32768", "123456", "654321", "0.000001", "1E-30", "9E62", "1E-63", "1E63"]
     for x in vals:
         for y in vals:
-            c.append((rec_of(x), rec_of(y), 0))
+            c.append((rec_of(x), rec_of(y)))
     for x in vals:                              # x/x, x/1, 1/x, -x/x, x/-1
-        c += [(rec_of(x), rec_of(x), 0), (rec_of(x), rec_of(1), 0),
-              (rec_of(1), rec_of(x), 0), (rec_of("-" + x.lstrip("-")), rec_of(x), 0),
-              (rec_of(x), rec_of(-1), 0)]
+        c += [(rec_of(x), rec_of(x)), (rec_of(x), rec_of(1)),
+              (rec_of(1), rec_of(x)), (rec_of("-" + x.lstrip("-")), rec_of(x)),
+              (rec_of(x), rec_of(-1))]
     zero = rec_of(0)
     for x in vals[:10] + ["1E-63", "9E62"]:
-        c += [(rec_of(x), zero, 0), (zero, rec_of(x), 0), (rec_of(x), zero, 1),
-              (rec_of(x), zero, 2), (rec_of(x), zero, 13)]
-    c += [(zero, zero, 0), (zero, zero, 5), (rec_of(1), rec_of(3), 1),
-          (zero, rec_of("1E-63"), 0)]          # 0/x with a pre-check overflow
+        c += [(rec_of(x), zero), (zero, rec_of(x))]
+    c += [(zero, zero), (rec_of(1), rec_of(3)),
+          (zero, rec_of("1E-63"))]          # 0/x with a pre-check overflow
     for n in range(1, 301):                     # the timing loop's own rows
-        c.append((int_rec(n), int_rec(7), 0))
+        c.append((int_rec(n), int_rec(7)))
     return c
 
 
@@ -390,20 +387,20 @@ def edge_cases(r):
                 continue
             a = (r.choice([0, 0x80]), ea, rnd_digits(r, r.randint(1, 14)))
             b = (r.choice([0, 0x80]), eb, rnd_digits(r, r.randint(1, 14)))
-            c.append((a, b, 0))
-            c.append((a, (b[0], b[1], list(a[2])), 0))      # equal mantissas
+            c.append((a, b))
+            c.append((a, (b[0], b[1], list(a[2]))))      # equal mantissas
     # quotients whose 14 digits round up to 1: the carry renormalises past 63
     for ea in (62, 63, 0, -62, -63):
         for k in range(1, 8):
             a = (0, ea, [9] * 14 + [0])
             b = (0, 0, [9] * (14 - k) + [8] + [9] * (k - 1) + [0])
-            c.append((a, b, 0))
-            c.append(((0, ea, [1] + [0] * 14), (0, 1, [1] + [0] * 13 + [0]), 0))
+            c.append((a, b))
+            c.append(((0, ea, [1] + [0] * 14), (0, 1, [1] + [0] * 13 + [0])))
     # nonzero guard digit in an input (no producer makes one; both ignore it)
     for _ in range(40):
         a, b = rnd_rec(r), rnd_rec(r)
         a[2][14], b[2][14] = r.randint(1, 9), r.randint(1, 9)
-        c.append((a, b, 0))
+        c.append((a, b))
     # unnormalised mantissas (a leading 0 digit or two): a POKEd variable can
     # carry one; quotient digits above 9 are possible and must match too
     for _ in range(120):
@@ -413,12 +410,12 @@ def edge_cases(r):
         if r.random() < 0.7:
             b[2][0] = 0                         # (two would make the old loop crawl)
         if any(b[2][:14]):
-            c.append((a, b, 0))
+            c.append((a, b))
     return c
 
 
 def digit_count_cases(r, per=2):
-    return [(rnd_rec(r, na), rnd_rec(r, nb), 0)
+    return [(rnd_rec(r, na), rnd_rec(r, nb))
             for na in range(1, 15) for nb in range(1, 15) for _ in range(per)]
 
 
@@ -439,7 +436,7 @@ def typed_cases(r, per=60):
                 b = typed_rec(r, kb)
                 while not any(b[2][:14]):
                     b = typed_rec(r, kb)
-                out.append((typed_rec(r, ka), b, 0))
+                out.append((typed_rec(r, ka), b))
     return out
 
 
@@ -451,23 +448,23 @@ def random_cases(seed, n):
         b = rnd_rec(r, elo=-64, ehi=64) if r.random() < 0.1 else rnd_rec(r)
         a = (a[0], max(-63, min(63, a[1])), a[2])
         b = (b[0], max(-63, min(63, b[1])), b[2])
-        out.append((a, b, 0))
+        out.append((a, b))
     return out
 
 
 def check_div(pair, cases, seed0, stats):
     fails = []
-    for k, (a, b, fperr) in enumerate(cases):
-        ok, so, sn, detail, to, tn = pair.run(div_setup(a, b, fperr), call_fp_div,
+    for k, (a, b) in enumerate(cases):
+        ok, so, sn, detail, to, tn = pair.run(div_setup(a, b), call_fp_div,
                                              seed0 + k, regs=True, timed=True)
         stats["n"] += 1
         stats["t_old"] += to
         stats["t_new"] += tn
         if not ok:
-            fails.append(f"{rec_value(a)} / {rec_value(b)} (rec {a} / {b}, FPERR0={fperr}): {detail}")
+            fails.append(f"{rec_value(a)} / {rec_value(b)} (rec {a} / {b}): {detail}")
             continue
         normal = (a[2][0] or not any(a[2][:14])) and b[2][0] and not a[2][14] and not b[2][14]
-        if normal and fperr == 0 and sn["FPERR"] == 0:
+        if normal and sn["ERR"] == 0:
             want = oracle(a, b)
             got = decode_fac(sn["FAC"], sn["FACTYP"])
             stats["oracle"] += 1
@@ -507,7 +504,7 @@ def eval_setup(tokens):
         s = m.sym
         m.poke(SRC, tokens + b"\x00")
         m.poke(s["FACTYP"], 2)
-        m.poke(s["FPERR"], 0)
+        m.clear_fault()
     return setup
 
 

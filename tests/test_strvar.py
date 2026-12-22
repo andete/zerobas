@@ -84,7 +84,7 @@ def run():
         POOLSIZE is a COLD-BOOT-only default (basic/interp.asm init sets 200; NEW
         and CLEAR deliberately keep the current size), so it is seeded here before
         new_prog -- otherwise the heap floor derives from an unset cell and every
-        store fails with FPERR=11 (out of string space)."""
+        store fails with ERR=11 (out of string space)."""
         m.poke_w(s["POOLSIZE"], pool)
         m.call("new_prog")
 
@@ -129,7 +129,7 @@ def run():
     # ==================================================================
     # A STRMAX body needs a pool that can hold it: the cold-boot default is 200 B,
     # so this case sizes the pool first, exactly as `CLEAR 512` would. Sizing it is
-    # part of the subject -- with the default pool the store fails with FPERR=11
+    # part of the subject -- with the default pool the store fails with ERR=11
     # (out of string space) rather than truncating.
     reset_strtab(pool=512)
     LONG = b"X" * STRMAX

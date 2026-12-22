@@ -39,3 +39,28 @@
         run in $4000-$7FFF, so only code below $4000 stays callable beside them (the sub-ROM calls main at 122 places today). So the room
         below goes FIRST to routines those two share with BASIC (numbers, strings, variable lookup), not to what is left over.
         Limit: under MSX-DOS page 0 is RAM, so this holds only while BASIC runs.
+      🧭 **JOOST 2026-12-22, the rest**: errors raised at once: "If this is what reference does it makes sense we match it, esp if it gains
+        space"; one evaluator, after strings and variables: "Yes"; packed numbers, last: "Yes, we need to do this as welll"; BASIC's own error
+        numbers from the start, no internal codes: "A good fix". Order: errors at once, strings, variables, one evaluator, packed numbers.
+        Each step goes into the full BASIC first and is tested there.
+      📏 **STEP 1, errors at once, 2026-12-22**: the waiting-error cell, its internal codes, their table and every check are gone.
+      📏 **STEP 2, strings: how the VG-8020 does it** ([`strpeak_run.out`](../../evidence/strpeak_run.out), the longest string per operation in a pool of 200 bytes,
+        53 operations): every operation builds its result as a NEW string while its operands are live, then lets the temporary
+        operands go. `LEFT$` of a temporary, and the first `+` after one, take a second copy; a comparison copies no variable.
+        Ours differs in 12 rows: 9 save space the reference does not (cut in place, grow in place), 3 copy variables before comparing
+        (`IF A$=B$` can answer Out of string space where the VG-8020 has room).
+      ➡️ So the simpler design is also the faithful one: hold the operand (a scalar as it is, an element by its offset, a temporary as it
+        is), allocate the result, find the source again, copy, release. One "find the source" for cut, join and compare; she_slice's move in
+        place, sap_try_extend and the comparison's copies go.
+      🧩 **STEP 2, the design** (nothing built yet):
+        - *Hold.* What must survive another evaluation is one word: a descriptor's address (scalar, temporary, DEF FN parameter), or, below
+          $8000, an array element's distance from ARYTAB (new scalars move the arrays, never that distance). Only a literal needs a
+          temporary slot, since all literals share the cell RVDESC, the one shared descriptor in BASIC. No copy of any body.
+        - *Resolve.* Bit 15 clear: add ARYTAB. The same few bytes serve cut, join, compare, INSTR and the store.
+        - *Make.* Allocate the result with the operands live (it may collect), resolve them again, copy, take the operands off the temporary
+          stack, push the result. Cut is one piece; join is two.
+        - Goes: she_snapshot, she_snap_keep, she_snap_slice, she_slice, she_slice_ofs, sap_try_extend, str_snapshot_*, str_alias_or_snap,
+          sas_var, sct_resolve, and the three kinds of append (ops 2, 22, 23).
+        - Check before building: a DEF FN argument still gets its own copy (row fn, 67 on the VG-8020), and the number of temporaries in use
+          when "String formula too complex" is raised.
+        - Gate: the 53 rows of strpeak_run.out become a lasting suite with the VG-8020's answers recorded.

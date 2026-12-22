@@ -10,7 +10,6 @@
 ems_print:
                 pop     de                  ; drop the saved operand-start (balances
                                             ; exps_print's push; str_eval already clobbers DE)
-                call    check_fperr_only    ; e.g. print hex$(65536.) -- the
                                             ; overflow happens inside str_eval's HEX$
                                             ; argument conversion (fac_to_int_addr)
                 push    hl                  ; print_strval clobbers HL (token cursor)

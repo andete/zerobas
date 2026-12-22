@@ -113,7 +113,7 @@ CL_ID_NOT       equ     15                  ; NOT's entry id
 ; A NOT chain grows the stack with no ev_f in between (2 B each), so it tests the room
 ; itself, inline: stk_guard leaves by dropping its own return address into its caller,
 ; and nothing calls this. The floor is stk_guard's (+2: it tests 2 B under its call
-; site). On a refusal it leaves as a failed factor would: FPERR_OOM deferred, DE = 0,
+; site). On a refusal it leaves as a failed factor would: ERRNO_OOM deferred, DE = 0,
 ; the $DD landmark, IX still on the NOT.
 ; Evidence: tests/test_evalslope.py.
 cl_not:
@@ -127,8 +127,8 @@ cl_not:
                 push    hl                  ; [entry]
                 jr      cl_opnd_lo          ; unary, right-assoc (NOT NOT x)
 cl_not_oom:
-                call    stk_oom             ; E = FPERR_OOM: ERR 7 deferred, DE = 0, $DD
-                jr      cl_after
+                call    stk_oom             ; E = ERRNO_OOM: ERR 7 deferred, DE = 0, $DD
+                jp      cl_after
 
 ; --- a string comparison: ev_rel_str (str-engine.asm) -----------------------
 ; Its result is a number, so the chain goes on (`"A" = "A" = -1` is -1), but only at the
@@ -140,7 +140,7 @@ cl_str:
 cl_after_rel:                               ; ... the relational level and looser
                 call    ev_sp
                 cp      PLUS_TOKEN
-                jr      c,cl_after_tok      ; a relop, or no operator
+                jp      c,cl_after_tok      ; a relop, or no operator
                 cp      AND_TOKEN
                 jr      c,cl_rel_none       ; + - * / ^
                 cp      MOD_TOKEN
@@ -193,14 +193,6 @@ clo_strkey:
                 push    ix                  ; [guard], as at clo_probe
                 call    seo_keyed
                 jr      clo_cat
-; MS-BASIC's $4AFF, which a disk ROM's FILES calls (CALBAS) after its listing: A = 0, Z, NC, nothing else
-; changed (measured: evidence/AE_nmscalbas_ref.out).
-    IF BASICINT_PINS
-                ds      $4AFF - $, $00
-    ENDIF
-ms_xora:                                    ; $4AFF
-                xor     a
-                ret
 clo_probe:
                 ; Probe the operand for a string before committing to the numeric parse.
                 ; str_eval's sub-paths (str_fn_left/right/mid, str_concat_tail, str_fn_string)
@@ -211,10 +203,18 @@ clo_probe:
                 push    ix                  ; [guard]
                 call    str_eval_ix         ; CF: a string; STRPTR -> its descriptor
                 jr      clo_join
+; MS-BASIC's $4AFF, which a disk ROM's FILES calls (CALBAS) after its listing: A = 0, Z, NC, nothing else
+; changed (measured: evidence/AE_nmscalbas_ref.out).
+    IF BASICINT_PINS
+                ds      $4AFF - $, $00
+    ENDIF
+ms_xora:                                    ; $4AFF
+                xor     a
+                ret
 clo_cat:
                 call    c,str_concat_tail
 clo_join:
-                jr      c,cl_str
+                jp      c,cl_str
                 pop     ix
 ; An operand where neither may: after + - * / ^ MOD \ and a relational.
 cl_opnd_hi:
@@ -606,12 +606,12 @@ ev_f_var:
 ; argument (LEN(5), ASC(5), VAL(5)): str_eval returned NC with FPERR clean. First error
 ; wins, so an inner error (LEN(LEFT$("AB")) is already a syntax error) is kept.
 ev_f_tmm:
-                ld      e,10
+                ld      e,13
                 jr      ev_f_defer
 ; ev_f_ifc: deferred FPERR 3 (illegal function call) for an operand that parsed cleanly
 ; but is out of range (INSTR p<1, ASC("")). Raised at once; DE = 0.
 ev_f_ifc:
-                ld      a,3
+                ld      a,5
                 jp      raise_now           ; at once
 ; --- ev_f_nonlet: a factor that is not a letter -- an ASCII number, or missing ---
 ; A number that follows a letter run and a space stays ASCII in the stored line (the
@@ -665,12 +665,12 @@ ev_f_missop:
                 ; else sitting there is a syntax error (`X=*5`, `X=TO`, `X=PRINT`). `X=ELSE`
                 ; is the empty case: ELSE is tokenised as `:ELSE`, so the slot sees a colon.
                 ; Evidence: docs/spec-basic-missopbound.md (measured on both references).
-                ld      e,FPERR_MISSOP      ; default: the slot is empty
+                ld      e,ERRNO_MISSOP      ; default: the slot is empty
                 or      a
                 jr      z,ev_f_defer        ; end of line
                 cp      COLON
                 jr      z,ev_f_defer        ; end of statement
-                ld      e,4                 ; something is here: syntax error, as ev_f_empty
+                ld      e,2                 ; something is here: syntax error, as ev_f_empty
                 jr      ev_f_defer
 
 ; ev_f_empty: an empty parenthesised/argument expression is a syntax error, raised at once
@@ -678,7 +678,7 @@ ev_f_missop:
 ; run). DE = 0.
 ev_f_empty:
                 ; Evidence: evidence/deferr3_run.out.
-                ld      a,4
+                ld      a,2
                 jp      raise_now
 ; --- stk_guard: the evaluator's stack floor -----------------------------------
 ; Called first in ev_f, which every unbounded expression recursion passes through (a
@@ -698,7 +698,7 @@ ev_f_empty:
 ;
 ; The stop is a deferred error, not an unwind (the evaluator has no mid-expression
 ; abort): the guard drops its own return address -- the word under it is the return
-; point of whoever entered ev_f -- and leaves as a failed factor would: FPERR_OOM
+; point of whoever entered ev_f -- and leaves as a failed factor would: ERRNO_OOM
 ; deferred (first error wins), DE = 0, no deeper call. The levels above unwind normally.
 ;
 ; The reserve (STK_EVAL_RESERVE, basic/sysvars.inc) is not ctl_alloc's 256: it need hold
@@ -713,20 +713,13 @@ stk_guard:
                 pop     bc                  ; (POP touches no flag)
                 sbc     hl,sp               ; CF iff SP is above it: room to recurse
                 ret     c
-                pop     hl                  ; drop our return: leave AS the factor
 stk_oom:
-                ld      e,FPERR_OOM         ; -> ERR 7 at the statement boundary; falls into ev_f_defer
+                ld      e,ERRNO_OOM         ; -> ERR 7 at the statement boundary; falls into ev_f_defer
 ev_f_defer:                                 ; shared tail: E = FPERR code to defer
                 ld      a,e
                 ; first error wins: an earlier hard error in the argument (div0, overflow,
                 ; illegal) is kept over this rejection (SIN(1/0,2) is Division by zero).
-                call    penderr_set
-                ; fall into ev_f_err for the $DD landmark.
-ev_f_err:                                   ; the silent landmark, reached only by fall-through from ev_f_defer
-                ; Keep it fall-through only: a jump here would make a factor fail with no
-                ; error code.
-                ; Evidence: docs/spec-basic-evferr.md.
-                jp      errmark_ret0        ; expression error marker, DE = 0
+                jp      raise_now
 
 ; --- ev_f_errfn / ev_f_erlfn: ERR / ERL -> DE --------------------------------
 ; Single-byte value tokens with no operand bytes: read a RAM cell, widen to DE, step one
@@ -965,9 +958,6 @@ ev_ff_ckpdl:
                 ; (ERR 13), so the ERR 5 domain check must not preempt it. Any
                 ; pending code qualifies (`PDL(1/0)` has the same shape).
                 ; STICK/STRIG/PAD accept 0, so their deferred fault surfaces alone.
-                ld      a,(FPERR)
-                or      a
-                jr      nz,ev_ff_ckdone
                 ld      a,e                 ; the byte get_byte_arg left in E
                 dec     a                   ; PDL 1..12 -> 0..11 (0 -> $FF -> illegal)
                 cp      12
@@ -980,7 +970,6 @@ ev_ff_ckdom:
     ENDIF
 ev_ff_ckaddr:                             ; PEEK/INP: address domain, Overflow beyond
                 call    fac_to_int_addr     ; DE=checked addr; FPERR=1 outside 0..65535 wrap
-                call    check_fperr_only    ; -> ERR 6 (aborts; else returns clean)
                 jr      ev_ff_ckdone
 ev_ff_ckvram:                               ; VPEEK: VRAM 0..16383 (the shared get_vram_arg
                 call    get_vram_arg        ; leaf, as VPOKE:
@@ -1246,13 +1235,6 @@ eof_dev:                                    ; A = FCH_MODES[E], not disk.
                 call    sc_inl1
                 db      low (SUBROM_ENTRY_BASE_P1 + 3*SUBROM_IDX_SEQIO)
                 pop     ix
-                ; The tenant defers ERR 5 for a non-tape device (FPERR 3), but the
-                ; VG-8020 raises it at once (`A=EOF(1)+USR(0)` on CRT: / LPT:
-                ; never runs the USR), so it is raised here after the tenant.
-                ; Evidence: evidence/deferr5_run.out.
-                ld      a,(FPERR)
-                cp      3
-                jp      z,raise_now
                 ld      a,(SEQ_EOF)
                 rra                         ; CF = at the end (tape); 0 otherwise
                 jr      eof_answer
@@ -1533,7 +1515,6 @@ evmc_ts_hit:
                 push    hl
                 call    evmc_prologue
                 pop     hl
-                ret     nz                  ; malformed/empty arg -> deferred syntax
                 jp      evmc_dispatch
 
 ; evmc_total_tab (db token, entry-low rows) lives in basic/island-0160.asm.
@@ -1570,11 +1551,6 @@ ev_mc_arg:
 ; it 0.
 ; out: Z iff no error pending. Clobbers only A (every evmc_* reloads it); DE/FAC/
 ; FACTYP as ev_mc_arg.
-ev_mc_arg_checked:
-                call    ev_mc_arg
-                ld      a,(FPERR)
-                or      a
-                ret                         ; Z iff no deferred error is pending
 
 ; --- evconv_pack_same_type: pack ARGA into FAC, keeping FACTYP ---
 ; ARGA is already truncated by the caller (exact, no guard-digit rounding pending).
@@ -1607,12 +1583,8 @@ ecpst_zero:                                 ; shared tail: FAC := float zero, DE
 ;   out: CF set = malformed argument (the caller returns);
 ;        CF clear, Z = the argument is already an int16 (FACTYP == 2).
 evmc_arg_int:
-                call    ev_mc_arg_checked   ; deferred-error gate
-                jr      nz,eai_bad          ; malformed/empty -> deferred syntax error
+                call    ev_mc_arg   ; deferred-error gate
                 jp      factyp_is2  ; CF clear; Z = already an int
-eai_bad:
-                scf
-                ret
 
 ; --- evmc_abs: ABS(x) -> |x|, same FACTYP as x ---
 ; Int path: magnitude, except -32768 escapes int16 and promotes to double
@@ -1620,7 +1592,6 @@ eai_bad:
 ; refresh DE; FACTYP untouched.
 evmc_abs:
                 call    evmc_arg_int
-                ret     c                   ; malformed -> deferred
                 jr      nz,evabs_float
                 ld      a,d
                 cp      $80
@@ -1733,8 +1704,7 @@ evmc_sub1:
 ; fac_to_int_strict_reset is CINT unchanged.
 ; Evidence: docs/concepts/numbers.md (the strict int16 domain).
 evmc_cint:
-                call    ev_mc_arg_checked   ; deferred-error gate
-                ret     nz                  ; malformed/empty arg -> deferred syntax error
+                call    ev_mc_arg   ; deferred-error gate
                 jp      fac_to_int_strict_reset ; strict -32768..32767 domain,
                                             ; truncate toward 0; FACTYP:=2 always
 
@@ -1743,14 +1713,12 @@ evmc_cint:
 ; int early-out is needed (an int is exact at 6 digits).
 evmc_csng:
                 call    evmc_prologue       ; deferred-error gate + arga_widen (shared prologue)
-                ret     nz                  ; error pending
                 jp      round_single_and_pack   ; its `cp a` leaves A / Z, which this tail ignores
 
 ; --- evmc_cdbl: CDBL(x) -> widen to double, exact ---
 ; Same composition as CSNG with the double pack; no digit loss from any source.
 evmc_cdbl:
                 call    evmc_prologue       ; deferred-error gate + arga_widen (shared prologue)
-                ret     nz                  ; error pending
                 jp      round_and_finalize   ; its `cp a` leaves A / Z, which this tail ignores
 
 ; --- evmc_sqr: SQR(x) -> non-negative square root, double ---
@@ -1762,7 +1730,6 @@ evmc_cdbl:
 ; Evidence: docs/spec-basic-math-pack.md §10.5; docs/spec-basic-subrom-mathpack.md §2/§3.
 evmc_sqr:
                 call    evmc_prologue
-                ret     nz
                 ; The domain check is done here, not in the tenant: CALSLT does not
                 ; preserve A, so a tenant status byte cannot come back in it. ARGA
                 ; holds the widened operand; sign<>0 = negative (sign first, so -0.0
@@ -1773,14 +1740,13 @@ evmc_sqr:
                 ld      hl,SUBROM_ENTRY_BASE_P1 + 3*SUBROM_IDX_SQR
                 jr      evmc_dispatch
 evmc_sqr_err:
-                ld      a,3
+                ld      a,5
                 jp      raise_now8          ; SQR(-x) / LOG(<=0): raised at once, VALTYP 8
 
 ; --- evmc_prologue / evmc_dispatch: the opening and closing shared by the math stubs ---
 ;
-; evmc_prologue -- the opening. Returns NZ exactly when ev_mc_arg_checked does,
-; with registers as it left them (nothing executes before that `ret nz`). On the
-; good path `cp a` forces Z without disturbing A, and A is dead in every caller.
+; evmc_prologue -- the opening: the argument, widened into ARGA. A fault in it is raised, so this
+; returns only with a value. Its flags mean nothing.
 ; Not folded into evmc_dispatch because SQR/LOG/EXP run their domain checks between
 ; the two halves.
 ;
@@ -1788,11 +1754,8 @@ evmc_sqr_err:
 ; (the SQR/LOG/EXP bodies and error tails are interleaved among them), so a `jr`
 ; would reach from some and not others, depending on layout.
 evmc_prologue:
-                call    ev_mc_arg_checked   ; deferred-error gate
-                ret     nz                  ; malformed/empty arg -> deferred syntax error
-                call    arga_widen
-                cp      a                   ; force Z = "clean"; A untouched, and dead
-                ret
+                call    ev_mc_arg   ; deferred-error gate
+                jp      arga_widen
     IF BASICINT_PINS
 ; $517A: the check a disk ROM's MKI$ / MKS$ / MKD$ make through CALBAS before STRINI, with the length in
 ; A. On the reference it changes no work-area cell; STRINI does our room check.
@@ -1824,7 +1787,6 @@ evmc_dispatch:
 ; refreshes DE.
 evmc_log:
                 call    evmc_prologue
-                ret     nz
                 ld      a,(ARGA+FPNUM_SIGN)
                 or      a
                 jr      nz,evmc_log_err
@@ -1847,7 +1809,6 @@ evmc_log_err    equ     evmc_sqr_err
 ; fp_exp (SUBROM_IDX_EXP).
 evmc_exp:
                 call    evmc_prologue
-                ret     nz
                 ld      a,(ARGA+FPNUM_DEXP) ; low byte, signed (see header)
                 sub     4
                 jp      p,evmc_exp_huge     ; dexp-4 >= 0 <=> dexp>=4
@@ -1879,29 +1840,9 @@ evmc_exp_huge:
 ; tenant (fp_pow / fp_exp) with page 1 switched out, so it stays deferred there and
 ; is raised here once the tenant has returned. Code 1 only, as fp_mul_raise.
 ; Evidence: evidence/deferr2_run.out, evidence/deferr4_run.out.
-mt_back:
-                push    af
-                ld      a,(FPERR)
-                cp      1
-                jr      z,fpr_raise         ; Overflow, now (FPERR already 1: it stays)
-                pop     af
-                jp      fac_dbl_int16
 
-fp_mul_raise:
-                call    fp_mul
-                jr      fpr_check
-fp_div_raise:
-                call    fp_div
-fpr_check:
-                push    af                  ; fp_mul / fp_div's own A and flags go back
-                ld      a,(FPERR)           ; unchanged when nothing is raised
-                cp      1
-                jr      z,fpr_raise
-                pop     af
-                ret
 evmc_exp_overflow:                          ; EXP(huge): raise at once
-                ld      a,1
-fpr_raise:                                  ; A = 1 on every path here
+                ld      a,6
                 jp      raise_now           ; Overflow, now (FPERR already 1: it stays)
                 include "basic/pubent-getbyt.inc"
 ; Evidence: docs/mathpack.md §2 (total over all x).
@@ -1993,19 +1934,7 @@ vptr_arr:
                 ; flt_int_result rather than set_factyp_int_ret, so that
                 ; `grep flt_int_result` lists every factor that returns an int.
                 call    flt_int_result      ; FACTYP := 2 (clobbers A only)
-                jr      z,vptr_close        ; Z: DE = element addr -> shared ')' tail
-                                            ; NZ: fall into vptr_none -- deferred
-                                            ; error (eva_deferred convention; the
-                                            ; statement aborts at check_expr_errors)
-vptr_none:
-                jp      ret_de0     ; FPERR already set on every path
-                                            ; that reaches here (an ary_op0_resolve
-                                            ; error), so return the deferred 0 -- no
-                                            ; ')' check (it could only raise a masking
-                                            ; second error)
-; vptr_unset sits below vptr_none's `ret` on purpose: above it, it would capture
-; vptr_arr's NZ fall-through, and the array-element error path would raise here
-; instead of reaching vptr_none.
+                jr      vptr_close
 vptr_unset:
                 ; Unset scalar: the reference answers Illegal function call. FPERR=3
                 ; maps to ERR 5, deferred through the shared ev_f_defer tail so
@@ -2022,7 +1951,7 @@ vptr_unset:
                 ; factor's caller, so a `call` would put an extra frame between
                 ; ev_f_err's `ret` and the address it means to land on.
                 call    evsp_close
-                ld      e,3
+                ld      e,5
                 jp      ev_f_defer
 
 ; --- ev_f_base: stub, assembled only when graphics is not resident ---
@@ -2122,20 +2051,16 @@ arga_widen:
                 ld      hl,ARGA
                 jp      widen_rhs_operand
 
-; --- ixsp_paren_req / tgt_parse_req / arga_dig_iszero ---
+; --- ixsp_paren_req / tgt_parse / arga_dig_iszero ---
 ; ixsp_paren_req (basic/str-engine.asm): `(` is required. Z as the pair
 ; `call ixsp_paren / jp nz,ev_f_empty` returned it; NZ discards the helper's own
 ; return address (`inc sp` twice, as evsp_close: no register, no flag) and jumps to
 ; ev_f_empty, whose deferred error then returns one frame further out, as the
 ; open-coded `jp` did.
-; tgt_parse_req: the NZ exit is fp_runtime_error, which is `jr raise_error`, an
+; tgt_parse: the NZ exit is fp_runtime_error, which is `jr raise_error`, an
 ; abort that resets SP, so no frame fix is needed.
 ; arga_dig_iszero (basic/str-engine.asm): dig15_iszero preserves HL, so the caller
 ; sees HL = ARGA+FPNUM_DIG and Z.
-tgt_parse_req:
-                call    tgt_parse
-                ret     z
-                jp      fp_runtime_error
 ; --- ixsp_paren: ixsp, then "is it `(`?" -- Z iff '(' is next ---
 ; A and the flags are what `call ixsp / cp '('` left.
 ixsp_paren:

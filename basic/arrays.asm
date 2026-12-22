@@ -205,19 +205,6 @@ fre_abort_low:
 ; here, which also makes `ERROR 21` print it.
 err_no_resume:  db      "No RESUME",0
 
-; --- fperr_test: A = (FPERR), Z set iff no fault is pending -------------------
-; Shared by the sites that want the byte in A and the Z flag. It lives in page 0
-; because clear.asm is a page-1 caller and the line-editor tenant runs with main
-; page 1 switched out, so a page-1 helper would be unreachable from those paths.
-; One site is a tail call: the array-release path has just done `ld sp,hl`, so
-; SP points at its return address, and pushing a return there would land inside
-; the frame it just unwound. `jp fperr_test` reuses this routine's own `ret`.
-; Out: A = (FPERR), Z set iff zero.   Changes: AF only.
-fperr_test:
-                ld      a,(FPERR)
-                or      a
-                ret
-
 
 ; --- vars_reset: re-anchor ARYTAB = PRGEND+2 (empty scalar region), then ---
 ; fall through into ary_reset to write the "no arrays" sentinel at the
@@ -366,13 +353,10 @@ apsub_close:
                 ld      (ARY_OP),a          ; [TYPE:OP] low  = E = op
                 inc     hl
                 ldi                         ; [TYPE:OP] high = D = type -> ARY_TYPE
-                call    fperr_test
-                jr      nz,apc_release      ; a subscript expression already failed:
                                             ; first error wins, no engine call
                 call    ary_resolve_fast    ; -> Z ok / NZ: FPERR already mapped+set
                                             ; (basic/files.asm: a 1-subscript read in
                                             ; main, the rest via ary_engine_call)
-apc_release:
                 ; Release the whole frame. (ARY_NIDX) is the only surviving record
                 ; of n; SP is unchanged across ary_engine_call, so it still points
                 ; at subscript n-1.
@@ -386,7 +370,7 @@ apc_release:
                 ; z80flow: ld-sp 0
                 ld      sp,hl               ; SP -> the return address
                 ld      hl,(ARY_CUR)        ; HL = cursor past ')'
-                jr      fperr_test          ; tail call: non-zero here exactly when
+                ret
                                             ; something failed, with no shadow
                                             ; registers
 
@@ -394,17 +378,17 @@ apc_release:
 ; parameter block freed in front of a pinned address.)
 ; ary_errmap: ARY_ERR 1..5 -> FPERR (the codes are listed beside ARY_ERR in sysvars.inc)
 ary_errmap:
-                db      5                   ; 1 Subscript-oor  -> 5 Subscript out of range
-                db      8                   ; 2 Illegal-fn/neg -> 8 Illegal function call
+                db      9                   ; 1 Subscript-oor  -> 5 Subscript out of range
+                db      5                   ; 2 Illegal-fn/neg -> 8 Illegal function call
                                             ;   (ERR 5, the same message as FPERR=3)
-                db      7                   ; 3 Redimensioned  -> 7 Redimensioned array
-                db      6                   ; 4 OOM            -> 6 Out of memory
+                db      10                   ; 3 Redimensioned  -> 7 Redimensioned array
+                db      7                   ; 4 OOM            -> 6 Out of memory
                                             ;   (err_mem_arr; FPERR=6 has no other
                                             ;   setter). The allocation OOM: an array
                                             ;   (ary_alloc's aal_oom) or a scalar
                                             ;   (scv_oom) that will not fit variable
                                             ;   space.
-                db      FPERR_STROOM        ; 5 String-heap OOM -> 14 Out of string
+                db      ERRNO_STROOM        ; 5 String-heap OOM -> 14 Out of string
                                             ;   space (docs/aryoos-msx1-
                                             ;   characterization.md). aeng_copy_str's
                                             ;   heap_alloc failed: a string body that
@@ -416,7 +400,7 @@ ary_errmap:
                                             ;   (its slots are variable space, so it
                                             ;   fails at aal_oom and keeps entry 4).
                                             ;   The symbol, not a literal: with
-                                            ;   CLEARPOOL off FPERR_STROOM is 6 and
+                                            ;   CLEARPOOL off ERRNO_STROOM is 6 and
                                             ;   this entry collapses onto `Out of
                                             ;   memory`, as the str-engine.asm sites do.
 
@@ -481,7 +465,6 @@ ed_settype:
                 call    ary_parse_call      ; parses the bound list, publishes the
                                             ; block and calls the engine -> Z ok /
                                             ; NZ: FPERR set; HL = cursor past ')'
-                jp      nz,fp_runtime_error ; the bound-list parse or the engine
                                             ; aborted; ary_parse_call has already
                                             ; released its frame
 ed_next:                                    ; list continuation; also reached by an
@@ -546,7 +529,6 @@ ee_settype:
                 pop     hl                  ; [CURSOR] restored either way (harmless on
                                             ; the abort path: fp_runtime_error never
                                             ; reads HL)
-                jp      nz,fp_runtime_error
                 call    skip_comma
                 jr      nz,ee_done
                 inc     hl
@@ -589,8 +571,6 @@ asw_wb_int:
 ex_let_arr:
                 call    ary_op0_vt     ; Z: HL=cursor,DE=elem_addr / NZ:
                                             ; HL=cursor, FPERR already set
-ela_rterr:                                  ; (ex_let_arr_str's error exit joins here)
-                jp      nz,fp_runtime_error ; [CURSOR] already consumed by
                                             ; ary_op0_resolve -- nothing to pop
                 ; the jp nz above is taken on every path that arrives with [TYPE][OFFSET]
                 ; pushed (the jr nz,ela_rterr from ex_let_arr_str): only Z falls through, at entry depth
@@ -602,8 +582,6 @@ ela_rterr:                                  ; (ex_let_arr_str's error exit joins
                 call    skip_eq             ; skip_spaces + cp EQ_TOKEN
                 jp      nz,ela_err
                 call    inc_eval            ; DE=RHS value, HL=cursor advanced
-                call    fperr_test
-                jr      nz,ela_rterr        ; a type fault arrives as FPERR_TYPEMM ->
                                             ; ERR 13. [TYPE],[OFFSET] are NOT popped:
                                             ; raise_error re-bases SP (SAVSTK / repl)
                 pop     af                  ; TYPE
@@ -614,7 +592,6 @@ ela_rterr:                                  ; (ex_let_arr_str's error exit joins
                                             ; untouched, which ary_store_write reads)
                 call    ary_store_write     ; HL=elem addr,A=type; DE/FAC=RHS -> writes
                 pop     hl                  ; [CURSOR] restored (it rode the stack)
-                call    check_fperr_only    ; coercion-time overflow
 ela_done:                                   ; (ex_let_arr_str's exits join here by jr)
                 jp      exec_stmt
 ; ela_err lives in basic/vars.asm (page 1), reached via the `jp` above (out of
@@ -636,8 +613,6 @@ ev_f_arr:
                 push    hl
                 pop     ix                  ; IX = cursor (ev_f_var's return contract,
                                             ; on both exits; push/pop keep F)
-                jp      nz,ret_de0          ; deferred error: DE=0, NZ kept (ret_de0 is
-                                            ; flag-transparent)
                 ex      de,hl               ; HL = elem addr = the value field (DE dead)
                 ld      a,(ARY_TYPE)
                 jp      vlf_value           ; var_load_fac's value-field read:
@@ -673,7 +648,6 @@ ary_op0_resolve:
                 ld      e,0                 ; op = 0 (RESOLVE, auto-dim)
                 call    ary_parse_call      ; -> Z ok / NZ: FPERR already mapped+set;
                                             ; HL = cursor past ')'
-                ret     nz
                 ld      de,(ARY_ADDR)       ; Z still holds from ary_parse_call's success
                                             ; return; LD (nn) touches no flag
                 ret
@@ -700,7 +674,6 @@ ex_let_arr_str:
                                             ; `$` name)
                 call    ary_op0_resolve     ; Z: HL=cursor,DE=elem_addr / NZ:
                                             ; HL=cursor, FPERR already set
-                jr      nz,ela_rterr        ; [CURSOR] already consumed by
                                             ; ary_op0_resolve -- nothing to pop
                 call    ary_snapshot_offset ; push [OFFSET] -- guarded across str_eval
                 call    skip_eq             ; skip_spaces + cp EQ_TOKEN
@@ -712,8 +685,6 @@ ex_let_arr_str:
                                             ; error (basic/missing.asm); [OFFSET] is
                                             ; still on the stack and elas_typecheck
                                             ; pops it
-                call    fperr_test
-                jp      nz,elas_abort_fp    ; a subscript/bound error aborts here, with
                                             ; the same inline check ex_let_arr uses
                                             ; (not cepb_fp, which assumes a different
                                             ; stack shape than the single [OFFSET] frame)
@@ -761,15 +732,6 @@ str_eval_arr:
                 ld      a,1                 ; type = 1 (string, always)
                 call    ary_op0_resolve     ; Z: HL=cursor,DE=elem_addr / NZ:
                                             ; HL=cursor, FPERR already set
-                jr      z,sea_have          ; success: DE already = elem_addr, the
-                                            ; [len][ptr] descriptor itself
-                                            ; (zero-copy); a FIELDed element's own
-                                            ; descriptor points into its record
-                ld      de,STR_EMPTY        ; deferred error: DE, not HL (HL still
-                                            ; holds the cursor, which str_eval_ok
-                                            ; needs); there is no element, so no
-                                            ; FIELD lookup either
-sea_have:
                 ld      (STRPTR),de
                 jp      str_eval_ok
 

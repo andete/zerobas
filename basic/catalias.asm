@@ -136,41 +136,6 @@ scc_out:
 ; ---------------------------------------------------------------------------------------
 ; fperr_to_err -- the dense FPERR -> ERR byte map, read only by fp_runtime_error's
 ; absolute `ld hl,fperr_to_err` (basic/interp.asm).
-fperr_to_err:
-                db      6                   ; FPERR 1: overflow
-                db      11                  ; FPERR 2: division by zero
-                db      5                   ; FPERR 3: illegal function call (SQR(x<0), LOG, the
-                                            ; deferred ASC domain check)
-                db      2                   ; FPERR 4: syntax error (empty parenthesised or
-                                            ; argument expression)
-                db      9                   ; FPERR 5: subscript out of range (index out of
-                                            ; range, or wrong dimension count)
-                db      7                   ; FPERR 6: out of memory (DIM / auto-dim)
-                db      10                  ; FPERR 7: redimensioned array
-                db      5                   ; FPERR 8: illegal function call (negative
-                                            ; subscript); arrays keep their own capitalised
-                                            ; "Illegal function call" string, which ERR 5's
-                                            ; table entry points at
-                db      16                  ; FPERR 9: string formula too complex
-                                            ; (temp-descriptor stack overflow,
-                                            ; docs/spec-basic-arrays-slice4a-string-heap.md §6/§11)
-                db      13                  ; FPERR 10: type mismatch (a string function given
-                                            ; a non-string argument); the same ERR-13 entry
-                                            ; type_mismatch_error uses
-    IF CLEARPOOL
-                db      14                  ; FPERR 11 (= FPERR_STROOM): out of string space --
-                                            ; the pool `CLEAR n` sized ran out. Not FPERR 6 /
-                                            ; ERR 7: an array that will not fit is out of memory
-    ENDIF
-                db      24                  ; FPERR_MISSOP: missing operand (a factor was
-                                            ; required and the statement ended). This `db` must
-                                            ; follow the CLEARPOOL block, not sit inside it: the
-                                            ; table is dense and FPERR_MISSOP's value moves with
-                                            ; the switch (12 with CLEARPOOL, 11 without)
-                db      15                  ; FPERR_STRLONG (= FPERR_MISSOP+1): string too long
-                                            ; (a `+` fold exceeding STRMAX). Must stay last, for
-                                            ; the same reason
-
 ; --- sct_op: str_concat_tail's APPEND call. In: A = [op] (2, 22, or 23: the chain's
 ; first `+` after a variable left operand), DE = R. BC := R -- the result's slot, blk+6
 ; (sub/strheap.asm she_out) -- then op 23 resolves the variable (sct_resolve), and
@@ -188,15 +153,6 @@ sct_op:
 ; --- se2_fin: sct_err2's tail. DE = R, C = [op]. An unresolved variable slot (op 23:
 ; no op ran) becomes "" -- never [len][a variable's address] as a value a consumer
 ; could slice; then STRPTR := R, CF set (success-shaped, no re-drive).
-se2_fin:
-    IF CLEARPOOL
-                ld      a,c
-                cp      23
-                call    z,sct_zero
-    ENDIF
-                ld      (STRPTR),de
-                scf
-                ret
 
     IF CLEARPOOL
 ; --- sas_var: str_alias_or_snap's variable arm, reached by `jp` (no frame of its own).
@@ -279,14 +235,4 @@ scr_have:
 
 ; --- sct_zero: an UNRESOLVED slot met an error arm (a malformed operand 2, before any
 ; op ran): make it the empty string. In: DE = the slot. Clobbers A, HL.
-sct_zero:
-                ld      h,d
-                ld      l,e
-                xor     a
-                ld      (hl),a
-                inc     hl
-                ld      (hl),a
-                inc     hl
-                ld      (hl),a
-                ret
     ENDIF

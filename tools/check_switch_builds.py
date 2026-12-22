@@ -82,17 +82,6 @@ SWITCHES = {
 SRC = {"basic": ("cbios/src/main_msx1_eu_basic.asm", ["-I", "cbios/src", "-I", "cbios/derived/asm"]),
        "sub": ("sub/sub.asm", ["-I", "sub"])}
 
-# 🔴 ASSEMBLING IS THE EASY HALF. The failure CLEARPOOL was filed for is an
-# off-by-one that BUILDS: `fperr_to_err` is a DENSE table whose next free index
-# moves with the switch, so a wrong `FPERR_MISSOP` reads a NEIGHBOURING byte and
-# raises some other error, silently. A gate that only asks "does it build" would
-# report PASS on exactly that. So a switch may also declare a POST-CHECK read
-# out of the assembled image.
-POSTCHECK = {
-    # switch -> (symbol naming the index, table symbol, expected byte)
-    "CLEARPOOL": ("FPERR_MISSOP", "fperr_to_err", 24),
-}
-
 
 def scope_holds() -> bool:
     """Refuse to report a PASS whose scope has silently stopped being true.
@@ -116,42 +105,6 @@ def scope_holds() -> bool:
             print(f"  {b}")
         return False
     return True
-
-
-def _sym(tag: str, tree: str, name: str):
-    try:
-        txt = (OUT / f"{tag}-{tree}.sym").read_text()
-    except OSError:
-        return None
-    m = re.search(rf"^{re.escape(name)}\s+EQU\s+([0-9A-Fa-f]+)H", txt, re.M)
-    return int(m.group(1), 16) if m else None
-
-
-def postcheck(name: str, tag: str) -> tuple[bool, str]:
-    """Read the switch's declared table byte back out of the assembled ROM."""
-    spec = POSTCHECK.get(name)
-    if not spec:
-        return True, ""
-    idx_sym, tbl_sym, want = spec
-    idx = _sym(tag, "basic", idx_sym)
-    tbl = _sym(tag, "basic", tbl_sym)
-    org = _sym(tag, "basic", "BASIC_ORG")
-    if None in (idx, tbl, org):
-        return False, (f"postcheck could not resolve {idx_sym}/{tbl_sym}/"
-                       f"BASIC_ORG in the sym file -- an offset from a DEFAULT "
-                       f"is not a reading")
-    rom = (OUT / f"{tag}-basic.rom").read_bytes()
-    # The image always ends at $7FFF; the merged main ROM is the whole 32 KB from $0000.
-    base = min(org, 0x8000 - len(rom))
-    off = tbl - base + (idx - 1)                # FPERR codes are 1-based
-    if not (0 <= off < len(rom)):
-        return False, f"{tbl_sym}[{idx_sym}={idx}] is outside the image"
-    got = rom[off]
-    if got != want:
-        return False, (f"{tbl_sym}[{idx_sym}={idx}] is {got}, want {want} -- the "
-                       f"equate and the dense table have DRIFTED APART, and a "
-                       f"raise there would report ERR {got}")
-    return True, f"{tbl_sym}[{idx_sym}={idx}] = {got}"
 
 
 def swap(name: str, frm: str, to: str) -> None:
@@ -204,24 +157,11 @@ def check() -> int:
         print(f"REFUSING: the UNMODIFIED tree does not assemble — "
               f"{err}\nNothing below would mean anything.")
         return 2
-    for nm in POSTCHECK:
-        ok, note = postcheck(nm, "baseline")
-        if not ok:
-            print(f"REFUSING: the UNMODIFIED tree fails {nm}'s postcheck — "
-                  f"{note}\nNothing below would mean anything.")
-            return 2
-    print("baseline (all switches on): assembles"
-          + (f", postchecks OK ({len(POSTCHECK)})" if POSTCHECK else "") + "\n")
+    print("baseline (all switches on): assembles\n")
     for name, trees in SWITCHES.items():
         switches.write_text(orig)
         swap(name, "1", "0")
         rc, err = assemble(name, trees)
-        if rc == 0:
-            ok, note = postcheck(name, name)
-            if not ok:
-                rc, err = 1, note
-            elif note:
-                err = note          # carried into the PASS line, see below
         results.append((name, rc, err))
         print(f"{'PASS' if rc == 0 else 'FAIL'}  {name} equ 0 "
               f"({'+'.join(trees)})"

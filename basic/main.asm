@@ -127,8 +127,8 @@ flt_neg:
 ; --- stk_room: stk_guard's test, non-dropping --------------------------------
 ; out: CF set iff (the call site's SP - 2) > CTLLIM + STK_EVAL_RESERVE, the threshold
 ;      stk_guard (basic/expr.asm) tests, so a recursion arm and a factor refuse at
-;      the same byte. On a refusal FPERR_OOM is deferred (first error wins,
-;      penderr_set) and it returns CF clear, A = FPERR_OOM (Z is not defined).
+;      the same byte. On a refusal ERRNO_OOM is deferred (first error wins,
+;      penderr_set) and it returns CF clear, A = ERRNO_OOM (Z is not defined).
 ;      Preserves BC, DE, HL, IX, IY; A on success.
 ; Not stk_guard itself: that drops its caller's frame and leaves as a failed factor
 ; (DE = 0, ev_f_defer), whereas a string arm must decline (CF clear, cursor
@@ -146,30 +146,26 @@ stk_room:
                 sbc     hl,sp               ; CF iff SP is above it: room to recurse
                 pop     hl
                 ret     c
-                ld      a,FPERR_OOM         ; -> ERR 7 at the statement boundary
-                jp      penderr_set         ; returns our flags (CF clear), A = 6
+                ld      a,ERRNO_OOM         ; -> ERR 7 at the statement boundary
+                jp        raise_now         ; returns our flags (CF clear), A = 6
 
 ; --- sh_go_g: sh_go behind stk_room, with a safe skip --------------------------
 ; The guarded entry of the string-heap gateway, for every op reached from an
 ; expression (str_temp_alloc, sst_op, sct_go's APPEND, str_temp_slice, ev_ff_val,
 ; shx_tail, INSTR, str_cmp_bits, ssk_store through ssk_go, and both of fre_go's
 ; ops). In and out as sh_go, plus the skip:
-;   skip: A = 6 (FPERR_OOM, already deferred), NZ, CF clear, HL = STR_EMPTY,
+;   skip: A = 6 (ERRNO_OOM, already deferred), NZ, CF clear, HL = STR_EMPTY,
 ;         DE = 0, BC and a caller-pushed 4th word untouched; the tenant is not
 ;         entered.
 ; A skip publishes only STR_EMPTY and DE = 0, never the caller's own registers
 ; (else sst_op would publish the source descriptor as STRPTR and a later slice or
 ; append would write through it). STR_EMPTY is main page-1 ROM, mapped while a
 ; page-0 tenant runs, so a write through it is ignored. The error is 7, not 14: each
-; caller's own OOM arm defers FPERR_STROOM (ERR 14 under CLEARPOOL), and that loses
-; to the FPERR_OOM stk_room deferred first.
+; caller's own OOM arm defers ERRNO_STROOM (ERR 14 under CLEARPOOL), and that loses
+; to the ERRNO_OOM stk_room deferred first.
 sh_go_g:
-                call    stk_room            ; A (the op) is kept on success
-                jp      c,sh_go
-                ld      hl,STR_EMPTY        ; the only descriptor a skip publishes
-                ld      de,0                ; "no body to fill" / a numeric 0
-                or      a                   ; A = 6: NZ, CF clear -- a failed op
-                ret
+                call    stk_room            ; keeps A (the op); no room: Out of memory is raised
+                jp      sh_go
 
 ; --- str_eval_plus ------------------------------------------------------------
 ; A leading `+` on a string operand is the identity on both references (`B$=+A$`
@@ -322,7 +318,7 @@ filtab_fill:
 ; --- str_heap_oom_error: raise "Out of memory" (FPERR=6, the code arrays' own OOM uses) --
 ; (basic/str-engine.asm's; it sits here for room.)
 str_heap_oom_error:
-                ld      a,FPERR_STROOM
+                ld      a,ERRNO_STROOM
                 jp      raise_now
 
 ; --- ms_todbl (basic/pubent-math.inc's; it sits here for room) -------------------
@@ -583,24 +579,6 @@ fch_ctx_g:
                 jp      c,fch_ctx_addr
                 ld      hl,0                ; a skipped address reads 0
                 ret
-
-; --- ssk_go: ssk_store's op 12, with nothing stored while a fault is pending ---
-; in: A = 12, HL = the source, DE = the destination descriptor (op 12 reads no
-; blk+6, so B is free to hold the op). out: as sh_go_g; NZ without entering it when
-; FPERR is already set -- ssk_store's tail (`ret z` / `jp str_heap_oom_error`) then
-; raises the pending code eagerly (penderr_set keeps it over STROOM), and the
-; variable keeps its old value, as on the reference, whose error is eager.
-; Needed because str_set_at's / str_set_key's snapshot runs 2-4 B deeper than this
-; store: a skipped snapshot (STR_EMPTY) could otherwise be followed by a store that
-; passes its own test and writes "" into the variable before ERR 7 is raised. It
-; also covers a heap OOM in LET's own snapshot.
-ssk_go:
-                ld      b,a                 ; the op, across the test
-                ld      a,(FPERR)
-                or      a
-                ld      a,b                 ; (ld keeps the flags)
-                jp      z,sh_go_g
-                ret                         ; NZ: pending -- the caller raises it
 
 
 ; --- DSKI$(d,s): read sector s into the buffer; the VALUE is "" ------------------

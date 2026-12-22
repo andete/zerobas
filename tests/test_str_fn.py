@@ -105,18 +105,13 @@ def run():
         m.poke_w(s["ARYTAB"], 0x9002)
         m.poke(0x9002, b"\x00\x00")
 
+    m.trap_raise_now()   # routines are called, not run (msxtest)
+
     def stmt_boundary():
-        """Mirror exec_stmt (interp.asm `exec_stmt`): at each statement boundary clear
-        the deferred pending-error cell FPERR AND empty the temp-
-        descriptor stack, so neither error state nor temps accumulate across the
-        many direct str_eval/eval calls this test makes (they bypass exec_stmt).
-        FPERR matters since D-F2-2 stage B: STRING$/SPACE$ route their count/char
-        through get_byte_arg, whose check_fperr_only aborts on a set FPERR — a
-        stale FPERR=4 left by a prior deferred-error case (e.g. STRING$(3,""))
-        would otherwise misfire the next case's coercion (exec_stmt clears it)."""
-        m.poke(s["FPERR"], 0)   # D-PENDERR: ONE cell now -- the separate
-                                # TMISMATCH byte this used to clear beside it is
-                                # retired (docs/spec-basic-penderr.md)
+        """Mirror exec_stmt (interp.asm `exec_stmt`): at each statement boundary empty
+        the temp-descriptor stack, so temps do not accumulate across the
+        many direct str_eval/eval calls this test makes (they bypass exec_stmt)."""
+        m.raised = 0
         m.poke_w(TEMPPT, TEMPPOOL)
 
     def set_var(name, value):
@@ -128,10 +123,10 @@ def run():
         # D-DEEPEXPR P2 (2026-10-20): a string store no longer writes while a
         # fault is PENDING -- it raises it, as the reference's eager error does
         # (basic/main.asm ssk_go). set_var stands for a statement of its own,
-        # and exec_stmt clears FPERR at every statement boundary; a case above
+        # and exec_stmt clears ERR at every statement boundary; a case above
         # that deliberately ARMED it would otherwise leak into this store and
         # send it down the raise funnel (SAVSTK = 0 in this harness).
-        m.poke(m.sym["FPERR"], 0)
+        m.raised = 0
         m.call("str_set_key", b=ord(name), c=0, de=SETSRC)
 
     def tok(text):

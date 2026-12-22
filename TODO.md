@@ -6,13 +6,12 @@ technical rulings) are in [docs/roadmap.md](docs/roadmap.md); the history in [to
 archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `python3 tools/todo_items.py --new` /
 `--close`; cite an item by its file, never by a line of this page.
 
-## Open (178)
+## Open (177)
 
-### TIER 1 (14)
+### TIER 1 (13)
 
 - [ ] **D-BD2FRAGILE — Boulder Dash II is fragile to low-region changes that preserve every value** -> [D-BD2FRAGILE](todo/open/D-BD2FRAGILE.md) <!-- item:open/D-BD2FRAGILE -->
 - [ ] **D-PROGLADDER — The program ladder: whole 1980s-style BASIC programs as integration tests** -> [D-PROGLADDER](todo/open/D-PROGLADDER.md) <!-- item:open/D-PROGLADDER -->
-- [ ] **D-DEFERRSTUDY — Study: deferred errors vs raising at detection; code that exists only for deferral** -> [D-DEFERRSTUDY](todo/open/D-DEFERRSTUDY.md) <!-- item:open/D-DEFERRSTUDY -->
 - [ ] **D-DISKRUN — The disk collection on both machines: 18 system disks reach MSX-DOS on the CF-3300** -> [D-DISKRUN](todo/open/D-DISKRUN.md) <!-- item:open/D-DISKRUN -->
 - [ ] **D-TAPELOAD — Many .cas and .wav tapes do not load** -> [D-TAPELOAD](todo/open/D-TAPELOAD.md) <!-- item:open/D-TAPELOAD -->
 - [ ] **D-BASICPUB — Published BASIC ROM entry points (math pack, interpreter) are not at their addresses** -> [D-BASICPUB](todo/open/D-BASICPUB.md) <!-- item:open/D-BASICPUB -->
@@ -216,8 +215,9 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [ ] **Standing budget: spend up to 20 B of main page 1 on a measured divergence without asking** -> [X-STANDING-BUDGET-JOOST-2026-09-09](todo/open/X-STANDING-BUDGET-JOOST-2026-09-09.md) <!-- item:open/X-STANDING-BUDGET-JOOST-2026-09-09 -->
 - [ ] **The negative-EXP deviation is wider than §12.9 recorded, and it is deliberate** -> [X-THE-NEGATIVE-EXP-DEVIATION-IS-WIDER](todo/open/X-THE-NEGATIVE-EXP-DEVIATION-IS-WIDER.md) <!-- item:open/X-THE-NEGATIVE-EXP-DEVIATION-IS-WIDER -->
 
-## Done (248)
+## Done (249)
 
+- [x] **D-DEFERRSTUDY — Study: deferred errors vs raising at detection; code that exists only for deferral** -> [D-DEFERRSTUDY](todo/done/D-DEFERRSTUDY.md) <!-- item:done/D-DEFERRSTUDY -->
 - [x] **D-DRVRANGE — A drive number past B: DSKIO / DSKCHG and ALLOC answer for drive A; the references refuse** -> [D-DRVRANGE](todo/done/D-DRVRANGE.md) <!-- item:done/D-DRVRANGE -->
 - [x] **D-DRVBDIRECT — A direct DSKIO / DSKCHG on drive B asks for the disk swap on the references, not here** -> [D-DRVBDIRECT](todo/done/D-DRVBDIRECT.md) <!-- item:done/D-DRVBDIRECT -->
 - [x] **D-DISKCLOCK — The disk ROM does not use the MSX2 clock chip** -> [D-DISKCLOCK](todo/done/D-DISKCLOCK.md) <!-- item:done/D-DISKCLOCK -->

@@ -661,7 +661,6 @@ ex_draw:
                 ; is pushed here, so entering the common label directly is safe
                 ; (docs/spec-basic-drawop.md).
                 jp      nc,els_tc_common    ; 24 / 13, decided by eval
-                call    check_expr_errors   ; surface a deferred string error
                 push    hl                  ; guard the statement cursor
                 call    gdw_hand_string     ; GFX_DVAL/GFX_DVLEN = the body + length
                 ld      a,(ATRBYT)
@@ -786,7 +785,6 @@ spr_assign:
                 call    str_eval_next       ; past `=` and spaces (both references); STRPTR -> [len][ptr]
                                             ; CF=1 iff a string
                 jp      nc,gfx_typeerr      ; SPRITE$(0)=5 -> ERR 13
-                call    check_expr_errors
                 push    hl                  ; guard the statement cursor
                 ld      hl,(STRPTR)         ; the [len][ptr] descriptor; the tenant
                 ld      (GFX_SDESC),hl      ; dereferences it (bodies live in page-3 RAM)

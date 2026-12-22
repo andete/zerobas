@@ -2691,14 +2691,14 @@ evidence/deferblind_calib.py	b8a813728feb				n/a
 evidence/deferblind_fn.out	b8a813728feb				unknown	
 evidence/deferblind_probe.out	b8a813728feb	evidence/deferblind_probe.py			inferred	name
 evidence/deferblind_probe.py	b8a813728feb				n/a	
-evidence/deferr1_gate.out	12417a08e655	deferr1_knife.py			inferred	cite:todo/open/D-DEFERRSTUDY.md
+evidence/deferr1_gate.out	12417a08e655	deferr1_knife.py			inferred	cite:todo/done/D-DEFERRSTUDY.md
 evidence/deferr1_herro.out	12417a08e655				unknown	
 evidence/deferr1_knife.out	12417a08e655	evidence/deferr1_knife.py			inferred	name
 evidence/deferr1_knife.py	12417a08e655				n/a	
 evidence/deferr1_side.out	12417a08e655				unknown	
 evidence/deferr1_unit.out	5d295b775647	tests/run.py			stated	file
 evidence/deferr2_after.out	25ad7b3b545a				unknown	
-evidence/deferr2_gate.out	25ad7b3b545a	deferr2_knife.py			inferred	cite:todo/open/D-DEFERRSTUDY.md
+evidence/deferr2_gate.out	25ad7b3b545a	deferr2_knife.py			inferred	cite:todo/done/D-DEFERRSTUDY.md
 evidence/deferr2_knife.out	25ad7b3b545a	evidence/deferr2_knife.py			inferred	name
 evidence/deferr2_knife.py	25ad7b3b545a				n/a	
 evidence/deferr2_probe.py	2ff2b42660ed				n/a	
@@ -2706,7 +2706,7 @@ evidence/deferr2_run.out	2ff2b42660ed				unknown
 evidence/deferr2b_run.out	25ad7b3b545a				unknown	
 evidence/deferr2bc_after.out	1d5862f6e7e5				unknown	
 evidence/deferr2c_after.out	1d5862f6e7e5				unknown	
-evidence/deferr2c_gate.out	1d5862f6e7e5	deferr2c_knife.py			inferred	cite:todo/open/D-DEFERRSTUDY.md
+evidence/deferr2c_gate.out	1d5862f6e7e5	deferr2c_knife.py			inferred	cite:todo/done/D-DEFERRSTUDY.md
 evidence/deferr2c_knife.out	1d5862f6e7e5	evidence/deferr2c_knife.py			inferred	name
 evidence/deferr2c_knife.py	1d5862f6e7e5				n/a	
 evidence/deferr3_after.out	99f01b73e0f2				unknown	
@@ -2718,14 +2718,14 @@ evidence/deferr3_probe.py	99f01b73e0f2				n/a
 evidence/deferr3_run.out	99f01b73e0f2				unknown	
 evidence/deferr4_after.out	c831c720b3d9				unknown	
 evidence/deferr4_f2.out	c831c720b3d9				unknown	
-evidence/deferr4_gate.out	c831c720b3d9	deferr4_knife.py			inferred	cite:todo/open/D-DEFERRSTUDY.md
+evidence/deferr4_gate.out	c831c720b3d9	deferr4_knife.py			inferred	cite:todo/done/D-DEFERRSTUDY.md
 evidence/deferr4_h3.out	c831c720b3d9				unknown	
 evidence/deferr4_knife.out	c831c720b3d9	evidence/deferr4_knife.py			inferred	name
 evidence/deferr4_knife.py	c831c720b3d9				n/a	
 evidence/deferr4_probe.py	c831c720b3d9				n/a	
 evidence/deferr4_run.out	c831c720b3d9				unknown	
 evidence/deferr5_after.out	673dc5fa288d				unknown	
-evidence/deferr5_gate.out	673dc5fa288d	deferr5_knife.py			inferred	cite:todo/open/D-DEFERRSTUDY.md
+evidence/deferr5_gate.out	673dc5fa288d	deferr5_knife.py			inferred	cite:todo/done/D-DEFERRSTUDY.md
 evidence/deferr5_knife.out	673dc5fa288d	evidence/deferr5_knife.py			inferred	name
 evidence/deferr5_knife.py	673dc5fa288d				n/a	
 evidence/deferr5_probe.py	673dc5fa288d				n/a	
@@ -4688,6 +4688,8 @@ evidence/strlong_probe.py	d6a4f3bb67e9				n/a
 evidence/strout.asm	2cac15e16ea2				n/a	
 evidence/strout_probe.py	1dc94ecf1a8a				n/a	
 evidence/strout_run.out	2cac15e16ea2				unknown	
+evidence/strpeak_probe.py	8da91e3ff13c				n/a	
+evidence/strpeak_run.out	8da91e3ff13c	evidence/strpeak_probe.py	Philips_VG_8020; python3 -u evidence/strpeak_probe.py zerobas_MSX1_EU_DISK		stated	file
 evidence/strscr_census.out	2afe42fde9c5	evidence/strscr_census.py			inferred	name
 evidence/strscr_census.py	2afe42fde9c5				n/a	
 evidence/strscr_probe.out	2afe42fde9c5	evidence/strscr_probe.py			inferred	name

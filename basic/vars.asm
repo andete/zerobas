@@ -239,7 +239,7 @@ vst_yes:
 ;      (TGT_ADDR) = the element address, or 0 for a scalar.
 ; Clobbers A,BC,DE,HL (DE is not preserved; no caller has DE live across this call).
 ; Callers: NEXT, READ, console INPUT (numeric and string), LINE INPUT, MID$()=,
-; INPUT #n, and FIELD..AS and LSET/RSET through tgt_parse_req. A rule changed here
+; INPUT #n, and FIELD..AS and LSET/RSET through tgt_parse. A rule changed here
 ; changes what a target means at all of them.
 tgt_parse:
                 push    af                  ; the mode must survive var_name_key
@@ -268,7 +268,6 @@ tp_ary:
 tp_res:
                 call    ary_op0_resolve     ; op=0 RESOLVE, auto-dims on first
                                             ; reference
-                ret     nz                  ; FPERR set; HL = cursor, nothing to unwind
 tp_set:
                 ld      (TGT_ADDR),de       ; (LD (nn),rr touches no flag, so the Z
                 ret                         ; from either path survives to the caller)
@@ -556,15 +555,11 @@ vft_notfound:
 ; only needs the entry to exist. Clobbers A, B, C, D, E, H, L; a caller that
 ; needs the key afterward saves it. IX is saved across ary_engine_call for the
 ; same reason as var_find_typed.
-; --- vaof_oom: var_alloc_or_find, Out of memory raised on a failure ----------
+; --- var_alloc_or_find: var_alloc_or_find, Out of memory raised on a failure ----------
 ; Out: as var_alloc_or_find on success (CF set, HL = the entry). On failure
 ; FPERR is already set, so it raises through fp_runtime_error (raise_error
 ; resets SP, so raising one call deeper is the same raise).
 ; Evidence: evidence/edges_rank.py.
-vaof_oom:
-                call    var_alloc_or_find
-                ret     c
-                jp      fp_runtime_error
 
 vaof_engine:                                ; var_alloc_or_find's tenant arm
                 ld      (ARY_KEY),bc
@@ -576,12 +571,8 @@ vaof_engine:                                ; var_alloc_or_find's tenant arm
                 call    ary_engine_call     ; Z ok (ARY_ADDR=addr) / NZ:
                                             ; FPERR already mapped+set (OOM)
                 pop     ix
-                jr      nz,vaof_fail
                 ld      hl,(ARY_ADDR)
                 scf
-                ret
-vaof_fail:
-                or      a                   ; CF clear
                 ret
 
 ; --- var_store_fac: BC=key, A=target type (2/4/8) -> coerce the live RHS -----
@@ -611,13 +602,9 @@ vsf_int:
                                             ; DE, so the int write-back reloads from RAM
 vsf_coerced:
                 pop     bc                  ; BC = key restored
-                ld      a,(FPERR)
-                or      a
-                ret     nz                  ; coercion overflow -> drop the store
                 ld      a,(VS_TARGET_TYPE)
                 call    var_alloc_or_find   ; BC,A -> CF/HL (name/type written + value
                                             ; zeroed if freshly allocated); clobbers DE
-                ret     nc                  ; out of memory -> FPERR set, store dropped
                 inc     hl
                 inc     hl
                 inc     hl                  ; HL -> value field (entry+3)
@@ -747,7 +734,6 @@ ela_err         equ     ems_err_pop2
 elas_err        equ     ems_err_pop1
 ; elas_abort_fp is the one-word arm of the same fault tail, an alias of
 ; cee_abort_fp (basic/interp.asm).
-elas_abort_fp   equ     cee_abort_fp
 
 ; --- for_get / for_set_typed: the FOR frame's loop variable ------------------
 ; in: FOR_CUR[0..2] = the frame's key (name0, name1, resolved type), as for_name
@@ -847,7 +833,6 @@ str_set_key:
                                             ; inserted) / NC: FPERR already
                                             ; mapped+set (OOM). Callers read
                                             ; FPERR, never the flags.
-                jr      nc,ssk_target_oom
                 inc     hl
                 inc     hl
                 inc     hl                  ; HL -> dest descriptor (entry+3)
@@ -856,19 +841,11 @@ str_set_key:
 ssk_store:                                  ; str_set_at (str-engine.asm, LET's
                                             ; lookup-free copy) joins here
                 ld      a,12                ; op = 12 (VAR_STORE) -- the sub-side
-                call    ssk_go              ; body copy; A = ERR. Nothing is stored
-                                            ; while a fault is pending (NZ), and
-                                            ; the tail below raises it
+                call    sh_go_g             ; body copy; Z ok / NZ: no room in the string heap
                 pop     hl                  ; [SAVED_TEMPPT] (pop and ld keep the flags)
                 ld      (TEMPPT),hl        ; release the snapshot
                 ret     z
                 jp      str_heap_oom_error
-ssk_target_oom:
-                pop     hl                  ; drop [the source]
-                pop     hl                  ; [SAVED_TEMPPT]
-                ld      (TEMPPT),hl        ; release the snapshot (pushed before the
-                                            ; failed alloc)
-                ret                         ; FPERR already mapped+set (OOM)
 
 ; --- parse_lineno: the resident stub for the sub-ROM line-number scanner ------
 ; The scanner body is page-1 tenant SUBROM_IDX_PARSELN (sub/lineno.asm).

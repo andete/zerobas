@@ -104,7 +104,7 @@ def run():
     INP    = s["INP_TOKEN"]       # $90
     FFPFX  = s["PEEK_PREFIX"]     # $FF (function-token prefix)
     ERRMARK_VAL = 0xDD            # zerobas error marker (ev_f_err); the div-by-zero
-                                  # path uses FPERR instead -- see Group 6
+                                  # path uses ERR instead -- see Group 6
     TRUE16 = 0xFFFF               # MSX-BASIC truth value = -1 unsigned 16-bit
 
     cases = []  # (description, got, want, errmark_got, errmark_want)
@@ -200,23 +200,12 @@ def run():
     # -------------------------------------------------------------------------
     # Group 6: Division by zero
     #
-    # ⚠️ THE CONTRACT IS FPERR, NOT ERRMARK. `/` is the float divide, and a zero
-    # divisor sets FPERR=2 (basic/float-arith.asm@19e8bfd:1814, "Division by zero"), which
-    # the statement driver turns into ERR 11 via check_expr_errors. ERRMARK is left
-    # at 0.
-    #
-    # ⚠️ AND A PENDING FPERR POISONS THE NEXT eval. Leaving it set made Group 7's
-    # VPEEK run off into FAT code and die on an invalid opcode -- which is how this
-    # port was found. The real interpreter zeroes FPERR at every statement start
-    # (basic/interp.asm `exec_stmt`), so the test does the same before continuing.
+    # The fault is raised at once: eval returns no value, and `raised` holds the ERR number.
     # -------------------------------------------------------------------------
-    FPERR_DIVZERO = 2
+    ERR_DIVZERO = 11
     got, em = eval_expr(m, "5/0")
-    fperr = m.mem[s["FPERR"]]
-    # (No "result=0" row: D-DEFERRSTUDY raises Division by zero AT ONCE, so eval
-    # returns no value -- the 0 was the deferred tail's. The FPERR row reads the code.)
-    cases.append(("5/0 FPERR=2",    fperr, FPERR_DIVZERO, 0,  0))
-    m.poke(s["FPERR"], 0)           # statement boundary, as interp.asm `exec_stmt` does
+    cases.append(("5/0 ERR",      m.raised, ERR_DIVZERO, 0,  0))
+    m.raised = 0
 
     # -------------------------------------------------------------------------
     # Group 7: VPEEK (Tier-2) — stub RDVRM

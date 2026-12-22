@@ -1289,10 +1289,7 @@ vsa_single:
 vsa_copy:
                 pop     de                  ; DE = the value field
                 ld      c,a                 ; C = the byte count
-                ld      a,(FPERR)
-                or      a
-                ret     nz                  ; coercion Overflow -> nothing written
-                ld      b,a                 ; B = 0
+                ld      b,0
                 ld      hl,FAC
                 ldir                        ; FAC -> value field, verbatim
                 ret
@@ -1300,9 +1297,6 @@ vsa_int:
                 call    fac_to_int_strict   ; DE = the value (truncated, strict int16);
                                             ; FPERR on overflow
                 pop     hl                  ; HL = the value field
-                ld      a,(FPERR)
-                or      a
-                ret     nz                  ; Overflow -> nothing written
                 ld      (hl),e
                 inc     hl
                 ld      (hl),d
@@ -1423,11 +1417,11 @@ ex_for:
                                             ; the resolved type, not on the `$`
                                             ; char.
                 push    hl                  ; [cursor]
-                call    vaof_oom            ; A = the type, BC = the key (for_name's
+                call    var_alloc_or_find            ; A = the type, BC = the key (for_name's
                                             ; out) -> HL = the variable's entry,
                                             ; created zero-valued if new, before
                                             ; the start expression; Out of memory
-                                            ; raised inside (vaof_oom)
+                                            ; raised inside (var_alloc_or_find)
                 ex      (sp),hl             ; HL = cursor, [entry] across '=' + eval
                 call    skip_eq             ; '=' -> $EF
                 jp      nz,stmt_error
@@ -1493,7 +1487,6 @@ ef_nocache:
                 ; shifted the code up to the $6CF3 pin and machine code that calls
                 ; into that stretch (Chuckie Egg) reset.
                 ; Evidence: probes/basic/spec/kfor.py.
-                call    check_expr_errors_popbc
                 call    for_alloc           ; HL := FOR_FRAME, ctl_alloc (its carry out)
                 jp      c,ef_over           ; collided with the variable area
                 ex      de,hl               ; DE = the frame base (ldir destination)
@@ -1557,7 +1550,7 @@ nx_head:
                 ; own header (basic/vars.asm).
                 call    var_str_type        ; A = mode (0 num / 1 str); HL NOT advanced.
                                             ; The $ arm must pick the STRING array
-                call    tgt_parse_req      ; BC=key, (VARTYPE)=type, (TGT_ADDR)=elem
+                call    tgt_parse      ; BC=key, (VARTYPE)=type, (TGT_ADDR)=elem
                                            ; Subscript out of range
                 call    for_key             ; FOR_CUR[0..2] = (BC, VARTYPE)
                 ; On the array path BC and (VARTYPE) are whatever ary_op0_resolve
@@ -1725,7 +1718,6 @@ nx_slow:
                 ; as after combine_cmp below
                 ; z80flow: depth 4
                 call    for_set_typed       ; stored, and left in FAC/DE as stored
-                call    check_expr_errors   ; a `%` loop's Overflow is ERR 6 HERE, on
                                             ; the NEXT line -- not at the body's
                                             ; first statement
                 call    push_lhs_frame
@@ -2330,7 +2322,7 @@ exr_lp:
                 call    rl_vst              ; READ needs a variable, then
                                             ; var_str_type: A = 1 iff the name carries a '$' (or its
                 ld      (RDV_MODE),a        ; DEFtbl default is a string) = the DATA-item read mode
-                call    tgt_parse_req      ; BC = key, HL past the whole
+                call    tgt_parse      ; BC = key, HL past the whole
                                             ; reference, (TGT_ADDR) = element address or
                                             ; 0; (VARTYPE) = the resolved type.
                                             ; A already holds the mode tgt_parse wants.
@@ -2364,7 +2356,6 @@ exr_chk:
                 ; the abort lands, not whether there is one (spec-basic-stmtpend.md §6.3). Both guard
                 ; words are already popped, so this is the SP-clean site variant (TMISMATCH is always
                 ; 0: READ never sets it). The numeric store joins here, for its Overflow.
-                call    check_expr_errors
                 call    skip_comma          ; more variables to fill?
                 jp      nz,exec_stmt        ; READ statement done
                 jr      ex_read             ; a comma: ex_read's own `inc hl` steps
@@ -2393,7 +2384,6 @@ exr_nan:                                    ; the item is not a number
 ; check_fperr_only returns only with FPERR already 0.
 ; Evidence: evidence/readerl_run.out.
 exr_syn:
-                call    check_fperr_only    ; keeps HL: the DATA line's link field ...
                 inc     hl
                 inc     hl
                 ld      e,(hl)

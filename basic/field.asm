@@ -66,13 +66,13 @@
 ; An ARRAY ELEMENT as a FIELD / LSET / RSET target
 ; (docs/spec-basic-fldary.md §4.1/§4.2)
 ; ===========================================================================
-; Both parse sites call tgt_parse_req directly: BC = the name key and (TGT_ADDR) =
+; Both parse sites call tgt_parse directly: BC = the name key and (TGT_ADDR) =
 ; the element or 0, which is what tgt_store_desc (FIELD) and tgt_desc (LSET / RSET)
 ; take. FIELD writes the element's own descriptor, so an element needs no identity
 ; beyond its slot: an ARYTAB move carries the slot (and the pointer in it) along, an
 ; ERASE of a sibling slides it down with the rest (sub/arrays.asm aeng_erase), and
 ; a string GC leaves its out-of-heap pointer alone. A failed array resolve does not
-; return: tgt_parse_req raises it (spec §5.3).
+; return: tgt_parse raises it (spec §5.3).
 
 ; ===========================================================================
 ; FIELD #f, w1 AS v1$, w2 AS v2$, ...
@@ -453,7 +453,7 @@ newstt_line:
 zb_ptrget:
                 call    rl_vst              ; A = 1 a string, 0 a number; Syntax error unless a letter
                 push    af
-                call    tgt_parse_req       ; BC = the key, (TGT_ADDR) = an element's address or 0
+                call    tgt_parse       ; BC = the key, (TGT_ADDR) = an element's address or 0
                 pop     af
                 push    hl                  ; [past the reference]
                 ld      de,(TGT_ADDR)

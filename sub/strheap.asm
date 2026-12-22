@@ -429,7 +429,7 @@ she_slice_new:
                 ld      (STRPTR),hl         ; the result (a [0][0] slot on OOM)
                 ld      a,b
                 or      a
-                ld      a,FPERR_STROOM
+                ld      a,ERRNO_STROOM
                 jr      nz,ssn_err          ; heap OOM
                 ld      a,d
                 or      e
@@ -489,8 +489,8 @@ she_slice_ofs:
                 ld      (hl),d              ; slot.ptr = body
                 ret
 sso_oom:
-                ld      a,FPERR_STROOM
-                call    ssn_err             ; pending, first error wins
+                ld      a,ERRNO_STROOM
+                jr      ssn_err
 sso_empty:
                 call    she_src
                 xor     a
@@ -501,15 +501,10 @@ sso_empty:
                 ld      (hl),a              ; slot = [0][0], the empty string
                 ret
 ssn_full:
-                ld      a,9                 ; String formula too complex
+                ld      a,16                 ; String formula too complex
 ssn_err:
-                ld      b,a
-                ld      a,(FPERR)
-                or      a
-                ret     nz                  ; first error wins
-                ld      a,b
-                ld      (FPERR),a
-                ret
+                ld      ix,p0_raise_now     ; never returns
+                jp      p0cb
     ENDIF
 
 ; --- strheap_floor: -> HL = the string pool's low boundary ------------------
@@ -633,7 +628,7 @@ smz_lp:
 ; --- heap_alloc: A=len(0..255) -> CF set+HL=body ptr / CF clear=OOM --------
 ; A bump allocator on the downward frontier FRETOP (spec §4). The collision
 ; floor is the pool floor (strheap_floor), so failure is `Out of string space`
-; (ERR 14; the main-ROM glue maps SH_ERR=1 to FPERR_STROOM), not
+; (ERR 14; the main-ROM glue maps SH_ERR=1 to ERRNO_STROOM), not
 ; `Out of memory`.
 ;
 ; The GC retry is live here: FRETOP, the heap's own frontier, moves up when GC
@@ -1604,7 +1599,7 @@ sap_ser:
                 jp      she_seterr_ret      ; heap OOM -- R left unchanged (valid)
 sap_toolong:
                 ld      a,3                 ; combined length > STRMAX
-                jr      sap_ser             ; R unchanged; main maps 3 to FPERR_STRLONG
+                jr      sap_ser             ; R unchanged; main maps 3 to ERRNO_STRLONG
                                             ; (docs/spec-basic-strlong.md: String too long on VG-8020, CF-3300)
 ; --- sap_try_extend: grow R's body in place when R is the top heap allocation ---
 ; (docs/spec-concatpeak.md; both references cope at 3L+4)

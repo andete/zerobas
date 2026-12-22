@@ -50,16 +50,8 @@ init:
                 ; stays explicit. (docs/valtyp-coldram-notes.md §1)
                 xor     a
                 ld      (ERRFLG),a
-                ; The pending-error cell needs the same cold-only zero: exec_stmt
-                ; reads it first, so power-on garbage would raise a bogus error out
-                ; of the very first statement. FPERR ($F069) lies below the area
-                ; C-BIOS clears and reads $FF unless stored here; without this
-                ; store `10 PRINT"[OK]"` answers `Unprintable error in 10`.
-                ; Evidence: docs/valtyp-coldram-notes.md §2, §3, §6.
-                ; ERRFLG and DOT are inside the cleared area, so no emulator row
-                ; can see those two stores.
-                ; Evidence: probes/basic/basic_probe_stmtpend.py.
-                ld      (FPERR),a
+                ; ERRFLG and DOT are inside the area C-BIOS clears, so no emulator row can see
+                ; those two stores.
                 ld      hl,0
                 ld      (ERRLIN),hl
                 ; A handler cannot survive power-on RAM garbage: cold-only clear.
@@ -387,7 +379,7 @@ str_target_parse:
                                             ; safe: this test is the first thing the
                                             ; statement does, so no fault can be
                                             ; pending for it to override.
-                call    tgt_parse_req       ; BC = key, HL past the reference,
+                call    tgt_parse       ; BC = key, HL past the reference,
                                             ; (TGT_ADDR) = element addr
                 ; Evidence: docs/spec-basic-ngram9.md §4.
                 ; The bail below is load-bearing: it is reached and taken (retarget
@@ -458,15 +450,6 @@ upcase:
 seterr_rec:
                 call    set_errflg
 record_errline:
-                ; Consume the pending-error code: every raise passes through here
-                ; exactly once (raise_error, and arrays.asm's e21_last abort).
-                ; rerr_msg, the ON ERROR GOTO 0 re-raise entry, skips this routine
-                ; because its code was already consumed. Left set, exec_stmt's
-                ; statement-boundary reader would raise the same code again at the
-                ; handler's first statement with ONEFLG set (forced abort), and the
-                ; handler would never run.
-                xor     a
-                ld      (FPERR),a
                 ld      a,(DIRECTF)
                 or      a
                 jr      nz,rel_direct
@@ -520,9 +503,6 @@ exec_stmt:
                 ; cell (see the cold-only hook above). Only a pending code takes
                 ; the call, the same `call` as ever, so check_fperr_only's abort
                 ; discards the same return word.
-                ld      a,(FPERR)
-                or      a
-                call    nz,check_fperr_only ; the FIRST fault outranks the rest
                                             ; of the statement, including its end
                 ld      de,TEMPPOOL         ; the temp-descriptor stack is emptied at
                 ld      (TEMPPT),de        ; every statement boundary -- temps never
@@ -711,7 +691,7 @@ ex_let:
                 jp      z,ex_let_arr        ; array-element lvalue (basic/arrays.asm)
                 ld      a,(VARTYPE)         ; the LHS's resolved type, read before eval
                 push    hl                  ; [cursor]
-                call    vaof_oom            ; HL = the target's entry, created
+                call    var_alloc_or_find            ; HL = the target's entry, created
                                             ; zero-valued if new (the one lookup);
                                             ; its type byte is what the store reads
                                             ; back. Out of memory raised inside.
@@ -719,7 +699,6 @@ ex_let:
                 call    skip_eq             ; '=' crunches to $EF
                 jr      nz,ex_let_err
                 call    inc_eval            ; DE = value, HL = cursor (BC clobbered)
-                call    check_expr_errors_popbc  ; discards the saved [entry] on an
                                             ; abort
                 ex      (sp),hl             ; HL = entry, [cursor] across the store
                 call    var_store_at        ; coerce DE/FAC into the ENTRY's own type and
@@ -729,9 +708,6 @@ ex_let:
                 ; callers just arrive.
 fp_stmt_done:
                 pop     hl
-                ld      a,(FPERR)           ; store-coercion Overflow aborts the
-                or      a                   ; statement exactly like an eval()-time one
-                jr      nz,fp_runtime_error ; (no stack cleanup needed, unlike
                                             ; check_expr_errors_popbc)
                 jp      exec_stmt           ; continue the line
 ex_let_err:
@@ -754,7 +730,7 @@ ex_let_str:
                                             ; (basic/arrays.asm)
                 push    hl                  ; [cursor]
                 ld      a,1                 ; type 1 -- the `$` unifier
-                call    vaof_oom            ; HL = the entry (created empty if new),
+                call    var_alloc_or_find            ; HL = the entry (created empty if new),
                                             ; the one lookup; Out of memory raised
                                             ; inside
                 ex      (sp),hl             ; HL = cursor, [entry] across '=' + str_eval
@@ -778,7 +754,6 @@ els_pin:
                 jp      nc,els_typecheck    ; not a string operand -> Type mismatch if
                                             ; it is a valid numeric one, else syntax
                                             ; error (basic/missing.asm)
-                call    cepb_fp             ; e.g. A$=HEX$(65536.) aborts (the overflow
                                             ; happens inside str_eval's HEX$ argument
                                             ; conversion); enters
                                             ; check_expr_errors_popbc's FPERR-only half
@@ -851,7 +826,6 @@ stmt_error:
                 ; code live and must report `Division by zero`. This is the
                 ; first-error-wins rule at the one reader that raises a code of its
                 ; own. With nothing pending the call returns and ERR 2 is raised.
-                call    check_expr_errors
                 ld      a,2                 ; -> trap if armed, else the identical
                 jr      raise_error         ; message + abort (fre_abort_low tail)
     ; err_syntax lives in the low region (basic/arrays.asm). (docs/spec-basic-arrays-slice3-strings.md §5.3)
@@ -868,44 +842,6 @@ type_mismatch_error:
 ; The message text is hosted in the sub-ROM tenant (sub/errmsg.asm, keyed on
 ; ERRFLG=13); err_msgtab entry 13 is err_subhosted.
 
-; --- fp_runtime_error: statement-level abort for runtime numeric errors --------
-; (overflow / division by zero). The float ops (float-arith.asm) have no
-; mid-expression unwind: they only set FPERR and yield a defined value (0), and
-; the driver that checks FPERR right after its eval()/ev_rel call jumps here, so
-; the abort is realized at the statement boundary (same pattern as TMISMATCH /
-; type_mismatch_error).
-; FPERR (1..10, an internal deferred-error numbering) maps to the MSX ERR code
-; via the byte map `fperr_to_err`, then funnels into `raise_error` (below), which
-; records ERRFLG/ERRLIN and prints the message (indexed from `err_msgtab` by ERR
-; code). Every caller has already confirmed FPERR is nonzero, so 1..10 is the only
-; domain this sees.
-; Trapping goes through raise_error's own check, so SQR(-1)/LOG and array
-; out-of-memory errors trap under ON ERROR.
-; Evidence: docs/spec-basic-error-handling-s2a-packet.md §2/(c); docs/spec-basic-msgexact.md §3.1.
-fp_runtime_error:
-                ld      a,(FPERR)
-                dec     a                   ; 0-based index (1..10 -> 0..9)
-                ld      e,a
-                ld      d,0
-                ld      hl,fperr_to_err
-                add     hl,de
-                ld      a,(hl)              ; A = MSX ERR code
-                jr      raise_error
-; fperr_to_err is in basic/catalias.asm, reached only by the absolute
-; `ld hl,fperr_to_err` above.
-; The text of err_fp_divzero is sub-ROM-hosted (ERRFLG = 11): fperr_to_err ->
-; raise_error -> err_msgtab entry 11 (err_subhosted).
-; err_illegal_fn is an alias of the low-region err_illegal_fn_arr (its equ is in
-; basic/aliases-early.inc). basic/subromcall.asm's err_subrom_absent aliases it
-; too: the "sub-ROM is missing" message must stay main-resident.
-; Evidence: docs/spec-basic-msgenc-carve.md §4.4 Q4.
-; The text of err_resume_noerr is sub-ROM-hosted (ERRFLG = 22). It has two
-; readers, err_msgtab entry 22 and raise_error_forced's own `ld hl` below, both
-; keyed on 22 because raise_error_forced stores ERRFLG before it loads the message
-; (docs/spec-basic-error-handling-s2b-packet.md §5.4: a bare RESUME with ONEFLG=0,
-; i.e. no active trap).
-; em_subscript/em_redim live in sub/errmsg.asm; only the err_msgtab pointer
-; is here.
 
 ; --- raise_error: the dispatcher (docs/spec-basic-error-handling-s2b-packet.md §5.1) ---
 ; in: A = MSX ERR code (1..23). Never returns to its caller.
@@ -1225,47 +1161,7 @@ res_setptr:
 ; on one would be a behaviour change (see the READ site in program.asm and the one in
 ; input.asm).
 ; Evidence: docs/spec-basic-penderr.md §5.1.
-check_expr_errors:
-check_fperr_only:
-                ld      a,(FPERR)
-                or      a
-                jr      nz,cee_abort_fp
-                ret
-
-; --- check_expr_errors_popbc: the same check for drivers that must POP a --
-; saved word off the stack before erroring (ex_let: the target's entry, created
-; before the RHS; ex_let_str enters at cepb_fp directly). Returns, BC untouched, if
-; clear. On error both the caller's saved word and our own return address are
-; discarded (ours first, it is on top) before the abort chain fires.
-; Evidence: docs/spec-basic-tmfp.md §3.
-check_expr_errors_popbc:
-cepb_fp:
-                ld      a,(FPERR)
-                or      a
-                jr      nz,cepb_abort_fp
-                ret
-; --- cepb_abort_fp / cee_abort_fp: the discard-then-abort chain -------------
-; Throw away k words of stack (k = 2 or 1), then jp fp_runtime_error. The 2-word
-; entry falls through into the 1-word one (as ems_err_pop2 -> ems_err_pop1 in
-; str-engine.asm); vars.asm's elas_abort_fp is an `equ` onto these labels.
-;
-; `pop de` is a safe choice of register: the popped word is discarded, and
-; fp_runtime_error writes A, DE and HL before reading any register (raise_error
-; documents the same clobber set), so DE is dead on every path out of here.
-; Deleting the pops themselves is not observable, because raise_error resets SP
-; outright; the four entries are witnessed by retargeting the abort and watching
-; the ERR code move.
-; fp_runtime_error and stmt_error are not interchangeable here: stmt_error opens with
-; `call check_expr_errors` (first error wins) and also stores ERRMARK $DD, which
-; basic/missing.asm's els_tc_common reads.
-; Evidence: docs/spec-popraise.md.
-; Evidence: evidence/popmerge_knives.py, evidence/popmerge_probe.py.
-cepb_abort_fp:
-                pop     de                  ; discard the caller's saved key
-cee_abort_fp:
-                pop     de                  ; discard our own dead resume addr
-                jp      fp_runtime_error    ; a type fault arrives here too, as
-                                            ; FPERR_TYPEMM -> fperr_to_err 10 -> ERR 13,
+                                            ; ERRNO_TYPEMM -> fperr_to_err 10 -> ERR 13,
                                             ; the same code and err_msgtab entry as
                                             ; type_mismatch_error
 
@@ -1334,8 +1230,6 @@ ex_goto_undef:
 ; spliced where the instruction above it cannot reach it.
 ; errmark_ret0: DE := 0 and fall into the marker. End state A = $DD, DE = 0, F
 ; untouched.
-errmark_ret0:
-                ld      de,0
 errmark_expr:
                 ld      a,$DD
                 ld      (ERRMARK),a
@@ -1349,7 +1243,6 @@ errmark_expr:
 ex_if:
                 rst    $10                ; past the IF token
                 call    eval                ; DE = condition, HL after expr
-                call    check_expr_errors   ; `IF A$<5 THEN...` / a runtime
                                             ; numeric error both abort before either clause
                 ; Float truthiness: any nonzero float is true (`IF .5 THEN` takes the
                 ; true branch), so a float condition must not be judged by the
@@ -1478,7 +1371,7 @@ get_int16_checked:
                 push    hl
                 call    fac_to_int_strict   ; DE = int16; FPERR=1 if |x|>32767
                 pop     hl
-                jp      check_fperr_only    ; ERR 6 (aborts) or ret with DE intact
+                ret
 ; get_vram_arg: FAC -> DE = a VRAM address 0..16383, else abort (ERR 6 if >int16,
 ; ERR 5 if in-int16 but outside 0..16383 -- top two address bits set, incl. any
 ; negative). Serves VPOKE (statement) and VPEEK (function; see expr.asm). A/HL kept.
@@ -1529,7 +1422,6 @@ get_vram_arg:
 ; Evidence: tests/test_str_fn.py.
 eval_int16_checked:
                 call    eval
-                call    check_expr_errors   ; TMISMATCH -> ERR 13; a deferred
                                             ; FPERR -> its own code, before the
                                             ; coercion can overwrite it
                 jr      get_int16_checked

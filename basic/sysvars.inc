@@ -558,37 +558,19 @@ SH_OP_APPEND2   equ     22
     ELSE
 SH_OP_APPEND2   equ     2
     ENDIF
-; FPERR code a string-heap allocation failure defers through (basic/str-engine.asm,
-; all reached from SH_ERR=1). With the partition on, a heap failure means the pool
-; `CLEAR n` sized ran out: `Out of string space` (ERR 14), not `Out of memory`
-; (ERR 7). Array allocation failures keep FPERR=6 / ERR 7: an array that will not fit
-; ran out of VARIABLE space. A string array STORE on a full pool is a body that will
-; not fit, so it raises ARY_ERR=5, which ary_errmap maps to this symbol. The split is
-; by the site that failed, never by the array's type: `CLEAR 100:DIM A$(20000)` is
-; `Out of memory` (docs/aryoos-msx1-characterization.md).
+; BASIC's error numbers, by the name of the fault. A string body that does not fit is Out of string
+; space when the pool `CLEAR n` sized is its own (CLEARPOOL), else Out of memory. An array that does
+; not fit ran out of VARIABLE space and stays Out of memory, also for a string array: the split is by
+; the site that failed, never by the array's type (docs/aryoos-msx1-characterization.md).
     IF CLEARPOOL
-FPERR_STROOM    equ     11      ; -> ERR 14 "out of string space"
-FPERR_MISSOP    equ     12      ; -> ERR 24 "Missing operand" (D-MISSOP)
+ERRNO_STROOM    equ     14      ; Out of string space
     ELSE
-FPERR_STROOM    equ     6       ; -> ERR 7 "Out of memory" (pre-partition)
-FPERR_MISSOP    equ     11      ; -> ERR 24 "Missing operand" (D-MISSOP)
+ERRNO_STROOM    equ     7       ; Out of memory
     ENDIF
-; FPERR_MISSOP is the code ev_f_err defers when a factor was required and the
-; statement ended instead (docs/spec-basic-missop.md). It is equated inside the IF
-; because fperr_to_err is a DENSE table indexed by the code: the entry FPERR_STROOM
-; occupies exists only when CLEARPOOL does, so the next free index is not a constant.
-; A wrong value is silent: it reads a neighbouring table byte and reports another error.
-; A concatenation whose combined length exceeds STRMAX raises ERR 15
-; (docs/spec-basic-strlong.md). It is FPERR_MISSOP+1 rather than a literal because the
-; table is dense and every code above it moves with the CLEARPOOL switch.
-FPERR_STRLONG   equ     FPERR_MISSOP + 1    ; -> ERR 15 "String too long"
-; The pending-error code a deferred TYPE MISMATCH records, written by
-; basic/str-engine.asm type_mismatch_set and basic/expr.asm ev_f_tmm; fperr_to_err
-; entry 10 maps it to ERR 13, the same entry type_mismatch_error raises directly. (docs/spec-basic-penderr.md §4)
-FPERR_TYPEMM    equ     10      ; -> ERR 13 "Type mismatch"
-FPERR_OOM       equ     6       ; -> ERR 7 "Out of memory" -- the SAME code on both
-                                ; CLEARPOOL arms (fperr_to_err[6]); the evaluator's
-                                ; stack guard defers it (basic/expr.asm stk_guard)
+ERRNO_MISSOP    equ     24      ; Missing operand: a factor was required and the statement ended
+ERRNO_STRLONG   equ     15      ; String too long: a concatenation past STRMAX
+ERRNO_TYPEMM    equ     13      ; Type mismatch
+ERRNO_OOM       equ     7       ; Out of memory, whatever CLEARPOOL is
 STICK_TOKEN     equ     $A2     ; STICK(n) -> 0..8 direction (0 = centred)
 STRIG_TOKEN     equ     $A3     ; STRIG(n) -> 0 / -1 trigger state
 PDL_TOKEN       equ     $A4     ; PDL(n)   -> 0..255 paddle dial (input devices, I2)
@@ -2812,12 +2794,6 @@ FPNUM_DEXP      equ     1       ; field offset: signed dec_exp (2)
 FPNUM_DIG       equ     3       ; field offset: digit array, 14 sig + 1 guard (15)
 FPNUM_SIZE      equ     18
 
-; FPERR is read at EVERY statement boundary (a pending code is raised there), so it must
-; survive a program load. (docs/spec-basic-math-pack.md §10.4/§10.5; docs/spec-basic-empty-expr-syntax-error.md)
-FPERR           equ     $F7B9   ; runtime numeric-error flag: 0 none / 1 overflow / (1 B)
-                                ; 2 division by zero / 3 illegal function call
-                                ; (SQR(x<0)) / 4 syntax error (empty parenthesised
-                                ; or argument expression) (1)
 ; ARGA doubles as the WORKING/RESULT record: fp_add/fp_sub/fp_mul/fp_div all produce
 ; their answer back into ARGA in place (its operand digits are dead once the op's
 ; algorithm has consumed them), so no separate result record is needed.
@@ -3319,7 +3295,7 @@ MSGESC_SUB      equ     6       ; body = this byte alone -> the sub-ROM tenant
                 db      S12_FN_GUESTS_BELOW_THE_SHADOW_SLOTS
     ENDIF
     IF TKLNUM + 1 > FN_PAREA_END
-                db      S12_FN_GUESTS_OVERRAN_INTO_FPERR
+                db      S12_FN_GUESTS_OVERRAN_THE_SHADOW_SLOTS
     ENDIF
     IF GFX_DTMP < $F7A9
                 db      S12_FN_SLOT_GUESTS_INSIDE_DISKROM_BDOS_CONSOLE_SCRATCH

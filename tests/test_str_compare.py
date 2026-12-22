@@ -9,12 +9,8 @@ Covers three layers:
      first-diff-byte both directions, empty-vs-nonempty both directions, both empty).
   2. The full ev_rel path via `eval` (basic/expr.asm) -- all six operators, the
      compound-form merge (<=/>=/<>), literal/variable/concat/nested-function
-     operands, and the comparator-level type-mismatch signal (FPERR/ERRMARK)
-     for `A$<5` / `5<A$` / a bare string in numeric context. D-PENDERR
-     (docs/spec-basic-penderr.md): that signal used to be a dedicated 1-byte
-     TMISMATCH flag set to 1; it is now the pending-error CODE cell FPERR set to
-     FPERR_TYPEMM (10), which fperr_to_err maps to the same ERR 13. These
-     assertions are the host-side proof of exactly that mapping.
+     operands, and the comparator-level type-mismatch signal
+     for `A$<5` / `5<A$` / a bare string in numeric context: Type mismatch (ERR 13) is raised.
   3. The statement-level abort (interp.asm/print.asm) -- IF/LET/PRINT each land on
      type_mismatch_error, print zerobas's own "Type mismatch" message, and the
      REST OF THE LINE does not run (mirrors stmt_error's existing convention).
@@ -105,8 +101,7 @@ def run():
     m.call("heap_reset")
     STRPTR = s["STRPTR"]
     ERRMARK = s["ERRMARK"]
-    FPERR = s["FPERR"]
-    FPERR_TYPEMM = 10       # sysvars.inc; -> ERR 13 via interp.asm fperr_to_err
+    ERRNO_TYPEMM = s["ERRNO_TYPEMM"]
     TEMPBASE = s["TEMPBASE"]
     TEMPPOOL = s["TEMPPOOL"]    # empty pool: TEMPPT = TEMPPOOL (grows UP)
     TEMPPT = s["TEMPPT"]
@@ -135,10 +130,10 @@ def run():
         # D-DEEPEXPR P2 (2026-10-20): a string store no longer writes while a
         # fault is PENDING -- it raises it, as the reference's eager error does
         # (basic/main.asm ssk_go). set_var stands for a statement of its own,
-        # and exec_stmt clears FPERR at every statement boundary; a case above
+        # and exec_stmt clears ERR at every statement boundary; a case above
         # that deliberately ARMED it would otherwise leak into this store and
         # send it down the raise funnel (SAVSTK = 0 in this harness).
-        m.poke(m.sym["FPERR"], 0)
+        m.raised = 0
         m.call("str_set_key", b=ord(name), c=0, de=SETSRC)
 
     def tok(text):
@@ -146,9 +141,11 @@ def run():
         m.mem[TOKBUF:TOKBUF + 192] = b"\x00" * 192
         m.call("tokenise", hl=SRC, de=TOKBUF)
 
+    m.trap_raise_now()   # routines are called, not run (msxtest)
+
     def clear_markers():
         m.poke(ERRMARK, 0)
-        m.poke(FPERR, 0)
+        m.raised = 0
 
     def num_expr(text):
         """Evaluate a NUMERIC expression through the full ev_rel path -> DE.
@@ -227,7 +224,7 @@ def run():
                        ('"A"< = "B"', -1), ('"A"< "B"', -1)):
         got = num_expr(text)
         ck_num(f"{text} (no type mismatch)", got, want)
-        check(f"{text}: FPERR clean", m.peek(FPERR)[0] == 0)
+        check(f"{text}: ERR clean", m.raised == 0)
 
     print("# --- string VARIABLE operands ---")
     reset_strtab()
@@ -256,9 +253,9 @@ def run():
         if extra_setup:
             extra_setup()
         got = num_expr(text)
-        ok = (got == 0 and m.mem[ERRMARK] == 0xDD and m.mem[FPERR] == FPERR_TYPEMM)
-        detail = "" if ok else f"DE={got} ERRMARK={m.mem[ERRMARK]:#04x} FPERR={m.mem[FPERR]}"
-        check(f"{label}: DE=0, ERRMARK=$DD, FPERR=10", ok, detail)
+        ok = m.raised == ERRNO_TYPEMM
+        detail = "" if ok else f"DE={got} ERR={m.raised}"
+        check(f"{label}: ERR 13", ok, detail)
 
     ck_mismatch('"A"<5  (string LHS, numeric RHS)', '"A"<5')
     ck_mismatch('5<"A"  (numeric LHS, string RHS)', '5<"A"')
@@ -270,9 +267,9 @@ def run():
 
     # control: a well-typed comparison must NOT set the markers.
     got = num_expr('"A"="A"')
-    ok = got == 0xFFFF and m.mem[ERRMARK] == 0 and m.mem[FPERR] == 0
-    check('"A"="A" leaves ERRMARK/FPERR clear (control)', ok,
-          f"DE={got:#06x} ERRMARK={m.mem[ERRMARK]} FPERR={m.mem[FPERR]}")
+    ok = got == 0xFFFF and m.mem[ERRMARK] == 0 and m.raised == 0
+    check('"A"="A" leaves ERRMARK/ERR clear (control)', ok,
+          f"DE={got:#06x} ERRMARK={m.mem[ERRMARK]} ERR={m.raised}")
 
     # ------------------------------------------------------------------
     print("# --- statement-level abort (ex_if / ex_let / PRINT-item) ---")

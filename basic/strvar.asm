@@ -287,10 +287,8 @@ mkf_none:
                 pop     de                  ; mkf_back, which nobody took
                 pop     iy
                 pop     ix
-                ld      a,3                 ; Illegal function call, DEFERRED --
-                call    penderr_set         ; first-error-wins outranks the syntax
-                                            ; error the decline would otherwise raise
-                jr      sep_decline         ; pop the guarded cursor, CF clear
+                ld      a,5                 ; Illegal function call, DEFERRED --
+                jp      raise_now         ; first-error-wins outranks the syntax
 mkf_back:
                 ei                          ; a CALLF returns DI
                 pop     iy
@@ -398,7 +396,6 @@ sid_read:
                 call    str_temp_alloc      ; A = n -> HL = the temp, DE = its body
                                             ; (0: the out-of-space code is pending)
                 ld      (STRPTR),hl
-                call    check_expr_errors   ; ...and raised NOW, before a key is taken
                 ld      b,(hl)              ; B = n, the temp's [len] (allocated, so
                                             ; check_expr_errors kept HL)
                 ex      de,hl               ; HL = the body

@@ -518,7 +518,6 @@ ex_on_interval:
                 jp      nz,trap_syntax      ; `ON INTERVAL GOSUB 800` -> ERR 2
                 inc     hl
                 call    eval_addr           ; DE = n (checked address domain)
-                call    check_fperr_only    ; outside -32768..65535 -> Overflow (ERR 6)
                 ld      a,d
                 or      e
                 jp      z,gb_illegal        ; ON INTERVAL=0 -> Illegal function call
@@ -666,9 +665,6 @@ ev_dskf_body:
                 ; no hook.
                 ; IX and IY are guarded around the call: the count's sector reads and the handler's
                 ; CALLF clobber them, and the evaluator needs both back.
-                ld      a,(FPERR)
-                or      a
-                jp      nz,evsgn_zero       ; deferred: 0, FACTYP 2 (basic/expr.asm)
                 ld      (FAC+2),de          ; DAC+2 := the drive
                 ld      hl,0
                 ld      (FAC),hl
@@ -1012,7 +1008,6 @@ inp_tail:                                   ; the numeric item rejoins here
                 ; expression's own FPERR is caught earlier, right after `call eval_chan`; this call
                 ; only catches a post-read scalar-chain OOM from str_set_key plus a TMISMATCH from
                 ; that same store (always 0 here in practice).
-                call    check_expr_errors
                 ; `INPUT #n` takes a LIST of targets (`INPUT#1,A$,B$`).
                 ; Evidence: docs/spec-basic-lvsites.md, row f.mixctl. inp_readvar opens by
                 ; requiring the separator, so the tail tests for a comma and re-enters at the top,
@@ -1457,7 +1452,6 @@ fch_check_d:
                 ; Only four of the twelve verbs reach eval_chan, whose
                 ; check_expr_errors tail raises this one step earlier; the other
                 ; eight call plain `eval`, so this is the site that covers all 12.
-                call    check_fperr_only
                 ld      a,d
                 or      a
                 jp      nz,fchk_ifc

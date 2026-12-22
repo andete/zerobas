@@ -29,7 +29,6 @@ do_vpoke:
                 call    get_vram_arg        ; >int16 is ERR 6, 16384.. is ERR 5
                 call    vdp_comma_byte      ; BC = the address, DE = the byte value
                                             ; (checked inside; see vdp_comma_byte)
-                call    check_fperr_only    ; out-of-domain address or value -> ERR 6
                 ld      a,e                 ; A = low byte of value
                 push    hl                  ; save the executor's cursor
                 ld      h,b
@@ -49,7 +48,6 @@ do_out:
                 ; on the port.
                 call    eval_addr           ; port, checked
                 call    vdp_comma_byte      ; BC = the port, DE = the byte value
-                call    check_fperr_only    ; an out-of-domain port or value (FPERR sticky
                                             ; across both evals, set-only) -> Overflow
                                             ; abort (ERR 6). SP-clean tail-jumped-driver
                                             ; shape as ex_if/ex_let: on abort it discards our

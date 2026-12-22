@@ -1,4 +1,4 @@
-- [ ] **D-DEFERRSTUDY — Study: deferred errors vs raising at detection; code that exists only for deferral**
+- [x] **D-DEFERRSTUDY — Study: deferred errors vs raising at detection; code that exists only for deferral**
       (Filed 2026-10-24 at Joost's request.)
       🎚️ TIER 1 — ruled by Joost 2026-10-24: *"it doesn't really fit the tiers I
       guess, so just file as tier 1"*. It is an architecture question, not a keyword.
@@ -137,3 +137,8 @@
       67 writers -- SAME 36, DIFFERENT 2, UNSAFE 10 (tenant context / CLEAR's restore),
       UNSURE 14. ➡️ Next: reorder CLEAR first (blocker), then prototype Division by zero
       + function domain at their main-only points with a pending-first raise helper.
+      ✅ **CLOSED 2026-12-22: every error is raised where it is found** (Joost: "If this is what reference does it makes sense we match it,
+        esp if it gains space"). The waiting-error cell at $F7B9 is free, and penderr_set, check_expr_errors, check_fperr_only,
+        fperr_test, fp_runtime_error and the code table fperr_to_err are gone. An error carries BASIC's own number from the start
+        ("A good fix"); `raise_now` maps main's page 1 back and raises, so a sub-ROM routine jumps to it too. Two families the study
+        kept deferred (the stack floor, the strheap slice) raise at once as well: the raise resets the stack, so nothing is left half done.

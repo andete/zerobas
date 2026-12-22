@@ -749,9 +749,9 @@ check_preexp_bounds:
                 call    cmp16_bits
                 cp      4
                 jr      nz,cpb_check_uf
-                ld      a,1
+                ld      a,6
 cpb_err:                                    ; A = an FPERR code: defer it, then abort.
-                call    penderr_set         ; fp_div calls here for a zero divisor: the pop
+                jp      raise_now           ; fp_div calls here for a zero divisor: the pop
                 jr      cpb_abort           ; in cpb_abort then drops that call's address
 cpb_check_uf:
                 ld      hl,(FP_TMP_B)
@@ -897,7 +897,7 @@ fpk_z:
 fp_div:
                 call    argb_dig_iszero
                 jr      nz,fpd_go
-                ld      a,2                 ; Division by zero: FPERR=2 deferred, then
+                ld      a,11                 ; Division by zero: FPERR=2 deferred, then
                 ; check_preexp_bounds' abort pops THIS call's return address and
                 ; raf_zero_ok returns to fp_div's caller
                 ; z80flow: call-never-returns
@@ -1246,7 +1246,7 @@ fac_to_int_go:
                 ret     z
                 call    domain_convert_core
                 ret     nc
-                ld      a,1                 ; raised at once, before FACTYP := 2, so the
+                ld      a,6                 ; raised at once, before FACTYP := 2, so the
                                             ; error sees the operand's own VALTYP
                 jp      raise_now
 
@@ -1276,18 +1276,15 @@ eval_addr:
 ; out: DE = channel number, HL past the expr. Clobbers as eval + fac_to_int_addr.
 eval_chan:
                 call    eval
-                call    fperr_test
-                jr      nz,evc_check        ; skip the coercion for any pending fault:
                                             ; a hard-zeroed type-mismatch state must not fault
                                             ; spuriously, and the coercion must not overwrite
                                             ; an earlier code
                 push    hl
                 call    fac_to_int_addr     ; out-of-int-domain channel -> FPERR=1 (overflow)
                 pop     hl
-evc_check:
                 ; check_expr_errors, not check_fperr_only: it adds the TMISMATCH test in front (check_fperr_only
                 ; is its fall-in entry point).
-                jp      check_expr_errors   ; surface TMISMATCH/Overflow/DivZero as
+                ret
                                             ; abort, else ret
 
 ; --- fac_to_int_strict_reset: fac_to_int_strict, then FACTYP := 2. The shared tail for
@@ -1666,7 +1663,7 @@ cmul_overflow:
                 pop     de                  ; DE = the rhs, as widen_both_operands
 cmul_old:                                   ; wants it (the float path's is live)
                 call    widen_both_operands
-                jp      fp_mul_raise        ; overflow at once (expr.asm)
+                jp      fp_mul        ; overflow at once (expr.asm)
 cmul_float:
                 call    fx_cvt              ; NC: HL = the lhs, DE = the rhs, both
                 jr      c,cmul_old          ; exact int16s
@@ -1735,11 +1732,11 @@ combine_div_float:
                                             ; float regardless
                 call    widen_both_operands
                 call    argb_dig_iszero     ; a zero divisor is raised here, at once,
-                ld      a,2                 ; with VALTYP 8, as the VG-8020 does;
+                ld      a,11                 ; with VALTYP 8, as the VG-8020 does;
                                             ; fp_div's own test stays
                                             ; Evidence: evidence/deferr_side_run.out.
                 jp      z,raise_now8
-                jp      fp_div_raise        ; overflow at once (expr.asm)
+                jp      fp_div        ; overflow at once (expr.asm)
 
 ; =============================================================================
 ; combine_pow -- ev_pw's `^` site
@@ -1794,7 +1791,7 @@ cpow_y_nonzero:
                 ld      a,(ARGB+FPNUM_SIGN)
                 or      a
                 jp      z,raf_zero_ok       ; x = 0, y > 0: the shared zero tail
-                ld      a,2
+                ld      a,11
                 jp      raise_now           ; Division by zero, at once
 cpow_x_nonzero:
                 ; --- 3) classify y (ARGB record; no fp_* calls needed) -----
@@ -1855,7 +1852,7 @@ cpow_frac:
                 ld      a,(ARGA+FPNUM_SIGN)
                 xor     $80                 ; x > 0: A = j = $80 (bit7: frac path), NZ
                 jr      nz,cpow_dispatch
-                ld      a,3
+                ld      a,5
                 jp      raise_now8          ; (-x)^frac: at once, VALTYP 8
 cpow_dispatch:
                 ld      l,a                 ; j rides to the tenant in L
@@ -1872,7 +1869,7 @@ cpow_tail:
                                             ; in FAC (compute-only tenant).
                 pop     ix
                 jp      c,subrom_absent_error
-                jp      mt_back             ; then fac_dbl_int16 (expr.asm)
+                jp      fac_dbl_int16             ; then fac_dbl_int16 (expr.asm)
 
 ; --- combine_cmp: ev_rel's numeric-compare site. Both-int -> cmp16_bits ----
 ; (tail-called). Any float -> widen both to double + fp_cmp. FACTYP is always
@@ -1917,7 +1914,7 @@ sdivmod_zerocheck:
                 ret     nz
                 pop     hl                  ; discard the return into signed_div_de_bc/
                                             ; signed_mod_de_bc
-                ld      a,2
+                ld      a,11
                 jp      raise_now           ; `\` / MOD by 0, at once
 
 ; --- sdivmod_mag: DE=dividend, BC=divisor (both SIGNED int16, divisor -----

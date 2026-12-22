@@ -11,12 +11,12 @@
 ; from a disassembly or byte-copy of any reference ROM.
 
 zb_frcsng equ 02FB2H
-widen_int_to equ 03946H
-widen_fac_to equ 038F8H
+widen_int_to equ 0393FH
+widen_fac_to equ 038F1H
 round_single_and_pack equ 03578H
 round_and_finalize equ 03528H
-pu_deref_body equ 02C53H
-subrom_call equ 03C27H
+pu_deref_body equ 02C4BH
+subrom_call equ 03C20H
 ARGA equ 0F806H   ; operand A / working result, FPNUM record (18)
 ZB_HOST equ 0FD09H   ; (2 B) ZB_HOST_SIG while zerobas BASIC hosts the disk ROM: slot 0's own SLTWRK
 ZB_HOST_SIG equ 0425AH   ; NOT-A-CELL: "ZB", little-endian
@@ -29,7 +29,6 @@ FILES_HASPAT equ 0F09DH   ; DISK-ONLY: FILES: 1 = a filespec pattern is in DISK_
 FILES_HIT equ 0F09DH   ; DISK-ONLY: FILES: 0 none matched / 1 some / 2 a disk error; the
 FILES_OP equ 0EFEBH   ; DISK-ONLY: FILES: DISKOP_SEL_FILES / DISKOP_SEL_LFILES, from hkf_run to the end (1)
 FAC equ 0F7F6H   ; float accumulator = DAC: value bytes as tokenised (8)
-FPERR equ 0F7B9H   ; runtime numeric-error flag: 0 none / 1 overflow / (1 B)
 FACTYP equ 0F663H   ; 2=int / 4=single / 8=double (1)
 FSECTOR_BUF equ 0ED95H   ; DISK-ONLY: file data / read sector buffer ($ED95..$EF94; the CF-3300's)
 FWBUF equ 0EB95H   ; DISK-ONLY: FAT/dir metadata sector buffer ($EB95..$ED94; the CF-3300's)
@@ -89,26 +88,25 @@ SUBROM_IDX_FORMAT equ 0000AH   ; format_tenant (sub/format.asm): CALL FORMAT's s
 fname_expr equ 06D20H
 pdfcb_resume equ 06D19H
 parse_disk_fcb equ 0668BH
-eval equ 04A76H
-fch_check equ 06F83H
+eval equ 04A58H
+fch_check equ 06F80H
 fch_mode_class equ 06C25H
-tgt_store_desc equ 05BAEH
+tgt_store_desc equ 05B94H
 req_letter equ 040F5H
 var_str_type equ 04651H
-tgt_parse_req equ 052A9H
+tgt_parse equ 0468CH
 tgt_desc equ 0477DH
-skip_eq equ 0426BH
+skip_eq equ 04268H
 req_operand equ 04138H
-str_eval equ 048DCH
-type_mismatch_error equ 04296H
-stmt_error equ 04288H
+str_eval equ 048C3H
+type_mismatch_error equ 04290H
+stmt_error equ 04285H
 fch_ctx_addr equ 06F08H
 disk_error equ 07444H
-read_line equ 0453BH
+read_line equ 04509H
 chget_getbyte equ 06E8EH
-fch_close_all equ 06FD4H
-eval_int16_checked equ 044ADH
-check_expr_errors equ 04389H
-eval_byte_arg equ 044C1H
+fch_close_all equ 06FD1H
+eval_int16_checked equ 0447EH
+eval_byte_arg equ 0448FH
 skip_comma equ 04144H
-raise_error equ 042A8H
+raise_error equ 04294H

@@ -93,9 +93,6 @@ fpw_lp:
                 jr      z,fpw_no_mul
                 call    cpy_x_argb  ; ARGB := s; acc := acc*s
                 call    fp_mul
-                ld      a,(FPERR)
-                or      a
-                ret     nz                  ; overflow: FPERR/FAC set by fp_mul
                 call    widen_to_arga       ; re-derive ARGA from FAC
 fpw_no_mul:
                 ld      hl,(MATH_N)
@@ -109,9 +106,6 @@ fpw_no_mul:
                 call    cpy_x_arga
                 call    cpy_x_argb  ; ARGA/ARGB := s; s := s*s
                 call    fp_mul
-                ld      a,(FPERR)
-                or      a
-                ret     nz                  ; overflow: FPERR/FAC set by fp_mul
                 call    widen_to_arga
                 call    cpy_to_x
                 call    cpy_y_arga
@@ -165,9 +159,6 @@ fpwf_restore:
                 ; fpwf_save pushes 9 words, fpwf_restore pops 9
                 ; z80flow: depth 0
                 call    fp_mul              ; FAC/ARGA := ln(x)*y = t
-                ld      a,(FPERR)
-                or      a
-                ret     nz                  ; FAC/FPERR set by fp_mul
                 ; t must be re-widened from FAC: fp_mul's zero-product path leaves a
                 ; stale dexp in ARGA (ln(1)*123456789=0 leaves dexp 8), which the
                 ; dexp>=4 test below would misread as huge and raise Overflow for `1^y`.
@@ -197,5 +188,5 @@ fpwf_huge:
                 ld      (FAC),a             ; t <= -1000: e^t underflows to 0
                 ret                         ; (no error, as EXP(-huge))
 fpwf_overflow:
-                ld      a,1
-                jp      penderr_set         ; t >= 1000: e^t overflows (penderr_set keeps every register)
+                ld      a,6
+                jp        raise_now         ; t >= 1000: e^t overflows (penderr_set keeps every register)

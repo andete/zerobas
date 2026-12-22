@@ -25,7 +25,7 @@ flt_int_result  equ     evsgn_settype
                                 ; (from basic/float.asm)
 inpc_synpop     equ     ex_let_err
                                 ; (from basic/input.asm)
-vlf_unset_int   equ     vptr_none
+vlf_unset_int   equ     ret_de0
                                 ; (from basic/vars.asm)
 ; (rn_in, `equ in_msg`, is not here: RENUM's report loop in sub/pgmedit.asm
 ; imports in_msg itself, as p0_rn_in.)

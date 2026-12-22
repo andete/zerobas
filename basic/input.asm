@@ -90,7 +90,7 @@ inpc_vloop:
                 or      a
                 jr      nz,inpc_vstr
                 ; --- numeric variable ---
-                call    tgt_parse_req      ; BC = key, HL past the reference, (TGT_ADDR) =
+                call    tgt_parse      ; BC = key, HL past the reference, (TGT_ADDR) =
                                             ; element address or 0, (VARTYPE) = resolved
                                             ; type; A already holds the mode (0). A bad
                                             ; subscript raises the array engine's error;
@@ -108,7 +108,7 @@ inpc_vloop:
                 jr      inpc_after
 inpc_vstr:
                 ; --- string variable ---
-                call    tgt_parse_req      ; as the numeric arm; A already holds the mode (1)
+                call    tgt_parse      ; as the numeric arm; A already holds the mode (1)
                 push    hl                  ; guard textcur across the read AND the store
                 push    bc
                 call    read_into_strscr    ; STRSCR <- the next field (mode 0)
@@ -121,7 +121,6 @@ inpc_vstr:
                 ; which is the one caller word check_expr_errors_popbc discards on abort
                 ; (TMISMATCH is always 0 here, so only its FPERR half can fire). The OK
                 ; path is a plain `ret` and leaves HL (textcur) untouched.
-                call    check_expr_errors_popbc
 inpc_after:
                 call    skip_comma
                 jr      z,inpc_morevars
@@ -173,7 +172,6 @@ inpc_line:
                 ; As console INPUT above: a scalar-chain out-of-memory sets FPERR without
                 ; aborting. SP is at statement level here (both guard words popped), so
                 ; the plain check_expr_errors applies; TMISMATCH is always 0.
-                call    check_expr_errors
                 jp      exec_stmt
 
 ; --- inpc_print_q: emit the "? " input prompt to the screen ----------------
@@ -389,7 +387,7 @@ inp_numitem:
                 or      a
                 jp      nz,inp_str          ; LINE INPUT #: a string target only --
                                             ; str_target_parse raises its mismatch
-                call    tgt_parse_req       ; A = 0 (numeric): BC = key, HL past it
+                call    tgt_parse       ; A = 0 (numeric): BC = key, HL past it
                 push    hl                  ; the text cursor
                 push    bc                  ; the key
                 call    ni_numitem          ; STRSCR <- the item; CF = the end (any device)
@@ -452,7 +450,7 @@ aec_map:
                                             ; to the final `ret`; none of the loads below
                                             ; touch flags either
                 ld      a,(hl)
-                jp      penderr_set
+                jp        raise_now
 
 ; --- pop_lhs_and_probe: shared preamble for combine_add/sub/mul/cmp -------
 ; (below): pops the lhs frame push_lhs_frame wrote (basic/float-arith.asm): its

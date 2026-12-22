@@ -427,8 +427,6 @@ lo4_have:
                 call    p0_chrgtr           ; past the comma
                 ld      ix,p0_eval_addr
                 call    p1cb                ; DE = exec, an ADDRESS
-                ld      ix,p0_check_expr_errors
-                call    p1cb                ; a string 13, past 65535 6
                 ld      a,2                 ; A = 2: expression
                 or      a                   ; CF clear
                 ret
@@ -631,8 +629,6 @@ lpb_flag:
 lpb_ofs:
                 ld      ix,p0_eval_addr
                 call    p1cb                ; DE = the offset, wrapped to 16 bits
-                ld      ix,p0_check_expr_errors
-                call    p1cb                ; a string 13, past 65535 6
                 ld      (BL_OFS),de
                 call    ls_skipsp
                 jr      z,lpb_done

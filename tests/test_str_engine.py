@@ -77,8 +77,7 @@ def run():
     m.call("heap_reset")
 
     STRMAX = s["STRMAX"]        # 255 in zerobas's build (slice-4a widened 64->255)
-    FPERR = s["FPERR"]          # D-STRLONG: the deferred-error cell str_concat_tail
-    FPERR_STRLONG = s["FPERR_STRLONG"]      # arms when a fold exceeds STRMAX
+    ERRNO_STRLONG = s["ERRNO_STRLONG"]      # arms when a fold exceeds STRMAX
     STRPTR = s["STRPTR"]
     RVDESC = s["RVDESC"]        # the single-rvalue descriptor cell (non-concat literals)
     TEMPPOOL = s["TEMPPOOL"]    # temp-descriptor stack floor / current frontier top
@@ -87,6 +86,8 @@ def run():
     TEMPPT = s["TEMPPT"]
 
     fails = 0
+
+    m.trap_raise_now()   # routines are called, not run (msxtest)
 
     def in_temp(addr):
         """A concat result's descriptor is a temp-descriptor-stack entry."""
@@ -118,10 +119,10 @@ def run():
         # D-DEEPEXPR P2 (2026-10-20): a string store no longer writes while a
         # fault is PENDING -- it raises it, as the reference's eager error does
         # (basic/main.asm ssk_go). set_var stands for a statement of its own,
-        # and exec_stmt clears FPERR at every statement boundary; a case above
+        # and exec_stmt clears ERR at every statement boundary; a case above
         # that deliberately ARMED it would otherwise leak into this store and
         # send it down the raise funnel (SAVSTK = 0 in this harness).
-        m.poke(m.sym["FPERR"], 0)
+        m.raised = 0
         m.call("str_set_key", b=ord(name), c=0, de=SETSRC)
 
     def eval_expr(text):
@@ -133,9 +134,9 @@ def run():
         m.call("tokenise", hl=SRC, de=TOKBUF)
         m.poke_w(TEMPPT, TEMPPOOL)
         m.poke_w(STRPTR, 0)
-        m.poke(s["FPERR"], 0)       # D-STRLONG: exec_stmt clears the pending-error
+        m.raised = 0       # D-STRLONG: exec_stmt clears the pending-error
                                     # cell at every statement boundary and str_eval
-                                    # bypasses it, so a case that ARMS FPERR would
+                                    # bypasses it, so a case that ARMS ERR would
                                     # otherwise leak into the next case's reading
         cpu = m.call("str_eval", hl=TOKBUF)
         ptr = m.mem[STRPTR] | (m.mem[STRPTR + 1] << 8)
@@ -185,29 +186,18 @@ def run():
     #    `200+200 chars clamps to 255` and PASSED -- the gate encoded the
     #    divergence. `X$=STRING$(200,"A") : PRINT LEN(X$+X$)` is
     #    `String too long` on both the VG-8020 and the CF-3300, so sh_append
-    #    now answers the carry out of `add a,c` with SH_ERR=3 and
-    #    str_concat_tail defers it as FPERR_STRLONG.
-    #    What str_eval returns is UNCHANGED in shape: CF=1 (a string operand WAS
-    #    recognised -- only its value errored), VALTYP=1, and STRPTR -> R, the
-    #    partial accumulator, which is still a valid temp because the length is
-    #    tested BEFORE any allocation.
-    #    🔁 D-CATALIAS (2026-11-13): with a VARIABLE left operand R is no longer a
-    #    copy of it but the expression's own slot, made "" before the op (the
-    #    design's neutral value: evidence/catalias_design.md) -- so the partial
-    #    value is "" here, not A$. Never observable: a pending error refuses every
-    #    store (ssk_go / fperr_test). A$ itself must be untouched.
+    #    answers the carry out of `add a,c` with SH_ERR=3 and str_concat_tail raises it.
+    #    A$ itself must be untouched.
     reset_strtab()
     a200 = b"a" * 200
     set_var("A", a200)
     cpu, ptr, dlen, dbytes = eval_expr("A$+A$")
-    got_fperr = m.mem[FPERR]
+    got_err = m.raised
     a_bytes = eval_expr("A$")[3]           # A$ alone: its own descriptor's bytes
-    ok = (carry(cpu) and in_temp(ptr) and dlen == 0
-          and got_fperr == FPERR_STRLONG and a_bytes == a200)
+    ok = got_err == ERRNO_STRLONG and a_bytes == a200
     fails += not ok
     print(f"{'PASS' if ok else 'FAIL'}  200+200 raises String too long (no clamp): "
-          f"CF={int(carry(cpu))} len={dlen} (want 0, the slot) "
-          f"FPERR={got_fperr} (want {FPERR_STRLONG}) A$-intact={a_bytes == a200}")
+          f"ERR={got_err} (want {ERRNO_STRLONG}) A$-intact={a_bytes == a200}")
 
     # 6b) 🟢 THE GREEN CONTROL ON THE SAME APPARATUS. Exactly STRMAX bytes is
     #    LEGAL and must stay legal -- without this row, a fix that raised one
@@ -220,10 +210,10 @@ def run():
     set_var("A", a200); set_var("B", b55)
     cpu, ptr, dlen, dbytes = eval_expr("A$+B$")
     ok = (carry(cpu) and in_temp(ptr)
-          and dbytes == a200 + b55 and m.mem[FPERR] == 0)
+          and dbytes == a200 + b55 and m.raised == 0)
     fails += not ok
     print(f"{'PASS' if ok else 'FAIL'}  exactly {STRMAX} chars is LEGAL: "
-          f"CF={int(carry(cpu))} len={dlen} FPERR={m.mem[FPERR]} (want 0)")
+          f"CF={int(carry(cpu))} len={dlen} ERR={m.raised} (want 0)")
 
     # 7) empty operands
     check('""+"Z"', *eval_expr('""+"Z"'), b"Z", want_temp=True)

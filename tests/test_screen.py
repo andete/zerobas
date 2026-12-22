@@ -265,7 +265,7 @@ def run():
 
     # D-COLOREQ: the MSX2 palette forms on an MSX1 -- `COLOR=NEW`, `COLOR=`,
     # `COLOR=,1` -- are ERR 2 Syntax error on BOTH references
-    # (evidence/coloreq_after.out). eval leaves that error PENDING (FPERR) and
+    # (evidence/coloreq_after.out). eval leaves that error PENDING (ERR) and
     # yields a junk -1; clr_eval's 0..15 test used to raise ERR 5 over it.
     # `COLOR 99` stays ERR 5 (the domain rule), and CHGCLR is never reached.
     for label, tail, want in (("COLOR=NEW", [s["EQ_TOKEN"], s["NEW_TOKEN"]], 2),
@@ -275,7 +275,7 @@ def run():
         log = m.record("CHGCLR", regs=("a",))
         raised = []
         m.trap("raise_error", _stop_at(raised))
-        m.mem[s["FPERR"]] = 0               # the trapped raise never clears it
+        m.raised = 0               # the trapped raise never clears it
         m.poke(BUF, bytes([s["COLOR_TOKEN"]] + tail + [0x00]))
         try:
             m.call("ex_color", hl=BUF, a=s["COLOR_TOKEN"])
