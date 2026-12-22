@@ -55,13 +55,119 @@ wrtvdp_r1:                              ; VDP R#1 := A
 ; Function : write data in the VDP-register
 ; Input    : B  - data to write
 ;            C  - number of the register
-; Output   : RG0SAV(F3DF)-RG7SAV(F3E6)
+; Output   : RG0SAV(F3DF)-RG7SAV(F3E6), RG8SAV(FFE7)-RG23SAV(FFF6) and, with
+;            a V9958, RG25SAV(FFFA)-RG27SAV(FFFC)
 ; Registers: AF, BC
 ; C is kept. The VDP sees only the low bits of C, so a register number with
 ; bit 7 set (High Way Star writes $80-$87) still writes registers 0-7, but
 ; leaves RG0SAV-RG7SAV alone: on MSX1 B is stored at RG0SAV + C, past them;
 ; on MSX2 only registers below $80 have a copy in RAM.
+; On MSX2 the sub-ROM's WRTVDP returns A = 0 and keeps B. The main ROM's does
+; so from R#8 on, and for R#0 when bit 0 (digitize) changes; for the rest of
+; R#0-R#7 it returns A = the data and B = 0, as on MSX1.
 wrtvdp:
+        IF VDP != TMS99X8
+                ld      a,c
+                or      a
+                jr      nz,wrtvdp_not0
+                ld      a,(RG0SAV)
+                xor     b
+                rrca                            ; Cy: bit 0 changes
+                call    c,wrtvdp_digit
+        IF MODEL_MSX = MODEL_SUBROM
+wrtvdp_not0:
+        ELSE
+                jr      nc,wrtvdp_msx1
+                jr      wrtvdp_ext
+wrtvdp_not0:
+                cp      8
+                jr      c,wrtvdp_msx1
+wrtvdp_ext:
+        ENDIF
+                push    hl
+                push    bc
+                call    wrtvdp_out
+                ld      a,c
+                ld      hl,RG0SAV
+                cp      8
+                jr      c,wrtvdp_sav
+                ld      hl,RG8SAV - 8
+                cp      24
+                jr      c,wrtvdp_sav
+        IF VDP = V9958
+                jr      z,wrtvdp_nosav
+                ld      hl,RG25SAV - 25
+                cp      28
+                jr      c,wrtvdp_sav
+        ENDIF
+        IF MODEL_MSX = MODEL_SUBROM
+                ; One sub-ROM serves both VDPs: from MSX2+ on (main ROM $002D
+                ; is 2 or more) R#25-R#27 have copies.
+                jr      z,wrtvdp_nosav
+                cp      28
+                jr      nc,wrtvdp_nosav
+                push    bc
+                push    de
+                ld      hl,$002D
+                ld      a,(EXPTBL)
+                call    rdslt
+                ei
+                pop     de
+                pop     bc
+                cp      2
+                ld      hl,RG25SAV - 25
+                jr      nc,wrtvdp_sav
+        ENDIF
+                jr      wrtvdp_nosav
+wrtvdp_sav:
+                ld      a,b
+                ld      b,0
+                add     hl,bc
+                ld      (hl),a
+wrtvdp_nosav:
+                pop     bc
+                pop     hl
+                xor     a
+                ret
+
+; Bit 0 of R#0 (digitize) becomes bit 0 of B: R#9 goes along (bit 4 the same,
+; bit 5 clear), and so does the AV control port (bit 7 set, bit 6 the inverse).
+; Returns with the carry set.
+; Registers: AF
+wrtvdp_digit:
+                push    hl
+                push    bc
+                ld      hl,RG8SAV + 1   ; R#9
+                ld      a,(hl)
+                and     $CF
+                bit     0,b
+                jr      z,wrtvdp_digit_r9
+                or      $10
+wrtvdp_digit_r9:
+                ld      (hl),a
+                push    bc
+                ld      b,a
+                ld      c,9
+                call    wrtvdp_out
+                pop     bc
+                ld      hl,AVCSAV
+                ld      a,(hl)
+                or      $C0
+                bit     0,b
+                jr      z,wrtvdp_digit_av
+                and     $BF
+wrtvdp_digit_av:
+                ld      (hl),a
+                out     ($F7),a
+                pop     bc
+                pop     hl
+                scf
+                ret
+        ENDIF
+
+        IF MODEL_MSX != MODEL_SUBROM
+wrtvdp_msx1:
+        IF VDP = TMS99X8
                 di
                 ld      a,b
                 out     (VDP_ADDR),a
@@ -70,35 +176,32 @@ wrtvdp:
                 out     (VDP_ADDR),a
                 ei
 
+        ELSE
+                call    wrtvdp_out
+        ENDIF
                 push    hl
                 ld      hl,RG0SAV
-        IF VDP != TMS99X8
-                ld      a,c
-                cp      8
-                jr      c,wrtvdp_sav
-        ENDIF
-        IF VDP = V9938
-                cp      24
-                jr      nc,wrtvdp_nosav
-                ld      hl,RG8SAV - 8
-        ENDIF
-        IF VDP = V9958
-                ld      hl,RG8SAV - 8
-                cp      24
-                jr      c,wrtvdp_sav
-                jr      z,wrtvdp_nosav
-                cp      28
-                jr      nc,wrtvdp_nosav
-                ld      hl,RG25SAV - 25
-        ENDIF
-wrtvdp_sav:
                 ld      a,b
                 ld      b,0
                 add     hl,bc
                 ld      (hl),a
-wrtvdp_nosav:
                 pop     hl
                 ret
+        ENDIF
+
+        IF VDP != TMS99X8
+; Sends B to VDP register C; interrupts are on afterwards.
+; Registers: AF
+wrtvdp_out:
+                di
+                ld      a,b
+                out     (VDP_ADDR),a
+                ld      a,c
+                or      $80
+                out     (VDP_ADDR),a
+                ei
+                ret
+        ENDIF
 
 ;--------------------------------
 ; $004A RDVRM

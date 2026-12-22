@@ -11,10 +11,9 @@ SPDX-License-Identifier: BSD-2-Clause
 
 ## Summary
 
-`WRTVDP` writes B to VDP register C. On the MSX2 the VDP has registers R#0-R#23 and R#32-R#46,
-and RAM copies of R#0-R#23 in two places: RG0SAV-RG7SAV and $FFE7-$FFF6. Whether the call keeps
-those copies, and what it does for a register number with no copy or no register, are not
-published. The FS-A1WSX's MSX2+ VDP has further registers the handbook does not cover.
+`WRTVDP` writes B to VDP register C through port $99 and stores it in the register's RAM copy: R#0-R#7 in RG0SAV-RG7SAV,
+R#8-R#23 in $FFE7-$FFF6 and, on an MSX2+, R#25-R#27 in $FFFA-$FFFC. Other numbers have no copy. A write to R#0 that changes
+bit 0 (digitize) also changes R#9 and the AV control port.
 
 ## The specification
 
@@ -28,16 +27,15 @@ Shared facts — the register set, the copies, the ports, the recording:
 
 ### Behaviour
 
-- VDP register C := B [P A1 WRTVDP (sub)]. Direct (port #1) or indirect (R#17, port #3) [P 4§2.1.1]
-  is [A].
-- The RAM copy: RG0SAV + C for C 0-7, $FFE7 + (C − 8) for C 8-23 [P 4§2.1.1 places the copies; that
-  the call updates them is A]. For C 24-31 (no register on the MSX2 VDP [P 4§1.1]) and 32-46 (no
-  copy named), what is written is [A]: a linear "RG0SAV + C" rule would write into the system area
-  from $F3F7 on, and a "$FFE7 + C − 8" rule into $FFF7 (the main ROM's slot) for C 24
-  [P A4 Fig A.5].
-- C above 46, and how many bits of C reach the VDP (the handbook prints five [P 4§2.1.1]), are [A].
-- What the MSX1 call returns (A = B, B = 0, F from the port write, EI on return:
-  [WRTVDP $0047](../../bios/WRTVDP.md)) carrying over is [A].
+- VDP register C := B [P A1 WRTVDP (sub)], by a direct write: B, then $80 | C, to port $99.
+- The RAM copy := B: RG0SAV + C for C 0-7, $FFE7 + (C - 8) for C 8-23, on an MSX2+ $FFFA + (C - 25) for C 25-27; none for
+  any other C [M W 0-56].
+- Numbers above 46 go to the port as $80 | C; the VDP sees their low six bits, so C $80 writes R#0 and C $49 R#9, without a
+  copy [M W 47-56].
+- **R#0's bit 0.** When B's bit 0 differs from that of RG0SAV, first R#9 := its copy with bit 5 clear and bit 4 = B's bit 0,
+  the copy too; and AVCSAV ($FAF7) := itself with bit 7 set and bit 6 = the inverse of B's bit 0, also sent to port $F7.
+  When it does not differ, neither is touched [M W 57-90].
+- Out: A $00, F $44, B and C kept; interrupts on, whatever they were [M W 0-96].
 
 **Measured** [M] (the same on all three references; B = the register's own value XOR $0F unless said):
 - Every write is DIRECT: B then $80 | C through port $99, never through R#17 / port $9B -- for every C 0-46
@@ -48,21 +46,25 @@ Shared facts — the register set, the copies, the ports, the recording:
   bytes the diff shows are the timer interrupt's (JIFFY $FC9E, INTCNT $FCA2, SCNCNT / REPCNT $F3F6 / $F3F7, and
   STATFL $F3E7 in some cases): **an interrupt is taken during the call although the probe enters with DI** -- the
   EXTROM path or the call enables interrupts; which of the two is open (WV-11's control call).
-- **C 0 also writes R#9 when B's bit 0 is set** (phase 3: B $0F, $01, $0D yes; $00, $0E no): R#9 := R#9's copy
-  ($FFE8) OR $10, and the copy := the same, written BEFORE R#0 (port log `12 89 0F 80`). Copy $02 (NMS 8250) gives
-  $12, $00 (HB-F900, FS-A1WSX) $10, a preset copy $80 gives $90 on all three -- so not a per-machine constant and not
-  a function of B beyond bit 0.
+- **C 0 also writes R#9** when bit 0 changes (the rule above). Phase 3 had RG0SAV's bit 0 clear in every case, so there it
+  looked like "when B's bit 0 is set".
 - Out (phase 1): A $00, F $44, B and C kept.
 - The VDP keeps only its own bits (R#0 $0F -> $0E, R#8 $07 -> $03, R#14 $0F -> $07 ...): the chip's, not the call's;
   C 24-31 on the V9938 machines (HB-F900, NMS 8250) and C 24 / 28-31 on the FS-A1WSX read back $00 -- the
   registers do not exist there.
 
+`W n` = [xwv2.asm](../../../probes/bios/spec/xwv2.asm) case n
+([evidence/AE_xwv2_msx2_decoded.out](../../../evidence/AE_xwv2_msx2_decoded.out)), the same on all three references but for
+R#25-R#27, which only the FS-A1WSX has. DE, HL, IX and IY are kept in every case.
+- **The main ROM's WRTVDP ($0047)** on the same machines writes the same bytes to the same ports and cells. For C 1-7, and for
+  C 0 when bit 0 stays, it returns as on MSX1: A = B, then B = 0. For C 8 and up, and C 0 when bit 0 changes, it returns as the
+  sub-ROM's does [M W 97-193].
+
 ## Differences from the reference
 
-C-BIOS's MSX2 / MSX2+ builds (the subject) write every register directly with its copy, but: C 0 never writes R#9
-(B bit 0 set or not, phase 3);
-the MSX2+ build keeps no copy for R#25-R#27; out A = B, F $A0 / $A8, B $00 (the references: A $00, F $44, B kept)
-([evidence/AE_xwv_msx2.out](../../../evidence/AE_xwv_msx2.out)).
+None seen: C-BIOS's MSX2 / MSX2+ builds (the subject, cbios/src/video.asm) give the same port writes, registers and cells in
+all 194 cases of xwv2, both entries, on all three rows ([evidence/AE_xwv2_msx2.out](../../../evidence/AE_xwv2_msx2.out);
+gated by `make msx2stage-acceptance`). The main ROM's F for C 0-7 varies on the references and is not compared.
 
 ## On the turbo R
 
@@ -77,18 +79,10 @@ copy's; R#17 and R#15 are preset distinctive.
 
 | case | inputs | state | what it separates |
 |---|---|---|---|
-| WV-01 | C 0-7, B $5A / $A5 | copies ≠ registers; R#17 $2A | **decided** for B = own value XOR $0F (phase 1 / 3: direct, copy at $F3DF + C, R#17 not used -- two port $99 bytes only); B $5A / $A5 with copies ≠ registers still open |
-| WV-02 | C 8-23, B $5A / $A5 | $FFE7-$FFF6 garbage; R#17 $2A | **decided** for B = own value XOR $0F (copy at $FFE7 + C − 8, not RG0SAV + C, direct); B $5A / $A5 with garbage copies still open |
-| WV-03 | C 24-31 | per machine: the FS-A1WSX has registers there, the MSX2 machines none | **decided** (phase 3): the VDP write only; no RAM byte in $F380-$FFFE except the FS-A1WSX's $FFFA-$FFFC for C 25-27 |
 | WV-04 | C 32-45, B $5A; C 46 with B $00 (stop) and B $D0 (HMMM, a harmless rectangle preset in R#32-R#43) | — | command registers written; any RAM copy; C 46 starts a command (S#2 CE, VRAM) |
-| WV-05 | C 47-63, $80, $FF | port log | C masked by the call (the port byte) vs passed and dropped by the VDP; RAM written |
-| WV-06 | C 9, B with bit 6 set (a bit R#9 does not define [A]) | — | the VDP keeps only the register's bits vs all |
 | WV-07 | C 1, B with bit 5 (IE0) set | a VDP interrupt pending | whether the interrupt is taken inside the call (IFF1 in the port log) |
 | WV-08 | C 15, B 2 | DI throughout, S#0 non-zero | R#15 left at 2 vs reset to 0 by the call (no ISR can do it) |
-| WV-09 | C 16, B 5 | — | palette pointer left; RAM copy at $FFEF |
 | WV-10 | C 32 | a VDP command running (CE = 1) | the register written mid-command vs waits |
-| WV-11 | — | entry F $00 / $FF; DE HL IX IY AF' BC' DE' HL' garbage; interrupts on / off; the control call | A, B, C, F on return; kept registers; the call's interrupt state vs the path's |
-| WV-12 | C 0, B with bit 0 set together with bits 4-7 (e.g. $11, $F1 -- interrupt enables, so DI and a guard) | R#9's copy $80 / $00 | the R#9 side effect's trigger beyond bit 0 (only $00, $01, $0D, $0E, $0F tried) |
 
 ## Related pages
 
@@ -97,4 +91,4 @@ copy's; R#17 and R#15 are preset distinctive.
 
 ## Tests that cover it
 
-None yet.
+`make msx2stage-acceptance` (xwv, xwv2).

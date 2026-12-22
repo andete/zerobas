@@ -141,6 +141,7 @@ c_nff:
                 and     1
                 jr      z, c_di
                 ei
+                halt                            ; the next interrupt is a frame away: none while SP is in ENTBL
 c_di:
                 ld      (E_SP), sp
                 ld      sp, ENTBL
