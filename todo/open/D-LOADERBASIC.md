@@ -62,4 +62,18 @@
           space is Type mismatch, as there. Sub-ROM page 0 free 185 -> 726 B; main page 1's pads 483 -> 632 B.
         - Left: `LEFT$(A$=A$,1)` is Syntax error here and Type mismatch there; nested literals take one level more than there (D-TEMPD10).
         - Gate: `make strpeak-acceptance`, the 53 rows against the VG-8020's recorded answers (13 s).
-      ➡️ **NEXT: STEP 3, variables.** Measure first how the VG-8020 finds and makes them.
+      📏 **STEP 3, variables: how the VG-8020 stores them** (a BASIC program PEEKing its own VARTAB..STREND):
+        - a scalar is `type, name, name, value`; an array is `type, name, name, length (2), dimensions, sizes with the LAST dimension first,
+          data`. The type is the size in bytes: 2, 3 (string), 4, 8. No end marker: ARYTAB and STREND bound the two parts.
+        - `I=258` 2 49 0 2 1; `E$="hey"` 3 45 0 3 35 80; `DIM A%(2)` 2 41 0 9 0 1 3 0 + 6; `DIM B!(1,2)` 4 42 0 1D 0 2 3 0 2 0 + 24.
+        - Ours: every entry is as long, but `name, name, type`; a string is type 1; an array holds its total length and its highest
+          subscripts, FIRST dimension first. So `PEEK(VARPTR(A)-3)`, the documented way to a variable's type, reads a letter here.
+      🧩 **STEP 3, the design** (nothing built yet): take the VG-8020's layout, because it is what makes the code small.
+        - Type = size: elsize_from_type and the string special cases go; DEFTBL and VALTYP already use 3.
+        - Subscripts are pushed first to last and the sizes lie last to first, so the element's place is one loop,
+          `place = place * size + subscript`, one multiply per dimension (ours: two, and a frame of 6 bytes).
+        - One search for scalars, arrays and DEF FN arguments: compare 3 bytes, step by the size or by the length. It replaces scv_find,
+          ary_find, fn_shadow_find, basic/varfind.asm, the array walk in basic/files.asm and PLAY's own.
+        - One "make room": open a hole of n bytes at an address, or raise Out of memory. A scalar opens it at ARYTAB, an array at STREND.
+        - STREND is already stored: nothing walks the arrays to find their end (strheap_aryend, 6 callers).
+        - Gate to make: the table's bytes for a set of programs against the VG-8020's recorded ones.

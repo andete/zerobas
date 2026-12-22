@@ -337,10 +337,12 @@ ROWS: list[tuple[str, str, str | None, str, str]] = [
     # the idle value of R14, the joystick port) against the 123 just written, and 123 on
     # both run alone. The reference's interrupt service selects R14 to scan the
     # joystick, so one landing between `OUT&HA0,0` and `INP(&HA2)` reads the wrong
-    # register; zerobas's leaves the latch alone. So the row waits for TIME to tick and
-    # then selects and reads inside the next 20 ms.
+    # register, and zerobas's does too, every third interrupt. So the row waits for TIME
+    # to tick and then selects and reads inside the next 20 ms. The wait must be short and
+    # the variables must exist before it: a slower loop, and making `A` between the OUT and
+    # the INP, took 23 ms at the worst phase and read R14 in 8 of 150 phases.
     ("sound_b", 'sound 0,123',
-     'SOUND 0,123:T9=TIME:FOR J9=1 TO 2:J9=1-(TIME<>T9):NEXT:OUT&HA0,0:PRINT"[";INP(&HA2);"]"', "stored",
+     'SOUND 0,123:A=0:B=0:C=0:T9=TIME:FOR J9=0 TO 0:J9=TIME=T9:NEXT:OUT&HA0,0:PRINT"[";INP(&HA2);"]"', "stored",
      "FORM:register-value D-KWDRAIN: SOUND's EFFECT, not its existence -- the byte "
      "is read back out of the PSG. A SOUND that parsed and wrote nothing reads "
      "something else."),
@@ -355,7 +357,7 @@ ROWS: list[tuple[str, str, str | None, str, str]] = [
     # "nothing happened".
     # The row leaves the machine as it found it: 184 is the at-rest value.
     ("beep_b",  'beep',
-     'SOUND 7,255:BEEP:T9=TIME:FOR J9=1 TO 2:J9=1-(TIME<>T9):NEXT:OUT&HA0,7:PRINT"[";INP(&HA2);"]"',                     "stored",
+     'SOUND 7,255:BEEP:A=0:B=0:C=0:T9=TIME:FOR J9=0 TO 0:J9=TIME=T9:NEXT:OUT&HA0,7:PRINT"[";INP(&HA2);"]"',                     "stored",
      "WEAK: " "D-KWBATCH5 DEMOTED THIS ROW: IT READS A TRANSIENT AND THE TWO "
      "MACHINES DIFFER IN SPEED. The mixer is restored when the beep FINISHES, so "
      "184 (sounding) vs 191 (finished) is a race between the beep and the OUT/INP "
@@ -367,7 +369,7 @@ ROWS: list[tuple[str, str, str | None, str, str]] = [
      "🎯 `beep_c` below reads a register BEEP does NOT put back, which has no such "
      "race. THE ORIGINAL NOTE'S CLAIM IS STILL TRUE, it just is not SCOREABLE."),
     ("beep_c",  'beep',
-     'SOUND 0,0:BEEP:T9=TIME:FOR J9=1 TO 2:J9=1-(TIME<>T9):NEXT:OUT&HA0,0:PRINT"[";INP(&HA2);"]"',                     "stored",
+     'SOUND 0,0:BEEP:A=0:B=0:C=0:T9=TIME:FOR J9=0 TO 0:J9=TIME=T9:NEXT:OUT&HA0,0:PRINT"[";INP(&HA2);"]"',                     "stored",
      "FORM:no-argument BEEP's effect on a register it does not have to put back "
      "-- channel A's tone-period low byte, zeroed first."),
     ("sound",   'sound 7,255',        'SOUND 7,255:PRINT"[7]"',               "direct",
@@ -400,7 +402,7 @@ ROWS: list[tuple[str, str, str | None, str, str]] = [
     # playing (50 and 93 frames queued against a 40-frame wait), so anything after them
     # that read the PSG would read their leftovers.
     ("playkw",   'play"c"',
-     'PLAY"O4L1T120V8C":FOR I=1 TO 200:NEXT:T9=TIME:FOR J9=1 TO 2:J9=1-(TIME<>T9):NEXT:OUT&HA0,0:A=INP(&HA2):PRINT"[3i";A;"]"',
+     'PLAY"O4L1T120V8C":FOR I=1 TO 200:NEXT:A=0:B=0:C=0:T9=TIME:FOR J9=0 TO 0:J9=TIME=T9:NEXT:OUT&HA0,0:A=INP(&HA2):PRINT"[3i";A;"]"',
      "stored",
      "WEAK: " "THIS ROW READS A TRANSIENT IN THE FULL SWEEP. It selects PSG register 0 "
      "and reads it two statements later; batched after the rows before it, zerobas "
@@ -413,20 +415,20 @@ ROWS: list[tuple[str, str, str | None, str, str]] = [
      "(the full period is 428, the VG-8020-measured C4). A PLAY that queued "
      "nothing leaves the register GICINI set it to"),
     ("playkw_b", 'play"n40"',
-     'PLAY"L1T120V8N40":FOR I=1 TO 200:NEXT:T9=TIME:FOR J9=1 TO 2:J9=1-(TIME<>T9):NEXT:OUT&HA0,0:A=INP(&HA2):PRINT"[3j";A;"]"',
+     'PLAY"L1T120V8N40":FOR I=1 TO 200:NEXT:A=0:B=0:C=0:T9=TIME:FOR J9=0 TO 0:J9=TIME=T9:NEXT:OUT&HA0,0:A=INP(&HA2):PRINT"[3j";A;"]"',
      "stored",
      "FORM:note-number 83, where the letter form reads 172: `N40` names a note by "
      "NUMBER and lands a fourth above C4. 🔴 THIS ROW READ 104 UNTIL 2026-09-15 -- "
      "one semitone flat, for every n in 1..96"),
     ("playkw_c", 'play"r"',
-     'PLAY"O4L1T120V8C","O4L1T120V8R":FOR I=1 TO 200:NEXT:T9=TIME:FOR J9=1 TO 2:J9=1-(TIME<>T9):NEXT:OUT&HA0,8:A=INP(&HA2)AND15:OUT&HA0,9:B=INP(&HA2)AND15:PRINT"[3k";A;B;"]"',
+     'PLAY"O4L1T120V8C","O4L1T120V8R":FOR I=1 TO 200:NEXT:A=0:B=0:C=0:T9=TIME:FOR J9=0 TO 0:J9=TIME=T9:NEXT:OUT&HA0,8:A=INP(&HA2)AND15:T9=TIME:FOR J9=0 TO 0:J9=TIME=T9:NEXT:OUT&HA0,9:B=INP(&HA2)AND15:PRINT"[3k";A;B;"]"',
      "stored",
      "FORM:rest `8 0` -- voice 1 sounds a note at the default volume and voice 2 "
      "RESTS, so the two channel amplitudes differ. 🎯 THE 8 IS THIS ROW'S OWN "
      "CONTROL: give voice 2 a NOTE instead and it reads `8 8`, so the 0 is the "
      "rest and not an absence"),
     ("playkw_d", 'play"o7c"',
-     'PLAY"O7L1T120V8C":FOR I=1 TO 200:NEXT:T9=TIME:FOR J9=1 TO 2:J9=1-(TIME<>T9):NEXT:OUT&HA0,0:A=INP(&HA2):PRINT"[3l";A;"]"',
+     'PLAY"O7L1T120V8C":FOR I=1 TO 200:NEXT:A=0:B=0:C=0:T9=TIME:FOR J9=0 TO 0:J9=TIME=T9:NEXT:OUT&HA0,0:A=INP(&HA2):PRINT"[3l";A;"]"',
      "stored",
      "FORM:octave 53 against the same note's 172 three octaves down -- `O n` moves "
      "the WHOLE note table, and the period halves per octave"),
@@ -436,7 +438,7 @@ ROWS: list[tuple[str, str, str | None, str, str]] = [
     # the row gates that its walk agrees with scv_find's layout. Without X this reads
     # ERR 5 and no tone; `PLAY"XA$"` (no `;`) would agree for the wrong reason.
     ("playkw_x", 'play"xe$;"',
-     'A%=1:B!=2:C#=3:D$="Q":E$="O7L1T120V8C":PLAY"XE$;":FOR I=1 TO 200:NEXT:T9=TIME:FOR J9=1 TO 2:J9=1-(TIME<>T9):NEXT:OUT&HA0,0:A=INP(&HA2):PRINT"[3x";A;"]"',
+     'A%=1:B!=2:C#=3:D$="Q":E$="O7L1T120V8C":PLAY"XE$;":FOR I=1 TO 200:NEXT:A=0:B=0:C=0:T9=TIME:FOR J9=0 TO 0:J9=TIME=T9:NEXT:OUT&HA0,0:A=INP(&HA2):PRINT"[3x";A;"]"',
      "stored",
      "WEAK: " "THE SAME TRANSIENT AS playkw ABOVE. On the C-BIOS 0.35 base (2026-12-21) the full "
      "sweep read 191 here (register 7, selected by the interrupt's music player between "
@@ -445,12 +447,12 @@ ROWS: list[tuple[str, str, str | None, str, str]] = [
      "FORM:substring-exec 53 -- O7 C reached through `X E$;`, after the chain walk "
      "strides over A% B! C# D$; ERR 5 and no reading without X"),
     ("playkw_e", 'play"v3c"',
-     'PLAY"O4L1T120V3C":FOR I=1 TO 200:NEXT:T9=TIME:FOR J9=1 TO 2:J9=1-(TIME<>T9):NEXT:OUT&HA0,8:A=INP(&HA2)AND15:PRINT"[3o";A;"]"',
+     'PLAY"O4L1T120V3C":FOR I=1 TO 200:NEXT:A=0:B=0:C=0:T9=TIME:FOR J9=0 TO 0:J9=TIME=T9:NEXT:OUT&HA0,8:A=INP(&HA2)AND15:PRINT"[3o";A;"]"',
      "stored",
      "FORM:volume 3 -- PSG R8 is channel A's amplitude and the DEFAULT is 8, so a "
      "`V` that parsed and did nothing reads 8 here"),
     ("playkw_f", 'play"s10m2000c"',
-     'PLAY"O4L1T120S10M2000C":FOR I=1 TO 200:NEXT:T9=TIME:FOR J9=1 TO 2:J9=1-(TIME<>T9):NEXT:OUT&HA0,13:A=INP(&HA2)AND15:OUT&HA0,11:B=INP(&HA2):OUT&HA0,12:C=INP(&HA2):PRINT"[3p";A;B;C;"]"',
+     'PLAY"O4L1T120S10M2000C":FOR I=1 TO 200:NEXT:A=0:B=0:C=0:T9=TIME:FOR J9=0 TO 0:J9=TIME=T9:NEXT:OUT&HA0,13:A=INP(&HA2)AND15:T9=TIME:FOR J9=0 TO 0:J9=TIME=T9:NEXT:OUT&HA0,11:B=INP(&HA2):T9=TIME:FOR J9=0 TO 0:J9=TIME=T9:NEXT:OUT&HA0,12:C=INP(&HA2):PRINT"[3p";A;B;C;"]"',
      "stored",
      "FORM:envelope `10 208 7` -- R13 is the envelope SHAPE (`S10`) and R11/R12 "
      "the 16-bit envelope PERIOD, 7*256+208 = 2000 (`M2000`). Three cells, two "
@@ -545,7 +547,7 @@ ROWS: list[tuple[str, str, str | None, str, str]] = [
     # byte out to the PSG and reads it back, so the reading is the value and not its
     # non-zero-ness.
     ("inp_b",   'a=inp(&ha2)',
-     'T9=TIME:FOR J9=1 TO 2:J9=1-(TIME<>T9):NEXT:OUT&HA0,0:OUT&HA1,66:OUT&HA0,0:PRINT"[";INP(&HA2);"]"',                 "stored",
+     'A=0:B=0:C=0:T9=TIME:FOR J9=0 TO 0:J9=TIME=T9:NEXT:OUT&HA0,0:OUT&HA1,66:OUT&HA0,0:PRINT"[";INP(&HA2);"]"',                 "stored",
      "FORM:port-read the VALUE, not its non-zero-ness -- 66, the byte just written "
      "to PSG register 0. `out_b` drives the same path but its SUBJECT is OUT; this "
      "row's crunch body is `a=inp(&ha2)`, so the reading is scored for INP."),
@@ -555,7 +557,7 @@ ROWS: list[tuple[str, str, str | None, str, str]] = [
     # the whole OUT -> INP round trip through the data port, so the byte written is the
     # byte read.
     ("out_b",   'out 161,77',
-     'T9=TIME:FOR J9=1 TO 2:J9=1-(TIME<>T9):NEXT:OUT&HA0,0:OUT&HA1,77:OUT&HA0,0:PRINT"[";INP(&HA2);"]"',                 "stored",
+     'A=0:B=0:C=0:T9=TIME:FOR J9=0 TO 0:J9=TIME=T9:NEXT:OUT&HA0,0:OUT&HA1,77:OUT&HA0,0:PRINT"[";INP(&HA2);"]"',                 "stored",
      "FORM:port-value D-KWDRAIN: the value OUT actually DELIVERED, via the PSG's "
      "own readback. The `outkw` row writes only the address latch and never reads "
      "it back."),
