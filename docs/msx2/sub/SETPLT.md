@@ -42,13 +42,20 @@ Shared facts: [vdp-and-palette.md](../concepts/vdp-and-palette.md#the-palette).
 - R#16 is D + 1 (6) after the call [XP 2, 16, 21, 26, 54].
 - Out: A = E, F $03, B $5A and C kept (our inputs), D, E kept.
 
+**Round 2** [M] (2026-12-22, 113 cases over the palette calls, [xplt2.asm](../../../probes/bios/spec/xplt2.asm),
+[evidence/AE_xplt2_msx2_decoded.out](../../../evidence/AE_xplt2_msx2_decoded.out); all three references agree in every case):
+
+- The table: $0400 in SCREEN 0 with LINLEN 40 and below, $0F00 with LINLEN 41 and above (LINLEN alone decides, not the mode
+  that is set up), $2020 in SCREEN 1 and 3, $1B80 in SCREEN 2 and 4, $7680 in SCREEN 5 and 6, $FA80 in SCREEN 7 and 8.
+- SCRMOD picks the table, not the mode the VDP is in. It is in the page **ACPAGE** names, in SCREEN 1 too; DPPAGE does not count.
+- Interrupts are on afterwards, also when entered with DI. HL is kept.
+- D is not masked for VRAM: 16 and up write at the table + 2 x D, past the table. The VDP register is D's low four bits;
+  R#16 is the next one after, 0 after register 15.
+- A and E go to VRAM as given ($FF / $FF stored as $FF / $FF). F is kept.
+
 ## Differences from the reference
 
-C-BIOS's MSX2 / MSX2+ builds (the subject) match the palette, the table and GETPLT's source in SCREEN 0 width 80, 1,
-5 and 8, but **in SCREEN 0 width 40 they use $0F00 (the width-80 place) instead of $0400**: INIPLT and SETPLT write
-$0F00 and leave $0400, RSTPLT and GETPLT read $0F00 [XP 11, 24-26] (the first DRAFT 1 text said "they differ only in
-the registers on return": step 11 already showed $0400 unwritten). Registers on return: the same as the references.
-([evidence/AE_xplt_msx2.out](../../../evidence/AE_xplt_msx2.out)).
+None known: C-BIOS agrees on every case of round 2, on all three machines.
 
 ## On the turbo R
 
@@ -62,10 +69,7 @@ Recording as in [vdp-and-palette.md](../concepts/vdp-and-palette.md#how-every-ca
 | case | inputs | state | what it separates |
 |---|---|---|---|
 | SP-01 | D 0, 7, 15; A $5A, E $03 | — | the VDP gets red 5 / blue 2 / green 3 (A's nibble order); any RAM copy written (the diff) |
-| SP-02 | D 7 | each of the six table places distinct; SCREEN 0 (40 and 80), 1-7 | the mode's VRAM table updated vs not; the bytes written (0 / 40, 1, 5, 8 measured for D 5; the others open) |
 | SP-03 | D 7, then VRAM entry 7 overwritten through the ports, then GETPLT 7 | — | **decided** for entry 5 [XP 2-5]: GETPLT reads VRAM live |
-| SP-04 | D 16, $FF | port log | masked by the call (the R#16 byte) vs passed and dropped by the VDP; anything written past the table |
-| SP-05 | A $FF, E $FF | port log | bit 3 / E's high nibble dropped by the call vs by the VDP; stored in the table as given vs masked |
 | SP-06 | D 7 | SCREEN 8 | **decided** for D 5 [XP 16]: VDP and table both written |
 | SP-07 | D 7 | SCREEN 5, ACPAGE 1, DPPAGE 2, R#2's copy page 3; each page's table distinct | the page's table |
 | SP-08 | D 7; D 15 | R#16 preset 3 | R#16 left at D + 1 (measured for D 5, R#16 $00 before [XP 1-2, 15-16, 20-21, 25-26, 53-54]) vs restored; D 15's wrap still open |
@@ -79,4 +83,4 @@ Recording as in [vdp-and-palette.md](../concepts/vdp-and-palette.md#how-every-ca
 
 ## Tests that cover it
 
-None yet.
+`make msx2stage-acceptance` (xplt, xplt2).

@@ -77,9 +77,11 @@
       ✅ CLRTXT (2026-12-22), a stub until now: 24 rows of spaces at NAMBAS in every mode, the cursor, LINTTB, the key line.
         New probe xclrtxt, 78 cases, SAME on all three rows
         ([evidence/AE_xclrtxt_msx2.out](../../evidence/AE_xclrtxt_msx2.out)).
+      ✅ INIPLT, RSTPLT, GETPLT, SETPLT, CHGMDP (2026-12-22): SCREEN 0 at 40 columns used the 80-column palette table;
+        GETPLT's second VRAM read came too soon and could return the first byte; numbers from $80 up wrapped. New probe
+        xplt2, 113 cases, SAME on all three rows ([evidence/AE_xplt2_msx2.out](../../evidence/AE_xplt2_msx2.out)).
       ⚠️ A VRAM checksum that only rotates and adds cannot see which byte fills a long run. Mix the address in, as xclrspr and
         xsubini do now.
       Seen on the way:
       - xsubsc2's differing-byte count moves by up to 12 between runs of one build: its records hold clock-chip memory
         that earlier runs leave behind. The probe should set it first.
-      - CHGMDP returns F $44, the references $10.

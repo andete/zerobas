@@ -41,13 +41,18 @@ Shared facts: [vdp-and-palette.md](../concepts/vdp-and-palette.md#the-palette).
   [XP 3, 20]); F $34 in SCREEN 5 but $30 / $10 / $1C / $3C in SCREEN 1 / 0-40 / 0-80 / 8 [XP 20, 25, 30, 34]: F is
   not a constant of the call.
 
+**Round 2** [M] (2026-12-22, 113 cases over the palette calls, [xplt2.asm](../../../probes/bios/spec/xplt2.asm),
+[evidence/AE_xplt2_msx2_decoded.out](../../../evidence/AE_xplt2_msx2_decoded.out); all three references agree in every case):
+
+- The table: $0400 in SCREEN 0 with LINLEN 40 and below, $0F00 with LINLEN 41 and above (LINLEN alone decides, not the mode
+  that is set up), $2020 in SCREEN 1 and 3, $1B80 in SCREEN 2 and 4, $7680 in SCREEN 5 and 6, $FA80 in SCREEN 7 and 8.
+- SCRMOD picks the table, not the mode the VDP is in. It is in the page **ACPAGE** names, in SCREEN 1 too; DPPAGE does not count.
+- Interrupts are on afterwards, also when entered with DI. HL is kept.
+- A is not masked: 16 and up read at the table + 2 x A, so past the table ($FF: + $1FE). VRAM and R#16 are not touched.
+
 ## Differences from the reference
 
-C-BIOS's MSX2 / MSX2+ builds (the subject) match the palette, the table and GETPLT's source in SCREEN 0 width 80, 1,
-5 and 8, but **in SCREEN 0 width 40 they use $0F00 (the width-80 place) instead of $0400**: INIPLT and SETPLT write
-$0F00 and leave $0400, RSTPLT and GETPLT read $0F00 [XP 11, 24-26] (the first DRAFT 1 text said "they differ only in
-the registers on return": step 11 already showed $0400 unwritten). Registers on return: D kept (the references D := A).
-([evidence/AE_xplt_msx2.out](../../../evidence/AE_xplt_msx2.out)).
+None known: C-BIOS agrees on every case of round 2, on all three machines.
 
 ## On the turbo R
 
@@ -62,11 +67,8 @@ power-on table.
 
 | case | inputs | state | what it separates |
 |---|---|---|---|
-| GL-01 | A 0, 7, 15 | VDP palette, VRAM table, any RAM copy each different, none the power-on table | the source: VRAM table vs RAM copy vs the power-on table |
 | GL-02 | A 5 | SETPLT 5; then VRAM entry 5 overwritten through the ports | **decided** [XP 2-5]: the VRAM table read live |
 | GL-03 | A 5 | after a port #2 write only | sees it (impossible unless snooped) vs not |
-| GL-04 | A 5 | each of the six table places distinct; SCREEN 0 (40 and 80), 1-7 | the mode picks the table (0 / 40, 0 / 80, 1, 5, 8 measured; 2, 3, 4, 6, 7 open) |
-| GL-05 | A 16, $FF | VRAM after the 48-byte area (and before it) preset distinct | masked to 4 bits vs an out-of-table read |
 | GL-06 | A 5 | table byte with bits 3 / 7 set | **decided** [XP 37, 40]: as stored, unmasked |
 | GL-07 | — | C, HL, IX, IY, AF' BC' DE' HL', entry F garbage | C's high nibble (decided: the table byte's [XP 37]); D := A, E kept (decided [XP 20]); HL IX IY and the alternates still open |
 | GL-08 | A 5 | SCREEN 5, ACPAGE 1, DPPAGE 2, R#2's copy page 3; each page's table distinct | the page read |
@@ -80,4 +82,4 @@ power-on table.
 
 ## Tests that cover it
 
-None yet.
+`make msx2stage-acceptance` (xplt, xplt2).

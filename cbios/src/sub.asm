@@ -1851,6 +1851,7 @@ setmode_modes:
 ; Registers: AF, BC, DE
 iniplt:
                 push    hl
+                push    bc
                 call    palette_vram
                 call    nsetwr
                 ld      bc,16
@@ -1862,7 +1863,12 @@ iniplt_loop:    ld      a,(hl)
                 inc     hl
                 out     (VDP_PALT),a
                 djnz    iniplt_loop
+                pop     bc
+                ld      b,0
                 pop     hl
+                ld      de,$1007
+                ld      a,$08
+                add     a,$ff           ; A = 7, F = $11
                 ret
 
 ;-------------------------------------
@@ -1880,6 +1886,7 @@ rstplt:
 rstplt_loop:    in      a,(VDP_DATA)
                 out     (VDP_PALT),a
                 djnz    rstplt_loop
+                ld      d,b
                 ret
 
 ;-------------------------------------
@@ -1894,13 +1901,16 @@ getplt:
                 push    af
                 call    palette_vram
                 pop     af
-                add     a,a
+                ld      d,a
                 ld      c,a
                 ld      b,0
+                add     hl,bc           ; numbers above 15 read past the table
                 add     hl,bc
                 call    nsetrd
                 in      a,(VDP_DATA)
                 ld      b,a
+                ex      (sp),hl         ; the VDP needs time between two reads
+                ex      (sp),hl
                 in      a,(VDP_DATA)
                 ld      c,a
                 pop     hl
@@ -1918,10 +1928,9 @@ setplt:
                 push    bc
                 push    hl
                 call    palette_vram
-                ld      a,d
-                add     a,a
-                ld      c,a
+                ld      c,d
                 ld      b,0
+                add     hl,bc           ; numbers above 15 write past the table
                 add     hl,bc
                 call    nsetwr
                 pop     hl
@@ -1938,7 +1947,7 @@ setplt:
                 ret
 ;
 ; internal - get palette base address from screen mode
-; in : SCRMOD
+; in : SCRMOD; in SCREEN 0 LINLEN: up to 40 the WIDTH 40 table
 ; out: HL = base address
 ;
 palette_vram:
@@ -1962,7 +1971,7 @@ palette_vram:
 palette_width:
                 ld      h,a
                 ld      a,(LINLEN)
-                cp      40
+                cp      41
                 ld      a,h
                 ret     nc
                 dec     a
@@ -2577,6 +2586,7 @@ newpad_wait:
 chgmdp:
                 call    chgmod
                 call    iniplt
+                and     a               ; F = $10
                 ret
 
 ;-------------------------------------

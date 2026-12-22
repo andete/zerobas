@@ -51,13 +51,17 @@ Shared facts — the palette, the port, the power-on table, the six VRAM palette
   written from P#0.
 - Out: A $07, F $11, B $00, C kept, D $10, E $07.
 
+**Round 2** [M] (2026-12-22, 113 cases over the palette calls, [xplt2.asm](../../../probes/bios/spec/xplt2.asm),
+[evidence/AE_xplt2_msx2_decoded.out](../../../evidence/AE_xplt2_msx2_decoded.out); all three references agree in every case):
+
+- The table: $0400 in SCREEN 0 with LINLEN 40 and below, $0F00 with LINLEN 41 and above (LINLEN alone decides, not the mode
+  that is set up), $2020 in SCREEN 1 and 3, $1B80 in SCREEN 2 and 4, $7680 in SCREEN 5 and 6, $FA80 in SCREEN 7 and 8.
+- SCRMOD picks the table, not the mode the VDP is in. It is in the page **ACPAGE** names, in SCREEN 1 too; DPPAGE does not count.
+- Interrupts are on afterwards, also when entered with DI. HL is kept.
+
 ## Differences from the reference
 
-C-BIOS's MSX2 / MSX2+ builds (the subject) match the palette, the table and GETPLT's source in SCREEN 0 width 80, 1,
-5 and 8, but **in SCREEN 0 width 40 they use $0F00 (the width-80 place) instead of $0400**: INIPLT and SETPLT write
-$0F00 and leave $0400, RSTPLT and GETPLT read $0F00 [XP 11, 24-26] (the first DRAFT 1 text said "they differ only in
-the registers on return": step 11 already showed $0400 unwritten). Registers on return: F $A8, C $10, D $00, E $00 (the references F $11, C kept, D $10, E $07).
-([evidence/AE_xplt_msx2.out](../../../evidence/AE_xplt_msx2.out)).
+None known: C-BIOS agrees on every case of round 2, on all three machines.
 
 ## On the turbo R
 
@@ -72,12 +76,9 @@ each page's copy of the SCREEN 5-8 places), and VRAM round them with address-dep
 
 | case | inputs | state | what it separates |
 |---|---|---|---|
-| IP-01 | — | SCREEN 0 (width 40, 80), 1, 2, 3, 4, 5, 6, 7 — the six places | the table place per mode (A5); 0 / 40, 0 / 80, 1, 5, 8 measured, 2, 3, 4, 6, 7 open |
 | IP-02 | — | VDP palette ≠ VRAM table | **decided** [XP 9]: VRAM gets the power-on palette |
-| IP-03 | — | SCREEN 0, the 2 x 2 x 2 of LINLEN 40 / 80, LINL40 40 / 80, the mode copies TEXT 1 / TEXT 2 | what picks $0F00 vs $0400 |
 | IP-04 | — | SCREEN 5, ACPAGE 1, DPPAGE 2, R#2's copy showing page 3 | the table in page 0 vs active vs DPPAGE vs the displayed page |
 | IP-05 | — | SCREEN 8 | **decided** [XP 15]: palette set and VRAM ($FA80) written |
-| IP-06 | — | SCRMOD 5, RG0SAV / RG1SAV / R#8's copy holding SCREEN 1's mode bits | SCRMOD vs the mode copies decides the place |
 | IP-07 | — | 48-byte table area garbage | **decided** [XP 1, 47]: 32 bytes, the VDP's layout |
 | IP-08 | — | R#16 preset 7 | **decided** with R#16 $0F before [XP 0, 1]: from P#0, R#16 0 after |
 | IP-09 | — | R#8 bit 5 (colour 0 solid) set | R#8 untouched |
@@ -94,4 +95,4 @@ each page's copy of the SCREEN 5-8 places), and VRAM round them with address-dep
 
 ## Tests that cover it
 
-None yet.
+`make msx2stage-acceptance` (xplt, xplt2).

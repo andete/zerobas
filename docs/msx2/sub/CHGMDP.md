@@ -39,11 +39,16 @@ Case numbers as on [CHGMOD](CHGMOD.md#the-specification): `[M xmode r]` round 1,
 - So "CHGMDP = CHGMOD then INIPLT" holds for the VDP, the cells, VRAM and the palette; the outputs that differ are the
   registers on return and the interrupt state (CHGMOD: as entered; CHGMDP: on) [M xmode2 9-11 vs 0, 5].
 
+**Round 2** [M] (2026-12-22, 113 cases over the palette calls, [xplt2.asm](../../../probes/bios/spec/xplt2.asm),
+[evidence/AE_xplt2_msx2_decoded.out](../../../evidence/AE_xplt2_msx2_decoded.out); all three references agree in every case):
+
+- A 0 to 8: CHGMOD, then INIPLT in the new mode: the palette and its table there, page 0 (ACPAGE is 0 afterwards).
+- A 9, $80 and $FF: the mode stays, the palette and its table are still reset.
+- Out: A $07, F $10, interrupts on. BC, DE and HL were not compared.
+
 ## Differences from the reference
 
-C-BIOS's MSX2 / MSX2+ builds set the same mode, palette and VRAM palette table; they return other registers (F $A8,
-BC $0010, DE $8800) [M xmode2 9-11]. In round 1 their R#17 (the indirect-register pointer, internal) was $18 where the
-references leave $2C; R#16 was $00 on both [M xmode 22].
+None known: C-BIOS agrees on every case of round 2, on all three machines.
 
 ## On the turbo R
 
@@ -56,10 +61,6 @@ Recorded per case: as [CHGMOD](CHGMOD.md#open-not-measured) (the palette and the
 | case | inputs | state | what it separates | HB-F900 | NMS 8250 | FS-A1WSX |
 |---|---|---|---|---|---|---|
 | IE | A 0 | entered once with DI, once with EI | interrupt state on return | on / on [M xmode2 9, 10] | on / on | on / on |
-| CP-EQ | A = 1, 2, 3, 4, 6, 7 | same set-up as CHGMOD's cases | = CHGMOD + INIPLT, output for output (A 0, 5, 8 measured: equal but for registers and interrupts) | ? | ? | ? |
-| CP-PAL | A = 0, 5, 8 | palette entries distinct non-defaults | the reset palette's 16 values | the default palette above [M xmode2 9-11] | same | same |
-| CP-SAVE | A = 0 at 80 columns (table $0F00), 1, 2 | VRAM at every App. 5 palette address $5A | saved at the new mode's address vs the old one's (A 0 / 5 / 8: the new one) | ? | ? | ? |
-| CP-OOR | A = 9, $FF | palette non-default | CHGMOD's out-of-range rule (no change), palette reset anyway? | ? | ? | ? |
 | CP-YJK | A = 10..12 on the MSX2+ | — | palette in YJK modes (CHGMOD ignores 10-12) | ? | ? | ? |
 
 ## Related pages
@@ -68,4 +69,4 @@ Recorded per case: as [CHGMOD](CHGMOD.md#open-not-measured) (the palette and the
 
 ## Tests that cover it
 
-none yet
+`make msx2stage-acceptance` (xmode2, xplt2).
