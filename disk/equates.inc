@@ -487,9 +487,9 @@ DSK_STAMP       equ     $F31B   ; (2)
 ; Evidence: evidence/copyslow_overlay_plan.md.
 WRBLK_REC       equ     $F2C4   ; the 24-bit BYTE offset of the next write (3 bytes)
 WRBLK_RECSEC    equ     $F2C7   ; wrblk_seek's sector-in-cluster (1 B)
-; COPY_OTHERDRV -- Disk BASIC COPY: the drive code of whichever of source / destination is not in DK_FCB_DRV (they
-; trade places at each swap), in COPY's own stash after COPY_SRC.
-COPY_OTHERDRV   equ     $EFE5   ; DISK-ONLY: the other drive code (1 B)
+; COPY_SRCDRV / COPY_DSTDRV -- Disk BASIC COPY: the drive codes as named, around the source's name (COPY_SRC).
+COPY_SRCDRV     equ     $EFD5   ; DISK-ONLY: the source's drive code (1 B)
+COPY_DSTDRV     equ     $EFE5   ; DISK-ONLY: the destination's drive code (1 B)
 WRBLK_RS        equ     $F2C8   ; resolved record size (FCB+14..15, 0 -> 128) (word)
 WRBLK_CNT       equ     $F2DE   ; BYTES still to write this call (word, counts down to 0)
 WRBLK_REQ       equ     $F2DC   ; the ORIGINAL requested count (word; WRBLK returns HL = requested,

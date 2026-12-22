@@ -26,9 +26,25 @@ PROG = ["CLEAR 200,&HD000", '10 A$="' + ML + '":FOR I=0 TO LEN(A$)/2-1:POKE &HD0
 CHG = "3A40D0" "01F900" "2195F1" "FD2A47F3" "DD211340" "CD1C00" "FB" "3241D0" "78" "3243D0" "C9"
 # the same for DSKIO: B = 3 sectors from 900 to $D100, a read
 IO = "3A40D0" "0603" "0EF9" "118403" "2100D1" "B7" "FD2A47F3" "DD211040" "CD1C00" "FB" "3241D0" "78" "3243D0" "C9"
+# DSKFMT, the first choice: LD A,(drive) LD D,A LD A,1 LD HL,$9000 LD BC,$2000 LD IY,($F347) LD IX,$401C CALL CALSLT EI; A, B, Cy
+FMT = "3A40D0" "57" "3E01" "210090" "010020" "FD2A47F3" "DD211C40" "CD1C00" "FB" "3241D0" "78" "3243D0" "9F" "3242D0" "C9"
 S = 900                                                  # a data sector
 CASES = {"a_b_a": ([0, 1, 0], 0), "b": ([1], 0), "a_b_b": ([0, 1, 1], 0), "c": ([2], 0), "w_b": ([0, 1], 1), "w_c": ([2], 1),
          "filesb_a": ([0], 0), "filesb_b": ([1], 0)}
+
+
+def dskfmt(first, drive):
+    """PHYDIO-free: a DSKF of the drive to hold first (1 A:, 2 B:), its swap answered, then DSKFMT for `drive`."""
+    return ["CLEAR 200,&H8FFF", PROG[1].replace(ML, FMT), "20 DEFUSR=&HD000:PRINT DSKF(%d)" % first,
+            '30 POKE &HD040,%d:A=USR(0):PRINT "D%d A";PEEK(&HD041);"B";PEEK(&HD043);"CY";PEEK(&HD042)' % (drive, drive),
+            "CLS", "RUN", *([""] if first == 2 else [])]
+
+
+def opened(stmt):
+    """A file open on A: while `stmt` uses B:, then more records and CLOSE: which disk does the file's data ask for?"""
+    return [PROG[0], PROG[1], "20 DEFUSR=&HD000:POKE &HD040,1:POKE &HD043,0:POKE &HD044,132:POKE &HD045,3",
+            '30 OPEN"A:Q.TXT" FOR OUTPUT AS#1:PRINT#1,"X":PRINT "OPEN":' + stmt + ':PRINT "BACK"',
+            '40 FOR I=1 TO 20:PRINT#1,STRING$(100,65):NEXT:CLOSE:PRINT "CLOSED"', "CLS", "RUN", "", "", ""]
 
 
 def direct(ml, drives):
@@ -44,7 +60,11 @@ def ahead(n, c, line):
             line, "CLS", "RUN"]
 
 
-LINES = {"ahead_dskf": ahead(2, 81, '20 PRINT DSKF(2):PRINT "[";INKEY$;"]"'), "ahead_fmt": ahead(1, 65, "20 CALL FORMAT"),
+LINES = {"open_a_io_b": opened("A=USR(0)"), "get_a_b_a": ['10 OPEN"A:TEST.BIN" AS#1:GET#1,1:PRINT "ONE":PRINT DSKF(2):GET#1,3:PRINT "THREE":CLOSE', "CLS", "RUN", "", "", ""],
+         "open_a_files_b": opened('PRINT DSKF(2)'),
+         "dskfmt_a_a": dskfmt(1, 0), "dskfmt_a_b": dskfmt(1, 1), "dskfmt_b_a": dskfmt(2, 0), "dskfmt_b_b": dskfmt(2, 1),
+         "dskfmt_c": dskfmt(1, 2),
+         "ahead_dskf": ahead(2, 81, '20 PRINT DSKF(2):PRINT "[";INKEY$;"]"'), "ahead_fmt": ahead(1, 65, "20 CALL FORMAT"),
          "fmt_a1enter": ["CLS", "CALL FORMAT", "A", "1"],
          "chg_abba": direct(CHG, [0, 1, 1, 0]), "chg_c": direct(CHG, [2, 3]), "io_c": direct(IO, [2, 0, 5]),
          "fmt_a": ['FILES"B:"', "", "CLS", "CALL FORMAT", "A", "1", " "],
@@ -60,7 +80,7 @@ def one(job):
     data = "60 DATA " + ",".join(f"{d},{w if i == len(drives) - 1 else 0},{S}" for i, d in enumerate(drives)) + ",-1,0,0"
     pre = ['FILES"B:"', ""] if name.startswith("filesb") else []
     scr = omsx_repl.run_cases(m, [("direct", LINES.get(name) or PROG + [data] + pre + ["CLS", "RUN", "", "", ""])], batch=False, diska=dsk,
-                              boot=14.0, reset=("", "SCREEN 0:WIDTH 40"), step=4.0, run_gap=8.0)[0]
+                              boot=14.0, reset=("", "SCREEN 0:WIDTH 40"), step=4.0, run_gap=60.0 if name.startswith("dskfmt") else 8.0)[0]
     after = open(dsk, "rb").read()
     ch = sorted({i // 512 for i in range(len(before)) if before[i] != after[i]}) if before != after else []
     r = [scr[i:i + 40].strip() for i in range(0, len(scr), 40)] if scr else ["<NO READING>"]

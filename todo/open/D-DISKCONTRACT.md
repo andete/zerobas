@@ -250,4 +250,6 @@
         regional, so the gate compares text, not trailing blanks.
       📏 **GAP 5, DRIVE B, 2026-12-22: the direct calls measured** ([`AE_xdrvb.out`](../../evidence/AE_xdrvb.out)): GETDPB and SELDSK agree; DSKIO / DSKCHG
         on drive B ask for the swap there and not here -> D-DRVBDIRECT (tier 3); a drive past B is refused there -> D-DRVRANGE (tier 6).
-        Left of gap 5: a direct DSKFMT call with D = 1 (the dialogue is measured, evidence/phydrv.out).
+        ✅ GAP 5 CLOSED, 2026-12-22 ([`phydrv.out`](../../evidence/phydrv.out)): a direct DSKFMT with D = 1 asks for the swap as both references do
+        (it formatted the disk that was in). Found with it: a file open on A: was WRITTEN ON B:'s disk after any use of B:; BASIC's
+        FCBs now carry their drive (+0, as both references) and COPY's two do as well, so its drive swapping code is gone.

@@ -455,37 +455,32 @@ k56_sp:
                 ld      bc, 0
                 scf                         ; Z from the compare, Cy
                 ret
-; fcb_ix / fcb_drv -- under MSX-DOS an FCB function follows the FCB's own drive: the CF-3300 asks
+; fcb_ix / fcb_drv -- an FCB function follows the FCB's own drive, BASIC's open files (dop_fill) as MSX-DOS's: the CF-3300 asks
 ; "Insert diskette for drive B:" for `DIR B:MSX*.*`, then for `DIR A:..` (measured). The DOS
 ; kernel's FCB copy (DE $DA40) arrives with drive byte $80 + the named drive ($80 the default, $81 A:,
-; $82 B:); DK_FCB_DRV (mnt_keep's input to dsel_bdos) is otherwise written only by BASIC's parser. Each
+; $82 B:); DK_FCB_DRV (mnt_keep's input to dsel_bdos) is otherwise written by BASIC's parser. Each
 ; BDOS FCB body calls one of these at its head, before anything can mount: FOPEN, FCLOSE, FMAKE, FDEL,
 ; FREN, FSIZE, SFIRST, RDSEQ / WRSEQ, RDRND / WRRND, RDBLK / WRBLK, WRZER and SNEXT (its DE is the search
 ; FCB the DOS kernel kept from SFIRST, so an FCB call on the other drive in between does not move the
 ; search; the CF-3300 asks for the search's drive again, measured). Not SETRND (no disk access). A
 ; drive past B: is stored as it is and dsel_bdos's DOS arm leaves the selection alone.
-; With the BIOS in page 0 (BASIC; a $F37D call) nothing is written: DK_FCB_DRV stays BASIC's.
+; A file open on A: is written there after a use of B: (the swap prompt asks for it), as on both references.
 ; GETALLOC (no FCB) takes its drive from E (getalloc_body).
 ;   in  DE = the FCB. out (fcb_ix) IX = DE. Clobbers AF only.
-; Evidence: evidence/AE_xd_snext_scr.out, evidence/drvb_probe.py.
+; Evidence: evidence/AE_xd_snext_scr.out, evidence/drvb_probe.py, evidence/phydrv.out.
 fcb_ix:
                 push    de
                 pop     ix
 fcb_drv:
-                in      a, ($A8)
-                and     3                   ; page 0's primary slot: 0 = the BIOS (dsel_bdos's test)
-                ret     z                   ; BASIC: DK_FCB_DRV is its parser's
                 ld      a, (de)             ; n: 0 default, 1 A:, 2 B:; + $80 asks for hidden / system entries
                                             ; too (attr_hl). DK_FCB_DRV := it AND the drive selected there
                                             ; (dsel_bdos drops bit 7), so a call that does not mount asks
                                             ; for its drive, as the CF-3300
-; dsel_keep -- fcb_drv's tail under MSX-DOS: DK_FCB_DRV := A (the FCB's drive code), then
+; dsel_keep -- fcb_drv's tail: DK_FCB_DRV := A (the FCB's drive code), then
 ; dsel_bdos (the swap prompt) with HL / DE / BC kept: fcb_drv's callers hold the FCB in DE. (IX: dsel_bdos's DOS
 ; path keeps it -- img_inval saves it; CHPUT, CHGET and innoe_body do not touch it.) Reached by `jp` from fcb_drv.
 dsel_keep:
                 ld      (DK_FCB_DRV), a
-; dsel_regs -- dsel_bdos with BC, DE and HL kept.
-dsel_regs:
                 push    hl
                 push    de
                 push    bc
@@ -992,10 +987,6 @@ fcb_rs:
                 ret     nz
                 ld      e, RECSIZE
                 ret
-; hkc_other -- the other of source / destination: the two drive codes trade places (DK_FCB_DRV is the one in use)
-; and fat_mount selects it. Across drives that is the swap prompt; on one logical drive the mount is kept, silent.
-hkc_other:      call    hkc_xch
-                jp      fat_mount
 ; rs_mbuf -- logical sector DE into FAT_MBUF, the metadata buffer (directory sectors, the mount's
 ; sector 1). The read is skipped when FAT_MBUF holds that sector already (DIR_TAG) and the mount is
 ; kept (IMG_ST bit 0): a full mount, a swap, FORMAT, DSKO$ and the $4010 writes clear the bit, and the

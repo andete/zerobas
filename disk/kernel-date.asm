@@ -392,7 +392,7 @@ fmg_ovf:
 ; Entered by hk_copy's absolute `call` (disk/docs/hooks/H.COPY.md).
 ;
 ;   in : COPY_SRC = the source pattern, DISK_FCB_NAME = the destination's (as typed); DK_FCB_DRV = the
-;        destination's drive, COPY_OTHERDRV the source's
+;        destination's drive, COPY_SRCDRV the source's
 ;   out: A = 0 no match (ERR 53) / 1 copied / 2 the code pending in DISKOP_ERR / 3 a self-copy (ERR 5)
 ;
 ; The CF-3300's kernel calls, measured with their registers (evidence/AE_copyregs.out): SFIRST of the source
@@ -405,16 +405,15 @@ fmg_ovf:
 ; an empty X (evidence/AE_copydev.out).
 ; The buffer runs from STREND+1 to 536 bytes under STKTOP, the CF-3300's bound (its RDBLK asks $597C at $8003
 ; with an empty program). Ours keeps the array area's $0000 terminator at STREND (basic/sysvars.inc).
-; The drives: the source's for SFIRST, FOPEN and RDBLK, the destination's for FMAKE, WRBLK and FCLOSE, then
-; the source's again (hkc_other: the swap prompt across the two logical drives of one drive, in the CF-3300's
-; order and number, evidence/AE_copyab2_twodisks.out; on one drive the selects are silent).
+; The drives: each FCB carries its own (+0), and every call asks for its diskette (fcb_drv), in the CF-3300's
+; order and number (evidence/AE_copyab2_twodisks.out); on one drive the selects are silent.
 ; No new RAM: a frame on the stack for the statement: +0 the source's FCB (SFIRST's DTA), +37 the
 ; destination's, +74 0 until a match, then 1, 3 once the destination is made, +75 a pass's byte count; above it
 ; the caller's DTA.
 HKC_FRAME       equ     77
 hkc_body:
-                call    hkc_other           ; the source's drive
-                jp      c,hkc_io            ; A = 2
+                ld      a,(DK_FCB_DRV)
+                ld      (COPY_DSTDRV),a     ; (the calls below move DK_FCB_DRV)
                 ld      hl,(DOS_DTAPTR)
                 push    hl                  ; [DTA]
                 ld      hl,-HKC_FRAME
@@ -426,7 +425,7 @@ hkc_body:
                 ld      hl,74
                 add     hl,sp
                 ld      (hl),a              ; nothing matched yet
-                ld      de,COPY_SRC-1       ; (the drive byte is not read under BASIC)
+                ld      de,COPY_SRCDRV      ; the source as an FCB: drive, name
                 call    sfirst_body
 hkc_lp:
                 or      a
@@ -434,8 +433,11 @@ hkc_lp:
                 ld      hl,74
                 add     hl,sp
                 ld      (hl),1              ; a match
-                ld      hl,37+1
+                ld      hl,37
                 add     hl,sp
+                ld      a,(COPY_DSTDRV)
+                ld      (hl),a              ; the destination's drive
+                inc     hl
                 push    hl                  ; [the destination's name]
                 ex      de,hl
                 ld      hl,DISK_FCB_NAME
@@ -457,9 +459,9 @@ hkc_df:         ld      a,(de)              ; each '?' takes the source's charac
 hkc_dk:         inc     hl
                 inc     de
                 djnz    hkc_df
-                ld      a,(COPY_OTHERDRV)   ; the same name on the other drive is no self-copy (a drive
+                ld      a,(COPY_SRCDRV)     ; the same name on the other drive is no self-copy (a drive
                 ld      c,a                 ; code's bit 1: 2 = B:, 0 / 1 = A:)
-                ld      a,(DK_FCB_DRV)
+                ld      a,(COPY_DSTDRV)
                 xor     c
                 and     2
                 jr      nz,hkc_open
@@ -483,7 +485,7 @@ hkc_open:
                 call    msn_rs              ; record size 1
                 xor     a
                 call    rr_set              ; from the first byte
-hkc_pass:                                   ; the source's drive selected
+hkc_pass:
                 ld      ix,0
                 add     ix,sp               ; IX = the source's FCB
                 ld      hl,(STKTOP)
@@ -503,8 +505,6 @@ hkc_pass:                                   ; the source's drive selected
                 ld      (hl),e
                 inc     hl
                 ld      (hl),d              ; +75 := the bytes read
-                call    hkc_other           ; the destination's drive
-                jp      c,hkc_fail
                 ld      ix,37
                 add     ix,sp               ; IX = the destination's FCB
                 ld      hl,74
@@ -541,10 +541,7 @@ hkc_made:
                 sbc     a,(ix+17)
                 ld      a,(ix+35)
                 sbc     a,(ix+18)
-                jr      nc,hkc_last
-                call    hkc_other           ; back to the source's drive for the next pass
-                jp      nc,hkc_pass
-                jr      hkc_fail
+                jp      c,hkc_pass
 hkc_last:
                 ld      hl,37+20
                 add     hl,sp
@@ -558,12 +555,10 @@ hkc_last:
                 call    bdos_close          ; the entry, then the FAT
                 or      a
                 jr      nz,hkc_fail
-                call    hkc_other           ; across drives the CF-3300 ends on the source's
-                jr      c,hkc_fail
                 ld      hl,0
                 add     hl,sp
                 ld      (DOS_DTAPTR),hl     ; (RDBLK and WRBLK moved it to the buffer)
-                ld      de,COPY_SRC-1
+                ld      de,COPY_SRCDRV
                 call    snext_body          ; the walk goes on from its cursor
                 jp      hkc_lp
 hkc_done2:
@@ -584,14 +579,6 @@ hkc_out:
                 ret
 hkc_fail:       ld      a,2                 ; the code pending in DISKOP_ERR
                 jr      hkc_out
-hkc_xch:        ld      hl,DK_FCB_DRV
-                ld      de,COPY_OTHERDRV
-                ld      a,(de)
-                ld      b,(hl)
-                ld      (hl),a
-                ld      a,b
-                ld      (de),a
-                ret
 
 
 

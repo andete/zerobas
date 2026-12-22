@@ -6,7 +6,7 @@
 ; or a black-box oracle probe; nothing is derived from disassembly. See zerobas's disk/PROVENANCE.md.
 
 ; ===== DSKFMT ($401C): the CF-3300's four formats =====
-; dskfmt_body -- in A = the choice (1..4, CHOICE's menu), D = the drive (one drive here),
+; dskfmt_body -- in A = the choice (1..4, CHOICE's menu), D = the drive: 0 A:, 1 B: (one drive: the swap prompt),
 ; HL / BC = a work area and its size; out Cy = 0, A = B = 0, or Cy = 1 with A = 12 (bad
 ; parameter), 14 (work area too small) or a DSKIO code. Every track of every side gets a
 ; WD2793 Write Track (IBM System 34 double density: 9 sectors of 512 B, data $40 as the
@@ -32,6 +32,10 @@ dskfmt_body:
                 ld      a, 14
                 ccf
                 ret     c                   ; not enough memory
+                ld      a, d
+                push    af
+                call    drv_sel             ; the drive: refused, or the swap prompt
+                pop     af
                 ld      (ix+0), e
                 call    img_inval           ; a new disk's FAT from here on (A, F only)
                 call    fmt_buf
@@ -275,7 +279,7 @@ fd_choice:
                 sub     '0'                 ; A = the choice
                 pop     bc
                 pop     hl
-                ld      d,0                 ; one physical drive: B: is A: with the other disk in
+                ld      de,(DSK_CURDRV - 1) ; D = the drive, selected above
                 call    dskfmt_body
                 ret     c
                 ld      hl,fmt_t_done
@@ -293,9 +297,7 @@ fd_ab0:         pop     bc
 key_fresh:
                 call    hold_get
                 ret     z
-                call    bios_in
-                call    $0156               ; KILBUF
-                jp      dirio_chget
+                jp      kf_wait
 ; fmt_pr -- print the 0-terminated string at HL (conout_emit_e: the BIOS paged in by
 ; itself, so from BASIC and from MSX-DOS alike). Out: CF = 0.
 fmt_pr:

@@ -50,9 +50,7 @@ EXECPTR equ 0F7C0H   ; execution address   (2 bytes) -- SWPTMP+4
 VRAM_FLAG equ 0F664H   ; 1 = ",S" VRAM save/load (1) -- published DORES, idle
 ENDPTR equ 0F7BEH   ; final load address  (2 bytes) -- SWPTMP+2
 BL_OFS equ 0F69FH   ; 2 B: main -> tenant, BLOAD's offset (0 = none) -- the reference's TEMP8
-COPY_SRC equ 0EFD5H   ; DISK-ONLY: the source's 11-byte 8.3 name field
-COPY_CLUS equ 0EFE0H   ; DISK-ONLY: the source's first cluster (word)
-COPY_LEFT equ 0EFE2H   ; DISK-ONLY: bytes still to copy (3-byte LE; a floppy file is under 16 MB)
+COPY_SRC equ 0EFD6H   ; DISK-ONLY: the source's 11-byte 8.3 name field
 LPTPOS equ 0F415H   ; printer head column, 0-based (1)
 FCH_ACTIVE equ 0F733H   ; channel live in the engine globals, 0 = none (1)
 FCH_MODES equ 0F71CH   ; 16 B ($F71C..$F72B)

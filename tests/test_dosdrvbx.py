@@ -16,7 +16,8 @@ reads $FF: MSX-DOS) and the FCB at $DA40:
   * SNEXT selects ITS FCB's drive -- the search FCB the DOS kernel kept from SFIRST (D-DOSDRVBX2 (1), 2026-12-02:
     after SFIRST B: and FOPEN A: the CF-3300 asks for B again at SNEXT, evidence/AE_xd_snext_scr.out), not the
     drive the last call left in DK_FCB_DRV;
-  * with the BIOS in page 0 (BASIC, a $F37D call) DK_FCB_DRV is left as BASIC's parser left it.
+  * with the BIOS in page 0 (BASIC's open files, a $F37D call) the same: a file open on A: stays on A: after a use of
+    B:, as on both references (evidence/phydrv.out open_a_files_b).
 """
 
 import os
@@ -105,18 +106,18 @@ def run():
     check(cpu.ix == FCB and m.mem[s["DK_FCB_DRV"]] == 0x81,
           f"fcb_ix: IX ${cpu.ix:04X} (want ${FCB:04X}), DK_FCB_DRV {m.mem[s['DK_FCB_DRV']]} (want $81, bit 7 kept)")
 
-    # 5. BASIC (the BIOS in page 0): DK_FCB_DRV is its parser's -- a $F37D FCB call leaves it
+    # 5. BASIC (the BIOS in page 0): the FCB's drive too, whatever drive BASIC's parser named last
     m.trap("dsel_bdos", at_select)
     dos(False)
     got = select(0x4FB8, 0x82, preset=1)
-    check(got == 1, f"BASIC SFIRST, FCB $82, DK_FCB_DRV 1 (BASIC's): dsel_bdos A = {got} (want 1, unchanged)")
+    check(got is not None and got & 0x7F == 2, f"BASIC SFIRST, FCB $82, DK_FCB_DRV 1 (BASIC's): dsel_bdos A = {got} (want 2, bit 7 aside)")
     cpu = m.call("fcb_ix", de=FCB, ix=0)
-    check(cpu.ix == FCB and m.mem[s["DK_FCB_DRV"]] == 1,
-          f"BASIC fcb_ix: IX ${cpu.ix:04X}, DK_FCB_DRV {m.mem[s['DK_FCB_DRV']]} (want 1, unchanged)")
+    check(cpu.ix == FCB and m.mem[s["DK_FCB_DRV"]] & 0x7F == 2,
+          f"BASIC fcb_ix: IX ${cpu.ix:04X}, DK_FCB_DRV {m.mem[s['DK_FCB_DRV']]} (want the FCB's 2, bit 7 aside)")
     dos(True)
 
     print()
-    print("ALL PASS -- under MSX-DOS every FCB function selects the FCB's own drive"
+    print("ALL PASS -- every FCB function selects the FCB's own drive"
           if not fails else f"{fails} CHECK(S) FAILED")
     return fails
 

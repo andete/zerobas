@@ -33,8 +33,8 @@ other component's cell at the same address; the `inside` column
 names the other component's BUFFER this address falls within. That
 second one is the question a per-component map cannot answer.
 
-* **basic** — 32 declared addresses in this project's own workspace `$E000..$F37F` (31 with a machine-readable width), plus **470** in the MSX standard work area at or above `$F380`.
-* **disk** — 119 declared addresses in this project's own workspace `$E000..$F37F` (114 with a machine-readable width), plus **98** in the MSX standard work area at or above `$F380`.
+* **basic** — 30 declared addresses in this project's own workspace `$E000..$F37F` (29 with a machine-readable width), plus **470** in the MSX standard work area at or above `$F380`.
+* **disk** — 118 declared addresses in this project's own workspace `$E000..$F37F` (113 with a machine-readable width), plus **98** in the MSX standard work area at or above `$F380`.
 
 ## This project's own workspace (`$E000..$F37F`)
 
@@ -68,13 +68,10 @@ second one is the question a per-component map cannot answer.
 | `$EFCF` | 2 B | `disk` | `FLD_CUROFF` | DISK-ONLY: FIELD: the next field's first byte, in the channel's record at block+9 (2) |  |
 | `$EFD1` | 1 B | `basic` | `LRSET_JUST` | DISK-ONLY: LSET/RSET: the verb's token, bit 0 = right-justify (1) |  |
 | `$EFD1` | 1 B | `disk` | `LRSET_JUST` | DISK-ONLY: LSET/RSET: the verb's token, bit 0 = right-justify (1) |  |
-| `$EFD5` | 11 B | `basic` | `COPY_SRC` | DISK-ONLY: the source's 11-byte 8.3 name field |  |
-| `$EFD5` | 11 B | `disk` | `COPY_SRC` | DISK-ONLY: the source's 11-byte 8.3 name field |  |
-| `$EFE0` | 2 B | `basic` | `COPY_CLUS` | DISK-ONLY: the source's first cluster (word) |  |
-| `$EFE0` | 2 B | `disk` | `COPY_CLUS` | DISK-ONLY: the source's first cluster (word) |  |
-| `$EFE2` | 3 B | `basic` | `COPY_LEFT` | DISK-ONLY: bytes still to copy (3-byte LE; a floppy file is under 16 MB) |  |
-| `$EFE2` | 3 B | `disk` | `COPY_LEFT` | DISK-ONLY: bytes still to copy (3-byte LE; a floppy file is under 16 MB) |  |
-| `$EFE5` | 1 B | `disk` | `COPY_OTHERDRV` | DISK-ONLY: the other drive code (1 B) |  |
+| `$EFD5` | 1 B | `disk` | `COPY_SRCDRV` | DISK-ONLY: the source's drive code (1 B) |  |
+| `$EFD6` | 11 B | `basic` | `COPY_SRC` | DISK-ONLY: the source's 11-byte 8.3 name field |  |
+| `$EFD6` | 11 B | `disk` | `COPY_SRC` | DISK-ONLY: the source's 11-byte 8.3 name field |  |
+| `$EFE5` | 1 B | `disk` | `COPY_DSTDRV` | DISK-ONLY: the destination's drive code (1 B) |  |
 | `$EFE6` | 2 B | `basic` | `DSV_PTR` | DISK-ONLY: SAVE: current source byte pointer (2) |  |
 | `$EFE6` | 2 B | `disk` | `DSV_PTR` | DISK-ONLY: SAVE: current source byte pointer (2) |  |
 | `$EFE8` | 2 B | `basic` | `DSV_END` | DISK-ONLY: SAVE/BSAVE: last source byte addr, inclusive (2) |  |

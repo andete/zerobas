@@ -7,17 +7,17 @@
 ; CLEAN-ROOM: every constant, address and algorithm here traces to a public source
 ; or a black-box oracle probe; nothing is derived from disassembly. See zerobas's disk/PROVENANCE.md.
 
-; dskchg_body: A = the drive: one the machine does not have answers A 12, Cy, B 1; the one the drive does not hold gets
-; the swap prompt, and is then "unknown" whatever the time (dsel_bdos's Cy). Else the window test (60 interrupts),
-; dsk_aged, shared with mnt_keep (fat_mount's skip).
+; dskchg_body: A = the drive (drv_sel: a missing one answers A 12, Cy, B 1). After a swap the answer is "unknown"
+; whatever the time. Else the window test (60 interrupts), dsk_aged, shared with mnt_keep (fat_mount's skip).
 ; Evidence: evidence/phydrv.out.
 dskchg_body:
-                call    drv_have
                 ld      b, 1                ; "unchanged", and the refusal's; (dc_unk sets its own)
-                jp      nc, dcg_bad
-                inc     a
-                call    dsel_keep           ; DK_FCB_DRV too: dc_unk mounts that drive
-                jp      dcg_go
+                push    af
+                call    drv_sel
+                inc     sp                  ; the entry AF dropped, Cy kept
+                inc     sp
+                call    nc, dsk_aged
+                jp      dcg_end
 ; --- conin_body - the $5445 CONIN canonical entry --------------------------
 ; Contract: disk/docs/bdos/CONIN.md. innoe_body's CHGET, then the echo via conout_body (E = the char, its
 ; ABI); A is bb_conout's A := E return, and the caller's E is popped back. BC / DE / HL kept.
@@ -33,19 +33,18 @@ conin_body:
                                             ; returns the key, $09 too (CONIN.md R-BC-CTRL)
                 pop     de
                 ret
-; dop_fill: the FCB at IX as both OPENs build it: +0 the default drive, +1..11 the name
+; dop_fill: the FCB at IX as both OPENs build it: +0 the drive as named (0 the default, 1 A:, 2 B:), +1..11 the name
 ; (DISK_FCB_NAME), +12..+36 zero, RS (+14) = 1 -- a record is a byte, so the random record +33 is a
 ; byte offset. f0_fill builds FCB #0 the same way. Clobbers A, B, DE, HL.
 dop_fill:
                 push    ix
                 pop     de
-                xor     a
-                ld      (de), a             ; +0: the default drive
-                inc     de
-                ld      hl, DISK_FCB_NAME
-                call    ldir_11
+                ld      hl, DK_FCB_DRV      ; +0: the file's drive from here on (fcb_drv), as both references,
+                ld      bc, 12              ; and the name behind it
+                ldir
                 ex      de, hl
                 ld      b, 37-12            ; +12..+36: zero
+                xor     a
 dop_z:
                 ld      (hl), a
                 inc     hl
@@ -739,6 +738,12 @@ msr_have:
                 ld      a,b
                 or      a
                 ret
+
+; dcg_end -- dskchg_body's answer.
+dcg_end:
+                jp      c, dc_unk           ; "unknown": the DPB refreshed, B = 0
+                ld      a, (DSK_CURDRV)     ; A = the drive, as both references; Cy = 0
+                ret
                 ds      $504E - $, $00  ; pinned: LOGIN entry
 k_504E:
                 jp      login_body      ; $504E: BDOS $18 LOGIN canonical entry
@@ -779,34 +784,30 @@ getalloc:
 ; disk work area. k_509F sets the DTA to $0080 and runs into $50A9 (w50a9_stub), as the CF-3300's
 ; DSKRST does: $50A9's write-back and register answer are DSKRST's too.
 DK_FCB_DRV      equ     DISK_FCB_NAME - 1   ; DISK_FCB+0 (basic/sysvars.inc DISK_FCB_DRV) (1 B)
-; drv_have -- Cy = 1 when A is a logical drive (below DRVCNT). All but F kept.
-drv_have:
+; drv_sel -- the DSKIO, DSKCHG and DSKFMT entries' drive: A = 0 A:, 1 B:, with the caller's AF on the stack. One the
+; machine does not have ends the caller: AF dropped, A 12, Cy, B as it is, nothing read or written. The one the drive
+; does not hold gets the swap prompt first. Out: Cy = 1 after a swap. BC, DE, HL, IX kept.
+; Evidence: evidence/AE_xdrvb.out, evidence/phydrv.out.
+drv_sel:
                 push    hl
                 ld      hl, DRVCNT
                 cp      (hl)
                 pop     hl
-                ret
-; dio_drv -- the DSKIO entry's drive (dskio_phy): one the machine does not have is refused before any transfer: A 12,
-; Cy, B as asked. The one the drive does not hold gets the swap prompt first. Registers as dskio_ext takes them.
-; Evidence: evidence/AE_xdrvb.out, evidence/phydrv.out.
+                inc     a                   ; (Cy kept) the drive code
+                jp      c, dsel_keep
+                pop     af                  ; the call in the entry
+                jp      dxe_bad             ; its AF dropped; back to the entry's caller
+; dio_drv -- the DSKIO entry (dskio_phy): the drive, then dskio_ext with its registers.
 dio_drv:
                 push    af                  ; Cy = the direction
-                call    drv_have
-                jp      nc, dxe_bad
-                inc     a
-                call    dsel_regs
+                call    drv_sel
                 pop     af
                 jp      dskio_ext
-; dcg_go -- dskchg_body's end: Cy = 1 after a swap, B = 1.
-dcg_go:
-                call    nc, dsk_aged
-                jp      c, dc_unk           ; "unknown": the DPB refreshed, B = 0
-                ld      a, (DSK_CURDRV)     ; A = the drive, as both references
-                or      a                   ; Cy = 0
-                ret
-dcg_bad:
-                push    af                  ; (dxe_bad drops it)
-                jp      dxe_bad
+; kf_wait -- key_fresh's end: KILBUF, then the next key typed.
+kf_wait:
+                call    bios_in
+                call    $0156               ; KILBUF
+                jp      dirio_chget
 ; dsl_say -- the swap prompt's text (dsel_bdos). CR LF first, at column 1
 ; too: the CF-3300's blank row. fmt_pr prints from BASIC and from MSX-DOS alike.
 ;   in   A = the new drive, 0 / 1. Keeps IX.

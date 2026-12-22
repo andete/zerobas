@@ -2558,12 +2558,9 @@ SL_CEIL         equ     $F71A   ; store_line: the ceiling a store stays below (2
 CSR_ADDR        equ     $FAF5   ; VRAM address of the cell the cursor covers (2 B)
 CSR_CHAR        equ     $FAF7   ; the character it covers, put back on removal (1 B)
 CSR_ON          equ     $FAFD   ; 1 while the cursor is shown, else 0 (1 B)
-; COPY "src" TO "dst" keeps the SOURCE name and what fat_find said about it across the
-; destination's delete/create, which reuse DISK_FCB_NAME and clobber
-; FAT_FIRSTCLUS/FAT_FILESIZE.
-COPY_SRC        equ     $EFD5   ; DISK-ONLY: the source's 11-byte 8.3 name field
-COPY_CLUS       equ     $EFE0   ; DISK-ONLY: the source's first cluster (word)
-COPY_LEFT       equ     $EFE2   ; DISK-ONLY: bytes still to copy (3-byte LE; a floppy file is under 16 MB)
+; COPY "src" TO "dst" keeps the source's drive (disk/equates.inc COPY_SRCDRV, the byte before) and name while the
+; destination's take DISK_FCB: the head of the FCB its search reads.
+COPY_SRC        equ     $EFD6   ; DISK-ONLY: the source's 11-byte 8.3 name field
 ; read_line's marshalling to the readline tenant. RL_HL / RL_ROW0 / RL_COL0 hold the
 ; editor's state at the prompt, so they sit in MSX2-only bytes of the MSX1 RS2IQ block
 ; (XSAVE / YSAVE on an MSX2; constant 0 on the VG-8020) rather than in the DEF FN

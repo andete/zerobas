@@ -30,3 +30,8 @@
       📏 **THE PASS BY JOB, 2026-12-22** ([`loaderbasic_synergy.md`](../../evidence/loaderbasic_synergy.md)): 20 jobs ranked. Loader set about 17.0 KB (16.0 to 18.6),
         estimated, against 16,315 B at $4000 and 20,330 B or more with the pieces below it. The full BASIC would gain about 4 KB. Waits
         for Joost's decisions listed there before any code change.
+      🧭 **JOOST 2026-12-22**: room below $4000: he assumes the real ROM does the same. It does, by PUBLISHED addresses (MSX2 Technical Handbook
+        App. 2): the math-pack entries run from $268C / $269A to $3425 and on, so BASIC starts at or below $268C: at least 22.9 KB
+        up to $7FFF. A slower loader: NO, "I'd rather spend time finding a simpler and faster solution instead": the simple collector (550 B) and
+        the plain NEXT (330 B) leave the total until such a design is found. Open with him: raising errors at once, one evaluator,
+        packed numbers (he asked what the reference does).

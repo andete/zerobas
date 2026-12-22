@@ -19,7 +19,7 @@ sys.path[:0] = [os.path.join(REPO, "probes", "disk"), os.path.join(REPO, "probes
 from omsx_session import OmsxRun  # noqa: E402
 from copyab_probe import tcl  # noqa: E402
 
-MACHINES = (("CF", "National_CF-3300"), ("ZB", "C-BIOS_MSX1_EU_REPACK_DISK"))
+MACHINES = (("CF", "National_CF-3300"), ("ZB", "zerobas_MSX1_EU_DISK"))
 ARM = r"""
 set ::ins 0
 set ::nsw 0

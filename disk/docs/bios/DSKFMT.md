@@ -14,7 +14,7 @@ Formats the disk in a drive with one of the formats [CHOICE](CHOICE.md) lists.
 | | In | Out |
 |---|---|---|
 | A | the choice, 1–4 | 0 done · an error code |
-| D | the drive: 0 = A: | — |
+| D | the drive: 0 = A:, 1 = B: | — |
 | HL | a work area | — |
 | BC | the work area's size | — |
 | carry | — | clear done · set failed |
@@ -33,6 +33,9 @@ The choices are the interface's. On the CF-3300, and on ours:
 Each gets its standard boot-sector parameters (the BPB: 512 bytes per sector, 2 FATs, the format's root
 entries and size) and a FAT that starts with the media byte, $FF, $FF.
 
+On a machine with one drive, a call for the drive that is not in asks for the disk swap first, as
+[DSKIO](DSKIO.md) does. Evidence: [phydrv.out](../../../evidence/phydrv.out).
+
 ## Errors
 
 | Condition | A | What is written |
@@ -49,6 +52,9 @@ The NMS 1200 offers other choices: it refuses 3 and formats $F8 for 1, $F9 for 2
 
 ## Differences from the reference
 
+A drive the machine does not have (D = 2): both references format the disk that is in, and the NMS 1200 then answers
+A = 12. Ours answers A = 12 and writes nothing.
+
 The registers after a format (F, C, E, HL) differ. Tracked as D-DSKFMTREGS.
 
 ## Evidence
@@ -62,6 +68,5 @@ Raw logs: one hex record per case (the registers after the call and the buffer b
 ## Not yet measured
 
 - Whether the data area and the root directory are cleared (the test disks were empty).
-- Drive B.
 
 **See also:** [DSKIO](DSKIO.md) · [DSKCHG](DSKCHG.md) · [GETDPB](GETDPB.md) · [CHOICE](CHOICE.md) · [DSKFMT](DSKFMT.md) · [MTOFF](MTOFF.md)

@@ -192,7 +192,7 @@ REQUIRED_DISK_RAM = [
     # position is in disk.rom's own cells and the stamp reads them by their bare
     # names.
     # COPY's body runs in disk.rom (docs/disk/disk-code-home.md §3).
-    # COPY_SRC/COPY_CLUS/COPY_LEFT are not aliased: they have exactly one
+    # COPY_SRC is not aliased: it has exactly one
     # consumer in the tree, the body being moved, and no disk-side twin, so the
     # same address serves both sides. The declaration stays in basic/sysvars.inc
     # and arrives here generated, which keeps it from drifting.
@@ -202,10 +202,6 @@ REQUIRED_DISK_RAM = [
     # evaluator does not touch; a disk-local scratch pick would have had to
     # argue that.
     "COPY_SRC",                 # the source's 11-byte 8.3 name, across fname_expr
-    "COPY_CLUS",                # the source's first cluster, saved across the
-                                # destination's delete/create (both clobber
-                                # FAT_FIRSTCLUS through fat_find)
-    "COPY_LEFT",                # bytes still to copy (4-byte LE)
     # FILES/LFILES' walk and emit run in disk.rom
     # (docs/disk/disk-code-home.md §3). FILES_HASPAT is published above.
     "LPTPOS",                   # printer head column: LFILES zeroes it at the end

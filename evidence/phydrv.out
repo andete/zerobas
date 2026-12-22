@@ -1,7 +1,7 @@
 # command: python3 -u evidence/phydrv_probe.py
-# describe: cbios-disk-rom-7-104-g9ab087c98-dirty
+# describe: cbios-disk-rom-7-107-ge492e8b29-dirty
 # machines: National_CF-3300
-# roms: basic-reloc.rom=b44c390f cbios_logo_msx1_basic.rom=01d57821 disk.rom=b579fb15 sub.rom=f4c1224b zerobas-main-eu.rom=c4ccc72e
+# roms: basic-reloc.rom=b44c390f cbios_logo_msx1_basic.rom=01d57821 disk.rom=01720dc4 sub.rom=f4c1224b zerobas-main-eu.rom=c4ccc72e
 a_b_a       CF-3300   disk as it was  D 0 W 0 A 0 C 0 | Insert diskette for drive B: | and strike a key when ready | D 1 W 0 A 0 C 0 | Insert diskette for drive A: | and strike a key when ready | D 0 W 0 A 0 C 0
 a_b_a       NMS 1200  disk as it was  D 0 W 0 A 0 C 0 | Insert diskette for drive B: | and strike a key when ready | D 1 W 0 A 0 C 0 | Insert diskette for drive A: | and strike a key when ready | D 0 W 0 A 0 C 0
 a_b_a       zerobas   disk as it was  ZB | D 0 W 0 A 0 C 0 | Insert diskette for drive B: | and strike a key when ready | D 1 W 0 A 0 C 0 | Insert diskette for drive A: | and strike a key when ready | D 0 W 0 A 0 C 0 | ZB
@@ -26,6 +26,30 @@ filesb_a    zerobas   disk as it was  ZB | Insert diskette for drive A: | and st
 filesb_b    CF-3300   disk as it was  D 1 W 0 A 0 C 0
 filesb_b    NMS 1200  disk as it was  D 1 W 0 A 0 C 0
 filesb_b    zerobas   disk as it was  ZB | D 1 W 0 A 0 C 0 | ZB
+open_a_io_b CF-3300   DISK WRITTEN  OPEN | Insert diskette for drive B: | and strike a key when ready | BACK | Insert diskette for drive A: | and strike a key when ready | CLOSED
+open_a_io_b NMS 1200  DISK WRITTEN  OPEN | Insert diskette for drive B: | and strike a key when ready | BACK | Insert diskette for drive A: | and strike a key when ready | CLOSED
+open_a_io_b zerobas   DISK WRITTEN  ZB | OPEN | Insert diskette for drive B: | and strike a key when ready | BACK | Insert diskette for drive A: | and strike a key when ready | CLOSED | ZB
+get_a_b_a   CF-3300   disk as it was  ONE | Insert diskette for drive B: | and strike a key when ready | 706 | Insert diskette for drive A: | and strike a key when ready | THREE
+get_a_b_a   NMS 1200  disk as it was  ONE | Insert diskette for drive B: | and strike a key when ready | 706 | Insert diskette for drive A: | and strike a key when ready | THREE
+get_a_b_a   zerobas   disk as it was  ZB | ONE | Insert diskette for drive B: | and strike a key when ready | 706 | Insert diskette for drive A: | and strike a key when ready | THREE | ZB
+open_a_files_b CF-3300   DISK WRITTEN  OPEN | Insert diskette for drive B: | and strike a key when ready | 706 | BACK | Insert diskette for drive A: | and strike a key when ready | CLOSED
+open_a_files_b NMS 1200  DISK WRITTEN  OPEN | Insert diskette for drive B: | and strike a key when ready | 706 | BACK | Insert diskette for drive A: | and strike a key when ready | CLOSED
+open_a_files_b zerobas   DISK WRITTEN  ZB | OPEN | Insert diskette for drive B: | and strike a key when ready | 706 | BACK | Insert diskette for drive A: | and strike a key when ready | CLOSED | ZB
+dskfmt_a_a  CF-3300   DISK WRITTEN  706 | D0 A 0 B 0 CY 0
+dskfmt_a_a  NMS 1200  DISK WRITTEN  706 | D0 A 0 B 0 CY 0
+dskfmt_a_a  zerobas   DISK WRITTEN  ZB | 706 | D0 A 0 B 0 CY 0 | ZB
+dskfmt_a_b  CF-3300   disk as it was  706 | Insert diskette for drive A: | and strike a key when ready
+dskfmt_a_b  NMS 1200  disk as it was  706 | Insert diskette for drive A: | and strike a key when ready
+dskfmt_a_b  zerobas   disk as it was  ZB | 706 | Insert diskette for drive B: | and strike a key when ready
+dskfmt_b_a  CF-3300   disk as it was  Insert diskette for drive B: | and strike a key when ready | 706 | Insert diskette for drive B: | and strike a key when ready
+dskfmt_b_a  NMS 1200  disk as it was  Insert diskette for drive B: | and strike a key when ready | 706 | Insert diskette for drive B: | and strike a key when ready
+dskfmt_b_a  zerobas   disk as it was  ZB | Insert diskette for drive B: | and strike a key when ready | 706 | Insert diskette for drive A: | and strike a key when ready
+dskfmt_b_b  CF-3300   DISK WRITTEN  Insert diskette for drive B: | and strike a key when ready | 706 | D1 A 0 B 0 CY 0
+dskfmt_b_b  NMS 1200  DISK WRITTEN  Insert diskette for drive B: | and strike a key when ready | 706 | D1 A 0 B 0 CY 0
+dskfmt_b_b  zerobas   DISK WRITTEN  ZB | Insert diskette for drive B: | and strike a key when ready | 706 | D1 A 0 B 0 CY 0 | ZB
+dskfmt_c    CF-3300   DISK WRITTEN  706 | D2 A 0 B 0 CY 0
+dskfmt_c    NMS 1200  DISK WRITTEN  706 | D2 A 12 B 0 CY 255
+dskfmt_c    zerobas   disk as it was  ZB | 706 | D2 A 12 B 32 CY 255 | ZB
 ahead_dskf  CF-3300   disk as it was  Insert diskette for drive B: | and strike a key when ready
 ahead_dskf  NMS 1200  disk as it was  Insert diskette for drive B: | and strike a key when ready
 ahead_dskf  zerobas   disk as it was  ZB | Insert diskette for drive B: | and strike a key when ready
