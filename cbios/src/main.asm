@@ -3623,6 +3623,9 @@ vram_clear_lp:  xor     a
                 include "inlin.asm"      ; behind the font: room for the line editor
                 include "tape.asm"       ; behind the font: the cassette routines
                 include "player.asm"     ; behind the font: the music player
+        IF VDP != TMS99X8
+                include "graph2.asm"     ; behind the font: SCREEN 5-8's graphics calls
+        ENDIF
 
 ;---------------------------------
 ; system messages

@@ -7,9 +7,8 @@
       📏 **The open list is the gate's pin** (tests/msx2stage-pin.txt): every DIFFERS / OURS-NO-READING row. The way:
         edit cbios/src, `make machines`, `make msx2stage-acceptance ONLY=<probe>`, move the rows that turn SAME into
         the pin (`--update`), commit; offer a fix to C-BIOS when it is SAME on all three references. The C-BIOS
-        session has the list with a HOLD on it: do not let it start on them first. The wrong results, each on its docs/msx2 page's "Differences": SCREEN 2 as multicolour (SETC /
-      RIGHTC / LEFTC / TDOWNC), interrupts after CHGMOD
-      / INIT* / CLS.
+        session has the list with a HOLD on it: do not let it start on them first. The wrong results, each on its docs/msx2 page's "Differences": interrupts after CHGMOD / INIT* / CLS;
+        SCALXY's F (bits 6 and 7; carry agrees).
       ✅ TRIGHT / TLEFTC (2026-12-21): written in cbios/src/sub.asm from their pages; every record agrees but HB-F900
         b8's IFF2 timing reading ([evidence/AE_tright_tleftc_cbios.out](../../evidence/AE_tright_tleftc_cbios.out)); xsubmv 123 -> 27
         and xsubmv2 105 -> 24 differing bytes (what is left there: RIGHTC / LEFTC in SCREEN 2, TDOWNC's stop).
@@ -60,6 +59,10 @@
       ✅ NRDVRM / NWRVRM (2026-12-22): the sub-ROM's follow ACPAGE in SCREEN 0-4 too. New probe xnvram, 480 cases, SAME on
         all three rows ([evidence/AE_xnvram_msx2.out](../../evidence/AE_xnvram_msx2.out)). The main ROM's ($0174 / $0177)
         ignore HL there on the references; C-BIOS does not copy that (xnvmain, DIFFERS on purpose).
+      ✅ SETC / READC / RIGHTC / LEFTC / TDOWNC / TUPC (2026-12-22): the sub-ROM's use the multicolour form in every mode below
+        SCREEN 5 and SETC applies LOGOPR; the main ROM's follow the references in SCREEN 0, 1 and 5-8 too. New probe xsubgc3,
+        445 cases, SAME on all three rows ([evidence/AE_xsubgc3_msx2.out](../../evidence/AE_xsubgc3_msx2.out)); xsubmv 27 -> SAME.
+        Left in the main ROM's SETC: F bits 3 and 5 follow A when A is a pattern byte (the references: 0).
       Seen on the way:
       - The references' INITXT writes TXTCOL := $0800 ([docs/bios/INITXT.md](../../docs/bios/INITXT.md)); C-BIOS leaves it 0, so
         its 80-column blink table lies elsewhere. Not fixed.

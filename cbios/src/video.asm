@@ -2323,7 +2323,7 @@ getpat_loop:    push    bc
 ; Function : Moves the graphics cursor one pixel to the right
 ; Output   : A - CMASK
 ; Registers: AF
-; Remark   : SCREEN 3 and 5-8 use SCREEN 3's masks: $F0 and $0F
+; Remark   : outside SCREEN 2 and 4 the masks are SCREEN 3's: $F0 and $0F
 rightc:
                 push    hl
                 push    de
@@ -2349,7 +2349,7 @@ gc_done:
 ; Function : Moves the graphics cursor one pixel to the left
 ; Output   : A - CMASK
 ; Registers: AF
-; Remark   : SCREEN 3 and 5-8 use SCREEN 3's masks: $F0 and $0F
+; Remark   : outside SCREEN 2 and 4 the masks are SCREEN 3's: $F0 and $0F
 leftc:
                 push    hl
                 push    de
@@ -2361,53 +2361,38 @@ leftc_bit:
                 rlca                    ; C set: back to the previous byte
                 jr      gc_rot          ; ($87 -> $0F with C, $78 -> $F0)
 
-; Output : A = CMASK, C set in SCREEN 0-2 and 4
-;          SCREEN 3 and 5-8: A = $1E for the left half, else $E1
+; Output : A = CMASK, C set in SCREEN 2 and 4
+;          Else (the sub-ROM: always): A = $1E for the left half, else $E1;
+;          on MSX2 the interrupts are enabled then
 ; Changes: AF
 ; Remark : $1E and $E1 make one rotation produce the other half's mask, and
 ;          the carry tells whether the cursor leaves the byte. Only bit 7 of
 ;          CMASK counts, also in SCREEN 5-8, where CMASK holds Y.
 gc_nibble:
+        IF MODEL_MSX = MODEL_SUBROM
+                ld      a,(CMASK)
+        ELSE
                 ld      a,(SCRMOD)
         IF VDP != TMS99X8
-                cp      3
+                cp      4
                 jr      z,gc_nibble_mask
-                cp      5
+                cp      2
 gc_nibble_mask:
                 ld      a,(CMASK)
-                ret     c
+                scf
+                ret     z
+                ei
         ELSE
                 cp      2               ; MSX1: blocks in every mode but
                 ld      a,(CMASK)       ; SCREEN 2, as MAPXYC
                 scf
                 ret     z
         ENDIF
+        ENDIF
                 rla
                 sbc     a,a             ; $FF for the left half
                 xor     $E1
                 ret
-
-        IF VDP != TMS99X8
-; TUPC and TDOWNC in SCREEN 5-8: step Y (CMASK) between 0 and 211.
-tupc_bitmap:
-                ld      a,(CMASK)
-                or      a
-                scf
-                ret     z               ; Y = 0: the top
-                dec     a
-                ld      (CMASK),a
-                or      a
-                ret
-tdownc_bitmap:
-                ld      a,(CMASK)
-                cp      211
-                ccf
-                ret     c               ; Y >= 211: the bottom
-                push    hl
-                push    de
-                inc     a
-                jr      gc_rot          ; C is clear: Y + 1 is stored, nothing moves
-        ENDIF
 
 ;--------------------------------
 ; $0105 TUPC
@@ -2435,6 +2420,9 @@ tupc:
 ; Output   : A - the row in the cell (0-7) before the move
 ; Registers: AF
 upc:
+        IF VDP != TMS99X8
+                call    gc_ei
+        ENDIF
                 push    hl
                 push    de
                 ld      de,-1
@@ -2450,6 +2438,9 @@ upc:
 ; Output   : A - the row in the cell (0-7) after the move
 ; Registers: AF
 downc:
+        IF VDP != TMS99X8
+                call    gc_ei
+        ENDIF
                 push    hl
                 push    de
                 ld      de,1
@@ -2485,23 +2476,70 @@ gc_edge:                                ; TUPC and TDOWNC at the screen's edge
                 scf
                 ret
 
-; Output : C set if the graphics cursor is on or beyond the last cell row of
-;          the pattern table (GRPCGP, SCREEN 3: MLTCGP), Z set if it is on the
-;          first one or above the table; both unsigned, so $FF00 is neither
+        IF VDP != TMS99X8
+; TUPC and TDOWNC in SCREEN 5-8: step Y (CMASK) between 0 and 211.
+tupc_bitmap:
+                ei
+                ld      a,(CMASK)
+                or      a
+                scf
+                ret     z               ; Y = 0: the top
+                dec     a
+                ld      (CMASK),a
+                or      a
+                ret
+tdownc_bitmap:
+                ei
+                ld      a,(CMASK)
+                cp      211
+                ccf
+                ret     c               ; Y >= 211: the bottom
+                push    hl
+                push    de
+                inc     a
+                jp      gc_rot          ; C is clear: Y + 1 is stored, nothing moves
+        ENDIF
+
+        IF VDP != TMS99X8
+; The moves enable the interrupts, but not the main ROM's in SCREEN 2 and 4.
 ; Changes: AF
-; Remark : MSX2 counts the SCREEN 3 rows from MLTCGP, MSX1 from 0.
+gc_ei:
+        IF MODEL_MSX != MODEL_SUBROM
+                ld      a,(SCRMOD)
+                cp      2
+                ret     z
+                cp      4
+                ret     z
+        ENDIF
+                ei
+                ret
+        ENDIF
+
+; Output : C set if the graphics cursor is on or beyond the last cell row of
+;          the pattern table: 24 rows from GRPCGP in SCREEN 2 and 4, else (the
+;          sub-ROM: always) 6 rows from MLTCGP. Z set if it is on the first one
+;          or above the table; both unsigned, so $FF00 is neither
+; Changes: AF
+; Remark : MSX1 counts the 6 rows from 0.
 gc_row:
                 push    hl
                 push    de
-                ld      a,(SCRMOD)
         IF VDP != TMS99X8
-                xor     3               ; also clears C for the sbc
+          IF MODEL_MSX != MODEL_SUBROM
+                ld      a,(SCRMOD)
                 ld      hl,(GRPCGP)
+                cp      2
+                jr      z,gc_row_bits
+                cp      4
+gc_row_bits:
                 ld      a,$16           ; the last cell row - 1
-                jr      nz,gc_row_base
+                jr      z,gc_row_base
+                ei
+          ENDIF
                 ld      hl,(MLTCGP)
                 ld      a,4
         ELSE
+                ld      a,(SCRMOD)
                 xor     2               ; MSX1: blocks in every mode but
                 ld      hl,0            ; SCREEN 2; also clears C for the sbc
                 ld      a,4
@@ -2510,6 +2548,9 @@ gc_row:
                 ld      a,$16           ; the last cell row - 1
         ENDIF
 gc_row_base:
+        IF VDP != TMS99X8
+                or      a               ; clears C for the sbc
+        ENDIF
                 ex      de,hl
                 ld      hl,(CLOC)
                 sbc     hl,de           ; H = the cursor's cell row
@@ -2753,18 +2794,10 @@ setatr_sc6_low:
                 jr      setatr_set
         ENDIF
 
-        IF CALL_SUB = YES
-readc_bitmap:
-                ld      ix,$0095        ; READC in the sub-ROM
-                jr      gc_extrom
-setc_bitmap:
-                ld      ix,$009D        ; SETC in the sub-ROM
-gc_extrom:
-                jp      extrom
-        ENDIF
         IF MODEL_MSX = MODEL_SUBROM
 ; READC and SETC in SCREEN 5-8, with the VDP's POINT and PSET commands at
-; X = CLOC, Y = CMASK on the active page.
+; X = CLOC, Y = CMASK on the active page. SETC applies LOGOPR and returns the
+; command it gave.
 readc_bitmap:
                 push    hl
                 ld      a,32
@@ -2781,6 +2814,7 @@ readc_bitmap:
                 pop     hl
                 ret
 setc_bitmap:
+                push    hl
                 ld      a,36
                 call    gc_vdp_xy       ; DX, DY; HL = X
                 ld      a,44
@@ -2789,8 +2823,11 @@ setc_bitmap:
                 out     (VDP_REGS),a    ; CLR
                 xor     a
                 out     (VDP_REGS),a    ; ARG
-                ld      a,$50
+                ld      a,(LOGOPR)
+                and     $0F
+                or      $50
                 out     (VDP_REGS),a    ; PSET
+                pop     hl
                 ei
                 ret
 
@@ -2832,23 +2869,98 @@ gc_vdp_wait_lp:
                 ret
         ENDIF
 
+        IF MODEL_MSX = MODEL_SUBROM
+;--------------------------------
+; READC and SETC in the sub-ROM: below SCREEN 5 the pattern byte at CLOC
+; always holds two colours, as in SCREEN 3. CMASK's bit 7 picks the upper one.
+; Registers: AF
+; Output   : READC: A - the colour
+;            SETC:  A - the byte written; the byte AND NOT CMASK, OR ATRBYT
+;                   whole (shifted for the upper colour)
+; Remark   : READC uses the low 14 bits of CLOC, SETC all 16.
+readc:
+                ld      a,(SCRMOD)
+                cp      5
+                jr      nc,readc_bitmap
+                push    hl
+                ld      hl,(CLOC)
+                ld      a,h
+                and     $3F
+                ld      h,a
+                call    nrdvrm
+                ld      l,a
+                ld      a,(CMASK)
+                rla
+                ld      a,l
+                pop     hl
+                jr      nc,readc_lower
+                rrca
+                rrca
+                rrca
+                rrca
+readc_lower:
+                and     $0F
+                ret
+
+setc:
+                ld      a,(SCRMOD)
+                cp      5
+                jr      nc,setc_bitmap
+                push    hl
+                push    bc
+                ld      hl,(CLOC)
+                call    nrdvrm
+                ld      c,a
+                ld      a,(CMASK)
+                ld      b,a
+                cpl
+                and     c
+                ld      c,a
+                ld      a,(ATRBYT)
+                bit     7,b
+                jr      z,setc_lower
+                add     a,a
+                add     a,a
+                add     a,a
+                add     a,a
+setc_lower:
+                or      c
+                call    nwrvrm
+                pop     bc
+                pop     hl
+                ret
+
+        ELSE
 ;--------------------------------
 ; $011D READC
 ; Function : Reads the colour of the pixel at the graphics cursor
 ; Output   : A  - the colour
 ; Registers: AF
 ; Remark   : SCREEN 5-8: through the sub-ROM's READC; F is undefined then
+;            MSX2, SCREEN 0 and 1: the pattern byte holds two colours, as in
+;            SCREEN 3; SETC sets a bit there
 readc:
         IF VDP != TMS99X8
                 ld      a,(SCRMOD)
                 cp      5
-                jr      nc,readc_bitmap
+                jp      nc,readc_bitmap
         ENDIF
                 push    hl
                 push    bc
                 call    fetchc
                 push    af
+        IF VDP != TMS99X8
+                ld      a,(SCRMOD)
+                cp      2
+                jr      nc,readc_cell
+                call    rdvrm
+                ld      c,a
+                ld      b,$80
+                jr      readc_mask
+readc_cell:
+        ENDIF
                 call    gc_cell
+readc_mask:
                 pop     af
                 and     b
                 ld      a,c
@@ -2881,7 +2993,7 @@ setc:
         IF VDP != TMS99X8
                 ld      a,(SCRMOD)
                 cp      5
-                jr      nc,setc_bitmap
+                jp      nc,setc_bitmap
         ENDIF
                 push    hl
                 call    fetchc          ; HL = CLOC, A = CMASK
@@ -3132,7 +3244,7 @@ pntini_atrbyt:
 scanr:
         IF VDP != TMS99X8
                 call    chknew
-                jr      nc,scanr_stub
+                jp      nc,scanr_stub
         ENDIF
                 ld      hl,0
 scanr_skip:
@@ -3211,18 +3323,6 @@ scan_last:
                 rra                     ; SCREEN 2: $01, SCREEN 3: $0F
                 ret
 
-        IF VDP != TMS99X8
-scanr_stub:
-                push    hl
-                push    af
-                ld      hl,scanr_text
-                call    print_debug
-                pop     af
-                pop     hl
-                ret
-scanr_text:     db      "SCANR",0
-        ENDIF
-
 ;--------------------------------
 ; $012F SCANL
 ; Function : PAINT's scan to the left along the graphics cursor's pixel row
@@ -3240,7 +3340,7 @@ scanr_text:     db      "SCANR",0
 scanl:
         IF VDP != TMS99X8
                 call    chknew
-                jr      nc,scanl_stub
+                jp      nc,scanl_stub
         ENDIF
                 ld      de,0
 scanl_count:
@@ -3278,17 +3378,6 @@ scanl_end:
                 ex      de,hl
                 ei
                 ret
-
-        IF VDP != TMS99X8
-scanl_stub:
-                push    hl
-                push    af
-                ld      hl,scanl_text
-                call    print_debug
-                pop     af
-                pop     hl
-                ret
-scanl_text:     db      "SCANL",0
-        ENDIF
+        ENDIF                           ; not the sub-ROM
 
 ; vim:ts=8:expandtab:filetype=z8a:syntax=z8a:

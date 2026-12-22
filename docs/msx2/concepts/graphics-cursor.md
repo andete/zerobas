@@ -104,8 +104,8 @@ stores CLOC := X verbatim (0-511, never clipped) and CMASK := Y's low byte; SETC
 replace its field (LOGOPR applied) and read it back ([MAPXYC](../sub/MAPXYC.md), [SETC](../sub/SETC.md),
 [READC](../sub/READC.md), [M]). In SCREEN 2, 3 and 4 the sub-ROM calls use the MULTICOLOUR form (CLOC := MLTCGP +
 the cell's byte, CMASK $F0 / $0F; SCALXY divides by 4), not the MSX1 SCREEN 2 bit form ([MAPXYC](../sub/MAPXYC.md),
-[SCALXY](../sub/SCALXY.md), [M]). Whether ACPAGE takes part is still open (MX-07, SC-08, RD-06). The candidate
-models, as they were set up to be separated [A]:
+[SCALXY](../sub/SCALXY.md), [M]). ACPAGE is the page SETC and READC draw on and read from
+([SETC](../sub/SETC.md), [READC](../sub/READC.md), [M]); whether MAPXYC uses it is still open (MX-07). The candidate models, as they were set up to be separated [A]:
 
 | model | CLOC | CMASK | pages |
 |---|---|---|---|
@@ -118,7 +118,7 @@ Y, C gives 0); X odd vs even (CMASK $0F vs $F0 under B; unchanged under C); SCRE
 under B, $40 under M). **ACPAGE** separates in CLOC only in SCREEN 5 / 6, where B with the page
 added moves by $8000 x ACPAGE (ACPAGE 2 gives $10000 and is lost in 16 bits like page 0). In SCREEN
 7 / 8 a page is $10000, so CLOC is the same under every model: only a call that DRAWS or READS
-(SETC's SC-08, READC's RD-06) shows the page there. And because MAPXYC may or may not add the page,
+(SETC, READC) shows the page there. And because MAPXYC may or may not add the page,
 an edge test's page dependence is measured with a **hand-planted CLOC** ($8000 + offset), not only
 through MAPXYC.
 

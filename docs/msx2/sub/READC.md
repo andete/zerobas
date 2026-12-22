@@ -39,13 +39,21 @@ the last SETC. Planted bytes read with no SETC before, ATRBYT set to something e
   into a low nibble reads back $0A [G2 P03].
 - READC leaves the byte as it was (the decoded `byte(after READC1)` is the planted byte in every case).
 
+**With CLOC, CMASK and ACPAGE set by hand** [M] ([xsubgc3.asm](../../../probes/bios/spec/xsubgc3.asm), [evidence/AE_xsubgc3_msx2_decoded.out](../../../evidence/AE_xsubgc3_msx2_decoded.out); the same on all three references):
+- **SCREEN 5-8** is the VDP's POINT at X = CLOC, Y = CMASK on page ACPAGE: R#32-R#35 hold them, R#45 is 0. F is chance.
+- **SCREEN 2, 3 and 4** share one rule: the high nibble when CMASK bit 7 is set, else the low one; F is that of `and $0F`.
+  The byte is at **CLOC AND $3FFF** on page ACPAGE by [NRDVRM](NRDVRM.md)'s rule. [SETC](SETC.md) uses all 16 bits of CLOC, so from
+  $4000 up the two calls address different bytes: with $A5 at $0C22C and CLOC $C22C, READC returns the nibble at $0022C.
+- BC, DE and HL are kept, and interrupts are on afterwards.
+
+**The main ROM's READC ($011D)** on these machines: in SCREEN 5-8 the same POINT. In SCREEN 2 and 4 it is the MSX1
+[READC](../../bios/READC.md): the pattern bit picks a nibble of the colour byte. In SCREEN 0, 1 and 3 it returns a nibble of the pattern
+byte, although the main SETC sets a bit there in SCREEN 0 and 1. Interrupts are on afterwards.
+
 ## Differences from the reference
 
-C-BIOS's MSX2 / MSX2+ builds return the same in SCREEN 3 and 5-8. **In SCREEN 2 and 4 they return $00 for a
-planted $A5** where the references return the nibble ($0A / $05) [G2 P12-P25, P28, P29], and ATRBYT ($09 / $0B) after
-their own SETC -- their SCREEN 2 / 4 READC does not read the multicolour nibble
-([evidence/AE_xsubgc_msx2.out](../../../evidence/AE_xsubgc_msx2.out),
-[evidence/AE_xsubgc2_msx2_decoded.out](../../../evidence/AE_xsubgc2_msx2_decoded.out)).
+None seen: C-BIOS's MSX2 / MSX2+ builds (the subject, cbios/src/video.asm) give the same results in every case of this call on all three
+rows ([evidence/AE_xsubgc3_msx2.out](../../../evidence/AE_xsubgc3_msx2.out); gated by `make msx2stage-acceptance`).
 
 ## On the turbo R
 
@@ -64,14 +72,11 @@ Every case runs on all three references; each machine's result is recorded on it
 | RD-02 | MAPXYC X 0..3 | SCREEN 6, byte $1B, ATRBYT 1, no SETC before | each 2-bit field (0, 1, 2, 3) | [M] 0, 1, 2, 3 [G2 P04-P07] | [M] same | [M] same |
 | RD-03 | MAPXYC (300, 7) | SCREEN 7 vs 5 | X past 255 | [M] SCREEN 7: $0A / $05 at X 300 / 301 [G2 P09, P10]; SCREEN 5 (planted) — | [M] same | [M] same |
 | RD-04 | MAPXYC (9, 9) | SCREEN 8, byte $C3, ATRBYT $5A, no SETC before | the full byte | [M] $C3 [G2 P11] | [M] same | [M] same |
-| RD-05 | CLOC / CMASK set by hand, unlike any MAPXYC result | SCREEN 5 | whether READC uses CLOC / CMASK or a hidden copy of the coordinates | — | — | — |
-| RD-06 | MAPXYC (10, 10) | [PG] in SCREEN 5 and 8, each page's byte different | the page read: ACPAGE, DPPAGE or page 0 (in SCREEN 8 the only case that shows it) | — | — | — |
 | RD-07 | — | a command running at entry; S#7 garbage; [SN] | POINT used (waits, S#7 changes, R#32-R#35 / R#45 / R#46 residue = the pixel's coordinates and $40) vs CPU read (no command in the port log) | — | — | — |
 | RD-08 | — | R#45 with MXS set (expansion RAM) | MXS cleared by the call vs left (the read then comes from expansion RAM) | — | — | — |
 | RD-09 | garbage in all registers, F; DI / EI | SCREEN 5 | A's flags, registers kept, the interrupt state | — | — | — |
 | RD-10 | — | SCRMOD 2, 3, 4; [MD] | the MSX1 rules through the sub-ROM | [M] not the MSX1 rule: the multicolour nibble in all three [G2 P12-P29]; [MD] — | [M] same | [M] same |
 | RD-11 | — | SCRMOD 10-12 (FS-A1WSX) | the value returned in the YJK modes | n/a | n/a | — |
-| RD-12 | MAPXYC (10, 10) | SCREEN 5, called at the main-ROM READC ($011D) | the main entry forwards in SCREEN 5-8 | — | — | — |
 | RD-13 | MAPXYC (10, 10) | SCREEN 2 with R#25 CMD set and clear | POINT in a non-bitmap mode on the V9958 -- per machine (on the V9938 there is no R#25: the MSX2 rows are the baseline) | — | — | — |
 
 ## Related pages
@@ -81,4 +86,4 @@ Every case runs on all three references; each machine's result is recorded on it
 
 ## Tests that cover it
 
-None yet.
+`make msx2stage-acceptance` (xsubgc, xsubgc2, xsubgc3).

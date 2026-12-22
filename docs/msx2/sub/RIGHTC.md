@@ -65,12 +65,15 @@ edge check.
 | 5 | planted | $000A / $80 | $000A / $0F | $0F | $1C | 0 | b33 |
 | 5 | planted | $000A / $40 | $0012 / $F0 | $F0 | $B4 | 0 | b34 |
 
+**Every mode, and the main ROM's entry** [M] ([xsubgc3.asm](../../../probes/bios/spec/xsubgc3.asm), [evidence/AE_xsubgc3_msx2_decoded.out](../../../evidence/AE_xsubgc3_msx2_decoded.out); the same on all three references):
+- SCREEN 2, 3, 4, 5 and 7 take the same step, and CMASK $40 and $00 count as clear.
+- The main ROM's RIGHTC ($00FC) does the same step in SCREEN 0, 1, 3 and 5-8 and returns with interrupts on. In SCREEN 2
+  and 4 it is the MSX1 [RIGHTC](../../bios/RIGHTC.md) and leaves the interrupt state as it was.
+
 ## Differences from the reference
 
-C-BIOS's MSX2 / MSX2+ builds differ in the 4 SCREEN 2 cases (a0, a8, a16, a24): CLOC as the references, but
-CMASK and A are SCREEN 2 bit masks ($78, $87) with their flags ($3C, $94), where the references use the
-multicolour nibbles $0F / $F0. SCREEN 5-8, the planted bit-7 / bit-6 cases (b33, b34) included, are equal
-([AE_xsubmv_msx2.out](../../../evidence/AE_xsubmv_msx2.out), [AE_xsubmv2_msx2.out](../../../evidence/AE_xsubmv2_msx2.out)).
+None seen: C-BIOS's MSX2 / MSX2+ builds (the subject, cbios/src/video.asm) give the same results in every case of this call on all three
+rows ([evidence/AE_xsubgc3_msx2.out](../../../evidence/AE_xsubgc3_msx2.out), [AE_xsubmv_msx2.out](../../../evidence/AE_xsubmv_msx2.out), [AE_xsubmv2_msx2.out](../../../evidence/AE_xsubmv2_msx2.out); gated by `make msx2stage-acceptance`).
 
 ## On the turbo R
 
@@ -85,11 +88,9 @@ Every case runs on all three references; each machine's result is recorded on it
 | case | inputs | state | what it separates | HB-F900 | NMS 8250 | FS-A1WSX |
 |---|---|---|---|---|---|---|
 | RC-90 | entry A / F $00 and $FF; IX / IY; called with interrupts ON | SCREEN 2, 5 | whether A / F on entry matter; who enables the interrupts (the move or EXTROM) | — | — | — |
-| RC-91 | CLOC / CMASK from MAPXYC | SCRMOD 3, 4, 7; [MD] | SCREEN 7 (512 wide) and the MSX1 modes 3 / 4: the same SCRMOD-blind step? | — | — | — |
 | RC-92 | CLOC / CMASK from MAPXYC | SCRMOD 10-12 (FS-A1WSX) | the step in the YJK modes | n/a | n/a | — |
 | RC-93 | CLOC $8000 + offset planted by hand | [PG] in SCREEN 5 / 6 | the 16-bit add across $FFF8 and with ACPAGE set | — | — | — |
 | RC-94 | a step from MAPXYC (100, 50) | SCREEN 5; [SN] | RAM other than CLOC / CMASK, VRAM, the VDP registers and S#n unchanged | — | — | — |
-| RC-95 | MAPXYC (10, 20) | SCREEN 5, called at the main-ROM RIGHTC ($00FC) | the main entry forwards to this step vs does its own | — | — | — |
 
 ## Related pages
 
@@ -98,4 +99,4 @@ Every case runs on all three references; each machine's result is recorded on it
 
 ## Tests that cover it
 
-None yet.
+`make msx2stage-acceptance` (xsubmv, xsubmv2, xsubgc3).

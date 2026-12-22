@@ -71,10 +71,17 @@ in SCREEN 5-8 it steps CMASK (the Y) by - 1 and stops at Y 0; in SCREEN 2 it is 
 | 5 | (0, 3) | $0000 / $03 | $0000 / $02 | $02 | $00 | 0 | b23 |
 | 5 | (10, 0) ACPAGE 1 | $000A / $00 | $000A / $00 | $00 | $45 | 1 | b24 |
 
+**Every mode, and the main ROM's entry** [M] ([xsubgc3.asm](../../../probes/bios/spec/xsubgc3.asm), [evidence/AE_xsubgc3_msx2_decoded.out](../../../evidence/AE_xsubgc3_msx2_decoded.out); the same on all three references):
+- SCREEN 2, 3 and 4 share one bound: the top line of the first cell row at **MLTCGP**, and any CLOC below MLTCGP. GRPCGP is not used, also not in
+  SCREEN 2 and 4.
+- SCREEN 5 stops at CMASK 0 only: $FF steps to $FE.
+- The main ROM's TUPC ($0105) does the same step in SCREEN 0, 1, 3 and 5-8 and returns with interrupts on. In SCREEN 2
+  and 4 it is the MSX1 [TUPC](../../bios/TUPC.md) and leaves the interrupt state as it was.
+
 ## Differences from the reference
 
-C-BIOS's MSX2 / MSX2+ builds give the same CLOC / CMASK / A / F in every case, the b records included
-([AE_xsubmv_msx2.out](../../../evidence/AE_xsubmv_msx2.out), [AE_xsubmv2_msx2.out](../../../evidence/AE_xsubmv2_msx2.out)).
+None seen: C-BIOS's MSX2 / MSX2+ builds (the subject, cbios/src/video.asm) give the same results in every case of this call on all three
+rows ([evidence/AE_xsubgc3_msx2.out](../../../evidence/AE_xsubgc3_msx2.out), [AE_xsubmv_msx2.out](../../../evidence/AE_xsubmv_msx2.out), [AE_xsubmv2_msx2.out](../../../evidence/AE_xsubmv2_msx2.out); gated by `make msx2stage-acceptance`).
 
 ## On the turbo R
 
@@ -89,11 +96,9 @@ Every case runs on all three references; each machine's result is recorded on it
 | case | inputs | state | what it separates | HB-F900 | NMS 8250 | FS-A1WSX |
 |---|---|---|---|---|---|---|
 | TU-90 | entry A / F $00 and $FF; IX / IY; called with interrupts ON | SCREEN 2, 5 | whether A / F on entry matter; who enables the interrupts | — | — | — |
-| TU-91 | CLOC / CMASK from MAPXYC | SCRMOD 3, 4, 7; [MD] | which branch SCREEN 3 / 4 / 7 take (the SCREEN 2 one or the Y one) | — | — | — |
 | TU-92 | CLOC / CMASK from MAPXYC | SCRMOD 10-12 (FS-A1WSX) | the step in the YJK modes | n/a | n/a | — |
 | TU-93 | CLOC $8005 / CMASK $00 and $01 planted by hand | [PG] in SCREEN 5 / 6, ACPAGE 0 and 1 | CLOC not read with a page bit set; the stop still Y 0 | — | — | — |
 | TU-94 | a step from MAPXYC (100, 50) | SCREEN 5; [SN] | RAM other than CLOC / CMASK, VRAM, the VDP registers and S#n unchanged | — | — | — |
-| TU-95 | MAPXYC (10, 1), (10, 0) | SCREEN 5, called at the main-ROM TUPC ($0105) | the main entry forwards to this step vs does its own | — | — | — |
 
 ## Related pages
 
@@ -102,4 +107,4 @@ Every case runs on all three references; each machine's result is recorded on it
 
 ## Tests that cover it
 
-None yet.
+`make msx2stage-acceptance` (xsubmv, xsubmv2, xsubgc3).

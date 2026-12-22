@@ -29,7 +29,7 @@ ACPAGE; in SCREEN 2 it is DOWNC's step with a stop where a row step would reach 
 - Out on a SCREEN 5-8 move [M]: A = the new CMASK; F = the flags of `and a` on the returned A (S, Z, P = parity, H = 1, N = 0, C = 0, bits 5 / 3 copied from A): $BF -> $B8, $C0 -> $94, $D3 -> $90, $08 -> $18.
 - The SCREEN 5-8 stop [M]: CLOC / CMASK kept, A = CMASK (the Y, unchanged), the carry set; F = $41 at $D3 (b14,
   b46 -- SCREEN 8 re-measured, see below), $01 at $D4 (b49), and at $FF $29 on the NMS 8250 and HB-F900 but $09 on
-  the FS-A1WSX (b50) -- the references disagree in bit 5. The F rule above 212 is not pinned (TD-07).
+  the FS-A1WSX (b50) -- the references disagree in bit 5. Above $D4 F is $01 with bit 3, and on the MSX2 machines bit 5, copied from A (below).
 - SCREEN 2 [M]: DOWNC's step (A = the new CLOC AND 7, `and a` flags), except that a row step whose result would
   be $0600 or more stops: CLOC AND 7 = 7 with CLOC >= $0500 -- $052F, $062F, $072F, $07FF, $0F2F stop (b64, b52,
   b3 / b51, b4, b53); $002F -> $0128, $012F -> $0228, $042F -> $0528 move (b59 / b61, b60, b65). Inside a cell it
@@ -99,13 +99,19 @@ ACPAGE; in SCREEN 2 it is DOWNC's step with a stop where a row step would reach 
 | 8 | (10, 191) | $000A / $BF | $000A / $C0 | $C0 | $94 | 0 | b47 |
 | 8 | (10, 210) | $000A / $D2 | $000A / $D3 | $D3 | $90 | 0 | b48 |
 
+**Every mode, and the main ROM's entry** [M] ([xsubgc3.asm](../../../probes/bios/spec/xsubgc3.asm), [evidence/AE_xsubgc3_msx2_decoded.out](../../../evidence/AE_xsubgc3_msx2_decoded.out); the same on all three references):
+- SCREEN 2, 3 and 4 share one bound: the bottom line of the sixth cell row from **MLTCGP** ($0500 above it), and any later one. GRPCGP is not
+  used, also not in SCREEN 2 and 4.
+- SCREEN 5 with CMASK $D5-$FF stops with A = CMASK and C set; the FS-A1WSX leaves F bit 5 clear, the MSX2 machines copy
+  it from A.
+- The main ROM's TDOWNC ($010B) does the same step in SCREEN 0, 1, 3 and 5-8 and returns with interrupts on. In SCREEN 2
+  and 4 it is the MSX1 [TDOWNC](../../bios/TDOWNC.md) and leaves the interrupt state as it was.
+
 ## Differences from the reference
 
-C-BIOS's MSX2 / MSX2+ builds differ only at the SCREEN 2 stop: they move on ($072F -> $0828, $07FF -> $08F8,
-$052F -> $0628 ...) where the references stop with the carry set -- a31, b3, b4, b51-b53, b64. In [xsubmv.asm](../../../probes/bios/spec/xsubmv.asm) that is 1
-of the 15 cases captured (its 16th, SCREEN 8 (10, 211), lost its F byte to the capture length on both sides; b46
-re-measures it: equal). SCREEN 5-8, the >= 211 stop with its A included, are equal; at planted CMASK $FF C-BIOS
-gives F $29, which matches the NMS 8250 / HB-F900 but not the FS-A1WSX's $09 (b50) ([AE_xsubmv_msx2.out](../../../evidence/AE_xsubmv_msx2.out), [AE_xsubmv2_msx2.out](../../../evidence/AE_xsubmv2_msx2.out)).
+None seen: C-BIOS's MSX2 / MSX2+ builds (the subject, cbios/src/video.asm) give the same results in every case of this call on all three
+rows ([evidence/AE_xsubgc3_msx2.out](../../../evidence/AE_xsubgc3_msx2.out), [AE_xsubmv_msx2.out](../../../evidence/AE_xsubmv_msx2.out), [AE_xsubmv2_msx2.out](../../../evidence/AE_xsubmv2_msx2.out); gated by `make msx2stage-acceptance`).
+F bit 5 at CMASK $D4 and up is the MSX2 machines' on the MSX2+ build too.
 
 ## On the turbo R
 
@@ -119,13 +125,10 @@ Every case runs on all three references; each machine's result is recorded on it
 
 | case | inputs | state | what it separates | HB-F900 | NMS 8250 | FS-A1WSX |
 |---|---|---|---|---|---|---|
-| TD-07 | CMASK $D5, $E0, $F0, $FE planted | SCREEN 5 | the stop's F above 212 ($01 at $D4, $29 / $09 at $FF): which flags it keeps | — | — | — |
 | TD-90 | entry A / F $00 and $FF; IX / IY; called with interrupts ON | SCREEN 2, 5 | whether A / F on entry matter (the stop's F); who enables the interrupts | — | — | — |
-| TD-91 | CLOC / CMASK from MAPXYC | SCRMOD 3, 4, 7; [MD] | which branch SCREEN 3 / 4 / 7 take, and the SCREEN 3 bound | — | — | — |
 | TD-92 | CLOC / CMASK from MAPXYC | SCRMOD 10-12 (FS-A1WSX) | the step and the bound in the YJK modes | n/a | n/a | — |
 | TD-93 | CLOC $8005 / CMASK $D2, $D3 planted by hand | [PG] in SCREEN 5 / 6, ACPAGE 0 and 1 | CLOC not read with a page bit set | — | — | — |
 | TD-94 | a step from MAPXYC (100, 50) | SCREEN 5; [SN] | RAM other than CLOC / CMASK, VRAM, the VDP registers and S#n unchanged | — | — | — |
-| TD-95 | MAPXYC (10, 210), (10, 211) | SCREEN 5, called at the main-ROM TDOWNC ($010B) | the main entry forwards to this step vs does its own | — | — | — |
 
 ## Related pages
 
@@ -134,4 +137,4 @@ Every case runs on all three references; each machine's result is recorded on it
 
 ## Tests that cover it
 
-None yet.
+`make msx2stage-acceptance` (xsubmv, xsubmv2, xsubgc3).

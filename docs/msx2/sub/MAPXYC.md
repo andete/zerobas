@@ -80,7 +80,7 @@ Every case runs on all three references; each machine's result is recorded on it
 | MX-04 | X 255, Y 211 | SCREEN 5 / 8 | the last pixel: B's $69FF (5) vs $D3FF (8) | [M] $00FF / $D3 in both: C [G1] | [M] same | [M] same |
 | MX-05 | X 4, 5, 6, 7; Y 3 | SCREEN 6 | B: masks $C0 / $30 / $0C / $03 at CLOC 385; M: $08 / $04 / $02 / $01 | — | — | — |
 | MX-06 | X 300, Y 3 | SCREEN 6 / 7 | B (B taking part) vs X AND 255 (B ignored) | [M] B takes part: X 511 $01FF (6, 7) [G1], X 300 $012C (7) [G2 P09] | [M] same | [M] same |
-| MX-07 | X 0, Y 0 | SCREEN 5 and 6 over [PG] | the page in CLOC ($8000 x ACPAGE, ACPAGE 2 wrapping to 0) vs not. In SCREEN 7 / 8 CLOC cannot show the page (concept page); SETC's SC-08 and READC's RD-06 do | — | — | — |
+| MX-07 | X 0, Y 0 | SCREEN 5 and 6 over [PG] | the page in CLOC ($8000 x ACPAGE, ACPAGE 2 wrapping to 0) vs not. In SCREEN 7 / 8 CLOC cannot show the page (concept page); SETC and READC do | — | — | — |
 | MX-08 | X 256..511 / Y 212..255 / X, Y $FFFF | SCREEN 5, 8; [LN] | out-of-range coordinates: wrapped, clipped, or computed through | [M] X verbatim (300, 511; 600 in SCREEN 7), Y's low byte ($0107 -> $07) [G2 P36-P41]; $FFFF and LN 0 — | [M] same | [M] same |
 | MX-09 | X 100, Y 50 | SCRMOD 2, 3, 4; [MD] | the MSX1 rules ([MAPXYC](../../bios/MAPXYC.md)) through the sub-ROM entry; SCREEN 4 as 2 or as 3 | [M] all three the multicolour form, SCREEN 4 as 3 (at (10, 20), (0, 0)) [G2 P12-P29]; [MD] — | [M] same | [M] same |
 | MX-10 | X 100, Y 50 | SCRMOD 10, 11, 12 (FS-A1WSX) | as SCREEN 8 (byte per pixel) vs something else | n/a | n/a | — |

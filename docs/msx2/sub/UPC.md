@@ -64,10 +64,15 @@ row at a cell's top. CMASK is not touched. In SCREEN 5-8, where CLOC holds X, th
 | 5 | (8, 20) | $0008 / $14 | $FF0F / $14 | $00 | $54 | 0 | b41 |
 | 5 | (16, 20) | $0010 / $14 | $FF17 / $14 | $00 | $54 | 0 | b42 |
 
+**Every mode, and the main ROM's entry** [M] ([xsubgc3.asm](../../../probes/bios/spec/xsubgc3.asm), [evidence/AE_xsubgc3_msx2_decoded.out](../../../evidence/AE_xsubgc3_msx2_decoded.out); the same on all three references):
+- SCREEN 2, 3, 4 and 7 take the same step.
+- The main ROM's UPC ($0102) does the same step in SCREEN 0, 1, 3 and 5-8 and returns with interrupts on. In SCREEN 2
+  and 4 it is the MSX1 [UPC](../../bios/UPC.md) and leaves the interrupt state as it was.
+
 ## Differences from the reference
 
-C-BIOS's MSX2 / MSX2+ builds give the same CLOC / CMASK / A / F in every case, b41 and b42 included
-([AE_xsubmv_msx2.out](../../../evidence/AE_xsubmv_msx2.out), [AE_xsubmv2_msx2.out](../../../evidence/AE_xsubmv2_msx2.out)).
+None seen: C-BIOS's MSX2 / MSX2+ builds (the subject, cbios/src/video.asm) give the same results in every case of this call on all three
+rows ([evidence/AE_xsubgc3_msx2.out](../../../evidence/AE_xsubgc3_msx2.out), [AE_xsubmv_msx2.out](../../../evidence/AE_xsubmv_msx2.out), [AE_xsubmv2_msx2.out](../../../evidence/AE_xsubmv2_msx2.out); gated by `make msx2stage-acceptance`).
 
 ## On the turbo R
 
@@ -82,11 +87,9 @@ Every case runs on all three references; each machine's result is recorded on it
 | case | inputs | state | what it separates | HB-F900 | NMS 8250 | FS-A1WSX |
 |---|---|---|---|---|---|---|
 | UC-90 | entry A / F $00 and $FF; IX / IY; called with interrupts ON | SCREEN 2, 5 | whether A / F on entry matter; who enables the interrupts | — | — | — |
-| UC-91 | CLOC / CMASK from MAPXYC | SCRMOD 3, 4, 7; [MD] | SCREEN 7 and the MSX1 modes 3 / 4: the same SCRMOD-blind step? | — | — | — |
 | UC-92 | CLOC / CMASK from MAPXYC | SCRMOD 10-12 (FS-A1WSX) | the step in the YJK modes | n/a | n/a | — |
 | UC-93 | CLOC $8000 and $8005 / CMASK $14 planted by hand | [PG] in SCREEN 5 / 6 | the - $F9 branch across $8000 ($7F07?) and with ACPAGE set | — | — | — |
 | UC-94 | a step from MAPXYC (100, 50) | SCREEN 5; [SN] | RAM other than CLOC / CMASK, VRAM, the VDP registers and S#n unchanged | — | — | — |
-| UC-95 | MAPXYC (10, 20) | SCREEN 5, called at the main-ROM UPC ($0102) | the main entry forwards to this step vs does its own | — | — | — |
 
 ## Related pages
 
@@ -95,4 +98,4 @@ Every case runs on all three references; each machine's result is recorded on it
 
 ## Tests that cover it
 
-None yet.
+`make msx2stage-acceptance` (xsubmv, xsubmv2, xsubgc3).

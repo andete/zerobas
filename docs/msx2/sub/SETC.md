@@ -50,14 +50,24 @@ rest of the byte is kept.** On a non-zero byte (ATRBYT planted by hand) [G2]:
 leaves $A5, with ATRBYT 9 gives $95. SCREEN 8, EOR: $C3 EOR $5A = $99. SCREEN 2 at LOGOPR 3: $95, as IMP. So
 "replace" above is IMP, the LOGOPR CHGMOD leaves.
 
+**With CLOC, CMASK, LOGOPR and ACPAGE set by hand** [M] ([xsubgc3.asm](../../../probes/bios/spec/xsubgc3.asm), [evidence/AE_xsubgc3_msx2_decoded.out](../../../evidence/AE_xsubgc3_msx2_decoded.out); the same on all three references):
+- **SCREEN 5-8** is the VDP's PSET at X = CLOC, Y = CMASK on page ACPAGE: R#36-R#39 hold them, R#44 the whole ATRBYT,
+  R#45 is 0. The command is **$50 OR (LOGOPR AND $0F)**, so $10 acts as 0 and $F3 as 3; 5, 6, 7, 13, 14 and 15 leave the
+  pixel. A returns the command and F the flags of that OR; LOGOPR is kept.
+- **SCREEN 2, 3 and 4** share one rule: byte := (byte AND NOT CMASK) OR colour, where the colour is ATRBYT × 16 (its low
+  byte) when CMASK bit 7 is set and else the whole ATRBYT. A returns the byte, F the flags of the OR; LOGOPR is ignored.
+  The byte is at CLOC on page ACPAGE by [NWRVRM](NWRVRM.md)'s rule, with all 16 bits of CLOC.
+- BC, DE and HL are kept, and interrupts are on afterwards.
+
+**The main ROM's SETC ($0120)** on these machines: in SCREEN 5-8 the same PSET, but always $50 whatever LOGOPR holds (LOGOPR
+is kept); A is $50, F $44 and HL changes. In SCREEN 0, 1, 2 and 4 it is the MSX1 [SETC](../../bios/SETC.md) with a bit in
+the pattern byte, in SCREEN 3 the nibble; interrupts are on afterwards.
+
 ## Differences from the reference
 
-C-BIOS's MSX2 / MSX2+ builds write the same in SCREEN 3, and in SCREEN 5-8 at LOGOPR 0. **They ignore LOGOPR in
-SCREEN 5 / 8**: AND, OR, EOR, NOT all give $95 where the references give $85 / $B5 / $35 / $65, TIMP with ATRBYT 0 writes $05 where the references leave $A5, and SCREEN 8 EOR writes $5A for $99 [G2 P42-P48].
-**In SCREEN 2 and 4 they OR the MASK into the
-byte** ($00 -> $F0 / $0F [G1]; $A5 -> $F5 / $AF [G2 P12-P25, P28, P29]) where the references replace the nibble with
-the colour ($B0 / $0B; $95 / $A9) ([evidence/AE_xsubgc_msx2.out](../../../evidence/AE_xsubgc_msx2.out),
-[evidence/AE_xsubgc2_msx2_decoded.out](../../../evidence/AE_xsubgc2_msx2_decoded.out)).
+None seen: C-BIOS's MSX2 / MSX2+ builds (the subject, cbios/src/video.asm) give the same results in every case of this call on all three
+rows ([evidence/AE_xsubgc3_msx2.out](../../../evidence/AE_xsubgc3_msx2.out); gated by `make msx2stage-acceptance`).
+One thing is left in the main ROM's: when A is a pattern byte, F bits 3 and 5 are 0 on the references and follow A in C-BIOS.
 
 ## On the turbo R
 
@@ -77,16 +87,12 @@ Every case runs on all three references; each machine's result is recorded on it
 | SC-03 | ATRBYT $1A, MAPXYC X odd | SCREEN 5, byte $45 | low nibble masked ($4A) vs the field cleared and ATRBYT ORed in whole ($5A) vs ORed into the field ($5F) | [M] $4A: masked [G2 P03] | [M] same | [M] same |
 | SC-04 | ATRBYT 5 (over 3), MAPXYC X 1 | SCREEN 6, byte $00 | masked ($10) vs spilt into the neighbour field | [M] $10: masked [G2 P08] | [M] same | [M] same |
 | SC-05 | LOGOPR 0, 1, 2, 3, 4 | SCREEN 5 byte $A5, ATRBYT 9, X even | LOGOPR applied (the high nibble $A becomes $9, $8, $B, $3, $6) vs always $9 | [M] applied: $95, $85, $B5, $35, $65 [G2 P01, P42-P45] | [M] same | [M] same |
-| SC-06 | [LG]: 8 with ATRBYT 0 and 9; 5, 13, $F3 | SCREEN 5 | T-forms (0 leaves the pixel); undefined codes; the high nibble masked or passed to R#46 | [M] 8: ATRBYT 0 leaves $A5, 9 gives $95 [G2 P46, P47]; 5, 13, $F3 — | [M] same | [M] same |
 | SC-07 | ATRBYT $C3 | SCREEN 8, byte $5A | the full byte | [M] (mirror case: ATRBYT $5A on $C3) $5A; EOR $99 [G2 P11, P48] | [M] same | [M] same |
-| SC-08 | — | [PG] in SCREEN 5 and 8 | the page written (in SCREEN 8 one of only two cases that show it) | — | — | — |
 | SC-09 | — | a command running at entry; R#45 DIX / DIY / MXD garbage | waits for CE; MXD (expansion RAM) honoured or cleared | — | — | — |
 | SC-10 | — | [SN] | S#2 on return (returns before its command ends); R#36-R#39, R#44-R#46 residue (PSET used: the pixel's coordinates, ATRBYT, $5x) vs no command in the port log (CPU write) | — | — | — |
-| SC-11 | CLOC / CMASK set by hand, unlike MAPXYC's | SCREEN 5 | CLOC / CMASK are the position vs a hidden copy | — | — | — |
 | SC-12 | garbage in all registers; DI / EI | each mode | A / F; registers kept; interrupts after | — | — | — |
 | SC-13 | — | SCRMOD 2, 3, 4; [MD]; LOGOPR 3 | the MSX1 rules through the sub-ROM, and whether LOGOPR acts there | [M] not the MSX1 rule: the multicolour nibble replaced, at CLOC $022C / $07FF too [G2 P12-P29]; LOGOPR 3 ignored in SCREEN 2 [G2 P49]; [MD] — | [M] same | [M] same |
 | SC-14 | — | SCRMOD 10-12 (FS-A1WSX) | writing in the YJK modes | n/a | n/a | — |
-| SC-15 | SC-01, SC-05 inputs | SCREEN 5, called at the main-ROM SETC ($0120) | the main entry forwards in SCREEN 5-8; LOGOPR there | — | — | — |
 | SC-16 | MAPXYC (10, 10), ATRBYT 9 | SCREEN 2 with R#25 CMD set and clear (V9958 lets commands run outside the bitmap modes) | whether the MSX2+ sub-ROM uses a command in SCREEN 2 -- per machine, no generation assumed | — | — | — |
 
 ## Related pages
@@ -96,4 +102,4 @@ Every case runs on all three references; each machine's result is recorded on it
 
 ## Tests that cover it
 
-None yet.
+`make msx2stage-acceptance` (xsubgc, xsubgc2, xsubgc3).
