@@ -1,4 +1,4 @@
-- [ ] **D-ONETREE — One source tree: BASIC assembles inside C-BIOS's build; the overlay merge is retired**
+- [x] **D-ONETREE — One source tree: BASIC assembles inside C-BIOS's build; the overlay merge is retired**
       🎚️ TIER 1 — Joost 2026-12-21, before D-MSX2STAGE (so MSX2 is not built on the overlay machinery).
       🤖 **AUTONOMOUS** — step by step, each step green before the next.
       🧭 **JOOST 2026-12-21** (asked whether the integrated build matched his picture): *"I had assumed we'd end up with
@@ -88,3 +88,4 @@
         built from cbios/, the CF-3300 rig and the zerobas-disk extension; `make machines` installs them all. The
         three old installers, tools/cbios-nobasic.pin, the repack-* targets and the two probe-only machines are gone;
         docs/disk/port-readiness.md folded into cbios-integration.md. Leftover wording: D-LIVEDOCSWEEP.
+      ✅ CLOSED 2026-12-22: every step is done, and the leftover wording went with D-LIVEDOCSWEEP.

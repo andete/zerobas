@@ -1,4 +1,4 @@
-; C-BIOS: the two CPUs of the MSX turbo R
+; C-BIOS: what only the MSX turbo R has: its two CPUs and its PCM sound
 ;
 ; Copyright (c) 2026 Joost Yervante Damad.  All rights reserved.
 ;

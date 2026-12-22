@@ -166,7 +166,9 @@ what reading the D/A port returns is not known [A], so it is not counted as an o
 STOP, the refusal of rate code 0, the values stored, the threshold and the code for silence (`make msxtr-acceptance`).
 What differs: **the rate** is the one PCMPLY plays at (63.7, 127.4, 191.1 and 254.8 µs a sample for codes 0-3), so that a
 recording played at its own rate code keeps its speed, where the references measured 111.6, 95.6, 111.3 and 63.5 µs under
-openMSX; whether a real machine does the same is not known. IX, IY and the other register set hold other values on return.
+openMSX; whether a real machine does the same is not known. In openMSX a write to port $A4 sets the sample counter that
+port reads back to 0 and leaves its tick (every 63.5 µs) where it was [M]; a recording writes $A4 eight times a sample,
+so a wait on that counter would lose ticks [A]. Ours waits on the system timer (port $E6). IX, IY and the other register set hold other values on return.
 After a run of silence no sample of the sound is lost.
 
 ## Open (not measured)
