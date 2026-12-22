@@ -1,0 +1,61 @@
+# command: python3 probes/bios/biosl_run.py probes/bios/spec/xclkdos.asm --row msx2all | python3 evidence/xclkdos_decode.py
+== Philips_NMS_8250
+  GDATE as started     A=02 F=44 BC=1224 DE=0C16 HL=07EA  chip 46-12-22 day 2 18:36:49 mode 8
+  GTIME as started     A=00 F=44 BC=1224 DE=3100 HL=1224  chip 46-12-22 day 2 18:36:49 mode 8
+  GDATE                A=01 F=44 BC=0C22 DE=0B17 HL=07EA  chip 46-11-23 day 1 12:34:56 mode 8
+  GTIME                A=00 F=44 BC=0C22 DE=3800 HL=0C22  chip 46-11-23 day 1 12:34:56 mode 8
+  SDATE 2001-02-28     A=00 F=44 BC=0450 DE=0007 HL=0400  chip 21-02-28 day 1 12:34:56 mode 8
+  GDATE                A=03 F=44 BC=0C22 DE=021C HL=07D1  chip 21-02-28 day 1 12:34:56 mode 8
+  STIME 21:43:05.50    A=00 F=44 BC=152B DE=0506 HL=1500  chip 46-11-23 day 1 21:43:05 mode 8
+  GTIME                A=00 F=44 BC=152B DE=0500 HL=152B  chip 46-11-23 day 1 21:43:05 mode 8
+  SDATE month 13       A=FF F=4A BC=F844 DE=0D01 HL=F8FF  chip 46-11-23 day 1 12:34:56 mode 8
+  GDATE                A=01 F=44 BC=0C22 DE=0B17 HL=07EA  chip 46-11-23 day 1 12:34:56 mode 8
+  STIME hour 24        A=FF F=4A BC=1800 DE=0000 HL=18FF  chip 46-11-23 day 1 12:34:56 mode 8
+  GTIME                A=00 F=44 BC=0C22 DE=3800 HL=0C22  chip 46-11-23 day 1 12:34:56 mode 8
+  GDATE past midnight  A=06 F=44 BC=0000 DE=0101 HL=07D0  chip 20-01-01 day 6 00:00:01 mode 8
+  GTIME                A=00 F=44 BC=0000 DE=0100 HL=0000  chip 20-01-01 day 6 00:00:01 mode 8
+  GDATE chip 00-00     A=03 F=44 BC=0000 DE=0000 HL=07BC  chip 00-00-00 day 0 00:00:00 mode 8
+  GDATE chip 02-30     A=06 F=44 BC=0000 DE=021E HL=07BC  chip 00-02-30 day 6 00:00:00 mode 8
+  SDATE 2085-06-15     A=00 F=44 BC=157E DE=0007 HL=1500  chip 05-04-15 day 1 12:34:56 mode 8
+  GDATE                A=01 F=44 BC=0C22 DE=040F HL=07C1  chip 05-04-15 day 1 12:34:56 mode 8
+  file stamp (DE, HL)  A=00 F=44 BC=0001 DE=5D77 HL=AD7C  chip 46-11-23 day 1 21:43:57 mode 8
+== Sony_HB-F900
+  GDATE as started     A=02 F=44 BC=1224 DE=0C16 HL=07EA  chip 46-12-22 day 2 18:36:47 mode 8
+  GTIME as started     A=00 F=44 BC=1224 DE=2F00 HL=1224  chip 46-12-22 day 2 18:36:47 mode 8
+  GDATE                A=01 F=44 BC=0C22 DE=0B17 HL=07EA  chip 46-11-23 day 1 12:34:56 mode 8
+  GTIME                A=00 F=44 BC=0C22 DE=3800 HL=0C22  chip 46-11-23 day 1 12:34:56 mode 8
+  SDATE 2001-02-28     A=00 F=44 BC=0450 DE=0007 HL=0400  chip 21-02-28 day 1 12:34:56 mode 8
+  GDATE                A=03 F=44 BC=0C22 DE=021C HL=07D1  chip 21-02-28 day 1 12:34:56 mode 8
+  STIME 21:43:05.50    A=00 F=44 BC=152B DE=0506 HL=1500  chip 46-11-23 day 1 21:43:05 mode 8
+  GTIME                A=00 F=44 BC=152B DE=0500 HL=152B  chip 46-11-23 day 1 21:43:05 mode 8
+  SDATE month 13       A=FF F=4A BC=F844 DE=0D01 HL=F8FF  chip 46-11-23 day 1 12:34:56 mode 8
+  GDATE                A=01 F=44 BC=0C22 DE=0B17 HL=07EA  chip 46-11-23 day 1 12:34:56 mode 8
+  STIME hour 24        A=FF F=4A BC=1800 DE=0000 HL=18FF  chip 46-11-23 day 1 12:34:56 mode 8
+  GTIME                A=00 F=44 BC=0C22 DE=3800 HL=0C22  chip 46-11-23 day 1 12:34:56 mode 8
+  GDATE past midnight  A=06 F=44 BC=0000 DE=0101 HL=07D0  chip 20-01-01 day 6 00:00:00 mode 8
+  GTIME                A=00 F=44 BC=0000 DE=0000 HL=0000  chip 20-01-01 day 6 00:00:00 mode 8
+  GDATE chip 00-00     A=02 F=44 BC=0000 DE=0000 HL=07BC  chip 00-00-00 day 0 00:00:00 mode 8
+  GDATE chip 02-30     A=06 F=44 BC=0000 DE=021E HL=07BC  chip 00-02-30 day 6 00:00:00 mode 8
+  SDATE 2085-06-15     A=00 F=44 BC=157E DE=0007 HL=1500  chip 05-04-15 day 1 12:34:56 mode 8
+  GDATE                A=01 F=44 BC=0C22 DE=040F HL=07C1  chip 05-04-15 day 1 12:34:56 mode 8
+  file stamp (DE, HL)  A=00 F=44 BC=0001 DE=5D77 HL=AD7C  chip 46-11-23 day 1 21:43:57 mode 8
+== Panasonic_FS-A1WSX
+  GDATE as started     A=02 F=44 BC=1224 DE=0C16 HL=07EA  chip 46-12-22 day 2 18:36:51 mode 8
+  GTIME as started     A=00 F=44 BC=1224 DE=3300 HL=1224  chip 46-12-22 day 2 18:36:51 mode 8
+  GDATE                A=01 F=44 BC=0C22 DE=0B17 HL=07EA  chip 46-11-23 day 1 12:34:56 mode 8
+  GTIME                A=00 F=44 BC=0C22 DE=3800 HL=0C22  chip 46-11-23 day 1 12:34:56 mode 8
+  SDATE 2001-02-28     A=00 F=44 BC=0450 DE=0007 HL=0400  chip 21-02-28 day 1 12:34:56 mode 8
+  GDATE                A=03 F=44 BC=0C22 DE=021C HL=07D1  chip 21-02-28 day 1 12:34:56 mode 8
+  STIME 21:43:05.50    A=00 F=44 BC=152B DE=0506 HL=1500  chip 46-11-23 day 1 21:43:05 mode 8
+  GTIME                A=00 F=44 BC=152B DE=0500 HL=152B  chip 46-11-23 day 1 21:43:05 mode 8
+  SDATE month 13       A=FF F=4A BC=F844 DE=0D01 HL=F8FF  chip 46-11-23 day 1 12:34:56 mode 8
+  GDATE                A=01 F=44 BC=0C22 DE=0B17 HL=07EA  chip 46-11-23 day 1 12:34:56 mode 8
+  STIME hour 24        A=FF F=4A BC=1800 DE=0000 HL=18FF  chip 46-11-23 day 1 12:34:56 mode 8
+  GTIME                A=00 F=44 BC=0C22 DE=3800 HL=0C22  chip 46-11-23 day 1 12:34:56 mode 8
+  GDATE past midnight  A=06 F=44 BC=0000 DE=0101 HL=07D0  chip 20-01-01 day 6 00:00:00 mode 8
+  GTIME                A=00 F=44 BC=0000 DE=0000 HL=0000  chip 20-01-01 day 6 00:00:01 mode 8
+  GDATE chip 00-00     A=03 F=44 BC=0000 DE=0000 HL=07BC  chip 00-00-00 day 0 00:00:00 mode 8
+  GDATE chip 02-30     A=06 F=44 BC=0000 DE=021E HL=07BC  chip 00-02-30 day 6 00:00:00 mode 8
+  SDATE 2085-06-15     A=00 F=44 BC=157E DE=0007 HL=1500  chip 05-04-15 day 1 12:34:56 mode 8
+  GDATE                A=01 F=44 BC=0C22 DE=040F HL=07C1  chip 05-04-15 day 1 12:34:56 mode 8
+  file stamp (DE, HL)  A=00 F=44 BC=0001 DE=5D77 HL=AD7C  chip 46-11-23 day 1 21:43:57 mode 8

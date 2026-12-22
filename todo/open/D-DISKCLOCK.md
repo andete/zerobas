@@ -21,3 +21,25 @@
           is still about 125 B short (217 B against 93 free), and there are two disk ROMs to test.
       🧭 **JOOST 2026-12-22:** "option A is the only good one indeed": test for the chip as the reference disk ROMs do, one disk ROM for
         every machine. If the room cannot be found without losing something, ask first.
+      📏 MEASURED 2026-12-22 ([`AE_xclkdos_msx2.out`](../../evidence/AE_xclkdos_msx2.out), xclkdos.asm; the three MSX2 references agree
+        on every valid case):
+        - GDATE and GTIME read the chip on each call. GDATE gives BC = hour, minute, and works the weekday out itself; the year is the
+          chip's two digits + 1980. GTIME: BC = HL = hour, minute, D = second, E = 0.
+        - SDATE writes year, month and day, STIME hour, minute and second; the chip's weekday is left alone. A refused call writes nothing.
+        - A written file's date and time words (FCB +20, +22) are the chip's, the time in steps of 2 seconds.
+        - $F338 is $FF when the chip is found, 0 when not, on all five disk ROMs, with a chip added to the MSX1 ones or taken out.
+      📐 DESIGN (synergy first; sizes counted by hand, not built):
+        - One reader and one writer for three two-digit values in neighbouring registers (C = the highest one; H, L, D): year / month /
+          day from register 12, hour / minute / second from 5. About 52 B and 45 B.
+        - gdate_core starts with a refresh of DATE_DAYS from the chip through sdate_body's own checks (13 B): GDATE, the start-up
+          date and every file stamp then follow the clock. Without a chip it reads 165 and sdate_body refuses it: no test needed.
+        - GDATE's BC is a call of GTIME's body, which answers 0 without a chip: right on both kinds of machine.
+        - The test, 28 B: one register of block 2, complemented and put back; its answer goes to $F338. dos_handoff_keep then stops
+          saving and restoring that cell (-11 B). The date question asks $F338 (5 B).
+        - SDATE 17 B, STIME 5 B, GTIME 5 B, the file's time word about 28 B (hl_x32 does its shift).
+        - Total about 195 B; 93 B are free in runs of 16 B and more, 105 B in smaller ones. So about 110 B to find: same work done
+          twice first, then the small pads.
+        - Differs by choice: a date the chip should not hold (month 0, February 30) is refused and the last good one kept; the
+          references pass it on.
+      ⚠️ The probe reads nothing on our MSX2 machines: H.STKE comes before H.RUNC there, where $F37D is laid. The check for ours needs a
+        frame of its own (MSX-DOS, or zerobas with a clock chip added, as xdiskclock_run does).
