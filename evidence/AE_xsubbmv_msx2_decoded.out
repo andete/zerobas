@@ -1,0 +1,164 @@
+# command: python3 probes/bios/biosl_run.py probes/bios/spec/xsubbmv.asm --row msx2all
+# describe: cbios-disk-rom-7-52-ge17f9f0ac-dirty
+# machines: Philips_NMS_8250,zerobas_CBIOS_MSX2_EU_DISK,Sony_HB-F900,zerobas_CBIOS_MSX2_JP_DISK,Panasonic_FS-A1WSX,zerobas_CBIOS_MSX2+_JP_DISK
+# roms: basic-reloc.rom=5c0c990b cbios_logo_msx1_basic.rom=01d57821 disk.rom=f6c8c465 sub.rom=562a6dde zerobas-main-eu.rom=ac1accaa
+# decoded by evidence/xsubbmv_decode.py --side ref
+# msx2eu: Philips_NMS_8250 vs zerobas_CBIOS_MSX2_EU_DISK ref
+  0 SCREEN 5 8x4: carry=0 IFF=1 block kept; 20 bytes: 08 00 04 00 | cd 02 0b 38 05 1a 83 90 3d 32 fb e8 75 4a 73 40
+       source: cd 02 0b 38 05 1a 83 90 3d 32 fb e8 75 4a 73 40
+  1 SCREEN 5 7x3: carry=0 IFF=1 block kept; 15 bytes: 07 00 03 00 | cd 02 0b 30 51 a8 39 3d 32 fb e0
+       source: cd 02 0b 30 51 a8 39 3d 32 fb e0
+  2 SCREEN 6 7x3: carry=0 IFF=1 block kept; 10 bytes: 07 00 03 00 | df 5f 5c dc f0 c0
+       source: df 5f 5c dc f0 c0
+  3 SCREEN 7 7x3: carry=0 IFF=1 block kept; 15 bytes: 07 00 03 00 | cd 02 0b 30 51 a8 39 3d 32 fb e0
+       source: cd 02 0b 30 51 a8 39 3d 32 fb e0
+  4 SCREEN 8 3x3: carry=0 IFF=1 block kept; 13 bytes: 03 00 03 00 | 19 7e 77 d1 16 6f 89 ae 67
+       source: 19 7e 77 d1 16 6f 89 ae 67
+  5 SCREEN 5 5x1: carry=0 IFF=1 block kept; 7 bytes: 05 00 01 00 | cd 02 00
+       source: cd 02 00
+  6 SCREEN 6 5x1: carry=0 IFF=1 block kept; 6 bytes: 05 00 01 00 | df 40
+       source: df 40
+  7 SCREEN 6 6x1: carry=0 IFF=1 block kept; 6 bytes: 06 00 01 00 | df 50
+       source: df 50
+  8 SCREEN 5 from X 9, 4x2: carry=0 IFF=1 block kept; 8 bytes: 04 00 02 00 | d0 20 51 a8
+       source: d0 20 51 a8
+  9 SCREEN 6 from X 9, 5x2: carry=0 IFF=1 block kept; 7 bytes: 05 00 02 00 | 7d 57 30
+       source: 7d 57 30
+  10 SCREEN 6 from X 11, 8x1: carry=0 IFF=1 block kept; 6 bytes: 08 00 01 00 | d7 33
+       source: d7 33
+  11 SCREEN 5 DIX from X 15, 8x2: carry=0 IFF=1 block kept; 12 bytes: 08 00 02 00 | 83 b0 20 dc 09 38 a1 50
+       source: 83 b0 20 dc 09 38 a1 50
+  12 SCREEN 5 DIY from Y 11, 4x4: carry=0 IFF=1 block kept; 12 bytes: 04 00 04 00 | 75 4a 3d 32 05 1a cd 02
+       source: 75 4a 3d 32 05 1a cd 02
+  13 SCREEN 8 DIX DIY from (11,10), 4x3: carry=0 IFF=1 block kept; 16 bytes: 04 00 03 00 | 04 67 ae 89 2c 6f 16 d1 54 77 7e 19
+       source: 04 67 ae 89 2c 6f 16 d1 54 77 7e 19
+  14 LOGOP $13: carry=0 IFF=1 block kept; 12 bytes: 08 00 02 00 | cd 02 0b 38 05 1a 83 90
+       source: cd 02 0b 38 05 1a 83 90
+  15 ARG $43: carry=0 IFF=1 block kept; 12 bytes: 08 00 02 00 | cd 02 0b 38 05 1a 83 90
+       source: cd 02 0b 38 05 1a 83 90
+  16 ACPAGE 1: carry=0 IFF=1 block kept; 12 bytes: 08 00 02 00 | cd 02 0b 38 05 1a 83 90
+       source: cd 02 0b 38 05 1a 83 90
+  17 SCREEN 5 a dot: carry=0 IFF=1 block kept; 5 bytes: 01 00 01 00 | c0
+       source: c0
+  18 SCREEN 8 a dot: carry=0 IFF=1 block kept; 5 bytes: 01 00 01 00 | 19
+       source: 19
+  19 SCREEN 5 from X 250, 16x2: carry=0 IFF=1 block kept; 20 bytes: 10 00 02 00 | e2 6b 18 fa e3 70 00 00 00 00 00 00 00 00 00 00
+       source: e2 6b 18 .. .. .. .. .. fa e3 70 .. .. .. .. ..
+  20 SCREEN 8 from X 250, 16x2: carry=0 IFF=1 block kept; 36 bytes: 10 00 02 00 | 3f 3c 2d e2 6b 18 37 14 65 fa e3 70 70 70 70 70 70 70 70 70 70 70 70 70 70 70 70 70 70 70 70 70
+       source: 3f 3c 2d e2 6b 18 .. .. .. .. .. .. .. .. .. .. 37 14 65 fa e3 70 .. .. .. .. .. .. .. .. .. ..
+  21 SCREEN 5 DIX from X 3, 8x2: carry=0 IFF=1 block kept; 12 bytes: 08 00 02 00 | 6c 1c e5 97 77 77 77 77
+       source: 6c 1c .. .. e5 97 .. ..
+  22 SCREEN 5 from Y 210, 4x4: carry=0 IFF=1 block kept; 12 bytes: 04 00 04 00 | fd f2 35 0a 6d 22 a5 3a
+       source: fd f2 35 0a 6d 22 a5 3a
+  23 SCREEN 5 DIY from Y 1, 4x4: carry=0 IFF=1 block kept; 12 bytes: 04 00 04 00 | 45 5a 0d 42 22 22 22 22
+       source: 45 5a 0d 42 .. .. .. ..
+  24 NX 257: carry=0 IFF=1 block kept; 133 bytes: 01 01 01 00 | cd 02 0b 38 19 7e 77 54 a5 3a 23 b0 71 36 0f 4c 7d 72 3b 28 c9 ee a7 44 55 aa 53 a0 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44
+       source: cd 02 0b 38 19 7e 77 54 a5 3a 23 b0 71 36 0f 4c 7d 72 3b 28 c9 ee a7 44 55 aa 53 a0 .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. ..
+  25 NX 256: carry=0 IFF=1 block kept; 132 bytes: 00 01 01 00 | cd 02 0b 38 19 7e 77 54 a5 3a 23 b0 71 36 0f 4c 7d 72 3b 28 c9 ee a7 44 55 aa 53 a0 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44
+       source: cd 02 0b 38 19 7e 77 54 a5 3a 23 b0 71 36 0f 4c 7d 72 3b 28 c9 ee a7 44 55 aa 53 a0 .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. ..
+# msx2jp: Sony_HB-F900 vs zerobas_CBIOS_MSX2_JP_DISK ref
+  0 SCREEN 5 8x4: carry=0 IFF=1 block kept; 20 bytes: 08 00 04 00 | cd 02 0b 38 05 1a 83 90 3d 32 fb e8 75 4a 73 40
+       source: cd 02 0b 38 05 1a 83 90 3d 32 fb e8 75 4a 73 40
+  1 SCREEN 5 7x3: carry=0 IFF=1 block kept; 15 bytes: 07 00 03 00 | cd 02 0b 30 51 a8 39 3d 32 fb e0
+       source: cd 02 0b 30 51 a8 39 3d 32 fb e0
+  2 SCREEN 6 7x3: carry=0 IFF=1 block kept; 10 bytes: 07 00 03 00 | df 5f 5c dc f0 c0
+       source: df 5f 5c dc f0 c0
+  3 SCREEN 7 7x3: carry=0 IFF=1 block kept; 15 bytes: 07 00 03 00 | cd 02 0b 30 51 a8 39 3d 32 fb e0
+       source: cd 02 0b 30 51 a8 39 3d 32 fb e0
+  4 SCREEN 8 3x3: carry=0 IFF=1 block kept; 13 bytes: 03 00 03 00 | 19 7e 77 d1 16 6f 89 ae 67
+       source: 19 7e 77 d1 16 6f 89 ae 67
+  5 SCREEN 5 5x1: carry=0 IFF=1 block kept; 7 bytes: 05 00 01 00 | cd 02 00
+       source: cd 02 00
+  6 SCREEN 6 5x1: carry=0 IFF=1 block kept; 6 bytes: 05 00 01 00 | df 40
+       source: df 40
+  7 SCREEN 6 6x1: carry=0 IFF=1 block kept; 6 bytes: 06 00 01 00 | df 50
+       source: df 50
+  8 SCREEN 5 from X 9, 4x2: carry=0 IFF=1 block kept; 8 bytes: 04 00 02 00 | d0 20 51 a8
+       source: d0 20 51 a8
+  9 SCREEN 6 from X 9, 5x2: carry=0 IFF=1 block kept; 7 bytes: 05 00 02 00 | 7d 57 30
+       source: 7d 57 30
+  10 SCREEN 6 from X 11, 8x1: carry=0 IFF=1 block kept; 6 bytes: 08 00 01 00 | d7 33
+       source: d7 33
+  11 SCREEN 5 DIX from X 15, 8x2: carry=0 IFF=1 block kept; 12 bytes: 08 00 02 00 | 83 b0 20 dc 09 38 a1 50
+       source: 83 b0 20 dc 09 38 a1 50
+  12 SCREEN 5 DIY from Y 11, 4x4: carry=0 IFF=1 block kept; 12 bytes: 04 00 04 00 | 75 4a 3d 32 05 1a cd 02
+       source: 75 4a 3d 32 05 1a cd 02
+  13 SCREEN 8 DIX DIY from (11,10), 4x3: carry=0 IFF=1 block kept; 16 bytes: 04 00 03 00 | 04 67 ae 89 2c 6f 16 d1 54 77 7e 19
+       source: 04 67 ae 89 2c 6f 16 d1 54 77 7e 19
+  14 LOGOP $13: carry=0 IFF=1 block kept; 12 bytes: 08 00 02 00 | cd 02 0b 38 05 1a 83 90
+       source: cd 02 0b 38 05 1a 83 90
+  15 ARG $43: carry=0 IFF=1 block kept; 12 bytes: 08 00 02 00 | cd 02 0b 38 05 1a 83 90
+       source: cd 02 0b 38 05 1a 83 90
+  16 ACPAGE 1: carry=0 IFF=1 block kept; 12 bytes: 08 00 02 00 | cd 02 0b 38 05 1a 83 90
+       source: cd 02 0b 38 05 1a 83 90
+  17 SCREEN 5 a dot: carry=0 IFF=1 block kept; 5 bytes: 01 00 01 00 | c0
+       source: c0
+  18 SCREEN 8 a dot: carry=0 IFF=1 block kept; 5 bytes: 01 00 01 00 | 19
+       source: 19
+  19 SCREEN 5 from X 250, 16x2: carry=0 IFF=1 block kept; 20 bytes: 10 00 02 00 | e2 6b 18 fa e3 70 00 00 00 00 00 00 00 00 00 00
+       source: e2 6b 18 .. .. .. .. .. fa e3 70 .. .. .. .. ..
+  20 SCREEN 8 from X 250, 16x2: carry=0 IFF=1 block kept; 36 bytes: 10 00 02 00 | 3f 3c 2d e2 6b 18 37 14 65 fa e3 70 70 70 70 70 70 70 70 70 70 70 70 70 70 70 70 70 70 70 70 70
+       source: 3f 3c 2d e2 6b 18 .. .. .. .. .. .. .. .. .. .. 37 14 65 fa e3 70 .. .. .. .. .. .. .. .. .. ..
+  21 SCREEN 5 DIX from X 3, 8x2: carry=0 IFF=1 block kept; 12 bytes: 08 00 02 00 | 6c 1c e5 97 77 77 77 77
+       source: 6c 1c .. .. e5 97 .. ..
+  22 SCREEN 5 from Y 210, 4x4: carry=0 IFF=1 block kept; 12 bytes: 04 00 04 00 | fd f2 35 0a 6d 22 a5 3a
+       source: fd f2 35 0a 6d 22 a5 3a
+  23 SCREEN 5 DIY from Y 1, 4x4: carry=0 IFF=1 block kept; 12 bytes: 04 00 04 00 | 45 5a 0d 42 22 22 22 22
+       source: 45 5a 0d 42 .. .. .. ..
+  24 NX 257: carry=0 IFF=1 block kept; 133 bytes: 01 01 01 00 | cd 02 0b 38 19 7e 77 54 a5 3a 23 b0 71 36 0f 4c 7d 72 3b 28 c9 ee a7 44 55 aa 53 a0 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44
+       source: cd 02 0b 38 19 7e 77 54 a5 3a 23 b0 71 36 0f 4c 7d 72 3b 28 c9 ee a7 44 55 aa 53 a0 .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. ..
+  25 NX 256: carry=0 IFF=1 block kept; 132 bytes: 00 01 01 00 | cd 02 0b 38 19 7e 77 54 a5 3a 23 b0 71 36 0f 4c 7d 72 3b 28 c9 ee a7 44 55 aa 53 a0 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44
+       source: cd 02 0b 38 19 7e 77 54 a5 3a 23 b0 71 36 0f 4c 7d 72 3b 28 c9 ee a7 44 55 aa 53 a0 .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. ..
+# msx2p: Panasonic_FS-A1WSX vs zerobas_CBIOS_MSX2+_JP_DISK ref
+  0 SCREEN 5 8x4: carry=0 IFF=1 block kept; 20 bytes: 08 00 04 00 | cd 02 0b 38 05 1a 83 90 3d 32 fb e8 75 4a 73 40
+       source: cd 02 0b 38 05 1a 83 90 3d 32 fb e8 75 4a 73 40
+  1 SCREEN 5 7x3: carry=0 IFF=1 block kept; 15 bytes: 07 00 03 00 | cd 02 0b 30 51 a8 39 3d 32 fb e0
+       source: cd 02 0b 30 51 a8 39 3d 32 fb e0
+  2 SCREEN 6 7x3: carry=0 IFF=1 block kept; 10 bytes: 07 00 03 00 | df 5f 5c dc f0 c0
+       source: df 5f 5c dc f0 c0
+  3 SCREEN 7 7x3: carry=0 IFF=1 block kept; 15 bytes: 07 00 03 00 | cd 02 0b 30 51 a8 39 3d 32 fb e0
+       source: cd 02 0b 30 51 a8 39 3d 32 fb e0
+  4 SCREEN 8 3x3: carry=0 IFF=1 block kept; 13 bytes: 03 00 03 00 | 19 7e 77 d1 16 6f 89 ae 67
+       source: 19 7e 77 d1 16 6f 89 ae 67
+  5 SCREEN 5 5x1: carry=0 IFF=1 block kept; 7 bytes: 05 00 01 00 | cd 02 00
+       source: cd 02 00
+  6 SCREEN 6 5x1: carry=0 IFF=1 block kept; 6 bytes: 05 00 01 00 | df 40
+       source: df 40
+  7 SCREEN 6 6x1: carry=0 IFF=1 block kept; 6 bytes: 06 00 01 00 | df 50
+       source: df 50
+  8 SCREEN 5 from X 9, 4x2: carry=0 IFF=1 block kept; 8 bytes: 04 00 02 00 | d0 20 51 a8
+       source: d0 20 51 a8
+  9 SCREEN 6 from X 9, 5x2: carry=0 IFF=1 block kept; 7 bytes: 05 00 02 00 | 7d 57 30
+       source: 7d 57 30
+  10 SCREEN 6 from X 11, 8x1: carry=0 IFF=1 block kept; 6 bytes: 08 00 01 00 | d7 33
+       source: d7 33
+  11 SCREEN 5 DIX from X 15, 8x2: carry=0 IFF=1 block kept; 12 bytes: 08 00 02 00 | 83 b0 20 dc 09 38 a1 50
+       source: 83 b0 20 dc 09 38 a1 50
+  12 SCREEN 5 DIY from Y 11, 4x4: carry=0 IFF=1 block kept; 12 bytes: 04 00 04 00 | 75 4a 3d 32 05 1a cd 02
+       source: 75 4a 3d 32 05 1a cd 02
+  13 SCREEN 8 DIX DIY from (11,10), 4x3: carry=0 IFF=1 block kept; 16 bytes: 04 00 03 00 | 04 67 ae 89 2c 6f 16 d1 54 77 7e 19
+       source: 04 67 ae 89 2c 6f 16 d1 54 77 7e 19
+  14 LOGOP $13: carry=0 IFF=1 block kept; 12 bytes: 08 00 02 00 | cd 02 0b 38 05 1a 83 90
+       source: cd 02 0b 38 05 1a 83 90
+  15 ARG $43: carry=0 IFF=1 block kept; 12 bytes: 08 00 02 00 | cd 02 0b 38 05 1a 83 90
+       source: cd 02 0b 38 05 1a 83 90
+  16 ACPAGE 1: carry=0 IFF=1 block kept; 12 bytes: 08 00 02 00 | cd 02 0b 38 05 1a 83 90
+       source: cd 02 0b 38 05 1a 83 90
+  17 SCREEN 5 a dot: carry=0 IFF=1 block kept; 5 bytes: 01 00 01 00 | c0
+       source: c0
+  18 SCREEN 8 a dot: carry=0 IFF=1 block kept; 5 bytes: 01 00 01 00 | 19
+       source: 19
+  19 SCREEN 5 from X 250, 16x2: carry=0 IFF=1 block kept; 20 bytes: 10 00 02 00 | e2 6b 18 fa e3 70 00 00 00 00 00 00 00 00 00 00
+       source: e2 6b 18 .. .. .. .. .. fa e3 70 .. .. .. .. ..
+  20 SCREEN 8 from X 250, 16x2: carry=0 IFF=1 block kept; 36 bytes: 10 00 02 00 | 3f 3c 2d e2 6b 18 37 14 65 fa e3 70 70 70 70 70 70 70 70 70 70 70 70 70 70 70 70 70 70 70 70 70
+       source: 3f 3c 2d e2 6b 18 .. .. .. .. .. .. .. .. .. .. 37 14 65 fa e3 70 .. .. .. .. .. .. .. .. .. ..
+  21 SCREEN 5 DIX from X 3, 8x2: carry=0 IFF=1 block kept; 12 bytes: 08 00 02 00 | 6c 1c e5 97 77 77 77 77
+       source: 6c 1c .. .. e5 97 .. ..
+  22 SCREEN 5 from Y 210, 4x4: carry=0 IFF=1 block kept; 12 bytes: 04 00 04 00 | fd f2 35 0a 6d 22 a5 3a
+       source: fd f2 35 0a 6d 22 a5 3a
+  23 SCREEN 5 DIY from Y 1, 4x4: carry=0 IFF=1 block kept; 12 bytes: 04 00 04 00 | 45 5a 0d 42 22 22 22 22
+       source: 45 5a 0d 42 .. .. .. ..
+  24 NX 257: carry=0 IFF=1 block kept; 133 bytes: 01 01 01 00 | cd 02 0b 38 19 7e 77 54 a5 3a 23 b0 71 36 0f 4c 7d 72 3b 28 c9 ee a7 44 55 aa 53 a0 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44
+       source: cd 02 0b 38 19 7e 77 54 a5 3a 23 b0 71 36 0f 4c 7d 72 3b 28 c9 ee a7 44 55 aa 53 a0 .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. ..
+  25 NX 256: carry=0 IFF=1 block kept; 132 bytes: 00 01 01 00 | cd 02 0b 38 19 7e 77 54 a5 3a 23 b0 71 36 0f 4c 7d 72 3b 28 c9 ee a7 44 55 aa 53 a0 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44
+       source: cd 02 0b 38 19 7e 77 54 a5 3a 23 b0 71 36 0f 4c 7d 72 3b 28 c9 ee a7 44 55 aa 53 a0 .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. ..

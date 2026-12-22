@@ -58,9 +58,12 @@ xspr3 msx2p DIFFERS:110
 xsubbeep msx2eu DIFFERS:12332
 xsubbeep msx2jp DIFFERS:13192
 xsubbeep msx2p DIFFERS:12438
-xsubblt msx2eu DIFFERS:37
-xsubblt msx2jp DIFFERS:38
-xsubblt msx2p DIFFERS:38
+xsubblt msx2eu DIFFERS:27
+xsubblt msx2jp DIFFERS:29
+xsubblt msx2p DIFFERS:29
+xsubbmv msx2eu SAME
+xsubbmv msx2jp SAME
+xsubbmv msx2p SAME
 xsubbox msx2eu DIFFERS:12
 xsubbox msx2jp DIFFERS:12
 xsubbox msx2p DIFFERS:6

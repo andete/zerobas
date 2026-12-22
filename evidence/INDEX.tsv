@@ -1352,6 +1352,8 @@ evidence/AE_xsubbeep_msx2.out	8e50168ff8eb	xsubbeep_decode.py			inferred	cite:do
 evidence/AE_xsubblt_msx2.out	e1f1eece2eee	xsubblt_decode.py			inferred	cite:docs/msx2/sub/BLTMV.md
 evidence/AE_xsubbltd_msx2.out	967f8cef9d5e	evidence/xsubbltd.py			inferred	cite:docs/msx2/sub/BLTDM.md
 evidence/AE_xsubbltd_msx2_decoded.out	967f8cef9d5e	evidence/xsubbltd.py			inferred	cite:docs/msx2/sub/BLTDM.md
+evidence/AE_xsubbmv_msx2.out		probes/bios/biosl_run.py	probes/bios/spec/xsubbmv.asm --row msx2all	Philips_NMS_8250,zerobas_CBIOS_MSX2_EU_DISK,Sony_HB-F900,zerobas_CBIOS_MSX2_JP_DISK,Panasonic_FS-A1WSX,zerobas_CBIOS_MSX2+_JP_DISK	stated	file
+evidence/AE_xsubbmv_msx2_decoded.out		probes/bios/biosl_run.py	probes/bios/spec/xsubbmv.asm --row msx2all	Philips_NMS_8250,zerobas_CBIOS_MSX2_EU_DISK,Sony_HB-F900,zerobas_CBIOS_MSX2_JP_DISK,Panasonic_FS-A1WSX,zerobas_CBIOS_MSX2+_JP_DISK	stated	file
 evidence/AE_xsubbox2_msx2.out	646dd164f0ce	xsubbox_decode.py			inferred	cite:docs/msx2/sub/DOGRPH.md
 evidence/AE_xsubbox2_msx2_decoded.out	646dd164f0ce	xsubbox_decode.py			inferred	cite:docs/msx2/sub/DOGRPH.md
 evidence/AE_xsubbox3_msx2.out	e49927bd0481	probes/bios/biosl_run.py	probes/bios/spec/xsubbox3.asm --row msx2all	Philips_NMS_8250,zerobas_CBIOS_MSX2_EU_DISK,Sony_HB-F900,zerobas_CBIOS_MSX2_JP_DISK,Panasonic_FS-A1WSX,zerobas_CBIOS_MSX2+_JP_DISK	stated	file
@@ -1364,8 +1366,8 @@ evidence/AE_xsubdln2_msx2.out	3af15e78ca73	evidence/xsubdln_decode.py			inferred
 evidence/AE_xsubdln3_msx2.out	3af15e78ca73	evidence/xsubdln_decode.py			inferred	cite:docs/msx2/sub/DELLNO.md
 evidence/AE_xsubdln4_msx2.out	cb8c987a7267	evidence/xsubdln_decode.py			inferred	cite:docs/msx2/sub/DELLNO.md
 evidence/AE_xsubdln_msx2.out	3af15e78ca73	evidence/xsubdln_decode.py			inferred	cite:docs/msx2/sub/DELLNO.md
-evidence/AE_xsubfill_msx2.out		probes/bios/biosl_run.py	probes/bios/spec/xsubfill.asm --row msx2all	Philips_NMS_8250,zerobas_CBIOS_MSX2_EU_DISK,Sony_HB-F900,zerobas_CBIOS_MSX2_JP_DISK,Panasonic_FS-A1WSX,zerobas_CBIOS_MSX2+_JP_DISK	stated	file
-evidence/AE_xsubfill_msx2_decoded.out		probes/bios/biosl_run.py	probes/bios/spec/xsubfill.asm --row msx2all	Philips_NMS_8250,zerobas_CBIOS_MSX2_EU_DISK,Sony_HB-F900,zerobas_CBIOS_MSX2_JP_DISK,Panasonic_FS-A1WSX,zerobas_CBIOS_MSX2+_JP_DISK	stated	file
+evidence/AE_xsubfill_msx2.out	e17f9f0ac1ad	probes/bios/biosl_run.py	probes/bios/spec/xsubfill.asm --row msx2all	Philips_NMS_8250,zerobas_CBIOS_MSX2_EU_DISK,Sony_HB-F900,zerobas_CBIOS_MSX2_JP_DISK,Panasonic_FS-A1WSX,zerobas_CBIOS_MSX2+_JP_DISK	stated	file
+evidence/AE_xsubfill_msx2_decoded.out	e17f9f0ac1ad	probes/bios/biosl_run.py	probes/bios/spec/xsubfill.asm --row msx2all	Philips_NMS_8250,zerobas_CBIOS_MSX2_EU_DISK,Sony_HB-F900,zerobas_CBIOS_MSX2_JP_DISK,Panasonic_FS-A1WSX,zerobas_CBIOS_MSX2+_JP_DISK	stated	file
 evidence/AE_xsubfnk_msx2.out	6c9dfd3c7609	xsubfnk_decode.py			inferred	cite:docs/msx2/sub/DSPFNK.md
 evidence/AE_xsubgc2_msx2.out	9de2035b5c21	evidence/xsubgc_decode.py			inferred	cite:docs/msx2/sub/MAPXYC.md
 evidence/AE_xsubgc2_msx2_decoded.out	9de2035b5c21	evidence/xsubgc_decode.py			inferred	cite:docs/msx2/sub/MAPXYC.md
@@ -5003,13 +5005,14 @@ evidence/xspr3_decode.py	e062a9def82e				n/a
 evidence/xsubbeep_decode.py	8e50168ff8eb				n/a	
 evidence/xsubblt_decode.py	e1f1eece2eee				n/a	
 evidence/xsubbltd.py	967f8cef9d5e				n/a	
+evidence/xsubbmv_decode.py					n/a	
 evidence/xsubbox2_decode.py	646dd164f0ce				n/a	
 evidence/xsubbox3_decode.py	e49927bd0481				n/a	
 evidence/xsubbox_decode.py	f1cd2865493d				n/a	
 evidence/xsubcls_decode.py	16e514d6926b				n/a	
 evidence/xsubctx_decode.py	90477b9012d5				n/a	
 evidence/xsubdln_decode.py	3af15e78ca73				n/a	
-evidence/xsubfill_decode.py					n/a	
+evidence/xsubfill_decode.py	e17f9f0ac1ad				n/a	
 evidence/xsubfnk_decode.py	b6c652b30c4f				n/a	
 evidence/xsubgc2_decode.py	9de2035b5c21				n/a	
 evidence/xsubgc_decode.py	7ac427205af5				n/a	

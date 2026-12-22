@@ -7,7 +7,7 @@
       📏 **The open list is the gate's pin** (tests/msx2stage-pin.txt): every DIFFERS / OURS-NO-READING row. The way:
         edit cbios/src, `make machines`, `make msx2stage-acceptance ONLY=<probe>`, move the rows that turn SAME into
         the pin (`--update`), commit; offer a fix to C-BIOS when it is SAME on all three references. The C-BIOS
-        session has the list with a HOLD on it: do not let it start on them first. The wrong results, each on its docs/msx2 page's "Differences": BLTMV's last dot, GRPPRT's CR and wrap, CLS's
+        session has the list with a HOLD on it: do not let it start on them first. The wrong results, each on its docs/msx2 page's "Differences": GRPPRT's CR and wrap, CLS's
       fill bytes, CHGCLR's masks, WRTVDP's R#9 and R#25-27 copies, SETPAG's R#6, SCREEN 2 as multicolour (SETC /
       RIGHTC / LEFTC / TDOWNC), the sub-ROM NRDVRM / NWRVRM page rule in SCREEN 0-4, interrupts after CHGMOD
       / INIT* / CLS.
@@ -39,3 +39,8 @@
       ⚠️ A probe that crashes a reference can leave copied ROM in its capture. biosl_run now drops the CAP line of a
         reference run that never set DONE, before it is stored or printed; msx2stage-acceptance runs xrdres on the
         MSX2+ row only, as its header asks, and its two MSX2 records are gone from tests/recorded/biosl_run.json.
+      ✅ BLTMV (2026-12-22): counts NX x NY dots instead of stopping with the command, and fills the last byte with 0; new
+        probe xsubbmv, 26 cases, SAME on all three rows
+        ([evidence/AE_xsubbmv_msx2.out](../../evidence/AE_xsubbmv_msx2.out)).
+      BLTVM still writes the first dot to CDUMMY and refuses sizes past the screen; the references do not write CDUMMY.
+        Its odd widths and edges are not measured yet: same probe design.

@@ -38,10 +38,25 @@ over $D224-$D25F, all kept) [M B 10]; the 16 x 6 VRAM window round the source ((
 (the rest of VRAM was not read); the block left as given; A $00, F $44; CE = 0 on return; interrupts ON on return,
 entered with DI, through EXTROM and through SUBROM [M B 3, 10, 11, 13].
 
+`V n` = [xsubbmv.asm](../../../probes/bios/spec/xsubbmv.asm) case n, the same on all three references
+([evidence/AE_xsubbmv_msx2_decoded.out](../../../evidence/AE_xsubbmv_msx2_decoded.out)):
+- **The packing.** The dots follow each other without a gap, the first in a byte's highest bits, 2 a byte in SCREEN 5
+  and 7, 4 in SCREEN 6, 1 in SCREEN 8: a row does not start on a new byte (7 x 3 in SCREEN 5 is 11 bytes, in SCREEN 6
+  it is 6) [M V 0-7]. **The rest of the last byte is 0** [M V 1-3, 5-7, 17]. Nothing is written past it [M V 0-25].
+- **The source** may start at any dot [M V 8-10]. ARG's DIX and DIY give the order of the dots, right to left and
+  bottom to top [M V 11-13]; bits 0, 1 and 6 change nothing [M V 15].
+- **LOGOP** is not applied [M V 14], and **the page** is SY's own: ACPAGE is not added [M V 16].
+- **The edges.** The call always writes NX x NY dots. Where the VDP stops a row at the screen's left or right edge it
+  goes on with the next row, and stops for good above row 0; the dots missing at the end are **the last dot repeated**
+  [M V 19-21, 23]. Row 212 and below are read as any other [M V 22]. NX 257 in SCREEN 5 is not refused [M V 24].
+- The block is left as given; the carry, set on entry, is reset [M V 0-25].
+- With NX 0 or NY 0 the probe did not finish on the references: what they do is not known.
+
 ## Differences from the reference
 
-C-BIOS's MSX2 / MSX2+ builds write the header and **only 31 of the 32 dots** -- the last one ($47) is missing, the
-byte after the 4 + 31 left as it was, through EXTROM and SUBROM alike [B 3, 10, 13]; A / F differ ([evidence/AE_xsubblt_msx2.out](../../../evidence/AE_xsubblt_msx2.out)).
+C-BIOS's MSX2 / MSX2+ builds (the subject, cbios/src/sub.asm) write the same bytes in all 26 cases of xsubbmv on all three
+rows ([evidence/AE_xsubbmv_msx2.out](../../../evidence/AE_xsubbmv_msx2.out); gated by `make msx2stage-acceptance`). With NX 0
+or NY 0 they write the header and return with the carry set. F, not a defined output beyond the carry, differs.
 
 ## On the turbo R
 
@@ -55,16 +70,11 @@ MV-08 (SCREEN 8: a byte per dot) is measured (B 3, 10).
 
 | case | inputs | state | what it separates |
 |---|---|---|---|
-| MV-01 | NX 8, NY 4 | SCREEN 5 | header written; exact length; nothing past it; VRAM untouched — in SCREEN 5 (SCREEN 8 measured, B 10, 11; there only a window of VRAM was read) |
-| MV-02 | NX 7, NY 3 | SCREEN 5, 6 | 11 vs 12 data bytes (SCREEN 5): rounded over the array vs per row |
-| MV-02b | SX odd (SCREEN 5), SX mod 4 = 1, 3 (SCREEN 6) | — | a row starting mid-byte; logical vs high-speed read |
 | MV-03 | $F570 = $13, $40 | — | ignored (as listed) vs applied |
-| MV-04 | ARG DIX, DIY | source asymmetric in X and Y | the order of the dots in the array |
 | MV-04b | ARG bit 4 (MXS), bits 0 / 1 / 6 / 7 | — | source in expansion RAM; other bits ignored |
 | MV-05 | SY 200 + NY 100; SY 1000 + NY 50; SY 500 + NY 50 in SCREEN 7 / 8 | ACPAGE 1, DPPAGE 2 | source page crossing (absolute vs page-relative); the VRAM end |
 | MV-05b | SX 600, SY 1100 | SCREEN 5 | range check vs the VDP's masking |
 | MV-06 | NX 0, NY 0 (separately) | — | carry; header written |
-| MV-07 | DPTR ending at $DFFF; DPTR inside the block / BUF | — | the end written exactly; the block read before the writes vs overwritten mid-call |
 | MV-09 | then BLTVM of the result | — | the round trip is exact |
 | MV-10 | — | the block $F55E-$F572 preset to garbage | which fields the call writes back |
 | MV-11 | HL ≠ $F562, a block at HL differing in every byte | — | HL read vs fixed |
@@ -79,4 +89,4 @@ MV-08 (SCREEN 8: a byte per dot) is measured (B 3, 10).
 
 ## Tests that cover it
 
-None yet.
+`make msx2stage-acceptance` (xsubblt, xsubbmv).

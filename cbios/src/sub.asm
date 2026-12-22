@@ -1720,10 +1720,15 @@ bltvm_next:
 ;-------------------------------------
 ; $0199 BLTMV
 ; Function:  Copy from VRAM to RAM
-; Input:     SX, SY, NX, NY, ARG_, L_OP
+; Input:     SX, SY, NX, NY, ARG_
 ;            DX = address of screen data in RAM
-;            NX and NY are written to screen data in RAM
+; Output:    the screen data: NX, NY (words), then the dots row by row, the
+;            first in a byte's highest bits, without a gap between rows; the
+;            rest of the last byte is 0
+;            C-flag set if NX or NY is 0
 ; Registers: All
+; Remark:    Always writes NX x NY dots: when the source runs off the screen
+;            the VDP stops early and the last dot it gave is repeated.
 bltmv:
                 ld      hl,(DX)
                 ld      bc,(NX)
@@ -1736,61 +1741,83 @@ bltmv:
                 inc     hl
                 ld      (hl),d
                 inc     hl
-
-                call    blt_clip
-                ret     c
-
-                ; A = (SCRMOD), set by blt_clip
-                cp      8
-                ld      de,1 *256+ 1            ; actually 8, but 1 works too
-                jr      z,bltmv_cont
-                cp      6
-                ld      de,4 *256+ 2
-                jr      z,bltmv_cont
-                ld      de,2 *256+ 4
-bltmv_cont:
-                ; D = number of pixels in a byte
-                ; E = number of bits per pixel (shift)
+                ld      a,b
+                or      c
+                scf
+                ret     z
+                ld      a,d
+                or      e
+                scf
+                ret     z
 
                 push    hl
                 call    exec_cmd
-                ld      a,(hl)
-                and     $0F
                 ld      a,$A0                   ; LMCM
                 out     (c),a
                 ei
                 pop     hl
 
-bltmv_byte:
-                ld      b,d
-                ld      c,0
-bltmv_pixel:
+                ld      a,(SCRMOD)
+                ld      b,8                     ; B = bits per dot
+                cp      b
+                jr      z,bltmv_start
+                ld      b,2
+                cp      6
+                jr      z,bltmv_start
+                ld      b,4
+bltmv_start:
+                ld      c,1                     ; the byte being filled; the 1
+                                                ; leaves it when it is full
+                ld      de,(NY)
+bltmv_row:
+                push    de
+                ld      de,(NX)
+bltmv_dot:
                 ld      a,2
                 call    vdpsta
-                bit     7,a                     ; transmit ready?
-                jr      nz,bltmv_do
-                bit     0,a
-                jr      nz,bltmv_pixel
-bltmv_do:
-                push    bc
+                bit     7,a                     ; a dot is ready?
+                jr      nz,bltmv_read
+                rra
+                jr      c,bltmv_dot             ; no, and the command runs on
+bltmv_read:
                 ld      a,7
                 call    vdpsta
-                ld      b,e
-bltmv_bit:
-                rlc     c
-                djnz    bltmv_bit
-                or      c
+                push    bc
+bltmv_align:
+                rrca                            ; the dot to the high bits
+                djnz    bltmv_align
+                pop     bc
+                push    bc
+bltmv_shift:
+                add     a,a
+                rl      c
+                djnz    bltmv_shift
+                ld      a,c
                 pop     bc
                 ld      c,a
-                djnz    bltmv_pixel
-                ld      (hl),c
+                jr      nc,bltmv_next
+                ld      (hl),a
                 inc     hl
-
-                ld      a,2
-                call    vdpsta
-bltmv_end:
-                rra                             ; end of command?
-                jr      c,bltmv_byte
+                ld      c,1
+bltmv_next:
+                dec     de
+                ld      a,d
+                or      e
+                jr      nz,bltmv_dot
+                pop     de
+                dec     de
+                ld      a,d
+                or      e
+                jr      nz,bltmv_row
+                ld      a,c
+                dec     a
+                ret     z                       ; no byte is left half filled
+                inc     a
+bltmv_fill:
+                add     a,a
+                jr      nc,bltmv_fill
+                ld      (hl),a
+                or      a
                 ret
 
 ;-------------------------------------
