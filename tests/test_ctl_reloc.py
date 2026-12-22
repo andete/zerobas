@@ -11,7 +11,7 @@ harness's own stack and calling the real routine.
 
 What the routine must do (§9.2), in: HL = frame size:
 
-    base := CSP - size            refuse (CF=1) if base < CTLLIM
+    base := CSP - size            refuse (CF=1) if base < STREND
     copy [SP, CSP) down by size   so the frame takes the space it vacated
     SP := SP - size ; CSP := base
     out: HL = base, CF = 0
@@ -52,13 +52,13 @@ def check(fails, label, got, want):
 
 def test_copy(m, fails):
     """SP inside the region: the block must move and SP must follow it."""
-    CSP, CTLLIM = m.sym["CSP"], m.sym["CTLLIM"]
+    CSP, STREND = m.sym["CSP"], m.sym["STREND"]
     # D-WSZERO slice 3 (2026-10-14): TOP was $F800, and CSP itself now lives at
     # $F712 (PARM1) -- inside [SP, $F800), so the copy moved CSP and read back 0.
     # $F700 keeps the copied block between the harness's stack ($F380) and CSP.
     TOP, SIZE = 0xF700, 8
     m.poke_w(CSP, TOP)
-    m.poke_w(CTLLIM, 0x8000)
+    m.poke_w(STREND, 0x8000)
     # Markers inside the block the copy has to move. 0xF600 is comfortably above
     # the harness's own frame and below the frontier.
     m.poke(0xF600, bytes([0xA5, 0x5A, 0xC3]))
@@ -73,10 +73,10 @@ def test_copy(m, fails):
 
 def test_noop(m, fails):
     """SP ABOVE the frontier -- the shipping configuration. Nothing may move."""
-    CSP, CTLLIM = m.sym["CSP"], m.sym["CTLLIM"]
+    CSP, STREND = m.sym["CSP"], m.sym["STREND"]
     TOP, SIZE = 0xD900, 8
     m.poke_w(CSP, TOP)
-    m.poke_w(CTLLIM, 0x8000)
+    m.poke_w(STREND, 0x8000)
     m.poke(0xD800, bytes([0x11, 0x22, 0x33]))
     m.poke(0xD800 - SIZE, bytes([0, 0, 0]))
     r = m.call("ctl_alloc", hl=SIZE)
@@ -88,10 +88,10 @@ def test_noop(m, fails):
 
 
 def test_refuse(m, fails):
-    """base below CTLLIM: refuse, write nothing, and do not touch the stack."""
-    CSP, CTLLIM = m.sym["CSP"], m.sym["CTLLIM"]
+    """base below STREND: refuse, write nothing, and do not touch the stack."""
+    CSP, STREND = m.sym["CSP"], m.sym["STREND"]
     m.poke_w(CSP, 0x8010)
-    m.poke_w(CTLLIM, 0x8000)
+    m.poke_w(STREND, 0x8000)
     r = m.call("ctl_alloc", hl=0x40)
     fails = check(fails, "CF set (pool full)", r.f & 1, 1)
     fails = check(fails, "CSP untouched",

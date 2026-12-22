@@ -160,7 +160,6 @@ class Runner:
     def _seed_pool(self, m):
         for cell in ("CTLTOP", "CSP", "GSP", "FSP", "TSP"):
             m.poke_w(m.addr(cell), POOL_TOP)
-        m.poke_w(m.addr("CTLLIM"), POOL_FLOOR)
         # D-BOOTCELLS: the trapped sh_ctl_reset also PUBLISHES STKTOP (the string pool's
         # floor), which heap_reset reads -- model it, or the pool sits at 0 on this image.
         if "heap_cells" in m.sym:
@@ -175,9 +174,7 @@ class Runner:
 
     def snapshot(self):
         s, mem = self.s, self.m.mem
-        lo, hi = self.w(VARTAB), self.w(STREND)
-        return (self.w(s["CURLINE"]), self.w(s["CSP"]), mem[s["FACTYP"]],
-                bytes(mem[lo:hi]) if lo <= hi else b"?")
+        return (self.w(s["CURLINE"]), self.w(s["CSP"]), mem[s["FACTYP"]], self.m.variables())
 
     def run(self, lines):
         m, s = self.m, self.s

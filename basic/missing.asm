@@ -306,10 +306,6 @@ sw_operand:
                                             ; or DEFTBL_STR for a `$` name or a DEFSTR'd
                                             ; bare one (req_letter already ran)
                 ld      a,(VARTYPE)
-                cp      DEFTBL_STR
-                jr      nz,sw_typed
-                ld      a,1                 ; string: type 1
-sw_typed:
                 ld      (SW_TYPE),a
                 ld      e,a                 ; E = type across the '(' peek
                 ld      a,(hl)
@@ -318,7 +314,7 @@ sw_typed:
                 ; --- scalar: the entry's value field is entry+3 --------------
                 push    hl
                 pop     ix                  ; IX = the cursor; both routines below guard
-                                            ; IX across ary_engine_call
+                                            ; IX across the array lookup
                 ld      a,(SW_MODE)
                 or      a
                 ld      a,e                 ; A = type (both routines want it there)
@@ -507,8 +503,8 @@ lh_adopt:                                   ; HL = the statement cursor
                 or      a
                 sbc     hl,de
                 jr      z,lha_kept          ; the code left VARTAB where it was
-                ld      (ARYTAB),de         ; it moved: no variables, no arrays,
-                call    ary_reset           ;  the $0000 terminator at the new ARYTAB
+                ex      de,hl               ; it moved: no variables, no arrays
+                call    vars_empty
 lha_kept:
                 ld      hl,(VARTAB)
                 dec     hl

@@ -162,6 +162,9 @@ class Machine:
         # it ($8001), so seed it here the same way.
         if "TXTTAB" in self.sym and "TXTBASE" in self.sym:
             self.poke_w(self.sym["TXTTAB"], self.sym["TXTBASE"])
+        # The cold start leaves no FN call running (basic/usr.asm); an unset cell would read as formals.
+        if "FN_FEND" in self.sym and "FN_PAREA" in self.sym:
+            self.mem[self.sym["FN_FEND"]] = self.sym["FN_PAREA"] & 0xFF
         # The disk ROM's block reads copy through P1_BLIT, the page-3 routine its
         # INIT installs (install_p1blit); a test that never runs INIT would call
         # zeroed RAM, so install it here.
@@ -399,6 +402,41 @@ class Machine:
     def poke_w(self, a, v):
         self.mem[a] = v & 0xFF
         self.mem[a + 1] = (v >> 8) & 0xFF
+
+    def variables(self):
+        """Every variable and array as (name, type, sizes, value bytes), read in the image's own layout. An
+        image older than the sub ROM's array engine's removal has it as name, type; string type 1; arrays with
+        their number of dimensions, a length from the start, bounds first dimension first, and a zero end."""
+        s, mem = self.sym, self.mem
+        old = "ary_engine_call" in s
+
+        def word(at):
+            return mem[at] | mem[at + 1] << 8
+
+        a, ary, out = word(0xF6C2), word(0xF6C4), []
+        if old:
+            a = word(s["PRGEND"]) + 2
+        while a < ary:
+            name, t = (bytes(mem[a:a + 2]), mem[a + 2]) if old else (bytes(mem[a + 1:a + 3]), mem[a])
+            t = 3 if t == 1 else t
+            out.append((name, t, (), bytes(mem[a + 3:a + 3 + t])))
+            a += 3 + t
+        while mem[a] if old else a < word(0xF6C6):
+            if old:
+                name, t, n, end = bytes(mem[a:a + 2]), mem[a + 2], mem[a + 3], a + word(a + 4)
+                sizes = tuple(word(a + 6 + 2 * k) + 1 for k in range(n))
+            else:
+                name, t, n, end = bytes(mem[a + 1:a + 3]), mem[a], mem[a + 5], a + 5 + word(a + 3)
+                sizes = tuple(word(a + 6 + 2 * k) for k in reversed(range(n)))
+            out.append((name, 3 if t == 1 else t, sizes, bytes(mem[a + 6 + 2 * n:end])))
+            a = end
+        return out
+
+    def empty_vars(self, at):
+        """No variables and no arrays, the program ending just under `at` (as vars_reset leaves it)."""
+        self.poke_w(self.sym["PRGEND"], at - 2)
+        for c in ("VARTAB", "ARYTAB", "STREND"):
+            self.poke_w(self.sym[c], at)
 
     def seed_spc(self, spc, drv=0):
         """disk.rom: sectors per cluster lives in the drive's DPB (cluster mask +6 = spc - 1), as INIT and a mount

@@ -140,10 +140,9 @@ sub_p0_table:
                                                 ;   DETOKBUF, resident side drains it.
                 jp      sub_int_selftest        ; index 3 (SUBROM_IDX_INTTEST): the interrupt
                                                 ;   self-test (runs EI, checks JIFFY++).
-                jp      ary_engine              ; index 4 (SUBROM_IDX_ARY): the numeric-array
-                                                ;   engine (sub/arrays.asm),
-                                                ;   a pure-RAM leaf. Main stub:
-                                                ;   basic/arrays.asm `ary_engine_call`.
+                ret                             ; index 4: retired (the arrays are main's work,
+                nop                             ;   basic/files.asm)
+                nop
                 jp      strheap_engine          ; index 5 (SUBROM_IDX_STRHEAP): the string
                                                 ;   heap engine (docs/spec-basic-arrays-slice4a-
                                                 ;   string-heap.md §9; heap_alloc + GC compaction),
@@ -286,15 +285,11 @@ tokenise_ei:
 ; with the tokeniser above. Its resident stub is basic/list.asm `detok`.
                 include "detok.asm"
 
-; Index 4 (ary_engine): the numeric-array engine (sub/arrays.asm).
-; Pure-RAM leaf: no BIOS / low-region / main-ROM-resident touch, calls nothing
-; outside this file.
+; The variable search DEF FN uses (sub/arrays.asm).
                 include "arrays.asm"
 
-; Index 5 (strheap_engine): the string heap engine, a sibling pure-RAM leaf sharing
-; this page with the array engine above (docs/spec-basic-arrays-slice4a-string-heap.md;
-; co-resident, so aeng_copy_str/ary_alloc
-; call its heap_alloc/strheap_gc directly, no CALSLT).
+; Index 5 (strheap_engine): the string heap engine, a pure-RAM leaf
+; (docs/spec-basic-arrays-slice4a-string-heap.md).
                 include "strheap.asm"
 
 ; PRINT USING format scanners (index 6/7 = pu_tofield_tenant / pu_tail_tenant):

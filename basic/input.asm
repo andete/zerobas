@@ -4,8 +4,8 @@
 ; input.asm -- console INPUT / LINE INPUT, plus a few unrelated routines that live in
 ; this region: isc_slow, stop_pause and inp_break (the ISCNTC / CKCNTC slow path: a
 ; CTRL-STOP break, or the STOP pause), fat_io_eof / fat_io_seqbyte / din_call (the
-; byte-source crossing into the disk ROM, also used by LOF / LOC), ary_engine_call
-; (the array engine's sub-ROM call), and mul16x16_32.
+; byte-source crossing into the disk ROM, also used by LOF / LOC), ary_new and ary_size
+; (making an array), and mul16x16_32.
 ; The rest of this header describes the INPUT driver.
 ;
 ; The keyboard forms `INPUT ["prompt"{;|,}] var[,var...]` and
@@ -413,31 +413,99 @@ inp_store:                                  ; A = the type (inp_num / inu_got)
 
 msg_extra:      db      "?Extra ignored",0
 
-; --- ary_engine_call: subrom_call to the array tenant (SUBROM_IDX_ARY). ----
-; The caller has already filled ARY_OP/ARY_KEY/ARY_TYPE (and ARY_NIDX/
-; ARY_IDXP, via ary_parse_call) in the param block. Returns when the tenant
-; succeeded; an error it left in ARY_ERR is raised as the ERR number ary_errmap
-; gives it. The sub-ROM absent (never on the merged machine) raises too.
-; Clobbers A,IX -- the caller must guard any live IX (e.g. the text cursor).
-ary_engine_call:
-                ld      ix,SUBROM_ENTRY_BASE_P0 + 3*SUBROM_IDX_ARY
-                call    sc_call             ; tenant call + absent raise
-                ld      a,(ARY_ERR)
+; ary_new: ary_apply's array does not exist (basic/files.asm). Its size first, in 16 bits or Subscript
+; out of range; then the room; then the header. DIM is done; any other use goes on to the element.
+ary_new:
+                push    bc                  ; [the name]
+                ld      ix,2
+                add     ix,sp               ; IX = the last subscript
+                push    ix
+                ld      a,(ARY_NIDX)
+                ld      b,a
+                ld      a,(ARY_TYPE)
+                ld      l,a
+                ld      h,0
+aryn_mul:
+                call    ary_size
+                call    mul16x16_32
+                ld      a,d
+                or      e
+                jp      nz,ary_oor
+                djnz    aryn_mul
+                ld      a,(ARY_NIDX)
+                add     a,a
+                add     a,6                 ; the header
+                ld      c,a                 ; (B = 0)
+                add     hl,bc
+                jp      c,stk_oom
+                ld      b,h
+                ld      c,l
+                ld      hl,(STREND)
+                call    var_room
+                pop     ix
+                ex      (sp),hl             ; [the array]
+                push    bc
+                ld      b,h
+                ld      c,l                 ; BC = the name
+                pop     de                  ; DE = the whole length
+                pop     hl
+                push    hl
+                call    var_head
+                inc     hl
+                inc     hl
+                inc     hl
+                ex      de,hl
+                ld      bc,-5
+                add     hl,bc
+                ex      de,hl
+                ld      (hl),e
+                inc     hl
+                ld      (hl),d
+                inc     hl
+                ld      a,(ARY_NIDX)
+                ld      (hl),a
+                ld      b,a
+aryn_dim:
+                call    ary_size
+                inc     hl
+                ld      (hl),e
+                inc     hl
+                ld      (hl),d
+                djnz    aryn_dim
+                pop     hl
+                ld      a,(ARY_OP)
+                or      a
+                jp      z,ary_elem
+                ld      a,(ARY_NIDX)        ; DIM: drop the subscripts, the name and the type
+                ld      l,a
+                ld      h,0
+                inc     hl
+                inc     hl
+                add     hl,hl
+                add     hl,sp
+                ; the subscripts and the two words under them released
+                ; z80flow: ld-sp 0
+                ld      sp,hl
+                jp      ary_done
+
+; ary_size: IX = a subscript on the stack -> DE = the size to make that dimension, IX on the next one.
+ary_size:
+                ld      de,11
+                ld      a,(ARY_OP)
                 or      a
                 ret     z
-                ld      hl,ary_errmap-1
-                ld      d,0
+                ld      e,(ix+0)
+                ld      d,(ix+1)
+                inc     de
+                inc     ix
+                inc     ix
+                ret
+
     IF BASICINT_PINS
-                jp      aec_map             ; over $6627
                 ds      $6627 - $, $00
 ms_strini_ent:                              ; $6627: STRINI
                 jp      ms_strini
-aec_map:
     ENDIF
-                ld      e,a
-                add     hl,de
-                ld      a,(hl)
-                jp        raise_now
 
 ; --- pop_lhs_and_probe: shared preamble for combine_add/sub/mul/cmp -------
 ; (below): pops the lhs frame push_lhs_frame wrote (basic/float-arith.asm): its

@@ -42,7 +42,7 @@ def run():
     # the heap setup of tests/test_str_engine.py (see its comments)
     m.poke_w(s["PRGEND"], 0x9000)
     m.poke(0x9000, b"\x00\x00")
-    m.poke_w(s["ARYTAB"], 0x9002)
+    m.empty_vars(0x9002)
     m.poke(0x9002, b"\x00\x00")
     m.poke_w(s["POOLSIZE"], 4096)
     m.call("heap_reset")

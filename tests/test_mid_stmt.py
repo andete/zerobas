@@ -58,7 +58,7 @@ def run():
     # this statement triggers walks harmless (empty) RAM instead.
     m.poke_w(s["PRGEND"], 0x9000)
     m.poke(0x9000, b"\x00\x00")
-    m.poke_w(s["ARYTAB"], 0x9002)
+    m.empty_vars(0x9002)
     m.poke(0x9002, b"\x00\x00")
     # Arrays slice-4a (docs/spec-basic-arrays-slice4a-string-heap.md §2/§5):
     # a string VALUE lives in the compacting heap; the STRTAB slot
@@ -88,7 +88,7 @@ def run():
         # base and rewriting the "no arrays" sentinel there (exactly what
         # vars_reset/ary_reset do; mirrors the identical poke in the
         # initial setup above).
-        m.poke_w(s["ARYTAB"], 0x9002)
+        m.empty_vars(0x9002)
         m.poke(0x9002, b"\x00\x00")
 
     def set_var(name, value):

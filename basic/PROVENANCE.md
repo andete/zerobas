@@ -261,6 +261,17 @@ round-trip (`AB`/`AC` distinct) was verified functionally in openMSX.
 | `TKNAME` in-name flag | `$E028` | own choice (free page-3 RAM) | sourced |
 | `VARTAB`/`VAREND` (32 slots × 4 bytes, $E1C0..$E23F) | — | own choice (free page-3 RAM) | sourced |
 
+### §variable area — the table's layout
+
+| Item | Value | Source (allowed) | Status |
+|------|-------|------------------|--------|
+| Entry of a simple variable | type, name0, name1, value | BASIC programs `PEEK`ing their own `VARTAB`..`STREND` on the VG-8020 (`probes/basic/basic_probe_vartab.py`, `evidence/vartab_run.out`) | measured |
+| Entry of an array | type, name0, name1, length (2), number of dimensions, sizes (2 each, last dimension first), elements | as above | measured |
+| No end mark; `ARYTAB` and `STREND` bound the two parts | `$F6C4`, `$F6C6` | as above | measured |
+| `STK_ALLOC_RESERVE` | 110 bytes under SP | the largest `DIM` that fits, by typed BASIC (`evidence/dimedge2_probe.py`, `evidence/autodim_edge_probe.py`) | measured |
+
+The slices below record how the area came to be; where they give another layout, the table above holds.
+
 ### §variable area — arrays slice-4b: numeric scalar relocation (repack build only, docs/spec-basic-arrays-slice4b-scalar-reloc.md)
 
 The fixed `VARTAB`/`VAREND` numeric pool above (Phase 1, unchanged in the

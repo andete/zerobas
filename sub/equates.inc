@@ -45,18 +45,13 @@ SUBROM_IDX_PING         equ     0
 ; trampoline is absent or the tenant left interrupts off).
 ; docs/spec-basic-subrom-trampoline.md.
 ; (SUBROM_IDX_INTTEST: defined in basic/sysvars.inc)
-; index 4 = the array engine tenant (sub/arrays.asm ary_engine): a pure-RAM leaf doing ary_find/ary_alloc/ary_resolve (descriptor walk, offset
-; arithmetic, bound/negative/wrong-ndim checks, DIM allocation) over the ARY_OP..ARY_ERR
-; param block (basic/sysvars.inc ARY_OP..ARY_ERR). Main-ROM stub: basic/arrays.asm `ary_engine_call`.
-; (SUBROM_IDX_ARY: defined in basic/sysvars.inc)
+; index 4 is free.
 ; index 5 = the string heap tenant (sub/strheap.asm strheap_engine;
 ; docs/spec-basic-arrays-slice4a-string-heap.md §9): a pure-RAM leaf doing heap_alloc
 ; (bump allocator on the downward frontier FRETOP) and GC (root enumeration over
 ; STRTAB/array elements/the temp-descriptor stack, then compaction) over the SH_OP..SH_ERR
 ; param block (basic/sysvars.inc). Main-ROM stubs: basic/str-engine.asm `call_strheap`
-; plus one SH_* wrapper per op (op 0, ALLOC, has none). It is also called in-page (no
-; CALSLT) by sub/arrays.asm's aeng_copy_str and by ary_alloc's GC-before-OOM retry,
-; since both are co-resident in the same page-0 image.
+; plus one SH_* wrapper per op (op 0, ALLOC, has none).
 ; (SUBROM_IDX_STRHEAP: defined in basic/sysvars.inc)
 ; index 6/7 = the PRINT USING format scanners (sub/printusing.asm): pu_to_field (emit
 ; leading literals, identify the next field) and pu_emit_tail (emit trailing literals).

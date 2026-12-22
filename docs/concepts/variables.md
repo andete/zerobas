@@ -6,11 +6,11 @@ SPDX-License-Identifier: BSD-2-Clause
 
 # Variables — names, types, arrays, and where they live
 
-> **Status (2026-10-10):** names, type suffixes, the `DEF` type statements,
-> arrays, what clears variables, and the published pointers `VARTAB`, `ARYTAB`
-> and `STREND` agree with the VG-8020 in every measured case. Open: an array
-> that leaves very little memory free is `Out of memory` here (D-DIMRESERVE,
-> TIER 4), and zerobas has less free memory overall (the RAM-usage rung).
+> **Status (2026-12-23):** names, type suffixes, the `DEF` type statements,
+> arrays, what clears variables, the published pointers `VARTAB`, `ARYTAB`
+> and `STREND`, and every byte of the table between them agree with the VG-8020
+> in every measured case, and so does how close to the end of memory a new
+> array may come. Open: zerobas has less free memory overall (the RAM-usage rung).
 > Speed is deliberately left out of these docs until on-par speed is
 > established for every keyword.
 
@@ -28,8 +28,8 @@ every dimension. Simple variables and arrays sit in RAM right after the
 program, simple variables first, and everything is thrown away by `RUN`,
 `NEW`, `CLEAR` and by editing the program.
 
-zerobas behaves like the Philips VG-8020 in all of this; only the byte order
-inside a variable's entry is its own.
+zerobas behaves like the Philips VG-8020 in all of this, down to the bytes of
+each entry.
 
 ## How it works
 
@@ -105,13 +105,13 @@ STREND (&HF6C6) -> free memory ...
                    ... the stack, then the string space, up to the top set by CLEAR
 ```
 
-- **A simple variable takes 3 bytes plus its value**: 11 bytes for a double,
-  6 for a string (its 3-byte descriptor), and in zerobas 5 for an integer and
-  7 for a single. The double and string sizes, and every pointer above, were
-  measured equal to the VG-8020's.
-- **An array takes a header plus its elements**: `DIM B(5)` moves `STREND` by
-  56 bytes on both machines, an 8-byte header and 6 doubles. In zerobas the
-  header is 6 bytes plus 2 per dimension.
+- **A simple variable takes 3 bytes plus its value**: 5 for an integer, 6 for a
+  string (its 3-byte descriptor), 7 for a single and 11 for a double.
+- **An array takes a header of 6 bytes plus 2 per dimension, then its
+  elements**: `DIM B(5)` moves `STREND` by 56 bytes, an 8-byte header and 6
+  doubles.
+- **There is no end mark.** `ARYTAB` ends the simple variables and `STREND` the
+  arrays.
 - **Creating a simple variable moves every array up** by the new entry's size,
   because the arrays sit above the simple variables. An address from
   [`VARPTR`](../keywords/VARPTR.md) is therefore only good until the next new
@@ -122,9 +122,18 @@ STREND (&HF6C6) -> free memory ...
   leaves the new variable behind, at 0. Merely *reading* a variable that does
   not exist creates nothing (D-LETNEWFIRST, 2026-10-19).
 
-The order of the bytes *inside* an entry, and the code that marks a string
-entry, are zerobas's own; `VARPTR` points at the value (or the string
-descriptor) on both machines.
+Inside the entries, on both machines:
+
+| entry | bytes, in order |
+|---|---|
+| simple variable | type, first letter, second character (or 0), value |
+| array | type, first letter, second character (or 0), length (2 bytes, counted from the next byte on), number of dimensions, the size of each dimension (2 bytes each, the **last** dimension first), elements |
+
+The type is the number of bytes in the value: 2 integer, 3 string, 4 single, 8
+double. A dimension's size is its highest subscript plus one. The first
+subscript varies fastest: `A(1,0)` lies right after `A(0,0)`.
+[`VARPTR`](../keywords/VARPTR.md) points at the value, so `PEEK(VARPTR(A)-3)`
+is the type of `A`.
 
 ### What clears variables
 
@@ -171,22 +180,22 @@ Run on the VG-8020 and on zerobas on 2026-10-09; both print exactly this
 
 ## Differences from the reference
 
-- **An array that leaves very little memory free** fits on the VG-8020 a little
-  closer to the end of memory than here, by about 30 bytes, where it was about
-  170 until 2026-10-10 (D-DIMRESERVE, open, TIER 4). zerobas keeps a reserve for
-  its own stack, which goes deeper than the reference's. Joost ruled on
-  2026-10-09: *"yes, we need to match reference there"* ([`DIM`](../keywords/DIM.md)).
 - **Less free memory overall**, so a program that only just fits on the
   VG-8020 can run out here. That is the RAM-usage rung, not yet proven.
 - **The addresses `VARPTR` returns differ**, because the two machines place
   things differently; distances between entries agree.
-- **The string type code inside an entry is 1 here**, where the type table uses
-  3; making them one code is filed as an architecture item that Joost ruled on
-  2026-09-10 stays after TIERS 1–4. A program sees it only by `PEEK`ing in front
-  of a `VARPTR` address, which is not measured on the reference either.
 
 ## What we found, and how
 
+- **The table has the VG-8020's bytes since December 2026.** Before that an entry
+  began with the name, a string's type was 1 and an array kept its highest
+  subscripts, first dimension first. 57 programs that make, use and erase
+  variables print the table with `PEEK` on both machines
+  ([recorded answers](../../evidence/vartab_run.out), `make vartab-acceptance`).
+- **One reserve gives both of the VG-8020's out-of-memory edges.** A new variable
+  or array must end 110 bytes or more below the stack. That one rule puts `DIM`
+  as a statement and an array made in the middle of a nested expression on the
+  reference's edge to the byte ([edges](../../evidence/dimedge2_run.out)).
 - **Variables used to live in a fixed 128-byte pool.** In July 2026 they moved
   into the one block after the program, as on MSX
   ([spec-basic-arrays-slice4b-scalar-reloc.md](../spec-basic-arrays-slice4b-scalar-reloc.md)).
@@ -218,25 +227,20 @@ Run on the VG-8020 and on zerobas on 2026-10-09; both print exactly this
 
 `var_name_key` in [basic/vars.asm](../../basic/vars.asm) reads a name into a
 two-character key and resolves its type from the suffix or `deftbl_lookup`;
-`is_ident_cont` skips spaces inside a name. The store is a sub-ROM tenant,
-[sub/arrays.asm](../../sub/arrays.asm), serving simple variables
-(`aeng_scalar_find`, `aeng_scalar_alloc`) and arrays (`ary_resolve` with the
-auto-`DIM`, `aeng_dim`, `aeng_erase`, `ary_alloc`). Three common cases are
-answered in the main ROM without calling the tenant: reading a simple variable and
-storing to one that already exists, while no `FN` call is running (a formal can
-hide a name only then; [basic/varfind.asm](../../basic/varfind.asm)), and reading or writing an element of
-an existing one-dimensional array with a subscript inside its bound
-(`ary_resolve_fast`, [basic/files.asm](../../basic/files.asm)). Every other case, and
-every error, still goes to the tenant. A new simple variable is
-inserted at `ARYTAB` by moving the array block up, after checking it fits.
+`is_ident_cont` skips spaces inside a name. One search,
+[basic/varwalk.inc](../../basic/varwalk.inc), finds simple variables, arrays and
+the arguments of a running `FN` call, which hide a variable of the same name and
+type. [basic/varfind.asm](../../basic/varfind.asm) holds the callers and `var_room`,
+the one routine that opens a hole in the table or raises `Out of memory`: a new
+simple variable opens it at `ARYTAB`, a new array at `STREND`. A subscript list is
+evaluated by `ary_parse_call` ([basic/arrays.asm](../../basic/arrays.asm)) and turned
+into an element's address by `ary_apply` ([basic/files.asm](../../basic/files.asm)): one
+multiplication per dimension, last dimension first.
 `vars_reset` in [basic/arrays.asm](../../basic/arrays.asm) re-anchors the block
 after `RUN`, `NEW`, `CLEAR`, `MAXFILES` and a program edit and writes `VARTAB`;
 `STREND` is written wherever the array block's end moves; `clear_vars` resets
 the type table, which `ex_deftype` ([basic/usr.asm](../../basic/usr.asm)) and
-[sub/deftype.asm](../../sub/deftype.asm) fill. The design is in
-[docs/archive/spec-basic-arrays.md](../archive/spec-basic-arrays.md) and its slice specs; the
-header comment of `basic/vars.asm` still describes an earlier state, and this
-page is current where they disagree.
+[sub/deftype.asm](../../sub/deftype.asm) fill.
 
 ## Related pages
 
@@ -255,6 +259,7 @@ page is current where they disagree.
 
 - `make float-acceptance` — typed variables, suffixes, store conversion and the
   `DEF` type rules.
+- `make vartab-acceptance` — every byte of the table, for 57 programs.
 - `make array-acceptance` — arrays, auto-`DIM`, `ERASE`, `VARPTR` of elements,
   and a program edit clearing simple variables.
 - `make arrdim-acceptance` — the array size limit and the number of dimensions.

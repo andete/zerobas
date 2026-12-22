@@ -51,7 +51,7 @@
 ; tenants calling main's low region). So `var_name_key`, `is_ident_cont` and
 ; `deftbl_lookup` are cloned below, as sub/deftype.asm clones `skip_spaces`. The
 ; rest is co-resident in sub page 0: `skip_spaces` (readdata.asm), `is_letter`
-; + `upcase` (sub.asm / tkfloat.asm) and `scv_find` (arrays.asm), one page-local
+; + `upcase` (sub.asm / tkfloat.asm) and `scalar_find` (arrays.asm), one page-local
 ; `call` away, which makes the definition lookup free.
 ;
 ; Clean-room: original code. The DEF FN / FN semantics implemented here are this
@@ -101,7 +101,7 @@ dfn_start:
                                             ; (`%` gives 2, `!` gives 2.5)
                 set     7,b                 ; the FN namespace: a key no ordinary
                                             ; name can produce, so no new table
-                call    scv_find            ; the definition lives in the ordinary
+                call    scalar_find         ; the definition lives in the ordinary
                 jp      nc,dfn_err18        ; variable chain
                 inc     hl
                 inc     hl
@@ -156,7 +156,7 @@ dfn_formal:
 ; a string formal is where that answer disagrees with FN_TYP.
 ; Two passes (docs/spec-deffn-alias.md §7): no slot of the callee is opened
 ; while an actual is still to be read. Each value is parked -- main pushes
-; [name0][name1][type][value:8] on its own stack (fn_st) -- and dfn_body binds
+; [type][name0][name1][value:8] on its own stack (fn_st) -- and dfn_body binds
 ; them all once the list closes, so `FNA(5,P)` reads the caller's P.
 dfn_actual:                                 ; B = $81/$82
                 ld      a,(FN_TYP)
@@ -296,42 +296,44 @@ dfn_body:
                 add     hl,de               ; HL = entry 0
 dfn_bd_lp:
                 push    hl                  ; [entry]
-                ld      b,(hl)              ; name0
+                ld      a,(hl)              ; the type
                 inc     hl
-                ld      c,(hl)              ; name1
+                ld      b,(hl)
                 inc     hl
-                ld      a,(hl)              ; the header type (1 = a string)
-                call    fn_shadow_find      ; CF: HL = the slot / NC: HL = the frame's
-                jr      c,dfn_bd_hit        ; end; A = the type either way
+                ld      c,(hl)              ; BC = the name
+                call    fn_find             ; CF: HL = the slot / NC: HL = the frame's end
+                jr      c,dfn_bd_hit
+                ld      a,(ARY_TYPE)
+                ld      (hl),a              ; a new slot, laid out as a variable
+                add     a,3
+                add     a,l
+                ld      (FN_FEND),a         ; the frame grows by this slot
+                inc     hl
                 ld      (hl),b
                 inc     hl
                 ld      (hl),c
                 inc     hl
-                ld      (hl),a              ; a new slot, a scalar entry verbatim
-                ld      a,l
-                add     a,FN_SLOTSZ-2       ; HL is at slot+2
-                ld      (FN_FEND),a         ; the frame grows by this slot
                 jr      dfn_bd_val
 dfn_bd_hit:
                 inc     hl
-                inc     hl                  ; HL = slot+2
+                inc     hl
+                inc     hl
 dfn_bd_val:
-                ld      a,(hl)              ; A = the type (the entry's own, too)
-                inc     hl                  ; HL = the slot's value field
                 ex      de,hl               ; DE = where the value goes
                 pop     hl
                 push    hl                  ; [entry]
+                ld      c,(hl)
+                ld      b,0                 ; BC = the value's size
                 inc     hl
                 inc     hl
                 inc     hl                  ; HL = the entry's value
-                ld      bc,8
-                dec     a
-                jr      nz,dfn_bd_copy      ; numeric: the coerced bytes, verbatim
+                ld      a,c
+                cp      3
+                jr      nz,dfn_bd_copy      ; a number: the coerced bytes
                 ld      a,(hl)
                 inc     hl
                 ld      h,(hl)
                 ld      l,a                 ; HL = the parked temp descriptor
-                ld      c,3
                 ldir                        ; its [len][ptr] is the slot's now
                 dec     hl
                 dec     hl
@@ -461,7 +463,7 @@ dfn_deftbl:
 ; A call saves the live FN_BASE prefix as a frame in the pool, which descends
 ; from `CTLTOP` = `strheap_varceil()` (the reference's published `STKTOP`), is
 ; sized by `CLEAR`, and refuses on collision with the variable region at
-; `CTLLIM`. ERR 7 comes from the pool's own collision (`DEF FNA(X)=FNA(X)` is
+; `STREND`. ERR 7 comes from the pool's own collision (`DEF FNA(X)=FNA(X)` is
 ; Out of memory on both references). A frame must be in the pool because
 ; `strheap_gc`'s `sg_walk_fnframe` walks only the live frame [FN_PAREA, FN_FEND):
 ; a block under `SP` is invisible to it, so during a nested call an outer string
@@ -475,14 +477,14 @@ dfn_deftbl:
 ; One past the frame IS the `CSP` the call started with, so the restore needs no
 ; second cell and the abort unwind walks the chain to the outermost frame.
 ;
-; Clean-room: original code; `CSP`/`CTLLIM`/`CTLTOP` are this project's own pool
+; Clean-room: original code; `CSP`/`STREND`/`CTLTOP` are this project's own pool
 ; (docs/control-stack.md §1), the FN frame is its own design. No
 ; reference-ROM disassembly.
 
 ; --- fnf_save: allocate a frame and copy the live prefix into it ------------
 ; The allocation is `ctl_alloc`'s arithmetic done here, because main's low region
 ; is unreachable from a page-0 tenant: refuse if `CSP` would wrap, the base
-; would fall below `CTLLIM`, or fewer than `CTL_STACK_MARGIN` bytes would be left
+; would fall below `STREND`, or fewer than `CTL_STACK_MARGIN` bytes would be left
 ; above the floor. Out: FN_FST = 0 saved / 1 pool full (main raises 7).
 ;
 ; It is `ctl_reloc`'s contract too. The machine stack is based at the frontier
@@ -511,9 +513,9 @@ fnf_save:
                 or      a
                 sbc     hl,bc               ; HL = base = CSP - (size + 4)
                 jr      c,fnf_full          ; CSP wrapped: the pool is not live
-                ld      de,(CTLLIM)
+                ld      de,(STREND)
                 or      a
-                sbc     hl,de               ; HL = base - CTLLIM
+                sbc     hl,de               ; HL = base - STREND
                 jr      c,fnf_full          ; base below the floor: collided
                 add     hl,de               ; HL = base again
                 ; The reserve is tested where `SP` would land, not at the

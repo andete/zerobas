@@ -76,7 +76,7 @@ tgt_store_desc:                             ; RVDESC already filled
                 jr      nz,tsr_put          ; an array element: DE = its descriptor
                 ; The scalar's slot through var_alloc_or_find (type 1, the `$`
                 ; unifier): HL = the entry; no room raises Out of memory.
-                ld      a,1
+                ld      a,DEFTBL_STR
                 call    var_alloc_or_find
                 ld      de,3
                 add     hl,de

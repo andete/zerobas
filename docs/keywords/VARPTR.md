@@ -35,6 +35,10 @@ VARPTR(#<channel number>)
 - **A numeric variable or element:** the address of its value bytes. Array
   elements are 8 bytes apart for the default (double precision) type, so
   `VARPTR(Z(1))-VARPTR(Z(0))` is 8.
+- **The type is 3 bytes in front of a simple variable's value**:
+  `PEEK(VARPTR(A)-3)` is 2 for an integer, 3 for a string, 4 for a single and
+  8 for a double, and the two characters of the name follow it
+  ([variables](../concepts/variables.md#where-variables-live)).
 - **A string:** the address of its 3-byte descriptor — length, then a
   pointer to the characters. `PEEK(VARPTR(S$(0)))` is the string's length.
 - **The address is a snapshot.** Simple variables are stored before arrays,

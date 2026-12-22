@@ -80,7 +80,7 @@ def run():
     # run_prog_cap's `mm`, calls new_prog for real and needs no such seed.)
     m.poke_w(s["PRGEND"], 0x9000)
     m.poke(0x9000, b"\x00\x00")
-    m.poke_w(s["ARYTAB"], 0x9002)
+    m.empty_vars(0x9002)
     m.poke(0x9002, b"\x00\x00")
     # Arrays slice-4a (docs/spec-basic-arrays-slice4a-string-heap.md §2/§5): a
     # string VALUE lives in the compacting heap; a descriptor is
@@ -118,7 +118,7 @@ def run():
         # (STRTAB is gone) -- re-anchor ARYTAB to the scalar-region base
         # and rewrite the "no arrays" sentinel there (mirrors the initial
         # setup's ARYTAB poke above; the vars_reset/ary_reset equivalent).
-        m.poke_w(s["ARYTAB"], 0x9002)
+        m.empty_vars(0x9002)
         m.poke(0x9002, b"\x00\x00")
 
     def set_var(name, value):
@@ -316,8 +316,7 @@ def run():
         # below every private cell: $F000 sat in a 174-byte hole until D-WSZERO slice
         # 5 packed the workspace (2026-10-14) and the pool then grew over live cells.
         # TXTMAX_NODISK is the diskless program-RAM top, under every private cell.
-        mm.trap("ctl_reset", lambda mm: (mm.poke_w(mm.sym["CSP"], mm.sym["TXTMAX_NODISK"]),
-                                           mm.poke_w(mm.sym["CTLLIM"], 0x8000)))
+        mm.trap("ctl_reset", lambda mm: mm.poke_w(mm.sym["CSP"], mm.sym["TXTMAX_NODISK"]))
         mm.call("run_prog")
         return mm, bytes(out)
 

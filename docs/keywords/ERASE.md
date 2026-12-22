@@ -166,9 +166,9 @@ The one rung not yet proven is **RAM usage**.
 
 ## Where it lives
 
-`ex_erase` in [basic/arrays.asm](../../basic/arrays.asm) reads the names; the
-array engine's `aeng_erase` in [sub/arrays.asm](../../sub/arrays.asm) finds
-the array and closes the gap it leaves.
+`ex_erase` in [basic/arrays.asm](../../basic/arrays.asm) reads the names;
+`ary_erase` in [basic/vars.asm](../../basic/vars.asm) finds the array and closes
+the gap it leaves.
 
 ## Related concepts
 

@@ -36,12 +36,13 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 
 - [ ] **D-DOSSHAREISR — Could zerobas-dos use the disk ROM's $0038 handler instead of its own?** -> [D-DOSSHAREISR](todo/open/D-DOSSHAREISR.md) <!-- item:open/D-DOSSHAREISR -->
 
-### TIER 4 (8)
+### TIER 4 (9)
 
 - [ ] **D-STRTOP — A string's text lies one byte lower than on the VG-8020** -> [D-STRTOP](todo/open/D-STRTOP.md) <!-- item:open/D-STRTOP -->
 - [ ] **Compare RAM usage against the reference, cell by cell, over the whole RAM map** -> [X-COMPARE-RAM-USAGE-AGAINST-THE-REFERENCE](todo/open/X-COMPARE-RAM-USAGE-AGAINST-THE-REFERENCE.md) <!-- item:open/X-COMPARE-RAM-USAGE-AGAINST-THE-REFERENCE -->
 - [ ] **D-BOOTCELLS — After power-on, FRETOP and about 20 more system cells differ from the VG-8020's** -> [D-BOOTCELLS](todo/open/D-BOOTCELLS.md) <!-- item:open/D-BOOTCELLS -->
-- [ ] **D-OWNCELLS — zerobas keeps 29 bytes of its state in bytes MSX1 leaves undefined; references read 0** -> [D-OWNCELLS](todo/open/D-OWNCELLS.md) <!-- item:open/D-OWNCELLS -->
+- [ ] **D-OWNCELLS — zerobas keeps 27 bytes of its state in bytes MSX1 leaves undefined; references read 0** -> [D-OWNCELLS](todo/open/D-OWNCELLS.md) <!-- item:open/D-OWNCELLS -->
+- [ ] **D-SWEEPCTL — `make sysvarsweep` stops at its own control: it watches a cell that is not there any more** -> [D-SWEEPCTL](todo/open/D-SWEEPCTL.md) <!-- item:open/D-SWEEPCTL -->
 - [ ] **D-RAMATLAS — A generated, measured atlas of high RAM ($D000-$FFFF): who claims and writes each range** -> [D-RAMATLAS](todo/open/D-RAMATLAS.md) <!-- item:open/D-RAMATLAS -->
 - [ ] **D-STRPTRDAC — The reference keeps the current string result at DAC+2; zerobas keeps STRPTR apart** -> [D-STRPTRDAC](todo/open/D-STRPTRDAC.md) <!-- item:open/D-STRPTRDAC -->
 - [ ] **D-FILECELLS — Disk BASIC's file statements keep their per-call state in other cells than both references** -> [D-FILECELLS](todo/open/D-FILECELLS.md) <!-- item:open/D-FILECELLS -->
@@ -58,7 +59,7 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [ ] **D-LOOPPROF — Where a plain statement's time goes: five measured levers** -> [D-LOOPPROF](todo/open/D-LOOPPROF.md) <!-- item:open/D-LOOPPROF -->
 - [ ] **D-GOSUBT5 — GOSUB's keyword-alone time regressed from 0.78x to 1.1x the VG-8020's** -> [D-GOSUBT5](todo/open/D-GOSUBT5.md) <!-- item:open/D-GOSUBT5 -->
 
-### TIER 6 (90)
+### TIER 6 (89)
 
 - [ ] **D-DATEDEL — DEL in the boot date prompt: C-BIOS's INLIN deletes where the references' does not** -> [D-DATEDEL](todo/open/D-DATEDEL.md) <!-- item:open/D-DATEDEL -->
 - [ ] **D-LPTFIELD — FIELD on a file opened to LPT: raises 61 (Bad file mode); the reference 5** -> [D-LPTFIELD](todo/open/D-LPTFIELD.md) <!-- item:open/D-LPTFIELD -->
@@ -101,7 +102,6 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [ ] **D-DELNOLINE — Deleting a nonexistent line after a STOP says `in 10`; the next CONT reruns the STOP** -> [D-DELNOLINE](todo/open/D-DELNOLINE.md) <!-- item:open/D-DELNOLINE -->
 - [ ] **D-RUNCONT — RUN to a missing line keeps the CONT point here; the VG-8020 drops it first** -> [D-RUNCONT](todo/open/D-RUNCONT.md) <!-- item:open/D-RUNCONT -->
 - [ ] **D-ONERRVAR — ON ERROR GOTO A is ON ERROR GOTO 0 on the VG-8020; zerobas says syntax error** -> [D-ONERRVAR](todo/open/D-ONERRVAR.md) <!-- item:open/D-ONERRVAR -->
-- [ ] **D-VARLAYOUT — Variable entry layout: [name][type][value] here, [type][name][value] on the VG-8020** -> [D-VARLAYOUT](todo/open/D-VARLAYOUT.md) <!-- item:open/D-VARLAYOUT -->
 - [ ] **D-VALEXP — VAL's exponent at its 8-bit edges: VG-8020 wraps past 255 digits, zerobas overflows** -> [D-VALEXP](todo/open/D-VALEXP.md) <!-- item:open/D-VALEXP -->
 - [ ] **D-VCBLAYOUT — PLAY's voice-block bytes: zerobas's own layout, not the reference's** -> [D-VCBLAYOUT](todo/open/D-VCBLAYOUT.md) <!-- item:open/D-VCBLAYOUT -->
 - [ ] **D-INITIORACE — A frame interrupt pending at INITIO's entry plays a stale queued note on references** -> [D-INITIORACE](todo/open/D-INITIORACE.md) <!-- item:open/D-INITIORACE -->
@@ -214,8 +214,9 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [ ] **Standing budget: spend up to 20 B of main page 1 on a measured divergence without asking** -> [X-STANDING-BUDGET-JOOST-2026-09-09](todo/open/X-STANDING-BUDGET-JOOST-2026-09-09.md) <!-- item:open/X-STANDING-BUDGET-JOOST-2026-09-09 -->
 - [ ] **The negative-EXP deviation is wider than §12.9 recorded, and it is deliberate** -> [X-THE-NEGATIVE-EXP-DEVIATION-IS-WIDER](todo/open/X-THE-NEGATIVE-EXP-DEVIATION-IS-WIDER.md) <!-- item:open/X-THE-NEGATIVE-EXP-DEVIATION-IS-WIDER -->
 
-## Done (250)
+## Done (251)
 
+- [x] **D-VARLAYOUT — Variable entry layout: [name][type][value] here, [type][name][value] on the VG-8020** -> [D-VARLAYOUT](todo/done/D-VARLAYOUT.md) <!-- item:done/D-VARLAYOUT -->
 - [x] **D-CSNGOVERUSR — `USR(CSNG(9.999995D62))` runs USR before error 6 here; the VG-8020 never reaches it** -> [D-CSNGOVERUSR](todo/done/D-CSNGOVERUSR.md) <!-- item:done/D-CSNGOVERUSR -->
 - [x] **D-DEFERRSTUDY — Study: deferred errors vs raising at detection; code that exists only for deferral** -> [D-DEFERRSTUDY](todo/done/D-DEFERRSTUDY.md) <!-- item:done/D-DEFERRSTUDY -->
 - [x] **D-DRVRANGE — A drive number past B: DSKIO / DSKCHG and ALLOC answer for drive A; the references refuse** -> [D-DRVRANGE](todo/done/D-DRVRANGE.md) <!-- item:done/D-DRVRANGE -->

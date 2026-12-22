@@ -13,9 +13,7 @@ SPDX-License-Identifier: BSD-2-Clause
 > (2026-11-25, 19 more cases); not yet re-reviewed ([the keyword plan](spec-plan.md)).
 >
 > **Status (2026-10-10):** level 3 — happy path ✓ · reasonable time ✓ · common
-> errors ✓ · RAM usage not yet proven · every error ✓. One recorded
-> difference: how close to the end of free memory an array may reach (below),
-> now about 30 bytes where it was about 170.
+> errors ✓ · RAM usage not yet proven · every error ✓. No recorded difference.
 > Speed is deliberately left out of these docs until on-par speed is
 > established for every keyword.
 
@@ -182,29 +180,13 @@ probe. Run file [`evidence/KDM_run1.out`](../../evidence/KDM_run1.out) (JSON, 20
 
 ## Differences from the reference
 
-**An array that leaves very little memory free fits on the VG-8020 and is
-`Out of memory` here** (D-DIMRESERVE, open, a TIER 4 item). Size it with
-`X=INT((FRE(0)-K)/8):DIM A(X)`: the VG-8020 accepts the `DIM` down to `K` = 110,
-and zerobas down to `K` = 140 ([gate](../../probes/basic/basic_probe_dimedge.py)).
-Until 2026-10-10 zerobas refused below `K` = 280, because it kept a fixed
-256-byte reserve for its own stack ([readings](../../evidence/dimedge_run.out)).
-Joost ruled on 2026-10-09: *"yes, we need to match reference there"*. Three
-steps on 2026-10-10 did most of it. The expression evaluator was reworked, so a
-simple statement needs 101 bytes of stack instead of 147 (the VG-8020: 79,
-[after](../../evidence/stackhwref_after_s2.out)). Then the reserve was cut to
-116 bytes, the deepest stack zerobas reaches without its expression check (92
-bytes, in the line editor), plus room to spare
-([statements](../../evidence/lowpoint_disk2.out),
-[editor](../../evidence/lowpoint_dm.out)). The last 30 bytes are that
-deeper stack.
-
-Both machines behave alike just past the edge: the `DIM` fits, and the next
-statement may itself be `Out of memory`, because a formula needs a little stack
-too. The VG-8020 runs a simple `PRINT` again from about `K` = 126, zerobas from
-about 192: zerobas's formula check keeps more in hand
-([VG-8020](../../evidence/dimedge_ref_fine.out),
-[zerobas](../../evidence/edgesafe_run.out)). That check was also tested at
-this edge: no statement wrote into the array.
+**None in how close to the end of memory an array may come.** Size it with
+`X=INT((FRE(0)-K)/8):DIM A(X)`: both machines accept the `DIM` down to `K` = 109
+and refuse at 108 ([gate](../../probes/basic/basic_probe_dimedge.py)), and with 2-byte
+elements they agree to the byte ([readings](../../evidence/dimedge2_run.out)). Just past the
+edge the `DIM` fits and the next statement may itself be `Out of memory`,
+because a formula needs a little stack too; the gate holds two such statements
+to the VG-8020's edge as well.
 
 More generally, zerobas has less free memory than the VG-8020, so an array that
 only just fits there can be `Out of memory` here. That is part of the **RAM
@@ -247,6 +229,8 @@ usage** rung, which is not yet proven.
   [`edgesafe_probe.py`](../../evidence/edgesafe_probe.py)). With the reserve cut
   to 16 bytes, the second probe saw the stack write into the array, so it can
   tell ([knife](../../evidence/edgesafe_knife.out)).
+- **The reserve became the VG-8020's own** (December 2026): 110 bytes under the
+  stack for every new variable and array, one rule in place of two.
 - **A large `DIM` held the frame interrupt off** (fixed 2026-10-29,
   D-LATEINT). Clearing a new array, and moving the arrays up when a new
   variable appears after them, ran with the interrupt off: over 10 ms
@@ -256,9 +240,9 @@ usage** rung, which is not yet proven.
 ## Where it lives
 
 - `ex_dim` in [basic/arrays.asm](../../basic/arrays.asm) reads the names and
-  bounds; the array engine itself runs from the sub ROM —
-  `aeng_dim` and `ary_alloc` in [sub/arrays.asm](../../sub/arrays.asm), which
-  makes the size check before allocating.
+  `ary_parse_call` the bounds; `ary_apply` ([basic/files.asm](../../basic/files.asm))
+  finds the array or has `ary_new` ([basic/input.asm](../../basic/input.asm)) make it,
+  and `var_room` ([basic/varfind.asm](../../basic/varfind.asm)) checks the memory left.
 - The evaluator's stack check is `stk_guard` in
   [basic/expr.asm](../../basic/expr.asm).
 - The design record is [docs/archive/spec-basic-arrays.md](../archive/spec-basic-arrays.md).

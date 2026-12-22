@@ -77,3 +77,13 @@
         - One "make room": open a hole of n bytes at an address, or raise Out of memory. A scalar opens it at ARYTAB, an array at STREND.
         - STREND is already stored: nothing walks the arrays to find their end (strheap_aryend, 6 callers).
         - Gate to make: the table's bytes for a set of programs against the VG-8020's recorded ones.
+      ✅ **STEP 3, built 2026-12-23**: the VG-8020's table, byte for byte.
+        - *Find*: one search ([`basic/varwalk.inc`](../../basic/varwalk.inc)) for simple variables, arrays and FN arguments, assembled in both ROMs.
+        - *Make room*: one routine (`var_room`), one reserve of 110 bytes under the stack. It gives both of the VG-8020's edges to the byte:
+          `DIM` as a statement and an array made inside 0 / 5 / 15 / 30 parentheses.
+        - *Use an element*: `place = place * size + subscript`, for LET, READ, NEXT, VARPTR and PLAY alike.
+        - Gone: the array engine in the sub-ROM and its parameter block, the fast path beside it, the end marker, the stored copy of STREND.
+        - Room: sub-ROM page 0 free 734 -> 2004 B, the low region 98 -> 191 B, main page 1's pads 655 -> 600 B.
+        - Gate: `make vartab-acceptance`, 57 programs against the VG-8020's recorded table;
+          [`tests/test_arrays.py`](../../tests/test_arrays.py), random sequences against a model in Python.
+      ➡️ **NEXT: STEP 4, one evaluator.**

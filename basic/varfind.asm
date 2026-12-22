@@ -1,80 +1,145 @@
 ; Copyright (c) 2026 Joost Yervante Damad
 ; SPDX-License-Identifier: BSD-2-Clause
 ;
-; varfind.asm -- var_find_typed's fast walk, var_alloc_or_find, and getypr (the
-; published BIOS GETYPR entry). The contract is the one in
-; basic/vars.asm's header: BC = key (name0, name1), A = type -> CF set + HL = the
-; entry, CF clear = not found (HL undefined). Clobbers A, D, E, H, L.
+; varfind.asm -- finding and making variables, and getypr (the published BIOS GETYPR entry).
 ; LAST in the low region, after every low-region pin (basic/main.asm), so no label moves.
-; CLEAN-ROOM: own-design (basic/PROVENANCE.md) -- a read-only copy of zerobas's own
-; scalar-chain walk (sub/arrays.asm scv_find); no reference byte read.
+;
+; The variables lie between VARTAB and ARYTAB, the arrays between ARYTAB and STREND, and everything from
+; STREND up to the machine stack is free. There is no end marker. See docs/concepts/variables.md.
+; CLEAN-ROOM: own-design (basic/PROVENANCE.md); the layout is measured by PEEKing a variable table
+; (evidence/vartab_run.out).
 
-; The walk runs here when no FN call is live: a scalar read through the sub ROM cost a ~370 T
-; walk plus ~1500 T of crossing, three of them in `GOSUB 100` / `H(M)=H(M)+1:RETURN`
-; (evidence/trapcost_prof4.out). Read-only, so the copy cannot disagree with the tenant's:
-; same region [PRGEND+2, ARYTAB), same key (name0, name1, type), stride 3 + elsize_from_type
-; (a string's is 3). While an FN call is live (FN_FEND past FN_PAREA's low byte,
-; fn_shadow_find's own fast test) a formal may shadow the name, so that case takes the tenant.
+; --- var_find_typed: BC = the name, A = the type (2 / 3 / 4 / 8) -------------
+; out: CF and HL = the entry, or no carry: there is none. Never makes one: reading an unset variable
+; must not create it. A formal of the running FN call hides the variable of the same name and type.
+; (ARY_TYPE) = the type afterwards. Keeps BC, IX. Clobbers A, DE, HL.
 var_find_typed:
-                ld      d,a                 ; D = the type
+                ld      (ARY_TYPE),a
+                ld      hl,FN_PAREA
                 ld      a,(FN_FEND)
-                cp      low FN_PAREA
-                ld      a,d
-                jp      nz,vft_engine       ; an FN call is live: the tenant (vars.asm)
-                ld      hl,(PRGEND)
-                inc     hl
-                inc     hl                  ; HL = the scalar region's base
-vft_lp:
-                ld      a,(ARYTAB+1)
-                cp      h
-                jr      nz,vft_go
-                ld      a,(ARYTAB)
-                cp      l
-                ret     z                   ; HL == ARYTAB: not found, CF clear
-vft_go:
-                ld      a,(hl)              ; name0
-                inc     hl
-                cp      b
-                ld      a,(hl)              ; name1 (`ld` keeps the flags)
-                inc     hl
-                ld      e,(hl)              ; type
-                jr      nz,vft_skip
-                cp      c
-                jr      nz,vft_skip
-                ld      a,e
-                cp      d
-                jr      nz,vft_skip
-                dec     hl
-                dec     hl                  ; HL = the entry
-                scf
-                ret
-vft_skip:
-                ld      a,e
-                cp      1
-                jr      nz,vft_num
-                ld      a,3                 ; a string's [len][ptr]
-vft_num:
-                inc     a                   ; HL is at +2: elsize + 1 more
-                add     a,l
-                ld      l,a
-                jr      nc,vft_lp
-                inc     h
-                jr      vft_lp
+                ld      e,a
+                ld      d,h                 ; the area never crosses a page
+                call    vt_find             ; empty when no FN call is running
+                ret     c
+                ld      hl,(VARTAB)
+                ld      de,(ARYTAB)
+                include "basic/varwalk.inc"
 
-; Round 3: var_alloc_or_find (contract in basic/vars.asm) asks the walk above first. An entry that
-; exists is what op 5 (aeng_scalar_alloc -> scv_alloc -> scv_find, sub/arrays.asm) returns too,
-; shadow included, since the walk hands a live FN call to the same scv_find; only a miss
-; pays the tenant's find-or-insert. `A=I+7` is stored through the sub ROM once per pass.
+; --- var_alloc_or_find: the same, but a missing variable is made, with the value 0 ---
+; out: CF and HL = the entry. No room raises Out of memory with nothing changed.
+; Keeps BC, IX. Clobbers A, DE, HL.
+; Evidence: evidence/edges_rank.py.
 var_alloc_or_find:
-                push    af                  ; the type, for the tenant on a miss
-                call    var_find_typed      ; BC kept; CF + HL = the entry
-                jr      nc,vaof_miss
-                pop     af
+                call    var_find_typed
+                ret     c
+                push    bc
+                ld      a,(ARY_TYPE)
+                add     a,3
+                ld      c,a
+                ld      b,0
+                ld      hl,(ARYTAB)
+                call    var_room            ; the arrays move up
+                push    hl
+                add     hl,bc
+                ld      (ARYTAB),hl
+                pop     hl
+                pop     bc
+; var_head: HL = an entry, BC = the name, (ARY_TYPE) = the type -> written. CF set; HL, BC, DE kept.
+var_head:
+                ld      a,(ARY_TYPE)
+                ld      (hl),a
+                inc     hl
+                ld      (hl),b
+                inc     hl
+                ld      (hl),c
+                dec     hl
+                dec     hl
                 scf
                 ret
-vaof_miss:
-                pop     af
-                jp      vaof_engine
+
+; --- var_room: open BC bytes (at least 2) at HL, between VARTAB and STREND ---
+; Everything from HL up to STREND moves up and the opening is filled with zeros. HL and BC are kept.
+; The end must stay STK_ALLOC_RESERVE below the machine stack, or Out of memory is raised with nothing
+; changed. Interrupts stay on.
+var_room:
+                push    bc
+                push    hl
+                ld      hl,(STREND)
+                add     hl,bc
+                jp      c,low_oom
+                ex      de,hl               ; DE = the new end
+                ld      hl,-STK_ALLOC_RESERVE
+                add     hl,sp
+                rst     $20
+                jp      c,low_oom
+                ld      hl,(STREND)
+                ld      (STREND),de
+                pop     bc
+                push    bc                  ; BC = the opening
+                push    hl
+                or      a
+                sbc     hl,bc
+                ld      b,h
+                ld      c,l                 ; BC = the bytes to move
+                pop     hl
+                ld      a,b
+                or      c
+                jr      z,vr_zero
+                dec     hl
+                dec     de
+                lddr
+vr_zero:
+                pop     hl
+                pop     bc
+                push    hl
+                push    bc
+                ld      d,h
+                ld      e,l
+                inc     de
+                ld      (hl),0
+                dec     bc
+                ldir
+                pop     bc
+                pop     hl
+                ret
+
+; ary_find: BC = the name, A = the type -> CF and HL = the array, or no carry: there is none.
+; (ARY_TYPE) = the type. Keeps BC, IX. Clobbers A, DE, HL. PLAY's `=A(i);` uses it from the sub ROM too.
+ary_find:
+                ld      (ARY_TYPE),a
+                ld      hl,(ARYTAB)
+aryf_lp:
+                ld      de,(STREND)
+                rst     $20
+                ret     nc
+                ld      a,(ARY_TYPE)
+                cp      (hl)
+                inc     hl                  ; (keeps the flags)
+                jr      nz,aryf_next
+                ld      a,(hl)
+                cp      b
+                jr      nz,aryf_next
+                inc     hl
+                ld      a,(hl)
+                dec     hl
+                cp      c
+                jr      nz,aryf_next
+                dec     hl
+                scf
+                ret
+aryf_next:                                  ; HL = the array + 1
+                inc     hl
+                inc     hl
+                call    ary_after
+                jr      aryf_lp
+; ary_after: HL = an array's length field -> HL = the first byte after that array. Clobbers DE.
+ary_after:
+                ld      e,(hl)
+                inc     hl
+                ld      d,(hl)
+                inc     hl
+                add     hl,de
+                ret
 
 ; getypr -- RST 28h, the published MSX BIOS GETYPR: the type of the value in DAC (VALTYP,
 ; $F663 = FACTYP) in the FLAGS: integer M, string Z, single PO, double NC. Measured on the VG-8020 and CF-3300

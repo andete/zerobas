@@ -502,7 +502,6 @@ class Runner:
     def _seed_pool(self, m):
         for cell in ("CTLTOP", "CSP", "GSP", "FSP", "TSP"):
             m.poke_w(m.addr(cell), POOL_TOP)
-        m.poke_w(m.addr("CTLLIM"), POOL_FLOOR)
         # D-BOOTCELLS: the trapped sh_ctl_reset also PUBLISHES STKTOP (the string pool's
         # floor), which heap_reset reads -- model it, or the pool sits at 0 on this image.
         if "heap_cells" in m.sym:
@@ -521,23 +520,13 @@ class Runner:
         the old image's was all zeros. So a single / double whose exponent byte is 0 --
         in FAC and in each scalar variable -- is compared as a clean zero."""
         s, mem = self.s, self.m.mem
-        lo, hi = self.w(VARTAB), self.w(STREND)
         fac = bytes(mem[s["FAC"]:s["FAC"] + 8])
         if mem[s["FACTYP"]] in (4, 8) and fac[0] == 0:
             fac = bytes(8)
-        region = bytearray(mem[lo:hi]) if lo <= hi else None
-        if region is not None:
-            # scalar entries are [name0 A-Z][name1][type][value]; the region can start on
-            # bytes before the first entry and hold an earlier program's past ARYTAB, so the
-            # entries are found by that shape over all of it (the same on both images)
-            end = len(region)
-            for k in range(0, max(0, end - 3)):
-                ty = region[k + 2]
-                if 0x41 <= region[k] <= 0x5A and ty in (4, 8) and region[k + 3] == 0 \
-                        and k + 3 + ty <= end:
-                    region[k + 4:k + 3 + ty] = bytes(ty - 1)
+        table = [(n, t, z, bytes(t) if t in (4, 8) and not z and v[0] == 0 else v)
+                 for n, t, z, v in self.m.variables()]
         return (self.w(s["CURLINE"]), self.w(s["CSP"]), mem[s["FACTYP"]],
-                fac, bytes(region) if region is not None else b"?")
+                fac, table)
 
     def run(self, lines):
         m, s = self.m, self.s

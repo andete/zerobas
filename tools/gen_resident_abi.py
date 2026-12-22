@@ -75,6 +75,10 @@ REQUIRED_SUB = [
     # The sub ROM's page-0 interrupt handler (sub/sub.asm sub_isr) reaches the
     # real ISR through CLPRIM at this main page-0 helper (basic/island-0b18.asm).
     "sub_isr_main",
+    # PLAY looks up the variables its strings name (`=A;`, `=A(1);`, `XA$;`) with the searches BASIC itself uses
+    # (basic/varfind.asm).
+    "var_find_typed",
+    "ary_find",
     # The paint tenant's border test, in main's low region.
     "scan_isbd",
     # The console's bottom row (CRTCNT + CNSDFG), read by the line editor.

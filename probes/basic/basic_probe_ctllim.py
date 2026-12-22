@@ -3,30 +3,22 @@
 # SPDX-License-Identifier: BSD-2-Clause
 r"""D-CTLLIM -- does the control pool STAY OFF the variables as they grow?
 
-WHY THIS EXISTS. D-CTLPOOL (docs/control-stack.md §6) put control frames in
-one pool that descends from `strheap_varceil()` and must stop at `ARYEND+2`, the
-first byte the variable/array region does not own. That floor needs an
-array-chain walk, which is sub-ROM knowledge, and a `subrom_call` per PUSH is not
-affordable -- `FOR I=1 TO 1000:GOSUB 100:NEXT` pushes a thousand times. So the
-floor is CACHED in `CTLLIM`, against `strheap_floor`'s own "DERIVED, NEVER
-STORED" rule, and refreshed at every point the region's end can move.
+WHY THIS EXISTS. Control frames live in one pool that descends from the stack
+top and must stop at `STREND`, the first byte above the variables and arrays
+(docs/control-stack.md §6). Whatever makes a variable or an array stores
+STREND. A path that grew the region without storing it would leave it too LOW,
+and `ctl_alloc` would hand out frames INSIDE live variables. Nothing raises; the
+program just gets wrong answers later. This gate looks for that.
 
-🔴 THAT CACHE IS THE ARC'S WEAKEST JOINT, AND ITS FAILURE IS SILENT. A path that
-grows the variable region without refreshing leaves `CTLLIM` **stale-LOW** -- the
-dangerous direction -- and `ctl_alloc` then hands out frames INSIDE live
-variables. Nothing raises; the program just gets wrong answers later. §17 filed
-it as needing a gate. This is that gate.
-
-🎯 THE ROWS TEST THE CORRUPTION, NOT THE POINTER. A probe that read `CTLLIM` back
+🎯 THE ROWS TEST THE CORRUPTION, NOT THE POINTER. A probe that read `STREND` back
 would be asserting the implementation against itself. Instead each row fills
 memory with a known pattern, drives the pool ALL THE WAY DOWN to its floor by
 recursing until `Out of memory`, and then counts how many cells changed. `S` is
 that count and it must be 0. A stale floor is exactly what makes it non-zero.
 
-⚠️ BOTH ALLOCATORS ARE EXERCISED, AND THAT IS NOT PADDING. `scv_alloc` (scalars)
-and `ary_alloc` (arrays) grow the region by different code with SEPARATE refresh
-hooks (`sub/arrays.asm`, two call sites). A gate that only DIMmed an array would
-leave the scalar hook completely untested, and a knife on it would pass.
+⚠️ BOTH ALLOCATORS ARE EXERCISED, AND THAT IS NOT PADDING. A new scalar
+opens room at ARYTAB and a new array at STREND, from different callers. A gate
+that only DIMmed an array would leave the scalar path untested.
 
 ⚠️ THE VERIFY LOOP IS `GOTO`-BASED, NEVER `FOR`. By the time it runs the pool is
 EXHAUSTED -- that is the whole point of the row -- so a `FOR` there would need a
@@ -38,7 +30,7 @@ resets the error vector, so the overflow would go untrapped and the row would
 print nothing.
 
 ⚠️ THE EMULATED-TIME BUDGET IS 180 s AND THAT IS NOT PADDING. Every element of
-`A()` crosses a SLOT on this machine (the array engine is a sub-ROM tenant), so
+`A()` is written and read back, and
 601 accesses plus a ~2500-frame recursion do not fit the 45 s the sibling probes
 use. 🔴 AT 45 s BOTH BULK ROWS READ `<NO OUTPUT>` ON ZEROBAS ONLY -- which looks
 exactly like the corruption this gate hunts, and the refusal message blamed the
@@ -86,7 +78,7 @@ def ary_prog():
     return ["5 CLEAR 200",
             "10 ONERRORGOTO900",
             # 🎯 EVERY SCALAR IS CREATED BEFORE THE `DIM`, AND THE ORDER IS THE
-            # WHOLE POINT OF THE ROW. CTLLIM is recomputed from scratch by
+            # WHOLE POINT OF THE ROW. STREND is stored by
             # WHICHEVER allocator ran last, so a scalar created AFTER the array
             # refreshes the floor and covers for the array hook completely --
             # measured: knife K-CL2 (array hook removed) left this row GREEN
@@ -336,7 +328,7 @@ def main():
                 else:
                     print(f"🔴 {s} {lab}: {corrupt} CELL(S) CORRUPTED after {d} "
                           f"frames -- the control pool descended INTO live "
-                          f"variables. On zerobas that is CTLLIM stale-LOW (spec §17).")
+                          f"variables. On zerobas that is STREND too low (docs/control-stack.md §6).")
             elif err != 7:
                 bad.append(f"{s}/{lab}")
                 print(f"🔴 {s} {lab}: stopped on ERR {err}, not 7 -- the floor was "

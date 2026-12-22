@@ -1872,14 +1872,14 @@ gfx_neg16_de:
 
 ; ---------------------------------------------------------------------------
 ; Span stack: it lives in the free gap between the arrays and the machine stack,
-; [ARYEND+2, SP - GFX_PAINT_MARGIN) (the bounds sub/strheap.asm's GC sort buffer
+; [STREND, SP - GFX_PAINT_MARGIN) (the bounds sub/strheap.asm's GC sort buffer
 ; uses, with PAINT's own margin from basic/sysvars.inc), and grows down, so the
 ; fill runs out when memory does. The margin keeps the tenant's frames and
 ; interrupt frames (the fill runs EI'd) clear of the entries; nothing allocates
 ; during a fill. Entries are [y][xL][xR], 3 B.
 ; ---------------------------------------------------------------------------
 
-; gfx_pstk_reset -- base = SP - GFX_PAINT_MARGIN, floor = ARYEND + 2, empty,
+; gfx_pstk_reset -- base = SP - GFX_PAINT_MARGIN, floor = STREND, empty,
 ; overflow flag clear. Clobbers A/BC/DE/HL.
 ; Evidence: evidence/paintmc_probe.py.
 gfx_pstk_reset:
@@ -1889,9 +1889,7 @@ gfx_pstk_reset:
                 add     hl,de               ; the empty position
                 ld      (GFX_PBASE),hl
                 ld      (GFX_PSP),hl
-                call    strheap_aryend      ; HL = ARYEND
-                inc     hl
-                inc     hl                  ; the first free byte above the arrays
+                ld      hl,(STREND)         ; the first free byte above the arrays
                 ld      (GFX_PFLOOR),hl
                 xor     a
                 ld      (GFX_POVF),a

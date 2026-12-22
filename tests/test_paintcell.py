@@ -342,12 +342,11 @@ def paint(rom, sym, vram, seed, C, B, cap=None, old=False, scrmod=2):
     m.poke(m.addr("GFX_POVF"), 0)
     ary = 0x9000
     if cap is not None:
-        # base = SP at gfx_pstk_reset - GFX_PAINT_MARGIN; floor = ARYEND + 2.
+        # base = SP at gfx_pstk_reset - GFX_PAINT_MARGIN; floor = STREND.
         # SP there is the harness's $F380 less the sentinel and one return.
         base = 0xF380 - 2 - 2 - m.addr("GFX_PAINT_MARGIN")
-        ary = base - 3 * cap - 2
-    m.poke_w(m.addr("ARYTAB"), ary)
-    m.poke(ary, b"\x00")
+        ary = base - 3 * cap
+    m.poke_w(m.addr("STREND"), ary)
 
     cells = m.sym.get("gpsr_cells")
     if old:

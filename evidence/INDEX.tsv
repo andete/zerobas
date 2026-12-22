@@ -228,7 +228,7 @@ evidence/AE_dh2_BDOSXB.out	321488ad0a16	build_bdosxb_disk.py			stated	file
 evidence/AE_dh2_BDOSXC.out	321488ad0a16	build_bdosxc_disk.py			stated	file
 evidence/AE_dh2_BDOSXK.out	321488ad0a16	build_bdosxk_disk.py			stated	file
 evidence/AE_dh2_dosmode3.out	321488ad0a16				unknown	
-evidence/AE_dim_bisect.out	01ff87cb2a3d	evidence/autodim_edge_probe.py			inferred	cite:basic/sysvars.inc
+evidence/AE_dim_bisect.out	01ff87cb2a3d				unknown	
 evidence/AE_dirkeepdos.out	d2e7d98fbf65	evidence/dirkeepdos_probe.py	> evidence/AE_dirkeepdos.out	National_CF-3300,Philips_VG_8020_HBDF1,C-BIOS_MSX1_EU_REPACK_DISK	stated	file
 evidence/AE_dirkeepdos_eject.out	d2e7d98fbf65	evidence/dirkeepdos_eject_probe.py	> evidence/AE_dirkeepdos_eject.out	National_CF-3300,Philips_VG_8020_HBDF1,C-BIOS_MSX1_EU_REPACK_DISK	stated	file
 evidence/AE_dirsnext.out	df285ffaec19	evidence/dirsnext_probe.py	> evidence/AE_dirsnext.out	National_CF-3300,Philips_VG_8020_HBDF1,C-BIOS_MSX1_EU_REPACK_DISK	stated	file
@@ -2684,7 +2684,7 @@ evidence/de_knife_cut.out	dd0c84d7b643	tools/install-repack-machine.py	--merged 
 evidence/deepctl_edge_probe.py	9e8b2447d986				n/a	
 evidence/deepctl_phase_r115.out	9e8b2447d986				unknown	
 evidence/deepexpr_probe.py	cfd7a9ca6667				n/a	
-evidence/deepexpr_run.out	cfd7a9ca6667	evidence/autodim_edge_probe.py			inferred	cite:basic/sysvars.inc
+evidence/deepexpr_run.out	cfd7a9ca6667	deepexpr_probe.py			inferred	cite:docs/TODO-done.md
 evidence/defcorner_probe.py	ac4f96ec6fa7				n/a	
 evidence/deferblind_calib.out	b8a813728feb	evidence/deferblind_calib.py			inferred	name
 evidence/deferblind_calib.py	b8a813728feb				n/a	
@@ -2791,6 +2791,8 @@ evidence/dget_run.out	57b4558a624a				unknown
 evidence/dget_run2.out	57b4558a624a				unknown	
 evidence/dget_run3.out	57b4558a624a				unknown	
 evidence/dimbare_knives.py	81ac3f5228e7				n/a	
+evidence/dimedge2_probe.py	ef34bca74d0b				n/a	
+evidence/dimedge2_run.out	ef34bca74d0b	evidence/dimedge2_probe.py			stated	file
 evidence/dimedge_keyskip_screen.out	629d36b0671d				unknown	
 evidence/dimedge_ref_fine.out	062d35f0884a				unknown	
 evidence/dimedge_ref_raw.out	062d35f0884a				unknown	
@@ -3263,7 +3265,7 @@ evidence/fray_c01e.out	0b417fb308a2				unknown
 evidence/fray_calls_probe.py	d2c26b0ba41e				n/a	
 evidence/fray_race_probe.py	c2d917481e8d				n/a	
 evidence/fray_write_probe.py	c2d917481e8d				n/a	
-evidence/freabs_run.out	14428e411109	evidence/dimedge_scan.py			inferred	cite:basic/sysvars.inc
+evidence/freabs_run.out	14428e411109				unknown	
 evidence/frelive_model.py	ad968cac17d9				n/a	
 evidence/fremem_1012.out	705a178478f1				unknown	
 evidence/fremem_20261103.out	f7f42d43e4c8				unknown	
@@ -4917,6 +4919,7 @@ evidence/varptrch_probe.py	00ee880b353d				n/a
 evidence/varptrch_run.out	00ee880b353d	evidence/varptrch_probe.py			inferred	cite:tools/kwerrset.py
 evidence/varptrn_probe.py	7e9742b28c80				n/a	
 evidence/vartab_knife.out	fb17b447a124				unknown	
+evidence/vartab_run.out	ef34bca74d0b	probes/basic/basic_probe_vartab.py	Philips_VG_8020		stated	file
 evidence/vdpdom_run.out	28aeb7b32b07				unknown	
 evidence/vdpie_probe.py	fa90dd8c412b				n/a	
 evidence/vectors_probe.py	d39fd5431955				n/a	

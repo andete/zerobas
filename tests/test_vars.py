@@ -331,14 +331,13 @@ def run():
     # misses that must not land anywhere -- including a key whose name matches an
     # entry under another type.
     base = 0xA000
-    m.poke_w(s["PRGEND"], base - 2)
-    m.poke(s["FN_FEND"], s["FN_PAREA"] & 0xFF)
-    chain = [(b"A", 0, 2), (b"A", 0, 8), (b"S", ord("X"), 1), (b"A", 0, 4),
+    m.empty_vars(base)
+    chain = [(b"A", 0, 2), (b"A", 0, 8), (b"S", ord("X"), 3), (b"A", 0, 4),
              (b"A", ord("B"), 2), (b"Z", 0, 8)]
     at, addr = {}, base
     for n0, n1, ty in chain:
-        width = 3 + (3 if ty == 1 else ty)
-        m.poke(addr, bytes([n0[0], n1, ty]) + bytes(range(1, width - 2)))
+        width = 3 + ty
+        m.poke(addr, bytes([ty, n0[0], n1]) + bytes(range(1, width - 2)))
         at[(n0[0], n1, ty)] = addr
         addr += width
     m.poke_w(s["ARYTAB"], addr)

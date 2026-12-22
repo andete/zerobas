@@ -55,8 +55,7 @@ def run_prog_cap(m, lines):
     # have, so here CSP stays 0 and SP would go to 0. Supply what the machine
     # publishes: a value inside the harness's stack band [0x8000,0xf380] and
     # below every private cell. TXTMAX_NODISK is the diskless program-RAM top.
-    m.trap("ctl_reset", lambda mm: (mm.poke_w(mm.sym["CSP"], mm.sym["TXTMAX_NODISK"]),
-                                       mm.poke_w(mm.sym["CTLLIM"], 0x8000)))
+    m.trap("ctl_reset", lambda mm: mm.poke_w(mm.sym["CSP"], mm.sym["TXTMAX_NODISK"]))
     out = m.capture_chput()
     m.call("new_prog")
     for lineno, body in lines:
@@ -273,9 +272,9 @@ def run():
     end = m.mem[m.sym["ARYTAB"]] | (m.mem[m.sym["ARYTAB"] + 1] << 8)
     chain, a = [], base
     while a < end:
-        t = m.mem[a + 2]
-        chain.append((chr(m.mem[a]) + (chr(m.mem[a + 1]) if m.mem[a + 1] else ""), t))
-        a += 3 + (3 if t == 1 else t)
+        t = m.mem[a]
+        chain.append((chr(m.mem[a + 1]) + (chr(m.mem[a + 2]) if m.mem[a + 2] else ""), t))
+        a += 3 + t
     check("existing targets: the chain is X, P, X% -- one entry each",
           chain, [("X", 8), ("P", 8), ("X", 2)])
 

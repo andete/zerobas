@@ -101,19 +101,11 @@ exdf_run:
                 jr      nz,dfv_done         ; `DEF FNA=..`: no list
 dfv_next:
                 inc     hl
-                call    rl_vst              ; a formal is a NAME, or Syntax error;
-                                            ; A = 1 for a string name (HL kept)
-                push    af
+                call    req_letter          ; a formal is a NAME, or Syntax error
                 call    var_name_key        ; BC = key, HL past name + suffix
-                pop     af                  ; A = string? (var_name_key set VARTYPE)
-                or      a
-                jr      nz,dfv_type         ; A = 1: the string chain / array type 1
-                ld      a,(VARTYPE)
-dfv_type:
-                ld      e,a                 ; E = the type, for either lookup
                 ld      a,(hl)
                 cp      '('
-                ld      a,e
+                ld      a,(VARTYPE)
                 jr      z,dfv_ary           ; an array formal: resolved now
                 push    hl
                 call    var_alloc_or_find            ; created zero-valued if new; Out of
@@ -313,7 +305,7 @@ fn_ev_x:
 ; No slot of the callee is open yet, so the NEXT actual is still read in the
 ; caller's scope; the tenant binds every parked value at once when the list
 ; closes (request 5 then drops them). docs/spec-deffn-alias.md section 7.
-; The entry is a shadow slot's own layout, [name0][name1][type][value:8], and
+; The entry is a shadow slot's own layout, [type][name0][name1][value:8], and
 ; FN_KEY, whose formal key it has just consumed, takes its address for the
 ; binding bounce. Entries pushed one per actual are contiguous: everything
 ; between two parks (the next bounce, the next actual's eval, any nested call)
@@ -339,6 +331,9 @@ fn_st:
                 ld      sp,hl               ; HL = the new entry
                 ; Not through DE: an INT-typed value IS DE here (fn_lp's header)
                 ; and ary_store_write reads it.
+                ld      a,(FN_TYP)          ; the formal's own type
+                ld      (hl),a
+                inc     hl
                 ld      a,(FN_KEY+1)        ; name0 (ld (FN_KEY),bc puts B high)
                 ld      (hl),a
                 inc     hl
@@ -349,13 +344,9 @@ fn_st:
                 ld      a,(FN_TYP)
                 cp      DEFTBL_STR
                 jr      z,fn_st_s
-                ld      (hl),a              ; the formal's own type
-                inc     hl
                 call    ary_store_write     ; coerce INTO the entry
                 jr      fn_st_x
 fn_st_s:
-                ld      (hl),1              ; the `$` unifier type
-                inc     hl
                 push    hl
                 call    str_own    ; HL = a temp-stack descriptor
                 ex      de,hl
@@ -426,6 +417,6 @@ fn_leave:
 ; ERR 18, ERR 13 and ERR 5 are not raised from this file any more: each is a
 ; disposition the tenant decides, so it is a code in FN_TYP that the servicer's
 ; own `ld a,(FN_TYP) / jp raise_error` raises.
-; ERR 7 is the pool's disposition: `ctl_alloc`'s collision with `CTLLIM` refuses
+; ERR 7 is the pool's disposition: `ctl_alloc`'s collision with the variables refuses
 ; `DEF FNA(X)=FNA(X)`, which is Out of memory on both references. The caller
 ; jumps straight to `gosub_stk_over`.

@@ -114,9 +114,9 @@ CL_ID_NOT       equ     15                  ; NOT's entry id
 ; itself, inline. The floor is stk_guard's (+2: it tests 2 B under its call site).
 ; Evidence: tests/test_evalslope.py.
 cl_not:
-                ld      hl,(CTLLIM)
+                ld      hl,(STREND)
                 ld      bc,STK_EVAL_RESERVE+2
-                add     hl,bc               ; CF = 0: CTLLIM is far below $FF80
+                add     hl,bc               ; CF = 0: STREND is far below $FF80
                 sbc     hl,sp               ; CF iff SP is above the floor + reserve
                 jp      nc,stk_oom          ; Out of memory
                 inc     ix
@@ -138,10 +138,10 @@ cl_str:
                 cp      AND_TOKEN
                 jr      c,cl_rel_none       ; + - * / ^
                 cp      MOD_TOKEN
-                jr      c,cl_after_tok      ; AND OR XOR EQV IMP
+                jp      c,cl_after_tok      ; AND OR XOR EQV IMP
 cl_rel_none:                                ; MOD \ (and $FD+: no operator anyway)
                 xor     a                   ; a token that is no operator
-                jr      cl_after_tok
+                jp      cl_after_tok
 
 ; --- entry points: push the sentinel, then the operand ----------------------
 ; ev_logic: a full expression. ev_e: the arithmetic levels only (str-engine's
@@ -154,7 +154,7 @@ ev_e:
                 ld      h,CL_ADD-1          ; + - and tighter join
 cl_hi:
                 push    hl                  ; [sentinel]
-                jr      cl_opnd_hi
+                jp      cl_opnd_hi
 ev_logic:
                 ld      h,1                 ; every level joins (IMP is 2)
                 push    hl                  ; [sentinel]
@@ -675,7 +675,7 @@ ev_f_empty:
 ; tests the same floor inline in cl_not. stk_oom is the refusal's tail, shared with
 ; cl_not; it falls into ev_f_raise, so the two stay adjacent.
 ; in: nothing. out: returns (CF set) while SP is more than STK_EVAL_RESERVE above
-; CTLLIM (= ARYEND+2, the arrays' first free byte). Clobbers HL and F only; BC is
+; STREND (the first free byte above the arrays). Clobbers HL and F only; BC is
 ; preserved because callers such as ex_sound keep a register number in C across `call eval`.
 ;
 ; Why: the machine stack descends from the pool's frontier into the free gap, and the
@@ -691,10 +691,10 @@ ev_f_empty:
 ; sub-ROM tenant's CALSLT frames) plus an interrupt.
 ; Evidence: evidence/stackcorrupt_run.out, evidence/stackhw_run.out.
 stk_guard:
-                ld      hl,(CTLLIM)
+                ld      hl,(STREND)
                 push    bc
                 ld      bc,STK_EVAL_RESERVE
-                add     hl,bc               ; HL = floor + reserve; CF = 0 (CTLLIM is far below $FF80)
+                add     hl,bc               ; HL = floor + reserve; CF = 0 (STREND is far below $FF80)
                 pop     bc                  ; (POP touches no flag)
                 sbc     hl,sp               ; CF iff SP is above it: room to recurse
                 ret     c
@@ -1797,22 +1797,10 @@ ev_f_varptr:
                 pop     hl                  ; HL = cursor at the name
                 ; VARPTR(A$) must return the string descriptor address ([len][ptr],
                 ; entry+3 of the stride-6 string-scalar layout), not a numeric entry.
-                ; var_name_key leaves VARTYPE=8 for any `$` name, so VARTYPE cannot
-                ; steer the lookup; var_str_type (HL unmoved) answers string-ness
-                ; directly. Its A=1/0 is held in D across var_name_key, which does not
-                ; disturb D (deftbl_lookup preserves BC/DE/HL).
-                call    var_str_type        ; A = 1 iff the name has a '$' suffix
-                ld      d,a
                 call    var_name_key        ; BC = key, HL past the name
                 push    hl
                 pop     ix                  ; IX = advanced cursor
-                ; Resolve the type: a string (A=1 from D) uses the string-scalar entry
-                ; that str_set_key/str_get_key use; otherwise VARTYPE's numeric type.
-                ld      a,d
-                or      a
-                jr      nz,vptr_gottype     ; string: A is already 1 (from D)
                 ld      a,(VARTYPE)
-vptr_gottype:
                 ; Array-element form? A '(' right after a plain name is a subscript
                 ; list (the disambiguation ev_f_var uses to reach ev_f_arr): resolve
                 ; the element address via ary_op0_resolve (RESOLVE, auto-dim on read,

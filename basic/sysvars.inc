@@ -84,7 +84,7 @@
 ; KBFMIN: TOKBUF-1; a `:`, the byte before the direct-mode statement that SAVTXT names (1)
 ; VARTAB: published: variable-table base = (PRGEND)+2 (2 B)
 ; ARYTAB: published: scalar-region end == array base (2 B)
-; STREND: published: array-region end = ARYEND (2 B)
+; STREND: published: the first free byte above the arrays (2 B)
 ; SAVSTK: 2 B: SP anchor for the trap unwind (the reference's SAVSTK)
 ;    Written by run_prog / dispatch_line's direct-exec path before any statement runs; raise_error's trap
 ;    branch does `ld sp,(SAVSTK)` to drop to a clean run-loop depth before jumping to the handler line, since the
@@ -858,9 +858,9 @@ TOKMAX_BODY     equ     314     ; logical ceiling: a longer body is refused (ERR
 ;
 ; The published chain TXTTAB <= VARTAB <= ARYTAB <= STREND is honoured as a whole, because a consumer computes
 ; array space as STREND-ARYTAB. VARTAB == (PRGEND)+2; ARYTAB is the end of the scalar region and the base of the
-; array region; STREND == ARYEND, the $0000 terminator's own address (matches the VG-8020 in every swept state).
+; array region; STREND is the first free byte above it, with no end mark (as on the VG-8020 in every swept state).
 ; ARYTAB is an equate; VARTAB is stored by vars_reset (at every path that moves PRGEND: RUN, NEW, CLEAR, MAXFILES,
-; a program edit) and STREND by strheap_ctllim.
+; a program edit), ARYTAB and STREND also by whatever makes or erases a variable or an array.
 ; Evidence: probes/basic/basic_probe_sysvarsweep.py, evidence/ptrchain_probe.py.
 DIRECTF         equ     $F73C   ; 1 = executing a direct-mode line, 0 = running a (1 B)
                                 ; stored program. Read by fre_abort_low for the run-mode " in <line>" suffix; written (run_prog/ex_cont 0,
@@ -1138,7 +1138,7 @@ STRENG_SPARE    equ     $ECFC               ; NOT-A-CELL: $ECFC: 1 B free
 BASIC_WS_CEIL   equ     $EDFD  ; NOT-A-CELL: basic-core RAM stays below basic's FAT block
 ; --- PAINT's span fill (docs/keywords/PAINT.md) --------------------------------
 ; PAINT's working cells. The span stack itself is not here: it grows down from
-; SP - GFX_PAINT_MARGIN toward ARYEND+2 (the free gap the string GC's sort buffer
+; SP - GFX_PAINT_MARGIN toward STREND (the free gap the string GC's sort buffer
 ; also uses), so a fill runs out only when memory does. A span entry is
 ; [y][xL][xR]; no parent-direction byte is kept, because the border test also
 ; stops at "already == C", which makes re-scanning a filled span a safe no-op.
@@ -1160,11 +1160,11 @@ GFX_PSTK        equ     $F5A9   ; $F5A9: the PAINT/arc union's base ($F5A9..$F5B
 ; shared offset reads as a DISPUTED width in `ram-map-check`).
 GFX_PSP         equ     GFX_PSTK + 8    ; the span stack's top (lowest used byte) (2)
 GFX_PBASE       equ     GFX_PSTK + 10   ; its empty position = SP - GFX_PAINT_MARGIN (2)
-GFX_PFLOOR      equ     GFX_PSTK + 12   ; the lowest byte it may use = ARYEND + 2 (2)
+GFX_PFLOOR      equ     GFX_PSTK + 12   ; the lowest byte it may use = STREND (2)
 
 ; How far below the SP at gfx_pstk_reset the entries start. Not the general
 ; CTL_STACK_MARGIN (256, the pool's reserve for any statement; the edges use
-; STK_EDGE_RESERVE), which made a simple fill with little memory free raise ERR 7
+; STK_ALLOC_RESERVE), which made a simple fill with little memory free raise ERR 7
 ; where the VG-8020 completes. The fill's deepest call sits 10 B below the reset
 ; SP, the deepest interrupt entry 18 B below; the IM1 handler then saves every
 ; register (20 B, the alternate set included) and calls the timer hook. 128 B
@@ -1419,90 +1419,23 @@ DB_RESPTR       equ     $F5F2   ; resume: the token to restart at (2 B)
 ; control pool.
 PRGEND          equ     $FC96   ; addr of the $0000 end-of-program marker (2 bytes)
 
-; --- Arrays: glue in main (basic/arrays.asm), engine in the sub ROM (sub/arrays.asm)
-; The array area begins at ARYTAB, right after the scalar region, and grows up
-; toward the string pool's floor. Descriptor: [name0][name1][type][ndim][stride:2]
-; [bound0:2]...[boundK:2][element data...], packed back-to-back and terminated by
-; a 2-byte $0000 sentinel. There is no stored ARYEND: the sentinel is the end of
-; the area (sub/arrays.asm ary_find/ary_alloc; ary_reset in basic/arrays.asm
-; rewrites it whenever the program area rebases). ARYBASE is the stored cell
-; `ARYTAB`; the numeric-scalar region between the program text and the array area
-; is derived as (PRGEND)+2. (docs/spec-basic-arrays-slice4b-scalar-reloc.md §2)
-;
-; The engine (ary_find/ary_alloc/ary_resolve) is a sub-ROM page-0 tenant
-; (SUBROM_IDX_ARY, sub/equates.inc). Main and the tenant marshal through this RAM
-; param block instead of registers (subrom_call/CALSLT clobbers everything): main
-; fills ARY_OP..ARY_IDXP, `subrom_call`s, then reads ARY_ADDR/ARY_ERR. The block
-; aliases the tokeniser scratch (TKNAME/TKRADIX/TKRTOK: a line's whole tokenise
-; pass completes before any of its tokens execute), the CLOAD/BLOAD scratch
-; (CLPTR/CLINK/RUNFLAG: CLOAD's filename is verbatim ASCII, never an expression,
-; so it can never evaluate an array subscript while these are live) and the
-; store_line scratch (SL_NUM/SL_SLOT/SL_SIZE/SL_TOK: store_line only stores a
-; numbered line, never executes one). None of the three can be active while
-; array-subscript parsing is (one statement executes at a time).
-;
-; There is no cap on the subscript count, as the reference (ERR=0 at 120
-; subscripts). ary_parse_subs collects every subscript on the hardware stack (X(X(0))
-; needs a per-nesting-level region) and hands the tenant a POINTER instead of a
-; buffer, so the limit is the input line length against the stack headroom.
-; Evidence: docs/spec-basic-arrdim-c.md; docs/arrdim-c-vg8020-characterization.md §1.
-ARY_OP          equ     $F6EA   ; 0=RESOLVE (read/write element, auto-dim on
-                                ; read) / 1=DIM (explicit declare) / 2=ERASE
-                                ; (free) / 3=COPY_STR / 4=SCALAR_FIND /
-                                ; 5=SCALAR_ALLOC (numeric scalar find /
-                                ; find-or-insert-and-shift; ARY_KEY/ARY_TYPE in,
-                                ; ARY_ADDR/ARY_ERR out, the same shape as
-                                ; RESOLVE) (1)
-ARY_KEY         equ     $F6EB   ; name0/name1 key (BC round-trip: written via
-                                ; `ld (ARY_KEY),bc`, read via `ld bc,(ARY_KEY)`
-                                ; on both sides -- byte order unobserved) (2)
-ARY_TYPE        equ     $F6ED   ; 2/4/8 (int/single/double) (1)
-ARY_NIDX        equ     $F6EE   ; parsed subscript/bound count for the CURRENT
-                                ; reference (1)
-ARY_IDXP        equ     $F6EF   ; POINTER to the parsed subscripts
-                                ; (RESOLVE) or bounds (DIM) -- int16 LE, ndim of
-                                ; them, living in the CALLER's own hardware-stack
-                                ; block, not here (2). It addresses subscript
-                                ; **0**, THE HIGH END, and every tenant walk runs
-                                ; DOWNWARD from it: ary_parse_subs pushes subscript
-                                ; 0 FIRST, so it lands at the highest address, and
-                                ; that keeps all four tenant walks visiting
-                                ; k = 0..ndim-1 in order. Turning the pointer round
-                                ; without turning the walks round is SILENT MEMORY
-                                ; CORRUPTION (the resolve still succeeds, on the
-                                ; wrong element), invisible on equal bounds;
-                                ; tests/test_arrays.py case 2b is the asymmetric
-                                ; witness.
+; --- Variables and arrays (basic/varfind.asm, basic/files.asm; docs/concepts/variables.md)
+; Work cells of the search and of an array reference. They share bytes with scratch that is never live while
+; a statement evaluates: the tokeniser's (TKNAME / TKRADIX / TKRTOK), CLOAD's and BLOAD's (CLPTR / CLINK /
+; RUNFLAG) and store_line's (SL_NUM / SL_SLOT / SL_SIZE / SL_TOK).
+; The number of subscripts is not limited: they are collected on the stack, as the reference does (ERR=0 at 120
+; subscripts). Evidence: docs/spec-basic-arrdim-c.md; docs/arrdim-c-vg8020-characterization.md §1.
+ARY_OP          equ     $F6EA   ; an array reference: 0 = use an element, 1 = DIM (1)
+ARY_TYPE        equ     $F6ED   ; the type the last search was for: 2 / 3 / 4 / 8 (1). After an array
+                                ; reference it is the element's.
+ARY_NIDX        equ     $F6EE   ; the number of subscripts of the current reference (1)
 ; ARY_CUR must not share a byte with GFX_OP: a graphics statement keeps GFX_OP live
 ; while it evaluates (DRAW's co-routine sets it once and re-enters after every
 ; `=...;` / `X...;`; VDP(n)= / BASE(n)= park it before parsing n and v), and an
 ; array element there parks the text cursor in ARY_CUR, so an overlap makes the
 ; tenant loop forever (`DRAW "R=B(1);"`).
 ; Evidence: evidence/drawarr_mark.out.
-ARY_CUR         equ     $F708   ; the text cursor, parked across the engine call:
-                                ; subrom_call/CALSLT clobbers HL,
-                                ; and the fused ary_parse_call has no caller left
-                                ; to hold a [CURSOR] push for it. Safe against
-                                ; re-entrancy: written at the close paren AFTER every
-                                ; eval has returned and consumed by the engine call
-                                ; immediately after, so no nested parse can
-                                ; interleave with it. (2)
-ARY_ADDR        equ     $F6F7   ; [tenant return, RESOLVE] element address (2)
-                                ; -- also SCALAR_FIND/SCALAR_ALLOC's own
-                                ; return: the scalar entry address, or
-                                ; 0 for SCALAR_FIND's "not found" (0 is never
-                                ; a valid entry address -- program text
-                                ; starts at $8001)
-ARY_ERR         equ     $F6F9   ; [tenant return] 0 ok; 1 Subscript-oor; (1 B)
-                                ; 2 Illegal-fn (negative); 3 Redimensioned;
-                                ; 4 Out of memory -- an allocation that will
-                                ; not fit VARIABLE space (DIM, auto-dim, and
-                                ; SCALAR_ALLOC's insert; SCALAR_FIND is always
-                                ; 0, a miss is not an error); 5 Out of string
-                                ; space -- COPY_STR's heap_alloc could not get
-                                ; a BODY out of the `CLEAR n` pool. ary_errmap
-                                ; (basic/input.asm) gives each its ERR number;
-                                ; both references answer ERR 14 for a store.
+ARY_CUR         equ     $F708   ; the text cursor past the ')', from there to the end of the reference (2)
 
 ; --- Phase 1: CLEAR memory-top sysvar --------------------------------------
 ; HIMEM is where CLEAR [<strings>][,<himem>] stores "the highest RAM address BASIC
@@ -2390,10 +2323,10 @@ CAS_VMIS        equ     $F879   ; sticky: 1 = a verify mismatch was seen (1) -- 
 ; buffer, CAS_BUFP.) (docs/spec-cas-ascii-saveload.md §4)
 ; The control stack is one descending pool; frames are GOSUB_FRAME and FOR_FRAME bytes.
 ; The pool runs DOWN from CTLTOP -- strheap_varceil(), the same address the reference
-; publishes as STKTOP -- and collides with the variable/array region at ARYEND+2, so the
+; publishes as STKTOP -- and collides with the variable/array region at STREND, so the
 ; reachable depth responds to CLEAR and to HIMEM. (docs/control-stack.md §1)
 ;
-;   [PRGEND+2 .. ARYEND+2)  variables + arrays, growing UP
+;   [PRGEND+2 .. STREND)  variables + arrays, growing UP
 ;        [ the free gap ]
 ;                            control frames, growing DOWN   <- CSP
 ;   CTLTOP = strheap_varceil()
@@ -2425,7 +2358,7 @@ FOR_BODY        equ     FOR_CUR + 23    ; the loop body's text pointer (2)
 FOR_SIGN        equ     FOR_CUR + 25    ; NEXT's scratch: the step's sign byte (1)
 CSP             equ     $FC8A   ; the pool's allocation frontier, descending (2)
 ; --- CTL_STACK_MARGIN: what the pool leaves for the MACHINE STACK ------------
-; SP descends from the pool's frontier, so the frontier cannot be allowed down to CTLLIM:
+; SP descends from the pool's frontier, so the frontier cannot be allowed down to STREND:
 ; the next expression the evaluator parses would run below it and into the arrays.
 ; A language-visible constant: it is the difference between the GOSUB depth this reports
 ; and the depth the references report (4051 on the VG-8020, 3282 on the CF-3300, against
@@ -2443,10 +2376,10 @@ CSP             equ     $FC8A   ; the pool's allocation frontier, descending (2)
 ; Gated to the byte by dimedge-acceptance rows eval-p4-* / eval-p5-*. (docs/spec-basic-deepexpr-guard.md §4)
 ; Evidence: evidence/deepctl_edge_probe.py, evidence/flatedge_probe.py, evidence/guardattr_probe.py,
 ;   evidence/stackcorrupt_run.out.
-STK_EVAL_RESERVE equ   113    ; see stk_guard; checked by stackcorrupt's leaf rows
+STK_EVAL_RESERVE equ   115    ; see stk_guard; checked by stackcorrupt's leaf rows
 ; CTL_FRAME_MARGIN: what a FRAME push (ctl_alloc, DEF FN's fn_frame) keeps free, a whole
 ; page so ctl_alloc's one-byte `cp high` is the whole test (sub/deffn.asm has a copy). It
-; is above STK_EDGE_RESERVE for the statement stack under a frame; the evaluator's own
+; is above STK_ALLOC_RESERVE for the statement stack under a frame; the evaluator's own
 ; guard covers expressions. On a trapped GOSUB / FOR overflow the pool is emptied, as on
 ; the VG-8020 (a RETURN in the handler is `RETURN without GOSUB`), so no frames stand
 ; while the handler evaluates.
@@ -2458,51 +2391,26 @@ CTL_FRAME_MARGIN equ   256
 CTL_STACK_MARGIN equ    256    ; ctllim-acceptance is green at this size; a larger one costs GOSUB depth for nothing.
                                ; Its one user is the GC's sort-buffer headroom
                                ; (sub/strheap.asm); the three edges below use
-                               ; STK_EDGE_RESERVE.
-; --- STK_EDGE_RESERVE: what DIM, a new scalar and the line store leave ---------
-; The variable region and the program text may grow to within this many bytes of the
-; pool's top; the machine stack lives in what is left. It only has to hold what runs
-; without a passing stk_guard (an expression's factors are covered by the guard), so at
-; the edge a statement whose guard sits deep refuses with Out of memory instead of
-; writing into the arrays.
-; Deepest path no guard covers, measured with PLAY running: the line editor in direct
-; mode, 92 B below the pool top (KEY LIST 84, LIST and FILES 82, CLS 62, NEXT 61, a trap
-; dispatch 60). The value puts a DIM's edge on the VG-8020's at both parities of FRE(0),
-; which the reference reads against the live SP; it keeps a margin over the editor's 92.
-; Evidence: evidence/dimedge_scan.py, evidence/freabs_run.out, evidence/lowpoint_probe.py.
-STK_EDGE_RESERVE equ    129
-; --- STK_ALLOC_RESERVE: an allocation's own stack, under the LIVE SP (D-DEEPEXPR)
-; STK_EDGE_RESERVE is right at statement level, where SP is within it of the pool top;
-; MID-EXPRESSION SP can be hundreds of bytes lower, and a first-touch `Z#(1,1)` auto-DIMs
-; 968 B. So both variable ceilings (sub/arrays.asm scv_ceil_try, aal_ceil_try) are also
-; capped at SP - STK_ALLOC_RESERVE (sp_ceil). It only has to cover the arrays tenant's own
-; stack below that test, to the end of the allocation (a few bytes, by reading), and need
-; not cover the rest of the expression: the next factor's stk_guard runs against the new
-; CTLLIM. At statement level the static ceiling still binds
-; (dimedge-acceptance's 108 refused / 109 fitted is the guard).
-; Measured to the reference's auto-DIM edge, which is bounded by the live stack at every
-; depth: K = 1106 + 6 B per nested paren (P = 0 / 5 / 15 / 30: 1106 / 1136 / 1196 /
-; 1286). Tuned to that absolute edge, so it moves with the machine stack's depth under
-; the arrays tenant (STKTOP, CALSLT's frame in an expanded slot). (docs/spec-basic-deepexpr-guard.md §4.5)
-; Evidence: evidence/AE_dim_bisect.out, evidence/autodim_edge_probe.py, evidence/deepexpr_run.out.
-STK_ALLOC_RESERVE equ   82
+                               ; STK_ALLOC_RESERVE.
+; --- STK_ALLOC_RESERVE: what a new variable or array leaves under the live stack ----
+; var_room (basic/varfind.asm) refuses a table that would end less than this below SP. It has to hold what
+; runs without a passing stk_guard; the deepest such path is the line editor in direct mode, 92 B below the
+; pool's top with PLAY running.
+; The value is the VG-8020's to the byte. One rule gives both of its edges: `DIM A%(X)` as a statement fits
+; from FRE(0) - 108 / - 107 (the two parities), and an array made in the middle of an expression
+; (`Z#(1,1)` in 0 / 5 / 15 / 30 parentheses) from 1106 / 1136 / 1196 / 1286. One less or one more moves the first.
+; Evidence: evidence/autodim_edge_probe.py, evidence/dimedge2_probe.py, evidence/dimedge2_run.out.
+STK_ALLOC_RESERVE equ   110
 ; --- STK_STORE_RESERVE: what the LINE STORE leaves (D-DIMRESERVE S3) ----------
 ; Measured to the reference's own edge, which is safe because it is above
-; STK_EDGE_RESERVE: after lnblank's crf shrink (`CLEAR 300,TXTTAB+1000`, then
+; STK_ALLOC_RESERVE: after lnblank's crf shrink (`CLEAR 300,TXTTAB+1000`, then
 ; `99 REM Z`) the VG-8020 stores `20 REM` + 13 B and refuses + 14. SL_CEIL is STKTOP
 ; (= CTLTOP) less this reserve.
 ; Evidence: evidence/storeedge_after.out, evidence/storeedge_probe.py.
 STK_STORE_RESERVE equ   135
 CTLTOP          equ     $FC8C   ; the pool's TOP = strheap_varceil(), cached (2)
 TSP             equ     $FC8E   ; newest trap SERVICE record; valid iff TRAPSVC != 0 (2)
-CTLLIM          equ     $FC90   ; the pool's collision FLOOR = ARYEND+2 (2). Written (2 B)
-                                ; sub-side by strheap_ctllim at the two allocator
-                                ; success paths and at reset; read by the main ROM's
-                                ; ctl_alloc on every push. A stored derivation (ARYEND
-                                ; needs an array-chain walk, which a push cannot afford),
-                                ; so a staleness hazard; docs/control-stack.md §6
-                                ; is its gate.
-; CTLTOP is the one other stored derivation, bounded on purpose. Its inputs (POOLSIZE,
+; CTLTOP is a stored derivation, bounded on purpose. Its inputs (POOLSIZE,
 ; HIMEM, MAXF) change only at `CLEAR` and `MAXFILES`, and both end in `clr_wipe`, whose
 ; `clear_vars` (also run at cold boot, RUN and NEW) rewrites it and drops every frame, so
 ; no frame outlives a change. The collision floor, which moves on every variable
@@ -3038,8 +2946,6 @@ SUBROM_IDX_TOKENISE  equ 1      ; the whole tokeniser tenant (sub/tokenise.inc +
 SUBROM_IDX_DETOK     equ 2      ; the detokeniser core (sub/detok.asm); main-ROM stub basic/list.asm `detok`
 SUBROM_IDX_INTTEST   equ 3      ; the interrupt self-test tenant (sub/sub.asm sub_int_selftest): runs EI, spins
                                 ; > 1 frame, returns the JIFFY delta in SUB_INT_DELTA (a gate asserts it is >= 1)
-SUBROM_IDX_ARY       equ 4      ; the numeric-array engine (sub/arrays.asm ary_engine), a pure-RAM leaf;
-                                ; main-ROM stub basic/arrays.asm `ary_engine_call`
 SUBROM_IDX_STRHEAP   equ 5      ; the string-heap engine (sub/strheap.asm strheap_engine), a pure-RAM leaf.
                                 ; Main-ROM stubs: basic/str-engine.asm `call_strheap` + one SH_* wrapper per op.
                                 ; Op 0 (ALLOC) is not issued by main.

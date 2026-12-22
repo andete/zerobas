@@ -75,10 +75,10 @@ Every keyword page, the region the spec loop takes it in, and how far its page h
 | `TRON` | [errors](../concepts/errors.md) | RAM record + screen | VG-8020 | [DRAFT 1](TRON.md) | 2 | — |
 | `TROFF` | [errors](../concepts/errors.md) | RAM record + screen | VG-8020 | [DRAFT 1](TROFF.md) | 2 | — |
 | `REM` | [errors](../concepts/errors.md) | RAM record + screen | VG-8020 | [DRAFT 1](REM.md) | 2 | — |
-| `DEFINT` | [errors](../concepts/errors.md) | RAM record + screen | VG-8020 | [DRAFT 1](DEFINT.md) | 2 | D-VARLAYOUT |
-| `DEFSNG` | [errors](../concepts/errors.md) | RAM record + screen | VG-8020 | [DRAFT 1](DEFSNG.md) | 2 | D-VARLAYOUT |
-| `DEFDBL` | [errors](../concepts/errors.md) | RAM record + screen | VG-8020 | [DRAFT 1](DEFDBL.md) | 2 | D-VARLAYOUT |
-| `DEFSTR` | [errors](../concepts/errors.md) | RAM record + screen | VG-8020 | [DRAFT 1](DEFSTR.md) | 2 | D-VARLAYOUT |
+| `DEFINT` | [errors](../concepts/errors.md) | RAM record + screen | VG-8020 | [DRAFT 1](DEFINT.md) | 2 | — |
+| `DEFSNG` | [errors](../concepts/errors.md) | RAM record + screen | VG-8020 | [DRAFT 1](DEFSNG.md) | 2 | — |
+| `DEFDBL` | [errors](../concepts/errors.md) | RAM record + screen | VG-8020 | [DRAFT 1](DEFDBL.md) | 2 | — |
+| `DEFSTR` | [errors](../concepts/errors.md) | RAM record + screen | VG-8020 | [DRAFT 1](DEFSTR.md) | 2 | — |
 | `NEW` | [program](../concepts/program-text.md) | screen + program text | VG-8020 | [DRAFT 1](NEW.md) | 2 | — |
 | `LIST` | [program](../concepts/program-text.md) | screen + program text | VG-8020 | [DRAFT 1](LIST.md) | 2 | — |
 | `LLIST` | [program](../concepts/program-text.md) | screen + program text | VG-8020 | [user page](LLIST.md) | — | — |
@@ -88,7 +88,7 @@ Every keyword page, the region the spec loop takes it in, and how far its page h
 | `DATA` | [program](../concepts/program-text.md) | screen + program text | VG-8020 | [DRAFT 1](DATA.md) | 2 | — |
 | `READ` | [program](../concepts/program-text.md) | screen + program text | VG-8020 | [DRAFT 1](READ.md) | 2 | — |
 | `RESTORE` | [program](../concepts/program-text.md) | screen + program text | VG-8020 | [DRAFT 1](RESTORE.md) | 2 | — |
-| `DIM` | [program](../concepts/program-text.md) | screen + program text | VG-8020 | [DRAFT 1](DIM.md) | 2 | D-DIMRESERVE |
+| `DIM` | [program](../concepts/program-text.md) | screen + program text | VG-8020 | [DRAFT 1](DIM.md) | 2 | — |
 | `ERASE` | [program](../concepts/program-text.md) | screen + program text | VG-8020 | [DRAFT 1](ERASE.md) | 2 | — |
 | `CLEAR` | [program](../concepts/program-text.md) | screen + program text | VG-8020 | [DRAFT 1](CLEAR.md) | 2 | — |
 | `PEEK` | [memory](../concepts/memory-map.md) | RAM record + ports | VG-8020 | [user page](PEEK.md) | — | — |

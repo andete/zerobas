@@ -47,15 +47,14 @@ def build():
 # 🔴 IT MUST BE A TRAP ON `ctl_reset`, NOT A POKE IN setup(): `run_prog` calls
 # clear_vars -> ctl_reset on every RUN, which would wipe a pre-seeded pool. The
 # first cut poked the cells and every FOR and GOSUB still read 0.
-# The addresses are arbitrary but must satisfy CTLLIM < CTLTOP with room between:
+# The addresses are arbitrary but must satisfy STREND < CTLTOP with room between:
 # 0x9000..0xD000 is 16 KB, ~2000 frames, far more than any row here nests.
-POOL_TOP, POOL_FLOOR = 0xD000, 0x9000
+POOL_TOP = 0xD000
 
 
 def seed_pool(m):
     for cell in ("CTLTOP", "CSP", "GSP", "FSP", "TSP"):
         m.poke_w(m.addr(cell), POOL_TOP)
-    m.poke_w(m.addr("CTLLIM"), POOL_FLOOR)
 
 
 def setup(m, lines):

@@ -12,9 +12,8 @@ SPDX-License-Identifier: BSD-2-Clause
 > pass 1 acted on (2026-11-25: every rule pinned by a control of its own, 33 more cases); not yet
 > re-reviewed ([the keyword plan](spec-plan.md)).
 >
-> **Status (2026-11-25):** level 3 — happy path ✓ · reasonable time ✓ · common
-> errors ✓ · RAM usage not yet proven · every error: one difference, the variable
-> entry's layout (D-VARLAYOUT).
+> **Status (2026-12-23):** level 3 — happy path ✓ · reasonable time ✓ · common
+> errors ✓ · RAM usage not yet proven · every error ✓.
 > Speed is deliberately left out of these docs until on-par speed is
 > established for every keyword.
 
@@ -22,8 +21,7 @@ SPDX-License-Identifier: BSD-2-Clause
 
 `DEFSTR S` makes every unsuffixed variable whose name starts with `S` a string
 variable — as if you had written `S$`. zerobas gives the Philips VG-8020's values and errors in
-every case we have measured; the variable table is laid out differently
-(see Differences).
+every case we have measured, and keeps the variable in the same bytes.
 
 ## Syntax
 
@@ -131,17 +129,13 @@ case's `DEFSTR A-Z` cannot retype the probe. Run file [`evidence/KDT_run1.out`](
 
 | rule | cases | reference | zerobas |
 |---|---|---|---|
-| **R-STR-ENTRY** The byte just before a variable's two name bytes, `PEEK(VARPTR(v)-3)`, is its type: 2 integer, 3 string, 4 single, 8 double (the published MSX variable entry: type, two name bytes, value). | 8 | ✓ | ✗ 8: KDT FX 40, KDT FX 41, KDT FX 43, KDT FX 44, KDT FX 45, KDT FX 46 … (+2) |
+| **R-STR-ENTRY** The byte just before a variable's two name bytes, `PEEK(VARPTR(v)-3)`, is its type: 2 integer, 3 string, 4 single, 8 double (the published MSX variable entry: type, two name bytes, value). | 8 | ✓ | ✓ |
 
 <!-- RULES END -->
 
 ## Differences from the reference
 
-- **The variable's entry is laid out differently** (rule R-STR-ENTRY; D-VARLAYOUT, filed
-  2026-11-25). Every value, error and type agrees; but the byte before a variable's two name
-  bytes -- `PEEK(VARPTR(v)-3)`, the type in the published MSX layout -- is the name's first
-  letter on zerobas (the type follows the name there). Only a program that PEEKs before the
-  value can see it.
+No difference in any measured case.
 
 The one rung not yet proven is **RAM usage**. In its test program
 (`DEFSTR A:A="x"`) the assignment takes one byte of string space on zerobas
@@ -154,13 +148,13 @@ documented work area.
 
 ## Open (not measured)
 
-- [A] A `DEF` inside a running `DEF FN` body; the array entry's header (D-VARLAYOUT); `ERASE`
-  after a `DEF` change.
+- [A] A `DEF` inside a running `DEF FN` body; `ERASE` after a `DEF` change.
 
 ## What we found, and how
 
 - **The spec run (2026-11-25, D-KWSPEC) agreed on every value and error, and found the
-  entry layout** (D-VARLAYOUT): the type byte sits after the name on zerobas. It also pinned
+  entry layout**: the type byte sat after the name on zerobas, until December 2026 (D-VARLAYOUT;
+  [variables](../concepts/variables.md)). It also pinned
   what the page had only said: an integer is cut towards zero (-1.7 -> -1, 2.5 -> 2), a list is
   applied item by item (`DEFINT A,5` and `DEFINT AB` leave A an integer), and an assignment
   makes its variable before the value is checked.

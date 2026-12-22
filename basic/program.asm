@@ -1249,7 +1249,7 @@ for_set_at:
                 call    z,set_factyp2       ; a `%` loop keeps eval's int16 tail;
                                             ; set_factyp2 touches A and FACTYP only
 ; --- var_store_at: HL = a scalar's ENTRY -> coerce the live RHS into it ------
-; in:  HL = the entry ([name0][name1][type][value]), DE valid iff (FACTYP) == 2,
+; in:  HL = the entry (type, name, value), DE valid iff (FACTYP) == 2,
 ;      else FAC/FACTYP hold the RHS's own float value -- var_store_fac's RHS
 ;      contract exactly.
 ; out: the value field holds the RHS coerced into the ENTRY's own type, by
@@ -1264,9 +1264,9 @@ for_set_at:
 ; own type byte. var_store_fac stays for its keyed callers (NEXT, READ / INPUT
 ; targets, an FN call's formals).
 var_store_at:
-                inc     hl
-                inc     hl
                 ld      a,(hl)              ; A = the entry's own type (2/4/8)
+                inc     hl
+                inc     hl
                 inc     hl                  ; HL = its value field
                 push    hl                  ; [value] across the coercion
                 cp      2
@@ -1827,9 +1827,9 @@ nx_end:
 ; The frame is unchanged in size: an int16 slot is [2][lo][hi] + 6 unused bytes.
 nx_fast:
                 ld      hl,(FOR_LIM+3)      ; the entry ex_for cached
-                inc     hl
-                inc     hl
                 ld      b,(hl)              ; B = the entry's type = its byte count
+                inc     hl
+                inc     hl
                 inc     hl                  ; HL = its value field
                 push    hl                  ; [value field]
                 bit     1,b                 ; type 2 is a `%` loop (4 / 8
@@ -1901,9 +1901,9 @@ nxi:
                 inc     hl
                 ld      d,(hl)              ; DE = the cached entry
                 ex      de,hl
-                inc     hl
-                inc     hl
                 ld      a,(hl)              ; its type
+                inc     hl
+                inc     hl
                 cp      2
                 jr      nz,nxi_no           ; not `%`: the copy path (nx_fast's other arms)
 nxi_take:                                   ; (a label only: tests/test_forfast.py counts it)

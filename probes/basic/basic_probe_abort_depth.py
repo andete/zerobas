@@ -86,12 +86,14 @@ CASES = [
     ("inp_ovf",      ['CLS', 'PRINT "[";INP(99999);"]"']),
     ("vpoke_ill",    ['CLS', 'VPOKE 16384,0']),
     # --- S-AD-3: raised from inside a PAGE-0 SUB-ROM TENANT ------------------
-    # ary_engine (sub/arrays.asm) runs with main page 1 visible, so unlike a
-    # page-1 tenant it CAN reach raise_error. The SP reset unwinds out of the
-    # tenant call; this row pins the message, and `tenant_after` pins that the
-    # machine is still usable afterwards.
-    ("tenant_ary",   ['CLS', 'DIM Q(3):PRINT "[";Q(9);"]"']),
-    ("tenant_after", ['CLS', '10 DIM Q(3)', '20 PRINT "[";Q(9);"]"',
+    # The string engine (sub/strheap.asm) refuses when the string space is full;
+    # `tenant_str` pins the message and `tenant_after` that the machine is still
+    # usable. The array rows raise from main, two levels inside an expression.
+    ("tenant_str",   ['CLS', 'CLEAR 10:PRINT "[";STRING$(50,"A");"]"']),
+    ("tenant_after", ['CLS', '10 CLEAR 10:ON ERROR GOTO 40', '20 PRINT "[";STRING$(50,"A");"]"',
+                      '40 PRINT "[";ERR;LEFT$("AB",1);"]":END', 'RUN']),
+    ("ary_sub",      ['CLS', 'DIM Q(3):PRINT "[";Q(9);"]"']),
+    ("ary_sub_run", ['CLS', '10 DIM Q(3)', '20 PRINT "[";Q(9);"]"',
                       '30 PRINT "[NOTREACHED]"', 'RUN']),
     # --- run mode: the " in <line>" suffix must survive the unwind -----------
     ("run_suffix",   ['CLS', '10 PRINT "[";ASC("");"]"', 'RUN']),

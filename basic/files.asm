@@ -389,93 +389,100 @@ inpc_cont:
                 call    inp_readline
                 pop     hl
                 jp      inpc_vloop
-; --- ary_resolve_fast: apsub_close's engine call, a ONE-subscript read of an ----
-; array that EXISTS answered here in main, avoiding the round trip through the
-; sub-ROM tenant (aeng_resolve -> ary_resolve), which costs far more than the walk
-; and the address. Anything else -- another op, k subscripts, a negative or
-; out-of-range subscript, an array not yet DIMmed (auto-DIM), a descriptor with a
-; different ndim -- goes to ary_engine_call untouched, which raises or allocates.
-; The walk is ary_find's (sub/arrays.asm: [name0][name1][type]
-; [ndim][stride:2][bounds][data], name0 0 = the end) and the address is
-; aryr_loop_done's data + subscript * elsize (string 3, numeric = its type).
-; Out: as ary_engine_call's OK exit -- ARY_ADDR, ARY_ERR 0, A 0, Z, CF clear.
-ary_resolve_fast:
+; --- the arrays (docs/concepts/variables.md) ---------------------------------
+; An array between ARYTAB and STREND is
+;   type, name (2), length of the rest (2), number of dimensions, one size (2) per dimension, elements
+; A size is the highest subscript + 1, the LAST dimension's first; the first subscript varies fastest.
+
+; ary_apply: ary_parse_call's second half, reached by a jump once the closing parenthesis is read.
+; B = the number of subscripts, the last one on top of the stack, under them the name and the type:op word,
+; then the return address. Finds the array; DIM makes it (Redimensioned array if it exists) and any other use
+; makes one of 11 elements a dimension; then the subscripts give the element.
+; out: HL = the text cursor, DE = the element's address, (ARY_TYPE) = its type. Clobbers A, BC, IX.
+ary_apply:
+                ld      l,b
+                ld      h,0
+                ld      a,l
+                ld      (ARY_NIDX),a
+                add     hl,hl
+                add     hl,sp
+                ld      c,(hl)
+                inc     hl
+                ld      b,(hl)              ; BC = the name
+                inc     hl
+                ld      a,(hl)
+                ld      (ARY_OP),a
+                inc     hl
+                ld      a,(hl)              ; the type
+                call    ary_find
+                jp      nc,ary_new          ; (basic/input.asm)
+                ld      a,(ARY_OP)
+                or      a
+                jr      z,ary_elem
+                ld      a,10                ; Redimensioned array
+                jr      ary_raise
+ary_oor:
+                ld      a,9                 ; Subscript out of range
+ary_raise:
+                jp      raise_now
+
+; HL = the array. Every subscript must be under its size: place = place * size + subscript.
+ary_elem:
+                push    hl
+                pop     ix
+                ld      hl,ARY_NIDX
+                ld      a,(ix+5)
+                cp      (hl)
+                jr      nz,ary_oor
+                ld      de,6
+                add     ix,de               ; IX = the last dimension's size
+                ld      hl,0
+arye_lp:
+                ld      e,(ix+0)
+                ld      d,(ix+1)
+                inc     ix
+                inc     ix
+                pop     bc
+                ld      a,c
+                sub     e
+                ld      a,b
+                sbc     a,d
+                jp      nc,ary_oor
+                ld      a,h
+                or      l
+                jr      z,arye_add
+                push    bc
+                call    mul16
+                pop     bc
+arye_add:
+                add     hl,bc
                 ld      a,(ARY_NIDX)
                 dec     a
-                ld      hl,ARY_OP
-                or      (hl)                ; Z iff RESOLVE (op 0) of ONE subscript
-                jp      nz,ary_engine_call
-                ld      hl,(ARY_IDXP)
-                ld      e,(hl)
-                inc     hl
-                ld      d,(hl)              ; DE = the subscript
-                bit     7,d
-                jp      nz,ary_engine_call  ; negative: the tenant's Illegal function call
-                ld      bc,(ARY_KEY)        ; B = name0, C = name1 (aeng_resolve's load)
-                ld      hl,(ARYTAB)
-arf_lp:
-                ld      a,(hl)
-                or      a
-                jp      z,ary_engine_call   ; not found: the tenant auto-DIMs it
-                cp      b
-                jr      nz,arf_skip
-                inc     hl
-                ld      a,(hl)
-                inc     hl
-                cp      c
-                jr      nz,arf_back2
+                ld      (ARY_NIDX),a
+                jr      nz,arye_lp
+                ld      d,h                 ; times the element's size
+                ld      e,l
+                add     hl,hl
                 ld      a,(ARY_TYPE)
-                cp      (hl)
-                jr      z,arf_found         ; HL = descriptor + 2
-arf_back2:
-                dec     hl
-                dec     hl
-arf_skip:
-                push    de
-                push    hl
-                ld      de,4
+                cp      3
+                jr      c,arye_at           ; 2
+                jr      z,arye_three
+                add     hl,hl
+                cp      4
+                jr      z,arye_at
+                ld      d,h                 ; 8 is 4 + 4
+                ld      e,l
+arye_three:
                 add     hl,de
-                ld      e,(hl)
-                inc     hl
-                ld      d,(hl)              ; DE = the cached stride
-                pop     hl
-                add     hl,de               ; the next descriptor
+arye_at:
+                push    ix
                 pop     de
-                jr      arf_lp
-arf_found:
-                inc     hl
-                ld      a,(hl)              ; ndim
-                dec     a
-                jp      nz,ary_engine_call  ; k dimensions: the tenant's Subscript out of range
-                inc     hl
-                inc     hl
-                inc     hl                  ; HL -> bounds[0], past the cached stride
-                ld      a,(hl)
-                inc     hl
-                sub     e
-                ld      a,(hl)
-                inc     hl                  ; HL = data start
-                sbc     a,d                 ; CF iff bound < subscript
-                jp      c,ary_engine_call   ; over the bound: the tenant raises it
-                ex      de,hl               ; HL = subscript, DE = data start
-                ld      a,(ARY_TYPE)
-                cp      1
-                jr      nz,arf_num
-                ld      b,h
-                ld      c,l
-                add     hl,hl
-                add     hl,bc               ; a string element: [len][ptr:2]
-                jr      arf_addr
-arf_num:
-                add     hl,hl
-                rrca
-                cp      1
-                jr      nz,arf_num          ; 2 / 4 / 8 bytes: 1 / 2 / 3 doublings
-arf_addr:
                 add     hl,de
-                ld      (ARY_ADDR),hl
-                xor     a
-                ld      (ARY_ERR),a         ; A 0, Z, CF clear: ary_engine_call's OK exit
+                ex      de,hl               ; DE = the element
+                pop     bc
+                pop     bc                  ; the name and the type
+ary_done:
+                ld      hl,(ARY_CUR)
                 ret
 
 ; MS-BASIC's "close file A" location: a disk ROM's BINS calls it (CALBAS) once the program is written, the

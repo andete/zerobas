@@ -93,7 +93,6 @@ disk pageenv.asm unused BR_FRAME
 disk pageenv.asm unused cpmver_body
 disk pageenv.asm unused k_41EF
 main basic/aliases-early.inc 3pass -
-main basic/arrays.asm unused apsub_close
 main basic/biosfnk.asm unused BIOS_DOWNC
 main basic/biosfnk.asm unused BIOS_UPC
 main basic/biosfnk.asm unused nsx_px
@@ -120,7 +119,6 @@ main basic/expr.asm unused evmc_total_scan
 main basic/expr.asm unused frmevl_ent
 main basic/expr.asm unused ms_strchk
 main basic/expr.asm unused ms_xora
-main basic/expr.asm unused mul16
 main basic/fat.asm unused fatprim_op
 main basic/field.asm unused basicint_73e5
 main basic/field.asm unused basicint_run
@@ -225,8 +223,6 @@ main basic/vars.asm unused vsf_wb_copy
 main basic/vdpio.asm unused do_out
 main basic/vdpio.asm unused do_vpoke
 sub ../basic/title-body.inc unused show_title
-sub arrays.asm unused aal_ceil_try
-sub arrays.asm unused scv_ceil_try
 sub basic/cascut-body.inc unused cas_name_cut
 sub basic/fcbname-body.inc unused bn_star_eskip
 sub basic/readdata-body.inc unused rov_seek

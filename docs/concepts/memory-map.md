@@ -365,8 +365,7 @@ The boundaries are derived, not stored, in
 `HIMEM` and the text ceiling boot chose (`TXTCEIL`: `$ECF8` without a disk,
 `$E36A` with one); `strheap_floor` subtracts the string space;
 `strheap_chantab` subtracts `MAXFILES` × 267; `strheap_varceil` is the stack
-top. `strheap_ctllim` stores the two that are needed on every push — the
-published `STREND` and `CTLLIM`, the stack's floor — and `ctl_alloc` in
+top. The stack's floor is the published `STREND`, and `ctl_alloc` in
 [basic/str-engine.asm](../../basic/str-engine.asm) refuses a frame that would
 reach it, keeping a reserve for the Z80 stack. The cold start in
 [basic/interp.asm](../../basic/interp.asm) sets `HIMEM` to `TXTMAX` unless a

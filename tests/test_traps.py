@@ -100,7 +100,7 @@ def t_set_state(fails):
 
 # The control frames live in one descending pool whose top the sub-ROM tenant
 # derives; there is no sub ROM here, so the harness seeds it. The addresses are
-# arbitrary; what matters is CTLLIM < CTLTOP with room between.
+# arbitrary; what matters is STREND < CTLTOP with room between.
 POOL_TOP, POOL_FLOOR = 0xD000, 0x9000
 
 
@@ -108,7 +108,7 @@ def seed_pool(m, top=POOL_TOP):
     """An empty pool: every pointer at the top, the collision floor well below."""
     for cell in ("CTLTOP", "CSP", "GSP", "FSP", "TSP"):
         m.poke_w(m.addr(cell), top)
-    m.poke_w(m.addr("CTLLIM"), POOL_FLOOR)
+    m.poke_w(m.addr("STREND"), POOL_FLOOR)
 
 
 def seed_record(m, idx, rec=0x7B00, prev=POOL_TOP):
@@ -141,7 +141,7 @@ def t_check_traps_fire(fails):
     POOL_TOP, POOL_FLOOR = 0xD000, 0x9000
     for cell in ("CTLTOP", "CSP", "GSP", "TSP"):
         m.poke_w(m.addr(cell), POOL_TOP)
-    m.poke_w(m.addr("CTLLIM"), POOL_FLOOR)
+    m.poke_w(m.addr("STREND"), POOL_FLOOR)
     m.poke_w(m.addr("CURLINE"), 0x8000)            # the "current line" saved into the frame
     seeded_fsp = POOL_TOP - m.addr("FOR_FRAME")
     m.poke_w(m.addr("FSP"), seeded_fsp)

@@ -43,15 +43,15 @@
 ; scan that reaches the statement's end or the mark without meeting the mark's
 ; `)` -- which is a FRE in a DEF FN body: its text is another line, so it reads
 ; the calling statement's base only -- and a scan whose stack
-; would come within FL_STK_MARGIN of CTLLIM (the pool's floor: the machine stack
+; would come within FL_STK_MARGIN of STREND (the pool's floor: the machine stack
 ; descends from the pool, and a near-full machine must not be written into).
-; Reads only RAM (the statement, SAVTXT, DEFTBL, CTLLIM) and calls nothing
+; Reads only RAM (the statement, SAVTXT, DEFTBL, STREND) and calls nothing
 ; outside this file: closure-clean for page 1.
 ; CLEAN-ROOM: own design over own measurements; no reference code read.
 ; ===========================================================================
 
 ; Evidence: evidence/frelive_model.py, evidence/freshape_probe.py.
-FL_STK_MARGIN   equ     48          ; bytes kept clear above CTLLIM (DI here: no
+FL_STK_MARGIN   equ     48          ; bytes kept clear above STREND (DI here: no
                                     ; interrupt frame; our own calls nest 3 deep)
 
 ; The frame, IX-relative (pushed in this order, so the first is highest):
@@ -331,9 +331,9 @@ fl_needparen:
 fl_push:
                 push    hl
                 push    de
-                ld      hl,(CTLLIM)         ; never within FL_STK_MARGIN of the
+                ld      hl,(STREND)         ; never within FL_STK_MARGIN of the
                 ld      de,FL_STK_MARGIN    ; pool's floor: bail rather than write
-                add     hl,de               ; (CF = 0: CTLLIM is far below $FFD0)
+                add     hl,de               ; (CF = 0: STREND is far below $FFD0)
                 sbc     hl,sp               ; CF iff SP is above floor + margin
                 pop     de
                 pop     hl

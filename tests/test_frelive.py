@@ -160,7 +160,7 @@ def run():
             dt[ord(letter) - ord("A")] = w
         m.poke(s["DEFTBL"], bytes(dt))
         m.poke_w(s["SAVTXT"], STMT - 1)
-        m.poke_w(s["CTLLIM"], 0x8000)                # far below the stack
+        m.poke_w(s["STREND"], 0x8000)                # far below the stack
         m.poke_w(RESULT, 0xA5A5)
         mk = STMT + mark_of(t, nth) if mark is None else mark
         cpu = m.call("frelive_tenant", hl=RESULT, de=mk)
@@ -207,10 +207,10 @@ def run():
     sub2.mem[STMT:STMT + 256] = t
     sub2.mem[STMT - 1] = 0x3A
     sub2.poke_w(s["SAVTXT"], STMT - 1)
-    sub2.poke_w(s["CTLLIM"], 0xF380 - 40)
+    sub2.poke_w(s["STREND"], 0xF380 - 40)
     sub2.poke_w(RESULT, 0)
     sub2.call("frelive_tenant", hl=RESULT, de=STMT + mark_of(t, 0))
-    report("CTLLIM within the margin: base alone", sub2.mem[RESULT] | sub2.mem[RESULT + 1] << 8, 18)
+    report("STREND within the margin: base alone", sub2.mem[RESULT] | sub2.mem[RESULT + 1] << 8, 18)
 
     print("\n" + (f"{fails} FAILED" if fails else
                   "ALL PASS -- frelive_tenant reproduces the VG-8020's measured FRE depths"))

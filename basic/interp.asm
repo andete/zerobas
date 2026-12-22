@@ -694,7 +694,7 @@ ex_let_str:
                 jp      z,ex_let_arr_str    ; string array-element lvalue
                                             ; (basic/arrays.asm)
                 push    hl                  ; [cursor]
-                ld      a,1                 ; type 1 -- the `$` unifier
+                ld      a,DEFTBL_STR
                 call    var_alloc_or_find            ; HL = the entry (created empty if new),
                                             ; the one lookup; Out of memory raised
                                             ; inside

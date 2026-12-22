@@ -112,7 +112,7 @@ subrom_absent_error:
 ; call main's LOW routines while page 1 is THEIR ROM, so a low routine that called a
 ; page-1 stub would jump into the wrong ROM.
 ; About 130 cycles per tenant call, so the per-element / per-string-op paths
-; (ary_engine_call, call_strheap, str_set_key) keep an open-coded `ld ix`.
+; (call_strheap, str_set_key) keep an open-coded `ld ix`.
 STUBINL_P0H     equ     high SUBROM_ENTRY_BASE_P0
 STUBINL_P1H     equ     high SUBROM_ENTRY_BASE_P1
                 IF STUBINL_P1H & $81
@@ -169,7 +169,7 @@ inl_go:
                 ; falls into sc_call
 ; --- sc_call: subrom_call, and raise if the sub-ROM is absent -------------
 ; Used by the inline stubs above (which fall into it) and directly by
-; ary_engine_call, str_set_key and (by `jp`) call_strheap.
+; str_set_key and (by `jp`) call_strheap.
 ; It adds one stack frame while subrom_call runs its CALSLT. The absent path never
 ; returns (subrom_absent_error raises, and raise_error resets SP); the present path
 ; returns through this `ret` with subrom_call's registers and flags untouched.

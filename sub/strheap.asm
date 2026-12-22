@@ -8,10 +8,8 @@
 ; A compacting string heap sharing the low free RAM span with the array
 ; region: arrays grow UP from ARYTAB, the heap grows DOWN from the ceiling
 ; C = min(HIMEM,TXTMAX) via the sysvar FRETOP. The collision test is the single
-; invariant ARYEND <= FRETOP, where ARYEND is the array region's own $0000
-; terminator address, derived by a stride-walk from ARYTAB (as sub/arrays.asm's
-; aal_walk does) and never stored. ARYTAB is the stored cell; the numeric-scalar region lies below
-; it (docs/spec-basic-arrays-slice4b-scalar-reloc.md §2).
+; invariant STREND <= FRETOP, STREND being the first free byte above the arrays.
+; The other variables lie below ARYTAB.
 ;
 ; Every string descriptor is a uniform 3-byte [len:1][ptr:2] triple: a `$`-var
 ; STRTAB slot's tail, a string array element, a temp-descriptor-stack entry.
@@ -24,14 +22,10 @@
 ; 0; harmless, since the len==0 check never reads it.)
 ;
 ; --- why a sub-ROM tenant ---
-; heap_alloc and GC are pure-RAM pointer/memory operations like the array
-; engine this file shares a ROM page with: no BIOS, low-region or main-ROM
-; touch. It calls nothing outside this file except ary_stride (sub/arrays.asm,
-; same page-0 image, so an in-page `call`). Dispatched through the subrom_call
+; heap_alloc and GC are pure-RAM pointer/memory operations: no BIOS, low-region or
+; main-ROM touch. Dispatched through the subrom_call
 ; ABI (IX=SUBROM_ENTRY_BASE_P0+3*SUBROM_IDX_STRHEAP) with args/results in the
-; SH_* param block (basic/sysvars.inc). heap_alloc/strheap_gc are also plain
-; in-page subroutines: sub/arrays.asm's aeng_copy_str and ary_alloc's
-; GC-before-OOM retry call them directly.
+; SH_* param block (basic/sysvars.inc).
 ;
 ; --- GC: sort-then-sweep (spec §5) ---
 ; The reference collector is O(n^2): it rescans all descriptors for the highest
@@ -41,7 +35,7 @@
 ; body once. GC changes only timing, never a program's results. No permanent
 ; RAM.
 ;
-; The 2N-byte sort buffer lives in the variable free area above ARYEND, under
+; The 2N-byte sort buffer lives in the variable free area above STREND, under
 ; the stack (see strheap_gc). When it does not fit, gc_slow does an in-place
 ; O(n^2) selection compaction that needs no buffer.
 
@@ -176,16 +170,6 @@ she_cmp_op:
                 call    she_src
                 jp      sh_pop_top
 ; she_seterr_ret: the shared `ld (iy+SHB_ERR),a / ret` tail; jump here.
-; she_ldhl_ix12 / she_sthl_ix12: HL <- / -> (ix+12..13), whatever frame IX is on.
-; `ld` touches no flag; the call's 2 B go below SP, as an IRQ's do.
-she_ldhl_ix12:
-                ld      l,(ix+12)
-                ld      h,(ix+13)
-                ret
-she_sthl_ix12:
-                ld      (ix+12),l
-                ld      (ix+13),h
-                ret
 she_seterr_ret:
                 ld      (iy+SHB_ERR),a
                 ret
@@ -330,14 +314,10 @@ sh_pop_top:
 ; --- sh_src_is_temp: CF set iff (SH_SRC) is a temp-descriptor-stack entry ----
 ; i.e. lies in [TEMPPOOL, TEMPBASE). A temp entry is uniquely owned (nothing
 ; else holds its body), at a fixed address (the array-region shift only touches
-; [ARYTAB,ARYEND)) and an enumerated GC root (sg_walk_temps).
+; [ARYTAB,STREND)) and an enumerated GC root (sg_walk_temps).
 ; Clobbers A,D,E,H,L.
 sh_src_is_temp:
                 call    she_src
-                ; fall through
-; --- sh_hl_is_temp: the same test on an arbitrary HL, HL preserved. ---------
-; Used by sub/arrays.asm's aeng_copy_str, on (STRPTR).
-sh_hl_is_temp:
                 push    hl
                 ld      de,TEMPPOOL
                 or      a
@@ -376,28 +356,6 @@ svc_under:                                  ; (strheap_memsiz's under-run lands 
                 ld      hl,0                ; pool larger than the whole map
                 ret
 
-; --- strheap_ctllim: CTLLIM := ARYEND+2, the control pool's collision floor -
-; The pool descends from CTLTOP and is full when its frontier would reach the
-; first byte the variable/array region does not own. ARYEND comes from walking
-; the array chain, which only the sub-ROM can do, and a `subrom_call` on the
-; push path is not affordable (`FOR I=1 TO 1000:GOSUB 100:NEXT` pushes a
-; thousand times).
-;
-; This is a stored derivation, so it goes stale unless it has one definition
-; (here) and is refreshed everywhere the region's end can move: both allocator
-; success paths (scv_ceil_fits, aal's descriptor tail) and sh_ctl_reset. A path
-; that grows the region without refreshing it leaves CTLLIM stale-low, the
-; dangerous direction: the pool could overwrite live variables. See
-; docs/control-stack.md §6.
-; Clobbers A,B,C,D,E,H,L (strheap_aryend's).
-strheap_ctllim:
-                call    strheap_aryend      ; HL = ARYEND (the live $0000 terminator)
-                ld      (STREND),hl         ; STREND is published as exactly ARYEND
-                inc     hl
-                inc     hl                  ; +2: past the live 2-byte sentinel, the
-                ld      (CTLLIM),hl         ; first byte the region does not own
-                ret
-
 ; --- strheap_varceil: -> HL = the variable/array region's ceiling ----------
 ; = strheap_floor() = STKTOP. Memory, top down:
 ;
@@ -420,7 +378,7 @@ svc_ctl:
                 ; array region may only grow up to the pool's live frontier CSP, not
                 ; to the empty pool's top. Without this a deep recursion and a fresh
                 ; `DIM` would overwrite each other; the pool's own check (ctl_alloc
-                ; against CTLLIM) covers only one side. CSP == CTLTOP when the pool
+                ; against STREND) covers only one side. CSP == CTLTOP when the pool
                 ; is empty, so this costs nothing at rest.
                 ; It must not fire before the pool is initialised: CSP is not valid
                 ; until clear_vars has run sh_ctl_reset (cold boot, before any array
@@ -507,7 +465,7 @@ ha_real:
     IF CLEARPOOL
                 call    strheap_floor       ; -> HL = the pool floor
     ELSE
-                call    strheap_aryend      ; -> HL = ARYEND
+                ld      hl,(STREND)
     ENDIF
                 ld      (iy+1),l
                 ld      (iy+2),h
@@ -525,9 +483,6 @@ ha_attempt:
                                             ; then a 100-byte string lands exactly on
                                             ; it and leaves FRE("") = 0.
     ELSE
-                inc     de
-                inc     de                  ; DE = ARYEND+2: ARYEND is the live
-                                            ; $0000 sentinel; the body must start above
     ENDIF
                 push    hl                  ; guard candidate
                 or      a
@@ -553,20 +508,6 @@ ha_oom:                                     ; (from `jr nz,ha_oom`: CF already c
                 inc     sp                  ; deallocate the 4-byte frame
                 pop     iy                  ; (INC SP / POP: no flag effect)
                 ret
-
-; --- strheap_aryend: -> HL = ARYEND, the array region's $0000 terminator ------
-; Walked fresh from ARYTAB with the co-resident ary_stride (sub/arrays.asm), as
-; aal_walk / ary_find do. Never stored; O(number of arrays).
-; Clobbers A,D,E,H,L.
-strheap_aryend:
-                ld      hl,(ARYTAB)         ; HL = ARYBASE, the stored cell ARYTAB
-sae_walk:
-                ld      a,(hl)
-                or      a
-                ret     z                   ; HL = ARYEND (the terminator)
-                call    ary_stride          ; HL(preserved) -> DE=stride
-                add     hl,de
-                jr      sae_walk
 
 ; --- strheap_ceiling: -> HL = C = min(HIMEM,TXTMAX) -------------------------
 ; The heap's fixed upper bound: strings compact tight against it, never
@@ -596,8 +537,8 @@ shc_have:
 ; address-ordered compaction sweep. Descriptors carry no per-body header, so
 ; location/length live only in the owning descriptor throughout.
 ;
-; Value-copy semantics give every live string its own body (str_set_key,
-; aeng_copy_str and snapshot all copy), so the root ptrs are distinct and the
+; Value-copy semantics give every live string its own body (every
+; store copies), so the root ptrs are distinct and the
 ; sweep moves each body exactly once. A non-heap ptr (literal, STR_EMPTY,
 ; RVDESC over STRSCR, FLD_DESC, a FIELDed variable's pointer into its channel
 ; block) lies outside [OLD_FRETOP,C), is skipped by the range test and is never
@@ -611,8 +552,7 @@ shc_have:
 ;  +12/+14 double as the array-walk's ARR_CUR/ARR_END during enumeration and
 ;  the sort's outer/inner pointers afterward, never overlapping in time.)
 ; Clobbers A,B,C,D,E,H,L,IX. Preserves IY, which is load-bearing: heap_alloc
-; holds its retry flag in (iy+3) across its call to strheap_gc, and ary_alloc
-; likewise relies on IY surviving the GC.
+; holds its retry flag in (iy+3) across its call to strheap_gc.
 strheap_gc:
                 ld      hl,-22
                 add     hl,sp
@@ -638,18 +578,13 @@ strheap_gc:
                 or      (ix+5)
                 jr      z,sg_finish
                 ; --- Phase C: the sort buffer (2N B) --------------------------
-                ; The array goes in the variable free area [ARYEND+2, SP): the stack
+                ; The array goes in the variable free area [STREND, SP): the stack
                 ; descends from the pool frontier toward the arrays, so the bottom of
                 ; that gap is idle during a collection. It needs 2N B plus
                 ; CTL_STACK_MARGIN of headroom under the live SP; failing that,
                 ; gc_slow (in-place O(n^2), no buffer). sg_shellsort is 16-bit
-                ; throughout, so N has no cap. The base is the live ARYEND (the array
-                ; walk), not CTLLIM: a stored derivation could be stale
-                ; mid-allocation, and a stale floor would put the buffer on the
-                ; arrays.
-                call    strheap_aryend      ; HL = ARYEND (preserves IX, the frame)
-                inc     hl
-                inc     hl                  ; HL = the first free byte above them
+                ; throughout, so N has no cap.
+                ld      hl,(STREND)         ; HL = the first free byte above the arrays
                 push    hl                  ; [base]
                 ld      l,(ix+4)
                 ld      h,(ix+5)
@@ -807,7 +742,9 @@ smo_fixup:
 ; descriptor stack. Preserves IX (the strheap_gc frame). Clobbers A,B,C,D,E,H,L
 ; (+ sg_visit's).
 sg_walk:
-                call    sg_walk_scalars
+                ld      hl,(VARTAB)
+                ld      de,(ARYTAB)
+                call    sg_walk_vars
                 call    sg_walk_arrays
                 call    sg_walk_fnframe
                 ; fall through to sg_walk_temps
@@ -825,175 +762,100 @@ sgw_tm_lp:
                 ld      de,3
                 add     hl,de
                 jr      sgw_tm_lp
-; --- sg_walk_fnframe: the DEF FN shadow slots [FN_PAREA, FN_FEND) --------
-; A string formal's body is otherwise reachable from nothing the GC walks:
-; str_set_key stores a temp copy's descriptor into the destination and then
-; releases the temp, and while an FN call is live the destination is a shadow
-; slot (scv_find consults fn_shadow_find first). Evidence: docs/spec-deffn-gcroot.md.
-;
-; Same shape as sg_walk_scalars: [name0][name1][type][value:8], a type==1
-; entry's [len][ptr] descriptor at entry+3. Stride is the fixed FN_SLOTSZ. The
-; end test is byte-wise against FN_FEND, as fn_shadow_find does: the area never
-; crosses a page, and FN_FEND == low FN_PAREA means no FN call is in progress,
-; so the first compare returns. The saved outer frames are walked afterward.
+; --- sg_walk_fnframe: the formals of the running FN call, then those of the calls it interrupted ---
+; A string formal's body is otherwise reachable from nothing the collector walks. A saved frame is
+; [the next frame:2][size:1][a copy of FN_BASE.., FN_CELLS bytes and then its formals].
+; Evidence: docs/spec-deffn-gcroot.md.
 sg_walk_fnframe:
                 ld      hl,FN_PAREA
-sgw_fn_lp:
                 ld      a,(FN_FEND)
-                cp      l
-                jr      z,sgw_fn_live_done  ; live frame done -> the saved frames
-                push    hl                  ; [ENTRY]
-                inc     hl
-                inc     hl                  ; -> type field (entry+2)
-                ld      a,(hl)
-                cp      1
-                jr      nz,sgw_fn_skip
-                inc     hl                  ; -> descriptor (entry+3, NOT +2)
-                call    sg_visit            ; visits [len][ptr]; preserves HL
-sgw_fn_skip:
-                pop     hl                  ; HL = entry base
-                ld      a,FN_SLOTSZ
-                add     a,l
-                ld      l,a
-                jr      sgw_fn_lp
-sgw_fn_live_done:
-                ; Saved outer frames: each is [prevFNSP:2][size:1][prefix], the prefix
-                ; a copy of FN_BASE, so its parameter area runs from prefix+FN_CELLS to
-                ; prefix+size. Same slot loop, different base and end.
+                ld      e,a
+                ld      d,h
+                call    sg_walk_vars        ; empty when no FN call is running
                 ld      hl,(FNSP)
 sgw_fnf_lp:
                 ld      a,h
                 or      l
-                ret     z                   ; the chain is walked
+                ret     z
                 ld      e,(hl)
                 inc     hl
-                ld      d,(hl)              ; DE = prevFNSP
+                ld      d,(hl)
                 inc     hl
-                ld      c,(hl)              ; C = size
-                inc     hl                  ; HL -> the saved prefix
-                push    de                  ; [prev]
-                ld      a,c
-                sub     FN_CELLS            ; A = the parameter area's length
-                jr      z,sgw_fnf_next
-                jr      c,sgw_fnf_next
-                ld      b,a                 ; B = bytes of slots to walk
-                ld      de,FN_CELLS
-                add     hl,de               ; HL -> the frame's first slot
-sgw_fnf_slot:
-                push    bc
-                push    hl                  ; [ENTRY]
+                push    de                  ; [the next frame]
+                ld      e,(hl)
+                ld      d,0
                 inc     hl
-                inc     hl                  ; -> type field
-                ld      a,(hl)
-                cp      1
-                jr      nz,sgw_fnf_skip
-                inc     hl                  ; -> descriptor
-                call    sg_visit            ; visits [len][ptr]; preserves HL
-sgw_fnf_skip:
+                ex      de,hl
+                add     hl,de               ; HL = the frame's end
+                push    hl
+                ld      hl,FN_CELLS
+                add     hl,de               ; HL = its first formal
+                pop     de
+                call    sg_walk_vars
                 pop     hl
-                ld      de,FN_SLOTSZ
-                add     hl,de
-                pop     bc
-                ld      a,b
-                sub     FN_SLOTSZ
-                jr      c,sgw_fnf_next
-                jr      z,sgw_fnf_next
-                ld      b,a
-                jr      sgw_fnf_slot
-sgw_fnf_next:
-                pop     hl                  ; HL = prevFNSP
                 jr      sgw_fnf_lp
-; --- sg_walk_scalars: the scalar chain [PRGEND+2, ARYTAB) --------
-; Every entry is [name0][name1][type][value...]; a type==1 (string) entry's
-; value is the [len:1][ptr:2] descriptor at entry+3 -- visit it. Numeric
-; entries (2/4/8) are never roots. Stride is elsize_from_type(type)+3. The end
-; test is byte-wise against (ARYTAB), as scv_find does, so no register beyond
-; A is disturbed by the test.
-;
-; The descriptor offset is entry+3 (past name, name, type); +2 would visit the
-; type byte as a length (docs/spec-basic-arrays-slice4c-string-scalar-unification.md §9).
-sg_walk_scalars:
-                ld      hl,(PRGEND)
+; --- sg_walk_vars: visit the string descriptors of the variables from HL up to DE ---
+sg_walk_vars:
+                or      a
+                sbc     hl,de
+                add     hl,de
+                ret     nc
+                push    de
+                ld      a,(hl)              ; the type, which is the value's size
+                push    af
                 inc     hl
-                inc     hl                  ; HL = scalar-region base
-sgw_sc_lp:
-                ld      a,(ARYTAB+1)        ; end-of-region test, byte-wise
-                cp      h
-                jr      nz,sgw_sc_go
-                ld      a,(ARYTAB)
-                cp      l
-                ret     z                   ; HL == ARYTAB -> every scalar scanned
-sgw_sc_go:
-                push    hl                  ; [ENTRY]
                 inc     hl
-                inc     hl                  ; -> type field (entry+2)
-                ld      a,(hl)              ; A = type, kept on the stack across the visit
-                push    af                  ; [ENTRY][TYPE]
-                cp      1
-                jr      nz,sgw_sc_skip
-                inc     hl                  ; -> descriptor (entry+3, NOT +2)
-                call    sg_visit            ; visits [len][ptr] at entry+3
-sgw_sc_skip:
-                pop     af                  ; A = type restored
-                call    elsize_from_type    ; A = elsize (3 for strings); keeps BC,DE,HL
-                pop     hl                  ; HL = entry base
-                add     a,3                 ; A = total entry width
+                inc     hl
+                cp      3
+                call    z,sg_visit
+                pop     af
+                pop     de
                 add     a,l
                 ld      l,a
-                jr      nc,sgw_sc_lp
+                jr      nc,sg_walk_vars
                 inc     h
-                jr      sgw_sc_lp
-; string-array elements: every element (stride 3) of every type==1 array, from
-; data_start (desc+6+2*ndim) to data_end (desc+stride). The element cursor and
-; end live in frame +12/+14 (free during the walk; they are the sort's P/Q
-; afterward).
+                jr      sg_walk_vars
+; --- sg_walk_arrays: visit every element of every string array -----------------
 sg_walk_arrays:
-                ld      hl,(ARYTAB)         ; HL = first array descriptor
+                ld      hl,(ARYTAB)
 sgw_ar_lp:
-                ld      a,(hl)
+                ld      de,(STREND)
                 or      a
-                ret     z                   ; terminator -> every array scanned
-                push    hl                  ; [DESC]
+                sbc     hl,de
+                add     hl,de
+                ret     nc
+                ld      a,(hl)
                 inc     hl
-                inc     hl                  ; -> type (+2)
-                ld      a,(hl)
-                cp      1
-                jr      nz,sgw_ar_next      ; not a string array -> next desc
-                inc     hl                  ; -> ndim (+3)
-                ld      a,(hl)
-                add     a,a
-                add     a,6                 ; header size (6+2*ndim)
-                pop     hl                  ; HL = desc
+                inc     hl
+                inc     hl
+                ld      e,(hl)
+                inc     hl
+                ld      d,(hl)
+                inc     hl                  ; DE = the length of the rest
                 push    hl
-                ld      e,a
+                add     hl,de
+                ex      (sp),hl             ; [the next array]
+                cp      3
+                jr      nz,sgw_ar_next
+                ld      e,(hl)              ; the number of dimensions, 2 bytes each
                 ld      d,0
-                add     hl,de               ; HL = data_start
-                call    she_sthl_ix12
-                pop     hl                  ; HL = desc
-                push    hl
-                call    ary_stride          ; DE = stride; HL(desc) preserved
-                add     hl,de               ; HL = data_end
-                ld      (ix+14),l
-                ld      (ix+15),h           ; ARR_END = data_end
-                call    she_ldhl_ix12       ; HL = CUR, kept in HL across the element loop
+                inc     hl
+                add     hl,de
+                add     hl,de               ; HL = the first element
 sgw_ar_elem:
-                ld      e,(ix+14)
-                ld      d,(ix+15)           ; DE = ARR_END
+                pop     de
+                push    de
                 or      a
-                sbc     hl,de               ; CUR - END
-                jr      nc,sgw_ar_next      ; CUR >= END -> done elements ([DESC] still on stack)
-                add     hl,de               ; HL = CUR again
-                push    hl
-                call    sg_visit
-                pop     hl
+                sbc     hl,de
+                add     hl,de
+                jr      nc,sgw_ar_next
+                call    sg_visit            ; keeps HL
                 inc     hl
                 inc     hl
-                inc     hl                  ; CUR += 3
+                inc     hl
                 jr      sgw_ar_elem
 sgw_ar_next:
-                pop     hl                  ; HL = desc
-                call    ary_stride          ; DE = stride; HL(desc) preserved
-                add     hl,de               ; HL = next descriptor
+                pop     hl
                 jr      sgw_ar_lp
 
 ; --- sg_visit: HL=descaddr -> if the descriptor names an in-range heap body,
@@ -1121,7 +983,8 @@ sgs_gaploop:
                 ld      e,(ix+10)
                 ld      d,(ix+11)           ; GAP2
                 add     hl,de
-                call    she_sthl_ix12
+                ld      (ix+12),l
+                ld      (ix+13),h
 sgs_outer:
                 ; P < BASE + 2N ?  (P_end exclusive)
                 ld      l,(ix+4)
@@ -1259,7 +1122,7 @@ sgd3_no:
 ; allocated, big enough for the source's current length). Re-reads the source
 ; len and ptr from (HL) at call time, so a caller that allocated first (which
 ; may have moved bodies by GC) copies the right bytes; never cache a body
-; pointer across heap_alloc. Used by aeng_copy_str in sub/arrays.asm.
+; pointer across heap_alloc.
 ; Clobbers A,B,C,D,E,H,L.
 str_body_copy:
                 ld      a,(hl)
@@ -1357,9 +1220,7 @@ sh_free_gap:
     IF CLEARPOOL
                 call    strheap_floor       ; HL = the pool floor
     ELSE
-                call    strheap_aryend      ; HL = ARYEND (the $0000 terminator)
-                inc     hl
-                inc     hl                  ; +2: heap_alloc's own floor
+                ld      hl,(STREND)
     ENDIF
                 ex      de,hl
                 ld      hl,(FRETOP)
@@ -1376,39 +1237,36 @@ sfg_ok:
 
     IF CLEARPOOL
 ; --- sh_free_vars: op=17 handler -- FRE(n), free VARIABLE space --------------
-; -> SH_PTR = `varceil - ARYEND`, the room the variable/array region still has
+; -> SH_PTR = `varceil - STREND`, the room the variable/array region still has
 ; before it reaches the string pool; SH_ERR = 0 always.
 ;
 ; sh_free_gap answers the other pool. No GC here, on purpose: GC compacts string
-; bodies, and moves neither ARYEND nor the ceiling, so it could not change this
+; bodies, and moves neither STREND nor the ceiling, so it could not change this
 ; answer.
 ;
 ; The ceiling is strheap_varceil, not strheap_floor: the file-channel table sits
 ; between them, so `MAXFILES=n` shows in FRE(0) and not in FRE(""), as on the
-; reference. No +2 on ARYEND: FRE(0) is calibrated to the VG-8020's readings
+; reference. FRE(0) is calibrated to the VG-8020's readings
 ; (28815 at boot), not to a byte count of this machine's own map.
 sh_free_vars:
-                call    strheap_aryend      ; HL = ARYEND (the $0000 terminator)
-                push    hl
-                call    strheap_varceil     ; HL = the variable ceiling (clobbers D,E)
-                pop     de                  ; DE = ARYEND
+                call    strheap_varceil     ; HL = the variable ceiling
+                ld      de,(STREND)
                 or      a
-                sbc     hl,de               ; HL = varceil - ARYEND
+                sbc     hl,de               ; HL = varceil - STREND
                 jr      nc,sfg_have         ; SH_PTR = the gap, SH_ERR = 0
                 jr      sfg_zero            ; region already at/over the floor -> 0
 
 ; --- sh_ctl_reset: op=20 -- (re)derive the control pool's top and floor ------
 ; (docs/control-stack.md §1)
 ; CTLTOP := strheap_varceil(); CSP := GSP := FSP := TSP := CTLTOP;
-; CTLLIM := ARYEND+2. SH_ERR always 0. Clobbers everything (tenant convention).
+; SH_ERR always 0. Clobbers everything (tenant convention).
 ;
 ; CTLTOP is varceil because that is the reference's STKTOP:
 ; `(ceiling - files) - string space`, the expression already used for the
 ; channel table and the string pool.
 ;
 ; This is the only pool operation that crosses a slot, and it must be the only
-; one: it needs strheap_varceil (POOLSIZE/HIMEM/MAXF) and strheap_aryend (an
-; array-chain walk), both sub-ROM knowledge, and it runs from clear_vars (cold
+; one: it needs strheap_varceil (POOLSIZE/HIMEM/MAXF), which is sub-ROM knowledge, and it runs from clear_vars (cold
 ; boot, RUN, NEW, CLEAR). The push and pop paths are main-ROM, touch only RAM,
 ; and sit on the GOSUB/FOR hot path, so they must not CALSLT (docs/spec-basic-interpspeed.md).
 ;
@@ -1429,7 +1287,6 @@ sh_ctl_reset:
                 ld      (FSP),hl
                 ld      (TSP),hl
                 call    she_putp
-                call    strheap_ctllim      ; CTLLIM := ARYEND+2 (and STREND)
                 jr      sfg_ok              ; SH_ERR = 0
 
 ; --- sh_chan_addr: op=18 handler -- the dynamic file-channel block address ---

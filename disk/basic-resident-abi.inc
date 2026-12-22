@@ -15,7 +15,7 @@ widen_int_to equ 0393BH
 widen_fac_to equ 038EDH
 round_single_and_pack equ 03578H
 round_and_finalize equ 03528H
-pu_deref_body equ 02C47H
+pu_deref_body equ 02C2FH
 subrom_call equ 03C1BH
 ARGA equ 0F806H   ; operand A / working result, FPNUM record (18)
 ZB_HOST equ 0FD09H   ; (2 B) ZB_HOST_SIG while zerobas BASIC hosts the disk ROM: slot 0's own SLTWRK
@@ -87,18 +87,18 @@ SUBROM_IDX_FORMAT equ 0000AH   ; format_tenant (sub/format.asm): CALL FORMAT's s
 ; --- page-1 call-back targets: reached by an INTER-SLOT call (MSX2 TH), not an absolute one ---
 fname_expr equ 06D20H
 pdfcb_resume equ 06D19H
-parse_disk_fcb equ 0668BH
-eval equ 04A5BH
+parse_disk_fcb equ 06685H
+eval equ 04A3FH
 fch_check equ 06F80H
 fch_mode_class equ 06C25H
-tgt_store_desc equ 05B8FH
+tgt_store_desc equ 05B88H
 req_letter equ 040F5H
 var_str_type equ 04651H
 tgt_parse equ 0468CH
-tgt_desc equ 0477DH
+tgt_desc equ 04774H
 skip_eq equ 04268H
 req_operand equ 04138H
-str_eval equ 048C6H
+str_eval equ 048AAH
 type_mismatch_error equ 04290H
 stmt_error equ 04285H
 fch_ctx_addr equ 06F08H

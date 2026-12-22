@@ -12,9 +12,7 @@
 ; ary_apply_offset); the numeric-item reader of INPUT # (ni_numitem);
 ; parse_lineno; and the resets (rnd_reset, clear_vars).
 ;
-; The variable store itself, scalars and arrays alike, is in the sub-ROM arrays tenant
-; (sub/arrays.asm); the routines here reach it through the vft_engine and vaof_engine
-; calls.
+; The variable table's layout and its search are in basic/varfind.asm and basic/varwalk.inc.
 ;
 ; Names are significant to two characters (public MSX-BASIC language reference):
 ; `name0` is the first letter, `name1` the second name char (letter or digit) or 0 for
@@ -240,7 +238,6 @@ vst_yes:
 ; INPUT #n, and FIELD..AS and LSET/RSET through tgt_parse. A rule changed here
 ; changes what a target means at all of them.
 tgt_parse:
-                push    af                  ; the mode must survive var_name_key
                 call    vnk_paren           ; BC=key, HL past name+suffix, (VARTYPE);
                                             ; and skip_spaces + cp '('
                 ; The `(` may be separated from the name by spaces, as on both references
@@ -254,18 +251,11 @@ tgt_parse:
                 jr      z,tp_ary            ; Z = `(` follows the name: unambiguously
                                             ; a subscript (ev_f_var and str_eval_one
                                             ; rely on the same disambiguation)
-                pop     af
                 ld      de,0                ; 0 = "scalar; store through the key"
                 xor     a                   ; Z = ok
                 jr      tp_set
 tp_ary:
-                pop     af                  ; A = mode
-                or      a
-                jr      nz,tp_res           ; string -> ary type 1, already in A
-                ld      a,(VARTYPE)         ; numeric -> the resolved type (F3)
-tp_res:
-                call    ary_op0_resolve     ; op=0 RESOLVE, auto-dims on first
-                                            ; reference
+                call    ary_op0_vt          ; makes the array on its first use
 tp_set:
                 ld      (TGT_ADDR),de       ; (LD (nn),rr touches no flag, so the Z
                 ret                         ; from either path survives to the caller)
@@ -432,26 +422,8 @@ tgt_store_str:
                 ex      de,hl               ; DE = RVDESC (str_set_key's source arg)
                 jp      str_set_key         ; scalar: var$[key] = the bytes
 tss_ary:
-                ; The array element copy, as ex_let_arr_str does it: re-publish the element
-                ; address as op=3's input and copy. No ary_snapshot_offset /
-                ; ary_apply_offset here: ex_let_arr_str needs the ARYTAB-delta correction
-                ; because str_eval runs between its resolve and its store and can allocate a
-                ; scalar (VARPTR); nothing on these store paths can, and the source
-                ; descriptor points into STRSCR, a fixed buffer, so a GC inside heap_alloc
-                ; cannot move it. ex_mid_stmt is where that does not hold: see tgt_desc.
-                ld      (STRPTR),hl         ; source descriptor (aeng_copy_str's input)
-                ld      (ARY_ADDR),de       ; dest element slot
-                ld      a,3
-                ld      (ARY_OP),a          ; op = 3 (COPY_STR)
-                jp      ary_engine_call     ; raises on failure.
-                                            ; The OOM is aeng_copy_str's heap_alloc, which
-                                            ; arrives as ARY_ERR=5 -> ERR 14 `Out of string
-                                            ; space` (as `INPUT A$(2)` on a full pool does on
-                                            ; the VG-8020 and CF-3300). READ A$(2) cannot
-                                            ; test this: a stored DATA literal's descriptor
-                                            ; points at the program text and charges the
-                                            ; pool nothing. INPUT's bytes come from a
-                                            ; transient line buffer, so they must be copied.
+                ld      (STRPTR),hl         ; an array element: DE = its descriptor
+                jp      str_set_at          ; the copy; no room raises Out of string space
 ; --- tgt_desc / tgt_desc_fix: a target held across an evaluation -------------
 ; (docs/spec-basic-lvsites.md §4.1/§5.1.)
 ; ex_mid_stmt stashes its target's descriptor address in MIDS_DEST, then parses n, m and
@@ -503,66 +475,33 @@ tgt_desc_fix:
                 ret
 ; =============================================================================
 
-; --- typed scalar store: var_find_typed / var_alloc_or_find glue -------------
-; Scalars live in the contiguous chain shared with arrays, [PRGEND+2, FRETOP)
-; (docs/spec-basic-arrays-slice4b-scalar-reloc.md §3/§4/§5). The find/allocate work is the
-; sub-ROM arrays tenant's (sub/arrays.asm scv_find / scv_alloc, ARY_OP 4/5). The
-; code here fills the ARY_KEY/ARY_TYPE parameter block, dispatches, and reads
-; back ARY_ADDR/ARY_ERR. Entries are [name0][name1][type][value: 2/4/8 bytes],
-; keyed on (name0, name1, type). See docs/concepts/variables.md.
-; =============================================================================
+; --- storing a value in a variable --------------------------------------------
+; The search and the making of an entry are in basic/varfind.asm.
 
-; --- var_find_typed: locate the entry for (key BC, type A) ------------------
-; in:  BC = key (name0,name1), A = type (2/4/8).
-; out: CF set  -> found,     HL = entry address (name0 field).
-;      CF clear -> not found, HL undefined. Never allocates: reading an unset
-;                  scalar must not create it (that is var_alloc_or_find).
-; Clobbers A, B, C, D, E, H, L.
-; IX is saved across ary_engine_call: callers hold the text cursor in IX, and
-; ary_engine_call loads IX itself.
-; The label and its no-FN-call walk are in basic/varfind.asm; this is its
-; FN-call-live arm.
-vft_engine:
-                ld      (ARY_KEY),bc
-                ld      (ARY_TYPE),a
-                ld      a,4                 ; op = SCALAR_FIND
-                ld      (ARY_OP),a
-                push    ix                  ; guard the caller's IX (the text
-                                            ; cursor, in every real caller)
-                call    ary_engine_call     ; find never errors (ARY_ERR is
-                                            ; always 0 for op=4)
-                pop     ix
-                ld      hl,(ARY_ADDR)
-                ld      a,h
-                or      l
-                jr      z,vft_notfound      ; ARY_ADDR=0 -> not found (0 is
-                                            ; never a valid entry address)
-                scf
-                ret
-vft_notfound:
+; ary_erase: BC = the name, A = the type. The array goes and the ones after it move down; none by that name
+; is Illegal function call. Clobbers A, BC, DE, HL.
+ary_erase:
+                call    ary_find
+                jp      nc,ev_f_ifc
+                push    hl
+                inc     hl
+                inc     hl
+                inc     hl
+                call    ary_after
+                ex      de,hl               ; DE = what follows
+                ld      hl,(STREND)
                 or      a
-                ret
-
-; --- var_alloc_or_find: BC=key, A=type -> HL = entry base, CF set ------------
-; A freshly allocated entry has name0/name1/type written and its value bytes
-; zero-filled, so an unset variable reads back as 0. No room raises Out of memory
-; (ary_engine_call) with nothing written. Shared by var_store_fac (which overwrites the
-; value afterward) and VARPTR (ev_f_varptr, expr.asm), which only needs the entry to
-; exist. Clobbers A, B, C, D, E, H, L; a caller that needs the key afterward saves it.
-; IX is saved across ary_engine_call for the same reason as var_find_typed.
-; Evidence: evidence/edges_rank.py.
-
-vaof_engine:                                ; var_alloc_or_find's tenant arm
-                ld      (ARY_KEY),bc
-                ld      (ARY_TYPE),a
-                ld      a,5                 ; op = SCALAR_ALLOC (find or
-                                            ; insert-and-shift)
-                ld      (ARY_OP),a
-                push    ix                  ; guard the caller's IX
-                call    ary_engine_call     ; ARY_ADDR = the entry, or raises Out of memory
-                pop     ix
-                ld      hl,(ARY_ADDR)
-                scf
+                sbc     hl,de
+                ld      b,h
+                ld      c,l                 ; BC = its length
+                ex      de,hl
+                pop     de
+                ld      a,b
+                or      c
+                jr      z,arye_end
+                ldir
+arye_end:
+                ld      (STREND),de
                 ret
 
 ; --- var_store_fac: BC=key, A=target type (2/4/8) -> coerce the live RHS -----
@@ -757,11 +696,7 @@ for_set_typed:
 ; variable. Returns HL -> STR_EMPTY (a len-0 descriptor) on a miss, so the
 ; caller always has a printable/copyable value. Clobbers A, B, C, D, E, H, L.
 str_get_key:
-                ; find goes through var_find_typed (basic/varfind.asm), so a live
-                ; FN-call formal still shadows.
-                ld      a,1                 ; type=1 -- the `$` unifier
-                                            ; (var_str_type; A/A%/A!/A#/A$
-                                            ; are five distinct entries)
+                ld      a,DEFTBL_STR
                 call    var_find_typed      ; CF + HL = the entry / CF clear: unset
                 jr      nc,sgk_empty        ; unset -> STR_EMPTY
                 ld      de,3
@@ -794,7 +729,7 @@ str_set_key:
                 call    str_hold            ; HL = the word that keeps the source
                 pop     bc                  ; BC = [KEY]              [SAVED_TEMPPT]
                 push    hl                  ; [SAVED_TEMPPT][the source]
-                ld      a,1                 ; type=1 -- the `$` unifier
+                ld      a,DEFTBL_STR
                 call    var_alloc_or_find   ; HL = the entry (found or newly inserted), or
                                             ; raises Out of memory
                 inc     hl

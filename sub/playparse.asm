@@ -823,53 +823,14 @@ px_dt1:
 pqe_find:
                 push    de
                 push    bc
-                ex      de,hl               ; DE = key
-                ld      hl,(PRGEND)
-                inc     hl
-                inc     hl                  ; the scalar region's base
-pqf_lp:
-                push    hl
-                ld      bc,(ARYTAB)
-                or      a
-                sbc     hl,bc
-                pop     hl
-                jr      nc,pqf_none         ; reached ARYTAB: not defined
-                ld      a,(hl)
-                cp      d
-                jr      nz,pqf_skip
-                inc     hl
-                ld      a,(hl)
-                dec     hl
-                cp      e
-                jr      nz,pqf_skip
-                inc     hl
-                inc     hl
-                ld      a,(hl)              ; this entry's type
-                dec     hl
-                dec     hl
-                pop     bc
-                push    bc
-                cp      c
-                jr      nz,pqf_skip
+                ld      a,c
+                ld      b,h
+                ld      c,l
+                call    var_find_typed
                 inc     hl
                 inc     hl
                 inc     hl                  ; HL -> the value
-                jr      pqf_ret
-pqf_skip:
-                inc     hl
-                inc     hl
-                ld      a,(hl)              ; this entry's type -> its stride
-                inc     hl
-                cp      1
-                jr      nz,pqf_st
-                ld      a,3                 ; a string's value is a 3-byte descriptor
-pqf_st:
-                add     a,l
-                ld      l,a
-                jr      nc,pqf_lp
-                inc     h
-                jr      pqf_lp
-pqf_none:
+                jr      c,pqf_ret
                 ld      hl,0
 pqf_ret:
                 pop     bc
@@ -980,67 +941,41 @@ pa_ok:
 ; pqe_elem: HL = key, C = type, the `(` read -> HL = the element's value address (0 for an
 ; array never dimensioned); C = the type; the `)` read. Each subscript is a number (fraction
 ; cut) or a plain variable; an expression is 2; out of range or the wrong count is 9; a
-; never-dimensioned array reads 0 within the automatic bound of 10. Column-major
-; (sub/arrays.asm header): off += i_k * M; M *= b_k + 1. Locals live in an IX frame on the
+; never-dimensioned array reads 0 within the automatic bound of 10. The first subscript varies
+; fastest: off += i_k * M; M *= size_k, the sizes read from the last word (the first dimension's) down. Locals live in an IX frame on the
 ; stack (no RAM cell); IX, DE and B (PLAY's bytes left, which only px_getc moves) come back.
 ; Evidence: evidence/playarr_measure.out.
 pqe_elem:
                 push    de
                 push    ix
-                ld      ix,-8
+                ld      ix,-10
                 add     ix,sp
-                ld      sp,ix               ; 8 bytes of locals
+                ld      sp,ix               ; 10 bytes of locals
                 ld      (ix+0),c
-                ex      de,hl               ; DE = key
-                ld      hl,(ARYTAB)
-pqa_find:
-                ld      a,(hl)
-                or      a
-                jr      z,pqa_none          ; the terminator: never dimensioned
-                cp      d
-                jr      nz,pqa_skip
-                inc     hl
-                ld      a,(hl)
-                inc     hl
-                cp      e
-                jr      nz,pqa_skip2
-                ld      a,(hl)              ; this array's type
-                dec     hl
-                dec     hl
-                cp      (ix+0)
-                jr      z,pqa_have
-pqa_skip:
-                inc     hl
-                inc     hl
-pqa_skip2:
-                inc     hl
-                inc     hl                  ; HL -> the stride (+4)
-                push    de
-                ld      e,(hl)
-                inc     hl
-                ld      d,(hl)              ; DE = the stride
-                dec     hl
-                dec     hl
-                dec     hl
-                dec     hl
-                dec     hl                  ; HL -> the descriptor again
-                add     hl,de
-                pop     de
-                jr      pqa_find
-pqa_none:
-                ld      (ix+1),$FF
-                ld      hl,0
+                ld      a,c
+                push    bc
+                ld      b,h
+                ld      c,l
+                call    ary_find            ; the array (basic/varfind.asm)
+                pop     bc
+                ld      a,$FF
+                jr      c,pqa_have
+                ld      hl,0                ; never dimensioned
                 jr      pqa_set
 pqa_have:
-                inc     hl
-                inc     hl
-                inc     hl
-                ld      a,(hl)              ; ndim
-                ld      (ix+1),a
-                inc     hl
-                inc     hl
-                inc     hl                  ; HL -> bound0
+                ld      de,5
+                add     hl,de
+                ld      a,(hl)              ; the number of dimensions
+                ld      e,a                 ; (D = 0)
+                add     hl,de
+                add     hl,de               ; HL -> the last byte of the first dimension's size
+                ld      e,l
+                ld      d,h
+                inc     de
+                ld      (ix+8),e
+                ld      (ix+9),d            ; the element data
 pqa_set:
+                ld      (ix+1),a
                 ld      (ix+6),l
                 ld      (ix+7),h
                 xor     a
@@ -1062,26 +997,25 @@ pqa_sub:
                 ld      a,h
                 or      l
                 jr      nz,pqa_b1
-                ld      hl,10               ; never dimensioned: the bound is 10
+                ld      hl,11               ; never dimensioned: 11 elements
                 jr      pqa_b2
 pqa_b1:
                 ld      a,(hl)
-                inc     hl
+                dec     hl
                 push    af
                 ld      a,(hl)
-                inc     hl
+                dec     hl
                 ld      (ix+6),l
-                ld      (ix+7),h            ; the next bound
-                ld      h,a
+                ld      (ix+7),h            ; the next dimension's size
+                ld      l,a
                 pop     af
-                ld      l,a                 ; HL = this dimension's bound
+                ld      h,a                 ; HL = this dimension's size
 pqa_b2:
                 push    hl
-                or      a
-                sbc     hl,de               ; bound - i
+                scf
+                sbc     hl,de               ; size - 1 - i
                 pop     hl
-                jp      c,pqe_r9            ; i > bound: Subscript out of range
-                inc     hl                  ; HL = bound + 1
+                jp      c,pqe_r9            ; Subscript out of range
                 push    hl
                 ld      l,(ix+4)
                 ld      h,(ix+5)            ; HL = M, DE = i
@@ -1091,12 +1025,12 @@ pqa_b2:
                 add     hl,de
                 ld      (ix+2),l
                 ld      (ix+3),h            ; off += M * i
-                pop     de                  ; DE = bound + 1
+                pop     de                  ; DE = the size
                 ld      l,(ix+4)
                 ld      h,(ix+5)
                 call    pqe_mul
                 ld      (ix+4),l
-                ld      (ix+5),h            ; M *= bound + 1
+                ld      (ix+5),h            ; M *= the size
                 pop     af                  ; A = the terminator
                 cp      ','
                 jr      z,pqa_sub
@@ -1111,9 +1045,9 @@ pqa_b2:
                 ld      e,(ix+2)
                 ld      d,(ix+3)
                 call    pqe_mul             ; HL = elsize * off
-                ld      e,(ix+6)
-                ld      d,(ix+7)            ; the bound pointer has walked onto
-                add     hl,de               ; the element data
+                ld      e,(ix+8)
+                ld      d,(ix+9)
+                add     hl,de               ; the element
 pqa_out:
                 ld      a,(ix+6)
                 or      (ix+7)
@@ -1122,7 +1056,7 @@ pqa_out:
 pqa_ret:
                 ld      c,(ix+0)
                 ex      de,hl
-                ld      hl,8
+                ld      hl,10
                 add     hl,sp
                 ld      sp,hl               ; drop the locals
                 ex      de,hl
@@ -1283,9 +1217,8 @@ pqe_abort:
                 jp      px_err
 
 ; --- PLAY X<var>; -- substring execution (docs/spec-basic-audio-play.md §7.12) --
-; The tenant resolves the name itself by walking the scalar chain in RAM ([name0][name1]
-; [type][value] from (PRGEND)+2 up to (ARYTAB); the layout sub/arrays.asm's scv_find walks),
-; so the parse stays one atomic CALSLT.
+; The tenant looks the name up with main's own search (var_find_typed), so the parse stays one
+; atomic CALSLT.
 ; Behaviour (§7.1, VG-8020): a call, not a jump: the outer string resumes after `;`; no
 ; scope (state set inside persists); it nests; the `;` is mandatory (else ERR 5); an
 ; undefined string is empty (no error); a numeric name is ERR 13; the return points live
@@ -1296,8 +1229,7 @@ pqe_abort:
 ; A saved level sits beneath the return address, because every command's error exit is a
 ; bare `ret` that must still land in pt_vparse, which restores SP from PLY_XSP and drops
 ; the pending levels.
-; Skips fn_shadow_find (DEF FN formals): PLAY is a statement and cannot run while an FN
-; expression is being evaluated.
+; No FN call is running while PLAY parses, so the search never meets a formal.
 ; Evidence: evidence/playx_probe.py, evidence/playxrec_selfrec_probe.py.
 pt_cmd_x:
                 call    px_nosp             ; A = first non-space char (upcased)
@@ -1348,45 +1280,9 @@ px_walk_go:
                 push    bc                  ; B = bytes left in THIS string
                 ld      b,h
                 ld      c,l                 ; BC = key (scv_find's register form)
-                ld      hl,(PRGEND)
-                inc     hl
-                inc     hl                  ; scalar-region base
-                ld      de,(ARYTAB)         ; scalar-region end
-px_walk:
-                or      a
-                sbc     hl,de
-                add     hl,de
-                jr      z,px_undef          ; reached ARYTAB: not defined
-                ld      a,(hl)
-                cp      b
-                jr      nz,px_skip
-                inc     hl
-                ld      a,(hl)
-                dec     hl
-                cp      c
-                jr      nz,px_skip
-                inc     hl
-                inc     hl
-                ld      a,(hl)              ; type
-                dec     hl
-                dec     hl
-                dec     a                   ; type 1 = string
-                jr      z,px_found
-px_skip:
-                inc     hl
-                inc     hl
-                ld      a,(hl)              ; this entry's type -> its stride
-                inc     hl
-                cp      1
-                jr      nz,px_st
-                ld      a,3                 ; a string's value is a 3-byte descriptor
-px_st:
-                add     a,l
-                ld      l,a
-                jr      nc,px_walk
-                inc     h
-                jr      px_walk
-px_undef:
+                ld      a,3                 ; a string
+                call    var_find_typed
+                jr      c,px_found
                 pop     bc
                 pop     de
                 jp      pt_ch_loop          ; undefined -> empty, no error, carry on
@@ -1400,11 +1296,11 @@ px_found:
                 ld      h,(hl)
                 ld      l,a                 ; HL = body
                 ; stack headroom: the levels live on the machine stack, whose floor is
-                ; CTLLIM; under 256 B left is ERR 7 (§7.8)
+                ; STREND; under 256 B left is ERR 7 (§7.8)
                 push    hl                  ; (body)
                 ld      hl,0
                 add     hl,sp
-                ld      de,(CTLLIM)
+                ld      de,(STREND)
                 or      a
                 sbc     hl,de               ; HL = SP - floor
                 jr      c,px_oom_body       ; already below the floor

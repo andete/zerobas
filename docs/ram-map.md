@@ -33,7 +33,7 @@ other component's cell at the same address; the `inside` column
 names the other component's BUFFER this address falls within. That
 second one is the question a per-component map cannot answer.
 
-* **basic** — 30 declared addresses in this project's own workspace `$E000..$F37F` (29 with a machine-readable width), plus **470** in the MSX standard work area at or above `$F380`.
+* **basic** — 30 declared addresses in this project's own workspace `$E000..$F37F` (29 with a machine-readable width), plus **467** in the MSX standard work area at or above `$F380`.
 * **disk** — 118 declared addresses in this project's own workspace `$E000..$F37F` (113 with a machine-readable width), plus **97** in the MSX standard work area at or above `$F380`.
 
 ## This project's own workspace (`$E000..$F37F`)
@@ -297,7 +297,7 @@ extents the standard already fixes would be noise, not rigour.
 | `$F5AD` | 4 B | `basic` | `GFX_CS_M2` | $F5AD: r*r for the same compare (4) |  |
 | `$F5B1` | 2 B | `basic` | `GFX_PSP` | the span stack's top (lowest used byte) (2) |  |
 | `$F5B3` | 2 B | `basic` | `GFX_PBASE` | its empty position = SP - GFX_PAINT_MARGIN (2) |  |
-| `$F5B5` | 2 B | `basic` | `GFX_PFLOOR` | the lowest byte it may use = ARYEND + 2 (2) |  |
+| `$F5B5` | 2 B | `basic` | `GFX_PFLOOR` | the lowest byte it may use = STREND (2) |  |
 | `$F5B7` | 1 B | `basic` | `GFX_PPITCH` | $F5B7: 1 or 4, live only inside a PAINT (1) |  |
 | `$F5B8` | 2 B | `basic` | `GFX_TX1` | box: stashed corner 1 X (2) |  |
 | `$F5BA` | 2 B | `basic` | `GFX_TY1` | box: stashed corner 1 Y (2) |  |
@@ -398,7 +398,7 @@ extents the standard already fixes would be noise, not rigour.
 | `$F6C2` | 2 B | `basic` | `VARTAB` | published: variable-table base = (PRGEND)+2 (2 B) |  |
 | `$F6C2` |  | `disk` | `VARTAB` | PUBLISHED: the program text's end, the simple variables' start |  |
 | `$F6C4` | 2 B | `basic` | `ARYTAB` | published: scalar-region end == array base (2 B) |  |
-| `$F6C6` | 2 B | `basic` | `STREND` | published: array-region end = ARYEND (2 B) |  |
+| `$F6C6` | 2 B | `basic` | `STREND` | published: the first free byte above the arrays (2 B) |  |
 | `$F6C6` |  | `disk` | `STREND` | PUBLISHED: the arrays' end -- CALL FORMAT's work area starts here |  |
 | `$F6C8` | 2 B | `basic` | `DATAPTR` | next unread DATA item (ASCII) in the program (2) |  |
 | `$F6CA` | 26 B | `basic` | `DEFTBL` | per-letter default-type map, A..Z (26) -- |  |
@@ -406,22 +406,20 @@ extents the standard already fixes would be noise, not rigour.
 | `$F6E6` | 1 B | `basic` | `FN_FST` | tenant -> main: 0 = frame saved, 1 = pool full -> ERR 7 (1) |  |
 | `$F6E8` | 1 B | `basic` | `GFX_DSUBLEN` | $F6E8: slot 0's string length (X only) (1) |  |
 | `$F6E9` | 1 B | `basic` | `GFX_DREQ` | $F6E9: tenant->resident: 0 = done, 1 = resolve an |  |
-| `$F6EA` | 1 B | `basic` | `ARY_OP/TKNAME` | tokeniser: 1 = previous char was part of a name |  |
-| `$F6EB` |  | `basic` | `ARY_KEY/TKRADIX` | tokeniser: &H/&O accumulator radix (16 or 8) |  |
+| `$F6EA` | 1 B | `basic` | `ARY_OP/TKNAME` | an array reference: 0 = use an element, 1 = DIM (1) |  |
+| `$F6EB` |  | `basic` | `TKRADIX` | tokeniser: &H/&O accumulator radix (16 or 8) |  |
 | `$F6EC` | 1 B | `basic` | `TKRTOK` | tokeniser: &H/&O constant token to emit, $0C/$0B (1 B) |  |
-| `$F6ED` |  | `basic` | `ARY_TYPE/CLPTR` | CLOAD/LOAD: store cursor into the program area (2) |  |
+| `$F6ED` |  | `basic` | `ARY_TYPE/CLPTR` | the type the last search was for: 2 / 3 / 4 / 8 (1). After an array |  |
 | `$F6ED` | 2 B | `disk` | `CLPTR` | CLOAD/LOAD: store cursor into the program area (2) |  |
-| `$F6EE` | 1 B | `basic` | `ARY_NIDX` | parsed subscript/bound count for the CURRENT | `disk` CLPTR |
-| `$F6EF` | 2 B | `basic` | `ARY_IDXP/CLINK` | CLOAD/LOAD: saved link word of the current line |  |
+| `$F6EE` | 1 B | `basic` | `ARY_NIDX` | the number of subscripts of the current reference (1) | `disk` CLPTR |
+| `$F6EF` | 2 B | `basic` | `CLINK` | CLOAD/LOAD: saved link word of the current line |  |
 | `$F6EF` | 2 B | `disk` | `CLINK` | CLOAD/LOAD: saved link word of the current line |  |
 | `$F6F2` |  | `basic` | `GFX_OP/LST_LO/RN_TGT/SL_DELLO/SL_NUM` | main->tenant op 0..14, listed in sub/graphics.asm's header (1) |  |
 | `$F6F3` | 1 B | `basic` | `GFX_C` | main->tenant: resolved colour 0..15; ops 1-6 stamp it into ATRBYT (1) |  |
 | `$F6F4` |  | `basic` | `GFX_RES/SL_SLOT` | tenant->main: POINT result colour 0..15 (1) |  |
 | `$F6F5` | 1 B | `basic` | `GFX_REL` | parse_coord: 1 = STEP (relative) coordinate, 0 = absolute (1) |  |
-| `$F6F6` |  | `basic` | `LST_HI/RN_LINE/SL_DELHI/SL_SIZE` | RENUM: the OLD number of the line it is in -- |  |
-| `$F6F7` |  | `basic` | `ARY_ADDR` | [tenant return, RESOLVE] element address (2) |  |
-| `$F6F8` |  | `basic` | `LST_PTR/SL_DELPTR/SL_TOK` | DELETE: the statement cursor, on the token |  |
-| `$F6F9` | 1 B | `basic` | `ARY_ERR` | [tenant return] 0 ok; 1 Subscript-oor; (1 B) |  |
+| `$F6F6` | 2 B | `basic` | `LST_HI/RN_LINE/SL_DELHI/SL_SIZE` | RENUM: the OLD number of the line it is in -- |  |
+| `$F6F8` | 2 B | `basic` | `LST_PTR/SL_DELPTR/SL_TOK` | DELETE: the statement cursor, on the token |  |
 | `$F6FA` | 2 B | `basic` | `CURLINE` | link-field addr of the line being executed (2) |  |
 | `$F6FC` | 2 B | `basic` | `GOTOTGT` | pending branch-target line addr (2) |  |
 | `$F6FE` | 1 B | `basic` | `GOTOFLAG` | 1 = a branch (GOTO) is pending (1 B) |  |
@@ -431,7 +429,7 @@ extents the standard already fixes would be noise, not rigour.
 | `$F702` | 1 B | `basic` | `RESUMEFLAG` | 1 = resume at RESUMEPTR (set by RETURN / NEXT) (1 B) |  |
 | `$F703` | 4 B | `basic` | `GFX_DSUB` | $F703: the resolved values, 2 slots (M takes two) (4) |  |
 | `$F707` | 1 B | `basic` | `SEQ_EOF` | seqio tenant -> main: 1 = the TAPE channel is at its end (1 B) |  |
-| `$F708` | 2 B | `basic` | `ARY_CUR` | the text cursor, parked across the engine call: |  |
+| `$F708` | 2 B | `basic` | `ARY_CUR` | the text cursor past the ')', from there to the end of the reference (2) |  |
 | `$F70A` | 2 B | `basic` | `GFX_X1` | LINE endpoint 1 X (int16 LE) -- resident marshals, tenant reads |  |
 | `$F70C` | 2 B | `basic` | `GFX_Y1` | LINE endpoint 1 Y (int16 LE) |  |
 | `$F70E` | 2 B | `basic` | `GFX_X2` | LINE endpoint 2 X (int16 LE) |  |
@@ -650,7 +648,6 @@ extents the standard already fixes would be noise, not rigour.
 | `$FC8A` | 2 B | `basic` | `CSP` | the pool's allocation frontier, descending (2) |  |
 | `$FC8C` | 2 B | `basic` | `CTLTOP` | the pool's TOP = strheap_varceil(), cached (2) |  |
 | `$FC8E` | 2 B | `basic` | `TSP` | newest trap SERVICE record; valid iff TRAPSVC != 0 (2) |  |
-| `$FC90` | 2 B | `basic` | `CTLLIM` | the pool's collision FLOOR = ARYEND+2 (2). Written (2 B) |  |
 | `$FC92` | 2 B | `basic` | `GSP` | newest GOSUB frame's address; == CTLTOP if none (2) |  |
 | `$FC94` | 2 B | `basic` | `FSP` | the FOR run's FLOOR: FOR frames are [CSP,FSP) (2) |  |
 | `$FC96` | 2 B | `basic` | `PRGEND` | addr of the $0000 end-of-program marker (2 bytes) |  |

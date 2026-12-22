@@ -86,7 +86,7 @@ DEPS  := basic/interp.asm basic/initext.asm basic/title.asm basic/repl.asm \
          basic/field.asm basic/format.asm basic/printusing.asm basic/program.asm basic/float.asm \
          basic/float-arith.asm basic/biosfnk.asm basic/subromcall.asm basic/edscreen.asm basic/input.asm \
          basic/arrays.asm basic/sound.asm basic/soundstmt.asm basic/play.asm basic/graphics.asm basic/traps.asm \
-         basic/missing.asm basic/trapstmt.asm basic/varfind.asm \
+         basic/missing.asm basic/trapstmt.asm basic/varfind.asm basic/varwalk.inc \
          basic/tokenise.inc basic/detok.inc basic/pu-render.inc \
          basic/fat-prim-body.inc basic/fat-delete-body.inc \
          basic/casmatch-body.inc basic/cal-refill-body.inc basic/cascap-body.inc basic/cascut-body.inc \
@@ -133,7 +133,7 @@ DISK_SYM := $(BUILD)/disk.sym
 SUB_SRC   := sub/sub.asm
 SUB_PARTS := sub/equates.inc sub/deftype.asm sub/tkfloat.asm sub/mathwrap.asm sub/fp_sqrt.asm sub/fp_atan.asm \
              sub/fp_exp.asm sub/fp_log.asm sub/fp_pow.asm sub/fp_sin.asm \
-             sub/fp_rnd.asm sub/arrays.asm sub/strheap.asm sub/detok.asm \
+             sub/fp_rnd.asm sub/arrays.asm basic/varwalk.inc sub/strheap.asm sub/detok.asm \
              basic/kwtable.inc basic/kwidx.inc \
              sub/printusing.asm basic/pu-render.inc sub/punum.asm \
              sub/errtrap.asm \
@@ -1578,22 +1578,17 @@ trapsvc-acceptance: machines
 	python3 probes/basic/basic_probe_trapsvc.py --gate \
 	        --zb-machine $(MACHINE_DISK) $(if $(ONLY),--only '$(ONLY)',)
 
-# --- D-CTLLIM: the pool's collision floor is a STORED derivation ---------------
-# docs/control-stack.md §6 shipped `CTLLIM` (= ARYEND+2) as a CACHE, against
-# strheap_floor's own "DERIVED, NEVER STORED" rule, because deriving it needs an
-# array-chain walk and a subrom_call per PUSH is not affordable. Its failure mode
-# is SILENT: a path that grows the variable region without refreshing leaves the
-# floor stale-LOW and control frames land inside live variables.
+# --- ctllim: control frames never reach the variables -------------------------
+# The pool's floor is STREND (docs/control-stack.md §6). A path that grew the
+# variables without storing it would let frames land inside them, silently.
 #
-# 🎯 THE ROWS TEST THE CORRUPTION, NOT THE POINTER -- reading CTLLIM back would
+# 🎯 THE ROWS TEST THE CORRUPTION, NOT THE POINTER -- reading STREND back would
 # assert the implementation against itself. Each row fills memory with a known
 # pattern, drives the pool to its floor by recursing to `Out of memory`, and
 # counts cells that changed; it must be 0, and the allocation must COST depth.
-# ⚠️ BOTH ALLOCATORS ARE EXERCISED: scv_alloc (scalars) and ary_alloc (arrays)
-# have SEPARATE refresh hooks, and a gate that only DIMmed would leave one of
-# them completely untested.
-# ⚠️ Slower than its siblings by design (~150 s): every A() element crosses a
-# slot here, so the budget is 180 emulated seconds -- at 45 both bulk rows read
+# Both a new scalar and a new array are exercised: they open room at different
+# places.
+# ⚠️ Slower than its siblings by design (~150 s): so the budget is 180 emulated seconds -- at 45 both bulk rows read
 # blank on zerobas only, which looks exactly like the corruption this hunts.
 # biosregs-acceptance  D-BIOSREGS (2026-10-16): what CALATR / CALPAT / LDIRMV / LDIRVM
 #   / DCOMPR leave in A / BC / DE / HL (flags not compared). Demonia's call-by-call
@@ -1681,7 +1676,7 @@ intarg-acceptance: $(DISK_ROM) machines
 # FALSIFIED 2026-07-28, not asserted: commenting out `ld sp,(SAVSTK)` in
 # fre_abort_low (basic/arrays.asm), rebuilding from clean and re-running takes it
 # from 23/23 to 6/23. The 6 survivors are the right ones -- ctl_value, ctl_abort,
-# boot_first, tenant_ary, tenant_after and run_suffix all raise at the STATEMENT
+# boot_first, tenant_str, tenant_after and run_suffix all raise at the STATEMENT
 # HANDLER's own depth, where the abort was always correct;
 # oracle-dependent.
 abort-acceptance: $(DISK_ROM) machines
@@ -3803,6 +3798,12 @@ strparen-acceptance: machines
 # until it fails; the VG-8020's answers are recorded in evidence/strpeak_run.out.
 strpeak-acceptance: machines
 	python3 -u probes/basic/basic_probe_strpeak.py --gate $(ONLY)
+
+# --- vartab: the table of variables and arrays is the VG-8020's, byte for byte -
+# 57 programs that make, use and erase variables and arrays; the bytes from VARTAB
+# to STREND are compared with the VG-8020's, recorded in evidence/vartab_run.out.
+vartab-acceptance: machines
+	python3 -u probes/basic/basic_probe_vartab.py --gate $(ONLY)
 
 # --- D-FLDWIDTH: a FIELD width is a BYTE ARGUMENT (docs/spec-basic-fldwidth.md)
 # D-NAMSPC deferred two rows and filed them as a residual: `ex_field` never

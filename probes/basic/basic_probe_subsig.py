@@ -12,7 +12,7 @@ not the MSX2 SUB-ROM's "CD", and boot no longer writes EXBRSA ($FAF8).
          where both references read 0 -- a RULED, known difference, filed to be
          removed later (D-OWNCELLS). EXBRSA itself is this probe's subject.
   p1     SQR(16): a PAGE-1 sub-ROM tenant (fp_sqrt) -- found and callable
-  p0     an array store and read: the PAGE-0 array engine (ary_engine)
+  p0     a string join: the PAGE-0 string engine (strheap_engine)
 
 p1 / p0 are the controls that make faf8 mean something: a boot scan that no
 longer finds the ROM leaves $FAF8 0 too, and THEY then fail (no tenant).
@@ -32,7 +32,7 @@ PAIRS = (("VG-8020", "Philips_VG_8020",
 CASES = {
     "faf8": 'PRINT"[R";PEEK(&HFAF8);"]"',
     "p1": 'PRINT"[R";SQR(16);"]"',
-    "p0": 'DIM Q(5):Q(3)=7:PRINT"[R";Q(3);"]"',
+    "p0": 'Q$="A":Q$=Q$+"BC":PRINT"[R";Q$;"]"',
 }
 RX = re.compile(r"\[R\s*([^\]]*?)\s*\]")
 

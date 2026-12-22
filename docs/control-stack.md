@@ -12,7 +12,7 @@ How the measurements and decisions behind this page came about is in [archive/sp
 `GOSUB` frames, `FOR` frames, trap service records and `DEF FN` frames come from one pool that grows down in memory. Nothing is a fixed array, so no frame count is built in; the pool's size is the limit. The Z80 machine stack runs in the same region, directly below the pool's frontier.
 
 ```
-  variables and arrays, growing up      [PRGEND+2 .. ARYEND+2)
+  variables and arrays, growing up      [VARTAB .. STREND)
   free gap
   machine stack and frames, growing down   <- CSP, the frontier
   CTLTOP = strheap_varceil()
@@ -30,13 +30,13 @@ The cells, all in [basic/sysvars.inc](../basic/sysvars.inc):
 | `FSP` | the floor of the `FOR` run: the `FOR` frames are `[CSP, FSP)` |
 | `TSP` | the newest trap service record, valid only while `TRAPSVC` is non-zero |
 | `TRAPSVC` | the number of live service records |
-| `CTLLIM` | the pool's collision floor, `ARYEND+2` (section 6) |
+| `STREND` | the pool's collision floor: the first free byte above the arrays (section 6) |
 
 At rest `CSP`, `GSP`, `FSP`, `TSP` and `CTLTOP` are equal.
 
 `CTLTOP` is the file-block table's base less the string space: `min(HIMEM, text ceiling) - (MAXFILES+1) * 267 - 2 - string space`. This is the arithmetic the references publish as `STKTOP`, measured on the VG-8020 and the CF-3300 ([evidence/ctlstack_probe.py](../evidence/ctlstack_probe.py)): `CLEAR n` lowers it by exactly the change in `n`, `CLEAR n,addr` puts it at `addr - 269 - MAXFILES * 267 - n`, and each `MAXFILES` channel moves it by 267. The references take their frames from the memory `FRE(0)` reports, 7 bytes per `GOSUB` level and 25 per `FOR`.
 
-`strheap_varceil` answers the lower of `CTLTOP` and `CSP`, so a new variable or array cannot grow into live frames, and `FRE(0)` is that ceiling less `ARYEND`: every live frame lowers it by the frame's size.
+`strheap_varceil` answers the lower of `CTLTOP` and `CSP`, so a new variable or array cannot grow into live frames, and `FRE(0)` is that ceiling less `STREND`: every live frame lowers it by the frame's size.
 
 What moves the pool. `ctl_reset` ([basic/str-engine.asm](../basic/str-engine.asm)) sets `CSP`, `GSP`, `FSP` and `TSP` to a freshly derived `CTLTOP`, so it empties the pool, and it is called from:
 
@@ -130,9 +130,9 @@ What clears it:
 
 ## 5. Depth limits and the errors they raise
 
-A frame push refuses when the new base would be less than `CTLLIM` plus `CTL_FRAME_MARGIN` (256 bytes, one page), or when `CSP` would wrap (an uninitialised pool, `CSP = 0`, refuses everything). The margin leaves room for the machine stack below the frontier. The VG-8020 refuses a frame with about 130 bytes left, so zerobas gives up a few frames sooner near the end of memory (the former gosuboom probe, row `edge`; no longer in the gate).
+A frame push refuses when the new base would be less than `STREND` plus `CTL_FRAME_MARGIN` (256 bytes, one page), or when `CSP` would wrap (an uninitialised pool, `CSP = 0`, refuses everything). The margin leaves room for the machine stack below the frontier. The VG-8020 refuses a frame with about 130 bytes left, so zerobas gives up a few frames sooner near the end of memory (the former gosuboom probe, row `edge`; no longer in the gate).
 
-The reachable depth is therefore a property of the memory map: it falls with every variable and array (the floor `CTLLIM` rises), with `CLEAR n`, with `MAXFILES`, and with a lowered `HIMEM`. The absolute depth is not gated, because the references cannot agree on it either; what is gated is the model (section 7).
+The reachable depth is therefore a property of the memory map: it falls with every variable and array (the floor `STREND` rises), with `CLEAR n`, with `MAXFILES`, and with a lowered `HIMEM`. The absolute depth is not gated, because the references cannot agree on it either; what is gated is the model (section 7).
 
 Errors:
 
@@ -140,23 +140,13 @@ Errors:
 - **`NEXT without FOR` (ERR 1)** and **`RETURN without GOSUB` (ERR 3)**: section 3.
 - No separate "stack overflow" error exists.
 
-`FRE(0)` counts the frames as they stand. On the references 10 nested `GOSUB`s lower it by 70 bytes (7 per level, 25 per `FOR`), measured with [evidence/ctlfre_probe.py](../evidence/ctlfre_probe.py). Here `FRE(0)` is `min(CTLTOP, CSP) - ARYEND`, so each live frame lowers it by its size, and [sub/frelive.asm](../sub/frelive.asm) subtracts the evaluator's live depth on top.
+`FRE(0)` counts the frames as they stand. On the references 10 nested `GOSUB`s lower it by 70 bytes (7 per level, 25 per `FOR`), measured with [evidence/ctlfre_probe.py](../evidence/ctlfre_probe.py). Here `FRE(0)` is `min(CTLTOP, CSP) - STREND`, so each live frame lowers it by its size, and [sub/frelive.asm](../sub/frelive.asm) subtracts the evaluator's live depth on top.
 
-Evaluator and `DEF FN` depth share the pool only at its lower edge. Expression recursion runs on the machine stack below `CSP` and is refused against `CTLLIM + STK_EVAL_RESERVE` by `stk_guard`, as [spec-basic-deepexpr-guard.md](spec-basic-deepexpr-guard.md) describes. A nested `DEF FN` call saves its live parameter prefix as a pool frame (`fnf_save` in [sub/deffn.asm](../sub/deffn.asm)) and refuses with ERR 7 when the frame would fall below `CTLLIM`, or when fewer than 256 bytes would remain between where `SP` would land and `CTLLIM`. No separate nesting cap exists; unbounded `DEF FNA(X)=FNA(X)` ends in Out of memory.
+Evaluator and `DEF FN` depth share the pool only at its lower edge. Expression recursion runs on the machine stack below `CSP` and is refused against `STREND + STK_EVAL_RESERVE` by `stk_guard`, as [spec-basic-deepexpr-guard.md](spec-basic-deepexpr-guard.md) describes. A nested `DEF FN` call saves its live parameter prefix as a pool frame (`fnf_save` in [sub/deffn.asm](../sub/deffn.asm)) and refuses with ERR 7 when the frame would fall below `STREND`, or when fewer than 256 bytes would remain between where `SP` would land and `STREND`. No separate nesting cap exists; unbounded `DEF FNA(X)=FNA(X)` ends in Out of memory.
 
-## 6. `CTLLIM`
+## 6. The floor: `STREND`
 
-`CTLLIM` is a stored copy of `ARYEND+2`, the lowest byte the variable and array region does not own. `STREND` is published as `ARYEND` by the same routine. `ARYEND` is found by walking the array chain, which only the sub-ROM can do, and a `CALSLT` on every push is too slow (`FOR I=1 TO 1000:GOSUB 100:NEXT` pushes a thousand times), so every reader takes the stored value. `CTLTOP` is the only other stored derivation; its inputs change only at `CLEAR`, `MAXFILES` and boot, and `clear_vars` rewrites it there.
-
-`strheap_ctllim` in [sub/strheap.asm](../sub/strheap.asm) is the one definition. It is called from exactly three places:
-
-- `scv_alloc`, after a scalar is created;
-- `ary_alloc`, after an array is created;
-- `sh_ctl_reset`, the sub-ROM half of `ctl_reset`, so at every reset.
-
-Readers: `ctl_alloc` (push floor), `fnf_save` (`DEF FN` frame), `stk_guard`, `stk_room` and `cl_not` (expression stack room), the `FRE(n)` scan in [sub/frelive.asm](../sub/frelive.asm), and the `PLAY` parser's headroom test.
-
-The failure to guard against is a stale value that is too low: a path that grows the region without refreshing it lets frames land inside live variables, silently. A stale value that is too high only costs depth. `ERASE` shrinks the region and does not refresh, which is the safe direction until the next allocation refreshes it. Any new path that grows the variable or array region must call `strheap_ctllim`.
+`STREND` (`$F6C6`, published) is the first free byte above the variables and arrays. Whatever makes or erases a variable or an array stores it ([basic/varfind.asm](../basic/varfind.asm), [basic/vars.asm](../basic/vars.asm)), and `vars_reset` sets it when the program area moves, so a push reads one word and nothing walks the arrays. `CTLTOP` is the only other stored bound; its inputs change only at `CLEAR`, `MAXFILES` and boot, and `clear_vars` rewrites it there.
 
 ## 7. Gates
 
@@ -170,4 +160,4 @@ The failure to guard against is a stale value that is too low: a path that grows
 | `make dimedge-acceptance`, `make parennest-acceptance`, `make deffn-acceptance` | the stack-room edges and `DEF FN` depth against the VG-8020 |
 | `make unit-test` | [tests/test_ctl_reloc.py](../tests/test_ctl_reloc.py): `ctl_alloc`'s live-stack move, with no emulator |
 
-The `ctllim` and `trapsvc` gates are checked by cutting the code they guard ([evidence/ctllim_knives.py](../evidence/ctllim_knives.py), [evidence/trapsvc_calib.py](../evidence/trapsvc_calib.py)): removing a `strheap_ctllim` call reddens the rows whose last growth went through that call, and cutting the in-service-to-ON value in `trap_return_check` reddens the rows that depend on the re-enable. The `ctllim` rows prove the two known call sites; a third growth path without a refresh would be caught only if a row exercises it.
+The `trapsvc` gate is checked by cutting the code it guards ([evidence/trapsvc_calib.py](../evidence/trapsvc_calib.py)): cutting the in-service-to-ON value in `trap_return_check` reddens the rows that depend on the re-enable.

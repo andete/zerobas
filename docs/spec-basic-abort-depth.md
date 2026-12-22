@@ -258,12 +258,12 @@ cannot cover this (§3a).
   nothing. ✅ **RUN 2026-07-28: 23/23 → 6/23**, rebuilt from clean (the low
   region went back to 11 B free, so the instruction really was out of the
   image). And the **six survivors are the right six** — `ctl_value`,
-  `ctl_abort`, `boot_first`, `tenant_ary`, `tenant_after` and `run_suffix` all
+  `ctl_abort`, `boot_first`, `tenant_str`, `tenant_after` and `run_suffix` all
   raise at the statement handler's own depth, which is exactly where the abort
   was already correct. A falsification that had killed those too would have
   meant the gate was measuring the abort chain in general rather than its
   *depth*.
-  ⚠️ **So `tenant_ary`/`tenant_after` (S-AD-3) are CONTROLS, not
+  ⚠️ **So `tenant_str`/`tenant_after` (S-AD-3) are CONTROLS, not
   discriminators.** They pass with and without the fix: the page-0 sub-ROM
   tenant path raises `Subscript out of range` at handler depth and was never
   part of this defect. What those rows prove is that the SP reset does not

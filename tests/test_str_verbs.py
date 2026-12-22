@@ -56,7 +56,7 @@ def run():
     # harmless (empty) RAM instead.
     m.poke_w(s["PRGEND"], 0x9000)
     m.poke(0x9000, b"\x00\x00")
-    m.poke_w(s["ARYTAB"], 0x9002)
+    m.empty_vars(0x9002)
     m.poke(0x9002, b"\x00\x00")
     # Arrays slice-4a (docs/spec-basic-arrays-slice4a-string-heap.md §2/§5):
     # in zerobas's build a string VALUE lives in the compacting heap and a
@@ -98,7 +98,7 @@ def run():
         # (STRTAB is gone) -- re-anchor ARYTAB to the scalar-region base
         # and rewrite the "no arrays" sentinel there (mirrors the initial
         # setup's ARYTAB poke above; the vars_reset/ary_reset equivalent).
-        m.poke_w(s["ARYTAB"], 0x9002)
+        m.empty_vars(0x9002)
         m.poke(0x9002, b"\x00\x00")
 
     def stmt_boundary():

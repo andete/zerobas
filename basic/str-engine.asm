@@ -73,8 +73,7 @@ sh_go:
                 ret
 
 ; --- ctl_alloc / ctl_reset: the control pool's two main-ROM entry points ------
-; Thin wrappers over the strheap tenant, which holds the collision floor (ARYEND+2 is
-; found by walking the array chain). They sit beside `call_strheap` because the tenant
+; Thin wrappers over the strheap tenant. They sit beside `call_strheap` because the tenant
 ; dispatch is one shared tail and main page 1 has no room to inline it
 ; (docs/control-stack.md §1).
 ;
@@ -82,7 +81,7 @@ sh_go:
 ;               advanced). CF=1 -> pool full, nothing written; the caller raises
 ;               ERR 7 through gosub_stk_over. Clobbers DE.
 ;               It touches no slot: every push goes through here, so the collision
-;               floor is read from CTLLIM (the sub ROM keeps it current,
+;               floor is read from STREND (the sub ROM keeps it current,
 ;               strheap_ctllim) rather than derived. "The frame collided with the
 ;               variable area" is the only way to be full.
 ;   ctl_reset   empties the pool and re-derives CTLTOP. Called from clear_vars only
@@ -96,12 +95,12 @@ ctl_alloc:
                 sbc     hl,de               ; HL = the frame's base
                 ret     c                   ; CSP wrapped -> refuse, CF=1 (an
                                             ; uninitialised pool, CSP=0, cannot push)
-                ld      bc,(CTLLIM)         ; the variable region's first free byte
+                ld      bc,(STREND)         ; the variable region's first free byte
                 ; The machine stack lives below the frontier and the evaluator descends
                 ; from `CSP` on every expression, so the floor needs a margin or the next
                 ; expression runs inside the arrays. It is folded into the floor:
-                ; BC = CTLLIM + CTL_FRAME_MARGIN (one page, so `inc b`). No wrap:
-                ; CTLLIM < $FF00 whenever CSP is live (sh_ctl_reset writes both; CSP = 0
+                ; BC = STREND + CTL_FRAME_MARGIN (one page, so `inc b`). No wrap:
+                ; STREND < $FF00 whenever CSP is live (sh_ctl_reset writes both; CSP = 0
                 ; refuses at the `ret c` above).
     IF CTL_FRAME_MARGIN != 256
                 db      CTL_ALLOC_INC_B_ASSUMES_A_ONE_PAGE_MARGIN
@@ -154,6 +153,7 @@ let_ref:
                 inc     hl
                 inc     hl
                 inc     hl                  ; HL = the target's descriptor (entry+3)
+let_ref_at:                                 ; HL = the target's descriptor (an array element's too)
                 push    hl                  ; [dest]
                 ld      hl,(STRPTR)
                 push    hl                  ; [dest][the RHS]
@@ -172,23 +172,6 @@ str_set_at:
                 push    hl                  ; [SAVED_TEMPPT]
                 ld      hl,(STRPTR)
                 jp      ssk_store
-
-; --- ary_let_ref: the array LET's twin ----------------------------
-; in:  (STRPTR) = the RHS, (ARY_ADDR) = the element's descriptor. HL preserved.
-; out: Z -- the element := the RHS descriptor itself, no heap body; NZ -- copy.
-ary_let_ref:
-                push    hl
-                ld      hl,(STRPTR)
-                call    desc_in_text
-                jr      nz,alr_no
-                ld      hl,(STRPTR)
-                ld      de,(ARY_ADDR)
-                ld      bc,3
-                ldir
-                xor     a
-alr_no:
-                pop     hl
-                ret
 
 ; nodisk_dev -- on a diskless machine the cassette is the default device, and a
 ; drive name is `Bad file name` (measured on the VG-8020 with no disk).

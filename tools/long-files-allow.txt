@@ -35,6 +35,5 @@ probes/basic/basic_probe_missing.py  max=1228
 probes/basic/basic_probe_lineerr.py  max=1216
 probes/bios/spec/xchput5.asm  max=1210
 tools/kwforms.py  max=1158
-tests/test_arrays.py  max=1060
 probes/basic/spec/kstop_model.py  max=1060
 tools/audit_citations.py  max=1057

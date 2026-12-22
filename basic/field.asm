@@ -70,7 +70,7 @@
 ; the element or 0, which is what tgt_store_desc (FIELD) and tgt_desc (LSET / RSET)
 ; take. FIELD writes the element's own descriptor, so an element needs no identity
 ; beyond its slot: an ARYTAB move carries the slot (and the pointer in it) along, an
-; ERASE of a sibling slides it down with the rest (sub/arrays.asm aeng_erase), and
+; ERASE of a sibling slides it down with the rest (ary_erase), and
 ; a string GC leaves its out-of-heap pointer alone. A failed array resolve does not
 ; return: tgt_parse raises it (spec §5.3).
 
@@ -451,21 +451,15 @@ newstt_line:
 ; Not a name: Syntax error. A disk ROM's FIELD and LSET / RSET write a descriptor through DE.
 ; Placed in the pad in front of the $73AC pin, behind ex_rset's `jp`.
 zb_ptrget:
-                call    rl_vst              ; A = 1 a string, 0 a number; Syntax error unless a letter
-                push    af
-                call    tgt_parse       ; BC = the key, (TGT_ADDR) = an element's address or 0
-                pop     af
+                call    req_letter
+                call    tgt_parse           ; BC = the key, (TGT_ADDR) = an element's address or 0
                 push    hl                  ; [past the reference]
                 ld      de,(TGT_ADDR)
-                ld      l,a                 ; L = 1 a string
                 ld      a,d
                 or      e
-                jr      nz,zpg_ary          ; an element: DE is its address
-                ld      a,l
-                or      a
-                jr      nz,zpg_sca          ; a string scalar: entry type 1
-                ld      a,(VARTYPE)         ; a numeric scalar: its type
-zpg_sca:
+                ld      a,(ARY_TYPE)        ; an element: DE is its address
+                jr      nz,zpg_set
+                ld      a,(VARTYPE)
                 push    af
                 call    var_alloc_or_find   ; HL = the entry
                 inc     hl
@@ -473,15 +467,6 @@ zpg_sca:
                 inc     hl
                 ex      de,hl               ; DE = its value
                 pop     af
-                cp      1
-                jr      nz,zpg_set
-zpg_str:
-                ld      a,3                 ; VALTYP of a string
-                jr      zpg_set
-zpg_ary:
-                dec     l
-                jr      z,zpg_str
-                ld      a,(ARY_TYPE)        ; a numeric element: its type
 zpg_set:
                 ld      (FACTYP),a
                 pop     hl

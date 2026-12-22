@@ -125,23 +125,24 @@ flt_neg:
 ; ===========================================================================
 
 ; --- stk_room: raise Out of memory unless there is room to recurse ------------
-; Returns CF set iff (the call site's SP - 2) > CTLLIM + STK_EVAL_RESERVE, the
+; Returns CF set iff (the call site's SP - 2) > STREND + STK_EVAL_RESERVE, the
 ; threshold stk_guard (basic/expr.asm) tests, so a recursion arm and a factor refuse
 ; at the same byte; otherwise it raises. Preserves A, BC, DE, HL, IX, IY.
 ; The -2 in the constant: stk_guard's `sbc` sees the site's SP-2, here it sees SP-4
 ; (the return plus our pushed HL), so loading R-2 makes both tests mean
-; "site SP - 2 > CTLLIM + R".
+; "site SP - 2 > STREND + R".
 ; Evidence: evidence/deepexpr_probe.py.
 stk_room:
                 push    hl
                 push    bc
                 ld      bc,STK_EVAL_RESERVE-2   ; -2: our own pushed HL
-                ld      hl,(CTLLIM)
-                add     hl,bc               ; CF = 0: CTLLIM is far below $FF80
+                ld      hl,(STREND)
+                add     hl,bc               ; CF = 0: STREND is far below $FF80
                 pop     bc                  ; (POP touches no flag)
                 sbc     hl,sp               ; CF iff SP is above it: room to recurse
                 pop     hl
                 ret     c
+low_oom:
                 ld      a,ERRNO_OOM         ; no room: Out of memory
                 jp        raise_now
 

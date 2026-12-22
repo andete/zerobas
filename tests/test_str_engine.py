@@ -62,7 +62,7 @@ def run():
     # sub-ROM's own code bytes and spin -- matching tests/test_arrays.py).
     m.poke_w(s["PRGEND"], 0x9000)
     m.poke(0x9000, b"\x00\x00")
-    m.poke_w(s["ARYTAB"], 0x9002)
+    m.empty_vars(0x9002)
     m.poke(0x9002, b"\x00\x00")
     # D-CLP (docs/spec-basic-clearpool.md): the string heap's floor is now the
     # POOL FLOOR, `min(HIMEM,TXTMAX) - POOLSIZE`, so an unseeded POOLSIZE of 0
@@ -106,7 +106,7 @@ def run():
         # (STRTAB is gone) -- re-anchor ARYTAB to the scalar-region base
         # and rewrite the "no arrays" sentinel there (mirrors the initial
         # setup's ARYTAB poke above; the vars_reset/ary_reset equivalent).
-        m.poke_w(s["ARYTAB"], 0x9002)
+        m.empty_vars(0x9002)
         m.poke(0x9002, b"\x00\x00")
 
     def set_var(name, value):

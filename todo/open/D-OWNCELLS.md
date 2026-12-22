@@ -1,4 +1,4 @@
-- [ ] **D-OWNCELLS — zerobas keeps 29 bytes of its state in bytes MSX1 leaves undefined; references read 0**
+- [ ] **D-OWNCELLS — zerobas keeps 27 bytes of its state in bytes MSX1 leaves undefined; references read 0**
       (Filed 2026-11-25 from D-BOOTCELLS step 3.)
       🎚️ TIER 4 — RAM usage (VG-8020): no program run differs today; a PEEK of those bytes, or a cartridge that uses
       the MSX1 RS-232C queue ($FAF5 up) or the MSX2-named cells there, sees or clobbers zerobas's state.
@@ -6,7 +6,7 @@
       reference, efficiently). His goal of 2026-11-25 stands: "eventually we need to either avoid needing them or use
       the same location or mechanism as the references"; take whichever route is closer for each cell, cheapest first.
       WHAT: D-BOOTCELLS step 3 moved zerobas's own state (SUBSLOT / SUBSLOT_OK, the control pool's GSP FSP CSP
-      CTLTOP TSP CTLLIM, the line editor's RL_HL / RL_ROW0 / RL_COL0, the block cursor's CSR_ADDR / CSR_CHAR / CSR_ON,
+      CTLTOP TSP, the line editor's RL_HL / RL_ROW0 / RL_COL0, the block cursor's CSR_ADDR / CSR_CHAR / CSR_ON,
       POOLSIZE / TXTCEIL, PRGEND / DATASTATE) out of the published MS-BASIC cells (PARM1, PARM2, CONLO, SUBFLG,
       SLTWRK) into the trap table's unused tail ($FC88, $FC8A-$FC98) and $FAF5-$FB02 (basic/sysvars.inc, the build
       guards there). The published cells now hold the VG-8020's values; the moved values show in those undefined

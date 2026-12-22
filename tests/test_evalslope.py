@@ -24,9 +24,9 @@ guard.md §5.3). This file pins what that must and must not change:
       each value exact in BCD, read back from FAC whole;
   E4  the NOT prefix's own stack test (cl_not) refuses exactly where stk_guard
       would at the same SP, and a NOT chain at the edge defers ERR 7 without the
-      stack ever reaching CTLLIM;
+      stack ever reaching STREND;
   E5  near the edge every nested shape either completes with the right value or
-      defers ERR 7 -- and never takes the stack to or below CTLLIM.
+      defers ERR 7 -- and never takes the stack to or below STREND.
 
 Oracle basis: E1/E2's values are the language's (MSX-BASIC precedence, 16-bit
 two's-complement integers, MOD signed like the dividend, \\ truncating) -- the
@@ -84,17 +84,17 @@ def run():
     s = m.sym
     m.poke_w(s["PRGEND"], 0x9000)
     m.poke(0x9000, b"\x00\x00")
-    m.poke_w(s["ARYTAB"], 0x9002)
+    m.empty_vars(0x9002)
     m.poke(0x9002, b"\x00\x00")
     m.poke_w(s["POOLSIZE"], 4096)
     m.call("heap_reset")
     R = s["STK_EVAL_RESERVE"]
-    CTLLIM, OOM = s["CTLLIM"], s["ERRNO_OOM"]
+    STREND, OOM = s["STREND"], s["ERRNO_OOM"]
     LOOSE = 0x9100
-    # E4/E5 sweep CTLLIM up to here and no closer. Above it CTLLIM sits inside
+    # E4/E5 sweep STREND up to here and no closer. Above it STREND sits inside
     # the frames eval itself pushes before ANY guard has run (its cursor save,
     # the sentinel, the first operand's string probe): the old layers reached
-    # CTLLIM from SP_ENTRY-38 on (`-(`), the climber from SP_ENTRY-28 --
+    # STREND from SP_ENTRY-38 on (`-(`), the climber from SP_ENTRY-28 --
     # statement-level stack, which DIM's 256 B reserve keeps clear, not the
     # evaluator's (evidence/evalslope_probe.py's notes).
     EDGE_TOP = SP_ENTRY - 40
@@ -136,7 +136,7 @@ def run():
         m.raised = 0
         m.poke(s["ERRMARK"], 0)
         m.poke_w(s["TEMPPT"], s["TEMPPOOL"])
-        m.poke_w(CTLLIM, ctllim)
+        m.poke_w(STREND, ctllim)
         lo[0] = 0x10000
         cpu = m.call("eval", hl=TOKBUF)
         return cpu.de & 0xFFFF, m.raised, lo[0], cpu.hl - TOKBUF
@@ -287,7 +287,7 @@ def run():
     ev("NOT0")
     sp_at = hits[cl_not][0]
     # stk_guard called at site SP S tests 2 B under it (its return address):
-    # room iff CTLLIM + R < S - 2. cl_not must refuse from exactly that CTLLIM.
+    # room iff STREND + R < S - 2. cl_not must refuse from exactly that STREND.
     want_first = sp_at - 2 - R
     first = None
     for c in range(want_first - 8, want_first + 8):
@@ -296,7 +296,7 @@ def run():
         if sp_at in hits[oom_at]:          # refused by cl_not itself, not by its operand
             first = c
             break
-    check(f"cl_not refuses from CTLLIM ${want_first:04X}, stk_guard's floor at its SP",
+    check(f"cl_not refuses from STREND ${want_first:04X}, stk_guard's floor at its SP",
           first == want_first, f"first={first}")
     hits[oom_at] = []
     de, fe, low, end = ev("NOT0", want_first)
@@ -317,7 +317,7 @@ def run():
             bad.append((c, de, fe))
         if low <= c:
             bad.append((c, "SP", low))
-    check("80 NOTs: 0 with room, ERR 7 without, the stack never at CTLLIM",
+    check("80 NOTs: 0 with room, ERR 7 without, the stack never at STREND",
           seen_ok and seen_oom and not bad, f"ok={seen_ok} oom={seen_oom} bad={bad[:3]}")
 
     # ------------------------------------------------------------------
@@ -340,7 +340,7 @@ def run():
                 bad.append((c, de, fe))
             if low <= c:
                 bad.append((c, "SP", low))
-        check(f"{name:6s} x8: right with room, ERR 7 without, never at CTLLIM",
+        check(f"{name:6s} x8: right with room, ERR 7 without, never at STREND",
               fe0 == 0 and seen_ok and seen_oom and not bad,
               f"ok={seen_ok} oom={seen_oom} bad={bad[:3]}")
 
