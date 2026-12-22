@@ -98,6 +98,8 @@ held other values than the copies on entry.
 - TEXT 2 from LINL40 41 on (40: TEXT 1).
 - R#9 bit 7 := 1 for A 5-8 and 0 below, whatever the copy held. R#11 := 0 for A 1-3 from SCREEN 8.
 - A 0 and 1 draw the function key line when CNSDFG is on.
+- On the MSX2+, A 0-8: RG25SAV and R#25 := RG25SAV AND $E4, so a mode call ends [SCREEN 10-12](../concepts/screen-modes.md#screen-10-12)
+  ([xyjk.asm](../../../probes/bios/spec/xyjk.asm), [evidence/AE_xyjk_msx2.out](../../../evidence/AE_xyjk_msx2.out)).
 - Colours above 15 ([xclrspr.asm](../../../probes/bios/spec/xclrspr.asm), [evidence/AE_xclrspr_msx2_decoded.out](../../../evidence/AE_xclrspr_msx2_decoded.out)): FORCLR and BAKCLR are cut to 4 bits
   outside SCREEN 8, but A 1 writes the sprites' colour, A 2 and 4 the colour table and A 3 the patterns (BAKCLR * 16 OR
   BAKCLR) before that, with the cells as they were. A 5-7 write everything after it.
@@ -129,14 +131,14 @@ name / pattern tables get), and a whole work-area diff $F380-$FFFF.
 | CM-R9 | every A | RG9SAV bits 1, 2, 4, 5 each walked alone; copy ≠ VDP | which R#9 bits come from the copy (bits 1, 3 measured: from the copy) | ? | ? | ? |
 | CM-R8 | every A | R#8 bits 1, 3, 5, 6, 7 each walked alone; copy ≠ VDP | which R#8 bits kept vs rewritten | ? | ? | ? |
 | CM-R01 | A = 0, 5 | RG0SAV bits 4 and 6 set (line interrupt, digitize: needs an H.KEYI guard) | R#0 bits 4 / 6 kept from the copy like bits 7, 5, 0 | ? | ? | ? |
-| CM-RX | A = 0..8 | R#15-R#19, R#23 and their copies garbage (copy ≠ VDP); on the FS-A1WSX also R#25-R#27 garbage, YJK / YAE bits set | each kept vs reset; YJK / YAE cleared for A = 0..8 | ? | ? | ? |
+| CM-RX | A = 0..8 | R#15-R#19, R#23 and their copies garbage (copy ≠ VDP); on the FS-A1WSX also R#26 and R#27 garbage | each kept vs reset (R#25: AND $E4, above) | ? | ? | ? |
 | CM-BUSY | A = 0, 5 | a long VDP command running (S#2 CE = 1) at entry | waits for it vs aborts vs writes over it | ? | ? | ? |
 | CM-PAL | A = 0, 2, 4, 5, 8 | 16 non-default entries | palette untouched vs reset | untouched [M xmode2 0-8] | untouched | untouched |
 | CM-BYTE | A = 0..4 | VRAM $5A, read byte for byte | the value of every cleared name / pattern / colour byte (counts only measured) | ? | ? | ? |
 | CM-PREV | A = 2, 5 | entered from SCREEN 1; OLDSCR 6 with SCRMOD 0 | OLDSCR := previous SCRMOD vs previous text mode vs unchanged | unchanged by A 2-8 [M xmode2 1, 2, 30] | same | same |
 | CM-SPR | A = 4..8 | R#1 bit 1 (16 × 16) set / clear in RG1SAV | pattern numbers step 1 vs 4 in the parked sprites | 1 / 4 by RG1SAV bit 1 [M xmode2 0, 1, 7] | same | same |
 | CM-OOR | A = 13, $7F, $80 | any | out-of-range rule (MSX1: A − 1 as a signed byte); 9, 10-12, $FF measured: no change | ? | ? | ? |
-| CM-YJK | A = 10, 11, 12 on the MSX2+ | R#25-R#27 garbage | measured: no change at all [M xmode 23-25], so SCREEN 10-12 are reached through another entry -- which one, open | ? | ? | ? |
+| CM-YJK | A = 10, 11, 12 on the MSX2+ | R#25-R#27 garbage | measured: no change at all [M xmode 23-25]; which entry, if any, sets SCREEN 10-12 is open | ? | ? | ? |
 | CM-MAIN | main-ROM $005F with each A, EXBRSA normal and altered to a slot with no sub-ROM | same set-up | the *3 claim by a breakpoint on the sub-ROM entry and on EXTROM ($015F) as a call trace (equal outputs alone cannot show it); EXBRSA read on the way or not | ? | ? | ? |
 | CM-IX | each A, through SUBROM (IX pushed) | IX, IY, alternates distinct | IX on return by SUBROM; through EXTROM: IX not kept, IY / alternates kept [M xmode2 0-8] | ? | ? | ? |
 | CM-MODE | A = 2, 5 | MODE ($FAFC) VRAM-size bits 01 / 11, mask bit set / clear | MODE read or written | ? | ? | ? |
@@ -148,4 +150,4 @@ name / pattern tables get), and a whole work-area diff $F380-$FFFF.
 
 ## Tests that cover it
 
-`make msx2stage-acceptance` (xmode, xmode2, xsubini).
+`make msx2stage-acceptance` (xmode, xmode2, xsubini, xyjk).

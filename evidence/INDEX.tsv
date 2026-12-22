@@ -866,6 +866,7 @@ evidence/AE_schemeD_walls2.out	30affa6cf754				unknown
 evidence/AE_schemeD_walls3.out	30affa6cf754				unknown	
 evidence/AE_scratch_archive.out	cabe0d095ad3				unknown	
 evidence/AE_scratch_citations.out	359c85e59616				unknown	
+evidence/AE_scrmod10_wsx.out		evidence/scrmod10_run.py			stated	file
 evidence/AE_selftest_times.out	ae56cc33be39	tools/check_disk_deps.py			stated	file
 evidence/AE_seq64k.out	e00b0eebcb11	scratchpad/xchanload.py		M	stated	file
 evidence/AE_seqbugs.out	2ba23840dcc7	seqbugs_probe.py			inferred	cite:todo/done/D-COPYSLOW.md
@@ -1324,8 +1325,8 @@ evidence/AE_xgetcpu2_tr_decoded.out	64eec20d3bae				unknown
 evidence/AE_xgetcpu_tr.out	f631381663b7				unknown	
 evidence/AE_xinig_cf.out	658d345744b4				unknown	
 evidence/AE_xinitguard_nodisk.out	87aa16ec24e8				unknown	
-evidence/AE_xkana_msx2.out		probes/bios/biosl_run.py	probes/bios/spec/xkana.asm --row msx2all	Philips_NMS_8250,zerobas_CBIOS_MSX2_EU_DISK,Sony_HB-F900,zerobas_CBIOS_MSX2_JP_DISK,Panasonic_FS-A1WSX,zerobas_CBIOS_MSX2+_JP_DISK	stated	file
-evidence/AE_xkana_msx2_decoded.out		probes/bios/biosl_run.py	probes/bios/spec/xkana.asm --row msx2all	Philips_NMS_8250,zerobas_CBIOS_MSX2_EU_DISK,Sony_HB-F900,zerobas_CBIOS_MSX2_JP_DISK,Panasonic_FS-A1WSX,zerobas_CBIOS_MSX2+_JP_DISK	stated	file
+evidence/AE_xkana_msx2.out	5a4147d23db1	probes/bios/biosl_run.py	probes/bios/spec/xkana.asm --row msx2all	Philips_NMS_8250,zerobas_CBIOS_MSX2_EU_DISK,Sony_HB-F900,zerobas_CBIOS_MSX2_JP_DISK,Panasonic_FS-A1WSX,zerobas_CBIOS_MSX2+_JP_DISK	stated	file
+evidence/AE_xkana_msx2_decoded.out	5a4147d23db1	probes/bios/biosl_run.py	probes/bios/spec/xkana.asm --row msx2all	Philips_NMS_8250,zerobas_CBIOS_MSX2_EU_DISK,Sony_HB-F900,zerobas_CBIOS_MSX2_JP_DISK,Panasonic_FS-A1WSX,zerobas_CBIOS_MSX2+_JP_DISK	stated	file
 evidence/AE_xlinready_nodisk.out	d7c8c142b546				unknown	
 evidence/AE_xmode2_msx2.out	b49d2b6771bb	evidence/xmode_decode.py			inferred	cite:docs/msx2/sub/CHGMDP.md
 evidence/AE_xmode2_msx2_decoded.out	b49d2b6771bb	evidence/xmode_decode.py			inferred	cite:docs/msx2/sub/CHGMDP.md
@@ -1464,6 +1465,8 @@ evidence/AE_xwv2_msx2.out	7495ab66392e	probes/bios/biosl_run.py	probes/bios/spec
 evidence/AE_xwv2_msx2_decoded.out	7495ab66392e	probes/bios/biosl_run.py	probes/bios/spec/xwv2.asm --row msx2all	Philips_NMS_8250,zerobas_CBIOS_MSX2_EU_DISK,Sony_HB-F900,zerobas_CBIOS_MSX2_JP_DISK,Panasonic_FS-A1WSX,zerobas_CBIOS_MSX2+_JP_DISK	stated	file
 evidence/AE_xwv_msx2.out	886adf164543	xwv_decode.py			inferred	cite:docs/msx2/sub/VDPSTA.md
 evidence/AE_xwv_msx2_decoded.out	63208edcf607	xwv_decode.py			inferred	cite:docs/msx2/sub/VDPSTA.md
+evidence/AE_xyjk_msx2.out		probes/bios/biosl_run.py	probes/bios/spec/xyjk.asm --row msx2all	Philips_NMS_8250,zerobas_CBIOS_MSX2_EU_DISK,Sony_HB-F900,zerobas_CBIOS_MSX2_JP_DISK,Panasonic_FS-A1WSX,zerobas_CBIOS_MSX2+_JP_DISK	stated	file
+evidence/AE_xyjk_msx2_decoded.out		probes/bios/biosl_run.py	probes/bios/spec/xyjk.asm --row msx2all	Philips_NMS_8250,zerobas_CBIOS_MSX2_EU_DISK,Sony_HB-F900,zerobas_CBIOS_MSX2_JP_DISK,Panasonic_FS-A1WSX,zerobas_CBIOS_MSX2+_JP_DISK	stated	file
 evidence/AE_zbnms_boot.out	2b7a6f6cd4ff	tools/install-foreign-machines.py			stated	file
 evidence/AE_zbnms_nulo.out	35315b446c88	scratchpad/xchanload.py			stated	file
 evidence/AE_zerocmd.out	0b10703a78b9	evidence/zerocmd_probe.py	> evidence/AE_zerocmd.out	National_CF-3300,Philips_VG_8020_HBDF1,C-BIOS_MSX1_EU_REPACK_DISK	stated	file
@@ -4461,6 +4464,7 @@ evidence/screen3_knives.py	abeccc2c3a72				n/a
 evidence/screen_timeline.py	617cdb8d2c22				n/a	
 evidence/screencsr_measure.bas	fed975298dd5				n/a	
 evidence/screencsr_measure.out	fed975298dd5				unknown	
+evidence/scrmod10_run.py					n/a	
 evidence/sdatebad.out	4191f4d72946				unknown	
 evidence/sdatebasic.out	b910494b2388				unknown	
 evidence/sdatebasic_after.out	2cac15e16ea2				unknown	
@@ -5016,7 +5020,7 @@ evidence/xgfxscr01.asm	2e3ecd407f97				n/a
 evidence/xhookclaim.py	f3f53e649719				n/a	
 evidence/xifacetrace.py	1ca6e6a9e3da				n/a	
 evidence/xinpodd.asm	688d26f76a44				n/a	
-evidence/xkana_decode.py					n/a	
+evidence/xkana_decode.py	5a4147d23db1				n/a	
 evidence/xmode2_decode.py	b49d2b6771bb				n/a	
 evidence/xmode_decode.py	821bce8c7070				n/a	
 evidence/xmscan_decode.py	5e7ed5adcc29				n/a	
@@ -5092,6 +5096,7 @@ evidence/xva3_decode.py	8161d05a5c6c				n/a
 evidence/xva_decode.py	28c3cc198758				n/a	
 evidence/xwv2_decode.py	7495ab66392e				n/a	
 evidence/xwv_decode.py	886adf164543				n/a	
+evidence/xyjk_decode.py					n/a	
 evidence/y192_knife.py	66ddb705295a				n/a	
 evidence/y192_proof.py	66ddb705295a				n/a	
 evidence/zbnms_trace.py	2b7a6f6cd4ff				n/a	

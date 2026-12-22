@@ -61,7 +61,7 @@ Recorded per case: as [CHGMOD](CHGMOD.md#open-not-measured) (the palette and the
 | case | inputs | state | what it separates | HB-F900 | NMS 8250 | FS-A1WSX |
 |---|---|---|---|---|---|---|
 | IE | A 0 | entered once with DI, once with EI | interrupt state on return | on / on [M xmode2 9, 10] | on / on | on / on |
-| CP-YJK | A = 10..12 on the MSX2+ | — | palette in YJK modes (CHGMOD ignores 10-12) | ? | ? | ? |
+| CP-YJK | A = 10..12 on the MSX2+ | — | palette in YJK modes (CHGMOD ignores 10-12); A 0-8 from [SCREEN 10-12](../concepts/screen-modes.md#screen-10-12) ends them [M xyjk] | ? | ? | ? |
 
 ## Related pages
 

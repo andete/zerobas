@@ -58,8 +58,8 @@ Mode bits: M3 = R#0 bit 1, M4 = R#0 bit 2, M5 = R#0 bit 3, M1 = R#1 bit 4, M2 = 
 | 6 | GRAPHIC 5 | 1 0 0 | 0 0 | 512 × 212 (192), 4 colours | mode 2 | [P Ch. 4 §3.7] |
 | 7 | GRAPHIC 6 | 1 0 1 | 0 0 | 512 × 212 (192), 16 colours | mode 2 | [P Ch. 4 §3.8] |
 | 8 | GRAPHIC 7 | 1 1 1 | 0 0 | 256 × 212 (192), 256 colours | mode 2 | [P Ch. 4 §3.9] |
-| 10, 11 | GRAPHIC 7 + YJK with YAE (R#25) | 1 1 1 | 0 0 | 256 × 212, YJK + 16 palette colours | mode 2 | [A] |
-| 12 | GRAPHIC 7 + YJK (R#25) | 1 1 1 | 0 0 | 256 × 212, YJK | mode 2 | [A] |
+| 10, 11 | GRAPHIC 7 + YJK with YAE (R#25) | 1 1 1 | 0 0 | 256 × 212, YJK + 16 palette colours | mode 2 | bits [M], [below](#screen-10-12) |
+| 12 | GRAPHIC 7 + YJK (R#25) | 1 1 1 | 0 0 | 256 × 212, YJK | mode 2 | bits [M], [below](#screen-10-12) |
 
 - What `SCREEN 0` chooses between TEXT 1 and TEXT 2 is the width: BASIC's "SCREEN 0 (WIDTH 80)" is
   TEXT 2 [P Ch. 4 §3, Table 4.4]. Which cell a BIOS call reads for that choice (LINL40? LINLEN?) is
@@ -68,6 +68,25 @@ Mode bits: M3 = R#0 bit 1, M4 = R#0 bit 2, M5 = R#0 bit 3, M1 = R#1 bit 4, M2 = 
   returns at once for A = 9, 10, 11, 12 and $FF -- on the FS-A1WSX too -- changing nothing (no register, cell, VRAM or
   palette) [M xmode 9, 10, 23-25; xmode2 6]: SCREEN 10-12 are not reached through CHGMOD. Values from 13 to $FE are
   [A].
+
+## SCREEN 10-12
+
+On the MSX2+ these are **SCREEN 8 with bits set in R#25**. SCRMOD stays 8; what BASIC's `SCREEN` leaves, on the FS-A1WSX
+[M] ([evidence/AE_scrmod10_wsx.out](../../../evidence/AE_scrmod10_wsx.out)):
+
+| SCREEN | SCRMOD | R#25 and RG25SAV | MODE ($FAFC) bit 5 |
+|---|---|---|---|
+| 8 | 8 | $00 | as it was |
+| 10 | 8 | $18 (YJK, YAE) | 0 |
+| 11 | 8 | $18 (YJK, YAE) | 1 |
+| 12 | 8 | $08 (YJK) | 1 |
+
+- **A mode call leaves them.** CHGMOD with A 0-8, CHGMDP with A 0-8, INITXT, INIT32, INIGRP and INIMLT, in the main ROM and in
+  the sub-ROM, set RG25SAV := RG25SAV AND $E4 and send it to R#25: YJK, YAE, MSK and SP2 go off, the other bits stay.
+  MODE is not changed. SETTXT, SETGRP and SETPAG keep all of R#25 [M] ([xyjk.asm](../../../probes/bios/spec/xyjk.asm),
+  [evidence/AE_xyjk_msx2.out](../../../evidence/AE_xyjk_msx2.out)).
+- **In SCREEN 11 and 12** every other call measured there does what it does in SCREEN 8 (some leave other values in A or F).
+- **In SCREEN 10** the calls that draw or read pixels have a rule of their own; it is being measured.
 
 ## The VDP registers in the modes
 

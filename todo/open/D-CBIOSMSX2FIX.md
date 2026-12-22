@@ -90,8 +90,14 @@
         ([evidence/AE_xkana_msx2.out](../../evidence/AE_xkana_msx2.out)).
       ⚠️ A VRAM checksum that only rotates and adds cannot see which byte fills a long run. Mix the address in, as xclrspr and
         xsubini do now.
-      Next, before the other rows: SCREEN 10-12 on the MSX2+. The probes of the calls fixed so far stop at SCREEN 8 (CLRTXT,
-        DELLNO, INSLNO, EOL, PUTVRM, the palette calls, CLRSPR, the mode setup calls).
+      ✅ Leaving SCREEN 10-12 (2026-12-22): the mode calls and CHGMDP clear YJK, YAE, MSK and SP2 in R#25, so a program that ends
+        in SCREEN 12 no longer leaves the next mode in YJK. New probe xyjk, 276 cases: 63 calls in SCREEN 8, 10, 11 and 12
+        ([evidence/AE_xyjk_msx2.out](../../evidence/AE_xyjk_msx2.out)).
+      Next, what xyjk still shows:
+      - SCREEN 10 (YAE on, MODE bit 5 off) has a pixel rule of its own in DOGRPH, GRPPRT, READC, SETATR, SETC, SCANR, SCANL,
+        NVBXLN, NVBXFL and CLS; C-BIOS treats it as SCREEN 8.
+      - INITXT, INIT32 and CHGMOD 0 and 1 load the font from CGPNT on all three references; C-BIOS always loads its own.
+      - GRPPRT leaves CLOC and CMASK at the character's position; C-BIOS keeps them.
       Seen on the way:
       - xsubsc2's differing-byte count moves by up to 12 between runs of one build: its records hold clock-chip memory
         that earlier runs leave behind. The probe should set it first.

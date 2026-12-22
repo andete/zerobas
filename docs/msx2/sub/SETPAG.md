@@ -59,7 +59,7 @@ hold more bits than the VDP keeps [M P 40-45, 103-123].
 - R#7 and the other copies keep their values. NAMBAS, CGPBAS, PATBAS, ATRBAS, DPPAGE and ACPAGE stay as set
   [M xmode2 12-16, 31]. The palette is left as found [M xmode2 31].
 
-**SCRMOD over 8.** SCREEN 10-12 keep SCRMOD 8, so this is not a value a program meets. With SCRMOD 9, 10 or 12 set by hand the
+**SCRMOD over 8.** [SCREEN 10-12](../concepts/screen-modes.md#screen-10-12) keep SCRMOD 8, so this is not a value a program meets. With SCRMOD 9, 10 or 12 set by hand the
 FS-A1WSX sent nothing; other runs with 9 or 12 did not come back [M]. It is left out of the probe.
 
 ## Differences from the reference

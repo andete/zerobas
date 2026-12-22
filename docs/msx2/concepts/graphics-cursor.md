@@ -79,8 +79,8 @@ From [P TH 4 §3.6-§3.9] and the VDP command coordinate system [P TH 4 §6.1]:
 - In SCREEN 5-8, BASIC's VPEEK / VPOKE address is an offset from the active page's start
   [P TH 2, VPEEK / VPOKE].
 - SCREEN 7 and 8 need 128 KB VRAM [P TH 4 §3.8, §3.9].
-- **SCREEN 10-12 (MSX2+) are not in this handbook.** Their layout, and how these calls treat them,
-  is [A] and measured on the FS-A1WSX only.
+- **SCREEN 10-12 (MSX2+) are not in this handbook.** They are SCREEN 8 with bits set in R#25, measured on the FS-A1WSX:
+  [screen-modes.md](screen-modes.md#screen-10-12).
 
 ## Logical operations and the command engine
 

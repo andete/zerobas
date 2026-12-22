@@ -1927,6 +1927,7 @@ initmode_end:
                 add     a,a             ; F = Z only
                 ret
 initmode_call:
+                call    leave_yjk
                 call    initmode_jump
                 ld      a,(SCRMOD)
                 cp      2
@@ -1939,6 +1940,28 @@ initmode_call:
                 ret
 initmode_jump:
                 jp      (hl)
+
+; On an MSX2+: SCREEN 10-12 is SCREEN 8 with bits set in R#25, so a mode call
+; clears them (YJK, YAE), and the scroll's SP2 and MSK too. Interrupts are on
+; afterwards.
+; Registers: F
+leave_yjk:
+                push    af
+                push    bc
+                call    is_msx2plus
+                jr      nz,leave_yjk_end
+                ld      a,(RG25SAV)
+                and     $E4
+                ld      (RG25SAV),a
+                ld      b,a
+                ld      c,25
+                di
+                call    initmode_send
+                ei
+leave_yjk_end:
+                pop     bc
+                pop     af
+                ret
 
 ; R#C := B; interrupts disabled
 initmode_send:
@@ -2970,6 +2993,8 @@ newpad_wait:
 ; Input:   A = screen mode
 ; Changes: all
 chgmdp:
+                cp      9
+                call    c,leave_yjk
                 call    chgmod
                 call    iniplt
                 and     a               ; F = $10
