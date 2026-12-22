@@ -98,6 +98,7 @@ held other values than the copies on entry.
 - TEXT 2 from LINL40 41 on (40: TEXT 1).
 - R#9 bit 7 := 1 for A 5-8 and 0 below, whatever the copy held. R#11 := 0 for A 1-3 from SCREEN 8.
 - A 0 and 1 draw the function key line when CNSDFG is on.
+- A 0 and 1 load the font CGPNT points at, from any slot ([INITXT](../../bios/INITXT.md#the-font)).
 - On the MSX2+, A 0-8: RG25SAV and R#25 := RG25SAV AND $E4, so a mode call ends [SCREEN 10-12](../concepts/screen-modes.md#screen-10-12)
   ([xyjk.asm](../../../probes/bios/spec/xyjk.asm), [evidence/AE_xyjk_msx2.out](../../../evidence/AE_xyjk_msx2.out)).
 - Colours above 15 ([xclrspr.asm](../../../probes/bios/spec/xclrspr.asm), [evidence/AE_xclrspr_msx2_decoded.out](../../../evidence/AE_xclrspr_msx2_decoded.out)): FORCLR and BAKCLR are cut to 4 bits
@@ -150,4 +151,4 @@ name / pattern tables get), and a whole work-area diff $F380-$FFFF.
 
 ## Tests that cover it
 
-`make msx2stage-acceptance` (xmode, xmode2, xsubini, xyjk).
+`make msx2stage-acceptance` (xmode, xmode2, xsubini, xfont, xyjk).

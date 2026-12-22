@@ -3628,6 +3628,7 @@ pad_font:
         IF DEFINED MERGED_BASIC
                 merged_basic_pad_font   ; the merged BASIC's code in this padding
         ENDIF
+                include "fontload.asm"
                 ds      $1bbf - $
                 include "font.asm"
 ;

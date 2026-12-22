@@ -471,6 +471,7 @@ MODEL_MSX:      equ     MODEL_SUBROM
                 include "util.asm"
                 include "debug.asm"
                 include "slot.asm"
+                include "fontload.asm"
                 include "video.asm"
 
 ;-------------------------------------

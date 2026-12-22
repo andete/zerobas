@@ -1780,17 +1780,23 @@ init_vdp:
         IF COMPILE_FONT != NO
 ;------------------------------
 ; Initialise font.
-; Uploads font to VRAM address specified by CGPBAS.
+; Uploads the font at CGPNT (slot, address) to VRAM address specified by CGPBAS.
+; A font in the main ROM's page 0, the default, goes in one block; one elsewhere
+; is read from its slot a byte at a time.
 init_font:
-        IF MODEL_MSX != MODEL_SUBROM
-                ld      hl,B_Font
+                ld      hl,CGPNT
+                ld      a,(EXPTBL)
+                cp      (hl)
+                ld      hl,(CGPNT+1)
                 ld      de,(CGPBAS)
                 ld      bc,$0800
+                jp      nz,font_copy
+                ld      a,h
+                cp      $38                     ; does it end in page 0?
+                jp      nc,font_copy
+        IF MODEL_MSX != MODEL_SUBROM
                 jp      ldirvm
         ELSE
-                ld      hl,$1BBF  ; == B_Font
-                ld      de,(CGPBAS)
-                ld      bc,$0800
                 ld      iy,(EXPTBL-1)
                 ld      ix,$005C
                 call    calslt
@@ -2257,14 +2263,8 @@ getpat:
                 add     hl,bc
                 ld      b,8
                 ld      de,PATWRK
-getpat_loop:    push    bc
-                push    de
-                push    hl
-                ld      a,(CGPNT)
-                call    rdslt
-                pop     hl
-                pop     de
-                pop     bc
+getpat_loop:
+                call    font_byte
                 ld      (de),a
                 inc     de
                 inc     hl

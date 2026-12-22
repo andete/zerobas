@@ -207,7 +207,7 @@ The published MSX1 BIOS jump table (C-BIOS's on both targets, patched by cbios/)
 | $0066 | NMI | out of scope (Joost 2026-11-13: NMI is not used on MSX) | — | — | — | — |
 | $0069 | CLRSPR | exercised | yes | L3 full contract | — | `biosl-acceptance`, `biosregs-acceptance`, `biosvram-acceptance`, `msx2stage-acceptance` |
 | $006C | INITXT | exercised | yes | L3 full contract | all 16 KB of VRAM compared (the font aside) | `biosclr-acceptance`, `biosl-acceptance`, `biosmode-acceptance`, `biosregs-acceptance`, `biosvdp-acceptance`, `grphed-acceptance` … |
-| $006F | INIT32 | exercised | yes | L3 full contract | all 16 KB of VRAM compared (the font aside) | `biosclr-acceptance`, `biosmode-acceptance`, `biosregs-acceptance`, `biosvdp-acceptance`, `grphed-acceptance` |
+| $006F | INIT32 | exercised | yes | L3 full contract | all 16 KB of VRAM compared (the font aside) | `biosclr-acceptance`, `biosl-acceptance`, `biosmode-acceptance`, `biosregs-acceptance`, `biosvdp-acceptance`, `grphed-acceptance` … |
 | $0072 | INIGRP | exercised | yes | L3 full contract | all 16 KB of VRAM compared (the font aside) | `biosclr-acceptance`, `biosmode-acceptance`, `biosregs-acceptance`, `biosvdp-acceptance`, `grphed-acceptance` |
 | $0075 | INIMLT | exercised | yes | L3 full contract | all 16 KB of VRAM compared (the font aside) | `biosclr-acceptance`, `biosmode-acceptance`, `biosregs-acceptance`, `biosvdp-acceptance`, `grphed-acceptance` |
 | $0078 | SETTXT | exercised | yes | L3 full contract | — | `biosmode-acceptance`, `biosregs-acceptance`, `biosvdp-acceptance`, `grphed-acceptance` |

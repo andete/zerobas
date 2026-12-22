@@ -550,13 +550,15 @@ def diff(label: str, a: bytes, b: bytes, base: int) -> list[str]:
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("rung", nargs="?")
-    ap.add_argument("--all", action="store_true", help="every rung in probes/bios/biosl")
+    ap.add_argument("--all", action="store_true", help="every rung in probes/bios/biosl, and xfont")
     ap.add_argument("--row", choices=("nodisk", "disk", "both", "cf3300", "nms8250", "msx2eu", "msx2jp", "msx2p", "msx2all",
                                       "turbor", "cf3300nb"),
                     default="both")
     a = ap.parse_args()
     if a.all:
         rungs = sorted(f[:-4] for f in os.listdir(HERE) if f.endswith(".asm"))
+        # spec probes that hold on the MSX1 too, where the main ROM has its own code for the call
+        rungs.append("probes/bios/spec/xfont.asm")
     elif a.rung:
         rungs = [a.rung]
     else:

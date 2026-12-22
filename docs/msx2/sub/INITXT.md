@@ -70,6 +70,8 @@ $FF read back) [M xmode2 29]; the copies keep all 8.
   TXTNAM and R#2 = TXTNAM / $400 OR 3, but CGPBAS := $1000 whatever TXTCGP holds.
 - With CNSDFG on the call draws the function key line itself, not only through the main ROM.
 
+The font comes from CGPNT, from any slot, as on the MSX1 ([INITXT](../../bios/INITXT.md#the-font)).
+
 ## Differences from the reference
 
 C-BIOS agrees on every register, cell and VRAM sum of round 3 on all three machines. One difference is left on purpose:
@@ -108,4 +110,4 @@ table byte for byte, and the name table to 2160 cells (27 rows of 80).
 
 ## Tests that cover it
 
-`make msx2stage-acceptance` (xmode, xmode2, xsubini).
+`make msx2stage-acceptance` (xmode, xmode2, xsubini, xfont).

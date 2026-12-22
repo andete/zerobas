@@ -58,6 +58,8 @@ $FF read back) [M xmode2 29]; the copies keep all 8.
 - R#2-R#6 and R#11 from the five T32 cells, NAMBAS-ATRBAS := the cells.
 - With CNSDFG on the call draws the function key line itself, not only through the main ROM.
 
+The font comes from CGPNT, from any slot, as on the MSX1 ([INITXT](../../bios/INITXT.md#the-font)).
+
 ## Differences from the reference
 
 C-BIOS agrees on every register, cell and VRAM sum of round 3 on all three machines. One difference is left on purpose:
@@ -89,4 +91,4 @@ Recorded per case: as [CHGMOD](CHGMOD.md#open-not-measured).
 
 ## Tests that cover it
 
-`make msx2stage-acceptance` (xmode, xmode2, xsubini).
+`make msx2stage-acceptance` (xmode, xmode2, xsubini, xfont).

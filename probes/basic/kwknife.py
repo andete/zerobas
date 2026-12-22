@@ -254,7 +254,10 @@ SWEEP_PIN = os.path.join(ROOT, "build", "kwsweep-verdicts.json")
 def run_row(row):
     r = subprocess.run([sys.executable, os.path.join(ROOT, "probes", "basic", "basic_probe_kwsweep.py"),
                         "--zb-machine", "zerobas_MSX1_EU_DISK", "--only", row],
-                       capture_output=True, text=True)
+                       capture_output=True, text=True,
+                       # The cut makes the main ROM newer than the ROMs built from its symbols, so the preflight
+                       # guard would refuse every row as stale. install() has proved the cut is in the machine.
+                       env=dict(os.environ, ZEROBAS_PREFLIGHT="off"))
     for line in r.stdout.split("\n"):
         # 🔴 EXTRA TOO (2026-09-25): the sweep's classifier can return it (the
         # reference errors, zerobas does not), and a word missing from this list

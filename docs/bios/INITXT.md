@@ -19,6 +19,7 @@ SPDX-License-Identifier: BSD-2-Clause
 - programs the VDP from the screen-table cells TXTNAM .. TXTPAT, keeping some bits of the R0 / R1
   copies (R0 bit 0; R1 bits 7, 5, 2, 1, 0);
 - sets the width from LINL40, as it is;
+- copies the font CGPNT points at to the pattern table;
 - clears the screen and homes the cursor;
 - draws the function-key line when CNSDFG is on, on row CRTCNT, which it does not change.
 
@@ -30,7 +31,7 @@ the name table's); width 0 writes outside it, and so does a key line drawn off t
 (CRTCNT 0 / 30).
 
 zerobas does all of this the same, apart from:
-- its font is C-BIOS's own (ruled);
+- the font CGPNT points at after a start is C-BIOS's own (ruled);
 - the key line's row (row 24, and CRTCNT := 24, where the VG-8020 uses row CRTCNT and keeps it) and the
   odd widths' key-line edges (D-INITEDGES).
 
@@ -154,6 +155,15 @@ Declared UNSTABLE on the reference itself (1 cases: XJ4 19): vsum, colsum, col â
 | **D-INITEDGES** (the key line's row and CRTCNT, the odd widths) | R-I-KEYS (CRTCNT 30), R-I-KEYEDGE, R-I-EDGE4, R-I-W0 |
 | ruled, not a TODO: C-BIOS's own font (D-BIOSINT, Joost 2026-11-05) | R-I-FONT |
 
+## The font
+
+INITXT, INIT32 and CHGMOD 0 and 1 copy **2048 bytes from the font at CGPNT** ($F91F the slot, $F920 the address) to the pattern
+table. CGPNT may point into any slot and page: a cartridge and RAM in page 3 were measured, at $4400, $4481 and $D000. So a
+program can install its own font once, and it stays through mode changes. CHGMOD 2 loads no font [M] (VG-8020, NMS 8250,
+HB-F900 and FS-A1WSX: [xfont.asm](../../probes/bios/spec/xfont.asm),
+[evidence/AE_xfont_msx1.out](../../evidence/AE_xfont_msx1.out), [evidence/AE_xfont_msx2.out](../../evidence/AE_xfont_msx2.out)).
+zerobas gives the same results in every case.
+
 ## On later generations (MSX2, MSX2+)
 
 Measured 2026-11-23 on the HB-F900 and NMS 8250 (MSX2) and the FS-A1WSX (MSX2+): this page's probes through `probes/bios/biosl_run.py --row msx2all` -- [evidence/AE_m1on2/xinit.out](../../evidence/AE_m1on2/xinit.out), [evidence/AE_m1on2/xinit3.out](../../evidence/AE_m1on2/xinit3.out), [evidence/AE_m1on2/xinit4.out](../../evidence/AE_m1on2/xinit4.out), [evidence/AE_m1on2/b1text.out](../../evidence/AE_m1on2/b1text.out); triage: [evidence/m1on2-triage-vdp.md](../../evidence/m1on2-triage-vdp.md) (xinit3 and xinit4 were read after it, with an H.KEYI guard in the probe: see R-I-R0).
@@ -199,7 +209,7 @@ Machine differences, not the call's: the HB-F900 and FS-A1WSX carry the Japanese
 - **[A]** The edge widths and CRTCNT 0 / 30 with a second VRAM garbage value (only $5A); entries from
   SCREEN 2 / display off reach the call with the case's register copies, not SCREEN 2's (the
   probe overwrites RG0SAV..RG7SAV after the mode switch).
-- **[A]** The font's source (CGPNT): R-I-FONT reads only the pattern table's sum; FNKSTR read back
+- **[A]** FNKSTR read back
   only as a sum; a label with a 0 inside it ("ab\0cd"); INIT32 one width past the screen (33) as a
   formula case; VRAM "as found" checked by 16-bit sums.
 - **[A]** The low byte of TXTCOL / TXTATR for INITXT ($1234 / $3456 do not separate it); screen-table

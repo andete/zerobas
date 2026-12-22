@@ -946,35 +946,35 @@ cases:
                 dw      $00D5
                 db      $35
                 dw      $0064, $0032, $0503
-                db      $00, $00, 0  ; 104 INITXT, SCREEN 8
+                db      $00, $00, 12  ; 104 INITXT, SCREEN 8
                 dw      $00D5
                 db      $35
                 dw      $0064, $0032, $0503
-                db      $18, $00, 0  ; 105 INITXT, SCREEN 10
+                db      $18, $00, 12  ; 105 INITXT, SCREEN 10
                 dw      $00D5
                 db      $35
                 dw      $0064, $0032, $0503
-                db      $18, $20, 0  ; 106 INITXT, SCREEN 11
+                db      $18, $20, 12  ; 106 INITXT, SCREEN 11
                 dw      $00D5
                 db      $35
                 dw      $0064, $0032, $0503
-                db      $08, $20, 0  ; 107 INITXT, SCREEN 12
+                db      $08, $20, 12  ; 107 INITXT, SCREEN 12
                 dw      $00D9
                 db      $35
                 dw      $0064, $0032, $0503
-                db      $00, $00, 0  ; 108 INIT32, SCREEN 8
+                db      $00, $00, 12  ; 108 INIT32, SCREEN 8
                 dw      $00D9
                 db      $35
                 dw      $0064, $0032, $0503
-                db      $18, $00, 0  ; 109 INIT32, SCREEN 10
+                db      $18, $00, 12  ; 109 INIT32, SCREEN 10
                 dw      $00D9
                 db      $35
                 dw      $0064, $0032, $0503
-                db      $18, $20, 0  ; 110 INIT32, SCREEN 11
+                db      $18, $20, 12  ; 110 INIT32, SCREEN 11
                 dw      $00D9
                 db      $35
                 dw      $0064, $0032, $0503
-                db      $08, $20, 0  ; 111 INIT32, SCREEN 12
+                db      $08, $20, 12  ; 111 INIT32, SCREEN 12
                 dw      $00DD
                 db      $35
                 dw      $0064, $0032, $0503
@@ -1426,35 +1426,35 @@ cases:
                 dw      $806C
                 db      $35
                 dw      $0064, $0032, $0503
-                db      $00, $00, 0  ; 224 INITXT in main, SCREEN 8
+                db      $00, $00, 12  ; 224 INITXT in main, SCREEN 8
                 dw      $806C
                 db      $35
                 dw      $0064, $0032, $0503
-                db      $18, $00, 0  ; 225 INITXT in main, SCREEN 10
+                db      $18, $00, 12  ; 225 INITXT in main, SCREEN 10
                 dw      $806C
                 db      $35
                 dw      $0064, $0032, $0503
-                db      $18, $20, 0  ; 226 INITXT in main, SCREEN 11
+                db      $18, $20, 12  ; 226 INITXT in main, SCREEN 11
                 dw      $806C
                 db      $35
                 dw      $0064, $0032, $0503
-                db      $08, $20, 0  ; 227 INITXT in main, SCREEN 12
+                db      $08, $20, 12  ; 227 INITXT in main, SCREEN 12
                 dw      $806F
                 db      $35
                 dw      $0064, $0032, $0503
-                db      $00, $00, 0  ; 228 INIT32 in main, SCREEN 8
+                db      $00, $00, 12  ; 228 INIT32 in main, SCREEN 8
                 dw      $806F
                 db      $35
                 dw      $0064, $0032, $0503
-                db      $18, $00, 0  ; 229 INIT32 in main, SCREEN 10
+                db      $18, $00, 12  ; 229 INIT32 in main, SCREEN 10
                 dw      $806F
                 db      $35
                 dw      $0064, $0032, $0503
-                db      $18, $20, 0  ; 230 INIT32 in main, SCREEN 11
+                db      $18, $20, 12  ; 230 INIT32 in main, SCREEN 11
                 dw      $806F
                 db      $35
                 dw      $0064, $0032, $0503
-                db      $08, $20, 0  ; 231 INIT32 in main, SCREEN 12
+                db      $08, $20, 12  ; 231 INIT32 in main, SCREEN 12
                 dw      $8072
                 db      $35
                 dw      $0064, $0032, $0503
