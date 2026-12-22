@@ -1,0 +1,196 @@
+# command: python3 -u probes/bios/biosl_run.py probes/bios/spec/xdrvb.asm --row cf3300   (then --row both)
+# command: python3 probes/bios/biosl_run.py probes/bios/spec/xdrvb.asm --row cf3300
+# describe: cbios-disk-rom-7-102-g8c9e0dd4d
+# machines: National_CF-3300,zerobas_MSX1_EU_DISK
+# roms: basic-reloc.rom=b44c390f cbios_logo_msx1_basic.rom=01d57821 disk.rom=759dd896 sub.rom=f4c1224b zerobas-main-eu.rom=c4ccc72e
+WARNING: Var buf is never used on line 36 of file probes/bios/spec/xdrvb.asm
+WARNING: Var cb is never used on line 24 of file probes/bios/spec/xdrvb.asm
+===== probes/bios/spec/xdrvb.asm cf3300: National_CF-3300 vs zerobas_MSX1_EU_DISK =====
+  VDP R#1 at the dump: ref 224, ours 240
+  ref : jiffy=8101 typed=0 scncnt=03 newkey=ffffffffffffffffffffff hkeyi,htimi=c9c9c9c9c9f7872b78c9
+  ours: jiffy=0f04 typed=0 scncnt=02 newkey=ffffffffffffffffffffff hkeyi,htimi=c9c9c9c9c9f7879977c9
+  CAP ref : 01000000a413742900e5f900020f040102010002700e00ca02030700e5e501000000a413742900e5f900020f040102010002700e00ca02030700e5e501000000a413742900e5f900020f040102010002700e00ca02030700e5e5f95000f9a413742900e5f900020f040102010002700e00ca02030700e5e50c49010001f9ef9500e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e50042003c0044a40000ebfe905a45524f424153200002020100027000a0050c4901000200a40000e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e50242d50e0002d50200e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e50000c4190000c40000e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5023bd50e00ffd50200e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e50000c4190000c40000e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5ff935d030003a40000e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5ff3b5dff00ffa40000e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e500000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000077
+  CAP ours: 00440000a413f1a800e5f900020f040102010002700e00ca02030700e5e500440000a413f1a800e5f900020f040102010002700e00ca02030700e5e500440000a413f1a800e5f900020f040102010002700e00ca02030700e5e5f96a00f9a413a40100e5f900020f040102010002700e00ca02030700e5e5004401f90000a40000e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e50042003c0044a40000ebfe905a45524f424153200002020100027000a0050042003c0200a40000ebfe905a45524f424153200002020100027000a00502420e0e0002a40000e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5004a19190000a40000e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5023b0e0e00ffa40000e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5004a19190000a40000e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e50200020002c902c900e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e50200020002c902c900e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e50042003c0100a40000ebfe905a45524f424153200002020100027000a005
+  DIFF (98 unexcused byte(s)):
+  CAP A001: ref=01 ours=00
+  CAP A002: ref=00 ours=44
+  CAP A007: ref=74 ours=F1
+  CAP A008: ref=29 ours=A8
+  CAP A01F: ref=01 ours=00
+  CAP A020: ref=00 ours=44
+  CAP A025: ref=74 ours=F1
+  CAP A026: ref=29 ours=A8
+  CAP A03D: ref=01 ours=00
+  CAP A03E: ref=00 ours=44
+  CAP A043: ref=74 ours=F1
+  CAP A044: ref=29 ours=A8
+  CAP A05C: ref=50 ours=6A
+  CAP A061: ref=74 ours=A4
+  CAP A062: ref=29 ours=01
+  CAP A079: ref=0C ours=00
+  CAP A07A: ref=49 ours=44
+  CAP A07C: ref=00 ours=F9
+  CAP A07D: ref=01 ours=00
+  CAP A07E: ref=F9 ours=00
+  CAP A07F: ref=EF ours=A4
+  CAP A080: ref=95 ours=00
+  CAP A0B5: ref=0C ours=00
+  CAP A0B6: ref=49 ours=42
+  CAP A0B7: ref=01 ours=00
+  CAP A0B8: ref=00 ours=3C
+  CAP A0BE: ref=E5 ours=EB
+  CAP A0BF: ref=E5 ours=FE
+  CAP A0C0: ref=E5 ours=90
+  CAP A0C1: ref=E5 ours=5A
+  CAP A0C2: ref=E5 ours=45
+  CAP A0C3: ref=E5 ours=52
+  CAP A0C4: ref=E5 ours=4F
+  CAP A0C5: ref=E5 ours=42
+  CAP A0C6: ref=E5 ours=41
+  CAP A0C7: ref=E5 ours=53
+  CAP A0C8: ref=E5 ours=20
+  CAP A0C9: ref=E5 ours=00
+  CAP A0CA: ref=E5 ours=02
+  CAP A0CB: ref=E5 ours=02
+  CAP A0CC: ref=E5 ours=01
+  CAP A0CD: ref=E5 ours=00
+  CAP A0CE: ref=E5 ours=02
+  CAP A0CF: ref=E5 ours=70
+  CAP A0D0: ref=E5 ours=00
+  CAP A0D1: ref=E5 ours=A0
+  CAP A0D2: ref=E5 ours=05
+  CAP A0D5: ref=D5 ours=0E
+  CAP A0D9: ref=D5 ours=A4
+  CAP A0DA: ref=02 ours=00
+  CAP A0F2: ref=00 ours=4A
+  CAP A0F3: ref=C4 ours=19
+  CAP A0F7: ref=C4 ours=A4
+  CAP A111: ref=D5 ours=0E
+  CAP A115: ref=D5 ours=A4
+  CAP A116: ref=02 ours=00
+  CAP A12E: ref=00 ours=4A
+  CAP A12F: ref=C4 ours=19
+  CAP A133: ref=C4 ours=A4
+  CAP A14B: ref=FF ours=02
+  CAP A14C: ref=93 ours=00
+  CAP A14D: ref=5D ours=02
+  CAP A14E: ref=03 ours=00
+  CAP A14F: ref=00 ours=02
+  CAP A150: ref=03 ours=C9
+  CAP A151: ref=A4 ours=02
+  CAP A152: ref=00 ours=C9
+  CAP A169: ref=FF ours=02
+  CAP A16A: ref=3B ours=00
+  CAP A16B: ref=5D ours=02
+  CAP A16C: ref=FF ours=00
+  CAP A16D: ref=00 ours=02
+  CAP A16E: ref=FF ours=C9
+  CAP A16F: ref=A4 ours=02
+  CAP A170: ref=00 ours=C9
+  CAP A188: ref=00 ours=42
+  CAP A18A: ref=00 ours=3C
+  CAP A18B: ref=00 ours=01
+  CAP A18D: ref=00 ours=A4
+  CAP A190: ref=00 ours=EB
+===== biosl: DIVERGENCE =====
+# command: python3 probes/bios/biosl_run.py probes/bios/spec/xdrvb.asm --row both
+# describe: cbios-disk-rom-7-102-g8c9e0dd4d
+# machines: Philips_VG_8020,zerobas_MSX1_EU,Philips_VG_8020_NMS1200,zerobas_MSX1_EU_DISK
+# roms: basic-reloc.rom=b44c390f cbios_logo_msx1_basic.rom=01d57821 disk.rom=759dd896 sub.rom=f4c1224b zerobas-main-eu.rom=c4ccc72e
+WARNING: Var buf is never used on line 36 of file probes/bios/spec/xdrvb.asm
+WARNING: Var cb is never used on line 24 of file probes/bios/spec/xdrvb.asm
+===== probes/bios/spec/xdrvb.asm nodisk: Philips_VG_8020 vs zerobas_MSX1_EU =====
+  VDP R#1 at the dump: ref 224, ours 240
+  ref : jiffy=bd00 typed=0 scncnt=01 newkey=ffffffffffffffffffffff hkeyi,htimi=c9c9c9c9c9c9c9c9c9c9
+  ours: jiffy=8500 typed=0 scncnt=01 newkey=ffffffffffffffffffffff hkeyi,htimi=c9c9c9c9c9c9c9c9c9c9
+  CAP ref : 0000000000000000000000000000000000000000000000000000000000000000
+  CAP ours: 0000000000000000000000000000000000000000000000000000000000000000
+  SAME (0 allowlisted)
+===== probes/bios/spec/xdrvb.asm disk: Philips_VG_8020_NMS1200 vs zerobas_MSX1_EU_DISK =====
+  VDP R#1 at the dump: ref 240, ours 240
+  ref : jiffy=3201 typed=0 scncnt=01 newkey=ffffffffffffffffffffff hkeyi,htimi=c9c9c9c9c9f7811879c9
+  ours: jiffy=0f04 typed=0 scncnt=02 newkey=ffffffffffffffffffffff hkeyi,htimi=c9c9c9c9c9f7879977c9
+  CAP ref : 02200000a413742900e5f900020f040102010002700e00ca02030700e5e502200000a413742900e5f900020f040102010002700e00ca02030700e5e502200000a413742900e5f900020f040102010002700e00ca02030700e5e5f95000f9a413742900e5f900020f040102010002700e00ca02030700e5e50c49010001f9ef9700e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5004200320044a40000ebfe905a45524f424153200002020100027000a0050c4901000200a40000e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e50242d50e0002d50200e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e50000c4190000c40000e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5023bd50e00ffd50200e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e50000c4190000c40000e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5ff935d030003a40000e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5ff3b5dff00ffa40000e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e500000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000077
+  CAP ours: 00440000a413f1a800e5f900020f040102010002700e00ca02030700e5e500440000a413f1a800e5f900020f040102010002700e00ca02030700e5e500440000a413f1a800e5f900020f040102010002700e00ca02030700e5e5f96a00f9a413a40100e5f900020f040102010002700e00ca02030700e5e5004401f90000a40000e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e50042003c0044a40000ebfe905a45524f424153200002020100027000a0050042003c0200a40000ebfe905a45524f424153200002020100027000a00502420e0e0002a40000e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5004a19190000a40000e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5023b0e0e00ffa40000e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5004a19190000a40000e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e50200020002c902c900e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e50200020002c902c900e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e50042003c0100a40000ebfe905a45524f424153200002020100027000a005
+  DIFF (99 unexcused byte(s)):
+  CAP A001: ref=02 ours=00
+  CAP A002: ref=20 ours=44
+  CAP A007: ref=74 ours=F1
+  CAP A008: ref=29 ours=A8
+  CAP A01F: ref=02 ours=00
+  CAP A020: ref=20 ours=44
+  CAP A025: ref=74 ours=F1
+  CAP A026: ref=29 ours=A8
+  CAP A03D: ref=02 ours=00
+  CAP A03E: ref=20 ours=44
+  CAP A043: ref=74 ours=F1
+  CAP A044: ref=29 ours=A8
+  CAP A05C: ref=50 ours=6A
+  CAP A061: ref=74 ours=A4
+  CAP A062: ref=29 ours=01
+  CAP A079: ref=0C ours=00
+  CAP A07A: ref=49 ours=44
+  CAP A07C: ref=00 ours=F9
+  CAP A07D: ref=01 ours=00
+  CAP A07E: ref=F9 ours=00
+  CAP A07F: ref=EF ours=A4
+  CAP A080: ref=97 ours=00
+  CAP A09A: ref=32 ours=3C
+  CAP A0B5: ref=0C ours=00
+  CAP A0B6: ref=49 ours=42
+  CAP A0B7: ref=01 ours=00
+  CAP A0B8: ref=00 ours=3C
+  CAP A0BE: ref=E5 ours=EB
+  CAP A0BF: ref=E5 ours=FE
+  CAP A0C0: ref=E5 ours=90
+  CAP A0C1: ref=E5 ours=5A
+  CAP A0C2: ref=E5 ours=45
+  CAP A0C3: ref=E5 ours=52
+  CAP A0C4: ref=E5 ours=4F
+  CAP A0C5: ref=E5 ours=42
+  CAP A0C6: ref=E5 ours=41
+  CAP A0C7: ref=E5 ours=53
+  CAP A0C8: ref=E5 ours=20
+  CAP A0C9: ref=E5 ours=00
+  CAP A0CA: ref=E5 ours=02
+  CAP A0CB: ref=E5 ours=02
+  CAP A0CC: ref=E5 ours=01
+  CAP A0CD: ref=E5 ours=00
+  CAP A0CE: ref=E5 ours=02
+  CAP A0CF: ref=E5 ours=70
+  CAP A0D0: ref=E5 ours=00
+  CAP A0D1: ref=E5 ours=A0
+  CAP A0D2: ref=E5 ours=05
+  CAP A0D5: ref=D5 ours=0E
+  CAP A0D9: ref=D5 ours=A4
+  CAP A0DA: ref=02 ours=00
+  CAP A0F2: ref=00 ours=4A
+  CAP A0F3: ref=C4 ours=19
+  CAP A0F7: ref=C4 ours=A4
+  CAP A111: ref=D5 ours=0E
+  CAP A115: ref=D5 ours=A4
+  CAP A116: ref=02 ours=00
+  CAP A12E: ref=00 ours=4A
+  CAP A12F: ref=C4 ours=19
+  CAP A133: ref=C4 ours=A4
+  CAP A14B: ref=FF ours=02
+  CAP A14C: ref=93 ours=00
+  CAP A14D: ref=5D ours=02
+  CAP A14E: ref=03 ours=00
+  CAP A14F: ref=00 ours=02
+  CAP A150: ref=03 ours=C9
+  CAP A151: ref=A4 ours=02
+  CAP A152: ref=00 ours=C9
+  CAP A169: ref=FF ours=02
+  CAP A16A: ref=3B ours=00
+  CAP A16B: ref=5D ours=02
+  CAP A16C: ref=FF ours=00
+  CAP A16D: ref=00 ours=02
+  CAP A16E: ref=FF ours=C9
+  CAP A16F: ref=A4 ours=02
+  CAP A170: ref=00 ours=C9
+  CAP A188: ref=00 ours=42
+  CAP A18A: ref=00 ours=3C
+  CAP A18B: ref=00 ours=01
+  CAP A18D: ref=00 ours=A4
+===== biosl: DIVERGENCE =====

@@ -248,3 +248,6 @@
         ([`AE_g2_abort_gate.out`](../../evidence/AE_g2_abort_gate.out)). The text is the same; the MODE is not: the CF-3300 runs MSX-DOS in
         SCREEN 1 width 29 (its Japanese BASIC's start-up mode), zerobas EU in SCREEN 0 width 37 as the VG-8020 --
         regional, so the gate compares text, not trailing blanks.
+      📏 **GAP 5, DRIVE B, 2026-12-22: the direct calls measured** ([`AE_xdrvb.out`](../../evidence/AE_xdrvb.out)): GETDPB and SELDSK agree; DSKIO / DSKCHG
+        on drive B ask for the swap there and not here -> D-DRVBDIRECT (tier 3); a drive past B is refused there -> D-DRVRANGE (tier 6).
+        Left of gap 5: DSKFMT with A = 1.

@@ -17,6 +17,24 @@
     "outs":[
      "eNpz8fdzVTA0M+VydgxQMDA0TTRINrMwMjE1NzROSbNMMjAwMYHxDQww5Y3NjJDkucJcAoIMFYyMTLiCI4MVsjLT0iptTYGGKJRUFqSm2BooFCfnJeeV2BoYK+SllmenVtqmYQUKGUC5TJ2MkszcTNtkS0zIBQBMrDTa"
     ]
+   },
+   {
+    "argv":[
+     "-machine",
+     "National_CF-3300",
+     "-cart",
+     "<MEDIA0>",
+     "-diska",
+     "<MEDIA1>",
+     "-command",
+     "set renderer none; set sound_driver null",
+     "-script",
+     "<SCRIPT0>"
+    ],
+    "key":"f7e7a3f89a6d17715ba5e68b766e4c525d8b6d0821de577dc895cbfc7858b276",
+    "outs":[
+     "eNrVUcFKBDEMvc9X9AM8vKaJ3R7mILtedXFB8DjTadhRHAQHZP7etovsxcOOB8UEGtKX9L2ku/u7W2Ovpdne7A0sqnVsnWcKQBLNJwgKzijVCvIZAGKXc4eSSJK/6tUgGdLwI97IoaJWQ6oPldvLHGACXMyROy7qU68pQDoWIVYmtuIIVclZAzrgzEtl5tp7OS8xDVJmQYm0TnPeANtwimt5XX/iVf1NXtXgZMh/lpfdre51vQyqRfPqPf9D87553O0frCHi5vB0MM+j6tJuLKyZl7c0tDDvcYrT3MKZKX28pKXVb80cMzZeHefxdWxj+HL1G0+938TQfAJm9xKj"
+    ]
    }
   ],
   "Panasonic_FS-A1GT":[
@@ -5545,6 +5563,22 @@
     "outs":[
      "eNpz8fdzVTA0M+VydgxQMDA0TTRINrMwMjE1NzROSbNMMjAwMYHxDQww5Y3NjJDkucJcAoIMFYyMTLiCI4MVsjLT0iptk1IMDBRKKgtSU2wNFIqT85LzSmwNDBXyUsuzUytt07AChQygXKZORklmbqZtsiUm5AIAW/I1Bw=="
     ]
+   },
+   {
+    "argv":[
+     "-machine",
+     "Philips_VG_8020",
+     "-cart",
+     "<MEDIA0>",
+     "-command",
+     "set renderer none; set sound_driver null",
+     "-script",
+     "<SCRIPT0>"
+    ],
+    "key":"263a20facaa4262205d6cd09ac237cc72b4aa5300abcde1219214fff66351fad",
+    "outs":[
+     "eNpz8fdzVTA0M+VydgxQMBgFo2AUDGHAFeYSEGSoYGRkwhUcGayQlZmWVmmblGJgoFBSWZCaYmugUJycl5xXYmtgqJCXWp6dWmmbhhUoZADlMnUySjJzM22TLTEhFwAfztqi"
+    ]
    }
   ],
   "Philips_VG_8020_NMS1200":[
@@ -5708,6 +5742,24 @@
     "key":"a8eba35e66db0688a98bac2bea42a8e8df6f8b781da93f13078310375f4e6df5",
     "outs":[
      "eNpz8fdzVTA0M+VydgxQMDA0TTRINrMwMjE1NzROSbNMMjAwMYHxDQww5Y3NjJDkucJcAoIMFYyMTLiCI4MVsjLT0iptU00NDBRKKgtSU2wNFIqT85LzSmwNjBXyUsuzUytt07AChQygXKZORklmbqZtsiUMpplbGBpamANZXABJ5TRM"
+    ]
+   },
+   {
+    "argv":[
+     "-machine",
+     "Philips_VG_8020_NMS1200",
+     "-cart",
+     "<MEDIA0>",
+     "-diska",
+     "<MEDIA1>",
+     "-command",
+     "set renderer none; set sound_driver null",
+     "-script",
+     "<SCRIPT0>"
+    ],
+    "key":"83435d93f787ee3298f7c76706fea1d53cf348d4f5c1ad01643c175f7dea3e5a",
+    "outs":[
+     "eNrVUrFOxDAM3fsV+QAG27HJZciAOFY4cRISY9rGuoKokKiE+vc4PRAMDFcGELYSx3my3rOT7c31lcNzaS4vdg6IoFpm9IEpAhRR24FAgQEtYs2CAQBdttxDTaTIX9VqFIM0/oi347igqLFofL89zQHYRHtbzJmr+tJqiSCZRYiViVH80hd90QAZ4JOXas9L7em8xNRL7QVqpHWabQKM8RjX8vr2yKv6m7yq0Utvb2bDzqtrfSu9atW8es7/0EJo7ra7W3TE0Ozv9+5hUJ2T/UJ00/xc+gTupRu7cUp2M5bXxzIn/dbcwbDh7DANT0Pq4odr2CBugp2aN/sIEkU="
     ]
    }
   ],
