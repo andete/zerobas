@@ -502,6 +502,7 @@ def run(machine: str, rom: str, st: dict, td: str, disk: bool = False, cpuinfo: 
     def launch():
         subprocess.run(omsx_preflight.guarded(cmd), stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
                        timeout=600)
+        drop_unfinished_capture(machine, out)
         return "ok"
     # A reference machine's dump of the rung is a constant of the reference: served from the reference store, or
     # from tests/recorded/ in a recorded run (probe_refcache.cached_run). A zerobas machine is always booted.
@@ -521,6 +522,19 @@ def run(machine: str, rom: str, st: dict, td: str, disk: bool = False, cpuinfo: 
         else:
             got["PRN"] = open(prn, "rb").read().hex()
     return got
+
+
+def drop_unfinished_capture(machine: str, out: str) -> None:
+    """A reference machine whose probe never set DONE may have crashed, and a crash can copy ROM into the capture:
+    clean-room, those bytes are never read, so the CAP line goes before anything stores or prints the dump."""
+    if machine.startswith("zerobas_") or not os.path.exists(out):
+        return
+    with open(out) as fh:
+        lines = fh.readlines()
+    if "DONE 165\n" in lines:
+        return
+    with open(out, "w") as fh:
+        fh.writelines(ln for ln in lines if not ln.startswith("CAP "))
 
 
 def diff(label: str, a: bytes, b: bytes, base: int) -> list[str]:
@@ -586,7 +600,7 @@ def one(rung: str, rows: str) -> int:
                 rc = max(rc, 2)
                 # the side that DID finish still prints its capture: D-MSX1ON2 compares an MSX2 reference's
                 # reading against the VG-8020's even where C-BIOS's MSX2 build has no disk ROM to finish with
-                if not (ref and zb):
+                if not (ref and zb and "CAP" in ref and "CAP" in zb):
                     for n, g in (("ref ", ref), ("ours", zb)):
                         if g and g.get("DONE") == "165" and g.get("CAP"):
                             print(f"  CAP {n}: {g['CAP']}")

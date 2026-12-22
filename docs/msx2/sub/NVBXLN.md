@@ -12,9 +12,9 @@ SPDX-License-Identifier: BSD-2-Clause
 
 `NVBXLN` draws the outline of a rectangle from the point (BC, DE) to the point (GXPOS, GYPOS) in
 ATRBYT, combined with what is there by the logical operation in LOGOPR. It is one of the three
-entries in this area the handbook publishes. Unpublished: the modes it works in, whether it draws
-with the VDP's LINE / LMMV commands, how the corners are drawn (which an EOR shows), clipping, the
-active page, and what it leaves in the cursor cells.
+entries in this area the handbook publishes. It clips both corners to the screen and draws each side as a
+[DOGRPH](DOGRPH.md) line on the active page, so that no pixel is drawn twice, unless the box is two pixels high; a box
+one pixel wide or high is a single line.
 
 ## The specification
 
@@ -26,15 +26,15 @@ active page, and what it leaves in the cursor cells.
   SCREEN 5 open, BL-01].
 - Called through EXTROM, IX = $00C9 [P TH A1 SUB-ROM, preamble]. EXTROM keeps IY and the alternate
   registers [P TH A1 MAIN-ROM: EXTROM]; "all" therefore means AF, BC, DE, HL (IX by the convention).
-- The modes: SCREEN 5-8 [A] (the VDP commands are guaranteed only there, [P TH 4 §6.2]); SCREEN 2-4
-  unpublished [A].
+- The modes: SCREEN 5-8 (the VDP commands are guaranteed only there, [P TH 4 §6.2]); in SCREEN 2-4 it sends LINE
+  commands all the same [M B 27-29].
 - LOGOPR's encoding: the table 4.6 code [P TH 4 §6.3 for the codes; that LOGOPR holds them A].
 - The method [M xsubbox2 cases 0-6, port log; SCREEN 8]: four LINE commands, each preceded by a wait for S#2 CE
   (see Measured); the command registers R#36-R#46 written through R#17 / port $9B [the command P TH 4 §6.5.9]. A wait
   for CE after the last command is not in the log; S#2 on return is unmeasured (BL-10).
-- The Y coordinates: on the active page (ACPAGE x 256 added) or absolute VDP Y [A]; clipping of
-  points off the screen [A].
-- The cells: GRPACX / GRPACY kept, GXPOS / GYPOS changed (see Measured) [M xsubbox2 cases 0-6]; CLOC / CMASK [A].
+- The Y coordinates are on the active page: ACPAGE x 256 is added [M B 17-19]. Points off the screen are clipped to
+  its edge as [SCALXY](SCALXY.md) does [M B 11-15].
+- The cells: GRPACX / GRPACY kept, GXPOS / GYPOS changed (see Measured) [M xsubbox2 cases 0-6]; CLOC / CMASK kept [M B 0-29].
 
 **Measured** [M] (the same on all three references; SCREEN 8, the window X 8-23 x Y 9-16 read back; every OUT to
 $99 / $9B logged in xsubbox2):
@@ -50,23 +50,35 @@ $99 / $9B logged in xsubbox2):
 - **The colour is ATRBYT at $F3F2**, not the handbook's $F3F3: with $F3F2 $05 and $F3F3 $0A every drawn pixel is $05
   [M xsubbox case 0]; CLR = $05 in every LINE [M xsubbox2 cases 0-6].
 - **LOGOPR** goes into R#46's low nibble: CMD = $70 OR LOGOPR, for LOGOPR 0, 2 (OR: $0D over $08), 3 (XOR) and 8 (TIMP:
-  $05 over $0C) [M xsubbox2 cases 0, 4-6; xsubbox case 5]. Codes 1, 4-7, 9-15 are not measured (BL-04).
+  $05 over $0C) [M xsubbox2 cases 0, 4-6; xsubbox case 5]. 4, 5, 13 and $1B (as $B) go the same way [M B 23-26].
 - **After.** GRPACX / GRPACY kept (markers 77 / 33 and 44 / 55) [M xsubbox2 cases 0-6]. GXPOS / GYPOS = (min X,
   max Y - 1), which is the last LINE's end point: (10, 14) for the box (10, 10)-(20, 15), (12, 13) for (12, 11)-(19, 14),
-  whatever the corner order [M xsubbox cases 0, 1; xsubbox2 cases 0-3]. On every case measured the two readings
-  coincide; a box less than 3 high separates them (BL-16). R#36-R#45 hold the last LINE's registers with DY advanced
+  whatever the corner order [M xsubbox cases 0, 1; xsubbox2 cases 0-3]. For a box two high that is the
+  row min Y, above the line's start: the two readings differ there and "(min X, max Y - 1)" holds [M B 0, 9]. R#36-R#45 hold the last LINE's registers with DY advanced
   past its end [M xsubbox case 0]. **A = the last command byte written, $70 OR LOGOPR** ($70, $72, $73, $78) [M xsubbox
   cases 0, 5; xsubbox2 cases 4-6]; F follows it ($20, $24, $20, $2C) and is not a defined output [A].
 
+`B n` = [xsubbox3.asm](../../../probes/bios/spec/xsubbox3.asm) case n, the commands sent, the same on all three references
+([evidence/AE_xsubbox3_msx2_decoded.out](../../../evidence/AE_xsubbox3_msx2_decoded.out)):
+- **Clipping.** (-5, 10)-(300, 250) draws (0, 10)-(255, 211) in SCREEN 5, and (-5, 10)-(600, 250) goes to X 511 in
+  SCREEN 6; Y -5 becomes 0 [M B 11-13, 15]. A box wholly outside becomes the one pixel (255, 211) [M B 14].
+- **One pixel wide or high: a single LINE** [M B 3-6, 8, 14]; the point is a LINE with NX 0. GXPOS then holds the larger
+  X, and GYPOS keeps its (clipped) value [M B 3-6].
+- **Two high:** the sides, from min Y + 1 to max Y - 1, run over both rows again, so the four corner pixels are drawn
+  twice, which an XOR shows [M B 0, 9]. Three high: each side is one pixel (NX 0) [M B 1].
+- **The colour** goes to the VDP as the whole byte in every mode: $07 in SCREEN 6, $1B in SCREEN 7, $C3 in SCREEN 8
+  [M B 20-22].
+- **SCREEN 2-4.** The corners are scaled to the multicolour grid (a quarter), and each line's ends are scaled once more:
+  (10, 10)-(40, 30) becomes the box (2, 2)-(10, 7) and draws LINEs on (0, 0)-(2, 1); GXPOS / GYPOS = (2, 6)
+  [M B 27-29].
+- Called through EXTROM with interrupts off, it returns with them on [M B 0-29].
+
 ## Differences from the reference
 
-C-BIOS's MSX2 / MSX2+ builds (the subject), measured on the same cases:
-- With the corners given as (min X, min Y)-(max X, max Y) the pixels are the reference's (four LINEs, but drawn from
-  the minimum corner and with the sides running the full height), so under XOR the four corners are drawn twice and
-  read back as the preset [[evidence/AE_xsubbox_msx2.out](../../../evidence/AE_xsubbox_msx2.out) case 0, 5; [evidence/AE_xsubbox2_msx2.out](../../../evidence/AE_xsubbox2_msx2.out) cases 2, 4].
-- With any other corner order the figure is wrong: the sides run past the box (pixels at Y 9 and 16) and a horizontal
-  edge continues past max X -- C-BIOS writes a negative NX ($FFF6) instead of sorting [[evidence/AE_xsubbox_msx2.out](../../../evidence/AE_xsubbox_msx2.out) case 1; [evidence/AE_xsubbox2_msx2.out](../../../evidence/AE_xsubbox2_msx2.out) cases 0, 1, 3].
-- GXPOS / GYPOS are left at the end point, not (min X, max Y - 1) [[evidence/AE_xsubbox_msx2.out](../../../evidence/AE_xsubbox_msx2.out); [evidence/AE_xsubbox2_msx2.out](../../../evidence/AE_xsubbox2_msx2.out)].
+None measured: C-BIOS's MSX2 / MSX2+ builds (the subject, cbios/src/sub.asm) send the same commands and leave the same
+cells in all 30 cases of xsubbox3 on all three rows
+([evidence/AE_xsubbox3_msx2.out](../../../evidence/AE_xsubbox3_msx2.out); gated by `make msx2stage-acceptance`), and its
+NVBXLN cases in xsubbox and xsubbox2 agree too.
 
 ## On the turbo R
 
@@ -80,13 +92,8 @@ Every case runs on all three references; each machine's result is recorded on it
 
 | case | inputs | state | what it separates | HB-F900 | NMS 8250 | FS-A1WSX |
 |---|---|---|---|---|---|---|
-| BL-01 | (10, 10)-(40, 30) | SCREEN 5, ATRBYT ($F3F2) 9, the byte at $F3F3 4 | the colour cell: $F3F2 vs the handbook's $F3F3 (SCREEN 8 settled: $F3F2, [M xsubbox case 0]) | — | — | — |
-| BL-02 | (40, 30)-(10, 10); (40, 10)-(10, 30) | SCREEN 5 | corner order: the same box from any two opposite corners | S8: same box, 4 orders | S8: same box, 4 orders | S8: same box, 4 orders |
-| BL-03 | (10, 10)-(40, 30) | LOGOPR 3 (EOR) over a filled area whose preset XOR ATRBYT differs from the byte at $F3F3; [SN] port log | each corner drawn once vs twice, and the commands issued | S8: 4 LINEs, once [M xsubbox2 4] | S8: 4 LINEs, once | S8: 4 LINEs, once |
 | BL-04 | (10, 10)-(40, 30) | [LG] (ATRBYT 0 and 13 for the T-form; the undefined 5 and 13) | LOGOPR applied; T-forms; undefined codes passed, masked or refused; A out ($70 OR LOGOPR for 0, 2, 3, 8 measured) | S8: 0, 2, 3, 8 | S8: 0, 2, 3, 8 | S8: 0, 2, 3, 8 |
-| BL-05 | (10, 10)-(10, 30); (10, 10)-(40, 10); (10, 10)-(10, 10) | SCREEN 5, LOGOPR 3 over a fill; [SN] port log | degenerate boxes: a line or a point drawn once or twice (EOR parity plus the command count) | — | — | — |
 | BL-06 | (-5, 10)-(300, 250) | SCREEN 5, 6; [LN] | clipping: to 255 / 511 and 211 / 191, or wrapped into VRAM | — | — | — |
-| BL-07 | (10, 10)-(40, 30) | [PG] | the page drawn on (ACPAGE vs DPPAGE vs 0) | — | — | — |
 | BL-08 | (10, 10)-(40, 30) | SCREEN 6 (ATRBYT 7), 7, 8 (ATRBYT $C3) | the colour width per mode | — | — | — |
 | BL-09 | the same | a long LMMV running at entry; R#45 DIX / DIY / MXD garbage | waits for CE; ARG rewritten | — | — | — |
 | BL-10 | the same | [SN] | S#2 on return (returns before the last command ends); R#36-R#46 residue (measured S8: the last LINE, DY advanced) | — | — | — |
@@ -95,7 +102,6 @@ Every case runs on all three references; each machine's result is recorded on it
 | BL-13 | (10, 10)-(40, 30) | SCRMOD 2, 3, 4 with [MD] | drawing in the MSX1-shaped modes vs nothing | — | — | — |
 | BL-14 | the same | SCRMOD 10-12 (FS-A1WSX) | the YJK modes | n/a | n/a | — |
 | BL-15 | (10, 10)-(40, 30) | SCREEN 2 / 4 with R#25 CMD set and clear | boxes outside 5-8 on the V9958 -- per machine (on the V9938 there is no R#25: the MSX2 rows are the baseline) | — | — | — |
-| BL-16 | (10, 10)-(20, 11); (10, 10)-(20, 12); (10, 10)-(10, 10) | SCREEN 8, GXPOS / GYPOS read after; port log | GXPOS / GYPOS after: "(min X, max Y - 1)" vs "the last LINE's end" (they coincide on every box 3 or more high); the side LINEs' NX when height - 2 is 0 or negative | — | — | — |
 
 ## Related pages
 
@@ -104,4 +110,4 @@ Every case runs on all three references; each machine's result is recorded on it
 
 ## Tests that cover it
 
-None yet.
+`make msx2stage-acceptance` (xsubbox, xsubbox2, xsubbox3).

@@ -7,7 +7,7 @@
       📏 **The open list is the gate's pin** (tests/msx2stage-pin.txt): every DIFFERS / OURS-NO-READING row. The way:
         edit cbios/src, `make machines`, `make msx2stage-acceptance ONLY=<probe>`, move the rows that turn SAME into
         the pin (`--update`), commit; offer a fix to C-BIOS when it is SAME on all three references. The C-BIOS
-        session has the list with a HOLD on it: do not let it start on them first. The wrong results, each on its docs/msx2 page's "Differences": NVBXLN's figure, BLTMV's last dot, GRPPRT's CR and wrap, CLS's
+        session has the list with a HOLD on it: do not let it start on them first. The wrong results, each on its docs/msx2 page's "Differences": NVBXFL's commands, BLTMV's last dot, GRPPRT's CR and wrap, CLS's
       fill bytes, CHGCLR's masks, WRTVDP's R#9 and R#25-27 copies, SETPAG's R#6, SCREEN 2 as multicolour (SETC /
       RIGHTC / LEFTC / TDOWNC), the sub-ROM NRDVRM / NWRVRM page rule in SCREEN 0-4, interrupts after CHGMOD
       / INIT* / CLS.
@@ -29,3 +29,12 @@
         on another one; now MODE = (MODE AND $0C) OR the block. New probe xclk2 records relations instead of the time
         of day, so it can gate: SAME on all three rows, 102 cases
         ([evidence/AE_xclk2_msx2.out](../../evidence/AE_xclk2_msx2.out)); with the old code it differs.
+      ✅ NVBXLN (2026-12-22): draws over DOGRPH, corners clipped and sorted; new probe xsubbox3 logs the commands of 30 cases,
+        SAME on all three rows ([evidence/AE_xsubbox3_msx2.out](../../evidence/AE_xsubbox3_msx2.out)).
+      NVBXFL is next to it and still differs: the references send the LMMV's start corner unsorted with ARG saying the
+        direction, then more register writes that differ between the V9938 and V9958 machines, and scale in SCREEN 2-4.
+        ⚠️ With corners off the screen in SCREEN 5 the call did not come back on the FS-A1WSX and memory was overwritten:
+        leave those cases out, or log to VRAM only.
+      ⚠️ A probe that crashes a reference can leave copied ROM in its capture. biosl_run now drops the CAP line of a
+        reference run that never set DONE, before it is stored or printed; msx2stage-acceptance runs xrdres on the
+        MSX2+ row only, as its header asks, and its two MSX2 records are gone from tests/recorded/biosl_run.json.

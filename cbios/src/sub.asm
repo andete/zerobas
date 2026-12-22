@@ -1124,77 +1124,59 @@ scan_mc_bits:
 
 ;-------------------------------------
 ; $00C9 NVBXLN
-; Function : Draws an open rectangle.
-; Input    : BC = start x
-;            DE = start y
-;            GXPOS = end x (inclusive)
-;            GYPOS = end y (inclusive)
-;            ATRBYT = attribute
-;            LOGOPR = logic operation
-; Changes  : all
-; Notes    : use only in SCREEN 5-8
+; Function : Draws the outline of a rectangle
+; Input    : BC, DE         - X and Y of one corner
+;            GXPOS, GYPOS   - X and Y of the opposite one
+;            ATRBYT, LOGOPR - colour and logical operation
+; Output   : GXPOS, GYPOS   - the end of the last line drawn
+; Registers: AF, BC, DE, HL
+; Remark   : Both corners are clipped as SCALXY does and are part of the
+;            figure. Each side is a DOGRPH line and no pixel is drawn twice,
+;            unless the rectangle is two pixels high.
 nvbxln:
-                ld      a,(ACPAGE)
-                ld      d,a
+                call    scalxy_sub
+                push    bc
                 push    de
-
-                ; (BC,DE)-(GXPOS,DE)
-
-                ld      (DX),bc
-                ld      (DY),de
-
+                ld      bc,(GXPOS)
+                ld      de,(GYPOS)
+                call    scalxy_sub
+                ld      (GXPOS),bc
+                ld      (GYPOS),de
+                pop     de
+                pop     bc
                 ld      hl,(GXPOS)
                 and     a
                 sbc     hl,bc
-                ld      (NX),hl
-
-                ld      hl,$0000
-                ld      (NY),hl
-
-                xor     a
-                ld      (ARG_),a
-                ld      a,(ATRBYT)
-                ld      (CDUMMY),a
-
-                call    exec_line
-
-                ;  (BC,GYPOS)-(GXPOS,GYPOS)
-
-                ld      hl,(GYPOS)
-                ld      a,(ACPAGE)
-                ld      h,a
-                ld      (DY),hl
-                call    exec_line
-
-                ;  (BC,DE)-(BC,GYPOS)
-
-                pop     de
-                ld      (DY),de
-
-                ld      a,1
-                ld      (ARG_),a
-
-                ld      a,(GYPOS)
-                sub     e
-                ld      (NX),a
-                call    exec_line
-
-                ;  (GXPOS,DE)-(GSPOS,GYPOS)
-
+                jp      z,dogrph        ; one pixel wide: a line
+                jr      nc,nvbxln_y
                 ld      hl,(GXPOS)
-                ld      (DX),hl
-                call    exec_line
-                ret
-
-exec_line:
-                call    exec_cmd
-
-                ld      a,(LOGOPR)
-                and     $0f
-                or      $70             ; LINE
-                out     (c),a
-                ei
-                ret
+                ld      (GXPOS),bc
+                ld      b,h
+                ld      c,l
+nvbxln_y:                               ; BC = the left side, GXPOS the right
+                ld      hl,GYPOS
+                ld      a,(hl)
+                cp      e
+                jp      z,dogrph        ; one pixel high: a line
+                jr      nc,nvbxln_draw
+                ld      (hl),e
+                ld      e,a
+nvbxln_draw:                            ; DE = the top, GYPOS the bottom
+                ld      hl,(GYPOS)
+                ex      de,hl
+                call    dogrph          ; the bottom
+                ex      de,hl
+                ld      (GYPOS),de
+                call    dogrph          ; the top
+                inc     e
+                dec     l
+                ld      (GYPOS),hl
+                push    bc
+                ld      bc,(GXPOS)
+                call    dogrph          ; the right side, between the two
+                pop     bc
+                ld      (GXPOS),bc
+                jp      dogrph          ; the left side
 
 ;-------------------------------------
 ; $00CD NVBXFL

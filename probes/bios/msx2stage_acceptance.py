@@ -42,6 +42,8 @@ PIN = os.path.join(REPO, "tests", "msx2stage-pin.txt")
 ROWS = ("msx2eu", "msx2jp", "msx2p")
 # probes that need a harness of their own around biosl_run (a prepared disk image), so they are run by it
 OWN_HARNESS = {"xsubbltd": "needs the disk image evidence/xsubbltd.py builds"}
+# probes that call entries only some rows' machines have: elsewhere nothing says what the address runs
+ONLY_ROWS = {"xrdres": ("msx2p",)}
 STATES = ("SAME", "DIFFERS", "OURS-NO-READING", "REF-NO-READING")
 # probes whose differing-byte count changes from run to run on an unchanged ROM: pinned by state only
 VOLATILE = {
@@ -91,7 +93,7 @@ def run(probe: str) -> tuple[str, dict[str, str], str]:
     env.setdefault("ZEROBAS_RECORDED", "replay")
     env.setdefault("ZEROBAS_REFCACHE", "refs")
     p = subprocess.run([sys.executable, "-u", os.path.join(REPO, "probes", "bios", "biosl_run.py"),
-                        f"probes/bios/spec/{probe}.asm", "--row", "msx2all"],
+                        f"probes/bios/spec/{probe}.asm", "--row", ONLY_ROWS.get(probe, ("msx2all",))[0]],
                        cwd=REPO, env=env, capture_output=True, text=True, timeout=900)
     return probe, verdicts(p.stdout + p.stderr), p.stdout + p.stderr
 
@@ -157,7 +159,7 @@ def main() -> int:
     faults = []
     with concurrent.futures.ThreadPoolExecutor(max_workers=a.jobs) as pool:
         for probe, v, out in pool.map(run, todo):
-            for row in ROWS:
+            for row in ONLY_ROWS.get(probe, ROWS):
                 if row in v:
                     got[(probe, row)] = v[row]
                 else:
