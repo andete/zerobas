@@ -392,7 +392,6 @@ MODEL_MSX:      equ     MODEL_SUBROM
 
 ; $0185 SDFSCR Restore screen parameters from RTC
                 ds      $0185 - $,$C9
-                ei
                 jp      sdfscr
 
 ; $0189 SETSCR Restore screen parameters from RTC and print welcome message
@@ -2759,50 +2758,169 @@ beep_chord_regs:
 
 ;-------------------------------------
 ; $0181 PROMPT
-; Function:  Shows prompt (normally "Ok")
-; Registers: All
-; NOTE: this implementation is still a stub!
+; Function:  Prints the prompt that SET PROMPT stored in the clock chip (block
+;            3: the ID 2, then up to 6 characters, low nibble first), or "Ok";
+;            then a new line
+; Registers: All but IY; interrupts are on afterwards
 prompt:
-                push    hl
-                push    af
-                ld      hl,prompt_text
-                call    print_debug
-                pop     af
-                pop     hl
+                ld      c,$30
+                call    redclk
+                cp      2
+                ld      hl,prompt_ok
+                jr      nz,print_line
+                ld      b,6
+prompt_lp:
+                inc     c
+                call    redclk
+                ld      l,a
+                inc     c
+                call    redclk
+                rlca
+                rlca
+                rlca
+                rlca
+                or      l
+                jr      z,prompt_end
+                call    chput_main
+                djnz    prompt_lp
+prompt_end:
+                ld      hl,prompt_none
+; Prints the string at HL, up to a 0 or two spaces, and a new line.
+print_line:
+                ld      a,(hl)
+                or      a
+                jr      z,print_line_end
+                inc     hl
+                cp      $20
+                jr      nz,print_line_chr
+                cp      (hl)
+                jr      z,print_line_end
+print_line_chr:
+                call    chput_main
+                jr      print_line
+print_line_end:
+                ld      a,$0D
+                call    chput_main
+                ld      a,$0A
+                call    chput_main
+                ei
                 ret
-prompt_text:    db      "PROMPT",0
+prompt_ok:      db      "Ok"
+prompt_none:    db      0
+
+; CHPUT in the main ROM. Registers: AF
+chput_main:
+                push    ix
+                push    iy
+                ld      ix,$00A2
+                ld      iy,(EXPTBL - 1)
+                call    calslt
+                pop     iy
+                pop     ix
+                ret
 
 ;-------------------------------------
 ; $0185 SDFSCR
-; Function:  Recovers screen-parameters from RTC.
-; Input:     F = NC when called from MSX-DOS
-;                 C to display function keys
-; Registers: All
-; NOTE: this implementation is still a stub!
+; Function:  Applies the clock chip's settings (block 2, whatever its ID):
+;            screen mode, interlace, width, colours, key click, printer type
+;            and cassette speed. The function key line is off afterwards.
+; Registers: All but IY; interrupts are on after a switch to 80 columns and
+;            otherwise as they were
 sdfscr:
-                push    hl
+                ld      c,$29           ; the switches
+                call    redclk
+                ld      b,a
+                and     2
+                neg
+                sbc     a,a             ; $FF if the bit is set
+                ld      (CLIKSW),a
+                ld      a,b
+                and     4
+                neg
+                sbc     a,a
+                ld      (NTMSXP),a
+                ld      hl,CS120
+                bit     3,b
+                jr      z,sdfscr_tape
+                ld      hl,CS240        ; 2400 baud
+sdfscr_tape:
+                ld      de,LOW_
+                ld      bc,5
+                ldir
+                xor     a
+                ld      (CNSDFG),a
+                ld      hl,FORCLR       ; then BAKCLR and BDRCLR
+                ld      bc,$0326
+sdfscr_colours:
+                call    redclk
+                ld      (hl),a
+                inc     hl
+                inc     c
+                djnz    sdfscr_colours
+                ld      c,$24           ; the width, low nibble first
+                call    redclk
+                ld      e,a
+                inc     c
+                call    redclk
+                rlca
+                rlca
+                rlca
+                rlca
+                or      e
+                ld      e,a
+                ld      c,$23
+                call    redclk
+                ld      hl,RG8SAV+9-8
+                res     3,(hl)
+                bit     1,a
+                jr      z,sdfscr_mode
+                set     3,(hl)          ; interlace
+sdfscr_mode:
+                ld      d,a
+                ld      a,e             ; CLMLST: the last multiple of 14 in the
+sdfscr_columns: sub     14              ; width, less 14
+                jr      nc,sdfscr_columns
+                add     a,14            ; the width modulo 14
+                cpl
+                add     a,e             ; width - modulo - 1
+                sub     13
+                ld      (CLMLST),a
+                ld      a,e
+                bit     0,d
+                jr      nz,sdfscr_screen1
+                ld      (LINL40),a
+                ld      hl,RG0SAV
+                ld      a,(hl)
                 push    af
-                ld      hl,sdfscr_text
-                call    print_debug
+                call    $00D5           ; INITXT
                 pop     af
-                pop     hl
+                cpl
+                ld      hl,RG0SAV
+                and     (hl)
+                and     4
+                ret     z
+                ei                      ; now 80 columns, and it was not before
                 ret
-sdfscr_text:    db      "SDFSCR",0
+sdfscr_screen1:
+                ld      (LINL32),a
+                jp      $00D9           ; INIT32
 
 ;-------------------------------------
 ; $0189 SETSCR
-; Function:  Recovers screen parameters from RTC and display welcome message
-; Registers: All
-; NOTE: this implementation is still a stub!
+; Function:  SDFSCR, then the function key line if the settings have it on, and
+;            the version
+; Registers: All but IY; interrupts are on afterwards
 setscr:
-                push    hl
-                push    af
+                call    sdfscr
+                ld      c,$29
+                call    redclk
+                rra
+                call    c,dspfnk
                 ld      hl,setscr_text
-                call    print_debug
-                pop     af
-                pop     hl
-                ret
-setscr_text:    db      "SETSCR",0
+                jp      print_line
+setscr_text:
+                include "../derived/asm/version.asm"
+                db      0
 
 ;
 ; internal, wait for VDP command to end and execute the next one

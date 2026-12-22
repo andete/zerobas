@@ -66,8 +66,11 @@ Case numbers `[M xsubset n]` are the probe's case table.
 
 ## Differences from the reference
 
-C-BIOS's MSX2 / MSX2+ builds (the subject): **SETSCR is a no-op** — no settings applied, no banner, no key line;
-registers returned as entered, interrupts on ([evidence/AE_xsubset_msx2.out](../../../evidence/AE_xsubset_msx2.out)).
+C-BIOS's MSX2 / MSX2+ builds (the subject) apply the settings, print a banner and draw the key line as specified, on all three rows
+([evidence/AE_xsubset_c.out](../../../evidence/AE_xsubset_c.out)). What differs:
+- the banner is C-BIOS's own, "C-BIOS 0.35". It is shorter, so it does not wrap in an 18-column window [M xsubset 14];
+- the key line is drawn once, before the banner; its work area $FC18-$FC3E is not used;
+- the leftover values in the registers.
 
 ## On the turbo R
 

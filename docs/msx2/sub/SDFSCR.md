@@ -108,10 +108,10 @@ values at start-up, but does not apply the settings yet.
 
 ## Differences from the reference
 
-C-BIOS's MSX2 / MSX2+ builds (the subject): **SDFSCR is a no-op** — nothing applied (mode, width, colours, CLIKSW,
-CNSDFG, cursor, the printer and cassette cells all left as the probe set them), registers returned as entered,
-interrupts on in every case.
-([evidence/AE_xsubscr_msx2.out](../../../evidence/AE_xsubscr_msx2.out)).
+C-BIOS's MSX2 / MSX2+ builds (the subject) agree in every case of xsubscr and xsubsc2 on all three rows: the settings applied, the
+cursor, CNSDFG, CLMLST, the VDP registers and the interrupt state ([evidence/AE_xsubscr_c.out](../../../evidence/AE_xsubscr_c.out),
+[evidence/AE_xsubsc2_c.out](../../../evidence/AE_xsubsc2_c.out)). The leftover values in AF, BC, DE, HL and IX differ, and so does what lies
+behind the name table's 960 bytes of a text screen.
 
 ## On the turbo R
 

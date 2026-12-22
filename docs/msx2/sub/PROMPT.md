@@ -59,9 +59,8 @@ Case numbers `[M xsubpmt n]` are the probe's case table. All three references ga
 
 ## Differences from the reference
 
-C-BIOS's MSX2 / MSX2+ builds (the subject): **PROMPT is a no-op** — nothing printed (no CHPUT call, cursor not
-moved), registers returned as entered, the clock chip's MODE left as it was ($8 stays $8)
-([evidence/AE_xsubpmt_msx2.out](../../../evidence/AE_xsubpmt_msx2.out)).
+C-BIOS's MSX2 / MSX2+ builds (the subject) agree in every case of xsubpmt on all three rows, but for the leftover values in the
+registers ([evidence/AE_xsubpmt_c.out](../../../evidence/AE_xsubpmt_c.out)).
 
 ## On the turbo R
 

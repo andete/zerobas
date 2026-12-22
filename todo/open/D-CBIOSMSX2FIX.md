@@ -112,9 +112,13 @@
       ✅ BEEP and the clock chip's defaults (2026-12-22): start-up writes the region's settings to the clock chip when they are not
         valid, as measured on all three references ([evidence/AE_xclkboot_msx2.out](../../evidence/AE_xclkboot_msx2.out)); BEEP plays
         the sound SET BEEP stored, from both ROMs, with the same PSG writes. New probe xbeepq, SAME on all three rows.
-        Still to do: apply the settings at start-up (with SDFSCR / SETSCR), PROMPT.
       ✅ The MSX1 ROM holds MSX1 code only (2026-12-22): VDPSTA, CHKNEW and the 128 KB VRAM calls were in it, reached by nothing;
         164 bytes are free below $0B18 now, 8 before. `make basic-reloc` checks it (tools/check_cbios_dead.py).
+      ✅ PROMPT, SDFSCR and SETSCR (2026-12-22), no-ops before: the settings, the prompt and the interrupt state match all three
+        references in every case ([evidence/AE_xsubscr_c.out](../../evidence/AE_xsubscr_c.out),
+        [evidence/AE_xsubpmt_c.out](../../evidence/AE_xsubpmt_c.out)). The start-up also sets VDP registers 20-22 (colour burst): a
+        `ret` in front of that code had kept it from running.
+        Still to do: apply the settings at start-up.
       Seen on the way:
       - xsubsc2's differing-byte count moves by up to 12 between runs of one build: its records hold clock-chip memory
         that earlier runs leave behind. The probe should set it first.

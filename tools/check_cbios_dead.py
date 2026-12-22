@@ -96,12 +96,19 @@ def main():
         if i + 1 < len(blocks) and not (body and re.match(JUMP, body[-1], re.I)):
             todo.append(i + 1)
     dead = [b for i, b in enumerate(blocks) if i not in live and b[3]]
+    # inside a live part: an instruction right after an unconditional jump, unless that jump is at a fixed address
+    code = r"(?!(db|dw|ds|org|equ|include|incbin|macro|endm)\b|merged_basic_)[a-z]+\b"
+    after = [(b, x) for i, b in enumerate(blocks) if i in live
+             for pin, last, x in zip([""] + b[3], b[3], b[3][1:])
+             if re.match(JUMP, last, re.I) and re.match(code, x, re.I) and not re.match(r"ds\s+\$", pin, re.I)]
+    for b, x in after:
+        print(f"DEAD: cbios/src/{b[1]}:{b[2]} {b[0]}: `{x}` follows an unconditional jump in {variant}")
     for name, f, n, body in dead:
         print(f"DEAD: cbios/src/{f}:{n} {name} ({len(body)} lines): nothing reaches it in {variant}")
-    print(f"check_cbios_dead: {variant}: {len(blocks)} parts, {len(dead)} dead")
+    print(f"check_cbios_dead: {variant}: {len(blocks)} parts, {len(dead) + len(after)} dead")
     if len(blocks) < 500 or len(live) < 400:
         sys.exit("check_cbios_dead: too few parts read: the source was not followed")
-    sys.exit(1 if dead else 0)
+    sys.exit(1 if dead or after else 0)
 
 
 main()

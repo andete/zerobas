@@ -116,10 +116,10 @@ INSLNO, PUTVRM, KYKLOK, PUTCHR); the 20 BASIC internals and RESVI are missing to
 | $0171 | VPOKE | sub | MSX2 | missing | MAP only | — BASIC statement internal, not a BIOS call | HL = BASIC text pointer |
 | $0175 | VPEEK | sub | MSX2 | missing | MAP only | — BASIC statement internal, not a BIOS call | HL = BASIC text pointer |
 | $0179 | SETS | sub | MSX2 | missing | MAP only | — BASIC statement internal, not a BIOS call | HL = BASIC text pointer |
-| $017D | BEEP | sub | MSX2 | stub | TH App. 1 | [sub/BEEP.md](sub/BEEP.md) | the main ROM's BEEP ($00C0) is marked "always calls the sub-ROM" (TH App. 1); that it calls this entry is unmeasured |
-| $0181 | PROMPT | sub | MSX2 | stub | TH App. 1 | [sub/PROMPT.md](sub/PROMPT.md) |  |
-| $0185 | SDFSCR | sub | MSX2 | stub | MAP only | [sub/SDFSCR.md](sub/SDFSCR.md) |  |
-| $0189 | SETSCR | sub | MSX2 | stub | MAP only | [sub/SETSCR.md](sub/SETSCR.md) |  |
+| $017D | BEEP | sub | MSX2 | implemented | TH App. 1 | [sub/BEEP.md](sub/BEEP.md) | the main ROM's BEEP ($00C0) is marked "always calls the sub-ROM" (TH App. 1); that it calls this entry is unmeasured |
+| $0181 | PROMPT | sub | MSX2 | implemented | TH App. 1 | [sub/PROMPT.md](sub/PROMPT.md) |  |
+| $0185 | SDFSCR | sub | MSX2 | implemented | MAP only | [sub/SDFSCR.md](sub/SDFSCR.md) |  |
+| $0189 | SETSCR | sub | MSX2 | implemented | MAP only | [sub/SETSCR.md](sub/SETSCR.md) |  |
 | $018D | SCOPY | sub | MSX2 | missing | MAP only | — BASIC statement internal, not a BIOS call | HL = BASIC text pointer |
 | $0191 | BLTVV | sub | MSX2 | implemented | TH App. 3 | [sub/BLTVV.md](sub/BLTVV.md) |  |
 | $0195 | BLTVM | sub | MSX2 | implemented | TH App. 3 | [sub/BLTVM.md](sub/BLTVM.md) |  |
