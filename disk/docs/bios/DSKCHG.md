@@ -41,8 +41,8 @@ restarts the count: an "unchanged" answer, GETDPB and MTOFF do not. The DPB it f
 
 On a machine with one drive, A: and B: are two disks in the same drive. A call for the one the drive does not hold
 prints "Insert diskette for drive B:" and "and strike a key when ready", waits for a key typed from then on, and
-then reads the disk (B = 0, unknown); the same drive again is silent. Evidence: [phydrv.out](../../../evidence/phydrv.out),
-[AE_xdrvb.out](../../../evidence/AE_xdrvb.out).
+then reads the disk (B = 0, unknown); the same drive again is silent. Evidence: [phydrv.out](https://github.com/andete/zerobas/blob/e8fc197b0be7/evidence/phydrv.out),
+[AE_xdrvb.out](https://github.com/andete/zerobas/blob/e8fc197b0be7/evidence/AE_xdrvb.out).
 
 ## Errors
 

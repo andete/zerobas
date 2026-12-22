@@ -51,7 +51,7 @@ Raw logs: one hex record per call (the registers after it, the work-area cells t
 - Every register for A:, B: and the current drive, through $0005 and $F37D: [ALLOCIXIY_run.out](https://github.com/andete/zerobas/blob/54984adf44ca/evidence/ALLOCIXIY_run.out) · [probe](https://github.com/andete/zerobas/blob/6364c6156f1f/probes/disk/allocixiy.asm)
 - Gated under MSX-DOS: `make bdos-acceptance` (BDOSX9, DOSL-D4, ALLOCIXIY).
 
-A drive the machine does not have answers A = $FF, and nothing is read ([AE_xdrvb.out](../../../evidence/AE_xdrvb.out)).
+A drive the machine does not have answers A = $FF, and nothing is read ([AE_xdrvb.out](https://github.com/andete/zerobas/blob/e8fc197b0be7/evidence/AE_xdrvb.out)).
 
 ## Not yet measured
 
