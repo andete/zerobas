@@ -7,8 +7,8 @@
       📏 **The open list is the gate's pin** (tests/msx2stage-pin.txt): every DIFFERS / OURS-NO-READING row. The way:
         edit cbios/src, `make machines`, `make msx2stage-acceptance ONLY=<probe>`, move the rows that turn SAME into
         the pin (`--update`), commit; offer a fix to C-BIOS when it is SAME on all three references. The C-BIOS
-        session has the list with a HOLD on it: do not let it start on them first. The wrong results, each on its docs/msx2 page's "Differences": CHGCLR's
-      masks, WRTVDP's R#9 and R#25-27 copies, SETPAG's R#6, SCREEN 2 as multicolour (SETC /
+        session has the list with a HOLD on it: do not let it start on them first. The wrong results, each on its docs/msx2 page's "Differences": WRTVDP's
+       R#9 and R#25-27 copies, SETPAG's R#6, SCREEN 2 as multicolour (SETC /
       RIGHTC / LEFTC / TDOWNC), the sub-ROM NRDVRM / NWRVRM page rule in SCREEN 0-4, interrupts after CHGMOD
       / INIT* / CLS.
       ✅ TRIGHT / TLEFTC (2026-12-21): written in cbios/src/sub.asm from their pages; every record agrees but HB-F900
@@ -51,3 +51,5 @@
         ([evidence/AE_xsubgpp3_msx2.out](../../evidence/AE_xsubgpp3_msx2.out)).
       ✅ CLS (2026-12-22): the fill bytes of SCREEN 5-7, SCRMOD above 8, the key line, the interrupt state. New probe
         xsubcls2, 51 cases, SAME on all three rows ([evidence/AE_xsubcls2_msx2.out](../../evidence/AE_xsubcls2_msx2.out)).
+      ✅ CHGCLR (2026-12-22): the sub-ROM's cuts FORCLR and BAKCLR to 4 bits outside SCREEN 8. New probe xsubcc2, 54 cases
+        over both entries, SAME on all three rows ([evidence/AE_xsubcc2_msx2.out](../../evidence/AE_xsubcc2_msx2.out)).

@@ -473,8 +473,24 @@ chgmod_finish_lp:
 ;            Backgroundcolor in BAKCLR
 ;            Bordercolor in BDRCLR
 ; Registers: All
+; Remark   : The sub-ROM's CHGCLR first cuts FORCLR and BAKCLR to 4 bits,
+;            except in SCREEN 8.
 chgclr:
                 ld      hl,FORCLR               ; FORCLR, BAKCLR, BDRCLR
+        IF MODEL_MSX = MODEL_SUBROM
+                ld      a,(SCRMOD)
+                cp      8
+                jr      z,chgclr_cut
+                ld      a,15
+                and     (hl)
+                ld      (hl),a
+                inc     hl
+                ld      a,15
+                and     (hl)
+                ld      (hl),a
+                dec     hl
+chgclr_cut:
+        ENDIF
                 ld      a,(hl)
                 add     a,a
                 add     a,a
@@ -485,12 +501,16 @@ chgclr:
                 ld      e,a                     ; E := FORCLR*16 + BAKCLR
                 ld      b,a
                 ; R#7 is the text colours in SCREEN0, the border colour
-                ; in all other screens. An invalid SCRMOD from $81 to $FF
-                ; gets the text colours too.
+                ; in all other screens. In the main ROM an invalid SCRMOD
+                ; from $81 to $FF gets the text colours too.
                 ld      a,(SCRMOD)
                 ld      d,a
+        IF MODEL_MSX = MODEL_SUBROM
+                cp      1                       ; Cy: SCRMOD 0
+        ELSE
                 dec     a
                 rla                             ; Cy: SCRMOD 0 or $81-$FF
+        ENDIF
                 jr      c,chgclr_r7
                 inc     hl
                 ld      b,(hl)                  ; B := BDRCLR
