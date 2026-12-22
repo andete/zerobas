@@ -197,10 +197,7 @@ exps_notrel:
                 ld      a,(hl)              ; relop_peek clobbers A -- re-read
                 call    op_after_str_q      ; ZF=1 iff an operator token follows
                 jr      nz,exps_print
-                pop     de                  ; drop the operand START
-                call    type_mismatch_set   ; raises Type mismatch
-                ; type_mismatch_set ends in raise_now, which resets SP
-                ; z80flow: call-never-returns
+                jp      type_mismatch_set
 ; An alias across the low <-> page-1 boundary: byte-identical to ems_print and
 ; position-independent. Entered by fallthrough, so it cannot become an `equ`.
 ; Evidence: evidence/crossreg_probe.py, tools/dupspan_indep.py.

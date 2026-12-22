@@ -31,16 +31,13 @@
 ; str_temp_alloc.
 ; ===========================================================================
 
-; ixsp_paren_req -- `(` is required: Z returns as the open-coded pair did; NZ discards
-; this helper's own return address and jumps to ev_f_empty, whose deferred error
-; returns one frame further out. Shared with basic/expr.asm.
+; ixsp_paren_req -- `(` is required: anything else is a Syntax error, raised. Shared
+; with basic/expr.asm.
 ixsp_paren_req:
                 call    ixsp_paren
 ixsp_unwind:                                ; expr.asm's evsp_close jumps here after its `cp ')'`
                 ret     z                   ; Z: `(` was present
-                inc     sp                  ; NZ: discard our return address (a frame
-                inc     sp                  ; discard) and defer the error one frame out
-                jp      ev_f_empty
+                jp      ev_f_empty          ; Syntax error
 
 ; --- sh_go: run string-heap op A on a Z80-stack parameter block ---------------
 ; The tenant's arguments and results ride in a block pushed here for the length of
@@ -55,9 +52,8 @@ ixsp_unwind:                                ; expr.asm's evsp_close jumps here a
 ;        where the op writes none (an op that writes no BC keeps it).
 ; Clobbers IX, IY. Raises (sc_call) only if the sub ROM is absent.
 ; Expression-time ops enter through `sh_go_g` (basic/main.asm), which tests the stack
-; first and on a refusal publishes only STR_EMPTY / DE = 0. This raw entry serves the
-; statement-time users: MID$()= and mid_own, INPUT's inp_val, ctl_reset,
-; fch_ctx_addr's statement callers.
+; first. This raw entry serves the statement-time users: MID$()= and mid_own, INPUT's
+; inp_val, ctl_reset, fch_ctx_addr's statement callers.
 ; Evidence: tools/pin_plan.py.
 sh_go:
                 push    bc                  ; blk+6
@@ -1336,17 +1332,11 @@ str_fn_inkey:
                 ld      a,1
                 call    str_temp_alloc      ; -> HL=temp desc, DE=body(1B, or 0 on fail)
                 ld      (STRPTR),hl
-                ld      a,d
-                or      e
-                jr      z,sfi_nowrite       ; failure -> DE=0
                 pop     af                  ; A = key byte                              [CURSOR]
                 ld      (de),a
-                jr      sfi_done
-sfi_nowrite:
-                pop     af                  ; discard the guarded key byte (balance)     [CURSOR]
-sfi_done:                                   ; shared tail: str_pub_ok, str_slice_done,
-                pop     hl                  ; shx_tail and graphics.asm's spr_rd_done
-                jp      str_eval_ok         ; end here too
+sfi_done:                                   ; shared tail: drop to the pushed cursor
+                pop     hl
+                jp      str_eval_ok
 sfi_empty:
                 xor     a
                 call    str_temp_alloc      ; A=0 -> HL=temp desc(len0,ptr0), DE=0
@@ -1606,7 +1596,7 @@ ers_rhs:
                 ; with strings continues in the numeric loop: `"A" = "A" = -1` is
                 ; `("A" = "A") = -1` = -1. The tail call returns to expr.asm's
                 ; cl_str, which goes on at the relational level and looser;
-                ; cl_after_rel's ev_sp rewrites A and F first.
+                ; its ev_sp rewrites A and F first.
                 jp      flt_int_result      ; the -1/0 result is an int even when a float
                                             ; rode in via a nested STR$ operand (float.asm;
                                             ; clobbers A only, preserves IX)

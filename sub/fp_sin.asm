@@ -331,10 +331,6 @@ fp_tan:
 ftn_ovf:
                 ld      a,6
                 jp      raise_now           ; Overflow
-                ld      hl,FPNUM_SIZE
-                add     hl,sp
-                ld      sp,hl               ; release
-                ret
 
 ; --- ftn_swap: exchange ARGA with fp_tan's 18 stack bytes (at SP+2 here).
 ftn_swap:

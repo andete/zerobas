@@ -733,7 +733,7 @@ fp_sub:
 ; returning to the caller of the fp_XXX operation rather than to
 ; the direct caller. The direct callers (round_and_finalize's final check, the fp_mul and
 ; fp_div pre-checks) are all reached by jp, so the only stack entry pushed since is this
-; call's return address; the pop hl in cpb_abort discards it and raf_zero_ok's ret then
+; call's return address; the pop hl at its end discards it and raf_zero_ok's ret then
 ; lands on the operation's caller.
 ; Clobbers A, D, E, H, L.
 check_preexp_bounds:
@@ -743,16 +743,13 @@ check_preexp_bounds:
                 cp      4
                 jr      nz,cpb_check_uf
                 ld      a,6
-cpb_err:                                    ; A = the ERR number (fp_div's zero divisor enters here)
-                jp      raise_now
-                jr      cpb_abort
+                jp      raise_now           ; Overflow
 cpb_check_uf:
                 ld      hl,(FP_TMP_B)
                 ld      de,$FFC1            ; -63
                 call    cmp16_bits
                 cp      1
                 ret     nz                  ; in bounds -> normal return
-cpb_abort:
                 pop     hl                  ; discard direct caller's dead resume addr
                 jp      raf_zero_ok         ; shared zero-pack tail (round_and_finalize)
 
@@ -889,11 +886,8 @@ fpk_z:
 ; Evidence: tests/test_fpdiv_fast.py.
 fp_div:
                 call    argb_dig_iszero
-                jr      nz,fpd_go
-                ld      a,11                 ; Division by zero
-                ; z80flow: call-never-returns
-                call    cpb_err
-fpd_go:
+                ld      a,11                ; Division by zero
+                jp      z,raise_now
                 ld      hl,(ARGA+FPNUM_DEXP)
                 ld      de,(ARGB+FPNUM_DEXP)
                 or      a
@@ -1889,8 +1883,6 @@ sdivmod_zerocheck:
                 ld      a,b
                 or      c
                 ret     nz
-                pop     hl                  ; discard the return into signed_div_de_bc/
-                                            ; signed_mod_de_bc
                 ld      a,11
                 jp      raise_now           ; `\` / MOD by 0, at once
 

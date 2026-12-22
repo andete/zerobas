@@ -380,14 +380,11 @@ fn_st_x:
 fn_sn:
                 call    str_own    ; HL = STRPTR = a temp entry
                 pop     de                  ; DE = TEMPPT at the call
-                bit     7,h
-                jr      z,fn_sn_x           ; STR_EMPTY, a main-ROM constant: nothing to move
                 push    de
                 ld      bc,3
                 ldir                        ; DE <= HL always: forward is safe
                 pop     hl
                 ld      (STRPTR),hl
-fn_sn_x:
                 ld      (TEMPPT),de         ; one past the result / the call's own
                 jr      fn_fin
 ; --- request 4: coerce the result to the FN's own type, THEN leave ---------

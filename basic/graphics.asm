@@ -812,15 +812,11 @@ ev_f_sprite:
                 ld      a,(GFX_VLEN)
                 call    str_temp_alloc      ; HL = temp descriptor, DE = body
                 ld      (STRPTR),hl
-                ld      a,d
-                or      e
-                jr      z,spr_rd_done       ; no body -> the empty temp stands
                 ld      hl,GFX_VBUF
                 ld      a,(GFX_VLEN)
                 ld      c,a
                 ld      b,0
                 ldir
-spr_rd_done:
                 jp      sfi_done            ; pop hl, then str_eval_ok
 
 ; --- spr_parse_index: "(n)" -> GFX_SN, HL past ')' -------------------------

@@ -245,8 +245,7 @@ arl_getbyte:
 ; frame where the `call str_eval` it replaces put it: 6 B a level.
 sep_eval:
                 call    stk_room
-                jp      c,str_eval
-                ret
+                jp      str_eval            ; (no room: raised)
 ; dev_cas -- the device name the "CAS:" tests compare against (dev_cmp's 0-terminated
 ; prefix: BLOAD, LOAD, RUN, SAVE, BSAVE, OPEN). Read by absolute address only
 ; (`ld de,dev_cas`). Evidence: spec-bload-r.md §5.

@@ -331,20 +331,12 @@ dfn_bd_val:
                 inc     hl
                 ld      h,(hl)
                 ld      l,a                 ; HL = the parked temp descriptor
-                bit     7,h
-                jr      z,dfn_bd_rom        ; STR_EMPTY
                 ld      c,3
                 ldir                        ; its [len][ptr] is the slot's now
                 dec     hl
                 dec     hl
                 dec     hl
                 ld      (hl),b              ; B = 0: the temp owns nothing any more
-                jr      dfn_bd_next
-dfn_bd_rom:
-                ; STR_EMPTY is a main-ROM byte and this page holds the sub ROM, so
-                ; it cannot be read from here. Its value is "".
-                xor     a
-                ld      (de),a              ; len 0: "" (the pointer is never read)
                 jr      dfn_bd_next
 dfn_bd_copy:
                 ldir

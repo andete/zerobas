@@ -24,7 +24,6 @@ ems_print:
 ; recurses through here. No room raises Out of memory, as on the VG-8020.
 str_arg_open:
                 call    stk_room            ; room for one more level, or Out of memory
-                ret     nc                  ; (stk_room returns only with CF set)
                 call    inc_skip_paren     ; past the name and any spaces before '('
                 jr      nz,sao_empty
                 rst     $10                 ; past '(' and any spaces (both references); A = the byte.

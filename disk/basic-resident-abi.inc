@@ -11,12 +11,12 @@
 ; from a disassembly or byte-copy of any reference ROM.
 
 zb_frcsng equ 02FB2H
-widen_int_to equ 0393FH
-widen_fac_to equ 038F1H
+widen_int_to equ 0393BH
+widen_fac_to equ 038EDH
 round_single_and_pack equ 03578H
 round_and_finalize equ 03528H
-pu_deref_body equ 02C49H
-subrom_call equ 03C20H
+pu_deref_body equ 02C47H
+subrom_call equ 03C1BH
 ARGA equ 0F806H   ; operand A / working result, FPNUM record (18)
 ZB_HOST equ 0FD09H   ; (2 B) ZB_HOST_SIG while zerobas BASIC hosts the disk ROM: slot 0's own SLTWRK
 ZB_HOST_SIG equ 0425AH   ; NOT-A-CELL: "ZB", little-endian
@@ -91,7 +91,7 @@ parse_disk_fcb equ 0668BH
 eval equ 04A5BH
 fch_check equ 06F80H
 fch_mode_class equ 06C25H
-tgt_store_desc equ 05B94H
+tgt_store_desc equ 05B8FH
 req_letter equ 040F5H
 var_str_type equ 04651H
 tgt_parse equ 0468CH

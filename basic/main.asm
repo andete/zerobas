@@ -507,7 +507,6 @@ fre_go:
                 push    ix                  ; the mark (sh_go clobbers IX)
                 call    sh_go_g             ; HL = the free variable space
                 pop     de                  ; DE = the mark (pop keeps the flags)
-                jr      nz,fre_zero         ; Z from sh_go: this op has no failure
                 push    hl
                 ld      hl,0
                 push    hl                  ; the tenant's result word, 0 = none
@@ -519,13 +518,10 @@ fre_go:
                 or      a
                 sbc     hl,de
                 ret     nc
-fre_zero:
                 ld      hl,0                ; (a near-full machine: never negative)
                 ret
 frg_pool:
-                call    sh_go_g             ; FRE(s$): the string pool, no stack in it
-                ret     z
-                jr      fre_zero            ; (as above: not taken)
+                jp      sh_go_g             ; FRE(s$): the string pool, no stack in it
     ENDIF
 
 ; ===========================================================================
@@ -542,9 +538,7 @@ frg_pool:
 ; test is the second line. No room raises Out of memory.
 sef_fn:
                 call    stk_room
-                jp      c,fn_call           ; (stk_room returns only with CF set)
-                pop     af                  ; drop str_ev_fn's return address
-                jp      str_eval_no         ; CF clear, HL = the FN token
+                jp      fn_call             ; (no room: raised)
 
 ; --- fch_ctx_g: VARPTR(#n)'s fch_ctx_addr, behind stk_room --------------------
 ; fch_ctx_addr serves statement callers too (FIELD, file I/O, CLOAD, boot,
@@ -552,9 +546,7 @@ sef_fn:
 ; raises Out of memory; A (the channel) is kept.
 fch_ctx_g:
                 call    stk_room
-                jp      c,fch_ctx_addr      ; (stk_room returns only with CF set)
-                ld      hl,0
-                ret
+                jp      fch_ctx_addr        ; (no room: raised)
 
 
 ; --- DSKI$(d,s): read sector s into the buffer; the VALUE is "" ------------------

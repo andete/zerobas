@@ -378,12 +378,7 @@ elas_typecheck:                             ; Q$(0) = <non-string>
 els_typecheck:                              ; A$ = <non-string>
                 pop     bc                  ; drop the dest key
 els_tc_common:
-                xor     a
-                ld      (ERRMARK),a         ; clear the landmark for the test below
                 call    eval                ; as a NUMERIC expression; raises its own error
-                ld      a,(ERRMARK)         ; $DD = errmark_expr's landmark
-                or      a
-                jp      nz,stmt_error       ; -> syntax error
                 jp      type_mismatch_error ; a numeric value -> ERR 13
 
 ; --- ex_tron / ex_troff: TRON | TROFF ---------------------------------------

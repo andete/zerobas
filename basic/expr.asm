@@ -118,14 +118,11 @@ cl_not:
                 ld      bc,STK_EVAL_RESERVE+2
                 add     hl,bc               ; CF = 0: CTLLIM is far below $FF80
                 sbc     hl,sp               ; CF iff SP is above the floor + reserve
-                jr      nc,cl_not_oom
+                jp      nc,stk_oom          ; Out of memory
                 inc     ix
                 ld      hl,CL_NOT*256+CL_ID_NOT
                 push    hl                  ; [entry]
                 jr      cl_opnd_lo          ; unary, right-assoc (NOT NOT x)
-cl_not_oom:
-                call    stk_oom             ; Out of memory, raised
-                jp      cl_after
 
 ; --- a string comparison: ev_rel_str (str-engine.asm) -----------------------
 ; Its result is a number, so the chain goes on (`"A" = "A" = -1` is -1), but only at the
@@ -134,7 +131,7 @@ cl_not_oom:
 cl_str:
                 pop     af                  ; drop the [guard]
                 call    ev_rel_str          ; DE = -1 / 0; a non-string rhs raises ERR 13
-cl_after_rel:                               ; ... the relational level and looser
+                                            ; ... the relational level and looser
                 call    ev_sp
                 cp      PLUS_TOKEN
                 jp      c,cl_after_tok      ; a relop, or no operator
@@ -371,16 +368,13 @@ cl_rel_rhs:
                 pop     ix
                 pop     de
                 pop     bc
-                jr      c,cl_rel_mm         ; string rhs, numeric lhs: type mismatch
+                jp      c,type_mismatch_set ; string rhs, numeric lhs
 cl_rel_num:
                 call    push_lhs_frame      ; the lhs frame (FACTYP := 2)
                 ld      b,CL_REL
                 set     4,c                 ; L = $10 | the bits
                 push    bc                  ; [entry]
                 jp      cl_opnd_hi          ; rel's rhs is arithmetic
-cl_rel_mm:
-                call    type_mismatch_set   ; ERR 13, raised (str-engine.asm)
-                jp      cl_after_rel
 
 ; cl_lvtab (the code of each binary operator by token - GT_TOKEN) is pure data read only
 ; by `ld hl,cl_lvtab`; it lives in basic/island-0160.asm.
@@ -1573,7 +1567,6 @@ evabs_float:
 ; --- evmc_sgn: SGN(x) -> -1/0/+1, always int (FACTYP:=2) ---
 evmc_sgn:
                 call    evmc_arg_int
-                ret     c
                 jr      z,evsgn_int
                 ld      a,(FAC)
                 or      a
@@ -1604,7 +1597,6 @@ evsgn_settype:
 ; more subtraction of 1 makes it a floor.
 evmc_int:
                 call    evmc_arg_int
-                ret     c
                 ret     z                   ; already int: INT(x)=x
                 call    arga_widen
                 call    fp_trunc            ; CF set iff a fraction was dropped
@@ -1620,7 +1612,6 @@ evmc_int_pack:
 ; Never needs INT's adjustment.
 evmc_fix:
                 call    evmc_arg_int
-                ret     c
                 ret     z
                 call    arga_widen
                 call    fp_trunc            ; CF ignored -- FIX never adjusts

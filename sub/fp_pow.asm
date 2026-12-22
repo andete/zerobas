@@ -58,8 +58,8 @@
 ; Canonical operands: fp_mul/fp_div never read an operand's guard digit
 ; (index 14; only fp_add/fp_sub alignment does, via dig15_shr/dig15_shl), but
 ; every fp_mul in the int loop is still followed by `ld hl,ARGA / call
-; widen_fac_to`. An underflowing fp_mul aborts silently (check_preexp_bounds'
-; cpb_abort -> raf_zero_ok): FAC := 0 but ARGA keeps the stale
+; widen_fac_to`. An underflowing fp_mul aborts silently (check_preexp_bounds
+; -> raf_zero_ok): FAC := 0 but ARGA keeps the stale
 ; pre-multiply operand. Copying ARGA directly would keep reusing the last
 ; nonzero value (`0.5^2000` printed 2.4308653429145E-63 instead of 0), so ARGA
 ; is re-derived from FAC, which is always right. The frac path does the same

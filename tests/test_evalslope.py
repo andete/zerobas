@@ -281,7 +281,7 @@ def run():
 
     # ------------------------------------------------------------------
     print("# --- E4 the NOT prefix's stack test ---")
-    cl_not, oom_at = s["cl_not"], s["cl_not_oom"]
+    cl_not, oom_at = s["cl_not"], s["stk_oom"]
     hits[cl_not] = []
     hits[oom_at] = []
     ev("NOT0")
@@ -293,7 +293,7 @@ def run():
     for c in range(want_first - 8, want_first + 8):
         hits[oom_at] = []
         ev("NOT0", c)
-        if hits[oom_at]:
+        if sp_at in hits[oom_at]:          # refused by cl_not itself, not by its operand
             first = c
             break
     check(f"cl_not refuses from CTLLIM ${want_first:04X}, stk_guard's floor at its SP",
