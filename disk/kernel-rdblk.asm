@@ -489,14 +489,14 @@ seldsk_set:
                 pop     af
                 ret
 
-; dsel_bdos / dsel_drv -- the single drive's A: / B: swap, the one routine for BASIC, MSX-DOS, FORMAT and the
+; dsel_bdos -- the single drive's A: / B: swap, the one routine for BASIC, MSX-DOS, FORMAT and the
 ; DSKIO / DSKCHG entries. One physical drive, two logical ones. Addressing the one the drive does not hold prints,
 ; after a CR LF even at a line's start, "Insert diskette for drive B:" / "and strike a key when ready", waits for a
 ; key typed after it (no echo, consumed), prints CR LF and carries on; the same drive again is silent, as the CF-3300. DSK_CURDRV
 ; is the drive held now. A swap writes the held sector and a dirty FAT image first and drops the image (cur_set).
 ; Text and key go through the console bodies, which page the BIOS in themselves.
-;   in   dsel_bdos: A = a drive code (0 the default, 1 A:, 2 B:; bit 7 ignored, attr_hl). The default is $F247 + 1:
-;        A: under BASIC unless a $F37D SELDSK moved it. dsel_drv: A = 0 A:, 1 B:. Past B: nothing happens.
+;   in   A = a drive code (0 the default, 1 A:, 2 B:; bit 7 ignored, attr_hl). The default is $F247 + 1:
+;        A: under BASIC unless a $F37D SELDSK moved it. Past B: nothing happens.
 ;   out  Cy = 1 after a swap, 0 when the drive held it. Keeps IX. Under BASIC, B: with one drive (CTRL at power-on)
 ;        raises Bad drive name.
 ; Evidence: evidence/dskib_run.out, evidence/XB2_stock.out, evidence/phydrv.out.
@@ -507,7 +507,6 @@ dsel_bdos:
                 inc     a
 dsb_named:
                 dec     a
-dsel_drv:
                 cp      2
                 ret     nc
                 ld      hl, DSK_CURDRV

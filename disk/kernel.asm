@@ -8,7 +8,7 @@
 ; or a black-box oracle probe; nothing is derived from disassembly. See zerobas's disk/PROVENANCE.md.
 
 ; dskchg_body: A = the drive: one the machine does not have answers A 12, Cy, B 1; the one the drive does not hold gets
-; the swap prompt, and is then "unknown" whatever the time (dsel_drv's Cy). Else the window test (60 interrupts),
+; the swap prompt, and is then "unknown" whatever the time (dsel_bdos's Cy). Else the window test (60 interrupts),
 ; dsk_aged, shared with mnt_keep (fat_mount's skip).
 ; Evidence: evidence/phydrv.out.
 dskchg_body:
@@ -807,7 +807,7 @@ dcg_go:
 dcg_bad:
                 push    af                  ; (dxe_bad drops it)
                 jp      dxe_bad
-; dsl_say -- the swap prompt's text (dsel_drv). CR LF first, at column 1
+; dsl_say -- the swap prompt's text (dsel_bdos). CR LF first, at column 1
 ; too: the CF-3300's blank row. fmt_pr prints from BASIC and from MSX-DOS alike.
 ;   in   A = the new drive, 0 / 1. Keeps IX.
 dsl_say:

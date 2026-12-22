@@ -96,7 +96,7 @@ ce_out:
 ; img_inval -- the image may not be this disk's FAT any more: IMG_ST := 0, so the next fat_mount loads in full
 ; and mnt_if (WRBLK / RDBLK) mounts again. IMG_ST only, not the geometry cells: Disk BASIC's output channel
 ; (hk_chout / hk_chclose -> dout_write) mounts once at OPEN and uses them at every later PRINT# / CLOSE
-; without a test. Called at every swap prompt (dsel_drv), by FORMAT (dskfmt_body), WRABS
+; without a test. Called at every swap prompt (dsel_bdos), by FORMAT (dskfmt_body), WRABS
 ; (wrabs_body), DSKO$ (hk_dsk) and a write through the $4010 entry (dskio_ext). (bdos_dskio's failed transfer
 ; and mnt_keep's full mount clear bit 0 inline, keeping a dirty image.)
 ; A dirty image is written back first (img_flush), while its disk is still in the drive, and then dropped

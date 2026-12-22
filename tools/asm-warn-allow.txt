@@ -38,7 +38,6 @@ disk init.asm unused build_wa_table
 disk init.asm unused k_4025
 disk kernel-basent.asm unused hsy_boot
 disk kernel-basent.asm unused mb_5e10
-disk kernel-errtext.asm unused dsel_keep
 disk kernel-chanrand.asm unused k_5C11
 disk kernel-console.asm unused auxin_body
 disk kernel-console.asm unused auxout_body
@@ -70,7 +69,6 @@ disk kernel-filecmd.asm unused hkc_to
 disk kernel-filecmd.asm unused hkf_chk
 disk kernel-hooks.asm unused init
 disk kernel-hooks.asm unused install_basic_hooks
-disk kernel-rdblk.asm unused dsb_key
 disk kernel-rdblk.asm unused hook_tab
 disk kernel-rdblk.asm unused k47b2_pos_done
 disk kernel-rdblk.asm unused kr_copy
@@ -81,7 +79,6 @@ disk kernel-wrblk.asm unused wzp_decided
 disk kernel.asm unused co_ctl2
 disk kernel.asm unused conin
 disk kernel.asm unused curdrv
-disk kernel.asm unused dsl_prompt
 disk kernel.asm unused getalloc
 disk kernel.asm unused k_501E
 disk kernel.asm unused k_504E
