@@ -6,9 +6,9 @@ technical rulings) are in [docs/roadmap.md](docs/roadmap.md); the history in [to
 archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `python3 tools/todo_items.py --new` /
 `--close`; cite an item by its file, never by a line of this page.
 
-## Open (181)
+## Open (180)
 
-### TIER 1 (18)
+### TIER 1 (17)
 
 - [ ] **D-BD2FRAGILE — Boulder Dash II is fragile to low-region changes that preserve every value** -> [D-BD2FRAGILE](todo/open/D-BD2FRAGILE.md) <!-- item:open/D-BD2FRAGILE -->
 - [ ] **D-PROGLADDER — The program ladder: whole 1980s-style BASIC programs as integration tests** -> [D-PROGLADDER](todo/open/D-PROGLADDER.md) <!-- item:open/D-PROGLADDER -->
@@ -27,7 +27,6 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [ ] **D-CARTCLAIM — A cartridge's HIMEM claim is lost at boot: zerobas BASIC puts HIMEM back to $F380** -> [D-CARTCLAIM](todo/open/D-CARTCLAIM.md) <!-- item:open/D-CARTCLAIM -->
 - [ ] **D-BOTTOMIGN — zerobas BASIC ignores BOTTOM: a cartridge's work area sits inside the program text** -> [D-BOTTOMIGN](todo/open/D-BOTTOMIGN.md) <!-- item:open/D-BOTTOMIGN -->
 - [ ] **D-ONETREE — One source tree: BASIC assembles inside C-BIOS's build; the overlay merge is retired** -> [D-ONETREE](todo/open/D-ONETREE.md) <!-- item:open/D-ONETREE -->
-- [ ] **D-CBIOSMSX2FIX — Fix C-BIOS's MSX2 / MSX2+ sub-ROM where D-MSX2SPEC measured it wrong (postponed)** -> [D-CBIOSMSX2FIX](todo/open/D-CBIOSMSX2FIX.md) <!-- item:open/D-CBIOSMSX2FIX -->
 
 ### TIER 2 (5)
 
@@ -219,8 +218,9 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [ ] **Standing budget: spend up to 20 B of main page 1 on a measured divergence without asking** -> [X-STANDING-BUDGET-JOOST-2026-09-09](todo/open/X-STANDING-BUDGET-JOOST-2026-09-09.md) <!-- item:open/X-STANDING-BUDGET-JOOST-2026-09-09 -->
 - [ ] **The negative-EXP deviation is wider than §12.9 recorded, and it is deliberate** -> [X-THE-NEGATIVE-EXP-DEVIATION-IS-WIDER](todo/open/X-THE-NEGATIVE-EXP-DEVIATION-IS-WIDER.md) <!-- item:open/X-THE-NEGATIVE-EXP-DEVIATION-IS-WIDER -->
 
-## Done (240)
+## Done (241)
 
+- [x] **D-CBIOSMSX2FIX — Fix C-BIOS's MSX2 / MSX2+ sub-ROM where D-MSX2SPEC measured it wrong** -> [D-CBIOSMSX2FIX](todo/done/D-CBIOSMSX2FIX.md) <!-- item:done/D-CBIOSMSX2FIX -->
 - [x] **D-NOBASICSTART — C-BIOS without BASIC crashes after the disk ROM's date question** -> [D-NOBASICSTART](todo/done/D-NOBASICSTART.md) <!-- item:done/D-NOBASICSTART -->
 - [x] **D-MSX2STAGE — Split the build so zerobas can stage C-BIOS's MSX2 / MSX2+ / turbo R BIOS-call fixes** -> [D-MSX2STAGE](todo/done/D-MSX2STAGE.md) <!-- item:done/D-MSX2STAGE -->
 - [x] **D-PADTOUCH — Touch pad: C-BIOS's GTPAD freezes the position at first touch; PAD(0) stays -1 after pen-up** -> [D-PADTOUCH](todo/done/D-PADTOUCH.md) <!-- item:done/D-PADTOUCH -->

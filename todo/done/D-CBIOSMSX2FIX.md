@@ -1,4 +1,4 @@
-- [ ] **D-CBIOSMSX2FIX — Fix C-BIOS's MSX2 / MSX2+ sub-ROM where D-MSX2SPEC measured it wrong (postponed)**
+- [x] **D-CBIOSMSX2FIX — Fix C-BIOS's MSX2 / MSX2+ sub-ROM where D-MSX2SPEC measured it wrong**
       🎚️ TIER 1 — Joost 2026-12-21: after the build change, "test and complete the msx2 and higher bios calls".
       🤖 **AUTONOMOUS** — one fix at a time in cbios/src, measured by `make msx2stage-acceptance` (D-MSX2STAGE).
       🧭 **JOOST 2026-12-03: zerobas takes it on -- D-MSX2STAGE (after D-FOREIGNBASIC): "the prime goal is be able to use
@@ -137,3 +137,6 @@
       ✅ Every biosl_run run starts with an empty clock chip (2026-12-22). openMSX kept its memory from run to run, so colours set by one
         probe reached the next: xsubbltd's recording held such a colour and differed on the CI machine, and the byte counts moved
         from run to run. Two runs give the same counts now, and xmode's are the CI machine's.
+      ✅ CLOSED 2026-12-22: no published MSX2 / MSX2+ call is a stub any more. The rows still DIFFERS differ in registers and flags the
+        call does not define (SCALXY's F bits 6 and 7 among them: no rule found), in timing, or in something chosen; each call's
+        docs/msx2 page says which. The fixes are offered to C-BIOS.

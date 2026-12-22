@@ -23,10 +23,11 @@ fixes for the msx2 and higher bios calls, basic comes later."* No zerobas BASIC 
   A moved count is reported, not gating: it is stable on one host but differs by a few bytes between this Mac's
   openMSX and CI's Linux one on some rows. Two probes that go through the clock chip (`xclk`, `xsubscr`) pin DIFFERS without a
   count: theirs moves from run to run. The references replay from
-  tests/recorded/biosl_run.json; the gate takes about 20 s and runs in CI. `xsubbltd` needs a disk image its own
-  harness builds, so it stays outside.
-- **The work list.** Every DIFFERS / OURS-NO-READING row is an open item of
-  [D-CBIOSMSX2FIX](../todo/open/D-CBIOSMSX2FIX.md); each row's docs/msx2 page says what differs.
+  tests/recorded/biosl_run.json; the gate takes about 20 s and runs in CI. `xsubbltd` and `xknj2` run
+  through their own scripts, which build the disk image and the test font.
+- **The work list.** The wrong and missing calls are fixed
+  ([D-CBIOSMSX2FIX](../todo/done/D-CBIOSMSX2FIX.md)). A row that turns DIFFERS is a regression; each row's docs/msx2 page says
+  what differs.
 
 ## 2. The state
 
