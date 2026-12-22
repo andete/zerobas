@@ -78,7 +78,7 @@ Every case runs on all three references; each machine's result is recorded on it
 | SX-04 | X 600, Y 5 (X only); X 5, Y 300 (Y only); X 600, Y 300 (both); X 5, Y 5 (neither) | SCREEN 5, 6, 8 | the carry and A for each: set / $80 only when nothing is clipped (MSX1) | [M] as MSX1 in SCREEN 5 / 6 / 8, X alone included [G2 X03-X08, X19-X23, X29, X30] | [M] same | [M] same |
 | SX-05 | X 100, Y 100 | SCREEN 2, 3, 4, 5 | the divide by 4 only in SCREEN 3; SCREEN 4 as 2 | [M] divide in 2, 3 and 4; none in 5 [G1; G2 X32-X47] | [M] same | [M] same |
 | SX-06 | Y 256..1023 | SCREEN 5, ACPAGE 2 | whether a page's Y range (VDP Y 512..767) is accepted unclipped | — | — | — |
-| SX-07 | any | SCRMOD 10-12 (FS-A1WSX) | bounds as SCREEN 8 | n/a | n/a | — |
+| SX-07 | any | SCRMOD 10-12 (FS-A1WSX) | bounds as SCREEN 8 | n/a | n/a | as SCREEN 8 [M xyjk] |
 | SX-08 | garbage HL, IX, IY, F | each mode | registers kept (MSX1: HL, IX, IY kept) | — | — | — |
 | SX-09 | X 600, Y 300 | SCREEN 5; [SN] | RAM, VRAM, VDP registers unchanged | — | — | — |
 | SX-10 | the SX-01 / SX-04 inputs | SCREEN 5 / 6, called at the main-ROM SCALXY ($010E) | the main entry forwards in SCREEN 5-8 vs clips to the MSX1 255 / 191 | — | — | — |

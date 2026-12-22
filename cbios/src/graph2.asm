@@ -17,11 +17,12 @@ setc_bitmap:
                 ld      (LOGOPR),a
                 ld      ix,$009D        ; SETC in the sub-ROM
                 call    extrom
+                ld      l,a             ; $50, in SCREEN 10 0
                 pop     af
                 ld      (LOGOPR),a
-                ld      hl,(CLOC)
                 xor     a
-                ld      a,$50
+                ld      a,l
+                ld      hl,(CLOC)
                 ret
 
 ; SCANR and SCANL in SCREEN 5-8: the sub-ROM's. B is not looked at there.

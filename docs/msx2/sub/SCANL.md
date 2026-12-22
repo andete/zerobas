@@ -64,6 +64,8 @@ commands in all 48 cases, and B is not read there either: B 0, "do not paint" on
 ([xmscan.asm](../../../probes/bios/spec/xmscan.asm), [evidence/AE_xmscan_msx2_decoded.out](../../../evidence/AE_xmscan_msx2_decoded.out)).
 C-BIOS's forwards to the sub-ROM and gives the same.
 
+**SCREEN 10** of the MSX2+ has 16 palette colours: [the rule of SCREEN 10](../concepts/screen-modes.md#the-pixels-of-screen-10).
+
 ## Differences from the reference
 
 None measured beyond scratch registers: C-BIOS's MSX2 / MSX2+ builds (the subject, cbios/src/sub.asm) send the VDP the
@@ -98,4 +100,4 @@ Every case runs on all three references; each machine's result is recorded on it
 
 ## Tests that cover it
 
-`make msx2stage-acceptance` (xsubscan, xsubscan2, xsubscan3, xmscan).
+`make msx2stage-acceptance` (xsubscan, xsubscan2, xsubscan3, xmscan, xsc10).

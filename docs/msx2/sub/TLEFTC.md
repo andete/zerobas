@@ -99,7 +99,7 @@ Every case runs on all three references; each machine's result is recorded on it
 |---|---|---|---|---|---|---|
 | TL-90 | entry A / F $00 and $FF; IX / IY; called with interrupts ON | SCREEN 2, 5 | whether A / F on entry matter; who enables the interrupts | — | — | — |
 | TL-91 | CLOC / CMASK from MAPXYC | SCRMOD 3, 4, 7; [MD] | which branch SCREEN 3 / 4 / 7 take | — | — | — |
-| TL-92 | CLOC / CMASK from MAPXYC | SCRMOD 10-12 (FS-A1WSX) | the step in the YJK modes | n/a | n/a | — |
+| TL-92 | CLOC / CMASK from MAPXYC | SCRMOD 10-12 (FS-A1WSX) | the step in the YJK modes | n/a | n/a | as SCREEN 8 [M xyjk] |
 | TL-93 | CLOC $8000, $0000 / CMASK $14 planted by hand | [PG] in SCREEN 5 / 6, ACPAGE 0 and 1 | the CLOC = 0 stop with a page bit set ($8000 moves to $7FFF?) | — | — | — |
 | TL-94 | a step from MAPXYC (100, 50) | SCREEN 5; [SN] | RAM other than CLOC / CMASK, VRAM, the VDP registers and S#n unchanged | — | — | — |
 

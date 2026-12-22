@@ -610,35 +610,35 @@ cases:
                 dw      $0099
                 db      $35
                 dw      $0064, $0032, $0503
-                db      $00, $00, 0  ; 20 SETATR, SCREEN 8
+                db      $00, $00, 1  ; 20 SETATR, SCREEN 8
                 dw      $0099
                 db      $35
                 dw      $0064, $0032, $0503
-                db      $18, $00, 0  ; 21 SETATR, SCREEN 10
+                db      $18, $00, 1  ; 21 SETATR, SCREEN 10
                 dw      $0099
                 db      $35
                 dw      $0064, $0032, $0503
-                db      $18, $20, 0  ; 22 SETATR, SCREEN 11
+                db      $18, $20, 1  ; 22 SETATR, SCREEN 11
                 dw      $0099
                 db      $35
                 dw      $0064, $0032, $0503
-                db      $08, $20, 0  ; 23 SETATR, SCREEN 12
+                db      $08, $20, 1  ; 23 SETATR, SCREEN 12
                 dw      $0099
                 db      $FF
                 dw      $0064, $0032, $0503
-                db      $00, $00, 0  ; 24 SETATR FF, SCREEN 8
+                db      $00, $00, 1  ; 24 SETATR FF, SCREEN 8
                 dw      $0099
                 db      $FF
                 dw      $0064, $0032, $0503
-                db      $18, $00, 0  ; 25 SETATR FF, SCREEN 10
+                db      $18, $00, 1  ; 25 SETATR FF, SCREEN 10
                 dw      $0099
                 db      $FF
                 dw      $0064, $0032, $0503
-                db      $18, $20, 0  ; 26 SETATR FF, SCREEN 11
+                db      $18, $20, 1  ; 26 SETATR FF, SCREEN 11
                 dw      $0099
                 db      $FF
                 dw      $0064, $0032, $0503
-                db      $08, $20, 0  ; 27 SETATR FF, SCREEN 12
+                db      $08, $20, 1  ; 27 SETATR FF, SCREEN 12
                 dw      $009D
                 db      $35
                 dw      $0064, $0032, $0503
@@ -786,35 +786,35 @@ cases:
                 dw      $00C1
                 db      $35
                 dw      $FF10, $0010, $0503
-                db      $00, $00, 4  ; 64 SCANR, SCREEN 8
+                db      $00, $00, 5  ; 64 SCANR, SCREEN 8
                 dw      $00C1
                 db      $35
                 dw      $FF10, $0010, $0503
-                db      $18, $00, 4  ; 65 SCANR, SCREEN 10
+                db      $18, $00, 5  ; 65 SCANR, SCREEN 10
                 dw      $00C1
                 db      $35
                 dw      $FF10, $0010, $0503
-                db      $18, $20, 4  ; 66 SCANR, SCREEN 11
+                db      $18, $20, 5  ; 66 SCANR, SCREEN 11
                 dw      $00C1
                 db      $35
                 dw      $FF10, $0010, $0503
-                db      $08, $20, 4  ; 67 SCANR, SCREEN 12
+                db      $08, $20, 5  ; 67 SCANR, SCREEN 12
                 dw      $00C5
                 db      $35
                 dw      $0064, $0032, $0503
-                db      $00, $00, 0  ; 68 SCANL, SCREEN 8
+                db      $00, $00, 5  ; 68 SCANL, SCREEN 8
                 dw      $00C5
                 db      $35
                 dw      $0064, $0032, $0503
-                db      $18, $00, 0  ; 69 SCANL, SCREEN 10
+                db      $18, $00, 5  ; 69 SCANL, SCREEN 10
                 dw      $00C5
                 db      $35
                 dw      $0064, $0032, $0503
-                db      $18, $20, 0  ; 70 SCANL, SCREEN 11
+                db      $18, $20, 5  ; 70 SCANL, SCREEN 11
                 dw      $00C5
                 db      $35
                 dw      $0064, $0032, $0503
-                db      $08, $20, 0  ; 71 SCANL, SCREEN 12
+                db      $08, $20, 5  ; 71 SCANL, SCREEN 12
                 dw      $00C9
                 db      $35
                 dw      $0064, $0032, $0503

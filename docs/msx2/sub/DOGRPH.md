@@ -58,6 +58,8 @@ case n, every OUT to $98, $99 and $9B logged
 - **LOGOPR is masked to its low four bits:** $8B gives the command byte $7B [M D 10].
 - CLOC, CMASK, GRPACX and GRPACY are not written [M D 0-25].
 
+**SCREEN 10** of the MSX2+ has 16 palette colours: [the rule of SCREEN 10](../concepts/screen-modes.md#the-pixels-of-screen-10).
+
 ## Differences from the reference
 
 None measured: C-BIOS's MSX2 / MSX2+ builds (the subject, cbios/src/sub.asm) send the same bytes to the VDP and
@@ -79,7 +81,7 @@ Every case runs on all three references; each machine's result is recorded on it
 |---|---|---|---|---|---|---|
 | DG-06 | ATRBYT 9 at $F3F2, 4 at $F3F3 | SCREEN 5 | the colour cell (SCREEN 8: $F3F2) | S8: $F3F2 | S8: $F3F2 | S8: $F3F2 |
 | DG-11 | garbage in IY and the alternate registers | SCREEN 5 | the registers xdogrph does not record | — | — | — |
-| DG-12 | — | SCRMOD 10-12 (FS-A1WSX) | the YJK modes | n/a | n/a | — |
+| DG-12 | — | SCRMOD 10-12 (FS-A1WSX) | the YJK modes | n/a | n/a | SCREEN 11, 12: as SCREEN 8; SCREEN 10: [the rule of SCREEN 10](../concepts/screen-modes.md#the-pixels-of-screen-10) [M xsc10] |
 | DG-13 | as DG-01 | SCREEN 2 / 4 with R#25 CMD set and clear | lines outside 5-8 on the V9958 -- per machine (on the V9938 there is no R#25: the MSX2 rows are the baseline) | — | — | — |
 
 ## Related pages
@@ -89,4 +91,4 @@ Every case runs on all three references; each machine's result is recorded on it
 
 ## Tests that cover it
 
-`make msx2stage-acceptance` (xdogrph, xsubbox, xsubbox2).
+`make msx2stage-acceptance` (xdogrph, xsubbox, xsubbox2, xsc10).

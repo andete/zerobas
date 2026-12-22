@@ -148,17 +148,17 @@ MODEL_MSX:      equ     MODEL_SUBROM
 ; $0095 READC
                 ds      $0095 - $,$C9
                 ei
-                jp      readc
+                jp      readc_sub
 
 ; $0099 SETATR
                 ds      $0099 - $,$C9
                 ei
-                jp      setatr
+                jp      setatr_sub
 
 ; $009D SETC
                 ds      $009D - $,$C9
                 ei
-                jp      setc
+                jp      setc_sub
 
 ; $00A1 TRIGHT
                 ds      $00A1 - $,$C9
@@ -488,6 +488,7 @@ MODEL_MSX:      equ     MODEL_SUBROM
 ;            runs down, from the end with the smaller Y; when the Ys are
 ;            equal, from (GXPOS,GYPOS). Returns while the VDP is drawing.
 dogrph:
+                call    yae_draw
                 push    hl
                 push    de
                 push    bc
@@ -660,7 +661,13 @@ grpsub_lines:
                 jr      nc,grpsub_done
                 ld      a,(SCRMOD)
                 cp      5
-                call    nc,grpsub_draw
+                jr      c,grpsub_drawn
+                ld      hl,(GRPACX)     ; the graphics cursor goes along
+                ld      (CLOC),hl
+                ld      a,(GRPACY)
+                ld      (CMASK),a
+                call    grpsub_draw
+grpsub_drawn:
 
                 ld      hl,(GRPACX)
                 ld      bc,8
@@ -698,6 +705,7 @@ grpsub_done:
 ;            pattern's own line is not finished, so a clipped character's
 ;            lines run into each other, as on the MSX2s measured.
 grpsub_draw:
+                call    yae_draw
                 ld      hl,(GRPACX)
                 ld      (DX),hl
                 ld      a,(ACPAGE)
@@ -1058,6 +1066,37 @@ scan_paint:
                 ld      l,c
                 ld      c,0
                 ret     nc              ; found beyond the run
+                call    yae_check
+                jr      nz,scan_paint_one
+                ld      a,(ATRBYT)      ; SCREEN 10: clear all but the low bits,
+                push    af              ; then set the colour's
+                ld      a,7
+                ld      (ATRBYT),a
+                ld      a,$81           ; LMMV, AND
+                call    scan_paint_cmd
+                pop     af
+                push    af
+                scf
+                call    yae_shift
+                and     $F8             ; not the colour's bits above 15
+                ld      (ATRBYT),a
+                ld      a,$82           ; LMMV, OR
+                call    scan_paint_cmd
+                pop     af
+                ld      (ATRBYT),a
+                ld      a,$82
+                ret
+scan_paint_one:
+                ld      a,(SCRMOD)
+                cp      8
+                ld      a,$80           ; LMMV
+                jr      c,scan_paint_cmd
+                ld      a,$C0           ; HMMV: a pixel is a byte
+; Gives command A for HL pixels from X = DE.
+; Output   : C = $FF
+; Registers: BC
+scan_paint_cmd:
+                push    af
                 call    scan_cmd
                 ld      a,36
                 call    scan_r17
@@ -1074,12 +1113,7 @@ scan_paint:
                 out     (c),a           ; CLR
                 xor     a
                 out     (c),a           ; ARG
-                ld      a,(SCRMOD)
-                cp      8
-                ld      a,$80           ; LMMV
-                jr      c,scan_paint_go
-                ld      a,$C0           ; HMMV: a pixel is a byte
-scan_paint_go:
+                pop     af
                 out     (c),a
                 ld      c,$FF
                 ei
@@ -1098,6 +1132,8 @@ scan_paint_edge:
 ; Registers: AF, BC, HL
 scan_srch:
                 push    af
+                call    yae_check
+                jp      z,yae_srch
                 call    scan_cmd
                 ld      a,32
                 call    scan_r17
@@ -1133,6 +1169,156 @@ scan_srch_wait:
                 ld      h,a
                 scf
                 ret
+
+; A := the colour A shifted to the high nibble; bit 3 is the C-flag.
+; Registers: AF
+yae_shift:
+                rla
+                rla
+                rla
+                rla
+                ret
+
+; Called first by a routine that draws in ATRBYT (and BAKCLR) with LOGOPR.
+; Outside SCREEN 10 it only returns. In SCREEN 10 it does the routine's work, by
+; running the code after the CALL with other values in those cells, and returns
+; to the routine's caller:
+;   LOGOPR 0   : AND 7, then OR the shifted colour with bit 3 set
+;   others     : the operation with the shifted colour, bit 3 clear
+; Output   : in SCREEN 10 A = LOGOPR, F = the flags of "and a"
+yae_draw:
+                call    yae_check
+                ret     nz
+                ex      (sp),ix         ; IX = the code after the CALL
+                ld      a,(BAKCLR)
+                push    af
+                ld      a,(LOGOPR)
+                push    af
+                cp      1               ; C-flag: operation 0
+                ld      a,(ATRBYT)
+                push    af
+                call    yae_shift
+                ld      (ATRBYT),a
+                pop     af
+                push    af
+                ld      a,(BAKCLR)
+                call    yae_shift
+                ld      (BAKCLR),a
+                pop     af
+                push    af
+                jr      nc,yae_draw_last
+                ld      a,(ATRBYT)
+                push    af
+                ld      a,(BAKCLR)
+                push    af
+                ld      a,7
+                ld      (ATRBYT),a
+                ld      (BAKCLR),a
+                ld      a,1             ; AND
+                ld      (LOGOPR),a
+                push    hl
+                push    de
+                push    bc
+                call    yae_draw_ix
+                pop     bc
+                pop     de
+                pop     hl
+                pop     af
+                ld      (BAKCLR),a
+                pop     af
+                ld      (ATRBYT),a
+                ld      a,2             ; OR
+                ld      (LOGOPR),a
+yae_draw_last:
+                call    yae_draw_ix
+                pop     af
+                ld      (ATRBYT),a
+                pop     af
+                ld      (LOGOPR),a
+                pop     af
+                ld      (BAKCLR),a
+                pop     ix
+                ld      a,(LOGOPR)
+                and     a
+                ret
+yae_draw_ix:
+                jp      (ix)
+
+; SCAN_SRCH for SCREEN 10; the colour (as AF) is on the stack.
+yae_srch:
+                pop     af
+                scf
+                call    yae_shift
+                and     $F8
+                ld      c,a
+                ld      a,(CMASK)
+                ld      h,a
+yae_srch_lp:
+                call    nrdvrm
+                and     $F8
+                sub     c
+                sub     1               ; C-flag: it has the colour
+                sbc     a,a             ; $FF if so, else 0
+                xor     b
+                and     2
+                xor     2
+                jr      z,yae_srch_found
+                bit     2,b
+                jr      nz,yae_srch_left
+                inc     l
+                jr      nz,yae_srch_lp
+                ret                     ; C-flag clear: XOR above
+yae_srch_left:
+                ld      a,l
+                dec     l
+                or      a
+                jr      nz,yae_srch_lp
+                ret
+yae_srch_found:
+                ld      h,0
+                scf
+                ret
+
+setc_sub:
+                call    yae_draw
+                jp      setc
+
+; The colour of a YJK pixel is $FF.
+readc_sub:
+                call    readc
+                push    af
+                call    yae_check
+                jr      nz,readc_end
+                pop     af
+                bit     3,a
+                jr      z,readc_yjk
+                rrca
+                rrca
+                rrca
+                rrca
+                and     $0F
+                ret
+readc_yjk:
+                ld      a,$FF
+                ret
+readc_end:
+                pop     af
+                ret
+
+; SCREEN 10 has 16 colours, as SCREEN 5.
+setatr_sub:
+                push    af
+                call    yae_check
+                jr      nz,setatr_end
+                pop     af
+                cp      16
+                ccf
+                ret     c
+                ld      (ATRBYT),a
+                ret
+setatr_end:
+                pop     af
+                jp      setatr
 
 ; Waits for the VDP to be ready for a command and turns interrupts off.
 ; Registers: AF
@@ -1288,6 +1474,7 @@ nvbxln_draw:                            ; DE = the top, GYPOS the bottom
 ; Remark   : Both corners are clipped and are part of the figure. Returns when
 ;            the VDP has finished.
 nvbxfl:
+                call    yae_draw
                 call    scalxy_sub
                 push    bc
                 push    de
@@ -1354,7 +1541,10 @@ nvbxfl_nx:
                 ld      a,$80 + 46
                 out     (VDP_ADDR),a
                 ei
-                jp      wait_ce
+                call    wait_ce
+                xor     a               ; A = 0, F = $54
+                and     a
+                ret
 
 ;-------------------------------------
 ; $0115 CLS

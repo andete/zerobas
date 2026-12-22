@@ -68,6 +68,8 @@ the windows preset $0F):
 
 `G n` = [xsubgpp3.asm](../../../probes/bios/spec/xsubgpp3.asm) case n, the same on all three references
 ([evidence/AE_xsubgpp3_msx2_decoded.out](../../../evidence/AE_xsubgpp3_msx2_decoded.out)):
+- **CLOC and CMASK** := the character's GRPACX and GRPACY in SCREEN 8, when it is drawn; CR and a character below the screen
+  leave them [M] ([xsc10.asm](../../../probes/bios/spec/xsc10.asm)).
 - **Control codes.** 13 is CR and a line feed; $00, $08, $0A and $1F do nothing, ATRBYT included; $7F is printed
   [M G 28-34]. **$01** only sets GRPHED; the next character $41 then prints glyph $01, and $0D is still a CR
   [M G 35-37].
@@ -79,6 +81,8 @@ the windows preset $0F):
   ATRBYT keeps the whole byte [M G 2, 5, 6]. SCREEN 6 and 7 draw per pixel too [M G 3, 4].
 - **LOGOPR's** low nibble counts ($13 as 3) [M G 7-10].
 - GXPOS / GYPOS are not read or changed [M G 0-46].
+
+**SCREEN 10** of the MSX2+ has 16 palette colours: [the rule of SCREEN 10](../concepts/screen-modes.md#the-pixels-of-screen-10).
 
 ## Differences from the reference
 
@@ -104,7 +108,7 @@ Every case runs on all three references; each machine's result is recorded on it
 | GP-05 | A 'A' | LOGOPR 8 and 0, FORCLR 9, BAKCLR 0 (TIMP skips only colour 0, so BAKCLR must be 0 to separate) and LOGOPR 3 over a patterned background | the 0 pixels drawn in BAKCLR under IMP and skipped under TIMP, or never drawn (SCREEN 8: drawn under PSET / XOR, skipped under TIMP with BAKCLR 0) | S8 | S8 | S8 |
 | GP-14 | A 'A' | a long LMMV running at entry; R#45 garbage; [SN] | waits for CE vs corrupts; command registers' residue; commands in the port log; RAM changed (PATWRK?) | — | — | — |
 | GP-15 | garbage in BC, DE, HL, IX, IY, F; DI and EI | SCREEN 5 | "registers: none" (A? F?) and the interrupt state after (SCREEN 8: A, BC, DE, HL, IY kept, IX $000C, EI after DI) | S8, DI | S8, DI | S8, DI |
-| GP-16 | A 'A' | SCRMOD 10-12 (FS-A1WSX) | drawing in the YJK modes | n/a | n/a | — |
+| GP-16 | A 'A' | SCRMOD 10-12 (FS-A1WSX) | drawing in the YJK modes | n/a | n/a | SCREEN 11, 12: as SCREEN 8; SCREEN 10: [the rule of SCREEN 10](../concepts/screen-modes.md#the-pixels-of-screen-10) [M xsc10] |
 | GP-17 | the GP-01, GP-03, GP-12 and GP-16 inputs | called at the main-ROM GRPPRT ($008D) | the main entry: forwards in 5-8 (`*2`), reads LOGOPR ("0 to 8"), and in SCREEN 2-4 draws the MSX1 way | — | — | — |
 | GP-18 | A 'A' | SCREEN 2 / 4 with R#25 CMD set and clear; R#26 / R#27 (horizontal scroll) non-zero | the MSX2+ sub-ROM's drawing outside 5-8, and whether scroll offsets enter the position -- per machine (on the V9938 there is no R#25: the MSX2 rows are the baseline) | — | — | — |
 
@@ -115,4 +119,4 @@ Every case runs on all three references; each machine's result is recorded on it
 
 ## Tests that cover it
 
-`make msx2stage-acceptance` (xsubgpp, xsubgpp2, xsubgpp3).
+`make msx2stage-acceptance` (xsubgpp, xsubgpp2, xsubgpp3, xsc10).

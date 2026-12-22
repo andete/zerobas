@@ -126,7 +126,7 @@ Every case runs on all three references; each machine's result is recorded on it
 | case | inputs | state | what it separates | HB-F900 | NMS 8250 | FS-A1WSX |
 |---|---|---|---|---|---|---|
 | TD-90 | entry A / F $00 and $FF; IX / IY; called with interrupts ON | SCREEN 2, 5 | whether A / F on entry matter (the stop's F); who enables the interrupts | — | — | — |
-| TD-92 | CLOC / CMASK from MAPXYC | SCRMOD 10-12 (FS-A1WSX) | the step and the bound in the YJK modes | n/a | n/a | — |
+| TD-92 | CLOC / CMASK from MAPXYC | SCRMOD 10-12 (FS-A1WSX) | the step and the bound in the YJK modes | n/a | n/a | as SCREEN 8 [M xyjk] |
 | TD-93 | CLOC $8005 / CMASK $D2, $D3 planted by hand | [PG] in SCREEN 5 / 6, ACPAGE 0 and 1 | CLOC not read with a page bit set | — | — | — |
 | TD-94 | a step from MAPXYC (100, 50) | SCREEN 5; [SN] | RAM other than CLOC / CMASK, VRAM, the VDP registers and S#n unchanged | — | — | — |
 

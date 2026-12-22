@@ -96,10 +96,11 @@
       ✅ The font of the text modes (2026-12-22), MSX1 too: INITXT, INIT32 and CHGMOD 0 and 1 load it from CGPNT, from any slot;
         C-BIOS always loaded its own. New probe xfont, 18 cases, SAME on the VG-8020 and all three rows
         ([evidence/AE_xfont_msx1.out](../../evidence/AE_xfont_msx1.out), [evidence/AE_xfont_msx2.out](../../evidence/AE_xfont_msx2.out)).
-      Next, what xyjk still shows:
-      - SCREEN 10 (YAE on, MODE bit 5 off) has a pixel rule of its own in DOGRPH, GRPPRT, READC, SETATR, SETC, SCANR, SCANL,
-        NVBXLN, NVBXFL and CLS; C-BIOS treats it as SCREEN 8.
-      - GRPPRT leaves CLOC and CMASK at the character's position; C-BIOS keeps them.
+      ✅ SCREEN 10's pixels (2026-12-22): the calls that draw or read pixels work in 16 palette colours there and keep the YJK
+        bits around them; C-BIOS drew SCREEN 8 bytes. GRPPRT also moves CLOC and CMASK to the character, and NVBXFL returns
+        A = 0. New probe xsc10, 158 cases, SAME on all three rows
+        ([evidence/AE_xsc10_msx2.out](../../evidence/AE_xsc10_msx2.out)). That closes the SCREEN 10-12 pass over the calls
+        fixed so far; the BLT calls in those modes are not measured.
       Seen on the way:
       - xsubsc2's differing-byte count moves by up to 12 between runs of one build: its records hold clock-chip memory
         that earlier runs leave behind. The probe should set it first.

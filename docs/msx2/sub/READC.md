@@ -50,6 +50,8 @@ the last SETC. Planted bytes read with no SETC before, ATRBYT set to something e
 [READC](../../bios/READC.md): the pattern bit picks a nibble of the colour byte. In SCREEN 0, 1 and 3 it returns a nibble of the pattern
 byte, although the main SETC sets a bit there in SCREEN 0 and 1. Interrupts are on afterwards.
 
+**SCREEN 10** of the MSX2+ has 16 palette colours: [the rule of SCREEN 10](../concepts/screen-modes.md#the-pixels-of-screen-10).
+
 ## Differences from the reference
 
 None seen: C-BIOS's MSX2 / MSX2+ builds (the subject, cbios/src/video.asm) give the same results in every case of this call on all three
@@ -76,7 +78,7 @@ Every case runs on all three references; each machine's result is recorded on it
 | RD-08 | — | R#45 with MXS set (expansion RAM) | MXS cleared by the call vs left (the read then comes from expansion RAM) | — | — | — |
 | RD-09 | garbage in all registers, F; DI / EI | SCREEN 5 | A's flags, registers kept, the interrupt state | — | — | — |
 | RD-10 | — | SCRMOD 2, 3, 4; [MD] | the MSX1 rules through the sub-ROM | [M] not the MSX1 rule: the multicolour nibble in all three [G2 P12-P29]; [MD] — | [M] same | [M] same |
-| RD-11 | — | SCRMOD 10-12 (FS-A1WSX) | the value returned in the YJK modes | n/a | n/a | — |
+| RD-11 | — | SCRMOD 10-12 (FS-A1WSX) | the value returned in the YJK modes | n/a | n/a | SCREEN 11, 12: as SCREEN 8; SCREEN 10: [the rule of SCREEN 10](../concepts/screen-modes.md#the-pixels-of-screen-10) [M xsc10] |
 | RD-13 | MAPXYC (10, 10) | SCREEN 2 with R#25 CMD set and clear | POINT in a non-bitmap mode on the V9958 -- per machine (on the V9938 there is no R#25: the MSX2 rows are the baseline) | — | — | — |
 
 ## Related pages
@@ -86,4 +88,4 @@ Every case runs on all three references; each machine's result is recorded on it
 
 ## Tests that cover it
 
-`make msx2stage-acceptance` (xsubgc, xsubgc2, xsubgc3).
+`make msx2stage-acceptance` (xsubgc, xsubgc2, xsubgc3, xsc10).

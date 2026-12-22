@@ -73,6 +73,8 @@ $99 / $9B logged in xsubbox2):
   [M B 27-29].
 - Called through EXTROM with interrupts off, it returns with them on [M B 0-29].
 
+**SCREEN 10** of the MSX2+ has 16 palette colours: [the rule of SCREEN 10](../concepts/screen-modes.md#the-pixels-of-screen-10).
+
 ## Differences from the reference
 
 None measured: C-BIOS's MSX2 / MSX2+ builds (the subject, cbios/src/sub.asm) send the same commands and leave the same
@@ -100,7 +102,7 @@ Every case runs on all three references; each machine's result is recorded on it
 | BL-11 | the same | GRPACX/Y, CLOC / CMASK, GXPOS / GYPOS distinct markers | which cells it changes (measured S8: GRPACX/Y kept, GXPOS/GYPOS := (min X, max Y - 1); CLOC / CMASK open) | S8 part | S8 part | S8 part |
 | BL-12 | garbage in IY, IX, the alternate set; DI / EI | SCREEN 5 | what "all" covers; the interrupt state after | — | — | — |
 | BL-13 | (10, 10)-(40, 30) | SCRMOD 2, 3, 4 with [MD] | drawing in the MSX1-shaped modes vs nothing | — | — | — |
-| BL-14 | the same | SCRMOD 10-12 (FS-A1WSX) | the YJK modes | n/a | n/a | — |
+| BL-14 | the same | SCRMOD 10-12 (FS-A1WSX) | the YJK modes | n/a | n/a | SCREEN 11, 12: as SCREEN 8; SCREEN 10: [the rule of SCREEN 10](../concepts/screen-modes.md#the-pixels-of-screen-10) [M xsc10] |
 | BL-15 | (10, 10)-(40, 30) | SCREEN 2 / 4 with R#25 CMD set and clear | boxes outside 5-8 on the V9958 -- per machine (on the V9938 there is no R#25: the MSX2 rows are the baseline) | — | — | — |
 
 ## Related pages
@@ -110,4 +112,4 @@ Every case runs on all three references; each machine's result is recorded on it
 
 ## Tests that cover it
 
-`make msx2stage-acceptance` (xsubbox, xsubbox2, xsubbox3).
+`make msx2stage-acceptance` (xsubbox, xsubbox2, xsubbox3, xsc10).

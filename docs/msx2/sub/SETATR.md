@@ -37,6 +37,8 @@ then FORCLR := 7 and ATRBYT := 5 by hand, SETATR, ATRBYT and F read at once [G2 
 - F beyond the carry: the values above. For A $FF in SCREEN 5 the NMS 8250 and HB-F900 give F $A9, the FS-A1WSX $89
   (bit 5, undocumented) [G2 A08].
 
+**SCREEN 10** of the MSX2+ has 16 palette colours: [the rule of SCREEN 10](../concepts/screen-modes.md#the-pixels-of-screen-10).
+
 ## Differences from the reference
 
 C-BIOS's MSX2 / MSX2+ builds store the same ATRBYT and set the same carry in every case, the SCREEN 6 transform
@@ -63,7 +65,7 @@ Every case runs on all three references; each machine's result is recorded on it
 | SA-04 | A 4, 16 | SCRMOD 2, 3, 4 | the MSX1 range through the sub-ROM in the MSX1-shaped modes (SA-04 alone does not show mode dependence: under a fixed 0-15 test every mode agrees; SA-01 / SA-03 do) | [M] SCREEN 2: 15 stored, 16 refused [G2 A13, A14]; 3 / 4 — | [M] same | [M] same |
 | SA-05 | A 7, entry F $00 / $FF, garbage in all registers | each mode | F beyond the carry (MSX1: CP $10 then CCF); registers kept | — | — | — |
 | SA-06 | A 5 | ATRBYT $77, the byte at $F3F3 $66 | which cell is written (the handbook's $F3F3 / $F3F2 conflict) | — | — | — |
-| SA-07 | A 16, $FF | SCRMOD 10-12 (FS-A1WSX) | the range in the YJK modes | n/a | n/a | — |
+| SA-07 | A 16, $FF | SCRMOD 10-12 (FS-A1WSX) | the range in the YJK modes | n/a | n/a | SCREEN 11, 12: as SCREEN 8; SCREEN 10: [the rule of SCREEN 10](../concepts/screen-modes.md#the-pixels-of-screen-10) [M xsc10] |
 | SA-08 | A 5; A 16 | SCREEN 5; [SN] | only ATRBYT changes in RAM; no VDP access | — | — | — |
 | SA-09 | A 16, $80 | SCREEN 6, 8, called at the main-ROM SETATR ($011A) | the main entry forwards in SCREEN 5-8 vs the MSX1 0-15 test | — | — | — |
 
@@ -74,4 +76,4 @@ Every case runs on all three references; each machine's result is recorded on it
 
 ## Tests that cover it
 
-None yet.
+`make msx2stage-acceptance` (xsubgc, xsc10).

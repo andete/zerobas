@@ -63,6 +63,8 @@ leaves $A5, with ATRBYT 9 gives $95. SCREEN 8, EOR: $C3 EOR $5A = $99. SCREEN 2 
 is kept); A is $50, F $44 and HL changes. In SCREEN 0, 1, 2 and 4 it is the MSX1 [SETC](../../bios/SETC.md) with a bit in
 the pattern byte, in SCREEN 3 the nibble; interrupts are on afterwards.
 
+**SCREEN 10** of the MSX2+ has 16 palette colours: [the rule of SCREEN 10](../concepts/screen-modes.md#the-pixels-of-screen-10).
+
 ## Differences from the reference
 
 None seen: C-BIOS's MSX2 / MSX2+ builds (the subject, cbios/src/video.asm) give the same results in every case of this call on all three
@@ -92,7 +94,7 @@ Every case runs on all three references; each machine's result is recorded on it
 | SC-10 | — | [SN] | S#2 on return (returns before its command ends); R#36-R#39, R#44-R#46 residue (PSET used: the pixel's coordinates, ATRBYT, $5x) vs no command in the port log (CPU write) | — | — | — |
 | SC-12 | garbage in all registers; DI / EI | each mode | A / F; registers kept; interrupts after | — | — | — |
 | SC-13 | — | SCRMOD 2, 3, 4; [MD]; LOGOPR 3 | the MSX1 rules through the sub-ROM, and whether LOGOPR acts there | [M] not the MSX1 rule: the multicolour nibble replaced, at CLOC $022C / $07FF too [G2 P12-P29]; LOGOPR 3 ignored in SCREEN 2 [G2 P49]; [MD] — | [M] same | [M] same |
-| SC-14 | — | SCRMOD 10-12 (FS-A1WSX) | writing in the YJK modes | n/a | n/a | — |
+| SC-14 | — | SCRMOD 10-12 (FS-A1WSX) | writing in the YJK modes | n/a | n/a | SCREEN 11, 12: as SCREEN 8; SCREEN 10: [the rule of SCREEN 10](../concepts/screen-modes.md#the-pixels-of-screen-10) [M xsc10] |
 | SC-16 | MAPXYC (10, 10), ATRBYT 9 | SCREEN 2 with R#25 CMD set and clear (V9958 lets commands run outside the bitmap modes) | whether the MSX2+ sub-ROM uses a command in SCREEN 2 -- per machine, no generation assumed | — | — | — |
 
 ## Related pages
@@ -102,4 +104,4 @@ Every case runs on all three references; each machine's result is recorded on it
 
 ## Tests that cover it
 
-`make msx2stage-acceptance` (xsubgc, xsubgc2, xsubgc3).
+`make msx2stage-acceptance` (xsubgc, xsubgc2, xsubgc3, xsc10).

@@ -2176,6 +2176,33 @@ cls_screen6:
                 ld      hl,512
                 jr      cls_bitmap
 
+; SCREEN 10 (MSX2+): SCREEN 8 with YJK and YAE set in R#25 and bit 5 of MODE
+; clear. A pixel's byte with bit 3 set has a palette colour in its high nibble;
+; with bit 3 clear it is a YJK pixel. The low three bits of either kind are part
+; of the YJK colour of the four pixels they are in, so drawing keeps them.
+
+; Output   : Z in SCREEN 10
+; Registers: AF; interrupts are on if the first tests hold
+yae_check:
+                ld      a,(SCRMOD)
+                cp      8
+                ret     nz
+                ld      a,(RG25SAV)
+                cpl
+                and     $18
+                ret     nz
+                ld      a,(MODE)
+                and     $20
+                ret     nz
+        IF MODEL_MSX = MODEL_SUBROM
+                jp      is_msx2plus     ; last, as it is slow
+        ELSE
+                ld      a,($002D)       ; 2 and up is an MSX2+
+                cp      2
+                sbc     a,a
+                ret
+        ENDIF
+
 cls_double:
                 ld      a,(BAKCLR)
                 ld      b,a
@@ -2187,8 +2214,16 @@ cls_double:
                 ret
 
 cls_screen8:
+                call    yae_check
                 ld      a,(BAKCLR)
                 ld      hl,256
+                jr      nz,cls_bitmap
+                rlca                            ; SCREEN 10: a palette colour
+                rlca
+                rlca
+                rlca
+                or      $0F
+                xor     $07
 
 cls_bitmap:
                 push    af

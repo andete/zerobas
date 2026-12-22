@@ -83,7 +83,7 @@ Every case runs on all three references; each machine's result is recorded on it
 | MX-07 | X 0, Y 0 | SCREEN 5 and 6 over [PG] | the page in CLOC ($8000 x ACPAGE, ACPAGE 2 wrapping to 0) vs not. In SCREEN 7 / 8 CLOC cannot show the page (concept page); SETC and READC do | — | — | — |
 | MX-08 | X 256..511 / Y 212..255 / X, Y $FFFF | SCREEN 5, 8; [LN] | out-of-range coordinates: wrapped, clipped, or computed through | [M] X verbatim (300, 511; 600 in SCREEN 7), Y's low byte ($0107 -> $07) [G2 P36-P41]; $FFFF and LN 0 — | [M] same | [M] same |
 | MX-09 | X 100, Y 50 | SCRMOD 2, 3, 4; [MD] | the MSX1 rules ([MAPXYC](../../bios/MAPXYC.md)) through the sub-ROM entry; SCREEN 4 as 2 or as 3 | [M] all three the multicolour form, SCREEN 4 as 3 (at (10, 20), (0, 0)) [G2 P12-P29]; [MD] — | [M] same | [M] same |
-| MX-10 | X 100, Y 50 | SCRMOD 10, 11, 12 (FS-A1WSX) | as SCREEN 8 (byte per pixel) vs something else | n/a | n/a | — |
+| MX-10 | X 100, Y 50 | SCRMOD 10, 11, 12 (FS-A1WSX) | as SCREEN 8 (byte per pixel) vs something else | n/a | n/a | as SCREEN 8 [M xyjk] |
 | MX-11 | entry A, F, HL, IX, IY garbage | each mode | A / F / HL / D left (MSX1: HL = CLOC, D = X in SCREEN 2) | [M] F computed (entry $00 / $FF alike) [G2 P14-P15, P30-P35]; A / HL / D — | [M] same | [M] same |
 | MX-12 | X 100, Y 50 | R#9 LN 0 vs 1 | whether the 192 / 212-line choice affects the mapping | — | — | — |
 | MX-13 | X 100, Y 50; then X 37, Y 120 | SCREEN 5, 7; GRPACX/Y and GXPOS/GYPOS set to two other points; [SN] | the whole-RAM diff: a hidden coordinate copy (model C's Y high byte -- D is not in CMASK: Y $0107 gives $07 [G2 P38] -- or X above 255) and where it lives; GRPACX/Y and GXPOS/GYPOS untouched | — | — | — |

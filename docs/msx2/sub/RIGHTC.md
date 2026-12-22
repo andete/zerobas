@@ -88,7 +88,7 @@ Every case runs on all three references; each machine's result is recorded on it
 | case | inputs | state | what it separates | HB-F900 | NMS 8250 | FS-A1WSX |
 |---|---|---|---|---|---|---|
 | RC-90 | entry A / F $00 and $FF; IX / IY; called with interrupts ON | SCREEN 2, 5 | whether A / F on entry matter; who enables the interrupts (the move or EXTROM) | — | — | — |
-| RC-92 | CLOC / CMASK from MAPXYC | SCRMOD 10-12 (FS-A1WSX) | the step in the YJK modes | n/a | n/a | — |
+| RC-92 | CLOC / CMASK from MAPXYC | SCRMOD 10-12 (FS-A1WSX) | the step in the YJK modes | n/a | n/a | as SCREEN 8 [M xyjk] |
 | RC-93 | CLOC $8000 + offset planted by hand | [PG] in SCREEN 5 / 6 | the 16-bit add across $FFF8 and with ACPAGE set | — | — | — |
 | RC-94 | a step from MAPXYC (100, 50) | SCREEN 5; [SN] | RAM other than CLOC / CMASK, VRAM, the VDP registers and S#n unchanged | — | — | — |
 

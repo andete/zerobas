@@ -63,6 +63,8 @@ windows preset $5A -- the ones read are named below):
 - **Interrupts:** SCREEN 0 and 1 keep the entry state, SCREEN 2 and up return with them on [M C 0-17]. With the key line
   on, a DI entry in SCREEN 0 comes back with interrupts on from the two MSX2s and off from the FS-A1WSX [M C 42].
 
+**SCREEN 10** of the MSX2+ has 16 palette colours: [the rule of SCREEN 10](../concepts/screen-modes.md#the-pixels-of-screen-10).
+
 ## Differences from the reference
 
 C-BIOS's MSX2 / MSX2+ builds (the subject, cbios/src/sub.asm and video.asm) give the same VRAM, cells and interrupt state in
@@ -83,7 +85,7 @@ line and the lines 192-255 of each page).
 | case | inputs | state | what it separates | HB-F900 | NMS 8250 | FS-A1WSX |
 |---|---|---|---|---|---|---|
 | CL-Z | Z set / clear, A and carry set independently | SCREEN 0 and 5 | Z gate present in the sub-ROM entry or not | ? | ? | ? |
-| CL-YJK | BAKCLR $C5 | SCRMOD 10, 11, 12, VDP in that mode where the machine has it | fill byte in the YJK modes vs out of range | ? | ? | ? |
+| CL-YJK | BAKCLR | SCREEN 10, 11, 12 | the fill byte | n/a | n/a | SCREEN 11, 12: as SCREEN 8; SCREEN 10: BAKCLR × 16 + 8 [M xsc10, xyjk] |
 | CL-BUSY | SCREEN 5, 8 | a long VDP command running (S#2 CE = 1) at entry | waits vs overwrites | ? | ? | ? |
 | CL-80 | SCREEN 0, LINL40 80 | blink table garbage | 1920 / 2160 cells cleared; blink table cleared or not | ? | ? | ? |
 | CL-SPR | SCREEN 5 | sprite tables at $7400-$7FFF garbage | sprite / palette tables beyond line 212 kept | ? | ? | ? |
@@ -98,4 +100,4 @@ line and the lines 192-255 of each page).
 
 ## Tests that cover it
 
-`make msx2stage-acceptance` (xsubcls, xsubcls2).
+`make msx2stage-acceptance` (xsubcls, xsubcls2, xsc10).

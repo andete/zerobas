@@ -61,6 +61,8 @@ xsubbox2):
 - CLOC / CMASK and GRPACX / GRPACY are kept; called through EXTROM with interrupts off, it returns with them on
   [M F 0-27].
 
+**SCREEN 10** of the MSX2+ has 16 palette colours: [the rule of SCREEN 10](../concepts/screen-modes.md#the-pixels-of-screen-10).
+
 ## Differences from the reference
 
 C-BIOS's MSX2 / MSX2+ builds (the subject, cbios/src/sub.asm) send the same fill command and leave the same cells in all
@@ -92,4 +94,4 @@ Every case runs on all three references; each machine's result is recorded on it
 
 ## Tests that cover it
 
-`make msx2stage-acceptance` (xsubbox, xsubbox2, xsubfill).
+`make msx2stage-acceptance` (xsubbox, xsubbox2, xsubfill, xsc10).

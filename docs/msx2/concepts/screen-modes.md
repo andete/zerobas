@@ -86,7 +86,26 @@ On the MSX2+ these are **SCREEN 8 with bits set in R#25**. SCRMOD stays 8; what 
   MODE is not changed. SETTXT, SETGRP and SETPAG keep all of R#25 [M] ([xyjk.asm](../../../probes/bios/spec/xyjk.asm),
   [evidence/AE_xyjk_msx2.out](../../../evidence/AE_xyjk_msx2.out)).
 - **In SCREEN 11 and 12** every other call measured there does what it does in SCREEN 8 (some leave other values in A or F).
-- **In SCREEN 10** the calls that draw or read pixels have a rule of their own; it is being measured.
+- **In SCREEN 10** the calls that draw or read pixels work in 16 palette colours, below.
+
+### The pixels of SCREEN 10
+
+A byte with **bit 3 set** is a pixel in the palette colour of its high nibble; with bit 3 clear it is a YJK pixel. The low three
+bits of either are part of the YJK colour of its group of four pixels. The calls look at SCRMOD 8, YJK and YAE both set in
+RG25SAV and bit 5 of MODE clear; with bit 5 set (SCREEN 11) they treat the byte as SCREEN 8's [M]
+([xsc10.asm](../../../probes/bios/spec/xsc10.asm), [evidence/AE_xsc10_msx2_decoded.out](../../../evidence/AE_xsc10_msx2_decoded.out)).
+
+- **Drawing with LOGOPR 0** (DOGRPH, SETC, NVBXLN, NVBXFL, GRPPRT): byte := (byte AND 7) OR colour × 16 OR 8. So the YJK colour
+  around a drawn pixel stays. A colour above 15 also sets low bits: its bits 5-7 go to bits 0-2.
+- **Any other LOGOPR** (the whole byte is looked at, so $10 too): byte := byte op (colour × 16), without the 8, by the operation in
+  the low four bits. AND can so turn a palette pixel into a YJK one, and the T forms skip colour 0.
+- These calls return A = LOGOPR and F as after `and a`; GRPPRT keeps A. GRPPRT draws the 0 pixels in BAKCLR by the same rule.
+- **READC** returns the high nibble of a palette pixel, and **$FF for a YJK pixel**.
+- **SETATR** takes 0-15 and refuses 16 and up with the C-flag set. The main ROM's SETATR takes every value.
+- **SCANR, SCANL**: a pixel has the border colour when it is a palette pixel in BDRATR's low nibble; a YJK pixel never is the
+  border. The run is painted as with LOGOPR 0, whatever LOGOPR holds.
+- **CLS** fills with BAKCLR × 16 + 8.
+- The main ROM's READC, SETC, SCANR, SCANL, GRPPRT and CLS give the same; its SETC does not look at LOGOPR.
 
 ## The VDP registers in the modes
 
