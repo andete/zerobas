@@ -12,9 +12,7 @@ range/type ERROR path routes through stmt_error -> print_string -> CHPUT (a BIOS
 entry absent in the host), so it is covered by the live acceptance gate
 (basic_probe_mid_stmt.py), not here.
 
-Like test_str_fn/test_str_engine this builds basic/main-reloc.asm (ROM_BASE=$2812);
-the lean 16 KB build has no string engine and no MID$ statement (the exec_stmt hook
-is gated out, byte-identical) and would fail this by design.
+It runs in the assembled main ROM (msxtest.assemble_main).
 
 Oracle basis: the MID$ statement token ($FF $83, same as the MID$ function) is a
 black-box VG-8020 crunch capture (S2); the overwrite semantics (LEN(A$) invariant,

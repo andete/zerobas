@@ -2,16 +2,14 @@
 # SPDX-License-Identifier: BSD-2-Clause
 """Unit test: string engine S4 — the core string VERBS.
 
-Covers the eight S4 handlers (basic/str-engine.asm) wired through the gated
+Covers the eight S4 handlers (basic/str-engine.asm) wired through the
 evaluator / PRINT / str_eval hooks:
 
   string -> number   LEN / ASC / VAL      (numeric factor: `eval`, read DE)
   number/str -> str  CHR$ / STR$ /
                      LEFT$ / RIGHT$ / MID$ (string operand: `str_eval`, read STRPTR)
 
-Like test_str_engine (S3) this builds basic/main-reloc.asm (ROM_BASE=$2812) — the
-lean 16 KB build has no verbs (its kwtable omits the keywords and its evaluator/
-str_eval hooks fall through, byte-identical) and would fail these by design.
+It runs in the assembled main ROM (msxtest.assemble_main).
 
 Oracle basis:
 - Verb semantics (1-based MID$, LEFT$/RIGHT$ head/tail clamps, ASC "" = error,

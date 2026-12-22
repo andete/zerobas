@@ -127,18 +127,16 @@ def assemble_main(rom, sym):
 
 
 class Machine:
-    # rom_base is mandatory and has no default: a default of $4000 (the lean 16 KB
-    # cartridge's org) made tests that omitted it assemble and assert against the
-    # lean build instead of the shipped image. Name the base at the call site:
-    # $2812 the BASIC image, $4000 the disk ROM, $0000 the sub ROM.
-    # docs/archive/spec-lean-retire-s3-gates.md §5, F-U.
+    # rom_base is mandatory and has no default, so that no test asserts against
+    # an image at the wrong place. Name the base at the call site: MAIN_BASE the
+    # main ROM, $4000 the disk ROM, $0000 the sub ROM.
     def __init__(self, rom_path, sym_path, rom_base):
         self.mem = bytearray(0x10000)
         with open(rom_path, "rb") as fh:
             rom = fh.read()
         # An older tree's BASIC, assembled on its own, may place code in C-BIOS's padding
         # below its BASIC_ORG, and pasmo --bin emits one image from the lowest org,
-        # so a self-assembled BASIC image can be longer than $8000 - $2812. It
+        # so a self-assembled BASIC image can be longer than $8000 - BASIC_IMAGE_BASE. It
         # always ends at $7FFF, so its base is read from its own length. This
         # applies only when the caller named the BASIC base and the image cannot
         # fit above it, and it says so once.

@@ -13,9 +13,5 @@
       3b. docs/spec-*.md, docs/decision-*.md, docs/handover-*.md: about 750 lines of "repack" in design records of
          finished arcs. Rather than rewrite them, decide per page: archive (a finished arc's record) or rewrite (a
          page a reader uses today). basic/PROVENANCE.md and sub/PROVENANCE.md are records and keep their words.
-      5. Lean-only code paths still in probes: basic_probe_crunch.py's `--cart` mode and its repack/lean comments,
-         basic_probe_linemax.py's LEAN-cart battery note. No lean cart can be built; remove the modes.
-      6. Unit-test docstrings name basic/main-reloc.asm and rom_base=$2812 (tests/test_graphics.py, test_sound.py,
-         test_input.py, test_mid_stmt.py, ...): since D-ONETREE step 5a every test assembles the merged main ROM.
-      4. probes/lib/omsx_preflight.py: the textual XML read is justified by a stray `--` in the old installer's
-         comment; the reason now is any third-party config, say so.
+      ✅ 4, 5, 6. The preflight's reason for its textual XML read, the lean `--cart` mode of basic_probe_crunch.py, the lean notes of
+         basic_probe_linemax.py and the unit tests' docstrings describe the one main ROM (2026-12-22).

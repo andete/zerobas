@@ -208,18 +208,11 @@ def _bnd_case(m):
 CASES += [_bnd_case(m) for m in (0, 1, 2, 4, 6, 7, 8, 9, 10)]
 
 
-# --- the `lnum` battery: THE EXPANSION THE LEAN CART *CAN* REACH --------------
-# ⚠️ "The lean build has no float pack, so its crunch cannot expand" is REASONING,
-# and it is wrong. The float literal is only the WIDEST expansion, not the only
-# one: a line-number reference crunches to `$0E` + a 16-bit word -- THREE bytes
+# --- the `lnum` battery: EXPANSION WITHOUT FLOAT LITERALS ---------------------
+# The float literal is only the WIDEST expansion, not the only one: a line-number reference crunches to `$0E` + a 16-bit word -- THREE bytes
 # from as little as ONE source character (basic/tokenise.inc branch_lineno, MSX2
 # TH Figure 2.12). In an `ON..GOTO` list every `,1` is two characters and four
-# bytes, so a 95-character line reaches ~174 -- past a 96-byte TOKBUF, in a build
-# with no float literals anywhere.
-#
-# This battery is what decides whether the §2 defect is repack-only. It is asked
-# of the LEAN cart (`--zb-machine zerobas_MSX1_EU`) as well as the repack
-# build, because the two crunch it differently and only one of them was suspected.
+# bytes, so a 95-character line reaches ~174.
 def _lnum_case(k):
     return (f"lnum-{k}", "tok", ["20 ONAGOTO1" + ",1" * k])
 
@@ -265,9 +258,8 @@ CASES += [
     # POOLSIZE/STRTAB sit 210+ bytes past TOKBUF, well inside a 407-byte write.
     ("corrupt-ctl", "corrupt",
      ["CLS", "A=" + "0#" * 5, "B=7", 'PRINT"[";B;"]"']),
-    # The LEAN cart's own overrun, via line-number references instead of float
-    # literals (see the `lnum` battery): 174 crunched bytes into the same 96, and
-    # in the lean build TOKBUF+96 is VARTAB -- the LIVE variable table. `A=0` so
+    # The expansion via line-number references instead of float literals (see the
+    # `lnum` battery): 174 crunched bytes. `A=0` so
     # the ON..GOTO falls through and the only thing under test is the crunch.
     ("corrupt-lnum", "corrupt",
      ["CLS", "A=0", "B=7", "ONAGOTO1" + ",1" * 42, 'PRINT"[";B;"]"']),

@@ -29,10 +29,6 @@ Method: two halves, both needed.
 `dw` targets are also resolved against the symbol file, so an address that is
 not any `ex_*` label is reported rather than accepted.
 
-There is one image and one column; the lean 16 KB cart and its `IF ROM_BASE`
-gates are retired (docs/archive/spec-lean-retire-s3-gates.md), so EXPECTED has
-no per-entry guard field.
-
 Oracle: the dispatch contract itself. A handler's `in:` is HL = the statement
 cursor, and control arrives by jump, not call. No reference ROM is involved.
 
@@ -237,8 +233,7 @@ def check_build(tag, rom_base):
             return ord(name[1])
         return m.sym[name]
 
-    # Every entry is unconditionally resident (the lean build is retired,
-    # docs/archive/spec-lean-retire-s3-gates.md), so the whole table is expected.
+    # Every entry is unconditionally resident, so the whole table is expected.
     want = {tokval(tname): (tname, hname) for tname, hname in EXPECTED}
     got = {t: a for t, a in table}
     stmt_error = m.addr("stmt_error")

@@ -29,11 +29,6 @@ sys.path.insert(0, HERE)
 
 from msxtest import MAIN_BASE, Machine, assemble_main, carry  # noqa: E402
 
-# The image under test is loaded at its ORG. Named here rather than
-# defaulted: msxtest.Machine's old default was $4000, the retired lean
-# cart's org, so a BASIC test that omitted it silently tested the lean
-# build (docs/archive/spec-lean-retire-s3-gates.md §5, F-U).
-
 ROM = tp("zb_vars.rom")
 SYM = tp("zb_vars.sym")
 
@@ -54,19 +49,9 @@ def run():
     m = Machine(ROM, SYM, rom_base=MAIN_BASE)
     s = m.sym
 
-    # ⚠️ THIS TEST NO LONGER DRIVES var_set_key / var_get_key, AND THAT IS THE
-    # WHOLE POINT OF THE PORT. Those two (and var_find beneath them) walk the
-    # fixed 32-slot VARTAB pool, which vars.asm itself calls "the LEAN build's
-    # int-only 4-byte-stride walk". On the shipped build they have ZERO callers:
-    # scalars live in the contiguous chain the ARY sub-ROM tenant manages (arrays
+    # Scalars live in the contiguous chain the ARY sub-ROM tenant manages (arrays
     # slice-4b), reached through var_store_fac / var_load_fac keyed on
-    # (name0, name1, TYPE). Driving the pool here asserted a store nothing writes
-    # to and nothing reads from -- it only ever passed because msxtest.Machine's
-    # rom_base defaulted to $4000 and this was therefore the LEAN image
-    # (docs/archive/spec-lean-retire-s3-gates.md §5, F-U). STRTAB is gone outright.
-    #
-    # The KEYING rules under test are unchanged, so every case below asserts the
-    # same property against the store the shipped build actually uses.
+    # (name0, name1, TYPE). The keying rules are what every case below asserts.
     TYPE_INT = 2                  # VARTYPE: 2/4/8 = int16/single/double, 1 = string
     DEFTBL_STR = s["DEFTBL_STR"]  # the DEFtbl's STRING code (namespace P), read
                                   # from the image rather than hardcoded: it has

@@ -1316,7 +1316,7 @@ evidence/AE_xd_snext_fix.out	f7d5a7e25469				unknown
 evidence/AE_xd_snext_fix_scr.out	f7d5a7e25469				unknown	
 evidence/AE_xd_snext_scr.out	5676597d7e2f	evidence/drvb_probe.py			inferred	cite:disk/kernel-errtext.asm
 evidence/AE_xdfmt3_first.out	0f1de6086048				unknown	
-evidence/AE_xdiskclock.out		evidence/xdiskclock_run.py			stated	file
+evidence/AE_xdiskclock.out	031f7c07cbc6	evidence/xdiskclock_run.py			stated	file
 evidence/AE_xdlnm_msx2.out	b7a898d84102	probes/bios/biosl_run.py	probes/bios/spec/xdlnm.asm --row msx2all	Philips_NMS_8250,zerobas_CBIOS_MSX2_EU_DISK,Sony_HB-F900,zerobas_CBIOS_MSX2_JP_DISK,Panasonic_FS-A1WSX,zerobas_CBIOS_MSX2+_JP_DISK	stated	file
 evidence/AE_xdlnm_msx2_decoded.out	b7a898d84102	probes/bios/biosl_run.py	probes/bios/spec/xdlnm.asm --row msx2all	Philips_NMS_8250,zerobas_CBIOS_MSX2_EU_DISK,Sony_HB-F900,zerobas_CBIOS_MSX2_JP_DISK,Panasonic_FS-A1WSX,zerobas_CBIOS_MSX2+_JP_DISK	stated	file
 evidence/AE_xdogrph_msx2.out	3c7d7ad60d43	probes/bios/biosl_run.py	probes/bios/spec/xdogrph.asm --row msx2all	Philips_NMS_8250,zerobas_CBIOS_MSX2_EU_DISK,Sony_HB-F900,zerobas_CBIOS_MSX2_JP_DISK,Panasonic_FS-A1WSX,zerobas_CBIOS_MSX2+_JP_DISK	stated	file
@@ -5039,7 +5039,7 @@ evidence/xclkboot_run.py	c6f8c05d8b16				n/a
 evidence/xclrspr_decode.py	788ff007c04a				n/a	
 evidence/xclrtxt_decode.py	6b49d2a05b0d				n/a	
 evidence/xdfmt3_first.asm	0f1de6086048				n/a	
-evidence/xdiskclock_run.py					n/a	
+evidence/xdiskclock_run.py	031f7c07cbc6				n/a	
 evidence/xdisknum.py	dcd806c8b8e2				n/a	
 evidence/xdlnm_decode.py	b7a898d84102				n/a	
 evidence/xdogrph_decode.py	3c7d7ad60d43				n/a	

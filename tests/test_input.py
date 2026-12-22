@@ -2,9 +2,7 @@
 # SPDX-License-Identifier: BSD-2-Clause
 """Unit test: console INPUT / LINE INPUT — the BIOS-independent core.
 
-basic/input.asm's console handler is assembled ONLY in zerobas's build
-(ROM_BASE < $4000), so this builds basic/main-reloc.asm (ROM_BASE=$2812) and loads it
-at that base — the lean build has no console INPUT by design.
+Runs basic/input.asm's console handler in the assembled main ROM (msxtest.assemble_main).
 
 The full statement (prompt printing, read_line, var assignment) needs the keyboard +
 the screen, which is the openMSX oracle probe's job (basic_probe_input.py). What is

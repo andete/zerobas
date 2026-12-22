@@ -67,11 +67,6 @@ sys.path.insert(0, HERE)
 
 from msxtest import MAIN_BASE, Machine, assemble_main  # noqa: E402
 
-# The image under test is loaded at its ORG. Named here rather than
-# defaulted: msxtest.Machine's old default was $4000, the retired lean
-# cart's org, so a BASIC test that omitted it silently tested the lean
-# build (docs/archive/spec-lean-retire-s3-gates.md §5, F-U).
-
 ROM = tp("zb_print.rom")    # reuse the same basic ROM (list.asm is included in main.asm)
 SYM = tp("zb_print.sym")
 SRC = 0xC000          # ASCII source for tokenise

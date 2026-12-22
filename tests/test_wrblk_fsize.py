@@ -33,10 +33,7 @@ sys.path.insert(0, HERE)
 
 from msxtest import Machine, carry, zero  # noqa: E402
 
-# The image under test is loaded at its ORG. Named here rather than
-# defaulted: msxtest.Machine's old default was $4000, the retired lean
-# cart's org, so a BASIC test that omitted it silently tested the lean
-# build (docs/archive/spec-lean-retire-s3-gates.md §5, F-U).
+# Where the image under test loads (its ORG).
 DISK_BASE = 0x4000
 
 ROM = tp("zb_wrblk_fsize_ut.rom")

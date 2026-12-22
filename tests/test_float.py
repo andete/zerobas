@@ -3,10 +3,8 @@
 """Unit test: math float pack slice F1 -- literal crunch + PRINT formatter
 docs/concepts/numbers.md.
 
-Mirrors tests/test_mid_stmt.py's pattern: assembles basic/main-reloc.asm
-(ROM_BASE=$2812; the lean 16 KB build has no float pack, gated out byte-
-identical) and drives individual routines directly via the emulator-free
-Z80 harness (tests/msxtest.py) -- no openMSX.
+Assembles the main ROM (msxtest.assemble_main) and drives individual routines
+directly via the emulator-free Z80 harness (tests/msxtest.py) -- no openMSX.
 
 Two matrices, both mirroring the oracle captures of the float probes
 (docs/concepts/numbers.md; basic_probe_floatlit.py /
@@ -536,7 +534,7 @@ def run():
 
     # Second machine for the evicted literal CRUNCH (sub.rom, page-0 tenant,
     # subrom S2b). Same RAM cell addresses (shared sysvars.inc), so SRC/TOKBUF/
-    # TKOVF poke/peek align. The formatter (flt_out) stays RESIDENT in main-reloc.
+    # TKOVF poke/peek align. The formatter (flt_out) stays in the main ROM.
     ms = Machine(SUB_ROM, SUB_SYM, rom_base=0x0000)
 
     fails = 0

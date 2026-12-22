@@ -9,7 +9,7 @@ G2 (docs/spec-basic-graphics-g2.md §8): the pure-math leaves G2 adds:
   * gfx_color_rmw     the colour-clash decision (sub/graphics.asm)  [rom_base=0]
   * gfx_point_extract the POINT pixel-colour read (sub/graphics.asm) [rom_base=0]
   * gfx_in_range      the resident on-screen range test (basic/graphics.asm)
-                      -- repack-only, so built from main-reloc.asm [rom_base=$2812]
+                      -- in the main ROM [rom_base=MAIN_BASE]
 
 Oracle: the VG-8020 black-box pins (spec-basic-graphics.md §11.2/§11.3/§11.8 and
 the G2 capture pass). Assembles the real asm and drives it by label; locks the
@@ -53,7 +53,7 @@ def poke_fpnum(m, base, value):
 
 # --- G4 CIRCLE (docs/spec-basic-graphics-g4.md) --------------------------------
 # Both the tenant (sub/graphics.asm, rom_base=0) and the resident (ex_circle,
-# basic/graphics.asm, rom_base=$2812 via main-reloc.asm) are testable here.
+# basic/graphics.asm, in the main ROM) are testable here.
 G4_DATA = json.load(open(os.path.join(ROOT, "evidence", "g4_pointsets.json")))
 G4_BND = json.load(open(os.path.join(ROOT, "evidence", "g4_arc_boundary_capture.json")))
 
@@ -254,7 +254,7 @@ def zwedge_prep(m, soct, su14, eoct, eu14, r, sneg=0, eneg=0,
 
 def make_p1_tenant_machine():
     """A machine in the page-1-tenant memory map: main low-region float pack and
-    page 0 (reloc image at $2812) with the sub-ROM's page 1 ($4000-$7FFF, the
+    page 0 with the sub-ROM's page 1 ($4000-$7FFF, the
     CIRCLE-parse tenant and its moved float glue) overlaid on main page 1, as a
     page-1 CALSLT sees it. The tenant's cpt_boundary_prep can then call
     fp_cmp/fp_mul/... and read its own GFX_*_PI constants. Returns

@@ -178,10 +178,10 @@ _FILENAME = re.compile(r"<filename>\s*(.*?)\s*</filename>", re.S)
 def xml_filenames(path: str) -> list[str]:
     """The <filename> texts of a machine config.
 
-    Textual rather than `xml.etree`: the config
-    `tools/install_machines.py` writes can carry a literal `--` inside an
-    XML comment, which is illegal and makes ElementTree refuse the whole file,
-    though openMSX's parser tolerates it. A guard that cannot read the config it
+    Textual rather than `xml.etree`: any machine config can be named here, also
+    one from openMSX or written by hand. A literal `--` inside an XML comment is
+    illegal and makes ElementTree refuse the whole file, though openMSX's parser
+    tolerates it. A guard that cannot read the config it
     vouches for fails open, so comments are stripped and the elements read
     directly."""
     with open(path, "r", errors="replace") as f:

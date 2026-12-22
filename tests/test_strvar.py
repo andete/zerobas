@@ -30,11 +30,6 @@ sys.path.insert(0, HERE)
 
 from msxtest import MAIN_BASE, Machine, assemble_main, carry  # noqa: E402
 
-# The image under test is loaded at its ORG. Named here rather than
-# defaulted: msxtest.Machine's old default was $4000, the retired lean
-# cart's org, so a BASIC test that omitted it silently tested the lean
-# build (docs/archive/spec-lean-retire-s3-gates.md §5, F-U).
-
 ROM = tp("zb_vars.rom")
 SYM = tp("zb_vars.sym")
 
@@ -57,16 +52,10 @@ def run():
     m = Machine(ROM, SYM, rom_base=MAIN_BASE)
     s = m.sym
 
-    # ⚠️ THERE IS NO STRTAB. This test used to walk an 8-slot fixed pool of
-    # [name0][name1][len][32 bytes] entries at STRTAB. That pool is the LEAN
-    # build's string store; sysvars.inc marks STRTAB/STRENTSZ/STRSLOTS/STREND
-    # LEAN-ONLY and S3 deleted them with the gates. On the shipped build string
-    # scalars are ordinary entries in the unified chain the ARY sub-ROM tenant
+    # String scalars are ordinary entries in the unified chain the ARY sub-ROM tenant
     # manages (arrays slice-4c), and a value is a 3-byte [len][ptr] descriptor
-    # pointing at a heap body -- NOT [len][bytes] inline. The test ran on the
-    # lean build until S3 because msxtest.Machine's rom_base defaulted to $4000
-    # (docs/archive/spec-lean-retire-s3-gates.md §5, F-U).
-    STRMAX   = s["STRMAX"]     # 255 on the shipped build (was 32 in the pool)
+    # pointing at a heap body -- NOT [len][bytes] inline.
+    STRMAX   = s["STRMAX"]     # 255
     STRSCR   = s["STRSCR"]     # scratch BODY buffer for literals
     RVDESC   = s["RVDESC"]     # the [len][ptr] descriptor that wraps STRSCR
     STRPTR   = s["STRPTR"]     # pointer word -> active descriptor
@@ -133,12 +122,9 @@ def run():
     # ==================================================================
     # Case 3: a STRMAX-length string round-trips WITHOUT truncation.
     #
-    # ⚠️ THE SUBJECT CHANGED, and this is a port, not a relaxation. On the lean
-    # build STRMAX was 32 -- the fixed pool entry's body width -- so this case
-    # asserted that a 42-byte source was CLAMPED. On the shipped build bodies are
-    # heap-allocated and STRMAX is 255, which is also the largest length a
+    # Bodies are heap-allocated and STRMAX is 255, which is also the largest length a
     # descriptor's one-byte length field can express: there is no over-long source
-    # to clamp. What is still worth asserting is the boundary itself -- the longest
+    # to clamp. What is worth asserting is the boundary itself -- the longest
     # representable string survives intact rather than wrapping or truncating.
     # ==================================================================
     # A STRMAX body needs a pool that can hold it: the cold-boot default is 200 B,
@@ -170,10 +156,9 @@ def run():
     cpu_ev = m.call("str_eval", hl=TOKBUF)
     val_strptr = m.mem[STRPTR] | (m.mem[STRPTR + 1] << 8)
     desc_len, desc_bytes = deref(val_strptr)
-    # ⚠️ TWO CHANGES HERE, BOTH MEASURED.
+    # Two facts, both measured.
     # (a) STRPTR points at RVDESC, not at STRSCR: RVDESC is the [len][ptr]
-    #     descriptor (str-engine.asm mk_rvdesc), STRSCR is a body buffer. On the
-    #     lean build the two were one address because the descriptor WAS the body.
+    #     descriptor (str-engine.asm mk_rvdesc), STRSCR is a body buffer.
     # (b) A LITERAL IS NOT COPIED AT ALL. The descriptor's pointer aims straight
     #     into the token stream at the literal's first byte (TOKBUF+1, past the
     #     opening quote) -- STRSCR is not involved on this path. Asserting

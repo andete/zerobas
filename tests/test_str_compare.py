@@ -19,9 +19,7 @@ Covers three layers:
      type_mismatch_error, print zerobas's own "Type mismatch" message, and the
      REST OF THE LINE does not run (mirrors stmt_error's existing convention).
 
-Like test_str_engine/test_str_verbs this builds basic/main-reloc.asm (ROM_BASE=
-$2812) -- the lean 16 KB build has no string engine / no comparator and would fail
-these by design (spec-basic-string-compare.md).
+It runs in the assembled main ROM (msxtest.assemble_main).
 
 Oracle basis:
 - Comparison semantics (unsigned byte-by-byte, shorter-is-less, case-sensitive,
@@ -329,10 +327,7 @@ def run():
     def var(mm, name):
         # F3 S3a (docs/concepts/variables.md): numeric variables are now
         # TYPED, keyed on (name, resolved type) with variable-width entries: an
-        # unsuffixed name like T/U/V/R defaults to DOUBLE. var_get_key still
-        # exists (byte-identical, lean-build-only int accessor) but no longer
-        # matches zerobas's build's actual storage shape, so probing it directly
-        # here would misread past the [type] byte this slice inserted. Read
+        # unsuffixed name like T/U/V/R defaults to DOUBLE. Read
         # through var_load_fac instead (BC=key, A=8=double), which returns the
         # variable's int16 fast-path value exactly like every other float-aware
         # int consumer (ev_f_var, PRINT, ...).

@@ -2,9 +2,7 @@
 # SPDX-License-Identifier: BSD-2-Clause
 """Unit test: BASIC-ROM `ex_sound` (SOUND statement), no emulator.
 
-SOUND is a repack-only feature (ROM_BASE < $4000), so this builds
-basic/main-reloc.asm (ROM_BASE=$2812) and loads it at that base — the same as
-test_input.py / the string-engine tests.
+Runs in the assembled main ROM (msxtest.assemble_main).
 
 This is the fast regression layer under the load-bearing VG-8020 differential
 (probes/basic/basic_probe_sound.py). It locks the PSG-write logic — the direct

@@ -34,10 +34,6 @@ sys.path.insert(0, HERE)
 
 from msxtest import MAIN_BASE, Machine, assemble_main  # noqa: E402
 
-# The image under test is loaded at its ORG. Named here, not defaulted, so a
-# test cannot silently run against another build
-# (docs/archive/spec-lean-retire-s3-gates.md §5, F-U).
-
 ROM = tp("zb_stmt.rom")
 SYM = tp("zb_stmt.sym")
 SRC = 0xC000
@@ -79,11 +75,8 @@ def run_prog_cap(m, lines):
 
 
 def var(m, name):
-    # Uses for_get, not var_get_key: var_get_key walks the fixed VARTAB pool
-    # (the retired lean build's int-only store), while on the shipped image
-    # scalars live in the contiguous chain the ARY sub-ROM tenant manages, so
-    # it reads 0 for everything a program set
-    # (docs/archive/spec-lean-retire-s3-gates.md §5, F-U).
+    # Uses for_get: scalars live in the contiguous chain the ARY sub-ROM
+    # tenant manages.
     # It takes a key, not a letter: the FOR frame carries the loop variable's
     # identity as [name1][name0][type] (name0 at +1). Type comes from DEFTBL, as
     # a hardcoded 8 would lie under DEFINT. docs/spec-basic-forvar.md §4.5.

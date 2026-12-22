@@ -43,8 +43,6 @@ sys.path.insert(0, HERE)
 
 from msxtest import MAIN_BASE, Machine, StackLost, assemble_main  # noqa: E402
 
-# The shipped image at its ORG, named here rather than defaulted -- msxtest's old
-# default was $4000, the retired lean cart's org (docs/archive/spec-lean-retire-s3-gates.md §5).
 ROM = tp("zb_hguard.rom")
 SYM = tp("zb_hguard.sym")
 CODE = 0xC000    # scratch: hand-assembled Z80 for the synthetic rows

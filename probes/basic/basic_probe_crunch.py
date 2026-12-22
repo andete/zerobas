@@ -23,18 +23,10 @@ across the whole corpus on both machines before the switch (spike_crunch), and
 strictly stronger: embedded-0x00 lines (a=256, goto 40, bsave …,&hc000) are now
 compared in FULL instead of truncated at the first embedded zero.
 
-Two zerobas targets:
-  * `--cart build/basic.rom` -- the lean 16 KB cartridge on the reference machine
-    (the original mode; runs LINES + CRUNCH_ONLY).
-  * `--zb-machine zerobas_MSX1_EU_DISK` -- the merged build, whose BASIC
-    is baked into slot 0 (no cart). This mode ADDS the string-engine keywords
-    (LEN/LEFT$/RIGHT$/MID$/CHR$/ASC/STR$/VAL) plus the string-functions slice
-    (HEX$/OCT$/SPACE$ -- $FF-prefixed; STRING$/INSTR -- bare single-byte
-    tokens): the lean build emits them as verbatim ASCII (they never tokenise),
-    so only zerobas's build can be proven to crunch them byte-for-byte like
-    the VG-8020 -- AND against the §4 captured token bytes
-    (docs/spec-basic-string-engine.md, docs/spec-basic-string-functions.md).
-    This is the crunch half of `string-acceptance`.
+The gate runs the keyword cases (STR_KEYWORDS, STR_KEYWORDS_1B): each is compared with
+the VG-8020 AND against the token bytes captured there (docs/spec-basic-string-engine.md,
+docs/spec-basic-string-functions.md). `--full` adds the whole LINES + CRUNCH_ONLY corpus.
+This is the crunch half of `string-acceptance`.
 
 Clean-room: this only *compares observed outputs*. No disassembly; the reference
 ROM is a black box. See the clean-room firewall (CONTRIBUTING.md).
@@ -158,9 +150,8 @@ CRUNCH_ONLY = [
     "put#1,1",
 ]
 
-# String-engine keywords (repack-only; --zb-machine). Each is a $FF-prefixed function
-# token from the same contiguous MSX-BASIC function table as LEN/STR$/VAL; the lean
-# build keeps them verbatim ASCII, so they are proven only against zerobas's build.
+# String-engine keywords. Each is a $FF-prefixed function token from the same
+# contiguous MSX-BASIC function table as LEN/STR$/VAL.
 # EXPECT is the §4 captured $FF-suffix (docs/spec-basic-string-engine.md) -- the crunch
 # is checked BOTH ways: zerobas == VG-8020 reference, and the suffix == the table.
 # bload LEADS (freeze at TAPION with the line crunched; the body never executes).
@@ -192,16 +183,14 @@ STR_KEYWORDS_1B = [
     # (S2 capture: `a$=inkey$` -> 41 24 EF EC, no separate $24). No args.
     ('a$=inkey$',        0xEC),   # INKEY$
     # Audio slice 1: SOUND is a single-byte STATEMENT token $C4 (docs/spec-basic-
-    # audio-play.md; VG-8020 capture `sound 1,255` -> C4 20 12 2C 0F FF 00). The
-    # lean build keeps "SOUND" verbatim ASCII, so this is proven repack-only.
+    # audio-play.md; VG-8020 capture `sound 1,255` -> C4 20 12 2C 0F FF 00).
     ('sound 1,255',      0xC4),   # SOUND
     # Audio slice 2a: PLAY is a single-byte STATEMENT token $C1 (docs/spec-basic-
-    # audio-play-slice2a.md; VG-8020 capture). Lean keeps "PLAY" verbatim ASCII, so
-    # like SOUND this crunch is proven repack-only.
+    # audio-play-slice2a.md; VG-8020 capture).
     ('play"cde"',        0xC1),   # PLAY
     # Audio close-out: BEEP is a single-byte STATEMENT token $C0, no arguments
     # (docs/spec-basic-audio-beep.md; VG-8020 capture `beep` -> C0 00, `beep:beep`
-    # -> C0 3A C0 00). Lean keeps "BEEP" verbatim ASCII, so proven repack-only.
+    # -> C0 3A C0 00).
     ('beep',             0xC0),   # BEEP (no args)
     ('beep:beep',        0xC0),   # BEEP chained -> C0 3A C0
     # Input devices, slice I1: STICK/STRIG are TWO-byte $FF-prefixed FUNCTION
@@ -217,7 +206,7 @@ STR_KEYWORDS_1B = [
     ('for i=1 to 2 step 1:next', 0x82),   # STEP still crunches (no prefix theft)
     ('a$=str$(1):stop',  0x41),   # STR$ + STOP likewise
     # --- the MISSING class (docs/spec-basic-missing-class.md §3.1/§7.5) ------
-    # Single-byte STATEMENT tokens, all repack-only: LOCATE $D8, TRON $A2,
+    # Single-byte STATEMENT tokens: LOCATE $D8, TRON $A2,
     # TROFF $A3, MOTOR $CE, with MOTOR ON/OFF reusing ON $95 / OFF $EB.
     ('locate 5,3',       0xD8),
     ('tron',             0xA2),
@@ -254,9 +243,9 @@ def tokens(raw: str | None) -> bytes | None:
     return b[4:] if len(b) >= 5 else None
 
 
-def _capture(machine: str, specs, *, cart: str | None, batch: bool):
+def _capture(machine: str, specs, *, batch: bool):
     return omsx_repl.run_cases(machine, specs, batch=batch, reset=("NEW",),
-                               capture=("stored_line", TXTTAB), cart=cart)
+                               capture=("stored_line", TXTTAB))
 
 
 def main() -> int:
@@ -264,15 +253,11 @@ def main() -> int:
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--machine", default=MACHINE,
                     help="reference machine (built-in BASIC oracle; default VG-8020)")
-    grp = ap.add_mutually_exclusive_group(required=True)
-    grp.add_argument("--cart", help="lean zerobas basic.rom (cartridge on --machine)")
-    grp.add_argument("--zb-machine", dest="zb_machine",
-                     help="zerobas machine with BASIC baked into slot 0 (no cart); "
-                          "runs the string-engine keywords")
+    ap.add_argument("--zb-machine", dest="zb_machine", required=True,
+                    help="the zerobas machine to compare with it")
     ap.add_argument("--full", action="store_true",
-                    help="repack mode: also re-run the full LINES+CRUNCH_ONLY corpus on "
-                         "zerobas's build (the exhaustive relocated-kwtable proof). "
-                         "Default repack run is just the string keywords.")
+                    help="also run the full LINES+CRUNCH_ONLY corpus; the default is the "
+                         "keyword cases")
     ap.add_argument("--boot-per-case", dest="boot_per_case", action="store_true",
                     help="isolate each case in its own boot instead of the default "
                          "single-boot batch (to rule out inter-case leakage)")
@@ -280,25 +265,18 @@ def main() -> int:
 
     # Assemble the corpus: (body, expect_suffix, expect_token). Every body is the
     # stored line `1 <body>`; nothing executes, so LINES and CRUNCH_ONLY need no
-    # distinct handling. The full corpus runs on the lean cart always; on the
-    # repack build only with --full (its cases are the relocated-kwtable proof,
-    # not the gate). The string keywords run repack-only (the lean build keeps
-    # them verbatim ASCII, so only zerobas's build can crunch them).
+    # distinct handling. The full corpus runs only with --full; it is not the gate.
     tests: list[tuple[str, int | None, int | None]] = []
-    if not args.zb_machine or args.full:
+    if args.full:
         tests += [(body, None, None) for body in LINES + CRUNCH_ONLY]
-    if args.zb_machine:
-        tests += [(body, suf, None) for body, suf in STR_KEYWORDS]
-        tests += [(body, None, tok) for body, tok in STR_KEYWORDS_1B]
+    tests += [(body, suf, None) for body, suf in STR_KEYWORDS]
+    tests += [(body, None, tok) for body, tok in STR_KEYWORDS_1B]
 
     specs = [("direct", [f"1 {body}"]) for body, _, _ in tests]
     batch = not args.boot_per_case
 
-    ref_raws = _capture(args.machine, specs, cart=None, batch=batch)
-    if args.zb_machine:
-        zb_raws = _capture(args.zb_machine, specs, cart=None, batch=batch)
-    else:
-        zb_raws = _capture(args.machine, specs, cart=args.cart, batch=batch)
+    ref_raws = _capture(args.machine, specs, batch=batch)
+    zb_raws = _capture(args.zb_machine, specs, batch=batch)
 
     ok = True
     for (body, expect_suffix, expect_token), ref_raw, zb_raw in zip(

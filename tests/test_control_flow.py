@@ -30,11 +30,6 @@ sys.path.insert(0, HERE)
 
 from msxtest import MAIN_BASE, Machine, assemble_main  # noqa: E402
 
-# The image under test is loaded at its ORG. Named here rather than
-# defaulted: msxtest.Machine's old default was $4000, the retired lean
-# cart's org, so a BASIC test that omitted it silently tested the lean
-# build (docs/archive/spec-lean-retire-s3-gates.md §5, F-U).
-
 ROM = tp("zb_cflow.rom")
 SYM = tp("zb_cflow.sym")
 SRC = 0xC000          # ASCII line body for tokenise
@@ -94,12 +89,8 @@ def run_program(m, lines):
 def var(m, name):
     """Integer variable `name` (single letter) -> its 16-bit value.
 
-    ⚠️ READ THROUGH for_get, NOT var_get_key. var_get_key walks the fixed VARTAB
-    pool, which is the LEAN build's int-only store; on the shipped image scalars
-    live in the contiguous chain the ARY sub-ROM tenant manages, so var_get_key
-    reads back 0 for every variable a program actually set. This test used to run
-    on the lean build (msxtest.Machine's rom_base defaulted to $4000) and so never
-    noticed. docs/archive/spec-lean-retire-s3-gates.md §5, F-U.
+    ⚠️ READ THROUGH for_get: scalars live in the contiguous chain the ARY sub-ROM
+    tenant manages.
 
     ⚠️ AND IT TAKES A KEY, NOT A LETTER, SINCE D-FORVAR (spec-basic-forvar.md).
     This was `var_get`, a single-letter shim that upcased its argument and asked

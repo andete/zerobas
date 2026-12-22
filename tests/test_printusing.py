@@ -35,11 +35,6 @@ sys.path.insert(0, HERE)
 
 from msxtest import MAIN_BASE, Machine, assemble_main  # noqa: E402
 
-# The image under test is loaded at its ORG. Named here rather than
-# defaulted: msxtest.Machine's old default was $4000, the retired lean
-# cart's org, so a BASIC test that omitted it silently tested the lean
-# build (docs/archive/spec-lean-retire-s3-gates.md §5, F-U).
-
 ROM = tp("zb_printusing.rom")
 SYM = tp("zb_printusing.sym")
 SBUF  = 0xC200           # scratch [len][ptr] descriptor for the string cases
@@ -123,12 +118,8 @@ def run():
     # -----------------------------------------------------------------------
     def str_case(label, text, ptype, width, want):
         # ⚠️ THE DESCRIPTOR IS [len][ptr], NOT [len][bytes].
-        # The lean build stored a string value's bytes INLINE after the length;
-        # the shipped str-engine build stores a POINTER to a heap body, and
-        # pu_deref_body (str-engine.asm) is what every reader goes through. This
-        # test seeded the lean shape and ran on the lean build until S3
-        # (docs/archive/spec-lean-retire-s3-gates.md §5, F-U), so it never saw the
-        # difference. Body goes in its own buffer; the descriptor points at it.
+        # A string value holds a POINTER to a heap body, and pu_deref_body
+        # (str-engine.asm) is what every reader goes through. Body goes in its own buffer; the descriptor points at it.
         s = text.encode("ascii")
         m.mem[SBODY:SBODY + len(s)] = s
         m.mem[SBUF] = len(s)

@@ -1,7 +1,7 @@
 # Copyright (c) 2026 Joost Yervante Damad
 # SPDX-License-Identifier: BSD-2-Clause
-"""Unit test: string-functions S2 — HEX$/OCT$/SPACE$/STRING$/INSTR (
-build only), docs/spec-basic-string-functions.md.
+"""Unit test: string-functions S2 — HEX$/OCT$/SPACE$/STRING$/INSTR,
+docs/spec-basic-string-functions.md.
 
 Covers all three integration shapes (spec §3):
   Group A ($FF-prefixed, string->string): HEX$, OCT$, SPACE$ — via str_func_ff,
@@ -11,10 +11,7 @@ Covers all three integration shapes (spec §3):
   Group C (single-byte token $E5, string->number): INSTR — via ev_f
     (basic/expr.asm), the numeric factor path.
 
-Like test_str_engine/test_str_verbs/test_str_compare this builds
-basic/main-reloc.asm (ROM_BASE=$2812) — the lean 16 KB build has no string
-engine (kwtable omits the five keywords; the evaluator/str_eval/ev_f hooks are
-gated out, byte-identical) and would fail these by design.
+It runs in the assembled main ROM (msxtest.assemble_main).
 
 Oracle basis:
 - Token widths/values (HEX$=$FF$9B, OCT$=$FF$9A, SPACE$=$FF$99, STRING$=$E3,

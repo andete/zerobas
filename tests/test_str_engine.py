@@ -2,11 +2,9 @@
 # SPDX-License-Identifier: BSD-2-Clause
 """Unit test: string engine S3 — `+` concatenation spine.
 
-The string engine (basic/str-engine.asm + the concat-aware str_eval wrapper in
-basic/strvar.asm) is assembled ONLY in zerobas's build (ROM_BASE < $4000), where the
-reclaimed low region holds it and STRMAX widens to 255. So this test builds
-basic/main-reloc.asm (ROM_BASE=$2812) and loads it at that base — the lean build has
-no concat and would fail these cases by design.
+The string engine is basic/str-engine.asm and the concat-aware str_eval wrapper in
+basic/strvar.asm; STRMAX is 255. The test runs in the assembled main ROM
+(msxtest.assemble_main).
 
 Strategy mirrors test_expr / test_strvar: tokenise an ASCII string expression (so `+`
 crunches to PLUS_TOKEN $F1 and literals pass through verbatim), then call the PUBLIC
