@@ -1,36 +1,11 @@
 ; Copyright (c) 2026 Joost Yervante Damad
 ; SPDX-License-Identifier: BSD-2-Clause
-; catalias.asm -- a set of main page 1 routines included from basic/main.asm in front
-; of the $6CF3 pin. Two groups:
-;   * The string-concatenation alias slot (sct_op, se2_fin, sas_var / sas_have,
-;     sct_resolve, sct_zero): `V$=V$+<computed>` reaches the VG-8020's string-space
-;     capacity.
-;   * Small routines reached by `call` only: set_errflg (calls the error hook H.ERRO, then
-;     stores ERR), brk_release (waits for Ctrl-STOP to be released), boot_wa (seeds
-;     work-area cells at cold start: the cassette tables from bw_cas, LINL40, CLIKSW),
-;     set_clmlst (CLMLST from LINLEN), scr_call (calls the SCRSTMT tenant for SCREEN /
-;     COLOR / WIDTH / KEY / DELETE / AUTO / RENUM), and fperr_to_err (the FPERR -> ERR
-;     byte map).
-;
-; The reference's peak for `V$=V$+X` is old V$ + the new result (2N+2, measured on the
-; VG-8020). Snapshotting a variable left operand before evaluating the right one would
-; cost about 3N+5, so the variable is instead referenced through an indirect, bodiless
-; slot, never a second root on V$'s body (the GC moves each body once and needs distinct
-; root pointers: a second root is double-move corruption).
-;
-; The slot is a 3-byte temp [len][word]: the word is the scalar's DESCRIPTOR ADDRESS
-; (>= $8000, in [VARTAB, ARYTAB)), or an array element's OFFSET from ARYTAB (< $8000,
-; bit 15 clear -- op 21's convention). Neither is a heap pointer, so the GC never roots
-; it (sg_inrange: OLD_FRETOP <= ptr < CEIL); the real root is the variable itself, which
-; the GC fixes up as usual. The slot is resolved at op time (sct_resolve), after operand
-; 2, whose evaluation may move V$'s body (a GC) or the arrays (a new scalar inserts at
-; ARYTAB; a scalar's own descriptor never moves). The op is then op 22 (sh_append's
-; realloc arm, never the extend-in-place one: that would alias V$), reading the variable
-; through blk+4 and writing the new body into the slot through blk+6 (sub/strheap.asm
-; she_out), which thereby becomes an owned temp: the expression's value.
-;
-; Under CLEARPOOL only (op 22 is a CLEARPOOL row; without it op 2 would extend V$'s own
-; body in place). Clean-room: own design, no reference code read.
+; catalias.asm -- small routines of main page 1, reached by `call` only, included from
+; basic/main.asm in front of the $6CF3 pin: set_errflg (calls the error hook H.ERRO, then
+; stores ERR), brk_release (waits for Ctrl-STOP to be released), boot_wa (seeds work-area
+; cells at cold start: the cassette tables from bw_cas, LINL40, CLIKSW), set_clmlst (CLMLST
+; from LINLEN) and scr_call (calls the SCRSTMT tenant for SCREEN / COLOR / WIDTH / KEY /
+; DELETE / AUTO / RENUM). Clean-room: own design, no reference code read.
 
 ; ---------------------------------------------------------------------------------------
 ; --- set_errflg: A = an ERR code -> call H.ERRO, then ERR := the code -------
@@ -133,106 +108,3 @@ scc_out:
                 pop     af
                 ret
 
-; ---------------------------------------------------------------------------------------
-; fperr_to_err -- the dense FPERR -> ERR byte map, read only by fp_runtime_error's
-; absolute `ld hl,fperr_to_err` (basic/interp.asm).
-; --- sct_op: str_concat_tail's APPEND call. In: A = [op] (2, 22, or 23: the chain's
-; first `+` after a variable left operand), DE = R. BC := R -- the result's slot, blk+6
-; (sub/strheap.asm she_out) -- then op 23 resolves the variable (sct_resolve), and
-; sh_go_g runs with HL = the operand. Out: as sh_go_g (A = ERR, Z iff 0).
-sct_op:
-                ld      b,d
-                ld      c,e
-    IF CLEARPOOL
-                cp      23
-                call    z,sct_resolve
-    ENDIF
-                ld      hl,(STRPTR)
-                jp      sh_go_g
-
-; --- se2_fin: sct_err2's tail. DE = R, C = [op]. An unresolved variable slot (op 23:
-; no op ran) becomes "" -- never [len][a variable's address] as a value a consumer
-; could slice; then STRPTR := R, CF set (success-shaped, no re-drive).
-
-    IF CLEARPOOL
-; --- sas_var: str_alias_or_snap's variable arm, reached by `jp` (no frame of its own).
-; STRPTR -> operand 1's descriptor, not program text. A scalar ([VARTAB, ARYTAB)) or an
-; array element ([ARYTAB, STREND)) -> push the slot, STRPTR / HL := it, and set
-; str_concat_tail's [op] cell to 23: sct_go pushed [op][cursor] and called
-; str_alias_or_snap, so with this routine's own push the cell is at SP+6. Anything else
-; (a temp, a work cell) -> the snapshot, as before. Clobbers A, BC, DE.
-sas_var:
-                ld      de,(STRPTR)
-                ld      hl,(STREND)
-                scf
-                sbc     hl,de               ; CF iff STRPTR >= STREND
-                jp      c,str_snapshot_arg  ; above the arrays: a temp or a work cell
-                ex      de,hl               ; HL = STRPTR
-                ld      de,(VARTAB)
-                or      a
-                sbc     hl,de               ; CF iff STRPTR < VARTAB
-                jp      c,str_snapshot_arg  ; below the variables
-                add     hl,de               ; HL = STRPTR
-                ld      de,(ARYTAB)
-                or      a
-                sbc     hl,de               ; HL = STRPTR - ARYTAB, CF iff a scalar
-                jr      nc,sas_have         ; an element: the word is its offset (< $8000)
-                add     hl,de               ; a scalar: the word is its descriptor's address
-sas_have:
-                ex      de,hl               ; DE = the word
-                ld      hl,(TEMPPT)
-                push    de                  ; [word]
-                ld      de,TEMPBASE-3
-                ex      de,hl               ; HL = TEMPBASE-3, DE = the slot
-                or      a
-                sbc     hl,de               ; CF iff the slot would pass TEMPBASE
-                pop     bc                  ; BC = the word
-                jp      c,str_snapshot_arg  ; full: the snapshot raises it
-                ld      hl,(STRPTR)
-                ld      a,(hl)              ; the variable's length (the slot's [len])
-                ex      de,hl               ; HL = the slot
-                ld      (hl),a
-                inc     hl
-                ld      (hl),c
-                inc     hl
-                ld      (hl),b
-                inc     hl
-                ld      (TEMPPT),hl
-                dec     hl
-                dec     hl
-                dec     hl                  ; HL = the slot
-                ld      (STRPTR),hl
-                push    hl
-                ld      hl,6
-                add     hl,sp               ; [slot][ret][cursor][op]
-                ld      (hl),23             ; str_concat_tail resolves it at op time
-                pop     hl
-                ret
-
-; --- sct_resolve: the first `+` of a chain whose left operand is a variable ([op] 23).
-; In: DE = the slot. Out: DE = the variable's descriptor NOW, A = SH_OP_APPEND2, the
-; slot zeroed ("" until the op writes the result into it -- so an op that fails, or an
-; error arm, leaves an ordinary empty temp, never a [len][var address] a consumer could
-; read as a body). BC kept (the result slot, blk+6).
-sct_resolve:
-                ex      de,hl               ; HL = the slot
-                xor     a
-                ld      (hl),a
-                inc     hl
-                ld      e,(hl)
-                ld      (hl),a
-                inc     hl
-                ld      d,(hl)
-                ld      (hl),a
-                bit     7,d
-                jr      nz,scr_have         ; >= $8000: a scalar's descriptor address
-                ld      hl,(ARYTAB)
-                add     hl,de
-                ex      de,hl               ; an element: ARYTAB + its offset
-scr_have:
-                ld      a,SH_OP_APPEND2
-                ret
-
-; --- sct_zero: an UNRESOLVED slot met an error arm (a malformed operand 2, before any
-; op ran): make it the empty string. In: DE = the slot. Clobbers A, HL.
-    ENDIF

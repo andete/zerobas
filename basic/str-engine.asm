@@ -5,7 +5,7 @@
 ; ===========================================================================
 ; This file is assembled into the reclaimed page-0 low region. The string-VALUE
 ; layer it builds on is basic/strvar.asm. It holds the temp-descriptor stack
-; (str_temp_alloc, str_snapshot_*), concatenation (str_concat_tail), the string
+; (str_temp_alloc, str_own, str_hold), concatenation (str_concat_tail), the string
 ; functions (LEN, ASC, VAL, CHR$, STR$, LEFT$, RIGHT$, MID$ and the MID$ statement,
 ; HEX$, OCT$, BIN$, SPACE$, INKEY$, STRING$), heap_reset, the control-frame
 ; allocator ctl_alloc and ctl_reset, and several error-raising helpers.
@@ -14,12 +14,11 @@
 ; body in the string heap (a compacting allocator in the sub-ROM tenant,
 ; sub/strheap.asm) or somewhere stable outside it (a token-stream literal, STRSCR,
 ; STR_EMPTY, a channel's record for a FIELDed variable). Temporaries live on a
-; temp-descriptor stack (§6) whose entries own real heap bodies; the concat spine (§7)
-; evaluates every operand into an owned temp before allocating the final result once,
-; so concatenation is re-entrant (docs/spec-basic-string-concat-nesting-fix.md).
+; temp-descriptor stack (§6). An operand that has to survive another evaluation is held
+; by one word (str_hold) and never copied for it; each operation makes one new string
+; from its operands where they are, as on the VG-8020.
 ;
-; Clean-room: original code. Concatenation SEMANTICS (left-to-right,
-; truncate the combined length) are from the public MSX-BASIC language
+; Clean-room: original code. Concatenation SEMANTICS are from the public MSX-BASIC language
 ; reference; the temp-descriptor stack, the heap descriptor layout, and the
 ; GC are zerobas's own design (sub/strheap.asm's own header has the full
 ; provenance/deviation notes). No disassembly.
@@ -28,8 +27,8 @@
 ; ===========================================================================
 ; String-heap glue (main-ROM side, spec §9/§10): a thin wrapper around the
 ; SUBROM_IDX_STRHEAP tenant (heap_alloc/GC live in sub/strheap.asm) plus the
-; temp-descriptor stack (§6). Every string-producing routine below is built on
-; str_temp_alloc / str_snapshot_to_temp.
+; temp-descriptor stack (§6). Every string-producing routine below ends in str_op or
+; str_temp_alloc.
 ; ===========================================================================
 
 ; ixsp_paren_req -- `(` is required: Z returns as the open-coded pair did; NZ discards
@@ -49,7 +48,7 @@ ixsp_unwind:                                ; expr.asm's evsp_close jumps here a
 ; the tenant addresses it through IY.
 ;   in : A = the op; HL / DE / BC = the three argument words (layout per op: the
 ;        SHB_* equates in sub/strheap.asm); L = the length for the ops that take one.
-;        Ops 5 and 9 also take a 4th word (START / COUNT) pushed right before
+;        Op 9 also takes a 4th word (START / COUNT) pushed right before
 ;        `call sh_go`.
 ;   out: A = the ERR slot (or CMP's bits), Z iff 0, CF = 0; HL / DE / BC = the three
 ;        words as the tenant left them -- its results, or the caller's own values
@@ -150,8 +149,7 @@ dit_no:
 ; --- let_ref: a scalar string LET's whole store ------------------------------
 ; in:  HL = the target's ENTRY (ex_let_str created-or-found it before the right
 ;      side), (STRPTR) = the RHS descriptor.
-; out: the target holds the RHS; an error is pending in FPERR (no room for the
-;      copy, or the snapshot's overflow), raised by the caller's fp_stmt_done.
+; out: the target holds the RHS. No room for the copy raises Out of string space.
 ; A RHS whose bytes lie in the program text is stored by reference (costs no string
 ; space, as on the VG-8020; same mechanism as tgt_store_ref). Anything else is
 ; copied by str_set_at below.
@@ -171,22 +169,13 @@ let_ref:
                 ldir                        ; the target := the RHS descriptor itself
                 ret
 ; --- str_set_at: DE = a target descriptor, (STRPTR) = the source -> a copy ---
-; str_set_key's store (basic/vars.asm) without its lookup: the snapshot first, as
-; there -- it keeps an RVDESC / array-element source a fixed, GC-rooted descriptor
-; across sh_var_store's own heap_alloc (and its GC) -- then the shared tail
-; ssk_store with DE = dest, HL = the snapshot, [SAVED_TEMPPT]. The target is an
-; existing entry's descriptor, which neither a GC nor an array shift moves.
+; str_set_key's store (basic/vars.asm) without its lookup. The target exists, so nothing
+; moves before the copy and the source's descriptor is used where it is.
 str_set_at:
                 ld      hl,(TEMPPT)
-                push    hl                  ; [SAVED_TEMPPT] -- str_set_key's exact restore
-                push    de                  ; [dest] across the snapshot (CALSLT)
-    IF CLEARPOOL
-                call    str_snapshot_keep   ; HL = the source, as str_set_key takes it
-    ELSE
-                call    str_snapshot_to_temp
-    ENDIF
-                pop     de                  ; DE = dest              [SAVED_TEMPPT]
-                jp      ssk_store           ; op 12, release the snapshot, return
+                push    hl                  ; [SAVED_TEMPPT]
+                ld      hl,(STRPTR)
+                jp      ssk_store
 
 ; --- ary_let_ref: the array LET's twin ----------------------------
 ; in:  (STRPTR) = the RHS, (ARY_ADDR) = the element's descriptor. HL preserved.
@@ -240,27 +229,12 @@ ctl_reset:
                 ld      a,(SUBSLOT_OK)
                 cp      1
                 ret     nz                  ; not recorded yet -- CSP=0 stands
-                ld      a,20                ; op 20 (CTL_RESET); SUBSLOT_OK = 1 above, so
+                ld      a,16                ; op 16 (CTL_RESET); SUBSLOT_OK = 1 above, so
                 jp      sh_go               ; sh_go's absent-raise cannot fire
 
-; --- penderr_set: first-error-wins, as a property of the write --------------
-; (docs/spec-basic-penderr.md §4; docs/spec-basic-tmfp.md §2, measured on both references.)
-; FPERR is the interpreter's single pending-error cell: a deferred fault records its
-; code here and the statement boundary reports it. The reference raises eagerly, so
-; of two faults pending in one statement the first is the one to report; zerobas
-; cannot raise eagerly (eval has no mid-expression unwind), so the write itself is
-; set-if-empty and no reader has to enforce it (`WIDTH (A$<5)+0*(1/0)` keeps its
-; type-mismatch code against fp_div's later fault).
-;
-; in:  A = the deferred-error code (1..11, interp.asm's fperr_to_err domain).
-; out: FPERR := A iff FPERR was still 0; otherwise the pending code is kept.
-; Preserves every register AND THE FLAGS (the trailing `pop af` restores the
-; caller's F, not the `or a` done here), so it is a drop-in for a bare
-; `ld (FPERR),a`: sites that carry flags across the store (arrays.asm's
-; ary_engine_call tail, str-engine's sct_ae_set `scf`) are unaffected.
-
-; raise_now: A = an FPERR code -> raise it at once, but a code already pending wins
-; (first-error-wins, as penderr_set); the immediate counterpart of `call penderr_set`.
+; --- raise_now: A = an ERR number -> raise it, from main or from a math routine of the
+; sub ROM. Errors are raised where they are found, so of two faults in a statement the
+; first is the one reported (docs/spec-basic-penderr.md).
 ; VALTYP ($F663) is what machine code in H.ERRO reads at the error: the type of
 ; whatever the reference last evaluated (8 after `/`, SQR / LOG and (-x)^frac; 3 after
 ; ASC(""); 2 after `\` and 0^-1). The entries above set it first: raise_now8
@@ -462,232 +436,141 @@ skipsp_test:
                 ret
 
 
-; --- str_temp_alloc: A = length (0..255) -> push a temp-descriptor-stack ------
-; entry owning a fresh heap body of that length. Thin glue for the tenant's TEMP_ALLOC
-; op (the push+alloc is tenant-side, sub/strheap.asm she_temp_alloc /
-; sh_temp_push_alloc). out: HL = the new temp-stack descriptor; DE = the heap body
-; address to fill (0 if length 0). On any failure (temp-stack overflow -> FPERR=9
-; "String formula too complex"; heap OOM -> FPERR=6 "Out of memory") sets FPERR and
-; returns a neutralised len-0/ptr-0 entry instead of aborting: every str_eval() caller
-; checks FPERR at the statement boundary, so the abort happens before any bad value is
-; consumed (deferred-error discipline, as ev_f_empty). Clobbers A, DE, IX.
+; --- str_temp_alloc: A = length (0..255) -> HL = a new temp's descriptor, DE = its body
+; to fill (0 if the length is 0). Raises Out of string space or String formula too
+; complex. Clobbers A, IX.
 str_temp_alloc:
                 ld      l,a                 ; blk+0 = the length
-                ld      a,3
-                call    sh_go_g             ; op 3 (TEMP_ALLOC): HL = the slot, DE = its
-                                            ; body; A = ERR. Guarded gateway: a skip lands in the
-                                            ; OOM arm below with HL = STR_EMPTY and DE = 0
-                ret     z                   ; Z: ok
-                cp      2
-                jr      z,sta_overflow
-                ld      a,ERRNO_STROOM
-                jp      raise_now         ; heap-OOM code (sysvars.inc)
-sta_overflow:
-                ld      a,16
-                jp      raise_now         ; "String formula too complex"
+                ld      a,3                 ; op 3 (TEMP_ALLOC)
+                call    sh_go_g
+                ret     z
+                jp      raise_now           ; A = the error number
 
-; --- str_snapshot_to_temp: STRPTR -> some source descriptor (anywhere) -----
-; push a new temp-stack entry owning a fresh heap-copied body, and repoint STRPTR at
-; it: the general way to snapshot an rvalue so it survives a later alloc/GC and a
-; shared scratch (STRSCR) cannot be clobbered by the next sub-expression. out: HL =
-; temp, STRPTR = temp. Thin glue for the tenant's SNAPSHOT op. Clobbers A, DE, IX.
-    IF CLEARPOOL
-; --- str_snapshot_keep: the same primitive, but a source that is already a -----
-; temp-stack entry is returned as-is instead of copied. Used only by basic/vars.asm
-; str_set_key, whose snapshot exists to keep an array-element or RVDESC descriptor from
-; going stale across the target alloc's region shift + collision GC; a temp entry
-; (fixed address, enumerated GC root) is never exposed to either, and copying it would
-; charge the user's pool twice.
-str_snapshot_keep:
-                ; A source that is already a temp entry is answered here, without the
-                ; sub-ROM crossing: a range test against [TEMPPOOL, TEMPBASE) (as
-                ; sub/strheap.asm sh_hl_is_temp). Out as op 16's as-is arm: HL = the
-                ; source (= STRPTR, republished), A = 0, Z set.
-                ; Evidence: evidence/concatlit_trace.out.
+; --- str_own: (STRPTR) -> HL = STRPTR = a temp with its value: itself if it is
+; one already, else a new one with a copy. Clobbers everything.
+str_own:
                 ld      hl,(STRPTR)
                 ld      de,TEMPPOOL
-                or      a
-                sbc     hl,de
-                jr      c,ssk_cross         ; below the pool
-                ld      hl,(STRPTR)
+                rst     $20
+                jr      c,ssa_own
                 ld      de,TEMPBASE
-                or      a
-                sbc     hl,de
-                jr      nc,ssk_cross        ; at / above its end
-                ld      hl,(STRPTR)
-                xor     a                   ; ERR 0, Z
-                ret
-ssk_cross:
-                ld      a,16                ; op = 16 (SNAPSHOT-UNLESS-TEMP)
-                jr      sst_op
-    ENDIF
-; --- str_snapshot_arg: what a string function's first argument should use ------
-; LEFT$/RIGHT$/MID$ snapshot their source and truncate it in place, so they need an
-; owned body; a source that is already an owned temp is one, and copying it would
-; charge the pool twice (see str_snapshot_keep). An alias rather than an IF at each
-; call site: the non-CLEARPOOL build has no str_snapshot_keep to call.
-    IF CLEARPOOL
-str_snapshot_arg equ str_snapshot_keep
-    ELSE
-str_snapshot_arg equ str_snapshot_to_temp
-    ENDIF
-; --- str_snapshot_slice: LEFT$/RIGHT$/MID$'s source only ----------------------
-; op 21 keeps a SCALAR variable as-is (the slice then allocates just its result,
-; sub/strheap.asm she_slice_new) and otherwise is op 16. Concat and compare keep
-; str_snapshot_arg.
-    IF CLEARPOOL
-str_snapshot_slice:
-                ld      a,21                ; op = 21 (a slice's source)
-                jr      sst_op
-    ELSE
-str_snapshot_slice equ str_snapshot_to_temp
-    ENDIF
-
-str_snapshot_to_temp:
-                ld      a,4                 ; op = 4 (SNAPSHOT)
-sst_op:
-                ld      hl,(STRPTR)         ; source descriptor address (stable)
-                call    sh_go_g             ; HL = the owned slot, A = ERR. Guarded gateway:
-                                            ; below, never the source
-sst_tail:                                   ; shx_finish is this decision (alias)
-                jr      z,sst_ok
-                cp      2
-                jr      z,sst_overflow
-                ld      a,ERRNO_STROOM
-                jp      raise_now         ; heap OOM (sysvars.inc)
-                ; ...and falls through sst_ok into sh_publish
-sst_ok:
-                ; The canonical "publish SH_PTR as the result" tail. Reached by
-                ; fallthrough (also from the heap-OOM arm above) and by jp from the
-                ; string-space-overflow arm, which differs only in the `penderr_set` it
-                ; runs first.
-sh_publish:                                 ; HL = the result descriptor (sh_go's)
+                rst     $20
+                ret     c                   ; a temp: no need to go to the sub ROM
+ssa_own:
+                ld      a,4                 ; op 4 (OWN)
+; str_op: A = an op that makes a string, HL / DE / BC its arguments -> HL = STRPTR = the
+; result; raises the op's error.
+str_op:
+                call    sh_go_g
+                jp      nz,raise_now        ; A = the error number
                 ld      (STRPTR),hl
                 ret
-sst_overflow:
-                ld      a,16
-                jp      raise_now         ; "String formula too complex"
 
-; ===========================================================================
-; Concat spine (§7): a running-accumulator fold. Operand 1 becomes an owned temp R;
-; each later operand is appended onto R in place (sub-ROM op 2, sh_append). Each operand
-; is fully evaluated and appended before the next, so an operand whose own evaluation
-; pushes temps (a function operand such as STR$(7), or the nested case
-; "A"+MID$("XY"+"Z",1,2)+"B") breaks nothing. R is a per-expression temp, so there is
-; no shared accumulator and the spine is re-entrant
-; (docs/spec-basic-string-concat-nesting-fix.md).
-; ===========================================================================
+; --- str_hold / str_resolve: a string operand kept while more is evaluated ----
+; str_hold: (STRPTR) = the operand -> HL = the one word to keep. A scalar or a temp
+; stays put, so the word is its descriptor's address. An array element moves when a
+; new scalar shifts the arrays, but never within them: the word is its distance from
+; ARYTAB, below $8000. A literal's descriptor (RVDESC) is every literal's, so it goes
+; on the temp stack, pointing at the program text: no copy. Anything else is copied.
+; Clobbers A, BC, DE; a copy clobbers everything.
+; str_resolve: that word -> HL = the descriptor now. Clobbers flags.
+str_hold:
+                ld      hl,(STRPTR)
+                ld      de,(VARTAB)
+                rst     $20
+                jr      c,shl_other         ; below the variables
+                ld      de,(ARYTAB)
+                rst     $20
+                ret     c                   ; a scalar
+                push    hl
+                or      a
+                sbc     hl,de               ; HL = the distance, if it is an element
+                pop     de
+                push    hl
+                ld      hl,(STREND)
+                ex      de,hl
+                rst     $20
+                pop     hl
+                ret     c                   ; an element
+shl_other:                                  ; a temp or a work cell
+                ld      hl,(STRPTR)
+                call    desc_in_text
+                jp      nz,str_own
+                ld      de,(TEMPPT)
+                ld      hl,TEMPBASE-3
+                rst     $20
+                ld      a,16                ; String formula too complex
+                jp      c,raise_now
+                ld      hl,(STRPTR)
+                ld      bc,3
+                push    de                  ; the slot
+                ldir
+                ld      (TEMPPT),de
+                pop     hl
+                ret
+str_resolve:
+                bit     7,h
+                ret     nz
+                push    de
+                ld      de,(ARYTAB)
+                add     hl,de
+                pop     de
+                ret
 
-; --- str_concat_tail: fold trailing `+ operand` terms into R ---
-; Entered by str_eval (basic/strvar.asm) after operand 1: HL = cursor just past
-; it, STRPTR -> its descriptor, VALTYP = 1. If the next non-space token is '+',
-; operand 1 becomes an owned temp R and each `+ operand` is appended onto R in
-; place; the result is R. Otherwise STRPTR stays at operand 1 (a single operand
-; is the zero-copy path).
-; out: STRPTR -> result, VALTYP = 1, HL past the whole expression, CF set; CF
-; clear if a trailing operand is malformed. Clobbers A, BC, DE, HL, IX.
+; --- str_concat_tail: the `+ operand` terms after operand 1 ---
+; Entered by str_eval (basic/strvar.asm) after operand 1: HL = the cursor just past it,
+; STRPTR -> its descriptor, VALTYP = 1. Each `+` makes one new string of the value so far
+; and the next operand, as on the VG-8020. The value so far is held (str_hold) while the
+; operand is evaluated, so an operand that is itself an expression breaks nothing. With
+; no `+`, STRPTR stays at operand 1: nothing is copied.
+; out: STRPTR -> the result, VALTYP = 1, HL past the expression, CF set. Clobbers A, BC,
+; DE, HL, IX.
 str_concat_tail:
-                push    hl                  ; save cursor (operand-1 end)
-                call    skip_spaces         ; HL -> next non-space
-                cp      PLUS_TOKEN          ; '+' ($F1) ?
+                push    hl                  ; the cursor
+                call    skip_spaces
+                cp      PLUS_TOKEN
                 jr      z,sct_go
-                pop     hl                  ; no concat -> restore exact cursor
+                pop     hl                  ; the exact cursor back
                 scf
                 ret
 sct_go:
-                pop     bc                  ; HL already @ '+' (skip_spaces result)
-                ld      c,2
-                push    bc                  ; [op]: the first `+` is op 2 (APPEND),
-                                            ; every later one SH_OP_APPEND2
-                push    hl                  ; save cursor (@ '+')
-                call    str_alias_or_snap   ; operand 1 -> owned temp R; HL=R, STRPTR=R
-                                            ; A program-text literal is an alias slot
-                                            ; with no body (basic/program.asm). R must
-                                            ; be a temp modified in place, never a var
-                                            ; slot; an op1 that is already a temp is
-                                            ; owned by this expression alone and is R.
-                                            ; Evidence: evidence/tempst_probe.py.
-                ex      (sp),hl             ; [R]; HL = cursor (@ '+')
+                ex      (sp),hl             ; the cursor is at the `+` now
 sct_loop:
-                rst    $10                ; past the '+'
-                call    str_eval_one        ; STRPTR -> operand, HL = ADVANCED cursor, CF
-                jr      nc,sct_err2         ; malformed operand -> clean [R]
-                push    hl                  ; [R][cursor past the operand]
-                ; append R += operand(STRPTR), in place
-                pop     bc                  ; BC = advanced cursor   [R]
-                pop     de                  ; DE = R (the stable temp slot, modified
-                push    de                  ; in place)              [R]
-                push    bc                  ; [R][cursor]
-                ld      hl,4
-                add     hl,sp
-                ld      a,(hl)              ; A = [op]          [op][R][cursor]
-                ld      (hl),SH_OP_APPEND2  ; the next `+` is a later step
-                call    sct_op              ; sct_op: basic/catalias.asm (page 1): BC := R,
-                                            ; a variable slot resolved, then sh_go_g
-                                            ; with HL = the operand: op 2 / 22 (APPEND),
-                                            ; A = ERR. A skip's 6 maps to STRLONG below
-                                            ; and loses to the 7 already pending; R is
-                                            ; untouched
-                jr      nz,sct_append_err   ; heap OOM / overflow -> [R][cursor]
-                pop     hl                  ; HL = cursor            [R]
+                call    str_hold            ; HL = the word that keeps the value so far
+                ex      (sp),hl             ; [value]
+                rst     $10                 ; past the '+'
+                call    str_eval_one        ; STRPTR -> the operand, HL past it
+                jr      nc,sct_err2
+                ex      (sp),hl             ; [cursor]
+                call    str_resolve
+                ex      de,hl               ; DE = the value so far
+                ld      hl,(STRPTR)         ; HL = the operand
+                ld      a,2                 ; op 2 (JOIN)
+                call    str_op
+                pop     hl
                 call    skip_spaces
+                push    hl
                 cp      PLUS_TOKEN
-                jr      z,sct_loop          ; another '+': HL @ '+', [R] on stack
-                ; no more terms -> result = R
-                pop     de                  ; DE = R                 [op]
-                pop     bc                  ; [ ]
-                ex      de,hl               ; HL = R, DE = cursor
-                ld      (STRPTR),hl         ; STRPTR = R (the result)
-                ex      de,hl               ; HL = cursor
+                jr      z,sct_loop
+                pop     hl
                 scf
                 ret
 sct_err2:
-                ; A '+' committed this expression to concatenation and the operand
-                ; is not a string form. Never decline: the driver's numeric re-drive
-                ; would evaluate the operand zero times. Like the single-pass
-                ; reference (measured on both references):
-                ;   * operand slot ended (EOL/':') -> Missing operand, ERR 24;
-                ;   * otherwise evaluate the operand once (its own fault lands in
-                ;     FPERR first), then arm type mismatch through penderr_set,
-                ;     whose first-error-wins keeps the operand's code. FPERR is
-                ;     what ems_print checks before emitting the item, so
-                ;     `PRINT "AB"+5` raises without leaking `AB`;
-                ;   * return CF=1 with R (the partial result) as the value, so the
-                ;     driver never re-drives.
+                ; The operand is not a string. At the end of the statement it is missing;
+                ; else it is evaluated once, so that a fault of its own is the one
+                ; reported, and then it is a type mismatch.
                 ; Evidence: evidence/cattrail_probe.py.
-                ld      a,(hl)              ; decline left HL at the operand start
+                ld      a,(hl)
                 or      a
                 jr      z,se2_miss          ; `A$+` at end of line
                 cp      COLON
                 jr      z,se2_miss          ; `A$+:...`
-                call    eval                ; the one evaluation; HL advances past the operand
-                                            ; ([R] stays under eval's own frame)
-                ld      a,13                ; type mismatch, unless the operand's
-                jr      se2_arm             ; own fault already holds FPERR
+str_notstr:                                 ; HL = an operand that is not a string
+                call    eval
+                ld      a,ERRNO_TYPEMM
+                jp      raise_now
 se2_miss:
-                ld      a,ERRNO_MISSOP      ; ERR 24
-se2_arm:
-                jp      raise_now         ; first-error-wins
-sct_append_err:
-                ; SH_ERR = 1 (heap OOM), 2 (temp overflow) or 3 (combined length
-                ; over STRMAX). Result = R (the partial accumulator, still valid:
-                ; sh_append raises the length case before it touches R or the
-                ; heap); set FPERR so the statement-boundary check aborts before
-                ; the value is consumed.
-                ; Rejoins the fold instead of returning: HL is just past the
-                ; failed operand, so a `+ term` still to its right must be consumed
-                ; or the caller would re-drive it numerically and report Type
-                ; mismatch. penderr_set is first-error-wins, so the remaining terms
-                ; may fail again without changing the report; sct_cont publishes R
-                ; and the final cursor.
-                cp      2                   ; A = ERR (sh_go's); `ld` does not touch flags, so both
-                                            ; branches below read THIS compare
-                ld      a,ERRNO_STROOM      ; SH_ERR=1 -> heap OOM (sysvars.inc)
-                jr      c,sct_ae_set
-                ld      a,16                 ; SH_ERR=2 -> "String formula too complex"
-                jr      z,sct_ae_set
-                ld      a,ERRNO_STRLONG     ; SH_ERR=3 -> ERR 15 "String too long"
-sct_ae_set:
+                ld      a,ERRNO_MISSOP
                 jp      raise_now
 
 ; ===========================================================================
@@ -703,25 +586,6 @@ sct_ae_set:
 ; ===========================================================================
 
 ; --- helpers ---------------------------------------------------------------
-
-; str_temp_slice: in the temp descriptor at BC, keep E bytes starting at offset D
-; (0-based) of its current body, moved to the front of the same body (already
-; uniquely owned, so no realloc), and set the descriptor's length to E. Used by
-; LEFT$ (start 0), RIGHT$ and MID$. The caller has validated start+count <= length
-; and count <= STRMAX.
-; in: BC = temp descriptor address, D = start, E = count. Clobbers A, BC, DE, HL, IX.
-; Glue to the string-heap tenant's SLICE op (sub/strheap.asm she_slice).
-str_temp_slice:
-                ld      h,b
-                ld      l,c                 ; HL = the temp descriptor (blk+2)
-                ld      c,d
-                ld      b,e
-                push    bc                  ; blk+10 = start, blk+11 = count
-                ld      a,5
-                call    sh_go_g             ; op 5 (SLICE); a skip leaves the temp unsliced
-                                            ; and valid; the pushed word is ours to pop either way
-                pop     bc
-                ret
 
 ; --- LEN/ASC/VAL: string-argument functions in the NUMERIC evaluator -------
 ; Reached from ev_f_ff (basic/expr.asm) via `jp ev_ff_strnum` on an unrecognised
@@ -757,9 +621,8 @@ evff_strnum_tm:
 ev_str_arg:
                 call    ixsp_open
                 ; Empty argument (LEN()/ASC()/VAL(), or a trailing ','): the
-                ; missing-operand syntax error, via ev_f_empty so FPERR=4 is set on
-                ; THIS eval and the driver's check_expr_errors aborts before a stale
-                ; STRPTR is read (docs/spec-basic-empty-expr-syntax-error.md).
+                ; missing-operand syntax error
+                ; (docs/spec-basic-empty-expr-syntax-error.md).
                 cp      ')'
                 jr      z,esa_empty         ; Z still set: the jp below takes it
                 cp      ','
@@ -848,16 +711,11 @@ ev_ff_val:
                 ; (STRPTR)'s body.
                 ld      a,13                ; op 13 (VAL_PARSE)
                 push    ix                  ; the CALSLT in sh_go clobbers IX -- guard
-                call    sh_go_g             ; the token cursor ev_f needs back. A = ERR,
-                                            ; (a skip's A = 6 -> E = 4 below, which loses
-                                            ; to the 7 already pending)
+                call    sh_go_g             ; the token cursor ev_f needs back
                 pop     ix                  ; DE = the int, C = the type
-                ; The base-literal scan can refuse, which VAL's usual "never raises,
-                ; returns 0" does not cover: `VAL("&")` and `VAL("&17")` are Syntax
-                ; error, `VAL("&H1FFFF")` is Overflow, on both references. SH_ERR 4 -> FPERR 4 (syntax,
-                ; deferred through ev_f_empty), 5 -> FPERR 1 (overflow -> ERR 6,
-                ; raised at once).
-                jr      nz,evv_refuse       ; (`pop ix` kept sh_go's flags)
+                ; VAL never refuses, except a base literal: `VAL("&")` and `VAL("&17")` are
+                ; Syntax error, `VAL("&H1FFFF")` is Overflow, on both references.
+                jp      nz,raise_now        ; A = the error number (`pop ix` keeps flags)
                 ; Type 0: the answer is the integer in DE; otherwise the FACTYP (4/8)
                 ; of a value the tenant has already placed in FAC. The float arm ends
                 ; where a float literal's does (ev_f_float's tail), so every int
@@ -866,48 +724,20 @@ ev_ff_val:
                 or      a
                 jp      nz,flt_to_int16     ; DE = the rounded int16; FAC/FACTYP stand
                 ret                         ; DE = the parsed integer value
-evv_refuse:
-                cp      5                   ; SH_ERR 4 -> syntax error, at once
-                jp      nz,ev_f_empty       ; SH_ERR 4 -> syntax error, deferred
-                ld      a,6                 ; SH_ERR 5 -> overflow, at once as on the
-                jp      raise_now           ; VG-8020
 
-; --- str_arg_snap: evaluate a string argument and own it ---
-; LEFT$, RIGHT$ and MID$ evaluate the source expression, decline if it is not a
-; string, then snapshot it into a temp we own before the count argument is
-; evaluated (that evaluation can push temps of its own).
-;   in:  HL = cursor at the source expression.
-;   out: STRPTR -> an owned temp, HL = the cursor just past the expression.
-; The decline is a known divergence, left alone: `LEFT$(5,2)` answers ERR 2 where
-; both references answer ERR 13, because str_eval_no declines and the evaluator
-; re-drives the whole thing numerically. Neither a direct `jp type_mismatch_error`
-; (it overrides a pending fault) nor a deferred type_mismatch_set here works: the
-; argument has not been evaluated yet, so the mismatch would arm first and
-; first-error-wins would block the real fault the numeric re-drive raises
-; (`Q2$=LEFT$(0*(1/0)+1)`). The reference evaluates the expression and reports
-; what it raises; only a clean expression is a type mismatch. Fixing that is a
-; change to what happens after the decline.
-str_arg_snap:
+; --- str_arg_hold: LEFT$ / RIGHT$ / MID$'s source ---
+; HL = the cursor at the source -> BC = the word that keeps it (str_hold) while the
+; numbers are evaluated, HL past it. An argument that is not a string is a type mismatch,
+; or the fault it raises itself.
+str_arg_hold:
                 call    str_eval            ; STRPTR -> source; HL advanced; CF=ok
-                jr      nc,sas_decline
-                push    hl                  ; save the cursor across the snapshot
-                call    str_snapshot_slice  ; STRPTR -> an OWNED temp, or a kept
-                                            ; SCALAR; HL = it
+                jp      nc,str_notstr
+                push    hl                  ; the cursor
+                call    str_hold            ; HL = the word that keeps it
+                ld      b,h
+                ld      c,l
                 pop     hl
                 ret
-sas_decline:
-                ; The decline must leave the VERB. Behind a `call`, str_eval_no's
-                ; `ret` would land back inside the verb and the verb would carry on,
-                ; so discard our own return address and str_arg_open's (the decline
-                ; is two frames deep) and return CF clear from the verb's frame.
-                ; Correct only while str_arg_snap has exactly one caller
-                ; (str_arg_open). A decline is observable: the caller retries the
-                ; operand numerically (`LEFT$(5,2)` -> ERR 13).
-                ; Evidence: evidence/argopen_knives.py.
-                pop     af                  ; discard str_arg_snap's return address
-                pop     af                  ; ...and str_arg_open's
-                or      a                   ; = str_eval_no inlined: declines out of
-                ret                         ; the VERB, as before (CF clear)
 
 ; --- CHR$/STR$/LEFT$/RIGHT$/MID$: string-VALUED $FF functions ---------------
 ; Reached from str_eval_maybe_mki (basic/strvar.asm) via `jp str_func_ff` on a
@@ -1028,17 +858,10 @@ sfs_finish:
                                             ; restore cursor                            [ ]
                 jp      str_pub_ok
 
-; str_arg_empty: an empty first argument of a string function (LEFT$()/RIGHT$()/
-; MID$(), or a leading ','), or any other malformed call. Raises the deferred
-; syntax error like ev_f's ')'/',' gate, then takes the ordinary str_eval_no
-; "not a string operand" exit; the PRINT/LET driver's FPERR check then aborts the
-; statement. The write goes through penderr_set (first-error-wins), so a pending
-; Division by zero is not overwritten. Known gap: after a string-compare mismatch
-; the cursor does not land on the closing `)`, which is what sends `HEX$(...)`
-; down this exit (docs/spec-basic-penderr.md section 8; docs/spec-basic-tmfp.md §8, defect 2).
+; str_arg_empty: an empty first argument of a string function (LEFT$(), or a leading
+; ','), or any other malformed call: Syntax error.
 str_arg_empty:
                 ld      a,2
-str_arg_err:                                ; A = the code: STRING$'s empty x$ (3) joins
                 jp      raise_now
     IF BASICINT_PINS
 ; MS-BASIC's three moves by VALTYP, which a disk ROM calls directly in page 0 (the NMS 1200's CVI / CVS /
@@ -1092,8 +915,7 @@ ex_wait:
                                             ; (the mask is NOT optional)
                                             ; DE = mask, 0..255: the byte check
                                             ; matches the VG-8020, which raises 5 for
-                                            ; `WAIT 1,256`; its sticky-FPERR check
-                                            ; keeps `WAIT 256*256,1` at 6
+                                            ; `WAIT 1,256` and 6 for `WAIT 256*256,1`
                                             ; Evidence: evidence/t6enum_b9.out.
                 ld      d,e                 ; D = mask
                 ld      e,0                 ; E = xor, defaulted
@@ -1192,20 +1014,6 @@ ni_isdisk:
     ENDIF
 makint:                                     ; $2F99
                 jp      ms_makint
-sfm_reject2:
-                pop     bc                  ; discard p
-                pop     bc                  ; discard temp
-                jp      str_arg_empty       ; Syntax error, deferred: `MID$("AB",1,1,1)` is 2
-                                            ; on the VG-8020; a bare str_eval_no decline would
-                                            ; read as Type mismatch
-; str_lr_count -- LEFT$ / RIGHT$ (above): the count. Shares their header comment.
-str_lr_count:
-                ld      (STRPTR),bc         ; STRPTR = temp (eval may have moved it)
-                ld      a,(bc)              ; A = templen (returned on both paths)
-                cp      e                   ; templen - n
-                ret     nc                  ; templen >= n: E = n is the count
-                ld      e,a                 ; else E = templen
-                ret
                 include "basic/pubent-frcsng.inc"
 ; ===========================================================================
 ; MID$ statement: MID$(A$,n[,m])=B$ overwrites a substring
@@ -1284,14 +1092,13 @@ ems_close:
                 ; `+` is neither end-of-line nor ':', so an EOL test would answer 13
                 ; for it. The question is "can a factor start here", which
                 ; els_tc_common (basic/missing.asm) already answers: it evaluates the
-                ; operand numerically and lets check_expr_errors decide (deferred
-                ; FPERR -> its own code, clean parse -> ERR 13, nothing parsed ->
-                ; ERR 2). Each caller pops its own saved words and enters it.
+                ; operand numerically: a fault of its own is raised there, a clean
+                ; number is ERR 13, nothing at all is ERR 2. Each caller pops its own saved words and enters it.
                 jr      nc,ems_typecheck
                 ; --- compute + copy. HL = the continue cursor (keep it). ---
                 ; The range checks, the avail/cap derivation, k=min(cap,Lb) and the
                 ; byte overwrite are done by the sub-ROM tenant (sub/strheap.asm
-                ; sh_mid_store, op 9; SH_ERR=3 signals the range error).
+                ; sh_mid_store, op 9; an ERR is its range error).
                 pop     de                  ; DE = m           stack: [n]
                 ex      (sp),hl             ; HL = n, stack: [cursor] (guarded
                                             ; across the call)
@@ -1475,10 +1282,7 @@ str_fn_radix:                               ; C = the build op (rst $10 keeps it
                 inc     hl
                 push    bc                  ; [op] across eval
                 call    eval_addr           ; DE = n: the address domain, checked
-                                            ; (FPERR on overflow), overriding eval's
-                                            ; silent DE when n was a float
-                ; A deferred TMISMATCH is the same cell as FPERR 10 and the guard is
-                ; penderr_set's contract, so nothing is promoted by hand here.
+                                            ; (a float n too)
                 ld      a,(hl)
                 cp      ')'
                 jr      nz,sfg_reject1      ; pops [op], then str_arg_empty
@@ -1489,30 +1293,11 @@ str_fn_radix:                               ; C = the build op (rst $10 keeps it
                 ld      c,e                 ; BC = the number (blk+6)
                 ; falls through into shx_op_tail
 
-; --- shx_op_tail / shx_tail: the sub-ROM string-op result tail ---------------
-; Shared by CHR$ (str_fn_chr), HEX$/OCT$/BIN$ (str_fn_radix), SPACE$
-; (str_fn_space) and STRING$ (sfg_close):
-;     call call_strheap / call shx_finish / pop hl / jp str_eval_ok
-; Three of them set SH_OP immediately before it, so shx_op_tail is a second entry
-; rather than a second body.
-;   in:  shx_op_tail -- A = the op code.  shx_tail -- SH_OP already set.
-;        Each caller has pushed its own cursor guard; the `pop hl` here restores
-;        it (the fourth site guards with `push ix` and pops it into HL, which is
-;        byte-identical).
-;   out: never returns -- str_eval_ok owns the exit.
+; --- shx_op_tail: a string function's last step. A = the op that makes its value, HL / DE /
+; BC the op's arguments, [cursor] on the stack. Leaves through str_eval_ok.
 shx_op_tail:
-shx_tail:
-                call    sh_go_g             ; HL = the slot, A = ERR (a skip publishes
-                                            ; STR_EMPTY through shx_finish)
-                call    shx_finish
-                jr      sfi_done            ; pop hl (the caller's cursor guard), then
-                                            ; str_eval_ok
-
-; shx_finish: shared HEX_BUILD/OCT_BUILD result tail, an alias of sst_op's own
-; tail. Reads SH_ERR/SH_PTR (set by either op), maps SH_ERR=2 (temp-descriptor
-; stack full) to FPERR=9 and STR_EMPTY, else publishes SH_PTR as the new STRPTR
-; (SH_ERR=1, heap OOM, is honoured too: FPERR=6). Clobbers A, HL.
-shx_finish      equ     sst_tail
+                call    str_op
+                jr      sfi_done            ; pop hl (the cursor), then str_eval_ok
 
 ; str_fn_space: SPACE$(n) -> n space ($20) bytes. n is a byte 0..255 (the STRMAX
 ; ceiling); out of range is a function error. Length is known upfront, so it
@@ -1577,10 +1362,7 @@ sfi_empty:
 ; Length is known upfront, so it allocates once and fills directly.
 str_fn_string:
                 call    inc_skip_paren     ; past the name and any spaces before '('
-                jp      nz,str_arg_empty    ; STRING$ is a single-byte token, so a malformed
-                                            ; re-drive never reaches ev_ff_strnum's deferred
-                                            ; error and a bare str_eval_no would loop
-                                            ; forever; defer FPERR=4 here.
+                jp      nz,str_arg_empty
                 inc     hl
                 call    eval_byte_arg       ; STRING$ count is a byte 0..255
                                             ; (>int16 ERR 6, 256.. ERR 5, negative ERR 5)
@@ -1603,11 +1385,10 @@ sfg_close:                                  ; E = fill byte, HL = cursor       [
                 ex      (sp),hl             ; [cursor]; H = the count (pushed as A)
                 ld      l,h                 ; blk+0 = the count (sh_go puts the op in H)
                 ld      a,8                 ; op = 8 (FILL), as SPACE$ above
-                jr      shx_tail
+                jr      shx_op_tail
 sfg_reject1:
                 pop     af                  ; discard [count] (or str_fn_radix's [op])
-                jp      str_arg_empty       ; defer FPERR=4 (missing ',' / ')'); a bare
-                                            ; str_eval_no would hang on this single-byte token
+                jp      str_arg_empty       ; missing ',' or ')'
 sfg_str2:
                 push    hl                  ; guard the str_eval-advanced cursor across
                                             ; the descriptor dereference (which uses HL)
@@ -1627,15 +1408,14 @@ sfg_str2_empty:
                 ; An empty x$ is Illegal function call on the VG-8020, not Syntax
                 ; error, but a missing `)` still wins: `STRING$(2,""` is 2 there,
                 ; `STRING$(2,"")` and `STRING$(2,"")X` are 5. So the `)` is tested
-                ; first, as sfg_close does, and FPERR 3 deferred.
+                ; first, as sfg_close does.
                 ; Evidence: evidence/stringempty_run.out.
                 pop     hl                  ; HL = cursor (restored)
                 call    skip_spaces         ; as sfg_close
                 cp      ')'
                 jr      nz,sfg_reject1      ; no `)`: Syntax error wins
                 pop     af                  ; discard [count]
-                ld      a,5                 ; Illegal function call (deferred)
-                jp      str_arg_err         ; penderr_set, then str_eval_no
+                jp      gb_illegal          ; Illegal function call
 
 ; ev_f_instr: INSTR([p,]a$,b$) -> 1-based position of b$ within a$, searching
 ; from position p (default 1); 0 if not found. Entered from ev_f (basic/expr.asm)
@@ -1646,7 +1426,7 @@ sfg_str2_empty:
 ; first argument's type via str_eval: CF set -> it is a$ (p defaults to 1); CF
 ; clear -> it is the numeric p (reparse via `eval`, then ',' then str_eval for a$).
 ;
-; a$ is held (str_hold, basic/arrays.asm) while b$ is evaluated. p<1 is a function
+; a$ is held (str_hold) while b$ is evaluated. p<1 is a function
 ; error; the search itself (empty b$ / p past LEN(a$)) is instr_search's contract.
 ;
 ; The token cursor is in HL while this parses and goes back into IX right before the
@@ -1757,47 +1537,9 @@ rp_yes:
                 ret
 
 
-; --- type_mismatch_set: the comparator-level type-fault signal ---------------
-; A string on one side of a relational and a non-string on the other (or a bare
-; string LHS with no relop at all) sets ERRMARK (the generic expression-error
-; landmark, ev_f_err's convention) plus the type fault (FPERR=10), and yields 0
-; (false). This does not abort the line itself: ev_rel has no mid-expression
-; unwind, so the real abort happens at the statement boundary, once eval()
-; returns, via the post-eval check in ex_if / the numeric-assignment /
-; PRINT-item drivers jumping to type_mismatch_error (interp.asm).
-;
-; Of two pending faults, the one that happened first is reported
-; (docs/spec-basic-tmfp.md). The reference raises eagerly, so the first fault
-; aborts and the second never occurs (measured on both references):
-;
-;   WIDTH (A$<5)+0*(1/0)     type first     -> ERR 13
-;   WIDTH 0*(1/0)+(A$<5)     numeric first  -> ERR 11
-;   WIDTH 0*SQR(-1)+(A$<5)   numeric first  -> ERR  5
-;
-; zerobas cannot raise eagerly, so it emulates with sticky flags read at the
-; statement boundary, and no static test order in the readers satisfies all three
-; rows. The order is recorded here instead: this is the type fault's only writer,
-; and exec_stmt (interp.asm) clears the pending-error cell at every statement
-; boundary, so a non-zero FPERR at this instant means the numeric fault came
-; first. It wins, and the type fault does not arm.
-;
-; The type fault is written straight into FPERR (code 10, which fperr_to_err maps
-; to the ERR 13 type_mismatch_error raises) rather than into a separate flag
-; (docs/spec-basic-penderr.md). That is sound only because every other FPERR
-; writer is set-if-empty (penderr_set, top of this file). This routine's own rows
-; do not need that (after a deferred type fault no second fault is raised from the
-; rest of the expression); the guard below is still required.
-;
-; The hard 0 is part of the contract on both paths, so it is hoisted above the
-; guard: FIELD (field.asm) and eval_chan (float-arith.asm) both rely on a
-; type-mismatched expression yielding 0, whether or not it armed the flag.
-;
-; A = 1 is also part of the contract on both paths: str_cat's sct_err2 does
-; `call type_mismatch_set` / `or a` / `ret` and relies on "A=1 -> CF clear
-; (malformed operand)". A string function argument that faults twice inside its
-; parentheses re-drives through the concatenation path, and a stray A there makes
-; the cursor probe read a malformed operand (docs/spec-basic-tmfp.md §4.3).
-; out: DE = 0; A = 1; ret.
+; --- type_mismatch_set: a string compared with a number, or a string with no relational
+; operator after it, where a number is needed: Type mismatch. An operand's own fault was
+; raised before (`WIDTH 0*(1/0)+(A$<5)` is Division by zero; docs/spec-basic-tmfp.md).
 type_mismatch_set:
                 ld      a,ERRNO_TYPEMM      ; Type mismatch
                 jp      raise_now
@@ -1805,34 +1547,30 @@ type_mismatch_set:
 ; --- ev_rel_str: the string-compare path of ev_rel --------------------------
 ; Reached from expr.asm's cl_str (the relational climber) when the LHS of a
 ; relational probes as a string operand (str_eval succeeded). Entered with
-; HL = cursor past the LHS operand, STRPTR -> the LHS descriptor. Both exits come
-; back to the caller's call: the type-fault arm's `ret` directly, the success tail
-; through flt_int_result's own `ret`.
+; HL = cursor past the LHS operand, STRPTR -> the LHS descriptor.
 ;
-; Snapshots the LHS into an owned temp (str_snapshot_arg) so evaluating the RHS
-; cannot clobber it via STRSCR or a later alloc/GC (two literal operands would
-; otherwise both land on the shared RVDESC/STRSCR scratch and the second overwrites
-; the first before the compare). Reads the relop token(s) with relop_bit + the
+; Holds the LHS (str_hold) while the RHS is evaluated. Reads the relop token(s) with
+; relop_bit + the
 ; compound-form merge (<=/>=/<> fall out unchanged), evaluates the RHS via
 ; str_eval, then compares with str_cmp_bits and joins the numeric path's convention
 ; (`and c` -> -1/0).
 ;
 ; A bare string LHS with no following relop, or a non-string RHS (`A$ < 5`), is a
-; type mismatch -> type_mismatch_set (yields 0, ERRMARK + the type fault set).
+; type mismatch.
 ; out: DE = -1/0; ret. Clobbers A, BC, DE, HL (like the numeric ev_rel body).
-; str_snapshot_arg / str_eval / str_cmp_bits are sub-ROM op stubs that CALSLT, so
-; they clobber IX (and every register). The cursor is therefore carried on the
+; str_hold / str_eval / str_cmp_bits can call the sub ROM, so they
+; clobber IX (and every register). The cursor is therefore carried on the
 ; stack and reloaded into IX only for the relop reads and the final "IX = advanced
 ; cursor" return contract.
 ev_rel_str:
                 ; HL = cursor past the LHS operand, STRPTR = LHS descriptor.
-                push    hl                  ; [cursor] (snapshot's CALSLT clobbers HL/IX)
-                call    str_hold            ; HL = the word that keeps the LHS (arrays.asm)
+                push    hl                  ; [cursor]
+                call    str_hold            ; HL = the word that keeps the LHS
                 pop     ix                  ; IX = cursor (for the relop reads)
                 push    hl                  ; [LHS] (HL is dead until str_eval_ix)
                 call    ev_sp
                 call    relop_bit
-                jr      nc,ers_mismatch     ; bare string LHS, no relop -> type fault ([LHS])
+                jr      nc,type_mismatch_set     ; bare string LHS, no relop -> type fault ([LHS])
                 ld      c,b                 ; C = requested relation bits
                 call    ixsp
                 call    relop_bit           ; a second relop? (<=, >=, <>)
@@ -1850,7 +1588,7 @@ ers_rhs:
                 push    bc                  ; [LHS][cursor][bits]
                 call    str_eval_ix            ; STRPTR -> RHS desc; HL advanced; clobbers IX
                 pop     bc                  ; C = bits            [LHS][cursor]
-                jr      nc,ers_rhs_mismatch ; RHS not a string -> type fault (`A$ < 5`)
+                jr      nc,type_mismatch_set ; RHS not a string -> type fault (`A$ < 5`)
                 ; HL = new cursor (past RHS). STRPTR = RHS descriptor.
                 pop     de                  ; drop the old cursor  [LHS]
                 ex      (sp),hl             ; HL = the LHS word    [newcursor] (str_cmp_bits
@@ -1872,15 +1610,6 @@ ers_rhs:
                 jp      flt_int_result      ; the -1/0 result is an int even when a float
                                             ; rode in via a nested STR$ operand (float.asm;
                                             ; clobbers A only, preserves IX)
-ers_rhs_mismatch:
-                pop     ix                  ; restore the cursor (the RHS str_eval CALSLT
-                                            ; trashed IX) so type_mismatch_set returns
-                                            ; with a coherent cursor. [LHS]
-ers_mismatch:
-                pop     hl                  ; discard [LHS] (bare-LHS entry: IX already
-                                            ; = cursor from the relop reads above)
-                jr      type_mismatch_set
-
 ; --- DSKO$ d,s: write the sector buffer to sector s --------------------------
 ; (docs/spec-basic-dskio.md.)
 ; H.DSKO is called as MS-BASIC calls it (HL past DSKO$, A = its byte): the disk ROM

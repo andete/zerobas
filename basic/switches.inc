@@ -23,7 +23,7 @@ G7_RESIDENT     equ     1
 ; What the flag gates, main-ROM side:
 ;     basic/clear.asm   the CLEAR <n> domain check + the POOLSIZE store
 ;     basic/interp.asm  the cold-boot default of 200, and err_msgtab entry 14
-;     basic/str-engine.asm  the ERR 14 message string + str_heap_oom_error's code
+;     basic/str-engine.asm  the ERR 14 message string + ERRNO_STROOM
 ; The pool floor is derived sub-side as min(HIMEM,TXTMAX) - POOLSIZE, so the low
 ; region spends nothing on it and `CLEAR ,himem` keeps its size for free.
 CLEARPOOL       equ     1

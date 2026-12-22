@@ -223,12 +223,12 @@ program can observe through `FRE` differs. No keyword has this rung yet.
 
 ## Where it lives
 
-`str_fn_left` in [basic/str-engine.asm](../../basic/str-engine.asm). It
-shares its opening (`str_arg_open`) with `RIGHT$` and `MID$`, and its count
-clamp (`str_lr_count`) with `RIGHT$`. The count is checked by the shared
-`eval_byte_arg` in [basic/interp.asm](../../basic/interp.asm). The slice is
-made by `she_snap_slice` and `she_slice_new` in
-[sub/strheap.asm](../../sub/strheap.asm).
+`str_fn_left` in [basic/island-font.asm](../../basic/island-font.asm). It
+shares its opening (`str_lr_open`) with `RIGHT$`, and the count is checked by
+the shared `eval_byte_arg` in [basic/interp.asm](../../basic/interp.asm).
+`LEFT$`, `RIGHT$` and `MID$` all end in `str_cut`: a start and a count, from
+which `she_cut` in [sub/strheap.asm](../../sub/strheap.asm) makes the result.
+The source is not copied: only the result takes string space.
 
 ## Tests that cover it
 

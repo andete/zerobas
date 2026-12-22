@@ -52,17 +52,14 @@
       ➡️ So the simpler design is also the faithful one: hold the operand (a scalar as it is, an element by its offset, a temporary as it
         is), allocate the result, find the source again, copy, release. One "find the source" for cut, join and compare; she_slice's move in
         place, sap_try_extend and the comparison's copies go.
-      🧩 **STEP 2, the design** (nothing built yet):
-        - *Hold.* What must survive another evaluation is one word: a descriptor's address (scalar, temporary, DEF FN parameter), or, below
-          $8000, an array element's distance from ARYTAB (new scalars move the arrays, never that distance). Only a literal needs a
-          temporary slot, since all literals share the cell RVDESC, the one shared descriptor in BASIC. No copy of any body.
-        - *Resolve.* Bit 15 clear: add ARYTAB. The same few bytes serve cut, join, compare, INSTR and the store.
-        - *Make.* Allocate the result with the operands live (it may collect), resolve them again, copy, take the operands off the temporary
-          stack, push the result. Cut is one piece; join is two.
-        - Goes: she_snapshot, she_snap_keep, she_snap_slice, she_slice, she_slice_ofs, sap_try_extend, str_snapshot_*, str_alias_or_snap,
-          sas_var, sct_resolve, and the three kinds of append (ops 2, 22, 23).
-        - Check before building: a DEF FN argument still gets its own copy (row fn, 67 on the VG-8020), and the number of temporaries in use
-          when "String formula too complex" is raised.
-        - Gate: `make strpeak-acceptance`, the 53 rows against the VG-8020's recorded answers (13 s). It passes.
-        - Built so far: hold and resolve (`str_hold` / `str_resolve`, [`basic/arrays.asm`](../../basic/arrays.asm)), used by the comparison
-          and INSTR, which now copy no variable and no array element. Next: cut, join and the store on the same two.
+      ✅ **STEP 2, built 2026-12-22**: every operation makes one new string from its operands where they are.
+        - *Hold* (`str_hold` / `str_resolve`, [`basic/str-engine.asm`](../../basic/str-engine.asm)): what must survive another evaluation is one
+          word, a descriptor's address or an array element's distance from ARYTAB. Only a literal takes a temporary slot, pointing at the
+          program text.
+        - *Make*: one cut (`LEFT$`, `RIGHT$`, `MID$`), one join (`+`), one store, all allocating through `sh_body` in
+          [`sub/strheap.asm`](../../sub/strheap.asm). In-place growing and cutting, and three of the four ways to append, are gone.
+        - Result: all 53 rows EQUAL to the VG-8020; `LEFT$(5,2)` and its kin are Type mismatch at once; `FOR I%=1 TO "A"` with no string
+          space is Type mismatch, as there. Sub-ROM page 0 free 185 -> 726 B; main page 1's pads 483 -> 632 B.
+        - Left: `LEFT$(A$=A$,1)` is Syntax error here and Type mismatch there; nested literals take one level more than there (D-TEMPD10).
+        - Gate: `make strpeak-acceptance`, the 53 rows against the VG-8020's recorded answers (13 s).
+      ➡️ **NEXT: STEP 3, variables.** Measure first how the VG-8020 finds and makes them.

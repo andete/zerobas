@@ -132,7 +132,7 @@ pu_endlist:
 ; evaluation, which can run the GC (it moves heap bodies) and reuses RVDESC. A body
 ; below the heap (a literal in the program text, or a READ-by-reference string)
 ; cannot move, so its descriptor is copied into PU_FDESC. Anything else becomes an
-; owned temp-stack entry (str_snapshot_arg keeps one that already is, and copies a
+; owned temp-stack entry (str_own keeps one that already is, and copies a
 ; variable's body); the GC keeps a temp's ptr current and the next statement pops it.
 ; PU_FMTD names whichever; every reader re-reads the ptr through it.
 ; in: STRPTR -> the format's descriptor. Clobbers AF, BC, DE, HL.
@@ -153,7 +153,7 @@ pu_hold_fmt:
                 ld      hl,PU_FDESC
                 jr      phf_set
 phf_snap:
-                call    str_snapshot_arg    ; HL = the owning temp entry
+                call    str_own    ; HL = the owning temp entry
 phf_set:
                 ld      (PU_FMTD),hl
                 ret

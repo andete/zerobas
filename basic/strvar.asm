@@ -53,7 +53,7 @@ str_eval_ix:
 str_eval:
                 call    str_eval_one
                 ret     nc                  ; not a string operand -> propagate
-                jp      str_concat_tail     ; low region: append `+ operand` terms
+                jp      str_concat_tail     ; low region: the `+ operand` terms
 str_eval_one:
                 ld      a,(hl)
                 ; A name goes straight to the `$` test: it is the commonest operand

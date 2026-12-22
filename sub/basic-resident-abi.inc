@@ -21,15 +21,15 @@ widen_fac_to equ 038F1H
 widen_uint_to equ 03B8FH
 flt_to_int16 equ 032B9H
 vars_reset equ 03D30H
-raise_now equ 02C36H
-flt_fmt equ 031E2H
+raise_now equ 02C34H
+flt_fmt equ 031D8H
 rl_vpeek equ 00B9AH
 rl_vpoke equ 00BA5H
 rl_vaddr equ 00BB2H
 rl_lastrow equ 00BD9H
 st_go equ 001F0H
 sub_isr_main equ 00B95H
-scan_isbd equ 03F48H
+scan_isbd equ 03F23H
 crt_rows equ 03463H
 crt_cp equ 0346DH
 
@@ -40,7 +40,7 @@ p0_bp_ret equ 069E6H   ; main's bp_ret
 p0_skip_spaces equ 0426EH   ; main's skip_spaces
 p0_exec_stmt equ 04177H   ; main's exec_stmt
 p0_gb_illegal equ 044A1H   ; main's gb_illegal
-p0_eval_addr equ 06567H   ; main's eval_addr
+p0_eval_addr equ 064F5H   ; main's eval_addr
 p0_ztrap_entry equ 05BDFH   ; main's ztrap_entry
 p0_skip_comma equ 04144H   ; main's skip_comma
 p0_ex_key_stmt equ 07174H   ; main's ex_key_stmt
@@ -61,15 +61,15 @@ p0_dev_grp equ 06D14H   ; main's dev_grp
 p0_dev_cas equ 069F2H   ; main's dev_cas
 p0_fname_expr equ 06D20H   ; main's fname_expr
 p0_dev_cmp equ 06CF6H   ; main's dev_cmp
-p0_nodisk_dev equ 02C13H   ; main's nodisk_dev
+p0_nodisk_dev equ 02C11H   ; main's nodisk_dev
 p0_pdfcb_resume equ 06D19H   ; main's pdfcb_resume
-p0_skipsp_test equ 02CC1H   ; main's skipsp_test
+p0_skipsp_test equ 02CBFH   ; main's skipsp_test
 p0_upcase equ 0414AH   ; main's upcase
-p0_eval equ 04A58H   ; main's eval
-p0_raise_now equ 02C36H   ; main's raise_now
+p0_eval equ 04A5BH   ; main's eval
+p0_raise_now equ 02C34H   ; main's raise_now
 p0_eval_byte_arg equ 0448FH   ; main's eval_byte_arg
 p0_stmt_bare_end equ 04275H   ; main's stmt_bare_end
-p0_mxf_require_end equ 03ECAH   ; main's mxf_require_end
+p0_mxf_require_end equ 03EA5H   ; main's mxf_require_end
 p0_ms_open equ 06D45H   ; main's ms_open
 p0_fch_check_d equ 06F78H   ; main's fch_check_d
 p0_fch_check_nz equ 06F86H   ; main's fch_check_nz
@@ -78,7 +78,7 @@ p0_fch_ctx_addr equ 06F08H   ; main's fch_ctx_addr
 p0_fch_do_close_ch equ 06F90H   ; main's fch_do_close_ch
 p0_fch_close_all equ 06FD1H   ; main's fch_close_all
 p0_fatprim_op equ 06321H   ; main's fatprim_op
-p0_cas_capture_cut equ 03EEEH   ; main's cas_capture_cut
+p0_cas_capture_cut equ 03EC9H   ; main's cas_capture_cut
 p0_cas_open_match equ 06758H   ; main's cas_open_match
 p0_cas_bufp_set equ 06767H   ; main's cas_bufp_set
 p0_cas_ascii_setup equ 067D3H   ; main's cas_ascii_setup
@@ -102,7 +102,7 @@ p0_fch_park equ 03C8CH   ; main's fch_park
 p0_list_all equ 0620AH   ; main's list_all
 p0_cas_ascii_finish equ 068C5H   ; main's cas_ascii_finish
 p0_cas_capture_name equ 0672AH   ; main's cas_capture_name
-p0_cas_name_cut equ 03EF1H   ; main's cas_name_cut
+p0_cas_name_cut equ 03ECCH   ; main's cas_name_cut
 p0_req_comma equ 03022H   ; main's req_comma
 p0_key_drain equ 05ADCH   ; main's key_drain
 p0_req_operand equ 04138H   ; main's req_operand

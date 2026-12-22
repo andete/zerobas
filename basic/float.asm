@@ -45,7 +45,7 @@ flt_fmt:
                 ; starts at 15 for either precision and lands on the same last nonzero digit.
                 ld      a,(FAC)
                 or      a
-                jr      z,flo_zero
+                jp      z,flo_zero
                 ld      hl,ARGA
                 call    widen_fac_to        ; ARGA := sign / dec_exp / 15 digits
                 ; strip trailing zeros -> s (>=1: lead<>0 guarantees a nonzero digit)

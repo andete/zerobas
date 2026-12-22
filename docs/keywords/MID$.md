@@ -275,11 +275,12 @@ differs ([`kwram_full.out`](../../evidence/kwram_full.out)).
 ## Where it lives
 
 - The function: `str_fn_mid` in
-  [basic/str-engine.asm](../../basic/str-engine.asm), sharing its opening
-  (`str_arg_open`) with `LEFT$` and `RIGHT$`. The position is checked by
+  [basic/island-font.asm](../../basic/island-font.asm), sharing its end
+  (`str_cut`) with `LEFT$` and `RIGHT$`. The position is checked by
   `eval_pos_arg` and the count by `eval_byte_arg`, both in
   [basic/interp.asm](../../basic/interp.asm).
-- The statement: `ex_mid_stmt` in the same file reads the target and the
+- The statement: `ex_mid_stmt` in
+  [basic/str-engine.asm](../../basic/str-engine.asm) reads the target and the
   numbers; `mid_own` copies a `READ` string out first; the bytes are written
   by `sh_mid_store` in [sub/strheap.asm](../../sub/strheap.asm), in the
   sub-ROM.

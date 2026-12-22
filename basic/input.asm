@@ -428,7 +428,7 @@ ary_engine_call:
                 ld      hl,ary_errmap-1
                 ld      d,0
     IF BASICINT_PINS
-                jr      aec_map             ; over $6627
+                jp      aec_map             ; over $6627
                 ds      $6627 - $, $00
 ms_strini_ent:                              ; $6627: STRINI
                 jp      ms_strini

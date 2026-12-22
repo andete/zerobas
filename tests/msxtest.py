@@ -181,7 +181,7 @@ class Machine:
         m.cpu.iff = 0
 
     def trap_raise_now(self):
-        """Model raise_now (basic/str-engine.asm) for a routine CALLED as a subroutine.
+        """Model raise_now and raise_error (basic/str-engine.asm, interp.asm) for a routine CALLED as a subroutine.
         An error is raised where it is found and jumps into the error funnel, so the
         callee never returns. This keeps the ERR number in `self.raised` and abandons
         the whole call. The caller sets `raised` back to 0 between rows.
@@ -189,6 +189,7 @@ class Machine:
         error path (ON ERROR, the message)."""
         if "raise_now" in self.sym:
             self.trap("raise_now", Machine._raise_now_trap)
+            self.trap("raise_error", Machine._raise_now_trap)   # the exits that go there directly
 
     # An older image, for the old-against-new tests: its error cell holds internal codes.
     _OLD_CODES = {1: 6, 2: 11, 3: 5, 4: 2, 5: 9, 6: 7, 7: 10, 8: 5, 9: 16, 10: 13}
@@ -210,6 +211,7 @@ class Machine:
         must let the raise reach the real error path for them."""
         if "raise_now" in self.sym:
             self.traps.pop(self.sym["raise_now"], None)
+            self.traps.pop(self.sym["raise_error"], None)
 
     @staticmethod
     def _raise_now_trap(m):

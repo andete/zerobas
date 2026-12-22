@@ -301,11 +301,6 @@ filtab_fill:
                 inc     a
                 jp      ftf_a
 
-; --- str_heap_oom_error: raise ERRNO_STROOM, Out of string space ---------------
-str_heap_oom_error:
-                ld      a,ERRNO_STROOM
-                jp      raise_now
-
 ; --- ms_todbl (basic/pubent-math.inc's; it sits here for room) -------------------
     IF BASICINT_PINS
 ; $3042: DAC becomes a double by zeroing its last four bytes; VALTYP 8, A = 8. Measured: a single,

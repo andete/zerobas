@@ -780,40 +780,20 @@ STR_EMPTY:      db      0                   ; a shared empty-string descriptor
 ; [len][ptr].
 ;
 ; (docs/spec-basic-arrays-slice4c-string-scalar-unification.md §6, Q1.)
-; The target alloc can shift the array region (any insert) and, on a FRETOP
-; collision, run strheap_gc (which compacts heap bodies). A source that is a
-; string-array element (its descriptor address moves with the shift) or RVDESC
-; (fixed address, but not a GC root) would go stale mid-store. So the source
-; descriptor is first snapshotted onto the temp-descriptor stack
-; (str_snapshot_to_temp): a temp entry has a fixed address (the shift touches
-; only [ARYTAB,ARYEND)) and is a GC root (sg_walk_temps). The snapshot is
-; released after the store on every exit path by restoring the saved TEMPPT
-; exactly (not a blind +3), so it stays correct when the snapshot pushed no
-; slot (a source that is already a temp).
-; Clobbers A, B, C, D, E, H, L; leaves (STRPTR) dangling at the released temp
-; slot (no caller reads STRPTR after a store).
+; Making the target can shift the arrays, so the source is held across it (str_hold): a
+; variable or an array element is not copied first, only stored. TEMPPT is restored
+; exactly, which releases a temp source.
+; Clobbers A, B, C, D, E, H, L; leaves (STRPTR) dangling (no caller reads it after a
+; store).
 str_set_key:
                 ld      hl,(TEMPPT)
-                push    hl                  ; [SAVED_TEMPPT] -- exact restore
-                                            ; point, correct whether or not
-                                            ; the snapshot below pushes a slot
-                push    bc                  ; [KEY] guard the destination key
-                                            ; across the snapshot (CALSLT
-                                            ; clobbers everything)
+                push    hl                  ; [SAVED_TEMPPT]: right whether or not the
+                                            ; hold below adds a temp
+                push    bc                  ; [KEY]
                 ld      (STRPTR),de         ; STRPTR := source descriptor addr
-    IF CLEARPOOL
-                call    str_snapshot_keep   ; as below, except that a source that
-                                            ; is already a temp is returned as-is
-                                            ; (fixed address, GC root), avoiding
-                                            ; a second full charge on a
-                                            ; CLEAR-sized pool
-    ELSE
-                call    str_snapshot_to_temp ; HL = temp desc (fixed addr, GC
-                                             ; root)
-    ENDIF
+                call    str_hold            ; HL = the word that keeps the source
                 pop     bc                  ; BC = [KEY]              [SAVED_TEMPPT]
-                push    hl                  ; [SAVED_TEMPPT][the source]: it rides the
-                                            ; stack across the target alloc
+                push    hl                  ; [SAVED_TEMPPT][the source]
                 ld      a,1                 ; type=1 -- the `$` unifier
                 call    var_alloc_or_find   ; HL = the entry (found or newly inserted), or
                                             ; raises Out of memory
@@ -821,15 +801,16 @@ str_set_key:
                 inc     hl
                 inc     hl                  ; HL -> dest descriptor (entry+3)
                 ex      de,hl               ; DE = the dest descriptor (blk+4)
-                pop     hl                  ; HL = the source (blk+2)  [SAVED_TEMPPT]
+                pop     hl                  ;                          [SAVED_TEMPPT]
+                call    str_resolve         ; HL = the source (blk+2), where it is now
 ssk_store:                                  ; str_set_at (str-engine.asm, LET's
                                             ; lookup-free copy) joins here
-                ld      a,12                ; op = 12 (VAR_STORE) -- the sub-side
-                call    sh_go_g             ; body copy; Z ok / NZ: no room in the string heap
+                ld      a,12                ; op 12 (VAR_STORE)
+                call    sh_go_g
                 pop     hl                  ; [SAVED_TEMPPT] (pop and ld keep the flags)
-                ld      (TEMPPT),hl        ; release the snapshot
+                ld      (TEMPPT),hl        ; release the source
                 ret     z
-                jp      str_heap_oom_error
+                jp      raise_now           ; A = the error number
 
 ; --- parse_lineno: the resident stub for the sub-ROM line-number scanner ------
 ; The scanner body is page-1 tenant SUBROM_IDX_PARSELN (sub/lineno.asm).

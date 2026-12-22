@@ -204,8 +204,8 @@ def run():
     m.poke_w(SETSRC + 1, BODY)
     fresh(SP_SITE)
     m.poke_w(STRPTR, SETSRC)
-    cpu = m.call("str_snapshot_to_temp")
-    check("a refused snapshot raises (P1)", m.raised == OOM, f"ERR={m.raised}")
+    cpu = m.call("str_own")
+    check("a refused copy raises (P1)", m.raised == OOM, f"ERR={m.raised}")
 
     def sweep_num(text, want):
         """Every CTLLIM from tight to loose: the value is right with nothing

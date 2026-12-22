@@ -2128,36 +2128,6 @@ npi_x10:
                 pop     de
                 ret
 
-; --- str_alias_or_snap: str_concat_tail's operand 1 ---
-; A body in the program text never moves during a statement, so the temp slot aliases
-; it ([len][ptr into the text], no body) instead of snapshotting a copy. The first `+`
-; then finds R is not the heap's top body and takes its realloc path: one allocation
-; of len1 + len2, both copied, R repointed. The GC skips a slot whose ptr is below the
-; heap (the offset-temp rule, sub/strheap.asm she_snap_slice). Anything else (a
-; variable, a temp, the line buffer, a full temp stack) takes str_snapshot_arg, whose
-; overflow is the raise. out as str_snapshot_arg: HL = R = STRPTR.
-str_alias_or_snap:
-                ld      hl,(STRPTR)
-                call    desc_in_text        ; Z: the body is program text
-    IF CLEARPOOL
-                jp      nz,sas_var          ; a variable stays put (basic/catalias.asm)
-    ELSE
-                jp      nz,str_snapshot_arg
-    ENDIF
-                ld      de,(TEMPPT)
-                ld      hl,TEMPBASE-3
-                or      a
-                sbc     hl,de               ; CF iff the slot would pass TEMPBASE
-                jp      c,str_snapshot_arg  ; full: the snapshot raises it
-                ld      hl,(STRPTR)
-                ld      bc,3
-                push    de                  ; [slot]
-                ldir                        ; the slot = op 1's [len][ptr]
-                ld      (TEMPPT),de
-                pop     hl                  ; HL = the slot
-                ld      (STRPTR),hl
-                ret
-
 ; --- nx_pack: HL = an int16, DE -> a variable's value field -------------------
 ; Writes [lead][3 BCD pairs] -- what round_and_finalize / round_single_and_pack
 ; pack for the same exact value, single or double alike (an int16 has at most
@@ -2559,7 +2529,7 @@ eon_seek_nth:
 esn_p1:
                 call    skip_spaces
                 call    is_lref             ; $0E / $0D expected
-                jr      nz,esn_notlineno    ; esn_notlineno tells a list that ended
+                jp      nz,esn_notlineno    ; esn_notlineno tells a list that ended
                                             ; before position N (legal) from a malformed
                                             ; Nth entry.
                 call    lref_bc             ; BC = this entry's line number, HL past it

@@ -212,8 +212,6 @@ main basic/str-engine.asm unused ms_movmf
 main basic/str-engine.asm unused ms_todbl_ent
 main basic/str-engine.asm unused ms_vmove
 main basic/str-engine.asm unused nodisk_dev
-main basic/str-engine.asm unused sh_publish
-main basic/str-engine.asm unused str_snapshot_to_temp
 main basic/subromcall.asm unused fch_park
 main basic/subromcall.asm unused sr_slot
 main basic/traps.asm unused tgt_store_desc
@@ -269,9 +267,7 @@ sub playparse.asm unused pt_emit_env
 sub readline.asm unused rl_first
 sub readline.asm unused rsr_marks
 sub strheap.asm unused gc_slow
-sub strheap.asm unused sap_ok
 sub strheap.asm unused sg_walk_temps
-sub strheap.asm unused shf_fill
 sub strheap.asm unused svc_ctl
 sub sub/edctrl.asm unused ek_ctrl
 sub sub/filestmt.asm unused fo_hdr_tail

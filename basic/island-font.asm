@@ -15,18 +15,13 @@ ems_print:
                 pop     hl
                 jp      exp_loop
 ; --- str_arg_open: the prologue LEFT$ / RIGHT$ / MID$ share ---
-; The `(` test, both empty-argument tests, str_arg_snap, the `,` test and the temp
-; address capture. What follows differs: LEFT$/RIGHT$ evaluate a 0-based count
-; (eval_byte_arg), MID$ a 1-based position (eval_pos_arg).
+; The `(` test, both empty-argument tests, the source string, held while the numbers are
+; evaluated (str_arg_hold), and the `,`.
 ;   in:  HL = cursor ON the function's selector byte.
-;   out: CF set: BC = the owned temp's descriptor address, STRPTR -> it, HL =
-;        cursor just past the ','. CF clear: malformed call.
-; A malformed call returns CF clear and each caller goes to str_arg_empty, which
-; raises Syntax error.
-; Each level first asks stk_room (basic/main.asm): a source nest such as
-; LEFT$(LEFT$(... recurses through here (str_arg_snap -> str_eval -> str_eval_one ->
-; str_func_ff), 8 B per level, and the count argument's guarded `eval` runs only after
-; the inner level returns. No room raises Out of memory, as on the VG-8020.
+;   out: CF set: BC = the word that keeps the source, HL = cursor just past the ','.
+;        CF clear: malformed call; the caller goes to str_arg_empty (Syntax error).
+; Each level first asks stk_room (basic/main.asm): a source nest such as LEFT$(LEFT$(...
+; recurses through here. No room raises Out of memory, as on the VG-8020.
 str_arg_open:
                 call    stk_room            ; room for one more level, or Out of memory
                 ret     nc                  ; (stk_room returns only with CF set)
@@ -39,106 +34,96 @@ str_arg_open:
                 ret     z                   ; Z from an equal cp => CF clear: malformed
                 cp      ','
                 ret     z                   ; (same: CF clear)
-                call    str_arg_snap        ; STRPTR -> an OWNED temp; HL = cursor
+                call    str_arg_hold        ; BC = the word that keeps the source
                 call    skip_comma          ; Z iff ','; skips spaces first
                 jr      nz,sao_empty
                 inc     hl
-                ld      bc,(STRPTR)         ; BC = temp addr (ld rr,(nn) leaves flags)
                 scf                         ; CF set = a well-formed call
                 ret
 sao_empty:
                 or      a                   ; CF clear -> the caller raises
                 ret
 
-; LEFT$(a$,n): the first min(n,len) bytes. Snapshot the source into an owned
-; temp, then truncate in place.
+; LEFT$(a$,n): the first min(n,len) bytes.
 str_fn_left:
-                call    str_arg_open        ; BC = temp addr; HL past the ','
-                jp      nc,str_arg_empty    ; malformed -> Syntax error
-                push    bc                  ; save it across the numeric eval
-                call    eval_byte_arg       ; DE = n, 0..255 (or aborts)
-                pop     bc                  ; BC = temp addr
-                ld      a,(hl)
-                cp      ')'
-                jp      nz,str_arg_empty
-                inc     hl                  ; HL = cursor past ')'
-                push    hl                  ; save cursor
-                call    str_lr_count        ; BC = temp (kept), E = count; D = 0 still
-                                            ; (eval_byte_arg's high byte) = the start
-                ; The slice-into-a-temp-and-publish tail shared by LEFT$, RIGHT$
-                ; and MID$. Contract: BC = the source temp, D = start, E = count,
-                ; one saved cursor on the stack.
-str_slice_done:
-                call    str_temp_slice
-                jp      sfi_done            ; pop hl (restore cursor), then str_eval_ok
+                call    str_lr_open         ; HL = the source's descriptor, E = the count;
+                                            ; D = 0, the start         stack: [cursor]
+                ; The last step LEFT$, RIGHT$ and MID$ share: HL = the source's descriptor,
+                ; D = the start, E = the count, [cursor] on the stack.
+str_cut:
+                ld      a,5                 ; op 5 (CUT)
+                jp      shx_op_tail
 
-; RIGHT$(a$,n): the last min(n,len) bytes. Snapshot, then slice from (len-count).
+; RIGHT$(a$,n): the last min(n,len) bytes.
 str_fn_right:
-                call    str_arg_open        ; BC = temp addr; HL past the ','
-                jp      nc,str_arg_empty    ; malformed -> Syntax error
-                push    bc
-                call    eval_byte_arg       ; DE = n, 0..255 (or aborts)
-                pop     bc
+                call    str_lr_open         ; (as above); A = the length
+                sub     e
+                ld      d,a                 ; D = the start = the length - the count
+                jr      str_cut
+
+; str_lr_open: "(a$,n)" for LEFT$ and RIGHT$, HL on the selector byte -> HL = a$'s
+; descriptor, A = its length, D = 0, E = min(n, the length), and the cursor past the `)`
+; pushed under the return address.
+str_lr_open:
+                call    str_arg_open        ; BC = the source's word; HL past the ','
+                jp      nc,str_arg_empty
+                push    bc                  ; [ret][word]
+                call    eval_byte_arg       ; DE = n, 0..255, or raises
                 ld      a,(hl)
                 cp      ')'
                 jp      nz,str_arg_empty
-                inc     hl
-                push    hl
-                call    str_lr_count        ; BC = temp (kept), E = count, A = templen
-                sub     e                   ; A = start = templen - count
-                ld      d,a                 ; D = start
-                jr      str_slice_done      ; slice and publish
+                inc     hl                  ; HL = the cursor past the ')'
+                pop     bc                  ; [ret]
+                ex      (sp),hl             ; [cursor]
+                push    hl                  ; [cursor][ret]
+                ld      h,b
+                ld      l,c
+                call    str_resolve
+                ld      a,(hl)
+                cp      e
+                ret     nc                  ; n <= the length
+                ld      e,a
+                ret
 
-; str_lr_count: the clamp LEFT$ and RIGHT$ share.
-;   in : BC = the temp copy [len][bytes], E = n (the requested count; D = 0,
-;        eval_byte_arg's, is not read)
-;   out: (STRPTR) = temp, E = min(templen, n), A = templen. BC, D, HL kept.
-; It starts after both sites' own `push hl`.
-; Evidence: tools/ngram_sweep.py.
-; (str_lr_count itself is in basic/str-engine.asm, in the main low region.)
-
-; MID$(a$,p[,n]): count bytes from 1-based position p (or to end if n omitted).
-; p is 1..255 (eval_pos_arg raises on 0); p>len yields "". Snapshot, then slice.
+; MID$(a$,p[,n]): n bytes from the 1-based position p, or all the rest without n.
+; p is 1..255 (eval_pos_arg raises on 0); a p past the end gives "".
 str_fn_mid:
-                call    str_arg_open        ; BC = temp addr; HL past the ','
-                jp      nc,str_arg_empty    ; malformed -> Syntax error
-                push    bc                  ; [temp]
-                call    eval_pos_arg        ; DE = p, 1..255 (or aborts). p is the
-                                            ; family's one 1-based argument:
-                                            ; MID$("abc",0) raises where 255 does not.
-                push    de                  ; [temp][p]
+                call    str_arg_open        ; BC = the source's word; HL past the ','
+                jp      nc,str_arg_empty
+                push    bc                  ; [word]
+                call    eval_pos_arg        ; DE = p, 1..255, or raises. p is the family's
+                                            ; one 1-based argument: MID$("abc",0) raises
+                                            ; where 255 does not.
+                push    de                  ; [word][p]
                 call    skip_comma          ; Z iff ','; skips spaces first
-                ld      e,$FF               ; n omitted -> 255 >= any avail (<= 255);
-                jr      nz,sfm_close        ; (ld keeps skip_comma's Z) -- only a REAL
-                                            ; n goes through eval_byte_arg's check
+                ld      e,$FF               ; no n: 255, never less than what is left
+                jr      nz,sfm_close        ; (`ld` keeps the flags)
                 inc     hl
-                call    eval_byte_arg       ; E = n, 0..255 (or aborts)
+                call    eval_byte_arg       ; E = n, 0..255, or raises
 sfm_close:
                 ld      a,(hl)
                 cp      ')'
-                jp      nz,sfm_reject2      ; unbalance-safe: pop [temp][p] first
-                inc     hl                  ; HL = cursor past ')'
+                jp      nz,str_arg_empty
+                inc     hl                  ; HL = the cursor past the ')'
                 ld      c,e                 ; C = n (or 255)
-                pop     de                  ; E = p, 1..255 (eval_pos_arg)  stack: [temp]
-                ex      (sp),hl             ; HL = temp addr; stack top := cursor
-                ld      (STRPTR),hl         ; STRPTR = temp (eval may have moved it)
-                ld      a,(hl)              ; A = templen
+                pop     de                  ; E = p                    [word]
+                ex      (sp),hl             ; HL = the word            [cursor]
+                call    str_resolve         ; HL = the source's descriptor
+                ld      a,(hl)              ; A = its length
                 dec     e                   ; E = p-1, the 0-based start
-                sub     e                   ; A = avail = templen - start
-                jr      nc,sfm_start        ; start <= templen
-                add     a,e                 ; start past the end: A = templen,
-                ld      e,a                 ; start := templen,
-                xor     a                   ; avail := 0 ("")
+                sub     e                   ; A = what is left from there
+                jr      nc,sfm_start
+                add     a,e                 ; past the end: the start is the length,
+                ld      e,a
+                xor     a                   ; and nothing is left
 sfm_start:
-                ld      d,e                 ; D = start
+                ld      d,e                 ; D = the start
                 cp      c
-                jr      c,sfm_count         ; avail < n -> count = avail
-                ld      a,c                 ; else count = n
+                jr      c,sfm_count         ; less than n is left: all of it
+                ld      a,c
 sfm_count:
-                ld      e,a                 ; E = count
-                ld      b,h
-                ld      c,l                 ; BC = temp addr      stack: [cursor]
-                jr      str_slice_done      ; slice and publish
+                ld      e,a                 ; E = the count
+                jr      str_cut
                 ds      $1AF5 - $           ; try_init_slot and the tenants start at $1AF5
 
 ; try_init_slot -- boot-time: does the slot in A carry an "AB" ROM, and if so

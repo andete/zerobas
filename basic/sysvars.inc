@@ -548,16 +548,6 @@ PAINT_TOKEN     equ     $BF     ; PAINT [STEP](x,y)[,[c][,[b]]] (statement)
 ; The cursor-display switch, LOCATE's third argument (published work-area cell, measured on both references). It is
 ; NORMALISED, unlike CLIKSW: `LOCATE ,,0` -> 0, `,,1` -> 1, `,,2` -> 1.
 ; Evidence: evidence/csrsw_probe.py.
-; The APPEND op for the 2nd and later `+` of one chain: the tenant's sh_append minus
-; the in-place extension (sub/strheap.asm, op 22). The references allocate every later
-; step's whole body while the previous one is live (`T$=T$+L$+" "` needs 199 free).
-; Op 22 sits in the CLEARPOOL rows, so a CLEARPOOL=0 build keeps op 2.
-; Evidence: evidence/concat3_measure.out.
-    IF CLEARPOOL
-SH_OP_APPEND2   equ     22
-    ELSE
-SH_OP_APPEND2   equ     2
-    ENDIF
 ; BASIC's error numbers, by the name of the fault. A string body that does not fit is Out of string
 ; space when the pool `CLEAR n` sized is its own (CLEARPOOL), else Out of memory. An array that does
 ; not fit ran out of VARIABLE space and stays Out of memory, also for a string array: the split is by

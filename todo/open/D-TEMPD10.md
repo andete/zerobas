@@ -28,3 +28,6 @@
       rule (D-TEMPPOL) does not support today, and keeping it to the statement's end is the
       first-cut failure D-ADDR29 TEMPST already recorded. (a) is the shape; list every
       op that writes through a temp's ptr before touching str_eval_lit.
+      📝 **2026-12-22**: the warning above no longer applies. No operation writes through a temp's pointer any more (sh_append and she_snap_keep
+        are gone), and a literal kept across another evaluation does take a slot that points into the program text (`str_hold`). Still open:
+        the innermost literal, which nothing keeps, takes none here and one on the VG-8020.

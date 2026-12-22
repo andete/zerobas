@@ -225,7 +225,7 @@ fn_call:
 ;   tenant -> main   1  evaluate the expression at FN_PTR; say what you got
 ;                    2  PARK the value as formal (FN_KEY, FN_TYP) on this
 ;                       routine's own stack; FN_KEY := the entry
-;                    3  snapshot the string result off the frame, then LEAVE
+;                    3  own the string result off the frame, then LEAVE
 ;                    4  coerce the result to FN_TYP and load it, then LEAVE
 ;                    5  drop the parked entries, then evaluate (as 1)
 ;                    0  raise FN_TYP
@@ -235,7 +235,7 @@ fn_call:
 ;
 ; There is no bare "leave" request: both terminal requests do their own work and
 ; leave, because a bounce after either would carry nothing (the string case is
-; already snapshotted, the numeric case is sitting in DE).
+; already a temp, the numeric case is sitting in DE).
 ;
 ; One evaluate request serves both the actuals and the body: main never decides
 ; which expression it is looking at, only what came back. `str_eval` is offered
@@ -276,7 +276,7 @@ fn_lp:
                 dec     a
                 jr      z,fn_st             ; 2 store
                 dec     a
-                jr      z,fn_sn             ; 3 snapshot, then leave
+                jr      z,fn_sn             ; 3 own the string, then leave
                 dec     a
                 jr      z,fn_ld             ; 4 load, then leave
                 dec     a
@@ -328,7 +328,7 @@ fn_ev_x:
 ; var_store_fac). A string is parked on the TEMP-DESCRIPTOR STACK, which the GC
 ; walks (the reference does the same: nine string actuals plus one pending
 ; temporary are `String formula too complex` on the VG-8020), and the entry keeps
-; that descriptor's (fixed) address. str_snapshot_arg keeps an actual that is
+; that descriptor's (fixed) address. str_own keeps an actual that is
 ; already a temp as it is, so `"1"+""` costs one slot.
 ; Evidence: evidence/fnalias2_time_pool.out.
 fn_st:
@@ -357,7 +357,7 @@ fn_st_s:
                 ld      (hl),1              ; the `$` unifier type
                 inc     hl
                 push    hl
-                call    str_snapshot_arg    ; HL = a temp-stack descriptor
+                call    str_own    ; HL = a temp-stack descriptor
                 ex      de,hl
                 pop     hl
                 ld      (hl),e
@@ -378,7 +378,7 @@ fn_st_x:
 ; is three bytes; the old copy lies above TEMPPT, which the GC no longer walks.
 ; Evidence: evidence/fnstrtemp_run.out.
 fn_sn:
-                call    str_snapshot_arg    ; HL = STRPTR = a temp entry
+                call    str_own    ; HL = STRPTR = a temp entry
                 pop     de                  ; DE = TEMPPT at the call
                 bit     7,h
                 jr      z,fn_sn_x           ; STR_EMPTY, a main-ROM constant: nothing to move
