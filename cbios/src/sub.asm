@@ -1180,57 +1180,82 @@ nvbxln_draw:                            ; DE = the top, GYPOS the bottom
 
 ;-------------------------------------
 ; $00CD NVBXFL
-; Function : Draws a filled rectangle.
-; Input    : BC = start x
-;            DE = start y
-;            GXPOS = end x (inclusive)
-;            GYPOS = end y (inclusive)
-;            ATRBYT = attribute
-;            LOGOPR = logic operation
-; Changes  : all
-; Notes    : use only in SCREEN 5-8
+; Function : Draws a filled rectangle
+; Input    : BC, DE         - X and Y of one corner
+;            GXPOS, GYPOS   - X and Y of the opposite one
+;            ATRBYT, LOGOPR - colour and logical operation
+; Output   : GXPOS, GYPOS   - clipped as SCALXY does
+; Registers: AF, BC, DE, HL
+; Remark   : Both corners are clipped and are part of the figure. Returns when
+;            the VDP has finished.
 nvbxfl:
-                ld      hl,(GYPOS)
-                rst     $20
-                jr      nc,nvbxfl_lty
-                ex      de,hl
-nvbxfl_lty:
-                and     a
-                sbc     hl,de
-                inc     hl
-                ld      (NY),hl
-
-                ld      a,(ACPAGE)
-                ld      d,a
-                ld      (DY),de
-
+                call    scalxy_sub
                 push    bc
+                push    de
+                ld      bc,(GXPOS)
+                ld      de,(GYPOS)
+                call    scalxy_sub
+                ld      (GXPOS),bc
+                ld      (GYPOS),de
                 pop     de
-
+                pop     bc
+                ld      a,(GYPOS)
+                sub     e
+                ld      d,0             ; ARG: to the right and down
+                jr      nc,nvbxfl_ny
+                neg
+                ld      d,8             ; DIY: up
+nvbxfl_ny:
+                inc     a
+                ld      l,a
+                ld      h,0
+                push    hl              ; the height
                 ld      hl,(GXPOS)
-                rst     $20
-                jr      nc,nvbxfl_ltx
-                ex      de,hl
-nvbxfl_ltx:
                 and     a
-                sbc     hl,de
+                sbc     hl,bc
+                jr      nc,nvbxfl_nx
+                ld      a,l
+                cpl
+                ld      l,a
+                ld      a,h
+                cpl
+                ld      h,a
                 inc     hl
-                ld      (NX),hl
-                ld      (DX),de
-
-                xor     a
-                ld      (ARG_),a
+                set     2,d             ; DIX: to the left
+nvbxfl_nx:
+                inc     hl              ; the width
+                push    bc
+                call    scan_cmd
+                ld      a,36
+                call    scan_r17
+                ex      (sp),hl
+                out     (c),l           ; DX
+                out     (c),h
+                out     (c),e           ; DY
+                ld      a,(ACPAGE)
+                out     (c),a
+                pop     hl
+                out     (c),l           ; NX
+                out     (c),h
+                pop     hl
+                out     (c),l           ; NY
+                out     (c),h
+                ld      a,d
+                out     (VDP_ADDR),a
+                ld      a,$80 + 45      ; ARG
+                out     (VDP_ADDR),a
                 ld      a,(ATRBYT)
-                ld      (CDUMMY),a
-
-                call    exec_cmd
-
+                out     (VDP_ADDR),a
+                ld      a,$80 + 44      ; CLR
+                out     (VDP_ADDR),a
                 ld      a,(LOGOPR)
                 and     $0F
                 or      $80             ; LMMV
-                out     (c),a
+                out     (VDP_ADDR),a
+                ld      a,$80 + 46
+                out     (VDP_ADDR),a
                 ei
-                ret
+                jp      wait_ce
 
 ;-------------------------------------
 ; $0119 CLRTXT

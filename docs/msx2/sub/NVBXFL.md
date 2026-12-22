@@ -11,9 +11,8 @@ SPDX-License-Identifier: BSD-2-Clause
 ## Summary
 
 `NVBXFL` fills the rectangle from (BC, DE) to (GXPOS, GYPOS) with ATRBYT, combined with what is there
-by LOGOPR. The handbook publishes its interface; how it fills -- the logical LMMV command, which works
-per pixel and honours the logical operation, or the byte-wise HMMV, which does neither -- is what the
-measurement has to show, together with the same open points as [NVBXLN](NVBXLN.md).
+by LOGOPR. It clips both corners to the screen, fills with one logical LMMV command on the active page (per pixel, the
+logical operation honoured) and returns when the VDP has finished.
 
 ## The specification
 
@@ -26,7 +25,7 @@ measurement has to show, together with the same open points as [NVBXLN](NVBXLN.m
   registers [P TH A1 MAIN-ROM: EXTROM].
 - The fill: one LMMV (per pixel, logical operation in R#46's low nibble) [M xsubbox2 cases 7-9, 13, the port log;
   the command P TH 4 §6.5.8], with DIX / DIY from the corner order -- the corners are NOT sorted (see Measured).
-- The modes, the page, clipping and the cells left: as open as [NVBXLN](NVBXLN.md)'s [A].
+- The modes, the page, clipping and the cells left: measured below; SCREEN 10-12 are open.
 
 **Measured** [M] (the same pixels on all three references; SCREEN 8 and SCREEN 5; every OUT to $99 / $9B logged in
 xsubbox2):
@@ -48,12 +47,26 @@ xsubbox2):
   filled (16 forward, 9 reversed) [M xsubbox cases 2, 3, 6]. A /
   F are not defined outputs: A $00, F $54 on the MSX2s; A $0C / $0E, F $88 on the FS-A1WSX [M the same cases; A].
 
+`F n` = [xsubfill.asm](../../../probes/bios/spec/xsubfill.asm) case n, the same on all three references
+([evidence/AE_xsubfill_msx2_decoded.out](../../../evidence/AE_xsubfill_msx2_decoded.out)):
+- **Every corner order** starts at (BC, DE), with DIX / DIY towards the other corner: ARG $00, $0C, $04, $08 [M F 0-3].
+  A box one pixel wide or high has NX or NY 1; equal coordinates give direction 0 [M F 4-8].
+- **Clipping.** (-5, 10)-(300, 250) fills (0, 10)-(255, 211) in SCREEN 5, to X 511 in SCREEN 6; a box wholly outside
+  becomes the one pixel (255, 211) [M F 9-13]. GXPOS / GYPOS hold the clipped corner afterwards.
+- **The page:** ACPAGE x 256 is added to DY [M F 15-17]. **The colour** goes to the VDP as the whole byte in every mode
+  [M F 18-20]. **LOGOPR's** low nibble is passed on, undefined codes too ($1B as $B) [M F 21-23].
+- **SCREEN 2-4:** the corners are scaled to the multicolour grid (a quarter), and the LMMV is sent all the same:
+  (10, 10)-(40, 30) fills (2, 2)-(10, 7) [M F 24-27].
+- **It waits for the fill to end:** S#2's CE is 0 on return, after a full SCREEN 8 page too [M F 14].
+- CLOC / CMASK and GRPACX / GRPACY are kept; called through EXTROM with interrupts off, it returns with them on
+  [M F 0-27].
+
 ## Differences from the reference
 
-C-BIOS's MSX2 / MSX2+ builds fill the same pixels, LOGOPR honoured, but sort the corners first: one LMMV from (min X,
-min Y) with ARG $00, so after the reversed case R#36 / R#38 hold (10, 16) where the references hold (20, 9) and R#45
-$00 where the FS-A1WSX holds $0C; no second (SRCH) command, so R#44 / R#45 differ from the MSX2s' $80 / $04 too; A
-out the command byte ($80 / $83), F $80 [[evidence/AE_xsubbox_msx2.out](../../../evidence/AE_xsubbox_msx2.out) cases 2, 3; [evidence/AE_xsubbox2_msx2.out](../../../evidence/AE_xsubbox2_msx2.out) cases 7, 8, 13].
+C-BIOS's MSX2 / MSX2+ builds (the subject, cbios/src/sub.asm) send the same fill command and leave the same cells in all
+28 cases of xsubfill on all three rows ([evidence/AE_xsubfill_msx2.out](../../../evidence/AE_xsubfill_msx2.out); gated by
+`make msx2stage-acceptance`). They do not send the HB-F900's and NMS 8250's second command (the SRCH, which paints
+nothing), as the FS-A1WSX does not; A and F, not defined outputs, differ too.
 
 ## On the turbo R
 
@@ -67,17 +80,8 @@ Every case runs on all three references; each machine's result is recorded on it
 
 | case | inputs | state | what it separates | HB-F900 | NMS 8250 | FS-A1WSX |
 |---|---|---|---|---|---|---|
-| BF-01 | (10, 10)-(40, 30) | SCREEN 5, ATRBYT 9, $F3F3 4 | the colour cell | $F3F2 (S5, S8) | $F3F2 (S5, S8) | $F3F2 (S5, S8) |
-| BF-02 | (11, 10)-(40, 30) | SCREEN 5: the left edge X 11 (odd) and the right edge X 40 (even) each share their byte with a pixel outside the box | per-pixel fill vs byte-wise (HMMV would paint pixels 10 and 41 too) | per pixel [M xsubbox2 9] | per pixel | per pixel |
-| BF-03 | (10, 10)-(40, 30) | [LG] over a patterned area | logical operation honoured, ignored or masked; undefined codes (XOR measured: honoured) | S8: XOR | S8: XOR | S8: XOR |
-| BF-04 | (40, 30)-(10, 10); (40, 10)-(10, 30) | SCREEN 5; [SN]: R#36-R#39, R#45 after, and a large box caught mid-fill (S#2 CE = 1) | the same area, both corners inclusive; sorted corners vs direction bits (measured S8: direction bits, port log) | S8: DIX/DIY | S8: DIX/DIY | S8: DIX/DIY |
-| BF-05 | (10, 10)-(10, 10); (10, 10)-(40, 10); (10, 10)-(10, 30) | SCREEN 5 | a 1 x 1, a one-line and a one-column box (NX / NY 1 vs 0 off-by-one) | — | — | — |
-| BF-06 | (-5, 10)-(300, 250) | SCREEN 5, 6; [LN] | clipping vs wrap | — | — | — |
-| BF-07 | (10, 10)-(40, 30) | [PG] | the page | — | — | — |
-| BF-08 | (10, 10)-(40, 30) | SCREEN 6 ATRBYT 7, SCREEN 7 ATRBYT $1A, SCREEN 8 ATRBYT $C3 | the colour width; for HMMV the replicated byte | — | — | — |
 | BF-09 | the same | a command running at entry; R#45 garbage | waits for CE; ARG rewritten | — | — | — |
 | BF-10 | the same | [SN] | S#2 on return (returns before the fill ends, a large box); the command residue and count (measured S8: LMMV + SRCH on the MSX2s, LMMV alone on the FS-A1WSX); S#2 / S#8-S#9 after the SRCH | count only | count only | count only |
-| BF-11 | the same | GRPACX/Y, CLOC / CMASK, GXPOS / GYPOS markers | cells changed (measured S8: GRPACX/Y and GXPOS/GYPOS kept; CLOC / CMASK open) | S8 part | S8 part | S8 part |
 | BF-12 | garbage in all registers; DI / EI | SCREEN 5 | what "all" covers; interrupts after | — | — | — |
 | BF-13 | (10, 10)-(40, 30) | SCRMOD 2, 3, 4 with [MD]; 10-12 (FS-A1WSX only) | other modes | — | — | — |
 | BF-14 | (10, 10)-(40, 30) | SCREEN 2 / 4 with R#25 CMD set and clear | filled boxes outside 5-8 on the V9958 -- per machine (on the V9938 there is no R#25: the MSX2 rows are the baseline) | — | — | — |
@@ -88,4 +92,4 @@ Every case runs on all three references; each machine's result is recorded on it
 
 ## Tests that cover it
 
-None yet.
+`make msx2stage-acceptance` (xsubbox, xsubbox2, xsubfill).

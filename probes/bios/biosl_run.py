@@ -22,10 +22,11 @@ Its header comment may carry the harness settings, one per line:
     ; @vdpfull ADDR PTR as @vdpsnap, but the whole VDP state: R#0-R#63 (as last written), S#0-S#15, the VRAM
     ;                   pointer (2 bytes) and the palette (32) -- 114 bytes, PTR += 114; a debuggable the machine
     ;                   lacks reads 0 (D-MSX2SPEC)
-    ; @portlog PORT PTR ARM  every OUT to PORT (hex, e.g. 99) appends its byte at the address held in the word at
+    ; @portlog PORT PTR ARM [END]  every OUT to PORT (hex, e.g. 99) appends its byte at the address held in the word at
     ;                   PTR and adds 1 to it; a PTR word of 0 logs nothing (the probe arms / disarms it per case).
     ;                   The watch starts only once the CPU reaches ARM (the probe's own code, after it has written
-    ;                   the PTR word): before that the word is whatever boot left there
+    ;                   the PTR word): before that the word is whatever boot left there. END (hex): nothing is
+    ;                   logged at END or above -- a call that polls a status register can otherwise log over all RAM
     ; @psglog PTR ARM [SKIP]  (D-MSX2SPEC, sub-ROM BEEP) every OUT to $A1 (the PSG's data port) appends 5 bytes at the
     ;                   address held in the word at PTR, PTR += 5: the register last selected through $A0, the
     ;                   byte, and the emulated time in microseconds (24-bit, little-endian, wraps at ~16.7 s) --
@@ -246,9 +247,9 @@ def settings(asm_text: str) -> dict:
             s["vdpfull"] = (int(f[0], 16), int(f[1], 16))
         elif k == "portlog":                # PORT PTR ARM (hex): every OUT to PORT appended at (PTR) (D-MSX2SPEC)
             f = v.split()
-            if len(f) != 3:
-                sys.exit(f"FAIL: @portlog wants PORT PTR ARM, got {v!r}")
-            s["portlog"].append((int(f[0], 16), int(f[1], 16), int(f[2], 16)))
+            if len(f) not in (3, 4):
+                sys.exit(f"FAIL: @portlog wants PORT PTR ARM [END], got {v!r}")
+            s["portlog"].append((int(f[0], 16), int(f[1], 16), int(f[2], 16), int(f[3], 16) if f[3:] else None))
         elif k == "psglog":                 # PTR ARM (hex): a timed trace of PSG writes (D-MSX2SPEC)
             f = v.split()
             if len(f) not in (2, 3):
@@ -368,11 +369,11 @@ def run(machine: str, rom: str, st: dict, td: str, disk: bool = False, cpuinfo: 
                  f"  debug write memory {fp} [expr {{$p & 255}}]\n"
                  f"  debug write memory {fp + 1} [expr {{$p >> 8}}]\n}}\n"
                  f"debug set_bp {fa} {{}} biosl_vdpfull\n")
-    for port, lp, arm in st["portlog"]:
+    for port, lp, arm, end in st["portlog"]:
         # every OUT to the port: its byte at (lp) and lp += 1 -- the probe owns the buffer and resets lp per case
         snap += (f"proc biosl_plog_{port:02x} {{}} {{\n"
                  f"  set p [expr {{[debug read memory {lp}] | ([debug read memory {lp + 1}] << 8)}}]\n"
-                 "  if {$p == 0} { return }\n"
+                 + ("  if {$p == 0} { return }\n" if end is None else f"  if {{$p == 0 || $p >= {end}}} {{ return }}\n") +
                  "  debug write memory $p $::wp_last_value\n"
                  "  set p [expr {($p + 1) & 0xFFFF}]\n"
                  f"  debug write memory {lp} [expr {{$p & 255}}]\n"
