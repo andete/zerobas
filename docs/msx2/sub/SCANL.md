@@ -59,6 +59,11 @@ OUT to $99 / $9B logged in xsubscan2):
   written back; C = $01 if any was, else $00; DE is kept; CLOC / CMASK end on the leftmost pixel of the run.
 - **Scratch:** A, F and B.
 
+**The main ROM's entry** ($012F) does the same in SCREEN 5-8, on all three references: the same registers, cells and
+commands in all 48 cases, and B is not read there either: B 0, "do not paint" on an MSX1, paints
+([xmscan.asm](../../../probes/bios/spec/xmscan.asm), [evidence/AE_xmscan_msx2_decoded.out](../../../evidence/AE_xmscan_msx2_decoded.out)).
+C-BIOS's forwards to the sub-ROM and gives the same.
+
 ## Differences from the reference
 
 None measured beyond scratch registers: C-BIOS's MSX2 / MSX2+ builds (the subject, cbios/src/sub.asm) send the VDP the
@@ -85,7 +90,6 @@ Every case runs on all three references; each machine's result is recorded on it
 | SL-12 | — | SCRMOD 2, 3, 4 with [MD]; 6, 7, 8; 10-12 (FS-A1WSX only) | per-mode colour width; the MSX1 rules; the YJK modes | — | — | — |
 | SL-13 | — | SCREEN 2 with R#25 CMD set and clear | SRCH outside 5-8 on the V9958 -- per machine (on the V9938 there is no R#25: the MSX2 rows are the baseline) | — | — | — |
 | SL-14 | — | a long LMMV running at entry; [SN] | waits for CE; S#2 on return; command residue and count; the paint direction (SCREEN 8: SRCH x 2 + HMMV rightwards from the border + 1) | S8: count, direction | S8: count, direction | S8: count, direction |
-| SL-15 | the SL-01 inputs | SCREEN 5, called at the main-ROM SCANL ($012F) | the main entry forwards in SCREEN 5-8 | — | — | — |
 
 ## Related pages
 
@@ -94,4 +98,4 @@ Every case runs on all three references; each machine's result is recorded on it
 
 ## Tests that cover it
 
-`make msx2stage-acceptance` (xsubscan, xsubscan2, xsubscan3).
+`make msx2stage-acceptance` (xsubscan, xsubscan2, xsubscan3, xmscan).

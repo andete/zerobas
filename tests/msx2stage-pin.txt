@@ -45,6 +45,9 @@ xmode msx2p DIFFERS:251
 xmode2 msx2eu DIFFERS:822
 xmode2 msx2jp DIFFERS:969
 xmode2 msx2p DIFFERS:861
+xmscan msx2eu SAME
+xmscan msx2jp SAME
+xmscan msx2p SAME
 xnvmain msx2eu DIFFERS:664
 xnvmain msx2jp DIFFERS:664
 xnvmain msx2p DIFFERS:664
@@ -196,7 +199,7 @@ xsubpvr2 msx2p DIFFERS:416
 xsubpvr3 msx2eu DIFFERS:572
 xsubpvr3 msx2jp DIFFERS:569
 xsubpvr3 msx2p DIFFERS:648
-xsubsc2 msx2eu DIFFERS:1352
+xsubsc2 msx2eu DIFFERS:1364
 xsubsc2 msx2jp DIFFERS:1458
 xsubsc2 msx2p DIFFERS:1483
 xsubscan msx2eu SAME

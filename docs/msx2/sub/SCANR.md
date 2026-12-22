@@ -69,6 +69,11 @@ every OUT to $99 / $9B logged in xsubscan2):
   C = $01 if any was, else $00 [M C 41, 45].
 - **Scratch:** A, F and B. DE and HL are results.
 
+**The main ROM's entry** ($012C) does the same in SCREEN 5-8, on all three references: the same registers, cells and
+commands in all 48 cases, and B is not read there either: B 0, "do not paint" on an MSX1, paints
+([xmscan.asm](../../../probes/bios/spec/xmscan.asm), [evidence/AE_xmscan_msx2_decoded.out](../../../evidence/AE_xmscan_msx2_decoded.out)).
+C-BIOS's forwards to the sub-ROM and gives the same.
+
 ## Differences from the reference
 
 None measured beyond scratch registers: C-BIOS's MSX2 / MSX2+ builds (the subject, cbios/src/sub.asm) send the VDP the
@@ -95,7 +100,6 @@ Every case runs on all three references; each machine's result is recorded on it
 | SR-13 | B 1 | SCREEN 2 with R#25 CMD set and clear | SRCH outside 5-8 on the V9958 -- per machine (on the V9938 there is no R#25: the MSX2 rows are the baseline) | — | — | — |
 | SR-14 | B 1 | a long LMMV running at entry; [SN] | waits for CE; S#2 on return; command residue and count (SCREEN 8: SRCH x 3 + HMMV, a CE wait before each) | S8: count | S8: count | S8: count |
 | SR-15 | B 1 | [SN] whole-RAM diff | every cell written: the run's start (CSAVEA / CSAVEM?) and length (the cell SCANL's join reads) | — | — | — |
-| SR-16 | the SR-01 inputs | SCREEN 5, called at the main-ROM SCANR ($012C) | the main entry forwards in SCREEN 5-8 | — | — | — |
 
 ## Related pages
 
@@ -104,4 +108,4 @@ Every case runs on all three references; each machine's result is recorded on it
 
 ## Tests that cover it
 
-`make msx2stage-acceptance` (xsubscan, xsubscan2, xsubscan3).
+`make msx2stage-acceptance` (xsubscan, xsubscan2, xsubscan3, xmscan).

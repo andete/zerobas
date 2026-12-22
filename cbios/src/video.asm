@@ -3180,7 +3180,7 @@ pntini_atrbyt:
 scanr:
         IF VDP != TMS99X8
                 call    chknew
-                jp      nc,scanr_stub
+                jp      nc,scanr_sub
         ENDIF
                 ld      hl,0
 scanr_skip:
@@ -3276,7 +3276,7 @@ scan_last:
 scanl:
         IF VDP != TMS99X8
                 call    chknew
-                jp      nc,scanl_stub
+                jp      nc,scanl_sub
         ENDIF
                 ld      de,0
 scanl_count:

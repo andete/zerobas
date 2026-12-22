@@ -21,8 +21,7 @@
       ✅ SCANR / SCANL (2026-12-22): the open cases measured first (xsubscan3, 58 cases, the references agree), then
         written in cbios/src/sub.asm for SCREEN 2-8; xsubscan and xsubscan3 SAME on all three rows
         ([evidence/AE_xsubscan3_msx2.out](../../evidence/AE_xsubscan3_msx2.out)). xsubscan2 stays DIFFERS: A / F and its log's
-        busy-wait polls. The MAIN ROM's SCANR / SCANL ($012C / $012F) still print a debug message in SCREEN 5-8 on
-        MSX2: whether the references' main entries forward there is SR-16 / SL-15 on the pages, not measured yet.
+        busy-wait polls.
       ✅ REDCLK / WRTCLK (2026-12-22): both replaced MODE's block bits by OR, so they reached the wrong block when MODE was
         on another one; now MODE = (MODE AND $0C) OR the block. New probe xclk2 records relations instead of the time
         of day, so it can gate: SAME on all three rows, 102 cases
@@ -69,6 +68,9 @@
         before the tables (from SCREEN 7 and 8 bytes went to other places), TXTCOL := $0800, R#13 kept, the key line drawn by
         the sub-ROM. New probe xsubini, 64 cases, SAME on all three rows
         ([evidence/AE_xsubini_msx2.out](../../evidence/AE_xsubini_msx2.out)).
+      ✅ The main ROM's SCANR / SCANL in SCREEN 5-8 (2026-12-22) printed a debug message; the references' give the sub-ROM's
+        results, so C-BIOS forwards there. New probe xmscan, 48 cases, SAME on all three rows
+        ([evidence/AE_xmscan_msx2.out](../../evidence/AE_xmscan_msx2.out)).
       Seen on the way:
       - xsubsc2's differing-byte count moves by up to 12 between runs of one build: its records hold clock-chip memory
         that earlier runs leave behind. The probe should set it first.

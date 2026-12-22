@@ -2,7 +2,7 @@
 ; SPDX-License-Identifier: BSD-2-Clause
 ;
 ; The graphics calls of video.asm in SCREEN 5-8, main ROM of MSX2 and later:
-; READC and SETC go to the sub-ROM; SCANR and SCANL are not written yet.
+; READC, SETC, SCANR and SCANL go to the sub-ROM.
 ;
 ; CLEAN-ROOM: 100% own code, from the measured behaviour of the calls.
 
@@ -24,24 +24,14 @@ setc_bitmap:
                 ld      a,$50
                 ret
 
-scanr_stub:
-                push    hl
-                push    af
-                ld      hl,scanr_text
-                call    print_debug
-                pop     af
-                pop     hl
-                ret
-scanr_text:     db      "SCANR",0
-
-scanl_stub:
-                push    hl
-                push    af
-                ld      hl,scanl_text
-                call    print_debug
-                pop     af
-                pop     hl
-                ret
-scanl_text:     db      "SCANL",0
+; SCANR and SCANL in SCREEN 5-8: the sub-ROM's. B is not looked at there.
+scanr_sub:
+                push    ix
+                ld      ix,$00C1
+                jp      subrom
+scanl_sub:
+                push    ix
+                ld      ix,$00C5
+                jp      subrom
 
 ; vim:ts=8:expandtab:filetype=z8a:syntax=z8a:
