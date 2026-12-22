@@ -187,6 +187,14 @@ pointer's 14 bits), not from marked VRAM.
   A16, the higher bits are added to the high byte, the carry lost. VA-7: ACPAGE 1 + $1234 = $11234; xva3: ACPAGE 2 +
   $1234 = **$01334** and 3 + $1234 = **$11334** in SCREEN 8, ACPAGE 2 the same in SCREEN 7, ACPAGE 2 + $FF34 =
   **$00034** (ADD, not OR). "ACPAGE x $10000 + HL" holds for ACPAGE 0 / 1 only.
+- **The MSX1 calls with ACPAGE not 0** (the same on all three references; [xacpg.asm](../../../probes/bios/spec/xacpg.asm),
+  [evidence/AE_xacpg_msx2_decoded.out](../../../evidence/AE_xacpg_msx2_decoded.out)):
+  - SCREEN 5-8: FILVRM, LDIRVM, LDIRMV, CLRSPR and CLS work in the active page, by the rules above.
+  - FILVRM in SCREEN 0-4 fills from ACPAGE x $100 + **the fill byte**, whatever HL is. With ACPAGE 0 it is HL AND $3FFF.
+  - LDIRVM and LDIRMV in SCREEN 0-3 do not look at ACPAGE and take 14 bits. In SCREEN 4 they are at ACPAGE x $100 + the low
+    byte of the RAM address; with ACPAGE 0 at the VRAM address, all 16 bits of it.
+  - CLS and CLRSPR use the active page in SCREEN 0-4 too: $4000 bytes each in SCREEN 1-4, $1000 in SCREEN 0 (40 columns).
+  - CHGMOD sets ACPAGE to 0 before it writes to VRAM.
 - **MODE's VRAM-size bits are ignored**, all four values: 01 (VA-12), 10 (as booted), 00 and 11 (VA-3 in xva3: $1C123
   each).
 - **SCREEN 0-4, ACPAGE 0:** address = HL, **no 16 KB mask** in any of SCREEN 0 (40 and 80), 1, 2, 3, 4 (VA-8 - VA-10):
@@ -254,23 +262,11 @@ pointer's 14 bits), not from marked VRAM.
   write 1, 2 or 3 in 9-11 steps on each machine, and after write 1 or 3 -- inside a register / address byte pair --
   the address is wrong ($1B48F, $00A88, ...: the interrupt routine's status read resets the VDP's byte latch);
   after write 2 it is right. So the timing was forced, and the calls' protection is what kept them right.
-- **C-BIOS's MSX2 / MSX2+ builds** give every address above except these. With ACPAGE not 0 in SCREEN 0-4 they
-  address **HL AND $3FFF with R#14 := 0** ($00123 for VA-11, whatever the ACPAGE), in five port $99 writes: R#14, the
-  low byte, the high byte OR $40 -- a WRITE setting, from NSETRD and NRDVRM too (no pre-fetch: NSETRD leaves the
-  pointer at $0123) -- then the high byte again ($01 from NSETRD / NRDVRM, $41 from NSETWR / NWRVRM / BIGFIL), a lone
-  byte left in the port $99 latch. After NSETRD / NSETWR it pairs with the caller's next port $99 byte: the probe's
-  R#7 := $5A became an address setting ($01A01 / $01A41) and R#7 was not written; after NRDVRM / NWRVRM / BIGFIL the
-  port $98 access had reset the latch (the emulated VDP's rule) and R#7 was written (xva3). With ACPAGE above 3 in
-  SCREEN 5 / 6 they take ACPAGE AND 3 (4 / 5 / $40 / $FF + $C123 = $0C123 / $04123 / $0C123 / $14123); with ACPAGE 2 /
-  3 in SCREEN 7 / 8, (ACPAGE AND 1) x $10000 + HL ($01234 / $11234); and $FF23 / $FF34 stay $0FF23 / $0FF34 where the
-  references lose the carry ($00023 / $00034). With SCRMOD 10 (VA-14, MSX2+ build) they take the 64 KB page
-  -- ACPAGE 1 + $1234 = $11234, ACPAGE 1 / 3 + $C123 = $1C123 / $1C123, ACPAGE 2 + $1234 = $01234 (the 17-bit sum
-  wraps) -- where the FS-A1WSX gives $09234, $04123 / $14123, $11234. With 64 KB of VRAM (VA-13) C-BIOS sets MODE 01
-  at boot on all three variants, the FS-A1WSX 10. VA-16: the same protection as the references, address right,
-  interrupts on at the return; NSETRD / NSETWR take an interrupt after the fourth write only after their RET (depth
-  24), NRDVRM / NWRVRM / BIGFIL inside (26 / 28), NWRVRM / BIGFIL before their port $98 write. xva3's interrupt state,
-  registers, save cells and VRAM sums: as the references. Boot MODE with 128 KB: $04 on C-BIOS's three builds and on
-  the HB-F900 / NMS 8250, **$44** on the FS-A1WSX (bit 6 set; outside these calls, not looked into).
+- **C-BIOS's MSX2 / MSX2+ builds** give every address above, with the same four port $99 writes. With 64 KB of VRAM (VA-13)
+  C-BIOS sets MODE 01 at boot on all three variants, the FS-A1WSX 10. VA-16: the same protection as the references, address right,
+  interrupts on at the return; NSETRD / NSETWR take an interrupt after the fourth write only after their RET (depth 24),
+  NRDVRM / NWRVRM / BIGFIL inside (26 / 28), NWRVRM / BIGFIL before their port $98 write. Boot MODE with 128 KB: $04 on C-BIOS's
+  three builds and on the HB-F900 / NMS 8250, **$44** on the FS-A1WSX (bit 6 set; outside these calls, not looked into).
 
 **VDP-model rows (not BIOS rules).** Where the counter goes after HL $FFFF (SCREEN 5) or $3FFF
 (SCREEN 1) is decided by the VDP's auto-increment, which carries into R#14 as the BIOS would; the

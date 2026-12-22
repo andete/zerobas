@@ -201,7 +201,11 @@ romid:
 
 ; $0056 FILVRM  Fill VRAM
                 ds      $0056 - $
+        IF VDP = TMS99X8
                 jp      filvrm
+        ELSE
+                jp      filvrm_entry
+        ENDIF
 
 ; $0059 LDIRMV  Copy VRAM to RAM
                 ds      $0059 - $

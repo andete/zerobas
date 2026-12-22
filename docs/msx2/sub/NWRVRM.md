@@ -78,8 +78,8 @@ three rows ([evidence/AE_xnvram_msx2.out](../../../evidence/AE_xnvram_msx2.out);
 **The main ROM's NWRVRM ($0177)** is not the same call. With ACPAGE 0 and the pages a bitmap mode has, it goes to the same
 address. In SCREEN 0-4 with ACPAGE not 0 the references go to ACPAGE · $100 + E, whatever HL is; E is the caller's register, so
 this is an accident of their code. With an ACPAGE the mode does not have, HL is off by a multiple of $100
-([evidence/AE_xnvmain_msx2_decoded.out](../../../evidence/AE_xnvmain_msx2_decoded.out)). C-BIOS's main ROM does not copy
-either: it uses HL AND $3FFF in SCREEN 0-4 and the page's low bits in SCREEN 5-8.
+([evidence/AE_xnvmain_msx2_decoded.out](../../../evidence/AE_xnvmain_msx2_decoded.out)). C-BIOS's main ROM
+does the same in both cases.
 
 ## On the turbo R
 

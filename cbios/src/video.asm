@@ -290,6 +290,26 @@ setwrt:
 ;                 Using 14-bit address for SCREEN4 doesn't really make sense,
 ;                 but that's what we have to follow to be compatible.
 ; Registers: AF, BC
+        IF VDP != TMS99X8
+        IF MODEL_MSX != MODEL_SUBROM
+; The published FILVRM. In SCREEN 0-4 with ACPAGE not 0 it fills from
+; ACPAGE * $100 + the fill byte, as on the MSX2 machines (see nset_addr).
+filvrm_entry:
+                push    af
+                ld      a,(ACPAGE)
+                or      a
+                jr      z,filvrm_page0
+                pop     af
+                push    af
+                push    de
+                ld      e,a
+                call    nsetwr
+                pop     de
+                jr      filvrm_cont
+filvrm_page0:
+                pop     af
+        ENDIF
+        ENDIF
 filvrm:
                 push    af
         IF VDP = TMS99X8
@@ -1460,6 +1480,7 @@ chknew:
                 cp      5
                 ret
 
+        IF VDP != TMS99X8
 ;--------------------------------
 ; 016Bh BIGFIL
 ; Fills VRAM with a fixed value.
@@ -1488,29 +1509,11 @@ bigfil_lp:
                 ei
                 ret
 
-        IF MODEL_MSX = MODEL_SUBROM
-;--------------------------------
-; NSETRD and NSETWR in the sub-ROM: set the VRAM address to read / to write
-; Input:   HL = VRAM address
-;    (ACPAGE) = active VRAM page, in every mode: a page is $1000 bytes in
-;               SCREEN 0 ($2000 with 80 columns), $4000 in SCREEN 1-4, $8000
-;               in SCREEN 5 and 6, $10000 in 7 and 8
-; Changes: AF
-; Note: The address wraps within the page base's 64K.
-nsetrd:
-                call    nset_addr
-                out     (VDP_ADDR),a    ; A13..A8
-                ei
-                ret
-nsetwr:
-                call    nset_addr
-                or      $40
-                out     (VDP_ADDR),a    ; A13..A8
-                ei
-                ret
-
+; Set the VRAM address but for its last byte, in page ACPAGE of any mode.
+; Input  : HL = VRAM address
 ; Output : A = A13..A8, not sent yet; interrupts disabled
-nset_addr:
+; Changes: AF
+page_addr:
                 push    hl
                 ld      a,(ACPAGE)
                 or      a
@@ -1574,6 +1577,27 @@ nset_page_next:
                 pop     bc
                 ret
 
+        IF MODEL_MSX = MODEL_SUBROM
+;--------------------------------
+; NSETRD and NSETWR in the sub-ROM: set the VRAM address to read / to write
+; Input:   HL = VRAM address
+;    (ACPAGE) = active VRAM page, in every mode: a page is $1000 bytes in
+;               SCREEN 0 ($2000 with 80 columns), $4000 in SCREEN 1-4, $8000
+;               in SCREEN 5 and 6, $10000 in 7 and 8
+; Changes: AF
+; Note: The address wraps within the page base's 64K.
+nsetrd:
+                call    page_addr
+                out     (VDP_ADDR),a    ; A13..A8
+                ei
+                ret
+nsetwr:
+                call    page_addr
+                or      $40
+                out     (VDP_ADDR),a    ; A13..A8
+                ei
+                ret
+
         ELSE
 ;--------------------------------
 ; 016Eh NSETRD
@@ -1582,12 +1606,9 @@ nset_page_next:
 ; Input:   HL = VRAM address
 ;    (ACPAGE) = active VRAM page
 ; Changes: AF
-; Note: If an odd-numbered 32K page is active and HL >= $8000,
-;       16-bit wrap around occurs.
+; Note: See nset_addr for the pages.
 nsetrd:
                 call    nset_addr
-                ld      a,h
-                and     $3F
                 out     (VDP_ADDR),a    ; A13..A8
                 ei
                 ret
@@ -1599,47 +1620,70 @@ nsetrd:
 ; Input:   HL = VRAM address
 ;    (ACPAGE) = active VRAM page
 ; Changes: AF
-; Note: If an odd-numbered 32K page is active and HL >= $8000,
-;       16-bit wrap around occurs.
+; Note: See nset_addr for the pages.
 nsetwr:
                 call    nset_addr
-                ld      a,h
-                and     $3F
                 or      $40
                 out     (VDP_ADDR),a    ; A13..A8
                 ei
                 ret
 
+; Sets the address but for its last byte, as the main ROM of the MSX2 machines
+; does. ACPAGE is not checked: bits above the page number are added to H, and
+; the 16-bit sum wraps within its 64K.
+;   SCREEN 0-4       : HL, but if ACPAGE is not 0, ACPAGE * $100 + E
+;   SCREEN 5, 6      : bit 0 is A15, bit 1 is A16, bits 7-2 add to H
+;   SCREEN 7 and up  : bit 0 is A16, bits 7-1 add to H
+; SCRMOD 10 goes with SCREEN 5 and 6.
+; Input  : HL = VRAM address, E
+; Output : A = A13..A8, not sent yet; interrupts disabled
+; Changes: AF
 nset_addr:
-                ld      a,(ACPAGE)
-                or      a
-                jr      z,nset_32k
-
+                push    hl
                 ld      a,(SCRMOD)
                 cp      5
-                jp      c,setwrt
+                jr      nc,nset_bitmap
+                ld      a,(ACPAGE)
+                or      a               ; C-flag clear: A16
+                jr      z,nset_send
+                ld      h,a
+                ld      l,e
+                jr      nset_send
+nset_bitmap:
+                cp      10
+                jr      z,nset_32k
                 cp      7
                 ld      a,(ACPAGE)
-                jr      c,nset_32k      ; SCREEN5/6 -> 32K pages
-                add     a,a             ; SCREEN7/8 -> 64K pages
-nset_32k:       push    hl
-                and     $03             ; A  =  0   0   0   0   0   0   P1  P0
+                jr      nc,nset_64k
+nset_32k:
+                ld      a,(ACPAGE)
                 rrca
-                ld      l,a             ; L  =  P0  0   0   0   0   0   0   P1
-                and     $80             ; A  =  P0  0   0   0   0   0   0   0
-                xor     h               ; A  = A15 A14 A13 A12 A11 A10  A9  A8
-                rla                     ; CF = A15
-                rl      l               ; L  =  0   0   0   0   0   0   P1 A15
-                rla                     ; CF = A14
-                ld      a,l
-                rla                     ; A  =  0   0   0   0   0   P1 A15 A14
+                and     $80
+                add     a,h
+                ld      h,a
+                ld      a,(ACPAGE)
+                srl     a
+nset_64k:
+                srl     a               ; C-flag: A16
+                push    af
+                add     a,h
+                ld      h,a
+                pop     af
+nset_send:
+                ld      a,h
+                rla
+                rla
+                rla
+                and     7               ; A16 A15 A14
                 di
-                out     (VDP_ADDR),a    ; A16..A14
+                out     (VDP_ADDR),a
                 ld      a,$8E
                 out     (VDP_ADDR),a    ; R#14
-                pop     hl
                 ld      a,l
                 out     (VDP_ADDR),a    ; A7..A0
+                ld      a,h
+                pop     hl
+                and     $3F
                 ret
         ENDIF
 
@@ -1670,6 +1714,7 @@ nwrvrm:
                 pop     af
                 out     (VDP_DATA),a
                 ret
+        ENDIF
 
 
 ; VDP routines which only exist in sub rom, but are useful for C-BIOS internal
@@ -1821,6 +1866,8 @@ init_sc4:
                 ld      (ATRBAS),hl
                 ld      a,4             ; the registers first, as in INIGRP
                 call    setmode_page0
+                xor     a
+                ld      (ACPAGE),a
 
                 ld      hl,(GRPNAM)
                 ld      (NAMBAS),hl
@@ -2108,13 +2155,26 @@ cls_screen0:
         ENDIF
                 jr      cls_text
 
+        IF VDP = TMS99X8
+cls_fill:       equ     filvrm
+        ELSE
+; FILVRM for SCREEN 0-4 in page ACPAGE.
+cls_fill:
+                push    af
+                call    page_addr
+                or      $40
+                out     (VDP_ADDR),a
+                ei
+                jp      filvrm_cont
+        ENDIF
+
 cls_screen1:
                 ld      bc,32*24
 
 cls_text:
                 ld      hl,(NAMBAS)
                 ld      a,$20
-                call    filvrm
+                call    cls_fill
 
         IF MODEL_MSX = MODEL_SUBROM
                 ld      hl,$0101
@@ -2136,12 +2196,12 @@ cls_screen2:
                 ld      bc,$1800
                 ld      hl,(GRPCOL)
                 push    bc
-                call    filvrm
+                call    cls_fill
                 pop     bc
 
                 xor     a
                 ld      hl,(GRPCGP)
-                jp      filvrm
+                jp      cls_fill
 
 cls_screen3:
                 ld      a,(BAKCLR)      ; BAKCLR * 16 OR BAKCLR, all 8 bits
@@ -2153,7 +2213,7 @@ cls_screen3:
                 or      b
                 ld      bc,$600         ; 64 x 48 blocks, two per byte
                 ld      hl,(MLTCGP)
-                jp      filvrm
+                jp      cls_fill
 
         IF VDP != TMS99X8
 ; The fill byte is BAKCLR OR BAKCLR with its nibbles exchanged, all 8 bits.

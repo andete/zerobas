@@ -135,6 +135,7 @@ Measured 2026-11-23 on the HB-F900 and NMS 8250 (MSX2) and the FS-A1WSX (MSX2+):
 |---|---|---|
 | **R-C-SEVERAL** | in SCREEN 2 the colour table's bytes read BAKCLR AND 15 ($16 gives 06, $C5 05) [M] | the same [M] |
 | **R-CP-AF** | CLS that draws the key line returns A = the last label character drawn ($41, $43, $59 measured), not 00; F $42 in SCREEN 2 and 3 [M] | the same [M] |
+| ACPAGE not 0 | clears in the active page, in every mode [M] (xacpg; [the MSX1 calls with ACPAGE not 0](../msx2/main/README.md#the-shared-vram-address-matrix)) | the same [M] |
 | every other rule | holds [M] | holds [M] |
 
 **On the turbo R** (FS-A1GT / FS-A1ST, measured 2026-11-23, D-TRSPEC): every case gives the same bytes as on the FS-A1WSX, on both models: the FS-A1WSX column above holds (xcls also as on the VG-8020) [M] ([AE_trall/xcls.out](../../evidence/AE_trall/xcls.out), [AE_trall/xscr.out](../../evidence/AE_trall/xscr.out), [AE_trall/xscr3.out](../../evidence/AE_trall/xscr3.out), [AE_trall/xscr4.out](../../evidence/AE_trall/xscr4.out), [AE_trall/xscr5.out](../../evidence/AE_trall/xscr5.out); overview: [turbor/remeasured.md](../turbor/remeasured.md)).

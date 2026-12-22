@@ -81,6 +81,7 @@ Measured 2026-11-23 on the HB-F900 and NMS 8250 (MSX2) and the FS-A1WSX (MSX2+):
 | rule | MSX2 (HB-F900, NMS 8250) | MSX2+ (FS-A1WSX) |
 |---|---|---|
 | **R-FV-F** | F is not kept: $43 on return, whatever went in ($42 in one case, HL $5234) [M] | the same [M] |
+| ACPAGE not 0 | SCREEN 0-4: from ACPAGE × $100 + the fill byte, HL not used; SCREEN 5-8: the active page [M] (xacpg; [the MSX1 calls with ACPAGE not 0](../msx2/main/README.md#the-shared-vram-address-matrix)) | the same [M] |
 | every other rule | holds [M] | holds [M] |
 
 **On the turbo R** (FS-A1GT / FS-A1ST, measured 2026-11-23, D-TRSPEC): every case gives the same bytes as on the FS-A1WSX, on both models: the FS-A1WSX column above holds [M] ([AE_trall/xvram.out](../../evidence/AE_trall/xvram.out); overview: [turbor/remeasured.md](../turbor/remeasured.md)).

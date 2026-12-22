@@ -57,7 +57,7 @@
         three rows ([evidence/AE_xsubpag_msx2.out](../../evidence/AE_xsubpag_msx2.out)).
       ✅ NRDVRM / NWRVRM (2026-12-22): the sub-ROM's follow ACPAGE in SCREEN 0-4 too. New probe xnvram, 480 cases, SAME on
         all three rows ([evidence/AE_xnvram_msx2.out](../../evidence/AE_xnvram_msx2.out)). The main ROM's ($0174 / $0177)
-        ignore HL there on the references; C-BIOS does not copy that (xnvmain, DIFFERS on purpose).
+        ignore HL there on the references; C-BIOS's do the same since the active-page fix below.
       ✅ SETC / READC / RIGHTC / LEFTC / TDOWNC / TUPC (2026-12-22): the sub-ROM's use the multicolour form in every mode below
         SCREEN 5 and SETC applies LOGOPR; the main ROM's follow the references in SCREEN 0, 1 and 5-8 too. New probe xsubgc3,
         445 cases, SAME on all three rows ([evidence/AE_xsubgc3_msx2.out](../../evidence/AE_xsubgc3_msx2.out)); xsubmv 27 -> SAME.
@@ -101,6 +101,11 @@
         A = 0. New probe xsc10, 158 cases, SAME on all three rows
         ([evidence/AE_xsc10_msx2.out](../../evidence/AE_xsc10_msx2.out)). That closes the SCREEN 10-12 pass over the calls
         fixed so far; the BLT calls in those modes are not measured.
+      ✅ The active page in the main ROM (2026-12-22): NSETRD, NSETWR, NRDVRM, NWRVRM, BIGFIL and FILVRM address VRAM as the
+        references for every ACPAGE and mode; CLS clears in the active page; CHGMOD 4 sets ACPAGE to 0 before it writes, so its
+        sprite colours no longer land in another page. New probe xacpg, 70 cases, SAME on all three rows
+        ([evidence/AE_xacpg_msx2.out](../../evidence/AE_xacpg_msx2.out)); xbf and xnvmain are SAME now. The MSX1 ROM no longer
+        carries these calls, which nothing there reached.
       Seen on the way:
       - xsubsc2's differing-byte count moves by up to 12 between runs of one build: its records hold clock-chip memory
         that earlier runs leave behind. The probe should set it first.

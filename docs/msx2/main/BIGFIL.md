@@ -51,13 +51,10 @@ takes its parameters as given in every mode. Where A16 comes from is not publish
 
 ## Differences from the reference
 
-C-BIOS's MSX2 / MSX2+ builds (the subject) give every measured case but these: with ACPAGE not 0 in SCREEN 0-4 they
-fill from HL AND $3FFF ($00120 for VA-11), where the references fill from ACPAGE x $100 + E, with five port $99
-writes there instead of four (the fifth, $41, left in the latch until the port $98 writes); with ACPAGE above 3 in
-SCREEN 5 / 6 or above 1 in SCREEN 7 / 8 they mask ACPAGE where the references add its high bits (xva3, the
-[shared matrix](README.md#the-shared-vram-address-matrix)); and with SCRMOD 10 (VA-14, the MSX2+ build) they start in SCREEN 8's 64 KB page
-($11235 after one byte from ACPAGE 1 + $1234) where the FS-A1WSX starts in SCREEN 5's 32 KB page ($09235) -- the
-shared matrix's two differences.
+None measured: C-BIOS's MSX2 / MSX2+ builds (the subject, cbios/src/video.asm) address every case of the
+[shared matrix](README.md#the-shared-vram-address-matrix) as the references do, ACPAGE above 3, SCREEN 0-4 with ACPAGE not 0
+and SCRMOD 10 included, with the same registers and port writes. What still differs in the probes is the content of VRAM: each
+machine has its own font. Gated by `make msx2stage-acceptance`.
 
 ## On the turbo R
 

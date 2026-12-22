@@ -37,15 +37,10 @@ address in HL. Which 64 KB half, and whether the screen mode matters, is not pub
 
 ## Differences from the reference
 
-C-BIOS's MSX2 / MSX2+ builds (the subject) give every case of the
-[shared matrix](README.md#the-shared-vram-address-matrix) but these: with ACPAGE not 0 in SCREEN 0-4 they address
-HL AND $3FFF with R#14 := 0 ($00123 for VA-11, any ACPAGE) where the references address ACPAGE x $100 + E ($0015A),
-in five port $99 writes -- R#14, the low byte, the high byte OR $40, the high byte again -- then the byte (the port $98 write clears the lone fifth byte $41 from the latch in the emulated VDP: a register write after the call took effect); with
-ACPAGE above 3 in SCREEN 5 / 6 or above 1 in SCREEN 7 / 8 they mask ACPAGE where the references add its high bits
-(ACPAGE 4 + $C123: $0C123 against $0C223; SCREEN 8 ACPAGE 2 + $1234: $01234 against $01334; xva3); and with SCRMOD 10
-(VA-14, the MSX2+ build) they take SCREEN 8's 64 KB page ($11234 for ACPAGE 1 + $1234) where the FS-A1WSX takes
-SCREEN 5's 32 KB page ($09234; [xva14.asm](../../../probes/bios/spec/xva14.asm), [evidence/AE_xva14_msx2.out](../../../evidence/AE_xva14_msx2.out)). VA-16 (an interrupt during the
-call): the same as the references.
+None measured: C-BIOS's MSX2 / MSX2+ builds (the subject, cbios/src/video.asm) address every case of the
+[shared matrix](README.md#the-shared-vram-address-matrix) as the references do, ACPAGE above 3, SCREEN 0-4 with ACPAGE not 0
+and SCRMOD 10 included, with the same registers and port writes. What still differs in the probes is the content of VRAM: each
+machine has its own font. Gated by `make msx2stage-acceptance`.
 
 ## On the turbo R
 
