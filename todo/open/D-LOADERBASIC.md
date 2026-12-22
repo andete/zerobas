@@ -63,4 +63,6 @@
           sas_var, sct_resolve, and the three kinds of append (ops 2, 22, 23).
         - Check before building: a DEF FN argument still gets its own copy (row fn, 67 on the VG-8020), and the number of temporaries in use
           when "String formula too complex" is raised.
-        - Gate: the 53 rows of strpeak_run.out become a lasting suite with the VG-8020's answers recorded.
+        - Gate: `make strpeak-acceptance`, the 53 rows against the VG-8020's recorded answers (13 s). It passes.
+        - Built so far: hold and resolve (`str_hold` / `str_resolve`, [`basic/arrays.asm`](../../basic/arrays.asm)), used by the comparison
+          and INSTR, which now copy no variable and no array element. Next: cut, join and the store on the same two.

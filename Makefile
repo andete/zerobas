@@ -3798,6 +3798,12 @@ strparen-acceptance: machines
 	python3 probes/basic/basic_probe_strparen.py --gate \
 	        $(if $(ONLY),--only $(ONLY),) $(if $(SIDES),--sides $(SIDES),)
 
+# --- strpeak: an operation needs no more string space than on the VG-8020 -----
+# 53 operations, each run with longer and longer strings in a pool of 200 bytes
+# until it fails; the VG-8020's answers are recorded in evidence/strpeak_run.out.
+strpeak-acceptance: machines
+	python3 -u probes/basic/basic_probe_strpeak.py --gate $(ONLY)
+
 # --- D-FLDWIDTH: a FIELD width is a BYTE ARGUMENT (docs/spec-basic-fldwidth.md)
 # D-NAMSPC deferred two rows and filed them as a residual: `ex_field` never
 # type-checked its width, so `FIELD#1,B$ AS A$` -- NO SPACE IN IT -- was `OK`

@@ -1,4 +1,4 @@
-# command: python3 -u evidence/strpeak_probe.py Philips_VG_8020; python3 -u evidence/strpeak_probe.py zerobas_MSX1_EU_DISK
+# command: python3 -u probes/basic/basic_probe_strpeak.py Philips_VG_8020; python3 -u probes/basic/basic_probe_strpeak.py zerobas_MSX1_EU_DISK
 # [C ERR N S ]: the first length N that fails with ERR in a pool of 200 bytes; S 1 = in the operation, 0 = in its setup or after
 == Philips_VG_8020
 string$   [C 14 201 1 ]
@@ -85,7 +85,7 @@ arycat    [C 14 100 1 ]
 arymid    [C 14 101 1 ]
 len       [C 14 101 1 ]
 cmp       [C 14 67 1 ]
-cmpv      [C 14 67 1 ]
+cmpv      [C 14 101 1 ]
 instr     [C 14 67 1 ]
 val       [C 14 101 1 ]
 midset    [C 14 101 1 ]
@@ -99,8 +99,8 @@ tmpcat    [C 14 200 1 ]
 tmpcat2   [C 14 51 1 ]
 tmpcat3   [C 14 34 1 ]
 cat4      [C 14 66 1 ]
-cmpary    [C 14 67 1 ]
-cmpvv     [C 14 101 1 ]
+cmpary    [C 14 101 1 ]
+cmpvv     [C 14 201 0 ]
 cmptmpv   [C 14 101 1 ]
 instrv    [C 14 101 1 ]
 leftfn    [C 14 67 1 ]

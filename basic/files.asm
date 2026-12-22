@@ -252,14 +252,6 @@ sep_eval:
 ; (`ld de,dev_cas`). Evidence: spec-bload-r.md §5.
 dev_cas:
                 db      "CAS:",0
-; --- str_snapshot_ro: a READ-ONLY operand's snapshot ---------------------------
-; For a function that only READS its string arguments (INSTR): a SCALAR variable is
-; used in place, an owned temp is kept (op 16), anything else -- an array element, a
-; literal, RVDESC -- is copied. Measured on the VG-8020. A scalar's slot cannot move while the next argument
-; is evaluated: a new scalar is added AFTER the existing ones (only the arrays
-; shift, which is why an element is still copied), and a GC rewrites the descriptor
-; in place. Callers: low region.
-;
 ; eval_slhs -- `eval` for an expression whose FIRST operand, a string, the caller
 ; has already evaluated: STRPTR = it, HL = the relop after it. Joins ev_logic exactly
 ; where its own string probe would: the sentinel, a [guard] for cl_str to drop, then
@@ -398,21 +390,6 @@ inpc_cont:
                 call    inp_readline
                 pop     hl
                 jp      inpc_vloop
-;   in: STRPTR = the operand.  out: HL = STRPTR = the descriptor to use.
-str_snapshot_ro:
-                ld      hl,(STRPTR)
-                ld      de,(VARTAB)
-                or      a
-                sbc     hl,de
-                jp      c,str_snapshot_arg  ; below the scalars -> copy unless a temp
-                ld      hl,(STRPTR)
-                ld      de,(ARYTAB)
-                or      a
-                sbc     hl,de
-                jp      nc,str_snapshot_arg ; an array element or above -> as before
-                ld      hl,(STRPTR)         ; a scalar: use it where it is
-                ret
-
 ; --- ary_resolve_fast: apsub_close's engine call, a ONE-subscript read of an ----
 ; array that EXISTS answered here in main, avoiding the round trip through the
 ; sub-ROM tenant (aeng_resolve -> ary_resolve), which costs far more than the walk

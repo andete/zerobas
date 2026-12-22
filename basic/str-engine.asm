@@ -1646,16 +1646,11 @@ sfg_str2_empty:
 ; first argument's type via str_eval: CF set -> it is a$ (p defaults to 1); CF
 ; clear -> it is the numeric p (reparse via `eval`, then ',' then str_eval for a$).
 ;
-; a$ and b$ are snapshotted right after parsing (str_snapshot_ro: a scalar variable
-; or an owned temp is used as it is, anything else is copied), so evaluating the
-; second string cannot clobber the first via STRSCR or the token stream. p<1 is a
-; function error; the search itself (empty b$ / p past LEN(a$)) is instr_search's
-; contract.
+; a$ is held (str_hold, basic/arrays.asm) while b$ is evaluated. p<1 is a function
+; error; the search itself (empty b$ / p past LEN(a$)) is instr_search's contract.
 ;
-; IX/IY are repurposed as the two temp-descriptor pointers (aT/bT) for
-; instr_search once parsing is complete. The real token cursor is safe in HL by
-; then and is bridged back into IX only right before the return, so ev_f's "IX =
-; cursor advanced past the call" convention still holds.
+; The token cursor is in HL while this parses and goes back into IX right before the
+; return, so ev_f's "IX = cursor past the call" holds.
 ev_f_instr:
                 call    ixsp_open
                                            ; INSTR without '(' -> deferred syntax error
@@ -1683,9 +1678,9 @@ ev_f_instr:
 ; The discards use DE, not HL: HL is the cursor, still on the operand, and `eval`
 ; needs it.
 efi_tm_pa:
-                pop     de                  ; discard [p]                         [aT]
+                pop     de                  ; discard [p]                         [a]
 efi_tm_p:
-                pop     de                  ; discard [aT] (or [p], from efi_tm_p) [ ]
+                pop     de                  ; discard [a] (or [p], from efi_tm_p)  [ ]
                 call    eval                ; the operand, numerically -- it arms its
                                             ; own fault first if it has one
                 ld      e,ERRNO_TYPEMM      ; -> ERR 13, unless the operand beat us
@@ -1695,43 +1690,28 @@ efi_have_a:
                 push    de                  ; guard p                             [p]
 efi_dup_a:
                 push    hl                  ; guard cursor (past a$)              [p][cursor]
-                call    str_snapshot_ro     ; HL = aT (a$ snapshot); STRPTR=aT.
-                                            ; A scalar or an owned temp is used as it
-                                            ; is: INSTR only reads it.
+                call    str_hold            ; HL = the word that keeps a$
                 pop     de                  ; DE = cursor                         [p]
-                ex      (sp),hl             ; HL = p; top := aT                   [aT]
-                push    hl                  ;                                     [aT][p]
+                ex      (sp),hl             ; HL = p; top := the word             [a]
+                push    hl                  ;                                     [a][p]
                 ex      de,hl               ; HL = cursor (restored)
                 call    skip_comma          ; Z iff ',' (skips spaces first)
                 jp      nz,ev_f_empty       ; malformed (raises; SP re-based, see above)
                 call    str_eval_next       ; past ',', STRPTR -> b$;
                                             ; HL advanced; CF=ok
                 jr      nc,efi_tm_pa        ; b$ present but not a string
-                push    hl                  ; guard cursor (past b$)              [p][aT][cursor]
-                call    str_snapshot_ro     ; HL = bT (b$ snapshot); STRPTR=bT
-                                            ; (as a$ above)
-                ex      (sp),hl             ; HL=cursor(restored); top:=bT        [aT][p][bT]
+                ; Nothing is evaluated after b$, so its descriptor is used where it is.
                 call    skip_spaces         ; `INSTR(a$,b$ )` -- a space before ')'
                 cp      ')'
                 jp      nz,ev_f_empty       ; missing ')' (raises; SP re-based, see above)
                 inc     hl                  ; HL = cursor, past ')'
-                ; --- everything parsed: search ---
-                pop     de                  ; DE = bT                             [aT][p]
-                pop     bc                  ; BC = p                              [aT]
-efi_p_ok:
-                ; Thin glue for the string-heap tenant's INSTR_SEARCH op (mirrors
-                ; str_temp_alloc). The search (sub/strheap.asm sh_instr_search)
-                ; dereferences aT/bT's [len:1][ptr:2] to find their current bodies.
-                ex      (sp),hl             ; HL = aT; top := the real cursor     [cursor]
-                                            ; (DE = bT, BC = p)
+                pop     bc                  ; BC = p                              [a]
+                ex      (sp),hl             ; HL = a$'s word                      [cursor]
+                call    str_resolve         ; HL = its descriptor, where it is now
+                ld      de,(STRPTR)         ; DE = b$'s
                 ld      a,11
-                call    sh_go_g             ; op = 11 (INSTR_SEARCH): HL = the result
-                ; A skipped search must read 0, not STR_EMPTY's address (`ex de,hl`
-                ; would hand back a plausible position with ERR 7 pending). The
-                ; skip leaves DE = 0 already, so it only steps over the exchange.
-                jr      nz,efi_skipped      ; (the op itself never reports an ERR)
-                ex      de,hl               ; DE = result (1-based match / 0)
-efi_skipped:
+                call    sh_go_g             ; op 11 (INSTR_SEARCH): HL = the 1-based match, or 0
+                ex      de,hl
                 pop     ix                  ; IX = cursor (bridge back to ev_f's convention)
                 jp      flt_int_result      ; INSTR returns an int even when a float rode
                                             ; in via p or a nested STR$ arg (float.asm;
@@ -1847,15 +1827,12 @@ type_mismatch_set:
 ev_rel_str:
                 ; HL = cursor past the LHS operand, STRPTR = LHS descriptor.
                 push    hl                  ; [cursor] (snapshot's CALSLT clobbers HL/IX)
-                call    str_snapshot_arg    ; STRPTR -> LHS snapshot temp; HL = LHS temp
-                                            ; An LHS that is already a temp is kept, not
-                                            ; copied: a temp is a fixed-address GC root,
-                                            ; safe across the RHS.
+                call    str_hold            ; HL = the word that keeps the LHS (arrays.asm)
                 pop     ix                  ; IX = cursor (for the relop reads)
-                push    hl                  ; [LHStemp] (HL is dead until str_eval_ix)
+                push    hl                  ; [LHS] (HL is dead until str_eval_ix)
                 call    ev_sp
                 call    relop_bit
-                jr      nc,ers_mismatch     ; bare string LHS, no relop -> type fault ([LHStemp])
+                jr      nc,ers_mismatch     ; bare string LHS, no relop -> type fault ([LHS])
                 ld      c,b                 ; C = requested relation bits
                 call    ixsp
                 call    relop_bit           ; a second relop? (<=, >=, <>)
@@ -1869,15 +1846,16 @@ ev_rel_str:
                                             ; where the VG-8020 answers -1). The
                                             ; one-character path skips via the ixsp above.
 ers_rhs:
-                push    ix                  ; [LHStemp][cursor]
-                push    bc                  ; [LHStemp][cursor][bits]
+                push    ix                  ; [LHS][cursor]
+                push    bc                  ; [LHS][cursor][bits]
                 call    str_eval_ix            ; STRPTR -> RHS desc; HL advanced; clobbers IX
-                pop     bc                  ; C = bits            [LHStemp][cursor]
+                pop     bc                  ; C = bits            [LHS][cursor]
                 jr      nc,ers_rhs_mismatch ; RHS not a string -> type fault (`A$ < 5`)
                 ; HL = new cursor (past RHS). STRPTR = RHS descriptor.
-                pop     de                  ; drop the old cursor  [LHStemp]
-                ex      (sp),hl             ; HL = LHS temp addr   [newcursor] (str_cmp_bits
+                pop     de                  ; drop the old cursor  [LHS]
+                ex      (sp),hl             ; HL = the LHS word    [newcursor] (str_cmp_bits
                                             ; CALSLT clobbers IX)
+                call    str_resolve         ; HL = the LHS descriptor, where it is now
                 ld      de,(STRPTR)         ; DE = RHS descriptor addr
                 call    str_cmp_bits        ; A = actual bit (1/2/4); preserves BC (C=reqbits)
                 pop     ix                  ; IX = newcursor (ev_rel's "advanced cursor")
@@ -1897,9 +1875,9 @@ ers_rhs:
 ers_rhs_mismatch:
                 pop     ix                  ; restore the cursor (the RHS str_eval CALSLT
                                             ; trashed IX) so type_mismatch_set returns
-                                            ; with a coherent cursor. [LHStemp]
+                                            ; with a coherent cursor. [LHS]
 ers_mismatch:
-                pop     hl                  ; discard [LHStemp] (bare-LHS entry: IX already
+                pop     hl                  ; discard [LHS] (bare-LHS entry: IX already
                                             ; = cursor from the relop reads above)
                 jr      type_mismatch_set
 

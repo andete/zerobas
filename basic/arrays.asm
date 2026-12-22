@@ -687,6 +687,33 @@ str_eval_arr:
                 ld      (STRPTR),de
                 jp      str_eval_ok
 
+; --- str_hold / str_resolve: a string operand kept while more is evaluated ----
+; str_hold: (STRPTR) = the operand -> HL = the one word to keep. A scalar or a temp
+; stays put, so the word is its descriptor's address. An array element moves when a
+; new scalar shifts the arrays, but never within them: the word is its distance from
+; ARYTAB, below $8000. Anything else (a literal, a work cell) is copied to a temp.
+; Clobbers A, DE; a copy clobbers everything.
+; str_resolve: that word -> HL = the descriptor now. Clobbers DE, flags.
+str_hold:
+                ld      hl,(STRPTR)
+                ld      de,(STREND)
+                rst     $20
+                jp      nc,str_snapshot_arg ; above the arrays: a temp or a work cell
+                ld      de,(VARTAB)
+                rst     $20
+                jp      c,str_snapshot_arg  ; below the variables
+                ld      de,(ARYTAB)
+                rst     $20
+                ret     c                   ; a scalar
+                sbc     hl,de               ; (CF is clear)
+                ret
+str_resolve:
+                bit     7,h
+                ret     nz
+                ld      de,(ARYTAB)
+                add     hl,de
+                ret
+
 ; =============================================================================
 ; DEFSTR/numeric type boundary (docs/spec-basic-deftbl-strcode.md §4)
 ; =============================================================================

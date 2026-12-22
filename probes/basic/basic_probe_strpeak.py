@@ -8,10 +8,17 @@ CLEAN-ROOM: only the observable result (ERR and N, as BASIC prints them) is read
 A row's setup and operation run for N = 1, 2, 3 ... with every variable emptied first, so what fails is
 the operation's own high water mark: about 200/N strings of N bytes are live at once at that point.
 
-    python3 -u evidence/strpeak_probe.py MACHINE [ROW ...]
+    python3 -u probes/basic/basic_probe_strpeak.py MACHINE [ROW ...]
+    python3 -u probes/basic/basic_probe_strpeak.py --gate [ROW ...]
+
+--gate runs zerobas and compares with the VG-8020's answers recorded in evidence/strpeak_run.out: a row
+passes when it fails with the same error and at no shorter length, so a program that fits in the string
+space there fits here.
 """
 import os, sys
-REPO = os.environ.get("REPO") or os.getcwd()
+from concurrent.futures import ThreadPoolExecutor
+REPO = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+REFERENCE, OURS, JOBS = "Philips_VG_8020", "zerobas_MSX1_EU_DISK", 3
 sys.path.insert(0, os.path.join(REPO, "probes", "lib"))
 import omsx_repl  # noqa: E402
 S = 'V$=STRING$(N,"A")'
@@ -77,18 +84,55 @@ def prog(setup, op):
         30: setup or "REM", 40: "S=1:" + op, 50: "S=0:GOTO 20",
         80: 'CLS:PRINT "[C";"NONE]":END',
         90: 'E=ERR:M=N:CLS:PRINT "[C";E;M;S;"]":END'}
-def main():
-    mach = sys.argv[1]; names = sys.argv[2:] or list(R)
-    cases = [("stored", [t for t in prog(*R[n]).values()]) for n in names]
+def run(mach, names):
+    """-> {name: "[C ERR N S ]"}, or the tail of the screen when no answer came."""
     # the runner numbers lines 10, 20, ...: map our targets onto that numbering
-    fixed = []
-    for _, ls in cases:
-        ls = [l.replace("THEN 80", "THEN 60").replace("GOTO 90", "GOTO 70") for l in ls]
-        fixed.append(("stored", ls))
-    slow = dict(boot=14.0, step=4.5) if "CF-3300" in mach else {}
-    raws = omsx_repl.run_cases(mach, fixed, batch=False, run_gap=float(os.environ.get("GAP", "30")), **slow)
-    for n, raw in zip(names, raws):
-        t = " ".join("".join(raw or "").split()); i = t.rfind("[C")
-        print(f"{n:9} {t[i:t.find(']', i) + 1] if i >= 0 else '<none> ' + t[-60:]}", flush=True)
-    return 0
-if __name__ == "__main__": sys.exit(main())
+    cases = [("stored", [t.replace("THEN 80", "THEN 60").replace("GOTO 90", "GOTO 70")
+                         for t in prog(*R[n]).values()]) for n in names]
+    out = {}
+    for n, raw in zip(names, omsx_repl.run_cases(mach, cases, batch=False, run_gap=30.0)):
+        t = " ".join("".join(raw or "").split())
+        i = t.rfind("[C")
+        out[n] = t[i:t.find("]", i) + 1] if i >= 0 else "<none> " + t[-60:]
+    return out
+
+
+def recorded():
+    """-> the reference's rows of evidence/strpeak_run.out."""
+    out, here = {}, False
+    for ln in open(os.path.join(REPO, "evidence", "strpeak_run.out")):
+        if ln.startswith("== "):
+            here = ln.split()[1] == REFERENCE
+        elif here and "[C" in ln:
+            n, v = ln.split(None, 1)
+            out[n] = v.strip()
+    return out
+
+
+def fits(ours, ref):
+    a, b = ours.split(), ref.split()
+    return len(a) == len(b) == 5 and a[1] == b[1] and int(a[2]) >= int(b[2])
+
+
+def main():
+    gate = sys.argv[1] == "--gate"
+    mach, names = OURS if gate else sys.argv[1], sys.argv[2:] or list(R)
+    with ThreadPoolExecutor(JOBS) as ex:
+        got = {}
+        for d in ex.map(lambda k: run(mach, names[k::JOBS]), range(JOBS)):
+            got.update(d)
+    ref, bad = recorded() if gate else {}, 0
+    for n in names:
+        if not gate:
+            print(f"{n:9} {got[n]}")
+            continue
+        ok = fits(got[n], ref.get(n, ""))
+        bad += not ok
+        print(f"{'ok  ' if ok else 'FAIL'} {n:9} {got[n]:18} {REFERENCE} {ref.get(n, 'no recorded answer')}")
+    if gate:
+        print(f"{len(names) - bad}/{len(names)} rows fit wherever they fit on the {REFERENCE}")
+    return 1 if bad else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
