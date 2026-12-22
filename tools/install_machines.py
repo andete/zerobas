@@ -13,6 +13,9 @@ One table, one tool (`make machines` runs it):
       C-BIOS configs give the hardware); the _DISK one adds zerobas's disk ROM in the first free subslot of
       slot 3 (MSX1 / MSX2: 3-1; MSX2+: 3-3). The one without a disk keeps that subslot empty, so the disk ROM
       can come in as `-ext zerobas-disk`.
+  zerobas_CBIOS_MSXTR_JP, zerobas_CBIOS_MSXTR_JP_DISK
+      the same for the turbo R, a build only zerobas's copy of C-BIOS has: the MSX2+ JP machine with the turbo R's
+      own chips added (openMSX bundles no C-BIOS turbo R).
   National_CF-3300_ZEROBASDISK
       a differential rig, not a variant: the CF-3300 reference with its disk ROM swapped for zerobas's.
   extensions/zerobas-disk
@@ -48,7 +51,7 @@ STAGING = [(g, r) for g in ("MSX1", "MSX2", "MSX2+") for r in ("", "EU", "JP", "
 # the ROM files the staging machines need from cbios/derived/bin (`make machines` builds them)
 CBIOS_ROMS = ([f"cbios_main_{g.lower()}{'_' + r.lower() if r else ''}.rom" for g, r in STAGING]
               + ["cbios_logo_msx1.rom", "cbios_logo_msx2.rom", "cbios_logo_msx2+.rom", "cbios_sub.rom",
-                 "cbios_music.rom"])
+                 "cbios_music.rom", "cbios_main_msxtr_jp.rom", "cbios_sub_msxtr.rom"])
 
 
 def staging_name(gen: str, region: str, disk: bool) -> str:
@@ -174,6 +177,42 @@ def staging(bundled: str, gen: str, region: str) -> tuple[str, str, int]:
     return bare, with_disk, sub
 
 
+def turbor(xml: str) -> str:
+    """a turbo R from the MSX2+ JP staging machine (openMSX bundles no C-BIOS turbo R): the S1990 with the R800, its
+    timer, the pause port and the PCM added; no cassette port; the reset port's bits not inverted. The hardware
+    numbers are those of openMSX's own turbo R configs. The disk controller stays the WD2793 our disk ROM drives."""
+    for a, b in (("cbios_main_msx2+_jp.rom", "cbios_main_msxtr_jp.rom"), ("cbios_sub.rom", "cbios_sub_msxtr.rom"),
+                 ("<type>MSX2+</type>", "<type>MSXturboR</type>"), ("<inverted>true<", "<inverted>false<"),
+                 ("cbios-msx2+_jp.cmos", "cbios-msxtr_jp.cmos"), ("  <CassettePort/>\n", ""),
+                 ("<keyboard_type>jp_ansi<", "<keyboard_type>jp_jis<"),
+                 ("<keyboardlayout>50on<", "<keyboardlayout>JIS<"),
+                 ("  </devices>", """    <S1990 id="S1990">
+      <io base="0xE4" num="2"/>
+    </S1990>
+
+    <E6Timer id="Turbo-R timer">
+      <io base="0xE6" num="2"/>
+    </E6Timer>
+
+    <TurboRPause id="TurboRPause">
+      <io base="0xA7" num="1"/>
+    </TurboRPause>
+
+    <TurboRPCM id="PCM">
+      <io base="0xA4" num="2"/>
+      <sound>
+        <volume>21000</volume>
+      </sound>
+    </TurboRPCM>
+
+  </devices>""")):
+        if xml.count(a) != 1:
+            raise SystemExit(f"install_machines: {xml.count(a)} x {a!r} in the MSX2+ JP staging machine, want 1")
+        xml = xml.replace(a, b)
+    return retitle(xml, "C-BIOS MSX turbo R JP (zerobas staging)",
+                   "C-BIOS MSX turbo R JP, built from zerobas's copy of the C-BIOS source; no BASIC.")
+
+
 def cf3300_rig(share_machines: str) -> str:
     """the CF-3300 reference, its built-in disk ROM swapped for zerobas's (the BIOS keeps its sha1)"""
     xml = open(os.path.join(share_machines, "National_CF-3300.xml")).read()
@@ -242,6 +281,10 @@ def main() -> int:
         out[staging_name(gen, region, False)] = bare
         out[staging_name(gen, region, True)] = with_disk
         notes[staging_name(gen, region, True)] = f"disk in 3-{sub}"
+        if (gen, region) == ("MSX2+", "JP"):
+            out[staging_name("MSXTR", region, False)] = turbor(bare)
+            out[staging_name("MSXTR", region, True)] = turbor(with_disk)
+            notes[staging_name("MSXTR", region, True)] = f"disk in 3-{sub}"
     out["National_CF-3300_ZEROBASDISK"] = cf3300_rig(share_machines)
     if only:
         unknown = only - set(out)

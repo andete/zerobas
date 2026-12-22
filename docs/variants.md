@@ -8,7 +8,7 @@ this definition, not the other way round.
 
 | Dimension | Values | Built from |
 |---|---|---|
-| Generation | MSX1, MSX2, MSX2+ (turbo R: C-BIOS has no build yet) | [`cbios/`](../cbios/) |
+| Generation | MSX1, MSX2, MSX2+, turbo R (JP only, zerobas's addition to C-BIOS) | [`cbios/`](../cbios/) |
 | Region | international, EU, JP, BR (C-BIOS's four) | `cbios/src/main_<gen>[_<region>].asm` |
 | BASIC | zerobas's, or none (C-BIOS alone) | [`basic/`](../basic/) merged into the main ROM; [`sub/`](../sub/) |
 | Disk | none, or zerobas's disk ROM | [`disk/`](../disk/) |
@@ -37,6 +37,7 @@ from `cbios/`) and installs every row. Probes and gates run these machines only:
 |---|---|---|---|
 | `zerobas_MSX1_EU`, `zerobas_MSX1_EU_DISK` | the product: MSX1 EU + zerobas BASIC, without / with disk | yes ([make_dist.py](../tools/make_dist.py), README) | every BASIC and Disk BASIC gate |
 | `zerobas_CBIOS_<GEN>[_<REGION>]`, `..._DISK` (24) | C-BIOS staging: C-BIOS alone, each of its 12 main ROMs, without / with zerobas's disk ROM | no | the BIOS-call rows (D-MSX2STAGE, D-MSX2SPEC), the disk ROM on a host without zerobas's BASIC (`nobasic-*-acceptance`, `bdos-nobasic-acceptance`) |
+| `zerobas_CBIOS_MSXTR_JP`, `..._DISK` | C-BIOS staging for the turbo R: the MSX2+ JP machine with the S1990 and its R800, the E6 timer, the pause port and the PCM. Its disk interface stays the WD2793 our disk ROM drives, where a real turbo R has a TC8566AF; no MSX-DOS 2, no MSX-MIDI | no | `make msxtr-acceptance` |
 | `National_CF-3300_ZEROBASDISK` | a rig: the CF-3300 reference with its disk ROM swapped for zerobas's | no | disk differentials |
 | extension `zerobas-disk` | zerobas's disk ROM as a cartridge (`-ext zerobas-disk`) | no | any machine |
 
@@ -49,7 +50,7 @@ Machine settings:
 
 References are not variants: openMSX's own configs of the Philips VG-8020 and National CF-3300 (MSX1),
 Philips NMS 8250, Sony HB-F900, Panasonic FS-A1WSX (MSX2 / MSX2+), Panasonic FS-A1GT / FS-A1ST (turbo R).
-Turbo R has no variant until C-BIOS has a build.
+The FS-A1GT is the reference of the turbo R staging machine.
 
 ## Decisions (Joost 2026-12-21)
 

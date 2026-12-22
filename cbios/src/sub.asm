@@ -3572,6 +3572,13 @@ vdpsta_sub:
 ;            + 8 while pin 8 is low and Y + 8 while it is high. Read 6, the
 ;            first of the second round, is 7-9 only for a trackball.
 newpad:
+        IF DEFINED SUB_MSXTR
+                cp      12              ; a turbo R has no touch pad or light pen
+                jr      nc,newpad_mouse
+                xor     a
+                ret
+newpad_mouse:
+        ENDIF
                 ld      b,a
                 sub     8
                 ret     z               ; 8: no light pen: A = $00

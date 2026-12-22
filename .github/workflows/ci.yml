@@ -238,7 +238,7 @@ jobs:
           biosmode-acceptance biosvdp-acceptance biosq-acceptance dout-acceptance pulong-acceptance \
           basicint-acceptance loaddi-acceptance caswbrk-acceptance opengrp-acceptance instr128-acceptance \
           phydioerr-acceptance \
-          gicini-acceptance sound-acceptance beep-acceptance input-acceptance biosl-acceptance msx2stage-acceptance \
+          gicini-acceptance sound-acceptance beep-acceptance input-acceptance biosl-acceptance msx2stage-acceptance msxtr-acceptance \
           initslot-acceptance
 
   recorded-b:

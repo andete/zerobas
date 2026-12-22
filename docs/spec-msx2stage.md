@@ -42,7 +42,8 @@ in something chosen; its docs/msx2 page says which.
    (`make msx2stage-acceptance ONLY=<probe>`), move the rows that turn SAME into the pin, commit.
 2. A fix is offered to C-BIOS when its rows are SAME on all three references (zerobas is C-BIOS's staging area;
    the hand-off is Joost's).
-3. Turbo R alongside (answer 5 below): C-BIOS has no turbo R build yet, so it starts with one.
+3. Turbo R alongside (answer 5 below): zerobas's copy of C-BIOS has a turbo R build (`main_msxtr_jp`), checked by
+   `make msxtr-acceptance`; what it lacks is in [D-CBIOSTURBOR](../todo/open/D-CBIOSTURBOR.md).
 
 ## 4. Questions for Joost
 

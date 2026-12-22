@@ -98,7 +98,8 @@ Rows (Joost 2026-11-10: ROM cartridges only, a NODISK row per rung):
             tree's disk ROM, installed pinned first (D-DISKCONTRACT gap 1; only on request: --row cf3300nb)
     msx2eu / msx2jp / msx2p   Philips NMS 8250 / Sony HB-F900 / Panasonic FS-A1WSX vs C-BIOS's own MSX2 EU / MSX2
             JP / MSX2+ JP builds (zerobas_CBIOS_*, `make machines`); --row msx2all runs the three (D-MSX2SPEC)
-    turbor  Panasonic FS-A1GT vs Panasonic FS-A1ST (D-TRSPEC, only on request). C-BIOS has no turbo R build, so
+    msxtr   Panasonic FS-A1GT vs zerobas_CBIOS_MSXTR_JP_DISK, C-BIOS's turbo R build (msxtr-acceptance)
+    turbor  Panasonic FS-A1GT vs Panasonic FS-A1ST (only on request):
             this row sets the two turbo R references against each other: "ref" = the FS-A1GT (openMSX's generic
             `turbor`), "ours" = the FS-A1ST, and a DIFF is where the two references disagree. Both boot with their
             built-in drive (drive A only with @disk). The SYS lines add `cpu=` (z80 / r800: the active CPU at the
@@ -201,9 +202,11 @@ ROWS = {
     "msx2eu": ("Philips_NMS_8250", "zerobas_CBIOS_MSX2_EU_DISK"),
     "msx2jp": ("Sony_HB-F900", "zerobas_CBIOS_MSX2_JP_DISK"),
     "msx2p": ("Panasonic_FS-A1WSX", "zerobas_CBIOS_MSX2+_JP_DISK"),
-    # D-TRSPEC (2026-11-23): the turbo R. C-BIOS has no turbo R build, so the second machine is the OTHER turbo R
+    # D-TRSPEC (2026-11-23): the two turbo R references. The second machine is the OTHER turbo R
     # reference: the row's diff is a reference-vs-reference comparison (FS-A1GT = "ref", FS-A1ST = "ours").
     "turbor": ("Panasonic_FS-A1GT", "Panasonic_FS-A1ST"),
+    # the turbo R build of zerobas's C-BIOS copy, against the FS-A1GT
+    "msxtr": ("Panasonic_FS-A1GT", "zerobas_CBIOS_MSXTR_JP_DISK"),
 }
 
 
@@ -558,7 +561,7 @@ def main() -> int:
     ap.add_argument("rung", nargs="?")
     ap.add_argument("--all", action="store_true", help="every rung in probes/bios/biosl, and xfont")
     ap.add_argument("--row", choices=("nodisk", "disk", "both", "cf3300", "nms8250", "msx2eu", "msx2jp", "msx2p", "msx2all",
-                                      "turbor", "cf3300nb"),
+                                      "turbor", "msxtr", "cf3300nb"),
                     default="both")
     a = ap.parse_args()
     if a.all:
@@ -591,7 +594,7 @@ def one(rung: str, rows: str) -> int:
         rom = build(a.rung, td)
         for row in ({"both": ("nodisk", "disk"), "msx2all": ("msx2eu", "msx2jp", "msx2p")}.get(a.row) or (a.row,)):
             ref_m, zb_m = ROWS[row]
-            tr = row == "turbor"
+            tr = row in ("turbor", "msxtr")
             ref = run(ref_m, rom, st, td, disk=(row != "nodisk"), cpuinfo=tr)
             zb = run(zb_m, rom, st, td, disk=(row != "nodisk"), cpuinfo=tr)
             print(f"===== {a.rung} {row}: {ref_m} vs {zb_m} =====")
@@ -601,7 +604,7 @@ def one(rung: str, rows: str) -> int:
             for n, g in (("ref ", ref), ("ours", zb)):     # @tape on a machine without a cassette port (D-TRSPEC)
                 if g and g.get("TAPE"):
                     print(f"  TAPE {n}: {g['TAPE']} -- nothing recorded or played; TAPEREADY acknowledged with 2")
-            if tr:
+            if row == "turbor":
                 print("  (turbor: two REFERENCES -- 'ref' = FS-A1GT, 'ours' = FS-A1ST; a DIFF is where they disagree)")
             bad = [n for n, g in (("ref", ref), ("ours", zb))
                    if not g or g.get("DONE") != "165"]

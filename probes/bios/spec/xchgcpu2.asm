@@ -95,6 +95,8 @@ main:
                 ld      (INITS+2), a
                 ld      hl, ($FFFD)
                 ld      (INITS+3), hl
+                xor     a
+                ld      (CIDX), a               ; the case number: RAM is not cleared at power-on
                 ld      hl, CAP
                 ld      de, CAP+1
                 ld      bc, $1EFE

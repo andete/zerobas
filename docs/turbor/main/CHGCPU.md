@@ -18,8 +18,8 @@ SPDX-License-Identifier: BSD-2-Clause
 > ([decoded](../../../evidence/AE_xchgcpu2_tr_decoded.out), same decoder)).
 > Goldfish pass 1 (test writer) 2026-11-23: 11 findings, 5 measured, 2 moved to open.
 
-Main-ROM entry, turbo R only. Listed by MAP's "MSX turbo R BIOS Entries" ([index](../index.md)); C-BIOS has no
-turbo R build.
+Main-ROM entry, turbo R only. Listed by MAP's "MSX turbo R BIOS Entries" ([index](../index.md)); zerobas's copy of
+C-BIOS has a turbo R build (`make msxtr-acceptance`).
 
 ## Summary
 
@@ -148,7 +148,9 @@ the top 64 KB on both) [XD]. Otherwise none in any measured output of the 40 + 1
 S1990 registers, $FCB1, $FFFD, work-area changes, GETCPU, active CPU — beyond interrupt-timing cells and ±2 timer ticks
 [XC 0-39]. The boot switches to R800 DRAM later on the FS-A1GT (13.2 s vs 11.4 s) [XB].
 
-**C-BIOS / zerobas:** no turbo R build; nothing to compare.
+**C-BIOS / zerobas:** the turbo R build (`cbios/src/turbor.asm`, on `zerobas_CBIOS_MSXTR_JP_DISK`) agrees with the FS-A1GT in
+every field above, case for case (`make msxtr-acceptance`). Two things differ. DRAM mode does not copy the ROM to RAM: the
+machine's mapper is an ordinary one, so no segment refuses writes. And at cartridge INIT ($FFFD) holds $FF00, not $F054.
 
 ## Open (not measured)
 

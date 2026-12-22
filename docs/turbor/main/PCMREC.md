@@ -21,8 +21,8 @@ SPDX-License-Identifier: BSD-2-Clause
 > all decoded in [evidence/AE_xpcmwav_decoded.out](../../../evidence/AE_xpcmwav_decoded.out) by
 > [xpcmwav_decode.py](../../../evidence/xpcmwav_decode.py) — the section "With a known input" below.
 
-Main-ROM entry, turbo R only. Listed by MAP's "MSX turbo R BIOS Entries" ([index](../index.md)); C-BIOS has no
-turbo R build.
+Main-ROM entry, turbo R only. Listed by MAP's "MSX turbo R BIOS Entries" ([index](../index.md)); zerobas's copy of
+C-BIOS has a turbo R build (`make msxtr-acceptance`).
 
 ## Summary
 
@@ -162,7 +162,8 @@ Turbo-R Technical Handbook's text (not read; the interface line is MAP's).
 which reads $00 or $03 on one model and the other in [XR 14] (and in two cases of a first xpcmrec2 run, not kept):
 what reading the D/A port returns is not known [A], so it is not counted as an output.
 
-**C-BIOS / zerobas:** no turbo R build; nothing to compare.
+**C-BIOS / zerobas:** the turbo R build does not have the call yet: it returns at once
+([D-CBIOSTURBOR](../../../todo/open/D-CBIOSTURBOR.md)).
 
 ## Open (not measured)
 

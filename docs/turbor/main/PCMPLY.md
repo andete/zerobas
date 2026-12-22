@@ -24,8 +24,8 @@ SPDX-License-Identifier: BSD-2-Clause
 > All timing is openMSX's model.
 > Goldfish pass 1 (test writer) 2026-11-23: 9 findings, 6 measured, 1 moved to open.
 
-Main-ROM entry, turbo R only. Listed by MAP's "MSX turbo R BIOS Entries" ([index](../index.md)); C-BIOS has no
-turbo R build.
+Main-ROM entry, turbo R only. Listed by MAP's "MSX turbo R BIOS Entries" ([index](../index.md)); zerobas's copy of
+C-BIOS has a turbo R build (`make msxtr-acceptance`).
 
 ## Summary
 
@@ -148,7 +148,8 @@ XP2, XM2], and IN $A4 after the call: it reads $00, $01, $02 or $03, and differs
 36], [XS 7, 8, 10, 11, 12] and [XP2 2]. Port $A4 is the D/A the call writes; what reading it returns is not known
 [A], so it is not counted as an output of the call.
 
-**C-BIOS / zerobas:** no turbo R build; nothing to compare.
+**C-BIOS / zerobas:** the turbo R build does not have the call yet: it returns at once
+([D-CBIOSTURBOR](../../../todo/open/D-CBIOSTURBOR.md)).
 
 ## Open (not measured)
 

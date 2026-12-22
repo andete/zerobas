@@ -16,8 +16,8 @@ SPDX-License-Identifier: BSD-2-Clause
 > ([decoded](../../../evidence/AE_xgetcpu2_tr_decoded.out), same decoder)).
 > Goldfish pass 1 (test writer) 2026-11-23: 3 findings, 1 measured, 1 moved to open.
 
-Main-ROM entry, turbo R only. Listed by MAP's "MSX turbo R BIOS Entries" ([index](../index.md)); C-BIOS has no
-turbo R build.
+Main-ROM entry, turbo R only. Listed by MAP's "MSX turbo R BIOS Entries" ([index](../index.md)); zerobas's copy of
+C-BIOS has a turbo R build (`make msxtr-acceptance`).
 
 ## Summary
 
@@ -85,7 +85,9 @@ cannot tell them apart: the probe takes every input from RAM [M for the records;
 **FS-A1GT vs FS-A1ST:** none in any output of the 19 records (A, F, every register, IFF, R#6, $FCB1, work area),
 the timing within 1-2 ticks [XG 0-18].
 
-**C-BIOS / zerobas:** no turbo R build; nothing to compare.
+**C-BIOS / zerobas:** the turbo R build agrees with the FS-A1GT in every case, the undocumented flag bits included
+(`make msxtr-acceptance`); it takes longer (about 67 µs a call on the Z80 against 38 µs). After a direct write to the
+S1990 [XG 16, 18] the CPU that resumes has another I register.
 
 ## Open (not measured)
 

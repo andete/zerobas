@@ -7,7 +7,8 @@ SPDX-License-Identifier: BSD-2-Clause
 
 **References:** Panasonic FS-A1GT (openMSX `turbor` links to it) and Panasonic FS-A1ST — the two turbo R models
 openMSX has; Joost's ruling for the generic machines, 2026-11-23.
-**Subject:** none yet. C-BIOS has no turbo R build, so for now the two references are measured against each other
+**Subject:** zerobas's copy of C-BIOS, turbo R build (`make msxtr-acceptance`). The pages were written when there was none,
+so in them the two references are measured against each other
 ([`--row turbor`](../../probes/bios/biosl_run.py): "ref" = FS-A1GT, "ours" = FS-A1ST; a diff is where the two
 references disagree).
 **Method:** [docs/spec-method.md](../spec-method.md) — one page per call, `docs/turbor/main/<NAME>.md`.

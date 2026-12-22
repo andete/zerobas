@@ -2664,6 +2664,11 @@ f37dterm-acceptance: machines $(DISK_TEST_DSK)
 bufinctl-acceptance: machines
 	python3 probes/disk/disk_probe_bufinctl.py
 
+# --- msxtr-acceptance: C-BIOS's turbo R calls against the FS-A1GT (docs/turbor), and the machine's start-up ---
+msxtr-acceptance: machines $(DISK_TEST_DSK)
+	python3 probes/bios/msxtr_acceptance.py --selftest
+	python3 probes/bios/msxtr_acceptance.py
+
 # --- cartclaim-acceptance: RAM a cartridge reserves through HIMEM or BOTTOM stays its own under BASIC ---
 cartclaim-acceptance: machines $(DISK_TEST_DSK)
 	python3 probes/basic/basic_probe_cartclaim.py
