@@ -19,7 +19,7 @@ byte for byte. This gate compares the fields the pages in docs/turbor specify an
   xpcmwav*           PCMREC with a known input: the values stored, the threshold, the code for silence
   xtap1-5, b7tape    the cassette calls, stubs on a turbo R; F's undocumented bits 5 and 3 are left out
 then starts our machine without a cartridge: it must end on the R800 in DRAM mode with $FCB1 = $80, as the FS-A1GT does
-(evidence/AE_xtrboot_tr.out), and start zerobas-dos from a disk to its prompt.
+(evidence/AE_xtrboot_tr.out); and starts zerobas-dos from a disk to its prompt, on the Z80, as the FS-A1GT does.
 
     python3 probes/bios/msxtr_acceptance.py [--selftest]
 
@@ -42,7 +42,8 @@ import probe_tmp  # noqa: E402,F401
 
 MACHINE = "zerobas_CBIOS_MSXTR_JP_DISK"
 DISK = os.path.join(REPO, "build", "zerobas-dos-720k.dsk")
-WAVS = os.path.join(REPO, "build", "pcmwav")                     # the inputs, built on each run
+# the PCM inputs, built on each run; under the probes' temp root, where a recording's key holds a file's content, not its path
+WAVS = os.path.join(tempfile.gettempdir(), f"pcmwav_{os.getpid()}")
 TIMER_CELLS = {0xF3F6, 0xF3F7, 0xFC9E, 0xFC9F, 0xFCA2, 0xFCA3}      # SCNCNT, REPCNT, JIFFY, INTCNT
 
 
@@ -138,7 +139,8 @@ def recording(*cases):
                 if b[j] == 0:
                     lengths.append(b[j + 1])
                     j += 1
-                raw += b[j] == b[j + 1] == 0x80 and b[j - 1] != 0
+                else:
+                    raw += b[j] == b[j + 1] == 0x80
                 j += 1
             return {"raw silence": raw, "length 1": 1 in lengths, "runs": len(lengths) > 9, "256": 0 in lengths}
         return {"levels": bytes(levels[:what]).hex(" ")}
@@ -241,6 +243,13 @@ def selftest():
 def main():
     if "--selftest" in sys.argv:
         return selftest()
+    try:
+        return check()
+    finally:
+        shutil.rmtree(WAVS, ignore_errors=True)
+
+
+def check():
     worst = 0
     subprocess.run([sys.executable, "evidence/xpcmwav_mk.py"], cwd=REPO, env=dict(os.environ, ZEROBAS_TMP=WAVS), check=True,
                    capture_output=True)
@@ -259,11 +268,12 @@ def main():
                 bad += [f"VRAM span {n}: FS-A1GT {ref[:64]}, ours {ours[:64]}"] if ref != ours else []
             print(f"{'FAIL' if bad else 'ok  '} {probe}: {PROBES[probe][0]} case(s)" + "".join("\n     " + b for b in bad[:12]))
             worst = max(worst, 1 if bad else 0)
-        for name, job, want in (("start-up without a disk", boots[0], "No cartridge found"),
-                                ("zerobas-dos from a disk", boots[1], "A>")):
+        for name, job, cpu, state, want in (
+                ("start-up without a disk", boots[0], "r800 0 128 ", "R800 in DRAM mode, $FCB1 $80", "No cartridge found"),
+                ("zerobas-dos from a disk", boots[1], "z80 96 2 ", "Z80, $FCB1 $02", "A>")):
             got = job.result()
-            ok = got.startswith("r800 0 128 ") and want in got
-            print(f"{'ok  ' if ok else 'FAIL'} {name}: R800 in DRAM mode, $FCB1 $80, {want!r}" + ("" if ok else f"\n     got {got[:300]!r}"))
+            ok = got.startswith(cpu) and want in got
+            print(f"{'ok  ' if ok else 'FAIL'} {name}: {state}, {want!r}" + ("" if ok else f"\n     got {got[:300]!r}"))
             worst = max(worst, 0 if ok else 1)
     print(f"msxtr: {('PASS', 'FAIL', 'NO READING')[worst]}")
     return worst

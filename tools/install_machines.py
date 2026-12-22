@@ -209,6 +209,18 @@ def turbor(xml: str) -> str:
         if xml.count(a) != 1:
             raise SystemExit(f"install_machines: {xml.count(a)} x {a!r} in the MSX2+ JP staging machine, want 1")
         xml = xml.replace(a, b)
+    # the slots of both turbo R models, which programs name by number: the main ROM in 0-0, MSX-MUSIC in 0-2, RAM in
+    # 3-0, the sub-ROM in 3-1, the disk ROM in 3-2
+    slot = {n: re.search(rf'    <primary slot="{n}">\n(.*?)    </primary>\n', xml, re.S) for n in "03"}
+    sub = dict(re.findall(r'      <secondary slot="(\d)">\n(.*?)      </secondary>\n', slot["3"].group(1), re.S))
+    main_rom = re.sub(r"^(?=.)", "  ", slot["0"].group(1), flags=re.M)
+
+    def primary(n: str, parts: list[str]) -> str:
+        return f'    <primary slot="{n}">\n\n' + "\n".join(
+            f'      <secondary slot="{i}">\n{b}      </secondary>\n' if b else f'      <secondary slot="{i}"/>\n'
+            for i, b in enumerate(parts)) + "    </primary>\n"
+    xml = xml.replace(slot["3"].group(0), primary("3", [sub["2"], sub["0"], sub.get("3", ""), ""]))
+    xml = xml.replace(slot["0"].group(0), primary("0", [main_rom, "", sub["1"], ""]))
     return retitle(xml, "C-BIOS MSX turbo R JP (zerobas staging)",
                    "C-BIOS MSX turbo R JP, built from zerobas's copy of the C-BIOS source; no BASIC.")
 
@@ -284,7 +296,7 @@ def main() -> int:
         if (gen, region) == ("MSX2+", "JP"):
             out[staging_name("MSXTR", region, False)] = turbor(bare)
             out[staging_name("MSXTR", region, True)] = turbor(with_disk)
-            notes[staging_name("MSXTR", region, True)] = f"disk in 3-{sub}"
+            notes[staging_name("MSXTR", region, True)] = "disk in 3-2"
     out["National_CF-3300_ZEROBASDISK"] = cf3300_rig(share_machines)
     if only:
         unknown = only - set(out)

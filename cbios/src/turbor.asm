@@ -215,6 +215,19 @@ getcpu_end:
                 pop     bc
                 ret
 
+;--------------------------------
+; H.RUNC, where the disk ROM starts a disk: a disk without MSX-DOS 2 starts on
+; the Z80. When there is none, the start-up goes on in DRAM mode. Jumped to, not
+; called: the hook finds the stack as on the other models.
+cpu_h_runc:
+                ld      a,$80
+                call    chgcpu
+                call    H_RUNC
+                ld      a,$82
+                call    chgcpu
+                jp      cpu_h_runc_end
+
+;--------------------------------
 ; The PCM's ports. PCM_DATA is the D/A converter, $80 for silence. PCM_CTRL:
 ; bits 1-0: sound out; bit 2: filter; bit 3: input on; bit 4: hold the input;
 ; reading bit 7: the input is at or above the D/A converter's level.

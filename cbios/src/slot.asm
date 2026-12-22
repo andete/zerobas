@@ -11,6 +11,16 @@
 ;          Interrupts disabled.
 ; Changes: AF, BC, DE
 rdslt:
+        IF MODEL_MSX = MODEL_MSXTR
+                ld      d,a
+                call    slot0_other
+                jr      nz,rdslt_other
+                call    slot0_rdslt
+                ld      a,e
+                ret
+rdslt_other:
+                ld      a,d
+        ENDIF
                 push    hl
                 ld      d,a             ; init D in case call is not made
                 and     a               ; expanded slot?
@@ -94,6 +104,12 @@ rdsft_lp:
 ;          Interrupts disabled.
 ; Changes: AF, BC, DE
 wrslt:
+        IF MODEL_MSX = MODEL_MSXTR
+                ld      d,a
+                call    slot0_other
+                jp      z,slot0_wrslt
+                ld      a,d
+        ENDIF
                 push    hl
                 ld      d,a             ; D = slot ID
                 push    de
@@ -107,6 +123,78 @@ wrslt:
                 call    slt_select
                 call    wrprim
                 jr      slt_end
+
+        IF MODEL_MSX = MODEL_MSXTR
+; A turbo R's main ROM is in slot 0-0. Reading or writing page 0 of 0-1, 0-2 or
+; 0-3 takes this code away, so the access itself is made from page 1.
+
+; Z when the access is such a one.
+; Input:   D  = slot ID: E000SSPP; HL = address
+; Changes: AF
+slot0_other:
+                ld      a,d
+                and     $0C
+                jr      z,slot0_no      ; subslot 0
+                ld      a,h
+                and     $C0
+                ret     nz              ; not page 0
+                ld      a,d
+                and     $83
+                cp      $80             ; an expanded slot 0
+                ret
+slot0_no:
+                inc     a
+                ret
+
+slot0_rdslt:
+                di
+                in      a,(PSL_STAT)
+                ld      b,a             ; B = PSL
+                and     $33             ; page 1: slot 0; page 3: slot 0, whose
+                out     (PSL_STAT),a    ; secondary register is there. No stack.
+                ld      a,(SSL_REGS)
+                cpl
+                ld      c,a             ; C = saved SSL
+                ld      a,d
+                rrca
+                rrca
+                and     $03
+                ld      d,a             ; D = subslot for page 0
+                ld      a,c
+                and     $F0             ; pages 0 and 1: 0-0
+                ld      (SSL_REGS),a
+                or      d
+                jp      slot0_rd
+slot0_wrslt:
+                di
+                in      a,(PSL_STAT)
+                ld      b,a             ; B = PSL
+                and     $33             ; page 1: slot 0; page 3: slot 0, whose
+                out     (PSL_STAT),a    ; secondary register is there. No stack.
+                ld      a,(SSL_REGS)
+                cpl
+                ld      c,a             ; C = saved SSL
+                ld      a,d
+                rrca
+                rrca
+                and     $03
+                ld      d,a             ; D = subslot for page 0
+                ld      a,c
+                and     $F0             ; pages 0 and 1: 0-0
+                ld      (SSL_REGS),a
+                or      d
+                jp      slot0_wr
+; Output:  A = PSL and its flags, B = D = PSL, C = 0
+slot0_end:
+                ld      a,c
+                ld      (SSL_REGS),a
+                ld      a,b
+                out     (PSL_STAT),a
+                ld      d,b
+                ld      c,0
+                or      a
+                ret
+        ENDIF
 
 ;-------------------------------------
 ; $001C CALSLT

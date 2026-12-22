@@ -55,3 +55,6 @@ tools/layout-invariant-baseline.json
 
 # IDE project settings (IntelliJ IDEA)
 .idea/
+
+# the lock probes/lib/recorded.py holds while it updates a recording
+tests/recorded/.*.lock

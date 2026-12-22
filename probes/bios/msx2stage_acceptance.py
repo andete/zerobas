@@ -9,7 +9,8 @@ Every MSX2 spec probe (probes/bios/spec/x*.asm whose header names a docs/msx2/ p
 probes/bios/biosl_run.py on its three rows: msx2eu (Philips NMS 8250 vs zerobas_CBIOS_MSX2_EU_DISK), msx2jp (Sony
 HB-F900 vs zerobas_CBIOS_MSX2_JP_DISK) and msx2p (Panasonic FS-A1WSX vs zerobas_CBIOS_MSX2+_JP_DISK): each
 reference has a drive, so each staging machine carries zerobas's disk ROM. The staging machines run
-C-BIOS built from cbios/, so a fix there is measured here in the same commit.
+C-BIOS built from cbios/, so a fix there is measured here in the same commit. The same probes run on a fourth row,
+msxtr (Panasonic FS-A1GT vs zerobas_CBIOS_MSXTR_JP_DISK), except those in NOT_TURBOR.
 
 Each (probe, row) has one state:
   SAME              every capture byte agrees (allowlisted bytes excused)
@@ -40,12 +41,21 @@ REPO = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)
 SPEC = os.path.join(REPO, "probes", "bios", "spec")
 PIN = os.path.join(REPO, "tests", "msx2stage-pin.txt")
 ROWS = ("msx2eu", "msx2jp", "msx2p")
+TURBOR = "msxtr"                        # the same probes on the turbo R build, against the FS-A1GT, in a run of their own
 # probes with a harness of their own around biosl_run, whose output it prints: xsubbltd needs a prepared disk image, and
 # the files on the disk afterwards are part of its answer
 OWN_HARNESS = {"xsubbltd": ("evidence/xsubbltd.py", "check"),
                "xknj2": ("evidence/xknj2.py", "check")}
 # probes that call entries only some rows' machines have: elsewhere nothing says what the address runs
 ONLY_ROWS = {"xrdres": ("msx2p",)}
+NOT_TURBOR = {
+    "xsubbltd": "its harness prepares disks for the three MSX2 rows only",
+    "xknj2": "its harness installs our kanji font on the three MSX2 rows only",
+    "xf4port": "msxtr-acceptance compares it field by field",
+    "xrdres": "msxtr-acceptance compares it field by field",
+    "xf4reset": "the FS-A1GT does not come back from the reset it makes",
+    "xclrtxt": "one of its 78 cases misreads the interrupt state on our machine; the call itself agrees",
+}
 STATES = ("SAME", "DIFFERS", "OURS-NO-READING", "REF-NO-READING")
 # probes whose differing-byte count changes from run to run on an unchanged ROM: pinned by state only
 VOLATILE = {
@@ -75,7 +85,7 @@ def verdicts(text: str) -> dict[str, str]:
     out = {}
     for block in re.split(r"^(?====== probes/)", text, flags=re.M):
         m = re.match(r"===== \S+ (\w+): ", block)
-        if not m or m.group(1) not in ROWS:
+        if not m or m.group(1) not in (*ROWS, TURBOR):
             continue
         nr = re.search(r"NO READING: DONE never set on ([^(]+)\(", block)
         if nr:
@@ -97,16 +107,16 @@ def block_of(text: str, row: str) -> list[str]:
     return []
 
 
-def run(probe: str) -> tuple[str, dict[str, str], str]:
+def run(job: tuple[str, str]) -> tuple[str, str, dict[str, str], str]:
+    probe, rows = job
     env = dict(os.environ)
     # references come from tests/recorded/ (biosl_run's recorded answers); C-BIOS is measured on every run
     env.setdefault("ZEROBAS_RECORDED", "replay")
     env.setdefault("ZEROBAS_REFCACHE", "refs")
-    args = OWN_HARNESS.get(probe) or ("probes/bios/biosl_run.py", f"probes/bios/spec/{probe}.asm", "--row",
-                                      ONLY_ROWS.get(probe, ("msx2all",))[0])
+    args = OWN_HARNESS.get(probe) or ("probes/bios/biosl_run.py", f"probes/bios/spec/{probe}.asm", "--row", rows)
     p = subprocess.run([sys.executable, "-u", *args],
                        cwd=REPO, env=env, capture_output=True, text=True, timeout=900)
-    return probe, verdicts(p.stdout + p.stderr), p.stdout + p.stderr
+    return probe, rows, verdicts(p.stdout + p.stderr), p.stdout + p.stderr
 
 
 def fewer(was: str, now: str) -> bool:
@@ -169,9 +179,10 @@ def main() -> int:
     got: dict[tuple[str, str], str] = {}
     faults, outputs = [], {}
     with concurrent.futures.ThreadPoolExecutor(max_workers=a.jobs) as pool:
-        for probe, v, out in pool.map(run, todo):
-            outputs[probe] = out
-            for row in ONLY_ROWS.get(probe, ROWS):
+        jobs = [(p, ONLY_ROWS.get(p, ("msx2all",))[0]) for p in todo] + [(p, TURBOR) for p in todo if p not in NOT_TURBOR]
+        for probe, rows, v, out in pool.map(run, jobs):
+            for row in (TURBOR,) if rows == TURBOR else ONLY_ROWS.get(probe, ROWS):
+                outputs[probe, row] = out
                 if row in v:
                     got[(probe, row)] = v[row]
                 else:
@@ -203,7 +214,7 @@ def main() -> int:
                 "REGRESSION" if was == "SAME" else "NEW ROW" if was is None else "CHANGED")
         changed.append(f"  {key[0]} {key[1]}: pinned {was}, now {state} -- {kind}")
         if state != "SAME":
-            changed += ["    | " + ln[:200] for ln in block_of(outputs[key[0]], key[1])[:40]]
+            changed += ["    | " + ln[:200] for ln in block_of(outputs[key], key[1])[:40]]
     count = {s: sum(1 for v in got.values() if v.split(":")[0] == s) for s in STATES}
     print(f"msx2stage: {len(got)} rows -- " + ", ".join(f"{n} {s}" for s, n in count.items()))
     if faults:

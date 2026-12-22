@@ -78,6 +78,7 @@ not serve a caller that passes settle_out: that is a miss.
 from __future__ import annotations
 
 import base64
+import contextlib
 import json
 import os
 import stat
@@ -237,11 +238,27 @@ def _layout(doc) -> str:
     return "\n".join(out) + "\n"
 
 
+@contextlib.contextmanager
+def _update(name: str):
+    """One writer of the suite's file at a time: this process's threads and other processes. The caller reads the
+    file, changes it and writes it inside the block, so parallel runs can record into one file."""
+    os.makedirs(DIR, exist_ok=True)
+    with _LOCK, open(os.path.join(DIR, f".{name}.lock"), "w") as fh:
+        try:
+            import fcntl
+            fcntl.flock(fh, fcntl.LOCK_EX)
+        except ImportError:                                  # no fcntl on Windows: record one at a time there
+            pass
+        yield
+
+
 def _write(name: str, cur) -> None:
     os.makedirs(DIR, exist_ok=True)
     p = path_of(name)
-    with open(p, "w", encoding="utf-8") as fh:
+    new = f"{p}.{os.getpid()}.new"
+    with open(new, "w", encoding="utf-8") as fh:
         fh.write(_layout(cur[1]))
+    os.replace(new, p)                                       # a reader sees the old file or the new one, never a part
     cur[0] = os.stat(p).st_mtime_ns
     _DOCS[p] = cur
 
@@ -404,7 +421,7 @@ def run(machine, cases, params, settle, live):
         if settle is not None:
             entry["settle"] = _norm(rc._enc({k: v for k, v in settle.items()
                                              if k not in ("replayed", "replayed_subject")}))
-        with _LOCK:
+        with _update(name):
             cur = _doc(name)
             lst = cur[1]["machines"].setdefault(machine, [])
             idx = _index(cur, machine)
@@ -528,7 +545,7 @@ def run_direct(cmd, outs, run, *, inouts=(), media=(), ok=None, optional=()):
             return False, value
         entry = {"key": key, "argv": parts["argv"],
                  "outs": [base64.b64encode(zlib.compress(b, 9)).decode() for b in blobs]}
-        with _LOCK:
+        with _update(name):
             cur = _doc(name)
             lst = cur[1]["machines"].setdefault(machine, [])
             idx = _index(cur, machine)

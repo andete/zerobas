@@ -1,0 +1,33 @@
+# command: python3 evidence/trdiskboot.py build/zerobas-dos-720k.dsk Fray.dsk IllusionCity.dsk SeedOfDragon.dsk
+Panasonic_FS-A1GT, zerobas-dos-720k.dsk:
+  t=11.888 boot sector  cpu=z80 R#6=$60 $FCB1=$02
+  t=12.100 boot sector  cpu=z80 R#6=$60 $FCB1=$02
+  t=25.000 at 25 s      cpu=z80 R#6=$60 $FCB1=$02
+zerobas_CBIOS_MSXTR_JP_DISK, zerobas-dos-720k.dsk:
+  t= 3.946 boot sector  cpu=z80 R#6=$60 $FCB1=$02
+  t= 3.956 boot sector  cpu=z80 R#6=$60 $FCB1=$02
+  t=25.000 at 25 s      cpu=z80 R#6=$60 $FCB1=$02
+Panasonic_FS-A1GT, Fray.dsk:
+  t=11.888 boot sector  cpu=z80 R#6=$60 $FCB1=$02
+  t=12.100 boot sector  cpu=z80 R#6=$60 $FCB1=$02
+  t=25.000 at 25 s      cpu=z80 R#6=$60 $FCB1=$02
+zerobas_CBIOS_MSXTR_JP_DISK, Fray.dsk:
+  t= 3.946 boot sector  cpu=z80 R#6=$60 $FCB1=$02
+  t= 3.956 boot sector  cpu=z80 R#6=$60 $FCB1=$02
+  t=25.000 at 25 s      cpu=z80 R#6=$60 $FCB1=$02
+Panasonic_FS-A1GT, IllusionCity.dsk:
+  t=11.888 boot sector  cpu=z80 R#6=$60 $FCB1=$02
+  t=12.100 boot sector  cpu=z80 R#6=$60 $FCB1=$02
+  t=25.000 at 25 s      cpu=r800 R#6=$40 $FCB1=$80
+zerobas_CBIOS_MSXTR_JP_DISK, IllusionCity.dsk:
+  t= 3.946 boot sector  cpu=z80 R#6=$60 $FCB1=$02
+  t= 3.956 boot sector  cpu=z80 R#6=$60 $FCB1=$02
+  t=25.000 at 25 s      cpu=r800 R#6=$40 $FCB1=$80
+Panasonic_FS-A1GT, SeedOfDragon.dsk:
+  t=11.888 boot sector  cpu=z80 R#6=$60 $FCB1=$02
+  t=12.100 boot sector  cpu=z80 R#6=$60 $FCB1=$02
+  t=25.000 at 25 s      cpu=r800 R#6=$40 $FCB1=$80
+zerobas_CBIOS_MSXTR_JP_DISK, SeedOfDragon.dsk:
+  t= 3.946 boot sector  cpu=z80 R#6=$60 $FCB1=$02
+  t= 3.956 boot sector  cpu=z80 R#6=$60 $FCB1=$02
+  t=25.000 at 25 s      cpu=r800 R#6=$40 $FCB1=$80

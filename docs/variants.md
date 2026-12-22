@@ -17,15 +17,16 @@ The sub-ROM is not a free dimension: it follows from generation and BASIC (below
 
 ## Slot maps
 
-| Slot | MSX1 + zerobas BASIC | MSX1, C-BIOS alone | MSX2, C-BIOS alone | MSX2+, C-BIOS alone |
-|---|---|---|---|---|
-| 0 | main ROM (C-BIOS + BASIC), logo ROM | main ROM, logo ROM | main ROM, logo ROM | main ROM, logo ROM |
-| 3-0 | RAM | RAM | C-BIOS sub-ROM (extended BIOS) | C-BIOS sub-ROM |
-| 3-1 | zerobas disk ROM (`_DISK`) | zerobas disk ROM (`_DISK`) | zerobas disk ROM (`_DISK`) | MSX-MUSIC |
-| 3-2 | zerobas sub-ROM (BASIC's tenants) | -- | RAM (memory mapper) | RAM (memory mapper) |
-| 3-3 | -- | -- | -- | zerobas disk ROM (`_DISK`) |
+| Slot | MSX1 + zerobas BASIC | MSX1, C-BIOS alone | MSX2, C-BIOS alone | MSX2+, C-BIOS alone | turbo R, C-BIOS alone |
+|---|---|---|---|---|---|
+| 0 | main ROM (C-BIOS + BASIC), logo ROM | main ROM, logo ROM | main ROM, logo ROM | main ROM, logo ROM | 0-0: main ROM, logo ROM; 0-2: MSX-MUSIC |
+| 3-0 | RAM | RAM | C-BIOS sub-ROM (extended BIOS) | C-BIOS sub-ROM | RAM (memory mapper) |
+| 3-1 | zerobas disk ROM (`_DISK`) | zerobas disk ROM (`_DISK`) | zerobas disk ROM (`_DISK`) | MSX-MUSIC | C-BIOS sub-ROM |
+| 3-2 | zerobas sub-ROM (BASIC's tenants) | -- | RAM (memory mapper) | RAM (memory mapper) | zerobas disk ROM (`_DISK`) |
+| 3-3 | -- | -- | -- | zerobas disk ROM (`_DISK`) | -- |
 
-The disk ROM takes the first subslot of slot 3 the C-BIOS config leaves free. The machine without a disk keeps
+The turbo R's slots are those of both turbo R models (FS-A1ST, FS-A1GT): Fray and Illusion City do not start with the
+MSX2+ slots. The disk ROM takes the first subslot of slot 3 the C-BIOS config leaves free. The machine without a disk keeps
 that subslot empty, so `-ext zerobas-disk` can put it there.
 
 ## The machines
@@ -37,7 +38,7 @@ from `cbios/`) and installs every row. Probes and gates run these machines only:
 |---|---|---|---|
 | `zerobas_MSX1_EU`, `zerobas_MSX1_EU_DISK` | the product: MSX1 EU + zerobas BASIC, without / with disk | yes ([make_dist.py](../tools/make_dist.py), README) | every BASIC and Disk BASIC gate |
 | `zerobas_CBIOS_<GEN>[_<REGION>]`, `..._DISK` (24) | C-BIOS staging: C-BIOS alone, each of its 12 main ROMs, without / with zerobas's disk ROM | no | the BIOS-call rows (D-MSX2STAGE, D-MSX2SPEC), the disk ROM on a host without zerobas's BASIC (`nobasic-*-acceptance`, `bdos-nobasic-acceptance`) |
-| `zerobas_CBIOS_MSXTR_JP`, `..._DISK` | C-BIOS staging for the turbo R: the MSX2+ JP machine with the S1990 and its R800, the E6 timer, the pause port and the PCM. Its disk interface stays the WD2793 our disk ROM drives, where a real turbo R has a TC8566AF; no MSX-DOS 2, no MSX-MIDI | no | `make msxtr-acceptance` |
+| `zerobas_CBIOS_MSXTR_JP`, `..._DISK` | C-BIOS staging for the turbo R: the MSX2+ JP machine with the S1990 and its R800, the E6 timer, the pause port and the PCM. Its disk interface stays the WD2793 our disk ROM drives, where a real turbo R has a TC8566AF; no MSX-DOS 2, no MSX-MIDI, no kanji font | no | `make msxtr-acceptance` |
 | `National_CF-3300_ZEROBASDISK` | a rig: the CF-3300 reference with its disk ROM swapped for zerobas's | no | disk differentials |
 | extension `zerobas-disk` | zerobas's disk ROM as a cartridge (`-ext zerobas-disk`) | no | any machine |
 

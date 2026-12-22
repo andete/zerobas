@@ -1163,7 +1163,12 @@ vramsize_done:
                 ld      ($FB29),a
 
                 ; This is the hook the disk ROM uses for booting.
+        IF MODEL_MSX = MODEL_MSXTR
+                jp      cpu_h_runc
+cpu_h_runc_end:
+        ELSE
                 call    H_RUNC
+        ENDIF
 
 ; We couldn't boot anything, instead show disk contents.
 ; TODO: This breaks boot of MG2, so disabled for now.
@@ -4192,6 +4197,23 @@ unk7E14_text:   db      "unknown@7E14",0
 ; FM Music Macro is calling this unknown routine.
                 ds      $7E6B - $
                 ret
+
+        IF MODEL_MSX = MODEL_MSXTR
+; The part of slot0_rdslt and slot0_wrslt that runs while page 0 is another
+; subslot's.
+; Input:   A = slot 0's secondary slot select value for the access
+slot0_rd:
+                ld      (SSL_REGS),a
+                ld      e,(hl)
+                jr      slot0_back
+slot0_wr:
+                ld      (SSL_REGS),a
+                ld      (hl),e
+slot0_back:
+                and     $F0
+                ld      (SSL_REGS),a
+                jp      slot0_end
+        ENDIF
 
                 ds      $8000 - $
         ENDIF

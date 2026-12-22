@@ -22,5 +22,15 @@
         zerobas_CBIOS_MSXTR_JP[_DISK], CHGCPU, GETCPU, the start-up ending in R800 DRAM mode, a restart through $0000, port $F4 with
         RDRES / WRRES, NEWPAD / GTPAD 0-11, GTPDL and the cassette stubs. zerobas-dos and MSX-DOS 1 start from a disk on the R800.
       ✅ PART 2 DONE 2026-12-22: PCMPLY and PCMREC, in the same gate.
-      ⏭ LEFT: the recording rate (ours is PCMPLY's, the references' differs under openMSX: docs/turbor/main/PCMREC.md); whether the ROM's copy in RAM for DRAM mode is worth a machine with the turbo R's own memory chip
-        (nothing a program reads shows it but the 64 KB that refuse writes); the MSX2 / MSX2+ probes on the turbo R row.
+      ✅ PART 3 DONE 2026-12-22: the MSX2 / MSX2+ probes on the turbo R row: no probe that agrees on the MSX2+ row
+        shows a fault here. 91 of the 97 are pinned as row msxtr in msx2stage-acceptance. Not measured here: xsubbltd (disk) and
+        xknj2 (kanji font), whose harnesses know the MSX2 rows only. Of the probes that differ on both rows only xmode's extra
+        bytes were read one by one (cells no one sets); the others' counts are close, not compared byte for byte.
+      ✅ PART 4 DONE 2026-12-22, found with three turbo R games: the machine has the slots of the real ones (main ROM 0-0, MSX-MUSIC
+        0-2, RAM 3-0, sub-ROM 3-1, disk ROM 3-2); RDSLT and WRSLT reach page 0 of 0-1, 0-2 and 0-3 (C-BIOS did not start with
+        slot 0 expanded); a disk starts on the Z80. Fray's first screens are then the FS-A1GT's, and Seed of Dragon plays.
+        Illusion City runs to its sound menu, but shows blocks for letters: the machine has no kanji font ROM, and the repo has
+        no font to put there.
+      ⏭ LEFT: CALSLT into page 0 of 0-1, 0-2 or 0-3 (cbios/src/slot.asm's TODO; no program here needs it).
+        Whether the ROM's copy in RAM for DRAM mode is worth a machine with the turbo R's own memory chip (nothing a program
+        reads shows it but the 64 KB that refuse writes). The recording rate has its own item, D-PCMRECRATE.

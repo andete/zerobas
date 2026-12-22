@@ -107,6 +107,8 @@ page-0 calls DRAM mode is NOT faster than ROM mode in openMSX (GETCPU 5 % slower
 $60 (1.9 s) → $00 at 13.2 s (FS-A1GT) / 11.4 s (FS-A1ST); at 25 s the machine is in R800 DRAM mode with $FCB1 = $80
 [XB]. So the boot itself switches to the R800 and back before the cartridge INITs, and ends in R800 DRAM mode with $FCB1's
 LED bit set and bit 1 clear (whether the LED is lit was not read).
+A disk without MSX-DOS 2 starts on the Z80 [M]: the boot sector's second call ($C01E) comes with R#6 $60 and $FCB1 $02 on the
+FS-A1GT, with zerobas-dos and three games' disks ([evidence/AE_trdiskboot_tr.out](../../../evidence/AE_trdiskboot_tr.out)).
 
 **The memory side of R800 DRAM mode** [M] (`[XD]` = xtrdram: in each mode, DRAM first, then R800 ROM, then the Z80,
 the slot registers and EXPTBL, what IN $FE reads back after OUT $FE,s for s = 0-63, and a write test per segment:
@@ -149,7 +151,7 @@ S1990 registers, $FCB1, $FFFD, work-area changes, GETCPU, active CPU — beyond 
 [XC 0-39]. The boot switches to R800 DRAM later on the FS-A1GT (13.2 s vs 11.4 s) [XB].
 
 **C-BIOS / zerobas:** the turbo R build (`cbios/src/turbor.asm`, on `zerobas_CBIOS_MSXTR_JP_DISK`) agrees with the FS-A1GT in
-every field above, case for case (`make msxtr-acceptance`). Two things differ. DRAM mode does not copy the ROM to RAM: the
+every field above, case for case, and starts a disk on the Z80 (`make msxtr-acceptance`). Two things differ. DRAM mode does not copy the ROM to RAM: the
 machine's mapper is an ordinary one, so no segment refuses writes. And at cartridge INIT ($FFFD) holds $FF00, not $F054.
 
 ## Open (not measured)
