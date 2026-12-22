@@ -53,6 +53,8 @@ The references do not agree with each other, so there is no single reference beh
 and EXBRSA written with it**, F $41, BC $0103, DE $F444, HL $FCC4 [M] -- a "find the sub-ROM" service none of the three
 references provides through this entry.
 
+C-BIOS keeps this: the references give no common result to match, and a call that returns harms no one.
+
 ## On the turbo R
 
 Measured 2026-11-23 (D-TRSPEC) on the FS-A1GT and FS-A1ST (`biosl_run.py --row turbor`); overview: [turbor/remeasured.md](../../turbor/remeasured.md).
@@ -64,9 +66,6 @@ Measured 2026-11-23 (D-TRSPEC) on the FS-A1GT and FS-A1ST (`biosl_run.py --row t
 
 ## Open (not measured)
 
-- What the subject's acceptance test should check: the references disagree and two do not return, so none of them
-  gives a rule. Candidates: (a) "returns, EXBRSA untouched" (the HB-F900, with $A5 and $00 alike), (b) C-BIOS's own
-  "find the sub-ROM, write EXBRSA" (no reference does it). A decision, not a measurement.
 - What the routine is for; it reads as part of the start-up sequence. Its behaviour with the VDP interrupt DISABLED was
   tried during development (the NMS 8250 did not return) but that run is not on file.
 - The DRAFT 0 matrix CZ-1 .. CZ-11 (EXBRSA presets, a planted "CD" header, EXPTBL, configured machines): retired --

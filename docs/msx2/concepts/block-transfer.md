@@ -79,6 +79,14 @@ CDUMMY are "not required to be set". Whether a call ever WRITES a field (BLTVM /
 - "Rounded up" over the whole array, or per row, and how a row starting mid-byte is packed, are
   [A].
 
+## SCREEN 10-12
+
+In SCREEN 10 (YJK with palette colours) and SCREEN 12 (YJK) BLTVV, BLTVM and BLTMV move plain bytes, exactly as in SCREEN 8: six
+logical operations, an overlapping copy and one over the right edge give the same bytes in all three modes on the FS-A1WSX [M]
+([xbltyjk.asm](../../../probes/bios/spec/xbltyjk.asm), 37 cases,
+[evidence/AE_xbltyjk_msx2.out](../../../evidence/AE_xbltyjk_msx2.out)). Unlike the calls that draw, they do not keep SCREEN 10's YJK
+bits. C-BIOS does the same.
+
 ## The disk forms
 
 - FNPTR points at a file name written as BASIC writes it: a quoted string, then a 0 byte (the

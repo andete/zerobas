@@ -100,7 +100,7 @@
         bits around them; C-BIOS drew SCREEN 8 bytes. GRPPRT also moves CLOC and CMASK to the character, and NVBXFL returns
         A = 0. New probe xsc10, 158 cases, SAME on all three rows
         ([evidence/AE_xsc10_msx2.out](../../evidence/AE_xsc10_msx2.out)). That closes the SCREEN 10-12 pass over the calls
-        fixed so far; the BLT calls in those modes are not measured.
+        fixed so far.
       ✅ The active page in the main ROM (2026-12-22): NSETRD, NSETWR, NRDVRM, NWRVRM, BIGFIL and FILVRM address VRAM as the
         references for every ACPAGE and mode; CLS clears in the active page; CHGMOD 4 sets ACPAGE to 0 before it writes, so its
         sprite colours no longer land in another page. New probe xacpg, 70 cases, SAME on all three rows
@@ -120,6 +120,10 @@
         `ret` in front of that code had kept it from running.
       ✅ The start-up applies the clock chip's settings (2026-12-22), at the moments measured on all three references: the screen adjust
         before the cartridges, the rest after them ([evidence/AE_xbootset_msx2.out](../../evidence/AE_xbootset_msx2.out)).
+      ✅ The BLT calls in SCREEN 10-12 (2026-12-22) move plain bytes, as in SCREEN 8, on the reference and on C-BIOS: nothing to fix.
+        New probe xbltyjk, 37 cases, SAME on all three rows ([evidence/AE_xbltyjk_msx2.out](../../evidence/AE_xbltyjk_msx2.out)).
+      ✅ CHKSLZ stays as it is (2026-12-22): one reference returns after 18 s, one crashes, one starts up again, so there is no
+        behaviour to match ([docs/msx2/main/CHKSLZ.md](../../docs/msx2/main/CHKSLZ.md)).
       Seen on the way:
       - xsubsc2's differing-byte count moves by up to 12 between runs of one build: its records hold clock-chip memory
         that earlier runs leave behind. The probe should set it first.
