@@ -41,7 +41,7 @@ A valid time (up to 23:59:59) is accepted with A = 0 and goes to the clock chip.
 Raw logs: one hex record per call (the registers after it, the work-area cells the case reads), the reference's line first; the cases are listed in the probe's header comment.
 - 12:34:56 and hour 25: [NMS 1200](https://github.com/andete/zerobas/blob/95d8d6584dc8/scratchpad/XBSYS1_run1.out) · [CF-3300](https://github.com/andete/zerobas/blob/95d8d6584dc8/scratchpad/XBSYS1_run2.out) · [probe](https://github.com/andete/zerobas/blob/22819fd86d83/probes/bios/spec/xbsys1.asm)
 - The other refusals: [NMS 1200](https://github.com/andete/zerobas/blob/95d8d6584dc8/scratchpad/XBSYS2_run1.out) · [CF-3300](https://github.com/andete/zerobas/blob/95d8d6584dc8/scratchpad/XBSYS2_run2.out) · [probe](https://github.com/andete/zerobas/blob/62bf6fe9a651/probes/bios/spec/xbsys2.asm)
-- With a clock chip: [the three MSX2 references](../../../evidence/AE_xclkdos_msx2.out) · [the probe](../../../probes/bios/spec/xclkdos.asm) · checked on our machines by `make clock-acceptance`
+- With a clock chip: [the three MSX2 references](https://github.com/andete/zerobas/blob/b6ca85663d67/evidence/AE_xclkdos_msx2.out) · [the probe](https://github.com/andete/zerobas/blob/b6ca85663d67/probes/bios/spec/xclkdos.asm) · checked on our machines by `make clock-acceptance`
 
 ## Not yet measured
 

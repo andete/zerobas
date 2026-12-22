@@ -7,7 +7,7 @@ boot sector (Z, NC, A = the byte), anything else is not (NZ, NC), a failed read 
 checks the request (read, drive A, one sector, sector 0, to $C000) and serves a sector, or fails.
 
 dos_handoff_keep enters the boot sector's $C01E with CY set, DE = $F368 and HL = $F323 (the CF-3300's entry
-registers), the MSX-DOS defaults in place ($F338 = 0, $F23B = 0, $F237 = 0, $F30D/$F30E = 01 00) and BASENT_REQ
+registers), the MSX-DOS defaults in place ($F23B = 0, $F237 = 0, $F30D/$F30E = 01 00) and BASENT_REQ
 marked DOS_TRY. $C01E is trapped and records what it saw, then returns as a data disk's `RET NC`/`RET` stub does;
 the host's $F338, $F23B, $F30D/$F30E and BASENT_REQ must be back afterwards.
 
@@ -84,7 +84,7 @@ def run():
 
     # the handoff, on a host whose cells hold values of its own
     m = Machine(ROM, SYM, rom_base=DISK_BASE)
-    host = {0xF338: 0xC9, 0xF23B: 0xFF, 0xF30D: 0x02, 0xF30E: 0x07}
+    host = {0xF338: 0xFF, 0xF23B: 0xFF, 0xF30D: 0x02, 0xF30E: 0x07}
     for a, v in host.items():
         m.poke(a, v)
     m.poke(0xF237, 0x11)
@@ -103,8 +103,8 @@ def run():
     check(saw.get("cy") == 1, f"$C01E is entered with CY set (step 7: load the system) ({saw.get('cy')})")
     check(saw.get("de") == 0xF368 and saw.get("hl") == 0xF323,
           f"$C01E is entered with DE = $F368, HL = $F323 (DE=${saw.get('de', 0):04X} HL=${saw.get('hl', 0):04X})")
-    check((saw.get("f338"), saw.get("f23b"), saw.get("f237"), saw.get("f30d"), saw.get("f30e")) == (0, 0, 0, 1, 0),
-          f"$C01E sees the MSX-DOS defaults $F338 0, $F23B 0, $F237 0, $F30D/E 01 00 ({saw})")
+    check((saw.get("f338"), saw.get("f23b"), saw.get("f237"), saw.get("f30d"), saw.get("f30e")) == (0xFF, 0, 0, 1, 0),
+          f"$C01E sees the clock flag $F338 as INIT left it and the MSX-DOS defaults $F23B 0, $F237 0, $F30D/E 01 00 ({saw})")
     check(saw.get("breq") == m.addr("DOS_TRY"), f"$C01E sees BASENT_REQ = DOS_TRY (${saw.get('breq', 0):04X})")
     back = {a: m.mem[a] for a in host}
     check(back == host, f"a returning boot sector gets the host's $F338 / $F23B / $F30D / $F30E back ({back})")
