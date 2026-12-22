@@ -1620,9 +1620,11 @@ bltvv:
 ;-------------------------------------
 ; $0195 BLTVM
 ; Function:  Copy from RAM to VRAM
-; Input:     SX = address of screen data in RAM
-;            DX, DY, NX, NY, ARG_, L_OP
-;            NX and NY are required in screen data in RAM
+; Input:     SX = address of screen data in RAM: NX, NY (words), the dots
+;            DX, DY, ARG_, L_OP
+; Output:    NX, NY as in the screen data
+;            C-flag set, and nothing done, if NX or NY is 0 or more than the
+;            screen has
 ; Registers: All
 bltvm:
                 ld      hl,(SX)
@@ -1630,43 +1632,37 @@ bltvm:
                 inc     hl
                 ld      b,(hl)
                 inc     hl
-                ld      (NX),bc                 ; store NX
 
                 ld      e,(hl)                  ; read NY from screen data to DE
                 inc     hl
                 ld      d,(hl)
                 inc     hl
-                ld      (NY),de                 ; store NY
 
                 call    blt_clip
                 ret     c
+                ld      (NX),bc
+                ld      (NY),de
 
-                cp      8
-                ld      de,1 *256+ 4            ; D = number of pixels in a byte
-                jr      z,bltvm_cont            ; E = number of 2-bits per pixel (shift)
+                ld      b,$10                   ; B: a 1 above the dot's bits, for
+                cp      8                       ; bltvm_get; 4, 8 or 2 of them
+                jr      nz,bltvm_not8
+                ld      b,$01
+bltvm_not8:
                 cp      6
-                ld      de,4 *256+ 1
-                jr      z,bltvm_cont
-                ld      de,2 *256+ 2
-
-bltvm_cont:
-                ld      c,(hl)                  ; read first value to write
-                xor     a
-                ld      b,e                     ; number of bits per pixel
-bltvm_1stcol:
-                rl      c                       ; shift bits into A
-                rla
-                rl      c
-                rla
-                djnz    bltvm_1stcol
-
-                ld      (CDUMMY),a              ; store first byte
-
-                ld      b,d                     ; number of pixels
-                dec     b                       ; first color was just done
+                jr      nz,bltvm_first
+                ld      b,$40
+bltvm_first:
+                ld      c,$80                   ; no bits left: read a byte
+                call    bltvm_get
                 push    bc
                 push    hl
+                ld      hl,CDUMMY
+                ld      b,(hl)
+                push    bc
+                ld      (hl),a                  ; the first dot goes with the command
                 call    exec_cmd
+                pop     af
+                ld      (CDUMMY),a
 
                 ld      a,(hl)
                 and     15
@@ -1681,41 +1677,111 @@ bltvm_1stcol:
 
                 pop     hl
                 pop     bc
-
-bltvm_loop:
+                ld      de,(NY)
+                push    de
+                call    bltvm_width
+                jr      bltvm_sent
+bltvm_row:
+                push    de
+                call    bltvm_width
+bltvm_send:
+                call    bltvm_get
+                push    af
+bltvm_wait:
                 ld      a,2
                 call    vdpsta
-                bit     0,a                     ; end of command?
-                ret     z
-                bit     7,a                     ; transmit ready?
-                jr      z,bltvm_loop
-
-                ld      a,b
-                and     a                       ; zero check (for SC8)
-                jr      z,bltvm_next
-bltvm_byte:
-                push    bc
-                xor     a
-                ld      b,e                     ; number of bits per pixel
-bltvm_pixel:
-                rl      c                       ; shift bits into A
-                rla
-                rl      c
-                rla
-                djnz    bltvm_pixel
-
+                bit     7,a                     ; ready for a dot?
+                jr      nz,bltvm_ready
+                rra
+                jr      c,bltvm_wait
+                pop     af                      ; the command ended before the last
+                pop     de                      ; row, at the top of the screen
+                or      a
+                ret
+bltvm_ready:
+                pop     af
                 out     (VDP_REGS),a            ; write pixel color
+bltvm_sent:
+                dec     de
+                ld      a,d
+                or      e
+                jr      nz,bltvm_send
 
-                ld      a,c
-                pop     bc
-                ld      c,a
-                djnz    bltvm_byte              ; until the complete byte is done
+                call    bltvm_width             ; pass over the row's dots that are
+                push    hl                      ; outside the screen
+                ld      hl,(NX)
+                and     a
+                sbc     hl,de
+                ex      de,hl
+                pop     hl
+bltvm_skip:
+                ld      a,d
+                or      e
+                jr      z,bltvm_next
+                call    bltvm_get
+                dec     de
+                jr      bltvm_skip
 bltvm_next:
-                inc     hl
-                ld      c,(hl)                  ; get the next byte
+                pop     de
+                dec     de
+                ld      a,d
+                or      e
+                jr      nz,bltvm_row
+                call    wait_ce
+                xor     a
+                ret
 
-                ld      b,d                     ; number of pixels
-                jr      bltvm_loop
+; A = the next dot of the screen data
+; Input:     B = 1 shifted left by 8 minus the bits in a dot
+;            C = the bits left of the current byte, a 1 and zeros; HL = next byte
+; Registers: AF, C, HL
+bltvm_get:
+                ld      a,b
+bltvm_bit:
+                sla     c
+                jr      nz,bltvm_have
+                ld      c,(hl)
+                inc     hl
+                scf
+                rl      c
+bltvm_have:
+                rla
+                jr      nc,bltvm_bit
+                ret
+
+; DE = how many dots of a row are on the screen
+; Registers: AF, DE
+bltvm_width:
+                push    hl
+                ld      de,256
+                ld      a,(SCRMOD)
+                and     6
+                cp      6
+                jr      nz,bltvm_width_x
+                inc     d                       ; SCREEN 6 and 7: 512
+bltvm_width_x:
+                ld      hl,(DX)
+                ld      a,d
+                dec     a
+                and     h
+                ld      h,a                     ; X as the VDP takes it
+                ld      a,(ARG_)
+                and     4                       ; DIX
+                jr      nz,bltvm_width_left
+                ex      de,hl
+                sbc     hl,de
+                dec     hl
+bltvm_width_left:
+                inc     hl                      ; from X to the edge
+                ld      de,(NX)
+                and     a
+                sbc     hl,de
+                jr      nc,bltvm_width_end      ; the whole row fits
+                add     hl,de
+                ex      de,hl
+bltvm_width_end:
+                pop     hl
+                ret
 
 ;-------------------------------------
 ; $0199 BLTMV

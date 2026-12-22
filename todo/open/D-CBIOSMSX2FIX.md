@@ -42,5 +42,7 @@
       ✅ BLTMV (2026-12-22): counts NX x NY dots instead of stopping with the command, and fills the last byte with 0; new
         probe xsubbmv, 26 cases, SAME on all three rows
         ([evidence/AE_xsubbmv_msx2.out](../../evidence/AE_xsubbmv_msx2.out)).
-      BLTVM still writes the first dot to CDUMMY and refuses sizes past the screen; the references do not write CDUMMY.
-        Its odd widths and edges are not measured yet: same probe design.
+      ✅ BLTVM (2026-12-22): goes row by row, so a row past the edge no longer shears the next ones; CDUMMY kept; a refused
+        size leaves the block alone. New probe xsubbvm, 33 cases, SAME on all three rows
+        ([evidence/AE_xsubbvm_msx2.out](../../evidence/AE_xsubbvm_msx2.out)). What xsubblt still counts is scratch A / F
+        and S#2 as the debugger saw it.

@@ -1,0 +1,503 @@
+# command: python3 probes/bios/biosl_run.py probes/bios/spec/xsubbvm.asm --row msx2all
+# describe: cbios-disk-rom-7-53-g4b2da5ae2-dirty
+# machines: Philips_NMS_8250,zerobas_CBIOS_MSX2_EU_DISK,Sony_HB-F900,zerobas_CBIOS_MSX2_JP_DISK,Panasonic_FS-A1WSX,zerobas_CBIOS_MSX2+_JP_DISK
+# roms: basic-reloc.rom=5c0c990b cbios_logo_msx1_basic.rom=01d57821 disk.rom=f6c8c465 sub.rom=562a6dde zerobas-main-eu.rom=ac1accaa
+# decoded by evidence/xsubbvm_decode.py --side ref
+# msx2eu: Philips_NMS_8250 vs zerobas_CBIOS_MSX2_EU_DISK ref
+  0 SCREEN 5 8x4: carry=0 IFF=1 block NX NY stored
+     row 2: 71 36 0f 4c 01 06 1f 9c c9 ee a7 44 55 aa 53 a0 =
+     row 3: 29 ce 07 24 0d 42 4b 78 81 86 9f 1c 8d c2 cb f8 =
+     row 4: e1 66 ff fc 59 be b7 94 39 1e 97 f4 c5 da 43 50 =
+     row 5: 99 fe f7 d4 e5 7a 63 f0 f1 b6 8f cc fd f2 bb a8 =
+  1 SCREEN 5 7x3: carry=0 IFF=1 block NX NY stored
+     row 2: 71 36 0f 4c 01 06 1f 98 c9 ee a7 44 55 aa 53 a0 =
+     row 3: 29 ce 07 24 c0 d4 24 b0 81 86 9f 1c 8d c2 cb f8 =
+     row 4: e1 66 ff fc 78 59 be b8 39 1e 97 f4 c5 da 43 50 =
+     row 5: 99 fe f7 d4 25 ba a3 30 f1 b6 8f cc fd f2 bb a8 =
+  2 SCREEN 6 7x3: carry=0 IFF=1 block NX NY stored
+     row 2: 71 36 01 04 7d 72 3b 28 c9 ee a7 44 55 aa 53 a0 =
+     row 3: 29 ce 87 e4 b5 8a b3 80 81 86 9f 1c 8d c2 cb f8 =
+     row 4: e1 66 c0 d4 ed a2 2b d8 39 1e 97 f4 c5 da 43 50 =
+     row 5: 99 fe f7 d4 25 ba a3 30 f1 b6 8f cc fd f2 bb a8 =
+  3 SCREEN 7 7x3: carry=0 IFF=1 block NX NY stored
+     row 2: 71 36 0f 4c 01 06 1f 98 c9 ee a7 44 55 aa 53 a0 =
+     row 3: 29 ce 07 24 c0 d4 24 b0 81 86 9f 1c 8d c2 cb f8 =
+     row 4: e1 66 ff fc 78 59 be b8 39 1e 97 f4 c5 da 43 50 =
+     row 5: 99 fe f7 d4 25 ba a3 30 f1 b6 8f cc fd f2 bb a8 =
+  4 SCREEN 8 3x3: carry=0 IFF=1 block NX NY stored
+     row 2: 71 36 0f 4c 7d 72 3b 28 01 06 1f 44 55 aa 53 a0 =
+     row 3: 29 ce 07 24 b5 8a b3 80 9c 0d 42 1c 8d c2 cb f8 =
+     row 4: e1 66 ff fc ed a2 2b d8 4b 78 59 f4 c5 da 43 50 =
+     row 5: 99 fe f7 d4 25 ba a3 30 f1 b6 8f cc fd f2 bb a8 =
+  5 SCREEN 6 5x1: carry=0 IFF=1 block NX NY stored
+     row 2: 71 36 01 0c 7d 72 3b 28 c9 ee a7 44 55 aa 53 a0 =
+     row 3: 29 ce 07 24 b5 8a b3 80 81 86 9f 1c 8d c2 cb f8 =
+     row 4: e1 66 ff fc ed a2 2b d8 39 1e 97 f4 c5 da 43 50 =
+     row 5: 99 fe f7 d4 25 ba a3 30 f1 b6 8f cc fd f2 bb a8 =
+  6 SCREEN 5 to X 9, 4x2: carry=0 IFF=1 block NX NY stored
+     row 2: 71 36 0f 4c 70 10 6b 28 c9 ee a7 44 55 aa 53 a0 =
+     row 3: 29 ce 07 24 b1 f9 c3 80 81 86 9f 1c 8d c2 cb f8 =
+     row 4: e1 66 ff fc ed a2 2b d8 39 1e 97 f4 c5 da 43 50 =
+     row 5: 99 fe f7 d4 25 ba a3 30 f1 b6 8f cc fd f2 bb a8 =
+  7 SCREEN 6 to X 9, 5x2: carry=0 IFF=1 block NX NY stored
+     row 2: 71 36 00 4c 7d 72 3b 28 c9 ee a7 44 55 aa 53 a0 =
+     row 3: 29 ce 06 14 b5 8a b3 80 81 86 9f 1c 8d c2 cb f8 =
+     row 4: e1 66 ff fc ed a2 2b d8 39 1e 97 f4 c5 da 43 50 =
+     row 5: 99 fe f7 d4 25 ba a3 30 f1 b6 8f cc fd f2 bb a8 =
+  8 SCREEN 6 to X 11, 8x1: carry=0 IFF=1 block NX NY stored
+     row 2: 71 36 0c 04 19 72 3b 28 c9 ee a7 44 55 aa 53 a0 =
+     row 3: 29 ce 07 24 b5 8a b3 80 81 86 9f 1c 8d c2 cb f8 =
+     row 4: e1 66 ff fc ed a2 2b d8 39 1e 97 f4 c5 da 43 50 =
+     row 5: 99 fe f7 d4 25 ba a3 30 f1 b6 8f cc fd f2 bb a8 =
+  9 SCREEN 5 DIX to X 15, 8x2: carry=0 IFF=1 block NX NY stored
+     row 2: 71 36 0f 4c c9 f1 60 10 c9 ee a7 44 55 aa 53 a0 =
+     row 3: 29 ce 07 24 87 b4 24 d0 81 86 9f 1c 8d c2 cb f8 =
+     row 4: e1 66 ff fc ed a2 2b d8 39 1e 97 f4 c5 da 43 50 =
+     row 5: 99 fe f7 d4 25 ba a3 30 f1 b6 8f cc fd f2 bb a8 =
+  10 SCREEN 5 DIY to Y 5, 4x4: carry=0 IFF=1 block NX NY stored
+     row 2: 71 36 0f 4c 4b 78 3b 28 c9 ee a7 44 55 aa 53 a0 =
+     row 3: 29 ce 07 24 0d 42 b3 80 81 86 9f 1c 8d c2 cb f8 =
+     row 4: e1 66 ff fc 1f 9c 2b d8 39 1e 97 f4 c5 da 43 50 =
+     row 5: 99 fe f7 d4 01 06 a3 30 f1 b6 8f cc fd f2 bb a8 =
+  11 SCREEN 8 DIX DIY to (11,4), 4x3: carry=0 IFF=1 block NX NY stored
+     row 2: 71 36 0f 4c 7d 72 3b 28 94 b7 be 59 55 aa 53 a0 =
+     row 3: 29 ce 07 24 b5 8a b3 80 78 4b 42 0d 8d c2 cb f8 =
+     row 4: e1 66 ff fc ed a2 2b d8 9c 1f 06 01 c5 da 43 50 =
+     row 5: 99 fe f7 d4 25 ba a3 30 f1 b6 8f cc fd f2 bb a8 =
+  12 LOGOP 3: carry=0 IFF=1 block NX NY stored
+     row 2: 71 36 0f 4c 7c 74 24 b4 c9 ee a7 44 55 aa 53 a0 =
+     row 3: 29 ce 07 24 b8 c8 f8 f8 81 86 9f 1c 8d c2 cb f8 =
+     row 4: e1 66 ff fc ed a2 2b d8 39 1e 97 f4 c5 da 43 50 =
+     row 5: 99 fe f7 d4 25 ba a3 30 f1 b6 8f cc fd f2 bb a8 =
+  13 LOGOP 8: carry=0 IFF=1 block NX NY stored
+     row 2: 71 36 0f 4c 71 76 1f 9c c9 ee a7 44 55 aa 53 a0 =
+     row 3: 29 ce 07 24 bd 42 4b 78 81 86 9f 1c 8d c2 cb f8 =
+     row 4: e1 66 ff fc ed a2 2b d8 39 1e 97 f4 c5 da 43 50 =
+     row 5: 99 fe f7 d4 25 ba a3 30 f1 b6 8f cc fd f2 bb a8 =
+  14 LOGOP $13: carry=0 IFF=1 block NX NY stored
+     row 2: 71 36 0f 4c 7c 74 24 b4 c9 ee a7 44 55 aa 53 a0 =
+     row 3: 29 ce 07 24 b8 c8 f8 f8 81 86 9f 1c 8d c2 cb f8 =
+     row 4: e1 66 ff fc ed a2 2b d8 39 1e 97 f4 c5 da 43 50 =
+     row 5: 99 fe f7 d4 25 ba a3 30 f1 b6 8f cc fd f2 bb a8 =
+  15 LOGOP 5: carry=0 IFF=1 block NX NY stored
+     row 2: 71 36 0f 4c 7d 72 3b 28 c9 ee a7 44 55 aa 53 a0 =
+     row 3: 29 ce 07 24 b5 8a b3 80 81 86 9f 1c 8d c2 cb f8 =
+     row 4: e1 66 ff fc ed a2 2b d8 39 1e 97 f4 c5 da 43 50 =
+     row 5: 99 fe f7 d4 25 ba a3 30 f1 b6 8f cc fd f2 bb a8 =
+  16 ARG $43: carry=0 IFF=1 block NX NY stored
+     row 2: ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff   <- not the model's
+     row 3: ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff   <- not the model's
+     row 4: ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff   <- not the model's
+     row 5: ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff   <- not the model's
+  17 ACPAGE 1: carry=0 IFF=1 block NX NY stored
+     row 2: 71 36 0f 4c 01 06 1f 9c c9 ee a7 44 55 aa 53 a0 =
+     row 3: 29 ce 07 24 0d 42 4b 78 81 86 9f 1c 8d c2 cb f8 =
+     row 4: e1 66 ff fc ed a2 2b d8 39 1e 97 f4 c5 da 43 50 =
+     row 5: 99 fe f7 d4 25 ba a3 30 f1 b6 8f cc fd f2 bb a8 =
+  18 SCREEN 5 a dot: carry=0 IFF=1 block NX NY stored
+     row 2: 71 36 0f 4c 0d 72 3b 28 c9 ee a7 44 55 aa 53 a0 =
+     row 3: 29 ce 07 24 b5 8a b3 80 81 86 9f 1c 8d c2 cb f8 =
+     row 4: e1 66 ff fc ed a2 2b d8 39 1e 97 f4 c5 da 43 50 =
+     row 5: 99 fe f7 d4 25 ba a3 30 f1 b6 8f cc fd f2 bb a8 =
+  19 SCREEN 8 a dot: carry=0 IFF=1 block NX NY stored
+     row 2: 71 36 0f 4c 7d 72 3b 28 01 ee a7 44 55 aa 53 a0 =
+     row 3: 29 ce 07 24 b5 8a b3 80 81 86 9f 1c 8d c2 cb f8 =
+     row 4: e1 66 ff fc ed a2 2b d8 39 1e 97 f4 c5 da 43 50 =
+     row 5: 99 fe f7 d4 25 ba a3 30 f1 b6 8f cc fd f2 bb a8 =
+  20 SCREEN 5 to X 250, 16x2: carry=0 IFF=1 block NX NY stored
+     row 2: 44 44 44 44 44 44 44 44 d1 16 6f 2c dd 01 06 1f =
+     row 3: 44 44 44 44 44 44 44 44 89 ae 67 04 15 59 be b7 =
+     row 4: 44 44 44 44 44 44 44 44 41 46 5f dc 4d 82 8b b8 =
+     row 5: 44 44 44 44 44 44 44 44 f9 de 57 b4 85 9a 03 10 =
+  21 SCREEN 8 to X 250, 16x2: carry=0 IFF=1 block NX NY stored
+     row 2: 04 04 04 04 04 04 04 04 d1 16 01 06 1f 9c 0d 42 =
+     row 3: 04 04 04 04 04 04 04 04 89 ae b1 76 4f 8c bd b2 =
+     row 4: 04 04 04 04 04 04 04 04 41 46 5f dc 4d 82 8b b8 =
+     row 5: 04 04 04 04 04 04 04 04 f9 de 57 b4 85 9a 03 10 =
+  22 SCREEN 5 DIX to X 3, 8x2: carry=0 IFF=1 block NX NY stored
+     row 2: 60 10 0f 4c 7d 72 3b 28 c9 ee a7 44 55 aa 53 a0 =
+     row 3: 24 d0 07 24 b5 8a b3 80 81 86 9f 1c 8d c2 cb f8 =
+     row 4: e1 66 ff fc ed a2 2b d8 39 1e 97 f4 c5 da 43 50 =
+     row 5: 99 fe f7 d4 25 ba a3 30 f1 b6 8f cc fd f2 bb a8 =
+  23 SCREEN 5 to Y 210, 4x4: carry=0 IFF=1 block NX NY stored
+     row 210: f1 b6 8f cc 01 06 bb a8 49 6e 27 c4 d5 2a d3 20 =
+     row 211: a9 4e 87 a4 1f 9c 33 00 01 06 1f 9c 0d 42 4b 78 =
+     row 212: 61 e6 7f 7c 0d 42 ab 58 b9 9e 17 74 45 5a c3 d0 =
+     row 213: 19 7e 77 54 4b 78 23 b0 71 36 0f 4c 7d 72 3b 28 =
+  24 SCREEN 5 DIY to Y 1, 4x4: carry=0 IFF=1 block NX NY stored
+     row 0: 01 06 1f 9c 1f 9c 4b 78 59 be b7 94 e5 7a 63 f0 =
+     row 1: b9 9e 17 74 01 06 c3 d0 11 56 af 6c 1d 92 db 48 =
+     row 2: 71 36 0f 4c 7d 72 3b 28 c9 ee a7 44 55 aa 53 a0 =
+     row 3: 29 ce 07 24 b5 8a b3 80 81 86 9f 1c 8d c2 cb f8 =
+  25 NX 257: carry=1 IFF=1 block kept
+     row 2: 71 36 0f 4c 7d 72 3b 28 c9 ee a7 44 55 aa 53 a0 =
+     row 3: 29 ce 07 24 b5 8a b3 80 81 86 9f 1c 8d c2 cb f8 =
+     row 4: e1 66 ff fc ed a2 2b d8 39 1e 97 f4 c5 da 43 50 =
+     row 5: 99 fe f7 d4 25 ba a3 30 f1 b6 8f cc fd f2 bb a8 =
+  26 NX 256: carry=0 IFF=1 block NX NY stored
+     row 2: d1 16 6f 2c dd 52 9b 08 29 ce 07 24 b5 8a b3 80 =
+     row 3: 51 96 ef ac 5d d2 1b 88 a9 4e 87 a4 35 0a 33 00 =
+     row 4: 44 44 44 44 44 44 44 44 41 46 5f dc 4d 82 8b b8 =
+     row 5: 44 44 44 44 44 44 44 44 f9 de 57 b4 85 9a 03 10 =
+  27 NX 0: carry=1 IFF=1 block kept
+     row 2: 71 36 0f 4c 7d 72 3b 28 c9 ee a7 44 55 aa 53 a0 =
+     row 3: 29 ce 07 24 b5 8a b3 80 81 86 9f 1c 8d c2 cb f8 =
+     row 4: e1 66 ff fc ed a2 2b d8 39 1e 97 f4 c5 da 43 50 =
+     row 5: 99 fe f7 d4 25 ba a3 30 f1 b6 8f cc fd f2 bb a8 =
+  28 NY 0: carry=1 IFF=1 block kept
+     row 2: 71 36 0f 4c 7d 72 3b 28 c9 ee a7 44 55 aa 53 a0 =
+     row 3: 29 ce 07 24 b5 8a b3 80 81 86 9f 1c 8d c2 cb f8 =
+     row 4: e1 66 ff fc ed a2 2b d8 39 1e 97 f4 c5 da 43 50 =
+     row 5: 99 fe f7 d4 25 ba a3 30 f1 b6 8f cc fd f2 bb a8 =
+  29 NX 300: carry=1 IFF=1 block kept
+     row 2: 71 36 0f 4c 7d 72 3b 28 c9 ee a7 44 55 aa 53 a0 =
+     row 3: 29 ce 07 24 b5 8a b3 80 81 86 9f 1c 8d c2 cb f8 =
+     row 4: e1 66 ff fc ed a2 2b d8 39 1e 97 f4 c5 da 43 50 =
+     row 5: 99 fe f7 d4 25 ba a3 30 f1 b6 8f cc fd f2 bb a8 =
+  30 NY 213: carry=1 IFF=1 block kept
+     row 210: f1 b6 8f cc fd f2 bb a8 49 6e 27 c4 d5 2a d3 20 =
+     row 211: a9 4e 87 a4 35 0a 33 00 01 06 1f 9c 0d 42 4b 78 =
+     row 212: 61 e6 7f 7c 6d 22 ab 58 b9 9e 17 74 45 5a c3 d0 =
+     row 213: 19 7e 77 54 a5 3a 23 b0 71 36 0f 4c 7d 72 3b 28 =
+  31 NY 212: carry=0 IFF=1 block NX NY stored
+     row 210: f1 b6 8f cc 8f f2 bb a8 49 6e 27 c4 d5 2a d3 20 =
+     row 211: a9 4e 87 a4 cc 0a 33 00 01 06 1f 9c 0d 42 4b 78 =
+     row 212: 61 e6 7f 7c 6d 22 ab 58 b9 9e 17 74 45 5a c3 d0 =
+     row 213: 19 7e 77 54 a5 3a 23 b0 71 36 0f 4c 7d 72 3b 28 =
+  32 SCREEN 6 NX 513: carry=1 IFF=1 block kept
+     row 2: 71 36 0f 4c 7d 72 3b 28 c9 ee a7 44 55 aa 53 a0 =
+     row 3: 29 ce 07 24 b5 8a b3 80 81 86 9f 1c 8d c2 cb f8 =
+     row 4: e1 66 ff fc ed a2 2b d8 39 1e 97 f4 c5 da 43 50 =
+     row 5: 99 fe f7 d4 25 ba a3 30 f1 b6 8f cc fd f2 bb a8 =
+# msx2jp: Sony_HB-F900 vs zerobas_CBIOS_MSX2_JP_DISK ref
+  0 SCREEN 5 8x4: carry=0 IFF=1 block NX NY stored
+     row 2: 71 36 0f 4c 01 06 1f 9c c9 ee a7 44 55 aa 53 a0 =
+     row 3: 29 ce 07 24 0d 42 4b 78 81 86 9f 1c 8d c2 cb f8 =
+     row 4: e1 66 ff fc 59 be b7 94 39 1e 97 f4 c5 da 43 50 =
+     row 5: 99 fe f7 d4 e5 7a 63 f0 f1 b6 8f cc fd f2 bb a8 =
+  1 SCREEN 5 7x3: carry=0 IFF=1 block NX NY stored
+     row 2: 71 36 0f 4c 01 06 1f 98 c9 ee a7 44 55 aa 53 a0 =
+     row 3: 29 ce 07 24 c0 d4 24 b0 81 86 9f 1c 8d c2 cb f8 =
+     row 4: e1 66 ff fc 78 59 be b8 39 1e 97 f4 c5 da 43 50 =
+     row 5: 99 fe f7 d4 25 ba a3 30 f1 b6 8f cc fd f2 bb a8 =
+  2 SCREEN 6 7x3: carry=0 IFF=1 block NX NY stored
+     row 2: 71 36 01 04 7d 72 3b 28 c9 ee a7 44 55 aa 53 a0 =
+     row 3: 29 ce 87 e4 b5 8a b3 80 81 86 9f 1c 8d c2 cb f8 =
+     row 4: e1 66 c0 d4 ed a2 2b d8 39 1e 97 f4 c5 da 43 50 =
+     row 5: 99 fe f7 d4 25 ba a3 30 f1 b6 8f cc fd f2 bb a8 =
+  3 SCREEN 7 7x3: carry=0 IFF=1 block NX NY stored
+     row 2: 71 36 0f 4c 01 06 1f 98 c9 ee a7 44 55 aa 53 a0 =
+     row 3: 29 ce 07 24 c0 d4 24 b0 81 86 9f 1c 8d c2 cb f8 =
+     row 4: e1 66 ff fc 78 59 be b8 39 1e 97 f4 c5 da 43 50 =
+     row 5: 99 fe f7 d4 25 ba a3 30 f1 b6 8f cc fd f2 bb a8 =
+  4 SCREEN 8 3x3: carry=0 IFF=1 block NX NY stored
+     row 2: 71 36 0f 4c 7d 72 3b 28 01 06 1f 44 55 aa 53 a0 =
+     row 3: 29 ce 07 24 b5 8a b3 80 9c 0d 42 1c 8d c2 cb f8 =
+     row 4: e1 66 ff fc ed a2 2b d8 4b 78 59 f4 c5 da 43 50 =
+     row 5: 99 fe f7 d4 25 ba a3 30 f1 b6 8f cc fd f2 bb a8 =
+  5 SCREEN 6 5x1: carry=0 IFF=1 block NX NY stored
+     row 2: 71 36 01 0c 7d 72 3b 28 c9 ee a7 44 55 aa 53 a0 =
+     row 3: 29 ce 07 24 b5 8a b3 80 81 86 9f 1c 8d c2 cb f8 =
+     row 4: e1 66 ff fc ed a2 2b d8 39 1e 97 f4 c5 da 43 50 =
+     row 5: 99 fe f7 d4 25 ba a3 30 f1 b6 8f cc fd f2 bb a8 =
+  6 SCREEN 5 to X 9, 4x2: carry=0 IFF=1 block NX NY stored
+     row 2: 71 36 0f 4c 70 10 6b 28 c9 ee a7 44 55 aa 53 a0 =
+     row 3: 29 ce 07 24 b1 f9 c3 80 81 86 9f 1c 8d c2 cb f8 =
+     row 4: e1 66 ff fc ed a2 2b d8 39 1e 97 f4 c5 da 43 50 =
+     row 5: 99 fe f7 d4 25 ba a3 30 f1 b6 8f cc fd f2 bb a8 =
+  7 SCREEN 6 to X 9, 5x2: carry=0 IFF=1 block NX NY stored
+     row 2: 71 36 00 4c 7d 72 3b 28 c9 ee a7 44 55 aa 53 a0 =
+     row 3: 29 ce 06 14 b5 8a b3 80 81 86 9f 1c 8d c2 cb f8 =
+     row 4: e1 66 ff fc ed a2 2b d8 39 1e 97 f4 c5 da 43 50 =
+     row 5: 99 fe f7 d4 25 ba a3 30 f1 b6 8f cc fd f2 bb a8 =
+  8 SCREEN 6 to X 11, 8x1: carry=0 IFF=1 block NX NY stored
+     row 2: 71 36 0c 04 19 72 3b 28 c9 ee a7 44 55 aa 53 a0 =
+     row 3: 29 ce 07 24 b5 8a b3 80 81 86 9f 1c 8d c2 cb f8 =
+     row 4: e1 66 ff fc ed a2 2b d8 39 1e 97 f4 c5 da 43 50 =
+     row 5: 99 fe f7 d4 25 ba a3 30 f1 b6 8f cc fd f2 bb a8 =
+  9 SCREEN 5 DIX to X 15, 8x2: carry=0 IFF=1 block NX NY stored
+     row 2: 71 36 0f 4c c9 f1 60 10 c9 ee a7 44 55 aa 53 a0 =
+     row 3: 29 ce 07 24 87 b4 24 d0 81 86 9f 1c 8d c2 cb f8 =
+     row 4: e1 66 ff fc ed a2 2b d8 39 1e 97 f4 c5 da 43 50 =
+     row 5: 99 fe f7 d4 25 ba a3 30 f1 b6 8f cc fd f2 bb a8 =
+  10 SCREEN 5 DIY to Y 5, 4x4: carry=0 IFF=1 block NX NY stored
+     row 2: 71 36 0f 4c 4b 78 3b 28 c9 ee a7 44 55 aa 53 a0 =
+     row 3: 29 ce 07 24 0d 42 b3 80 81 86 9f 1c 8d c2 cb f8 =
+     row 4: e1 66 ff fc 1f 9c 2b d8 39 1e 97 f4 c5 da 43 50 =
+     row 5: 99 fe f7 d4 01 06 a3 30 f1 b6 8f cc fd f2 bb a8 =
+  11 SCREEN 8 DIX DIY to (11,4), 4x3: carry=0 IFF=1 block NX NY stored
+     row 2: 71 36 0f 4c 7d 72 3b 28 94 b7 be 59 55 aa 53 a0 =
+     row 3: 29 ce 07 24 b5 8a b3 80 78 4b 42 0d 8d c2 cb f8 =
+     row 4: e1 66 ff fc ed a2 2b d8 9c 1f 06 01 c5 da 43 50 =
+     row 5: 99 fe f7 d4 25 ba a3 30 f1 b6 8f cc fd f2 bb a8 =
+  12 LOGOP 3: carry=0 IFF=1 block NX NY stored
+     row 2: 71 36 0f 4c 7c 74 24 b4 c9 ee a7 44 55 aa 53 a0 =
+     row 3: 29 ce 07 24 b8 c8 f8 f8 81 86 9f 1c 8d c2 cb f8 =
+     row 4: e1 66 ff fc ed a2 2b d8 39 1e 97 f4 c5 da 43 50 =
+     row 5: 99 fe f7 d4 25 ba a3 30 f1 b6 8f cc fd f2 bb a8 =
+  13 LOGOP 8: carry=0 IFF=1 block NX NY stored
+     row 2: 71 36 0f 4c 71 76 1f 9c c9 ee a7 44 55 aa 53 a0 =
+     row 3: 29 ce 07 24 bd 42 4b 78 81 86 9f 1c 8d c2 cb f8 =
+     row 4: e1 66 ff fc ed a2 2b d8 39 1e 97 f4 c5 da 43 50 =
+     row 5: 99 fe f7 d4 25 ba a3 30 f1 b6 8f cc fd f2 bb a8 =
+  14 LOGOP $13: carry=0 IFF=1 block NX NY stored
+     row 2: 71 36 0f 4c 7c 74 24 b4 c9 ee a7 44 55 aa 53 a0 =
+     row 3: 29 ce 07 24 b8 c8 f8 f8 81 86 9f 1c 8d c2 cb f8 =
+     row 4: e1 66 ff fc ed a2 2b d8 39 1e 97 f4 c5 da 43 50 =
+     row 5: 99 fe f7 d4 25 ba a3 30 f1 b6 8f cc fd f2 bb a8 =
+  15 LOGOP 5: carry=0 IFF=1 block NX NY stored
+     row 2: 71 36 0f 4c 7d 72 3b 28 c9 ee a7 44 55 aa 53 a0 =
+     row 3: 29 ce 07 24 b5 8a b3 80 81 86 9f 1c 8d c2 cb f8 =
+     row 4: e1 66 ff fc ed a2 2b d8 39 1e 97 f4 c5 da 43 50 =
+     row 5: 99 fe f7 d4 25 ba a3 30 f1 b6 8f cc fd f2 bb a8 =
+  16 ARG $43: carry=0 IFF=1 block NX NY stored
+     row 2: ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff   <- not the model's
+     row 3: ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff   <- not the model's
+     row 4: ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff   <- not the model's
+     row 5: ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff   <- not the model's
+  17 ACPAGE 1: carry=0 IFF=1 block NX NY stored
+     row 2: 71 36 0f 4c 01 06 1f 9c c9 ee a7 44 55 aa 53 a0 =
+     row 3: 29 ce 07 24 0d 42 4b 78 81 86 9f 1c 8d c2 cb f8 =
+     row 4: e1 66 ff fc ed a2 2b d8 39 1e 97 f4 c5 da 43 50 =
+     row 5: 99 fe f7 d4 25 ba a3 30 f1 b6 8f cc fd f2 bb a8 =
+  18 SCREEN 5 a dot: carry=0 IFF=1 block NX NY stored
+     row 2: 71 36 0f 4c 0d 72 3b 28 c9 ee a7 44 55 aa 53 a0 =
+     row 3: 29 ce 07 24 b5 8a b3 80 81 86 9f 1c 8d c2 cb f8 =
+     row 4: e1 66 ff fc ed a2 2b d8 39 1e 97 f4 c5 da 43 50 =
+     row 5: 99 fe f7 d4 25 ba a3 30 f1 b6 8f cc fd f2 bb a8 =
+  19 SCREEN 8 a dot: carry=0 IFF=1 block NX NY stored
+     row 2: 71 36 0f 4c 7d 72 3b 28 01 ee a7 44 55 aa 53 a0 =
+     row 3: 29 ce 07 24 b5 8a b3 80 81 86 9f 1c 8d c2 cb f8 =
+     row 4: e1 66 ff fc ed a2 2b d8 39 1e 97 f4 c5 da 43 50 =
+     row 5: 99 fe f7 d4 25 ba a3 30 f1 b6 8f cc fd f2 bb a8 =
+  20 SCREEN 5 to X 250, 16x2: carry=0 IFF=1 block NX NY stored
+     row 2: 44 44 44 44 44 44 44 44 d1 16 6f 2c dd 01 06 1f =
+     row 3: 44 44 44 44 44 44 44 44 89 ae 67 04 15 59 be b7 =
+     row 4: 44 44 44 44 44 44 44 44 41 46 5f dc 4d 82 8b b8 =
+     row 5: 44 44 44 44 44 44 44 44 f9 de 57 b4 85 9a 03 10 =
+  21 SCREEN 8 to X 250, 16x2: carry=0 IFF=1 block NX NY stored
+     row 2: 04 04 04 04 04 04 04 04 d1 16 01 06 1f 9c 0d 42 =
+     row 3: 04 04 04 04 04 04 04 04 89 ae b1 76 4f 8c bd b2 =
+     row 4: 04 04 04 04 04 04 04 04 41 46 5f dc 4d 82 8b b8 =
+     row 5: 04 04 04 04 04 04 04 04 f9 de 57 b4 85 9a 03 10 =
+  22 SCREEN 5 DIX to X 3, 8x2: carry=0 IFF=1 block NX NY stored
+     row 2: 60 10 0f 4c 7d 72 3b 28 c9 ee a7 44 55 aa 53 a0 =
+     row 3: 24 d0 07 24 b5 8a b3 80 81 86 9f 1c 8d c2 cb f8 =
+     row 4: e1 66 ff fc ed a2 2b d8 39 1e 97 f4 c5 da 43 50 =
+     row 5: 99 fe f7 d4 25 ba a3 30 f1 b6 8f cc fd f2 bb a8 =
+  23 SCREEN 5 to Y 210, 4x4: carry=0 IFF=1 block NX NY stored
+     row 210: f1 b6 8f cc 01 06 bb a8 49 6e 27 c4 d5 2a d3 20 =
+     row 211: a9 4e 87 a4 1f 9c 33 00 01 06 1f 9c 0d 42 4b 78 =
+     row 212: 61 e6 7f 7c 0d 42 ab 58 b9 9e 17 74 45 5a c3 d0 =
+     row 213: 19 7e 77 54 4b 78 23 b0 71 36 0f 4c 7d 72 3b 28 =
+  24 SCREEN 5 DIY to Y 1, 4x4: carry=0 IFF=1 block NX NY stored
+     row 0: 01 06 1f 9c 1f 9c 4b 78 59 be b7 94 e5 7a 63 f0 =
+     row 1: b9 9e 17 74 01 06 c3 d0 11 56 af 6c 1d 92 db 48 =
+     row 2: 71 36 0f 4c 7d 72 3b 28 c9 ee a7 44 55 aa 53 a0 =
+     row 3: 29 ce 07 24 b5 8a b3 80 81 86 9f 1c 8d c2 cb f8 =
+  25 NX 257: carry=1 IFF=1 block kept
+     row 2: 71 36 0f 4c 7d 72 3b 28 c9 ee a7 44 55 aa 53 a0 =
+     row 3: 29 ce 07 24 b5 8a b3 80 81 86 9f 1c 8d c2 cb f8 =
+     row 4: e1 66 ff fc ed a2 2b d8 39 1e 97 f4 c5 da 43 50 =
+     row 5: 99 fe f7 d4 25 ba a3 30 f1 b6 8f cc fd f2 bb a8 =
+  26 NX 256: carry=0 IFF=1 block NX NY stored
+     row 2: d1 16 6f 2c dd 52 9b 08 29 ce 07 24 b5 8a b3 80 =
+     row 3: 51 96 ef ac 5d d2 1b 88 a9 4e 87 a4 35 0a 33 00 =
+     row 4: 44 44 44 44 44 44 44 44 41 46 5f dc 4d 82 8b b8 =
+     row 5: 44 44 44 44 44 44 44 44 f9 de 57 b4 85 9a 03 10 =
+  27 NX 0: carry=1 IFF=1 block kept
+     row 2: 71 36 0f 4c 7d 72 3b 28 c9 ee a7 44 55 aa 53 a0 =
+     row 3: 29 ce 07 24 b5 8a b3 80 81 86 9f 1c 8d c2 cb f8 =
+     row 4: e1 66 ff fc ed a2 2b d8 39 1e 97 f4 c5 da 43 50 =
+     row 5: 99 fe f7 d4 25 ba a3 30 f1 b6 8f cc fd f2 bb a8 =
+  28 NY 0: carry=1 IFF=1 block kept
+     row 2: 71 36 0f 4c 7d 72 3b 28 c9 ee a7 44 55 aa 53 a0 =
+     row 3: 29 ce 07 24 b5 8a b3 80 81 86 9f 1c 8d c2 cb f8 =
+     row 4: e1 66 ff fc ed a2 2b d8 39 1e 97 f4 c5 da 43 50 =
+     row 5: 99 fe f7 d4 25 ba a3 30 f1 b6 8f cc fd f2 bb a8 =
+  29 NX 300: carry=1 IFF=1 block kept
+     row 2: 71 36 0f 4c 7d 72 3b 28 c9 ee a7 44 55 aa 53 a0 =
+     row 3: 29 ce 07 24 b5 8a b3 80 81 86 9f 1c 8d c2 cb f8 =
+     row 4: e1 66 ff fc ed a2 2b d8 39 1e 97 f4 c5 da 43 50 =
+     row 5: 99 fe f7 d4 25 ba a3 30 f1 b6 8f cc fd f2 bb a8 =
+  30 NY 213: carry=1 IFF=1 block kept
+     row 210: f1 b6 8f cc fd f2 bb a8 49 6e 27 c4 d5 2a d3 20 =
+     row 211: a9 4e 87 a4 35 0a 33 00 01 06 1f 9c 0d 42 4b 78 =
+     row 212: 61 e6 7f 7c 6d 22 ab 58 b9 9e 17 74 45 5a c3 d0 =
+     row 213: 19 7e 77 54 a5 3a 23 b0 71 36 0f 4c 7d 72 3b 28 =
+  31 NY 212: carry=0 IFF=1 block NX NY stored
+     row 210: f1 b6 8f cc 8f f2 bb a8 49 6e 27 c4 d5 2a d3 20 =
+     row 211: a9 4e 87 a4 cc 0a 33 00 01 06 1f 9c 0d 42 4b 78 =
+     row 212: 61 e6 7f 7c 6d 22 ab 58 b9 9e 17 74 45 5a c3 d0 =
+     row 213: 19 7e 77 54 a5 3a 23 b0 71 36 0f 4c 7d 72 3b 28 =
+  32 SCREEN 6 NX 513: carry=1 IFF=1 block kept
+     row 2: 71 36 0f 4c 7d 72 3b 28 c9 ee a7 44 55 aa 53 a0 =
+     row 3: 29 ce 07 24 b5 8a b3 80 81 86 9f 1c 8d c2 cb f8 =
+     row 4: e1 66 ff fc ed a2 2b d8 39 1e 97 f4 c5 da 43 50 =
+     row 5: 99 fe f7 d4 25 ba a3 30 f1 b6 8f cc fd f2 bb a8 =
+# msx2p: Panasonic_FS-A1WSX vs zerobas_CBIOS_MSX2+_JP_DISK ref
+  0 SCREEN 5 8x4: carry=0 IFF=1 block NX NY stored
+     row 2: 71 36 0f 4c 01 06 1f 9c c9 ee a7 44 55 aa 53 a0 =
+     row 3: 29 ce 07 24 0d 42 4b 78 81 86 9f 1c 8d c2 cb f8 =
+     row 4: e1 66 ff fc 59 be b7 94 39 1e 97 f4 c5 da 43 50 =
+     row 5: 99 fe f7 d4 e5 7a 63 f0 f1 b6 8f cc fd f2 bb a8 =
+  1 SCREEN 5 7x3: carry=0 IFF=1 block NX NY stored
+     row 2: 71 36 0f 4c 01 06 1f 98 c9 ee a7 44 55 aa 53 a0 =
+     row 3: 29 ce 07 24 c0 d4 24 b0 81 86 9f 1c 8d c2 cb f8 =
+     row 4: e1 66 ff fc 78 59 be b8 39 1e 97 f4 c5 da 43 50 =
+     row 5: 99 fe f7 d4 25 ba a3 30 f1 b6 8f cc fd f2 bb a8 =
+  2 SCREEN 6 7x3: carry=0 IFF=1 block NX NY stored
+     row 2: 71 36 01 04 7d 72 3b 28 c9 ee a7 44 55 aa 53 a0 =
+     row 3: 29 ce 87 e4 b5 8a b3 80 81 86 9f 1c 8d c2 cb f8 =
+     row 4: e1 66 c0 d4 ed a2 2b d8 39 1e 97 f4 c5 da 43 50 =
+     row 5: 99 fe f7 d4 25 ba a3 30 f1 b6 8f cc fd f2 bb a8 =
+  3 SCREEN 7 7x3: carry=0 IFF=1 block NX NY stored
+     row 2: 71 36 0f 4c 01 06 1f 98 c9 ee a7 44 55 aa 53 a0 =
+     row 3: 29 ce 07 24 c0 d4 24 b0 81 86 9f 1c 8d c2 cb f8 =
+     row 4: e1 66 ff fc 78 59 be b8 39 1e 97 f4 c5 da 43 50 =
+     row 5: 99 fe f7 d4 25 ba a3 30 f1 b6 8f cc fd f2 bb a8 =
+  4 SCREEN 8 3x3: carry=0 IFF=1 block NX NY stored
+     row 2: 71 36 0f 4c 7d 72 3b 28 01 06 1f 44 55 aa 53 a0 =
+     row 3: 29 ce 07 24 b5 8a b3 80 9c 0d 42 1c 8d c2 cb f8 =
+     row 4: e1 66 ff fc ed a2 2b d8 4b 78 59 f4 c5 da 43 50 =
+     row 5: 99 fe f7 d4 25 ba a3 30 f1 b6 8f cc fd f2 bb a8 =
+  5 SCREEN 6 5x1: carry=0 IFF=1 block NX NY stored
+     row 2: 71 36 01 0c 7d 72 3b 28 c9 ee a7 44 55 aa 53 a0 =
+     row 3: 29 ce 07 24 b5 8a b3 80 81 86 9f 1c 8d c2 cb f8 =
+     row 4: e1 66 ff fc ed a2 2b d8 39 1e 97 f4 c5 da 43 50 =
+     row 5: 99 fe f7 d4 25 ba a3 30 f1 b6 8f cc fd f2 bb a8 =
+  6 SCREEN 5 to X 9, 4x2: carry=0 IFF=1 block NX NY stored
+     row 2: 71 36 0f 4c 70 10 6b 28 c9 ee a7 44 55 aa 53 a0 =
+     row 3: 29 ce 07 24 b1 f9 c3 80 81 86 9f 1c 8d c2 cb f8 =
+     row 4: e1 66 ff fc ed a2 2b d8 39 1e 97 f4 c5 da 43 50 =
+     row 5: 99 fe f7 d4 25 ba a3 30 f1 b6 8f cc fd f2 bb a8 =
+  7 SCREEN 6 to X 9, 5x2: carry=0 IFF=1 block NX NY stored
+     row 2: 71 36 00 4c 7d 72 3b 28 c9 ee a7 44 55 aa 53 a0 =
+     row 3: 29 ce 06 14 b5 8a b3 80 81 86 9f 1c 8d c2 cb f8 =
+     row 4: e1 66 ff fc ed a2 2b d8 39 1e 97 f4 c5 da 43 50 =
+     row 5: 99 fe f7 d4 25 ba a3 30 f1 b6 8f cc fd f2 bb a8 =
+  8 SCREEN 6 to X 11, 8x1: carry=0 IFF=1 block NX NY stored
+     row 2: 71 36 0c 04 19 72 3b 28 c9 ee a7 44 55 aa 53 a0 =
+     row 3: 29 ce 07 24 b5 8a b3 80 81 86 9f 1c 8d c2 cb f8 =
+     row 4: e1 66 ff fc ed a2 2b d8 39 1e 97 f4 c5 da 43 50 =
+     row 5: 99 fe f7 d4 25 ba a3 30 f1 b6 8f cc fd f2 bb a8 =
+  9 SCREEN 5 DIX to X 15, 8x2: carry=0 IFF=1 block NX NY stored
+     row 2: 71 36 0f 4c c9 f1 60 10 c9 ee a7 44 55 aa 53 a0 =
+     row 3: 29 ce 07 24 87 b4 24 d0 81 86 9f 1c 8d c2 cb f8 =
+     row 4: e1 66 ff fc ed a2 2b d8 39 1e 97 f4 c5 da 43 50 =
+     row 5: 99 fe f7 d4 25 ba a3 30 f1 b6 8f cc fd f2 bb a8 =
+  10 SCREEN 5 DIY to Y 5, 4x4: carry=0 IFF=1 block NX NY stored
+     row 2: 71 36 0f 4c 4b 78 3b 28 c9 ee a7 44 55 aa 53 a0 =
+     row 3: 29 ce 07 24 0d 42 b3 80 81 86 9f 1c 8d c2 cb f8 =
+     row 4: e1 66 ff fc 1f 9c 2b d8 39 1e 97 f4 c5 da 43 50 =
+     row 5: 99 fe f7 d4 01 06 a3 30 f1 b6 8f cc fd f2 bb a8 =
+  11 SCREEN 8 DIX DIY to (11,4), 4x3: carry=0 IFF=1 block NX NY stored
+     row 2: 71 36 0f 4c 7d 72 3b 28 94 b7 be 59 55 aa 53 a0 =
+     row 3: 29 ce 07 24 b5 8a b3 80 78 4b 42 0d 8d c2 cb f8 =
+     row 4: e1 66 ff fc ed a2 2b d8 9c 1f 06 01 c5 da 43 50 =
+     row 5: 99 fe f7 d4 25 ba a3 30 f1 b6 8f cc fd f2 bb a8 =
+  12 LOGOP 3: carry=0 IFF=1 block NX NY stored
+     row 2: 71 36 0f 4c 7c 74 24 b4 c9 ee a7 44 55 aa 53 a0 =
+     row 3: 29 ce 07 24 b8 c8 f8 f8 81 86 9f 1c 8d c2 cb f8 =
+     row 4: e1 66 ff fc ed a2 2b d8 39 1e 97 f4 c5 da 43 50 =
+     row 5: 99 fe f7 d4 25 ba a3 30 f1 b6 8f cc fd f2 bb a8 =
+  13 LOGOP 8: carry=0 IFF=1 block NX NY stored
+     row 2: 71 36 0f 4c 71 76 1f 9c c9 ee a7 44 55 aa 53 a0 =
+     row 3: 29 ce 07 24 bd 42 4b 78 81 86 9f 1c 8d c2 cb f8 =
+     row 4: e1 66 ff fc ed a2 2b d8 39 1e 97 f4 c5 da 43 50 =
+     row 5: 99 fe f7 d4 25 ba a3 30 f1 b6 8f cc fd f2 bb a8 =
+  14 LOGOP $13: carry=0 IFF=1 block NX NY stored
+     row 2: 71 36 0f 4c 7c 74 24 b4 c9 ee a7 44 55 aa 53 a0 =
+     row 3: 29 ce 07 24 b8 c8 f8 f8 81 86 9f 1c 8d c2 cb f8 =
+     row 4: e1 66 ff fc ed a2 2b d8 39 1e 97 f4 c5 da 43 50 =
+     row 5: 99 fe f7 d4 25 ba a3 30 f1 b6 8f cc fd f2 bb a8 =
+  15 LOGOP 5: carry=0 IFF=1 block NX NY stored
+     row 2: 71 36 0f 4c 7d 72 3b 28 c9 ee a7 44 55 aa 53 a0 =
+     row 3: 29 ce 07 24 b5 8a b3 80 81 86 9f 1c 8d c2 cb f8 =
+     row 4: e1 66 ff fc ed a2 2b d8 39 1e 97 f4 c5 da 43 50 =
+     row 5: 99 fe f7 d4 25 ba a3 30 f1 b6 8f cc fd f2 bb a8 =
+  16 ARG $43: carry=0 IFF=1 block NX NY stored
+     row 2: ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff   <- not the model's
+     row 3: ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff   <- not the model's
+     row 4: ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff   <- not the model's
+     row 5: ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff   <- not the model's
+  17 ACPAGE 1: carry=0 IFF=1 block NX NY stored
+     row 2: 71 36 0f 4c 01 06 1f 9c c9 ee a7 44 55 aa 53 a0 =
+     row 3: 29 ce 07 24 0d 42 4b 78 81 86 9f 1c 8d c2 cb f8 =
+     row 4: e1 66 ff fc ed a2 2b d8 39 1e 97 f4 c5 da 43 50 =
+     row 5: 99 fe f7 d4 25 ba a3 30 f1 b6 8f cc fd f2 bb a8 =
+  18 SCREEN 5 a dot: carry=0 IFF=1 block NX NY stored
+     row 2: 71 36 0f 4c 0d 72 3b 28 c9 ee a7 44 55 aa 53 a0 =
+     row 3: 29 ce 07 24 b5 8a b3 80 81 86 9f 1c 8d c2 cb f8 =
+     row 4: e1 66 ff fc ed a2 2b d8 39 1e 97 f4 c5 da 43 50 =
+     row 5: 99 fe f7 d4 25 ba a3 30 f1 b6 8f cc fd f2 bb a8 =
+  19 SCREEN 8 a dot: carry=0 IFF=1 block NX NY stored
+     row 2: 71 36 0f 4c 7d 72 3b 28 01 ee a7 44 55 aa 53 a0 =
+     row 3: 29 ce 07 24 b5 8a b3 80 81 86 9f 1c 8d c2 cb f8 =
+     row 4: e1 66 ff fc ed a2 2b d8 39 1e 97 f4 c5 da 43 50 =
+     row 5: 99 fe f7 d4 25 ba a3 30 f1 b6 8f cc fd f2 bb a8 =
+  20 SCREEN 5 to X 250, 16x2: carry=0 IFF=1 block NX NY stored
+     row 2: 44 44 44 44 44 44 44 44 d1 16 6f 2c dd 01 06 1f =
+     row 3: 44 44 44 44 44 44 44 44 89 ae 67 04 15 59 be b7 =
+     row 4: 44 44 44 44 44 44 44 44 41 46 5f dc 4d 82 8b b8 =
+     row 5: 44 44 44 44 44 44 44 44 f9 de 57 b4 85 9a 03 10 =
+  21 SCREEN 8 to X 250, 16x2: carry=0 IFF=1 block NX NY stored
+     row 2: 04 04 04 04 04 04 04 04 d1 16 01 06 1f 9c 0d 42 =
+     row 3: 04 04 04 04 04 04 04 04 89 ae b1 76 4f 8c bd b2 =
+     row 4: 04 04 04 04 04 04 04 04 41 46 5f dc 4d 82 8b b8 =
+     row 5: 04 04 04 04 04 04 04 04 f9 de 57 b4 85 9a 03 10 =
+  22 SCREEN 5 DIX to X 3, 8x2: carry=0 IFF=1 block NX NY stored
+     row 2: 60 10 0f 4c 7d 72 3b 28 c9 ee a7 44 55 aa 53 a0 =
+     row 3: 24 d0 07 24 b5 8a b3 80 81 86 9f 1c 8d c2 cb f8 =
+     row 4: e1 66 ff fc ed a2 2b d8 39 1e 97 f4 c5 da 43 50 =
+     row 5: 99 fe f7 d4 25 ba a3 30 f1 b6 8f cc fd f2 bb a8 =
+  23 SCREEN 5 to Y 210, 4x4: carry=0 IFF=1 block NX NY stored
+     row 210: f1 b6 8f cc 01 06 bb a8 49 6e 27 c4 d5 2a d3 20 =
+     row 211: a9 4e 87 a4 1f 9c 33 00 01 06 1f 9c 0d 42 4b 78 =
+     row 212: 61 e6 7f 7c 0d 42 ab 58 b9 9e 17 74 45 5a c3 d0 =
+     row 213: 19 7e 77 54 4b 78 23 b0 71 36 0f 4c 7d 72 3b 28 =
+  24 SCREEN 5 DIY to Y 1, 4x4: carry=0 IFF=1 block NX NY stored
+     row 0: 01 06 1f 9c 1f 9c 4b 78 59 be b7 94 e5 7a 63 f0 =
+     row 1: b9 9e 17 74 01 06 c3 d0 11 56 af 6c 1d 92 db 48 =
+     row 2: 71 36 0f 4c 7d 72 3b 28 c9 ee a7 44 55 aa 53 a0 =
+     row 3: 29 ce 07 24 b5 8a b3 80 81 86 9f 1c 8d c2 cb f8 =
+  25 NX 257: carry=1 IFF=1 block kept
+     row 2: 71 36 0f 4c 7d 72 3b 28 c9 ee a7 44 55 aa 53 a0 =
+     row 3: 29 ce 07 24 b5 8a b3 80 81 86 9f 1c 8d c2 cb f8 =
+     row 4: e1 66 ff fc ed a2 2b d8 39 1e 97 f4 c5 da 43 50 =
+     row 5: 99 fe f7 d4 25 ba a3 30 f1 b6 8f cc fd f2 bb a8 =
+  26 NX 256: carry=0 IFF=1 block NX NY stored
+     row 2: d1 16 6f 2c dd 52 9b 08 29 ce 07 24 b5 8a b3 80 =
+     row 3: 51 96 ef ac 5d d2 1b 88 a9 4e 87 a4 35 0a 33 00 =
+     row 4: 44 44 44 44 44 44 44 44 41 46 5f dc 4d 82 8b b8 =
+     row 5: 44 44 44 44 44 44 44 44 f9 de 57 b4 85 9a 03 10 =
+  27 NX 0: carry=1 IFF=1 block kept
+     row 2: 71 36 0f 4c 7d 72 3b 28 c9 ee a7 44 55 aa 53 a0 =
+     row 3: 29 ce 07 24 b5 8a b3 80 81 86 9f 1c 8d c2 cb f8 =
+     row 4: e1 66 ff fc ed a2 2b d8 39 1e 97 f4 c5 da 43 50 =
+     row 5: 99 fe f7 d4 25 ba a3 30 f1 b6 8f cc fd f2 bb a8 =
+  28 NY 0: carry=1 IFF=1 block kept
+     row 2: 71 36 0f 4c 7d 72 3b 28 c9 ee a7 44 55 aa 53 a0 =
+     row 3: 29 ce 07 24 b5 8a b3 80 81 86 9f 1c 8d c2 cb f8 =
+     row 4: e1 66 ff fc ed a2 2b d8 39 1e 97 f4 c5 da 43 50 =
+     row 5: 99 fe f7 d4 25 ba a3 30 f1 b6 8f cc fd f2 bb a8 =
+  29 NX 300: carry=1 IFF=1 block kept
+     row 2: 71 36 0f 4c 7d 72 3b 28 c9 ee a7 44 55 aa 53 a0 =
+     row 3: 29 ce 07 24 b5 8a b3 80 81 86 9f 1c 8d c2 cb f8 =
+     row 4: e1 66 ff fc ed a2 2b d8 39 1e 97 f4 c5 da 43 50 =
+     row 5: 99 fe f7 d4 25 ba a3 30 f1 b6 8f cc fd f2 bb a8 =
+  30 NY 213: carry=1 IFF=1 block kept
+     row 210: f1 b6 8f cc fd f2 bb a8 49 6e 27 c4 d5 2a d3 20 =
+     row 211: a9 4e 87 a4 35 0a 33 00 01 06 1f 9c 0d 42 4b 78 =
+     row 212: 61 e6 7f 7c 6d 22 ab 58 b9 9e 17 74 45 5a c3 d0 =
+     row 213: 19 7e 77 54 a5 3a 23 b0 71 36 0f 4c 7d 72 3b 28 =
+  31 NY 212: carry=0 IFF=1 block NX NY stored
+     row 210: f1 b6 8f cc 8f f2 bb a8 49 6e 27 c4 d5 2a d3 20 =
+     row 211: a9 4e 87 a4 cc 0a 33 00 01 06 1f 9c 0d 42 4b 78 =
+     row 212: 61 e6 7f 7c 6d 22 ab 58 b9 9e 17 74 45 5a c3 d0 =
+     row 213: 19 7e 77 54 a5 3a 23 b0 71 36 0f 4c 7d 72 3b 28 =
+  32 SCREEN 6 NX 513: carry=1 IFF=1 block kept
+     row 2: 71 36 0f 4c 7d 72 3b 28 c9 ee a7 44 55 aa 53 a0 =
+     row 3: 29 ce 07 24 b5 8a b3 80 81 86 9f 1c 8d c2 cb f8 =
+     row 4: e1 66 ff fc ed a2 2b d8 39 1e 97 f4 c5 da 43 50 =
+     row 5: 99 fe f7 d4 25 ba a3 30 f1 b6 8f cc fd f2 bb a8 =

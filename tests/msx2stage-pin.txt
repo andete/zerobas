@@ -55,12 +55,12 @@ xspr2 msx2p DIFFERS:18
 xspr3 msx2eu DIFFERS:104
 xspr3 msx2jp DIFFERS:110
 xspr3 msx2p DIFFERS:110
-xsubbeep msx2eu DIFFERS:12332
-xsubbeep msx2jp DIFFERS:13192
-xsubbeep msx2p DIFFERS:12438
-xsubblt msx2eu DIFFERS:27
-xsubblt msx2jp DIFFERS:29
-xsubblt msx2p DIFFERS:29
+xsubbeep msx2eu DIFFERS:12333
+xsubbeep msx2jp DIFFERS:13193
+xsubbeep msx2p DIFFERS:12439
+xsubblt msx2eu DIFFERS:23
+xsubblt msx2jp DIFFERS:23
+xsubblt msx2p DIFFERS:23
 xsubbmv msx2eu SAME
 xsubbmv msx2jp SAME
 xsubbmv msx2p SAME
@@ -73,6 +73,9 @@ xsubbox2 msx2p DIFFERS:149
 xsubbox3 msx2eu SAME
 xsubbox3 msx2jp SAME
 xsubbox3 msx2p SAME
+xsubbvm msx2eu SAME
+xsubbvm msx2jp SAME
+xsubbvm msx2p SAME
 xsubcls msx2eu DIFFERS:374
 xsubcls msx2jp DIFFERS:374
 xsubcls msx2p DIFFERS:374
@@ -157,7 +160,7 @@ xsubpch2 msx2p DIFFERS:124
 xsubpch3 msx2eu SAME
 xsubpch3 msx2jp DIFFERS:32
 xsubpch3 msx2p DIFFERS:31
-xsubpmt msx2eu DIFFERS:1092
+xsubpmt msx2eu DIFFERS:1066
 xsubpmt msx2jp DIFFERS:1474
 xsubpmt msx2p DIFFERS:1067
 xsubpvr msx2eu DIFFERS:565
@@ -169,7 +172,7 @@ xsubpvr2 msx2p DIFFERS:397
 xsubpvr3 msx2eu DIFFERS:580
 xsubpvr3 msx2jp DIFFERS:577
 xsubpvr3 msx2p DIFFERS:660
-xsubsc2 msx2eu DIFFERS:1375
+xsubsc2 msx2eu DIFFERS:1488
 xsubsc2 msx2jp DIFFERS:1450
 xsubsc2 msx2p DIFFERS:1475
 xsubscan msx2eu SAME
@@ -184,8 +187,8 @@ xsubscan3 msx2p SAME
 xsubscr msx2eu DIFFERS
 xsubscr msx2jp DIFFERS
 xsubscr msx2p DIFFERS
-xsubset msx2eu DIFFERS:3435
-xsubset msx2jp DIFFERS:3415
+xsubset msx2eu DIFFERS:3297
+xsubset msx2jp DIFFERS:3453
 xsubset msx2p DIFFERS:3449
 xva msx2eu DIFFERS:188
 xva msx2jp DIFFERS:190
