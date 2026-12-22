@@ -300,6 +300,8 @@ The published MSX1 BIOS jump table (C-BIOS's on both targets, patched by cbios/)
 
 ### What has been PROVEN, per rung
 
+Knife connectedness was measured on an earlier build (cbios-disk-rom-7-76-gccb620e6e-dirty); the knife's scope (the rows, the cut rules, the keyword set, the dispatch tables) has not changed since.
+
 | rung | what a tick requires | keywords proving it |
 |---|---|---|
 | T1 | every authored FORM has an agreeing row, and knife-proven CONNECTED | **146** of 159 |
@@ -546,8 +548,8 @@ A keyword's LEVEL is its highest UNBROKEN run of proven rungs from T1: `T1✓ T2
 | — | TIER 2 | 🔭 | no misbehaviour measured, but the cell is the host's, not ours. | T-B33352 |
 | — | TIER 2 | 🤖 | after D-ONETREE. | T-7B1CE7 |
 | — | TIER 2 | 🔭 | after the first D-CBIOSMSX2FIX fixes. | T-95685B |
+| — | TIER 3 | 🔭 | filed 2026-12-22, seen while testing the BLT disk calls. | T-F01602 |
 | — | TIER 3 | 🔭 | a simplification on zerobas-dos's side; it would also put the handler on CI's path. | T-952EBB |
-| — | TIER 3 | 🤖 | filed 2026-12-22, seen while testing the BLT disk calls. | T-8E4064 |
 | — | TIER 4 | 🤖 | RAM usage: this item is the measurement the RAM rung is | T-B1FFA5 |
 | — | TIER 4 | 🤖 | RAM usage (VG-8020): no program run differs, but a program or extension ROM that PEEKs / uses a | T-967BCE |
 | — | TIER 4 | 🤖 | RAM usage (VG-8020): no program run differs today; a PEEK of those bytes, or a cartridge that uses | T-D04048 |

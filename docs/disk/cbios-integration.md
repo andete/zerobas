@@ -159,8 +159,10 @@ as it does with the CF-3300's disk ROM on the same host ([D-STKEDRV](../../todo/
 The BDOS ($F37D) is not there yet at that moment. On a machine with a BASIC the order is the other way round: H.RUNC's
 handler does not return but starts BASIC, and BASIC calls H.STKE
 ([evidence/AE_xhookorder.out](../../evidence/AE_xhookorder.out)). C-BIOS cannot copy that order: with no BASIC, nothing would call
-H.STKE. What happens after the date question on a machine without BASIC is open
-([D-NOBASICSTART](../../todo/open/D-NOBASICSTART.md)).
+H.STKE.
+
+If no disk starts, the disk ROM asks the date and H.RUNC returns, because TXTTAB ($F676) is 0: no BASIC has set it. C-BIOS
+then shows "No cartridge found." (`make nobasicstart-acceptance`).
 
 **With zerobas BASIC:** Disk BASIC works. zerobas BASIC marks itself with **ZB_HOST** before the cartridge scan:
 $FD09-$FD0A = "ZB", which is slot 0's own SLTWRK entry. The disk ROM checks this marker before entering zerobas BASIC

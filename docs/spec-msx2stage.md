@@ -30,9 +30,10 @@ fixes for the msx2 and higher bios calls, basic comes later."* No zerobas BASIC 
 
 ## 2. The state
 
-The pin is the state: `make msx2stage-acceptance` prints the count of each kind. The OURS-NO-READING rows are `xf4reset`
-on all three and `xmode2` on MSX2 EU; the REF-NO-READING rows (`xchkslz0`, `xchkslzd` and `xrdres` on some references)
-are to be looked at, the probe or the row.
+The pin is the state: `make msx2stage-acceptance` prints the count of each kind. No row is OURS-NO-READING. The three
+REF-NO-READING rows are `xchkslz0` and `xchkslzd`: those references never return from CHKSLZ
+([CHKSLZ](msx2/main/CHKSLZ.md)). A DIFFERS row left now differs in registers and flags the call does not define, in timing, or
+in something chosen; its docs/msx2 page says which.
 
 ## 3. The order
 

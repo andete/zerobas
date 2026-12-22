@@ -83,7 +83,8 @@ does not; $F355 always says where it is.
 ## With and without BASIC
 
 **C-BIOS without a BASIC.** MSX-DOS 1 boots and runs. The Disk BASIC hooks are installed but nothing calls them.
-Typing `BASIC` at `A>` comes back to MSX-DOS. C-BIOS calls H.STKE before H.RUNC, so the disk ROM sets up its
+Typing `BASIC` at `A>` comes back to MSX-DOS. If no disk starts, H.RUNC returns after the date question; the ROM
+tells the absence of a BASIC from TXTTAB ($F676) being 0. C-BIOS calls H.STKE before H.RUNC, so the disk ROM sets up its
 drives already in INIT: a cartridge's H.STKE handler finds the disk, as it does with the CF-3300's ROM.
 
 **With zerobas BASIC.** Disk BASIC works. zerobas BASIC marks itself before the cartridge scan with "ZB" at

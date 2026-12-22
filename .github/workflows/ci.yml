@@ -218,7 +218,7 @@ jobs:
           ZEROBAS_RECORDED=replay make -j4 -k --output-sync=target \
           prec-acceptance error-trap-acceptance cursor-acceptance tapebios-acceptance str-domain-acceptance \
           direct-ctrl-acceptance onerr0-acceptance nohash-acceptance loadtail-acceptance drvinf-acceptance \
-          clmlst-acceptance f37dterm-acceptance runtail-acceptance p1multi-acceptance endclose-acceptance \
+          clmlst-acceptance f37dterm-acceptance runtail-acceptance p1multi-acceptance endclose-acceptance nobasicstart-acceptance \
           initio-acceptance blds-acceptance readvar-acceptance casbaud-acceptance runline-acceptance \
           loc-acceptance copy-acceptance nodiskerr-acceptance graphics-floor-acceptance fdcdi-acceptance \
           fdcmasked-acceptance diskfre-acceptance subsig-acceptance bootkeys-acceptance litref-acceptance \

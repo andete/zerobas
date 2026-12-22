@@ -39,8 +39,8 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 
 ### TIER 3 (2)
 
+- [ ] **D-DISKCLOCK — The disk ROM does not use the MSX2 clock chip** -> [D-DISKCLOCK](todo/open/D-DISKCLOCK.md) <!-- item:open/D-DISKCLOCK -->
 - [ ] **D-DOSSHAREISR — Could zerobas-dos use the disk ROM's $0038 handler instead of its own?** -> [D-DOSSHAREISR](todo/open/D-DOSSHAREISR.md) <!-- item:open/D-DOSSHAREISR -->
-- [ ] **D-NOBASICSTART — C-BIOS without BASIC crashes after the disk ROM's date question** -> [D-NOBASICSTART](todo/open/D-NOBASICSTART.md) <!-- item:open/D-NOBASICSTART -->
 
 ### TIER 4 (7)
 
@@ -219,8 +219,9 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [ ] **Standing budget: spend up to 20 B of main page 1 on a measured divergence without asking** -> [X-STANDING-BUDGET-JOOST-2026-09-09](todo/open/X-STANDING-BUDGET-JOOST-2026-09-09.md) <!-- item:open/X-STANDING-BUDGET-JOOST-2026-09-09 -->
 - [ ] **The negative-EXP deviation is wider than §12.9 recorded, and it is deliberate** -> [X-THE-NEGATIVE-EXP-DEVIATION-IS-WIDER](todo/open/X-THE-NEGATIVE-EXP-DEVIATION-IS-WIDER.md) <!-- item:open/X-THE-NEGATIVE-EXP-DEVIATION-IS-WIDER -->
 
-## Done (239)
+## Done (240)
 
+- [x] **D-NOBASICSTART — C-BIOS without BASIC crashes after the disk ROM's date question** -> [D-NOBASICSTART](todo/done/D-NOBASICSTART.md) <!-- item:done/D-NOBASICSTART -->
 - [x] **D-MSX2STAGE — Split the build so zerobas can stage C-BIOS's MSX2 / MSX2+ / turbo R BIOS-call fixes** -> [D-MSX2STAGE](todo/done/D-MSX2STAGE.md) <!-- item:done/D-MSX2STAGE -->
 - [x] **D-PADTOUCH — Touch pad: C-BIOS's GTPAD freezes the position at first touch; PAD(0) stays -1 after pen-up** -> [D-PADTOUCH](todo/done/D-PADTOUCH.md) <!-- item:done/D-PADTOUCH -->
 - [x] **D-CBIOSVENDOR — C-BIOS's source in zerobas instead of eight repack patches; retire the IPS / BPS files** -> [D-CBIOSVENDOR](todo/done/D-CBIOSVENDOR.md) <!-- item:done/D-CBIOSVENDOR -->

@@ -2676,6 +2676,10 @@ endclose-acceptance: machines $(DISK_TEST_DSK)
 nobasic-all-acceptance: $(DISK_ROM) machines
 	python3 -u probes/disk/disk_probe_nobasichosts.py
 
+# --- nobasicstart-acceptance: a C-BIOS machine without BASIC and without a disk that starts: "No cartridge found." ---
+nobasicstart-acceptance: machines
+	python3 -u probes/disk/disk_probe_nobasicstart.py
+
 # --- ram-atlas: the high-RAM atlas (D-RAMATLAS) ---------------------------------
 # docs/ram-atlas.md: who writes each range of $D000-$FFFF, at which moment (boot,
 # INIT, H.RUNC, MSX-DOS, BASIC), on the VG-8020, the VG-8020 + HBD-F1, the
