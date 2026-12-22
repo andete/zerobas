@@ -1,6 +1,6 @@
 - [ ] **D-CBIOSTURBOR — A turbo R C-BIOS machine to stage the turbo R BIOS calls on**
       🎚️ TIER 2 — after the first D-CBIOSMSX2FIX fixes.
-      🔭 **SCOUT-THEN-ASK** — scout what a turbo R target needs in cbios/, then bring the size question to Joost.
+      🤖 **AUTONOMOUS** — Joost 2026-12-22 said yes to the first target at the recommended size (the last paragraph).
       🧭 **JOOST 2026-12-21** (D-MSX2STAGE question 5): turbo R alongside MSX2 -- the staging area plans a turbo R
         C-BIOS machine from the start.
       C-BIOS has no turbo R build (its configs stop at MSX2+). D-TRSPEC measured the turbo R calls on the Panasonic
@@ -16,5 +16,5 @@
       To write for a first target: CHGCPU, GETCPU, PCMPLY and PCMREC (each has a measured page in docs/turbor/main); the start-up's end in
         R800 DRAM mode, with the BIOS copied to RAM; and what docs/turbor/remeasured.md found different: port $F4's sense in RDRES and
         WRRES, NEWPAD / GTPAD 0-11 and GTPDL doing nothing, the cassette entries as stubs.
-      ❓ FOR JOOST before building: the size of the first target. Recommended: MSX2+ C-BIOS on turbo R hardware with the list above, one
+      🧭 **JOOST 2026-12-22: yes.** The first target: MSX2+ C-BIOS on turbo R hardware with the list above, one
         Japanese machine (both turbo Rs are Japanese). Left out: MSX-DOS 2, MSX-MIDI and the TC8566AF.

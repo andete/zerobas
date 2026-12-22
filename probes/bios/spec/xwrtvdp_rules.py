@@ -87,6 +87,15 @@ def after_write(c, k, v):
     return tuple(s[:8]), tuple(s[8:]), tuple(r)
 
 
+def kept(c, sav, e7, k=None):
+    """the 16 work-area bytes read `sav` + `e7`; STATFL ($F3E7), unless the call itself wrote it (k = 8), may instead
+    hold the status a timer interrupt inside the call stored: the frame flag set, no 5th sprite, no collision"""
+    timer = k != 8 and c.e7[0] & 0xE0 == 0x80
+    return c.sav == sav and c.e7[1:] == e7[1:] and (c.e7[0] == e7[0] or timer)
+
+
+STATFL = (" One exception: the call returns with interrupts on, and when the timer interrupt lands inside it, its handler "
+          "stores the VDP status at $F3E7 (STATFL; bit 7 set, bits 6-5 clear here).")
 S1 = "1. WRTVDP ($0047): write B to VDP register C"
 ALL = lambda c: True  # noqa: E731
 
@@ -97,9 +106,9 @@ RULES = [
          lambda c: c.vdp == after_write(c, c.cc, c.bb)[2]),
     Rule("R-WV-SAV", S1, "The byte at RG0SAV + C ($F3DF + C, for every C) := B: for C 0-7 the register's own shadow "
          "RG0SAV-RG7SAV; for C 8-15 a cell past RG7SAV ($F3E7-$F3EE); for C $10, $28, $80, $FF further on ($F3EF, "
-         "$F407, $F45F, $F4DE). Every other byte of $F3DF-$F3EE keeps its value.", ALL,
-         lambda c: c.far == c.bb and (c.sav, c.e7) == (after_write(c, c.cc, c.bb)[:2] if c.cc < 16
-                                                       else (tuple(presav(c)[:8]), tuple(presav(c)[8:])))),
+         "$F407, $F45F, $F4DE). Every other byte of $F3DF-$F3EE keeps its value." + STATFL, ALL,
+         lambda c: c.far == c.bb and kept(c, *(after_write(c, c.cc, c.bb)[:2] if c.cc < 16
+                                               else (tuple(presav(c)[:8]), tuple(presav(c)[8:]))), c.cc)),
     Rule("R-WV-ABC", S1, "A = B on return, B = 0, and C is kept.", ALL,
          lambda c: c.a == c.bb and c.b == 0 and c.c == c.cc),
     Rule("R-WV-F", S1, "F is $A0 (S and bit 5 set), with P/V set when C OR $80 has an even number of 1 bits ($A4) -- "

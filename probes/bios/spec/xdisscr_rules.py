@@ -29,8 +29,8 @@ def screen(tag, section, new, what):
              "the other registers keep their values. RG1SAV is the source, not R#1: the probe sets R#1 to $C0 by hand "
              "and RG1SAV to $00, $FF, $A0, $E2, $5A, $A5, $40 or $BF.", ALL,
              lambda c: c.vdp == W.after_write(c, 1, new(c.rg1))[2]),
-        Rule(f"R-{tag}-SAV", section, f"RG1SAV := that same value; every other byte of $F3DF-$F3EE keeps its value.", ALL,
-             lambda c: (c.sav, c.e7) == W.after_write(c, 1, new(c.rg1))[:2]),
+        Rule(f"R-{tag}-SAV", section, f"RG1SAV := that same value; every other byte of $F3DF-$F3EE keeps its value." + W.STATFL, ALL,
+             lambda c: W.kept(c, *W.after_write(c, 1, new(c.rg1))[:2])),
         Rule(f"R-{tag}-REGS", section, "On return A is the new value, B = 0, C = 1 and F = $A4, as "
              "[WRTVDP](WRTVDP.md) leaves them for C = 1 (F whatever it was on entry); interrupts are on, whether "
              "they were on or off before; DE, HL, IX and IY are kept.", ALL,

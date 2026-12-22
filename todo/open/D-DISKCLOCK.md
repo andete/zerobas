@@ -13,5 +13,9 @@
           15, SDATE and STIME 60, the time in file stamps 25. The disk ROM has 93 B free, in 5 runs, so about 150 B have to be found.
         - The start-up part alone (no question, files get the right date but time 0) is 117 B of these.
         - RAM: $F338 already holds what COMMAND.COM looks at before it asks the date, so no new cell should be needed. To be measured.
-      ❓ FOR JOOST: the whole of it, or only the start-up part? Recommended: the whole, as every reference does it, after finding the room by
-        sharing code. The start-up part alone would still give time 0 in GTIME and in files.
+        - Cheaper: every MSX2 and later has the chip, so the BIOS's version number ($002D) can replace the 52 B test; about 170 B then
+          (estimated, not built). An MSX1 with a clock cartridge is then still asked the date, unlike on the reference disk ROMs.
+      📝 Told Joost 2026-12-22: the MSX1 machine, the main target, gains nothing from this and pays the room. Proposed: after turbo R, when
+        the room is found or MSX2 disk support is wanted. The full chip test is the more faithful form.
+        - Third form: clock support only in the disk ROM built for the MSX2 and later machines, so the MSX1 one keeps its room; that build
+          is still about 125 B short (217 B against 93 free), and there are two disk ROMs to test.
