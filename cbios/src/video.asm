@@ -1468,6 +1468,93 @@ bigfil_lp:
                 ei
                 ret
 
+        IF MODEL_MSX = MODEL_SUBROM
+;--------------------------------
+; NSETRD and NSETWR in the sub-ROM: set the VRAM address to read / to write
+; Input:   HL = VRAM address
+;    (ACPAGE) = active VRAM page, in every mode: a page is $1000 bytes in
+;               SCREEN 0 ($2000 with 80 columns), $4000 in SCREEN 1-4, $8000
+;               in SCREEN 5 and 6, $10000 in 7 and 8
+; Changes: AF
+; Note: The address wraps within the page base's 64K.
+nsetrd:
+                call    nset_addr
+                out     (VDP_ADDR),a    ; A13..A8
+                ei
+                ret
+nsetwr:
+                call    nset_addr
+                or      $40
+                out     (VDP_ADDR),a    ; A13..A8
+                ei
+                ret
+
+; Output : A = A13..A8, not sent yet; interrupts disabled
+nset_addr:
+                push    hl
+                ld      a,(ACPAGE)
+                or      a
+                call    nz,nset_page
+                rlca
+                rlca
+                rlca
+                rlca                    ; A = A15..A12 of the base, 0 0 0 A16
+                ld      l,a
+                and     $F0
+                add     a,h
+                ld      h,a
+                ld      a,l
+                rrca                    ; CF = A16
+                ld      a,h
+                rla
+                rla
+                rla
+                and     7               ; A16 A15 A14
+                di
+                out     (VDP_ADDR),a
+                ld      a,$8E
+                out     (VDP_ADDR),a    ; R#14
+                ld      a,h
+                pop     hl
+                push    af
+                ld      a,l
+                out     (VDP_ADDR),a    ; A7..A0
+                pop     af
+                and     $3F
+                ret
+
+; Output : A = the base of page A, in units of $1000
+nset_page:
+                push    bc
+                ld      c,a
+                ld      b,1             ; times 2 to the power of B - 1
+                ld      a,(SCRMOD)
+                or      a
+                jr      nz,nset_page_n0
+                ld      a,(LINLEN)
+                cp      41
+                jr      c,nset_page_shift
+                inc     b
+                jr      nset_page_shift
+nset_page_n0:
+                ld      b,3
+                cp      5
+                jr      c,nset_page_shift
+                inc     b
+                cp      7
+                jr      c,nset_page_shift
+                inc     b
+nset_page_shift:
+                ld      a,c
+                jr      nset_page_next
+nset_page_double:
+                add     a,a
+nset_page_next:
+                djnz    nset_page_double
+                pop     bc
+                ret
+
+        ELSE
 ;--------------------------------
 ; 016Eh NSETRD
 ; Set VRAM address and read mode.
@@ -1534,8 +1621,7 @@ nset_32k:       push    hl
                 ld      a,l
                 out     (VDP_ADDR),a    ; A7..A0
                 ret
-
-
+        ENDIF
 
 ;--------------------------------
 ; 0174h NRDVRM

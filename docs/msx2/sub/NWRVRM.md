@@ -64,14 +64,22 @@ where they address the same bytes as NSETRD / NSETWR's rule.
 - **Registers.** A kept ($C7), F $02 [M VA-1 - X 35, VD 0-4]. BC, DE, HL, IY and the alternate set are kept [M VD 0-4];
   IX was the entry (EXTROM), so its keeping is not measured. (The main ROM's NWRVRM $0177 returns F $42 [M VD 0-4].)
 
+**Every mode and page** [M] ([xnvram.asm](../../../probes/bios/spec/xnvram.asm),
+[evidence/AE_xnvram_msx2_decoded.out](../../../evidence/AE_xnvram_msx2_decoded.out); 240 cases of this call, the same on
+all three references): the address rule above holds in SCREEN 0 (40 and 80 columns) to 8 with ACPAGE 0, 1, 2, 3, 5 and
+$FF. In SCREEN 0 P is $2000 when LINLEN is over 40. ACPAGE is not cut to the pages a mode has: 5 in SCREEN 5 is page 1,
+because the address keeps 17 bits. BC, DE and HL are kept, R#14's copy is not written, and interrupts are on afterwards.
+
 ## Differences from the reference
 
-C-BIOS's MSX2 / MSX2+ builds (the subject), in **SCREEN 0-4 with ACPAGE not 0** (all fourteen such cases), address
-HL AND $3FFF in bank 0 (R#14 := 0), in five port $99 writes [VA-11 - 11h, X 25-28, 33, 34]. Where HL AND $3FFF
-happens to be the reference's address — $C123 with ACPAGE 1 in SCREEN 1-4 ($00123) — the write lands right by that
-coincidence [VA-11, 11g, 11h, X 25; VD 2]; elsewhere it misses: SCREEN 0 ACPAGE 1 $D123 writes $01123 instead of
-$0E123 [VD 3]. Every other measured case agrees with the reference, data included [VD 0, 1, 4]
-([evidence/AE_xva2_msx2.out](../../../evidence/AE_xva2_msx2.out), `--side ours`).
+None seen: C-BIOS's MSX2 / MSX2+ builds (the subject, cbios/src/video.asm) go to the same address in all 240 cases on all
+three rows ([evidence/AE_xnvram_msx2.out](../../../evidence/AE_xnvram_msx2.out); gated by `make msx2stage-acceptance`).
+
+**The main ROM's NWRVRM ($0177)** is not the same call. With ACPAGE 0 and the pages a bitmap mode has, it goes to the same
+address. In SCREEN 0-4 with ACPAGE not 0 the references go to ACPAGE · $100 + E, whatever HL is; E is the caller's register, so
+this is an accident of their code. With an ACPAGE the mode does not have, HL is off by a multiple of $100
+([evidence/AE_xnvmain_msx2_decoded.out](../../../evidence/AE_xnvmain_msx2_decoded.out)). C-BIOS's main ROM does not copy
+either: it uses HL AND $3FFF in SCREEN 0-4 and the page's low bits in SCREEN 5-8.
 
 ## On the turbo R
 
@@ -94,8 +102,6 @@ $1234 in SCREEN 5 ACPAGE 1 lands at $09234 —, NW-04 in VA-1 / VA-7, the data p
 | NW-08 | HL $2345, then a port $98 write | — | the counter is measured at HL + 1; whether the follow-up write lands there |
 | NW-09 | HL $4123 | MODE's size bits set to 16 KB / 64 KB by hand (the cell only; VRAM stays 128 KB) | the size bits steer the call vs not |
 | NW-10 | HL $1234 | a VDP command running (CE = 1) | written during the command vs waits |
-| NW-11 | HL $C123, $E123, $F123 | SCREEN 0 width 80, ACPAGE 2 and 3; SCREEN 6 ACPAGE 2 / 3; SCREEN 7 ACPAGE 3 | the page size at width 80 ($2000 from one case, X 26) and the rule's other untested corners |
-| NW-12 | the matrix's address cases | through the main ROM's $0177 (the matrix ran NSETWR as its baseline) | $0177 = NSETWR's rule in every case, not only VD 0-4 |
 
 ## Related pages
 
@@ -103,4 +109,4 @@ $1234 in SCREEN 5 ACPAGE 1 lands at $09234 —, NW-04 in VA-1 / VA-7, the data p
 
 ## Tests that cover it
 
-None yet.
+`make msx2stage-acceptance` (xva, xva2, xnvram; xnvmain for the main ROM's).

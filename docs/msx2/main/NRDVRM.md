@@ -77,4 +77,4 @@ Also open: the display off.
 
 ## Tests that cover it
 
-None yet.
+`make msx2stage-acceptance` (xnvmain: every mode, six ACPAGEs; C-BIOS differs on purpose, see above).
