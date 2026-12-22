@@ -1124,6 +1124,9 @@ vramsize_done:
         IF VDP = TMS99X8
                 call    search_roms
         ENDIF
+                ; H.STKE comes before H.RUNC here. With a BASIC it comes after: the
+                ; disk ROM's H.RUNC does not return but starts BASIC, and BASIC
+                ; calls H.STKE. Without one, nothing would call it after H.RUNC.
                 call    H_STKE
                 call    run_basic_roms
 
@@ -3867,6 +3870,227 @@ vdp_bios:
 ; defines MERGED_BASIC includes it after this file): it brings its own entries at
 ; the fixed addresses below.
         IF NOT DEFINED MERGED_BASIC
+        IF VDP != TMS99X8
+;-------------------------------------
+; File calls for the sub-ROM's BLTVD, BLTDV, BLTMD and BLTDM, at a fixed address
+; because one sub-ROM serves every main ROM.
+; Input:     A  = 0 open, 1 create, 2 read, 3 write, 4 close
+;            HL = 37 bytes for the FCB
+;            DE = the name (0, 1) or the bytes (2, 3); BC = how many (2, 3)
+; Registers: AF, BC; interrupts are on afterwards
+; Remark:    Does not return on an error: H.ERRO gets the BASIC error number in
+;            E, with interrupts off.
+                ds      $3B00 - $
+blt_file:
+                push    hl
+                push    de
+                push    ix
+                push    iy
+                call    blt_file_do
+                pop     iy
+                pop     ix
+                pop     de
+                pop     hl
+                ei
+                ret
+
+blt_file_do:
+                cp      2
+                jr      c,blt_open
+                jr      z,blt_read
+                cp      4
+                jr      z,blt_close
+                ld      a,b
+                or      c
+                ret     z
+                call    blt_dma
+                ld      c,$26           ; random block write
+                call    BDOS
+                or      a
+                ret     z
+                ld      e,66            ; Disk full
+                jr      blt_error
+blt_read:
+                ld      a,b
+                or      c
+                ret     z
+                call    blt_dma
+                ld      c,$27           ; random block read
+                jp      BDOS
+
+; The transfer address := DE; then DE = the FCB, HL = how many
+blt_dma:
+                push    bc
+                push    hl
+                ld      c,$1A
+                call    BDOS
+                pop     de
+                pop     hl
+                ret
+
+blt_close:
+                ld      c,$10
+                ex      de,hl
+                jp      BDOS
+
+blt_open:
+                push    af
+                ld      a,(H_PHYD)
+                cp      $C9
+                jr      z,blt_no_disk
+                push    hl
+                call    blt_name
+                pop     de              ; DE = the FCB
+                pop     af
+                push    de
+                add     a,a             ; 0: open $0F, 1: create $16
+                ld      c,$0F
+                jr      z,blt_open_call
+                ld      c,$16
+blt_open_call:
+                push    af
+                call    BDOS
+                ld      c,a
+                pop     af
+                pop     hl
+                inc     c
+                jr      nz,blt_opened
+                or      a
+                ld      e,53            ; File not found
+                jr      z,blt_error
+                ld      e,67            ; Too many files
+                jr      blt_error
+blt_opened:
+                ld      de,14           ; records of one byte, from the start
+                add     hl,de
+                ld      (hl),1
+                inc     hl
+                ld      (hl),d
+                ld      e,33 - 15
+                add     hl,de
+                ld      b,4
+blt_open_record:
+                ld      (hl),d
+                inc     hl
+                djnz    blt_open_record
+                ret
+
+blt_no_disk:
+                ld      e,5             ; no disk ROM: Illegal function call
+                jr      blt_error
+blt_bad_name:
+                ld      e,56            ; Bad file name
+blt_error:
+                di
+                call    H_ERRO
+                ld      de,str_blt_error
+                jp      print_error
+str_blt_error:  db      "File error",0
+
+; Makes the FCB at HL from the name at DE: "D:NAME.EXT" in quotes
+; Registers: AF, BC, DE, HL
+blt_name:
+                push    hl
+                ld      b,37
+                xor     a
+blt_name_clear:
+                ld      (hl),a
+                inc     hl
+                djnz    blt_name_clear
+                pop     hl
+                push    hl
+                ld      b,11
+blt_name_spaces:
+                inc     hl
+                ld      (hl),' '
+                djnz    blt_name_spaces
+                pop     hl
+blt_name_start:
+                ld      a,(de)
+                inc     de
+                cp      ' '
+                jr      z,blt_name_start
+                cp      '"'
+                jr      z,blt_name_quoted
+                ld      e,13            ; Type mismatch
+                jr      blt_error
+blt_name_quoted:
+                inc     de
+                ld      a,(de)
+                dec     de
+                cp      ':'
+                jr      nz,blt_name_field
+                ld      a,(de)
+                and     $DF             ; to a capital
+                sub     'A' - 1
+                cp      1
+                jr      z,blt_name_drive
+                cp      2
+                ld      c,62            ; Bad drive name
+                jr      z,blt_name_drive
+                ld      e,c
+                jr      blt_error
+blt_name_drive:
+                ld      (hl),a
+                inc     de
+                inc     de
+blt_name_field:
+                inc     hl
+                ld      b,8
+                call    blt_name_part
+                jr      nz,blt_name_ext ; more than 8: the rest is the extension
+                bit     3,b
+                jr      nz,blt_bad_name ; no name
+                cp      '.'
+                ret     nz
+                inc     de
+blt_name_skip:
+                ld      a,b
+                or      a
+                jr      z,blt_name_ext
+                inc     hl
+                djnz    blt_name_skip
+blt_name_ext:
+                ld      b,3
+                call    blt_name_part
+                ret     nz              ; more than 3: the rest is dropped
+                cp      '.'
+                ret     nz
+                ld      a,b
+                or      a
+                ret     z
+                jr      blt_bad_name
+
+; Copies up to B characters from DE to HL, as capitals. Z: stopped at A = '.',
+; '"' or 0, at DE; NZ: B is 0 and there is more
+; Registers: AF, B, DE, HL
+blt_name_part:
+                ld      a,(de)
+                or      a
+                ret     z
+                cp      '"'
+                ret     z
+                cp      '.'
+                ret     z
+                inc     b
+                dec     b
+                jr      nz,blt_name_put
+                or      a               ; NZ
+                ret
+blt_name_put:
+                cp      'a'
+                jr      c,blt_name_store
+                cp      'z' + 1
+                jr      nc,blt_name_store
+                sub     $20
+blt_name_store:
+                ld      (hl),a
+                inc     hl
+                inc     de
+                djnz    blt_name_part
+                jr      blt_name_part
+        ENDIF
+
 ; FM Music Macro is calling the routine(seems to display message).
 ; in : HL(an address of string with null termination)
                 ds      $6678 - $

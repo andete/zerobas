@@ -79,21 +79,17 @@ VRAM, ACPAGE / DPPAGE, R#46 or the time taken.
 
 ## Differences from the reference
 
-C-BIOS's MSX2 / MSX2+ builds (zerobas_CBIOS_*) have no disk ROM and their machines no drive; C-BIOS's sub-ROM entry
-is a stub that returns at once, and calling it is safe. Measured there with no disk mounted (every case of [XD
-0-34] on all three C-BIOS builds):
+C-BIOS gives the references' results in all 38 cases, on its MSX2 and MSX2+ builds with zerobas's disk ROM: the data, the
+block, $F571-$F572, carry, the interrupt state, the error numbers and the files on the disk ([evidence/AE_xsubbltd_msx2_decoded.out](../../../evidence/AE_xsubbltd_msx2_decoded.out)).
+A file longer than one of its 128-byte reads (BG1.PIC, 276 bytes) is drawn whole [XD 35].
+`make msx2stage-acceptance` checks it.
 
-| what | reference | C-BIOS |
-|---|---|---|
-| the window at (DX, DY) | the array drawn | **left as preset** (nothing drawn) |
-| block | NX / NY from the file, FNPTR field := $8003 | **unchanged** |
-| $F571-$F572 | := $8003 | **unchanged** |
-| registers on return | A $00, F $54 (carry clear), BC / DE / HL / IX the call's own (Interface) | **every register as entered** (A $5A, **F $01: carry still set**, BC $BC0C, DE $DE0E, HL as entered, IX = the entry) |
-| H.ERRO on a missing file / an unquoted name | reached, E = 53 [XD 15] / E = 13 [XD 32] | **never reached**: no error of any kind |
-
-These are "no disk BASIC at all" readings, not a C-BIOS implementation to fix piecemeal: the whole call is
-missing. Whether a C-BIOS without a disk should raise an error (as a diskless reference would) is open: no
-diskless MSX2 reference was run.
+- The other registers differ: A $00 and F $40 after a call on C-BIOS (F $54 on the references), and BC, DE, HL, IX and IY hold
+  other values.
+- Without a disk ROM, C-BIOS calls H.ERRO with error 5. No reference without a disk ROM was measured.
+- If H.ERRO returns, C-BIOS shows `File error` and stops, because it has no BASIC to report the error.
+- The disk functions exist from the disk ROM's start-up on (its H.RUNC handler). C-BIOS calls H.STKE before that, so a
+  cartridge cannot use this call from H.STKE there ([evidence/AE_xhookorder.out](../../../evidence/AE_xhookorder.out)).
 
 ## On the turbo R
 

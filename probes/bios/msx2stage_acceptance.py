@@ -40,8 +40,9 @@ REPO = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)
 SPEC = os.path.join(REPO, "probes", "bios", "spec")
 PIN = os.path.join(REPO, "tests", "msx2stage-pin.txt")
 ROWS = ("msx2eu", "msx2jp", "msx2p")
-# probes that need a harness of their own around biosl_run (a prepared disk image), so they are run by it
-OWN_HARNESS = {"xsubbltd": "needs the disk image evidence/xsubbltd.py builds"}
+# probes with a harness of their own around biosl_run, whose output it prints: xsubbltd needs a prepared disk image, and
+# the files on the disk afterwards are part of its answer
+OWN_HARNESS = {"xsubbltd": ("evidence/xsubbltd.py", "check")}
 # probes that call entries only some rows' machines have: elsewhere nothing says what the address runs
 ONLY_ROWS = {"xrdres": ("msx2p",)}
 STATES = ("SAME", "DIFFERS", "OURS-NO-READING", "REF-NO-READING")
@@ -60,7 +61,7 @@ def probe_of(block: str) -> str:
 def probes() -> list[str]:
     out = []
     for f in sorted(os.listdir(SPEC)):
-        if not f.endswith(".asm") or f[:-4] in OWN_HARNESS:
+        if not f.endswith(".asm"):
             continue
         head = open(os.path.join(SPEC, f), encoding="utf-8", errors="replace").read(4000)
         if "docs/msx2/" in head:
@@ -92,8 +93,9 @@ def run(probe: str) -> tuple[str, dict[str, str], str]:
     # references come from tests/recorded/ (biosl_run's recorded answers); C-BIOS is measured on every run
     env.setdefault("ZEROBAS_RECORDED", "replay")
     env.setdefault("ZEROBAS_REFCACHE", "refs")
-    p = subprocess.run([sys.executable, "-u", os.path.join(REPO, "probes", "bios", "biosl_run.py"),
-                        f"probes/bios/spec/{probe}.asm", "--row", ONLY_ROWS.get(probe, ("msx2all",))[0]],
+    args = OWN_HARNESS.get(probe) or ("probes/bios/biosl_run.py", f"probes/bios/spec/{probe}.asm", "--row",
+                                      ONLY_ROWS.get(probe, ("msx2all",))[0])
+    p = subprocess.run([sys.executable, "-u", *args],
                        cwd=REPO, env=env, capture_output=True, text=True, timeout=900)
     return probe, verdicts(p.stdout + p.stderr), p.stdout + p.stderr
 

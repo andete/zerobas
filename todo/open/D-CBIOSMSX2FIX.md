@@ -124,6 +124,11 @@
         New probe xbltyjk, 37 cases, SAME on all three rows ([evidence/AE_xbltyjk_msx2.out](../../evidence/AE_xbltyjk_msx2.out)).
       ✅ CHKSLZ stays as it is (2026-12-22): one reference returns after 18 s, one crashes, one starts up again, so there is no
         behaviour to match ([docs/msx2/main/CHKSLZ.md](../../docs/msx2/main/CHKSLZ.md)).
+      ✅ BLTVD, BLTDV, BLTMD and BLTDM (2026-12-22), stubs until now: the sub-ROM moves the data, blt_file in the MSX2 main ROM does the
+        file calls through the BDOS, and the FCB and buffer are on the caller's stack, so no RAM is claimed. 38 cases, the saved files
+        included, match all three references ([evidence/AE_xsubbltd_msx2_decoded.out](../../evidence/AE_xsubbltd_msx2_decoded.out));
+        msx2stage-acceptance runs them now.
+      ⚠️ biosl_run gave our MSX2 machines no disk, a rule from before they had a drive. An `@disk` probe there measured nothing.
       Seen on the way:
       - xsubsc2's differing-byte count moves by up to 12 between runs of one build: its records hold clock-chip memory
         that earlier runs leave behind. The probe should set it first.

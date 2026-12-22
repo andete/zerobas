@@ -29,7 +29,7 @@
 ;
 ; @disk $ZEROBAS_TMP/xsubbltd.dsk
 ; @cap A000
-; @caplen 2310
+; @caplen 2610
 ; @vdpfull 9F7F 9F98
 ; @timeout 240
 
@@ -116,13 +116,25 @@ plain:
                 ret
 
 stke:
+                ld      a, ($F37D)          ; before the disk ROM's file functions are there: wait for the next
+                cp      $C3                 ; call (C-BIOS's own H.STKE; the disk's boot sector calls it again)
+                ret     nz
                 di
                 ld      a, $C9
                 ld      (H_STKE), a         ; once
                 ld      sp, $8FF0
+                ld      a, (EXPTBL)         ; from the boot sector page 0 is RAM: the main ROM back (ENASLT)
+                ld      c, a
+                in      a, ($A8)
+                xor     c
+                and     3
+                ld      a, c
+                ld      h, 0
+                call    nz, $0024
+                di
                 ld      hl, CAP
                 ld      de, CAP+1
-                ld      bc, $2400
+                ld      bc, $2700
                 ld      (hl), 0
                 ldir
                 ld      hl, names_rom
@@ -497,6 +509,9 @@ names_rom:
                 db      $22, $4C, $4F, $4E, $47, $4E, $41, $4D, $45, $2E, $50, $49, $43, $22, 0   ; lng "LONGNAME.PIC"
                 db      $22, $44, $56, $50, $2E, $50, $49, $43, $22, 0   ; dvp "DVP.PIC"
                 db      $22, $41, $3A, $44, $56, $41, $2E, $50, $49, $43, $22, 0   ; dva "A:DVA.PIC"
+                db      $22, $42, $47, $31, $2E, $50, $49, $43, $22, 0   ; bg1 "BG1.PIC"
+                db      $22, $42, $47, $32, $2E, $50, $49, $43, $22, 0   ; bg2 "BG2.PIC"
+                db      $22, $42, $47, $33, $2E, $50, $49, $43, $22, 0   ; bg3 "BG3.PIC"
 names_end:
 alt_rom:        db      $20, $90, $29, $90, $6C, $9E, $A1, $A2, $A3, $A4, $A5, $A6, $A7, $A8, $A9
 cases:
@@ -675,6 +690,21 @@ cases:
                 dw      0
                 db      0, 1
                 dw      $96F8
+                dw      $019D, $F562   ; 35 BLTVD "BG1.PIC" (16 x 17) -> (40,8), the window over its rows 7-12
+                db      8, $C4, $9E, $53, $54, $28, $00, $08, $00, $59, $5A, $5B, $5C, $5D, $00, $00, $00
+                dw      40
+                db      15, 0
+                dw      $0000
+                dw      $01A1, $F562   ; 36 BLTDV SCREEN 8 (8,8) 130x3 -> "BG2.PIC" (394 bytes)
+                db      8, $08, $00, $08, $00, $CE, $9E, $57, $58, $82, $00, $03, $00, $5D, $00, $5F, $00
+                dw      8
+                db      7, 2
+                dw      $0000
+                dw      $01A1, $F562   ; 37 BLTDV SCREEN 8 (8,8) 124x1 -> "BG3.PIC" (128 bytes)
+                db      8, $08, $00, $08, $00, $D8, $9E, $57, $58, $7C, $00, $01, $00, $5D, $00, $5F, $00
+                dw      8
+                db      7, 2
+                dw      $0000
                 dw      0
 ; ---- CASES END ----
 

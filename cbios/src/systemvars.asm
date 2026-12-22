@@ -339,6 +339,9 @@ BUFMIN:         equ     $F55D
 ; for INPUT or LINE INPUT BASIC statements
 BUF:            equ     $F55E
 
+; F37D: the disk ROM's file functions; there only with a disk ROM
+BDOS:           equ     $F37D
+
 ; F562-F570: used by bitblit routines to store the register data
 SX:             equ     $F562
 SY:             equ     $F564

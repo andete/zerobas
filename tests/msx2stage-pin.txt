@@ -103,6 +103,9 @@ xsubbeep msx2p DIFFERS:9287
 xsubblt msx2eu DIFFERS:23
 xsubblt msx2jp DIFFERS:23
 xsubblt msx2p DIFFERS:21
+xsubbltd msx2eu SAME
+xsubbltd msx2jp SAME
+xsubbltd msx2p SAME
 xsubbmv msx2eu SAME
 xsubbmv msx2jp SAME
 xsubbmv msx2p SAME

@@ -124,10 +124,10 @@ INSLNO, PUTVRM, KYKLOK, PUTCHR); the 20 BASIC internals and RESVI are missing to
 | $0191 | BLTVV | sub | MSX2 | implemented | TH App. 3 | [sub/BLTVV.md](sub/BLTVV.md) |  |
 | $0195 | BLTVM | sub | MSX2 | implemented | TH App. 3 | [sub/BLTVM.md](sub/BLTVM.md) |  |
 | $0199 | BLTMV | sub | MSX2 | implemented | TH App. 3 | [sub/BLTMV.md](sub/BLTMV.md) |  |
-| $019D | BLTVD | sub | MSX2 | stub | TH App. 3 | [sub/BLTVD.md](sub/BLTVD.md) |  |
-| $01A1 | BLTDV | sub | MSX2 | stub | TH App. 3 | [sub/BLTDV.md](sub/BLTDV.md) |  |
-| $01A5 | BLTMD | sub | MSX2 | stub | TH App. 3 | [sub/BLTMD.md](sub/BLTMD.md) |  |
-| $01A9 | BLTDM | sub | MSX2 | stub | TH App. 3 | [sub/BLTDM.md](sub/BLTDM.md) |  |
+| $019D | BLTVD | sub | MSX2 | implemented | TH App. 3 | [sub/BLTVD.md](sub/BLTVD.md) |  |
+| $01A1 | BLTDV | sub | MSX2 | implemented | TH App. 3 | [sub/BLTDV.md](sub/BLTDV.md) |  |
+| $01A5 | BLTMD | sub | MSX2 | implemented | TH App. 3 | [sub/BLTMD.md](sub/BLTMD.md) |  |
+| $01A9 | BLTDM | sub | MSX2 | implemented | TH App. 3 | [sub/BLTDM.md](sub/BLTDM.md) |  |
 | $01AD | NEWPAD | sub | MSX2 | implemented | TH App. 1 | [sub/NEWPAD.md](sub/NEWPAD.md) |  |
 | $01B1 | GETPUT | sub | MSX2 | missing | MAP only | — BASIC statement internal, not a BIOS call | HL = BASIC text pointer |
 | $01B5 | CHGMDP | sub | MSX2 | implemented | TH App. 1 | [sub/CHGMDP.md](sub/CHGMDP.md) |  |

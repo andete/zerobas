@@ -587,9 +587,7 @@ def one(rung: str, rows: str) -> int:
             ref_m, zb_m = ROWS[row]
             tr = row == "turbor"
             ref = run(ref_m, rom, st, td, disk=(row != "nodisk"), cpuinfo=tr)
-            # C-BIOS's MSX2 / MSX2+ machines have no disk drive (Joost: "c-bios in any form doesn't have disk yet");
-            # openMSX refuses -diska there, which left the side with NO READING (D-MSX2SPEC, the BLT disk calls)
-            zb = run(zb_m, rom, st, td, disk=(row != "nodisk" and not row.startswith("msx2")), cpuinfo=tr)
+            zb = run(zb_m, rom, st, td, disk=(row != "nodisk"), cpuinfo=tr)
             print(f"===== {a.rung} {row}: {ref_m} vs {zb_m} =====")
             if st["dumpstate"]:              # D-TRSPEC: where each machine is at the dump
                 for n, g in (("ref ", ref), ("ours", zb)):

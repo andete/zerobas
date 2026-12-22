@@ -3006,6 +3006,9 @@ bltvv:
 ; Registers: All
 bltvm:
                 ld      hl,(SX)
+                ld      ix,blt_ram_in
+; From HL; the routine at IX gives the bytes after NX and NY.
+bltvm_from:
                 ld      c,(hl)                  ; read NX from screen data to BC
                 inc     hl
                 ld      b,(hl)
@@ -3118,13 +3121,23 @@ bltvm_get:
 bltvm_bit:
                 sla     c
                 jr      nz,bltvm_have
-                ld      c,(hl)
-                inc     hl
+                call    blt_ix
                 scf
                 rl      c
 bltvm_have:
                 rla
                 jr      nc,bltvm_bit
+                ret
+
+blt_ix:
+                jp      (ix)
+blt_ram_in:
+                ld      c,(hl)
+                inc     hl
+                ret
+blt_ram_out:
+                ld      (hl),a
+                inc     hl
                 ret
 
 ; DE = how many dots of a row are on the screen
@@ -3169,6 +3182,9 @@ bltvm_width_end:
 ;            the VDP stops early and the last dot it gave is repeated.
 bltmv:
                 ld      hl,(DX)
+                ld      ix,blt_ram_out
+; To HL; the routine at IX takes the bytes after NX and NY.
+bltmv_to:
                 ld      bc,(NX)
                 ld      de,(NY)
                 ld      (hl),c                  ; write NX to screen data
@@ -3234,8 +3250,7 @@ bltmv_shift:
                 pop     bc
                 ld      c,a
                 jr      nc,bltmv_next
-                ld      (hl),a
-                inc     hl
+                call    blt_ix
                 ld      c,1
 bltmv_next:
                 dec     de
@@ -3254,81 +3269,263 @@ bltmv_next:
 bltmv_fill:
                 add     a,a
                 jr      nc,bltmv_fill
-                ld      (hl),a
+                call    blt_ix
                 or      a
                 ret
 
 ;-------------------------------------
-; $019D BLTVD
-; Function:  Copy from diskfile to VRAM
-; Input:     SX = address to diskfile name
-;            DX, DY, NX, NY, ARG_, L_OP
-;            NX and NY are required in diskfile
-; Registers: All
-; NOTE: this implementation is still a stub!
-bltvd:
-                push    hl
-                push    af
-                ld      hl,bltvd_text
-                call    print_debug
-                pop     af
-                pop     hl
+; The disk forms of the block transfers. The file calls are in the main ROM
+; (blt_file), since a disk ROM needs that in page 0. On the stack is a frame:
+; the FCB, then a buffer. The word after the block, which the references also
+; write, points to it during the call.
+; A file error goes to H.ERRO with the BASIC error number in E.
+BLT_FILE:       equ     $3B00                   ; blt_file in the main ROM
+BLT_PTR:        equ     SX+15
+BLT_FCB:        equ     37
+BLT_BUF:        equ     128
+BLT_FRAME:      equ     BLT_FCB+BLT_BUF
+BLT_DONE:       equ     $8003                   ; what the references leave in the
+                                                ; name's field and after the block
+; Input:     A = 0 open, 1 create, 2 read, 3 write, 4 close; HL = the frame
+;            DE = the name (open, create) or the bytes (read, write)
+;            BC = how many
+; Registers: AF, BC
+blt_file:
+                push    ix
+                push    iy
+                ld      ix,BLT_FILE
+                ld      iy,(EXPTBL - 1)
+                call    calslt
+                pop     iy
+                pop     ix
                 ret
-bltvd_text:     db      "BLTVD",0
+
+;-------------------------------------
+; $019D BLTVD
+; Function:  Copy from a disk file to VRAM
+; Input:     SX = address of the file's name, in quotes, then a 0
+;            DX, DY, ARG_, L_OP
+; Output:    NX, NY as in the file, which is screen data as BLTVM's
+; Registers: All
+bltvd:
+                ld      de,(SX)
+                ld      hl,-BLT_FRAME
+                add     hl,sp
+                ld      sp,hl
+                xor     a
+                call    blt_file
+                ld      (BLT_PTR),hl
+                ld      hl,BLT_DONE
+                ld      (SX),hl
+                call    blt_fill
+                ld      ix,blt_in
+                call    bltvm_from
+                sbc     a,a
+blt_free:
+                ld      hl,(BLT_PTR)
+                ld      de,BLT_FRAME
+                add     hl,de
+                ld      sp,hl
+                ld      hl,BLT_DONE
+                ld      (BLT_PTR),hl
+                add     a,a
+                ret
+
+; C = the next byte of the file; HL = its place in the buffer, and the next
+; Registers: C, HL
+blt_in:
+                ld      c,(hl)
+                inc     hl
+                push    af
+                call    blt_at_end
+                call    z,blt_fill
+                pop     af
+                ret
+
+; Z if HL is at the buffer's end. Registers: F
+blt_at_end:
+                push    de
+                push    hl
+                ld      de,(BLT_PTR)
+                and     a
+                sbc     hl,de
+                ld      de,BLT_FRAME
+                sbc     hl,de
+                pop     hl
+                pop     de
+                ret
+
+; HL = the frame, DE = its buffer. Registers: F
+blt_buffer:
+                ld      hl,(BLT_PTR)
+                ld      de,BLT_FCB
+                add     hl,de
+                ex      de,hl
+                ld      hl,(BLT_PTR)
+                ret
+
+; Fills the buffer from the file; HL = the buffer. Registers: AF, HL
+blt_fill:
+                push    bc
+                push    de
+                call    blt_buffer
+                ld      bc,BLT_BUF
+                ld      a,2
+                jr      blt_buffer_file
+
+; Writes the buffer's bytes before HL to the file; HL = the buffer
+; Registers: AF, HL
+blt_flush:
+                push    bc
+                push    de
+                push    hl
+                call    blt_buffer
+                ex      (sp),hl
+                and     a
+                sbc     hl,de
+                ld      b,h
+                ld      c,l
+                pop     hl
+                ld      a,3
+blt_buffer_file:
+                call    blt_file
+                ex      de,hl
+                pop     de
+                pop     bc
+                ret
 
 ;-------------------------------------
 ; $01A1 BLTDV
-; Function:  Copy from VRAM to diskfile
-; Input:     SX, SY, DX, NX, NY, ARG_, L_OP
-;            DX = address to diskfile name
-;            NX and NY are written to diskfile
+; Function:  Copy from VRAM to a disk file
+; Input:     SX, SY, NX, NY, ARG_
+;            DX = address of the file's name, in quotes, then a 0
+; Output:    the file: screen data as BLTMV's
 ; Registers: All
-; NOTE: this implementation is still a stub!
 bltdv:
-                push    hl
+                ld      de,(DX)
+                ld      hl,-BLT_FRAME
+                add     hl,sp
+                ld      sp,hl
+                ld      a,1
+                call    blt_file
+                ld      (BLT_PTR),hl
+                ld      de,BLT_DONE
+                ld      (DX),de
+                ld      de,BLT_FCB
+                add     hl,de
+                ld      ix,blt_out
+                call    bltmv_to
+                sbc     a,a
                 push    af
-                ld      hl,bltdv_text
-                call    print_debug
+                call    blt_flush
+                ld      hl,(BLT_PTR)
+                ld      a,4
+                call    blt_file
                 pop     af
-                pop     hl
-                ret
-bltdv_text:     db      "BLTDV",0
+                jp      blt_free
+
+; Puts A in the buffer at HL, and writes the buffer when it is full.
+; Registers: AF, HL
+blt_out:
+                ld      (hl),a
+                inc     hl
+                call    blt_at_end
+                ret     nz
+                jr      blt_flush
 
 ;-------------------------------------
 ; $01A5 BLTMD
-; Function:  Copy from diskfile to RAM
-; Input:     SX = address to diskfile name
-;            DX = base address in RAM
-;            DY = end address in RAM
+; Function:  Copy from a disk file to RAM
+; Input:     HL = the block: the address of the file's name (in quotes, then a
+;                 0), a word not used, the first and the last address in RAM
 ; Registers: All
-; NOTE: this implementation is still a stub!
+; Remark:    Reads up to the file's end. A last address just before the first
+;            reads nothing.
 bltmd:
-                push    hl
-                push    af
-                ld      hl,bltmd_text
-                call    print_debug
-                pop     af
-                pop     hl
-                ret
-bltmd_text:     db      "BLTMD",0
+                ld      e,(hl)
+                inc     hl
+                ld      d,(hl)
+                inc     hl
+                inc     hl
+                inc     hl
+                ld      c,(hl)
+                inc     hl
+                ld      b,(hl)
+                inc     hl
+                ld      a,(hl)
+                inc     hl
+                ld      h,(hl)
+                ld      l,a
+                xor     a
+                jr      blt_ram
 
 ;-------------------------------------
 ; $01A9 BLTDM
-; Function:  Copy from RAM to diskfile
-; Input:     SX = base address in RAM
-;            SY = end address in RAM
-;            DX = address to diskfile name
+; Function:  Copy from RAM to a disk file
+; Input:     HL = the block: the first and the last address in RAM, and the
+;                 address of the file's name, in quotes, then a 0
 ; Registers: All
-; NOTE: this implementation is still a stub!
 bltdm:
-                push    hl
+                ld      c,(hl)
+                inc     hl
+                ld      b,(hl)
+                inc     hl
+                ld      e,(hl)
+                inc     hl
+                ld      d,(hl)
+                inc     hl
+                ld      a,(hl)
+                inc     hl
+                ld      h,(hl)
+                ld      l,a
+                ex      de,hl
+                ld      a,1
+
+; BC = the first address, HL = the last, DE = the name, A = 0 to read, 1 to write
+blt_ram:
                 push    af
-                ld      hl,bltdm_text
-                call    print_debug
+                and     a
+                sbc     hl,bc
+                inc     hl
                 pop     af
+                push    hl                      ; how many
+                push    bc
+                push    af
+                ld      hl,-BLT_FCB
+                add     hl,sp
+                ld      sp,hl
+                call    blt_file
+                push    hl
+                ld      de,BLT_FCB+1
+                add     hl,de
+                ld      a,(hl)                  ; A as it came
+                inc     hl
+                ld      e,(hl)
+                inc     hl
+                ld      d,(hl)
+                inc     hl
+                ld      c,(hl)
+                inc     hl
+                ld      b,(hl)
                 pop     hl
+                add     a,2
+                call    blt_file
+                ld      a,4
+                call    blt_file
+                ld      de,BLT_FCB
+                add     hl,de
+                ld      sp,hl
+                pop     af
+                pop     de
+                pop     hl
+                ld      a,h
+                or      l
+                jr      nz,blt_ram_end
+                ld      de,BLT_DONE
+blt_ram_end:
+                ld      (BLT_PTR),de
+                xor     a
                 ret
-bltdm_text:     db      "BLTDM",0
 
 ;-------------------------------------
 ; $0131 VDPSTA

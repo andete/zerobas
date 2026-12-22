@@ -1281,7 +1281,7 @@ evidence/AE_xbblk12_r1_cf3300.out	0c9e767a16f8				unknown
 evidence/AE_xbblk12_r1_disk.out	0c9e767a16f8				unknown	
 evidence/AE_xbeepq_msx2.out	c6f8c05d8b16	probes/bios/biosl_run.py	probes/bios/spec/xbeepq.asm --row msx2all	Philips_NMS_8250,zerobas_CBIOS_MSX2_EU_DISK,Sony_HB-F900,zerobas_CBIOS_MSX2_JP_DISK,Panasonic_FS-A1WSX,zerobas_CBIOS_MSX2+_JP_DISK	stated	file
 evidence/AE_xbf_msx2.out	ae328ecfca0b	xbf_decode.py			inferred	cite:docs/msx2/main/BIGFIL.md
-evidence/AE_xbltyjk_msx2.out		probes/bios/biosl_run.py	probes/bios/spec/xbltyjk.asm --row msx2all	Philips_NMS_8250,zerobas_CBIOS_MSX2_EU_DISK,Sony_HB-F900,zerobas_CBIOS_MSX2_JP_DISK,Panasonic_FS-A1WSX,zerobas_CBIOS_MSX2+_JP_DISK	stated	file
+evidence/AE_xbltyjk_msx2.out	650a83543712	probes/bios/biosl_run.py	probes/bios/spec/xbltyjk.asm --row msx2all	Philips_NMS_8250,zerobas_CBIOS_MSX2_EU_DISK,Sony_HB-F900,zerobas_CBIOS_MSX2_JP_DISK,Panasonic_FS-A1WSX,zerobas_CBIOS_MSX2+_JP_DISK	stated	file
 evidence/AE_xbootset_msx2.out	dce86810402e	evidence/xbootset_run.py	Philips_NMS_8250 Sony_HB-F900 Panasonic_FS-A1WSX zerobas_CBIOS_MSX2_EU_DISK zerobas_CBIOS_MSX2_JP_DISK zerobas_CBIOS_MSX2+_JP_DISK	Philips_NMS_8250,Sony_HB-F900,Panasonic_FS-A1WSX,zerobas_CBIOS_MSX2_EU_DISK,zerobas_CBIOS_MSX2_JP_DISK,zerobas_CBIOS_MSX2+_JP_DISK	stated	file
 evidence/AE_xbstamp_cf3300.out	018fa5592289				unknown	
 evidence/AE_xbstamp_disk.out	018fa5592289				unknown	
@@ -1332,6 +1332,7 @@ evidence/AE_xfont_msx2.out	bfd6dffbc260	probes/bios/biosl_run.py	probes/bios/spe
 evidence/AE_xgetcpu2_tr.out	64eec20d3bae				unknown	
 evidence/AE_xgetcpu2_tr_decoded.out	64eec20d3bae				unknown	
 evidence/AE_xgetcpu_tr.out	f631381663b7				unknown	
+evidence/AE_xhookorder.out		evidence/xhookorder_run.py	Philips_NMS_8250 Sony_HB-F900 Panasonic_FS-A1WSX National_CF-3300 zerobas_CBIOS_MSX2_EU_DISK zerobas_CBIOS_MSX2+_JP_DISK zerobas_CBIOS_MSX1_EU_DISK	Philips_NMS_8250,Sony_HB-F900,Panasonic_FS-A1WSX,National_CF-3300,zerobas_CBIOS_MSX2_EU_DISK,zerobas_CBIOS_MSX2+_JP_DISK,zerobas_CBIOS_MSX1_EU_DISK	stated	file
 evidence/AE_xinig_cf.out	658d345744b4				unknown	
 evidence/AE_xinitguard_nodisk.out	87aa16ec24e8				unknown	
 evidence/AE_xkana_msx2.out	5a4147d23db1	probes/bios/biosl_run.py	probes/bios/spec/xkana.asm --row msx2all	Philips_NMS_8250,zerobas_CBIOS_MSX2_EU_DISK,Sony_HB-F900,zerobas_CBIOS_MSX2_JP_DISK,Panasonic_FS-A1WSX,zerobas_CBIOS_MSX2+_JP_DISK	stated	file
@@ -1381,8 +1382,8 @@ evidence/AE_xspr3_msx2.out	e062a9def82e	xspr3_decode.py			inferred	cite:docs/msx
 evidence/AE_xsubbeep_c.out	c6f8c05d8b16	probes/bios/biosl_run.py	probes/bios/spec/xsubbeep.asm --row msx2all	Philips_NMS_8250,zerobas_CBIOS_MSX2_EU_DISK,Sony_HB-F900,zerobas_CBIOS_MSX2_JP_DISK,Panasonic_FS-A1WSX,zerobas_CBIOS_MSX2+_JP_DISK	stated	file
 evidence/AE_xsubbeep_msx2.out	8e50168ff8eb	xsubbeep_decode.py			inferred	cite:docs/msx2/sub/BEEP.md
 evidence/AE_xsubblt_msx2.out	e1f1eece2eee	xsubblt_decode.py			inferred	cite:docs/msx2/sub/BLTMV.md
-evidence/AE_xsubbltd_msx2.out	967f8cef9d5e	evidence/xsubbltd.py			inferred	cite:docs/msx2/sub/BLTDM.md
-evidence/AE_xsubbltd_msx2_decoded.out	967f8cef9d5e	evidence/xsubbltd.py			inferred	cite:docs/msx2/sub/BLTDM.md
+evidence/AE_xsubbltd_msx2.out	967f8cef9d5e	probes/bios/biosl_run.py	probes/bios/spec/xsubbltd.asm --row msx2all	Philips_NMS_8250,zerobas_CBIOS_MSX2_EU_DISK,Sony_HB-F900,zerobas_CBIOS_MSX2_JP_DISK,Panasonic_FS-A1WSX,zerobas_CBIOS_MSX2+_JP_DISK	stated	file
+evidence/AE_xsubbltd_msx2_decoded.out	967f8cef9d5e	evidence/xsubbltd.py	decode (the run in AE_xsubbltd_msx2.out, the kept disk images)		stated	file
 evidence/AE_xsubbmv_msx2.out	4b2da5ae2d19	probes/bios/biosl_run.py	probes/bios/spec/xsubbmv.asm --row msx2all	Philips_NMS_8250,zerobas_CBIOS_MSX2_EU_DISK,Sony_HB-F900,zerobas_CBIOS_MSX2_JP_DISK,Panasonic_FS-A1WSX,zerobas_CBIOS_MSX2+_JP_DISK	stated	file
 evidence/AE_xsubbmv_msx2_decoded.out	4b2da5ae2d19	probes/bios/biosl_run.py	probes/bios/spec/xsubbmv.asm --row msx2all	Philips_NMS_8250,zerobas_CBIOS_MSX2_EU_DISK,Sony_HB-F900,zerobas_CBIOS_MSX2_JP_DISK,Panasonic_FS-A1WSX,zerobas_CBIOS_MSX2+_JP_DISK	stated	file
 evidence/AE_xsubbox2_msx2.out	646dd164f0ce	xsubbox_decode.py			inferred	cite:docs/msx2/sub/DOGRPH.md
@@ -5045,6 +5046,7 @@ evidence/xgetcpu_decode.py	f631381663b7				n/a
 evidence/xgfx3scr01.asm	2e3ecd407f97				n/a	
 evidence/xgfxscr01.asm	2e3ecd407f97				n/a	
 evidence/xhookclaim.py	f3f53e649719				n/a	
+evidence/xhookorder_run.py					n/a	
 evidence/xifacetrace.py	1ca6e6a9e3da				n/a	
 evidence/xinpodd.asm	688d26f76a44				n/a	
 evidence/xkana_decode.py	5a4147d23db1				n/a	
