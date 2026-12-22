@@ -2322,7 +2322,7 @@ exr_chk:
                 jr      ex_read             ; a comma: ex_read's own `inc hl` steps
                                             ; past it, then the next variable
 exr_nan:                                    ; the item is not a number
-                cp      5                   ; VAL's code 5: `1E99` -> Overflow (6)
+                cp      6                   ; Overflow (`1E99`) is raised as it is
                                             ; (the flags ride over the loads and stores below)
                 ld      hl,(RDV_VAL)        ; leave the item unread, as the VG-8020:
                 ld      (DATAPTR),hl        ; a second READ refuses it again
