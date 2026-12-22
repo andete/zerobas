@@ -83,6 +83,8 @@
       ✅ DELLNO and INSLNO (2026-12-22), missing until now, and the main ROM's EOL they end in: with H past the row's end EOL
         cleared far too much, and in SCREEN 5-8 it followed ACPAGE. New probe xdlnm, 117 cases, SAME on all three rows
         ([evidence/AE_xdlnm_msx2.out](../../evidence/AE_xdlnm_msx2.out)).
+      ✅ PUTVRM (2026-12-22), missing until now. New probe xputvr, 69 cases, SAME on all three rows
+        ([evidence/AE_xputvr_msx2.out](../../evidence/AE_xputvr_msx2.out)).
       ⚠️ A VRAM checksum that only rotates and adds cannot see which byte fills a long run. Mix the address in, as xclrspr and
         xsubini do now.
       Seen on the way:

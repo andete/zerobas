@@ -322,6 +322,8 @@ MODEL_MSX:      equ     MODEL_SUBROM
                 jp      inslno
 
 ; $0129 PUTVRM
+                ds      $0129 - $,$C9
+                jp      putvrm
 
 ; $012D WRTVDP Write to VDP register.
                 ds      $012D - $,$C9
@@ -1634,6 +1636,38 @@ line_copy_out:
                 jr      nz,line_copy_part
                 pop     bc
                 pop     hl
+                ret
+
+;-------------------------------------
+; $0129 PUTVRM
+; Function : Writes a byte to the name table cell at (H, L) of the text window,
+;            in the active page
+; Input    : C - the byte
+;            H - the column, L - the row, both from 1
+; Output   : A = C, DE = the cell's offset from NAMBAS
+; Registers: AF, DE
+putvrm:
+                push    hl
+                push    bc
+                ld      d,h
+                ld      a,l
+                dec     a
+                call    line_addr
+                ld      e,d
+                dec     e
+                ld      d,0
+                add     hl,de
+                push    hl
+                ld      bc,(NAMBAS)
+                or      a
+                sbc     hl,bc
+                ex      de,hl
+                pop     hl
+                call    nsetwr
+                pop     bc
+                pop     hl
+                ld      a,c
+                out     (VDP_DATA),a
                 ret
 
 ; Input    : A = a row, from 0

@@ -50,11 +50,10 @@ different moments, and the interrupt-counter cells differ) [PV1 0-11] [PV2 0-7] 
   **F** = the flags of an `OR` that gives ((address of the byte) high byte AND $3F) OR $40 — the VDP's
   write-setup byte: S, Z and bits 5 / 3 from it, P/V = its parity, H = N = C = 0. It read $00, $04, $08, $0C,
   $28 and $2C, and all 32 measured values fit (e.g. $2BD8 → $6B → $28, $1844 → $58 → $08, $0456 → $44 → $04)
-  [M PV1 0-11, PV2 0-7, PV3 0-11]. Every address was below $4000, so the AND $3F is [A]; a test that does not
-  set up such an address leaves F to this rule or leaves it out.
+  [M PV1 0-11, PV2 0-7, PV3 0-11]. The AND $3F: round 4.
 - **Interrupts:** entered with interrupts off, the call returns with them **on** (IFF = 1, and one
-  timer interrupt ran inside the call: JIFFY +1, INTCNT −1, SCNCNT −1) [M PV1 0-11, PV2 0-7, PV3 0-11]. Entry
-  with interrupts on: [A].
+  timer interrupt ran inside the call: JIFFY +1, INTCNT −1, SCNCNT −1) [M PV1 0-11, PV2 0-7, PV3 0-11]. Entered
+  with interrupts on: round 4.
 
 ### Behaviour
 
@@ -87,17 +86,24 @@ different moments, and the interrupt-counter cells differ) [PV1 0-11] [PV2 0-7] 
 - **Nothing else changes:** exactly one VRAM byte in $0000-$7FFF differs from its pattern, the sums of
   $8000-$1FFFF are unchanged, the work area changes only by the timer interrupt (SCNCNT, JIFFY,
   INTCNT, STATFL), CSRX / CSRY are kept [M PV1 0-11, PV2 0-7].
-- **The VDP after the call:** R#14 = 0 [M PV1 0-11, PV3 0-11] (the byte's address was below $4000 in every case;
-  an address at or above $4000: [A]); the VDP address counter = the written address + 1 (its 14 bits)
+- **The VDP after the call:** R#14 = 0 [M PV1 0-11, PV3 0-11] (the byte's address was below $4000 in every case); the VDP address counter = the written address + 1 (its 14 bits)
   [M PV1 0-11]; no other VDP register changes [M PV1 0-11].
+
+**Round 4** [M] (2026-12-22, 69 cases with all 128 KB of VRAM checked, [xputvr.asm](../../../probes/bios/spec/xputvr.asm),
+[evidence/AE_xputvr_msx2_decoded.out](../../../evidence/AE_xputvr_msx2_decoded.out); all three references agree in every
+case):
+
+- SCREEN 2 to 8 follow the same rule with W = 32: one byte written, C itself.
+- The byte goes to the page **ACPAGE** names, addressed as the sub-ROM's [NWRVRM](NWRVRM.md) does: a page is $1000 bytes in
+  SCREEN 0 ($2000 with LINLEN above 40), $4000 in SCREEN 1-4, $8000 in SCREEN 5 and 6, $10000 in SCREEN 7 and 8.
+- NAMBAS counts in full: $3FF0 and $7FF0 cross into the next 16 KB in every mode; $FFF0 wraps to $0000 of the same 64 KB.
+- MODE's bit 3 ($FAFC) changes nothing.
+- F follows its rule at these addresses too: the AND $3F is there.
+- Entered with interrupts on, they are on afterwards.
 
 ## Differences from the reference
 
-C-BIOS's MSX2 / MSX2+ builds (the subject) have no PUTVRM: the sub-ROM's $0129 holds `RET` ($C9), so
-calling it returns at once — nothing written to VRAM, A / DE unchanged (A = $41 and DE = $090B where
-the references give C and the offset), interrupts left off ([evidence/AE_xsubpvr_msx2.out](../../../evidence/AE_xsubpvr_msx2.out),
-[evidence/AE_xsubpvr2_msx2.out](../../../evidence/AE_xsubpvr2_msx2.out),
-[evidence/AE_xsubpvr3_msx2.out](../../../evidence/AE_xsubpvr3_msx2.out), every case on all three rows).
+None known: C-BIOS agrees on every case of round 4, on all three machines, registers included.
 
 ## On the turbo R
 
@@ -105,9 +111,6 @@ Measured 2026-11-23 (D-TRSPEC) on the FS-A1GT / FS-A1ST: every case gives the sa
 
 ## Open (not measured)
 
-- SCREEN 2, 3, 4 and 6, 7, 8; MODE's address-mask bit ($FAFC bit 3) and ACPAGE ≠ 0 (both change the
-  sub-ROM's [NWRVRM](NWRVRM.md) addressing); a target address at or above $4000.
-- Entry with interrupts on; F for an address at or above $4000 (the AND $3F of the rule).
 - Whether the purpose is the screen editor's "put a character" step: what the entry is for cannot be
   pinned down from its effects beyond the rule above.
 
@@ -118,4 +121,4 @@ MSX1 [WRTVRM](../../bios/WRTVRM.md), [CHPUT](../../bios/CHPUT.md).
 
 ## Tests that cover it
 
-none yet
+`make msx2stage-acceptance` (xsubpvr, xsubpvr2, xsubpvr3, xputvr).
