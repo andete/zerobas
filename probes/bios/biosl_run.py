@@ -505,8 +505,14 @@ def run(machine: str, rom: str, st: dict, td: str, disk: bool = False, cpuinfo: 
            ["-command", "set renderer none; set sound_driver null" + plug, "-script", script])
 
     def launch():
+        # An openMSX home of its own: openMSX keeps clock-chip memory and SRAM there from run to run, and the MSX2 start-up
+        # takes its colours and screen settings from the clock chip. The machines still come from the user's share folder.
+        home = os.path.join(td, machine + ".home")
+        os.makedirs(home, exist_ok=True)
+        env = dict(os.environ, OPENMSX_HOME=home)
+        env.setdefault("OPENMSX_USER_DATA", openmsx_paths.find_user_share())
         subprocess.run(omsx_preflight.guarded(cmd), stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
-                       timeout=600)
+                       timeout=600, env=env)
         drop_unfinished_capture(machine, out)
         return "ok"
     # A reference machine's dump of the rung is a constant of the reference: served from the reference store, or
