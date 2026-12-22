@@ -1,0 +1,70 @@
+# command: python3 -u probes/bios/biosl_run.py probes/bios/spec/xisflhk.asm --row both   (then --row cf3300, --row msx2all, --row msxtr)
+# command: python3 probes/bios/biosl_run.py probes/bios/spec/xisflhk.asm --row both
+# describe: cbios-disk-rom-7-100-g5217050e4-dirty
+# machines: Philips_VG_8020,zerobas_MSX1_EU,Philips_VG_8020_NMS1200,zerobas_MSX1_EU_DISK
+# roms: basic-reloc.rom=b44c390f cbios_logo_msx1_basic.rom=01d57821 disk.rom=759dd896 sub.rom=f4c1224b zerobas-main-eu.rom=c4ccc72e
+===== probes/bios/spec/xisflhk.asm nodisk: Philips_VG_8020 vs zerobas_MSX1_EU =====
+  VDP R#1 at the dump: ref 224, ours 224
+  ref : jiffy=bd00 typed=0 scncnt=01 newkey=ffffffffffffffffffffff hkeyi,htimi=c9c9c9c9c9c9c9c9c9c9
+  ours: jiffy=8200 typed=0 scncnt=01 newkey=ffffffffffffffffffffff hkeyi,htimi=c9c9c9c9c9c9c9c9c9c9
+  CAP ref : 015a0c68245713df9b00446824571300015a0c68245713df9b36246824571300
+  CAP ours: 015a0c68245713df9b00446824571300015a0c68245713df9b36246824571300
+  SAME (0 allowlisted)
+===== probes/bios/spec/xisflhk.asm disk: Philips_VG_8020_NMS1200 vs zerobas_MSX1_EU_DISK =====
+  VDP R#1 at the dump: ref 224, ours 224
+  ref : jiffy=e500 typed=0 scncnt=03 newkey=ffffffffffffffffffffff hkeyi,htimi=c9c9c9c9c9f7811879c9
+  ours: jiffy=8200 typed=0 scncnt=01 newkey=ffffffffffffffffffffff hkeyi,htimi=c9c9c9c9c9c9c9c9c9c9
+  CAP ref : 015a0c68245713df9b00446824571300015a0c68245713df9b36246824571300
+  CAP ours: 015a0c68245713df9b00446824571300015a0c68245713df9b36246824571300
+  SAME (0 allowlisted)
+===== biosl: ALL SAME (allowlisted bytes excused) =====
+# command: python3 probes/bios/biosl_run.py probes/bios/spec/xisflhk.asm --row cf3300
+# describe: cbios-disk-rom-7-100-g5217050e4-dirty
+# machines: National_CF-3300,zerobas_MSX1_EU_DISK
+# roms: basic-reloc.rom=b44c390f cbios_logo_msx1_basic.rom=01d57821 disk.rom=759dd896 sub.rom=f4c1224b zerobas-main-eu.rom=c4ccc72e
+===== probes/bios/spec/xisflhk.asm cf3300: National_CF-3300 vs zerobas_MSX1_EU_DISK =====
+  VDP R#1 at the dump: ref 224, ours 224
+  ref : jiffy=5b00 typed=0 scncnt=03 newkey=ffffffffffffffffffffff hkeyi,htimi=c9c9c9c9c9c9c9c9c9c9
+  ours: jiffy=8200 typed=0 scncnt=01 newkey=ffffffffffffffffffffff hkeyi,htimi=c9c9c9c9c9c9c9c9c9c9
+  CAP ref : 015a0c68245713df9b00446824571300015a0c68245713df9b36246824571300
+  CAP ours: 015a0c68245713df9b00446824571300015a0c68245713df9b36246824571300
+  SAME (0 allowlisted)
+===== biosl: ALL SAME (allowlisted bytes excused) =====
+# command: python3 probes/bios/biosl_run.py probes/bios/spec/xisflhk.asm --row msx2all
+# describe: cbios-disk-rom-7-100-g5217050e4-dirty
+# machines: Philips_NMS_8250,zerobas_CBIOS_MSX2_EU_DISK,Sony_HB-F900,zerobas_CBIOS_MSX2_JP_DISK,Panasonic_FS-A1WSX,zerobas_CBIOS_MSX2+_JP_DISK
+# roms: basic-reloc.rom=b44c390f cbios_logo_msx1_basic.rom=01d57821 disk.rom=759dd896 sub.rom=f4c1224b zerobas-main-eu.rom=c4ccc72e
+===== probes/bios/spec/xisflhk.asm msx2eu: Philips_NMS_8250 vs zerobas_CBIOS_MSX2_EU_DISK =====
+  VDP R#1 at the dump: ref 96, ours 96
+  ref : jiffy=8700 typed=0 scncnt=01 newkey=ffffffffffffffffffffff hkeyi,htimi=c9c9c9c9c9c9c9c9c9c9
+  ours: jiffy=e000 typed=0 scncnt=01 newkey=ffffffffffffffffffffff hkeyi,htimi=c9c9c9c9c9c9c9c9c9c9
+  CAP ref : 015a0c68245713df9b00446824571300015a0c68245713df9b36246824571300
+  CAP ours: 015a0c68245713df9b00446824571300015a0c68245713df9b36246824571300
+  SAME (0 allowlisted)
+===== probes/bios/spec/xisflhk.asm msx2jp: Sony_HB-F900 vs zerobas_CBIOS_MSX2_JP_DISK =====
+  VDP R#1 at the dump: ref 96, ours 96
+  ref : jiffy=8a00 typed=0 scncnt=01 newkey=ffffffffffffffffffffff hkeyi,htimi=c9c9c9c9c9c9c9c9c9c9
+  ours: jiffy=e300 typed=0 scncnt=02 newkey=ffffffffffffffffffffff hkeyi,htimi=c9c9c9c9c9c9c9c9c9c9
+  CAP ref : 015a0c68245713df9b00446824571300015a0c68245713df9b36246824571300
+  CAP ours: 015a0c68245713df9b00446824571300015a0c68245713df9b36246824571300
+  SAME (0 allowlisted)
+===== probes/bios/spec/xisflhk.asm msx2p: Panasonic_FS-A1WSX vs zerobas_CBIOS_MSX2+_JP_DISK =====
+  VDP R#1 at the dump: ref 96, ours 96
+  ref : jiffy=3700 typed=0 scncnt=02 newkey=ffffffffffffffffffffff hkeyi,htimi=c9c9c9c9c9c9c9c9c9c9
+  ours: jiffy=e300 typed=0 scncnt=02 newkey=ffffffffffffffffffffff hkeyi,htimi=c9c9c9c9c9c9c9c9c9c9
+  CAP ref : 015a0c68245713df9b00446824571300015a0c68245713df9b36246824571300
+  CAP ours: 015a0c68245713df9b00446824571300015a0c68245713df9b36246824571300
+  SAME (0 allowlisted)
+===== biosl: ALL SAME (allowlisted bytes excused) =====
+# command: python3 probes/bios/biosl_run.py probes/bios/spec/xisflhk.asm --row msxtr
+# describe: cbios-disk-rom-7-100-g5217050e4-dirty
+# machines: Panasonic_FS-A1GT,zerobas_CBIOS_MSXTR_JP_DISK
+# roms: basic-reloc.rom=b44c390f cbios_logo_msx1_basic.rom=01d57821 disk.rom=759dd896 sub.rom=f4c1224b zerobas-main-eu.rom=c4ccc72e
+===== probes/bios/spec/xisflhk.asm msxtr: Panasonic_FS-A1GT vs zerobas_CBIOS_MSXTR_JP_DISK =====
+  VDP R#1 at the dump: ref 96, ours 96
+  ref : jiffy=3600 typed=0 scncnt=01 newkey=ffffffffffffffffffffff hkeyi,htimi=c9c9c9c9c9c9c9c9c9c9 cpu=z80 t=5.000 fcb1=2 s1990r6=0.1:60 0.7:40 1.9:60
+  ours: jiffy=8b00 typed=0 scncnt=02 newkey=ffffffffffffffffffffff hkeyi,htimi=c9c9c9c9c9c9c9c9c9c9 cpu=z80 t=2.900 fcb1=2 s1990r6=0.1:60
+  CAP ref : 015a0c68245713df9b00446824571300015a0c68245713df9b36246824571300
+  CAP ours: 015a0c68245713df9b00446824571300015a0c68245713df9b36246824571300
+  SAME (0 allowlisted)
+===== biosl: ALL SAME (allowlisted bytes excused) =====

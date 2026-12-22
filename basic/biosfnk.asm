@@ -262,12 +262,14 @@ nsx_full:
                 pop     hl
                 jr      nsx_end
 
-; isflio -- ISFLIO ($014A): the VG-8020 returns A = PTRFIL ($F864)'s two bytes
+; isflio -- ISFLIO ($014A): calls the hook H.ISFL first, with the caller's registers
+; (docs/bios/ISFLIO.md); then, as the VG-8020, returns A = PTRFIL ($F864)'s two bytes
 ; ORed -- non-zero exactly when a file is the I/O target -- with that OR's flags,
 ; BC / DE / HL kept (docs/bios/ISFLIO.md R-IF-A / R-IF-F / R-IF-KEEP). C-BIOS's
 ; looked at the low byte only, so a file whose FCB sits at $xx00 read as "no file".
 ; Page 0: a caller's page 1 may be RAM.
 isflio:
+                call    H_ISFL              ; the published hook (a RET by default)
                 push    hl
                 ld      hl,(PRDEST)         ; PTRFIL, both bytes (zerobas writes only the low one)
                 ld      a,h

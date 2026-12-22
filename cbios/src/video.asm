@@ -3325,7 +3325,7 @@ pntini_atrbyt:
 ; Registers: AF, BC, DE, HL
 ; Remark   : The run is painted as NSETCX sets pixels; in SCREEN 3 always.
 ;            Nothing is painted or saved when the skip ends the call.
-;            Interrupts are on afterwards. SCREEN 5-8: not implemented.
+;            Interrupts are on afterwards. SCREEN 5 and up: the sub-ROM's.
 scanr:
         IF VDP != TMS99X8
                 call    chknew
@@ -3421,7 +3421,7 @@ scan_last:
 ;            K the run length of the last SCANR (FILNAM+1), so that one
 ;            painted run reaches from the left border to the right one.
 ;            SCREEN 3: paints the HL blocks. Interrupts are on afterwards.
-;            SCREEN 5-8: not implemented.
+;            SCREEN 5 and up: the sub-ROM's.
 scanl:
         IF VDP != TMS99X8
                 call    chknew

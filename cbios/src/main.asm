@@ -2742,12 +2742,11 @@ format:
 ;             not #00 if taking place
 ;            F  - Z set if not taking place
 ; Registers: AF
-; TODO: call H_ISFL
 ; A merged BASIC brings its own body for this vector; the merged ROM reaches none of
 ; this one, so it is left out.
         IF NOT DEFINED MERGED_BASIC
 isflio:
-;                call    H_ISFL
+                call    H_ISFL
                 push    hl
                 ld      hl,(PTRFIL)
                 ld      a,h

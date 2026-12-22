@@ -106,7 +106,7 @@ OWN_RAM_RANGES = [
     (0xF24E, 0xF2B8),  # RES_STUBS
     (0xF368, 0xF380),  # WA_JMPTAB + SYSTEM
 ]
-_OWN_RAM_TCL = " || ".join(f"($pc >= {lo:#06x} && $pc < {hi:#06x})" for lo, hi in OWN_RAM_RANGES)
+_OWN_CODE_TCL = "($pc >= 0x4000 && $pc < 0x8000) || " + " || ".join(f"($pc >= {lo:#06x} && $pc < {hi:#06x})" for lo, hi in OWN_RAM_RANGES)
 
 # A reusable Tcl preamble: throttle off, sound off, reverse on, symbol load, a liveness
 # heartbeat, and an `emit`/`ctx` pair so every job reports state in one parseable line
@@ -152,6 +152,8 @@ _OWN_RAM_TCL = " || ".join(f"($pc >= {lo:#06x} && $pc < {hi:#06x})" for lo, hi i
 #   * never: the whole STOCK machine (DISOK=0 there, see OmsxRun.__init__), main-BIOS
 #     ROM / a proprietary binary loaded low (PC < 0x4000), or any other page-3 address
 #     (that's the loaded, shared, non-authored MSXDOS.SYS kernel).
+# Where decoding is off, own_code answers 0 and the script holds none of our addresses: the
+# reference's recorded answers are looked up by its script, which must not change when our code moves.
 # The black-box signal (PC, flow transitions, regs, call-targets-via-flow, symbol
 # labels) is fully preserved; only the byte-decode of non-our-own code is withheld.
 _PREAMBLE = r"""
@@ -175,7 +177,7 @@ proc zb_beat {{}} {{
 set ::ZBBEAT 0
 zb_beat
 proc own_code {{pc}} {{
-  return [expr {{($pc >= 0x4000 && $pc < 0x8000) || """ + _OWN_RAM_TCL + r"""}}]
+  return [expr {{{own}}}]
 }}
 proc ctx {{tag}} {{
   set pc [reg PC]
@@ -280,7 +282,7 @@ class OmsxRun:
         hbfile = tempfile.mktemp(suffix=".hb")
         disok = 1 if self.allow_disasm else 0
         preamble = _PREAMBLE.format(symfile=self.symfile, out=out, predicate=predicate,
-                                    disok=disok, hbfile=hbfile, hbint=HB_INTERVAL)
+                                    disok=disok, own=_OWN_CODE_TCL if disok else "0", hbfile=hbfile, hbint=HB_INTERVAL)
         inject = ""
         if keys:
             inject = f'after time {keys_at:.4f} {{ type "{keys}" }}\n'

@@ -33,7 +33,11 @@
         no font to put there.
       ✅ PART 5 2026-12-22: xwv read byte by byte. The start-up now writes the main ROM's slot, $80, to $FFF7, as the FS-A1GT does; the
         rest of xwv is power-on cells and the tick a case falls on.
-      ⏭ LEFT: 24 of the 91 probes still have bytes that are wrong on the turbo R row and right on the MSX2+ row; not read one by one
-        yet (xsubbox2, xsubscan2, xsubkyk*, xsubpad*, xva16 first). CALSLT into page 0 of 0-1, 0-2 or 0-3 (cbios/src/slot.asm's TODO; no program here needs it).
+      ✅ PART 6 DONE 2026-12-22: the 24 probes with bytes wrong only on the turbo R row, read one by one. None shows a fault of this
+        build. Running each at five different starting moments removed most; the rest are power-on contents of cells no one writes, the
+        clock chip's own time, the timer tick a case falls on (JIFFY, the joystick port's bit 6), the number of polls in a port log,
+        and IX as C-BIOS's own inner call leaves it (it differs from the reference on the MSX2+ row too). Found on the way: every
+        reference, MSX1 to turbo R, calls H.ISFL from ISFLIO; zerobas and C-BIOS did not, and now do (probe xisflhk).
+      ⏭ LEFT: CALSLT into page 0 of 0-1, 0-2 or 0-3 (cbios/src/slot.asm's TODO; no program here needs it).
         Whether the ROM's copy in RAM for DRAM mode is worth a machine with the turbo R's own memory chip (nothing a program
         reads shows it but the 64 KB that refuse writes). The recording rate has its own item, D-PCMRECRATE.

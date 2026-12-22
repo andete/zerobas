@@ -2980,6 +2980,7 @@ casbaud-acceptance: machines
 # bits, VG-8020 against zerobas (biosregs compares A / BC / DE / HL only).
 biosflags-acceptance: machines
 	python3 probes/basic/basic_probe_biosflags.py
+	python3 -u probes/bios/biosl_run.py probes/bios/spec/xisflhk.asm --row both
 
 # --- biosmode-acceptance: the screen-mode BIOS entries' WORK-AREA answer (D-GRPBASE) -------
 # INITXT .. INIMLT, SETTXT .. SETMLT, CHGMOD 0..3: what each call changes in $F3B0..$F3E6,

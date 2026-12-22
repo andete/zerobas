@@ -1,6 +1,24 @@
 {
  "format":1,
  "machines":{
+  "National_CF-3300":[
+   {
+    "argv":[
+     "-machine",
+     "National_CF-3300",
+     "-cart",
+     "<MEDIA0>",
+     "-command",
+     "set renderer none; set sound_driver null",
+     "-script",
+     "<SCRIPT0>"
+    ],
+    "key":"1940bf1d9aeca2f5997a943ce5b5265d0ba9f2d4a039366bce4e4baff81911fd",
+    "outs":[
+     "eNpz8fdzVTA0M+VydgxQMDA0TTRINrMwMjE1NzROSbNMMjAwMYHxDQww5Y3NjJDkucJcAoIMFYyMTLiCI4MVsjLT0iptTYGGKJRUFqSm2BooFCfnJeeV2BoYK+SllmenVtqmYQUKGUC5TJ2MkszcTNtkS0zIBQBMrDTa"
+    ]
+   }
+  ],
   "Panasonic_FS-A1GT":[
    {
     "argv":[
@@ -1873,6 +1891,22 @@
     "outs":[
      "eNrtmVFr2zAQx9/zKfQBhjnZlnwK6GGse11LC4M9SrJEs7FQ2oyRb18ruCWJdUrGujUkut9LjLk4vv/dcbpcXX/5zLgUs08fbxgAWIC2BUAFL8aFAc4bYVobr5T1TghIG4cw+ttdfx9GL95x13c14V9DP/r3u/5OjF4cw/DjGsK/gW70D3vPr0cvLpRtTIBiE1NZEBTmQYiYA+AeBnMg5LEHwL/EYg6E98QdAC8Wh3kQLp0+S4nPVqQwT4nQJeKzlPgUPOYpESoUCpGQpcSn8F+yEHOcx47D2z/fb8S9ErXNGIzYXMRlGLWVGO4FaqcwPCykz/MAnadOtJA50w33ZPrsAhAsNcNuXi0xxbxEkupau3be2RTwLbOJzqVcNsWlaSaXPLUdmmZTOneEmmaNwWm2GJfOFGHpDDHmVDPDyn1FY6ATWtYJFeVUPTDJLiCmitUmpZVoUjUvJFXxIlntpjtGt1flMKOcOuW6tt0xFZlSb6OfSOhnyU7epuoupSKtJKVmqvpoLWk9tzQ1VM/elk74M+/bJzAFvF3f/tdTQHzzXE5trA1lHshMl8f8f/bek4EwhUtm9vXq5pYzJWd33+7Y90UIa90MDYet1g++18Ce3NItVxo4W/rfP/xah6Sx++He4sP9avFzoZ2awtzDL/2I8Zs155UcPgRnueY1sieuFDxKDRWfS2BQdfMWGK9UvBIVzAFmz9NMduQ="
     ]
+   },
+   {
+    "argv":[
+     "-machine",
+     "Panasonic_FS-A1GT",
+     "-cart",
+     "<MEDIA0>",
+     "-command",
+     "set renderer none; set sound_driver null",
+     "-script",
+     "<SCRIPT0>"
+    ],
+    "key":"538c97213dcd8e3589314055f196649b46d12d587cf889ba78dec061f057af35",
+    "outs":[
+     "eNptjsEKwjAQRO/5iv0ACbttkjbCHsR61WJB8GjThkaxFFuR+vXmIgh15vR4MExx2O+AjBbbTQlI+oLO5InSGaWNtzWiUl9GXPrUJD9enIrySGCNqM4VXIP3M6cGEaZ5aBtGGF3v+omRoG9ft3Zm/zfQRRdW3RTugZ1dFtzw5Hceh1nL+Au8q4kTGMlafBhGSWuDgDJbKwSSNpL4ADJzQNw="
+    ]
    }
   ],
   "Panasonic_FS-A1WSX":[
@@ -3603,6 +3637,22 @@
     "outs":[
      "eNrtlMFKw0AQhu99ijyAh5lNZnfmkINYr1osCB43mx0axSJYkL69m1TbNFpI0RYPzrKwH3v5+IeZ6e3NdYaWJleXs8wTVAAKVQ4YTIWkRVTUKhfAhB4w/SZW0Cq90yHsOF1CRjacc8HElh0zC3uuOHDNkVVAUIzkUgiJFScsIl4qCVJLFPXg0Ruf+8KTt95FjCbmMCiKgApidn5gNfT9Wt758YaTH8NYPzI/8jMApp8fDPJr3UDDxk82jBrG+43Jj/KDfrla28tP7cCPUj/tNj/bsevnR8VJ+1so7PkN8kO339+Oj+rvqPzooB8dMx8fjG3PzzQf9ii/eutXn8nPHeOn+umneiY//uP7T9L+8zs/lP391/LefMgp5sM7sgf8PIL08kMc+CXG7f4j1/Ev7D9yI/P7rwM1uZ/O7jBDNJP5wzx7bFTXpU0ty1brl1iXkL2GZViuSjDZMr49xXWp31a2SH/NxWLVPDdlkK9n8g4Lah4g"
     ]
+   },
+   {
+    "argv":[
+     "-machine",
+     "Panasonic_FS-A1WSX",
+     "-cart",
+     "<MEDIA0>",
+     "-command",
+     "set renderer none; set sound_driver null",
+     "-script",
+     "<SCRIPT0>"
+    ],
+    "key":"7d6af2c46a46ffb951c021661a0e6c138e34e657a52225581f0b5c90de90814a",
+    "outs":[
+     "eNpz8fdzVTA0M+VydgxQMDA0TTRINrMwMjE1NzROSbNMMjAwMYHxDQww5Y3NjJDkucJcAoIMFSzNuIIjgxWyMtPSKm2NzQ0MFEoqC1JTbA0UipPzkvNKbA2MFPJSy7NTK23TsAKFDKBcpk5GSWZupm2yJSbkAgAaLDSD"
+    ]
    }
   ],
   "Philips_NMS_8250":[
@@ -5317,6 +5367,22 @@
     "outs":[
      "eNrtlEFLAzEQhe/7K/IDPMxkM8nMYQ9ivWqxIHiczSZ0FRfBgvTfm7ZYSq3rbd2Db8jhkcvHe8ws7u9uDXqqbq6XRglaAMJIANG2SNkliOhqASxWoShDbncPsMyJGBjZcs2OiT0HZhZWbjlyx4mzgKBYqcUJiZcgLCIqrUTpJElWUFSrtTol9RoSJptqOBMlQLJjfEA5HvmQDx5zOxmfpXqMD0OOJcV44JODxxwn46vJjfZLpV9/zM/vfZgwP0f0W36n/e79lP3u2Oa8Hx66WfOFnGfNx/v7hxf5cAZ8Qn50P/hsP3ji/VAKo3zl9uHX/fuL/P71g6rHxfIBDaKtVk8r89znvG20lGQ227fUNWDe4xCHTQNohvTxkrZNviizLn/91XrTv/ZNlO9TfQJxPhJO"
     ]
+   },
+   {
+    "argv":[
+     "-machine",
+     "Philips_NMS_8250",
+     "-cart",
+     "<MEDIA0>",
+     "-command",
+     "set renderer none; set sound_driver null",
+     "-script",
+     "<SCRIPT0>"
+    ],
+    "key":"b7a7a00feba534a0b0954b86b51a80ace1147d7d0be48d94741a79bbef8720e8",
+    "outs":[
+     "eNpz8fdzVTA0M+VydgxQMDA0TTRINrMwMjE1NzROSbNMMjAwMYHxDQww5Y3NjJDkucJcAoIMFSzNuIIjgxWyMtPSKm0tzA0MFEoqC1JTbA0UipPzkvNKbA0MFfJSy7NTK23TsAKFDKBcpk5GSWZupm2yJSbkAgAbmTSH"
+    ]
    }
   ],
   "Philips_VG_8020":[
@@ -5462,6 +5528,22 @@
     "key":"6f0f8ee4ea24a2ed4a691a18d6bd9aa43acf4625548a8a4316416f47daf105be",
     "outs":[
      "eNrlj8EKwjAMhu99ijyAh7Rb5zz0IM6rDgeCR8lSVsUhOJC+vRMRRjsKnv1yCf8X+Em1321BFlps1jWctVSIWGIAEanvrjn2eYk25QubccpP0Z9LmeiPfNAf+aA/8kH/v///Rk0zJsxsicsf/CziWNUHCSpH0ZwauDhrvWkZFQz+zq1BeFBP/WDGpOfnlb2xs0A3OrfoBndzhlbxiBfgFqOD"
+    ]
+   },
+   {
+    "argv":[
+     "-machine",
+     "Philips_VG_8020",
+     "-cart",
+     "<MEDIA0>",
+     "-command",
+     "set renderer none; set sound_driver null",
+     "-script",
+     "<SCRIPT0>"
+    ],
+    "key":"136d48051e5242a5b92bee453ad4bb323ca2ac7c69f686346b951780eaa1b971",
+    "outs":[
+     "eNpz8fdzVTA0M+VydgxQMDA0TTRINrMwMjE1NzROSbNMMjAwMYHxDQww5Y3NjJDkucJcAoIMFYyMTLiCI4MVsjLT0iptk1IMDBRKKgtSU2wNFIqT85LzSmwNDBXyUsuzUytt07AChQygXKZORklmbqZtsiUm5AIAW/I1Bw=="
     ]
    }
   ],
@@ -5610,6 +5692,22 @@
     "key":"ab762f4897a228772ddadf6ee717fb88c07bd5845dc0f88fafdf437e20de75f2",
     "outs":[
      "eNrlj8EKwjAMhu99ijyAh6Rb13roQZxXFQeCR6kNq+IQHMje3okMRjsGnv1y+ckX+Em5226ACiXWqz2cFUlENBjhnJNDVj71uUGe8wVnfs6PUd9LmulPfNSf+Kg/8VH/v///QY533mHGBvUPfhJxLPcHApmjqE4VXANzZ6XGDNru4S8W4eka17QWCRr/uvnO8iRQ9y4s6jbcg3XLYVgbIqP7JN68IKKS"
+    ]
+   },
+   {
+    "argv":[
+     "-machine",
+     "Philips_VG_8020_NMS1200",
+     "-cart",
+     "<MEDIA0>",
+     "-command",
+     "set renderer none; set sound_driver null",
+     "-script",
+     "<SCRIPT0>"
+    ],
+    "key":"a8eba35e66db0688a98bac2bea42a8e8df6f8b781da93f13078310375f4e6df5",
+    "outs":[
+     "eNpz8fdzVTA0M+VydgxQMDA0TTRINrMwMjE1NzROSbNMMjAwMYHxDQww5Y3NjJDkucJcAoIMFYyMTLiCI4MVsjLT0iptU00NDBRKKgtSU2wNFIqT85LzSmwNjBXyUsuzUytt07AChQygXKZORklmbqZtsiUMpplbGBpamANZXABJ5TRM"
     ]
    }
   ],
@@ -7324,6 +7422,22 @@
     "key":"ffcbebe6f1d9d2da8eec39085609f86a88dfe432fea77da6cbbf0809443c9818",
     "outs":[
      "eNrtlMFKw0AQhu99ijyAh5lNZnfmkINYr1osCB43mx0axSJYkL69m1TbNFpI0RYPzrKwH3v5+IeZ6e3NdYaWJleXs8wTVAAKVQ4YTIWkRVTUKhfAhB4w/SZW0Cq90yHsOF1CRjacc8HElh0zC3uuOHDNkVVAUIzkUgiJFScsIl4qCVJLFPXg0Ruf+8KTt95FjCbmMCiKgApidn5gNfT9Wt758YaTH8NYPzI/8jMApp8fDPJr3UDDxk82jBrG+43Jj/KDfrla28tP7cCPUj/tNj/bsevnR8VJ+1so7PkN8kO339+Oj+rvqPzooB8dMx8fjG3PzzQf9ii/eutXn8nPHeOn+umneiY//uP7T9L+8zs/lP391/LefMgp5sM7sgf8PIL08kMc+CXG7f4j1/Ev7D9yI/P7rwM1uZ/O7jBDNJP5wzx7bFTXpU+LK1utX2JdQvYalmG5KsFky/j2FNelflvZIv01F4tV89yUQb6eyTsqIR58"
+    ]
+   },
+   {
+    "argv":[
+     "-machine",
+     "Sony_HB-F900",
+     "-cart",
+     "<MEDIA0>",
+     "-command",
+     "set renderer none; set sound_driver null",
+     "-script",
+     "<SCRIPT0>"
+    ],
+    "key":"113abf12e17d435592f1048d67161283778b46f686bd30190ede1d1b6dbb9e5b",
+    "outs":[
+     "eNpz8fdzVTA0M+VydgxQMDA0TTRINrMwMjE1NzROSbNMMjAwMYHxDQww5Y3NjJDkucJcAoIMFSzNuIIjgxWyMtPSKm0tEg0MFEoqC1JTbA0UipPzkvNKbA0MFfJSy7NTK23TsAKFDKBcpk5GSWZupm2yJSbkAgApizSx"
     ]
    }
   ]

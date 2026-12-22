@@ -1340,6 +1340,7 @@ evidence/AE_xhookorder.out	db6d78734015	evidence/xhookorder_run.py	Philips_NMS_8
 evidence/AE_xhrunctxt.out	309eadc7467f	evidence/xhrunctxt_run.py			stated	file
 evidence/AE_xinig_cf.out	658d345744b4				unknown	
 evidence/AE_xinitguard_nodisk.out	87aa16ec24e8				unknown	
+evidence/AE_xisflhk.out		probes/bios/biosl_run.py	probes/bios/spec/xisflhk.asm --row both   (then --row cf3300, --row msx2all, --row msxtr)	Philips_VG_8020,zerobas_MSX1_EU,Philips_VG_8020_NMS1200,zerobas_MSX1_EU_DISK	stated	file
 evidence/AE_xkana_msx2.out	5a4147d23db1	probes/bios/biosl_run.py	probes/bios/spec/xkana.asm --row msx2all	Philips_NMS_8250,zerobas_CBIOS_MSX2_EU_DISK,Sony_HB-F900,zerobas_CBIOS_MSX2_JP_DISK,Panasonic_FS-A1WSX,zerobas_CBIOS_MSX2+_JP_DISK	stated	file
 evidence/AE_xkana_msx2_decoded.out	5a4147d23db1	probes/bios/biosl_run.py	probes/bios/spec/xkana.asm --row msx2all	Philips_NMS_8250,zerobas_CBIOS_MSX2_EU_DISK,Sony_HB-F900,zerobas_CBIOS_MSX2_JP_DISK,Panasonic_FS-A1WSX,zerobas_CBIOS_MSX2+_JP_DISK	stated	file
 evidence/AE_xknj2_msx2.out	4a773d684cec	evidence/xknj2.py	measure		stated	file

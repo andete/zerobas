@@ -77,6 +77,10 @@ xfont msx2eu SAME
 xfont msx2jp SAME
 xfont msx2p SAME
 xfont msxtr SAME
+xisflhk msx2eu SAME
+xisflhk msx2jp SAME
+xisflhk msx2p SAME
+xisflhk msxtr SAME
 xkana msx2eu SAME
 xkana msx2jp SAME
 xkana msx2p SAME
