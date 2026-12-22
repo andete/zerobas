@@ -100,14 +100,17 @@ Case numbers `[M xsubscr n]` are the probe's case table (`cases` in the probe, `
 | 10 beep / 11 title colour / 12 | 0 / 0 / 0 | 1 / 0 / 2 | 0 / 0 / 0 |
 
 So SDFSCR on a fresh machine gives SCREEN 1 width 29 on the two Japanese machines and SCREEN 0 width 37 on the
-NMS 8250 [M xsubscr 0]. The same fresh state reads $F in every register on C-BIOS's machines [M xsubscr 0, ours],
-which suggests the references' own start-up writes these values; that is [A].
+NMS 8250 [M xsubscr 0]. **The start-up writes them** [M] ([xclkboot_run.py](../../../evidence/xclkboot_run.py),
+[evidence/AE_xclkboot_msx2.out](../../../evidence/AE_xclkboot_msx2.out)): when register 0 is anything but $A (0, 5 and $F measured)
+all of block 2 gets the values above and block 3 becomes 0. With ID $A nothing is written, whatever block 3 holds, and the settings
+apply: mode, width, colours, key click and the screen adjust (R#18). The same on all three references; C-BIOS writes the same
+values at start-up, but does not apply the settings yet.
 
 ## Differences from the reference
 
 C-BIOS's MSX2 / MSX2+ builds (the subject): **SDFSCR is a no-op** — nothing applied (mode, width, colours, CLIKSW,
 CNSDFG, cursor, the printer and cassette cells all left as the probe set them), registers returned as entered,
-interrupts on in every case. Their start-up also leaves clock-chip block 2 unwritten ($F in every register, no ID)
+interrupts on in every case.
 ([evidence/AE_xsubscr_msx2.out](../../../evidence/AE_xsubscr_msx2.out)).
 
 ## On the turbo R

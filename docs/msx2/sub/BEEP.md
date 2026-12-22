@@ -90,18 +90,17 @@ the timer interrupt writes R15 $8F / $CF every frame and nothing else, seen in a
   R11-R13 as found, R7 $B8, R8-R10 0.
 - PPI port C is left as found: $5A before, at return and after the tail in every case, and $DA (bit 7, the
   1-bit sound, preset 1) before, at return and after in case 22 [M XB 0-26].
-- Whether it also resets the PLAY queues, MUSICF and PLYCNT, as the MSX1 BEEP's GICINI does [A] (BP-5).
+- It resets PLAY's state as [GICINI](../../bios/GICINI.md) does: MUSICF, PLYCNT, the three voice buffers and the queues 0-2, from
+  the main ROM's entry and this one alike [M] ([xbeepq.asm](../../../probes/bios/spec/xbeepq.asm),
+  [evidence/AE_xbeepq_msx2.out](../../../evidence/AE_xbeepq_msx2.out)).
 
 ## Differences from the reference
 
-C-BIOS's MSX2 / MSX2+ builds (the subject), all three rows [M XB]:
-- **The sub-ROM BEEP is a no-op:** no PSG write, returns after ~0.6 ms with every register kept (A $C3,
-  F $93 as entered), the PSG garbage untouched.
-- **The main ROM's BEEP ($00C0) ignores the setting:** it plays the MSX1 beep (R0/R1 $0055, R7 $BE, R8 $07,
-  ~44 ms, then R8-R10 := 0, R7 := $B8) for every setting, and returns A $00, F $44, BC $0000, E $07
-  [M XB 16]; the references play the setting (case 16 = case 15).
-- Interrupts: on on return in every case (as the HB-F900 / NMS 8250; the FS-A1WSX keeps DI).
-- A preset R7 is left as found ($47 in cases 18-21); the references write $B8 [M XB 18-21].
+None in the sound: C-BIOS's MSX2 / MSX2+ builds (the subject, cbios/src/sub.asm) make the same 1376 PSG writes, in the same order,
+in the 27 cases on each of the three rows, the main ROM's BEEP included. A whole sound lasts within 2 % of the reference's
+([evidence/AE_xsubbeep_c.out](../../../evidence/AE_xsubbeep_c.out), compared by
+[xsubbeep_cmp.py](../../../evidence/xsubbeep_cmp.py)). Interrupts on return are as on the machine of the same generation, and PLAY's
+state is reset. The scratch registers differ. The compare is not gated: the probe's capture holds times.
 
 ## On the turbo R
 
@@ -117,7 +116,6 @@ BP-9 (EXTROM and $00C0 only), BP-12, BP-15 (R7 preset $47, cases 18-21), BP-16 (
 |---|---|---|---|
 | BP-2 | `SET BEEP t, v` for t, v = 1-4, reset, then the call; block 2 reg 10 dumped | — | BASIC's encoding against BP-1's (the page assumes BASIC's `SET BEEP t, v` writes (t-1)*4 + (v-1)) [A] |
 | BP-4b | one BP-1 value | MODE: the other banks × TE / AE combinations | MODE restored in every combination (one measured) |
-| BP-5 | one BP-1 value | PLAY queues non-empty, MUSICF / PLYCNT set | the MSX1 BEEP's reset of the queues applied or not |
 | BP-9b | the BP-1 set through SUBROM ($015C) | — | equal results with EXTROM |
 | BP-10 | the sound-00 code, sampled against the VG-8020's MSX1 BEEP ([BEEP $00C0](../../bios/BEEP.md)) | — | "sound 1 is the MSX1's high beep" [P 2§2.10]: both use $0055 on tone A (the MSX1 page); the level and the length are not compared |
 | BP-11 | a multi-tone code, CTRL+STOP pressed during the sound | — | whether CTRL+STOP ends the tones |

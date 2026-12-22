@@ -1015,6 +1015,9 @@ chkram_done:
 
                 call    initio
                 call    inifnk
+        IF VDP != TMS99X8
+                call    init_clock
+        ENDIF
 
                 call    logo_find
                 jr      nz,logo_none
@@ -2451,6 +2454,13 @@ totext:
 ; Registers: AF, BC, E
 ; Remark   : Interrupts are on during the beep and afterwards.
 beep:
+        IF VDP != TMS99X8
+                push    ix
+                ld      ix,$017D        ; BEEP in the sub-ROM: SET BEEP's sound
+                call    extrom
+                pop     ix
+                ret
+        ELSE
                 xor     a
                 ld      e,$55           ; channel A's tone period: $055
                 call    wrtpsg
@@ -2470,6 +2480,7 @@ beep_wait:
                 or      c
                 jr      nz,beep_wait
                                         ; on into GICINI
+        ENDIF
 
 ;--------------------------------
 ; $0090 GICINI  Initialize Sound IC
@@ -3635,6 +3646,49 @@ pad_font:
                 include "fontload.asm"
                 ds      $1bbf - $
                 include "font.asm"
+
+        IF VDP != TMS99X8
+; The settings in the clock chip, block 2. Without the ID $A in register 0 they
+; are not valid: write this region's defaults, and clear block 3 (the title,
+; password or prompt).
+; Registers: All
+init_clock:
+                ld      c,$20           ; block 2, register 0
+                ld      ix,$01F5        ; REDCLK
+                call    extrom
+                cp      $0A
+                ret     z
+                ld      hl,clock_defaults
+                ld      b,2*13
+init_clock_lp:
+                ld      a,(hl)
+                inc     hl
+                push    hl
+                push    bc
+                ld      ix,$01F9        ; WRTCLK
+                call    extrom
+                pop     bc
+                pop     hl
+                inc     c
+                ld      a,c
+                cp      $20 + 13
+                jr      nz,init_clock_next
+                ld      c,$30           ; block 3
+init_clock_next:
+                djnz    init_clock_lp
+                ret
+
+; The ID, adjust X and Y, mode, width (low, high), foreground, background,
+; border, switches (key line and click on), beep, title colour, and one more.
+clock_defaults:
+        IF LOCALE_CHSET = LOCAL_CHSET_JP
+                db      $0A,0,0,1,13,1,15,4,7,3,0,0,0   ; SCREEN 1, width 29
+        ELSE
+                db      $0A,0,0,0,5,2,15,4,4,3,1,0,2    ; SCREEN 0, width 37
+        ENDIF
+                ds      13
+        ENDIF
+
 ;
 ; This routine is called just after displaying the logo.
 ; This fixes the Mirai sprite garbage bug.

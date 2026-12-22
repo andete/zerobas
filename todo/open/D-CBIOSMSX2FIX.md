@@ -109,6 +109,10 @@
       ✅ NEWPAD, VDPSTA, CHKNEW (2026-12-22): NEWPAD fetches a device for 12 and 16 only and returns with interrupts on; VDPSTA
         returns with them off; CHKNEW keeps A. A and the interrupt state match in all 373 NEWPAD calls
         ([evidence/AE_xsubpads_c.out](../../evidence/AE_xsubpads_c.out)); F and scratch registers stay different.
+      ✅ BEEP and the clock chip's defaults (2026-12-22): start-up writes the region's settings to the clock chip when they are not
+        valid, as measured on all three references ([evidence/AE_xclkboot_msx2.out](../../evidence/AE_xclkboot_msx2.out)); BEEP plays
+        the sound SET BEEP stored, from both ROMs, with the same PSG writes. New probe xbeepq, SAME on all three rows.
+        Still to do: apply the settings at start-up (with SDFSCR / SETSCR), PROMPT.
       Seen on the way:
       - xsubsc2's differing-byte count moves by up to 12 between runs of one build: its records hold clock-chip memory
         that earlier runs leave behind. The probe should set it first.

@@ -383,7 +383,6 @@ MODEL_MSX:      equ     MODEL_SUBROM
 
 ; $017D BEEP
                 ds      $017D - $,$C9
-                ei
                 jp      beep
 
 ; $0181 PROMPT
@@ -2595,18 +2594,168 @@ palette_vram_init:
 
 ;-------------------------------------
 ; $017D BEEP
-; Function : Generates beep
-; Registers: All
-; NOTE: this implementation is still a stub!
+; Function:  Plays the sound that SET BEEP stored in the clock chip (block 2,
+;            register 10: bits 3-2 the sound, bits 1-0 the volume), then
+;            GICINI: the PSG silent and PLAY's state reset
+; Registers: All but IY
+; NOTE: interrupts are on afterwards; an MSX2+ returns them as they came.
 beep:
-                push    hl
+                ld      a,i             ; P/V: interrupts on
+                jp      pe,beep_iff
+                ld      a,i             ; again: an NMOS Z80 reads P/V 0 when
+beep_iff:                               ; an interrupt comes during LD A,I
                 push    af
-                ld      hl,beep_text
-                call    print_debug
+                push    iy
+                di
+                ld      a,13
+                out     (RTC_ADDR),a
+                in      a,(RTC_DATA)    ; MODE: put back below
+                and     $0F
+                ld      d,a
+                ld      c,$2A
+                call    redclk
+                ld      b,a
+                ld      a,13
+                out     (RTC_ADDR),a
+                ld      a,d
+                out     (RTC_DATA),a
+                ei
+                ld      a,b
+                and     3
+                ld      e,a
+                ld      d,0
+                ld      hl,beep_levels
+                add     hl,de
+                ld      c,(hl)          ; C = volume
+                ld      hl,beep_long
+                add     hl,de
+                add     hl,de           ; HL = where the steps' length is
+                ld      a,b
+                and     $0C
+                jr      z,beep_single
+                cp      $08
+                jr      c,beep_chord
+                push    af
+                ld      de,$07BE        ; tone A only
+                call    beep_psg
                 pop     af
+                ld      de,beep_two
+                jr      z,beep_tones
+                ld      de,beep_short - beep_long
+                add     hl,de
+                ld      de,beep_three
+beep_tones:
+                ld      a,(de)
+                or      a
+                jr      z,beep_end
+                push    de
+                ld      e,a
+                ld      d,0
+                call    beep_psg        ; R0
+                ld      de,$0100
+                call    beep_psg
+                call    beep_decay
+                pop     de
+                inc     de
+                jr      beep_tones
+
+beep_single:
+                ld      de,$0055
+                call    beep_psg
+                ld      de,$0100
+                call    beep_psg
+                ld      de,$07BE
+                call    beep_psg
+                ld      d,8
+                ld      e,c
+                call    beep_psg
+                ld      hl,BEEP_SINGLE_LEN
+                call    beep_wait
+                jr      beep_end
+
+beep_chord:
+                push    hl
+                ld      hl,beep_chord_regs
+                ld      b,7
+beep_chord_lp:
+                ld      d,(hl)
+                inc     hl
+                ld      e,(hl)
+                inc     hl
+                call    beep_psg
+                djnz    beep_chord_lp
                 pop     hl
+                call    beep_decay
+beep_end:
+                ld      ix,$0090        ; GICINI
+                ld      iy,(EXPTBL - 1)
+                call    calslt
+                ei
+                pop     iy
+                call    is_msx2plus
+                jr      nz,beep_msx2
+                pop     af
+                ret     pe
+                di
                 ret
-beep_text:      db      "BEEP",0
+beep_msx2:
+                pop     af
+                ret
+
+; Channels A, B and C from volume C down to 1.
+; Input:   HL = where the length of a step is
+; Changes: AF, B, DE
+beep_decay:
+                push    bc
+                push    hl
+                ld      a,(hl)
+                inc     hl
+                ld      h,(hl)
+                ld      l,a
+beep_decay_lp:
+                ld      e,c
+                ld      d,8
+                call    beep_psg
+                inc     d
+                call    beep_psg
+                inc     d
+                call    beep_psg
+                push    hl
+                call    beep_wait
+                pop     hl
+                dec     c
+                jr      nz,beep_decay_lp
+                pop     hl
+                pop     bc
+                ret
+
+; Waits HL times 30 cycles. Changes: AF, HL
+beep_wait:
+                dec     hl
+                ld      a,h
+                or      l
+                jr      nz,beep_wait
+                ret
+
+; PSG register D := E; the interrupt routine selects registers too.
+; Changes: A
+beep_psg:
+                di
+                ld      a,d
+                out     (PSG_REGS),a
+                ld      a,e
+                out     (PSG_DATA),a
+                ei
+                ret
+
+BEEP_SINGLE_LEN: equ    4785            ; about 43 ms
+beep_levels:    db      4,7,10,15
+beep_long:      dw      10081,5760,4032,2688    ; volume steps of 365 ms in all
+beep_short:     dw      3360,1920,1344,896      ; and of 122 ms
+beep_two:       db      $2A,$35,0
+beep_three:     db      $6B,$47,$55,0
+beep_chord_regs:
+                db      7,$B8, 2,$A7, 3,0, 4,$A8, 5,0, 0,$A6, 1,0
 
 ;-------------------------------------
 ; $0181 PROMPT
