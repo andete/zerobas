@@ -12,6 +12,11 @@ byte for byte. This gate compares the fields the pages in docs/turbor specify an
   xgetcpu, xgetcpu2  GETCPU: the same register file, register 6 and $FCB1 after the call
   xf4port, xrdres    port $F4, RDRES, WRRES
   xinp1              GTPDL's four cases (60-63)
+  xpcmply, xpcmply2, xpcmcmp   PCMPLY: HL, DE, BC, AF, the interrupt state, the CPU, every sample sent to port $A4, the
+                     writes to $A5, $E4, $E5 and $A7, the work-area cells that change, and how long it plays
+  xpcmstop, xpcmmid, xpcmmid2  PCMPLY ended by STOP, held from before the call or pressed while it plays
+  xpcmrec, xpcmrec2  PCMREC with nothing plugged in: the same fields and the bytes stored in RAM and VRAM
+  xpcmwav*           PCMREC with a known input: the values stored, the threshold, the code for silence
   xtap1-5, b7tape    the cassette calls, stubs on a turbo R; F's undocumented bits 5 and 3 are left out
 then starts our machine without a cartridge: it must end on the R800 in DRAM mode with $FCB1 = $80, as the FS-A1GT does
 (evidence/AE_xtrboot_tr.out), and start zerobas-dos from a disk to its prompt.
@@ -37,6 +42,7 @@ import probe_tmp  # noqa: E402,F401
 
 MACHINE = "zerobas_CBIOS_MSXTR_JP_DISK"
 DISK = os.path.join(REPO, "build", "zerobas-dos-720k.dsk")
+WAVS = os.path.join(REPO, "build", "pcmwav")                     # the inputs, built on each run
 TIMER_CELLS = {0xF3F6, 0xF3F7, 0xFC9E, 0xFC9F, 0xFCA2, 0xFCA3}      # SCNCNT, REPCNT, JIFFY, INTCNT
 
 
@@ -64,6 +70,86 @@ def tape(*port_c):
     return lambda cap, i: {f"+{o}": b & (0xF0 if o in port_c else 0xD7) for o, b in enumerate(cap)}
 
 
+def le(b, o, n=2):
+    return int.from_bytes(b[o:o + n], "little")
+
+
+def regs(b, o, fmask=0xFF):
+    """HL, DE, BC, AF and the interrupt state of a register dump at o; the calls leave the others undefined"""
+    return {"hl": le(b, o + 18), "de": le(b, o + 20), "bc": le(b, o + 22), "a": b[o + 25], "f": b[o + 24] & fmask,
+            "ei": (b[o + 2] & 4, b[o + 4] & 4)}
+
+
+def logs(b, *spec):
+    """port logs: (name, count, its offset, the log's offset, the bytes kept)"""
+    return {k: (n, bytes(b[o:o + min(n, keep)]).hex()) for k, n, o, keep in spec}
+
+
+def pcmply(cap, i):
+    b = cap[16 + 0x200 * i:16 + 0x200 * (i + 1)]
+    f = {"case": b[0], "cpu": (b[34], b[39]), "r6": (b[5], b[44]), "getcpu": b[45], "a5": b[47], "fcb1": b[48], "a7": b[49]}
+    f.update(regs(b, 8))
+    f.update(logs(b, ("$A4", le(b, 56), 190, 322), ("$A5", le(b, 58), 110, 32), ("$E4", b[105], 142, 16),
+                  ("$E5", b[106], 158, 16), ("$A7", b[107], 174, 16)))
+    f["cells"] = sorted(le(b, 61 + 4 * k) for k in range(min(b[60], 11)))
+    f["us"] = le(b, 40, 4) - le(b, 35, 4)
+    if i == 33:                                 # E = $FE: no such VRAM address
+        del f["$A4"]
+    return f
+
+
+def pcmcase(cap, i):
+    b = cap[16 + 0x100 * i:16 + 0x100 * (i + 1)]
+    f = {"case": b[0], "cpu": (b[12], b[17]), "r6": (b[10], b[52]), "a5": b[54], "buffer": bytes(b[98:146]).hex()}
+    f.update(regs(b, 22))
+    f.update(logs(b, ("$A4", le(b, 48), 146, 64), ("$A5", le(b, 50), 58, 16), ("$E4", b[55], 74, 8),
+                  ("$E5", b[56], 82, 8), ("$A7", b[57], 90, 8)))
+    return f
+
+
+def pcmcmp(cap, i):
+    b = cap[16 + 0x400 * i:16 + 0x400 * (i + 1)]
+    f = {"hl": le(b, 32), "bc": le(b, 34), "a": b[37], "f": b[36] & 0xD7, "us": le(b, 24, 4) - le(b, 19, 4)}
+    f.update(logs(b, ("$A4", le(b, 28), 80, 944), ("$A5", le(b, 30), 64, 16)))
+    return f
+
+
+def pcmmid(total):
+    """STOP pressed while it plays: how far it got depends on when the key came, but the bytes add up"""
+    return lambda cap, i: {"af": le(cap, 10), "cpu": (cap[0], cap[5]), "r6": cap[18], "stopped": 0 < (le(cap, 16) & 0x3FFF) < total,
+                           "bytes": (le(cap, 16) & 0x3FFF) + le(cap, 12) + (cap[14 + 1] << 16)}
+
+
+def recording(*cases):
+    """PCMREC with a known input. How many samples a level lasts depends on the rate, where our recording differs, and
+    where in the input a call starts on when it is made; the sequence of levels does not.
+    cases: (address, length, what to compare)"""
+    def fields(cap, i):
+        at, n, what = cases[i]
+        b = cap[at - 0x8001:at - 0x8001 + n]
+        levels = [x for j, x in enumerate(b) if j == 0 or x != b[j - 1]]
+        if what == "first":                     # the sample that crossed the threshold
+            return {"first": b[0]}
+        if what == "steps":                     # a staircase of 8 a step from $00, which is stored as $01
+            return {"not a step": sorted(set(b) - {1, *range(8, 256, 8)}), "$00 as $01": 1 in b}
+        if what == "code":                      # a run of silence is $00 and its length, 2-255 or 0; one sample is $80
+            j, raw, lengths = 0, 0, []
+            while j < n - 1:
+                if b[j] == 0:
+                    lengths.append(b[j + 1])
+                    j += 1
+                raw += b[j] == b[j + 1] == 0x80 and b[j - 1] != 0
+                j += 1
+            return {"raw silence": raw, "length 1": 1 in lengths, "runs": len(lengths) > 9, "256": 0 in lengths}
+        return {"levels": bytes(levels[:what]).hex(" ")}
+    return fields
+
+
+def same(key, r, z):
+    # a play's length: within 1 % and the fixed cost of a call (up to 0.5 ms)
+    return abs(r - z) <= 500 + r // 100 if key == "us" else r == z
+
+
 # probe -> (cases, fields of one case)
 PROBES = {
     "spec/xchgcpu": (40, chgcpu), "spec/xchgcpu2": (15, chgcpu),
@@ -73,6 +159,14 @@ PROBES = {
     "spec/xinp1": (4, lambda cap, i: {f"+{o}": cap[1 + 0x30 * (60 + i) + o] for o in range(16)}),
     "spec/xtap1": (1, tape(0x59, 0xB0, 0xC1, 0xCB)), "spec/xtap2": (1, tape(0x59)), "spec/xtap3": (1, tape()),
     "spec/xtap4": (1, tape()), "spec/xtap5": (1, tape()), "biosl/b7tape": (1, tape()),
+    "spec/xpcmply": (37, pcmply), "spec/xpcmply2": (16, pcmply), "spec/xpcmcmp": (18, pcmcmp),
+    "spec/xpcmstop": (14, pcmcase), "spec/xpcmrec": (25, pcmcase), "spec/xpcmrec2": (13, pcmcase),
+    "spec/xpcmwavst": (1, recording((0x8100, 0xE00, "steps"))),
+    "spec/xpcmwavru": (3, recording((0x8100, 64, "first"), (0x8200, 64, "first"), (0x8240, 64, "first"))),
+    "spec/xpcmwavrd": (3, recording((0x8100, 64, "first"), (0x8200, 64, "first"), (0x8240, 64, "first"))),
+    "spec/xpcmwavgp": (1, recording((0x8900, 0x200, "code"))),
+    "spec/xpcmwavll": (2, recording((0x8100, 0x200, 22), (0x8300, 0x100, 11))),
+    "spec/xpcmmid": (1, pcmmid(65600)), "spec/xpcmmid2": (1, pcmmid(64)),
 }
 
 BOOT = r'''set throttle off
@@ -104,7 +198,7 @@ def boot(disk):
 
 
 def captures(probe):
-    env = dict(os.environ)
+    env = dict(os.environ, **({"ZEROBAS_TMP": WAVS} if "wav" in probe else {}))
     env.setdefault("ZEROBAS_RECORDED", "replay")
     env.setdefault("ZEROBAS_REFCACHE", "refs")
     p = subprocess.run([sys.executable, "-u", "probes/bios/biosl_run.py", f"probes/bios/{probe}.asm", "--row", "msxtr"],
@@ -115,7 +209,7 @@ def captures(probe):
         return None, text
     if None in caps:
         return (b"", b""), text                 # byte-identical: the runner prints no capture
-    return tuple(bytes.fromhex(m.group(1)).ljust(0x2000, b"\0") for m in caps), text
+    return tuple(bytes.fromhex(m.group(1)).ljust(0x5400, b"\0") for m in caps), text
 
 
 def compare(probe, caps):
@@ -125,13 +219,13 @@ def compare(probe, caps):
         return bad
     for i in range(cases):
         r, z = (fields(c, i) for c in caps)
-        bad += [f"case {i} {k}: FS-A1GT {r[k]}, ours {z[k]}" for k in r if r[k] != z[k]]
+        bad += [f"case {i} {k}: FS-A1GT {r[k]}, ours {z[k]}" for k in r if not same(k, r[k], z[k])]
     return bad
 
 
 def selftest():
     """a changed byte in a compared field is reported, one in a field left out is not"""
-    base = bytes(0x2000)
+    base = bytes(0x5400)
     ok = True
     for probe, off, want in (("spec/xchgcpu", 16 + 0xC0 * 3 + 33, True), ("spec/xchgcpu", 16 + 0xC0 * 3 + 70, False),
                              ("spec/xgetcpu", 16 + 64 * 2 + 32, True), ("spec/xgetcpu", 16 + 64 * 2 + 37, False),
@@ -148,7 +242,11 @@ def main():
     if "--selftest" in sys.argv:
         return selftest()
     worst = 0
-    with concurrent.futures.ThreadPoolExecutor(max_workers=4) as pool:
+    subprocess.run([sys.executable, "evidence/xpcmwav_mk.py"], cwd=REPO, env=dict(os.environ, ZEROBAS_TMP=WAVS), check=True,
+                   capture_output=True)
+    # recording writes one file: one run at a time
+    workers = 1 if os.environ.get("ZEROBAS_RECORDED") == "record" else 4
+    with concurrent.futures.ThreadPoolExecutor(max_workers=workers) as pool:
         boots = [pool.submit(boot, d) for d in (False, True)]
         for probe, (caps, text) in zip(PROBES, pool.map(captures, PROBES)):
             if caps is None:
@@ -156,6 +254,9 @@ def main():
                 worst = 2
                 continue
             bad = compare(probe, caps)
+            for n in re.findall(r"VRAM(\d+) ref ", text):
+                ref, ours = (re.search(rf"VRAM{n} {w}: *(\w+)", text).group(1) for w in ("ref ", "ours"))
+                bad += [f"VRAM span {n}: FS-A1GT {ref[:64]}, ours {ours[:64]}"] if ref != ours else []
             print(f"{'FAIL' if bad else 'ok  '} {probe}: {PROBES[probe][0]} case(s)" + "".join("\n     " + b for b in bad[:12]))
             worst = max(worst, 1 if bad else 0)
         for name, job, want in (("start-up without a disk", boots[0], "No cartridge found"),

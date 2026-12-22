@@ -72,6 +72,8 @@ keyset:         ret
 armlog:         ret
 
 main:
+                xor     a
+                ld      (CIDX), a               ; the case number: RAM is not cleared at power-on
                 ld      hl, CAP
                 ld      de, CAP+1
                 ld      bc, $1AFE

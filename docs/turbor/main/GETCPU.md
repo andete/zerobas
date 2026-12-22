@@ -105,4 +105,4 @@ S1990 [XG 16, 18] the CPU that resumes has another I register.
 
 ## Tests that cover it
 
-None yet.
+`make msxtr-acceptance` (`probes/bios/msxtr_acceptance.py`), on every push.

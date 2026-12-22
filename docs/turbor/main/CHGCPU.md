@@ -175,4 +175,4 @@ machine's mapper is an ordinary one, so no segment refuses writes. And at cartri
 
 ## Tests that cover it
 
-None yet.
+`make msxtr-acceptance` (`probes/bios/msxtr_acceptance.py`), on every push.

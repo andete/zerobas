@@ -162,8 +162,12 @@ Turbo-R Technical Handbook's text (not read; the interface line is MAP's).
 which reads $00 or $03 on one model and the other in [XR 14] (and in two cases of a first xpcmrec2 run, not kept):
 what reading the D/A port returns is not known [A], so it is not counted as an output.
 
-**C-BIOS / zerobas:** the turbo R build does not have the call yet: it returns at once
-([D-CBIOSTURBOR](../../../todo/open/D-CBIOSTURBOR.md)).
+**C-BIOS / zerobas:** the turbo R build (`cbios/src/turbor.asm`) agrees with the FS-A1GT in the registers, the port writes,
+STOP, the refusal of rate code 0, the values stored, the threshold and the code for silence (`make msxtr-acceptance`).
+What differs: **the rate** is the one PCMPLY plays at (63.7, 127.4, 191.1 and 254.8 µs a sample for codes 0-3), so that a
+recording played at its own rate code keeps its speed, where the references measured 111.6, 95.6, 111.3 and 63.5 µs under
+openMSX; whether a real machine does the same is not known. IX, IY and the other register set hold other values on return.
+After a run of silence no sample of the sound is lost.
 
 ## Open (not measured)
 
@@ -177,4 +181,4 @@ time per sample (two lengths at one rate code); why the first samples after a co
 
 ## Tests that cover it
 
-None yet.
+`make msxtr-acceptance` (`probes/bios/msxtr_acceptance.py`), on every push.

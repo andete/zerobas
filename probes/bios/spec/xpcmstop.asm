@@ -80,6 +80,8 @@ keyset:         ret
 armlog:         ret
 
 main:
+                xor     a
+                ld      (CIDX), a               ; the case number: RAM is not cleared at power-on
                 ld      hl, CAP
                 ld      de, CAP+1
                 ld      bc, $0FFE
@@ -333,6 +335,10 @@ c_next:
                 inc     (hl)
                 ld      a, (hl)
                 ld      (CAP), a
+                cp      14
+                jp      nz, c_next
+                ld      a, $A5                  ; DONE already here: the last case never returns on the reference
+                ld      (DONE), a
                 jp      c_next
 
 finish:

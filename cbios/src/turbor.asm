@@ -215,6 +215,434 @@ getcpu_end:
                 pop     bc
                 ret
 
+; The PCM's ports. PCM_DATA is the D/A converter, $80 for silence. PCM_CTRL:
+; bits 1-0: sound out; bit 2: filter; bit 3: input on; bit 4: hold the input;
+; reading bit 7: the input is at or above the D/A converter's level.
+PCM_DATA:       equ     $A4
+PCM_CTRL:       equ     $A5
+PCM_PLAYS:      equ     $03
+PCM_RECORDS:    equ     $0C
+SYSTIMER:       equ     $E6             ; counts up every 3.911 us
+PCM_PERIOD:     equ     $1049           ; one display line, 228/14 of those, times 256
+
+; In both calls IXH is A at entry, IXL is F at entry, HL the address (with E
+; the bits above it in VRAM), D:BC the length left, HL' the time of the next
+; sample and DE' the time between two, both in SYSTIMER counts times 256.
+
+;--------------------------------
+; $0186 PCMPLY
+; Function : Plays sound through the PCM
+; Input    : A  - bits 1-0: 0: 15.75 kHz, 1: 7.875, 2: 5.25, 3: 3.9375 kHz;
+;                 bit 7: the data is in VRAM
+;            HL - address; in VRAM bit 0 of E is its bit 16
+;            BC - length; in VRAM D is its bits 23-16
+; Output   : A  - 0, carry clear: played; 2, carry set: STOP was pressed
+;            HL - the address after the last byte played (with E in VRAM)
+;            BC - the length left (with D in VRAM); interrupts on
+; Registers: All, but DE is kept for data in RAM
+; Remark   : A byte $00 and the byte n after it are n samples of silence, 256
+;            for n = 0. The Z80 hands the work to the R800.
+pcmply:
+                push    af
+                pop     ix
+                ld      iy,pcmply_r800
+pcm_run:
+                ld      a,S1990_CPU
+                out     (S1990_REG),a
+                in      a,(S1990_DATA)
+                and     $20
+                jr      z,pcm_jump
+                ld      a,1
+                call    chgcpu
+                call    pcm_jump
+                push    af
+                xor     a
+                call    chgcpu
+                pop     af
+                ret
+pcm_jump:
+                jp      (iy)
+
+pcmply_r800:
+                di
+                ld      iy,0            ; IYH = 0: read VRAM
+                ld      a,PCM_PLAYS
+                out     (PCM_CTRL),a
+                ld      a,$80
+                out     (PCM_DATA),a
+                call    pcm_start
+                ld      a,ixh
+                rlca
+                jr      c,pcmply_next
+                push    de
+                ld      d,0
+                call    pcmply_next
+                pop     de
+                ret
+pcmply_next:
+                call    pcm_stopkey
+                jr      z,pcm_stopped
+                ld      a,b
+                or      c
+                or      d
+                jr      z,pcmply_end
+                call    pcm_fetch
+                or      a
+                jr      z,pcmply_silence
+                call    pcm_wait
+                out     (PCM_DATA),a
+                jr      pcmply_next
+pcmply_silence:
+                ld      a,b
+                or      c
+                or      d
+                jr      z,pcmply_end    ; no count left: nothing to play
+                call    pcm_fetch
+                ld      iyl,a
+pcmply_silent:
+                ld      a,$80
+                call    pcm_wait
+                out     (PCM_DATA),a
+                dec     iyl
+                jr      nz,pcmply_silent
+                jr      pcmply_next
+pcmply_end:
+                call    pcm_wait        ; the last sample's own time
+; The end of both calls. F is $44 or $45, with bits 5 and 3 as at entry.
+pcm_done:
+                ld      ixh,0
+                ld      a,$44
+                jr      pcm_end
+pcm_stopped:
+                ld      ixh,2
+                ld      a,$45
+pcm_end:
+                ex      af,af'
+                ld      a,iyh
+                or      a
+                ld      a,$80
+                jr      nz,pcm_end_input
+                out     (PCM_DATA),a
+pcm_end_input:
+                ld      a,PCM_PLAYS
+                out     (PCM_CTRL),a
+                xor     a               ; back to the first 16 KB of VRAM
+                out     (VDP_ADDR),a
+                ld      a,$8E
+                out     (VDP_ADDR),a
+                ld      a,ixl
+                and     $28
+                ld      ixl,a
+                ex      af,af'
+                or      ixl
+                ld      ixl,a
+                push    ix
+                pop     af
+                ei
+                ret
+
+; Sets the pace, the VRAM address and the key row of STOP.
+; Changes: AF, BC', DE', HL'
+pcm_start:
+                exx
+                ld      a,ixh
+                and     3
+                ld      b,a
+                inc     b
+                ld      hl,0
+                ld      de,PCM_PERIOD
+pcm_start_step:
+                add     hl,de
+                djnz    pcm_start_step
+                ex      de,hl
+                ld      l,0
+                in      a,(SYSTIMER)
+                ld      h,a
+                exx
+                in      a,(GIO_REGS)
+                and     $F0
+                or      7
+                out     (GIO_REGS),a
+                ld      a,ixh
+                rlca
+                ret     nc
+
+; Points the VDP at E:HL, to write when IYH is not 0.
+; Changes: AF
+pcm_vram:
+                push    bc
+                ld      a,h
+                rlca
+                rlca
+                and     3
+                ld      b,a
+                ld      a,e
+                add     a,a
+                add     a,a
+                or      b
+                out     (VDP_ADDR),a
+                ld      a,$8E
+                out     (VDP_ADDR),a
+                ld      a,l
+                out     (VDP_ADDR),a
+                ld      a,h
+                and     $3F
+                ld      b,a
+                ld      a,iyh
+                or      a
+                ld      a,b
+                jr      z,pcm_vram_read
+                or      $40
+pcm_vram_read:
+                out     (VDP_ADDR),a
+                pop     bc
+                ret
+
+; Z when STOP is down, with or without CTRL.
+pcm_stopkey:
+                in      a,(KBD_STAT)
+                and     $10
+                ret
+
+; Waits for the next sample's time.
+; Changes: F, HL'
+pcm_wait:
+                push    af
+                exx
+                add     hl,de
+pcm_wait_loop:
+                in      a,(SYSTIMER)
+                sub     h
+                jp      m,pcm_wait_loop
+                exx
+                pop     af
+                ret
+
+; A := the byte at the address, which moves on; the length goes down.
+pcm_fetch:
+                ld      a,ixh
+                rlca
+                jr      c,pcm_fetch_vram
+                ld      a,(hl)
+                jr      pcm_step
+pcm_fetch_vram:
+                in      a,(VDP_DATA)
+pcm_step:
+                push    af
+                inc     hl
+                ld      a,ixh
+                rlca
+                jr      nc,pcm_step_len
+                ld      a,h
+                and     $3F
+                or      l
+                jr      nz,pcm_step_len
+                or      h               ; the VDP does not carry past 16 KB in
+                jr      nz,pcm_step_16k ; every screen mode
+                inc     e
+pcm_step_16k:
+                call    pcm_vram
+pcm_step_len:
+                ld      a,b
+                or      c
+                jr      nz,pcm_step_low
+                dec     d
+pcm_step_low:
+                dec     bc
+                pop     af
+                ret
+
+;--------------------------------
+; $0189 PCMREC
+; Function : Records sound from the PCM's input
+; Input    : A  - bits 1-0: the rate, as for PCMPLY; 0 needs DRAM mode
+;                 bit 2: silence is stored as $00 and its length
+;                 bits 6-3: 1-15: wait for a sample 8 times that from $80
+;                 bit 7: store in VRAM
+;            HL, BC, D, E - as for PCMPLY
+; Output   : A  - 0, carry clear: recorded; 1, carry set: rate 0 without DRAM
+;                 mode; 2, carry set: STOP was pressed
+;            HL, BC, D, E - as for PCMPLY, but D is 0 for data in RAM
+; Registers: All
+; Remark   : A sample $00 is stored as $01: $00 starts a run of silence. A run
+;            is 2 to 256 samples of $80 (stored as 0).
+pcmrec:
+                push    af
+                pop     ix
+                ld      iy,pcmrec_r800
+                jp      pcm_run
+
+pcmrec_r800:
+                di
+                ld      a,PCM_RECORDS
+                out     (PCM_CTRL),a
+                ld      a,$80
+                out     (PCM_DATA),a
+                out     (PCM_DATA),a
+                ld      a,ixh
+                and     3
+                jr      nz,pcmrec_ok
+                ld      a,S1990_CPU
+                out     (S1990_REG),a
+                in      a,(S1990_DATA)
+                and     $60
+                jr      z,pcmrec_ok
+                ld      a,PCM_PLAYS
+                out     (PCM_CTRL),a
+                push    bc
+                ld      bc,$0101        ; A = 1, F = $01
+                push    bc
+                pop     af
+                pop     bc
+                ei
+                ret
+pcmrec_ok:
+                ld      iyh,$18         ; not 0: write VRAM
+                ld      a,ixh
+                rlca
+                jr      c,pcmrec_start
+                ld      d,0
+pcmrec_start:
+                call    pcm_start
+                ld      iyl,4           ; four samples for the input to settle
+pcmrec_settle:
+                call    pcm_sample
+                dec     iyl
+                jr      nz,pcmrec_settle
+                call    pcm_stopkey
+                jp      z,pcm_stopped
+                ld      iyh,$1C         ; and one with the filter on
+                call    pcm_sample
+                ld      a,ixh
+                and     $78
+                jr      z,pcmrec_next
+                ld      iyl,a           ; the threshold
+pcmrec_quiet:
+                call    pcm_stopkey
+                jp      z,pcm_stopped
+                call    pcm_sample
+                push    bc
+                ld      b,a
+                sub     $80
+                jr      nc,pcmrec_level
+                neg
+pcmrec_level:
+                cp      iyl
+                ld      a,b
+                pop     bc
+                jr      c,pcmrec_quiet
+                jr      pcmrec_have
+pcmrec_next:
+                ld      a,b
+                or      c
+                or      d
+                jp      z,pcm_done
+                call    pcm_stopkey
+                jp      z,pcm_stopped
+                call    pcm_sample
+pcmrec_have:
+                cp      $80
+                jr      nz,pcmrec_put
+                ld      a,ixh
+                and     4
+                ld      a,$80
+                jr      z,pcmrec_put
+                ld      a,b             ; a run needs room for two bytes
+                or      d
+                jr      nz,pcmrec_run
+                ld      a,c
+                dec     a
+                ld      a,$80
+                jr      z,pcmrec_put
+pcmrec_run:
+                ld      iyl,1           ; the length of the run
+pcmrec_silent:
+                call    pcm_stopkey
+                jr      z,pcmrec_run_stop
+                call    pcm_sample
+                cp      $80
+                jr      nz,pcmrec_run_end
+                inc     iyl
+                jr      nz,pcmrec_silent
+                call    pcmrec_put_run  ; 256
+                jr      pcmrec_next
+pcmrec_run_end:
+                push    af
+                call    pcmrec_put_run
+                pop     af
+                ld      iyl,a
+                ld      a,b
+                or      c
+                or      d
+                jp      z,pcm_done
+                ld      a,iyl
+pcmrec_put:
+                call    pcm_store
+                jr      pcmrec_next
+pcmrec_run_stop:
+                call    pcmrec_put_run
+                jp      pcm_stopped
+
+pcmrec_put_run:
+                ld      a,iyl
+                dec     a
+                ld      a,$80
+                jr      z,pcm_store     ; one sample is stored as it is
+                xor     a
+                call    pcm_store
+                ld      a,iyl
+; Stores A at the address, which moves on; the length goes down.
+pcm_store:
+                push    af
+                ld      a,ixh
+                rlca
+                jr      c,pcm_store_vram
+                pop     af
+                ld      (hl),a
+                jp      pcm_step
+pcm_store_vram:
+                pop     af
+                out     (VDP_DATA),a
+                jp      pcm_step
+
+; Waits for its time, then measures the input by trying the bits from high to
+; low; the D/A converter holds $80 before and after.
+; Input  : IYH - PCM_CTRL while it holds the input
+; Output : A - the sample, 1-255
+; Changes: F, BC', HL'
+pcm_sample:
+                call    pcm_wait
+                exx
+                ld      a,iyh
+                out     (PCM_CTRL),a
+                ld      bc,$0080        ; B = the bits kept, C = the one tried
+pcm_sample_bit:
+                in      a,(PCM_CTRL)
+                rlca
+                jr      nc,pcm_sample_drop
+                ld      a,b
+                or      c
+                ld      b,a
+pcm_sample_drop:
+                srl     c
+                jr      z,pcm_sample_end
+                ld      a,b
+                or      c
+                out     (PCM_DATA),a
+                jr      pcm_sample_bit
+pcm_sample_end:
+                ld      a,$80
+                out     (PCM_DATA),a
+                ld      a,iyh
+                and     $EF
+                out     (PCM_CTRL),a
+                ld      a,b
+                exx
+                or      a
+                ret     nz
+                inc     a
+                ret
+
 ;--------------------------------
 ; The calls for hardware a turbo R does not have.
 ; $00DE GTPDL: A = $00, the other registers kept.

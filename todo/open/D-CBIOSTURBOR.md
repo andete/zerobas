@@ -21,5 +21,6 @@
       ✅ PART 1 DONE 2026-12-22 (`make msxtr-acceptance`): the target (cbios/src/main_msxtr_jp.asm, sub_msxtr.asm, turbor.asm), the machine
         zerobas_CBIOS_MSXTR_JP[_DISK], CHGCPU, GETCPU, the start-up ending in R800 DRAM mode, a restart through $0000, port $F4 with
         RDRES / WRRES, NEWPAD / GTPAD 0-11, GTPDL and the cassette stubs. zerobas-dos and MSX-DOS 1 start from a disk on the R800.
-      ⏭ LEFT: PCMPLY and PCMREC; whether the ROM's copy in RAM for DRAM mode is worth a machine with the turbo R's own memory chip
+      ✅ PART 2 DONE 2026-12-22: PCMPLY and PCMREC, in the same gate.
+      ⏭ LEFT: the recording rate (ours is PCMPLY's, the references' differs under openMSX: docs/turbor/main/PCMREC.md); whether the ROM's copy in RAM for DRAM mode is worth a machine with the turbo R's own memory chip
         (nothing a program reads shows it but the 64 KB that refuse writes); the MSX2 / MSX2+ probes on the turbo R row.
