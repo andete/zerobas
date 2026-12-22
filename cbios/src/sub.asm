@@ -1396,73 +1396,272 @@ clrtxt_text:    db      "CLRTXT",0
 
 ;-------------------------------------
 ; $013D SETPAG
-; Input:   DPPAGE
-; Changes: AF
-; TODO: Does it do more? Maybe something involving ACPAGE?
+; Function:  Switches to display page DPPAGE (every register copy is made to
+;            fit SCRMOD and the page, then all are sent to the VDP)
+; Input:     DPPAGE, ACPAGE (unused), SCRMOD, LINLEN (SCREEN 0: over 40 is the
+;            80 column mode), the table bases
+; Output:    A = SCRMOD; interrupts enabled
+; Registers: A
+; A page is $8000 bytes in SCREEN 5 and 6, $10000 in 7 and 8, $4000 in 1-4,
+; $2000 in SCREEN 0 with 80 columns and $1000 with 40. SCREEN 0-4 take their
+; bases from the mode's own cells (TXTNAM to MLTPAT), but for two: SCREEN 4's
+; sprite attributes are at ATRBAS, SCREEN 0's 80 column characters at CGPBAS.
+; R#9's 212 line bit goes with SCRMOD too. With SCRMOD over 8 nothing is
+; changed.
 setpag:
-; TODO: This is valid for SCREEN5, but what about other modes?
-; TODO: Change many register used ATRBAS,PATBAS
-
+                push    af
                 push    hl
                 push    de
                 push    bc
-
-                ld      hl,(NAMBAS)
-                rlc     h
-                rlc     h
-                ld      a,(DPPAGE)
-                rrca
-                rrca
-                rrca
-                add     a,h
-                or      $1f
-                ld      b,a             ; B = R#2 data
-                ld      c,2
-                call    wrtvdp          ; write VDP R#2
-
+                di
                 ld      a,(SCRMOD)
-                cp      7
-                jr      nz,setpag_skip_setrg6
-                ld      a,(RG6SAV)
-                and     $1f
-                ld      b,a
+                cp      9
+                jp      nc,setpag_end
+                ; R#0, R#1: the mode bits
+                add     a,a
+                ld      e,a
+                ld      d,0
+                ld      hl,setpag_modes
+                add     hl,de
+                ld      a,(RG0SAV)
+                and     $F1
+                or      (hl)
+                ld      (RG0SAV),a
+                inc     hl
+                ld      a,(RG1SAV)
+                and     $E7
+                or      (hl)
+                ld      (RG1SAV),a
+
+                ; R#9 bit 7: 212 lines in SCREEN 5 and up, 192 below
+                ld      hl,RG8SAV + 1
+                res     7,(hl)
                 ld      a,(DPPAGE)
-                rrca
-                rrca
-                rrca
-                or      b
-                ld      b,a
-                ld      c,6
-                call    wrtvdp          ; write VDP R#6
-
-setpag_skip_setrg6:
-
-                ld      a,(DPPAGE)      ; DP = A16 A15(SC5) A16 (SC7) ??
-                ld      c,a
+                ld      d,a
+                ld      e,0                     ; DE = page * $4000 / 64
                 ld      a,(SCRMOD)
+                cp      5
+                jp      nc,setpag_bitmap
+                or      a
+                jp      z,setpag_text
+
+                ; SCREEN 1-4
+                ld      bc,T32NAM
+                dec     a
+                jr      z,setpag_tiles
+                ld      bc,MLTNAM
+                cp      2
+                jr      z,setpag_tiles
+                ld      bc,GRPNAM
+setpag_tiles:
+                call    setpag_r2
+                call    setpag_base             ; colours
+                ld      a,(SCRMOD)
+                cp      3
+                jr      z,setpag_nocol
+                rrca
+                ld      a,$7F
+                call    nc,setpag_orl           ; SCREEN 2 and 4
+                call    setpag_r3
+setpag_nocol:
+                call    setpag_base             ; characters
+                ld      a,5
+                call    setpag_shift
+                ld      a,(SCRMOD)
+                rrca
+                ld      a,3
+                call    nc,setpag_orl
+                ld      a,l
+                ld      (RG4SAV),a
+                ld      a,(SCRMOD)
+                cp      4
+                jr      z,setpag_atr4
+                call    setpag_base             ; sprite attributes
+                call    setpag_r5
+                jr      setpag_pat
+setpag_atr4:
+                ld      bc,ATRBAS
+                call    setpag_base
+                ld      a,$06
+                call    setpag_orl
+                call    setpag_r5
+                ld      bc,GRPPAT
+setpag_pat:
+                call    setpag_base             ; sprite patterns
+                ld      a,5
+                call    setpag_shift
+                ld      a,l
+                ld      (RG6SAV),a
+                jr      setpag_send
+
+setpag_text:
+                srl     d
+                rr      e                       ; page * $2000 / 64
+                ld      bc,TXTNAM
+                ld      a,(LINLEN)
+                cp      41
+                jr      nc,setpag_text80
+                srl     d
+                rr      e                       ; page * $1000 / 64
+                call    setpag_r2
+                ld      bc,TXTCGP
+                jr      setpag_textchr
+setpag_text80:
+                ld      hl,RG0SAV
+                set     2,(hl)
+                call    setpag_r2
+                ld      hl,RG2SAV
+                ld      a,(hl)
+                or      3
+                ld      (hl),a
+                call    setpag_base             ; TXTCOL
+                ld      a,7
+                call    setpag_orl
+                call    setpag_r3
+                ld      bc,CGPBAS
+setpag_textchr:
+                call    setpag_base
+                ld      a,5
+                call    setpag_shift
+                ld      a,l
+                ld      (RG4SAV),a
+                jr      setpag_send
+
+setpag_bitmap:
+                set     7,(hl)
+                ld      e,d                     ; E = page in steps of $8000
                 cp      7
-                jr      nz,setpag_skip_shift
-                sla     c
-setpag_skip_shift:
-                xor     a
+                jr      c,setpag_step
+                sla     e
+setpag_step:
+                ld      a,d
+                rrca
+                rrca
+                rrca
+                or      $1F
+                ld      (RG2SAV),a
                 ld      hl,(ATRBAS)
-                add     hl,hl
-                adc     a,a
-                or      c
-                ld      l,a
-                ld      a,$03
-                or      h
-                ld      b,a ; VDP Reg $05 data
-                ld      c,$05
-                call    wrtvdp
-                ld      b,l ; VDP Reg $0B data
-                ld      c,$0b
-                call    wrtvdp
+                add     hl,hl                   ; H = base / 128, carry = A15
+                ld      a,e
+                adc     a,0
+                ld      (RG8SAV + 3),a
+                ld      a,h
+                or      3
+                ld      (RG5SAV),a
+                ld      a,e
+                add     a,a
+                add     a,a
+                add     a,a
+                add     a,a
+                ld      e,a                     ; page * step / $800
+                ld      a,(PATBAS+1)
+                rrca
+                rrca
+                rrca
+                and     $1F
+                add     a,e
+                ld      (RG6SAV),a
 
+setpag_send:
+                xor     a                       ; R#17 := 0, counting up
+                call    setpag_index
+                ld      c,VDP_REGS
+                ld      hl,RG0SAV
+                ld      b,8
+                otir
+                ld      hl,RG8SAV
+                ld      b,16
+                otir
+                ld      hl,$002D                ; main ROM: 2 and up is an MSX2+
+                ld      a,(EXPTBL)
+                call    rdslt
+                di
+                cp      2
+                jr      c,setpag_end
+                ld      a,25
+                call    setpag_index
+                ld      hl,RG25SAV
+                ld      bc,$0300 + VDP_REGS
+                otir
+setpag_end:
                 pop     bc
                 pop     de
                 pop     hl
+                pop     af
+                ld      a,(SCRMOD)
+                ei
                 ret
+
+; R#17 := A
+setpag_index:
+                out     (VDP_ADDR),a
+                ld      a,17 + $80
+                out     (VDP_ADDR),a
+                ret
+
+; HL := the cell at BC / 64 + DE; BC to the next cell
+setpag_base:
+                ld      a,(bc)
+                inc     bc
+                ld      l,a
+                ld      a,(bc)
+                inc     bc
+                ld      h,a
+                xor     a
+                add     hl,hl
+                rla
+                add     hl,hl
+                rla
+                ld      l,h
+                ld      h,a
+                add     hl,de
+                ret
+
+; HL := HL >> A
+setpag_shift:
+                srl     h
+                rr      l
+                dec     a
+                jr      nz,setpag_shift
+                ret
+
+; L := L OR A
+setpag_orl:
+                or      l
+                ld      l,a
+                ret
+
+; the name table's cell at BC to R#2
+setpag_r2:
+                call    setpag_base
+                ld      a,4
+                call    setpag_shift
+                ld      a,l
+                ld      (RG2SAV),a
+                ret
+
+; the colour table HL * 64 to R#3 and R#10
+setpag_r3:
+                ld      a,l
+                ld      (RG3SAV),a
+                ld      a,h
+                ld      (RG8SAV + 2),a
+                ret
+
+; the sprite attribute table HL * 64 to R#5 and R#11
+setpag_r5:
+                srl     h
+                rr      l
+                ld      a,l
+                ld      (RG5SAV),a
+                ld      a,h
+                ld      (RG8SAV + 3),a
+                ret
+
+; the mode bits of R#0 and R#1, SCREEN 0 (40 columns) to 8
+setpag_modes:
+                db      $00,$10, $00,$00, $02,$00, $00,$08, $04,$00
+                db      $06,$00, $08,$00, $0A,$00, $0E,$00
 
 ;-------------------------------------
 ; $0141 INIPLT

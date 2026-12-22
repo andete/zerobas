@@ -7,7 +7,7 @@
       📏 **The open list is the gate's pin** (tests/msx2stage-pin.txt): every DIFFERS / OURS-NO-READING row. The way:
         edit cbios/src, `make machines`, `make msx2stage-acceptance ONLY=<probe>`, move the rows that turn SAME into
         the pin (`--update`), commit; offer a fix to C-BIOS when it is SAME on all three references. The C-BIOS
-        session has the list with a HOLD on it: do not let it start on them first. The wrong results, each on its docs/msx2 page's "Differences": SETPAG's R#6, SCREEN 2 as multicolour (SETC /
+        session has the list with a HOLD on it: do not let it start on them first. The wrong results, each on its docs/msx2 page's "Differences": SCREEN 2 as multicolour (SETC /
       RIGHTC / LEFTC / TDOWNC), the sub-ROM NRDVRM / NWRVRM page rule in SCREEN 0-4, interrupts after CHGMOD
       / INIT* / CLS.
       ✅ TRIGHT / TLEFTC (2026-12-21): written in cbios/src/sub.asm from their pages; every record agrees but HB-F900
@@ -55,3 +55,10 @@
       ✅ WRTVDP (2026-12-22), both entries: R#9 and the AV control port follow R#0's bit 0, copies of R#25-27, A and B on
         return. New probe xwv2, 194 cases, SAME on all three rows ([evidence/AE_xwv2_msx2.out](../../evidence/AE_xwv2_msx2.out)).
         xchknew could take an interrupt with SP in its table; it now waits for one first, the references' captures unchanged.
+      ✅ SETPAG (2026-12-22): every mode, all the copies sent, R#9's 212-line bit. New probe xsubpag, 162 cases, SAME on all
+        three rows ([evidence/AE_xsubpag_msx2.out](../../evidence/AE_xsubpag_msx2.out)).
+      Seen on the way:
+      - The references' INITXT writes TXTCOL := $0800 ([docs/bios/INITXT.md](../../docs/bios/INITXT.md)); C-BIOS leaves it 0, so
+        its 80-column blink table lies elsewhere. Not fixed.
+      - xsubsc2's differing-byte count moves by up to 12 between runs of one build: its records hold clock-chip memory
+        that earlier runs leave behind. The probe should set it first.
