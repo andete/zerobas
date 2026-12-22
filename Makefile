@@ -2880,7 +2880,7 @@ p1multi-acceptance: machines $(DISK_TEST_DSK)
 # probes/programs; any IFF 0 fails (hk_ochk / hk_srcfind lost their `ei` until D-FWDWIN:
 # 9 masked in L5_files -- the knife, evidence/FM_knife.out). Zerobas only: the count
 # is of OUR driver's entries.
-fdcmasked-acceptance: machines
+fdcmasked-acceptance: machines $(DISK_EMPTY_DSK)
 	ZEROBAS_BASIC_MACHINE=$(MACHINE_DISK) python3 -u probes/disk/disk_probe_fdcmasked.py
 
 # --- seqmix-acceptance: a SEQWRITE file with another file read between (D-SEQMIX) -------

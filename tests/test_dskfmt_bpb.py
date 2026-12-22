@@ -27,6 +27,7 @@ sys.path.insert(0, HERE)
 from msxtest import Machine  # noqa: E402
 
 DISK_BASE = 0x4000
+DRVCNT = 0xF347             # the machine's number of drives
 ROM = tp("zb_dskfmt_bpb_ut.rom")
 SYM = tp("zb_dskfmt_bpb_ut.sym")
 BUF = 0x8000                # the work area handed to DSKFMT (HL), BC bytes long
@@ -51,8 +52,9 @@ def w(b, off):
     return b[off] | b[off + 1] << 8
 
 
-def run_choice(choice):
+def run_choice(choice, drive=0):
     m = Machine(ROM, SYM, rom_base=DISK_BASE)
+    m.mem[DRVCNT] = 1       # one drive, A: selected
     seen = {}
 
     def track(mm):
@@ -68,7 +70,8 @@ def run_choice(choice):
     m.trap("fmt_track", track)
     m.trap("img_inval", lambda mm: None)
     m.trap("dskio", dskio)
-    m.call("dskfmt_body", a=choice, hl=BUF, bc=0x6000, d=0)
+    m.call("dskfmt_body", a=choice, hl=BUF, bc=0x6000, d=drive)
+    seen["a"], seen["cy"] = m.cpu.a, m.cpu.f & 1
     return seen
 
 
@@ -99,6 +102,9 @@ def run():
               f"  both FATs start {media:02X} FF FF: {b[fat1:fat1 + 3].hex()} / {b[fat2:fat2 + 3].hex()}")
         check(seen["c"] == media, f"  DSKIO's C = the media ID: ${seen['c']:02X}")
 
+    seen = run_choice(1, drive=2)
+    check("img" not in seen and (seen["a"], seen["cy"]) == (12, 1),
+          f"a drive the machine does not have: nothing written, A = {seen['a']}, Cy = {seen['cy']}")
     print()
     print("ALL PASS — DSKFMT writes the CF-3300's four formats" if not fails else f"{fails} CHECK(S) FAILED")
     return fails
