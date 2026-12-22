@@ -116,9 +116,8 @@ entries is the [inventory](../index.md).
 - **Light pen:** ports $B8-$BB (Sanyo specification) [P A6]; enabled by bit 6 of $F5 [P A6].
 - **Mouse / track ball:** on the joystick ports (PSG), told apart automatically [P 5§5.4 note 2].
 - **Kanji ROM:** ports $D8 (low address) and $D9 (high address / data) [P A6]; enabled by bit 0 of
-  $F5 [P A6]. Ports $DA / $DB are reserved "for future kanji expansion" [P A6]; that the JIS level-2
-  ROM sits there on the references is [A]. Which reference has which kanji ROM is [A] and is recorded
-  per machine before KNJPRT's matrix is read.
+  $F5 [P A6]. Ports $DA / $DB are reserved "for future kanji expansion" [P A6]; the
+  FS-A1WSX's KNJPRT reads the JIS level-2 characters there ([KNJPRT](../sub/KNJPRT.md)). The NMS 8250 has no kanji ROM.
 - Cells several of the calls are assumed to use: FORCLR ($F3E9), ATRBYT ($F3F2), LOGOPR ($FB02),
   GRPACX ($FCB7), GRPACY ($FCB9) [P A4] — which call reads which is [A] on each page.
 - The main ROM's BEEP ($00C0) and GTPAD ($00DB) may reach this region on the MSX2: BEEP "always calls the

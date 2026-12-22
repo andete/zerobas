@@ -5,22 +5,25 @@ SPDX-License-Identifier: BSD-2-Clause
 
 # `KNJPRT` (sub-ROM $01BD) — draw a kanji on a bitmap screen
 
-> **Spec:** DRAFT 1 (2026-11-23): MEASURED in SCREEN 5 on the HB-F900, NMS 8250 and FS-A1WSX ([xsubknj.asm](../../../probes/bios/spec/xsubknj.asm), [evidence/AE_xsubknj_msx2.out](../../../evidence/AE_xsubknj_msx2.out), decoded by [xsubknj_decode.py](../../../evidence/xsubknj_decode.py)).
+> **Spec:** DRAFT 2 (2026-12-22): MEASURED on the HB-F900, NMS 8250 and FS-A1WSX, in every screen mode with a test font
+> ([xknj2.asm](../../../probes/bios/spec/xknj2.asm), [xknj2.py](../../../evidence/xknj2.py),
+> [evidence/AE_xknj2_msx2.out](../../../evidence/AE_xknj2_msx2.out)), and in SCREEN 5 with the machines' own fonts ([xsubknj.asm](../../../probes/bios/spec/xsubknj.asm), [evidence/AE_xsubknj_msx2.out](../../../evidence/AE_xsubknj_msx2.out), decoded by [xsubknj_decode.py](../../../evidence/xsubknj_decode.py)).
 >
 > Goldfish pass 1 (test writer) 2026-11-23: 9 findings, 9 measured (cases 8-16 added to the probe, run again; cases 0-7 reproduce), 0 moved to open.
 
 ## Summary
 
-`KNJPRT` draws one kanji, read from the kanji ROM by its JIS code, on a bitmap screen (SCREEN 5-8) —
+`KNJPRT` draws one kanji, read from the kanji ROM by its JIS code, on a bitmap screen (SCREEN 5-8, on an MSX2+ also 10-12) —
 the machine-code side of BASIC's `PUT KANJI`. It draws the full 16 x 16 character, or only its even or
 odd dots. The kanji ROM and the cells it is assumed to use are on the
 [concept page](../concepts/clock-and-misc.md#other-devices-the-calls-in-this-region-reach).
 
-Measured in SCREEN 5: the character is drawn at (GRPACX, GRPACY), foreground dots in the colour at $F3F2 and
-background dots in BAKCLR, through LOGOPR, at any dot position; then GRPACX moves 16 to the right. Mode 1 / 2 draw
-the even / odd ROWS only, packed into 8 lines; every mode other than 0 and 1 draws as 2. Codes with a byte below
-$21 are refused. The NMS 8250, which has no kanji ROM, draws a solid 16 x 16 (or 16 x 8) block in the
-foreground colour. C-BIOS's MSX2 / MSX2+ builds draw nothing.
+The character is drawn at (GRPACX, GRPACY), foreground dots in the colour at $F3F2 and background dots in BAKCLR,
+through LOGOPR, at any dot position; then GRPACX moves 16 to the right. Mode 1 / 2 draw the even / odd ROWS only,
+packed into 8 lines; every mode other than 0 and 1 draws as 2. It is drawn as cells of 8 x 8, and a right-hand cell
+that starts past the right edge goes to the start of the next cell line. A code outside the character table is
+refused: nothing is drawn or moved. In SCREEN 0-4 only GRPACX moves. Without a kanji ROM (the NMS 8250) the character
+is a solid block in the foreground colour.
 
 ## The specification
 
@@ -38,14 +41,52 @@ $24** (upper nibbles set). Cases other than 8 use 16 / 16 and 40 / 40, and 14 as
 after the call, before the wait, S#2 is read once (its CE bit). Which machine has a kanji ROM comes from openMSX's device list (`machine_info device`: "Kanji ROM" on
 the HB-F900 and the FS-A1WSX, none on the NMS 8250 or the C-BIOS machines); the kanji ROM is never read.
 
+**[M K2 n]**: case n of [xknj2.asm](../../../probes/bios/spec/xknj2.asm), run 2026-12-22. All machines hold the same
+kanji ROM, our own test font: the dots of character n show n. Every case: CHGMOD, the VRAM filled with $33, the call,
+then all VRAM compared with the fill. **[M K2 sweep]**: the character drawn for cells $20, $21, $22, $40, $5F, $60, $7E
+and $7F of every row $20-$7F. The recording lists each case's inputs.
+
 **Interface.**
 - Called through EXTROM / SUBROM with IX = $01BD [P A1].
 - In: BC = the JIS kanji code; A = the display mode [P A1]. Out: nothing listed [P A1].
 - Registers on return [M KJ 0-16], all three references: A, BC, DE, HL kept; F = $00. Interrupts on (entered with DI).
 - **The command engine is idle on return:** S#2's CE bit read at once after the call is 0 in every case on all
   three references [M KJ 0-16] -- the call has finished drawing (whatever it draws with) before it returns.
+- Interrupts are on afterwards for a caller that had them on, too [M K2 71].
 
-**Behaviour** (SCREEN 5; the kanji machines are the HB-F900 and the FS-A1WSX).
+**Which character** [M K2 sweep], with row = B and cell = C, both in hexadecimal codes $21-$7E:
+
+| row | number in the kanji ROM | on |
+|---|---|---|
+| $21-$27 | (row - $20) x 96 + cell - $20 | all three |
+| $30-$4F | (row - $20) x 96 + cell - $20 - 512 | all three |
+| $50-$74 | the same: 4096 and up, the second ROM (JIS level 2) | the FS-A1WSX only |
+| $28-$2F, $75-$7F | refused | |
+
+A cell of $20 or $7F is refused in every row; so are $2180, $8021 and $FFFF [M K2 61-63]. A character is 32 bytes: the
+upper left, upper right, lower left and lower right 8 x 8 cells. The ports are $D8 (number, low 6 bits) and $D9
+(number, high 6 bits; then reads give the bytes), $DA and $DB for the second ROM.
+
+**Behaviour in every bitmap mode** [M K2 0-43]. SCREEN 6-8 and 10-12 draw as SCREEN 5: one character dot is one screen
+dot, also in the 512-dot modes. In SCREEN 8 and 10-12 the colours are whole bytes. The page is ACPAGE [M K2 69, 70].
+
+- **Logical operations** 0-4 are the VDP's, on the colour [M K2 4, 64-66]. 8, 9 and 12 drew the same as 0, 1 and 4
+  [M K2 5, 67, 68]: no case has a colour 0, the one they leave out.
+- **Cells.** Mode 0 draws four cells of 8 x 8: upper left, upper right, lower left, lower right. Modes 1 and 2 draw two.
+- **The right edge** [M K2 6, 14, 22, 30, 76-87, 94, 95]. A cell that starts at or past the screen's width goes to X = 0,
+  Y + 8, or to line 0 if that is below line 211. So the right half of a character at X = 248 (504 in SCREEN 6
+  and 7) appears at the left, 8 lines lower, and the lower left cell is drawn after the upper right one.
+- **A cell cut by the right edge:** its dots run on. If n of its 8 columns fit, its 64 dots fill 8 lines of n dots in
+  reading order, and the rest is lost.
+- **The bottom edge:** a cell's lines below line 211 are not drawn. If the left cell of a pair is wholly off the screen, the right
+  one is not drawn either [M K2 7, 74, 75, 78, 88].
+- **GRPACY = $FFF8 or $FFFC** (-8, -4): the upper cells are not drawn, the lower two are, at line 0 or 4 [M K2 89-91].
+- **GRPACX at or past the width:** nothing is drawn [M K2 72, 73, 92, 93].
+- **GRPACX += 16** for every accepted code, also when nothing was drawn, and past the edge (248 → 264). It does not go to
+  a new line, and GRPACY stays.
+- **SCREEN 0-4:** the VRAM is unchanged; GRPACX += 16 [M K2 44-48].
+
+**Behaviour in detail** (SCREEN 5; the kanji machines are the HB-F900 and the FS-A1WSX).
 - **Position:** the cell's top-left is (GRPACX, GRPACY) exactly, not snapped to a grid: at (16, 16) [M KJ 0] and
   at (13, 15), where the drawn cell equals case 0's dot for dot and nothing outside X 13-28, Y 15-30 changes
   [M KJ 8]. GXPOS / GYPOS are neither used nor changed, also when they point inside the window (20 / 19)
@@ -55,7 +96,7 @@ the HB-F900 and the FS-A1WSX, none on the NMS 8250 or the C-BIOS machines); the 
   and BAKCLR $24 draw exactly as 5 and 4 [M KJ 14 vs 0]. Every dot of the cell is written: none keeps the
   preset 3 [M KJ 0]. Nothing outside the cell changes: the 4-dot margin keeps its preset in every case [M KJ 0-7].
 - **Logical operation:** LOGOPR applies to both kinds of dot: with XOR, the preset 3 became 3 XOR 5 = 6 and
-  3 XOR 4 = 7 [M KJ 5]. Only PSET (0) and XOR (3) measured.
+  3 XOR 4 = 7 [M KJ 5].
 - **Mode 0:** the whole 16 x 16 character, 16 lines [M KJ 0, 3, 4]. **Mode 1:** rows 0, 2, ..., 14 of the
   character, drawn on 8 consecutive lines from GRPACY; **mode 2:** rows 1, 3, ..., 15, the same way; the lines
   below the eighth are left as found [M KJ 1, 2] -- each line of mode 1 / 2 equals the matching row of mode 0's
@@ -67,7 +108,7 @@ the HB-F900 and the FS-A1WSX, none on the NMS 8250 or the C-BIOS machines); the 
 - **Refused codes:** nothing is drawn and GRPACX does not move, on all three, for BC $0000, $0021, $2100, $2120
   and $2220 [M KJ 6, 11-13, 15]: a code is refused when **either byte is below $21** -- not only B = 0, C = 0 or
   BC = 0 ($0021, $2100), and not "BC below $2121" ($2220 is above it and still refused). The upper limits
-  ($7F7F, $FFFF, the JIS table's gaps) are open (KJ-7b).
+  are in the table above.
 - **The character's dots** are the machine's own kanji ROM's: the HB-F900 and the FS-A1WSX draw $3021 with
   82 / 80 foreground dots and $2422 with 67 / 52 -- their fonts differ, so a comparison compares the placement and
   the colours, never the font [M KJ 0, 3].
@@ -78,10 +119,9 @@ the HB-F900 and the FS-A1WSX, none on the NMS 8250 or the C-BIOS machines); the 
 
 ## Differences from the reference
 
-C-BIOS's MSX2 / MSX2+ builds (the subject), all three rows [M KJ 0-16]: **KNJPRT draws nothing and leaves GRPACX
-unchanged** for every code and mode. (A, BC, DE, HL kept, F $00 and interrupts on, as the references.) The C-BIOS
-machines have no kanji ROM; the NMS 8250, also without one, still draws its solid block and moves GRPACX, so the
-comparison with no ROM on either side still differs.
+None found: with the same kanji ROM, C-BIOS's MSX2 and MSX2+ builds give the references' results in all 96 cases and in the
+sweep of codes, flags included. Without a kanji ROM they draw the NMS 8250's solid block.
+`make msx2stage-acceptance` checks it.
 
 ## On the turbo R
 
@@ -89,24 +129,11 @@ Measured 2026-11-23 (D-TRSPEC) on the FS-A1GT / FS-A1ST: every case gives the sa
 
 ## Open (not measured)
 
-Measured: KJ-1 (SCREEN 5 only; three codes; modes 0-2), KJ-2 (as rows; the display not changed to interlace),
-KJ-3, KJ-4 (PSET and XOR), KJ-7 and KJ-7b's lower bound ($0000, $0021, $2100, $2120, $2220), KJ-9 and KJ-9b
-(A = 3, 4, 5, $FF), KJ-10 (the NMS 8250 and the C-BIOS machines), KJ-12 (registers, interrupts, the cursor
-advance, the command engine on return), KJ-14 (an unaligned (13, 15), GXPOS / GYPOS inside the window), KJ-15
-($F3F2 / BAKCLR with upper nibbles set). The concept page's plan to give the subject the reference's kanji ROM
-image is not done: C-BIOS draws nothing, so there is nothing to compare yet. Still open:
-
 | case | inputs | desynced state | what it separates |
 |---|---|---|---|
-| KJ-1b | SCREEN 6, 7, 8 | — | the placement and the dot width there |
-| KJ-4b | LOGOPR 1, 2, 4, 8-12 | — | the other operations; whether TPSET etc. leave background dots alone |
-| KJ-5 | one code | ACPAGE ≠ DPPAGE, each page | the page it draws on |
-| KJ-6 | the right edge (X = 248 in SCREEN 5) and the bottom edge | — | clip, wrap or overrun; GRPACX past the edge |
-| KJ-7b | BC = $7E7E, $7F21, $217F, $FFFF, a gap in the JIS table | — | the upper limit of each byte (the lower one, $21, is measured) |
-| KJ-8 | BC = $5021, $7E7E (JIS level 2) | with and without a level-2 ROM | level-2 codes |
-| KJ-11 | SCREEN 0-4; 10-12 on the FS-A1WSX | — | no-op, fallback or VRAM damage |
-| KJ-12b | entered with EI | — | the interrupt state (DI measured) |
-| KJ-13 | the KJ-1 set through SUBROM | — | equal to EXTROM's results |
+| KJ-13 | one code through SUBROM | — | equal to EXTROM's results |
+| KJ-4c | LOGOPR 8-12 with BAKCLR 0 | — | whether those dots keep the screen's colour |
+| KJ-16 | a level 2 code ($5021) on an MSX2+ without the second kanji ROM | — | refused, or a solid block |
 
 ## Related pages
 
@@ -115,4 +142,4 @@ image is not done: C-BIOS draws nothing, so there is nothing to compare yet. Sti
 
 ## Tests that cover it
 
-none yet
+`make msx2stage-acceptance`: xknj2 (against the recording) and xsubknj.

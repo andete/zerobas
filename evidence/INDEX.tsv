@@ -1332,11 +1332,12 @@ evidence/AE_xfont_msx2.out	bfd6dffbc260	probes/bios/biosl_run.py	probes/bios/spe
 evidence/AE_xgetcpu2_tr.out	64eec20d3bae				unknown	
 evidence/AE_xgetcpu2_tr_decoded.out	64eec20d3bae				unknown	
 evidence/AE_xgetcpu_tr.out	f631381663b7				unknown	
-evidence/AE_xhookorder.out		evidence/xhookorder_run.py	Philips_NMS_8250 Sony_HB-F900 Panasonic_FS-A1WSX National_CF-3300 zerobas_CBIOS_MSX2_EU_DISK zerobas_CBIOS_MSX2+_JP_DISK zerobas_CBIOS_MSX1_EU_DISK	Philips_NMS_8250,Sony_HB-F900,Panasonic_FS-A1WSX,National_CF-3300,zerobas_CBIOS_MSX2_EU_DISK,zerobas_CBIOS_MSX2+_JP_DISK,zerobas_CBIOS_MSX1_EU_DISK	stated	file
+evidence/AE_xhookorder.out	db6d78734015	evidence/xhookorder_run.py	Philips_NMS_8250 Sony_HB-F900 Panasonic_FS-A1WSX National_CF-3300 zerobas_CBIOS_MSX2_EU_DISK zerobas_CBIOS_MSX2+_JP_DISK zerobas_CBIOS_MSX1_EU_DISK	Philips_NMS_8250,Sony_HB-F900,Panasonic_FS-A1WSX,National_CF-3300,zerobas_CBIOS_MSX2_EU_DISK,zerobas_CBIOS_MSX2+_JP_DISK,zerobas_CBIOS_MSX1_EU_DISK	stated	file
 evidence/AE_xinig_cf.out	658d345744b4				unknown	
 evidence/AE_xinitguard_nodisk.out	87aa16ec24e8				unknown	
 evidence/AE_xkana_msx2.out	5a4147d23db1	probes/bios/biosl_run.py	probes/bios/spec/xkana.asm --row msx2all	Philips_NMS_8250,zerobas_CBIOS_MSX2_EU_DISK,Sony_HB-F900,zerobas_CBIOS_MSX2_JP_DISK,Panasonic_FS-A1WSX,zerobas_CBIOS_MSX2+_JP_DISK	stated	file
 evidence/AE_xkana_msx2_decoded.out	5a4147d23db1	probes/bios/biosl_run.py	probes/bios/spec/xkana.asm --row msx2all	Philips_NMS_8250,zerobas_CBIOS_MSX2_EU_DISK,Sony_HB-F900,zerobas_CBIOS_MSX2_JP_DISK,Panasonic_FS-A1WSX,zerobas_CBIOS_MSX2+_JP_DISK	stated	file
+evidence/AE_xknj2_msx2.out	d8cb5de0f793	evidence/xknj2.py	measure		stated	file
 evidence/AE_xlinready_nodisk.out	d7c8c142b546				unknown	
 evidence/AE_xmode2_msx2.out	b49d2b6771bb	evidence/xmode_decode.py			inferred	cite:docs/msx2/sub/CHGMDP.md
 evidence/AE_xmode2_msx2_decoded.out	b49d2b6771bb	evidence/xmode_decode.py			inferred	cite:docs/msx2/sub/CHGMDP.md
@@ -5046,10 +5047,11 @@ evidence/xgetcpu_decode.py	f631381663b7				n/a
 evidence/xgfx3scr01.asm	2e3ecd407f97				n/a	
 evidence/xgfxscr01.asm	2e3ecd407f97				n/a	
 evidence/xhookclaim.py	f3f53e649719				n/a	
-evidence/xhookorder_run.py					n/a	
+evidence/xhookorder_run.py	db6d78734015				n/a	
 evidence/xifacetrace.py	1ca6e6a9e3da				n/a	
 evidence/xinpodd.asm	688d26f76a44				n/a	
 evidence/xkana_decode.py	5a4147d23db1				n/a	
+evidence/xknj2.py	d8cb5de0f793				n/a	
 evidence/xmode2_decode.py	b49d2b6771bb				n/a	
 evidence/xmode_decode.py	821bce8c7070				n/a	
 evidence/xmscan_decode.py	5e7ed5adcc29				n/a	

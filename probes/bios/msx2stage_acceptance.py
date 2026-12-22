@@ -42,7 +42,8 @@ PIN = os.path.join(REPO, "tests", "msx2stage-pin.txt")
 ROWS = ("msx2eu", "msx2jp", "msx2p")
 # probes with a harness of their own around biosl_run, whose output it prints: xsubbltd needs a prepared disk image, and
 # the files on the disk afterwards are part of its answer
-OWN_HARNESS = {"xsubbltd": ("evidence/xsubbltd.py", "check")}
+OWN_HARNESS = {"xsubbltd": ("evidence/xsubbltd.py", "check"),
+               "xknj2": ("evidence/xknj2.py", "check")}
 # probes that call entries only some rows' machines have: elsewhere nothing says what the address runs
 ONLY_ROWS = {"xrdres": ("msx2p",)}
 STATES = ("SAME", "DIFFERS", "OURS-NO-READING", "REF-NO-READING")

@@ -37,9 +37,10 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [ ] **D-LIVEDOCSWEEP — Live docs, comments and guards describe the single tree, not the patch era** -> [D-LIVEDOCSWEEP](todo/open/D-LIVEDOCSWEEP.md) <!-- item:open/D-LIVEDOCSWEEP -->
 - [ ] **D-CBIOSTURBOR — A turbo R C-BIOS machine to stage the turbo R BIOS calls on** -> [D-CBIOSTURBOR](todo/open/D-CBIOSTURBOR.md) <!-- item:open/D-CBIOSTURBOR -->
 
-### TIER 3 (1)
+### TIER 3 (2)
 
 - [ ] **D-DOSSHAREISR — Could zerobas-dos use the disk ROM's $0038 handler instead of its own?** -> [D-DOSSHAREISR](todo/open/D-DOSSHAREISR.md) <!-- item:open/D-DOSSHAREISR -->
+- [ ] **D-NOBASICSTART — C-BIOS without BASIC crashes after the disk ROM's date question** -> [D-NOBASICSTART](todo/open/D-NOBASICSTART.md) <!-- item:open/D-NOBASICSTART -->
 
 ### TIER 4 (7)
 
@@ -217,10 +218,6 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [ ] **The last three unattributed keywords (CLOAD, CSAVE, INKEY$) are an apparatus price, not a method** -> [X-THE-LAST-THREE-UNATTRIBUTED-KEYWORDS-ARE](todo/open/X-THE-LAST-THREE-UNATTRIBUTED-KEYWORDS-ARE.md) <!-- item:open/X-THE-LAST-THREE-UNATTRIBUTED-KEYWORDS-ARE -->
 - [ ] **Standing budget: spend up to 20 B of main page 1 on a measured divergence without asking** -> [X-STANDING-BUDGET-JOOST-2026-09-09](todo/open/X-STANDING-BUDGET-JOOST-2026-09-09.md) <!-- item:open/X-STANDING-BUDGET-JOOST-2026-09-09 -->
 - [ ] **The negative-EXP deviation is wider than §12.9 recorded, and it is deliberate** -> [X-THE-NEGATIVE-EXP-DEVIATION-IS-WIDER](todo/open/X-THE-NEGATIVE-EXP-DEVIATION-IS-WIDER.md) <!-- item:open/X-THE-NEGATIVE-EXP-DEVIATION-IS-WIDER -->
-
-### NO PARSEABLE 🎚️ TAG (1)
-
-- [ ] **D-NOBASICSTART — C-BIOS without BASIC crashes after the disk ROM's date question** -> [D-NOBASICSTART](todo/open/D-NOBASICSTART.md) <!-- item:open/D-NOBASICSTART -->
 
 ## Done (239)
 

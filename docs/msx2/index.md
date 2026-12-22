@@ -132,6 +132,6 @@ INSLNO, PUTVRM, KYKLOK, PUTCHR); the 20 BASIC internals and RESVI are missing to
 | $01B1 | GETPUT | sub | MSX2 | missing | MAP only | — BASIC statement internal, not a BIOS call | HL = BASIC text pointer |
 | $01B5 | CHGMDP | sub | MSX2 | implemented | TH App. 1 | [sub/CHGMDP.md](sub/CHGMDP.md) |  |
 | $01B9 | RESVI | sub | MSX2 | missing | MAP only | — reserved, no function | |
-| $01BD | KNJPRT | sub | MSX2 | stub | TH App. 1 | [sub/KNJPRT.md](sub/KNJPRT.md) |  |
+| $01BD | KNJPRT | sub | MSX2 | implemented | TH App. 1 | [sub/KNJPRT.md](sub/KNJPRT.md) |  |
 | $01F5 | REDCLK | sub | MSX2 | implemented | TH App. 1 | [sub/REDCLK.md](sub/REDCLK.md) |  |
 | $01F9 | WRTCLK | sub | MSX2 | implemented | TH App. 1 | [sub/WRTCLK.md](sub/WRTCLK.md) |  |

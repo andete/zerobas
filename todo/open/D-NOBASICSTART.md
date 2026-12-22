@@ -1,5 +1,5 @@
 - [ ] **D-NOBASICSTART — C-BIOS without BASIC crashes after the disk ROM's date question**
-      🎚️ TIER 3 (filed 2026-12-22, seen while testing the BLT disk calls).
+      🎚️ TIER 3 — filed 2026-12-22, seen while testing the BLT disk calls.
       🤖 **AUTONOMOUS** — a disk ROM fix; the disk ROM is the hard budget, so measure the room first.
       With no disk that starts, the disk ROM asks the date, and RETURN then crashes a zerobas_CBIOS_*_DISK machine: RAM reads $FF,
       or the machine starts over ([`AE_xhookorder.out`](../../evidence/AE_xhookorder.out), the last three machines). Cause: hrunc_tail

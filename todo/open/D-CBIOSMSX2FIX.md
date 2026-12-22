@@ -129,6 +129,8 @@
         included, match all three references ([evidence/AE_xsubbltd_msx2_decoded.out](../../evidence/AE_xsubbltd_msx2_decoded.out));
         msx2stage-acceptance runs them now.
       ⚠️ biosl_run gave our MSX2 machines no disk, a rule from before they had a drive. An `@disk` probe there measured nothing.
+      ✅ KNJPRT (2026-12-22), a stub until now: measured first in every screen mode, at the edges and for every row of codes, with our own
+        test font in all six machines. All 96 cases match on the three rows; the MSX1 ROMs are unchanged.
       Seen on the way:
       - xsubsc2's differing-byte count moves by up to 12 between runs of one build: its records hold clock-chip memory
         that earlier runs leave behind. The probe should set it first.

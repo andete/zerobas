@@ -637,21 +637,8 @@ grpsub_char:
                 ld      a,(FORCLR)
                 ld      (ATRBYT),a
 
-                ld      hl,(GRPACY)
-                ld      de,212
-                and     a
-                sbc     hl,de
-                jr      nc,grpsub_done
-                ld      a,l
-                neg                     ; the lines left above 212, or more
-                inc     h
-                jr      nz,grpsub_whole ; than 255 of them
-                cp      8
-                jr      c,grpsub_lines
-grpsub_whole:
-                ld      a,8
-grpsub_lines:
-                ld      b,a             ; B = the lines to draw
+                call    grpsub_lines
+                jr      c,grpsub_done
                 call    screen_width
                 ld      hl,(GRPACX)
                 and     a
@@ -676,6 +663,18 @@ grpsub_drawn:
                 sbc     hl,de
                 jr      c,grpsub_done
 grpsub_line:
+                call    grpsub_newline
+grpsub_done:
+                pop     af
+                pop     bc
+                pop     de
+                pop     hl
+                ei
+                ret
+
+; The accumulator to the start of the next cell line, or of the first
+; Registers: AF, DE, HL
+grpsub_newline:
                 ld      hl,0
                 ld      (GRPACX),hl
                 ld      hl,(GRPACY)
@@ -689,12 +688,28 @@ grpsub_line:
                 ld      hl,0
 grpsub_down:
                 ld      (GRPACY),hl
-grpsub_done:
-                pop     af
-                pop     bc
-                pop     de
-                pop     hl
-                ei
+                ret
+
+; B = the lines of a cell at GRPACY that are on the screen; C-flag set if none
+; Registers: AF, B, DE, HL
+grpsub_lines:
+                ld      hl,(GRPACY)
+                ld      de,212
+                and     a
+                sbc     hl,de
+                ccf
+                ret     c
+                ld      a,l
+                neg                     ; the lines left above 212, or more
+                inc     h
+                jr      nz,grpsub_whole ; than 255 of them
+                cp      8
+                jr      c,grpsub_part
+grpsub_whole:
+                ld      a,8
+grpsub_part:
+                ld      b,a
+                and     a
                 ret
 
 ; Draws the first B lines of the pattern in PATWRK.
@@ -704,6 +719,7 @@ grpsub_done:
 ;            lines run into each other, as on the MSX2s measured.
 grpsub_draw:
                 call    yae_draw
+grpsub_cell:
                 ld      hl,(GRPACX)
                 ld      (DX),hl
                 ld      a,(ACPAGE)
@@ -3673,20 +3689,232 @@ chgmdp:
 
 ;-------------------------------------
 ; $01BD KNJPRT
-; Function:  Puts Kanji-character on graphical screen (5-8)
-; Input:     BC - JIS Kanji-character code
-;            A  - Display-mode (0=full, 1=even, 2=odd)
-; Registers: AF
-; NOTE: this implementation is still a stub!
+; Function:  Draws a character of the kanji ROM at the graphics accumulator, in
+;            SCREEN 5 and up, and moves the accumulator 16 to the right
+; Input:     BC - JIS code: B $21-$27 or $30-$4F, on an MSX2+ also $50-$74;
+;                 C $21-$7E. Nothing is done for another code
+;            A  - 0: 16 x 16; 1: the even rows only, as 8 lines; other: the
+;                 odd rows
+;            GRPACX, GRPACY for the position
+;            ATRBYT, BAKCLR for the colours
+;            LOGOPR for logical operator
+; Registers: F, IX
+; Remark:    Without a kanji ROM the character is a solid block. It is drawn in
+;            cells of 8 x 8. A cell that starts right of the screen goes to
+;            the start of the next cell line instead. Interrupts are on
+;            afterwards.
 knjprt:
                 push    hl
+                push    de
+                push    bc
                 push    af
-                ld      hl,knjprt_text
-                call    print_debug
-                pop     af
+                call    knj_number
+                jr      c,knj_done
+                ld      a,(SCRMOD)
+                cp      5
+                jr      c,knj_drawn
+                push    hl
+                call    screen_width
+                ld      hl,(GRPACX)
+                and     a
+                sbc     hl,de
                 pop     hl
+                jr      nc,knj_drawn
+                pop     af
+                push    af
+                call    knj_draw
+knj_drawn:
+                ld      hl,(GRPACX)
+                ld      de,16
+                add     hl,de
+                ld      (GRPACX),hl
+knj_done:
+                pop     af
+                pop     bc
+                pop     de
+                pop     hl
+                ei
                 ret
-knjprt_text:    db      "KNJPRT",0
+
+; HL = the number in the kanji ROM of the character BC; C-flag set if it has none
+; Registers: AF, BC, DE
+knj_number:
+                ld      a,c
+                sub     $21
+                cp      $7F - $21
+                ccf
+                ret     c
+                ld      a,b
+                cp      $21
+                ret     c
+                ld      de,$20                  ; rows of 96, from $2020
+                cp      $28
+                jr      c,knj_row
+                cp      $30
+                ret     c
+                ld      de,$220                 ; no characters for $28-$2F
+                cp      $50
+                jr      c,knj_row
+                cp      $75
+                ccf
+                ret     c
+                push    bc
+                ld      hl,$002D                ; main ROM: 2 and up is an MSX2+
+                ld      a,(EXPTBL)
+                call    rdslt
+                pop     bc
+                cp      2
+                ret     c
+                ld      de,$220
+knj_row:
+                ld      a,b
+                sub     $20
+                ld      l,a
+                ld      h,0
+                ld      b,h                     ; BC = the cell
+                push    de
+                ld      d,h
+                ld      e,l
+                add     hl,hl
+                add     hl,de
+                pop     de
+                add     hl,hl
+                add     hl,hl
+                add     hl,hl
+                add     hl,hl
+                add     hl,hl                   ; x 96
+                add     hl,bc
+                and     a
+                sbc     hl,de
+                and     a
+                ret
+
+; Draws character HL in mode A at the graphics accumulator
+; Registers: AF, BC, DE, HL
+knj_draw:
+                ex      de,hl
+                ld      hl,-32
+                add     hl,sp
+                ld      sp,hl
+                push    af
+                ld      c,$D8                   ; the ports of characters 0-$FFF
+                bit     4,d
+                jr      z,knj_port
+                ld      c,$DA                   ; and of $1000-$1FFF
+knj_port:
+                ld      a,e
+                and     $3F
+                out     (c),a
+                inc     c
+                ex      de,hl
+                add     hl,hl
+                add     hl,hl
+                ld      a,h
+                and     $3F
+                out     (c),a
+                ex      de,hl
+                push    hl
+                ld      b,32                    ; four cells: the upper left, the
+                inir                            ; upper right, the two below
+                pop     hl
+                pop     af
+                ld      c,a
+                and     a
+                jr      z,knj_full
+                dec     a
+                jr      z,knj_rows
+                inc     hl
+knj_rows:
+                call    knj_pair
+                jr      knj_drop
+knj_full:
+                call    knj_pair
+                ld      de,16
+                add     hl,de
+                ld      de,(GRPACY)
+                push    de
+                push    hl
+                ld      hl,8
+                add     hl,de
+                ld      (GRPACY),hl
+                pop     hl
+                call    knj_pair
+                pop     hl
+                ld      (GRPACY),hl
+knj_drop:
+                ld      hl,32
+                add     hl,sp
+                ld      sp,hl
+                ret
+
+; Draws the cell at HL at the accumulator and the one 8 bytes on to its right,
+; or neither if the accumulator is above or below the screen
+; Input:     C = 0: a cell is 8 bytes; other: every second byte of these 8 and
+;            of the 8 bytes 16 on
+; Registers: AF, B, DE
+knj_pair:
+                push    hl
+                call    knj_cell
+                pop     hl
+                ret     c                       ; the left one is below the screen
+                push    hl
+                ld      hl,(GRPACY)
+                push    hl
+                ld      hl,(GRPACX)
+                push    hl
+                ld      de,8
+                add     hl,de
+                ld      (GRPACX),hl
+                call    screen_width
+                and     a
+                sbc     hl,de
+                call    nc,grpsub_newline
+                pop     de
+                pop     hl
+                ex      (sp),hl
+                push    de
+                push    hl
+                ld      de,8
+                add     hl,de
+                call    knj_cell
+                pop     hl
+                pop     de
+                ld      (GRPACX),de
+                pop     de
+                ld      (GRPACY),de
+                ret
+
+; Draws the cell at HL at the accumulator. Input: C as knj_pair
+; Output:    C-flag set if the accumulator is above or below the screen
+; Registers: AF, B, DE, HL
+knj_cell:
+                ld      de,PATWRK
+                ld      b,8
+knj_byte:
+                ld      a,(hl)
+                ld      (de),a
+                inc     de
+                inc     hl
+                ld      a,c
+                and     a
+                jr      z,knj_next
+                inc     hl
+                ld      a,b
+                cp      5
+                jr      nz,knj_next
+                push    de
+                ld      de,8
+                add     hl,de
+                pop     de
+knj_next:
+                djnz    knj_byte
+                call    grpsub_lines
+                ret     c
+                push    bc
+                call    grpsub_cell
+                pop     bc
+                and     a
+                ret
 
 ;-------------------------------------
 ; $01F5 REDCLK
