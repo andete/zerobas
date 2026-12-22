@@ -65,13 +65,16 @@ interrupt state is kept (off when entered with DI, on with EI), and KEYBUF, PUTP
 above are unchanged [M xsubpch 0-19; xsubpch2 0-10; xsubpch3 0-3] — the capture is byte-identical to C-BIOS's on every case
 (`SAME` in the msx2eu row of all three run files).
 
+**The last round** [M] (2026-12-22, 35 cases over KYKLOK and PUTCHR, [xkana.asm](../../../probes/bios/spec/xkana.asm),
+[evidence/AE_xkana_msx2_decoded.out](../../../evidence/AE_xkana_msx2_decoded.out)) confirms the rules above:
+
+- The NMS 8250 (European) does nothing for KYKLOK and for PUTCHR; the two Japanese machines do both.
+
 ## Differences from the reference
 
-C-BIOS's MSX2 / MSX2+ builds (the subject) have no routine at $0139: the address holds the RET filler of C-BIOS's
-`sub.asm`, and the call returns at once with every register and the interrupt state as they were, nothing stored
-[M xsubpch 0-19; xsubpch2 0-10; xsubpch3 0-3]. Against the HB-F900 and the FS-A1WSX that is a missing behaviour: the character
-does not reach the key buffer, and interrupts stay off when the call is made with DI. Against the NMS 8250 it is
-the same.
+None known: C-BIOS agrees on every case of the last round, on all three machines, registers included. It has one sub-ROM
+for all builds, so the routine looks at the main ROM's character set (the low nibble of $002B) and works only when that is
+the Japanese one.
 
 ## On the turbo R
 
@@ -91,4 +94,4 @@ reader side).
 
 ## Tests that cover it
 
-none yet
+`make msx2stage-acceptance` (xsubpch, xsubpch2, xsubpch3, xkana).

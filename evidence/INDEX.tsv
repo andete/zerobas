@@ -1324,6 +1324,8 @@ evidence/AE_xgetcpu2_tr_decoded.out	64eec20d3bae				unknown
 evidence/AE_xgetcpu_tr.out	f631381663b7				unknown	
 evidence/AE_xinig_cf.out	658d345744b4				unknown	
 evidence/AE_xinitguard_nodisk.out	87aa16ec24e8				unknown	
+evidence/AE_xkana_msx2.out		probes/bios/biosl_run.py	probes/bios/spec/xkana.asm --row msx2all	Philips_NMS_8250,zerobas_CBIOS_MSX2_EU_DISK,Sony_HB-F900,zerobas_CBIOS_MSX2_JP_DISK,Panasonic_FS-A1WSX,zerobas_CBIOS_MSX2+_JP_DISK	stated	file
+evidence/AE_xkana_msx2_decoded.out		probes/bios/biosl_run.py	probes/bios/spec/xkana.asm --row msx2all	Philips_NMS_8250,zerobas_CBIOS_MSX2_EU_DISK,Sony_HB-F900,zerobas_CBIOS_MSX2_JP_DISK,Panasonic_FS-A1WSX,zerobas_CBIOS_MSX2+_JP_DISK	stated	file
 evidence/AE_xlinready_nodisk.out	d7c8c142b546				unknown	
 evidence/AE_xmode2_msx2.out	b49d2b6771bb	evidence/xmode_decode.py			inferred	cite:docs/msx2/sub/CHGMDP.md
 evidence/AE_xmode2_msx2_decoded.out	b49d2b6771bb	evidence/xmode_decode.py			inferred	cite:docs/msx2/sub/CHGMDP.md
@@ -1358,8 +1360,8 @@ evidence/AE_xplt_msx2.out	a7bd35abfd24	xplt_decode.py			inferred	cite:docs/msx2/
 evidence/AE_xplt_msx2_decoded.out	27cbdf847964	xplt_decode.py			inferred	cite:docs/msx2/sub/GETPLT.md
 evidence/AE_xpsgr7.out	bbed95c66fb2				unknown	
 evidence/AE_xpsgr7_msx2.out	bbed95c66fb2				unknown	
-evidence/AE_xputvr_msx2.out		probes/bios/biosl_run.py	probes/bios/spec/xputvr.asm --row msx2all	Philips_NMS_8250,zerobas_CBIOS_MSX2_EU_DISK,Sony_HB-F900,zerobas_CBIOS_MSX2_JP_DISK,Panasonic_FS-A1WSX,zerobas_CBIOS_MSX2+_JP_DISK	stated	file
-evidence/AE_xputvr_msx2_decoded.out		probes/bios/biosl_run.py	probes/bios/spec/xputvr.asm --row msx2all	Philips_NMS_8250,zerobas_CBIOS_MSX2_EU_DISK,Sony_HB-F900,zerobas_CBIOS_MSX2_JP_DISK,Panasonic_FS-A1WSX,zerobas_CBIOS_MSX2+_JP_DISK	stated	file
+evidence/AE_xputvr_msx2.out	de768ebf3e07	probes/bios/biosl_run.py	probes/bios/spec/xputvr.asm --row msx2all	Philips_NMS_8250,zerobas_CBIOS_MSX2_EU_DISK,Sony_HB-F900,zerobas_CBIOS_MSX2_JP_DISK,Panasonic_FS-A1WSX,zerobas_CBIOS_MSX2+_JP_DISK	stated	file
+evidence/AE_xputvr_msx2_decoded.out	de768ebf3e07	probes/bios/biosl_run.py	probes/bios/spec/xputvr.asm --row msx2all	Philips_NMS_8250,zerobas_CBIOS_MSX2_EU_DISK,Sony_HB-F900,zerobas_CBIOS_MSX2_JP_DISK,Panasonic_FS-A1WSX,zerobas_CBIOS_MSX2+_JP_DISK	stated	file
 evidence/AE_xrdres_msx2p.out	3236155f7f2f				unknown	
 evidence/AE_xsetw_nodisk.out	eb4f511e73ff				unknown	
 evidence/AE_xspr2_msx2.out	2503fa518cf9	xspr2_decode.py			inferred	cite:docs/msx2/sub/CALATR.md
@@ -5014,6 +5016,7 @@ evidence/xgfxscr01.asm	2e3ecd407f97				n/a
 evidence/xhookclaim.py	f3f53e649719				n/a	
 evidence/xifacetrace.py	1ca6e6a9e3da				n/a	
 evidence/xinpodd.asm	688d26f76a44				n/a	
+evidence/xkana_decode.py					n/a	
 evidence/xmode2_decode.py	b49d2b6771bb				n/a	
 evidence/xmode_decode.py	821bce8c7070				n/a	
 evidence/xmscan_decode.py	5e7ed5adcc29				n/a	
@@ -5026,7 +5029,7 @@ evidence/xpcmwav_decode.py	5459dda6968a				n/a
 evidence/xpcmwav_mk.py	5459dda6968a				n/a	
 evidence/xplt2_decode.py	1baf08fe6845				n/a	
 evidence/xplt_decode.py	a7bd35abfd24				n/a	
-evidence/xputvr_decode.py					n/a	
+evidence/xputvr_decode.py	de768ebf3e07				n/a	
 evidence/xreg_knife.py	0b93cb4babc4				n/a	
 evidence/xrest_knife.py	66ddb705295a				n/a	
 evidence/xslot_abi.py	cee9ce9b3cd2				n/a	

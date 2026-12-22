@@ -85,8 +85,13 @@
         ([evidence/AE_xdlnm_msx2.out](../../evidence/AE_xdlnm_msx2.out)).
       ✅ PUTVRM (2026-12-22), missing until now. New probe xputvr, 69 cases, SAME on all three rows
         ([evidence/AE_xputvr_msx2.out](../../evidence/AE_xputvr_msx2.out)).
+      ✅ KYKLOK and PUTCHR (2026-12-22), missing until now: they work when the main ROM's character set is Japanese and return
+        at once otherwise, as the references do. New probe xkana, 35 cases, SAME on all three rows
+        ([evidence/AE_xkana_msx2.out](../../evidence/AE_xkana_msx2.out)).
       ⚠️ A VRAM checksum that only rotates and adds cannot see which byte fills a long run. Mix the address in, as xclrspr and
         xsubini do now.
+      Next, before the other rows: SCREEN 10-12 on the MSX2+. The probes of the calls fixed so far stop at SCREEN 8 (CLRTXT,
+        DELLNO, INSLNO, EOL, PUTVRM, the palette calls, CLRSPR, the mode setup calls).
       Seen on the way:
       - xsubsc2's differing-byte count moves by up to 12 between runs of one build: its records hold clock-chip memory
         that earlier runs leave behind. The probe should set it first.

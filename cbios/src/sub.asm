@@ -335,8 +335,14 @@ MODEL_MSX:      equ     MODEL_SUBROM
                 ei
                 jp      vdpsta
 
+
 ; $0135 KYKLOK
+                ds      $0135 - $,$C9
+                jp      kyklok
+
 ; $0139 PUTCHR
+                ds      $0139 - $,$C9
+                jp      putchr
 
 ; $013D SETPAG Switches display page.
                 ds      $013D - $,$C9
@@ -1668,6 +1674,109 @@ putvrm:
                 pop     hl
                 ld      a,c
                 out     (VDP_DATA),a
+                ret
+
+;-------------------------------------
+; $0139 PUTCHR
+; Function : Puts a character in the key buffer, as if it had been typed
+; Input    : A - the character
+; Output   : HL = the next place in the buffer, Z-flag: the buffer was full and
+;            the character is lost
+; Registers: AF, HL
+; Remark   : Only on a Japanese machine; elsewhere it returns at once.
+putchr:
+                call    japanese_only
+                di
+                ld      hl,(PUTPNT)
+                ld      (hl),a
+                inc     hl
+                ld      a,l
+                cp      (KEYBUF + 40) % 256
+                jr      nz,putchr_next
+                ld      hl,KEYBUF
+putchr_next:
+                ld      a,(GETPNT)
+                cp      l
+                jr      z,putchr_full
+                ld      (PUTPNT),hl
+putchr_full:
+                ei
+                ret
+
+;-------------------------------------
+; $0135 KYKLOK
+; Function : Switches the kana lock and its lamp. With bit 0 of MODE set it
+;            clears that bit and puts the lamp out instead.
+; Input    : KANAST, MODE, PSG register 15
+; Output   : A = PSG register 15, F = its flags, B = its low seven bits,
+;            HL = MODE
+; Registers: AF, B, HL
+; Remark   : Only on a Japanese machine; elsewhere it returns at once.
+kyklok:
+                call    japanese_only
+                di
+                ld      a,15
+                out     (PSG_REGS),a
+                in      a,(PSG_STAT)
+                and     $7F             ; bit 7 clear: the lamp is on
+                ld      b,a
+                ld      hl,MODE
+                bit     0,(hl)
+                res     0,(hl)
+                jr      nz,kyklok_off
+                ld      a,(KANAST)
+                inc     a               ; $FF is on
+                jr      z,kyklok_new
+                ld      a,$FF
+kyklok_new:
+                ld      (KANAST),a
+                or      a
+                jr      z,kyklok_off
+                ld      a,b
+                or      a
+                jr      kyklok_lamp
+kyklok_off:
+                ld      a,b
+                or      $80
+kyklok_lamp:
+                out     (PSG_DATA),a
+                ei
+                ret
+
+; Returns from the caller, with everything as it was, unless the main ROM's
+; character set (the low nibble of $002B) is the Japanese one.
+; Changes  : none
+japanese_only:
+                push    af
+                push    bc
+                push    de
+                push    hl
+                ld      a,i             ; P/V: interrupts on
+                jp      pe,japanese_only_read
+                ld      a,i             ; again: an NMOS Z80 reads P/V 0 when
+japanese_only_read:                     ; an interrupt comes during LD A,I
+                push    af
+                ld      hl,$002B
+                ld      a,(EXPTBL)
+                call    rdslt
+                and     $0F
+                ld      l,a
+                pop     af
+                jp      po,japanese_only_test
+                ei
+japanese_only_test:
+                ld      a,l
+                or      a
+                pop     hl
+                pop     de
+                pop     bc
+                jr      z,japanese_only_yes
+                pop     af
+                inc     sp              ; drop the caller's return point
+                inc     sp
+                ret
+japanese_only_yes:
+                pop     af
                 ret
 
 ; Input    : A = a row, from 0

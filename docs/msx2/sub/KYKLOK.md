@@ -79,17 +79,17 @@ MODE differs as booted, $04 / $44; the result does not depend on bit 6).
   set [M KY1 0-11, KY2 0-9, KY3 0-4, KY4 0-9]. What the entry would do in a state the probes did not reach is
   [A]; from its effects it cannot be told from a `RET`.
 
+**The last round** [M] (2026-12-22, 35 cases over KYKLOK and PUTCHR, [xkana.asm](../../../probes/bios/spec/xkana.asm),
+[evidence/AE_xkana_msx2_decoded.out](../../../evidence/AE_xkana_msx2_decoded.out)) confirms the rules above:
+
+- The NMS 8250 (European) does nothing for KYKLOK and for PUTCHR; the two Japanese machines do both.
+- Entered with interrupts on, they are on afterwards, on all three.
+
 ## Differences from the reference
 
-C-BIOS's MSX2 / MSX2+ builds (the subject) hold `RET` at $0135: nothing is written, every register is
-kept, interrupts stay off ([evidence/AE_xsubkyk_msx2.out](../../../evidence/AE_xsubkyk_msx2.out),
-[evidence/AE_xsubkyk2_msx2.out](../../../evidence/AE_xsubkyk2_msx2.out),
-[evidence/AE_xsubkyk3_msx2.out](../../../evidence/AE_xsubkyk3_msx2.out),
-[evidence/AE_xsubkyk4_msx2.out](../../../evidence/AE_xsubkyk4_msx2.out)).
-
-- **MSX2 JP and MSX2+ JP builds** (against the HB-F900 / FS-A1WSX): no kana toggle — KANAST, MODE bit 0
-  and PSG R15 bit 7 are left as they were; A, F, B and HL are not set; interrupts are not turned on.
-- **MSX2 EU build** (against the NMS 8250): no difference in any measured case.
+None known: C-BIOS agrees on every case of the last round, on all three machines, registers included. It has one sub-ROM
+for all builds, so the routine looks at the main ROM's character set (the low nibble of $002B) and works only when that is
+the Japanese one.
 
 ## On the turbo R
 
@@ -97,7 +97,6 @@ Measured 2026-11-23 (D-TRSPEC) on the FS-A1GT / FS-A1ST: KANAST, CAPST, port $AA
 
 ## Open (not measured)
 
-- Entry with interrupts on.
 - Whether the Japanese machines' keyboard scan (the KANA key) calls this entry: the probes held the
   scan off (SCNCNT $FF) and never pressed the key with the scan running.
 - The NMS 8250 in other states (another screen mode, other MODE values than bit 0 / 1 flipped).
@@ -109,4 +108,4 @@ MSX1 [CHGCAP](../../bios/CHGCAP.md) (the CAPS lamp, port $AA bit 6); [the input 
 
 ## Tests that cover it
 
-none yet
+`make msx2stage-acceptance` (xsubkyk, xsubkyk2, xsubkyk3, xsubkyk4, xkana).
