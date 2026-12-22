@@ -28,10 +28,11 @@ fixes for the msx2 and higher bios calls, basic comes later."* No zerobas BASIC 
 - **The work list.** Every DIFFERS / OURS-NO-READING row is an open item of
   [D-CBIOSMSX2FIX](../todo/open/D-CBIOSMSX2FIX.md); each row's docs/msx2 page says what differs.
 
-## 2. The state on 2026-12-21
+## 2. The state
 
-192 rows (64 probes x 3): 9 SAME, 174 DIFFERS, 4 OURS-NO-READING (`xf4reset` on all three, `xmode2` on MSX2 EU),
-5 REF-NO-READING (`xchkslz0` / `xchkslzd` / `xrdres` on some references: to be looked at, the probe or the row).
+The pin is the state: `make msx2stage-acceptance` prints the count of each kind. The OURS-NO-READING rows are `xf4reset`
+on all three and `xmode2` on MSX2 EU; the REF-NO-READING rows (`xchkslz0`, `xchkslzd` and `xrdres` on some references)
+are to be looked at, the probe or the row.
 
 ## 3. The order
 

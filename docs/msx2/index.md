@@ -25,7 +25,7 @@ address). It says nothing about whether an implemented body matches the referenc
 **Counts.** Main ROM: 12 entries, 10 MSX2 + 2 MSX2+; C-BIOS has all 12 (RDRES / WRRES in its MSX2+
 build only). Sub-ROM: 88 addresses, all MSX2 (none added by the MSX2+) — 67 BIOS calls, 20 BASIC
 statement internals and 1 reserved entry. Of the 67 calls, 43 are in the handbook (36 in App. 1, 7 in
-App. 3) and 24 only in MAP. C-BIOS: 46 implemented, 2 partial, 13 stub, 6 missing (DSPFNK, DELLNO,
+App. 3) and 24 only in MAP. C-BIOS: 50 implemented, 2 partial, 10 stub, 5 missing (DELLNO,
 INSLNO, PUTVRM, KYKLOK, PUTCHR); the 20 BASIC internals and RESVI are missing too. Turbo R entries
 (CHGCPU, GETCPU, PCMPLY, PCMREC): out of scope.
 
@@ -54,16 +54,16 @@ INSLNO, PUTVRM, KYKLOK, PUTCHR); the 20 BASIC internals and RESVI are missing to
 | $0079 | DOBOXF | sub | MSX2 | missing | MAP only | — BASIC statement internal, not a BIOS call | HL = BASIC text pointer |
 | $007D | DOLINE | sub | MSX2 | missing | MAP only | — BASIC statement internal, not a BIOS call | HL = BASIC text pointer |
 | $0081 | BOXLIN | sub | MSX2 | missing | MAP only | — BASIC statement internal, not a BIOS call | HL = BASIC text pointer |
-| $0085 | DOGRPH | sub | MSX2 | stub | MAP only | [sub/DOGRPH.md](sub/DOGRPH.md) | hook H.DOGR names it (handbook App. 4) |
+| $0085 | DOGRPH | sub | MSX2 | implemented | MAP only | [sub/DOGRPH.md](sub/DOGRPH.md) | hook H.DOGR names it (handbook App. 4) |
 | $0089 | GRPPRT | sub | MSX2 | implemented | TH App. 1 | [sub/GRPPRT.md](sub/GRPPRT.md) | the handbook spells it GRPRT |
 | $008D | SCALXY | sub | MSX2 | implemented | MAP only | [sub/SCALXY.md](sub/SCALXY.md) |  |
 | $0091 | MAPXYC | sub | MSX2 | implemented | MAP only | [sub/MAPXYC.md](sub/MAPXYC.md) |  |
 | $0095 | READC | sub | MSX2 | implemented | MAP only | [sub/READC.md](sub/READC.md) |  |
 | $0099 | SETATR | sub | MSX2 | implemented | MAP only | [sub/SETATR.md](sub/SETATR.md) |  |
 | $009D | SETC | sub | MSX2 | implemented | MAP only | [sub/SETC.md](sub/SETC.md) |  |
-| $00A1 | TRIGHT | sub | MSX2 | stub | MAP only | [sub/TRIGHT.md](sub/TRIGHT.md) |  |
+| $00A1 | TRIGHT | sub | MSX2 | implemented | MAP only | [sub/TRIGHT.md](sub/TRIGHT.md) |  |
 | $00A5 | RIGHTC | sub | MSX2 | implemented | MAP only | [sub/RIGHTC.md](sub/RIGHTC.md) |  |
-| $00A9 | TLEFTC | sub | MSX2 | stub | MAP only | [sub/TLEFTC.md](sub/TLEFTC.md) |  |
+| $00A9 | TLEFTC | sub | MSX2 | implemented | MAP only | [sub/TLEFTC.md](sub/TLEFTC.md) |  |
 | $00AD | LEFTC | sub | MSX2 | implemented | MAP only | [sub/LEFTC.md](sub/LEFTC.md) |  |
 | $00B1 | TDOWNC | sub | MSX2 | implemented | MAP only | [sub/TDOWNC.md](sub/TDOWNC.md) |  |
 | $00B5 | DOWNC | sub | MSX2 | implemented | MAP only | [sub/DOWNC.md](sub/DOWNC.md) |  |
@@ -92,7 +92,7 @@ INSLNO, PUTVRM, KYKLOK, PUTCHR); the 20 BASIC internals and RESVI are missing to
 | $0111 | CHGCLR | sub | MSX2 | implemented | TH App. 1 | [sub/CHGCLR.md](sub/CHGCLR.md) |  |
 | $0115 | CLS | sub | MSX2 | implemented | TH App. 1 | [sub/CLS.md](sub/CLS.md) | the handbook spells it CLSSUB |
 | $0119 | CLRTXT | sub | MSX2 | stub | MAP only | [sub/CLRTXT.md](sub/CLRTXT.md) | C-BIOS: debug message, then CLS |
-| $011D | DSPFNK | sub | MSX2 | missing | TH App. 1 | [sub/DSPFNK.md](sub/DSPFNK.md) |  |
+| $011D | DSPFNK | sub | MSX2 | implemented | TH App. 1 | [sub/DSPFNK.md](sub/DSPFNK.md) |  |
 | $0121 | DELLNO | sub | MSX2 | missing | MAP only | [sub/DELLNO.md](sub/DELLNO.md) |  |
 | $0125 | INSLNO | sub | MSX2 | missing | MAP only | [sub/INSLNO.md](sub/INSLNO.md) |  |
 | $0129 | PUTVRM | sub | MSX2 | missing | MAP only | [sub/PUTVRM.md](sub/PUTVRM.md) |  |

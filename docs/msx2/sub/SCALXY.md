@@ -53,12 +53,11 @@ in SCREEN 5-8 [G2 STATE]):
 
 ## Differences from the reference
 
-C-BIOS's MSX2 / MSX2+ builds give the same BC, DE, carry and A in SCREEN 3 and 5-8. F differs: in SCREEN 5-8 bits 7
-and 6 are always clear ($01 unclipped, $00 clipped, where the references give $81 and $80 / $40 / $00); in SCREEN 3 F
-matches. **In SCREEN 2 and 4 they do not divide**: they clip to 255 x 191 ((300, 250) -> (255, 191), (100, 100) kept,
-(254, 5) kept) and give F $81 unclipped, $80 clipped where the references give $01 / $00 / $44 [G1; G2 X32-X39, X43-X46]
-([evidence/AE_xsubgc_msx2.out](../../../evidence/AE_xsubgc_msx2.out),
-[evidence/AE_xsubgc2_msx2_decoded.out](../../../evidence/AE_xsubgc2_msx2_decoded.out)).
+C-BIOS's MSX2 / MSX2+ builds (the subject, cbios/src/sub.asm) give the same BC, DE, carry and A in every mode, and the
+same F in SCREEN 2, 3 and 4. In SCREEN 5-8 F's bits 7 and 6 are always clear: $01 unclipped and $00 clipped, where the
+references give $81 and $80 / $40 / $00 ([evidence/AE_xsubgc_msx2.out](../../../evidence/AE_xsubgc_msx2.out),
+[evidence/AE_xsubgc2_msx2_decoded.out](../../../evidence/AE_xsubgc2_msx2_decoded.out) for the references' values; the
+subject is measured by `make msx2stage-acceptance`, xsubgc and xsubgc2).
 
 ## On the turbo R
 

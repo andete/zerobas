@@ -289,7 +289,7 @@ evidence/AE_dskiocyl2.out	578f094ea3bf	probes/disk/disk_bdos_acceptance.py	--onl
 evidence/AE_dskiocyl_calc.out	578f094ea3bf				unknown	
 evidence/AE_dskrst50.out	5a1375351179	evidence/dskrst50_probe.py	> evidence/AE_dskrst50.out		stated	file
 evidence/AE_dskrst_dta.out	81eb9336c11e				unknown	
-evidence/AE_dspfnk_cbios.out		probes/bios/biosl_run.py	probes/bios/spec/xsubfnk.asm --row msx2all	Philips_NMS_8250,zerobas_CBIOS_MSX2_EU_DISK,Sony_HB-F900,zerobas_CBIOS_MSX2_JP_DISK,Panasonic_FS-A1WSX,zerobas_CBIOS_MSX2+_JP_DISK	stated	file
+evidence/AE_dspfnk_cbios.out	8e78573751b1	probes/bios/biosl_run.py	probes/bios/spec/xsubfnk.asm --row msx2all	Philips_NMS_8250,zerobas_CBIOS_MSX2_EU_DISK,Sony_HB-F900,zerobas_CBIOS_MSX2_JP_DISK,Panasonic_FS-A1WSX,zerobas_CBIOS_MSX2+_JP_DISK	stated	file
 evidence/AE_edr3_bdos-acceptance.out	1217c559e5bf	build_bdosx_disk.py			stated	file
 evidence/AE_edr3_bdos-cfhost-acceptance.out	1217c559e5bf	build_bdosx_disk.py			stated	file
 evidence/AE_edr3_bdos-nobasic-acceptance.out	1217c559e5bf	build_bdosx_disk.py			stated	file
@@ -1302,6 +1302,8 @@ evidence/AE_xd_snext_fix.out	f7d5a7e25469				unknown
 evidence/AE_xd_snext_fix_scr.out	f7d5a7e25469				unknown	
 evidence/AE_xd_snext_scr.out	5676597d7e2f	evidence/drvb_probe.py			inferred	cite:disk/kernel-errtext.asm
 evidence/AE_xdfmt3_first.out	0f1de6086048				unknown	
+evidence/AE_xdogrph_msx2.out		probes/bios/biosl_run.py	probes/bios/spec/xdogrph.asm --row msx2all	Philips_NMS_8250,zerobas_CBIOS_MSX2_EU_DISK,Sony_HB-F900,zerobas_CBIOS_MSX2_JP_DISK,Panasonic_FS-A1WSX,zerobas_CBIOS_MSX2+_JP_DISK	stated	file
+evidence/AE_xdogrph_msx2_decoded.out		probes/bios/biosl_run.py	probes/bios/spec/xdogrph.asm --row msx2all	Philips_NMS_8250,zerobas_CBIOS_MSX2_EU_DISK,Sony_HB-F900,zerobas_CBIOS_MSX2_JP_DISK,Panasonic_FS-A1WSX,zerobas_CBIOS_MSX2+_JP_DISK	stated	file
 evidence/AE_xdsk3_disk.out	d52d11ebe91c				unknown	
 evidence/AE_xeol_msx2.out	e5eb16f60cd9				unknown	
 evidence/AE_xextrom0_msx2.out	f7f187865c23				unknown	
@@ -4954,6 +4956,7 @@ evidence/xchknew_decode.py	2ec1113fd42d				n/a
 evidence/xclk_decode.py	75abcffde4cb				n/a	
 evidence/xdfmt3_first.asm	0f1de6086048				n/a	
 evidence/xdisknum.py	dcd806c8b8e2				n/a	
+evidence/xdogrph_decode.py					n/a	
 evidence/xeol_decode.py	e5eb16f60cd9				n/a	
 evidence/xextrom_decode.py	f7f187865c23				n/a	
 evidence/xfbhook.py	cdd4b610ccdb				n/a	

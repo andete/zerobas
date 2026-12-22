@@ -11,8 +11,9 @@ SPDX-License-Identifier: BSD-2-Clause
 ## Summary
 
 `DOGRPH` is not in the handbook. On all three references it is a callable entry that draws a line joining the
-points (BC, DE) and (GXPOS, GYPOS) in ATRBYT with LOGOPR, by one VDP LINE command, and leaves the cursor cells
-alone. The modes other than SCREEN 8, clipping, the page and the register contract are still open.
+points (BC, DE) and (GXPOS, GYPOS) in ATRBYT with LOGOPR, by one VDP LINE command on page ACPAGE, and leaves the
+cursor cells alone. Both ends are first scaled and clipped as [SCALXY](SCALXY.md) does. It issues the same command in
+SCREEN 2-8.
 
 ## The specification
 
@@ -22,8 +23,11 @@ alone. The modes other than SCREEN 8, clipping, the page and the register contra
 - Called through EXTROM, IX = $0085 [P TH A1 SUB-ROM, preamble].
 - In: BC, DE one end; GXPOS ($FCB3), GYPOS ($FCB5) the other; the colour ATRBYT at $F3F2; the logical operation
   LOGOPR ($FB02) [M, see Measured]. GRPACX / GRPACY are not read [M].
-- In SCREEN 5-7 by the LINE command [A; measured in SCREEN 8 only]; in SCREEN 2-4 [A] (DG-10).
-- Registers after: A = the command byte (see Measured); the rest [A] (DG-11).
+- By the LINE command in every mode measured, SCREEN 2-8 [M D 0-25], SCREEN 2-4 included: the coordinates there are
+  SCALXY's multicolour ones, and no VRAM byte is written by the CPU [M D 21-25: nothing sent to port $98]. What the
+  VDP does with a command in SCREEN 2-4 is the chip's affair, not recorded.
+- Registers after: A = the command byte and F its flags (see Measured); BC, DE and HL as given; interrupts on,
+  entered with DI or EI, through EXTROM (whether the call or EXTROM enables them is not separated) [M D 0-25].
 
 **Measured** [M] (the same on all three references, SCREEN 8; every OUT to $99 / $9B logged in xsubbox2):
 - **The points.** With BC / DE, GXPOS / GYPOS and GRPACX / GRPACY all different, the line drawn **joins (BC, DE) and
@@ -34,16 +38,32 @@ alone. The modes other than SCREEN 8, clipping, the page and the register contra
 - **The command.** One LINE, after a wait for CE (none after it): it starts at the end with the SMALLER Y and runs
   down (DIY 0), DIX towards the other end, whichever register pair holds which end -- (23, 9) with ARG $05, (21, 11)
   with ARG $04, (11, 11) with ARG $00; MAJ = the longer axis, NX the longer and NY the shorter difference [M xsubbox
-  case 4 residue; xsubbox2 cases 10, 11, 14, 15, the $9B log]. Which end starts when both Y are equal is open (DG-14).
+  case 4 residue; xsubbox2 cases 10, 11, 14, 15, the $9B log]. For equal Ys see D 0 below.
 - **The colour is ATRBYT at $F3F2**, not the handbook's $F3F3 (a cell named for [NVBXLN](NVBXLN.md)): with $F3F2 $05
   and $F3F3 $0A every drawn pixel is $05; CLR = $05 [M xsubbox case 4; xsubbox2 case 10].
-- **LOGOPR** goes into R#46: CMD = $70 OR LOGOPR; OR over $08 draws $0D [M xsubbox2 case 12]. **A = that command byte**
+- **LOGOPR** goes into R#46: CMD = $70 OR LOGOPR's low four bits; OR over $08 draws $0D [M xsubbox2 case 12]. **A = that command byte**
   ($70; $72 under OR), F $20 / $24 [M xsubbox case 4; xsubbox2 cases 10, 12].
+
+**Measured** [M] (the same bytes on all three references). `D n` = [xdogrph.asm](../../../probes/bios/spec/xdogrph.asm)
+case n, every OUT to $98, $99 and $9B logged
+([evidence/AE_xdogrph_msx2_decoded.out](../../../evidence/AE_xdogrph_msx2_decoded.out)):
+- **The sequence.** A wait for CE, R#17 := $24, then 11 bytes to $9B: R#36-R#46. There is no wait after it.
+- **Ends of equal Y: the line starts at (GXPOS, GYPOS)** [M D 0, 1, 18, 21, 22, 25]. Otherwise it starts at the end
+  with the smaller Y [M D 2-8, 12]. DIX is set when the other end's X is smaller, and clear when it is equal.
+- **MAJ is set (the Y axis is the longer) when the Y difference is at least the X difference**, so at 45 degrees and for
+  one point too [M D 4-6, 9].
+- **Clipping** is SCALXY's, each end on its own, so a line leaving the screen changes slope: Y 250 and 260 both
+  give 211 [M D 14], X -5 and Y -3 give 0 [M D 15, 16]. GXPOS / GYPOS keep the unclipped values.
+- **The page:** DY's high byte is ACPAGE [M D 11, 12, 17, 18, 20].
+- **LOGOPR is masked to its low four bits:** $8B gives the command byte $7B [M D 10].
+- CLOC, CMASK, GRPACX and GRPACY are not written [M D 0-25].
 
 ## Differences from the reference
 
-C-BIOS's MSX2 / MSX2+ builds draw NOTHING for the same inputs: no VDP command is issued (empty port log); A $00 ($02
-under OR), F $68 [[evidence/AE_xsubbox_msx2.out](../../../evidence/AE_xsubbox_msx2.out) case 4; [evidence/AE_xsubbox2_msx2.out](../../../evidence/AE_xsubbox2_msx2.out) cases 10-12, 14, 15].
+None measured: C-BIOS's MSX2 / MSX2+ builds (the subject, cbios/src/sub.asm) send the same bytes to the VDP and
+return the same registers in all 26 cases of xdogrph, on all three rows
+([evidence/AE_xdogrph_msx2.out](../../../evidence/AE_xdogrph_msx2.out); gated by `make msx2stage-acceptance`), and the
+DOGRPH cases of xsubbox and xsubbox2 agree too.
 
 ## On the turbo R
 
@@ -57,21 +77,10 @@ Every case runs on all three references; each machine's result is recorded on it
 
 | case | inputs | state | what it separates | HB-F900 | NMS 8250 | FS-A1WSX |
 |---|---|---|---|---|---|---|
-| DG-00 | BC 10, DE 10 | SCREEN 5 | a callable entry vs an unused address (SCREEN 8: callable) | S8: callable | S8: callable | S8: callable |
-| DG-01 | BC 10, DE 10 | GXPOS/GYPOS (60, 20), GRPACX/Y (100, 100), CLOC elsewhere | which two points are joined (SCREEN 8: (BC, DE) and (GXPOS, GYPOS)) | S8: BC/DE-GX/GY | S8: BC/DE-GX/GY | S8: BC/DE-GX/GY |
-| DG-02 | the same | after the call | GRPACX / GRPACY, GXPOS / GYPOS, CLOC / CMASK changed to which point (SCREEN 8: the first two kept; CLOC / CMASK open) | S8 part | S8 part | S8 part |
-| DG-03 | (BC, DE) (60, 20), GXPOS/GYPOS (10, 10), GRPACX/Y (100, 100); then the same with (BC, DE) and GXPOS/GYPOS swapped | SCREEN 5, LOGOPR 3 | the direction (which end LINE starts at) and both end pixels drawn once (SCREEN 8: the smaller-Y end, from the $9B log) | S8: smaller Y | S8: smaller Y | S8: smaller Y |
-| DG-04 | steep, shallow, 45° lines | SCREEN 5 | the major axis (LINE's MAJ) and the stepping pattern | — | — | — |
-| DG-05 | as DG-01 | [LG] | LOGOPR honoured, masked or ignored | — | — | — |
 | DG-06 | ATRBYT 9 at $F3F2, 4 at $F3F3 | SCREEN 5 | the colour cell (SCREEN 8: $F3F2) | S8: $F3F2 | S8: $F3F2 | S8: $F3F2 |
-| DG-07 | ends off the screen | SCREEN 5, 6; [LN] | clipping | — | — | — |
-| DG-08 | — | [PG] | the page | — | — | — |
-| DG-09 | — | a command running at entry; [SN] | waits for CE; S#2 on return; the LINE residue and command count (SCREEN 8: one LINE, a CE wait before it only) | S8: count | S8: count | S8: count |
-| DG-10 | — | SCRMOD 2, 3, 4 with [MD] | the MSX1-shaped modes: drawn through the cursor calls or nothing | — | — | — |
-| DG-11 | garbage in all registers; DI / EI | SCREEN 5 | registers and interrupt state after | — | — | — |
+| DG-11 | garbage in IY and the alternate registers | SCREEN 5 | the registers xdogrph does not record | — | — | — |
 | DG-12 | — | SCRMOD 10-12 (FS-A1WSX) | the YJK modes | n/a | n/a | — |
 | DG-13 | as DG-01 | SCREEN 2 / 4 with R#25 CMD set and clear | lines outside 5-8 on the V9958 -- per machine (on the V9938 there is no R#25: the MSX2 rows are the baseline) | — | — | — |
-| DG-14 | (BC, DE) (10, 12), GXPOS/GYPOS (20, 12); then swapped | SCREEN 8, port log | a horizontal line: which end starts (DIX) when the Y are equal | — | — | — |
 
 ## Related pages
 
@@ -80,4 +89,4 @@ Every case runs on all three references; each machine's result is recorded on it
 
 ## Tests that cover it
 
-None yet.
+`make msx2stage-acceptance` (xdogrph, xsubbox, xsubbox2).
