@@ -306,7 +306,6 @@ MODEL_MSX:      equ     MODEL_SUBROM
 
 ; $0119 CLRTXT
                 ds      $0119 - $,$C9
-                ei
                 jp      clrtxt
 
 ; $011D DSPFNK
@@ -1375,19 +1374,66 @@ cls_sub_graphic:
 
 ;-------------------------------------
 ; $0119 CLRTXT
-; Function : Clear Text-screen
-; Registers: All
-; NOTE: this implementation is still a stub!
+; Function : Writes spaces over 24 rows at NAMBAS in the active page, whatever
+;            the screen mode, puts the cursor home, resets LINTTB and shows the
+;            function key line if it is on
+; Input    : NAMBAS, ACPAGE, CNSDFG; in SCREEN 0 LINLEN (80 columns above 40)
+; Output   : Without the key line: A = 0, F = $54, BC = 0, HL = LINTTB + 24
+; Registers: AF, BC, HL, IX; with the key line also DE
+; Remark   : The interrupt state stays as it was; with the key line on an MSX2
+;            interrupts are on afterwards, on an MSX2+ as they were.
 clrtxt:
-                push    hl
+                ld      a,i             ; P/V: interrupts on
+                jp      pe,clrtxt_clear
+                ld      a,i             ; again: an NMOS Z80 reads P/V 0 when
+clrtxt_clear:                           ; an interrupt comes during LD A,I
                 push    af
-                ld      hl,clrtxt_text
-                call    print_debug
+                ld      bc,32*24
+                ld      a,(SCRMOD)
+                or      a
+                jr      nz,clrtxt_fill
+                ld      bc,40*24
+                ld      a,(LINLEN)
+                cp      41
+                jr      c,clrtxt_fill
+                ld      bc,80*24
+clrtxt_fill:
+                ld      hl,(NAMBAS)
+                ld      a,$20
+                call    bigfil
+                ld      hl,$0101
+                ld      (CSRY),hl
+                ld      hl,LINTTB       ; 24, 23, ..., 1 down the rows
+                ld      b,24
+clrtxt_linttb:
+                ld      (hl),b
+                inc     hl
+                djnz    clrtxt_linttb
+                ld      c,b
+                ld      a,(CNSDFG)
+                or      a
+                jr      z,clrtxt_kept
+                push    iy
+                ld      iy,(EXPTBL-1)
+                ld      ix,$00C9        ; FNKSB in the main ROM
+                call    calslt
+                pop     iy
+                call    is_msx2plus
+                jr      z,clrtxt_kept
                 pop     af
-                pop     hl
-                jp      cls
-clrtxt_text:    db      "CLRTXT",0
-
+                ei
+                ret
+clrtxt_kept:
+                pop     af
+                jp      pe,clrtxt_on
+                di
+                jr      clrtxt_end
+clrtxt_on:
+                ei
+clrtxt_end:
+                ld      a,0
+                and     a
+                ret
 
 ;-------------------------------------
 ; $013D SETPAG

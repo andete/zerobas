@@ -650,7 +650,7 @@ clrspr:
                 ; An MSX2+ leaves the sprites alone in SCREEN 0.
                 ld      a,(SCRMOD)
                 or      a
-                call    z,clrspr_plus
+                call    z,is_msx2plus
                 jr      z,clrspr_end
         ENDIF
 
@@ -679,7 +679,7 @@ clrspr_end:
 
 ; Output : Z on an MSX2+
 ; Changes: AF
-clrspr_plus:
+is_msx2plus:
                 push    hl
                 push    de
                 push    bc

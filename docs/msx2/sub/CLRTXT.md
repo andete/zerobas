@@ -39,10 +39,10 @@ Case numbers `[M xsubctx n]` are the probe's case table.
   (also at width 37), 80 in TEXT 2, 32 otherwise — 32 also when LINL32 is 29 (SCREEN 1 and SCREEN 2), so the row
   length is not LINL32; the rows after the 24th are left (name-table rows 24-26 still hold the probe's garbage)
   [M xsubctx 0, 5, 6, 8, 12].
-  With CRTCNT 24 in every case, "24 rows" and "CRTCNT rows" are not separated, [A].
+  24 rows whatever CRTCNT is: round 2.
 - The same in the graphic modes: in SCREEN 2 the 768 bytes from $1800 (the pattern-name table) := $20; in SCREEN 5
   the 768 bytes from VRAM $0000 (the first 6 lines of the bitmap) := $20 [M xsubctx 10, 11, 12]. The base is 0 in SCREEN 0
-  and 5 and $1800 in SCREEN 1 and 2 — which work-area cell it is taken from is [A].
+  and 5 and $1800 in SCREEN 1 and 2 — it is NAMBAS: round 2.
 - Nothing else in the windows read changes: the pattern generator / blink table at $0800, the bytes just after the
   24 rows, $1000; SCREEN 1's colour table and patterns; SCREEN 2's colour table and patterns; SCREEN 5's lines past
   212 and the sprite tables [M xsubctx 0-11].
@@ -59,15 +59,22 @@ Case numbers `[M xsubctx n]` are the probe's case table.
   after the call in every case (RG7SAV differs between machines in SCREEN 1, 2 and 5: each machine's own border colour
   from the probe's CHGMOD) [M xsubctx 0-15].
 
+**Round 2** [M] (2026-12-22, 78 cases, [xclrtxt.asm](../../../probes/bios/spec/xclrtxt.asm),
+[evidence/AE_xclrtxt_msx2_decoded.out](../../../evidence/AE_xclrtxt_msx2_decoded.out); all three references agree but for
+the interrupt state with the key line on):
+
+- SCREEN 0 to 8 follow one rule: 24 rows of spaces from **NAMBAS**, in the page **ACPAGE** names; TXTNAM, T32NAM, GRPNAM and
+  MLTNAM do not count. In SCREEN 5-8 the base is used in full, past $4000 and across $8000 too.
+- The row is 80 long in SCREEN 0 with LINLEN 41 and above, 40 with LINLEN 40 and below, 32 in every other mode whatever
+  LINLEN is.
+- 24 rows whatever CRTCNT is; the key line itself goes to row CRTCNT.
+- With CNSDFG on, no key line is drawn in SCREEN 2-8. Interrupts are on afterwards on the two MSX2 machines, as entered on
+  the FS-A1WSX, in every mode.
+
 ## Differences from the reference
 
-C-BIOS's MSX2 / MSX2+ builds (the subject), [evidence/AE_xsubctx_msx2.out](../../../evidence/AE_xsubctx_msx2.out):
-- text modes: the same clear, cursor home and LINTTB, but the key line is NOT redrawn (row 24 left as spaces with
-  CNSDFG $FF), CNSDFG $01 is left $01 (the references set $FF), and interrupts are on on return also with the key line
-  off; other registers (A $20, F $43, HL / IX kept) [M xsubctx 0-9, 13, 14];
-- SCREEN 2 and 5: a graphic clear instead (SCREEN 2: patterns := $00, colour table := BAKCLR, the name table left;
-  SCREEN 5: the bitmap := $44), with the cursor and LINTTB left as they were, also with the key line on
-  [M xsubctx 10, 11, 12, 15].
+None known: C-BIOS agrees on every case of round 2, on all three machines. With the key line on, A, F, BC, DE and HL are
+scratch and were not compared.
 
 ## On the turbo R
 
@@ -91,10 +98,6 @@ RG0SAV-RG7SAV after and before the call, per name-table row 0-26 the number of s
 | CT-W32 | — | SCREEN 1, 2 with LINL32 29 | row length 32 vs LINL32 | 32 | 32 | 32 |
 | CT-CNS | — | CNSDFG $01 | key line on any non-zero vs only $FF | drawn, CNSDFG := $FF | same | same |
 | CT-KEYGR | — | SCREEN 2 key line on | key line drawn in a graphic mode | no; CNSDFG kept | same | same |
-| CT-KEYG5 | — | SCREEN 5 (and 3, 4, 6-8) key line on | the same rule as SCREEN 2 vs drawn into the bitmap | ? | ? | ? |
-| CT-GR8 | — | SCREEN 3, 4, 6, 7, 8 | the same rule | ? | ? | ? |
-| CT-CRT | — | CRTCNT 13, 26 | 24 rows vs CRTCNT rows | ? | ? | ? |
-| CT-BASE | — | TXTNAM / T32NAM / NAMBAS moved | which cell gives the base | ? | ? | ? |
 | CT-REG | registers distinct | SCREEN 0 | registers kept | DE only (key line off) | same | same |
 
 ## Related pages
@@ -103,4 +106,4 @@ RG0SAV-RG7SAV after and before the call, per name-table row 0-26 the number of s
 
 ## Tests that cover it
 
-none yet
+`make msx2stage-acceptance` (xsubctx, xclrtxt).

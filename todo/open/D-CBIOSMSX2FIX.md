@@ -74,9 +74,12 @@
       ✅ CLRSPR (2026-12-22), both entries: the whole FORCLR byte in the colour table, ACPAGE in SCREEN 1, nothing drawn in
         SCREEN 0 on an MSX2+; and CHGMOD 1-4 fill with the colours as they were before the cut to 4 bits. New probe
         xclrspr, 74 cases, SAME on all three rows ([evidence/AE_xclrspr_msx2.out](../../evidence/AE_xclrspr_msx2.out)).
+      ✅ CLRTXT (2026-12-22), a stub until now: 24 rows of spaces at NAMBAS in every mode, the cursor, LINTTB, the key line.
+        New probe xclrtxt, 78 cases, SAME on all three rows
+        ([evidence/AE_xclrtxt_msx2.out](../../evidence/AE_xclrtxt_msx2.out)).
       ⚠️ A VRAM checksum that only rotates and adds cannot see which byte fills a long run. Mix the address in, as xclrspr and
         xsubini do now.
       Seen on the way:
       - xsubsc2's differing-byte count moves by up to 12 between runs of one build: its records hold clock-chip memory
         that earlier runs leave behind. The probe should set it first.
-      - The sub-ROM's CLRTXT is a stub that calls CLS. CHGMDP returns F $44, the references $10.
+      - CHGMDP returns F $44, the references $10.
