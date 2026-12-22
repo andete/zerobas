@@ -13,3 +13,17 @@
         only, no listing; the collection's place is never written here); (b) the bytes each needs with everything it calls, from our
         symbols; (c) what of that is glue between ROMs or a second copy, and falls away when it lives in one ROM; (d) the answer: does
         step 1 fit in 16 KB, and if not, which routines are larger than the job needs.
+      📏 **THE STUDY, 2026-12-22** ([`loaderbasic_study.md`](../../evidence/loaderbasic_study.md)): our code for an ASSUMED loader set is 24.0 KB; about 21.7
+        without what one ROM or a loader does not need; about 18.6 estimated after smaller designs per area; 16.3 KB is free at $4000. Not
+        done: (a) on the disk collection (its location was not given).
+      🧭 **JOOST 2026-12-22**: "some of the largest savings we found in the disk rom was by looking for functional synergies." So the next pass
+        goes by JOB across the areas, not area by area, before any redesign.
+      📏 First look, sizes from the symbols, code of the first three read; the sizes are what the group takes today, not what is saved:
+        - Find or visit a variable: 467 B in 11 routines. fn_shadow_find, scv_find and ary_find compare the same name / name / type header; the
+          garbage collector walks the same tables with walkers of its own.
+        - Copy part of a string to a new one: 700 B in 13 routines; she_slice, she_slice_new and she_slice_ofs differ in where the source is.
+        - HEX$ / OCT$ / BIN$: 250 B, three digit builders for one job, a shift by 4, 3 or 1 bits.
+        - Make room for a variable: 547 B; scalars and arrays each have their own.
+        - Parse a target and store into it: 447 B, with LET, READ / INPUT, FOR and arrays apart.
+      ➡️ Per job: how the reference does it (its variable table's layout is published), one routine that serves all callers, what it deletes,
+        what it costs in speed. The list goes to Joost before code changes.

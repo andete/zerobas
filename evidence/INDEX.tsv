@@ -1324,7 +1324,7 @@ evidence/AE_xdlnm_msx2.out	b7a898d84102	probes/bios/biosl_run.py	probes/bios/spe
 evidence/AE_xdlnm_msx2_decoded.out	b7a898d84102	probes/bios/biosl_run.py	probes/bios/spec/xdlnm.asm --row msx2all	Philips_NMS_8250,zerobas_CBIOS_MSX2_EU_DISK,Sony_HB-F900,zerobas_CBIOS_MSX2_JP_DISK,Panasonic_FS-A1WSX,zerobas_CBIOS_MSX2+_JP_DISK	stated	file
 evidence/AE_xdogrph_msx2.out	3c7d7ad60d43	probes/bios/biosl_run.py	probes/bios/spec/xdogrph.asm --row msx2all	Philips_NMS_8250,zerobas_CBIOS_MSX2_EU_DISK,Sony_HB-F900,zerobas_CBIOS_MSX2_JP_DISK,Panasonic_FS-A1WSX,zerobas_CBIOS_MSX2+_JP_DISK	stated	file
 evidence/AE_xdogrph_msx2_decoded.out	3c7d7ad60d43	probes/bios/biosl_run.py	probes/bios/spec/xdogrph.asm --row msx2all	Philips_NMS_8250,zerobas_CBIOS_MSX2_EU_DISK,Sony_HB-F900,zerobas_CBIOS_MSX2_JP_DISK,Panasonic_FS-A1WSX,zerobas_CBIOS_MSX2+_JP_DISK	stated	file
-evidence/AE_xdrvb.out		probes/bios/biosl_run.py	probes/bios/spec/xdrvb.asm --row cf3300   (then --row both)	National_CF-3300,zerobas_MSX1_EU_DISK	stated	file
+evidence/AE_xdrvb.out	1e0f49e29c61	probes/bios/biosl_run.py	probes/bios/spec/xdrvb.asm --row cf3300   (then --row both)	National_CF-3300,zerobas_MSX1_EU_DISK	stated	file
 evidence/AE_xdsk3_disk.out	d52d11ebe91c				unknown	
 evidence/AE_xeol_msx2.out	e5eb16f60cd9				unknown	
 evidence/AE_xextrom0_msx2.out	f7f187865c23				unknown	
@@ -3820,6 +3820,7 @@ evidence/loadclock_probe.py	e026d4d0a765				n/a
 evidence/loadclock_run.out	e026d4d0a765				unknown	
 evidence/loadclock_runs.out	629d36b0671d				unknown	
 evidence/loadclock_seekskip.out	3708541337fe				unknown	
+evidence/loaderbasic_study.md					n/a	
 evidence/loadfat_clock.out	9e754a839292				unknown	
 evidence/loadfat_reads.out	9e754a839292				unknown	
 evidence/loadgap_drq.out	29bc6d3c95be	evidence/fdccmd_probe.py			inferred	cite:todo/open/X-TOKENISED-LOAD-IS-5-8-THE.md
