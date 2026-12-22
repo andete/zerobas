@@ -85,8 +85,7 @@ STALL_TIMEOUT = 20.0
 
 # OWN_RAM_RANGES — every RAM block WE install code into (base, end-exclusive), sourced
 # from the equ's in init.asm/kernel.asm + build/disk.omsx.sym (checked 2026-07-01):
-#   P1_BLIT                  $EE40-$EE5B (p1_blit_tmpl, 27 B -- D-ALIASBITE carve)
-#   WA_SEG..CONOUT_CHAR      $EA9C-$EAB7 (wa_seg_*_tmpl hook bodies -- D-ALIASBITE carve)
+#   P1_BLIT                  $F1D9-$F209 (p1_blit_tmpl: the mover and the page switches, 48 B)
 #   DRV_TRAMP                $E592-$E5A6 (4 CALLF trampolines, 5 B each -- D-BUFMERGE)
 #   RES_PRINT                $F1C9-$F1D0 (res_print_tmpl, 7 B)
 #   RES_STUBS                $F24E-$F2B8 (no-op $C9 stub table)
@@ -100,8 +99,8 @@ STALL_TIMEOUT = 20.0
 # 🔁 D-COPYSLOW step 2.5 (2026-12-01): RE-READ from build/disk.sym -- the P1_BLIT / WA_SEG entries were stale
 # (their blocks had moved), the $F331 door was missing, RES_PRINT's template is 13 B, DRV_TRAMP is gone.
 OWN_RAM_RANGES = [
-    (0xDDAE, 0xDF6B),  # INT_H_HIRAM .. BR6_RAM + br6 (DOS-only bridges, WA_SEG, install_dos_env)
-    (0xEFFE, 0xF019),  # P1_BLIT (p1_blit_tmpl, 27 B)
+    (0xDDAE, 0xDF6E),  # INT_H_HIRAM .. BR6_RAM + br6 (DOS-only bridges, install_dos_env)
+    (0xF1D9, 0xF209),  # P1_BLIT and the $F368 / $F36B bodies (p1_blit_tmpl, 48 B)
     (0xF331, 0xF336),  # the $F37D door (F37D_DOOR: RST 30h / slot / addr / RET)
     (0xF1C9, 0xF1D6),  # RES_PRINT (res_print_tmpl, 13 B)
     (0xF24E, 0xF2B8),  # RES_STUBS

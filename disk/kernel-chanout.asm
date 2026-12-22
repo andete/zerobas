@@ -237,6 +237,12 @@ dout_write:
 ; wr_blk -- the same write from DE instead of the record: SAVE's text and BSAVE's RAM go out in one WRBLK each,
 ; as the CF-3300's (evidence/AE_basdup.out: SAVE 2 WRBLKs, the marker then the text).
 wr_blk:
+                call    wr_blk0
+                ret     z
+                jp      dwr_fail
+; wr_blk0 -- one WRBLK of HL records at DE, to the FCB at IX (COPY's too). Out: Z written; NZ failed, its code in
+; DISKOP_ERR: the driver's, or 66 (Disk full: nothing written).
+wr_blk0:
                 ld      (DOS_DTAPTR), de
                 push    ix
                 pop     de
@@ -244,10 +250,11 @@ wr_blk:
                 or      a
                 ret     z
                 dec     a
-                jp      nz, dwr_fail        ; I/O: the driver's code is pending
+                ret     nz                  ; I/O: the driver's code is pending
                 ld      a, 66               ; Disk full
                 ld      (DISKOP_ERR), a
-                jp      dwr_fail
+                or      a
+                ret
 dwr_szcmp:                                  ; (wrrnd_extend's compare too: A:HL = the new size, A = 0)
                 ld      c, a                ; C:HL = the random record
                 ld      e, (ix+16)
@@ -388,8 +395,7 @@ msn_open:
                 ld      (hl),b              ; +4: the device
                 push    de                  ; [E = the mode asked]
                 call    dc_ok               ; only this open's failure is pending
-                ld      hl,(PTRFIL)
-                call    ms_row              ; IX = the block's FCB row
+                call    ms_rowp              ; IX = the block's FCB row
                 call    dop_fill            ; drive, name, +12.. zero, RS = 1
                 call    dop_link            ; +1/+2 := the FCB, +5..+8 := 0
                 call    fat_mount

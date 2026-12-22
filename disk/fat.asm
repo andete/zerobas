@@ -836,7 +836,6 @@ br_cf_bios_tmpl:
                 ld      ix, (BR_CFOP + 1)   ; IX = the address
                 ld      iy, (BR_CFOP - 1)   ; IYH = the slot id (IYL: don't care)
                 jp      BR_CALS
-                ds      2, 0                ; (the template keeps its length: WA_SEG.. stay put)
 br2_end:
 
                 ; Evidence: tools/check_disk_walls.py.

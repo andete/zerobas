@@ -1356,19 +1356,19 @@ def selftest(lo, hi) -> int:
     # ---- A7 sym seeding, with --no-sym as the control ---------------------
     d_nosym = Map("disk", lo, hi, use_sym=False)
     # The arm's subject must be a cell the source resolver cannot evaluate.
-    # `CONOUT_CHAR` is `WA_SEG + (wa_seg_end_tmpl - wa_seg_rom_tmpl)`, a label
-    # difference only the assembler can evaluate (`WA_SEG` itself has an
+    # `WA_SEG_ROM` is `P1_BLIT + (wa_seg_rom_tmpl - p1_blit_tmpl)`, a label
+    # difference only the assembler can evaluate (`P1_BLIT` itself has an
     # absolute `equ`). Pinning the address as well is deliberate: an arm that
     # only checked `in from_sym` would pass on a cell resolved to the wrong
     # place. The value is the disk sym's own, since the arm is about the sym
     # supplying the cell, not where.
-    _cc = next((int(mm.group(1), 16) for mm in (re.match(r"CONOUT_CHAR\s+EQU\s+0?([0-9A-Fa-f]+)H", l)
+    _cc = next((int(mm.group(1), 16) for mm in (re.match(r"WA_SEG_ROM\s+EQU\s+0?([0-9A-Fa-f]+)H", l)
                 for l in open("build/disk.sym")) if mm), None)
-    ok["A7 sym supplies a label-derived cell (CONOUT_CHAR, from build/disk.sym)"] = \
-        _cc is not None and d_all.vals.get("CONOUT_CHAR") == _cc \
-        and "CONOUT_CHAR" in d_all.from_sym
+    ok["A7 sym supplies a label-derived cell (WA_SEG_ROM, from build/disk.sym)"] = \
+        _cc is not None and d_all.vals.get("WA_SEG_ROM") == _cc \
+        and "WA_SEG_ROM" in d_all.from_sym
     ok["A7 NEGATIVE: without the sym it is absent from the map"] = \
-        "CONOUT_CHAR" not in d_nosym.vals
+        "WA_SEG_ROM" not in d_nosym.vals
     ok["A7 cross-check is non-vacuous and clean"] = \
         d_all.crosschecked > 20 and not d_all.disagree
 

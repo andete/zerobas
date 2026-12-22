@@ -352,12 +352,10 @@ dev_open:
                 push    ix
                 pop     hl
                 call    fcb_clear_tail      ; +14..31 := 0
-                call    fcb_mark_written    ; +20..23; HL = +24
+                call    fcb_mark_written    ; +20..23
                 pop     af
-                ld      (hl), a
-                inc     hl
-                ld      a, (DIR_LAST)
-                ld      (hl), a             ; +25: the carried index, left as it is
+                ld      (ix+24), a
+                call    fcb_dirloc          ; +25: the carried index, left as it is
                 ld      hl, 0
                 jr      dw_done
 ; dev_wrseq / dev_wr128 / dev_wr -- a record write's first act (WRSEQ; WRRND and WRZER; WRBLK): IX := DE, the
@@ -537,42 +535,26 @@ mdv_out:
                 ds      $75A5 - $, $00
                 ret                     ; $75A5: a kernel entry with no body: returns at once
 
-; fcb_mark_written -- what a WRITE does to the FCB, as the CF-3300: +20..21 := the date 0821h, +22..23 := time 0,
-; and +24's 40h cleared. in: HL = the FCB; out HL = +24; trashes BC, DE
+; fcb_mark_written -- what a WRITE does to the FCB at IX, as the CF-3300: +20..21 := the date 0821h, +22..23 := time 0,
+; and +24's 40h cleared. Trashes A, BC, DE, HL
 fcb_mark_written:
-                push    hl
                 call    date_fat_word       ; DE = the DOS date
-                pop     hl
-                ld      bc, 20
-                add     hl, bc
-                ld      (hl), e
-                inc     hl
-                ld      (hl), d             ; +20..21 date
-                inc     hl
-                xor     a                   ; A = 0; no caller reads A / flags out
-                ld      (hl), a
-                inc     hl
-                ld      (hl), a             ; +22..23 time
-                inc     hl
-                res     6, (hl)             ; +24
+                ld      (ix+20), e
+                ld      (ix+21), d
+                xor     a
+                ld      (ix+22), a
+                ld      (ix+23), a
+                res     6, (ix+24)
                 ret
 
 ; fmake_fcb_fill -- FMAKE's FCB fields as the CF-3300 fills them: +20..21 the date 0821h, +24 40h, +25 the
-; entry's index in the root directory; time +22..23 stays 0. in: HL = the FCB, FWR_DIRSEC/FWR_DIROFF from
+; entry's index in the root directory; time +22..23 stays 0. in: IX = the FCB, FWR_DIRSEC/FWR_DIROFF from
 ; fat_dir_create.
-; The date comes from fcb_mark_written, which also writes +22..23 := 0 (they hold 0 already) and returns
-; HL = +24.
 fmake_fcb_fill:
-                call    fcb_mark_written    ; +20..21 the DOS date, +22..23 0; HL = +24
-                ld      (hl), $40           ; +24
-                inc     hl
-                push    hl
+                call    fcb_mark_written    ; +20..21 the DOS date, +22..23 0
+                ld      (ix+24), $40
                 call    dir_index_fwr
                 ld      (DIR_LAST), a       ; the new entry is where the search stopped (DLOC step 6)
-                pop     hl
-                ld      (hl), a             ; +25
-                ret
-
 ; fcb_dirloc -- FOPEN's FCB +25 := the found entry's index (as the CF-3300): DIR_LAST, which fat_find's
 ; found exit has just set (dl_here). IX = the FCB; trashes A.
 fcb_dirloc:
@@ -696,8 +678,6 @@ ws_tail:
 wrblk_fcb_keep:
                 call    fcb_size_keep       ; +16..19
                 call    set_first
-                push    ix
-                pop     hl
                 call    fcb_mark_written    ; +20..23 date/time, +24's 40h cleared
                 ld      a, (WRBLK_CURVALID)
                 or      a
@@ -1080,6 +1060,11 @@ dskio_phy:
 ; as this one.
 k_782B:         ret
 
+; fcb_next -- the FCB's record + 1: CR / EX := R + 1, HL = it.
+fcb_next:
+                call    fcb_rec
+                inc     hl
+                jp      fcb_setrec
 ; p1_blit_tmpl -- the resident page-1 mover, LDIR'd to P1_BLIT by install_p1blit. Code in this ROM calls it to
 ; copy to or from a page-1 address of the RAM, which this ROM covers: page 1 goes to the RAM (RAMAD1) with ENASLT,
 ; the LDIR runs, and page 1 comes back to this ROM (HOOK_SLOT) with ENASLT. Both references move their bytes this
@@ -1100,47 +1085,26 @@ p1_blit_tmpl:
                 jp      pe, P1_BLIT + (pb_iff - p1_blit_tmpl) ; the RAM copy (absolute)
                 ld      a, i                ; a false 0 is possible: ask again
 pb_iff:         push    af
-                push    hl
-                push    de
-                push    bc
-                ld      a, (RAMAD0 + 1)
-                ld      h, $40
-                call    $0024               ; ENASLT: page 1 := the RAM
-                pop     bc
-                pop     de
-                pop     hl
+                call    WA_SEG_RAM          ; page 1 := the RAM
                 ldir
-                push    hl
-                push    de
-                push    bc
-                ld      a, (HOOK_SLOT)
-                ld      h, $40
-                call    $0024               ; ENASLT: page 1 := this ROM
-                pop     bc
-                pop     de
-                pop     hl
+                call    WA_SEG_ROM          ; page 1 := this ROM
                 pop     af
                 ret     po                  ; they were off: leave them off
                 ei
                 ret
-p1_blit_end:
-
-; wa_seg_*_tmpl -- bodies for the $F368/$F36B work-area segment-switch hooks (§8.58), LDIR'd to WA_SEG by
-; build_resident and wired into the $F368 table by build_wa_table. The relocated kernel CALLs $F368 to map
-; the disk ROM into page 1 and $F36B to map RAM into page 1. Each switches page 1 through page 0's ENASLT
-; ($0024, MSX-DOS's own service), with the disk ROM's slot (DRVTBL+0) or page 1's RAM (RAMAD1) and H = $40,
-; as the CF-3300's do (measured: the call, its A and H).
-;
-; Contract (measured on the stock ROM as a black box, §8.58): register-transparent. ENASLT changes every
-; register, so AF, BC, DE, HL and IX are kept around it. Bodies run from page-3 RAM, so the page-1 flip never
-; unmaps them. Straight-line + one PC-relative jr, so a plain LDIR relocates it verbatim.
-;   in:  -            ; out: page 1 switched; all registers preserved
+; wa_seg_*_tmpl -- page 1 := this ROM / the RAM, right behind the mover and resident with it. P1_BLIT and the transfer
+; block (xb_ram) call them, and under MSX-DOS $F368 / $F36B jump to them (build_wa_table): the relocated kernel CALLs
+; $F368 to map the disk ROM into page 1 and $F36B to map RAM there. Each goes through page 0's ENASLT ($0024) with the
+; disk ROM's slot (DRVTBL+0) or page 1's RAM (RAMAD1) and H = $40, as the CF-3300's do (measured: the call, its A and H).
+; ENASLT changes every register, so AF, BC, DE, HL and IX are kept around it. The bodies run from page-3 RAM, so the
+; switch never unmaps them.
+;   in:  -            ; out: page 1 switched, interrupts off (ENASLT's); all registers preserved
 ; Evidence: evidence/PG0SVC_run.out.
-wa_seg_rom_tmpl:                            ; $F368 body: map disk ROM into page 1
+wa_seg_rom_tmpl:
                 push    af
                 ld      a, (HOOK_SLOT)      ; the disk ROM's slot
                 jr      wa_seg_set_tmpl     ; PC-relative
-wa_seg_ram_tmpl:                            ; $F36B body: map RAM into page 1
+wa_seg_ram_tmpl:
                 push    af
                 ld      a, (RAMAD0 + 1)     ; page 1's RAM
 wa_seg_set_tmpl:
@@ -1156,18 +1120,7 @@ wa_seg_set_tmpl:
                 pop     bc
                 pop     af
                 ret
-wa_seg_end_tmpl:
-
-; install_resident -- copy the wa_seg_* templates to WA_SEG, in page-3 RAM outside main's FSECTOR_BUF
-; ($E5C0..$E7BF): main re-reads that buffer after a disk-ROM crossing.
-; Evidence: tools/pad_rom.py.
-install_resident:
-                ; (P1_BLIT is installed by install_p1blit)
-                ld      hl, wa_seg_rom_tmpl
-                ld      de, WA_SEG
-                ld      bc, wa_seg_end_tmpl - wa_seg_rom_tmpl
-                ldir
-                ret
+p1_blit_end:
 
 ; res_print_tmpl -- body for the resident $-string print routine, relocated to RES_PRINT ($F1C9) by
 ; install_res_print (§9.2/§9.3(ii)). The kernel CALLs $F1C9 with DE -> a '$'-terminated string. Emits each

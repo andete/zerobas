@@ -131,6 +131,11 @@ dc_map:
 ; it clears IMG_ST bit 0, so any failure below leaves the image invalid, and the full
 ; mount runs. A dirty image (IMG_ST bit 7) survives the full mount: img_load then
 ; skips the image read, leaving the media sector and the geometry only.
+    IF DISK_BUILD
+; fcb_mount -- IX := the FCB at DE, its drive selected (DE kept), then fat_mount.
+fcb_mount:
+                call    fcb_ix
+    ENDIF
 fat_mount:
                 call    mnt_keep        ; drive select; Cy = 0: kept, the cells refilled
                 jr      nc, fm_keep

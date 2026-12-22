@@ -456,9 +456,7 @@ wrseq_rd:                                   ; $4775: BDOS $14 SEQREAD
                 pop     ix                  ; IX = the FCB (POP keeps the flags)
                 ld      a, 1
                 ret     c
-                call    fcb_rec
-                inc     hl
-                call    fcb_setrec          ; CR / EX := R + 1
+                call    fcb_next            ; CR / EX := R + 1
                 xor     a                   ; A = $00 delivered
                 ret
 ; CALBAS helpers for hk_dski / hk_dsko
@@ -779,10 +777,8 @@ bdos_create_body:                       ; [bdos_create, bdos_create_failpop) —
                 pop     hl              ; HL = FCB (pop leaves the flags alone)
                 jp      c, bsw_err      ; A = $FF
                 call    fcb_clear_tail  ; FCB +16..31 := 0 (HL kept)
-                push    hl
                 inc     hl              ; HL = FCB+1 = 8.3 name
                 call    fmk_dir         ; free an old file's chain, find/make a dir slot, write the entry
-                pop     hl              ; HL = FCB (pop leaves the flags alone)
                 jp      c, bsw_err                  ; A = $FF
                 call    fmake_fcb_fill  ; FCB +20..21, +24, +25
                 ; SEQWRITE derives its state per call (swr_pos): no cursor reset here.

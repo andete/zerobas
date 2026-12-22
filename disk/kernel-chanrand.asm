@@ -117,6 +117,8 @@ bin_open:
                 ld      e,a                 ; the mode asked: the mode it gets
                 ld      bc,(BSV_DRV-1)      ; B = the drive
                 call    msn_open
+; ms_rowp -- ms_row for the block PTRFIL names.
+ms_rowp:
                 ld      hl,(PTRFIL)
 ; ms_row -- IX = HL = the FCB row of the block at HL: its file number is its place in FILTAB's list, and
 ; file 0 (LOAD, SAVE) has FCB #0. Clobbers A, BC, DE.

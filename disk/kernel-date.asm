@@ -510,18 +510,8 @@ hkc_made:
                 jr      z,hkc_last          ; nothing more (a chain shorter than the size stamps what arrived)
                 ld      de,(STREND)
                 inc     de
-                ld      (DOS_DTAPTR),de     ; the buffer
-                push    ix
-                pop     de
-                call    wrblk_body          ; A = 0 written, 1 full (nothing written), 2 I/O
-                or      a
-                jr      z,hkc_wok
-                dec     a
-                jr      nz,hkc_fail           ; I/O: the driver's code is pending
-                ld      a,66                ; Disk full
-                ld      (DISKOP_ERR),a
-                jr      hkc_fail
-hkc_wok:
+                call    wr_blk0             ; from the buffer
+                jr      nz,hkc_fail
                 ld      ix,0
                 add     ix,sp               ; the source: read up to its size? (RR - size, 24 bits)
                 ld      a,(ix+33)

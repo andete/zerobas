@@ -13,8 +13,7 @@
 ; CLEAN-ROOM: uses our own fat_mount/fat_find and the published GET FILE SIZE contract; no stock routine
 ; internals decoded.
 fsize_body:
-                call    fcb_ix              ; IX = the kernel's FCB copy ($DA40), its drive selected; DE still holds it
-                call    fat_mount
+                call    fcb_mount             ; IX = the kernel's FCB copy ($DA40), its drive selected; DE still holds it
                 jr      c, fsz_none
                 call    ff_ix               ; the 8.3 name at IX+1            ; Cy=0 found -> FAT_FILESIZE set
 fsz_none:
@@ -528,8 +527,7 @@ wz_done:                                    ; A = 0, or WRBLK's failure
 ; cache): at SP+4 inside the loop. Neither the DTA nor SFIRST / SNEXT's BDOS_SRCHIDX is touched.
 ; Evidence: probes/disk/dosl/d5rendel.asm, evidence/dosl_d5_1.out.
 fren_wild:
-                call    fcb_ix              ; IX = the FCB, its drive selected
-                call    fat_mount
+                call    fcb_mount             ; IX = the FCB, its drive selected
                 jp      c, fren_miss
                 ld      hl, 0
                 ld      (FAT_DIRSEC), hl    ; no root sector held yet (fr_entry)

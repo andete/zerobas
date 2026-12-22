@@ -213,8 +213,7 @@ st_de:
 ms_binl:
                 ei                          ; the hook arrives DI; the load runs unmasked
                 call    dc_ok               ; only this load's failure is pending
-                ld      hl,(PTRFIL)
-                call    ms_row              ; IX = the file's FCB
+                call    ms_rowp              ; IX = the file's FCB
                 ld      a,(ix+18)
                 or      (ix+19)
                 jp      nz,hdl_oom          ; 64 KB or more

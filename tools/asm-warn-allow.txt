@@ -93,7 +93,6 @@ disk kernel.asm unused setrnd
 disk kernel.asm unused sfirst
 disk kernel.asm unused snext
 disk pageenv.asm unused BR_FRAME
-disk pageenv.asm unused WA_SEG_SET
 disk pageenv.asm unused cpmver_body
 disk pageenv.asm unused k_41EF
 main basic/aliases-early.inc 3pass -

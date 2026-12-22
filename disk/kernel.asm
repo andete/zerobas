@@ -241,8 +241,7 @@ set_hl_first:                               ; (dk_clus: HL = FWR_FIRST)
 ms_bins:
                 ei
                 push    hl
-                ld      hl,(PTRFIL)
-                call    ms_row
+                call    ms_rowp
                 ld      a,$FF               ; the tokenised file's marker
                 call    dout_put
                 call    wr_head             ; the marker alone, one WRBLK

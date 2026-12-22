@@ -282,16 +282,12 @@ xb_blk:
                 ld      a, (HOOK_SLOT)
                 ld      h, $80
                 call    $0024               ; page 2 := this ROM
-                ld      a, (RAMAD0 + 1)
-                ld      h, $40
-                call    $0024               ; page 1 := the RAM
                 pop     bc
                 pop     hl
+                call    WA_SEG_RAM          ; page 1 := the RAM
                 ld      c, 0                ; masked: page 1 is not this ROM (IY: dskio_route's)
                 call    XFER + (xb_go - xb_blk)
-                ld      a, (HOOK_SLOT)
-                ld      h, $40
-                call    $0024               ; page 1 := this ROM
+                call    WA_SEG_ROM          ; page 1 := this ROM
                 ld      a, (RAMAD0 + 2)
                 ld      h, $80
                 jp      $0024               ; page 2 := the RAM
@@ -508,8 +504,7 @@ bsw_ok:
 ; fat_find keeps its own rules: the name with `?`, and attr_hl's (the label, hidden and system entries).
 ; Evidence: probes/disk/dosl/d5rendel.asm, evidence/dosl_d5_2.out.
 fdel_body:
-                call    fcb_ix              ; IX = kernel FCB-copy pointer (DE kept)
-                call    fat_mount
+                call    fcb_mount           ; IX = kernel FCB-copy pointer (DE kept)
                 jp      c, ds_none
                 call    ff_ix               ; the first match: HL = it, B = the entries left in its sector
                 jp      c, ds_none          ; none: A $FF, carry set, HL $00FF, as the CF-3300
@@ -572,8 +567,6 @@ wrrnd_body:
                 call    dta_rec             ; the caller's record -> its place in SECTOR_BUF
                 call    frs_head            ; DE = the sector (srd_pos found it: Cy = 0)
                 call    dbuf_hold           ; held
-                push    ix
-                pop     hl
                 call    fcb_mark_written    ; +20..23 date/time, +24's 40h cleared
                 call    wrrnd_extend        ; the size grows when the record ends past it (a size
                                             ; that is not a whole number of records)

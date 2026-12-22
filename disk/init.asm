@@ -141,23 +141,13 @@ P1_DEST         equ     $F2F7   ; the sector's own buffer while dskio moves it (
 ; the 512 bytes both references rewrite per call with their own transfer code. Evidence: evidence/AE_pagecase_ram.out.
 XFER            equ     $F0C5   ; the transfer block's copy (xb_inst), per call: $F0C5..$F154, in the per-call transfer area
                                 ; $EF95..$F194 but past every cell kept there (the BASIC statements' cells, SLOT6_CTRL)
-P1_BLIT         equ     $F1D9   ; the page-1 mover (42 B), resident in the fixed area where both references
+P1_BLIT         equ     $F1D9   ; the page-1 mover and the page switches (48 B), resident in the fixed area where both references
                                 ; keep the routine that moves a partial sector's bytes (all pages RAM, PC $F1DD),
                                 ; installed at INIT. Evidence: evidence/AE_pagecase_bytes.out.
-; work-area segment-switch hooks ($F368/$F36B bodies), §8.58 / tier2-m5.6-spec.md.
-; P1_BLIT is resident code, so it must not sit inside a buffer main re-reads from the disk
-; (FSECTOR_BUF); it and the scratch chain below live in page-3 runs the RAM map vouches for
-; (basic/sysvars.inc), clear of $E5C0..$E7BF. The two blocks need not be contiguous: install_resident
-; (disk/kernel.asm, the free tail) copies each to its own home. The hook bodies live after the slot
-; bridges, in the disk system's resident area (install_dos_env's fourth LDIR; asserted at the end of
-; runtime.asm), not in BASIC's RAM at $F756: a program that has the machine to itself uses that RAM
-; and calls $F368 afterwards. WA_SEG is declared with the bridges (pageenv.asm); the chain below keeps
-; WA_CHAIN as its base.
-WA_CHAIN        equ     $F756   ; base of the inter-slot scratch chain (was WA_SEG's)
 ; Inter-slot helper scratch (M8/§8.67 CONOUT + A-2/§8.70 int_h): transient page-3 RAM, dead during the
 ; DOS phase (SP is in page 2/3), written+read within one DI'd call. PG_SV_A8 is shared by both page-0
 ; main-ROM calls.
-CONOUT_CHAR     equ     WA_CHAIN + (wa_seg_end_tmpl - wa_seg_rom_tmpl)  ; CONOUT: saved char (1 B)
+CONOUT_CHAR     equ     $F771                                        ; CONOUT: saved char (1 B)
 PG_SV_A8        equ     CONOUT_CHAR + 1                              ; shared: saved $A8 config (1 B)
 ; The $0038 handler (int_h_hiram_tmpl) saves the caller's SP here and runs on its own stack: a program may
 ; keep its stack in page 0 or 1, which the handler's page switches unmap. The cell keeps its old place after
@@ -513,15 +503,8 @@ build_resident:
                 ld      (hl), a                 ; +0 = drive-A id ($00)
                 call    getdpb                  ; GETDPB: HL = DPB base (fills base+1 on)
                 call    nc, dpb_boot_b          ; and drive B's at $F1AA, as the CF-3300
-                ; --- p1_blit: page-3-resident routine for page-1 bounce (§8.35) --------
-                ; Installed into P1_BLIT so dskio can CALL it from page-1 ROM while page 1 is
-                ; temporarily remapped to RAM. install_resident (disk/kernel.asm) copies the blit and
-                ; the hook bodies, each to its own home. It is a `call`, not an inline copy: an inline
-                ; copy here overflows the `ds $41FD - $` anchor in pageenv.asm, and the build then
-                ; emits an empty object file with no error.
-                call    install_resident
-                ; F365_STUB install (M15 §7.1/§7.2): the copy runs from install_f365 in the free tail,
-                ; for the same reason.
+                ; F365_STUB install (M15 §7.1/§7.2): the copy runs from install_f365, elsewhere: an inline one
+                ; here overflows the `ds $41FD - $` anchor in pageenv.asm.
                 jp      install_f365
 RES_STUBS       equ     $F24E   ; no-op segment-hook stub table base (§8.29)
 RES_STUBS_END   equ     $F2B8   ; one past the last stub ($F2B7); $F2B8+ = kernel data (§8.61)
