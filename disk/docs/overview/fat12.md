@@ -67,8 +67,8 @@ the first free one after the file's own last cluster, wrapping round.
 | 26–27 | the first cluster |
 | 28–31 | the size in bytes |
 
-A file written from BASIC is stamped 1984-01-01 ($0821), time 0, as on the CF-3300; under MSX-DOS it gets
-DOS's date.
+A file is stamped with the clock chip's date and time when the machine has one. Without one the time is 0, and
+the date is 1984-01-01 ($0821) from BASIC, as on the CF-3300, and DOS's date under MSX-DOS.
 
 ## File names
 

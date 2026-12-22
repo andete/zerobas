@@ -89,6 +89,7 @@ init_p2:
                 ; cold/warm seed so MSX-DOS cold-boots (banner/date/AUTOEXEC.BAT) on every host incl.
                 ; C-BIOS (provider-oracle-scope.md §8.16, tier2-cbios-dosboot-autoexec-f340.md).
                 call    set_ramad
+                call    clk_find
                 ; A BASENT restart wants BASIC, not DOS: basent_pending is tested once, here.
                 ; basent_resume (fat.asm) sets the mark (DOS_SIG after MSX-DOS's `BASIC`, and after a
                 ; boot loader's fallback first asks the date), clears the request and falls through to

@@ -17,11 +17,14 @@ Answers the time of day.
 | H | — | hours |
 | L | — | minutes |
 | D | — | seconds |
+| BC | — | the same as HL (with a clock chip) |
+| E | — | 0 |
 | A | — | 0 |
 
 ## Behaviour
 
-An MSX1 has no clock chip: the time is always 00:00:00, even after [STIME](STIME.md). Files get time 0. Through $F37D, interrupts are off when the call returns, as after every BDOS call there.
+With a clock chip the time is the chip's at each call, and a file written gets it in steps of two seconds. Without one the time is
+always 00:00:00, even after [STIME](STIME.md), and files get time 0. Through $F37D, interrupts are off when the call returns, as after every BDOS call there.
 
 ## Errors
 
@@ -29,7 +32,7 @@ None.
 
 ## Our implementation
 
-`bb_gtime` in [disk/kernel-console.asm](../../kernel-console.asm).
+`gtime_body` in [disk/runtime.asm](../../runtime.asm); `clk_find` there looks for the chip at start-up.
 
 **Kernel entry:** $55DB, the page-1 address the MSX-DOS kernel calls for this function; it stays fixed ([index by address](../index-by-address.md)).
 
@@ -37,6 +40,7 @@ None.
 
 Raw logs: one hex record per call (the registers after it, the work-area cells the case reads), the reference's line first; the cases are listed in the probe's header comment.
 - After start-up and after STIME: [NMS 1200](https://github.com/andete/zerobas/blob/95d8d6584dc8/scratchpad/XBSYS1_run1.out) · [CF-3300](https://github.com/andete/zerobas/blob/95d8d6584dc8/scratchpad/XBSYS1_run2.out) · [probe](https://github.com/andete/zerobas/blob/22819fd86d83/probes/bios/spec/xbsys1.asm)
+- With a clock chip: [the three MSX2 references](../../../evidence/AE_xclkdos_msx2.out) · [the probe](../../../probes/bios/spec/xclkdos.asm) · checked on our machines by `make clock-acceptance`
 
 ## Not yet measured
 

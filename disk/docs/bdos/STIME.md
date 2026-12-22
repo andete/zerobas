@@ -5,7 +5,7 @@ SPDX-License-Identifier: BSD-2-Clause
 
 # STIME ($2D) — set the time
 
-Accepts a time, and forgets it: an MSX1 has no clock.
+Sets the clock chip's time. Without a chip the time is accepted and forgotten.
 
 **Called by:** programs, through the BDOS: `CALL $0005` under MSX-DOS, `CALL $F37D` from BASIC, with C = $2D.
 
@@ -21,7 +21,8 @@ Accepts a time, and forgets it: an MSX1 has no clock.
 
 ## Behaviour
 
-A valid time (up to 23:59:59) is accepted with A = 0, but [GTIME](GTIME.md) still reads 00:00:00. Through $F37D, interrupts are off when the call returns, as after every BDOS call there.
+A valid time (up to 23:59:59) is accepted with A = 0 and goes to the clock chip. Without a chip [GTIME](GTIME.md) still reads
+00:00:00. Through $F37D, interrupts are off when the call returns, as after every BDOS call there.
 
 ## Errors
 
@@ -40,6 +41,7 @@ A valid time (up to 23:59:59) is accepted with A = 0, but [GTIME](GTIME.md) stil
 Raw logs: one hex record per call (the registers after it, the work-area cells the case reads), the reference's line first; the cases are listed in the probe's header comment.
 - 12:34:56 and hour 25: [NMS 1200](https://github.com/andete/zerobas/blob/95d8d6584dc8/scratchpad/XBSYS1_run1.out) · [CF-3300](https://github.com/andete/zerobas/blob/95d8d6584dc8/scratchpad/XBSYS1_run2.out) · [probe](https://github.com/andete/zerobas/blob/22819fd86d83/probes/bios/spec/xbsys1.asm)
 - The other refusals: [NMS 1200](https://github.com/andete/zerobas/blob/95d8d6584dc8/scratchpad/XBSYS2_run1.out) · [CF-3300](https://github.com/andete/zerobas/blob/95d8d6584dc8/scratchpad/XBSYS2_run2.out) · [probe](https://github.com/andete/zerobas/blob/62bf6fe9a651/probes/bios/spec/xbsys2.asm)
+- With a clock chip: [the three MSX2 references](../../../evidence/AE_xclkdos_msx2.out) · [the probe](../../../probes/bios/spec/xclkdos.asm) · checked on our machines by `make clock-acceptance`
 
 ## Not yet measured
 

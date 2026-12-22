@@ -6,7 +6,7 @@ technical rulings) are in [docs/roadmap.md](docs/roadmap.md); the history in [to
 archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `python3 tools/todo_items.py --new` /
 `--close`; cite an item by its file, never by a line of this page.
 
-## Open (178)
+## Open (177)
 
 ### TIER 1 (14)
 
@@ -32,9 +32,8 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [ ] **D-RTYCNTERR — Under MS-BASIC the disk ROM keeps its disk-error code in $FC9A (RTYCNT)** -> [D-RTYCNTERR](todo/open/D-RTYCNTERR.md) <!-- item:open/D-RTYCNTERR -->
 - [ ] **D-CBIOSTURBOR — A turbo R C-BIOS machine to stage the turbo R BIOS calls on** -> [D-CBIOSTURBOR](todo/open/D-CBIOSTURBOR.md) <!-- item:open/D-CBIOSTURBOR -->
 
-### TIER 3 (2)
+### TIER 3 (1)
 
-- [ ] **D-DISKCLOCK — The disk ROM does not use the MSX2 clock chip** -> [D-DISKCLOCK](todo/open/D-DISKCLOCK.md) <!-- item:open/D-DISKCLOCK -->
 - [ ] **D-DOSSHAREISR — Could zerobas-dos use the disk ROM's $0038 handler instead of its own?** -> [D-DOSSHAREISR](todo/open/D-DOSSHAREISR.md) <!-- item:open/D-DOSSHAREISR -->
 
 ### TIER 4 (8)
@@ -216,8 +215,9 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [ ] **Standing budget: spend up to 20 B of main page 1 on a measured divergence without asking** -> [X-STANDING-BUDGET-JOOST-2026-09-09](todo/open/X-STANDING-BUDGET-JOOST-2026-09-09.md) <!-- item:open/X-STANDING-BUDGET-JOOST-2026-09-09 -->
 - [ ] **The negative-EXP deviation is wider than §12.9 recorded, and it is deliberate** -> [X-THE-NEGATIVE-EXP-DEVIATION-IS-WIDER](todo/open/X-THE-NEGATIVE-EXP-DEVIATION-IS-WIDER.md) <!-- item:open/X-THE-NEGATIVE-EXP-DEVIATION-IS-WIDER -->
 
-## Done (245)
+## Done (246)
 
+- [x] **D-DISKCLOCK — The disk ROM does not use the MSX2 clock chip** -> [D-DISKCLOCK](todo/done/D-DISKCLOCK.md) <!-- item:done/D-DISKCLOCK -->
 - [x] **D-ONETREE — One source tree: BASIC assembles inside C-BIOS's build; the overlay merge is retired** -> [D-ONETREE](todo/done/D-ONETREE.md) <!-- item:done/D-ONETREE -->
 - [x] **D-BOTTOMIGN — zerobas BASIC ignores BOTTOM: a cartridge's work area sits inside the program text** -> [D-BOTTOMIGN](todo/done/D-BOTTOMIGN.md) <!-- item:done/D-BOTTOMIGN -->
 - [x] **D-CARTCLAIM — A cartridge's HIMEM claim is lost at boot: zerobas BASIC puts HIMEM back to $F380** -> [D-CARTCLAIM](todo/done/D-CARTCLAIM.md) <!-- item:done/D-CARTCLAIM -->

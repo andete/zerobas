@@ -21,7 +21,8 @@ Sets the date.
 
 ## Behaviour
 
-A date is accepted when the month is 1–12 and the day 1 up to that month's own length. A = 0 means
+A date is accepted when the month is 1–12 and the day 1 up to that month's own length. A date accepted also goes to the clock chip when there
+is one; the chip's day of the week is left as it is. A = 0 means
 accepted; it is not the day of the week ([GDATE](GDATE.md) answers that). Through $F37D, interrupts are off when the call returns, as after every BDOS call there.
 
 ## Errors
@@ -33,7 +34,8 @@ accepted; it is not the day of the week ([GDATE](GDATE.md) answers that). Throug
 
 ## Our implementation
 
-`sdate_body` in [disk/kernel-chanrand.asm](../../kernel-chanrand.asm).
+`sdate_body` in [disk/kernel-date.asm](../../kernel-date.asm); the check and the day count are `sd_days` in
+[disk/kernel-chanrand.asm](../../kernel-chanrand.asm).
 
 **Kernel entry:** $5552, the page-1 address the MSX-DOS kernel calls for this function; it stays fixed ([index by address](../index-by-address.md)).
 
@@ -44,6 +46,7 @@ Raw logs: one hex record per call (the registers after it, the work-area cells t
 - Refusals: [NMS 1200](https://github.com/andete/zerobas/blob/95d8d6584dc8/scratchpad/XBSYS2_run1.out) · [CF-3300](https://github.com/andete/zerobas/blob/95d8d6584dc8/scratchpad/XBSYS2_run2.out) · [probe](https://github.com/andete/zerobas/blob/62bf6fe9a651/probes/bios/spec/xbsys2.asm)
 - Month lengths and the edges: [NMS 1200](https://github.com/andete/zerobas/blob/95d8d6584dc8/scratchpad/XBSYS3_run1.out) · [CF-3300](https://github.com/andete/zerobas/blob/95d8d6584dc8/scratchpad/XBSYS3_run2.out) · [probe](https://github.com/andete/zerobas/blob/62bf6fe9a651/probes/bios/spec/xbsys3.asm)
 - Every month: [NMS 1200](https://github.com/andete/zerobas/blob/95d8d6584dc8/scratchpad/XBSYS4_run1.out) · [CF-3300](https://github.com/andete/zerobas/blob/95d8d6584dc8/scratchpad/XBSYS4_run2.out) · [probe](https://github.com/andete/zerobas/blob/62bf6fe9a651/probes/bios/spec/xbsys4.asm)
+- With a clock chip: [the three MSX2 references](../../../evidence/AE_xclkdos_msx2.out) · [the probe](../../../probes/bios/spec/xclkdos.asm) · checked on our machines by `make clock-acceptance`
 
 ## Not yet measured
 

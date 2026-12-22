@@ -61,13 +61,14 @@ pointer and HIMEM keeps the CF-3300's value. It is a deliberate choice: the layo
 | $F31B–$F31C | JIFFY at the last sector command: DSKCHG's clock |
 | $F33F | the logical drive the one mechanism holds |
 | $F2F7–$F2F8 | the real destination of a sector read into page 1 through the buffer |
-| $EFFE | the 27-byte routine that copies that buffer into page 1 |
+| $F1D9–$F208 | the routine that copies between that buffer and page 1, and the two page-1 switches it, $F368 and $F36B use |
 
 ## Cells programs read
 
 | Cell | Content |
 |---|---|
 | $F336, $F337 | the console's held key: $F336 = $FF while one is held (CONST, or output, took it from the BIOS buffer), $F337 the key |
+| $F338 | $FF: a clock chip was found at start-up; 0: none. COMMAND.COM asks the date only on 0 ([evidence](../../../evidence/AE_xclkflag_ref.out)) |
 | $F33B | the date, as days since 1980-01-01 (1461 = 1984-01-01 at power-on) |
 | $F33F | the current drive: 0 A:, 1 B: (one mechanism, the swap prompt between) |
 | $F341–$F344 | RAMAD0–3: the RAM's slot in each page |

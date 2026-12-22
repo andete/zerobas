@@ -904,30 +904,30 @@ fdcr_zero:
                 inc     de
                 djnz    fdcr_zero
                 pop     hl                  ; HL = the slot
-                call    dir_stamp_date      ; +22..25 := time 0, date 0821h (as the CF-3300)
+                call    dir_stamp_date      ; +22..25 := the time and date
                 ; write the dir sector back.
 fdir_wrback:                                ; (fdu_write's first half too)
                 ld      de, (FWR_DIRSEC)
                 jp      fws_mbuf            ; a tail jump: dc_result's success exit is `xor a`
                                             ; (A = 0, Z, Cy = 0); its error exit is the same Cy = 1
 
-; dir_stamp_date — a directory entry's +22..25 := time 0, date. 0821h is 1984-01-01,
+; dir_stamp_date — a directory entry's +22..25 := the time (0 without a clock), the date. 0821h is 1984-01-01,
 ; MSX-DOS's default date; the CF-3300 has no clock either. It stamps a file when it is
 ; CREATED (SAVE, SAVE ,A, OPEN FOR OUTPUT, DOS FMAKE) and when it is WRITTEN (measured
 ; as a black box: BDOSX/BDOSX3/BDOSX6 read 0821h after WRBLK/WRRND on a file dated 0).
-; In disk.rom the date is the DOS date SDATE keeps (DATE_DAYS).
+; The date is the DOS date SDATE keeps (DATE_DAYS), or the clock chip's.
 ;   in: HL = the entry; out: HL kept; trashes A, BC, DE
 ; Evidence: probes/disk/disk_probe_savedate.py.
 dir_stamp_date:
                 push    hl
-                call    date_fat_word       ; DE = the DOS date (trashes AF, BC, HL)
-                pop     hl
+                call    stamp_now           ; DE = the date, HL = the time (trashes AF, BC)
+                ex      (sp), hl
                 ld      bc, 22
                 add     hl, bc
-                xor     a
-                ld      (hl), a
+                pop     bc
+                ld      (hl), c
                 inc     hl
-                ld      (hl), a             ; +22..23 time = 0
+                ld      (hl), b             ; +22..23 the time
                 inc     hl
     IF DISK_BUILD
 ; st_de_inc -- (HL) := DE, HL += 2 (also called from 6 other disk.rom sites)

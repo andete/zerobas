@@ -597,6 +597,12 @@ dxe_bad:
                 ld      a, 12
                 scf
                 ret
+; clk_mode -- the clock chip's mode register := A: its register block, bit 3 = the clock runs. All registers kept
+; but A = A.
+clk_mode:
+                push    af
+                ld      a, 13
+                jp      clk_wr_a
                 ds      $4FB8 - $, $00  ; pinned: SFIRST entry
 sfirst:
                 jp      sfirst_body     ; find the first matching dir entry

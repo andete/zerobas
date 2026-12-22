@@ -82,7 +82,7 @@ boot code returns, and Disk BASIC starts.
 
 ## Starting Disk BASIC
 
-When MSX-DOS does not start, the disk ROM asks the date (`Enter date`), unless the disk has an AUTOEXEC.BAS,
+When MSX-DOS does not start, the disk ROM asks the date (`Enter date`), unless the machine has a clock chip or the disk has an AUTOEXEC.BAS,
 then hands over to BASIC as described on [H.RUNC](../hooks/H.RUNC.md): `RUN"AUTOEXEC.BAS` in BASIC's input
 buffer, an empty program, its banner line under BASIC's, and a jump to $4173. The last piece of RAM, down to
 HIMEM $DE77, is claimed only now.

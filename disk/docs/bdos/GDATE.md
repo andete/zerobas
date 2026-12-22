@@ -18,10 +18,12 @@ Answers the date.
 | D | — | the month, 1–12 |
 | E | — | the day |
 | A | — | the day of the week, Sunday = 0 |
+| BC | — | [GTIME](GTIME.md)'s hour and minute; 0 without a clock chip |
 
 ## Behaviour
 
-An MSX1 has no clock chip: the date is 1984-01-01 after start-up, then whatever [SDATE](SDATE.md) set. The
+With a clock chip (every MSX2 and later, or an MSX1 with one added) the date is the chip's at each call. The chip keeps two
+digits of the year, counted from 1980. Without one the date is 1984-01-01 after start-up, then whatever [SDATE](SDATE.md) set. The
 day of the week is computed from the date. Files written get this date ([FCLOSE](FCLOSE.md)). Through $F37D, interrupts are off when the call returns, as after every BDOS call there.
 
 ## Errors
@@ -29,6 +31,8 @@ day of the week is computed from the date. Files written get this date ([FCLOSE]
 None.
 
 ## Our implementation
+
+A date the chip should not hold (month 0, February 30) is passed on by the references; ours keeps the last good one.
 
 `gdate_body` in [disk/kernel-chanrand.asm](../../kernel-chanrand.asm).
 
@@ -40,6 +44,7 @@ Raw logs: one hex record per call (the registers after it, the work-area cells t
 - After start-up, after SDATE: [NMS 1200](https://github.com/andete/zerobas/blob/95d8d6584dc8/scratchpad/XBSYS1_run1.out) · [CF-3300](https://github.com/andete/zerobas/blob/95d8d6584dc8/scratchpad/XBSYS1_run2.out) · [probe](https://github.com/andete/zerobas/blob/22819fd86d83/probes/bios/spec/xbsys1.asm)
 - The day of the week: [NMS 1200](https://github.com/andete/zerobas/blob/95d8d6584dc8/scratchpad/XBSYS3_run1.out) · [CF-3300](https://github.com/andete/zerobas/blob/95d8d6584dc8/scratchpad/XBSYS3_run2.out) · [probe](https://github.com/andete/zerobas/blob/62bf6fe9a651/probes/bios/spec/xbsys3.asm)
 - The 15th of every month: [NMS 1200](https://github.com/andete/zerobas/blob/95d8d6584dc8/scratchpad/XBSYS4_run1.out) · [CF-3300](https://github.com/andete/zerobas/blob/95d8d6584dc8/scratchpad/XBSYS4_run2.out) · [probe](https://github.com/andete/zerobas/blob/62bf6fe9a651/probes/bios/spec/xbsys4.asm)
+- With a clock chip: [the three MSX2 references](../../../evidence/AE_xclkdos_msx2.out) · [the probe](../../../probes/bios/spec/xclkdos.asm) · checked on our machines by `make clock-acceptance`
 
 ## Not yet measured
 

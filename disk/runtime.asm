@@ -448,16 +448,8 @@ br_back_di_tmpl:
                 ret
 int_h_hiram_end:
 
-; --- dos_go — DOS-only $F338 default + the step-7 "load the system" call ---
-; COMMAND.COM's startup branches on $F338 (observed: a read at PC $C26B): 0 = "no AUTOEXEC
-; -> prompt", nonzero -> the wrong path (SELDSK/loop). Stock's disk ROM clears $F338 at boot,
-; so it is defaulted to 0 just before the boot sector's step-7 entry. $F338 is dual-purpose
-; (a $C9 RET BASIC hook stub on C-BIOS, $00 for DOS), so the host value is SAVED and
-; RESTORED if the call returns, which only a non-system / data disk does (a real DOS disk JPs
-; into MSXDOS.SYS and never returns, so the 0 persists to COMMAND.COM's read; the push is
-; abandoned, MSXDOS.SYS resets SP). Called from boot_sig_ok with IX=$F195 and the page-0 env
-; laid. (tier2-f338-default-spec.md)
-; Also defaults the date-format cells $F30D=01 / $F30E=00 (as stock's disk ROM, observed
+; --- dos_go — the DOS-only cells + the step-7 "load the system" call ---
+; Defaults the date-format cells $F30D=01 / $F30E=00 (as stock's disk ROM, observed
 ; black-box): COMMAND.COM reads $F30E at PC $CDA7 to format the boot date, and left $FF the
 ; date prints malformed and the prompt loops. (tier2-gdate-spec.md)
 ; Also zeroes the printer-echo cell $F23B: the main-BIOS RAM scan leaves it $FF, and
@@ -482,14 +474,11 @@ dos_go:
                 call    dos_handoff_keep
                 jp      page0_ram_out
 dos_handoff_keep:
-                ld      a, ($F338)          ; save host $F338 (BASIC hook stub on C-BIOS)
-                push    af
                 ld      hl, ($F30D)         ; save host $F30D/$F30E (date-format config)
                 push    hl
                 ld      a, ($F23B)          ; save host $F23B (printer-echo state)
                 push    af
                 xor     a
-                ld      ($F338), a          ; DOS default: $F338 = 0
                 ld      ($F23B), a          ; DOS default: $F23B = 0 (no printer echo)
                 ld      ($F237), a          ; DOS default: $F237 = 0 (logical console column;
                                             ;   seeded before any output so TAB expansion starts
@@ -504,8 +493,6 @@ dos_handoff_keep:
                 ld      ($F23B), a
                 pop     hl                  ; recover host values
                 ld      ($F30D), hl
-                pop     af                  ; recover host $F338
-                ld      ($F338), a          ; restore the dual-purpose stub for BASIC
                 ret                         ; the disk did not boot: the mark as it
                                             ; was before (disk/kernel-date.asm)
 
@@ -644,18 +631,62 @@ dnb:
 dnb_ok:
                 or      a                   ; Cy = 0
                 ret
-bb_gtime:
-                ld      hl, 0               ; no clock: 00:00:00.00 (gtime_body's zeros)
-; --- gtime_body - the $55DB GTIME canonical entry (M22a) -------------------------
-; A := B := C := D := E := 0: the oracle's constant 00:00:00 (clockless-MSX1 default), deliberately
-; not fed by STIME's stored value (spec §5.1 r3).
+; gtime_body -- BDOS $2C GTIME: BC = HL = hour and minute, D = second, E = 0, A = 0. Without a clock chip
+; 00:00:00 (R-BS-TIME).
+; Evidence: evidence/AE_xclkdos_msx2.out.
 gtime_body:
-                xor     a
-                ld      b, a
-                ld      c, a
-                ld      d, a
+                ld      c, CLK_HOUR
+                call    clk_get
+                ld      b, h
+                ld      c, l
                 ld      e, a
                 ret
+; clk_get -- H, L, D := the clock chip's three numbers at register C and below: year - 1980, month, day from
+; CLK_YEAR; hour, minute, second from CLK_HOUR. 0, 0, 0 without a chip. The clock stands still meanwhile, as on the
+; references, so no digit moves between two reads. Out: A = 0; trashes BC.
+clk_get:
+                ld      hl, 0
+                ld      d, l
+                ld      a, (CLK_FOUND)
+                or      a
+                ret     z
+                xor     a
+                call    clk_mode
+                call    clk_rd2
+                ld      h, a
+                call    clk_rd2
+                ld      l, a
+                call    clk_rd2
+                ld      d, a
+clk_run:                                    ; the clock runs again, its time in view; A = 0
+                ld      a, 8
+                call    clk_mode
+                xor     a
+                ret
+; clk_find -- CLK_FOUND := $FF when the clock chip answers, 0 when not: a register of its free RAM (block 2) keeps
+; what is written to it. The register gets its own value back.
+; CLEAN-ROOM: the chip's published register map (MSX2 Technical Handbook, clock-IC) and the flag cell's value on five
+; disk ROMs, read as RAM.
+clk_find:
+                ld      a, $0A
+                call    clk_mode            ; block 2
+                xor     a
+                out     (CLK_REG), a
+                in      a, (CLK_DATA)
+                ld      b, a
+                cpl
+                out     (CLK_DATA), a
+                in      a, (CLK_DATA)
+                xor     b
+                and     $0F                 ; $0F: all four bits turned over
+                ld      c, a
+                ld      a, b
+                out     (CLK_DATA), a
+                ld      a, c
+                add     a, $F1
+                sbc     a, a
+                ld      (CLK_FOUND), a
+                jr      clk_run
 ; spc_a -- A := the mounted drive's sectors per cluster: its DPB's cluster mask (+6) + 1, where the CF-3300 keeps
 ; it (no cell of its own). Keeps BC, DE, HL; trashes F.
 spc_a:

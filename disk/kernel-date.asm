@@ -153,6 +153,25 @@ k402d_body:
                 pop     af
                 or      a
                 ret
+; sdate_body -- BDOS $2B SDATE: HL = year, D = month, E = day; out: A = 0 set / $FF not a date. A date goes to
+; DATE_DAYS and to the clock chip, whose day of the week stays as it is, as on the references.
+; $F306 is left as the dispatcher set it: A is the result, mirrored into L.
+; Evidence: evidence/AE_xclkdos_msx2.out.
+sdate_body:
+                push    hl
+                push    de
+                call    sd_days
+                pop     de
+                pop     hl
+                or      a
+                ret     nz
+                ld      a, l
+                sub     low 1980
+                ld      h, a                ; H = year - 1980
+                ld      l, d
+                ld      d, e
+                ld      c, CLK_YEAR
+                jp      clk_put             ; A = 0
                 ds      $553C - $, $00      ; pad to the _GDATE entry
 ; --- MSX-DOS-1 kernel _GDATE entry: $553C ($4000 + $153C) ---
 ; The kernel BDOS dispatcher routes _GDATE ($2A) here after paging in the disk ROM via the $F368 hook;
@@ -232,6 +251,11 @@ dl_here:
                 pop     bc
                 pop     af
                 ret
+dxw_bad:
+                pop     af
+                ld      a, 2
+                scf
+                ret
                 ds      $55DB - $, $00  ; pad to the $55DB GTIME entry
 k_55DB:
                 jp      gtime_body      ; BDOS $2C GTIME entry
@@ -251,8 +275,8 @@ k_55E6:                                     ; BDOS $2D STIME entry
 ; stime_body -- BDOS $2D STIME ($55E6's body, and bdos_tab's row for $F37D): H hour,
 ; L minute, D second, E hundredths. Refuses hour 24, minute 60, second 60 and hundredths 100
 ; with A $FF, as the VG-8020 + NMS 1200 and the CF-3300 (disk/docs/bdos/STIME.md, Errors), and
-; takes 23:59:59. An MSX1 keeps no clock: nothing is stored (GTIME still reads 0,
-; R-BS-TIME).
+; takes 23:59:59. The time goes to the clock chip; without one nothing is stored (GTIME still
+; reads 0, R-BS-TIME).
 ; Out: A = 0 / $FF; BC = HL as before.
 stime_body:
                 ld      a, 23
@@ -268,13 +292,10 @@ stime_body:
 ; Evidence: evidence/XT_stock.out.
 st_res:
                 sbc     a, a                ; A = $FF refused / 0 taken
+                ld      c, CLK_HOUR
+                call    z, clk_put          ; A = 0
                 ld      b, h
                 ld      c, l
-                ret
-dxw_bad:
-                pop     af
-                ld      a, 2
-                scf
                 ret
                 ds      $55FF - $, $00  ; pad to the $55FF VERIFY entry
 k_55FF:                                     ; BDOS $2E VERIFY entry

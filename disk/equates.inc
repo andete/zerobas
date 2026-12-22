@@ -206,6 +206,15 @@ H_DGET          equ     $FE80   ; MS-BASIC: GET / PUT's record I/O, the block at
 F37D_DOOR       equ     $F331   ; the $F37D target, a 5-byte CALLF door -- the CF-3300's place (5 B)
 HOLD_F          equ     $F336   ; the console's held key: $FF while one is held, else 0 -- the CF-3300's place (1 B)
 HOLD_K          equ     $F337   ; the held key (CONST, or console output, took it from the BIOS buffer) (1 B)
+CLK_FOUND       equ     $F338   ; $FF: the clock chip is there, 0: not (1 B). The references' cell and values;
+                                ; COMMAND.COM reads it: 0 asks the date at its start.
+                                ; Evidence: evidence/AE_xclkflag_ref.out.
+; The clock chip (RP5C01, MSX2 Technical Handbook): its register number and its data; the highest register of the date
+; and of the time in block 0, two digits a number.
+CLK_REG         equ     $B4     ; NOT-A-CELL: an I/O port
+CLK_DATA        equ     $B5     ; NOT-A-CELL: an I/O port
+CLK_YEAR        equ     12      ; NOT-A-CELL: year 12 / 11, month 10 / 9, day 8 / 7
+CLK_HOUR        equ     5       ; NOT-A-CELL: hour 5 / 4, minute 3 / 2, second 1 / 0
 DSK_CURDRV      equ     $F33F   ; the logical drive the one physical drive holds now -- 0 A:, 1 B: (1 B)
                                 ; the CF-3300's own current-drive cell -- 00 -> 01 -> 00
                                 ; with its A: / B: prompts

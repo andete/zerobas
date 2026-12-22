@@ -1,4 +1,4 @@
-- [ ] **D-DISKCLOCK — The disk ROM does not use the MSX2 clock chip**
+- [x] **D-DISKCLOCK — The disk ROM does not use the MSX2 clock chip**
       🎚️ TIER 3 — filed 2026-12-22, seen while testing the BLT disk calls.
       🤖 **AUTONOMOUS** — Joost 2026-12-22 chose the full chip test, in the one shared disk ROM; the room (about 125 B) is to be found first.
       On our MSX2 and MSX2+ machines the disk ROM asks the date at start-up, and GDATE and GTIME do not follow the clock. The three
@@ -27,7 +27,8 @@
           chip's two digits + 1980. GTIME: BC = HL = hour, minute, D = second, E = 0.
         - SDATE writes year, month and day, STIME hour, minute and second; the chip's weekday is left alone. A refused call writes nothing.
         - A written file's date and time words (FCB +20, +22) are the chip's, the time in steps of 2 seconds.
-        - $F338 is $FF when the chip is found, 0 when not, on all five disk ROMs, with a chip added to the MSX1 ones or taken out.
+        - $F338 is $FF when the chip is found, on all five disk ROMs; 0 when not, on the two MSX1 ones. The MSX2 machines never reach
+          their disk ROM with the chip taken out ([`AE_xclkflag_ref.out`](../../evidence/AE_xclkflag_ref.out)).
       📐 DESIGN (synergy first; sizes counted by hand, not built):
         - One reader and one writer for three two-digit values in neighbouring registers (C = the highest one; H, L, D): year / month /
           day from register 12, hour / minute / second from 5. About 52 B and 45 B.
@@ -41,5 +42,8 @@
           twice first, then the small pads.
         - Differs by choice: a date the chip should not hold (month 0, February 30) is refused and the last good one kept; the
           references pass it on.
-      ⚠️ The probe reads nothing on our MSX2 machines: H.STKE comes before H.RUNC there, where $F37D is laid. The check for ours needs a
-        frame of its own (MSX-DOS, or zerobas with a clock chip added, as xdiskclock_run does).
+      ✅ BUILT 2026-12-22, in the one disk ROM, nothing given up. Room: the page-1 switch existed four times and is now one resident copy
+        (with other shared code, 96 B freed), the inter-slot frame size four times, now one routine. Without a chip the shared reader
+        answers 0, 0, 0: GTIME gives its zeros and the date check refuses month 0, so nothing else asks whether there is a chip.
+        `make clock-acceptance`: every call and the file stamp as the three references; without a chip as before. MSX-DOS 1.03 and
+        zerobas-dos start at `A>` on a machine with a clock, `DATE` shows the day, as on the NMS 8250.

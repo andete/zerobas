@@ -594,6 +594,20 @@ fgr_bad:
 fgr_fail:
                 ld      a, 12               ; no media ID: DSKIO's "other error" (69)
                 jp      dc_fail
+; clk_wr2 -- the number A as two digits: the high one to the clock chip's register C, the low one below it; C - 2.
+; Trashes A, B.
+clk_wr2:
+                ld      b, -1
+cw_ten:
+                inc     b
+                sub     10
+                jr      nc, cw_ten
+                add     a, 10
+                push    af
+                ld      a, b
+                call    clk_wr1
+                pop     af
+                jp      clk_wr1
                 ds      $4558 - $, $00      ; anchor the canonical address
                 ret                         ; $4558: a COMMAND.COM-load kernel entry, no body: returns at once
 ; fmt_key / fmt_echo -- FORMAT's key read / echo.

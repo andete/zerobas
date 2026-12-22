@@ -647,6 +647,9 @@ boot_date:
                 call    auto_find           ; CF = 0: found
                 ret     nc
 bd_ask_date:                                ; an empty drive enters here (no AUTOEXEC.BAS to look for)
+                ld      a, (CLK_FOUND)
+                or      a
+                ret     nz                  ; the clock has the date
                 ; Asked in the host's start-up screen (the one main ROM $7D2F's routine
                 ; left, cleared), with no mode or width of our own. The VG-8020 + NMS 1200
                 ; asks at WIDTH 37; the National CF-2000 + NMS 1200 asks in SCREEN 1 and never

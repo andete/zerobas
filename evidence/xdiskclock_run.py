@@ -80,4 +80,5 @@ def main():
             print("  " + next((ln for ln in lines if ln[:2] not in ("W4", "W5", "R5")), "no screen")[:400])
 
 
-main()
+if __name__ == "__main__":
+    main()

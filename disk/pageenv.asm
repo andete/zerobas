@@ -168,6 +168,18 @@ dbuf_hold:
                 ld      (DBUF_HELD), a
                 or      a
                 ret
+; clk_rd2 -- A := the two-digit number whose high digit is the clock chip's register C, C - 2. Trashes B.
+clk_rd2:
+                call    clk_rd1
+                ld      b, a
+                add     a, a
+                add     a, a
+                add     a, b
+                add     a, a
+                ld      b, a                ; the high digit x 10
+                call    clk_rd1
+                add     a, b
+                ret
                 ds      $41EF - $, $00      ; pad
 k_41EF:                                     ; $41EF: BDOS $0C CPMVER canonical entry
 ; cpmver_body -- BDOS $0C CPMVER. Entered only by `jp` from the BDOS dispatch.

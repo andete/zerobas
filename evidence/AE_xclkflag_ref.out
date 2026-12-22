@@ -1,0 +1,12 @@
+# command: python3 evidence/xclkflag_run.py
+# machine, the clock chip, $F338 at 25 s, whether the date is asked, the values written to $F338 (second:value)
+Philips_NMS_8250                 as it is  FF  no   0.7:00 0.7:FF 5.5:00 8.1:FF
+Philips_NMS_8250                 -RTC      FF  no   0.7:00 0.7:FF
+Sony_HB-F900                     as it is  FF  no   0.4:00 0.4:FF 4.7:00 5.3:FF
+Sony_HB-F900                     -RTC      FF  no   0.4:00 0.4:FF
+Panasonic_FS-A1WSX               as it is  FF  no   0.4:FF 0.4:00 6.2:00 9.0:FF
+Panasonic_FS-A1WSX               -RTC      00  no   0.4:FF 0.4:00
+National_CF-3300                 as it is  00  yes  0.4:00 0.4:FF 3.8:00
+National_CF-3300                 +RTC      FF  no   0.4:00 0.4:FF 3.8:00 7.2:FF
+Philips_VG_8020 + Sony_HBD-F1    as it is  00  yes  0.4:FF 0.4:00 7.5:00
+Philips_VG_8020 + Sony_HBD-F1    +RTC      FF  no   0.4:FF 0.4:00 7.5:00 9.5:FF

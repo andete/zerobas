@@ -591,12 +591,8 @@ chd_top:
                 push    iy
                 pop     de
                 add     ix,de
-                ld      e,6                 ; the frame: 3 words (D = 0: IY < 256)
-                ld      a,(HOOK_SLOT)
-                rla                         ; CF = this ROM's slot is expanded
-                jr      nc,cht_n
-                ld      e,14                ; 7 words
-cht_n:
+                call    cf_frame
+                ld      e,a                 ; the frame (D = 0: IY < 256)
                 add     ix,de
                 pop     de
                 pop     af

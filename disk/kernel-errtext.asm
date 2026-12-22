@@ -503,12 +503,10 @@ mpd_div:
                 push    hl
                 push    de
                 ld      (BSV_DRV),a
-                ld      hl,8+6+6+1          ; the handler's entry SP, the inter-slot frame, slots 0..2, high byte
-                ld      a,(HOOK_SLOT)
-                rla
-                jr      nc,mdv_n
-                ld      l,8+14+6+1          ; the frame of an expanded slot
-mdv_n:
+                call    cf_frame
+                add     a,8+6+1             ; the handler's entry SP, the inter-slot frame, slots 0..2, high byte
+                ld      l,a
+                ld      h,0
                 add     hl,sp
                 ld      a,(hl)
                 cp      HO_BSAVE_RET >> 8   ; BLOAD's word has the same high byte
@@ -532,26 +530,34 @@ mdv_out:
                 pop     de
                 pop     hl
                 ret
+; cf_frame -- A := the bytes CALLF leaves on the stack under a hook's handler: 3 words, 7 when this ROM's slot is
+; expanded. Only A and F change.
+cf_frame:
+                ld      a,(HOOK_SLOT)
+                rla                         ; Cy = expanded
+                sbc     a,a
+                and     8
+                add     a,6
+                ret
                 ds      $75A5 - $, $00
                 ret                     ; $75A5: a kernel entry with no body: returns at once
 
-; fcb_mark_written -- what a WRITE does to the FCB at IX, as the CF-3300: +20..21 := the date 0821h, +22..23 := time 0,
-; and +24's 40h cleared. Trashes A, BC, DE, HL
+; fcb_mark_written -- what a WRITE does to the FCB at IX: +20..21 := the date (0821h on a CF-3300 as it
+; starts), +22..23 := the time (0 without a clock), and +24's 40h cleared. Trashes A, BC, DE, HL
 fcb_mark_written:
-                call    date_fat_word       ; DE = the DOS date
+                call    stamp_now
                 ld      (ix+20), e
                 ld      (ix+21), d
-                xor     a
-                ld      (ix+22), a
-                ld      (ix+23), a
+                ld      (ix+22), l
+                ld      (ix+23), h
                 res     6, (ix+24)
                 ret
 
 ; fmake_fcb_fill -- FMAKE's FCB fields as the CF-3300 fills them: +20..21 the date 0821h, +24 40h, +25 the
-; entry's index in the root directory; time +22..23 stays 0. in: IX = the FCB, FWR_DIRSEC/FWR_DIROFF from
+; entry's index in the root directory. in: IX = the FCB, FWR_DIRSEC/FWR_DIROFF from
 ; fat_dir_create.
 fmake_fcb_fill:
-                call    fcb_mark_written    ; +20..21 the DOS date, +22..23 0
+                call    fcb_mark_written    ; +20..23 the date and time
                 ld      (ix+24), $40
                 call    dir_index_fwr
                 ld      (DIR_LAST), a       ; the new entry is where the search stopped (DLOC step 6)
@@ -940,6 +946,14 @@ mt_chain:
                 pop     hl
                 pop     af
                 jp      TIMI_SAVE
+; clk_rd1 -- A := the clock chip's register C (four bits), C - 1. B kept.
+clk_rd1:
+                ld      a, c
+                dec     c
+                out     (CLK_REG), a
+                in      a, (CLK_DATA)
+                and     $0F
+                ret
                 ds      $77B8 - $, $00
                 ret                     ; $77B8: a kernel entry with no body: returns at once
 ; --- the RANDOM record engine's chain walk (own code) ---

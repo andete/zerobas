@@ -34,7 +34,7 @@ names the other component's BUFFER this address falls within. That
 second one is the question a per-component map cannot answer.
 
 * **basic** — 32 declared addresses in this project's own workspace `$E000..$F37F` (31 with a machine-readable width), plus **470** in the MSX standard work area at or above `$F380`.
-* **disk** — 118 declared addresses in this project's own workspace `$E000..$F37F` (113 with a machine-readable width), plus **98** in the MSX standard work area at or above `$F380`.
+* **disk** — 119 declared addresses in this project's own workspace `$E000..$F37F` (114 with a machine-readable width), plus **98** in the MSX standard work area at or above `$F380`.
 
 ## This project's own workspace (`$E000..$F37F`)
 
@@ -174,6 +174,7 @@ second one is the question a per-component map cannot answer.
 | `$F331` | 5 B | `disk` | `F37D_DOOR` | the $F37D target, a 5-byte CALLF door -- the CF-3300's place (5 B) |  |
 | `$F336` | 1 B | `disk` | `HOLD_F` | the console's held key: $FF while one is held, else 0 -- the CF-3300's place (1 B) |  |
 | `$F337` | 1 B | `disk` | `HOLD_K` | the held key (CONST, or console output, took it from the BIOS buffer) (1 B) |  |
+| `$F338` | 1 B | `disk` | `CLK_FOUND` | $FF: the clock chip is there, 0: not (1 B). The references' cell and values; |  |
 | `$F33B` | 2 B | `disk` | `DATE_DAYS` | the DOS date: a day count since 1980-01-01, where the CF-3300 keeps it (1461 = 1984-01-01 from boot) (2 B) |  |
 | `$F33D` | 2 B | `disk` | `BASENT_REQ` | 'B','A' while BASENT restarts BASIC from MSX-DOS, 'B','D' from a boot loader's fallback: disk INIT then keeps the DOS date and skips the DOS boot; 'B… |  |
 | `$F33F` | 1 B | `disk` | `DSK_CURDRV` | the logical drive the one physical drive holds now -- 0 A:, 1 B: (1 B) |  |

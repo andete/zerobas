@@ -1626,6 +1626,11 @@ msx2stage-acceptance: machines
 	python3 probes/bios/msx2stage_acceptance.py --selftest
 	python3 probes/bios/msx2stage_acceptance.py $(if $(ONLY),--only '$(ONLY)',)
 
+# clock-acceptance (D-DISKCLOCK): the disk ROM's date and time calls, file stamps and start-up question with and without a clock
+# chip, on zerobas's machines, against the MSX2 references' recorded answers (evidence/AE_xclkdos_msx2.out); a few seconds.
+clock-acceptance: machines
+	python3 probes/bios/clock_acceptance.py
+
 ctllim-acceptance: machines
 	python3 probes/basic/basic_probe_ctllim.py --gate \
 	        --zb-machine $(MACHINE_DISK) $(if $(ONLY),--only '$(ONLY)',)

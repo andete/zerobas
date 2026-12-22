@@ -1307,6 +1307,7 @@ evidence/AE_xclk2_msx2_decoded.out	e9709d0b13e7	probes/bios/biosl_run.py	probes/
 evidence/AE_xclk_msx2.out	75abcffde4cb	xclk_decode.py			inferred	cite:docs/msx2/sub/REDCLK.md
 evidence/AE_xclkboot_msx2.out	c6f8c05d8b16	evidence/xclkboot_run.py	Philips_NMS_8250 Sony_HB-F900 Panasonic_FS-A1WSX zerobas_CBIOS_MSX2_EU_DISK zerobas_CBIOS_MSX2_JP_DISK zerobas_CBIOS_MSX2+_JP_DISK	Philips_NMS_8250,Sony_HB-F900,Panasonic_FS-A1WSX,zerobas_CBIOS_MSX2_EU_DISK,zerobas_CBIOS_MSX2_JP_DISK,zerobas_CBIOS_MSX2+_JP_DISK	stated	file
 evidence/AE_xclkdos_msx2.out	b6ca85663d67	probes/bios/biosl_run.py	probes/bios/spec/xclkdos.asm --row msx2all | python3 evidence/xclkdos_decode.py		stated	file
+evidence/AE_xclkflag_ref.out		evidence/xclkflag_run.py			stated	file
 evidence/AE_xclrspr_msx2.out	788ff007c04a	probes/bios/biosl_run.py	probes/bios/spec/xclrspr.asm --row msx2all	Philips_NMS_8250,zerobas_CBIOS_MSX2_EU_DISK,Sony_HB-F900,zerobas_CBIOS_MSX2_JP_DISK,Panasonic_FS-A1WSX,zerobas_CBIOS_MSX2+_JP_DISK	stated	file
 evidence/AE_xclrspr_msx2_decoded.out	788ff007c04a	probes/bios/biosl_run.py	probes/bios/spec/xclrspr.asm --row msx2all	Philips_NMS_8250,zerobas_CBIOS_MSX2_EU_DISK,Sony_HB-F900,zerobas_CBIOS_MSX2_JP_DISK,Panasonic_FS-A1WSX,zerobas_CBIOS_MSX2+_JP_DISK	stated	file
 evidence/AE_xclrtxt_msx2.out	6b49d2a05b0d	probes/bios/biosl_run.py	probes/bios/spec/xclrtxt.asm --row msx2all	Philips_NMS_8250,zerobas_CBIOS_MSX2_EU_DISK,Sony_HB-F900,zerobas_CBIOS_MSX2_JP_DISK,Panasonic_FS-A1WSX,zerobas_CBIOS_MSX2+_JP_DISK	stated	file
@@ -5041,6 +5042,7 @@ evidence/xclk2_decode.py	e9709d0b13e7				n/a
 evidence/xclk_decode.py	75abcffde4cb				n/a	
 evidence/xclkboot_run.py	c6f8c05d8b16				n/a	
 evidence/xclkdos_decode.py	b6ca85663d67				n/a	
+evidence/xclkflag_run.py					n/a	
 evidence/xclrspr_decode.py	788ff007c04a				n/a	
 evidence/xclrtxt_decode.py	6b49d2a05b0d				n/a	
 evidence/xdfmt3_first.asm	0f1de6086048				n/a	

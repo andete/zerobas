@@ -9,4 +9,4 @@
         NMS 8250, FS-A1WSX and zerobas, and 0 on C-BIOS
         ([`AE_xhrunctxt.out`](../../evidence/AE_xhrunctxt.out)). All three C-BIOS machines then show "No cartridge found.", without a disk
         and with one that does not start: `make nobasicstart-acceptance`, red with the old ROM.
-      ➡️ The disk ROM does not use the clock chip: [D-DISKCLOCK](../open/D-DISKCLOCK.md).
+      ➡️ The disk ROM does not use the clock chip: [D-DISKCLOCK](D-DISKCLOCK.md).
