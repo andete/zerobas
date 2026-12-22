@@ -1,4 +1,4 @@
-- [ ] **D-CSNGOVERUSR — `USR(CSNG(9.999995D62))` runs USR before error 6 here; the VG-8020 never reaches it**
+- [x] **D-CSNGOVERUSR — `USR(CSNG(9.999995D62))` runs USR before error 6 here; the VG-8020 never reaches it**
       🎚️ TIER 6 — the error is the same (6) and `R=CSNG(x)` assigns nothing on both; only an enclosing USR routine
       sees a call it should not (a double zero).
       🤖 **AUTONOMOUS** — measured by [`kconv.py`](../../probes/basic/spec/kconv.py) group CD ->

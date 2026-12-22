@@ -11,7 +11,7 @@ SPDX-License-Identifier: BSD-2-Clause
 > every recorded output is read by one. Goldfish pass 1 (2026-11-24) acted on ([the keyword plan](spec-plan.md)).
 >
 > **Status (2026-11-24):** level 3 — happy path ✓ · reasonable time ✓ · common
-> errors ✓ · RAM usage not yet proven · every error ✗ (`CSNG("A"` is error 13 here, 2 there). Three differences, found by the spec probe (below).
+> errors ✓ · RAM usage not yet proven · every error ✗ (`CSNG("A"` is error 13 here, 2 there). Two differences, found by the spec probe (below).
 > Speed is deliberately left out of these docs until on-par speed is
 > established for every keyword.
 
@@ -126,7 +126,7 @@ reference's cases: “the 7th digit and beyond dropped (truncation)” is FALSE 
 | rule | cases | reference | zerobas |
 |---|---|---|---|
 | **R-CSNG-ROUND** The result is a SINGLE. An integer gives its exact value; a single is returned unchanged; a double's 14 digits are cut to 6 and the magnitude rounded half up on the 7th digit (1.2345649999999 -> 1.23456, 1.234565 -> 1.23457, -1.234565 -> -1.23457, .49999999999999 -> .5), a carry moving into the exponent (9.999995 -> 10, 999999.5 -> 1000000). | 103 | ✓ | ✓ |
-| **R-CSNG-OVER** A double that rounds past the largest exponent -- 9.999995D62, 9.9999999999999D62 and their negatives -- is error 6 (Overflow), from `R=CSNG(x)` and from `USR(CSNG(x))` alike: USR is not reached (its type cell stays 255). | 4 | ✓ | ✗ 4: KCV CD CSNG 9.999995D62, KCV CD CSNG -9.999995D62, KCV CD CSNG 9.9999999999999D62, KCV FY 21 |
+| **R-CSNG-OVER** A double that rounds past the largest exponent -- 9.999995D62, 9.9999999999999D62 and their negatives -- is error 6 (Overflow), from `R=CSNG(x)` and from `USR(CSNG(x))` alike: USR is not reached (its type cell stays 255). | 4 | ✓ | ✓ |
 | **R-CSNG-LET** Storing a double in a single variable rounds it the same way: `Z!=1.2345649999999#` is 1.23456, `Z!=1.234565#` 1.23457, `Z!=-1.234565#` -1.23457, `Z!=9.9999949999999D62` 9.99999E+62; `Z!=9.999995D62` is error 6 and Z! keeps the value it had. | 5 | ✓ | ✓ |
 | **R-CSNG-USE** CSNG(1/3) is the single .333333; in arithmetic it counts with its 6 digits: CSNG(1/3)*3 and CSNG(1/3)*3! are .999999 -- a DOUBLE, even the product of two singles (the operators' region states why). | 3 | ✓ | ✓ |
 
@@ -153,7 +153,6 @@ reference's cases: “the 7th digit and beyond dropped (truncation)” is FALSE 
 ## Differences from the reference
 
 - **`CSNG("A"` (no `)`) and `CSNG("A",2)` are error 13 here, error 2 on the VG-8020** (rule R-CSNG-ORDER, KCV FX 33, 34) -- [D-ARGTYPEORDER](../../todo/open/D-ARGTYPEORDER.md). The reference requires the `)` before it refuses the string.
-- **`CSNG` of a double that rounds past the largest exponent runs an enclosing `USR` routine before its `Overflow` here** ([D-CSNGOVERUSR](../../todo/open/D-CSNGOVERUSR.md)): `Q=USR(CSNG(9.999995D62))` is error 6 on both machines, but zerobas calls the routine first (with a double zero); the reference raises the error inside CSNG (rule R-CSNG-OVER, KCV CD CSNG 9.999995D62, -9.999995D62, 9.9999999999999D62, KCV FY 21). `R=CSNG(x)` is the same on both.
 - **A POKEd zero single** ([D-CONVZERO](../../todo/open/D-CONVZERO.md)): `CSNG` of a single whose exponent byte is 0 or `&H80` with digit bytes left in it returns it unchanged on the reference and a clean zero here -- of type DOUBLE for 80 10 00 00 (rule R-CSNG-ODD, KCV FX 48, 49; a double such as that, KCV FY 6, 7). Only a POKE makes such a single.
 
 The one rung not yet proven is **RAM usage**: `CSNG` uses the same amount of
@@ -171,7 +170,7 @@ cells while doing it. Nothing a program can observe through `FRE` differs.
 - [A] Which work-area cells the call writes (the RAM-usage rung).
 - [A] Non-canonical bytes other than the two measured singles: a double, non-BCD digit nibbles.
 - [A] DAC's bytes beyond the result's own (an integer result leaves other bytes in DAC+0/+1: the reference the argument's, zerobas zeros) are not evidence -- a USR routine reading them is outside the contract.
-- [A] A non-canonical result USED (`+1`, a comparison, `STR$`), and the late Overflow of D-CSNGOVERUSR in other enclosing forms (`PRINT`, `+0`, `ABS(...)`).
+- [A] A non-canonical result USED (`+1`, a comparison, `STR$`), and the Overflow of a double that rounds past the largest exponent in other enclosing forms (`PRINT`, `+0`, `ABS(...)`).
 - [A] Nesting depth, and the type of mixed-type arithmetic (the operators' region).
 
 ## What we found, and how

@@ -174,7 +174,7 @@ cells while doing it. Nothing a program can observe through `FRE` differs.
 - [A] Which work-area cells the call writes (the RAM-usage rung).
 - [A] Non-canonical bytes other than the two measured singles: a double, non-BCD digit nibbles.
 - [A] DAC's bytes beyond the result's own (an integer result leaves other bytes in DAC+0/+1: the reference the argument's, zerobas zeros) are not evidence -- a USR routine reading them is outside the contract.
-- [A] A non-canonical result USED (`+1`, a comparison, `STR$`), and the late Overflow of D-CSNGOVERUSR in other enclosing forms (`PRINT`, `+0`, `ABS(...)`).
+- [A] A non-canonical result USED (`+1`, a comparison, `STR$`), and the Overflow of a double that rounds past the largest exponent in other enclosing forms (`PRINT`, `+0`, `ABS(...)`).
 - [A] Nesting depth, and the type of mixed-type arithmetic (the operators' region).
 
 ## What we found, and how

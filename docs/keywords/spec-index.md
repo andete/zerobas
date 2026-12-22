@@ -41,7 +41,7 @@ Every keyword page, the region the spec loop takes it in, and how far its page h
 | `ATN` | [maths](../concepts/numbers.md) | RAM record | VG-8020 | [DRAFT 1](ATN.md) | 7 | — |
 | `RND` | [maths](../concepts/numbers.md) | RAM record | VG-8020 | [DRAFT 1](RND.md) | 9 | D-RNDZERO, D-ARGTYPEORDER, D-RNDNEGZERO |
 | `CINT` | [conversion](../concepts/numbers.md) | RAM record | VG-8020 | [DRAFT 1](CINT.md) | 8 | D-ARGTYPEORDER |
-| `CSNG` | [conversion](../concepts/numbers.md) | RAM record | VG-8020 | [DRAFT 1](CSNG.md) | 8 | D-ARGTYPEORDER, D-CSNGOVERUSR, D-CONVZERO |
+| `CSNG` | [conversion](../concepts/numbers.md) | RAM record | VG-8020 | [DRAFT 1](CSNG.md) | 8 | D-ARGTYPEORDER, D-CONVZERO |
 | `CDBL` | [conversion](../concepts/numbers.md) | RAM record | VG-8020 | [DRAFT 1](CDBL.md) | 8 | D-ARGTYPEORDER, D-CONVZERO |
 | `MKI$` | [conversion](../concepts/numbers.md) | RAM record | CF-3300 | [DRAFT 1](MKI$.md) | 6 | D-MKNOPAREN, D-DISKFNTYPE |
 | `MKS$` | [conversion](../concepts/numbers.md) | RAM record | CF-3300 | [DRAFT 1](MKS$.md) | 6 | D-MKNOPAREN, D-DISKFNTYPE |

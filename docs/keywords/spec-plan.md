@@ -355,7 +355,7 @@ at DRAFT 1; every rule holds on the VG-8020 and every recorded output is read. M
 and checks the range AFTER (32767.9 is 32767, 32768 Overflow); CSNG rounds a double half up on the 7th digit by
 magnitude, a carry reaching the exponent -- so `CSNG(9.999995D62)` is Overflow (the page had said CSNG has no range
 error: refuted); CDBL appends 8 zero digits to a single's 6. zerobas agrees on every value; its differences are
-D-ARGTYPEORDER (all three), [D-CSNGOVERUSR](../../todo/open/D-CSNGOVERUSR.md) and
+D-ARGTYPEORDER (all three), [D-CSNGOVERUSR](../../todo/done/D-CSNGOVERUSR.md) and
 [D-CONVZERO](../../todo/open/D-CONVZERO.md) (both TIER 6). Next in the region: MKI$ / MKS$ / MKD$ and CVI / CVS /
 CVD (string results: a STR_DIGEST record).
 
