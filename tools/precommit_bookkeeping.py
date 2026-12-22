@@ -71,9 +71,8 @@ def main():
         if regen:
             subprocess.run(["git", "add", "--", *regen], cwd=ROOT)
             print("precommit_bookkeeping: rebuilt and staged " + ", ".join(regen))
-    # a unit that temporarily rewrites a tracked source to test itself (run_gates.MUTATORS) runs alone, first:
-    # switch-build-check swaps basic/sysvars.inc, and ram-map-check reading it mid-swap failed about one commit
-    # in three (a missing HORNER_PTR, or one selftest arm). run_gates already serialises the same list.
+    # a unit that temporarily rewrites a tracked source to test itself (run_gates.MUTATORS) runs alone, first, so
+    # no other unit reads the source mid-swap. run_gates serialises the same list.
     import run_gates
     serial = [u for u in UNITS if u in run_gates.MUTATORS]
     res = [run(u, ["make", "-s", u]) for u in serial]

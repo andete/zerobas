@@ -37,23 +37,25 @@ WHAT THIS ASKS, AND WHAT IT DELIBERATELY DOES NOT
   * One switch at a time. Combinations are 2^6 and the failure this exists to
     catch is per-switch.
 
-⚠️ IT MUTATES `basic/switches.inc` AND RESTORES IT. The swap is an ASSERTED
-string replacement (a restore that silently no-ops leaves the tree scaffolded
-and every later reading is a lie), the restore runs in a `finally`, and the
-final byte-identity check is an assert, not a hope. It writes only into
-`build/switchcheck/`, so the shipping artefacts in `build/` are never touched
-and no `rm -rf build` is needed.
+THE SWITCHES ARE FLIPPED IN A COPY. The sources pasmo reads (COPIED) are copied to a temporary folder and assembled
+there; the ROMs and symbol tables go to `build/switchcheck/`. The tree itself is only read: a `make` running at the
+same time (the commit hook runs this check while suites run) must never assemble a flipped switch into `build/`.
 """
 from __future__ import annotations
 
 import os
 import pathlib
 import re
+import shutil
 import subprocess
 import sys
+import tempfile
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-SYSVARS = ROOT / "basic/switches.inc"
+sys.path.insert(0, str(ROOT / "probes" / "lib"))
+import probe_tmp  # noqa: E402,F401  (puts temporary folders under the project's own root)
+WORK = ROOT                               # main() sets it to the temporary copy
+COPIED = ("basic", "sub", "cbios/src", "cbios/derived")
 OUT = ROOT / "build/switchcheck"
 PASMO = "pasmo"
 
@@ -77,8 +79,8 @@ SWITCHES = {
     "CLEARPOOL": ("basic", "sub"),
 }
 
-SRC = {"basic": (ROOT / "cbios/src/main_msx1_eu_basic.asm", ["-I", "cbios/src", "-I", "cbios/derived/asm"]),
-       "sub": (ROOT / "sub/sub.asm", ["-I", "sub"])}
+SRC = {"basic": ("cbios/src/main_msx1_eu_basic.asm", ["-I", "cbios/src", "-I", "cbios/derived/asm"]),
+       "sub": ("sub/sub.asm", ["-I", "sub"])}
 
 # 🔴 ASSEMBLING IS THE EASY HALF. The failure CLEARPOOL was filed for is an
 # off-by-one that BUILDS: `fperr_to_err` is a DENSE table whose next free index
@@ -153,7 +155,7 @@ def postcheck(name: str, tag: str) -> tuple[bool, str]:
 
 
 def swap(name: str, frm: str, to: str) -> None:
-    s = SYSVARS.read_text()
+    s = (WORK / "basic/switches.inc").read_text()
     old = f"{name:<15} equ     {frm}"
     new = f"{name:<15} equ     {to}"
     if s.count(old) != 1:
@@ -161,7 +163,7 @@ def swap(name: str, frm: str, to: str) -> None:
             f"REFUSING: basic/switches.inc has {s.count(old)} copies of "
             f"{old!r} — the switch is not written the way this tool expects, "
             f"and a swap that matches nothing is a check that measures nothing")
-    SYSVARS.write_text(s.replace(old, new, 1))
+    (WORK / "basic/switches.inc").write_text(s.replace(old, new, 1))
 
 
 def assemble(tag: str, trees=("basic",)) -> tuple[int, str]:
@@ -173,7 +175,7 @@ def assemble(tag: str, trees=("basic",)) -> tuple[int, str]:
         r = subprocess.run(
             [PASMO, *extra, "--bin", str(src), str(OUT / f"{tag}-{tree}.rom"),
              str(OUT / f"{tag}-{tree}.sym")],
-            cwd=ROOT, capture_output=True, text=True)
+            cwd=WORK, capture_output=True, text=True)
         if r.returncode != 0:
             txt = (r.stdout + r.stderr).strip().splitlines()
             err = next((l for l in txt if "ERROR" in l.upper()),
@@ -183,55 +185,48 @@ def assemble(tag: str, trees=("basic",)) -> tuple[int, str]:
 
 
 def main() -> int:
+    global WORK
     if not scope_holds():
         return 2
-    orig = SYSVARS.read_text()
-    stat = SYSVARS.stat()          # see the mtime note in the `finally` below
+    with tempfile.TemporaryDirectory(prefix="switchcheck-") as td:
+        WORK = pathlib.Path(td)
+        for d in COPIED:
+            shutil.copytree(ROOT / d, WORK / d, ignore=shutil.ignore_patterns("*.md", "*.png", "bin", "__pycache__"))
+        return check()
+
+
+def check() -> int:
+    switches = WORK / "basic/switches.inc"
+    orig = switches.read_text()
     results = []
-    try:
-        rc, err = assemble("baseline", ("basic", "sub"))
-        if rc:
-            print(f"REFUSING: the UNMODIFIED tree does not assemble — "
-                  f"{err}\nNothing below would mean anything.")
+    rc, err = assemble("baseline", ("basic", "sub"))
+    if rc:
+        print(f"REFUSING: the UNMODIFIED tree does not assemble — "
+              f"{err}\nNothing below would mean anything.")
+        return 2
+    for nm in POSTCHECK:
+        ok, note = postcheck(nm, "baseline")
+        if not ok:
+            print(f"REFUSING: the UNMODIFIED tree fails {nm}'s postcheck — "
+                  f"{note}\nNothing below would mean anything.")
             return 2
-        for nm in POSTCHECK:
-            ok, note = postcheck(nm, "baseline")
+    print("baseline (all switches on): assembles"
+          + (f", postchecks OK ({len(POSTCHECK)})" if POSTCHECK else "") + "\n")
+    for name, trees in SWITCHES.items():
+        switches.write_text(orig)
+        swap(name, "1", "0")
+        rc, err = assemble(name, trees)
+        if rc == 0:
+            ok, note = postcheck(name, name)
             if not ok:
-                print(f"REFUSING: the UNMODIFIED tree fails {nm}'s postcheck — "
-                      f"{note}\nNothing below would mean anything.")
-                return 2
-        print("baseline (all switches on): assembles"
-              + (f", postchecks OK ({len(POSTCHECK)})" if POSTCHECK else "") + "\n")
-        for name, trees in SWITCHES.items():
-            SYSVARS.write_text(orig)
-            swap(name, "1", "0")
-            rc, err = assemble(name, trees)
-            if rc == 0:
-                ok, note = postcheck(name, name)
-                if not ok:
-                    rc, err = 1, note
-                elif note:
-                    err = note          # carried into the PASS line, see below
-            results.append((name, rc, err))
-            print(f"{'PASS' if rc == 0 else 'FAIL'}  {name} equ 0 "
-                  f"({'+'.join(trees)})"
-                  + (f"  [{err}]" if rc == 0 and err else "")
-                  + (f"\n        {err}" if rc else ""), flush=True)
-    finally:
-        SYSVARS.write_text(orig)
-        assert SYSVARS.read_text() == orig, "basic/switches.inc was not restored!"
-        # 🔴 AND PUT THE MTIME BACK, WHICH IS THE OPPOSITE OF THE KNIFE RULE AND
-        # DELIBERATELY SO. A knife must NEVER preserve mtime (make then rebuilds
-        # nothing and the next gate scores the previous knife's ROM). This is not
-        # a knife: the content is restored BYTE-IDENTICAL -- asserted one line up
-        # -- so there is nothing for make to rebuild, and leaving the mtime bumped
-        # makes `make -q build/zerobas-main-eu.rom` report the shipping ROM STALE.
-        # That is not cosmetic: probes/lib/latch_check.py's preflight REFUSES on a
-        # stale ROM ("APPARATUS FAILURE -- NOTHING WAS MEASURED"), so running this
-        # gate poisoned every emulator gate after it until someone rebuilt. Caught
-        # 2026-08-23 by `latch-check` going rc=2 in the battery immediately after
-        # this target's first green run.
-        os.utime(SYSVARS, (stat.st_atime, stat.st_mtime))
+                rc, err = 1, note
+            elif note:
+                err = note          # carried into the PASS line, see below
+        results.append((name, rc, err))
+        print(f"{'PASS' if rc == 0 else 'FAIL'}  {name} equ 0 "
+              f"({'+'.join(trees)})"
+              + (f"  [{err}]" if rc == 0 and err else "")
+              + (f"\n        {err}" if rc else ""), flush=True)
 
     bad = [n for n, rc, _ in results if rc]
     print(f"\nSWITCHES: {len(results) - len(bad)} of {len(results)} assemble "

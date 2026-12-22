@@ -240,20 +240,19 @@ def selftest():
 #
 # Measured, one gate at a time, watching the mtimes of the tracked files each could touch:
 #
-#   switch-build-check   mutates nothing      ROMs stale after: none
 #   diskdep-check        mutates nothing      ROMs stale after: none
 #   wall-literal-check   mutates nothing      ROMs stale after: none
 #   selftest-check       mutates basic/sysvars.inc, Makefile,
 #                        probes/basic/basic_probe_clear.py
 #                                             ROMs stale after: both
 #
-# The first three do not plant: the planting lives behind `--selftest` and their recipes never pass it (`make
+# The first two do not plant: the planting lives behind `--selftest` and their recipes never pass it (`make
 # wall-literal-check` runs `check_wall_literals.py` bare). The only unit that passes it is `selftest-check` --
 # `check_selftests.py` invokes every advertised `--selftest`, two of which plant into the real tree on
 # purpose. The guard belongs on the callers that arm the tools, not the tools: ask not "can this tool mutate"
-# but "does this invocation mutate". The three are kept (~5 s serial; their tools are one recipe edit from
+# but "does this invocation mutate". The two are kept (~5 s serial; their tools are one recipe edit from
 # planting, and removing them would trade a measured cost for an unmeasured risk); selftest-check costs ~44 s.
-MUTATORS = ["switch-build-check", "diskdep-check", "wall-literal-check",
+MUTATORS = ["diskdep-check", "wall-literal-check",
             "selftest-check"]
 
 # A restored plant keeps its new mtime, and a moved Makefile or sysvars.inc makes the post-mutator refresh

@@ -2090,7 +2090,7 @@ evidence/XT_ours.out	d3fe254fcdd5				unknown
 evidence/XT_stock.out	d3fe254fcdd5				unknown	
 evidence/XVDPREG_run4.out	86c03d3a15ba				unknown	
 evidence/XVDPREG_run4_repeat.out	86c03d3a15ba				unknown	
-evidence/XVDPREG_run5.out		probes/bios/biosl_run.py	probes/bios/spec/xvdpreg.asm --row nodisk	Philips_VG_8020,zerobas_MSX1_EU	stated	file
+evidence/XVDPREG_run5.out	34b48db894f7	probes/bios/biosl_run.py	probes/bios/spec/xvdpreg.asm --row nodisk	Philips_VG_8020,zerobas_MSX1_EU	stated	file
 evidence/XVRAM_run4.out	f267b63c7aed				unknown	
 evidence/abireach_probe.py	3b52250c55f0				n/a	
 evidence/akcm_probe.py	fb59da63f5a0				n/a	
