@@ -23,10 +23,7 @@ str_cmp_bits:
                 ld      a,10                ; op = 10 (CMP): HL = lhs, DE = rhs. The
                 jp      sh_go_g             ; bits come back in A; BC (the caller's C,
                                             ; the requested bits) comes back untouched:
-                                            ; op 10 writes no blk+6. Guarded: a skip's
-                                            ; A = 6 reads as -1/0 at the caller's `and c`
-                                            ; with ERR 7 pending; no consumer raises
-                                            ; on a relational value
+                                            ; op 10 writes no blk+6
 
 ; FRCSNG ($2FB2), the Math-Pack's "DAC to single precision" (MSX2 Technical Handbook, App. 2), for code outside
 ; BASIC: a disk ROM's MKS$ / MKD$ call it with the disk ROM in page 1, so it uses only low-region routines. An

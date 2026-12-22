@@ -32,12 +32,11 @@
 ; with fp_log.asm. The resident-ABI surface is a subset of what fp_atan already
 ; uses -- no new page-0 relocation (§12.8).
 ;
-; fp_exp is total over the domain |x|<1000 guaranteed by evmc_exp's coarse
-; dexp>=4 disposition (§12.6): every path ends in a plain `ret`, with no status
-; byte in A (only CF survives CALSLT, and it only signals "sub-ROM absent").
-; Compute-only: leaves FAC correct (or, on its own overflow/underflow
-; disposition, a zeroed FAC lead byte + FPERR) and does not touch FACTYP/DE --
-; that is evmc_exp's job.
+; fp_exp is total over the domain x < 1000 in magnitude guaranteed by evmc_exp's coarse
+; dexp>=4 disposition (§12.6): it leaves FAC correct (0 on underflow) and ends in a
+; plain `ret`, or raises Overflow. No status byte in A (only CF survives CALSLT, and
+; it only signals "sub-ROM absent"). It does not touch FACTYP/DE -- that is
+; evmc_exp's job.
 ;
 ; Algorithm (§12.4):
 ;   1. MATH_A := x. q := x*EXP_RC (=x*8/ln10).
@@ -46,7 +45,7 @@
 ;      1<=dexp<=4 -> digits d[0..dexp-1] as a decimal integer, round-half-away
 ;      via d[dexp]; dexp>4 -> defensive, treated as the step-3 bound breach by
 ;      sign. Sign applied, stored in MATH_N.
-;   3. n8>552 -> FPERR:=1, FAC:=0, ret (Overflow). n8<-552 -> FAC:=0, ret
+;   3. n8>552 -> Overflow is raised. n8<-552 -> FAC:=0, ret
 ;      (silent underflow). Keeps every later dexp inside fp_mul's +-63 preExp
 ;      envelope (check_preexp_bounds, float-arith.asm); borderline cases at the
 ;      true boundary are disposed by the final step-8 round_and_finalize, which
@@ -78,7 +77,7 @@
 ;
 ; Resident-ABI surface: fp_add/fp_sub/fp_mul/fp_div/fp_cmp/dig15_iszero/
 ; arga_pack_fac/widen_fac_to/widen_uint_to (sub/basic-resident-abi.inc) + RAM
-; (ARGA/ARGB/FAC/FPERR/MATH_*/HORNER_*). Clobbers A, B, C, D, E, H, L.
+; (ARGA/ARGB/FAC/MATH_*/HORNER_*). Clobbers A, B, C, D, E, H, L.
 ; =============================================================================
 
 ; --- fexp_tbl18addr: HL=table base, A=0-based record index -> HL := base + --
@@ -101,9 +100,8 @@ fexp_t18_nc:
                 ret
 
 ; --- fp_exp: ARGA (widened FPNUM x, dig[14]=0, |x|<1000) -> FAC (double) ---
-; Total over that domain; every exit is a plain `ret`. Compute-only: leaves FAC
-; correct, or a zeroed lead byte + FPERR on its own overflow/underflow; never
-; touches FACTYP/DE.
+; Over that domain: leaves FAC correct, all zero on underflow, or raises Overflow.
+; Never touches FACTYP/DE.
 fp_exp:
                 ; --- step 1: MATH_A := x; q := x*EXP_RC ---------------------
                 call    cpy_arga_y  ; MATH_A := x (persistent)
@@ -343,8 +341,8 @@ fexp_dexp_gt4:
                 jr      nz,fexp_underflow
 fexp_overflow:
                 ld      a,6
-                jp      raise_now         ; (keeps every register and flag)
-fexp_underflow:                             ; overflow falls in: FAC := 0 too
+                jp      raise_now
+fexp_underflow:                             ; FAC := 0
                 ld      hl,FAC              ; all 8 bytes, as the reference's
                 ld      b,8                 ; flushed zero
 fexp_uf_lp:

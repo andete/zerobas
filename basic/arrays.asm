@@ -25,9 +25,9 @@
 ;     ary_op0_resolve). The subscripts stay on its own stack frame, so the
 ;     engine call must happen inside it.
 ;   - ex_erase (ERASE), ex_let_arr_str and str_eval_arr (string array elements),
-;     check_vartype_num, and ary_errmap (engine error codes to FPERR codes).
+; check_vartype_num, and ary_errmap (engine error codes to ERR numbers).
 ;   - a few error and abort routines in this region: err_syntax,
-;     err_no_resume, fre_abort_low and fperr_test.
+; err_no_resume and fre_abort_low.
 ;
 ; Clean-room: array semantics are oracle-locked to the public MSX-BASIC
 ; language reference + the VG-8020 black-box capture (docs/keywords/DIM.md); the
@@ -35,25 +35,23 @@
 ; sub/arrays.asm's own header and PROVENANCE.md.
 
 
-; --- the arrays arc's message strings (fp_runtime_error / fre_msgtab) --------
+; --- the arrays arc's message strings (err_msgtab) ----------------------------
 ; Array errors use the reference's wording ("Subscript out of range" /
 ; "Redimensioned array" / "Illegal function call"): the array error surface is exact text
 ; (docs/concepts/errors.md), and basic_probe_arrays.py compares the screen
-; tail with the VG-8020 byte for byte. A negative subscript raises FPERR=8,
-; which maps to ERR 5 like FPERR=3; both print this one string.
+; tail with the VG-8020 byte for byte. A negative subscript is an Illegal function
+; call too.
 ; (docs/spec-basic-msgenc-carve.md §4.4)
 err_illegal_fn_arr:
                 db      "Illegal function call",0
-; FPERR=6 (fre_msgtab entry 6) is set only by ary_errmap entry 4, the
-; allocation OOMs: DIM, auto-dim and the scalar insert (scv_oom). A string-body
-; OOM raises its own code 5 -> ERR 14, so this text is reached only when
+; Raised by ary_errmap entry 4, the allocation OOMs: DIM, auto-dim and the scalar insert
+; (scv_oom). A string-body OOM is Out of string space (ERR 14), so ary_errmap uses this only when
 ; variable space ran out. Capitalised like the rest of the array error surface
 ; (VG-8020: DIM X(5000) -> "Out of memory"). program.asm's err_mem is an
 ; alias of this string, so store_line's crunch-time OOM prints the same text.
 err_mem_arr:
                 db      "Out of memory",0
-; Referenced by absolute address from interp.asm's stmt_error and fre_msgtab
-; entry 4.
+; Referenced by absolute address from err_msgtab.
 err_syntax:
                 db      "Syntax error",0
 
@@ -119,7 +117,7 @@ e21_last:
                                             ; ONEFLG on the way through, then prints
                                             ; the message and " in <line>"
 ; --- fre_abort_low: the PRDEST-zero + fresh-line + print tail of ------------
-; fp_runtime_error/type_mismatch_error (interp.asm page 1 jumps here). The
+; raise_error (interp.asm page 1 jumps here). The
 ; reference starts every runtime error message at column 0: if the aborted
 ; statement left the cursor mid-line (e.g. `PRINT"[";B(-1)` printed the `[`),
 ; it emits a CRLF first; at column 0 it prints no blank line (as the
@@ -263,15 +261,13 @@ ary_reset:
                 ret
 
 ; --- ary_parse_call: BC=key, D=type, E=op, HL=cursor at '(' ----------------
-; -> Z (engine ok) / NZ (FPERR set, already mapped); HL = cursor past ')'.
+; HL = cursor past ')'. An engine error raises (ary_engine_call) and does not return.
 ; Parses the comma-separated int-expr list (int16, strict domain via
 ; fac_to_int_strict, as for \, MOD, AND/OR/XOR/NOT operands and a variable
 ; store; docs/concepts/numbers.md), publishes the ARY_OP..ARY_IDXP param block, and makes the
-; engine call. On a malformed list (missing ','/')') it raises the deferred
-; FPERR=4 "syntax error" via ev_f_empty (the ev_mc_arg family's malformed-call
-; idiom) and skips the call. An operand error inside a subscript expression
-; leaves FPERR already set by eval()/fac_to_int_strict; it is not re-checked
-; mid-parse (first error wins, deferred to the statement boundary).
+; engine call. A malformed list (missing ','/')') raises Syntax error via ev_f_empty; an
+; error inside a subscript expression raises where it is found. Neither unwinds the
+; frame here: the raise resets SP.
 ;
 ; Parse and engine call are one routine because the subscripts stay on this
 ; routine's own stack frame (no fixed-size buffer, so no cap on the number of
@@ -280,7 +276,7 @@ ary_reset:
 ; handed ARY_IDXP = &subscript 0 and walks downward; see basic/sysvars.inc's
 ; ARY_IDXP note. The block survives the call: subrom_call/CALSLT pushes
 ; strictly below SP and the block sits above it, and ary_engine_call's pushes
-; are balanced, so SP at apc_release equals SP at the close paren, which is
+; are balanced, so SP at the release equals SP at the close paren, which is
 ; what makes the `2n+4` release arithmetic correct.
 ;
 ; Re-entrant: a subscript expression can itself contain an array rvalue,
@@ -308,7 +304,7 @@ apsub_lp:
                                             ; the ','/')' check with a trashed
                                             ; cursor. Same idiom as eval_addr
                                             ; (float-arith.asm).
-                call    fac_to_int_strict   ; DE=strict int16 (FPERR=1 on overflow)
+                call    fac_to_int_strict   ; DE=strict int16 (Overflow raised)
                 pop     hl                  ; cursor restored
                 pop     bc                  ; B = count so far
                 push    de                  ; [VALUE] collected on the stack
@@ -353,8 +349,7 @@ apsub_close:
                 ld      (ARY_OP),a          ; [TYPE:OP] low  = E = op
                 inc     hl
                 ldi                         ; [TYPE:OP] high = D = type -> ARY_TYPE
-                                            ; first error wins, no engine call
-                call    ary_resolve_fast    ; -> Z ok / NZ: FPERR already mapped+set
+                call    ary_resolve_fast    ; an engine error raises
                                             ; (basic/files.asm: a 1-subscript read in
                                             ; main, the rest via ary_engine_call)
                 ; Release the whole frame. (ARY_NIDX) is the only surviving record
@@ -371,24 +366,19 @@ apsub_close:
                 ld      sp,hl               ; SP -> the return address
                 ld      hl,(ARY_CUR)        ; HL = cursor past ')'
                 ret
-                                            ; something failed, with no shadow
-                                            ; registers
 
 ; (ary_engine_call lives in basic/input.asm: it refills bytes the stack
 ; parameter block freed in front of a pinned address.)
-; ary_errmap: ARY_ERR 1..5 -> FPERR (the codes are listed beside ARY_ERR in sysvars.inc)
+; ary_errmap: ARY_ERR 1..5 -> ERR number (the codes are listed beside ARY_ERR in sysvars.inc)
 ary_errmap:
-                db      9                   ; 1 Subscript-oor  -> 5 Subscript out of range
-                db      5                   ; 2 Illegal-fn/neg -> 8 Illegal function call
-                                            ;   (ERR 5, the same message as FPERR=3)
-                db      10                   ; 3 Redimensioned  -> 7 Redimensioned array
-                db      7                   ; 4 OOM            -> 6 Out of memory
-                                            ;   (err_mem_arr; FPERR=6 has no other
-                                            ;   setter). The allocation OOM: an array
-                                            ;   (ary_alloc's aal_oom) or a scalar
-                                            ;   (scv_oom) that will not fit variable
-                                            ;   space.
-                db      ERRNO_STROOM        ; 5 String-heap OOM -> 14 Out of string
+                db      9                   ; 1 Subscript-oor: Subscript out of range
+                db      5                   ; 2 Illegal-fn/neg: Illegal function call
+                db      10                   ; 3 Redimensioned: Redimensioned array
+                db      7                   ; 4 OOM: Out of memory (err_mem_arr)
+                                            ; An array (ary_alloc's aal_oom) or a
+                                            ; scalar (scv_oom) that will not fit
+                                            ; variable space.
+                db      ERRNO_STROOM        ; 5 String-heap OOM: Out of string
                                             ;   space (docs/aryoos-msx1-
                                             ;   characterization.md). aeng_copy_str's
                                             ;   heap_alloc failed: a string body that
@@ -400,7 +390,7 @@ ary_errmap:
                                             ;   (its slots are variable space, so it
                                             ;   fails at aal_oom and keeps entry 4).
                                             ;   The symbol, not a literal: with
-                                            ;   CLEARPOOL off ERRNO_STROOM is 6 and
+                                            ; CLEARPOOL off ERRNO_STROOM is 7 and
                                             ;   this entry collapses onto `Out of
                                             ;   memory`, as the str-engine.asm sites do.
 
@@ -463,10 +453,8 @@ ed_settype:
                 ld      d,a                 ; TYPE
                 ld      e,1                 ; op = DIM
                 call    ary_parse_call      ; parses the bound list, publishes the
-                                            ; block and calls the engine -> Z ok /
-                                            ; NZ: FPERR set; HL = cursor past ')'
-                                            ; aborted; ary_parse_call has already
-                                            ; released its frame
+                                            ; block and calls the engine; an error raises;
+                                            ; HL = cursor past ')'
 ed_next:                                    ; list continuation; also reached by an
                                             ; item with no bound list
                 call    skip_comma
@@ -488,7 +476,7 @@ ed_done:
 ;   Tier A `stmt_error` ("Syntax error") -- a malformed token where a NAME
 ;     is expected (bare ERASE, leading/trailing/double comma, a digit), or a
 ;     `(` right after a name (ERASE A() / ERASE A(1)).
-;   Tier B `fp_runtime_error` (ARY_ERR=2 -> ary_errmap -> FPERR=8, "Illegal
+; Tier B (ARY_ERR=2 -> ary_errmap -> ERR 5, "Illegal
 ;     function call") -- a well-formed bare name that ary_find can't match
 ;     (never dimmed, already erased, or a type mismatch: type is part of array
 ;     identity).
@@ -524,11 +512,8 @@ ee_settype:
                 ld      (ARY_OP),a          ; op = ERASE
                 push    hl                  ; [CURSOR] -- guard across ary_engine_call
                                             ; (the tenant clobbers HL)
-                call    ary_engine_call     ; -> Z ok / NZ: FPERR already mapped+set
-                                            ; (ARY_ERR=2 -> FPERR=8, Tier B)
-                pop     hl                  ; [CURSOR] restored either way (harmless on
-                                            ; the abort path: fp_runtime_error never
-                                            ; reads HL)
+                call    ary_engine_call     ; ARY_ERR=2 raises ERR 5 (Tier B)
+                pop     hl                  ; [CURSOR] restored
                 call    skip_comma
                 jr      nz,ee_done
                 inc     hl
@@ -569,11 +554,7 @@ asw_wb_int:
 ; create their target before the right side); the correction stays as a guard
 ; (docs/spec-basic-arrays-slice4b-scalar-reloc.md §13a).
 ex_let_arr:
-                call    ary_op0_vt     ; Z: HL=cursor,DE=elem_addr / NZ:
-                                            ; HL=cursor, FPERR already set
-                                            ; ary_op0_resolve -- nothing to pop
-                ; the jp nz above is taken on every path that arrives with [TYPE][OFFSET]
-                ; pushed (the jr nz,ela_rterr from ex_let_arr_str): only Z falls through, at entry depth
+                call    ary_op0_vt     ; HL=cursor, DE=elem_addr
                 ; z80flow: depth 0
                 call    ary_snapshot_offset ; push [OFFSET]=ARYTAB-ADDR
                                             ; (page 1); HL=cursor preserved
@@ -582,8 +563,8 @@ ex_let_arr:
                 call    skip_eq             ; skip_spaces + cp EQ_TOKEN
                 jp      nz,ela_err
                 call    inc_eval            ; DE=RHS value, HL=cursor advanced
-                                            ; ERR 13. [TYPE],[OFFSET] are NOT popped:
-                                            ; raise_error re-bases SP (SAVSTK / repl)
+                                            ; [TYPE],[OFFSET] are not popped on an
+                                            ; error: raise_error re-bases SP
                 pop     af                  ; TYPE
                 ex      (sp),hl             ; [CURSOR] takes [OFFSET]'s slot; HL=OFFSET
                 push    hl                  ; [OFFSET] back on top for the apply
@@ -603,16 +584,11 @@ ela_done:                                   ; (ex_let_arr_str's exits join here 
 ; letter, never a function token, so a '(' after a plain name is a subscript).
 ; Resolves via ary_op0_vt (op=RESOLVE, auto-dim on read), then loads
 ; FAC/FACTYP and the DE int16 fast path like var_load_fac's value-field read.
-; Every array evaluation error is deferred (as ev_f_err): FPERR set, DE=0,
-; checked at the statement boundary, never an immediate `jp` out of the
-; evaluator. ary_op0_vt's NZ return (a parse-time deferred FPERR or a
-; resolve-time one) lands on the `jp nz,ret_de0` below with nothing to unwind.
+; An error in a subscript or in the resolve raises and does not return here.
 ev_f_arr:
-                call    ary_op0_vt     ; Z: HL=cursor,DE=elem_addr / NZ:
-                                            ; HL=cursor, FPERR already set (deferred)
+                call    ary_op0_vt     ; HL=cursor, DE=elem_addr
                 push    hl
-                pop     ix                  ; IX = cursor (ev_f_var's return contract,
-                                            ; on both exits; push/pop keep F)
+                pop     ix                  ; IX = cursor (ev_f_var's return contract)
                 ex      de,hl               ; HL = elem addr = the value field (DE dead)
                 ld      a,(ARY_TYPE)
                 jp      vlf_value           ; var_load_fac's value-field read:
@@ -633,9 +609,7 @@ ev_f_arr:
 ; array element address (op=0 RESOLVE, auto-dim on first touch). Shared by
 ; every resolve-then-something site: ex_let_arr (TYPE=VARTYPE) and
 ; ex_let_arr_str/str_eval_arr (TYPE=1).
-; Out: Z (ok) -- HL=cursor, DE=element address (== ARY_ADDR). NZ (error,
-; already FPERR-mapped by ary_engine_call) -- HL=cursor, DE undefined. No
-; [CURSOR] stack word exists: ary_parse_call owns its frame and releases it
+; Out: HL=cursor, DE=element address (== ARY_ADDR). An error raises (ary_engine_call). No
 ; before returning. Clobbers A,B,C,D,E,H,L,IX.
 ; It must CALL ary_parse_call, not fall into it: one call frame less under
 ; every array reference shifts the out-of-memory edge by 2 B (the VG-8020
@@ -646,10 +620,8 @@ ary_op0_vt:                                 ; the same, type = (VARTYPE) (ex_let
 ary_op0_resolve:
                 ld      d,a                 ; TYPE
                 ld      e,0                 ; op = 0 (RESOLVE, auto-dim)
-                call    ary_parse_call      ; -> Z ok / NZ: FPERR already mapped+set;
-                                            ; HL = cursor past ')'
-                ld      de,(ARY_ADDR)       ; Z still holds from ary_parse_call's success
-                                            ; return; LD (nn) touches no flag
+                call    ary_parse_call      ; HL = cursor past ')'
+                ld      de,(ARY_ADDR)
                 ret
 
 ; --- ex_let_arr_str: string array-element assignment  S$(i[,j...])=<expr$> -
@@ -672,9 +644,7 @@ ary_op0_resolve:
 ex_let_arr_str:
                 ld      a,1                 ; type = 1 (string; only reached for a
                                             ; `$` name)
-                call    ary_op0_resolve     ; Z: HL=cursor,DE=elem_addr / NZ:
-                                            ; HL=cursor, FPERR already set
-                                            ; ary_op0_resolve -- nothing to pop
+                call    ary_op0_resolve     ; HL=cursor, DE=elem_addr
                 call    ary_snapshot_offset ; push [OFFSET] -- guarded across str_eval
                 call    skip_eq             ; skip_spaces + cp EQ_TOKEN
                 jp      nz,elas_err
@@ -685,9 +655,6 @@ ex_let_arr_str:
                                             ; error (basic/missing.asm); [OFFSET] is
                                             ; still on the stack and elas_typecheck
                                             ; pops it
-                                            ; the same inline check ex_let_arr uses
-                                            ; (not cepb_fp, which assumes a different
-                                            ; stack shape than the single [OFFSET] frame)
                 call    ary_apply_offset_hl_sub ; pops [OFFSET]; HL=cursor
                                             ; PRESERVED (str_eval's own advance),
                                             ; DE = the CORRECTED elem_addr
@@ -699,20 +666,11 @@ ex_let_arr_str:
                 ld      (ARY_OP),a          ; op = 3 (COPY_STR, pure-RAM leaf)
                 push    hl                  ; [CURSOR] -- ary_engine_call/CALSLT
                                             ; clobbers everything, incl. HL
-                call    ary_engine_call     ; -> Z ok / NZ: FPERR already mapped
-                                            ; and armed via penderr_set.
-                                            ; No check is needed: the copy
-                                            ; heap-allocates a body and can fail
-                                            ; (aeng_copy_str's acs_oom), but
-                                            ; exec_stmt reads the pending cell at the
-                                            ; statement boundary (interp.asm) and
-                                            ; raises there, so the store reports on
-                                            ; its own line (`Out of string space in
-                                            ; 50`).
-                pop     hl                  ; [CURSOR] restored -- POP touches no flag
+                call    ary_engine_call     ; a full pool raises Out of string space
+                pop     hl                  ; [CURSOR] restored
                 jr      ela_done            ; ex_let_arr's exec_stmt tail
-; elas_err / elas_abort_fp live in basic/vars.asm (page 1), reached via `jp`
-; above (out of `jr` range); each discards exactly one stack word ([OFFSET]).
+; elas_err lives in basic/vars.asm (page 1), reached via `jp` above (out of `jr` range); it
+; discards exactly one stack word ([OFFSET]).
 
 ; --- str_eval_arr: string array-element rvalue  S$(i[,j...]) ---------------
 ; BC=key, HL=cursor at '(' on entry (reached from str_eval_one, basic/
@@ -722,16 +680,10 @@ ex_let_arr_str:
 ; auto-dim on read), then sets STRPTR = elem_addr directly and joins
 ; str_eval_ok: the element already is a valid [len][bytes] descriptor, so every
 ; string consumer reads it in place (zero-copy, as an in-place STRTAB
-; descriptor). Errors are deferred (as ev_f_arr): FPERR is left set (mapped by
-; ary_engine_call inside ary_op0_resolve) and STRPTR points at the shared
-; STR_EMPTY descriptor, so a caller reading STRPTR before its own
-; statement-boundary FPERR check (str_eval's callers all do one right after)
-; sees a harmless "". CF is still SET / VALTYP=1 either way: a well-formed
-; string operand was recognised, only its value errored.
+; descriptor). A subscript error raises inside ary_op0_resolve.
 str_eval_arr:
                 ld      a,1                 ; type = 1 (string, always)
-                call    ary_op0_resolve     ; Z: HL=cursor,DE=elem_addr / NZ:
-                                            ; HL=cursor, FPERR already set
+                call    ary_op0_resolve     ; HL=cursor, DE=elem_addr
                 ld      (STRPTR),de
                 jp      str_eval_ok
 

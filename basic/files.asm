@@ -241,13 +241,12 @@ arl_getbyte:
                 ; z80flow: targets dsk_agetbyte cal_getbyte linebuf_getbyte fat_io_seqbyte cas_in_getbyte chget_getbyte
                 jp      (hl)
 ; --- sep_eval: str_eval_paren's recursion, behind stk_room ----------------------
-; in/out: as str_eval, except that a refusal returns CF clear (the paren arm's
-; own decline) with ERR 7 deferred. The `jp` keeps str_eval's frame where the
-; `call str_eval` it replaces put it: 6 B a level.
+; in/out: as str_eval; without room it raises Out of memory. The `jp` keeps str_eval's
+; frame where the `call str_eval` it replaces put it: 6 B a level.
 sep_eval:
                 call    stk_room
                 jp      c,str_eval
-                ret                         ; CF clear: decline, HL kept
+                ret
 ; dev_cas -- the device name the "CAS:" tests compare against (dev_cmp's 0-terminated
 ; prefix: BLOAD, LOAD, RUN, SAVE, BSAVE, OPEN). Read by absolute address only
 ; (`ld de,dev_cas`). Evidence: spec-bload-r.md §5.
@@ -340,7 +339,7 @@ var_load_fac:
                 ; consumer reads FAC without re-packing (MKS$ / MKD$ do:
                 ; docs/spec-basic-faczero.md §5).
                 jp      ecpst_zero
-; (vlf_unset_int = vptr_none: its equ is in basic/aliases-early.inc)
+; (vlf_unset_int = ret_de0: its equ is in basic/aliases-early.inc)
 ; Evidence: tools/dupspan_indep.py.
 ; fch_modes_zero -- CLEAR's and MAXFILES's end: every channel's block, #0 .. #MAXFILES, may stand somewhere
 ; else now (a new ceiling, another MAXFILES), so its mode byte := 0, closed, as the CF-3300's CLEAR leaves
@@ -577,7 +576,7 @@ ev_f_nonlet_far:
                 call    evnf_rel            ; DE / FAC = the comparison-level operand
                 ld      a,(FACTYP)
                 cp      2
-                call    nz,fac_to_int_strict_reset ; -> int16 (Overflow deferred), FACTYP 2
+                call    nz,fac_to_int_strict_reset ; -> int16 (else Overflow), FACTYP 2
                 ld      a,e
                 cpl
                 ld      e,a
@@ -661,8 +660,7 @@ ev_dskf_body:
                 ; The body is in disk.rom as `hk_dskf`; this is the argument hand-off and the call.
                 ; H.DSKF is called as MS-BASIC calls it, so one disk ROM serves both BASICs: the drive
                 ; EVALUATED in DAC+2 with VALTYP 2, the answer back in DAC, from a routine whose `call`
-                ; word the handler drops (dskf_hook). A deferred argument error counts nothing and calls
-                ; no hook.
+                ; word the handler drops (dskf_hook). An argument error is raised before this point.
                 ; IX and IY are guarded around the call: the count's sector reads and the handler's
                 ; CALLF clobber them, and the evaluator needs both back.
                 ld      (FAC+2),de          ; DAC+2 := the drive
@@ -863,7 +861,7 @@ dev_grp:        db      "GRP:",0
 ; A non-string operand answers Type mismatch (OPEN 5 AS #1 / KILL 5 / SAVE 5 / LOAD 5 / BLOAD 5 /
 ; FILES 5, on the CF-3300), but the operand is EVALUATED first and its own fault wins: `SAVE 1/0` and
 ; `OPEN 1/0 AS #1` answer Division by zero. So the exit is `els_tc_common`: eval the operand as
-; numeric -> check_expr_errors (its own fault aborts) -> ERRMARK $DD means nothing parsed ->
+; numeric (its own fault raises there) -> ERRMARK $DD means nothing parsed ->
 ; stmt_error -> else type_mismatch_error. `els_typecheck` and `elas_typecheck` each pop their own
 ; saved word and fall into it; this caller has none to pop, so it enters at the common label. The
 ; dead return address left on the stack is discarded by raise_error's `ld sp,(SAVSTK)` unwind, which
@@ -943,12 +941,9 @@ input_common:
                 cp      '#'                 ; file form (#n) vs the console form
                 jp      nz,input_console    ; console INPUT / LINE INPUT (basic/input.asm)
                 inc     hl
-                ; A mid-statement FP error in the channel-number expression must abort here, before
-                ; the field is read, as the reference does. eval_chan (float-arith.asm) = eval +
-                ; numeric-channel int coercion (out-of-range -> Overflow) + check_fperr_only
-                ; (deferred Division-by-zero). A type-mismatch channel (INPUT#A$) still derails
-                ; through fch_valid to "load error" (coercion is skipped on a hard-zeroed type
-                ; mismatch).
+                ; eval_chan (float-arith.asm) raises a fault in the channel-number expression here, before
+                ; the field is read, as the reference does: a string, an out-of-range value, a
+                ; Division by zero.
                 call    eval_chan
                 call    fch_check           ; D!=0 -> ERR 5, 0 -> ERR 59, > MAXF -> ERR 52
                 ; Classify the channel by FCH_MODES[ch] WITHOUT fch_select (a cassette channel owns
@@ -1002,12 +997,6 @@ inp_got:
                 call    tgt_store_str       ; scalar key OR element address
                 pop     hl
 inp_tail:                                   ; the numeric item rejoins here
-                ; A scalar-chain OOM here sets FPERR but does not itself abort, as in console/LINE
-                ; INPUT (basic/input.asm). SP is at statement level (the guard words above are both
-                ; popped), so check_expr_errors (interp.asm) can run here. The channel-number
-                ; expression's own FPERR is caught earlier, right after `call eval_chan`; this call
-                ; only catches a post-read scalar-chain OOM from str_set_key plus a TMISMATCH from
-                ; that same store (always 0 here in practice).
                 ; `INPUT #n` takes a LIST of targets (`INPUT#1,A$,B$`).
                 ; Evidence: docs/spec-basic-lvsites.md, row f.mixctl. inp_readvar opens by
                 ; requiring the separator, so the tail tests for a comma and re-enters at the top,
@@ -1015,8 +1004,6 @@ inp_tail:                                   ; the numeric item rejoins here
                 ; to carry: the channel was selected before this routine was entered and each pass
                 ; reads the next field. SP is at statement level here, the same depth inp_readvar
                 ; was first entered at, so every callee's abort contract holds on later passes.
-                ; check_expr_errors returns with HL untouched on the OK path, so the cursor this
-                ; test reads is the one tgt_store_str left.
                 call    skip_comma
                 jr      z,inp_readvar       ; another target -> round again
                 jp      exec_stmt
@@ -1318,8 +1305,8 @@ fch_select:
                 call    fch_modes_ptr
                 ld      a,(hl)              ; A = the mode
                 ret
-; for_alloc -- ex_for's frame allocation (`call check_expr_errors_popbc / call
-; for_alloc`). A tail jump: ctl_alloc's carry and DE reach ex_for's `jp c,ef_over`.
+; for_alloc -- ex_for's frame allocation. A tail jump: ctl_alloc's carry and DE reach
+; ex_for's `jp c,ef_over`.
 for_alloc:
                 ld      hl,FOR_FRAME
                 jp      ctl_alloc
@@ -1442,16 +1429,9 @@ onoff_decode:
 ; Z <=> "channel 0", which is the one cell CLOSE and OPEN each answer their own
 ; way.
 fch_check_d:
-                ; A STRING channel expression is `Type mismatch` on the reference,
-                ; uniformly across all 12 verbs. It must be tested HERE, ahead of
-                ; everything else, because a type mismatch hard-zeroes the
-                ; expression to 0 -- the channel would then read as 0 and the rule
-                ; above would answer ERR 59 to `PRINT LOF(A$)`.
-                ; The same goes for any other pending fault (div0 / overflow) that
-                ; zeroed the expression: check_fperr_only surfaces it here.
-                ; Only four of the twelve verbs reach eval_chan, whose
-                ; check_expr_errors tail raises this one step earlier; the other
-                ; eight call plain `eval`, so this is the site that covers all 12.
+                ; A string channel expression (`Type mismatch` on the reference, for all
+                ; 12 verbs) and any other fault in it have been raised by eval, so DE is
+                ; the channel's real value here.
                 ld      a,d
                 or      a
                 jp      nz,fchk_ifc

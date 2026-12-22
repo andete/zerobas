@@ -27,12 +27,9 @@ do_poke:
                                             ; The value is a byte, not an address: the wrapping
                                             ; address domain would let `,256` write 0 and `,-1`
                                             ; write 255, where both references raise ERR 5 and
-                                            ; write nothing. Its int16 stage checks the sticky
-                                            ; FPERR first, so `POKE 99999,256` stays ERR 6
-                                            ; (measured: overflow beats domain).
+                                            ; write nothing. A bad address is raised before it:
+                                            ; `POKE 99999,256` is ERR 6 (measured).
                 pop     bc                  ; BC = address
-                                            ; (no check_fperr_only: eval_byte_checked already
-                                            ; raised any fault the address left pending)
                 ld      a,e                 ; low byte of value
                 ld      (bc),a              ; the POKE
                 jp      exec_stmt           ; HL = cursor; run the next statement

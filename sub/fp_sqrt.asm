@@ -98,10 +98,9 @@ uint_pos:       xor     a                   ; sign 0
                 jp      widen_uint_to
 
 ; --- fp_sqrt: ARGA (an already-widened FPNUM: the caller's x, dig[14]=0) -----
-; -> FAC (double) + A=status (0 ok, nonzero domain error: x<0). The error
-; disposition (FPERR:=3, "illegal function call") and FACTYP:=8 + DE are the
-; caller's, evmc_sqr in expr.asm, after the subrom_call returns; this routine is
-; compute-only, never touches FPERR/FACTYP/DE, and ends in a plain `ret`.
+; -> FAC (double) + A=status (0 ok, nonzero domain error: x<0). Illegal function
+; call for x<0, FACTYP:=8 and DE are the caller's, evmc_sqr in expr.asm; this routine
+; is compute-only, never touches FACTYP/DE, and ends in a plain `ret`.
 ; Every successful exit leaves FAC (and ARGA via arga_pack_fac) correct.
 ;
 ; Guard (§10.4 step 1): x<0 -> status 1, FAC untouched. x=0 -> FAC:=0, status 0.

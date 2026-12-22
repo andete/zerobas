@@ -569,7 +569,7 @@ ex_paint:
                 ; The comma is already consumed, so end of statement here is a dangling
                 ; comma, not an omitted argument: `PAINT(50,50),` is ERR 24 (Missing
                 ; operand) and does not paint, as the VG-8020 and the CF-3300 (docs/spec-basic-paintmiss.md). The verb's own grammar swallows the comma,
-                ; so the deferred ERR 24 of eval never sees it.
+                ; so eval never sees it to raise ERR 24.
                 ; --- given C: a string operand (MSX2 tile$) -> ERR 13; else eval + range-check 0..15 ---
                 call    str_eval_one        ; CF=1 iff a string operand (HL past it)
                 jp      c,gfx_typeerr       ; a string colour operand -> Type mismatch
@@ -657,7 +657,7 @@ ex_draw:
                 ; answer 24 and 13: `DRAW`, `DRAW:`, `DRAW+` -> 24, `DRAW 5` -> 13 (in SCREEN 2;
                 ; SCREEN 0 is refused by the mode gate first). An EOL/':' peek would give 13
                 ; for a stray operator, so delegate to els_tc_common (basic/missing.asm):
-                ; it evaluates the operand numerically and check_expr_errors decides. Nothing
+                ; it evaluates the operand numerically, which raises 24 or falls to 13. Nothing
                 ; is pushed here, so entering the common label directly is safe
                 ; (docs/spec-basic-drawop.md).
                 jp      nc,els_tc_common    ; 24 / 13, decided by eval
@@ -810,11 +810,11 @@ ev_f_sprite:
                 ld      a,8                 ; GFX_OP = 8 -> tenant pattern read
                 call    spr_tenant
                 ld      a,(GFX_VLEN)
-                call    str_temp_alloc      ; HL = temp descriptor, DE = body (0 = failed)
+                call    str_temp_alloc      ; HL = temp descriptor, DE = body
                 ld      (STRPTR),hl
                 ld      a,d
                 or      e
-                jr      z,spr_rd_done       ; allocation failed -> the empty temp stands
+                jr      z,spr_rd_done       ; no body -> the empty temp stands
                 ld      hl,GFX_VBUF
                 ld      a,(GFX_VLEN)
                 ld      c,a

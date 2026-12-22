@@ -40,8 +40,7 @@ ex_clear:
                 jr      z,clr_done
                 ; No special case for a leading comma (docs/spec-basic-clrfix.md): `CLEAR ,200` is a Syntax error
                 ; on the VG-8020 and the CF-3300. The empty first argument reaches
-                ; eval_int16_checked, ev_f_empty sets the deferred FPERR=4 and that
-                ; routine's own check_expr_errors raises it before POOLSIZE is stored
+                ; eval_int16_checked, whose eval raises it before POOLSIZE is stored
                 ; and before clear_vars can eat the ON ERROR trap.
                 ; The new pool size rides the stack ([new], pushed below) and
                 ; clr_floor reads it from there; POOLSIZE is not written until CLEAR
@@ -80,10 +79,9 @@ clr_himem:
                 ; -32768..65535 (as
                 ; basic/poke.asm): `CLEAR 200,50000` and `&HFFFF` are accepted on the
                 ; VG-8020 and the CF-3300, `CLEAR 200,70000` is ERR 6. eval_addr
-                ; defers (sets FPERR, returns), so check_expr_errors is a separate call;
-                ; it preserves DE and raises before the store and the wipe.
+                ; raises that before the store and the wipe.
                 ; Range rules, agreed by both machines (docs/spec-basic-himrange.md):
-                ;   value >= 65536         -> ERR 6 (eval_addr sets FPERR=1)
+                ; value >= 65536         -> ERR 6 (raised by eval_addr)
                 ;   value >  $F380 (62336) -> ERR 5 (above the top of RAM)
                 ;   value <  $8000         -> ERR 5 (below RAM, in ROM)
                 ;   $8000 <= value < floor -> ERR 7 (no room for prog + strings)
@@ -95,16 +93,14 @@ clr_himem:
                 ; The low edge is a range, not a sign test: &H9000 has bit 15 set like
                 ; -1 yet is accepted.
                 ; Evidence: evidence/himdom_probe.py.
-                call    eval_addr           ; DE = -32768..65535, FPERR=1 past it
-                                            ; skip the range check (DE is 0 here anyway)
-                                            ; and HL is still the statement cursor.
+                call    eval_addr           ; DE = -32768..65535, else Overflow
 clr_chk:                                    ; both arms: [new] stacked, HL = cursor
                 push    hl                  ; guard the cursor across the arithmetic
                                             ; The statement must END here before the value
                 dec     hl                  ; is range-checked or acted on: `CLEAR 1,2,3` is
                 call    stmt_bare_end       ; ERR 2 (not 5), `CLEAR 200,&H8100,3` is 2 (not 7),
                 ld      a,2                 ; but an overflow still wins (`CLEAR 200,70000,3` = 6).
-                jr      nz,clr_h_set        ; FPERR 4 through clr_h_set leaves POOLSIZE alone.
+                jr      nz,clr_h_set        ; raised before POOLSIZE is stored
                                             ; Evidence: evidence/clear3_run.out.
                 ld      hl,CLR_HIMEM_TOP    ; value > $F380 -> ERR 5. No `or a`: both
                 sbc     hl,de               ; of stmt_bare_end's Z exits leave CF = 0
@@ -128,12 +124,12 @@ clr_floor:
                 jr      c,clr_h_ok          ; value >= floor -> accepted
 clr_oom:
                 ld      a,7                 ; value < floor -> ERR 7 Out of memory
-                db      $21                 ; (fperr_to_err[6] = 7); ld hl,nn: steps over the
+                db      $21                 ; ld hl,nn: steps over the
                                             ; next 2-byte load (HL is popped below)
 clr_h_ill:
                 ld      a,5                 ; ERR 5 Illegal function call
-clr_h_set:                                  ; (fperr_to_err[3] = 5)
-                jp      raise_now         ; preserves DE and the pushed cursor
+clr_h_set:
+                jp      raise_now
 clr_h_ok:
                 pop     hl
                 ; An accepted CLEAR closes every file; a rejected one (ERR 5 / 7,

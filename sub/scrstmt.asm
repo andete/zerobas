@@ -169,11 +169,10 @@ scr_screen:
                                             ; was required)
                 cp      ','                 ; "SCREEN ,x" -> mode omitted
                 jr      z,scs_extra
-                ; The mode is a checked byte, checked before CHGMOD: the deferred
-                ; expression error first (`SCREEN 0*(1/0)` never applies the
-                ; mode on either reference), then ERR 6 past int16, then ERR 5 outside 0..255; it
-                ; truncates (`SCREEN 1.6` -> 1). See spec-basic-screenerr.md §8
-                ; for why the checked leaf and not eval_byte_arg.
+                ; The mode is a checked byte, checked before CHGMOD: an error in the
+                ; expression first (`SCREEN 0*(1/0)` never applies the mode on either
+                ; reference), then ERR 6 past int16, then ERR 5 outside 0..255; it
+                ; truncates (`SCREEN 1.6` -> 1). See spec-basic-screenerr.md §8.
                 ld      ix,p0_eval_byte_checked
                 call    p1cb                ; A = E = the mode, 0..255, or aborts
                 cp      4
@@ -331,8 +330,6 @@ scc_bd:
                 ld      (BDRCLR),a          ; not shadowed: stored last, and nothing
                                             ; between here and the commit can fail
 scc_apply:
-                ; Surface a deferred type mismatch before committing: `COLOR 7,"A"`
-                ; evals to 0 with TMISMATCH pending, which passes the 0..15 test.
                 push    hl
                 ld      hl,(CLR_SAVE)       ; (main's clr_commit) publish the shadow:
                 ld      (FORCLR),hl         ; FORCLR+BAKCLR are adjacent
@@ -348,9 +345,8 @@ scc_apply:
 ; scc_eval (main's clr_eval): evaluate a COLOR component and require 0..15.
 ; out: E = the value, D = 0. Anything else raises and does not return.
 ; 16 is the first illegal value and `COLOR 256` is ERR 5 too, so the high byte is
-; tested first (256's low byte is 0). A pending error comes first: `COLOR=NEW` /
-; `COLOR=` / `COLOR=,1` are Syntax error on both references, where eval leaves the error pending
-; with a junk -1.
+; tested first (256's low byte is 0). `COLOR=NEW` / `COLOR=` / `COLOR=,1` are Syntax
+; error on both references, raised by the eval.
 scc_eval:
                 ld      ix,p0_eval
                 call    p1cb
@@ -370,10 +366,9 @@ scr_width:
                 ld      ix,p0_stmt_bare_end
                 call    p1cb                ; past WIDTH; Z iff the statement ends
                 jp      z,scr_missing       ; bare WIDTH -> ERR 24
-                ; eval, the deferred-error check and the byte coercion, in that
-                ; order: `WIDTH 70000+0*(1/0)` is Division by zero (the
-                ; expression's error wins; on both references), `WIDTH "40"` Type mismatch, then ERR 6
-                ; past int16, ERR 5 at 256..
+                ; An error in the expression first (`WIDTH 70000+0*(1/0)` is
+                ; Division by zero on both references, `WIDTH "40"` Type mismatch),
+                ; then ERR 6 past int16, ERR 5 at 256..
                 ld      ix,p0_eval_byte_checked
                 call    p1cb                ; A = the width
                 ld      b,a

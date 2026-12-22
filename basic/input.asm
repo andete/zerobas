@@ -116,11 +116,6 @@ inpc_vstr:
                 call    tgt_store_str       ; var$[key] = the field bytes, or the resolved
                                             ; element (op=3 COPY_STR)
                 pop     hl
-                ; A scalar-chain out-of-memory here sets FPERR (str_set_key's own path)
-                ; but does not abort by itself, so check it. [stack: varstart] is live,
-                ; which is the one caller word check_expr_errors_popbc discards on abort
-                ; (TMISMATCH is always 0 here, so only its FPERR half can fire). The OK
-                ; path is a plain `ret` and leaves HL (textcur) untouched.
 inpc_after:
                 call    skip_comma
                 jr      z,inpc_morevars
@@ -169,9 +164,6 @@ inpc_line:
                 call    tgt_store_str       ; var$[key] = the line, or the resolved element
                                             ; (op=3 COPY_STR)
                 pop     hl                  ; text cursor after the variable
-                ; As console INPUT above: a scalar-chain out-of-memory sets FPERR without
-                ; aborting. SP is at statement level here (both guard words popped), so
-                ; the plain check_expr_errors applies; TMISMATCH is always 0.
                 jp      exec_stmt
 
 ; --- inpc_print_q: emit the "? " input prompt to the screen ----------------
@@ -423,11 +415,9 @@ msg_extra:      db      "?Extra ignored",0
 
 ; --- ary_engine_call: subrom_call to the array tenant (SUBROM_IDX_ARY). ----
 ; The caller has already filled ARY_OP/ARY_KEY/ARY_TYPE (and ARY_NIDX/
-; ARY_IDXP, via ary_parse_call) in the param block. On return: reads
-; ARY_ERR; if nonzero, maps it to the matching FPERR code (ary_errmap below)
-; and returns NZ; if zero (ok), returns Z. CF from subrom_call itself (the
-; sub-ROM absent -- never on the merged machine) jumps straight to
-; subrom_absent_error and never returns, as every other subrom_call site does.
+; ARY_IDXP, via ary_parse_call) in the param block. Returns when the tenant
+; succeeded; an error it left in ARY_ERR is raised as the ERR number ary_errmap
+; gives it. The sub-ROM absent (never on the merged machine) raises too.
 ; Clobbers A,IX -- the caller must guard any live IX (e.g. the text cursor).
 ary_engine_call:
                 ld      ix,SUBROM_ENTRY_BASE_P0 + 3*SUBROM_IDX_ARY
@@ -445,10 +435,7 @@ ms_strini_ent:                              ; $6627: STRINI
 aec_map:
     ENDIF
                 ld      e,a
-                add     hl,de               ; ADD HL,rr leaves S/Z/P-V alone, so the NZ
-                                            ; from the `or a` above (A was nonzero) survives
-                                            ; to the final `ret`; none of the loads below
-                                            ; touch flags either
+                add     hl,de
                 ld      a,(hl)
                 jp        raise_now
 

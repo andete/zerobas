@@ -738,7 +738,7 @@ ev_ff_strnum:
                 ; factor is required. The fault is deferred, and the argument is
                 ; evaluated first: the reference reports what the argument raises,
                 ; and only a clean expression is a type mismatch
-                ; (`PRINT LEFT$(0*(1/0)+1)` is Division by zero; docs/spec-basic-lefttm.md). ev_f_defer is
+                ; (`PRINT LEFT$(0*(1/0)+1)` is Division by zero; docs/spec-basic-lefttm.md). ev_f_raise is
                 ; first-error-wins, so the argument's own fault keeps the answer;
                 ; arming the mismatch before evaluating would block it.
                 call    ixsp_paren
@@ -748,7 +748,7 @@ ev_ff_strnum:
                                             ; OWN fault first if it has one
 evff_strnum_tm:
                 ld      e,ERRNO_TYPEMM      ; -> ERR 13, unless the argument beat us
-                jp      ev_f_defer
+                jp      ev_f_raise
 
 ; ev_str_arg: parse "( <string-expr> )" from the IX token stream, leaving STRPTR ->
 ; the argument's descriptor and IX past ')'. Mirrors ev_ff_cvi's IX<->HL bridge.
@@ -781,7 +781,7 @@ esa_empty:
                                             ; caller)
 ; --- a non-string argument is a type mismatch, but the operand's own fault outranks it ---
 ; (docs/spec-basic-strtm.md.)
-; Evaluate the operand first, then defer: ev_f_defer is first-error-wins, so a
+; Evaluate the operand first, then defer: ev_f_raise is first-error-wins, so a
 ; fault the operand raises (`LEN(0*(1/0)+1)` is Division by zero) keeps the
 ; answer. There is no double evaluation: ev_str_arg is already on the numeric
 ; evaluator's path, so nothing re-drives the operand afterwards.
@@ -1677,7 +1677,7 @@ ev_f_instr:
 ; --- an operand that is not a string is a Type mismatch (13) ----------------
 ; (docs/spec-basic-instrtm.md.) A missing ',' is Syntax error (2) and a present
 ; non-string operand is 13 on both references, so these tails are separate from the
-; missing-',' path. The raise comes after the operand is evaluated: ev_f_defer is
+; missing-',' path. The raise comes after the operand is evaluated: ev_f_raise is
 ; first-error-wins, so a fault the operand itself raises keeps the answer
 ; (`INSTR("ABCDE",0*(1/0)+1)` is Division by zero on both references, not 13).
 ; The discards use DE, not HL: HL is the cursor, still on the operand, and `eval`
@@ -1689,7 +1689,7 @@ efi_tm_p:
                 call    eval                ; the operand, numerically -- it arms its
                                             ; own fault first if it has one
                 ld      e,ERRNO_TYPEMM      ; -> ERR 13, unless the operand beat us
-                jp      ev_f_defer
+                jp      ev_f_raise
 efi_have_a:
                 ld      de,1                ; default p = 1 (two-arg form)
                 push    de                  ; guard p                             [p]

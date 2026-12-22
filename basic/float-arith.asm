@@ -35,12 +35,8 @@
 ; DOUBLE, spec §10.1: "single precision is a storage format only"), sets
 ; FACTYP=8 and sets DE to a silent flt_to_int16 conversion of the result.
 ;
-; Runtime errors: FPERR (sysvars.inc) is a pending-error code (0 none); this file
-; sets 1 (overflow) and 2 (division by zero). Every op sets the flag and returns a defined value (DE
-; = 0, FAC a packed zero) with no mid-expression unwind, matching the
-; ev_f_err / type_mismatch_set convention. The statement-level abort
-; (fp_runtime_error, basic/interp.asm) is wired in by the drivers that check
-; FPERR after eval()/ev_rel.
+; Runtime errors (Overflow, Division by zero) are raised at once through raise_now
+; (basic/str-engine.asm), which does not return, also from a sub-ROM tenant.
 ; =============================================================================
 ; cmp16_bits (page-0 low region)
 ; =============================================================================
@@ -468,10 +464,9 @@ apf_lp:
 ; (packed double) + FACTYP=8 + DE (silent flt_to_int16). Shared tail for
 ; fp_add/fp_sub/fp_mul/fp_div: guard-digit half-up round (spec §10.2), a
 ; second carry-renormalise if rounding carries out of the leftmost digit, then
-; the -63..63 dec_exp bound check (>63 -> Overflow/FPERR=1; <-63 -> silent
-; zero). A pre-round ARGA that is already all zero (a genuine zero result, or
-; fp_mul/fp_div's underflow/div-by-zero shortcuts) skips rounding and the
-; bound check.
+; the -63..63 dec_exp bound check (>63 -> Overflow; <-63 -> silent zero).
+; A pre-round ARGA that is already all zero (a genuine zero result, or fp_mul/fp_div's
+; underflow shortcut) skips rounding and the bound check.
 ; widen_and_finalize does arga_widen, then falls in.
 widen_and_finalize:
                 call    arga_widen
@@ -487,12 +482,11 @@ round_and_finalize:
 raf_noround:
                 ld      hl,(ARGA+FPNUM_DEXP)
                 call    check_preexp_bounds ; shared bound-check gate (defined below,
-                                            ; with fp_mul): out of bounds -> aborts this
-                                            ; ENTIRE round_and_finalize call, returning
-                                            ; straight to OUR caller with FAC/FACTYP/DE
-                                            ; already set to the zero/error result (see
-                                            ; check_preexp_bounds's own header comment);
-                                            ; in bounds -> falls through normally below
+                                            ; with fp_mul): too large raises Overflow; too
+                                            ; small ends this ENTIRE round_and_finalize
+                                            ; call, returning straight to OUR caller with
+                                            ; FAC/FACTYP/DE set to zero; in bounds falls
+                                            ; through normally below
                 call    arga_pack_fac
 
 ; --- fac_dbl_int16: publish FAC as a DOUBLE, then hand DE to our caller -------
@@ -568,8 +562,7 @@ ar6_lp:
 ; single) + FACTYP=4 + DE (silent flt_to_int16). Store-coercion counterpart of
 ; round_and_finalize: round to 6 sig digits, half-up, carry renormalise (spec
 ; §11.2), then the shared -63..63 bound check (check_preexp_bounds). On
-; overflow its abort tail leaves FACTYP=8, which is harmless: FPERR=1 makes
-; the caller (var_store_fac) drop the store.
+; underflow its zero tail leaves FACTYP=8.
 round_single_and_pack:
                 call    arga_dig_iszero
                 jr      z,rsp_zero_ok
@@ -581,7 +574,7 @@ round_single_and_pack:
                 call    arga_renorm6
 rsp_noround:
                 ld      hl,(ARGA+FPNUM_DEXP)
-                call    check_preexp_bounds ; out of bounds: aborts straight to OUR caller
+                call    check_preexp_bounds ; out of bounds: does not come back here
                 call    arga_pack_single
                 ld      a,4
                 jr      fac_typ_int16       ; FACTYP := 4, DE := the int
@@ -735,9 +728,9 @@ fp_sub:
 ; =============================================================================
 
 ; --- check_preexp_bounds: HL = pre-normalisation exponent sum/difference, stored to FP_TMP_B
-; for the callers. In bounds: plain ret. Out of bounds: aborts the whole fp_add/fp_sub/
-; fp_mul/fp_div operation: FAC=0, FACTYP=8, DE=0, FPERR=1 on overflow (underflow stays
-; silent), via raf_zero_ok, returning to the caller of the fp_XXX operation rather than to
+; for the callers. In bounds: plain ret. Too large: Overflow is raised. Too small: a silent zero
+; ends the whole fp_add/fp_sub/fp_mul/fp_div operation (FAC=0, FACTYP=8, DE=0, via raf_zero_ok),
+; returning to the caller of the fp_XXX operation rather than to
 ; the direct caller. The direct callers (round_and_finalize's final check, the fp_mul and
 ; fp_div pre-checks) are all reached by jp, so the only stack entry pushed since is this
 ; call's return address; the pop hl in cpb_abort discards it and raf_zero_ok's ret then
@@ -750,9 +743,9 @@ check_preexp_bounds:
                 cp      4
                 jr      nz,cpb_check_uf
                 ld      a,6
-cpb_err:                                    ; A = an FPERR code: defer it, then abort.
-                jp      raise_now           ; fp_div calls here for a zero divisor: the pop
-                jr      cpb_abort           ; in cpb_abort then drops that call's address
+cpb_err:                                    ; A = the ERR number (fp_div's zero divisor enters here)
+                jp      raise_now
+                jr      cpb_abort
 cpb_check_uf:
                 ld      hl,(FP_TMP_B)
                 ld      de,$FFC1            ; -63
@@ -877,7 +870,7 @@ fpk_z:
                 ret
 
 ; --- fp_div: ARGA / ARGB -> ARGA, then round_and_finalize. Clobbers A, B, C, D, E, H, L.
-; Divisor 0 -> Division by zero (FPERR=2). Pre-checks the stored exponents: e(a)-e(b)+1 > 63
+; Divisor 0 -> Division by zero. Pre-checks the stored exponents: e(a)-e(b)+1 > 63
 ; -> Overflow even when the true quotient would fit (spec §10.2), < -63 -> silent 0.
 ; Restoring long division giving 15 quotient digits (14 + guard): per digit, R *= 10, then
 ; subtract the divisor until it no longer goes in, counting the subtractions.
@@ -897,9 +890,7 @@ fpk_z:
 fp_div:
                 call    argb_dig_iszero
                 jr      nz,fpd_go
-                ld      a,11                 ; Division by zero: FPERR=2 deferred, then
-                ; check_preexp_bounds' abort pops THIS call's return address and
-                ; raf_zero_ok returns to fp_div's caller
+                ld      a,11                 ; Division by zero
                 ; z80flow: call-never-returns
                 call    cpb_err
 fpd_go:
@@ -1092,7 +1083,7 @@ fcmp_b_zero:
 ; domain: 0 = strict int16 (\, MOD, AND, OR, XOR, NOT; -32769<x<32768, no wrap), 1 = address
 ; (POKE, VPOKE, HEX$, flt_to_int16 in float.asm; -32769<x<65536, a value >=32768 wraps).
 ; out: CF clear + DE = result, or CF set + DE = 0 (out of domain; the caller decides between
-; FPERR and silence). Does not check FACTYP==2 (every caller does). Clobbers A, B, C, D, E, H, L.
+; an error and silence). Does not check FACTYP==2 (every caller does). Clobbers A, B, C, D, E, H, L.
 domain_convert_core:
                 ; Fast path: a 1..4-digit integer part is read straight from the packed bytes. dexp 1..4
                 ; is <= 9999, in every domain and never a wrap, so the answer is the first dexp digits
@@ -1234,7 +1225,7 @@ dcc_zero:                                   ; every entry arrives with CF = 0
 ; --- fac_to_int_addr (POKE, VPOKE, HEX$ int arguments) / fac_to_int_strict (\, MOD, AND, OR,
 ; XOR, NOT operands): two entry points (CVT_MODE=1/0) sharing one body. FACTYP=2 ->
 ; pass-through (DE unchanged); else domain_convert_core in the caller's domain, out of
-; domain -> FPERR=1 (Overflow), DE=0. Clobbers A, B, C, D, E, H, L.
+; domain -> Overflow raised. Clobbers A, B, C, D, E, H, L.
 fac_to_int_addr:
                 ld      a,1
                 jr      fac_to_int_go
@@ -1264,28 +1255,17 @@ eval_addr:
                 ret
     ENDIF
 
-; --- eval_chan: evaluate a file-channel-number expression; an FP error in it aborts the run.
-; eval, then, for a numeric channel only, an address-domain int coercion so an out-of-range
-; value sets FPERR=1 (`INPUT#99999*99999`); check_expr_errors then surfaces that Overflow or
-; a deferred mid-expression Division by zero (`PRINT#1+0*(1/0)`) as an abort. A string
-; channel (`INPUT#A$`) skips the coercion and is raised as Type mismatch by
-; check_expr_errors' leading test, as measured on the CF-3300.
-; Shared by INPUT#/LINE INPUT# (files.asm) and PRINT# (print.asm). The tail jp keeps
-; check_expr_errors' SP-clean abort: it pops the driver's resume address, which is
-; eval_chan's caller.
+; --- eval_chan: evaluate a file-channel-number expression. eval raises what the expression
+; itself gets wrong (`PRINT#1+0*(1/0)`, `INPUT#A$`); the address-domain int coercion raises
+; Overflow for an out-of-range value (`INPUT#99999*99999`).
+; Shared by INPUT#/LINE INPUT# (files.asm) and PRINT# (print.asm).
 ; out: DE = channel number, HL past the expr. Clobbers as eval + fac_to_int_addr.
 eval_chan:
                 call    eval
-                                            ; a hard-zeroed type-mismatch state must not fault
-                                            ; spuriously, and the coercion must not overwrite
-                                            ; an earlier code
                 push    hl
-                call    fac_to_int_addr     ; out-of-int-domain channel -> FPERR=1 (overflow)
+                call    fac_to_int_addr     ; out of the int domain: Overflow raised
                 pop     hl
-                ; check_expr_errors, not check_fperr_only: it adds the TMISMATCH test in front (check_fperr_only
-                ; is its fall-in entry point).
                 ret
-                                            ; abort, else ret
 
 ; --- fac_to_int_strict_reset: fac_to_int_strict, then FACTYP := 2. The shared tail for
 ; expr.asm's logical, \ and MOD operand sites (ev_xor/ev_or/ev_and/ev_not/ev_mod/ev_idiv),
@@ -1663,7 +1643,7 @@ cmul_overflow:
                 pop     de                  ; DE = the rhs, as widen_both_operands
 cmul_old:                                   ; wants it (the float path's is live)
                 call    widen_both_operands
-                jp      fp_mul        ; overflow at once (expr.asm)
+                jp      fp_mul        ; overflow raises inside
 cmul_float:
                 call    fx_cvt              ; NC: HL = the lhs, DE = the rhs, both
                 jr      c,cmul_old          ; exact int16s
@@ -1736,7 +1716,7 @@ combine_div_float:
                                             ; fp_div's own test stays
                                             ; Evidence: evidence/deferr_side_run.out.
                 jp      z,raise_now8
-                jp      fp_div        ; overflow at once (expr.asm)
+                jp      fp_div        ; overflow raises inside
 
 ; =============================================================================
 ; combine_pow -- ev_pw's `^` site
@@ -1745,15 +1725,14 @@ combine_div_float:
 ; disposition/classification
 ; decision is made here, never in the tenant: `A` is not preserved across
 ; CALSLT, so a domain/error status byte can't ride back from fp_pow in a
-; register; only FPERR (a RAM flag) and CF (subrom_call's "sub-ROM absent"
-; signal) are reliable. Classifying y here also means the tenant never needs
-; an fp_cmp against literal "32767"/"32768" bounds: this routine reads ARGB's
-; own dexp/digit fields directly and hands the tenant a pre-decided (n, mode)
-; pair.
+; register; only CF (subrom_call's "sub-ROM absent" signal) is reliable.
+; Classifying y here also means the tenant never needs an fp_cmp against
+; literal "32767"/"32768" bounds: this routine reads ARGB's own dexp/digit
+; fields directly and hands the tenant a pre-decided (n, mode) pair.
 ;
 ; Ladder, evaluated in this order:
 ;   1) y==0            -> result 1.0 (double), incl. 0^0=1.
-;   2) x==0             -> y>0: 0 ; y<0: Division by zero (FPERR=2).
+; 2) x==0             -> y>0: 0 ; y<0: Division by zero.
 ;   3) y integer-valued AND -32768<=y<=32767 -> int path: n:=|y| (uint16,
 ;      32768 representable), n rides to the tenant in DE, j bit0:=(y<0),
 ;      bit7:=0. "integer-valued" = every digit at index>=dexp is 0, for
@@ -1762,15 +1741,14 @@ combine_div_float:
 ;      (32767 if y>=0, 32768 if y<0) or it falls through to fractional
 ;      (`(-1)^32768` -> Illegal function call vs `(-1)^-32768`=1).
 ;   4) else (fractional y, or integer-valued y outside int16): x<0 ->
-;      Illegal function call (FPERR=3); x>0 -> dispatch the tenant's
+; Illegal function call; x>0 -> dispatch the tenant's
 ;      EXP(y*LOG(x)) path, j:=$80.
 ;
 ; The tenant (sub/fp_pow.asm, SUBROM_IDX_POW) receives x in ARGA, y in ARGB
 ; (untouched by this classification; the frac path needs it verbatim), n in DE
-; and j in L. It is compute-only (leaves FAC correct, errors via FPERR only),
-; so the tail here is evmc_log's shape: FACTYP:=8 + flt_to_int16,
-; unconditionally, after the CALSLT. A FPERR set inside the tenant is caught by
-; the interpreter's own statement-boundary check.
+; and j in L. It is compute-only (leaves FAC correct; an Overflow is raised
+; inside it), so the tail here is evmc_log's shape: FACTYP:=8 + flt_to_int16,
+; unconditionally, after the CALSLT.
 ; as combine_add
 ; z80flow: stack-effect var
 combine_pow:
@@ -1869,7 +1847,7 @@ cpow_tail:
                                             ; in FAC (compute-only tenant).
                 pop     ix
                 jp      c,subrom_absent_error
-                jp      fac_dbl_int16             ; then fac_dbl_int16 (expr.asm)
+                jp      fac_dbl_int16
 
 ; --- combine_cmp: ev_rel's numeric-compare site. Both-int -> cmp16_bits ----
 ; (tail-called). Any float -> widen both to double + fp_cmp. FACTYP is always
@@ -1904,9 +1882,8 @@ ccmp_float:
 ; =============================================================================
 
 ; --- sdivmod_zerocheck: DE=dividend, BC=divisor -> divisor-0 shared gate. --
-; Both signed_div_de_bc and signed_mod_de_bc start here: divisor 0 -> FPERR=2
-; (division by zero), DE=0, RET to the caller's caller (this pops the thin
-; entry point too, since there is nothing left for it to do). Otherwise falls
+; Both signed_div_de_bc and signed_mod_de_bc start here: divisor 0 raises
+; Division by zero. Otherwise falls
 ; into sdivmod_mag below. Clobbers A.
 sdivmod_zerocheck:
                 ld      a,b
@@ -1938,7 +1915,7 @@ sdivmod_mag:
                                             ; remainder(mag) (expr.asm)
 
 ; --- signed_div_de_bc: DE=dividend, BC=divisor (both SIGNED int16) -------
-; -> DE = truncating signed quotient. Divisor 0 -> FPERR=2, DE=0. Quirk:
+; -> DE = truncating signed quotient. Divisor 0 -> Division by zero. Quirk:
 ; -32768\-1 -> +32768, which escapes int16 without an error; it is realised by
 ; promoting that one case to a double (FAC := 32768.0, FACTYP=8, DE := silent
 ; flt_to_int16 of it). Clobbers A, B, C, D, E, H, L.
@@ -1976,7 +1953,7 @@ sdiv_ret:
 
 ; --- signed_mod_de_bc: DE=dividend, BC=divisor (both SIGNED int16) -------
 ; -> DE = truncating signed remainder (sign = the dividend's sign). Divisor 0
-; -> FPERR=2, DE=0. Never escapes int16 (|remainder| < |divisor| <= 32768).
+; -> Division by zero. Never escapes int16 (remainder magnitude < divisor magnitude <= 32768).
 ; Clobbers A, B, C, D, E, H, L.
 signed_mod_de_bc:
                 call    sdivmod_zerocheck

@@ -188,15 +188,10 @@ loc_next:
                                             ; empty (`LOCATE :`, `LOCATE 5,3,:`)
                 cp      ','
                 jr      z,loc_omit
-                ; An argument position is a byte argument (docs/spec-basic-locarg.md §4): eval, the deferred-error
-                ; test, the int16 stage (ERR 6 past int16), then the byte stage
-                ; (ERR 5 outside 0..255) -- eval_byte_checked in basic/interp.asm.
-                ; It aborts from inside on both domain rejects and the type reject.
-                jp      eval_byte_checked   ; A = E = 0..255 and CF = 0, or aborts:
-                                            ;   ERR 13 string, ERR 6 past int16,
-                                            ;   ERR 5 outside 0..255, and a deferred
-                                            ;   expression error in preference to the
-                                            ;   coercion's own overflow
+                ; An argument position is a byte argument (docs/spec-basic-locarg.md §4).
+                jp      eval_byte_checked   ; A = E = 0..255 and CF = 0, or raises:
+                                            ; ERR 13 string, ERR 6 past int16,
+                                            ; ERR 5 outside 0..255
 loc_omit:
                 inc     hl                  ; consume the comma
                 scf                         ; CF = 1: omitted
@@ -303,9 +298,9 @@ sw_xloop:
 ; SW_TYPE. SW_MODE picks the scalar routine: 0 = var_alloc_or_find (may create),
 ; 1 = var_find_typed (never allocates; Illegal function call when absent).
 ; An array element goes through ary_op0_resolve either way: it auto-dims, which is
-; the measured `SWAP A,Q(0)` acceptance on an undimensioned Q, and it maps
-; subscript-out-of-range / illegal-function-call / syntax onto FPERR (measured:
-; `SWAP A,Q(9)` on `DIM Q(2)` is Subscript out of range).
+; the measured `SWAP A,Q(0)` acceptance on an undimensioned Q, and it raises a bad
+; subscript's own error (measured: `SWAP A,Q(9)` on `DIM Q(2)` is Subscript out of
+; range).
 sw_operand:
                 call    var_name_key        ; BC = key, HL past the name; (VARTYPE) = 2/4/8,
                                             ; or DEFTBL_STR for a `$` name or a DEFSTR'd
@@ -328,7 +323,7 @@ sw_typed:
                 or      a
                 ld      a,e                 ; A = type (both routines want it there)
                 jr      nz,sw_must_exist
-                call    var_alloc_or_find            ; OOM raised inside; FPERR set by the engine
+                call    var_alloc_or_find            ; Out of memory is raised inside
                 jr      sw_value
 sw_must_exist:
                 call    var_find_typed
@@ -368,41 +363,15 @@ sw_absent:
     ENDIF
 
 ; --- els_typecheck: the string-lvalue RHS type check ------------------------
-; `A$=A` must say `Type mismatch`, not `syntax error`. The numeric mirror (`A=A$`)
-; already works because ex_let evaluates and then checks.
-;
-; A blanket "str_eval failed -> Type mismatch" is wrong. Measured (VG-8020 /
-; this build before the check; ref / build):
-;
-;   A$=)     Syntax error      / syntax error
-;   A$=      Missing operand   / syntax error
-;   A$=+     Missing operand   / syntax error
-;   A$=1/0   Division by zero  / syntax error      <-- the decisive one
-;
-; `A$=1/0` reports Division by zero: the reference evaluates the right-hand side
-; first and type-checks only a value it actually got, so the RHS's own error wins.
-;
-; So: evaluate as a numeric expression, let check_expr_errors abort on the RHS's
-; own deferred error (FPERR div0/overflow/illegal/syntax, TMISMATCH), and only
-; then call it a type mismatch. `A$=` and `A$=+` have no operand at all and stay a
-; syntax error rather than acquire an invented Type mismatch.
-;
-; "Did eval consume any bytes" is the wrong test: `A$=+` would report Type
-; mismatch, because ev_f rejects the leading `+` without moving (a bare ERRMARK
-; landmark, no FPERR) and the binary-operator loop then eats the `+` and asks for
-; another factor. What ev_f_err leaves is the $DD landmark in ERRMARK. That byte is
-; normally set-only, so it is cleared here first; every path out of this routine
-; raises an error, so nothing can observe the cleared value before the error that
-; follows stamps its own landmark.
-;
-; check_expr_errors_popbc is not used: it pops the caller's saved word from under
-; its own return address. The saved word is dropped up front instead (every path
-; out errors), leaving the plain check_expr_errors with an ordinary frame.
+; `A$=A` is Type mismatch, but an error of the right side's own comes first. The
+; VG-8020: `A$=)` is Syntax error, `A$=` and `A$=+` are Missing operand, `A$=1/0` is
+; Division by zero. So evaluate it as a numeric expression, which raises its own
+; error, and raise Type mismatch for a value it did produce.
 ;
 ; Two entries, because the two string-lvalue forms carry different stack frames:
 ; the scalar path holds its saved dest key, the array-element path holds
-; ary_snapshot_offset's [OFFSET] (so it has its own elas_err / elas_abort_fp in
-; vars.asm). Each entry discards its own word and falls into the common tail.
+; ary_snapshot_offset's [OFFSET]. Each entry discards its own word and falls into the
+; common tail.
 elas_typecheck:                             ; Q$(0) = <non-string>
                 pop     de                  ; discard [OFFSET], as elas_err does
                 jr      els_tc_common
@@ -410,12 +379,12 @@ els_typecheck:                              ; A$ = <non-string>
                 pop     bc                  ; drop the dest key
 els_tc_common:
                 xor     a
-                ld      (ERRMARK),a         ; clear the landmark so it can be read below
-                call    eval                ; parse as a NUMERIC expression
-                ld      a,(ERRMARK)         ; ev_f_err's $DD -> no operand was parsed
+                ld      (ERRMARK),a         ; clear the landmark for the test below
+                call    eval                ; as a NUMERIC expression; raises its own error
+                ld      a,(ERRMARK)         ; $DD = errmark_expr's landmark
                 or      a
                 jp      nz,stmt_error       ; -> syntax error
-                jp      type_mismatch_error ; a real numeric RHS -> ERR 13
+                jp      type_mismatch_error ; a numeric value -> ERR 13
 
 ; --- ex_tron / ex_troff: TRON | TROFF ---------------------------------------
 ; A one-byte flag and one hook. Neither takes an argument: `TRON 1` and `TROFF 1`

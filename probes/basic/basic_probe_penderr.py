@@ -187,10 +187,7 @@ CASES = [
     ("o.tm.let",   "t", CLS + f"V={TM}+{FP}"),
     ("o.tm.ary",   "t", CLS + f"W(0)={TM}+{FP}"),
 
-    # === o.pt.* A PARSE-TIME deferred code vs an EARLIER runtime fault =======
-    # ev_f_defer (expr.asm) was one of only two writers that already honoured
-    # first-error-wins; str_arg_empty (str-engine.asm) was not. Both are
-    # penderr_set calls now, so these two families must answer the same way.
+    # === o.pt.* A syntax error found while parsing vs an EARLIER runtime fault =
     ("o.pt.sin",   "t", CLS + "V=SIN(1/0,2)"),
     ("o.pt.sqr",   "t", CLS + "V=0*(1/0)+SQR()"),
     ("o.pt.left",  "t", CLS + 'Q2$=LEFT$(0*(1/0)+1)'),
@@ -386,33 +383,11 @@ def run_side(side: str, only: list[str]) -> dict:
 
 
 DENOMINATOR = (
-    "(WHICH WRITER of the pending-error cell reaches it first: the tree has "
-    "TWENTY-FOUR stores into FPERR -- twenty-one in the main ROM (float-arith "
-    "fp_div / check_preexp_bounds / fac_to_int_go / cpow's div0 and "
-    "illegal-fn arms / sdivmod_zerocheck, str-engine's five heap-OOM and "
-    "too-complex arms plus str_arg_empty and str_heap_oom_error, expr's "
-    "ev_f_defer and evmc_sqr/log/exp error tails, arrays' ary_engine_call "
-    "map, and type_mismatch_set) and THREE in sub-ROM page-1 tenants "
-    "(fp_pow x2, fp_exp), plus exec_stmt's per-statement CLEAR -- which "
-    "D-STMTPEND has since turned into the statement-boundary READER, so the "
-    "cell is now cleared by record_errline on the way out of a raise rather "
-    "than at the top of every statement (docs/spec-basic-stmtpend.md §3); the "
-    "one-lifetime-per-statement invariant this denominator rests on is "
-    "unchanged, and is now proved by that test instead of imposed by a store. "
-    "Reachable-in-one-statement pairs "
-    "are what this probe samples: div0, SQR-domain, overflow, the two "
-    "tenant-raised overflows, a parse-time deferred syntax error, and the "
-    "type fault) x (the ORDER the two faults occur in -- the SAME pair "
-    "concatenated both ways, which is the whole axis) x (WHICH READER "
-    "surfaces it: eval_int16_checked via WIDTH, ex_let via "
-    "check_expr_errors_popbc, ex_let_arr, exp_num, eval_chan, fch_check, "
-    "ev_ff_ckpdl, ev_mc_arg_checked -- the fourteen that used to test two "
-    "cells and now test one) x (TRAPPED vs UNTRAPPED, the second reading the "
-    "message TEXT, its line, and whether it printed ONCE). The type/numeric "
-    "pair itself is NOT re-derived here beyond the o.tm.* regression rows: "
-    "that is `make tmfp-acceptance` (50 rows), which together with "
-    "`make width-acceptance` (94, holding dfe-tmfp) and "
-    "`make locarg-acceptance` (45) is this slice's green control set."
+    "(pairs of faults that fit in one statement: div0, SQR's domain, overflow, the two overflows raised in the sub ROM, "
+    "a syntax error found while parsing, and the type fault) x (the ORDER the two occur in: the same pair both ways round) "
+    "x (WHERE the value goes: WIDTH, LET, an array element, PRINT, a channel number, MKI$ and the numeric functions) x "
+    "(TRAPPED or not, the second reading the message, its line, and whether it printed once). The type/numeric pair is held "
+    "by tmfp-acceptance; the o.tm.* rows are its regression rows."
 )
 
 

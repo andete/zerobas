@@ -75,9 +75,7 @@ tgt_store_desc:                             ; RVDESC already filled
                 or      e
                 jr      nz,tsr_put          ; an array element: DE = its descriptor
                 ; The scalar's slot through var_alloc_or_find (type 1, the `$`
-                ; unifier). Its contract is CF + HL = the entry / NC on OOM with
-                ; FPERR set; no caller of tgt_store_desc / _ref reads the flags
-                ; (FPERR is the signal).
+                ; unifier): HL = the entry; no room raises Out of memory.
                 ld      a,1
                 call    var_alloc_or_find
                 ld      de,3

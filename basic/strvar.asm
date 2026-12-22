@@ -141,11 +141,8 @@ str_eval_ok:
 ; Stack cost per nesting level is 6 B: `push hl`, the call into str_eval and
 ; str_eval's call of str_eval_one. ev_rel offers every operand to this probe before
 ; the statement's first stk_guard has run, so each level asks stk_room first, through
-; sep_eval (basic/main.asm); a refusal is the ordinary decline below with ERR 7
-; deferred. The numeric re-drive then refuses on its own: its descent reaches a
-; deeper guard (12 B a level against 6), so a numeric expression the numeric path
-; would finish is never refused here. (Measured on the VG-8020: it answers ERR 7
-; for 40 nested parentheses with little stack left.)
+; sep_eval (basic/main.asm), and with no room Out of memory is raised. (Measured on the
+; VG-8020: ERR 7 for 40 nested parentheses with little stack left.)
 ;
 ; A `(` here is unambiguously a subexpression, never a subscript: `A$(1)` reaches
 ; the variable arm via `is_letter`, which consumes the name first and only then
@@ -159,8 +156,7 @@ str_eval_paren:
                 push    hl                  ; the '(' -- restored if we decline
                 inc     hl
                 call    sep_eval            ; full string expression, `+` tail and all
-                                            ; (str_eval behind stk_room; CF clear on
-                                            ; a refusal, ERR 7 deferred)
+                                            ; (str_eval behind stk_room)
                 jr      nc,sep_decline      ; not a string inside -> hand it back
                 call    skip_spaces
                 cp      ')'
@@ -241,8 +237,7 @@ str_mkf:
                 cp      ')'
                 ; Anything but `)` here is `Syntax error` on the CF-3300 (`MKI$(1,1)`
                 ; reads (2, 20) there); str_eval_no would re-drive the whole thing
-                ; numerically and fail on the type instead. stmt_error keeps
-                ; first-error-wins, so a fault the argument already raised outranks it.
+                ; numerically and fail on the type instead.
                 ; Evidence: evidence/t6enum_b3.out.
                 jp      nz,stmt_error
                 inc     hl                  ; HL past ')'
@@ -287,8 +282,8 @@ mkf_none:
                 pop     de                  ; mkf_back, which nobody took
                 pop     iy
                 pop     ix
-                ld      a,5                 ; Illegal function call, DEFERRED --
-                jp      raise_now         ; first-error-wins outranks the syntax
+                ld      a,5                 ; Illegal function call
+                jp      raise_now
 mkf_back:
                 ei                          ; a CALLF returns DI
                 pop     iy
@@ -394,10 +389,8 @@ sid_read:
                 ; VG-8020 answers 14 without consuming them).
                 ; Evidence: evidence/inpoom_probe.out.
                 call    str_temp_alloc      ; A = n -> HL = the temp, DE = its body
-                                            ; (0: the out-of-space code is pending)
                 ld      (STRPTR),hl
-                ld      b,(hl)              ; B = n, the temp's [len] (allocated, so
-                                            ; check_expr_errors kept HL)
+                ld      b,(hl)              ; B = n, the temp's [len]
                 ex      de,hl               ; HL = the body
 sidr_lp:
                 push    bc

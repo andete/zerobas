@@ -73,10 +73,6 @@ exdf_run:
                 set     7,b                 ; the FN namespace
                 call    var_alloc_or_find   ; HL = the entry (created if new)
                 pop     de                  ; DE = the text pointer to record
-                ; `jp nc`, not `ret nc`: a statement handler is entered by `jp`,
-                ; so a bare `ret` would unwind to the run loop like an end-of-line
-                ; and the pending Out of memory would be reported against the
-                ; NEXT line. fp_runtime_error reloads FPERR itself.
                 inc     hl
                 inc     hl
                 inc     hl                  ; HL -> the value field
@@ -155,7 +151,7 @@ ev_fn:
                 rst    $10     
                 call    var_str_type        ; is the FN's own name a string name?
                 or      a
-                jp      nz,ev_f_tmm         ; deferred FPERR=10, as a string variable in
+                jp      nz,ev_f_tmm         ; Type mismatch, as a string variable in
                                             ; a numeric factor
                 call    fn_call             ; IX = cursor in, HL = cursor out
                 push    hl
@@ -175,9 +171,7 @@ str_ev_fn:
                 jp      z,str_eval_no       ; numeric FN -> hand the operand back
                 push    hl
                 pop     ix
-                call    sef_fn              ; fn_call behind stk_room: a refusal does not
-                                            ; return here, it declines to OUR caller with
-                                            ; HL on the FN token, ERR 7 deferred
+                call    sef_fn              ; fn_call behind stk_room
                 jp      str_eval_ok         ; VALTYP=1 + CF set
 
 ; --- fn_call: evaluate FN<name>[(<args>)] ----------------------------------
@@ -330,7 +324,7 @@ fn_ev_x:
 ; down under it once per actual, and that copy grows with the depth (measured
 ; slower: `DEF FNA(X)=FNA(X)` took 1010 jiffies to reach ERR 7 against 718).
 ; stk_guard covers this stack as it covers every expression.
-; A number is coerced here to the formal's type (FPERR on an int overflow, as
+; A number is coerced here to the formal's type (an int overflow raises, as in
 ; var_store_fac). A string is parked on the TEMP-DESCRIPTOR STACK, which the GC
 ; walks (the reference does the same: nine string actuals plus one pending
 ; temporary are `String formula too complex` on the VG-8020), and the entry keeps
@@ -384,11 +378,10 @@ fn_st_x:
 ; is three bytes; the old copy lies above TEMPPT, which the GC no longer walks.
 ; Evidence: evidence/fnstrtemp_run.out.
 fn_sn:
-                call    str_snapshot_arg    ; HL = STRPTR = a temp entry / STR_EMPTY
+                call    str_snapshot_arg    ; HL = STRPTR = a temp entry
                 pop     de                  ; DE = TEMPPT at the call
                 bit     7,h
-                jr      z,fn_sn_x           ; STR_EMPTY (the stack overflowed): a
-                                            ; main-ROM constant, nothing to move
+                jr      z,fn_sn_x           ; STR_EMPTY, a main-ROM constant: nothing to move
                 push    de
                 ld      bc,3
                 ldir                        ; DE <= HL always: forward is safe

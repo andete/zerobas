@@ -212,8 +212,8 @@ aer_top:
                                             ; ascending shift-left idiom
                 di
                 jr      aeng_ok             ; ARY_ERR=0 ok. (Not found went to
-                                            ; aeng_dim_neg: 2 -> IFC, ary_errmap ->
-                                            ; FPERR=8.)
+                                            ; aeng_dim_neg: ARY_ERR 2, Illegal function
+                                            ; call.)
 
 ; --- aeng_copy_str: ARY_OP=3 (COPY_STR, docs/spec-basic-arrays-slice3-strings.md §5.1/§5.2;
 ; docs/spec-basic-arrays-slice4a-string-heap.md §10 "String array element load/store").
@@ -376,10 +376,7 @@ aeng_scalar_alloc:
 ; is the whole bound. A stale frame would be a silent wrong answer: `X` would
 ; keep reading a dead formal after the call. raise_error resets FN_FEND for that
 ; reason (basic/interp.asm); rows o.errfend18 / o.errfend13 (`X` = 5 after a
-; body whose fault reached raise_error with the frame still live) cover it. (`X/0`
-; is a deferred error realized at the statement boundary, so its FN call
-; returns normally and fn_leave restores the frame first; it does not test the
-; reset.)
+; body whose fault reached raise_error with the frame still live) cover it.
 fn_shadow_find:
                 ld      d,a                 ; D = the type being looked up
                 ld      hl,FN_PAREA

@@ -231,9 +231,7 @@ vst_yes:
 ; in:  HL = cursor at the name's first letter (the caller has already checked
 ;           is_letter);
 ;      A  = the mode, as var_str_type returns it: 0 numeric / 1 string.
-; out: Z  = ok / NZ = the array resolve failed, FPERR already mapped+set by
-;           ary_engine_call (the caller aborts with `jp nz,fp_runtime_error`);
-;      BC = the key (a scalar target's store argument);
+; out: BC = the key (a scalar target's store argument);
 ;      HL = cursor past the whole reference (past `)` for an array; on the scalar
 ;           path, past any trailing spaces too);
 ;      (TGT_ADDR) = the element address, or 0 for a scalar.
@@ -445,8 +443,7 @@ tss_ary:
                 ld      (ARY_ADDR),de       ; dest element slot
                 ld      a,3
                 ld      (ARY_OP),a          ; op = 3 (COPY_STR)
-                jp      ary_engine_call     ; NZ + FPERR on OOM; every caller runs a
-                                            ; check_expr_errors* right after.
+                jp      ary_engine_call     ; raises on failure.
                                             ; The OOM is aeng_copy_str's heap_alloc, which
                                             ; arrives as ARY_ERR=5 -> ERR 14 `Out of string
                                             ; space` (as `INPUT A$(2)` on a full pool does on
@@ -548,17 +545,11 @@ vft_notfound:
 
 ; --- var_alloc_or_find: BC=key, A=type -> HL = entry base, CF set ------------
 ; A freshly allocated entry has name0/name1/type written and its value bytes
-; zero-filled, so an unset variable reads back as 0. CF clear = Out of memory:
-; the whole chain is exhausted, FPERR is already set (op=5's ARY_ERR=4 maps
-; through ary_errmap), and nothing is written. Shared by var_store_fac (which
-; overwrites the value afterward) and VARPTR (ev_f_varptr, expr.asm), which
-; only needs the entry to exist. Clobbers A, B, C, D, E, H, L; a caller that
-; needs the key afterward saves it. IX is saved across ary_engine_call for the
-; same reason as var_find_typed.
-; --- var_alloc_or_find: var_alloc_or_find, Out of memory raised on a failure ----------
-; Out: as var_alloc_or_find on success (CF set, HL = the entry). On failure
-; FPERR is already set, so it raises through fp_runtime_error (raise_error
-; resets SP, so raising one call deeper is the same raise).
+; zero-filled, so an unset variable reads back as 0. No room raises Out of memory
+; (ary_engine_call) with nothing written. Shared by var_store_fac (which overwrites the
+; value afterward) and VARPTR (ev_f_varptr, expr.asm), which only needs the entry to
+; exist. Clobbers A, B, C, D, E, H, L; a caller that needs the key afterward saves it.
+; IX is saved across ary_engine_call for the same reason as var_find_typed.
 ; Evidence: evidence/edges_rank.py.
 
 vaof_engine:                                ; var_alloc_or_find's tenant arm
@@ -568,8 +559,7 @@ vaof_engine:                                ; var_alloc_or_find's tenant arm
                                             ; insert-and-shift)
                 ld      (ARY_OP),a
                 push    ix                  ; guard the caller's IX
-                call    ary_engine_call     ; Z ok (ARY_ADDR=addr) / NZ:
-                                            ; FPERR already mapped+set (OOM)
+                call    ary_engine_call     ; ARY_ADDR = the entry, or raises Out of memory
                 pop     ix
                 ld      hl,(ARY_ADDR)
                 scf
@@ -579,8 +569,8 @@ vaof_engine:                                ; var_alloc_or_find's tenant arm
 ; The RHS is DE if the current (FACTYP)==2, else FAC/FACTYP hold its float
 ; value. It is coerced to type A (docs/concepts/variables.md), then
 ; stored (allocate if new). On a coercion overflow (int outside -32768..32767;
-; a single/double whose dec_exp escapes -63..63 after rounding) it sets FPERR
-; and returns without storing; the caller (ex_let) checks FPERR right after.
+; a single/double whose dec_exp escapes -63..63 after rounding) it raises
+; Overflow and stores nothing.
 ; Clobbers A, B, C, D, E, H, L.
 ;   -> int:    truncate toward zero, strict int16 domain (fac_to_int_strict,
 ;              the rule for \, MOD, AND, OR, XOR, NOT operands).
@@ -597,13 +587,13 @@ var_store_fac:
                 jr      vsf_coerced
 vsf_int:
                 call    fac_to_int_strict   ; -> DE (truncate, strict int16 domain);
-                                            ; sets FPERR=1 on overflow (spec §10.3)
+                                            ; past int16 raises Overflow
                 ld      (VS_INT_VAL),de     ; stash it: var_alloc_or_find (below) clobbers
                                             ; DE, so the int write-back reloads from RAM
 vsf_coerced:
                 pop     bc                  ; BC = key restored
                 ld      a,(VS_TARGET_TYPE)
-                call    var_alloc_or_find   ; BC,A -> CF/HL (name/type written + value
+                call    var_alloc_or_find   ; HL = the entry (name/type written + value
                                             ; zeroed if freshly allocated); clobbers DE
                 inc     hl
                 inc     hl
@@ -720,20 +710,17 @@ ary_apply_offset_hl_sub:
                 push    bc              ; return address back on top
                 ret
 
-; --- ela_err / elas_err / elas_abort_fp: ex_let_arr / ex_let_arr_str error tails
+; --- ela_err / elas_err: ex_let_arr / ex_let_arr_str error tails ------------
 ; ela_err discards the two-word [TYPE],[OFFSET] frame (ary_snapshot_offset plus
 ; the TYPE push) and raises; it is an alias of ems_err_pop2 (basic/str-engine.asm),
 ; which does the same job in other registers. The words are discarded and
 ; stmt_error opens with `xor a`, so the register difference does not matter.
-; ex_let_arr's RHS fault jumps to ela_rterr, since raise_error re-bases SP.
 ; Cross-region (page 1 -> low), gated by check_tenant_closure.py.
 ; Evidence: evidence/elaerr_knife.py.
 ela_err         equ     ems_err_pop2
 ; elas_err discards the one-word [OFFSET] frame; it is an alias of ems_err_pop1
 ; (byte-identical, position-independent), checked by check_tenant_closure.py.
 elas_err        equ     ems_err_pop1
-; elas_abort_fp is the one-word arm of the same fault tail, an alias of
-; cee_abort_fp (basic/interp.asm).
 
 ; --- for_get / for_set_typed: the FOR frame's loop variable ------------------
 ; in: FOR_CUR[0..2] = the frame's key (name0, name1, resolved type), as for_name
@@ -742,8 +729,8 @@ elas_err        equ     ems_err_pop1
 ;   for_get       -- loads the variable through var_load_fac (FAC/FACTYP =
 ;       type, DE = int16 tail).
 ;   for_set_typed -- NEXT's store: the live FACTYP/FAC/DE as combine_add left
-;       it, coerced by var_store_fac, whose FPERR on an int16 overflow is the
-;       reference's ERR 6 for a `%` loop (both references).
+;       it, coerced by var_store_fac, which raises ERR 6 when a
+;       `%` loop leaves int16 (both references).
 ; FOR's initial value is stored through the entry pointer by for_set_at
 ; (basic/program.asm), which also applies the `%` loop's int16-tail rule.
 for_get:
@@ -801,8 +788,8 @@ STR_EMPTY:      db      0                   ; a shared empty-string descriptor
 ; (str_snapshot_to_temp): a temp entry has a fixed address (the shift touches
 ; only [ARYTAB,ARYEND)) and is a GC root (sg_walk_temps). The snapshot is
 ; released after the store on every exit path by restoring the saved TEMPPT
-; exactly (not a blind +3), so it stays correct even if the snapshot overflowed
-; the temp stack (TEMPTOP then untouched; FPERR is already set either way).
+; exactly (not a blind +3), so it stays correct when the snapshot pushed no
+; slot (a source that is already a temp).
 ; Clobbers A, B, C, D, E, H, L; leaves (STRPTR) dangling at the released temp
 ; slot (no caller reads STRPTR after a store).
 str_set_key:
@@ -822,17 +809,14 @@ str_set_key:
                                             ; CLEAR-sized pool
     ELSE
                 call    str_snapshot_to_temp ; HL = temp desc (fixed addr, GC
-                                            ; root) / STR_EMPTY on overflow --
-                                            ; FPERR already set either way
+                                             ; root)
     ENDIF
                 pop     bc                  ; BC = [KEY]              [SAVED_TEMPPT]
                 push    hl                  ; [SAVED_TEMPPT][the source]: it rides the
                                             ; stack across the target alloc
                 ld      a,1                 ; type=1 -- the `$` unifier
-                call    var_alloc_or_find   ; CF + HL = the entry (found or newly
-                                            ; inserted) / NC: FPERR already
-                                            ; mapped+set (OOM). Callers read
-                                            ; FPERR, never the flags.
+                call    var_alloc_or_find   ; HL = the entry (found or newly inserted), or
+                                            ; raises Out of memory
                 inc     hl
                 inc     hl
                 inc     hl                  ; HL -> dest descriptor (entry+3)

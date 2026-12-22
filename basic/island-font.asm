@@ -10,8 +10,6 @@
 ems_print:
                 pop     de                  ; drop the saved operand-start (balances
                                             ; exps_print's push; str_eval already clobbers DE)
-                                            ; overflow happens inside str_eval's HEX$
-                                            ; argument conversion (fac_to_int_addr)
                 push    hl                  ; print_strval clobbers HL (token cursor)
                 call    print_strval_rel    ; print, then pop the item's temp
                 pop     hl
@@ -23,24 +21,19 @@ ems_print:
 ;   in:  HL = cursor ON the function's selector byte.
 ;   out: CF set: BC = the owned temp's descriptor address, STRPTR -> it, HL =
 ;        cursor just past the ','. CF clear: malformed call.
-; A malformed call does not bail from here: str_arg_empty ends in a decline out of
-; the verb, which behind a `call` would run one frame deeper and land back inside
-; this helper. So this returns CF clear and each caller does its own
-; `jp/jp nc,str_arg_empty` at the verb's frame depth. (A `pop af` bail would be
-; unobservable: its only outcome is a deferred error, whose report resets SP.)
-; Each level first asks stk_room (basic/main.asm; stk_guard's threshold,
-; non-dropping): a source nest such as LEFT$(LEFT$(... (Out of memory on the VG-8020) recurses through here
-; (str_arg_snap -> str_eval -> str_eval_one -> str_func_ff), 8 B per level, and the
-; count argument's guarded `eval` runs only after the inner level returns. A
-; refusal is the malformed-call exit: CF clear -> FPERR 4, which loses to the
-; deferred 6 from stk_room (first-error-wins).
+; A malformed call returns CF clear and each caller goes to str_arg_empty, which
+; raises Syntax error.
+; Each level first asks stk_room (basic/main.asm): a source nest such as
+; LEFT$(LEFT$(... recurses through here (str_arg_snap -> str_eval -> str_eval_one ->
+; str_func_ff), 8 B per level, and the count argument's guarded `eval` runs only after
+; the inner level returns. No room raises Out of memory, as on the VG-8020.
 str_arg_open:
-                call    stk_room            ; room for one more level?
-                ret     nc                  ; no -> ERR 7 deferred, CF clear: malformed
+                call    stk_room            ; room for one more level, or Out of memory
+                ret     nc                  ; (stk_room returns only with CF set)
                 call    inc_skip_paren     ; past the name and any spaces before '('
                 jr      nz,sao_empty
                 rst     $10                 ; past '(' and any spaces (both references); A = the byte.
-                                            ; Empty first arg -> deferred syntax error
+                                            ; An empty first argument is a Syntax error.
                                             ; Evidence: evidence/argspace_run.out.
                 cp      ')'
                 ret     z                   ; Z from an equal cp => CF clear: malformed
@@ -54,14 +47,14 @@ str_arg_open:
                 scf                         ; CF set = a well-formed call
                 ret
 sao_empty:
-                or      a                   ; CF clear -> the caller raises, in ITS frame
+                or      a                   ; CF clear -> the caller raises
                 ret
 
 ; LEFT$(a$,n): the first min(n,len) bytes. Snapshot the source into an owned
 ; temp, then truncate in place.
 str_fn_left:
                 call    str_arg_open        ; BC = temp addr; HL past the ','
-                jp      nc,str_arg_empty    ; malformed -> raise HERE, not one frame in
+                jp      nc,str_arg_empty    ; malformed -> Syntax error
                 push    bc                  ; save it across the numeric eval
                 call    eval_byte_arg       ; DE = n, 0..255 (or aborts)
                 pop     bc                  ; BC = temp addr
@@ -82,7 +75,7 @@ str_slice_done:
 ; RIGHT$(a$,n): the last min(n,len) bytes. Snapshot, then slice from (len-count).
 str_fn_right:
                 call    str_arg_open        ; BC = temp addr; HL past the ','
-                jp      nc,str_arg_empty    ; malformed -> raise HERE, not one frame in
+                jp      nc,str_arg_empty    ; malformed -> Syntax error
                 push    bc
                 call    eval_byte_arg       ; DE = n, 0..255 (or aborts)
                 pop     bc
@@ -100,11 +93,7 @@ str_fn_right:
 ;   in : BC = the temp copy [len][bytes], E = n (the requested count; D = 0,
 ;        eval_byte_arg's, is not read)
 ;   out: (STRPTR) = temp, E = min(templen, n), A = templen. BC, D, HL kept.
-; Only this middle span is shared: the prefix before it is identical, but its
-; `jr nc/nz,str_arg_empty` exits reach str_eval_no, a deferred error that returns
-; to the evaluator, so a helper's return address (or a selector flag parked on the
-; stack) would be left under it. This span starts after both sites' own `push hl`
-; and has no exit, so a call is exact.
+; It starts after both sites' own `push hl`.
 ; Evidence: tools/ngram_sweep.py.
 ; (str_lr_count itself is in basic/str-engine.asm, in the main low region.)
 
@@ -112,7 +101,7 @@ str_fn_right:
 ; p is 1..255 (eval_pos_arg raises on 0); p>len yields "". Snapshot, then slice.
 str_fn_mid:
                 call    str_arg_open        ; BC = temp addr; HL past the ','
-                jp      nc,str_arg_empty    ; malformed -> raise HERE, not one frame in
+                jp      nc,str_arg_empty    ; malformed -> Syntax error
                 push    bc                  ; [temp]
                 call    eval_pos_arg        ; DE = p, 1..255 (or aborts). p is the
                                             ; family's one 1-based argument:

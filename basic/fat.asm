@@ -113,11 +113,9 @@ ef_nocache:
                 ; FSP is not touched here, and the NEXT walk rests on that: the FOR run is
                 ; [CSP, FSP), so lowering the frontier is the push and the run stays
                 ; contiguous -- nothing but a FOR frame is pushed without also moving FSP.
-                ; A fault the limit or STEP expression deferred (a string: Type mismatch; STEP
-                ; with nothing: Missing operand) is raised here, before the frame is pushed, so
-                ; RESUME NEXT never finds a frame with a 0 step. The _popbc entry discards the
-                ; body pointer pushed above along with its own return. The call replaces `ld
-                ; hl,FOR_FRAME / call ctl_alloc` at the same 6 B: a longer sequence shifts the
+                ; An error in the limit or STEP expression (a string: Type mismatch; STEP with nothing:
+                ; Missing operand) has been raised before the frame is pushed, so RESUME NEXT never finds
+                ; a frame with a 0 step. A longer sequence here shifts the
                 ; code below the $6CF3 pin and breaks machine-code programs that call into it.
                 ; for_alloc lives in front of the $72D4 pin (basic/field.asm).
                 ; Evidence: probes/basic/spec/kfor.py.

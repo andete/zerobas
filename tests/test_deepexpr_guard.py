@@ -143,7 +143,7 @@ def run():
     print("# --- U1 stk_room: stk_guard's threshold, non-dropping ---")
     # Both called from a 1-instruction RAM stub so the call site's SP is the same:
     # `call <guard>` / `ret`. stk_guard DROPS its frame on a refusal and leaves
-    # through ev_f_defer, which then returns to the stub's caller -- also fine.
+    # through ev_f_raise, which raises.
     def stub_call(target):
         a = s[target]
         m.poke(STUB, bytes([0xCD, a & 0xFF, a >> 8, 0xC9]))

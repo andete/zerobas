@@ -124,17 +124,13 @@ flt_neg:
 ; mapped wherever they are.
 ; ===========================================================================
 
-; --- stk_room: stk_guard's test, non-dropping --------------------------------
-; out: CF set iff (the call site's SP - 2) > CTLLIM + STK_EVAL_RESERVE, the threshold
-;      stk_guard (basic/expr.asm) tests, so a recursion arm and a factor refuse at
-;      the same byte. On a refusal ERRNO_OOM is deferred (first error wins,
-;      penderr_set) and it returns CF clear, A = ERRNO_OOM (Z is not defined).
-;      Preserves BC, DE, HL, IX, IY; A on success.
-; Not stk_guard itself: that drops its caller's frame and leaves as a failed factor
-; (DE = 0, ev_f_defer), whereas a string arm must decline (CF clear, cursor
-; restored) through its own exit. The -2 in the constant: stk_guard's `sbc` sees the
-; site's SP-2, here it sees SP-4 (the return plus our pushed HL), so loading R-2
-; makes both tests mean "site SP - 2 > CTLLIM + R".
+; --- stk_room: raise Out of memory unless there is room to recurse ------------
+; Returns CF set iff (the call site's SP - 2) > CTLLIM + STK_EVAL_RESERVE, the
+; threshold stk_guard (basic/expr.asm) tests, so a recursion arm and a factor refuse
+; at the same byte; otherwise it raises. Preserves A, BC, DE, HL, IX, IY.
+; The -2 in the constant: stk_guard's `sbc` sees the site's SP-2, here it sees SP-4
+; (the return plus our pushed HL), so loading R-2 makes both tests mean
+; "site SP - 2 > CTLLIM + R".
 ; Evidence: evidence/deepexpr_probe.py.
 stk_room:
                 push    hl
@@ -146,23 +142,13 @@ stk_room:
                 sbc     hl,sp               ; CF iff SP is above it: room to recurse
                 pop     hl
                 ret     c
-                ld      a,ERRNO_OOM         ; -> ERR 7 at the statement boundary
-                jp        raise_now         ; returns our flags (CF clear), A = 6
+                ld      a,ERRNO_OOM         ; no room: Out of memory
+                jp        raise_now
 
-; --- sh_go_g: sh_go behind stk_room, with a safe skip --------------------------
+; --- sh_go_g: sh_go behind stk_room ---------------------------------------------
 ; The guarded entry of the string-heap gateway, for every op reached from an
-; expression (str_temp_alloc, sst_op, sct_go's APPEND, str_temp_slice, ev_ff_val,
-; shx_tail, INSTR, str_cmp_bits, ssk_store through ssk_go, and both of fre_go's
-; ops). In and out as sh_go, plus the skip:
-;   skip: A = 6 (ERRNO_OOM, already deferred), NZ, CF clear, HL = STR_EMPTY,
-;         DE = 0, BC and a caller-pushed 4th word untouched; the tenant is not
-;         entered.
-; A skip publishes only STR_EMPTY and DE = 0, never the caller's own registers
-; (else sst_op would publish the source descriptor as STRPTR and a later slice or
-; append would write through it). STR_EMPTY is main page-1 ROM, mapped while a
-; page-0 tenant runs, so a write through it is ignored. The error is 7, not 14: each
-; caller's own OOM arm defers ERRNO_STROOM (ERR 14 under CLEARPOOL), and that loses
-; to the ERRNO_OOM stk_room deferred first.
+; expression. In and out as sh_go; with no room for the call Out of memory is raised
+; and the tenant is not entered.
 sh_go_g:
                 call    stk_room            ; keeps A (the op); no room: Out of memory is raised
                 jp      sh_go
@@ -315,8 +301,7 @@ filtab_fill:
                 inc     a
                 jp      ftf_a
 
-; --- str_heap_oom_error: raise "Out of memory" (FPERR=6, the code arrays' own OOM uses) --
-; (basic/str-engine.asm's; it sits here for room.)
+; --- str_heap_oom_error: raise ERRNO_STROOM, Out of string space ---------------
 str_heap_oom_error:
                 ld      a,ERRNO_STROOM
                 jp      raise_now
@@ -517,10 +502,8 @@ __MEAS_LOW_END:
 ;   out: HL = the free bytes (never below 0). Clobbers as sh_go.
 ; FRE(s$) is sh_go untouched: the string pool has no stack in it. Without the
 ; sub-ROM the result word stays 0 and FRE(n) reads the fixed value.
-; Both ops go through the guarded gateway, and a skipped op reads 0 (not
-; STR_EMPTY's address, a plausible FRE, with ERR 7 pending behind it); FRE(n) then
-; skips the tenant CALSLT too, which would otherwise run with less than the
-; reserve free.
+; Both ops go through the guarded gateway, which raises Out of memory when the stack
+; has no room for the tenant.
 ; Evidence: evidence/freshape_run3.out.
     IF CLEARPOOL
 fre_go:
@@ -529,7 +512,7 @@ fre_go:
                 push    ix                  ; the mark (sh_go clobbers IX)
                 call    sh_go_g             ; HL = the free variable space
                 pop     de                  ; DE = the mark (pop keeps the flags)
-                jr      nz,fre_zero         ; skipped -> 0, and no tenant call
+                jr      nz,fre_zero         ; Z from sh_go: this op has no failure
                 push    hl
                 ld      hl,0
                 push    hl                  ; the tenant's result word, 0 = none
@@ -547,7 +530,7 @@ fre_zero:
 frg_pool:
                 call    sh_go_g             ; FRE(s$): the string pool, no stack in it
                 ret     z
-                jr      fre_zero            ; a skipped op reads 0
+                jr      fre_zero            ; (as above: not taken)
     ENDIF
 
 ; ===========================================================================
@@ -561,23 +544,21 @@ frg_pool:
 ; --- sef_fn: str_ev_fn's fn_call, behind stk_room ----------------------------
 ; A string FN level costs a pool frame and ~10 B of stack; fnf_save's own
 ; CTL_FRAME_MARGIN (256, below SP) normally refuses long before this does, so this
-; test is the second line. A refusal discards str_ev_fn's return (its
-; `jp str_eval_ok`) and declines to its caller, HL on the FN token: the numeric
-; re-drive then defers Type mismatch, which loses to the 7.
+; test is the second line. No room raises Out of memory.
 sef_fn:
                 call    stk_room
-                jp      c,fn_call
+                jp      c,fn_call           ; (stk_room returns only with CF set)
                 pop     af                  ; drop str_ev_fn's return address
                 jp      str_eval_no         ; CF clear, HL = the FN token
 
 ; --- fch_ctx_g: VARPTR(#n)'s fch_ctx_addr, behind stk_room --------------------
 ; fch_ctx_addr serves statement callers too (FIELD, file I/O, CLOAD, boot,
-; disk.rom), so the test is at the one expression caller instead of in it. A
-; refusal reads 0 with ERR 7 deferred; A (the channel) is kept on success.
+; disk.rom), so the test is at the one expression caller instead of in it. No room
+; raises Out of memory; A (the channel) is kept.
 fch_ctx_g:
                 call    stk_room
-                jp      c,fch_ctx_addr
-                ld      hl,0                ; a skipped address reads 0
+                jp      c,fch_ctx_addr      ; (stk_room returns only with CF set)
+                ld      hl,0
                 ret
 
 

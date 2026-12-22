@@ -75,8 +75,9 @@ ex_def:
                 push    af                  ; save index across '=' + eval
                 call    skip_eq             ; '=' crunches to $EF
                 jp     nz,ex_def_err
-                inc     hl                  ; POKE's address reader (-32768..65535, FPERR=1
-                call    eval_addr           ; past it) and its check, before the store:
+                inc     hl
+                call    eval_addr           ; POKE's address reader: Overflow outside
+                                            ; -32768..65535, raised before the store
                 pop     af                  ; A = index
                 push    hl                  ; guard cursor across the store
                 call    usr_setslot         ; USRTAB[index] = DE
@@ -246,8 +247,7 @@ evu_num:
                 jr      usr_call            ; perform the call (preserves IX) -> DE
 ev_usr_err:
                 pop     af                  ; discard saved index
-                jp      ev_f_empty          ; the checked deferred syntax error, DE = 0: a
-                                            ; bare `A=USR` / `USR1` / `USR+1` is Syntax
+                jp      ev_f_empty          ; a bare `A=USR` / `USR1` / `USR+1` is Syntax
                                             ; error on the VG-8020
 
 ; --- ev_usr_index: optional USR number 0..9 from the IX stream -------------

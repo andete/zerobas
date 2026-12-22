@@ -20,7 +20,7 @@
 ; The conversion is the house address domain: `eval_addr` (eval +
 ; fac_to_int_addr -> domain_convert_core in address mode), the same one POKE
 ; and VPOKE call. Domain -32768..65535; values >= 32768 wrap by -65536 first,
-; then truncate toward zero; outside -> Overflow (ERR 6) via FPERR. Measured
+; then truncate toward zero; outside -> Overflow (ERR 6). Measured
 ; against the VG-8020 in spec §1.3, including `65534.6` -> 65535 and
 ; `65535.4` -> 0, which only wrap-then-truncate explains.
 ;

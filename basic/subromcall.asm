@@ -80,8 +80,8 @@ sr_slot:                                    ; A = the slot id
 
 ; subrom_absent_error: defensive statement abort for a sub-ROM-backed statement in
 ; a build without the sub-ROM (never reached on the merged machine, which always
-; ships it -- §3d). Mirrors fp_runtime_error's tail (zero PRDEST, print, ret to the
-; statement driver's caller). Direct print, no " in <line>" suffix.
+; ships it -- §3d). Zeroes PRDEST, prints and returns to the statement driver's
+; caller. Direct print, no " in <line>" suffix.
 ; err_subrom_absent aliases err_illegal_fn (basic/aliases-early.inc).
 subrom_absent_error:
                 xor     a

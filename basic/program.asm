@@ -1257,8 +1257,7 @@ for_set_at:
 ;      (fac_to_int_strict), single ROUNDS to 6 digits, a double already in FAC is
 ;      written as it stands and anything else is widened and packed; a FAC with
 ;      exponent byte 0 keeps its digit bytes (vsf_float_coerce).
-;      A coercion-time Overflow sets FPERR and writes NOTHING -- the caller's
-;      fp_stmt_done raises it. Clobbers A, B, C, D, E, H, L.
+; A coercion Overflow is raised with nothing written. Clobbers A, B, C, D, E, H, L.
 ; var_store_fac's store with its lookup taken out: LET and FOR find-or-create the
 ; target before the right side and hand the entry here, so there is one lookup
 ; and no key/type carried across the coercion. The type comes from the entry's
@@ -1294,8 +1293,8 @@ vsa_copy:
                 ldir                        ; FAC -> value field, verbatim
                 ret
 vsa_int:
-                call    fac_to_int_strict   ; DE = the value (truncated, strict int16);
-                                            ; FPERR on overflow
+                call    fac_to_int_strict   ; DE = the value (truncated); past int16 raises
+                                            ; Overflow
                 pop     hl                  ; HL = the value field
                 ld      (hl),e
                 inc     hl
@@ -1306,7 +1305,7 @@ vsa_int:
 ; (2/4/8); DE / FAC = the RHS, var_store_fac's RHS contract. It is var_store_at
 ; past its entry-type read -- the same frame ([value] pushed, A = type) -- and the
 ; double arm enters at vsa_dwiden, below the FACTYP==8 skip, so an element is
-; always widened + repacked. Overflow: FPERR set, nothing written.
+; always widened + repacked. An Overflow is raised with nothing written.
 ary_store_write:
                 push    hl
                 cp      2
@@ -1477,11 +1476,10 @@ ef_nocache:
                 ; run is [CSP, FSP), so lowering the frontier is the push and the run
                 ; stays contiguous -- nothing but a FOR frame is pushed without also
                 ; moving FSP.
-                ; A fault the limit or STEP expression deferred (a string: Type
-                ; mismatch; STEP with nothing: Missing operand) is raised here,
-                ; before the frame is pushed, so the NEXT that RESUME NEXT reaches
-                ; finds no frame, as on both references. The _popbc entry discards
-                ; the body pointer pushed above along with its own return.
+                ; A fault in the limit or STEP expression (a string: Type mismatch;
+                ; STEP with nothing: Missing operand) is raised before the frame is
+                ; pushed, so the NEXT that RESUME NEXT reaches finds no frame, as on
+                ; both references.
                 ; The two calls below must stay the size of the `ld hl,FOR_FRAME /
                 ; call ctl_alloc` pair they replace (6 B): an inline 3 B call here
                 ; shifted the code up to the $6CF3 pin and machine code that calls
@@ -1717,9 +1715,8 @@ nx_slow:
                 call    combine_add         ; var + step
                 ; as after combine_cmp below
                 ; z80flow: depth 4
-                call    for_set_typed       ; stored, and left in FAC/DE as stored
-                                            ; the NEXT line -- not at the body's
-                                            ; first statement
+                call    for_set_typed       ; stored, and left in FAC/DE as stored; a `%`
+                                            ; loop's Overflow is raised here, in the NEXT line
                 call    push_lhs_frame
                 ld      hl,FOR_LIM
                 call    slot_load
@@ -2343,19 +2340,13 @@ exr_lp:
                 pop     bc                  ; the key (inp_num clobbers BC)
                 jr      c,exr_nan           ; CF: not a number (only blanks may follow)
                 call    inp_store           ; int16 or float -> the target (scalar or element), coerced
-                jr      exr_chk             ; `99999` into A% is Overflow: the check below
+                jr      exr_chk             ; (`99999` into A% raised Overflow in inp_store)
 exr_str:
                 pop     bc                  ; the key
                 call    tgt_store_ref       ; var$[key] = the DATA item's bytes
                                             ; or the resolved element (op=3 COPY_STR)
 exr_chk:
                 pop     hl
-                ; The ex_input hazard: a scalar-chain OOM in str_set_key sets FPERR without
-                ; aborting on its own, and would otherwise be cleared at the next exec_stmt. The
-                ; boundary reports a live code rather than clearing it, so this check decides where
-                ; the abort lands, not whether there is one (spec-basic-stmtpend.md §6.3). Both guard
-                ; words are already popped, so this is the SP-clean site variant (TMISMATCH is always
-                ; 0: READ never sets it). The numeric store joins here, for its Overflow.
                 call    skip_comma          ; more variables to fill?
                 jp      nz,exec_stmt        ; READ statement done
                 jr      ex_read             ; a comma: ex_read's own `inc hl` steps
@@ -2380,8 +2371,7 @@ exr_nan:                                    ; the item is not a number
 ; alike, while RESUME NEXT still goes on after the READ. So ERL and `.` come from the
 ; item's line (HL, from RDV_LINE above), not from record_errline, and the raise
 ; enters at rerr_msg, past it; the trap capture (CURLINE / SAVTXT, the resume point)
-; is untouched. A pending numeric fault still outranks it, as in stmt_error;
-; check_fperr_only returns only with FPERR already 0.
+; is untouched.
 ; Evidence: evidence/readerl_run.out.
 exr_syn:
                 inc     hl

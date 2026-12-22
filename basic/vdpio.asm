@@ -47,12 +47,8 @@ do_out:
                 ; Applying the byte domain to both arguments would be a regression
                 ; on the port.
                 call    eval_addr           ; port, checked
-                call    vdp_comma_byte      ; BC = the port, DE = the byte value
-                                            ; across both evals, set-only) -> Overflow
-                                            ; abort (ERR 6). SP-clean tail-jumped-driver
-                                            ; shape as ex_if/ex_let: on abort it discards our
-                                            ; dead resume addr; on OK it returns here. No
-                                            ; HL guard around `out (c),a` (out preserves HL).
+                call    vdp_comma_byte      ; BC = the port, DE = the byte value. No HL
+                                            ; guard around `out (c),a` (out preserves HL).
                 ld      a,e                 ; A = low byte of value
                 out     (c),a               ; raw Z80 port write
                 jp      exec_stmt           ; HL still the cursor (out preserves it)
@@ -63,13 +59,9 @@ do_out:
 ; (eval_byte_checked: ERR 5 outside 0..255, ERR 6 outside int16), HL past it.
 ; The VALUE is a byte, not an address: the address domain wraps by design, so
 ; `,256` would write 0 and `,-1` would write 255 with no error, where both
-; references raise ERR 5 and write nothing. The int16 stage of eval_byte_checked
-; runs check_fperr_only on the sticky FPERR first, so a bad address with a bad
-; value (`POKE 99999,256`) stays ERR 6 (measured): overflow beats domain.
-; The first argument is popped into BC here, before the check, so the stack is
-; SP-clean for check_fperr_only. A missing comma raises Syntax error from inside
-; req_comma, and raise_error resets SP, so the extra return addresses on that
-; path are harmless.
+; references raise ERR 5 and write nothing. A bad address with a bad value
+; (`POKE 99999,256`) is ERR 6 (measured): the caller's address domain has raised it
+; before this runs. A missing comma is raised inside req_comma.
 vdp_comma_byte:
                 push    de
                 call    req_comma           ; comma required, consumed; none -> ERR 2

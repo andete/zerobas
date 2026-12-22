@@ -215,11 +215,8 @@ pu_emit_tail:
 ; pu_do_number -- eval the next value and emit it right-justified in PU_W; '%' + full
 ; number on overflow. HL = token cursor (guarded across div10). Clobbers everything.
 pu_do_number:
-                call    eval                ; DE = value; HL advanced
-                ; raise the value's deferred fault here: a string in a numeric field
-                ; (`PRINT USING "##";"AB"`) would otherwise surface at the next
-                ; statement boundary, naming the wrong line in ERL
-                ; Evidence: evidence/resnexteol_measure.out.
+                call    eval                ; DE = value; HL advanced. A string here
+                                            ; (`PRINT USING "##";"AB"`) raises Type mismatch
                 push    hl                  ; guard the token cursor
                 ; --- route by type ---------------------------------------------
                 ; An integer (FACTYP=2) takes the cheaper resident path. Anything

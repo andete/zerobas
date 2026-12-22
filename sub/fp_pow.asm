@@ -36,11 +36,10 @@
 ; documented bounded deviation (§2 relaxation).
 ;
 ; Home: the sub-ROM page-1 island (sub/sub.asm), dispatched from combine_pow
-; through subrom_call / SUBROM_ENTRY_BASE_P1+SUBROM_IDX_POW. Compute-only:
-; every disposition, including the frac path's huge-|t| overflow/underflow
-; replica of evmc_exp's coarse check (§12.6), goes through FPERR alone, since
-; combine_pow reads only CF (A is not preserved across CALSLT). Every exit is
-; a plain `ret`.
+; through subrom_call / SUBROM_ENTRY_BASE_P1+SUBROM_IDX_POW. Compute-only: an
+; Overflow, including the frac path's huge-t replica of evmc_exp's coarse check
+; (§12.6), is raised here, and every other exit is a plain `ret`. combine_pow reads
+; only CF (A is not preserved across CALSLT).
 ;
 ; RAM (§13.5; only the MATH_*/HORNER_* and SQRT_* aliases of basic/sysvars.inc):
 ;   int path: SQRT_X := s (the running square), SQRT_Y := acc stash across
@@ -60,7 +59,7 @@
 ; (index 14; only fp_add/fp_sub alignment does, via dig15_shr/dig15_shl), but
 ; every fp_mul in the int loop is still followed by `ld hl,ARGA / call
 ; widen_fac_to`. An underflowing fp_mul aborts silently (check_preexp_bounds'
-; cpb_abort -> raf_zero_ok, no FPERR): FAC := 0 but ARGA keeps the stale
+; cpb_abort -> raf_zero_ok): FAC := 0 but ARGA keeps the stale
 ; pre-multiply operand. Copying ARGA directly would keep reusing the last
 ; nonzero value (`0.5^2000` printed 2.4308653429145E-63 instead of 0), so ARGA
 ; is re-derived from FAC, which is always right. The frac path does the same
@@ -125,12 +124,10 @@ fpw_done:
                 ld      hl,ARGA
                 call    cpy_argb    ; ARGB := p (acc)
                 call    one_to_arga         ; ARGA := 1.0
-                ; Tail jp, not arga_pack_fac: fp_div's overflow abort sets FAC := 0
-                ; without touching ARGA (still the numerator 1.0), so re-packing from
-                ; ARGA would overwrite the Overflow result with 1.0.
+                ; Tail jp: fp_div leaves FAC packed, or raises Overflow.
                 jp      fp_div              ; FAC := 1/p, correctly rounded
 fpw_recip_zero:                             ; reciprocal of underflowed 0 = Overflow
-                jr      fpwf_overflow       ; (pinned: .5^-2000); same `ld a,1 / penderr_set` tail
+                jr      fpwf_overflow       ; (pinned: .5^-2000)
 
 ; --- frac path: EXP(y*LOG(x)) (§13.1 rule 4) ---
 ; y (ARGB) is stashed on the machine stack across `call fp_log`; a RAM-cell
@@ -189,4 +186,4 @@ fpwf_huge:
                 ret                         ; (no error, as EXP(-huge))
 fpwf_overflow:
                 ld      a,6
-                jp        raise_now         ; t >= 1000: e^t overflows (penderr_set keeps every register)
+                jp        raise_now         ; t >= 1000: e^t overflows

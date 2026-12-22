@@ -16,7 +16,7 @@
 ;   SIN := sin(2pi * frac(t)), x's sign       (SIN odd)
 ;   COS := sin(2pi * frac(round14(0.25 - t))) (COS even; the 0.25 - t is
 ;                                              rounded before the fraction)
-;   TAN := SIN / COS, and a COS of exactly 0 is Overflow (FPERR 1)
+;   TAN := SIN / COS, and a COS of exactly 0 is Overflow
 ;
 ; This fits all 19 measured VG-8020 rows (1E10..1E38, the 5E13/7E13 TAN-Overflow
 ; edge, both signs, SIN(1000), COS(pi/2)'s -6.2831853071796E-14). The rest is
@@ -36,9 +36,9 @@
 ; Reuses fp_sqrt.asm's fat_copy18, cpy_* entries and fsq_mk_small, fp_atan.asm's
 ; fp_poly_horner and math-coeffs.inc's SIN_COEF/COS_COEF/INV_TWO_PI/HALF_PI.
 ;
-; Every path ends in a plain `ret` with no status byte in A (A does not survive
-; the CALSLT); the one error, TAN's Overflow, is the deferred FPERR the caller
-; raises. Compute-only: FAC is set, FACTYP/DE are each evmc_* stub's job.
+; Every path but one ends in a plain `ret` with no status byte in A (A does not
+; survive the CALSLT); TAN's Overflow is raised here (raise_now maps the main ROM
+; back). Compute-only: FAC is set, FACTYP/DE are each evmc_* stub's job.
 ;
 ; Zero-safe pack: arga_pack_fac requires a nonzero ARGA_DIG, and SIN(0),
 ; COS(pi/2-ish) and every |s| >= 1E13 produce an exact 0. fsc_trig_pack writes
@@ -299,8 +299,7 @@ fp_cos:
 ; --- fp_tan: ARGA (widened x) -> FAC. TAN(x) = SIN(x)/COS(x), each by its own
 ; reduction as the reference computes them: two kernel runs, so x waits on the
 ; stack (18 B) while the first owns every MATH_* cell. A COS of exactly 0 is
-; Overflow, as on the VG-8020 (TAN(1E38): SIN 0, COS 0, ERR 6) -- FPERR 1,
-; raised by the caller like every other deferred numeric error.
+; Overflow, as on the VG-8020 (TAN(1E38): SIN 0, COS 0, ERR 6).
 fp_tan:
                 ld      a,(ARGA+FPNUM_SIGN)
                 ld      (MATH_N),a          ; save x-sign

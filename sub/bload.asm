@@ -114,8 +114,8 @@ seqio_tenant:
 ; and -1 once the last line is read. The tape reader keeps (CAS_BUFP)+CAL_CNT
 ; on the NEXT byte after every serve and latches CAL_NEEDFILL = 2 when there is
 ; none, so the end is that latch, or a Ctrl-Z next (the soft end cas_in_getbyte
-; stops INPUT# on). A peek, nothing consumed. Any other device channel keeps
-; ev_f_ifc's answer: main's deferred FPERR=3 (first error wins), EOF reading 0.
+; stops INPUT# on). A peek, nothing consumed. Any other device channel is Illegal
+; function call.
 ; Evidence: evidence/eofcas_run.out.
 sq_deveof:
                 ld      a,h

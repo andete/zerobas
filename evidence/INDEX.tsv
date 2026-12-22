@@ -4688,8 +4688,8 @@ evidence/strlong_probe.py	d6a4f3bb67e9				n/a
 evidence/strout.asm	2cac15e16ea2				n/a	
 evidence/strout_probe.py	1dc94ecf1a8a				n/a	
 evidence/strout_run.out	2cac15e16ea2				unknown	
-evidence/strpeak_probe.py	8da91e3ff13c				n/a	
-evidence/strpeak_run.out	8da91e3ff13c	evidence/strpeak_probe.py	Philips_VG_8020; python3 -u evidence/strpeak_probe.py zerobas_MSX1_EU_DISK		stated	file
+evidence/strpeak_probe.py	131e59973465				n/a	
+evidence/strpeak_run.out	131e59973465	evidence/strpeak_probe.py	Philips_VG_8020; python3 -u evidence/strpeak_probe.py zerobas_MSX1_EU_DISK		stated	file
 evidence/strscr_census.out	2afe42fde9c5	evidence/strscr_census.py			inferred	name
 evidence/strscr_census.py	2afe42fde9c5				n/a	
 evidence/strscr_probe.out	2afe42fde9c5	evidence/strscr_probe.py			inferred	name

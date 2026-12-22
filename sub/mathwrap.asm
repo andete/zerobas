@@ -13,9 +13,9 @@
 ; runs, and they are copied back. The scratch is not in zerobas's own workspace
 ; window ($F16E-$F194): that is RAM a diskless VG-8020 leaves to programs.
 ;
-; The restore always runs: a page-1 tenant cannot raise (main page 1 is
-; switched out), and every math error is deferred through FPERR (penderr_set),
-; so each body returns; none of sub/fp_*.asm raises or jumps to an error tail.
+; The restore runs whenever the body returns. A body that raises (raise_now maps the
+; main ROM's page 1 back and resets the stack) leaves the host overwritten: no FN
+; call or PRINT USING is live after an error.
 ; The shadow set is safe: the caller's DE / HL (^'s n and j) ride in it across
 ; the save copy, and C-BIOS's KEYINT pushes the shadow set (exx / ex af,af' /
 ; push x4) before anything else, so an IRQ cannot touch it. Nothing the ISR
@@ -60,7 +60,7 @@ mw_body:
                 ld      bc,MW_N
                 ldir                        ; host -> stack
                 exx                         ; DE / HL back
-                call    mw_jpix             ; body: results in FAC / FACTYP / FPERR
+                call    mw_jpix             ; body: results in FAC / FACTYP
                 push    af
                 ld      hl,2
                 add     hl,sp               ; HL = the save area (past AF)

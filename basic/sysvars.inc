@@ -1511,8 +1511,8 @@ ARY_ERR         equ     $F6F9   ; [tenant return] 0 ok; 1 Subscript-oor; (1 B)
                                 ; 0, a miss is not an error); 5 Out of string
                                 ; space -- COPY_STR's heap_alloc could not get
                                 ; a BODY out of the `CLEAR n` pool. ary_errmap
-                                ; maps 4 -> FPERR=6 -> ERR 7, where both
-                                ; references answer ERR 14 for a store.
+                                ; (basic/input.asm) gives each its ERR number;
+                                ; both references answer ERR 14 for a store.
 
 ; --- Phase 1: CLEAR memory-top sysvar --------------------------------------
 ; HIMEM is where CLEAR [<strings>][,<himem>] stores "the highest RAM address BASIC

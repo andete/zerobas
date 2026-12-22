@@ -73,7 +73,7 @@ ms_clsall:
 
 ; vsf_float_coerce: var_store_fac's (basic/vars.asm) coercion of FAC to a single
 ; (A = 4) or double (A = 8) target; here where there is room. Out: FAC packed in
-; the target's type, FACTYP the target's, DE its int16 value, FPERR on overflow.
+; the target's type, FACTYP the target's, DE its int16 value; an Overflow is raised.
 ; A FAC whose exponent is 0 (the value 0; exponent byte 0 or &H80) with digit
 ; bytes in it keeps them and its sign bit, as the VG-8020's LET does: a single
 ; stored into a double is its 4 bytes and four zero bytes, a double stored into a

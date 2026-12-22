@@ -8,7 +8,7 @@
 ; calls the tokeniser in the sub-ROM); exec / exec_stmt (walk a line statement by
 ; statement, separated by ':', dispatching each through the statement table in
 ; basic/field.asm on its leading token); the error path (raise_error, error_ent,
-; fp_runtime_error, ex_error, ex_resume and the ON ERROR bookkeeping); and the
+; ex_error, ex_resume and the ON ERROR bookkeeping); and the
 ; statements that belong to the spine itself: REM, DATA, LET (ex_let, ex_letkw),
 ; GOTO and IF. The small argument helpers the other statements share (skip_comma,
 ; skip_eq, get_int16_checked, get_byte_arg and the like) are here too.
@@ -363,36 +363,19 @@ is_lref:
 ; --- str_target_parse: a string variable target, type-checked and parsed ----
 ; Used by INPUT#'s variable list (files.asm), LINE INPUT (input.asm) and the MID$
 ; statement (str-engine.asm): require the `$` suffix, raise ERR 13 without it,
-; parse the reference (array element included), and raise a deferred numeric
-; fault if the subscript evaluation left one.
+; parse the reference (array element included). A fault in the subscript is raised by
+; tgt_parse, so `LINE INPUT A$(0*(1/0))` fails before it waits on the keyboard, as on
+; both references.
 ;   in:  HL = cursor on the variable name.
-;   out: BC = key, HL past the whole reference, (TGT_ADDR) = element address or
-;        0.
-; Both bails never return (stmt_error and fp_runtime_error each reset SP from
-; SAVSTK), so no `ret` depth can change behind the `call`.
+;   out: BC = key, HL past the whole reference, (TGT_ADDR) = element address or 0.
 str_target_parse:
                 call    var_str_type        ; A = 1 iff the name has a `$` suffix
                 or      a
                 jp      z,type_mismatch_error   ; both references answer ERR 13 here
-                                            ; (`MID$(A,1,1)="X"`, `LINE INPUT A`
-                                            ; with a numeric A). A direct raise is
-                                            ; safe: this test is the first thing the
-                                            ; statement does, so no fault can be
-                                            ; pending for it to override.
+                                                ; (`MID$(A,1,1)="X"`, `LINE INPUT A`
+                                                ; with a numeric A)
                 call    tgt_parse       ; BC = key, HL past the reference,
                                             ; (TGT_ADDR) = element addr
-                ; Evidence: docs/spec-basic-ngram9.md §4.
-                ; The bail below is load-bearing: it is reached and taken (retarget
-                ; the jump and `s.mid.sub` moves ERR 11 -> ERR 13). MID$'s very next
-                ; act, eval_pos_arg -> get_int16_checked, would re-raise a pending
-                ; FPERR anyway, but that cover is MID$'s alone: inpc_line (input.asm)
-                ; and inp_readvar (files.asm) reach check_expr_errors only after
-                ; read_line / read_into_strscr and tgt_store_str. Without this bail
-                ; `LINE INPUT A$(0*(1/0))` waits on the keyboard where both
-                ; references raise at once, and both sites store through a TGT_ADDR
-                ; that tgt_parse's own `ret nz` never wrote (it returns from tp_ary,
-                ; ahead of tp_set's `ld (TGT_ADDR),de`): a stale address.
-                                           ; a deferred fault from the subscript
                 ret
 
 ; --- req_operand: a value is required at the cursor -------------------------
@@ -491,19 +474,6 @@ exec_stmt:
                 ; records it) or at the line's end, and a THEN / ELSE clause keeps the IF's, as
                 ; MS-BASIC's NEWSTT does. rp_exec records a line's or a resumed statement's.
                 ; Evidence: docs/spec-basic-stmtpend.md.
-                ; The statement boundary reads FPERR rather than clearing it. A
-                ; pending code here means the statement that just finished faulted
-                ; and nobody looked (`SCREEN 0*(1/0)`, `DEFUSR=0*(1/0)` and `FOR
-                ; I=0*(1/0) TO 3` raise Division by zero on both references), so
-                ; report it. The clear is then free: A is 0 on the fall-through
-                ; exactly when the cell already is, so the cell is zero at every
-                ; statement start. record_errline (which every raise passes
-                ; through) consumes the code, so a trapped error's handler cannot
-                ; re-raise the code that entered it. Cold boot must still zero the
-                ; cell (see the cold-only hook above). Only a pending code takes
-                ; the call, the same `call` as ever, so check_fperr_only's abort
-                ; discards the same return word.
-                                            ; of the statement, including its end
                 ld      de,TEMPPOOL         ; the temp-descriptor stack is emptied at
                 ld      (TEMPPT),de        ; every statement boundary -- temps never
                                             ; survive past the statement that created
@@ -566,10 +536,9 @@ es_disp:
                 jp      z,ex_ff_stmt        ; $FF -> MID$ / STRIG starting a statement
 es_noentry:                                 ; a letter never reaches here
                 jp      stmt_error
-; A `:` is one boundary, not two. The boundary work above (PRDEST, the FPERR
-; reader, TEMPPT, the STOP latch and trap test) ran with HL on the `:`, so
-; re-running it for the statement after it would find FPERR / TEMPPT / PRDEST
-; unmoved. Past the `:` only SAVTXT (RESUME's statement start) is new; the
+; A `:` is one boundary, not two. The boundary work above (PRDEST, TEMPPT, the STOP
+; latch and trap test) ran with HL on the `:`, so re-running it for the statement
+; after it would change nothing. Past the `:` only SAVTXT (RESUME's statement start) is new; the
 ; dispatch goes on from there. es_trap fires at the `:` (its handler resumes
 ; there, and the `:` then dispatches the same statement), so no boundary loses its
 ; trap test. ex_sep stays for the handlers that end on one.
@@ -699,16 +668,12 @@ ex_let:
                 call    skip_eq             ; '=' crunches to $EF
                 jr      nz,ex_let_err
                 call    inc_eval            ; DE = value, HL = cursor (BC clobbered)
-                                            ; abort
                 ex      (sp),hl             ; HL = entry, [cursor] across the store
                 call    var_store_at        ; coerce DE/FAC into the ENTRY's own type and
-                                            ; write it (basic/program.asm); may set
-                                            ; FPERR on a coercion-time Overflow
-                ; Canonical "statement done, unless FPERR is sticky" tail; both
-                ; callers just arrive.
+                                            ; write it (basic/program.asm); a coercion
+                                            ; Overflow is raised inside
 fp_stmt_done:
                 pop     hl
-                                            ; check_expr_errors_popbc)
                 jp      exec_stmt           ; continue the line
 ex_let_err:
                 pop     bc
@@ -754,10 +719,6 @@ els_pin:
                 jp      nc,els_typecheck    ; not a string operand -> Type mismatch if
                                             ; it is a valid numeric one, else syntax
                                             ; error (basic/missing.asm)
-                                            ; happens inside str_eval's HEX$ argument
-                                            ; conversion); enters
-                                            ; check_expr_errors_popbc's FPERR-only half
-                                            ; directly (str_eval owns the other)
                 ex      (sp),hl             ; HL = entry, [cursor] across the store
                 call    let_ref             ; a RHS in the program text is stored by
                                             ; reference, as on the VG-8020; anything
@@ -821,21 +782,13 @@ stmt_error:
                 xor     a                   ; an error mid-PRINT# must reach the
                 ld      (PRDEST),a          ; screen, not the half-written file
                 call    errmark_expr; distinct from BLOAD's $EE tape error
-                ; A syntax error must not outrank a fault that already happened:
-                ; `FOR I=0*(1/0) STEP 2` reaches here with the division-by-zero
-                ; code live and must report `Division by zero`. This is the
-                ; first-error-wins rule at the one reader that raises a code of its
-                ; own. With nothing pending the call returns and ERR 2 is raised.
                 ld      a,2                 ; -> trap if armed, else the identical
                 jr      raise_error         ; message + abort (fre_abort_low tail)
     ; err_syntax lives in the low region (basic/arrays.asm). (docs/spec-basic-arrays-slice3-strings.md §5.3)
 
-; --- type_mismatch_error: the statement-level abort for a string/number compare --
-; The comparator has already set TMISMATCH (+ ERRMARK) and yielded 0 when a string
-; met a non-string; the driver that owns the condition (ex_if / ex_let / exp_num)
-; jumps here right after its eval()/ev_rel call. ev_rel has no mid-expression
-; unwind, so this is the line abort, realized at the statement boundary.
-; Evidence: docs/spec-basic-string-compare.md §3c.
+; --- type_mismatch_error: raise ERR 13 from a statement -----------------------
+; For a statement that finds the wrong kind of value or variable. A mismatch inside an
+; expression is raised where it is found (type_mismatch_set).
 type_mismatch_error:
                 ld      a,13                ; ERR 13: type mismatch
                 jr      raise_error
@@ -866,13 +819,10 @@ raise_error:
                 ; Evidence: evidence/lpterrnl_run.out.
                 call    lpt_flush
                 ; A fault inside an FN body must not leave the shadow frame
-                ; standing. Nothing unwinds fn_leave here (the trap path resets SP
-                ; outright), so a stale FN_FEND would leave later references to a
-                ; formal's name reading a dead slot. This store only matters for
-                ; faults raised from inside a live frame: a deferred error such as
-                ; `X/0` returns normally and fn_leave restores the frame the
-                ; ordinary way. Free of register cost: record_errline clobbers A
-                ; anyway and rerr_msg below reloads it from (ERRFLG).
+                ; standing. Nothing unwinds fn_leave here (SP is reset outright),
+                ; so a stale FN_FEND would leave later references to a formal's
+                ; name reading a dead slot. Free of register cost: record_errline
+                ; clobbers A anyway and rerr_msg below reloads it from (ERRFLG).
                 ; Evidence: evidence/deffn_knives.py.
                 ld      a,low FN_PAREA
                 ld      (FN_FEND),a
@@ -1146,24 +1096,6 @@ res_setptr:
                                             ; tail (program.asm); the run loop's
                                             ; rp_resume jumps to (RESUMEPTR)
 
-; --- check_expr_errors: shared post-eval() pending-error check -------------
-; For drivers that need no extra stack cleanup before erroring (ex_if, exp_num via
-; print.asm). Returns if no code is pending. On error it discards its own return
-; address and jumps into the abort chain: fp_runtime_error prints the message and
-; its final `ret` must return to our caller's caller, as a full statement abort.
-; Otherwise it would land in the driver's code after the message was printed
-; (`IF A$<5 THEN` would print "type mismatch" and then also "syntax error").
-; Clobbers A.
-;
-; check_fperr_only is the same routine under a second name: there is one pending-error
-; cell, so nothing is left to skip. The names stay because a caller entering at
-; check_fperr_only asserts that a type fault cannot be pending there and that aborting
-; on one would be a behaviour change (see the READ site in program.asm and the one in
-; input.asm).
-; Evidence: docs/spec-basic-penderr.md §5.1.
-                                            ; ERRNO_TYPEMM -> fperr_to_err 10 -> ERR 13,
-                                            ; the same code and err_msgtab entry as
-                                            ; type_mismatch_error
 
 ; --- ex_letkw: optional LET keyword before an assignment -------------------
 ex_letkw:
@@ -1221,15 +1153,13 @@ ex_goto_undef:
                 jp      raise_error
 
 ; --- errmark_expr: the expression-error landmark ---------------------------
-; `ld a,$DD` + `ld (ERRMARK),a` (the ev_f_err convention), shared by cold error
-; paths. Leaves A = $DD and writes no flag.
+; `ld a,$DD` + `ld (ERRMARK),a`, shared by cold error paths. Leaves A = $DD and writes
+; no flag.
 ;
 ; It must be sited after an unconditional `jp`: placed immediately above
 ; `raise_error_hl`, which `rerr_msg` falls through into, every untrapped error ran
 ; this block instead of the abort and returned silently. A helper may only be
 ; spliced where the instruction above it cannot reach it.
-; errmark_ret0: DE := 0 and fall into the marker. End state A = $DD, DE = 0, F
-; untouched.
 errmark_expr:
                 ld      a,$DD
                 ld      (ERRMARK),a
@@ -1243,7 +1173,6 @@ errmark_expr:
 ex_if:
                 rst    $10                ; past the IF token
                 call    eval                ; DE = condition, HL after expr
-                                            ; numeric error both abort before either clause
                 ; Float truthiness: any nonzero float is true (`IF .5 THEN` takes the
                 ; true branch), so a float condition must not be judged by the
                 ; truncated DE (.5 -> 0). FACTYP<>2 -> substitute DE := 0/1 from FAC's
@@ -1362,14 +1291,11 @@ tok_skip_to:                                ; C = the terminator token
 ; they do not land between page 1's dense forward `jr`s and their targets
 ; (goto_resolve/ex_if).
 ;
-; get_int16_checked: FAC -> DE = int16 (-32768..32767), aborting ERR 6 if the
-; magnitude exceeds int16. HL (the caller's token cursor) is guarded across the
-; conversion (fac_to_int_addr/_strict clobber HL). The check_fperr_only tail, on
-; FPERR, pops this frame's return addr and jumps into the abort chain (SAVSTK resets
-; SP), else returns clean with DE preserved. Clobbers A.
+; get_int16_checked: FAC -> DE = int16 (-32768..32767), raising ERR 6 past it. HL (the
+; caller's token cursor) is guarded across the conversion. Clobbers A.
 get_int16_checked:
                 push    hl
-                call    fac_to_int_strict   ; DE = int16; FPERR=1 if |x|>32767
+                call    fac_to_int_strict   ; DE = int16, or raises Overflow
                 pop     hl
                 ret
 ; get_vram_arg: FAC -> DE = a VRAM address 0..16383, else abort (ERR 6 if >int16,
@@ -1398,32 +1324,19 @@ get_vram_arg:
 ; cover them (tests/msxtest.py calls `eval` directly, so SAVSTK is never set); the
 ; openMSX differential `make str-domain-acceptance` is the instrument.
 ;
-; --- the checked leaves: eval + the deferred-error test + coerce --------------
-; Evidence: docs/spec-basic-evalchk.md §1, §3.2 (characterization §2); docs/spec-basic-abort-depth.md §4.
-; These two differ from eval_byte_arg / eval_pos_arg by one call: a statement handler
-; must surface an error the argument expression already raised before it coerces.
-; fac_to_int_strict does not clear FPERR, but it writes FPERR=1 on an out-of-int16
-; magnitude over a pending FPERR=2, so a value that both faulted and overflows would
-; report whichever was written last:
-;
-;   WIDTH 70000+0*(1/0)      VG-8020 / CF-3300: ERR 11
-;   WIDTH 70000+0*SQR(-1)    VG-8020 / CF-3300: ERR  5
-;   CLEAR 70000+0*(1/0)      VG-8020 / CF-3300: ERR 11
+; --- the checked leaves: eval + coerce ----------------------------------------
+; eval raises an error of the argument's own before the coercion can raise one:
+; `WIDTH 70000+0*(1/0)` is ERR 11 and `WIDTH 70000+0*SQR(-1)` ERR 5, not ERR 6
+; (VG-8020 and CF-3300).
+; Evidence: docs/spec-basic-evalchk.md §2.
 ;
 ; Two entry points for two coercions (WIDTH/FIELD want a byte, CLEAR an int16 with a
 ; sign test); they nest, since get_byte_arg is get_int16_checked plus a byte stage.
-;
-; The extra frame is safe: each call site tests one frame deeper than the handler, but
-; both abort arms reset SP from SAVSTK before printing (raise_error_hl's
-; `ld sp,(SAVSTK)` on the trap path, fre_abort_low's on the untrapped one);
-; type_mismatch_error and fp_runtime_error both funnel through raise_error.
 ;
 ; Clobbers A. HL (cursor) and DE (the value) survive.
 ; Evidence: tests/test_str_fn.py.
 eval_int16_checked:
                 call    eval
-                                            ; FPERR -> its own code, before the
-                                            ; coercion can overwrite it
                 jr      get_int16_checked
 ; eval_byte_checked: the same, narrowed to 0..255. `jr gba_byte` rather than a
 ; second `call get_byte_arg`, so the int16 stage is not run twice.

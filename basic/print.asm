@@ -134,7 +134,7 @@ exp_loop:
                 ; TAB( and SPC( are PRINT-item dispatch, not $FF factors: they appear
                 ; here and nowhere in ev_f, so `X=TAB(5)` and `IF TAB(5)=0` are a
                 ; Syntax error with no extra code (the token falls off the end of
-                ; ev_f's chain into ev_f_err).
+                ; ev_f's chain, which raises it).
                 cp      TAB_TOKEN           ; $DB -> TAB(n): absolute column
                 jp      z,exp_tab
                 cp      SPC_TOKEN           ; $DF -> SPC(n): n spaces
@@ -150,7 +150,6 @@ exp_loop:
 exp_num:
                 call    eval                ; numeric expression -> DE = value
 exp_num_got:
-                                            ; newline/next item
                 call    factyp_is2          ; dispatch on FACTYP after eval
                 push    hl                  ; the formatters clobber the token cursor
                 jr      nz,exp_num_float
@@ -198,12 +197,9 @@ exps_notrel:
                 ld      a,(hl)              ; relop_peek clobbers A -- re-read
                 call    op_after_str_q      ; ZF=1 iff an operator token follows
                 jr      nz,exps_print
-                pop     de                  ; balance the operand-START push before the
-                                            ; abort: check_expr_errors pops only its own
-                                            ; resume address, so the guard would be left
-                                            ; stranded on the stack
-                call    type_mismatch_set   ; deferred mark (ERRMARK + TMISMATCH)
-                ; the error was set on the line before: check_expr_errors aborts
+                pop     de                  ; drop the operand START
+                call    type_mismatch_set   ; raises Type mismatch
+                ; type_mismatch_set ends in raise_now, which resets SP
                 ; z80flow: call-never-returns
 ; An alias across the low <-> page-1 boundary: byte-identical to ems_print and
 ; position-independent. Entered by fallthrough, so it cannot become an `equ`.
