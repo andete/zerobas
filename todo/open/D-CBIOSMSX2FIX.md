@@ -7,7 +7,7 @@
       📏 **The open list is the gate's pin** (tests/msx2stage-pin.txt): every DIFFERS / OURS-NO-READING row. The way:
         edit cbios/src, `make machines`, `make msx2stage-acceptance ONLY=<probe>`, move the rows that turn SAME into
         the pin (`--update`), commit; offer a fix to C-BIOS when it is SAME on all three references. The C-BIOS
-        session has the list with a HOLD on it: do not let it start on them first. The wrong results, each on its docs/msx2 page's "Differences": REDCLK's block selection, NVBXLN's figure, BLTMV's last dot, GRPPRT's CR and wrap, CLS's
+        session has the list with a HOLD on it: do not let it start on them first. The wrong results, each on its docs/msx2 page's "Differences": NVBXLN's figure, BLTMV's last dot, GRPPRT's CR and wrap, CLS's
       fill bytes, CHGCLR's masks, WRTVDP's R#9 and R#25-27 copies, SETPAG's R#6, SCREEN 2 as multicolour (SETC /
       RIGHTC / LEFTC / TDOWNC), the sub-ROM NRDVRM / NWRVRM page rule in SCREEN 0-4, interrupts after CHGMOD
       / INIT* / CLS.
@@ -25,3 +25,7 @@
         ([evidence/AE_xsubscan3_msx2.out](../../evidence/AE_xsubscan3_msx2.out)). xsubscan2 stays DIFFERS: A / F and its log's
         busy-wait polls. The MAIN ROM's SCANR / SCANL ($012C / $012F) still print a debug message in SCREEN 5-8 on
         MSX2: whether the references' main entries forward there is SR-16 / SL-15 on the pages, not measured yet.
+      ✅ REDCLK / WRTCLK (2026-12-22): both replaced MODE's block bits by OR, so they reached the wrong block when MODE was
+        on another one; now MODE = (MODE AND $0C) OR the block. New probe xclk2 records relations instead of the time
+        of day, so it can gate: SAME on all three rows, 102 cases
+        ([evidence/AE_xclk2_msx2.out](../../evidence/AE_xclk2_msx2.out)); with the old code it differs.

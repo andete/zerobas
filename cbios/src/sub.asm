@@ -2021,6 +2021,7 @@ redclk:
                 and     3
                 ld      b,a
                 in      a,(RTC_DATA)
+                and     $0C             ; keep the timer and alarm enables
                 or      b
                 pop     bc
                 out     (RTC_DATA),a
@@ -2054,6 +2055,7 @@ wrtclk:
                 and     3
                 ld      b,a
                 in      a,(RTC_DATA)
+                and     $0C             ; keep the timer and alarm enables
                 or      b
                 pop     bc
                 out     (RTC_DATA),a

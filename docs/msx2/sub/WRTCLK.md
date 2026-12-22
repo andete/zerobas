@@ -29,7 +29,7 @@ Tags as on the [concept page](../concepts/clock-and-misc.md#references-subject-c
   $0-$F come back unchanged) [M W1, W2] — A is changed although the handbook lists F only [P A1].
 - F = the flags of `AND $0F` on the value, as REDCLK's: H 1, bit 3 a copy of the value's bit 3, P/V set for even
   parity — $14 / $1C for 5, 3 / $A, 9, $10 / $18 for the odd-parity 7, 1 / $E [M W1, W2].
-- BC, DE, HL, IX, IY and the alternate set were not recorded [A].
+- B, C, DE and HL are kept [M X 72-101]; IX, IY and the alternate set were not recorded [A].
 
 **Behaviour.**
 - The call selects the block itself [P 5§6.8] [M W2: with MODE on another block, the named register takes the value
@@ -39,15 +39,19 @@ Tags as on the [concept page](../concepts/clock-and-misc.md#references-subject-c
 - The handbook's example writes six characters to block 3 by calling it with C counting up from $30,
   one nibble per call [P 5§6.8, List 5.10].
 - Bits a register does not have read back as 0 whatever is written [P 5§6.6].
-- What a write to 13, 14 or 15 does when MM differs from MODE's bank [A]; what C's bits 7-6 do [A]; the interrupt
-  state after the call [A].
+- A write to register 13 is a plain write to MODE after the block selection: MODE ends as the value, bank bits
+  included [M X 98: C = $2D with 7 leaves MODE 7, block 3]. Writes to 14 and 15 were not measured [A].
+- C's bits 7-6 are ignored [M X 100, 101: $E1, $B2].
+- Called through EXTROM with interrupts off, it returns with them on [M X 72-101].
+
+`X n` = [xclk2.asm](../../../probes/bios/spec/xclk2.asm) case n, the same on all three references ([evidence/AE_xclk2_msx2_decoded.out](../../../evidence/AE_xclk2_msx2_decoded.out)): blocks 2 and 3, registers 0-12,
+each entered with MODE on another block and read back through the ports.
 
 ## Differences from the reference
 
-C-BIOS's MSX2 / MSX2+ builds (the subject) OR MM into MODE's bank bits, as their REDCLK does: entered with MODE on
-block 3, C = $21 (block 2) wrote block 3's register 1 and left block 2's alone, MODE after 3 [W2]. W2's other three
-cases (banks 0, 1, 2 OR'd with MM = 2, 3, 3) and all of W1 land on the named block. A and F agree with the
-reference ([evidence/AE_xclk_msx2.out](../../../evidence/AE_xclk_msx2.out), `--side ours`).
+None measured: C-BIOS's MSX2 / MSX2+ builds (the subject, cbios/src/sub.asm) give the same record in all 102 cases of
+xclk2 on all three rows ([evidence/AE_xclk2_msx2.out](../../../evidence/AE_xclk2_msx2.out); gated by
+`make msx2stage-acceptance`).
 
 ## On the turbo R
 
@@ -69,7 +73,6 @@ WC-6 (TE / AE kept) is measured above (W2: each pair once, each on a different b
 | WC-3 | C = $0D-$3D, A = each value 0-$F | per row, MODE preset so A's bits 1-0, MM and the preset bank are three different blocks where possible | a MODE write: A's bank, MM, or the call's restore wins — counted only on rows where the three differ |
 | WC-4a | C = $0F (RESET), A = each bit alone; TE = 0 | alarm registers and the sub-second stage preset non-zero | RESET bit 0 clears the alarm; bit 1 the sub-second stage |
 | WC-4b | C = $0E (TEST), A = each bit alone, then A = 0; TE = 0, then 1 for one second of emulated time | TEST cleared (A = 0) before the next row | TEST reaches the chip. If openMSX does not model TEST, this row pins nothing (noted on the result) |
-| WC-5 | C = $40-$4C, $80-$8C, $C0-$CC | MODE selects a block ≠ C's bits 5-4 | bits 7-6 ignored, folded, or another register |
 | WC-7 | the WC-1 set | register frame | the registers actually kept, C included (A is changed, W2; the handbook's example saves BC and HL, so it shows nothing) |
 | WC-8 | block 0, TE = 0: seconds / minutes / hours / day / month / year units = $A-$F; month = 00; day = 00; hours tens = 3 (24-hour) | 12- / 24-hour bit both ways | values within the field width but invalid as BCD / as a date: does the call refuse, correct, or store them as written (then what the chip keeps) |
 | WC-9 | — | — | moved: what BASIC's SET statements store and what the boot code makes of it are CK-1 / CK-2 on the [concept page](../concepts/clock-and-misc.md#open-not-measured--this-pages-own-as) — they pin the boot code, not WRTCLK |
@@ -84,4 +87,4 @@ its sound from block 2); [EXTROM](../main/EXTROM.md); [the inventory](../index.m
 
 ## Tests that cover it
 
-none yet
+`make msx2stage-acceptance` (xclk2; xclk runs there too, but its record holds the time of day).

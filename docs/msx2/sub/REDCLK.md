@@ -27,7 +27,7 @@ Tags as on the [concept page](../concepts/clock-and-misc.md#references-subject-c
 - Out: A = the register's value, bits 7-4 = 0 (entry A $5C: the 5 is not kept) [M R1, R2].
 - F = the flags of `AND $0F` on the value: S 0, Z set for 0, H 1, P/V set for even parity, N 0, C 0, bit 3 a copy
   of the value's bit 3 — $54 for 0, $10 / $14 / $18 / $1C otherwise [M R1, R2: 116/116 reads].
-- Registers changed: F [P A1]. B, C, DE, HL, IX, IY and the alternate set were not recorded [A].
+- Registers changed: F [P A1]. B, C, DE and HL are kept [M X 0-71]; IX, IY and the alternate set were not recorded [A].
 
 **Behaviour.**
 - The call selects the block itself; the caller need not write MODE first [P 5§6.8] [M R2: 52/52 reads return the
@@ -38,17 +38,17 @@ Tags as on the [concept page](../concepts/clock-and-misc.md#references-subject-c
 - Register 13 reads back as MODE after that selection: $08 OR MM in R1 (entry TE = 1, AE = 0) [M R1].
 - Registers 14 and 15 (write-only [P 5§6.2]) read $F [M R1] — openMSX's model of a write-only register, recorded
   as such.
-- What C's bits 7-6 do when not 0 [A].
-- The interrupt state after the call (the probe entered with DI and did not record it) [A].
+- C's bits 7-6 are ignored [M X 64-71: $40, $80, $C0, $C5, $6A, $9B, $FF, $D5].
+- Called through EXTROM with interrupts off, it returns with them on [M X 0-71].
+
+`X n` = [xclk2.asm](../../../probes/bios/spec/xclk2.asm) case n, the same on all three references ([evidence/AE_xclk2_msx2_decoded.out](../../../evidence/AE_xclk2_msx2_decoded.out)): all 64 values of `00MMAAAA`,
+each entered with MODE on another block, A compared with the register read through the ports.
 
 ## Differences from the reference
 
-C-BIOS's MSX2 / MSX2+ builds (the subject) **OR** MM into MODE's bank bits instead of replacing them, so they read
-block (preselected bank OR MM) and leave MODE there: R2 reads the wrong block on 26 of 52 cases (every block 0 / 1
-read, entered on bank 2 / 3) and R1 on 25 of 64 (entered with bank 1 for a block-0 read MODE stays 1; with bank 2
-for a block-1 read it ends at 3). Some of R1's 39 agreements are that rule meeting equal values: its block-2 reads
-enter on bank 3 and read block 3, and the subject's blocks 2 and 3 both hold $F
-([evidence/AE_xclk_msx2.out](../../../evidence/AE_xclk_msx2.out), `--side ours`).
+None measured: C-BIOS's MSX2 / MSX2+ builds (the subject, cbios/src/sub.asm) give the same record in all 102 cases of
+xclk2 on all three rows ([evidence/AE_xclk2_msx2.out](../../../evidence/AE_xclk2_msx2.out); gated by
+`make msx2stage-acceptance`).
 
 ## On the turbo R
 
@@ -68,7 +68,6 @@ above (R1, R2); RC-1's remaining part, a block-0 read with the clock stopped, is
 |---|---|---|---|
 | RC-3 | C = $0D, $1D, $2D, $3D | MODE = each of the 16 values | reading MODE: its value as set, or with the bank bits rewritten to MM |
 | RC-4 | C = $0E, $0F (and $1E-$3F) | TEST / RESET last written with distinct values | what a write-only register reads as (openMSX's model; noted) |
-| RC-5 | C = $40-$4C, $80-$8C, $C0-$CC | MODE selects a block ≠ C's bits 5-4 | bits 7-6 ignored, folded into the block, or another register |
 | RC-7 | C = each block × registers 0-12 | register frame | the registers actually kept, C included (only F is listed as changed) and F's value |
 | RC-8 | C = each block × registers 0-12 | entered with DI, then with EI | the interrupt state on return |
 | RC-9 | block 0, registers 0-12, clock running (TE = 1), the call placed so a seconds carry falls inside it | — | whether a read during a carry returns the old or the new digit (no rule is published; recorded only) |
@@ -82,4 +81,4 @@ above (R1, R2); RC-1's remaining part, a block-0 read with the clock stopped, is
 
 ## Tests that cover it
 
-none yet
+`make msx2stage-acceptance` (xclk2; xclk runs there too, but its record holds the time of day).

@@ -1,0 +1,314 @@
+# command: python3 probes/bios/biosl_run.py probes/bios/spec/xclk2.asm --row msx2all
+# describe: cbios-disk-rom-7-49-g77c6a3ca3-dirty
+# machines: Philips_NMS_8250,zerobas_CBIOS_MSX2_EU_DISK,Sony_HB-F900,zerobas_CBIOS_MSX2_JP_DISK,Panasonic_FS-A1WSX,zerobas_CBIOS_MSX2+_JP_DISK
+# roms: basic-reloc.rom=5c0c990b cbios_logo_msx1_basic.rom=01d57821 disk.rom=f6c8c465 sub.rom=562a6dde zerobas-main-eu.rom=ac1accaa
+# decoded by evidence/xclk2_decode.py --side ref
+# msx2eu: Philips_NMS_8250 vs zerobas_CBIOS_MSX2_EU_DISK ref
+  0 REDCLK C=00 MODE 1->0 A^port=00 F^flags=00 B^=00 C^=00 DE/HL kept IFF=1
+  1 REDCLK C=01 MODE 6->4 A^port=00 F^flags=00 B^=00 C^=00 DE/HL kept IFF=1
+  2 REDCLK C=02 MODE B->8 A^port=00 F^flags=00 B^=00 C^=00 DE/HL kept IFF=1
+  3 REDCLK C=03 MODE D->C A^port=00 F^flags=00 B^=00 C^=00 DE/HL kept IFF=1
+  4 REDCLK C=04 MODE 2->0 A^port=00 F^flags=00 B^=00 C^=00 DE/HL kept IFF=1
+  5 REDCLK C=05 MODE 7->4 A^port=00 F^flags=00 B^=00 C^=00 DE/HL kept IFF=1
+  6 REDCLK C=06 MODE 9->8 A^port=00 F^flags=00 B^=00 C^=00 DE/HL kept IFF=1
+  7 REDCLK C=07 MODE E->C A^port=00 F^flags=00 B^=00 C^=00 DE/HL kept IFF=1
+  8 REDCLK C=08 MODE 3->0 A^port=00 F^flags=00 B^=00 C^=00 DE/HL kept IFF=1
+  9 REDCLK C=09 MODE 5->4 A^port=00 F^flags=00 B^=00 C^=00 DE/HL kept IFF=1
+  10 REDCLK C=0A MODE A->8 A^port=00 F^flags=00 B^=00 C^=00 DE/HL kept IFF=1
+  11 REDCLK C=0B MODE F->C A^port=00 F^flags=00 B^=00 C^=00 DE/HL kept IFF=1
+  12 REDCLK C=0C MODE 1->0 A^port=00 F^flags=00 B^=00 C^=00 DE/HL kept IFF=1
+  13 REDCLK C=0D MODE 6->4 A^port=00 F^flags=00 B^=00 C^=00 DE/HL kept IFF=1
+  14 REDCLK C=0E MODE B->8 A^port=00 F^flags=00 B^=00 C^=00 DE/HL kept IFF=1
+  15 REDCLK C=0F MODE D->C A^port=00 F^flags=00 B^=00 C^=00 DE/HL kept IFF=1
+  16 REDCLK C=10 MODE 3->1 A^port=00 F^flags=00 B^=00 C^=00 DE/HL kept IFF=1
+  17 REDCLK C=11 MODE 6->5 A^port=00 F^flags=00 B^=00 C^=00 DE/HL kept IFF=1
+  18 REDCLK C=12 MODE 8->9 A^port=00 F^flags=00 B^=00 C^=00 DE/HL kept IFF=1
+  19 REDCLK C=13 MODE F->D A^port=00 F^flags=00 B^=00 C^=00 DE/HL kept IFF=1
+  20 REDCLK C=14 MODE 2->1 A^port=00 F^flags=00 B^=00 C^=00 DE/HL kept IFF=1
+  21 REDCLK C=15 MODE 4->5 A^port=00 F^flags=00 B^=00 C^=00 DE/HL kept IFF=1
+  22 REDCLK C=16 MODE B->9 A^port=00 F^flags=00 B^=00 C^=00 DE/HL kept IFF=1
+  23 REDCLK C=17 MODE E->D A^port=00 F^flags=00 B^=00 C^=00 DE/HL kept IFF=1
+  24 REDCLK C=18 MODE 0->1 A^port=00 F^flags=00 B^=00 C^=00 DE/HL kept IFF=1
+  25 REDCLK C=19 MODE 7->5 A^port=00 F^flags=00 B^=00 C^=00 DE/HL kept IFF=1
+  26 REDCLK C=1A MODE A->9 A^port=00 F^flags=00 B^=00 C^=00 DE/HL kept IFF=1
+  27 REDCLK C=1B MODE C->D A^port=00 F^flags=00 B^=00 C^=00 DE/HL kept IFF=1
+  28 REDCLK C=1C MODE 3->1 A^port=00 F^flags=00 B^=00 C^=00 DE/HL kept IFF=1
+  29 REDCLK C=1D MODE 6->5 A^port=00 F^flags=00 B^=00 C^=00 DE/HL kept IFF=1
+  30 REDCLK C=1E MODE 8->9 A^port=00 F^flags=00 B^=00 C^=00 DE/HL kept IFF=1
+  31 REDCLK C=1F MODE F->D A^port=00 F^flags=00 B^=00 C^=00 DE/HL kept IFF=1
+  32 REDCLK C=20 MODE 1->2 A^port=00 F^flags=00 B^=00 C^=00 DE/HL kept IFF=1
+  33 REDCLK C=21 MODE 7->6 A^port=00 F^flags=00 B^=00 C^=00 DE/HL kept IFF=1
+  34 REDCLK C=22 MODE 8->A A^port=00 F^flags=00 B^=00 C^=00 DE/HL kept IFF=1
+  35 REDCLK C=23 MODE D->E A^port=00 F^flags=00 B^=00 C^=00 DE/HL kept IFF=1
+  36 REDCLK C=24 MODE 3->2 A^port=00 F^flags=00 B^=00 C^=00 DE/HL kept IFF=1
+  37 REDCLK C=25 MODE 4->6 A^port=00 F^flags=00 B^=00 C^=00 DE/HL kept IFF=1
+  38 REDCLK C=26 MODE 9->A A^port=00 F^flags=00 B^=00 C^=00 DE/HL kept IFF=1
+  39 REDCLK C=27 MODE F->E A^port=00 F^flags=00 B^=00 C^=00 DE/HL kept IFF=1
+  40 REDCLK C=28 MODE 0->2 A^port=00 F^flags=00 B^=00 C^=00 DE/HL kept IFF=1
+  41 REDCLK C=29 MODE 5->6 A^port=00 F^flags=00 B^=00 C^=00 DE/HL kept IFF=1
+  42 REDCLK C=2A MODE B->A A^port=00 F^flags=00 B^=00 C^=00 DE/HL kept IFF=1
+  43 REDCLK C=2B MODE C->E A^port=00 F^flags=00 B^=00 C^=00 DE/HL kept IFF=1
+  44 REDCLK C=2C MODE 1->2 A^port=00 F^flags=00 B^=00 C^=00 DE/HL kept IFF=1
+  45 REDCLK C=2D MODE 7->6 A^port=00 F^flags=00 B^=00 C^=00 DE/HL kept IFF=1
+  46 REDCLK C=2E MODE 8->A A^port=00 F^flags=00 B^=00 C^=00 DE/HL kept IFF=1
+  47 REDCLK C=2F MODE D->E A^port=00 F^flags=00 B^=00 C^=00 DE/HL kept IFF=1
+  48 REDCLK C=30 MODE 2->3 A^port=00 F^flags=00 B^=00 C^=00 DE/HL kept IFF=1
+  49 REDCLK C=31 MODE 5->7 A^port=00 F^flags=00 B^=00 C^=00 DE/HL kept IFF=1
+  50 REDCLK C=32 MODE 8->B A^port=00 F^flags=00 B^=00 C^=00 DE/HL kept IFF=1
+  51 REDCLK C=33 MODE E->F A^port=00 F^flags=00 B^=00 C^=00 DE/HL kept IFF=1
+  52 REDCLK C=34 MODE 1->3 A^port=00 F^flags=00 B^=00 C^=00 DE/HL kept IFF=1
+  53 REDCLK C=35 MODE 4->7 A^port=00 F^flags=00 B^=00 C^=00 DE/HL kept IFF=1
+  54 REDCLK C=36 MODE A->B A^port=00 F^flags=00 B^=00 C^=00 DE/HL kept IFF=1
+  55 REDCLK C=37 MODE D->F A^port=00 F^flags=00 B^=00 C^=00 DE/HL kept IFF=1
+  56 REDCLK C=38 MODE 0->3 A^port=00 F^flags=00 B^=00 C^=00 DE/HL kept IFF=1
+  57 REDCLK C=39 MODE 6->7 A^port=00 F^flags=00 B^=00 C^=00 DE/HL kept IFF=1
+  58 REDCLK C=3A MODE 9->B A^port=00 F^flags=00 B^=00 C^=00 DE/HL kept IFF=1
+  59 REDCLK C=3B MODE C->F A^port=00 F^flags=00 B^=00 C^=00 DE/HL kept IFF=1
+  60 REDCLK C=3C MODE 2->3 A^port=00 F^flags=00 B^=00 C^=00 DE/HL kept IFF=1
+  61 REDCLK C=3D MODE 5->7 A^port=00 F^flags=00 B^=00 C^=00 DE/HL kept IFF=1
+  62 REDCLK C=3E MODE 8->B A^port=00 F^flags=00 B^=00 C^=00 DE/HL kept IFF=1
+  63 REDCLK C=3F MODE E->F A^port=00 F^flags=00 B^=00 C^=00 DE/HL kept IFF=1
+  64 REDCLK C=40 MODE 2->0 A^port=00 F^flags=00 B^=00 C^=00 DE/HL kept IFF=1
+  65 REDCLK C=80 MODE 3->0 A^port=00 F^flags=00 B^=00 C^=00 DE/HL kept IFF=1
+  66 REDCLK C=C0 MODE 1->0 A^port=00 F^flags=00 B^=00 C^=00 DE/HL kept IFF=1
+  67 REDCLK C=C5 MODE 6->4 A^port=00 F^flags=00 B^=00 C^=00 DE/HL kept IFF=1
+  68 REDCLK C=6A MODE 9->A A^port=00 F^flags=00 B^=00 C^=00 DE/HL kept IFF=1
+  69 REDCLK C=9B MODE C->D A^port=00 F^flags=00 B^=00 C^=00 DE/HL kept IFF=1
+  70 REDCLK C=FF MODE D->F A^port=00 F^flags=00 B^=00 C^=00 DE/HL kept IFF=1
+  71 REDCLK C=D5 MODE 6->5 A^port=00 F^flags=00 B^=00 C^=00 DE/HL kept IFF=1
+  72 WRTCLK C=20 MODE 3->2 A=0A F=1C register=A B^=00 C^=00 DE/HL kept IFF=1
+  73 WRTCLK C=21 MODE 4->6 A=0B F=18 register=B B^=00 C^=00 DE/HL kept IFF=1
+  74 WRTCLK C=22 MODE 9->A A=08 F=18 register=8 B^=00 C^=00 DE/HL kept IFF=1
+  75 WRTCLK C=23 MODE F->E A=09 F=1C register=9 B^=00 C^=00 DE/HL kept IFF=1
+  76 WRTCLK C=24 MODE 0->2 A=0E F=18 register=E B^=00 C^=00 DE/HL kept IFF=1
+  77 WRTCLK C=25 MODE 5->6 A=0F F=1C register=F B^=00 C^=00 DE/HL kept IFF=1
+  78 WRTCLK C=26 MODE B->A A=0C F=1C register=C B^=00 C^=00 DE/HL kept IFF=1
+  79 WRTCLK C=27 MODE C->E A=0D F=18 register=D B^=00 C^=00 DE/HL kept IFF=1
+  80 WRTCLK C=28 MODE 1->2 A=02 F=10 register=2 B^=00 C^=00 DE/HL kept IFF=1
+  81 WRTCLK C=29 MODE 7->6 A=03 F=14 register=3 B^=00 C^=00 DE/HL kept IFF=1
+  82 WRTCLK C=2A MODE 8->A A=00 F=54 register=0 B^=00 C^=00 DE/HL kept IFF=1
+  83 WRTCLK C=2B MODE D->E A=01 F=10 register=1 B^=00 C^=00 DE/HL kept IFF=1
+  84 WRTCLK C=2C MODE 3->2 A=06 F=14 register=6 B^=00 C^=00 DE/HL kept IFF=1
+  85 WRTCLK C=30 MODE 1->3 A=0A F=1C register=A B^=00 C^=00 DE/HL kept IFF=1
+  86 WRTCLK C=31 MODE 4->7 A=0B F=18 register=B B^=00 C^=00 DE/HL kept IFF=1
+  87 WRTCLK C=32 MODE A->B A=08 F=18 register=8 B^=00 C^=00 DE/HL kept IFF=1
+  88 WRTCLK C=33 MODE D->F A=09 F=1C register=9 B^=00 C^=00 DE/HL kept IFF=1
+  89 WRTCLK C=34 MODE 0->3 A=0E F=18 register=E B^=00 C^=00 DE/HL kept IFF=1
+  90 WRTCLK C=35 MODE 6->7 A=0F F=1C register=F B^=00 C^=00 DE/HL kept IFF=1
+  91 WRTCLK C=36 MODE 9->B A=0C F=1C register=C B^=00 C^=00 DE/HL kept IFF=1
+  92 WRTCLK C=37 MODE C->F A=0D F=18 register=D B^=00 C^=00 DE/HL kept IFF=1
+  93 WRTCLK C=38 MODE 2->3 A=02 F=10 register=2 B^=00 C^=00 DE/HL kept IFF=1
+  94 WRTCLK C=39 MODE 5->7 A=03 F=14 register=3 B^=00 C^=00 DE/HL kept IFF=1
+  95 WRTCLK C=3A MODE 8->B A=00 F=54 register=0 B^=00 C^=00 DE/HL kept IFF=1
+  96 WRTCLK C=3B MODE E->F A=01 F=10 register=1 B^=00 C^=00 DE/HL kept IFF=1
+  97 WRTCLK C=3C MODE 1->3 A=06 F=14 register=6 B^=00 C^=00 DE/HL kept IFF=1
+  98 WRTCLK C=2D MODE 5->7 A=07 F=10 register=6 B^=00 C^=00 DE/HL kept IFF=1   <- MODE
+  99 WRTCLK C=3D MODE 6->7 A=07 F=10 register=7 B^=00 C^=00 DE/HL kept IFF=1
+  100 WRTCLK C=E1 MODE 4->6 A=0B F=18 register=B B^=00 C^=00 DE/HL kept IFF=1
+  101 WRTCLK C=B2 MODE 8->B A=08 F=18 register=8 B^=00 C^=00 DE/HL kept IFF=1
+# msx2jp: Sony_HB-F900 vs zerobas_CBIOS_MSX2_JP_DISK ref
+  0 REDCLK C=00 MODE 1->0 A^port=00 F^flags=00 B^=00 C^=00 DE/HL kept IFF=1
+  1 REDCLK C=01 MODE 6->4 A^port=00 F^flags=00 B^=00 C^=00 DE/HL kept IFF=1
+  2 REDCLK C=02 MODE B->8 A^port=00 F^flags=00 B^=00 C^=00 DE/HL kept IFF=1
+  3 REDCLK C=03 MODE D->C A^port=00 F^flags=00 B^=00 C^=00 DE/HL kept IFF=1
+  4 REDCLK C=04 MODE 2->0 A^port=00 F^flags=00 B^=00 C^=00 DE/HL kept IFF=1
+  5 REDCLK C=05 MODE 7->4 A^port=00 F^flags=00 B^=00 C^=00 DE/HL kept IFF=1
+  6 REDCLK C=06 MODE 9->8 A^port=00 F^flags=00 B^=00 C^=00 DE/HL kept IFF=1
+  7 REDCLK C=07 MODE E->C A^port=00 F^flags=00 B^=00 C^=00 DE/HL kept IFF=1
+  8 REDCLK C=08 MODE 3->0 A^port=00 F^flags=00 B^=00 C^=00 DE/HL kept IFF=1
+  9 REDCLK C=09 MODE 5->4 A^port=00 F^flags=00 B^=00 C^=00 DE/HL kept IFF=1
+  10 REDCLK C=0A MODE A->8 A^port=00 F^flags=00 B^=00 C^=00 DE/HL kept IFF=1
+  11 REDCLK C=0B MODE F->C A^port=00 F^flags=00 B^=00 C^=00 DE/HL kept IFF=1
+  12 REDCLK C=0C MODE 1->0 A^port=00 F^flags=00 B^=00 C^=00 DE/HL kept IFF=1
+  13 REDCLK C=0D MODE 6->4 A^port=00 F^flags=00 B^=00 C^=00 DE/HL kept IFF=1
+  14 REDCLK C=0E MODE B->8 A^port=00 F^flags=00 B^=00 C^=00 DE/HL kept IFF=1
+  15 REDCLK C=0F MODE D->C A^port=00 F^flags=00 B^=00 C^=00 DE/HL kept IFF=1
+  16 REDCLK C=10 MODE 3->1 A^port=00 F^flags=00 B^=00 C^=00 DE/HL kept IFF=1
+  17 REDCLK C=11 MODE 6->5 A^port=00 F^flags=00 B^=00 C^=00 DE/HL kept IFF=1
+  18 REDCLK C=12 MODE 8->9 A^port=00 F^flags=00 B^=00 C^=00 DE/HL kept IFF=1
+  19 REDCLK C=13 MODE F->D A^port=00 F^flags=00 B^=00 C^=00 DE/HL kept IFF=1
+  20 REDCLK C=14 MODE 2->1 A^port=00 F^flags=00 B^=00 C^=00 DE/HL kept IFF=1
+  21 REDCLK C=15 MODE 4->5 A^port=00 F^flags=00 B^=00 C^=00 DE/HL kept IFF=1
+  22 REDCLK C=16 MODE B->9 A^port=00 F^flags=00 B^=00 C^=00 DE/HL kept IFF=1
+  23 REDCLK C=17 MODE E->D A^port=00 F^flags=00 B^=00 C^=00 DE/HL kept IFF=1
+  24 REDCLK C=18 MODE 0->1 A^port=00 F^flags=00 B^=00 C^=00 DE/HL kept IFF=1
+  25 REDCLK C=19 MODE 7->5 A^port=00 F^flags=00 B^=00 C^=00 DE/HL kept IFF=1
+  26 REDCLK C=1A MODE A->9 A^port=00 F^flags=00 B^=00 C^=00 DE/HL kept IFF=1
+  27 REDCLK C=1B MODE C->D A^port=00 F^flags=00 B^=00 C^=00 DE/HL kept IFF=1
+  28 REDCLK C=1C MODE 3->1 A^port=00 F^flags=00 B^=00 C^=00 DE/HL kept IFF=1
+  29 REDCLK C=1D MODE 6->5 A^port=00 F^flags=00 B^=00 C^=00 DE/HL kept IFF=1
+  30 REDCLK C=1E MODE 8->9 A^port=00 F^flags=00 B^=00 C^=00 DE/HL kept IFF=1
+  31 REDCLK C=1F MODE F->D A^port=00 F^flags=00 B^=00 C^=00 DE/HL kept IFF=1
+  32 REDCLK C=20 MODE 1->2 A^port=00 F^flags=00 B^=00 C^=00 DE/HL kept IFF=1
+  33 REDCLK C=21 MODE 7->6 A^port=00 F^flags=00 B^=00 C^=00 DE/HL kept IFF=1
+  34 REDCLK C=22 MODE 8->A A^port=00 F^flags=00 B^=00 C^=00 DE/HL kept IFF=1
+  35 REDCLK C=23 MODE D->E A^port=00 F^flags=00 B^=00 C^=00 DE/HL kept IFF=1
+  36 REDCLK C=24 MODE 3->2 A^port=00 F^flags=00 B^=00 C^=00 DE/HL kept IFF=1
+  37 REDCLK C=25 MODE 4->6 A^port=00 F^flags=00 B^=00 C^=00 DE/HL kept IFF=1
+  38 REDCLK C=26 MODE 9->A A^port=00 F^flags=00 B^=00 C^=00 DE/HL kept IFF=1
+  39 REDCLK C=27 MODE F->E A^port=00 F^flags=00 B^=00 C^=00 DE/HL kept IFF=1
+  40 REDCLK C=28 MODE 0->2 A^port=00 F^flags=00 B^=00 C^=00 DE/HL kept IFF=1
+  41 REDCLK C=29 MODE 5->6 A^port=00 F^flags=00 B^=00 C^=00 DE/HL kept IFF=1
+  42 REDCLK C=2A MODE B->A A^port=00 F^flags=00 B^=00 C^=00 DE/HL kept IFF=1
+  43 REDCLK C=2B MODE C->E A^port=00 F^flags=00 B^=00 C^=00 DE/HL kept IFF=1
+  44 REDCLK C=2C MODE 1->2 A^port=00 F^flags=00 B^=00 C^=00 DE/HL kept IFF=1
+  45 REDCLK C=2D MODE 7->6 A^port=00 F^flags=00 B^=00 C^=00 DE/HL kept IFF=1
+  46 REDCLK C=2E MODE 8->A A^port=00 F^flags=00 B^=00 C^=00 DE/HL kept IFF=1
+  47 REDCLK C=2F MODE D->E A^port=00 F^flags=00 B^=00 C^=00 DE/HL kept IFF=1
+  48 REDCLK C=30 MODE 2->3 A^port=00 F^flags=00 B^=00 C^=00 DE/HL kept IFF=1
+  49 REDCLK C=31 MODE 5->7 A^port=00 F^flags=00 B^=00 C^=00 DE/HL kept IFF=1
+  50 REDCLK C=32 MODE 8->B A^port=00 F^flags=00 B^=00 C^=00 DE/HL kept IFF=1
+  51 REDCLK C=33 MODE E->F A^port=00 F^flags=00 B^=00 C^=00 DE/HL kept IFF=1
+  52 REDCLK C=34 MODE 1->3 A^port=00 F^flags=00 B^=00 C^=00 DE/HL kept IFF=1
+  53 REDCLK C=35 MODE 4->7 A^port=00 F^flags=00 B^=00 C^=00 DE/HL kept IFF=1
+  54 REDCLK C=36 MODE A->B A^port=00 F^flags=00 B^=00 C^=00 DE/HL kept IFF=1
+  55 REDCLK C=37 MODE D->F A^port=00 F^flags=00 B^=00 C^=00 DE/HL kept IFF=1
+  56 REDCLK C=38 MODE 0->3 A^port=00 F^flags=00 B^=00 C^=00 DE/HL kept IFF=1
+  57 REDCLK C=39 MODE 6->7 A^port=00 F^flags=00 B^=00 C^=00 DE/HL kept IFF=1
+  58 REDCLK C=3A MODE 9->B A^port=00 F^flags=00 B^=00 C^=00 DE/HL kept IFF=1
+  59 REDCLK C=3B MODE C->F A^port=00 F^flags=00 B^=00 C^=00 DE/HL kept IFF=1
+  60 REDCLK C=3C MODE 2->3 A^port=00 F^flags=00 B^=00 C^=00 DE/HL kept IFF=1
+  61 REDCLK C=3D MODE 5->7 A^port=00 F^flags=00 B^=00 C^=00 DE/HL kept IFF=1
+  62 REDCLK C=3E MODE 8->B A^port=00 F^flags=00 B^=00 C^=00 DE/HL kept IFF=1
+  63 REDCLK C=3F MODE E->F A^port=00 F^flags=00 B^=00 C^=00 DE/HL kept IFF=1
+  64 REDCLK C=40 MODE 2->0 A^port=00 F^flags=00 B^=00 C^=00 DE/HL kept IFF=1
+  65 REDCLK C=80 MODE 3->0 A^port=00 F^flags=00 B^=00 C^=00 DE/HL kept IFF=1
+  66 REDCLK C=C0 MODE 1->0 A^port=00 F^flags=00 B^=00 C^=00 DE/HL kept IFF=1
+  67 REDCLK C=C5 MODE 6->4 A^port=00 F^flags=00 B^=00 C^=00 DE/HL kept IFF=1
+  68 REDCLK C=6A MODE 9->A A^port=00 F^flags=00 B^=00 C^=00 DE/HL kept IFF=1
+  69 REDCLK C=9B MODE C->D A^port=00 F^flags=00 B^=00 C^=00 DE/HL kept IFF=1
+  70 REDCLK C=FF MODE D->F A^port=00 F^flags=00 B^=00 C^=00 DE/HL kept IFF=1
+  71 REDCLK C=D5 MODE 6->5 A^port=00 F^flags=00 B^=00 C^=00 DE/HL kept IFF=1
+  72 WRTCLK C=20 MODE 3->2 A=0A F=1C register=A B^=00 C^=00 DE/HL kept IFF=1
+  73 WRTCLK C=21 MODE 4->6 A=0B F=18 register=B B^=00 C^=00 DE/HL kept IFF=1
+  74 WRTCLK C=22 MODE 9->A A=08 F=18 register=8 B^=00 C^=00 DE/HL kept IFF=1
+  75 WRTCLK C=23 MODE F->E A=09 F=1C register=9 B^=00 C^=00 DE/HL kept IFF=1
+  76 WRTCLK C=24 MODE 0->2 A=0E F=18 register=E B^=00 C^=00 DE/HL kept IFF=1
+  77 WRTCLK C=25 MODE 5->6 A=0F F=1C register=F B^=00 C^=00 DE/HL kept IFF=1
+  78 WRTCLK C=26 MODE B->A A=0C F=1C register=C B^=00 C^=00 DE/HL kept IFF=1
+  79 WRTCLK C=27 MODE C->E A=0D F=18 register=D B^=00 C^=00 DE/HL kept IFF=1
+  80 WRTCLK C=28 MODE 1->2 A=02 F=10 register=2 B^=00 C^=00 DE/HL kept IFF=1
+  81 WRTCLK C=29 MODE 7->6 A=03 F=14 register=3 B^=00 C^=00 DE/HL kept IFF=1
+  82 WRTCLK C=2A MODE 8->A A=00 F=54 register=0 B^=00 C^=00 DE/HL kept IFF=1
+  83 WRTCLK C=2B MODE D->E A=01 F=10 register=1 B^=00 C^=00 DE/HL kept IFF=1
+  84 WRTCLK C=2C MODE 3->2 A=06 F=14 register=6 B^=00 C^=00 DE/HL kept IFF=1
+  85 WRTCLK C=30 MODE 1->3 A=0A F=1C register=A B^=00 C^=00 DE/HL kept IFF=1
+  86 WRTCLK C=31 MODE 4->7 A=0B F=18 register=B B^=00 C^=00 DE/HL kept IFF=1
+  87 WRTCLK C=32 MODE A->B A=08 F=18 register=8 B^=00 C^=00 DE/HL kept IFF=1
+  88 WRTCLK C=33 MODE D->F A=09 F=1C register=9 B^=00 C^=00 DE/HL kept IFF=1
+  89 WRTCLK C=34 MODE 0->3 A=0E F=18 register=E B^=00 C^=00 DE/HL kept IFF=1
+  90 WRTCLK C=35 MODE 6->7 A=0F F=1C register=F B^=00 C^=00 DE/HL kept IFF=1
+  91 WRTCLK C=36 MODE 9->B A=0C F=1C register=C B^=00 C^=00 DE/HL kept IFF=1
+  92 WRTCLK C=37 MODE C->F A=0D F=18 register=D B^=00 C^=00 DE/HL kept IFF=1
+  93 WRTCLK C=38 MODE 2->3 A=02 F=10 register=2 B^=00 C^=00 DE/HL kept IFF=1
+  94 WRTCLK C=39 MODE 5->7 A=03 F=14 register=3 B^=00 C^=00 DE/HL kept IFF=1
+  95 WRTCLK C=3A MODE 8->B A=00 F=54 register=0 B^=00 C^=00 DE/HL kept IFF=1
+  96 WRTCLK C=3B MODE E->F A=01 F=10 register=1 B^=00 C^=00 DE/HL kept IFF=1
+  97 WRTCLK C=3C MODE 1->3 A=06 F=14 register=6 B^=00 C^=00 DE/HL kept IFF=1
+  98 WRTCLK C=2D MODE 5->7 A=07 F=10 register=6 B^=00 C^=00 DE/HL kept IFF=1   <- MODE
+  99 WRTCLK C=3D MODE 6->7 A=07 F=10 register=7 B^=00 C^=00 DE/HL kept IFF=1
+  100 WRTCLK C=E1 MODE 4->6 A=0B F=18 register=B B^=00 C^=00 DE/HL kept IFF=1
+  101 WRTCLK C=B2 MODE 8->B A=08 F=18 register=8 B^=00 C^=00 DE/HL kept IFF=1
+# msx2p: Panasonic_FS-A1WSX vs zerobas_CBIOS_MSX2+_JP_DISK ref
+  0 REDCLK C=00 MODE 1->0 A^port=00 F^flags=00 B^=00 C^=00 DE/HL kept IFF=1
+  1 REDCLK C=01 MODE 6->4 A^port=00 F^flags=00 B^=00 C^=00 DE/HL kept IFF=1
+  2 REDCLK C=02 MODE B->8 A^port=00 F^flags=00 B^=00 C^=00 DE/HL kept IFF=1
+  3 REDCLK C=03 MODE D->C A^port=00 F^flags=00 B^=00 C^=00 DE/HL kept IFF=1
+  4 REDCLK C=04 MODE 2->0 A^port=00 F^flags=00 B^=00 C^=00 DE/HL kept IFF=1
+  5 REDCLK C=05 MODE 7->4 A^port=00 F^flags=00 B^=00 C^=00 DE/HL kept IFF=1
+  6 REDCLK C=06 MODE 9->8 A^port=00 F^flags=00 B^=00 C^=00 DE/HL kept IFF=1
+  7 REDCLK C=07 MODE E->C A^port=00 F^flags=00 B^=00 C^=00 DE/HL kept IFF=1
+  8 REDCLK C=08 MODE 3->0 A^port=00 F^flags=00 B^=00 C^=00 DE/HL kept IFF=1
+  9 REDCLK C=09 MODE 5->4 A^port=00 F^flags=00 B^=00 C^=00 DE/HL kept IFF=1
+  10 REDCLK C=0A MODE A->8 A^port=00 F^flags=00 B^=00 C^=00 DE/HL kept IFF=1
+  11 REDCLK C=0B MODE F->C A^port=00 F^flags=00 B^=00 C^=00 DE/HL kept IFF=1
+  12 REDCLK C=0C MODE 1->0 A^port=00 F^flags=00 B^=00 C^=00 DE/HL kept IFF=1
+  13 REDCLK C=0D MODE 6->4 A^port=00 F^flags=00 B^=00 C^=00 DE/HL kept IFF=1
+  14 REDCLK C=0E MODE B->8 A^port=00 F^flags=00 B^=00 C^=00 DE/HL kept IFF=1
+  15 REDCLK C=0F MODE D->C A^port=00 F^flags=00 B^=00 C^=00 DE/HL kept IFF=1
+  16 REDCLK C=10 MODE 3->1 A^port=00 F^flags=00 B^=00 C^=00 DE/HL kept IFF=1
+  17 REDCLK C=11 MODE 6->5 A^port=00 F^flags=00 B^=00 C^=00 DE/HL kept IFF=1
+  18 REDCLK C=12 MODE 8->9 A^port=00 F^flags=00 B^=00 C^=00 DE/HL kept IFF=1
+  19 REDCLK C=13 MODE F->D A^port=00 F^flags=00 B^=00 C^=00 DE/HL kept IFF=1
+  20 REDCLK C=14 MODE 2->1 A^port=00 F^flags=00 B^=00 C^=00 DE/HL kept IFF=1
+  21 REDCLK C=15 MODE 4->5 A^port=00 F^flags=00 B^=00 C^=00 DE/HL kept IFF=1
+  22 REDCLK C=16 MODE B->9 A^port=00 F^flags=00 B^=00 C^=00 DE/HL kept IFF=1
+  23 REDCLK C=17 MODE E->D A^port=00 F^flags=00 B^=00 C^=00 DE/HL kept IFF=1
+  24 REDCLK C=18 MODE 0->1 A^port=00 F^flags=00 B^=00 C^=00 DE/HL kept IFF=1
+  25 REDCLK C=19 MODE 7->5 A^port=00 F^flags=00 B^=00 C^=00 DE/HL kept IFF=1
+  26 REDCLK C=1A MODE A->9 A^port=00 F^flags=00 B^=00 C^=00 DE/HL kept IFF=1
+  27 REDCLK C=1B MODE C->D A^port=00 F^flags=00 B^=00 C^=00 DE/HL kept IFF=1
+  28 REDCLK C=1C MODE 3->1 A^port=00 F^flags=00 B^=00 C^=00 DE/HL kept IFF=1
+  29 REDCLK C=1D MODE 6->5 A^port=00 F^flags=00 B^=00 C^=00 DE/HL kept IFF=1
+  30 REDCLK C=1E MODE 8->9 A^port=00 F^flags=00 B^=00 C^=00 DE/HL kept IFF=1
+  31 REDCLK C=1F MODE F->D A^port=00 F^flags=00 B^=00 C^=00 DE/HL kept IFF=1
+  32 REDCLK C=20 MODE 1->2 A^port=00 F^flags=00 B^=00 C^=00 DE/HL kept IFF=1
+  33 REDCLK C=21 MODE 7->6 A^port=00 F^flags=00 B^=00 C^=00 DE/HL kept IFF=1
+  34 REDCLK C=22 MODE 8->A A^port=00 F^flags=00 B^=00 C^=00 DE/HL kept IFF=1
+  35 REDCLK C=23 MODE D->E A^port=00 F^flags=00 B^=00 C^=00 DE/HL kept IFF=1
+  36 REDCLK C=24 MODE 3->2 A^port=00 F^flags=00 B^=00 C^=00 DE/HL kept IFF=1
+  37 REDCLK C=25 MODE 4->6 A^port=00 F^flags=00 B^=00 C^=00 DE/HL kept IFF=1
+  38 REDCLK C=26 MODE 9->A A^port=00 F^flags=00 B^=00 C^=00 DE/HL kept IFF=1
+  39 REDCLK C=27 MODE F->E A^port=00 F^flags=00 B^=00 C^=00 DE/HL kept IFF=1
+  40 REDCLK C=28 MODE 0->2 A^port=00 F^flags=00 B^=00 C^=00 DE/HL kept IFF=1
+  41 REDCLK C=29 MODE 5->6 A^port=00 F^flags=00 B^=00 C^=00 DE/HL kept IFF=1
+  42 REDCLK C=2A MODE B->A A^port=00 F^flags=00 B^=00 C^=00 DE/HL kept IFF=1
+  43 REDCLK C=2B MODE C->E A^port=00 F^flags=00 B^=00 C^=00 DE/HL kept IFF=1
+  44 REDCLK C=2C MODE 1->2 A^port=00 F^flags=00 B^=00 C^=00 DE/HL kept IFF=1
+  45 REDCLK C=2D MODE 7->6 A^port=00 F^flags=00 B^=00 C^=00 DE/HL kept IFF=1
+  46 REDCLK C=2E MODE 8->A A^port=00 F^flags=00 B^=00 C^=00 DE/HL kept IFF=1
+  47 REDCLK C=2F MODE D->E A^port=00 F^flags=00 B^=00 C^=00 DE/HL kept IFF=1
+  48 REDCLK C=30 MODE 2->3 A^port=00 F^flags=00 B^=00 C^=00 DE/HL kept IFF=1
+  49 REDCLK C=31 MODE 5->7 A^port=00 F^flags=00 B^=00 C^=00 DE/HL kept IFF=1
+  50 REDCLK C=32 MODE 8->B A^port=00 F^flags=00 B^=00 C^=00 DE/HL kept IFF=1
+  51 REDCLK C=33 MODE E->F A^port=00 F^flags=00 B^=00 C^=00 DE/HL kept IFF=1
+  52 REDCLK C=34 MODE 1->3 A^port=00 F^flags=00 B^=00 C^=00 DE/HL kept IFF=1
+  53 REDCLK C=35 MODE 4->7 A^port=00 F^flags=00 B^=00 C^=00 DE/HL kept IFF=1
+  54 REDCLK C=36 MODE A->B A^port=00 F^flags=00 B^=00 C^=00 DE/HL kept IFF=1
+  55 REDCLK C=37 MODE D->F A^port=00 F^flags=00 B^=00 C^=00 DE/HL kept IFF=1
+  56 REDCLK C=38 MODE 0->3 A^port=00 F^flags=00 B^=00 C^=00 DE/HL kept IFF=1
+  57 REDCLK C=39 MODE 6->7 A^port=00 F^flags=00 B^=00 C^=00 DE/HL kept IFF=1
+  58 REDCLK C=3A MODE 9->B A^port=00 F^flags=00 B^=00 C^=00 DE/HL kept IFF=1
+  59 REDCLK C=3B MODE C->F A^port=00 F^flags=00 B^=00 C^=00 DE/HL kept IFF=1
+  60 REDCLK C=3C MODE 2->3 A^port=00 F^flags=00 B^=00 C^=00 DE/HL kept IFF=1
+  61 REDCLK C=3D MODE 5->7 A^port=00 F^flags=00 B^=00 C^=00 DE/HL kept IFF=1
+  62 REDCLK C=3E MODE 8->B A^port=00 F^flags=00 B^=00 C^=00 DE/HL kept IFF=1
+  63 REDCLK C=3F MODE E->F A^port=00 F^flags=00 B^=00 C^=00 DE/HL kept IFF=1
+  64 REDCLK C=40 MODE 2->0 A^port=00 F^flags=00 B^=00 C^=00 DE/HL kept IFF=1
+  65 REDCLK C=80 MODE 3->0 A^port=00 F^flags=00 B^=00 C^=00 DE/HL kept IFF=1
+  66 REDCLK C=C0 MODE 1->0 A^port=00 F^flags=00 B^=00 C^=00 DE/HL kept IFF=1
+  67 REDCLK C=C5 MODE 6->4 A^port=00 F^flags=00 B^=00 C^=00 DE/HL kept IFF=1
+  68 REDCLK C=6A MODE 9->A A^port=00 F^flags=00 B^=00 C^=00 DE/HL kept IFF=1
+  69 REDCLK C=9B MODE C->D A^port=00 F^flags=00 B^=00 C^=00 DE/HL kept IFF=1
+  70 REDCLK C=FF MODE D->F A^port=00 F^flags=00 B^=00 C^=00 DE/HL kept IFF=1
+  71 REDCLK C=D5 MODE 6->5 A^port=00 F^flags=00 B^=00 C^=00 DE/HL kept IFF=1
+  72 WRTCLK C=20 MODE 3->2 A=0A F=1C register=A B^=00 C^=00 DE/HL kept IFF=1
+  73 WRTCLK C=21 MODE 4->6 A=0B F=18 register=B B^=00 C^=00 DE/HL kept IFF=1
+  74 WRTCLK C=22 MODE 9->A A=08 F=18 register=8 B^=00 C^=00 DE/HL kept IFF=1
+  75 WRTCLK C=23 MODE F->E A=09 F=1C register=9 B^=00 C^=00 DE/HL kept IFF=1
+  76 WRTCLK C=24 MODE 0->2 A=0E F=18 register=E B^=00 C^=00 DE/HL kept IFF=1
+  77 WRTCLK C=25 MODE 5->6 A=0F F=1C register=F B^=00 C^=00 DE/HL kept IFF=1
+  78 WRTCLK C=26 MODE B->A A=0C F=1C register=C B^=00 C^=00 DE/HL kept IFF=1
+  79 WRTCLK C=27 MODE C->E A=0D F=18 register=D B^=00 C^=00 DE/HL kept IFF=1
+  80 WRTCLK C=28 MODE 1->2 A=02 F=10 register=2 B^=00 C^=00 DE/HL kept IFF=1
+  81 WRTCLK C=29 MODE 7->6 A=03 F=14 register=3 B^=00 C^=00 DE/HL kept IFF=1
+  82 WRTCLK C=2A MODE 8->A A=00 F=54 register=0 B^=00 C^=00 DE/HL kept IFF=1
+  83 WRTCLK C=2B MODE D->E A=01 F=10 register=1 B^=00 C^=00 DE/HL kept IFF=1
+  84 WRTCLK C=2C MODE 3->2 A=06 F=14 register=6 B^=00 C^=00 DE/HL kept IFF=1
+  85 WRTCLK C=30 MODE 1->3 A=0A F=1C register=A B^=00 C^=00 DE/HL kept IFF=1
+  86 WRTCLK C=31 MODE 4->7 A=0B F=18 register=B B^=00 C^=00 DE/HL kept IFF=1
+  87 WRTCLK C=32 MODE A->B A=08 F=18 register=8 B^=00 C^=00 DE/HL kept IFF=1
+  88 WRTCLK C=33 MODE D->F A=09 F=1C register=9 B^=00 C^=00 DE/HL kept IFF=1
+  89 WRTCLK C=34 MODE 0->3 A=0E F=18 register=E B^=00 C^=00 DE/HL kept IFF=1
+  90 WRTCLK C=35 MODE 6->7 A=0F F=1C register=F B^=00 C^=00 DE/HL kept IFF=1
+  91 WRTCLK C=36 MODE 9->B A=0C F=1C register=C B^=00 C^=00 DE/HL kept IFF=1
+  92 WRTCLK C=37 MODE C->F A=0D F=18 register=D B^=00 C^=00 DE/HL kept IFF=1
+  93 WRTCLK C=38 MODE 2->3 A=02 F=10 register=2 B^=00 C^=00 DE/HL kept IFF=1
+  94 WRTCLK C=39 MODE 5->7 A=03 F=14 register=3 B^=00 C^=00 DE/HL kept IFF=1
+  95 WRTCLK C=3A MODE 8->B A=00 F=54 register=0 B^=00 C^=00 DE/HL kept IFF=1
+  96 WRTCLK C=3B MODE E->F A=01 F=10 register=1 B^=00 C^=00 DE/HL kept IFF=1
+  97 WRTCLK C=3C MODE 1->3 A=06 F=14 register=6 B^=00 C^=00 DE/HL kept IFF=1
+  98 WRTCLK C=2D MODE 5->7 A=07 F=10 register=6 B^=00 C^=00 DE/HL kept IFF=1   <- MODE
+  99 WRTCLK C=3D MODE 6->7 A=07 F=10 register=7 B^=00 C^=00 DE/HL kept IFF=1
+  100 WRTCLK C=E1 MODE 4->6 A=0B F=18 register=B B^=00 C^=00 DE/HL kept IFF=1
+  101 WRTCLK C=B2 MODE 8->B A=08 F=18 register=8 B^=00 C^=00 DE/HL kept IFF=1
