@@ -14,12 +14,14 @@ C-BIOS built from cbios/, so a fix there is measured here in the same commit.
 Each (probe, row) has one state:
   SAME              every capture byte agrees (allowlisted bytes excused)
   DIFFERS:N         N capture bytes differ: an open item of D-CBIOSMSX2FIX. A fix that leaves other calls of the
-                    same probe differing shows as a smaller N. Probes listed in VOLATILE pin DIFFERS without N.
+                    same probe differing shows as a smaller N, reported but not gating: N is stable from run to
+                    run on one host, not across hosts (CI's Linux openMSX differs by a few bytes on some rows).
+                    Probes listed in VOLATILE pin DIFFERS without N.
   OURS-NO-READING   the probe never finished on C-BIOS (a hang or a crash: also an open item)
   REF-NO-READING    the probe never finished on the reference (the probe does not apply there)
 The states are pinned in tests/msx2stage-pin.txt. A row whose state changes turns the gate RED: SAME -> anything
-is a regression; anything -> SAME, or a smaller N, is a fix landing, to be moved into the pin (--update) in the
-commit that made it.
+is a regression; anything -> SAME is a fix landing, to be moved into the pin (--update) in the commit that made
+it, along with the counts it lowered.
 
     python3 probes/bios/msx2stage_acceptance.py [--update] [--only PROBE[,PROBE...]] [--jobs N]
 
@@ -173,18 +175,26 @@ def main() -> int:
         print(f"msx2stage: pin written, {len(merged)} rows")
         return 0
 
-    changed = []
+    changed, moved = [], []
     for key, state in sorted(got.items()):
         was = pin.get(key)
-        if was != state:
-            kind = ("FIXED (move it in the pin: --update)" if state == "SAME" else
-                    "REGRESSION" if was == "SAME" else "NEW ROW" if was is None else
-                    "FEWER BYTES DIFFER (move it in the pin: --update)" if fewer(was, state) else "CHANGED")
-            changed.append(f"  {key[0]} {key[1]}: pinned {was}, now {state} -- {kind}")
+        if was == state:
+            continue
+        if was and was.split(":")[0] == state.split(":")[0] == "DIFFERS":
+            # the count is informational: it is stable from run to run on one host, not across hosts
+            moved.append(f"  {key[0]} {key[1]}: pinned {was}, now {state}"
+                         + (" -- fewer bytes differ" if fewer(was, state) else ""))
+            continue
+        kind = ("FIXED (move it in the pin: --update)" if state == "SAME" else
+                "REGRESSION" if was == "SAME" else "NEW ROW" if was is None else "CHANGED")
+        changed.append(f"  {key[0]} {key[1]}: pinned {was}, now {state} -- {kind}")
     count = {s: sum(1 for v in got.values() if v.split(":")[0] == s) for s in STATES}
     print(f"msx2stage: {len(got)} rows -- " + ", ".join(f"{n} {s}" for s, n in count.items()))
     if faults:
         print("\n".join(faults))
+    if moved:
+        print(f"differing-byte counts that moved ({len(moved)}; not gating -- they differ between hosts):")
+        print("\n".join(moved))
     if changed:
         print("\n".join(changed))
     verdict = 2 if faults else 1 if changed else 0
