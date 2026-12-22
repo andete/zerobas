@@ -7,6 +7,8 @@ SPDX-License-Identifier: BSD-2-Clause
 
 > **Spec:** DRAFT 1 (2026-11-23): MEASURED on the HB-F900, NMS 8250 and FS-A1WSX ([xmode.asm](../../../probes/bios/spec/xmode.asm), [evidence/AE_xmode_msx2.out](../../../evidence/AE_xmode_msx2.out), decoded by [evidence/xmode_decode.py](../../../evidence/xmode_decode.py) into [evidence/AE_xmode_msx2_decoded.out](../../../evidence/AE_xmode_msx2_decoded.out); round 2 [xmode2.asm](../../../probes/bios/spec/xmode2.asm), [evidence/AE_xmode2_msx2.out](../../../evidence/AE_xmode2_msx2.out), decoded by [evidence/xmode2_decode.py](../../../evidence/xmode2_decode.py) into [evidence/AE_xmode2_msx2_decoded.out](../../../evidence/AE_xmode2_msx2_decoded.out)).
 >
+> Round 3 (2026-12-22): 64 cases over the sub-ROM's and the main ROM's entries, [xsubini.asm](../../../probes/bios/spec/xsubini.asm), [evidence/AE_xsubini_msx2_decoded.out](../../../evidence/AE_xsubini_msx2_decoded.out).
+>
 > Goldfish pass 1 (test writer) 2026-11-23: 9 findings, 7 measured, 2 moved to open.
 
 ## Summary
@@ -41,18 +43,23 @@ SCREEN 0 with copies $A5 [M xmode 14]):
   ($03); R#9 bit 7 := 0 ($82 → $02); **R#11 := 0** (from $01 after SCREEN 8) [M xmode2 22; xmode 14]. Copies := the
   same.
 - **Cells**: SCRMOD := 3; **OLDSCR and LINLEN are left as found** (6 and 29 stay) [M xmode2 22]; NAMBAS..ATRBAS :=
-  $0800 $0000 $3800 $1B00 [M xmode2 22; xmode 14]. The MLT\* cells were at their defaults (IM-BASE).
+  $0800 $0000 $3800 $1B00 [M xmode2 22; xmode 14]. Moved cells: round 3.
 - **VRAM** (2396 bytes rewritten, all below $4000): the name table, the pattern table and the 32 sprite attribute
   entries (Y := **209**, pattern n, 4th byte FORCLR) [M xmode2 22]. Which bytes the name table gets is open (IM-NAME).
 
+**Round 3** [M xsubini] (every copy of R#0-R#23 given a value; from SCREEN 0, 5 and 8):
+- R#0-R#13 and R#18-R#22 := the copies after the ones of this mode are set. R#13 is not reset. R#23 and its copy := 0.
+  R#14 keeps what the last VRAM access of the call left; its copy is not written.
+- A $00, F $40; the interrupt state as entered. Inside the call the references let interrupts in, also when it was
+  entered with them disabled: JIFFY goes on counting. With the line interrupt enabled in RG0SAV (bit 4) all three hang.
+- The main ROM's entry gives the same.
+- R#2, R#4, R#5, R#6, R#11 from the MLT cells; R#3 and R#10 := their copies, MLTCOL is not used.
+
 ## Differences from the reference
 
-C-BIOS's MSX2 / MSX2+ builds ([evidence/AE_xmode2_msx2_decoded.out](../../../evidence/AE_xmode2_msx2_decoded.out), `ours`):
-- **Interrupts ON on return** after a DI entry [M xmode2 22; xmode 14].
-- **R#11 is not reset**: $01 stays after SCREEN 8 (RG11SAV too) [M xmode2 22].
-- **R#3 := $00 and RG3SAV := $00** instead of R#3 := RG3SAV [M xmode 14].
-- **Other VRAM**: 1632 bytes rewritten below $4000 (references 2396) and 384 bytes in $4000-$7FFF, which the
-  references do not touch [M xmode2 22].
+C-BIOS agrees on every register, cell and VRAM sum of round 3 on all three machines. One difference is left on purpose:
+entered with interrupts disabled, C-BIOS keeps the VDP's interrupts off while it sets up the mode, where the references
+let them in, so the line interrupt cannot hang it.
 
 ## On the turbo R
 
@@ -64,8 +71,6 @@ Recorded per case: as [CHGMOD](CHGMOD.md#open-not-measured).
 
 | case | inputs | state | what it separates | HB-F900 | NMS 8250 | FS-A1WSX |
 |---|---|---|---|---|---|---|
-| IE | the page's base case | entered once with DI, once with EI | interrupt state on return (DI: off) | ? | ? | ? |
-| IM-BASE | cells default, moved, unaligned | R#3 / R#10 copies garbage | R#3 from RG3SAV (measured) vs MLTCOL when moved; R#10 | ? | ? | ? |
 | IM-NAME | — | name table $5A, read byte for byte | the 0..31 × 4-rows layout written | ? | ? | ? |
 | IM-SPR | RG1SAV bit 1 set | — | pattern step 4 with 16 × 16 | ? | ? | ? |
 | IM-R89 | — | R#8 bits 1, 3, 5, 6, 7 and R#9 bits 1, 2, 3, 4, 5 each walked alone, copies ≠ VDP | which bits kept, from the copy or the VDP | ? | ? | ? |
@@ -80,4 +85,4 @@ MSX1 [INIMLT](../../bios/INIMLT.md).
 
 ## Tests that cover it
 
-none yet
+`make msx2stage-acceptance` (xmode, xmode2, xsubini).

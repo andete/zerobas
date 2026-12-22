@@ -222,28 +222,23 @@ MODEL_MSX:      equ     MODEL_SUBROM
 
 ; $00D1 CHGMOD Set screen mode.
                 ds      $00D1 - $,$C9
-                ei
-                jp      chgmod
+                jp      chgmod_entry
 
 ; $00D5 INITXT Set VDP for 40x24 text mode (SCREEN0).
                 ds      $00D5 - $,$C9
-                ei
-                jp      initxt
+                jp      initxt_entry
 
 ; $00D9 INIT32 Set VDP for 32x24 text mode (SCREEN1).
                 ds      $00D9 - $,$C9
-                ei
-                jp      init32
+                jp      init32_entry
 
 ; $00DD INIGRP Set VDP for graphics mode (SCREEN2).
                 ds      $00DD - $,$C9
-                ei
-                jp      inigrp
+                jp      inigrp_entry
 
 ; $00E1 INIMLT Set VDP for multicolour mode (SCREEN3).
                 ds      $00E1 - $,$C9
-                ei
-                jp      inimlt
+                jp      inimlt_entry
 
 ; $00E5 SETTXT Set VDP for 40x24 text mode (SCREEN0).
                 ds      $00E5 - $,$C9
@@ -1413,15 +1408,164 @@ setpag:
                 push    hl
                 push    de
                 push    bc
+                push    ix
                 di
+                ld      a,(DPPAGE)
+                ld      c,a
                 ld      a,(SCRMOD)
                 cp      9
-                jp      nc,setpag_end
+                call    c,setmode
+                pop     ix
+                pop     bc
+                pop     de
+                pop     hl
+                pop     af
+                ld      a,(SCRMOD)
+                ei
+                ret
+
+;-------------------------------------
+; $00D1 CHGMOD, $00D5 INITXT, $00D9 INIT32, $00DD INIGRP, $00E1 INIMLT
+; Output   : A = 0, F = Z only; the interrupt state is kept. CHGMOD with a
+;            mode over 8 only enables the interrupts.
+; Registers: All but IY
+; Called with interrupts disabled, the VDP is kept from raising any while the
+; mode is set up, as the routines used for that enable them.
+chgmod_entry:
+                cp      9
+                jr      c,chgmod_valid
+                ei
+                ret
+chgmod_valid:
+                ld      hl,chgmod
+                jr      initmode
+initxt_entry:
+                ld      hl,initxt
+                jr      initmode
+init32_entry:
+                ld      hl,init32
+                jr      initmode
+inigrp_entry:
+                ld      hl,inigrp
+                jr      initmode
+inimlt_entry:
+                ld      hl,inimlt
+initmode:
+                ld      c,a
+                ld      a,i             ; P/V = IFF2; read again if it is 0, as
+                jp      pe,initmode_on  ; an interrupt taken during LD A,I
+                ld      a,i             ; reads 0
+                jp      pe,initmode_on
+                ld      a,(RG0SAV)
+                ld      b,a
+                and     $CF             ; no line and light pen interrupts
+                ld      (RG0SAV),a
+                push    bc
+                ld      b,a
+                ld      c,0
+                call    initmode_send
+                ld      a,(RG1SAV)
+                and     $DF             ; no frame interrupts
+                ld      (RG1SAV),a
+                ld      b,a
+                inc     c
+                call    initmode_send
+                pop     bc
+                push    bc
+                ld      a,c
+                call    initmode_call
+                di
+                pop     bc
+                ld      a,b
+                and     $30             ; the two bits of R#0 back
+                ld      b,a
+                ld      a,(RG0SAV)
+                or      b
+                ld      (RG0SAV),a
+                ld      b,a
+                ld      c,0
+                call    initmode_send
+                jr      initmode_end
+initmode_on:
+                ld      a,c
+                call    initmode_call
+                ei
+initmode_end:
+                ld      a,0
+                add     a,a             ; F = Z only
+                ret
+initmode_call:
+                call    initmode_jump
+                ld      a,(SCRMOD)
+                cp      2
+                ret     nc
+                push    iy              ; the text modes: the function key
+                ld      iy,(EXPTBL-1)   ; line, FNKSB in the main ROM
+                ld      ix,$00C9
+                call    calslt
+                pop     iy
+                ret
+initmode_jump:
+                jp      (hl)
+
+; R#C := B; interrupts disabled
+initmode_send:
+                ld      a,b
+                out     (VDP_ADDR),a
+                ld      a,c
+                or      $80
+                out     (VDP_ADDR),a
+                ret
+
+;-------------------------------------
+; $00E5 SETTXT, $00E9 SETT32, $00ED SETGRP, $00F1 SETMLT
+; Function : Switch the VDP, not the work area, to SCREEN 0, 1, 2 or 3
+; Input    : the mode's table addresses (TXTNAM ... MLTPAT) and the copies of
+;            the registers; SETTXT: LINLEN above 40 selects 80 columns, with
+;            the characters at CGPBAS
+; Output   : A = 0; F as `or a` on 0, SETTXT with 40 columns: on R#2
+; Registers: All but IX and IY; interrupts enabled
+settxt:
+                xor     a
+                call    setmode_page0
+                ld      a,(LINLEN)
+                cp      41
+                ld      a,(RG2SAV)
+                jr      c,settxt_40
+                xor     a
+settxt_40:
+                or      a
+                ld      a,0
+                ret
+sett32:
+                ld      a,1
+                jr      setmode_page0
+setgrp:
+                ld      a,2
+                jr      setmode_page0
+setmlt:
+                ld      a,3
+setmode_page0:
+                push    ix
+                ld      c,0
+                di
+                call    setmode
+                pop     ix
+                xor     a
+                ei
+                ret
+
+; The registers for a screen mode and page: into the copies, then all copies
+; to the VDP.
+; Input  : A = the mode (0-8), C = the page; interrupts disabled
+; Changes: AF, BC, DE, HL, IX
+setmode:
+                ld      ixl,a
                 ; R#0, R#1: the mode bits
                 add     a,a
                 ld      e,a
                 ld      d,0
-                ld      hl,setpag_modes
+                ld      hl,setmode_modes
                 add     hl,de
                 ld      a,(RG0SAV)
                 and     $F1
@@ -1436,104 +1580,103 @@ setpag:
                 ; R#9 bit 7: 212 lines in SCREEN 5 and up, 192 below
                 ld      hl,RG8SAV + 1
                 res     7,(hl)
-                ld      a,(DPPAGE)
-                ld      d,a
+                ld      d,c
                 ld      e,0                     ; DE = page * $4000 / 64
-                ld      a,(SCRMOD)
+                ld      a,ixl
                 cp      5
-                jp      nc,setpag_bitmap
+                jp      nc,setmode_bitmap
                 or      a
-                jp      z,setpag_text
+                jp      z,setmode_text
 
                 ; SCREEN 1-4
                 ld      bc,T32NAM
                 dec     a
-                jr      z,setpag_tiles
+                jr      z,setmode_tiles
                 ld      bc,MLTNAM
                 cp      2
-                jr      z,setpag_tiles
+                jr      z,setmode_tiles
                 ld      bc,GRPNAM
-setpag_tiles:
-                call    setpag_r2
-                call    setpag_base             ; colours
-                ld      a,(SCRMOD)
+setmode_tiles:
+                call    setmode_r2
+                call    setmode_base             ; colours
+                ld      a,ixl
                 cp      3
-                jr      z,setpag_nocol
+                jr      z,setmode_nocol
                 rrca
                 ld      a,$7F
-                call    nc,setpag_orl           ; SCREEN 2 and 4
-                call    setpag_r3
-setpag_nocol:
-                call    setpag_base             ; characters
+                call    nc,setmode_orl           ; SCREEN 2 and 4
+                call    setmode_r3
+setmode_nocol:
+                call    setmode_base             ; characters
                 ld      a,5
-                call    setpag_shift
-                ld      a,(SCRMOD)
+                call    setmode_shift
+                ld      a,ixl
                 rrca
                 ld      a,3
-                call    nc,setpag_orl
+                call    nc,setmode_orl
                 ld      a,l
                 ld      (RG4SAV),a
-                ld      a,(SCRMOD)
+                ld      a,ixl
                 cp      4
-                jr      z,setpag_atr4
-                call    setpag_base             ; sprite attributes
-                call    setpag_r5
-                jr      setpag_pat
-setpag_atr4:
+                jr      z,setmode_atr4
+                call    setmode_base             ; sprite attributes
+                call    setmode_r5
+                jr      setmode_pat
+setmode_atr4:
                 ld      bc,ATRBAS
-                call    setpag_base
+                call    setmode_base
                 ld      a,$06
-                call    setpag_orl
-                call    setpag_r5
+                call    setmode_orl
+                call    setmode_r5
                 ld      bc,GRPPAT
-setpag_pat:
-                call    setpag_base             ; sprite patterns
+setmode_pat:
+                call    setmode_base             ; sprite patterns
                 ld      a,5
-                call    setpag_shift
+                call    setmode_shift
                 ld      a,l
                 ld      (RG6SAV),a
-                jr      setpag_send
+                jr      setmode_send
 
-setpag_text:
+setmode_text:
                 srl     d
                 rr      e                       ; page * $2000 / 64
                 ld      bc,TXTNAM
                 ld      a,(LINLEN)
                 cp      41
-                jr      nc,setpag_text80
+                jr      nc,setmode_text80
                 srl     d
                 rr      e                       ; page * $1000 / 64
-                call    setpag_r2
+                call    setmode_r2
                 ld      bc,TXTCGP
-                jr      setpag_textchr
-setpag_text80:
+                jr      setmode_textchr
+setmode_text80:
                 ld      hl,RG0SAV
                 set     2,(hl)
-                call    setpag_r2
+                call    setmode_r2
                 ld      hl,RG2SAV
                 ld      a,(hl)
                 or      3
                 ld      (hl),a
-                call    setpag_base             ; TXTCOL
+                call    setmode_base             ; TXTCOL
                 ld      a,7
-                call    setpag_orl
-                call    setpag_r3
+                call    setmode_orl
+                call    setmode_r3
                 ld      bc,CGPBAS
-setpag_textchr:
-                call    setpag_base
+setmode_textchr:
+                call    setmode_base
                 ld      a,5
-                call    setpag_shift
+                call    setmode_shift
                 ld      a,l
                 ld      (RG4SAV),a
-                jr      setpag_send
+                jr      setmode_send
 
-setpag_bitmap:
+setmode_bitmap:
                 set     7,(hl)
                 ld      e,d                     ; E = page in steps of $8000
                 cp      7
-                jr      c,setpag_step
+                jr      c,setmode_step
                 sla     e
-setpag_step:
+setmode_step:
                 ld      a,d
                 rrca
                 rrca
@@ -1562,9 +1705,9 @@ setpag_step:
                 add     a,e
                 ld      (RG6SAV),a
 
-setpag_send:
+setmode_send:
                 xor     a                       ; R#17 := 0, counting up
-                call    setpag_index
+                call    setmode_index
                 ld      c,VDP_REGS
                 ld      hl,RG0SAV
                 ld      b,8
@@ -1577,30 +1720,23 @@ setpag_send:
                 call    rdslt
                 di
                 cp      2
-                jr      c,setpag_end
+                ret     c
                 ld      a,25
-                call    setpag_index
+                call    setmode_index
                 ld      hl,RG25SAV
                 ld      bc,$0300 + VDP_REGS
                 otir
-setpag_end:
-                pop     bc
-                pop     de
-                pop     hl
-                pop     af
-                ld      a,(SCRMOD)
-                ei
                 ret
 
 ; R#17 := A
-setpag_index:
+setmode_index:
                 out     (VDP_ADDR),a
                 ld      a,17 + $80
                 out     (VDP_ADDR),a
                 ret
 
 ; HL := the cell at BC / 64 + DE; BC to the next cell
-setpag_base:
+setmode_base:
                 ld      a,(bc)
                 inc     bc
                 ld      l,a
@@ -1618,30 +1754,30 @@ setpag_base:
                 ret
 
 ; HL := HL >> A
-setpag_shift:
+setmode_shift:
                 srl     h
                 rr      l
                 dec     a
-                jr      nz,setpag_shift
+                jr      nz,setmode_shift
                 ret
 
 ; L := L OR A
-setpag_orl:
+setmode_orl:
                 or      l
                 ld      l,a
                 ret
 
 ; the name table's cell at BC to R#2
-setpag_r2:
-                call    setpag_base
+setmode_r2:
+                call    setmode_base
                 ld      a,4
-                call    setpag_shift
+                call    setmode_shift
                 ld      a,l
                 ld      (RG2SAV),a
                 ret
 
 ; the colour table HL * 64 to R#3 and R#10
-setpag_r3:
+setmode_r3:
                 ld      a,l
                 ld      (RG3SAV),a
                 ld      a,h
@@ -1649,7 +1785,7 @@ setpag_r3:
                 ret
 
 ; the sprite attribute table HL * 64 to R#5 and R#11
-setpag_r5:
+setmode_r5:
                 srl     h
                 rr      l
                 ld      a,l
@@ -1659,7 +1795,7 @@ setpag_r5:
                 ret
 
 ; the mode bits of R#0 and R#1, SCREEN 0 (40 columns) to 8
-setpag_modes:
+setmode_modes:
                 db      $00,$10, $00,$00, $02,$00, $00,$08, $04,$00
                 db      $06,$00, $08,$00, $0A,$00, $0E,$00
 

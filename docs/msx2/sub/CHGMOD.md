@@ -7,6 +7,8 @@ SPDX-License-Identifier: BSD-2-Clause
 
 > **Spec:** DRAFT 1 (2026-11-23): MEASURED on the HB-F900, NMS 8250 and FS-A1WSX ([xmode.asm](../../../probes/bios/spec/xmode.asm), [evidence/AE_xmode_msx2.out](../../../evidence/AE_xmode_msx2.out), decoded by [evidence/xmode_decode.py](../../../evidence/xmode_decode.py) into [evidence/AE_xmode_msx2_decoded.out](../../../evidence/AE_xmode_msx2_decoded.out); round 2 [xmode2.asm](../../../probes/bios/spec/xmode2.asm), [evidence/AE_xmode2_msx2.out](../../../evidence/AE_xmode2_msx2.out), decoded by [evidence/xmode2_decode.py](../../../evidence/xmode2_decode.py) into [evidence/AE_xmode2_msx2_decoded.out](../../../evidence/AE_xmode2_msx2_decoded.out)).
 >
+> Round 3 (2026-12-22): 64 cases over the sub-ROM's and the main ROM's entries, [xsubini.asm](../../../probes/bios/spec/xsubini.asm), [evidence/AE_xsubini_msx2_decoded.out](../../../evidence/AE_xsubini_msx2_decoded.out).
+>
 > Goldfish pass 1 (test writer) 2026-11-23: 23 findings, 15 measured, 4 moved to open.
 
 ## Summary
@@ -63,12 +65,12 @@ held other values than the copies on entry.
   $07) were FORCLR·16 + BAKCLR and the default BDRCLR. The VDP keeps only part of R#4 / R#6 ($3F) and R#0 ($7E): a
   copy of $FF reads back $3F from the VDP [M xmode2 29, the raw read-back].
 - **TEXT 1 or TEXT 2** for A 0: TEXT 2 with LINL40 80, TEXT 1 with LINL40 33, 37, 39; LINLEN on entry does not
-  choose (LINL40 37, LINLEN 80: TEXT 1) [M xmode2 3, 4, 33]. The threshold between 39 and 80 is open.
+  choose (LINL40 37, LINLEN 80: TEXT 1) [M xmode2 3, 4, 33]. The threshold: 41, below.
 - **R#9**: bit 7 (212 lines) := 1 for A 5-8, := 0 for A 0-4; the other bits from RG9SAV, not from the VDP -- RG9SAV
   $00 with the VDP at $02 gives $80, clearing the NMS 8250's PAL bit; RG9SAV $08 gives $88 [M xmode2 0, 1, 3, 5].
   R#8 is not changed [M xmode2 0-8] (its bits were not walked).
 - **R#11**: := 0 by A 4 after SCREEN 7 [M xmode2 7]; A 0 leaves R#11 and RG11SAV ($01 after SCREEN 8) [M xmode2 3;
-  xmode 11]. A 1-3 after SCREEN 7 / 8: open.
+  xmode 11]. A 1-3 after SCREEN 8: := 0, below.
 - **Cells**: SCRMOD := A. OLDSCR := A for A 0 and 1; left as found by A 2-8 (OLDSCR 6 with SCRMOD 0 stays 6)
   [M xmode2 3, 8, 30; xmode 1]. LINLEN := LINL40 for A 0, := LINL32 for A 1 (LINL32 33, LINLEN 20: 33); left as found by
   A 2-8 (29 after SCREEN 1) [M xmode2 1, 2, 4, 8, 33; xmode 1]. NAMBAS..ATRBAS: the table above, "untouched" kept
@@ -87,17 +89,21 @@ held other values than the copies on entry.
   palette, cells, SCRMOD; BC, DE, HL and A kept; F $4A (A 9), $8A ($FF), $0A (10-12); interrupts ON on return
   after a DI entry [M xmode 9, 10, 23-25; xmode2 6].
 
+**Round 3** [M xsubini] (every copy of R#0-R#23 given a value; from SCREEN 0, 5 and 8):
+- R#0-R#13 and R#18-R#22 := the copies after the ones of this mode are set. R#13 is not reset. R#23 and its copy := 0.
+  R#14 keeps what the last VRAM access of the call left; its copy is not written.
+- A $00, F $40; the interrupt state as entered. Inside the call the references let interrupts in, also when it was
+  entered with them disabled: JIFFY goes on counting. With the line interrupt enabled in RG0SAV (bit 4) all three hang.
+- The main ROM's entry gives the same.
+- TEXT 2 from LINL40 41 on (40: TEXT 1).
+- R#9 bit 7 := 1 for A 5-8 and 0 below, whatever the copy held. R#11 := 0 for A 1-3 from SCREEN 8.
+- A 0 and 1 draw the function key line when CNSDFG is on.
+
 ## Differences from the reference
 
-C-BIOS's MSX2 / MSX2+ builds (the subject; [evidence/AE_xmode2_msx2_decoded.out](../../../evidence/AE_xmode2_msx2_decoded.out), `ours`):
-- **Interrupts ON on return** for A 0-8 after a DI entry (the references return them as entered) [M xmode2 0, 2-5, 7, 8].
-- **TEXT 2 (A 0, LINL40 80): R#3 is not set to the blink table** -- $FF (the copy) where the references write $27
-  [M xmode2 4].
-- **A 3: R#3 := $00 and RG3SAV := $00** where the references write R#3 from RG3SAV [M xmode 3].
-- **A 4: other VRAM** -- 12896 bytes rewritten below $4000 (references 13661) and 384 bytes in $4000-$7FFF, which the
-  references do not touch [M xmode2 7].
-- LINLEN after A 0 on the HB-F900 / FS-A1WSX: 37 where the references have 39. This is C-BIOS's default LINL40
-  (37), not the call: with LINL40 set, both give LINL40 [M xmode2 4, 33].
+C-BIOS agrees on every register, cell and VRAM sum of round 3 on all three machines. One difference is left on purpose:
+entered with interrupts disabled, C-BIOS keeps the VDP's interrupts off while it sets up the mode, where the references
+let them in, so the line interrupt cannot hang it.
 
 ## On the turbo R
 
@@ -115,10 +121,8 @@ name / pattern tables get), and a whole work-area diff $F380-$FFFF.
 |---|---|---|---|---|---|---|
 | IE | A 5 | entered once with DI, once with EI | interrupt state on return | as entered [M xmode2 0, 1] | as entered | as entered |
 | CM-0..3 | A = 0, 1, 2, 3 | from SCREEN 0 | "= INITXT / INIT32 / INIGRP / INIMLT" | equal in one state except R#11 (left $01 by the INITXT record, which ran after SCREEN 8) [M xmode 0-3, 11-14]; from other states and with VRAM: open | same | same |
-| CM-0W | A = 0 | LINL40 = 40, 41, 79; LINLEN ≠ LINL40 | the TEXT 1 / TEXT 2 threshold (80 → TEXT 2, ≤ 39 → TEXT 1 measured) | ? | ? | ? |
 | CM-4 | A = 4 | GRP\* cells moved, ≠ App. 5 defaults | SCREEN 4 tables from the GRP\* cells vs constants ($1E00 / $1C00) | ? | ? | ? |
 | CM-5..8 | A = 5, 6 with DPPAGE 2; A = 7, 8 with DPPAGE 1 | ACPAGE ≠ DPPAGE | R#2 := page 0 vs DPPAGE; DPPAGE / ACPAGE reset or kept (only DPPAGE 0 measured) | ? | ? | ? |
-| CM-LN | A = 5, 8 | RG9SAV bit 7 set, VDP R#9 bit 7 clear | bit 7 := 1 from the call (measured with RG9SAV bit 7 clear) vs OR of the copy | $80 / $88 from $00 / $08 [M xmode2 0, 1, 5] | same | same |
 | CM-R9 | every A | RG9SAV bits 1, 2, 4, 5 each walked alone; copy ≠ VDP | which R#9 bits come from the copy (bits 1, 3 measured: from the copy) | ? | ? | ? |
 | CM-R8 | every A | R#8 bits 1, 3, 5, 6, 7 each walked alone; copy ≠ VDP | which R#8 bits kept vs rewritten | ? | ? | ? |
 | CM-R01 | A = 0, 5 | RG0SAV bits 4 and 6 set (line interrupt, digitize: needs an H.KEYI guard) | R#0 bits 4 / 6 kept from the copy like bits 7, 5, 0 | ? | ? | ? |
@@ -128,7 +132,6 @@ name / pattern tables get), and a whole work-area diff $F380-$FFFF.
 | CM-CLR | A = 5, 8 | BAKCLR $C5 (a high nibble) | the clear byte: BAKCLR AND $0F vs as is (only $05 / $0C measured) | ? | ? | ? |
 | CM-BYTE | A = 0..4 | VRAM $5A, read byte for byte | the value of every cleared name / pattern / colour byte (counts only measured) | ? | ? | ? |
 | CM-PREV | A = 2, 5 | entered from SCREEN 1; OLDSCR 6 with SCRMOD 0 | OLDSCR := previous SCRMOD vs previous text mode vs unchanged | unchanged by A 2-8 [M xmode2 1, 2, 30] | same | same |
-| CM-R11 | A = 1, 2, 3 | from SCREEN 7 / 8 (R#11 = 1) | R#11 := 0 vs kept | ? | ? | ? |
 | CM-SPR | A = 4..8 | R#1 bit 1 (16 × 16) set / clear in RG1SAV | pattern numbers step 1 vs 4 in the parked sprites | 1 / 4 by RG1SAV bit 1 [M xmode2 0, 1, 7] | same | same |
 | CM-OOR | A = 13, $7F, $80 | any | out-of-range rule (MSX1: A − 1 as a signed byte); 9, 10-12, $FF measured: no change | ? | ? | ? |
 | CM-YJK | A = 10, 11, 12 on the MSX2+ | R#25-R#27 garbage | measured: no change at all [M xmode 23-25], so SCREEN 10-12 are reached through another entry -- which one, open | ? | ? | ? |
@@ -143,4 +146,4 @@ name / pattern tables get), and a whole work-area diff $F380-$FFFF.
 
 ## Tests that cover it
 
-none yet
+`make msx2stage-acceptance` (xmode, xmode2, xsubini).

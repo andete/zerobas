@@ -510,6 +510,7 @@ chgmod_finish_aspect:
                 ld      hl,RG1SAV
                 res     7,(hl)          ; bit 7 has no use on MSX2
                 set     5,(hl)          ; VDP interrupt on
+                set     6,(hl)          ; the screen on
 
                 ld      hl,RG8SAV+9-8
                 ld      a,(SCRMOD)
@@ -520,9 +521,6 @@ chgmod_finish_aspect:
 chgmod_finish_lines_212:
                 set     7,(hl)          ; 212 lines mode
 chgmod_finish_lines_end:
-                ; Turn off page blinking.
-                xor     a
-                ld      (RG8SAV+13-8),a
                 ; Reset vertical scrolling.
                 xor     a
                 ld      (RG8SAV+23-8),a
@@ -548,11 +546,12 @@ chgmod_finish_lp:
                 out     (VDP_ADDR),a
                 ld      a,$80 + 17
                 out     (VDP_ADDR),a
-                ; Write R#8 - R#14.
+                ; Write R#8 - R#13.
                 ld      hl,RG8SAV
-                ld      bc,7 * $100 + VDP_REGS
+                ld      bc,6 * $100 + VDP_REGS
                 otir
                 ; Skip these registers:
+                inc     hl              ; R#14: stays as the last VRAM access set it
                 inc     hl              ; R#15: status register selection
                 inc     hl              ; R#16: palette index register
                 inc     hl              ; R#17: indirect register access
@@ -565,8 +564,12 @@ chgmod_finish_lp:
                 ld      bc,6 * $100 + VDP_REGS
                 otir
         ENDIF
+        IF MODEL_MSX = MODEL_SUBROM
+                ret                     ; interrupts disabled
+        ELSE
                 ei
                 jp      enascr
+        ENDIF
         ENDIF
 
 ;--------------------------------
@@ -781,6 +784,8 @@ initxt:
                 ld      (NAMBAS),hl
                 ld      hl,(TXTCGP)     ; pattern table
         IF VDP != TMS99X8
+                ld      de,$0800        ; the blink table of 80 columns
+                ld      (TXTCOL),de
                 ld      a,(LINLEN)
                 cp      41
                 jr      c,initxt_width40
@@ -822,10 +827,7 @@ init32:
 init_text_sub:
                 call    extrom
                 pop     ix
-                ld      a,(SCRMOD)
-                cp      2
-                ret     nc
-                jp      fnksb
+                ret
         ELSE
                 ; Disable video output.
                 call    disscr
@@ -838,6 +840,11 @@ init_text_sub:
                 ld      (CSRY),a
                 ld      (CSRX),a
 
+        IF VDP != TMS99X8
+                ; The registers first: from SCREEN 7 or 8 the VDP would put
+                ; the bytes at other places in its memory.
+                call    sett32
+        ENDIF
                 call    chgclr
 
                 ld      hl,(T32NAM)
@@ -861,8 +868,8 @@ init_text_sub:
                 ld      (DPPAGE),a
                 ld      (ACPAGE),a
         ENDIF
-                call    sett32
         IF VDP = TMS99X8
+                call    sett32
                 call    cls_screen1     ; MSX1: the names, then the sprites
                 call    clrspr_attr_spritemode1
         ELSE
@@ -895,6 +902,11 @@ inigrp:
                 ld      (SCRMOD),a
 
                 call    chgclr
+        IF VDP != TMS99X8
+                ; The registers first: from SCREEN 7 or 8 the VDP would put
+                ; the bytes at other places in its memory.
+                call    setgrp
+        ENDIF
 
                 ld      hl,(GRPNAM)
         IF VDP != TMS99X8
@@ -927,7 +939,9 @@ inigrp_lp:
                 ld      (DPPAGE),a
                 ld      (ACPAGE),a
         ENDIF
+        IF VDP = TMS99X8
                 call    setgrp
+        ENDIF
                 call    cls_screen2     ; the tables, then the sprites
                 call    clrspr_attr_spritemode1
                 jp      chgmod_finish
@@ -952,6 +966,11 @@ inimlt:
                 ld      (SCRMOD),a
 
                 call    chgclr
+        IF VDP != TMS99X8
+                ; The registers first: from SCREEN 7 or 8 the VDP would put
+                ; the bytes at other places in its memory.
+                call    setmlt
+        ENDIF
 
                 ld      hl,(MLTNAM)
         IF VDP != TMS99X8
@@ -995,35 +1014,45 @@ inimlt_loop3:
                 ld      (ACPAGE),a
         ENDIF
 
+        IF VDP = TMS99X8
                 call    setmlt
+        ENDIF
                 call    cls_screen3     ; the patterns, then the sprites
                 call    clrspr_attr_spritemode1
                 jp      chgmod_finish
         ENDIF
 
 
-; The bits of RG0SAV the SET calls keep: an MSX1 keeps only bit 0 (external
-; video), an MSX2 everything but the mode bits M3-M5.
-        IF VDP = TMS99X8
-R0_KEEP:        equ     $01
-        ELSE
-R0_KEEP:        equ     $F1
-        ENDIF
+        IF CALL_SUB = YES
+;------------------------------
+; $0078 SETTXT, $007B SETT32, $007E SETGRP, $0081 SETMLT: the sub-ROM's
+settxt:
+                push    ix
+                ld      ix,$00E5
+                jp      subrom
+sett32:
+                push    ix
+                ld      ix,$00E9
+                jp      subrom
+setgrp:
+                push    ix
+                ld      ix,$00ED
+                jp      subrom
+setmlt:
+                push    ix
+                ld      ix,$00F1
+                jp      subrom
 
+        ENDIF
+        IF VDP = TMS99X8
 ;------------------------------
 ; $0078 SETTXT
 ; Function : Switches to VDP in SCREEN 0 mode
 ; Input    : TXTNAM, TXTCGP
 ; Registers: All
 settxt:
-        IF VDP != TMS99X8
-                ld      a,(LINLEN)
-                cp      41
-                jr      nc,settxt80
-        ENDIF
-
                 ld      a,(RG0SAV)
-                and     R0_KEEP         ; MSX1: bit 0 only; MSX2: all but M3-M5
+                and     $01             ; only bit 0, external video
                 ld      b,a
                 ld      c,0
                 call    wrtvdp          ; write VDP R#0
@@ -1037,54 +1066,7 @@ settxt:
 
                 ; Set the VDP base address registers.
                 ld      de,TXTNAM
-        IF VDP = TMS99X8
-                ; MSX1 sets all five, MSX2 only the name and pattern
-                ; generator tables.
                 jr      set_base_5
-        ELSE
-                ld      c,2
-
-                xor     a
-                call    set_base_address
-                inc     de              ; Skip TXTCOL.
-                inc     de
-                inc     c
-                xor     a
-                call    set_base_address
-
-                ret
-        ENDIF
-
-; Switches VDP to TEXT2 mode (SCREEN 0, WIDTH 80).
-        IF VDP != TMS99X8
-settxt80:
-                ld      a,(RG0SAV)
-                and     $F1             ; MASK 11110001
-                or      $04
-                ld      b,a
-                ld      c,0
-                call    wrtvdp          ; write VDP R#0
-
-                ld      a,(RG1SAV)
-                and     $E7             ; MASK 11100111
-                or      $10
-                ld      b,a
-                inc     c
-                call    wrtvdp          ; write VDP R#1
-
-                ; TODO: Use TXT??? or ???BAS for base addresses.
-                ; Set the VDP base address registers.
-                ld      de,NAMBAS
-                ld      c,2
-
-                ld      a,$03
-                call    set_base_address
-                inc     c
-                xor     a
-                call    set_base_address
-
-                ret
-        ENDIF
 
 ;------------------------------
 ; $007B SETT32
@@ -1093,7 +1075,7 @@ settxt80:
 ; Registers: All
 sett32:
                 ld      a,(RG0SAV)
-                and     R0_KEEP         ; MSX1: bit 0 only; MSX2: all but M3-M5
+                and     $01             ; only bit 0, external video
                 ld      b,a
                 ld      c,0
                 call    wrtvdp          ; write VDP R#0
@@ -1115,9 +1097,6 @@ sett32:
 ; Registers: All
 setgrp:
                 ld      a,(RG0SAV)
-        IF VDP != TMS99X8
-                and     $F1             ; MSX2: clear M3-M5; MSX1 keeps every bit
-        ENDIF
                 or      $02             ; M3 = 1
                 ld      b,a
                 ld      c,0
@@ -1155,7 +1134,7 @@ setgrp:
 ; Registers: All
 setmlt:
                 ld      a,(RG0SAV)
-                and     R0_KEEP         ; MSX1: bit 0 only; MSX2: all but M3-M5
+                and     $01             ; only bit 0, external video
                 ld      b,a
                 ld      c,0
                 call    wrtvdp
@@ -1239,6 +1218,7 @@ set_base_address_loop:
 
 set_base_address_table:
                 db      $00,$00,$06,$0A,$05,$09,$05
+        ENDIF
 
 ;------------------------------
 ; $0084 CALPAT
@@ -1792,6 +1772,10 @@ init_sc4:
                 ld      (SCRMOD),a
 
                 call    chgclr
+                ld      hl,$1E00        ; past SCREEN 4's sprite colours
+                ld      (ATRBAS),hl
+                ld      a,4             ; the registers first, as in INIGRP
+                call    setmode_page0
 
                 ld      hl,(GRPNAM)
                 ld      (NAMBAS),hl
@@ -1809,56 +1793,9 @@ init_sc4_lp:
                 ld      hl,(GRPCGP)
                 ld      (CGPBAS),hl
 
-                ld      hl,$1E00        ; past SCREEN 4's sprite colours
-                ld      (ATRBAS),hl
-
                 ld      hl,(GRPPAT)
                 ld      (PATBAS),hl
 
-                ld      a,(RG0SAV)
-                and     $F1             ; MASK 11110001
-                or      $04             ; M4 = 1
-                ld      b,a
-                ld      c,0
-                call    wrtvdp          ; write VDP R#0
-
-                ld      a,(RG1SAV)
-                and     $E7             ; MASK 11100111
-                ld      b,a
-                inc     c
-                call    wrtvdp          ; write VDP R#1
-
-                ; TODO: This should be done for SCREEN2 as well,
-                ;       but on MSX1 this reg doesn't exist.
-                ld      bc,$000E        ; B = $00, C = 14
-                call    wrtvdp          ; VDP R#14
-
-                ; Set the VDP base address registers.
-                ld      de,GRPNAM
-                ld      c,2
-
-                xor     a
-                call    set_base_address
-                ld      a,$7F
-                call    set_base_address
-                ld      a,$03
-                call    set_base_address
-                ld      de,ATRBAS
-                ld      a,$03
-                call    set_base_address
-                ld      de,GRPPAT
-                xor     a
-                call    set_base_address
-
-                ; TODO: This should be done for SCREEN2 as well,
-                ;       but on MSX1 these regs don't exist.
-                ld      hl,RG8SAV+10-8
-                ld      (hl),0          ; VDP R#10
-                inc     hl
-                ld      (hl),0          ; VDP R#11
-
-                ld      bc,$000E        ; B = $00, C = 14
-                call    wrtvdp          ; VDP R#14
 
                 call    cls_screen2     ; the tables, then the sprites
                 call    clrspr_spritemode2
@@ -1885,7 +1822,6 @@ init_sc5:
 
                 ld      a,(RG1SAV)
                 and     $E7             ; MASK 11100111
-                or      $20             ; doesn't stop interrupt
                 ld      b,a
                 inc     c
                 call    wrtvdp          ; VDP R#1

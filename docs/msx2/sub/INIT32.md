@@ -7,6 +7,8 @@ SPDX-License-Identifier: BSD-2-Clause
 
 > **Spec:** DRAFT 1 (2026-11-23): MEASURED on the HB-F900, NMS 8250 and FS-A1WSX ([xmode.asm](../../../probes/bios/spec/xmode.asm), [evidence/AE_xmode_msx2.out](../../../evidence/AE_xmode_msx2.out), decoded by [evidence/xmode_decode.py](../../../evidence/xmode_decode.py) into [evidence/AE_xmode_msx2_decoded.out](../../../evidence/AE_xmode_msx2_decoded.out); round 2 [xmode2.asm](../../../probes/bios/spec/xmode2.asm), [evidence/AE_xmode2_msx2.out](../../../evidence/AE_xmode2_msx2.out), decoded by [evidence/xmode2_decode.py](../../../evidence/xmode2_decode.py) into [evidence/AE_xmode2_msx2_decoded.out](../../../evidence/AE_xmode2_msx2_decoded.out)).
 >
+> Round 3 (2026-12-22): 64 cases over the sub-ROM's and the main ROM's entries, [xsubini.asm](../../../probes/bios/spec/xsubini.asm), [evidence/AE_xsubini_msx2_decoded.out](../../../evidence/AE_xsubini_msx2_decoded.out).
+>
 > Goldfish pass 1 (test writer) 2026-11-23: 13 findings, 10 measured, 3 moved to open.
 
 ## Summary
@@ -41,17 +43,26 @@ $FF read back) [M xmode2 29]; the copies keep all 8.
   := 0 ($82 → $02); **R#11 := 0** (from $01, which INITXT had left: "kept" is excluded) [M xmode 11, 12]. The copies
   RG0SAV-RG7SAV := the same.
 - **Cells**: SCRMOD := 1, OLDSCR := 1, **LINLEN := LINL32** (33 from LINLEN 20), NAMBAS..ATRBAS := $1800 $0000 $3800
-  $1B00, cursor home [M xmode2 20; xmode 12]. The T32\* cells were at their defaults, so "from the cells" vs "App. 5
-  constants" is open (I32-BASE).
+  $1B00, cursor home [M xmode2 20; xmode 12]. Moved cells: round 3.
 - **VRAM** (2944 bytes rewritten, all below $4000): the name table (768), the patterns (2048), the colour table (32)
   := **FORCLR·16 + BAKCLR** ($A5), and the 32 sprite attribute entries: Y := **209**, pattern := n (8 × 8, RG1SAV
   bit 1 clear), 4th byte := FORCLR, X untouched [M xmode2 20]. No sprite colour table (VRAM at T32ATR − 512 not
   rewritten; the count holds no room for it).
 
+**Round 3** [M xsubini] (every copy of R#0-R#23 given a value; from SCREEN 0, 5 and 8):
+- R#0-R#13 and R#18-R#22 := the copies after the ones of this mode are set. R#13 is not reset. R#23 and its copy := 0.
+  R#14 keeps what the last VRAM access of the call left; its copy is not written.
+- A $00, F $40; the interrupt state as entered. Inside the call the references let interrupts in, also when it was
+  entered with them disabled: JIFFY goes on counting. With the line interrupt enabled in RG0SAV (bit 4) all three hang.
+- The main ROM's entry gives the same.
+- R#2-R#6 and R#11 from the five T32 cells, NAMBAS-ATRBAS := the cells.
+- With CNSDFG on the call draws the function key line itself, not only through the main ROM.
+
 ## Differences from the reference
 
-C-BIOS's MSX2 / MSX2+ builds set the same registers, cells and VRAM, but return with **interrupts ON** after a DI entry
-[M xmode2 20; xmode 12] (and other A / F / IX, which the contract leaves free).
+C-BIOS agrees on every register, cell and VRAM sum of round 3 on all three machines. One difference is left on purpose:
+entered with interrupts disabled, C-BIOS keeps the VDP's interrupts off while it sets up the mode, where the references
+let them in, so the line interrupt cannot hang it.
 
 ## On the turbo R
 
@@ -63,8 +74,6 @@ Recorded per case: as [CHGMOD](CHGMOD.md#open-not-measured).
 
 | case | inputs | state | what it separates | HB-F900 | NMS 8250 | FS-A1WSX |
 |---|---|---|---|---|---|---|
-| IE | the page's base case | entered once with DI, once with EI | interrupt state on return (DI: off) | ? | ? | ? |
-| I32-BASE | all five cells moved, T32COL / T32ATR at $C000+ | R#10 / R#11 copies garbage | R#2-R#6 and R#10 / R#11 from the cells vs constants; R#11 := 0 vs T32ATR / 32768 | ? | ? | ? |
 | I32-SPR | RG1SAV bit 1 set | — | pattern step 4 with 16 × 16 (INIGRP: yes) | ? | ? | ? |
 | I32-W | LINL32 = 0, 1, 32, 255 | LINL40 = 77 | LINLEN := LINL32 as is (33 measured) | ? | ? | ? |
 | I32-R89 | — | R#8 bits 1, 3, 5, 6, 7 and R#9 bits 1, 2, 3, 4, 5 each walked alone, copies ≠ VDP | which bits kept, from the copy or the VDP | ? | ? | ? |
@@ -80,4 +89,4 @@ Recorded per case: as [CHGMOD](CHGMOD.md#open-not-measured).
 
 ## Tests that cover it
 
-none yet
+`make msx2stage-acceptance` (xmode, xmode2, xsubini).

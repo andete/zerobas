@@ -7,7 +7,7 @@
       📏 **The open list is the gate's pin** (tests/msx2stage-pin.txt): every DIFFERS / OURS-NO-READING row. The way:
         edit cbios/src, `make machines`, `make msx2stage-acceptance ONLY=<probe>`, move the rows that turn SAME into
         the pin (`--update`), commit; offer a fix to C-BIOS when it is SAME on all three references. The C-BIOS
-        session has the list with a HOLD on it: do not let it start on them first. The wrong results, each on its docs/msx2 page's "Differences": interrupts after CHGMOD / INIT* / CLS;
+        session has the list with a HOLD on it: do not let it start on them first. The wrong results, each on its docs/msx2 page's "Differences":
         SCALXY's F (bits 6 and 7; carry agrees).
       ✅ TRIGHT / TLEFTC (2026-12-21): written in cbios/src/sub.asm from their pages; every record agrees but HB-F900
         b8's IFF2 timing reading ([evidence/AE_tright_tleftc_cbios.out](../../evidence/AE_tright_tleftc_cbios.out)); xsubmv 123 -> 27
@@ -63,8 +63,14 @@
         SCREEN 5 and SETC applies LOGOPR; the main ROM's follow the references in SCREEN 0, 1 and 5-8 too. New probe xsubgc3,
         445 cases, SAME on all three rows ([evidence/AE_xsubgc3_msx2.out](../../evidence/AE_xsubgc3_msx2.out)); xsubmv 27 -> SAME.
         Left in the main ROM's SETC: F bits 3 and 5 follow A when A is a pattern byte (the references: 0).
+      ✅ SETTXT / SETT32 / SETGRP / SETMLT (2026-12-22), both entries: one register routine with SETPAG, all copies sent. New
+        probe xsubsm, 170 cases, SAME on all three rows ([evidence/AE_xsubsm_msx2.out](../../evidence/AE_xsubsm_msx2.out)).
+      ✅ CHGMOD / INITXT / INIT32 / INIGRP / INIMLT (2026-12-22), both entries: the interrupt state kept, the registers set
+        before the tables (from SCREEN 7 and 8 bytes went to other places), TXTCOL := $0800, R#13 kept, the key line drawn by
+        the sub-ROM. New probe xsubini, 64 cases, SAME on all three rows
+        ([evidence/AE_xsubini_msx2.out](../../evidence/AE_xsubini_msx2.out)).
       Seen on the way:
-      - The references' INITXT writes TXTCOL := $0800 ([docs/bios/INITXT.md](../../docs/bios/INITXT.md)); C-BIOS leaves it 0, so
-        its 80-column blink table lies elsewhere. Not fixed.
       - xsubsc2's differing-byte count moves by up to 12 between runs of one build: its records hold clock-chip memory
         that earlier runs leave behind. The probe should set it first.
+      - CLRSPR with FORCLR $FF: the references write $FF colour bytes, C-BIOS $0F. Not fixed.
+      - The sub-ROM's CLRTXT is a stub that calls CLS. CHGMDP returns F $44, the references $10.

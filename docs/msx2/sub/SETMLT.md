@@ -7,6 +7,8 @@ SPDX-License-Identifier: BSD-2-Clause
 
 > **Spec:** DRAFT 1 (2026-11-23): MEASURED on the HB-F900, NMS 8250 and FS-A1WSX ([xmode.asm](../../../probes/bios/spec/xmode.asm), [evidence/AE_xmode_msx2.out](../../../evidence/AE_xmode_msx2.out), decoded by [evidence/xmode_decode.py](../../../evidence/xmode_decode.py) into [evidence/AE_xmode_msx2_decoded.out](../../../evidence/AE_xmode_msx2_decoded.out); round 2 [xmode2.asm](../../../probes/bios/spec/xmode2.asm), [evidence/AE_xmode2_msx2.out](../../../evidence/AE_xmode2_msx2.out), decoded by [evidence/xmode2_decode.py](../../../evidence/xmode2_decode.py) into [evidence/AE_xmode2_msx2_decoded.out](../../../evidence/AE_xmode2_msx2_decoded.out)).
 >
+> Round 3 (2026-12-22): 170 cases over the sub-ROM's and the main ROM's entries, [xsubsm.asm](../../../probes/bios/spec/xsubsm.asm), [evidence/AE_xsubsm_msx2_decoded.out](../../../evidence/AE_xsubsm_msx2_decoded.out).
+>
 > Goldfish pass 1 (test writer) 2026-11-23: 9 findings, 7 measured, 2 moved to open.
 
 ## Summary
@@ -47,11 +49,15 @@ $FF read back) [M xmode2 29]; the copies keep all 8.
   off); copies $A5 → R#1 **$2D** (RG1SAV $AD) [M xmode2 27, 28; xmode 18].
 - R#9 $02 and R#11 $00 as on entry (from SCREEN 0: not separated).
 
+**Round 3** [M xsubsm]: all the copies go to the VDP, R#0-R#14 and R#18-R#23 (on the FS-A1WSX R#25-R#27 too), after
+the ones of this mode are set; R#9 bit 7 := 0, in the copy too. SCRMOD does not matter. Nothing else in the work area
+changes. The main ROM's entry does the same.
+- R#2, R#4, R#5, R#6 from MLTNAM, MLTCGP, MLTATR, MLTPAT; R#11 := the high bits of MLTATR. R#3 and R#10 := their copies:
+  MLTCOL is not used.
+
 ## Differences from the reference
 
-C-BIOS's MSX2 / MSX2+ builds set R#0-R#2 and R#4-R#6 the same, but [M xmode2 27, 28; xmode 18]: **R#3 := $00**
-instead of RG3SAV ($FF / $A5); **R#7 is left as the VDP had it** ($F4 from CHGMOD 0; the references write RG7SAV); A
-$07, F $42 on return.
+None known: C-BIOS agrees on every case of round 3, on all three machines.
 
 ## On the turbo R
 
@@ -65,9 +71,6 @@ $F380-$FFFF (only the register copies may differ).
 | case | inputs | state | what it separates | HB-F900 | NMS 8250 | FS-A1WSX |
 |---|---|---|---|---|---|---|
 | IE | — | entered with DI and with EI | interrupt state on return: on after DI: "kept" and "forced off" are excluded; the EI half cannot add a rule | on [M xmode2 27, 28] | on | on |
-| SM-ONLY | — | SCRMOD 5, name table, sprites, VRAM garbage | "VDP only" by a whole work-area diff (SCRMOD, cells, palette measured untouched from SCREEN 0; VRAM not read) | ? | ? | ? |
-| SM-BASE | cells default / moved | R#3 / R#10 copies garbage | R#3 from RG3SAV (measured) vs MLTCOL when moved; R#10 | ? | ? | ? |
-| SM-R9 | — | from SCREEN 5 (R#9 bit 7 set) | R#9 bit 7 := 0 as SETTXT / SETT32 | ? | ? | ? |
 | SM-R89 | — | R#8 bits 1, 3, 5, 6, 7 and R#9 bits 1, 2, 3, 4, 5 each walked alone, copies ≠ VDP | which bits kept, from the copy or the VDP | ? | ? | ? |
 | SM-MAIN | main-ROM $0081 | same | the *3 claim by a breakpoint on the sub-ROM entry and on EXTROM ($015F) as a call trace | ? | ? | ? |
 
@@ -78,4 +81,4 @@ $F380-$FFFF (only the register copies may differ).
 
 ## Tests that cover it
 
-none yet
+`make msx2stage-acceptance` (xmode, xmode2, xsubsm).

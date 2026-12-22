@@ -7,6 +7,8 @@ SPDX-License-Identifier: BSD-2-Clause
 
 > **Spec:** DRAFT 1 (2026-11-23): MEASURED on the HB-F900, NMS 8250 and FS-A1WSX ([xmode.asm](../../../probes/bios/spec/xmode.asm), [evidence/AE_xmode_msx2.out](../../../evidence/AE_xmode_msx2.out), decoded by [evidence/xmode_decode.py](../../../evidence/xmode_decode.py) into [evidence/AE_xmode_msx2_decoded.out](../../../evidence/AE_xmode_msx2_decoded.out); round 2 [xmode2.asm](../../../probes/bios/spec/xmode2.asm), [evidence/AE_xmode2_msx2.out](../../../evidence/AE_xmode2_msx2.out), decoded by [evidence/xmode2_decode.py](../../../evidence/xmode2_decode.py) into [evidence/AE_xmode2_msx2_decoded.out](../../../evidence/AE_xmode2_msx2_decoded.out)).
 >
+> Round 3 (2026-12-22): 170 cases over the sub-ROM's and the main ROM's entries, [xsubsm.asm](../../../probes/bios/spec/xsubsm.asm), [evidence/AE_xsubsm_msx2_decoded.out](../../../evidence/AE_xsubsm_msx2_decoded.out).
+>
 > Goldfish pass 1 (test writer) 2026-11-23: 13 findings, 10 measured, 3 moved to open.
 
 ## Summary
@@ -36,7 +38,7 @@ $FF read back) [M xmode2 29]; the copies keep all 8.
 **Behaviour.**
 - Sets the VDP to "the text mode (40x24)" [P App. 1, SUB-ROM SETTXT] -- **TEXT 2 when LINLEN is 80** (LINL40 37),
   TEXT 1 with LINLEN 20 / 37 even when LINL40 is 80: SETTXT reads LINLEN where INITXT reads LINL40 [M xmode2 23, 24,
-  32]. The threshold between 37 and 80 is open (ST-W).
+  32]. The threshold: 41, below.
 - **Only the VDP and the copies change**: SCRMOD, OLDSCR, LINLEN, NAMBAS..ATRBAS, the cursor, the palette and VRAM
   are left as found -- SCRMOD stays 5 after SCREEN 5 (VRAM read in case 23 only) [M xmode2 23, 24, 32].
 - **R#0** := RG0SAV AND $F1 OR the mode's bits; **R#1** := RG1SAV AND $E7 OR the mode's M1 / M2: the screen-on,
@@ -51,15 +53,17 @@ $FF read back) [M xmode2 29]; the copies keep all 8.
   copies $00 → `00 10 00 00 01 00 00 00` (screen off) [M xmode2 23, 24].
 - **R#9** bit 7 := 0 ($82 → $02 from SCREEN 5; RG9SAV too) [M xmode2 23]. R#11 $00 as on entry.
 
+**Round 3** [M xsubsm]: all the copies go to the VDP, R#0-R#14 and R#18-R#23 (on the FS-A1WSX R#25-R#27 too), after
+the ones of this mode are set; R#9 bit 7 := 0, in the copy too. SCRMOD does not matter. Nothing else in the work area
+changes. The main ROM's entry does the same.
+- LINLEN 40 and below, TEXT 1: R#2 = TXTNAM / $400, R#4 = TXTCGP / $800; R#3, R#5, R#6, R#10, R#11 from the copies. F on
+  return: the flags of R#2's value.
+- LINLEN 41 and above, TEXT 2: R#2 = TXTNAM / $400 OR 3, R#3 = TXTCOL / $40 OR 7, R#10 = TXTCOL / $4000, R#4 = CGPBAS /
+  $800 (not TXTCGP). F $44.
+
 ## Differences from the reference
 
-C-BIOS's MSX2 / MSX2+ builds ([evidence/AE_xmode2_msx2_decoded.out](../../../evidence/AE_xmode2_msx2_decoded.out), `ours`) set R#0-R#2 and R#4 the
-same, but [M xmode2 23, 24, 32; xmode 15]:
-- **R#3, R#5, R#6, R#7 are left as the VDP had them** (from SCREEN 5: $80 / $EF / $0F / $04; the references write
-  the copies). C-BIOS's R#7 $F4 in round 1 was what CHGMOD 0 had left, with RG7SAV still $A5: not written.
-- **TEXT 2 (LINLEN 80): R#3 stays $80** where the references write $27 (the blink table).
-- **R#9 bit 7 is left set** ($82) after SCREEN 5.
-- A $01, F $00 on return (references $00 / $44).
+None known: C-BIOS agrees on every case of round 3, on all three machines.
 
 ## On the turbo R
 
@@ -73,10 +77,6 @@ $F380-$FFFF (only the register copies may differ).
 | case | inputs | state | what it separates | HB-F900 | NMS 8250 | FS-A1WSX |
 |---|---|---|---|---|---|---|
 | IE | — | entered with DI and with EI | interrupt state on return: on after both: forced on ("kept" and "forced off" excluded); nothing left to separate | on [M xmode2 23, 24] | on | on |
-| ST-W | LINLEN = 40, 41, 79 with LINL40 ≠ LINLEN | — | the TEXT 2 threshold on LINLEN (≤ 37 TEXT 1, 80 TEXT 2 measured) | ? | ? | ? |
-| ST-ONLY | — | SCRMOD 5, cursor / LINLEN / VRAM garbage | "VDP only" by a whole work-area diff (SCRMOD, LINLEN, cells, VRAM, palette measured untouched) | untouched [M xmode2 23] | same | same |
-| ST-BASE | TXTNAM / TXTCGP moved | — | R#2 / R#4 from the cells vs constants | ? | ? | ? |
-| ST-BLINK | LINLEN 80 | R#10 / R#12 / R#13 copies garbage | blink registers written in TEXT 2 | ? | ? | ? |
 | ST-R89 | — | R#8 bits 1, 3, 5, 6, 7 and R#9 bits 1, 2, 3, 4, 5 each walked alone, copies ≠ VDP | which bits kept, from the copy or the VDP | ? | ? | ? |
 | ST-MAIN | main-ROM $0078 | same | the *3 claim by a breakpoint on the sub-ROM entry and on EXTROM ($015F) as a call trace | ? | ? | ? |
 
@@ -87,4 +87,4 @@ $F380-$FFFF (only the register copies may differ).
 
 ## Tests that cover it
 
-none yet
+`make msx2stage-acceptance` (xmode, xmode2, xsubsm).

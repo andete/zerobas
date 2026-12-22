@@ -7,6 +7,8 @@ SPDX-License-Identifier: BSD-2-Clause
 
 > **Spec:** DRAFT 1 (2026-11-23): MEASURED on the HB-F900, NMS 8250 and FS-A1WSX ([xmode.asm](../../../probes/bios/spec/xmode.asm), [evidence/AE_xmode_msx2.out](../../../evidence/AE_xmode_msx2.out), decoded by [evidence/xmode_decode.py](../../../evidence/xmode_decode.py) into [evidence/AE_xmode_msx2_decoded.out](../../../evidence/AE_xmode_msx2_decoded.out); round 2 [xmode2.asm](../../../probes/bios/spec/xmode2.asm), [evidence/AE_xmode2_msx2.out](../../../evidence/AE_xmode2_msx2.out), decoded by [evidence/xmode2_decode.py](../../../evidence/xmode2_decode.py) into [evidence/AE_xmode2_msx2_decoded.out](../../../evidence/AE_xmode2_msx2_decoded.out)).
 >
+> Round 3 (2026-12-22): 64 cases over the sub-ROM's and the main ROM's entries, [xsubini.asm](../../../probes/bios/spec/xsubini.asm), [evidence/AE_xsubini_msx2_decoded.out](../../../evidence/AE_xsubini_msx2_decoded.out).
+>
 > Goldfish pass 1 (test writer) 2026-11-23: 13 findings, 10 measured, 3 moved to open.
 
 ## Summary
@@ -37,7 +39,7 @@ $FF read back) [M xmode2 29]; the copies keep all 8.
 
 **Behaviour.**
 - **TEXT 1 or TEXT 2 by LINL40**: LINL40 80 gives TEXT 2, LINL40 33 / 37 / 39 TEXT 1; LINLEN on entry does not count
-  (LINLEN 80 with LINL40 37: TEXT 1) [M xmode2 18, 19, 33; xmode 11]. The threshold between 39 and 80 is open (IT-W).
+  (LINLEN 80 with LINL40 37: TEXT 1) [M xmode2 18, 19, 33; xmode 11]. The threshold: 41, below.
 - **LINLEN := LINL40** (33 from LINLEN 20; 80; 37 from 80) [M xmode2 18, 19, 33]. **SCRMOD := 0, OLDSCR := 0** (from
   7 / 6) [M xmode2 18]. Cursor home (CSRY / CSRX 1 / 1) [M xmode2 18].
 - The VDP registers and copies, from SCREEN 5 / 8 (the copies differ from the VDP on entry in every case):
@@ -49,21 +51,30 @@ $FF read back) [M xmode2 29]; the copies keep all 8.
 
   Copies $00: `00 70 00 00 01 00 00 A5` (FORCLR / BAKCLR $0A / $05) [M xmode2 18]; copies $8F / $FF, LINL40 80:
   `04 77 03 27 02 FF 3F EC` (RG0SAV $85, RG6SAV $FF) [M xmode2 19]; copies $A5: `20 75 00 A5 01 A5 25 F4` [M xmode 11].
-  TXTNAM / TXTCGP were at their defaults, so "from the cells" vs "constants" is open (IT-BASE).
+  TXTNAM / TXTCGP were at their defaults, see round 3 for moved cells.
 - **R#9** bit 7 := 0 (212 → 192 lines: $82 → $02), the other bits kept [M xmode2 18]. **R#11 and PATBAS / ATRBAS are
   not written**: R#11 / RG11SAV $01 and PATBAS / ATRBAS $F000 / $FA00 stay after SCREEN 8, $7800 / $7600 after
   SCREEN 5 [M xmode2 18, 19; xmode 11]. R#10 $00 as on entry.
 - **VRAM**: 960 name-table + 2048 pattern bytes rewritten in TEXT 1, 1920 + 2048 in TEXT 2 (the bytes no longer
   $5A); nothing above $3FFF, so a previous page 1-3 is left as it was [M xmode2 18, 19].
 
+**Round 3** [M xsubini] (every copy of R#0-R#23 given a value; from SCREEN 0, 5 and 8):
+- R#0-R#13 and R#18-R#22 := the copies after the ones of this mode are set. R#13 is not reset. R#23 and its copy := 0.
+  R#14 keeps what the last VRAM access of the call left; its copy is not written.
+- A $00, F $40; the interrupt state as entered. Inside the call the references let interrupts in, also when it was
+  entered with them disabled: JIFFY goes on counting. With the line interrupt enabled in RG0SAV (bit 4) all three hang.
+- The main ROM's entry gives the same.
+- TEXT 2 from LINL40 41 on (40: TEXT 1). LINLEN := LINL40 as it is.
+- **TXTCOL := $0800**, in TEXT 1 too.
+- TEXT 1 with the cells moved: R#2 = TXTNAM / $400, R#4 = TXTCGP / $800, NAMBAS and CGPBAS := the two cells. TEXT 2: NAMBAS :=
+  TXTNAM and R#2 = TXTNAM / $400 OR 3, but CGPBAS := $1000 whatever TXTCGP holds.
+- With CNSDFG on the call draws the function key line itself, not only through the main ROM.
+
 ## Differences from the reference
 
-C-BIOS's MSX2 / MSX2+ builds ([evidence/AE_xmode2_msx2_decoded.out](../../../evidence/AE_xmode2_msx2_decoded.out), `ours`):
-- **Interrupts ON on return** after a DI entry [M xmode2 18, 33].
-- **TEXT 2: R#3 is not set to the blink table** -- the copy ($FF) where the references write $27 [M xmode2 19].
-- LINLEN after INITXT on the HB-F900 / FS-A1WSX is 37 where the references have 39: C-BIOS's default LINL40, not the
-  call (with LINL40 set, both give LINL40) [M xmode2 18, 19; xmode 11].
-- Other A / F / IX on return (A $70 / $77 = R#1, F $A0, IX $005C): not part of the contract (all registers may change).
+C-BIOS agrees on every register, cell and VRAM sum of round 3 on all three machines. One difference is left on purpose:
+entered with interrupts disabled, C-BIOS keeps the VDP's interrupts off while it sets up the mode, where the references
+let them in, so the line interrupt cannot hang it.
 
 ## On the turbo R
 
@@ -77,9 +88,7 @@ table byte for byte, and the name table to 2160 cells (27 rows of 80).
 | case | inputs | state | what it separates | HB-F900 | NMS 8250 | FS-A1WSX |
 |---|---|---|---|---|---|---|
 | IE | the page's base case | entered once with DI, once with EI | interrupt state on return | as entered [M xmode2 18, 19] | as entered | as entered |
-| IT-W | LINL40 = 0, 1, 40, 41, 79, 81, 255 | LINLEN, LINL32 other values | the TEXT 1 / TEXT 2 threshold (≤ 39 TEXT 1, 80 TEXT 2 measured); LINLEN := LINL40 as is (33, 37, 80 measured) vs clamped | ? | ? | ? |
-| IT-BASE | TXTNAM, TXTCGP moved; TXTCOL moved (TEXT 2) | defaults vs moved | R#2 / R#4 / R#3 / R#10 from the cells vs App. 5 constants; blink base from TXTCOL or fixed $0800 | ? | ? | ? |
-| IT-BLINK | LINL40 = 80 | R#12 / R#13 and copies garbage; blink-table VRAM garbage | blink registers written vs kept (R#12 / R#13 were $00 before and after); blink table cleared vs untouched | ? | ? | ? |
+| IT-W | LINL40 = 0, 1, 81, 255 | LINLEN, LINL32 other values | LINLEN := LINL40 as is (33, 37, 40, 41, 80 measured) vs clamped | ? | ? | ? |
 | IT-LN | LINL40 = 80 | R#9 bit 7 set / clear, copy ≠ VDP | 24 vs 26.5 lines; bit 7 := 0 measured only with VDP and copy both $82 | ? | ? | ? |
 | IT-R9 | LINL40 = 40, 80 | R#9 bits 1, 2, 3, 4, 5 each walked alone, copy ≠ VDP | which R#9 bits kept, from the copy or the VDP | ? | ? | ? |
 | IT-R8 | LINL40 = 40 | R#8 bits 1, 3, 5, 6, 7 each walked alone, copy ≠ VDP | which R#8 bits kept | ? | ? | ? |
@@ -99,4 +108,4 @@ table byte for byte, and the name table to 2160 cells (27 rows of 80).
 
 ## Tests that cover it
 
-none yet
+`make msx2stage-acceptance` (xmode, xmode2, xsubini).
