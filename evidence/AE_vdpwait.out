@@ -1,0 +1,8 @@
+# command: python3 evidence/vdpwait.py Philips_VG_8020 Philips_NMS_8250 Panasonic_FS-A1WSX Panasonic_FS-A1ST Panasonic_FS-A1GT zerobas_CBIOS_MSX2+_JP zerobas_CBIOS_MSXTR_JP
+Philips_VG_8020: 25.98 T-states a turn at port $2F, 25.98 at $98: +0.00
+Philips_NMS_8250: 25.98 T-states a turn at port $2F, 25.98 at $98: -0.00
+Panasonic_FS-A1WSX: 25.98 T-states a turn at port $2F, 26.98 at $98: +1.00
+Panasonic_FS-A1ST: 6.86 T-states a turn at port $2F, 30.91 at $98: +24.04
+Panasonic_FS-A1GT: 25.98 T-states a turn at port $2F, 26.98 at $98: +1.00
+zerobas_CBIOS_MSX2+_JP: 25.98 T-states a turn at port $2F, 25.98 at $98: +0.00
+zerobas_CBIOS_MSXTR_JP: 6.87 T-states a turn at port $2F, 30.91 at $98: +24.04

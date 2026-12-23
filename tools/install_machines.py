@@ -216,8 +216,8 @@ def rensha(xml: str) -> str:
 
 
 def turbor(xml: str) -> str:
-    """a turbo R from the MSX2+ JP staging machine (openMSX bundles no C-BIOS turbo R): the S1990 with the R800, its
-    timer, the pause port, the PCM, the memory chip and the FS-A1GT's MSX-MIDI added; no cassette port; the reset port's bits not inverted. The hardware
+    """a turbo R from the MSX2+ JP staging machine (openMSX bundles no C-BIOS turbo R): the S1990 with the R800, the
+    engine chip T9769C (one more wait at the VDP's ports on the Z80), the R800's timer, the pause port, the PCM, the memory chip and the FS-A1GT's MSX-MIDI added; no cassette port; the reset port's bits not inverted. The hardware
     numbers are those of openMSX's own turbo R configs. The disk controller stays the WD2793 our disk ROM drives."""
     # The main ROM and sub-ROM are blocks of one chip, and in DRAM mode the last 64 KB of RAM take their place.
     for rom, first, last in (("cbios_main_msx2+_jp.rom", 40, 43), ("cbios_sub.rom", 56, 57)):
@@ -243,6 +243,10 @@ def turbor(xml: str) -> str:
                  ("  </devices>", """    <S1990 id="S1990">
       <io base="0xE4" num="2"/>
     </S1990>
+
+    <T9769 id="T9769">
+      <subtype>C</subtype>
+    </T9769>
 
     <E6Timer id="Turbo-R timer">
       <io base="0xE6" num="2"/>

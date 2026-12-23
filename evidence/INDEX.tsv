@@ -738,7 +738,7 @@ evidence/AE_p1w_CBIOS2_CUR_MSX2_EU_NOBASIC_DISK.out	bf18cc51f226				unknown
 evidence/AE_p1w_REPACK.out	bf18cc51f226				unknown	
 evidence/AE_p1w_knife_msx2.out	bf18cc51f226				unknown	
 evidence/AE_p1wa.out	d39fd5431955	p1wa_probe.py			inferred	cite:todo/done/D-COPYSLOW.md
-evidence/AE_pad_replay.out		probes/bios/pad_replay.py	(on C-BIOS 0.35, on it with series patch 02, and on three machines' own BIOS)		stated	file
+evidence/AE_pad_replay.out	c37e91a18866	probes/bios/pad_replay.py	(on C-BIOS 0.35, on it with series patch 02, and on three machines' own BIOS)		stated	file
 evidence/AE_pagecase.out	5904c7654dab	scratchpad/pagecase/pcsplit.py			stated	file
 evidence/AE_pagecase_bytes.out	34460ffecccd	scratchpad/pagecase/bytemap.tcl			stated	file
 evidence/AE_pagecase_persist.out	71441835b39b	scratchpad/pagecase/pmap.tcl			stated	file
@@ -1192,6 +1192,7 @@ evidence/AE_trtap_decoded.out	482a8ca9664a				unknown
 evidence/AE_uncitedclaims.out	38f459be88a2				unknown	
 evidence/AE_unit_par.out	ee1ef5fda128	test_arrays.py			stated	file
 evidence/AE_unit_times.out	ee1ef5fda128	test_forint.py			stated	file
+evidence/AE_vdpwait.out		evidence/vdpwait.py	Philips_VG_8020 Philips_NMS_8250 Panasonic_FS-A1WSX Panasonic_FS-A1ST Panasonic_FS-A1GT zerobas_CBIOS_MSX2+_JP zerobas_CBIOS_MSXTR_JP		stated	file
 evidence/AE_vectors.out	d39fd5431955	vectors_probe.py			inferred	cite:todo/done/D-COPYSLOW.md
 evidence/AE_verify1.out	ea2f89bd83ca	probes/disk/disk_probe_verify.py			inferred	cite:todo/done/D-VERIFYREAD.md
 evidence/AE_verify2.out	ea2f89bd83ca				unknown	
@@ -4934,6 +4935,7 @@ evidence/vartab_knife.out	fb17b447a124				unknown
 evidence/vartab_run.out	681ce39d2d6d	probes/basic/basic_probe_vartab.py	Philips_VG_8020		stated	file
 evidence/vdpdom_run.out	28aeb7b32b07				unknown	
 evidence/vdpie_probe.py	fa90dd8c412b				n/a	
+evidence/vdpwait.py					n/a	
 evidence/vectors_probe.py	d39fd5431955				n/a	
 evidence/verbclass.py	3a030d178fd6				n/a	
 evidence/verbclock_after.out	ed41b306d34c				unknown	
