@@ -6,7 +6,7 @@
 """MSX-MUSIC's FM BIOS (evidence/xfm.asm): the chip writes that each piece of music data gives.
 
     python3 evidence/xfm.py measure     the FS-A1GT, FS-A1WSX and FM-PAC
-    python3 evidence/xfm.py ours        C-BIOS's turbo R and MSX2+ machines
+    python3 evidence/xfm.py ours        C-BIOS's turbo R and MSX2+ machines; an MSX1 and an MSX2 with the cartridge
     python3 evidence/xfm.py check       those against the FS-A1GT's answers in evidence/AE_xfm.out"""
 import concurrent.futures
 import os
@@ -127,7 +127,8 @@ def run(machine, cases, ext=None):
     return out + [line]
 
 
-OURS = [("zerobas_CBIOS_MSXTR_JP_DISK", None), ("zerobas_CBIOS_MSX2+_JP_DISK", None)]
+OURS = [("zerobas_CBIOS_MSXTR_JP_DISK", None), ("zerobas_CBIOS_MSX2+_JP_DISK", None),
+        ("zerobas_CBIOS_MSX1_EU_DISK", "zerobas-music"), ("zerobas_CBIOS_MSX2_EU_DISK", "zerobas-music")]
 
 
 def facts(lines):
@@ -166,7 +167,7 @@ def main():
                 case = p if p.startswith("[") else case
                 bad += [f"    {case}\n      ref  {p.strip()}\n      ours {q.strip()}"] if p != q else []
             n = len(bad) + abs(len(ref) - len(mine))
-            print(f"  DIFF {m} ({n} line(s)):\n" + "\n".join(bad[:8]) if n else f"  SAME {m} ({len(CASES)} pieces of music, {len(ref)} lines)")
+            print(f"  DIFF {m}{" + " + e if e else ""} ({n} line(s)):\n" + "\n".join(bad[:8]) if n else f"  SAME {m}{" + " + e if e else ""} ({len(CASES)} pieces of music, {len(ref)} lines)")
             worst |= n > 0
     return int(worst)
 

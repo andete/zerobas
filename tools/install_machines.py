@@ -20,6 +20,8 @@ One table, one tool (`make machines` runs it):
       a differential rig, not a variant: the CF-3300 reference with its disk ROM swapped for zerobas's.
   extensions/zerobas-disk
       zerobas's disk ROM as a cartridge, for any machine (`-ext zerobas-disk`).
+  extensions/zerobas-music
+      the FM BIOS and its chip as a cartridge, for any machine (`-ext zerobas-music`).
 
 Machines go to the share openMSX reads ($OPENMSX_USER_DATA when set: a worktree's private share). They name
 this tree's ROMs by absolute path (build/, cbios/derived/bin/): every one of them measures this tree's build,
@@ -53,7 +55,7 @@ STAGING = [(g, r) for g in ("MSX1", "MSX2", "MSX2+") for r in ("", "EU", "JP", "
 # the ROM files the staging machines need from cbios/derived/bin (`make machines` builds them)
 CBIOS_ROMS = ([f"cbios_main_{g.lower()}{'_' + r.lower() if r else ''}.rom" for g, r in STAGING]
               + ["cbios_logo_msx1.rom", "cbios_logo_msx2.rom", "cbios_logo_msx2+.rom", "cbios_sub.rom",
-                 "cbios_music.rom", "cbios_music_msxtr.rom", "cbios_main_msxtr_jp.rom", "cbios_sub_msxtr.rom",
+                 "cbios_music.rom", "cbios_music_msxtr.rom", "cbios_music_cart.rom", "cbios_main_msxtr_jp.rom", "cbios_sub_msxtr.rom",
                  "cbios_kanji.rom", "cbios_msxtr_jp.rom"])
 
 
@@ -316,6 +318,14 @@ def disk_extension() -> str:
             "</msxconfig>\n")
 
 
+def music_extension() -> str:
+    """C-BIOS's own extension file, on this tree's ROM"""
+    with open(os.path.join(ROOT, "cbios/configs/openMSX/extensions/C-BIOS_MSX-MUSIC.xml")) as f:
+        xml = f.read()
+    rom = os.path.join(CBIOS_BIN, "cbios_music_cart.rom")
+    return xml.replace("<filename>cbios_music_cart.rom<", f"<filename>{rom}<").replace("C-BIOS MSX-MUSIC<", "zerobas-music<")
+
+
 # names older trees installed; reported, never deleted (removing files from someone's openMSX folder is not
 # this tool's call)
 STALE = ("C-BIOS_MSX1*_BASIC*.xml", "C-BIOS_MSX1*_REPACK_*.xml", "C-BIOS_MSX1*_TAPE.xml", "CBIOS2_*.xml",
@@ -381,7 +391,8 @@ def main() -> int:
         ext = os.path.join(user_share, "extensions")
         os.makedirs(ext, exist_ok=True)
         openmsx_paths.publish(os.path.join(ext, "zerobas-disk.xml"), disk_extension())
-        print("installed: extension zerobas-disk")
+        openmsx_paths.publish(os.path.join(ext, "zerobas-music.xml"), music_extension())
+        print("installed: extensions zerobas-disk, zerobas-music")
     stale = sorted({os.path.basename(p)[:-4] for pat in STALE for p in glob.glob(os.path.join(machines, pat))})
     if stale:
         print(f"\nnot written by this tree any more (remove them from {machines} when convenient):")

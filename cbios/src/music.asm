@@ -42,7 +42,11 @@
                 dw      0,0,0
 
                 ds      8,0
-                db      "APRLOPLL"      ; built in; a cartridge has another name before OPLL
+        IF DEFINED MUSIC_CART
+                db      "CBIOOPLL"      ; a cartridge: APRL would say built in
+        ELSE
+                db      "APRLOPLL"      ; built in
+        ENDIF
 
 OPLL_REG:       equ     $7C
 OPLL_DATA:      equ     $7D

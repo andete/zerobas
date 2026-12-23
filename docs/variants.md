@@ -41,6 +41,7 @@ from `cbios/`) and installs every row. Probes and gates run these machines only:
 | `zerobas_CBIOS_MSXTR_JP`, `..._DISK` | C-BIOS staging for the turbo R: the MSX2+ JP machine with the S1990 and its R800, the turbo R's memory (in DRAM mode the last 64 KB of RAM take the place of the main ROM and sub-ROM), the E6 timer, the pause port, the PCM and the FS-A1GT's MSX-MIDI (the FS-A1ST has none). It and the MSX2+ JP machine have the auto-fire slider (Ren-Sha Turbo; openMSX: `set renshaturbo 0` to `100`). Its disk interface stays the WD2793 our disk ROM drives, where a real turbo R has a TC8566AF; no MSX-DOS 2 | no | `make msxtr-acceptance` |
 | `National_CF-3300_ZEROBASDISK` | a rig: the CF-3300 reference with its disk ROM swapped for zerobas's | no | disk differentials |
 | extension `zerobas-disk` | zerobas's disk ROM as a cartridge (`-ext zerobas-disk`) | no | any machine |
+| extension `zerobas-music` | the FM BIOS and its YM2413 as a cartridge (`-ext zerobas-music`); no BASIC statements | no | `make msxtr-acceptance` |
 
 The Japanese MSX2, MSX2+ and turbo R machines have a kanji font ROM ([cbios/tools/kanji_font.py](../cbios/tools/kanji_font.py)): the public-domain
 Shinonome font with 74 symbols of our own ([the licence](../cbios/src/kanji16-license.txt)). The MSX2 one has JIS level 1, as the

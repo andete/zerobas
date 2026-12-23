@@ -11,6 +11,7 @@ date.
 ### Added
 - MSX turbo R, experimental: C-BIOS_MSXturboR_JP and C-BIOS_MSXturboR_JP_DISK, with CHGCPU, GETCPU, PCMPLY, PCMREC, MSX-MIDI's interrupt hooks and the BIOS in RAM in R800 DRAM mode; tried in openMSX only, not yet on a real machine; no MSX-DOS 2
 - MSX-MUSIC's FM BIOS works on MSX2+ and turbo R: WRTOPL, INIOPL, MSTART, MSTOP, RDDATA, OPLDRV and TSTBGM; its 64 voices are C-BIOS's own
+- openMSX extension C-BIOS_MSX-MUSIC: C-BIOS's FM BIOS as an FM music cartridge for any machine
 - A 16x16 kanji font ROM for the Japanese MSX2 (JIS level 1), MSX2+ and turbo R (levels 1 and 2) machines, from the public domain Shinonome font; KNJPRT draws with it
 - The auto-fire slider (Ren-Sha Turbo) on the Japanese MSX2+ and turbo R machines
 - MSX2 calls that did nothing: TRIGHT, TLEFTC, DSPFNK, CLRTXT, DELLNO, INSLNO, PUTVRM, KYKLOK, PUTCHR, PROMPT, SDFSCR, SETSCR, BLTVD, BLTDV, BLTMD and BLTDM
@@ -22,7 +23,7 @@ date.
 - The MSX1 main ROMs hold no MSX2 code
 
 ### Fixed
-- Many MSX2 calls, measured against real machines' BIOSes: SCANR, SCANL, DOGRPH, SCALXY, NVBXLN, NVBXFL, BLTMV, BLTVM, GRPPRT, CLS, CHGCLR, SETPAG, WRTVDP, REDCLK, WRTCLK, NEWPAD, VDPSTA, CHKNEW, BEEP, EOL, the palette, graphics cursor and mode calls, and VRAM access by ACPAGE
+- Wrong results, colours, sizes or registers in many MSX2 calls: SCANR, SCANL, DOGRPH, SCALXY, NVBXLN, NVBXFL, BLTMV, BLTVM, GRPPRT, CLS, CHGCLR, SETPAG, WRTVDP, REDCLK, WRTCLK, NEWPAD, VDPSTA, CHKNEW, BEEP, EOL, the palette, graphics cursor and mode calls, and VRAM access by ACPAGE
 - The start-up's RAM search leaves every byte as it was; a disk's boot loader that ran through empty RAM reset the machine
 - GTPAD's touch read: the position follows the pen, and a lifted pen reads as lifted
 - PHYDIO returns HL as it was

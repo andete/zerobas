@@ -261,7 +261,8 @@ ver 0.35  2026-12-20(CET) "spinning faster"
           * MSX-DOS's prompts show a cursor while they wait for a key
 next release
           * MSX turbo R machines, experimental
-          * MSX-MUSIC's FM BIOS plays music on MSX2+ and turbo R
+          * MSX-MUSIC's FM BIOS plays music on MSX2+ and turbo R, and as a
+            cartridge (the C-BIOS_MSX-MUSIC openMSX extension) on any machine
           * A kanji font for the Japanese MSX2, MSX2+ and turbo R machines
           * The missing MSX2 calls work, and many more are as on real
             machines
