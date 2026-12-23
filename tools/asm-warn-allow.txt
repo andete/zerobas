@@ -176,7 +176,6 @@ main basic/mschan.inc unused ms_open
 main basic/poke.asm unused do_poke
 main basic/program.asm unused err_stack
 main basic/program.asm unused ex_file
-main basic/program.asm unused exr_lp
 main basic/program.asm unused rp_brk_run
 main basic/pubent-getbyt.inc unused conint_ent
 main basic/pubent-getbyt.inc unused getbyt_ent
@@ -214,9 +213,6 @@ main basic/vdpio.asm unused do_vpoke
 sub ../basic/title-body.inc unused show_title
 sub basic/cascut-body.inc unused cas_name_cut
 sub basic/fcbname-body.inc unused bn_star_eskip
-sub basic/readdata-body.inc unused rov_seek
-sub basic/readdata-body.inc unused rov_str
-sub basic/readdata-body.inc unused rov_top
 sub bload.asm unused sq_deveof
 sub circleparse.asm unused cpt_at_aspect
 sub circleparse.asm unused cpt_at_c

@@ -290,12 +290,6 @@ run_prog_at:                                ; RUN <lineno>: GOTOTGT = that line
                 ld      (ONEFLG),a          ; not inside a handler at RUN start (A is
                                             ; still 0 from the xor a above)
                 ; trap_init is not called here: clear_vars already runs it.
-                xor     a                   ; DATA pointer unpositioned (read seeks
-                ld      (DATASTATE),a       ;  from the program start on first READ)
-                ld      hl,(TXTTAB)         ; the program start (a cartridge program sits at TEXT+1)
-                ld      (RESTORE_LINE),hl   ; DATA restores from the PROGRAM TOP even
-                                            ; for RUN <lineno>: RUN resets the DATA
-                                            ; cursor, and the start line does not move it
                 ld      (SAVSTK),sp         ; run_prog's own return is the loop's word
                 ld      hl,(GOTOTGT)
 ; go_line: HL = the line to go on with (its link field). go_fresh: CURLINE names it already.
@@ -1310,8 +1304,8 @@ err_stack       equ     err_mem             ; shares sl_oom's "out of memory" te
 ; reached only through err_msgtab.
 
 ; --- ex_read: READ <var> [, <var> ...] ---
-; Fill each variable from the next DATA item. DATA items are stored as verbatim
-; ASCII, so read_one_value parses ASCII from the program text.
+; Fill each variable from the next DATA item, which the sub-ROM finds (sub/strheap.asm
+; sh_read) and which is read where it stands in the program, as typed.
 ;
 ; A target is an ordinary variable reference (any name, any type suffix, the DEFtbl
 ; default when there is none; docs/spec-basic-readvar.md) or an array element (any rank,
@@ -1325,75 +1319,48 @@ err_stack       equ     err_mem             ; shares sl_oom's "out of memory" te
 ;
 ; The target's type decides: a number is found and parsed in one sub-ROM call, a string is taken by reference.
 ex_read:
-                inc     hl                  ; past the READ token
-exr_lp:
+                ld      de,(DATPTR)
+exr_lp:                                     ; HL = on READ or the comma, DE = where reading goes on
+                inc     hl
+                push    de
                 call    req_letter          ; READ needs a variable
-                call    tgt_parse      ; BC = key, HL past the whole
-                                            ; reference, (TGT_ADDR) = element address or
-                                            ; 0; (VARTYPE) = the resolved type.
-                                            ; A already holds the mode tgt_parse wants.
-                                            ; A bad subscript aborts with the array engine's own error
-                                            ; (`READ A(9)` on `DIM A(3)` is Subscript out of range,
-                                            ; not Syntax error).
-                push    hl                  ; [exec cursor], guarded across
-                                            ; the read and the store
-                push    bc                  ; [exec cursor, key]
+                call    tgt_parse           ; BC = key, HL past the whole reference, (TGT_ADDR) = the
+                                            ; element or 0
+                ex      (sp),hl             ; [the text cursor]
+                push    bc
                 ld      a,(VARTYPE)
                 cp      DEFTBL_STR
+                ld      a,SHOP_READ
                 jr      z,exr_str
-                ld      a,SHOP_READNUM
                 call    inp_num_op          ; VAL's parse of the item (`1.5`, `2E3`, `&H10`, 40000)
-                pop     bc                  ; the key (inp_num_op clobbers BC)
-                jr      c,exr_nan           ; CF: not a number (only blanks may follow)
-                call    inp_store           ; int16 or float -> the target (scalar or element), coerced
-                jr      exr_chk             ; (`99999` into A% raised Overflow in inp_store)
+                pop     bc
+                jr      c,exr_nan           ; not a number (only blanks may follow), or no item
+                ld      hl,(TKVALEND)       ; the item's end
+                push    hl
+                call    inp_store           ; coerced as LET does (`99999` into A% is Overflow)
+                jr      exr_next
 exr_str:
-                call    read_one_value      ; A = status; STRSCR[0] = the length; DE = the
-                                            ; first byte (tgt_store_ref's inputs)
-                dec     a
-                jr      nz,exr_bad          ; 0 -> out of data
-                pop     bc                  ; the key
-                call    tgt_store_ref       ; var$[key] = the DATA item's bytes
-                                            ; or the resolved element (op=3 COPY_STR)
-exr_chk:
+                call    sh_go               ; DE = the item, (STRSCR) = its length, HL = its end
+                jr      nz,exr_bad
+                pop     bc
+                push    hl
+                call    tgt_store_ref       ; the variable points into the program
+exr_next:
+                pop     de
                 pop     hl
                 call    skip_comma          ; more variables to fill?
-                jp      nz,exec_stmt        ; READ statement done
-                jr      ex_read             ; a comma: ex_read's own `inc hl` steps
-                                            ; past it, then the next variable
-exr_nan:                                    ; the item is not a number, or there is none
+                jr      z,exr_lp
+                ld      (DATPTR),de         ; only now: an error leaves the position where the
+                jp      exec_stmt           ; statement found it, as on the VG-8020
+exr_nan:
                 cp      4
                 jr      z,exr_bad
                 cp      6                   ; Overflow (`1E99`) is raised as it is
-                                            ; (the flags ride over the loads and stores below)
-                ld      hl,(RDV_VAL)        ; leave the item unread, as the VG-8020:
-                ld      (DATAPTR),hl        ; a second READ refuses it again
-                ; The tenant's seek for the next item has already moved DATALINE on, so restore
-                ; the item's own line, kept in RDV_LINE.
-                ; Evidence: evidence/readerl_trace.out.
-                ld      hl,(RDV_LINE)
-                ld      (DATALINE),hl       ; HL stays the item's line for exr_syn
-                ld      a,1
-                ld      (DATASTATE),a
-                jr      nz,exr_syn          ; `12X`, `"5"`, `HELLO` -> ERR 2 on both
-                ld      a,6
-                jp      raise_error
-; exr_syn: a DATA item that is not a number is a Syntax error in the DATA line (ERL,
-; `Syntax error in 20` and `LIST .` all name it), from a program and from the prompt
-; alike, while RESUME NEXT still goes on after the READ. So ERL and `.` come from the
-; item's line (HL, from RDV_LINE above), not from record_errline, and the raise
-; enters at rerr_msg, past it; the trap capture (CURLINE / SAVTXT, the resume point)
-; is untouched.
-; Evidence: evidence/readerl_run.out.
-exr_syn:
-                inc     hl
-                inc     hl
-                ld      e,(hl)
-                inc     hl
-                ld      d,(hl)              ; ... DE = its line number
+                jp      z,raise_error
+                ld      de,(DATLIN)         ; `12X`, `"5"`, `HELLO`: a Syntax error in the DATA line
                 ld      (ERRLIN),de
                 ld      (DOT),de
-                ld      a,2                 ; Syntax error
+                ld      a,2
                 call    set_errflg
                 jp      rerr_msg
 exr_bad:                                    ; no `pop` -- raise_error resets SP
@@ -1403,7 +1370,7 @@ exr_bad:                                    ; no `pop` -- raise_error resets SP
                 jp      raise_error
 
 ; --- ex_restore: RESTORE [<line>] --------------------------------------------
-; Reset the DATA cursor to the program start, or to a given line. The optional
+; Set the DATA position to the program start, or to a given line. The optional
 ; line arrives as the $0E line-number reference (branch_lineno tokenises it).
 ex_restore:
                 rst    $10                ; past the RESTORE token
@@ -1425,12 +1392,9 @@ ex_restore:
 ers_bare:
                 push    hl                  ; keep the exec cursor
                 ld      hl,(TXTTAB)          ; HL = the program start
-                ; Canonical RESTORE tail: pin the line, clear the DATA state, resume. Both
-                ; arms end here.
 restore_done:
-                ld      (RESTORE_LINE),hl
-                xor     a
-                ld      (DATASTATE),a
+                dec     hl                  ; the zero in front of the line: READ searches from there
+                ld      (DATPTR),hl
                 jp      pop_exec            ; pop hl + exec_stmt
 ers_line:
                 call    lref_bc             ; BC = the target line ($0E only reaches here)
@@ -1438,16 +1402,6 @@ ers_line:
 ers_find:
                 call    goto_find
                 jr      restore_done
-
-; --- READ/DATA value engine (read_one_value / data_seek / data_parse_int) ---
-; A page-0 sub-ROM tenant (docs/spec-eviction-g7-space.md); the body is basic/readdata-body.inc. This
-; resident stub
-; CALSLTs the tenant, then rebuilds the (A, DE) contract from the RDV_ST/RDV_VAL
-; cells, since registers cannot ride back through subrom_call.
-; in:  (VARTYPE) = the target's type.
-; out: A = 0 out of data / 1 item read, DE = its first byte, STRSCR[0] = its length.
-; read_one_value's body sits in basic/files.asm (beside fch_select). Its `ld a,0`,
-; not `xor a`, keeps subrom_call's CF: no tenant -> out of data.
 
 ; --- ex_on: ON <expr> GOTO/GOSUB <line>[,<line>...] -------------------------
 ; Evaluates expr (1-based index N). Finds the Nth branch target in the

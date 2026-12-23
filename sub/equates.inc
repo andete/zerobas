@@ -158,11 +158,7 @@ SUB_PING_P1             equ     $C1     ; written by the page-1 ping
 
 ; --- Evicted page-0 tenants (docs/spec-eviction-g7-space.md) ------------
 ; index 9 = deftype_tenant (full comment in basic/sysvars.inc).
-; index 10 = readdata_tenant (sub/readdata.asm): the READ/DATA value engine
-; (read_one_value + data_seek + data_parse_int). Page-0 clean: tokenised program RAM +
-; ASCII parsing only -- no eval, no float pack, no BIOS. It returns the item's place and length
-; (docs/spec-basic-readvar.md §4.1).
-; (SUBROM_IDX_READVAL: defined in basic/sysvars.inc)
+; index 10 = retired.
 
 ; --- BEEP tenant (page 0; docs/spec-basic-input-devices.md §7) ---
 ; index 11 = beep_tenant (sub/beep.asm): the BEEP body (direct PSG blip + the busy-wait).

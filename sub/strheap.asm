@@ -85,7 +85,7 @@ she_table:
                 dw      sh_val_scr          ; SHOP_VALSCR
                 dw      sh_val_parse        ; SHOP_VAL
                 dw      sh_free_gap         ; SHOP_FRE
-                dw      sh_read_num         ; SHOP_READNUM
+                dw      sh_read             ; SHOP_READ
     IF CLEARPOOL
                 dw      sh_ctl_reset        ; SHOP_CTL
                 dw      sh_free_vars        ; SHOP_FREVAR
@@ -968,21 +968,27 @@ sh_val_scr:
                 inc     hl                  ; HL = its first byte
                 jr      svp_body
 
-; --- sh_read_num: SHOP_READNUM -- the next DATA item, as a number --------------------
-; READ's numeric targets: read_one_value finds the item, and the parse reads it where it stands in the
-; program. ERR 4 = out of data. The scan can be long, so interrupts are on meanwhile, as in
-; sub/readdata.asm.
-sh_read_num:
-                ei
-                call    read_one_value
+; --- sh_read: SHOP_READ -- the next DATA item ------------------------------------------
+; in:  SRC = where the last READ ended (DATPTR), (VARTYPE) = the target's type.
+; out: PTR = the item's end. A string: DEST = its first byte in the program, (STRSCR) = its
+;      length. A number: as VAL's parse, which reads it where it stands. ERR 4 = no item left.
+sh_read:
+                call    she_src
+                ei                          ; a long search must not hold up the clock and the keys
+                call    data_item
                 di
-                ld      (RDV_VAL),de        ; the item, for a refusal (exr_nan)
-                dec     a
-                ld      a,4
-                jp      nz,she_seterr_ret
-                ex      de,hl
-                ld      a,(STRSCR)
-                ld      b,a
+                ld      a,4                 ; Out of DATA
+                jp      nc,she_seterr_ret
+                call    she_putp            ; the item's end
+                ld      (iy+SHB_DEST),e
+                ld      (iy+SHB_DEST+1),d
+                ld      a,b
+                ld      (STRSCR),a
+                ld      a,(VARTYPE)
+                cp      DEFTBL_STR
+                ld      a,0
+                jp      z,she_seterr_ret
+                ex      de,hl               ; a number: HL = its first byte, B = its length
                 jr      svp_body
 
 sh_val_parse:

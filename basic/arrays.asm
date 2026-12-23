@@ -206,13 +206,12 @@ vars_reset:
                 ; the head so DIM/string traffic cannot reach it on its own.
                 ld      hl,0
                 ld      (ONELIN),hl
-                ; The DATA cursor obeys the same rule (the reference also resets
-                ; it on CLEAR and on a program edit). State 3 means "unpositioned,
-                ; from the program top"; `read_one_value` (sub ROM) resolves it,
-                ; so RESTORE's own 0 + RESTORE_LINE contract is untouched.
+                ; The DATA position obeys the same rule: CLEAR and a program edit put it in
+                ; front of the first line, as RESTORE does.
                 ; Evidence: evidence/kwt3_datareset.py.
-                ld      a,3
-                ld      (DATASTATE),a
+                ld      hl,(TXTTAB)
+                dec     hl
+                ld      (DATPTR),hl
                 call    heap_reset
                 ld      hl,(PRGEND)
                 inc     hl

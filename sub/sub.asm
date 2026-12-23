@@ -164,12 +164,9 @@ sub_p0_table:
                 ret                             ; index 9: retired (was deftype_tenant, now
                 nop                             ;   page-1 index 10, SUBROM_IDX_DEFTYPE).
                 nop                             ;   The row keeps its 3 B so 10.. stay put.
-                jp      readdata_tenant         ; index 10 (SUBROM_IDX_READVAL): the READ/DATA
-                                                ;   value engine (sub/readdata.asm). Result
-                                                ;   rides back in RDV_ST/RDV_VAL (registers
-                                                ;   cannot)
-                                                ;   (docs/spec-eviction-g7-space.md,
-                                                ;   docs/spec-basic-readvar.md).
+                ret                             ; index 10: retired (READ finds its item through
+                nop                             ;   index 5, sub/strheap.asm sh_read).
+                nop                             ;   The row keeps its 3 B so 11.. stay put.
                 ret                             ; index 11: retired (was BEEP's body, now in
                 nop                             ;   the sub-ROM's page 1). The row keeps
                 nop                             ;   its 3 B so 12.. stay put.
@@ -296,9 +293,8 @@ tokenise_ei:
 ; direct-port I/O floor + its interrupt-under-draw self-test. Self-contained: touches
 ; only the VDP ports + page-3 RAM result cells (docs/spec-basic-graphics-g1.md).
                 include "graphics.asm"
-; --- READ/DATA value engine (index 10; docs/spec-eviction-g7-space.md) ---
-; Its body is the shared basic/readdata-body.inc, and it brings page 0 its own
-; tok_skip copy (basic/tokskip-body.inc).
+; --- READ's search for the next DATA item; it brings page 0 its own tok_skip copy
+; (basic/tokskip-body.inc).
                 include "readdata.asm"
 ; --- KEY n,"str" / KEY LIST / function-key defaults ----------------------------------
                 include "keystr.asm"

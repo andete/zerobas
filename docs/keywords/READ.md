@@ -171,6 +171,11 @@ The rung not yet proven is **RAM usage**.
   pointer to the current `DATA` line had already run on to the end of the
   program, so reading the item again as a string and then the next `DATA`
   line gave `Out of DATA`. Both now match.
+- **After an error in `READ`, the next `READ` went on from the wrong item**
+  (fixed 2026-12-23). The VG-8020 stores the position only when the statement
+  ends: when `READ B,C` fails on `C`, the next `READ` gives `B`'s item again. zerobas
+  went on at the refused item, or started over from the last `RESTORE` after
+  `Out of DATA` ([`datlin_run.out`](../../evidence/datlin_run.out)).
 - **Numbers that were not whole numbers could not be read** (fixed
   2026-10-09, D-READFLT): `DATA 1.5`, `2E3` and `-.25` were `Syntax error`,
   and `DATA 40000` came back as -25536, because zerobas read every numeric
@@ -204,9 +209,10 @@ The rung not yet proven is **RAM usage**.
 - `ex_read` in [basic/program.asm](../../basic/program.asm) parses each target
   and stores the value; `tgt_store_ref` in [basic/vars.asm](../../basic/vars.asm)
   points a string variable at the `DATA` text.
-- The item reader is `read_one_value` in
-  [basic/readdata-body.inc](../../basic/readdata-body.inc), which runs from the
-  sub ROM ([sub/readdata.asm](../../sub/readdata.asm)).
+- `data_item` in [sub/readdata.asm](../../sub/readdata.asm), in the sub-ROM, finds
+  the next item. The position is one published word, `DATPTR` (`$F6C8`): the end
+  of the last item, or the zero in front of a line after `RUN` and `RESTORE`.
+  `DATLIN` (`$F6A3`) is the number of the item's line.
 
 ## Related concepts
 

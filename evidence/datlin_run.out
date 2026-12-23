@@ -1,0 +1,30 @@
+# command: python3 evidence/datlin_probe.py
+# describe: cbios-disk-rom-8-23-g667c9cde9-dirty
+# machines: Philips_VG_8020
+# roms: basic-reloc.rom=dcd46c5f cbios_logo_msx1_basic.rom=01d57821 disk.rom=d0be27eb loader-c-bios.rom=868c9d16 loader.rom=ef49ab93 sub.rom=5e34fb3e zerobas-main-eu.rom=3b730319
+row (DATLIN, DATPTR, ERR)            VG-8020         zerobas
+run                                   0 -1 0          0 -1 0
+one                                200 120 0       200 120 0
+two                                200 124 0       200 124 0
+string                             210 138 0       210 138 0
+four                               210 142 0       210 142 0
+all                                220 156 0       220 156 0
+refused                             210 -1 2        210 -1 2
+refused far                        220 143 2       220 143 2
+restore                             210 -1 0        210 -1 0
+restore 210                        200 128 0       200 128 0
+out                                 220 -1 4        220 -1 4
+out after 220                      220 147 4       220 147 4
+ERROR 5                            200 122 5       200 122 5
+ERROR 5, RESTORE                   210 138 5       210 138 5
+division                          200 124 11      200 124 11
+Overflow in A%                     230 155 6       230 155 6
+overflow                           230 155 6       230 155 6
+refused 2nd                        230 155 2       230 155 2
+out, own statement                         6               6
+out, last item read                       -1              -1
+refused 2nd item                           6               6
+overflow 2nd item                          6               6
+bad subscript                              6               6
+after RESTORE                              7               7
+refcache: 2 hit, 0 miss, 1 of the hits were ZEROBAS readings

@@ -1,13 +1,14 @@
 # command: python3 evidence/readspeed_probe.py
-# describe: cbios-disk-rom-8-13-g60ca96f38-dirty
+# describe: cbios-disk-rom-8-23-g667c9cde9-dirty
 # machines: Philips_VG_8020
-# roms: basic-reloc.rom=e83f0c03 cbios_logo_msx1_basic.rom=01d57821 disk.rom=d0be27eb sub.rom=ca0d7874 zerobas-main-eu.rom=7c0d6531
+# roms: basic-reloc.rom=dcd46c5f cbios_logo_msx1_basic.rom=01d57821 disk.rom=d0be27eb loader-c-bios.rom=868c9d16 loader.rom=ef49ab93 sub.rom=5e34fb3e zerobas-main-eu.rom=3b730319
 empty loop         VG 8  ours 7
 RESTORE only       VG 11  ours 10
-RESTORE:READ       VG 95  ours 108
-RESTORE:READ far   VG 182  ours 170
-READ x60 %         VG 35  ours 41
-READ x60 A         VG 47  ours 47
-READ x60 $         VG 36  ours 38
-loop x60           VG 14  ours 15
-READ 10 lines      VG 46  ours 53
+RESTORE:READ       VG 95  ours 88
+RESTORE:READ far   VG 182  ours 147
+READ x60 %         VG 35  ours 37
+READ x60 A         VG 47  ours 43
+READ x60 $         VG 36  ours 35
+loop x60           VG 14  ours 13
+READ 10 lines      VG 46  ours 48
+refcache: 1 hit, 1 miss, 1 stored

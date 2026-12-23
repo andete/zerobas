@@ -33,7 +33,7 @@ other component's cell at the same address; the `inside` column
 names the other component's BUFFER this address falls within. That
 second one is the question a per-component map cannot answer.
 
-* **basic** — 30 declared addresses in this project's own workspace `$E000..$F37F` (29 with a machine-readable width), plus **447** in the MSX standard work area at or above `$F380`.
+* **basic** — 30 declared addresses in this project's own workspace `$E000..$F37F` (29 with a machine-readable width), plus **441** in the MSX standard work area at or above `$F380`.
 * **disk** — 118 declared addresses in this project's own workspace `$E000..$F37F` (113 with a machine-readable width), plus **96** in the MSX standard work area at or above `$F380`.
 
 ## This project's own workspace (`$E000..$F37F`)
@@ -370,8 +370,6 @@ extents the standard already fixes would be noise, not rigour.
 | `$F69D` | 1 B | `basic` | `BL_STAT` | 1 B: tenant -> main (the reference's TEMP3). 0 = loaded, 1 = `load |  |
 | `$F69F` | 2 B | `basic` | `BL_OFS` | 2 B: main -> tenant, BLOAD's offset (0 = none) -- the reference's TEMP8 |  |
 | `$F69F` | 2 B | `disk` | `BL_OFS` | 2 B: main -> tenant, BLOAD's offset (0 = none) -- the reference's TEMP8 |  |
-| `$F6A1` | 2 B | `basic` | `RESTORE_LINE` | link-field a READ seeks DATA from when unpositioned (2) |  |
-| `$F6A3` | 2 B | `basic` | `DATALINE` | link-field of the line holding DATAPTR (2) |  |
 | `$F6A5` | 1 B | `basic` | `GFX_DRESUME` | $F6A5: resident->tenant: 1 = resuming (1) |  |
 | `$F6A6` | 1 B | `basic` | `FCH_RDMODE` | current read: 0=INPUT# (stop at ','/CR), 1=LINE (1) |  |
 | `$F6A6` | 1 B | `disk` | `FCH_RDMODE` | current read: 0=INPUT# (stop at ','/CR), 1=LINE (1) |  |
@@ -397,7 +395,6 @@ extents the standard already fixes would be noise, not rigour.
 | `$F6C4` | 2 B | `basic` | `ARYTAB` | published: scalar-region end == array base (2 B) |  |
 | `$F6C6` | 2 B | `basic` | `STREND` | published: the first free byte above the arrays (2 B) |  |
 | `$F6C6` |  | `disk` | `STREND` | PUBLISHED: the arrays' end -- CALL FORMAT's work area starts here |  |
-| `$F6C8` | 2 B | `basic` | `DATAPTR` | next unread DATA item (ASCII) in the program (2) |  |
 | `$F6CA` | 26 B | `basic` | `DEFTBL` | per-letter default-type map, A..Z (26) -- |  |
 | `$F6E4` | 2 B | `basic` | `FNSP` | the newest saved block, 0 = no FN call live (2) |  |
 | `$F6E8` | 1 B | `basic` | `GFX_DSUBLEN` | $F6E8: slot 0's string length (X only) (1) |  |
@@ -468,9 +465,7 @@ extents the standard already fixes would be noise, not rigour.
 | `$F756` | 32 B | `basic` | `FN_PAREA/PU_NUM` | PRINT USING numeric render buffer, 0-terminated (32 B) |  |
 | `$F771` | 1 B | `disk` | `CONOUT_CHAR` | CONOUT: saved char (1 B) | `basic` FN_PAREA/PU_NUM |
 | `$F772` | 1 B | `disk` | `PG_SV_A8` | shared: saved $A8 config (1 B) | `basic` FN_PAREA/PU_NUM |
-| `$F776` |  | `basic` | `DEFT_PTR/PU_DIG/RDV_LINE` | flt_fmt's significant digits, point removed (32 B) |  |
-| `$F778` | 2 B | `basic` | `RDV_VAL` | $F778: the value read (int16 LE) (2) |  |
-| `$F77A` | 1 B | `basic` | `RDV_ST` | $F77A: tenant -> main STATUS (1): (1 B) |  |
+| `$F776` |  | `basic` | `DEFT_PTR/PU_DIG` | flt_fmt's significant digits, point removed (32 B) |  |
 | `$F796` | 2 B | `basic` | `GFX_CX` | Bresenham: current pixel X (int16, may be off-screen) (2) |  |
 | `$F798` | 2 B | `basic` | `GFX_CY` | Bresenham: current pixel Y (int16) (2) |  |
 | `$F79A` | 2 B | `basic` | `GFX_ERR` | Bresenham: error accumulator, in [0,DMAJ) (2) |  |
@@ -631,7 +626,6 @@ extents the standard already fixes would be noise, not rigour.
 | `$FC94` | 2 B | `basic` | `FSP` | the FOR run's FLOOR: FOR frames are [CSP,FSP) (2) |  |
 | `$FC96` | 2 B | `basic` | `PRGEND` | addr of the $0000 end-of-program marker (2 bytes) |  |
 | `$FC96` | 2 B | `disk` | `PRGEND` | addr of the $0000 end-of-program marker (2 bytes) |  |
-| `$FC98` | 1 B | `basic` | `DATASTATE` | 0 = unpositioned (RESTORE), 1 = ready, 2 = exhausted (1 B) |  |
 | `$FC99` |  | `basic` | `GFX_DVAL` | $FC99: the resolved int16, or a string body ptr (2) |  |
 | `$FC9A` | 1 B | `basic` | `DISKOP_ERR` | tenant -> main: ERR code of the last DSKIO failure, 0 = none (1) |  |
 | `$FC9A` | 1 B | `disk` | `DISKOP_ERR` | tenant -> main: ERR code of the last DSKIO failure, 0 = none (1) |  |

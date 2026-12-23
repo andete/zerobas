@@ -1277,31 +1277,13 @@ DISKOP_STATUS   equ     $FCAE   ; tenant -> main: the disposition (1 B)
                                 ; 0 = ok (Cy=0 / Z set); nonzero = error (Cy=1)
                                 ; or no-match (NZ), per primitive
 DEFT_STATUS     equ     DISKOP_STATUS   ; tenant -> main: 0 ok / 1 = stmt_error
-; --- READ/DATA tenant ABI (SUBROM_IDX_READVAL, docs/spec-eviction-g7-space.md) -
-; read_one_value's (A, DE) contract cannot ride back through subrom_call, so the
-; tenant lands it here and basic/program.asm's stub rebuilds it. Same window and
-; the same one-statement-at-a-time aliasing as DEFT_PTR (a READ and a graphics
-; statement are never in flight together), and clear of the persistent
-; GFX_DSCALE/GFX_DANGLE pair below.
-RDV_VAL         equ     DEFT_PTR + 2    ; $F778: the value read (int16 LE) (2)
-RDV_ST          equ     RDV_VAL + 2     ; $F77A: tenant -> main STATUS (1): (1 B)
-                                        ;   0 = out of data      (ERR 4)
-                                        ;   1 = an item was read (RDV_VAL, STRSCR[0])
-                                        ;   2 = the item is not a NUMBER (ERR 2) --
-                                        ;       c.strnum, numeric mode only
-RDV_LINE        equ     DEFT_PTR        ; $F776: the link field of the line
-                                        ; holding the item just read (2). Aliases
-                                        ; DEFT_PTR: a READ and a DEF-type statement
-                                        ; are never in flight together, and READ
-                                        ; never touches DEFT_PTR.
 ; --- D-ARYLV: the resolved lvalue TARGET of a READ / INPUT / LINE INPUT -------
 ; docs/spec-basic-arylv.md §4.3. tgt_parse (basic/vars.asm) writes it; the two
 ; tgt_store_* helpers read it to pick their destination:
 ;   0        -> a SCALAR: store through the key in BC (var_store_fac/str_set_key)
 ;   nonzero  -> an ARRAY ELEMENT at that address (ary_store_write / ARY_OP=3)
 ; A resolved element address is never 0, so the cell needs no separate flag byte.
-; Same window and aliasing as the RDV_* cells -- a READ/INPUT and a DRAW are never
-; in flight together. ARY_ADDR is deliberately not reused: a stale address would
+; ARY_ADDR is deliberately not reused: a stale address would
 ; turn a scalar store into silent memory corruption, guarded only by a property
 ; nothing enforces.
 TGT_ADDR        equ     $F667           ; $F667: element address, or 0 = scalar (2)
@@ -2498,17 +2480,11 @@ FN_BLK          equ     FN_CELLS + FN_AREA  ; the whole frame, cells first
     ENDIF
 ; DATA / READ / RESTORE state. The reference stores DATA items as verbatim ASCII text
 ; (`data 5,6` -> $84 $20 '5' ',' '6'), so READ parses ASCII from the stored program at
-; run time and a DATA cursor walks the $84-tagged statements.
-; These cells must survive a program load (a loader READs after its load), so they sit in
-; the reference's own scratch, idle on zerobas and C-BIOS: DATAPTR is the reference's
-; DATPTR, the same job; DATALINE sits in DATLIN (the reference keeps the line NUMBER
-; there, this the line's link field); RESTORE_LINE and DATASTATE sit in ENDFOR / SUBFLG,
-; the reference's transient FOR and subscript scratch.
-; Evidence: evidence/wszero_s7_rich_bisect.out.
-DATASTATE       equ     $FC98   ; 0 = unpositioned (RESTORE), 1 = ready, 2 = exhausted (1 B)
-DATAPTR         equ     $F6C8   ; next unread DATA item (ASCII) in the program (2)
-DATALINE        equ     $F6A3   ; link-field of the line holding DATAPTR (2)
-RESTORE_LINE    equ     $F6A1   ; link-field a READ seeks DATA from when unpositioned (2)
+; run time and walks the $84-tagged statements.
+; Its whole state is the published pair (cbios/src/systemvars.asm), with the VG-8020's contents:
+;   DATPTR  where READ goes on: the last item's end, or the zero in front of a line
+;   DATLIN  the number of the line the last item was found in
+; Evidence: evidence/datlin_probe.py.
 
 ; --- Math float pack, slice F1 RAM ----------------------
 ; Own-choice RAM for the float pack: transient scratch, dead between uses.
@@ -2769,7 +2745,7 @@ SHOP_MID        equ     1       ; the MID$ statement's store
 SHOP_VALSCR     equ     2       ; VAL's parse of the STRSCR field
 SHOP_VAL        equ     3       ; VAL's parse of a string
 SHOP_FRE        equ     4       ; FRE(""): collect, then the free string space
-SHOP_READNUM    equ     5       ; the next DATA item, as a number
+SHOP_READ       equ     5       ; the next DATA item
 SHOP_CTL        equ     6       ; derive the control pool and STKTOP
 SHOP_FREVAR     equ     7       ; FRE(0)
 SHOP_CHAN       equ     8       ; a file channel's block
@@ -2841,10 +2817,6 @@ SUBROM_IDX_LINEEDIT  equ 15     ; lineedit_tenant (sub/lineedit.asm): the number
                                 ; sites). Calls vars_reset directly (page-0 low-region resident, in the
                                 ; resident-ABI import list). Main-ROM stubs: basic/program.asm
                                 ; `store_line`/`relink`.
-SUBROM_IDX_READVAL   equ 10     ; readdata_tenant (sub/readdata.asm): the READ/DATA value engine. page-0
-                                ; index 10 (the page-1 table's own index 10 is FORMAT; the two spaces are
-                                ; separate). Result rides back in RDV_ST/RDV_VAL. Page-0 indexes 11 to 14
-                                ; are retired and unused.
 SUBROM_IDX_DEFTYPE   equ 10     ; deftype_tenant (sub/deftype.asm): DEFINT/DEFSNG/DEFDBL/DEFSTR. page-1
                                 ; table index 10 (the P0 and P1 tables number independently) -- IX =
                                 ; SUBROM_ENTRY_BASE_P1 + 3*SUBROM_IDX_DEFTYPE.
@@ -2961,9 +2933,9 @@ MSGESC_SUB      equ     6       ; body = this byte alone -> the sub-ROM tenant
     IF CSP <= SUBSLOT_OK || FSP + 2 > GFX_DVAL
                 db      BOOTCELLS_CONTROL_POOL_LEFT_THE_TRPTBL_TAIL
     ENDIF
-; ...PRGEND and DATASTATE after it, still below GFX_DVAL.
-    IF PRGEND < FSP + 2 || DATASTATE < PRGEND + 2 || DATASTATE + 1 > GFX_DVAL
-                db      BOOTCELLS_PRGEND_DATASTATE_LEFT_THE_TRPTBL_TAIL
+; ...PRGEND after it, still below GFX_DVAL.
+    IF PRGEND < FSP + 2 || PRGEND + 2 > GFX_DVAL
+                db      BOOTCELLS_PRGEND_LEFT_THE_TRPTBL_TAIL
     ENDIF
     IF GFX_Y2 + 2 > GFX_DPTR
                 db      S11_LINE_ENDPOINTS_OVERRAN_INTO_GFX_DPTR

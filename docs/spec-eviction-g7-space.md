@@ -50,7 +50,7 @@ tenant-side re-split closed the last 23 B.
 - **Marshalling:** `read_one_value`'s `(CF, DE)` contract cannot ride back
   through `subrom_call`, so the tenant lands it in `RDV_ST`/`RDV_VAL` and a 17 B
   resident stub rebuilds it.
-- **Lean cart:** the body is [basic/readdata-body.inc](../basic/readdata-body.inc),
+- **Lean cart:** the body is `basic/readdata-body.inc` (now in `sub/readdata.asm`),
   included inline for `ROM_BASE >= $4000` — byte-identical, the casmatch pattern.
 - **`tok_skip` is now shared:** [basic/tokskip-body.inc](../basic/tokskip-body.inc),
   included by the resident and by page 0's copy, so a token stride can never be

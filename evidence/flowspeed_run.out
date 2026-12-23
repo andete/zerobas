@@ -1,7 +1,7 @@
 # command: python3 evidence/flowspeed_probe.py
-# describe: cbios-disk-rom-8-22-g68ebae7a9-dirty
+# describe: cbios-disk-rom-8-23-g667c9cde9-dirty
 # machines: Philips_VG_8020
-# roms: basic-reloc.rom=ebfecacb cbios_logo_msx1_basic.rom=01d57821 disk.rom=d0be27eb loader-c-bios.rom=76ff9d64 loader.rom=6a64201e sub.rom=f27f9bd5 zerobas-main-eu.rom=63b9fbdc
+# roms: basic-reloc.rom=dcd46c5f cbios_logo_msx1_basic.rom=01d57821 disk.rom=d0be27eb loader-c-bios.rom=868c9d16 loader.rom=ef49ab93 sub.rom=5e34fb3e zerobas-main-eu.rom=3b730319
 row	VG-8020	zerobas
 FOR/NEXT	50	44
 FOR/NEXT I	77	55
@@ -17,6 +17,6 @@ ON GOSUB	34	28
 IF false	79	65
 IF ELSE	89	76
 colons	64	50
-READ	89	101
+READ	89	82
 trap on	39	39
-refcache: 3 hit, 3 miss, 3 stored
+refcache: 6 hit, 0 miss, 3 of the hits were ZEROBAS readings

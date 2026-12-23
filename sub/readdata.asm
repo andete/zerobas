@@ -1,39 +1,87 @@
 ; Copyright (c) 2026 Joost Yervante Damad
 ; SPDX-License-Identifier: BSD-2-Clause
 
-; readdata.asm -- the READ/DATA value engine as a page-0 sub-ROM tenant
-; (SUBROM_IDX_READVAL). docs/spec-eviction-g7-space.md.
+; readdata.asm -- how READ finds its next DATA item (page 0 of the sub-ROM), for
+; sub/strheap.asm's sh_read.
 ;
-; A page-0 tenant may call page-1 residents but not the BIOS or the page-0 low
-; region (the float pack), judged transitively (G6 spec §8; evidence/g6_carve_scout.py).
-; This engine qualifies: it walks tokenised program RAM (DATAPTR/DATALINE/
-; RESTORE_LINE/DATASTATE, all page-3 RAM) and parses ASCII digits, with no eval,
-; no float work and no BIOS. One CALSLT per READ item.
-;
-; The body is basic/readdata-body.inc. Registers cannot ride back through
-; subrom_call, so the tenant lands (A, DE) in RDV_ST/RDV_VAL and the resident stub
-; rebuilds them. This entry serves a string target, which takes the item by reference; a number goes through
-; sub/strheap.asm sh_read_num, which calls read_one_value itself (docs/spec-basic-readvar.md).
-;
-; skip_spaces, upcase and tok_skip are duplicated sub-locally below (the page-0
-; tokeniser's own `upcase` is reused instead; the resident tok_skip and
-; sub/lineedit.asm's are page 1).
-;
-; Clean-room: this is our own code, relocated. No disassembly.
+; Page-0 clean: it walks the program in RAM, with no eval, no float pack and no BIOS.
+; Clean-room: this is our own code. No disassembly.
 
-readdata_tenant:
-                ei                          ; a DATA scan under DI measured ~90 ms (the
-                                            ; program ladder's L2_adven line 40), losing
-                                            ; frames and keys. An IRQ takes the $0038
-                                            ; trampoline, and nothing the ISR runs
-                                            ; touches program text or RDV_*
-                call    read_one_value      ; A = status, DE = the item
-                ld      (RDV_VAL),de
-                ld      (RDV_ST),a
-                di                          ; the trampoline contract: DI before ret
+; --- data_item: the next DATA item ---------------------------------------------
+; in:  HL = DATPTR: the end of the last item read, or the zero in front of the line where the
+;      search starts (RUN, RESTORE). (VARTYPE) = the target's type.
+; out: CF set: DE = the item's first byte, B = its length, HL = its end: a comma if another one
+;      follows. CF clear: no DATA is left. (DATLIN) = the number of the line it is in.
+; Clobbers A, C.
+;
+; The rule is measured and not symmetric (docs/spec-basic-readvar.md): leading spaces are
+; skipped, then the bytes up to the next comma or the end of the statement are the item, so
+; `DATA PAD  ,X` reads back as 'PAD  '. A leading '"' delimits instead, for a string target
+; only: `DATA "5"` into a number is refused with its quote.
+data_item:
+                ld      a,(hl)
+                cp      ','
+                jr      z,di_item
+di_seek:
+                ld      a,(hl)
+                or      a
+                jr      z,di_line
+                cp      DATA_TOKEN
+                jr      z,di_item
+                call    tok_skip
+                jr      di_seek
+di_line:
+                inc     hl                  ; the next line's link
+                ld      a,(hl)
+                inc     hl
+                or      (hl)
+                ret     z                   ; the program ends here (CF clear)
+                inc     hl
+                ld      e,(hl)
+                inc     hl
+                ld      d,(hl)
+                inc     hl
+                ld      (DATLIN),de
+                jr      di_seek
+di_item:
+                inc     hl                  ; past the comma or DATA
+                call    skip_spaces
+                ld      b,0
+                cp      '"'
+                jr      nz,di_plain
+                ld      a,(VARTYPE)
+                cp      DEFTBL_STR
+                jr      nz,di_plain
+                inc     hl
+                ld      d,h
+                ld      e,l
+di_quoted:
+                ld      a,(hl)
+                or      a
+                jr      z,di_end            ; the line's end closes it too
+                inc     hl
+                cp      '"'
+                jr      z,di_end
+                inc     b
+                jr      di_quoted
+di_plain:
+                ld      d,h
+                ld      e,l
+di_lp:
+                ld      a,(hl)
+                or      a
+                jr      z,di_end
+                cp      ','
+                jr      z,di_end
+                cp      COLON
+                jr      z,di_end
+                inc     hl
+                inc     b
+                jr      di_lp
+di_end:
+                call    skip_spaces         ; after a closing quote: `DATA "A" ,7`
+                scf
                 ret
-
-                include "basic/readdata-body.inc"
 
 ; --- sub-local skip_spaces (the resident's is page 1) ----------------------
 skip_spaces:

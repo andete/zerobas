@@ -4734,7 +4734,6 @@ every other variable reference in the tree goes through `var_name_key`.
 
 | | |
 |---|---|
-| `RDV_MODE` ($E554), the main→tenant item-mode cell, and `RDV_ST`'s third value | own choice — the READ/DATA engine is a page-0 sub-ROM tenant here (a zerobas-specific eviction), so its ABI is ours |
 | the sub/main split — the tenant FILLS `STRSCR`, `ex_read` wraps it with `strscr_desc` and stores with `str_set_key` | **forced**, not chosen: `strscr_desc` ($2896) is in the main LOW region, switched OUT while the sub-ROM's page 0 is in. Same split `ex_input` already carries |
 | the "trailing junk ⇒ not a number" test (`,` or end-of-line, nothing else) | own rule for a sourced *behaviour*. The reference's internal test is unobserved; what is measured is that `DATA HELLO` / `READ A` is ERR 2. A `:` arm is unnecessary rather than omitted — `tk_data_rest` ([`tokenise.inc`](tokenise.inc)) ends a `DATA` body **at** a `:`, so a stored body never contains one |
 

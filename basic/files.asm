@@ -1280,17 +1280,6 @@ ret_frame:
                 pop     bc                  ; BC = resume ptr
                 pop     de                  ; DE = saved CURLINE
                 ret
-; read_one_value: the READ/DATA value engine's resident stub (basic/program.asm):
-; CALSLT the PAGE-0 tenant, then rebuild the (A, DE) contract from RDV_ST/RDV_VAL.
-; out: A = 0 out of data / 1 item read / 2 not a number; DE = the value.
-read_one_value:
-                call    sr_inl0             ; CF=1 iff the sub-ROM is absent
-                db      low (SUBROM_ENTRY_BASE_P0 + 3*SUBROM_IDX_READVAL)
-                ld      de,(RDV_VAL)
-                ld      a,0                 ; NOT `xor a` -- subrom_call's CF is the
-                ret     c                   ; test below and xor would clear it.
-                ld      a,(RDV_ST)
-                ret
 ; dl_bare: is the RUN at (HL) BARE -- nothing but ':' or the end after the 3-letter
 ; keyword? CF set iff so; HL preserved (basic/program.asm, the REPL's fast path).
 dl_bare:

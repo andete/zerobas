@@ -19,6 +19,15 @@ lost (`after`).
   oodcount   ...and the handler runs ONCE (zerobas ran it twice)
   oodrestore ...to the RESTORE n line, not the top
 
+READ stores its position when the statement ends, so an error in it leaves the position where the
+statement began. After RESUME NEXT, D is the next item from there:
+  posown     READ B,C runs out on C: D is B's item again, not the first of the program
+  posend     READ C with nothing left: D has nothing left either
+  posrefused, posover  C's item is refused (X), or too large for C%: D is B's item
+  possub     C(99) has no such element: the same
+  posrestore after RESTORE 210:READ A and a READ B,C that runs out: the second item of 210
+  posptr     DATPTR's distance from the program's start, and DATLIN, after READ A,B
+
 Prints `ROW <name> VG=[...] ZB=[...] <SAME|DIVERGES>`; exit 0 all agree, 1 a
 divergence, 2 the VG-8020 gave no reading.
 Clean-room: typed BASIC in, the text screen out. VG-8020 vs zerobas NODISK.
@@ -27,6 +36,13 @@ import os, sys
 REPO = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 sys.path.insert(0, os.path.join(REPO, "probes", "lib"))
 import omsx_repl                                    # noqa: E402
+
+
+def _pos(first, failing, *data):
+    return ["NEW", "10 ON ERROR GOTO 90", "20 " + first, "25 " + failing, '30 READ D:PRINT "D=";D:END',
+            "90 IF ERL=30 THEN PRINT ERR:END", "95 RESUME NEXT",
+            *(f"{200 + 10 * i} DATA {d}" for i, d in enumerate(data)), "RUN"]
+
 
 CASES = {
     "trapped": ["NEW", "10 ON ERROR GOTO 90", "20 DATA 12X", "30 READ A", "40 END",
@@ -48,6 +64,14 @@ CASES = {
                  "40 PRINT A;C;E:END", "50 DATA 5", "100 E=E+1:RESUME NEXT", "RUN"],
     "oodrestore": ["NEW", "10 ON ERROR GOTO 100", "20 RESTORE 60:READ A,B",
                    "30 READ C:PRINT A;C:END", "50 DATA 5", "60 DATA 7", "100 RESUME NEXT", "RUN"],
+    "posown": _pos("READ A", "READ B,C", "5,6"),
+    "posend": _pos("READ A:READ B", "READ C", "5,6"),
+    "posrefused": _pos("READ A", "READ B,C", "5,6,X,8"),
+    "posover": _pos("READ A", "READ B,C%", "5,6,99999,8"),
+    "possub": _pos("READ A", "READ B,C(99)", "5,6,7,8"),
+    "posrestore": _pos("RESTORE 210:READ A", "READ B,C", "5", "6,7"),
+    "posptr": ["NEW", "20 READ A,B", "30 PRINT PEEK(&HF6C8)+256*PEEK(&HF6C9)-PEEK(&HF676)-256*PEEK(&HF677);"
+               "PEEK(&HF6A3)+256*PEEK(&HF6A4)", "40 DATA 5", "50 DATA 6,7", "RUN"],
 }
 
 
@@ -81,7 +105,7 @@ def main():
     if blind:
         print(f"\nINSTRUMENT FAULT: the VG-8020 gave no reading on {', '.join(blind)}")
         return 2
-    print(f"\n{'PASS' if not bad else 'FAIL'}: a refused DATA item names its own line "
+    print(f"\n{'PASS' if not bad else 'FAIL'}: a refused DATA item names its own line, and READ goes on from the right one "
           f"({len(only) - len(bad)}/{len(only)})")
     return 1 if bad else 0
 

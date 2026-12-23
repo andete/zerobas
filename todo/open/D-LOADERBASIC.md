@@ -201,6 +201,12 @@
       ✅ **`GOSUB` and `NEXT I%`, built 2026-12-23** ([`basic/program.asm`](../../basic/program.asm)): `GOSUB` moved the machine stack to make room for its
         frame, and the jump after it threw that stack away. Now the frame is pushed where the new stack starts; an event trap does the
         same. `NEXT I%` and `READ` read the variable's name once instead of twice. Ticks, VG-8020 / before / now: `NEXT I%` 82/91/79,
-        nested loops 80/84/75, `GOSUB` 29/33/28, `ON GOSUB` 34/32/28 ([`flowspeed_run.out`](../../evidence/flowspeed_run.out)). `READ` with `RESTORE`, 89/103/101, is the
-        one row of program flow still behind.
+        nested loops 80/84/75, `GOSUB` 29/33/28, `ON GOSUB` 34/32/28 ([`flowspeed_run.out`](../../evidence/flowspeed_run.out)). `READ` follows below.
+      ✅ **`READ`, built 2026-12-23** ([`sub/readdata.asm`](../../sub/readdata.asm)): it searched for the next `DATA` right after each item. Now it searches when the
+        next item is wanted, and `DATPTR` and `DATLIN` are its whole state, with the VG-8020's contents in all 18 rows read
+        ([`datlin_run.out`](../../evidence/datlin_run.out)). Two private cells are free. `READ` with `RESTORE` takes 82 ticks (VG-8020 89, before 103): no row of
+        program flow is behind the VG-8020 any more ([`flowspeed_run.out`](../../evidence/flowspeed_run.out)). 60 integers in a row are 37 against 35
+        ([`readspeed_run.out`](../../evidence/readspeed_run.out)).
+        - Found by measuring first: after an error in `READ`, the next `READ` went on from the wrong item in 6 of 6 cases. The
+          VG-8020 stores the position when the statement ends. Gate: `make readerl-acceptance`, seven rows added.
       ➡️ **NEXT**: Joost's word on that list, or on where the disk collection is, so that the set can be counted instead of assumed.
