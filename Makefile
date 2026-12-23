@@ -3471,6 +3471,11 @@ $(LOADER_ROM): $(BUILD)/machines.stamp tools/loader_rom.py loader/pieces.asm
 loader-acceptance: $(LOADER_ROM)
 	python3 probes/basic/basic_probe_loader.py $(ONLY)
 
+# --- realdisk-acceptance: our BASIC with five makers' own disk ROMs, against MS-BASIC with one -----
+# The BASIC addresses a disk ROM calls, and the stack words it uses. Needs reference ROMs: local.
+realdisk-acceptance: $(LOADER_ROM)
+	python3 probes/disk/realdisk_acceptance.py $(ONLY)
+
 # --- Does INPUT take an ARRAY ELEMENT target? (D-READVAR follow-up) -----------
 # D-READVAR deferred `READ A(1)` / `READ A$(1)` and said in as many words that
 # their PRICE depended on an unmeasured question: does `INPUT A(1)` diverge too?

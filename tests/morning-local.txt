@@ -6,6 +6,7 @@
 # tests/test_morning.py checks that every name here and in ci.yml has a Makefile target and that no name is in both.
 #
 # MSX-DOS and disk suites
+realdisk-acceptance      # our BASIC with five makers' own disk ROMs, which GitHub does not have
 foreignbasic-acceptance  # foreign BASIC machines installed from the user's own reference ROMs
 wrblkalt-acceptance      # MSX-DOS disk image, not recorded
 dosdate-acceptance       # MSX-DOS on the CF-3300, not recorded

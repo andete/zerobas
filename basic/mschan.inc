@@ -36,6 +36,7 @@ ms_nulo:
                 push    bc                  ; [B = the file number, C = the mode]
                 call    ms_filnam           ; the name, where NULO reads it
                 pop     de                  ; D = the file number, E = the mode
+msn_go:                                     ; the text on the stack, FILNAM set
                 ld      a,d
                 call    ms_blk              ; HL = the file's block
                 pop     bc                  ; the text
@@ -72,6 +73,7 @@ ms_load_open:
 ms_save_open:
                 ld      b,0
                 call    ms_nulo
+mso_ptr:
                 xor     a
                 ld      (FCH_ACTIVE),a
                 call    ms_blk

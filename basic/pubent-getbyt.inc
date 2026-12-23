@@ -31,15 +31,20 @@ ms_bsave:
 ms_bload:
                 ld      de,ms_bload_ret
 msb_go:
+                ld      bc,exec_stmt        ; the disk ROM leaves with a `ret`: the rest of the line
+                push    bc
                 push    de                  ; the parse's return word: H.PARD's stack word 3
                 jp      ms_fname
 ; (ms_close0, ms_bsave and ms_bload belong with basic/mschan.inc; they sit here for room.)
 
 ; GETBYT ($521C), MS-BASIC's "evaluate a byte" (MSX2 Technical Handbook, App. 2), for code outside BASIC: HL =
-; the text; out: A = E = the value 0..255, HL past the expression. Out of range: Illegal function call.
+; the text; out: A = E = the value 0..255, HL past the expression, Z at the statement's end (CHRGTR's flags for
+; the character at HL). Out of range: Illegal function call.
     IF BASICINT_PINS
+                ds      $521B - $, $00
+                rst     $10                 ; $521B: past the next character first (a disk ROM's FIELD)
                 ds      $521C - $, $00
-getbyt_ent:     jp      eval_byte_checked   ; fixed address $521C
+getbyt_ent:     jp      ms_getbyt           ; fixed address $521C
 ; CONINT ($521F), GETBYT's second half: DAC -> A = E = a byte 0..255, D = 0, else Illegal function call
 ; (Overflow past int16). A disk ROM's LOF / LOC (the NMS 1200's) takes the file number through it.
 ; Measured on the reference: evidence/AE_nmscalbas_ref.out.

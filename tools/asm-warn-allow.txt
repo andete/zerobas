@@ -114,7 +114,6 @@ main basic/expr.asm unused basicint_4ef8
 main basic/expr.asm unused ev_f_missop
 main basic/expr.asm unused ev_ff_pos
 main basic/expr.asm unused frmevl_ent
-main basic/expr.asm unused ms_strchk
 main basic/expr.asm unused ms_xora
 main basic/fat.asm unused fatprim_op
 main basic/field.asm unused basicint_73e5
@@ -202,7 +201,6 @@ main basic/subromcall.asm unused fch_park
 main basic/subromcall.asm unused sr_slot
 main basic/traps.asm unused tgt_store_desc
 main basic/trapstmt.asm unused ex_key_stmt
-main basic/usr.asm unused zb_frmqnt
 main basic/vars.asm unused chrgtr_ent
 main basic/vars.asm unused ms_uhl_ent
 main basic/vars.asm unused newstt

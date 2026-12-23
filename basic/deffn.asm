@@ -113,6 +113,14 @@ dfv_after:
                 call    skip_spaces         ; A = the character after the name
                 cp      ','
                 jr      z,dfv_next
+    IF BASICINT_PINS
+                jr      dfv_close
+; $54F7: where MS-BASIC turns the program's line addresses into numbers for a tokenised save; a disk ROM's SAVE calls it.
+; Ours has done that before H.BINS.
+                ds      $54F7 - $, $00
+                ret
+dfv_close:
+    ENDIF
                 cp      ')'
                 jp      nz,stmt_error       ; `(X+1)` / `(X=1`: Syntax error
 dfv_done:
@@ -216,6 +224,14 @@ fn_formal:
                 ld      a,(VARTYPE)
                 ld      (FN_TYP),a
                 ld      hl,(FN_PTR)
+    IF BASICINT_PINS
+                jr      fnf_arg
+; $5597, MS-BASIC's GETYPR: the type in VALTYP as flags (a disk ROM's FIELD, LSET, RSET and MKI$ family)
+                ds      $5597 - $, $00
+                rst     $28
+                ret
+fnf_arg:
+    ENDIF
                 call    eval_any            ; a call in the argument puts the cells back
                 ld      (FN_PTR),hl
                 ld      hl,-FN_SLOTSZ

@@ -1410,6 +1410,30 @@ diskslot_test:
     ENDIF
 
     IF BASICINT_PINS
+; ms_open0 -- MS-BASIC's $6AFA, which a disk ROM calls (CALBAS) for BLOAD, BSAVE and COPY: file 0 opened by the name in
+; FILNAM. in: D = the drive, E = NULO's mode (1 reads, 2 writes); PTRFIL = the block after it. HL and DE kept.
+; Evidence: evidence/xdiskentries_regs.out.
+ms_open0:
+                push    de
+                ld      a,d
+                ld      (DISK_FCB_DRV),a
+                ld      d,0                 ; file 0
+                call    mo0_open
+                pop     de
+                push    hl
+                call    mso_ptr
+                pop     hl
+                ret
+mo0_open:
+                push    hl                  ; the text
+                jp      msn_go
+; ms_bload_end -- MS-BASIC's $6EF4, where a disk ROM goes on after a BLOAD in any form: A = 0, the text on the stack,
+; RUNBNF and SAVENT set. File 0 is closed; `,R` calls the loaded code; the rest of the line runs.
+ms_bload_end:
+                call    ms_close_a
+                ld      hl,(SAVENT)
+                jp      lho_run
+
 ; MS-BASIC's two boot locations an MSX1 disk ROM's H.RUNC handler uses (docs/archive/disk/disk-basic-hooks.md):
 ; the word at $7D2F, the start-up screen's routine (STARTUP_SCREEN, basic/sysvars.inc), and $7D31, the version line.
                 ds      $7D2F - $, $00

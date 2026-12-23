@@ -380,17 +380,16 @@ trap_init:
                 call    ti_fill
                 ld      hl,ZTRAP
                 ld      bc,TRAPSVC-ZTRAP    ; ZTRAP..TRAPSVC ($FC88 is SUBSLOT_OK)
-ti_fill:
-                ld      (hl),0
-                ld      d,h
-                ld      e,l
-                inc     de
-                ldir
-                ret
+                jr      ti_fill
     IF TRAPPEND != FNKFLG+10
                 db      TRAP_INIT_ASSUMES_ONGSBF_RIGHT_AFTER_FNKFLG
     ENDIF
 
+    IF BASICINT_PINS
+; $4756, MS-BASIC's "a number 0..32767" (a disk ROM's OPEN ,LEN=)
+                ds      $4756 - $, $00
+                jp      ms_posint
+    ENDIF
 ; --- usr_fcerr: $475A, the published "Illegal function call" entry ----------------
 ; Every USRTAB vector holds this address at power-on
 ; (read with PEEK on the VG-8020), so an un-DEF'd USR raises error 5;
@@ -400,6 +399,14 @@ usr_fcerr:
                 ld      a,5                 ; Illegal function call
                 jp      raise_error
 
+; ti_fill -- BC+1 bytes from HL := 0 (trap_init's). Clobbers BC, DE, HL.
+ti_fill:
+                ld      (hl),0
+                ld      d,h
+                ld      e,l
+                inc     de
+                ldir
+                ret
 
 ; --- tgt_store_str: the STRSCR field -> the resolved target -----------------
 ; in:  BC = key (scalar targets only), STRSCR = [len][bytes], (TGT_ADDR).

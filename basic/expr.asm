@@ -238,13 +238,15 @@ cls_hold:                                   ; str_hold, whose copy clobbers IX, 
                 call    str_hold
                 pop     ix
                 ret
-; MS-BASIC's $4AFF, which a disk ROM's FILES calls (CALBAS) after its listing: A = 0, Z, NC, nothing else
-; changed (measured: evidence/AE_nmscalbas_ref.out).
+; MS-BASIC's $4AFF, which a disk ROM calls (CALBAS) at the end of FILES, COPY, BLOAD and BSAVE: PTRFIL := 0,
+; A = 0, Z, NC, nothing else changed (measured: evidence/xdiskentries_regs.out).
     IF BASICINT_PINS
                 ds      $4AFF - $, $00
     ENDIF
 ms_xora:                                    ; $4AFF
                 xor     a
+                ld      (PTRFIL),a
+                ld      (PTRFIL+1),a
                 ret
 cl_red_rel:                                 ; L = $10 | the requested bits
                 ld      c,l
@@ -497,6 +499,12 @@ fch_modes_ptr:
                 ; FRMEVL, the MS-BASIC expression evaluator entry, for code outside BASIC (a
                 ; Disk BASIC handler evaluates its arguments through it). zb_frmevl
                 ; (basic/files.asm) returns the reference's DAC / VALTYP shapes.
+                ; $4C5F: `=` and then an expression, for a disk ROM's LSET and RSET.
+    IF BASICINT_PINS
+                ds      $4C5F - $, $00
+                rst     $08                 ; SYNCHR
+                db      EQ_TOKEN
+    ENDIF
                 ds      $4C64 - $, $00
 frmevl_ent:     jp      zb_frmevl           ; fixed address $4C64
 ec_paren:
@@ -1509,11 +1517,9 @@ evmc_prologue:
                 call    ev_mc_arg
                 jp      dac_dbl
     IF BASICINT_PINS
-; $517A: the check a disk ROM's MKI$ / MKS$ / MKD$ make through CALBAS before STRINI, with the length in
-; A. On the reference it changes no work-area cell; STRINI does our room check.
+; $517A: DAC to the type in A (2 integer, 4 single, 8 double), for a disk ROM's MKI$ / MKS$ / MKD$.
                 ds      $517A - $, $00
-ms_strchk:                                  ; $517A
-                ret
+                jp      ms_docnv
     ENDIF
 
 ; evmc_dispatch -- the closing. in: HL = SUBROM_ENTRY_BASE_P1 + 3*SUBROM_IDX_x.

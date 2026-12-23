@@ -69,6 +69,7 @@ load_handoff:
                 ld      hl,(FN_RESUME)
                 push    hl                  ; the statement cursor, kept on the stack
                 ld      hl,(EXECPTR)
+lho_run:                                    ; HL = the start address, the cursor on the stack
                 ld      a,(RUNFLAG)
                 or      a
                 call    nz,lh_jphl          ; ,R: run it; it RETURNS here

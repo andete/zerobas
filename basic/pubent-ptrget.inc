@@ -60,6 +60,58 @@ mst_back:
                 ret
 ; (ms_save_tok belongs with basic/mschan.inc; it sits here for room.)
 
+; ms_namfcb -- parse_disk_fcb for ms_namfil. A drive without a name (`FILES "A:"`) is no error here: the name stays
+; blank, as MS-BASIC's FILNAM, and a disk ROM takes that as every file. HL = the name, as parse_disk_fcb has it.
+; (It belongs with ms_namfil, basic/files.asm; it sits here for room.)
+ms_namfcb:
+                push    hl
+                inc     hl
+                ld      a,(hl)
+                cp      ':'
+                jr      nz,mnf_name
+                inc     hl
+                ld      a,(hl)
+                cp      '"'
+mnf_name:
+                pop     hl
+                jp      nz,parse_disk_fcb
+                ld      a,(hl)
+                and     $DF                 ; upper case
+                sub     'A'
+                cp      2
+                jp      nc,pdf_baddrive
+                inc     a
+                ld      (DISK_FCB_DRV),a
+                ld      hl,DISK_FCB_NAME
+                ld      b,11
+mnf_blank:
+                ld      (hl),' '
+                inc     hl
+                djnz    mnf_blank
+                ret
+; ms_docnv -- MS-BASIC's $517A: DAC to the type in A (2, 4 or 8). A and HL kept. A string: Type mismatch.
+ms_docnv:
+                push    hl
+                push    af
+                ld      de,(DAC+2)          ; an integer's value, for the conversions
+                cp      4
+                jr      z,mdc_sng
+                jr      nc,mdc_dbl
+                call    fac_to_int_strict
+                ex      de,hl
+                call    ms_makint
+                jr      mdc_end
+mdc_sng:
+                call    fac_to_sng
+                jr      mdc_end
+mdc_dbl:
+                call    fac_to_dbl
+mdc_end:
+                pop     af
+                pop     hl
+                ret
+; (ms_docnv belongs with basic/pubent-frcsng.inc; it sits here for room.)
+
 ; ms_clsall: MS-BASIC's close-all ($6C1C jumps here): every open file written and closed, then PTRFIL := 0,
 ; HL kept. A disk ROM calls it through CALBAS: the NMS 1200's BINL, our CALL SYSTEM before MSX-DOS takes over.
 ; Evidence: evidence/AE_clsall.out (both references: the file closed, its data on the disk).

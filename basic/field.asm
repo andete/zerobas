@@ -82,9 +82,8 @@
 ; VG-8020 answers to `FIELD` and to `FIELD#1,2 AS A$` alike (measured), before any parse.
 ; Evidence: evidence/fieldram_run.out.
 ex_field:
-                call    zb_chrgtr           ; HL -> the argument, A = its first byte, as MS-BASIC calls the hook
-                call    H_FIELD
-                jp      gb_illegal
+                ld      de,H_FIELD
+                jp      stmt_hook
 
     IF BASICINT_PINS
 ; The code from here to the $73AC pin is laid out by tools/pin_plan.py with no pad.
@@ -366,12 +365,12 @@ basicint_tapst:
 ; Illegal function call. Measured diskless: the VG-8020 answers ERR 5 to `LSET A$="X"` and `RSET A$="X"`.
 ex_lset:
                 inc     hl                  ; past the token: the handler's text
-                call    H_LSET
-                jp      gb_illegal
+                ld      de,H_LSET
+                jp      sth_call
 ex_rset:
                 inc     hl
-                call    H_RSET
-                jp      gb_illegal
+                ld      de,H_RSET
+                jp      sth_call
 
 ; MS-BASIC's two newline locations, which a disk ROM's FILES calls (CALBAS) to end its rows: $7323 a new line
 ; unless the cursor is at the line's start (TTYPOS 0), $7328 always one (CR LF).
@@ -443,6 +442,8 @@ dev_lpt:        db      "LPT:",0            ; with dev_crt / dev_grp (basic/file
 ; Pin $739A: a real disk ROM returns here from H.BINL when the loaded program is to run (`,R`, RUN "name"),
 ; with VARTAB at the program's end.
 binl_run:
+                xor     a                   ; file 0, the loaded program's, is closed first
+                call    ms_close_a
                 jr      basicint_run
                 ds      $73AC - $, $00
 basicint_run:

@@ -86,12 +86,22 @@ seq_end:
 ex_lfiles:
                 call    zb_chrgtr
                 ld      a,1                 ; LFILES (`ld` keeps CHRGTR's flags)
-                jr      ef_call
+                ld      de,H_FILE
+                jr      sth_call
 ex_files:
+                ld      de,H_FILE
+; stmt_hook -- a statement a disk ROM does: the hook at DE called with HL = the text past the token and CHRGTR's A and
+; flags. The word under the hook's return goes on with the line at HL: a real disk ROM drops the return and leaves
+; through it (NEWSTT in MS-BASIC); ours leaves through NEWSTT itself. No disk ROM: Illegal function call.
+stmt_hook:
                 call    zb_chrgtr
-ef_call:
-                call    H_FILE              ; claimed: never back
-                jp      gb_illegal          ; no disk ROM: Illegal function call
+sth_call:
+                ld      bc,exec_stmt
+                push    bc
+                ld      bc,gb_illegal
+                push    bc
+                push    de
+                ret
 ; ===========================================================================
 ; Sequential file channel. Verbs:
 ;   OPEN "name" FOR INPUT  AS #n       open the named file for sequential read
@@ -239,7 +249,7 @@ dev_cas:
     ENDIF
 ms_namfil:                                  ; $6A0E
                 call    fname_expr
-                call    parse_disk_fcb      ; DISK_FCB_DRV / DISK_FCB_NAME, which ms_fname hands on
+                call    ms_namfcb           ; DISK_FCB_DRV / DISK_FCB_NAME, which ms_fname hands on
                 jp      ms_fname
 ; A statement handler: page 1 is always BASIC's when it runs, and ex_on / ex_ff_stmt reach it by `jp`.
 ; --- STRIG(n) ON | OFF | STOP -----------------------------------------------------
@@ -406,7 +416,15 @@ arye_add:
                 ld      a,(ARY_NIDX)
                 dec     a
                 ld      (ARY_NIDX),a
+    IF BASICINT_PINS
+                jr      z,arye_size
+                jr      arye_lp
+                ds      $6AFA - $, $00
+                jp      ms_open0            ; $6AFA: file 0 opened for a disk ROM (basic/mschan.inc)
+arye_size:
+    ELSE
                 jr      nz,arye_lp
+    ENDIF
                 ld      d,h                 ; times the element's size
                 ld      e,l
                 add     hl,hl
@@ -686,7 +704,8 @@ zb_error:
 ; ms_fname -- the parse of the name fname_expr staged at STRSCR+1 (`"`-terminated) as MS-BASIC's: H.PARD with
 ; HL = the name and A = E = its length, two words over this routine's return word, the lower one where a
 ; drive prefix returns (its handler drops its own return word); with no device in the name, H.NODE with
-; A = $FF. Then FILNAM := DISK_FCB_NAME, HL := the text past the name, A = D = the drive, E = 1. For BSAVE and
+; A = $FF. Then FILNAM := DISK_FCB_NAME, HL := the text past the name, A = D = the drive, E = 1 with an
+; extension and 0 without, Z = no drive in the name. For BSAVE and
 ; BLOAD a disk ROM points this routine's return word at its own code.
 ; ms_fname_merg / ms_fname_save (LOAD, RUN and MERGE; SAVE) push their hook cell under the frame, so the final
 ; `ret` enters H.MERG / H.SAVE with those registers and the cell's own return comes back to the caller.
@@ -723,10 +742,16 @@ msf_node:
 msf_back:
                 pop     hl                  ; slot 2
                 call    ms_filnam
+                ld      a,(DISK_FCB_NAME+8)
+                sub     ' '
+                jr      z,msf_noext
+                ld      a,1
+msf_noext:
+                ld      e,a
                 ld      hl,(FN_RESUME)
                 ld      a,(DISK_FCB_DRV)
                 ld      d,a
-                ld      e,1
+                or      a
                 ret
 
 ; (ms_fname belongs with basic/mschan.inc; it sits here for room.)
@@ -1160,9 +1185,10 @@ nst_quoted:
                 jp      z,nnm_tail          ; closed: what may follow it
                 call    ni_put
                 jr      nst_quoted
-nst_skip:
-                call    ni_take
-                jr      nst_lead
+    IF BASICINT_PINS
+                ds      $6EF4 - $, $00
+                jp      ms_bload_end        ; $6EF4: a disk ROM goes on here after a BLOAD (basic/program.asm)
+    ENDIF
 nst_body:
                 call    ni_take
                 ret     c
@@ -1200,6 +1226,10 @@ nst_body:
 ; fch_select_e = A := E, then fall in (five callers hold the channel in E;
 ; fch_park enters at fch_select with A = 0).
 ; Evidence: tools/gen_resident_abi.py.
+    IF BASICINT_PINS
+                ds      $6F0B - $, $00
+                jp      zb_frmqnt           ; $6F0B: an address of BLOAD or BSAVE, for a disk ROM: HL the text, DE = it
+    ENDIF
 fch_select_e:
                 ld      a,e
 fch_select:
@@ -1207,6 +1237,9 @@ fch_select:
                 call    fch_modes_ptr
                 ld      a,(hl)              ; A = the mode
                 ret
+nst_skip:                                   ; ni_stritem's: here for room
+                call    ni_take
+                jr      nst_lead
     IF BASICINT_PINS
                 ds      $6F1D - $, $00
 basicint_6f1d:
@@ -1418,9 +1451,8 @@ fcla_next:
 ; so with no disk ROM the verb answers ERR 5 before any filename is evaluated.
 ; See basic/PROVENANCE.md §KILL.
 ex_kill:
-                call    zb_chrgtr           ; HL -> the argument, A = its first byte
-                call    H_KILL              ; claimed: the disk ROM runs KILL and leaves through NEWSTT
-                jp      gb_illegal          ; no disk ROM: Illegal function call
+                ld      de,H_KILL
+                jp      stmt_hook
 
 ; --- NAME "old" AS "new" -- rename a file -----------------------------------
 ; The body is `hk_name` in disk/kernel.asm, reached through H_NAME, with the same
@@ -1429,9 +1461,8 @@ ex_kill:
 ; present; docs/spec-basic-dkname.md). See basic/PROVENANCE.md §NAME.
 ; Evidence: evidence/nameexist_probe.py, evidence/sweep_tranche65.py.
 ex_name:
-                call    zb_chrgtr
-                call    H_NAME
-                jp      gb_illegal
+                ld      de,H_NAME
+                jp      stmt_hook
 
 ; --- MAXFILES = n ---
 ; ex_maxfiles is fs_maxfiles in sub/filestmt.asm; it hands clr_wipe back to main's

@@ -5114,9 +5114,9 @@ evidence/xclrspr_decode.py	788ff007c04a				n/a
 evidence/xclrtxt_decode.py	6b49d2a05b0d				n/a	
 evidence/xdfmt3_first.asm	0f1de6086048				n/a	
 evidence/xdiskclock_run.py	031f7c07cbc6				n/a	
-evidence/xdiskentries.py					n/a	
-evidence/xdiskentries_calls.out		evidence/xdiskentries.py	calls		stated	file
-evidence/xdiskentries_regs.out		evidence/xdiskentries.py	regs bload offset copy files		stated	file
+evidence/xdiskentries.py	2dc1968687cd				n/a	
+evidence/xdiskentries_calls.out	2dc1968687cd	evidence/xdiskentries.py	calls		stated	file
+evidence/xdiskentries_regs.out	2dc1968687cd	evidence/xdiskentries.py	regs bload offset copy files		stated	file
 evidence/xdisknum.py	dcd806c8b8e2				n/a	
 evidence/xdlnm_decode.py	b7a898d84102				n/a	
 evidence/xdogrph_decode.py	3c7d7ad60d43				n/a	

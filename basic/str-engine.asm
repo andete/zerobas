@@ -899,9 +899,8 @@ wt_lp:
 ; unclaimed one is a bare `ret`.
 ; Evidence: evidence/AE_fbhook1.out.
 ex_copy:
-                call    zb_chrgtr
-                call    H_COPY
-                jp      gb_illegal
+                ld      de,H_COPY
+                jp      stmt_hook
 
     IF BASICINT_PINS
 ; STRINI ($6627), MS-BASIC's string-result start (a disk ROM's MKI$ / MKS$ / MKD$ call it through CALBAS):
@@ -1432,7 +1431,6 @@ type_mismatch_set:
 ; ROM): Illegal function call, before any argument is read.
 ex_dsko:
                 ; Evidence: evidence/AE_sliceB_hooks.out.
-                call    zb_chrgtr
-                call    H_DSKO
-                jp      gb_illegal
+                ld      de,H_DSKO
+                jp      stmt_hook
 

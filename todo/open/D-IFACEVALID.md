@@ -78,17 +78,15 @@
            $6B24 close file A (HL kept), $6C1C PTRFIL := 0, $4253 relink (VARTAB as the disk ROM set it), and BINL
            ends at NEWSTT ($4601) on BUF+10 = `:CLEAR`. main now has $6B24, $6C1C, $4253 pinned and NEWSTT ends a
            direct line at the prompt. On ZB_NMS_1200: SAVE, LOAD, LIST, RUN, SAVE ,A, ASCII LOAD as the reference.
-           $54F7 (walks the program before SAVE, writes nothing) is not pinned: ours happens to return harmlessly.
+           $54F7 (line addresses to numbers before SAVE) and $517A (DAC to the type in A) are pinned since 2026-12-23,
+           with the other addresses: D-DISKROMENTRIES, `make realdisk-acceptance`.
            ✅ **FILES WORKS (2026-12-09).** The NMS 1200's FILES calls four more locations (black box,
            evidence/AE_nmscalbas_ref.out): $6A0E the file-name parse (a string expression; FILNAM, D = the drive),
-           $7323 / $7328 a newline (unless at column 0 / always), $4AFF `xor a / ret`. main pins all four. On
+           $7323 / $7328 a newline (unless at column 0 / always), $4AFF A = 0 and PTRFIL := 0. main pins all four. On
            ZB_NMS_1200 as the reference: FILES, FILES"*.TXT", FILES A$, FILES "a:t*.*", FILES "NONE", FILES "",
            FILES 3, each followed by a working statement.
-           🔴 **KNOWN DIFFERENCE:** FILES "A:" / FILES "B:" (a drive, no name): the reference lists the disk (B:
-           asks for the diskette first); ours answers Bad file name. Our $6A0E runs parse_disk_fcb, which refuses
-           an empty name; the reference's parse gives FILNAM blanks. The fix needs ~25 B in main, which has none
-           near $6A0E. It also keeps the name's case and a `*` where ours upper-cases and expands to `?`; FILES
-           lists the same either way.
+           ✅ FILES "A:" (a drive, no name) lists the disk since 2026-12-23: `$6A0E` leaves FILNAM blank for it. The reference's
+           parse keeps the name's case and a `*` where ours upper-cases and expands to `?`; FILES lists the same either way.
            🟡 **FILE I/O (2026-12-09):** OPEN (OUTPUT / INPUT / APPEND, #1 and #2), PRINT #, CLOSE, INPUT$, EOF and
            reading three fields back match the reference. INPUT # reset the machine: the NMS 1200's H.BAKU handler
            drops its return word and jumps to MS-BASIC's own address past its BAKU call, $6E41 (not "the return
@@ -111,7 +109,7 @@
            $2F08 directly: VALTYP bytes from (HL) into DAC (+2 for VALTYP 2 / 3). Main pins it at $2F08 (a `jr`
            bridge in str_arg_open steps over it). CVI("AB") 16961 and CVS("ABCD") 4.24344, as the reference.
            ✅ **MKI$ / MKS$ / MKD$ (2026-12-09, Joost: "lets go the last mile"):** the NMS 1200's H.MKI handler
-           CALBASes $517A (a check; a `ret` in ours) and $6627 (STRINI: A bytes of string space, DSCTMP = our RVDESC
+           CALBASes $517A (DAC to the type in A) and $6627 (STRINI: A bytes of string space, DSCTMP = our RVDESC
            holds [len, body]), then CALLs $2F10 (DAC into the body) and $2EF3 (DSCTMP onto the temp stack) directly.
            Main pins all four; $2EF3 / $2F08 / $2F10 are one block of VALTYP moves in str-engine.asm. Room: str_arg_open
            and LEFT$ / RIGHT$ / MID$ moved into island 1 (C-BIOS's page 0, before the font); WAIT and COPY moved from

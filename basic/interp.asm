@@ -1294,6 +1294,15 @@ eval_byte_checked:
                 call    eval_int16_checked  ; DE = int16 (or aborts)
                 jr      gba_byte
 
+    IF BASICINT_PINS
+; ms_posint -- MS-BASIC's $4756, the number at HL as 0..32767: DE = it, HL past it. A disk ROM's OPEN ,LEN= calls it.
+; Negative: Illegal function call.
+ms_posint:
+                call    eval_int16_checked
+                bit     7,d
+                ret     z
+                jr      gb_illegal
+    ENDIF
 ; eval_pos_arg: eval + a 1..255 POSITION. MID$'s p and INSTR's p are 1-based, so 0 is
 ; rejected on top of get_byte_arg's rule (MID$("abc",0) raises).
 eval_pos_arg:
@@ -1310,6 +1319,18 @@ eval_byte_arg:
 ; where get_byte_arg reads DE; a float is converted by get_byte_arg and DE is overwritten.
 conint_body:
                 ld      de,(DAC+2)
+    IF BASICINT_PINS
+                call    get_byte_arg
+                jr      ms_byt_end
+; ms_getbyt -- GETBYT ($521C)
+ms_getbyt:
+                call    eval_byte_checked
+ms_byt_end:
+                dec     hl
+                rst     $10                 ; Z = the statement ends here
+                ld      a,e
+                ret
+    ENDIF
 ; get_byte_arg: FAC -> A = E = a byte 0..255, else abort (ERR 6 if >int16, ERR 5
 ; if in-int16 but >255 or negative -- high byte non-zero). Serves STRING$ (count
 ; and char code), SPACE$, ON n, WIDTH n, and the string engine via the leaves above.
