@@ -4253,8 +4253,8 @@ evidence/playrate_grid_3way.out	c3555311736e				unknown
 evidence/playrate_rdot.out	7fe97cae071d				unknown	
 evidence/playrate_rest_after.out	7fe97cae071d				unknown	
 evidence/playstart_grid.out	788b1f1021c7				unknown	
-evidence/playtemp.out		evidence/playtemp_probe.py			stated	file
-evidence/playtemp_probe.py					n/a	
+evidence/playtemp.out	6492ace752a7	evidence/playtemp_probe.py			stated	file
+evidence/playtemp_probe.py	6492ace752a7				n/a	
 evidence/playtrace_run1.out	8eac343a65b6	probes/bios/play_trace.py			stated	file
 evidence/playtrace_run2.out	8eac343a65b6	probes/bios/play_trace.py			stated	file
 evidence/playx2_probe.py	fc079d6c368e				n/a	
@@ -4306,6 +4306,7 @@ evidence/progladder_marks3.out	e63a8bcf5fef				unknown
 evidence/prologue_flatten.py	98c0d14b2359				n/a	
 evidence/prologue_knives.py	98c0d14b2359				n/a	
 evidence/promote_scout.py	8c6fdc25c2da				n/a	
+evidence/prompt.out		probes/basic/basic_probe_prompt.py			stated	file
 evidence/prstr2x_measure.bas	84084f595fb3				n/a	
 evidence/prstrfn_measure.bas	91836d85a864				n/a	
 evidence/prstrfn_measure.out	91836d85a864				unknown	

@@ -88,7 +88,7 @@ the channel number may be left out.
   carriage return starts a new line; every other code below 32, line feed
   included, is ignored; `CHR$(1)` followed by a code from 64 to 95 draws
   graphic character 0 to 31 (`CHR$(1);"A"` is the smiley). A comma in
-  `PRINT #` always pads 14 spaces, and `TAB(n)` always pads n. Only one `GRP:` channel may be open.
+  `PRINT #` always pads 14 spaces, and `TAB(n)` always pads n. More than one `GRP:` channel may be open.
 
 ### Writing and reading
 
@@ -132,8 +132,7 @@ or append channel.
 | a number as the name, a string as the channel or length | 13 `Type mismatch` |
 | the channel is in use, or the file is open on another channel | 54 `File already open` |
 | an empty name, a wildcard (`"A*.TXT"`), `CAS:` with APPEND or random | 56 `Bad file name` |
-| `GRP:` `FOR INPUT` | 56 `Bad file name` |
-| a second `GRP:` channel while one is open | 52 `Bad file number` |
+| `CRT:`, `LPT:` or `GRP:` with INPUT or APPEND, found after the whole statement is read | 56 `Bad file name` |
 | `PRINT #` to `GRP:` in `SCREEN 0` or `1` (the `OPEN` itself is accepted) | 5 `Illegal function call` |
 | a drive that does not exist (`"Q:X.TXT"`) | 62 `Bad drive name` |
 | `MAXFILES=16`, `MAXFILES=-1` | 5 `Illegal function call` |
@@ -231,6 +230,8 @@ Run on the CF-3300 and on zerobas on 2026-10-09; both print exactly this
   looks for `X`, as on the VG-8020, and `"CAS:.T"` is `Bad file name` on
   both (`casbin-acceptance` row `odot`). What `FOR OUTPUT` writes for a
   dotted name is not measured yet.
+- **`OPEN "CRT:" FOR INPUT` was `Syntax error`, and a second `GRP:` channel was refused** (fixed 2026-12-23). The
+  VG-8020 answers `Bad file name` to the first and allows the second.
 - **`OPEN "GRP:"` did not exist** (fixed 2026-10-12, D-OPENGRP, Joost's
   report): the name was taken for a disk file. Six rounds of measurement on
   the VG-8020 pinned the rule above; the one that decided how to build it

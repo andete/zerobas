@@ -130,7 +130,7 @@ dl_direct:
                 ret
 ; dl_refused -- tokenise refused the line: TKOVF is the ERR code (6 a number too big, 25 the line too long).
 ; An ordinary error: `ON ERROR GOTO` gets it, as on the VG-8020, and it ends a LOAD or MERGE.
-; Evidence: probes/basic/basic_probe_idioms.py (typed_*).
+; Evidence: probes/basic/basic_probe_prompt.py (typed_*).
 dl_refused:
                 ld      a,(TKOVF)
                 or      a

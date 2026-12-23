@@ -9,8 +9,8 @@ PRINT # draws each byte's font glyph at the graphic cursor, every 1 bit set
 exactly as PSET sets a pixel in FORCLR, 0 bits transparent; +8 per glyph
 (SCREEN 3: 4x4 blocks, +32); x reaching 256 -> next line, y reaching 192 -> top;
 CR is a new line, every other code below 32 is ignored; CHR$(1) then a byte in
-64..95 draws glyph byte-64, then anything else acts as if no header came; SCREEN 0/1 is ERR 5 at PRINT #; FOR INPUT is 56; one GRP:
-channel at a time (52); the comma zone always pads 14.
+64..95 draws glyph byte-64, then anything else acts as if no header came; SCREEN 0/1 is ERR 5 at PRINT #; FOR INPUT is 56; more than
+one GRP: channel may be open; the comma zone always pads 14.
 
 🔴 THE FONT IS NOT COMPARED ACROSS MACHINES. zerobas draws C-BIOS's font, as its
 text screen does; the VG-8020 draws its own (`A` is 70 88 88 F8 88 88 00 00

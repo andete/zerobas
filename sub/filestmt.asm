@@ -125,47 +125,7 @@ fs_open:
                 ld      ix,p0_ms_fname      ; H.PARD, H.NODE, as MS-BASIC before H.NOFO; HL resumes in the text
                 call    p0cb
                 pop     af                  ; (the same text)
-                call    skip_spaces
-                cp      FOR_TOKEN
-                jr      nz,fo_random        ; no FOR clause -> RANDOM
-                inc     hl
-                ; INPUT; OUTPUT = OUT + PUT; APPEND = "APP" + END (crunched)
-                call    skip_spaces
-                cp      INPUT_TOKEN
-                jr      z,fo_input
-                cp      OUT_TOKEN
-                jr      z,fo_output
-                call    fo_is_app
-                jp      nz,fs_syntax
-                ld      a,3                 ; mode = APPEND
-                jr      fo_setmode
-; fo_is_app: Z and HL past it iff HL is at APPEND ("APP" + END, crunched)
-fo_is_app:
-                ld      de,fo_app_seq
-fo_app_lp:
-                ld      a,(de)              ; expected byte
-                cp      (hl)                ; against the line
-                ret     nz
-                inc     hl
-                inc     de
-                ld      a,(de)
-                or      a                   ; 0 terminates the sequence
-                jr      nz,fo_app_lp
-                ret                         ; Z
-fo_app_seq:
-                db      'A','P','P',END_TOKEN,0
-fo_output:
-                call    fs_put
-                ld      a,2                 ; mode = OUTPUT
-                jr      fo_setmode
-fo_input:
-                inc     hl
-                ld      a,1                 ; mode = INPUT
-                jr      fo_setmode
-fo_random:
-                ld      a,4                 ; mode = RANDOM (no FOR clause)
-fo_setmode:
-                ld      (FCH_MODE),a        ; 1 INPUT / 2 OUTPUT / 3 APPEND / 4 RANDOM
+                call    fo_mode
                 call    fo_parse_as_chan    ; "AS [#]n" + ceiling + busy; A = E = the channel
                 push    de
                 ld      ix,p0_ms_open
@@ -185,10 +145,48 @@ fo_storemode:
                 ld      (hl),b              ; FCH_MODES[ch] = the mode
                 jp      fs_pop_exec
 
+; fo_mode -- the FOR clause at HL: FCH_MODE and A = 1 INPUT, 2 OUTPUT, 3 APPEND, 4 none (RANDOM); HL past it.
+; Every OPEN reads it, the file number and the statement's end before it looks whether the device can do the mode.
+fo_mode:
+                call    skip_spaces
+                cp      FOR_TOKEN
+                ld      b,4
+                jr      nz,fom_set
+                call    fs_chrgtr
+                ld      b,1
+                cp      INPUT_TOKEN
+                jr      z,fom_input
+                inc     b
+                cp      OUT_TOKEN           ; OUTPUT = OUT + PUT
+                jr      z,fom_output
+                ld      de,fo_app_seq       ; APPEND = "APP" + END (crunched)
+fom_app:
+                ld      a,(de)
+                cp      (hl)
+                jp      nz,fs_syntax
+                inc     hl
+                inc     de
+                ld      a,(de)
+                or      a                   ; 0 ends the sequence
+                jr      nz,fom_app
+                inc     b
+                jr      fom_set
+fom_output:
+                call    fs_put
+                jr      fom_set
+fom_input:
+                inc     hl
+fom_set:
+                ld      a,b
+                ld      (FCH_MODE),a
+                ret
+fo_app_seq:
+                db      'A','P','P',END_TOKEN,0
+
 ; --- OPEN "LPT:" / "CRT:" / "GRP:" : a character-device channel -------------------
 ; No FCB row: FCH_MODES[ch] = LPT_MODE / CRT_MODE / GRP_MODE. The FOR clause is
-; optional and means OUTPUT (measured on the CF-3300); `FOR INPUT` is refused
-; (Syntax error; 56 on GRP:); LEN= is refused by the terminator check.
+; optional and means OUTPUT (measured on the CF-3300); INPUT and APPEND are 56, Bad file name;
+; LEN= is refused by the terminator check.
 ; Entry: HL -> the char after the device prefix, inside the staged copy.
 fo_dev_lpt:
                 ld      a,LPT_MODE
@@ -196,18 +194,10 @@ fo_dev_lpt:
 fo_dev_crt:
                 ld      a,CRT_MODE
                 jr      fo_dev_open
-; fo_dev_grp -- OPEN "GRP:". Only one at a time: a second OPEN "GRP:" while one is
-; open is 52 (VG-8020). The SCREEN mode is checked at PRINT #, not here. Clears
+; fo_dev_grp -- OPEN "GRP:". The SCREEN mode is checked at PRINT #, not here. Clears
 ; GRP_HDR (power-on RAM is garbage; an armed header would bend the first glyph).
 fo_dev_grp:
-                push    hl
-                ld      hl,FCH_MODES
-                ld      bc,16
-                ld      a,GRP_MODE
-                cpir                        ; Z: a GRP: channel is already open
-                pop     hl
-                jp      z,fs_bfn
-                ld      a,b                 ; B = 0 after a cpir that ran out
+                xor     a
                 ld      (GRP_HDR),a
                 ld      a,GRP_MODE
 fo_dev_open:
@@ -220,15 +210,11 @@ fodv_fn:                                    ; skip the rest of the name to its q
                 cp      '"'
                 jr      nz,fodv_fn
                 ld      hl,(FN_RESUME)      ; resume in the program text
-                call    skip_spaces
-                cp      FOR_TOKEN
-                jr      nz,fodv_as          ; no FOR clause -> OUTPUT (measured)
-                call    fs_chrgtr
-                cp      OUT_TOKEN           ; OUTPUT = OUT + PUT
-                jr      nz,fodv_notout      ; INPUT: Syntax error; 56 on GRP:
-                call    fs_put
-fodv_as:
+                call    fo_mode
                 call    fo_as_term          ; DE = ch; only a terminator may follow
+                ld      a,(FCH_MODE)
+                rrca
+                jp      c,fs_badname        ; INPUT and APPEND
 ; fo_stamp_devtype -- shared tail of the device, cassette and disk arms:
 ; HL = the cursor, E = the channel; FCH_MODES[ch] := OO_DEVTYPE.
 fo_stamp_devtype:
@@ -248,46 +234,24 @@ fo_hdr_tail:
                 ld      ix,p0_fatprim_op
                 call    p0cb
                 jp      fs_pop_exec
-fodv_notout:                                ; FOR not followed by OUTPUT
-                ld      a,(OO_DEVTYPE)
-                cp      GRP_MODE
-                jp      z,fs_badname        ; GRP: is 56
-                jp      fs_syntax           ; LPT: / CRT: stay Syntax error
-
 ; --- OPEN "CAS:name" FOR INPUT|OUTPUT AS #n ---------------------------------------
 ; A cassette sequential channel (FCH_MODES = CAS_IN_MODE / CAS_OUT_MODE). The name
 ; is captured into CAS_WANT and honoured; APPEND and RANDOM are 56 on both
-; references, other junk after FOR is 2. The arguments are validated in full before
+; references. The arguments are validated in full before
 ; any tape I/O. Entry: HL past "CAS:" in the staged copy.
 fo_dev_cas:
                 call    fs_cascut           ; HL back in the program text
-                call    skip_spaces
-                cp      FOR_TOKEN
-                jr      nz,focas_nofor      ; CAS: needs FOR (no RANDOM cassette)
-                call    fs_chrgtr
-                cp      INPUT_TOKEN
-                jr      z,focas_in
-                cp      OUT_TOKEN
-                jr      z,focas_out
-                call    fo_is_app           ; APPEND is 56; other junk stays 2
-                jp      nz,fs_syntax
-                jr      fo_fail_bfname
-focas_nofor:
-                ; RANDOM (`AS #n`, no FOR) is 56; the AS clause is parsed first, so
-                ; a bad channel there answers before the 56 (order unmeasured)
-                call    fo_parse_as_chan    ; 2 unless `AS [#]n`
-fo_fail_bfname:
-                jp      fs_badname          ; Bad file name
-focas_in:
-                inc     hl
-                ld      a,CAS_IN_MODE
-                jr      focas_setmode
-focas_out:
-                call    fs_put
-                ld      a,CAS_OUT_MODE
-focas_setmode:
-                ld      (OO_DEVTYPE),a      ; the CAS mode, across the AS/#n parse
+                call    fo_mode
                 call    fo_as_term          ; DE = ch; only a terminator may follow
+                ld      a,(FCH_MODE)
+                cp      3
+                jp      nc,fs_badname       ; APPEND, RANDOM
+                dec     a
+                ld      a,CAS_IN_MODE
+                jr      z,focas_mode
+                ld      a,CAS_OUT_MODE
+focas_mode:
+                ld      (OO_DEVTYPE),a
                 push    de                  ; the channel
                 push    hl                  ; the cursor (the tape BIOS clobbers all)
                 ld      a,(OO_DEVTYPE)
