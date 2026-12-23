@@ -2671,6 +2671,8 @@ evidence/ctrlram_probe.py	b5d641b645b5				n/a
 evidence/ctrlram_run.out	b5d641b645b5				unknown	
 evidence/ctrlstop_probe.py	609b36bd9bc5				n/a	
 evidence/cursorblock_probe.py	8c743e782fd3				n/a	
+evidence/cursorcalls_probe.out		evidence/cursorcalls_probe.py		Philips_NMS_8250,(zerobas_CBIOS_MSX2_EU),Panasonic_FS-A1WX,(zerobas_CBIOS_MSX2+_JP)	stated	file
+evidence/cursorcalls_probe.py					n/a	
 evidence/cvitm_knives.py	fef3d6947d23				n/a	
 evidence/cvitm_probe.py	fef3d6947d23				n/a	
 evidence/cylw_edit.py	e5fb5f8832b0				n/a	

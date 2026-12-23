@@ -94,7 +94,9 @@ References: the Philips VG-8020's main BIOS, alone (row `N`) and with an NMS 120
 
 ## Differences from the reference
 
-None measured: every rule holds on zerobas.
+Every rule above holds on zerobas. On the MSX2 and MSX2+ builds, a CMASK of several bits or none in SCREEN 2 and 4 sets other pixels
+than on the NMS 8250 and FS-A1WX, in SCANR and SCANL too ([evidence/cursorcalls_probe.out](../../evidence/cursorcalls_probe.out)).
+MAPXYC and the cursor moves never make such a mask; a program can with STOREC.
 
 ## On later generations (MSX2, MSX2+)
 

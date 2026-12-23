@@ -1183,6 +1183,8 @@ scan_paint:
                 ld      l,c
                 ld      c,0
                 ret     nc              ; found beyond the run
+                bit     7,h             ; a negative length: SCANR from past the
+                ret     nz              ; right edge
         IF VDP = V9958
                 call    yae_check
                 jr      nz,scan_paint_one
@@ -1480,22 +1482,7 @@ scan_row:
 ; Output   : B - its colour; Z if that is the border colour
 ; Registers: AF, B
 scan_mc_get:
-                push    hl
-                ld      hl,(CLOC)
-                call    setrd
-                ex      (sp),hl
-                ex      (sp),hl
-                pop     hl
-                ld      a,(CMASK)
-                rla                     ; C: the left block
-                in      a,(VDP_DATA)
-                jr      nc,scan_mc_right
-                rrca
-                rrca
-                rrca
-                rrca
-scan_mc_right:
-                and     $0F
+                call    readc
                 ld      b,a
                 ld      a,(BRDATR)
                 cp      b
@@ -1504,38 +1491,13 @@ scan_mc_right:
 ; Sets the graphics cursor's block to ATRBYT, if it has another colour.
 ; Input    : B - its colour
 ; Output   : C - not 0 if set, else kept
-; Registers: AF, B
+; Registers: AF
 scan_mc_put:
                 ld      a,(ATRBYT)
                 cp      b
                 ret     z
-                push    hl
-                ld      hl,(CLOC)
-                call    setrd
-                ld      a,(CMASK)
-                ld      c,a             ; the block's bits
-                rla
-                ld      a,(ATRBYT)
-                jr      nc,scan_mc_bits
-                rlca
-                rlca
-                rlca
-                rlca
-scan_mc_bits:
-                ld      b,a             ; all of ATRBYT, as SETC
-                ld      a,c
-                cpl
-                ld      c,a
-                in      a,(VDP_DATA)
-                and     c
-                or      b
-                push    af
-                call    setwrt
-                pop     af
-                out     (VDP_DATA),a
                 ld      c,1
-                pop     hl
-                ret
+                jp      setc
 
 ;-------------------------------------
 ; $00C9 NVBXLN

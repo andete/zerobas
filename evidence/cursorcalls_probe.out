@@ -1,0 +1,14 @@
+# command: python3 evidence/cursorcalls_probe.py
+# 1134 cases a machine: how many end otherwise on ours (VRAM, cells, documented registers) + how many only leave other registers
+# machines: Philips_NMS_8250 (zerobas_CBIOS_MSX2_EU), Panasonic_FS-A1WX (zerobas_CBIOS_MSX2+_JP)
+READC      0:0+0/0+0   1:0+0/0+0   2:0+0/0+0   3:0+0/0+0   4:0+0/0+0   5:0+14/0+14 6:0+14/0+14 7:0+14/0+14 8:0+14/0+14
+SETC       0:0+2/0+2   1:0+1/0+1   2:0+1/0+1   3:0+0/0+0   4:0+0/0+0   5:0+0/0+0   6:0+0/0+0   7:0+0/0+0   8:0+0/0+0  
+NSETCX     0:0+0/0+0   1:0+0/0+0   2:7+7/7+7   3:0+0/0+0   4:9+5/9+5   5:0+0/0+0   6:0+0/0+0   7:0+0/0+0   8:0+0/0+0  
+SCANR      0:0+3/0+3   1:0+8/0+8   2:11+3/11+3 3:0+2/0+2   4:8+6/8+6   5:0+14/0+14 6:0+13/0+13 7:0+13/0+13 8:0+14/0+14
+SCANL      0:0+0/0+0   1:0+0/0+0   2:8+6/8+6   3:0+0/0+0   4:13+0/13+0 5:0+3/0+3   6:0+6/0+6   7:0+3/0+3   8:0+4/0+4  
+sub READC  0:0+0/0+0   1:0+0/0+0   2:0+0/0+0   3:0+0/0+0   4:0+0/0+0   5:0+14/0+14 6:0+14/0+14 7:0+14/0+14 8:0+14/0+14
+sub SETC   0:0+0/0+0   1:0+0/0+0   2:0+0/0+0   3:0+0/0+0   4:0+0/0+0   5:0+0/0+0   6:0+0/0+0   7:0+0/0+0   8:0+0/0+0  
+sub SCANR  0:0+6/0+6   1:0+5/0+5   2:0+4/0+4   3:0+5/0+5   4:0+2/0+2   5:0+14/0+14 6:0+12/0+12 7:0+12/0+12 8:0+14/0+14
+sub SCANL  0:0+0/0+0   1:0+0/0+0   2:0+0/0+0   3:0+0/0+0   4:0+0/0+0   5:0+4/0+4   6:0+8/0+8   7:0+6/0+6   8:0+2/0+2  
+of these, 112 in the main ROM's SCREEN 2 and 4 with a CMASK that is not one bit, which MAPXYC never makes
+112 results differ; the two references differ in 0

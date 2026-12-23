@@ -83,6 +83,11 @@ same bytes and return the same C, DE, HL and cells in all 58 cases of xsubscan3,
 ([evidence/AE_xsubscan3_msx2.out](../../../evidence/AE_xsubscan3_msx2.out); gated by `make msx2stage-acceptance`). In
 xsubscan and xsubscan2 A and F differ, and the number of busy-wait polls.
 
+**Unusual positions and pages** [M] ([evidence/cursorcalls_probe.out](../../../evidence/cursorcalls_probe.out), NMS 8250 and FS-A1WX): below SCREEN 5 the pixels are read and
+written as the sub-ROM's READC and SETC do it: on page ACPAGE, READC with the low 14 bits of CLOC and SETC with all 16, and any
+CMASK is taken as it is.
+A start past the right edge (SCREEN 5 to 8) with no border pixel after it gives a negative length in HL, and nothing is painted. C-BIOS gives the same in all of these cases.
+
 ## On the turbo R
 
 Measured 2026-11-23 (D-TRSPEC) on the FS-A1GT / FS-A1ST: every case gives the same bytes as on the FS-A1WSX, on both models [M] ([AE_trall/xsubscan.out](../../../evidence/AE_trall/xsubscan.out), [AE_trall/xsubscan2.out](../../../evidence/AE_trall/xsubscan2.out); overview: [turbor/remeasured.md](../../turbor/remeasured.md)).
