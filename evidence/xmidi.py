@@ -62,10 +62,22 @@ def facts(lines):
     return out
 
 
+def complete(lines):
+    """whether each hook that came is in its case's log. MIDI IN is fed in real time: on a busy host its bytes can fill the log first"""
+    letter = {"KEYI": "K", "MDIN": "I", "MDTM": "T", "TIMI": "V"}
+    return all(letter[n] in re.search(r"order (\w*)", ln)[1] for ln in lines if ln.startswith("[")
+               for n, c in re.findall(r"H\.(\w+) (\d+)", ln) if c != "0")
+
+
 def main():
     what = sys.argv[1]
     machine = "Panasonic_FS-A1GT" if what == "measure" else "zerobas_CBIOS_MSXTR_JP_DISK"
     got = run(machine)
+    for _again in range(3):
+        if complete(got):
+            break
+        print("  a log was full before every hook was in it: measured again")
+        got = run(machine)
     if what != "check":
         print(f"# command: python3 evidence/xmidi.py {what}\n# {machine}\n" + "\n".join(got))
         return 0
