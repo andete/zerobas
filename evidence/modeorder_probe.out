@@ -1,0 +1,16 @@
+# command: python3 evidence/modeorder_probe.py
+# (on) = the display is on while those bytes are written; the function key line is on
+Philips_VG_8020           INITXT: names > keyline > font
+National_CF-3300          INITXT: names > keyline > font
+zerobas_MSX1_EU           INITXT: names > keyline > font
+Philips_NMS_8250          INITXT: names > keyline > font
+zerobas_CBIOS_MSX2_EU     INITXT: names > keyline > font
+Panasonic_FS-A1WX         INITXT: names > keyline > font
+zerobas_CBIOS_MSX2+_JP    INITXT: names > keyline > font
+Philips_VG_8020           INIT32: colour > names > keyline > font > sprattr
+National_CF-3300          INIT32: colour > names > keyline > font > sprattr
+zerobas_MSX1_EU           INIT32: colour > names > keyline > font > sprattr
+Philips_NMS_8250          INIT32: sprattr > colour > names > keyline > font
+zerobas_CBIOS_MSX2_EU     INIT32: sprattr > colour > names > keyline > font
+Panasonic_FS-A1WX         INIT32: sprattr > colour > names > keyline > font
+zerobas_CBIOS_MSX2+_JP    INIT32: sprattr > colour > names > keyline > font

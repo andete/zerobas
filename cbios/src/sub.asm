@@ -2252,17 +2252,6 @@ initmode_end:
                 ret
 initmode_call:
                 call    leave_yjk
-                call    initmode_jump
-                ld      a,(SCRMOD)
-                cp      2
-                ret     nc
-                push    iy              ; the text modes: the function key
-                ld      iy,(EXPTBL-1)   ; line, FNKSB in the main ROM
-                ld      ix,$00C9
-                call    calslt
-                pop     iy
-                ret
-initmode_jump:
                 jp      (hl)
 
 ; SCREEN 10-12 is SCREEN 8 with bits set in R#25, so on an MSX2+ a mode call

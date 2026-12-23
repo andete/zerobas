@@ -164,6 +164,17 @@ HB-F900 and FS-A1WSX: [xfont.asm](../../probes/bios/spec/xfont.asm),
 [evidence/AE_xfont_msx1.out](../../evidence/AE_xfont_msx1.out), [evidence/AE_xfont_msx2.out](../../evidence/AE_xfont_msx2.out)).
 zerobas gives the same results in every case.
 
+The font goes in **after the names are cleared and the function-key line is drawn**, so it stays whole when a program lets the
+tables overlap [M]. In SCREEN 1 the sprite attributes come after it on the MSX1, and first of all on the MSX2 and up:
+
+| | SCREEN 0 | SCREEN 1 |
+|---|---|---|
+| MSX1 (VG-8020, CF-3300) | names, key line, font | colours, names, key line, font, sprite attributes |
+| MSX2 and up (NMS 8250, FS-A1WX, FS-A1GT) | names, key line, font | sprite attributes, colours, names, key line, font |
+
+The display stays off until all of it is written ([modeorder_probe.py](../../evidence/modeorder_probe.py),
+[fontorder_probe.py](../../evidence/fontorder_probe.py)).
+
 ## On later generations (MSX2, MSX2+)
 
 Measured 2026-11-23 on the HB-F900 and NMS 8250 (MSX2) and the FS-A1WSX (MSX2+): this page's probes through `probes/bios/biosl_run.py --row msx2all` -- [evidence/AE_m1on2/xinit.out](../../evidence/AE_m1on2/xinit.out), [evidence/AE_m1on2/xinit3.out](../../evidence/AE_m1on2/xinit3.out), [evidence/AE_m1on2/xinit4.out](../../evidence/AE_m1on2/xinit4.out), [evidence/AE_m1on2/b1text.out](../../evidence/AE_m1on2/b1text.out); triage: [evidence/m1on2-triage-vdp.md](../../evidence/m1on2-triage-vdp.md) (xinit3 and xinit4 were read after it, with an H.KEYI guard in the probe: see R-I-R0).

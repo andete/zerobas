@@ -419,10 +419,19 @@ initxt_width40:
                 ; Update VDP regs and VRAM.
                 call    chgclr
                 call    settxt
+                call    cls_screen0
+; INITXT and INIT32 after the names are cleared: the function key line when it
+; is on (FNKSB in the main ROM), and the font as the last step, so that it stays
+; whole where the tables overlap. The display is still off.
+init_text_font:
+                push    iy
+                ld      iy,(EXPTBL-1)
+                ld      ix,$00C9
+                call    calslt
+                pop     iy
         IF COMPILE_FONT != NO
                 call    init_font
         ENDIF
-                call    cls_screen0
                 jp      chgmod_finish
 
 ;--------------------------------
@@ -456,9 +465,6 @@ init32:
                 ld      hl,(T32ATR)
                 ld      (ATRBAS),hl
 
-        IF COMPILE_FONT != NO
-                call    init_font
-        ENDIF
 
                 ld      a,(LINL32)
                 ld      (LINLEN),a
@@ -469,7 +475,7 @@ init32:
                 call    clrspr_attr_spritemode1 ; MSX2: the other way round,
                 call    chgclr                  ; with FORCLR as it was
                 call    cls_screen1
-                jp      chgmod_finish
+                jr      init_text_font
 
 ;--------------------------------
 ; $0072 INIGRP

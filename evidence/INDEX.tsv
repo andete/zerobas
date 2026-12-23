@@ -3266,6 +3266,8 @@ evidence/fnspeed_probe.py	a6e03bb5dd83				n/a
 evidence/fnspeed_run.out	a6e03bb5dd83	evidence/fnspeed_probe.py		Philips_VG_8020	stated	file
 evidence/fnstrtemp_probe.py	03382cca8591				n/a	
 evidence/fnstrtemp_run.out	03382cca8591				unknown	
+evidence/fontorder_probe.out		evidence/fontorder_probe.py			stated	file
+evidence/fontorder_probe.py					n/a	
 evidence/foreignbasic_baku_run.out	04052f35fcdf	tools/install-foreign-machines.py	--disk-rom build/disk.rom		stated	file
 evidence/foreignbasic_binio_run.out	e2cc6c17eda4				unknown	
 evidence/foreignbasic_openkill_run.out	5e62a3340703				unknown	
@@ -3977,6 +3979,8 @@ evidence/mkirange_after.out	6de68e42a52e				unknown
 evidence/mkirange_run.out	6de68e42a52e				unknown	
 evidence/mksd_knives.py	7bf799c356ee				n/a	
 evidence/mksd_probe.py	7bf799c356ee				n/a	
+evidence/modeorder_probe.out		evidence/modeorder_probe.py			stated	file
+evidence/modeorder_probe.py					n/a	
 evidence/motorram_probe.py	7ffac57d2bcd				n/a	
 evidence/move_routine.py	01a3350ddb05				n/a	
 evidence/movescout.py	61b850fc03b2				n/a	
