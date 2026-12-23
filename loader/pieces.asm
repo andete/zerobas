@@ -24,6 +24,10 @@ sub_first:
 ; the stack from STKTOP, a cartridge's program, then the disk ROM's start-up line
 boot_run:
                 ld      sp,(STKTOP)
+                ld      hl,dir_line         ; no program line yet: an error names none
+                ld      (CURLINE),hl
+                ld      a,h
+                ld      (DIRECTF),a
                 call    brom_run
                 call    autoexec_run
 ; no line editor: a program that ends leaves its screen as it is
@@ -211,18 +215,44 @@ scs_mode_restore:
 scs_spr:
                 jp      gfx_spr_size_apply
 
-; --- MS-BASIC's fixed addresses that a disk ROM enters ---------------------------------
+; --- MS-BASIC's fixed addresses that a disk ROM or a game enters ------------------------
 at_406F:        jp      zb_error            ; ERROR
 at_409B:        jp      repl                ; READYR
 at_4173:        jp      boot_run            ; the line after BUF+9
 at_4253:        jp      ms_linker           ; LINKER
 at_4601:        jp      newstt_go           ; NEWSTT
 at_4666:        jp      zb_chrgtr           ; CHRGTR
+at_475A:        jp      usr_fcerr           ; Illegal function call
 at_4C64:        jp      zb_frmevl           ; FRMEVL
+at_4EF8:        ex      de,hl               ; a game returns to these four instructions
+                sub     c
+                cpl
+                ret
 at_542F:        jp      zb_frmqnt           ; FRMQNT
 at_67D0:        jp      zb_frestr           ; FRESTR
 at_6C1C:        jp      ms_clsall           ; the open files closed
+at_6CF3:        jp      lh_back             ; after the program of a BLOAD,R
 at_6EC9:        jp      ms_bload_ret        ; the word BLOAD's name parse returns to
 at_6F1D:        jp      msf_node            ; after H.POSD
+at_72D4:        push    bc                  ; a byte from the tape in A
+                push    de
+                push    hl
+                call    TAPIN
+                pop     hl
+                pop     de
+                pop     bc
+                jp      c,dpl_dio
+                ret
+at_72E9:        push    bc                  ; the start of a block on the tape
+                push    de
+                push    hl
+                call    TAPION
+                pop     hl
+                pop     de
+                pop     bc
+                jp      c,dpl_dio
+                ret
+at_73AC:        call    ms_linker           ; RUN
+                jp      run_prog_top
 at_7D2F:        dw      INITXT              ; the start-up screen
                 jp      init_ceil           ; $7D31: the version line

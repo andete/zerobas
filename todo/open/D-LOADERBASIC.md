@@ -221,5 +221,8 @@
       ✅ **THE SEVEN WORDS, 2026-12-23** ([`loaderbasic_rom.md`](../../evidence/loaderbasic_rom.md)): 15,727 B, 657 free. `TRON` and `STOP ON` are out.
         `VDP()=` has a direct path to the register write. The disk ROM's `FRMEVL`, `FRESTR` and `CHRGTR` addresses are in the ROM:
         without them `COPY` and `FILES "name"` gave error 9. Gate: 39 programs against the full BASIC.
-      ➡️ **NEXT**: run the collection's loaders on the small BASIC (the count was of words only), fix what fails, then another disk
-        ROM than ours. The result goes to Joost, who decides whether it is ready for C-BIOS. The prompt (step 2) is measured after that.
+      ✅ **THE COLLECTION RUN, 2026-12-23** ([`loaderbasic_rom.md`](../../evidence/loaderbasic_rom.md)): of 144 disks 55 run BASIC, and 43 of those do the same on the
+        small one. Of the 12 others 8 are MSX2 programs or restart on the CF-3300 too, 1 is saved as text, 2 miss `FRE` or `ON STOP
+        GOSUB`, and 1 entered `RUN` at `$73AC`: added, with five more addresses games enter. 15,798 B, 586 free.
+      ❓ **FOR JOOST**: `FRE` (77 B) and `ON STOP GOSUB` with `STOP ON` (about 185 B) in or not? They stop three disks, and both fit.
+      ➡️ **NEXT**: another disk ROM than ours. The result goes to Joost, who decides whether it is ready for C-BIOS. The prompt (step 2) is measured after that.

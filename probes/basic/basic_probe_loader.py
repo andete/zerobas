@@ -205,6 +205,17 @@ PROGS = {
         'GOTO 50',
         'PRINT ERR;ERL:RESUME NEXT',
     ],
+    'fixed': [                                  # MS-BASIC's addresses that games enter: RUN, a plain return, FCERR
+        E,
+        'IF PEEK(&HD000)=1 THEN 50',
+        'POKE &HD000,1:DEF USR=&H73AC:X=USR(0)',
+        'PRINT "NO RUN":GOTO 40',
+        'POKE &HD000,0:ON ERROR GOTO 90:PRINT "RUN AGAIN"',
+        'DEF USR=&H4EF8:X=USR(0):PRINT "BACK"',
+        'DEF USR=&H475A:X=USR(0)',
+        'GOTO 80',
+        'PRINT ERR;ERL:RESUME NEXT',
+    ],
     'noerr': [
         E,
         'FOR I=1 TO 2',
@@ -221,6 +232,10 @@ ONLY_SMALL = {                                  # what the small BASIC says to a
 
 
 TYPED = {"inputd": 'after time 7 {type "Q"}; after time 8 {type "XYZ"}'}
+
+
+# a program saved as text: no tokeniser, and no line to name
+ONLY_SMALL_DISK = {"text": ["ZB Disk BASIC 1.0", "Error 2", "color  auto   goto   list   run"]}
 
 
 def bas(*lines):
@@ -258,6 +273,7 @@ DISKS = {
                                     'BLOAD "B3.BIN":PRINT PEEK(&HA000);PEEK(&HA8FF);PEEK(&HB6FF)', "GOTO 40"),
                 "BIG.BIN": binary(0xA000, bytes((i * 7 + (i >> 8)) & 255 for i in range(0x1700)))},
     "call": {"AUTOEXEC.BAS": bas(E, "ON ERROR GOTO 60", "CALL SYSTEM", "CALL XYZ", "GOTO 50", "PRINT ERR;ERL:RESUME NEXT")},
+    "text": {"AUTOEXEC.BAS": b'10 PRINT "T"\r\n20 GOTO 20\r\n\x1a'},
     "list": {"AUTOEXEC.BAS": bas("CLEAR 200,&HCFFF:" + E,
                                  "FOR I=1 TO 2:READ F$:BLOAD F$,R:PRINT F$;PEEK(&HD100):NEXT", "GOTO 30",
                                  "DATA M.BIN,N.BIN"),
@@ -351,7 +367,7 @@ def main() -> int:
         for n, files in DISKS.items():
             if only and n not in only:
                 continue
-            for m in ("SMALLD", "FULLD"):
+            for m in ("SMALLD",) if n in ONLY_SMALL_DISK else ("SMALLD", "FULLD"):
                 d = os.path.join(tmp, f"{n}_{m}")
                 os.makedirs(d)
                 for f, data in files.items():
@@ -367,7 +383,7 @@ def main() -> int:
         if not m.startswith("SMALL"):
             continue
         got = job.result()
-        want = ONLY_SMALL[n][1] if n in ONLY_SMALL else alike(jobs[kind, n, m.replace("SMALL", "FULL")].result())
+        want = ONLY_SMALL[n][1] if n in ONLY_SMALL else ONLY_SMALL_DISK[n] if n in ONLY_SMALL_DISK else alike(jobs[kind, n, m.replace("SMALL", "FULL")].result())
         same = got == want and bool(got) and not got[0].startswith("<NO")
         bad += not same
         print(f"{kind} {n:7} {'SAME' if same else 'DIFFERS'} {got if same else ''}")

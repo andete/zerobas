@@ -25,7 +25,8 @@ full BASIC. Until now its size was computed from routine lengths; this is an ass
 | first ROM that ran, no disk | 15,931 |
 | with the fixed addresses for a disk ROM | 15,265 |
 | after the rewrites of the same day | 15,074 |
-| now, with seven more words | 15,727 |
+| with seven more words | 15,727 |
+| now, with the addresses games enter | 15,798 |
 | room at $4000 | 16,384 |
 
 The computed figure missed 778 B: start-up code, joints and the sprite size of `SCREEN`. The hand-written pieces and the direct calls
@@ -77,7 +78,29 @@ bytes; 657 are free. `TRON` and `STOP ON` are out: `TROFF` and `ON STOP` are not
   statements share it brought in 4,700 bytes of them.
 - `COPY` and `FILES "name"` gave error 9 at first: the disk ROM reads the name with BASIC's `FRMEVL` ($4C64) and `FRESTR` ($67D0), and the
   small ROM had other code there. Both are fixed addresses now, and so is `CHRGTR` ($4666).
-- `make loader-acceptance` has 39 programs, eight of them for these words, each against the full BASIC.
+- `make loader-acceptance` had 39 programs then, eight of them for these words, each against the full BASIC.
+
+## The disk collection run on it
+
+144 disks, each started on the full BASIC with drive and looked at after 20 and 45 seconds; 55 run lines of BASIC, and those ran
+on the small BASIC too.
+
+| | disks |
+|---|---|
+| the same screen, or the same line with a moving screen | 29 |
+| the same error at the same line | 14 |
+| different | 12 |
+
+The 12:
+
+- 1 wanted `RUN` at MS-BASIC's fixed address `$73AC`, from its boot sector. That address was missing. It is there now, with the other
+  ones games are known to enter: `$475A`, `$4EF8`, `$6CF3`, `$72D4` and `$72E9`. The program now starts, and stops at `FRE`.
+- 2 stop at a word that is left out: `FRE` (1) and `ON STOP GOSUB` (1). With `FRE` let in, the first one runs on to line 170, the last line the full BASIC
+  reaches.
+- 1 is saved as text. The small BASIC cannot read that, and named a wrong line in the error; now it names none.
+- 8 are not a fault of the small BASIC: they use MSX2 BIOS entries or video ports, or restart on the CF-3300 as well.
+
+`FRE` costs 77 bytes and `ON STOP GOSUB` with `STOP ON` about 185; 586 are free. The gate has 41 programs.
 
 ## What else would fit
 
