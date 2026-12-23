@@ -3481,8 +3481,8 @@ evidence/instr128_after.out	013906dff3b6				unknown
 evidence/instr128_before.out	013906dff3b6				unknown	
 evidence/instr128_knife.py	013906dff3b6				n/a	
 evidence/instr128_probe.py	013906dff3b6				n/a	
-evidence/instrspeed_probe.py					n/a	
-evidence/instrspeed_run.out		evidence/instrspeed_probe.py		Philips_VG_8020	stated	file
+evidence/instrspeed_probe.py	68ebae7a928e				n/a	
+evidence/instrspeed_run.out	68ebae7a928e	evidence/instrspeed_probe.py		Philips_VG_8020	stated	file
 evidence/instrtm_knives.py	8869b828bc38				n/a	
 evidence/instrtm_probe.py	8869b828bc38				n/a	
 evidence/interpspeed_nocache.out	dee4291a314b				unknown	

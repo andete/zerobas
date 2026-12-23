@@ -198,4 +198,9 @@
         `CPIR` find the first character. Ticks for 300 rounds, VG-8020 / before / now: one letter in 11 characters 65/65/50, the last of
         201 characters 168/276/76, not there 58/67/47. The worst case, `"AB"` behind 200 times `A`, is 222/321/239, still 8 % behind
         ([`instrspeed_run.out`](../../evidence/instrspeed_run.out), the final build). 4,000 random searches agree with Python's (`tests/test_str_fn.py`).
+      ✅ **`GOSUB` and `NEXT I%`, built 2026-12-23** ([`basic/program.asm`](../../basic/program.asm)): `GOSUB` moved the machine stack to make room for its
+        frame, and the jump after it threw that stack away. Now the frame is pushed where the new stack starts; an event trap does the
+        same. `NEXT I%` and `READ` read the variable's name once instead of twice. Ticks, VG-8020 / before / now: `NEXT I%` 82/91/79,
+        nested loops 80/84/75, `GOSUB` 29/33/28, `ON GOSUB` 34/32/28 ([`flowspeed_run.out`](../../evidence/flowspeed_run.out)). `READ` with `RESTORE`, 89/103/101, is the
+        one row of program flow still behind.
       ➡️ **NEXT**: Joost's word on that list, or on where the disk collection is, so that the set can be counted instead of assumed.

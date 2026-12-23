@@ -435,11 +435,10 @@ autoexec_run:
 ; down by `size` and the frame takes the space it vacated.
 ;
 ; The block is small (§9.3): frames are pushed at a statement boundary, where the
-; expression evaluator has unwound, so it is the handler's own chain (gosub_push's
-; `push bc` / `push hl`, a return address or two), about ten bytes.
+; expression evaluator has unwound, so it is the handler's own chain (a pushed word
+; or two, a return address or two), about ten bytes.
 ;
 ; ctl_alloc jumps here rather than calling: a `call` would push a return address onto
-; the block being relocated.
 ; the block being relocated.
 ctl_reloc:
                 add     hl,de               ; HL = the old frontier
@@ -456,14 +455,12 @@ ctl_reloc:
                 jr      c,ctr_done          ; SP above the frontier: nothing between them to move
                 ; No empty-block test: `ldir` with BC=0 would copy 65536 bytes, but the block is at
                 ; least two bytes (ctl_alloc's caller's return address is below the frontier).
-                ; below the frontier).
                 or      a
                 sbc     hl,de               ; HL = SP - size = where the block goes
                 di                          ; SP first: an interrupt must not push into the block
                 ; The bare `ei` below is correct: every ctl_alloc caller runs with interrupts on
-                ; (statement-level pushes, the trap record via es_trap; the ISR only sets
+                ; (statement-level pushes; the ISR only sets
                 ; TRAPPEND). The block between SP and the old frontier moves whole.
-                ; addresses with it.
                 ; z80flow: ld-sp same
                 ld      sp,hl
                 ; SAVSTK points into the block, so it moves with it (§3 hazard 3). It is a saved

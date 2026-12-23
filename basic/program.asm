@@ -324,6 +324,7 @@ go_same:
                 jr      c,rp_same
                 jr      nz,rp_exec
                 ld      hl,(CURLINE)
+go_top:                                     ; HL = CURLINE, SP = SAVSTK
                 ld      a,(hl)
                 inc     hl
                 or      (hl)                ; the link: 0 = the program's end
@@ -929,54 +930,47 @@ exa_off:
 ; interrupt-trap dispatcher's GOSUB-into-handler branch
 ; (docs/spec-basic-interrupt-traps.md §2.1/§10.1).
 ;   IN:  HL = resume token pointer; CURLINE = the line to resume in.
-;   OUT: CF clear = pushed, GSP advanced by GOSUB_FRAME.  CF set = stack full (nothing
-;        pushed).
-;        Preserves BC (the target line number). Clobbers A, DE, HL.
+;   OUT: CF set = stack full, nothing done. CF clear = pushed, and the machine stack starts
+;        anew under the frame with the loop's return (SAVSTK) as its one word: what the
+;        caller had pushed is gone, as go_same would drop it at the next statement.
+;        Preserves BC (GOSUB's operand, the trap's index). Clobbers A, DE, HL, IX.
+; GSP and FSP both become the frame's base. FSP is the FOR run's floor, so every FOR
+; frame opened before this GOSUB is now below it and invisible to a NEXT inside the
+; subroutine (`NEXT without FOR`, as on both references; docs/control-stack.md §3).
 gosub_push:
-                push    bc                  ; guard the caller's target line number
-                push    hl                  ; save resume ptr
-                ld      hl,GOSUB_FRAME
-                call    ctl_alloc           ; the one check: "collided with the
-                jr      c,gp_full           ; variable area"
-                ex      de,hl               ; DE = the frame base = the write cursor
-                ld      hl,(CURLINE)
-                call    ctl_put             ; [0..1] the line to resume in
-                pop     hl                  ; HL = resume ptr
-                call    ctl_put             ; [2..3] where in it
-                ld      hl,(FSP)
-                call    ctl_put             ; [4..5] prevFSP
-                ld      a,(GSP)             ; HL = FSP still (ctl_put keeps HL), DE = [6]
-                sub     l                   ; low (GSP - FSP): 0, or 3 under a trap record
-                ld      (de),a              ; [6] gdelta -- the frame chain
-                ; GSP and FSP both become the frame's base. FSP is the FOR run's
-                ; floor, so every FOR frame opened before this GOSUB is now below
-                ; it and invisible to a NEXT inside the subroutine (`NEXT without
-                ; FOR`, as on both references; docs/control-stack.md §3).
+                push    hl
+                ld      hl,(STREND)
+                ld      de,GOSUB_FRAME + CTL_FRAME_MARGIN
+                add     hl,de               ; no wrap: see ctl_alloc
+                ex      de,hl
                 ld      hl,(CSP)
-                ld      (GSP),hl
-                ld      (FSP),hl
-                pop     bc                  ; restore target line number
-                or      a                   ; CF = 0 -> success
-                ret
-gp_full:
-                pop     hl                  ; discard resume ptr
-                pop     bc                  ; restore BC (the caller's)
-                ret                         ; CF = 1 still: ctl_alloc's (pops keep flags)
-; ctl_put / ctl_get: store/load HL at (DE), DE += 2.
-    IF BASICINT_PINS
-                                            ; (ctl_put lives in basic/fat.asm in the
-                                            ; shipping build)
-    ELSE
-ctl_put:
-                ld      a,l
-                ld      (de),a
-                inc     de
-                ld      a,h
-                ld      (de),a
-                inc     de
-                ret
-    ENDIF
-; (ctl_get lives in basic/expr.asm)
+                rst     $20
+                pop     de                  ; DE = the resume pointer
+                ret     c                   ; collided with the variable area
+                ld      hl,FSP
+                ld      a,(GSP)
+                sub     (hl)                ; low (GSP - FSP): 0, or 3 under a trap record
+                pop     ix                  ; the way back
+                ld      sp,(SAVSTK)
+                pop     hl                  ; the loop's return
+                ; z80flow: ld-sp -2
+                ld      sp,(CSP)            ; safe for an interrupt, as in go_same
+                push    af
+                inc     sp                  ; [6] gdelta -- the frame chain
+                push    hl
+                ld      hl,(FSP)
+                ex      (sp),hl             ; [4..5] prevFSP
+                push    de                  ; [2..3] where in the line to resume
+                push    hl
+                ld      hl,(CURLINE)
+                ex      (sp),hl             ; [0..1] the line
+                ld      (CSP),sp
+                ld      (GSP),sp
+                ld      (FSP),sp
+                push    hl
+                ld      (SAVSTK),sp
+                or      a
+                jp      (ix)
 ; gosub_stk_over: shared control-stack-overflow tail (ex_gosub, the traps, DEF FN, the pool).
 gosub_stk_over:
                 ; The VG-8020 empties its stack on this overflow, so the pool goes
@@ -1009,13 +1003,17 @@ ex_gosub_at:                                ; ON ... GOSUB enters here: HL on th
                 ; The resume point is the end of the statement, not the byte after
                 ; the line number: `GOSUB 100 ZZ` is accepted on both references
                 ; and the ZZ never runs.
+                inc     hl
+                inc     hl
+                inc     hl                  ; past the operand
                 call    skip_stmt_tail      ; HL -> ':' or EOL; BC kept
                 call    gosub_push          ; push frame; BC kept; CF set = full
                 jr      c,gosub_stk_over
                 ld      h,b
                 ld      l,c
                 call    jump_line
-                jp      go_line
+                ld      (CURLINE),hl
+                jp      go_top              ; the stack is new already
 
 ; --- ex_return: RETURN -------------------------------------------------------
 ; Pop the top GOSUB frame and resume at its saved (CURLINE, resume-ptr) via the
@@ -1178,7 +1176,6 @@ nx_comma:
 nx_item:
                 call    is_letter
                 jp      nc,stmt_error
-                call    var_str_type
                 call    tgt_parse           ; BC = the name, (TGT_ADDR) = an element or 0
                 ld      de,(TGT_ADDR)
                 ld      a,d
@@ -1330,9 +1327,7 @@ err_stack       equ     err_mem             ; shares sl_oom's "out of memory" te
 ex_read:
                 inc     hl                  ; past the READ token
 exr_lp:
-                call    rl_vst              ; READ needs a variable, then
-                                            ; var_str_type: A = 1 iff the name carries a '$' (or its
-                                            ; DEFtbl default is a string)
+                call    req_letter          ; READ needs a variable
                 call    tgt_parse      ; BC = key, HL past the whole
                                             ; reference, (TGT_ADDR) = element address or
                                             ; 0; (VARTYPE) = the resolved type.

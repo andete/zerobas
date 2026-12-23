@@ -2,8 +2,8 @@
 ; SPDX-License-Identifier: BSD-2-Clause
 
 ; fat.asm -- main page 1 code: ex_for (the FOR statement), cont_record (the CONT
-; resume point), ctl_put, and fatprim_op (the call into the sub-ROM's FAT-primitive
-; tenant). cont_record and ctl_put are assembled here only when the fixed-address pins
+; resume point), and fatprim_op (the call into the sub-ROM's FAT-primitive
+; tenant). cont_record is assembled here only when the fixed-address pins
 ; are in force (BASICINT_PINS); program.asm holds the other copies.
 ;
 ; The FAT12 engine is no longer assembled here: its bodies are the shared files
@@ -145,7 +145,7 @@ fsl_int:
                 jr      fsl_sign
 
     IF BASICINT_PINS
-; cont_record and ctl_put sit here, at the hole before the $6CF3 pin, so
+; cont_record sits here, at the hole before the $6CF3 pin, so
 ; the `jr`s that span the hole keep their reach. program.asm holds the copies
 ; assembled when the pins are off.
 ; Evidence: tools/pin_plan.py.
@@ -158,14 +158,6 @@ cont_record:
                 ld      (CONTLINE),hl       ; line to resume in (link-field addr)
                 inc     a                   ; A is still 0 -> 1
                 ld      (CONTVALID),a       ; a CONT resume point is now live
-                ret
-ctl_put:
-                ld      a,l
-                ld      (de),a
-                inc     de
-                ld      a,h
-                ld      (de),a
-                inc     de
                 ret
     ENDIF
 

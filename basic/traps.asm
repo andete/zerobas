@@ -112,8 +112,7 @@ est_go:
                 push    bc
                 push    de
                 push    hl
-                call    check_traps         ; CF=1 -> fired, CURLINE = the handler
-                jp      c,go_fresh          ; what is pushed here goes with the statement's stack
+                call    check_traps         ; if one fires, what is pushed here goes with the statement's stack
                 pop     hl
                 pop     de
                 pop     bc
@@ -208,10 +207,10 @@ ctf_next:
 
 ; check_traps: fire the highest-priority armed+pending trap, if any.
 ;   IN:  HL = the statement pointer about to run (the RETURN resume point).
-;   OUT: CF=1 -> fired: a GOSUB frame was pushed, the entry is SERVICING, a
-;                service record is on the control pool, and CURLINE points at the
-;                handler line's LINK (go_fresh then runs it fresh). HL consumed.
-;        CF=0 -> nothing fired; HL/CURLINE unchanged, TRAPPEND cleared.
+;   OUT: does not return if one fired: a GOSUB frame was pushed, the entry is
+;        SERVICING, a service record is on the control pool, and the run loop goes
+;        on at the handler's line. Returns if nothing fired: HL/CURLINE unchanged,
+;        TRAPPEND cleared.
 ;   Called from es_trap only when TRAPPEND!=0. Clobbers A, BC, DE.
 check_traps:
                 push    hl                  ; [S] = resume stmt ptr
@@ -219,47 +218,45 @@ check_traps:
                 jr      nc,ct_none
                 ; No separate depth guard: the service record comes out of the
                 ; control pool, so "too many nested in-service traps" is the same
-                ; overflow as any other and ctl_alloc below decides it.
+                ; overflow as any other and gosub_push decides it.
                 ; --- fire: HL=&state, C=idx, DE=handler ---
                 ld      (hl),ZTS_SERVICING  ; the event taken, the handler running (03)
                 pop     hl                  ; HL = resume ptr
-                push    de                  ; save handler link across gosub_push
-                call    gosub_push          ; push [CURLINE][resume=HL]; BC(idx) kept; CF=full
-                jp      c,gosub_stk_over    ; ERR 7; the handler link stays pushed --
-                                            ; raise_error re-bases SP (as ex_for's ef_over)
+                call    gosub_push          ; push [CURLINE][resume=HL]; C (idx) kept; CF=full
+                jp      c,gosub_stk_over    ; ERR 7
                 ; The service record is pushed after the GOSUB frame, so it lands at
                 ; a lower address (newer than the frame) and is freed by the one
                 ; `CSP := GSP + GOSUB_FRAME` store in ret_frame. It sits
                 ; immediately below its own frame, so "is this RETURN the trap's
-                ; own?" is the pointer identity TSP + TRAP_FRAME == GSP.
-                push    bc                  ; guard the trap index
-                ld      hl,TRAP_FRAME
-                call    ctl_alloc
-                pop     bc
-                jp      c,gosub_stk_over    ; pool full -> ERR 7 (one arm, not two)
-                ld      de,(TSP)            ; HL = the record's base = CSP (ctl_alloc's out)
-                push    hl
-                ld      (hl),e
-                inc     hl
-                ld      (hl),d              ; [0..1] prevTSP -- the record chain
-                inc     hl
-                ld      (hl),c              ; [2] the trap index
-                pop     hl                  ; HL = the base again = the new TSP
-                ld      (TSP),hl
+                ; own?" is the pointer identity TSP + TRAP_FRAME == GSP. Its three
+                ; bytes come out of the margin gosub_push has just tested.
+                pop     de                  ; the loop's return, gosub_push's one word
+                ld      a,c
+                push    af
+                inc     sp                  ; [2] the trap index
+                ld      hl,(TSP)
+                push    hl                  ; [0..1] prevTSP -- the record chain
+                ld      (TSP),sp
+                ld      (CSP),sp
                 ; FSP moves with it: it is the FOR run's floor, and leaving it at the
                 ; GOSUB frame's base would put this 3-byte record inside the run,
                 ; where the next NEXT would read it as a FOR frame.
-                ld      (FSP),hl
+                ld      (FSP),sp
+                push    de
+                ld      (SAVSTK),sp
                 ld      hl,TRAPSVC
                 inc     (hl)
-                pop     hl                  ; HL = handler link
-                ld      (CURLINE),hl        ; branch: go_fresh runs the handler line fresh
-                scf                         ; (leave TRAPPEND set: a 2nd pending trap
-                ret                         ;  fires next boundary; ct_none clears it)
+                call    ztrap_entry         ; (A is the index still)
+                inc     hl
+                ld      e,(hl)
+                inc     hl
+                ld      d,(hl)              ; DE = the handler's line. TRAPPEND stays set: a 2nd
+                ex      de,hl               ; pending trap fires at the next boundary; ct_none
+                jp      go_line             ; clears it
 ct_none:
                 pop     hl                  ; restore resume ptr (unchanged)
                 xor     a
-                ld      (TRAPPEND),a        ; nothing firable -> drop the gate (CF=0)
+                ld      (TRAPPEND),a        ; nothing firable -> drop the gate
                 ret
 
 ; trap_return_check: on RETURN, re-enable the trap whose service record sits just

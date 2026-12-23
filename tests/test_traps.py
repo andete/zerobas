@@ -146,12 +146,19 @@ def t_check_traps_fire(fails):
     seeded_fsp = POOL_TOP - m.addr("FOR_FRAME")
     m.poke_w(m.addr("FSP"), seeded_fsp)
 
-    r = m.call("check_traps", hl=STMT)
-    fails = check(fails, "check_traps fired (CF=1)", carry(r), True)
+    # A trap that fires does not return: the stack starts anew under the frames, with the run
+    # loop's return, found through SAVSTK, as its one word. Here that is call()'s own return.
+    m.poke_w(m.addr("SAVSTK"), 0xF380 - 2)
+    gone = []
+    m.trap("go_line", lambda mm: gone.append((mm.cpu.hl, mm.cpu.sp)))
+    m.call("check_traps", hl=STMT)
+    fails = check(fails, "check_traps went to the handler's line", [g[0] for g in gone], [HANDLER])
+    fails = check(fails, "the stack is the loop's return, under both frames", gone[0][1],
+                  POOL_TOP - m.addr("GOSUB_FRAME") - m.addr("TRAP_FRAME") - 2)
+    fails = check(fails, "SAVSTK names it", m.peek(m.addr("SAVSTK"), 2), gone[0][1].to_bytes(2, "little"))
     fails = check(fails, "STOP now SERVICING", m.peek(e)[0] & 3, ZTS_SERVICING)
     fails = check(fails, "STOP PENDING cleared", m.peek(e)[0] & ZTS_PENDING, 0)
     fails = check(fails, "TRAPSVC bumped to 1", m.peek(m.addr("TRAPSVC"))[0], 1)
-    fails = check(fails, "CURLINE = handler", m.peek(m.addr("CURLINE"), 2), bytes([HANDLER & 0xFF, HANDLER >> 8]))
     # GSP advanced by one frame; the record's gsp == that new GSP.
     # Frame widths are read from the symbols, not restated: a test that restates a
     # constant rots into agreement with whatever it was last edited to match.

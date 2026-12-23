@@ -61,7 +61,7 @@ Offsets run from the frame's base, the lowest address. Words are little-endian.
 | 4 | `prevFSP`: the `FOR` floor before this frame |
 | 6 | `gdelta`: 0, or 3 when a trap service record sits between the previous `GOSUB` frame and its `FOR` floor |
 
-The previous `GOSUB` frame is `prevFSP + gdelta`. Pushing sets `GSP` and `FSP` to the new base.
+The previous `GOSUB` frame is `prevFSP + gdelta`. Pushing sets `GSP` and `FSP` to the new base. `gosub_push` starts the machine stack anew at the frontier, so the frame is seven bytes of ordinary `push`, with the run loop's return address below it; whatever `GOSUB` had on the stack is dropped, as every jump drops it.
 
 **`FOR` frame, 25 bytes** (`FOR_FRAME`), pushed by `ex_for`:
 
@@ -88,7 +88,7 @@ A dispatch pushes the `GOSUB` frame, then the record directly below it, and sets
 
 **A nested `DEF FN` call** takes nothing from the pool. It saves the running call's parameter block on the machine stack, as `[the next saved block:2][size:2][the block]`, and `FNSP` (the published `PRMSTK`, "the previous definition block on the stack") heads the chain, so the string collector finds the strings in it. An error clears `FNSP`; the blocks go with the stack.
 
-`ctl_alloc` (HL = size; CF clear and HL = base on success, CF set when full) lowers `CSP` and, through `ctl_reloc` in [basic/cload.asm](../basic/cload.asm), moves the live part of the machine stack, `[SP, old CSP)`, down by the frame's size, adjusting `SAVSTK`, so that no return address stays above the new frame. The run loop re-bases `SP` on `CSP` at every line, which also reclaims stack left behind by frames that were popped.
+`FOR` takes its frame with `ctl_alloc`, which keeps the machine stack: `ctl_alloc` (HL = size; CF clear and HL = base on success, CF set when full) lowers `CSP` and, through `ctl_reloc` in [basic/cload.asm](../basic/cload.asm), moves the live part of the machine stack, `[SP, old CSP)`, down by the frame's size, adjusting `SAVSTK`, so that no return address stays above the new frame. The run loop re-bases `SP` on `CSP` at every line, which also reclaims stack left behind by frames that were popped.
 
 ## 3. How `NEXT`, `RETURN` and `RESUME` search the frames
 

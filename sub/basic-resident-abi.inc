@@ -47,8 +47,8 @@ p0_bp_ret equ 069E9H   ; main's bp_ret
 p0_skip_spaces equ 0426BH   ; main's skip_spaces
 p0_exec_stmt equ 04177H   ; main's exec_stmt
 p0_gb_illegal equ 044A9H   ; main's gb_illegal
-p0_eval_addr equ 0650BH   ; main's eval_addr
-p0_ztrap_entry equ 05B7EH   ; main's ztrap_entry
+p0_eval_addr equ 06504H   ; main's eval_addr
+p0_ztrap_entry equ 05B7BH   ; main's ztrap_entry
 p0_skip_comma equ 04144H   ; main's skip_comma
 p0_ex_key_stmt equ 07165H   ; main's ex_key_stmt
 p0_stmt_error equ 04282H   ; main's stmt_error
@@ -82,7 +82,7 @@ p0_fch_modes_ptr equ 04C06H   ; main's fch_modes_ptr
 p0_fch_ctx_addr equ 06F08H   ; main's fch_ctx_addr
 p0_fch_do_close_ch equ 06F87H   ; main's fch_do_close_ch
 p0_fch_close_all equ 06FC8H   ; main's fch_close_all
-p0_fatprim_op equ 06337H   ; main's fatprim_op
+p0_fatprim_op equ 06330H   ; main's fatprim_op
 p0_cas_capture_cut equ 03EBEH   ; main's cas_capture_cut
 p0_cas_open_match equ 0675CH   ; main's cas_open_match
 p0_cas_bufp_set equ 0676BH   ; main's cas_bufp_set
@@ -92,7 +92,7 @@ p0_cas_ascii_drive equ 067DAH   ; main's cas_ascii_drive
 p0_ms_load_open equ 06D7CH   ; main's ms_load_open
 p0_ms_close0 equ 051B2H   ; main's ms_close0
 p0_ms_save_open equ 06D8AH   ; main's ms_save_open
-p0_ms_save_tok equ 05D36H   ; main's ms_save_tok
+p0_ms_save_tok equ 05D34H   ; main's ms_save_tok
 p0_ms_bsave equ 051C6H   ; main's ms_bsave
 p0_ms_fname equ 06CB6H   ; main's ms_fname
 p0_ms_fname_merg equ 06CAEH   ; main's ms_fname_merg
