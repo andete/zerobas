@@ -372,7 +372,7 @@ tr_set:
                 jp      ex_sep              ; past the TRON/TROFF token, then exec_stmt
 
 ; --- trace_line: emit `[<lineno>]` for the line about to run ----------------
-; Called from run_program's fresh-line entry (program.asm rp_lp) only, so a
+; Called from run_program's fresh-line entry (program.asm go_stmt) only, so a
 ; mid-line resume and a direct line never reach it.
 ;
 ; Format (measured, spec §3.4): '[' + the line number in decimal, no padding, + ']',

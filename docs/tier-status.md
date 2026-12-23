@@ -538,12 +538,12 @@ A keyword's LEVEL is its highest UNBROKEN run of proven rungs from T1: `T1✓ T2
 | — | TIER 1 | 🤖 | Joost 2026-11-23: "we cannot assume that e.g. msx1 bios calls behave exactly the same on an msx2"; | T-C27984 |
 | — | TIER 1 | 🤖 | Joost 2026-11-23: "if we're finished with the msx2 and msx2+ specs we could also spec the turbor | T-02F673 |
 | — | TIER 1 | 🤖 | Joost 2026-11-23, third of "3, 2, 1". | T-7D6D22 |
-| — | TIER 1 | ⛔ | speed of ordinary programs (the charter), found while timing the program flow rewrite (filed 2026-12-23). | T-3113B1 |
+| — | TIER 1 | 🤖 | speed of ordinary programs (the charter), found while timing the program flow rewrite (filed 2026-12-23). | T-3113B1 |
 | — | TIER 2 | 🔭 | the gate system is rigorous but holds the work back (a scoped gate ~40 min, FULL | T-1D295B |
 | — | TIER 2 | 🔭 | room work is ~14% of all commits since 2026-08 (468 of 3406 subjects), much of it | T-76F4C7 |
 | — | TIER 2 | 🔭 | no misbehaviour measured, but the cell is the host's, not ours. | T-B33352 |
 | — | TIER 2 | 🤖 | after the first D-CBIOSMSX2FIX fixes. | T-95685B |
-| — | TIER 2 | ⛔ | no code changes; what it finds goes to Joost before anything is built. | T-FEB89E |
+| — | TIER 2 | 🤖 | no code changes; what it finds goes to Joost before anything is built. | T-FEB89E |
 | — | TIER 3 | 🔭 | a simplification on zerobas-dos's side; it would also put the handler on CI's path. | T-952EBB |
 | — | TIER 4 | 🤖 | seen only through PEEK and VARPTR; found 2026-12-22 with D-CARTCLAIM. | T-AC3922 |
 | — | TIER 4 | 🤖 | RAM usage: this item is the measurement the RAM rung is | T-B1FFA5 |

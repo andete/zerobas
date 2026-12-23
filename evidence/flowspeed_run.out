@@ -1,0 +1,19 @@
+# command: python3 evidence/flowspeed_probe.py
+# ticks; 'before' is commit b78350f2a, 'now' the program flow rewrite
+row	VG-8020	before	now
+FOR/NEXT	50	46	44
+FOR/NEXT I	77	55	55
+NEXT I%	82	93	91
+nested	80	85	84
+4 lines	63	67	62
+GOTO	111	91	88
+GOTO far	96	104	100
+GOSUB	29	39	35
+GOSUB far	22	48	45
+ON GOTO	90	71	68
+ON GOSUB	34	37	34
+IF false	79	67	65
+IF ELSE	89	78	76
+colons	64	51	50
+READ	89	122	122
+trap on	39	43	39

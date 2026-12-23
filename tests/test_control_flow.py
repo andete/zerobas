@@ -193,7 +193,9 @@ def test_stop_cont(m, fails):
     ])
     m.call("run_prog")
     fails = check(fails, "after STOP (line 30 not run)", var(m, "A"), 1)
-    # CONT resumes at the statement after STOP -> runs line 30.
+    # CONT resumes at the statement after STOP -> runs line 30. It is typed, and dispatch_line
+    # clears the mark of the last END or STOP for every typed line.
+    m.poke(m.addr("ENDFLAG"), b"\x00")
     m.call("ex_cont")
     fails = check(fails, "after CONT (line 30 runs)", var(m, "A"), 2)
     return fails

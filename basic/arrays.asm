@@ -35,7 +35,7 @@ err_syntax:
 
 ; --- e21_no_resume: ERR 21 "no resume" -- the run fell off the END of the ----
 ; program while still owing a RESUME. docs/spec-basic-err21-no-resume.md §3.2.
-; Reached only by `jp nz` from rp_lp's $0000-link exit (basic/program.asm), at
+; Reached only by `jp nz` from go_stmt's end-of-program exit (basic/program.asm), at
 ; the run loop's own depth, with ONEFLG != 0 and CURLINE = the address of the
 ; $0000 end marker. Never returns except on the direct-mode arm, whose `ret`
 ; is the run loop's own exit `ret` (same depth).
@@ -114,7 +114,7 @@ fre_abort_low:
                 ; immediately before entering the run loop, and the loop's normal
                 ; exit is a `ret` at that same depth. So this reset plus the
                 ; tail's `ret` is the ordinary end-of-RUN / end-of-line exit,
-                ; taken early. (rp_lp reaches its exit by `jp cont_record`, a
+                ; taken early. (the run loop reaches its exit by `jp cont_record`, a
                 ; tail call, so cont_record's `ret` is that loop-exit `ret`.)
                 ;
                 ; Reset first, before the message is printed: the printing

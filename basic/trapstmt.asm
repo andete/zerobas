@@ -50,20 +50,17 @@ tt_eos_store:
 
 ; --- tt_line_link: an optional `$0E,lo,hi` line ref ------
 ; CF=1 + DE = the handler's LINK; CF=0 when no line ref follows; ERR 8 (undefined
-; line) raised by ers_undef, which pops the pushed cursor itself.
+; line) raised by goto_find.
 tt_line_link:
                 ld      a,(hl)
-                cp      LINENO_TOKEN
-                jr      z,ttl_have
-                cp      LINEADDR_TOKEN
+                call    is_lref
                 jr      z,ttl_have
                 or      a                   ; not a line ref -> CF = 0
                 ret
 ttl_have:
                 call    lref_bc             ; BC = the handler line, HL past it
                 push    hl
-                call    find_line_bc        ; CF + HL = the link if found
-                jp      nc,ers_undef        ; tll_undef: pops the cursor, ERR 8
+                call    goto_find
                 ex      de,hl               ; DE = the handler's LINK
                 pop     hl
                 scf

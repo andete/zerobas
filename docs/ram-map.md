@@ -33,7 +33,7 @@ other component's cell at the same address; the `inside` column
 names the other component's BUFFER this address falls within. That
 second one is the question a per-component map cannot answer.
 
-* **basic** — 30 declared addresses in this project's own workspace `$E000..$F37F` (29 with a machine-readable width), plus **454** in the MSX standard work area at or above `$F380`.
+* **basic** — 30 declared addresses in this project's own workspace `$E000..$F37F` (29 with a machine-readable width), plus **451** in the MSX standard work area at or above `$F380`.
 * **disk** — 118 declared addresses in this project's own workspace `$E000..$F37F` (113 with a machine-readable width), plus **96** in the MSX standard work area at or above `$F380`.
 
 ## This project's own workspace (`$E000..$F37F`)
@@ -419,12 +419,9 @@ extents the standard already fixes would be noise, not rigour.
 | `$F6F6` | 2 B | `basic` | `LST_HI/RN_LINE/SL_DELHI/SL_SIZE` | RENUM: the OLD number of the line it is in -- |  |
 | `$F6F8` | 2 B | `basic` | `LST_PTR/SL_DELPTR/SL_TOK` | DELETE: the statement cursor, on the token |  |
 | `$F6FA` | 2 B | `basic` | `CURLINE` | link-field addr of the line being executed (2) |  |
-| `$F6FC` | 2 B | `basic` | `GOTOTGT` | pending branch-target line addr (2) |  |
-| `$F6FE` | 1 B | `basic` | `GOTOFLAG` | 1 = a branch (GOTO) is pending (1 B) |  |
+| `$F6FC` | 2 B | `basic` | `GOTOTGT` | the line RUN starts at (2) |  |
 | `$F6FF` | 1 B | `basic` | `ENDFLAG` | 1 = END/STOP reached, stop the run (1 B) |  |
 | `$F6FF` | 1 B | `disk` | `ENDFLAG` | 1 = END/STOP reached, stop the run (1 B) |  |
-| `$F700` | 2 B | `basic` | `RESUMEPTR` | mid-line resume token pointer (2) |  |
-| `$F702` | 1 B | `basic` | `RESUMEFLAG` | 1 = resume at RESUMEPTR (set by RETURN / NEXT) (1 B) |  |
 | `$F703` | 4 B | `basic` | `GFX_DSUB` | $F703: the resolved values, 2 slots (M takes two) (4) |  |
 | `$F707` | 1 B | `basic` | `SEQ_EOF` | seqio tenant -> main: 1 = the TAPE channel is at its end (1 B) |  |
 | `$F708` | 2 B | `basic` | `ARY_CUR` | the text cursor past the ')', from there to the end of the reference (2) |  |

@@ -1,0 +1,46 @@
+# command: python3 evidence/lineptr2_probe.py
+# describe: cbios-disk-rom-8-9-gb78350f2a-dirty
+# machines: Philips_VG_8020
+# roms: basic-reloc.rom=79037fed cbios_logo_msx1_basic.rom=01d57821 disk.rom=d0be27eb sub.rom=a4065e81 zerobas-main-eu.rom=526a1db0
+Philips_VG_8020	GOTO, GOSUB	@20 @40
+Philips_VG_8020	GOTO back	@30 @20
+Philips_VG_8020	GOTO spaces	@20
+Philips_VG_8020	GO TO	@20
+Philips_VG_8020	THEN n	@20
+Philips_VG_8020	THEN GOTO	@20
+Philips_VG_8020	IF GOTO	@20
+Philips_VG_8020	ELSE n	n90 @20
+Philips_VG_8020	IF false	n90
+Philips_VG_8020	ON GOTO 2nd	n20 @30 n90
+Philips_VG_8020	ON GOTO none	n20 n30
+Philips_VG_8020	ON GOSUB	n20 @30
+Philips_VG_8020	RESTORE	n20
+Philips_VG_8020	RETURN n	@30 @20
+Philips_VG_8020	RESUME n	n30 @20
+Philips_VG_8020	ON ERROR	n20
+Philips_VG_8020	ON ERROR 0	n0
+Philips_VG_8020	ON STOP	n20
+Philips_VG_8020	ON KEY	n20 n30
+Philips_VG_8020	ON INTERVAL	n20
+Philips_VG_8020	RUN n	n20 @20
+Philips_VG_8020	ERL=n	n20 n90
+Philips_VG_8020	LIST n	n20
+Philips_VG_8020	no such line	n25
+Philips_VG_8020	in REM, DATA	no reading 'Ok FORI=32769TOPEEK(&HF6C2)+256*PEEK(&HF 6C3)-1:?HEX$(PEEK(I));".";:NEXT E.80.A.0.8F.20.47.4F.54.4F.32.30.0.1B .80.F.0.84.20.47.4F.54.4F.32.30.0.21. 80.14.0.81.0.0.0. Ok color auto goto list run'
+Philips_VG_8020	TRON	@20
+Philips_VG_8020	typed GOTO	@20 @40
+Philips_VG_8020	twice RUN	@20 @40
+Philips_VG_8020	a line gone	n20 n40
+Philips_VG_8020	no such line gone	@20 @40
+Philips_VG_8020	DELETE	n20 n40
+Philips_VG_8020	RENUM	n20 n40
+Philips_VG_8020	RENUM 100	n110 n130
+Philips_VG_8020	STOP	@20
+Philips_VG_8020	STOP, CONT	@20
+Philips_VG_8020	error	@20
+Philips_VG_8020	DEFINT, DIM	@20 @40
+Philips_VG_8020	LIST 10	@20 @40
+Philips_VG_8020	LLIST	@20 @40
+Philips_VG_8020	typed error	@20 @40
+Philips_VG_8020	SAVE to CAS	@20 @40
+Philips_VG_8020	NEW, no	@20 @40

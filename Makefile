@@ -2475,7 +2475,7 @@ cloadverr-acceptance: machines
 # ASCII tape on the VG-8020 and on both zerobas targets; the LPRINT checkpoints
 # and the final screen must match, with no more frame-interrupt gaps than the
 # reference (D-GCDI).
-programs-acceptance: machines
+programs-acceptance: machines $(DISK_EMPTY_DSK)
 	python3 -u probes/programs/run_programs.py --gaps
 
 # --- sessions-acceptance: typed sessions (D-SESSIONS) -----------------------------

@@ -92,9 +92,7 @@ tsr_put:
 ;        exec_stmt skips them next anyway, so HL may come back past them).
 ;   OUT: returns -- nothing fired (BC, DE kept: a handler's entry contract; A, F
 ;        free: exec_stmt reloads A); or does NOT return: a trap fired, its GOSUB
-;        frame resumes at HL, and exec leaves as a GOTO to the handler line
-;        (GOTOTGT / GOTOFLAG, which rp_run hands to rp_goto) -- the run loop's
-;        own `call exec` return is the word under es_trap's.
+;        frame resumes at HL, and the run loop goes on at the handler's line.
 ;   An end of line is not a statement: the next line's first statement comes back
 ;   here. A `:` is a boundary: exec_stmt does not re-run this test past it, so a
 ;   trap fires AT the `:` -- its GOSUB frame resumes there, and the `:` then
@@ -115,20 +113,11 @@ est_go:
                 push    de
                 push    hl
                 call    check_traps         ; CF=1 -> fired, CURLINE = the handler
-                jr      c,est_fired
+                jp      c,go_fresh          ; what is pushed here goes with the statement's stack
                 pop     hl
                 pop     de
                 pop     bc
                 ret
-est_fired:
-                ld      hl,(CURLINE)
-                ld      (GOTOTGT),hl
-                ld      a,1
-                ld      (GOTOFLAG),a
-                ld      hl,8                ; hl de bc and es_trap's return are
-                add     hl,sp               ; dropped; the word under them is rp_run's
-                ld      sp,hl               ; `call exec` return (exec_stmt runs at
-                ret                         ; handler depth)
 
 ; ===========================================================================
 ; The dispatch half (docs/spec-traps-t1-stop-reslice.md). Resident page-1, EI run
@@ -221,9 +210,9 @@ ctf_next:
 ;   IN:  HL = the statement pointer about to run (the RETURN resume point).
 ;   OUT: CF=1 -> fired: a GOSUB frame was pushed, the entry is SERVICING, a
 ;                service record is on the control pool, and CURLINE points at the
-;                handler line's LINK (rp_lp then runs it fresh). HL consumed.
+;                handler line's LINK (go_fresh then runs it fresh). HL consumed.
 ;        CF=0 -> nothing fired; HL/CURLINE unchanged, TRAPPEND cleared.
-;   Called from rp_trapchk only when TRAPPEND!=0. Clobbers A, BC, DE.
+;   Called from es_trap only when TRAPPEND!=0. Clobbers A, BC, DE.
 check_traps:
                 push    hl                  ; [S] = resume stmt ptr
                 call    ct_find
@@ -264,7 +253,7 @@ check_traps:
                 ld      hl,TRAPSVC
                 inc     (hl)
                 pop     hl                  ; HL = handler link
-                ld      (CURLINE),hl        ; branch: rp_lp runs the handler line fresh
+                ld      (CURLINE),hl        ; branch: go_fresh runs the handler line fresh
                 scf                         ; (leave TRAPPEND set: a 2nd pending trap
                 ret                         ;  fires next boundary; ct_none clears it)
 ct_none:

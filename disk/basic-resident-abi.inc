@@ -98,10 +98,10 @@ type_mismatch_error equ 0428DH
 stmt_error equ 04282H
 fch_ctx_addr equ 06F08H
 disk_error equ 07444H
-read_line equ 04500H
+read_line equ 044EFH
 chget_getbyte equ 06E8EH
 fch_close_all equ 06FC8H
-eval_int16_checked equ 04478H
-eval_byte_arg equ 04489H
+eval_int16_checked equ 04467H
+eval_byte_arg equ 04478H
 skip_comma equ 04144H
 raise_error equ 04291H

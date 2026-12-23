@@ -1,6 +1,6 @@
 - [ ] **D-LOADERBASIC — Study: a small BASIC inside C-BIOS's own main ROM, grown in steps from there**
       🎚️ TIER 2 — a study: no code changes; what it finds goes to Joost before anything is built.
-      ⛔ **BLOCKED** — on hold, Joost 2026-12-23: "leave basic for now, focus on the pending C-BIOS release".
+      🤖 **AUTONOMOUS** — picked up again, Joost 2026-12-23: "back on the basic track ?".
       🧭 **JOOST 2026-12-22**: "How could we slowly and space efficiently introduce basic to C-BIOS?", and on a first step that runs
         saved programs: "If step one does not fit in 16k I'd be highly dissapointed knowing that bios+basic fits in 32k on a real
         system". His ruling that BASIC is not ready for C-BIOS stands: it is built and judged in zerobas first.
@@ -164,7 +164,12 @@
           66/74/62, `STEP .5` 82/73/62, nested 100/97/93. Every loop measured is now faster than the VG-8020's.
       📏 **Size after both, 2026-12-23**: about 16.5 KB in one ROM (17.15 KB before), so about 0.2 KB more than $4000 holds alone. Counted as in
         [`loaderbasic_resize.md`](../../evidence/loaderbasic_resize.md); filler in the middle of a routine is taken off by the script now.
-      ➡️ **NEXT**: the rest of program flow (3,368 B on 2026-12-23): dispatch, GOSUB / RETURN, IF, ON, READ, RUN. First by
-        job: which routines do the same thing, and how the reference does it. Speed may not suffer.
-      ⏸ **ON HOLD, Joost 2026-12-23**: "leave basic for now, focus on the pending C-BIOS release". The program flow rewrite is written and tested
-        (52 suites), not merged.
+      ✅ **Program flow, built 2026-12-23** ([`basic/program.asm`](../../basic/program.asm)): every jump ends in one place, `go_stmt`.
+        `GOTO`, `GOSUB`, a trap and an error handler enter it at a line's start, `RETURN`, `NEXT`, `RESUME` and `CONT` inside a line. The
+        three cells that carried a pending jump back to the run loop are gone, and `ON` counts its list in one loop. Setting SAVTXT,
+        DIRECTF and CURLIN is one routine instead of two.
+        - Speed ([`flowspeed_run.out`](../../evidence/flowspeed_run.out), ticks, VG-8020 / before / now): `NEXT I%` 82/93/91, `GOTO` 111/91/88,
+          `GOSUB` 29/39/35, `GOSUB` over 32 lines 22/48/45, `READ` 89/122/122. No row is slower than before.
+        - 62 live suites pass. (An earlier note here said 52; five of those names were no suites and tested nothing.)
+      📏 **Size, 2026-12-23**: about 16,316 B in one ROM (16,532 before), against 16,315 at $4000. Still computed for an assumed set, not built.
+      ➡️ **NEXT**: `READ` and jumps over many lines, where the VG-8020 is well ahead (D-LINEPTR): first how it does them.

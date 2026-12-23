@@ -387,25 +387,42 @@ lpt_flush:
                 ld      (LPTPOS),a
                 ret
 
-; --- curlin_pub / curlin_direct: publish CURLIN ($F41C), the reference's -----
-; current-line cell. `curlin_pub` in: A = DIRECTF (1 direct / 0 program), from
-; derive_directf; `curlin_direct` is the prompt's entry. CURLIN = $FFFF in direct
-; mode, else the line number at CURLINE+2 (CURLINE points at the line's link field).
-; Clobbers A, HL.
-curlin_pub:
+; derive_directf: HL = the statement about to run. It sets SAVTXT, then DIRECTF and CURLIN from CURLINE
+; (the header in basic/program.asm). Clobbers A, HL.
+; SAVTXT is kept as MS-BASIC keeps it, for a disk ROM that finds the statement from it: the `:` before
+; the statement, or the end byte of the line before (the line's link and number follow it); the byte
+; before the direct-mode buffer is a `:` (KBFMIN). A nonzero byte is a `:` step, a zero one the line's.
+derive_directf:
+                dec     hl
+                ld      a,(hl)
                 or      a
-                jr      nz,curlin_direct
+                jr      nz,dd_savtxt
+                dec     hl
+                dec     hl
+                dec     hl
+                dec     hl
+dd_savtxt:
+                ld      (SAVTXT),hl
                 ld      hl,(CURLINE)
+                ld      a,h
+                sub     dir_line >> 8
+                jr      z,dd_typed
+                xor     a
+                ld      (DIRECTF),a
+                inc     hl                  ; CURLIN ($F41C) = the line's number, as the reference has it
                 inc     hl
-                inc     hl                  ; -> the line number
                 ld      a,(hl)
                 inc     hl
                 ld      h,(hl)
                 ld      l,a
-                jr      curlin_store
+                ld      (CURLIN),hl
+                ret
+dd_typed:
+                inc     a
+                ld      (DIRECTF),a
+                ; and CURLIN = $FFFF, as at the prompt
 curlin_direct:
                 ld      hl,$FFFF
-curlin_store:
                 ld      (CURLIN),hl
                 ret
 ; skipsp_test -- skip spaces at (HL); A = the first non-space char, Z iff it is the terminator.

@@ -359,20 +359,6 @@ basicint_tapst:
     ENDIF
 ; FIELD's channel handling (`#`, the channel, its mode class) is the disk ROM's H.FIEL handler: a disk
 ; channel not RANDOM is 61.
-; derive_directf: its contract is the header in basic/program.asm.
-derive_directf:
-                ld      a,(CURLINE+1)
-                cp      dir_line >> 8
-                ld      a,0                 ; (xor a would clobber the flags)
-                jr      nz,dd_mode
-                inc     a
-dd_mode:
-                ld      (DIRECTF),a
-                ; publish CURLIN ($F41C) as the reference does. Every line entry
-                ; and mid-line resume passes rp_exec, which calls this; both
-                ; callers save HL or have spent it. The body is out of line in the
-                ; LOW region (str-engine.asm).
-                jp      curlin_pub          ; A = DIRECTF
 ; ===========================================================================
 ; LSET / RSET v$ = s$
 ; ===========================================================================
@@ -387,25 +373,6 @@ ex_rset:
                 call    H_RSET
                 jp      gb_illegal
 
-; SAVTXT is kept as MS-BASIC keeps it, for a disk ROM that finds the statement from it: the `:` before
-; the statement, or the end byte of the line before (the line's link and number follow it); the byte
-; before the direct-mode buffer is a `:` (KBFMIN). A nonzero byte is a `:` step, a zero one the line's.
-; savtxt_of -- SAVTXT := the byte before the statement at HL: HL - 1 when that byte is not 0, else
-; HL - 5, the line before's end. HL kept, A clobbered.
-savtxt_of:
-                push    hl
-                dec     hl
-                ld      a,(hl)
-                or      a
-                jr      nz,sto_set
-                dec     hl
-                dec     hl
-                dec     hl
-                dec     hl
-sto_set:
-                ld      (SAVTXT),hl
-                pop     hl
-                ret
 ; MS-BASIC's two newline locations, which a disk ROM's FILES calls (CALBAS) to end its rows: $7323 a new line
 ; unless the cursor is at the line's start (TTYPOS 0), $7328 always one (CR LF).
     IF BASICINT_PINS

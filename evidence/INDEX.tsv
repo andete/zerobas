@@ -1189,7 +1189,7 @@ evidence/AE_trdiskboot_tr.out	c4190f6cf33c	evidence/trdiskboot.py	build/zerobas-
 evidence/AE_tright_tleftc_cbios.out	da7bddf12114	probes/bios/biosl_run.py	probes/bios/spec/{xsubmv,xsubmv2}.asm --row msx2all, each decoded with evidence/{xsubmv,xsubmv2}_decode.py --side ref / --side ours, the TRIGHT / TLEFTC lines diffed	Philips_NMS_8250,zerobas_CBIOS_MSX2_EU_DISK,Sony_HB-F900,zerobas_CBIOS_MSX2_JP_DISK,Panasonic_FS-A1WSX,zerobas_CBIOS_MSX2+_JP_DISK	stated	file
 evidence/AE_trnew_recheck.out	482a8ca9664a	trnew_recheck.py			inferred	cite:docs/bdos/SYSTEM.md
 evidence/AE_trtap_decoded.out	482a8ca9664a				unknown	
-evidence/AE_turbo537.out		evidence/turbo537.py	Panasonic_FS-A1WSX keys		stated	file
+evidence/AE_turbo537.out	b78350f2adc5	evidence/turbo537.py	Panasonic_FS-A1WSX keys		stated	file
 evidence/AE_uncitedclaims.out	38f459be88a2				unknown	
 evidence/AE_unit_par.out	ee1ef5fda128	test_arrays.py			stated	file
 evidence/AE_unit_times.out	ee1ef5fda128	test_forint.py			stated	file
@@ -3213,6 +3213,7 @@ evidence/floatspeed_run.out	227b0e57db41	evidence/floatspeed_probe.py		Philips_V
 evidence/floorcensus_s15.out	518f0fccbbfd				unknown	
 evidence/floorcensus_s15_fail.out	518f0fccbbfd	evidence/wszero_s14g_pubidle.py			inferred	cite:basic/sysvars.inc
 evidence/flowspeed_probe.py	fa4a28d9c84d				n/a	
+evidence/flowspeed_run.out	efea878baed7	evidence/flowspeed_probe.py			stated	file
 evidence/flowtail_after.out	44ab6477bbb5				unknown	
 evidence/flowtail_probe.py	ebac843547ee				n/a	
 evidence/flowtail_sep.out	ebac843547ee				unknown	
@@ -3807,6 +3808,8 @@ evidence/leftkeep_probe.py	c13f3f099934				n/a
 evidence/lefttm_knives.py	6bcd940f5d38				n/a	
 evidence/letnew_probe.py	3f3ff9565ee1				n/a	
 evidence/letnew_run.out	3f3ff9565ee1	evidence/letnew_probe.py			inferred	cite:basic/interp.asm
+evidence/lineptr2_probe.out	efea878baed7	evidence/lineptr2_probe.py		Philips_VG_8020	stated	file
+evidence/lineptr2_probe.py	efea878baed7				n/a	
 evidence/lineptr_probe.out	fa4a28d9c84d	evidence/lineptr_probe.py		Philips_VG_8020	stated	file
 evidence/lineptr_probe.py	fa4a28d9c84d				n/a	
 evidence/linkscan.py	69ba3e3c4c28				n/a	
@@ -4892,7 +4895,7 @@ evidence/trptbl_probe.out	705a178478f1	evidence/trptbl_probe.py			inferred	name
 evidence/trptbl_probe.py	705a178478f1				n/a	
 evidence/trtap_decode.py	482a8ca9664a				n/a	
 evidence/truncload_probe.py	710465ca0de6				n/a	
-evidence/turbo537.py					n/a	
+evidence/turbo537.py	b78350f2adc5				n/a	
 evidence/twochan_probe.py	0da01618e2fd				n/a	
 evidence/txttab_move.out	d1dcaf994dc1				unknown	
 evidence/txttab_move_zb.out	a971728c7bde				unknown	

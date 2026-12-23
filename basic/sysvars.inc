@@ -111,7 +111,7 @@
 ;    clearing it anywhere that also catches a STOP breaks that.
 ;    Evidence: probes/basic/basic_probe_error_trap.py.
 ; SAVTXT: 2 B: the current statement, as MS-BASIC keeps it: the `:` before it (es_sep), or
-;    the line before's end byte at a line's start (rp_exec, savtxt_of); a THEN / ELSE clause
+;    the line before's end byte at a line's start (rp_exec, derive_directf); a THEN / ELSE clause
 ;    keeps its IF's. A disk ROM finds the statement's token from it; main's readers step past
 ;    it (stmt_start). The only source for the erroring statement's start (raise_error fires
 ;    from arbitrary call depth). No cold init: written before any raise_error reads it.
@@ -865,7 +865,7 @@ TOKMAX_BODY     equ     314     ; logical ceiling: a longer body is refused (ERR
 DIRECTF         equ     $F73C   ; 1 = executing a direct-mode line, 0 = running a (1 B)
                                 ; stored program. Read by fre_abort_low for the run-mode " in <line>" suffix; written (run_prog/ex_cont 0,
                                 ; dispatch_line 1) before any statement runs, so it needs no cold-boot init.
-; every `ld (SAVSTK),sp` (rp_lp, direct mode) is at its routine's entry depth; its other
+; every `ld (SAVSTK),sp` (go_stmt, direct mode) is at its routine's entry depth; its other
 ; writes (ctl_reloc, the DEF FN frame copy) move it with the block it points into;
 ; Evidence: docs/sysvar-rehoming-decisions.md §3; docs/spec-basic-error-handling-s2b-packet.md §3.
 ; every reset through it abandons the running statement (unwind)
@@ -1615,15 +1615,8 @@ TAB_TOKEN       equ     $DB     ; TAB(n) — PRINT item, ABSOLUTE column
 SPC_TOKEN       equ     $DF     ; SPC(n) — PRINT item, RELATIVE n spaces
 ; Runtime control-flow state (page $E0).
 CURLINE         equ     $F6FA   ; link-field addr of the line being executed (2)
-GOTOTGT         equ     $F6FC   ; pending branch-target line addr (2)
-GOTOFLAG        equ     $F6FE   ; 1 = a branch (GOTO) is pending (1 B)
+GOTOTGT         equ     $F6FC   ; the line RUN starts at (2)
 ENDFLAG         equ     $F6FF   ; 1 = END/STOP reached, stop the run (1 B)
-; GOTO branches to a line start, but RETURN and NEXT resume at an exact token
-; position. While RESUMEFLAG is set the RUN loop runs from RESUMEPTR instead of
-; recomputing the body from CURLINE; the resuming statement sets CURLINE to the
-; line that holds RESUMEPTR so the post-statement "advance to next line" works.
-RESUMEPTR       equ     $F700   ; mid-line resume token pointer (2)
-RESUMEFLAG      equ     $F702   ; 1 = resume at RESUMEPTR (set by RETURN / NEXT) (1 B)
 ; CONT / Ctrl-STOP break-resume state. A program broken by STOP or Ctrl-STOP (own-design; PROVENANCE.md)
 ; (BREAKX) records where to resume: CONTLINE = link-field address of the
 ; interrupted line (same meaning as CURLINE), CONTPTR = the token position to

@@ -282,8 +282,7 @@ req_letter:
 ; --- req_gosub: the GOSUB keyword a TRAP statement requires ------------------
 ; Shared by ON STOP (eos_common), ON INTERVAL= (ex_on_interval), ON STRIG
 ; (ex_on_strig) and ON KEY (ex_on_key). `ON x GOTO|GOSUB` has its own `cp
-; gosub_token` because it branches to two different labels (`eon_goto` /
-; `eon_gosub`). The extra return address costs nothing on the failing path:
+; gosub_token` because it takes either. The extra return address costs nothing on the failing path:
 ; `trap_syntax` is `pl_syntax`, which is `ld a,2 / jp raise_error` and never
 ; returns.
 req_gosub:
@@ -794,9 +793,9 @@ type_mismatch_error:
 ; (err_msgtab lookup -> fre_abort_low, basic/arrays.asm: zero PRDEST, fresh-line
 ; if mid-line, print the message, and in run mode " in <line>"). Otherwise the
 ; trap is taken: reset SP to the run-loop-clean SAVSTK anchor (the trap fires from
-; arbitrary call depth; this must precede jp rp_lp), capture the erroring
+; arbitrary call depth; this must precede the jump), capture the erroring
 ; statement's resume context (CURLINE + SAVTXT) into ERRRESUME for a later
-; RESUME, then reuse GOTO's branch mechanism (jp rp_lp) to jump to ONELIN's line.
+; RESUME, then go on (go_fresh) at ONELIN's line.
 ; ONELIN stores the handler line's LINK address (find_line_bc's return convention,
 ; a CURLINE-shaped value).
 ; Clobbers A, DE, HL (and SP, on the trap path only).
@@ -875,32 +874,17 @@ raise_error_hl:
                 or      e
                 jr      z,ra_abort           ; no handler armed -> abort with HL's message
                 ld      a,(ONEFLG)           ; tested SECOND: the trap arm leaves with
-                or      a                    ; A = 0, which its RESUMEFLAG store reuses
+                or      a                    ;
                 jr      nz,ra_abort          ; inside a handler, no RESUME -> forced abort
                 ; take the trap (HL message discarded -- a trap prints nothing):
-                ; The SP reset below is to the anchor, not the frontier, and that
-                ; is deliberate: SAVSTK = CSP - 2 at the fault, i.e. where the run
-                ; loop's `call exec` return lives, which the later `ret` needs.
-                ; Using (CSP) breaks a row that otherwise passes with the pool/stack
-                ; merge off.
-                ld      sp,(SAVSTK)          ; unwind to the run-loop-clean depth
                 ld      hl,(CURLINE)         ; capture the resume context via HL, so DE
                 ld      (ERRRESUME),hl       ; keeps ONELIN for the CURLINE store below
                 call    stmt_start          ; HL = the erroring statement's start
                 ld      (ERRRESUME_TXT),hl
-                xor     a                   ; A = 0 again for the RESUMEFLAG store
-                ld      (CURLINE),de         ; CURLINE := ONELIN: point the run loop AT the
-                                             ; handler line. rp_lp runs CURLINE's own body, so
-                                             ; setting CURLINE IS the branch (GOTOFLAG is only
-                                             ; consumed by rp_goto's POST-exec arm, never by
-                                             ; rp_lp; a plain jp rp_lp would re-run the ERRORING
-                                             ; line and, ONEFLG now 1, force-abort)
-                ld      (RESUMEFLAG),a       ; A = 0 (the ONEFLG test): rp_lp runs
-                                             ; CURLINE (the handler) fresh
-                dec     a                    ; $FF, as the references store here; both
-                                             ; readers test it with `or a`
+                ld      (CURLINE),de         ; the handler's line
+                ld      a,$FF                ; as the references store here
                 ld      (ONEFLG),a           ; inside a handler now
-                jp      rp_lp
+                jp      go_fresh
 ra_abort:                                    ; the abort body (HL = message)
                 ; An untrapped abort is a run stop too, and its resume point is the
                 ; failing statement's own start, not the line start:
@@ -996,15 +980,9 @@ ee_raise:
 ; --- ex_resume: RESUME / RESUME 0 / RESUME NEXT / RESUME <line> ------------
 ; HL enters on the RESUME token. ONEFLG=0 (no active trap) -> "RESUME without error"
 ; (ERR 22) via raise_error_forced, not raise_error (see its header).
-; Otherwise clears ONEFLG. RESUME and RESUME NEXT are statements executed inside the
-; handler, so this routine returns into the run loop rather than jumping: res_same /
-; res_next set RESUMEFLAG+RESUMEPTR (+CURLINE) and `ret`, exec's normal return
-; unwinds to rp_exec, which sees RESUMEFLAG and jumps to (RESUMEPTR). No SAVSTK
-; reset is needed (the handler runs at the depth the trap established).
-; RESUME <line> is a real branch, so it goes via GOTOTGT/GOTOFLAG like GOTO.
+; Otherwise clears ONEFLG and goes on at go_stmt, or for RESUME <line> at go_line, as GOTO does.
 ; RESUME NEXT's statement advance (scan_stmt_end) is a sub-ROM tenant
-; (SUBROM_IDX_SCANSTMT, sub/errtrap.asm); see res_next. RESUME <line> shares
-; GOTO's tail through goto_resolve (basic/program.asm).
+; (SUBROM_IDX_SCANSTMT, sub/errtrap.asm); see res_next.
 ; Clobbers A, BC, DE, HL.
 ; Evidence: docs/subrom-tenant-playbook.md §3A.
 ex_resume:
@@ -1033,14 +1011,11 @@ ex_resume:
                 ; Look the line up first, then leave the handler: a missing line must
                 ; raise ERR 8 from inside the active handler, untrapped (as the
                 ; VG-8020), otherwise the still-armed trap would catch it and loop
-                ; for ever. goto_resolve shares find_line_bc, the undef check and
-                ; GOTOTGT/GOTOFLAG with GOTO's tail (BC already holds the target) and
-                ; returns only when the line exists; res_ctx then clears ONEFLG and
-                ; `ret`s. Its CURLINE / HL writes are dead here: rp_goto sets CURLINE
-                ; from GOTOTGT when the branch executes.
-                call    goto_resolve
-                jr      res_ctx
-                nop                         ; layout pad, never executed
+                ; for ever.
+                call    goto_find
+                xor     a
+                ld      (ONEFLG),a
+                jp      go_line
 ; res_next: RESUME NEXT -> the statement after the erroring one. Unlike res_same this
 ; does not call res_ctx: the tenant does that prep itself (ONEFLG:=0,
 ; CURLINE:=erroring CURLINE, reading ERRRESUME directly). It reports via SSE_OUT
@@ -1062,8 +1037,6 @@ res_next:
 ; Shared with `ON ERROR GOTO 0` inside an active handler, which needs the identical
 ; restore before it re-raises: the erroring line is reported, not the handler's, and
 ; a later CONT resumes at the erroring statement.
-; The RESUME <line> arm above does not use it: it needs only ONEFLG:=0 (rp_goto sets
-; CURLINE from GOTOTGT).
 ; Evidence: docs/spec-basic-onerr0.md §4.2; docs/onerr0-msx1-characterization.md (rows r.line, k.cont).
 res_ctx:
                 xor     a
@@ -1075,11 +1048,7 @@ res_ctx:
 res_same:                                   ; RESUME / RESUME 0 -> re-run the erroring
                 call    res_ctx             ; statement; falls through to res_setptr
 res_setptr:
-                ld      (RESUMEPTR),hl
-                jp      set_resumeflag_ret  ; shares RESUMEFLAG:=1 + ret with RETURN's
-                                            ; tail (program.asm); the run loop's
-                                            ; rp_resume jumps to (RESUMEPTR)
-
+                jp      go_stmt
 
 ; --- ex_letkw: optional LET keyword before an assignment -------------------
 ex_letkw:
@@ -1112,25 +1081,21 @@ ex_letkw:
 
 ; --- ex_goto: GOTO <line> --------------------------------------------------
 ; The target is the line-number reference $0E,<lineno LE> (the tokeniser emits
-; this for a number after GOTO/THEN). Resolves it to the line's address, parks it
-; in GOTOTGT and raises GOTOFLAG; the RUN loop performs the branch. `ex_goto_at`
-; is the same with HL already on the $0E token (used by IF...THEN <line>).
+; this for a number after GOTO/THEN). ex_goto_at is the same with HL already on the
+; operand (IF ... THEN <line>, RETURN <line>, ON ... GOTO).
 ex_goto:
                 inc     hl                  ; past the GOTO token
 ex_goto_at:
                 call    skip_spaces
                 call    req_lineno          ; $0E expected -- BC = the
                                             ; line, HL past the operand
-; goto_resolve: shared tail. RESUME <line> (ex_resume) jumps in here with BC already
-; holding its target line number.
-goto_resolve:
-                call    find_line_bc        ; CF set + HL = line addr if found
-                jr      nc,ex_goto_undef
-                ld      (GOTOTGT),hl
-                ld      a,1
-                ld      (GOTOFLAG),a
-                ret
-ex_goto_undef:
+goto_resolve:                               ; BC = the line's number
+                call    goto_find
+                jp      go_line
+; goto_find: BC = a line number -> HL = that line; a line that is not there is ERR 8.
+goto_find:
+                call    find_line_bc
+                ret     c
                 ld      a,$DB               ; "undefined line" landmark
                 ld      (ERRMARK),a
                 ld      a,8                 ; ERR 8: undefined line number
@@ -1148,7 +1113,7 @@ errmark_expr:
                 ld      a,$DD
                 ld      (ERRMARK),a
                 ret
-; err_line's text is sub-ROM hosted (ERRFLG = 8); ex_goto_undef reaches it through
+; err_line's text is sub-ROM hosted (ERRFLG = 8); goto_find reaches it through
 ; raise_error, which sets ERRFLG.
 
 ; --- ex_if: IF <expr> THEN <clause> [ELSE <clause>] ------------------------
@@ -1159,20 +1124,15 @@ ex_if:
                 call    eval                ; DE = condition, HL after expr
                 ; Float truthiness: any nonzero float is true (`IF .5 THEN` takes the
                 ; true branch), so a float condition must not be judged by the
-                ; truncated DE (.5 -> 0). FACTYP<>2 -> substitute DE := 0/1 from FAC's
-                ; lead byte (0 <=> value 0), so the D/E tests below stay the only
-                ; truthiness judges.
+                ; truncated DE (.5 -> 0). For a real number DE := FAC's lead byte
+                ; twice, which is 0 only for the value 0.
                 call    factyp_is2
                 jr      z,exif_truth_ok
-                ld      de,0
                 ld      a,(FAC)
-                or      a
-                jr      z,exif_truth_ok
-                inc     e                   ; nonzero float -> DE=1 (true)
+                ld      d,a
+                ld      e,a
 exif_truth_ok:
                 call    skip_spaces
-                cp      THEN_TOKEN
-                jr      z,if_then
                 cp      GOTO_TOKEN          ; `IF <expr> GOTO ...` is `IF <expr> THEN ...`:
                 jr      z,if_then           ; a line number after GOTO jumps, anything
                                             ; else runs as THEN's statements (`IF 1 GOTO
@@ -1180,7 +1140,8 @@ exif_truth_ok:
                                             ; fine); a bare GOTO statement is still ERR 2
                                             ; Evidence: `IF <expr> GOTO` measured on the VG-8020.
                                             ; Evidence: evidence/ifgoto_run.out.
-                jp      stmt_error
+                cp      THEN_TOKEN
+                jp      nz,stmt_error
 if_then:
                 rst    $10                ; past THEN
                 ld      a,d                 ; condition true?
@@ -1240,7 +1201,7 @@ ifs_nested:
 ; `GOSUB <line> ZZ` is accepted and the tail is never executed; the resume point is
 ; after the statement (not after the line): `GOSUB 100 ZZ:A=A+10` still runs the
 ; `:` statement.
-; It preserves BC because BC is the branch target (req_lineno and eon_seek_nth return
+; It preserves BC because BC is the branch target (req_lineno returns
 ; the target line there), and tok_skip_to takes its terminator in C.
 ;   in:  HL -> the rest of the statement.   out: HL on ':' or the 0 terminator.
 ;   clobbers A (tok_skip's own; HL is the point).
@@ -1346,7 +1307,7 @@ conint_body:
 ; get_byte_arg: FAC -> A = E = a byte 0..255, else abort (ERR 6 if >int16, ERR 5
 ; if in-int16 but >255 or negative -- high byte non-zero). Serves STRING$ (count
 ; and char code), SPACE$, ON n, WIDTH n, and the string engine via the leaves above.
-; DE preserved (D=0, E=byte) for ON's eon_seek_nth. Clobbers A.
+; DE = the byte. Clobbers A.
 ;
 ; Its int16 stage accepts -32768..32767, not the |x| <= 32767 that
 ; fac_to_int_strict's header suggests: CHR$(-32768) raises Illegal function call and

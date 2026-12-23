@@ -82,7 +82,8 @@ dr_lineno:
                 ld      c,(hl)              ; target line number, LE (GOTO's grammar)
                 inc     hl
                 ld      b,(hl)
-                call    goto_resolve        ; find_line_bc + ERR 8 + GOTOTGT := the line
+                call    goto_find
+                ld      (GOTOTGT),hl
                 ld      sp,(SAVSTK)         ; ...then top level, as bare RUN does
                 jp      run_prog_at
 
@@ -237,7 +238,7 @@ nsg_line:
                 call    newstt_line
                 pop     hl
                 call    exec_stmt           ; HL on ':' -> the next statement; on the end -> back here
-                jp      rp_ran              ; as after rp_run's own `call exec`
+                jp      rp_ran              ; as after rp_exec's own `call exec`
 nsg_dir:                                    ; a direct line (newstt_line): run, then the prompt
                 call    exec_stmt
                 jp      repl
@@ -467,7 +468,7 @@ ctl_reloc:
                 sbc     hl,de               ; HL = SP - size = where the block goes
                 di                          ; SP first: an interrupt must not push into the block
                 ; The bare `ei` below is correct: every ctl_alloc caller runs with interrupts on
-                ; (statement-level pushes, the trap record via rp_trapchk; the ISR only sets
+                ; (statement-level pushes, the trap record via es_trap; the ISR only sets
                 ; TRAPPEND). The block between SP and the old frontier moves whole.
                 ; addresses with it.
                 ; z80flow: ld-sp same
