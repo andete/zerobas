@@ -34,26 +34,31 @@ ONLY_BASIC = ("main_msx1_eu_basic.asm", "logo_msx1_basic.asm")
 
 def without_basic(text: str) -> str:
     """the source as it assembles without MERGED_BASIC; other conditions stay"""
-    out, stack = [], []                         # stack: None = another condition, else True / False = this branch is kept
+    out, stack, cut = [], [], False             # stack: None = another condition, else True / False = this branch is kept
     for ln in text.splitlines(True):
         code = ln.split(";")[0].strip()
         if re.match(r"IF\b", code):
             stack.append(DECIDED.get(re.sub(r"\s+", " ", code)))
             if stack[-1] is not None:
+                cut = True
                 continue
         elif re.match(r"ELSE\b", code) and stack[-1] is not None:
-            stack[-1] = not stack[-1]
+            stack[-1], cut = not stack[-1], True
             continue
         elif re.match(r"ENDIF\b", code) and stack.pop() is not None:
+            cut = True
             continue
-        if False not in stack:
+        if False in stack:
+            continue
+        if not (cut and not ln.strip() and out and not out[-1].strip()):     # no second blank line where something went
             out.append(ln)
+        cut = cut and not ln.strip()
     text = "".join(out)
     for pattern in COMMENTS:
         text = re.sub(pattern, "", text, flags=re.S)
     for ours, theirs in REWORDED:
         text = text.replace(ours, theirs)
-    text = re.sub(r"BANNER_IN_LOGO:.*\n", "", text)
+    text = re.sub(r"BANNER_IN_LOGO:.*\n\n?", "", text)
     if stack:
         sys.exit("cbios_handover: an IF without its ENDIF")
     return text
