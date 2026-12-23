@@ -244,7 +244,11 @@ def main():
     if "--selftest" in sys.argv:
         return selftest()
     try:
-        return check()
+        # the inter-slot calls into page 0 of slot 0's other subslots, on a machine with our own ROM there; the FS-A1GT's
+        # answers are in evidence/AE_xcals0.out
+        print("CALSLT / CALLF into page 0 of slot 0:", flush=True)
+        slot0 = subprocess.run([sys.executable, "evidence/xcals0.py", "check"], cwd=REPO, stderr=subprocess.DEVNULL).returncode
+        return max(check(), slot0)
     finally:
         shutil.rmtree(WAVS, ignore_errors=True)
 

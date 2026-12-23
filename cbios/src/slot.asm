@@ -208,10 +208,27 @@ calslt:
                 ex      af,af'
                 exx
 
-; Select secondary slot of target:
-; Note: This approach fails if target is in page 0 of slot 0.1, 0.2 or 0.3.
-; TODO: Put slot 0 specific routine in page 3, on the stack if necessary.
                 di
+        IF MODEL_MSX = MODEL_MSXTR
+; Page 0 of any subslot of slot 0 is the main ROM, whatever subslot the slot ID
+; names, as on the turbo R: nothing is switched and the target returns to the
+; caller. Reaching 0-1, 0-2 or 0-3 would take this code away; an MSX2+ with an
+; expanded slot 0 crashes there.
+                push    ix
+                pop     af
+                and     $C0
+                jr      nz,calslt_other ; not page 0
+                push    iy
+                pop     af
+                and     $03
+                jr      nz,calslt_other ; not slot 0
+                ex      af,af'
+                exx
+                jp      (ix)
+calslt_other:
+        ENDIF
+
+; Select secondary slot of target:
                 push    iy
                 pop     af              ; A = slot ID: E000SSPP
                 push    ix

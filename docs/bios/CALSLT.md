@@ -95,6 +95,13 @@ Machine differences, not the call's: RAM is the expanded slot 3-1 on the HB-F900
 
 **On the turbo R** (FS-A1GT / FS-A1ST, measured 2026-11-23, D-TRSPEC): every case gives the same bytes as on the FS-A1WSX, on both models: the FS-A1WSX column above holds [M] ([AE_trall/xcalslt.out](../../evidence/AE_trall/xcalslt.out); overview: [turbor/remeasured.md](../turbor/remeasured.md)).
 
+**Page 0 of slot 0's other subslots** (0-1, 0-2 and 0-3, where the main ROM is 0-0; measured 2026-12-23 with a ROM of our own
+there, address $0138, [xcals0.asm](../../evidence/xcals0.asm), [AE_xcals0.out](../../evidence/AE_xcals0.out)):
+- FS-A1GT and FS-A1ST: nothing is switched. The main ROM's routine at that address runs, whatever subslot the slot ID names
+  ($84, $88, $8C and $F4 tried), with the registers as set and interrupts off, and returns to the caller. CALLF is the same.
+- FS-A1WSX: the machine crashes at the first such call; the target is not reached.
+- C-BIOS's turbo R build does as the turbo R. The other builds have a main ROM in a slot 0 that is not expanded.
+
 ## Open (not measured)
 
 - **[A]** A target that is not the probe's own: another ROM's routine (clean room), and, for

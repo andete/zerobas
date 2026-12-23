@@ -38,8 +38,10 @@
         clock chip's own time, the timer tick a case falls on (JIFFY, the joystick port's bit 6), the number of polls in a port log,
         and IX as C-BIOS's own inner call leaves it (it differs from the reference on the MSX2+ row too). Found on the way: every
         reference, MSX1 to turbo R, calls H.ISFL from ISFLIO; zerobas and C-BIOS did not, and now do (probe xisflhk).
-      🧭 **JOOST 2026-12-23**: CALSLT into page 0 of 0-1, 0-2 and 0-3 is finished before a C-BIOS release. It fails on every machine
-        whose slot 0 is expanded, not only the turbo R. Next: measure the frame and the slots in the target on the FS-A1WSX and FS-A1GT.
-      ⏭ LEFT: CALSLT into page 0 of 0-1, 0-2 or 0-3 (cbios/src/slot.asm's TODO; no program here needs it).
+      🧭 **JOOST 2026-12-23**: CALSLT into page 0 of 0-1, 0-2 and 0-3 is finished before a C-BIOS release.
+      ✅ PART 7 DONE 2026-12-23: measured with a ROM of our own in those places ([`xcals0.py`](../../evidence/xcals0.py)). The FS-A1GT and
+        FS-A1ST do not go there: they run the main ROM's routine at that address. The FS-A1WSX crashes. Our turbo R build does as
+        the turbo Rs now, all 15 cases, and msxtr-acceptance runs them. CALLF passes the caller's F in IY's low byte, on every build.
+      ⏭ LEFT:
         Whether the ROM's copy in RAM for DRAM mode is worth a machine with the turbo R's own memory chip (nothing a program
         reads shows it but the 64 KB that refuse writes). The recording rate has its own item, D-PCMRECRATE.
