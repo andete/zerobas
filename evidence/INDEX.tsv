@@ -3980,7 +3980,7 @@ evidence/mksd_probe.py	7bf799c356ee				n/a
 evidence/motorram_probe.py	7ffac57d2bcd				n/a	
 evidence/move_routine.py	01a3350ddb05				n/a	
 evidence/movescout.py	61b850fc03b2				n/a	
-evidence/msx2_speed.out		probes/bios/msx2_speed.py	--dir C-BIOS-0.35=CHECKOUT Philips_NMS_8250 Sony_HB-F900 zerobas_CBIOS_MSX2_EU_DISK		stated	file
+evidence/msx2_speed.out	bc15e67f4686	probes/bios/msx2_speed.py	--dir C-BIOS-0.35=CHECKOUT Philips_NMS_8250 Sony_HB-F900 zerobas_CBIOS_MSX2_EU_DISK		stated	file
 evidence/msx2host_run.py	742324436ba2				n/a	
 evidence/mulhang_contract.out	b8c58dff7866				unknown	
 evidence/mulhang_reloc.out	b8c58dff7866				unknown	
@@ -5114,6 +5114,9 @@ evidence/xclrspr_decode.py	788ff007c04a				n/a
 evidence/xclrtxt_decode.py	6b49d2a05b0d				n/a	
 evidence/xdfmt3_first.asm	0f1de6086048				n/a	
 evidence/xdiskclock_run.py	031f7c07cbc6				n/a	
+evidence/xdiskentries.py					n/a	
+evidence/xdiskentries_calls.out		evidence/xdiskentries.py	calls		stated	file
+evidence/xdiskentries_regs.out		evidence/xdiskentries.py	regs bload offset copy files		stated	file
 evidence/xdisknum.py	dcd806c8b8e2				n/a	
 evidence/xdlnm_decode.py	b7a898d84102				n/a	
 evidence/xdogrph_decode.py	3c7d7ad60d43				n/a	

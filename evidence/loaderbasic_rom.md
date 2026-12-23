@@ -27,7 +27,8 @@ full BASIC. Until now its size was computed from routine lengths; this is an ass
 | after the rewrites of the same day | 15,074 |
 | with seven more words | 15,727 |
 | with the addresses games enter | 15,798 |
-| now, with `FRE`, `ON STOP GOSUB` and `STOP ON` | 16,291 |
+| with `FRE`, `ON STOP GOSUB` and `STOP ON` | 16,291 |
+| now, with what a real disk ROM needs for LOAD and RUN | 16,309 |
 | room at $4000 | 16,384 |
 
 The computed figure missed 778 B: start-up code, joints and the sprite size of `SCREEN`. The hand-written pieces and the direct calls
@@ -44,7 +45,8 @@ The machine is the C-BIOS MSX1 image without BASIC, with this ROM in the empty 1
 - 13 of 13 disks give the same screen with our disk ROM: `AUTOEXEC.BAS`, `RUN "name"`, `LOAD` with `,R`, `BLOAD` alone, with `,R`, `,S`
   and an offset, a missing file, and a list of files from `DATA`.
 - A statement that is left out (`PLAY`) and an operator that is (`^`) give error 2.
-- Not tested: another disk ROM than ours, and real loader disks.
+- With five other makers' disk ROMs in the place of ours: `AUTOEXEC.BAS`, `RUN "name"`, `LOAD` with `,R` and `CALL` work. `BLOAD`, `COPY`
+  and `FILES` do not yet: those disk ROMs call six more addresses in BASIC (D-DISKROMENTRIES).
 
 Ticks for a loop, full BASIC / small BASIC (`TIME`, one run each, on the ROM of 15,265 bytes):
 

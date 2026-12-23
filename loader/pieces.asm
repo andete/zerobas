@@ -173,8 +173,11 @@ disk_prog_load:
                 ld      a,(RUNFLAG)
                 neg                         ; 1 -> $FF
                 ld      (FILNAM),a
-                call    H_BINL
                 ld      a,56
+                or      a                   ; under H.BINL's return: an AF with Z clear, the sign of a LOAD
+                push    af
+                call    H_BINL
+                pop     af
                 jp      raise_error
 
 ; --- FRE, VDP(n)= -----------------------------------------------------------------
@@ -251,7 +254,9 @@ at_72E9:        push    bc                  ; the start of a block on the tape
                 pop     bc
                 jp      c,dpl_dio
                 ret
-at_73AC:        call    ms_linker           ; RUN
+at_739A:        call    ms_linker           ; a disk ROM returns here to run what it loaded
                 jp      run_prog_top
+                ds      12, $00
+                jp      $739A               ; $73AC: RUN
 at_7D2F:        dw      INITXT              ; the start-up screen
                 jp      init_ceil           ; $7D31: the version line

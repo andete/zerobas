@@ -289,9 +289,10 @@ BINL loads a tokenised program, and how it leaves depends on `,R`
   [AE_runc_order_ref.out](../../../evidence/AE_runc_order_ref.out)).
 
 This ROM leaves BINL the same way for both forms: it closes the file and has BASIC run a tokenised direct-mode line,
-`:CLEAR` for `LOAD` and `:RUN` for `LOAD ,R`. The word the reference returns through for `,R` is not one BASIC
-pushed, and neither BASIC's slot above nor below it runs the program, so `,R` goes through RUN, which closes other
-open files where the reference keeps them.
+`:CLEAR` for `LOAD` and `:RUN` for `LOAD ,R`. The reference drops the hook's return and the AF BASIC pushed under
+it (Z set there means MERGE: error 61) and for `,R` goes on at BASIC's $739A
+([xdiskentries.py](../../../evidence/xdiskentries.py) runs the programs). Ours goes through RUN, which closes other open files
+where the reference keeps them.
 
 Every other hook in the table returns through its inter-slot call.
 

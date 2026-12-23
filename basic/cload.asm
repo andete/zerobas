@@ -339,8 +339,11 @@ disk_prog_load:
                 ld      a,(RUNFLAG)
                 neg                         ; 1 -> $FF
                 ld      (FILNAM),a
-                call    H_BINL              ; PTRFIL = file 0's block (ms_load_open)
                 ld      a,56
+                or      a                   ; the word under H.BINL's return is an AF, as MS-BASIC pushes it: a real
+                push    af                  ; disk ROM loads with Z clear and answers 61 (MERGE) with Z set
+                call    H_BINL              ; PTRFIL = file 0's block (ms_load_open)
+                pop     af
                 jp      raise_error
 
 ; dpl_err -- the normal error path: an unexpected EOF mid-program, a wrong marker, an

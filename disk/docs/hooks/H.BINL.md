@@ -15,6 +15,7 @@ Loads a tokenised program from the file NULO opened.
 |---|---|---|
 | PTRFIL | the block | — |
 | FILNAM+0 ($F866) | $00 for LOAD, $FF for LOAD ,R | — |
+| the word under the return address | an AF: Z clear for LOAD and RUN, Z set for MERGE | dropped |
 
 ## Behaviour
 
@@ -22,8 +23,9 @@ The handler loads the program at TXTTAB and sets VARTAB to its end. Then:
 
 - **LOAD:** it does not return. It closes the file itself and ends in direct mode with "Ok". Every open file is
   closed and the variables cleared, as CLEAR does.
-- **LOAD ,R:** on the NMS 1200 it returns with 2 bytes of BASIC's stack dropped (A = $FF, HL = VARTAB − 1);
+- **LOAD ,R:** on the NMS 1200 it drops both words and goes on at MS-BASIC's $739A (A = $FF, HL = VARTAB − 1);
   BASIC closes the file, fires H.RUNC and runs the program, keeping other open files open.
+- **MERGE:** with Z set in the word under the return address it closes the file and answers "Bad file mode" (61).
 
 ## Errors
 
@@ -39,9 +41,8 @@ BASIC run a one-statement direct line: `:CLEAR` for LOAD, `:RUN` for LOAD ,R.
 
 ## Differences from the reference
 
-For LOAD ,R ours goes through RUN, which closes the other open files; the NMS 1200 keeps them open. The word the
-reference returns through is not one BASIC pushed, and no word of BASIC's stack runs the program, so ours cannot
-copy that path.
+For LOAD ,R ours goes through RUN, which closes the other open files; the NMS 1200 keeps them open: it goes
+on at $739A, ours does not yet.
 
 ## Evidence
 

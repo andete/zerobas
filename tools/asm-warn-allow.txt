@@ -118,7 +118,7 @@ main basic/expr.asm unused ms_strchk
 main basic/expr.asm unused ms_xora
 main basic/fat.asm unused fatprim_op
 main basic/field.asm unused basicint_73e5
-main basic/field.asm unused basicint_run
+main basic/field.asm unused binl_run
 main basic/field.asm unused basicint_taprd
 main basic/field.asm unused basicint_tapst
 main basic/field.asm unused dev_lpt

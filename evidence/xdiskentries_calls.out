@@ -1,0 +1,47 @@
+# command: python3 evidence/xdiskentries.py calls
+$406F  nofile files copy call
+$4253  auto run load bload bloadr bloads offset nofile files copy call list chan rand save
+$4666  bload bloadr bloads offset nofile copy call list chan rand save
+$46FF  chan
+$4756  rand
+$4AFF  bload bloadr bloads offset files copy list rand save
+$4C5F  rand
+$4C64  rand
+$517A  rand
+$521B  rand
+$521C  rand
+$521F  chan
+$54F7  save
+$5597  rand
+$5EA4  rand
+$6627  rand
+$67D0  rand
+$6A0E  files copy chan
+$6A6D  chan rand
+$6AFA  bload bloadr bloads offset nofile copy list save
+$6B24  save
+$6C1C  auto run load bload bloadr bloads offset nofile files copy call list chan rand save
+$6F0B  offset save
+$7323  files copy
+$7328  files copy
+$7D31  auto run load bload bloadr bloads offset nofile files copy call list chan rand save
+
+screens
+auto    all: AUTO
+run     all: ONE TWO
+load    all: THREE
+bload   all: 62 42
+bloadr  all: 42
+bloads  all: FROM DISK TO SCREEN
+offset  all: 62 42
+nofile  all: 53 30
+files   all: C .BIN B .TXT A .TXT AUTOEXEC.BAS - B .TXT A .TXT - 53 50
+copy    all: 42 B .BAK A .BAK 53 60 5 70
+call    all: 5 30 2 40
+list    all: M.BIN 42 N.BIN 43
+chan    REF_VG_8020_NMS_1200, National_CF-3300, Sony_HB-F500, Sony_HB-F700P: -1 9 9 711 color auto goto list run
+chan    Philips_NMS_8250: -1 9 9 711
+rand    REF_VG_8020_NMS_1200, National_CF-3300, Sony_HB-F500, Sony_HB-F700P: 5 1.5 Z color auto goto list run
+rand    Philips_NMS_8250: 5 1.5 Z
+save    REF_VG_8020_NMS_1200, National_CF-3300, Sony_HB-F500, Sony_HB-F700P: Ok color auto goto list run
+save    Philips_NMS_8250: Ok

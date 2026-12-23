@@ -439,6 +439,11 @@ zpg_set:
                 ret
                 include "basic/mschan-in.inc"
 dev_lpt:        db      "LPT:",0            ; with dev_crt / dev_grp (basic/files.asm)
+                ds      $739A - $, $00
+; Pin $739A: a real disk ROM returns here from H.BINL when the loaded program is to run (`,R`, RUN "name"),
+; with VARTAB at the program's end.
+binl_run:
+                jr      basicint_run
                 ds      $73AC - $, $00
 basicint_run:
                 call    ms_linker           ; the links of the game's program rebuilt (basic/interp.asm)

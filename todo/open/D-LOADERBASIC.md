@@ -227,4 +227,6 @@
       🧭 **JOOST 2026-12-23**: "yes, add them and push when green" (`FRE`, `ON STOP GOSUB`, `STOP ON`).
       ✅ **`FRE`, `ON STOP GOSUB`, `STOP ON`, 2026-12-23**: 16,291 B, 93 free. 493 B together, not the 262 first estimated: starting a trap's
         handler was not counted. All three disks go on to the line the full BASIC reaches. Gate: 44 programs.
-      ➡️ **NEXT**: another disk ROM than ours. The result goes to Joost, who decides whether it is ready for C-BIOS. The prompt (step 2) is measured after that.
+      ✅ **ANOTHER DISK ROM, 2026-12-23**: programs start with five makers' disk ROMs; `BLOAD`, `COPY` and `FILES` do not work with them yet
+        (D-DISKROMENTRIES), so step 1 is not ready for a machine with a real disk interface.
+      ➡️ **NEXT**: D-DISKROMENTRIES. The result goes to Joost, who decides whether it is ready for C-BIOS. The prompt (step 2) is measured after that.
