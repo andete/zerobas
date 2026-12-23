@@ -209,4 +209,17 @@
         ([`readspeed_run.out`](../../evidence/readspeed_run.out)).
         - Found by measuring first: after an error in `READ`, the next `READ` went on from the wrong item in 6 of 6 cases. The
           VG-8020 stores the position when the statement ends. Gate: `make readerl-acceptance`, seven rows added.
-      ➡️ **NEXT**: Joost's word on that list, or on where the disk collection is, so that the set can be counted instead of assumed.
+      📏 **THE COLLECTION COUNTED, 2026-12-23** (names and counts only): 574 different BASIC programs, each checked for words the small
+        ROM lacks. A count of words, not a run; programs saved as text on tape (about 1,070 files) are not in it.
+        - Programs with every word present, now / with `VDP()` `VDP()=` `STRIG()` `CALL` `FILES` `INPUT$` / with `COPY` too: `AUTOEXEC.BAS`
+          (32) 21/25/28, disk programs with `BLOAD` (80) 46/57/61, tape programs with `BLOAD` (62) 19/20/20.
+        - The earlier list (`SOUND`, `SPC`, `TAB`, `INSTR`, the conversions ...) helps one program. The tape programs are mostly whole games
+          (drawing, `PLAY`, sprites, `OPEN`): those need the full BASIC.
+        - Cost, measured by building: `CALL` 0 B, `STRIG()` 7, `COPY` 19, `FILES` 22, `VDP()` 88, `INPUT$` 366; `VDP()=` about 4,700 B through the
+          shared drawing entry, so it needs a direct path to the register write.
+      🧭 **JOOST 2026-12-23**: "yes, add the seven words and push when green".
+      ✅ **THE SEVEN WORDS, 2026-12-23** ([`loaderbasic_rom.md`](../../evidence/loaderbasic_rom.md)): 15,727 B, 657 free. `TRON` and `STOP ON` are out.
+        `VDP()=` has a direct path to the register write. The disk ROM's `FRMEVL`, `FRESTR` and `CHRGTR` addresses are in the ROM:
+        without them `COPY` and `FILES "name"` gave error 9. Gate: 39 programs against the full BASIC.
+      ➡️ **NEXT**: run the collection's loaders on the small BASIC (the count was of words only), fix what fails, then another disk
+        ROM than ours. The result goes to Joost, who decides whether it is ready for C-BIOS. The prompt (step 2) is measured after that.

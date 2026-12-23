@@ -40,6 +40,7 @@ from __future__ import annotations
 import os
 import struct
 import sys
+import tempfile
 
 _HERE = os.path.dirname(os.path.abspath(__file__))
 _ROOT = os.path.dirname(os.path.dirname(_HERE))
@@ -47,19 +48,14 @@ _TESTS = os.path.join(_ROOT, "tests")
 if _TESTS not in sys.path:
     sys.path.insert(0, _TESTS)
 
+sys.path.insert(0, os.path.join(_ROOT, "probes", "lib"))
+import probe_tmp  # noqa: E402,F401
 from msxtest import MAIN_BASE, Machine, assemble_main  # noqa: E402  (path set up above)
 
-ROM_PATH = "/tmp/zerobas_basic_bastok.rom"
-SYM_PATH = "/tmp/zerobas_basic_bastok.sym"
 SRC_ADDR = 0xC000     # scratch: ASCII source line (free RAM in the host model)
 DST_ADDR = 0xC100     # scratch: token output buffer
 
 BASIC_DISK_ID = 0xFF  # basic/sysvars.inc: on-disk tokenised-BASIC marker byte
-
-
-def build_rom() -> None:
-    """Assemble the merged main ROM (msxtest.assemble_main) so `Tokeniser` below has a fresh one."""
-    assemble_main(ROM_PATH, SYM_PATH)
 
 
 class Tokeniser:
@@ -67,13 +63,16 @@ class Tokeniser:
     one statement body at a time via the real `tokenise` label."""
 
     def __init__(self):
-        build_rom()
         # ⚠️ $2812, and it used to be msxtest.Machine's $4000 DEFAULT -- the retired
         # lean 16 KB cart's org. This module builds basic/main.asm to get a real
         # tokeniser for the disk corpus's .BAS fixtures, so until 2026-07-29 those
         # fixtures were crunched by the LEAN tokeniser. The base is named at the call
         # site now (docs/archive/spec-lean-retire-s3-gates.md §5, F-U).
-        self.m = Machine(ROM_PATH, SYM_PATH, rom_base=MAIN_BASE)
+        # A folder of its own: two probes at once must not read each other's half-written files.
+        with tempfile.TemporaryDirectory(prefix="zb_bastok_") as tmp:
+            rom, sym = os.path.join(tmp, "main.rom"), os.path.join(tmp, "main.sym")
+            assemble_main(rom, sym)
+            self.m = Machine(rom, sym, rom_base=MAIN_BASE)
 
     def crunch(self, body_text: str) -> bytes:
         """Tokenise one statement BODY (no line number) -> bytes INCLUDING the

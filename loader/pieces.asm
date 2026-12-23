@@ -173,6 +173,21 @@ disk_prog_load:
                 ld      a,56
                 jp      raise_error
 
+; --- STOP, VDP(n)= ----------------------------------------------------------------
+ex_stop:                                    ; STOP alone: there is no ON STOP for STOP ON to arm
+                rst     $10
+                jp      z,do_break
+                jp      stmt_error
+; VDP(n)= is the one drawing operation here: straight to the register write
+spr_tenant:
+                xor     a
+                ld      (GFX_RES),a
+                call    gfx_vdp_wr
+                ld      a,(GFX_RES)
+                or      a
+                ret     z
+                jp      raise_error
+
 ; --- CLOSE, MAXFILES, KEY, SCREEN's sprite size -------------------------------------
 ex_close:
                 jp      fs_close
@@ -202,7 +217,10 @@ at_409B:        jp      repl                ; READYR
 at_4173:        jp      boot_run            ; the line after BUF+9
 at_4253:        jp      ms_linker           ; LINKER
 at_4601:        jp      newstt_go           ; NEWSTT
+at_4666:        jp      zb_chrgtr           ; CHRGTR
+at_4C64:        jp      zb_frmevl           ; FRMEVL
 at_542F:        jp      zb_frmqnt           ; FRMQNT
+at_67D0:        jp      zb_frestr           ; FRESTR
 at_6C1C:        jp      ms_clsall           ; the open files closed
 at_6EC9:        jp      ms_bload_ret        ; the word BLOAD's name parse returns to
 at_6F1D:        jp      msf_node            ; after H.POSD

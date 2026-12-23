@@ -14,7 +14,7 @@ full BASIC. Until now its size was computed from routine lengths; this is an ass
 - A call from one ROM to the other becomes a direct call. A routine that is only a jump disappears.
 - A statement or function that is left out gives error 2. Errors are printed as a number.
 - The hand-written pieces are in [`loader/pieces.asm`](../loader/pieces.asm): the start-up without a second ROM, `LOAD` and `BLOAD`
-  without tape, `KEY ON/OFF`, `SCREEN`'s sprite size, and the 11 fixed addresses at which our disk ROM enters BASIC.
+  without tape, `KEY ON/OFF`, `SCREEN`'s sprite size, and the 14 fixed addresses at which our disk ROM enters BASIC.
 
 ## Size
 
@@ -23,7 +23,9 @@ full BASIC. Until now its size was computed from routine lengths; this is an ass
 | computed for the same set | 16,123 |
 | first assembly, tape and second-ROM code still in | 16,696 |
 | first ROM that ran, no disk | 15,931 |
-| now, with the fixed addresses for a disk ROM | 15,265 |
+| with the fixed addresses for a disk ROM | 15,265 |
+| after the rewrites of the same day | 15,074 |
+| now, with seven more words | 15,727 |
 | room at $4000 | 16,384 |
 
 The computed figure missed 778 B: start-up code, joints and the sprite size of `SCREEN`. The hand-written pieces and the direct calls
@@ -34,10 +36,10 @@ gave more than that back. The last step came from choosing the routines by what 
 The machine is the C-BIOS MSX1 image without BASIC, with this ROM in the empty 16 KB at $4000. It calls published BIOS entries only.
 `make loader-acceptance` runs each test program on this machine and on the full BASIC and compares the two screens.
 
-- 18 of 18 programs in a cartridge give the same screen, apart from the two intended differences: `Error 14` for a message, and no prompt after a
+- 22 of 22 programs in a cartridge give the same screen, apart from the two intended differences: `Error 14` for a message, and no prompt after a
   program ends. They cover variables of all types, arrays, strings, `FOR`, `GOSUB`, `ON`, `IF`, `READ`, `ON ERROR`, `RESUME`, `USR`,
   `POKE`, `VPOKE`, `SCREEN`, `COLOR`, `WIDTH`, `LOCATE`, `KEY`, `CLEAR`, `MAXFILES`, `BEEP`, and nine errors.
-- 9 of 9 disks give the same screen with our disk ROM: `AUTOEXEC.BAS`, `RUN "name"`, `LOAD` with `,R`, `BLOAD` alone, with `,R`, `,S`
+- 13 of 13 disks give the same screen with our disk ROM: `AUTOEXEC.BAS`, `RUN "name"`, `LOAD` with `,R`, `BLOAD` alone, with `,R`, `,S`
   and an offset, a missing file, and a list of files from `DATA`.
 - A statement that is left out (`PLAY`) and an operator that is (`^`) give error 2.
 - Not tested: another disk ROM than ours, and real loader disks.
@@ -57,9 +59,29 @@ Ticks for a loop, full BASIC / small BASIC (`TIME`, one run each, on the ROM of 
 | 300 `VAL("&H1F")` | 47 | 41 |
 | 200 `LOCATE`, `PRINT` | 56 | 54 |
 
+## Seven more words, chosen by a count
+
+The count (names and counts only) went over 574 different BASIC programs of a disk and tape collection and asked for each
+whether the small BASIC has every word in it. It is a count of words, not a run. Programs with every word present:
+
+| | before | with the seven |
+|---|---|---|
+| `AUTOEXEC.BAS` (32) | 21 | 28 |
+| disk programs with `BLOAD` (80) | 46 | 61 |
+| tape programs with `BLOAD` (62) | 19 | 20 |
+
+The seven are `CALL`, `COPY`, `FILES`, `INPUT$`, `STRIG()`, `VDP()` and `VDP()=`. Together with three more fixed addresses they take 653
+bytes; 657 are free. `TRON` and `STOP ON` are out: `TROFF` and `ON STOP` are not there either.
+
+- `VDP()=` goes straight to the register write (`spr_tenant` in [`loader/pieces.asm`](../loader/pieces.asm)). Through the entry that all drawing
+  statements share it brought in 4,700 bytes of them.
+- `COPY` and `FILES "name"` gave error 9 at first: the disk ROM reads the name with BASIC's `FRMEVL` ($4C64) and `FRESTR` ($67D0), and the
+  small ROM had other code there. Both are fixed addresses now, and so is `CHRGTR` ($4666).
+- `make loader-acceptance` has 39 programs, eight of them for these words, each against the full BASIC.
+
 ## What else would fit
 
-What the ROM grows by when one more entry point is let in (made with the same tool, assembled, not run):
+Measured before the seven words went in: what the ROM grows by when one more entry point is let in (assembled, not run).
 
 | | bytes |
 |---|---|

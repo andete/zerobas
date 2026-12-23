@@ -6,9 +6,9 @@
 
 The small BASIC runs on the C-BIOS MSX1 image without a BASIC. Two sets:
 
-  cart   a program in a BASIC cartridge, no disk ROM: variables, strings, arrays, flow, errors, screen, machine
-         code. One statement that is left out must give error 2.
-  disk   files on a disk, with our disk ROM: AUTOEXEC.BAS, RUN "name", LOAD ,R and BLOAD in its forms.
+  cart   a program in a BASIC cartridge, no disk ROM: variables, strings, arrays, flow, errors, screen, VDP(),
+         STRIG(), INPUT$, machine code. A statement that is left out must give error 2.
+  disk   files on a disk, with our disk ROM: AUTOEXEC.BAS, RUN "name", LOAD ,R, BLOAD in its forms, FILES, COPY, CALL.
 
 And `hook`: no interrupt can come while the disk ROM's INIT has the timer hook half written, on either BASIC.
 
@@ -170,6 +170,41 @@ PROGS = {
         'GOTO 50',
         'Z=Z+1:RETURN',
     ],
+    'vdp': [
+        E,
+        'PRINT VDP(0);VDP(1);VDP(7):VDP(7)=&H1F:PRINT VDP(7);PEEK(&HF3E6)',
+        'VDP(1)=VDP(1) AND &HBF:VDP(1)=VDP(1) OR &H40:PRINT VDP(1);VDP(8)>=0',
+        'ON ERROR GOTO 90',
+        'VDP(8)=1',
+        'VDP(1)=256',
+        'PRINT VDP(9)',
+        'GOTO 80',
+        'PRINT ERR;ERL:RESUME NEXT',
+    ],
+    'strig': [
+        E,
+        'FOR I=0 TO 4:PRINT STRIG(I);:NEXT:PRINT STICK(0)',
+        'ON ERROR GOTO 60',
+        'PRINT STRIG(5)',
+        'GOTO 50',
+        'PRINT ERR;ERL:RESUME NEXT',
+    ],
+    'inputd': [
+        E,
+        'PRINT "?":A$=INPUT$(1):PRINT "[";A$;"]":A$=INPUT$(3):PRINT "[";A$;"]";LEN(A$)',
+        'ON ERROR GOTO 60',
+        'A$=INPUT$(0)',
+        'GOTO 50',
+        'PRINT ERR;ERL:RESUME NEXT',
+    ],
+    'nodisk': [
+        E,
+        'ON ERROR GOTO 60',
+        'CALL FORMAT',
+        '_XYZ',
+        'GOTO 50',
+        'PRINT ERR;ERL:RESUME NEXT',
+    ],
     'noerr': [
         E,
         'FOR I=1 TO 2',
@@ -179,8 +214,13 @@ PROGS = {
 }
 ONLY_SMALL = {                                  # what the small BASIC says to a statement it does not have
     "left": ([E, "PLAY \"C\""], ["Error 2 in 20"]),
+    "left3": ([E, "TRON"], ["Error 2 in 20"]),
+    "left4": ([E, "STOP ON"], ["Error 2 in 20"]),
     "left2": ([E, "PRINT 2^3"], ["Error 2 in 20"]),
 }
+
+
+TYPED = {"inputd": 'after time 7 {type "Q"}; after time 8 {type "XYZ"}'}
 
 
 def bas(*lines):
@@ -207,6 +247,17 @@ DISKS = {
                "M.BIN": binary(0xD000, CODE)},
     "nofile": {"AUTOEXEC.BAS": bas(E, "ON ERROR GOTO 50", 'BLOAD "NONE.BIN"', "GOTO 40",
                                    "PRINT ERR;ERL:RESUME NEXT")},
+    "files": {"AUTOEXEC.BAS": bas(E, "FILES", 'PRINT:PRINT "-":FILES "*.TXT"', 'PRINT:PRINT "-":ON ERROR GOTO 70',
+                                  'FILES "NONE.*"', "GOTO 60", "PRINT ERR;ERL:RESUME NEXT"),
+              "A.TXT": b"one", "B.TXT": b"two", "C.BIN": binary(0xD000, CODE)},
+    "copy": {"AUTOEXEC.BAS": bas(E, "ON ERROR GOTO 90", 'COPY "M.BIN" TO "N.BIN"', 'BLOAD "N.BIN",R:PRINT PEEK(&HD100)',
+                                 'COPY "*.TXT" TO "*.BAK":FILES "*.BAK":PRINT', 'COPY "NONE" TO "X"', 'COPY "M.BIN"',
+                                 "GOTO 80", "PRINT ERR;ERL:RESUME NEXT"),
+             "M.BIN": binary(0xD000, CODE), "A.TXT": b"one", "B.TXT": b"two"},
+    "copybig": {"AUTOEXEC.BAS": bas("CLEAR 200,&HCFFF:" + E, 'COPY "BIG.BIN" TO "B2.BIN":COPY "B2.BIN" TO "B3.BIN"',
+                                    'BLOAD "B3.BIN":PRINT PEEK(&HA000);PEEK(&HA8FF);PEEK(&HB6FF)', "GOTO 40"),
+                "BIG.BIN": binary(0xA000, bytes((i * 7 + (i >> 8)) & 255 for i in range(0x1700)))},
+    "call": {"AUTOEXEC.BAS": bas(E, "ON ERROR GOTO 60", "CALL SYSTEM", "CALL XYZ", "GOTO 50", "PRINT ERR;ERL:RESUME NEXT")},
     "list": {"AUTOEXEC.BAS": bas("CLEAR 200,&HCFFF:" + E,
                                  "FOR I=1 TO 2:READ F$:BLOAD F$,R:PRINT F$;PEEK(&HD100):NEXT", "GOTO 30",
                                  "DATA M.BIN,N.BIN"),
@@ -247,6 +298,7 @@ proc bye {{}} {{
   exit
 }}
 after time {secs} bye
+{TYPED.get(name, "")}
 """)
     r = subprocess.run(omsx_preflight.guarded(["openmsx", "-machine", machine, *media, "-script", script]),
                        capture_output=True, text=True, timeout=100, env=dict(os.environ, OPENMSX_USER_DATA=tmp))
@@ -304,7 +356,7 @@ def main() -> int:
                 os.makedirs(d)
                 for f, data in files.items():
                     open(os.path.join(d, f), "wb").write(data)
-                jobs["disk", n, m] = pool.submit(screen, tmp, "d" + n, m, ["-diska", d], 16)
+                jobs["disk", n, m] = pool.submit(screen, tmp, "d" + n, m, ["-diska", d], 45 if n == "copybig" else 16)
         hooks = {m: pool.submit(hook_open, tmp, m) for m in ("SMALLD", "FULLD")} if not only or "hook" in only else {}
     bad = 0
     for m, job in hooks.items():
