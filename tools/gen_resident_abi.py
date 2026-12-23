@@ -167,8 +167,6 @@ REQUIRED_DISK_RAM = [
     # (docs/disk/disk-code-home.md §3). basic/sv-savdisk.inc is assembled
     # into disk.rom; every main cell it spells is published here, so the body
     # needs no disk-side re-declaration.
-    "PRGEND",                   # addr of the $0000 end-of-program marker: the
-                                # image walk's inclusive end is PRGEND+1
     "DSV_PTR",                  # SAVE: the image walk's current source byte
     "DSV_END",                  # SAVE: its last source byte, inclusive
     "DISKSLOT_OK",              # disk_write_begin's own guard. The body is shared

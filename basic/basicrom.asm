@@ -77,6 +77,6 @@ brom_run:
                 ld      hl,(BROM_TEXT)
                 inc     hl
                 ld      (TXTTAB),hl         ; the program starts at TEXT + 1
-                ld      hl,$C000-2
-                ld      (PRGEND),hl         ; VARTAB = PRGEND + 2 = $C000 (measured)
+                ld      hl,$C000            ; as on the references (measured)
+                ld      (VARTAB),hl
                 jp      run_prog

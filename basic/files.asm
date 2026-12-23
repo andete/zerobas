@@ -143,10 +143,11 @@ new_prog_quiet:
                 ; (`POKE &HF677,&HC0:POKE &HC000,0:NEW` puts the program at $C001).
                 ; The cold start seeds $8001.
                 ld      hl,(TXTTAB)
-                ld      (PRGEND),hl         ; end marker sits at the base
                 ld      (hl),a              ; $0000 end marker at the base (A = 0)
                 inc     hl
                 ld      (hl),a
+                inc     hl
+                ld      (VARTAB),hl
                 jp      vars_reset          ; rebase the scalar and array regions
 ; --- hstke / hrunc: call H.STKE ($FEDA) / H.RUNC ($FECB), every register kept ---
 ; Software hands BASIC work through these hooks (MemMan's installer points H.STKE at

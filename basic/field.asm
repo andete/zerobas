@@ -405,9 +405,8 @@ newstt_line:
 ; ($F6C2) to its end themselves. Black-box on the VG-8020: variables cleared, DATA
 ; restored, the variables start AT VARTAB AS GIVEN, HL ignored, the rest of the
 ; calling statement dropped -- a bare RUN in every way but where the program ends.
-; zerobas keeps that end in PRGEND (vars_reset derives VARTAB = PRGEND + 2), so it
-; is taken FROM the game's VARTAB, then RUN starts at the top level (run_prog_top
-; resets SP, dropping BLOAD,R's frames). The program is RELINKED first, like every
+; RUN starts at the top level (run_prog_top resets SP, dropping BLOAD,R's
+; frames). The program is RELINKED first, like every
 ; load (cload.asm load_commit_prog): the VG-8020 runs a program whose first line
 ; link was garbled.
 ; Evidence: evidence/basicint_pins.out, evidence/basicint_probe.out.
@@ -442,7 +441,7 @@ zpg_set:
 dev_lpt:        db      "LPT:",0            ; with dev_crt / dev_grp (basic/files.asm)
                 ds      $73AC - $, $00
 basicint_run:
-                call    ms_linker           ; PRGEND from the game's VARTAB, the links rebuilt (basic/interp.asm)
+                call    ms_linker           ; the links of the game's program rebuilt (basic/interp.asm)
                 jp      run_prog_top
     ENDIF
 ; stmt_start -- HL = the statement SAVTXT names (past its `:`, or past the line header). A clobbered.

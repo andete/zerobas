@@ -79,7 +79,6 @@ def run():
     s = m.sym
     # The string-heap scaffold test_str_engine.py uses: a program end, an empty
     # variable chain, a CLEAR 4096-sized pool, a cold heap.
-    m.poke_w(s["PRGEND"], 0x9000)
     m.poke(0x9000, b"\x00\x00")
     m.empty_vars(0x9002)
     m.poke(0x9002, b"\x00\x00")

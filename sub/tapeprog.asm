@@ -182,7 +182,7 @@ ctp_done:
                 ld      a,(CASVFY)
                 or      a
                 jr      nz,ctp_verify_done  ; CLOAD? -> report, memory not mutated
-                ; the commit (end marker, PRGEND, relink, H.STKE). CF clear.
+                ; the commit (end marker, VARTAB, relink, H.STKE). CF clear.
                 ld      ix,p0_load_commit_prog
                 jp      p1cb
 

@@ -183,7 +183,7 @@ err_no_resume:  db      "No RESUME",0
 
 
 ; --- vars_reset: no variables and no arrays ---------------------------------
-; The variables begin right after the program, so whenever PRGEND moves (every
+; The variables begin right after the program, so whenever VARTAB moves (every
 ; program edit) they are gone. Like stock MSX-BASIC, a program edit clears them all.
 ; Callers: new_prog and new_prog_quiet (basic/files.asm), run_prog, clr_done,
 ; relink (here and in the sub-ROM lineedit tenant).
@@ -213,12 +213,9 @@ vars_reset:
                 dec     hl
                 ld      (DATPTR),hl
                 call    heap_reset
-                ld      hl,(PRGEND)
-                inc     hl
-                inc     hl                  ; HL = PRGEND+2 (empty scalar region)
-; vars_empty: HL = where the variables begin -> there are none, and no arrays.
+; vars_empty: no variables and no arrays, from the program's end on.
 vars_empty:
-                ld      (VARTAB),hl
+                ld      hl,(VARTAB)
                 ld      (ARYTAB),hl
                 ld      (STREND),hl
                 ret

@@ -123,7 +123,7 @@ clr_wipe:
                 call    hstke
                 call    clear_vars
                 call    vars_reset          ; CLEAR wipes any live scalars/arrays too;
-                                            ; PRGEND is already valid here
+                                            ; VARTAB is already valid here
                                             ; (a program may already exist)
                 pop     hl                  ; the OLD frontier
                 ld      de,(CSP)            ; the NEW one

@@ -7,13 +7,13 @@
       the same location or mechanism as the references"; take whichever route is closer for each cell, cheapest first.
       WHAT: D-BOOTCELLS step 3 moved zerobas's own state (SUBSLOT / SUBSLOT_OK, the control pool's GSP FSP CSP
       TSP, the line editor's RL_HL / RL_ROW0 / RL_COL0, the block cursor's CSR_ADDR / CSR_CHAR / CSR_ON,
-      TXTCEIL, PRGEND) out of the published MS-BASIC cells (PARM1, PARM2, CONLO, SUBFLG,
+      TXTCEIL) out of the published MS-BASIC cells (PARM1, PARM2, CONLO, SUBFLG,
       SLTWRK) into the trap table's unused tail ($FC88, $FC8A-$FC98) and $FAF5-$FB02 (basic/sysvars.inc, the build
       guards there). The published cells now hold the VG-8020's values; the moved values show in those undefined
       bytes instead (evidence/AE_bootcells3_diff_after.out). subsig-acceptance read $FAF9 and went red (200 against
       0); it now reads only its subject, EXBRSA at $FAF8, and names this item.
-      ROUTES (for Joost): (a) need fewer cells -- derive what can be derived (PRGEND is VARTAB - 2;
-      TXTCEIL stays: it guards the disk work area when CLEAR raises HIMEM), keep transient state on
+      ROUTES (for Joost): (a) need fewer cells -- derive what can be derived (the program's end is VARTAB,
+      as on the references; TXTCEIL stays: it guards the disk work area when CLEAR raises HIMEM), keep transient state on
       the stack; (b) the references' own mechanism -- MS-BASIC keeps its state in its documented cells and RAM below
       HIMEM; zerobas could take its few remaining bytes the way a BASIC extension does (below HIMEM, which moves FRE
       and needs a ruling against tier 4's FRE match) or in the cells whose meaning it actually implements; (c) a mix.

@@ -113,7 +113,7 @@ dl_lnok:
                 ; variable area up behind it, so a store bounded only by STKTOP
                 ; would walk the variables into the live stack.
                 ; STK_STORE_RESERVE: the VG-8020's store edge, sysvars.inc.
-                ld      de,-STK_STORE_RESERVE
+                ld      de,2-STK_STORE_RESERVE  ; (the store compares VARTAB, 2 above the end marker)
                 add     hl,de               ; -= STK_STORE_RESERVE
                 ld      (SL_CEIL),hl
                 pop     hl
@@ -180,7 +180,7 @@ dl_ovf_report:
 ; value 0 is simultaneously the $0000 end-of-program marker. So running off the
 ; end of a typed line takes the loop's ordinary fall-through (CURLINE := link) and
 ; then its ordinary "$0000 link -> end of program" exit, back to the REPL. It is
-; deliberately not the stored program's own end marker at (PRGEND): a typed `NEW` /
+; deliberately not the stored program's own end marker (at VARTAB - 2): a typed `NEW` /
 ; `LOAD` / line edit moves that mid-line.
 ;
 ; The lineno field is never printed: print_in_lineno and record_errline are the
@@ -244,7 +244,7 @@ ic_yes:
 ; --- new_prog: clear the stored program (NEW) --------------------------------
 ; Empty program = a $0000 link word at the text base. Clobbers A, HL.
 ; (new_prog's body is in basic/files.asm.) NEW is the only thing that clears TRON;
-; the tail `jp vars_reset` rebases both the scalar region (ARYTAB = PRGEND+2) and the
+; the tail `jp vars_reset` rebases both the scalar region (ARYTAB = VARTAB) and the
 ; array area's "no arrays" sentinel (docs/concepts/variables.md;
 ; docs/spec-basic-arrays-slice4b-scalar-reloc.md §3b).
 
@@ -265,7 +265,7 @@ run_prog_at:                                ; RUN <lineno>: GOTOTGT = that line
                 call    hrunc               ; RUN, once
                 call    clear_vars
                 call    vars_reset          ; a fresh RUN has no live scalars/arrays;
-                                            ; PRGEND is already correct here. Not
+                                            ; VARTAB is already correct here. Not
                                             ; redundant: clear_vars does not call
                                             ; vars_reset (docs/concepts/variables.md;
                                             ; docs/spec-basic-arrays-slice4b-

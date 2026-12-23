@@ -252,8 +252,7 @@ def run():
     out = run_prog_cap(m, [(10, "X=5:P=VARPTR(X):X=X+1:X%=2:X%=X%*3"),
                            (20, "PRINT X;VARPTR(X)=P;X%")])
     check("existing targets: value, address, int", out, b" 6 -1  6 \r\n")
-    base = m.mem[m.sym["PRGEND"]] | (m.mem[m.sym["PRGEND"] + 1] << 8)
-    base += 2
+    base = m.mem[m.sym["VARTAB"]] | (m.mem[m.sym["VARTAB"] + 1] << 8)
     end = m.mem[m.sym["ARYTAB"]] | (m.mem[m.sym["ARYTAB"] + 1] << 8)
     chain, a = [], base
     while a < end:

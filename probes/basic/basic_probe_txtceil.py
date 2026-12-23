@@ -3,7 +3,7 @@
 # SPDX-License-Identifier: BSD-2-Clause
 r"""D-TXTCEIL acceptance — a line store may not grow past the string-pool floor.
 
-The line store used to compare `PRGEND + size` against the CONSTANT `TXTMAX`
+The line store used to compare `VARTAB + size` against the CONSTANT `TXTMAX`
 (`$DB00`), so `CLEAR n,himem` never reached the check and the program grew PAST
 HIMEM into the string and variable area, silently. `dl_store` now publishes the
 live variable-region ceiling in `SL_CEIL` and the lineedit tenant bounds against
@@ -12,7 +12,7 @@ it. This is the row that pins that, and it went **−225 B → +71 B** across th
 🎯 THE INVARIANT NEEDS NO ORACLE, AND THAT IS THE WHOLE REASON THIS PROBE EXISTS
 SEPARATELY:
 
-        PRGEND  <=  HIMEM - POOL
+        VARTAB  <=  HIMEM - POOL
 
 It is a claim about ZEROBAS's own map and holds whatever a machine reserves per
 file channel. `crf-oomsay` / `crf-oomlst` in `basic_probe_lnblank.py` compare
@@ -45,18 +45,8 @@ import omsx_repl                                                  # noqa: E402
 import probe_report                                               # noqa: E402
 
 ZB_M = os.environ.get("ZEROBAS_BASIC_MACHINE", "zerobas_MSX1_EU_DISK")
-# PRGEND is zerobas's own cell: its address comes from the build's symbol table.
-def _sym(name):
-    import re as _re
-    for _ln in open(os.path.join(ROOT, "build", "basic-reloc.sym")):
-        _m = _re.match(rf"^{name}\s+EQU\s+([0-9A-Fa-f]+)H", _ln)
-        if _m:
-            return int(_m.group(1), 16)
-    raise SystemExit(f"{name} is not in build/basic-reloc.sym -- build first")
-
-
 TXTTAB, HIMEM = 0xF676, 0xFC4A
-PRGEND = _sym("PRGEND")
+VARTAB = 0xF6C2                          # the program's end
 MEMSIZ, STKTOP = 0xF672, 0xF674          # the string space lies between them
 BODY = "REM " + "A" * 30                 # ~36 stored bytes per line
 LABEL_W = 9
@@ -92,7 +82,7 @@ def run(nlines, pool, gap):
     prog = (["A=PEEK(&HF676)+256*PEEK(&HF677)", f"CLEAR {pool},A+{gap}"]
             + [f"{10 * (k + 1)} {BODY}" for k in range(nlines)]
             + [f'PRINT"[T";{peek16(TXTTAB)};"]"',
-               f'PRINT"[E";{peek16(PRGEND)};"]"',
+               f'PRINT"[E";{peek16(VARTAB)};"]"',
                f'PRINT"[H";{peek16(HIMEM)};"]"',
                f'PRINT"[P";{peek16(MEMSIZ)};"]"',     # apart: memory is full, a longer sum does not fit
                f'PRINT"[S";{peek16(STKTOP)};"]"'])
@@ -162,13 +152,13 @@ def main():
         bad += not ok
         print(probe_report.row(
             "ok" if ok else "DIFF", label, LABEL_W,
-            {"zb": f"stored={stored} PRGEND={r['E']} floor={floor} head={head}"},
+            {"zb": f"stored={stored} VARTAB={r['E']} floor={floor} head={head}"},
             note))
 
     print(probe_report.footer(len(sel), len(sel),
                               f"{len(sel) - bad} within the pool floor, "
                               f"{bad} not"))
-    print("SIDE: zb only — `PRGEND <= HIMEM - POOL` is a claim about "
+    print("SIDE: zb only — `VARTAB <= HIMEM - POOL` is a claim about "
           "ZEROBAS's own map. The references reserve 293 + 267*MAXFILES below "
           "HIMEM against 12 + 50*MAXFILES here (D-HIMEMRES), so an FRE(0) "
           "comparison measures that architectural difference and not this rule.")

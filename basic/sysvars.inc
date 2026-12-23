@@ -82,7 +82,7 @@
 ; ASPCT1: published: the aspect ratio's 1st word -- $100 at the prompt (2)
 ; ASPCT2: published: the aspect ratio's 2nd word -- $100 at the prompt (2)
 ; KBFMIN: TOKBUF-1; a `:`, the byte before the direct-mode statement that SAVTXT names (1)
-; VARTAB: published: variable-table base = (PRGEND)+2 (2 B)
+; VARTAB: published: the program's end = where the variables begin (2 B)
 ; ARYTAB: published: scalar-region end == array base (2 B)
 ; STREND: published: the first free byte above the arrays (2 B)
 ; SAVSTK: 2 B: SP anchor for the trap unwind (the reference's SAVSTK)
@@ -841,13 +841,13 @@ BROM_SLOT       equ     TOKBUF+2        ; 1 B: its slot id
 TOKMAX_BODY     equ     314     ; logical ceiling: a longer body is refused (ERR 25)
 ; --- the $E1C0..$E240 window: HISTORY, and what actually lives there --------
 ; The fixed variable table that was here is gone: numeric scalars live in the contiguous chain (program text ->
-; scalars -> arrays -> free -> string heap) in the [PRGEND+2, FRETOP) region. The cells once homed in this window
+; scalars -> arrays -> free -> string heap) in the [VARTAB, FRETOP) region. The cells once homed in this window
 ; are at their published addresses, given on each cell below. (docs/sysvar-rehoming-decisions.md)
 ;
 ; The published chain TXTTAB <= VARTAB <= ARYTAB <= STREND is honoured as a whole, because a consumer computes
-; array space as STREND-ARYTAB. VARTAB == (PRGEND)+2; ARYTAB is the end of the scalar region and the base of the
+; array space as STREND-ARYTAB. ARYTAB is the end of the scalar region and the base of the
 ; array region; STREND is the first free byte above it, with no end mark (as on the VG-8020 in every swept state).
-; ARYTAB is an equate; VARTAB is stored by vars_reset (at every path that moves PRGEND: RUN, NEW, CLEAR, MAXFILES,
+; ARYTAB is an equate; vars_reset starts them at VARTAB (on RUN, NEW, CLEAR, MAXFILES,
 ; a program edit), ARYTAB and STREND also by whatever makes or erases a variable or an array.
 ; Evidence: probes/basic/basic_probe_sysvarsweep.py, evidence/ptrchain_probe.py.
 DIRECTF         equ     $F73C   ; 1 = executing a direct-mode line, 0 = running a (1 B)
@@ -1016,7 +1016,7 @@ PLN_PTR         equ     $F7B2   ; 2 B: LINEBUF pointer at the body (HL)
 
 ; --- Phase 1: minimal string-variable store (own-design; see PROVENANCE.md) --
 ; String variables are keyed by the same 2-character name as numeric ones and live in the unified scalar chain
-; [PRGEND+2, ARYTAB) beside the numeric scalars (basic/vars.asm str_get_key/str_set_key over
+; [VARTAB, ARYTAB) beside the numeric scalars (basic/vars.asm str_get_key/str_set_key over
 ; basic/varfind.asm). STRMAX is a build-wide knob, consulted by string-heap body allocation.
 ; Evidence: docs/spec-basic-arrays-slice4c-string-scalar-unification.md §5.
 STRMAX          equ     255     ; string heap
@@ -1360,10 +1360,6 @@ DB_RESPTR       equ     $F5F2   ; resume: the token to restart at (2 B)
     IF (DB_WIN / 256) != ((DB_WIN + DB_WINSZ - 1) / 256)
                 db      DB_WIN_MUST_SIT_IN_ONE_PAGE__PCHAR_COMPARES_THE_LOW_BYTE
     ENDIF
-; PRGEND sits in TRPTBL's reserved tail (constant 0 on the VG-8020), past the
-; control pool.
-PRGEND          equ     $FC96   ; addr of the $0000 end-of-program marker (2 bytes)
-
 ; --- Variables and arrays (basic/varfind.asm, basic/files.asm; docs/concepts/variables.md)
 ; Work cells of the search and of an array reference. They share bytes with scratch that is never live while
 ; a statement evaluates: the tokeniser's (TKNAME / TKRADIX / TKRTOK), CLOAD's and BLOAD's (CLPTR / CLINK /
@@ -1903,7 +1899,7 @@ LE_OP_AUTO              equ 7   ; lineedit: AUTO [<start>][,<inc>] -- PARSE ONLY
 ; store_line marshals: a second value namespace on them, like LE_OP on DISKOP_OP.
 ; They do not overlap: every reader of SL_NUM / SL_SIZE / SL_TOK is on the
 ; LE_OP_STORE path (le_store itself, prog_find_del (SL_NUM) and open_gap
-; (SL_SIZE)); delete_at reads only SL_SLOT + PRGEND; relink_body reads neither.
+; (SL_SIZE)); delete_at reads only SL_SLOT + VARTAB; relink_body reads neither.
 ; One subrom_call reaches exactly one LE_OP, so a store and a delrange are never
 ; in flight together. SL_SLOT is not aliased: le_delrange's walk hands it to
 ; delete_at for its real store_line meaning.
@@ -2247,7 +2243,7 @@ CAS_VMIS        equ     $F879   ; sticky: 1 = a verify mismatch was seen (1) -- 
 ; The pool runs DOWN from STKTOP and collides with the variable/array region at STREND, so the
 ; reachable depth responds to CLEAR and to HIMEM. (docs/control-stack.md §1)
 ;
-;   [PRGEND+2 .. STREND)  variables + arrays, growing UP
+;   [VARTAB .. STREND)  variables + arrays, growing UP
 ;        [ the free gap ]
 ;                            control frames, growing DOWN   <- CSP
 ;   STKTOP
@@ -2890,10 +2886,6 @@ MSGESC_SUB      equ     6       ; body = this byte alone -> the sub-ROM tenant
 ; ...and the control pool's six pointers inside TRPTBL's reserved tail, below GFX_DVAL.
     IF CSP <= SUBSLOT_OK || FSP + 2 > GFX_DVAL
                 db      BOOTCELLS_CONTROL_POOL_LEFT_THE_TRPTBL_TAIL
-    ENDIF
-; ...PRGEND after it, still below GFX_DVAL.
-    IF PRGEND < FSP + 2 || PRGEND + 2 > GFX_DVAL
-                db      BOOTCELLS_PRGEND_LEFT_THE_TRPTBL_TAIL
     ENDIF
     IF GFX_Y2 + 2 > GFX_DPTR
                 db      S11_LINE_ENDPOINTS_OVERRAN_INTO_GFX_DPTR

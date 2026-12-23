@@ -71,8 +71,7 @@ load_handoff:
                 ld      hl,(EXECPTR)
                 ld      a,(RUNFLAG)
                 or      a
-                call    nz,lh_runr          ; ,R: run it; it RETURNS here (lh_runr
-                                            ; syncs VARTAB first, basic/missing.asm)
+                call    nz,lh_jphl          ; ,R: run it; it RETURNS here
 lh_back:                                    ; $6CF3's target: a game that pops our
                                             ; return and jumps there lands here with
                                             ; the cursor on top, as after a `ret`

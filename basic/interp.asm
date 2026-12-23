@@ -607,7 +607,7 @@ exd_step:
 ; The pointer stays valid across the right side: a scalar entry's address moves
 ; only if something is inserted below it or the region's base moves.
 ; var_alloc_or_find inserts only at ARYTAB, the scalar region's end;
-; entries are never deleted; the base is PRGEND + 2, which no expression moves.
+; entries are never deleted; the base is VARTAB, which no expression moves.
 ; Nothing in an expression creates a scalar (VARPTR and variable reads find, an
 ; FN call's formals live in FN_PAREA); only statements do (LET, FOR, READ/INPUT
 ; targets, SWAP, DEF FN). An auto-DIM grows the array region above ARYTAB, and
@@ -674,13 +674,9 @@ ex_let_str:
     IF BASICINT_PINS
                 jr      els_pin
 ; MS-BASIC's relink location: a disk ROM's BINL calls it (CALBAS) once the program is loaded and VARTAB (the
-; end of the program + 2) set; main's end marker (PRGEND) follows VARTAB, then every line's link is rebuilt.
+; program's end) set; every line's link is rebuilt.
                 ds      $4253 - $, $00
 ms_linker:                                  ; $4253
-                ld      hl,(VARTAB)
-                dec     hl
-                dec     hl
-                ld      (PRGEND),hl
                 jp      relink
 els_pin:
     ENDIF

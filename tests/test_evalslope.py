@@ -80,7 +80,6 @@ def run():
     m = Machine(ROM, SYM, rom_base=MAIN_BASE)
     m.trap_raise_now()   # D-DEFERRSTUDY: routines are called, not run (msxtest)
     s = m.sym
-    m.poke_w(s["PRGEND"], 0x9000)
     m.poke(0x9000, b"\x00\x00")
     m.empty_vars(0x9002)
     m.poke(0x9002, b"\x00\x00")

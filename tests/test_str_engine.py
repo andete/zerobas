@@ -57,10 +57,9 @@ def run():
     # (single un-concatenated literal/function rvalue), a var slot, or a
     # temp-descriptor-stack entry ([TEMPPOOL,TEMPBASE), where every CONCAT result
     # lands). heap_reset seeds FRETOP (empty heap) + TEMPTOP (empty temp stack) as
-    # a real cold boot does; PRGEND/ARYTAB seed the array-region ceiling every
+    # a real cold boot does; VARTAB/ARYTAB seed the array-region ceiling every
     # heap op derives (an unpoked ARYTAB=0 would send the stride-walk into the
     # sub-ROM's own code bytes and spin -- matching tests/test_arrays.py).
-    m.poke_w(s["PRGEND"], 0x9000)
     m.poke(0x9000, b"\x00\x00")
     m.empty_vars(0x9002)
     m.poke(0x9002, b"\x00\x00")

@@ -4,20 +4,20 @@
 """Regression guard for arrays slice-4b §13a-F1 (cold-boot wild write).
 
 F1 (Fable adversarial review, 2026-07-17): slice-4b added `call vars_reset` to
-`clear_vars`, which reads (PRGEND) and WRITES a $0000 array sentinel THROUGH
-(ARYTAB)=(PRGEND)+2. At cold INIT `clear_vars` runs BEFORE `new_prog` sets
-PRGEND, so PRGEND still holds power-on RAM garbage -> a wild write. With garbage
-PRGEND=$FC48, (PRGEND)+2 == HIMEM ($FC4A), so the boot zeroes HIMEM.
+`clear_vars`, which reads (VARTAB) and WRITES a $0000 array sentinel THROUGH
+(ARYTAB)=(VARTAB). At cold INIT `clear_vars` runs BEFORE `new_prog` sets
+VARTAB, so VARTAB still holds power-on RAM garbage -> a wild write. With garbage
+VARTAB=$FC4A, (VARTAB) == HIMEM ($FC4A), so the boot zeroes HIMEM.
 
-This is GREEN-SUITE-INVISIBLE: openMSX zero-fills RAM, so PRGEND reads $0000 and
+This is GREEN-SUITE-INVISIBLE: openMSX zero-fills RAM, so VARTAB reads $0000 and
 the write lands at $0002 (ROM, a silent no-op) -- every differential/acceptance
-suite passes. Only PLANTED garbage in PRGEND (as here) exposes it. The fix
+suite passes. Only PLANTED garbage in VARTAB (as here) exposes it. The fix
 removes the `vars_reset` call from `clear_vars` (every caller resets the
-scalar+array regions itself AFTER establishing PRGEND).
+scalar+array regions itself AFTER establishing VARTAB).
 
-Method: break at `clear_vars` entry, plant PRGEND=$FC48 + a HIMEM sentinel
+Method: break at `clear_vars` entry, plant VARTAB=$FC4A + a HIMEM sentinel
 ($F380); break at `new_prog` entry (after clear_vars ran, before new_prog
-rewrites PRGEND); read HIMEM back. FIXED => HIMEM survives ($F380). BUGGY =>
+rewrites VARTAB); read HIMEM back. FIXED => HIMEM survives ($F380). BUGGY =>
 $0000. Non-vacuous: re-adding the `clear_vars` vars_reset call turns it red
 (confirmed: pre-fix this probe reads HIMEM=$0000).
 
@@ -39,12 +39,12 @@ import omsx_preflight  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 SYM = os.path.join(ROOT, "build", "basic-reloc.sym")
-MACHINE = os.environ.get("ZEROBAS_BASIC_MACHINE", "zerobas_MSX1_EU_DISK")
+MACHINE = os.environ.get("ZEROBAS_BASIC_MACHINE", "zerobas_MSX1_EU")
 
 # Fixed system-var addresses (basic/sysvars.inc; RAM, mapping-independent).
-PRGEND = None     # zerobas's own cell: read from SYM in main() (D-RAMSHIFT moved it)
+VARTAB = 0xF6C2
 HIMEM = 0xFC4A
-GARBAGE_PRGEND = 0xFC48        # +2 == HIMEM: the F1 corruption target
+GARBAGE_VARTAB = HIMEM         # it names HIMEM: the F1 corruption target
 HIMEM_SENTINEL = 0xF380
 
 
@@ -63,14 +63,13 @@ def sym_addr(name):
 
 def main():
     clear_vars = sym_addr("clear_vars")
-    new_prog = sym_addr("new_prog")
-    PRGEND = sym_addr("PRGEND")         # zerobas's own cell (D-RAMSHIFT moved it)
+    new_prog = sym_addr("new_prog_quiet")
     out = tempfile.NamedTemporaryFile("r", suffix=".txt", delete=False)
     out.close()
     tcl = tempfile.NamedTemporaryFile("w", suffix=".tcl", delete=False)
     tcl.write(f"""
 debug set_bp {clear_vars:#06x} {{}} {{
-    poke {PRGEND} {GARBAGE_PRGEND & 0xFF} ; poke {PRGEND + 1} {GARBAGE_PRGEND >> 8}
+    poke {VARTAB} {GARBAGE_VARTAB & 0xFF} ; poke {VARTAB + 1} {GARBAGE_VARTAB >> 8}
     poke {HIMEM} {HIMEM_SENTINEL & 0xFF} ; poke {HIMEM + 1} {HIMEM_SENTINEL >> 8}
 }}
 debug set_bp {new_prog:#06x} {{}} {{
@@ -93,10 +92,10 @@ after time 20 {{ exit }}
 
     want = f"{HIMEM_SENTINEL:04x}"
     if himem == want:
-        print(f"PASS  §13a-F1: HIMEM survived garbage-PRGEND cold-boot "
+        print(f"PASS  §13a-F1: HIMEM survived garbage-VARTAB cold-boot "
               f"(HIMEM={himem}, sentinel intact)")
         return 0
-    print(f"FAIL  §13a-F1: cold-boot wild write through garbage PRGEND -- "
+    print(f"FAIL  §13a-F1: cold-boot wild write through garbage VARTAB -- "
           f"HIMEM={himem} (want {want}; $0000 == the F1 corruption)")
     return 1
 

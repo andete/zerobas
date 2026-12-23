@@ -4,7 +4,7 @@
 ; missing.asm -- the statements LOCATE, SWAP, TRON, TROFF and MOTOR (ex_locate,
 ; ex_swap, ex_tron, ex_troff, ex_motor), plus unrelated routines that share this
 ; region of main page 1: the string-assignment type-check exits (els_typecheck,
-; elas_typecheck), err_msgtab (ERR code -> message text), lh_runr / lh_adopt (the
+; elas_typecheck), err_msgtab (ERR code -> message text), lh_adopt (the
 ; VARTAB hand-over around BLOAD ,R) and sub_first (the early sub-ROM scan and a
 ; few work-area cells set before the cartridge INITs run).
 ; ===========================================================================
@@ -453,44 +453,16 @@ ERR_MSGTAB_N    equ     ($ - err_msgtab) / 2    ; codes 1..N are in the table
 
 ; --- a ,R program that loads a BASIC program ---------------------------------
 ; Such a program is machine code that loads its BASIC program itself and sets the
-; published VARTAB ($F6C2) to the program's end, as the reference does (VARTAB is
-; the reference's program end). This build keeps the end in PRGEND and derives
-; VARTAB = PRGEND + 2 (vars_reset), so without a hand-over the next variable reset
-; puts VARTAB at an empty program's end and the variables overwrite the program
-; text. lh_runr syncs VARTAB := PRGEND + 2 before the code runs; lh_adopt sets
-; PRGEND := VARTAB - 2 after it, a no-op unless the code changed VARTAB. The
-; $6CF3 pin reaches lh_adopt too (it jumps to lh_back).
-lh_runr:                                    ; HL = the exec address; the caller pushed
-                push    hl                  ; the cursor and `call`ed us: lh_back is our
-                ld      hl,(PRGEND)         ; return address, as for lh_jphl
-                inc     hl
-                inc     hl
-                ld      (VARTAB),hl         ; in sync before the code runs
-                pop     hl
-                jp      lh_jphl             ; bload.asm's `jp (hl)`: run it; its `ret` lands
-                                            ; on lh_back
-; When the code moved VARTAB, ARYTAB (and the array chain's $0000 terminator)
-; would still sit at the old end, possibly inside the new program's text, and the
-; next clear_vars would walk the chain through program bytes. So a moved VARTAB
-; starts the variable chain empty there; a ,R that leaves VARTAB alone keeps its
-; variables. (On the VG-8020 the variables are unusable after such a move too,
-; until the RUN resets them.) DE is free here (exec_stmt takes HL).
+; published VARTAB to the program's end. ARYTAB would still sit at the old end, inside
+; the new program's text, so when it lies below VARTAB there are no variables and no
+; arrays. (On the VG-8020 the variables are unusable after such a move too, until the
+; RUN resets them.) The $6CF3 pin comes here too (it jumps to lh_back).
 lh_adopt:                                   ; HL = the statement cursor
                 push    hl
-                ld      hl,(PRGEND)
-                inc     hl
-                inc     hl                  ; HL = the VARTAB lh_runr synced
+                ld      hl,(ARYTAB)
                 ld      de,(VARTAB)
-                or      a
-                sbc     hl,de
-                jr      z,lha_kept          ; the code left VARTAB where it was
-                ex      de,hl               ; it moved: no variables, no arrays
-                call    vars_empty
-lha_kept:
-                ld      hl,(VARTAB)
-                dec     hl
-                dec     hl
-                ld      (PRGEND),hl         ; the $0000 end marker the VARTAB implies
+                rst     $20
+                call    c,vars_empty
                 pop     hl
                 jp      exec_stmt
 

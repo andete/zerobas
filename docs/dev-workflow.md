@@ -516,7 +516,7 @@ preserved or the crunch probe regresses:
   key (name0,name1,type). Through slice-4a these ALSO lived at `VARTAB`;
   arrays slice-4b (docs/spec-basic-arrays-slice4b-scalar-reloc.md) relocated
   them into the real-MSX contiguous chain (`program text → scalars → arrays
-  → free → string heap`), sharing arrays' own `[PRGEND+2, FRETOP)` region and
+  → free → string heap`), sharing arrays' own `[VARTAB, FRETOP)` region and
   its insert-and-shift/GC-retry mechanism — `VARTAB` is now DEAD RAM in the
   repack build (128 B freed; `ARYTAB`, the new scalar/array boundary cell,
   lives at its foot). `var_find_typed`/`var_alloc_or_find` live in

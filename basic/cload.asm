@@ -155,12 +155,13 @@ cas_bufp_set:
 ;   in:  CLPTR = the store cursor just past the last line.
 ;   out: CF clear = loaded, run it. `relink`'s carry is not a result, hence the `or a`.
 load_commit_prog:
-                ; --- write the $0000 end-of-program marker and set PRGEND ---
+                ; --- write the $0000 end-of-program marker and set VARTAB ---
                 ld      hl,(CLPTR)
-                ld      (PRGEND),hl         ; end marker sits at the store cursor
                 ld      (hl),0
                 inc     hl
                 ld      (hl),0
+                inc     hl
+                ld      (VARTAB),hl
                 ; (TXTTAB is left as it stands -- the load went there)
 
                 ; --- relink: recompute every line's absolute link pointer ---
@@ -211,23 +212,14 @@ cas_ascii_load:
                 ret                         ; caller handles ,R / returns to the REPL; CF is clear here
 
 ; newstt_go -- NEWSTT ($4601) for code outside BASIC (basic/vars.asm). That code may have loaded a program first
-; (a disk ROM's H.BINL sets VARTAB past it): it becomes this BASIC's own, PRGEND := VARTAB - 2 and the lines
-; relinked; newstt_line (basic/field.asm) follows CURLIN. Then the statement runs.
+; (a disk ROM's H.BINL sets VARTAB and has the lines relinked at $4253); newstt_line (basic/field.asm) follows
+; CURLIN. Then the statement runs.
 newstt_go:
                 push    hl
-                ld      hl,(PRGEND)
-                inc     hl
-                inc     hl
+                ld      hl,(ARYTAB)
                 ld      de,(VARTAB)
-                or      a
-                sbc     hl,de
-                jr      z,nsg_line          ; VARTAB where it was
-                ex      de,hl
-                dec     hl
-                dec     hl
-                ld      (PRGEND),hl
-                call    relink
-nsg_line:
+                rst     $20
+                call    c,relink            ; one that left that out: the variables still begin inside its text
                 call    newstt_line
                 pop     hl
                 call    exec_stmt           ; HL on ':' -> the next statement; on the end -> back here

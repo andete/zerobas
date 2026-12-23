@@ -10,14 +10,14 @@ derived from the documented line-link format and address constants:
       [link:2 LE][lineno:2 LE][crunched tokens...][00]
 
   The program ends with a link word of $0000 at TXTBASE.
-  PRGEND holds the address of the $0000 end-of-program marker.
+  VARTAB-2 holds the address of the $0000 end-of-program marker.
   TXTBASE ($8001) is the text base (oracle: sysvars.inc §Step B).
 
 Oracle basis:
   - Layout and address constants from sysvars.inc and program.asm comments.
   - Link word = absolute address of the NEXT line's link field (program.asm
     `relink` comment: "A line's link = the address of the following line's link
-    field"; the last line's link = address of the $0000 end marker = PRGEND).
+    field"; the last line's link = address of the $0000 end marker = VARTAB-2).
   - Line size = 4 (link+lineno) + body length including the $00 terminator
     (program.asm store_line comment: "line size = 4 (link+lineno) + body length
     (incl 00)").
@@ -175,7 +175,7 @@ def walk_chain(m):
 def expected_link_word(entries, idx, prgend_addr):
     """The link word at entries[idx] must equal the address of the NEXT line's
     link field (program.asm relink: 'A line's link = the address of the
-    following line's link field'). For the last line that is PRGEND."""
+    following line's link field'). For the last line that is VARTAB-2."""
     if idx + 1 < len(entries):
         return entries[idx + 1]['link_addr']
     return prgend_addr
@@ -204,12 +204,12 @@ BODY_NEW = [0x15] # DIGIT 4 token (replacement body)
 
 
 def test_new_prog_empty(m, fails):
-    """new_prog: TXTBASE holds $0000, PRGEND = TXTBASE, TXTTAB = TXTBASE.
+    """new_prog: TXTBASE holds $0000, VARTAB-2 = TXTBASE, TXTTAB = TXTBASE.
 
     Oracle: program.asm new_prog:
       ld  hl,TXTBASE       ; HL = $8001
       ld  (TXTTAB),hl      ; TXTTAB sysvar <- $8001
-      ld  (PRGEND),hl      ; PRGEND <- $8001
+      ld  (VARTAB-2),hl      ; VARTAB-2 <- $8001
       ld  hl,0
       ld  (TXTBASE),hl     ; RAM[$8001] = $0000 end marker
     """
@@ -224,11 +224,11 @@ def test_new_prog_empty(m, fails):
     print(f"{'PASS' if ok else 'FAIL'}  new_prog: RAM[TXTBASE] = 0x0000 end marker "
           f"(got {end_marker:#06x})")
 
-    # 1b. PRGEND = TXTBASE (points at the end marker)
-    prgend = m.mem[s["PRGEND"]] | (m.mem[s["PRGEND"] + 1] << 8)
+    # 1b. VARTAB-2 = TXTBASE (points at the end marker)
+    prgend = (m.mem[s["VARTAB"]] | (m.mem[s["VARTAB"] + 1] << 8)) - 2
     ok = (prgend == base)
     fails += not ok
-    print(f"{'PASS' if ok else 'FAIL'}  new_prog: PRGEND = TXTBASE = "
+    print(f"{'PASS' if ok else 'FAIL'}  new_prog: VARTAB-2 = TXTBASE = "
           f"{base:#06x} (got {prgend:#06x})")
 
     # 1c. TXTTAB = TXTBASE (keep real sysvar consistent)
@@ -259,7 +259,7 @@ def test_insert_ordering(m, fails):
     Oracle: program.asm prog_find_del walks the chain and inserts at the FIRST
     slot whose stored line number >= target, so inserting 20, 10, 30 (in that
     order) must produce the chain 10 -> 20 -> 30, with each link word pointing
-    at the next line's link field and the final link = $0000 (PRGEND).
+    at the next line's link field and the final link = $0000 (VARTAB-2).
 
     Each line's link word after relink equals the ABSOLUTE ADDRESS of the
     following line's link field (program.asm relink comment: 'A line's link =
@@ -271,7 +271,7 @@ def test_insert_ordering(m, fails):
     call_store_line(m, lineno=30, token_bytes=BODY_3)
 
     s = m.sym
-    prgend = m.mem[s["PRGEND"]] | (m.mem[s["PRGEND"] + 1] << 8)
+    prgend = (m.mem[s["VARTAB"]] | (m.mem[s["VARTAB"] + 1] << 8)) - 2
     entries = walk_chain(m)
 
     # 2a. Three lines present
@@ -290,7 +290,7 @@ def test_insert_ordering(m, fails):
         # 2c. Link words are structurally correct:
         #     entries[0].link_word = entries[1].link_addr  (line 10 -> line 20)
         #     entries[1].link_word = entries[2].link_addr  (line 20 -> line 30)
-        #     entries[2].link_word = PRGEND                (line 30 -> end marker)
+        #     entries[2].link_word = VARTAB-2                (line 30 -> end marker)
         for i, e in enumerate(entries):
             want = expected_link_word(entries, i, prgend)
             ok = (e['link_word'] == want)
@@ -306,16 +306,16 @@ def test_insert_ordering(m, fails):
         print(f"{'PASS' if ok else 'FAIL'}  insert: first line in RAM is line 10 "
               f"(got {first_lineno})")
 
-        # 2e. PRGEND points exactly past the last line's $00 terminator
+        # 2e. VARTAB-2 points exactly past the last line's $00 terminator
         #     Each line occupies: link(2) + lineno(2) + body_len_incl_term bytes.
         #     line 10: body=[BODY_1, 0x00] = 2 bytes, line size = 4+2 = 6
         #     line 20: body=[BODY_2, 0x00] = 2 bytes, line size = 6
         #     line 30: body=[BODY_3, 0x00] = 2 bytes, line size = 6
-        #     PRGEND = TXTBASE + 6 + 6 + 6 = TXTBASE + 18
+        #     VARTAB-2 = TXTBASE + 6 + 6 + 6 = TXTBASE + 18
         expected_prgend = s["TXTBASE"] + line_size(BODY_1) + line_size(BODY_2) + line_size(BODY_3)
         ok = (prgend == expected_prgend)
         fails += not ok
-        print(f"{'PASS' if ok else 'FAIL'}  insert: PRGEND = {expected_prgend:#06x} "
+        print(f"{'PASS' if ok else 'FAIL'}  insert: VARTAB-2 = {expected_prgend:#06x} "
               f"(got {prgend:#06x})")
 
     return fails
@@ -339,7 +339,7 @@ def test_replace_line(m, fails):
     call_store_line(m, lineno=20, token_bytes=BODY_NEW)
 
     s = m.sym
-    prgend = m.mem[s["PRGEND"]] | (m.mem[s["PRGEND"] + 1] << 8)
+    prgend = (m.mem[s["VARTAB"]] | (m.mem[s["VARTAB"] + 1] << 8)) - 2
     entries = walk_chain(m)
 
     # 3a. Still 3 lines
@@ -386,7 +386,7 @@ def test_delete_line(m, fails):
     Oracle: program.asm store_line 'sl_delete' path:
       'empty body -> delete only'; calls prog_find_del which calls delete_at.
     delete_at: 'Shifts the rest of the program (including the end marker) down
-    over it and shrinks PRGEND'. After relink the chain skips the deleted line.
+    over it and shrinks VARTAB-2'. After relink the chain skips the deleted line.
     """
     call_new_prog(m)
     call_store_line(m, lineno=10, token_bytes=BODY_1)
@@ -397,7 +397,7 @@ def test_delete_line(m, fails):
     call_delete_line(m, lineno=20)
 
     s = m.sym
-    prgend = m.mem[s["PRGEND"]] | (m.mem[s["PRGEND"] + 1] << 8)
+    prgend = (m.mem[s["VARTAB"]] | (m.mem[s["VARTAB"] + 1] << 8)) - 2
     entries = walk_chain(m)
 
     # 4a. Now 2 lines
@@ -414,7 +414,7 @@ def test_delete_line(m, fails):
         print(f"{'PASS' if ok else 'FAIL'}  delete: remaining lines [10,30] "
               f"(got {nos})")
 
-        # 4c. Link words structurally correct: 10 -> 30 -> PRGEND
+        # 4c. Link words structurally correct: 10 -> 30 -> VARTAB-2
         for i, e in enumerate(entries):
             want = expected_link_word(entries, i, prgend)
             ok = (e['link_word'] == want)
@@ -423,20 +423,20 @@ def test_delete_line(m, fails):
                   f"link_word = {want:#06x} "
                   f"(got {e['link_word']:#06x})")
 
-        # 4d. PRGEND shrank: now TXTBASE + line10_size + line30_size
+        # 4d. VARTAB-2 shrank: now TXTBASE + line10_size + line30_size
         expected_prgend = s["TXTBASE"] + line_size(BODY_1) + line_size(BODY_3)
         ok = (prgend == expected_prgend)
         fails += not ok
-        print(f"{'PASS' if ok else 'FAIL'}  delete: PRGEND = {expected_prgend:#06x} "
+        print(f"{'PASS' if ok else 'FAIL'}  delete: VARTAB-2 = {expected_prgend:#06x} "
               f"(got {prgend:#06x})")
 
         # 4e. Line 20 bytes are no longer in the program image
-        #     (PRGEND is the end marker; the 2 bytes at prgend must be $0000)
+        #     (VARTAB-2 is the end marker; the 2 bytes at prgend must be $0000)
         end_lo = m.mem[prgend]
         end_hi = m.mem[prgend + 1]
         ok = (end_lo == 0 and end_hi == 0)
         fails += not ok
-        print(f"{'PASS' if ok else 'FAIL'}  delete: end marker at PRGEND = $0000 "
+        print(f"{'PASS' if ok else 'FAIL'}  delete: end marker at VARTAB-2 = $0000 "
               f"(got {end_lo:#04x} {end_hi:#04x})")
 
     # 4f. Delete a non-existent line: the chain is unchanged AND it is ERR 8
@@ -463,11 +463,11 @@ def test_relink_standalone(m, fails):
 
     Strategy: manually write a two-line program with WRONG link words (e.g.
     $0000 for both), then call relink and assert the link words are corrected
-    to the oracle values (next line's link_addr for all but the last; PRGEND
+    to the oracle values (next line's link_addr for all but the last; VARTAB-2
     for the last).
 
     Oracle: program.asm relink: 'A line's link = the address of the following
-    line's link field'; walks from TXTBASE until HL == PRGEND.
+    line's link field'; walks from TXTBASE until HL == VARTAB-2.
     """
     call_new_prog(m)
     s = m.sym
@@ -506,8 +506,8 @@ def test_relink_standalone(m, fails):
     m.mem[prgend_addr + 0] = 0x00
     m.mem[prgend_addr + 1] = 0x00
 
-    # Set PRGEND to point at the end marker
-    m.poke_w(s["PRGEND"], prgend_addr)
+    # Set VARTAB-2 to point at the end marker
+    m.poke_w(s["VARTAB"], prgend_addr + 2)
 
     # Call relink
     m.call("relink")
@@ -537,7 +537,7 @@ def test_relink_standalone(m, fails):
     end = m.mem[prgend_addr] | (m.mem[prgend_addr + 1] << 8)
     ok = (end == 0x0000)
     fails += not ok
-    print(f"{'PASS' if ok else 'FAIL'}  relink: end marker at PRGEND still $0000 "
+    print(f"{'PASS' if ok else 'FAIL'}  relink: end marker at VARTAB-2 still $0000 "
           f"(got {end:#06x})")
 
     # 5d. Chain walk now sees 2 lines with correct order
@@ -611,7 +611,7 @@ def test_store_line_invalidates_cont(m, fails):
 
 
 def _store_line_dot(m, prgend, lineno, token_bytes):
-    """Set PRGEND, store a line, and report (DOT, raised, chain).
+    """Set VARTAB-2, store a line, and report (DOT, raised, chain).
 
     `raise_error` is trapped: store_line's OOM arm reaches it with `jp`, so the
     trap's RET returns to this call's own frame -- which is how the refused case
@@ -619,7 +619,7 @@ def _store_line_dot(m, prgend, lineno, token_bytes):
     s = m.sym
     raised = []
     m.trap("raise_error", lambda mm: raised.append(mm.cpu.a))
-    m.poke_w(s["PRGEND"], prgend)
+    m.poke_w(s["VARTAB"], prgend + 2)
     call_store_line(m, lineno=lineno, token_bytes=token_bytes)
     dot = m.mem[s["DOT"]] | (m.mem[s["DOT"] + 1] << 8)
     return dot, raised
@@ -645,7 +645,7 @@ def test_store_line_oom_writes_dot(m, fails):
     before = m.mem[s["DOT"]] | (m.mem[s["DOT"] + 1] << 8)
     chain_before = walk_chain(m)
 
-    # PRGEND one byte under TXTMAX: any line at all overflows the bound.
+    # VARTAB-2 one byte under TXTMAX: any line at all overflows the bound.
     dot, raised = _store_line_dot(m, s["TXTMAX"] - 1, 20, BODY_2)
     chain_after = walk_chain(m)
 

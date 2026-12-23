@@ -12,7 +12,7 @@
 
 ; tape_save_basic -- shared cassette tokenised-BASIC save path.
 ; Writes a two-block file: header block ($D3 x10 + 6-char name in TSV_NAME), then
-; data block (program image TXTBASE..PRGEND+1 inclusive).
+; data block (program image TXTTAB..VARTAB-1 inclusive).
 ; In: TSV_NAME filled, HL past the opening quote. Clobbers everything (TAPOUT does).
 ; Jumps to sv_tape_err (sub/save.asm) on TAPOON/TAPOUT failure, else returns.
 ; Format source: MSX2 TH cassette chapter; cas_encode.py build_cas_basic().
@@ -22,11 +22,11 @@ tape_save_basic:
                 ld      a,BASIC_ID          ; $D3
                 call    sv_hdr
                 ; --- data block: program image + TAPOOF ------
-                ; TSV_PTR = TXTBASE, TSV_END = PRGEND+1
+                ; TSV_PTR = TXTTAB, TSV_END = VARTAB-1
                 ld      hl,(TXTTAB)  ; program start (a cartridge program sits at TEXT+1)
                 ld      (TSV_PTR),hl
-                ld      hl,(PRGEND)
-                inc     hl
+                ld      hl,(VARTAB)
+                dec     hl
                 ld      (TSV_END),hl
 tsb_data:
                 ld      hl,(TSV_PTR)

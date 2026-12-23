@@ -445,7 +445,6 @@ class Machine:
 
     def empty_vars(self, at):
         """No variables and no arrays, the program ending just under `at` (as vars_reset leaves it)."""
-        self.poke_w(self.sym["PRGEND"], at - 2)
         for c in ("VARTAB", "ARYTAB", "STREND"):
             self.poke_w(self.sym[c], at)
 

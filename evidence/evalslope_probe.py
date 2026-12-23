@@ -194,7 +194,7 @@ def setup(root):
     rom, sym = build(root, os.path.join(tmp, "zb"))
     m = Machine(rom, sym, rom_base=RELOC_BASE)
     s = m.sym
-    m.poke_w(s["PRGEND"], 0x9000)
+    m.poke_w(s["VARTAB"], 0x9002)
     m.poke(0x9000, b"\x00\x00")
     m.poke_w(s["ARYTAB"], 0x9002)
     m.poke(0x9002, b"\x00\x00")

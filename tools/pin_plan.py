@@ -101,20 +101,18 @@ PINS = [
     Pin(0x4EF8, 4, bytes.fromhex("EB912FC9"), None, "D-BASICINT ex de,hl / sub c / cpl / ret"),
     Pin(0x6CF3, 3, "jp", "lh_back", "D-BASICINT BLOAD,R continuation: jp lh_back"),
     # $73AC is the RUN entry's body (basic/field.asm basicint_run), not a `jp` to
-    # it: the 8 bytes checked are its address-free head -- ld hl,(VARTAB $F6C2) /
-    # dec hl / dec hl / ld (PRGEND $FC96),hl; the `jp run_prog_top` after them moves.
-    # The PRGEND operand is zerobas's own cell, not a published one.
+    # it: call $4253; the `jp run_prog_top` after it moves.
     # $72D4 / $72E9 are the tape bodies (basic/field.asm): the 6 bytes checked are
     # their address-free head -- push bc / push de / push hl / call TAPIN ($00E4)
     # or TAPION ($00E1); the `jp c,dpl_dio` after them moves.
     Pin(0x72D4, 6, bytes.fromhex("C5D5E5CDE400"), None, "D-BASICINT2 tape byte read: TAPIN, ERR 19"),
     Pin(0x72E9, 6, bytes.fromhex("C5D5E5CDE100"), None, "D-BASICINT2 tape start: TAPION, ERR 19"),
     Pin(0x73AC, 3, bytes.fromhex("CD5342"), None,
-        "D-BASICINT RUN entry: call $4253 (PRGEND := VARTAB - 2, relink), then run_prog_top"),
+        "D-BASICINT RUN entry: call $4253 (relink), then run_prog_top"),
     # The MS-BASIC locations a disk ROM's FILES / BINS / BINL call (D-IFACEVALID, evidence/AE_nmscalbas_ref.out).
-    # $4253 / $6C1C / $7323 are bodies, checked by their address-free heads (VARTAB $F6C2, PRGEND $FC96,
+    # $7323 is a body, checked by its address-free head (
     # PTRFIL $F864, TTYPOS $F661 are fixed cells).
-    Pin(0x4253, 8, bytes.fromhex("2AC2F62B2B2296FC"), None, "D-IFACEVALID relink: PRGEND := VARTAB - 2, then relink"),
+    Pin(0x4253, 3, "jp", "relink", "D-IFACEVALID relink: jp relink"),
     Pin(0x6B24, 3, "jp", "ms_close_a", "D-IFACEVALID close file A: jp ms_close_a"),
     Pin(0x6C1C, 3, "jp", "ms_clsall", "D-IFACEVALID close-all (every file written and closed, PTRFIL := 0, HL kept): jp ms_clsall"),
     Pin(0x46FF, 3, "jp", "ms_uhl_sng", "D-IFACEVALID unsigned HL -> single: jp ms_uhl_sng"),

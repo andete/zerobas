@@ -792,12 +792,11 @@ cv_deftbl:                                  ; (RUN clears here first, then the p
                 ; ERR/ERL across NEW/CLEAR/RUN until the next error, zeroing them
                 ; only at cold boot, so the zero lives in `init` (interp.asm)
                 ; (docs/spec-basic-error-handling-s2a-packet.md §4 correction).
-                ; vars_reset is not called here: it reads (PRGEND) and writes the
-                ; $0000 array sentinel through (ARYTAB)=(PRGEND)+2, and at cold INIT
-                ; clear_vars runs before new_prog sets PRGEND, so PRGEND is still
-                ; power-on RAM garbage (a wild write). INVARIANT: every clear_vars
+                ; vars_reset is not called here: it starts the variables at VARTAB,
+                ; and at cold INIT clear_vars runs before new_prog sets VARTAB, so
+                ; VARTAB is still power-on RAM garbage. INVARIANT: every clear_vars
                 ; caller resets the scalar and array regions itself after
-                ; establishing PRGEND -- init -> new_prog (jp vars_reset),
+                ; establishing VARTAB -- init -> new_prog (jp vars_reset),
                 ; NEW -> jp new_prog, run_prog / ex_clear -> explicit vars_reset.
                 ret
 

@@ -182,10 +182,10 @@ def run():
     m.poke_w(TXTTAB_CELL, 0xC001)
     m.poke(0xC001, b"\x55\x55")
     m.call("new_prog_quiet")
-    prgend = m.mem[s["PRGEND"]] | m.mem[s["PRGEND"] + 1] << 8
+    prgend = (m.mem[s["VARTAB"]] | m.mem[s["VARTAB"] + 1] << 8) - 2
     tt = m.mem[TXTTAB_CELL] | m.mem[TXTTAB_CELL + 1] << 8
     check(tt == 0xC001 and prgend == 0xC001 and m.peek(0xC001, 2) == b"\x00\x00",
-          f"NEW with TXTTAB $C001: TXTTAB ${tt:04X}, PRGEND ${prgend:04X}, end link "
+          f"NEW with TXTTAB $C001: TXTTAB ${tt:04X}, VARTAB ${prgend:04X}, end link "
           f"{m.peek(0xC001, 2).hex()} (want $C001, $C001, 0000 -- the CF-3300 keeps it)")
     return fails
 

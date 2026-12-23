@@ -62,10 +62,10 @@ def run():
     def reset_tables():
         """A fresh scalar chain.
 
-        clear_vars deliberately does NOT wipe it -- vars.asm §13a: PRGEND may still
+        clear_vars deliberately does NOT wipe it -- vars.asm §13a: VARTAB may still
         be garbage when clear_vars runs at cold boot, so each caller resets the
         scalar+array region ITSELF afterwards via vars_reset. new_prog is the
-        caller that establishes PRGEND and then tail-jumps to vars_reset."""
+        caller that establishes VARTAB and then tail-jumps to vars_reset."""
         m.string_space(200)   # cold-boot default (interp.asm init)
         m.call("new_prog")
 
@@ -161,7 +161,7 @@ def run():
     # ⚠️ IT TAKES BOTH CALLS, AND THAT IS THE CONTRACT, NOT A WORKAROUND.
     # clear_vars alone does NOT clear the scalar chain on the shipped build --
     # vars.asm §13a: at cold boot clear_vars runs BEFORE new_prog establishes
-    # PRGEND, so wiping the chain there would write through a garbage pointer.
+    # VARTAB, so wiping the chain there would write through a garbage pointer.
     # Every clear_vars caller therefore resets the region itself afterwards
     # (init -> new_prog -> vars_reset; RUN; CLEAR). Asserting clear_vars alone
     # would assert a wipe the shipped build deliberately does not do there.
@@ -221,7 +221,7 @@ def run():
     print(f"{'PASS' if ok_typed else 'FAIL'}  A, AB and A% are three variables: "
           f"{' '.join(f'{g:#06x}' for g in got)}")
 
-    # D-TRAPCOST (2026-11-05): var_find_typed walks [PRGEND+2, ARYTAB) in the main
+    # D-TRAPCOST (2026-11-05): var_find_typed walks [VARTAB, ARYTAB) in the main
     # ROM when no FN call is live (basic/varfind.asm). A hand-built chain: the same
     # name at three types (each a distinct key), a STRING entry (stride 6, not 4),
     # names sharing name0, then lookups that must land on each entry's base, and

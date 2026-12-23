@@ -37,7 +37,7 @@
 ;     file-type-id = $D3 (BASIC_ID) for tokenised (CSAVE only).
 ;     file-type-id = $D0 (BINARY_ID) for binary (BSAVE"CAS:").
 ;   Block 2 data: TAPOON(short) + payload + TAPOOF.
-;     Tokenised payload = program image TXTBASE..PRGEND+1 (the same line-link image
+;     Tokenised payload = program image TXTBASE..VARTAB-1 (the same line-link image
 ;     the disk SAVE writes after its $FF marker; no $FE/$FF disk markers on tape).
 ;     Binary payload = start(LE) + end(LE) + exec(LE) + RAM[start..end inclusive].
 ;

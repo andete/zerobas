@@ -195,7 +195,7 @@ CASES = [
 
     # === arrays slice-4b: numeric SCALAR relocation into the contiguous ====
     # chain (docs/spec-basic-arrays-slice4b-scalar-reloc.md §9). Scalars live in
-    # the same [PRGEND+2, FRETOP) region as arrays/strings, sharing the
+    # the same [VARTAB, FRETOP) region as arrays/strings, sharing the
     # insert-and-shift and FRETOP collision/GC-once-retry mechanism.
     #
     # Type round-trip: A%/A!/A#/default-double are four distinct chain entries.
@@ -227,7 +227,7 @@ CASES = [
         ['DIM S$(3):S$(0)="hello":X=1:Y=2:Z=3',
          'PRINT"[";S$(0);X;Y;Z;"]"'], "value"),
     # Edit clears scalars too (§7.1, §3b Q2): storing a numbered line
-    # invalidates PRGEND's downstream scalar-region base, so relink's vars_reset
+    # invalidates VARTAB's downstream scalar-region base, so relink's vars_reset
     # must clear scalars, not just arrays. A%=5 in direct mode, then store a
     # numbered line, then re-read A%: must read 0 on both machines.
     ("scalar.edit.clears",      "direct",
@@ -310,7 +310,7 @@ CASES = [
     # survive.
 
     # === arrays slice-4c: string-scalar unification (docs/spec-basic-arrays-slice4c-string-scalar-unification.md
-    # §9). String scalars are ordinary chain entries sharing [PRGEND+2, ARYTAB)
+    # §9). String scalars are ordinary chain entries sharing [VARTAB, ARYTAB)
     # with numeric scalars/arrays; their descriptors are GC roots walked by
     # sg_walk_scalars (sub/strheap.asm).
     #

@@ -136,14 +136,13 @@ le_store:
                 ld      (SL_SIZE),hl
                 ld      b,h
                 ld      c,l                     ; BC = size (for the bounds check)
-                ; bounds: PRGEND + size must stay below the ceiling selected
-                ; below -- SL_CEIL
-                ld      hl,(PRGEND)
+                ; bounds: VARTAB + size must stay below SL_CEIL
+                ld      hl,(VARTAB)
                 add     hl,bc
                 ld      de,(SL_CEIL)        ; the live variable-region ceiling,
                                             ; published by dl_store
                 or      a
-                sbc     hl,de                   ; (PRGEND+size) - the ceiling
+                sbc     hl,de                   ; (VARTAB+size) - the ceiling
                 jr      nc,le_oom               ; >= ceiling -> out of memory
                 push    bc                      ; the full size, for the copy below
                                                 ; (pushed after the le_oom exit, so
@@ -251,13 +250,13 @@ ldr_fail:
                                                 ; the head leaves CONTVALID alone
 ldr_walk:
                 ; Delete every stored line whose number is in [lo, hi].
-                ; The walk steps with PRGEND + skip_to_eol, not the link chain:
+                ; The walk steps with VARTAB + skip_to_eol, not the link chain:
                 ; the first delete_at makes every later link stale until
                 ; ldr_done relinks. (ldr_find may use the chain because it runs
                 ; before any delete.)
                 ld      hl,(TXTTAB)             ; the program start (a cartridge program sits at TEXT+1)
 ldr_lp:
-                call    le_atend                ; HL == PRGEND -> the end marker
+                call    le_atend                ; HL = VARTAB - 2: the end marker
                 jr      z,ldr_done
 ldr_line:
                 inc     hl
@@ -363,15 +362,20 @@ ldr_eos:
                 ld      a,2
                 ret
 
-; --- le_atend: Z iff HL == PRGEND (the end marker). Clobbers A only. ----------
+; --- le_atend: Z iff HL is the end marker, VARTAB - 2. Clobbers A only. -------
 ; The equality test the walks use; relink_body keeps its own `>=` form
 ; (see there).
 le_atend:
-                ld      a,(PRGEND)
+                inc     hl
+                inc     hl
+                ld      a,(VARTAB)
                 cp      l
-                ret     nz
-                ld      a,(PRGEND+1)
+                jr      nz,lat_no
+                ld      a,(VARTAB+1)
                 cp      h
+lat_no:
+                dec     hl                  ; (no flags)
+                dec     hl
                 ret
 
 ; --- ldr_num: read an optional `$0E,lo,hi` line-number reference, or `.` ---
@@ -499,31 +503,29 @@ pfd_next:
 
 ; --- delete_at: remove the line whose slot is in SL_SLOT --------------------
 ; Shifts the rest of the program (including the end marker) down over it and
-; shrinks PRGEND. Clobbers A, BC, DE, HL.
+; lowers VARTAB. Clobbers A, BC, DE, HL.
 delete_at:
                 call    lines_to_numbers
                 ld      hl,(SL_SLOT)
                 call    le_skipline             ; HL = next-line address (token-aware)
                 ex      de,hl                   ; DE = next-line address
-                ; count = (PRGEND+2) - next   (bytes to move, incl. end marker)
+                ; count = VARTAB - next   (bytes to move, incl. end marker)
                 push    de                      ; next (move source)
-                ld      hl,(PRGEND)
-                inc     hl
-                inc     hl
+                ld      hl,(VARTAB)
                 or      a
                 sbc     hl,de
                 ld      b,h
                 ld      c,l                     ; BC = count
-                ; PRGEND -= (next - slot)
+                ; VARTAB -= (next - slot)
                 ld      hl,(SL_SLOT)
                 ex      de,hl                   ; DE = slot, HL = next
                 or      a
                 sbc     hl,de                   ; HL = removed size (next - slot)
                 ex      de,hl                   ; DE = size, HL = slot
-                ld      hl,(PRGEND)
+                ld      hl,(VARTAB)
                 or      a
                 sbc     hl,de
-                ld      (PRGEND),hl
+                ld      (VARTAB),hl
                 pop     hl                      ; HL = next (source)
                 ld      de,(SL_SLOT)            ; DE = slot (dest)
                 ld      a,b
@@ -533,21 +535,19 @@ delete_at:
                 ret
 
 ; --- open_gap: insert SL_SIZE bytes at SL_SLOT, shifting the tail up --------
-; Moves [SL_SLOT .. PRGEND+1] (program tail incl. end marker) up by SL_SIZE
-; and grows PRGEND. The caller has already bounds-checked. Clobbers A, BC, DE,
+; Moves [SL_SLOT .. VARTAB-1] (program tail incl. end marker) up by SL_SIZE
+; and raises VARTAB. The caller has already bounds-checked. Clobbers A, BC, DE,
 ; HL.
 open_gap:
                 call    lines_to_numbers
-                ld      hl,(PRGEND)             ; count = (PRGEND+2) - slot
-                inc     hl
-                inc     hl
+                ld      hl,(VARTAB)             ; count = VARTAB - slot
                 ld      de,(SL_SLOT)
                 or      a
                 sbc     hl,de
                 ld      b,h
                 ld      c,l                     ; BC = count
-                ld      hl,(PRGEND)
-                inc     hl                      ; HL = last tail byte (PRGEND+1) = source end
+                ld      hl,(VARTAB)
+                dec     hl                      ; HL = last tail byte = source end
                 ld      de,(SL_SIZE)
                 push    hl
                 add     hl,de                   ; dest end = source end + size
@@ -558,10 +558,10 @@ open_gap:
                 jr      z,og_end
                 lddr                            ; shift the tail upward
 og_end:
-                ld      hl,(PRGEND)             ; PRGEND += SL_SIZE
+                ld      hl,(VARTAB)             ; VARTAB += SL_SIZE
                 ld      de,(SL_SIZE)
                 add     hl,de
-                ld      (PRGEND),hl
+                ld      (VARTAB),hl
                 ret
 
 ; --- lines_to_numbers: every line address in the program back to its number ----
@@ -627,17 +627,19 @@ rlb_lp:
                 ; Reached the end marker? (A fresh line's link is a placeholder
                 ; 0000, so we cannot stop on link==0.)
                 ; The test is `>=`, not `==`. On a well-formed program HL lands
-                ; on PRGEND exactly, but a truncated `LOAD` can leave a last line
+                ; on it exactly, but a truncated `LOAD` can leave a last line
                 ; cut off mid-body: skip_to_eol then runs past the end marker
                 ; looking for a terminator never written, HL overshoots, and an
                 ; equality test would walk RAM forever
                 ; (docs/spec-basic-truncload.md section 5).
-                ld      de,(PRGEND)
+                ld      de,(VARTAB)
+                dec     de
+                dec     de
                 push    hl
                 or      a
                 sbc     hl,de
                 pop     hl
-                jr      c,rlb_more              ; HL < PRGEND -> more lines to link
+                jr      c,rlb_more              ; before it -> more lines to link
                 jp      vars_reset              ; tail call (page-0 low region,
                                                 ; directly reachable here)
 rlb_more:
@@ -828,7 +830,7 @@ lrn_start:
                 ; rewritten too (`RENUM 100,3` turns `1 GOTO 3` into `1 GOTO 100`).
                 ld      hl,(TXTTAB)             ; the program start (a cartridge program sits at TEXT+1)
 lrn_line:
-                ; HL = a line's link field. Steps with PRGEND, not the link
+                ; HL = a line's link field. Steps with VARTAB, not the link
                 ; chain, because the resume path (op 6) re-enters in the middle
                 ; of a body and has no link in hand.
                 call    le_atend

@@ -49,14 +49,13 @@ def run():
     s = m.sym
     # Arrays slice-4b (docs/spec-basic-arrays-slice4b-scalar-reloc.md §2/Q3):
     # every string-heap op derives its array-region ceiling via ARYTAB (was
-    # (PRGEND)+2). A fresh Machine zero-inits ALL RAM, so an unpoked PRGEND/
+    # VARTAB). A fresh Machine zero-inits ALL RAM, so an unpoked VARTAB/
     # ARYTAB=0 makes that derivation land inside the SUB-ROM'S OWN CODE BYTES
     # (shuttled 0x8000+ RAM aside, ARYBASE=0 sits at the very start of the
     # bridged sub-ROM image) -- a stride-walk over $FF padding can spin
     # (near-)forever. Seed both to a safe placeholder RAM address (matching
     # tests/test_arrays.py's own convention) so any heap_alloc/strheap_gc
     # this statement triggers walks harmless (empty) RAM instead.
-    m.poke_w(s["PRGEND"], 0x9000)
     m.poke(0x9000, b"\x00\x00")
     m.empty_vars(0x9002)
     m.poke(0x9002, b"\x00\x00")
@@ -72,7 +71,7 @@ def run():
     def reset_strtab():
         # Arrays slice-4c (docs/spec-basic-arrays-slice4c-string-scalar-
         # unification.md §3d): string scalars are chain-resident now,
-        # sharing [PRGEND+2, ARYTAB) with numeric scalars/arrays -- the
+        # sharing [VARTAB, ARYTAB) with numeric scalars/arrays -- the
         # fixed STRTAB pool this helper used to zero is GONE. The
         # equivalent reset is re-anchoring ARYTAB to the scalar-region
         # base and rewriting the "no arrays" sentinel there (exactly what
