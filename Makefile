@@ -653,8 +653,12 @@ $(KANJI_ROM): cbios/src/kanji16.hex tools/kanji_font.py
 	@mkdir -p $(@D)
 	python3 tools/kanji_font.py --selftest
 	python3 tools/kanji_font.py build $@
+# the turbo R's one ROM chip, with the main ROM and sub-ROM where the hardware has them
+MSXTR_ROM := cbios/derived/bin/msxtr_firmware.rom
+$(MSXTR_ROM): $(BUILD)/cbios-roms.stamp tools/msxtr_firmware.py
+	python3 tools/msxtr_firmware.py cbios/derived/bin/cbios_main_msxtr_jp.rom cbios/derived/bin/cbios_sub_msxtr.rom $@
 machines: $(BUILD)/machines.stamp
-$(BUILD)/machines.stamp: $(MAIN_ROM) $(DISK_ROM) $(SUB_ROM) $(BUILD)/cbios-roms.stamp $(KANJI_ROM) tools/install_machines.py \
+$(BUILD)/machines.stamp: $(MAIN_ROM) $(DISK_ROM) $(SUB_ROM) $(BUILD)/cbios-roms.stamp $(KANJI_ROM) $(MSXTR_ROM) tools/install_machines.py \
                          tools/openmsx_paths.py
 	python3 tools/install_machines.py
 	@touch $@

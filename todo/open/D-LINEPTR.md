@@ -1,6 +1,6 @@
 - [ ] **D-LINEPTR — GOTO and GOSUB search for their line every time; the reference searches once**
       🎚️ TIER 1 — speed of ordinary programs (the charter), found while timing the program flow rewrite (filed 2026-12-23).
-      🤖 **AUTONOMOUS** — part of the loader BASIC's program flow (D-LOADERBASIC).
+      ⛔ **BLOCKED** — with D-LOADERBASIC on hold (Joost 2026-12-23).
       MEASURED ([`flowspeed_probe.py`](../../evidence/flowspeed_probe.py), ticks): 300 times GOSUB over 32 lines, VG-8020 22, ours 46; next to each
       other (400 times) 29 and 37. The reference's time does not grow with the distance, ours does, so a long program with its
       subroutines at the end suffers most. READ after RESTORE is behind too (89 and 123).

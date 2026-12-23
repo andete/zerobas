@@ -204,8 +204,9 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [ ] **Standing budget: spend up to 20 B of main page 1 on a measured divergence without asking** -> [X-STANDING-BUDGET-JOOST-2026-09-09](todo/open/X-STANDING-BUDGET-JOOST-2026-09-09.md) <!-- item:open/X-STANDING-BUDGET-JOOST-2026-09-09 -->
 - [ ] **The negative-EXP deviation is wider than §12.9 recorded, and it is deliberate** -> [X-THE-NEGATIVE-EXP-DEVIATION-IS-WIDER](todo/open/X-THE-NEGATIVE-EXP-DEVIATION-IS-WIDER.md) <!-- item:open/X-THE-NEGATIVE-EXP-DEVIATION-IS-WIDER -->
 
-## Done (265)
+## Done (266)
 
+- [x] **D-TRDRAM — The turbo R build switches to DRAM mode without copying the BIOS to RAM first** -> [D-TRDRAM](todo/done/D-TRDRAM.md) <!-- item:done/D-TRDRAM -->
 - [x] **D-FMBIOS — C-BIOS's FM BIOS: the seven calls of MSX-MUSIC on MSX2+ and turbo R play music data as the real...** -> [D-FMBIOS](todo/done/D-FMBIOS.md) <!-- item:done/D-FMBIOS -->
 - [x] **D-KANJIFONT — A kanji font ROM of our own, built from a public-domain font** -> [D-KANJIFONT](todo/done/D-KANJIFONT.md) <!-- item:done/D-KANJIFONT -->
 - [x] **D-SDFSCR — SDFSCR is a stub in C-BIOS's sub ROM: MSX-DOS on MSX2 / MSX2+ starts in SCREEN 1** -> [D-SDFSCR](todo/done/D-SDFSCR.md) <!-- item:done/D-SDFSCR -->

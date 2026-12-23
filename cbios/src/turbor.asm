@@ -68,7 +68,7 @@ cpu_start_r800:
                 ld      hl,chkram_z80
                 ld      (BOOT_SP - 2),hl
                 ld      a,CPU_Z80
-                jr      chgcpu_out
+                jp      chgcpu_out
 
 ;--------------------------------
 ; The start-up, once the work area is clear.
@@ -80,7 +80,60 @@ cpu_init:
                 out     (SYSFLAGS),a
                 ld      a,(EXPTBL)
                 ld      (MAINSLOT),a
+                ; and on into the copy
+
+;--------------------------------
+; In DRAM mode the hardware shows the last 64 KB of RAM in the place of the main
+; ROM (its last four 16 KB segments: the first two) and of slot 3-1's pages 0
+; and 1 (the other two): the sub-ROM and what is behind it. So the ROMs are
+; copied there, before anything can pick that mode. RAM is in slot 3-0.
+; Interrupts are off.
+dram_copy:
+                ld      hl,dram_copy_ram
+                ld      de,DRAM_COPY_AT
+                ld      bc,dram_copy_end - dram_copy_ram
+                ldir
+                jp      DRAM_COPY_AT
+DRAM_COPY_AT:   equ     $F55E           ; BUF: the rest of page 3 keeps what it holds over a reset
+
+; Runs in RAM; only relative jumps.
+dram_copy_ram:
+                ld      a,(SSL_REGS)
+                cpl
+                push    af
+                in      a,(PSL_STAT)
+                push    af
+                ld      a,$05           ; slot 3: 3-1 in pages 0 and 1, 3-0 behind it
+                ld      (SSL_REGS),a
+                ld      a,$F0           ; first slot 0 in pages 0 and 1
+                out     (PSL_STAT),a
+                ld      a,$FC           ; the fourth segment from the end
+                ld      hl,0
+dram_copy_lp:
+                out     (MAP_REG3),a       ; page 2
+                ld      de,$8000
+                ld      bc,$4000
+                ldir
+                inc     a
+                bit     7,h
+                jr      z,dram_copy_lp
+                or      a
+                jr      z,dram_copy_done
+                ld      l,a
+                ld      a,$FF           ; then slot 3
+                out     (PSL_STAT),a
+                ld      a,l
+                ld      hl,0
+                jr      dram_copy_lp
+dram_copy_done:
+                inc     a               ; page 2 has segment 1 again
+                out     (MAP_REG3),a
+                pop     af
+                out     (PSL_STAT),a
+                pop     af
+                ld      (SSL_REGS),a
                 ret
+dram_copy_end:
 
 ;--------------------------------
 ; $0180 CHGCPU

@@ -3209,7 +3209,7 @@ evidence/floatspeed_probe.py	227b0e57db41				n/a
 evidence/floatspeed_run.out	227b0e57db41	evidence/floatspeed_probe.py		Philips_VG_8020	stated	file
 evidence/floorcensus_s15.out	518f0fccbbfd				unknown	
 evidence/floorcensus_s15_fail.out	518f0fccbbfd	evidence/wszero_s14g_pubidle.py			inferred	cite:basic/sysvars.inc
-evidence/flowspeed_probe.py					n/a	
+evidence/flowspeed_probe.py	fa4a28d9c84d				n/a	
 evidence/flowtail_after.out	44ab6477bbb5				unknown	
 evidence/flowtail_probe.py	ebac843547ee				n/a	
 evidence/flowtail_sep.out	ebac843547ee				unknown	
@@ -3804,8 +3804,8 @@ evidence/leftkeep_probe.py	c13f3f099934				n/a
 evidence/lefttm_knives.py	6bcd940f5d38				n/a	
 evidence/letnew_probe.py	3f3ff9565ee1				n/a	
 evidence/letnew_run.out	3f3ff9565ee1	evidence/letnew_probe.py			inferred	cite:basic/interp.asm
-evidence/lineptr_probe.out		evidence/lineptr_probe.py		Philips_VG_8020	stated	file
-evidence/lineptr_probe.py					n/a	
+evidence/lineptr_probe.out	fa4a28d9c84d	evidence/lineptr_probe.py		Philips_VG_8020	stated	file
+evidence/lineptr_probe.py	fa4a28d9c84d				n/a	
 evidence/linkscan.py	69ba3e3c4c28				n/a	
 evidence/linttbstale_probe.py	8c7458b45069				n/a	
 evidence/linttbwrap_knife.py	207d829943d0				n/a	
@@ -5075,6 +5075,9 @@ evidence/xdiskclock_run.py	031f7c07cbc6				n/a
 evidence/xdisknum.py	dcd806c8b8e2				n/a	
 evidence/xdlnm_decode.py	b7a898d84102				n/a	
 evidence/xdogrph_decode.py	3c7d7ad60d43				n/a	
+evidence/xdram.asm					n/a	
+evidence/xdram.out		evidence/xdram.py			stated	file
+evidence/xdram.py					n/a	
 evidence/xeol_decode.py	e5eb16f60cd9				n/a	
 evidence/xextrom_decode.py	f7f187865c23				n/a	
 evidence/xfbhook.py	cdd4b610ccdb				n/a	

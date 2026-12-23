@@ -45,5 +45,4 @@
       ✅ PART 8 DONE 2026-12-23: the machine has the FS-A1GT's MSX-MIDI, $002E says so, and the interrupt handler calls H.MDIN and H.MDTM as
         measured on the FS-A1GT ([`xmidi.py`](../../evidence/xmidi.py), in msxtr-acceptance). Illusion City offers its MIDI choice.
       ⏭ LEFT:
-        Whether the ROM's copy in RAM for DRAM mode is worth a machine with the turbo R's own memory chip (nothing a program
-        reads shows it but the 64 KB that refuse writes). The recording rate has its own item, D-PCMRECRATE.
+        The BIOS's copy in RAM for DRAM mode: D-TRDRAM. The recording rate has its own item, D-PCMRECRATE.

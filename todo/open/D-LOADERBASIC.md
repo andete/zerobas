@@ -1,6 +1,6 @@
 - [ ] **D-LOADERBASIC — Study: a small BASIC inside C-BIOS's own main ROM, grown in steps from there**
       🎚️ TIER 2 — a study: no code changes; what it finds goes to Joost before anything is built.
-      🤖 **AUTONOMOUS** — the study only (sizes of our own code, and which statements programs use).
+      ⛔ **BLOCKED** — on hold, Joost 2026-12-23: "leave basic for now, focus on the pending C-BIOS release".
       🧭 **JOOST 2026-12-22**: "How could we slowly and space efficiently introduce basic to C-BIOS?", and on a first step that runs
         saved programs: "If step one does not fit in 16k I'd be highly dissapointed knowing that bios+basic fits in 32k on a real
         system". His ruling that BASIC is not ready for C-BIOS stands: it is built and judged in zerobas first.
@@ -166,3 +166,5 @@
         [`loaderbasic_resize.md`](../../evidence/loaderbasic_resize.md); filler in the middle of a routine is taken off by the script now.
       ➡️ **NEXT**: the rest of program flow (3,368 B on 2026-12-23): dispatch, GOSUB / RETURN, IF, ON, READ, RUN. First by
         job: which routines do the same thing, and how the reference does it. Speed may not suffer.
+      ⏸ **ON HOLD, Joost 2026-12-23**: "leave basic for now, focus on the pending C-BIOS release". The program flow rewrite is written and tested
+        (52 suites), not merged.

@@ -1,0 +1,8 @@
+# command: python3 evidence/xdram.py
+# ticks of 3.9 us: 20480 reads of main ROM page 0, page 1, RAM; 512 calls of GETCPU, and through CALSLT
+Panasonic_FS-A1GT        Z80              17849  17849  17849   6144  22017   GETCPU 0 register 6 60
+Panasonic_FS-A1GT        R800 ROM mode     5325   5325   4487   2194   7913   GETCPU 1 register 6 40
+Panasonic_FS-A1GT        R800 DRAM mode    5325   5325   4487   2318   8040   GETCPU 2 register 6 00
+zerobas_CBIOS_MSXTR_JP   Z80              17848  17849  17849   9948  16019   GETCPU 0 register 6 60
+zerobas_CBIOS_MSXTR_JP   R800 ROM mode     5326   5325   4488   3587   5612   GETCPU 1 register 6 40
+zerobas_CBIOS_MSXTR_JP   R800 DRAM mode    5325   5325   4488   3588   5613   GETCPU 2 register 6 00

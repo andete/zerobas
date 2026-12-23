@@ -46,6 +46,7 @@ SUB_ROM = os.path.join(BUILD, "sub.rom")
 DISK_ROM = os.path.join(BUILD, "disk.rom")
 CBIOS_BIN = os.path.join(ROOT, "cbios", "derived", "bin")
 KANJI_ROM = os.path.join(CBIOS_BIN, "kanji16.rom")
+MSXTR_ROM = os.path.join(CBIOS_BIN, "msxtr_firmware.rom")          # tools/msxtr_firmware.py
 
 # C-BIOS's main ROMs: (generation, region) -> openMSX's bundled config for it
 STAGING = [(g, r) for g in ("MSX1", "MSX2", "MSX2+") for r in ("", "EU", "JP", "BR")]
@@ -213,15 +214,29 @@ def rensha(xml: str) -> str:
 
 def turbor(xml: str) -> str:
     """a turbo R from the MSX2+ JP staging machine (openMSX bundles no C-BIOS turbo R): the S1990 with the R800, its
-    timer, the pause port, the PCM and the FS-A1GT's MSX-MIDI added; no cassette port; the reset port's bits not inverted. The hardware
+    timer, the pause port, the PCM, the memory chip and the FS-A1GT's MSX-MIDI added; no cassette port; the reset port's bits not inverted. The hardware
     numbers are those of openMSX's own turbo R configs. The disk controller stays the WD2793 our disk ROM drives."""
-    for a, b in (("cbios_main_msx2+_jp.rom", "cbios_main_msxtr_jp.rom"), ("cbios_sub.rom", "cbios_sub_msxtr.rom"),
-                 ("cbios_music.rom", "cbios_music_msxtr.rom"),
+    # The main ROM and sub-ROM are blocks of one chip, and in DRAM mode the last 64 KB of RAM take their place.
+    for rom, first, last in (("cbios_main_msx2+_jp.rom", 40, 43), ("cbios_sub.rom", 56, 57)):
+        xml, n = re.subn(r"( *)<rom>\s*<filename>[^<]*" + re.escape(rom) + r"</filename>\s*</rom>",
+                         rf"\1<mappertype>DRAM</mappertype>\n\1<rom>\n\1  <firstblock>{first}</firstblock>\n"
+                         rf"\1  <lastblock>{last}</lastblock>\n\1</rom>", xml)
+        if n != 1:
+            raise SystemExit(f"install_machines: {n} x {rom} in the MSX2+ JP staging machine, want 1")
+    for a, b in (("cbios_music.rom", "cbios_music_msxtr.rom"),
                  ("<type>MSX2+</type>", "<type>MSXturboR</type>"), ("<inverted>true<", "<inverted>false<"),
                  ("cbios-msx2+_jp.cmos", "cbios-msxtr_jp.cmos"), ("  <CassettePort/>\n", ""),
                  ("<keyboard_type>jp_ansi<", "<keyboard_type>jp_jis<"),
                  ("<keyboardlayout>50on<", "<keyboardlayout>JIS<"),
                  ("<level_2_via>interlocked_write_read<", "<level_2_via>write<"),
+                 ("<MemoryMapper ", "<PanasonicRAM "), ("</MemoryMapper>", "</PanasonicRAM>"),
+                 ("  <MapperReadBackBits>", f"""  <PanasonicRom id="Firmware ROM">
+    <rom>
+      <filename>{MSXTR_ROM}</filename>
+    </rom>
+  </PanasonicRom>
+
+  <MapperReadBackBits>"""),
                  ("  </devices>", """    <S1990 id="S1990">
       <io base="0xE4" num="2"/>
     </S1990>
