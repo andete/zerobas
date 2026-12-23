@@ -1334,6 +1334,7 @@ evidence/AE_xextrom_msx2.out	f7f187865c23	evidence/xextrom_decode.py			inferred	
 evidence/AE_xextromnx_msx2.out	fd70393bd562				unknown	
 evidence/AE_xf4port_msx2.out	3236155f7f2f				unknown	
 evidence/AE_xf4reset_msx2.out	3236155f7f2f				unknown	
+evidence/AE_xfm.out		evidence/xfm.py	measure		stated	file
 evidence/AE_xfont_msx1.out	bfd6dffbc260	probes/bios/biosl_run.py	probes/bios/spec/xfont.asm --row nodisk	Philips_VG_8020,zerobas_MSX1_EU	stated	file
 evidence/AE_xfont_msx2.out	bfd6dffbc260	probes/bios/biosl_run.py	probes/bios/spec/xfont.asm --row msx2all	Philips_NMS_8250,zerobas_CBIOS_MSX2_EU_DISK,Sony_HB-F900,zerobas_CBIOS_MSX2_JP_DISK,Panasonic_FS-A1WSX,zerobas_CBIOS_MSX2+_JP_DISK	stated	file
 evidence/AE_xgetcpu2_tr.out	64eec20d3bae				unknown	
@@ -5074,6 +5075,8 @@ evidence/xdogrph_decode.py	3c7d7ad60d43				n/a
 evidence/xeol_decode.py	e5eb16f60cd9				n/a	
 evidence/xextrom_decode.py	f7f187865c23				n/a	
 evidence/xfbhook.py	cdd4b610ccdb				n/a	
+evidence/xfm.asm					n/a	
+evidence/xfm.py					n/a	
 evidence/xfont_decode.py	bfd6dffbc260				n/a	
 evidence/xgetcpu_decode.py	f631381663b7				n/a	
 evidence/xgfx3scr01.asm	2e3ecd407f97				n/a	

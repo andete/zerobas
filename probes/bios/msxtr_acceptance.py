@@ -250,7 +250,9 @@ def main():
         slot0 = subprocess.run([sys.executable, "evidence/xcals0.py", "check"], cwd=REPO, stderr=subprocess.DEVNULL).returncode
         print("the interrupt handler and the built-in MSX-MIDI:", flush=True)
         midi = subprocess.run([sys.executable, "evidence/xmidi.py", "check"], cwd=REPO, stderr=subprocess.DEVNULL).returncode
-        return max(check(), slot0, midi)
+        print("the FM BIOS, here and on the MSX2+:", flush=True)
+        fm = subprocess.run([sys.executable, "evidence/xfm.py", "check"], cwd=REPO, stderr=subprocess.DEVNULL).returncode
+        return max(check(), slot0, midi, fm)
     finally:
         shutil.rmtree(WAVS, ignore_errors=True)
 

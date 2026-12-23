@@ -52,7 +52,7 @@ STAGING = [(g, r) for g in ("MSX1", "MSX2", "MSX2+") for r in ("", "EU", "JP", "
 # the ROM files the staging machines need from cbios/derived/bin (`make machines` builds them)
 CBIOS_ROMS = ([f"cbios_main_{g.lower()}{'_' + r.lower() if r else ''}.rom" for g, r in STAGING]
               + ["cbios_logo_msx1.rom", "cbios_logo_msx2.rom", "cbios_logo_msx2+.rom", "cbios_sub.rom",
-                 "cbios_music.rom", "cbios_main_msxtr_jp.rom", "cbios_sub_msxtr.rom"])
+                 "cbios_music.rom", "cbios_music_msxtr.rom", "cbios_main_msxtr_jp.rom", "cbios_sub_msxtr.rom"])
 
 
 def staging_name(gen: str, region: str, disk: bool) -> str:
@@ -201,6 +201,7 @@ def turbor(xml: str) -> str:
     timer, the pause port, the PCM and the FS-A1GT's MSX-MIDI added; no cassette port; the reset port's bits not inverted. The hardware
     numbers are those of openMSX's own turbo R configs. The disk controller stays the WD2793 our disk ROM drives."""
     for a, b in (("cbios_main_msx2+_jp.rom", "cbios_main_msxtr_jp.rom"), ("cbios_sub.rom", "cbios_sub_msxtr.rom"),
+                 ("cbios_music.rom", "cbios_music_msxtr.rom"),
                  ("<type>MSX2+</type>", "<type>MSXturboR</type>"), ("<inverted>true<", "<inverted>false<"),
                  ("cbios-msx2+_jp.cmos", "cbios-msxtr_jp.cmos"), ("  <CassettePort/>\n", ""),
                  ("<keyboard_type>jp_ansi<", "<keyboard_type>jp_jis<"),

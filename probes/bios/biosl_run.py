@@ -33,6 +33,9 @@ Its header comment may carry the harness settings, one per line:
     ;                   a timed trace of PSG writes. PTR word 0 logs nothing; armed at ARM as @portlog. SKIP
     ;                   (hex, optional): a 16-bit mask of registers whose writes are not logged (8000 = R15,
     ;                   which the timer interrupt's trigger read writes every frame)
+    ; @opllog PTR ARM TAG  every OUT to $7D (MSX-MUSIC's data port) appends 3 bytes at the address held in the word at
+    ;                   PTR, PTR += 3: the register last selected through $7C, the byte, and the byte at TAG (the
+    ;                   probe's own frame counter). PTR word 0 logs nothing; armed at ARM as @portlog
     ; @plug CONN DEVICE (D-MSX2SPEC, sub-ROM NEWPAD) `plug CONN DEVICE` on BOTH machines before boot, e.g.
     ;                   `@plug joyporta mouse`; repeatable. The device is idle (no host input reaches it)
     ; @wavin PATH       (D-TRSPEC, PCMREC) openMSX's `wavinput` pluggable in the turbo R's `pcminput` connector,
@@ -214,7 +217,8 @@ def settings(asm_text: str) -> dict:
     s = {"keys": None, "matrix": None, "vram": [], "timeout": 30.0, "disk": None,
          "cap": DONE, "type_at": None, "tape": False, "caplen": CAPLEN, "printer": False,
          "vdpsnap": None, "keyset": None, "type_ready": None, "vdpfull": None, "portlog": [],
-         "psglog": None, "plug": [], "cpusnap": [], "iffsnap": [], "dumpstate": False, "wavin": None}
+         "psglog": None, "plug": [], "cpusnap": [], "iffsnap": [], "dumpstate": False, "wavin": None,
+         "opllog": None}
     # one directive per line: `[ \t]` never crosses a newline (an argument-less @printer / @tape would
     # otherwise take the next line as its value)
     for m in re.finditer(r"^;[ \t]*@([\w-]+)(?:[ \t]+(.*?))?[ \t]*$", asm_text, re.M):
@@ -262,6 +266,11 @@ def settings(asm_text: str) -> dict:
             if len(f) not in (2, 3):
                 sys.exit(f"FAIL: @psglog wants PTR ARM [SKIP], got {v!r}")
             s["psglog"] = (int(f[0], 16), int(f[1], 16), int(f[2], 16) if len(f) == 3 else 0)
+        elif k == "opllog":                 # PTR ARM TAG (hex): a trace of FM chip writes (D-FMBIOS)
+            f = v.split()
+            if len(f) != 3:
+                sys.exit(f"FAIL: @opllog wants PTR ARM TAG, got {v!r}")
+            s["opllog"] = tuple(int(x, 16) for x in f)
         elif k == "plug":                   # CONN DEVICE: plugged before boot (D-MSX2SPEC)
             f = v.split()
             if len(f) != 2:
@@ -414,6 +423,24 @@ def run(machine: str, rom: str, st: dict, td: str, disk: bool = False, cpuinfo: 
                  "  debug watchpoint create -type write_io -address 0xa0 -command biosl_psgsel\n"
                  "  debug watchpoint create -type write_io -address 0xa1 -command biosl_psglog\n}\n"
                  f"debug set_bp {arm} {{}} biosl_psgarm\n")
+    if st["opllog"]:
+        lp, arm, tag = st["opllog"]
+        snap += ("set ::opll_reg 0\nset ::opll_armed 0\n"
+                 "proc biosl_opllsel {} { set ::opll_reg $::wp_last_value }\n"
+                 "proc biosl_oplllog {} {\n"
+                 f"  set p [expr {{[debug read memory {lp}] | ([debug read memory {lp + 1}] << 8)}}]\n"
+                 "  if {$p == 0} { return }\n"
+                 "  set k 0\n"
+                 f"  foreach b [list $::opll_reg $::wp_last_value [debug read memory {tag}]] {{\n"
+                 "    debug write memory [expr {($p + $k) & 0xFFFF}] $b; incr k\n  }\n"
+                 "  set p [expr {($p + 3) & 0xFFFF}]\n"
+                 f"  debug write memory {lp} [expr {{$p & 255}}]\n"
+                 f"  debug write memory {lp + 1} [expr {{$p >> 8}}]\n}}\n"
+                 "proc biosl_opllarm {} {\n"
+                 "  if {$::opll_armed} { return }\n  set ::opll_armed 1\n"
+                 "  debug watchpoint create -type write_io -address 0x7c -command biosl_opllsel\n"
+                 "  debug watchpoint create -type write_io -address 0x7d -command biosl_oplllog\n}\n"
+                 f"debug set_bp {arm} {{}} biosl_opllarm\n")
     for ci, (ca, cp) in enumerate(st["cpusnap"]):
         # get_active_cpu (openMSX's own script) reads the S1990's CPU-select bit; "z80" where there is no S1990
         snap += (f"proc biosl_cpusnap{ci} {{}} {{\n"
