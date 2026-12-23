@@ -4,7 +4,7 @@
 ; XKNJ2 -- docs/msx2/sub/KNJPRT.md: the sub-ROM's KNJPRT ($01BD) in every screen mode, for codes over the whole table, at the
 ; edges, on another page and with other logical operations. evidence/xknj2.py generates the case table, gives every machine
 ; the same kanji font (our own), runs this and decodes it.
-; Per case: CHGMOD; ACPAGE; all 128 KB of VRAM := $33; FORCLR $0F,
+; Per case: CHGMOD (SCREEN 10-12: 8, then R#25 through WRTVDP, and MODE bit 5 in 11); ACPAGE; all 128 KB of VRAM := $33; FORCLR $0F,
 ; BAKCLR, $F3F2, $F3F3 $0A; GRPACX / GRPACY; GXPOS / GYPOS 40; LOGOPR; DE $2468 HL $369C; the call; the command engine waited
 ; for; then all of VRAM read back.
 ; The capture: +0 $A5 when finished, +1 the case count; per case 224 bytes from +2:
@@ -21,6 +21,8 @@
 
 CHGMOD  equ     $005F
 EXTROM  equ     $015F
+WRTVDP  equ     $0047
+MODE    equ     $FAFC
 LOGOPR  equ     $FB02
 ACPAGE  equ     $FAF6
 GXPOS   equ     $FCB3
@@ -100,7 +102,29 @@ c_next:
                 jp      c_store
 c_mode:
                 ld      a, (cur)
+                cp      9
+                jr      c, c_chg
+                ld      a, 8
+c_chg:
+                ld      hl, MODE
+                res     5, (hl)
                 call    CHGMOD
+                ld      a, (cur)
+                cp      9
+                jr      c, c_page
+                cp      12                  ; CHGMOD knows no 10-12: they are SCREEN 8 with YJK, and in 10 and 11
+                ld      b, $18              ; YAE too, in R#25
+                jr      nz, c_yjk
+                ld      b, $08
+c_yjk:
+                cp      11
+                jr      nz, c_r25
+                ld      hl, MODE            ; SCREEN 11 and not 10: bit 5
+                set     5, (hl)
+c_r25:
+                ld      c, 25
+                call    WRTVDP
+c_page:
                 di
                 ld      a, (cur+12)
                 ld      (ACPAGE), a
@@ -859,6 +883,36 @@ cases:
                 db      0
                 dw      252, 16
                 db      $A5, $4E, 0   ; 95
+                db      10, 0, 0
+                dw      $3021
+                db      1
+                dw      16, 16
+                db      $A5, $4E, 0   ; 96
+                db      10, 0, 0
+                dw      $3021
+                db      8
+                dw      16, 16
+                db      $A5, $4E, 0   ; 97
+                db      10, 0, 0
+                dw      $3021
+                db      2
+                dw      16, 16
+                db      $A5, $4E, 0   ; 98
+                db      10, 0, 0
+                dw      $3021
+                db      0
+                dw      248, 16
+                db      $A5, $4E, 0   ; 99
+                db      10, 0, 0
+                dw      $3021
+                db      0
+                dw      16, 16
+                db      $A5, $4E, 1   ; 100
+                db      12, 0, 0
+                dw      $3021
+                db      8
+                dw      16, 16
+                db      $A5, $4E, 0   ; 101
                 db      $EE
 ; ---- CASES END ----
 

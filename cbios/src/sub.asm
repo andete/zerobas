@@ -721,7 +721,6 @@ grpsub_draw:
         IF VDP = V9958
                 call    yae_draw
         ENDIF
-grpsub_cell:
                 ld      hl,(GRPACX)
                 ld      (DX),hl
                 ld      a,(ACPAGE)
@@ -4009,7 +4008,7 @@ knj_next:
                 call    grpsub_lines
                 ret     c
                 push    bc
-                call    grpsub_cell
+                call    grpsub_draw
                 pop     bc
                 and     a
                 ret

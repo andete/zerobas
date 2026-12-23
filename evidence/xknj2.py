@@ -29,7 +29,7 @@ COLOURS = {5: (5, 4), 6: (1, 2), 7: (5, 4), 8: (0xA5, 0x4E)}
 
 
 def cases():
-    """mode, flags (1: entered with EI), A, BC, LOGOPR, GRPACX, GRPACY, $F3F2, BAKCLR, ACPAGE"""
+    """mode (10-12: SCREEN 8 with R#25 := $18, $18, $08, as SCREEN 10-12 have it; 11 with MODE bit 5 set), flags (1: entered with EI), A, BC, LOGOPR, GRPACX, GRPACY, $F3F2, BAKCLR, ACPAGE"""
     out = []
 
     def add(mode, a=0, bc=0x3021, log=0, x=16, y=16, page=0, ei=0, col=None):
@@ -68,6 +68,11 @@ def cases():
         add(5, **kw)
     add(7, x=500)
     add(8, x=252, a=1)
+    for log in (1, 8, 2):
+        add(10, log=log)
+    add(10, x=248)
+    add(10, page=1)
+    add(12, log=8)
     return out
 
 

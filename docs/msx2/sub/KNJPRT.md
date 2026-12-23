@@ -68,7 +68,8 @@ upper left, upper right, lower left and lower right 8 x 8 cells. The ports are $
 (number, high 6 bits; then reads give the bytes), $DA and $DB for the second ROM.
 
 **Behaviour in every bitmap mode** [M K2 0-43]. SCREEN 6-8 and 10-12 draw as SCREEN 5: one character dot is one screen
-dot, also in the 512-dot modes. In SCREEN 8 and 10-12 the colours are whole bytes. The page is ACPAGE [M K2 69, 70].
+dot, also in the 512-dot modes. In SCREEN 8, 11 and 12 the colours are whole bytes; SCREEN 10 has 16 palette colours, by
+[the rule of SCREEN 10](../concepts/screen-modes.md#the-pixels-of-screen-10) [M K2 32-35, 96-100]. The page is ACPAGE [M K2 69, 70, 100].
 
 - **Logical operations** 0-4 are the VDP's, on the colour [M K2 4, 64-66]. 8, 9 and 12 drew the same as 0, 1 and 4
   [M K2 5, 67, 68]: no case has a colour 0, the one they leave out.
@@ -119,7 +120,7 @@ dot, also in the 512-dot modes. In SCREEN 8 and 10-12 the colours are whole byte
 
 ## Differences from the reference
 
-None found: with the same kanji ROM, C-BIOS's MSX2 and MSX2+ builds give the references' results in all 96 cases and in the
+None found: with the same kanji ROM, C-BIOS's MSX2 and MSX2+ builds give the references' results in all 102 cases and in the
 sweep of codes, flags included. Without a kanji ROM they draw the NMS 8250's solid block.
 `make msx2stage-acceptance` checks it.
 
