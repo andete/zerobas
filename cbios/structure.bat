@@ -29,7 +29,7 @@ copy "derived\bin\cbios_logo_msx2.rom" "derived\configs\openMSX\share\machines" 
 copy "derived\bin\cbios_main_msx2.rom" "derived\configs\openMSX\share\machines" /y >nul
 copy "derived\bin\cbios_main_msx2_jp.rom" "derived\configs\openMSX\share\machines" /y >nul
 copy "derived\bin\cbios_main_msx2_br.rom" "derived\configs\openMSX\share\machines" /y >nul
-copy "derived\bin\cbios_sub.rom" "derived\configs\openMSX\share\machines" /y >nul
+copy "derived\bin\cbios_sub_msx2.rom" "derived\configs\openMSX\share\machines" /y >nul
 copy "derived\bin\cbios_sub_msx2+.rom" "derived\configs\openMSX\share\machines" /y >nul
 rem copy "derived\bin\cbios_disk.rom derived\configs\openMSX\share\machines" /y >nul
 rem MSX2+
@@ -51,19 +51,19 @@ copy "derived\bin\cbios_main_msx1_br.rom" "derived\configs\blueMSX\Machines\MSX 
 rem MSX2
 copy "derived\bin\cbios_logo_msx2.rom" "derived\configs\blueMSX\Machines\MSX2 - C-BIOS" /y >nul
 copy "derived\bin\cbios_main_msx2.rom" "derived\configs\blueMSX\Machines\MSX2 - C-BIOS" /y >nul
-copy "derived\bin\cbios_sub.rom" "derived\configs\blueMSX\Machines\MSX2 - C-BIOS" /y >nul
+copy "derived\bin\cbios_sub_msx2.rom" "derived\configs\blueMSX\Machines\MSX2 - C-BIOS" /y >nul
 rem copy "derived\bin\cbios_disk.rom" "derived\configs\blueMSX\Machines\MSX2 - C-BIOS" /y >nul
 copy "derived\bin\cbios_logo_msx2.rom" "derived\configs\blueMSX\Machines\MSX2 - C-BIOS - EU" /y >nul
 copy "derived\bin\cbios_main_msx2_eu.rom" "derived\configs\blueMSX\Machines\MSX2 - C-BIOS - EU" /y >nul
-copy "derived\bin\cbios_sub.rom" "derived\configs\blueMSX\Machines\MSX2 - C-BIOS - EU" /y >nul
+copy "derived\bin\cbios_sub_msx2.rom" "derived\configs\blueMSX\Machines\MSX2 - C-BIOS - EU" /y >nul
 rem copy derived\bin\cbios_disk.rom "derived\configs\blueMSX\Machines\MSX2 - C-BIOS - EU" /y >nul
 copy "derived\bin\cbios_logo_msx2.rom" "derived\configs\blueMSX\Machines\MSX2 - C-BIOS - JP" /y >nul
 copy "derived\bin\cbios_main_msx2_jp.rom" "derived\configs\blueMSX\Machines\MSX2 - C-BIOS - JP" /y >nul
-copy "derived\bin\cbios_sub.rom" "derived\configs\blueMSX\Machines\MSX2 - C-BIOS - JP" /y >nul
+copy "derived\bin\cbios_sub_msx2.rom" "derived\configs\blueMSX\Machines\MSX2 - C-BIOS - JP" /y >nul
 rem copy derived\bin\cbios_disk.rom "derived\configs\blueMSX\Machines\MSX2 - C-BIOS - JP" /y >nul
 copy "derived\bin\cbios_logo_msx2.rom" "derived\configs\blueMSX\Machines\MSX2 - C-BIOS - BR" /y >nul
 copy "derived\bin\cbios_main_msx2_br.rom" "derived\configs\blueMSX\Machines\MSX2 - C-BIOS - BR" /y >nul
-copy "derived\bin\cbios_sub.rom" "derived\configs\blueMSX\Machines\MSX2 - C-BIOS - BR" /y >nul
+copy "derived\bin\cbios_sub_msx2.rom" "derived\configs\blueMSX\Machines\MSX2 - C-BIOS - BR" /y >nul
 rem copy "derived\bin\cbios_disk.rom" "derived\configs\blueMSX\Machines\MSX2 - C-BIOS - BR" /y >nul
 rem MSX2+
 copy "derived\bin\cbios_logo_msx2+.rom" "derived\configs\blueMSX\Machines\MSX2+ - C-BIOS" /y >nul

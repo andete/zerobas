@@ -15,7 +15,7 @@ this definition, not the other way round.
 | Disk | none, or zerobas's disk ROM | [`disk/`](../disk/) |
 
 The sub-ROM is not a free dimension: it follows from generation and BASIC (below). C-BIOS's own is one per generation:
-`cbios_sub.rom` (MSX2), `cbios_sub_msx2+.rom`, `cbios_sub_msxtr.rom`, all from [sub.asm](../cbios/src/sub.asm).
+`cbios_sub_msx2.rom` (MSX2), `cbios_sub_msx2+.rom`, `cbios_sub_msxtr.rom`, all from [sub.asm](../cbios/src/sub.asm).
 
 ## Slot maps
 

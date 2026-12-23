@@ -16,4 +16,5 @@
         video_main.asm (5 the two main ROMs have alike). Every routine has the same bytes as before but for addresses; one JR in GRPPRT became a JP.
       ✅ **DONE HERE**: the MSX2+ has its own sub-ROM, cbios_sub_msx2+.rom (Joost 2026-12-23: "having a few more tiny files doesn't matter to be more
         faithful"). It no longer asks the main ROM which machine it is, as the machines don't either. The MSX2+ machine files name it.
-      LEFT: the patches for C-BIOS.
+      ✅ **DONE HERE**: the MSX2's is cbios_sub_msx2.rom, C-BIOS's name (Joost 2026-12-23: "follow c-bios in this"), from sub_msx2.asm.
+      LEFT: the patches for C-BIOS. The sub-ROM of each machine is in C-BIOS already.

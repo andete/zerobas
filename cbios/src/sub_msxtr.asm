@@ -23,7 +23,9 @@
 ; THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 ;
 
-SUB_MSX2P:      equ     1               ; all the MSX2+ has, and
+                include "hardware.asm"
+
+VDP:            equ     V9958           ; all the MSX2+ has, and
 SUB_MSXTR:      equ     1
 
                 include "sub.asm"

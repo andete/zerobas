@@ -28,14 +28,7 @@
 ; THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 ;
 
-                include "hardware.asm"
-
-; sub_msx2+.asm and sub_msxtr.asm define SUB_MSX2P and include this file.
-        IF DEFINED SUB_MSX2P
-VDP:            equ     V9958
-        ELSE
-VDP:            equ     V9938
-        ENDIF
+; sub_msx2.asm, sub_msx2+.asm and sub_msxtr.asm define VDP and include this file.
 COMPILE_FONT:   equ     YES
 CALL_SUB:       equ     NO
 MODEL_MSX:      equ     MODEL_SUBROM

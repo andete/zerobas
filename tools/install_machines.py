@@ -54,7 +54,7 @@ MSXTR_ROM = os.path.join(CBIOS_BIN, "cbios_msxtr_jp.rom")          # cbios/Makef
 STAGING = [(g, r) for g in ("MSX1", "MSX2", "MSX2+") for r in ("", "EU", "JP", "BR")]
 # the ROM files the staging machines need from cbios/derived/bin (`make machines` builds them)
 CBIOS_ROMS = ([f"cbios_main_{g.lower()}{'_' + r.lower() if r else ''}.rom" for g, r in STAGING]
-              + ["cbios_logo_msx1.rom", "cbios_logo_msx2.rom", "cbios_logo_msx2+.rom", "cbios_sub.rom", "cbios_sub_msx2+.rom",
+              + ["cbios_logo_msx1.rom", "cbios_logo_msx2.rom", "cbios_logo_msx2+.rom", "cbios_sub_msx2.rom", "cbios_sub_msx2+.rom",
                  "cbios_music.rom", "cbios_music_msxtr.rom", "cbios_music_cart.rom", "cbios_main_msxtr_jp.rom", "cbios_sub_msxtr.rom",
                  "cbios_kanji.rom", "cbios_msxtr_jp.rom"])
 
@@ -154,8 +154,8 @@ def staging(bundled: str, gen: str, region: str) -> tuple[str, str, int]:
 
     def repoint(m):
         f = os.path.basename(m.group(1))
-        if gen == "MSX2+" and f == "cbios_sub.rom":     # openMSX's bundled configs name one sub-ROM for both
-            f = "cbios_sub_msx2+.rom"
+        if f == "cbios_sub.rom":        # openMSX's bundled configs name one sub-ROM for the MSX2 and the MSX2+
+            f = f"cbios_sub_{gen.lower()}.rom"
         if f not in CBIOS_ROMS:
             raise SystemExit(f"install_machines: {os.path.basename(bundled)} wants {f}, which is not among "
                              f"the C-BIOS ROMs this tool installs (CBIOS_ROMS)")
