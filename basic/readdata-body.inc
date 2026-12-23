@@ -140,7 +140,8 @@ rov_st:
                 ld      a,1
                 ret                         ; A = 1: an item was read
 ; --- data_seek: scan forward for the next DATA statement --------------------
-; in:  HL = a token position; DATALINE = link-field of the line containing it.
+; in:  HL = a token position; DATALINE = link-field of the line containing it (a real
+;      line: not the $0000 that ends the program).
 ; out: CF set -> DATAPTR = first ASCII item after the next DATA token (DATALINE
 ;      updated if a line boundary was crossed); CF clear -> end of program.
 ; Token-aware via tok_skip so a constant's operand byte is never taken for a DATA
@@ -157,16 +158,17 @@ ds_lp:
                 jr      ds_lp
 ds_eol:
                 ld      hl,(DATALINE)       ; advance to the next line
-                ld      e,(hl)
+                ld      a,(hl)
                 inc     hl
-                ld      d,(hl)
-                ld      a,d
-                or      e
-                jr      z,ds_none           ; $0000 link -> program end
-                ex      de,hl               ; HL = next line link-field
+                ld      h,(hl)
+                ld      l,a                 ; HL = its link field
                 ld      (DATALINE),hl
-                inc     hl                  ; HL = its body (link+4)
+                ld      a,(hl)
                 inc     hl
+                or      (hl)
+                jr      z,ds_none           ; $0000: the program ends here. What follows is
+                                            ; the variables, where a $84 is not a DATA
+                inc     hl                  ; HL = its body (link+4)
                 inc     hl
                 inc     hl
                 jr      ds_lp

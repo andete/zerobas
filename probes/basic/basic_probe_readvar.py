@@ -105,6 +105,10 @@ CASES = [
     ("b.mixed",   ['DATA 1,X', 'READ A,B$', 'PRINT"[";A;B$;"]"']),
     # --- C. the CROSS: a string item into a NUMERIC target ------------------
     ("c.strnum",  ['DATA HELLO', 'READ A', 'PRINT"[";A;"]"']),
+    # --- D. a READ past the last item, with a variable that holds $84 (DATA's
+    # token) right behind the program: Out of DATA, not an item found in there --
+    ("d.past",    ['AB%=132', 'READ X,X', 'PRINT"[";X;"]"', 'DATA 5']),
+    ("d.paststr", ['AB%=132', 'READ X$,X$', 'PRINT"[";X$;"]"', 'DATA 5']),
 ]
 CONTROL = "a.one"
 LABEL_W = 10
