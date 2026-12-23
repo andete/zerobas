@@ -32,7 +32,7 @@ rl_vpeek equ 00B9AH
 rl_vpoke equ 00BA5H
 rl_vaddr equ 00BB2H
 rl_lastrow equ 00BD9H
-st_go equ 001F1H
+st_go equ 001ECH
 sub_isr_main equ 00B95H
 var_find_typed equ 00BEFH
 ary_find equ 00C89H
@@ -124,4 +124,4 @@ p0_le_call_op equ 06E84H   ; main's le_call_op
 p0_print_string equ 04517H   ; main's print_string
 p0_list_num equ 06228H   ; main's list_num
 p0_print_in_hl equ 075D4H   ; main's print_in_hl
-p0_rn_undefined equ 001B3H   ; main's rn_undefined
+p0_rn_undefined equ 001AEH   ; main's rn_undefined

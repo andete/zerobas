@@ -749,14 +749,11 @@ def disk_abi_seeds(spans):
     return code | callback, len(callback)
 
 
-# fix (14): BASIC labels C-BIOS's own code calls in the merged build (cbios/src/chput.asm)
-PATCH_ROOTS = ('ttypos_col',)
 # (15) Pinned entries: the labels at tools/pin_plan.py's fixed addresses are
 # entered by other people's code (a program that CALLs $73E5 or jumps to $3297
 # because the reference has an entry there), so no main label reaches them, and
 # none should. They must not be live only because the span before them falls
-# through a `ds` pad. Declared roots, asserted to resolve, as C-BIOS's patch
-# roots are.
+# through a `ds` pad. Declared roots, asserted to resolve.
 PIN_ROOTS = ('basicint_3297', 'basicint_6cf3', 'basicint_taprd',
              'basicint_tapst', 'basicint_run', 'basicint_73e5', 'makint')
 
@@ -983,27 +980,20 @@ def main(argv):
     # weight". When it does, build the real model for the specific names named
     # below; until then the arm is belt-and-braces.
     tools_arm = set(m.nodes) & external_names(['tools'])
-    # (14) C-BIOS patch roots: BASIC's `call`s inside C-BIOS's own code
-    # (cbios/src/chput.asm), so C-BIOS, not any main
-    # label, enters them. Like `init`, a declared root, asserted to resolve.
-    for _root in PATCH_ROOTS:
-        if _root not in m.nodes:
-            sys.exit(f"FAIL: patch root {_root!r} is not a main label -- a rename "
-                     f"would silently drop what C-BIOS enters (fix 14)")
     for _root in PIN_ROOTS:
         if _root not in m.nodes:
             sys.exit(f"FAIL: pin root {_root!r} is not a main label -- a rename "
                      f"would silently drop a pinned entry (fix 15)")
-    # BASIC labels C-BIOS's own source names (its vector table's `jp iscntc`, CHPUT's
-    # `call ttypos_col`): C-BIOS enters them
-    abi = abi | set(PATCH_ROOTS) | set(PIN_ROOTS) | (m.outside_refs & set(m.nodes))
+    # BASIC labels C-BIOS's own source names (its vector table's `jp iscntc`): C-BIOS enters
+    # them
+    abi = abi | set(PIN_ROOTS) | (m.outside_refs & set(m.nodes))
     m_seeds = {'init'} | abi | dabi | tools_arm
     m_seeds |= {n for n in m.nodes if n.startswith(PROLOGUE)}
     m_seeds |= pad_pinned(m)
     # where each seed came from, for --why (first listed source wins)
     m_src = {}
     for _kind, _set in (('init: the cartridge entry point', {'init'}),
-                        ('resident_abi_seeds / patch roots / pin roots', abi),
+                        ('resident_abi_seeds / pin roots', abi),
                         ('disk_abi_seeds: the disk ROM call-back import', dabi),
                         ('pad_pinned: a pinned entry', pad_pinned(m)),
                         ('prologue: always live', {n for n in m.nodes

@@ -218,14 +218,11 @@
       | cell | before | what it was | now |
       |---|---|---|---|
       | `PTRFIL` `ESCCNT` `GRPHED` | 7/7 SAME | written transiently, read 0 after — **nothing to do** | SAME |
-      | `TTYPOS` | 8/8 DIFF | C-BIOS's CHPUT mirrors the 1-BASED `CSRX` into it; the reference keeps BASIC's 0-BASED print column, and `LOCATE` moves it | merge patch at `$11CF` (`call ttypos_col`, `basic/island-0160.asm`; C-BIOS's own `ld (TTYPOS),a` stores `CSRX`−1) + `LOCATE` stores the column (3 B) — **7/7** |
+      | `TTYPOS` | 8/8 DIFF | C-BIOS's CHPUT mirrors the 1-BASED `CSRX` into it; the reference keeps BASIC's 0-BASED print column, and `LOCATE` moves it | our copy of C-BIOS stores `CSRX`−1 (`cbios/src/chput.asm`) + `LOCATE` stores the column (3 B) — **7/7** |
       | `FNKSWI` | 7/8 DIFF | the reference's steady 1 (F1..F5 shown); one earlier 0 after `LOCATE` did not reproduce — its interrupt maintains the cell | boot stores 1 beside D-KEYBOOT's flags (5 B) — **7/7** |
       | `LINWRK` | 8/8 DIFF | the reference's key-line render SCRATCH (`$6F63` = "co" of "color" after CLS, `$FFFF` otherwise; timing-dependent) | **not mimicked** — no program reads a scratch line buffer |
       📏 `make sysvarsweep` agrees independently: its boot BASE-DIFF went
       **159 → 157 B** (BASIC-owned 80 → 78) — `TTYPOS` and `FNKSWI` left it.
-      🔴 `check_dead_code.py` fix (14): a stub the merge patches INTO C-BIOS is
-      entered by C-BIOS, so it is a declared root (`PATCH_ROOTS`), asserted to
-      resolve like `init`.
       📋 **FILED, NOT FIXED:** (a) `PRINT CHR$(27);"Y";` then a `PRINT` — the
       reference takes the next two characters as the ESC Y coordinates and
       carries on; zerobas (C-BIOS CHPUT) leaves the rest of the line invisible

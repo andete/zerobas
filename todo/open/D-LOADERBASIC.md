@@ -248,4 +248,12 @@
         - with `LIST` too: 21,916 (5,693 more); `CONT` is 12 more. The table of all words is about 1,200 of it, shared by both.
         - Room: 161 at $4000 and 5,360 below it, free in all four MSX1 variants of C-BIOS (six gaps, 160 to 1,907 bytes). So prompt and
           `LIST` are 172 bytes short of fitting in the 32 KB, before any saving and before what the split over six gaps costs.
-      ➡️ **NEXT**: Joost decides whether step 1 is ready for C-BIOS. For step 2: find what the full BASIC can share, then place it.
+      📏 **A trial of step 2 runs, 2026-12-24** (a scratch build, not in the tree). Prompt, typed and stored lines, `LIST`, `CONT` and
+        breaking off fit in the one ROM plus C-BIOS's six gaps, with about 1,000 bytes left. Ten typed sessions give the full BASIC's
+        screen on all four MSX1 variants, but for errors printed as numbers. What made it fit:
+        - C-BIOS's own `INLIN` reads the line: 1,054 bytes. It needs CTRL+STOP let go first (`BREAKX`).
+        - `RENUM` and `AUTO` come along with the line store unless left out: 238 in all; there may be room for them again.
+        - One `pchar`, `print_string`, `div10`, `ln_div_entry` and `is_letter`; `LIST` prints straight away, without the window: 139.
+        - Not yet: the tokeniser's and the lister's keyword walks shared; error texts; the start screen's text.
+      ➡️ **NEXT**: Joost decides whether step 1 is ready for C-BIOS. For step 2: build the trial into `tools/loader_rom.py` and
+        `loader/pieces.asm`, with its sessions as a test.

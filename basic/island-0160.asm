@@ -71,16 +71,6 @@ outdo:
                 pop     af
                 jp      outdo_dest
 
-; ttypos_col -- TTYPOS as the reference keeps it: BASIC's 0-based print column.
-; C-BIOS's CHPUT ends `ld a,(CSRX) / ld (TTYPOS),a`, a 1-based cursor mirror
-; (PRINT"ABC"; leaves 3 on the VG-8020, 4 on C-BIOS). The merge replaces only the
-; `ld a,(CSRX)` at $1162 with a call to this, and C-BIOS's own store that follows
-; it writes the corrected A. chput_exit pops AF, so flags are free.
-ttypos_col:
-                ld      a,(CSRX)
-                dec     a
-                ret
-
 ; --- pure-data blocks, to the brim --
 ; Each is read by absolute `ld hl/de,<label>` sites only; none is a `jr` target
 ; or fallen into. The `IF $ > $0200` guard below refuses an overrun.

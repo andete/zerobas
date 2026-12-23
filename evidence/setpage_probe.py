@@ -6,9 +6,6 @@
 CLEAN-ROOM: black box. Our own code calls the published sub-ROM entries SETPAG and CHGMOD; read are the VDP's registers, their copies and
 work-area cells after the return. No ROM byte is read.
 
-The FS-A1WX runs SETPAG only: in the CHGMOD cases it returns to BASIC after some cases, not always the same one, so this probe has no
-readings of CHGMOD from it.
-
 usage: setpage_probe.py [-v]     -v: every case that differs
 """
 import concurrent.futures as cf, os, random, subprocess, sys, tempfile
@@ -36,7 +33,8 @@ proc w16 {a v} { poke $a [expr {$v&255}]; poke [expr {$a+1}] [expr {$v>>8}] }
 proc code {h} { debug write_block memory 0xC000 [binary format H* $h]; reg sp 0xD000; reg pc 0xC000 }
 proc next {} { incr ::i; if {$::i>=[llength $::C]} { close $::o; exit }
   set m [lindex $::C $::i 0]
-  if {$m!=$::scr} { set ::scr $m; code f33100d03e[format %02x $m]cd5f00f318fe; after time 0.6 go } else go }
+  if {$m!=$::scr} { set ::scr $m; code f33100d03e[format %02x $m]cd5f00f318fe
+    set ::bp [debug set_bp 0xC009 {} {debug remove_bp $::bp; after time 0.001 go}] } else go }
 proc go {} { lassign [lindex $::C $::i] m entry a nam atr pat ac dp
   if {$entry==0x13D} { w16 0xF922 $nam; w16 0xF928 $atr; w16 0xF926 $pat } else { set ::scr -1 }
   poke 0xFAF6 $ac; poke 0xFAF5 $dp
@@ -52,7 +50,7 @@ after time 400 {close $o; exit}
 
 def run(m):
     td = tempfile.mkdtemp(prefix="sp_"); out = os.path.join(td, "o"); f = os.path.join(td, "s.tcl")
-    open(f, "w").write(TCL.replace("OUT", out).replace("CASES", " ".join("{%s}" % " ".join(map(str, c)) for c in cases() if m != REFS[3] or c[1] == 0x13D)))
+    open(f, "w").write(TCL.replace("OUT", out).replace("CASES", " ".join("{%s}" % " ".join(map(str, c)) for c in cases())))
     subprocess.run(omsx_preflight.guarded(["openmsx", "-machine", m, "-script", f]), capture_output=True, timeout=110)
     return [ln.split(" ", 1)[1] for ln in open(out).read().splitlines()]
 
@@ -63,7 +61,7 @@ def main():
     with cf.ThreadPoolExecutor(6) as p: R = dict(zip(ms, p.map(run, ms)))
     bad = 0
     for m in ms:
-        want = [c for c in C if m != REFS[3] or c[1] == 0x13D]
+        want = C
         if len(R[m]) != len(want): print(m, "only", len(R[m]), "of", len(want)); bad += 1; continue
         for name, entry in (("SETPAG", 0x13D), ("CHGMOD", 0xD1)):
             d = [i for i, c in enumerate(want) if c[1] == entry and R[m][i] != R[REFS[0]][i]]; bad += len(d)

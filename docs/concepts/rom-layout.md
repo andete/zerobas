@@ -84,9 +84,9 @@ source ([cbios/](../../cbios/UPSTREAM)) and merges BASIC above it into one main 
 - changes C-BIOS in a few places, in its copy of the source,
   [cbios/](../../cbios/UPSTREAM) (the INS, DEL, HOME and CTRL
   keys, a scroll fix, one new hook, the registers five BIOS routines return,
-  the reference's keyboard-scan entry at `&H0D12`), and a few bytes overwritten directly
-  (the `RST $10` and `RST $18` vectors, and the cursor column `TTYPOS`, which
-  C-BIOS kept one higher than the VG-8020 does).
+  the reference's keyboard-scan entry at `&H0D12`, and the cursor column `TTYPOS`,
+  which C-BIOS kept one higher than the VG-8020 does), and a few bytes overwritten
+  directly (the `RST $10` and `RST $18` vectors).
 
 C-BIOS's boot scan finds the `"AB"` header at `$4000` and calls zerobas's
 INIT, which never returns: it ends at the BASIC prompt. A reset runs the same

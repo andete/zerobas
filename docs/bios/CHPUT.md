@@ -216,6 +216,10 @@ Declared NOT evidence (1 cases: XCH 333): cells — ESC M pulls up the NEXT row,
 
 None measured: every rule holds on zerobas.
 
+CHPUT also keeps `TTYPOS` ($F661): after every character it is CSRX - 1, the cursor's column counted from 0, on five
+machines from MSX1 to turbo R and on zerobas and its C-BIOS builds ([ttypos_probe.py](../../evidence/ttypos_probe.py),
+[ttypos_probe.out](../../evidence/ttypos_probe.out)).
+
 ## On later generations (MSX2, MSX2+)
 
 Measured 2026-11-23 on the HB-F900 and NMS 8250 (MSX2) and the FS-A1WSX (MSX2+): this page's probes through `probes/bios/biosl_run.py --row msx2all` -- [evidence/AE_m1on2/xchput.out](../../evidence/AE_m1on2/xchput.out), [evidence/AE_m1on2/xchput2.out](../../evidence/AE_m1on2/xchput2.out), [evidence/AE_m1on2/xchput3.out](../../evidence/AE_m1on2/xchput3.out), [evidence/AE_m1on2/xchput4.out](../../evidence/AE_m1on2/xchput4.out), [evidence/AE_m1on2/xchput5.out](../../evidence/AE_m1on2/xchput5.out); triage: [evidence/m1on2-triage-slots.md](../../evidence/m1on2-triage-slots.md).
