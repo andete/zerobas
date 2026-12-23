@@ -73,7 +73,7 @@ above are unchanged [M xsubpch 0-19; xsubpch2 0-10; xsubpch3 0-3] — the captur
 ## Differences from the reference
 
 None known: C-BIOS agrees on every case of the last round, on all three machines, registers included. It has one sub-ROM
-for all builds, so the routine looks at the main ROM's character set (the low nibble of $002B) and works only when that is
+for all regions, so the routine looks at the main ROM's character set (the low nibble of $002B) and works only when that is
 the Japanese one.
 
 ## On the turbo R

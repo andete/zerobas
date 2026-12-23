@@ -1,0 +1,33 @@
+# command: python3 evidence/subrom_same_probe.py --turbor
+# cases where a field is not what any of the references gives; `refs` = where the references differ from each other
+call    machine                    cases     AF    BC    DE    HL    IX    IY   IFF    R7  VRAM  work
+CLS     refs                         120      0     0     0     0     0     0     0     0     0     0
+        zerobas_CBIOS_MSXTR_JP_DISK   120    120    54    18     0     0     0     0     0     0     2
+DSPFNK  refs                         120      0     0     0     0     0     0     0     0     0     0
+        zerobas_CBIOS_MSXTR_JP_DISK   120    120    36    36     0     0     0     0     0     0     6
+RIGHTC  refs                          45      0     0     0     0     0     0     0     0     0     0
+        zerobas_CBIOS_MSXTR_JP_DISK    45     45     0     0     0     0     0     0     0     0     0
+LEFTC   refs                          45      0     0     0     0     0     0     0     0     0     0
+        zerobas_CBIOS_MSXTR_JP_DISK    45     45     0     0     0     0     0     0     0     0     0
+UPC     refs                          45      0     0     0     0     0     0     0     0     0     0
+        zerobas_CBIOS_MSXTR_JP_DISK    45     45     0     0     0     0     0     0     0     0     0
+TUPC    refs                          45      0     0     0     0     0     0     0     0     0     0
+        zerobas_CBIOS_MSXTR_JP_DISK    45     45     0     0     0     0     0     0     0     0     0
+DOWNC   refs                          45      0     0     0     0     0     0     0     0     0     0
+        zerobas_CBIOS_MSXTR_JP_DISK    45     45     0     0     0     0     0     0     0     0     0
+TDOWNC  refs                          45      0     0     0     0     0     0     0     0     0     0
+        zerobas_CBIOS_MSXTR_JP_DISK    45     45     0     0     0     0     0     0     0     0     0
+MAPXY   refs                          45      0     0     0     0     0     0     0     0     0     0
+        zerobas_CBIOS_MSXTR_JP_DISK    45     45     0     0     0     0     0     0     0     0     0
+GRPPRT  refs                          45      0     0     0     0     0     0     0     0     0     0
+        zerobas_CBIOS_MSXTR_JP_DISK    45     45     0     0     0     0     0     0     0     0    20
+READC   refs                          45      0     0     0     0     0     0     0     0     0     0
+        zerobas_CBIOS_MSXTR_JP_DISK    45     45     0     0     0     0     0     0     0     0     0
+SETC    refs                          45      0     0     0     0     0     0     0     0     0     0
+        zerobas_CBIOS_MSXTR_JP_DISK    45     45     0     0     0     0     0     0     0     0     0
+NSETCX  refs                          45      0     0     0     0     0     0     0     0     0     0
+        zerobas_CBIOS_MSXTR_JP_DISK    45     45    10    10    10     0     0     0     0     0     0
+SCANR   refs                          45      0     0     0     0     0     0     0     0     0     0
+        zerobas_CBIOS_MSXTR_JP_DISK    45     25    36     0     0     0     0     0     0     0     5
+SCANL   refs                          45      0     0     0     0     0     0     0     0     0     0
+        zerobas_CBIOS_MSXTR_JP_DISK    45     30    16    10     0     0     0     0     0     0     5

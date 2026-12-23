@@ -7,3 +7,4 @@
         - sub-ROM SCANR with a CMASK other than $F0 or $0F
       Small first: their form of the graphics-cursor patch is 47 bytes smaller in the main ROM and 104 in the sub-ROM. To take over here.
       Theirs has READC in SCREEN 0 and 1 wrong in 22 cases; ours has those right.
+      Speed: SCANR in SCREEN 10 takes 123,000 cycles in our copy for a run the FS-A1WX does in 43,000 (it reads pixel by pixel). SCANL is faster than theirs.

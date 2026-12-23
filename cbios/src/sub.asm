@@ -30,8 +30,12 @@
 
                 include "hardware.asm"
 
-; Note: VDP could also be V9958, but for the subrom there is no difference.
+; sub_msx2+.asm and sub_msxtr.asm define SUB_MSX2P and include this file.
+        IF DEFINED SUB_MSX2P
+VDP:            equ     V9958
+        ELSE
 VDP:            equ     V9938
+        ENDIF
 COMPILE_FONT:   equ     YES
 CALL_SUB:       equ     NO
 MODEL_MSX:      equ     MODEL_SUBROM
@@ -487,7 +491,9 @@ MODEL_MSX:      equ     MODEL_SUBROM
 ;            runs down, from the end with the smaller Y; when the Ys are
 ;            equal, from (GXPOS,GYPOS). Returns while the VDP is drawing.
 dogrph:
+        IF VDP = V9958
                 call    yae_draw
+        ENDIF
                 push    hl
                 push    de
                 push    bc
@@ -719,7 +725,9 @@ grpsub_part:
 ;            pattern's own line is not finished, so a clipped character's
 ;            lines run into each other, as on the MSX2s measured.
 grpsub_draw:
+        IF VDP = V9958
                 call    yae_draw
+        ENDIF
 grpsub_cell:
                 ld      hl,(GRPACX)
                 ld      (DX),hl
@@ -1183,6 +1191,7 @@ scan_paint:
                 ld      l,c
                 ld      c,0
                 ret     nc              ; found beyond the run
+        IF VDP = V9958
                 call    yae_check
                 jr      nz,scan_paint_one
                 ld      a,(ATRBYT)      ; SCREEN 10: clear all but the low bits,
@@ -1203,6 +1212,7 @@ scan_paint:
                 ld      (ATRBYT),a
                 ld      a,$82
                 ret
+        ENDIF
 scan_paint_one:
                 ld      a,(SCRMOD)
                 cp      8
@@ -1249,8 +1259,10 @@ scan_paint_edge:
 ; Registers: AF, BC, HL
 scan_srch:
                 push    af
+        IF VDP = V9958
                 call    yae_check
                 jp      z,yae_srch
+        ENDIF
                 call    scan_cmd
                 ld      a,32
                 call    scan_r17
@@ -1287,6 +1299,7 @@ scan_srch_wait:
                 scf
                 ret
 
+        IF VDP = V9958
 ; A := the colour A shifted to the high nibble; bit 3 is the C-flag.
 ; Registers: AF
 yae_shift:
@@ -1395,13 +1408,17 @@ yae_srch_found:
                 ld      h,0
                 scf
                 ret
+        ENDIF
 
 setc_sub:
+        IF VDP = V9958
                 call    yae_draw
+        ENDIF
                 jp      setc
 
 ; The colour of a YJK pixel is $FF.
 readc_sub:
+        IF VDP = V9958
                 call    readc
                 push    af
                 call    yae_check
@@ -1421,9 +1438,13 @@ readc_yjk:
 readc_end:
                 pop     af
                 ret
+        ELSE
+                jp      readc
+        ENDIF
 
 ; SCREEN 10 has 16 colours, as SCREEN 5.
 setatr_sub:
+        IF VDP = V9958
                 push    af
                 call    yae_check
                 jr      nz,setatr_end
@@ -1435,6 +1456,7 @@ setatr_sub:
                 ret
 setatr_end:
                 pop     af
+        ENDIF
                 jp      setatr
 
 ; Waits for the VDP to be ready for a command and turns interrupts off.
@@ -1590,7 +1612,9 @@ nvbxln_draw:                            ; DE = the top, GYPOS the bottom
 ; Remark   : Both corners are clipped and are part of the figure. Returns when
 ;            the VDP has finished.
 nvbxfl:
+        IF VDP = V9958
                 call    yae_draw
+        ENDIF
                 call    scalxy_sub
                 push    bc
                 push    de
@@ -1729,11 +1753,11 @@ clrtxt_linttb:
                 or      a
                 jr      z,clrtxt_kept
                 call    dspfnk
-                call    is_msx2plus
-                jr      z,clrtxt_kept
+        IF VDP != V9958
                 pop     af
                 ei
                 ret
+        ENDIF
 clrtxt_kept:
                 pop     af
                 jp      pe,clrtxt_on
@@ -1762,7 +1786,9 @@ dellno:
                 call    line_count
                 jr      c,line_none
                 ld      e,a             ; the rows to move
+        IF VDP = V9958
                 call    line_exit
+        ENDIF
                 ld      a,e
                 or      a
                 jr      z,line_clear
@@ -1819,7 +1845,9 @@ inslno:
                 sub     l
                 jr      c,line_none
                 ld      e,a             ; the rows to move
+        IF VDP = V9958
                 call    line_exit
+        ENDIF
                 ld      a,e
                 or      a
                 jr      z,line_clear
@@ -1863,6 +1891,7 @@ line_count:
                 sub     l
                 ret
 
+        IF VDP = V9958
 ; On an MSX2+ entered with interrupts off: makes the caller end with them off.
 ; Changes  : AF, D, IX
 line_exit:
@@ -1871,8 +1900,6 @@ line_exit:
                 jp      pe,line_exit_done
                 ld      a,i             ; again: an NMOS Z80 reads P/V 0 when
                 jp      pe,line_exit_done ; an interrupt comes during LD A,I
-                call    is_msx2plus
-                jr      nz,line_exit_done
                 push    hl
                 ld      hl,line_di
                 ex      (sp),hl         ; returned to after the caller's RET
@@ -1881,6 +1908,7 @@ line_exit_done:
 line_di:
                 di
                 ret
+        ENDIF
 
 ; Copies the text window of row D to row E (from 0), in the active page.
 ; Changes  : AF, DE
@@ -2237,15 +2265,14 @@ initmode_call:
 initmode_jump:
                 jp      (hl)
 
-; On an MSX2+: SCREEN 10-12 is SCREEN 8 with bits set in R#25, so a mode call
+; SCREEN 10-12 is SCREEN 8 with bits set in R#25, so on an MSX2+ a mode call
 ; clears them (YJK, YAE), and the scroll's SP2 and MSK too. Interrupts are on
 ; afterwards.
 ; Registers: F
 leave_yjk:
+        IF VDP = V9958
                 push    af
                 push    bc
-                call    is_msx2plus
-                jr      nz,leave_yjk_end
                 ld      a,(RG25SAV)
                 and     $E4
                 ld      (RG25SAV),a
@@ -2253,10 +2280,10 @@ leave_yjk:
                 ld      c,25
                 di
                 call    initmode_send
-                ei
-leave_yjk_end:
                 pop     bc
                 pop     af
+        ENDIF
+                ei
                 ret
 
 ; R#C := B; interrupts disabled
@@ -2466,17 +2493,13 @@ setmode_send:
                 ld      hl,RG8SAV
                 ld      b,16
                 otir
-                ld      hl,$002D                ; main ROM: 2 and up is an MSX2+
-                ld      a,(EXPTBL)
-                call    rdslt
-                di
-                cp      2
-                ret     c
+        IF VDP = V9958
                 ld      a,25
                 call    setmode_index
                 ld      hl,RG25SAV
                 ld      bc,$0300 + VDP_REGS
                 otir
+        ENDIF
                 ret
 
 ; R#17 := A
@@ -2798,14 +2821,11 @@ beep_end:
                 call    calslt
                 ei
                 pop     iy
-                call    is_msx2plus
-                jr      nz,beep_msx2
                 pop     af
+        IF VDP = V9958
                 ret     pe
                 di
-                ret
-beep_msx2:
-                pop     af
+        ENDIF
                 ret
 
 ; Channels A, B and C from volume C down to 1.
@@ -3880,17 +3900,14 @@ knj_number:
                 ld      de,$220                 ; no characters for $28-$2F
                 cp      $50
                 jr      c,knj_row
+        IF VDP = V9958
                 cp      $75
                 ccf
                 ret     c
-                push    bc
-                ld      hl,$002D                ; main ROM: 2 and up is an MSX2+
-                ld      a,(EXPTBL)
-                call    rdslt
-                pop     bc
-                cp      2
-                ret     c
-                ld      de,$220
+        ELSE
+                scf                             ; level 2 is for the MSX2+
+                ret
+        ENDIF
 knj_row:
                 ld      a,b
                 sub     $20

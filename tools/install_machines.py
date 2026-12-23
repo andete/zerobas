@@ -54,7 +54,7 @@ MSXTR_ROM = os.path.join(CBIOS_BIN, "cbios_msxtr_jp.rom")          # cbios/Makef
 STAGING = [(g, r) for g in ("MSX1", "MSX2", "MSX2+") for r in ("", "EU", "JP", "BR")]
 # the ROM files the staging machines need from cbios/derived/bin (`make machines` builds them)
 CBIOS_ROMS = ([f"cbios_main_{g.lower()}{'_' + r.lower() if r else ''}.rom" for g, r in STAGING]
-              + ["cbios_logo_msx1.rom", "cbios_logo_msx2.rom", "cbios_logo_msx2+.rom", "cbios_sub.rom",
+              + ["cbios_logo_msx1.rom", "cbios_logo_msx2.rom", "cbios_logo_msx2+.rom", "cbios_sub.rom", "cbios_sub_msx2+.rom",
                  "cbios_music.rom", "cbios_music_msxtr.rom", "cbios_music_cart.rom", "cbios_main_msxtr_jp.rom", "cbios_sub_msxtr.rom",
                  "cbios_kanji.rom", "cbios_msxtr_jp.rom"])
 
@@ -154,6 +154,8 @@ def staging(bundled: str, gen: str, region: str) -> tuple[str, str, int]:
 
     def repoint(m):
         f = os.path.basename(m.group(1))
+        if gen == "MSX2+" and f == "cbios_sub.rom":     # openMSX's bundled configs name one sub-ROM for both
+            f = "cbios_sub_msx2+.rom"
         if f not in CBIOS_ROMS:
             raise SystemExit(f"install_machines: {os.path.basename(bundled)} wants {f}, which is not among "
                              f"the C-BIOS ROMs this tool installs (CBIOS_ROMS)")
@@ -220,7 +222,7 @@ def turbor(xml: str) -> str:
     engine chip T9769C (one more wait at the VDP's ports on the Z80), the R800's timer, the pause port, the PCM, the memory chip and the FS-A1GT's MSX-MIDI added; no cassette port; the reset port's bits not inverted. The hardware
     numbers are those of openMSX's own turbo R configs. The disk controller stays the WD2793 our disk ROM drives."""
     # The main ROM and sub-ROM are blocks of one chip, and in DRAM mode the last 64 KB of RAM take their place.
-    for rom, first, last in (("cbios_main_msx2+_jp.rom", 40, 43), ("cbios_sub.rom", 56, 57)):
+    for rom, first, last in (("cbios_main_msx2+_jp.rom", 40, 43), ("cbios_sub_msx2+.rom", 56, 57)):
         xml, n = re.subn(r"( *)<rom>\s*<filename>[^<]*" + re.escape(rom) + r"</filename>\s*</rom>",
                          rf"\1<mappertype>DRAM</mappertype>\n\1<rom>\n\1  <firstblock>{first}</firstblock>\n"
                          rf"\1  <lastblock>{last}</lastblock>\n\1</rom>", xml)

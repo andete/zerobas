@@ -14,4 +14,6 @@
         evidence/subrom_same_probe.out compares what the 15 moved calls do: the screen, the cells and HL as on the machines; scratch registers differ.
       ✅ **DONE HERE**: step 2, video_shared.asm (36 pieces the MSX2 main ROM and the sub-ROM have alike, 7 of them on MSX1 too) and
         video_main.asm (5 the two main ROMs have alike). Every routine has the same bytes as before but for addresses; one JR in GRPPRT became a JP.
+      ✅ **DONE HERE**: the MSX2+ has its own sub-ROM, cbios_sub_msx2+.rom (Joost 2026-12-23: "having a few more tiny files doesn't matter to be more
+        faithful"). It no longer asks the main ROM which machine it is, as the machines don't either. The MSX2+ machine files name it.
       LEFT: the patches for C-BIOS.

@@ -85,7 +85,7 @@ MODE differs as booted, $04 / $44; the result does not depend on bit 6).
 ## Differences from the reference
 
 None known: C-BIOS agrees on every case of the last round, on all three machines, registers included. It has one sub-ROM
-for all builds, so the routine looks at the main ROM's character set (the low nibble of $002B) and works only when that is
+for all regions, so the routine looks at the main ROM's character set (the low nibble of $002B) and works only when that is
 the Japanese one.
 
 ## On the turbo R

@@ -7,7 +7,7 @@ CLEAN-ROOM: black box. Our own code in RAM calls the published entries from a st
 graphics cursor, colours, key labels). Compared are the registers, the interrupt state, all of VRAM, the VDP registers'
 copies, R#7 and the work area $F39A-$FD98. No ROM byte is read.
 
-usage: subrom_same_probe.py [--calls A,B] [--all]     (--all: a line for every case that is not as the references)
+usage: subrom_same_probe.py [--calls A,B] [--turbor] [--all]     (--all: a line for every case that is not as the references)
 """
 import concurrent.futures as cf, os, subprocess, sys, tempfile
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -15,6 +15,7 @@ sys.path[:0] = [os.path.join(ROOT, d) for d in ("tools", "probes/lib", "probes",
 import probe_tmp, omsx_preflight  # noqa: E401,F401
 from subrom_use_probe import CALLS, REFS, load, call
 OURS = ["zerobas_CBIOS_MSX2_EU", "zerobas_CBIOS_MSX2+_JP"]
+TURBOR = "Panasonic_FS-A1GT", "zerobas_CBIOS_MSXTR_JP_DISK"      # --turbor: these two instead
 MOVED = "CLS DSPFNK RIGHTC LEFTC UPC TUPC DOWNC TDOWNC MAPXY GRPPRT READC SETC NSETCX SCANR SCANL".split()
 POINTS = [(10, 10), (0, 0), (255, 191), (7, 8), (248, 7)]
 SKIP = {0xFC9E, 0xFC9F, 0xF3F6, 0xFCA2, 0xFCA3, 0xF3E7, 0xF7F6}     # JIFFY, SCNCNT, INTCNT, STATFL
@@ -106,7 +107,9 @@ after time 14 next
 
 
 def main():
+    global REFS, OURS
     names = MOVED
+    if "--turbor" in sys.argv: REFS, OURS = [TURBOR[0]], [TURBOR[1]]
     if "--calls" in sys.argv: names = sys.argv[sys.argv.index("--calls") + 1].split(",")
     cs = list(cases(names)); half = [cs[0::2], cs[1::2]]
     R = {}
@@ -114,7 +117,7 @@ def main():
         for m, r in p.map(run, [(m, h) for m in REFS + OURS for h in half]): R.setdefault(m, {}).update(r)
     print("# command: python3 evidence/subrom_same_probe.py", " ".join(sys.argv[1:]))
     F = ["AF", "BC", "DE", "HL", "IX", "IY", "IFF", "R7", "VRAM", "work"]
-    print("# cases where a field is not what any of the four references gives; `refs` = where the references differ from each other")
+    print("# cases where a field is not what any of the references gives; `refs` = where the references differ from each other")
     print(f"{'call':8}{'machine':26}{'cases':>6} " + "".join(f"{f:>6}" for f in F))
     bad = []
     for n in names:

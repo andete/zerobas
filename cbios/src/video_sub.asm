@@ -69,22 +69,6 @@ wrtvdp_not0:
                 cp      28
                 jr      c,wrtvdp_sav
         ENDIF
-                ; One sub-ROM serves both VDPs: from MSX2+ on (main ROM $002D
-                ; is 2 or more) R#25-R#27 have copies.
-                jr      z,wrtvdp_nosav
-                cp      28
-                jr      nc,wrtvdp_nosav
-                push    bc
-                push    de
-                ld      hl,$002D
-                ld      a,(EXPTBL)
-                call    rdslt
-                ei
-                pop     de
-                pop     bc
-                cp      2
-                ld      hl,RG25SAV - 25
-                jr      nc,wrtvdp_sav
                 jr      wrtvdp_nosav
 wrtvdp_sav:
                 ld      a,b
@@ -299,11 +283,12 @@ clrspr:
                 ld      a,(RG1SAV)      ; R#1 as RG1SAV says
                 call    wrtvdp_r1
 
+        IF VDP = V9958
                 ; An MSX2+ leaves the sprites alone in SCREEN 0.
                 ld      a,(SCRMOD)
                 or      a
-                call    z,is_msx2plus
                 jr      z,clrspr_end
+        ENDIF
 
 ; Clear sprite pattern generator table first: where it overlaps the
 ; attribute table, the attributes stay.
@@ -322,23 +307,6 @@ clrspr:
 clrspr_end:
                 ld      a,$40
                 or      a
-                ret
-
-; Output : Z on an MSX2+
-; Changes: AF
-is_msx2plus:
-                push    hl
-                push    de
-                push    bc
-                ld      hl,$002D        ; main ROM: 2 and up is an MSX2+
-                ld      a,(EXPTBL)
-                call    rdslt
-                pop     bc
-                pop     de
-                pop     hl
-                cp      2
-                sbc     a,a             ; 0 on an MSX2+
-                ei
                 ret
 
 ;--------------------------------
@@ -1069,6 +1037,7 @@ cls_screen6:
                 ld      hl,512
                 jr      cls_bitmap
 
+        IF VDP = V9958
 ; SCREEN 10 (MSX2+): SCREEN 8 with YJK and YAE set in R#25 and bit 5 of MODE
 ; clear. A pixel's byte with bit 3 set has a palette colour in its high nibble;
 ; with bit 3 clear it is a YJK pixel. The low three bits of either kind are part
@@ -1087,7 +1056,9 @@ yae_check:
                 ld      a,(MODE)
                 and     $20
                 ret     nz
-                jp      is_msx2plus     ; last, as it is slow
+                ei
+                ret
+        ENDIF
 
 cls_double:
                 ld      a,(BAKCLR)
@@ -1100,9 +1071,12 @@ cls_double:
                 ret
 
 cls_screen8:
+        IF VDP = V9958
                 call    yae_check
+        ENDIF
                 ld      a,(BAKCLR)
                 ld      hl,256
+        IF VDP = V9958
                 jr      nz,cls_bitmap
                 rlca                            ; SCREEN 10: a palette colour
                 rlca
@@ -1110,6 +1084,7 @@ cls_screen8:
                 rlca
                 or      $0F
                 xor     $07
+        ENDIF
 
 cls_bitmap:
                 push    af

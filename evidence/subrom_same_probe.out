@@ -1,5 +1,5 @@
 # command: python3 evidence/subrom_same_probe.py 
-# cases where a field is not what any of the four references gives; `refs` = where the references differ from each other
+# cases where a field is not what any of the references gives; `refs` = where the references differ from each other
 call    machine                    cases     AF    BC    DE    HL    IX    IY   IFF    R7  VRAM  work
 CLS     refs                         120      0     0     6     0     0     0     0     0     6     2
         zerobas_CBIOS_MSX2_EU        120     66    54    18     0     0     0     0     0     0     2
