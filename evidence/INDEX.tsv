@@ -1293,7 +1293,7 @@ evidence/AE_xbsys4_run1.out	1382a80e570e				unknown
 evidence/AE_xbsys4_run2.out	1382a80e570e				unknown	
 evidence/AE_xcallf.out	927ba09f411f				unknown	
 evidence/AE_xcallf_fix.out	0e4731ec929a				unknown	
-evidence/AE_xcals0.out		evidence/xcals0.py	measure		stated	file
+evidence/AE_xcals0.out	d8ded23f0dad	evidence/xcals0.py	measure		stated	file
 evidence/AE_xcalslt_nodisk.out	62b80711a169				unknown	
 evidence/AE_xchgcpu2_tr.out	64eec20d3bae				unknown	
 evidence/AE_xchgcpu2_tr_decoded.out	64eec20d3bae				unknown	
@@ -4516,6 +4516,7 @@ evidence/sdatebasic.out	b910494b2388				unknown
 evidence/sdatebasic_after.out	2cac15e16ea2				unknown	
 evidence/sdatemem.out	9e10f5a82beb				unknown	
 evidence/sdatex.asm	b910494b2388				n/a	
+evidence/sdfscr_dosboot.out		MSX-DOS (build/zerobas-dos-720k.dsk) booted with an empty clock chip, Enter at the date question; the work area at A>, 40 s			stated	file
 evidence/sdsboot_bootcode_C-BIOS_MSX1_EU_REPACK_DISK.out	7794c6127e7e				unknown	
 evidence/sdsboot_bootcode_National_CF-3300.out	7794c6127e7e				unknown	
 evidence/sdsboot_bootcode_zb2.out	295e89e91c08				unknown	
@@ -5049,9 +5050,9 @@ evidence/xbf_decode.py	ae328ecfca0b				n/a
 evidence/xbiosfmt.py	18f67abce59c				n/a	
 evidence/xbootset_run.py	dce86810402e				n/a	
 evidence/xcallf.py	927ba09f411f				n/a	
-evidence/xcals0.asm					n/a	
-evidence/xcals0.py					n/a	
-evidence/xcals0t.asm					n/a	
+evidence/xcals0.asm	d8ded23f0dad				n/a	
+evidence/xcals0.py	d8ded23f0dad				n/a	
+evidence/xcals0t.asm	d8ded23f0dad				n/a	
 evidence/xcasnum.py	c6f1e4bc89cc				n/a	
 evidence/xchanload.py	bc5848571f60				n/a	
 evidence/xchgcpu_decode.py	f631381663b7				n/a	

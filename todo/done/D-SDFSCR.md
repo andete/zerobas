@@ -1,4 +1,4 @@
-- [ ] **D-SDFSCR — SDFSCR is a stub in C-BIOS's sub ROM: MSX-DOS on MSX2 / MSX2+ starts in SCREEN 1**
+- [x] **D-SDFSCR — SDFSCR is a stub in C-BIOS's sub ROM: MSX-DOS on MSX2 / MSX2+ starts in SCREEN 1**
       (From the C-BIOS session of 2026-11-27.)
       🎚️ TIER 6 — MSX2 is on HOLD (Joost: "not the focus of this release"); for zerobas's MSX2 sub-ROM patch set.
       🤖 **AUTONOMOUS** — when MSX2 comes off hold; black box against the Philips NMS 8250.
@@ -13,3 +13,6 @@
       MODE 40 first.
       ACCEPTANCE: an SDFSCR (+ SETSCR) for C-BIOS's sub ROM restoring mode / width / colours from RTC block 2, measured
       against the NMS 8250 incl. the never-written-RTC case; sent to C-BIOS as a patch item.
+      ✅ CLOSED 2026-12-23: SDFSCR and SETSCR were written under D-CBIOSMSX2FIX. MSX-DOS at A> with an empty clock chip has the same screen mode,
+        width, colours and VDP R#1 as the NMS 8250, the HB-F900 and the FS-A1WSX ([`sdfscr_dosboot.out`](../../evidence/sdfscr_dosboot.out));
+        stored settings are compared in [`AE_xbootset_msx2.out`](../../evidence/AE_xbootset_msx2.out).

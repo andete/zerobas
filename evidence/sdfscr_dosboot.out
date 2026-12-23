@@ -1,0 +1,8 @@
+# command: MSX-DOS (build/zerobas-dos-720k.dsk) booted with an empty clock chip, Enter at the date question; the work area at A>, 40 s
+# 2026-12-23, C-BIOS from cbios/; each reference is followed by our machine
+Philips_NMS_8250 SCRMOD=00 LINLEN=25 FOR=0F BAK=04 BDR=04 RG1=70
+zerobas_CBIOS_MSX2_EU_DISK SCRMOD=00 LINLEN=25 FOR=0F BAK=04 BDR=04 RG1=70
+Sony_HB-F900 SCRMOD=01 LINLEN=1D FOR=0F BAK=04 BDR=07 RG1=60
+zerobas_CBIOS_MSX2_JP_DISK SCRMOD=01 LINLEN=1D FOR=0F BAK=04 BDR=07 RG1=60
+Panasonic_FS-A1WSX SCRMOD=01 LINLEN=1D FOR=0F BAK=04 BDR=07 RG1=60
+zerobas_CBIOS_MSX2+_JP_DISK SCRMOD=01 LINLEN=1D FOR=0F BAK=04 BDR=07 RG1=60
