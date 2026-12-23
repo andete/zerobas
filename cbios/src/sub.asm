@@ -2266,8 +2266,9 @@ initmode_jump:
                 jp      (hl)
 
 ; SCREEN 10-12 is SCREEN 8 with bits set in R#25, so on an MSX2+ a mode call
-; clears them (YJK, YAE), and the scroll's SP2 and MSK too. Interrupts are on
-; afterwards.
+; clears them (YJK, YAE), and the sideways scroll: SP2 and MSK there, R#26 and
+; R#27. SETTXT, SETT32, SETGRP and SETMLT leave all three alone. Interrupts are
+; on afterwards.
 ; Registers: F
 leave_yjk:
         IF VDP = V9958
@@ -2275,11 +2276,14 @@ leave_yjk:
                 push    bc
                 ld      a,(RG25SAV)
                 and     $E4
-                ld      (RG25SAV),a
                 ld      b,a
                 ld      c,25
-                di
-                call    initmode_send
+                call    wrtvdp
+                ld      b,0             ; R#26 and R#27: no scroll
+                inc     c
+                call    wrtvdp
+                inc     c
+                call    wrtvdp
                 pop     bc
                 pop     af
         ENDIF

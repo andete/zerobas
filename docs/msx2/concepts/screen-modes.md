@@ -83,6 +83,8 @@ On the MSX2+ these are **SCREEN 8 with bits set in R#25**. SCRMOD stays 8; what 
 
 - **A mode call leaves them.** CHGMOD with A 0-8, CHGMDP with A 0-8, INITXT, INIT32, INIGRP and INIMLT, in the main ROM and in
   the sub-ROM, set RG25SAV := RG25SAV AND $E4 and send it to R#25: YJK, YAE, MSK and SP2 go off, the other bits stay.
+  They also set R#26 and R#27, the sideways scroll, and their copies to 0 [M] ([yjkleave_probe.py](../../../evidence/yjkleave_probe.py), the
+  same on the FS-A1WX and the turbo R FS-A1GT). A mode above 8 leaves all three alone, and so do SETT32 and SETMLT.
   MODE is not changed. SETTXT, SETGRP and SETPAG keep all of R#25 [M] ([xyjk.asm](../../../probes/bios/spec/xyjk.asm),
   [evidence/AE_xyjk_msx2.out](../../../evidence/AE_xyjk_msx2.out)).
 - **In SCREEN 11 and 12** every other call measured there does what it does in SCREEN 8 (some leave other values in A or F).

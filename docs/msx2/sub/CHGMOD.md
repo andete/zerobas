@@ -99,7 +99,7 @@ held other values than the copies on entry.
 - R#9 bit 7 := 1 for A 5-8 and 0 below, whatever the copy held. R#11 := 0 for A 1-3 from SCREEN 8.
 - A 0 and 1 draw the function key line when CNSDFG is on.
 - A 0 and 1 load the font CGPNT points at, from any slot ([INITXT](../../bios/INITXT.md#the-font)).
-- On the MSX2+, A 0-8: RG25SAV and R#25 := RG25SAV AND $E4, so a mode call ends [SCREEN 10-12](../concepts/screen-modes.md#screen-10-12)
+- On the MSX2+, A 0-8: R#26, R#27 and their copies := 0, and RG25SAV and R#25 := RG25SAV AND $E4, so a mode call ends [SCREEN 10-12](../concepts/screen-modes.md#screen-10-12)
   ([xyjk.asm](../../../probes/bios/spec/xyjk.asm), [evidence/AE_xyjk_msx2.out](../../../evidence/AE_xyjk_msx2.out)).
 - Colours above 15 ([xclrspr.asm](../../../probes/bios/spec/xclrspr.asm), [evidence/AE_xclrspr_msx2_decoded.out](../../../evidence/AE_xclrspr_msx2_decoded.out)): FORCLR and BAKCLR are cut to 4 bits
   outside SCREEN 8, but A 1 writes the sprites' colour, A 2 and 4 the colour table and A 3 the patterns (BAKCLR * 16 OR

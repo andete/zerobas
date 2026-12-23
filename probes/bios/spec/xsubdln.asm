@@ -13,7 +13,7 @@
 ; the number of spaces, the first and last byte, the number of cells equal to (first AND $FC) | (c AND 3) -- the row's
 ; own pattern, so a whole row moved reads `matches = row length`.
 ; The capture (CAP = C001): +0 $A5 when finished, +1 the case count; per case a 192-byte record from +2:
-;   +0 case, +1 A, +2 F, +3 IFF, +4..+13 C B E D L H IXl IXh IYl IYh, +14 IFF first read,
+;   +0 case, +1 A, +2 F, +3 IFF, +4..+13 C B E D L H IXl IXh IYl IYh, +14 0,
 ;   +16 CSRY CSRX CNSDFG SCRMOD LINLEN CRTCNT LINL40 LINL32, +24 LINTTB (24) + $FBCA,
 ;   +56 27 x (spaces, first, last, matches), +164 row length, +165 name base (2), +191 $5E (sentinel).
 ; Run: python3 -u probes/bios/biosl_run.py probes/bios/spec/xsubdln.asm --row msx2all
@@ -178,8 +178,8 @@ c_ion:
                 rrca
                 and     1
                 ld      (rsave+2), a
-                pop     hl
-                ld      a, l
+                pop     hl                      ; the first read: by chance 0 when an interrupt comes during it
+                xor     a
                 ld      (rsave+13), a
                 pop     hl
                 ld      (rsave), hl
