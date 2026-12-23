@@ -12,4 +12,6 @@
       ✅ **DONE HERE**: step 1, a file per ROM (video_msx1.asm, video_msx2.asm, video_sub.asm): every ROM the same byte for byte.
       ✅ **DONE HERE**: step 3, the calls that go to the sub-ROM are those of the four machines, in every SCREEN 0-8, and SETC in SCREEN 10.
         evidence/subrom_same_probe.out compares what the 15 moved calls do: the screen, the cells and HL as on the machines; scratch registers differ.
-      LEFT: step 2, a shared file for the routines that are the same in more than one ROM. Then patches for C-BIOS.
+      ✅ **DONE HERE**: step 2, video_shared.asm (36 pieces the MSX2 main ROM and the sub-ROM have alike, 7 of them on MSX1 too) and
+        video_main.asm (5 the two main ROMs have alike). Every routine has the same bytes as before but for addresses; one JR in GRPPRT became a JP.
+      LEFT: the patches for C-BIOS.

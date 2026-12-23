@@ -40,7 +40,7 @@ SCREEN 1 give $93, A $05 over SCREEN 5 gives $42, as A $A7 does); BC, DE, HL, IX
 
 ## Differences from the reference
 
-None measured: C-BIOS's MSX2 / MSX2+ builds (the subject, cbios/src/video_msx2.asm) return the same A, F and other registers in all 37
+None measured: C-BIOS's MSX2 / MSX2+ builds (the subject, cbios/src/video_shared.asm) return the same A, F and other registers in all 37
 cases ([evidence/AE_xchknew_c.out](../../../evidence/AE_xchknew_c.out)). The recorded slot register differs, as the machines
 have their RAM in different slots.
 

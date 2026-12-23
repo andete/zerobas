@@ -471,6 +471,7 @@ MODEL_MSX:      equ     MODEL_SUBROM
                 include "slot.asm"
                 include "fontload.asm"
                 include "video_sub.asm"
+                include "video_shared.asm"
 
 ;-------------------------------------
 ; $0085 DOGRPH
