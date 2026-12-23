@@ -43,6 +43,8 @@ ROWS = {"read_ok": (False, 0, "rw"), "write_ok": (True, 13, "rw"), "write_wp": (
         # the boundary (read_far split CF A=2 / ZB A=8): which rule does the CF-3300 use?
         "read_last": (False, 1439, "rw"), "read_1440": (False, 1440, "rw"),
         "read_1500": (False, 1500, "rw"), "read_ffff": (False, 0xFFFF, "rw"),
+        # far past the end: the side-and-track count is kept in 8 bits, 32767 / 9 = 3640 = 56 (mod 256), on the disk again
+        "read_7fff": (False, 0x7FFF, "rw"),
         # D-DISKCONTRACT gap 3 (2026-12-02): the WRITE side's error paths and multi-sector transfers -- a row may carry
         # (..., sectors, media byte); the default is 1 sector, media $F9
         "write_nodisk": (True, 13, None), "write_far": (True, 2000, "rw"),

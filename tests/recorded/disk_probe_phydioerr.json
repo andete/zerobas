@@ -167,6 +167,15 @@
     "result":[
      "Ok                                      NEW                                     Ok                                      10 CLEAR 200,&HCFFF:FOR I=0 TO 511:POKE &HD200+I,0:NEXT                         20 FOR I=0 TO 24:READ X:POKE &HD000+I,X:NEXT                                    30 DEFUSR=&HD000:Q=USR(0)               50 PRINT \"[R F\";PEEK(&HD106) AND 1;\" A\";PEEK(&HD107);\" B\";PEEK(&HD105);\"]\"      60 DATA 183,1,238,1,17,0,0,33,0,210,62,0,205,68,1,245,237,67,4,209,225,34,6,209,201                                     RUN                                     [R F 1  A 12  B 1 ]                     Ok                                                                                                                                                                                                                                                                                                                              color   auto    goto    list    run     "
     ]
+   },
+   {
+    "cases":[
+     ["direct",["NEW","10 CLEAR 200,&HCFFF:FOR I=0 TO 511:POKE &HD200+I,0:NEXT","20 FOR I=0 TO 24:READ X:POKE &HD000+I,X:NEXT","30 DEFUSR=&HD000:Q=USR(0)","50 PRINT \"[R F\";PEEK(&HD106) AND 1;\" A\";PEEK(&HD107);\" B\";PEEK(&HD105);\"]\"","60 DATA 183,1,249,1,17,255,127,33,0,210,62,0,205,68,1,245,237,67,4,209,225,34,6,209,201","RUN"]]
+    ],
+    "params":{"batch":false,"boot":8.0,"cap_gap":2.5,"capture":"screen","cart":null,"cassette":null,"diska":{"sha256":"9d724234530dea8bf4420e4b719a5d78d19724febb3b680b8fc4c4565f6ae05d"},"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":["","SCREEN 0:WIDTH 40"],"run_gap":25.0,"sentinel":null,"sentinel_capture":false,"step":3.0,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     "Ok                                      NEW                                     Ok                                      10 CLEAR 200,&HCFFF:FOR I=0 TO 511:POKE &HD200+I,0:NEXT                         20 FOR I=0 TO 24:READ X:POKE &HD000+I,X:NEXT                                    30 DEFUSR=&HD000:Q=USR(0)               50 PRINT \"[R F\";PEEK(&HD106) AND 1;\" A\";PEEK(&HD107);\" B\";PEEK(&HD105);\"]\"      60 DATA 183,1,249,1,17,255,127,33,0,210,62,0,205,68,1,245,237,67,4,209,225,34,6,209,201                                 RUN                                     [R F 0  A 0  B 0 ]                      Ok                                                                                                                                                                                                                                                                                                                              color   auto    goto    list    run     "
+    ]
    }
   ]
  }
