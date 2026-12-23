@@ -532,7 +532,7 @@ No quarantined items.
 after).** The reference Philips VG-8020 crunches:
 
 - `a=&o17` → `… 41 EF 0B 0F 00` — i.e. `$0B` (OCT_TOKEN) then `0F 00` = 15 LE
-  (octal 17 = 15). `&o777` → `0B FF 01` (511), `&o177777` → `0B FF FF` (65535).
+  (octal 17 = 15). `&o777` → `0B FF 01` (511), `&o177777` → `0B FF FF` (-1).
   So `&O` is `$0B,<value16 LE>`, full `0..&HFFFF`, the same shape as `&H`/`$1C`.
 - `a=&b1010` → `… 41 EF 26 42 31 30 31 30 00` — `&`(`$26`) `B`(`$42`) then the
   ASCII digits verbatim. **The reference has NO `&B` binary token**: it copies
@@ -566,7 +566,7 @@ probe is byte-identical incl. `&o17`/`&o777`/`&o0`/`&o177777` (all `$0B,…`) an
 `&b0`/`&b1`/`&b1010`/`&b1111111111111111` (all verbatim, matching the reference).
 The controlflow / loops / data / statements regression probes all stay ALL PASS.
 Functional in openMSX (`Philips_VG_8020`, BLOAD-landmark freeze): `a=&o17`→15,
-`a=&o12`→10, `a=&o400`→256, `a=&o177777`→65535.
+`a=&o12`→10, `a=&o400`→256, `a=&o177777`→-1.
 
 | Item | Value | Source (allowed) | Status |
 |------|-------|------------------|--------|

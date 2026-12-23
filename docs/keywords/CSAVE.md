@@ -41,6 +41,9 @@ The name is a string expression and is required. The optional speed is 1 or
   what `CSAVE` writes, and `LOAD "CAS:"` only what `SAVE "CAS:"` writes.
 - **Nothing appears on the screen** while saving: there is no `Found:`-style
   message, which is why the test reads the tape itself rather than the screen.
+- **A program goes on after it**: the statement behind `CSAVE`, on the same line or
+  the next, runs, and so does a `RETURN`. (`SAVE "CAS:name"` ends the program.)
+  Evidence: [`pagemeasure.out`](../../evidence/pagemeasure.out).
 - **The name is not optional.** `CSAVE` and `CSAVE:` are `Missing operand`;
   `CSAVE,2` is `Syntax error`.
 - **An unterminated name is accepted**, as for any string: `CSAVE"P` saves

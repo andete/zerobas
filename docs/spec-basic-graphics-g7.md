@@ -122,10 +122,10 @@ entry at `$1B00 + 4*plane`.
   value, i.e. the idle state.
 - **`CLS` touches neither sprite table.** A re-`SCREEN 2` re-runs the attribute
   init but **leaves the pattern table intact**.
-- The sprite-size argument lives in **`RG1SAV $F3E0` bits 1..0** (`,0`⇒`$F0`,
-  `,1`⇒`$F1`, `,2`⇒`$F2`, `,3`⇒`$F3`; bit 1 = 16×16, bit 0 = magnify) and
+- The sprite-size argument lives in **`RG1SAV $F3E0` bits 1..0** (in SCREEN 1 and 2
+  `,0`⇒`$E0`, `,1`⇒`$E1`, `,2`⇒`$E2`, `,3`⇒`$E3`, in SCREEN 3 `$E8`-`$EB`, on both machines; bit 1 = 16×16, bit 0 = magnify) and
   **persists across later `SCREEN` statements that omit it** — `SCREEN2,2:
-  SCREEN2` stays `$F2`, and it survives `SCREEN 0`/`SCREEN 1`. Structurally the
+  SCREEN2` stays `$E2`, and it survives `SCREEN 0`/`SCREEN 1`. Structurally the
   same "state that outlives the statement" shape as `DRAW`'s `S`/`A` (G6 §4).
 - ⚠️ **Our runtime's mode set is C-BIOS `CHGMOD`, not the reference's.** Whether
   C-BIOS performs the same attribute init (and with `FORCLR`) is **the first

@@ -200,17 +200,9 @@ def screen_rows(raw):
     """The capture as 40-column rows, WITHOUT the function-key row, and with the
     machine's LEFT MARGIN normalised away.
 
-    ⚠️ Row 24 is the SCREEN-0 function-key display, which the two references
-    show (`color auto goto list run`) and zerobas does not. Left in, EVERY row
-    of this probe would diverge for a reason that has nothing to do with the
-    verb under test.
-
-    ⚠️ AND THE LEFT MARGIN IS NOT THE SAME ON THE TWO MACHINES -- C-BIOS renders
-    at column 1 and the VG-8020 at column 2 (, where
-    porting a differential to a new machine MOVED the instrument). This probe's
-    first run returned `<NO ECHO>` on every screen row for exactly that reason:
-    ` ZBLIST` does not start with `ZB`. So rows are FULLY stripped, which
-    deliberately discards leading whitespace -- including the sign space in a
+    Row 24 is the function-key display, not the verb under test. The left
+    margin differs between machines (a 37-column screen is centred, a
+    40-column one is not), so rows are FULLY stripped, which deliberately discards leading whitespace -- including the sign space in a
     number like ` 7`. That is a real loss and it is the right trade here: the
     sign space is gated by the print/float batteries, and keeping it would make
     every row of this one diverge on the margin instead."""
