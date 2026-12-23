@@ -1118,6 +1118,15 @@
     "result":[
      "  ERR 5                                   Ok                                      PRINT\"/\";ERR;ERL                        / 5  10                                 Ok                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      color  auto   goto   list   run       "
     ]
+   },
+   {
+    "cases":[
+     ["direct",["SCREEN0:COLOR15,4,4","NEW","10 PLAY\"CDE\":FORI=0TO99:NEXT:PRINT PLAY(0);PLAY(1);PLAY(2)","20 END","CLS","RUN","@WAIT6","PRINT\"/\";ERR;ERL"]]
+    ],
+    "params":{"batch":false,"boot":8.0,"cap_gap":2.5,"capture":"screen","cart":null,"cassette":null,"diska":null,"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":["CLS"],"run_gap":null,"sentinel":null,"sentinel_capture":false,"step":2.5,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     "  Ok                                      RUN                                     -1 -1  0                                Ok                                      PRINT\"/\";ERR;ERL                        / 0  0                                  Ok                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      color  auto   goto   list   run       "
+    ]
    }
   ]
  }

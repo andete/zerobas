@@ -4773,7 +4773,7 @@ evidence/subrom_arch_report.md	4dcead09c863				n/a
 evidence/subrom_demand_report.md	4dcead09c863				n/a	
 evidence/subrom_same_probe.out	de4b82070185	evidence/subrom_same_probe.py			stated	file
 evidence/subrom_same_probe.py	de4b82070185				n/a	
-evidence/subrom_same_turbor.out		evidence/subrom_same_probe.py	--turbor		stated	file
+evidence/subrom_same_turbor.out	603aaa2684ee	evidence/subrom_same_probe.py	--turbor		stated	file
 evidence/subrom_use_probe.out	dd9ddae2ac52	evidence/subrom_use_probe.py			stated	file
 evidence/subrom_use_probe.py	dd9ddae2ac52				n/a	
 evidence/subsig_probe.out	4dcead09c863				unknown	
