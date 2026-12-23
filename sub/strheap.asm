@@ -264,7 +264,7 @@ shc_have:
 
 ; --- strheap_gc: O(n^1.5) sort-then-sweep compaction (spec §5) --------------
 ; Enumerate the live heap-body root descriptors into a transient buffer, sort
-; them by heap address (in-place shell sort, Knuth (3k+1) gaps), then do one
+; them by heap address (in-place shell sort), then do one
 ; address-ordered compaction sweep. Descriptors carry no per-body header, so
 ; location/length live only in the owning descriptor throughout.
 ;
@@ -278,10 +278,8 @@ shc_have:
 ; Own scratch frame on the stack (IX-addressed, 22 bytes); the 2N-byte
 ; descriptor-address sort buffer is in the variable free area (Phase C):
 ;   +0 OLD_FRETOP  +2 CEIL(C)  +4 N  +6 BASE  +8 DEST  +10 GAP2/CURSOR
-;   +12 P  +14 Q  +16 GAP(elem)  +18 TMP(descaddr)  +20 MODE(1)
-; (+10 doubles as the FILL cursor during enumeration and gap*2 during sort;
-;  +12/+14 double as the array-walk's ARR_CUR/ARR_END during enumeration and
-;  the sort's outer/inner pointers afterward, never overlapping in time.)
+;   +12 the sort's END  +16 BEST_DESC (gc_slow)  +20 MODE(1)
+; (+10 is the FILL cursor during enumeration and the gap in bytes during the sort.)
 ; Clobbers A,B,C,D,E,H,L,IX. Preserves IY, the op's block.
 strheap_gc:
                 ld      hl,-22
@@ -369,16 +367,12 @@ sg_sweep:
                 sbc     hl,de               ; P - BASE
                 pop     hl
                 jr      nc,sg_sweep         ; P >= BASE -> more elements
-                ; --- Phase G: publish new FRETOP, free the frame ---
+sg_finish:
+                ; --- Phase G: publish FRETOP = DEST (the ceiling itself if nothing is
+                ; live), free the frame ---
                 ld      l,(ix+8)
                 ld      h,(ix+9)
                 ld      (FRETOP),hl
-                jr      sg_freeframe
-sg_finish:
-                ld      l,(ix+2)
-                ld      h,(ix+3)            ; C
-                ld      (FRETOP),hl         ; empty heap -> FRETOP = C
-sg_freeframe:
                 ld      hl,22
                 add     hl,sp
                 ld      sp,hl               ; free the 22-byte frame
@@ -388,8 +382,7 @@ sg_freeframe:
 ; the live SP. Repeatedly walks all roots (MODE=2) to find the highest-ptr body
 ; not yet compacted, moves it up to DEST, until none remain. Correct for any n;
 ; slower. Moves with sg_move_one. BEST_PTR is frame +6 (the BASE slot) and
-; BEST_DESC +16 (the GAP slot); both are unused in this path and clear of
-; sg_walk_arrays' +12/+14 scratch. Frees only the 22-byte frame.
+; BEST_DESC +16 (the GAP slot); both are unused in this path. Frees only the 22-byte frame.
 gc_nobuf:
                 pop     hl                  ; drop [base]; no room -> in place
 gc_slow:
@@ -403,67 +396,50 @@ gcs_outer:
                 call    sg_walk
                 ld      a,(ix+6)
                 or      (ix+7)
-                jr      z,gcs_done          ; no unprocessed root -> done
+                jr      z,sg_finish         ; no unprocessed root -> done
                 ld      c,(ix+16)
                 ld      b,(ix+17)           ; BC = BEST_DESC
                 call    sg_move_one         ; move its body to DEST, fix ptr, DEST-=n
                 jr      gcs_outer
-gcs_done:
-                ld      l,(ix+8)
-                ld      h,(ix+9)
-                ld      (FRETOP),hl         ; publish new FRETOP
-                jr      sg_freeframe        ; no buffer reserved -> free frame only
 
 ; --- sg_move_one: BC = descriptor address -> move its heap body up to DEST ---
 ; (frame +8), set the descriptor's ptr to the new location, and DEST -= n.
 ; Overlap-safe (new_dest >= body, so LDDR). Used by the shell-sort sweep and by
 ; gc_slow. Clobbers A,B,C,D,E,H,L.
 sg_move_one:
-                ld      a,(bc)              ; A = n (body length)
-                ld      e,a
-                ld      d,0                 ; DE = n
-                ld      l,(ix+8)
-                ld      h,(ix+9)            ; HL = DEST
-                or      a
-                sbc     hl,de               ; HL = new_dest = DEST - n
-                ld      (ix+8),l
-                ld      (ix+9),h            ; DEST := new_dest
-                push    bc                  ; guard descaddr
-                ld      l,c
                 ld      h,b
+                ld      l,c
+                ld      c,(hl)
+                ld      b,0                 ; BC = n, never 0: an empty string is no root
                 inc     hl
                 ld      e,(hl)
                 inc     hl
-                ld      d,(hl)              ; DE = body (source)
+                ld      d,(hl)              ; DE = body
+                push    hl                  ; [the pointer's high byte]
                 ld      l,(ix+8)
-                ld      h,(ix+9)            ; HL = new_dest
-                push    hl
+                ld      h,(ix+9)
+                ex      de,hl               ; DE = DEST
+                add     hl,bc               ; HL = the body's end
                 or      a
-                sbc     hl,de               ; new_dest - body
-                pop     hl                  ; HL = new_dest
-                jr      z,smo_fixup         ; already in place -> skip the move
-                ; HL = new_dest, DE = body, BC = descaddr
-                ld      a,(bc)              ; A = n
-                ld      c,a
-                ld      b,0                 ; BC = n
-                push    bc                  ; guard n         stack: [descaddr][n]
-                add     hl,bc               ; new_dest + n
-                dec     hl                  ; dstlast
-                ex      de,hl               ; DE = dstlast ; HL = body (source base)
-                add     hl,bc               ; body + n
-                dec     hl                  ; srclast
-                pop     bc                  ; BC = n          stack: [descaddr]
-                lddr                        ; (HL)->(DE) downward, BC bytes
+                sbc     hl,de
+                add     hl,de               ; keeps Z
+                jr      z,smo_inplace
+                dec     hl
+                dec     de
+                lddr
+                inc     de                  ; DE = the new place
+                jr      smo_fixup
+smo_inplace:
+                or      a
+                sbc     hl,bc
+                ex      de,hl               ; DE = body
 smo_fixup:
-                pop     bc                  ; BC = descaddr
-                ld      l,c
-                ld      h,b
-                inc     hl                  ; -> ptr field
-                ld      a,(ix+8)
-                ld      (hl),a
-                inc     hl
-                ld      a,(ix+9)
-                ld      (hl),a              ; descaddr.ptr := new_dest (fixed up)
+                ld      (ix+8),e
+                ld      (ix+9),d            ; DEST
+                pop     hl
+                ld      (hl),d
+                dec     hl
+                ld      (hl),e
                 ret
 
 ; --- sg_walk: visit every live root descriptor, calling sg_visit (HL = descaddr) ---
@@ -672,178 +648,121 @@ sgir_no:
                 or      a                   ; CF clear -> not in range
                 ret
 
-; --- sg_shellsort: in-place shell sort (Knuth 3k+1 gaps) ---
-; Sorts the N-element descriptor-address array at BASE (frame +4 N, +6 BASE)
-; ascending by each element's ptr (word at descaddr+1). O(n^1.5) worst case.
-; Frame: GAP (elements) +16, GAP2 (bytes) +10, outer pointer P +12, inner
-; pointer Q +14, element being inserted (TMP) +18. Clobbers A,B,C,D,E,H,L.
+; --- sg_shellsort: in-place shell sort, gaps n/3+1 down to 1 ---
+; Sorts the N-element descriptor-address array at BASE (frame +4 N, never 0; +6 BASE)
+; ascending by each element's ptr (word at descaddr+1). An element sinks by swaps with the
+; one a gap below it.
+; Frame: gap in bytes +10, the array's end +12. Clobbers A,B,C,D,E,H,L.
 sg_shellsort:
                 ld      l,(ix+4)
                 ld      h,(ix+5)
-                ld      de,2
-                or      a
-                sbc     hl,de
-                ret     c                   ; N < 2 -> already sorted
-                ; gap = 1; while (3*gap+1 < N) gap = 3*gap+1
-                ld      hl,1
-sgs_grow:
-                ld      d,h
-                ld      e,l                 ; DE = gap (last valid candidate)
+                push    hl                  ; [the gap before the first: N]
                 add     hl,hl
-                add     hl,de
-                inc     hl                  ; HL = 3*gap+1
-                push    hl
-                ld      c,(ix+4)
-                ld      b,(ix+5)
-                or      a
-                sbc     hl,bc               ; (3gap+1) - N
-                pop     hl
-                jr      c,sgs_grow          ; < N -> keep growing (gap = HL)
-                ex      de,hl               ; HL = gap (last value that stayed < N)
-sgs_gaploop:
-                ld      (ix+16),l
-                ld      (ix+17),h           ; GAP (elem)
-                add     hl,hl               ; gap*2 (byte stride)
-                ld      (ix+10),l
-                ld      (ix+11),h           ; GAP2
-                ; --- one gapped insertion pass ---
-                ; P = BASE + GAP2   (first i = gap element)
-                ld      l,(ix+6)
-                ld      h,(ix+7)            ; BASE
-                ld      e,(ix+10)
-                ld      d,(ix+11)           ; GAP2
-                add     hl,de
-                ld      (ix+12),l
-                ld      (ix+13),h
-sgs_outer:
-                ; P < BASE + 2N ?  (P_end exclusive)
-                ld      l,(ix+4)
-                ld      h,(ix+5)
-                add     hl,hl               ; 2N
                 ld      e,(ix+6)
                 ld      d,(ix+7)
-                add     hl,de               ; HL = BASE + 2N = P_end
-                ex      de,hl               ; DE = P_end
-                ld      l,(ix+12)
-                ld      h,(ix+13)           ; P
-                or      a
-                sbc     hl,de               ; P - P_end
-                jr      nc,sgs_shrink       ; P >= P_end -> this pass done
-                ; TMP = word[P]
-                add     hl,de               ; HL = P again
-                ld      a,(hl)
-                ld      (ix+18),a
-                inc     hl
-                ld      a,(hl)
-                ld      (ix+19),a           ; TMP = descaddr at P
-                ; Q = P
-                dec     hl                  ; HL = P again (it was P+1)
-                ld      (ix+14),l
-                ld      (ix+15),h           ; Q = P
-sgs_inner:
-                ; Qprev = Q - GAP2 ; if Qprev < BASE -> stop
-                ld      l,(ix+14)
-                ld      h,(ix+15)           ; Q
-                ld      e,(ix+10)
-                ld      d,(ix+11)           ; GAP2
-                or      a
-                sbc     hl,de               ; HL = Qprev
-                ld      e,(ix+6)
-                ld      d,(ix+7)            ; BASE
-                push    hl                  ; guard Qprev
-                or      a                   ; CF = 0 for the compare
-                sbc     hl,de               ; Qprev - BASE
-                pop     hl                  ; HL = Qprev
-                jr      c,sgs_place         ; Qprev < BASE -> insertion point reached
-                ; key(word[Qprev]) > key(TMP) ?  -> shift and continue
-                ; keyprev = ptr(word[Qprev])
-                push    hl                  ; guard Qprev
-                ld      c,(hl)
-                inc     hl
-                ld      b,(hl)              ; BC = descaddr at Qprev
-                call    sg_keyof            ; BC=descaddr -> DE = its ptr key
-                ; keytmp = ptr(TMP)
-                ld      c,(ix+18)
-                ld      b,(ix+19)           ; BC = TMP descaddr
-                push    de                  ; guard keyprev
-                call    sg_keyof            ; -> DE = keytmp
-                pop     bc                  ; BC = keyprev
-                ; compare keyprev(BC) > keytmp(DE) ?  keytmp - keyprev < 0 (borrow)
-                ld      a,e
-                sub     c
-                ld      a,d
-                sbc     a,b                 ; CF set <=> keytmp < keyprev <=> keyprev > keytmp
-                pop     hl                  ; HL = Qprev (POP keeps CF)
-                jr      nc,sgs_place        ; keyprev <= keytmp -> insertion point
-                ; shift: word[Q] = word[Qprev]; Q = Qprev (HL is already Qprev)
-                ld      c,(hl)
-                inc     hl
-                ld      b,(hl)              ; BC = word[Qprev]
-                dec     hl                  ; HL = Qprev
-                ld      e,(ix+14)
-                ld      d,(ix+15)           ; DE = Q
-                ld      (ix+14),l
-                ld      (ix+15),h           ; Q = Qprev
-                ex      de,hl               ; HL = the old Q
-                ld      (hl),c
-                inc     hl
-                ld      (hl),b              ; word[Q] = word[Qprev]
-                jr      sgs_inner
-sgs_place:
-                ; word[Q] = TMP
-                ld      l,(ix+14)
-                ld      h,(ix+15)           ; Q
-                ld      a,(ix+18)
-                ld      (hl),a
-                inc     hl
-                ld      a,(ix+19)
-                ld      (hl),a
-                ; P += 2 ; next outer (inline: once per element per pass)
-                ld      l,(ix+12)
-                ld      h,(ix+13)
-                inc     hl
-                inc     hl
+                add     hl,de
                 ld      (ix+12),l
-                ld      (ix+13),h
-                jp      sgs_outer
-sgs_shrink:
-                ; gap = (gap-1)/3 ; if gap==0 done
-                ld      l,(ix+16)
-                ld      h,(ix+17)           ; GAP
-                dec     hl                  ; gap-1
-                call    sg_divby3           ; HL = (gap-1)/3
-                ld      a,h
-                or      l
-                ret     z                   ; gap 0 -> fully sorted
-                jp      sgs_gaploop
-
-; --- sg_keyof: BC = descriptor address -> DE = its ptr key (word at desc+1). ---
-; Preserves BC,HL. Clobbers DE only.
-sg_keyof:
-                push    hl
-                ld      h,b
-                ld      l,c
-                inc     hl
-                ld      e,(hl)
-                inc     hl
-                ld      d,(hl)              ; DE = ptr
+                ld      (ix+13),h           ; END = BASE + 2N
+sgs_gaploop:
                 pop     hl
-                ret
-
-; --- sg_divby3: HL = HL / 3 (unsigned, remainder discarded) ---------------
-; Restoring shift-and-subtract. Clobbers A,B.
-sg_divby3:
+                ; gap := gap/3 + 1, by shift and subtract
                 xor     a                   ; A = running remainder
-                ld      b,16                ; 16 quotient bits
+                ld      b,16
 sgd3_lp:
-                add     hl,hl               ; dividend/quotient <<= 1, MSB -> CF
-                rla                         ; rem = (rem<<1) | CF
+                add     hl,hl
+                rla
                 cp      3
                 jr      c,sgd3_no
                 sub     3
-                inc     l                   ; quotient bit0 := 1 (bit0 just vacated)
+                inc     l
 sgd3_no:
                 djnz    sgd3_lp
+                inc     hl
+                push    hl                  ; [gap]
+                add     hl,hl
+                ld      (ix+10),l
+                ld      (ix+11),h           ; the gap in bytes
+                ld      e,(ix+6)
+                ld      d,(ix+7)
+                ex      de,hl               ; HL = P = BASE
+sgs_outer:
+                ; P and the element a gap above it, while that one is in the array
+                push    hl                  ; [gap][P]
+                ld      e,(ix+10)
+                ld      d,(ix+11)
+                add     hl,de
+                ld      a,l
+                sub     (ix+12)
+                ld      a,h
+                sbc     a,(ix+13)
+                pop     hl
+                jr      nc,sgs_passdone
+                push    hl                  ; [gap][P]
+sgs_inner:
+                ; HL = Q, DE = the gap in bytes
+                push    hl                  ; [gap][P][Q]
+                ld      c,(hl)
+                inc     hl
+                ld      b,(hl)              ; BC = the lower descriptor
+                add     hl,de
+                push    hl                  ; [gap][P][Q][upper slot + 1]
+                ld      a,(hl)
+                dec     hl
+                ld      l,(hl)
+                ld      h,a                 ; HL = the upper descriptor
+                inc     hl
+                inc     bc
+                ld      a,(bc)
+                ld      e,a
+                ld      a,(hl)
+                sub     e
+                inc     hl
+                inc     bc
+                ld      a,(bc)
+                ld      e,a
+                ld      a,(hl)
+                sbc     a,e                 ; CF: the upper body lies below the lower one
+                jr      nc,sgs_inorder
+                dec     hl
+                dec     hl
+                dec     bc
+                dec     bc
+                ex      de,hl
+                pop     hl
+                ld      (hl),b
+                dec     hl
+                ld      (hl),c
+                pop     hl                  ; [gap][P]
+                ld      (hl),e
+                inc     hl
+                ld      (hl),d
+                dec     hl                  ; swapped; HL = Q
+                ld      e,(ix+10)
+                ld      d,(ix+11)
+                or      a
+                sbc     hl,de               ; the next one down, while it is in the array
+                ld      a,l
+                sub     (ix+6)
+                ld      a,h
+                sbc     a,(ix+7)
+                jr      nc,sgs_inner
+                jr      sgs_next
+sgs_inorder:
+                pop     hl
+                pop     hl
+sgs_next:
+                pop     hl                  ; P
+                inc     hl
+                inc     hl
+                jr      sgs_outer
+sgs_passdone:
+                pop     hl                  ; the gap
+                push    hl
+                dec     hl
+                ld      a,h
+                or      l
+                jr      nz,sgs_gaploop
+                pop     hl                  ; gap 1 was the last pass
                 ret
 
 ; --- sh_free_gap: SHOP_FRE, the FRE("") value (docs/spec-basic-binfre.md §4) -

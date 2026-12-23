@@ -1,15 +1,18 @@
+# command: python3 evidence/gctime_probe.py
+# describe: cbios-disk-rom-8-12-g89d726196-dirty
+# machines: Philips_VG_8020
+# roms: basic-reloc.rom=e83f0c03 cbios_logo_msx1_basic.rom=01d57821 disk.rom=d0be27eb sub.rom=f18ef9e6 zerobas-main-eu.rom=7c0d6531
 
 row               vg8020                zb   zb/ref
-g.025                  5                 1   0.20
-g.050                 15                 2   0.13
-g.100                 52                 2   0.04
-g.200                196                 1   0.01
-g.400                759                 2   0.00
-k.025                  5                 2   0.40
-k.050                 15                 2   0.13
-k.100                 54                 1   0.02
-k.200                196                 2   0.01
-k.400                760                 2   0.00
+g.025                  5                 2   0.40
+g.050                 15                 3   0.20
+g.100                 52                 7   0.13
+g.200                196                15   0.08
+g.400                759                33   0.04
+k.025                  5                 1   0.20
+k.050                 15                 3   0.20
+k.100                 54                 7   0.13
+k.200                196                14   0.07
+k.400                760                32   0.04
 c.free              6400              6400   1.00
 done
-refcache: 0 hit, 22 miss, 22 stored

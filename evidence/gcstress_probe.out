@@ -1,0 +1,12 @@
+# command: python3 evidence/gcstress_probe.py
+# describe: cbios-disk-rom-8-12-g89d726196-dirty
+# machines: Philips_VG_8020
+# roms: basic-reloc.rom=e83f0c03 cbios_logo_msx1_basic.rom=01d57821 disk.rom=d0be27eb sub.rom=f18ef9e6 zerobas-main-eu.rom=7c0d6531
+n1       SAME | 1 200 2 200 3 200 DONE | 1 200 2 200 3 200 DONE
+n2       SAME | 1 200 2 200 3 200 DONE | 1 200 2 200 3 200 DONE
+n3       SAME | 1 300 2 300 3 300 DONE | 1 300 2 300 3 300 DONE
+n12      SAME | 1 500 2 500 3 500 DONE | 1 500 2 500 3 500 DONE
+n60      SAME | 1 1700 2 1700 3 1700 DONE | 1 1700 2 1700 3 1700 DONE
+n150     SAME | 1 4000 2 4000 3 4000 DONE | 1 4000 2 4000 3 4000 DONE
+tight    SAME | 1 1700 2 1700 3 1700 DONE | 1 1700 2 1700 3 1700 DONE
+allvars  SAME | abcdefaabcdefdefaabcdef 277 | abcdefaabcdefdefaabcdef 277
