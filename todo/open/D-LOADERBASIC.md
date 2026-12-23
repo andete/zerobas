@@ -139,3 +139,11 @@
           `D^.5` 1144/1047/702, `RND` 48/43/36. Every measured row is now at the VG-8020's time or below, within one tick.
         - Room (2026-12-23): 397 B less in the main ROM, 2132 B less in the sub-ROM.
         - By the way: `CSNG` and `CDBL` of a zero that keeps digit bytes now match the VG-8020 (D-CONVZERO closed).
+      ✅ **Making strings in the main ROM, built 2026-12-23** ([`basic/strmake.asm`](../../basic/strmake.asm)): make room, take a
+        piece, join, store. Each used to be a call into the sub-ROM; now only a full string space goes there, to collect garbage.
+        `HEX$`, `OCT$` and `BIN$` are one digit loop instead of three builders.
+        - Ticks for 300 rounds, VG-8020 / before / now: `A$=CHR$(65)` 35/53/33, `A$=B$+C$` 45/66/45, `A$=LEFT$(B$,1)` 48/65/45,
+          `A$=MID$(B$,2,1)` 57/70/50, `A$=STRING$(5,65)` 47/58/39, `A$=INKEY$` 23/35/26, `A$=FNA$(B$)` 87/150/117.
+        - Room (2026-12-23): 234 B more in the main ROM, 618 B less in the sub-ROM. For a loader BASIC, which has to bring these
+          routines along anyway, that is a gain.
+        - Behind still: `DEF FN` (`X=FNA(2)` 107/128) and `INSTR` (56/62).

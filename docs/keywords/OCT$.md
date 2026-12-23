@@ -171,8 +171,7 @@ program can observe through `FRE` differs. No keyword has this rung yet.
 
 `str_fn_oct` in [basic/str-engine.asm](../../basic/str-engine.asm) is an
 entry into `str_fn_radix`, shared with `HEX$` and `BIN$`; it reads and checks
-the argument. The digits are built by `sh_oct_build` in
-[sub/strheap.asm](../../sub/strheap.asm), in the sub-ROM.
+the argument and builds the digits, three bits at a time.
 
 ## Tests that cover it
 

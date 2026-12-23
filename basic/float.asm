@@ -135,7 +135,7 @@ flo_zero:
                 inc     hl
                 ld      (hl),'0'
                 inc     hl
-                jr      flo_finish          ; shares its trailing space, terminator and HL = FOUTBUF
+                jp      flo_finish          ; shares its trailing space, terminator and HL = FOUTBUF
 
 ; --- flo_emit_fixed: write the FIXED-form digits at (HL), HL advanced -----
 ; dec_exp<=0: '.' + (-dec_exp) zeros + digits. dec_exp>0 & s<=dec_exp:

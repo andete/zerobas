@@ -191,8 +191,8 @@ program can observe through `FRE` differs. No keyword has this rung yet.
 `str_fn_space` in [basic/str-engine.asm](../../basic/str-engine.asm) reads
 the count and checks it with the shared `get_byte_arg` in
 [basic/interp.asm](../../basic/interp.asm). The spaces are written by
-`sh_fill` in [sub/strheap.asm](../../sub/strheap.asm), in the sub-ROM — the
-same fill `STRING$` and `CHR$` use.
+`shx_fill` in the same file, the same fill `STRING$` and `CHR$` use, into room
+made by `str_temp_alloc` in [basic/strmake.asm](../../basic/strmake.asm).
 
 ## Related concepts
 

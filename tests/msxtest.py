@@ -158,6 +158,11 @@ class Machine:
         # TXTMAX; a host test that never boots would read a ceiling of 0.
         if "TXTCEIL" in self.sym and "TXTMAX" in self.sym:
             self.poke_w(self.sym["TXTCEIL"], self.sym["TXTMAX"])
+        # The string space's floor and top (STKTOP and FRETOP, by their published addresses), which
+        # boot sets too: 4 KB, clear of the tests' own cells.
+        if "TXTMAX" in self.sym:
+            self.poke_w(0xF674, 0xD000)
+            self.poke_w(0xF69B, 0xE000)
         # new_prog keeps the program base it finds in TXTTAB; the cold start seeds
         # it ($8001), so seed it here the same way.
         if "TXTTAB" in self.sym and "TXTBASE" in self.sym:

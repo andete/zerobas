@@ -227,7 +227,7 @@ program can observe through `FRE` differs. No keyword has this rung yet.
 shares its opening (`str_lr_open`) with `RIGHT$`, and the count is checked by
 the shared `eval_byte_arg` in [basic/interp.asm](../../basic/interp.asm).
 `LEFT$`, `RIGHT$` and `MID$` all end in `str_cut`: a start and a count, from
-which `she_cut` in [sub/strheap.asm](../../sub/strheap.asm) makes the result.
+which `str_piece` in [basic/strmake.asm](../../basic/strmake.asm) makes the result.
 The source is not copied: only the result takes string space.
 
 ## Tests that cover it

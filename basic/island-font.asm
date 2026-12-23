@@ -37,11 +37,8 @@ sao_empty:
 str_fn_left:
                 call    str_lr_open         ; HL = the source's descriptor, E = the count;
                                             ; D = 0, the start         stack: [cursor]
-                ; The last step LEFT$, RIGHT$ and MID$ share: HL = the source's descriptor,
-                ; D = the start, E = the count, [cursor] on the stack.
 str_cut:
-                ld      a,5                 ; op 5 (CUT)
-                jp      shx_op_tail
+                jp      shx_piece           ; the last step LEFT$, RIGHT$ and MID$ share
 
 ; RIGHT$(a$,n): the last min(n,len) bytes.
 str_fn_right:

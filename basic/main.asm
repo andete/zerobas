@@ -55,6 +55,7 @@ SUB_BUILD       equ     0
                 include "basic/float.asm"
                 include "basic/float-arith.asm"
                 include "basic/dacmath.asm"
+                include "basic/strmake.asm"
 ; zerobas-sub discovery recorder + dispatch helper.
                 include "basic/subromcall.asm"
 ; The screen editor's cell helpers: low, because the sub-ROM readline tenant calls
@@ -481,7 +482,7 @@ __MEAS_LOW_END:
 ; Evidence: evidence/freshape_run3.out.
     IF CLEARPOOL
 fre_go:
-                cp      17
+                cp      SHOP_FREVAR
                 jr      nz,frg_pool         ; FRE(s$)
                 push    ix                  ; the mark (sh_go clobbers IX)
                 call    sh_go_g             ; HL = the free variable space

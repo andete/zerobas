@@ -217,8 +217,7 @@ cl_lhs_str:
                 call    str_resolve
                 ex      de,hl               ; DE = the left string
                 ld      hl,(STRPTR)         ; HL = the operand
-                ld      a,2                 ; op 2 (JOIN)
-                call    str_op              ; STRPTR = the result; FACTYP stays 3
+                call    str_join            ; STRPTR = the result; FACTYP stays 3
                 pop     ix
                 jp      cl_after
 cls_rel:                                    ; the frame is one word; bit 5 of C says so
@@ -1209,7 +1208,7 @@ ev_cv_back:
 ;
 ; So the argument is accepted in either type and then discarded.
 ;
-; Computed sub-side (op 15) because the array-region walk lives there. FRE(n)
+; Computed sub-side because the array-region walk lives there. FRE(n)
 ; takes off what the VG-8020's evaluator holds open at this FRE (ev_fre_close -> fre_go,
 ; basic/main.asm).
 ev_ff_fre:
@@ -1220,11 +1219,11 @@ ev_ff_fre:
     IF CLEARPOOL
                 ; The two forms answer different questions: FRE(s$) is the pool's
                 ; free bytes and FRE(n) is the variable space below the pool floor.
-                ld      c,15                ; op 15 = the string pool's
+                ld      c,SHOP_FRE          ; the string pool's
                 ld      a,(FACTYP)
                 cp      3
                 jr      z,ev_fre_close
-                ld      c,17                ; op 17 = the variable space's
+                ld      c,SHOP_FREVAR       ; the variable space's
     ENDIF
 ev_fre_close:
                 call    evsp_close
@@ -1239,7 +1238,7 @@ ev_fre_close:
                 ; its mark.
                 call    fre_go              ; HL = the free bytes
     ELSE
-                ld      a,15                ; op = 15 (FREE_GAP)
+                ld      a,SHOP_FRE
                 call    sh_go               ; HL = the free bytes
     ENDIF
                 pop     ix

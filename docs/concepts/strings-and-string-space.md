@@ -225,8 +225,8 @@ Run on the VG-8020 and on zerobas on 2026-10-09; both print exactly this
 ## How zerobas does it
 
 The **main ROM** side is [basic/str-engine.asm](../../basic/str-engine.asm):
-the temporary-descriptor pool (`str_temp_alloc`, `str_own`), the word that keeps an operand without copying it
-(`str_hold`, `str_resolve`), concatenation (`str_concat_tail`), the copy-out
+the temporary-descriptor pool (`TEMPPOOL`), the word that keeps an operand without copying it
+(`str_hold`, `str_resolve`), the copy-out
 before `MID$` writes (`mid_own`), and the "points into the program?" test
 `desc_in_text`, which `let_ref` (scalars, called from
 [basic/interp.asm](../../basic/interp.asm)) and `ary_let_ref` (array elements,
@@ -235,14 +235,18 @@ without copying. `READ` stores its descriptor through `tgt_store_ref` in
 [basic/vars.asm](../../basic/vars.asm). `CLEAR n` records the size in
 `POOLSIZE` ([basic/clear.asm](../../basic/clear.asm)).
 
-The **string space itself** is managed in the sub ROM,
-[sub/strheap.asm](../../sub/strheap.asm). `heap_alloc` takes bytes from the
-downward-moving edge `FRETOP`; its floor is `strheap_floor` = the memory
-ceiling minus `POOLSIZE`, derived each time from `HIMEM` and the recorded
-size, never stored. `sh_free_gap` answers `FRE("")` and `sh_free_vars`
-answers `FRE(0)`. `she_join` builds a concatenation and checks the 255 limit
-before it allocates; `sh_var_store` lets a variable adopt a temporary's
-characters instead of copying them.
+**Making a string** happens in the main ROM,
+[basic/strmake.asm](../../basic/strmake.asm). `str_room` takes bytes from the
+downward-moving edge `FRETOP`, down to the floor in `STKTOP`; only when they do
+not fit does it call the collector, once, and then give error 14. On it stand
+`str_piece` (a part of a string), `str_join` (a concatenation, whose length is
+checked against 255 before it takes room) and `str_store`, which lets a variable
+adopt a temporary's characters instead of copying them.
+
+The rest is in the sub ROM, [sub/strheap.asm](../../sub/strheap.asm):
+`sh_ctl_reset` derives the floor from `HIMEM` and the size `CLEAR` recorded,
+`sh_free_gap` answers `FRE("")`, `sh_free_vars` answers `FRE(0)`, and the
+collector lives there.
 
 The collector (`strheap_gc`) is zerobas's own design, not the reference's:
 it finds every descriptor that points into the string space (simple

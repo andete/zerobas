@@ -33,7 +33,7 @@ ztrap_entry      POINTER  returns HL = ZTRAP + 3A; the load reads the trap state
 pu_fmtc          POINTER  returns HL = the PRINT USING format's body + C (sub/printusing.asm, D-PULONG); A is kept, so the load reads the format char (2026-11-03, sub D-REREAD)
 pu_fmte          POINTER  returns HL = the PRINT USING format's body + E (pu_fmtc's second entry); the load reads the format char (2026-11-03, sub D-REREAD)
 she_src          POINTER  returns HL = the source descriptor's address from the S16 stack block (sub/strheap.asm); the load reads its length (2026-10-16)
-sh_src_is_temp   POINTER  returns HL = the source descriptor's address (she_src's) and CF = it is a temp; the load reads its length (2026-12-22)
+str_is_temp      POINTER  keeps HL = the string's descriptor address and answers CF = it is a temp; the load reads its length (2026-12-23)
 str_resolve      POINTER  returns HL = the held string's descriptor address, A untouched; the load reads its length (2026-12-22)
 she_dest         POINTER  returns HL = the destination descriptor's address from the S16 stack block; the load reads its length (2026-10-16)
 

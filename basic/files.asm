@@ -1224,8 +1224,8 @@ nst_body:
 ; Clobbers A, BC, DE, IX.
 fch_ctx_addr:
                 ld      l,a                 ; blk+0 = the channel number (1-based)
-                ld      a,18
-                jp      sh_go               ; op 18: HL = the channel block address
+                ld      a,SHOP_CHAN
+                jp      sh_go               ; HL = the channel block address
 
 
 ; fch_select -- make channel A the live one: FCH_ACTIVE := A (disk.rom's hooks

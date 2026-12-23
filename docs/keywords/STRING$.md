@@ -226,7 +226,8 @@ None measured: every case agrees with the VG-8020 (the space before `)` after a 
 the count, then tries the second argument as a string and, failing that, as a
 number. Both numbers are checked by the shared `get_byte_arg` in
 [basic/interp.asm](../../basic/interp.asm). The characters are written by
-`sh_fill` in [sub/strheap.asm](../../sub/strheap.asm), in the sub-ROM.
+`shx_fill` in [basic/str-engine.asm](../../basic/str-engine.asm), into room made
+by `str_temp_alloc` in [basic/strmake.asm](../../basic/strmake.asm).
 
 ## Related concepts
 

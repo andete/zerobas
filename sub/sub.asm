@@ -145,7 +145,7 @@ sub_p0_table:
                 nop
                 jp      strheap_engine          ; index 5 (SUBROM_IDX_STRHEAP): the string
                                                 ;   heap engine (docs/spec-basic-arrays-slice4a-
-                                                ;   string-heap.md §9; heap_alloc + GC compaction),
+                                                ;   string-heap.md §9; GC compaction, INSTR, VAL),
                                                 ;   a pure-RAM leaf. Main stubs: basic/str-
                                                 ;   engine.asm `call_strheap` + one SH_*
                                                 ;   wrapper per op.

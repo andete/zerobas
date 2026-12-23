@@ -4,8 +4,8 @@
 ; str-engine.asm -- the string expression engine.
 ; ===========================================================================
 ; This file is assembled into the reclaimed page-0 low region. The string-VALUE
-; layer it builds on is basic/strvar.asm. It holds the temp-descriptor stack
-; (str_temp_alloc, str_own, str_hold), concatenation (str_concat_tail), the string
+; layer it builds on is basic/strvar.asm, and strings are made by basic/strmake.asm. It
+; holds the string
 ; functions (LEN, ASC, VAL, CHR$, STR$, LEFT$, RIGHT$, MID$ and the MID$ statement,
 ; HEX$, OCT$, BIN$, SPACE$, INKEY$, STRING$), heap_reset, the control-frame
 ; allocator ctl_alloc and ctl_reset, and several error-raising helpers.
@@ -26,9 +26,9 @@
 
 ; ===========================================================================
 ; String-heap glue (main-ROM side, spec §9/§10): a thin wrapper around the
-; SUBROM_IDX_STRHEAP tenant (heap_alloc/GC live in sub/strheap.asm) plus the
-; temp-descriptor stack (§6). Every string-producing routine below ends in str_op or
-; str_temp_alloc.
+; SUBROM_IDX_STRHEAP tenant (the collector lives in sub/strheap.asm) plus the
+; temp-descriptor stack (§6). Every string-producing routine below ends in
+; basic/strmake.asm.
 ; ===========================================================================
 
 ; ixsp_paren_req -- `(` is required: anything else is a Syntax error, raised. Shared
@@ -208,7 +208,7 @@ ctl_reset:
                 ld      a,(SUBSLOT_OK)
                 cp      1
                 ret     nz                  ; not recorded yet -- CSP=0 stands
-                ld      a,16                ; op 16 (CTL_RESET); SUBSLOT_OK = 1 above, so
+                ld      a,SHOP_CTL            ; SUBSLOT_OK = 1 above, so
                 jp      sh_go               ; sh_go's absent-raise cannot fire
 
 ; --- raise_now: A = an ERR number -> raise it, from main or from a math routine of the
@@ -415,36 +415,6 @@ skipsp_test:
                 ret
 
 
-; --- str_temp_alloc: A = length (0..255) -> HL = a new temp's descriptor, DE = its body
-; to fill (0 if the length is 0). Raises Out of string space or String formula too
-; complex. Clobbers A, IX.
-str_temp_alloc:
-                ld      l,a                 ; blk+0 = the length
-                ld      a,3                 ; op 3 (TEMP_ALLOC)
-                call    sh_go_g
-                ret     z
-                jp      raise_now           ; A = the error number
-
-; --- str_own: (STRPTR) -> HL = STRPTR = a temp with its value: itself if it is
-; one already, else a new one with a copy. Clobbers everything.
-str_own:
-                ld      hl,(STRPTR)
-                ld      de,TEMPPOOL
-                rst     $20
-                jr      c,ssa_own
-                ld      de,TEMPBASE
-                rst     $20
-                ret     c                   ; a temp: no need to go to the sub ROM
-ssa_own:
-                ld      a,4                 ; op 4 (OWN)
-; str_op: A = an op that makes a string, HL / DE / BC its arguments -> HL = STRPTR = the
-; result; raises the op's error.
-str_op:
-                call    sh_go_g
-                jp      nz,raise_now        ; A = the error number
-                ld      (STRPTR),hl
-                ret
-
 ; --- str_hold / str_resolve: a string operand kept while more is evaluated ----
 ; str_hold: (STRPTR) = the operand -> HL = the one word to keep. A scalar or a temp
 ; stays put, so the word is its descriptor's address. An array element moves when a
@@ -579,9 +549,9 @@ ev_ff_val:
                 call    ev_str_arg          ; STRPTR -> the string-arg descriptor;
                                             ; IX advanced past ')'
                 ; VAL's leading-number parse (floats included) runs in the sub-ROM
-                ; tenant: sub/strheap.asm sh_val_parse, op 13, a pure-RAM parse of
+                ; tenant: sub/strheap.asm sh_val_parse, a pure-RAM parse of
                 ; (STRPTR)'s body.
-                ld      a,13                ; op 13 (VAL_PARSE)
+                ld      a,SHOP_VAL
                 push    ix                  ; the CALSLT in sh_go clobbers IX -- guard
                 call    sh_go_g             ; the token cursor ev_f needs back
                 pop     ix                  ; DE = the int, C = the type
@@ -623,10 +593,8 @@ str_fn_chr:
                 jr      nz,str_arg_empty
                 inc     hl                  ; HL past ')'
                 push    hl                  ; guard cursor across the temp write
-                ld      l,1                 ; length 1 (the FILL op, as SPACE$ /
-                                            ; STRING$); E = the char = the fill byte
-                ld      a,8                 ; op = 8 (FILL)
-                jp      shx_op_tail         ; drives it, publishes
+                ld      a,1
+                jp      shx_fill            ; E = the character
 
 ; STR$(n): the decimal text of n, with a leading blank for non-negative n; the '-'
 ; of a negative is emitted by pu_fmt_int (NUMBUF = "[-]digits",0, B = digit
@@ -910,20 +878,11 @@ ex_copy:
 ; the length (evidence/AE_nmscalbas_ref.out). Our FRETOP is the body itself, where the reference's
 ; sits one byte below it, as for every zerobas string. No room after a collection: Out of string space.
 ms_strini:
-                ld      c,a                 ; C = the length (op 0 keeps it)
-                ld      l,a
-                xor     a                   ; op 0 (ALLOC): HL = the body
-                call    sh_go
-                ld      a,14                ; Out of string space
-                jp      nz,raise_error
-                ex      de,hl               ; DE = the body
-                ld      hl,RVDESC+2
-                ld      (hl),d
-                dec     hl
-                ld      (hl),e
-                dec     hl
-                ld      (hl),c              ; HL = RVDESC
-                ld      a,c
+                call    str_room
+                ld      hl,RVDESC
+                push    hl
+                call    sst_put
+                pop     hl
                 ret
     ENDIF
     IF BASICINT_PINS
@@ -1049,8 +1008,8 @@ ems_close:
                 pop     de                  ; DE = A$ (blk+4)
                 pop     hl                  ; HL = B$ (blk+2)
                 pop     bc                  ; BC = m (blk+6)         [cursor][n]
-                ld      a,9
-                call    sh_go               ; op = 9 (MID_STORE); n is blk+10
+                ld      a,SHOP_MID
+                call    sh_go               ; n is blk+10
                 pop     bc                  ; drop n                 [cursor]
                 jp      z,pop_exec          ; ERR 0: HL = continue cursor; op 9 writes
                                             ; only 0 / 3 (sh_go: Z iff 0), so the range
@@ -1120,7 +1079,7 @@ ms_todbl_ent:                               ; $3042
 ; string points at the DATA text (basic/vars.asm tgt_store_ref), and on the VG-8020
 ; a MID$ into one does not reach the program: a re-READ gives the old bytes and LIST
 ; shows them. Nothing else with a length points below VARTAB, so a body there is
-; copied into a fresh heap body (op 0) and A$ repointed; a heap body or a FIELD
+; copied into a fresh heap body and A$ repointed; a heap body or a FIELD
 ; buffer is written in place. No room is error 14 (Out of string space).
 ;   in: HL = A$'s descriptor. Clobbers A, BC, DE, HL, IX, IY.
 mid_own:
@@ -1129,7 +1088,7 @@ mid_own:
                 ld      e,(hl)
                 inc     hl
                 ld      d,(hl)              ; DE = A$'s body, HL = A$+2 (it rides the
-                                            ; stack across the nested op 0)
+                                            ; stack across str_room)
                 ld      a,c
                 or      a
                 ret     z
@@ -1139,25 +1098,19 @@ mid_own:
                 sbc     hl,de               ; CF iff body >= VARTAB
                 pop     hl                  ; HL = A$+2 (pop keeps the flags)
                 ret     c                   ; at/above VARTAB: owned
-                push    hl                  ; [A$+2]
-                ld      l,c                 ; blk+0 = La
-                xor     a                   ; op 0 (ALLOC): HL = the fresh body
-                call    sh_go               ; DE (the text body) and C (La) come back
-                                            ; as passed: op 0 writes only PTR / ERR
-                ex      de,hl               ; HL = the text body, DE = the fresh one
-                ex      (sp),hl             ; HL = A$+2, [text body] (flags kept)
-                jr      nz,mo_oom
+                push    de                  ; [the text]
+                push    hl                  ; [the text][A$+2]
+                ld      a,c
+                call    str_room            ; DE = the fresh body
+                pop     hl
                 ld      (hl),d
                 dec     hl
-                ld      (hl),e              ; A$ -> its own heap copy
-                pop     hl                  ; HL = the text body
-                ld      b,0                 ; BC = La
+                ld      (hl),e              ; A$ -> its own copy
+                pop     hl                  ; HL = the text
+                ld      c,a
+                ld      b,0
                 ldir
                 ret
-mo_oom:
-                pop     hl                  ; discard the text body -> stack balanced
-                ld      a,14                ; Out of string space
-                jp      raise_error         ; resets SP
 ems_err_pop2:
                 pop     de                  ; discard m
 ems_err_pop1:
@@ -1180,46 +1133,81 @@ ems_err_pop1:
 ; --- str_fn_hex / str_fn_oct / str_fn_bin: the radix-text family -------------
 ; HEX$(n) / OCT$(n) / BIN$(n) -> text of n viewed as an unsigned 16-bit value,
 ; base 16 / 8 / 2, no leading zeros, always >=1 digit (HEX$(0)="0",
-; HEX$(-1)="FFFF"). The digit builds live in the sub-ROM tenant
-; (sub/strheap.asm sh_hex_build/sh_oct_build/sh_bin_build, ops 6/7/14); only the
-; argument parse (which needs `eval`) stays here. Thin glue mirrors str_temp_alloc.
-;
-; One body, three entry stubs (docs/spec-basic-binfre.md §3), so the two argument
-; checks are written once for all three.
-;
-; The op byte is the only parameter, carried in C across `eval` on the stack, not
-; in SH_OP, which a nested string operation inside the argument would clobber
-; (`HEX$(LEN(A$))`).
+; HEX$(-1)="FFFF"). One body, three entries: the only parameter is the mask of a
+; digit's bits, kept across `eval` on the stack.
 str_fn_hex:
-                ld      c,6                 ; op = 6 (HEX_BUILD)
+                ld      c,$0F
                 jr      str_fn_radix
 str_fn_oct:
-                ld      c,7                 ; op = 7 (OCT_BUILD)
+                ld      c,$07
                 jr      str_fn_radix
 str_fn_bin:
-                ld      c,14                ; op = 14 (BIN_BUILD; 8 is sh_fill)
-str_fn_radix:                               ; C = the build op (rst $10 keeps it)
+                ld      c,$01
+str_fn_radix:                               ; C = the mask (rst $10 keeps it)
                 call    inc_skip_paren     ; past the name and any spaces before '('
                 jp      nz,str_arg_empty
                 inc     hl
-                push    bc                  ; [op] across eval
+                push    bc                  ; [mask] across eval
                 call    eval_addr           ; DE = n: the address domain, checked
                                             ; (a float n too)
                 ld      a,(hl)
                 cp      ')'
-                jr      nz,sfg_reject1      ; pops [op], then str_arg_empty
+                jp      nz,sfg_reject1      ; pops [mask], then str_arg_empty
                 inc     hl                  ; HL past ')'
-                ex      (sp),hl             ; [cursor]; L = the op
-                ld      a,l                 ; op = 6 HEX / 7 OCT / 14 BIN
-                ld      b,d
-                ld      c,e                 ; BC = the number (blk+6)
-                ; falls through into shx_op_tail
-
-; --- shx_op_tail: a string function's last step. A = the op that makes its value, HL / DE /
-; BC the op's arguments, [cursor] on the stack. Leaves through str_eval_ok.
-shx_op_tail:
-                call    str_op
+                ex      (sp),hl             ; [cursor]; L = the mask
+                ld      c,l
+                ex      de,hl               ; HL = n
+                ld      de,FOUTBUF+16       ; the digits go in backwards from here (16 at most)
+sfr_digit:
+                ld      a,l
+                and     c
+                add     a,'0'
+                cp      '9'+1
+                jr      c,sfr_put
+                add     a,'A'-'9'-1
+sfr_put:
+                dec     de
+                ld      (de),a
+                ld      b,c                 ; the next digit down: as many shifts as mask bits
+sfr_shift:
+                srl     h
+                rr      l
+                srl     b
+                jr      nz,sfr_shift
+                ld      a,h
+                or      l
+                jr      nz,sfr_digit
+                push    de                  ; [cursor][the digits]
+                ld      a,low (FOUTBUF+16)
+                sub     e                   ; A = how many
+                call    str_temp_alloc
+                ld      (STRPTR),hl
+                pop     hl
+                ld      c,a
+                ld      b,0
+                ldir
                 jr      sfi_done            ; pop hl (the cursor), then str_eval_ok
+
+; --- shx_piece: LEFT$, RIGHT$ and MID$'s last step: HL = the source, D = the start, E = the
+; count, [cursor] on the stack. --- shx_fill: the last step of CHR$, SPACE$ and STRING$: A
+; times the character E, [cursor]. Both leave through str_eval_ok.
+shx_piece:
+                call    str_piece
+                jr      sfi_done
+shx_fill:
+                push    de
+                call    str_temp_alloc
+                ld      (STRPTR),hl
+                pop     bc                  ; C = the character
+                or      a
+                jr      z,sfi_done
+                ld      b,a
+shf_lp:
+                ld      a,c
+                ld      (de),a
+                inc     de
+                djnz    shf_lp
+                jr      sfi_done
 
 ; str_fn_space: SPACE$(n) -> n space ($20) bytes. n is a byte 0..255 (the STRMAX
 ; ceiling); out of range is a function error. Length is known upfront, so it
@@ -1232,15 +1220,12 @@ str_fn_space:
                 cp      ')'
                 jp      nz,str_arg_empty
                 inc     hl                  ; HL past ')'
-                push    hl                  ; guard cursor (across call_strheap below)
+                push    hl                  ; [cursor]
                 call    get_byte_arg        ; SPACE$ count is a byte 0..255
                                             ; (>int16 ERR 6, 256.. ERR 5, negative ERR 5)
                                             ; A = fill count.
-                ld      l,a                 ; blk+0 = the count
-                ld      e,' '               ; blk+4 = the fill byte
-                ld      a,8                 ; op = 8 (FILL), done by the sub-ROM tenant
-                                            ; (sub/strheap.asm sh_fill)
-                jr      shx_op_tail
+                ld      e,' '
+                jr      shx_fill
 
 ; str_fn_inkey: INKEY$ -> a 0- or 1-character string. Samples the keyboard once,
 ; non-blocking: CHSNS ($009C) reports Z = buffer empty / NZ = a key waits; on a
@@ -1295,11 +1280,10 @@ sfg_close:                                  ; E = fill byte, HL = cursor       [
                 jr      nz,sfg_reject1      ; unbalance-safe: pop [count] first
                 inc     hl                  ; HL = cursor, past ')'
                 ex      (sp),hl             ; [cursor]; H = the count (pushed as A)
-                ld      l,h                 ; blk+0 = the count (sh_go puts the op in H)
-                ld      a,8                 ; op = 8 (FILL), as SPACE$ above
-                jr      shx_op_tail
+                ld      a,h
+                jr      shx_fill
 sfg_reject1:
-                pop     af                  ; discard [count] (or str_fn_radix's [op])
+                pop     af                  ; discard [count] (or str_fn_radix's [mask])
                 jp      str_arg_empty       ; missing ',' or ')'
 sfg_str2:
                 push    hl                  ; guard the str_eval-advanced cursor across
@@ -1313,7 +1297,7 @@ sfg_str2:
                 inc     hl
                 ld      d,(hl)              ; DE = ptr (body address)
                 ld      a,(de)              ; fill byte (first byte of x$)
-                ld      e,a                 ; blk+4 = the fill byte
+                ld      e,a
                 pop     hl                  ; HL = cursor (restored)
                 jr      sfg_close
 sfg_str2_empty:
@@ -1380,8 +1364,8 @@ efi_dup_a:
                 ex      (sp),hl             ; HL = a$'s word                      [cursor]
                 call    str_resolve         ; HL = its descriptor, where it is now
                 ld      de,(STRPTR)         ; DE = b$'s
-                ld      a,11
-                call    sh_go_g             ; op 11 (INSTR_SEARCH): HL = the 1-based match, or 0
+                ld      a,SHOP_INSTR
+                call    sh_go_g             ; HL = the 1-based match, or 0
                 ex      de,hl
                 pop     ix                  ; IX = cursor (bridge back to ev_f's convention)
                 jp      flt_int_result      ; INSTR returns an int even when a float rode

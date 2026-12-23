@@ -22,7 +22,7 @@
 ; 0; harmless, since the len==0 check never reads it.)
 ;
 ; --- why a sub-ROM tenant ---
-; heap_alloc and GC are pure-RAM pointer/memory operations: no BIOS, low-region or
+; The collector, the searches and the parses are pure-RAM work: no BIOS, low-region or
 ; main-ROM touch. Dispatched through the subrom_call
 ; ABI (IX=SUBROM_ENTRY_BASE_P0+3*SUBROM_IDX_STRHEAP) with args/results in the
 ; SH_* param block (basic/sysvars.inc).
@@ -41,18 +41,7 @@
 
 
 ; --- strheap_engine: the tenant entry point (SUBROM_IDX_STRHEAP) -----------
-; Reads SH_OP and dispatches. op=0 (ALLOC): SH_LEN -> SH_PTR (or SH_ERR=1 on
-; OOM). op=1 (GC): unconditional compaction; SH_PTR := the new FRETOP;
-; SH_ERR always 0 (an empty heap compacts to a no-op).
-; op=2 (JOIN): DEST = the left operand's descriptor, SRC = the right one's -> PTR = a new
-; temp holding left + right. The operands are read, then dropped if they are temps.
-; op=3 (TEMP_ALLOC): LEN = length -> PTR = the new temp, PTR2 = the body address to fill.
-; op=4 (OWN): SRC = a descriptor -> PTR = a temp holding a copy, or SRC itself if it is
-; a temp already.
-; op=5 (CUT): SRC = a descriptor, DEST = the count, DEST+1 = the 0-based start (start +
-; count <= length) -> PTR = a new temp holding that piece. SRC as in op 2.
-; An op that makes a string returns 0 or BASIC's error number: 14 (the string space is
-; full; ERRNO_STROOM), 15 (over 255 characters), 16 (the temp stack is full).
+; Runs the operation in the block's OP (SHOP_*, basic/sysvars.inc).
 ; Clobbers everything (tenant convention).
 ; Evidence: tools/check_tenant_closure.py.
 strheap_engine:
@@ -74,7 +63,7 @@ strheap_engine:
 she_dispatch:
                 ; Jump table on SH_OP. No handler reads HL / DE / BC on entry (each
                 ; loads its arguments from the block), so clobbering them is free.
-                ; Main writes ops 0..18 only; there is no range check.
+                ; There is no range check.
                 push    hl
                 pop     iy                  ; IY = the parameter block (sh_go's HL)
                 ld      a,(iy+SHB_OP)
@@ -88,29 +77,19 @@ she_dispatch:
                 ld      h,(hl)
                 ld      l,a
                 ; HL = she_table[op]
-                ; z80flow: table she_table 19
+                ; z80flow: table she_table 9
                 jp      (hl)
 she_table:
-                dw      she_alloc           ; 0  ALLOC
-                dw      she_gc              ; 1  GC
-                dw      she_join            ; 2  JOIN: left + right
-                dw      she_temp_alloc      ; 3  TEMP_ALLOC
-                dw      she_own             ; 4  OWN: a temp with a copy, unless it is one
-                dw      she_cut             ; 5  CUT: a piece of a string
-                dw      sh_hex_build        ; 6  HEX$
-                dw      sh_oct_build        ; 7  OCT$
-                dw      sh_fill             ; 8  FILL (STRING$ / SPACE$ / CHR$)
-                dw      sh_mid_store        ; 9  MID$()= (sets SH_ERR: 0 ok / 3 range)
-                dw      sh_val_scr          ; 10 VAL-parse the STRSCR field
-                dw      she_instr_op        ; 11 INSTR
-                dw      sh_var_store        ; 12 VAR_STORE
-                dw      sh_val_parse        ; 13 VAL
-                dw      sh_bin_build        ; 14 BIN$ (op 8 is sh_fill, hence 14)
-                dw      sh_free_gap         ; 15 FRE
+                dw      she_gc              ; SHOP_GC
+                dw      sh_mid_store        ; SHOP_MID (sets SH_ERR: 0 ok / 3 range)
+                dw      sh_val_scr          ; SHOP_VALSCR
+                dw      she_instr_op        ; SHOP_INSTR
+                dw      sh_val_parse        ; SHOP_VAL
+                dw      sh_free_gap         ; SHOP_FRE
     IF CLEARPOOL
-                dw      sh_ctl_reset        ; 16 derive the pool's top
-                dw      sh_free_vars        ; 17 FRE(n): free variable space
-                dw      sh_chan_addr        ; 18 file-channel block address
+                dw      sh_ctl_reset        ; SHOP_CTL
+                dw      sh_free_vars        ; SHOP_FREVAR
+                dw      sh_chan_addr        ; SHOP_CHAN
     ENDIF
 ; --- the parameter block -----------------------------------------------------
 ; basic/str-engine.asm's `sh_go` pushes BC, DE, HL and then a word whose high
@@ -118,19 +97,17 @@ she_table:
 ; HL; the tenant keeps it in IY for the whole op. One slot per cell, for every
 ; op (cells that share a slot are never live in the same op):
 ;   +0 LEN (the caller's L)          +1 OP in, ERR out (sh_go's A)
-;   +2 SRC in / PTR out (HL)         +4 DEST / PTR2 / FILLBYTE (DE)
+;   +2 SRC in / PTR out (HL)         +4 DEST (DE)
 ;   +6 NUM / P (BC)                  +8 sh_go's return address
-;   +10 START, +11 COUNT (pushed by the caller before `call sh_go`: op 9)
-; VAL (ops 13 / 10) puts its int result at +4 and its type at +6.
-; IY is the block: heap_alloc saves it around its own frame, INSTR around b$.
+;   +10 START, +11 COUNT (pushed by the caller before `call sh_go`: SHOP_MID)
+; VAL (SHOP_VAL, SHOP_VALSCR) puts its int result at +4 and its type at +6.
+; IY is the block: INSTR saves it around b$.
 SHB_LEN         equ     0
 SHB_OP          equ     1
 SHB_ERR         equ     1
 SHB_SRC         equ     2
 SHB_PTR         equ     2
 SHB_DEST        equ     4
-SHB_PTR2        equ     4
-SHB_FILLBYTE    equ     4
 SHB_NUM         equ     6
 SHB_P           equ     6
 SHB_START       equ     10
@@ -162,163 +139,10 @@ she_gc:
                 call    strheap_gc
                 ld      hl,(FRETOP)
                 jr      she_put0            ; SH_PTR = FRETOP, SH_ERR = 0
-she_alloc:
-                ld      a,(iy+SHB_LEN)
-                call    heap_alloc          ; -> CF+HL=ptr / CF clear=OOM
-                jr      nc,she_oom
 she_put0:
                 call    she_putp
                 xor     a
                 jr      she_seterr_ret
-she_oom:
-                ld      a,1
-                jr      she_seterr_ret
-
-; --- making a string: sh_body, then sh_push -----------------------------------
-; sh_body: A = length -> DE = a body of that length (0 for length 0), A = the length, CF
-; clear; or CF set, ERR = Out of string space. It may collect garbage, so an operand's
-; body address is read after it, never before. Clobbers B, C, H, L.
-sh_body:
-                push    af
-                call    heap_alloc
-                ex      de,hl
-                jr      nc,shb_full
-                pop     af
-                or      a                   ; CF clear
-                ret
-shb_full:
-                pop     af
-                ld      a,ERRNO_STROOM
-she_fail:                                   ; ERR = A, CF set
-                call    she_seterr_ret
-                scf
-                ret
-; sh_new: A = length -> a temp with a body to fill: DE = the body, else as sh_push.
-sh_new:
-                call    sh_body
-                ret     c
-; sh_push: A = length, DE = body -> PTR = HL = a new temp holding it, ERR = 0, CF clear
-; and Z iff the length is 0; or CF set, ERR = 16. A and DE kept, clobbers B, C.
-sh_push:
-                ld      hl,(TEMPPT)
-                ld      bc,-(TEMPBASE-2)
-                add     hl,bc               ; CF iff slot + 3 > TEMPBASE
-                ld      hl,(TEMPPT)
-                jr      c,shp_full
-                call    she_putp
-                ld      (hl),a
-                inc     hl
-                ld      (hl),e
-                inc     hl
-                ld      (hl),d
-                inc     hl
-                ld      (TEMPPT),hl
-                ld      (iy+SHB_ERR),0
-                or      a                   ; CF clear
-                ret
-shp_full:
-                ld      a,16                ; String formula too complex
-                jr      she_fail
-she_temp_alloc:
-                ld      a,(iy+SHB_LEN)
-                call    sh_new
-                ret     c
-                ld      (iy+SHB_PTR2),e
-                ld      (iy+SHB_PTR2+1),d
-                ret
-; --- she_own / she_cut / she_join: ops 4, 5 and 2 ------------------------------
-; The result's body is made while the operands are live, as on the VG-8020; then the
-; operands leave the temp stack, the newer first, and the result goes on it.
-she_own:
-                call    sh_src_is_temp      ; HL = SRC, which is PTR
-                ld      a,0
-                jr      c,she_seterr_ret
-                ld      a,(hl)
-                ld      (iy+SHB_DEST),a     ; the whole string
-                ld      (iy+SHB_DEST+1),0
-she_cut:
-                ld      a,(iy+SHB_DEST)
-                call    sh_body
-                ret     c
-                push    af                  ; [length]
-                push    de                  ; [length][body]
-                call    she_src
-                or      a
-                jr      z,shc_drop
-                inc     hl
-                ld      c,(hl)
-                inc     hl
-                ld      b,(hl)              ; BC = the source's body
-                ld      l,(iy+SHB_DEST+1)
-                ld      h,0
-                add     hl,bc               ; HL = where the piece starts
-                ld      c,a
-                ld      b,0
-                ldir
-                call    she_src
-shc_drop:
-                call    sh_pop_top
-                pop     de
-                pop     af
-                jr      sh_push
-she_join:
-                call    she_dest
-                ld      c,(hl)
-                call    she_src
-                ld      a,(hl)
-                add     a,c
-                ld      b,a
-                ld      a,ERRNO_STRLONG     ; the length comes first: it costs no room
-                jr      c,she_fail
-                ld      a,b
-                call    sh_body
-                ret     c
-                push    af                  ; [length]
-                push    de                  ; [length][body]
-                call    she_dest
-                call    str_body_copy       ; DE moves past what it copied
-                call    she_src
-                call    str_body_copy
-                call    she_src
-                call    sh_pop_top          ; the right operand, then the left
-                call    she_dest
-                jr      shc_drop
-; --- sh_pop_top: HL = a descriptor; drop it iff it is the newest temp (a variable, a
-; literal or an older temp stays). Clobbers A, D, E, H, L.
-sh_pop_top:
-                ld      de,(TEMPPT)
-                dec     de
-                dec     de
-                dec     de                  ; DE = the newest entry
-                or      a
-                sbc     hl,de
-                ret     nz
-                ld      (TEMPPT),de
-                ret
-
-; --- sh_src_is_temp: CF set iff (SH_SRC) is a temp-descriptor-stack entry ----
-; i.e. lies in [TEMPPOOL, TEMPBASE). A temp entry is uniquely owned (nothing
-; else holds its body), at a fixed address (the array-region shift only touches
-; [ARYTAB,STREND)) and an enumerated GC root (sg_walk_temps).
-; Clobbers A,D,E,H,L.
-sh_src_is_temp:
-                call    she_src
-                push    hl
-                ld      de,TEMPPOOL
-                or      a
-                sbc     hl,de
-                pop     hl                  ; (pop does not touch flags)
-                jr      c,sit_no            ; below the pool -> not a temp
-                push    hl
-                ld      de,TEMPBASE
-                or      a
-                sbc     hl,de
-                pop     hl
-                ret     c                   ; in [TEMPPOOL,TEMPBASE) -> CF set
-sit_no:
-                or      a                   ; CF clear
-                ret
-
 ; --- strheap_floor: -> HL = the string pool's low boundary ------------------
 ; MEMSIZ - POOLSIZE (docs/spec-basic-clearpool.md §3). The pool is
 ; [floor, MEMSIZ); everything below the floor belongs to variables and arrays.
@@ -415,85 +239,6 @@ smz_lp:
                 dec     hl                  ; the 2 B between MEMSIZ and FILTAB
                 ret
 
-; --- heap_alloc: A=len(0..255) -> CF set+HL=body ptr / CF clear=OOM --------
-; A bump allocator on the downward frontier FRETOP (spec §4). The collision
-; floor is the pool floor (strheap_floor), so failure is `Out of string space`
-; (ERR 14), not
-; `Out of memory`.
-;
-; The GC retry is live here: FRETOP, the heap's own frontier, moves up when GC
-; reclaims dead bodies, so a retry can turn an apparent overflow into success
-; (`CLEAR 500 : A$=STRING$(100,"A") : A$="B"` reads 499). The array ceilings
-; (scv_ceil_try / aal_ceil_try in sub/arrays.asm) are the floor, which GC
-; cannot move, so their retries buy nothing.
-;
-; Own scratch frame on the stack (IY-addressed, 4 bytes: LEN(1)/FLOOR(2)/
-; RETRIED(1)), the sub/arrays.asm convention. Clobbers A,B,C,D,E,H,L; IY is
-; saved around the frame.
-heap_alloc:
-                or      a                   ; len 0 needs no storage: ptr 0
-                jr      nz,ha_real          ; (the len-0 => ptr-0 convention),
-                ld      hl,0                ; no frame, no FRETOP change
-                scf
-                ret
-ha_real:
-                push    iy                  ; IY is the op's block
-                dec     sp
-                dec     sp
-                dec     sp
-                dec     sp                  ; reserve a 4-byte scratch frame
-                ld      iy,0
-                add     iy,sp
-                ld      (iy+0),a            ; LEN
-                xor     a
-                ld      (iy+3),a            ; RETRIED = 0
-    IF CLEARPOOL
-                call    strheap_floor       ; -> HL = the pool floor
-    ELSE
-                ld      hl,(STREND)
-    ENDIF
-                ld      (iy+1),l
-                ld      (iy+2),h
-ha_attempt:
-                ld      hl,(FRETOP)
-                ld      e,(iy+0)
-                ld      d,0                 ; DE = LEN
-                or      a
-                sbc     hl,de               ; HL = candidate = FRETOP - LEN
-                ld      e,(iy+1)
-                ld      d,(iy+2)            ; DE = the floor
-    IF CLEARPOOL
-                                            ; The pool floor is an address the pool
-                                            ; owns, so there is no +2 here: `CLEAR 100`
-                                            ; then a 100-byte string lands exactly on
-                                            ; it and leaves FRE("") = 0.
-    ELSE
-    ENDIF
-                push    hl                  ; guard candidate
-                or      a
-                sbc     hl,de               ; HL = candidate - floor
-                pop     hl                  ; HL = candidate (restored)
-                jr      nc,ha_ok            ; candidate >= floor -> fits
-                ; collision: already retried once?
-                ld      a,(iy+3)
-                or      a
-                jr      nz,ha_oom
-                ld      a,1
-                ld      (iy+3),a
-                call    strheap_gc          ; recompute FRETOP (GC never touches
-                                            ; array data)
-                jr      ha_attempt
-ha_ok:
-                ld      (FRETOP),hl
-                scf                         ; CF set: allocated
-ha_oom:                                     ; (from `jr nz,ha_oom`: CF already clear)
-                inc     sp
-                inc     sp
-                inc     sp
-                inc     sp                  ; deallocate the 4-byte frame
-                pop     iy                  ; (INC SP / POP: no flag effect)
-                ret
-
 ; --- strheap_ceiling: -> HL = C = min(HIMEM,TXTMAX) -------------------------
 ; The heap's fixed upper bound: strings compact tight against it, never
 ; against the moving FRETOP. A small duplicate of the ceiling calc in
@@ -536,8 +281,7 @@ shc_have:
 ; (+10 doubles as the FILL cursor during enumeration and gap*2 during sort;
 ;  +12/+14 double as the array-walk's ARR_CUR/ARR_END during enumeration and
 ;  the sort's outer/inner pointers afterward, never overlapping in time.)
-; Clobbers A,B,C,D,E,H,L,IX. Preserves IY, which is load-bearing: heap_alloc
-; holds its retry flag in (iy+3) across its call to strheap_gc.
+; Clobbers A,B,C,D,E,H,L,IX. Preserves IY, the op's block.
 strheap_gc:
                 ld      hl,-22
                 add     hl,sp
@@ -1101,100 +845,12 @@ sgd3_no:
                 djnz    sgd3_lp
                 ret
 
-; --- str_body_copy: copy a string body given its descriptor ---------------
-; in: HL = source descriptor address (stable: a scalar slot, array element or
-; temp-stack entry; never a bare body address), DE = destination body (already
-; allocated, big enough for the source's current length). Re-reads the source
-; len and ptr from (HL) at call time, so a caller that allocated first (which
-; may have moved bodies by GC) copies the right bytes; never cache a body
-; pointer across heap_alloc.
-; Clobbers A,B,C,D,E,H,L.
-str_body_copy:
-                ld      a,(hl)
-                or      a
-                ret     z                   ; empty: nothing to copy (DE untouched)
-                push    de
-                ld      c,a
-                ld      b,0
-                inc     hl
-                ld      e,(hl)
-                inc     hl
-                ld      d,(hl)              ; DE = source body (fresh)
-                ex      de,hl               ; HL = source body
-                pop     de                  ; DE = dest body (restored)
-                ldir
-                ret
-
-; --- sh_hex_build / sh_oct_build: op=6/7 handlers ---------------------------
-; SH_NUM = n (unsigned 16-bit) -> push a temp-descriptor-stack entry holding n's
-; hex/octal text (uppercase, no leading zeros, at least one digit: HEX$(0) =
-; "0"). Digits are built in NUMBUF (shared with the main ROM; free here because
-; this runs mid string-expression evaluation, before any PRINT item formatting
-; could use it) and committed via sh_new. sh_hex_digit/sh_oct_digit
-; are local copies of the resident leaves in basic/list.asm, which a page-0
-; tenant cannot call.
-sh_hex_build:
-                ld      e,(iy+SHB_NUM)
-                ld      d,(iy+SHB_NUM+1)
-                ld      hl,NUMBUF
-                ld      c,0                 ; C = digit count so far
-                ld      b,0                 ; B = "a non-zero nibble seen" flag
-                ld      a,d
-                call    shx_nib_hi
-                ld      a,d
-                call    shx_nib_lo
-                ld      a,e
-                call    shx_nib_hi
-                ld      a,e
-                and     $0F                 ; the last nibble is always emitted
-                call    sh_hex_digit
-                ld      (hl),a
-                inc     hl
-                inc     c
-                ld      a,c                 ; A = total digit count (1..4)
-shb_hex_tail:                               ; shared with sh_oct_build: A = count, digits in NUMBUF
-                push    af                  ; guard the count             [CNT]
-                call    sh_new
-                pop     bc                  ; B = count                    [ ]
-                ret     c
-                ld      c,b
-                ld      b,0
-                ld      hl,NUMBUF
-                ldir
-                ret
-shx_nib_hi:
-                rrca
-                rrca
-                rrca
-                rrca
-shx_nib_lo:
-                and     $0F
-                jr      nz,shx_emit         ; non-zero nibble -> always emit
-                ld      a,b
-                or      a
-                ret     z                   ; still in leading zeros -> skip
-                xor     a                   ; a zero after a non-zero -> emit 0
-shx_emit:
-                ld      b,1                 ; mark: emit everything from now on
-                call    sh_hex_digit
-                ld      (hl),a
-                inc     hl
-                inc     c
-                ret
-sh_hex_digit:
-                cp      10
-                jr      c,shx_dec
-                add     a,'A'-10
-                ret
-shx_dec:
-                add     a,'0'
-                ret
-; --- sh_free_gap: op=15 handler, the FRE("") value (docs/spec-basic-binfre.md §4) -
+; --- sh_free_gap: SHOP_FRE, the FRE("") value (docs/spec-basic-binfre.md §4) -
 ; -> SH_PTR = the number of bytes still allocatable; SH_ERR = 0 always.
 ;
 ; With CLEARPOOL this is `FRETOP - strheap_floor()`: what is left of the pool
-; `CLEAR n` sized. The floor comes from the same call heap_alloc makes, so FRE
-; cannot drift from what an allocation will accept. The pool owns its floor
+; `CLEAR n` sized. The floor is STKTOP, the cell str_room
+; (basic/strmake.asm) tests, so FRE cannot drift from what an allocation will accept. The pool owns its floor
 ; address, so there is no +2 (`CLEAR 100` then a 100-byte string reads 0).
 sh_free_gap:
                 ; Compact first: the heap is a bump allocator that only collects on a
@@ -1221,7 +877,7 @@ sfg_ok:
                 jp      she_seterr_ret
 
     IF CLEARPOOL
-; --- sh_free_vars: op=17 handler -- FRE(n), free VARIABLE space --------------
+; --- sh_free_vars: SHOP_FREVAR -- FRE(n), free VARIABLE space --------------
 ; -> SH_PTR = `varceil - STREND`, the room the variable/array region still has
 ; before it reaches the string pool; SH_ERR = 0 always.
 ;
@@ -1241,7 +897,7 @@ sh_free_vars:
                 jr      nc,sfg_have         ; SH_PTR = the gap, SH_ERR = 0
                 jr      sfg_zero            ; region already at/over the floor -> 0
 
-; --- sh_ctl_reset: op=20 -- (re)derive the control pool's top and floor ------
+; --- sh_ctl_reset: SHOP_CTL -- (re)derive the control pool's top and floor ------
 ; (docs/control-stack.md §1)
 ; CTLTOP := strheap_varceil(); CSP := GSP := FSP := TSP := CTLTOP;
 ; SH_ERR always 0. Clobbers everything (tenant convention).
@@ -1274,7 +930,7 @@ sh_ctl_reset:
                 call    she_putp
                 jr      sfg_ok              ; SH_ERR = 0
 
-; --- sh_chan_addr: op=18 handler -- the dynamic file-channel block address ---
+; --- sh_chan_addr: SHOP_CHAN -- the dynamic file-channel block address ---
 ; SH_LEN = channel 0..MAXF -> SH_PTR = FCB #ch = MEMSIZ + 2 + 2*(MAXF+1) + ch*FCH_BLKSZ
 ; SH_ERR = 0 always (the caller has range-checked the channel through
 ; fch_valid; an out-of-range one would address past the table).
@@ -1305,132 +961,7 @@ sca_have:
                 jr      sfg_have            ; SH_PTR = HL, SH_ERR = 0
     ENDIF
 
-; --- sh_bin_build: op=14 handler (docs/spec-basic-binfre.md §3.1) ------------
-; SH_NUM = n (unsigned 16-bit) -> push a temp-descriptor-stack entry holding n's
-; binary text: no leading zeros, always >=1 digit (BIN$(0)="0"), up to sixteen.
-;
-; No scratch buffer, unlike sh_hex_build/sh_oct_build: NUMBUF is 8 bytes and
-; BIN$ needs sixteen (and the MID$ statement aliases NUMBUF). Instead count the
-; significant bits first, allocate exactly that many (sh_new takes
-; the digit count in A), then emit straight into the body MSB-first. The count
-; loop leaves HL pre-shifted so the most significant 1 is in bit 15, which is
-; what the emit loop wants.
-;
-; n=0 takes the count-1 path with HL=0, so the emit loop writes a single '0'
-; with no special case.
-sh_bin_build:
-                ld      l,(iy+SHB_NUM)
-                ld      h,(iy+SHB_NUM+1)
-                ld      c,1                 ; BIN$(0) is one digit
-                ld      a,h
-                or      l
-                jr      z,sbb_have
-                ld      c,16
-sbb_lead:
-                bit     7,h                 ; normalise: shift until the top bit is
-                jr      nz,sbb_have         ; the most significant 1, counting down
-                add     hl,hl
-                dec     c
-                jr      sbb_lead
-sbb_have:
-                ld      a,c                 ; A = ndigits (1..16)
-                push    bc                  ; guard the count             [CNT]
-                push    hl                  ; guard the normalised value  [CNT][VAL]
-                call    sh_new              ; CF set: no room
-                pop     hl                  ; HL = normalised value       [CNT]
-                pop     bc                  ; C  = ndigits                [ ]
-                ret     c                   ; (POP keeps the flags); else fill (DE = body)
-sbb_lp:
-                ld      a,'0'
-                bit     7,h
-                jr      z,sbb_emit
-                inc     a                   ; '1'
-sbb_emit:
-                ld      (de),a
-                inc     de
-                add     hl,hl
-                dec     c
-                jr      nz,sbb_lp
-                ret
-sh_oct_build:
-                ld      e,(iy+SHB_NUM)
-                ld      d,(iy+SHB_NUM+1)
-                ld      hl,NUMBUF
-                ld      b,0                 ; leading-zero suppression flag
-                ld      a,d                 ; digit 0 = bit 15
-                rlca
-                ld      a,0
-                rla
-                call    sho_digit_susp
-                sla     e
-                rl      d
-                ld      c,5                 ; five remaining 3-bit groups
-sho_lp:
-                call    sho_shift3
-                dec     c
-                jr      z,sho_last
-                call    sho_digit_susp
-                jr      sho_lp
-sho_last:
-                call    sh_oct_digit
-                ld      (hl),a
-                inc     hl                  ; HL = end (NUMBUF + ndigits)
-                ld      de,NUMBUF
-                or      a
-                sbc     hl,de               ; HL = ndigits (1..6; H=0)
-                ld      a,l                 ; A = ndigits
-                jp      shb_hex_tail        ; push the temp, copy NUMBUF (the tail
-                                            ; sh_hex_build shares)
-; emit octal digit in A unless it is a leading zero (B tracks "seen non-zero").
-sho_digit_susp:
-                or      a
-                jr      nz,sho_set
-                ld      a,b
-                or      a
-                ret     z                   ; leading zero -> skip
-                xor     a                   ; non-leading zero -> emit '0'
-sho_set:
-                ld      b,1
-                call    sh_oct_digit
-                ld      (hl),a
-                inc     hl
-                ret
-; sho_shift3: shift DE left 3 bits, return the 3 bits that fell off the top in A.
-sho_shift3:
-                xor     a                   ; (flags dead: `sla e` sets CF for `rla`)
-                sla     e
-                rl      d
-                rla
-                sla     e
-                rl      d
-                rla
-                sla     e
-                rl      d
-                rla
-                and     7
-                ret
-sh_oct_digit:
-                add     a,'0'
-                ret
-
-; --- sh_fill: op=8 handler -- push a temp of SH_LEN bytes, each = SH_FILLBYTE --
-; (the shared tail of SPACE$/STRING$/CHR$, reached from basic/str-engine.asm).
-; out: SH_PTR = the new temp descriptor. ERR as the other ops.
-; Clobbers A, B, C, D, E, H, L.
-sh_fill:
-                ld      a,(iy+SHB_LEN)
-                call    sh_new
-                ret     c
-                ret     z                   ; length 0 -> nothing to fill
-                ld      b,(iy+SHB_LEN)      ; B = fill count
-                ld      a,(iy+SHB_FILLBYTE)
-shf_lp:
-                ld      (de),a
-                inc     de
-                djnz    shf_lp
-                ret
-
-; --- sh_mid_store: op=9 handler -- the MID$ statement's store ----------------
+; --- sh_mid_store: SHOP_MID -- the MID$ statement's store ----------------
 ; (reached from basic/str-engine.asm ex_mid_stmt, after n/m are parsed).
 ; in: SH_SRC = B$ (RHS) descriptor address, SH_DEST = A$ (target) descriptor
 ; address, SH_START = n (1-based, full 16-bit; its high byte aliases SH_COUNT),
@@ -1507,7 +1038,7 @@ smd_range:
 smd_ser:
                 jp      she_seterr_ret
 
-; --- sh_instr_search: op=11 handler -- the INSTR search body ----------------
+; --- sh_instr_search: SHOP_INSTR -- the INSTR search body ----------------
 ; (reached from basic/str-engine.asm instr_search, after a$/b$/p are parsed
 ; and snapshotted).
 ; in: SH_SRC = a$ temp descriptor address, SH_DEST = b$ temp descriptor
@@ -1615,46 +1146,12 @@ sis_zero:
                 ld      hl,0
                 ret
 
-; --- sh_var_store: op=12 -- store a string in a variable ---------------------
-; (from basic/vars.asm ssk_store.) SRC = the source's descriptor, DEST = the variable's.
-; A temp's body simply changes owner: it is charged once, as on the VG-8020 (`CLEAR 100 :
-; A$=STRING$(100,"A")` leaves FRE("") at 0). Anything else is copied. ERR = 0, or Out of
-; string space.
-sh_var_store:
-                call    sh_src_is_temp      ; HL = SRC
-                ld      a,(hl)
-                jr      nc,svs_copy
-                ld      (hl),0              ; an empty temp keeps no body
-                inc     hl
-                ld      e,(hl)
-                inc     hl
-                ld      d,(hl)
-                jr      svs_put
-svs_copy:
-                call    sh_body
-                ret     c
-                push    af
-                push    de
-                call    she_src
-                call    str_body_copy
-                pop     de
-                pop     af
-svs_put:                                    ; A = the length, DE = the body
-                call    she_dest
-                ld      (hl),a
-                inc     hl
-                ld      (hl),e
-                inc     hl
-                ld      (hl),d
-                ld      (iy+SHB_ERR),0
-                ret
-
-; --- sh_val_parse: op=13 handler -- VAL's number parser ----------------------
+; --- sh_val_parse: SHOP_VAL -- VAL's number parser ----------------------
 ; (reached from basic/str-engine.asm str_val_parse; pure RAM work on the string
 ; at (STRPTR)). Parses the leading number of (STRPTR)'s body: an integer ->
 ; SH_PTR (0 if no digits), anything else through tk_float, and `&H`/`&O`/`&B`
 ; literals, which can set SH_ERR. Clobbers A,B,C,D,E,H,L.
-; --- sh_val_scr: op=10 -- the same parse over STRSCR's field ------------------
+; --- sh_val_scr: SHOP_VALSCR -- the same parse over STRSCR's field ------------------
 ; INPUT's numeric targets (console and INPUT #) read the typed / file field into
 ; STRSCR = [len][bytes] and need VAL's reading of it. The field is not a string
 ; descriptor, so this entry decodes [len][bytes] itself and joins the body below.

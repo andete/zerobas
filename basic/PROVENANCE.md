@@ -5360,3 +5360,14 @@ the same 33 B in front of the $3297 pin) for strings. `for_set` (basic/vars.asm)
 and `LHS_VARTYPE` (basic/sysvars.inc) are gone. The pointer stays valid across the
 right side because scalars are only ever inserted at the scalar region's END
 (`scv_alloc`) and no expression inserts one (ex_let's header).
+
+## Making strings in the main ROM (2026-12-23) — basic/strmake.asm
+
+**Behaviour source: black-box measurement only.** What a string operation costs in string
+space, and at which size it is refused, are the rows of
+[`basic_probe_strpeak.py`](../probes/basic/basic_probe_strpeak.py), typed BASIC against the
+VG-8020; the cells are the published `FRETOP`, `STKTOP` and `TEMPPT`. No reference ROM byte
+was read, hashed or disassembled.
+
+**Code: own design.** The operations the string tenant (sub/strheap.asm) did, rewritten to
+raise their errors at once; the tenant keeps the collector, the searches and the parses.

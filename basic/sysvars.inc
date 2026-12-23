@@ -2822,6 +2822,16 @@ SUBROM_IDX_TOKENISE  equ 1      ; the whole tokeniser tenant (sub/tokenise.inc +
 SUBROM_IDX_DETOK     equ 2      ; the detokeniser core (sub/detok.asm); main-ROM stub basic/list.asm `detok`
 SUBROM_IDX_INTTEST   equ 3      ; the interrupt self-test tenant (sub/sub.asm sub_int_selftest): runs EI, spins
                                 ; > 1 frame, returns the JIFFY delta in SUB_INT_DELTA (a gate asserts it is >= 1)
+; The string tenant's operations, basic/str-engine.asm sh_go -> sub/strheap.asm she_table.
+SHOP_GC         equ     0       ; collect garbage
+SHOP_MID        equ     1       ; the MID$ statement's store
+SHOP_VALSCR     equ     2       ; VAL's parse of the STRSCR field
+SHOP_INSTR      equ     3       ; INSTR's search
+SHOP_VAL        equ     4       ; VAL's parse of a string
+SHOP_FRE        equ     5       ; FRE(""): collect, then the free string space
+SHOP_CTL        equ     6       ; derive the control pool and STKTOP
+SHOP_FREVAR     equ     7       ; FRE(0)
+SHOP_CHAN       equ     8       ; a file channel's block
 SUBROM_IDX_STRHEAP   equ 5      ; the string-heap engine (sub/strheap.asm strheap_engine), a pure-RAM leaf.
                                 ; Main-ROM stubs: basic/str-engine.asm `call_strheap` + one SH_* wrapper per op.
                                 ; Op 0 (ALLOC) is not issued by main.

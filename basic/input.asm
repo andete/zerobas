@@ -365,7 +365,7 @@ inm_ok:
 ; INPUT (inp_num, strict) and INPUT # (inp_numitem, lenient: the CF-3300 reads
 ; `12X` in a file as 12).
 inp_val:
-                ld      a,10
+                ld      a,SHOP_VALSCR
                 jp      sh_go
 
 ;   inp_numitem: INPUT #'s NUMERIC target. Reached by `jp` from files.asm's

@@ -192,17 +192,21 @@ def run():
 
     # ------------------------------------------------------------------
     print("# --- U3 the callers' publish rules (P1-P3) ---")
-    fresh(SP_SITE)
-    cpu = m.call("str_temp_alloc", a=5)
-    check("str_temp_alloc refused: ERR 7, not 14, and no temporary is left",
-          m.raised == OOM and (m.mem[TEMPPT] | m.mem[TEMPPT + 1] << 8) == TEMPPOOL, f"ERR={m.raised}")
+    # Making a string needs the sub-ROM, and room for the call, only to collect garbage.
     m.poke(BODY, b"ABC")
     m.poke(SETSRC, bytes([3]))
     m.poke_w(SETSRC + 1, BODY)
-    fresh(SP_SITE)
-    m.poke_w(STRPTR, SETSRC)
-    cpu = m.call("str_own")
-    check("a refused copy raises (P1)", m.raised == OOM, f"ERR={m.raised}")
+    top = m.mem[s["FRETOP"]] | m.mem[s["FRETOP"] + 1] << 8
+    for full, want in ((False, 0), (True, OOM)):
+        for name, regs in (("str_temp_alloc", {"a": 5}), ("str_own", {})):
+            fresh(SP_SITE)
+            m.poke_w(STRPTR, SETSRC)
+            m.poke_w(s["FRETOP"], 0xD402 if full else top)
+            m.call(name, **regs)
+            temps = (m.mem[TEMPPT] | m.mem[TEMPPT + 1] << 8) - TEMPPOOL
+            check(f"{name}, string space {'full: ERR 7, no temporary' if full else 'free: made'} (P1)",
+                  m.raised == want and temps == (0 if full else 3), f"ERR={m.raised} temps={temps}")
+    m.poke_w(s["FRETOP"], top)
 
     def sweep_num(text, want):
         """Every STREND from tight to loose: the value is right with nothing

@@ -711,8 +711,7 @@ STR_EMPTY:      db      0                   ; a shared empty-string descriptor
 ; --- str_set_key: BC = key, DE -> source descriptor [len][ptr] ---------------
 ; op=5 (SCALAR_ALLOC, find-or-insert) resolves/creates the dest entry (scv_alloc,
 ; sub/arrays.asm, writes the name and zero-fills a fresh value field), then
-; sub-side sh_var_store (op=12) heap-allocs a fresh body copy and writes
-; [len][ptr].
+; str_store (basic/strmake.asm) gives it the string.
 ;
 ; (docs/spec-basic-arrays-slice4c-string-scalar-unification.md §6, Q1.)
 ; Making the target can shift the arrays, so the source is held across it (str_hold): a
@@ -740,12 +739,10 @@ str_set_key:
                 call    str_resolve         ; HL = the source (blk+2), where it is now
 ssk_store:                                  ; str_set_at (str-engine.asm, LET's
                                             ; lookup-free copy) joins here
-                ld      a,12                ; op 12 (VAR_STORE)
-                call    sh_go_g
-                pop     hl                  ; [SAVED_TEMPPT] (pop and ld keep the flags)
-                ld      (TEMPPT),hl        ; release the source
-                ret     z
-                jp      raise_now           ; A = the error number
+                call    str_store
+                pop     hl                  ; [SAVED_TEMPPT]
+                ld      (TEMPPT),hl         ; release the source
+                ret
 
 ; --- parse_lineno: the resident stub for the sub-ROM line-number scanner ------
 ; The scanner body is page-1 tenant SUBROM_IDX_PARSELN (sub/lineno.asm).

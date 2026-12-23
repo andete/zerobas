@@ -181,8 +181,8 @@ program can observe through `FRE` differs. No keyword has this rung yet.
 
 `str_fn_hex` in [basic/str-engine.asm](../../basic/str-engine.asm) is an
 entry into `str_fn_radix`, shared with `OCT$` and `BIN$`; it reads the
-argument and checks its range with `fac_to_int_addr`. The digits are built by
-`sh_hex_build` in [sub/strheap.asm](../../sub/strheap.asm), in the sub-ROM.
+argument, checks its range with `fac_to_int_addr` and builds the digits, four
+bits at a time.
 
 ## Related concepts
 
