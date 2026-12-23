@@ -3826,6 +3826,7 @@ evidence/loadclock_probe.py	e026d4d0a765				n/a
 evidence/loadclock_run.out	e026d4d0a765				unknown	
 evidence/loadclock_runs.out	629d36b0671d				unknown	
 evidence/loadclock_seekskip.out	3708541337fe				unknown	
+evidence/loaderbasic_resize.md					n/a	
 evidence/loaderbasic_study.md	9ab087c98d22				n/a	
 evidence/loaderbasic_synergy.md	e8fc197b0be7				n/a	
 evidence/loadfat_clock.out	9e754a839292				unknown	

@@ -147,3 +147,8 @@
         - Room (2026-12-23): 234 B more in the main ROM, 618 B less in the sub-ROM. For a loader BASIC, which has to bring these
           routines along anyway, that is a gain.
         - Behind still: `DEF FN` (`X=FNA(2)` 107/128) and `INSTR` (56/62).
+      📏 **THE SIZE AGAIN, 2026-12-23** ([`loaderbasic_resize.md`](../../evidence/loaderbasic_resize.md)): the same assumed loader set is about 17.1 KB in one
+        ROM (about 21.75 KB at the same stage on 2026-12-22), against 16,315 B at $4000 and 20,330 B or more with the pieces below it. It
+        fits with the pieces; for $4000 alone about 0.8 KB is still too much.
+      ➡️ **NEXT**: program flow (4,049 B on 2026-12-23), now the largest job and the only one not yet rewritten: dispatch, FOR / NEXT, GOSUB,
+        IF, READ, RUN. First by job: which routines do the same thing, and how the reference does it. Speed may not suffer.
