@@ -13,10 +13,8 @@
 zb_frcsng:
                 ld      a,(FACTYP)
                 cp      2
-                jr      nz,zfc_wide         ; a float: widen_rhs_operand reads DAC
-                ld      de,(DAC+2)          ; an integer: widen_rhs_operand reads DE
-zfc_wide:
-                ld      hl,ARGA
-                call    widen_rhs_operand
-                jp      round_single_and_pack ; DAC := the single, FACTYP := 4
+                jr      nz,zfc_go
+                ld      de,(DAC+2)          ; fac_to_sng reads an integer in DE
+zfc_go:
+                jp      fac_to_sng          ; DAC := the single, FACTYP := 4
     ENDIF

@@ -54,6 +54,7 @@ SUB_BUILD       equ     0
 ; bodies, which must be page 0.
                 include "basic/float.asm"
                 include "basic/float-arith.asm"
+                include "basic/dacmath.asm"
 ; zerobas-sub discovery recorder + dispatch helper.
                 include "basic/subromcall.asm"
 ; The screen editor's cell helpers: low, because the sub-ROM readline tenant calls

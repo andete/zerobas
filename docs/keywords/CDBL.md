@@ -138,7 +138,7 @@ reference's cases: “a single widened through binary floating point” is FALSE
 | **R-CDBL-SYNTAX** No argument, a second argument, no closing parenthesis, or the name without a parenthesis is error 2 (Syntax error). | 4 | ✓ | ✓ |
 | **R-CDBL-ORDER** The argument is evaluated first -- its own error wins: CDBL(1/0 and CDBL(1/0,2) are error 11 --, then the `)` is required, before the type is checked or the conversion done: CDBL("A" and CDBL("A",2) are error 2, not 13. | 4 | ✓ | ✓ |
 | **R-CDBL-FORMS** Spaces before the parenthesis and around the argument are allowed; a literal's own type is the argument's (2.5 a single, 7 an integer, &H8000 the integer -32768, -32768 a single, -0 the integer 0, 1/3 a double -- kmath's measured literal types); CDBL(CDBL(2.5)) is CDBL of that result. | 13 | ✓ | ✓ |
-| **R-CDBL-ODD** A single whose exponent byte is 0 or &H80 with digit bytes 10 00 00 is widened as any single: 00 10 00 00 00 00 00 00 and 80 10 00 00 00 00 00 00; such a double is returned as it is. | 4 | ✓ | ✗ 4: KCV FX 73, KCV FX 74, KCV FY 12, KCV FY 13 |
+| **R-CDBL-ODD** A single whose exponent byte is 0 or &H80 with digit bytes 10 00 00 is widened as any single: 00 10 00 00 00 00 00 00 and 80 10 00 00 00 00 00 00; such a double is returned as it is. | 4 | ✓ | ✓ |
 
 #### 3. The result stored
 
@@ -151,7 +151,7 @@ reference's cases: “a single widened through binary floating point” is FALSE
 
 ## Differences from the reference
 
-- **A POKEd zero single** ([D-CONVZERO](../../todo/open/D-CONVZERO.md)): `CDBL` of a single whose exponent byte is 0 or `&H80` with digit bytes left in it is that single followed by four zero bytes on the reference and eight zero bytes here (rule R-CDBL-ODD, KCV FX 73, 74; a double such as that is returned as eight zero bytes too, KCV FY 12, 13). Only a POKE makes such a single.
+No difference in a result or an error is known.
 
 The one rung not yet proven is **RAM usage**: `CDBL` uses the same amount of
 free memory on both machines, but the two write different sets of work-area
@@ -173,7 +173,8 @@ cells while doing it. Nothing a program can observe through `FRE` differs.
 
 ## What we found, and how
 
-- **The spec probe** (D-KWSPEC, 2026-11-24): a single is widened by its 6 decimal digits followed by 8 zeros (`CDBL` of a single holding .1 is .10000000000000) on every measured argument; a binary widening is refuted by the controls. One difference: a POKEd zero single (D-CONVZERO).
+- **The spec probe** (D-KWSPEC, 2026-11-24): a single is widened by its 6 decimal digits followed by 8 zeros (`CDBL` of a single holding .1 is .10000000000000) on every measured argument; a binary widening is refuted by the controls.
+- **A zero that keeps digit bytes** (a POKEd single or double whose exponent byte is 0 or `&H80`) comes back with them, as on the reference, since 2026-12-23; before that zerobas returned eight zero bytes.
 - **`CDBL` shipped on 2026-07-12** with the first slice of the math pack,
   reusing the float pack's existing widening rather than a routine of its
   own ([spec-basic-math-pack.md](../spec-basic-math-pack.md) §9).

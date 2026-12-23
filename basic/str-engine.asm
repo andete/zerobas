@@ -930,21 +930,11 @@ ms_strini:
 ; ms_uhl_sng -- $46FF's body (basic/vars.asm): ev_f_uword makes DAC the double of the unsigned HL, FRCSNG
 ; rounds it to the single. IX is kept, as on the reference: ev_f_uword steps it, and the NMS 1200 calls
 ; $46FF twice with one IX (CALBAS's address). ARG is kept too, as on the reference: the NMS 1200's LOF
-; puts a product in ARG before the second call and adds it after, and our float scratch shares ARG's
-; last bytes (MSARG, basic/sysvars.inc).
+; puts a product in ARG before the second call and adds it after; nothing here writes it.
 ms_uhl_sng:
-                ld      de,(MSARG+4)
-                push    de
-                ld      de,(MSARG+6)
-                push    de
                 call    ev_f_uword
                 dec     ix
-                call    zb_frcsng
-                pop     de
-                ld      (MSARG+6),de
-                pop     de
-                ld      (MSARG+4),de
-                ret
+                jp      zb_frcsng
     ENDIF
 ; MAKINT ($2F99), a published entry (MSX2 Technical Handbook): DAC := the integer HL. A disk ROM's EOF
 ; (the NMS 1200's, through CALLF) answers -1 through it. Measured on the reference: DAC+2 = HL,

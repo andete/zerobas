@@ -6,10 +6,7 @@
 (docs/spec-basic-math-pack.md §9.4/§10.6).
 
 SQR (slice 1b, §10.3.1/§10.6 FINAL, REVISED 2026-07-13): correctly-rounded
-Heron+Newton over our OWN fp_div/fp_mul/fp_sub/fp_add (sub/fp_sqrt.asm --
-migrated to the sub-ROM page-1 tenant 2026-07-13, docs/spec-basic-subrom-
-mathpack.md; algorithm unchanged, only its home moved) -- intentionally NOT
-a bit-exact fit of the reference. A time-boxed
+digit by digit (sub/fp_sqrt.asm) -- intentionally NOT a bit-exact fit of the reference. A time-boxed
 black-box campaign proved the reference's own division is low-biased by 1
 ulp in a way that is not clean-room recoverable (the distinguishing rule
 lives in the 15th digit of an intermediate remainder, which 14-digit PRINT
@@ -844,7 +841,7 @@ EXPRS = [
     # --- function-over-PEEK (a DIFFERENT $FF chain feeding FACTYP=2 into
     # ours -- the F1 review's standing "function-over-float/int" lesson) ----
     "abs(peek(0))", "sgn(peek(0))", "int(peek(0)+.5)", "cint(peek(0))",
-    # --- nested / composed calls (ARGA/ARGB reuse across calls) ------------
+    # --- nested / composed calls (DAC/ARG reuse across calls) ------------
     "abs(int(-1.5))", "int(-1.5)+int(-2.5)", "cint(abs(-2.5))",
     # --- SQR: FACTYP-leak (function-over-float; result must stay DOUBLE, --
     # per §10.2 -- an int/single leak would reprint 4+.5 as an int add or
@@ -863,9 +860,8 @@ EXPRS = [
 ]
 
 # --- SQR value battery (§10.3.1/§10.6 FINAL): the oracle is MATHEMATICAL
-# TRUTH, not the reference ROM (a plain Heron fixed-point over our correctly-
-# rounded fp_div is NOT bit-exact with the reference's own low-biased
-# division -- §10.3.1's black-box campaign proved that divergence is not
+# TRUTH, not the reference ROM (the reference's own digits come from its
+# low-biased division -- §10.3.1's black-box campaign proved that divergence is not
 # clean-room recoverable). Every value here is a PURE `sqr(x)` call (matched
 # by the regex in compare(), below) so its assertion routes to
 # truth_sqrt14(x), never to the reference span -- this is what actually
@@ -875,9 +871,7 @@ EXPRS = [
 # `sqr_bulkfit.py`/`sqr_oracle.json` captured); the rest are fresh draws
 # added for this broad-battery requirement (mixed magnitude, sub-1, large,
 # non-square integers, decimals, incl. near-perfect-square boundary stress
-# like 11833599.999919 -- found live to matter: the Newton step alone can
-# land exactly 1 ulp off truth at these boundaries, which the final decision
-# step (sub/fp_sqrt.asm fsq_stop) exists specifically to correct).
+# like 11833599.999919).
 SQR_BROAD_XS = [
     # --- the 72-input characterization battery -----------------------------
     "2", "3", "5", "6", "7", "8", "10", "11", "12", "13", "14", "15", "17",
@@ -897,7 +891,7 @@ SQR_BROAD_XS = [
     "1e30", "4e10", "31622.7766017", "0.30102999566398", "123456789.12345",
     "7.389056098931", "2.71828182846e10", "4.44444444444",
     "11833599.999919",
-    "99.99998",   # KNOWN PRECISION FLOOR -- see SQR_KNOWN_FLOOR below
+    "99.99998",   # a near tie: the root is 9.99999899999994999..; the reference rounds it up
 ]
 EXPRS = EXPRS + [f"sqr({_x})" for _x in SQR_BROAD_XS]
 
@@ -1284,7 +1278,7 @@ POW_TRUTH_ROWS["-2^.5"] = ("2", "0.5", pow_frac_cap("2", "0.5"), True)
 #   * TAN_NEARPI2_XS / large-|x| rows (1.5707, 1.57079, 1000, 1E5, 1E8, 1E13,
 #     §14.8): pinned to CAPTURED-ZEROBAS (TAN_KNOWN map), NOT truth -- the
 #     near-pi/2 pole and the large-x reduction-accuracy falloff are
-#     documented deviations (the SQR_KNOWN_FLOOR precedent), captured live
+#     documented deviations, captured live
 #     against zerobas's build (this probe's own characterization pass,
 #     2026-07-14) rather than asserted against an independent truth oracle
 #     that would need its own (unverified) modelling choices at these
@@ -1331,7 +1325,7 @@ TAN_BAND_XS = [
 EXPRS = EXPRS + [f"tan({_x})" for _x in TAN_BAND_XS]
 
 # --- TAN near-pi/2 + large-|x| rows (§14.8): pinned to captured-zerobas, NOT
-# truth (the documented near-pole/large-x deviation, SQR_KNOWN_FLOOR shape).
+# truth (the documented near-pole/large-x deviation).
 TAN_NEARPI2_XS = ["1.5707", "1.57079", "1000", "1E5", "1E8", "1E13"]
 # --- SIN/COS/TAN huge-angle rows: |x| from 2E14 up, where no fraction of a turn
 # is left. compare() scores them against the reference, as every trig row.
@@ -1391,21 +1385,6 @@ EMPTY_ARG = [
 EMPTY_ARG_OK = ["(5)", "(5+6)"]
 EMPTY_ARG_SET = set(EMPTY_ARG)
 EXPRS = EXPRS + EMPTY_ARG + EMPTY_ARG_OK
-
-# Known precision-floor inputs: SQR is correctly-rounded EXCEPT a handful of
-# razor-thin near-ties (within ~1e-7 ulp of a 14-digit rounding boundary) that
-# a 14+guard-digit method fundamentally cannot resolve (docs/spec-basic-math-
-# pack.md §10.4 "precision floor"). There zerobas lands 1 ulp off TRUTH -- but
-# the reference ROM shares the exact same limitation and returns the IDENTICAL
-# value, so zerobas is never LESS accurate than the reference (adversarial
-# review 2026-07-13: ~1180 near-tie-biased cases, 0 where zb is worse than ref;
-# only observed floor instance is 99.99998). Pinned here (asserted against the
-# KNOWN zb value, NOT truth) so the value cannot silently drift; adding it to
-# the plain truth battery above would (correctly) fail.
-SQR_KNOWN_FLOOR = {
-    # arg string : expected zb value  (truth 9.9999989999999; reference ties = same)
-    "99.99998": "9.9999990000000",
-}
 
 # ATN documented-deviation catalog (informational; §11.10). The gate does NOT
 # pin these -- compare() asserts the ATN_MAX_ULP bound vs truth for EVERY input,
@@ -1712,9 +1691,6 @@ def main() -> int:
             # tail-comparison path below.)
             zb_val = parse_basic_number(zb_span)
             arg = _SQR_PURE_RE.match(expr).group(1)
-            if arg in SQR_KNOWN_FLOOR:      # precision floor: pin to known zb, not truth
-                return zb_val is not None \
-                    and zb_val == parse_basic_number(SQR_KNOWN_FLOOR[arg])
             return zb_val is not None and zb_val == truth_sqrt14(sqr_x)
         atn_x = _atn_arg(expr) if expr not in SPAN_ONLY else None
         if atn_x is not None:
@@ -2192,9 +2168,7 @@ def main() -> int:
             print(f"  {expr:<26} reference={ref_val!s:<20} truth={truth!s}")
 
     print("\nALL PASS — SQR is correctly-rounded (== mathematical truth) over "
-          "the broad battery except the pinned near-tie precision floor "
-          f"({', '.join(SQR_KNOWN_FLOOR)}, where zerobas ties the reference, "
-          f"never worse); ATN is within {ATN_MAX_ULP} ulp of truth over its "
+          f"the broad battery; ATN is within {ATN_MAX_ULP} ulp of truth over its "
           "broad battery (documented bounded deviation, user sign-off -- ATN's "
           "reference is the one ~correctly-rounded case, and our 14-digit chain "
           "matches its <=2-ulp envelope), oddness holds exactly; EXP is within "

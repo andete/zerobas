@@ -125,8 +125,17 @@
           HOLD). So a digit of the multiplier costs a few packed additions, not 14 digit products.
       ➡️ **Order**: multiply on packed digits first, inside `fp_mul` (it can be compared with the old one on random operands, digit for
         digit); then add and subtract; then the records themselves, so that nothing is unpacked any more.
-      ✅ **The multiply, built 2026-12-23**: `mul_digits` (basic/float-arith.asm) on packed digits, 14 x 14 digits in 19,326 T instead
-        of 66,390 (`tests/test_fpmul_fast.py`); `RND` uses the same routine for its low 14 digits instead of a multiply of its own
+      ✅ **The multiply, built 2026-12-23**: `mul_digits` (basic/dacmath.asm) on packed digits, 14 x 14 digits in 19,326 T instead
+        of 66,390 (now `tests/test_dacmath.py`); `RND` uses the same routine for its low 14 digits instead of a multiply of its own
         (2026-12-23: 256 B less code in the sub-ROM). In ticks per 100 rounds, VG-8020 / before / now: `D*E` 49/112/44, `S!*T!` 31/42/30,
         `RND` 48/108/43, `SIN` 73/474/249, `EXP` 463/1360/635, `LOG` 654/747/416, `ATN` 591/1367/689, `SQR` 683/933/802,
-        `D^.5` 1144/2117/1047. Behind still: add and subtract (15/20), `SIN`, `EXP`, `ATN`, `SQR`. Next: add/subtract.
+        `D^.5` 1144/2117/1047. Behind still: add and subtract (15/20), `SIN`, `EXP`, `ATN`, `SQR`.
+      ✅ **Add, subtract, divide, compare and the records, built 2026-12-23** (basic/dacmath.asm, sub/fp_*.asm;
+        [`docs/mathpack.md`](../../docs/mathpack.md)). Every operation is `DAC` := `DAC` op `ARG` on the published packed pair. The 18-byte
+        unpacked records are gone, and so is the save and restore around the maths functions; no new RAM. `SQR` is a new digit-by-digit
+        routine and is correctly rounded for every argument.
+        - Speed ([`floatspeed_run.out`](../../evidence/floatspeed_run.out), ticks per 100 rounds, VG-8020 / before / now): `D+E` 15/20/15,
+          `D*E` 49/44/38, `1/3` 93/84/80, `SQR` 683/802/89, `SIN` 73/249/71, `EXP` 463/635/429, `LOG` 654/416/290, `ATN` 591/689/483,
+          `D^.5` 1144/1047/702, `RND` 48/43/36. Every measured row is now at the VG-8020's time or below, within one tick.
+        - Room (2026-12-23): 397 B less in the main ROM, 2132 B less in the sub-ROM.
+        - By the way: `CSNG` and `CDBL` of a zero that keeps digit bytes now match the VG-8020 (D-CONVZERO closed).

@@ -655,8 +655,7 @@ ev_f_erlfn:                                 ; ERL -> ERRLIN (word), widened to F
                 ; 0..65535 (a line number can exceed 32767, and the direct-mode sentinel is
                 ; 65535), which would print negative through the signed int16 PRINT path. It is
                 ; promoted to float as ABS(-32768) is (evabs_float, basic/float-arith.asm):
-                ; widen_uint_to into ARGA, then round_and_finalize (FACTYP := 8, so PRINT takes
-                ; the float path).
+                ; flt_ret_uint (FACTYP := 8, so PRINT takes the float path).
                 ld      hl,(ERRLIN)
                 jr      ev_f_uword
 ; Evidence: docs/spec-basic-time.md §3.2.
@@ -682,10 +681,7 @@ ev_f_time:
                 ei
 ev_f_uword:                                 ; HL = an unsigned 0..65535 -> FAC (double)
                 ex      de,hl               ; DE = the unsigned magnitude
-                ld      hl,ARGA
-                xor     a                   ; sign = positive (neither source is negative)
-                call    widen_uint_to
-                call    round_and_finalize
+                call    flt_ret_uint
                 inc     ix
                 ret
 
@@ -1303,8 +1299,8 @@ ev_ff_pad:                                  ; PAD(n): touch panel read
 
 ; =============================================================================
 ; Evidence: docs/spec-basic-math-pack.md §9.
-; ABS/SGN/INT/FIX/CINT/CSNG/CDBL: thin wrappers over the resident page-0
-; fp_*/widen_*/round_* primitives plus the fp_trunc leaf (float-arith.asm).
+; ABS/SGN/INT/FIX/CINT/CSNG/CDBL: thin wrappers over basic/float-arith.asm and
+; basic/dacmath.asm.
 ; =============================================================================
 
 ; --- evmc_total: ATN/SIN/COS/TAN/RND, the five total sub-ROM math calls ---
@@ -1355,22 +1351,12 @@ ev_mc_arg:
                 inc     ix
                 ret
 
-; --- evconv_pack_same_type: pack ARGA into FAC, keeping FACTYP ---
-; ARGA is already truncated by the caller (exact, no guard-digit rounding pending).
-; FACTYP stays 4 (single) or 8 (double); callers handle FACTYP==2 before this.
-; Refreshes DE via flt_to_int16 (silent address-domain conversion). Shared by
-; evmc_int/evmc_fix. Clobbers A, B, C, D, E, H, L.
+; --- evconv_pack_same_type: the end of INT and FIX: DAC holds the integer part, FACTYP is
+; the argument's. DE := its int16 value. Clobbers A, B, C, D, E, H, L.
 evconv_pack_same_type:
-                call    arga_dig_iszero
-                jr      z,ecpst_zero
-                ld      a,(FACTYP)
-                cp      8
-                jr      z,ecpst_dbl
-                call    arga_pack_single
-                jp      flt_to_int16
-ecpst_dbl:
-                call    arga_pack_fac
-                jp      flt_to_int16
+                ld      a,(FAC)
+                and     $7F
+                jp      nz,flt_to_int16
 ecpst_zero:                                 ; shared tail: FAC := float zero, DE = 0
                 xor     a                   ; entered from var_load_fac (unset float)
                 ld      (FAC),a
@@ -1399,15 +1385,7 @@ evmc_abs:
                 jr      nz,evabs_noesc
                 ; DE == -32768: escapes int16 -> promote to double +32768.0
 evabs_esc:
-                ; Shared tail "result is +32768 as a float": ABS(-32768), ev_f_neg's
-                ; unary minus, and the signed divide -32768\-1 in basic/float-arith.asm
-                ; all overflow int16 positive.
-flt_ret_32768:
-                ld      hl,ARGA
-                xor     a
-                ld      de,32768
-                call    widen_uint_to
-                jp      round_and_finalize
+                jp      flt_ret_32768       ; basic/float-arith.asm
 evabs_noesc:
                 ex      de,hl
                 call    abs16
@@ -1455,42 +1433,38 @@ evsgn_settype:
 evmc_int:
                 call    evmc_arg_int
                 ret     z                   ; already int: INT(x)=x
-                call    arga_widen
+                call    dac_dbl
+                ld      a,(DAC)
+                push    af                  ; [the sign]
                 call    fp_trunc            ; CF set iff a fraction was dropped
-                jr      nc,evmc_int_pack
-                ld      a,(ARGA+FPNUM_SIGN)
-                or      a
-                jr      z,evmc_int_pack     ; positive: truncate == floor already
+                pop     bc
+                jr      nc,evconv_pack_same_type
+                bit     7,b
+                jr      z,evconv_pack_same_type ; positive: truncate == floor already
                 jr      evmc_sub1           ; negative + fraction dropped: floor = trunc-1
-evmc_int_pack:
-                jp      evconv_pack_same_type
 
 ; --- evmc_fix: FIX(x) -> truncate toward 0, same FACTYP as x ---
 ; Never needs INT's adjustment.
 evmc_fix:
                 call    evmc_arg_int
                 ret     z
-                call    arga_widen
+                call    dac_dbl
                 call    fp_trunc            ; CF ignored -- FIX never adjusts
                 jp      evconv_pack_same_type
 
-; --- evmc_sub1: ARGA (INT's truncated result) -= 1, preserving FACTYP ---
-; fp_sub always packs a double, so a single operand is re-rounded to single by
-; round_single_and_pack; that is exact, since ARGA holds only integer digits
-; (guard digit 0). A double operand keeps fp_sub's result. Clobbers as fp_sub +
-; round_single_and_pack.
+; --- evmc_sub1: DAC (INT's truncated result) -= 1, preserving FACTYP ---
+; fp_sub leaves a double, so a single argument's result is made a single again.
 evmc_sub1:
                 ld      a,(FACTYP)
                 ld      (MC_TYPE),a
-                ld      hl,ARGB
-                xor     a
+                ld      hl,ARG
                 ld      de,1
-                call    widen_uint_to       ; ARGB := +1 (exact int widen)
-                call    fp_sub              ; ARGA/FAC := ARGA - 1 (FACTYP forced to 8)
+                call    dbl_int
+                call    fp_sub
                 ld      a,(MC_TYPE)
                 cp      8
-                ret     z                   ; was already double: fp_sub's result stands
-                jp      round_single_and_pack  ; re-round the exact ARGA to single (tail)
+                ret     z
+                jp      dac_sng
 
 ; --- evmc_cint: CINT(x) -> int16, domain -32768..32767 else Overflow ---
 ; The VG-8020 does not round CINT: it truncates toward 0 (cint(2.9)=2,
@@ -1504,17 +1478,15 @@ evmc_cint:
                                             ; truncate toward 0; FACTYP:=2 always
 
 ; --- evmc_csng: CSNG(x) -> narrow to single, round half-up ---
-; The store-coercion rule. widen_rhs_operand dispatches on the live FACTYP, so no
-; int early-out is needed (an int is exact at 6 digits).
+; The store-coercion rule.
 evmc_csng:
-                call    evmc_prologue       ; the argument, widened into ARGA
-                jp      round_single_and_pack   ; its `cp a` leaves A / Z, which this tail ignores
+                call    ev_mc_arg
+                jp      fac_to_sng
 
 ; --- evmc_cdbl: CDBL(x) -> widen to double, exact ---
-; Same composition as CSNG with the double pack; no digit loss from any source.
 evmc_cdbl:
-                call    evmc_prologue       ; the argument, widened into ARGA
-                jp      round_and_finalize   ; its `cp a` leaves A / Z, which this tail ignores
+                call    ev_mc_arg
+                jp      fac_to_dbl
 
 ; --- evmc_sqr: SQR(x) -> non-negative square root, double ---
 ; Same arg-parse + widen shape as evmc_int/evmc_fix, then dispatches to fp_sqrt
@@ -1526,21 +1498,21 @@ evmc_cdbl:
 evmc_sqr:
                 call    evmc_prologue
                 ; The domain check is done here, not in the tenant: CALSLT does not
-                ; preserve A, so a tenant status byte cannot come back in it. ARGA
-                ; holds the widened operand; sign<>0 = negative (sign first, so -0.0
-                ; errors too). x>=0 always succeeds in the tenant.
-                ld      a,(ARGA+FPNUM_SIGN)
+                ; preserve A, so a tenant status byte cannot come back in it. DAC
+                ; holds the operand, a double; a sign bit is negative, a 0's too.
+                ; x>=0 always succeeds in the tenant.
+                ld      a,(DAC)
                 or      a
-                jr      nz,evmc_sqr_err
+                jp      m,evmc_sqr_err
                 ld      hl,SUBROM_ENTRY_BASE_P1 + 3*SUBROM_IDX_SQR
-                jr      evmc_dispatch
+                jp      evmc_dispatch
 evmc_sqr_err:
                 ld      a,5
                 jp      raise_now8          ; SQR(-x) / LOG(<=0): VALTYP 8
 
 ; --- evmc_prologue / evmc_dispatch: the opening and closing shared by the math stubs ---
 ;
-; evmc_prologue -- the opening: the argument, widened into ARGA. A fault in it is raised, so this
+; evmc_prologue -- the opening: DAC := the argument as a double. A fault in it is raised, so this
 ; returns only with a value. Its flags mean nothing.
 ; Not folded into evmc_dispatch because SQR/LOG/EXP run their domain checks between
 ; the two halves.
@@ -1550,7 +1522,7 @@ evmc_sqr_err:
 ; would reach from some and not others, depending on layout.
 evmc_prologue:
                 call    ev_mc_arg
-                jp      arga_widen
+                jp      dac_dbl
     IF BASICINT_PINS
 ; $517A: the check a disk ROM's MKI$ / MKS$ / MKD$ make through CALBAS before STRINI, with the length in
 ; A. On the reference it changes no work-area cell; STRINI does our room check.
@@ -1575,18 +1547,16 @@ evmc_dispatch:
 
 ; --- evmc_log: LOG(x) -> natural logarithm, double ---
 ; Evidence: docs/mathpack.md §2.
-; Same shape as evmc_sqr, with the domain check widened to x>0: the sign test
-; catches x<0 (sign first, so -0.0 errors too) and a separate arga_dig_iszero test
-; catches +0.0, whose sign is 0. Both go to evmc_sqr_err. Dispatches to fp_log via
+; Same shape as evmc_sqr, with the domain check widened to x>0 (0 and a sign bit go
+; to evmc_sqr_err). Dispatches to fp_log via
 ; SUBROM_IDX_LOG; fp_log is compute-only, so evmc_dispatch sets FACTYP:=8 and
 ; refreshes DE.
 evmc_log:
                 call    evmc_prologue
-                ld      a,(ARGA+FPNUM_SIGN)
+                ld      a,(DAC)
                 or      a
-                jp      nz,evmc_log_err
-                call    arga_dig_iszero
                 jp      z,evmc_log_err
+                jp      m,evmc_log_err
                 ld      hl,SUBROM_ENTRY_BASE_P1 + 3*SUBROM_IDX_LOG
                 jr      evmc_dispatch
 ; Alias of evmc_sqr_err (byte-identical).
@@ -1596,17 +1566,16 @@ evmc_log_err    equ     evmc_sqr_err
 ; --- evmc_exp: EXP(x) -> e^x, double ---
 ; Evidence: docs/mathpack.md §2.
 ; EXP is total, but the tenant's table reduction needs |x|<1000, so a coarse
-; magnitude test stands in for a domain error. ARGA+FPNUM_DEXP is read as a signed
-; byte (a canonical dexp fits -64..63, so the high byte is pure sign extension);
-; dexp>=4 <=> |x|>=1000 (a tiny x has a negative dexp, so this is a magnitude test,
-; not a sign test). Positive x that large -> Overflow. Negative x that large ->
+; magnitude test stands in for a domain error. The exponent byte
+; without its sign is 64 + the digits in front of the point: 68 or more <=> |x|>=1000. Positive x that large -> Overflow. Negative x that large ->
 ; 0 without an error, since the true answer underflows. Otherwise dispatch to
 ; fp_exp (SUBROM_IDX_EXP).
 evmc_exp:
                 call    evmc_prologue
-                ld      a,(ARGA+FPNUM_DEXP) ; low byte, signed (see header)
-                sub     4
-                jp      p,evmc_exp_huge     ; dexp-4 >= 0 <=> dexp>=4
+                ld      a,(DAC)
+                and     $7F
+                cp      68
+                jr      nc,evmc_exp_huge
                 ld      hl,SUBROM_ENTRY_BASE_P1 + 3*SUBROM_IDX_EXP
                 jr      evmc_dispatch
                 ; Deliberate divergence, do not "fix": EXP(-huge) answers 0 where the
@@ -1617,12 +1586,11 @@ evmc_exp:
                 ; (docs/spec-basic-ngram14.md §7 confirms §12.9 at five more arguments.)
                 ; Evidence: evidence/ngram14_probe.py.
 evmc_exp_huge:
-                ld      a,(ARGA+FPNUM_SIGN)
+                ld      a,(DAC)
                 or      a
-                jr      z,evmc_exp_overflow
-                jp      raf_zero_ok         ; EXP(-huge) -> 8 zero bytes, not an error
+                jp      m,raf_zero_ok       ; EXP(-huge) -> 8 zero bytes, not an error
 
-evmc_exp_overflow:                          ; EXP(huge)
+                ; EXP(huge)
                 ld      a,6
                 jp      raise_now           ; Overflow
                 include "basic/pubent-getbyt.inc"
@@ -1794,19 +1762,7 @@ evsp_close:
                                             ; sites left them); else ixsp_unwind (basic/
                                             ; str-engine.asm) raises the Syntax error
 
-; --- arga_widen: widen the live RHS into ARGA ---
-; `ld hl,ARGA / call widen_rhs_operand` as a call. It is a tail jump, so
-; widen_rhs_operand sees the same stack as when the sites called it directly and
-; its own tails return to the site; there is no frame to discard. Sited at the end
-; of the file for the same reason as evsp_close.
-arga_widen:
-                ld      hl,ARGA
-                jp      widen_rhs_operand
-
-; --- ixsp_paren_req / arga_dig_iszero ---
 ; ixsp_paren_req (basic/str-engine.asm): `(` is required, else Syntax error; Z on return.
-; arga_dig_iszero (basic/str-engine.asm): dig15_iszero preserves HL, so the caller
-; sees HL = ARGA+FPNUM_DIG and Z.
 ; --- ixsp_paren: ixsp, then "is it `(`?" -- Z iff '(' is next ---
 ; A and the flags are what `call ixsp / cp '('` left.
 ixsp_paren:

@@ -791,7 +791,7 @@ TKRTOK          equ     $F6EC   ; tokeniser: &H/&O constant token to emit, $0C/$
 ; must not sit on ASPCT1 / ASPCT2, which GTASPC returns and which hold $100 from the
 ; prompt on. Every NUMBUF user formats a 16-bit integer and consumes it at once
 ; (printed, copied to a heap string or to LINEBUF); none runs while a float's FOUTBUF
-; text or the SQRT_R / HORNER_* scratch on FOUTBUF is live.
+; text or the math functions' scratch on FOUTBUF is live.
 ; MID$-statement: the destination variable's descriptor address, stashed for one
 ; MID$(A$,n,m)=B$ so the token cursor can stay in HL through the argument parse. It
 ; must survive the RHS evaluation, so it does not alias NUMBUF (HEX$/OCT$ digit
@@ -2571,7 +2571,7 @@ FACTYP          equ     $F663   ; 2=int / 4=single / 8=double (1)
 TKOVF           equ     $F7C5   ; tokeniser reject code, 0 = ok (1 B)
 ; FAC is the published DAC: the 8 bytes are the same MSX BCD layout as the tokenised
 ; literal and as DAC. Every FAC user is offset-internal (FAC+0..+6) and FACTYP is
-; addressed on its own (push_lhs_frame, widen_fac_to), so nothing depends on FAC
+; addressed on its own (push_lhs_frame, dac_dbl), so nothing depends on FAC
 ; sitting after FACTYP/TKOVF.
 FAC             equ     $F7F6   ; float accumulator = DAC: value bytes as tokenised (8)
     IF DAC != FAC
@@ -2585,17 +2585,17 @@ FAC             equ     $F7F6   ; float accumulator = DAC: value bytes as tokeni
 ; Evidence: evidence/usrdac_probe.py.
 VALTYP_PUB      equ     $F663   ; published value type: 2 int / 4 single / 8 double (1)
 ; MS-BASIC's second math-pack operand, where a disk ROM hands one to the math entries
-; (basic/mathpub.asm). Our float scratch (FP_OPMODE, WSRC ...) shares these bytes:
+; (basic/mathpub.asm). The float operations use it the same way:
 ; they are read on entry, before any of it runs.
-MSARG           equ     $F847   ; published ARG (8)
+; (ARG, cbios/src/systemvars.asm: a double, and one byte behind it for its guard digit.)
 ; The formatter's output lives in the published FBUFFR, one byte in: the VG-8020 keeps a
 ; 00 at FBUFFR+0 and the text from FBUFFR+1, so FOUTBUF = FBUFFR+1 puts a formatted
 ; float's digits exactly where the reference's are.
 ; Still different, each a write rather than this equate: zerobas appends PRINT's trailing
 ; space even for STR$ (the reference's STR$ does not); it formats INTEGERS here too
 ; (NUMBUF = FOUTBUF); FBUFFR+0 is not written.
-; The math aliases on FOUTBUF (SQRT_R, HORNER_CNT, HORNER_PTR) move with it -- the
-; reference also uses FBUFFR as scratch during SIN. (docs/spec-basic-addr29.md)
+; The math functions' scratch (MATH_T, MATH_A, MATH_X) is on it too, as the reference
+; also uses FBUFFR as scratch during SIN. (docs/spec-basic-addr29.md)
 ; Evidence: evidence/fbuffr_probe.py, evidence/fbuffr_run.out.
 ; PLAY X (docs/spec-basic-audio-play.md §7.12): the MML tenant's SP at the voice-parse
 ; call, so an error exit from any X nesting depth drops the saved source cursors in one
@@ -2634,17 +2634,15 @@ TKEXPSIGN       equ     $F848   ; 1 = the exponent being parsed is negative (1)
 TKPC            equ     $F802   ; target precision digit count: 6 / 14 (1)
 TKDEXP          equ     $F849   ; signed dec_exp, pre-/post-round (2)
 TKLEAD          equ     $F803   ; computed lead byte (sign+excess-64 exponent) (1)
-; flt_out formatter scratch; transient, dead between PRINT items. flt_fmt widens FAC into
-; ARGA with widen_fac_to and formats from that FPNUM record, so of the cells below only
-; FOSIGCOUNT is still written.
+; flt_out formatter scratch; transient, dead between PRINT items. flt_fmt unpacks FAC's
+; digits into FO_DIG.
 ; flt_out never runs concurrently with tk_float, because neither can reach the other
 ; (do not assume tokenising finishes before statements run: `VAL` calls tk_float at
 ; statement time, from inside an expression a PRINT may be formatting):
 ;   * tk_float calls only its own tkf_* helpers plus the sub-local `upcase` /
 ;     `cmp16_bits` clones. It never reaches the evaluator or PRINT, so no flt_out
 ;     can start inside a scan.
-;   * flt_out/flt_fmt calls only flo_* plus widen_fac_to/zero_fill,
-;     cmp16_bits and print_string. It never reaches VAL, so no scan can start
+;   * flt_out/flt_fmt calls only flo_* and print_string. It never reaches VAL, so no scan can start
 ;     inside a format.
 ; So every use is a completed call, and the cells are dead across the boundary in both
 ; directions. str_fn_str calling flt_fmt directly is still strictly sequential: VAL
@@ -2666,67 +2664,38 @@ FOSIGCOUNT      equ     $F804   ; significant digit count = s, trailing zeros
 ; tkf_go_int / tkf_single / tkf_double tails.
 TKSRCSAVE       equ     $F84B   ; (2)
 
-; --- Math float pack, slice F2 RAM ----------------------
-; docs/mathpack.md. F2's BCD arithmetic core works over UNPACKED digit
-; arrays (one decimal digit value 0-9 per byte, not the packed-BCD FAC/TKDIG convention),
-; deliberately separate scratch from TKDIG/FOUTBUF (tokeniser/formatter).
-;
-; FPNUM record layout (18 bytes), shared by ARGA/ARGB: a sign-magnitude double float held
-; as [sign:1][dexp:2 signed][dig:15] where dig[0..13] are the 14 significant BCD digit
-; VALUES (0-9, MSD first) and dig[14] is a guard digit used mid-computation for half-up
-; rounding (spec §10.2). Unpacked so add/sub/mul/div are ordinary byte arithmetic (no
-; nibble packing), with Z80 LDIR/LDDR doing the alignment/normalisation shifts.
-FPNUM_SIGN      equ     0       ; field offset: 0/$80 (1)
-FPNUM_DEXP      equ     1       ; field offset: signed dec_exp (2)
-FPNUM_DIG       equ     3       ; field offset: digit array, 14 sig + 1 guard (15)
-FPNUM_SIZE      equ     18
-
-; ARGA doubles as the WORKING/RESULT record: fp_add/fp_sub/fp_mul/fp_div all produce
-; their answer back into ARGA in place (its operand digits are dead once the op's
-; algorithm has consumed them), so no separate result record is needed.
-; round_and_finalize (float-arith.asm) always reads/writes ARGA.
-ARGA            equ     $F806   ; operand A / working result, FPNUM record (18)
-ARGB            equ     $F818   ; operand B, FPNUM record (18)
-MULPROD         equ     $F82A   ; fp_mul: the end of its scratch, MP_T .. MP_ACC (28)
-; mul_digits (basic/float-arith.asm) lays its scratch over both operands' digits and MULPROD:
-MP_T            equ     ARGA+FPNUM_DIG ; the left operand times 1, 2, 4 and 8, packed (4 x 8)
-MP_E            equ     MP_T+32 ; the right operand's 14 digits, one a byte (14)
-MP_ACC          equ     MP_E+14 ; the 28-digit product, packed, MSD first (14, and one for the shift)
+; --- The float operations' scratch --------------------------------------------
+; docs/mathpack.md. The operands are DAC and ARG, packed doubles with a guard digit behind
+; each (basic/dacmath.asm).
+; HOLD8 (cbios/src/systemvars.asm): fp_mul's multiples (32) and product (15), fp_div's quotient
+; digits (16), combine_pow's compare (8).
+MP_T            equ     HOLD8   ; fp_mul: DAC's digits times 1, 2, 4 and 8, packed (4 x 8)
+MP_ACC          equ     MP_T+32 ; fp_mul: the 28-digit product, packed, MSD first (14, and one for the shift)
+FO_DIG          equ     HOLD8   ; flt_fmt: the digits, one a byte (14)
 DIVPAD          equ     $F83E   ; fp_div: the divisor, packed BCD at nibbles 1..14 (8)
                                 ; (the old 15-byte block keeps its overlay guests, below)
 DIVREM          equ     $F7DE   ; fp_div: the running remainder, packed BCD (8)
                                 ; (the old 15-byte block also hosts FPD_*)
 FPD_PB          equ     DIVREM+8 ; fp_div: address of the packed divisor's last nonzero byte (2)
 FPD_SH          equ     DIVREM+10 ; fp_div: low byte of the remainder's last byte that can be nonzero (1)
-FPD_SLOT        equ     DIVREM+11 ; fp_div: low byte of the next quotient digit's ARGA slot (1)
-CVT             equ     ARGB   ; fac_to_int_strict/addr + flt_to_int16 (float.asm)
-                                ; ARGB is dead at every domain_convert_core
-                                ; shared unpack scratch, FPNUM-shaped (18)
+FPD_SLOT        equ     DIVREM+11 ; fp_div: low byte of the next quotient digit's place (1)
 LHS_FACTYP      equ     $F7F5   ; ev_e/ev_t binary-op sites: the LHS operand's FACTYP,
                                 ; popped off the machine-stack frame into RAM so the
                                 ; widening loaders can address it (1)
 LHS_FAC         equ     $F7ED   ; ...and the LHS operand's raw FAC bytes (8)
 ; Small general scratch cells, grouped so each use is documented once (float-arith.asm
 ; headers name which routine owns which cell).
-FP_SHIFTAMT     equ     $F831   ; dig15_shr/dig15_shl: shift-amount parameter (1)
 FP_LHSVAL       equ     $F84F   ; combine_*: the LHS operand's plain int16 value,
                                 ; stashed off the machine stack (2)
-FP_TMP_B        equ     $F851   ; combine_*: the RHS operand's plain int16 value,
-                                ; stashed so it survives a widen_* call (2)
+FP_OPMODE       equ     $F851   ; combine_add/combine_sub shared body: 0=add,
+                                ; 1=sub (1)
 FP_RSIGN        equ     $F853   ; signed_div_de_bc/signed_mod_de_bc: result sign (1)
 KEYARG          equ     $F856   ; main -> keystr_tenant op/slot (0 =
                                 ; defaults, 1..10 = store, 255 = LIST) (1)
-WIDIG           equ     $F832   ; widen_int_to: binary->BCD digit scratch, up to
-                                ; 5 decimal digits (32768 max magnitude) (5)
 MULCAND         equ     $F82A   ; mul16x16_32: multiplicand operand (2)
 MULTPLR         equ     $F82C   ; mul16x16_32: multiplier operand, shifted in place (2)
 MUL32           equ     $F82E   ; mul16x16_32: 32-bit unsigned product, LE
                                 ; (low16 then high16) (4)
-WSRC            equ     $F84D   ; widen_fac_to/widen_lhsframe_to (shared unpack
-                                ; body): address of the source's lead+mantissa
-                                ; bytes, FAC or LHS_FAC (2)
-FP_OPMODE       equ     $F84C   ; combine_add/combine_sub shared body: 0=add,
-                                ; 1=sub (1)
 CVT_MODE        equ     $F7FE   ; domain_convert_core: 0 = the strict signed domain,
                                 ; 1=address domain; aliases tk_float's TKNZPOS
                                 ; (tk_float calls nothing) (1)
@@ -2774,7 +2743,7 @@ SUB_INT_DELTA   equ     $FD0D   ; self-test tenant result: JIFFY ticks observed 
                                 ; $FCC9-$FFFE
 ; --- Math pack slice 2e RND_SEED (docs/spec-basic- -------
 ; mathpack-slice2.md §15.3. The RND generator's persistent 14-digit LCG state, packed BCD (2 digits/byte,
-; MSD-first, the nibble convention of arga_pack_fac's FAC-mantissa packing), 7 bytes. It must survive
+; MSD-first, as a double's digits), 7 bytes. It must survive
 ; arbitrary statements between calls, so it cannot reuse transient math scratch. It is the published RNDX+1
 ; (below). Reset to packed(S0) by clear_vars (basic/vars.asm): NEW / CLEAR / RUN and cold boot.
 ; Evidence: evidence/rndx_probe.py.
@@ -2823,76 +2792,22 @@ DEFTBL_STR      equ     3       ; an unsuffixed name of this letter is a string
 ; --- Math pack slice 1a RAM ------------------------------
 ; docs/spec-basic-math-pack.md §9.2.
 MC_TYPE         equ     $F803   ; evmc_sub1 (expr.asm): the operand's FACTYP (4/8), stashed across fp_sub's
-                                ; forced-double round_and_finalize so INT's post-truncate -1 adjustment (negative
+                                ; forced double so INT's post-truncate -1 adjustment (negative
                                 ; operand, spec §9.2) can re-round the exact result back to single when the original
                                 ; argument was single. DAC tail, over TKLEAD (1)
-; --- Math pack slice 1b RAM ------------------------------
-; docs/spec-basic-math-pack.md §10.4. fp_sqrt (sub/sub.asm, a sub-ROM page-1 tenant; this RAM stays
-; resident, mapped from either page) needs two persistent FPNUM-shaped operands across its Heron loop: the
-; iterate (y) and the efficiency-normalized argument (x') must survive many fp_add/fp_div calls that clobber
-; ARGA/ARGB. Both are kept canonical (guard digit dig[14] always 0), because fp_add's dig15_shr/
-; dig15_add_inplace read the full 15-byte digit array including the guard, so a leftover guard digit would
-; corrupt the next alignment/round.
-; The math tenants' 39 B of scratch lives at the head of the DEF FN shadow slots and is saved on the Z80
-; stack around every math tenant (sub/mathwrap.asm): live FN formals or PRINT USING renders come back
-; untouched. NOT-A-CELL: the host's base and size.
-MW_HOST         equ     FN_PAREA        ; NOT-A-CELL: $F756, the saved host
-MW_N            equ     39              ; NOT-A-CELL: SQRT_X 18 + SQRT_Y 18 + K / ITER / POW10
-SQRT_X          equ     MW_HOST   ; the efficiency-normalized argument x' (constant across the whole
-                                ; iterate loop), FPNUM record (18)
-SQRT_Y          equ     MW_HOST + 18   ; the current iterate y (updated once per loop pass, canonical per the note
-                                ; above), FPNUM record (18). Reused after the loop as the final Newton
-                                ; correction's canonical-y scratch.
-SQRT_K          equ     MW_HOST + 36   ; signed net count of the x'/y <-> x/y rescale under 100^k: +1 per /100
-                                ; step, -1 per *100 step applied to reach x' in [1,100); the result is rescaled
-                                ; by 10^SQRT_K at the end (dexp += SQRT_K -- exact, since the FPNUM digit array
-                                ; is magnitude-independent) (1)
-SQRT_ITER       equ     MW_HOST + 37   ; Heron loop iteration counter, 1-based (the stop rule suppresses its
-                                ; check on iteration 1) (1); reused after the loop as the final decision
-                                ; loop's pass counter.
-SQRT_R          equ     FOUTBUF ; final-correction high-precision residual scratch, FPNUM record
-                                ; (18). Aliases FOUTBUF (flt_out's PRINT-formatter scratch, 24 B): flt_out only runs
-                                ; after a PRINT argument's expression has fully evaluated, so FOUTBUF is dead for
-                                ; fp_sqrt's whole duration (a nested STR$(SQR(x)) finishes SQR first).
-SQRT_POW10      equ     MW_HOST + 38   ; final decision loop: 1 = SQRT_Y is exactly a power of 10 (its
-                                ; "step down" needs the next decade's finer ulp, see fsqn_down_check), 0
-                                ; otherwise. The last byte of the math host block (1)
-; --- Math pack slice 2a RAM ------------------------------
-; docs/mathpack.md §2. fp_atan (sub/fp_atan.asm) claims no RAM of its own: it reuses the SQR
-; scratch cells as generic math scratch (SQR and ATN never run concurrently). Pure aliases, renamed for
-; the generic role.
-MATH_SIGN       equ     SQRT_K  ; fp_atan's saved input sign s (0/$80; atan is odd, applied to the final
-                                ; magnitude); alias of SQR's rescale counter (1)
-MATH_RECIP      equ     SQRT_ITER   ; fp_atan's reduction-1 flag (1 = "a:=1/a" was applied, so the
-                                ; reconstruction needs PI_2-r); alias of SQR's iteration counter (1)
-MATH_BREAK      equ     SQRT_POW10  ; fp_atan's reduction-2 flag (1 = the a>BREAK substitution was applied,
-                                ; so the reconstruction needs r+PI_6); alias of SQR's power-of-10 flag (1)
-MATH_A          equ     SQRT_Y  ; fp_atan's persistent reduced argument "a", set by the sign-fold/reduction
-                                ; steps and held canonical through the fp_poly_horner call (which never touches
-                                ; it); consumed by the core "r := a*P" product (1)
-MATH_T          equ     SQRT_X  ; fp_atan's reduction-stage scratch (the reduction-2 numerator/denominator
-                                ; algebra), retired before the core stage, then reused as HORNER_G (1)
-HORNER_G        equ     SQRT_X  ; fp_poly_horner's "g" input cell (an alias of MATH_T, free by the time
-                                ; fp_atan computes g:=a*a and calls the Horner evaluator) (1)
-MATH_R          equ     SQRT_R  ; fp_atan's own "r" (post-core, pre-reconstruction result) scratch; an alias
-                                ; of SQRT_R, dead for the same reason. Reused as fp_poly_horner's accumulator
-                                ; (HORNER_ACC) during the core stage, then re-populated with r after the
-                                ; Horner call returns (1)
-HORNER_ACC      equ     SQRT_R  ; fp_poly_horner's running Horner accumulator (an alias of MATH_R) (1)
-HORNER_CNT      equ     FOUTBUF+18  ; fp_poly_horner's remaining-term loop counter, 1 byte (B is clobbered by
-                                ; the fp_mul/fp_add calls in the loop). SQRT_R/MATH_R/HORNER_ACC claim only the
-                                ; first 18 bytes of FOUTBUF's 24-byte region (one FPNUM); this is one of the 6
-                                ; dead trailing bytes (1)
-HORNER_PTR      equ     FOUTBUF+19  ; fp_poly_horner's advancing coeff-table read pointer
-                                ; (ends at FOUTBUF+20, inside the same region; HL is clobbered by the same calls) (2)
-; --- Math pack slice 2b RAM (docs/spec-basic-mathpack- --
-; slice2.md §12.6. fp_exp/fp_log's n8/e' (16-bit signed int) and m/j (1 byte) scratch: two more aliases over
-; the SQR cells (SQR/ATN/EXP/LOG never run concurrently).
-MATH_N          equ     SQRT_K  ; fp_exp's n8/n or fp_log's e' (whole routine) -- signed int16,
-                                ; 2 bytes spanning SQRT_K+SQRT_ITER ($F192-$F193), i.e. fp_atan's
-                                ; MATH_SIGN+MATH_RECIP taken together as one word (2)
-MATH_J          equ     SQRT_POW10  ; fp_exp's m (0..7) or fp_log's j (0..8), 1 byte; alias of fp_atan's
-                                ; MATH_BREAK ($F194) (1)
+; --- The math functions' scratch (docs/mathpack.md §2) -----------------------------
+; SQR ATN EXP LOG ^ SIN COS TAN never run at the same time, and nothing evaluates or formats while one
+; does, so three doubles share the formatter's output buffer. The small cells are the spare bytes behind
+; fp_div's remainder.
+MATH_T          equ     FOUTBUF         ; a passing double; the polynomial's variable (fp_poly_horner) (8)
+MATH_A          equ     FOUTBUF+8       ; the reduced argument (8)
+MATH_X          equ     FOUTBUF+16      ; TAN's other half; ^'s y while LOG runs (8)
+MATH_N          equ     DIVREM+12       ; EXP's n, LOG's decimal exponent, ^'s exponent (int16); the sign of
+                                        ; SIN's, TAN's and ATN's argument (2)
+MATH_J          equ     DIVREM+14       ; EXP's and LOG's table index, SIN's quadrant, ^'s mode, ATN's
+                                        ; reductions (1)
+SQR_R           equ     DIVREM          ; fp_sqrt: the remainder, 17 digits packed (9)
+SQR_Q           equ     DIVPAD          ; fp_sqrt: the root's digits and the 5 behind them (9)
 ; Sub-ROM dispatch ABI. The three FRAME ops ride in the DEF FN tenant (sub/deffn.asm, page 0), dispatched
 ; on L: they touch nothing but page-3 RAM. They are op codes a tenant reads, so every build needs them.
 FNF_SAVE        equ $F0     ; L: allocate a pool frame, copy the FN_BASE prefix into it
@@ -3126,8 +3041,8 @@ MSGESC_SUB      equ     6       ; body = this byte alone -> the sub-ROM tenant
     IF KEYARG + 1 > RNDX
                 db      S11_KEYARG_OVERRAN_INTO_RNDX
     ENDIF
-    IF TKVALEND + 2 > ARGA
-                db      S11_TOKENISER_CELLS_OVERRAN_INTO_ARGA
+    IF TKVALEND + 2 > HOLD8
+                db      S11_TOKENISER_CELLS_OVERRAN_INTO_HOLD8
     ENDIF
     IF GFX_DDY + 2 > SW_ADDR
                 db      S11_DRAW_DELTA_OVERRAN_INTO_SWAPS_CELLS
@@ -3136,7 +3051,7 @@ MSGESC_SUB      equ     6       ; body = this byte alone -> the sub-ROM tenant
 ; --- D-WSZERO S12: the overlay-fit guards --------------------------------------
 ; Transient cells overlay four hosts whose own users provably never run while they are live: BUF (the graphics
 ; draw-phase cells DRAW never touches, + RENUM), the DEF FN shadow slots (statement-only cells with no
-; expression evaluation in their live range), MULPROD+DIVPAD (the scratch of leaf routines that never nest),
+; expression evaluation in their live range), the float operations' scratch (leaf routines that never nest),
 ; and FBUFFR's idle bytes. Each guard pins a layout fact one of those proofs relies on.
 ; Evidence: evidence/s12_plan.md.
     IF GFX_POVF < LINEBUF
@@ -3157,30 +3072,15 @@ MSGESC_SUB      equ     6       ; body = this byte alone -> the sub-ROM tenant
     IF GFX_DTMP < $F7A9
                 db      S12_FN_SLOT_GUESTS_INSIDE_DISKROM_BDOS_CONSOLE_SCRATCH
     ENDIF
-    IF TKDIG < MULPROD
-                db      S12_LEAF_GUESTS_BELOW_MULPROD
-    ENDIF
-    IF TKSRCSAVE + 2 > DIVPAD + 15
-                db      S12_TK_CELLS_OVERRAN_INTO_WSRC
-    ENDIF
-    IF GFX_VBUF + 32 > DIVPAD + 15
-                db      S12_SPRITE_STAGING_OVERRAN_INTO_WSRC
-    ENDIF
-    IF FP_OPMODE + 1 > DIVPAD + 15
-                db      S12_OPMODE_OVERRAN_INTO_WSRC
-    ENDIF
     IF (high TKDIG) != (high (TKDIG + 23))
                 db      S12_TKDIG_CROSSES_A_PAGE__DETOK_CP_LOW_TKDIG
     ENDIF
 ; co-live pairs (one routine holds both): they may NOT share a byte
-    IF FP_SHIFTAMT + 1 > DIVPAD
-                db      S12_SHIFTAMT_INSIDE_FP_DIVS_DIVPAD
+    IF SQR_Q + 9 > ARG || ARG + 9 > FP_OPMODE - 1
+                db      THE_FLOAT_SCRATCH_OVERLAPS_ARG_OR_THE_OPERATION
     ENDIF
-    IF WIDIG + 5 > PLF_RA
-                db      S12_WIDIG_ON_PLF__CADDSUB_HOLDS_FP_OPMODE_ACROSS_BOTH
-    ENDIF
-    IF FP_OPMODE < PLF_RA2 + 2
-                db      S12_FP_OPMODE_ON_PLF
+    IF MATH_X + 8 > FOUTBUF + 24 || MATH_N < FPD_SLOT + 1 || MATH_J + 1 > LHS_FAC
+                db      THE_MATH_SCRATCH_OUTSIDE_ITS_HOSTS
     ENDIF
     IF DIVREM < FOUTBUF + 24
                 db      S12_DIVREM_INSIDE_FOUTBUF
@@ -3202,9 +3102,6 @@ MSGESC_SUB      equ     6       ; body = this byte alone -> the sub-ROM tenant
     ENDIF
 
 ; --- D-WSZERO S14a (2026-10-16): the overlay-fit guards ------------------------
-    IF CVT != ARGB || FPNUM_SIZE != 18
-                db      S14A_CVT_MUST_BE_EXACTLY_ARGB
-    ENDIF
     IF MC_TYPE + 1 > TKVALEND
                 db      S14A_DAC_TAIL_GUESTS_OVERRAN_INTO_TKVALEND
     ENDIF
@@ -3240,10 +3137,6 @@ MSGESC_SUB      equ     6       ; body = this byte alone -> the sub-ROM tenant
                 db      S14D_BUFTX_GUEST_OVERRAN
     ENDIF
 
-; --- D-WSZERO S14e (2026-10-16): the math host guard ------------------------------
-    IF SQRT_POW10 + 1 != MW_HOST + MW_N || MW_HOST + MW_N > FN_PAREA_END
-                db      S14E_MATH_BLOCK_OUTSIDE_ITS_SAVED_HOST
-    ENDIF
 
 ; --- D-WSZERO S14g-a (2026-10-16): the CIRCLE / LINE cells inside BUFTX ----------
     IF GFX_ENEG + 1 > BUFTX + 57 || GFX_MODE < BUFTX + 10

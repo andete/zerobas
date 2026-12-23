@@ -225,11 +225,11 @@ pu_do_number:
                 jr      nz,pu_num_flt
                 ; an integer with a `##.##` or `#,###` format still needs the
                 ; renderer (` 5.00`, not ` 5`). Its value is in DE, which CALSLT
-                ; destroys, so widen and pack it into FAC first.
+                ; destroys, so make it a double in FAC first.
                 ld      a,(PU_FLAGS)
                 and     $C0                 ; bit6 `.` or bit7 `,` -- either one
                 jr      z,pu_num_int        ; needs the renderer
-                call    widen_and_finalize  ; widen DE and round into FAC
+                call    fac_to_dbl
 pu_num_flt:
                 call    sc_inl1             ; tenant call + absent raise
                 db      low (SUBROM_ENTRY_BASE_P1 + 3*SUBROM_IDX_PUNUM)

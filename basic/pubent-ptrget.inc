@@ -91,20 +91,12 @@ vsf_float_coerce:
 vfc_typed:
                 ld      a,b
                 cp      4
-                jr      z,vfc_single
-                ; A double already in FAC is packed and rounded (every producer
-                ; ends in round_and_finalize or copies stored bytes), so
-                ; re-widening and re-packing would be a no-op.
+                jp      z,vfc_single
                 ld      a,(FACTYP)
                 cp      8
-                ret     z
-                jp      widen_and_finalize  ; tail: widen into a 14-digit ARGA, then
-                                            ; round_and_finalize: no-op round + pack
-                                            ; as double + FACTYP=8 + DE
-vfc_single:
-                call    arga_widen
-                jp      round_single_and_pack ; tail: 6-digit half-up round + pack as
-                                              ; single + FACTYP=4 + DE
+                ret     z                   ; a double already
+                jp      fac_to_dbl
+vfc_single      equ     fac_to_sng
 vfc_exp0:
                 ld      a,b
                 ld      (FACTYP),a
@@ -126,19 +118,7 @@ vfc_round6:                                 ; double -> single
                 ret     c                   ; below a half: cut
                 ld      hl,FAC+3
                 ld      b,3
-                scf
-vfc_rlp:        ld      a,(hl)
-                adc     a,0
-                daa
-                ld      (hl),a
-                dec     hl
-                djnz    vfc_rlp
-                ret     nc
-                ld      a,$10               ; 99 99 99 rounded up: .1 one decade up
-                ld      (FAC+1),a           ; (not measured; the carry taken as a
-                ld      hl,FAC              ; rounding carry is everywhere else),
-                inc     (hl)                ; the sign kept
-                ret
+                jp      bcd_up              ; a carry out goes one decade up, the sign kept
 
 ; cmul_zero: combine_mul's float arm (basic/float-arith.asm), first the zero products; here where there is room.
 ; In: pop_lhs_and_probe's state (the lhs in LHS_FACTYP / LHS_FAC or FP_LHSVAL, the rhs in FACTYP / FAC or DE).
@@ -184,18 +164,16 @@ cmz_zero:
                 ldir                        ; FAC := the lhs's own bytes
                 jr      cmz_pack            ; A = its type
 cmz_lint:
-                ld      hl,ARGA
-                call    widen_lhs_operand
-                jr      cmz_single
+                ld      de,(FP_LHSVAL)
+                jr      cmz_int
 cmz_right:
                 ld      a,(FACTYP)
                 cp      2
                 jr      nz,cmz_pack         ; a float rhs is in FAC already
-                ld      hl,ARGA
-                call    widen_rhs_operand   ; DE = the rhs integer
-cmz_single:
-                call    arga_pack_single    ; FAC := the integer as a single
-                ld      a,4
+cmz_int:                                    ; DE = the integer
+                ld      hl,FAC
+                call    dbl_int
+                jr      cmz_lead
 cmz_pack:
                 cp      8
                 jr      z,cmz_lead

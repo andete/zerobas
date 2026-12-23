@@ -12,16 +12,16 @@
 ; fp_pow -- the `^` (power operator) primitive. Current design: docs/mathpack.md
 ; §5; the bare § numbers below are docs/archive/spec-basic-mathpack-slice2.md's
 ; (§13.5). combine_pow (basic/float-arith.asm) picks one of two paths and hands
-; it in through MATH_N/MATH_J:
+; it in through DE (n) and L (j):
 ;
-;   Int path (MATH_J bit7 clear): y is integer-valued, -32768<=y<=32767.
-;   LSB-first square-and-multiply over |y| (n in MATH_N), built from our own
+;   Int path (j bit 7 clear): y is integer-valued, -32768<=y<=32767.
+;   LSB-first square-and-multiply over |y| (n), built from our own
 ;   fp_mul in the reference's pinned loop shape, black-box confirmed (§13.2).
 ;   Negative y: the forward power is computed first, then reciprocated with
 ;   fp_div. The order is observed: `.1^63`=1E-63 but `10^-63` gives Overflow,
 ;   which reciprocal-first would not.
 ;
-;   Frac path (MATH_J bit7 set): y is fractional, or integer-valued outside
+;   Frac path (j bit 7 set): y is fractional, or integer-valued outside
 ;   int16. EXP(y*LOG(x)) as in math-pack spec §5.1; x>0 is guaranteed by
 ;   combine_pow's x<0 domain check (Illegal function call, main side).
 ;   fp_log and fp_exp are direct in-page calls (sub/sub.asm includes fp_atan,
@@ -41,149 +41,72 @@
 ; (§12.6), is raised here, and every other exit is a plain `ret`. combine_pow reads
 ; only CF (A is not preserved across CALSLT).
 ;
-; RAM (§13.5; only the MATH_*/HORNER_* and SQRT_* aliases of basic/sysvars.inc):
-;   int path: SQRT_X := s (the running square), SQRT_Y := acc stash across
-;   the squaring mul, MATH_N := n (consumed bit by bit, dead once 0), MATH_J
-;   bit0 read once at fpw_done (y negative). fp_mul/fp_div touch none of
-;   these; SQR/ATN/EXP/LOG/POW never run concurrently.
-;
-;   frac path: y (ARGB at entry) must survive the whole `call fp_log`, but
-;   fp_log and fp_exp both clobber SQRT_X, SQRT_Y and FOUTBUF (=SQRT_R=
-;   HORNER_ACC, via their Horner call), so no persistent FPNUM cell is free.
-;   This departs from the §13.5 pseudocode, which copies y to FOUTBUF. y is
-;   stashed on the machine stack instead (18 bytes, 9 word pairs): no new RAM,
-;   and safe because fp_log is stack-balanced. MATH_J is read once at entry
-;   (fp_exp/fp_log clobber it: it aliases their m/j).
-;
-; Canonical operands: fp_mul/fp_div never read an operand's guard digit
-; (index 14; only fp_add/fp_sub alignment does, via dig15_shr/dig15_shl), but
-; every fp_mul in the int loop is still followed by `ld hl,ARGA / call
-; widen_fac_to`. An underflowing fp_mul aborts silently (check_preexp_bounds
-; -> raf_zero_ok): FAC := 0 but ARGA keeps the stale
-; pre-multiply operand. Copying ARGA directly would keep reusing the last
-; nonzero value (`0.5^2000` printed 2.4308653429145E-63 instead of 0), so ARGA
-; is re-derived from FAC, which is always right. The frac path does the same
-; for the one fp_mul between fp_log and fp_exp.
-;
-; Resident-ABI surface: fp_mul, fp_div, widen_fac_to, widen_uint_to,
-; dig15_iszero (plus whatever fp_log/fp_exp already import), a subset of the
-; existing imports; `make subrom-closure-check` re-audits it.
+; MATH_T holds the running square, MATH_A the product so far while a square is made,
+; MATH_X y while LOG runs.
 ; =============================================================================
 
-; --- fp_pow: ARGA=x (widened, x!=0, x>0 if MATH_J bit7 set), ARGB=y (widened, ---
-; y!=0), MATH_N/MATH_J as combine_pow set them -> FAC (double). Both guarantees
-; come from combine_pow's classification. Every exit is a plain `ret`.
+; --- fp_pow: DAC = x (a double, not 0; > 0 if j bit 7 is set), ARG = y (a double, not
+; 0), DE = n, L = j -> DAC := x^y. Clobbers A, B, C, D, E, H, L, ARG.
 ; Evidence: tools/sim_math_chain.py.
 fp_pow:
-                ld      (MATH_N),de         ; n and j arrive in DE / L
-                ld      a,l                 ; combine_pow cannot store them:
-                ld      (MATH_J),a          ; the cells are math_wrap's saved host
-                bit     7,a
-                jr      nz,fp_pow_frac
-
-; --- int path: LSB-first square-and-multiply (§13.1 rule 3) ---
-; After each fp_mul, ARGA is re-derived from FAC: an underflow abort zeroes FAC
-; but leaves ARGA stale (see the header).
-                call    cpy_arga_x    ; s := x
-                call    one_to_arga         ; acc := 1.0 (a real one: 1D62^1 needs acc=1*x)
+                ld      (MATH_N),de
+                ld      a,l
+                ld      (MATH_J),a
+                rla
+                jr      c,fp_pow_frac
+                ; --- LSB-first square-and-multiply (§13.1 rule 3) ---
+                call    dac_to_t            ; s := x
+                call    one_to_dac          ; acc := 1, a real one: 1D62^1 needs 1*x
 fpw_lp:
-                ld      hl,(MATH_N)
-                bit     0,l
-                jr      z,fpw_no_mul
-                call    cpy_x_argb  ; ARGB := s; acc := acc*s
-                call    fp_mul
-                call    widen_to_arga       ; re-derive ARGA from FAC
+                ld      hl,MATH_N+1
+                srl     (hl)
+                dec     hl
+                rr      (hl)
+                jr      nc,fpw_no_mul
+                call    t_to_arg
+                call    fp_mul              ; acc := acc*s
 fpw_no_mul:
                 ld      hl,(MATH_N)
-                srl     h                   ; MATH_N is 16-bit: srl high, rr low
-                rr      l
-                ld      (MATH_N),hl
                 ld      a,h
                 or      l
                 jr      z,fpw_done
-                call    cpy_arga_y  ; stash acc
-                call    cpy_x_arga
-                call    cpy_x_argb  ; ARGA/ARGB := s; s := s*s
-                call    fp_mul
-                call    widen_to_arga
-                call    cpy_to_x
-                call    cpy_y_arga
+                call    dac_to_a
+                call    t_to_dac
+                call    dac_sq
+                call    dac_to_t            ; s := s*s
+                call    a_to_dac
                 jr      fpw_lp
 fpw_done:
                 ld      a,(MATH_J)
-                bit     0,a
-                ; Positive y: FAC already holds acc, since the last fp_mul before any
-                ; exit is the acc-multiply (only n==1 shifts to 0, and its bit0 is set).
-                ; arga_pack_fac is not used: it packs sign|dexp from ARGA even for an
-                ; all-zero mantissa (`0.5^2000` underflow), giving a non-canonical lead
-                ; byte instead of zero.
+                or      a
                 ret     z
-                ld      hl,ARGA+FPNUM_DIG   ; acc underflowed to zero: no reciprocal
-                call    dig15_iszero
-                jr      z,fpw_recip_zero
-                ld      hl,ARGA
-                call    cpy_argb    ; ARGB := p (acc)
-                call    one_to_arga         ; ARGA := 1.0
-                ; Tail jp: fp_div leaves FAC packed, or raises Overflow.
-                jp      fp_div              ; FAC := 1/p, correctly rounded
-fpw_recip_zero:                             ; reciprocal of underflowed 0 = Overflow
-                jr      fpwf_overflow       ; (pinned: .5^-2000)
-
-; --- frac path: EXP(y*LOG(x)) (§13.1 rule 4) ---
-; y (ARGB) is stashed on the machine stack across `call fp_log`; a RAM-cell
-; stash is unsafe because fp_log's Horner call clobbers the only spare FPNUM
-; cell.
+                ld      a,(DAC)             ; y < 0: 1/acc
+                or      a
+                jr      z,fpwf_overflow     ; of an underflowed 0 (.5^-2000)
+                call    dac_to_arg
+                call    one_to_dac
+                jp      fp_div
 fp_pow_frac:
-                ld      hl,ARGB+17
-                ld      b,9
-fpwf_save:
-                ld      e,(hl)
-                dec     hl
-                ld      d,(hl)
-                dec     hl
-                push    de
-                djnz    fpwf_save
-                call    fp_log              ; ARGA/FAC := ln(x)
-                ld      hl,ARGB
-                ld      b,9
-fpwf_restore:
-                pop     de
-                ld      (hl),d
-                inc     hl
-                ld      (hl),e
-                inc     hl
-                djnz    fpwf_restore        ; ARGB := y (restored)
-                ; fpwf_save pushes 9 words, fpwf_restore pops 9
-                ; z80flow: depth 0
-                call    fp_mul              ; FAC/ARGA := ln(x)*y = t
-                ; t must be re-widened from FAC: fp_mul's zero-product path leaves a
-                ; stale dexp in ARGA (ln(1)*123456789=0 leaves dexp 8), which the
-                ; dexp>=4 test below would misread as huge and raise Overflow for `1^y`.
-                call    widen_to_arga       ; canonical t
-                ld      a,(ARGA+FPNUM_DEXP) ; low byte, signed; canonical dexp fits -64..63
-                sub     4
-                jp      p,fpwf_huge         ; dexp>=4 <=> |t|>=1000: evmc_exp's coarse check (§12.6)
-                call    fp_exp              ; FAC := e^t
-                ; A zero e^t is 8 zero bytes for `^`: fp_exp's exponent-0 result
-                ; with e^t's digits (e^t in [1E-65, 1E-64)) is EXP's, measured on
-                ; the keyword only.
-                ld      a,(FAC)
-                or      a
+                ; --- EXP(y*LOG(x)) (§13.1 rule 4) ---
+                ld      hl,ARG
+                ld      de,MATH_X
+                call    cpy8
+                call    fp_log
+                ld      hl,MATH_X
+                call    mul_k               ; t
+                ld      a,(DAC)
+                and     $7F
+                cp      68
+                jr      nc,fpwf_huge        ; |t| >= 1000: evmc_exp's coarse check (§12.6)
+                call    fp_exp
+                ld      a,(DAC)             ; a zero e^t is 8 zero bytes for `^`: fp_exp's
+                or      a                   ; zero with e^t's digits is EXP's alone
                 ret     nz
-                ld      hl,FAC+1
-                ld      b,7
-fpwf_z:
-                ld      (hl),a
-                inc     hl
-                djnz    fpwf_z
-                ret
+                jp      raf_zero_ok
 fpwf_huge:
-                ld      a,(ARGA+FPNUM_SIGN)
-                or      a
-                jr      z,fpwf_overflow
-                xor     a
-                ld      (FAC),a             ; t <= -1000: e^t underflows to 0
-                ret                         ; (no error, as EXP(-huge))
+                ld      a,(DAC)
+                rla
+                jp      c,raf_zero_ok       ; t <= -1000: 0, no error, as EXP(-huge)
 fpwf_overflow:
                 ld      a,6
-                jp        raise_now         ; t >= 1000: e^t overflows
+                jp      raise_now

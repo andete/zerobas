@@ -24,220 +24,103 @@
 ; division deviation (§10.3.1) and the SQR floor (§10.4). A documented bounded
 ; deviation, not a never-worse-than-reference invariant (§12.1).
 ;
-; Home: the sub-ROM page-1 island (sub/sub.asm), dispatched from evmc_log
-; (basic/expr.asm) via subrom_call/SUBROM_ENTRY_BASE_P1+SUBROM_IDX_LOG.
-; Reuses fp_sqrt.asm's record copy (fat_copy18 and the cpy_* entries),
-; fp_atan.asm's fp_poly_horner and fp_exp.asm's fexp_tbl18addr directly (same
-; assembly unit: sub/sub.asm includes fp_atan.asm then fp_exp.asm before this
-; file). Uses the same resident-ABI subset as fp_sqrt/fp_atan/fp_exp (§12.8).
-;
-; Total over the domain x>0 that evmc_log's sign-or-zero check guarantees
-; (§12.6): every path ends in a plain `ret`. Compute-only: leaves FAC correct,
-; never touches FACTYP/DE (evmc_log's job).
+; Home: the sub-ROM's page 1 (sub/sub.asm), reached from evmc_log (basic/expr.asm)
+; through SUBROM_IDX_LOG, and from fp_pow. Total over x > 0, which its callers see to.
 ;
 ; Algorithm (§12.5):
-;   1. Split: e' := dexp-1 -> MATH_N. MATH_A := x with dexp forced to 1, so
-;      its digit array reads as a mantissa m in [1,10).
-;   2. j-scan: j := #{k in 1..8 : m > LOG_BP[k]}, an ascending fp_cmp loop
-;      with early exit on the first not-greater (A==4 <=> greater, the
-;      fp_atan `cp 4` idiom). The loop counter/pointer live in HORNER_CNT/
-;      HORNER_PTR. j==8 (m above every breakpoint) folds: m's dexp := 0
-;      (m/10, exact, only the dexp field changes), e' += 1, j := 0. Final j
-;      is stored in MATH_J.
-;   3. s := (m - K-hat[j]) / (m + K-hat[j]) -> MATH_A (m retired). K-hat[j]
-;      = POW8_TBL[j] (0-based; POW8_TBL[0] is exactly 1.0, so j==0 needs no
-;      special case).
-;   4. g := s*s -> HORNER_G; Q := fp_poly_horner(g, LOG_COEF); r := s*Q
-;      (s re-read from MATH_A, replaced there by r).
-;   5. Reconstruct in ascending magnitude:
-;        e'==-1  -> FAC := r + NEGLNK_TBL[j] (one scale-matched add), ret.
-;        else: if e'<>0: e'fp := widen(|e'|)+sign -> MATH_T;
-;              r += e'fp*LN10_C2. If j<>0: r += LNK_TBL[j-1]. If e'<>0:
-;              r += e'fp*LN10_C1 (last, so the largest addend rounds at the
-;              true result scale). FAC := r, ret.
-;      LOG(1): j=0, num=m-1=0 -> s=0 -> r=0, and e'=0, j=0 skip every add, so
-;      FAC stays the exact 0 that step 4's fp_mul left.
-;
-; RAM (§12.6; no new claims beyond the MATH_*/HORNER_* aliases in
-; basic/sysvars.inc): MATH_A (=SQRT_Y) holds m (steps 1-2), then s (step 3),
-; then r (step 4 on, updated in place by each reconstruction add). MATH_T/
-; HORNER_G (=SQRT_X) is free until step 4's g; once the Horner call is past
-; and Q has been copied out, step 5 reuses it for e'fp. MATH_R/HORNER_ACC
-; (=SQRT_R) is fp_poly_horner's accumulator during step 4; this file never
-; uses it. HORNER_CNT/HORNER_PTR serve the j-scan and are dead before the
-; Horner call. MATH_N (2B) holds e' and MATH_J (1B) holds the post-fold j for
-; the whole routine.
-;
-; Operands: as in fp_exp.asm/fp_atan.asm, every fp_add/fp_sub/fp_mul/fp_div
-; operand is a raw copy of an already-canonical record or a fresh widen_fac_to
-; of the previous op's FAC result, never raw post-op ARGA guard bytes.
-;
-; Resident-ABI surface: fp_add/fp_sub/fp_mul/fp_div/fp_cmp/dig15_iszero/
-; arga_pack_fac/widen_fac_to/widen_uint_to (sub/basic-resident-abi.inc) + RAM
-; (ARGA/ARGB/FAC/MATH_*/HORNER_*). Clobbers A, B, C, D, E, H, L.
+;   1. e' := x's exponent - 1 (MATH_N); m := x's digits in [1,10) (MATH_A).
+;   2. j := how many of LOG_BP[1..8] m is above (MATH_J). j = 8 folds: m := m/10,
+;      e' += 1, j := 0.
+;   3. s := (m - K-hat[j]) / (m + K-hat[j]) (MATH_A); K-hat[0] is 1.
+;   4. r := s * Q(s*s), Q = LOG_COEF.
+;   5. e' = -1: r + NEGLNK_TBL[j]. Else, smallest first: r += e'*LN10_C2,
+;      r += LNK_TBL[j-1] (j <> 0), r += e'*LN10_C1. LOG(1) is an exact 0.
 ; =============================================================================
 
-; --- fp_log ---
-; In: ARGA = x, an already-widened FPNUM (dig[14]=0), x>0. Out: FAC (double).
+; --- fp_log: DAC (a double, x > 0) := LOG(x) ------------------------------------
+; Clobbers A, B, C, D, E, H, L, ARG. DE and FACTYP are evmc_dispatch's.
 fp_log:
-                ; --- step 1: split -----------------------------
-                ld      hl,(ARGA+FPNUM_DEXP)
-                dec     hl                  ; e' := dexp-1
-                ld      (MATH_N),hl
-                call    cpy_arga_y  ; MATH_A := x (whole record)
-                ld      hl,1
-                ld      (MATH_A+FPNUM_DEXP),hl  ; dexp := 1: digits now read as m in [1,10)
-
-                ; --- step 2: j-scan (A==4 <=> greater) ---
+                ld      hl,DAC
+                ld      a,(hl)
+                ld      (hl),65
+                sub     65
+                ld      (MATH_N),a
                 xor     a
-                ld      (HORNER_CNT),a      ; j := 0 (scan count)
+                ld      (MATH_J),a
+flog_jscan:
+                ld      a,(MATH_J)
+                cp      8
+                jr      z,flog_fold
                 ld      hl,LOG_BP
-                ld      (HORNER_PTR),hl     ; -> LOG_BP[1]
-flog_jscan_loop:
-                ld      a,(HORNER_CNT)
-                cp      8
-                jr      z,flog_jscan_done   ; all 8 passed: j=8, fold
-                call    cpy_y_arga  ; ARGA := m
-                ld      hl,(HORNER_PTR)
-                call    cpy_argb    ; ARGB := LOG_BP[current]
-                call    fp_cmp              ; A = cmp(m, LOG_BP[current])
+                call    tbl_arg
+                call    fp_cmp              ; DAC is kept
                 cp      4
-                jr      nz,flog_jscan_done  ; m<=bp: stop, j stands
-                ld      hl,(HORNER_PTR)
-                ld      de,18
-                add     hl,de
-                ld      (HORNER_PTR),hl     ; advance to the next breakpoint
-                ld      a,(HORNER_CNT)
-                inc     a
-                ld      (HORNER_CNT),a
-                jr      flog_jscan_loop
-flog_jscan_done:
-                ld      a,(HORNER_CNT)
-                cp      8
-                jr      nz,flog_no_fold
-                ; fold: m/10 (dexp := 0), e' += 1, j := 0
+                jr      nz,flog_have_j
+                ld      hl,MATH_J
+                inc     (hl)
+                jr      flog_jscan
+flog_fold:
+                ld      hl,DAC
+                dec     (hl)
+                ld      hl,MATH_N
+                inc     (hl)
                 xor     a
-                ld      (MATH_A+FPNUM_DEXP),a
-                ld      (MATH_A+FPNUM_DEXP+1),a
-                ld      hl,(MATH_N)
-                inc     hl
-                ld      (MATH_N),hl
-                xor     a
-                ld      (HORNER_CNT),a
-flog_no_fold:
-                ld      a,(HORNER_CNT)
-                ld      (MATH_J),a          ; final j
-
-                ; --- step 3: s := (m-Khat[j])/(m+Khat[j]) -> MATH_A (m retired) ---
-                call    cpy_y_arga  ; ARGA := m (A = j kept)
-                ld      hl,POW8_TBL
-                call    flog_jarg_a         ; ARGB := Khat[j]
-                call    fp_sub              ; FAC/ARGA := m-Khat[j] = num
-                call    widen_to_arga
-                call    cpy_to_x    ; MATH_T := num
-                call    cpy_y_arga  ; ARGA := m
-                ld      hl,POW8_TBL
-                call    flog_jarg           ; ARGB := Khat[j]
-                call    fp_add              ; FAC/ARGA := m+Khat[j] = den
-                call    widen_to_arga
-                call    cpy_argb    ; ARGB := den
-                call    cpy_x_arga  ; ARGA := num
-                call    fp_div              ; FAC/ARGA := num/den = s
-                call    widen_to_arga
-                call    cpy_to_y    ; MATH_A := s (m retired)
-
-                ; --- step 4: g := s*s -> HORNER_G; Q := horner(g); r := s*Q -> MATH_A ---
-                call    cpy_y_arga  ; ARGA := s
-                call    cpy_y_argb  ; ARGB := s
-                call    fp_mul              ; FAC/ARGA := s*s = g
-                call    widen_to_arga
-                call    cpy_to_x    ; HORNER_G := g
+                ld      (MATH_J),a
+flog_have_j:
+                call    dac_to_a            ; m
+                call    fexp_pow8
+                call    fp_sub
+                call    dac_to_t
+                call    a_to_dac
+                call    fexp_pow8
+                call    fp_add
+                call    dac_to_arg
+                call    t_to_dac
+                call    fp_div
+                call    dac_to_a            ; s
+                call    dac_sq
+                call    dac_to_t
                 ld      hl,LOG_COEF
-                call    fp_poly_horner      ; FAC/ARGA := Q(g)
-                call    widen_to_arga
-                call    cpy_to_x    ; MATH_T := Q
-                call    cpy_y_arga  ; ARGA := s
-                call    cpy_x_argb  ; ARGB := Q
-                call    fp_mul              ; FAC/ARGA := s*Q = r
-                call    widen_to_arga
-                call    cpy_to_y    ; MATH_A := r (replaces s)
-
-                ; --- step 5: reconstruct -------------------------------------
-                ld      hl,(MATH_N)         ; HL = e'
-                ld      a,h
-                and     l
-                inc     a                   ; Z iff e' == -1
-                jr      nz,flog_not_negone
-                ; e' == -1: FAC := r + NEGLNK_TBL[j]
-                call    cpy_y_arga  ; ARGA := r
-                ld      hl,NEGLNK_TBL
-                call    flog_jarg           ; ARGB := NEGLNK_TBL[j]
-                jp      fp_add              ; tail: FAC := r+NEGLNK_TBL[j]
-flog_not_negone:                            ; HL = e'
-                ld      a,h
-                or      l
+                call    fp_poly_horner
+                call    a_to_arg
+                call    fp_mul              ; r
+                ld      a,(MATH_N)
+                or      a
                 jr      z,flog_no_e1
-                ; e' != 0: e'fp := widen(|e'|) + sign -> MATH_T
-                bit     7,h
-                jr      z,flog_epos
-                xor     a
-                sub     l
-                ld      e,a
-                ld      a,0
-                sbc     a,h
-                ld      d,a                 ; DE := |e'|
-                ld      a,$80
-                jr      flog_ewiden
-flog_epos:
-                ex      de,hl               ; DE := e' (already >=0)
-                xor     a
-flog_ewiden:                                ; A = the sign (0 / $80)
-                ld      hl,MATH_T
-                call    widen_uint_to       ; MATH_T := widen(|e'|) with sign A
-                                            ; (|e'| >= 1, so the sign is stored)
-                ; r += e'fp*LN10_C2
-                call    cpy_x_arga  ; ARGA := e'fp
+                inc     a
+                jr      nz,flog_e1
+                ld      a,(MATH_J)          ; e' = -1
+                ld      hl,NEGLNK_TBL
+                call    tbl_arg
+                jp      fp_add
+flog_e1:
                 ld      hl,LN10_C2
-                call    cpy_argb    ; ARGB := LN10_C2
-                call    fp_mul              ; FAC/ARGA := e'fp*LN10_C2
-                call    widen_to_arga
-                call    cpy_argb    ; ARGB := product
-                call    cpy_y_arga  ; ARGA := r
-                call    fp_add              ; FAC/ARGA := r + product
-                call    widen_to_arga
-                call    cpy_to_y    ; MATH_A := updated r
+                call    flog_add_e
 flog_no_e1:
-                ; if j != 0: r += LNK_TBL[j-1]
                 ld      a,(MATH_J)
                 or      a
                 jr      z,flog_no_j
-                call    cpy_y_arga  ; ARGA := r (A = j kept)
-                dec     a                   ; j-1 (0-based LNK_TBL index)
+                dec     a
                 ld      hl,LNK_TBL
-                call    flog_jarg_a         ; ARGB := LNK_TBL[j-1]
-                call    fp_add              ; FAC/ARGA := r + LNK_TBL[j-1]
-                call    widen_to_arga
-                call    cpy_to_y    ; MATH_A := updated r
+                call    tbl_arg
+                call    fp_add
 flog_no_j:
-                ; if e' != 0: r += e'fp*LN10_C1 (final -- largest addend last)
-                ld      hl,(MATH_N)
-                ld      a,h
-                or      l
-                ret     z                   ; e'==0: FAC already holds r
-                call    cpy_x_arga  ; ARGA := e'fp
+                ld      a,(MATH_N)
+                or      a
+                ret     z
                 ld      hl,LN10_C1
-                call    cpy_argb    ; ARGB := LN10_C1
-                call    fp_mul              ; FAC/ARGA := e'fp*LN10_C1
-                call    widen_to_arga
-                call    cpy_argb    ; ARGB := product
-                call    cpy_y_arga  ; ARGA := r
-                jp      fp_add              ; tail: FAC := r + product (final)
-
-; flog_jarg / flog_jarg_a: ARGB := the 18-byte record [A] of the table at HL
-; (flog_jarg: A = j from MATH_J). Leaf copies only, no error exit, so the extra
-; call level is invisible below it.
-flog_jarg:
-                ld      a,(MATH_J)
-flog_jarg_a:
-                call    fexp_tbl18addr      ; HL := table + 18*A
-                jp      cpy_argb            ; ARGB := that record
+; flog_add_e: DAC := DAC + e' * the double at HL.
+flog_add_e:
+                push    hl
+                call    dac_to_a
+                ld      a,(MATH_N)
+                ld      e,a
+                rla
+                sbc     a,a
+                ld      d,a
+                ld      hl,DAC
+                call    dbl_int
+                pop     hl
+                call    mul_k
+                call    a_to_arg
+                jp      fp_add

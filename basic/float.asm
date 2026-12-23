@@ -7,16 +7,9 @@
 ;   * flt_fmt: the PRINT formatter (FAC/FACTYP -> FOUTBUF), resident because every float
 ;     PRINT uses it;
 ;   * flt_to_int16 and neg_de: per-factor glue (flt_neg is at the end of the low region in
-;     basic/main.asm; flt_int_result is an alias set in basic/aliases-early.inc);
-;   * the tkf_ref* bound tables, read by float-arith.asm's domain_convert_core.
+;     basic/main.asm; flt_int_result is an alias set in basic/aliases-early.inc)
 ;
 ; Own-design algorithms; number FORMAT is MSX2 TH; token bytes oracle-pinned. No disassembly.
-
-; --- tkf_ref*: resident copy of the 5-digit bound tables -------------------
-; Byte-identical to the copy in sub/tkfloat.asm; float-arith.asm's domain_convert_core
-; (dcc_bound5) reads it, which avoids a cross-ROM reference. Unpacked digits, one per byte
-; (MSX2 TH number format; oracle-pinned bounds). tkf_ref32767 / tkf_ref65535 / tkf_ref32768
-; are in basic/island-font.asm.
 
 ; =============================================================================
 ; flt_fmt: FAC/FACTYP -> FOUTBUF; returns HL = FOUTBUF, the 0-terminated text.
@@ -26,34 +19,39 @@
 ; underflow case, mantissa retained but unprinted per §9.2 rule 6) -> "0".
 ; Clobbers A, B, C, D, E, H, L.
 ; FOUTBUF is safe across STR$'s temp allocation: its only writers are this file and the
-; math pack (via the SQRT_R / MATH_R aliases), neither on str_temp_alloc's path.
+; math pack (MATH_T / MATH_A / MATH_X), neither on str_temp_alloc's path.
 flt_fmt:
-                ; The value is widened into ARGA (the FPNUM record) by widen_fac_to; the flo_*
-                ; code reads the record's fields.
-                ; ARGA is dead here. Every ARGA writer either packs it straight back (arga_widen
-                ; then round_and_finalize / round_single_and_pack / fp_trunc+pack) or hands it
-                ; to a leaf that never evaluates (the evmc_* math tenants, the combine_*
-                ; operators, whose LHS lives in the push_lhs_frame stack frame). The one writer
-                ; that resumes parsing with ARGA loaded is CIRCLE's DREQ 3 (basic/graphics.asm);
-                ; its tenant copies ARGA out (cpt_angle_from_arga / the aspect) before it
-                ; requests the next argument. So when STR$ formats mid-expression, PRINT
-                ; formats an evaluated item, or PRINT USING runs, nothing still reads ARGA.
-                ; (domain_convert_core widens into CVT, $F0C8, not ARGA.)
-                ; A new ARGA writer that evaluates before consuming it breaks this:
-                ; `VAL(STR$(x))` as that argument would overwrite it here.
-                ; widen_fac_to zero-pads the record to 15 digits, so the trailing-zero strip
-                ; starts at 15 for either precision and lands on the same last nonzero digit.
                 ld      a,(FAC)
                 or      a
                 jp      z,flo_zero
-                ld      hl,ARGA
-                call    widen_fac_to        ; ARGA := sign / dec_exp / 15 digits
-                ; strip trailing zeros -> s (>=1: lead<>0 guarantees a nonzero digit)
-                ; A pointer walk down from the last digit, ~40 cycles a pass: recomputing the
-                ; address each pass (~82) made `PRINT VAL("1E3")`'s row 2.2x the VG-8020's
-                ; time, not 1.8x (measured). DE is not written; the emitters write it first.
-                dec     hl                  ; widen_fac_to's zero_fill left HL = ARGA+18 -> dig[14]
-                ld      b,15                ; digit count
+                ld      hl,FAC+1            ; the digits, one a byte, to FO_DIG
+                ld      de,FO_DIG
+                ld      a,(FACTYP)
+                cp      8
+                ld      b,7
+                jr      z,flo_unpack
+                ld      b,3
+flo_unpack:
+                ld      a,(hl)
+                rrca
+                rrca
+                rrca
+                rrca
+                and     $0F
+                ld      (de),a
+                inc     e
+                ld      a,(hl)
+                and     $0F
+                ld      (de),a
+                inc     e
+                inc     l
+                djnz    flo_unpack
+                ; strip trailing zeros -> s (>=1: a nonzero number has a nonzero digit)
+                ex      de,hl
+                ld      a,l
+                sub     low FO_DIG
+                ld      b,a                 ; digit count
+                dec     hl                  ; the last digit
 flo_strip:
                 ld      a,(hl)
                 or      a
@@ -66,21 +64,20 @@ flo_strip_done:
                 ; --- sign char, then dispatch fixed vs E form ---
                 ld      hl,FOUTBUF
                 ld      (hl),' '
-                ld      a,(ARGA+FPNUM_SIGN) ; 0 / $80 -- widen_fac_to masked it
+                ld      a,(FAC)
                 or      a
-                jr      z,flo_possign
+                jp      p,flo_possign
                 ld      (hl),'-'
 flo_possign:
                 inc     hl
-                ; dec_exp is -64..63 here (widen_fac_to makes it `(lead & $7F) - 64`), so its low
-                ; byte is all of it: +1 maps -1..14 onto 0..15 and every other value outside
-                ; that, so one unsigned compare decides.
-                ld      a,(ARGA+FPNUM_DEXP)
-                inc     a
+                ; dec_exp is (lead & $7F) - 64: +1 maps -1..14 onto 0..15 and every other value
+                ; outside that, so one unsigned compare decides.
+                and     $7F
+                sub     63
                 cp      16                  ; CF iff -1 <= dec_exp <= 14: FIXED form
                 jr      c,flo_do_fixed      ; A = dec_exp+1, B = s: flo_emit_fixed's inputs
                 ; --- E form: digit0 [+ '.' + digits[1..s)] + 'E' + sign + 2-digit |dec_exp-1|
-                ld      de,ARGA+FPNUM_DIG
+                ld      de,FO_DIG
                 ld      a,(de)
                 add     a,'0'
                 ld      (hl),a
@@ -96,8 +93,9 @@ flo_possign:
 flo_e_nodp:
                 ld      (hl),'E'
                 inc     hl
-                ld      a,(ARGA+FPNUM_DEXP)
-                dec     a                   ; A = dec_exp-1: -65..62, never 0; S = its sign
+                ld      a,(FAC)
+                and     $7F
+                sub     65                  ; A = dec_exp-1: -65..62, never 0; S = its sign
                 ld      (hl),'+'            ; `ld (hl),n` leaves S alone
                 jp      p,flo_e_pos
                 ld      (hl),'-'
@@ -156,7 +154,7 @@ flo_emit_fixed:                             ; A = dec_exp+1 (0..15), B = s
                 ld      b,a
                 push    bc                  ; B = tail count
                 ld      b,c                 ; dec_exp (> 0)
-                ld      de,ARGA+FPNUM_DIG
+                ld      de,FO_DIG
                 call    flo_write_digits_range   ; digits[0..dec_exp); DE -> digit[dec_exp]
                 ld      (hl),'.'
                 inc     hl
@@ -198,12 +196,12 @@ flo_fx_a:                                   ; A = 1 (dec_exp 0) / 0 (-1); B = s
                 inc     hl
                 ; ...and falls through into flo_write_digits
 
-; --- flo_write_digits: B = s -> write all s digits from ARGA's digits[0..]
+; --- flo_write_digits: B = s -> write all s digits from digits[0..]
 flo_write_digits:
                 ld      a,b
                 or      a
                 ret     z                   ; s = 0 (degenerate): nothing
-                ld      de,ARGA+FPNUM_DIG
+                ld      de,FO_DIG
                 ; ...and falls through into flo_write_digits_range
 
 ; --- flo_write_digits_range: write B (> 0) ASCII digits from (DE) at (HL)

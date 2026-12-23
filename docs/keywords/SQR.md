@@ -23,8 +23,7 @@ SPDX-License-Identifier: BSD-2-Clause
 `SQR(9)` is 3. The answer has 14 significant digits. zerobas raises the same
 errors as the Philips VG-8020 in every case we have measured, and prints the same value except,
 for some arguments, in the last digit — where zerobas is the one that is
-correctly rounded (one measured exception, `SQR(99.99998)`, where the two give
-the same digit and neither is).
+correctly rounded.
 
 ## Syntax
 
@@ -168,14 +167,13 @@ R-SQR-ASSIGN reads every case that assigns R. The counts therefore add to more t
 
 ## Differences from the reference
 
-- **The last digit of a root that is not exact differs, by design** -- in 35 of the 176 measured cases (KMA MI SQR 2,
+- **The last digit of a root that is not exact differs, by design** -- in 36 of the 176 measured cases (KMA MI SQR 2,
   3, 255, 12345; KMA MS SQR .4, .6, .9, 1.5, 1.9, 2, 2.5, 3, .999999 ...; KMA MD SQR .9, 1.5, 2, 2.5, 3,
   1234567890123.4 ...; KMA FX 100, 102, 103, 105, 106, 112). zerobas computes the correctly rounded 14-digit root;
   the VG-8020's root is within 3 units of the 14th digit of the exact one (measured from 1.9 units low to 2.5 units
   high, so not "one unit low" as this page said before 2026-11-24). Both hold R-SQR-NEAR; the controls show the
-  reference is neither correctly rounded nor truncated. The control "correctly rounded" is FALSE on 30 matrix
-  cases, not 29: the 30th, `SQR(99.99998)` (KMA MD SQR 99.99998), is the precision floor below, where the two
-  machines give the SAME digit and neither is the correctly rounded one -- so it is not a difference. Copying it would mean copying the reference's algorithm,
+  reference is neither correctly rounded nor truncated. One of them, `SQR(99.99998)` (KMA MD SQR 99.99998), is a
+  near tie: the exact root is 9.99999899999994999..., the VG-8020 answers 9.999999 and zerobas 9.9999989999999. Copying it would mean copying the reference's algorithm,
   whose rule the printed digits do not reveal. The decision, signed off by Joost on 2026-07-13: keep zerobas
   correctly rounded and record the difference ([spec-basic-math-pack.md](../spec-basic-math-pack.md) §10.3.1). A
   program that prints such a root in full can show a different last digit, and one that compares it with `=`
@@ -204,7 +202,7 @@ scratch cells of its own for the calculation.
   passes it, whether or not it matches the VG-8020 -- zerobas's correctly rounded root does. The reference's bytes are
   recorded for all 61 roots ([`KMA_run1.out`](../../evidence/KMA_run1.out)) but no rule reads them byte for byte:
   the 2026-07-13 ruling keeps zerobas correctly rounded (Differences). A rule holding zerobas to correct rounding
-  (within 0.5 unit, `SQR(99.99998)` the declared exception) would pin OUR side; it is not written.
+  (within 0.5 unit) would pin OUR side; it is not written.
 
 ## What we found, and how
 
@@ -218,9 +216,10 @@ scratch cells of its own for the calculation.
   deciding digit sits below the 14 the machine prints. Correct rounding was
   chosen instead, and it is never less accurate than the reference
   ([spec-basic-math-pack.md](../spec-basic-math-pack.md) §10.3.1).
-- **One near-tie is a precision floor.** `SQR(99.99998)` is the only argument
-  found where zerobas cannot round correctly; the reference gives the same
-  answer there. It is pinned in the tests so it cannot drift.
+- **Every root is correctly rounded** (2026-12-23). `SQR` used to repeat a division
+  until it settled, and one known near tie, `SQR(99.99998)`, came out one unit high,
+  as on the reference. It now finds the root digit by digit with nothing rounded on
+  the way, about 9 times faster, and 7.7 times faster than the VG-8020.
 - **Empty or malformed calls** (fixed 2026-07-13 and 2026-07-14, D-F2-3 and
   D-F2-4). `SQR()` printed 0, and `PRINT SQR` or `SQR(1,2)` gave a wrong
   value or a wrong error, where the VG-8020 says `Syntax error`:
@@ -245,7 +244,7 @@ scratch cells of its own for the calculation.
 ## Tests that cover it
 
 - `make math-acceptance` — roots against the mathematically true value, the
-  known near-tie, the negative-argument error, and the empty and malformed
+  near tie `SQR(99.99998)`, the negative-argument error, and the empty and malformed
   calls.
 - `make kwsweep` — the everyday row (`SQR(9)`), the error rows for {2, 5, 13},
   and the deliberately-broken-build check.

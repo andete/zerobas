@@ -20,7 +20,7 @@ final arbiter of end-to-end accuracy.
 
 Slice 2a emits: ATAN_COEF (P(g) ~= atan(sqrt g)/sqrt g), PI_2, PI_6, SQRT3, BREAK.
 
-Slice 2b (EXP+LOG, spec §12) adds -- all reductions DECIMAL-NATIVE (the FPNUM
+Slice 2b (EXP+LOG, spec §12) adds -- all reductions DECIMAL-NATIVE (the number
 is a base-10 float, so x10^n scaling and the mantissa/exponent split are EXACT,
 which is the whole accuracy story of this design):
   EXP_COEF  minimax for exp(r) on |r| <= ln10/16 (+pad), evaluated by the
@@ -137,7 +137,7 @@ LN10 = D(10).ln()                      # correctly rounded at prec 60 (decimal s
 C_LN10_8 = LN10 / 8                    # the EXP reduction constant C
 
 def round14(v):
-    """Round to the FPNUM's 14 significant digits, HALF_UP -- the value a
+    """Round to a double's 14 significant digits, HALF_UP -- the value a
     stored record actually carries (fpconst_fields does the same)."""
     if v == 0:
         return D(0)
@@ -193,7 +193,7 @@ def fit_exp():
         print(f"  deg(r)={deg:2d}  terms={deg+1:2d}  max_err={m:.3e} @r={float(w):+.4f}{flag}")
     return chosen, B
 
-# LOG: x = m*10^e' with m in [1,10) read EXACTLY off the FPNUM (dexp:=1);
+# LOG: x = m*10^e' with m in [1,10) read EXACTLY off the number (exponent := 1);
 # j-scan vs BP[j]; j==8 folds to (m/10 exact, e'+1, j=0); then
 # s := (m - K[j])/(m + K[j]) (numerator EXACT: same-dexp 14-digit subtract),
 # r := s * Q(s^2), + e'*C2 + LNK[j] + e'*C1 (ascending magnitude).
@@ -252,7 +252,7 @@ def fit_log():
 # ⚠️ HISTORICAL (superseded by D-TANBIG, see below the split): the slice-2d
 # argument reduction as first built (DECIMAL-native, pre-proven by tools/sim_math_chain.py
 # BEFORE this generator was extended -- the §12/§13 process): n := round(x*2/pi)
-# kept as an EXACT-integer FPNUM; r := x - n*(pi/2) via a 2-part Cody-Waite
+# kept as an EXACT-integer double; r := x - n*(pi/2) via a 2-part Cody-Waite
 # split of pi/2 = C1 + C2, C1 = pi/2 rounded to 5 significant digits (1.5708,
 # trailing zeros) so n*C1 is EXACT in 14 digits for |n| <= 10^9 (5 sig + 9
 # digit n = 14), and C2 = round14(pi/2 - C1) carries the next 14 digits so
@@ -365,9 +365,8 @@ def check_2b_invariants(exp_coeffs, log_coeffs):
     assert all(abs(t) < D("1e-12") for t in EXP_TCOR)
     assert abs(EXP_C2) < D("1e-10") and abs(LN10_C2) < D("1e-11")
 
-# ---- FPNUM (18-byte) record emission ----------------------------------------
-# Layout (basic/sysvars.inc): sign(1) + dexp LE word(2) + dig[0..13] (14 sig,
-# one decimal digit per byte) + guard(1). value = d0.d1d2... x 10^(dexp-1).
+# ---- record emission ---------------------------------------------------------
+# fpconst_fields: sign, dexp, dig[0..13], guard; value = d0.d1d2... x 10^(dexp-1).
 def fpconst_fields(v):
     if v == 0:
         return 0, 0, [0]*14, 0
@@ -392,16 +391,15 @@ def reconstruct(sign, dexp, digits, guard):
     return -v if sign else v
 
 def emit_record(name, v):
+    """A double as BASIC stores it: lead byte (sign, decimal exponent + 64), 7 bytes of packed digits."""
     sign, dexp, digs, guard = fpconst_fields(v)
     r = reconstruct(sign, dexp, digs, guard)
     rel = abs(r - v) / (abs(v) if v else D(1))
     assert rel < D("1e-13"), f"{name} round-trip {rel:.2e}"   # 14-sig self-check
-    dexp_u = dexp & 0xFFFF
-    dl = ", ".join(str(d) for d in digs)
-    return (f"{name}:\n"
-            f"                db 0{sign:02X}h            ; sign  ({'+' if not sign else '-'})\n"
-            f"                dw {dexp_u:<5d}          ; dexp  (value = d0.d1.. x 10^(dexp-1))\n"
-            f"                db {dl}, 0   ; dig[0..13], guard=0\n"), r
+    lead = 0 if v == 0 else sign | (dexp + 64)
+    bcd = [digs[i] << 4 | digs[i + 1] for i in range(0, 14, 2)]
+    return (f"{name}:\n                db " + ",".join(f"0{x:02X}h" for x in [lead] + bcd)
+            + f"   ; {'-' if sign else ''}." + "".join(map(str, digs)) + f"E{dexp}\n"), r
 
 HEADER = ("; Copyright (c) 2026 Joost Yervante Damad\n"
           "; SPDX-License-Identifier: BSD-2-Clause\n;\n"
@@ -411,7 +409,7 @@ HEADER = ("; Copyright (c) 2026 Joost Yervante Damad\n"
           "; Clean-room: own design. Every constant is produced here, by our own\n"
           "; decimal minimax fit; none is derived from a disassembly or byte-copy of\n"
           "; any reference ROM's coefficient tables.\n;\n"
-          "; FPNUM 18-byte records: sign(1) + dexp LE word(2) + dig[0..13] + guard(1).\n\n")
+          "; Doubles as BASIC stores them, 8 bytes: lead byte (sign, exponent + 64), 14 packed digits.\n\n")
 
 def emit_coef_table(out, name, deg, coeffs, comment):
     """Count-prefixed Horner table, HIGH-to-LOW (c[deg]..c[0]) -- the
@@ -424,7 +422,7 @@ def emit_coef_table(out, name, deg, coeffs, comment):
         out.append(rec)
 
 def emit_rec_table(out, name, values, comment, first_index=0):
-    """A runtime-indexed table of plain 18-byte records (base + 18*rel_index);
+    """A runtime-indexed table of plain 8-byte records (base + 8*rel_index);
     `first_index` documents the caller-visible index of record 0."""
     out.append(f"{name}:{' ' * (15 - len(name))}{comment}\n")
     for k, v in enumerate(values):

@@ -51,10 +51,14 @@ REQUIRED_SUB = [
     "mul_digits",               # RND: the low 14 digits of a product
     "fp_div",
     "fp_cmp",
-    "dig15_iszero",
-    "arga_pack_fac",
-    "widen_fac_to",
-    "widen_uint_to",
+    "fp_trunc",
+    "dop_round",                # SQR: DAC and its guard digit, rounded, as an operation's result
+    "raf_zero_ok",              # DAC := 0, a double
+    "zero_fill",
+    "dbl_int",                  # an integer as a double, anywhere
+    "dbl_uint",
+    "dac_dbl",
+    "dac_sng",
     "flt_to_int16",
     "vars_reset",
     "raise_now",
@@ -96,10 +100,6 @@ REQUIRED_SUB = [
 # CODE: ceiling-checked, as the sub list is.
 REQUIRED_DISK_CODE = [
     "zb_frcsng",                # FRCSNG ($2FB2): MKS$ / MKD$ call it by its published address, disk ROM in page 1
-    "widen_int_to",             # MKS$/MKD$: an int argument
-    "widen_fac_to",             # ...or a float one, widened into ARGA here
-    "round_single_and_pack",    # MKS$/MKD$: pack ARGA as single
-    "round_and_finalize",       # ...or as double
     "pu_deref_body",            # hk_cv turns the evaluator's string descriptor
                                 # into a body pointer itself: STRSCR is where
                                 # MKI$/MKS$/MKD$ stage their result, so a pointer
@@ -115,7 +115,6 @@ REQUIRED_DISK_CODE = [
 # rather than in disk/equates.inc so that a sysvar move cannot leave disk.rom
 # writing the old address.
 REQUIRED_DISK_RAM = [
-    "ARGA",                     # the 15-digit working record
     "ZB_HOST",                  # zerobas BASIC's host marker (C-BIOS integration)
     "ZB_HOST_SIG",              # a constant: its value
     "ENDFLAG",                  # BDOS $00 through $F37D ends the BASIC

@@ -84,7 +84,7 @@ DEPS  := basic/interp.asm basic/initext.asm basic/title.asm basic/repl.asm \
          basic/clear.asm basic/usr.asm basic/time.asm basic/print.asm basic/screen.asm basic/list.asm \
          basic/fat.asm basic/bload.asm basic/cload.asm basic/save.asm basic/files.asm \
          basic/field.asm basic/format.asm basic/printusing.asm basic/program.asm basic/float.asm \
-         basic/float-arith.asm basic/biosfnk.asm basic/subromcall.asm basic/edscreen.asm basic/input.asm \
+         basic/float-arith.asm basic/dacmath.asm basic/biosfnk.asm basic/subromcall.asm basic/edscreen.asm basic/input.asm \
          basic/arrays.asm basic/sound.asm basic/soundstmt.asm basic/play.asm basic/graphics.asm basic/traps.asm \
          basic/missing.asm basic/trapstmt.asm basic/varfind.asm basic/varwalk.inc \
          basic/tokenise.inc basic/detok.inc basic/pu-render.inc \
@@ -216,7 +216,7 @@ $(RELOC_ROM): $(MAIN_ROM)
 	@: # written by tools/build_main.py
 
 # --- Resident-ABI import (subrom-mathpack arc, spec §4) ------------------------
-# fp_sqrt (sub/fp_sqrt.asm, the first page-1 tenant) calls back into 9 main-ROM
+# The page-1 tenants (sub/fp_*.asm and others) call back into main-ROM
 # page-0-resident routines; their absolute addresses live in $(RELOC_SYM) and
 # shift whenever the page-0 low region changes. This generated .inc is a real
 # prerequisite of $(SUB_ROM) (via SUB_PARTS below) — depends on $(RELOC_SYM)
@@ -238,7 +238,7 @@ diskrom-abi-check: disk/basic-resident-abi.inc $(RELOC_SYM)
 	python3 tools/check_resident_abi.py $(RELOC_SYM) disk/basic-resident-abi.inc
 
 # --- Math-pack coefficient generator (math pack slice 2a, spec §11.3 point 3) --
-# fp_atan's ATAN_COEF/PI_2/PI_6/SQRT3/BREAK FPNUM records are a deterministic own
+# fp_atan's ATAN_COEF/PI_2/PI_6/SQRT3/BREAK constants are a deterministic own
 # decimal-minimax fit (tools/gen_math_coeffs.py; no reloc-sym dependency, unlike
 # the resident-ABI import above -- it needs no build artifact, just the tool
 # itself), so a real prerequisite here (mirroring the resident-ABI rule) means an

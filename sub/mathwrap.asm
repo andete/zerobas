@@ -1,32 +1,18 @@
 ; Copyright (c) 2026 Joost Yervante Damad
 ; SPDX-License-Identifier: BSD-2-Clause
 ; =============================================================================
-; mathwrap.asm -- the math tenants' scratch, callee-saved
+; mathwrap.asm -- the entries of the nine math functions
 ; =============================================================================
-; The nine math tenants (SQR ATN EXP LOG ^ SIN COS TAN RND) keep 39 B of scratch
-; (SQRT_X / SQRT_Y / SQRT_K / SQRT_ITER / SQRT_POW10 and every alias of them:
-; MATH_*, HORNER_G) in MW_HOST, the head of the DEF FN shadow
-; slots (basic/sysvars.inc). Those slots are live while an FN call runs (its
-; formals) and while PRINT USING renders (PU_NUM / PU_DIG), and a math function
-; can be evaluated inside either. So every entry from the sub page-1 table goes
-; through math_wrap: the host's 39 B are copied onto the Z80 stack, the body
-; runs, and they are copied back. The scratch is not in zerobas's own workspace
-; window ($F16E-$F194): that is RAM a diskless VG-8020 leaves to programs.
-;
-; The restore runs whenever the body returns. A body that raises (raise_now maps the
-; main ROM's page 1 back and resets the stack) leaves the host overwritten: no FN
-; call or PRINT USING is live after an error.
-; The shadow set is safe: the caller's DE / HL (^'s n and j) ride in it across
-; the save copy, and C-BIOS's KEYINT pushes the shadow set (exx / ex af,af' /
-; push x4) before anything else, so an IRQ cannot touch it. Nothing the ISR
-; runs touches FAC / ARG / MW_HOST.
-; Interrupts are on for the whole wrap: subrom_call enters under DI, and a long
-; `^` held it 165 ms, losing frames, keys and TIME (the program ladder's L1_loan;
-; RND's loop did 583 shorter gaps in L1_dice).
-; The interrupt's work (music, traps, keyboard) is the BIOS's own, in page 0, so
+; CLEAN-ROOM: own design.
+; SQR ATN EXP LOG ^ SIN COS TAN RND are entered from the sub page-1 table through
+; math_wrap, which turns interrupts on for the whole function: subrom_call enters under
+; DI, and a long `^` held it 165 ms, losing frames, keys and TIME (the program ladder's
+; L1_loan). The interrupt's work (music, traps, keyboard) is the BIOS's own, in page 0, so
 ; this tenant owning page 1 does not starve it (play-trace-acceptance di_safety).
-; Cost (TIER 5, unmeasured here): two 39-byte LDIRs, ~1.7k T per call.
-; Clean-room: own design.
+;
+; Their scratch (MATH_*, basic/sysvars.inc) lies in the number formatter's buffer and
+; behind fp_div's remainder, which nothing keeps while an expression runs: a function
+; inside an FN call or a PRINT USING needs nothing saved.
 ; -----------------------------------------------------------------------------
 mw_sqrt:        ld      ix,fp_sqrt          ; IX is free: CALSLT entered with IX =
                 jr      math_wrap           ; this table entry, and every resident
@@ -47,31 +33,80 @@ mw_tan:         ld      ix,fp_tan
 mw_rnd:         ld      ix,fp_rnd
 math_wrap:
                 ei                          ; the BIOS's interrupt runs in page 0
-                call    mw_body
+                call    mw_jpix             ; DE / HL are ^'s n and j; the result in DAC
                 di                          ; DI before ret (trampoline contract)
                 ret
-mw_body:
-                exx                         ; park the caller's DE / HL (^'s n, j)
-                ld      hl,-MW_N
-                add     hl,sp
-                ld      sp,hl               ; reserve MW_N bytes on the stack
-                ex      de,hl               ; DE = the save area
-                ld      hl,MW_HOST
-                ld      bc,MW_N
-                ldir                        ; host -> stack
-                exx                         ; DE / HL back
-                call    mw_jpix             ; body: results in FAC / FACTYP
-                push    af
-                ld      hl,2
-                add     hl,sp               ; HL = the save area (past AF)
-                ld      de,MW_HOST
-                ld      bc,MW_N
-                ldir                        ; stack -> host
-                pop     af
-                ld      hl,MW_N
-                add     hl,sp
-                ld      sp,hl               ; release the reservation
-                ret
-; IX = the body each entry stub loads
-; z80flow: targets fp_sqrt fp_atan fp_exp fp_log fp_pow fp_sin fp_cos fp_tan fp_rnd
 mw_jpix:        jp      (ix)
+
+; --- the doubles the functions move around ------------------------------------
+; Each entry copies 8 bytes; HL ends behind the source, BC = 0, A is kept.
+; ld_dac / ld_arg: HL -> the double. tbl_arg: ARG := entry A (0..) of the table at HL.
+; mul_k: DAC := DAC * the double at HL. dac_sq: DAC := DAC * DAC.
+dac_sq:
+                call    dac_to_arg
+                jp      fp_mul
+mul_k:
+                call    ld_arg
+                jp      fp_mul
+tbl_arg:
+                add     a,a
+                add     a,a
+                add     a,a
+                ld      e,a
+                ld      d,0
+                add     hl,de
+                jr      ld_arg
+t_to_arg:       ld      hl,MATH_T
+                jr      ld_arg
+a_to_arg:       ld      hl,MATH_A
+                jr      ld_arg
+dac_to_arg:     ld      hl,DAC
+ld_arg:         ld      de,ARG
+                jr      cpy8
+dac_to_t:       ld      de,MATH_T
+                jr      dac_cpy
+dac_to_a:       ld      de,MATH_A
+                jr      dac_cpy
+dac_to_x:       ld      de,MATH_X
+dac_cpy:        ld      hl,DAC
+                jr      cpy8
+t_to_dac:       ld      hl,MATH_T
+                jr      ld_dac
+a_to_dac:       ld      hl,MATH_A
+                jr      ld_dac
+one_to_dac:     ld      hl,K_ONE
+ld_dac:         ld      de,DAC
+cpy8:
+                ld      bc,8
+                ldir
+                ret
+; Quarters: SIN takes them by number, and .5 and 1 are everybody's.
+K_QUARTERS:     db      $40,$25,0,0,0,0,0,0
+K_HALF:         db      $40,$50,0,0,0,0,0,0
+                db      $40,$75,0,0,0,0,0,0
+K_ONE:          db      $41,$10,0,0,0,0,0,0
+K_FOUR:         db      $41,$40,0,0,0,0,0,0
+
+; --- fp_poly_horner: DAC := c[n-1]*g^(n-1) + .. + c[0], g in MATH_T. HL -> the table: n,
+; then the n doubles, the highest power first. Every step rounds to 14 digits.
+; Clobbers A, BC, DE, HL, ARG.
+fp_poly_horner:
+                ld      b,(hl)
+                inc     hl
+                push    bc
+                call    ld_dac
+                pop     bc
+fph_loop:
+                dec     b
+                ret     z
+                push    bc
+                push    hl
+                call    t_to_arg
+                call    fp_mul
+                pop     hl
+                call    ld_arg
+                push    hl
+                call    fp_add
+                pop     hl
+                pop     bc
+                jr      fph_loop

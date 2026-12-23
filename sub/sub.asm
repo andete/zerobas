@@ -480,36 +480,25 @@ sub_p1_ping:
                 db      FILESTMT_DIRECT_FCH_MODES_PTR_LEFT_MAIN_PAGE_1__USE_P0CB
     ENDIF
 
-                include "mathwrap.asm"          ; the nine math entries save / restore their scratch
+                include "mathwrap.asm"          ; the nine math entries, the moves they share, the polynomial
                 include "fp_sqrt.asm"
 
-; fp_atan (docs/mathpack.md §3): reuses the resident-ABI
-; import above (its callees are a subset of fp_sqrt's) and math-coeffs.inc's
-; generated FPNUM constant records.
+; The generated constants.
 ; Evidence: tools/gen_math_coeffs.py.
                 include "math-coeffs.inc"
                 include "fp_atan.asm"
 
-; fp_exp + fp_log (docs/mathpack.md §4): both reuse
-; fp_atan.asm's fat_copy18/fp_poly_horner and fp_exp.asm's fexp_tbl18addr
-; directly (same assembly unit). math-coeffs.inc supplies EXP_COEF/LOG_COEF/
-; EXP_RC/EXP_C1/EXP_C2/LN10_C1/LN10_C2/POW8_TBL/EXP_TCOR/LNK_TBL/NEGLNK_TBL/LOG_BP.
+; fp_exp and fp_log (docs/mathpack.md §4).
                 include "fp_exp.asm"
                 include "fp_log.asm"
 
-; fp_pow (docs/mathpack.md §5): reuses fp_sqrt.asm's record
-; copy and cpy_* entries and, for its fractional path, calls fp_exp/fp_log
-; directly (same assembly unit), with no nested subrom_call. Needs no
-; math-coeffs.inc constants of its own.
+; fp_pow (docs/mathpack.md §5): its fractional path calls fp_exp and fp_log directly.
                 include "fp_pow.asm"
 
-; fp_sin / fp_cos / fp_tan (docs/mathpack.md §6): one body
-; file sharing sn_kernel. Reuses fp_atan.asm's fat_copy18/fp_poly_horner and
-; math-coeffs.inc's SIN_COEF/COS_COEF/INV_TWO_PI/HALF_PI records.
+; fp_sin / fp_cos / fp_tan (docs/mathpack.md §6): one body file sharing sn_kernel.
                 include "fp_sin.asm"
 
-; fp_rnd (docs/mathpack.md §7): its A/C constants are local data. Imports
-; dig15_iszero, mul_digits and widen_fac_to from the ABI.
+; fp_rnd (docs/mathpack.md §7): its A/C constants are local data.
                 include "fp_rnd.asm"
 
 ; DEFtype (index 10, sub/deftype.asm): a pure parse + DEFTBL fill, its letter
@@ -553,8 +542,7 @@ sub_p1_ping:
 
 ; CIRCLE-parse co-routine (index 19, sub/circleparse.asm;
 ; docs/spec-circle-coroutine-space.md). Needs the resident-ABI float imports
-; (fp_add/sub/mul/div/cmp, dig15_iszero, widen_uint_to, flt_to_int16, all
-; low-region, as for fp_sqrt). Bounces eval/parse_coord back to ex_circle.
+; (all low-region). Bounces eval/parse_coord back to ex_circle.
                 include "circleparse.asm"
 
 ; BLOAD verb body (index 20, sub/bload.asm; docs/keywords/BLOAD.md):

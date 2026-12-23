@@ -18,23 +18,22 @@
 ; basic/vars.asm).
 ;   RND(x>0): S := advance(S), return S*1e-14 (the value of x is ignored).
 ;   RND(0):   return S*1e-14, no advance.
-;   RND(x<0): S := advance(mant14), return S*1e-14, where mant14 is ARGA's
-;             14 mantissa digit slots read as a 14-digit integer (dexp and
+;   RND(x<0): S := advance(mant14), return S*1e-14, where mant14 is x's
+;             14 digits read as a 14-digit integer (exponent and
 ;             sign ignored, hence RND(-1)=RND(-0.001)=RND(-1E9)).
 ; Always returns a double; evmc_rnd (basic/expr.asm) sets FACTYP:=8 as well. No
 ; domain errors.
 ;
-; The product is mul_digits' (basic/float-arith.asm), fp_mul's own digit multiply:
+; The product is mul_digits' (basic/dacmath.asm), fp_mul's own digit multiply:
 ; all 28 digits, of which the low 14 are the product mod 1e14.
 ;
 ; Reached from basic/expr.asm through the sub-ROM page-1 table
-; (`jp fp_rnd`, SUBROM_IDX_RND). Resident-ABI surface: dig15_iszero, mul_digits
-; and widen_fac_to (sub/basic-resident-abi.inc).
+; (`jp fp_rnd`, SUBROM_IDX_RND).
 ;
 ; RAM (§15.3). RND_SEED (basic/sysvars.inc) is the only persistent cell: the
 ; state must survive arbitrary statements between calls. It is RNDX+1
 ; ($F858..$F85E), inside the published RNDX cell: 14 digits, packed, MSD first.
-; Clobbers A, B, C, D, E, H, L, ARGA, ARGB.
+; Clobbers A, B, C, D, E, H, L, ARG.
 ;
 ; PROVENANCE: A/C/S0 were recovered purely black-box (observing the VG-8020's
 ; RND output and fitting the LCG recurrence), admissible per §4.2, the same
@@ -42,21 +41,16 @@
 ; (PROVENANCE.md).
 ; =============================================================================
 
-; --- fp_rnd: ARGA (widened arg x) -> FAC (double, S*1e-14 in [0,1)) --------
+; --- fp_rnd: DAC (x, a double) -> FAC (double, S*1e-14 in [0,1)) --------
 fp_rnd:
-                ld      a,(ARGA+FPNUM_SIGN) ; the sign first: a zero that has one reseeds from 0
+                ld      a,(DAC)
                 or      a
-                jr      nz,frnd_advance     ; RND(x<0): x's own digits are the state
-                ld      hl,ARGA+FPNUM_DIG
-                call    dig15_iszero
+                jp      m,frnd_advance      ; RND(x<0): x's own digits are the state
                 jr      z,frnd_output       ; RND(0): the current state again
                 call    rnd_seed_fac
-                call    widen_to_arga       ; ARGA's digits := the state's
 frnd_advance:
                 ld      hl,RND_A
-                ld      de,ARGB+FPNUM_DIG
-                ld      bc,14
-                ldir
+                call    ld_arg
                 call    mul_digits
                 ld      hl,RND_C+6          ; seed := the product's low half + C, mod 1e14
                 ld      de,MP_ACC+13
@@ -85,7 +79,7 @@ frnd_norm:
                 dec     (hl)
                 ld      a,(hl)
                 cp      64-14
-                jp      z,fsc_pack_zero     ; all 14 digits are 0 (fp_sin.asm)
+                jp      z,raf_zero_ok       ; all 14 digits are 0
                 ld      hl,FAC+7
                 ld      b,7
                 xor     a
@@ -109,7 +103,6 @@ rnd_seed_fac:
                 ldir
                 ret
 
-; The constants of advance(S), MSD first: A one digit a byte (it is copied into an
-; operand's digit slots), C packed.
-RND_A:          db      2,1,1,3,2,4,8,6,5,4,0,5,1,9
+; The constants of advance(S), MSD first: A as a double, whose lead byte nothing reads.
+RND_A:          db      $40,$21,$13,$24,$86,$54,$05,$19
 RND_C:          db      $14,$38,$98,$20,$42,$08,$21

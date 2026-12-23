@@ -3786,16 +3786,16 @@ two checked float→int16 domains (strict vs address) replace F1's interim
 half-up rounding. New file `basic/float-arith.asm` (~2 KB); repack build
 only, lean 16 KB `basic.rom` byte-identical (pinned).
 
-### BCD arithmetic core (`basic/float-arith.asm`)
+### BCD arithmetic core (`basic/dacmath.asm`)
 
 | Item | Value | Source (allowed) | Status |
 |------|-------|------------------|--------|
-| Working record: sign-magnitude, 14 significant BCD digits + 1 guard, unpacked one-digit-per-byte (`ARGA`/`ARGB`, own scratch — NOT `TKDIG`/`FOUTBUF`) | — | own design; digit width from the number-format spec (MSX2 TH), the unpacked layout and guard-digit rounding are an own-design implementation of the oracle-pinned rounding contract | sourced |
-| `fp_add`/`fp_sub`: align by shifting the smaller-exponent operand (a digit shifted past the guard is dropped), same-sign add / diff-sign subtract-and-renormalise, round-half-up on the guard digit | — | own design implementing spec §10.2's pinned rounding + carry-renormalise cases (`1+5e-14`→tie-up, `1-1e-15`→carry through 14 nines, `99999999999999+1`→mantissa carry) | sourced |
-| `fp_mul`: PRE-normalisation overflow/underflow check on the stored `dexp` sum (`e(a)+e(b)>63`→Overflow even when the normalised product fits); schoolbook 14×14→28-digit multiply; normalise; round | — | own design; the pre-check RULE (not the algorithm) is oracle-pinned (§10.2: `2e62*4`→Overflow though `8e62` is representable) | sourced |
-| `fp_div`: divisor-zero → FPERR=2 (Division by zero); PRE-check on `e(a)-e(b)+1>63`; classic zero-pad/trial-subtract/append-digit long division, 15 quotient digits (14+guard); D-DIVPACK (2026-10-20): the same digit counts over a PACKED-BCD remainder/divisor (`sbc`+`daa`, `rld` for *10, spans cut to the divisor's / dividend's nonzero bytes, a binary divide for a one-digit divisor) — textbook packed-BCD arithmetic, differential-tested bit-identical against the unpacked routine (tests/test_fpdiv_fast.py) | — | own design; overflow-PRE-check rule oracle-pinned (§10.2: `2e62/.4`→Overflow though `5e62` fits) | sourced |
-| Underflow (`e<-63` pre-check, either op) → silent 0, no FPERR | — | oracle-pinned (§10.2: `1e-40*1e-32`→`0`; boundary `1e-32*1e-32`→`1E-64` exact, `1e-33*1e-32`→`0`) | sourced |
-| `fp_cmp`: same relation-bit convention as `cmp16_bits` (1/2/4 = lt/eq/gt) | — | own design, reusing the existing int-compare convention (expr.asm) so `combine_cmp`'s float and int paths are interchangeable to `ev_rel` | sourced |
+| Operands: the packed doubles in `DAC` ($F7F6) and `ARG` ($F847), one guard digit in the byte behind each | — | the cells and the number format are the MSX2 TH's; the guard digit and its place are own design | sourced |
+| `fp_add`/`fp_sub`: the smaller operand moved down by whole bytes and a half (a digit past the guard is dropped), packed add or subtract with `daa`, renormalise, round half up on the guard digit (a difference's exact 5 down) | — | own design implementing spec §10.2's pinned rounding and carry cases (`1+5e-14` ties up, `1-1e-15` carries through 14 nines, `99999999999999+1` carries out) | sourced |
+| `fp_mul`: the overflow/underflow check on the stored exponents' sum, before the product is known (`e(a)+e(b)>63` is Overflow even when the normalised product fits); the packed multiples 1, 2, 4, 8 of one operand added per digit of the other; all 28 digits | — | own design; the check's RULE (not the algorithm) is oracle-pinned (§10.2: `2e62*4` is Overflow though `8e62` is representable) | sourced |
+| `fp_div`: a zero divisor is Division by zero; the check on `e(a)-e(b)+1>63`; long division over packed remainder and divisor (`sbc`+`daa`, `rld` for *10), 15 quotient digits, a binary divide for a one-digit divisor | — | own design; the overflow check's rule is oracle-pinned (§10.2: `2e62/.4` is Overflow though `5e62` fits) | sourced |
+| Underflow (`e<-63`, either operation) is 0, no error | — | oracle-pinned (§10.2: `1e-40*1e-32` is `0`; boundary `1e-32*1e-32` is `1E-64` exact, `1e-33*1e-32` is `0`) | sourced |
+| `fp_cmp`: the relation bits of `cmp16_bits` (1/2/4 = lt/eq/gt) | — | own design, the int compare's own convention (expr.asm) | sourced |
 
 ### Domain converters + operator-site dispatch
 

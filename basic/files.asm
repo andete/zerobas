@@ -287,9 +287,7 @@ var_load_fac:
                 jp     z,vlf_unset_int
                 ; lead byte 0 -> float zero, DE = 0: shares expr.asm's ecpst_zero
                 ; tail (`xor a / ld (FAC),a / jp ret_de0`).
-                ; fac_zero_mantissa is deliberately not called here: `A!=B!` on an
-                ; unset B! re-packs through widen_rhs_operand + round_single_and_pack,
-                ; whose own zero exit is already canonical. It is needed the day a
+                ; fac_zero_mantissa is deliberately not called here. It is needed the day a
                 ; consumer reads FAC without re-packing (MKS$ / MKD$ do:
                 ; docs/spec-basic-faczero.md §5).
                 jp      ecpst_zero

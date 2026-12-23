@@ -201,6 +201,13 @@ def dead_set(sym):
     return d | {0xF846, 0xF847, 0xF848, 0xF854, 0xF855}      # the old image's digit cells
 
 
+def new_dead(sym):
+    """The packed operations' own scratch: ARG and its guard digit, the byte behind
+    DAC, the unpacked digits at HOLD8, the divide's two work areas."""
+    return {sym[k] + i for k, n in (("ARG", 9), ("DAC", 9), ("HOLD8", 48), ("DIVREM", 15), ("DIVPAD", 15))
+            for i in range(n) if not (k == "DAC" and i < 8)}
+
+
 def cell_names(sym):
     names = {}
     for k, n in (("ARGA", 18), ("ARGB", 18), ("MULPROD", 28)):
@@ -218,10 +225,10 @@ def cell_names(sym):
 class Pair:
     def __init__(self):
         self.old, self.new = machines()
-        for k in ("FAC", "FACTYP", "ARGA", "MULPROD", "LHS_FAC"):
+        for k in ("FAC", "FACTYP", "LHS_FAC"):
             assert self.old.sym[k] == self.new.sym[k], k
         self.s = self.new.sym
-        self.dead = dead_set(self.s)
+        self.dead = dead_set(self.old.sym) | new_dead(self.s)
         self.seen_dead = set()
         self.stubs = {}
         for m in (self.old, self.new):
@@ -518,7 +525,7 @@ class Runner:
         in FAC and in each scalar variable -- is compared as a clean zero."""
         s, mem = self.s, self.m.mem
         fac = bytes(mem[s["FAC"]:s["FAC"] + 8])
-        if mem[s["FACTYP"]] in (4, 8) and fac[0] == 0:
+        if mem[s["FACTYP"]] == 2 or fac[0] == 0:       # an integer result: nothing reads DAC
             fac = bytes(8)
         table = [(n, t, z, bytes(t) if t in (4, 8) and not z and v[0] == 0 else v)
                  for n, t, z, v in self.m.variables()]
@@ -674,13 +681,14 @@ def run():
     # ------------------------------------------------------------------ K
     print("# --- K: knives -- a planted difference is reported ---")
     s0 = pair.s
+    spare = next(a for a in range(*JUNK) if a not in pair.dead and not s0["DAC"] <= a < s0["DAC"] + 8
+                 and a != s0["FACTYP"])
     knives = [("register E", lambda m: setattr(m.cpu, "e", m.cpu.e ^ 1)),  # was C:
               # BC left the compared set (D-REREAD batch 3) -- DE is the result
               ("register D", lambda m: setattr(m.cpu, "d", m.cpu.d ^ 1)),  # was the flag byte: F left the compared set
               ("FAC+7", lambda m: m.poke(s0["FAC"] + 7, m.peek(s0["FAC"] + 7)[0] ^ 1)),
               ("FACTYP", lambda m: m.poke(s0["FACTYP"], 2)),
-              ("CVT_MODE", lambda m: m.poke(s0["CVT_MODE"], m.peek(s0["CVT_MODE"])[0] ^ 1)),
-              ("FP_OPMODE", lambda m: m.poke(s0["FP_OPMODE"], m.peek(s0["FP_OPMODE"])[0] ^ 1))]
+              (f"a cell outside the scratch (${spare:04X})", lambda m: m.poke(spare, m.peek(spare)[0] ^ 1))]
     for label, plant in knives:
         ok = pair.run("+", (8, "33"), (2, "7"), 3, plant=plant)[0]
         fails += ok
@@ -729,7 +737,7 @@ def run():
             n, to, tn = tot[key]
             print(f"      {what:52} {n:7d} cases, mean leaf T old {to / n:7.0f} "
                   f"new {tn / n:7.0f} ({tn / n - to / n:+6.0f})")
-    names = cell_names(s0)
+    names = cell_names(pair.old.sym)
     print("      RAM that differed, all inside the declared float scratch: "
           f"{', '.join(sorted({names.get(a, hex(a)).split('+')[0] for a in seen}))}")
     if tot.get("fast", [0, 1, 0])[2] >= tot.get("fast", [0, 1, 0])[1]:

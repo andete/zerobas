@@ -33,22 +33,16 @@ decimal.getcontext().prec = 40
 D = decimal.Decimal
 
 
-def poke_fpnum(m, base, value):
-    """Write an FPNUM record (sign:1, dexp:2, dig:15) at `base` for the exact
-    decimal `value`; 0 -> canonical zero. Local copy of test_float.py's helper so
-    this file stands alone."""
+def poke_dbl(m, base, value):
+    """Write the exact decimal `value` at `base` as a packed double; 0 -> zeros.
+    Local copy of test_float.py's helper so this file stands alone."""
     value = D(value)
     if value == 0:
-        m.poke(base, bytes(18))
+        m.poke(base, bytes(8))
         return
-    sign = 0x80 if value < 0 else 0x00
-    mag = -value if value < 0 else value
-    digits, exp = mag.as_tuple().digits, mag.as_tuple().exponent
-    dec_exp = len(digits) + exp
-    dig14 = (list(digits) + [0] * 14)[:14]
-    m.poke(base, bytes([sign]))
-    m.poke_w(base + 1, dec_exp & 0xFFFF)
-    m.poke(base + 3, bytes(dig14 + [0]))
+    digits, exp = value.as_tuple().digits, value.as_tuple().exponent
+    text = "".join(map(str, digits)).ljust(14, "0")[:14]
+    m.poke(base, bytes([len(digits) + exp + 64 | (0x80 if value < 0 else 0)]) + bytes.fromhex(text))
 
 
 # --- G4 CIRCLE (docs/spec-basic-graphics-g4.md) --------------------------------
@@ -268,12 +262,11 @@ def make_p1_tenant_machine():
 def zboundary_prep_resident(mt, cpt_addr, theta_abs, dest="GFX_SOCT"):
     """Drive cpt_boundary_prep (the CIRCLE-parse tenant's single-precision
     marshal, sub/circleparse.asm) on the page-1 tenant machine `mt`: poke a
-    canonical FPNUM into ARGA, point GFX_CS_AY at `dest`, call, return the
+    double into DAC, call with HL = `dest`, return the
     (oct_raw, u14) record it wrote. Pass theta as a string for an exact BCD
     image of the BASIC literal."""
-    poke_fpnum(mt, mt.addr("ARGA"), theta_abs)
-    mt.poke_w(mt.addr("GFX_CS_AY"), mt.addr(dest))
-    mt.call(cpt_addr)
+    poke_dbl(mt, mt.addr("DAC"), theta_abs)
+    mt.call(cpt_addr, hl=mt.addr(dest))
     b = mt.peek(mt.addr(dest), 4)
     return b[0] | (b[1] << 8), b[2] | (b[3] << 8)
 

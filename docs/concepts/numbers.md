@@ -269,13 +269,12 @@ emits token `$1D` + 4 value bytes or `$1F` + 8; `&H`/`&O` become `$0C`/`$0B` +
 16 bits ([basic/tokenise.inc](../../basic/tokenise.inc)). At run time integers
 stay on a 16-bit path; floats use the accumulator, which is the published `DAC`
 at `&HF7F6`, where `USR` machine code finds its argument.
-[basic/float-arith.asm](../../basic/float-arith.asm) holds `fp_add`, `fp_sub`,
-`fp_mul` and `fp_div` (operands are unpacked to 14 digits plus a guard digit; multiply and divide
-work on packed digits inside),
-`round_and_finalize`, the subtraction tie rule `fpa_sub_finalize`, the
-exponent-sum check `check_preexp_bounds`, and the two integer conversions
-`fac_to_int_strict` / `fac_to_int_addr`; `round_single_and_pack` serves both
-`CSNG` and a store into a single variable, so they cannot disagree. The
+[basic/dacmath.asm](../../basic/dacmath.asm) holds `fp_add`, `fp_sub`,
+`fp_mul`, `fp_div` and `fp_cmp`: they work on the packed doubles in `DAC` and the
+published `ARG` (`&HF847`) as they stand, with one more digit behind each to round on.
+[basic/float-arith.asm](../../basic/float-arith.asm) holds the operators around them,
+the two integer conversions `fac_to_int_strict` / `fac_to_int_addr`, and `dac_sng`,
+the rounding to a single. The
 formatter is `flt_fmt` in [basic/float.asm](../../basic/float.asm), writing
 into the published `FBUFFR`. The maths functions and `^` run in the sub-ROM
 (`sub/fp_*.asm`) with the project's own constants, never the reference's.

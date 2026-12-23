@@ -1,4 +1,4 @@
-- [ ] **D-CONVZERO — CSNG / CDBL of a single with exponent byte 0 or &H80 keep its bytes on the VG-8020**
+- [x] **D-CONVZERO — CSNG / CDBL of a single with exponent byte 0 or &H80 keep its bytes on the VG-8020**
       🎚️ TIER 6 — only a POKEd single reaches it; the value is 0 on both.
       🤖 **AUTONOMOUS** — measured by [`kconv.py`](../../probes/basic/spec/kconv.py) group FX ->
       [`KCV_run1.out`](../../evidence/KCV_run1.out); rules R-CSNG-ODD, R-CDBL-ODD on

@@ -1275,15 +1275,12 @@ var_store_at:
                 call    vsf_float_coerce    ; var_store_fac's coercion (basic/pubent-ptrget.inc)
                 pop     af                  ; A = 4 / 8: the byte count
                 jr      vsa_copy
-vsa_dwiden:                                 ; ary_store_write enters here: an array
-                                            ; element is always widened + repacked
-                                            ; (no already-packed-double skip)
-                call    widen_and_finalize  ; exact widen + pack as double
+vsa_dwiden:                                 ; ary_store_write enters here
+                call    fac_to_dbl
                 ld      a,8                 ; the byte count
                 jr      vsa_copy
 vsa_single:
-                call    arga_widen
-                call    round_single_and_pack ; 6-digit half-up round + pack
+                call    fac_to_sng
                 ld      a,4
 vsa_copy:
                 pop     de                  ; DE = the value field
@@ -1975,8 +1972,7 @@ nxi_no:
                 pop     hl                  ; HL = the frame base
                 jp      nx_copy15
 ; --- nx_demote: widen a float loop's int16 slots for good ---
-; FOR_CUR's int16 slot(s) become the packed double slot_store wrote (arga_widen +
-; round_and_finalize, type 8), and both slots are written back into the frame, so
+; FOR_CUR's int16 slot(s) become the packed double slot_store wrote (type 8), and both slots are written back into the frame, so
 ; the BCD path never widens per pass. A `%` loop is never widened: its slots stay as
 ; FOR left them (nx_have's mixed-slot arms and nx_fast's bail all reach a `%` loop
 ; here).
@@ -2007,7 +2003,7 @@ nxd_slot:
                 ret     nz                  ; already BCD (or not a number)
                 push    hl
                 call    slot_load           ; FACTYP = 2, DE = the int16
-                call    widen_and_finalize  ; -> a packed double, FACTYP = 8
+                call    fac_to_dbl          ; a double, FACTYP = 8
                 pop     hl
                 jp      sst_go              ; [8][FAC] into the slot
 
@@ -2126,140 +2122,6 @@ npi_x10:
                 ld      d,0
                 add     hl,de
                 pop     de
-                ret
-
-; --- nx_pack: HL = an int16, DE -> a variable's value field -------------------
-; Writes [lead][3 BCD pairs] -- what round_and_finalize / round_single_and_pack
-; pack for the same exact value, single or double alike (an int16 has at most
-; five digits; a double's last four bytes are already 0, nx_pki said so).
-; Clobbers A, BC, DE, HL.
-nx_pack:
-                ld      a,h
-                or      l
-                jp      z,npk_zero
-                push    de                  ; [dest]
-                ld      a,h
-                and     $80
-                push    af                  ; [sign]
-                jr      z,npk_pos
-                ex      de,hl
-                call    neg_de_hl           ; HL = |value| (32768 stays 32768)
-npk_pos:
-                ; under 100 (a loop counter) is one pair: tens by subtracting 10, then
-                ; [$41|$42][pair][0][0].
-                ld      a,h
-                or      a
-                jr      nz,npk_big
-                ld      a,l
-                cp      100
-                jr      nc,npk_big
-                ld      c,h                 ; C = tens (H = 0)
-npk_t:
-                cp      10
-                jr      c,npk_t1
-                sub     10
-                inc     c
-                jr      npk_t
-npk_t1:
-                ld      b,a                 ; B = ones
-                ld      e,$41
-                ld      a,c
-                or      a
-                jr      z,npk_one
-                inc     e                   ; two digits: $42
-                add     a,a
-                add     a,a
-                add     a,a
-                add     a,a
-                or      b                   ; A = tens | ones
-                jr      npk_small
-npk_one:
-                ld      a,b
-                add     a,a
-                add     a,a
-                add     a,a
-                add     a,a                 ; A = ones | 0
-npk_small:
-                ld      c,a                 ; C = the first pair
-                xor     a
-                ld      b,a                 ; B = 0, and A = 0 for the third (npk_put)
-                jr      npk_put
-npk_big:
-                ld      de,-10000
-                call    npk_sub
-                ld      c,a                 ; C = d4
-                ld      de,-1000
-                call    npk_sub
-                add     a,a
-                add     a,a
-                add     a,a
-                add     a,a
-                ld      b,a
-                ld      de,-100
-                call    npk_sub
-                or      b
-                ld      b,a                 ; B = d3 d2
-                ld      de,-10
-                call    npk_sub
-                add     a,a
-                add     a,a
-                add     a,a
-                add     a,a
-                or      l                   ; A = d1 d0
-                ld      e,$46               ; $40 + six nibbles: 0 d4 d3 d2 d1 d0
-npk_byte:
-                inc     c
-                dec     c
-                jr      nz,npk_nib
-                ld      c,b                 ; a zero byte in front: shift by a byte
-                ld      b,a
-                xor     a
-                dec     e
-                dec     e
-                jr      npk_byte
-npk_nib:
-                ld      d,a
-                ld      a,c
-                cp      $10
-                ld      a,d
-                jr      nc,npk_put          ; the leading digit is in the high nibble
-                ld      d,4                 ; else shift by a nibble
-npk_shl:
-                add     a,a
-                rl      b
-                rl      c
-                dec     d
-                jr      nz,npk_shl
-                dec     e
-npk_put:
-                ld      d,a                 ; D = the third pair
-                pop     af                  ; A = the sign
-                or      e                   ; the lead byte
-                pop     hl                  ; HL = dest
-                ld      (hl),a
-                inc     hl
-                ld      (hl),c
-                inc     hl
-                ld      (hl),b
-                inc     hl
-                ld      (hl),d
-                ret
-npk_zero:
-                ex      de,hl               ; A = 0: the canonical zero, all four bytes
-                ld      b,4
-npkz_lp:
-                ld      (hl),a
-                inc     hl
-                djnz    npkz_lp
-                ret
-; A = how many times -DE fits in HL (one decimal digit); HL reduced. Keeps BC.
-npk_sub:
-                ld      a,-1
-npks_lp:
-                inc     a
-                add     hl,de
-                jr      c,npks_lp
-                sbc     hl,de               ; CF = 0 here: undo the last add
                 ret
 
 err_stack       equ     err_mem             ; shares sl_oom's "out of memory" text
@@ -2537,7 +2399,7 @@ esn_p1:
                 jr      z,esn_found         ; E == 0 -> this was the Nth entry
                 ; still counting: expect a comma before the next entry
                 call    skip_comma
-                jr      nz,esn_nocf         ; no comma -> list shorter than N
+                jp      nz,esn_nocf         ; no comma -> list shorter than N
                 inc     hl                  ; past comma
                 jr      esn_p1
 ; Phase 2: Nth entry found (BC = line number). Scan past any remaining entries.
@@ -2561,16 +2423,16 @@ esn_ok:
 esn_scan:
                 call    skip_spaces
                 call    is_lref
-                jr      nz,esn_nocf         ; no entries at all
+                jp      nz,esn_nocf         ; no entries at all
                 inc     hl
                 inc     hl
                 inc     hl                  ; skip first $0E,lo,hi
 esn_scan_lp:
                 call    skip_comma
-                jr      nz,esn_nocf         ; no more commas -> done
+                jp      nz,esn_nocf         ; no more commas -> done
                 rst    $10                ; past comma
                 call    is_lref
-                jr      nz,esn_nocf
+                jp      nz,esn_nocf
                 inc     hl
                 inc     hl
                 inc     hl                  ; skip $0E,lo,hi

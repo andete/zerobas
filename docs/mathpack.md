@@ -10,7 +10,7 @@ specified and measured is in [archive/spec-basic-mathpack-slice2.md](archive/spe
 BASIC program sees (results, errors, digit differences) is on the keyword pages
 [ATN](keywords/ATN.md), [EXP](keywords/EXP.md), [LOG](keywords/LOG.md), [SIN](keywords/SIN.md),
 [COS](keywords/COS.md), [TAN](keywords/TAN.md) and [RND](keywords/RND.md), and is not repeated here. `SQR` is the
-pack's older sibling and shares its tenant mechanism ([sub/fp_sqrt.asm](../sub/fp_sqrt.asm)).
+pack's older sibling and shares its tenant mechanism ([sub/fp_sqrt.asm](../sub/fp_sqrt.asm)); its method is in §2.
 
 "ulp" below is one unit of the 14th significant digit of the result.
 
@@ -34,22 +34,23 @@ Waite method. No reference ROM coefficient, table or code was read, and no const
 known of the reference was observed through `PRINT` output only. The Makefile rule `sub/math-coeffs.inc` regenerates
 the file when the generator changes, and the file is a prerequisite of the sub-ROM build.
 
-**Record format.** A constant is an 18-byte FPNUM record: sign (0 or $80), dexp word, 14 digit bytes `dig[0..13]`,
-guard byte 0. The value is `d0.d1d2... x 10^(dexp-1)`. A coefficient table is `db n` followed by `n` records, highest
-order first.
+**One number format.** Everything is the packed double a variable holds: a byte with the sign (bit 7) and the exponent
+plus 64, then 14 digits, two a byte. The value is `0.d0d1..d13 x 10^e`; a first byte of 0 is the number 0. A constant is
+those 8 bytes, and a coefficient table is `db n` followed by `n` of them, highest order first.
 
-**Polynomial evaluation.** `fp_poly_horner` ([sub/fp_atan.asm](../sub/fp_atan.asm)) takes `HL` at a table and the
-argument `g` canonical in `HORNER_G`. It starts `acc := c[top]` and does `acc := acc*g + c[i]` for each lower term,
-re-widening each result. It returns FAC, with a canonical copy in `HORNER_ACC`. It is tenant-local, not part of the
-resident ABI. Fitted degrees: ATN 8, EXP 9, LOG 5, SIN 6, COS 6.
+**The two operands.** Every operation works on the published pair `DAC` ($F7F6) and `ARG` ($F847), as the BIOS's own
+number routines do: `fp_add`, `fp_sub`, `fp_mul` and `fp_div` ([basic/dacmath.asm](../basic/dacmath.asm)) leave
+`DAC op ARG` in `DAC`, rounded to 14 digits through one guard digit kept in the byte behind each operand. So the result of
+one step is already the operand of the next, with nothing converted in between. They set `FACTYP` to 8 and return the
+integer part in `DE`, which the reductions below use; `fp_cmp` compares and changes neither operand. An Overflow is
+raised at once, and a result below the range is 0.
 
-**Canonical operands.** Every operand fed to `fp_add`/`fp_sub`/`fp_mul`/`fp_div` is either a raw copy of a canonical
-record (a `MATH_*`/`HORNER_*` cell or a constant, guard 0) or a fresh `widen_fac_to` of the previous result. The raw
-post-operation `ARGA` guard bytes are never reused. After an `fp_mul` that may have aborted (underflow, zero product)
-`ARGA` is stale, so tenants re-derive it from FAC.
+**Polynomial evaluation.** `fp_poly_horner` ([sub/mathwrap.asm](../sub/mathwrap.asm)) takes `HL` at a table and the
+argument in `MATH_T`. It starts `DAC := c[top]` and does `DAC := DAC*g + c[i]` for each lower term. Fitted degrees: ATN 8,
+EXP 9, LOG 5, SIN 6, COS 6.
 
-**Decimal-native reductions.** FPNUM is base 10, so scaling by a power of ten and the mantissa/exponent split are exact
-changes of the dexp field. Two-part constants (`EXP_C1`/`EXP_C2`, `LN10_C1`/`LN10_C2`) have a short high part, so
+**Decimal reductions.** The numbers are decimal, so scaling by a power of ten and the split into digits and exponent are
+exact changes of the first byte. Two-part constants (`EXP_C1`/`EXP_C2`, `LN10_C1`/`LN10_C2`) have a short high part, so
 `integer x high part` is exact in 14 digits (`EXP_C1` has 10 significant digits for `|n8| <= 3475`; `LN10_C1` has 12 for
 `|e'| <= 64`). The generator asserts both.
 
@@ -68,38 +69,39 @@ changes of the dexp field. Two-part constants (`EXP_C1`/`EXP_C2`, `LN10_C1`/`LN1
 | 9 | `SUBROM_IDX_RND` | `fp_rnd` | [sub/fp_rnd.asm](../sub/fp_rnd.asm) |
 
 `sub/sub.asm` includes `mathwrap.asm`, `fp_sqrt.asm`, `math-coeffs.inc`, then the bodies in the order above, so they
-are one assembly unit and call each other directly: `fp_pow` calls `fp_log` and `fp_exp`; `fp_exp`, `fp_log` and the
-trig kernel call `fp_poly_horner`; `fp_log` and `fp_exp` share `fexp_tbl18addr`; `fp_sqrt` and `fp_rnd` use `fp_sin.asm`'s
-`fsc_pack_zero`. The record-copy helpers (`fat_copy18`, the `cpy_*` entries, `fsq_mk_small`,
-`one_to_arga`, `one_to_argb`, `widen_to_arga`) live in `fp_sqrt.asm`.
+are one assembly unit and call each other directly: `fp_pow` calls `fp_log` and `fp_exp`; `fp_sqrt` uses `fp_atan.asm`'s
+`fat_zero`. The moves between `DAC`, `ARG` and the scratch doubles (`dac_to_arg`, `t_to_dac`, `mul_k` and so on) are
+in `mathwrap.asm`.
 
 **Calling context.** A page-1 tenant runs with main-ROM page 1 switched out and slot-0 page 0 (BIOS and the float core)
 mapped. It can call the resident float core through the generated [sub/basic-resident-abi.inc](../sub/basic-resident-abi.inc)
-and cannot call main page-1 code or raise an error. The pack's resident surface is `fp_add`, `fp_sub`, `fp_mul`,
-`fp_div`, `mul_digits`, `fp_cmp`, `dig15_iszero`, `arga_pack_fac`, `widen_fac_to`, `widen_uint_to` and `penderr_set`. `RND` uses only
-`dig15_iszero`, `mul_digits` and `widen_fac_to`. `make subrom-abi-check` and `make subrom-closure-check` hold this.
+and cannot call main page-1 code. The generator's list is the pack's resident surface; `make subrom-abi-check` and
+`make subrom-closure-check` hold it.
 
 **Wrapper.** Each table entry is an `mw_*` stub that loads `IX` with the body and enters `math_wrap`
-([sub/mathwrap.asm](../sub/mathwrap.asm)). The wrapper copies the 39-byte scratch block `MW_HOST` (the head of the DEF FN
-shadow slots) to the stack, runs the body with interrupts enabled, restores the block, and returns with `DI`. The block is
-saved because FN formals and a PRINT USING render can be live while a math function is evaluated. `^`'s `n` and `j` ride
-in the shadow register set across the save.
+([sub/mathwrap.asm](../sub/mathwrap.asm)), which runs the body with interrupts enabled and returns with `DI`. Nothing is
+saved around a function: its scratch lies in cells that hold nothing while an expression runs (**RAM** below), so an FN
+call or a PRINT USING in progress is safe.
 
-**Compute-only tenants and errors.** A tenant leaves the result in FAC and neither sets `FACTYP` nor refreshes `DE`.
-`A` is not preserved across `CALSLT`, so only `CF` ("sub-ROM absent") and `FPERR` come back. Errors are deferred through
-`FPERR` (`penderr_set`, or a direct store). `cpow_tail` in [basic/float-arith.asm](../basic/float-arith.asm) calls the
-tenant, then `mt_back` raises `Overflow` at once if `FPERR` is 1, and otherwise sets `FACTYP` to 8 and `DE` from FAC
-(`fac_dbl_int16`). Every result is a double.
+**Results and errors.** A tenant leaves the result in `DAC`; `Overflow` is raised where it is found (`raise_now`).
+`cpow_tail` in [basic/float-arith.asm](../basic/float-arith.asm) calls the tenant, and sets `FACTYP` to 8 and `DE` from
+the result (`fac_dbl_int16`). Every result is a double. `CF` back from the call means "no sub-ROM".
+
+**SQR.** `fp_sqrt` is the pencil-and-paper square root, digit by digit. The remainder starts as 5 times the argument; the
+root carries a 5 behind its last digit, and that odd multiple of 5 is subtracted from the remainder until it no longer
+fits. The number of times it went is the next digit. Then the remainder moves one digit up. Subtraction is the only
+operation, nothing is rounded on the way, and 15 digits rounded once at the end give the correctly rounded root for every
+argument.
 
 **Main-ROM stubs** ([basic/expr.asm](../basic/expr.asm)). `evmc_prologue` parses `( expr )` through
-`ev_mc_arg_checked`: a missing parenthesis, an empty argument, a type mismatch or an error inside the argument leaves
-`FPERR` set and the tenant is not called, so `RND`'s seed is never touched by a rejected call. It then widens the
-argument into `ARGA`. `evmc_dispatch` guards `IX`, calls the tenant at `SUBROM_ENTRY_BASE_P1 + 3*index` through
+`ev_mc_arg_checked`: a missing parenthesis, an empty argument, a type mismatch or an error inside the argument is raised
+there and the tenant is not called, so `RND`'s seed is never touched by a rejected call. It then makes the argument a
+double in `DAC` (`dac_dbl`). `evmc_dispatch` guards `IX`, calls the tenant at `SUBROM_ENTRY_BASE_P1 + 3*index` through
 `cpow_tail`, and raises `subrom_absent_error` on `CF`.
 
 - `evmc_log`: a negative argument (sign tested first, so `-0` too) or zero is `Illegal function call` (`evmc_sqr_err`,
   raised at once).
-- `evmc_exp`: a coarse magnitude test, `dexp >= 4` (`|x| >= 1000`). A positive argument is `Overflow` at once, a negative
+- `evmc_exp`: a coarse magnitude test, `|x| >= 1000`. A positive argument is `Overflow` at once, a negative
   one returns 0 with no error. Otherwise the tenant runs. This guarantees the tenant's `|x| < 1000` precondition.
 - `ATN`, `SIN`, `COS`, `TAN` and `RND` are total (no domain check) and have no stub of their own. `evmc_total_scan`
   matches the selector in `evmc_total_tab` ([basic/island-0160.asm](../basic/island-0160.asm), rows of token and entry-low
@@ -117,35 +119,32 @@ level is left-associative, so `2^3^2` is 64. Unary minus is the next level down:
 `combine_pow` ([basic/float-arith.asm](../basic/float-arith.asm)), always float; it classifies the exponent and
 dispatches (§5).
 
-**RAM.** The pack claims no cells of its own except `RND_SEED`. Its working cells are aliases over the SQR scratch in
-[basic/sysvars.inc](../basic/sysvars.inc); the nine math tenants never run concurrently.
+**RAM.** The pack claims no cells of its own except `RND_SEED`. Its scratch ([basic/sysvars.inc](../basic/sysvars.inc)) is
+the number formatter's output buffer and the spare bytes behind the divide's remainder. The nine functions never run at the
+same time, except that `^` calls LOG and EXP, and it keeps its own value in `MATH_X`, which they leave alone.
 
-| alias | cell | size | role |
+| cell | where | bytes | role |
 |---|---|---|---|
-| `MATH_T`, `HORNER_G` | `SQRT_X` | FPNUM | reduction scratch; Horner's `g` |
-| `MATH_A` | `SQRT_Y` | FPNUM | persistent reduced value |
-| `MATH_R`, `HORNER_ACC` | `SQRT_R` = `FOUTBUF` | FPNUM | post-core result; Horner accumulator |
-| `HORNER_CNT`, `HORNER_PTR` | `FOUTBUF+18`, `+19` | 1, 2 | Horner and LOG j-scan loop state |
-| `MATH_SIGN`, `MATH_RECIP` | `SQRT_K`, `SQRT_ITER` | 1, 1 | ATN sign and reduction flag |
-| `MATH_N` | `SQRT_K`, `SQRT_ITER` | 2 | int16: EXP `n8`/`n`, LOG `e'`, `^`'s `n`, trig x-sign |
-| `MATH_BREAK`, `MATH_J` | `SQRT_POW10` | 1 | ATN flag; EXP `m`, LOG `j`, `^` mode, trig `quad` |
-
-`FOUTBUF` lies outside the saved `MW_HOST` block; it is idle except while PRINT formats a number.
+| `MATH_T` | `FOUTBUF` | 8 | a passing double; the polynomial's argument |
+| `MATH_A` | `FOUTBUF+8` | 8 | the reduced argument |
+| `MATH_X` | `FOUTBUF+16` | 8 | TAN's other half; `^`'s `y` while LOG runs |
+| `MATH_N` | `DIVREM+12` | 2 | int16: EXP's `n`, LOG's `e'`, `^`'s `n`; the argument's sign in ATN, SIN and TAN |
+| `MATH_J` | `DIVREM+14` | 1 | EXP's `m`, LOG's `j`, `^`'s mode, the quadrant, ATN's reductions |
+| `SQR_R`, `SQR_Q` | `DIVREM`, `DIVPAD` | 9, 9 | SQR's remainder and root |
 
 ## 3. ATN
 
 `fp_atan`, index 2. Two argument reductions and one polynomial, with `a = |x|` and the sign reapplied at the end.
 
-1. `x = 0` (`fat_zero`), the double the VG-8020 returns, read from the argument's FAC and `FACTYP`: a single with exponent
+1. `x = 0` (`fat_zero`), the double the VG-8020 returns, read from the argument's bytes: a single with exponent
    byte 0 keeps its three digit bytes (00 12 34 56 gives 00 12 34 56 00 00 00 00); a single with exponent byte &H80 (a
    signed zero, whatever its digits) gives 00 10 00 00 00 00 00 00; every other zero gives 8 zero bytes.
-2. `a > 1`: `a := 1/a`, set `MATH_RECIP`.
-3. `a > BREAK` (2 - sqrt 3, about 0.268): `a := (a*SQRT3 - 1)/(a + SQRT3)`, set `MATH_BREAK`.
+2. `a > 1`: `a := 1/a`, set bit 0 of `MATH_J`.
+3. `a > BREAK` (2 - sqrt 3, about 0.268): `a := (a*SQRT3 - 1)/(a + SQRT3)`, set bit 1.
 4. `g := a*a`, `P := horner(g, ATAN_COEF)`, `r := a*P`. `P` fits `atan(a)/a` on `g` in `[0, (2 - sqrt 3)^2]`.
-5. `MATH_BREAK`: `r := r + PI_6`. `MATH_RECIP`: `r := PI_2 - r`. Apply the sign and pack FAC.
+5. Bit 1: `r := r + PI_6`. Bit 0: `r := PI_2 - r`. Apply the sign.
 
-Constants: `ATAN_COEF` (9 terms), `PI_2`, `PI_6`, `SQRT3`, `BREAK`. RAM: `MATH_SIGN`, `MATH_RECIP`, `MATH_BREAK`, `MATH_A`
-(the reduced `a`), `MATH_T`/`HORNER_G`, `MATH_R`.
+Constants: `ATAN_COEF` (9 terms), `PI_2`, `PI_6`, `SQRT3`, `BREAK`.
 
 Accuracy: the gate asserts at most 2 ulp from the true value and at least 40 correctly rounded results over its ATN
 battery. The keyword page records a worst of 2.7 units on its wider case matrix.
@@ -160,21 +159,19 @@ Deviation: the last digit differs from the reference on some arguments, and neit
 `fp_exp`, index 3. Input `|x| < 1000`. Table-assisted reduction to a short polynomial.
 
 1. `MATH_A := x`, `q := x*EXP_RC` (`EXP_RC` = 8/ln 10).
-2. `n8` := nearest integer of `q`, read from the widened record's `dexp` and digits (round half away from zero). Stored in `MATH_N`.
-3. `n8 > 552`: `FPERR := 1`, FAC := 0 (`Overflow`). `n8 < -552`: FAC := 8 zero bytes, no error. This keeps every later exponent inside
+2. `n8` := nearest integer of `q` (a half away from zero): `q` plus or minus .5, and the integer part in `DE`.
+3. `n8 > 552`: `Overflow`. `n8 < -552`: 8 zero bytes, no error. This keeps every later exponent inside
    `fp_mul`'s pre-check range of -63..63. Borderline cases between the bound and the true limit are decided by
-   `round_and_finalize` on the final value.
-4. `m := n8 AND 7` into `MATH_J`; `n := n8 >> 3` (arithmetic) into `MATH_N`; `n8fp` (the widened signed `n8`) into `MATH_T`.
-5. `r := x - n8fp*EXP_C1 - n8fp*EXP_C2`, then `r := r - EXP_TCOR[m-1]` when `m <> 0`. `EXP_C1`+`EXP_C2` split ln 10 / 8, and
-   `EXP_TCOR` absorbs the representation error of the table record. `r` goes to `HORNER_G`.
+   the exponent of the final value.
+4. `m := n8 AND 7` into `MATH_J`; `n := n8 >> 3` (arithmetic) into `MATH_N`; `n8` as a double into `MATH_T`.
+5. `r := x - n8*EXP_C1 - n8*EXP_C2`, then `r := r - EXP_TCOR[m-1]` when `m <> 0`. `EXP_C1`+`EXP_C2` split ln 10 / 8, and
+   `EXP_TCOR` absorbs the representation error of the table entry. `r` goes to `MATH_T`.
 6. `E := horner(r, EXP_COEF)`, where `E(r) = (exp(r) - 1)/r` on `|r| <= ln 10 / 16` (padded); `w := r*E`.
 7. `p := T[m] + T[m]*w` for `m <> 0`, `p := 1 + w` for `m = 0`; `T = POW8_TBL`, `POW8_TBL[m] = round14(10^(m/8))`,
-   record 0 exactly 1. The implicit leading 1 of `exp(r) = 1 + r*E(r)` keeps the polynomial's rounding amplified by about 1.1.
-8. `p`'s `dexp += n` (an exact decimal shift), then FAC := `p + 0` through `fp_add` with a zero operand carrying the same
-   dexp as `p`. Not `fp_mul`: its exponent-sum pre-check rejects some results that fit (`EXP(145.062)`), while `fp_add`
-   has none and `round_and_finalize` checks the true exponent. The zero must share `p`'s dexp, because `fp_add` adopts the
-   larger dexp of its operands. A rescaled dexp of -64 (`e^x` in `[1E-65, 1E-64)`) is one decade below the FAC's range:
-   as on the VG-8020, FAC := exponent byte 0 with `p`'s 14 digits (a zero to every reader). Below -64, 8 zero bytes.
+   entry 0 exactly 1. The implicit leading 1 of `exp(r) = 1 + r*E(r)` keeps the polynomial's rounding amplified by about 1.1.
+8. `p`'s exponent `+= n`: an exact decimal shift, with no multiplication whose own range check could refuse a result
+   that fits (`EXP(145.062)`). An exponent of -64 (`e^x` in `[1E-65, 1E-64)`) is one decade below the range: as on the
+   VG-8020, the exponent byte is 0 with `p`'s 14 digits behind it (a zero to every reader). Below -64, 8 zero bytes.
 
 `EXP(0)` = 1 exactly with no special case. Results `EXP(145.062)` finite and `EXP(145.063)` `Overflow` follow from the
 float core's range. Underflow returns 0 without an error.
@@ -190,18 +187,18 @@ records a worst of 1.0 unit.
 
 `fp_log`, index 4. Input `x > 0`. A split plus a breakpoint table.
 
-1. Split: `e' := dexp - 1` into `MATH_N`; `MATH_A := x` with dexp forced to 1, so the digits read as a mantissa `m` in `[1,10)`.
+1. Split: `e'` := `x`'s exponent - 1 into `MATH_N`; `MATH_A := x` with the exponent forced to 1, so the digits read as a mantissa
+   `m` in `[1,10)`.
 2. j-scan: `j` is the number of `LOG_BP[1..8]` that `m` exceeds, an ascending `fp_cmp` loop that stops at the first one not
-   exceeded (`LOG_BP[j] = round14(10^((2j-1)/16))`). `j = 8` folds: `m`'s dexp := 0 (`m/10`, exact), `e' += 1`, `j := 0`.
-3. `s := (m - K[j])/(m + K[j])` with `K = POW8_TBL` (record 0 is 1.0, so `j = 0` needs no branch).
+   exceeded (`LOG_BP[j] = round14(10^((2j-1)/16))`). `j = 8` folds: `m := m/10` (exact), `e' += 1`, `j := 0`.
+3. `s := (m - K[j])/(m + K[j])` with `K = POW8_TBL` (entry 0 is 1.0, so `j = 0` needs no branch).
 4. `g := s*s`, `Q := horner(g, LOG_COEF)`, `r := s*Q` (replaces `s` in `MATH_A`). `Q` fits `2*atanh(sqrt g)/sqrt g` for `g` in
-   `[0, gmax]`, where `gmax` is computed from the emitted breakpoint and table records.
-5. Reconstruct in ascending magnitude. `e' = -1`: FAC := `r + NEGLNK_TBL[j]` (one add, with `NEGLNK[j] = round14(ln K[j] - ln 10)`,
-   because the split path would cancel a decade). Otherwise: if `e' <> 0` add `e'fp*LN10_C2`; if `j <> 0` add `LNK_TBL[j-1]`
-   (`ln` of the rounded `K[j]`); if `e' <> 0` add `e'fp*LN10_C1` last.
+   `[0, gmax]`, where `gmax` is computed from the emitted breakpoint and table entries.
+5. Reconstruct in ascending magnitude. `e' = -1`: `r + NEGLNK_TBL[j]` (one add, with `NEGLNK[j] = round14(ln K[j] - ln 10)`,
+   because the split path would cancel a decade). Otherwise: if `e' <> 0` add `e'*LN10_C2`; if `j <> 0` add `LNK_TBL[j-1]`
+   (`ln` of the rounded `K[j]`); if `e' <> 0` add `e'*LN10_C1` last.
 
-`LOG(1)` = 0 exactly with no special case. Cells: `MATH_A`, `MATH_T`/`HORNER_G`, `MATH_N`, `MATH_J`, `HORNER_CNT`/`HORNER_PTR`
-(the j-scan).
+`LOG(1)` = 0 exactly with no special case.
 
 Accuracy: at most 4 ulp from the true value on the gate's battery (at least 25 correctly rounded); the keyword page
 records a worst of 1.69 units. The results beyond 2 ulp are in the fold zone (`x` about 0.866 to 1), where
@@ -213,26 +210,25 @@ records a worst of 1.69 units. The results beyond 2 ulp are in the fold zone (`x
 
 1. `y = 0`: result 1.0, including `0^0`.
 2. `x = 0`: `y > 0` gives 0 (also for fractional `y`); `y < 0` is `Division by zero`, raised at once.
-3. `y` integer-valued and `-32768 <= y <= 32767`: the integer path. Integer-valued means `1 <= dexp <= 5` with every digit
-   from index `dexp` on zero; `dexp = 5` is compared with 32767 (`y >= 0`) or 32768 (`y < 0`). `n := |y|` rides to the
+3. `y` integer-valued and `-32768 <= y <= 32767`: the integer path. `y` is converted to an int16 and compared with itself;
+   equal digits mean it was one. `n := |y|` rides to the
    tenant in `DE`, `j` in `L` (bit 0 = `y` negative, bit 7 clear).
 4. Otherwise (fractional `y`, or integer-valued outside int16): `x < 0` is `Illegal function call` (raised at once),
    `x > 0` runs the fractional path (`j = $80`).
 
-The tenant receives `x` in `ARGA`, `y` in `ARGB`, and stores `n` and `j` in `MATH_N` and `MATH_J`.
+The tenant receives `x` in `DAC`, `y` in `ARG`, and stores `n` and `j` in `MATH_N` and `MATH_J`.
 
 **Integer path** (`fp_pow`). LSB-first square-and-multiply with a real 1.0 accumulator: `acc := 1; s := x`; while `n <> 0`,
-if `n` is odd `acc := acc*s`; `n >>= 1`; if `n <> 0` `s := s*s`. `s` lives in `SQRT_X`, an accumulator stash in `SQRT_Y`.
-After each `fp_mul` it returns on `FPERR` (overflow), then re-derives `ARGA` from FAC. For `y < 0` the reciprocal is taken
+if `n` is odd `acc := acc*s`; `n >>= 1`; if `n <> 0` `s := s*s`. `s` lives in `MATH_T`; `acc`
+waits in `MATH_A` while `s` is squared. For `y < 0` the reciprocal is taken
 after the power: `p = 0` (an underflowed product) is `Overflow`, otherwise `1/p` by `fp_div` as a tail call.
 
 The `fp_mul` pre-check (exponent sum above 63 is `Overflow`, below -63 a silent 0, before normalisation) is a property
 of the float core and gives the integer path its overflow surface.
 
-**Fractional path.** `EXP(y*LOG(x))`. `y` is pushed on the machine stack (9 words) across the direct call to `fp_log`, since
-`fp_log` and `fp_exp` clobber every spare FPNUM cell, and `MATH_J` is read once at entry. Then `t := ln(x)*y`, re-widened from
-FAC. `dexp(t) >= 4` (`|t| >= 1000`) replicates `evmc_exp`'s coarse disposition: `t > 0` sets `FPERR` 1, `t < 0` returns 0.
-Otherwise it tail-calls `fp_exp`.
+**Fractional path.** `EXP(y*LOG(x))`. `y` waits in `MATH_X` across the direct call to `fp_log`, and
+`MATH_J` is read once at entry. Then `t := ln(x)*y`. `|t| >= 1000` does as `evmc_exp` does: `t > 0` is `Overflow`,
+`t < 0` returns 0. Otherwise `fp_exp`; a zero from it is made 8 zero bytes, as `^` returns on the VG-8020.
 
 Accuracy: the positive-`y` integer path is bit-identical to the reference on the gate's anchor rows; its error against
 the true value is the squaring chain's own, held by the gate to `3*2^bitlen(n)` ulp. A negative `y` adds one correctly
@@ -249,17 +245,16 @@ One body file, one shared kernel. The reduction is the reference's measured rule
 - `t := round14(|x| * INV_TWO_PI)` (`tn_turns`), `INV_TWO_PI = 0.15915494309190`.
 - `SIN(x) = sin(2*pi*frac t)` with `x`'s sign. `COS(x) = sin(2*pi*frac s)` with `s = round14(0.25 - t)` (`cs_turns`; the
   difference is rounded before the fraction). `COS` is even.
-- `TAN(x) = SIN(x)/COS(x)`, each with its own reduction. `fp_tan` runs the kernel twice and keeps `x` and then `SIN(x)` in an
-  18-byte stack area (`ftn_swap`), since the kernel owns every `MATH_*` cell. A `COS` of exactly 0 sets `FPERR` 1
-  (`Overflow`).
+- `TAN(x) = SIN(x)/COS(x)`, each with its own reduction. `fp_tan` runs the kernel twice and keeps `x` and then `COS(x)` in
+  `MATH_X`. A `COS` of exactly 0 is `Overflow`.
 
-**`sn_kernel`** (`ARGA` = turns value `s`, either sign, returns `ARGA = sin(2*pi*s)`):
+**`sn_kernel`** (`DAC` = turns value `s`, either sign, returns `DAC = sin(2*pi*s)`):
 
 1. `quad := 2` if `s < 0`; `a := |s|`.
-2. `a >= 1E13` (`dexp >= 14`): no fraction digit remains, result 0. For `SIN` and `COS` that is `|x|` of about 6.3E13 and
+2. `a >= 1E13`: no fraction digit remains, result 0. For `SIN` and `COS` that is `|x|` of about 6.3E13 and
    above, so `TAN` there is `Overflow`.
-3. `f := a - int(a)` (digits from `dexp` on zeroed, subtracted).
-4. `q := 4f` (rounded: it only picks `n`); `n := floor(q + 0.5)` (0..4, the units digit of `q + 0.5`);
+3. `f := a - int(a)`.
+4. `q := 4f` (rounded: it only picks `n`); `n := floor(q + 0.5)` (0..4);
    `quad := (quad + n) AND 3`.
 5. `d := f - n/4`, the reduced angle in turns, `|d| <= 1/8`. Exact: `n/4` has at most two digits, so no digit of `f`
    is lost, and a result near a half or whole turn keeps `f`'s last digits as the reference does.
@@ -271,13 +266,11 @@ One body file, one shared kernel. The reduction is the reference's measured rule
    (`COS_COEF`, fitted on `u` in `[0, (pi/4)^2]`, padded). A result in `[0.7, 1]` is insensitive to `r`'s rounding.
 8. `quad AND 2` negates. This is `sin(n*pi/2 + 2*pi*d)`; only the branch taken runs.
 
-`fp_sin` and `fp_cos` pack through `fsc_trig_pack`. An exact zero (a whole or half turn) becomes the VG-8020's trig zero,
+`fp_sin` and `fp_cos` end in `fsc_trig_pack`. An exact zero (a whole or half turn) becomes the VG-8020's trig zero,
 exponent byte 0 with 2 pi's digits, 00 62 83 18 53 07 17 96 (`fsc_trig_zero`); `fp_tan` returns the same zero when its
 SIN is 0 and its COS is not, and `Overflow` when its COS is 0.
 
-Constants: `SIN_COEF`, `COS_COEF` (7 terms each), `INV_TWO_PI`, `HALF_PI` = 1.5707963267949. Cells: `MATH_A` (`f`, then
-`d` on the sine branch), `HORNER_G` (`w` or `u`), `MATH_J` (`quad`), `MATH_N` (the wrapper's x-sign byte, untouched by the
-kernel).
+Constants: `SIN_COEF`, `COS_COEF` (7 terms each), `INV_TWO_PI`, `HALF_PI` = 1.5707963267949.
 
 Accuracy: the reference's reduction is reproduced, so the oracle is the reference. The gate holds `SIN` and `COS` within
 4E-14 of it and `TAN` within 2 ulp of it, with floors on how many rows must be equal to it.
@@ -293,7 +286,7 @@ recovered by observing the reference's output and fitting the recurrence.
 - State `S`, a 14-digit integer. `advance(S) = (A*S + C) mod 10^14`, with `A = 21132486540519`, `C = 14389820420821`,
   `S0 = 40649651372358`.
 - `RND(x > 0)`: `S := advance(S)`, return `S*1E-14` (the value of `x` is ignored). `RND(0)`: return `S*1E-14`, no advance.
-  `RND(x < 0)`: `S := advance(mant14)`, where `mant14` is `ARGA`'s 14 digit slots read as an integer (sign and exponent
+  `RND(x < 0)`: `S := advance(mant14)`, where `mant14` is `x`'s 14 digits read as an integer (sign and exponent
   ignored, so `RND(-1)`, `RND(-.001)` and `RND(-1E9)` agree), return `S*1E-14`.
 - The value is a double in [0, 1). No domain errors.
 
@@ -302,12 +295,12 @@ first, at `RNDX+1`; `RNDX` is the published 8-byte seed cell, byte 0 reading 0. 
 `rnd_reset` ([basic/vars.asm](../basic/vars.asm)), called from `clear_vars` (cold boot, `NEW`, `CLEAR`, `RUN`) and from
 `store_line` (a typed program line). It is the only persistent cell the pack owns.
 
-**Arithmetic.** The product is `mul_digits`' ([basic/float-arith.asm](../basic/float-arith.asm)), the digit multiply inside
+**Arithmetic.** The product is `mul_digits`' ([basic/dacmath.asm](../basic/dacmath.asm)), the digit multiply inside
 `fp_mul`: all 28 digits, packed. `fp_mul` keeps the high 14; `RND` takes the low 14, adds `C` packed and drops the final
-carry, and that is the new `RND_SEED`. For `x > 0` the seed reaches `ARGA`'s digit slots as a double in FAC, widened.
+carry, and that is the new `RND_SEED`. For `x > 0` the seed's digits go to `DAC` first.
 
-**Output.** `rnd_seed_fac` puts the 14 digits in FAC with the exponent of 0.d0d1..d13; while the first digit is 0 the digits
-move one place up and the exponent drops by one. After 14 of those `S` was 0 and FAC := 0.
+**Output.** `rnd_seed_fac` puts the 14 digits in `DAC` with the exponent of 0.d0d1..d13; while the first digit is 0 the digits
+move one place up and the exponent drops by one. After 14 of those `S` was 0 and so is the result.
 
 Deviations: none known ([RND](keywords/RND.md)).
 

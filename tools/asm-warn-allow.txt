@@ -143,12 +143,8 @@ main basic/files.asm unused ms_ptrfil0
 main basic/files.asm unused pdfcb_resume
 main basic/files.asm unused ris_notlf
 main basic/files.asm unused rl_inl_bios
-main basic/float-arith.asm unused ai14_done
-main basic/float-arith.asm unused ai6_done
 main basic/float-arith.asm unused caddsub_disp
-main basic/float-arith.asm unused cpow_dexp5
 main basic/float-arith.asm unused crt_cp
-main basic/float-arith.asm unused fpa_combine
 main basic/float-arith.asm unused sdiv_ret
 main basic/float.asm unused basicint_3297
 main basic/float.asm unused ms_smul_ent
@@ -237,9 +233,6 @@ sub errmsg.asm unused em_offer
 sub errmsg.asm unused em_scan0
 sub fatprim.asm unused t_fch_hdr
 sub fcbname.asm unused fcbn_store
-sub fp_exp.asm unused fexp_scale
-sub fp_sqrt.asm unused fsqn_up_check
-sub fp_sqrt.asm unused one_to_hl
 sub graphics.asm unused g8_reprogram
 sub graphics.asm unused gcep_plot
 sub graphics.asm unused gfx_paint_cell
@@ -283,3 +276,4 @@ disk pageenv.asm unused bdd_call
 disk basic/fat-prim-body.inc unused fat_dir_create
 disk runtime.asm unused conout_not_dispatch
 disk kernel-errtext.asm unused srd_tag
+sub circleparse.asm unused cpt_asp_done

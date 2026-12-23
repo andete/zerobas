@@ -220,12 +220,6 @@ rdslt_scan:
 ; --- pure-data blocks in the font island ---------------
 ; Read only by absolute `ld` sites. `rn_in` is an equ alias of in_msg in
 ; basic/program.asm (sub/pgmedit.asm imports it as p0_rn_in).
-tkf_ref32767:
-                db      3,2,7,6,7           ; signed 16-bit ceiling
-tkf_ref65535:
-                db      6,5,5,3,5           ; unsigned 16-bit ceiling
-tkf_ref32768:
-                db      3,2,7,6,8           ; negative magnitude ceiling (-32768)
 in_msg:         db      " in ",0
 brk_msg:        db      "Break",0
 

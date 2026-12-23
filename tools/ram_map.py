@@ -1205,13 +1205,12 @@ def selftest(lo, hi) -> int:
     ok["A10 NEGATIVE: and the control reproduces the OLD coverage exactly, "
        "so the gain is the continuations and nothing else"] = \
         len(b_flat.width) == len(Map("basic", lo, hi, joint=False).width)
-    # (HORNER_PTR is the anchor cell, on a full-range map as above)
+    # (PLF_RA is the anchor cell, on a full-range map as above)
     bj_full = Map("basic", 0, 0x10000, joint=True)
     bf_full = Map("basic", 0, 0x10000, joint=False)
-    a_shsrc = bj_full.vals["HORNER_PTR"]
-    ok[f"A10 HORNER_PTR ${a_shsrc:04X} reads 2 B with joining and nothing "
-       "without it (the ADDRESS is derived, not typed -- FOUTBUF+19 -- so it "
-       "cannot rot when FOUTBUF moves)"] = \
+    a_shsrc = bj_full.vals["PLF_RA"]
+    ok[f"A10 PLF_RA ${a_shsrc:04X} reads 2 B with joining and nothing "
+       "without it (the address is read from the symbol, not typed here)"] = \
         bj_full.width.get(a_shsrc) == 2 and bf_full.width.get(a_shsrc) is None
 
 

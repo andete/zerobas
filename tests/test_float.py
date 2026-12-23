@@ -170,23 +170,16 @@ decimal.getcontext().prec = 40
 D = decimal.Decimal
 
 
-def poke_fpnum(m, base, value):
-    """Write an FPNUM record (sign:1, dexp:2, dig:15) at `base` representing
-    the exact decimal `value` (a Decimal or int; 0 -> canonical zero)."""
+def poke_dbl(m, base, value):
+    """Write the exact decimal `value` (a Decimal or int, at most 14 digits) at
+    `base` as a packed double; 0 -> eight zero bytes."""
     value = D(value)
     if value == 0:
-        m.poke(base, bytes(18))
+        m.poke(base, bytes(8))
         return
-    sign = 0x80 if value < 0 else 0x00
-    mag = -value if value < 0 else value
-    digits, exp = mag.as_tuple().digits, mag.as_tuple().exponent
-    # digits is the significant-digit tuple MSD-first; the value's dec_exp
-    # (0.d1d2...*10^dec_exp convention) = (len(digits) + exp).
-    dec_exp = len(digits) + exp
-    dig14 = (list(digits) + [0] * 14)[:14]
-    m.poke(base, bytes([sign]))
-    m.poke_w(base + 1, dec_exp & 0xFFFF)
-    m.poke(base + 3, bytes(dig14 + [0]))  # 14 sig + 1 guard(always 0 on load)
+    digits, exp = value.as_tuple().digits, value.as_tuple().exponent
+    text = "".join(map(str, digits)).ljust(14, "0")[:14]
+    m.poke(base, bytes([len(digits) + exp + 64 | (0x80 if value < 0 else 0)]) + bytes.fromhex(text))
 
 
 def decode_fac(m, s):
@@ -229,15 +222,14 @@ def run_f2(m, s, ck):
         fails += not ok
         print(f"{'PASS' if ok else 'FAIL'}  {label}: got {got!r} want {want!r}")
 
-    ARGA = s["ARGA"]
-    ARGB = s["ARGB"]
+    DAC, ARG = s["DAC"], s["ARG"]
     FACTYP = s["FACTYP"]
 
     def do_op(routine, a, b):
-        """poke ARGA<-a, ARGB<-b, call the BCD op, return (decoded FAC value
+        """poke DAC<-a, ARG<-b, call the BCD op, return (decoded FAC value
         or None if ERR set, ERR byte)."""
-        poke_fpnum(m, ARGA, a)
-        poke_fpnum(m, ARGB, b)
+        poke_dbl(m, DAC, a)
+        poke_dbl(m, ARG, b)
         m.raised = 0
         m.call(routine)
         err = m.raised
@@ -266,31 +258,21 @@ def run_f2(m, s, ck):
     # Y = 1E-13 packed UNNORMALISED (FAC+1 = 0) and a 14-digit small operand lost its
     # low digits. decode_fac reads an unnormalised FAC as the same number, so the
     # leading digit is checked too.
-    # D-TRAPCOST (2026-11-06): widen_uint_to builds a magnitude under 100 without
-    # div10. Every magnitude 0..1099 and every 7th to 65535, both signs (the full
-    # sweep passed once, 68 s): the FPNUM record (sign, dexp,
-    # all 15 digits) must be the decimal digits of n -- the fast path and the loop
-    # side by side, and their boundary at 99 / 100.
+    # dbl_uint: a magnitude in DE and a sign in A become the double at HL
     WREC = 0xC400
     bad = []
-    # D-TRAPCOST (2026-11-07): magnitudes >= 100 by powers of ten (wu_tenpow): the
-    # 3 / 4 / 5-digit boundaries and the top digits, which the stride above skips.
     edges = [999, 1000, 1001, 9990, 9999, 10000, 10001, 19999, 20000, 59999, 60000, 65534]
     for mag in list(range(1100)) + list(range(1100, 65536, 7)) + edges + [65535]:
         for sign in (0, 0x80):
-            m.call("widen_uint_to", hl=WREC, a=sign, de=mag)
-            rec = m.peek(WREC, 18)
-            if mag == 0:
-                want = bytes(18)
-            else:
-                ds = [int(c) for c in str(mag)]
-                want = bytes([sign, len(ds), 0] + ds + [0] * (15 - len(ds)))
-            if rec != want:
+            m.call("dbl_uint", hl=WREC, a=sign, de=mag)
+            rec = m.peek(WREC, 8)
+            want = bytes([sign | 64 + len(str(mag))]) + bytes.fromhex(str(mag).ljust(14, "0"))
+            if rec != want and not (mag == 0 and rec[0] == 0):
                 bad.append((mag, sign, rec.hex()))
                 break
         if len(bad) > 3:
             break
-    ckf("widen_uint_to: magnitudes 0..1099 + every 7th to 65535 + the digit-count edges, both signs", bad[:3], [])
+    ckf("dbl_uint: magnitudes 0..1099 + every 7th to 65535 + the digit-count edges, both signs", bad[:3], [])
 
     FAC = s["FAC"]
     for routine, a, b, want in [
@@ -358,8 +340,8 @@ def run_f2(m, s, ck):
         (D(".1"), D(".1"), 2),
     ]
     for a, b, want in CMP_CASES:
-        poke_fpnum(m, ARGA, a)
-        poke_fpnum(m, ARGB, b)
+        poke_dbl(m, DAC, a)
+        poke_dbl(m, ARG, b)
         cpu = m.call("fp_cmp")
         ckf(f"fp_cmp({a},{b})", cpu.a, want)
 
@@ -510,16 +492,10 @@ def to_signed(v):
 
 
 def _poke_fac_from_decimal(m, s, value):
-    """Populate FAC/FACTYP (double) directly from a Decimal, for converter
-    tests that read FAC/FACTYP rather than ARGA/ARGB."""
-    ARGA = s["ARGA"]
-    poke_fpnum(m, ARGA, value)
-    # ARGA is [sign:1][dexp:2][dig:15]; FAC/FACTYP want the packed format,
-    # so route through fp_add(ARGA,0) to get a clean packed FAC via the
-    # already-verified pack path (round_and_finalize).
-    poke_fpnum(m, s["ARGB"], D(0))
+    """DAC := value, as a double."""
+    poke_dbl(m, s["DAC"], value)
+    m.poke(s["FACTYP"], 8)
     m.raised = 0
-    m.call("fp_add")
 
 
 def run():

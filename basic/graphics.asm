@@ -484,10 +484,10 @@ cp_loop:
                 jr      z,cp_req_coord      ; DREQ=1: parse centre (x,y)
                 dec     a
                 jr      z,cp_req_int        ; DREQ=2: eval int16 (r / c)
-                ; DREQ=3: eval a float expression (angle / aspect) -> ARGA canonical
+                ; DREQ=3: eval a float expression (angle / aspect) -> DAC, a double
                 call    eval                ; HL advanced; value in FAC
-                push    hl                  ; arga_widen clobbers HL (ld hl,ARGA); it
-                call    arga_widen          ; cannot raise, so GFX_DPTR is
+                push    hl                  ; dac_dbl clobbers HL; it
+                call    dac_dbl             ; cannot raise, so GFX_DPTR is
                 pop     hl                  ; stored after it with nothing observable lost
                 jr      cp_store
 cp_req_coord:
