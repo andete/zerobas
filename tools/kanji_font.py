@@ -55,18 +55,6 @@ class Dots:
         self.d |= {(i, j) for i, j in d if {(i + 1, j), (i - 1, j), (i, j + 1), (i, j - 1)} - d}
         return self
 
-    def poly(self, pts):
-        """a filled polygon"""
-        for j in range(16):
-            for i in range(16):
-                inside = False
-                for (x, y), (x1, y1) in zip(pts, pts[1:] + pts[:1]):
-                    if (y > j) != (y1 > j) and i < (x1 - x) * (j - y) / (y1 - y) + x:
-                        inside = not inside
-                if inside:
-                    self.d.add((i, j))
-        return self
-
     def flip(self):
         return Dots((14 - x, y) for x, y in self.d)
 
@@ -86,7 +74,6 @@ class Dots:
 
 def symbols():
     """{JIS code: rows}: our own drawings"""
-    from math import cos, pi, sin
     D = Dots
     s = {}
     s[0x2124] = D().box(2, 11, 3, 12).line((3, 13), (2, 14))
@@ -107,7 +94,7 @@ def symbols():
     s[0x2149] = s[0x2147] + s[0x2147].move(4)
     s[0x2146] = D().line((13, 1), (12, 2)).box(12, 3, 13, 4)
     s[0x2148] = s[0x2146] + s[0x2146].move(-4)
-    s[0x214C] = D().line((13, 0), (11, 2), (11, 12), (13, 14))
+    s[0x214C] = D().line((13, 0), (9, 4), (9, 10), (13, 14))
     s[0x214E] = D().line((13, 0), (10, 0), (10, 14), (13, 14))
     s[0x2156] = D().line((14, 0), (9, 0), (9, 9))
     s[0x2158] = D().line((14, 0), (8, 0), (8, 10), (10, 10), (10, 2), (14, 2), (14, 0))
@@ -135,15 +122,18 @@ def symbols():
     s[0x216C] = D().line((3, 0), (1, 4))
     s[0x216D] = D().line((3, 0), (1, 4)).line((7, 0), (5, 4))
     s[0x2174] = D().line((5, 1), (3, 13)).line((11, 1), (9, 13)).line((1, 5), (13, 5)).line((1, 9), (13, 9))
-    s[0x217A] = D().poly([(7 + (7.6 if k % 2 == 0 else 3.1) * sin(k * pi / 5), 7.6 - (7.6 if k % 2 == 0 else 3.1) * cos(k * pi / 5))
-                          for k in range(10)])
+    s[0x217A] = D()                                 # each row from its left edge to the same distance from the right one
+    for y, xs in enumerate(((7,), (7,), (6,), (6,), (5,), (0,), (1,), (3,), (4,), (4,), (3,), (3,), (2, 6), (2, 4), (1, 3))):
+        s[0x217A].line((xs[0], y), (xs[1] if len(xs) > 1 else 14 - xs[0], y))
+        s[0x217A].line((14 - xs[0], y), (14 - xs[1] if len(xs) > 1 else xs[0], y))
     s[0x217B], s[0x217C], s[0x217D] = D().ring(7, 7, 6), D().disc(7, 7, 6), D().ring(7, 7, 6).ring(7, 7, 3)
     s[0x227E] = D().ring(7, 7, 7)
     s[0x217E] = D().line((7, 0), (14, 7), (7, 14), (0, 7), (7, 0))
     s[0x2221] = D((x, y) for x in range(15) for y in range(15) if abs(x - 7) + abs(y - 7) <= 7)
     s[0x2222] = D().line((1, 1), (13, 1), (13, 13), (1, 13), (1, 1))
     s[0x2223] = D().box(1, 1, 13, 13)
-    s[0x2228] = D().line((1, 1), (13, 13)).line((13, 1), (1, 13)).box(7, 2, 7, 3).box(7, 11, 7, 12).box(2, 7, 3, 7).box(11, 7, 12, 7)
+    s[0x2228] = D().line((1, 1), (13, 13)).line((13, 1), (1, 13)).box(6, 1, 8, 2).box(6, 12, 8, 13).box(
+        1, 6, 2, 8).box(12, 6, 13, 8)
     s[0x223A] = D().line((12, 2), (5, 2), (2, 5), (2, 9), (5, 12), (12, 12)).line((2, 7), (12, 7))
     s[0x223C] = D().line((12, 1), (4, 1), (2, 3), (2, 7), (4, 9), (12, 9)).line((2, 12), (12, 12))
     s[0x223B], s[0x223D] = s[0x223A].flip(), s[0x223C].flip()
