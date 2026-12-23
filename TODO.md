@@ -6,7 +6,7 @@ technical rulings) are in [docs/roadmap.md](docs/roadmap.md); the history in [to
 archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `python3 tools/todo_items.py --new` /
 `--close`; cite an item by its file, never by a line of this page.
 
-## Open (159)
+## Open (161)
 
 ### TIER 1 (14)
 
@@ -25,7 +25,7 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [ ] **D-KWSPEC — Elephant / goldfish spec pages for the BASIC keywords** -> [D-KWSPEC](todo/open/D-KWSPEC.md) <!-- item:open/D-KWSPEC -->
 - [ ] **D-CARTSCAN — A cartridge that starts at $8000 never starts, and SLTATR stays empty** -> [D-CARTSCAN](todo/open/D-CARTSCAN.md) <!-- item:open/D-CARTSCAN -->
 
-### TIER 2 (7)
+### TIER 2 (8)
 
 - [ ] **D-TESTSTRATEGY — Formalise the test strategy at a high level, then optimise the whole test system** -> [D-TESTSTRATEGY](todo/open/D-TESTSTRATEGY.md) <!-- item:open/D-TESTSTRATEGY -->
 - [ ] **D-SPACETOOL — Z80 space tooling over pasmo: the placer, then one space scout over every image** -> [D-SPACETOOL](todo/open/D-SPACETOOL.md) <!-- item:open/D-SPACETOOL -->
@@ -34,6 +34,7 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [ ] **D-LOADERBASIC — Study: a small BASIC inside C-BIOS's own main ROM, grown in steps from there** -> [D-LOADERBASIC](todo/open/D-LOADERBASIC.md) <!-- item:open/D-LOADERBASIC -->
 - [ ] **D-REALDISKPROGS — Programs that go further on MS-BASIC than on ours, both with a real disk ROM** -> [D-REALDISKPROGS](todo/open/D-REALDISKPROGS.md) <!-- item:open/D-REALDISKPROGS -->
 - [ ] **D-COPYDRIVE — `COPY "A.TXT" TO "B:"`, a drive without a name, is Bad file name with our disk ROM** -> [D-COPYDRIVE](todo/open/D-COPYDRIVE.md) <!-- item:open/D-COPYDRIVE -->
+- [ ] **D-CBIOSVIDEO — Split C-BIOS's video.asm into a main-ROM, a sub-ROM and a small shared file** -> [D-CBIOSVIDEO](todo/open/D-CBIOSVIDEO.md) <!-- item:open/D-CBIOSVIDEO -->
 
 ### TIER 3 (3)
 
@@ -41,8 +42,10 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [ ] **D-CHGMOD4PAGE — CHGMOD 4 leaves DPPAGE as it was; the MSX2 machines set it to 0** -> [D-CHGMOD4PAGE](todo/open/D-CHGMOD4PAGE.md) <!-- item:open/D-CHGMOD4PAGE -->
 - [ ] **D-DOSSHAREISR — Could zerobas-dos use the disk ROM's $0038 handler instead of its own?** -> [D-DOSSHAREISR](todo/open/D-DOSSHAREISR.md) <!-- item:open/D-DOSSHAREISR -->
 
-### TIER 4 (8)
+### TIER 4 (10)
 
+- [ ] **D-SETMODEPAGE — SETTXT, SETT32, SETGRP and SETMLT use page 0; the MSX2 machines use DPPAGE** -> [D-SETMODEPAGE](todo/open/D-SETMODEPAGE.md) <!-- item:open/D-SETMODEPAGE -->
+- [ ] **D-CURSORCALLS — NSETCX, SETC in SCREEN 3 and SCANR differ from the MSX2 machines in rare cases** -> [D-CURSORCALLS](todo/open/D-CURSORCALLS.md) <!-- item:open/D-CURSORCALLS -->
 - [ ] **Compare RAM usage against the reference, cell by cell, over the whole RAM map** -> [X-COMPARE-RAM-USAGE-AGAINST-THE-REFERENCE](todo/open/X-COMPARE-RAM-USAGE-AGAINST-THE-REFERENCE.md) <!-- item:open/X-COMPARE-RAM-USAGE-AGAINST-THE-REFERENCE -->
 - [ ] **D-BOOTCELLS — After power-on, FRETOP and about 20 more system cells differ from the VG-8020's** -> [D-BOOTCELLS](todo/open/D-BOOTCELLS.md) <!-- item:open/D-BOOTCELLS -->
 - [ ] **D-OWNCELLS — zerobas keeps some of its state in bytes MSX1 leaves undefined; references read 0** -> [D-OWNCELLS](todo/open/D-OWNCELLS.md) <!-- item:open/D-OWNCELLS -->
@@ -52,9 +55,8 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [ ] **D-FILECELLS — Disk BASIC's file statements keep their per-call state in other cells than both references** -> [D-FILECELLS](todo/open/D-FILECELLS.md) <!-- item:open/D-FILECELLS -->
 - [ ] **D-FMTSS — A two-sided FORMAT on a single-sided image: the CF-3300 says "Disk error", ours "Format complete"** -> [D-FMTSS](todo/open/D-FMTSS.md) <!-- item:open/D-FMTSS -->
 
-### TIER 5 (6)
+### TIER 5 (5)
 
-- [ ] **D-CBIOSVIDEO — Split C-BIOS's video.asm into a main-ROM, a sub-ROM and a small shared file** -> [D-CBIOSVIDEO](todo/open/D-CBIOSVIDEO.md) <!-- item:open/D-CBIOSVIDEO -->
 - [ ] **D-PCMRECRATE — At what rate does a real turbo R's PCMREC sample?** -> [D-PCMRECRATE](todo/open/D-PCMRECRATE.md) <!-- item:open/D-PCMRECRATE -->
 - [ ] **LOAD has cells of its own and the reference's loop is per sector; the built slice is the wrong shape** -> [X-STEP-9-RE-OPENED-WITH-AN](todo/open/X-STEP-9-RE-OPENED-WITH-AN.md) <!-- item:open/X-STEP-9-RE-OPENED-WITH-AN -->
 - [ ] **D-ASCTAPESPD — An ASCII BASIC tape's load (RUN"CAS:") and SAVE ,A against the VG-8020's speed** -> [D-ASCTAPESPD](todo/open/D-ASCTAPESPD.md) <!-- item:open/D-ASCTAPESPD -->

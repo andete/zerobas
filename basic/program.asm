@@ -123,6 +123,8 @@ dl_quiet:
 dl_direct:
                 ld      hl,dir_line         ; CURLINE = dir_line is what makes it one
                 ld      (CURLINE),hl
+                ld      hl,empty_line       ; no statement runs yet: SAVTXT names an empty one, so RESUME NEXT after
+                ld      (SAVTXT),hl         ; an error in crunching ends the line (MS-BASIC has its ENDPRG here)
                 xor     a                   ; left at 1 by the last END or STOP
                 ld      (ENDFLAG),a
                 inc     a

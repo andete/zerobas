@@ -15,3 +15,5 @@
         - The restart in place of `Illegal function call in 20` is chance: a PC boot sector, whose 8086 bytes run as Z80 code. Nothing to fix.
         - `Syntax error in 32896` (2 disks) is MemMan's restart of Disk BASIC: D-CARTSCAN.
         - With D-CARTSCAN built, 12 of the 55 disks still end differently on the full BASIC, the PC boot sector among them.
+        - Where the 11 part from MS-BASIC, same disk ROM on both: most run the same lines and then stay in machine code that goes on, on the
+          reference, to a game. One starts the machine over at a line's `BLOAD` or `USR`; one loops through a restart. Next: that restart.

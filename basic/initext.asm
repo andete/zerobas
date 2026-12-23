@@ -46,3 +46,7 @@ slt_slot:
                 ld      a,e
                 or      a
                 ret
+
+; A line with nothing on it: the byte before a statement (any but 0), the line's end byte and a link of 0.
+; In page 0, as RESUME NEXT looks for the statement's end from the sub-ROM, which is in page 1.
+empty_line:     db      ":",0,0,0
