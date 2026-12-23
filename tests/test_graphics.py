@@ -432,8 +432,8 @@ def _rd16s(m, name):
     return v - 0x10000 if v >= 0x8000 else v
 
 
-def zbres(m, x0, y0, x1, y1):
-    """The dots gfx_draw_seg plots, in order; the plot itself spoils every register it may."""
+def zbres(m, x0, y0, x1, y1, plotter="gfx_rmw_g2"):
+    """The dots gfx_draw_seg plots (SCREEN 3: with plotter gfx_rmw_at_mc), in order; the plot itself spoils every register it may."""
     for name, val in (("GFX_X1", x0), ("GFX_Y1", y0), ("GFX_X2", x1), ("GFX_Y2", y1)):
         m.poke_w(m.addr(name), val)
     pts = []
@@ -441,9 +441,9 @@ def zbres(m, x0, y0, x1, y1):
     def plot(mm):
         pts.append((mm.cpu.e, mm.cpu.d))
         mm.cpu.a = mm.cpu.bc = mm.cpu.de = mm.cpu.hl = 0x55
-    m.trap("gfx_rmw_at", plot)
+    m.trap(plotter, plot)
     m.call("gfx_draw_seg")
-    del m.traps[m.addr("gfx_rmw_at")]
+    del m.traps[m.addr(plotter)]
     return pts
 
 
@@ -756,6 +756,15 @@ def run():
         got = zbres(m, *line)
         check(got == want, f"gfx_draw_seg {line} -> {len(got)} dots"
               + ("" if got == want else f"  first difference {[p for p in zip(got, want) if p[0] != p[1]][:2]}"))
+
+    # SCREEN 3: the same line between the end points' 4x4 cells.
+    mode = m.peek(m.addr("SCRMOD"), 1)
+    m.poke(m.addr("SCRMOD"), b"\x03")
+    for line in BRES_LINES + more:
+        want = [(4 * x, 4 * y) for x, y in pybres(*(c // 4 for c in line))]
+        got = zbres(m, *line, plotter="gfx_rmw_at_mc")
+        check(got == want, f"gfx_draw_seg SCREEN 3 {line} -> {len(got)} cells")
+    m.poke(m.addr("SCRMOD"), mode)
 
     # --- G4 CIRCLE tenant math (sub-rom, rom_base=0) ---------------------------
     # gfx_circ_init/next: the pure midpoint-circle stepper == pymidpoint (own

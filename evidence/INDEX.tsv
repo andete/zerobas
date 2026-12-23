@@ -2913,6 +2913,7 @@ evidence/drawclash_vram.out	c7742c2e786e				unknown
 evidence/drawcompact_clear_probe.out	e98624bdadc5				unknown	
 evidence/drawcompact_disk.out	e98624bdadc5				unknown	
 evidence/drawcompact_fremem.out	e98624bdadc5				unknown	
+evidence/drawings.out		probes/basic/basic_probe_drawings.py			stated	file
 evidence/drawinplace_after.out	a3bee7e37488				unknown	
 evidence/drawinplace_before.out	a3bee7e37488				unknown	
 evidence/drawinplace_knife.out	a3bee7e37488				unknown	
@@ -3450,7 +3451,7 @@ evidence/i2_char.py	1fe02d277dc5				n/a
 evidence/i2_frame.py	559e15dbfa52				n/a	
 evidence/i2_input_notes.md	1fe02d277dc5				n/a	
 evidence/i2_pinmap.py	f25ad594722d				n/a	
-evidence/idioms.out		probes/basic/basic_probe_idioms.py			stated	file
+evidence/idioms.out	64dfc6bd5f15	probes/basic/basic_probe_idioms.py			stated	file
 evidence/iffread_journal_noseed.out	01503928f7c4				unknown	
 evidence/iffread_journal_seed.out	01503928f7c4				unknown	
 evidence/ifgoto_after.out	d43b2bd398d6				unknown	

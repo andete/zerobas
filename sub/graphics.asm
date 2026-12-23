@@ -572,7 +572,8 @@ glo_done:
 ; ---------------------------------------------------------------------------
 ; gfx_draw_seg — draw the segment GFX_X1/Y1 - GFX_X2/Y2, both ends included. Interrupts
 ; are on; each dot's VRAM access has its own di. The longer axis moves with every dot, the
-; other one when the error, dmaj>>1 at first, reaches dmaj. Clobbers everything.
+; other one when the error, dmaj>>1 at first, reaches dmaj. In SCREEN 3 a dot is a 4x4 cell: where in
+; its cell an end point lies makes no difference (as the VG-8020). Clobbers everything.
 ; ---------------------------------------------------------------------------
 gfx_draw_seg:
                 ld      a,(GFX_X1)
@@ -583,6 +584,13 @@ gfx_draw_seg:
                 ld      l,a
                 ld      a,(GFX_Y2)
                 ld      h,a
+                call    gfx_is_mc
+                jr      nz,gds_dots
+                call    gds_cells           ; SCREEN 3: the line runs in 4x4 cells
+                ex      de,hl
+                call    gds_cells
+                ex      de,hl
+gds_dots:
                 ld      a,d
                 cp      h
                 jr      c,gds_down
@@ -621,7 +629,10 @@ gds_loop:
                 push    de
                 push    bc
                 di
-                call    gfx_rmw_at
+                call    gfx_is_mc
+                jr      z,gds_mc
+                call    gfx_rmw_g2
+gds_put:
                 ei
                 pop     bc
                 pop     de
@@ -662,6 +673,20 @@ gds_dx:
                 ld      e,a
                 jr      gds_loop
 
+gds_mc:
+                sla     d                   ; back to dots
+                sla     d
+                sla     e
+                sla     e
+                call    gfx_rmw_at_mc
+                jr      gds_put
+gds_cells:                                  ; H and L, dots -> cells
+                srl     h
+                srl     h
+                srl     l
+                srl     l
+                ret
+
 ; ---------------------------------------------------------------------------
 ; gfx_plot_cur — plot the pixel at (GFX_CX,GFX_CY) if it is on-screen, as a
 ; read-modify-write with the colour clash. GFX_C = colour. Interrupts are EI on
@@ -700,6 +725,7 @@ gfx_rmw_at:
                 ; this routine, so one branch covers their write side.
                 call    gfx_is_mc
                 jp      z,gfx_rmw_at_mc
+gfx_rmw_g2:                                 ; (SCREEN 2 only)
                 call    gfx_calc_addr       ; HL = pattern addr, C = mask (B clobbered)
                 ld      (CLOC),hl
                 ld      a,c

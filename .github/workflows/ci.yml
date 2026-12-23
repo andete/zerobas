@@ -216,7 +216,7 @@ jobs:
       - name: recorded and zerobas-only suites, 4 at a time
         run: |
           ZEROBAS_RECORDED=replay make -j4 -k --output-sync=target \
-          prec-acceptance tabs-acceptance idioms-acceptance error-trap-acceptance cursor-acceptance tapebios-acceptance str-domain-acceptance \
+          prec-acceptance tabs-acceptance idioms-acceptance drawings-acceptance error-trap-acceptance cursor-acceptance tapebios-acceptance str-domain-acceptance \
           direct-ctrl-acceptance onerr0-acceptance nohash-acceptance loadtail-acceptance drvinf-acceptance \
           clmlst-acceptance f37dterm-acceptance runtail-acceptance p1multi-acceptance endclose-acceptance nobasicstart-acceptance cartclaim-acceptance \
           initio-acceptance blds-acceptance readvar-acceptance loader-acceptance casbaud-acceptance runline-acceptance \

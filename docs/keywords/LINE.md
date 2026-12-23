@@ -58,7 +58,8 @@ empty comma (`LINE(0,0)-(9,9),,B`).
 - **The colour defaults to the foreground colour** and is checked, 0 to 15.
   Each pixel takes the SCREEN 2 colour clash exactly as [`PSET`](PSET.md)
   does.
-- **SCREEN 3 works too;** in SCREEN 0 or 1 `LINE` is `Illegal function call`,
+- **In SCREEN 3 a line runs in blocks** of 4 by 4 dots: where in its block an end point lies makes no
+  difference. In SCREEN 0 or 1 `LINE` is `Illegal function call`,
   checked after the two points and before the colour.
 
 | you write | you get |
@@ -111,6 +112,9 @@ The one rung not yet proven is **RAM usage**.
 
 ## What we found, and how
 
+- **A slanted line in SCREEN 3 was too thick** (fixed 2026-12-23). zerobas stepped dot by dot and coloured each
+  block it touched, so the line had extra blocks at its corners. The VG-8020 turns the end points into blocks first.
+  Evidence: [`drawings.out`](../../evidence/drawings.out).
 - **Lines over a drawing could end in other colours** (fixed 2026-12-23). Eight
   neighbouring dots share two colours, so the order in which a line's dots are
   drawn shows. The VG-8020 starts at the upper end, and at equal height at the second
