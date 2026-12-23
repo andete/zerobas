@@ -34,7 +34,7 @@ date.
 
 ### Fixed
 - The start-up's RAM search left $F0 in the first byte of every RAM page; a disk's boot loader that ran through empty RAM reset the machine
-- GTPAD: the touch pad's position never moved after the first touch, and a lifted pen read as still down
+- GTPAD could give a wrong touch pad position when the pen was lifted during the read; the read is also faster
 - PHYDIO returned HL changed after a disk access
 - CALLF gave the called routine a stray flags byte in IY instead of the caller's
 - ISFLIO did not call its hook H.ISFL

@@ -2939,6 +2939,9 @@ $(ZEROBAS_DOS_DSK): tools/zerobas-dos.pin tools/fetch_zerobas_dos.py
 msxtr-acceptance: machines $(ZEROBAS_DOS_DSK)
 	python3 probes/bios/msxtr_acceptance.py --selftest
 	python3 probes/bios/msxtr_acceptance.py
+# --- pad-acceptance: GTPAD with a scripted pen in an openMSX replay: no window, no mouse ---
+pad-acceptance: machines
+	python3 probes/bios/pad_replay.py
 zerobas-dos-acceptance: machines $(ZEROBAS_DOS_DSK) $(DISK_TEST_DSK)
 	ZEROBAS_DOS_DISK=$(abspath $(ZEROBAS_DOS_DSK)) python3 -u probes/disk/disk_probe_dossession.py
 	ZEROBAS_DOS_DISK=$(abspath $(ZEROBAS_DOS_DSK)) python3 -u probes/disk/disk_probe_bufinctl.py

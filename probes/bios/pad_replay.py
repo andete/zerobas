@@ -1,0 +1,162 @@
+#!/usr/bin/env python3
+# Copyright (c) 2026 Joost Yervante Damad
+# SPDX-License-Identifier: BSD-2-Clause
+# CLEAN-ROOM: calls GTPAD ($00DB) from our own cartridge and reads our own log in RAM; nothing of a reference ROM is read.
+"""GTPAD with a scripted pen: the pen's events are written into an openMSX replay, so no mouse and no window are needed.
+
+    python3 probes/bios/pad_replay.py [MACHINE ...]      default: C-BIOS's MSX1, MSX2 and MSX2+ machines
+
+steps: the pen touches, moves twice and lifts; the position must follow and stay after the lift.
+lifts: the pen touches and lifts at uneven moments; every position read must be one the pen had."""
+import collections
+import concurrent.futures
+import gzip
+import os
+import re
+import subprocess
+import sys
+
+ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..")
+sys.path[:0] = [os.path.join(ROOT, d) for d in ("probes/lib", "tools")]
+import probe_tmp                                      # noqa: E402,F401
+import tempfile                                       # noqa: E402
+import omsx_preflight                                 # noqa: E402
+
+SEC, LOG, SIZE = 3436363520, 0xC000, 4000             # openMSX's clock; samples of three bytes: PAD(0), PAD(1), PAD(2)
+MACHINES = ["zerobas_CBIOS_MSX1_EU", "zerobas_CBIOS_MSX2_EU", "zerobas_CBIOS_MSX2+_JP"]
+ASM = """                org     $4000
+                db      "AB"
+                dw      start, 0, 0, 0, 0, 0, 0
+start:          ld      hl,$C000
+                ld      bc,3 * %d
+clear:          ld      (hl),0
+                inc     hl
+                dec     bc
+                ld      a,b
+                or      c
+                jr      nz,clear
+wait:           ld      a,PORT
+                call    $00DB
+                or      a
+                jr      z,wait          ; the log starts at the first touch
+                ld      hl,$C000
+loop:           push    hl
+                ld      a,PORT
+                call    $00DB
+                pop     hl
+                ld      (hl),a
+                push    hl
+                ld      a,PORT + 3
+                call    $00DB
+                ld      a,PORT + 1
+                call    $00DB
+                pop     hl
+                inc     hl
+                ld      (hl),a
+                push    hl
+                ld      a,PORT + 2
+                call    $00DB
+                pop     hl
+                inc     hl
+                ld      (hl),a
+                inc     hl
+                ex      de,hl
+                ld      hl,$C000 + 3 * %d
+                or      a
+                sbc     hl,de
+                ex      de,hl
+                jr      nz,loop
+done:           jr      done
+                ds      $8000 - $
+""" % (SIZE, SIZE)
+
+
+def steps(t0):
+    return [(t0, 40, 60, 1), (t0 + .1, 200, 60, 1), (t0 + .2, 90, 150, 1), (t0 + .3, 90, 150, 0)]
+
+
+def lifts(t0, shift=0.0):
+    out, t, at = [], t0, [(40, 60), (200, 150), (90, 220), (150, 30)]
+    for k in range(400):
+        x, y = at[k % 4]
+        out += [(t, x, y, 1), (t + .0123, x, y, 0)]
+        t += .0123 + .0052 + (k % 7) * .0003 + shift
+    return out
+
+
+def event(t, x, y, touch, port):
+    return (f'      <item type="TouchpadState">\n        <StateChange>\n          <time>\n            <time>{int(t * SEC)}</time>\n'
+            f"          </time>\n        </StateChange>\n        <x>{x}</x>\n        <y>{y}</y>\n"
+            f"        <touch>{'true' if touch else 'false'}</touch>\n        <button>false</button>\n      </item>\n")
+
+
+def openmsx(td, script, *args):
+    with open(os.path.join(td, "t.tcl"), "w") as f:
+        f.write("set renderer none\nset throttle off\n" + script)
+    env = dict(os.environ, OPENMSX_HOME=td)
+    env.setdefault("OPENMSX_USER_DATA", os.path.expanduser("~/.openMSX/share"))
+    p = subprocess.Popen([omsx_preflight.find_omsx(), *args, "-control", "stdio", "-script", os.path.join(td, "t.tcl")],
+                         stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, env=env)
+    try:
+        return p.communicate(timeout=60)[0].decode("latin-1")       # its input is closed: a script that fails ends too
+    except subprocess.TimeoutExpired:
+        p.kill()
+        return "time-out"
+
+
+def run(machine, port, script, t0=9.0):
+    """the samples GTPAD gave while the pen did what script says"""
+    with tempfile.TemporaryDirectory(prefix="pad_") as td:
+        asm, rom, omr, out = (os.path.join(td, n) for n in ("p.asm", "p.rom", "p.omr", "out"))
+        with open(asm, "w") as f:
+            f.write(f"PORT: equ {4 * port}\n" + ASM)
+        subprocess.run([os.environ.get("PASMO", "pasmo"), asm, rom], check=True, stdout=subprocess.DEVNULL)
+        joy = "joyport" + "ab"[port]
+        said = openmsx(td, f"reverse start\ncatch {{unplug {joy}}}\nplug {joy} touchpad\nafter time {t0 + 12} {{ reverse savereplay {omr}; exit }}\n"
+                       "set power on\n", "-machine", machine, "-cart", rom)
+        if not os.path.exists(omr):
+            return None, said[-300:]
+        text = open(omr, "rb").read()
+        text = (gzip.decompress(text) if text[:2] == b"\x1f\x8b" else text).decode("latin-1")
+        i = text.rindex('      <item type="EndLog">')
+        text = text[:i] + "".join(event(*e, port) for e in script(t0)) + text[i:]
+        with open(omr, "wb") as f:
+            f.write(gzip.compress(text.encode("latin-1")))
+        said = openmsx(td, f"""reverse loadreplay -goto begin {omr}
+after time {t0 + 11.5} {{ set f [open {out} w]; fconfigure $f -translation binary; puts -nonewline $f [debug read_block memory {LOG} {3 * SIZE}]; close $f; exit }}
+""", "-machine", machine)
+        if not os.path.exists(out):
+            return None, said[-300:]
+        b = open(out, "rb").read()
+        got = [tuple(b[i:i + 3]) for i in range(0, len(b), 3)]
+        while got and got[-1] == (0, 0, 0):                         # the part of the log a slow machine did not reach
+            got.pop()
+        return (got, "") if got else (None, "the pen was never seen")
+
+
+def main():
+    machines = sys.argv[1:] or MACHINES
+    more = [("lifts, a little slower", lambda t: lifts(t, .0004)), ("lifts, slower", lambda t: lifts(t, .0011))]
+    jobs = [(m, p, s) for m in machines for p in (0, 1) for s in [("steps", steps), ("lifts", lifts), *more]]
+    with concurrent.futures.ThreadPoolExecutor(4) as ex:
+        res = list(ex.map(lambda j: run(j[0], j[1], j[2][1]), jobs))
+    bad = 0
+    for (m, p, (name, script)), (got, why) in zip(jobs, res):
+        where = f"{m} port {p + 1}, {name}"
+        if got is None:
+            bad += 1
+            print(f"🔴 {where}: no reading: {why}")
+            continue
+        real = {e[1:3] for e in script(0)}
+        wrong = collections.Counter(g[1:] for g in got if g[1:] not in real)
+        seen = [g for g in dict.fromkeys(got) if g[1:] in real]
+        lost = name == "steps" and seen != [(255, 40, 60), (255, 200, 60), (255, 90, 150), (0, 90, 150)]
+        bad += bool(wrong) or lost
+        print(f"{'🔴' if wrong or lost else 'ok  '} {where}: {len(got)} samples, {sum(wrong.values())} with a position the pen never had",
+              dict(wrong.most_common(4)) if wrong else "", f"the pen's path is {seen}" if lost else "")
+    print("pad_replay: " + ("FAIL" if bad else "PASS"))
+    return 1 if bad else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

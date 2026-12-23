@@ -1,0 +1,57 @@
+# command: python3 probes/bios/pad_replay.py  (on C-BIOS 0.35, on it with series patch 02, and on three machines' own BIOS)
+ok   035_MSX1_EU port 1, steps: 4000 samples, 0 with a position the pen never had  
+🔴 035_MSX1_EU port 1, lifts: 3714 samples, 4 with a position the pen never had {(0, 148): 4} 
+🔴 035_MSX1_EU port 1, lifts, a little slower: 3705 samples, 4 with a position the pen never had {(0, 148): 4} 
+🔴 035_MSX1_EU port 1, lifts, slower: 3714 samples, 12 with a position the pen never had {(0, 148): 12} 
+ok   035_MSX1_EU port 2, steps: 4000 samples, 0 with a position the pen never had  
+🔴 035_MSX1_EU port 2, lifts: 3702 samples, 23 with a position the pen never had {(0, 148): 23} 
+🔴 035_MSX1_EU port 2, lifts, a little slower: 3687 samples, 8 with a position the pen never had {(0, 148): 8} 
+🔴 035_MSX1_EU port 2, lifts, slower: 3732 samples, 19 with a position the pen never had {(0, 148): 19} 
+ok   035_MSX2+_JP port 1, steps: 4000 samples, 0 with a position the pen never had  
+🔴 035_MSX2+_JP port 1, lifts: 3710 samples, 43 with a position the pen never had {(0, 148): 43} 
+🔴 035_MSX2+_JP port 1, lifts, a little slower: 3726 samples, 34 with a position the pen never had {(0, 148): 34} 
+🔴 035_MSX2+_JP port 1, lifts, slower: 3702 samples, 38 with a position the pen never had {(0, 148): 38} 
+ok   035_MSX2+_JP port 2, steps: 4000 samples, 0 with a position the pen never had  
+🔴 035_MSX2+_JP port 2, lifts: 3682 samples, 28 with a position the pen never had {(0, 148): 28} 
+🔴 035_MSX2+_JP port 2, lifts, a little slower: 3716 samples, 10 with a position the pen never had {(0, 148): 10} 
+🔴 035_MSX2+_JP port 2, lifts, slower: 3700 samples, 23 with a position the pen never had {(0, 148): 23} 
+🔴 p02_MSX1_EU port 1, steps: 4000 samples, 3892 with a position the pen never had {(90, 148): 3891, (200, 150): 1} the pen's path is [(255, 40, 60), (255, 200, 60), (255, 90, 150)]
+🔴 p02_MSX1_EU port 1, lifts: 4000 samples, 3002 with a position the pen never had {(150, 148): 624, (90, 148): 609, (40, 148): 602, (0, 148): 596} 
+🔴 p02_MSX1_EU port 1, lifts, a little slower: 4000 samples, 3134 with a position the pen never had {(150, 148): 675, (200, 148): 670, (90, 148): 668, (40, 148): 648} 
+🔴 p02_MSX1_EU port 1, lifts, slower: 4000 samples, 3173 with a position the pen never had {(40, 148): 674, (150, 148): 664, (90, 148): 659, (200, 148): 657} 
+🔴 p02_MSX1_EU port 2, steps: 4000 samples, 3891 with a position the pen never had {(0, 148): 3891} the pen's path is [(255, 40, 60), (255, 200, 60), (255, 90, 150)]
+🔴 p02_MSX1_EU port 2, lifts: 4000 samples, 3077 with a position the pen never had {(200, 148): 640, (150, 148): 624, (90, 148): 619, (40, 148): 602} 
+🔴 p02_MSX1_EU port 2, lifts, a little slower: 4000 samples, 3129 with a position the pen never had {(200, 148): 671, (150, 148): 661, (90, 148): 658, (40, 148): 649} 
+🔴 p02_MSX1_EU port 2, lifts, slower: 4000 samples, 3209 with a position the pen never had {(150, 148): 678, (40, 148): 666, (90, 148): 665, (200, 148): 664} 
+🔴 p02_MSX2+_JP port 1, steps: 4000 samples, 3895 with a position the pen never had {(0, 148): 3894, (200, 150): 1} the pen's path is [(255, 40, 60), (255, 200, 60), (255, 90, 150)]
+🔴 p02_MSX2+_JP port 1, lifts: 4000 samples, 2013 with a position the pen never had {(200, 148): 488, (90, 148): 459, (150, 148): 451, (40, 148): 433} 
+🔴 p02_MSX2+_JP port 1, lifts, a little slower: 4000 samples, 2130 with a position the pen never had {(90, 148): 509, (200, 148): 498, (150, 148): 482, (40, 148): 417} 
+🔴 p02_MSX2+_JP port 1, lifts, slower: 4000 samples, 2163 with a position the pen never had {(40, 148): 511, (150, 148): 490, (90, 148): 488, (200, 148): 477} 
+ok   p02_MSX2+_JP port 2, steps: 4000 samples, 0 with a position the pen never had  
+🔴 p02_MSX2+_JP port 2, lifts: 4000 samples, 1986 with a position the pen never had {(200, 148): 484, (90, 148): 467, (150, 148): 451, (40, 148): 444} 
+🔴 p02_MSX2+_JP port 2, lifts, a little slower: 4000 samples, 2013 with a position the pen never had {(90, 148): 500, (200, 148): 489, (150, 148): 477, (40, 148): 437} 
+🔴 p02_MSX2+_JP port 2, lifts, slower: 4000 samples, 2086 with a position the pen never had {(200, 148): 495, (150, 148): 491, (90, 148): 486, (40, 148): 475} 
+🔴 Philips_VG_8020 port 1, steps: 3697 samples, 3664 with a position the pen never had {(90, 148): 3664} the pen's path is [(255, 40, 60), (255, 200, 60), (255, 90, 150)]
+ok   Philips_VG_8020 port 1, lifts: 2587 samples, 0 with a position the pen never had  
+ok   Philips_VG_8020 port 1, lifts, a little slower: 2567 samples, 0 with a position the pen never had  
+ok   Philips_VG_8020 port 1, lifts, slower: 2619 samples, 0 with a position the pen never had  
+ok   Philips_VG_8020 port 2, steps: 3678 samples, 0 with a position the pen never had  
+ok   Philips_VG_8020 port 2, lifts: 2575 samples, 0 with a position the pen never had  
+ok   Philips_VG_8020 port 2, lifts, a little slower: 2541 samples, 0 with a position the pen never had  
+ok   Philips_VG_8020 port 2, lifts, slower: 2597 samples, 0 with a position the pen never had  
+ok   Philips_NMS_8250 port 1, steps: 3524 samples, 0 with a position the pen never had  
+ok   Philips_NMS_8250 port 1, lifts: 2455 samples, 0 with a position the pen never had  
+ok   Philips_NMS_8250 port 1, lifts, a little slower: 2475 samples, 0 with a position the pen never had  
+ok   Philips_NMS_8250 port 1, lifts, slower: 2519 samples, 0 with a position the pen never had  
+ok   Philips_NMS_8250 port 2, steps: 3506 samples, 0 with a position the pen never had  
+🔴 Philips_NMS_8250 port 2, lifts: 2468 samples, 1 with a position the pen never had {(150, 0): 1} 
+ok   Philips_NMS_8250 port 2, lifts, a little slower: 2483 samples, 0 with a position the pen never had  
+ok   Philips_NMS_8250 port 2, lifts, slower: 2496 samples, 0 with a position the pen never had  
+ok   Panasonic_FS-A1WSX port 1, steps: 3586 samples, 0 with a position the pen never had  
+ok   Panasonic_FS-A1WSX port 1, lifts: 2509 samples, 0 with a position the pen never had  
+ok   Panasonic_FS-A1WSX port 1, lifts, a little slower: 2527 samples, 0 with a position the pen never had  
+ok   Panasonic_FS-A1WSX port 1, lifts, slower: 2497 samples, 0 with a position the pen never had  
+🔴 Panasonic_FS-A1WSX port 2, steps: 3566 samples, 3535 with a position the pen never had {(90, 148): 3535} the pen's path is [(255, 40, 60), (255, 200, 60), (255, 90, 150)]
+ok   Panasonic_FS-A1WSX port 2, lifts: 2500 samples, 0 with a position the pen never had  
+ok   Panasonic_FS-A1WSX port 2, lifts, a little slower: 2511 samples, 0 with a position the pen never had  
+ok   Panasonic_FS-A1WSX port 2, lifts, slower: 2475 samples, 0 with a position the pen never had  

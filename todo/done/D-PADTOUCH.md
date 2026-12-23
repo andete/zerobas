@@ -20,3 +20,7 @@
         (VG-8020 8,8 -> 44,32 -> 12,10: the same steps, +36,+24 then -32,-22 against our -32,-21; the start
         differs by 4,3, not isolated -- the earlier runs' starts differed too, the pointer's place at launch being one candidate).
         Edit 11 in cbios-repack/README.md; inbox item for C-BIOS filed.
+      ⚠️ CORRECTED 2026-12-23: C-BIOS 0.35's GTPAD does follow the pen and does see the lift
+        ([`AE_pad_replay.out`](../../evidence/AE_pad_replay.out), a scripted pen in an openMSX replay). Why the windowed run
+        of 2026-12-21 showed otherwise is not known. The rewrite made one thing worse, a pen lifted during the read left a wrong
+        position; it now looks again before it stores. `make pad-acceptance` checks both.

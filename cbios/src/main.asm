@@ -904,11 +904,8 @@ gtpad_done:
                 ret
 
 gtpad_sense:
-                ; Touched? (pin 1, with CS high.) Then three conversions:
-                ; the channel of each is the SI level while the previous one
-                ; is read out (0 = X, 1 = Y). The first, read with SI low,
-                ; is discarded; the second (SI high) is X; the third (SI
-                ; low) is Y.
+                ; If touched, read three conversions: SI during one picks
+                ; the channel of the next. The first is discarded, then X, Y.
                 ld      a,l
                 call    gtpad_out       ; CS high
                 in      a,(PSG_STAT)
@@ -918,8 +915,11 @@ gtpad_sense:
                 call    gtpad_frame_si  ; SI high: E = X, Y next
                 ld      d,e
                 call    gtpad_frame_si  ; SI low: E = Y
+                in      a,(PSG_STAT)
+                rra                     ; lifted meanwhile: X and Y are wrong
+                jr      c,gtpad_done
                 ld      (PADY),de       ; PADY = E, PADX = D
-                jr      gtpad_done      ; CF = 0 (gtpad_out): $FF
+                jr      gtpad_done      ; CF = 0: $FF
 
 ; Toggle SI, read one conversion and start the next.
 ; Input:   C = R15 (CS high), H = SCK, L = CS
@@ -929,8 +929,8 @@ gtpad_frame_si:
                 ld      a,h
                 add     a,a             ; SI = SCK * 2
                 call    gtpad_out
-                ld      b,0             ; a bounded wait: a joystick pushed
-gtpad_eoc:                              ; down holds pin 2 low
+                ld      b,0             ; bounded: this may not be a pad
+gtpad_eoc:
                 in      a,(PSG_STAT)
                 and     $02
                 jr      nz,gtpad_conv   ; the end of the conversion

@@ -738,6 +738,7 @@ evidence/AE_p1w_CBIOS2_CUR_MSX2_EU_NOBASIC_DISK.out	bf18cc51f226				unknown
 evidence/AE_p1w_REPACK.out	bf18cc51f226				unknown	
 evidence/AE_p1w_knife_msx2.out	bf18cc51f226				unknown	
 evidence/AE_p1wa.out	d39fd5431955	p1wa_probe.py			inferred	cite:todo/done/D-COPYSLOW.md
+evidence/AE_pad_replay.out		probes/bios/pad_replay.py	(on C-BIOS 0.35, on it with series patch 02, and on three machines' own BIOS)		stated	file
 evidence/AE_pagecase.out	5904c7654dab	scratchpad/pagecase/pcsplit.py			stated	file
 evidence/AE_pagecase_bytes.out	34460ffecccd	scratchpad/pagecase/bytemap.tcl			stated	file
 evidence/AE_pagecase_persist.out	71441835b39b	scratchpad/pagecase/pmap.tcl			stated	file
