@@ -26,7 +26,7 @@ date.
 - MSX-MUSIC's FM BIOS works on MSX2+: WRTOPL, INIOPL, MSTART, MSTOP, RDDATA, OPLDRV and TSTBGM; its 64 voices are C-BIOS's own
 - openMSX extension C-BIOS_MSX-MUSIC: C-BIOS's FM BIOS as an FM music cartridge for any machine
 - The auto-fire slider (Ren-Sha Turbo) on the Japanese MSX2+ machines
-- MSX turbo R, experimental: C-BIOS_MSXturboR_JP and C-BIOS_MSXturboR_JP_DISK, with CHGCPU, GETCPU, PCMPLY, PCMREC, the FM BIOS, the kanji font, the auto-fire slider, MSX-MIDI's interrupt hooks and the BIOS in RAM in R800 DRAM mode; tried in openMSX only, not yet on a real machine; no MSX-DOS 2
+- MSX turbo R, experimental: C-BIOS_MSXturboR_JP, a machine with a disk drive, with CHGCPU, GETCPU, PCMPLY, PCMREC, the FM BIOS, the kanji font, the auto-fire slider, MSX-MIDI's interrupt hooks and the BIOS in RAM in R800 DRAM mode; tried in openMSX only, not yet on a real machine; no MSX-DOS 2
 
 ### Changed
 - cbios_disk.rom is zerobas tag cbios-disk-rom-8: it uses the clock chip of an MSX2 and newer for the date and time, asks for the right disk on one drive before a sector call or a format, and keeps an open file on its own disk

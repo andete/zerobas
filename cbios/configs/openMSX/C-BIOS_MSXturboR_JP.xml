@@ -6,7 +6,7 @@
     <manufacturer>C-BIOS</manufacturer>
     <code>MSX turbo R JP</code>
     <release_year>2026</release_year>
-    <description>An MSX turbo R machine using C-BIOS, with MSX-MUSIC, MSX-MIDI, a Japanese keyboard layout and 60Hz interrupt frequency.</description>
+    <description>An MSX turbo R machine with a disk drive, using C-BIOS, with MSX-MUSIC, MSX-MIDI, a Japanese keyboard layout and 60Hz interrupt frequency.</description>
     <type>MSXturboR</type>
     <region>jp</region>
   </info>
@@ -92,7 +92,17 @@
         </ROM>
       </secondary>
 
-      <secondary slot="2"/>
+      <secondary slot="2">
+        <WD2793 id="C-BIOS Disk">
+          <mem base="0x4000" size="0x8000"/>
+          <connectionstyle>National</connectionstyle>
+          <drives>1</drives>
+          <rom>
+            <!--sha1:cbios_disk.rom-->
+            <filename>cbios_disk.rom</filename>
+          </rom>
+        </WD2793>
+      </secondary>
 
       <secondary slot="3"/>
 
