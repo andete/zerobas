@@ -1,17 +1,20 @@
 # The small BASIC as a real ROM, 2026-12-23
 
-A prototype: one ROM at $4000 with only the statements a loader program is assumed to use, made from the same source files as the
+One ROM at $4000 with only the statements a loader program is assumed to use, made from the same source files as the
 full BASIC. Until now its size was computed from routine lengths; this is an assembled ROM that runs.
 
 ## How it is made
 
-- A script reads the main ROM's and the sub-ROM's sources with their build switches applied, 3,493 routines, and checks their order
-  against the symbol files of the real build.
-- It keeps the routines the chosen statements reach, and writes one assembly file.
+`make loader` ([`tools/loader_rom.py`](../tools/loader_rom.py)), about 3 seconds:
+
+- It reads the main ROM's and the sub-ROM's sources with their build switches applied, 3,493 routines, and checks their order against
+  the symbol files of the real build.
+- From the start address it takes every routine that is called, jumped to, named in a table or fallen into, except a list of entry
+  points that are left out. That gives 971 routines of the main ROM and 268 of the sub-ROM, in one assembly file.
 - A call from one ROM to the other becomes a direct call. A routine that is only a jump disappears.
 - A statement or function that is left out gives error 2. Errors are printed as a number.
-- About 30 short pieces are written by hand: the start-up without a second ROM, `LOAD` and `BLOAD` without tape, `KEY ON/OFF`,
-  `SCREEN`'s sprite size.
+- The hand-written pieces are in [`loader/pieces.asm`](../loader/pieces.asm): the start-up without a second ROM, `LOAD` and `BLOAD`
+  without tape, `KEY ON/OFF`, `SCREEN`'s sprite size, and the 11 fixed addresses at which our disk ROM enters BASIC.
 
 ## Size
 
@@ -19,23 +22,27 @@ full BASIC. Until now its size was computed from routine lengths; this is an ass
 |---|---|
 | computed for the same set | 16,123 |
 | first assembly, tape and second-ROM code still in | 16,696 |
-| now | 15,931 |
+| first ROM that ran, no disk | 15,931 |
+| now, with the fixed addresses for a disk ROM | 15,265 |
 | room at $4000 | 16,384 |
 
 The computed figure missed 778 B: start-up code, joints and the sprite size of `SCREEN`. The hand-written pieces and the direct calls
-gave more than that back.
+gave more than that back. The last step came from choosing the routines by what is reached instead of from a list: 70 were not needed.
 
 ## What it does
 
 The machine is the C-BIOS MSX1 image without BASIC, with this ROM in the empty 16 KB at $4000. It calls published BIOS entries only.
-Each test program is a BASIC cartridge, run on this machine and on the full BASIC; the two screens are compared.
+`make loader-acceptance` runs each test program on this machine and on the full BASIC and compares the two screens.
 
-- 18 of 18 programs give the same screen, apart from the two intended differences: `Error 14` for a message, and no prompt after a
+- 18 of 18 programs in a cartridge give the same screen, apart from the two intended differences: `Error 14` for a message, and no prompt after a
   program ends. They cover variables of all types, arrays, strings, `FOR`, `GOSUB`, `ON`, `IF`, `READ`, `ON ERROR`, `RESUME`, `USR`,
   `POKE`, `VPOKE`, `SCREEN`, `COLOR`, `WIDTH`, `LOCATE`, `KEY`, `CLEAR`, `MAXFILES`, `BEEP`, and nine errors.
-- `LOAD`, `RUN "name"` and `BLOAD` are in the ROM but not tested: they need a disk ROM, which enters BASIC at fixed addresses.
+- 9 of 9 disks give the same screen with our disk ROM: `AUTOEXEC.BAS`, `RUN "name"`, `LOAD` with `,R`, `BLOAD` alone, with `,R`, `,S`
+  and an offset, a missing file, and a list of files from `DATA`.
+- A statement that is left out (`PLAY`) and an operator that is (`^`) give error 2.
+- Not tested: another disk ROM than ours, and real loader disks.
 
-Ticks for a loop, full BASIC / small BASIC (`TIME`, one run each):
+Ticks for a loop, full BASIC / small BASIC (`TIME`, one run each, on the first ROM that ran):
 
 | loop | full | small |
 |---|---|---|

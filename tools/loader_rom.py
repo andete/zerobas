@@ -1,0 +1,558 @@
+#!/usr/bin/env python3
+# Copyright (c) 2026 Joost Yervante Damad
+# SPDX-License-Identifier: BSD-2-Clause
+"""Build the small BASIC: one ROM at $4000 with what a loader program uses, build/loader.rom.
+
+It is made from the sources of the full BASIC (basic/ and sub/, with their build switches applied) and has
+no source of its own except loader/pieces.asm. Starting at `init`, every routine that is called, jumped to,
+named in a table or fallen into is taken along, except the entry points in LEFT_OUT: those give error 2.
+
+  - A call from one of the two ROMs to the other becomes a direct call.
+  - A routine in loader/pieces.asm replaces the one of the same name.
+  - A routine that is only a jump disappears, `call X / ret` is `jp X`, and a jump to the next line goes.
+  - The labels at_XXXX in loader/pieces.asm go to that address; small routines fill the gap before it.
+  - A test in the sources that a table must stay within a 256-byte page is made again on the result.
+
+build/loader-c-bios.rom is the C-BIOS MSX1 image without a BASIC with this ROM in its page 1.
+
+    python3 tools/loader_rom.py        # after `make machines`, which builds the images it reads
+"""
+from __future__ import annotations
+
+import collections
+import os
+import re
+import subprocess
+import sys
+
+REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+PASMO = os.environ.get("PASMO", "pasmo")
+PASMOFLAGS = os.environ.get("PASMOFLAGS", "").split()
+BASE, END = 0x4000, 0x8000
+IND = " " * 16
+
+TOPS = {"m": ("cbios/src/main_msx1_eu_basic.asm", "build/zerobas-main-eu.sym"),
+        "s": ("sub/sub.asm", "build/sub.sym")}
+
+# Statements, functions and clauses that are not in the small BASIC: error 2.
+LEFT_OUT = set("""
+ex_auto ex_base_assign ex_call ex_circle ex_cont ex_copy ex_deffn ex_delete ex_draw ex_dsko ex_erase ex_field
+ex_files ex_get ex_input ex_interval ex_kill ex_lfiles ex_line ex_list ex_llist ex_lprint ex_lset ex_mid_stmt
+ex_motor ex_name ex_open ex_paint ex_play ex_preset ex_print_using ex_pset ex_put ex_renum ex_rset ex_sound
+ex_sprite ex_strig_stmt ex_time_assign ex_troff ex_vdp_assign
+ex_on_interval ex_on_key ex_on_sprite ex_on_stop ex_on_strig exp_spc exp_tab
+combine_pow ev_dskf_body ev_f_base ev_f_csrlin ev_f_instr ev_f_play ev_f_point ev_f_sprite ev_f_varptr ev_f_vdp
+ev_ff_cvd ev_ff_cvi ev_ff_cvs ev_ff_eof ev_ff_fre ev_ff_loc ev_ff_lof ev_ff_pad ev_ff_posany ev_ff_strig
+ev_ff_varptrch ev_fn evmc_cdbl evmc_cint evmc_csng evmc_exp evmc_fix evmc_log evmc_sqr evmc_total
+str_dski str_eval_maybe_inputd str_fn_bin str_fn_oct str_mkd str_mki str_mks
+es_latch pch_grp pch_lpt pe_tenant pl_syntax subrom_absent_error
+sh_free_gap sh_free_vars sh_mid_store she_instr_op tk_loop
+""".split())
+
+# Work the small BASIC does not do: a call to one of these is left out.
+NO_CALL = set("keystr_tenant show_title lpt_flush key_repaint try_sub_slot trap_return_check set_state "
+              "deffn_subcall".split())
+
+# Lines taken out of a routine, as a run of lines.
+CUT = {
+    "init": [("ld (KEYARG),a",)],
+    "bh_himem": [("ld a,KEYOP_FNKPAINT", "ld (KEYARG),a")],
+    "exec_stmt": [("ld a,(TRAPPEND)", "or a", "call nz,es_trap")],
+    "ex_return": [("ld a,(TRAPSVC)", "or a", "call nz,trap_return_check")],
+    "ier_done": [("call trap_init",)],
+}
+# `ld de,X / ret` tells the main ROM to go on at X; here the routine goes there itself.
+CONTINUES = {"sub/loadsave.asm", "sub/filestmt.asm"}
+CONTINUES_NOT = {"ls_exec", "ls_pop_exec"}       # also reached through a real call
+# A table that must not cross a 256-byte page, and where it goes.
+TABLES = {"stmt_table": 0x4300}
+
+LABEL = re.compile(r"^([A-Za-z_]\w*)\s*:\s*(.*)$")
+EQU = re.compile(r"^\s*([A-Za-z_]\w*)\s*:?\s+equ\s+(.*)$", re.I)
+IDENT = re.compile(r"(?<![\w$'\"])([A-Za-z_]\w*)")
+NOT_NAMES = set("""a b c d e f h l i r af bc de hl ix iy ixh ixl iyh iyl sp nz z nc po pe p m high low db dw ds defb
+defw defs if endif and or xor not shl shr mod adc add bit call ccf cp cpd cpdr cpi cpir cpl daa dec di djnz ei ex
+exx halt im in inc ind indr ini inir jp jr ld ldd lddr ldi ldir neg nop otdr otir out outd outi pop push res ret
+reti retn rl rla rlc rlca rld rr rra rrc rrca rrd rst sbc scf set sla sll sra srl sub""".split())
+DATA = re.compile(r"(db|dw|ds)\b", re.I)
+LEAVES = re.compile(r"(ret|reti|retn|j[pr]\s+[^,]+)$", re.I)
+
+
+def fail(why):
+    sys.exit("loader_rom: " + why)
+
+
+# --- reading the sources -------------------------------------------------------------------------------
+
+def symbols(path):
+    out = {}
+    for ln in open(path):
+        p = ln.split()
+        if len(p) > 2 and p[1] == "EQU":
+            out[p[0]] = int(p[2].rstrip("H"), 16)
+    return out
+
+
+def code_of(line):
+    """The line without its comment; a `;` inside quotes stays."""
+    quote, out = None, ""
+    line = line.rstrip("\n")
+    for i, c in enumerate(line):
+        if quote:
+            quote = None if c == quote else quote
+        elif c == '"' or (c == "'" and line[i - 2:i].lower() != "af"):
+            quote = c
+        elif c == ";":
+            break
+        out += c
+    return out.rstrip()
+
+
+def evaluate(expr, sym):
+    """An assembler expression as a number, or None when it needs the current address or an unknown name."""
+    e = re.sub(r"\$([0-9A-Fa-f]+)\b", r"0x\1", expr)
+    e = re.sub(r"\b([0-9][0-9A-Fa-f]*)[Hh]\b", r"0x\1", e)
+    if "$" in e:
+        return None
+    e = re.sub(r"\bdefined\s+(\w+)", lambda m: str(int(m[1] in sym)), e, flags=re.I)
+    e = re.sub(r"(?<![!<>=])=(?!=)", "==", e).replace("||", " or ").replace("&&", " and ")
+    e = re.sub(r"!(?!=)|\bnot\b", " not ", e, flags=re.I)
+    half = re.compile(r"\b(high|low)\s*(\w+|\((?:[^()]|\([^()]*\))*\))", re.I)
+    while (m := half.search(e)):
+        e = e[:m.start()] + (f"((({m[2]})>>8)&255)" if m[1].lower() == "high" else f"(({m[2]})&255)") + e[m.end():]
+    unknown = []
+
+    def value(m):
+        w = m[0]
+        if w in ("or", "and", "not") or w[0].isdigit():
+            return w
+        if w not in sym:
+            unknown.append(w)
+            return "0"
+        return str(sym[w])
+    e = re.sub(r"\b\w+\b", value, e)
+    if unknown:
+        return None
+    return int(eval(re.sub(r"(?<!/)/(?!/)", "//", e), {"__builtins__": {}}))
+
+
+class Rom:
+    """One ROM's routines: the lines from a label to the next, with the build switches applied."""
+
+    def __init__(self, top, symfile):
+        self.sym = symbols(symfile)
+        self.order, self.body, self.equ, self.file, self.guards = [], {}, {}, {}, {}
+        self.cur = None
+        self.read(top)
+        addr = [self.sym.get(x) for x in self.order]
+        if None in addr or addr != sorted(addr):
+            fail(f"{top}: the routines read are not those of {symfile}; build again")
+
+    def find(self, name, src):
+        for d in (os.path.dirname(src), ".", "basic", "sub", "cbios/src", "cbios/derived/asm"):
+            p = os.path.normpath(os.path.join(d, name))
+            if os.path.exists(p):
+                return p
+        fail(f"no include {name} ({src})")
+
+    def read(self, path):
+        ours, on = not path.startswith("cbios"), []
+        for ln in open(path, encoding="latin-1"):
+            c = code_of(ln)
+            t = c.strip()
+            word = t.split(None, 1)
+            key = word[0].lower() if word else ""
+            if key == "if":
+                v = evaluate(word[1], self.sym) if all(on) else 0
+                if all(on) and v is not None and self.cur and re.search(r"\b(high|low)\b", word[1], re.I):
+                    self.guards.setdefault(self.cur, []).append(word[1])
+                on.append(bool(v))          # a test on the current address is not one on a switch: off
+            elif key in ("ifdef", "ifndef"):
+                on.append((word[1].strip() in self.sym) == (key == "ifdef"))
+            elif key == "else":
+                on[-1] = not on[-1]
+            elif key == "endif":
+                on.pop()
+            elif not t or not all(on):
+                continue
+            elif key == "include":
+                self.read(self.find(word[1].strip().strip('"'), path))
+            elif (m := EQU.match(c)):
+                self.equ.setdefault(m[1], m[2] if ours else "$%04X" % self.sym.get(m[1], 0))
+            else:
+                m = LABEL.match(c)
+                if m:
+                    self.cur = m[1] if ours else None
+                    if ours:
+                        self.order.append(m[1])
+                        self.body[m[1]] = []
+                        self.file[m[1]] = path
+                    t = m[2]
+                if t and self.cur and ours:
+                    self.body[self.cur].append(re.sub(r"\s+", " ", t) if '"' not in t and "'" not in t else t)
+
+
+def pieces(path):
+    """loader/pieces.asm: (its lines, {address: lines}, its labels)."""
+    lines, fixed, names, at = [], {}, set(), None
+    for ln in open(path):
+        t = code_of(ln).strip()
+        m = LABEL.match(t)
+        if m:
+            if m[1].startswith("at_"):
+                at = int(m[1][3:], 16)
+                fixed[at] = [m[1] + ":"]
+            else:
+                at = None
+                lines.append(m[1] + ":")
+                names.add(m[1])
+            t = m[2]
+        if t:
+            (lines if at is None else fixed[at]).append(IND + t)
+    return lines, fixed, names
+
+
+# --- choosing and joining --------------------------------------------------------------------------------
+
+class Loader:
+    def __init__(self):
+        self.rom = {k: Rom(*v) for k, v in TOPS.items()}
+        self.own, self.fixed, self.own_names = pieces("loader/pieces.asm")
+        self.tenant = {}
+        for ln in open("sub/sub.asm"):
+            m = re.match(r"\s+jp\s+(\w+)\s*;.*?SUBROM_IDX_(\w+)", ln)
+            if m:
+                self.tenant[m[2]] = m[1]
+        self.todo, self.done, self.left, self.consts = [], {}, set(), {}
+
+    def ends(self, body):
+        """Does nothing run on into what follows? `db $11` after code hides the next two bytes: it does."""
+        if not body:
+            return False
+        if DATA.match(body[-1]):
+            return all(DATA.match(x) for x in body) or bool(re.search(r"_inl[01]$", (["", ""] + body)[-2]))
+        return bool(LEAVES.match(body[-1]))
+
+    def following(self, k, x):
+        o = self.rom[k].order
+        i = o.index(x) + 1
+        return o[i] if i < len(o) else None
+
+    def same(self, x):
+        """Both ROMs have this routine, and it is the same one."""
+        a, b = self.rom["m"].body.get(x), self.rom["s"].body.get(x)
+        if a is None or a != b:
+            return False
+        if self.ends(a):
+            return True
+        n = self.following("m", x)
+        return n == self.following("s", x) and self.same(n)
+
+    def want(self, k, x):
+        """The label of a routine; it is taken along, unless it is left out."""
+        if x in self.own_names:
+            return x
+        if x in LEFT_OUT:
+            self.left.add(x)
+            return x
+        m, s = self.rom["m"].body, self.rom["s"].body
+        if k == "m" and x in m and x in s and any("SUBROM_IDX_" in ln for ln in m[x]):
+            k = "s"                         # main's is the crossing to the routine itself
+        elif x not in self.rom[k].body or (k == "s" and self.same(x)):
+            k = "m" if k == "s" else "s"
+        if (k, x) not in self.done:
+            self.done[k, x] = None
+            self.todo.append((k, x))
+        return self.label(k, x)
+
+    def label(self, k, x):
+        if k == "s" and x in self.rom["m"].body and not any("SUBROM_IDX_" in ln for ln in self.rom["m"].body[x]):
+            return "s_" + x
+        return x
+
+    def is_code(self, k, x, depth=0):
+        if x in self.rom["m"].body or x in self.rom["s"].body or x in self.own_names:
+            return True
+        e = self.rom[k].equ.get(x)
+        return bool(e) and depth < 8 and any(self.is_code(k, i, depth + 1) for i in IDENT.findall(e)
+                                             if i.lower() not in NOT_NAMES and i != x)
+
+    def name(self, k, x):
+        r = self.rom[k]
+        if x in self.own_names or x in LEFT_OUT or x in r.body:
+            return self.want(k, x)
+        if k == "s" and x.startswith("p0_"):        # a main-ROM routine, as the sub-ROM names it
+            return self.name("m", x[3:])
+        if x in r.equ:
+            n = x
+            if k == "s" and x in self.rom["m"].equ and r.sym.get(x) != self.rom["m"].sym.get(x):
+                n = "s_" + x
+            if n not in self.consts:
+                self.consts[n] = "0"
+                self.consts[n] = self.names(k, r.equ[x]) if self.is_code(k, x) else "$%04X" % r.sym[x]
+            return n
+        other = self.rom["s" if k == "m" else "m"]
+        if x in other.body:
+            return self.want(k, x)
+        if x in self.rom["m"].sym:                  # a BIOS entry
+            self.consts[x] = "$%04X" % self.rom["m"].sym[x]
+            return x
+        fail(f"unknown name {x}")
+
+    def names(self, k, text):
+        parts = re.split(r"(\"[^\"]*\"|(?<![fF])'[^']*')", text)
+        return "".join(p if i % 2 else IDENT.sub(
+            lambda m: m[0] if m[1].lower() in NOT_NAMES else self.name(k, m[1]), p) for i, p in enumerate(parts))
+
+    def routine(self, k, x):
+        """The lines of one routine, its crossings made direct."""
+        src = [ln for ln in self.rom[k].body[x] if not re.match(r"ds \$[0-9A-Fa-f]{4} ?-", ln)]
+        for run in CUT.get(x, ()):
+            for i in range(len(src)):
+                if tuple(src[i:i + len(run)]) == run:
+                    del src[i:i + len(run)]
+                    break
+            else:
+                fail(f"{x}: {' / '.join(run)} is not there to take out")
+        ends, out, i = self.ends(src), [], 0
+        while i < len(src):
+            ln, nx = src[i], src[i + 1] if i + 1 < len(src) else ""
+            how = target = None
+            if (re.match(r"call s[cr]_inl[01]$", ln) and (m := re.match(r"db low ?\(.*SUBROM_IDX_(\w+)\)", nx))):
+                how, target, flag = "call", ("s", self.tenant[m[1]]), ln[5:7] == "sr"
+            elif ((m := re.match(r"ld ix,SUBROM_ENTRY_BASE_P\d ?\+ ?3\*SUBROM_IDX_(\w+)$", ln)) and
+                  (n := re.match(r"(call|jp|jr) (subrom_call|sc_call)$", nx))):
+                how, target, flag = n[1], ("s", self.tenant[m[1]]), n[2] == "subrom_call"
+            elif (m := re.match(r"ld ix,p0_(\w+)$", ln)) and (n := re.match(r"(call|jp|jr) p[01]cb$", nx)):
+                how, target, flag = n[1], ("m", m[1]), False
+            elif ((m := re.match(r"ld de,(\w+)$", ln)) and nx == "ret" and k == "s" and
+                  self.rom[k].file[x] in CONTINUES and x not in CONTINUES_NOT):
+                out.append("jp " + self.name(k, m[1]))
+                i += 2
+                continue
+            elif (m := re.match(r"(call|jp|jr) (?:n?[zc],)?(\w+)$", ln)) and m[2] in NO_CALL:
+                if m[1] != "call":
+                    out.append("ret")
+                i += 1
+                continue
+            if how:
+                i += 2
+                if target[1] in NO_CALL:
+                    out += [] if how == "call" else ["ret"]
+                    continue
+                call = self.name(*target)
+                # "is there a sub-ROM" is always yes: carry clear
+                out += [f"{how} {call}"] if not flag else [f"call {call}", "or a"] + (["ret"] if how != "call" else [])
+                continue
+            out.append(self.names(k, ln))
+            i += 1
+        if not ends:
+            n = self.following(k, x)
+            if n in self.own_names or n in LEFT_OUT:
+                out.append("jp " + self.want(k, n))
+            elif n in NO_CALL:
+                out.append("ret")
+            elif n:
+                got = self.want(k, n)
+                if got != self.label(k, n) or (k == "s" and self.same(n)):
+                    out.append("jp " + got)
+        return [IND + ln for ln in out]
+
+    def build(self):
+        """The whole ROM's lines, the lines for fixed addresses, and the page tests."""
+        self.want("m", "init")
+        own = [ln if LABEL.match(ln) else IND + self.names("m", ln.strip()) for ln in self.own]
+        fixed = {a: [v[0]] + [IND + self.names("m", ln.strip()) for ln in v[1:]] for a, v in self.fixed.items()}
+        while self.todo:
+            k, x = self.todo.pop()
+            self.done[k, x] = self.routine(k, x)
+        out, guards = [], []
+        for k in "ms":
+            for x in self.rom[k].order:
+                if (k, x) in self.done:
+                    lab = self.label(k, x)
+                    out += [lab + ":"] + self.done[k, x]
+                    guards += [(lab, self.names(k, g)) for g in self.rom[k].guards.get(x, ())]
+        for t in TABLES:
+            i = out.index(t + ":")
+            j = next(n for n in range(i + 1, len(out)) if is_label(out[n]))
+            fixed[TABLES[t]] = out[i:j]
+            del out[i:j]
+        return out + own, fixed, guards
+
+
+# --- making it smaller -----------------------------------------------------------------------------------
+
+def is_label(ln):
+    return bool(re.match(r"\w+:$", ln))
+
+
+def leaves(ln):
+    return bool(re.match(r"\s+(ret|reti|retn|j[pr]\s+[^,]+)$", ln))
+
+
+def shorten(out, fixed, guards):
+    """Until nothing changes: labels of a lone jump become its target, `call X / ret` is `jp X`, and a jump
+    to the next line goes."""
+    moved = {}
+
+    def final(n):
+        while n in moved:
+            n = moved[n]
+        return n
+
+    def rename(ln):
+        return ln if is_label(ln) else re.sub(r"\b[A-Za-z_]\w*\b", lambda m: final(m[0]), ln)
+    before = None
+    while before != out:
+        before = out
+        for i, ln in enumerate(out):
+            if is_label(ln):
+                j = next(n for n in range(i, len(out)) if not is_label(out[n]))
+                m = re.match(r"\s+j[pr]\s+(\w+)$", out[j])
+                if m and ln[:-1] != "init" and final(m[1]) != ln[:-1]:
+                    moved[ln[:-1]] = m[1]
+        out = [rename(ln) for ln in out]
+        new, i, falls = [], 0, False
+        while i < len(out):
+            j = i
+            while j < len(out) and is_label(out[j]):
+                j += 1
+            if j > i and not falls and all(ln[:-1] in moved for ln in out[i:j]):
+                i = j + 1                       # nothing reaches this jump any more
+                continue
+            new += out[i:j]
+            ln = out[j] if j < len(out) else None
+            i = j + 1
+            if ln is None:
+                break
+            m = re.match(r"\s+call\s+(\w+)$", ln)
+            if m and i < len(out) and out[i].strip() == "ret":
+                ln, i = f"{IND}jp {m[1]}", i + 1
+            m = re.match(r"\s+j[pr]\s+(?:\w+,)?(\w+)$", ln)
+            n = i
+            while m and n < len(out) and is_label(out[n]) and out[n][:-1] != m[1]:
+                n += 1
+            if m and n < len(out) and out[n] == m[1] + ":":
+                falls = True
+                continue
+            new.append(ln)
+            falls = not leaves(ln) and not DATA.match(ln.strip())
+        out = new
+    return (out, {a: [ln if is_label(ln) else rename(ln) for ln in v] for a, v in fixed.items()},
+            [(final(x), rename(" " + g)) for x, g in guards])
+
+
+# --- placing and assembling --------------------------------------------------------------------------------
+
+class Assembler:
+    def __init__(self, stem, tail):
+        self.stem, self.tail = stem, tail
+
+    def __call__(self, body, may_fail=False):
+        """Assemble; a `jr` that does not reach becomes `jp` in `body`. The symbols, or None."""
+        while True:
+            with open(self.stem + ".asm", "w") as f:
+                f.write("\n".join(HEAD + body + self.tail) + "\n")
+            r = subprocess.run([PASMO, *PASMOFLAGS, self.stem + ".asm", self.stem + ".rom", self.stem + ".sym"],
+                               capture_output=True, text=True)
+            text = r.stdout + r.stderr
+            m = re.search(r"Relative jump out of range\s+on line (\d+)", text)
+            if not m:
+                break
+            i = int(m[1]) - 1 - len(HEAD)
+            if not re.match(r"\s+jr\b", body[i]):
+                fail("does not reach: " + body[i])
+            body[i] = re.sub(r"\bjr\b", "jp", body[i])
+        if r.returncode:
+            if may_fail:
+                return None
+            fail(text[-600:])
+        return symbols(self.stem + ".sym")
+
+
+HEAD = ["; made by tools/loader_rom.py", f"{IND}org ${BASE:04X}", f'{IND}db "AB"', f"{IND}dw init,0,0,0,0,0,0"]
+
+
+def place(body, fixed, asm, stay):
+    """Put each fixed block at its address, between two routines, and fill the gap with routines from further on."""
+    lost = 0
+    for addr in sorted(fixed):
+        later = [ln for a in sorted(fixed) if a > addr for ln in fixed[a]]
+        whole = body + fixed[addr] + later
+        sym = asm(whole)
+        body = whole[:len(body)]                # with the jumps that had to become longer
+        here = None
+        for i, ln in enumerate(body):
+            if is_label(ln):
+                v = sym[ln[:-1]]
+                if v > addr:
+                    break
+                if i and leaves(body[i - 1]):
+                    here = (v, i)
+        at, gap = here[1], addr - here[0]
+        starts = [i for i in range(at, len(body)) if is_label(body[i]) and leaves(body[i - 1])]
+        blocks = [(sym[body[y][:-1]] - sym[body[x][:-1]], x, y) for x, y in zip(starts, starts[1:])
+                  if not any(is_label(ln) and ln[:-1] in stay for ln in body[x:y])]
+        for slack in range(40):                 # moving a routine can make a jump longer
+            pick, room = [], gap - slack
+            for size, x, y in sorted(blocks, reverse=True):
+                if 0 < size <= room:
+                    pick.append((x, y))
+                    room -= size
+            new = list(body)
+            for x, y in sorted(pick, reverse=True):
+                del new[x:y]
+            new[at:at] = ([ln for x, y in pick for ln in body[x:y]] +
+                          [f"gap_{addr:04X}: equ ${addr:04X} - $", f"{IND}ds ${addr:04X} - $, $00"] + fixed[addr])
+            sym = asm(new + later, may_fail=True)
+            # the gaps' sizes are looked at here: pasmo 0.5.3 takes a negative `ds` without a word
+            if sym and all(v < BASE for n, v in sym.items() if n.startswith("gap_")):
+                break
+        else:
+            fail(f"no place for ${addr:04X}")
+        body, lost = new, lost + room + slack
+    sym = asm(body)
+    if any(v >= BASE for n, v in sym.items() if n.startswith("gap_")):
+        fail("a fixed address is overrun")
+    return body, sym, lost
+
+
+def main():
+    os.chdir(REPO)
+    image = "cbios/derived/bin/cbios_main_msx1_eu.rom"
+    for need in (TOPS["m"][1], TOPS["s"][1], image):
+        if not os.path.exists(need):
+            fail(f"{need} is missing: `make machines` first")
+    job = Loader()
+    body, fixed, guards = shorten(*job.build())
+    tail = ["left_out:"] + [f"{x}: equ left_out" for x in sorted(job.left)] + [f"{IND}jp stmt_error", "LOADER_END:"]
+    have = {ln[:-1] for ln in body + tail if is_label(ln)}
+    tail += [f"{n}: equ {v}" for n, v in sorted(job.consts.items()) if n not in have]
+    asm = Assembler("build/loader", tail)
+    body, sym, lost = place(body, fixed, asm, {x for x, _ in guards})
+    for x, g in guards:
+        v = evaluate(g, sym)
+        if v is None or v:
+            fail(f"{x} crosses a 256-byte page: {g}")
+    size = sym["LOADER_END"] - BASE
+    if size > END - BASE:
+        fail(f"{size} bytes, {size - (END - BASE)} too many")
+    rom = open("build/loader.rom", "rb").read()
+    if len(rom) != size or rom[:2] != b"AB":
+        fail(f"the assembler wrote {len(rom)} bytes, not the {size} of the ROM")
+    rom = rom.ljust(END - BASE, b"\xff")
+    open("build/loader.rom", "wb").write(rom)
+    open("build/loader-c-bios.rom", "wb").write(open(image, "rb").read()[:BASE] + rom)
+    count = collections.Counter(k for k, _ in job.done)
+    free = END - BASE - size + lost
+    print(f"loader_rom: {END - BASE - free} bytes, {free} free ({count['m']} routines of the main ROM, {count['s']} of "
+          "the sub-ROM)")
+    unused = LEFT_OUT - job.left
+    if unused:
+        fail("LEFT_OUT names what nothing asks for: " + " ".join(sorted(unused)))
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

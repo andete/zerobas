@@ -350,6 +350,7 @@ zerobas/
 │   ├── docs/               # behavioural specs
 │   └── PROVENANCE.md
 ├── sub/                    # the sub-ROM (slot 3-2): heap, graphics, PLAY, ... tenants
+├── loader/                 # the small BASIC's own routines; `make loader` takes the rest from basic/ and sub/
 ├── disk/                   # the disk-interface ROM (slot 3-1): Disk BASIC, FAT12, BDOS
 ├── cbios/                  # zerobas's copy of the C-BIOS source (BSD-2), edited in place
 ├── probes/                 # the black-box oracle harness (openMSX) and its probes

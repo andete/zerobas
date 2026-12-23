@@ -1,0 +1,306 @@
+#!/usr/bin/env python3
+# Copyright (c) 2026 Joost Yervante Damad
+# SPDX-License-Identifier: BSD-2-Clause
+"""The small BASIC (tools/loader_rom.py) against the full one: the same programs, the same screens.
+`make loader-acceptance`.
+
+The small BASIC runs on the C-BIOS MSX1 image without a BASIC. Two sets:
+
+  cart   a program in a BASIC cartridge, no disk ROM: variables, strings, arrays, flow, errors, screen, machine
+         code. One statement that is left out must give error 2.
+  disk   files on a disk, with our disk ROM: AUTOEXEC.BAS, RUN "name", LOAD ,R and BLOAD in its forms.
+
+Two differences are meant and allowed for: an error is a number instead of a text, and the small BASIC has no
+prompt after a program ends. The full BASIC is held against the reference machines by the other suites.
+
+Every run has its own openMSX folder, so no machine is installed for it. Clean room: our own ROMs and programs,
+the screen.
+"""
+from __future__ import annotations
+
+import concurrent.futures
+import os
+import re
+import struct
+import subprocess
+import sys
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+REPO = os.path.dirname(os.path.dirname(HERE))
+sys.path[:0] = [os.path.join(REPO, "probes", "lib"), os.path.join(REPO, "probes", "disk"), HERE]
+import probe_tmp                                                   # noqa: E402,F401
+import tempfile                                                    # noqa: E402
+import omsx_preflight                                              # noqa: E402
+import bas_tokenise                                                # noqa: E402
+from basic_probe_basicrom import build as cartridge                # noqa: E402
+
+E = "SCREEN 0:WIDTH 37:KEY OFF"
+PROGS = {
+    'hello': [
+        E,
+        'PRINT "HELLO";1+2',
+        'GOTO 30',
+    ],
+    'vars': [
+        E,
+        'A=5:B$="X":C%=7:D#=1.5:PRINT A;B$;C%;D#',
+        'DIM Q(10),W$(5):Q(3)=4:W$(2)="YZ":PRINT Q(3);W$(2)',
+        'PRINT 10/4;7\\2;7 MOD 3;-3;2*3.5;&HFF;1E3',
+        'GOTO 50',
+    ],
+    'flow': [
+        E,
+        'FOR I=1 TO 3:PRINT I;:NEXT:PRINT',
+        'GOSUB 80',
+        'ON 2 GOTO 50,60',
+        'PRINT "NO"',
+        'IF I=4 THEN PRINT "FOUR" ELSE PRINT "NOT"',
+        'GOTO 70',
+        'PRINT "SUB";:RETURN',
+    ],
+    'strs': [
+        E,
+        'A$="HELLO":PRINT LEFT$(A$,2);RIGHT$(A$,2);MID$(A$,2,3);LEN(A$);ASC(A$)',
+        'PRINT CHR$(65);STR$(12);VAL("34");HEX$(255);STRING$(3,"*");SPACE$(2);"!"',
+        'FOR I=1 TO 300:B$=A$+STR$(I):NEXT:PRINT B$',
+        'GOTO 50',
+    ],
+    'data': [
+        E,
+        'READ A,B$,C%:PRINT A;B$;C%',
+        'RESTORE 50:READ A:PRINT A',
+        'DATA 1.5,TXT,3',
+        'DATA 9',
+        'GOTO 60',
+    ],
+    'mach': [
+        E,
+        'DEFINT A-Z:FOR I=0 TO 4:READ V:POKE &HD000+I,V:NEXT',
+        'DEF USR=&HD000:X=USR(0)',
+        'PRINT PEEK(&HD100);VPEEK(0);INP(&HA8)=INP(&HA8)',
+        'DATA 175,50,0,209,201',
+        'OUT &HAA,INP(&HAA):VPOKE 200,66:PRINT PEEK(-1)>=0',
+        'GOTO 70',
+    ],
+    'scr': [
+        'SCREEN 2,2:COLOR 15,1,1:SCREEN 1:SCREEN 0:WIDTH 40:LOCATE 5,5:PRINT "AT"',
+        'LOCATE 0,8:PRINT SGN(-2);ABS(-3);INT(2.7);PEEK(&HF3E0)',
+        'BEEP:CLS:PRINT "CLEAR"',
+        'GOTO 40',
+    ],
+    'clear': [
+        'CLEAR 100,&HD000',
+        E,
+        'MAXFILES=1:PRINT PEEK(&HFC4B)',
+        'CLOSE:PRINT "OK"',
+        'GOTO 50',
+    ],
+    'err': [
+        'ON ERROR GOTO 50',
+        E,
+        'ERROR 11',
+        'PRINT "BACK":GOTO 40',
+        'PRINT ERR;ERL:RESUME NEXT',
+    ],
+    'math': [
+        E,
+        'PRINT 1/3;1E10;1D-5;123456789#',
+        'PRINT 5 AND 3;5 OR 3;5 XOR 3;NOT 0;1<2;"A"<"B"',
+        'PRINT 40000!-1;-5\\2;-5 MOD 3;32767+1',
+        'DEFSNG A:DEFSTR S:DEFDBL D:A=1/3:S="Q":D=1/3:PRINT A;S;D',
+        'A%=2.6:PRINT A%;INT(-2.5);SGN(0);ABS(-1.5)',
+        'GOTO 70',
+    ],
+    'arr': [
+        E,
+        'DIM A(3,3),B$(20):FOR I=0 TO 3:FOR J=0 TO 3:A(I,J)=I*J:NEXT J,I:PRINT A(3,3);A(2,1)',
+        'FOR I=1 TO 20:B$(I)=STRING$(I,64+I):NEXT:PRINT B$(20);B$(3)',
+        'C(5)=7:PRINT C(5):E$=B$(2)+B$(1):PRINT E$',
+        'A(9,9)=1',
+    ],
+    'loop': [
+        E,
+        'FOR I=10 TO 1 STEP -3:PRINT I;:NEXT',
+        'FOR I=1 TO 3:FOR J=1 TO 2:PRINT I*J;:NEXT J:NEXT I',
+        'I=0',
+        'I=I+1:IF I<5 THEN 50 ELSE PRINT I',
+        'FOR X=0 TO 1 STEP .25:PRINT X;:NEXT:STOP',
+    ],
+    'prnt': [
+        E,
+        'PRINT "A","B":PRINT "C";:PRINT "D"',
+        'PRINT:PRINT 1;-1;"X";2.50',
+        'REM NOTHING',
+        "' ALSO",
+        '?"Q";CHR$(13);CHR$(10);"R":END',
+    ],
+    'errs': [
+        E,
+        'ON ERROR GOTO 100',
+        'X=1/0',
+        'A$=1',
+        'GOTO 9999',
+        'READ Q',
+        'X=VAL("12AB"):PRINT X',
+        'ON ERROR GOTO 0:NEXT',
+        'END',
+        'PRINT ERR;ERL;:RESUME NEXT',
+    ],
+    'key': [
+        E,
+        'KEY ON:LOCATE 3,3:PRINT "K"',
+        'LOCATE ,5,1:PRINT INKEY$;"I"',
+        'GOTO 40',
+    ],
+    'vram': [
+        'SCREEN 2:VPOKE 100,55:A=VPEEK(100):COLOR 15,4,7:SCREEN 1:SCREEN 0:KEY OFF:PRINT A',
+        'PRINT PEEK(&HF3E9);PEEK(&HF3EA);PEEK(&HF3EB)',
+        'OUT &H98,0:DEF USR3=&H9F:PRINT PEEK(&HF39A+6)',
+        'X=TIME:PRINT X>=0',
+        'GOTO 50',
+    ],
+    'long': [
+        E,
+        'T=0:FOR I=1 TO 2000:T=T+I:NEXT:PRINT T',
+        'A$="":FOR I=1 TO 200:A$=A$+"X":NEXT:PRINT LEN(A$)',
+        'GOSUB 60:GOSUB 60:PRINT Z',
+        'GOTO 50',
+        'Z=Z+1:RETURN',
+    ],
+    'noerr': [
+        E,
+        'FOR I=1 TO 2',
+        'FOO=3:PRINT FOO',
+        'NEXT:RETURN',
+    ],
+}
+ONLY_SMALL = {                                  # what the small BASIC says to a statement it does not have
+    "left": ([E, "PLAY \"C\""], ["Error 2 in 20"]),
+    "left2": ([E, "PRINT 2^3"], ["Error 2 in 20"]),
+}
+
+
+def bas(*lines):
+    return bas_tokenise.make_basic_file([(10 * i + 10, t) for i, t in enumerate(lines)], 0x8001)
+
+
+def binary(at, data):
+    return b"\xfe" + struct.pack("<HHH", at, at + len(data) - 1, at) + data
+
+
+CODE = bytes([0x3E, 42, 0x32, 0x00, 0xD1, 0xC9])     # ld a,42 / ld ($D100),a / ret
+DISKS = {
+    "auto": {"AUTOEXEC.BAS": bas(E, 'PRINT "AUTO"', "GOTO 30")},
+    "run": {"AUTOEXEC.BAS": bas(E, 'PRINT "ONE"', 'RUN "NEXT.BAS"'), "NEXT.BAS": bas('PRINT "TWO"', "GOTO 20")},
+    "load": {"AUTOEXEC.BAS": bas(E, 'LOAD "NEXT.BAS",R'), "NEXT.BAS": bas('PRINT "THREE"', "GOTO 20")},
+    "bload": {"AUTOEXEC.BAS": bas(E, 'BLOAD "M.BIN"', "PRINT PEEK(&HD000)",
+                                  "DEF USR=&HD000:X=USR(0):PRINT PEEK(&HD100)", "GOTO 50"),
+              "M.BIN": binary(0xD000, CODE)},
+    "bloadr": {"AUTOEXEC.BAS": bas(E, 'BLOAD "M.BIN",R', "PRINT PEEK(&HD100)", "GOTO 40"),
+               "M.BIN": binary(0xD000, CODE)},
+    "bloads": {"AUTOEXEC.BAS": bas(E, 'BLOAD "S.SCR",S', "GOTO 30"), "S.SCR": binary(200, b"FROM DISK TO SCREEN")},
+    "offset": {"AUTOEXEC.BAS": bas(E, 'BLOAD "M.BIN",256:PRINT PEEK(&HD100)',
+                                   'A$="M.BIN":BLOAD A$,R:PRINT PEEK(&HD100)', "GOTO 40"),
+               "M.BIN": binary(0xD000, CODE)},
+    "nofile": {"AUTOEXEC.BAS": bas(E, "ON ERROR GOTO 50", 'BLOAD "NONE.BIN"', "GOTO 40",
+                                   "PRINT ERR;ERL:RESUME NEXT")},
+    "list": {"AUTOEXEC.BAS": bas("CLEAR 200,&HCFFF:" + E,
+                                 "FOR I=1 TO 2:READ F$:BLOAD F$,R:PRINT F$;PEEK(&HD100):NEXT", "GOTO 30",
+                                 "DATA M.BIN,N.BIN"),
+             "M.BIN": binary(0xD000, CODE), "N.BIN": binary(0xD010, CODE.replace(b"\x2a", b"\x2b"))},
+}
+
+TEXTS = {"NEXT without FOR": 1, "Syntax error": 2, "RETURN without GOSUB": 3, "Out of DATA": 4,
+         "Illegal function call": 5, "Overflow": 6, "Out of memory": 7, "Undefined line number": 8,
+         "Subscript out of range": 9, "Division by zero": 11, "Type mismatch": 13, "Out of string space": 14}
+
+
+def install(tmp):
+    """The four machines in `tmp`, from the ones `make machines` installed."""
+    share = os.path.join(tmp, "machines")
+    os.makedirs(share)
+    small = os.path.join(REPO, "build", "loader-c-bios.rom")
+    for name, base in (("SMALL", "zerobas_CBIOS_MSX1_EU"), ("SMALLD", "zerobas_CBIOS_MSX1_EU_DISK"),
+                       ("FULL", "zerobas_MSX1_EU"), ("FULLD", "zerobas_MSX1_EU_DISK")):
+        path = omsx_preflight.machine_xml(base)
+        if not path:
+            sys.exit(f"INSTRUMENT FAULT: no machine {base}: `make machines` first")
+        text = open(path).read()
+        if name.startswith("SMALL"):
+            text, n = re.subn(r"<filename>[^<]*cbios_main_msx1_eu\.rom", f"<filename>{small}", text)
+            if n != 1:
+                sys.exit(f"INSTRUMENT FAULT: {base} has no C-BIOS main ROM to replace")
+        open(os.path.join(share, name + ".xml"), "w").write(text)
+
+
+def screen(tmp, name, machine, media, secs):
+    script = os.path.join(tmp, f"{name}_{machine}.tcl")
+    with open(script, "w") as f:
+        f.write(f"""set renderer none; set sound_driver null; set throttle off; set power on
+proc bye {{}} {{
+  set o ""
+  for {{set i 0}} {{$i<960}} {{incr i}} {{ append o [format %02X [debug read VRAM $i]] }}
+  puts stderr "SCR $o"
+  exit
+}}
+after time {secs} bye
+""")
+    r = subprocess.run(omsx_preflight.guarded(["openmsx", "-machine", machine, *media, "-script", script]),
+                       capture_output=True, text=True, timeout=100, env=dict(os.environ, OPENMSX_USER_DATA=tmp))
+    m = re.search(r"SCR (\w+)", r.stderr + r.stdout)
+    if not m:
+        return ["<NO READING> " + (r.stderr + r.stdout)[-200:]]
+    b = bytes.fromhex(m[1])
+    rows = ["".join(chr(c) if 32 <= c < 127 else " " for c in b[i:i + 40]).strip() for i in range(0, 960, 40)]
+    return [t for t in rows if t]
+
+
+def alike(rows):
+    """The full BASIC's screen as the small one would show it."""
+    for text, n in TEXTS.items():
+        rows = [re.sub("^" + text, f"Error {n}", t) for t in rows]
+    return rows[:rows.index("ZB")] if "ZB" in rows else rows
+
+
+def main() -> int:
+    only = set(sys.argv[1:])
+    tmp = tempfile.mkdtemp(prefix="zb_loader_")
+    install(tmp)
+    # openMSX is started with this folder as its own, and the check of the machines reads the same variable
+    os.environ["OPENMSX_USER_DATA"] = tmp
+    jobs = {}
+    with concurrent.futures.ThreadPoolExecutor(4) as pool:
+        for n, prog in [*PROGS.items(), *((n, p) for n, (p, _) in ONLY_SMALL.items())]:
+            if only and n not in only:
+                continue
+            rom = os.path.join(tmp, n + ".rom")
+            cartridge(rom, [(10 * i + 10, t) for i, t in enumerate(prog)])
+            for m in ("SMALL",) if n in ONLY_SMALL else ("SMALL", "FULL"):
+                jobs["cart", n, m] = pool.submit(screen, tmp, n, m, ["-carta", rom], 12)
+        for n, files in DISKS.items():
+            if only and n not in only:
+                continue
+            for m in ("SMALLD", "FULLD"):
+                d = os.path.join(tmp, f"{n}_{m}")
+                os.makedirs(d)
+                for f, data in files.items():
+                    open(os.path.join(d, f), "wb").write(data)
+                jobs["disk", n, m] = pool.submit(screen, tmp, "d" + n, m, ["-diska", d], 16)
+    bad = 0
+    for (kind, n, m), job in jobs.items():
+        if not m.startswith("SMALL"):
+            continue
+        got = job.result()
+        want = ONLY_SMALL[n][1] if n in ONLY_SMALL else alike(jobs[kind, n, m.replace("SMALL", "FULL")].result())
+        same = got == want and bool(got) and not got[0].startswith("<NO")
+        bad += not same
+        print(f"{kind} {n:7} {'SAME' if same else 'DIFFERS'} {got if same else ''}")
+        if not same:
+            print(f"     small {got}\n     full  {want}")
+    print(f"loader gate: {'PASS' if not bad else 'FAIL'} ({len([j for j in jobs if j[2].startswith('SMALL')])} programs, "
+          f"{bad} differ)")
+    return 1 if bad or not jobs else 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

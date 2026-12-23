@@ -180,5 +180,8 @@
         prompt. No row is slower than the full BASIC.
         - Found on the way and fixed: a `READ` past the last item searched the variables for a `DATA`, and could find one.
         - Not there yet: anything with a disk. A disk ROM enters BASIC at fixed addresses, which the small ROM has to hold.
-      ➡️ **NEXT**: the fixed addresses a disk ROM needs for `RUN"AUTOEXEC.BAS"`, `LOAD` and `BLOAD`, then the generator and the test
-        programs from the prototype into the tree.
+      ✅ **IN THE TREE, 2026-12-23**: `make loader` ([`tools/loader_rom.py`](../../tools/loader_rom.py), [`loader/pieces.asm`](../../loader/pieces.asm)) makes the small ROM from the same
+        sources: 15,265 B with the fixed addresses a disk ROM enters, 1,119 B free at $4000. It starts `AUTOEXEC.BAS`, and `RUN`,
+        `LOAD` and `BLOAD` work from disk. Gate: `make loader-acceptance`, 29 programs (18 in a cartridge, 9 on disk, 2 that must give
+        error 2) against the full BASIC.
+      ➡️ **NEXT**: which statements belong in it. The set is still assumed; `INPUT`, `OPEN` and `PLAY` are out, and 1,119 B are free.

@@ -1,0 +1,177 @@
+; Copyright (c) 2026 Joost Yervante Damad
+; SPDX-License-Identifier: BSD-2-Clause
+;
+; CLEAN-ROOM: own design; see docs/clean-room-policy.md.
+;
+; loader/pieces.asm -- the routines the small BASIC has instead of the full one's.
+; tools/loader_rom.py takes every other routine from basic/ and sub/. A label here
+; replaces the routine of that name; a new name is added when something calls it.
+
+; --- start-up: one ROM, so there is no second one to look for -----------------
+; SCNCNT := 1 has the keyboard answer from here on; the envelope speed is the BIOS's.
+sub_first:
+                ld      a,1
+                ld      (SCNCNT),a
+                ld      (SUBSLOT_OK),a      ; the control pool may be laid out (ctl_reset)
+                ld      a,$F1
+                ld      ($F3E8),a
+                ld      a,11
+                out     ($A0),a
+                ld      a,$8B
+                out     ($A1),a
+                ret
+
+; the stack from STKTOP, a cartridge's program, then the disk ROM's start-up line
+boot_run:
+                ld      sp,(STKTOP)
+                call    brom_run
+                call    autoexec_run
+; no line editor: a program that ends leaves its screen as it is
+repl:
+                ei
+                jr      repl
+
+; the disk ROM leaves RUN"AUTOEXEC.BAS at BUF+10 when that file is on the disk
+autoexec_run:
+                ld      hl,LINEBUF + 13
+                ld      a,(hl)
+                cp      '"'
+                ret     nz
+                jp      ls_run
+
+; --- errors: a number, no texts ------------------------------------------------
+rerr_msg:
+                jp      rerr_unprintable
+pm_sub:
+                push    bc
+                push    de
+                push    hl
+                ld      hl,pm_error
+                call    print_string
+                ld      a,(ERRFLG)
+                ld      l,a
+                ld      h,0
+                call    ln_div_entry
+                pop     hl
+                pop     de
+                pop     bc
+                ret
+pm_error:
+                db      "Error ",0
+
+; --- the string engine, called directly -----------------------------------------
+; The parameter block is built on the stack as the full BASIC's sh_go does.
+; Out: HL, DE, BC from the block, Z = no error. IY is kept.
+sh_go:
+                push    iy
+                push    bc                  ; blk+6
+                push    de                  ; blk+4
+                push    hl                  ; blk+2
+                ld      h,a
+                push    hl                  ; blk+0 = L, blk+1 = the op
+                ld      hl,0
+                add     hl,sp
+                call    she_dispatch
+                pop     af                  ; A = blk+1: ERR
+                pop     hl
+                pop     de
+                pop     bc
+                pop     iy
+                or      a
+                ret
+
+; a BIOS call by address, as the second ROM's routines make it
+p1cb:
+                jp      (ix)
+
+zb_chsns:
+                jp      CHSNS
+
+relink:
+                jp      relink_body
+
+; --- LOAD, RUN "name", BLOAD: disk only -------------------------------------------
+ex_ls:                                      ; C = the statement's token, HL = the cursor
+                ld      a,c
+                cp      LOAD_TOKEN
+                jr      z,ls_load
+                cp      BLOAD_TOKEN
+                jr      z,ls_bload
+ls_run:
+                call    ls_open
+                ld      a,1
+                ld      (RUNFLAG),a
+                call    disk_prog_load
+                jp      ls_run_top
+ls_load:
+                inc     hl                  ; past the LOAD token
+                call    ls_open
+                call    disk_prog_load
+                ld      a,(RUNFLAG)
+                or      a
+                jp      nz,ls_run_top       ; ,R
+                jp      end_line_end
+ls_open:                                    ; the name, the disk ROM's file block, ,R
+                call    fname_expr
+                call    nodisk_dev
+                call    ls_fcb_merg
+                jp      ls_pcr_load
+ls_bload:
+                inc     hl                  ; past the BLOAD token
+                call    fname_expr
+                ld      (BL_PTR),hl
+                call    nodisk_dev
+                call    ls_fcb
+; H.PARD takes BLOAD over: the disk ROM knows it by the return address $6EC9
+ms_bload:
+                ld      de,$6EC9
+                jp      msb_go
+nodisk_dev:                                 ; without a disk ROM there is no file to load
+                call    diskslot_test
+                ret     nz
+                jp      stmt_error
+disk_prog_load:
+                call    ms_load_open
+                jp      z,stmt_error        ; a program saved as text needs the tokeniser
+                ld      a,(RUNFLAG)
+                neg                         ; 1 -> $FF
+                ld      (FILNAM),a
+                call    H_BINL
+                ld      a,56
+                jp      raise_error
+
+; --- CLOSE, MAXFILES, KEY, SCREEN's sprite size -------------------------------------
+ex_close:
+                jp      fs_close
+ex_maxfiles:
+                jp      fs_maxfiles
+scr_key:                                    ; KEY ON and KEY OFF
+                call    stmt_bare_end
+                ld      ix,ERAFNK
+                cp      OFF_TOKEN
+                jr      z,sck_fnk
+                ld      ix,DSPFNK
+                cp      ON_TOKEN
+                jp      nz,stmt_error
+                jp      sck_fnk
+scs_mode_save:
+                ld      a,(RG1SAV)
+                and     $03
+                ld      (GFX_SSIZE),a
+                ret
+scs_mode_restore:
+scs_spr:
+                jp      gfx_spr_size_apply
+
+; --- MS-BASIC's fixed addresses that a disk ROM enters ---------------------------------
+at_406F:        jp      zb_error            ; ERROR
+at_409B:        jp      repl                ; READYR
+at_4173:        jp      boot_run            ; the line after BUF+9
+at_4253:        jp      ms_linker           ; LINKER
+at_4601:        jp      newstt_go           ; NEWSTT
+at_542F:        jp      zb_frmqnt           ; FRMQNT
+at_6C1C:        jp      ms_clsall           ; the open files closed
+at_6EC9:        jp      ms_bload_ret        ; the word BLOAD's name parse returns to
+at_6F1D:        jp      msf_node            ; after H.POSD
+at_7D2F:        dw      INITXT              ; the start-up screen
+                jp      init_ceil           ; $7D31: the version line

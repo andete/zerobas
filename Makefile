@@ -3448,6 +3448,17 @@ readvar-acceptance: machines $(DISK_TEST_DSK)
 	python3 probes/basic/basic_probe_readvar.py --gate \
 	        $(if $(ONLY),--only $(ONLY),) $(if $(SIDES),--sides $(SIDES),)
 
+# --- the small BASIC (loader/, tools/loader_rom.py) ----------------------------
+# One 16 KB ROM at $4000 with what a loader program uses, made from basic/ and sub/. The suite runs the
+# same programs on it (C-BIOS MSX1, without and with our disk ROM) and on the full BASIC. zerobas only.
+LOADER_ROM := $(BUILD)/loader.rom
+.PHONY: loader
+loader: $(LOADER_ROM)
+$(LOADER_ROM): $(BUILD)/machines.stamp tools/loader_rom.py loader/pieces.asm
+	PASMO="$(PASMO)" PASMOFLAGS="$(PASMOFLAGS)" python3 tools/loader_rom.py
+loader-acceptance: $(LOADER_ROM)
+	python3 probes/basic/basic_probe_loader.py $(ONLY)
+
 # --- Does INPUT take an ARRAY ELEMENT target? (D-READVAR follow-up) -----------
 # D-READVAR deferred `READ A(1)` / `READ A$(1)` and said in as many words that
 # their PRICE depended on an unmeasured question: does `INPUT A(1)` diverge too?
@@ -4699,7 +4710,7 @@ clean:
         runtail-characterize runtail-acceptance runline-acceptance \
         castail-characterize castail-acceptance cas-ascii-acceptance wprotect-acceptance \
         cassave-characterize cassave-acceptance \
-        readvar-characterize readvar-acceptance \
+        readvar-characterize readvar-acceptance loader-acceptance \
         inputary-characterize inputary-acceptance \
         arylv-characterize arylv-acceptance lvsites-characterize \
         lvfix-characterize lvfix-acceptance \

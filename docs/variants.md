@@ -11,6 +11,7 @@ this definition, not the other way round.
 | Generation | MSX1, MSX2, MSX2+, turbo R (JP only, zerobas's addition to C-BIOS) | [`cbios/`](../cbios/) |
 | Region | international, EU, JP, BR (C-BIOS's four) | `cbios/src/main_<gen>[_<region>].asm` |
 | BASIC | zerobas's, or none (C-BIOS alone) | [`basic/`](../basic/) merged into the main ROM; [`sub/`](../sub/) |
+| Small BASIC (a test build, not shipped) | what a loader program uses, in one 16 KB ROM at $4000 (`make loader`) | [`loader/`](../loader/), [`basic/`](../basic/), [`sub/`](../sub/) |
 | Disk | none, or zerobas's disk ROM | [`disk/`](../disk/) |
 
 The sub-ROM is not a free dimension: it follows from generation and BASIC (below).
