@@ -22,9 +22,8 @@
 # COMMAND.COM, fetched from its pinned release: tools/zerobas-dos.pin), against recorded CF-3300 answers. On
 # Microsoft's MSX-DOS they run locally only (tests/morning-local.txt).
 #
-# Scope: Linux + Windows. macOS is built locally by the author (and the hosted macOS
-# runners bill at 10x on a private repo), so it is not a CI job; its toolchain is
-# nonetheless verified (pasmo 0.5.5 builds from source on macOS).
+# Scope: Linux + Windows on every push; macOS only when started by hand. GitHub often has no macOS
+# runner free within its 15 minutes, and then marks the whole run as failed.
 #
 # Windows runs inside MSYS2 so the existing Unix-style Makefile (mkdir -p, cp, rm,
 # python3) works unchanged; pasmo has no Windows package, so it is built from source
@@ -33,18 +32,10 @@
 
 name: ci
 
-# 🌐 ON EVERY PUSH TO main AND EVERY PULL REQUEST since 2026-10-13: the repo is
-# public, so standard runners are free (the block below said to switch this on
-# then). It was manual-trigger only while the repo was PRIVATE, when Actions
-# minutes were metered (and the Windows runner billed at 2x).
-#
-# Run it from the Actions tab ("Run workflow"), picking the target, or:
+# On every push to main and every pull request. Or run it from the Actions tab ("Run workflow"), picking the target, or:
 #     gh workflow run ci.yml -f target=windows
 # (the workflow must be on the default branch for the trigger to appear; you can
-# then choose any branch as the ref).
-#
-# WHEN THE REPO GOES PUBLIC, standard-runner minutes become free -- uncomment the
-# push/pull_request block below to get automatic CI on every change.
+# then choose any branch as the ref). `both` is Linux and Windows.
 on:
   workflow_dispatch:
     inputs:
@@ -394,8 +385,8 @@ jobs:
           python3 tools/install_machines.py --help > /dev/null
           python3 -c "import sys; sys.path.insert(0, 'tools'); import openmsx_paths; print('openmsx_paths OK')"
 
-  # 🍎 macOS (Joost, 2026-10-13: "yes, add the mac job"). Free since the repo went
-  # public (it billed at 10x while private). The author's Mac runs the full
+  # macOS, by hand only: `gh workflow run ci.yml -f target=macos`, before a release or when the build
+  # itself changes. The author's Mac runs the full
   # battery, but always in a long-lived checkout -- which is how a fresh `make`
   # could go without sub2.rom unnoticed. This is the CLEAN-checkout build on
   # macOS's own toolchain: Apple's GNU make 3.81 (deliberately not a newer one;
@@ -404,7 +395,7 @@ jobs:
   # the openMSX package (`make dist`, with C-BIOS at the pinned revision since a
   # runner has no openMSX).
   macos:
-    if: ${{ github.event_name != 'workflow_dispatch' || inputs.target == 'both' || inputs.target == 'macos' }}
+    if: ${{ github.event_name == 'workflow_dispatch' && inputs.target == 'macos' }}
     runs-on: macos-latest
     steps:
       - uses: actions/checkout@v4

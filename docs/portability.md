@@ -14,12 +14,11 @@ untouched.**
 | Emulator-free unit tests (`make unit-test`) | ✅ | ✅ | ✅¹ |
 | Install openMSX machines (`make machines`) | ✅ | ✅ | ✅¹ |
 | openMSX oracle probes (`probes/`) | ✅ | ✅ | ✅¹ |
-| Automated CI | ✅ | local² | ✅ |
+| Automated CI | ✅ | by hand² | ✅ |
 
 ¹ Windows needs a Unix-style `make` + `pasmo` on `PATH` (MSYS2 / Git Bash / WSL).
   No code blocks Windows — there is no shell-script or hardcoded-path dependency.
-² macOS is built locally by the author; it is not a CI job (the hosted macOS runners
-  bill at 10× on a private repo). See *CI* below.
+² Built locally by the author on every change; the CI job is started by hand. See *CI* below.
 
 ## What the build actually needs
 
@@ -82,10 +81,10 @@ which builds the ROMs, smoke-imports the host tooling, and runs `make unit-test`
 Neither job builds the `.ips/.bps` patches (they need a stock C-BIOS ROM, not a pure
 build input) or runs the probes (they need your own reference ROMs).
 
-**macOS CI is intentionally omitted**: the author builds macOS locally, and the
-hosted macOS runners bill at 10× on a private repo. The macOS toolchain is verified
-to work (pasmo 0.5.5 builds from source on macOS); a macOS job can be added later by
-building pasmo from source in a `runner.os == 'macOS'` step.
+**The macOS job runs only when started by hand**: `gh workflow run ci.yml -f target=macos`. It
+builds from a clean checkout with Apple's own `make` and pasmo 0.5.5 from source, for a release or a
+change to the build itself. It is not part of every push because GitHub often has no macOS
+runner free within 15 minutes, and then marks the whole run as failed.
 
 > **First-run note.** The Windows job exercises a toolchain (MSYS2 + a from-source
 > pasmo) that cannot be validated without a Windows runner, so its first runs on
