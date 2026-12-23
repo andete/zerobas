@@ -1,0 +1,31 @@
+# command: python3 evidence/valplace_probe.py
+# describe: cbios-disk-rom-8-13-g60ca96f38-dirty
+# machines: Philips_VG_8020
+# roms: basic-reloc.rom=e83f0c03 cbios_logo_msx1_basic.rom=01d57821 disk.rom=d0be27eb sub.rom=ca0d7874 zerobas-main-eu.rom=7c0d6531
+SAME 1+VAL("2.5")                       | 1+VAL("2.5") 3.5 Ok color auto goto list run | 1+VAL("2.5") 3.5 Ok color auto goto list run
+SAME 2.5+VAL("7")                       | 2.5+VAL("7") 9.5 Ok color auto goto list run | 2.5+VAL("7") 9.5 Ok color auto goto list run
+SAME VAL("1.5")*VAL("-2")               | VAL("1.5")*VAL("-2") -3 Ok color auto goto list run | VAL("1.5")*VAL("-2") -3 Ok color auto goto list run
+SAME VAL("12345678")-VAL("1.25")        | 345678")-VAL("1.25") 12345676.75 Ok color auto goto list run | 345678")-VAL("1.25") 12345676.75 Ok color auto goto list run
+SAME 1.5#+VAL("99999")                  | 1.5#+VAL("99999") 100000.5 Ok color auto goto list run | 1.5#+VAL("99999") 100000.5 Ok color auto goto list run
+SAME VAL("32768")                       | VAL("32768") 32768 Ok color auto goto list run | VAL("32768") 32768 Ok color auto goto list run
+SAME VAL("-32768")                      | VAL("-32768") -32768 Ok color auto goto list run | VAL("-32768") -32768 Ok color auto goto list run
+SAME VAL("-0.0")                        | VAL("-0.0") 0 Ok color auto goto list run | VAL("-0.0") 0 Ok color auto goto list run
+SAME VAL("1E-65")                       | VAL("1E-65") 0 Ok color auto goto list run | VAL("1E-65") 0 Ok color auto goto list run
+SAME VAL("1D3")                         | VAL("1D3") 1000 Ok color auto goto list run | VAL("1D3") 1000 Ok color auto goto list run
+SAME VAL("7%")                          | VAL("7%") 7 Ok color auto goto list run | VAL("7%") 7 Ok color auto goto list run
+SAME VAL("70000%")                      | VAL("70000%") Overflow Ok color auto goto list run | VAL("70000%") Overflow Ok color auto goto list run
+SAME VAL("1E99")                        | VAL("1E99") Overflow Ok color auto goto list run | VAL("1E99") Overflow Ok color auto goto list run
+SAME VAL(" - 1 2.5 E 1")                | VAL(" - 1 2.5 E 1") -125 Ok color auto goto list run | VAL(" - 1 2.5 E 1") -125 Ok color auto goto list run
+SAME VAL("123456789012345678")          | 9012345678") 1.2345678901235E+17 Ok color auto goto list run | 9012345678") 1.2345678901235E+17 Ok color auto goto list run
+SAME VAL(".")                           | VAL(".") 0 Ok color auto goto list run | VAL(".") 0 Ok color auto goto list run
+SAME VAL("-.5")                         | VAL("-.5") -.5 Ok color auto goto list run | VAL("-.5") -.5 Ok color auto goto list run
+SAME LEN(STR$(VAL("1.5#")))             | LEN(STR$(VAL("1.5#"))) 4 Ok color auto goto list run | LEN(STR$(VAL("1.5#"))) 4 Ok color auto goto list run
+SAME VAL("5")+VAL("&HFF")               | VAL("5")+VAL("&HFF") 260 Ok color auto goto list run | VAL("5")+VAL("&HFF") 260 Ok color auto goto list run
+SAME (3>VAL("2.9"))                     | (3>VAL("2.9")) -1 Ok color auto goto list run | (3>VAL("2.9")) -1 Ok color auto goto list run
+SAME VAL("40000")\VAL("7")              | VAL("40000")\VAL("7") Overflow Ok color auto goto list run | VAL("40000")\VAL("7") Overflow Ok color auto goto list run
+SAME -VAL("9999995!")                   | -VAL("9999995!") -1000000 Ok color auto goto list run | -VAL("9999995!") -1000000 Ok color auto goto list run
+SAME 1/VAL("3")                         | 1/VAL("3") .33333333333333 Ok color auto goto list run | 1/VAL("3") .33333333333333 Ok color auto goto list run
+SAME 2^VAL("10")                        | 2^VAL("10") 1024 Ok color auto goto list run | 2^VAL("10") 1024 Ok color auto goto list run
+SAME VAL("0.00001")                     | VAL("0.00001") 1E-05 Ok color auto goto list run | VAL("0.00001") 1E-05 Ok color auto goto list run
+SAME VAL("12345")                       | VAL("12345") 12345 Ok color auto goto list run | VAL("12345") 12345 Ok color auto goto list run
+SAME VAL("99999.5")+1.25                | VAL("99999.5")+1.25 100000.75 Ok color auto goto list run | VAL("99999.5")+1.25 100000.75 Ok color auto goto list run

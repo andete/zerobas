@@ -2662,6 +2662,8 @@ FPD_SLOT        equ     DIVREM+11 ; fp_div: low byte of the next quotient digit'
 LHS_FACTYP      equ     $F7F5   ; ev_e/ev_t binary-op sites: the LHS operand's FACTYP,
                                 ; popped off the machine-stack frame into RAM so the
                                 ; widening loaders can address it (1)
+                                ; VAL also puts its number's token here, in front of FAC
+                                ; (sub/strheap.asm svp_flt), before the operand is popped
 LHS_FAC         equ     $F7ED   ; ...and the LHS operand's raw FAC bytes (8)
 ; Small general scratch cells, grouped so each use is documented once (float-arith.asm
 ; headers name which routine owns which cell).

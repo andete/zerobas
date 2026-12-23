@@ -220,7 +220,7 @@ gfx_vram_rd:
 gfx_calc_addr:
                 ; --- mask = $80 >> (x & 7), by table lookup ---
                 ; The table must not cross a 256-byte page (H is its high byte);
-                ; asserted at the table.
+                ; padded and asserted at the table.
                 ld      a,e
                 and     $07
                 add     a,low gca_masks
@@ -243,6 +243,9 @@ gfx_calc_addr:
                 and     $1F                 ; y<=191 -> y>>3 <= 23
                 ld      h,a
                 ret
+    IF ($ & $FF) > $F8
+                ds      $100 - ($ & $FF), $00   ; on to the next page
+    ENDIF
 gca_masks:
                 db      $80,$40,$20,$10,$08,$04,$02,$01
     IF (gca_masks & $FF) > $F8

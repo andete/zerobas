@@ -1176,87 +1176,64 @@ svp_plus:
                 dec     b
 ; --- the number itself is the tokeniser's scanner (tk_float) -------------------
 ; Fractions, exponents, embedded blanks and values past int16 are all handled in
-; tk_float, so VAL calls it rather than keeping a second copy.
-;
-; The scratch goes on the stack, where nothing can alias it: the emitted token
-; needs at most 9 bytes (DBL_TOKEN + 8), and TOKBUF, DETOKBUF and FOUTBUF are all
-; owned elsewhere. It is written and read inside one call, tk_float's own pushes
-; go below SP, and an interrupt lands below them. See docs/spec-basic-valfloat.md
-; §4a.
-; It must be decoded before it is released: once SP moves back up the bytes are
-; above SP, where the next interrupt overwrites them.
+; tk_float, so VAL calls it rather than keeping a second copy (docs/spec-basic-valfloat.md §4a).
+; Its token goes to the byte in front of FAC, so a real number's bytes land in FAC itself; an
+; integer's value is still in BC when it returns. That byte (LHS_FACTYP) is free here: a
+; pending left operand waits on the machine stack while the right one is worked out.
 ; Evidence: evidence/val_probe.py.
 svp_flt:
                 ld      a,b
                 or      a
                 jp      z,svp_done          ; a bare sign, or nothing left -> 0
+                push    bc                  ; C bit0 = the sign
                 ; Up to four digits and nothing else is a whole number as it stands.
                 cp      5
                 jr      nc,svp_long
                 push    hl
-                push    bc
                 ld      de,0
 svp_dig:
                 ld      a,(hl)
                 sub     '0'
                 cp      10
                 jr      nc,svp_nodig
+                ld      c,a
                 inc     hl
                 push    hl
-                ld      h,d
-                ld      l,e
-                add     hl,hl
-                add     hl,hl
-                add     hl,de
-                add     hl,hl               ; x 10
-                ld      e,a
-                ld      d,0
-                add     hl,de
-                ex      de,hl
+                call    tkf_mul10           ; DE = DE*10 + C
                 pop     hl
                 djnz    svp_dig
-                pop     bc                  ; C bit0 = the sign
                 pop     hl
+                pop     bc
                 jr      svp_fin             ; DE = the number; its end is the field's
 svp_nodig:
-                pop     bc
                 pop     hl
 svp_long:
                 xor     a
                 ld      (TKOVF),a           ; the reject flag is ours to read: only
                                             ; `tokenise` clears it, and VAL does
                                             ; not go through tokenise
-                push    bc                  ; the sign, across tk_float
-                ex      de,hl               ; DE = source cursor
-                ld      hl,-10
-                add     hl,sp
-                ld      sp,hl               ; 10 bytes of scratch AT SP
-                ex      de,hl               ; HL = source cursor, DE = emit dest
+                ld      de,FAC-1
+    IF LHS_FACTYP != FAC-1 || DBL_TOKEN != SNG_TOKEN+2 || INT2_TOKEN >= SNG_TOKEN || INT1_TOKEN >= SNG_TOKEN || INT_DIGIT_BASE+9 >= SNG_TOKEN
+                db      VAL_READS_THE_TOKEN_IN_FRONT_OF_FAC
+    ENDIF
                 call    tk_float
-                call    she_putp         ; tk_float's stop (tkf_done hands the
+                call    she_putp            ; tk_float's stop (tkf_done hands the
                                             ; source cursor back in HL)
-                ld      a,(TKOVF)
-                or      a
-                jr      nz,svp_frel         ; refused: nothing was emitted, so the
-                                            ; scratch holds stale stack bytes and
-                                            ; decoding would read a float type out
-                                            ; of garbage
-                ld      hl,0
-                add     hl,sp               ; HL -> the emitted token
-                call    svp_token           ; -> DE = int16, or FAC/FACTYP/SH_LEN
-svp_frel:
-                ld      hl,10
-                add     hl,sp
-                ld      sp,hl               ; scratch released
+                ld      d,b
+                ld      e,c                 ; an integer's value
                 pop     bc                  ; C bit0 = negative
                 ld      a,(TKOVF)
                 or      a
-                jp      nz,svp_bovf         ; `VAL("1E99")` -> Overflow on both
+                jr      nz,svp_bovf         ; `VAL("1E99")` -> Overflow on both
                                             ; references, the same ERR 6 the base
                                             ; literal's own overflow raises
-                ld      a,(iy+SHB_VTYPE)
-                or      a
-                jr      z,svp_fin           ; an integer: the sign path below
+                ld      a,(FAC-1)
+                sub     SNG_TOKEN
+                jr      c,svp_fin           ; an integer: the sign path below
+                add     a,a                 ; single 0, double 4
+                add     a,4                 ; the size, which is the type
+                ld      (iy+SHB_VTYPE),a
+                ld      (FACTYP),a
                 ; a float: the sign is a bit, and value 0 is exempt -- the same
                 ; rule as flt_neg in basic/float.asm, which is not callable from
                 ; here (main low region, invisible to a page-0 tenant).
@@ -1270,47 +1247,6 @@ svp_frel:
 svp_fok:
                 xor     a
                 jp      she_seterr_ret
-
-; --- svp_token: decode the token tk_float emitted at (HL) -------------------
-; out: SH_LEN = 0 and DE = the int16 value, or SH_LEN = FACTYP (4/8) with FAC
-; holding the value bytes -- the state basic/expr.asm's ev_f_float leaves.
-; Clobbers A,B,C,D,E,H,L.
-svp_token:
-                ld      a,(hl)
-                inc     hl
-                cp      SNG_TOKEN
-                jr      z,svp_t_sng
-                cp      DBL_TOKEN
-                jr      z,svp_t_dbl
-                ld      de,0
-                cp      INT2_TOKEN
-                jr      z,svp_t_w
-                cp      INT1_TOKEN
-                jr      z,svp_t_b
-                sub     INT_DIGIT_BASE      ; $11..$1A -> the value 0..9
-                ld      e,a
-                ret
-svp_t_b:
-                ld      e,(hl)              ; $0F,<byte>
-                ret
-svp_t_w:
-                ld      e,(hl)              ; $1C,<word LE>
-                inc     hl
-                ld      d,(hl)
-                ret
-svp_t_dbl:
-                ld      c,8
-                jr      svp_t_f
-svp_t_sng:
-                ld      c,4
-svp_t_f:
-                ld      a,c
-                ld      (iy+SHB_VTYPE),a          ; the marker IS the FACTYP value
-                ld      (FACTYP),a
-                ld      b,0
-                ld      de,FAC
-                ldir
-                ret
 
 svp_fin:
                 bit     0,c

@@ -519,7 +519,7 @@ extents the standard already fixes would be noise, not rigour.
 | `$F7EA` | 2 B | `basic` | `MATH_N` | EXP's n, LOG's decimal exponent, ^'s exponent (int16); the sign of |  |
 | `$F7EC` | 1 B | `basic` | `MATH_J` | EXP's and LOG's table index, SIN's quadrant, ^'s mode, ATN's |  |
 | `$F7ED` | 8 B | `basic` | `LHS_FAC` | ...and the LHS operand's raw FAC bytes (8) |  |
-| `$F7F5` | 1 B | `basic` | `LHS_FACTYP` | ev_e/ev_t binary-op sites: the LHS operand's FACTYP, |  |
+| `$F7F5` |  | `basic` | `LHS_FACTYP` | ev_e/ev_t binary-op sites: the LHS operand's FACTYP, |  |
 | `$F7F6` | 8 B | `basic` | `DAC/FAC` | = FAC; published decimal accumulator (FAC lives there) |  |
 | `$F7F6` | 8 B | `disk` | `FAC` | float accumulator = DAC: value bytes as tokenised (8) |  |
 | `$F7FE` | 1 B | `basic` | `CVT_MODE/DACG/TKNZPOS` | domain_convert_core: 0 = the strict signed domain, |  |

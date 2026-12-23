@@ -1,7 +1,7 @@
 # command: python3 evidence/readnum_probe.py
-# describe: cbios-disk-rom-8-11-g92b32f15d-dirty
+# describe: cbios-disk-rom-8-13-g60ca96f38-dirty
 # machines: Philips_VG_8020
-# roms: basic-reloc.rom=e83f0c03 cbios_logo_msx1_basic.rom=01d57821 disk.rom=d0be27eb sub.rom=13412ebe zerobas-main-eu.rom=7c0d6531
+# roms: basic-reloc.rom=e83f0c03 cbios_logo_msx1_basic.rom=01d57821 disk.rom=d0be27eb sub.rom=ca0d7874 zerobas-main-eu.rom=7c0d6531
 SAME 10 FORI=1TO29:READA$:A=VAL(A$):PRINTA;:NEXT
 SAME 10 READA%:PRINTA%
 SAME 10 READA%:PRINTA%
