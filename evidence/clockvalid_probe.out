@@ -1,0 +1,51 @@
+# command: python3 evidence/clockvalid_probe.py
+# the settings after the start: kept or replaced by the defaults; ATRBYT is named when SDFSCR does not leave it equal to FORCLR
+# machines: Philips_NMS_8250, Sony_HB-F1XD, Panasonic_FS-A1WX, zerobas_CBIOS_MSX2_EU, zerobas_CBIOS_MSX2+_JP
+ID 10 mode  0 width   0: defaults | defaults | defaults | defaults | defaults
+ID 10 mode  0 width   1: kept | kept | kept | kept | kept
+ID 10 mode  0 width  31: kept | kept | kept | kept | kept
+ID 10 mode  0 width  32: kept | kept | kept | kept | kept
+ID 10 mode  0 width  33: kept | kept | kept | kept | kept
+ID 10 mode  0 width  40: kept | kept | kept | kept | kept
+ID 10 mode  0 width  41: kept | kept | kept | kept | kept
+ID 10 mode  0 width  80: kept | kept | kept | kept | kept
+ID 10 mode  0 width  81: defaults | defaults | defaults | defaults | defaults
+ID 10 mode  0 width 128: defaults | defaults | defaults | defaults | defaults
+ID 10 mode  0 width 255: defaults | defaults | defaults | defaults | defaults
+ID 10 mode  1 width   0: defaults | defaults | defaults | defaults | defaults
+ID 10 mode  1 width   1: kept | kept | kept | kept | kept
+ID 10 mode  1 width  31: kept | kept | kept | kept | kept
+ID 10 mode  1 width  32: kept | kept | kept | kept | kept
+ID 10 mode  1 width  33: defaults | defaults | defaults | defaults | defaults
+ID 10 mode  1 width  40: defaults | defaults | defaults | defaults | defaults
+ID 10 mode  1 width  41: defaults | defaults | defaults | defaults | defaults
+ID 10 mode  1 width  80: defaults | defaults | defaults | defaults | defaults
+ID 10 mode  1 width  81: defaults | defaults | defaults | defaults | defaults
+ID 10 mode  1 width 128: defaults | defaults | defaults | defaults | defaults
+ID 10 mode  1 width 255: defaults | defaults | defaults | defaults | defaults
+ID 10 mode  2 width   0: defaults | defaults | defaults | defaults | defaults
+ID 10 mode  2 width   1: kept | kept | kept | kept | kept
+ID 10 mode  2 width  31: kept | kept | kept | kept | kept
+ID 10 mode  2 width  32: kept | kept | kept | kept | kept
+ID 10 mode  2 width  33: kept | kept | kept | kept | kept
+ID 10 mode  2 width  40: kept | kept | kept | kept | kept
+ID 10 mode  2 width  41: kept | kept | kept | kept | kept
+ID 10 mode  2 width  80: kept | kept | kept | kept | kept
+ID 10 mode  2 width  81: defaults | defaults | defaults | defaults | defaults
+ID 10 mode  2 width 128: defaults | defaults | defaults | defaults | defaults
+ID 10 mode  2 width 255: defaults | defaults | defaults | defaults | defaults
+ID 10 mode  3 width   0: defaults | defaults | defaults | defaults | defaults
+ID 10 mode  3 width   1: kept | kept | kept | kept | kept
+ID 10 mode  3 width  31: kept | kept | kept | kept | kept
+ID 10 mode  3 width  32: kept | kept | kept | kept | kept
+ID 10 mode  3 width  33: defaults | defaults | defaults | defaults | defaults
+ID 10 mode  3 width  40: defaults | defaults | defaults | defaults | defaults
+ID 10 mode  3 width  41: defaults | defaults | defaults | defaults | defaults
+ID 10 mode  3 width  80: defaults | defaults | defaults | defaults | defaults
+ID 10 mode  3 width  81: defaults | defaults | defaults | defaults | defaults
+ID 10 mode  3 width 128: defaults | defaults | defaults | defaults | defaults
+ID 10 mode  3 width 255: defaults | defaults | defaults | defaults | defaults
+ID  9 mode  0 width  40: defaults | defaults | defaults | defaults | defaults
+ID 10 mode 14 width  80: kept | kept | kept | kept | kept
+ID 10 mode 15 width  33: defaults | defaults | defaults | defaults | defaults
+47 cases, 0 where the machines are not all alike

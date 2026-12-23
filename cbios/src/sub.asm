@@ -2938,6 +2938,8 @@ sdfscr_colours:
                 inc     hl
                 inc     c
                 djnz    sdfscr_colours
+                ld      a,(FORCLR)
+                ld      (ATRBYT),a
                 ld      c,$24           ; the width, low nibble first
                 call    redclk
                 ld      e,a

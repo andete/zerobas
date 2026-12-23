@@ -102,7 +102,10 @@ Case numbers `[M xsubscr n]` are the probe's case table (`cases` in the probe, `
 So SDFSCR on a fresh machine gives SCREEN 1 width 29 on the two Japanese machines and SCREEN 0 width 37 on the
 NMS 8250 [M xsubscr 0]. **The start-up writes them** [M] ([xclkboot_run.py](../../../evidence/xclkboot_run.py),
 [evidence/AE_xclkboot_msx2.out](../../../evidence/AE_xclkboot_msx2.out)): when register 0 is anything but $A (0, 5 and $F measured)
-all of block 2 gets the values above and block 3 becomes 0. With ID $A nothing is written, whatever block 3 holds.
+all of block 2 gets the values above and block 3 becomes 0. The same happens with ID $A when the width does not fit the mode: it must be
+1-80, or 1-32 when bit 0 of register 3 (SCREEN 1) is set; the other bits of register 3 play no part [M]
+([clockvalid_probe.py](../../../evidence/clockvalid_probe.py), [evidence/clockvalid_probe.out](../../../evidence/clockvalid_probe.out);
+NMS 8250, HB-F1XD and FS-A1WX). Otherwise nothing is written, whatever block 3 holds.
 
 **When the start-up applies them** ([xbootset_run.py](../../../evidence/xbootset_run.py),
 [evidence/AE_xbootset_msx2.out](../../../evidence/AE_xbootset_msx2.out); four settings, the same on all three references) [M]:

@@ -1183,6 +1183,12 @@ cpu_h_runc_end:
 ; TODO: This breaks boot of MG2, so disabled for now.
 ;                jp      disk_intr
 
+        IF VDP != TMS99X8
+                ld      a,(H_PHYD)      ; a disk ROM's start has cleared the
+                cp      $C9             ; screen (SDFSCR): the banner again
+                ld      hl,str_proginfo
+                call    nz,prn_text
+        ENDIF
                 ld      hl,str_nocart
                 call    prn_text
 
@@ -3726,11 +3732,37 @@ pad_font:
 ; password or prompt).
 ; Registers: All
 init_clock:
-                ld      c,$20           ; block 2, register 0
-                ld      ix,$01F5        ; REDCLK
-                call    extrom
+                ld      c,$20           ; block 2, register 0: the ID
+                call    clock_read
                 cp      $0A
-                ret     z
+                jr      nz,init_clock_set
+                ld      c,$24           ; the width, low nibble first
+                call    clock_read
+                push    af
+                ld      c,$25
+                call    clock_read
+                rlca
+                rlca
+                rlca
+                rlca
+                pop     bc
+                or      b
+                push    af
+                ld      c,$23           ; the mode: bit 0 = SCREEN 1
+                call    clock_read
+                rra
+                pop     bc              ; B = the width: 1-80, SCREEN 1 1-32
+                ld      a,32
+                jr      c,init_clock_width
+                ld      a,80
+init_clock_width:
+                cp      b
+                jr      c,init_clock_set
+                ld      a,b
+                or      a
+                ret     nz
+init_clock_set:
+                ld      c,$20
                 ld      hl,clock_defaults
                 ld      b,2*13
 init_clock_lp:
