@@ -11,8 +11,8 @@ SPDX-License-Identifier: BSD-2-Clause
 > (2026-12-03), `cbios-disk-rom-3` (2026-12-11, the changes under "Since cbios-disk-rom-2" below), then
 > `cbios-disk-rom-4` (2026-12-12, "Since cbios-disk-rom-3"), then `cbios-disk-rom-5` (2026-12-19, "Since
 > cbios-disk-rom-4"), then `cbios-disk-rom-6` (2026-12-20, "Since cbios-disk-rom-5"), then `cbios-disk-rom-7`
-> (2026-12-20, "Since cbios-disk-rom-6"), then `cbios-disk-rom-8` (2026-12-23, "Since cbios-disk-rom-7"). The disk
-> ROM's own work goes on after it.
+> (2026-12-20, "Since cbios-disk-rom-6"), then `cbios-disk-rom-8` (2026-12-23, "Since cbios-disk-rom-7"), then
+> `cbios-disk-rom-9` (2026-12-23, "Since cbios-disk-rom-8"). The disk ROM's own work goes on after it.
 > Since 2026-11-27: the RAM layout is the CF-3300's (D-COPYSLOW), and Ctrl-C / Ctrl-S during output, WRBLK with a
 > zero count, and a B: named at A> behave as on the CF-3300 (all gated). Upstream submission is Joost's call, made
 > together, not this page's.
@@ -195,6 +195,18 @@ the one its FORMAT writes) in a 720 KB FAT12 image (Joost, 2026-12-02: "Recipe, 
 
 The pin moves only by hand: install the new C-BIOS with `--cbios <checkout>`, run `make nobasic-all-acceptance`, and
 update the pin's revision and hashes in the same commit.
+
+## Since cbios-disk-rom-8
+
+Two fixes; use this one instead of cbios-disk-rom-8.
+
+- INIT writes its hooks with interrupts off. A timer interrupt between the first and the last byte of H.TIMI's stub made the
+  hook call an address made of the old bytes, and the machine hung before BASIC or MSX-DOS started. Whether it happened
+  depended on the exact timing. Earlier versions, cbios-disk-rom-7 in C-BIOS 0.35 included, write that hook the same way.
+- Under Microsoft's BASIC, OPEN, SAVE, LOAD, BSAVE and BLOAD refuse a malformed file name (`A+B`, `A B`) as Bad file name. OPEN and
+  SAVE used to make such a file, which KILL and NAME then refused.
+
+Known differences: as under cbios-disk-rom-4.
 
 ## Since cbios-disk-rom-7
 

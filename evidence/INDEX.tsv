@@ -4306,7 +4306,7 @@ evidence/progladder_marks3.out	e63a8bcf5fef				unknown
 evidence/prologue_flatten.py	98c0d14b2359				n/a	
 evidence/prologue_knives.py	98c0d14b2359				n/a	
 evidence/promote_scout.py	8c6fdc25c2da				n/a	
-evidence/prompt.out		probes/basic/basic_probe_prompt.py			stated	file
+evidence/prompt.out	60a29c068338	probes/basic/basic_probe_prompt.py			stated	file
 evidence/prstr2x_measure.bas	84084f595fb3				n/a	
 evidence/prstrfn_measure.bas	91836d85a864				n/a	
 evidence/prstrfn_measure.out	91836d85a864				unknown	

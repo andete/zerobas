@@ -29,7 +29,7 @@ date.
 - MSX turbo R, experimental: C-BIOS_MSXturboR_JP, a machine with a disk drive, with CHGCPU, GETCPU, PCMPLY, PCMREC, the FM BIOS, the kanji font, the auto-fire slider, MSX-MIDI's interrupt hooks and the BIOS in RAM in R800 DRAM mode; tried in openMSX only, not yet on a real machine; no MSX-DOS 2
 
 ### Changed
-- cbios_disk.rom is zerobas tag cbios-disk-rom-8: it uses the clock chip of an MSX2 and newer for the date and time, asks for the right disk on one drive before a sector call or a format, and keeps an open file on its own disk
+- cbios_disk.rom is zerobas tag cbios-disk-rom-9: it uses the clock chip of an MSX2 and newer for the date and time, asks for the right disk on one drive before a sector call or a format, and keeps an open file on its own disk
 - The MSX1 main ROMs hold no MSX2 code; their start-up no longer writes VDP register 8
 
 ### Fixed
@@ -40,6 +40,8 @@ date.
 - ISFLIO did not call its hook H.ISFL
 - The MSX2 and MSX2+ start-up logo overwrote the RAM at $C000-$EA7F, which a program may keep across a reset
 - A _DISK machine without a disk crashed after MSX-DOS's date question; it shows "No cartridge found." now
+- The disk ROM could hang the machine at start-up when a timer interrupt came while it wrote its timer hook
+- With Microsoft's BASIC, OPEN and SAVE on the C-BIOS_Disk extension took file names that a disk ROM refuses, such as A+B
 - SCANR and SCANL in the sub-ROM did nothing in SCREEN 5-8 and scanned SCREEN 2 and 4 in the wrong unit
 - REDCLK and WRTCLK could read or write the wrong block of the clock chip
 - NVBXLN drew a wrong box unless the corners came in top-left, bottom-right order
