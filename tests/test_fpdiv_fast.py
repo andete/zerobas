@@ -161,21 +161,20 @@ def int_rec(n):
 
 # --- one comparison ---------------------------------------------------------------
 # Dead cells: scratch the old fp_div wrote and nobody reads after it (every reader
-# writes them first -- grep FP_LHSVAL / FP_SHIFTAMT / MUL_CARRY / FP_RSIGN). The
+# writes them first -- grep FP_LHSVAL / FP_SHIFTAMT / FP_RSIGN). The
 # new fp_div does not write them, so they keep what they held.
 def dead_set(sym):
     d = set(range(sym["DIVREM"], sym["DIVREM"] + 15))
     d |= set(range(sym["DIVPAD"], sym["DIVPAD"] + 15))
-    for k in ("FP_LHSVAL", "FP_SHIFTAMT", "MUL_CARRY", "FP_RSIGN"):
+    for k in ("FP_LHSVAL", "FP_SHIFTAMT", "FP_RSIGN"):
         d.add(sym[k])
     # WIDIG: widen_uint_to's digit buffer; the new image keeps the digits on the
     # stack, the old one's int widening fills it.
     d |= set(range(sym["WIDIG"], sym["WIDIG"] + 5))
-    # fp_mul's scratch cells: the new image keeps that state in registers
-    # (digit_mul inlined); the old one's SQR / EXP / LOG / SIN write them.
-    for k in ("MUL_ADIG", "MUL_CARRY", "MUL_I"):
-        d.add(sym[k])
-    d |= set(range(sym["MUL_PP"], sym["MUL_PP"] + 2))
+    # fp_mul's scratch: the old image's digit cells ($F846-$F848, $F854, $F855) and both images'
+    # product area, which the new one lays out differently.
+    d |= {0xF846, 0xF847, 0xF848, 0xF854, 0xF855}
+    d |= set(range(sym["MULPROD"], sym["MULPROD"] + 28))
     # pop_lhs_and_probe's caller-return stash: the new image carries that address
     # down the frame in HL, so PLF_RA2 is not written.
     d |= set(range(sym["PLF_RA2"], sym["PLF_RA2"] + 2))
@@ -285,7 +284,7 @@ class Pair:
         if regs:
             # fp_div alone: the new one must not write the old blocks' tails at
             # all -- DIVPAD+8..14 hosts the tokeniser / fp_mul / combine guests
-            # (TKPOS.., MUL_I, MUL_PP, FP_OPMODE) and DIVREM+12..14 is spare. That
+            # (TKPOS.., FP_OPMODE) and DIVREM+12..14 is spare. That
             # makes the dead set a subset claim.
             live += [a for a in self.untouched
                      if self.new.mem[a] != self._junk[a - JUNK[0]]]
@@ -636,13 +635,13 @@ def run():
     for k in ("DIVREM", "DIVPAD"):
         for i in range(15):
             names[s[k] + i] = f"{k}+{i}"
-    for k in ("FP_LHSVAL", "FP_SHIFTAMT", "MUL_CARRY", "FP_RSIGN"):
+    for k in ("FP_LHSVAL", "FP_SHIFTAMT", "FP_RSIGN"):
         names[s[k]] = k
     for i in range(18):
         names[s["CVT"] + i] = f"CVT+{i}"
     names[s["WSRC"]], names[s["WSRC"] + 1] = "WSRC", "WSRC+1"
     print(f"      RAM that differed, all inside fp_div's own scratch / dead cells: "
-          f"{', '.join(names[a] for a in sorted(seen_dead))}")
+          f"{', '.join(names.get(a, hex(a)) for a in sorted(seen_dead))}")
 
     # ---------------------------------------------------------------- V2
     print("# --- V2: through eval(): typed '/', SQR/EXP/LOG/ATN, '^' ---")

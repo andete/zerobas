@@ -6,7 +6,7 @@ technical rulings) are in [docs/roadmap.md](docs/roadmap.md); the history in [to
 archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `python3 tools/todo_items.py --new` /
 `--close`; cite an item by its file, never by a line of this page.
 
-## Open (174)
+## Open (172)
 
 ### TIER 1 (13)
 
@@ -59,7 +59,7 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [ ] **D-LOOPPROF — Where a plain statement's time goes: five measured levers** -> [D-LOOPPROF](todo/open/D-LOOPPROF.md) <!-- item:open/D-LOOPPROF -->
 - [ ] **D-GOSUBT5 — GOSUB's keyword-alone time regressed from 0.78x to 1.1x the VG-8020's** -> [D-GOSUBT5](todo/open/D-GOSUBT5.md) <!-- item:open/D-GOSUBT5 -->
 
-### TIER 6 (87)
+### TIER 6 (85)
 
 - [ ] **D-DATEDEL — DEL in the boot date prompt: C-BIOS's INLIN deletes where the references' does not** -> [D-DATEDEL](todo/open/D-DATEDEL.md) <!-- item:open/D-DATEDEL -->
 - [ ] **D-LPTFIELD — FIELD on a file opened to LPT: raises 61 (Bad file mode); the reference 5** -> [D-LPTFIELD](todo/open/D-LPTFIELD.md) <!-- item:open/D-LPTFIELD -->
@@ -76,8 +76,6 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [ ] **D-REFUSALREGS — Registers and FCB after a refused disk operation: FCB +24, WRRND L / CR, DSKFMT B** -> [D-REFUSALREGS](todo/open/D-REFUSALREGS.md) <!-- item:open/D-REFUSALREGS -->
 - [ ] **D-F37DTERMLINE — BDOS $00 through $F37D: the rest of the calling line still runs** -> [D-F37DTERMLINE](todo/open/D-F37DTERMLINE.md) <!-- item:open/D-F37DTERMLINE -->
 - [ ] **D-INITEDGES — INITXT / INIT32 / DSPFNK / ERAFNK / FNKSB: key line row, margins, R0 bits, odd widths** -> [D-INITEDGES](todo/open/D-INITEDGES.md) <!-- item:open/D-INITEDGES -->
-- [ ] **D-RNDZERO — RND state 0 gives 8 zero bytes on the VG-8020, a zero with leftover digit bytes here** -> [D-RNDZERO](todo/open/D-RNDZERO.md) <!-- item:open/D-RNDZERO -->
-- [ ] **D-RNDNEGZERO — RND of a sign-bit zero (80 00 00 00) reseeds from m = 0 on VG-8020; zerobas repeats** -> [D-RNDNEGZERO](todo/open/D-RNDNEGZERO.md) <!-- item:open/D-RNDNEGZERO -->
 - [ ] **D-CONVZERO — CSNG / CDBL of a single with exponent byte 0 or &H80 keep its bytes on the VG-8020** -> [D-CONVZERO](todo/open/D-CONVZERO.md) <!-- item:open/D-CONVZERO -->
 - [ ] **D-DISKFNTYPE — Without Disk BASIC, MKI$ / CVI and kin give error 13 here and 5 on the VG-8020** -> [D-DISKFNTYPE](todo/open/D-DISKFNTYPE.md) <!-- item:open/D-DISKFNTYPE -->
 - [ ] **D-SWAPNEW — SWAP A,B with no B is error 5 on both, but zerobas has created B holding A's value** -> [D-SWAPNEW](todo/open/D-SWAPNEW.md) <!-- item:open/D-SWAPNEW -->
@@ -212,8 +210,10 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [ ] **Standing budget: spend up to 20 B of main page 1 on a measured divergence without asking** -> [X-STANDING-BUDGET-JOOST-2026-09-09](todo/open/X-STANDING-BUDGET-JOOST-2026-09-09.md) <!-- item:open/X-STANDING-BUDGET-JOOST-2026-09-09 -->
 - [ ] **The negative-EXP deviation is wider than §12.9 recorded, and it is deliberate** -> [X-THE-NEGATIVE-EXP-DEVIATION-IS-WIDER](todo/open/X-THE-NEGATIVE-EXP-DEVIATION-IS-WIDER.md) <!-- item:open/X-THE-NEGATIVE-EXP-DEVIATION-IS-WIDER -->
 
-## Done (253)
+## Done (255)
 
+- [x] **D-RNDNEGZERO — RND of a sign-bit zero (80 00 00 00) reseeds from m = 0 on VG-8020; zerobas repeats** -> [D-RNDNEGZERO](todo/done/D-RNDNEGZERO.md) <!-- item:done/D-RNDNEGZERO -->
+- [x] **D-RNDZERO — RND state 0 gives 8 zero bytes on the VG-8020, a zero with leftover digit bytes here** -> [D-RNDZERO](todo/done/D-RNDZERO.md) <!-- item:done/D-RNDZERO -->
 - [x] **D-MKNOPAREN — MKI$ / MKS$ / MKD$ without a parenthesis: error 24 on zerobas, 2 on the references** -> [D-MKNOPAREN](todo/done/D-MKNOPAREN.md) <!-- item:done/D-MKNOPAREN -->
 - [x] **D-ARGTYPEORDER — `ABS("A"` without `)` is Syntax error on the VG-8020, Type mismatch here** -> [D-ARGTYPEORDER](todo/done/D-ARGTYPEORDER.md) <!-- item:done/D-ARGTYPEORDER -->
 - [x] **D-VARLAYOUT — Variable entry layout: [name][type][value] here, [type][name][value] on the VG-8020** -> [D-VARLAYOUT](todo/done/D-VARLAYOUT.md) <!-- item:done/D-VARLAYOUT -->

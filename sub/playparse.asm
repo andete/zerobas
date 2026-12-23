@@ -581,9 +581,12 @@ pl_bad:
 ;   frames = 12000 / (tempo*length), floor, as the VG-8020 (docs/audio-slice3-characterization.md §1).
 ;   The first dot adds ceil(base/2), each later dot the floor of the running addend: a single
 ;   `inc de` before the halving loop gives the ceil (the +1 survives only the first srl).
-;   tests/mml_ref.py note_frames is the oracle. Preserves B (source count); clobbers A, C, DE, HL.
+;   tests/mml_ref.py note_frames is the oracle. FACTYP := 2, as a duration leaves VALTYP on the
+;   VG-8020: `X=USR(0)` whose routine played a note gets a number, not PLAY's string. Preserves B (source count); clobbers A, C, DE, HL.
 pt_getframes:
                 push    bc                  ; save B (source count); C = dots
+                ld      a,2
+                ld      (FACTYP),a
                 ; tl = tempo*length by shift-and-add (repeated adds cost ~3000 T at T120)
                 ld      a,d                 ; A = tempo
                 ld      hl,0

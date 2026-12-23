@@ -196,11 +196,9 @@ def dead_set(sym):
     every reader writes it first (grep each name; tests/test_fpdiv_fast.py's DEAD
     is the same argument for four of them)."""
     d = set()
-    for k, n in (("ARGA", 18), ("ARGB", 18), ("MULPROD", 28), ("MUL_I", 1), ("MUL_PP", 2),
-                 ("WSRC", 2), ("FP_LHSVAL", 2), ("FP_TMP_B", 2), ("FP_RSIGN", 1),
-                 ("MUL_ADIG", 1), ("MUL_CARRY", 1)):
+    for k, n in (("ARGA", 18), ("ARGB", 18), ("MULPROD", 28), ("WSRC", 2), ("FP_LHSVAL", 2), ("FP_TMP_B", 2), ("FP_RSIGN", 1)):
         d |= set(range(sym[k], sym[k] + n))
-    return d
+    return d | {0xF846, 0xF847, 0xF848, 0xF854, 0xF855}      # the old image's digit cells
 
 
 def cell_names(sym):
@@ -211,8 +209,7 @@ def cell_names(sym):
     for k in ("FP_SHIFTAMT", "PLF_RA", "PLF_RA2", "MULCAND", "MULTPLR", "MUL32"):
         for i in range(2 if k != "MUL32" else 4):
             names[sym[k] + i] = f"{k}+{i}"
-    for k in ("MUL_I", "MUL_PP", "WSRC", "FP_LHSVAL", "FP_TMP_B", "FP_RSIGN", "MUL_ADIG",
-              "MUL_CARRY"):
+    for k in ("WSRC", "FP_LHSVAL", "FP_TMP_B", "FP_RSIGN"):
         names[sym[k]] = k
         names.setdefault(sym[k] + 1, k + "+1")
     return names

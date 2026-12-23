@@ -2585,7 +2585,7 @@ FAC             equ     $F7F6   ; float accumulator = DAC: value bytes as tokeni
 ; Evidence: evidence/usrdac_probe.py.
 VALTYP_PUB      equ     $F663   ; published value type: 2 int / 4 single / 8 double (1)
 ; MS-BASIC's second math-pack operand, where a disk ROM hands one to the math entries
-; (basic/mathpub.asm). Our float scratch (MUL_PP, FP_OPMODE, WSRC ...) shares these bytes:
+; (basic/mathpub.asm). Our float scratch (FP_OPMODE, WSRC ...) shares these bytes:
 ; they are read on entry, before any of it runs.
 MSARG           equ     $F847   ; published ARG (8)
 ; The formatter's output lives in the published FBUFFR, one byte in: the VG-8020 keeps a
@@ -2687,7 +2687,11 @@ FPNUM_SIZE      equ     18
 ; round_and_finalize (float-arith.asm) always reads/writes ARGA.
 ARGA            equ     $F806   ; operand A / working result, FPNUM record (18)
 ARGB            equ     $F818   ; operand B, FPNUM record (18)
-MULPROD         equ     $F82A   ; fp_mul: 28-digit product (14x14), MSD first (28)
+MULPROD         equ     $F82A   ; fp_mul: the end of its scratch, MP_T .. MP_ACC (28)
+; mul_digits (basic/float-arith.asm) lays its scratch over both operands' digits and MULPROD:
+MP_T            equ     ARGA+FPNUM_DIG ; the left operand times 1, 2, 4 and 8, packed (4 x 8)
+MP_E            equ     MP_T+32 ; the right operand's 14 digits, one a byte (14)
+MP_ACC          equ     MP_E+14 ; the 28-digit product, packed, MSD first (14, and one for the shift)
 DIVPAD          equ     $F83E   ; fp_div: the divisor, packed BCD at nibbles 1..14 (8)
                                 ; (the old 15-byte block keeps its overlay guests, below)
 DIVREM          equ     $F7DE   ; fp_div: the running remainder, packed BCD (8)
@@ -2714,12 +2718,6 @@ KEYARG          equ     $F856   ; main -> keystr_tenant op/slot (0 =
                                 ; defaults, 1..10 = store, 255 = LIST) (1)
 WIDIG           equ     $F832   ; widen_int_to: binary->BCD digit scratch, up to
                                 ; 5 decimal digits (32768 max magnitude) (5)
-MUL_I           equ     $F846   ; fp_mul: outer-loop digit index i, 13 downto 0;
-                                ; widen_int_to: digit count N, 0..5 (shared, dead
-                                ; between uses) (1)
-MUL_ADIG        equ     $F854   ; fp_mul: A[i], the current outer-loop digit (1)
-MUL_CARRY       equ     $F855   ; fp_mul: running carry within one outer pass (1)
-MUL_PP          equ     $F847   ; fp_mul: MULPROD write-cursor for the inner loop (2)
 MULCAND         equ     $F82A   ; mul16x16_32: multiplicand operand (2)
 MULTPLR         equ     $F82C   ; mul16x16_32: multiplier operand, shifted in place (2)
 MUL32           equ     $F82E   ; mul16x16_32: 32-bit unsigned product, LE
@@ -2895,32 +2893,6 @@ MATH_N          equ     SQRT_K  ; fp_exp's n8/n or fp_log's e' (whole routine) -
                                 ; MATH_SIGN+MATH_RECIP taken together as one word (2)
 MATH_J          equ     SQRT_POW10  ; fp_exp's m (0..7) or fp_log's j (0..8), 1 byte; alias of fp_atan's
                                 ; MATH_BREAK ($F194) (1)
-; --- Math pack slice 2e RAM (docs/spec-basic-mathpack- ---
-; slice2.md §15.2/§15.4. fp_rnd's own transient working cells, aliases over dead scratch. SQR/ATN/EXP/LOG/
-; POW/SIN/COS/TAN/RND never run concurrently, and fp_rnd calls none of fp_add/fp_sub/fp_mul/fp_div/
-; fp_poly_horner, so no callee clobbers these cells either.
-RND_STATE       equ     MATH_A  ; the 14-digit decimal state, unpacked digit array (values 0-9,
-                                ; MSD-first, d[0] = the 10^13 place, as ARGA_DIG), first 14 of MATH_A's
-                                ; (=SQRT_Y) 18-byte cell. Holds S before the advance (RND_SEED unpacked, or
-                                ; ARGA+FPNUM_DIG for a reseed) and the new state after; also the value
-                                ; fp_rnd normalises to FAC (14)
-RND_LE          equ     MATH_T  ; S's digits, byte-reversed to little-endian (index 0 = units/LSD) for the
-                                ; multiply-add core (rnd_advance_bcd_le mirrors tools/sim_math_chain.py's
-                                ; rnd_advance_bcd); first 14 of MATH_T's (=SQRT_X/HORNER_G) 18-byte cell (14)
-RND_ACCLE       equ     MULPROD ; the multiply-add's running accumulator, little-endian, 14-digit window
-                                ; (values mod 1e14; overflow past digit 13 is dropped); first 14 of MULPROD's
-                                ; 28-byte cell (dead outside fp_mul, which fp_rnd never calls) (14)
-RND_I           equ     MULPROD+14  ; multiply-add loop: S/acc digit index i (0..13), the spare second
-                                ; half of the same MULPROD cell (1)
-RND_J           equ     MULPROD+15  ; multiply-add loop: A's digit index j (0..13) (1)
-RND_IJ          equ     MULPROD+16  ; multiply-add loop: i+j, the target accumulator index for the
-                                ; current (i,j) pair (1)
-RND_AJ          equ     MULPROD+17  ; multiply-add loop: A_LE[j], stashed across the inner i-loop (1)
-RND_CARRY       equ     MULPROD+18  ; multiply-add loop: running BCD carry, shared by the multiply phase
-                                ; (per outer j pass) and the final +C ripple-add phase (reset to 0 at the
-                                ; start of each) (1)
-RND_K           equ     MULPROD+19  ; output normalisation: count of leading zero digits in the
-                                ; post-advance state (0..14; 14 means S=0, the all-zero guard) (1)
 ; Sub-ROM dispatch ABI. The three FRAME ops ride in the DEF FN tenant (sub/deffn.asm, page 0), dispatched
 ; on L: they touch nothing but page-3 RAM. They are op codes a tenant reads, so every build needs them.
 FNF_SAVE        equ $F0     ; L: allocate a pool frame, copy the FN_BASE prefix into it
@@ -3201,23 +3173,11 @@ MSGESC_SUB      equ     6       ; body = this byte alone -> the sub-ROM tenant
                 db      S12_TKDIG_CROSSES_A_PAGE__DETOK_CP_LOW_TKDIG
     ENDIF
 ; co-live pairs (one routine holds both): they may NOT share a byte
-    IF MUL_I < MULPROD + 28
-                db      S12_MUL_I_INSIDE_FP_MULS_OWN_PRODUCT
-    ENDIF
-    IF MUL_PP < MUL_I + 1
-                db      S12_MUL_PP_ON_MUL_I
-    ENDIF
-    IF WIDIG + 5 > MUL_I
-                db      S12_WIDIG_ON_MUL_I__WIDEN_UINT_TO_HOLDS_BOTH
-    ENDIF
     IF FP_SHIFTAMT + 1 > DIVPAD
                 db      S12_SHIFTAMT_INSIDE_FP_DIVS_DIVPAD
     ENDIF
     IF WIDIG + 5 > PLF_RA
                 db      S12_WIDIG_ON_PLF__CADDSUB_HOLDS_FP_OPMODE_ACROSS_BOTH
-    ENDIF
-    IF MUL_PP + 2 > FP_OPMODE
-                db      S12_MUL_PP_ON_FP_OPMODE
     ENDIF
     IF FP_OPMODE < PLF_RA2 + 2
                 db      S12_FP_OPMODE_ON_PLF

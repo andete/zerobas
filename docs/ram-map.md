@@ -33,7 +33,7 @@ other component's cell at the same address; the `inside` column
 names the other component's BUFFER this address falls within. That
 second one is the question a per-component map cannot answer.
 
-* **basic** — 30 declared addresses in this project's own workspace `$E000..$F37F` (29 with a machine-readable width), plus **467** in the MSX standard work area at or above `$F380`.
+* **basic** — 30 declared addresses in this project's own workspace `$E000..$F37F` (29 with a machine-readable width), plus **463** in the MSX standard work area at or above `$F380`.
 * **disk** — 118 declared addresses in this project's own workspace `$E000..$F37F` (113 with a machine-readable width), plus **97** in the MSX standard work area at or above `$F380`.
 
 ## This project's own workspace (`$E000..$F37F`)
@@ -472,8 +472,8 @@ extents the standard already fixes would be noise, not rigour.
 | `$F753` | 1 B | `basic` | `FN_FEND` | 1 B: low byte of one-past the live frame. |  |
 | `$F754` | 1 B | `basic` | `FN_SLOTP` | 1 B: low FN_PAREA + 11 x the formals parked so |  |
 | `$F755` | 1 B | `basic` | `FN_RTYPE` | 1 B: the FN's own resolved type (its result type) |  |
-| `$F756` |  | `basic` | `FN_PAREA/HORNER_G/MATH_T/PU_NUM/RND_LE/SQRT_X` | fp_atan's reduction-stage scratch (the reduction-2 numerator/denominator |  |
-| `$F768` |  | `basic` | `MATH_A/RND_STATE/SQRT_Y` | fp_atan's persistent reduced argument "a", set by the sign-fold/reduction |  |
+| `$F756` |  | `basic` | `FN_PAREA/HORNER_G/MATH_T/PU_NUM/SQRT_X` | fp_atan's reduction-stage scratch (the reduction-2 numerator/denominator |  |
+| `$F768` | 1 B | `basic` | `MATH_A/SQRT_Y` | fp_atan's persistent reduced argument "a", set by the sign-fold/reduction |  |
 | `$F771` | 1 B | `disk` | `CONOUT_CHAR` | CONOUT: saved char (1 B) |  |
 | `$F772` | 1 B | `disk` | `PG_SV_A8` | shared: saved $A8 config (1 B) |  |
 | `$F776` |  | `basic` | `DEFT_PTR/PU_DIG/RDV_LINE` | flt_fmt's significant digits, point removed (32 B) |  |
@@ -536,28 +536,26 @@ extents the standard already fixes would be noise, not rigour.
 | `$F802` | 1 B | `basic` | `TKPC` | target precision digit count: 6 / 14 (1) |  |
 | `$F803` | 1 B | `basic` | `MC_TYPE/TKLEAD` | evmc_sub1 (expr.asm): the operand's FACTYP (4/8), stashed across fp_sub's |  |
 | `$F804` |  | `basic` | `FOSIGCOUNT/TKVALEND` | significant digit count = s, trailing zeros |  |
-| `$F806` | 18 B | `basic` | `ARGA` | operand A / working result, FPNUM record (18) |  |
+| `$F806` |  | `basic` | `ARGA` | operand A / working result, FPNUM record (18) |  |
 | `$F806` | 18 B | `disk` | `ARGA` | operand A / working result, FPNUM record (18) |  |
-| `$F818` | 18 B | `basic` | `ARGB/CVT` | fac_to_int_strict/addr + flt_to_int16 (float.asm) |  |
-| `$F82A` | 24 B | `basic` | `GFX_VBUF/MULCAND/MULPROD/PLY_XSP/RND_ACCLE/TKDIG` | the multiply-add's running accumulator, little-endian, 14-digit window |  |
+| `$F809` |  | `basic` | `MP_T` | the left operand times 1, 2, 4 and 8, packed (4 x 8) | `disk` ARGA |
+| `$F818` |  | `basic` | `ARGB/CVT` | fac_to_int_strict/addr + flt_to_int16 (float.asm) |  |
+| `$F829` |  | `basic` | `MP_E` | the right operand's 14 digits, one a byte (14) |  |
+| `$F82A` | 24 B | `basic` | `GFX_VBUF/MULCAND/MULPROD/PLY_XSP/TKDIG` | tokeniser/formatter: significant-digit array, $F82A..$F841 |  |
 | `$F82C` | 2 B | `basic` | `MULTPLR/PLY_NUMOVF` | mul16x16_32: multiplier operand, shifted in place (2) |  |
 | `$F82E` |  | `basic` | `MUL32` | mul16x16_32: 32-bit unsigned product, LE |  |
 | `$F831` | 1 B | `basic` | `FP_SHIFTAMT` | dig15_shr/dig15_shl: shift-amount parameter (1) |  |
 | `$F832` | 5 B | `basic` | `WIDIG` | widen_int_to: binary->BCD digit scratch, up to |  |
-| `$F837` |  | `basic` | `PLF_RA` | pop_lhs_and_probe: scratch home for its own |  |
-| `$F838` | 1 B | `basic` | `RND_I` | multiply-add loop: S/acc digit index i (0..13), the spare second |  |
-| `$F839` |  | `basic` | `PLF_RA2/RND_J` | ...and for its DIRECT caller's (combine_add/ (2 B) |  |
-| `$F83A` | 1 B | `basic` | `RND_IJ` | multiply-add loop: i+j, the target accumulator index for the |  |
-| `$F83B` |  | `basic` | `ISRCH_A/RND_AJ` | multiply-add loop: A_LE[j], stashed across the inner i-loop (1) |  |
-| `$F83C` | 1 B | `basic` | `RND_CARRY` | multiply-add loop: running BCD carry, shared by the multiply phase |  |
-| `$F83D` |  | `basic` | `ISRCH_B/RND_K` | output normalisation: count of leading zero digits in the |  |
+| `$F837` | 2 B | `basic` | `MP_ACC/PLF_RA` | the 28-digit product, packed, MSD first (14, and one for the shift) |  |
+| `$F839` | 2 B | `basic` | `PLF_RA2` | ...and for its DIRECT caller's (combine_add/ (2 B) |  |
+| `$F83B` | 2 B | `basic` | `ISRCH_A` | resolved A-operand body base (2 B) |  |
+| `$F83D` |  | `basic` | `ISRCH_B` | $F83D: resolved B-operand body base (2 B) |  |
 | `$F83E` |  | `basic` | `DIVPAD` | fp_div: the divisor, packed BCD at nibbles 1..14 (8) |  |
 | `$F842` | 1 B | `basic` | `TKPOS` | running digit-position counter (1) |  |
 | `$F843` | 1 B | `basic` | `TKINTLEN` | integer-part digit count = P (1) |  |
 | `$F844` | 1 B | `basic` | `TKHAVESIG` | 1 once the first nonzero digit is seen (1) |  |
-| `$F845` |  | `basic` | `TKEXP` | signed explicit exponent, saturated +-9999 (2) |  |
-| `$F846` | 1 B | `basic` | `MUL_I` | fp_mul: outer-loop digit index i, 13 downto 0; |  |
-| `$F847` |  | `basic` | `MSARG/MUL_PP/TKEXPD` | fp_mul: MULPROD write-cursor for the inner loop (2) |  |
+| `$F845` | 2 B | `basic` | `TKEXP` | signed explicit exponent, saturated +-9999 (2) |  |
+| `$F847` |  | `basic` | `MSARG/TKEXPD` | 1 = the exponent marker being parsed is D/d (1) |  |
 | `$F847` | 8 B | `disk` | `ARG` | PUBLISHED: the math pack's second operand (8 B) |  |
 | `$F848` | 1 B | `basic` | `TKEXPSIGN` | 1 = the exponent being parsed is negative (1) | `disk` ARG |
 | `$F849` | 2 B | `basic` | `TKDEXP` | signed dec_exp, pre-/post-round (2) | `disk` ARG |
@@ -567,8 +565,6 @@ extents the standard already fixes would be noise, not rigour.
 | `$F84F` | 2 B | `basic` | `FP_LHSVAL` | combine_*: the LHS operand's plain int16 value, |  |
 | `$F851` | 2 B | `basic` | `FP_TMP_B` | combine_*: the RHS operand's plain int16 value, |  |
 | `$F853` | 1 B | `basic` | `FP_RSIGN` | signed_div_de_bc/signed_mod_de_bc: result sign (1) |  |
-| `$F854` | 1 B | `basic` | `MUL_ADIG` | fp_mul: A[i], the current outer-loop digit (1) |  |
-| `$F855` | 1 B | `basic` | `MUL_CARRY` | fp_mul: running carry within one outer pass (1) |  |
 | `$F856` | 1 B | `basic` | `KEYARG` | main -> keystr_tenant op/slot (0 = |  |
 | `$F857` |  | `basic` | `RNDX` | published 8 B seed; byte 0 reads 00 (1) |  |
 | `$F858` | 7 B | `basic` | `RND_SEED` | packed BCD, MSD-first, 7 bytes ($F858..$F85E) |  |

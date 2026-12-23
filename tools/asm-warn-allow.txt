@@ -149,7 +149,6 @@ main basic/float-arith.asm unused caddsub_disp
 main basic/float-arith.asm unused cpow_dexp5
 main basic/float-arith.asm unused crt_cp
 main basic/float-arith.asm unused fpa_combine
-main basic/float-arith.asm unused fpm_after
 main basic/float-arith.asm unused sdiv_ret
 main basic/float.asm unused basicint_3297
 main basic/float.asm unused ms_smul_ent

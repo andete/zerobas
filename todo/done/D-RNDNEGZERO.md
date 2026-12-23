@@ -1,4 +1,4 @@
-- [ ] **D-RNDNEGZERO — RND of a sign-bit zero (80 00 00 00) reseeds from m = 0 on VG-8020; zerobas repeats**
+- [x] **D-RNDNEGZERO — RND of a sign-bit zero (80 00 00 00) reseeds from m = 0 on VG-8020; zerobas repeats**
       (Found 2026-11-24 by the goldfish review of RND.md.)
       🎚️ TIER 6 — only a number whose bytes were POKEd reaches it (typed `-0`, `-0!`, `-0#` are stored as zero
       bytes, KRN SQ1); but from there every later number differs.

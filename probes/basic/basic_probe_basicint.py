@@ -28,12 +28,13 @@ same `,R` return chain. Each row prints ONLY what its routine controls:
   pop3297  a continuation and a marker pushed, BC / DE set, `jp $3297`: the
            continuation runs with HL = the marker and BC / DE untouched; its
            output cells are zeroed first, and A / F (BLOAD,R's own) are not read.
-  play_ok / play_e5 / play_e13 (D-AVTAK, 2026-10-15): $73E5 is the reference's
+  play_ok / play_t / play_e5 / play_e13 (D-AVTAK, 2026-10-15): $73E5 is the reference's
            PLAY body, which A View to a Kill CALLs. OUR code, run by USR, calls
-           it with HL at a tokenised text it POKEd ("ABC" / "HELLO" / 7); the row
+           it with HL at a tokenised text it POKEd ("ABC" / "T120" / "HELLO" / 7); the row
            is the outcome ([OK] + PLAY(0..3) after an interrupt or two, which empty
            the queue of a voice with nothing to play, or [E n] under ON ERROR) and
-           the HL it returns. ("AB" is NOT a row: the reference reports voice 2 busy
+           the HL it returns. A note leaves an integer behind, so X=USR(0) gets a number;
+           "T120" leaves the string, so it is Type mismatch on both. ("AB" is NOT a row: the reference reports voice 2 busy
            after a direct call, which a plain PLAY "AB" does not -- recorded in
            TODO D-AVTAK, not chased.)
   rvt64    (D-VARTABADOPT, 2026-10-15) OUR ,R code moves VARTAB +64 and RETURNS;
@@ -130,8 +131,9 @@ LINES = {
                 "RUN"],
 }
 ROWS = ["run_vt", "run_0", "run_link", "run_data", "cont", "vt64", "rvt64", "rvtarr", "pop3297",
-        "play_ok", "play_e5", "play_e13", "tap_read", "tap_brk"]
+        "play_ok", "play_t", "play_e5", "play_e13", "tap_read", "tap_brk"]
 PLAYTEXT = {"play_ok": [0x22, 0x41, 0x42, 0x43, 0x22, 0x00],                 # "ABC"
+            "play_t": [0x22, 0x54, 0x31, 0x32, 0x30, 0x22, 0x00],            # "T120"
             "play_e5": [0x22, 0x48, 0x45, 0x4C, 0x4C, 0x4F, 0x22, 0x00],     # "HELLO"
             "play_e13": [0x18, 0x00]}                                       # 7
 

@@ -5,7 +5,7 @@
 ; =============================================================================
 ; The nine math tenants (SQR ATN EXP LOG ^ SIN COS TAN RND) keep 39 B of scratch
 ; (SQRT_X / SQRT_Y / SQRT_K / SQRT_ITER / SQRT_POW10 and every alias of them:
-; MATH_*, HORNER_G, RND_LE, RND_STATE) in MW_HOST, the head of the DEF FN shadow
+; MATH_*, HORNER_G) in MW_HOST, the head of the DEF FN shadow
 ; slots (basic/sysvars.inc). Those slots are live while an FN call runs (its
 ; formals) and while PRINT USING renders (PU_NUM / PU_DIG), and a math function
 ; can be evaluated inside either. So every entry from the sub page-1 table goes

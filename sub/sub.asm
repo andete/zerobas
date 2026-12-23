@@ -508,10 +508,8 @@ sub_p1_ping:
 ; math-coeffs.inc's SIN_COEF/COS_COEF/INV_TWO_PI/HALF_PI records.
                 include "fp_sin.asm"
 
-; fp_rnd (docs/mathpack.md §7): reuses fsc_pack_arga from
-; fp_sin.asm for its zero-safe FAC pack tail. Needs no fat_copy18/fp_poly_horner
-; and no math-coeffs.inc record (its A/C constants are local data), and calls no
-; resident fp op. Imports only dig15_iszero and arga_pack_fac from the ABI.
+; fp_rnd (docs/mathpack.md §7): its A/C constants are local data. Imports
+; dig15_iszero, mul_digits and widen_fac_to from the ABI.
                 include "fp_rnd.asm"
 
 ; DEFtype (index 10, sub/deftype.asm): a pure parse + DEFTBL fill, its letter

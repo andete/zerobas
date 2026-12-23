@@ -70,14 +70,14 @@ changes of the dexp field. Two-part constants (`EXP_C1`/`EXP_C2`, `LN10_C1`/`LN1
 `sub/sub.asm` includes `mathwrap.asm`, `fp_sqrt.asm`, `math-coeffs.inc`, then the bodies in the order above, so they
 are one assembly unit and call each other directly: `fp_pow` calls `fp_log` and `fp_exp`; `fp_exp`, `fp_log` and the
 trig kernel call `fp_poly_horner`; `fp_log` and `fp_exp` share `fexp_tbl18addr`; `fp_sqrt` and `fp_rnd` use `fp_sin.asm`'s
-`fsc_pack_zero`/`fsc_pack_arga`. The record-copy helpers (`fat_copy18`, the `cpy_*` entries, `fsq_mk_small`,
+`fsc_pack_zero`. The record-copy helpers (`fat_copy18`, the `cpy_*` entries, `fsq_mk_small`,
 `one_to_arga`, `one_to_argb`, `widen_to_arga`) live in `fp_sqrt.asm`.
 
 **Calling context.** A page-1 tenant runs with main-ROM page 1 switched out and slot-0 page 0 (BIOS and the float core)
 mapped. It can call the resident float core through the generated [sub/basic-resident-abi.inc](../sub/basic-resident-abi.inc)
 and cannot call main page-1 code or raise an error. The pack's resident surface is `fp_add`, `fp_sub`, `fp_mul`,
-`fp_div`, `fp_cmp`, `dig15_iszero`, `arga_pack_fac`, `widen_fac_to`, `widen_uint_to` and `penderr_set`. `RND` uses only
-`dig15_iszero` and `arga_pack_fac`. `make subrom-abi-check` and `make subrom-closure-check` hold this.
+`fp_div`, `mul_digits`, `fp_cmp`, `dig15_iszero`, `arga_pack_fac`, `widen_fac_to`, `widen_uint_to` and `penderr_set`. `RND` uses only
+`dig15_iszero`, `mul_digits` and `widen_fac_to`. `make subrom-abi-check` and `make subrom-closure-check` hold this.
 
 **Wrapper.** Each table entry is an `mw_*` stub that loads `IX` with the body and enters `math_wrap`
 ([sub/mathwrap.asm](../sub/mathwrap.asm)). The wrapper copies the 39-byte scratch block `MW_HOST` (the head of the DEF FN
@@ -122,16 +122,15 @@ dispatches (§5).
 
 | alias | cell | size | role |
 |---|---|---|---|
-| `MATH_T`, `HORNER_G` | `SQRT_X` | FPNUM | reduction scratch; Horner's `g`; `RND_LE` |
-| `MATH_A` | `SQRT_Y` | FPNUM | persistent reduced value; `RND_STATE` |
+| `MATH_T`, `HORNER_G` | `SQRT_X` | FPNUM | reduction scratch; Horner's `g` |
+| `MATH_A` | `SQRT_Y` | FPNUM | persistent reduced value |
 | `MATH_R`, `HORNER_ACC` | `SQRT_R` = `FOUTBUF` | FPNUM | post-core result; Horner accumulator |
 | `HORNER_CNT`, `HORNER_PTR` | `FOUTBUF+18`, `+19` | 1, 2 | Horner and LOG j-scan loop state |
 | `MATH_SIGN`, `MATH_RECIP` | `SQRT_K`, `SQRT_ITER` | 1, 1 | ATN sign and reduction flag |
 | `MATH_N` | `SQRT_K`, `SQRT_ITER` | 2 | int16: EXP `n8`/`n`, LOG `e'`, `^`'s `n`, trig x-sign |
 | `MATH_BREAK`, `MATH_J` | `SQRT_POW10` | 1 | ATN flag; EXP `m`, LOG `j`, `^` mode, trig `quad` |
 
-`FOUTBUF` lies outside the saved `MW_HOST` block; it is idle except while PRINT formats a number. `RND` additionally uses
-the dead `MULPROD` cell as `RND_ACCLE` and its loop variables (§7).
+`FOUTBUF` lies outside the saved `MW_HOST` block; it is idle except while PRINT formats a number.
 
 ## 3. ATN
 
@@ -303,19 +302,14 @@ first, at `RNDX+1`; `RNDX` is the published 8-byte seed cell, byte 0 reading 0. 
 `rnd_reset` ([basic/vars.asm](../basic/vars.asm)), called from `clear_vars` (cold boot, `NEW`, `CLEAR`, `RUN`) and from
 `store_line` (a typed program line). It is the only persistent cell the pack owns.
 
-**Arithmetic.** `fp_mul` keeps the high 14 digits of a product and `RND` needs the low 14, so the tenant calls no resident
-float operation. It does a 14-digit BCD schoolbook multiply-add on little-endian copies (`rnd_reverse14`): for each digit
-`A[j]` it multiplies `S` by it with a running carry and adds into the accumulator shifted by `j`, dropping digits at
-index 14 and above; then it adds `C` with a ripple carry, dropping the final carry. `A` and `C` are stored pre-reversed in
-the tenant. The result is packed back into `RND_SEED`.
+**Arithmetic.** The product is `mul_digits`' ([basic/float-arith.asm](../basic/float-arith.asm)), the digit multiply inside
+`fp_mul`: all 28 digits, packed. `fp_mul` keeps the high 14; `RND` takes the low 14, adds `C` packed and drops the final
+carry, and that is the new `RND_SEED`. For `x > 0` the seed reaches `ARGA`'s digit slots as a double in FAC, widened.
 
-**Output.** The 14 digits are normalised to a double: with `k` leading zero digits, mantissa `d[k..13]` left-justified,
-`dexp := -k`, sign 0. `S = 0` goes to FAC := 0 directly.
+**Output.** `rnd_seed_fac` puts the 14 digits in FAC with the exponent of 0.d0d1..d13; while the first digit is 0 the digits
+move one place up and the exponent drops by one. After 14 of those `S` was 0 and FAC := 0.
 
-Cells: `RND_STATE` (`MATH_A`), `RND_LE` (`MATH_T`), `RND_ACCLE` and the loop variables `RND_I`, `RND_J`, `RND_IJ`, `RND_AJ`,
-`RND_CARRY`, `RND_K` (`MULPROD`).
-
-Deviations: the bytes of a zero result and a sign-bit-zero argument ([RND](keywords/RND.md)).
+Deviations: none known ([RND](keywords/RND.md)).
 
 ## 8. Gates
 

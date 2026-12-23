@@ -447,7 +447,7 @@ wrong 0, minor 3. Four rules asserted more than their cases reached; a new direc
 measured them and the reference held every prediction (a line re-typed / replaced / deleted, `RUN 20` and
 `MAXFILES=` reset; RNDX is the state; a reseed from a leading-zero number takes the normalised digits; a sign-bit
 zero reseeds from 0). One new difference: zerobas takes that sign-bit zero for a zero,
-[D-RNDNEGZERO](../../todo/open/D-RNDNEGZERO.md) (TIER 6). The citation items (a stale status block, FX 55 counted
+D-RNDNEGZERO (TIER 6). The citation items (a stale status block, FX 55 counted
 as a difference, `-0` arguments that are stored as zero bytes, rule texts citing rows their selections exclude, the
 probe's pre-image comment) are corrected. Kept as minor: an integer's "left-aligned digits" equal a conversion's
 (no case can separate them); the S = 1 example read only through USR (open list); the known item is the

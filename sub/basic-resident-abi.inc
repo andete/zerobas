@@ -13,14 +13,15 @@
 fp_add equ 035B7H
 fp_sub equ 03656H
 fp_mul equ 03683H
-fp_div equ 03700H
-fp_cmp equ 037BEH
+mul_digits equ 036BCH
+fp_div equ 03767H
+fp_cmp equ 03825H
 dig15_iszero equ 0330CH
 arga_pack_fac equ 034FAH
-widen_fac_to equ 038F2H
-widen_uint_to equ 03B95H
+widen_fac_to equ 03959H
+widen_uint_to equ 03BFCH
 flt_to_int16 equ 032B9H
-vars_reset equ 03D36H
+vars_reset equ 03D9DH
 raise_now equ 02C1AH
 flt_fmt equ 03184H
 rl_vpeek equ 00B9AH
@@ -31,7 +32,7 @@ st_go equ 001E3H
 sub_isr_main equ 00B95H
 var_find_typed equ 00BEFH
 ary_find equ 00C89H
-scan_isbd equ 03EB2H
+scan_isbd equ 03F19H
 crt_rows equ 03463H
 crt_cp equ 0346DH
 
@@ -71,7 +72,7 @@ p0_eval equ 049CBH   ; main's eval
 p0_raise_now equ 02C1AH   ; main's raise_now
 p0_eval_byte_arg equ 04489H   ; main's eval_byte_arg
 p0_stmt_bare_end equ 04272H   ; main's stmt_bare_end
-p0_mxf_require_end equ 03E42H   ; main's mxf_require_end
+p0_mxf_require_end equ 03EA9H   ; main's mxf_require_end
 p0_ms_open equ 06D42H   ; main's ms_open
 p0_fch_check_d equ 06F78H   ; main's fch_check_d
 p0_fch_check_nz equ 06F86H   ; main's fch_check_nz
@@ -80,7 +81,7 @@ p0_fch_ctx_addr equ 06F08H   ; main's fch_ctx_addr
 p0_fch_do_close_ch equ 06F90H   ; main's fch_do_close_ch
 p0_fch_close_all equ 06FD1H   ; main's fch_close_all
 p0_fatprim_op equ 06305H   ; main's fatprim_op
-p0_cas_capture_cut equ 03E66H   ; main's cas_capture_cut
+p0_cas_capture_cut equ 03ECDH   ; main's cas_capture_cut
 p0_cas_open_match equ 0675CH   ; main's cas_open_match
 p0_cas_bufp_set equ 0676BH   ; main's cas_bufp_set
 p0_cas_ascii_setup equ 067D3H   ; main's cas_ascii_setup
@@ -100,11 +101,11 @@ p0_run_prog_top equ 0671CH   ; main's run_prog_top
 p0_disk_prog_load equ 0681AH   ; main's disk_prog_load
 p0_sv_tenant equ 0692BH   ; main's sv_tenant
 p0_bload_cont equ 0667DH   ; main's bload_cont
-p0_fch_park equ 03C92H   ; main's fch_park
+p0_fch_park equ 03CF9H   ; main's fch_park
 p0_list_all equ 061EEH   ; main's list_all
 p0_cas_ascii_finish equ 068C5H   ; main's cas_ascii_finish
 p0_cas_capture_name equ 0672EH   ; main's cas_capture_name
-p0_cas_name_cut equ 03E69H   ; main's cas_name_cut
+p0_cas_name_cut equ 03ED0H   ; main's cas_name_cut
 p0_req_comma equ 03020H   ; main's req_comma
 p0_key_drain equ 059D2H   ; main's key_drain
 p0_req_operand equ 04138H   ; main's req_operand

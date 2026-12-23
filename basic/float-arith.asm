@@ -753,85 +753,169 @@ cpb_check_uf:
                 pop     hl                  ; discard direct caller's dead resume addr
                 jp      raf_zero_ok         ; shared zero-pack tail (round_and_finalize)
 
-; --- fp_mul: ARGA * ARGB -> ARGA, then round_and_finalize. Clobbers A, B, C, D, E, H, L.
+; --- fp_mul: ARGA * ARGB -> ARGA, then round_and_finalize. Clobbers A, B, C, D, E, H, L and ARGB.
 ; Pre-checks the stored exponents: e(a)+e(b) > 63 -> Overflow, < -63 -> silent 0, even
-; when the normalised result would fit (spec §10.2). Then a 14x14 -> 28-digit schoolbook
-; multiply over MSD-first digit arrays, and a one-digit shift of the 15-digit window when
-; the product's leading digit is 0. round_and_finalize re-checks the bound against a
-; rounding carry past 63.
+; when the normalised result would fit (spec §10.2). round_and_finalize re-checks the bound
+; against a rounding carry past 63.
+;
+; On packed digits: 1, 2, 4 and 8 times the left operand are made once (MP_T, 4 x 8 bytes),
+; and each digit of the right one adds those its bits name to the running product (MP_ACC,
+; 28 digits, exact). The right operand's digits 1, 3 .. 13 go first and 0, 2 .. 12 after them:
+; within a pass the next digit's place is one byte further, and between the passes the
+; product moves one digit up. Only the left operand's bytes up to its last nonzero digit
+; are added, and a zero digit adds nothing, so short numbers are quick.
+; Evidence: tests/test_fpmul_fast.py.
+    IF MP_ACC+15 > MULPROD+28 || (high MP_T) != (high (MP_ACC+14))
+                db      FP_MULS_CELLS_OVERRUN_MULPROD_OR_THE_PAGE
+    ENDIF
 fp_mul:
                 ld      hl,(ARGA+FPNUM_DEXP)
                 ld      de,(ARGB+FPNUM_DEXP)
                 add     hl,de               ; HL = preExp (-126..126: no 16-bit overflow)
                 call    check_preexp_bounds
-                call    xor_sign            ; -> ARGA's sign; the multiply reads digits only
-                ld      hl,MULPROD
-                ld      b,28
-                call    zero_fill
-                ; Digit multiply, all state in registers. Outer: HL walks A[13..0]. Inner: HL = MULPROD
-                ; cursor (MULPROD+i+14 down to +i+1), DE walks B[13..0], C = A[i], B = j then the carry.
-                ; The carry is folded into the next cell to the left at once, so a cell is <= 9+9 when
-                ; next read and cell + i*j <= 99. The pass's last fold lands in cell i, which is 0
-                ; before pass i (A[i+1..13]'s product occupies cells i+1..27), so no carry propagates
-                ; further. A zero A[i] skips its pass; the i*j adds count down j.
-                ld      hl,ARGA+FPNUM_DIG+13
-fpm_outer:
-                ld      a,(hl)
-                or      a
-                jr      z,fpm_outer_next    ; A[i] = 0: the pass adds nothing
-                push    hl                  ; A cursor
-                ld      c,a                 ; C = A[i]
-                ld      de,MULPROD+14-(ARGA+FPNUM_DIG)
-                add     hl,de               ; HL = MULPROD+i+14
-                ld      de,ARGB+FPNUM_DIG+13
-fpm_inner:
-                ld      a,(de)
-                ld      b,a                 ; B = j
-                ld      a,(hl)              ; A = cell (+ the carry folded in)
-                inc     b
-                jr      fpm_mul_test
-fpm_mul_lp:
-                add     a,c                 ; A += i, j times
-fpm_mul_test:
-                djnz    fpm_mul_lp          ; A = cell + i*j (<= 99); B = 0
-fpm_reduce:
-                cp      10
-                jr      c,fpm_reduce_done
-                sub     10
-                inc     b                   ; B = carry
-                jr      fpm_reduce
-fpm_reduce_done:
-                ld      (hl),a
-                dec     hl
-                ld      a,(hl)
-                add     a,b
-                ld      (hl),a              ; carry folded into the next cell left
-                ld      a,e
-                dec     de
-                cp      low (ARGB+FPNUM_DIG)
-                jr      nz,fpm_inner        ; until B[0] is done
-                pop     hl                  ; HL = A cursor
-fpm_outer_next:
-                ld      a,l
-                dec     hl
-                cp      low (ARGA+FPNUM_DIG)
-                jr      nz,fpm_outer        ; until A[0] is done
-fpm_after:
-                ; product mantissa < .1 -> window = MULPROD[1..15], dexp = preExp-1
+                call    xor_sign            ; -> ARGA's sign
+                call    mul_digits
+                ; 16 digits back, one a byte. A product below .1 of its scale starts with a 0:
+                ; that one lands on the exponent, which is stored after it.
                 ld      hl,(FP_TMP_B)       ; HL = preExp
-                ld      de,MULPROD          ; default (mantissa>=.1) copy source
-                ld      a,(de)
-                or      a
-                jr      nz,fpm_norm_go
-                dec     hl
-                inc     de
-fpm_norm_go:
-                ld      (ARGA+FPNUM_DEXP),hl
-                ex      de,hl               ; HL = copy source
                 ld      de,ARGA+FPNUM_DIG
-                ld      bc,15
-                ldir
+                ld      a,(MP_ACC)
+                cp      $10
+                jr      nc,fpm_norm
+                dec     hl
+                dec     e
+fpm_norm:
+                push    hl
+                ld      hl,MP_ACC
+                ld      b,8
+                xor     a
+fpm_unpack:
+                rld
+                ld      (de),a
+                inc     e
+                rld
+                ld      (de),a
+                inc     e
+                inc     l
+                djnz    fpm_unpack
+                pop     hl
+                ld      (ARGA+FPNUM_DEXP),hl
                 jp      round_and_finalize
+
+; --- mul_digits: MP_ACC := ARGA's 14 digits times ARGB's, all 28, packed, MSD first. Signs and
+; exponents are not read. RND calls it for the low half (sub/fp_rnd.asm). Clobbers A, B, C, D, E,
+; H, L and both operands' digits.
+mul_digits:
+                ld      hl,ARGB+FPNUM_DIG   ; out of the way of the multiples
+                ld      de,MP_E
+                ld      bc,14
+                ldir
+                ld      hl,MP_ACC
+                ld      b,15
+                call    zero_fill
+                ld      hl,ARGA+FPNUM_DIG
+                ld      de,MP_T
+                call    fpd_pack            ; in place: it writes behind its reading
+                ld      a,c
+                sub     (low MP_T) - 1
+                push    af                  ; [the bytes that count, 1..8]
+                ld      e,low (MP_T+7)      ; (fpd_pack keeps D)
+                ld      c,3
+fpm_double:                                 ; the next multiple is the last one twice
+                ld      hl,8
+                add     hl,de
+                ld      b,8
+                or      a
+fpm_dbl_lp:
+                ld      a,(de)
+                adc     a,a
+                daa
+                ld      (hl),a
+                dec     e
+                dec     l
+                djnz    fpm_dbl_lp
+                ld      a,e
+                add     a,16
+                ld      e,a
+                dec     c
+                jr      nz,fpm_double
+                pop     bc
+                ld      c,b                 ; C = the bytes that count
+                ld      a,low (MP_ACC+7-1)
+                add     a,c
+                ld      e,a                 ; DE = the last byte digit 13 adds to
+                ld      hl,MP_E+13
+                call    fpm_pass
+                ld      hl,MP_ACC+14        ; the product one digit up
+                ld      b,15
+                xor     a
+fpm_up:
+                rld
+                dec     l
+                djnz    fpm_up
+                ld      a,low (MP_ACC+6-1)
+                add     a,c
+                ld      e,a
+                ld      hl,MP_E+12
+                ; and the last seven
+; fpm_pass: seven digits of the right operand, from HL down by twos, each added one byte
+; further up than the one before. DE = the last product byte of the first; C = the bytes
+; that count (kept). Clobbers A, B, DE, HL.
+fpm_pass:
+                ld      b,7
+fpm_digit:
+                ld      a,(hl)
+                dec     l
+                dec     l
+                or      a
+                jr      z,fpm_next
+                push    hl
+                push    bc
+                ld      l,a
+                ld      a,0 + (low MP_T) - 1
+                add     a,c
+                ld      h,l                 ; H = the digit
+                ld      l,a                 ; L = the last byte that counts of 1 x
+fpm_bit:
+                srl     h
+                jr      nc,fpm_skip
+                push    hl
+                push    de
+                ld      h,d
+                ld      b,c
+                or      a
+fpm_add:
+                ld      a,(de)
+                adc     a,(hl)
+                daa
+                ld      (de),a
+                dec     e
+                dec     l
+                djnz    fpm_add
+                jr      nc,fpm_added
+fpm_carry:
+                ld      a,(de)
+                add     a,1
+                daa
+                ld      (de),a
+                dec     e
+                jr      c,fpm_carry
+fpm_added:
+                pop     de
+                pop     hl
+fpm_skip:
+                ld      a,l
+                add     a,8                 ; the next multiple
+                ld      l,a
+                inc     h
+                dec     h
+                jr      nz,fpm_bit
+                pop     bc
+                pop     hl
+fpm_next:
+                dec     e
+                djnz    fpm_digit
+                ret
 
 ; =============================================================================
 ; fp_div — double BCD divide (spec §10.2)

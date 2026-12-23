@@ -125,7 +125,8 @@
           HOLD). So a digit of the multiplier costs a few packed additions, not 14 digit products.
       ➡️ **Order**: multiply on packed digits first, inside `fp_mul` (it can be compared with the old one on random operands, digit for
         digit); then add and subtract; then the records themselves, so that nothing is unpacked any more.
-      🧩 **The multiply, design 2026-12-23** (estimated, not built): pack both operands (`fpd_pack`), make 1, 2, 4 and 8 times the first
-        (32 B), and add those for the bits of each digit of the second: about 21 packed additions of 8 bytes. Tens digits and ones digits
-        go to two sums, each moving one byte per digit pair, so nothing is shifted inside the loop; one last nibble shift joins them.
-        About 9,000 T instead of 66,000. All of it fits in the cells the old multiply uses (ARGA, ARGB, MULPROD, DIVREM): no new RAM.
+      ✅ **The multiply, built 2026-12-23**: `mul_digits` (basic/float-arith.asm) on packed digits, 14 x 14 digits in 19,326 T instead
+        of 66,390 (`tests/test_fpmul_fast.py`); `RND` uses the same routine for its low 14 digits instead of a multiply of its own
+        (2026-12-23: 256 B less code in the sub-ROM). In ticks per 100 rounds, VG-8020 / before / now: `D*E` 49/112/44, `S!*T!` 31/42/30,
+        `RND` 48/108/43, `SIN` 73/474/249, `EXP` 463/1360/635, `LOG` 654/747/416, `ATN` 591/1367/689, `SQR` 683/933/802,
+        `D^.5` 1144/2117/1047. Behind still: add and subtract (15/20), `SIN`, `EXP`, `ATN`, `SQR`. Next: add/subtract.

@@ -48,6 +48,7 @@ REQUIRED_SUB = [
     "fp_add",
     "fp_sub",
     "fp_mul",
+    "mul_digits",               # RND: the low 14 digits of a product
     "fp_div",
     "fp_cmp",
     "dig15_iszero",

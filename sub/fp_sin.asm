@@ -62,21 +62,13 @@
 ; MATH_*/HORNER_*). Clobbers A, B, C, D, E, H, L.
 ; =============================================================================
 
-; --- fsc_pack_arga: shared zero-safe FAC-pack tail (RND; the trig zero is
-; fsc_trig_pack's). IN: ARGA holds the final (possibly sign-flipped) magnitude.
-; Zero -> FAC:=0 directly; nonzero -> arga_pack_fac. Clobbers A, B, C, D, E,
-; H, L.
-fsc_pack_arga:
-                ld      hl,ARGA+FPNUM_DIG
-                call    dig15_iszero
-                jr      z,fsc_pack_zero
-                jp      arga_pack_fac       ; tail
+; --- fsc_pack_zero: FAC := 0. Clobbers A.
 fsc_pack_zero:
                 xor     a
                 ld      (FAC),a
                 ret
 
-; --- fsc_trig_pack: fsc_pack_arga for SIN / COS, with the trig zero --------
+; --- fsc_trig_pack: ARGA -> FAC for SIN / COS, with the trig zero -----------
 fsc_trig_pack:
                 ld      hl,ARGA+FPNUM_DIG
                 call    dig15_iszero

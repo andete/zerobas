@@ -270,7 +270,8 @@ emits token `$1D` + 4 value bytes or `$1F` + 8; `&H`/`&O` become `$0C`/`$0B` +
 stay on a 16-bit path; floats use the accumulator, which is the published `DAC`
 at `&HF7F6`, where `USR` machine code finds its argument.
 [basic/float-arith.asm](../../basic/float-arith.asm) holds `fp_add`, `fp_sub`,
-`fp_mul` and `fp_div` (unpacked 14-digit mantissas plus a guard digit),
+`fp_mul` and `fp_div` (operands are unpacked to 14 digits plus a guard digit; multiply and divide
+work on packed digits inside),
 `round_and_finalize`, the subtraction tie rule `fpa_sub_finalize`, the
 exponent-sum check `check_preexp_bounds`, and the two integer conversions
 `fac_to_int_strict` / `fac_to_int_addr`; `round_single_and_pack` serves both
