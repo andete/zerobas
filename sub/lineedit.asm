@@ -344,8 +344,13 @@ llr_fail:
 ; tenant. A pure leaf over RAM.
 ldr_skipsp:
                 ld      a,(hl)
+                cp      9                       ; TAB
+                jr      z,lss_inc
+                cp      10                      ; LF
+                jr      z,lss_inc
                 cp      ' '
                 ret     nz
+lss_inc:
                 inc     hl
                 jr      ldr_skipsp
 

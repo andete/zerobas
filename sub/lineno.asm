@@ -85,23 +85,26 @@ pl_sat:
 pl_blank:
                 ; Not a digit. Only a blank can continue the number; anything else
                 ; ends it here, with HL on it (`20REMX`, `2 X=1`).
-                cp      ' '-'0'
-                ret     nz
                 push    hl                  ; where the run of blanks starts
-pl_bl_lp:
-                inc     hl
-                ld      a,(hl)
-                cp      ' '
-                jr      z,pl_bl_lp          ; ANY run is transparent, not just one
+                call    ldr_skipsp          ; ANY run is transparent, not just one
                 sub     '0'
                 cp      10
                 jr      nc,pl_bl_end
                 pop     af                  ; a digit follows -> the run belonged to
                 jr      pl_lp               ; the number; keep the advanced HL
 pl_bl_end:
-                pop     hl                  ; back to the first blank of the run
+                cp      256-'0'
+                jr      z,pl_bl_eos
+                pop     hl                  ; back to where it began
+                ld      a,(hl)
+                cp      ' '
+                ret     nz                  ; no space there: the body begins here. A TAB is
+                                            ; part of it, as on the CF-3300
                 ld      a,b                 ; the number/body separator: exactly one
                 or      c                   ; blank, and NONE when the value is zero
                 ret     z
                 inc     hl
+                ret
+pl_bl_eos:                                  ; only blanks to the line's end: no body, so the line
+                pop     af                  ; is deleted, as on the CF-3300. HL is on the 0
                 ret

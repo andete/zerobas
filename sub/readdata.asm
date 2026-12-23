@@ -86,8 +86,13 @@ di_end:
 ; --- sub-local skip_spaces (the resident's is page 1) ----------------------
 skip_spaces:
                 ld      a,(hl)
+                cp      9                       ; TAB
+                jr      z,sks_inc
+                cp      10                      ; LF
+                jr      z,sks_inc
                 cp      ' '
                 ret     nz
+sks_inc:
                 inc     hl
                 jr      skip_spaces
 

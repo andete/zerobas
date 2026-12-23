@@ -4775,8 +4775,8 @@ evidence/swap3_knives.py	61d77272646f				n/a
 evidence/swap3_probe.out	61d77272646f	evidence/swap3_probe.py			inferred	name
 evidence/swap3_probe.py	61d77272646f				n/a	
 evidence/swapmid_probe.py	63b502bc5292				n/a	
-evidence/swapnew.out		evidence/swapnew_probe.py			stated	file
-evidence/swapnew_probe.py					n/a	
+evidence/swapnew.out	704143743fdb	evidence/swapnew_probe.py			stated	file
+evidence/swapnew_probe.py	704143743fdb				n/a	
 evidence/sweep_paintflood.py	fcd1a874796e				n/a	
 evidence/sweep_tranche1.py	fcd1a874796e				n/a	
 evidence/sweep_tranche11.py	ea3b43f9e442				n/a	
@@ -4812,6 +4812,7 @@ evidence/t6enum_b9.out	2b4ecd161ba5	evidence/t6enum_probe.py			inferred	cite:too
 evidence/t6enum_exp.out	c013ffcc4c3b				unknown	
 evidence/t6enum_probe.py	c013ffcc4c3b				n/a	
 evidence/t6enum_run.out	c013ffcc4c3b	evidence/t6enum_probe.py			inferred	cite:tools/kwerrset.py
+evidence/tabs.out		probes/basic/basic_probe_tabs.py			stated	file
 evidence/tailjunk_probe.py	c0addd040467				n/a	
 evidence/tanbig_after.out	5d4f0867a454				unknown	
 evidence/tanbig_bisect.out	06c9da120848				unknown	

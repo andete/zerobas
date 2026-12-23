@@ -354,6 +354,10 @@ inm_lp:
                 inc     hl
                 cp      ' '
                 jr      z,inm_lp
+                cp      9                   ; a TAB or an LF is a blank too
+                jr      z,inm_lp
+                cp      10
+                jr      z,inm_lp
                 pop     de                  ; drop [the int]
                 xor     a                   ; A = 0: not one of VAL's codes
                 scf                         ; anything else after the number

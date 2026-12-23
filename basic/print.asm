@@ -45,8 +45,6 @@ ex_lprint:
                 ld      (PRDEV),a           ; 1 = LPT: printer
                 ld      (PRDEST),a          ; stream items to it
                 call    skip_spaces
-                cp      USING_TOKEN         ; LPRINT USING "fmt"; values
-                jp      z,ex_print_using
                 ; The '#' test must be explicit: falling into the item loop with
                 ; '#' in A does not give a Syntax error, the expression parser
                 ; accepts it and loops printing ` 0` values.
@@ -58,13 +56,13 @@ ex_print:
                 inc     hl                  ; past the PRINT token
                 ; PRINT #n, … (file form): redirect the item loop to the channel.
                 call    skip_spaces
-                cp      USING_TOKEN         ; PRINT USING "fmt"; values  (formatted)
-                jp      z,ex_print_using
                 cp      '#'
                 jr      nz,exp_loop         ; no '#': ordinary screen PRINT
                 inc     hl
                 call    eval_byte_arg       ; a channel-expression FP error (Division-by-
                                             ; zero / Overflow) aborts the run, as INPUT#
+                call    req_comma           ; `PRINT#1` alone, `PRINT#1;A` and `PRINT#1 A` are
+                                            ; Syntax errors on the CF-3300, whatever the channel is. DE is kept
                 call    fch_check           ; D!=0 -> ERR 5, 0 -> ERR 59, > MAXF -> ERR 52
                 ; Classify the channel by its stored mode without selecting it: a
                 ; device channel (LPT:/CRT:) owns no fat.asm context, so fch_select
@@ -106,19 +104,6 @@ exp_dev_set:
                 ld      (PRDEV),a           ; 0 disk / 1 LPT / 2 CRT / 3 cassette / 4 GRP
                 ld      a,1
                 ld      (PRDEST),a          ; items now stream to the channel
-                call    skip_comma          ; consume the separator after #n (','/';')
-                jr      z,exp_hash_sep
-                cp      ';'
-                jr      nz,exp_hash_go      ; PRINT#1  (no items) -> just the CRLF
-exp_hash_sep:
-                rst     $10                 ; CHRGTR: past it, skip spaces, A = byte
-exp_hash_go:
-                ; PRINT #n[,] USING "fmt"; … — PRDEST is already 1, so the USING
-                ; formatter (which emits through pchar / print_crlf) writes to the
-                ; channel. USING may follow #n with or without the comma.
-                ; A is the byte at HL already (skip_comma / CHRGTR left it there).
-                cp      USING_TOKEN
-                jp      z,ex_print_using
                 ; fall through into the shared item loop
 exp_loop:
                 call    skipsp_test
@@ -133,6 +118,10 @@ exp_loop:
                 ; here and nowhere in ev_f, so `X=TAB(5)` and `IF TAB(5)=0` are a
                 ; Syntax error with no extra code (the token falls off the end of
                 ; ev_f's chain, which raises it).
+                ; USING "fmt"; values: first in the list or after other items, on the screen, the printer
+                ; or a channel (PRDEST is set by now). It takes the rest of the statement.
+                cp      USING_TOKEN
+                jp      z,ex_print_using
                 cp      TAB_TOKEN           ; $DB -> TAB(n): absolute column
                 jp      z,exp_tab
                 cp      SPC_TOKEN           ; $DF -> SPC(n): n spaces

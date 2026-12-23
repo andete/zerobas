@@ -540,7 +540,15 @@ def main():
     have = {ln[:-1] for ln in body + tail if is_label(ln)}
     tail += [f"{n}: equ {v}" for n, v in sorted(consts.items()) if n not in have]
     asm = Assembler("build/loader", tail)
-    body, sym, lost = place(body, fixed, asm, {x for x, _ in guards})
+    # A disk may check that $401C holds $90 or more (evidence/byte401c.out): bytes in front of the first routine move
+    # what comes there.
+    stay = {x for x, _ in guards}
+    for pad in range(1 + 0x1D - 0x10):
+        lead = [f"{IND}ds {pad}, $FF"] if pad else []
+        got = place(lead + body, fixed, asm, stay)
+        if open("build/loader.rom", "rb").read()[0x1C] >= 0x90:
+            break
+    body, sym, lost = got
     for x, g in guards:
         v = evaluate(g, sym)
         if v is None or v:

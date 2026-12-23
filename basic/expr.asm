@@ -419,8 +419,8 @@ rb_gt:
 ; Lives in basic/float-arith.asm (page-0 low region), so the page-0 float core can reach it
 ; while main-ROM page 1 is switched out; callers here resolve to it by label.
 
-; --- ev_sp: skip spaces in the IX stream -----------------------------------
-; Returns A = the first non-space byte, with the flags of `cp ' '` (always NZ). All 36
+; --- ev_sp: skip spaces, TABs and LFs in the IX stream ----------------------
+; Returns A = the first other byte, with the flags of `cp ' '` (always NZ). All 36
 ; call sites (this file, basic/str-engine.asm, basic/usr.asm) rely on that and do not
 ; reload (ix+0). `make redundant-load-check` proves the shape mechanically and fails on
 ; any `call ev_sp` that still reloads; it cannot see an exit that returns another value
@@ -428,10 +428,18 @@ rb_gt:
 ; Evidence: tools/redundant_load_sweep.py.
 ev_sp:
                 ld      a,(ix+0)
+                cp      10+1
+                jr      c,evs_low
+evs_cp:
                 cp      ' '
                 ret     nz
+evs_inc:
                 inc     ix
                 jr      ev_sp
+evs_low:
+                cp      9
+                jr      nc,evs_inc
+                jr      evs_cp
 
 ev_f_pos:                                   ; unary '+': consume it, the operand is the next factor
                 inc     ix                  ; falls into ev_f
@@ -440,18 +448,29 @@ ev_f_pos:                                   ; unary '+': consume it, the operand
 ; verbatim; PEEK is $FF $97; a bare upcased letter is a variable; unary minus is MINUS_TOKEN.
 ev_f:
                 call    stk_guard           ; refuses to recurse below the stack floor
-                call    ev_sp
+evf_at:
+                ld      a,(ix+0)
                 ; A name (`A`..`Z`, upper case in the crunched text) or a one-digit token
                 ; ($11..$1A) is the commonest factor; neither range meets any value the chain
-                ; below tests, so they skip it.
+                ; below tests, so they skip it, and the blank test too.
                 cp      'Z'+1
                 jr      nc,eff_chain        ; tokens, lower case: the chain
                 cp      'A'
                 jp      nc,ev_f_name
                 cp      INT_DIGIT_BASE+10
-                jr      nc,eff_chain
+                jr      nc,eff_sp
                 cp      INT_DIGIT_BASE
                 jp      nc,ev_f_digit
+                cp      9
+                jr      z,eff_blank
+                cp      10
+                jr      z,eff_blank
+eff_sp:
+                cp      ' '
+                jr      nz,eff_chain
+eff_blank:
+                inc     ix
+                jr      evf_at
 eff_chain:
                 ; A factor can never begin with ')' or ',': ev_f is reached only where a factor
                 ; is required, so such a delimiter is a Syntax error (`SQR()`, `()`, `(5+)`,

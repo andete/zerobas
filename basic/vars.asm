@@ -46,11 +46,11 @@
 ; The character set is unchanged: `.` is not accepted here (the tokeniser and
 ; executor charsets differ, see PROVENANCE.md), so `B .5` stays a Syntax error.
 ; Plain range compares rather than skip_spaces + is_letter + a digit test;
-; skip_spaces is called only on a space.
+; skip_spaces is called only on a space or below.
 is_ident_cont:
                 ld      a,(hl)
-                cp      ' '
-                call    z,skip_spaces       ; A = first non-space, HL on it
+                cp      ' '+1
+                call    c,skip_spaces       ; A = the first other byte, HL on it
                 cp      '0'
                 jr      c,iic_no
                 cp      '9'+1

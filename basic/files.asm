@@ -648,13 +648,7 @@ fch_mode_class:
 ; Z = the statement's end (':' or 0), C = a digit '0'..'9' (the TH's contract). Clobbers nothing else.
 zb_chrgtr:
                 inc     hl
-zc_lp:
-                ld      a,(hl)
-                cp      ' '
-                jr      nz,zc_got
-                inc     hl
-                jr      zc_lp
-zc_got:
+                call    skip_spaces
                 cp      ':'                 ; Z on ':'; NC from ':' up
                 ret     nc
                 or      a                   ; Z (and P/V, NC) on the end byte -- the VG-8020's F $44

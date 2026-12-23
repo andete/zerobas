@@ -21,8 +21,8 @@ $46E6, not a text pointer; the next call from there returns the text after the c
 stepping through the text goes on as if the constant were one character. Token $10 resumes at the
 saved text address, and $1E returns the saved token.
 
-zerobas's diskless build does the plain characters the same. It skips only the space, returns other
-flags at the end of the line, and treats the tokens as plain characters.
+zerobas's diskless build does the plain characters, the skipped ones and the end of the line the same. It treats the tokens as plain
+characters.
 
 ## The specification
 
@@ -59,8 +59,8 @@ Run 1 is discarded: it left CONTXT at $5A5A, inside the ROM, so token $10 read f
 | **R-C-PLAIN** Any other byte (not 00, not a space / TAB / LF, not $0B-$1F) is returned as it is: HL one past the entry HL, pointing at it, and A the byte. | 462 | ✓ | ✓ |
 | **R-C-ZC** Z is set exactly when the character returned is 00 or ':', and the carry exactly when it is a digit '0'-'9' -- over every case but the numeric tokens and $1E, entry F $00 and $FF alike. | 472 | ✓ | ✓ |
 | **R-C-F** The whole F for such a byte: from ':' up, a compare with ':' (A − $3A, N set, bits 5 / 3 set as in $3A); below it a decrement's flags from A + 1, N set, with the carry set exactly on a digit -- whatever F was on entry ($00 / $FF). | 462 | ✓ | ✓ |
-| **R-C-SKIP** A space, a TAB ($09) and an LF ($0A) are skipped: HL goes on to the next byte (here '1', so HL + 2, A $31 and that digit's F). | 6 | ✓ | ✗ 4: XC 0.09, XC 0.0A, XC 1.09, XC 1.0A |
-| **R-C-END** 00 (the end of the line) gives A 00, HL + 1 and F $44: Z and P/V, N clear -- a logical result's flags. | 2 | ✓ | ✗ 2: XC 0.00, XC 1.00 |
+| **R-C-SKIP** A space, a TAB ($09) and an LF ($0A) are skipped: HL goes on to the next byte (here '1', so HL + 2, A $31 and that digit's F). | 6 | ✓ | ✓ |
+| **R-C-END** 00 (the end of the line) gives A 00, HL + 1 and F $44: Z and P/V, N clear -- a logical result's flags. | 2 | ✓ | ✓ |
 | **R-C-KEPT** BC, DE, IX and IY are kept -- two sets of values, the second every marker complemented. | 512 | ✓ | ✓ |
 | **R-C-CELLS** No byte but the numeric-constant tokens writes $F666-$F671 ($10 and $1E write nothing). | 474 | ✓ | ✓ |
 
@@ -80,7 +80,6 @@ Run 1 is discarded: it left CONTXT at $5A5A, inside the ROM, so token $10 read f
 
 | TODO item | rules zerobas fails |
 |---|---|
-| **D-CHRGTRSKIP** (zerobas skips only the space: a TAB or an LF comes back as a plain character, HL + 1; at 00 its F is $42, Z and N, not $44 -- Z, the published flag, agrees) | R-C-SKIP, R-C-END |
 | **D-CHRGTRTOK** (zerobas treats $0B-$1F as plain characters: A the token, HL + 1, a plain character's F, and $F666-$F671 not written; a caller going on reads the constant's own bytes as text) | R-C-NUM, R-C-CONST, R-C-10, R-C-1E, R-C-CHAIN |
 
 ## On later generations (MSX2, MSX2+)

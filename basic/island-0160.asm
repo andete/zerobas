@@ -8,7 +8,7 @@
 
 
 ; chrgtr -- RST 10h, the published MSX BIOS CHRGTR (MSX2 Technical Handbook,
-; BIOS table). Calls H.CHRG, then INC HL and skips spaces; A = the character at
+; BIOS table). Calls H.CHRG, then INC HL and skips spaces, TABs and LFs; A = the character at
 ; HL; Z set at end of statement (00 or ':'); CF set on a digit '0'..'9'; else
 ; NZ/NC.
 ; C-BIOS's own routine behind $0010 is not this contract: it reads (HL) and then
@@ -40,11 +40,21 @@ cgt_lp:
                 ret     nc
                 cp      ' '
                 jr      z,cgt_lp
+                jr      c,cgt_low
+cgt_nb:
                 cp      '0'                 ; below '0': CF -> ccf -> NC; a digit: NC -> CF
                 ccf
                 inc     a
-                dec     a                   ; Z on end of line (0), flags as the reference
+                dec     a                   ; flags as the reference
                 ret
+cgt_low:                                    ; below a space: TAB and LF are skipped too
+                or      a                   ; the end of the line: F $44, as the reference
+                ret     z
+                cp      10+1
+                jr      nc,cgt_nb
+                cp      9
+                jr      nc,cgt_lp
+                jr      cgt_nb
 
 ; outdo -- RST 18h, the published MSX BIOS OUTDO. Calls H.OUTD, then outputs A
 ; to the current output channel; every register preserved. zerobas's `pchar` is

@@ -51,6 +51,10 @@ same statement for the printer.
   column n it does nothing — no new line either. **`SPC(n)`** prints n spaces.
   Both take 0 to 255 and truncate fractions (`TAB(10.7)` is `TAB(10)`), and
   both exist only inside `PRINT`: `X=TAB(5)` is a `Syntax error`.
+- **`USING` may follow other items**: `PRINT "TOTAL:";USING"###";T` works, and what follows it
+  are the format's values up to the end of the statement (a second `USING` is a Syntax error).
+- **`PRINT#n` needs its comma**: `PRINT#1` alone, `PRINT#1;A` and `PRINT#1 A` are Syntax errors, before
+  the channel is looked at. `PRINT#1,` writes an empty line.
 - **`PRINT USING`** fields, as measured on the VG-8020 (value `42` unless
   shown):
 

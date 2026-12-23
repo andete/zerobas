@@ -699,14 +699,24 @@ skip_eq:
                 cp      EQ_TOKEN
                 ret
 
-; --- skip_spaces: advance HL past 0x20 bytes -------------------------------
-; Evidence: evidence/rst_scout.py.
+; --- skip_spaces: advance HL past spaces, TABs and LFs ---------------------
+; The VG-8020 skips all three between the words of a program: a listing written in an
+; editor may be indented with TABs. A = the byte there, with `cp ' '`'s flags.
+; Evidence: evidence/rst_scout.py, evidence/tabs.out.
 skip_spaces:
                 ld      a,(hl)
+                cp      10+1
+                jr      c,sks_low
+sks_cp:
                 cp      ' '
                 ret     nz
+sks_inc:
                 inc     hl
                 jr      skip_spaces
+sks_low:
+                cp      9
+                jr      nc,sks_inc
+                jr      sks_cp
 
 ; --- stmt_bare_end: "did this statement end right here?" --------------------
 ; in:  HL on the statement's own token.  out: Z iff the statement ends (end of

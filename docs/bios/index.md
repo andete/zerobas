@@ -15,7 +15,7 @@ One page per BIOS call: what it does, its contract as measured against the refer
 | $0000 | CHKRAM | [system](../concepts/interrupts-and-traps.md) | L1 · ruled indirect | — | — | — |
 | $0008 | SYNCHR | [interpreter](../concepts/interpreter-entries.md) | L4 | [FINAL](SYNCHR.md) | 9 | — |
 | $000C | RDSLT | [slots](../concepts/slots.md) | L3 | [FINAL](RDSLT.md) | 13 | — |
-| $0010 | CHRGTR | [interpreter](../concepts/interpreter-entries.md) | L3 | [FINAL](CHRGTR.md) | 11 | D-CHRGTRSKIP, D-CHRGTRTOK |
+| $0010 | CHRGTR | [interpreter](../concepts/interpreter-entries.md) | L3 | [FINAL](CHRGTR.md) | 11 | D-CHRGTRTOK |
 | $0014 | WRSLT | [slots](../concepts/slots.md) | L3 | [FINAL](WRSLT.md) | 14 | — |
 | $0018 | OUTDO | [devices](../concepts/files-and-devices.md) | L3 | [FINAL](OUTDO.md) | 4 | — |
 | $001C | CALSLT | [slots](../concepts/slots.md) | L3 | [FINAL](CALSLT.md) | 5 | D-CALSLTIY |

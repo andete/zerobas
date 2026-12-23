@@ -236,13 +236,7 @@ cpt_asp_done:
 ; The cursor persists (skipping insignificant spaces is idempotent). Clobbers A,HL.
 cpt_skipsp:
                 ld      hl,(GFX_DPTR)
-css_lp:
-                ld      a,(hl)
-                cp      ' '
-                jr      nz,css_done
-                inc     hl
-                jr      css_lp
-css_done:
+                call    ldr_skipsp
                 ld      (GFX_DPTR),hl
                 ret
 
